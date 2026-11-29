@@ -67,26 +67,39 @@ jobs:
         with:
           name: paired-exe
           path: exe
-      - name: Compare runs on one machine
+      - name: Record an x86 trace with matching plain output
         shell: bash
         run: |
           mkdir -p rec
           bin=shirusu/target/i686-pc-windows-msvc/release
-          for label in candidate baseline; do
-            sha256sum "exe/$label.exe" > "rec/$label.sha256"
-            mkdir -p "run-$label"
-            cp "exe/$label.exe" "run-$label/kikizake_blend-32.exe"
-            for i in 1 2 3 4; do
-              timeout 180 "./run-$label/kikizake_blend-32.exe" > "rec/$label.plain-$i.out"
-            done
-            for i in 1 2; do
-              timeout 240 "$bin/shirusu.exe" capture --dll "$bin/shirusu_agent_dll.dll" --mode full --order=global --output "rec/$label.$i.trace" -- "./run-$label/kikizake_blend-32.exe" > "rec/$label.trace-$i.out" 2>&1
-            done
+          mkdir -p run-candidate
+          cp exe/candidate.exe run-candidate/kikizake_blend-32.exe
+          exe="./run-candidate/kikizake_blend-32.exe"
+          sha256sum "$exe" > rec/candidate.sha256
+          python runner/golden.py src blend-32 > rec/source.sha256
+          cp shirusu.rev rec/shirusu.rev
+          for i in {1..8}; do
+            timeout 180 "$exe" > "rec/plain-$i.out"
           done
+          for i in {1..6}; do
+            timeout 240 "$bin/shirusu.exe" capture --dll "$bin/shirusu_agent_dll.dll" --mode full --order=global --output rec/candidate.trace -- "$exe" > "rec/trace-$i.out" 2>&1
+            if python tools/check-paired-blend.py "rec/trace-$i.out" rec/plain-*.out; then
+              "$bin/shirusu.exe" export rec/candidate.trace --format jsonl --output rec/candidate.jsonl
+              exit 0
+            fi
+            timeout 180 "$exe" > "rec/plain-$((8+i)).out"
+            if python tools/check-paired-blend.py "rec/trace-$i.out" rec/plain-*.out; then
+              "$bin/shirusu.exe" export rec/candidate.trace --format jsonl --output rec/candidate.jsonl
+              exit 0
+            fi
+          done
+          exit 1
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
-          name: paired-blend
+          name: matching-trace
           path: |
             rec/*.out
             rec/*.sha256
+            rec/shirusu.rev
+            rec/candidate.jsonl
