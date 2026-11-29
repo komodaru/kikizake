@@ -2627,11 +2627,13 @@ impl D2d {
                 // bounds as geometry, in f64, and the piece is rasterized, so the cut adds
                 // vertices that snap like any other)
                 let whole_target = |a: f32, b: f32| a.min(b) <= f32::MIN && a.max(b) >= f32::MAX;
-                let unbounded = whole_target(r[0], r[2]) && whole_target(r[1], r[3]);
-                let empty_content = r.into_iter().any(f32::is_nan);
+                let unbounded = whole_target(r[0], r[2]) || whole_target(r[1], r[3]);
+                let same_infinity = |a: f32, b: f32| a.is_infinite() && a.to_bits() == b.to_bits();
+                let empty_content = r.into_iter().any(f32::is_nan)
+                    || (!unbounded && (same_infinity(r[0], r[2]) || same_infinity(r[1], r[3])));
                 let (inside, surface) = match mask {
                     None if empty_content => (vec![0; tg.px.len()], [0.0; 4]),
-                    None if unbounded => (vec![u64::MAX; tg.px.len()], [f64::NEG_INFINITY, f64::NEG_INFINITY, f64::INFINITY, f64::INFINITY]),
+                    None if unbounded => device_layer_bounds(tg, r),
                     None => {
                         let (wind, ps) = fixed_polys(tg, &Geom::Rect(r), Frame::Antialiased, CurveClip::StrokeOrLayer)?;
                         (samples16(tg, &ps, wind), corner_bounds(&tg.st.m, r).map(f64::from))
@@ -2658,6 +2660,8 @@ impl D2d {
                             let inside = samples16(tg, &ps, wind);
                             return layer_push(tg, inside, o, bounds(&g, Some(&m))?.map(f64::from));
                         }
+                        // An isolated infinity is clamped before cutting a geometric mask.
+                        let r = r.map(|v| v.clamp(f32::MIN, f32::MAX));
                         let Some((wind, figs, m0)) = g.lines() else {
                             // (MEASURED, D2D.LAYER.CURVE, from the clean-room notes: a mask with
                             // curves whose bounds through the transform lie within the content
@@ -2697,16 +2701,30 @@ impl D2d {
                         };
                         let quad = [apply(&m, r[0], r[1]), apply(&m, r[2], r[1]), apply(&m, r[2], r[3]), apply(&m, r[0], r[3])].map(|(x, y)| (f64::from(x), f64::from(y)));
                         let mut surface = [f64::INFINITY, f64::INFINITY, f64::NEG_INFINITY, f64::NEG_INFINITY];
-                        let cut: Vec<Vec<(i64, i64)>> = polys(&figs, &mul(&m0, &m)).iter()
+                        let limit = f64::from(FIXED_SCAN_LIMIT);
+                        let in_scan = |&(x, y): &(f64, f64)| x.abs() < limit && y.abs() < limit;
+                        let cut: Vec<_> = polys(&figs, &mul(&m0, &m)).iter()
                             .map(|p| clip_convex(p, &quad))
-                            .map(|p| p.into_iter().map(|(x, y)| {
-                                surface = [surface[0].min(x), surface[1].min(y), surface[2].max(x), surface[3].max(y)];
-                                (Frame::Antialiased.snap(x), Frame::Antialiased.snap(y))
-                            }).collect::<Vec<_>>()).filter(|p| p.len() >= 3).collect();
-                        if cut.iter().flatten().any(|p| !(p.0.abs() <= 16 * 8388608 && p.1.abs() <= 16 * 8388608)) {
+                            .map(|p| {
+                                for &(x, y) in &p {
+                                    surface = [surface[0].min(x), surface[1].min(y), surface[2].max(x), surface[3].max(y)];
+                                }
+                                if p.iter().all(in_scan) {
+                                    p
+                                } else {
+                                    // Keep the backing rectangle from the content cut. Only
+                                    // the geometry passed to the fixed scanner needs a guard.
+                                    let g = f64::from(SCAN_GUARD);
+                                    clip_convex(&p, &[(-g, -g), (g, -g), (g, g), (-g, g)])
+                                }
+                            }).filter(|p| p.len() >= 3).collect();
+                        if !cut.iter().flatten().all(in_scan) {
                             return Err(Fail::Unmodeled(open::D2D_RT));
                         }
-                        (samples16(tg, &cut, wind), surface)
+                        let fixed: Vec<_> = cut.into_iter().map(|p| {
+                            p.into_iter().map(|(x, y)| (Frame::Antialiased.snap(x), Frame::Antialiased.snap(y))).collect()
+                        }).collect();
+                        (samples16(tg, &fixed, wind), surface)
                     }
                 };
                 return layer_push(tg, inside, o, surface);
@@ -3365,6 +3383,21 @@ fn strip_clip(figs: Vec<Fig>, ax: usize, lo: f32, hi: f32, mode: CurveClip) -> V
         }
     }
     out
+}
+
+/// When an axis spans the whole f32 range, unmasked content bounds are a device-space
+/// scissor. The pop covers all pixels in its outward-rounded rectangle.
+fn device_layer_bounds(tg: &Target, r: [f32; 4]) -> (Vec<u64>, [f64; 4]) {
+    let [l, t, r, b] = r.map(f64::from);
+    let bounds = [l.min(r), t.min(b), l.max(r), t.max(b)];
+    if bounds[0] >= bounds[2] || bounds[1] >= bounds[3] {
+        return (vec![0; tg.px.len()], bounds);
+    }
+    let [left, top, right, bottom] = pixel_bounds(bounds);
+    let inside = (0..tg.h).flat_map(|y| (0..tg.w).map(move |x| {
+        if (left..right).contains(&x) && (top..bottom).contains(&y) { u64::MAX } else { 0 }
+    })).collect();
+    (inside, bounds)
 }
 
 /// PushLayer after its coverage: the error of a layer pushed again, else the layer put on the

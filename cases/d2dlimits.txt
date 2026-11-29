@@ -2553,6 +2553,316 @@ d2poplayer
 d2fill 6 6 8 8 21 173 81 255
 d2read
 end
+case layer-span-horizontal-open
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0.25 -0.375 1 0.125 -0.75
+d2layer 0xff7fffff 2.375 0x7f7fffff 6.125 0.625
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2read
+end
+case layer-span-horizontal-popped
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0.25 -0.375 1 0.125 -0.75
+d2layer 0xff7fffff 2.375 0x7f7fffff 6.125 0.625
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2poplayer
+d2read
+end
+case layer-span-vertical-reversed-open
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 0 1 -1 0 8 0
+d2layer 6.125 0x7f800000 2.375 0xff7fffff 0.625
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2read
+end
+case layer-span-vertical-reversed-popped
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 0 1 -1 0 8 0
+d2layer 6.125 0x7f800000 2.375 0xff7fffff 0.625
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2poplayer
+d2read
+end
+case layer-span-thin-open
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 0.25 0 0 0.5 0.125 0.75
+d2layer 0xff800000 2.375 0x7f800000 2.477 0.625
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2read
+end
+case layer-span-thin-popped
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 0.25 0 0 0.5 0.125 0.75
+d2layer 0xff800000 2.375 0x7f800000 2.477 0.625
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2poplayer
+d2read
+end
+case layer-span-empty-open
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0.25 -0.375 1 0.125 -0.75
+d2layer 2.375 0xff7fffff 2.375 0x7f7fffff 0.625
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2read
+end
+case layer-span-empty-popped
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0.25 -0.375 1 0.125 -0.75
+d2layer 2.375 0xff7fffff 2.375 0x7f7fffff 0.625
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2poplayer
+d2read
+end
+case layer-span-masked-outside-open
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 wind m 0.25 0.25 7.75 1 4.5 7.75 1.5 5 z
+d2xform 1 0.25 -0.375 1 0.125 -0.75
+d2layer 0xff800000 -2.25 0x7f800000 -0.125 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2read
+end
+case layer-span-masked-outside-popped
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 wind m 0.25 0.25 7.75 1 4.5 7.75 1.5 5 z
+d2xform 1 0.25 -0.375 1 0.125 -0.75
+d2layer 0xff800000 -2.25 0x7f800000 -0.125 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2poplayer
+d2read
+end
+case layer-span-masked-left-infinity-open
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 wind m 0.25 0.25 7.75 1 4.5 7.75 1.5 5 z
+d2xform 1 0 0 1 0 0
+d2layer 0xff800000 1.375 6.25 6.625 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2read
+end
+case layer-span-masked-left-infinity-popped
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 wind m 0.25 0.25 7.75 1 4.5 7.75 1.5 5 z
+d2xform 1 0 0 1 0 0
+d2layer 0xff800000 1.375 6.25 6.625 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2poplayer
+d2read
+end
+case layer-span-masked-upper-infinity-open
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 4 4 3.75 3
+d2xform 1 0.25 -0.375 1 0.125 -0.75
+d2layer 1.125 0xff800000 6.25 6.625 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2read
+end
+case layer-span-masked-upper-infinity-popped
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 4 4 3.75 3
+d2xform 1 0.25 -0.375 1 0.125 -0.75
+d2layer 1.125 0xff800000 6.25 6.625 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2poplayer
+d2read
+end
+case layer-span-coincident-infinities-open
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 wind m 0.25 0.25 7.75 1 4.5 7.75 1.5 5 z
+d2xform 1 0.25 -0.375 1 0.125 -0.75
+d2layer 0x7f800000 2.375 0x7f800000 6.125 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2read
+end
+case layer-span-coincident-infinities-popped
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 wind m 0.25 0.25 7.75 1 4.5 7.75 1.5 5 z
+d2xform 1 0.25 -0.375 1 0.125 -0.75
+d2layer 0x7f800000 2.375 0x7f800000 6.125 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2poplayer
+d2read
+end
+case layer-span-masked-clipped-open
+d2target 8 8
+d2clear 19 55 87 201
+d2clip 1.375 1.125 5.875 5.25 per
+d2ell 0 4 4 3.75 3
+d2xform 0 1 -1 0 8 0
+d2layer 2.375 0xff7fffff 2.477 0x7f800000 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2read
+end
+case layer-span-masked-clipped-popped
+d2target 8 8
+d2clear 19 55 87 201
+d2clip 1.375 1.125 5.875 5.25 per
+d2ell 0 4 4 3.75 3
+d2xform 0 1 -1 0 8 0
+d2layer 2.375 0xff7fffff 2.477 0x7f800000 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2poplayer
+d2unclip
+d2read
+end
+case layer-scan-scan-half-open
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -8388608 -8388608 4.25 -8388608 4.25 8388608 -8388608 8388608 z
+d2xform 1 0 0 1 0 0
+d2layer -8388608 -8388608 8388608 8388608 0.5 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2read
+end
+case layer-scan-scan-half-popped
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -8388608 -8388608 4.25 -8388608 4.25 8388608 -8388608 8388608 z
+d2xform 1 0 0 1 0 0
+d2layer -8388608 -8388608 8388608 8388608 0.5 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2poplayer
+d2read
+end
+case layer-scan-scan-slope-open
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -1 0.25 8388608 8388608 8388608 -8388608 -1 -8388608 z
+d2xform 1 0 0 1 0 0
+d2layer -8388608 -8388608 8388608 8388608 0.5 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2read
+end
+case layer-scan-scan-slope-popped
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -1 0.25 8388608 8388608 8388608 -8388608 -1 -8388608 z
+d2xform 1 0 0 1 0 0
+d2layer -8388608 -8388608 8388608 8388608 0.5 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2poplayer
+d2read
+end
+case layer-scan-sheared-fill-open
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -8388607 -8388607 8388607 -8388607 8388607 8388607 -8388607 8388607 z
+d2xform 1 0.25 -0.375 1 0.125 -0.75
+d2layer -8388607 -8388607 8388607 8388607 0.5 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2read
+end
+case layer-scan-sheared-fill-popped
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -8388607 -8388607 8388607 -8388607 8388607 8388607 -8388607 8388607 z
+d2xform 1 0.25 -0.375 1 0.125 -0.75
+d2layer -8388607 -8388607 8388607 8388607 0.5 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2poplayer
+d2read
+end
+case layer-scan-far-outside-open
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m 1e9 1e9 1e9 1 20 1 20 1e9 z
+d2xform 1 0.25 -0.375 1 0.125 -0.75
+d2layer -1e9 -1e9 1e9 1e9 0.5 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2read
+end
+case layer-scan-far-outside-popped
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m 1e9 1e9 1e9 1 20 1 20 1e9 z
+d2xform 1 0.25 -0.375 1 0.125 -0.75
+d2layer -1e9 -1e9 1e9 1e9 0.5 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2poplayer
+d2read
+end
+case layer-scan-large-half-open
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -1e16 -1e16 4.25 -1e16 4.25 1e16 -1e16 1e16 z
+d2xform 1 0 0 1 0 0
+d2layer -1e16 -1e16 1e16 1e16 0.5 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2read
+end
+case layer-scan-large-half-popped
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -1e16 -1e16 4.25 -1e16 4.25 1e16 -1e16 1e16 z
+d2xform 1 0 0 1 0 0
+d2layer -1e16 -1e16 1e16 1e16 0.5 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2poplayer
+d2read
+end
+case layer-scan-large-fill-open
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -1e16 -1e16 1e16 -1e16 1e16 1e16 -1e16 1e16 z
+d2xform 1 0.25 -0.375 1 0.125 -0.75
+d2layer -1e16 -1e16 1e16 1e16 0.5 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2read
+end
+case layer-scan-large-fill-popped
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -1e16 -1e16 1e16 -1e16 1e16 1e16 -1e16 1e16 z
+d2xform 1 0.25 -0.375 1 0.125 -0.75
+d2layer -1e16 -1e16 1e16 1e16 0.5 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2poplayer
+d2read
+end
 case layer-frame-clip-pop-clip
 d2target 8 8
 d2clear 19 55 87 201

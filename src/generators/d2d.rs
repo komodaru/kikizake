@@ -1233,6 +1233,54 @@ d2fill 6 6 8 8 21 173 81 255
 d2read
 end");
     }
+    for (name, bounds, matrix, geometry, parent) in [
+        ("horizontal", "0xff7fffff 2.375 0x7f7fffff 6.125", shear, "", ""),
+        ("vertical-reversed", "6.125 0x7f800000 2.375 0xff7fffff", "0 1 -1 0 8 0", "", ""),
+        ("thin", "0xff800000 2.375 0x7f800000 2.477", "0.25 0 0 0.5 0.125 0.75", "", ""),
+        ("empty", "2.375 0xff7fffff 2.375 0x7f7fffff", shear, "", ""),
+        ("masked-outside", "0xff800000 -2.25 0x7f800000 -0.125", shear, polygon, ""),
+        ("masked-left-infinity", "0xff800000 1.375 6.25 6.625", identity, polygon, ""),
+        ("masked-upper-infinity", "1.125 0xff800000 6.25 6.625", shear, ellipse, ""),
+        ("coincident-infinities", "0x7f800000 2.375 0x7f800000 6.125", shear, polygon, ""),
+        ("masked-clipped", "2.375 0xff7fffff 2.477 0x7f800000", "0 1 -1 0 8 0", ellipse, "d2clip 1.375 1.125 5.875 5.25 per\n"),
+    ] {
+        let mask = if geometry.is_empty() { "" } else { " 0" };
+        for (phase, close) in [
+            ("open", ""),
+            ("popped", if parent.is_empty() { "d2poplayer\n" } else { "d2poplayer\nd2unclip\n" }),
+        ] {
+            writeln!(s, "case layer-span-{name}-{phase}
+d2target 8 8
+d2clear 19 55 87 201
+{parent}{geometry}d2xform {matrix}
+d2layer {bounds} 0.625{mask}
+d2xform {identity}
+d2fill 0 0 8 8 251 129 73 217
+{close}d2read
+end");
+        }
+    }
+    for (name, extent, points, matrix) in [
+        ("scan-half", "8388608", "-8388608 -8388608 4.25 -8388608 4.25 8388608 -8388608 8388608", identity),
+        ("scan-slope", "8388608", "-1 0.25 8388608 8388608 8388608 -8388608 -1 -8388608", identity),
+        ("sheared-fill", "8388607", "-8388607 -8388607 8388607 -8388607 8388607 8388607 -8388607 8388607", shear),
+        ("far-outside", "1e9", "1e9 1e9 1e9 1 20 1 20 1e9", shear),
+        ("large-half", "1e16", "-1e16 -1e16 4.25 -1e16 4.25 1e16 -1e16 1e16", identity),
+        ("large-fill", "1e16", "-1e16 -1e16 1e16 -1e16 1e16 1e16 -1e16 1e16", shear),
+    ] {
+        for (phase, close) in [("open", ""), ("popped", "d2poplayer\n")] {
+            writeln!(s, "case layer-scan-{name}-{phase}
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m {points} z
+d2xform {matrix}
+d2layer -{extent} -{extent} {extent} {extent} 0.5 0
+d2xform {identity}
+d2fill 0 0 8 8 251 129 73 217
+{close}d2read
+end");
+        }
+    }
     for (name, push) in [("clip", "d2clip 1 1 7 7 per"), ("layer", "d2layer 1 1 7 7 0.625")] {
         for (pop_name, pop) in [("clip", "d2unclip"), ("layer", "d2poplayer")] {
             writeln!(s, "case layer-frame-{name}-pop-{pop_name}
