@@ -3354,3 +3354,320 @@ d2xform 1 0 0 1 0 0
 d2fill 0 0 2 2 200 20 130 255
 d2read
 end
+case radial-brush-clamp-transparent
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad 1 1 7 7 rad 22 clamp 3 3 0.5 -0.75 5 2 3 0 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212 0 1 0 0 1 0 0
+d2read
+end
+case radial-brush-clamp-eighth
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad 1 1 7 7 rad 22 clamp 3 3 0.5 -0.75 5 2 3 0 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212 0.125 1 0 0 1 0 0
+d2read
+end
+case radial-brush-clamp-below-zero
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad 1 1 7 7 rad 22 clamp 3 3 0.5 -0.75 5 2 3 0 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212 -0.25 1 0 0 1 0 0
+d2read
+end
+case radial-brush-clamp-above-one
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad 1 1 7 7 rad 22 clamp 3 3 0.5 -0.75 5 2 3 0 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212 1.25 1 0 0 1 0 0
+d2read
+end
+case radial-brush-clamp-nan-opacity
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad 1 1 7 7 rad 22 clamp 3 3 0.5 -0.75 5 2 3 0 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212 0x7fc00000 1 0 0 1 0 0
+d2read
+end
+case radial-brush-clamp-inf-opacity
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad 1 1 7 7 rad 22 clamp 3 3 0.5 -0.75 5 2 3 0 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212 0x7f800000 1 0 0 1 0 0
+d2read
+end
+case radial-brush-clamp-neg-inf-opacity
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad 1 1 7 7 rad 22 clamp 3 3 0.5 -0.75 5 2 3 0 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212 0xff800000 1 0 0 1 0 0
+d2read
+end
+case radial-brush-clamp-turn
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad 1 1 7 7 rad 22 clamp 3 3 0.5 -0.75 5 2 3 0 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212 1 0 1 -1 0 7 0
+d2read
+end
+case radial-brush-clamp-skew
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1.125 0.125 0.25 1 -1 0.5
+d2grad 1 1 7 7 rad 22 clamp 3 3 0.5 -0.75 5 2 3 0 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212 0.5 1 0.25 -0.4 1 1 1
+d2read
+end
+case radial-brush-clamp-reflect
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1.2 -0.125 0.1 1 0.25 0.5
+d2grad 1 1 7 7 rad 22 clamp 3 3 0.5 -0.75 5 2 3 0 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212 0.7 -1 0 0 1 7 0
+d2read
+end
+case radial-brush-clamp-collapsed
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad 1 1 7 7 rad 22 clamp 3 3 0.5 -0.75 5 2 3 0 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212 0.5 1 0 0 0 0 1
+d2read
+end
+case radial-brush-clamp-nan-matrix
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad 1 1 7 7 rad 22 clamp 3 3 0.5 -0.75 5 2 3 0 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212 0.5 0x7fc00000 0 0 1 0 0
+d2read
+end
+case radial-brush-clamp-inf-translation
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad 1 1 7 7 rad 22 clamp 3 3 0.5 -0.75 5 2 3 0 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212 1 1 0 0 1 0x7f800000 0
+d2read
+end
+case radial-brush-clamp-zero-radius
+d2target 8 8
+d2grad 1 1 7 7 rad 10 clamp 3 3 0 0 0 2 3 0 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212 0.61 1 0 0 1 0 0
+d2read
+end
+case radial-brush-wrap-transparent
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad 1 1 7 7 rad 22 wrap 3 3 0.5 -0.75 5 2 3 0 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212 0 1 0 0 1 0 0
+d2read
+end
+case radial-brush-wrap-eighth
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad 1 1 7 7 rad 22 wrap 3 3 0.5 -0.75 5 2 3 0 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212 0.125 1 0 0 1 0 0
+d2read
+end
+case radial-brush-wrap-below-zero
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad 1 1 7 7 rad 22 wrap 3 3 0.5 -0.75 5 2 3 0 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212 -0.25 1 0 0 1 0 0
+d2read
+end
+case radial-brush-wrap-above-one
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad 1 1 7 7 rad 22 wrap 3 3 0.5 -0.75 5 2 3 0 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212 1.25 1 0 0 1 0 0
+d2read
+end
+case radial-brush-wrap-nan-opacity
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad 1 1 7 7 rad 22 wrap 3 3 0.5 -0.75 5 2 3 0 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212 0x7fc00000 1 0 0 1 0 0
+d2read
+end
+case radial-brush-wrap-inf-opacity
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad 1 1 7 7 rad 22 wrap 3 3 0.5 -0.75 5 2 3 0 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212 0x7f800000 1 0 0 1 0 0
+d2read
+end
+case radial-brush-wrap-neg-inf-opacity
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad 1 1 7 7 rad 22 wrap 3 3 0.5 -0.75 5 2 3 0 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212 0xff800000 1 0 0 1 0 0
+d2read
+end
+case radial-brush-wrap-turn
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad 1 1 7 7 rad 22 wrap 3 3 0.5 -0.75 5 2 3 0 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212 1 0 1 -1 0 7 0
+d2read
+end
+case radial-brush-wrap-skew
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1.125 0.125 0.25 1 -1 0.5
+d2grad 1 1 7 7 rad 22 wrap 3 3 0.5 -0.75 5 2 3 0 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212 0.5 1 0.25 -0.4 1 1 1
+d2read
+end
+case radial-brush-wrap-reflect
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1.2 -0.125 0.1 1 0.25 0.5
+d2grad 1 1 7 7 rad 22 wrap 3 3 0.5 -0.75 5 2 3 0 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212 0.7 -1 0 0 1 7 0
+d2read
+end
+case radial-brush-wrap-collapsed
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad 1 1 7 7 rad 22 wrap 3 3 0.5 -0.75 5 2 3 0 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212 0.5 1 0 0 0 0 1
+d2read
+end
+case radial-brush-wrap-nan-matrix
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad 1 1 7 7 rad 22 wrap 3 3 0.5 -0.75 5 2 3 0 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212 0.5 0x7fc00000 0 0 1 0 0
+d2read
+end
+case radial-brush-wrap-inf-translation
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad 1 1 7 7 rad 22 wrap 3 3 0.5 -0.75 5 2 3 0 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212 1 1 0 0 1 0x7f800000 0
+d2read
+end
+case radial-brush-wrap-zero-radius
+d2target 8 8
+d2grad 1 1 7 7 rad 10 wrap 3 3 0 0 0 2 3 0 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212 0.61 1 0 0 1 0 0
+d2read
+end
+case radial-brush-mirror-transparent
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad 1 1 7 7 rad 22 mirror 3 3 0.5 -0.75 5 2 3 0 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212 0 1 0 0 1 0 0
+d2read
+end
+case radial-brush-mirror-eighth
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad 1 1 7 7 rad 22 mirror 3 3 0.5 -0.75 5 2 3 0 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212 0.125 1 0 0 1 0 0
+d2read
+end
+case radial-brush-mirror-below-zero
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad 1 1 7 7 rad 22 mirror 3 3 0.5 -0.75 5 2 3 0 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212 -0.25 1 0 0 1 0 0
+d2read
+end
+case radial-brush-mirror-above-one
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad 1 1 7 7 rad 22 mirror 3 3 0.5 -0.75 5 2 3 0 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212 1.25 1 0 0 1 0 0
+d2read
+end
+case radial-brush-mirror-nan-opacity
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad 1 1 7 7 rad 22 mirror 3 3 0.5 -0.75 5 2 3 0 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212 0x7fc00000 1 0 0 1 0 0
+d2read
+end
+case radial-brush-mirror-inf-opacity
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad 1 1 7 7 rad 22 mirror 3 3 0.5 -0.75 5 2 3 0 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212 0x7f800000 1 0 0 1 0 0
+d2read
+end
+case radial-brush-mirror-neg-inf-opacity
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad 1 1 7 7 rad 22 mirror 3 3 0.5 -0.75 5 2 3 0 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212 0xff800000 1 0 0 1 0 0
+d2read
+end
+case radial-brush-mirror-turn
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad 1 1 7 7 rad 22 mirror 3 3 0.5 -0.75 5 2 3 0 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212 1 0 1 -1 0 7 0
+d2read
+end
+case radial-brush-mirror-skew
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1.125 0.125 0.25 1 -1 0.5
+d2grad 1 1 7 7 rad 22 mirror 3 3 0.5 -0.75 5 2 3 0 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212 0.5 1 0.25 -0.4 1 1 1
+d2read
+end
+case radial-brush-mirror-reflect
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1.2 -0.125 0.1 1 0.25 0.5
+d2grad 1 1 7 7 rad 22 mirror 3 3 0.5 -0.75 5 2 3 0 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212 0.7 -1 0 0 1 7 0
+d2read
+end
+case radial-brush-mirror-collapsed
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad 1 1 7 7 rad 22 mirror 3 3 0.5 -0.75 5 2 3 0 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212 0.5 1 0 0 0 0 1
+d2read
+end
+case radial-brush-mirror-nan-matrix
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad 1 1 7 7 rad 22 mirror 3 3 0.5 -0.75 5 2 3 0 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212 0.5 0x7fc00000 0 0 1 0 0
+d2read
+end
+case radial-brush-mirror-inf-translation
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad 1 1 7 7 rad 22 mirror 3 3 0.5 -0.75 5 2 3 0 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212 1 1 0 0 1 0x7f800000 0
+d2read
+end
+case radial-brush-mirror-zero-radius
+d2target 8 8
+d2grad 1 1 7 7 rad 10 mirror 3 3 0 0 0 2 3 0 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212 0.61 1 0 0 1 0 0
+d2read
+end
+case radial-brush-clamp-opacity-rounding
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 clamp 4 2 2.125 2.875 4.25 1.125 4 0 81 90 51 107 0.25 90 220 167 192 0.5 91 207 190 223 1 192 71 13 64 0.61 1 0 0 1 0 0
+d2read
+end
+case radial-brush-wrap-opacity-rounding
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 wrap 3.25 4.5 1.125 -0.375 3.25 2.75 3 0 90 15 240 0 0.5 100 63 80 165 1 220 101 81 188 0.61 1 0 0 1 0 0
+d2read
+end
+case radial-brush-mirror-opacity-rounding
+d2target 8 8
+d2clear 0 0 0 0
+d2grad -64 -64 64 64 rad 10 mirror 3.25 4.5 1.125 -0.375 3.25 2.75 3 0 90 15 240 0 0.5 100 63 80 165 1 220 101 81 188 0.33 1 0 0 1 0 0
+d2read
+end
+case radial-brush-wrap-texel-boundary
+d2target 8 8
+d2xform 0 1 -1 0 7 0
+d2grad -64 -64 64 64 rad 22 wrap 3 3 0 0 4 2 3 0 219 10 71 150 0.43 24 191 121 186 1 88 83 252 239 0.625 1 0.25 -0.4 1 1 1
+d2read
+end
+case radial-brush-solid-opacity-rounding
+d2target 1 1
+d2grad 0 0 1 1 rad 22 clamp 0 0 0 0 0 1 1 0 215 215 215 255 0.3325581395348837 1 0 0 1 0 0
+d2read
+end

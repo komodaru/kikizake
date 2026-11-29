@@ -808,3 +808,30 @@ fn transformed_curve_area_matches_windows_in_the_centered_workspace() {
         }
     }
 }
+
+#[test]
+fn radial_brush_properties_leave_rectangle_coverage_unchanged() {
+    let setup = "d2target 4 4\nd2aa aliased\n";
+    let identity = "1 0 0 1 0 0";
+    let cleared = run(&format!("{setup}d2read\n"));
+    let rows = |out: &[String]| {
+        out.iter().skip_while(|line| !line.starts_with("px ")).skip(1)
+            .map(|line| line.as_bytes().chunks_exact(8).map(|p| [p[6], p[7]]).collect::<Vec<_>>())
+            .collect::<Vec<_>>()
+    };
+    let outside = vec![*b"00"; 4];
+    let inside = vec![*b"00", *b"80", *b"80", *b"00"];
+    let coverage = vec![outside.clone(), inside.clone(), inside, outside];
+    for gamma in ["10", "22"] {
+        for extend in ["clamp", "wrap", "mirror"] {
+            let draw = format!("d2grad 1 1 3 3 rad {gamma} {extend} 1 1 0 0 3 2 2 0 255 0 0 255 1 0 0 255 255");
+            for matrix in [identity, "0 1 -1 0 4 0", "-1 0 0 -1 4 4", "0 -1 1 0 0 4"] {
+                for opacity in ["0", "-0.25", "0x7fc00000"] {
+                    assert_eq!(run(&format!("{setup}{draw} {opacity} {matrix}\nd2read\n")), cleared);
+                }
+                let paint = run(&format!("{setup}{draw} 0.5 {matrix}\nd2read\n"));
+                assert_eq!(rows(&paint), coverage);
+            }
+        }
+    }
+}
