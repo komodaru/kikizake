@@ -208,3 +208,41 @@ d2path 0 alt m 36 32 24 32 0 0 z m 0 0 -48 32 -36 32 z m 0 0 0 32 12 32 z
 d2path 1 alt m -12 32 -24 32 0 0 z
 d2combine 0 1 xor
 end
+case contact-edge-intersect
+d2path 0 alt m 0 0 4 0 4 4 0 4 z
+d2path 1 wind m 0 0 2 0 2 -4 0 -4 z
+d2combine 0 1 intersect
+end
+case contact-edge-xor
+d2path 0 alt m 0 0 4 0 4 4 0 4 z
+d2path 1 wind m 0 0 2 0 2 -4 0 -4 z
+d2combine 0 1 xor
+end
+case contact-corner-intersect
+d2path 0 alt m 0 0 4 0 4 4 0 4 z
+d2path 1 wind m 4 4 8 4 8 8 4 8 z
+d2combine 0 1 intersect
+end
+case contact-point-on-edge
+d2path 0 alt m 0 0 4 0 4 4 0 4 z
+d2path 1 wind m 2 4 2 4 z
+d2combine 0 1 intersect
+end
+case contact-point-outside
+d2path 0 alt m 0 0 4 0 4 4 0 4 z
+d2path 1 wind m 6 6 z
+d2combine 0 1 intersect
+end
+case contact-identical-xor
+d2path 0 alt m 0 0 4 0 4 4 0 4 z
+d2path 1 wind m 0 0 4 0 4 4 0 4 z
+d2combine 0 1 xor
+end
+case contact-outline-point
+d2path 0 alt m 2 3 z
+d2outline 0
+end
+case contact-outline-spike
+d2path 0 alt m 0 0 4 4 2 2 0 4 z
+d2outline 0
+end

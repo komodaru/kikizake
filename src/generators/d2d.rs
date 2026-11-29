@@ -1088,6 +1088,11 @@ d2path 0 alt m -1125899906842624 -1125899906842624 1125899906842624 -11258999068
 d2path 1 alt m -1125899906842624 -1125899906842624 1125899906842624 -1125899906842624 1125899906842624 0 -1125899906842624 0 z
 d2combine 0 1 xor
 end");
+    writeln!(s, "case outline-joined-hollow-inputs
+d2path 0 alt m -1125899906842624 -1125899906842624 1125899906842624 1125899906842624 0 0.03125 -1 1125899906842624 z
+d2path 1 alt m 1125899906842624 0 0 -0.03125 1125899906842624 1125899906842624 0 0 z
+d2combine 0 1 union
+end");
     let mut fill = |name: &str, setup: &str| {
         for aa in ["aliased", "per"] {
             writeln!(s, "case nonfinite-fill-{name}-{aa}
@@ -1261,6 +1266,27 @@ d2path 0 alt m 36 32 24 32 0 0 z m 0 0 -48 32 -36 32 z m 0 0 0 32 12 32 z
 d2path 1 alt m -12 32 -24 32 0 0 z
 d2combine 0 1 xor
 end");
+    let square = "m 0 0 4 0 4 4 0 4 z";
+    for (name, second, op) in [
+        ("edge-intersect", "m 0 0 2 0 2 -4 0 -4 z", "intersect"),
+        ("edge-xor", "m 0 0 2 0 2 -4 0 -4 z", "xor"),
+        ("corner-intersect", "m 4 4 8 4 8 8 4 8 z", "intersect"),
+        ("point-on-edge", "m 2 4 2 4 z", "intersect"),
+        ("point-outside", "m 6 6 z", "intersect"),
+        ("identical-xor", square, "xor"),
+    ] {
+        writeln!(s, "case contact-{name}
+d2path 0 alt {square}
+d2path 1 wind {second}
+d2combine 0 1 {op}
+end");
+    }
+    for (name, path) in [("point", "m 2 3 z"), ("spike", "m 0 0 4 4 2 2 0 4 z")] {
+        writeln!(s, "case contact-outline-{name}
+d2path 0 alt {path}
+d2outline 0
+end");
+    }
     s
 }
 
