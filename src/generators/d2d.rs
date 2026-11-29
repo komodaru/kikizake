@@ -1197,6 +1197,45 @@ d2ell 0 -0.2 -1.5 4e18 0.23
 d2xf 1 0 1 1 0 1 0.25 0.5
 d2simp 1 cubics
 end");
+    let identity = "1 0 0 1 0 0";
+    for (name, points, transform) in [
+        ("triangle", "0.625 7.375 7.0625 -0.4375 5.375 -1", identity),
+        ("quadrilateral", "4.5625 5.5625 -1.1875 5 -1.125 3.6875 7.3125 4.375", identity),
+        ("pentagon", "-0.125 -0.5 0.3125 7.1875 3.625 5.25 4.75 7.5625 7.4375 5.0625", identity),
+        ("offscreen", "-2.75 17.0625 -3.125 2.0625 22.6875 13.125", identity),
+        ("fractional", "1.39208984375 5.6083984375 5.39794921875 5.98876953125 3.75 8.6875", identity),
+        ("large", "5.9375 -0.42041015625 -0.58935546875 -1.578125 -126195.125 398954.4375", identity),
+        ("diagonal", "-256 256 0.25 8.9375 256 -256 0.25 8.4775", identity),
+        ("shear-y", "-1.3125 6.75 6.0625 1.5 7.8125 0.0625", "1 1e-9 0 1 0 0"),
+        ("shear-x", "-0.625 0.375 10.4375 23.1875 16.875 9.3125", "1 0 1e-7 1 0 0"),
+        ("translate-y", "-2.75 17.0625 -3.125 2.0625 22.6875 13.125", "1 0 0 1 0 1e-7"),
+        ("translate-x", "23 9.875 23.1875 4.0625 7.3125 10.1875 2.4375 -0.875 7.5625 13.9375", "1 0 0 1 1e-7 0"),
+    ] {
+        writeln!(s, "case aliased-grid-tie-{name}
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2path 0 alt m {points} z
+d2xform {transform}
+d2fillg 0 255 255 255 255
+d2read
+end");
+    }
+    for (name, points, world) in [
+        ("geometry-translation", "23 9.875 23.1875 4.0625 7.3125 10.1875 2.4375 -0.875 7.5625 13.9375", identity),
+        ("geometry-and-target", "2 -3.8125 -2.1875 5.875 3.8125 12.25", "0 1 -1 0 8 0"),
+    ] {
+        writeln!(s, "case aliased-grid-tie-{name}
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2path 0 alt m {points} z
+d2xf 1 0 1 0 0 1 1e-7 0
+d2xform {world}
+d2fillg 1 255 255 255 255
+d2read
+end");
+    }
     for (name, shear, dy) in [
         ("positive-top", "1", "-0.4125"), ("positive-bottom", "1", "7.4625"),
         ("negative-middle", "-1", "6.9625"), ("negative-bottom", "-1", "9.525"),
