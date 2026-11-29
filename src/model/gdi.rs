@@ -40,6 +40,33 @@ pub fn uses_d(idx: u8) -> bool {
     (idx >> 1 & 0x55) != (idx & 0x55)
 }
 
+/// Sample a 1-bit DIB brush in its realized destination format. A general ROP
+/// uses an unsigned starting offset, as do packed targets and short tiles.
+fn mono_pattern_pixel(p: &Surf, dest: &Surf, general: bool, (ox, oy): (i32, i32), (x, y): (i32, i32), left: i32) -> u32 {
+    let bytes = (dest.bpp / 8).max(1);
+    let channels = i64::from(bytes);
+    let origin = i64::from(ox);
+    let offset = |x| i64::from(x).wrapping_sub(origin).wrapping_mul(channels);
+    let u = if general || dest.bpp == 4 || p.w <= 3 {
+        let phase = u32::from_ne_bytes(left.wrapping_sub(ox).to_ne_bytes()).wrapping_mul(bytes);
+        i64::from(phase).wrapping_add(i64::from(x).wrapping_sub(i64::from(left)).wrapping_mul(channels))
+    } else {
+        offset(x)
+    };
+    let row = y.wrapping_sub(oy).rem_euclid(p.h);
+    let sample = |col: i64| p.get(i32::try_from(col.rem_euclid(i64::from(p.w))).unwrap_or_default(), row);
+    let col = u.div_euclid(channels);
+    let v = sample(col);
+    let shift = u32::try_from(u.rem_euclid(channels)).unwrap_or_default().wrapping_mul(8);
+    let color = p.to_rgb(v);
+    if dest.bpp == 24 && shift != 0 {
+        let next = p.to_rgb(sample(col.wrapping_add(1)));
+        ((color & 0xff_ffff) >> shift) | ((next << 24u32.wrapping_sub(shift)) & 0xff_ffff)
+    } else {
+        dest.from_rgb(color)
+    }
+}
+
 fn hatch_foreground(style: i64, x: i32, y: i32, (ox, oy): (i32, i32)) -> bool {
     let x = x.wrapping_sub(ox).rem_euclid(8);
     let y = y.wrapping_sub(oy).rem_euclid(8);
@@ -616,7 +643,9 @@ impl Gdi {
                     return Ok(true);
                 }
                 Brush::Hatch(..) => hit(clause::GDI_BRUSH_HATCH),
-                Brush::Pattern(p) if p.bpp == 1 => return Err(Fail::Unmodeled(open::GDI_BRUSH_MONOPATTERN)),
+                Brush::Pattern(p) if p.bpp == 1 && d.s.bpp == 1 => {
+                    return Err(Fail::Unmodeled(open::GDI_BRUSH_MONOPATTERN));
+                }
                 Brush::Solid(_) => hit(if d.s.bpp <= 8 { clause::GDI_BRUSH_SOLIDPAL } else { clause::GDI_BRUSH_SOLID }),
                 Brush::Pattern(_) => {
                     hit(clause::GDI_BRUSH_DIBPATTERN);
@@ -635,10 +664,19 @@ impl Gdi {
         hit(clause::GDI_FMT_LAYOUT);
         hit(clause::GDI_BLT_CLIP);
         let (x0, y0, x1, y1) = (x.max(0), y.max(0), (x + w).min(d.s.w), (y + h).min(d.s.h));
+        if pattern_used && matches!(&d.brush, Brush::Pattern(p) if p.bpp == 1) {
+            hit(clause::GDI_BRUSH_MONOPATTERN_TILE);
+        }
         // The 24-bit general ROP path shifts a patterned hatch's byte stream when
         // the clipped span starts to the left of the brush origin.
-        let hatch_phase = d.s.bpp == 24 && !matches!(idx, 0x0f | 0x5a | 0xf0);
+        let general_pattern = !matches!(idx, 0x0f | 0x5a | 0xf0);
+        let hatch_phase = d.s.bpp == 24 && general_pattern;
         let source_left = sp.as_ref().map_or(x0, |(_, sx, _)| x0.max(x.saturating_sub(*sx)));
+        let clip = &d.clip;
+        let span_left = |px, py| {
+            let spans = clip.as_ref().map_or(&[][..], |r| r.spans_at(py));
+            spans.iter().find(|&&(l, r)| l <= px && px < r).map_or(source_left, |&(l, _)| source_left.max(l))
+        };
         let mask = d.s.mask();
         let solid = match &d.brush {
             Brush::Solid(c) => d.s.from_rgb(*c),
@@ -678,11 +716,7 @@ impl Gdi {
                         let tile = |x| if hatch_foreground(*style, x, py, d.org) { *fg } else { d.bk };
                         let color = match style {
                             0..=5 => {
-                                let shift = hatch_phase && {
-                                    let spans = d.clip.as_ref().map_or(&[][..], |r| r.spans_at(py));
-                                    let left = spans.iter().find(|&&(l, r)| l <= px && px < r).map_or(source_left, |&(l, _)| source_left.max(l));
-                                    left < d.org.0
-                                };
+                                let shift = hatch_phase && span_left(px, py) < d.org.0;
                                 if shift {
                                     // 16 bytes into the tile: G and R of pixel five, then B of six.
                                     (tile(px.wrapping_add(5)) >> 8) | ((tile(px.wrapping_add(6)) & 255) << 16)
@@ -696,6 +730,13 @@ impl Gdi {
                             _ => return Err(Fail::Bad),
                         };
                         d.s.from_rgb(color)
+                    }
+                    Brush::Pattern(p) if p.bpp == 1 => {
+                        if pattern_used {
+                            mono_pattern_pixel(p, &d.s, general_pattern, d.org, (px, py), span_left(px, py))
+                        } else {
+                            0
+                        }
                     }
                     Brush::Pattern(p) => {
                         let v = p.get((px - d.org.0).rem_euclid(p.w), (py - d.org.1).rem_euclid(p.h));

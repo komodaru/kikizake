@@ -120,6 +120,32 @@ fn hatch_tiles_repeat_at_the_brush_origin() {
     }
 }
 
+#[test]
+fn short_mono_brush_uses_its_palette_and_wraps_phase() {
+    let mut pattern = Surf::new(3, 2, 1, false, true, vec![0x91652a, 0x219c6a]);
+    let tile = [[0, 0, 1], [1, 0, 0]];
+    for y in 0..2 {
+        for x in 0..3 {
+            pattern.set(x, y, tile[y as usize][x as usize]);
+        }
+    }
+    let d = surf((32, false), 9, 6, 19);
+    let s = surf((32, false), 1, 1, 73);
+    let mut g = gdi_with(d, s, Brush::Pattern(pattern), (3, 1), None);
+    let slot = g.slots[0].as_mut().unwrap();
+    slot.bk = 0x00ff00;
+    slot.text = 0xff0000;
+    assert!(g.blt(0, 0, 0, 9, 6, None, 0xf00021, true).unwrap());
+    let surface = &g.slots[0].as_ref().unwrap().s;
+    // The unsigned byte offset of -12 is four bytes into the repeating row.
+    for y in 0..6 {
+        for x in 0..9 {
+            let bit = tile[(y as usize + 1) % 2][(x as usize + 1) % 3];
+            assert_eq!(surface.get(x, y), if bit == 0 { 0x91652a } else { 0x219c6a });
+        }
+    }
+}
+
 fn arb_fmt() -> impl Strategy<Value = (u32, bool)> {
     prop::sample::select(BPPS)
 }
