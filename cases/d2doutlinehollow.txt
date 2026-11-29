@@ -246,3 +246,23 @@ case contact-outline-spike
 d2path 0 alt m 0 0 4 4 2 2 0 4 z
 d2outline 0
 end
+case hollow-junction-two-tails
+d2path 0 alt m 0 0 -30 20 z m 0 0 31 20 z
+d2outline 0
+end
+case hollow-junction-two-heads
+d2path 0 alt m 0 0 -30 -20 z m 0 0 32 -23 z
+d2outline 0
+end
+case hollow-junction-closed
+d2path 0 alt m 0 0 -22 24 z m 0 0 10 20 z m -22 24 10 20 z
+d2outline 0
+end
+case hollow-junction-direction
+d2path 0 alt m 21 33 14 22 z m 21 33 14 33 z m 14 22 21 22 z
+d2outline 0
+end
+case hollow-junction-six-edges
+d2path 0 alt m 0 0 -40 20 z m 0 0 -10 20 z m 0 0 22 24 z m 0 0 -40 -20 z m 0 0 -10 -20 z m 0 0 22 -24 z
+d2outline 0
+end

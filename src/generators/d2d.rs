@@ -1093,6 +1093,11 @@ d2path 0 alt m -1125899906842624 -1125899906842624 1125899906842624 112589990684
 d2path 1 alt m 1125899906842624 0 0 -0.03125 1125899906842624 1125899906842624 0 0 z
 d2combine 0 1 union
 end");
+    writeln!(s, "case outline-collapsed-ellipse
+d2ell 0 0 0 8 8
+d2xf 1 0 1 0 0 0 0 0
+d2outline 1
+end");
     let mut fill = |name: &str, setup: &str| {
         for aa in ["aliased", "per"] {
             writeln!(s, "case nonfinite-fill-{name}-{aa}
@@ -1283,6 +1288,18 @@ end");
     }
     for (name, path) in [("point", "m 2 3 z"), ("spike", "m 0 0 4 4 2 2 0 4 z")] {
         writeln!(s, "case contact-outline-{name}
+d2path 0 alt {path}
+d2outline 0
+end");
+    }
+    for (name, path) in [
+        ("two-tails", "m 0 0 -30 20 z m 0 0 31 20 z"),
+        ("two-heads", "m 0 0 -30 -20 z m 0 0 32 -23 z"),
+        ("closed", "m 0 0 -22 24 z m 0 0 10 20 z m -22 24 10 20 z"),
+        ("direction", "m 21 33 14 22 z m 21 33 14 33 z m 14 22 21 22 z"),
+        ("six-edges", "m 0 0 -40 20 z m 0 0 -10 20 z m 0 0 22 24 z m 0 0 -40 -20 z m 0 0 -10 -20 z m 0 0 22 -24 z"),
+    ] {
+        writeln!(s, "case hollow-junction-{name}
 d2path 0 alt {path}
 d2outline 0
 end");

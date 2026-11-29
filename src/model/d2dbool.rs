@@ -9,7 +9,7 @@ use std::cmp::Ordering;
 use std::collections::HashMap;
 
 use super::d2d::{bounds, flatten_t, shape, Fig, Geom, Seg};
-use super::d2dtess::{cuts, head_order, snap_workspace, sweep, tail_direction_order, workspace_point, Line, Pt, Q, Workspace, I};
+use super::d2dtess::{cuts, head_direction_order, head_order, snap_workspace, sweep, tail_direction_order, workspace_point, Line, Pt, Q, Workspace, I};
 use super::{Fail, Res};
 use crate::spec::{clause, hit, open};
 
@@ -70,6 +70,139 @@ struct Bnd {
     vt: (f64, f64),
     d: Pt,
     part: Option<(Part, bool)>,
+}
+
+struct HollowEdge {
+    vertices: [Q; 2],
+    points: [(f32, f32); 2],
+    direction: Pt,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
+struct HollowEnd {
+    edge: usize,
+    tail: bool,
+}
+
+impl HollowEnd {
+    fn other(self) -> Self {
+        Self { tail: !self.tail, ..self }
+    }
+
+    fn index(self) -> usize {
+        usize::from(self.tail)
+    }
+}
+
+/// Each tip knows the other end of its run, which may already have stopped.
+#[derive(Clone, Copy)]
+struct HollowTip {
+    other: HollowEnd,
+    first: bool,
+    stopped: bool,
+}
+
+fn set_hollow_tips(tips: &mut HashMap<HollowEnd, HollowTip>, first: (HollowEnd, bool), last: (HollowEnd, bool)) {
+    tips.insert(first.0, HollowTip { other: last.0, first: true, stopped: first.1 });
+    tips.insert(last.0, HollowTip { other: first.0, first: false, stopped: last.1 });
+}
+
+/// Pair hollow tails and heads separately from left to right at each vertex.
+/// Only an odd tail and an odd head can continue between the two groups.
+fn hollow_figures(edges: &[HollowEdge]) -> Res<Vec<(Q, Fig)>> {
+    let mut junctions = HashMap::<Q, (Vec<usize>, Vec<usize>)>::new();
+    for (i, edge) in edges.iter().enumerate() {
+        junctions.entry(edge.vertices[0]).or_default().0.push(i);
+        junctions.entry(edge.vertices[1]).or_default().1.push(i);
+    }
+    let mut vertices: Vec<_> = junctions.into_iter().collect();
+    vertices.sort_by(|a, b| sweep(a.0, b.0));
+    let mut joins = vec![[None; 2]; edges.len()];
+    let mut connect = |a: HollowEnd, b: HollowEnd| -> Res<()> {
+        *joins.get_mut(a.edge).and_then(|ends| ends.get_mut(a.index())).ok_or_else(bad)? = Some(b);
+        *joins.get_mut(b.edge).and_then(|ends| ends.get_mut(b.index())).ok_or_else(bad)? = Some(a);
+        Ok(())
+    };
+    let head = |edge| HollowEnd { edge, tail: false };
+    let tail = |edge| HollowEnd { edge, tail: true };
+    let direction = |i: usize| edges.get(i).map_or((0, 0), |e| e.direction);
+    let mut tips = HashMap::<HollowEnd, HollowTip>::new();
+    let mut completed = Vec::new();
+    for (v, (mut heads, mut tails)) in vertices {
+        heads.sort_by(|&a, &b| head_direction_order(direction(a), direction(b)));
+        tails.sort_by(|&a, &b| tail_direction_order(direction(a), direction(b)));
+        let (paired_tails, odd_tail) = tails.as_chunks::<2>();
+        let (paired_heads, odd_head) = heads.as_chunks::<2>();
+        for &[a, b] in paired_tails {
+            let (a, b) = (tail(a), tail(b));
+            let left = tips.remove(&a).ok_or_else(bad)?;
+            let right = tips.remove(&b).ok_or_else(bad)?;
+            connect(a, b)?;
+            if left.other == b {
+                // A loop starts at its last vertex in the run's existing direction.
+                completed.push((v, if left.first { a } else { b }));
+                continue;
+            }
+            let mut first = (left.other, tips.remove(&left.other).ok_or_else(bad)?.stopped);
+            let mut last = (right.other, tips.remove(&right.other).ok_or_else(bad)?.stopped);
+            // When the left tail is the start and the right tail is the end,
+            // the joined direction preserves both existing runs.
+            if left.first && !right.first {
+                std::mem::swap(&mut first, &mut last);
+            }
+            if first.1 && last.1 {
+                completed.push((v, first.0));
+            } else {
+                set_hollow_tips(&mut tips, first, last);
+            }
+        }
+        for &[a, b] in paired_heads {
+            connect(head(a), head(b))?;
+            set_hollow_tips(&mut tips, (tail(b), false), (tail(a), false));
+        }
+        if let &[a] = odd_tail {
+            let a = tail(a);
+            let tip = tips.remove(&a).ok_or_else(bad)?;
+            let other_tip = tips.remove(&tip.other).ok_or_else(bad)?;
+            let current = if let &[b] = odd_head {
+                connect(a, head(b))?;
+                (tail(b), false)
+            } else {
+                (a, true)
+            };
+            let other = (tip.other, other_tip.stopped);
+            let (first, last) = if tip.first { (current, other) } else { (other, current) };
+            if first.1 && last.1 {
+                completed.push((v, first.0));
+            } else {
+                set_hollow_tips(&mut tips, first, last);
+            }
+        } else if let &[b] = odd_head {
+            set_hollow_tips(&mut tips, (head(b), true), (tail(b), false));
+        }
+    }
+    if !tips.is_empty() {
+        return Err(bad());
+    }
+    let point = |end: HollowEnd| edges.get(end.edge).and_then(|e| e.points.get(end.index())).copied().ok_or_else(bad);
+    let mut figures = Vec::new();
+    for (v, first) in completed {
+        let start = point(first)?;
+        let mut segs = Vec::new();
+        let mut at = first;
+        let last = loop {
+            let end = at.other();
+            let p = point(end)?;
+            segs.push(Seg::L(p));
+            let Some(next) = joins.get(end.edge).and_then(|pair| pair.get(end.index())).copied().flatten() else { break p };
+            if next == first {
+                break p;
+            }
+            at = next;
+        };
+        figures.push((v, Fig { start, segs, closed: start == last }));
+    }
+    Ok(figures)
 }
 
 /// de Casteljau: the curve on [0, t]
@@ -279,9 +412,9 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Vec
     };
     // the sweep: the windings left of every head, coincident heads one candidate
     let mut bnd: Vec<Bnd> = Vec::new();
-    let mut hollow = Vec::<(Q, Fig)>::new();
-    // A collapsed run is walked from high to low in sweep order.
-    let mut hollow_ends = HashMap::<Q, usize>::new();
+    let mut hollow_points = Vec::<(Q, Fig)>::new();
+    let mut hollow_edges = Vec::<HollowEdge>::new();
+    let mut hollow_tails = std::collections::HashSet::new();
     let mut active: Vec<usize> = Vec::new();
     for v in verts {
         let ends: Vec<usize> = (0..active.len()).filter(|&i| pieces[active[i]].b == v).collect();
@@ -319,7 +452,7 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Vec
                 filled_sector |= inside(fills(&incoming));
             }
         }
-        let have_hollow_tail = hollow_ends.contains_key(&v);
+        let have_hollow_tail = hollow_tails.remove(&v);
         active.drain(ending);
         let mut hs: Vec<usize> = starts.get(&v).cloned().unwrap_or_default();
         hs.sort_by(|a, b| head_order(&lines[pieces[*a].line], &lines[pieces[*b].line]));
@@ -344,7 +477,7 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Vec
             if emit_hollow && !left && !right && inside(covered) {
                 let head = *hs.get(k).ok_or_else(bad)?;
                 let pc = pieces.get(head).ok_or_else(bad)?;
-                if have_hollow_head || coincident.iter().any(|&h| {
+                if coincident.iter().any(|&h| {
                     pieces.get(h).is_none_or(|piece| {
                         parts.get(piece.line).is_none_or(Option::is_some)
                     })
@@ -352,21 +485,12 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Vec
                     return Err(bad());
                 }
                 have_hollow_head = true;
-                let end = out(pc.vb);
-                let run = if let Some(run) = hollow_ends.remove(&pc.a) {
-                    let (tail, fig) = hollow.get_mut(run).ok_or_else(bad)?;
-                    *tail = pc.b;
-                    fig.segs.push(Seg::L(end));
-                    run
-                } else {
-                    let start = out(pc.va);
-                    let run = hollow.len();
-                    hollow.push((pc.b, Fig { start, segs: vec![Seg::L(end)], closed: false }));
-                    run
-                };
-                if hollow_ends.insert(pc.b, run).is_some() {
-                    return Err(bad());
-                }
+                hollow_tails.insert(pc.b);
+                hollow_edges.push(HollowEdge {
+                    vertices: [pc.a, pc.b],
+                    points: [out(pc.va), out(pc.vb)],
+                    direction: lines.get(pc.line).ok_or_else(bad)?.d(),
+                });
             }
             if left != right {
                 let pc = &pieces[hs[k]];
@@ -384,7 +508,7 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Vec
             k = e;
         }
         if track_point && !filled_sector && !have_hollow_tail && !have_hollow_head && inside(touched) {
-            hollow.push((v, Fig { start: out(v.f64()), segs: Vec::new(), closed: false }));
+            hollow_points.push((v, Fig { start: out(v.f64()), segs: Vec::new(), closed: false }));
         }
         active.splice(pos..pos, hs);
     }
@@ -433,7 +557,9 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Vec
         c.rotate_left(s);
         cycles.push(c);
     }
-    let mut figs: Vec<_> = hollow.into_iter().map(|(key, fig)| (key, None, (true, fig))).collect();
+    let mut figs: Vec<_> = hollow_figures(&hollow_edges)?.into_iter()
+        .map(|(key, fig)| (key, None, (true, fig))).collect();
+    figs.extend(hollow_points.into_iter().map(|(key, fig)| (key, None, (true, fig))));
     for c in cycles {
         let first = c.first().and_then(|&k| bnd.get(k)).ok_or_else(bad)?;
         let tail = c.last().and_then(|&k| bnd.get(k)).ok_or_else(bad)?;

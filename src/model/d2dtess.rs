@@ -112,7 +112,10 @@ pub(crate) fn tail_direction_order(da: Pt, db: Pt) -> Ordering {
 
 /// heads left to right: by dx / -dy of the first edge, a horizontal one first
 pub(crate) fn head_order(a: &Line, b: &Line) -> Ordering {
-    let (da, db) = (a.d(), b.d());
+    head_direction_order(a.d(), b.d())
+}
+
+pub(crate) fn head_direction_order(da: Pt, db: Pt) -> Ordering {
     match (da.1 == 0, db.1 == 0) {
         (true, true) => Ordering::Equal,
         (true, false) => Ordering::Less,

@@ -528,6 +528,11 @@ d2path 0 alt m -1125899906842624 -1125899906842624 1125899906842624 112589990684
 d2path 1 alt m 1125899906842624 0 0 -0.03125 1125899906842624 1125899906842624 0 0 z
 d2combine 0 1 union
 end
+case outline-collapsed-ellipse
+d2ell 0 0 0 8 8
+d2xf 1 0 1 0 0 0 0 0
+d2outline 1
+end
 case nonfinite-fill-rect-0-nan-aliased
 d2target 6 6
 d2aa aliased
