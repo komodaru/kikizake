@@ -662,7 +662,17 @@ fn cubic_at(a: f32, b: f32, c: f32, d: f32, t: f32) -> f32 {
 
 fn curve_bounds(g: &Geom, m: &M) -> Res<[f32; 4]> {
     let (_, _, figs) = shape(g);
-    let tp = |p: P| apply(m, p.0, p.1);
+    let b = figure_bounds(&figs, |p| apply(m, p.0, p.1));
+    if !b.iter().any(|v| v.is_nan()) {
+        hit(match g {
+            Geom::RRect(_) => clause::D2D_BOUNDS_RRECTXF,
+            _ => clause::D2D_BOUNDS_ELLXF,
+        });
+    }
+    Ok(b)
+}
+
+fn figure_bounds(figs: &[Fig], tp: impl Fn(P) -> P) -> [f32; 4] {
     let mut b = [f32::MAX, f32::MAX, -f32::MAX, -f32::MAX];
     let mut nan = false;
     let upd = |b: &mut [f32; 4], p: P| {
@@ -671,7 +681,7 @@ fn curve_bounds(g: &Geom, m: &M) -> Res<[f32; 4]> {
         if p.1 < b[1] { b[1] = p.1 }
         if p.1 > b[3] { b[3] = p.1 }
     };
-    for f in &figs {
+    for f in figs {
         let mut cur = tp(f.start);
         upd(&mut b, cur);
         for sg in &f.segs {
@@ -699,14 +709,7 @@ fn curve_bounds(g: &Geom, m: &M) -> Res<[f32; 4]> {
             }
         }
     }
-    if nan {
-        return Ok(NAN_BOUNDS);
-    }
-    hit(match g {
-        Geom::RRect(_) => clause::D2D_BOUNDS_RRECTXF,
-        _ => clause::D2D_BOUNDS_ELLXF,
-    });
-    Ok(b)
+    if nan { NAN_BOUNDS } else { b }
 }
 
 /// GetBounds, `m` the world transform (None: NULL)
@@ -1928,6 +1931,8 @@ pub enum Drawn {
 pub struct Layer {
     pub below: Vec<[u8; 4]>,
     pub opacity: u32,
+    /// Device pixels backed by the layer while it is pushed.
+    pub surface: [usize; 4],
     /// the coverage byte of the content bounds and the mask together, per pixel
     pub cover: Vec<u32>,
 }
@@ -1935,7 +1940,7 @@ pub struct Layer {
 /// what PushAxisAlignedClip and PushLayer push; each pop takes its own kind off the top
 #[derive(Clone, PartialEq, Debug)]
 pub enum Pushed {
-    Clip(Clip),
+    Clip { clip: Clip, before: Option<Vec<[u8; 4]>> },
     Layer(Layer),
 }
 
@@ -1948,11 +1953,33 @@ fn corner_bounds(m: &M, r: [f32; 4]) -> [f32; 4] {
     [lo(xs), lo(ys), hi(xs), hi(ys)]
 }
 
-/// a pixel center inside a rectangle by the fill rule (left and top edges in)
-fn center_in(r: [f32; 4], x: usize, y: usize) -> bool {
-    let [l, t, rr, b] = r.map(f64::from);
-    let (cx, cy) = (x as f64 + 0.5, y as f64 + 0.5);
-    l <= cx && cx < rr && t <= cy && cy < b
+/// Enumerate matching pixels from the current and saved surfaces.
+fn paired_pixels<'a>(
+    pixels: &'a mut [[u8; 4]],
+    saved: &'a [[u8; 4]],
+    width: usize,
+) -> impl Iterator<Item = (usize, usize, &'a mut [u8; 4], [u8; 4])> {
+    let width = width.max(1);
+    pixels.chunks_mut(width).zip(saved.chunks(width)).enumerate().flat_map(|(y, (px, before))| {
+        px.iter_mut().zip(before).enumerate().map(move |(x, (pixel, &previous))| (x, y, pixel, previous))
+    })
+}
+
+fn pixel_bounds(b: [f64; 4]) -> [usize; 4] {
+    let [l, t, r, b] = b;
+    [l.floor(), t.floor(), r.ceil(), b.ceil()].map(|v| v as usize)
+}
+
+fn intersect_bounds([l, t, r, b]: [usize; 4], [ml, mt, mr, mb]: [usize; 4]) -> [usize; 4] {
+    [l.max(ml), t.max(mt), r.min(mr), b.min(mb)]
+}
+
+impl Clip {
+    fn surface(&self) -> [usize; 4] {
+        let b = self.r.map(f64::from);
+        let b = if self.aa == Antialias::Aliased { b.map(|v| (v - 0.5).ceil()) } else { b };
+        pixel_bounds(b)
+    }
 }
 
 impl Layer {
@@ -1969,16 +1996,15 @@ impl Layer {
 }
 
 impl Target {
-    /// MEASURED (D2D.RT.FAULT, layer-pop5): what EndDraw leaves in the bitmap with layers still
-    /// pushed: inside a layer's bounds what was drawn into it, as it is (transparent where
-    /// nothing was), outside them what was under it
+    /// With a layer still pushed, the backing rectangle contains its raw pixels.
     fn view(&self) -> Vec<[u8; 4]> {
         let mut px = self.px.clone();
         for p in self.stack.iter().rev() {
             if let Pushed::Layer(l) = p {
-                for i in 0..self.w * self.h {
-                    if l.cover[i] == 0 {
-                        px[i] = l.below[i];
+                let [left, top, right, bottom] = l.surface;
+                for (x, y, pixel, previous) in paired_pixels(&mut px, &l.below, self.w) {
+                    if x < left || x >= right || y < top || y >= bottom {
+                        *pixel = previous;
                     }
                 }
             }
@@ -1996,52 +2022,47 @@ impl Target {
         Target { w, h, px: vec![[0; 4]; w * h], st: FRESH, dpi: (96.0, 96.0), block: None, stack: Vec::new(), fault: None, begin: (vec![[0; 4]; w * h], Vec::new()), depth: 0, bitmaps: [None, None, None, None] }
     }
 
-    /// MEASURED (D2D.CLIP.BLEND): what a drawing call did to the pixels (`before` -> now) kept
-    /// in each clip: aliased, where the pixel center is inside (the fill rule's edges); per
-    /// primitive, the coverage n of 8 x 8 samples as k = (n 4 255 + 127) >> 8 and each byte
-    /// Mul8(before, 255 - k) + Mul8(now, k) + 128 >> 8 (WARP's integer lerp)
+    /// Rasterize into the integer backing rectangle of active clips.
     fn keep_clipped(&mut self, before: &[[u8; 4]]) {
-        // (MEASURED, layer-clip: drawing into a layer goes through the clips pushed after it;
-        // the clips under it come at its pop)
-        let top = self.stack.iter().rposition(|p| matches!(p, Pushed::Layer(_))).map_or(0, |i| i + 1);
-        let clips: Vec<Clip> = self.stack[top..].iter().filter_map(|p| match p {
-            Pushed::Clip(c) => Some(*c),
-            Pushed::Layer(_) => None,
-        }).collect();
-        // (innermost first, the order of the pops; a side on the previous antialiased clip's edge (exact)
-        // has no strip of its own, clean-room notes on PushClipInternal)
-        for (ci, c) in clips.iter().enumerate().rev() {
-            let skip: [bool; 4] = std::array::from_fn(|s| ci > 0 && clips[ci - 1].aa == Antialias::PerPrimitive && clips[ci - 1].r[s] == c.r[s]);
-            let [l, t, r, b] = c.r.map(f64::from);
-            let (l, t) = (if skip[0] { f64::NEG_INFINITY } else { l }, if skip[1] { f64::NEG_INFINITY } else { t });
-            let (r, b) = (if skip[2] { f64::INFINITY } else { r }, if skip[3] { f64::INFINITY } else { b });
-            let inside = |x: f64, y: f64| l <= x && x < r && t <= y && y < b;
-            for y in 0..self.h {
-                for x in 0..self.w {
-                    let (fx, fy) = (x as f64, y as f64);
-                    let k: u32 = match c.aa {
-                        Antialias::Aliased => {
-                            if center_in(c.r, x, y) { 255 } else { 0 }
-                        }
-                        Antialias::PerPrimitive if c.edge == ClipEdge::Area => strip_k(c.r, skip, self.w, self.h, x, y),
-                        Antialias::PerPrimitive => {
-                            let mut n = 0u32;
-                            for j in 0..8 {
-                                for i in 0..8 {
-                                    n += u32::from(inside(fx + (f64::from(i) + 0.5) / 8.0, fy + (f64::from(j) + 0.5) / 8.0));
-                                }
-                            }
-                            Samples::Mask.byte(n)
-                        }
-                    };
-                    let i = y * self.w + x;
-                    let (d, f) = (before[i], self.px[i]);
-                    // (WARP's integer lerp, warp-blend notes: Mul8(before, o) + Mul8(now, 255 - o),
-                    // + 128 >> 8, o = 255 - k the strip's background)
-                    let m8 = |x: u8, f: u32| { let t = u32::from(x) * f; t + (t >> 8) };
-                    self.px[i] = std::array::from_fn(|c| ((m8(d[c], 255 - k) + m8(f[c], k) + 128) >> 8).min(255) as u8);
-                }
+        if !matches!(self.stack.last(), Some(Pushed::Clip { .. })) {
+            return;
+        }
+        let mut rect = [0, 0, self.w, self.h];
+        for p in self.stack.iter().rev() {
+            let Pushed::Clip { clip, .. } = p else { break };
+            rect = intersect_bounds(rect, clip.surface());
+        }
+        let [left, top, right, bottom] = rect;
+        for (x, y, pixel, previous) in paired_pixels(&mut self.px, before, self.w) {
+            if x < left || x >= right || y < top || y >= bottom {
+                *pixel = previous;
             }
+        }
+    }
+
+    /// At PopAxisAlignedClip, cover the changed pixels with the antialiased edge.
+    fn finish_clip(&mut self, c: Clip, previous: Option<Clip>, below: &[[u8; 4]]) {
+        let skip: [bool; 4] = std::array::from_fn(|s| previous.is_some_and(|p| p.r[s] == c.r[s]));
+        let [l, t, r, b] = c.r.map(f64::from);
+        let (l, t) = (if skip[0] { f64::NEG_INFINITY } else { l }, if skip[1] { f64::NEG_INFINITY } else { t });
+        let (r, b) = (if skip[2] { f64::INFINITY } else { r }, if skip[3] { f64::INFINITY } else { b });
+        let inside = |x: f64, y: f64| l <= x && x < r && t <= y && y < b;
+        for (x, y, pixel, destination) in paired_pixels(&mut self.px, below, self.w) {
+            let (fx, fy) = (x as f64, y as f64);
+            let k = if c.edge == ClipEdge::Area {
+                strip_k(c.r, skip, self.w, self.h, x, y)
+            } else {
+                let mut n = 0u32;
+                for j in 0..8 {
+                    for i in 0..8 {
+                        n += u32::from(inside(fx + (f64::from(i) + 0.5) / 8.0, fy + (f64::from(j) + 0.5) / 8.0));
+                    }
+                }
+                Samples::Mask.byte(n)
+            };
+            let source = *pixel;
+            let m8 = |x: u8, f: u32| { let t = u32::from(x) * f; t + (t >> 8) };
+            *pixel = std::array::from_fn(|c| ((m8(destination[c], 255 - k) + m8(source[c], k) + 128) >> 8).min(255) as u8);
         }
     }
 }
@@ -2584,7 +2605,9 @@ impl D2d {
                     return Ok(());
                 }
                 let edge = if m[1] == 0.0 && m[2] == 0.0 { ClipEdge::Samples } else { ClipEdge::Area };
-                tg.stack.push(Pushed::Clip(Clip { r: corner_bounds(&m, r), aa, edge }));
+                let before = (aa == Antialias::PerPrimitive).then(|| tg.px.clone());
+                let clip = Clip { r: corner_bounds(&m, r), aa, edge };
+                tg.stack.push(Pushed::Clip { clip, before });
                 tg.depth += 1;
             }
             "d2layer" => {
@@ -2616,25 +2639,35 @@ impl D2d {
                 // vertices that snap like any other)
                 let whole_target = |a: f32, b: f32| a.min(b) <= f32::MIN && a.max(b) >= f32::MAX;
                 let unbounded = whole_target(r[0], r[2]) && whole_target(r[1], r[3]);
-                if r.into_iter().any(f32::is_nan) {
-                    if mask.is_some() {
-                        hit(clause::D2D_LAYER_MASK);
+                let empty_content = r.into_iter().any(f32::is_nan);
+                let (inside, surface) = match mask {
+                    None if empty_content => (vec![0; tg.px.len()], [0.0; 4]),
+                    None if unbounded => (vec![u64::MAX; tg.px.len()], [f64::NEG_INFINITY, f64::NEG_INFINITY, f64::INFINITY, f64::INFINITY]),
+                    None => {
+                        let (wind, ps) = fixed_polys(tg, &Geom::Rect(r), Frame::Antialiased, CurveClip::StrokeOrLayer)?;
+                        (samples16(tg, &ps, wind), corner_bounds(&tg.st.m, r).map(f64::from))
                     }
-                    return layer_push(tg, vec![0; tg.px.len()], o);
-                }
-                let inside = match mask {
-                    None if unbounded => vec![u64::MAX; tg.px.len()],
-                    None => samples16(tg, &fixed_polys(tg, &Geom::Rect(r), Frame::Antialiased, CurveClip::StrokeOrLayer)?.1, false),
                     Some(g) => {
                         hit(clause::D2D_LAYER_MASK);
                         let m = tg.st.m;
+                        let local = bounds(&g, None)?;
+                        let [left, top, right, bottom] = local;
+                        let collapsed = local.into_iter().all(f32::is_finite)
+                            && (left.partial_cmp(&right) == Some(std::cmp::Ordering::Equal)
+                                || top.partial_cmp(&bottom) == Some(std::cmp::Ordering::Equal));
+                        if collapsed || empty_content {
+                            // A mask with empty local bounds skips the content cut.
+                            // Shear can still give its line an enclosing pixel rectangle.
+                            let surface = if collapsed { bounds(&g, Some(&m))?.map(f64::from) } else { [0.0; 4] };
+                            return layer_push(tg, vec![0; tg.px.len()], o, surface);
+                        }
                         if unbounded && !g.rejects_nonfinite_fill() {
                             if m.iter().any(|v| !v.is_finite()) {
-                                return layer_push(tg, vec![0; tg.px.len()], o);
+                                return layer_push(tg, vec![0; tg.px.len()], o, [0.0; 4]);
                             }
                             let (wind, ps) = fixed_polys(tg, &g, Frame::Antialiased, CurveClip::StrokeOrLayer)?;
                             let inside = samples16(tg, &ps, wind);
-                            return layer_push(tg, inside, o);
+                            return layer_push(tg, inside, o, bounds(&g, Some(&m))?.map(f64::from));
                         }
                         let Some((wind, figs, m0)) = g.lines() else {
                             // (MEASURED, D2D.LAYER.CURVE, from the clean-room notes: a mask with
@@ -2667,21 +2700,27 @@ impl D2d {
                                 }).collect();
                                 let ps = fixed_curves(tg, &figs, Frame::Antialiased, mode)?;
                                 let inside = samples16(tg, &ps, wind);
-                                return layer_push(tg, inside, o);
+                                return layer_push(tg, inside, o, figure_bounds(&figs, |p| p).map(f64::from));
                             }
                             let (wind, ps) = fixed_polys(tg, &g, Frame::Antialiased, CurveClip::StrokeOrLayer)?;
                             let inside = samples16(tg, &ps, wind);
-                            return layer_push(tg, inside, o);
+                            return layer_push(tg, inside, o, mb.map(f64::from));
                         };
                         let quad = [apply(&m, r[0], r[1]), apply(&m, r[2], r[1]), apply(&m, r[2], r[3]), apply(&m, r[0], r[3])].map(|(x, y)| (f64::from(x), f64::from(y)));
-                        let cut: Vec<Vec<(i64, i64)>> = polys(&figs, &mul(&m0, &m)).iter().map(|p| clip_convex(p, &quad)).filter(|p| p.len() >= 3).map(|p| p.into_iter().map(|(x, y)| (Frame::Antialiased.snap(x), Frame::Antialiased.snap(y))).collect()).collect();
+                        let mut surface = [f64::INFINITY, f64::INFINITY, f64::NEG_INFINITY, f64::NEG_INFINITY];
+                        let cut: Vec<Vec<(i64, i64)>> = polys(&figs, &mul(&m0, &m)).iter()
+                            .map(|p| clip_convex(p, &quad))
+                            .map(|p| p.into_iter().map(|(x, y)| {
+                                surface = [surface[0].min(x), surface[1].min(y), surface[2].max(x), surface[3].max(y)];
+                                (Frame::Antialiased.snap(x), Frame::Antialiased.snap(y))
+                            }).collect::<Vec<_>>()).filter(|p| p.len() >= 3).collect();
                         if cut.iter().flatten().any(|p| !(p.0.abs() <= 16 * 8388608 && p.1.abs() <= 16 * 8388608)) {
                             return Err(Fail::Unmodeled(open::D2D_RT));
                         }
-                        samples16(tg, &cut, wind)
+                        (samples16(tg, &cut, wind), surface)
                     }
                 };
-                return layer_push(tg, inside, o);
+                return layer_push(tg, inside, o, surface);
             }
             "d2poplayer" | "d2unclip" => {
                 want(1)?;
@@ -2703,8 +2742,14 @@ impl D2d {
                         tg.px = l.composite(&tg.px, tg.w, tg.h);
                         tg.keep_clipped(&l.below);
                     }
-                    ("d2unclip", Some(Pushed::Clip(_))) => {
-                        tg.stack.pop();
+                    ("d2unclip", Some(Pushed::Clip { .. })) => {
+                        if let Some(Pushed::Clip { clip, before: Some(before) }) = tg.stack.pop() {
+                            let previous = match tg.stack.last() {
+                                Some(Pushed::Clip { clip, .. }) if clip.aa == Antialias::PerPrimitive => Some(*clip),
+                                _ => None,
+                            };
+                            tg.finish_clip(clip, previous, &before);
+                        }
                     }
                     _ => {
                         tg.fail(D2DERR_POP_CALL_DID_NOT_MATCH_PUSH, Drawn::Kept);
@@ -3335,7 +3380,7 @@ fn strip_clip(figs: Vec<Fig>, ax: usize, lo: f32, hi: f32, mode: CurveClip) -> V
 
 /// PushLayer after its coverage: the error of a layer pushed again, else the layer put on the
 /// stack over a transparent surface
-fn layer_push(tg: &mut Target, inside: Vec<u64>, o: f32) -> Res<()> {
+fn layer_push(tg: &mut Target, inside: Vec<u64>, o: f32, bounds: [f64; 4]) -> Res<()> {
     let cover = inside.into_iter().map(|s| Samples::Mask.byte(s.count_ones())).collect();
     // (MEASURED, D2D.LAYER.INUSE: the one ID2D1Layer pushed again while pushed is
     // D2DERR_LAYER_ALREADY_IN_USE)
@@ -3344,9 +3389,17 @@ fn layer_push(tg: &mut Target, inside: Vec<u64>, o: f32) -> Res<()> {
         tg.fail(D2DERR_LAYER_ALREADY_IN_USE, Drawn::Dropped);
         return Ok(());
     }
+    let [l, t, r, b] = bounds;
+    let bounds = if l < r && t < b { pixel_bounds(bounds) } else { [0; 4] };
+    let mut surface = intersect_bounds([0, 0, tg.w, tg.h], bounds);
+    for p in &tg.stack {
+        if let Pushed::Clip { clip, .. } = p {
+            surface = intersect_bounds(surface, clip.surface());
+        }
+    }
     let opacity = (o * 255.0).round_ties_even().clamp(0.0, 255.0) as u32;
     let below = std::mem::replace(&mut tg.px, vec![[0; 4]; tg.w * tg.h]);
-    tg.stack.push(Pushed::Layer(Layer { below, opacity, cover }));
+    tg.stack.push(Pushed::Layer(Layer { below, opacity, surface, cover }));
     tg.depth += 1;
     Ok(())
 }
