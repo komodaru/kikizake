@@ -1280,6 +1280,9 @@ end");
         ("empty-surface", top_infinite, shear, "1", "", "", ""),
         ("nested-clips", bottom_infinite, dense, "0.5", outer, inner, partial_fill),
         ("transform-infinity", bottom_infinite, "0.625 0.125 0.125 0x7f800000 0 2", "0.625", outer, "", full_fill),
+        ("transform-y-infinity", "0xff800000 1.2109375 3.291015625 -1.3701171875", "2 0xff800000 -0.5 0.625 1.369140625 0.8740234375", "0.625", "", "", partial_fill),
+        ("transform-right-infinity", "0x7f800000 2.625 -7.9423828125 -2.3896484375", "0x7f800000 0.5 -0.5 -2 1.9306640625 2.05078125", "0.625", "", "", partial_fill),
+        ("transform-left-infinity", "0x7f800000 -5.46484375 -7.5703125 -4.3662109375", "0xff800000 1 -1 -2 -3.546875 2.8828125", "0.625", "", "", full_fill),
     ] {
         for phase in ["open", "popped"] {
             let pop_layer = if phase == "popped" { "d2poplayer\n" } else { "" };

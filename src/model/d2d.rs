@@ -2648,14 +2648,19 @@ impl D2d {
                     None if unbounded => device_layer_bounds(tg, r),
                     None if r.into_iter().any(f32::is_infinite) => {
                         let corners = transformed_corners(&tg.st.m, r);
-                        let bounds = if tg.st.m.iter().any(|v| !v.is_finite())
-                            || corners.iter().any(|&(x, y)| x.is_nan() || y.is_nan())
-                        {
+                        let bounds = if corners.iter().any(|&(x, y)| x.is_nan() || y.is_nan()) {
                             [0.0; 4]
                         } else {
                             corner_bounds(corners).map(f64::from)
                         };
-                        return layer_push(tg, None, o, bounds);
+                        // A nonfinite transform normally leaves the saved background at PopLayer.
+                        // The right side at infinity still copies if the left side has finite Y.
+                        let copy = tg.st.m.iter().all(|v| v.is_finite())
+                            || corners.iter().all(|&(x, y)| {
+                                x.is_infinite() && if x.is_sign_negative() { y.is_finite() } else { y.is_infinite() }
+                            });
+                        let inside = (!copy).then(|| vec![0; tg.px.len()]);
+                        return layer_push(tg, inside, o, bounds);
                     }
                     None => {
                         let (wind, ps) = fixed_polys(tg, &Geom::Rect(r), Frame::Antialiased, CurveClip::StrokeOrLayer)?;

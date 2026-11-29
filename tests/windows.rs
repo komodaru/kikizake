@@ -135,7 +135,7 @@ fn models_match_windows() {
                     30, "{s}-{arch}: unbounded bounds and wide straight mask recordings");
                 let infinite_layer = |name: &str| name.starts_with("layer-infinite-");
                 assert_eq!(expected.cases.iter().filter(|(name, _)| infinite_layer(name)).count(),
-                    24, "{s}-{arch}: bounded infinite layers and their replacement pixels");
+                    30, "{s}-{arch}: bounded infinite layers and their replacement pixels");
                 let view_case = |name: &str| name.starts_with("layer-view-") || name.starts_with("clip-view-");
                 assert_eq!(expected.cases.iter().filter(|(name, _)| view_case(name)).count(),
                     20, "{s}-{arch}: raw layer and clip recordings");
