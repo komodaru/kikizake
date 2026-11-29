@@ -1103,6 +1103,16 @@ d2ell 0 0 0 8 8
 d2xf 1 0 1 0 0 0 0 0
 d2combine 1 1 union 0.125
 end");
+    writeln!(s, "case outline-collapsed-shared-vertical
+d2ell 0 0 0 8 16
+d2xf 1 0 0 0 0 1 0 0
+d2combine 1 1 union
+end");
+    writeln!(s, "case outline-collapsed-shared-midpoint
+d2ell 0 23 -22 2.5 47
+d2xf 1 0 1 1 0 0 -22 23
+d2combine 1 1 union 0.00390625
+end");
     let mut fill = |name: &str, setup: &str| {
         for aa in ["aliased", "per"] {
             writeln!(s, "case nonfinite-fill-{name}-{aa}
@@ -1331,6 +1341,16 @@ d2ell 0 0 0 8 8
 d2xf 1 0 1 0 0 0 0 0
 d2combine 1 1 union
 end");
+    for (name, ellipse, matrix, tolerance) in [
+        ("near-control", "13 2 65 65", "0.5 0.5 0 0 -19 -19", "0.0009765625"),
+        ("far-control", "-19 -3 24 0.5", "3 3 0 0 -19 2", "0.075"),
+    ] {
+        writeln!(s, "case hollow-ellipse-shared-{name}
+d2ell 0 {ellipse}
+d2xf 1 0 {matrix}
+d2combine 1 1 union {tolerance}
+end");
+    }
     s
 }
 

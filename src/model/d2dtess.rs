@@ -327,7 +327,12 @@ impl Workspace {
     }
 
     pub(crate) fn restore(&self, (x, y): (f64, f64)) -> P {
-        (self.x.restore(x) as f32, self.y.restore(y) as f32)
+        let (x, y) = self.restore_f64((x, y));
+        (output_coordinate(x), output_coordinate(y))
+    }
+
+    pub(crate) fn restore_f64(&self, (x, y): (f64, f64)) -> (f64, f64) {
+        (self.x.restore(x), self.y.restore(y))
     }
 
     pub(crate) fn scale(&self) -> f64 {
@@ -337,6 +342,10 @@ impl Workspace {
     pub(crate) fn inverse_area_scale(&self) -> f64 {
         self.x.inverse * self.y.inverse
     }
+}
+
+pub(crate) fn output_coordinate(v: f64) -> f32 {
+    v as f32
 }
 
 pub(crate) fn snap_workspace(u: f64) -> f64 {

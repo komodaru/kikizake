@@ -114,7 +114,8 @@ fn models_match_windows() {
                 let actual = case::parse_output(&want);
                 for (name, lines) in expected.cases.iter().filter(|(name, _)| {
                     name.starts_with("bitmap-src-") || name.starts_with("gradient-") || name.starts_with("workspace-")
-                        || matches!(name.as_str(), "outline-coincident-inputs" | "outline-joined-hollow-inputs" | "outline-collapsed-ellipse")
+                        || matches!(name.as_str(), "outline-coincident-inputs" | "outline-joined-hollow-inputs"
+                            | "outline-collapsed-ellipse" | "outline-collapsed-shared-adaptive")
                 }) {
                     assert_eq!(actual.cases.iter().find(|(n, _)| n == name).map(|(_, out)| out), Some(lines),
                         "{s}-{arch} {name}");
