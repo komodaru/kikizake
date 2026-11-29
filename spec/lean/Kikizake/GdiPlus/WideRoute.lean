@@ -2,6 +2,7 @@ import Kikizake.GdiPlus.Dash
 import Kikizake.GdiPlus.Wide
 import Kikizake.GdiPlus.Anchor
 import Kikizake.GdiPlus.Arc
+import Kikizake.GdiPlus.Raster
 
 /-! Compose the widening stages for centered pens with ordinary or built-in anchor
 caps. The device matrix and its inverse, binary32 flattening, axes, dash walker,
@@ -214,19 +215,19 @@ private def anchorFigure (d : Bool) (pen : Pen) (unit doubled : Nat) (f : List P
 
 /-- Built-in anchors trim open figures before solid widening, then append the
 anchor figures after all body figures. Status -2 means exactly one kept vertex. -/
-private def anchoredWith (dash : Option (Nat × DashStyle)) (d : Bool) (pen : Pen)
+private def anchoredPath (dash : Option (Nat × DashStyle)) (d : Bool) (pen : Pen)
     (m : List Nat) (flatness : Nat) (path : List Pt) :
-    Option (List Int) := do
+    Option (Except Int (List Pt)) := do
   let r := ops d
   match inverse r m with
-  | none => pure [-1]
+  | none => pure (.error (-1))
   | some minv =>
     let world ← flattenedWorld d m minv flatness path
     let (major, minor) := Stroke.axes d m
     let span := if flt major minor then major else minor
     let unit := r.div one span
     let doubled := r.div 0x40000000 span
-    let some edited := (figures world).mapM (anchorFigure d pen unit doubled) | pure [-2]
+    let some edited := (figures world).mapM (anchorFigure d pen unit doubled) | pure (.error (-2))
     let kept := edited.flatMap Prod.fst
     let body ← match dash with
       | none => pure (centeredFromWorld d pen m minv kept)
@@ -234,7 +235,13 @@ private def anchoredWith (dash : Option (Nat × DashStyle)) (d : Bool) (pen : Pe
     let anchors := edited.flatMap Prod.snd |>.map fun p =>
       let (x, y) := apply r m p.x p.y
       { p with x, y }
-    pure (0 :: encodePoints (body ++ anchors))
+    pure (.ok (body ++ anchors))
+
+private def anchoredWith (dash : Option (Nat × DashStyle)) (d : Bool) (pen : Pen)
+    (m : List Nat) (flatness : Nat) (path : List Pt) : Option (List Int) :=
+  (anchoredPath dash d pen m flatness path).map fun
+    | .error status => [status]
+    | .ok pts => 0 :: encodePoints pts
 
 def anchoredOutline (d : Bool) (pen : Pen) (m : List Nat) (flatness : Nat) (path : List Pt) :
     Option (List Int) := anchoredWith none d pen m flatness path
@@ -278,13 +285,13 @@ theorem vertical_round_anchor_preserves_positive_zero :
 theorem singular_matrix_leaves_no_anchored_outline (d : Bool) (pen : Pen) (m : List Nat)
     (flatness : Nat) (path : List Pt) (h : inverse (ops d) m = none) :
     anchoredOutline d pen m flatness path = some [-1] := by
-  simp [anchoredOutline, anchoredWith, h]
+  simp [anchoredOutline, anchoredWith, anchoredPath, h]
 
 theorem anchor_dashes_without_pattern_use_solid_body (fuel : Nat) (d : Bool)
     (pen : Pen) (dash : DashStyle) (m : List Nat) (flatness : Nat) (path : List Pt)
     (h : dashPattern dash = none) :
     anchoredDashedOutline fuel d pen dash m flatness path = anchoredOutline d pen m flatness path := by
-  simp [anchoredDashedOutline, anchoredOutline, anchoredWith, dashedFromWorld, dashedWith, h]
+  simp [anchoredDashedOutline, anchoredOutline, anchoredWith, anchoredPath, dashedFromWorld, dashedWith, h]
 
 private theorem prepare_closed_anchor_figures (d : Bool) (pen : Pen) (unit doubled : Nat)
     (fs : List (List Pt)) (closed : ∀ f ∈ fs, (f.getLast?.map (·.close)).getD false = true) :
@@ -305,7 +312,7 @@ theorem closed_paths_append_no_anchors (d : Bool) (pen : Pen) (m minv : List Nat
       some (0 :: encodePoints (centeredFromWorld d pen m minv (figures world).flatten)) := by
   have noAnchors (fs : List (List Pt)) : fs.flatMap (fun _ => ([] : List Pt)) = [] := by
     induction fs <;> simp_all
-  simp [anchoredOutline, anchoredWith, hinv, hworld, prepare_closed_anchor_figures _ _ _ _ _ closed,
+  simp [anchoredOutline, anchoredWith, anchoredPath, hinv, hworld, prepare_closed_anchor_figures _ _ _ _ _ closed,
     List.flatMap_map, noAnchors]
 
 theorem diamond_anchor_follows_the_body :
@@ -381,6 +388,49 @@ theorem dashed_line_rounds_down :
       1, 0x41100000, 0xbf7ffffe, 0x81, 0x40dfffff, 0xbf7ffffe] := by
   decide +kernel
 
+/-- Coverage on the wide-stroke drawing route. The widener has already applied
+the device transformation, and the rasterizer always uses Winding. -/
+def strokeCoverage (fuel : Nat) (d : Bool) (pen : Pen) (dash : DashStyle) (m : List Nat)
+    (path : List Pt) (rows : Option Nat) (w h : Nat) : Option (List Int) := do
+  match ← anchoredPath (some (fuel, dash)) d pen m 0x3e800000 path with
+  | .error (-1) => pure (List.replicate (w * h) 0)
+  | .error status => pure [status]
+  | .ok outline =>
+    let coverage ← Raster.fill (ops d) outline none true rows false w h
+    pure (coverage.toList.map Int.ofNat)
+
+theorem singular_wide_stroke_is_empty (fuel : Nat) (d : Bool) (pen : Pen) (dash : DashStyle)
+    (m : List Nat) (path : List Pt) (rows : Option Nat) (w h : Nat)
+    (hInv : inverse (ops d) m = none) :
+    strokeCoverage fuel d pen dash m path rows w h = some (List.replicate (w * h) 0) := by
+  simp [strokeCoverage, anchoredPath, hInv]
+
+private def flatStrokePen : Pen := ⟨0x40000000, 0x40800000, 0, 0, 0, []⟩
+private def solidStroke : DashStyle := ⟨0, 0, 0, []⟩
+private def flatStrokeMatrix : List Nat := [one, 0, 0, one, 0, 0]
+private def flatStrokePath : List Pt := [⟨one, 0x40000000, 0, false⟩, ⟨0x40a00000, 0x40000000, 1, false⟩]
+
+/-- Two identical strokes have the same coverage as one because the outline is
+filled with Winding. Alternate fill would cancel the duplicate contours. -/
+theorem duplicate_wide_strokes_keep_coverage :
+    strokeCoverage 16 false flatStrokePen solidStroke flatStrokeMatrix
+      (flatStrokePath ++ flatStrokePath) none 6 4 =
+    some [0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0] ∧
+    strokeCoverage 16 false flatStrokePen solidStroke flatStrokeMatrix flatStrokePath none 6 4 =
+    strokeCoverage 16 false flatStrokePen solidStroke flatStrokeMatrix
+      (flatStrokePath ++ flatStrokePath) none 6 4 ∧
+    (do
+      let .ok outline ← anchoredPath (some (16, solidStroke)) false flatStrokePen flatStrokeMatrix
+        0x3e800000 (flatStrokePath ++ flatStrokePath) | none
+      Raster.fill (ops false) outline none false none false 6 4) =
+      some (Array.replicate 24 0) := by
+  decide +kernel
+
+theorem shared_anchor_vertex_failure_has_no_coverage :
+    strokeCoverage 16 false ⟨0x40980000, 0x41200000, 0, 20, 20, []⟩ solidStroke
+      flatStrokeMatrix overlapPath none 8 8 = some [-2] := by
+  decide +kernel
+
 def points : List Int → Option (List Pt)
   | [] => some []
   | x :: y :: t :: rest => do
@@ -426,6 +476,13 @@ def mirrors : List Mirror := [
       let (dash, rest) ← dashArgs rest
       let (pen, m, flatness, path) ← routeArgs rest
       anchoredDashedOutline 8192 (d != 0) pen dash m flatness path
+    | _ => none⟩,
+  ⟨"gp.wide-coverage", fun
+    | rows :: w :: h :: _ :: d :: rest => do
+      let (dash, rest) ← dashArgs rest
+      let (pen, m, _, path) ← routeArgs rest
+      let rows ← if rows = 0 then pure none else some <$> nat rows
+      strokeCoverage 8192 (d != 0) pen dash m path rows (← nat w) (← nat h)
     | _ => none⟩
 ]
 

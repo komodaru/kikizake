@@ -389,9 +389,14 @@ fn round_flag(r: Round) -> i64 {
 }
 
 fn dashed_widen_point_stream(a: &[i64], fill: i64, align: i64) -> Option<Vec<i64>> {
+    let (d, dash, rest) = widen_dash_args(a)?;
+    widen_point_stream(d, fill, align, rest, Some(dash))
+}
+
+fn widen_dash_args(a: &[i64]) -> Option<(i64, DashArgs<'_>, &[i64])> {
     let [d, style, cap, offset, count, rest @ ..] = a else { return None; };
     let (custom, rest) = rest.split_at_checked(usize::try_from(*count).ok()?)?;
-    widen_point_stream(*d, fill, align, rest, Some(DashArgs { style: *style, cap: *cap, offset: *offset, custom }))
+    Some((*d, DashArgs { style: *style, cap: *cap, offset: *offset, custom }, rest))
 }
 
 fn dashed_widen_inputs(each: &mut dyn FnMut(&[i64])) {
@@ -606,9 +611,8 @@ struct DashArgs<'a> {
     custom: &'a [i64],
 }
 
-fn widen_point_stream(d: i64, fill: i64, align: i64, a: &[i64], dash: Option<DashArgs<'_>>) -> Option<Vec<i64>> {
-    use crate::model::gppath::{Kind, Path, Pen, Point};
-    use crate::model::gpwiden::{widen, Widened};
+fn widen_args(fill: i64, align: i64, a: &[i64], dash: Option<DashArgs<'_>>) -> Option<(Path, gppath::Pen, [f32; 6], f32)> {
+    use crate::model::gppath::{Kind, Pen, Point};
     let [width, miter, join, sc, ec, flatness, a0, a1, a2, a3, tx, ty, count, rest @ ..] = a else { return None; };
     let f32_arg = |v| u32::try_from(v).ok().map(f32::from_bits);
     let (compound, rest) = rest.split_at_checked(usize::try_from(*count).ok()?)?;
@@ -638,7 +642,13 @@ fn widen_point_stream(d: i64, fill: i64, align: i64, a: &[i64], dash: Option<Das
         pen.dash_array = dash.custom.iter().copied().map(f32_arg).collect::<Option<_>>()?;
     }
     let matrix = [f32_arg(*a0)?, f32_arg(*a1)?, f32_arg(*a2)?, f32_arg(*a3)?, f32_arg(*tx)?, f32_arg(*ty)?];
-    Some(match widen(rounding(d), &Path::of(fill, points), &pen, &matrix, f32_arg(*flatness)?).ok()? {
+    Some((Path::of(fill, points), pen, matrix, f32_arg(*flatness)?))
+}
+
+fn widen_point_stream(d: i64, fill: i64, align: i64, a: &[i64], dash: Option<DashArgs<'_>>) -> Option<Vec<i64>> {
+    use crate::model::gpwiden::{widen, Widened};
+    let (path, pen, matrix, flatness) = widen_args(fill, align, a, dash)?;
+    Some(match widen(rounding(d), &path, &pen, &matrix, flatness).ok()? {
         Ok(path) => std::iter::once(0).chain(path.pts.into_iter().flat_map(|p| [i64::from(p.type_byte()), canon(p.x), canon(p.y)])).collect(),
         Err(Widened::NoInverse) => vec![-1],
         Err(Widened::Failed) => vec![-2],
@@ -1613,6 +1623,48 @@ pub static MIRRORS: &[Mirror] = &[
         domain: Domain::Sampled("2,000 centered paths with preset and custom dashes, solid fallbacks, signed offsets, ordinary and compound caps, open and closed lines and cubics, diverse affine matrices and both rounding modes, plus exact theorem inputs"),
         inputs: dashed_widen_inputs,
         model: |a| dashed_widen_point_stream(a, 0, 0),
+    },
+    Mirror {
+        name: "gp.wide-coverage",
+        lean: WIDE_ROUTE,
+        domain: Domain::Sampled("wide-stroke pixel coverage for over 4,000 centered and built-in-anchor paths, solid and dashed, in both rounding modes and aliased and supersampled pixel grids"),
+        inputs: |each| {
+            let mut rng = crate::rng::Sample64::new(0x818e_aaff);
+            let mut emit = |a: &[i64]| {
+                let mut args = vec![*rng.pick(&[0, 0, 1, 2, 4, 8]), rng.range(4, 12), rng.range(4, 10), rng.range(0, 1)];
+                args.extend_from_slice(a);
+                each(&args);
+            };
+            dashed_widen_inputs(&mut emit);
+            let mut dash_rng = crate::rng::Sample64::new(0x524f_b8ae);
+            anchored_widen_inputs(&mut |a| {
+                let Some((&d, rest)) = a.split_first() else { return };
+                let mut args = vec![d, dash_rng.range(0, 4), *dash_rng.pick(&[0, 2, 3]), 0, 0];
+                args.extend_from_slice(rest);
+                emit(&args);
+            });
+            for fill in 0..=1 {
+                // A duplicate outline keeps all eight pixels under Winding.
+                let mut args = vec![0, 6, 4, fill, 0, 0, 0, 0, 0,
+                    0x4000_0000, 0x4080_0000, 0, 0, 0, 0x3e80_0000,
+                    0x3f80_0000, 0, 0, 0x3f80_0000, 0, 0, 0];
+                for _ in 0..2 {
+                    args.extend([0x3f80_0000, 0x4000_0000, 0, 0x40a0_0000, 0x4000_0000, 1]);
+                }
+                each(&args);
+            }
+        },
+        model: |a| {
+            let [rows, w, h, fill, input @ ..] = a else { return None };
+            let (d, dash, rest) = widen_dash_args(input)?;
+            let (path, pen, matrix, _) = widen_args(*fill, 0, rest, Some(dash))?;
+            let rows = if *rows == 0 { None } else { Some(u32::try_from(*rows).ok()?) };
+            let size = (u32::try_from(*w).ok()?, u32::try_from(*h).ok()?);
+            Some(match crate::model::gpwiden::stroke_coverage(rounding(d), &path, &pen, &matrix, rows, size).ok()? {
+                Ok(coverage) => counts(&coverage),
+                Err(_) => vec![-2],
+            })
+        },
     },
     Mirror {
         name: "gp.wide-band",

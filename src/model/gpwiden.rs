@@ -620,6 +620,18 @@ pub fn widen(r: Round, path: &Path, pen: &Pen, m: &Matrix, flatness: f32) -> Res
     widen_with(r, path, pen, m, flatness, StrokeMode::Centered)
 }
 
+/// The wide-stroke drawing route fills the device-space outline with Winding.
+pub(crate) fn stroke_coverage(r: Round, path: &Path, pen: &Pen, m: &Matrix, rows: Option<u32>, (w, h): (u32, u32)) -> Res<Result<super::gppath::Coverage, Widened>> {
+    use super::gdiplus::{FillMode, PixelOffset};
+    let outline = match widen(r, path, pen, m, 0.25)? {
+        Ok(outline) => outline,
+        // DpDriver::StrokePath with no inverse succeeds without drawing.
+        Err(Widened::NoInverse) => Path::new(1),
+        Err(Widened::Failed) => return Ok(Err(Widened::Failed)),
+    };
+    Ok(Ok(super::gppath::fill(r, &outline, None, FillMode::Winding, rows, PixelOffset::None, w, h)?))
+}
+
 fn widen_with(r: Round, path: &Path, pen: &Pen, m: &Matrix, flatness: f32, mode: StrokeMode) -> Res<Result<Path, Widened>> {
     hit(clause::GP_PEN_WIDE);
     let Some(minv) = invert(r, m) else { return Ok(Err(Widened::NoInverse)) };

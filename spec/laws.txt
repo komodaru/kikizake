@@ -672,6 +672,9 @@ spec/lean/Kikizake/GdiPlus/WideRoute.lean::compound_caps_follow_bands lean GP.PE
 spec/lean/Kikizake/GdiPlus/WideRoute.lean::no_pattern_matches_solid lean GP.PEN.WIDE.DASHED
 spec/lean/Kikizake/GdiPlus/WideRoute.lean::dashed_line_widens_each_span lean GP.PEN.WIDE.DASHED
 spec/lean/Kikizake/GdiPlus/WideRoute.lean::dashed_line_rounds_down lean GP.PEN.WIDE.DASHED
+spec/lean/Kikizake/GdiPlus/WideRoute.lean::singular_wide_stroke_is_empty lean GP.PEN.WIDE.CENTERED GP.PEN.WIDE.DASHED GP.RASTER.FILL
+spec/lean/Kikizake/GdiPlus/WideRoute.lean::duplicate_wide_strokes_keep_coverage lean GP.PEN.WIDE.CENTERED GP.RASTER.FILL
+spec/lean/Kikizake/GdiPlus/WideRoute.lean::shared_anchor_vertex_failure_has_no_coverage lean GP.PEN.WIDE.ANCHOR.OUTLINE GP.RASTER.FILL
 spec/lean/Kikizake/GdiPlus/Chain.lean::copies lean GP.DRAW.NEAREST
 spec/lean/Kikizake/GdiPlus/Chain.lean::ramp lean GP.DRAW.BILINEAR
 spec/lean/Kikizake/GdiPlus/Chain.lean::tables lean GP.DRAW.HQ_BILINEAR GP.DRAW.HQ_BICUBIC

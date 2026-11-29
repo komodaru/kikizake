@@ -1636,12 +1636,10 @@ impl Gdiplus {
                 if let Some((p0, p1)) = line {
                     path.add_lines(r, &[p0, p1]).map_err(|_| Fail::Bad)?;
                 }
-                match super::gpwiden::widen(r, &path, &pen, &wtd, 0.25)? {
-                    Ok(outline) => gpp::fill(r, &outline, None, FillMode::Winding, sm.rows(), PixelOffset::None, b.w, b.h)?,
-                    // (DpDriver::StrokePath of no inverse: nothing drawn)
-                    Err(super::gpwiden::Widened::NoInverse) => gpp::fill(r, &gpp::Path::new(1), None, FillMode::Winding, sm.rows(), PixelOffset::None, b.w, b.h)?,
+                match super::gpwiden::stroke_coverage(r, &path, &pen, &wtd, sm.rows(), (b.w, b.h))? {
+                    Ok(coverage) => coverage,
                     // (golden penjoin-4, penjoin--1 on x86: OutOfMemory, nothing drawn)
-                    Err(super::gpwiden::Widened::Failed) => {
+                    Err(_) => {
                         out.push(format!("shape 0 {OUT_OF_MEMORY}"));
                         return Ok(true);
                     }
