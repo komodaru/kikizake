@@ -632,6 +632,25 @@ proptest! {
     }
 }
 
+#[test]
+fn nonfinite_path_vertex_suppresses_the_fill_without_faulting() {
+    let good = "m 0 0 2 0 2 2 0 2 z";
+    for aa in ["aliased", "per"] {
+        for mode in ["alt", "wind"] {
+            for bits in ["0x7fc00000", "0x7f800000", "0xff800000"] {
+                let bad = format!("m 3 3 {bits} 1 3 1 z");
+                for figures in [format!("{good} {bad}"), format!("{bad} {good}")] {
+                    let setup = format!("d2target 4 4\nd2aa {aa}\nd2clear 20 40 60 200\nd2path 0 {mode} {figures}\n");
+                    let rest = "d2fill 3 3 4 4 255 0 0 255\nd2read\n";
+                    let skipped = run(&format!("{setup}{rest}"));
+                    let rejected = run(&format!("{setup}d2fillg 0 255 255 255 255\n{rest}"));
+                    assert_eq!(skipped, rejected);
+                }
+            }
+        }
+    }
+}
+
 /// Windows 26100 x86 and x64 gave identical f32 bits. The axis order,
 /// aspect ratio, and coarse tolerances distinguish the two workspace scales.
 #[test]
