@@ -130,6 +130,7 @@ fn models_match_windows() {
                 for (name, lines) in expected.cases.iter().filter(|(name, _)| {
                     name.starts_with("bitmap-src-") || name.starts_with("gradient-") || name.starts_with("workspace-")
                         || name.starts_with("curve-diagonal-sink-") || name.starts_with("curve-diagonal-fill-")
+                        || name.starts_with("aliased-grid-tie-")
                         || matches!(name.as_str(), "outline-coincident-inputs" | "outline-joined-hollow-inputs"
                             | "outline-collapsed-ellipse" | "outline-collapsed-shared-adaptive" | "outline-collapsed-shared-vertical")
                 }) {

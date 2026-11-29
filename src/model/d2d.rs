@@ -3442,10 +3442,9 @@ fn fill_fixed(tg: &mut Target, wind: bool, ps: &[Vec<(i64, i64)>], frame: Frame,
 /// the two rasterizers' fixed point frames
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Frame {
-    /// pixel centers at the 28.4 grid's integers: round-half-even(16 v - 7.5)
+    /// Pixel centers at the 28.4 grid's integers. Halfway values go to the lower coordinate.
     Aliased,
-    /// WARP's own rasterizer, aliased (D2D.STROKE.POLY): ceil(f32(16 v) - 8), a half sixteenth
-    /// up from the rounding of Aliased on ties
+    /// WARP's own rasterizer, aliased (D2D.STROKE.POLY), using f32 before taking the ceiling.
     AliasedWarp,
     /// eighths of a pixel: ceil(16 v) - 1 (then times 8, D2D.FILL.AA28)
     Antialiased,
@@ -3454,7 +3453,7 @@ pub enum Frame {
 impl Frame {
     fn snap(self, v: f64) -> i64 {
         match self {
-            Frame::Aliased => (16.0 * v - 7.5).round_ties_even() as i64,
+            Frame::Aliased => (16.0 * v - 8.0).ceil() as i64,
             Frame::AliasedWarp => ((v as f32 * 16.0) - 8.0).ceil() as i64,
             Frame::Antialiased => snap16(v),
         }
