@@ -614,6 +614,72 @@ proptest! {
         prop_assert!((a.abs() - want).abs() < 1e-3 * (1.0 + want), "{} {}", a, want);
     }
 
+    /// Each non-flat cap extends a straight stroke by one pen radius along the line.
+    /// The world transform carries those extents to the sink, even when it reverses the line.
+    #[test]
+    fn widened_line_caps_follow_the_transformed_endpoints(
+        x in -32i32..32, y in -32i32..32, length in 1i32..32, width in 1i32..32,
+        start in 0i32..4, finish in 0i32..4, reflect in any::<bool>(),
+    ) {
+        let (x, y, length, width) = (x as f32 / 4.0, y as f32 / 4.0, length as f32 / 4.0, width as f32 / 4.0);
+        let sx = if reflect { -2.0 } else { 2.0 };
+        let out = run(&format!(
+            "d2path 0 wind m {x} {y} {} {y} o\nd2widenstyle 0 {width} 0.25 {start} {finish} 0 0 10 0 0 {sx} 0 0 0.5 3 -1\n",
+            x + length
+        ));
+        let mut tokens = out[1].split_whitespace();
+        prop_assert_eq!(tokens.next(), Some("widenstyle"));
+        prop_assert_eq!(tokens.next(), Some("F"));
+        prop_assert_eq!(tokens.next(), Some("1"));
+        let mut points = Vec::new();
+        let mut figures = 0;
+        while let Some(op) = tokens.next() {
+            let pairs = match op {
+                "B" => {
+                    figures += 1;
+                    1
+                }
+                "L" => 1,
+                "C" => 3,
+                "E" => {
+                    prop_assert_eq!(tokens.next(), Some("0"));
+                    continue;
+                }
+                "hr" => {
+                    prop_assert_eq!(tokens.next(), Some("00000000"));
+                    break;
+                }
+                _ => return Err(TestCaseError::fail(format!("unexpected Widen sink operation {op}"))),
+            };
+            for _ in 0..pairs {
+                let mut coord = || f32::from_bits(u32::from_str_radix(tokens.next().unwrap(), 16).unwrap());
+                points.push((coord(), coord()));
+            }
+            if op == "B" {
+                prop_assert_eq!(tokens.next(), Some("0"));
+            }
+        }
+        prop_assert_eq!(figures, 1 + usize::from(start != 0));
+        let extent = |axis: fn(P) -> f32| points.iter().copied().map(axis)
+            .fold((f32::INFINITY, f32::NEG_INFINITY), |(lo, hi), value| (lo.min(value), hi.max(value)));
+        let radius = width * 0.5;
+        let x0 = sx * (x - if start == 0 { 0.0 } else { radius }) + 3.0;
+        let x1 = sx * (x + length + if finish == 0 { 0.0 } else { radius }) + 3.0;
+        let (left, right) = extent(|p| p.0);
+        let (top, bottom) = extent(|p| p.1);
+        for (actual, expected) in [
+            (left, x0.min(x1)),
+            (right, x0.max(x1)),
+            (top, 0.5 * (y - radius) - 1.0),
+            (bottom, 0.5 * (y + radius) - 1.0),
+        ] {
+            // A transformed cap can land near zero by cancellation.
+            prop_assert!((actual - expected).abs() <= f32::EPSILON * expected.abs().max(1.0),
+                "stroke bound {actual} != {expected}");
+        }
+    }
+
+
     /// Widen of any ellipse, however tight its ends against the pen (refinement arcs, cubics
     /// among them): every point and control point of the rails lies within the ellipse's box
     /// grown by the pen radius (the arcs bulge by at most 4/3 tan(turn/4) of it)
