@@ -3474,13 +3474,13 @@ enum CurveClip {
 /// snapped and flattened in that fixed point by WPF's Bezier32
 fn fixed_polys(tg: &Target, g: &Geom, frame: Frame, mode: CurveClip) -> Res<(bool, Vec<Vec<(i64, i64)>>)> {
     hit(clause::D2D_FILL_FIXED);
-    let sn = |v: f64| frame.snap(v);
     if let Some((wind, figs, m0)) = g.lines() {
         let mut ps = polys(&figs, &mul(&m0, &tg.st.m));
         if ps.iter().flatten().any(|p| !(p.0.is_finite() && p.1.is_finite())) {
             return Err(Fail::Unmodeled(open::D2D_RT));
         }
-        if ps.iter().flatten().any(|p| !(p.0.abs() <= 8388608.0 && p.1.abs() <= 8388608.0)) {
+        let needs_clip = ps.iter().flatten().any(|p| p.0.abs() > f64::from(FIXED_SCAN_LIMIT) || p.1.abs() > f64::from(FIXED_SCAN_LIMIT));
+        if needs_clip {
             // (MEASURED, D2D.FILL.HUGE, fillhuge-*: a vertex past 2^23 pixels still fills,
             // the figure cut far outside the target first; where it is cut does not reach a
             // pixel)
@@ -3489,6 +3489,25 @@ fn fixed_polys(tg: &Target, g: &Geom, frame: Frame, mode: CurveClip) -> Res<(boo
             let quad = [(-g, -g), (g, -g), (g, g), (-g, g)];
             ps = ps.iter().map(|p| clip_convex(p, &quad)).filter(|p| p.len() >= 3).collect();
         }
+        // An attached geometry transform stores f32 vertices before the target's
+        // half-pixel shift. Clipped polygons already have vertices in device space.
+        let shifted = !needs_clip && frame == Frame::Aliased;
+        if shifted {
+            let mut m = tg.st.m;
+            m[4] -= 0.5;
+            m[5] -= 0.5;
+            for (points, fig) in ps.iter_mut().zip(&figs) {
+                for (p, &(x, y)) in points.iter_mut().zip(&fig.pts) {
+                    let (x, y) = if m0 == IDENTITY { (x, y) } else { apply(&m0, x, y) };
+                    let (x, y) = apply(&m, x, y);
+                    if !(x.abs() <= 2.0 * FIXED_SCAN_LIMIT && y.abs() <= 2.0 * FIXED_SCAN_LIMIT) {
+                        return Err(Fail::Unmodeled(open::D2D_RT));
+                    }
+                    *p = (f64::from(x), f64::from(y));
+                }
+            }
+        }
+        let sn = |v: f64| if shifted { (16.0 * v).ceil() as i64 } else { frame.snap(v) };
         return Ok((wind, ps.iter().map(|p| p.iter().map(|&(x, y)| (sn(x), sn(y))).collect()).collect()));
     }
     let (wind, _, figs) = shape(&Geom::Xf(Box::new(g.clone()), tg.st.m));
