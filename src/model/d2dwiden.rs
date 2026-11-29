@@ -40,11 +40,67 @@ enum DSeg {
 
 /// the line join at a corner
 #[derive(Clone, Copy, PartialEq)]
-enum Join {
+pub(super) enum Join {
     /// MITER with this limit (in pen radii)
     Miter(f64),
+    Bevel,
+    MiterOrBevel(f64),
     /// FORCE_ROUND_LINE_JOIN (ellipses, rounded rectangles): their corners are smooth
     Round,
+}
+
+impl Join {
+    pub(super) fn parse(n: i64, limit: f32) -> Option<Self> {
+        match n {
+            0 => Some(Self::Miter(f64::from(limit))),
+            1 => Some(Self::Bevel),
+            2 => Some(Self::Round),
+            3 => Some(Self::MiterOrBevel(f64::from(limit))),
+            _ => None,
+        }
+    }
+}
+
+#[derive(Clone, Copy)]
+pub(super) struct Stroke {
+    pub(super) caps: [Cap; 2],
+    pub(super) join: Join,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum Cap {
+    Flat,
+    Square,
+    Round,
+    Triangle,
+}
+
+impl Cap {
+    pub(super) fn parse(n: i64) -> Option<Self> {
+        match n {
+            0 => Some(Self::Flat),
+            1 => Some(Self::Square),
+            2 => Some(Self::Round),
+            3 => Some(Self::Triangle),
+            _ => None,
+        }
+    }
+
+    fn segments(self, center: V, from: V, to: V, outward: V) -> Vec<DSeg> {
+        let tip = add(center, outward);
+        match self {
+            Self::Flat => vec![DSeg::L(to)],
+            Self::Square => vec![DSeg::L(add(from, outward)), DSeg::L(add(to, outward)), DSeg::L(to)],
+            Self::Triangle => vec![DSeg::L(tip), DSeg::L(to)],
+            Self::Round => {
+                let kappa = 4.0 * (2.0f64.sqrt() - 1.0) / 3.0;
+                let along = scale(outward, kappa);
+                let from_mid = add(tip, scale(sub(from, center), kappa));
+                let to_mid = add(tip, scale(sub(to, center), kappa));
+                vec![DSeg::C(add(from, along), from_mid, tip), DSeg::C(to_mid, add(to, along), to)]
+            }
+        }
+    }
 }
 
 /// the pen's shape in device space
@@ -189,10 +245,16 @@ impl Rails {
             hit(clause::D2D_WIDEN_TURN);
             if let Join::Miter(lim) = join {
                 // A miter reversal pushes both rails out along the incoming direction.
-                let u = scale(pen.vec(pen.rad(vin)), lim);
+                let u = scale(pen.vec(pen.rad(vin)), lim.max(1.0));
                 let (cl, cr) = (end(&self.l)?, end(&self.r)?);
                 self.l.extend([add(cl, u), add(next_l, u), next_l].map(DSeg::L));
                 self.r.extend([add(cr, u), add(next_r, u), next_r].map(DSeg::L));
+                self.rad = rad_out;
+                return Ok(());
+            }
+            if matches!(join, Join::Bevel | Join::MiterOrBevel(_)) {
+                self.l.push(DSeg::L(next_l));
+                self.r.push(DSeg::L(next_r));
                 self.rad = rad_out;
                 return Ok(());
             }
@@ -200,7 +262,8 @@ impl Rails {
         // A round reversal puts the arc on rail 1 and the spine point on rail 0.
         let outer_left = !parallel && det > 0.0;
         let lim = match join {
-            Join::Miter(l) => l,
+            Join::Miter(l) | Join::MiterOrBevel(l) => l.max(1.0),
+            Join::Bevel => 0.0,
             Join::Round => {
                 // a round join: the inner rail to the spine point and on, the outer one the arc
                 hit(clause::D2D_WIDEN_ARC);
@@ -220,7 +283,9 @@ impl Rails {
         let (n_in, n_out) = (cross(d, vout), cross(d, vin));
         let valid = if det < 0.0 { n_in < 0.0 && n_out > 0.0 && det < n_in * 1e-6 } else { n_in > 0.0 && n_out < 0.0 && det > n_in * 1e-6 };
         let mut pts = Vec::new();
-        let miter = if !valid {
+        let miter = if join == Join::Bevel {
+            None
+        } else if !valid {
             (dot_r < 0.0).then_some(next)
         } else {
             let m = add(cur, scale(vin, n_in / det));
@@ -229,7 +294,7 @@ impl Rails {
         };
         match miter {
             Some(m) => pts.push(m),
-            None => {
+            None if matches!(join, Join::Miter(_)) => {
                 // the miter clipped at lim radii from the corner
                 let den = (rr + dot_r) / 2.0;
                 if den > 0.0 {
@@ -244,8 +309,11 @@ impl Rails {
                     }
                 }
             }
+            None => {}
         }
-        pts.push(next);
+        if !matches!(join, Join::Miter(_)) || !lim.is_infinite() || miter.is_some() {
+            pts.push(next);
+        }
         let inner = if outer_left { next_r } else { next_l };
         let pts = pts.into_iter().map(DSeg::L);
         if outer_left {
@@ -369,6 +437,12 @@ pub(super) fn has_pen(m: &M, w: f32, tol: f32) -> Res<bool> {
 /// the right rail back to its start. `m` the world transform, `w` the stroke width, `round` the
 /// segments flagged FORCE_ROUND_LINE_JOIN, `tol` the flattening tolerance
 pub fn widen(figs: &[Fig], round: bool, m: &M, w: f32, tol: f32) -> Res<Vec<Fig>> {
+    widen_with_style(figs, round, m, w, tol, Stroke { caps: [Cap::Flat; 2], join: Join::Miter(10.0) })
+}
+
+pub(super) fn widen_with_style(figs: &[Fig], round: bool, m: &M, w: f32, tol: f32, style: Stroke) -> Res<Vec<Fig>> {
+    let [start_cap, end_cap] = style.caps;
+    let corner = |skipped| if round || style.join == Join::Round { Join::Round } else if skipped { Join::Miter(1.0) } else { style.join };
     let tol = flattening_tolerance(tol);
     let Some(pen) = make_pen(m, w, tol)? else { return Ok(Vec::new()); };
     let lf = |p: P| ((f64::from(m[0]) * f64::from(p.0) + f64::from(m[2]) * f64::from(p.1)) + f64::from(m[4]), (f64::from(m[1]) * f64::from(p.0) + f64::from(m[3]) * f64::from(p.1)) + f64::from(m[5]));
@@ -420,7 +494,7 @@ pub fn widen(figs: &[Fig], round: bool, m: &M, w: f32, tol: f32) -> Res<Vec<Fig>
                 skipped = true;
                 continue;
             }
-            let join = if round { Join::Round } else if skipped { Join::Miter(1.0) } else { Join::Miter(10.0) };
+            let join = corner(skipped);
             skipped = false;
             match &mut rails {
                 None => {
@@ -431,7 +505,7 @@ pub fn widen(figs: &[Fig], round: bool, m: &M, w: f32, tol: f32) -> Res<Vec<Fig>
                 }
                 Some(rs) => {
                     // (a round join of smooth segments: no turn)
-                    rs.corner(&pen, last_t, t0, if round { Join::Round } else { join })?;
+                    rs.corner(&pen, last_t, t0, join)?;
                 }
             }
             let Some(rs) = &mut rails else { return Err(unmodeled()) };
@@ -487,8 +561,7 @@ pub fn widen(figs: &[Fig], round: bool, m: &M, w: f32, tol: f32) -> Res<Vec<Fig>
         let Some(mut rs) = rails else { continue };
         if f.closed {
             rs.at = start;
-            let join = if round { Join::Round } else if skipped { Join::Miter(1.0) } else { Join::Miter(10.0) };
-            rs.corner(&pen, last_t, first, join)?;
+            rs.corner(&pen, last_t, first, corner(skipped))?;
         }
         let o = |v: V| (v.0 as f32, v.1 as f32);
         let seg = |s: &DSeg| match *s {
@@ -500,7 +573,13 @@ pub fn widen(figs: &[Fig], round: bool, m: &M, w: f32, tol: f32) -> Res<Vec<Fig>
             DSeg::L(p) | DSeg::C(_, _, p) => p,
         }).collect();
         let mut segs: Vec<Seg> = rs.l.iter().map(seg).collect();
-        segs.push(Seg::L(o(end(&rs.r)?)));
+        let opposite = end(&rs.r)?;
+        if f.closed || end_cap == Cap::Flat {
+            segs.push(Seg::L(o(opposite)));
+        } else {
+            let outward = pen.vec(pen.rad(last_t));
+            segs.extend(end_cap.segments(p, end(&rs.l)?, opposite, outward).iter().map(seg));
+        }
         for (k, s) in rs.r.iter().enumerate().skip(1).rev() {
             let back = o(ends.get(k.wrapping_sub(1)).copied().ok_or_else(unmodeled)?);
             segs.push(match *s {
@@ -508,7 +587,15 @@ pub fn widen(figs: &[Fig], round: bool, m: &M, w: f32, tol: f32) -> Res<Vec<Fig>
                 DSeg::C(a, b, _) => Seg::C(o(b), o(a), back),
             });
         }
-        out.push(Fig { start: o(ends.first().copied().ok_or_else(unmodeled)?), segs, closed: false });
+        let start_right = ends.first().copied().ok_or_else(unmodeled)?;
+        out.push(Fig { start: o(start_right), segs, closed: false });
+        if !f.closed && start_cap != Cap::Flat {
+            let outward = scale(pen.vec(pen.rad(first)), -1.0);
+            let start_left = rs.l.first().map(std::slice::from_ref).map(end).transpose()?.ok_or_else(unmodeled)?;
+            let body = start_cap.segments(start, start_right, start_left, outward);
+            let segs = body.iter().map(seg).chain(std::iter::once(Seg::L(o(start_right)))).collect();
+            out.push(Fig { start: o(start_right), segs, closed: false });
+        }
     }
     hit(clause::D2D_WIDEN);
     Ok(out)

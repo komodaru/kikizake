@@ -1588,6 +1588,57 @@ end");
     s
 }
 
+pub fn d2dwidenstyle() -> String {
+    let mut s = String::from("# kikizake suite d2dwidenstyle: solid stroke caps and joins in the Widen sink.\n");
+    let path = "d2path 0 alt m 0 0 4 0 4 3 o";
+    for start in 0..4 {
+        for end in 0..4 {
+            writeln!(s, "case widen-style-caps-{start}-{end}
+{path}
+d2widenstyle 0 2 0.25 {start} {end} 0 0 10 0 0
+end
+case widen-style-world-caps-{start}-{end}
+{path}
+d2widenstyle 0 2 0.25 {start} {end} 0 0 10 0 0 1 2 0 1 1 0
+end");
+        }
+    }
+    for (name, g) in [
+        ("reversal", "d2path 0 alt m 0 0 4 0 0 0 o"),
+        ("acute", "d2path 0 alt m 0 0 4 0 0 1 o"),
+        ("rect", "d2rect 0 0 0 8 5"),
+        ("circle", "d2ell 0 4 3 4 4"),
+        ("rounded", "d2rrect 0 0 0 8 5 1 1"),
+    ] {
+        for (style, join, limit) in [("clipped", 0, "1"), ("bevel", 1, "10"), ("round", 2, "10"), ("miter-bevel", 3, "1")] {
+            writeln!(s, "case widen-style-{name}-{style}
+{g}
+d2widenstyle 0 2 0.25 2 3 0 {join} {limit} 0 0
+end");
+        }
+    }
+    writeln!(s, "case widen-style-miter-rounding
+d2rect 0 -1 -2 6 4
+d2widenstyle 0 2 0.5 2 1 2 0 1.4142135 0 2.5 0.75 0.35 -0.125 -0.65 1.375 -2.125
+end
+case widen-style-miter-limits
+{path}
+d2widenstyle 0 2 0.25 0 0 0 0 NaN 0 0
+d2widenstyle 0 2 0.25 0 0 0 0 inf 0 0
+d2rect 0 0 0 8 5
+d2widenstyle 0 2 0.25 0 0 0 0 0.25 0 0
+d2widenstyle 0 2 0.25 0 0 0 3 NaN 0 0
+end
+case widen-style-invalid
+{path}
+d2widenstyle 0 2 0.25 7 0 0 0 10 0 0
+d2widenstyle 0 2 0.25 0 0 0 12 10 0 0
+d2widenstyle 0 2 0.25 0 0 0 0 10 5 0
+d2widenstyle 0 2 0.25 0 0 0 0 10 0 0 dashes 2 2
+end");
+    s
+}
+
 pub fn d2droundturn() -> String {
     let mut s = String::from("# kikizake suite d2droundturn: round joins at a stroke reversal.
 ");

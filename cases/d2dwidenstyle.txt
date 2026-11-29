@@ -1,0 +1,228 @@
+# kikizake suite d2dwidenstyle: solid stroke caps and joins in the Widen sink.
+case widen-style-caps-0-0
+d2path 0 alt m 0 0 4 0 4 3 o
+d2widenstyle 0 2 0.25 0 0 0 0 10 0 0
+end
+case widen-style-world-caps-0-0
+d2path 0 alt m 0 0 4 0 4 3 o
+d2widenstyle 0 2 0.25 0 0 0 0 10 0 0 1 2 0 1 1 0
+end
+case widen-style-caps-0-1
+d2path 0 alt m 0 0 4 0 4 3 o
+d2widenstyle 0 2 0.25 0 1 0 0 10 0 0
+end
+case widen-style-world-caps-0-1
+d2path 0 alt m 0 0 4 0 4 3 o
+d2widenstyle 0 2 0.25 0 1 0 0 10 0 0 1 2 0 1 1 0
+end
+case widen-style-caps-0-2
+d2path 0 alt m 0 0 4 0 4 3 o
+d2widenstyle 0 2 0.25 0 2 0 0 10 0 0
+end
+case widen-style-world-caps-0-2
+d2path 0 alt m 0 0 4 0 4 3 o
+d2widenstyle 0 2 0.25 0 2 0 0 10 0 0 1 2 0 1 1 0
+end
+case widen-style-caps-0-3
+d2path 0 alt m 0 0 4 0 4 3 o
+d2widenstyle 0 2 0.25 0 3 0 0 10 0 0
+end
+case widen-style-world-caps-0-3
+d2path 0 alt m 0 0 4 0 4 3 o
+d2widenstyle 0 2 0.25 0 3 0 0 10 0 0 1 2 0 1 1 0
+end
+case widen-style-caps-1-0
+d2path 0 alt m 0 0 4 0 4 3 o
+d2widenstyle 0 2 0.25 1 0 0 0 10 0 0
+end
+case widen-style-world-caps-1-0
+d2path 0 alt m 0 0 4 0 4 3 o
+d2widenstyle 0 2 0.25 1 0 0 0 10 0 0 1 2 0 1 1 0
+end
+case widen-style-caps-1-1
+d2path 0 alt m 0 0 4 0 4 3 o
+d2widenstyle 0 2 0.25 1 1 0 0 10 0 0
+end
+case widen-style-world-caps-1-1
+d2path 0 alt m 0 0 4 0 4 3 o
+d2widenstyle 0 2 0.25 1 1 0 0 10 0 0 1 2 0 1 1 0
+end
+case widen-style-caps-1-2
+d2path 0 alt m 0 0 4 0 4 3 o
+d2widenstyle 0 2 0.25 1 2 0 0 10 0 0
+end
+case widen-style-world-caps-1-2
+d2path 0 alt m 0 0 4 0 4 3 o
+d2widenstyle 0 2 0.25 1 2 0 0 10 0 0 1 2 0 1 1 0
+end
+case widen-style-caps-1-3
+d2path 0 alt m 0 0 4 0 4 3 o
+d2widenstyle 0 2 0.25 1 3 0 0 10 0 0
+end
+case widen-style-world-caps-1-3
+d2path 0 alt m 0 0 4 0 4 3 o
+d2widenstyle 0 2 0.25 1 3 0 0 10 0 0 1 2 0 1 1 0
+end
+case widen-style-caps-2-0
+d2path 0 alt m 0 0 4 0 4 3 o
+d2widenstyle 0 2 0.25 2 0 0 0 10 0 0
+end
+case widen-style-world-caps-2-0
+d2path 0 alt m 0 0 4 0 4 3 o
+d2widenstyle 0 2 0.25 2 0 0 0 10 0 0 1 2 0 1 1 0
+end
+case widen-style-caps-2-1
+d2path 0 alt m 0 0 4 0 4 3 o
+d2widenstyle 0 2 0.25 2 1 0 0 10 0 0
+end
+case widen-style-world-caps-2-1
+d2path 0 alt m 0 0 4 0 4 3 o
+d2widenstyle 0 2 0.25 2 1 0 0 10 0 0 1 2 0 1 1 0
+end
+case widen-style-caps-2-2
+d2path 0 alt m 0 0 4 0 4 3 o
+d2widenstyle 0 2 0.25 2 2 0 0 10 0 0
+end
+case widen-style-world-caps-2-2
+d2path 0 alt m 0 0 4 0 4 3 o
+d2widenstyle 0 2 0.25 2 2 0 0 10 0 0 1 2 0 1 1 0
+end
+case widen-style-caps-2-3
+d2path 0 alt m 0 0 4 0 4 3 o
+d2widenstyle 0 2 0.25 2 3 0 0 10 0 0
+end
+case widen-style-world-caps-2-3
+d2path 0 alt m 0 0 4 0 4 3 o
+d2widenstyle 0 2 0.25 2 3 0 0 10 0 0 1 2 0 1 1 0
+end
+case widen-style-caps-3-0
+d2path 0 alt m 0 0 4 0 4 3 o
+d2widenstyle 0 2 0.25 3 0 0 0 10 0 0
+end
+case widen-style-world-caps-3-0
+d2path 0 alt m 0 0 4 0 4 3 o
+d2widenstyle 0 2 0.25 3 0 0 0 10 0 0 1 2 0 1 1 0
+end
+case widen-style-caps-3-1
+d2path 0 alt m 0 0 4 0 4 3 o
+d2widenstyle 0 2 0.25 3 1 0 0 10 0 0
+end
+case widen-style-world-caps-3-1
+d2path 0 alt m 0 0 4 0 4 3 o
+d2widenstyle 0 2 0.25 3 1 0 0 10 0 0 1 2 0 1 1 0
+end
+case widen-style-caps-3-2
+d2path 0 alt m 0 0 4 0 4 3 o
+d2widenstyle 0 2 0.25 3 2 0 0 10 0 0
+end
+case widen-style-world-caps-3-2
+d2path 0 alt m 0 0 4 0 4 3 o
+d2widenstyle 0 2 0.25 3 2 0 0 10 0 0 1 2 0 1 1 0
+end
+case widen-style-caps-3-3
+d2path 0 alt m 0 0 4 0 4 3 o
+d2widenstyle 0 2 0.25 3 3 0 0 10 0 0
+end
+case widen-style-world-caps-3-3
+d2path 0 alt m 0 0 4 0 4 3 o
+d2widenstyle 0 2 0.25 3 3 0 0 10 0 0 1 2 0 1 1 0
+end
+case widen-style-reversal-clipped
+d2path 0 alt m 0 0 4 0 0 0 o
+d2widenstyle 0 2 0.25 2 3 0 0 1 0 0
+end
+case widen-style-reversal-bevel
+d2path 0 alt m 0 0 4 0 0 0 o
+d2widenstyle 0 2 0.25 2 3 0 1 10 0 0
+end
+case widen-style-reversal-round
+d2path 0 alt m 0 0 4 0 0 0 o
+d2widenstyle 0 2 0.25 2 3 0 2 10 0 0
+end
+case widen-style-reversal-miter-bevel
+d2path 0 alt m 0 0 4 0 0 0 o
+d2widenstyle 0 2 0.25 2 3 0 3 1 0 0
+end
+case widen-style-acute-clipped
+d2path 0 alt m 0 0 4 0 0 1 o
+d2widenstyle 0 2 0.25 2 3 0 0 1 0 0
+end
+case widen-style-acute-bevel
+d2path 0 alt m 0 0 4 0 0 1 o
+d2widenstyle 0 2 0.25 2 3 0 1 10 0 0
+end
+case widen-style-acute-round
+d2path 0 alt m 0 0 4 0 0 1 o
+d2widenstyle 0 2 0.25 2 3 0 2 10 0 0
+end
+case widen-style-acute-miter-bevel
+d2path 0 alt m 0 0 4 0 0 1 o
+d2widenstyle 0 2 0.25 2 3 0 3 1 0 0
+end
+case widen-style-rect-clipped
+d2rect 0 0 0 8 5
+d2widenstyle 0 2 0.25 2 3 0 0 1 0 0
+end
+case widen-style-rect-bevel
+d2rect 0 0 0 8 5
+d2widenstyle 0 2 0.25 2 3 0 1 10 0 0
+end
+case widen-style-rect-round
+d2rect 0 0 0 8 5
+d2widenstyle 0 2 0.25 2 3 0 2 10 0 0
+end
+case widen-style-rect-miter-bevel
+d2rect 0 0 0 8 5
+d2widenstyle 0 2 0.25 2 3 0 3 1 0 0
+end
+case widen-style-circle-clipped
+d2ell 0 4 3 4 4
+d2widenstyle 0 2 0.25 2 3 0 0 1 0 0
+end
+case widen-style-circle-bevel
+d2ell 0 4 3 4 4
+d2widenstyle 0 2 0.25 2 3 0 1 10 0 0
+end
+case widen-style-circle-round
+d2ell 0 4 3 4 4
+d2widenstyle 0 2 0.25 2 3 0 2 10 0 0
+end
+case widen-style-circle-miter-bevel
+d2ell 0 4 3 4 4
+d2widenstyle 0 2 0.25 2 3 0 3 1 0 0
+end
+case widen-style-rounded-clipped
+d2rrect 0 0 0 8 5 1 1
+d2widenstyle 0 2 0.25 2 3 0 0 1 0 0
+end
+case widen-style-rounded-bevel
+d2rrect 0 0 0 8 5 1 1
+d2widenstyle 0 2 0.25 2 3 0 1 10 0 0
+end
+case widen-style-rounded-round
+d2rrect 0 0 0 8 5 1 1
+d2widenstyle 0 2 0.25 2 3 0 2 10 0 0
+end
+case widen-style-rounded-miter-bevel
+d2rrect 0 0 0 8 5 1 1
+d2widenstyle 0 2 0.25 2 3 0 3 1 0 0
+end
+case widen-style-miter-rounding
+d2rect 0 -1 -2 6 4
+d2widenstyle 0 2 0.5 2 1 2 0 1.4142135 0 2.5 0.75 0.35 -0.125 -0.65 1.375 -2.125
+end
+case widen-style-miter-limits
+d2path 0 alt m 0 0 4 0 4 3 o
+d2widenstyle 0 2 0.25 0 0 0 0 NaN 0 0
+d2widenstyle 0 2 0.25 0 0 0 0 inf 0 0
+d2rect 0 0 0 8 5
+d2widenstyle 0 2 0.25 0 0 0 0 0.25 0 0
+d2widenstyle 0 2 0.25 0 0 0 3 NaN 0 0
+end
+case widen-style-invalid
+d2path 0 alt m 0 0 4 0 4 3 o
+d2widenstyle 0 2 0.25 7 0 0 0 10 0 0
+d2widenstyle 0 2 0.25 0 0 0 12 10 0 0
+d2widenstyle 0 2 0.25 0 0 0 0 10 5 0
+d2widenstyle 0 2 0.25 0 0 0 0 10 0 0 dashes 2 2
+end
