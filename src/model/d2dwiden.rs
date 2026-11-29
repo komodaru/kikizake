@@ -688,9 +688,9 @@ impl DashEdge {
         ((at - self.from) - self.from_error).max(0.0)
     }
 
-    fn point(&self, at: f64) -> V {
+    fn point(&self, at: f64, line_distance: Option<f64>) -> V {
         if at >= self.to { self.finish }
-        else { self.point_at_distance(self.distance(at)) }
+        else { self.point_at_distance(line_distance.unwrap_or_else(|| self.distance(at))) }
     }
 
     fn point_at_distance(&self, distance: f64) -> V {
@@ -854,6 +854,7 @@ struct DotBoundary {
 struct DashSpan {
     from: f64,
     to: f64,
+    line_distances: [Option<f64>; 2],
     starts_figure: bool,
     joins_seam: bool,
     dot_boundary: Option<DotBoundary>,
@@ -882,20 +883,26 @@ fn dash_phase(period: f64, offset: f64) -> Res<f64> {
     Ok(if (0.0..period).contains(&phase) { phase } else { 0.0 })
 }
 
-fn dash_spans(lengths: &[f64], phase: f64, period: f64, edges: &[DashEdge], closed: bool) -> Res<Vec<DashSpan>> {
+const MIN_DASH_PERIOD: f64 = 0.1f32 as f64;
+
+fn dash_spans(lengths: &[f64], raw_phase: f64, raw_period: f64, scale: f64, edges: &[DashEdge], closed: bool) -> Res<Vec<DashSpan>> {
+    let phase = raw_phase * scale;
+    let period = raw_period.max(MIN_DASH_PERIOD);
     let length = edges.last().map_or(0.0, |edge| edge.to);
     let mut from = -phase;
+    let mut from_distance = None;
     let mut adjustment = 0.0;
     let mut spans: Vec<DashSpan> = Vec::new();
     let mut cycle = 0.0;
-    let mut prefix = 0.0;
+    let mut raw_prefix = 0.0;
     for (index, dash) in lengths.iter().cycle().take(65_536).enumerate() {
         let wraps = index > 0 && index.is_multiple_of(lengths.len());
         if wraps {
             cycle += 1.0;
-            prefix = 0.0;
+            raw_prefix = 0.0;
         }
-        prefix += dash;
+        raw_prefix += dash;
+        let prefix = (raw_prefix * scale).min(period);
         let offset = if cycle > 0.0 { cycle * period } else { 0.0 };
         let nominal = (prefix - phase) + offset + adjustment;
         let to = dash_join_near(edges, nominal).map_or(nominal, |join| {
@@ -903,12 +910,25 @@ fn dash_spans(lengths: &[f64], phase: f64, period: f64, edges: &[DashEdge], clos
             adjustment += join - nominal;
             join
         });
+        // An unsnapped line cut uses the pattern's original units locally before conversion.
+        // Constructing the distance from scaled absolute stations can change the final bit.
+        let to_distance = if scale != 1.0 && to == nominal && adjustment == 0.0 {
+            let edge = edges.get(edges.partition_point(|edge| edge.to <= to));
+            edge.filter(|edge| edge.curve.is_none() && edge.from < to).map(|edge| {
+                let start = edge.from * scale.recip();
+                let cycles = ((start + raw_phase) / raw_period).floor();
+                let phase = (start - cycles * raw_period) + raw_phase;
+                (((raw_prefix - phase) + (cycle - cycles) * raw_period) * scale - edge.from_error).max(0.0)
+            })
+        } else {
+            None
+        };
         if !closed && length > 0.0 && (to - length).abs() < 1e-6 {
             if index % 2 == 0 {
-                spans.push(DashSpan { from: from.max(0.0).min(length), to: length,
+                spans.push(DashSpan { from: from.max(0.0).min(length), to: length, line_distances: [from_distance, None],
                     starts_figure: from < 0.0 || index == 0, joins_seam: false, dot_boundary: None });
             } else if spans.last().is_none_or(|s| s.to < length) {
-                spans.push(DashSpan { from: length, to: length, starts_figure: false,
+                spans.push(DashSpan { from: length, to: length, line_distances: [None; 2], starts_figure: false,
                     joins_seam: false, dot_boundary: None });
             }
             return Ok(spans);
@@ -921,12 +941,14 @@ fn dash_spans(lengths: &[f64], phase: f64, period: f64, edges: &[DashEdge], clos
             spans.push(DashSpan {
                 from: from.max(0.0),
                 to: to.min(length),
+                line_distances: [from_distance, to_distance],
                 starts_figure: from < 0.0 || index == 0,
                 joins_seam: closed && to > length,
                 dot_boundary,
             });
         }
         from = to;
+        from_distance = to_distance;
     }
     Err(unmodeled())
 }
@@ -955,7 +977,8 @@ fn dash_polygon(pen: &Pen, edges: &[DashEdge], span: DashSpan, join: Join, caps:
     let last = edges.last().ok_or_else(unmodeled)?;
     let dot = span.dot_boundary.zip(first.curve).filter(|_| span.from > first.from && span.from < first.to);
     let dot = dot.map(|(dot, curve)| (first.dot_distances(dot), curve));
-    let start = dot.map_or_else(|| first.point(span.from), |([from, _], _)| first.point_at_distance(from));
+    let start = dot.map_or_else(|| first.point(span.from, span.line_distances[0]),
+        |([from, _], _)| first.point_at_distance(from));
     let mut rails = Rails { l: Vec::new(), r: Vec::new(), rad: (0.0, 0.0), at: start };
     let mut tangent = first.entry();
     let direction = dot.map_or_else(|| first.tangent_at(span.from), |([from, _], curve)| first.tangent_at_distance(curve, from));
@@ -974,7 +997,8 @@ fn dash_polygon(pen: &Pen, edges: &[DashEdge], span: DashSpan, join: Join, caps:
             }
             tangent = edge.exit();
             let direction = dot.map_or_else(|| edge.tangent_at(span.to), |([_, to], curve)| edge.tangent_at_distance(curve, to));
-            let point = dot.map_or_else(|| edge.point(span.to), |([_, to], _)| edge.point_at_distance(to));
+            let point = dot.map_or_else(|| edge.point(span.to, span.line_distances[1]),
+                |([_, to], _)| edge.point_at_distance(to));
             if let Some(curve) = edge.curve {
                 incoming = rails.curve_point(pen, point, direction, curve.last || i == last_edge, [previous, incoming])?;
             } else {
@@ -1007,28 +1031,15 @@ pub(super) fn widen_dashed(figs: &[Fig], round: bool, m: &M, w: f32, tol: f32, s
     if lengths.len() % 2 == 1 {
         lengths.extend_from_within(..);
     }
-    let mut period: f64 = lengths.iter().sum();
-    let mut phase = dash_phase(period, f64::from(dash.offset) * f64::from(w))?;
-    let minimum_period = f64::from(0.1f32);
-    if period < minimum_period {
-        let factor = minimum_period / period;
-        let mut end = 0.0;
-        let mut last = 0.0;
-        for length in &mut lengths {
-            end += *length;
-            let next = (end * factor).min(minimum_period);
-            *length = next - last;
-            last = next;
-        }
-        phase *= factor;
-        period = minimum_period;
-    }
+    let period: f64 = lengths.iter().sum();
+    let phase = dash_phase(period, f64::from(dash.offset) * f64::from(w))?;
+    let scale = (MIN_DASH_PERIOD / period).max(1.0);
     let mut out = Vec::new();
     for fig in figs {
-        let edges = dash_edges(fig, round, m, tol, phase, period)?;
+        let edges = dash_edges(fig, round, m, tol, phase * scale, period.max(MIN_DASH_PERIOD))?;
         let (Some(first), Some(last)) = (edges.first(), edges.last()) else {
             if !fig.segs.is_empty()
-                && dash_spans(&lengths, phase, period, &[], false)?.first().is_some_and(|s| s.starts_figure)
+                && dash_spans(&lengths, phase, period, scale, &[], false)?.first().is_some_and(|s| s.starts_figure)
             {
                 let caps = if fig.closed { [Cap::Round; 2] } else { stroke.caps };
                 let tangent = (f64::from(m[0]), f64::from(m[1]));
@@ -1036,7 +1047,7 @@ pub(super) fn widen_dashed(figs: &[Fig], round: bool, m: &M, w: f32, tol: f32, s
             }
             continue;
         };
-        let spans = dash_spans(&lengths, phase, period, &edges, fig.closed)?;
+        let spans = dash_spans(&lengths, phase, period, scale, &edges, fig.closed)?;
         let at_start = spans.first().is_some_and(|s| s.starts_figure);
         for &span in &spans {
             let start = if span.starts_figure { Cap::Flat } else { dash.cap };
