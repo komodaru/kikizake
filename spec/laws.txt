@@ -626,6 +626,9 @@ spec/lean/Kikizake/GdiPlus/InsetRoute.lean::traced_inset_winding_number lean GP.
 spec/lean/Kikizake/GdiPlus/InsetRoute.lean::inset_winding_keeps_covered_pixels lean GP.PEN.INSET.REGION
 spec/lean/Kikizake/GdiPlus/InsetRoute.lean::active_grid_edges_crossings lean GP.PEN.INSET.REGION GP.RASTER.FILL
 spec/lean/Kikizake/GdiPlus/InsetRoute.lean::inset_region_alternate_spans lean GP.PEN.INSET.REGION GP.RASTER.FILL
+spec/lean/Kikizake/GdiPlus/Raster.lean::alternate_rasterize_agrees_with_direct_rows lean GP.RASTER.FILL
+spec/lean/Kikizake/GdiPlus/Raster.lean::alternate_rasterize_pixel_iff lean GP.RASTER.FILL
+spec/lean/Kikizake/GdiPlus/InsetRoute.lean::inset_region_alternate_rasterize_pixels lean GP.PEN.INSET.REGION GP.RASTER.FILL
 spec/lean/Kikizake/GdiPlus/InsetRoute.lean::open_dashed_figures_keep_the_centered_route lean GP.PEN.INSET.DASHED
 spec/lean/Kikizake/GdiPlus/InsetRoute.lean::flat_dashed_square lean GP.PEN.INSET.DASHED
 spec/lean/Kikizake/GdiPlus/InsetRoute.lean::round_dashed_square lean GP.PEN.INSET.DASHED

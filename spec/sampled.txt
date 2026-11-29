@@ -237,4 +237,4 @@ GP.PEN.WIDE.CENTERED sampled
 GP.PEN.WIDE.DASHED sampled
 GP.PEN.WIDE.JOIN sampled
 GP.PEN.WORLD sampled
-GP.RASTER.FILL spec-only
+GP.RASTER.FILL sampled
