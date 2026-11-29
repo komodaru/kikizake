@@ -77,6 +77,38 @@ fn intersected_small_masks_round_trip() {
     }
 }
 
+#[test]
+fn bottom_corner_replacement_preserves_aliased_pixels() {
+    for r in [Round::Down, Round::Nearest] {
+        for fill in [FillMode::Alternate, FillMode::Winding] {
+            for (x, y) in [(-13, -9), (-5, 2), (0, 0), (7, -4), (9, 13)] {
+                for height in 1..=12 {
+                    for dx in -12..=12 {
+                        if dx == 0 || (height != 1 && dx != -1) {
+                            continue;
+                        }
+                        let mut before = vec![(x, y), (x, y + height), (x + dx, y + height),
+                            (x + dx, y - 1), (x, y - 1)];
+                        let mut after = before.clone();
+                        after.remove(1);
+                        for reverse in [false, true] {
+                            if reverse {
+                                before.reverse();
+                                after.reverse();
+                            }
+                            let raster = |contour: &Vec<(i64, i64)>| {
+                                pixels(r, &Path::of(1, points(std::slice::from_ref(contour))), &ID, fill).unwrap()
+                            };
+                            assert_eq!(raster(&before), raster(&after),
+                                "{r:?} {fill:?}, origin ({x},{y}), height {height}, dx {dx}, reverse {reverse}");
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(400))]
     /// any pixel set's figures, filled aliased with Winding, are that pixel set again, and come
