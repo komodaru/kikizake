@@ -1260,6 +1260,44 @@ d2fill 0 0 8 8 251 129 73 217
 end");
         }
     }
+    let partial_fill = "d2fill 2.25 0.5 4.625 5.75 39 251 19 241\n";
+    let full_fill = "d2fill 0 0 8 8 251 129 73 217\n";
+    let dense = "0.625 0.125 0.125 0.625 0 2";
+    let top_infinite = "1.375 0xff800000 6.625 5.75";
+    let bottom_infinite = "1.375 1.125 6.625 0x7f800000";
+    let outer = "d2clip 1.375 0.625 6.625 5.125 per\n";
+    let inner = "d2clip 0.125 2.375 5.125 6.625 aliased\n";
+    for (name, limits, matrix, opacity, parent, child, paint) in [
+        ("identity", top_infinite, identity, "0.625", "", "", full_fill),
+        ("right-angle", bottom_infinite, "0 1 -1 0 8 0", "0.625", "", "", full_fill),
+        ("top-shear", top_infinite, shear, "0.625", "", "", full_fill),
+        ("bottom-partial", bottom_infinite, dense, "0.625", "", "", partial_fill),
+        ("left-negative-zero", "0xff800000 1.125 6.625 5.75", "1 -0 -0.375 1 0.125 -0.75", "0.625", "", "", full_fill),
+        ("right-overflowing-transform", "0x7f800000 1.125 1.375 5.75", "1.5 -0.5 0.25 1.25 -1 2", "1", "", "", full_fill),
+        ("two-aligned", "1.375 1.125 0x7f800000 0x7f800000", dense, "0.5", "", "", partial_fill),
+        ("two-cancel", "1.375 0xff800000 0x7f800000 5.75", dense, "0.5", "", "", full_fill),
+        ("zero-opacity", bottom_infinite, dense, "0", "", "", full_fill),
+        ("empty-surface", top_infinite, shear, "1", "", "", ""),
+        ("nested-clips", bottom_infinite, dense, "0.5", outer, inner, partial_fill),
+        ("transform-infinity", bottom_infinite, "0.625 0.125 0.125 0x7f800000 0 2", "0.625", outer, "", full_fill),
+        ("transform-y-infinity", "0xff800000 1.2109375 3.291015625 -1.3701171875", "2 0xff800000 -0.5 0.625 1.369140625 0.8740234375", "0.625", "", "", partial_fill),
+        ("transform-right-infinity", "0x7f800000 2.625 -7.9423828125 -2.3896484375", "0x7f800000 0.5 -0.5 -2 1.9306640625 2.05078125", "0.625", "", "", partial_fill),
+        ("transform-left-infinity", "0x7f800000 -5.46484375 -7.5703125 -4.3662109375", "0xff800000 1 -1 -2 -3.546875 2.8828125", "0.625", "", "", full_fill),
+    ] {
+        for phase in ["open", "popped"] {
+            let pop_layer = if phase == "popped" { "d2poplayer\n" } else { "" };
+            let pop_parent = if phase == "popped" && !parent.is_empty() { "d2unclip\n" } else { "" };
+            let pop_child = if phase == "popped" && !child.is_empty() { "d2unclip\n" } else { "" };
+            writeln!(s, "case layer-infinite-{name}-{phase}
+d2target 8 8
+d2clear 19 55 87 201
+{parent}d2xform {matrix}
+d2layer {limits} {opacity}
+d2xform {identity}
+{child}{paint}{pop_child}{pop_layer}{pop_parent}d2read
+end");
+        }
+    }
     for (name, extent, points, matrix) in [
         ("scan-half", "8388608", "-8388608 -8388608 4.25 -8388608 4.25 8388608 -8388608 8388608", identity),
         ("scan-slope", "8388608", "-1 0.25 8388608 8388608 8388608 -8388608 -1 -8388608", identity),

@@ -1916,15 +1916,15 @@ pub enum Drawn {
 }
 
 /// a pushed layer: the pixels under it (drawing goes into a new transparent surface), its
-/// content bounds in pixels, its opacity byte, its mask's coverage per pixel
+/// content bounds in pixels, its opacity byte, and optional coverage per pixel
 #[derive(Clone, PartialEq, Debug)]
 pub struct Layer {
     pub below: Vec<[u8; 4]>,
     pub opacity: u32,
     /// Device pixels backed by the layer while it is pushed.
     pub surface: [usize; 4],
-    /// the coverage byte of the content bounds and the mask together, per pixel
-    pub cover: Vec<u32>,
+    /// Coverage for source-over. None copies the layer surface directly.
+    pub cover: Option<Vec<u32>>,
 }
 
 /// what PushAxisAlignedClip and PushLayer push; each pop takes its own kind off the top
@@ -1934,9 +1934,12 @@ pub enum Pushed {
     Layer(Layer),
 }
 
-/// the bounds of a rectangle's corners through a transform
-fn corner_bounds(m: &M, r: [f32; 4]) -> [f32; 4] {
-    let cs = [apply(m, r[0], r[1]), apply(m, r[2], r[1]), apply(m, r[2], r[3]), apply(m, r[0], r[3])];
+fn transformed_corners(m: &M, [l, t, r, b]: [f32; 4]) -> [P; 4] {
+    [apply(m, l, t), apply(m, r, t), apply(m, r, b), apply(m, l, b)]
+}
+
+/// The device-space bounds of the four transformed rectangle corners.
+fn corner_bounds(cs: [P; 4]) -> [f32; 4] {
     let lo = |v: [f32; 4]| v.into_iter().fold(f32::INFINITY, f32::min);
     let hi = |v: [f32; 4]| v.into_iter().fold(f32::NEG_INFINITY, f32::max);
     let (xs, ys) = (cs.map(|p| p.0), cs.map(|p| p.1));
@@ -1983,12 +1986,21 @@ impl Clip {
 }
 
 impl Layer {
-    /// MEASURED (D2D.LAYER): the layer's surface `top` put over what was under it
-    fn composite(&self, top: &[[u8; 4]], w: usize, h: usize) -> Vec<[u8; 4]> {
+    /// MEASURED (D2D.LAYER): combine the layer with the surface saved at the push.
+    fn composite(&self, top: &[[u8; 4]], w: usize) -> Vec<[u8; 4]> {
         let mut px = self.below.clone();
-        for i in 0..w * h {
-            if self.cover[i] != 0 {
-                px[i] = over(scale_by(scale_by(top[i], self.opacity), self.cover[i]), self.below[i]);
+        if let Some(cover) = &self.cover {
+            for ((pixel, &source), &k) in px.iter_mut().zip(top).zip(cover) {
+                if k != 0 {
+                    *pixel = over(scale_by(scale_by(source, self.opacity), k), *pixel);
+                }
+            }
+        } else {
+            let [l, t, r, b] = self.surface;
+            for (x, y, pixel, source) in paired_pixels(&mut px, top, w) {
+                if (l..r).contains(&x) && (t..b).contains(&y) {
+                    *pixel = scale_by(source, self.opacity);
+                }
             }
         }
         px
@@ -2595,7 +2607,7 @@ impl D2d {
                     return Ok(());
                 }
                 let before = (aa == Antialias::PerPrimitive).then(|| tg.px.clone());
-                let clip = Clip { r: corner_bounds(&m, r), aa };
+                let clip = Clip { r: corner_bounds(transformed_corners(&m, r)), aa };
                 tg.stack.push(Pushed::Clip { clip, before });
                 tg.depth += 1;
             }
@@ -2634,9 +2646,25 @@ impl D2d {
                 let (inside, surface) = match mask {
                     None if empty_content => (vec![0; tg.px.len()], [0.0; 4]),
                     None if unbounded => device_layer_bounds(tg, r),
+                    None if r.into_iter().any(f32::is_infinite) => {
+                        let corners = transformed_corners(&tg.st.m, r);
+                        let bounds = if corners.iter().any(|&(x, y)| x.is_nan() || y.is_nan()) {
+                            [0.0; 4]
+                        } else {
+                            corner_bounds(corners).map(f64::from)
+                        };
+                        // A nonfinite transform normally leaves the saved background at PopLayer.
+                        // The right side at infinity still copies if the left side has finite Y.
+                        let copy = tg.st.m.iter().all(|v| v.is_finite())
+                            || corners.iter().all(|&(x, y)| {
+                                x.is_infinite() && if x.is_sign_negative() { y.is_finite() } else { y.is_infinite() }
+                            });
+                        let inside = (!copy).then(|| vec![0; tg.px.len()]);
+                        return layer_push(tg, inside, o, bounds);
+                    }
                     None => {
                         let (wind, ps) = fixed_polys(tg, &Geom::Rect(r), Frame::Antialiased, CurveClip::StrokeOrLayer)?;
-                        (samples16(tg, &ps, wind), corner_bounds(&tg.st.m, r).map(f64::from))
+                        (samples16(tg, &ps, wind), corner_bounds(transformed_corners(&tg.st.m, r)).map(f64::from))
                     }
                     Some(g) => {
                         hit(clause::D2D_LAYER_MASK);
@@ -2650,15 +2678,15 @@ impl D2d {
                             // A mask with empty local bounds skips the content cut.
                             // Shear can still give its line an enclosing pixel rectangle.
                             let surface = if collapsed { bounds(&g, Some(&m))?.map(f64::from) } else { [0.0; 4] };
-                            return layer_push(tg, vec![0; tg.px.len()], o, surface);
+                            return layer_push(tg, Some(vec![0; tg.px.len()]), o, surface);
                         }
                         if unbounded && !g.rejects_nonfinite_fill() {
                             if m.iter().any(|v| !v.is_finite()) {
-                                return layer_push(tg, vec![0; tg.px.len()], o, [0.0; 4]);
+                                return layer_push(tg, Some(vec![0; tg.px.len()]), o, [0.0; 4]);
                             }
                             let (wind, ps) = fixed_polys(tg, &g, Frame::Antialiased, CurveClip::StrokeOrLayer)?;
                             let inside = samples16(tg, &ps, wind);
-                            return layer_push(tg, inside, o, bounds(&g, Some(&m))?.map(f64::from));
+                            return layer_push(tg, Some(inside), o, bounds(&g, Some(&m))?.map(f64::from));
                         }
                         // An isolated infinity is clamped before cutting a geometric mask.
                         let r = r.map(|v| v.clamp(f32::MIN, f32::MAX));
@@ -2668,7 +2696,7 @@ impl D2d {
                             // bounds' is not cut, but filled as it is, its cubics cut by the
                             // fill's curve rasterizer)
                             let mb = bounds(&g, Some(&m))?;
-                            let q = [apply(&m, r[0], r[1]), apply(&m, r[2], r[1]), apply(&m, r[2], r[3]), apply(&m, r[0], r[3])];
+                            let q = transformed_corners(&m, r);
                             let (ql, qt) = q.iter().fold((f32::INFINITY, f32::INFINITY), |a, p| (lo(a.0, p.0), lo(a.1, p.1)));
                             let (qr, qb) = q.iter().fold((f32::NEG_INFINITY, f32::NEG_INFINITY), |a, p| (hi(a.0, p.0), hi(a.1, p.1)));
                             let axis = m[1] == 0.0 && m[2] == 0.0;
@@ -2693,13 +2721,13 @@ impl D2d {
                                 }).collect();
                                 let ps = fixed_curves(tg, &figs, Frame::Antialiased, mode)?;
                                 let inside = samples16(tg, &ps, wind);
-                                return layer_push(tg, inside, o, figure_bounds(&figs, |p| p).map(f64::from));
+                                return layer_push(tg, Some(inside), o, figure_bounds(&figs, |p| p).map(f64::from));
                             }
                             let (wind, ps) = fixed_polys(tg, &g, Frame::Antialiased, CurveClip::StrokeOrLayer)?;
                             let inside = samples16(tg, &ps, wind);
-                            return layer_push(tg, inside, o, mb.map(f64::from));
+                            return layer_push(tg, Some(inside), o, mb.map(f64::from));
                         };
-                        let quad = [apply(&m, r[0], r[1]), apply(&m, r[2], r[1]), apply(&m, r[2], r[3]), apply(&m, r[0], r[3])].map(|(x, y)| (f64::from(x), f64::from(y)));
+                        let quad = transformed_corners(&m, r).map(|(x, y)| (f64::from(x), f64::from(y)));
                         let mut surface = [f64::INFINITY, f64::INFINITY, f64::NEG_INFINITY, f64::NEG_INFINITY];
                         let limit = f64::from(FIXED_SCAN_LIMIT);
                         let in_scan = |&(x, y): &(f64, f64)| x.abs() < limit && y.abs() < limit;
@@ -2727,7 +2755,7 @@ impl D2d {
                         (samples16(tg, &fixed, wind), surface)
                     }
                 };
-                return layer_push(tg, inside, o, surface);
+                return layer_push(tg, Some(inside), o, surface);
             }
             "d2poplayer" | "d2unclip" => {
                 want(1)?;
@@ -2746,7 +2774,7 @@ impl D2d {
                     ("d2poplayer", Some(Pushed::Layer(l))) => {
                         let l = l.clone();
                         tg.stack.pop();
-                        tg.px = l.composite(&tg.px, tg.w, tg.h);
+                        tg.px = l.composite(&tg.px, tg.w);
                         tg.keep_clipped(&l.below);
                     }
                     ("d2unclip", Some(Pushed::Clip { .. })) => {
@@ -3402,8 +3430,8 @@ fn device_layer_bounds(tg: &Target, r: [f32; 4]) -> (Vec<u64>, [f64; 4]) {
 
 /// PushLayer after its coverage: the error of a layer pushed again, else the layer put on the
 /// stack over a transparent surface
-fn layer_push(tg: &mut Target, inside: Vec<u64>, o: f32, bounds: [f64; 4]) -> Res<()> {
-    let cover = inside.into_iter().map(|s| Samples::Mask.byte(s.count_ones())).collect();
+fn layer_push(tg: &mut Target, inside: Option<Vec<u64>>, o: f32, bounds: [f64; 4]) -> Res<()> {
+    let cover = inside.map(|samples| samples.into_iter().map(|s| Samples::Mask.byte(s.count_ones())).collect());
     // (MEASURED, D2D.LAYER.INUSE: the one ID2D1Layer pushed again while pushed is
     // D2DERR_LAYER_ALREADY_IN_USE)
     if tg.stack.iter().any(|p| matches!(p, Pushed::Layer(_))) {
