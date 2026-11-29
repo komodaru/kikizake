@@ -90,15 +90,16 @@ fn trim_start(p: [[f64; 2]; 4], t: f64) -> [[f64; 2]; 4] {
     [m(r0, r1), r1, q2, p[3]]
 }
 
-/// MEASURED (D2D.OUTLINE, from the clean-room notes; golden d2d-32/-64: outline-*, combine-*
-/// bit for bit): the figures Outline (one geometry) or CombineWithGeometry (two) give the sink,
-/// its fill mode ALTERNATE
+/// The filled contours of Outline or CombineWithGeometry, with fill mode ALTERNATE.
 pub fn outline(gs: &[&Geom], op: Op, tol: f32) -> Res<Vec<Fig>> {
-    outline_with_hollow(gs, op, tol)?.into_iter()
-        .map(|(hollow, fig)| if hollow { Err(bad()) } else { Ok(fig) }).collect()
+    Ok(outline_figures(gs, op, tol, false)?.into_iter().map(|(_, fig)| fig).collect())
 }
 
 pub(crate) fn outline_with_hollow(gs: &[&Geom], op: Op, tol: f32) -> Res<Vec<(bool, Fig)>> {
+    outline_figures(gs, op, tol, true)
+}
+
+fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Vec<(bool, Fig)>> {
     let tol = if tol > 0.0 { tol.max(f32::from_bits(0x358637bd)) } else { 0.25 };
     let mut ext = 0f64;
     let mut merged: Option<[f32; 4]> = None;
@@ -159,6 +160,10 @@ pub(crate) fn outline_with_hollow(gs: &[&Geom], op: Op, tol: f32) -> Res<Vec<(bo
             }
             let n = fp.len();
             if n < 2 {
+                if emit_hollow && let Some(&(p, _)) = fp.first() {
+                    lines.push(Line { s: p, e: p, dir: 0, tag });
+                    parts.push(None);
+                }
                 continue;
             }
             for i in 0..n {
@@ -246,6 +251,13 @@ pub(crate) fn outline_with_hollow(gs: &[&Geom], op: Op, tol: f32) -> Res<Vec<(bo
         }
     }
     let mut verts: Vec<Q> = pieces.iter().flat_map(|p| [p.a, p.b]).collect();
+    let mut point_tags: HashMap<Q, [bool; 2]> = HashMap::new();
+    for l in lines.iter().filter(|l| l.dir == 0) {
+        let v = Q::int(l.s);
+        let [a, b] = point_tags.entry(v).or_default();
+        *(if l.tag == 0 { a } else { b }) = true;
+        verts.push(v);
+    }
     verts.sort_by(|a, b| sweep(*a, *b));
     verts.dedup();
     let mut starts: HashMap<Q, Vec<usize>> = HashMap::new();
@@ -253,7 +265,18 @@ pub(crate) fn outline_with_hollow(gs: &[&Geom], op: Op, tol: f32) -> Res<Vec<(bo
         starts.entry(p.a).or_default().push(k);
     }
     let filled = |tag: usize, w: i32| if winds[tag] { w != 0 } else { w % 2 != 0 };
-    let inside = |w: &[i32; 2]| op.keep(filled(0, w[0]), gs.len() > 1 && filled(1, w[1]));
+    let fills = |w: &[i32; 2]| [filled(0, w[0]), gs.len() > 1 && filled(1, w[1])];
+    let inside = |[a, b]: [bool; 2]| op.keep(a, b);
+    let scan = |w: &mut [i32; 2], group: &[usize]| {
+        let mut covered = fills(w);
+        for &h in group {
+            let l = &lines[pieces[h].line];
+            w[l.tag] += l.dir;
+            let [a, b] = &mut covered;
+            *(if l.tag == 0 { a } else { b }) |= filled(l.tag, w[l.tag]);
+        }
+        covered
+    };
     // the sweep: the windings left of every head, coincident heads one candidate
     let mut bnd: Vec<Bnd> = Vec::new();
     let mut hollow = Vec::<(Q, Fig)>::new();
@@ -271,14 +294,35 @@ pub(crate) fn outline_with_hollow(gs: &[&Geom], op: Op, tol: f32) -> Res<Vec<(bo
             }
             None => active.iter().filter(|&&c| lines[pieces[c].line].left_of(v)).count(),
         };
-        active.drain(pos..pos + ends.len());
-        let mut hs: Vec<usize> = starts.get(&v).cloned().unwrap_or_default();
-        hs.sort_by(|a, b| head_order(&lines[pieces[*a].line], &lines[pieces[*b].line]));
         let mut w = [0i32; 2];
         for &c in &active[..pos] {
             let l = &lines[pieces[c].line];
             w[l.tag] += l.dir;
         }
+        let has_point = point_tags.get(&v);
+        let track_point = emit_hollow && (op == Op::Intersect || has_point.is_some());
+        let mut touched = fills(&w);
+        let mut filled_sector = inside(touched);
+        let mut touch_inputs = |[a, b]: [bool; 2]| {
+            touched[0] |= a;
+            touched[1] |= b;
+        };
+        let ending = pos..pos.saturating_add(ends.len());
+        if track_point {
+            if let Some(&tags) = has_point {
+                touch_inputs(tags);
+            }
+            let mut incoming = w;
+            let tails = active.get(ending.clone()).ok_or_else(bad)?;
+            for group in tails.chunk_by(|&a, &b| pieces.get(a).map(|p| p.a) == pieces.get(b).map(|p| p.a)) {
+                touch_inputs(scan(&mut incoming, group));
+                filled_sector |= inside(fills(&incoming));
+            }
+        }
+        let have_hollow_tail = hollow_ends.contains_key(&v);
+        active.drain(ending);
+        let mut hs: Vec<usize> = starts.get(&v).cloned().unwrap_or_default();
+        hs.sort_by(|a, b| head_order(&lines[pieces[*a].line], &lines[pieces[*b].line]));
         let mut have_hollow_head = false;
         let mut k = 0;
         while k < hs.len() {
@@ -286,28 +330,23 @@ pub(crate) fn outline_with_hollow(gs: &[&Geom], op: Op, tol: f32) -> Res<Vec<(bo
             while e < hs.len() && pieces[hs[e]].b == pieces[hs[k]].b {
                 e += 1;
             }
-            let left = inside(&w);
-            let mut between = false;
-            for &h in &hs[k..e] {
-                let l = &lines[pieces[h].line];
-                w[l.tag] += l.dir;
-                if workspace.centered && !left {
-                    between |= inside(&w);
-                }
+            let left = inside(fills(&w));
+            let coincident = hs.get(k..e).ok_or_else(bad)?;
+            let covered = scan(&mut w, coincident);
+            let right = inside(fills(&w));
+            if track_point {
+                touch_inputs(covered);
+                filled_sector |= right;
             }
-            let right = inside(&w);
-            // A fill between coincident edges can leave an open, hollow run in the sink.
-            if between && !right {
-                // When multiple contours overlap, their transient inside states
-                // cannot identify the two sides of one collapsed run.
+            // Resolve a coincident interval's coverage independently for each
+            // input. XOR of a shared boundary cancels, while intersection
+            // retains a line where two inputs touch from opposite sides.
+            if emit_hollow && !left && !right && inside(covered) {
                 let head = *hs.get(k).ok_or_else(bad)?;
                 let pc = pieces.get(head).ok_or_else(bad)?;
-                let tag = lines.get(pc.line).ok_or_else(bad)?.tag;
-                let coincident = hs.get(k..e).ok_or_else(bad)?;
                 if have_hollow_head || coincident.iter().any(|&h| {
                     pieces.get(h).is_none_or(|piece| {
-                        lines.get(piece.line).is_none_or(|l| l.tag != tag)
-                            || parts.get(piece.line).is_none_or(Option::is_some)
+                        parts.get(piece.line).is_none_or(Option::is_some)
                     })
                 }) {
                     return Err(bad());
@@ -343,6 +382,9 @@ pub(crate) fn outline_with_hollow(gs: &[&Geom], op: Op, tol: f32) -> Res<Vec<(bo
                 });
             }
             k = e;
+        }
+        if track_point && !filled_sector && !have_hollow_tail && !have_hollow_head && inside(touched) {
+            hollow.push((v, Fig { start: out(v.f64()), segs: Vec::new(), closed: false }));
         }
         active.splice(pos..pos, hs);
     }

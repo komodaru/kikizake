@@ -233,7 +233,8 @@ pub(crate) fn cuts(lines: &[Line]) -> (Vec<Vec<Q>>, HashMap<Q, Vec<(usize, I, I,
             let w = (l2.s.0 - l1.s.0, l2.s.1 - l1.s.1);
             let mut den = cross(r, q);
             if den == 0 {
-                if cross(w, r) != 0 {
+                let direction = if r == (0, 0) { q } else { r };
+                if cross(w, direction) != 0 {
                     continue;
                 }
                 for p in [l2.s, l2.e] {
