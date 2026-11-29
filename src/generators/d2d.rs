@@ -1702,6 +1702,34 @@ d2widenstyle 0 0.875 0.5 0 3 1 3 1 2 1 1 1 -0.25 1 2 3
 d2path 0 alt m -2.375 -5 z
 d2widenstyle 0 0.875 0.5 0 3 1 3 1 2 0 1 1 -0.25 1 2 3
 end");
+    writeln!(s, "case widen-dash-normalization-fallback
+d2rect 0 0 0 4 3
+d2widenstyle 0 1.125 0.25 1 3 2 0 3 5 -1 dashes 0 0 0
+d2widenstyle 0 1.125 0.25 1 3 2 0 3 5 0 1 1 -0.25 1 2 3 dashes 1 NaN
+end
+case widen-dash-normalization-lengths
+d2path 0 alt m 0 0 3.5 0 o
+d2widenstyle 0 1 0.25 1 3 1 0 3 5 0 dashes -1 -2
+d2widenstyle 0 1 0.25 1 3 1 0 3 5 1.25 dashes 1 inf
+d2widenstyle 0 1 0.25 1 3 1 0 3 5 -0.5 dashes inf 2
+end
+case widen-dash-normalization-offsets
+d2ell 0 1 2 2 1
+d2widenstyle 0 1.125 0.25 1 3 2 0 3 1 NaN
+d2widenstyle 0 1.125 0.25 1 3 2 0 3 1 -inf
+d2widenstyle 0 1.125 0.25 1 3 2 0 3 1 1e20
+end
+case widen-dash-minimum-period
+d2path 0 alt m 0 0 0.35 0 o
+d2widenstyle 0 1 0.25 1 3 1 0 3 5 -0.5 dashes 0.0005 0.0005
+d2widenstyle 0 1 0.25 1 3 1 0 3 5 0 dashes 0.02 0.01 0.015 0.005
+end
+case widen-dash-end-rounding
+d2path 0 alt m 0 0 2.999999 0 o
+d2widenstyle 0 1 0.25 0 3 1 0 3 5 0 dashes 1 2
+d2path 0 alt m 0 0 1.0000005 0 o
+d2widenstyle 0 1 0.25 0 3 1 0 3 5 0 dashes 1 2
+end");
     s
 }
 
