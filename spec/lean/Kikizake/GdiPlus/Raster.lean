@@ -454,4 +454,594 @@ def mirrors : List Mirror := [
     | _ => none⟩
 ]
 
+private def settledAt (y : Int) (edges : List Edge) : List Edge :=
+  edges.filterMap (edgeAtRow y)
+
+private def readyNow (y : Int) (e : Edge) : Bool := decide (e.start ≤ y)
+
+private theorem pending_partitions (y : Int) (pending : List Edge)
+    (ordered : pending.Pairwise (fun a b => a.start ≤ b.start)) :
+    pending.takeWhile (readyNow y) = pending.filter (readyNow y) ∧
+      pending.dropWhile (readyNow y) = pending.filter (fun e => !readyNow y e) := by
+  induction pending with
+  | nil => exact ⟨rfl, rfl⟩
+  | cons head tail ih =>
+    obtain ⟨headBefore, tailOrder⟩ := List.pairwise_cons.mp ordered
+    by_cases ready : head.start ≤ y
+    · obtain ⟨starts, stops⟩ := ih tailOrder
+      simpa [readyNow, ready] using And.intro starts stops
+    · have none : ∀ e ∈ tail, ¬ e.start ≤ y := by
+        intro e member
+        have before := headBefore e member
+        omega
+      have empty : tail.filter (readyNow y) = [] := by
+        apply List.filter_eq_nil_iff.mpr
+        intro e member
+        simp [readyNow, none e member]
+      have all : tail.filter (fun e => !readyNow y e) = tail := by
+        apply List.filter_eq_self.mpr
+        intro e member
+        simp [readyNow, none e member]
+      simpa [readyNow, ready] using And.intro empty all.symm
+
+private theorem settled_is_ready (edges : List Edge) (y : Int) :
+    (edges.filter (readyNow y)).filterMap (edgeAtRow y) = settledAt y edges := by
+  simp only [settledAt, List.filterMap_filter]
+  apply filtermap_pointwise
+  intro e _
+  by_cases ready : e.start ≤ y <;> simp [edgeAtRow, readyNow, ready]
+
+private theorem activate_from_pending (y : Int) (pending : List Edge)
+    (ordered : pending.Pairwise (fun a b => a.start ≤ b.start)) :
+    ((pending.takeWhile (readyNow y)).filter (·.stop > y)).map (fun e => e.skip (y - e.start)) =
+      settledAt y pending := by
+  rw [(pending_partitions y pending ordered).1, ← settled_is_ready pending y]
+  simp only [← List.filterMap_eq_map', List.filterMap_filter]
+  apply filtermap_pointwise
+  intro e _
+  by_cases ready : e.start ≤ y <;> by_cases inRange : y < e.stop <;>
+    simp [edgeAtRow, readyNow, ready, inRange]
+
+private def carryToNextRow (y : Int) (active : List Edge) : List Edge :=
+  (active.filter (·.stop > y + 1)).map Edge.step
+
+private def validDdaEdge (e : Edge) : Prop :=
+  0 < e.down ∧ 0 ≤ e.up ∧ e.up < e.down
+
+private theorem carry_matches_row_skip (edges : List Edge) (y : Int)
+    (valid : ∀ e ∈ edges, validDdaEdge e) :
+    carryToNextRow y (settledAt y edges) = settledAt (y + 1) (edges.filter (readyNow y)) := by
+  simp only [carryToNextRow, settledAt, ← List.filterMap_eq_map', List.filter_filterMap,
+    List.filterMap_filterMap, List.filterMap_filter]
+  apply filtermap_pointwise
+  intro e member
+  have ranges := valid e member
+  by_cases started : e.start ≤ y
+  · by_cases stopped : y + 1 < e.stop
+    · have current : y < e.stop := by omega
+      have next : e.start ≤ y + 1 := by omega
+      simp [edgeAtRow, readyNow, started, current, stopped, next, Option.filter]
+      have step := edge_step_after_skip e (y - e.start) ranges.1 ranges.2
+      have before : y - e.start + 1 = y + 1 - e.start := by omega
+      simpa [Option.filter, Edge.skip, stopped] using congrArg some (step.trans (congrArg e.skip before))
+    · by_cases current : y < e.stop <;>
+        simp [edgeAtRow, readyNow, started, current, stopped, Option.filter, Edge.skip] <;> omega
+  · simp [edgeAtRow, readyNow, started]
+
+private def readyForRow (y : Int) (pending active : List Edge) : List Edge :=
+  let now := pending.takeWhile (readyNow y)
+  sortBy (·.x) (active ++ (now.filter (·.stop > y)).map (fun e => e.skip (y - e.start)))
+
+private theorem sort_edges_order_content (key : Edge → Int) (edges : List Edge) :
+    (sortBy key edges).Pairwise (fun a b => key a ≤ key b) ∧ (sortBy key edges).Perm edges :=
+  sorted_fold key edges [] .nil
+
+private theorem ready_from_partition (y : Int) (edges pending active : List Edge) (done : Edge → Bool)
+    (pendingOrder : pending.Pairwise (fun a b => a.start ≤ b.start))
+    (due : pending.Perm (edges.filter fun e => !(done e)))
+    (running : active.Perm (settledAt y (edges.filter done))) :
+    (readyForRow y pending active).Perm (settledAt y edges) := by
+  dsimp [readyForRow]
+  rw [activate_from_pending y pending pendingOrder]
+  apply ((sort_edges_order_content (·.x) _).2.trans ((running.append (due.filterMap (edgeAtRow y))).trans ?_))
+  unfold settledAt
+  rw [← List.filterMap_append]
+  exact (List.filter_append_perm done edges).filterMap (edgeAtRow y)
+
+private theorem first_row_matches_skip (edges : List Edge) (y : Int) :
+    (readyForRow y (sortBy (·.start) edges) []).Perm (settledAt y edges) := by
+  have outline := sort_edges_order_content (·.start) edges
+  apply ready_from_partition y edges _ _ (fun _ => false) outline.1
+  · have same : (edges.filter (fun _ => !false)) = edges := by
+      apply List.filter_eq_self.mpr
+      intro _ _
+      rfl
+    rw [same]
+    exact outline.2
+  · simp [settledAt]
+
+private theorem carry_ready_matches_skip (edges active : List Edge) (y : Int)
+    (valid : ∀ e ∈ edges, validDdaEdge e)
+    (positions : active.Perm (settledAt y edges)) :
+    (carryToNextRow y active).Perm (settledAt (y + 1) (edges.filter (readyNow y))) := by
+  have haveCarry := (positions.filter (fun e => decide (e.stop > y + 1))).map Edge.step
+  rw [← carry_matches_row_skip edges y valid]
+  exact haveCarry
+
+private theorem pending_after_drop (edges pending : List Edge) (y : Int)
+    (ordered : pending.Pairwise (fun a b => a.start ≤ b.start))
+    (before : pending.Perm (edges.filter fun e => !(readyNow (y - 1) e))) :
+    (pending.dropWhile (readyNow y)).Pairwise (fun a b => a.start ≤ b.start) ∧
+      (pending.dropWhile (readyNow y)).Perm (edges.filter fun e => !(readyNow y e)) := by
+  rw [(pending_partitions y pending ordered).2]
+  refine ⟨ordered.filter _, (before.filter _).trans ?_⟩
+  rw [List.filter_filter]
+  have test : (fun e : Edge => !readyNow y e && !readyNow (y - 1) e) =
+      (fun e => !readyNow y e) := by
+    funext e
+    unfold readyNow
+    by_cases after : y < e.start
+    · have earlier : ¬e.start ≤ y - 1 := by omega
+      have after' : ¬e.start ≤ y := by omega
+      simp [earlier, after']
+    · have before' : e.start ≤ y := by omega
+      simp [before']
+  rw [test]
+
+private theorem prepare_incremental_matches_skip (edges pending active : List Edge) (y : Int)
+    (valid : ∀ e ∈ edges, validDdaEdge e)
+    (pendingOrder : pending.Pairwise (fun a b => a.start ≤ b.start))
+    (due : pending.Perm (edges.filter fun e => !(readyNow (y - 1) e)))
+    (running : active.Perm (settledAt y (edges.filter (readyNow (y - 1)))) ) :
+    let prepared := readyForRow y pending active
+    let later := pending.dropWhile (readyNow y)
+    let carried := carryToNextRow y prepared
+    prepared.Perm (settledAt y edges) ∧
+      later.Pairwise (fun a b => a.start ≤ b.start) ∧
+      later.Perm (edges.filter fun e => !(readyNow y e)) ∧
+      carried.Perm (settledAt (y + 1) (edges.filter (readyNow y))) := by
+  have thisRow := ready_from_partition y edges pending active (readyNow (y - 1)) pendingOrder due running
+  have remaining := pending_after_drop edges pending y pendingOrder due
+  exact ⟨thisRow, remaining.1, remaining.2, carry_ready_matches_skip edges _ y valid thisRow⟩
+
+private theorem prepare_first_matches_skip (edges : List Edge) (y : Int)
+    (valid : ∀ e ∈ edges, validDdaEdge e) :
+    let pending := sortBy (·.start) edges
+    let prepared := readyForRow y pending []
+    let later := pending.dropWhile (readyNow y)
+    let carried := carryToNextRow y prepared
+    prepared.Perm (settledAt y edges) ∧
+      later.Pairwise (fun a b => a.start ≤ b.start) ∧
+      later.Perm (edges.filter fun e => !(readyNow y e)) ∧
+      carried.Perm (settledAt (y + 1) (edges.filter (readyNow y))) := by
+  dsimp only
+  have source := sort_edges_order_content (·.start) edges
+  have thisRow := first_row_matches_skip edges y
+  have drop := (pending_partitions y _ source.1).2
+  rw [drop]
+  exact ⟨thisRow, source.1.filter _, source.2.filter _,
+    carry_ready_matches_skip edges _ y valid thisRow⟩
+
+private def pairColumns : List Int → List (Int × Int)
+  | a :: b :: rest => (if b > a then [(a, b)] else []) ++ pairColumns rest
+  | _ => []
+
+private theorem alternate_spans_from_columns (act : List Edge) :
+    spans false act = pairColumns (act.map (·.x)) := by
+  match act with
+  | [] => rfl
+  | [_] => rfl
+  | a :: b :: tail =>
+    change (if b.x > a.x then [(a.x, b.x)] else []) ++ spans false tail =
+      (if b.x > a.x then [(a.x, b.x)] else []) ++ pairColumns (tail.map (·.x))
+    rw [alternate_spans_from_columns tail]
+termination_by act.length
+decreasing_by
+  simp only [List.length_cons]
+  omega
+
+private theorem alternate_spans_agree_on_sorted_permutation (a b : List Edge)
+    (oa : a.Pairwise (fun u v => u.x ≤ v.x)) (ob : b.Pairwise (fun u v => u.x ≤ v.x))
+    (perm : a.Perm b) : spans false a = spans false b := by
+  have sortedA := List.pairwise_map.mpr oa
+  have sortedB := List.pairwise_map.mpr ob
+  have columnEq := List.Perm.eq_of_pairwise (fun _ _ _ _ p q => Int.le_antisymm p q)
+    sortedA sortedB (perm.map (·.x))
+  rw [alternate_spans_from_columns, alternate_spans_from_columns, columnEq]
+
+private theorem prepared_alternate_spans (pending active edges : List Edge) (y : Int)
+    (positions : (readyForRow y pending active).Perm (settledAt y edges)) :
+    spans false (readyForRow y pending active) =
+      spans false (sortBy (·.x) (settledAt y edges)) := by
+  have sorted : (readyForRow y pending active).Pairwise (fun a b => a.x ≤ b.x) :=
+    (sort_edges_order_content (·.x) _).1
+  have reference := sort_edges_order_content (·.x) (settledAt y edges)
+  exact alternate_spans_agree_on_sorted_permutation _ _ sorted reference.1
+    (positions.trans reference.2.symm)
+
+
+
+private def writeSpans (w sx sy : Nat) (cols y : Int) (intervals : List (Int × Int)) (count : Array Nat) : Array Nat :=
+  intervals.foldl (fun c (a, b) =>
+    let (a, b) := (max a 0, min b cols)
+    (List.range (b - a).toNat).foldl (fun c (k : Nat) =>
+      let x := a + (k : Int)
+      let i := (y / sy * w + x / sx).toNat
+      c.modify i (· + 1)) c) count
+
+private def directAlternateScan (w sx sy : Nat) (cols last : Int) (edges : List Edge) :
+    Nat → Int → Array Nat → Array Nat
+  | 0, _, count => count
+  | fuel + 1, y, count =>
+    if y ≥ last then count else
+    let intervals := spans false (sortBy (·.x) (settledAt y edges))
+    directAlternateScan w sx sy cols last edges fuel (y + 1) (writeSpans w sx sy cols y intervals count)
+
+private theorem incremental_scan_matches_direct (w sx sy : Nat) (cols last : Int)
+    (edges : List Edge) (valid : ∀ e ∈ edges, validDdaEdge e) (fuel : Nat)
+    (y : Int) (pending active : List Edge) (count : Array Nat)
+    (pendingOrder : pending.Pairwise (fun a b => a.start ≤ b.start))
+    (due : pending.Perm (edges.filter fun e => !readyNow (y - 1) e))
+    (running : active.Perm (settledAt y (edges.filter (readyNow (y - 1))))) :
+    rasterize.scan false w sx sy cols last fuel y pending active count =
+      directAlternateScan w sx sy cols last edges fuel y count := by
+  induction fuel generalizing y pending active count with
+  | zero => rfl
+  | succ fuel ih =>
+    let prepared := readyForRow y pending active
+    let later := pending.dropWhile (readyNow y)
+    let carried := carryToNextRow y prepared
+    change (if y ≥ last then count else rasterize.scan false w sx sy cols last fuel (y + 1)
+      later carried (writeSpans w sx sy cols y (spans false prepared) count)) = _
+    rw [directAlternateScan]
+    by_cases past : y ≥ last
+    · simp [past]
+    · simp only [ite_eq_right past]
+      obtain ⟨positions, ordered', due', carried'⟩ :=
+        prepare_incremental_matches_skip edges pending active y valid pendingOrder due running
+      have such : (y + 1) - 1 = y := by omega
+      have intervals := prepared_alternate_spans pending active edges y positions
+      rw [show spans false prepared = _ from intervals]
+      exact ih (y + 1) later carried _ ordered'
+        (by simpa only [such] using due') (by simpa only [such] using carried')
+
+/-- The incremental Alternate raster scan gives exactly the same buffer as
+repositioning every path edge from its original row on each scan line. -/
+private theorem first_alternate_scan_matches_direct (w sx sy : Nat) (cols last : Int)
+    (edges : List Edge) (valid : ∀ e ∈ edges, validDdaEdge e) (fuel : Nat) (y : Int) (count : Array Nat) :
+    rasterize.scan false w sx sy cols last fuel y (sortBy (·.start) edges) [] count =
+      directAlternateScan w sx sy cols last edges fuel y count := by
+  cases fuel with
+  | zero => rfl
+  | succ fuel =>
+    let pending := sortBy (·.start) edges
+    let prepared := readyForRow y pending []
+    let later := pending.dropWhile (readyNow y)
+    let carried := carryToNextRow y prepared
+    change (if y ≥ last then count else rasterize.scan false w sx sy cols last fuel (y + 1)
+      later carried (writeSpans w sx sy cols y (spans false prepared) count)) = _
+    rw [directAlternateScan]
+    by_cases past : y ≥ last
+    · simp [past]
+    · simp only [ite_eq_right past]
+      obtain ⟨positions, ordered', due', carried'⟩ := prepare_first_matches_skip edges y valid
+      have such : (y + 1) - 1 = y := by omega
+      have intervals := prepared_alternate_spans pending [] edges y positions
+      rw [show spans false prepared = _ from intervals]
+      exact incremental_scan_matches_direct w sx sy cols last edges valid fuel (y + 1) later carried _
+        ordered' (by simpa only [such] using due') (by simpa only [such] using carried')
+
+private theorem grid_edge_valid (a b : Int × Int) (edge : Edge)
+    (made : Edge.new (gridPoint a) (gridPoint b) = some edge) : validDdaEdge edge := by
+  rcases a with ⟨ax, ay⟩
+  rcases b with ⟨bx, by_⟩
+  rcases Int.lt_trichotomy ay by_ with below | same | above
+  · have found := edge_new_on_pixel_grid ax ay (bx - ax) (by_ - ay) false (by omega)
+    have bx' : ax + (bx - ax) = bx := by omega
+    have by' : ay + (by_ - ay) = by_ := by omega
+    simp only [Bool.false_eq_true, ↓reduceIte, bx', by'] at found
+    simp only [gridPoint] at made
+    rw [found] at made
+    cases made
+    have low := Int.emod_nonneg (bx - ax) (by omega : by_ - ay ≠ 0)
+    have high := Int.emod_lt_of_pos (bx - ax) (by omega : 0 < by_ - ay)
+    simp only [validDdaEdge]
+    omega
+  · subst by_
+    simp [gridPoint, Edge.new] at made
+  · have found := edge_new_on_pixel_grid bx by_ (ax - bx) (ay - by_) true (by omega)
+    have ax' : bx + (ax - bx) = ax := by omega
+    have ay' : by_ + (ay - by_) = ay := by omega
+    simp only [↓reduceIte, ax', ay'] at found
+    simp only [gridPoint] at made
+    rw [found] at made
+    cases made
+    have low := Int.emod_nonneg (ax - bx) (by omega : ay - by_ ≠ 0)
+    have high := Int.emod_lt_of_pos (ax - bx) (by omega : 0 < ay - by_)
+    simp only [validDdaEdge]
+    omega
+
+private theorem grid_path_edges_valid (paths : List (List (Int × Int))) :
+    ∀ e ∈ paths.flatMap (contourEdges gridPoint), validDdaEdge e := by
+  intro edge belongs
+  obtain ⟨path, _, fromPath⟩ := List.mem_flatMap.mp belongs
+  obtain ⟨i, _, made⟩ := List.mem_filterMap.mp fromPath
+  exact grid_edge_valid _ _ edge made
+
+private theorem grid_edge_chain_map (first start : Int × Int) (rest : List (Int × Int)) :
+    edgeChain id (gridPoint first) (gridPoint start) (rest.map gridPoint) =
+      edgeChain gridPoint first start rest := by
+  induction rest generalizing start with
+  | nil => rfl
+  | cons next rest ih =>
+    simp only [List.map_cons, edgeChain, id_eq, ih]
+
+private theorem grid_contour_edges_map (path : List (Int × Int)) :
+    contourEdges id (path.map gridPoint) = contourEdges gridPoint path := by
+  cases path with
+  | nil => rfl
+  | cons first rest =>
+    simp only [List.map_cons, contour_edges_form_chain, grid_edge_chain_map]
+
+/-- Direct Alternate rasterization that evaluates each edge from its first row. -/
+def directAlternateGrid (paths : List (List (Int × Int))) (w h : Nat) : Array Nat :=
+  let edges := paths.flatMap (contourEdges gridPoint)
+  let count := Array.replicate (w * h) 0
+  match (edges.map (·.start)).min? with
+  | none => count
+  | some first =>
+    let initial := max first 0
+    let last := min ((edges.map (·.stop)).max?.getD initial) (h : Int)
+    directAlternateScan w 1 1 w last edges ((last - initial).toNat + 1) initial count
+
+set_option maxHeartbeats 1200000 in
+/-- At integer vertices, the actual Alternate rasterizer agrees with independent
+row evaluation, including its edge activation, stepping, clipping, and writes. -/
+theorem alternate_rasterize_agrees_with_direct_rows (paths : List (List (Int × Int))) (w h : Nat) :
+    rasterize (paths.map (·.map gridPoint)) false none w h = directAlternateGrid paths w h := by
+  have mapped : (paths.map (·.map gridPoint)).flatMap (contourEdges id) =
+      paths.flatMap (contourEdges gridPoint) := by
+    rw [List.flatMap_map]
+    exact congrArg (fun f => paths.flatMap f) (funext grid_contour_edges_map)
+  unfold rasterize directAlternateGrid
+  dsimp only
+  rw [show (paths.map (·.map gridPoint)).flatMap (contourEdges (fun p => p)) = _ from mapped]
+  simp only [Int.natCast_one, Int.mul_one]
+  generalize hfirst : ((paths.flatMap (contourEdges gridPoint)).map (·.start)).min? = first
+  cases first with
+  | none => rfl
+  | some first =>
+    exact first_alternate_scan_matches_direct _ _ _ _ _ _ (grid_path_edges_valid paths) _ _ _
+
+private def rowWriteIndices (w sx sy : Nat) (cols y : Int) (intervals : List (Int × Int)) : List Nat :=
+  intervals.flatMap fun (left, right) =>
+    let a := max left 0
+    let b := min right cols
+    (List.range (b - a).toNat).map fun (k : Nat) =>
+      let x := a + (k : Int)
+      (y / sy * w + x / sx).toNat
+
+private theorem write_spans_as_indices (w sx sy : Nat) (cols y : Int) (intervals : List (Int × Int)) (count : Array Nat) :
+    writeSpans w sx sy cols y intervals count =
+      (rowWriteIndices w sx sy cols y intervals).foldl (fun c i => c.modify i (· + 1)) count := by
+  induction intervals generalizing count with
+  | nil => rfl
+  | cons interval rest ih =>
+    rcases interval with ⟨left, right⟩
+    simp only [writeSpans, rowWriteIndices, List.flatMap_cons, List.foldl_cons, List.foldl_append, List.foldl_map] at ih ⊢
+    exact ih _
+
+private theorem incremented_array_count (indices : List Nat) (buffer : Array Nat) (target : Nat)
+    (valid : target < buffer.size) :
+    ((indices.foldl (fun c i => c.modify i (· + 1)) buffer)[target]?).getD 0 =
+      (buffer[target]?).getD 0 + indices.count target := by
+  induction indices generalizing buffer with
+  | nil => simp
+  | cons head rest ih =>
+    have nextValid : target < (buffer.modify head (· + 1)).size := by simpa using valid
+    rw [List.foldl_cons, ih _ nextValid, Array.getElem?_modify]
+    by_cases atTarget : head = target
+    · subst head
+      simp [List.count_cons_self, getElem?_pos buffer target valid] <;> omega
+    · simp [atTarget]
+
+/-- The row writer adds one sample at a buffer position for each clipped span
+that emits that position. -/
+private theorem write_spans_count_indices (w sx sy : Nat) (cols y : Int) (intervals : List (Int × Int))
+    (buffer : Array Nat) (target : Nat) (valid : target < buffer.size) :
+    ((writeSpans w sx sy cols y intervals buffer)[target]?).getD 0 =
+      (buffer[target]?).getD 0 + (rowWriteIndices w sx sy cols y intervals).count target := by
+  rw [write_spans_as_indices, incremented_array_count _ _ _ valid]
+
+private theorem row_index_injective (w r s x z : Nat) (left : x < w) (right : z < w)
+    (same : r * w + x = s * w + z) : r = s ∧ x = z := by
+  have positive : 0 < w := by omega
+  have rowPart (u v : Nat) (small : v < w) : (u * w + v) / w = u := by
+    rw [Nat.add_comm, Nat.add_mul_div_right _ _ positive, Nat.div_eq_of_lt small, Nat.zero_add]
+  have rows := congrArg (· / w) same
+  rw [rowPart r x left, rowPart s z right] at rows
+  subst s
+  exact ⟨rfl, by omega⟩
+
+private theorem aliased_row_index (w : Nat) (y x : Int) (row : 0 ≤ y) (col : 0 ≤ x) :
+    (y * w + x).toNat = y.toNat * w + x.toNat := by
+  have width : 0 ≤ (w : Int) := by omega
+  rw [Int.toNat_add (Int.mul_nonneg row width) col, Int.toNat_mul row width, Int.toNat_natCast]
+
+private theorem aliased_row_writes (w r x : Nat) (y : Int) (spans : List (Int × Int))
+    (row : 0 ≤ y) (inWidth : x < w) :
+    r * w + x ∈ rowWriteIndices w 1 1 w y spans ↔
+      y = (r : Int) ∧ covers spans x := by
+  constructor
+  · intro mem
+    obtain ⟨⟨left, right⟩, span, pos⟩ := List.mem_flatMap.mp mem
+    obtain ⟨k, kRange, same⟩ := List.mem_map.mp pos
+    have kInside := List.mem_range.mp kRange
+    let col := max left 0 + (k : Int)
+    change (y / (1 : Nat) * w + col / (1 : Nat)).toNat = _ at same
+    simp only [Int.natCast_one, Int.ediv_one] at same
+    have nonnegative : 0 ≤ col := by dsimp [col]; omega
+    have ltRight : col < min right (w : Int) := by dsimp [col]; omega
+    have colBound : col.toNat < w := by omega
+    rw [aliased_row_index w y col row nonnegative] at same
+    obtain ⟨ry, cx⟩ := row_index_injective w y.toNat r col.toNat x colBound inWidth same
+    have rowEq : y = (r : Int) := by omega
+    have colEq : col = (x : Int) := by omega
+    refine ⟨rowEq, (left, right), span, ?_, ?_⟩
+    · dsimp [col] at colEq
+      omega
+    · omega
+  · rintro ⟨sameRow, ⟨⟨left, right⟩, span, lo, hi⟩⟩
+    have lower : max left 0 ≤ (x : Int) := by omega
+    have upper : (x : Int) < min right (w : Int) := by omega
+    let k := ((x : Int) - max left 0).toNat
+    refine List.mem_flatMap.mpr ⟨(left, right), span, List.mem_map.mpr ⟨k, List.mem_range.mpr ?_, ?_⟩⟩
+    · dsimp [k]
+      omega
+    · have coordinate : max left 0 + (k : Int) = x := by dsimp [k]; omega
+      change ((y / (1 : Nat)) * w + (max left 0 + (k : Int)) / (1 : Nat)).toNat = _
+      simp only [Int.natCast_one, Int.ediv_one, coordinate, sameRow]
+      rw [aliased_row_index w (r : Int) (x : Int) (by omega) (by omega)]
+      simp
+
+private theorem write_spans_size (w sx sy : Nat) (cols y : Int) (spans : List (Int × Int))
+    (buffer : Array Nat) : (writeSpans w sx sy cols y spans buffer).size = buffer.size := by
+  rw [write_spans_as_indices]
+  generalize rowWriteIndices w sx sy cols y spans = indices
+  induction indices generalizing buffer with
+  | nil => rfl
+  | cons i rest ih => simp [List.foldl_cons, ih]
+
+private def alternateRowSpans (edges : List Edge) (y : Int) : List (Int × Int) :=
+  spans false (sortBy (·.x) (settledAt y edges))
+
+private theorem aliased_direct_scan_pixel (w r x : Nat) (edges : List Edge) (last y : Int)
+    (fuel : Nat) (buffer : Array Nat) (nonnegative : 0 ≤ y) (inWidth : x < w)
+    (inBuffer : r * w + x < buffer.size) :
+    ((directAlternateScan w 1 1 w last edges fuel y buffer)[r * w + x]?).getD 0 ≠ 0 ↔
+      (buffer[r * w + x]?).getD 0 ≠ 0 ∨
+        (y ≤ (r : Int) ∧ (r : Int) < y + fuel ∧ (r : Int) < last ∧
+          covers (alternateRowSpans edges r) x) := by
+  induction fuel generalizing y buffer with
+  | zero =>
+    simp [directAlternateScan]
+    omega
+  | succ fuel ih =>
+    rw [directAlternateScan]
+    by_cases outside : y ≥ last
+    · rw [ite_eq_left outside]
+      have noWindow : ¬ (y ≤ (r : Int) ∧ (r : Int) < last) := by omega
+      exact ⟨Or.inl, fun h => h.elim id (fun reaches => (noWindow ⟨reaches.1, reaches.2.2.1⟩).elim)⟩
+    · rw [ite_eq_right outside]
+      let intervals := alternateRowSpans edges y
+      let next := writeSpans w 1 1 w y intervals buffer
+      change ((directAlternateScan w 1 1 w last edges fuel (y + 1) next)[r * w + x]?).getD 0 ≠ 0 ↔ _
+      have nextHasTarget : r * w + x < next.size := by
+        rw [show next.size = buffer.size from write_spans_size w 1 1 w y intervals buffer]
+        exact inBuffer
+      rw [ih (y + 1) next (by omega) nextHasTarget]
+      have changed := write_spans_count_indices w 1 1 w y intervals buffer (r * w + x) inBuffer
+      change (next[r * w + x]?).getD 0 = _ at changed
+      rw [changed]
+      have wasPainted :
+          (buffer[r * w + x]?).getD 0 + (rowWriteIndices w 1 1 w y intervals).count (r * w + x) ≠ 0 ↔
+            (buffer[r * w + x]?).getD 0 ≠ 0 ∨
+              0 < (rowWriteIndices w 1 1 w y intervals).count (r * w + x) := by omega
+      rw [wasPainted, List.count_pos_iff, aliased_row_writes w r x y intervals nonnegative inWidth]
+      have hitHere : (y = (r : Int) ∧ covers intervals x) ↔
+          (y = (r : Int) ∧ covers (alternateRowSpans edges r) x) := by
+        constructor <;> rintro ⟨eq, hit⟩ <;> subst y <;> exact ⟨rfl, hit⟩
+      rw [hitHere]
+      constructor
+      · rintro ((old | ⟨atRow, covered⟩) | ⟨lower, upper, beforeLast, covered⟩)
+        · exact Or.inl old
+        · exact Or.inr ⟨by omega, by omega, by omega, covered⟩
+        · exact Or.inr ⟨by omega, by omega, beforeLast, covered⟩
+      · rintro (old | ⟨lower, upper, beforeLast, covered⟩)
+        · exact Or.inl (Or.inl old)
+        · by_cases atRow : y = (r : Int)
+          · exact Or.inl (Or.inr ⟨atRow, covered⟩)
+          · exact Or.inr ⟨by omega, by omega, beforeLast, covered⟩
+
+private theorem row_spans_require_active_edge (edges : List Edge) (row col : Int)
+    (covered : covers (alternateRowSpans edges row) col) :
+    ∃ e ∈ edges, e.start ≤ row ∧ row < e.stop := by
+  cases present : settledAt row edges with
+  | nil =>
+    simp [alternateRowSpans, present, sortBy, spans, spans.pairs, covers] at covered
+  | cons current rest =>
+    have member : current ∈ settledAt row edges := by simp [present]
+    obtain ⟨e, source, activation⟩ := List.mem_filterMap.mp member
+    unfold edgeAtRow at activation
+    split at activation
+    · exact ⟨e, source, by assumption⟩
+    · contradiction
+
+private theorem pixel_index_in_buffer (w h r x : Nat) (inWidth : x < w) (inHeight : r < h) :
+    r * w + x < w * h := by
+  calc
+    r * w + x < r * w + w := Nat.add_lt_add_left inWidth _
+    _ = (r + 1) * w := by simp [Nat.add_mul]
+    _ ≤ h * w := Nat.mul_le_mul_right w (by omega)
+    _ = w * h := Nat.mul_comm _ _
+
+/-- The actual aliased Alternate rasterizer sets a pixel exactly when its
+row's clipped spans cover that column. -/
+theorem alternate_rasterize_pixel_iff (paths : List (List (Int × Int))) (w h row col : Nat)
+    (inWidth : col < w) (inHeight : row < h) :
+    ((rasterize (paths.map (·.map gridPoint)) false none w h)[row * w + col]?).getD 0 ≠ 0 ↔
+      covers (spans false (sortBy (·.x)
+        ((paths.flatMap (contourEdges gridPoint)).filterMap (edgeAtRow row)))) col := by
+  rw [alternate_rasterize_agrees_with_direct_rows]
+  let edges := paths.flatMap (contourEdges gridPoint)
+  let buffer : Array Nat := Array.replicate (w * h) 0
+  have indexBound : row * w + col < w * h := pixel_index_in_buffer w h row col inWidth inHeight
+  have inBuffer : row * w + col < buffer.size := by simpa [buffer] using indexBound
+  have startClear : (buffer[row * w + col]?).getD 0 = 0 := by
+    simp [buffer, indexBound]
+  change ((directAlternateGrid paths w h)[row * w + col]?).getD 0 ≠ 0 ↔
+    covers (alternateRowSpans edges row) col
+  unfold directAlternateGrid
+  change (((match (edges.map (fun e : Edge => e.start)).min? with
+    | none => buffer
+    | some first =>
+      let initial := max first 0
+      let last := min ((edges.map (fun e : Edge => e.stop)).max?.getD initial) (h : Int)
+      directAlternateScan w 1 1 w last edges ((last - initial).toNat + 1) initial buffer
+    )[row * w + col]?).getD 0 ≠ 0) ↔ covers (alternateRowSpans edges row) col
+  cases minimum : (edges.map (fun e : Edge => e.start)).min? with
+  | none =>
+    simp only [startClear, ne_eq, not_true_eq_false, false_iff]
+    intro covered
+    obtain ⟨e, member, _⟩ := row_spans_require_active_edge edges row col covered
+    have edgeStart : e.start ∈ edges.map (fun e : Edge => e.start) := List.mem_map.mpr ⟨e, member, rfl⟩
+    rw [List.min?_eq_none_iff.mp minimum] at edgeStart
+    contradiction
+  | some first =>
+    let initial := max first 0
+    let last := min ((edges.map (fun e : Edge => e.stop)).max?.getD initial) (h : Int)
+    let fuel := (last - initial).toNat + 1
+    change ((directAlternateScan w 1 1 w last edges fuel initial buffer)[row * w + col]?).getD 0 ≠ 0 ↔ _
+    have yNonnegative : 0 ≤ initial := Int.le_max_right _ _
+    rw [aliased_direct_scan_pixel w row col edges last initial fuel buffer yNonnegative inWidth inBuffer]
+    simp only [startClear, ne_eq, not_true_eq_false, false_or]
+    refine ⟨fun reached => reached.2.2.2, fun covered => ?_⟩
+    obtain ⟨e, member, activeStart, activeStop⟩ := row_spans_require_active_edge edges row col covered
+    have begins : first ≤ e.start :=
+      (List.min?_eq_some_iff.mp minimum).2 _ (List.mem_map.mpr ⟨e, member, rfl⟩)
+    have startRow : initial ≤ (row : Int) := by dsimp [initial]; omega
+    have endRow : (row : Int) < last := by
+      have endMem : e.stop ∈ edges.map (fun e : Edge => e.stop) := List.mem_map.mpr ⟨e, member, rfl⟩
+      cases maximum : (edges.map (fun e : Edge => e.stop)).max? with
+      | none =>
+        rw [List.max?_eq_none_iff.mp maximum] at endMem
+        contradiction
+      | some final =>
+        have ends : e.stop ≤ final := (List.max?_eq_some_iff.mp maximum).2 _ endMem
+        dsimp [last]
+        rw [maximum]
+        simp only [Option.getD_some]
+        omega
+    have withinFuel : (row : Int) < initial + (fuel : Int) := by dsimp [fuel]; omega
+    exact ⟨startRow, withinFuel, endRow, covered⟩
 end Kikizake.GdiPlus.Raster

@@ -1773,4 +1773,16 @@ theorem inset_region_alternate_spans (own whole : Mask) :
   · have evenCount : (events.countP (fun c => decide (c ≤ col)) : Int) % 2 = 0 := by
       simpa [Bool.and_eq_true, inside] using parity
     exact ⟨fun odd => by omega, fun present => False.elim (inside present)⟩
+
+/-- Rasterizing the actual Inset RegionToPath result on the aliased pixel grid
+sets exactly the intersected pixels inside any destination viewport. -/
+theorem inset_region_alternate_rasterize_pixels (own whole : Mask) :
+    ∃ paths, insetRegion own whole = some paths ∧
+      ∀ (w h row col : Nat), col < w → row < h →
+        (((Raster.rasterize (paths.map (·.map Raster.gridPoint)) false none w h)[row * w + col]?).getD 0 ≠ 0 ↔
+          own.has (col, row) = true ∧ whole.has (col, row) = true) := by
+  obtain ⟨paths, found, spans⟩ := inset_region_alternate_spans own whole
+  refine ⟨paths, found, ?_⟩
+  intro w h row col xInside yInside
+  exact (Raster.alternate_rasterize_pixel_iff paths w h row col xInside yInside).trans (spans col row)
 end Kikizake.GdiPlus.InsetRoute

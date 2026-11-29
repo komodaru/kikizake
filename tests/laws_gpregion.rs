@@ -1,8 +1,8 @@
 //! Laws of GDI+ path regions (src/model/gpregion.rs): RegionToPath gives back the same aliased
 //! pixels whatever the set, an Inset stroke's outline is the examples the clean-room notes
 //! measured in GDI+ itself, and a set's figures come in scan order.
-use kikizake::model::gdiplus::{FillMode, Round};
-use kikizake::model::gppath::{Path, Pen};
+use kikizake::model::gdiplus::{FillMode, PixelOffset, Round};
+use kikizake::model::gppath::{fill, Path, Pen};
 use kikizake::model::gpregion::{pixels, points, to_path};
 use kikizake::model::gpwiden as wd;
 use proptest::prelude::*;
@@ -74,6 +74,30 @@ fn intersected_small_masks_round_trip() {
                             }
                         }
                     }
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn alternate_raster_recovers_intersection_clipped_to_viewport() {
+    let own: Vec<_> = (-3..7).flat_map(|y| (-4..8).map(move |x| (x, y)))
+        .filter(|p| ![(-1, -1), (0, 0), (1, 1), (4, 3)].contains(p))
+        .collect();
+    let whole: Vec<_> = (-2..6).flat_map(|y| (-3..7).map(move |x| (x, y)))
+        .filter(|&(x, y)| x != 5 || y == -2)
+        .collect();
+    for r in [Round::Down, Round::Nearest] {
+        let clipped = cells(r, &own).and(&cells(r, &whole));
+        let path = Path::of(0, points(&to_path(&clipped)));
+        for (w, h) in [(1, 1), (2, 5), (5, 2), (8, 7)] {
+            let rendered = fill(r, &path, None, FillMode::Alternate, None, PixelOffset::None, w, h).unwrap();
+            for y in 0..h {
+                for x in 0..w {
+                    let p = (i64::from(x), i64::from(y));
+                    let expected = u32::from(own.contains(&p) && whole.contains(&p));
+                    assert_eq!(rendered.count(x, y), expected, "{r:?} viewport {w}×{h}, pixel ({x},{y})");
                 }
             }
         }
