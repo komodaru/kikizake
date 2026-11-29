@@ -3660,6 +3660,330 @@ d2clear 0 0 0 0
 d2grad -64 -64 64 64 rad 10 mirror 3.25 4.5 1.125 -0.375 3.25 2.75 3 0 90 15 240 0 0.5 100 63 80 165 1 220 101 81 188 0.33 1 0 0 1 0 0
 d2read
 end
+case radial-radius-zero-x-clamp
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad -64 -64 64 64 rad 22 clamp 3 3 1.125 -0.375 0 -4 3 0 219 10 71 150 0.43 24 191 121 186 1 88 83 252 239 0.61 1 0.25 -0.4 1 1 1
+d2xform 1 0 0 1 0 0
+d2fill 6 6 8 8 23 177 81 255
+d2read
+end
+case radial-radius-zero-x-wrap
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad -64 -64 64 64 rad 22 wrap 3 3 1.125 -0.375 0 -4 3 0 219 10 71 150 0.43 24 191 121 186 1 88 83 252 239 0.61 1 0.25 -0.4 1 1 1
+d2xform 1 0 0 1 0 0
+d2fill 6 6 8 8 23 177 81 255
+d2read
+end
+case radial-radius-zero-x-mirror
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad -64 -64 64 64 rad 22 mirror 3 3 1.125 -0.375 0 -4 3 0 219 10 71 150 0.43 24 191 121 186 1 88 83 252 239 0.61 1 0.25 -0.4 1 1 1
+d2xform 1 0 0 1 0 0
+d2fill 6 6 8 8 23 177 81 255
+d2read
+end
+case radial-radius-zero-y-clamp
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad -64 -64 64 64 rad 10 clamp 3 3 1.125 -0.375 -4 -0 3 0 219 10 71 150 0.43 24 191 121 186 1 88 83 252 239 0.61 0 1 -1 0 7 0
+d2xform 1 0 0 1 0 0
+d2fill 6 6 8 8 23 177 81 255
+d2read
+end
+case radial-radius-zero-y-wrap
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad -64 -64 64 64 rad 10 wrap 3 3 1.125 -0.375 -4 -0 3 0 219 10 71 150 0.43 24 191 121 186 1 88 83 252 239 0.61 0 1 -1 0 7 0
+d2xform 1 0 0 1 0 0
+d2fill 6 6 8 8 23 177 81 255
+d2read
+end
+case radial-radius-zero-y-mirror
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad -64 -64 64 64 rad 10 mirror 3 3 1.125 -0.375 -4 -0 3 0 219 10 71 150 0.43 24 191 121 186 1 88 83 252 239 0.61 0 1 -1 0 7 0
+d2xform 1 0 0 1 0 0
+d2fill 6 6 8 8 23 177 81 255
+d2read
+end
+case radial-radius-subpixel-clamp
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad -64 -64 64 64 rad 22 clamp 3 3 0 0 -0.99999994 0.99999994 3 0 219 10 71 150 0.43 24 191 121 186 1 88 83 252 239 1 1 0 0 1 0 0
+d2xform 1 0 0 1 0 0
+d2fill 6 6 8 8 23 177 81 255
+d2read
+end
+case radial-radius-subpixel-wrap
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad -64 -64 64 64 rad 22 wrap 3 3 0 0 -0.99999994 0.99999994 3 0 219 10 71 150 0.43 24 191 121 186 1 88 83 252 239 1 1 0 0 1 0 0
+d2xform 1 0 0 1 0 0
+d2fill 6 6 8 8 23 177 81 255
+d2read
+end
+case radial-radius-subpixel-mirror
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad -64 -64 64 64 rad 22 mirror 3 3 0 0 -0.99999994 0.99999994 3 0 219 10 71 150 0.43 24 191 121 186 1 88 83 252 239 1 1 0 0 1 0 0
+d2xform 1 0 0 1 0 0
+d2fill 6 6 8 8 23 177 81 255
+d2read
+end
+case radial-radius-unit-clamp
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad -64 -64 64 64 rad 22 clamp 3 3 0 0 1 -1 3 0 219 10 71 150 0.43 24 191 121 186 1 88 83 252 239 1 1 0 0 1 0 0
+d2xform 1 0 0 1 0 0
+d2fill 6 6 8 8 23 177 81 255
+d2read
+end
+case radial-radius-unit-wrap
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad -64 -64 64 64 rad 22 wrap 3 3 0 0 1 -1 3 0 219 10 71 150 0.43 24 191 121 186 1 88 83 252 239 1 1 0 0 1 0 0
+d2xform 1 0 0 1 0 0
+d2fill 6 6 8 8 23 177 81 255
+d2read
+end
+case radial-radius-unit-mirror
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad -64 -64 64 64 rad 22 mirror 3 3 0 0 1 -1 3 0 219 10 71 150 0.43 24 191 121 186 1 88 83 252 239 1 1 0 0 1 0 0
+d2xform 1 0 0 1 0 0
+d2fill 6 6 8 8 23 177 81 255
+d2read
+end
+case radial-radius-signed-clamp
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0.125 -0.25 1 0.5 -0.25
+d2grad -64 -64 64 64 rad 22 clamp 3 3 0.625 -0.375 -3 2 3 0 219 10 71 150 0.43 24 191 121 186 1 88 83 252 239 1 1 0 0 1 0 0
+d2xform 1 0 0 1 0 0
+d2fill 6 6 8 8 23 177 81 255
+d2read
+end
+case radial-radius-signed-wrap
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0.125 -0.25 1 0.5 -0.25
+d2grad -64 -64 64 64 rad 22 wrap 3 3 0.625 -0.375 -3 2 3 0 219 10 71 150 0.43 24 191 121 186 1 88 83 252 239 1 1 0 0 1 0 0
+d2xform 1 0 0 1 0 0
+d2fill 6 6 8 8 23 177 81 255
+d2read
+end
+case radial-radius-signed-mirror
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0.125 -0.25 1 0.5 -0.25
+d2grad -64 -64 64 64 rad 22 mirror 3 3 0.625 -0.375 -3 2 3 0 219 10 71 150 0.43 24 191 121 186 1 88 83 252 239 1 1 0 0 1 0 0
+d2xform 1 0 0 1 0 0
+d2fill 6 6 8 8 23 177 81 255
+d2read
+end
+case radial-radius-collapsed-center-clamp
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad -64 -64 64 64 rad 10 clamp 268435456 -268435456 1.125 -0.375 -3 4 3 0 219 10 71 150 0.43 24 191 121 186 1 88 83 252 239 0.31 1 0 0 1 -268435456 268435456
+d2xform 1 0 0 1 0 0
+d2fill 6 6 8 8 23 177 81 255
+d2read
+end
+case radial-radius-collapsed-center-wrap
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad -64 -64 64 64 rad 10 wrap 268435456 -268435456 1.125 -0.375 -3 4 3 0 219 10 71 150 0.43 24 191 121 186 1 88 83 252 239 0.31 1 0 0 1 -268435456 268435456
+d2xform 1 0 0 1 0 0
+d2fill 6 6 8 8 23 177 81 255
+d2read
+end
+case radial-radius-collapsed-center-mirror
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad -64 -64 64 64 rad 10 mirror 268435456 -268435456 1.125 -0.375 -3 4 3 0 219 10 71 150 0.43 24 191 121 186 1 88 83 252 239 0.31 1 0 0 1 -268435456 268435456
+d2xform 1 0 0 1 0 0
+d2fill 6 6 8 8 23 177 81 255
+d2read
+end
+case radial-radius-collapsed-brush-clamp
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad -64 -64 64 64 rad 22 clamp 3 3 1.125 -0.375 -8 4 3 0 219 10 71 150 0.43 24 191 121 186 1 88 83 252 239 0.31 1 0 1 0 1 1
+d2xform 1 0 0 1 0 0
+d2fill 6 6 8 8 23 177 81 255
+d2read
+end
+case radial-radius-collapsed-brush-wrap
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad -64 -64 64 64 rad 22 wrap 3 3 1.125 -0.375 -8 4 3 0 219 10 71 150 0.43 24 191 121 186 1 88 83 252 239 0.31 1 0 1 0 1 1
+d2xform 1 0 0 1 0 0
+d2fill 6 6 8 8 23 177 81 255
+d2read
+end
+case radial-radius-collapsed-brush-mirror
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad -64 -64 64 64 rad 22 mirror 3 3 1.125 -0.375 -8 4 3 0 219 10 71 150 0.43 24 191 121 186 1 88 83 252 239 0.31 1 0 1 0 1 1
+d2xform 1 0 0 1 0 0
+d2fill 6 6 8 8 23 177 81 255
+d2read
+end
+case radial-radius-collapsed-world-clamp
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 2 2 4 1 1
+d2grad -64 -64 64 64 rad 22 clamp 3 3 0.5 0.75 -4 4 3 0 219 10 71 150 0.43 24 191 121 186 1 88 83 252 239 1 1 0.5 0 1 0 0
+d2xform 1 0 0 1 0 0
+d2fill 6 6 8 8 23 177 81 255
+d2read
+end
+case radial-radius-collapsed-world-wrap
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 2 2 4 1 1
+d2grad -64 -64 64 64 rad 22 wrap 3 3 0.5 0.75 -4 4 3 0 219 10 71 150 0.43 24 191 121 186 1 88 83 252 239 1 1 0.5 0 1 0 0
+d2xform 1 0 0 1 0 0
+d2fill 6 6 8 8 23 177 81 255
+d2read
+end
+case radial-radius-collapsed-world-mirror
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 2 2 4 1 1
+d2grad -64 -64 64 64 rad 22 mirror 3 3 0.5 0.75 -4 4 3 0 219 10 71 150 0.43 24 191 121 186 1 88 83 252 239 1 1 0.5 0 1 0 0
+d2xform 1 0 0 1 0 0
+d2fill 6 6 8 8 23 177 81 255
+d2read
+end
+case radial-radius-overflow-x-clamp
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad -64 -64 64 64 rad 22 clamp 3 3 1.125 -0.375 -3e38 4 3 0 219 10 71 150 0.43 24 191 121 186 1 88 83 252 239 1 2 2 -1 1 0 0
+d2xform 1 0 0 1 0 0
+d2fill 6 6 8 8 23 177 81 255
+d2read
+end
+case radial-radius-overflow-x-wrap
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad -64 -64 64 64 rad 22 wrap 3 3 1.125 -0.375 -3e38 4 3 0 219 10 71 150 0.43 24 191 121 186 1 88 83 252 239 1 2 2 -1 1 0 0
+d2xform 1 0 0 1 0 0
+d2fill 6 6 8 8 23 177 81 255
+d2read
+end
+case radial-radius-overflow-x-mirror
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad -64 -64 64 64 rad 22 mirror 3 3 1.125 -0.375 -3e38 4 3 0 219 10 71 150 0.43 24 191 121 186 1 88 83 252 239 1 2 2 -1 1 0 0
+d2xform 1 0 0 1 0 0
+d2fill 6 6 8 8 23 177 81 255
+d2read
+end
+case radial-radius-overflow-y-clamp
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad -64 -64 64 64 rad 10 clamp 3 3 0.5 0.75 4 -3e38 3 0 219 10 71 150 0.43 24 191 121 186 1 88 83 252 239 0.61 2 2 -3 1 0 0
+d2xform 1 0 0 1 0 0
+d2fill 6 6 8 8 23 177 81 255
+d2read
+end
+case radial-radius-overflow-y-wrap
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad -64 -64 64 64 rad 10 wrap 3 3 0.5 0.75 4 -3e38 3 0 219 10 71 150 0.43 24 191 121 186 1 88 83 252 239 0.61 2 2 -3 1 0 0
+d2xform 1 0 0 1 0 0
+d2fill 6 6 8 8 23 177 81 255
+d2read
+end
+case radial-radius-overflow-y-mirror
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad -64 -64 64 64 rad 10 mirror 3 3 0.5 0.75 4 -3e38 3 0 219 10 71 150 0.43 24 191 121 186 1 88 83 252 239 0.61 2 2 -3 1 0 0
+d2xform 1 0 0 1 0 0
+d2fill 6 6 8 8 23 177 81 255
+d2read
+end
+case radial-radius-overflow-center-clamp
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad -64 -64 64 64 rad 22 clamp 3e38 -3e38 0 0 4 -3e38 3 0 219 10 71 150 0.43 24 191 121 186 1 88 83 252 239 1 4 0 0 3 0 0
+d2xform 1 0 0 1 0 0
+d2fill 6 6 8 8 23 177 81 255
+d2read
+end
+case radial-radius-overflow-center-wrap
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad -64 -64 64 64 rad 22 wrap 3e38 -3e38 0 0 4 -3e38 3 0 219 10 71 150 0.43 24 191 121 186 1 88 83 252 239 1 4 0 0 3 0 0
+d2xform 1 0 0 1 0 0
+d2fill 6 6 8 8 23 177 81 255
+d2read
+end
+case radial-radius-overflow-center-mirror
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad -64 -64 64 64 rad 22 mirror 3e38 -3e38 0 0 4 -3e38 3 0 219 10 71 150 0.43 24 191 121 186 1 88 83 252 239 1 4 0 0 3 0 0
+d2xform 1 0 0 1 0 0
+d2fill 6 6 8 8 23 177 81 255
+d2read
+end
+case radial-radius-overflow-focus-clamp
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad -64 -64 64 64 rad 22 clamp 3 3 3e38 0 3 2 3 0 219 10 71 150 0.43 24 191 121 186 1 88 83 252 239 0.61 2 0 0 1 0 0
+d2xform 1 0 0 1 0 0
+d2fill 6 6 8 8 23 177 81 255
+d2read
+end
+case radial-radius-overflow-focus-wrap
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad -64 -64 64 64 rad 22 wrap 3 3 3e38 0 3 2 3 0 219 10 71 150 0.43 24 191 121 186 1 88 83 252 239 0.61 2 0 0 1 0 0
+d2xform 1 0 0 1 0 0
+d2fill 6 6 8 8 23 177 81 255
+d2read
+end
+case radial-radius-overflow-focus-mirror
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2grad -64 -64 64 64 rad 22 mirror 3 3 3e38 0 3 2 3 0 219 10 71 150 0.43 24 191 121 186 1 88 83 252 239 0.61 2 0 0 1 0 0
+d2xform 1 0 0 1 0 0
+d2fill 6 6 8 8 23 177 81 255
+d2read
+end
 case radial-brush-wrap-texel-boundary
 d2target 8 8
 d2xform 0 1 -1 0 7 0
