@@ -133,10 +133,13 @@ fn models_match_windows() {
                 let view_case = |name: &str| name.starts_with("layer-view-") || name.starts_with("clip-view-");
                 assert_eq!(expected.cases.iter().filter(|(name, _)| view_case(name)).count(),
                     20, "{s}-{arch}: raw layer and clip recordings");
+                let strip_case = |name: &str| name.starts_with("clip-strip-");
+                assert_eq!(expected.cases.iter().filter(|(name, _)| strip_case(name)).count(),
+                    29, "{s}-{arch}: fractional and collapsed clip strip recordings");
                 assert_eq!(expected.cases.iter().filter(|(name, _)| name.starts_with("curve-diagonal-replay-")).count(),
                     6, "{s}-{arch}: clipped diagonal replay recordings");
                 for (name, lines) in expected.cases.iter().filter(|(name, _)| {
-                    layer_case(name) || view_case(name) || name.starts_with("bitmap-src-") || name.starts_with("gradient-") || name.starts_with("workspace-")
+                    layer_case(name) || view_case(name) || strip_case(name) || name.starts_with("bitmap-src-") || name.starts_with("gradient-") || name.starts_with("workspace-")
                         || name.starts_with("curve-diagonal-sink-") || name.starts_with("curve-diagonal-fill-")
                         || name.starts_with("curve-diagonal-replay-") || name.starts_with("aliased-grid-tie-")
                         || matches!(name.as_str(), "outline-coincident-inputs" | "outline-joined-hollow-inputs"
