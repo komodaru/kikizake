@@ -497,6 +497,44 @@ fn inset_dashed_inputs(each: &mut dyn FnMut(&[i64])) {
     }
 }
 
+fn anchored_widen_inputs(each: &mut dyn FnMut(&[i64])) {
+    let bits = |v| i64::from((f32::from(i16::try_from(v).unwrap_or(0)) / 4.0).to_bits());
+    each(&[0, bits(8), bits(16), 0, 19, 0, bits(1), bits(4), 0, 0, bits(4),
+        bits(12), bits(-8), 0, 0, 0, 0, bits(16), 0, 1]);
+    for d in 0..2 {
+        each(&[d, bits(19), bits(40), 0, 20, 20, bits(1), bits(4), 0, 0, bits(4),
+            0, 0, 0, bits(-1), bits(8), 0, bits(7), bits(18), 1, bits(25), bits(39), 1]);
+    }
+    let mut rng = crate::rng::Sample64::new(0xa1c8_04e3);
+    let matrices = [[4, 0, 0, 4], [0, 4, -4, 0], [2, 0, 0, 8], [4, 2, 1, 4],
+        [-4, 0, 0, 2], [4, 8, 2, 4], [1, 0, 0, 4]];
+    let compounds = [&[][..], &[0, 4], &[0, 2, 3, 4], &[0, 0, 1, 3]];
+    let cap_codes = [0, 1, 2, 3, 17, 18, 19, 20];
+    for i in 0..2000 {
+        let matrix = rng.pick(&matrices);
+        let compound = *rng.pick(&compounds);
+        let anchor = rng.range(17, 20);
+        let other = *rng.pick(&cap_codes);
+        let (start, end) = if rng.chance(2) { (anchor, other) } else { (other, anchor) };
+        let mut a = vec![i % 2, bits(rng.range(1, 36)), bits(rng.range(4, 24)), rng.range(0, 3),
+            start, end, bits(1)];
+        a.extend(matrix.iter().copied().map(bits));
+        a.extend([bits(rng.range(-16, 16)), bits(rng.range(-16, 16)), i64::try_from(compound.len()).unwrap_or(0)]);
+        a.extend(compound.iter().copied().map(bits));
+        for _ in 0..rng.range(1, 3) {
+            let curve = rng.chance(4);
+            let closed = rng.chance(4);
+            let n = if curve { 4 } else { rng.range(1, 6) };
+            for j in 0..n {
+                let kind = if j == 0 { 0 } else if curve { 3 } else { 1 };
+                let close = if closed && j == n.saturating_sub(1) { 128 } else { 0 };
+                a.extend([bits(rng.range(-48, 48)), bits(rng.range(-48, 48)), kind | close]);
+            }
+        }
+        each(&a);
+    }
+}
+
 struct DashArgs<'a> {
     style: i64,
     cap: i64,
@@ -1468,6 +1506,42 @@ pub static MIRRORS: &[Mirror] = &[
             let [d, rest @ ..] = a else { return None; };
             widen_point_stream(*d, 0, 0, rest, None)
         },
+    },
+    Mirror {
+        name: "gp.wide-anchors",
+        lean: WIDE_ROUTE,
+        domain: Domain::Sampled("2,000 solid paths with built-in anchors, ordinary end caps, multiple figures, compound bands, thin pens, invertible and singular affine matrices, plus exact theorem inputs"),
+        inputs: anchored_widen_inputs,
+        model: |a| {
+            let [d, rest @ ..] = a else { return None; };
+            widen_point_stream(*d, 0, 0, rest, None)
+        },
+    },
+    Mirror {
+        name: "gp.wide-anchors-dashed",
+        lean: WIDE_ROUTE,
+        domain: Domain::Sampled("the built-in anchor inputs with sampled preset or custom dash patterns, solid fallbacks, signed dash offsets and three dash caps"),
+        inputs: |each| {
+            for d in 0..2 {
+                each(&[d, 1, 2, 0x3f00_0000, 0, 0x4000_0000, 0x4120_0000, 0, 2, 17, 0x3e80_0000,
+                    0xbf80_0000, 0, 0, 0x3f80_0000, 0x4040_0000, 0, 0,
+                    0, 0x3f80_0000, 0, 0x4100_0000, 0x4000_0000, 1, 0x4140_0000, 0x4110_0000, 1]);
+            }
+            let mut rng = crate::rng::Sample64::new(0xd45c_a930);
+            anchored_widen_inputs(&mut |a| {
+                let Some((&d, rest)) = a.split_first() else { return };
+                let style = rng.range(0, 5);
+                let offset = f32::from(i16::try_from(rng.range(-8, 8)).unwrap_or_default()) / 4.0;
+                let custom = style == 5 && rng.chance(3);
+                let mut args = vec![d, style, *rng.pick(&[0, 2, 3]), i64::from(offset.to_bits()), if custom { 3 } else { 0 }];
+                if custom {
+                    args.extend([0x3fc0_0000, 0x3f40_0000, 0x3fa0_0000]);
+                }
+                args.extend_from_slice(rest);
+                each(&args);
+            });
+        },
+        model: |a| dashed_widen_point_stream(a, 0, 0),
     },
     Mirror {
         name: "gp.wide-dashed",

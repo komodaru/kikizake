@@ -713,7 +713,9 @@ fn body(r: Round, figs: &[(Vec<P>, bool)], pen: &Pen, m: &Matrix, minv: &Matrix,
             // dash minimum and the doubled width for the offset.
             let min_unit = if inset_dash { 2.0 } else { 1.0 };
             let scale = DashScale::new(r, pen, major, min_unit, width);
-            let mut spans = scaled_dashes(r, &again, pen, scale, true, pat, (start, end));
+            // Anchors are separate figures. The body span at that end keeps its dash cap.
+            let line_or_dash = |cap| if matches!(cap, Cap::Anchor(_)) { Cap::dash(pen.dash_cap) } else { cap };
+            let mut spans = scaled_dashes(r, &again, pen, scale, true, pat, (line_or_dash(start), line_or_dash(end)));
             // Triangle still adjusts dash lengths and offsets. Its clipped outline has flat ends.
             if inset_dash && Cap::dash(pen.dash_cap) == Cap::Triangle {
                 for s in &mut spans {
@@ -851,6 +853,7 @@ fn polygon(v: &[P]) -> Vec<Point> {
 }
 
 fn reference(r: Round, a: Anchor) -> Res<CapObj> {
+    hit(clause::GP_PEN_WIDE_ANCHOR_OUTLINE);
     let c = f32::from_bits(0x3f35_04f4);
     let s3 = f32::from_bits(0x3fdd_b3d7);
     let (fill, len, base) = match a {

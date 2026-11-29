@@ -2668,3 +2668,146 @@ gpadd 0 lines 4 2 2 3 2 3 3 2 3
 gpwiden 0 0 - 0.25
 gppathinfo 0
 end
+case pathwiden-anchor-square-solid
+gpmatrix 0 0x3f800000 0 0 0x3f800000 0x40400000 0xc0000000
+gppen 0 0xff000000 2 cap 17 0 0
+gppath 0 0
+gpadd 0 line 0 0 14 0
+gpwiden 0 0 0 0.25
+gppathinfo 0
+end
+case pathwiden-anchor-square-preset
+gpmatrix 0 0xbf800000 0 0 0x3f800000 0x40400000 0
+gppen 0 0xff000000 2 cap 2 17 2 dash 1 dashoff 0.5
+gppath 0 0
+gpadd 0 lines 3 0 1 8 2 12 9
+gpwiden 0 0 0 0.25
+gppathinfo 0
+end
+case pathwiden-anchor-square-custom
+gpmatrix 0 0x40000000 0x3e800000 0 0x3f000000 0 0
+gppen 0 0xff000000 2 cap 17 17 3 dasharray 3 2 0.75 1.25 dashoff -0.75
+gppath 0 0
+gpadd 0 bezier 1 2 1 12 13 14 14 3
+gpwiden 0 0 0 0.25
+gppathinfo 0
+end
+case pathwiden-anchor-square-mixed
+gpmatrix 0 0x3f800000 0 0 0x3f800000 0 0
+gppen 0 0xff000000 2 cap 17 17 0
+gppath 0 0
+gpadd 0 line 1 1 13 1
+gpadd 0 start
+gpadd 0 rect 2 3 6 4
+gpwiden 0 0 0 0.25
+gppathinfo 0
+end
+case pathwiden-anchor-round-solid
+gpmatrix 0 0x3f800000 0 0 0x3f800000 0x40400000 0xc0000000
+gppen 0 0xff000000 2 cap 18 0 0
+gppath 0 0
+gpadd 0 line 0 0 14 0
+gpwiden 0 0 0 0.25
+gppathinfo 0
+end
+case pathwiden-anchor-round-preset
+gpmatrix 0 0xbf800000 0 0 0x3f800000 0x40400000 0
+gppen 0 0xff000000 2 cap 2 18 2 dash 1 dashoff 0.5
+gppath 0 0
+gpadd 0 lines 3 0 1 8 2 12 9
+gpwiden 0 0 0 0.25
+gppathinfo 0
+end
+case pathwiden-anchor-round-custom
+gpmatrix 0 0x40000000 0x3e800000 0 0x3f000000 0 0
+gppen 0 0xff000000 2 cap 18 18 3 dasharray 3 2 0.75 1.25 dashoff -0.75
+gppath 0 0
+gpadd 0 bezier 1 2 1 12 13 14 14 3
+gpwiden 0 0 0 0.25
+gppathinfo 0
+end
+case pathwiden-anchor-round-mixed
+gpmatrix 0 0x3f800000 0 0 0x3f800000 0 0
+gppen 0 0xff000000 2 cap 18 18 0
+gppath 0 0
+gpadd 0 line 1 1 13 1
+gpadd 0 start
+gpadd 0 rect 2 3 6 4
+gpwiden 0 0 0 0.25
+gppathinfo 0
+end
+case pathwiden-anchor-diamond-solid
+gpmatrix 0 0x3f800000 0 0 0x3f800000 0x40400000 0xc0000000
+gppen 0 0xff000000 2 cap 19 0 0
+gppath 0 0
+gpadd 0 line 0 0 14 0
+gpwiden 0 0 0 0.25
+gppathinfo 0
+end
+case pathwiden-anchor-diamond-preset
+gpmatrix 0 0xbf800000 0 0 0x3f800000 0x40400000 0
+gppen 0 0xff000000 2 cap 2 19 2 dash 1 dashoff 0.5
+gppath 0 0
+gpadd 0 lines 3 0 1 8 2 12 9
+gpwiden 0 0 0 0.25
+gppathinfo 0
+end
+case pathwiden-anchor-diamond-custom
+gpmatrix 0 0x40000000 0x3e800000 0 0x3f000000 0 0
+gppen 0 0xff000000 2 cap 19 19 3 dasharray 3 2 0.75 1.25 dashoff -0.75
+gppath 0 0
+gpadd 0 bezier 1 2 1 12 13 14 14 3
+gpwiden 0 0 0 0.25
+gppathinfo 0
+end
+case pathwiden-anchor-diamond-mixed
+gpmatrix 0 0x3f800000 0 0 0x3f800000 0 0
+gppen 0 0xff000000 2 cap 19 19 0
+gppath 0 0
+gpadd 0 line 1 1 13 1
+gpadd 0 start
+gpadd 0 rect 2 3 6 4
+gpwiden 0 0 0 0.25
+gppathinfo 0
+end
+case pathwiden-anchor-arrow-solid
+gpmatrix 0 0x3f800000 0 0 0x3f800000 0x40400000 0xc0000000
+gppen 0 0xff000000 2 cap 20 0 0
+gppath 0 0
+gpadd 0 line 0 0 14 0
+gpwiden 0 0 0 0.25
+gppathinfo 0
+end
+case pathwiden-anchor-arrow-preset
+gpmatrix 0 0xbf800000 0 0 0x3f800000 0x40400000 0
+gppen 0 0xff000000 2 cap 2 20 2 dash 1 dashoff 0.5
+gppath 0 0
+gpadd 0 lines 3 0 1 8 2 12 9
+gpwiden 0 0 0 0.25
+gppathinfo 0
+end
+case pathwiden-anchor-arrow-custom
+gpmatrix 0 0x40000000 0x3e800000 0 0x3f000000 0 0
+gppen 0 0xff000000 2 cap 20 20 3 dasharray 3 2 0.75 1.25 dashoff -0.75
+gppath 0 0
+gpadd 0 bezier 1 2 1 12 13 14 14 3
+gpwiden 0 0 0 0.25
+gppathinfo 0
+end
+case pathwiden-anchor-arrow-mixed
+gpmatrix 0 0x3f800000 0 0 0x3f800000 0 0
+gppen 0 0xff000000 2 cap 20 20 0
+gppath 0 0
+gpadd 0 line 1 1 13 1
+gpadd 0 start
+gpadd 0 rect 2 3 6 4
+gpwiden 0 0 0 0.25
+gppathinfo 0
+end
+case pathwiden-anchor-overlap
+gppen 0 0xff000000 4.75 cap 20 20 0
+gppath 0 0
+gpadd 0 lines 3 -0.25 2 1.75 4.5 6.25 9.75
+gpwiden 0 0 - 0.25
+gppathinfo 0
+end

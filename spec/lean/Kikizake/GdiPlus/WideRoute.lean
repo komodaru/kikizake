@@ -1,9 +1,11 @@
 import Kikizake.GdiPlus.Dash
 import Kikizake.GdiPlus.Wide
+import Kikizake.GdiPlus.Anchor
+import Kikizake.GdiPlus.Arc
 
-/-! Compose the widening stages for a centered pen with ordinary caps. The device
-matrix and its inverse, binary32 flattening, axes, dash walker, joins and band
-outlines are the same definitions their own mirrors use. -/
+/-! Compose the widening stages for centered pens with ordinary or built-in anchor
+caps. The device matrix and its inverse, binary32 flattening, axes, dash walker,
+joins, band outlines and anchor placement use the definitions from their own mirrors. -/
 namespace Kikizake.GdiPlus.WideRoute
 
 open Kikizake.Float
@@ -132,10 +134,12 @@ private def dashedWith (fuel : Nat) (d : Bool) (pen : Pen) (dash : DashStyle) (m
   let width := if inset then r.add pen.width pen.width else pen.width
   let unit := Dash.dashUnit r pen.width major (if inset then 0x40000000 else one)
   let (lengths, gap) := Dash.patternAtUnit r unit (cap != 0) pattern
+  let lineOrDash line := if 17 ≤ line && line ≤ 20 then cap else line
   let spans ← (worldSubpaths pen world).mapM fun sub => do
     let points := sub.points.map (pointThrough r minv ∘ pointThrough r m)
     let off := r.sub (r.mul width dash.offset) (if sub.closed then gap else 0)
-    Dash.walk fuel d sub.closed points.toArray lengths off pen.width cap sub.startCap sub.endCap
+    Dash.walk fuel d sub.closed points.toArray lengths off pen.width cap
+      (lineOrDash sub.startCap) (lineOrDash sub.endCap)
   let capStyle style := if inset && cap == 3 then 0 else style
   let subs := spans.flatten.map fun s => ⟨s.points.toList, false, capStyle s.startCap, capStyle s.endCap⟩
   let minimum := if inset then 0x40800000 else 0x3f800008
@@ -161,6 +165,75 @@ def centeredOutline (d : Bool) (pen : Pen) (m : List Nat) (flatness : Nat) (path
   | none => pure [-1]
   | some minv => pure (0 :: encodePoints (← centeredPath d pen m minv flatness path))
 
+private def capPoints (kind : Nat) (points : List Pair) : List Pt :=
+  points.zipIdx.map fun ((x, y), i) =>
+    ⟨x, y, if i == 0 then 0 else kind, i + 1 == points.length⟩
+
+private def anchorReference (d : Bool) (cap : Nat) : Option (Nat × Nat × List Pt) :=
+  let negative := neg F32.fmt
+  let c := 0x3f3504f4
+  let s := 0x3fddb3d7
+  match cap with
+  | 17 => some (c, 0, capPoints 1 [(negative c, negative c), (c, negative c), (c, c), (negative c, c)])
+  | 18 => some (one, 0, capPoints 3 (Arc.ellipsePoints d (negative one) (negative one) 0x40000000 0x40000000))
+  | 19 => some (one, 0, capPoints 1 [(0, one), (negative one, 0), (0, negative one), (one, 0)])
+  | 20 => some (s, one, capPoints 1 [(0, 0), (negative one, negative s), (one, negative s)])
+  | _ => none
+
+private def anchorEnd (d fromEnd : Bool) (cap : Nat) (origin : Pair) (width unit doubled : Nat)
+    (points : List Anchor.Marked) : Option (List Anchor.Marked × List Pt) := do
+  let some (length, inset, outline) := anchorReference d cap | pure (points, [])
+  let reach := if flt unit width then width else unit
+  let scale := if flt width doubled then doubled else width
+  let (axis, kept) ← Anchor.trim d fromEnd points length inset reach
+  let direction := (neg F32.fmt axis.1, neg F32.fmt axis.2)
+  pure (kept, outline.map fun p =>
+    let (x, y) := Anchor.place d (p.x, p.y) direction scale origin
+    { p with x, y })
+
+private def anchorFigure (d : Bool) (pen : Pen) (unit doubled : Nat) (f : List Pt) :
+    Option (List Pt × List Pt) := do
+  if (f.getLast?.map (·.close)).getD false then pure (f, []) else
+  let some first := f.head? | pure ([], [])
+  let last := f.getLast?.getD first
+  let points := f.map fun p => ((p.x, p.y), false)
+  let (points, start) ← anchorEnd d false pen.startCap (first.x, first.y) pen.width unit doubled points
+  let (points, finish) ← anchorEnd d true pen.endCap (last.x, last.y) pen.width unit doubled points
+  let kept := (points.filter fun p => !p.2).map Prod.fst
+  if kept.length == 1 then none else
+    pure (kept.zipIdx.map (fun ((x, y), i) => ⟨x, y, if i == 0 then 0 else 1, false⟩), start ++ finish)
+
+/-- Built-in anchors trim open figures before solid widening, then append the
+anchor figures after all body figures. Status -2 means exactly one kept vertex. -/
+private def anchoredWith (dash : Option (Nat × DashStyle)) (d : Bool) (pen : Pen)
+    (m : List Nat) (flatness : Nat) (path : List Pt) :
+    Option (List Int) := do
+  let r := ops d
+  match inverse r m with
+  | none => pure [-1]
+  | some minv =>
+    let world ← flattenedWorld d m minv flatness path
+    let (major, minor) := Stroke.axes d m
+    let span := if flt major minor then major else minor
+    let unit := r.div one span
+    let doubled := r.div 0x40000000 span
+    let some edited := (figures world).mapM (anchorFigure d pen unit doubled) | pure [-2]
+    let kept := edited.flatMap Prod.fst
+    let body ← match dash with
+      | none => pure (centeredFromWorld d pen m minv kept)
+      | some (fuel, style) => dashedFromWorld fuel d pen style m minv kept
+    let anchors := edited.flatMap Prod.snd |>.map fun p =>
+      let (x, y) := apply r m p.x p.y
+      { p with x, y }
+    pure (0 :: encodePoints (body ++ anchors))
+
+def anchoredOutline (d : Bool) (pen : Pen) (m : List Nat) (flatness : Nat) (path : List Pt) :
+    Option (List Int) := anchoredWith none d pen m flatness path
+
+def anchoredDashedOutline (fuel : Nat) (d : Bool) (pen : Pen) (dash : DashStyle)
+    (m : List Nat) (flatness : Nat) (path : List Pt) : Option (List Int) :=
+  anchoredWith (some (fuel, dash)) d pen m flatness path
+
 def dashedOutline (fuel : Nat) (d : Bool) (pen : Pen) (dash : DashStyle) (m : List Nat)
     (flatness : Nat) (path : List Pt) : Option (List Int) := do
   match inverse (ops d) m with
@@ -177,6 +250,62 @@ theorem singular_matrix_leaves_no_outline (d : Bool) (pen : Pen) (m : List Nat)
 
 private def translation : List Nat := [one, 0, 0, one, 0x40400000, 0xc0000000]
 private def linePath : List Pt := [⟨0, 0, 0, false⟩, ⟨0x40800000, 0, 1, false⟩]
+
+theorem singular_matrix_leaves_no_anchored_outline (d : Bool) (pen : Pen) (m : List Nat)
+    (flatness : Nat) (path : List Pt) (h : inverse (ops d) m = none) :
+    anchoredOutline d pen m flatness path = some [-1] := by
+  simp [anchoredOutline, anchoredWith, h]
+
+theorem anchor_dashes_without_pattern_use_solid_body (fuel : Nat) (d : Bool)
+    (pen : Pen) (dash : DashStyle) (m : List Nat) (flatness : Nat) (path : List Pt)
+    (h : dashPattern dash = none) :
+    anchoredDashedOutline fuel d pen dash m flatness path = anchoredOutline d pen m flatness path := by
+  simp [anchoredDashedOutline, anchoredOutline, anchoredWith, dashedFromWorld, dashedWith, h]
+
+private theorem prepare_closed_anchor_figures (d : Bool) (pen : Pen) (unit doubled : Nat)
+    (fs : List (List Pt)) (closed : ∀ f ∈ fs, (f.getLast?.map (·.close)).getD false = true) :
+    fs.mapM (anchorFigure d pen unit doubled) = some (fs.map fun f => (f, [])) := by
+  induction fs with
+  | nil => rfl
+  | cons f rest ih =>
+    have hf := closed f (by simp)
+    have hr : ∀ q ∈ rest, (q.getLast?.map (·.close)).getD false = true :=
+      fun q hq => closed q (by simp [hq])
+    simp [List.mapM_cons, anchorFigure, hf, ih hr]
+
+theorem closed_paths_append_no_anchors (d : Bool) (pen : Pen) (m minv : List Nat)
+    (flatness : Nat) (path world : List Pt) (hinv : inverse (ops d) m = some minv)
+    (hworld : flattenedWorld d m minv flatness path = some world)
+    (closed : ∀ f ∈ figures world, (f.getLast?.map (·.close)).getD false = true) :
+    anchoredOutline d pen m flatness path =
+      some (0 :: encodePoints (centeredFromWorld d pen m minv (figures world).flatten)) := by
+  have noAnchors (fs : List (List Pt)) : fs.flatMap (fun _ => ([] : List Pt)) = [] := by
+    induction fs <;> simp_all
+  simp [anchoredOutline, anchoredWith, hinv, hworld, prepare_closed_anchor_figures _ _ _ _ _ closed,
+    List.flatMap_map, noAnchors]
+
+theorem diamond_anchor_follows_the_body :
+    (anchoredOutline false ⟨0x40000000, 0x40800000, 0, 19, 0, []⟩
+      translation 0x3e800000 linePath).map (·.drop 13) =
+    some [0, 0x3f800000, 0xc0000000, 1, 0x40400000, 0xc0800000,
+      1, 0x40a00000, 0xc0000000, 0x81, 0x40400000, 0] := by
+  decide +kernel
+
+private def overlapPath : List Pt :=
+  [⟨0xbe800000, 0x40000000, 0, false⟩, ⟨0x3fe00000, 0x40900000, 1, false⟩,
+    ⟨0x40c80000, 0x411c0000, 1, false⟩]
+
+theorem overlapping_arrow_walks_leave_one_vertex :
+    anchoredOutline false ⟨0x40980000, 0x41200000, 0, 20, 20, []⟩
+      [one, 0, 0, one, 0, 0] 0x3e800000 overlapPath = some [-2] := by
+  decide +kernel
+
+theorem anchored_dash_keeps_round_cap :
+    (anchoredDashedOutline 32 false ⟨0x40000000, 0x41200000, 0, 2, 17, []⟩
+      ⟨1, 2, 0x3f000000, []⟩ [0xbf800000, 0, 0, one, 0x40400000, 0]
+      0x3e800000 [⟨0, one, 0, false⟩, ⟨0x41000000, 0x40000000, 1, false⟩,
+        ⟨0x41400000, 0x41100000, 1, false⟩]).map List.length = some 157 := by
+  decide +kernel
 
 theorem translated_solid_line :
     centeredOutline false ⟨0x40000000, 0x40800000, 0, 0, 0, []⟩ translation 0x3e800000 linePath =
@@ -262,6 +391,17 @@ def mirrors : List Mirror := [
       let (dash, rest) ← dashArgs rest
       let (pen, m, flatness, path) ← routeArgs rest
       dashedOutline 8192 (d != 0) pen dash m flatness path
+    | _ => none⟩,
+  ⟨"gp.wide-anchors", fun
+    | d :: rest => do
+      let (pen, m, flatness, path) ← routeArgs rest
+      anchoredOutline (d != 0) pen m flatness path
+    | _ => none⟩,
+  ⟨"gp.wide-anchors-dashed", fun
+    | d :: rest => do
+      let (dash, rest) ← dashArgs rest
+      let (pen, m, flatness, path) ← routeArgs rest
+      anchoredDashedOutline 8192 (d != 0) pen dash m flatness path
     | _ => none⟩
 ]
 
