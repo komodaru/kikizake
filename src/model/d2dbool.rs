@@ -61,6 +61,21 @@ struct Part {
     tb: f64,
 }
 
+impl Part {
+    fn then(self, next: Self, reverse: bool) -> Option<Self> {
+        if self.curve != next.curve {
+            return None;
+        }
+        if reverse && self.ta == next.tb {
+            Some(Self { ta: next.ta, ..self })
+        } else if !reverse && self.tb == next.ta {
+            Some(Self { tb: next.tb, ..self })
+        } else {
+            None
+        }
+    }
+}
+
 /// a directed boundary edge: its ends exactly, their f64 values as the piece has them, its
 /// direction, the curve it is of when nothing cut it and whether it runs against the curve
 struct Bnd {
@@ -76,6 +91,8 @@ struct HollowEdge {
     vertices: [Q; 2],
     points: [(f32, f32); 2],
     direction: Pt,
+    part: Option<(Part, bool)>,
+    pair_curves: bool,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
@@ -109,7 +126,7 @@ fn set_hollow_tips(tips: &mut HashMap<HollowEnd, HollowTip>, first: (HollowEnd, 
 
 /// Pair hollow tails and heads separately from left to right at each vertex.
 /// Only an odd tail and an odd head can continue between the two groups.
-fn hollow_figures(edges: &[HollowEdge]) -> Res<Vec<(Q, Fig)>> {
+fn hollow_figures(edges: &[HollowEdge], curves: &[[[f64; 2]; 4]], out: impl Fn((f64, f64)) -> (f32, f32)) -> Res<Vec<(Q, Fig)>> {
     let mut junctions = HashMap::<Q, (Vec<usize>, Vec<usize>)>::new();
     for (i, edge) in edges.iter().enumerate() {
         junctions.entry(edge.vertices[0]).or_default().0.push(i);
@@ -190,16 +207,42 @@ fn hollow_figures(edges: &[HollowEdge]) -> Res<Vec<(Q, Fig)>> {
         let start = point(first)?;
         let mut segs = Vec::new();
         let mut at = first;
+        let mut pending: Option<(Part, bool, (f32, f32))> = None;
+        let cubic = |part: Part, reverse: bool, point| -> Res<Seg> {
+            let curve = curves.get(part.curve).ok_or_else(bad)?;
+            Ok(outline_cubic(*curve, part, reverse, point, &out))
+        };
         let last = loop {
             let end = at.other();
             let p = point(end)?;
-            segs.push(Seg::L(p));
+            let edge = edges.get(at.edge).ok_or_else(bad)?;
+            let part = edge.part.map(|(part, forward)| (part, at.tail == forward));
+            let previous = pending.take();
+            let pair = match (previous, part) {
+                (Some((first, rev, _)), Some((next, dir))) if edge.pair_curves && rev == dir => first.then(next, rev).map(|both| (both, rev)),
+                _ => None,
+            };
+            if let Some((both, rev)) = pair {
+                segs.push(cubic(both, rev, p)?);
+            } else {
+                if let Some((old, rev, point)) = previous {
+                    segs.push(cubic(old, rev, point)?);
+                }
+                match part {
+                    Some((next, rev)) if edge.pair_curves => pending = Some((next, rev, p)),
+                    Some((next, rev)) => segs.push(cubic(next, rev, p)?),
+                    None => segs.push(Seg::L(p)),
+                }
+            }
             let Some(next) = joins.get(end.edge).and_then(|pair| pair.get(end.index())).copied().flatten() else { break p };
             if next == first {
                 break p;
             }
             at = next;
         };
+        if let Some((part, rev, point)) = pending {
+            segs.push(cubic(part, rev, point)?);
+        }
         figures.push((v, Fig { start, segs, closed: start == last }));
     }
     Ok(figures)
@@ -221,6 +264,34 @@ fn trim_start(p: [[f64; 2]; 4], t: f64) -> [[f64; 2]; 4] {
     let (q0, q1, q2) = (m(p[0], p[1]), m(p[1], p[2]), m(p[2], p[3]));
     let (r0, r1) = (m(q0, q1), m(q1, q2));
     [m(r0, r1), r1, q2, p[3]]
+}
+
+fn trim_part(mut b: [[f64; 2]; 4], pt: Part) -> [[f64; 2]; 4] {
+    if pt.tb < 1.0 {
+        b = trim_end(b, pt.tb);
+    }
+    if pt.ta > 0.0 {
+        b = trim_start(b, pt.ta / pt.tb);
+    }
+    b
+}
+
+fn outline_cubic(curve: [[f64; 2]; 4], part: Part, reverse: bool, end: (f32, f32),
+                 out: &impl Fn((f64, f64)) -> (f32, f32)) -> Seg {
+    let b = trim_part(curve, part);
+    let [a, b] = if reverse { [b[2], b[1]] } else { [b[1], b[2]] };
+    Seg::C(out((a[0], a[1])), out((b[0], b[1])), end)
+}
+
+fn mixes_collapsed_axes(mut geometry: &Geom) -> bool {
+    while let Geom::Xf(source, [a, b, c, d, _, _]) = geometry {
+        let determinant = f64::from(*a) * f64::from(*d) - f64::from(*b) * f64::from(*c);
+        if determinant == 0.0 && (*a != 0.0 || *b != 0.0) && (*c != 0.0 || *d != 0.0) {
+            return true;
+        }
+        geometry = source;
+    }
+    false
 }
 
 /// The filled contours of Outline or CombineWithGeometry, with fill mode ALTERNATE.
@@ -250,9 +321,11 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Vec
         }
     }
     let workspace = Workspace::new(merged.unwrap_or([0.0; 4]), SCALE);
+    let mixed_projection: Vec<_> = gs.iter().map(|g| workspace.centered && mixes_collapsed_axes(g)).collect();
     let tol = workspace.scale() * f64::from(tol).max(ext * 3e-12);
     let ws = |p| workspace.snap(p);
     let mut curves: Vec<[[f64; 2]; 4]> = Vec::new();
+    let mut uniform_steps = Vec::new();
     let mut lines: Vec<Line> = Vec::new();
     let mut parts: Vec<Option<(Part, bool)>> = Vec::new();
     let mut winds = Vec::new();
@@ -270,11 +343,16 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Vec
                         let b = [p0, ws(p1), ws(p2), ws(p3)].map(|p| [p.0, p.1]);
                         let curve = curves.len();
                         curves.push(b);
+                        let samples = flatten_t(b, tol);
+                        let step = samples.first().map_or(1.0, |(_, t, _)| *t);
                         let mut t0 = 0.0;
-                        for (v, t, _) in flatten_t(b, tol) {
+                        let mut uniform = true;
+                        for (v, t, _) in samples {
+                            uniform &= (t - t0).to_bits() == step.to_bits();
                             pts.push(((snap_workspace(v[0]), snap_workspace(v[1])), Some(Part { curve, ta: t0, tb: t })));
                             t0 = t;
                         }
+                        uniform_steps.push(uniform && (1.0 - t0).to_bits() == step.to_bits());
                         pts.push((ws(p3), Some(Part { curve, ta: t0, tb: 1.0 })));
                     }
                 }
@@ -477,11 +555,53 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Vec
             if emit_hollow && !left && !right && inside(covered) {
                 let head = *hs.get(k).ok_or_else(bad)?;
                 let pc = pieces.get(head).ok_or_else(bad)?;
-                if coincident.iter().any(|&h| {
-                    pieces.get(h).is_none_or(|piece| {
-                        parts.get(piece.line).is_none_or(Option::is_some)
-                    })
-                }) {
+                let mut curved = 0usize;
+                let mut original_span = None;
+                let mut pairable = true;
+                let mut shape = None;
+                let mut straight_from_same_input = false;
+                let tag = lines.get(pc.line).ok_or_else(bad)?.tag;
+                for &h in coincident {
+                    let i = pieces.get(h).ok_or_else(bad)?.line;
+                    let line = lines.get(i).ok_or_else(bad)?;
+                    if let Some((part, forward)) = *parts.get(i).ok_or_else(bad)? {
+                        // Rounding a mixed-axis collapse in the centered
+                        // workspace can move crossings between curved spans.
+                        if mixed_projection.get(line.tag).copied().ok_or_else(bad)? {
+                            return Err(bad());
+                        }
+                        let span = (line.s, line.e);
+                        // Clipping the same span leaves a line. Overlapping
+                        // spans with different original ends need a tie rule.
+                        if original_span.is_some_and(|other| other != span) {
+                            return Err(bad());
+                        }
+                        original_span = Some(span);
+                        curved = curved.saturating_add(1);
+                        pairable &= uniform_steps.get(part.curve).copied().ok_or_else(bad)?;
+                        if on.get(i).is_some_and(|vs| vs.len() == 2) {
+                            let b = trim_part(*curves.get(part.curve).ok_or_else(bad)?, part);
+                            let controls = if forward { [b[1], b[2]] } else { [b[2], b[1]] };
+                            let controls = controls.map(|[x, y]| {
+                                let (x, y) = out((x, y));
+                                [x.to_bits(), y.to_bits()]
+                            });
+                            if shape.is_some_and(|other| other != controls) {
+                                return Err(bad());
+                            }
+                            shape = Some(controls);
+                        }
+                    } else {
+                        straight_from_same_input |= line.tag == tag;
+                    }
+                }
+                let part = parts.get(pc.line).copied().flatten().filter(|_| {
+                    !straight_from_same_input && on.get(pc.line).is_some_and(|line| line.len() == 2)
+                });
+                // Two copies of a collapsed curve combine uniform fragments
+                // in pairs. Adaptive fragments have a different grouping.
+                let pair_curves = part.is_some() && curved >= 4;
+                if pair_curves && !pairable {
                     return Err(bad());
                 }
                 have_hollow_head = true;
@@ -490,6 +610,8 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Vec
                     vertices: [pc.a, pc.b],
                     points: [out(pc.va), out(pc.vb)],
                     direction: lines.get(pc.line).ok_or_else(bad)?.d(),
+                    part,
+                    pair_curves,
                 });
             }
             if left != right {
@@ -557,7 +679,7 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Vec
         c.rotate_left(s);
         cycles.push(c);
     }
-    let mut figs: Vec<_> = hollow_figures(&hollow_edges)?.into_iter()
+    let mut figs: Vec<_> = hollow_figures(&hollow_edges, &curves, out)?.into_iter()
         .map(|(key, fig)| (key, None, (true, fig))).collect();
     figs.extend(hollow_points.into_iter().map(|(key, fig)| (key, None, (true, fig))));
     for c in cycles {
@@ -570,15 +692,7 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Vec
         let mut pend: Option<(Part, bool, (f64, f64))> = None;
         let flush = |pend: &mut Option<(Part, bool, (f64, f64))>, segs: &mut Vec<Seg>, last: &mut (f64, f64)| {
             if let Some((pt, rev, v)) = pend.take() && pt.tb - pt.ta >= 1e-6 {
-                let mut b = curves[pt.curve];
-                if pt.tb < 1.0 {
-                    b = trim_end(b, pt.tb);
-                }
-                if pt.ta > 0.0 {
-                    b = trim_start(b, pt.ta / pt.tb);
-                }
-                let (c1, c2) = if rev { (b[2], b[1]) } else { (b[1], b[2]) };
-                segs.push(Seg::C(out((c1[0], c1[1])), out((c2[0], c2[1])), out(v)));
+                segs.push(outline_cubic(curves[pt.curve], pt, rev, out(v), &out));
                 *last = v;
             }
         };
@@ -591,19 +705,13 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Vec
                     last = e.vt;
                 }
                 Some((pt, rev)) => {
-                    match &mut pend {
-                        Some((pp, prev, end)) if pp.curve == pt.curve && *prev == rev && ((!rev && pp.tb == pt.ta) || (rev && pp.ta == pt.tb)) => {
-                            if rev {
-                                pp.ta = pt.ta;
-                            } else {
-                                pp.tb = pt.tb;
-                            }
-                            *end = e.vt;
-                        }
-                        _ => {
-                            flush(&mut pend, &mut segs, &mut last);
-                            pend = Some((pt, rev, e.vt));
-                        }
+                    if let Some((previous, dir, _)) = pend
+                        && dir == rev && let Some(joined) = previous.then(pt, rev)
+                    {
+                        pend = Some((joined, rev, e.vt));
+                    } else {
+                        flush(&mut pend, &mut segs, &mut last);
+                        pend = Some((pt, rev, e.vt));
                     }
                 }
             }

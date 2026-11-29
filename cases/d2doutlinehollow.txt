@@ -266,3 +266,29 @@ case hollow-junction-six-edges
 d2path 0 alt m 0 0 -40 20 z m 0 0 -10 20 z m 0 0 22 24 z m 0 0 -40 -20 z m 0 0 -10 -20 z m 0 0 22 -24 z
 d2outline 0
 end
+case hollow-ellipse-vertical
+d2ell 0 0 0 8 8
+d2xf 1 0 0 0 0 1 0 0
+d2outline 1
+end
+case hollow-ellipse-reflected
+d2ell 0 0 0 8 8
+d2xf 1 0 -1 0 0 0 17 3
+d2outline 1
+end
+case hollow-ellipse-diagonal
+d2ell 0 0 0 8 8
+d2xf 1 0 1 1 0 0 0 0
+d2outline 1
+end
+case hollow-ellipse-clipped
+d2ell 0 0 0 8 8
+d2xf 1 0 1 0 0 0 0 0
+d2rect 2 -4 -2 4 2
+d2combine 1 2 intersect
+end
+case hollow-ellipse-shared
+d2ell 0 0 0 8 8
+d2xf 1 0 1 0 0 0 0 0
+d2combine 1 1 union
+end
