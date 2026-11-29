@@ -1180,6 +1180,39 @@ d2fillg 0 255 255 255 255
 d2read
 end");
     }
+    // Record the geometry sink before the render target clips to its scan frame.
+    for rx in ["1e13", "1e14", "4e18"] {
+        for ry in ["0.09375", "0.23", "0.625"] {
+            for (slope, shear, dy) in [("positive", "1", "-0.4125"), ("negative", "-1", "-0.9125")] {
+                writeln!(s, "case curve-diagonal-sink-{slope}-{rx}-{ry}
+d2ell 0 0.137 -0.4 {rx} {ry}
+d2xf 1 0 1 {shear} 0 1 0.25 {dy}
+d2simp 1 cubics
+end");
+            }
+        }
+    }
+    writeln!(s, "case curve-diagonal-sink-precision-repro
+d2ell 0 -0.2 -1.5 4e18 0.23
+d2xf 1 0 1 1 0 1 0.25 0.5
+d2simp 1 cubics
+end");
+    for (name, shear, dy) in [
+        ("positive-top", "1", "-0.4125"), ("positive-bottom", "1", "7.4625"),
+        ("negative-middle", "-1", "6.9625"), ("negative-bottom", "-1", "9.525"),
+    ] {
+        for aa in ["aliased", "per"] {
+            writeln!(s, "case curve-diagonal-fill-{name}-{aa}
+d2target 8 8
+d2aa {aa}
+d2clear 19 55 87 201
+d2ell 0 0.137 -0.4 1e13 0.625
+d2xform 1 {shear} 0 1 0.25 {dy}
+d2fillg 0 255 255 255 255
+d2read
+end");
+        }
+    }
     s
 }
 

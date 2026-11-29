@@ -2333,3 +2333,170 @@ d2xform 1 1 0 1 0.25 0.5
 d2fillg 0 255 255 255 255
 d2read
 end
+case curve-diagonal-sink-positive-1e13-0.09375
+d2ell 0 0.137 -0.4 1e13 0.09375
+d2xf 1 0 1 1 0 1 0.25 -0.4125
+d2simp 1 cubics
+end
+case curve-diagonal-sink-negative-1e13-0.09375
+d2ell 0 0.137 -0.4 1e13 0.09375
+d2xf 1 0 1 -1 0 1 0.25 -0.9125
+d2simp 1 cubics
+end
+case curve-diagonal-sink-positive-1e13-0.23
+d2ell 0 0.137 -0.4 1e13 0.23
+d2xf 1 0 1 1 0 1 0.25 -0.4125
+d2simp 1 cubics
+end
+case curve-diagonal-sink-negative-1e13-0.23
+d2ell 0 0.137 -0.4 1e13 0.23
+d2xf 1 0 1 -1 0 1 0.25 -0.9125
+d2simp 1 cubics
+end
+case curve-diagonal-sink-positive-1e13-0.625
+d2ell 0 0.137 -0.4 1e13 0.625
+d2xf 1 0 1 1 0 1 0.25 -0.4125
+d2simp 1 cubics
+end
+case curve-diagonal-sink-negative-1e13-0.625
+d2ell 0 0.137 -0.4 1e13 0.625
+d2xf 1 0 1 -1 0 1 0.25 -0.9125
+d2simp 1 cubics
+end
+case curve-diagonal-sink-positive-1e14-0.09375
+d2ell 0 0.137 -0.4 1e14 0.09375
+d2xf 1 0 1 1 0 1 0.25 -0.4125
+d2simp 1 cubics
+end
+case curve-diagonal-sink-negative-1e14-0.09375
+d2ell 0 0.137 -0.4 1e14 0.09375
+d2xf 1 0 1 -1 0 1 0.25 -0.9125
+d2simp 1 cubics
+end
+case curve-diagonal-sink-positive-1e14-0.23
+d2ell 0 0.137 -0.4 1e14 0.23
+d2xf 1 0 1 1 0 1 0.25 -0.4125
+d2simp 1 cubics
+end
+case curve-diagonal-sink-negative-1e14-0.23
+d2ell 0 0.137 -0.4 1e14 0.23
+d2xf 1 0 1 -1 0 1 0.25 -0.9125
+d2simp 1 cubics
+end
+case curve-diagonal-sink-positive-1e14-0.625
+d2ell 0 0.137 -0.4 1e14 0.625
+d2xf 1 0 1 1 0 1 0.25 -0.4125
+d2simp 1 cubics
+end
+case curve-diagonal-sink-negative-1e14-0.625
+d2ell 0 0.137 -0.4 1e14 0.625
+d2xf 1 0 1 -1 0 1 0.25 -0.9125
+d2simp 1 cubics
+end
+case curve-diagonal-sink-positive-4e18-0.09375
+d2ell 0 0.137 -0.4 4e18 0.09375
+d2xf 1 0 1 1 0 1 0.25 -0.4125
+d2simp 1 cubics
+end
+case curve-diagonal-sink-negative-4e18-0.09375
+d2ell 0 0.137 -0.4 4e18 0.09375
+d2xf 1 0 1 -1 0 1 0.25 -0.9125
+d2simp 1 cubics
+end
+case curve-diagonal-sink-positive-4e18-0.23
+d2ell 0 0.137 -0.4 4e18 0.23
+d2xf 1 0 1 1 0 1 0.25 -0.4125
+d2simp 1 cubics
+end
+case curve-diagonal-sink-negative-4e18-0.23
+d2ell 0 0.137 -0.4 4e18 0.23
+d2xf 1 0 1 -1 0 1 0.25 -0.9125
+d2simp 1 cubics
+end
+case curve-diagonal-sink-positive-4e18-0.625
+d2ell 0 0.137 -0.4 4e18 0.625
+d2xf 1 0 1 1 0 1 0.25 -0.4125
+d2simp 1 cubics
+end
+case curve-diagonal-sink-negative-4e18-0.625
+d2ell 0 0.137 -0.4 4e18 0.625
+d2xf 1 0 1 -1 0 1 0.25 -0.9125
+d2simp 1 cubics
+end
+case curve-diagonal-sink-precision-repro
+d2ell 0 -0.2 -1.5 4e18 0.23
+d2xf 1 0 1 1 0 1 0.25 0.5
+d2simp 1 cubics
+end
+case curve-diagonal-fill-positive-top-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 0.137 -0.4 1e13 0.625
+d2xform 1 1 0 1 0.25 -0.4125
+d2fillg 0 255 255 255 255
+d2read
+end
+case curve-diagonal-fill-positive-top-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2ell 0 0.137 -0.4 1e13 0.625
+d2xform 1 1 0 1 0.25 -0.4125
+d2fillg 0 255 255 255 255
+d2read
+end
+case curve-diagonal-fill-positive-bottom-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 0.137 -0.4 1e13 0.625
+d2xform 1 1 0 1 0.25 7.4625
+d2fillg 0 255 255 255 255
+d2read
+end
+case curve-diagonal-fill-positive-bottom-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2ell 0 0.137 -0.4 1e13 0.625
+d2xform 1 1 0 1 0.25 7.4625
+d2fillg 0 255 255 255 255
+d2read
+end
+case curve-diagonal-fill-negative-middle-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 0.137 -0.4 1e13 0.625
+d2xform 1 -1 0 1 0.25 6.9625
+d2fillg 0 255 255 255 255
+d2read
+end
+case curve-diagonal-fill-negative-middle-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2ell 0 0.137 -0.4 1e13 0.625
+d2xform 1 -1 0 1 0.25 6.9625
+d2fillg 0 255 255 255 255
+d2read
+end
+case curve-diagonal-fill-negative-bottom-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 0.137 -0.4 1e13 0.625
+d2xform 1 -1 0 1 0.25 9.525
+d2fillg 0 255 255 255 255
+d2read
+end
+case curve-diagonal-fill-negative-bottom-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2ell 0 0.137 -0.4 1e13 0.625
+d2xform 1 -1 0 1 0.25 9.525
+d2fillg 0 255 255 255 255
+d2read
+end
