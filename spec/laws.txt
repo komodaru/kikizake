@@ -603,6 +603,11 @@ spec/lean/Kikizake/GdiPlus/InsetRoute.lean::splitting_touching_loops_fuel_stable
 spec/lean/Kikizake/GdiPlus/InsetRoute.lean::rotating_contour_preserves_crossing_multiplicity lean GP.PEN.INSET.REGION
 spec/lean/Kikizake/GdiPlus/InsetRoute.lean::reversing_contour_reverses_winding lean GP.PEN.INSET.REGION
 spec/lean/Kikizake/GdiPlus/InsetRoute.lean::outline_crossings lean GP.PEN.INSET.REGION
+spec/lean/Kikizake/GdiPlus/InsetTrace.lean::trace_loop_fuel_of_length lean GP.PEN.INSET.REGION
+spec/lean/Kikizake/GdiPlus/InsetTrace.lean::loops_fuel_of_length lean GP.PEN.INSET.REGION
+spec/lean/Kikizake/GdiPlus/InsetTrace.lean::trace_loop_walk lean GP.PEN.INSET.REGION
+spec/lean/Kikizake/GdiPlus/InsetTrace.lean::loops_partition_edges lean GP.PEN.INSET.REGION
+spec/lean/Kikizake/GdiPlus/InsetTrace.lean::intersection_boundary_walks lean GP.PEN.INSET.REGION
 spec/lean/Kikizake/GdiPlus/InsetRoute.lean::open_dashed_figures_keep_the_centered_route lean GP.PEN.INSET.DASHED
 spec/lean/Kikizake/GdiPlus/InsetRoute.lean::flat_dashed_square lean GP.PEN.INSET.DASHED
 spec/lean/Kikizake/GdiPlus/InsetRoute.lean::round_dashed_square lean GP.PEN.INSET.DASHED

@@ -80,48 +80,8 @@ pub fn to_path(px: &Pixels) -> Vec<Vec<V>> {
     if (x1 - x0 + 1) * (y1 - y0 + 1) == cells.len() as i64 {
         return vec![vec![(x0, y0), (x1 + 1, y0), (x1 + 1, y1 + 1), (x0, y1 + 1)]];
     }
-    // (unit edges, the inside on the east going south)
-    let mut out: BTreeMap<V, Vec<V>> = Default::default();
-    let mut edge = |a: V, d: V| out.entry(a).or_default().push(d);
-    for &(x, y) in &cells {
-        if !px.has(x - 1, y) {
-            edge((x, y), (0, 1));
-        }
-        if !px.has(x, y + 1) {
-            edge((x, y + 1), (1, 0));
-        }
-        if !px.has(x + 1, y) {
-            edge((x + 1, y + 1), (0, -1));
-        }
-        if !px.has(x, y - 1) {
-            edge((x + 1, y), (-1, 0));
-        }
-    }
-    let mut loops: Vec<Vec<V>> = Vec::new();
-    while let Some((&start, _)) = out.iter().find(|(_, v)| !v.is_empty()) {
-        let d0 = out.get_mut(&start).map(|v| v.remove(0)).unwrap_or((0, 0));
-        let (mut at, mut d) = (start, d0);
-        let mut corners = Vec::new();
-        loop {
-            let next = (at.0 + d.0, at.1 + d.1);
-            let outs = out.entry(next).or_default();
-            if next == start && !outs.contains(&d0) {
-                outs.push(d0);
-            }
-            // (two ways on at a corner two pixels share: the left turn on screen)
-            let left = (d.1, -d.0);
-            let Some(k) = outs.iter().position(|&o| o == left).or(if outs.is_empty() { None } else { Some(0) }) else { break };
-            let nd = outs.remove(k);
-            if nd != d {
-                corners.push(next);
-            }
-            if next == start && nd == d0 {
-                break;
-            }
-            (at, d) = (next, nd);
-        }
-        split_touching_holes(corners, &mut loops);
-    }
+    let mut loops = Vec::new();
+    trace_contours(px, cells, |corners| split_touching_holes(corners, &mut loops));
     let top_left = |l: &[V]| l.iter().copied().min_by_key(|&(x, y)| (y, x)).unwrap_or((0, 0));
     loops.sort_by_key(|l| {
         let (x, y) = top_left(l);
@@ -152,6 +112,59 @@ pub fn to_path(px: &Pixels) -> Vec<Vec<V>> {
             f
         })
         .collect()
+}
+
+/// Walk the exposed pixel edges and emit the turn vertices of each loop.
+fn trace_contours(px: &Pixels, cells: impl IntoIterator<Item = V>, mut emit: impl FnMut(Vec<V>)) {
+    // (unit edges, the inside on the east going south)
+    let mut out: BTreeMap<V, Vec<V>> = Default::default();
+    let mut edge = |a: V, d: V| out.entry(a).or_default().push(d);
+    for (x, y) in cells {
+        if !px.has(x - 1, y) {
+            edge((x, y), (0, 1));
+        }
+        if !px.has(x, y + 1) {
+            edge((x, y + 1), (1, 0));
+        }
+        if !px.has(x + 1, y) {
+            edge((x + 1, y + 1), (0, -1));
+        }
+        if !px.has(x, y - 1) {
+            edge((x + 1, y), (-1, 0));
+        }
+    }
+    while let Some((&start, _)) = out.iter().find(|(_, v)| !v.is_empty()) {
+        let d0 = out.get_mut(&start).map(|v| v.remove(0)).unwrap_or((0, 0));
+        let (mut at, mut d) = (start, d0);
+        let mut corners = Vec::new();
+        loop {
+            let next = (at.0 + d.0, at.1 + d.1);
+            let outs = out.entry(next).or_default();
+            if next == start && !outs.contains(&d0) {
+                outs.push(d0);
+            }
+            // (two ways on at a corner two pixels share: the left turn on screen)
+            let left = (d.1, -d.0);
+            let Some(k) = outs.iter().position(|&o| o == left).or(if outs.is_empty() { None } else { Some(0) }) else { break };
+            let nd = outs.remove(k);
+            if nd != d {
+                corners.push(next);
+            }
+            if next == start && nd == d0 {
+                break;
+            }
+            (at, d) = (next, nd);
+        }
+        emit(corners);
+    }
+}
+
+/// The inset boundary's raw contours, before hole splitting and diagonalization.
+pub(crate) fn trace_inset_contours(own: &Pixels, whole: &Pixels) -> Vec<Vec<V>> {
+    let clipped = own.and(whole);
+    let mut contours = Vec::new();
+    trace_contours(&clipped, clipped.all(), |corners| contours.push(corners));
+    contours
 }
 
 fn contour_bounds(l: &[V]) -> (V, V) {
