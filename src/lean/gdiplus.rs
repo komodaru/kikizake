@@ -18,6 +18,7 @@ const LINE: &str = "spec/lean/Kikizake/GdiPlus/Line.lean";
 const CHAIN: &str = "spec/lean/Kikizake/GdiPlus/Chain.lean";
 const DASH: &str = "spec/lean/Kikizake/GdiPlus/Dash.lean";
 const INSET: &str = "spec/lean/Kikizake/GdiPlus/Inset.lean";
+const INSET_TRACE: &str = "spec/lean/Kikizake/GdiPlus/InsetTrace.lean";
 const WIDE: &str = "spec/lean/Kikizake/GdiPlus/Wide.lean";
 const ANCHOR: &str = "spec/lean/Kikizake/GdiPlus/Anchor.lean";
 const WIDE_ROUTE: &str = "spec/lean/Kikizake/GdiPlus/WideRoute.lean";
@@ -440,6 +441,61 @@ fn dashed_widen_inputs(each: &mut dyn FnMut(&[i64])) {
         }
         each(&a);
     }
+}
+
+fn inset_region_inputs(each: &mut dyn FnMut(&[i64])) {
+    each(&[0, 0, 0, 3, 0, 0, 0, 3, 3, 511]);
+    each(&[0, 0, 5, 5, 33_084_991, 0, 0, 5, 5, 33_554_431]);
+    each(&[0, 0, 5, 5, 20_441_820, 0, 0, 5, 5, 33_554_431]);
+    // Three interior holes touching at two distinct vertices.
+    each(&[-4, -3, 5, 5, 33_288_127, -4, -3, 5, 5, 33_554_431]);
+    each(&[0, 0, 3, 2, 63, 1, 0, 3, 2, 63]);
+    each(&[0, 0, 2, 2, 9, 0, 0, 2, 2, 15]);
+    for bits in 0..512 {
+        each(&[0, 0, 3, 3, bits, 0, 0, 3, 3, 511]);
+    }
+    for dy in -3..=1 {
+        for dx in -3..=1 {
+            for own in 0..16 {
+                for whole in 0..16 {
+                    each(&[-1, -1, 2, 2, own, dx, dy, 2, 2, whole]);
+                }
+            }
+        }
+    }
+    let mut rng = crate::rng::Sample64::new(0x1a5e_7001);
+    for i in 0..4000 {
+        let (ax, ay) = (rng.range(-4, 4), rng.range(-4, 4));
+        let (aw, ah) = (rng.range(1, 7), rng.range(1, 7));
+        let (bx, by, bw, bh) = if i < 1000 {
+            (ax, ay, aw, ah)
+        } else {
+            (rng.range(-4, 4), rng.range(-4, 4), rng.range(1, 7), rng.range(1, 7))
+        };
+        let mask = |w: i64, h: i64| {
+            1_i64.checked_shl(u32::try_from(w.saturating_mul(h)).unwrap_or(0)).unwrap_or(1).saturating_sub(1)
+        };
+        let a = rng.range(0, mask(aw, ah));
+        let b = rng.range(0, mask(bw, bh));
+        each(&[ax, ay, aw, ah, a, bx, by, bw, bh, b]);
+    }
+}
+
+fn inset_region_model(
+    a: &[i64],
+    contours: impl FnOnce(&crate::model::gpregion::Pixels, &crate::model::gpregion::Pixels) -> Vec<Vec<(i64, i64)>>,
+) -> Option<Vec<i64>> {
+    use crate::model::gpregion::Pixels;
+    let mask = |x, y, w, h, bits| {
+        Pixels::from_bits((arg(a, x)?, arg(a, y)?), arg(a, w)?, arg(a, h)?, arg(a, bits)?)
+    };
+    let figures = contours(&mask(0, 1, 2, 3, 4)?, &mask(5, 6, 7, 8, 9)?);
+    let mut out = Vec::new();
+    for points in figures {
+        out.push(i64::try_from(points.len()).ok()?);
+        out.extend(points.into_iter().flat_map(|(x, y)| [x, y]));
+    }
+    Some(out)
 }
 
 fn inset_dashed_inputs(each: &mut dyn FnMut(&[i64])) {
@@ -1743,56 +1799,15 @@ pub static MIRRORS: &[Mirror] = &[
         name: "gp.inset-region",
         lean: INSET,
         domain: Domain::Sampled("all 3×3 pixel subsets and all pairs of 2×2 masks with offsets from −2 to 2 on each axis, plus empty and overlapping rectangles, nested islands, corner-touching holes, and 4,000 aligned or shifted mask pairs up to 7×7"),
-        inputs: |each| {
-            each(&[0, 0, 0, 3, 0, 0, 0, 3, 3, 511]);
-            each(&[0, 0, 5, 5, 33_084_991, 0, 0, 5, 5, 33_554_431]);
-            each(&[0, 0, 5, 5, 20_441_820, 0, 0, 5, 5, 33_554_431]);
-            // Three interior holes touching at two distinct vertices.
-            each(&[-4, -3, 5, 5, 33_288_127, -4, -3, 5, 5, 33_554_431]);
-            each(&[0, 0, 3, 2, 63, 1, 0, 3, 2, 63]);
-            each(&[0, 0, 2, 2, 9, 0, 0, 2, 2, 15]);
-            for bits in 0..512 {
-                each(&[0, 0, 3, 3, bits, 0, 0, 3, 3, 511]);
-            }
-            for dy in -2..=2 {
-                for dx in -2..=2 {
-                    for own in 0..16 {
-                        for whole in 0..16 {
-                            each(&[-1, -1, 2, 2, own, dx - 1, dy - 1, 2, 2, whole]);
-                        }
-                    }
-                }
-            }
-            let mut rng = crate::rng::Sample64::new(0x1a5e_7001);
-            for i in 0..4000 {
-                let (ax, ay) = (rng.range(-4, 4), rng.range(-4, 4));
-                let (aw, ah) = (rng.range(1, 7), rng.range(1, 7));
-                let (bx, by, bw, bh) = if i < 1000 {
-                    (ax, ay, aw, ah)
-                } else {
-                    (rng.range(-4, 4), rng.range(-4, 4), rng.range(1, 7), rng.range(1, 7))
-                };
-                let mask = |w: i64, h: i64| {
-                    1_i64.checked_shl(u32::try_from(w * h).unwrap_or(0)).unwrap_or(1).saturating_sub(1)
-                };
-                let a = rng.range(0, mask(aw, ah));
-                let b = rng.range(0, mask(bw, bh));
-                each(&[ax, ay, aw, ah, a, bx, by, bw, bh, b]);
-            }
-        },
-        model: |a| {
-            use crate::model::gpregion::{inset_contours, Pixels};
-            let mask = |x, y, w, h, bits| {
-                Pixels::from_bits((arg(a, x)?, arg(a, y)?), arg(a, w)?, arg(a, h)?, arg(a, bits)?)
-            };
-            let figures = inset_contours(&mask(0, 1, 2, 3, 4)?, &mask(5, 6, 7, 8, 9)?);
-            let mut out = Vec::new();
-            for points in figures {
-                out.push(i64::try_from(points.len()).ok()?);
-                out.extend(points.into_iter().flat_map(|(x, y)| [x, y]));
-            }
-            Some(out)
-        },
+        inputs: inset_region_inputs,
+        model: |a| inset_region_model(a, crate::model::gpregion::inset_contours),
+    },
+    Mirror {
+        name: "gp.inset-trace",
+        lean: INSET_TRACE,
+        domain: Domain::Sampled("all 3×3 pixel subsets and all pairs of 2×2 masks with offsets from −2 to 2 on each axis, plus empty and overlapping rectangles, nested islands, corner-touching holes, and 4,000 aligned or shifted mask pairs up to 7×7"),
+        inputs: inset_region_inputs,
+        model: |a| inset_region_model(a, crate::model::gpregion::trace_inset_contours),
     },
     Mirror {
         name: "gp.dashes",

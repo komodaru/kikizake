@@ -24,6 +24,7 @@ import Kikizake.GdiPlus.Wide
 import Kikizake.GdiPlus.Anchor
 import Kikizake.GdiPlus.WideRoute
 import Kikizake.GdiPlus.InsetRoute
+import Kikizake.GdiPlus.InsetTrace
 import Kikizake.D3d12.Footprint
 import Kikizake.D3d12.Alloc
 import Kikizake.D3d12.Create

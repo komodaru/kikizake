@@ -28,6 +28,7 @@ def mirrors : List Mirror :=
   GdiPlus.Wide.mirrors ++ GdiPlus.Anchor.mirrors ++
   GdiPlus.WideRoute.mirrors ++
   GdiPlus.InsetRoute.mirrors ++
+  GdiPlus.InsetTrace.mirrors ++
   D3d11.Raster.mirrors ++ D3d11.Draw.mirrors ++ D3d11.Texture.mirrors ++
   D3d11.Desc.mirrors ++
   D3d11.View.mirrors ++
