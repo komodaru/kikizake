@@ -1,78 +1,52 @@
-# What the executor calls on Windows (calls/<suite>-<arch>.txt, src/calls.rs): the executors run
-# on a Windows runner under shirusu (github.com/komodaru/shirusu, the commit in shirusu.rev),
-# which records every API call they make through their import tables; the recording is cut into
-# cases and committed to main. `cargo test` (tests/calls.rs) then checks it against the cases and
-# x86 against x86-64. Only recordings whose sources or shirusu commit changed are made again.
 name: shirusu
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'cases/**'
-      - 'runner/**'
-      - 'shirusu.rev'
-      - 'spec/calls-suites.txt'
-      - 'src/calls.rs'
-      - '.github/workflows/shirusu.yml'
   workflow_dispatch:
-    inputs:
-      all:
-        description: 'record every suite, not only the stale ones'
-        type: boolean
-        default: false
 
 permissions:
   contents: read
 
-concurrency:
-  group: shirusu-${{ github.ref }}
-  cancel-in-progress: false
-
-
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    outputs:
-      stale: ${{ steps.stale.outputs.list }}
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v7.0.1
-      - name: mingw-w64
-        run: tools/ci/apt.sh gcc-mingw-w64-i686 gcc-mingw-w64-x86-64 binutils-mingw-w64-i686 binutils-mingw-w64-x86-64 mingw-w64-common mingw-w64-i686-dev mingw-w64-x86-64-dev
-      - name: Build the executors
-        run: runner/build.sh exe
-      - id: stale
-        name: Which recordings are missing or older than their sources
+        with:
+          fetch-depth: 0
+      - name: Mingw-w64
+        run: tools/ci/apt.sh gcc-mingw-w64-i686 binutils-mingw-w64-i686 mingw-w64-common mingw-w64-i686-dev
+      - name: Build paired x86 blend executors
+        shell: bash
         run: |
-          rev=$(cat shirusu.rev)
-          l=
-          for s in $(grep -v '^#' spec/calls-suites.txt); do
-            for a in 32 64; do
-              n=$s-$a
-              [ -f "exe/kikizake_$n.exe" ] || continue
-              h=$(head -1 "calls/$n.txt" 2>/dev/null || true)
-              if [ "${{ inputs.all }}" = true ] || [ "$h" = "${h/ src $(python3 runner/golden.py src "$n") shirusu $rev /}" ]; then l="$l kikizake_$n"; fi
-            done
-          done
-          echo "stale:$l"
-          echo "list=$l" >> "$GITHUB_OUTPUT"
+          mkdir -p exe
+          probe=$(mktemp -d)
+          cp -r runner "$probe/runner"
+          mkdir "$probe/cases"
+          printf '# x86 only\n' > "$probe/cases/blend.txt"
+          cat cases/blend.txt >> "$probe/cases/blend.txt"
+          # Compile the original embedded case bytes. The architecture marker
+          # only controls build.sh's selection.
+          sed -i '/od -An/s/"\$cases"/"$ORIGINAL_CASES"/' "$probe/runner/build.sh"
+          export ORIGINAL_CASES="$PWD/cases/blend.txt"
+          sed -i 's/for arch in 32 64/for arch in 32/' "$probe/runner/build.sh"
+          bash "$probe/runner/build.sh" "$probe/new"
+          git show 9c91bb35e40cb2b9efd30b406507f73a6895d0f7:runner/d2d.c > "$probe/runner/d2d.c"
+          bash "$probe/runner/build.sh" "$probe/old"
+          cp "$probe/new/kikizake_blend-32.exe" exe/candidate.exe
+          cp "$probe/old/kikizake_blend-32.exe" exe/baseline.exe
       - uses: actions/upload-artifact@v7.0.2
         with:
-          name: exe
+          name: paired-exe
           path: exe
-          retention-days: 7
 
   windows:
     needs: build
-    if: needs.build.outputs.stale != ''
     runs-on: windows-2025
-    timeout-minutes: 90
+    timeout-minutes: 30
     steps:
-      # (the case files byte for byte as on Linux: their hashes name the recording's sources)
-      - run: git config --global core.autocrlf false
       - uses: actions/checkout@v7.0.1
-      - name: shirusu at shirusu.rev
+      - name: Checkout the pinned trace tool
         shell: bash
         run: |
           git init -q shirusu
@@ -84,105 +58,35 @@ jobs:
             ~/.cargo/registry
             shirusu/target
           key: shirusu-${{ hashFiles('shirusu.rev', 'rust-toolchain.toml') }}-windows-2025
-      - name: Build shirusu (x86 and x86-64) and kikizake
+      - name: Build the x86 recorder
         shell: bash
         run: |
-          rustup target add i686-pc-windows-msvc x86_64-pc-windows-msvc
-          for t in x86_64-pc-windows-msvc i686-pc-windows-msvc; do
-            (cd shirusu && cargo build -q --release -p shirusu-cli -p shirusu-agent-dll --target $t)
-          done
-          cargo build -q --release
+          rustup target add i686-pc-windows-msvc
+          (cd shirusu && cargo build -q --release -p shirusu-cli -p shirusu-agent-dll --target i686-pc-windows-msvc)
       - uses: actions/download-artifact@v8.0.2
         with:
-          name: exe
+          name: paired-exe
           path: exe
-      - name: Record
+      - name: Compare runs on one machine
         shell: bash
         run: |
-          mkdir -p rec new
-          rev=$(cat shirusu.rev)
-          for e in ${{ needs.build.outputs.stale }}; do
-            n=${e#kikizake_}; s=${n%-*}; a=${n##*-}
-            t=$([ "$a" = 32 ] && echo i686 || echo x86_64)-pc-windows-msvc
-            bin=shirusu/target/$t/release
-            st=0; timeout 600 "./exe/$e.exe" > "rec/$n.out" 2>/dev/null || st=$?
-            t0=$SECONDS
-            st2=0; timeout 1800 "$bin/shirusu.exe" capture --dll "$bin/shirusu_agent_dll.dll" --mode full --order=global --output "rec/$n.trace" -- "./exe/$e.exe" > "rec/$n.capture.txt" 2>&1 || st2=$?
-            "$bin/shirusu.exe" export "rec/$n.trace" --format jsonl --output "rec/$n.jsonl" || true
-            repeats=()
-            src=$(python runner/golden.py src "$n")
-            if [[ "$s" == blend || "$s" == gdi || "$s" == pixel ]]; then
-              # An 8-bpp DIB's palette indices can vary between plain runs.
-              # Keep the repeats with the trace; require a complete case match.
-              for i in {1..8}; do
-                timeout 600 "./exe/$e.exe" > "rec/$n.repeat-$i.out"
-                repeats+=("rec/$n.repeat-$i.out")
-              done
-              if [[ -f "golden/$n/src" && "$(cat "golden/$n/src")" == "$src" ]]; then
-                repeats+=("golden/$n/stdout.txt")
-              fi
-            fi
-            ./target/release/kikizake.exe calls import "$n" "cases/$s.txt" "rec/$n.jsonl" "rec/$n.out" "$src" "$rev" "${repeats[@]}" > "new/$n.txt"
-            echo "$n: exit $st, capture exit $st2 in $((SECONDS - t0)) s, $(head -1 "new/$n.txt" 2>/dev/null)"
-            tail -3 "rec/$n.capture.txt"
-          done
-          ./target/release/kikizake.exe calls check new || true
-      - uses: actions/upload-artifact@v7.0.2
-        if: always()
-        with:
-          name: calls
-          path: new
-          retention-days: 30
-      - uses: actions/upload-artifact@v7.0.2
-        if: always()
-        with:
-          name: recordings
-          path: rec
-          retention-days: 7
-
-  commit:
-    needs: windows
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v7.0.1
-      - uses: actions/download-artifact@v8.0.2
-        with:
-          name: calls
-          path: new
-      # (each recording goes onto the newest main only if its sources there are still the same)
-      - name: Commit the recordings
-        run: |
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          M=$RUNNER_TEMP/main
-          for i in 1 2 3 4 5 6; do
-            git fetch -q origin main
-            git worktree remove --force "$M" 2>/dev/null || true
-            git worktree add -q --detach "$M" FETCH_HEAD
-            took=
-            mkdir -p "$M/calls"
-            for f in new/*.txt; do
-              n=$(basename "$f" .txt)
-              if head -1 "$f" | grep -q " src $(python3 "$M/runner/golden.py" src "$n") shirusu $(cat "$M/shirusu.rev") "; then
-                cp "$f" "$M/calls/$n.txt"; took="$took $n"
-              else
-                echo "$n: its sources changed on main since ${GITHUB_SHA::7}, left for a later run"
-              fi
+          mkdir -p rec
+          bin=shirusu/target/i686-pc-windows-msvc/release
+          for label in candidate baseline; do
+            shasum -a 256 "exe/$label.exe" > "rec/$label.sha256"
+            mkdir -p "run-$label"
+            cp "exe/$label.exe" "run-$label/kikizake_blend-32.exe"
+            for i in 1 2 3 4; do
+              timeout 180 "./run-$label/kikizake_blend-32.exe" > "rec/$label.plain-$i.out"
             done
-            git -C "$M" add calls
-            if git -C "$M" diff --cached --quiet; then echo "no change"; exit 0; fi
-            # (recordings that cargo test would fail on stay out of main: main's tests stay green
-            # for everyone, and this run fails with the problems)
-            if ! (cd "$M" && cargo run -q --release -- calls check calls > "$RUNNER_TEMP/check.txt"); then
-              grep -v '^failed call' "$RUNNER_TEMP/check.txt" | head -200
-              exit 1
-            fi
-            tail -1 "$RUNNER_TEMP/check.txt"
-            git -C "$M" commit -qm "calls: shirusu's recordings of${took} on Windows (${GITHUB_SHA::7})"
-            git -C "$M" push -q origin HEAD:main && exit 0
-            sleep $((i * 5))
+            for i in 1 2; do
+              timeout 240 "$bin/shirusu.exe" capture --dll "$bin/shirusu_agent_dll.dll" --mode full --order=global --output "rec/$label.$i.trace" -- "./run-$label/kikizake_blend-32.exe" > "rec/$label.trace-$i.out" 2>&1
+            done
           done
-          exit 1
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: paired-blend
+          path: |
+            rec/*.out
+            rec/*.sha256
