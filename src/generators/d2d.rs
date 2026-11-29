@@ -1298,6 +1298,61 @@ d2xform {identity}
 end");
         }
     }
+    let below_overflow = "0xdf800000 0xdeffffff 5.25 0x5effffff";
+    let at_overflow = "0xdf800000 0xdf000000 5.25 0x5f000000";
+    let above_overflow = "0xdf800000 0xdf000001 5.25 0x5f000001";
+    let axis_rect = "d2rect 0 0xdf800000 0xdf000000 5.25 0x5f000000\n";
+    let narrow_rect = "d2rect 0 0xdf7fffff 0xdf000000 4.75 0x5f000000\n";
+    let four_edges = "d2path 0 alt m 0xdf800000 0xdf000000 5.25 0xdf000000 5.25 0x5f000000 0xdf800000 0x5f000000 0xdf800000 0xdf000000 z\n";
+    let empty_clip = "d2clip 6.125 1.375 7.125 6.875 aliased\n";
+    for (name, limits, matrix, opacity, geometry, parent, paint) in [
+        ("below-overflow", below_overflow, identity, "1", "", "", partial_fill),
+        ("at-overflow", at_overflow, identity, "1", "", "", partial_fill),
+        ("above-overflow", above_overflow, identity, "0.625", "", outer, partial_fill),
+        ("above-opacity-zero", above_overflow, identity, "0", "", "", full_fill),
+        ("above-empty-paint", above_overflow, identity, "0.625", "", "", ""),
+        ("above-disjoint-clip", above_overflow, identity, "0.625", "", empty_clip, full_fill),
+        ("reflected", "1.625 0xdf000000 0x5f800000 0x5f000000", "-1 0 0 1 8 0", "0.5", "", outer, partial_fill),
+        ("rotated", "0xdf000000 0xdf800000 0x5f000000 5.25", "0 1 -1 0 8 0", "0.625", "", "", partial_fill),
+        ("scaled-below", above_overflow, "0.25 0 0 0.625 1.125 0.25", "1", "", "", full_fill),
+        ("rect-mask", at_overflow, identity, "0.625", axis_rect, outer, partial_fill),
+        ("rect-mask-narrow", at_overflow, identity, "1", narrow_rect, "", partial_fill),
+        ("path-mask", at_overflow, identity, "0.625", four_edges, "", ""),
+        ("scan-guard-rasterizer", "-1.9e19 -1e20 1e30 1e30", shear, "0", "", "", ""),
+        ("scan-guard-painted", "-1.9e19 -1e20 1e30 1e30", shear, "0.625", "", "", partial_fill),
+        ("scan-guard-copy", "-1.8223335715612724e30 -6.951011656636723e33 2.4982054627973114e30 6.198205211103514e19", "0.5 -0.5 0.5 0.5 0.125 0", "0.625", "", "", partial_fill),
+    ] {
+        let mask = if geometry.is_empty() { "" } else { " 0" };
+        for phase in ["open", "popped"] {
+            let pop_layer = if phase == "popped" { "d2poplayer\n" } else { "" };
+            let pop_parent = if phase == "popped" && !parent.is_empty() { "d2unclip\n" } else { "" };
+            writeln!(s, "case layer-finite-{name}-{phase}
+d2target 8 8
+d2clear 19 55 87 201
+{parent}{geometry}d2xform {matrix}
+d2layer {limits} {opacity}{mask}
+d2xform {identity}
+{paint}{pop_layer}{pop_parent}d2read
+end");
+        }
+    }
+    for (name, rect, matrix) in [
+        ("preserve-contour", ["-3.0964661298028205e30", "-3.9651301060803554e30", "9.18635766443676e32", "1.8144642483884173e27"], "1 0.25 0 1 0.125 -0.75"),
+        ("drop-contours", ["-1.8223335715612724e30", "-6.951011656636723e33", "2.4982054627973114e30", "6.198205211103514e19"], "0.5 -0.5 0.5 0.5 0.125 0"),
+    ] {
+        let [left, top, right, bottom] = rect;
+        for aa in ["aliased", "per"] {
+            writeln!(s, "case layer-finite-fill-{name}-{aa}
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m {left} {top} {right} {top} {right} {bottom} {left} {bottom} z m 1 1 5 1 5 5 1 5 z
+d2xform {matrix}
+d2aa {aa}
+d2fillg 0 251 129 73 217
+d2read
+end");
+        }
+    }
     for (name, extent, points, matrix) in [
         ("scan-half", "8388608", "-8388608 -8388608 4.25 -8388608 4.25 8388608 -8388608 8388608", identity),
         ("scan-slope", "8388608", "-1 0.25 8388608 8388608 8388608 -8388608 -1 -8388608", identity),

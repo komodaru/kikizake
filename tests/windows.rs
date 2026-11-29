@@ -136,6 +136,9 @@ fn models_match_windows() {
                 let infinite_layer = |name: &str| name.starts_with("layer-infinite-");
                 assert_eq!(expected.cases.iter().filter(|(name, _)| infinite_layer(name)).count(),
                     30, "{s}-{arch}: bounded infinite layers and their replacement pixels");
+                let finite_layer = |name: &str| name.starts_with("layer-finite-");
+                assert_eq!(expected.cases.iter().filter(|(name, _)| finite_layer(name)).count(),
+                    34, "{s}-{arch}: finite rectangular layers and fixed rasterizer bounds");
                 let view_case = |name: &str| name.starts_with("layer-view-") || name.starts_with("clip-view-");
                 assert_eq!(expected.cases.iter().filter(|(name, _)| view_case(name)).count(),
                     20, "{s}-{arch}: raw layer and clip recordings");
@@ -145,7 +148,7 @@ fn models_match_windows() {
                 assert_eq!(expected.cases.iter().filter(|(name, _)| name.starts_with("curve-diagonal-replay-")).count(),
                     6, "{s}-{arch}: clipped diagonal replay recordings");
                 for (name, lines) in expected.cases.iter().filter(|(name, _)| {
-                    layer_case(name) || large_layer(name) || infinite_layer(name) || view_case(name) || strip_case(name) || name.starts_with("bitmap-src-") || name.starts_with("gradient-") || name.starts_with("workspace-")
+                    layer_case(name) || large_layer(name) || infinite_layer(name) || finite_layer(name) || view_case(name) || strip_case(name) || name.starts_with("bitmap-src-") || name.starts_with("gradient-") || name.starts_with("workspace-")
                         || name.starts_with("curve-diagonal-sink-") || name.starts_with("curve-diagonal-fill-")
                         || name.starts_with("curve-diagonal-replay-") || name.starts_with("aliased-grid-tie-")
                         || matches!(name.as_str(), "outline-coincident-inputs" | "outline-joined-hollow-inputs"

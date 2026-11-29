@@ -2643,6 +2643,8 @@ impl D2d {
                 let same_infinity = |a: f32, b: f32| a.is_infinite() && a.to_bits() == b.to_bits();
                 let empty_content = r.into_iter().any(f32::is_nan)
                     || (!unbounded && (same_infinity(r[0], r[2]) || same_infinity(r[1], r[3])));
+                let [a, b, c, d, _, _] = tg.st.m;
+                let axis_aligned = (b == 0.0 && c == 0.0) || (a == 0.0 && d == 0.0);
                 let (inside, surface) = match mask {
                     None if empty_content => (vec![0; tg.px.len()], [0.0; 4]),
                     None if unbounded => device_layer_bounds(tg, r),
@@ -2663,8 +2665,16 @@ impl D2d {
                         return layer_push(tg, inside, o, bounds);
                     }
                     None => {
+                        let corners = transformed_corners(&tg.st.m, r);
+                        let bounds = corner_bounds(corners);
+                        if corners.iter().all(|&(x, y)| x.is_finite() && y.is_finite())
+                            && (axis_aligned && layer_edge_overflow(bounds)
+                                || lost_layer_scanline(corners, tg.h as f32))
+                        {
+                            return layer_push(tg, None, o, bounds.map(f64::from));
+                        }
                         let (wind, ps) = fixed_polys(tg, &Geom::Rect(r), Frame::Antialiased, CurveClip::StrokeOrLayer)?;
-                        (samples16(tg, &ps, wind), corner_bounds(transformed_corners(&tg.st.m, r)).map(f64::from))
+                        (samples16(tg, &ps, wind), bounds.map(f64::from))
                     }
                     Some(g) => {
                         hit(clause::D2D_LAYER_MASK);
@@ -2727,28 +2737,42 @@ impl D2d {
                             let inside = samples16(tg, &ps, wind);
                             return layer_push(tg, Some(inside), o, mb.map(f64::from));
                         };
-                        let quad = transformed_corners(&m, r).map(|(x, y)| (f64::from(x), f64::from(y)));
+                        let quad = transformed_corners(&m, r);
+                        let mask_transform = mul(&m0, &m);
+                        if axis_aligned && quad.iter().all(|&(x, y)| x.is_finite() && y.is_finite())
+                            && let Some([ml, mt, mr, mb]) = straight_rectangle_bounds(&figs, &mask_transform)
+                        {
+                            // The content cut intersects the mask in its local coordinates.
+                            // A nonfinite f32 edge intersection prevents the layer allocation.
+                            let (_, _, local) = shape(&g);
+                            let mode = CurveClip::GeometryFill;
+                            let cut = strip_clip(strip_clip(local, 0, lo(r[0], r[2]), hi(r[0], r[2]), mode),
+                                1, lo(r[1], r[3]), hi(r[1], r[3]), mode);
+                            if curve_points(&cut).any(|(x, y)| !x.is_finite() || !y.is_finite()) {
+                                return layer_push(tg, Some(vec![0; tg.px.len()]), o, [0.0; 4]);
+                            }
+                            let [l, t, r, b] = corner_bounds(quad);
+                            let bounds = [l.max(ml), t.max(mt), r.min(mr), b.min(mb)];
+                            if bounds[0] < bounds[2] && bounds[1] < bounds[3] && layer_edge_overflow(bounds) {
+                                return layer_push(tg, None, o, bounds.map(f64::from));
+                            }
+                        }
+                        let quad = quad.map(|(x, y)| (f64::from(x), f64::from(y)));
                         let mut surface = [f64::INFINITY, f64::INFINITY, f64::NEG_INFINITY, f64::NEG_INFINITY];
-                        let limit = f64::from(FIXED_SCAN_LIMIT);
-                        let in_scan = |&(x, y): &(f64, f64)| x.abs() < limit && y.abs() < limit;
-                        let cut: Vec<_> = polys(&figs, &mul(&m0, &m)).iter()
+                        let cut: Vec<_> = polys(&figs, &mask_transform).iter()
                             .map(|p| clip_convex(p, &quad))
-                            .map(|p| {
+                            .filter_map(|p| {
                                 for &(x, y) in &p {
                                     surface = [surface[0].min(x), surface[1].min(y), surface[2].max(x), surface[3].max(y)];
                                 }
-                                if p.iter().all(in_scan) {
-                                    p
+                                if p.iter().all(in_fixed_scan) {
+                                    Some(p)
                                 } else {
                                     // Keep the backing rectangle from the content cut. Only
                                     // the geometry passed to the fixed scanner needs a guard.
-                                    let g = f64::from(SCAN_GUARD);
-                                    clip_convex(&p, &[(-g, -g), (g, -g), (g, g), (-g, g)])
+                                    clip_scan_guard(&p)
                                 }
                             }).filter(|p| p.len() >= 3).collect();
-                        if !cut.iter().flatten().all(in_scan) {
-                            return Err(Fail::Unmodeled(open::D2D_RT));
-                        }
                         let fixed: Vec<_> = cut.into_iter().map(|p| {
                             p.into_iter().map(|(x, y)| (Frame::Antialiased.snap(x), Frame::Antialiased.snap(y))).collect()
                         }).collect();
@@ -3413,6 +3437,34 @@ fn strip_clip(figs: Vec<Fig>, ax: usize, lo: f32, hi: f32, mode: CurveClip) -> V
     out
 }
 
+/// Recognize a rectangle stored as a single straight figure in device coordinates.
+fn straight_rectangle_bounds(figs: &[Figure], m: &M) -> Option<[f32; 4]> {
+    let [figure] = figs else { return None };
+    let points = match figure.pts.as_slice() {
+        [corners @ .., last] if corners.len() == 4 && corners.first() == Some(last) => corners,
+        points => points,
+    };
+    let &[a, b, c, d] = points else { return None };
+    let corners = [a, b, c, d].map(|(x, y)| apply(m, x, y));
+    if !corners.iter().all(|&(x, y)| x.is_finite() && y.is_finite()) {
+        return None;
+    }
+    let [l, t, r, b] = corner_bounds(corners);
+    let expected = [(l, t), (r, t), (r, b), (l, b)];
+    let axis_edge = |(x0, y0): P, (x1, y1): P| {
+        x0.partial_cmp(&x1) == Some(std::cmp::Ordering::Equal)
+            || y0.partial_cmp(&y1) == Some(std::cmp::Ordering::Equal)
+    };
+    (l < r && t < b && expected.iter().all(|p| corners.contains(p))
+        && corners.iter().zip(corners.iter().cycle().skip(1)).all(|(&a, &b)| axis_edge(a, b)))
+        .then_some([l, t, r, b])
+}
+
+/// The vertical edge setup of an axis-aligned layer can overflow before rasterization.
+fn layer_edge_overflow([l, t, r, b]: [f32; 4]) -> bool {
+    ((b - t) * l.abs().max(r.abs())).is_infinite()
+}
+
 /// When an axis spans the whole f32 range, unmasked content bounds are a device-space
 /// scissor. The pop covers all pixels in its outward-rounded rectangle.
 fn device_layer_bounds(tg: &Target, r: [f32; 4]) -> (Vec<u64>, [f64; 4]) {
@@ -3580,7 +3632,8 @@ enum CurveClip {
 fn fixed_polys(tg: &Target, g: &Geom, frame: Frame, mode: CurveClip) -> Res<(bool, Vec<Vec<(i64, i64)>>)> {
     hit(clause::D2D_FILL_FIXED);
     if let Some((wind, figs, m0)) = g.lines() {
-        let mut ps = polys(&figs, &mul(&m0, &tg.st.m));
+        let transform = mul(&m0, &tg.st.m);
+        let mut ps = polys(&figs, &transform);
         if ps.iter().flatten().any(|p| !(p.0.is_finite() && p.1.is_finite())) {
             return Err(Fail::Unmodeled(open::D2D_RT));
         }
@@ -3590,9 +3643,21 @@ fn fixed_polys(tg: &Target, g: &Geom, frame: Frame, mode: CurveClip) -> Res<(boo
             // the figure cut far outside the target first; where it is cut does not reach a
             // pixel)
             hit(clause::D2D_FILL_HUGE);
-            let g = f64::from(SCAN_GUARD);
-            let quad = [(-g, -g), (g, -g), (g, g), (-g, g)];
-            ps = ps.iter().map(|p| clip_convex(p, &quad)).filter(|p| p.len() >= 3).collect();
+            let mut clipped = Vec::new();
+            for (p, figure) in ps.iter().zip(&figs) {
+                if let Some(guarded) = clip_scan_guard(p) {
+                    if guarded.len() >= 3 {
+                        clipped.push(guarded);
+                    }
+                } else if negative_scan_overflow(
+                    figure.pts.iter().map(|&(x, y)| apply(&transform, x, y)), tg.h as f32,
+                ) {
+                    // A failed left edge cancels the fill, including other contours.
+                    clipped.clear();
+                    break;
+                }
+            }
+            ps = clipped;
         }
         // An attached geometry transform stores f32 vertices before the target's
         // half-pixel shift. Clipped polygons already have vertices in device space.
@@ -3794,6 +3859,34 @@ fn put_coverage(tg: &mut Target, cov: Vec<u32>, paint: &Paint, blend: Blend) {
 }
 
 /// Sutherland-Hodgman: a polygon cut to a convex quadrilateral (corners in either order)
+fn in_fixed_scan(&(x, y): &(f64, f64)) -> bool {
+    let limit = f64::from(FIXED_SCAN_LIMIT);
+    x.abs() < limit && y.abs() < limit
+}
+
+/// The scanner cannot use a contour if the guard cut leaves an out-of-range vertex.
+fn clip_scan_guard(p: &[(f64, f64)]) -> Option<Vec<(f64, f64)>> {
+    let g = f64::from(SCAN_GUARD);
+    let clipped = clip_convex(p, &[(-g, -g), (g, -g), (g, g), (-g, g)]);
+    clipped.iter().all(in_fixed_scan).then_some(clipped)
+}
+
+/// The signed intercept of a left edge that crosses the target can overflow in f32.
+fn negative_scan_overflow(points: impl Iterator<Item = P> + Clone, height: f32) -> bool {
+    points.clone().zip(points.clone().skip(1).chain(points.take(1))).any(|(a, b)| {
+        let ((x0, y0), (x1, y1)) = if a.1 < b.1 { (a, b) } else { (b, a) };
+        let intercept = x0 * y1 - x1 * y0;
+        y0 < y1 && y0 < height && y1 > 0.0 && intercept.is_infinite() && intercept.is_sign_negative()
+    })
+}
+
+fn lost_layer_scanline(corners: [P; 4], height: f32) -> bool {
+    let limit = FIXED_SCAN_LIMIT;
+    corners.iter().any(|&(x, y)| x.abs() > limit || y.abs() > limit)
+        && negative_scan_overflow(corners.into_iter(), height)
+        && clip_scan_guard(&corners.map(|(x, y)| (f64::from(x), f64::from(y)))).is_none()
+}
+
 fn clip_convex(p: &[(f64, f64)], q: &[(f64, f64); 4]) -> Vec<(f64, f64)> {
     let area: f64 = (0..4).map(|k| cross0(q[k], q[(k + 1) % 4])).sum();
     let mut out = p.to_vec();
