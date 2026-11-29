@@ -447,6 +447,8 @@ fn inset_region_inputs(each: &mut dyn FnMut(&[i64])) {
     each(&[0, 0, 0, 3, 0, 0, 0, 3, 3, 511]);
     each(&[0, 0, 5, 5, 33_084_991, 0, 0, 5, 5, 33_554_431]);
     each(&[0, 0, 5, 5, 20_441_820, 0, 0, 5, 5, 33_554_431]);
+    // A C-shaped component surrounds a ring's bounding box without enclosing its pixels.
+    each(&[0, 0, 7, 7, 558_594_095_792_383, 0, 0, 7, 7, 562_949_953_421_311]);
     // Three interior holes touching at two distinct vertices.
     each(&[-4, -3, 5, 5, 33_288_127, -4, -3, 5, 5, 33_554_431]);
     each(&[0, 0, 3, 2, 63, 1, 0, 3, 2, 63]);
@@ -1798,14 +1800,14 @@ pub static MIRRORS: &[Mirror] = &[
     Mirror {
         name: "gp.inset-region",
         lean: INSET,
-        domain: Domain::Sampled("all 3×3 pixel subsets and all pairs of 2×2 masks with offsets from −2 to 2 on each axis, plus empty and overlapping rectangles, nested islands, corner-touching holes, and 4,000 aligned or shifted mask pairs up to 7×7"),
+        domain: Domain::Sampled("all 3×3 pixel subsets and all pairs of 2×2 masks with offsets from −2 to 2 on each axis, plus empty and overlapping rectangles, nested islands, corner-touching holes, overlapping contour bounds, and 4,000 aligned or shifted mask pairs up to 7×7"),
         inputs: inset_region_inputs,
         model: |a| inset_region_model(a, crate::model::gpregion::inset_contours),
     },
     Mirror {
         name: "gp.inset-trace",
         lean: INSET_TRACE,
-        domain: Domain::Sampled("all 3×3 pixel subsets and all pairs of 2×2 masks with offsets from −2 to 2 on each axis, plus empty and overlapping rectangles, nested islands, corner-touching holes, and 4,000 aligned or shifted mask pairs up to 7×7"),
+        domain: Domain::Sampled("all 3×3 pixel subsets and all pairs of 2×2 masks with offsets from −2 to 2 on each axis, plus empty and overlapping rectangles, nested islands, corner-touching holes, overlapping contour bounds, and 4,000 aligned or shifted mask pairs up to 7×7"),
         inputs: inset_region_inputs,
         model: |a| inset_region_model(a, crate::model::gpregion::trace_inset_contours),
     },

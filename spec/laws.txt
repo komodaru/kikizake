@@ -614,6 +614,8 @@ spec/lean/Kikizake/GdiPlus/InsetTrace.lean::intersection_boundary_traces lean GP
 spec/lean/Kikizake/GdiPlus/InsetRoute.lean::contour_walk_crossings lean GP.PEN.INSET.REGION
 spec/lean/Kikizake/GdiPlus/InsetRoute.lean::intersection_contours_preserve_crossings lean GP.PEN.INSET.REGION
 spec/lean/Kikizake/GdiPlus/InsetRoute.lean::intersection_contours_recover_pixels lean GP.PEN.INSET.REGION
+spec/lean/Kikizake/GdiPlus/Inset.lean::full_scan_rectangle lean GP.PEN.INSET.REGION
+spec/lean/Kikizake/GdiPlus/InsetRoute.lean::inset_region_alternate_recovers_pixels lean GP.PEN.INSET.REGION
 spec/lean/Kikizake/GdiPlus/InsetRoute.lean::open_dashed_figures_keep_the_centered_route lean GP.PEN.INSET.DASHED
 spec/lean/Kikizake/GdiPlus/InsetRoute.lean::flat_dashed_square lean GP.PEN.INSET.DASHED
 spec/lean/Kikizake/GdiPlus/InsetRoute.lean::round_dashed_square lean GP.PEN.INSET.DASHED

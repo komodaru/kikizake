@@ -1014,6 +1014,7 @@ pub fn gdipluspath() -> String {
     writeln!(s, "case pathwiden-zero-round-input\ngppen 0 0xff000000 2 cap 2 2 0\ngppath 0 0\ngpadd 0 lines 2 1 -0 1 3\ngpwiden 0 0 - 0.25\ngppathinfo 0\nend");
     writeln!(s, "case pathwiden-zero-triangle\ngppen 0 0xff000000 2 cap 3 3 0\ngppath 0 0\ngpadd 0 lines 2 1 0 1 3\ngpwiden 0 0 - 0.25\ngppathinfo 0\nend");
     writeln!(s, "case pathinset-region-island-origin\ngppen 0 0xff000000 2 align 1\ngppath 0 0\ngpadd 0 rect 0 0 3 3\ngpadd 0 start\ngpadd 0 lines 4 1 0 2 0 2 1 1 1\ngpadd 0 start\ngpadd 0 lines 4 0 1 1 1 1 2 0 2\ngpadd 0 start\ngpadd 0 lines 4 2 2 3 2 3 3 2 3\ngpwiden 0 0 - 0.25\ngppathinfo 0\nend");
+    writeln!(s, "case pathinset-region-overlapping-bounds\ngppen 0 0xff000000 8 align 1\ngppath 0 0\ngpadd 0 rect 0 0 7 7\ngpadd 0 rect 1 1 6 1\ngpadd 0 rect 1 2 1 3\ngpadd 0 rect 5 2 2 3\ngpadd 0 rect 3 3 1 1\ngpadd 0 rect 1 5 6 1\ngpwiden 0 0 - 0.25\ngppathinfo 0\nend");
     for (cap, kind) in [(17, "square"), (18, "round"), (19, "diamond"), (20, "arrow")] {
         for (name, style, start, end, dash_cap, path, matrix) in [
             ("solid", "", cap, 0, 0, "gpadd 0 line 0 0 14 0", "0x3f800000 0 0 0x3f800000 0x40400000 0xc0000000"),

@@ -296,12 +296,12 @@ theorem split_touching_step (corners : List Cell) :
       · intro n
         simp [splitTouchingHoles, area, chosen]
 
-private def contourBounds (corners : List Cell) : Cell × Cell :=
+def contourBounds (corners : List Cell) : Cell × Cell :=
   let first := corners.head?.getD (0, 0)
   corners.foldl (fun (lo, hi) (x, y) =>
     ((min lo.1 x, min lo.2 y), (max hi.1 x, max hi.2 y))) (first, first)
 
-private def oddDepth (own : Cell × Cell) (bounds : List (Cell × Cell)) : Bool :=
+def oddDepth (own : Cell × Cell) (bounds : List (Cell × Cell)) : Bool :=
   let ((left, top), (right, bottom)) := own
   let count := (bounds.filter fun other =>
     let ((x0, y0), (x1, y1)) := other
@@ -326,20 +326,35 @@ def insertByTopLeft (path : List Cell) : List (List Cell) → List (List Cell)
     if before (rowKey path) (rowKey head) then path :: head :: tail
     else head :: insertByTopLeft path tail
 
+/-- Finish the traced contours in the order used by RegionToPath. -/
+def finishContours (paths : List (List Cell)) : List (List Cell) :=
+  let paths := paths.flatMap fun p => splitTouchingHoles p.length p
+  let paths := paths.foldl (fun acc path => insertByTopLeft path acc) []
+  let bounds := paths.map contourBounds
+  (paths.zip bounds).map fun (p, own) => outline p (oddDepth own bounds)
+
+/-- Bounds of a nonempty row-ordered pixel list. -/
+def scanBounds (first : Cell) (rest : List Cell) : Cell × Cell :=
+  let (x0, x1) := rest.foldl (fun (lo, hi) p => (min lo p.1, max hi p.1)) (first.1, first.1)
+  ((x0, first.2), (x1, (rest.getLast?.getD first).2))
+
+def rectangleArea (bounds : Cell × Cell) : Int :=
+  (bounds.2.1 - bounds.1.1 + 1) * (bounds.2.2 - bounds.1.2 + 1)
+
+def rectangleCorners (bounds : Cell × Cell) : List Cell :=
+  let ((x0, y0), (x1, y1)) := bounds
+  [(x0, y0), (x1 + 1, y0), (x1 + 1, y1 + 1), (x0, y1 + 1)]
+
 def toPath (cells : List Cell) : Option (List (List Cell)) :=
   match cells with
   | [] => some [List.replicate 4 (0, 0)]
   | first :: rest => do
-    let (x0, x1) := rest.foldl (fun (lo, hi) p => (min lo p.1, max hi p.1)) (first.1, first.1)
-    let (y0, y1) := (first.2, (rest.getLast?.getD first).2)
-    if (x1 - x0 + 1) * (y1 - y0 + 1) == cells.length then
-      return [[(x0, y0), (x1 + 1, y0), (x1 + 1, y1 + 1), (x0, y1 + 1)]]
+    let bounds := scanBounds first rest
+    if rectangleArea bounds == cells.length then
+      return [rectangleCorners bounds]
     let edges := boundary cells
     let paths ← loops edges.length edges
-    let paths := paths.flatMap fun p => splitTouchingHoles p.length p
-    let paths := paths.foldl (fun acc path => insertByTopLeft path acc) []
-    let bounds := paths.map contourBounds
-    pure ((paths.zip bounds).map fun (p, own) => outline p (oddDepth own bounds))
+    return finishContours paths
 
 def insetRegion (own whole : Mask) : Option (List (List Cell)) :=
   toPath (intersection own whole)
@@ -397,5 +412,147 @@ def mirrors : List Mirror := [
       pure (figures.flatMap fun pts => [Int.ofNat pts.length] ++ pts.flatMap fun (x, y) => [x, y])
     | _ => none⟩
 ]
+
+abbrev inRectangle (bounds : Cell × Cell) (p : Cell) : Prop :=
+  bounds.1.1 ≤ p.1 ∧ p.1 ≤ bounds.2.1 ∧ bounds.1.2 ≤ p.2 ∧ p.2 ≤ bounds.2.2
+
+private theorem mask_cells_row_order (mask : Mask) :
+    mask.cells.Pairwise (fun p q => p.2 ≤ q.2) := by
+  rw [Mask.cells, List.pairwise_flatMap]
+  constructor
+  · intro y _
+    apply List.Pairwise.filterMap _ _ List.pairwise_le_range
+    intro x x' _ p hp q hq
+    split at hp <;> split at hq <;> simp_all
+    subst p q
+    exact Int.le_refl _
+  · apply List.Pairwise.imp _ List.pairwise_le_range
+    intro y y' le p hp q hq
+    obtain ⟨x, _, atP⟩ := List.mem_filterMap.mp hp
+    obtain ⟨x', _, atQ⟩ := List.mem_filterMap.mp hq
+    split at atP <;> split at atQ <;> simp_all
+    subst p q
+    omega
+
+private theorem column_extrema (cells : List Cell) (lo hi : Int) :
+    let columns := cells.foldl (fun (a, b) p => (min a p.1, max b p.1)) (lo, hi)
+    columns.1 ≤ lo ∧ hi ≤ columns.2 ∧ ∀ p ∈ cells, columns.1 ≤ p.1 ∧ p.1 ≤ columns.2 := by
+  induction cells generalizing lo hi with
+  | nil => simp
+  | cons head tail ih =>
+    simp only [List.foldl_cons]
+    obtain ⟨hlo, hhi, contains⟩ := ih (min lo head.1) (max hi head.1)
+    exact ⟨Int.le_trans hlo (Int.min_le_left _ _), Int.le_trans (Int.le_max_left _ _) hhi,
+      fun p mem => by
+        rcases List.mem_cons.mp mem with same | later
+        · subst p
+          exact ⟨Int.le_trans hlo (Int.min_le_right _ _), Int.le_trans (Int.le_max_right _ _) hhi⟩
+        · exact contains p later⟩
+
+private theorem row_extrema (first : Cell) (rest : List Cell)
+    (ordered : (first :: rest).Pairwise (fun p q => p.2 ≤ q.2))
+    (p : Cell) (mem : p ∈ first :: rest) :
+    first.2 ≤ p.2 ∧ p.2 ≤ (rest.getLast?.getD first).2 := by
+  induction rest generalizing first with
+  | nil =>
+    have eq : p = first := by simpa using mem
+    subst p
+    simp
+  | cons next tail ih =>
+    obtain ⟨before, after⟩ := List.pairwise_cons.mp ordered
+    rw [List.getLast?_cons, Option.getD_some]
+    rcases List.mem_cons.mp mem with here | later
+    · subst p
+      have lastMem : (tail.getLast?.getD next) ∈ next :: tail := by
+        simpa using (List.getLastD_mem_cons (l := tail) (a := next))
+      exact ⟨Int.le_refl _, before _ lastMem⟩
+    · exact ⟨before p later, (ih next after later).2⟩
+
+private theorem scan_bounds_contains (first : Cell) (rest : List Cell)
+    (ordered : (first :: rest).Pairwise (fun p q => p.2 ≤ q.2))
+    (p : Cell) (mem : p ∈ first :: rest) :
+    inRectangle (scanBounds first rest) p := by
+  obtain ⟨firstLo, firstHi, cols⟩ := column_extrema rest first.1 first.1
+  obtain ⟨rowLo, rowHi⟩ := row_extrema first rest ordered p mem
+  have column :
+      let extent := rest.foldl (fun (lo, hi) q => (min lo q.1, max hi q.1)) (first.1, first.1)
+      extent.1 ≤ p.1 ∧ p.1 ≤ extent.2 := by
+    rcases List.mem_cons.mp mem with here | later
+    · subst p
+      exact ⟨firstLo, firstHi⟩
+    · exact cols p later
+  unfold scanBounds inRectangle
+  split
+  simp_all
+
+private def rectangleCells (bounds : Cell × Cell) : List Cell :=
+  let ((x0, y0), (x1, y1)) := bounds
+  (List.range (y1 - y0 + 1).toNat).flatMap fun (b : Nat) =>
+    (List.range (x1 - x0 + 1).toNat).map fun (a : Nat) => (x0 + a, y0 + b)
+
+private theorem rectangle_cells_membership (bounds : Cell × Cell) (p : Cell) :
+    p ∈ rectangleCells bounds ↔ inRectangle bounds p := by
+  rcases bounds with ⟨⟨x0, y0⟩, ⟨x1, y1⟩⟩
+  rcases p with ⟨x, y⟩
+  simp only [rectangleCells, inRectangle, List.mem_flatMap, List.mem_map, List.mem_range, Prod.mk.injEq]
+  constructor
+  · rintro ⟨b, hb, a, ha, hax, hby⟩
+    omega
+  · rintro ⟨hx0, hx1, hy0, hy1⟩
+    exact ⟨(y - y0).toNat, by omega, (x - x0).toNat, by omega, by omega, by omega⟩
+
+private theorem constant_lengths (rows : List Nat) (f : Nat → List Cell) (n : Nat)
+    (same : ∀ b, (f b).length = n) : (rows.flatMap f).length = rows.length * n := by
+  induction rows with
+  | nil => simp
+  | cons head tail ih =>
+    simp [same, ih, Nat.add_mul, Nat.add_comm]
+
+private theorem rectangle_cells_length (bounds : Cell × Cell)
+    (xOrder : bounds.1.1 ≤ bounds.2.1) (yOrder : bounds.1.2 ≤ bounds.2.2) :
+    ((rectangleCells bounds).length : Int) = rectangleArea bounds := by
+  rcases bounds with ⟨⟨x0, y0⟩, ⟨x1, y1⟩⟩
+  change x0 ≤ x1 at xOrder
+  change y0 ≤ y1 at yOrder
+  unfold rectangleCells rectangleArea
+  dsimp only
+  rw [constant_lengths _ _ (x1 - x0 + 1).toNat (by simp)]
+  simp only [List.length_range, Int.natCast_mul]
+  rw [Int.toNat_of_nonneg (by omega : 0 ≤ y1 - y0 + 1),
+    Int.toNat_of_nonneg (by omega : 0 ≤ x1 - x0 + 1), Int.mul_comm]
+
+/-- A row-ordered mask fills its scan rectangle when their sizes agree. -/
+theorem full_scan_rectangle (own whole : Mask) (first : Cell) (rest : List Cell)
+    (nonempty : intersection own whole = first :: rest)
+    (full : rectangleArea (scanBounds first rest) = ((first :: rest).length : Int)) (p : Cell) :
+    p ∈ intersection own whole ↔ inRectangle (scanBounds first rest) p := by
+  have ordered : (first :: rest).Pairwise (fun a b => a.2 ≤ b.2) := by
+    rw [← nonempty]
+    exact (mask_cells_row_order own).filter _
+  have firstBounds := scan_bounds_contains first rest ordered first (by simp)
+  have inside : ∀ q ∈ first :: rest, inRectangle (scanBounds first rest) q :=
+    scan_bounds_contains first rest ordered
+  let rectangle := rectangleCells (scanBounds first rest)
+  have sameLength : rectangle.length = (first :: rest).length := by
+    dsimp [rectangle]
+    have size := rectangle_cells_length (scanBounds first rest)
+      (Int.le_trans firstBounds.1 firstBounds.2.1) (Int.le_trans firstBounds.2.2.1 firstBounds.2.2.2)
+    rw [full] at size
+    exact Int.ofNat_inj.mp size
+  rw [nonempty]
+  refine ⟨inside p, fun covers => ?_⟩
+  apply Classical.byContradiction
+  intro missing
+  have distinct : (first :: rest).Nodup := nonempty ▸ intersection_nodup own whole
+  have longer : (p :: first :: rest).Nodup := List.nodup_cons.mpr ⟨missing, distinct⟩
+  have included : p :: first :: rest ⊆ rectangle := by
+    intro q mem
+    apply (rectangle_cells_membership (scanBounds first rest) q).mpr
+    rcases List.mem_cons.mp mem with eq | member
+    · exact eq ▸ covers
+    · exact inside q member
+  have le := longer.length_le_of_subset included
+  simp only [List.length_cons] at le sameLength
+  omega
 
 end Kikizake.GdiPlus.Inset
