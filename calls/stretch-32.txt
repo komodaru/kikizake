@@ -1,4 +1,4 @@
-kikizake calls stretch-32 cases 458b905a6e6da004 src 1318549550e158e919e86b7e79d9694db7d9478aadead2fa5c2a9d91811abbe0 shirusu ee0452b4e404443ad956f9cafd9f4f5be1912b2b stdout truncated events 129992 other 0
+kikizake calls stretch-32 cases 458b905a6e6da004 src 8485d39861ccb964a3b2ae697eb7eaf3b9fb793a7283d735ad38977bbcad848e shirusu ee0452b4e404443ad956f9cafd9f4f5be1912b2b stdout truncated events 129992 other 0
 case scale-x
 out truncated
 CreateCompatibleDC(h0) = h1

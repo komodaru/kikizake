@@ -10,3 +10,21 @@ convert-8-from-16    golden 9273ee.., runs 9200ee.. and 9256ee.. (x86-64); golde
 convert-8-from-24    golden ..c34351, run ..c30051 (x86-64)
 convert-8-from-32    under shirusu 00 -> 06 twice (x86-64)
 convert-8-from-16565 golden 370ba7050000c9, run 370ba705c000c9, under shirusu 370ba705ae00c9 (x86, row 0 x 4)
+
+# GDI gradient and dither output varied between uninstrumented executions of the same
+# x86 executor on windows-2025 (shirusu run 46286025721). The digests identify the
+# complete plain case output with LF newlines, starting after the case header.
+gradrect8-0-8    blend-32 plain 507f9f45a526, plain repeat 2 d34da153cddb
+gradrect8-0-12    blend-32 plain a7ccf88b6813, plain repeat 1 1374c6692978
+gradrect8-1-8    blend-32 plain 6f8e5a093bf3, plain repeat 1 1607162a56fa
+gradrect8-1-9    blend-32 plain 56c235537808, plain repeat 1 d4d2310eeb5e
+gradrect8-1-10    blend-32 plain db928fa95822, plain repeat 1 8573436ceff0
+gradtri-fmt-3    blend-32 plain 7b44cb260c96, plain repeat 1 8ec61aff5709
+gradtri-fmt-16    blend-32 plain 4560cb18b9c1, plain repeat 1 fc7d05e09c2b
+gradtri-fmt-22    blend-32 plain cae37ce601bf, plain repeat 1 5993b253d309
+gradtri-fmt-28    blend-32 plain fe422e921c3d, plain repeat 1 20db4a387c14
+gradrect-dither-8-r0    blend-32 plain fe8aedeb9d15, plain repeat 1 a2c0a797ebd6
+gradrect-dither-8-r1    blend-32 plain 6b2b8a25bfd3, plain repeat 1 35a336766c53
+gradrect-dither-8-r2    blend-32 plain 42d1d71cfcc9, plain repeat 1 d226028f59ec
+gradrect-dither-4-r3    blend-32 plain bcffb33c1566, plain repeat 1 c4f926acd245
+gradht-22    blend-32 plain 5be5763df029, plain repeat 1 4b29158a21b9
