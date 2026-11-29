@@ -173,6 +173,36 @@ proptest! {
         }
     }
 
+    /// The clipped RGB walk stays inside the target for both vertex orders, including
+    /// the Windows LONG limits at the public sixteenth-pixel vertex inputs.
+    #[test]
+    fn clipped_rgb_walk_stays_in_target(
+        v in prop::array::uniform6(prop_oneof![12 => -640i32..=960, 1 => Just(i32::MIN), 1 => Just(i32::MAX)]),
+        c in prop::array::uniform3(any::<u32>()),
+        gouraud in any::<bool>(),
+        w in 1i64..=20,
+        h in 1i64..=20,
+    ) {
+        use kikizake::model::d3dim::{raster, Clip, Vert, Walker};
+        let vert = |i: usize| Vert {
+            x: v[2 * i] as f32 / 16.0,
+            y: v[2 * i + 1] as f32 / 16.0,
+            c: c[i].to_le_bytes(),
+        };
+        let clip = Clip { l: 0, t: 0, r: w, b: h };
+        for order in [[0, 1, 2], [0, 2, 1]] {
+            let r = raster(order.map(vert), clip, gouraud)
+                .map_err(|err| TestCaseError::fail(format!("{v:?} {w}x{h} {order:?}: {err:?}")))?;
+            if let Some(r) = r {
+                let right = if r.walker == Walker::Clip { w - 1 } else { w };
+                for q in &r.px {
+                    prop_assert!((0..=right).contains(&q.x) && (0..h).contains(&q.y),
+                        "{v:?} {w}x{h} {order:?}: ({}, {})", q.x, q.y);
+                }
+            }
+        }
+    }
+
     /// the software rasterizers' Gouraud spans (crate::model::d3dim, D3D7.GOURAUD): each pixel's
     /// 8.8 colour, inside or across the target, lies within the f32 error and the truncated
     /// per-pixel step of the exact colour plane at that pixel (a level and an eighth, plus the

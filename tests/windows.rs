@@ -19,15 +19,30 @@ fn case_files_are_what_the_generators_make() {
 }
 
 /// These x86 spill cases have the same complete case with either native exit
-/// outcome (golden revisions 851a5b61 and 4b55dbc9, and Windows run 46270426399).
+/// outcome (golden revisions 851a5b61 and 4b55dbc9, and Windows runs
+/// 46270426399, 46285977582 and 46287673418).
 fn alternate_spill_exit(suite: &str, arch: u32, status: i64, modeled: &case::Output, recorded: &case::Output) -> bool {
     arch == 32
-        && matches!(suite, "d3d7spill0" | "d3d7spill3" | "d3d7spill4")
+        && matches!(suite, "d3d7spill0" | "d3d7spill2" | "d3d7spill3" | "d3d7spill4")
         && matches!(status, 0 | 139)
         && recorded.done == (status == 0)
         && modeled.cases.len() == 1
         && modeled.cases == recorded.cases
         && modeled.head == recorded.head
+}
+
+#[test]
+fn alternate_d3d7spill2_exit_requires_the_complete_dump() {
+    let native = include_str!("../golden/d3d7spill2-32/stdout.txt");
+    let modeled = case::parse_output(native);
+    let mut recorded = case::parse_output(native);
+    recorded.done = false;
+    assert!(alternate_spill_exit("d3d7spill2", 32, 139, &modeled, &recorded));
+    assert!(!alternate_spill_exit("d3d7spill2", 64, 139, &modeled, &recorded));
+    assert!(!alternate_spill_exit("d3d7spill2", 32, 0, &modeled, &recorded));
+    let (_, dump) = recorded.cases.first_mut().expect("one recorded spill case");
+    dump.pop().expect("the recorded dump has output");
+    assert!(!alternate_spill_exit("d3d7spill2", 32, 139, &modeled, &recorded));
 }
 
 #[test]
