@@ -2742,6 +2742,11 @@ impl D2d {
                     return Ok(());
                 }
                 let args = (8..at).map(|k| f(op, k)).collect::<Res<Vec<_>>>()?;
+                if tg.st.m.iter().any(|v| !v.is_finite()) {
+                    hit(clause::D2D_GRAD);
+                    if !lin { hit(clause::D2D_GRAD_RADIAL); }
+                    return Ok(());
+                }
                 let [a, b, c, d, x, y] = tg.st.m.map(f64::from);
                 if a * d - b * c == 0.0 && x.is_finite() && y.is_finite()
                     && args.iter().all(|v| v.is_finite())
@@ -3163,6 +3168,10 @@ fn fill(tg: &mut Target, g: &Geom, paint: &Paint) -> Res<()> {
 }
 
 fn fill_with(tg: &mut Target, g: &Geom, paint: &Paint, blend: Blend) -> Res<()> {
+    if matches!((g, paint), (Geom::Rect(_), Paint::Solid(_))) && tg.st.m.iter().any(|v| !v.is_finite()) {
+        hit(clause::D2D_FILL_RECT);
+        return Ok(());
+    }
     let frame = match tg.st.aa {
         Antialias::Aliased if blend == Blend::Warp => Frame::AliasedWarp,
         Antialias::Aliased => Frame::Aliased,

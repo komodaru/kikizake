@@ -1255,6 +1255,34 @@ end");
             }
         }
     }
+    for index in 0..6 {
+        for (name, bits) in [("nan", "0x7fc00000"), ("inf", "0x7f800000"), ("neg-inf", "0xff800000")] {
+            let mut m = ["1", "0", "0", "1", "0", "0"];
+            if let Some(v) = m.get_mut(index) {
+                *v = bits;
+            }
+            let m = m.join(" ");
+            for (paint, draw) in [
+                ("solid", "d2fill -2 -2 4 4 130 150 170 255"),
+                ("lin", "d2grad -2 -2 4 4 lin 22 clamp 0 0 6 0 2 0 191 21 71 255 1 96 52 228 212"),
+                ("rad", "d2grad -2 -2 4 4 rad 22 clamp 2 2 0.5 0.25 3 1.5 2 0 191 21 71 255 1 96 52 228 212"),
+            ] {
+                for aa in ["aliased", "per"] {
+                    writeln!(s, "case nonfinite-target-{index}-{name}-{paint}-{aa}
+d2target 4 4
+d2clear 19 55 87 201
+d2aa {aa}
+d2xform {m}
+{draw}
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 2 2 200 20 130 255
+d2read
+end");
+                }
+            }
+        }
+    }
     s
 }
 
