@@ -12829,3 +12829,129 @@ device11
 sampler 0x15 1 1 1 0 1 1 0 0 0 0 0 0x7f7fffff
 sampler 0x15 1 1 1 0 1 1 0 0 0 0 0x80000000 0x7f7fffff
 end
+case signed-zero-raster-4-positive
+device11
+raster 3 3 0 0 0 0 1
+raster 3 3 0 0 0x80000000 0 1
+raster 3 3 0 0 0 0 1
+raster 3 3 0 0 0x80000000 0 1
+end
+case signed-zero-raster-4-negative
+device11
+raster 3 3 0 0 0x80000000 0 1
+raster 3 3 0 0 0 0 1
+raster 3 3 0 0 0x80000000 0 1
+raster 3 3 0 0 0 0 1
+end
+case signed-zero-raster-5-positive
+device11
+raster 3 3 0 0 0 0 1
+raster 3 3 0 0 0 0x80000000 1
+raster 3 3 0 0 0 0 1
+raster 3 3 0 0 0 0x80000000 1
+end
+case signed-zero-raster-5-negative
+device11
+raster 3 3 0 0 0 0x80000000 1
+raster 3 3 0 0 0 0 1
+raster 3 3 0 0 0 0x80000000 1
+raster 3 3 0 0 0 0 1
+end
+case signed-zero-sampler-4-positive
+device11
+sampler 0x15 4 1 1 0 1 1
+sampler 0x15 4 1 1 0x80000000 1 1
+sampler 0x15 4 1 1 0 1 1
+sampler 0x15 4 1 1 0x80000000 1 1
+end
+case signed-zero-sampler-4-negative
+device11
+sampler 0x15 4 1 1 0x80000000 1 1
+sampler 0x15 4 1 1 0 1 1
+sampler 0x15 4 1 1 0x80000000 1 1
+sampler 0x15 4 1 1 0 1 1
+end
+case signed-zero-sampler-7-positive
+device11
+sampler 0x15 4 1 1 0 1 1
+sampler 0x15 4 1 1 0 1 1 0x80000000
+sampler 0x15 4 1 1 0 1 1
+sampler 0x15 4 1 1 0 1 1 0x80000000
+end
+case signed-zero-sampler-7-negative
+device11
+sampler 0x15 4 1 1 0 1 1 0x80000000
+sampler 0x15 4 1 1 0 1 1
+sampler 0x15 4 1 1 0 1 1 0x80000000
+sampler 0x15 4 1 1 0 1 1
+end
+case signed-zero-sampler-8-positive
+device11
+sampler 0x15 4 1 1 0 1 1
+sampler 0x15 4 1 1 0 1 1 0 0x80000000
+sampler 0x15 4 1 1 0 1 1
+sampler 0x15 4 1 1 0 1 1 0 0x80000000
+end
+case signed-zero-sampler-8-negative
+device11
+sampler 0x15 4 1 1 0 1 1 0 0x80000000
+sampler 0x15 4 1 1 0 1 1
+sampler 0x15 4 1 1 0 1 1 0 0x80000000
+sampler 0x15 4 1 1 0 1 1
+end
+case signed-zero-sampler-9-positive
+device11
+sampler 0x15 4 1 1 0 1 1
+sampler 0x15 4 1 1 0 1 1 0 0 0x80000000
+sampler 0x15 4 1 1 0 1 1
+sampler 0x15 4 1 1 0 1 1 0 0 0x80000000
+end
+case signed-zero-sampler-9-negative
+device11
+sampler 0x15 4 1 1 0 1 1 0 0 0x80000000
+sampler 0x15 4 1 1 0 1 1
+sampler 0x15 4 1 1 0 1 1 0 0 0x80000000
+sampler 0x15 4 1 1 0 1 1
+end
+case signed-zero-sampler-10-positive
+device11
+sampler 0x15 4 1 1 0 1 1
+sampler 0x15 4 1 1 0 1 1 0 0 0 0x80000000
+sampler 0x15 4 1 1 0 1 1
+sampler 0x15 4 1 1 0 1 1 0 0 0 0x80000000
+end
+case signed-zero-sampler-10-negative
+device11
+sampler 0x15 4 1 1 0 1 1 0 0 0 0x80000000
+sampler 0x15 4 1 1 0 1 1
+sampler 0x15 4 1 1 0 1 1 0 0 0 0x80000000
+sampler 0x15 4 1 1 0 1 1
+end
+case signed-zero-sampler-11-positive
+device11
+sampler 0x15 4 1 1 0 1 1
+sampler 0x15 4 1 1 0 1 1 0 0 0 0 0x80000000
+sampler 0x15 4 1 1 0 1 1
+sampler 0x15 4 1 1 0 1 1 0 0 0 0 0x80000000
+end
+case signed-zero-sampler-11-negative
+device11
+sampler 0x15 4 1 1 0 1 1 0 0 0 0 0x80000000
+sampler 0x15 4 1 1 0 1 1
+sampler 0x15 4 1 1 0 1 1 0 0 0 0 0x80000000
+sampler 0x15 4 1 1 0 1 1
+end
+case signed-zero-sampler-12-positive
+device11
+sampler 0x15 4 1 1 0 1 1
+sampler 0x15 4 1 1 0 1 1 0 0 0 0 0 0x80000000
+sampler 0x15 4 1 1 0 1 1
+sampler 0x15 4 1 1 0 1 1 0 0 0 0 0 0x80000000
+end
+case signed-zero-sampler-12-negative
+device11
+sampler 0x15 4 1 1 0 1 1 0 0 0 0 0 0x80000000
+sampler 0x15 4 1 1 0 1 1
+sampler 0x15 4 1 1 0 1 1 0 0 0 0 0 0x80000000
+sampler 0x15 4 1 1 0 1 1
+end

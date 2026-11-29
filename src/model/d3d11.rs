@@ -16,7 +16,7 @@
 //! NaN DepthBiasClamp, SlopeScaledDepthBias and MinLOD refused, dual source blending only on render
 //! target 0, the stencil depth-fail operations KEEP with depth off, the same object for descriptions equal after that.
 
-use crate::spec::{clause, open};
+use crate::spec::clause;
 use super::{Fail, Res};
 use crate::case::{num, Op};
 use crate::spec::hit;
@@ -278,7 +278,7 @@ impl D3d11 {
                         same = Some(i);
                         break;
                     }
-                    (false, true) => return Err(Fail::Unmodeled(open::D3D11_DEDUP_FLOAT)),
+                    (false, true) => hit(clause::D3D11_DEDUP_FLOAT),
                     _ => {}
                 }
             }

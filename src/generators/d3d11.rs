@@ -187,5 +187,24 @@ pub fn d3d11() -> String {
         d3d11_line(&mut s, k, &d, false);
         writeln!(s, "end");
     }
+    for (k, fields) in [(Kind::Raster, &[4, 5][..]), (Kind::Sampler, &[4, 7, 8, 9, 10, 11, 12][..])] {
+        let mut a = d3d11_base(k);
+        if let (Kind::Sampler, [_, address_u, .., max_lod]) = (k, a.as_mut_slice()) {
+            *address_u = 4;
+            *max_lod = 0;
+        }
+        for &field in fields {
+            let mut b = a.clone();
+            let Some(word) = b.get_mut(field) else { continue };
+            *word = 0x8000_0000;
+            for (order, first, second) in [("positive", &a, &b), ("negative", &b, &a)] {
+                writeln!(s, "case signed-zero-{}-{field}-{order}\ndevice11", k.name());
+                for d in [first, second, first, second] {
+                    d3d11_line(&mut s, k, d, false);
+                }
+                writeln!(s, "end");
+            }
+        }
+    }
     s
 }
