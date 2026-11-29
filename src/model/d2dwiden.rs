@@ -455,6 +455,11 @@ fn line_transform(m: &M, (x, y): P) -> V {
     ((a * x + c * y) + e, (b * x + d * y) + f)
 }
 
+fn curve_transform(m: &M, (x, y): P) -> V {
+    let p = ((m[0] * x + m[2] * y) + m[4], (m[1] * x + m[3] * y) + m[5]);
+    (f64::from(p.0), f64::from(p.1))
+}
+
 fn make_pen(m: &M, w: f32, tol: f64) -> Res<Option<Pen>> {
     let hw = w.abs() * 0.5;
     let pm = [hw * m[0], hw * m[1], hw * m[2], hw * m[3]];
@@ -524,10 +529,7 @@ pub(super) fn widen_with_style(figs: &[Fig], round: bool, m: &M, w: f32, tol: f3
     let tol = flattening_tolerance(tol);
     let Some(pen) = make_pen(m, w, tol)? else { return Ok(Vec::new()); };
     let lf = |p: P| line_transform(m, p);
-    let cf = |p: P| {
-        let q = ((m[0] * p.0 + m[2] * p.1) + m[4], (m[1] * p.0 + m[3] * p.1) + m[5]);
-        (f64::from(q.0), f64::from(q.1))
-    };
+    let cf = |p| curve_transform(m, p);
     let mut out = Vec::new();
     for f in figs {
         let start = lf(f.start);
@@ -637,6 +639,22 @@ pub(super) fn widen_with_style(figs: &[Fig], round: bool, m: &M, w: f32, tol: f3
     Ok(out)
 }
 
+#[derive(Clone, Copy)]
+struct CurveChord {
+    entry: V,
+    exit: V,
+    first: bool,
+    last: bool,
+}
+
+struct DashChord {
+    start: V,
+    finish: V,
+    source_length: Option<f64>,
+    curve: Option<CurveChord>,
+    skipped: bool,
+}
+
 struct DashEdge {
     start: V,
     finish: V,
@@ -645,80 +663,175 @@ struct DashEdge {
     to: f64,
     from_error: f64,
     direction: V,
+    length: f64,
+    curve: Option<CurveChord>,
+    group_start: f64,
+    group_phase: f64,
+    group_cycles: f64,
     skipped: bool,
 }
 
 impl DashEdge {
+    fn distance(&self, at: f64) -> f64 {
+        ((at - self.from) - self.from_error).max(0.0)
+    }
+
     fn point(&self, at: f64) -> V {
         if at >= self.to { self.finish }
-        else {
-            let distance = ((at - self.from) - self.from_error).max(0.0);
-            add(self.start, scale(self.direction, distance))
-        }
+        else { self.point_at_distance(self.distance(at)) }
+    }
+
+    fn point_at_distance(&self, distance: f64) -> V {
+        add(self.start, scale(self.direction, distance))
+    }
+
+    fn tangent_at(&self, at: f64) -> V {
+        let Some(curve) = self.curve else { return self.direction; };
+        if at >= self.to { curve.exit }
+        else { self.tangent_at_distance(curve, self.distance(at)) }
+    }
+
+    fn tangent_at_distance(&self, curve: CurveChord, distance: f64) -> V {
+        // The curve station buffer stores cumulative chord lengths.
+        let t = distance / ((self.group_start + self.length) - self.group_start);
+        add(scale(curve.exit, t), scale(curve.entry, 1.0 - t))
+    }
+
+    // The gap end is in the old cycle and the dot end is in the new one. Evaluate both
+    // positions in the curve's local coordinates so a rounding difference can reach the rails.
+    fn dot_distances(&self, dot: DotBoundary) -> [f64; 2] {
+        let cycles = dot.cycle - self.group_cycles;
+        let end = -dot.phase - self.group_phase;
+        let begin = dot.period - dot.phase - self.group_phase;
+        [(begin + (cycles - 1.0) * dot.period - self.group_start).max(0.0),
+         (end + cycles * dot.period - self.group_start).max(0.0)]
+    }
+
+    fn entry(&self) -> V {
+        self.curve.map_or(self.tangent, |curve| curve.entry)
+    }
+
+    fn exit(&self) -> V {
+        self.curve.map_or(self.tangent, |curve| curve.exit)
     }
 }
 
-fn advance_dash_phase(phase: f64, distance: f64, period: f64, cycle_end: f64) -> f64 {
+fn dash_chords(fig: &Fig, round: bool, m: &M, tol: f64) -> Vec<DashChord> {
+    let mut chords = Vec::new();
+    let mut source = fig.start;
+    let mut start = line_transform(m, source);
+    let mut skipped = false;
+    let close = fig.closed.then_some(Seg::L(fig.start));
+    for seg in fig.segs.iter().copied().chain(close) {
+        match seg {
+            Seg::L(p) => {
+                if source == p {
+                    skipped |= !round;
+                    continue;
+                }
+                let finish = line_transform(m, p);
+                let delta = (f64::from(p.0) - f64::from(source.0), f64::from(p.1) - f64::from(source.1));
+                chords.push(DashChord {
+                    start, finish, source_length: Some(dot(delta, delta).sqrt()), curve: None, skipped,
+                });
+                source = p;
+                start = finish;
+            }
+            Seg::C(a, b, c) => {
+                let [a, b, finish] = [a, b, c].map(|p| curve_transform(m, p));
+                if a == start && b == start && finish == start {
+                    skipped |= !round;
+                    source = c;
+                    continue;
+                }
+                let (mut entry, end) = tangents(start, a, b, finish, tol);
+                let bezier = [start, a, b, finish].map(|(x, y)| [x, y]);
+                let stations = flatten_t(bezier, tol);
+                let rest = stations.into_iter().map(|([x, y], _, [tx, ty])| ((x, y), (tx, ty), false));
+                let mut first = true;
+                for (point, exit, last) in rest.chain(std::iter::once((finish, end, true))) {
+                    if point == start {
+                        if last && !first {
+                            if let Some(curve) = chords.last_mut().and_then(|chord| chord.curve.as_mut()) {
+                                curve.exit = exit;
+                                curve.last = true;
+                            }
+                        }
+                        continue;
+                    }
+                    let curve = Some(CurveChord { entry, exit, first, last });
+                    chords.push(DashChord { start, finish: point, source_length: None, curve, skipped: first && skipped });
+                    start = point;
+                    entry = exit;
+                    first = false;
+                }
+                source = c;
+            }
+        }
+        skipped = false;
+    }
+    chords
+}
+
+fn advance_dash_phase(phase: f64, distance: f64, period: f64, cycle_end: f64) -> (f64, f64) {
     let left = cycle_end - phase;
     if distance < left {
-        phase + distance
+        (phase + distance, 0.0)
     } else {
         let cycles = 1.0 + ((distance - left) / period).floor();
-        (distance - cycles * period) + phase
+        ((distance - cycles * period) + phase, cycles)
     }
 }
 
-fn dash_edges(fig: &Fig, m: &M, phase: f64, period: f64) -> Res<Vec<DashEdge>> {
+fn dash_edges(fig: &Fig, round: bool, m: &M, tol: f64, phase: f64, period: f64) -> Res<Vec<DashEdge>> {
     let [a, b, c, d, _, _] = m.map(f64::from);
     let inv = 1.0 / (d * a - b * c);
     let [a, b, c, d] = [d * inv, -b * inv, -c * inv, a * inv];
     // Pull the source-space Euclidean metric back through the world transform.
     let (xx, xy, yy) = (a * a + b * b, 2.0 * (a * c + b * d), c * c + d * d);
     let cycle_end = period - phase;
-    let mut points = Vec::with_capacity(fig.segs.len().saturating_add(2));
-    points.push(fig.start);
-    for seg in &fig.segs {
-        let Seg::L(p) = *seg else { return Err(unmodeled()); };
-        points.push(p);
-    }
-    if fig.closed && points.last() != Some(&fig.start) {
-        points.push(fig.start);
-    }
     let mut edges = Vec::new();
     let mut at = 0.0;
+    let mut curve_length = 0.0;
+    let mut actual_cycles = 0.0;
     let (mut actual_phase, mut source_phase) = (0.0f64, 0.0f64);
-    let mut skipped = false;
-    for pair in points.windows(2) {
-        let &[(x, y), (u, v)] = pair else { return Err(unmodeled()); };
-        if (x, y) == (u, v) {
-            skipped = true;
-            continue;
-        }
-        let start = line_transform(m, (x, y));
-        let finish = line_transform(m, (u, v));
+    for DashChord { start, finish, source_length, curve, skipped } in dash_chords(fig, round, m, tol) {
         let tangent = sub(finish, start);
         let (tx, ty) = tangent;
         let length = (xx * tx * tx + xy * tx * ty + yy * ty * ty).sqrt();
         let direction = scale(tangent, 1.0 / length);
-        let source = (f64::from(u) - f64::from(x), f64::from(v) - f64::from(y));
-        let distance = dot(source, source).sqrt();
+        let distance = source_length.unwrap_or(length);
         let to = at + distance;
         if !(to > at && to.is_finite() && length > 0.0 && length.is_finite()) {
             return Err(unmodeled());
         }
-        // Compare the two phases on the same side of the period boundary. Source distances
-        // place shared vertices and device distances resolve the cut inside a segment.
+        // Source distances place shared line vertices. Curve lengths use the flattened chords.
         let mut from_error = actual_phase - source_phase;
         if from_error.abs() > period * 0.5 {
             from_error -= period.copysign(from_error);
         }
-        edges.push(DashEdge { start, finish, tangent, from: at, to, from_error, direction, skipped });
-        actual_phase = advance_dash_phase(actual_phase, length, period, cycle_end);
-        source_phase = advance_dash_phase(source_phase, distance, period, cycle_end);
+        edges.push(DashEdge {
+            start, finish, tangent, from: at, to, from_error, direction, length, curve, skipped,
+            group_start: curve_length, group_phase: actual_phase, group_cycles: actual_cycles,
+        });
+        curve_length += length;
+        if curve.is_none_or(|curve| curve.last) {
+            let (phase, cycles) = advance_dash_phase(actual_phase, curve_length, period, cycle_end);
+            actual_phase = phase;
+            actual_cycles += cycles;
+            source_phase = advance_dash_phase(source_phase, source_length.unwrap_or(curve_length), period, cycle_end).0;
+            curve_length = 0.0;
+        }
         at = to;
-        skipped = false;
     }
     Ok(edges)
+}
+
+#[derive(Clone, Copy)]
+struct DotBoundary {
+    cycle: f64,
+    phase: f64,
+    period: f64,
 }
 
 #[derive(Clone, Copy)]
@@ -727,6 +840,7 @@ struct DashSpan {
     to: f64,
     starts_figure: bool,
     joins_seam: bool,
+    dot_boundary: Option<DotBoundary>,
 }
 
 fn dash_phase(period: f64, offset: f64) -> Res<f64> {
@@ -748,20 +862,27 @@ fn dash_phase(period: f64, offset: f64) -> Res<f64> {
     Ok(if (0.0..period).contains(&phase) { phase } else { 0.0 })
 }
 
-fn dash_spans(lengths: &[f64], phase: f64, length: f64, closed: bool) -> Res<Vec<DashSpan>> {
+fn dash_spans(lengths: &[f64], phase: f64, period: f64, length: f64, closed: bool) -> Res<Vec<DashSpan>> {
     let mut from = -phase;
     let mut spans: Vec<DashSpan> = Vec::new();
+    let mut cycle = 0.0;
     for (index, dash) in lengths.iter().cycle().take(65_536).enumerate() {
         let to = from + dash;
         if from > length || from >= length && (closed || spans.last().is_some_and(|s| s.to >= length)) {
             return Ok(spans);
         }
+        let wraps = index > 0 && index.is_multiple_of(lengths.len());
+        if wraps {
+            cycle += 1.0;
+        }
         if index % 2 == 0 && to >= 0.0 {
+            let dot_boundary = (wraps && *dash == 0.0).then_some(DotBoundary { cycle, phase, period });
             spans.push(DashSpan {
                 from: from.max(0.0),
                 to: to.min(length),
                 starts_figure: from < 0.0 || index == 0,
                 joins_seam: closed && to > length,
+                dot_boundary,
             });
         }
         from = to;
@@ -783,10 +904,13 @@ fn dash_polygon(pen: &Pen, edges: &[DashEdge], span: DashSpan, join: Join, caps:
     let first_index = edges.partition_point(|edge| edge.to <= span.from).min(edges.len().saturating_sub(1));
     let first = edges.get(first_index).ok_or_else(unmodeled)?;
     let last = edges.last().ok_or_else(unmodeled)?;
-    let start = first.point(span.from);
+    let dot = span.dot_boundary.zip(first.curve).filter(|_| span.from > first.from && span.from < first.to);
+    let dot = dot.map(|(dot, curve)| (first.dot_distances(dot), curve));
+    let start = dot.map_or_else(|| first.point(span.from), |([from, _], _)| first.point_at_distance(from));
     let mut rails = Rails { l: Vec::new(), r: Vec::new(), rad: (0.0, 0.0), at: start };
-    let mut tangent = first.tangent;
-    let mut direction = first.direction;
+    let mut tangent = first.entry();
+    let direction = dot.map_or_else(|| first.tangent_at(span.from), |([from, _], curve)| first.tangent_at_distance(curve, from));
+    let (mut previous, mut incoming) = (start, direction);
     rails.to(pen, start, pen.rad(direction));
     let first_right = rails.r.first().ok_or_else(unmodeled)?.end();
     let first_left = rails.l.first().ok_or_else(unmodeled)?.end();
@@ -794,16 +918,24 @@ fn dash_polygon(pen: &Pen, edges: &[DashEdge], span: DashSpan, join: Join, caps:
     let last_edge = edges.partition_point(|edge| edge.to < span.to).min(edges.len().saturating_sub(1));
     if span.from < last.to {
         for (i, edge) in edges.iter().enumerate().skip(first_index).take(last_edge.saturating_sub(first_index).saturating_add(1)) {
-            if i != first_index {
+            if i != first_index && edge.curve.is_none_or(|curve| curve.first) {
                 let join = if edge.skipped && join != Join::Round { Join::Miter(1.0) } else { join };
-                rails.corner(pen, tangent, edge.tangent, join)?;
+                rails.corner(pen, tangent, edge.entry(), join)?;
+                incoming = edge.entry();
             }
-            tangent = edge.tangent;
-            direction = edge.direction;
-            rails.to(pen, edge.point(span.to), rails.rad);
+            tangent = edge.exit();
+            let direction = dot.map_or_else(|| edge.tangent_at(span.to), |([_, to], curve)| edge.tangent_at_distance(curve, to));
+            let point = dot.map_or_else(|| edge.point(span.to), |([_, to], _)| edge.point_at_distance(to));
+            if let Some(curve) = edge.curve {
+                incoming = rails.curve_point(pen, point, direction, curve.last || i == last_edge, [previous, incoming])?;
+            } else {
+                rails.to(pen, point, rails.rad);
+                incoming = edge.tangent;
+            }
+            previous = point;
         }
         if (span.to < last.to || closed && !span.joins_seam)
-            && span.to > span.from && edges.get(last_edge).is_some_and(|e| e.to.to_bits() == span.to.to_bits())
+            && span.to > span.from && edges.get(last_edge).is_some_and(|e| e.curve.is_none() && e.to.to_bits() == span.to.to_bits())
         {
             rails.to(pen, rails.at, rails.rad);
         }
@@ -811,15 +943,16 @@ fn dash_polygon(pen: &Pen, edges: &[DashEdge], span: DashSpan, join: Join, caps:
     if span.joins_seam {
         let head = edges.first().ok_or_else(unmodeled)?;
         let join = if head.skipped && join != Join::Round { Join::Miter(1.0) } else { join };
-        rails.corner(pen, tangent, head.tangent, join)?;
-        direction = head.direction;
+        rails.corner(pen, tangent, head.entry(), join)?;
     }
-    let finish = caps[1].segments(rails.at, end(&rails.l)?, end(&rails.r)?, pen.vec(pen.rad(direction)));
+    let finish = caps[1].segments(rails.at, end(&rails.l)?, end(&rails.r)?, pen.vec(rails.rad));
     rails.polygon(Some(cap), &finish)
 }
 
-pub(super) fn widen_dashed(figs: &[Fig], m: &M, w: f32, tol: f32, stroke: Stroke, dash: DashPattern<'_>) -> Res<Vec<Fig>> {
-    let Some(pen) = make_pen(m, w, flattening_tolerance(tol))? else { return Ok(Vec::new()); };
+pub(super) fn widen_dashed(figs: &[Fig], round: bool, m: &M, w: f32, tol: f32, stroke: Stroke, dash: DashPattern<'_>) -> Res<Vec<Fig>> {
+    let tol = flattening_tolerance(tol);
+    let Some(pen) = make_pen(m, w, tol)? else { return Ok(Vec::new()); };
+    let join = if round { Join::Round } else { stroke.join };
     let w = w.abs();
     if !dash.lengths.iter().all(|x| x.is_finite() && *x >= 0.0) {
         return Err(unmodeled());
@@ -832,10 +965,10 @@ pub(super) fn widen_dashed(figs: &[Fig], m: &M, w: f32, tol: f32, stroke: Stroke
     let phase = dash_phase(period, f64::from(dash.offset) * f64::from(w))?;
     let mut out = Vec::new();
     for fig in figs {
-        let edges = dash_edges(fig, m, phase, period)?;
+        let edges = dash_edges(fig, round, m, tol, phase, period)?;
         let (Some(first), Some(last)) = (edges.first(), edges.last()) else {
             if !fig.segs.is_empty()
-                && dash_spans(&lengths, phase, 0.0, false)?.first().is_some_and(|s| s.starts_figure)
+                && dash_spans(&lengths, phase, period, 0.0, false)?.first().is_some_and(|s| s.starts_figure)
             {
                 let caps = if fig.closed { [Cap::Round; 2] } else { stroke.caps };
                 let tangent = (f64::from(m[0]), f64::from(m[1]));
@@ -843,13 +976,13 @@ pub(super) fn widen_dashed(figs: &[Fig], m: &M, w: f32, tol: f32, stroke: Stroke
             }
             continue;
         };
-        let spans = dash_spans(&lengths, phase, last.to, fig.closed)?;
+        let spans = dash_spans(&lengths, phase, period, last.to, fig.closed)?;
         let at_start = spans.first().is_some_and(|s| s.starts_figure);
         for &span in &spans {
             let start = if span.starts_figure { Cap::Flat } else { dash.cap };
             let finish = if span.joins_seam && at_start { Cap::Flat }
                 else if !fig.closed && span.to.to_bits() == last.to.to_bits() { stroke.caps[1] } else { dash.cap };
-            out.push(dash_polygon(&pen, &edges, span, stroke.join, [start, finish], fig.closed)?);
+            out.push(dash_polygon(&pen, &edges, span, join, [start, finish], fig.closed)?);
         }
         let [start, finish] = if fig.closed {
             [if spans.last().is_some_and(|s| s.joins_seam) { Cap::Flat } else { dash.cap }, Cap::Flat]
@@ -857,7 +990,7 @@ pub(super) fn widen_dashed(figs: &[Fig], m: &M, w: f32, tol: f32, stroke: Stroke
             [stroke.caps[0], dash.cap]
         };
         if at_start && start != Cap::Flat {
-            out.push(cap_pair(&pen, first.start, first.tangent, [start, finish]));
+            out.push(cap_pair(&pen, first.start, first.entry(), [start, finish]));
         }
     }
     hit(clause::D2D_WIDEN);

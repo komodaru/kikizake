@@ -2323,8 +2323,8 @@ impl D2d {
                 } else {
                     let cap = super::d2dwiden::Cap::parse(dash).ok_or(Fail::Bad)?;
                     let pattern = super::d2dwiden::DashPattern { cap, lengths: input.pattern(), offset: input.offset };
-                    let (_, _, figs) = shape(&geometry);
-                    let figs = super::d2dwiden::widen_dashed(&figs, world.as_ref().unwrap_or(&IDENTITY), width, tolerance, style, pattern)
+                    let (_, round, figs) = shape(&geometry);
+                    let figs = super::d2dwiden::widen_dashed(&figs, round, world.as_ref().unwrap_or(&IDENTITY), width, tolerance, style, pattern)
                         .map_err(|failure| match failure {
                             Fail::Unmodeled(_) => Fail::Unmodeled(open::D2D_SIMP),
                             other @ (Fail::Bad | Fail::Empty | Fail::Crash | Fail::NoInput(_)) => other,
