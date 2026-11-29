@@ -1778,6 +1778,34 @@ d2path 0 alt m 0 0 0.001 0 0.001 0.001 z
 d2widenstyle 0 1 0.25 1 3 1 0 3 0 0
 d2widenstyle 0 1 0.25 1 3 1 0 3 1 0
 end");
+    writeln!(s, "case widen-minimum-period-square-cap-rounding
+d2path 0 alt m 0 0 0.2001 0 0.2001 0.8 o
+d2widenstyle 0 1 0.25 0 3 1 0 3 5 0 dashes 0.0005 0.0005
+end
+case widen-minimum-period-gap-rounding
+d2path 0 alt m 0 0 0.299 0 0.299 0.8 o
+d2widenstyle 0 1 0.25 0 3 1 0 3 5 0 dashes 0.0005 0.0005
+end
+case widen-minimum-period-dash-rounding
+d2path 0 alt m 0 0 0.301 0 0.301 0.8 o
+d2widenstyle 0 1 0.25 0 3 1 0 3 5 0 dashes 0.0005 0.0005
+end
+case widen-minimum-period-relative-phase
+d2path 0 alt m 0 0 0.19999 0 0.19999 0.8 o
+d2widenstyle 0 1 0.25 0 3 1 0 3 5 0 dashes 0.005 0.005
+end
+case widen-minimum-period-uneven-intervals
+d2path 0 alt m 0 0 0.2001 0 0.2001 0.8 o
+d2widenstyle 0 1 0.25 0 3 1 0 3 5 0 dashes 0.0125 0.003125 0.00625 0.0046875
+end
+case widen-minimum-period-multiple-corners
+d2path 0 alt m 0 0 0.299 0 0.299 0.301 0.02 0.301 o
+d2widenstyle 0 1 0.25 0 3 1 0 3 5 0 dashes 0.0125 0.003125 0.00625 0.0046875
+end
+case widen-minimum-period-dot-rounding
+d2path 0 alt m 0 0 0.2001 0 0.2001 0.8 o
+d2widenstyle 0 1 0.25 0 3 1 0 3 5 0 dashes 0 0.005
+end");
     s
 }
 
