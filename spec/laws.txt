@@ -487,6 +487,7 @@ tests/laws_dd.rs::ramp_line_clip_stays_on_the_segment pbt D3D7.LINE
 tests/laws_dd.rs::far_soft_lines_stay_on_the_segment pbt D3D7.LINE
 tests/laws_dd.rs::guard_cut_stays_on_the_segment pbt D3D7.LINE
 tests/laws_dd.rs::soft_walk_overruns_by_one_column_at_most pbt D3D7.TRI.CLIP
+tests/laws_dd.rs::clipped_rgb_walk_stays_in_target pbt D3D7.TRI.CLIP
 tests/laws_dd.rs::warp_line_cut_stays_on_the_segment pbt D3D7.LINE.HW
 spec/lean/Kikizake/D3d11/Raster.lean::wire_first lean D3DRASTER.WIREFRAME
 spec/lean/Kikizake/D3d11/Raster.lean::wire_second lean D3DRASTER.WIREFRAME
