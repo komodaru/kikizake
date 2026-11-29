@@ -2453,7 +2453,7 @@ impl D2d {
                 // bounds as geometry, in f64, and the piece is rasterized, so the cut adds
                 // vertices that snap like any other)
                 let inside = match mask {
-                    None => samples16(tg, &fixed_polys(tg, &Geom::Rect(r), Frame::Antialiased)?.1, false),
+                    None => samples16(tg, &fixed_polys(tg, &Geom::Rect(r), Frame::Antialiased, CurveClip::StrokeOrLayer)?.1, false),
                     Some(g) => {
                         hit(clause::D2D_LAYER_MASK);
                         let m = tg.st.m;
@@ -2475,7 +2475,8 @@ impl D2d {
                                 // its lines clipped)
                                 hit(clause::D2D_LAYER_CUT);
                                 let (wind, _, figs) = shape(&g);
-                                let figs = strip_clip(strip_clip(figs, 0, lo(r[0], r[2]), hi(r[0], r[2])), 1, lo(r[1], r[3]), hi(r[1], r[3]));
+                                let mode = CurveClip::StrokeOrLayer;
+                                let figs = strip_clip(strip_clip(figs, 0, lo(r[0], r[2]), hi(r[0], r[2]), mode), 1, lo(r[1], r[3]), hi(r[1], r[3]), mode);
                                 let a = |p: P| apply(&m, p.0, p.1);
                                 let figs: Vec<Fig> = figs.into_iter().map(|f| Fig {
                                     start: a(f.start),
@@ -2485,11 +2486,11 @@ impl D2d {
                                     }).collect(),
                                     closed: true,
                                 }).collect();
-                                let ps = fixed_curves(tg, &figs, Frame::Antialiased)?;
+                                let ps = fixed_curves(tg, &figs, Frame::Antialiased, mode)?;
                                 let inside = samples16(tg, &ps, wind);
                                 return layer_push(tg, inside, o);
                             }
-                            let (wind, ps) = fixed_polys(tg, &g, Frame::Antialiased)?;
+                            let (wind, ps) = fixed_polys(tg, &g, Frame::Antialiased, CurveClip::StrokeOrLayer)?;
                             let inside = samples16(tg, &ps, wind);
                             return layer_push(tg, inside, o);
                         };
@@ -3103,7 +3104,7 @@ impl D2d {
 /// CStripClipper: closed figures cut to lo <= v <= hi on one axis (0 x, 1 y), in f32: a cubic
 /// whose control points all lie within kept as it is, any other flattened at 0.25 (D2D.FLATTEN)
 /// and its lines cut where they cross a side
-fn strip_clip(figs: Vec<Fig>, ax: usize, lo: f32, hi: f32) -> Vec<Fig> {
+fn strip_clip(figs: Vec<Fig>, ax: usize, lo: f32, hi: f32, mode: CurveClip) -> Vec<Fig> {
     let c = |p: P| if ax == 0 { p.0 } else { p.1 };
     let mut out = Vec::new();
     for f in figs {
@@ -3117,10 +3118,20 @@ fn strip_clip(figs: Vec<Fig>, ax: usize, lo: f32, hi: f32) -> Vec<Fig> {
                     cur = p;
                 }
                 Seg::C(a, b, d) => {
-                    if [cur, a, b, d].iter().all(|&p| c(p) >= lo && c(p) <= hi) {
+                    let points = [cur, a, b, d].map(c);
+                    if points.into_iter().all(|v| v >= lo && v <= hi) {
                         segs.push(Seg::C(a, b, d));
+                    } else if mode == CurveClip::GeometryFill
+                        && (points.into_iter().all(|v| v < lo) || points.into_iter().all(|v| v > hi))
+                    {
+                        // The whole control hull is outside one side of this strip.
+                        segs.push(Seg::L(d));
                     } else {
-                        segs.extend(flatten(cur, a, b, d, 0.25).into_iter().map(Seg::L));
+                        let flat = flatten(cur, a, b, d, 0.25);
+                        if mode == CurveClip::GeometryFill && flat.iter().any(|(x, y)| !x.is_finite() || !y.is_finite()) {
+                            return Vec::new();
+                        }
+                        segs.extend(flat.into_iter().map(Seg::L));
                     }
                     cur = d;
                 }
@@ -3134,8 +3145,13 @@ fn strip_clip(figs: Vec<Fig>, ax: usize, lo: f32, hi: f32) -> Vec<Fig> {
         for (bound, keep_hi) in [(lo, true), (hi, false)] {
             let inside = |p: P| if keep_hi { c(p) >= bound } else { c(p) <= bound };
             let cut = |p: P, q: P| {
-                let t = (bound - c(p)) / (c(q) - c(p));
-                if ax == 0 { (bound, p.1 + (q.1 - p.1) * t) } else { (p.0 + (q.0 - p.0) * t, bound) }
+                let (x, y) = (c(p), c(q));
+                let (a, b) = if ax == 0 { (p.1, q.1) } else { (p.0, q.0) };
+                let intersection = match mode {
+                    CurveClip::GeometryFill => ((b - a) * bound + (a * y - b * x)) / (y - x),
+                    CurveClip::StrokeOrLayer => a + (b - a) * ((bound - x) / (y - x)),
+                };
+                if ax == 0 { (bound, intersection) } else { (intersection, bound) }
             };
             let (start, segs) = fig;
             let mut res: Vec<Seg> = Vec::new();
@@ -3234,7 +3250,7 @@ fn fill_with(tg: &mut Target, g: &Geom, paint: &Paint, blend: Blend) -> Res<()> 
         Antialias::Aliased => Frame::Aliased,
         Antialias::PerPrimitive => Frame::Antialiased,
     };
-    let (wind, ps) = fixed_polys(tg, g, frame)?;
+    let (wind, ps) = fixed_polys(tg, g, frame, CurveClip::GeometryFill)?;
     let axis = matches!(g, Geom::Rect(_)) && tg.st.m[1] == 0.0 && tg.st.m[2] == 0.0;
     fill_fixed(tg, wind, &ps, frame, axis, paint, blend);
     Ok(())
@@ -3247,7 +3263,7 @@ fn fill_figs(tg: &mut Target, wind: bool, figs: &[Fig], paint: &Paint, blend: Bl
         Antialias::Aliased => Frame::Aliased,
         Antialias::PerPrimitive => Frame::Antialiased,
     };
-    let ps = fixed_curves(tg, figs, frame)?;
+    let ps = fixed_curves(tg, figs, frame, CurveClip::StrokeOrLayer)?;
     fill_fixed(tg, wind, &ps, frame, false, paint, blend);
     Ok(())
 }
@@ -3300,11 +3316,18 @@ impl Frame {
 }
 
 const SCAN_GUARD: f32 = 65536.0;
+const FIXED_SCAN_LIMIT: f32 = 8388608.0;
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum CurveClip {
+    GeometryFill,
+    StrokeOrLayer,
+}
 
 /// MEASURED (D2D.FILL.FIXED, D2D.FILL.AACURVE): a geometry through the transform as closed
 /// polygons in 1/16 pixel of the frame: straight figures' points snapped, a curve's four points
 /// snapped and flattened in that fixed point by WPF's Bezier32
-fn fixed_polys(tg: &Target, g: &Geom, frame: Frame) -> Res<(bool, Vec<Vec<(i64, i64)>>)> {
+fn fixed_polys(tg: &Target, g: &Geom, frame: Frame, mode: CurveClip) -> Res<(bool, Vec<Vec<(i64, i64)>>)> {
     hit(clause::D2D_FILL_FIXED);
     let sn = |v: f64| frame.snap(v);
     if let Some((wind, figs, m0)) = g.lines() {
@@ -3324,35 +3347,71 @@ fn fixed_polys(tg: &Target, g: &Geom, frame: Frame) -> Res<(bool, Vec<Vec<(i64, 
         return Ok((wind, ps.iter().map(|p| p.iter().map(|&(x, y)| (sn(x), sn(y))).collect()).collect()));
     }
     let (wind, _, figs) = shape(&Geom::Xf(Box::new(g.clone()), tg.st.m));
-    Ok((wind, fixed_curves(tg, &figs, frame)?))
+    Ok((wind, fixed_curves(tg, &figs, frame, mode)?))
+}
+
+fn curve_points(figs: &[Fig]) -> impl Iterator<Item = P> + '_ {
+    figs.iter().flat_map(|f| std::iter::once(f.start).chain(f.segs.iter().flat_map(|s| match *s {
+        Seg::L(p) => vec![p],
+        Seg::C(a, b, c) => vec![a, b, c],
+    })))
+}
+
+/// At this magnitude a far control point's f32 spacing spans the scan limit.
+/// The clipping precision of a curve whose far points coincide on a diagonal is open.
+fn unresolved_diagonal_clip(figs: &[Fig]) -> bool {
+    let mut far = curve_points(figs).filter(|(x, y)| x.abs().max(y.abs()) >= FIXED_SCAN_LIMIT * FIXED_SCAN_LIMIT);
+    let Some((x, y)) = far.next() else { return false };
+    let same_sign = x.is_sign_negative() == y.is_sign_negative();
+    x.abs().to_bits() == y.abs().to_bits() && far.all(|(x, y)| {
+        x.abs().to_bits() == y.abs().to_bits() && (x.is_sign_negative() == y.is_sign_negative()) == same_sign
+    })
 }
 
 /// figures with cubics, in device space, in fixed point: the cubics cut up by WPF's Bezier32
 /// (Bezier64 when that overflows)
-fn fixed_curves(tg: &Target, figs: &[Fig], frame: Frame) -> Res<Vec<Vec<(i64, i64)>>> {
+fn fixed_curves(tg: &Target, figs: &[Fig], frame: Frame, mode: CurveClip) -> Res<Vec<Vec<(i64, i64)>>> {
     hit(clause::D2D_FILL_CURVE);
     hit(clause::D2D_FILL_AACURVE);
     let sn = |v: f64| frame.snap(v);
     let s = |p: P| (sn(f64::from(p.0)), sn(f64::from(p.1)));
-    let points = figs.iter().flat_map(|f| std::iter::once(f.start).chain(f.segs.iter().flat_map(|s| match *s {
-        Seg::L(p) => vec![p],
-        Seg::C(a, b, c) => vec![a, b, c],
-    })));
     let mut needs_clip = false;
-    for (x, y) in points {
+    for (x, y) in curve_points(figs) {
         let extent = x.abs().max(y.abs());
-        // The strip flattener forms second differences and multiplies them by six.
-        if !x.is_finite() || !y.is_finite() || extent > f32::MAX / 64.0 {
+        if !x.is_finite() || !y.is_finite() {
+            if mode == CurveClip::GeometryFill {
+                hit(clause::D2D_FILL_CURVE_WIDE);
+                return Ok(Vec::new());
+            }
             return Err(Fail::Unmodeled(open::D2D_RT));
         }
-        needs_clip |= extent > 8388608.0;
+        if mode == CurveClip::StrokeOrLayer && extent > f32::MAX / 64.0 {
+            return Err(Fail::Unmodeled(open::D2D_RT));
+        }
+        needs_clip |= extent > FIXED_SCAN_LIMIT;
     }
     let clipped;
     let figs = if needs_clip {
-        // Windows clips oversized curves before snapping them to the 28.4 grid.
-        // Cubics leaving a strip are flattened by the same clipper as layer masks.
         hit(clause::D2D_FILL_HUGE);
-        clipped = strip_clip(strip_clip(figs.to_vec(), 0, -SCAN_GUARD, SCAN_GUARD), 1, -SCAN_GUARD, SCAN_GUARD);
+        let limit = match mode {
+            CurveClip::GeometryFill => {
+                if unresolved_diagonal_clip(figs) {
+                    return Err(Fail::Unmodeled(open::D2D_RT));
+                }
+                hit(clause::D2D_FILL_CURVE_WIDE);
+                FIXED_SCAN_LIMIT
+            }
+            CurveClip::StrokeOrLayer => SCAN_GUARD,
+        };
+        let cut_x = strip_clip(figs.to_vec(), 0, -limit, limit, mode);
+        clipped = strip_clip(cut_x, 1, -limit, limit, mode);
+        // Indeterminate crossings use the fixed-point snap's NaN conversion.
+        // Infinite or still oversized coordinates cannot enter the scan grid.
+        if mode == CurveClip::GeometryFill
+            && curve_points(&clipped).any(|(x, y)| x.abs().max(y.abs()) > 2.0 * FIXED_SCAN_LIMIT)
+        {
+            return Ok(Vec::new());
+        }
         &clipped
     } else {
         figs

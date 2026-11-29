@@ -16,6 +16,23 @@ fn run(text: &str) -> Vec<String> {
     run_case(&parse_cases(&format!("case p\n{text}end\n"))[0]).unwrap()
 }
 
+#[test]
+fn oversized_curve_overflow_preserves_the_draw_session() {
+    for aa in ["aliased", "per"] {
+        for shape in [
+            "d2ell 0 3 3 1.5e38 2",
+            "d2ell 0 0 3 2 2\nd2xform 2e38 0 0 1 3 0",
+        ] {
+            let setup = format!("d2target 8 8\nd2aa {aa}\nd2clear 19 55 87 201\n{shape}\n");
+            let marker = "d2xform 1 0 0 1 0 0\nd2fill 0 7 1 8 255 0 0 255\nd2read\n";
+            assert_eq!(
+                run(&format!("{setup}d2fillg 0 255 255 255 255\n{marker}")),
+                run(&format!("{setup}{marker}")),
+            );
+        }
+    }
+}
+
 fn ar(g: &Geom) -> f32 {
     fitted();
     match area(g, 0.25).unwrap() {
