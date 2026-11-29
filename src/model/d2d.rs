@@ -2620,17 +2620,17 @@ impl D2d {
                     if mask.is_some() {
                         hit(clause::D2D_LAYER_MASK);
                     }
-                    return layer_push(tg, vec![0; tg.w * tg.h], o);
+                    return layer_push(tg, vec![0; tg.px.len()], o);
                 }
                 let inside = match mask {
-                    None if unbounded => vec![u64::MAX; tg.w * tg.h],
+                    None if unbounded => vec![u64::MAX; tg.px.len()],
                     None => samples16(tg, &fixed_polys(tg, &Geom::Rect(r), Frame::Antialiased, CurveClip::StrokeOrLayer)?.1, false),
                     Some(g) => {
                         hit(clause::D2D_LAYER_MASK);
                         let m = tg.st.m;
                         if unbounded && !g.rejects_nonfinite_fill() {
                             if m.iter().any(|v| !v.is_finite()) {
-                                return layer_push(tg, vec![0; tg.w * tg.h], o);
+                                return layer_push(tg, vec![0; tg.px.len()], o);
                             }
                             let (wind, ps) = fixed_polys(tg, &g, Frame::Antialiased, CurveClip::StrokeOrLayer)?;
                             let inside = samples16(tg, &ps, wind);
