@@ -73,6 +73,21 @@ pub fn gdi() -> String {
     for style in ["-1", "12", "0xffffffff", "4294967296"] {
         writeln!(s, "case hatch-invalid-{style}\ndib 0 8 8 32\nbrush 0 solid #123456\nbrush 0 hatch {style} #ca9223\npatblt 0 0 0 8 8 0xf00021\ndump 0\nend");
     }
+    for f in FORMATS.iter().filter(|f| f.0 != 1) {
+        for (w, row, ox, oy) in [(3, "td", 3, -2), (8, "bu", -3, 0), (9, "td", 5, -2), (5, "bu", 3, 0)] {
+            for (mode, op) in [
+                ("pat", "patblt 0 0 0 12 8 0xf00021"),
+                ("bit", "bitblt 0 0 0 12 8 1 0 0 0xc000ca"),
+                ("clip", "clip 0 3 1 11 8\nbitblt 0 0 0 12 8 1 -2 0 0xc000ca"),
+            ] {
+                writeln!(s, "case mono-pattern-{}-{w}-{mode}", fmt_name(f));
+                writeln!(s, "dib 0 12 8 {}{}\ndib 1 12 8 {}{}\npatblt 1 0 0 12 8 0xff0062", f.0, f.1, f.0, f.1);
+                writeln!(s, "dib 2 {w} 3 1 {row} #ff0000 #00ff00\nfill 2 13579\nbrush 0 dib 2\ntext 0 #0000ff\nbk 0 #ff00ff\norg 0 {ox} {oy}\n{op}\ndump 0\nend");
+            }
+        }
+    }
+    s.push_str("case mono-pattern-vertical-origin\ndib 0 29 7 1\ndib 2 5 5 1\nfill 2 13579\nbrush 0 dib 2\norg 0 0 3\npatblt 0 0 0 27 7 0xf00021\ndump 0\nend\n");
+    s.push_str("case mono-pattern-packed-target\ndib 0 12 8 1\ndib 2 9 3 1 td #ffffff #000000\nfill 2 13579\nbrush 0 dib 2\norg 0 5 -2\npatblt 0 0 0 12 8 0xf00021\ndump 0\nend\n");
     // named operations over whole pictures between every pair of formats
     let mut r = XorShift32::new(0x1234_5678);
     for d in FORMATS {

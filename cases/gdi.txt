@@ -7971,6 +7971,984 @@ brush 0 hatch 4294967296 #ca9223
 patblt 0 0 0 8 8 0xf00021
 dump 0
 end
+case mono-pattern-4-3-pat
+dib 0 12 8 4
+dib 1 12 8 4
+patblt 1 0 0 12 8 0xff0062
+dib 2 3 3 1 td #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 3 -2
+patblt 0 0 0 12 8 0xf00021
+dump 0
+end
+case mono-pattern-4-3-bit
+dib 0 12 8 4
+dib 1 12 8 4
+patblt 1 0 0 12 8 0xff0062
+dib 2 3 3 1 td #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 3 -2
+bitblt 0 0 0 12 8 1 0 0 0xc000ca
+dump 0
+end
+case mono-pattern-4-3-clip
+dib 0 12 8 4
+dib 1 12 8 4
+patblt 1 0 0 12 8 0xff0062
+dib 2 3 3 1 td #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 3 -2
+clip 0 3 1 11 8
+bitblt 0 0 0 12 8 1 -2 0 0xc000ca
+dump 0
+end
+case mono-pattern-4-8-pat
+dib 0 12 8 4
+dib 1 12 8 4
+patblt 1 0 0 12 8 0xff0062
+dib 2 8 3 1 bu #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 -3 0
+patblt 0 0 0 12 8 0xf00021
+dump 0
+end
+case mono-pattern-4-8-bit
+dib 0 12 8 4
+dib 1 12 8 4
+patblt 1 0 0 12 8 0xff0062
+dib 2 8 3 1 bu #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 -3 0
+bitblt 0 0 0 12 8 1 0 0 0xc000ca
+dump 0
+end
+case mono-pattern-4-8-clip
+dib 0 12 8 4
+dib 1 12 8 4
+patblt 1 0 0 12 8 0xff0062
+dib 2 8 3 1 bu #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 -3 0
+clip 0 3 1 11 8
+bitblt 0 0 0 12 8 1 -2 0 0xc000ca
+dump 0
+end
+case mono-pattern-4-9-pat
+dib 0 12 8 4
+dib 1 12 8 4
+patblt 1 0 0 12 8 0xff0062
+dib 2 9 3 1 td #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 5 -2
+patblt 0 0 0 12 8 0xf00021
+dump 0
+end
+case mono-pattern-4-9-bit
+dib 0 12 8 4
+dib 1 12 8 4
+patblt 1 0 0 12 8 0xff0062
+dib 2 9 3 1 td #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 5 -2
+bitblt 0 0 0 12 8 1 0 0 0xc000ca
+dump 0
+end
+case mono-pattern-4-9-clip
+dib 0 12 8 4
+dib 1 12 8 4
+patblt 1 0 0 12 8 0xff0062
+dib 2 9 3 1 td #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 5 -2
+clip 0 3 1 11 8
+bitblt 0 0 0 12 8 1 -2 0 0xc000ca
+dump 0
+end
+case mono-pattern-4-5-pat
+dib 0 12 8 4
+dib 1 12 8 4
+patblt 1 0 0 12 8 0xff0062
+dib 2 5 3 1 bu #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 3 0
+patblt 0 0 0 12 8 0xf00021
+dump 0
+end
+case mono-pattern-4-5-bit
+dib 0 12 8 4
+dib 1 12 8 4
+patblt 1 0 0 12 8 0xff0062
+dib 2 5 3 1 bu #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 3 0
+bitblt 0 0 0 12 8 1 0 0 0xc000ca
+dump 0
+end
+case mono-pattern-4-5-clip
+dib 0 12 8 4
+dib 1 12 8 4
+patblt 1 0 0 12 8 0xff0062
+dib 2 5 3 1 bu #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 3 0
+clip 0 3 1 11 8
+bitblt 0 0 0 12 8 1 -2 0 0xc000ca
+dump 0
+end
+case mono-pattern-8-3-pat
+dib 0 12 8 8
+dib 1 12 8 8
+patblt 1 0 0 12 8 0xff0062
+dib 2 3 3 1 td #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 3 -2
+patblt 0 0 0 12 8 0xf00021
+dump 0
+end
+case mono-pattern-8-3-bit
+dib 0 12 8 8
+dib 1 12 8 8
+patblt 1 0 0 12 8 0xff0062
+dib 2 3 3 1 td #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 3 -2
+bitblt 0 0 0 12 8 1 0 0 0xc000ca
+dump 0
+end
+case mono-pattern-8-3-clip
+dib 0 12 8 8
+dib 1 12 8 8
+patblt 1 0 0 12 8 0xff0062
+dib 2 3 3 1 td #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 3 -2
+clip 0 3 1 11 8
+bitblt 0 0 0 12 8 1 -2 0 0xc000ca
+dump 0
+end
+case mono-pattern-8-8-pat
+dib 0 12 8 8
+dib 1 12 8 8
+patblt 1 0 0 12 8 0xff0062
+dib 2 8 3 1 bu #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 -3 0
+patblt 0 0 0 12 8 0xf00021
+dump 0
+end
+case mono-pattern-8-8-bit
+dib 0 12 8 8
+dib 1 12 8 8
+patblt 1 0 0 12 8 0xff0062
+dib 2 8 3 1 bu #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 -3 0
+bitblt 0 0 0 12 8 1 0 0 0xc000ca
+dump 0
+end
+case mono-pattern-8-8-clip
+dib 0 12 8 8
+dib 1 12 8 8
+patblt 1 0 0 12 8 0xff0062
+dib 2 8 3 1 bu #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 -3 0
+clip 0 3 1 11 8
+bitblt 0 0 0 12 8 1 -2 0 0xc000ca
+dump 0
+end
+case mono-pattern-8-9-pat
+dib 0 12 8 8
+dib 1 12 8 8
+patblt 1 0 0 12 8 0xff0062
+dib 2 9 3 1 td #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 5 -2
+patblt 0 0 0 12 8 0xf00021
+dump 0
+end
+case mono-pattern-8-9-bit
+dib 0 12 8 8
+dib 1 12 8 8
+patblt 1 0 0 12 8 0xff0062
+dib 2 9 3 1 td #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 5 -2
+bitblt 0 0 0 12 8 1 0 0 0xc000ca
+dump 0
+end
+case mono-pattern-8-9-clip
+dib 0 12 8 8
+dib 1 12 8 8
+patblt 1 0 0 12 8 0xff0062
+dib 2 9 3 1 td #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 5 -2
+clip 0 3 1 11 8
+bitblt 0 0 0 12 8 1 -2 0 0xc000ca
+dump 0
+end
+case mono-pattern-8-5-pat
+dib 0 12 8 8
+dib 1 12 8 8
+patblt 1 0 0 12 8 0xff0062
+dib 2 5 3 1 bu #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 3 0
+patblt 0 0 0 12 8 0xf00021
+dump 0
+end
+case mono-pattern-8-5-bit
+dib 0 12 8 8
+dib 1 12 8 8
+patblt 1 0 0 12 8 0xff0062
+dib 2 5 3 1 bu #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 3 0
+bitblt 0 0 0 12 8 1 0 0 0xc000ca
+dump 0
+end
+case mono-pattern-8-5-clip
+dib 0 12 8 8
+dib 1 12 8 8
+patblt 1 0 0 12 8 0xff0062
+dib 2 5 3 1 bu #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 3 0
+clip 0 3 1 11 8
+bitblt 0 0 0 12 8 1 -2 0 0xc000ca
+dump 0
+end
+case mono-pattern-16-3-pat
+dib 0 12 8 16
+dib 1 12 8 16
+patblt 1 0 0 12 8 0xff0062
+dib 2 3 3 1 td #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 3 -2
+patblt 0 0 0 12 8 0xf00021
+dump 0
+end
+case mono-pattern-16-3-bit
+dib 0 12 8 16
+dib 1 12 8 16
+patblt 1 0 0 12 8 0xff0062
+dib 2 3 3 1 td #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 3 -2
+bitblt 0 0 0 12 8 1 0 0 0xc000ca
+dump 0
+end
+case mono-pattern-16-3-clip
+dib 0 12 8 16
+dib 1 12 8 16
+patblt 1 0 0 12 8 0xff0062
+dib 2 3 3 1 td #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 3 -2
+clip 0 3 1 11 8
+bitblt 0 0 0 12 8 1 -2 0 0xc000ca
+dump 0
+end
+case mono-pattern-16-8-pat
+dib 0 12 8 16
+dib 1 12 8 16
+patblt 1 0 0 12 8 0xff0062
+dib 2 8 3 1 bu #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 -3 0
+patblt 0 0 0 12 8 0xf00021
+dump 0
+end
+case mono-pattern-16-8-bit
+dib 0 12 8 16
+dib 1 12 8 16
+patblt 1 0 0 12 8 0xff0062
+dib 2 8 3 1 bu #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 -3 0
+bitblt 0 0 0 12 8 1 0 0 0xc000ca
+dump 0
+end
+case mono-pattern-16-8-clip
+dib 0 12 8 16
+dib 1 12 8 16
+patblt 1 0 0 12 8 0xff0062
+dib 2 8 3 1 bu #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 -3 0
+clip 0 3 1 11 8
+bitblt 0 0 0 12 8 1 -2 0 0xc000ca
+dump 0
+end
+case mono-pattern-16-9-pat
+dib 0 12 8 16
+dib 1 12 8 16
+patblt 1 0 0 12 8 0xff0062
+dib 2 9 3 1 td #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 5 -2
+patblt 0 0 0 12 8 0xf00021
+dump 0
+end
+case mono-pattern-16-9-bit
+dib 0 12 8 16
+dib 1 12 8 16
+patblt 1 0 0 12 8 0xff0062
+dib 2 9 3 1 td #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 5 -2
+bitblt 0 0 0 12 8 1 0 0 0xc000ca
+dump 0
+end
+case mono-pattern-16-9-clip
+dib 0 12 8 16
+dib 1 12 8 16
+patblt 1 0 0 12 8 0xff0062
+dib 2 9 3 1 td #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 5 -2
+clip 0 3 1 11 8
+bitblt 0 0 0 12 8 1 -2 0 0xc000ca
+dump 0
+end
+case mono-pattern-16-5-pat
+dib 0 12 8 16
+dib 1 12 8 16
+patblt 1 0 0 12 8 0xff0062
+dib 2 5 3 1 bu #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 3 0
+patblt 0 0 0 12 8 0xf00021
+dump 0
+end
+case mono-pattern-16-5-bit
+dib 0 12 8 16
+dib 1 12 8 16
+patblt 1 0 0 12 8 0xff0062
+dib 2 5 3 1 bu #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 3 0
+bitblt 0 0 0 12 8 1 0 0 0xc000ca
+dump 0
+end
+case mono-pattern-16-5-clip
+dib 0 12 8 16
+dib 1 12 8 16
+patblt 1 0 0 12 8 0xff0062
+dib 2 5 3 1 bu #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 3 0
+clip 0 3 1 11 8
+bitblt 0 0 0 12 8 1 -2 0 0xc000ca
+dump 0
+end
+case mono-pattern-16565-3-pat
+dib 0 12 8 16 565
+dib 1 12 8 16 565
+patblt 1 0 0 12 8 0xff0062
+dib 2 3 3 1 td #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 3 -2
+patblt 0 0 0 12 8 0xf00021
+dump 0
+end
+case mono-pattern-16565-3-bit
+dib 0 12 8 16 565
+dib 1 12 8 16 565
+patblt 1 0 0 12 8 0xff0062
+dib 2 3 3 1 td #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 3 -2
+bitblt 0 0 0 12 8 1 0 0 0xc000ca
+dump 0
+end
+case mono-pattern-16565-3-clip
+dib 0 12 8 16 565
+dib 1 12 8 16 565
+patblt 1 0 0 12 8 0xff0062
+dib 2 3 3 1 td #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 3 -2
+clip 0 3 1 11 8
+bitblt 0 0 0 12 8 1 -2 0 0xc000ca
+dump 0
+end
+case mono-pattern-16565-8-pat
+dib 0 12 8 16 565
+dib 1 12 8 16 565
+patblt 1 0 0 12 8 0xff0062
+dib 2 8 3 1 bu #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 -3 0
+patblt 0 0 0 12 8 0xf00021
+dump 0
+end
+case mono-pattern-16565-8-bit
+dib 0 12 8 16 565
+dib 1 12 8 16 565
+patblt 1 0 0 12 8 0xff0062
+dib 2 8 3 1 bu #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 -3 0
+bitblt 0 0 0 12 8 1 0 0 0xc000ca
+dump 0
+end
+case mono-pattern-16565-8-clip
+dib 0 12 8 16 565
+dib 1 12 8 16 565
+patblt 1 0 0 12 8 0xff0062
+dib 2 8 3 1 bu #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 -3 0
+clip 0 3 1 11 8
+bitblt 0 0 0 12 8 1 -2 0 0xc000ca
+dump 0
+end
+case mono-pattern-16565-9-pat
+dib 0 12 8 16 565
+dib 1 12 8 16 565
+patblt 1 0 0 12 8 0xff0062
+dib 2 9 3 1 td #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 5 -2
+patblt 0 0 0 12 8 0xf00021
+dump 0
+end
+case mono-pattern-16565-9-bit
+dib 0 12 8 16 565
+dib 1 12 8 16 565
+patblt 1 0 0 12 8 0xff0062
+dib 2 9 3 1 td #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 5 -2
+bitblt 0 0 0 12 8 1 0 0 0xc000ca
+dump 0
+end
+case mono-pattern-16565-9-clip
+dib 0 12 8 16 565
+dib 1 12 8 16 565
+patblt 1 0 0 12 8 0xff0062
+dib 2 9 3 1 td #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 5 -2
+clip 0 3 1 11 8
+bitblt 0 0 0 12 8 1 -2 0 0xc000ca
+dump 0
+end
+case mono-pattern-16565-5-pat
+dib 0 12 8 16 565
+dib 1 12 8 16 565
+patblt 1 0 0 12 8 0xff0062
+dib 2 5 3 1 bu #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 3 0
+patblt 0 0 0 12 8 0xf00021
+dump 0
+end
+case mono-pattern-16565-5-bit
+dib 0 12 8 16 565
+dib 1 12 8 16 565
+patblt 1 0 0 12 8 0xff0062
+dib 2 5 3 1 bu #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 3 0
+bitblt 0 0 0 12 8 1 0 0 0xc000ca
+dump 0
+end
+case mono-pattern-16565-5-clip
+dib 0 12 8 16 565
+dib 1 12 8 16 565
+patblt 1 0 0 12 8 0xff0062
+dib 2 5 3 1 bu #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 3 0
+clip 0 3 1 11 8
+bitblt 0 0 0 12 8 1 -2 0 0xc000ca
+dump 0
+end
+case mono-pattern-24-3-pat
+dib 0 12 8 24
+dib 1 12 8 24
+patblt 1 0 0 12 8 0xff0062
+dib 2 3 3 1 td #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 3 -2
+patblt 0 0 0 12 8 0xf00021
+dump 0
+end
+case mono-pattern-24-3-bit
+dib 0 12 8 24
+dib 1 12 8 24
+patblt 1 0 0 12 8 0xff0062
+dib 2 3 3 1 td #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 3 -2
+bitblt 0 0 0 12 8 1 0 0 0xc000ca
+dump 0
+end
+case mono-pattern-24-3-clip
+dib 0 12 8 24
+dib 1 12 8 24
+patblt 1 0 0 12 8 0xff0062
+dib 2 3 3 1 td #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 3 -2
+clip 0 3 1 11 8
+bitblt 0 0 0 12 8 1 -2 0 0xc000ca
+dump 0
+end
+case mono-pattern-24-8-pat
+dib 0 12 8 24
+dib 1 12 8 24
+patblt 1 0 0 12 8 0xff0062
+dib 2 8 3 1 bu #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 -3 0
+patblt 0 0 0 12 8 0xf00021
+dump 0
+end
+case mono-pattern-24-8-bit
+dib 0 12 8 24
+dib 1 12 8 24
+patblt 1 0 0 12 8 0xff0062
+dib 2 8 3 1 bu #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 -3 0
+bitblt 0 0 0 12 8 1 0 0 0xc000ca
+dump 0
+end
+case mono-pattern-24-8-clip
+dib 0 12 8 24
+dib 1 12 8 24
+patblt 1 0 0 12 8 0xff0062
+dib 2 8 3 1 bu #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 -3 0
+clip 0 3 1 11 8
+bitblt 0 0 0 12 8 1 -2 0 0xc000ca
+dump 0
+end
+case mono-pattern-24-9-pat
+dib 0 12 8 24
+dib 1 12 8 24
+patblt 1 0 0 12 8 0xff0062
+dib 2 9 3 1 td #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 5 -2
+patblt 0 0 0 12 8 0xf00021
+dump 0
+end
+case mono-pattern-24-9-bit
+dib 0 12 8 24
+dib 1 12 8 24
+patblt 1 0 0 12 8 0xff0062
+dib 2 9 3 1 td #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 5 -2
+bitblt 0 0 0 12 8 1 0 0 0xc000ca
+dump 0
+end
+case mono-pattern-24-9-clip
+dib 0 12 8 24
+dib 1 12 8 24
+patblt 1 0 0 12 8 0xff0062
+dib 2 9 3 1 td #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 5 -2
+clip 0 3 1 11 8
+bitblt 0 0 0 12 8 1 -2 0 0xc000ca
+dump 0
+end
+case mono-pattern-24-5-pat
+dib 0 12 8 24
+dib 1 12 8 24
+patblt 1 0 0 12 8 0xff0062
+dib 2 5 3 1 bu #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 3 0
+patblt 0 0 0 12 8 0xf00021
+dump 0
+end
+case mono-pattern-24-5-bit
+dib 0 12 8 24
+dib 1 12 8 24
+patblt 1 0 0 12 8 0xff0062
+dib 2 5 3 1 bu #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 3 0
+bitblt 0 0 0 12 8 1 0 0 0xc000ca
+dump 0
+end
+case mono-pattern-24-5-clip
+dib 0 12 8 24
+dib 1 12 8 24
+patblt 1 0 0 12 8 0xff0062
+dib 2 5 3 1 bu #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 3 0
+clip 0 3 1 11 8
+bitblt 0 0 0 12 8 1 -2 0 0xc000ca
+dump 0
+end
+case mono-pattern-32-3-pat
+dib 0 12 8 32
+dib 1 12 8 32
+patblt 1 0 0 12 8 0xff0062
+dib 2 3 3 1 td #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 3 -2
+patblt 0 0 0 12 8 0xf00021
+dump 0
+end
+case mono-pattern-32-3-bit
+dib 0 12 8 32
+dib 1 12 8 32
+patblt 1 0 0 12 8 0xff0062
+dib 2 3 3 1 td #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 3 -2
+bitblt 0 0 0 12 8 1 0 0 0xc000ca
+dump 0
+end
+case mono-pattern-32-3-clip
+dib 0 12 8 32
+dib 1 12 8 32
+patblt 1 0 0 12 8 0xff0062
+dib 2 3 3 1 td #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 3 -2
+clip 0 3 1 11 8
+bitblt 0 0 0 12 8 1 -2 0 0xc000ca
+dump 0
+end
+case mono-pattern-32-8-pat
+dib 0 12 8 32
+dib 1 12 8 32
+patblt 1 0 0 12 8 0xff0062
+dib 2 8 3 1 bu #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 -3 0
+patblt 0 0 0 12 8 0xf00021
+dump 0
+end
+case mono-pattern-32-8-bit
+dib 0 12 8 32
+dib 1 12 8 32
+patblt 1 0 0 12 8 0xff0062
+dib 2 8 3 1 bu #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 -3 0
+bitblt 0 0 0 12 8 1 0 0 0xc000ca
+dump 0
+end
+case mono-pattern-32-8-clip
+dib 0 12 8 32
+dib 1 12 8 32
+patblt 1 0 0 12 8 0xff0062
+dib 2 8 3 1 bu #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 -3 0
+clip 0 3 1 11 8
+bitblt 0 0 0 12 8 1 -2 0 0xc000ca
+dump 0
+end
+case mono-pattern-32-9-pat
+dib 0 12 8 32
+dib 1 12 8 32
+patblt 1 0 0 12 8 0xff0062
+dib 2 9 3 1 td #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 5 -2
+patblt 0 0 0 12 8 0xf00021
+dump 0
+end
+case mono-pattern-32-9-bit
+dib 0 12 8 32
+dib 1 12 8 32
+patblt 1 0 0 12 8 0xff0062
+dib 2 9 3 1 td #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 5 -2
+bitblt 0 0 0 12 8 1 0 0 0xc000ca
+dump 0
+end
+case mono-pattern-32-9-clip
+dib 0 12 8 32
+dib 1 12 8 32
+patblt 1 0 0 12 8 0xff0062
+dib 2 9 3 1 td #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 5 -2
+clip 0 3 1 11 8
+bitblt 0 0 0 12 8 1 -2 0 0xc000ca
+dump 0
+end
+case mono-pattern-32-5-pat
+dib 0 12 8 32
+dib 1 12 8 32
+patblt 1 0 0 12 8 0xff0062
+dib 2 5 3 1 bu #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 3 0
+patblt 0 0 0 12 8 0xf00021
+dump 0
+end
+case mono-pattern-32-5-bit
+dib 0 12 8 32
+dib 1 12 8 32
+patblt 1 0 0 12 8 0xff0062
+dib 2 5 3 1 bu #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 3 0
+bitblt 0 0 0 12 8 1 0 0 0xc000ca
+dump 0
+end
+case mono-pattern-32-5-clip
+dib 0 12 8 32
+dib 1 12 8 32
+patblt 1 0 0 12 8 0xff0062
+dib 2 5 3 1 bu #ff0000 #00ff00
+fill 2 13579
+brush 0 dib 2
+text 0 #0000ff
+bk 0 #ff00ff
+org 0 3 0
+clip 0 3 1 11 8
+bitblt 0 0 0 12 8 1 -2 0 0xc000ca
+dump 0
+end
+case mono-pattern-vertical-origin
+dib 0 29 7 1
+dib 2 5 5 1
+fill 2 13579
+brush 0 dib 2
+org 0 0 3
+patblt 0 0 0 27 7 0xf00021
+dump 0
+end
+case mono-pattern-packed-target
+dib 0 12 8 1
+dib 2 9 3 1 td #ffffff #000000
+fill 2 13579
+brush 0 dib 2
+org 0 5 -2
+patblt 0 0 0 12 8 0xf00021
+dump 0
+end
 case convert-1-from-1
 dib 0 7 5 1
 fill 0 358294691
