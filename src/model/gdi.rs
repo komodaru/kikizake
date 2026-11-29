@@ -586,7 +586,10 @@ impl Gdi {
         let sp = if uses_s(idx) { src.map(|(ks, sx, sy)| filled(&self.slots, ks).map(|s| (s.clone(), sx, sy))).transpose()? } else { None };
         if uses_p(idx) {
             match &d.brush {
-                Brush::Null => return Err(Fail::Unmodeled(open::GDI_BRUSH_NULL)),
+                Brush::Null => {
+                    hit(clause::GDI_BRUSH_NULL);
+                    return Ok(true);
+                }
                 Brush::Hatch(..) => return Err(Fail::Unmodeled(open::GDI_BRUSH_HATCH)),
                 Brush::Pattern(p) if p.bpp == 1 => return Err(Fail::Unmodeled(open::GDI_BRUSH_MONOPATTERN)),
                 Brush::Solid(_) => hit(if d.s.bpp <= 8 { clause::GDI_BRUSH_SOLIDPAL } else { clause::GDI_BRUSH_SOLID }),

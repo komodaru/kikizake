@@ -7,6 +7,7 @@
 tests/laws.rs::rop3_is_the_truth_table exhaustive GDI.ROP3.TRUTH
 tests/laws.rs::operand_use_is_what_the_truth_table_reads exhaustive GDI.ROP3.TRUTH GDI.ROP3.NOSRC
 tests/laws.rs::rop3_is_bitwise pbt GDI.ROP3.TRUTH
+tests/laws.rs::null_brush_preserves_destination_for_pattern_ops exhaustive GDI.BRUSH.NULL
 tests/laws.rs::colors_round_trip pbt GDI.FMT.LAYOUT GDI.FMT.EXPAND GDI.FMT.NARROW GDI.FMT.EXACT
 tests/laws.rs::bitblt_without_source_is_patblt pbt GDI.ROP3.NOSRC GDI.PATBLT.ROPS
 tests/laws.rs::clipping_is_masking pbt GDI.BLT.CLIP GDI.CLIP.INTERSECT

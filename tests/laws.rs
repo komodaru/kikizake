@@ -74,6 +74,25 @@ fn gdi_with(d: Surf, s: Surf, brush: Brush, org: (i32, i32), clip: Option<(i32, 
     g
 }
 
+#[test]
+fn null_brush_preserves_destination_for_pattern_ops() {
+    for &fmt in BPPS {
+        let d = surf(fmt, 2, 2, 19);
+        let s = surf(fmt, 2, 2, 73);
+        for idx in (0..=255u8).filter(|&idx| uses_p(idx)) {
+            for pat in [false, true] {
+                if pat && uses_s(idx) {
+                    continue;
+                }
+                let mut g = gdi_with(d.clone(), s.clone(), Brush::Null, (0, 0), None);
+                let src = (!pat).then_some((1, 0, 0));
+                assert!(g.blt(0, 0, 0, 2, 2, src, u32::from(idx) << 16, pat).unwrap());
+                assert_eq!(g.slots[0].as_ref().unwrap().s.rows, d.rows, "{fmt:?} {idx:#04x} {pat}");
+            }
+        }
+    }
+}
+
 fn arb_fmt() -> impl Strategy<Value = (u32, bool)> {
     prop::sample::select(BPPS)
 }
