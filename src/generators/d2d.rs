@@ -1249,6 +1249,55 @@ d2read
 end");
         }
     }
+    for (name, geometry, bounds, matrix) in [
+        ("sheared-rectangle", "", "1.25 1.125 6.5 6.625", shear),
+        ("hollow-mask", "d2path 0 alt m 1.125 2.125 6.875 2.125 6.875 6.875 1.125 6.875 z m 1.625 2.625 6.375 2.625 6.375 6.375 1.625 6.375 z\n", maximum, identity),
+        ("clipped-diagonal", "d2path 0 alt m -1 1 6 6 6.125 6.25 -0.875 1.25 z\n", "1.25 1.125 6.5 6.625", identity),
+        ("clipped-two-point-mask", "d2path 0 alt m 2.5 2.5 5.5 5.5 o\n", "3.125 0 8 8", identity),
+        ("clipped-ellipse", "d2ell 0 4 4 3 3\n", "6.5 0 8 8", identity),
+        ("clipped-round-rect", "d2rrect 0 1 1 7 7 2.75 2.75\n", "6.875 0 8 8", shear),
+        ("collapsed-mask-shear", "d2rect 0 2.5 2.5 2.5 5.5\n", infinite, shear),
+        ("collapsed-mask-disjoint", "d2rect 0 2.5 2.5 5.5 2.5\n", "6.125 6.125 7.5 7.5", shear),
+        ("collapsed-ellipse-nan", "d2ell 0 3.5 4 0 1.375\n", "0x7fc00000 0 8 8", shear),
+        ("unbounded-polygon", polygon, infinite, shear),
+    ] {
+        let mask = if geometry.is_empty() { "" } else { " 0" };
+        writeln!(s, "case layer-view-{name}
+d2target 8 8
+d2clear 19 55 87 201
+{geometry}d2xform {matrix}
+d2layer {bounds} 0.625{mask}
+d2xform {identity}
+d2fill 0 0 8 8 251 129 73 217
+d2read
+end");
+    }
+    for aa in ["per", "aliased"] {
+        for (name, layer) in [("target", ""), ("layer", "d2layer 0 0 8 8 1\n")] {
+            for (state, pop) in [("open", ""), ("popped", "d2unclip\n")] {
+                writeln!(s, "case clip-view-{aa}-{name}-{state}
+d2target 8 8
+d2clear 19 55 87 201
+{layer}d2clip 2.375 2.125 5.375 5.875 {aa}
+d2fill 0 0 8 8 251 129 73 217
+d2fill 4 4 8 8 77 143 193 123
+{pop}d2read
+end");
+            }
+        }
+    }
+    let clip = "d2clip 2.375 2.125 5.375 5.875 per";
+    let layer = format!("d2layer {infinite} 0.625");
+    for (name, first, second) in [("clip-first", clip, layer.as_str()), ("layer-first", layer.as_str(), clip)] {
+        writeln!(s, "case clip-view-unbounded-{name}
+d2target 8 8
+d2clear 19 55 87 201
+{first}
+{second}
+d2fill 0 0 8 8 251 129 73 217
+d2read
+end");
+    }
     // Record the geometry sink before the render target clips to its scan frame.
     for rx in ["1e13", "1e14", "4e18"] {
         for ry in ["0.09375", "0.23", "0.625"] {

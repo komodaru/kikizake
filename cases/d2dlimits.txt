@@ -2601,6 +2601,193 @@ d2read
 d2fill 2 2 7 7 118 33 175 255
 d2read
 end
+case layer-view-sheared-rectangle
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0.25 -0.375 1 0.125 -0.75
+d2layer 1.25 1.125 6.5 6.625 0.625
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2read
+end
+case layer-view-hollow-mask
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m 1.125 2.125 6.875 2.125 6.875 6.875 1.125 6.875 z m 1.625 2.625 6.375 2.625 6.375 6.375 1.625 6.375 z
+d2xform 1 0 0 1 0 0
+d2layer -3.4028235e38 -3.4028235e38 3.4028235e38 3.4028235e38 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2read
+end
+case layer-view-clipped-diagonal
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -1 1 6 6 6.125 6.25 -0.875 1.25 z
+d2xform 1 0 0 1 0 0
+d2layer 1.25 1.125 6.5 6.625 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2read
+end
+case layer-view-clipped-two-point-mask
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m 2.5 2.5 5.5 5.5 o
+d2xform 1 0 0 1 0 0
+d2layer 3.125 0 8 8 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2read
+end
+case layer-view-clipped-ellipse
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 4 4 3 3
+d2xform 1 0 0 1 0 0
+d2layer 6.5 0 8 8 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2read
+end
+case layer-view-clipped-round-rect
+d2target 8 8
+d2clear 19 55 87 201
+d2rrect 0 1 1 7 7 2.75 2.75
+d2xform 1 0.25 -0.375 1 0.125 -0.75
+d2layer 6.875 0 8 8 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2read
+end
+case layer-view-collapsed-mask-shear
+d2target 8 8
+d2clear 19 55 87 201
+d2rect 0 2.5 2.5 2.5 5.5
+d2xform 1 0.25 -0.375 1 0.125 -0.75
+d2layer 0xff800000 0xff800000 0x7f800000 0x7f800000 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2read
+end
+case layer-view-collapsed-mask-disjoint
+d2target 8 8
+d2clear 19 55 87 201
+d2rect 0 2.5 2.5 5.5 2.5
+d2xform 1 0.25 -0.375 1 0.125 -0.75
+d2layer 6.125 6.125 7.5 7.5 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2read
+end
+case layer-view-collapsed-ellipse-nan
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 3.5 4 0 1.375
+d2xform 1 0.25 -0.375 1 0.125 -0.75
+d2layer 0x7fc00000 0 8 8 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2read
+end
+case layer-view-unbounded-polygon
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 wind m 0.25 0.25 7.75 1 4.5 7.75 1.5 5 z
+d2xform 1 0.25 -0.375 1 0.125 -0.75
+d2layer 0xff800000 0xff800000 0x7f800000 0x7f800000 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2read
+end
+case clip-view-per-target-open
+d2target 8 8
+d2clear 19 55 87 201
+d2clip 2.375 2.125 5.375 5.875 per
+d2fill 0 0 8 8 251 129 73 217
+d2fill 4 4 8 8 77 143 193 123
+d2read
+end
+case clip-view-per-target-popped
+d2target 8 8
+d2clear 19 55 87 201
+d2clip 2.375 2.125 5.375 5.875 per
+d2fill 0 0 8 8 251 129 73 217
+d2fill 4 4 8 8 77 143 193 123
+d2unclip
+d2read
+end
+case clip-view-per-layer-open
+d2target 8 8
+d2clear 19 55 87 201
+d2layer 0 0 8 8 1
+d2clip 2.375 2.125 5.375 5.875 per
+d2fill 0 0 8 8 251 129 73 217
+d2fill 4 4 8 8 77 143 193 123
+d2read
+end
+case clip-view-per-layer-popped
+d2target 8 8
+d2clear 19 55 87 201
+d2layer 0 0 8 8 1
+d2clip 2.375 2.125 5.375 5.875 per
+d2fill 0 0 8 8 251 129 73 217
+d2fill 4 4 8 8 77 143 193 123
+d2unclip
+d2read
+end
+case clip-view-aliased-target-open
+d2target 8 8
+d2clear 19 55 87 201
+d2clip 2.375 2.125 5.375 5.875 aliased
+d2fill 0 0 8 8 251 129 73 217
+d2fill 4 4 8 8 77 143 193 123
+d2read
+end
+case clip-view-aliased-target-popped
+d2target 8 8
+d2clear 19 55 87 201
+d2clip 2.375 2.125 5.375 5.875 aliased
+d2fill 0 0 8 8 251 129 73 217
+d2fill 4 4 8 8 77 143 193 123
+d2unclip
+d2read
+end
+case clip-view-aliased-layer-open
+d2target 8 8
+d2clear 19 55 87 201
+d2layer 0 0 8 8 1
+d2clip 2.375 2.125 5.375 5.875 aliased
+d2fill 0 0 8 8 251 129 73 217
+d2fill 4 4 8 8 77 143 193 123
+d2read
+end
+case clip-view-aliased-layer-popped
+d2target 8 8
+d2clear 19 55 87 201
+d2layer 0 0 8 8 1
+d2clip 2.375 2.125 5.375 5.875 aliased
+d2fill 0 0 8 8 251 129 73 217
+d2fill 4 4 8 8 77 143 193 123
+d2unclip
+d2read
+end
+case clip-view-unbounded-clip-first
+d2target 8 8
+d2clear 19 55 87 201
+d2clip 2.375 2.125 5.375 5.875 per
+d2layer 0xff800000 0xff800000 0x7f800000 0x7f800000 0.625
+d2fill 0 0 8 8 251 129 73 217
+d2read
+end
+case clip-view-unbounded-layer-first
+d2target 8 8
+d2clear 19 55 87 201
+d2layer 0xff800000 0xff800000 0x7f800000 0x7f800000 0.625
+d2clip 2.375 2.125 5.375 5.875 per
+d2fill 0 0 8 8 251 129 73 217
+d2read
+end
 case curve-diagonal-sink-positive-1e13-0.09375
 d2ell 0 0.137 -0.4 1e13 0.09375
 d2xf 1 0 1 1 0 1 0.25 -0.4125
