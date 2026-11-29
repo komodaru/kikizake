@@ -455,6 +455,11 @@ fn line_transform(m: &M, (x, y): P) -> V {
     ((a * x + c * y) + e, (b * x + d * y) + f)
 }
 
+fn short_line(from: V, to: V, tol: f64) -> bool {
+    let d = sub(to, from);
+    dot(d, d) <= tol * 1e-4
+}
+
 fn curve_transform(m: &M, (x, y): P) -> V {
     let p = ((m[0] * x + m[2] * y) + m[4], (m[1] * x + m[3] * y) + m[5]);
     (f64::from(p.0), f64::from(p.1))
@@ -567,7 +572,7 @@ pub(super) fn widen_with_style(figs: &[Fig], round: bool, m: &M, w: f32, tol: f3
                 DSeg::L(q) | DSeg::C(_, _, q) => q,
             };
             let degenerate = match sg {
-                DSeg::L(q) => q == p,
+                DSeg::L(q) => short_line(p, q, tol),
                 DSeg::C(a, b, c) => a == p && b == p && c == p,
             };
             if degenerate {
@@ -613,7 +618,14 @@ pub(super) fn widen_with_style(figs: &[Fig], round: bool, m: &M, w: f32, tol: f3
             last_t = t1;
             p = q;
         }
-        let Some(mut rs) = rails else { continue };
+        let Some(mut rs) = rails else {
+            if !f.segs.is_empty() && f.segs.iter().all(|seg| matches!(seg, Seg::L(_))) {
+                let caps = if f.closed { [Cap::Round; 2] } else { style.caps };
+                let tangent = (f64::from(m[0]), f64::from(m[1]));
+                out.push(cap_pair(&pen, start, tangent, caps));
+            }
+            continue;
+        };
         if f.closed {
             rs.at = start;
             rs.corner(&pen, last_t, first, corner(skipped))?;
@@ -730,6 +742,10 @@ fn dash_chords(fig: &Fig, round: bool, m: &M, tol: f64) -> Vec<DashChord> {
                     continue;
                 }
                 let finish = line_transform(m, p);
+                if short_line(start, finish, tol) {
+                    skipped |= !round;
+                    continue;
+                }
                 let delta = (f64::from(p.0) - f64::from(source.0), f64::from(p.1) - f64::from(source.1));
                 chords.push(DashChord {
                     start, finish, source_length: Some(dot(delta, delta).sqrt()), curve: None, skipped,
@@ -866,8 +882,10 @@ fn dash_phase(period: f64, offset: f64) -> Res<f64> {
     Ok(if (0.0..period).contains(&phase) { phase } else { 0.0 })
 }
 
-fn dash_spans(lengths: &[f64], phase: f64, period: f64, length: f64, closed: bool) -> Res<Vec<DashSpan>> {
+fn dash_spans(lengths: &[f64], phase: f64, period: f64, edges: &[DashEdge], closed: bool) -> Res<Vec<DashSpan>> {
+    let length = edges.last().map_or(0.0, |edge| edge.to);
     let mut from = -phase;
+    let mut adjustment = 0.0;
     let mut spans: Vec<DashSpan> = Vec::new();
     let mut cycle = 0.0;
     let mut prefix = 0.0;
@@ -878,7 +896,13 @@ fn dash_spans(lengths: &[f64], phase: f64, period: f64, length: f64, closed: boo
             prefix = 0.0;
         }
         prefix += dash;
-        let to = if cycle > 0.0 { (prefix - phase) + cycle * period } else { prefix - phase };
+        let offset = if cycle > 0.0 { cycle * period } else { 0.0 };
+        let nominal = (prefix - phase) + offset + adjustment;
+        let to = dash_join_near(edges, nominal).map_or(nominal, |join| {
+            // Consuming a boundary at the vertex resets the phase for subsequent intervals.
+            adjustment += join - nominal;
+            join
+        });
         if !closed && length > 0.0 && (to - length).abs() < 1e-6 {
             if index % 2 == 0 {
                 spans.push(DashSpan { from: from.max(0.0).min(length), to: length,
@@ -915,6 +939,14 @@ fn cap_pair(pen: &Pen, p: V, t: V, [start, finish]: [Cap; 2]) -> Fig {
     let mut segs = start.segments(p, r, l, scale(along, -1.0));
     segs.extend(finish.segments(p, l, r, along));
     Fig { start: sink_point(r), segs: segs.iter().map(DSeg::sink).collect(), closed: false }
+}
+
+fn dash_join_near(edges: &[DashEdge], at: f64) -> Option<f64> {
+    let pos = edges.partition_point(|edge| edge.to <= at - 1e-6);
+    edges.iter().take(edges.len().saturating_sub(1)).skip(pos)
+        .take_while(|edge| edge.to < at + 1e-6)
+        .find(|edge| edge.curve.is_none_or(|curve| curve.last))
+        .map(|edge| edge.to)
 }
 
 fn dash_polygon(pen: &Pen, edges: &[DashEdge], span: DashSpan, join: Join, caps: [Cap; 2], closed: bool) -> Res<Fig> {
@@ -996,7 +1028,7 @@ pub(super) fn widen_dashed(figs: &[Fig], round: bool, m: &M, w: f32, tol: f32, s
         let edges = dash_edges(fig, round, m, tol, phase, period)?;
         let (Some(first), Some(last)) = (edges.first(), edges.last()) else {
             if !fig.segs.is_empty()
-                && dash_spans(&lengths, phase, period, 0.0, false)?.first().is_some_and(|s| s.starts_figure)
+                && dash_spans(&lengths, phase, period, &[], false)?.first().is_some_and(|s| s.starts_figure)
             {
                 let caps = if fig.closed { [Cap::Round; 2] } else { stroke.caps };
                 let tangent = (f64::from(m[0]), f64::from(m[1]));
@@ -1004,7 +1036,7 @@ pub(super) fn widen_dashed(figs: &[Fig], round: bool, m: &M, w: f32, tol: f32, s
             }
             continue;
         };
-        let spans = dash_spans(&lengths, phase, period, last.to, fig.closed)?;
+        let spans = dash_spans(&lengths, phase, period, &edges, fig.closed)?;
         let at_start = spans.first().is_some_and(|s| s.starts_figure);
         for &span in &spans {
             let start = if span.starts_figure { Cap::Flat } else { dash.cap };
