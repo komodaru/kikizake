@@ -1083,6 +1083,47 @@ pub fn d2dlimits() -> String {
     writeln!(s, "case workspace-centered-ellipse\nd2ell 0 4398046511104 0 549755813888 274877906944\nd2outline 0 43980465111.04\nd2tess 0 43980465111.04\nend");
     // The centered grid merges the two points at the diagonal and leaves a hollow run.
     writeln!(s, "case outline-hollow-overlap\nd2path 0 alt m -1125899906842624 -1125899906842624 1125899906842624 1125899906842624 0 0.03125 -1 1125899906842624 z\nd2outline 0\nend");
+    let mut fill = |name: &str, setup: &str| {
+        for aa in ["aliased", "per"] {
+            writeln!(s, "case nonfinite-fill-{name}-{aa}
+d2target 6 6
+d2aa {aa}
+d2clear 19 55 87 201
+{setup}
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 5 1 6 255 0 0 255
+d2read
+end");
+        }
+    };
+    let nonfinite = [("nan", "0x7fc00000"), ("inf", "0x7f800000"), ("neg-inf", "0xff800000")];
+    for (shape, values) in [
+        ("rect", &["1", "1", "5", "5"][..]),
+        ("ell", &["3", "3", "2", "2"][..]),
+        ("rrect", &["1", "1", "5", "5", "2", "2"][..]),
+    ] {
+        for i in 0..values.len() {
+            for (name, bits) in nonfinite {
+                let mut values = values.to_vec();
+                if let Some(v) = values.get_mut(i) { *v = bits; }
+                fill(&format!("{shape}-{i}-{name}"), &format!("d2{shape} 0 {}", values.join(" ")));
+            }
+        }
+    }
+    let good = "m 0 0 2 0 2 2 0 2 z";
+    for (name, bits) in nonfinite {
+        let bad = format!("m 5 4 4 {bits} 4 1 5 1 z");
+        fill(&format!("path-{name}-first"), &format!("d2path 0 alt {bad} {good}"));
+        fill(&format!("path-{name}-last"), &format!("d2path 0 wind {good} {bad}"));
+        for i in 0..6 {
+            let mut m = ["1", "0", "0", "1", "0", "0"];
+            if let Some(v) = m.get_mut(i) { *v = bits; }
+            let m = m.join(" ");
+            fill(&format!("geometry-xf-{i}-{name}"), &format!("d2path 0 alt {good}\nd2xf 0 0 {m}"));
+            fill(&format!("target-xf-{i}-{name}"), &format!("d2ell 0 3 3 2 2\nd2xform {m}"));
+        }
+    }
     s
 }
 

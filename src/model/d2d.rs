@@ -195,6 +195,20 @@ pub enum Geom {
 }
 
 impl Geom {
+    fn rejects_nonfinite_fill(&self) -> bool {
+        match self {
+            Geom::Rect(coords) | Geom::Ell(coords) => coords.iter().any(|v| !v.is_finite()),
+            Geom::RRect([l, t, r, b, rx, ry]) => {
+                if rx.is_infinite() || ry.is_infinite() {
+                    hit(clause::D2D_FILL_GEOMETRY_NONFINITE);
+                }
+                [l, t, r, b].into_iter().any(|v| !v.is_finite()) || rx.is_nan() || ry.is_nan()
+            }
+            Geom::Path { figs, .. } => figs.iter().flat_map(|f| &f.pts).any(|(x, y)| !x.is_finite() || !y.is_finite()),
+            Geom::Xf(g, m) => m.iter().any(|v| !v.is_finite()) || g.rejects_nonfinite_fill(),
+        }
+    }
+
     /// the geometry as a set of figures and a transform, when it is made of straight lines
     fn lines(&self) -> Option<(bool, Vec<Figure>, M)> {
         match self {
@@ -2802,6 +2816,10 @@ impl D2d {
                     hit(clause::D2D_OPACITY);
                 }
                 if tg.fault.is_some() {
+                    return Ok(());
+                }
+                if t[0] == "d2fillg" && (tg.st.m.iter().any(|v| !v.is_finite()) || g.rejects_nonfinite_fill()) {
+                    hit(clause::D2D_FILL_GEOMETRY_NONFINITE);
                     return Ok(());
                 }
                 let before = tg.px.clone();
