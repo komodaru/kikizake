@@ -322,3 +322,39 @@ d2ell 0 0 0 7 3
 d2xf 1 0 0 0 0 -1 2 13
 d2combine 1 1 union 0.00390625
 end
+case hollow-rrect-shared-horizontal
+d2rrect 0 13 0 143.5 5 65 1.5
+d2xf 1 0 0.5 0 0 0 13 2
+d2outline 1 0.075
+d2combine 1 1 union 0.075
+end
+case hollow-rrect-shared-reflected
+d2rrect 0 -19 -3 -15.5 47 1.5 24
+d2xf 1 0 -1 0 0 0 0 0
+d2outline 1 0.00390625
+d2combine 1 1 intersect 0.00390625
+end
+case hollow-rrect-shared-positive-vertical
+d2rrect 0 -3 -3 0.5 11 1.5 3
+d2xf 1 0 0 0 0 3 2 13
+d2outline 1 0.125
+d2combine 1 1 union 0.125
+end
+case hollow-rrect-shared-negative-vertical
+d2rrect 0 -3 2 151 140 65 65
+d2xf 1 0 0 0 0 -0.25 -3 0
+d2outline 1 0.125
+d2combine 1 1 union 0.125
+end
+case hollow-rrect-shared-diagonal
+d2rrect 0 -19 -3 37 -1.5 24 0.5
+d2xf 1 0 3 3 0 0 -19 2
+d2outline 1 0.075
+d2combine 1 1 intersect 0.075
+end
+case hollow-rrect-shared-clamped
+d2rrect 0 13 0 45.5 0.75 65 1.5
+d2xf 1 0 0.5 0 0 0 13 2
+d2outline 1 0.075
+d2combine 1 1 union 0.075
+end
