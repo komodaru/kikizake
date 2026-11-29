@@ -1706,6 +1706,53 @@ end");
 }
 
 
+pub fn d2dwidendashcurve() -> String {
+    let mut s = String::from("# kikizake suite d2dwidendashcurve: dash cuts and caps along flattened curves.\n");
+    for (name, path) in [
+        ("circle", "d2ell 0 2 1 4 4"),
+        ("ellipse", "d2ell 0 -2 1 5 1.5"),
+        ("flat", "d2ell 0 0 0 3 0"),
+        ("rounded", "d2rrect 0 -4 -2 8 5 1.5 1"),
+        ("pill", "d2rrect 0 -3 -2 3 2 3 2"),
+    ] {
+        for (transform, world) in [
+            ("local", ""),
+            ("sheared", " 1 1 -0.25 1 2 3"),
+            ("reflected", " -1 0 0 0.5 1 0"),
+        ] {
+            for (pattern, tol, cap, style, dashes) in [
+                ("dash", "0.25", 0, "1 0", ""),
+                ("dot", "0.0625", 1, "2 0.5", ""),
+                ("round-cap", "0.75", 2, "3 -1.25", ""),
+                ("odd", "0.25", 3, "5 0", " dashes 1 0.5 2"),
+            ] {
+                writeln!(s, "case widen-curve-dash-{name}-{transform}-{pattern}
+{path}
+d2widenstyle 0 1.125 {tol} 1 3 {cap} 0 3 {style}{world}{dashes}
+end");
+            }
+        }
+    }
+    writeln!(s, "case widen-curve-dot-wrap-rounded-shear
+d2rrect 0 -4.125 1.0 2.875 3.75 0.125 2.75
+d2widenstyle 0 2.3 0.375 1 3 0 0 1 2 6.25 1 1 -0.25 1 2 3
+end
+case widen-curve-dot-wrap-ellipse-turn
+d2ell 0 -1.0 1.125 1.0 5.25
+d2widenstyle 0 5.5 0.75 1 3 0 1 3 2 -1.25 0 1 -1 0 0 1
+end
+case widen-curve-dot-wrap-ellipse-flip
+d2ell 0 5.0 -4.625 1.75 1.0
+d2widenstyle 0 2.3 0.25 1 3 1 2 3 2 3.0 -1 0 0 0.5 1 0
+end
+case widen-curve-dot-wrap-rounded-flip
+d2rrect 0 3.75 5.0 11.75 14.5 1.25 1.25
+d2widenstyle 0 5.5 0.125 1 3 3 1 3 2 -0.5 -1 0 0 0.5 1 0
+d2widenstyle 0 5.5 0.125 1 3 3 1 3 2 -0.5625 -1 0 0 0.5 1 0
+end");
+    s
+}
+
 pub fn d2droundturn() -> String {
     let mut s = String::from("# kikizake suite d2droundturn: round joins at a stroke reversal.
 ");
