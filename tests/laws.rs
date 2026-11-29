@@ -93,6 +93,33 @@ fn null_brush_preserves_destination_for_pattern_ops() {
     }
 }
 
+#[test]
+fn hatch_tiles_repeat_at_the_brush_origin() {
+    let tiles = [
+        [0, 0, 0, 255, 0, 0, 0, 0],
+        [16; 8],
+        [1, 2, 4, 8, 16, 32, 64, 128],
+        [128, 64, 32, 16, 8, 4, 2, 1],
+        [16, 16, 16, 255, 16, 16, 16, 16],
+        [129, 66, 36, 24, 24, 36, 66, 129],
+    ];
+    for (style, tile) in tiles.into_iter().enumerate() {
+        let d = surf((32, false), 16, 16, 93);
+        let s = surf((32, false), 1, 1, 72);
+        let org = (-3, 5);
+        let mut g = gdi_with(d, s, Brush::Hatch(style as i64, 0x12ab34), org, None);
+        assert!(g.blt(0, 0, 0, 16, 16, None, 0xf00021, true).unwrap());
+        let surface = &g.slots[0].as_ref().unwrap().s;
+        for y in 0..16 {
+            for x in 0..16 {
+                let row = tile[(y - org.1).rem_euclid(8) as usize];
+                let foreground = row & (1 << (x - org.0).rem_euclid(8)) != 0;
+                assert_eq!(surface.get(x, y), if foreground { 0x12ab34 } else { 0xffffff });
+            }
+        }
+    }
+}
+
 fn arb_fmt() -> impl Strategy<Value = (u32, bool)> {
     prop::sample::select(BPPS)
 }
