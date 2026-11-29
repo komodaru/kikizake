@@ -844,19 +844,22 @@ struct DashSpan {
 }
 
 fn dash_phase(period: f64, offset: f64) -> Res<f64> {
-    if !(period > 0.0 && period.is_finite() && offset.is_finite()) {
+    if !(period > 0.0) {
         return Err(unmodeled());
     }
-    // Windows reduces a wrapped offset in f32 and keeps an in-range offset in f64.
+    // An in-range offset keeps its f64 product. Windows reduces a wrapped offset in f32.
     if (0.0..period).contains(&offset) {
         return Ok(offset);
     }
     let (offset, cycle) = (single(offset), single(period));
-    if !(cycle.is_finite() && cycle > 0.0 && offset.is_finite()) {
-        return Err(unmodeled());
+    if cycle.is_infinite() {
+        return Ok(0.0);
     }
     let magnitude = offset.abs();
-    let remainder = magnitude - (magnitude / cycle).trunc() * cycle;
+    let quotient = (magnitude / cycle).trunc();
+    // The native signed conversion yields the minimum integer on overflow.
+    let quotient = if quotient < 2_147_483_648.0 { quotient } else { -2_147_483_648.0 };
+    let remainder = magnitude - quotient * cycle;
     let wrapped = if offset < 0.0 { cycle - remainder } else { remainder };
     let phase = f64::from(wrapped.clamp(0.0, cycle));
     Ok(if (0.0..period).contains(&phase) { phase } else { 0.0 })
@@ -866,14 +869,27 @@ fn dash_spans(lengths: &[f64], phase: f64, period: f64, length: f64, closed: boo
     let mut from = -phase;
     let mut spans: Vec<DashSpan> = Vec::new();
     let mut cycle = 0.0;
+    let mut prefix = 0.0;
     for (index, dash) in lengths.iter().cycle().take(65_536).enumerate() {
-        let to = from + dash;
-        if from > length || from >= length && (closed || spans.last().is_some_and(|s| s.to >= length)) {
-            return Ok(spans);
-        }
         let wraps = index > 0 && index.is_multiple_of(lengths.len());
         if wraps {
             cycle += 1.0;
+            prefix = 0.0;
+        }
+        prefix += dash;
+        let to = if cycle > 0.0 { (prefix - phase) + cycle * period } else { prefix - phase };
+        if !closed && length > 0.0 && (to - length).abs() < 1e-6 {
+            if index % 2 == 0 {
+                spans.push(DashSpan { from: from.max(0.0).min(length), to: length,
+                    starts_figure: from < 0.0 || index == 0, joins_seam: false, dot_boundary: None });
+            } else if spans.last().is_none_or(|s| s.to < length) {
+                spans.push(DashSpan { from: length, to: length, starts_figure: false,
+                    joins_seam: false, dot_boundary: None });
+            }
+            return Ok(spans);
+        }
+        if from > length || from >= length && (closed || spans.last().is_some_and(|s| s.to >= length)) {
+            return Ok(spans);
         }
         if index % 2 == 0 && to >= 0.0 {
             let dot_boundary = (wraps && *dash == 0.0).then_some(DotBoundary { cycle, phase, period });
@@ -954,15 +970,26 @@ pub(super) fn widen_dashed(figs: &[Fig], round: bool, m: &M, w: f32, tol: f32, s
     let Some(pen) = make_pen(m, w, tol)? else { return Ok(Vec::new()); };
     let join = if round { Join::Round } else { stroke.join };
     let w = w.abs();
-    if !dash.lengths.iter().all(|x| x.is_finite() && *x >= 0.0) {
-        return Err(unmodeled());
-    }
-    let mut lengths: Vec<_> = dash.lengths.iter().map(|&x| f64::from(x) * f64::from(w)).collect();
+    let mut lengths: Vec<_> = dash.lengths.iter().map(|&x| f64::from(x.abs()) * f64::from(w)).collect();
     if lengths.len() % 2 == 1 {
         lengths.extend_from_within(..);
     }
-    let period = lengths.iter().sum();
-    let phase = dash_phase(period, f64::from(dash.offset) * f64::from(w))?;
+    let mut period: f64 = lengths.iter().sum();
+    let mut phase = dash_phase(period, f64::from(dash.offset) * f64::from(w))?;
+    let minimum_period = f64::from(0.1f32);
+    if period < minimum_period {
+        let factor = minimum_period / period;
+        let mut end = 0.0;
+        let mut last = 0.0;
+        for length in &mut lengths {
+            end += *length;
+            let next = (end * factor).min(minimum_period);
+            *length = next - last;
+            last = next;
+        }
+        phase *= factor;
+        period = minimum_period;
+    }
     let mut out = Vec::new();
     for fig in figs {
         let edges = dash_edges(fig, round, m, tol, phase, period)?;

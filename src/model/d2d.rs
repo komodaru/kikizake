@@ -492,6 +492,10 @@ fn widen_text(g: &Geom, w: f32, tol: f32, world: Option<&M>, style: Option<super
         }
         return Ok((round_widen_text(&figs), 0));
     }
+    widen_path_text(g, w, tol, world, style)
+}
+
+fn widen_path_text(g: &Geom, w: f32, tol: f32, world: Option<&M>, style: Option<super::d2dwiden::Stroke>) -> Res<(String, u32)> {
     if let Some(m @ [a, b, c, d, x, y]) = world {
         if [a, b, c, d].iter().any(|v| !v.is_finite()) {
             return Ok((sink_text(true, false, &[]), 0));
@@ -2318,11 +2322,14 @@ impl D2d {
                 let end = super::d2dwiden::Cap::parse(end).ok_or(Fail::Bad)?;
                 let join = super::d2dwiden::Join::parse(input.join, input.miter).ok_or(Fail::Bad)?;
                 let style = super::d2dwiden::Stroke { caps: [start, end], join };
+                let lengths = input.pattern();
                 let (figures, hr) = if input.dash_style == 0 {
                     widen_text(&geometry, width, tolerance, world.as_ref(), Some(style))?
+                } else if lengths.iter().all(|x| *x == 0.0) || lengths.iter().any(|x| x.is_nan()) {
+                    widen_path_text(&geometry, width, tolerance, world.as_ref(), Some(style))?
                 } else {
                     let cap = super::d2dwiden::Cap::parse(dash).ok_or(Fail::Bad)?;
-                    let pattern = super::d2dwiden::DashPattern { cap, lengths: input.pattern(), offset: input.offset };
+                    let pattern = super::d2dwiden::DashPattern { cap, lengths, offset: input.offset };
                     let (_, round, figs) = shape(&geometry);
                     let figs = super::d2dwiden::widen_dashed(&figs, round, world.as_ref().unwrap_or(&IDENTITY), width, tolerance, style, pattern)
                         .map_err(|failure| match failure {
