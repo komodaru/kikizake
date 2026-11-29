@@ -245,8 +245,12 @@ impl DSeg {
     }
 }
 
+fn single(value: f64) -> f32 {
+    value as f32
+}
+
 fn sink_point((x, y): V) -> P {
-    (x as f32, y as f32)
+    (single(x), single(y))
 }
 
 impl Rails {
@@ -424,7 +428,7 @@ fn line_transform(m: &M, (x, y): P) -> V {
 }
 
 fn make_pen(m: &M, w: f32, tol: f64) -> Res<Option<Pen>> {
-    let hw = (w.abs() * 0.5) as f32;
+    let hw = w.abs() * 0.5;
     let pm = [hw * m[0], hw * m[1], hw * m[2], hw * m[3]];
     // Rmax, the pen ellipse's largest semi-axis, in f32
     let rmax = if pm[1] == 0.0 && pm[2] == 0.0 {
@@ -637,7 +641,7 @@ struct DashEdge {
     from: f64,
     to: f64,
     from_error: f64,
-    length: f64,
+    direction: V,
     skipped: bool,
 }
 
@@ -646,15 +650,28 @@ impl DashEdge {
         if at >= self.to { self.finish }
         else {
             let distance = ((at - self.from) - self.from_error).max(0.0);
-            add(self.start, scale(scale(self.tangent, 1.0 / self.length), distance))
+            add(self.start, scale(self.direction, distance))
         }
     }
 }
 
-fn dash_edges(fig: &Fig, m: &M) -> Res<Vec<DashEdge>> {
+fn advance_dash_phase(phase: f64, distance: f64, period: f64, cycle_end: f64) -> f64 {
+    let left = cycle_end - phase;
+    if distance < left {
+        phase + distance
+    } else {
+        let cycles = 1.0 + ((distance - left) / period).floor();
+        (distance - cycles * period) + phase
+    }
+}
+
+fn dash_edges(fig: &Fig, m: &M, phase: f64, period: f64) -> Res<Vec<DashEdge>> {
     let [a, b, c, d, _, _] = m.map(f64::from);
     let inv = 1.0 / (d * a - b * c);
     let [a, b, c, d] = [d * inv, -b * inv, -c * inv, a * inv];
+    // Pull the source-space Euclidean metric back through the world transform.
+    let (xx, xy, yy) = (a * a + b * b, 2.0 * (a * c + b * d), c * c + d * d);
+    let cycle_end = period - phase;
     let mut points = Vec::with_capacity(fig.segs.len().saturating_add(2));
     points.push(fig.start);
     for seg in &fig.segs {
@@ -666,7 +683,7 @@ fn dash_edges(fig: &Fig, m: &M) -> Res<Vec<DashEdge>> {
     }
     let mut edges = Vec::new();
     let mut at = 0.0;
-    let mut error = 0.0;
+    let (mut actual_phase, mut source_phase) = (0.0f64, 0.0f64);
     let mut skipped = false;
     for pair in points.windows(2) {
         let &[(x, y), (u, v)] = pair else { return Err(unmodeled()); };
@@ -678,17 +695,23 @@ fn dash_edges(fig: &Fig, m: &M) -> Res<Vec<DashEdge>> {
         let finish = line_transform(m, (u, v));
         let tangent = sub(finish, start);
         let (tx, ty) = tangent;
-        let delta = (tx * a + ty * c, tx * b + ty * d);
-        let length = dot(delta, delta).sqrt();
+        let length = (xx * tx * tx + xy * tx * ty + yy * ty * ty).sqrt();
+        let direction = scale(tangent, 1.0 / length);
         let source = (f64::from(u) - f64::from(x), f64::from(v) - f64::from(y));
         let distance = dot(source, source).sqrt();
         let to = at + distance;
-        if !(to > at && to.is_finite()) || dot(tangent, tangent) == 0.0 {
+        if !(to > at && to.is_finite() && length > 0.0 && length.is_finite()) {
             return Err(unmodeled());
         }
-        edges.push(DashEdge { start, finish, tangent, from: at, to, from_error: error, length, skipped });
-        error += length - distance;
-        error += if at >= distance { distance - (to - at) } else { at - (to - distance) };
+        // Compare the two phases on the same side of the period boundary. Source distances
+        // place shared vertices and device distances resolve the cut inside a segment.
+        let mut from_error = actual_phase - source_phase;
+        if from_error.abs() > period * 0.5 {
+            from_error -= period.copysign(from_error);
+        }
+        edges.push(DashEdge { start, finish, tangent, from: at, to, from_error, direction, skipped });
+        actual_phase = advance_dash_phase(actual_phase, length, period, cycle_end);
+        source_phase = advance_dash_phase(source_phase, distance, period, cycle_end);
         at = to;
         skipped = false;
     }
@@ -703,21 +726,26 @@ struct DashSpan {
     joins_seam: bool,
 }
 
-fn dash_spans(lengths: &[f64], offset: f64, length: f64, closed: bool) -> Res<Vec<DashSpan>> {
-    let period: f64 = lengths.iter().sum();
+fn dash_phase(period: f64, offset: f64) -> Res<f64> {
     if !(period > 0.0 && period.is_finite() && offset.is_finite()) {
         return Err(unmodeled());
     }
     // Windows reduces a wrapped offset in f32 and keeps an in-range offset in f64.
-    let period = period as f32;
-    let phase = if (0.0..f64::from(period)).contains(&offset) {
-        offset
-    } else {
-        f64::from((offset as f32).rem_euclid(period))
-    };
-    if !phase.is_finite() {
+    if (0.0..period).contains(&offset) {
+        return Ok(offset);
+    }
+    let (offset, cycle) = (single(offset), single(period));
+    if !(cycle.is_finite() && cycle > 0.0 && offset.is_finite()) {
         return Err(unmodeled());
     }
+    let magnitude = offset.abs();
+    let remainder = magnitude - (magnitude / cycle).trunc() * cycle;
+    let wrapped = if offset < 0.0 { cycle - remainder } else { remainder };
+    let phase = f64::from(wrapped.clamp(0.0, cycle));
+    Ok(if (0.0..period).contains(&phase) { phase } else { 0.0 })
+}
+
+fn dash_spans(lengths: &[f64], phase: f64, length: f64, closed: bool) -> Res<Vec<DashSpan>> {
     let mut from = -phase;
     let mut spans: Vec<DashSpan> = Vec::new();
     for (index, dash) in lengths.iter().cycle().take(65_536).enumerate() {
@@ -755,10 +783,11 @@ fn dash_polygon(pen: &Pen, edges: &[DashEdge], span: DashSpan, join: Join, caps:
     let start = first.point(span.from);
     let mut rails = Rails { l: Vec::new(), r: Vec::new(), rad: (0.0, 0.0), at: start };
     let mut tangent = first.tangent;
-    rails.to(pen, start, pen.rad(tangent));
+    let mut direction = first.direction;
+    rails.to(pen, start, pen.rad(direction));
     let first_right = rails.r.first().ok_or_else(unmodeled)?.end();
     let first_left = rails.l.first().ok_or_else(unmodeled)?.end();
-    let cap = caps[0].segments(start, first_right, first_left, scale(pen.vec(pen.rad(tangent)), -1.0));
+    let cap = caps[0].segments(start, first_right, first_left, scale(pen.vec(pen.rad(direction)), -1.0));
     let last_edge = edges.partition_point(|edge| edge.to < span.to).min(edges.len().saturating_sub(1));
     if span.from < last.to {
         for (i, edge) in edges.iter().enumerate().skip(first_index).take(last_edge.saturating_sub(first_index).saturating_add(1)) {
@@ -767,6 +796,7 @@ fn dash_polygon(pen: &Pen, edges: &[DashEdge], span: DashSpan, join: Join, caps:
                 rails.corner(pen, tangent, edge.tangent, join)?;
             }
             tangent = edge.tangent;
+            direction = edge.direction;
             rails.to(pen, edge.point(span.to), rails.rad);
         }
         if (span.to < last.to || closed && !span.joins_seam)
@@ -779,9 +809,9 @@ fn dash_polygon(pen: &Pen, edges: &[DashEdge], span: DashSpan, join: Join, caps:
         let head = edges.first().ok_or_else(unmodeled)?;
         let join = if head.skipped && join != Join::Round { Join::Miter(1.0) } else { join };
         rails.corner(pen, tangent, head.tangent, join)?;
-        tangent = head.tangent;
+        direction = head.direction;
     }
-    let finish = caps[1].segments(rails.at, end(&rails.l)?, end(&rails.r)?, pen.vec(pen.rad(tangent)));
+    let finish = caps[1].segments(rails.at, end(&rails.l)?, end(&rails.r)?, pen.vec(pen.rad(direction)));
     rails.polygon(Some(cap), &finish)
 }
 
@@ -795,11 +825,22 @@ pub(super) fn widen_dashed(figs: &[Fig], m: &M, w: f32, tol: f32, stroke: Stroke
     if lengths.len() % 2 == 1 {
         lengths.extend_from_within(..);
     }
+    let period = lengths.iter().sum();
+    let phase = dash_phase(period, f64::from(dash.offset) * f64::from(w))?;
     let mut out = Vec::new();
     for fig in figs {
-        let edges = dash_edges(fig, m)?;
-        let (Some(first), Some(last)) = (edges.first(), edges.last()) else { continue; };
-        let spans = dash_spans(&lengths, f64::from(dash.offset) * f64::from(w), last.to, fig.closed)?;
+        let edges = dash_edges(fig, m, phase, period)?;
+        let (Some(first), Some(last)) = (edges.first(), edges.last()) else {
+            if !fig.segs.is_empty()
+                && dash_spans(&lengths, phase, 0.0, false)?.first().is_some_and(|s| s.starts_figure)
+            {
+                let caps = if fig.closed { [Cap::Round; 2] } else { stroke.caps };
+                let tangent = (f64::from(m[0]), f64::from(m[1]));
+                out.push(cap_pair(&pen, line_transform(m, fig.start), tangent, caps));
+            }
+            continue;
+        };
+        let spans = dash_spans(&lengths, phase, last.to, fig.closed)?;
         let at_start = spans.first().is_some_and(|s| s.starts_figure);
         for &span in &spans {
             let start = if span.starts_figure { Cap::Flat } else { dash.cap };
@@ -817,5 +858,6 @@ pub(super) fn widen_dashed(figs: &[Fig], m: &M, w: f32, tol: f32, stroke: Stroke
         }
     }
     hit(clause::D2D_WIDEN);
+    hit(clause::D2D_WIDEN_DASH);
     Ok(out)
 }

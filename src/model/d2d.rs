@@ -2325,7 +2325,10 @@ impl D2d {
                     let pattern = super::d2dwiden::DashPattern { cap, lengths: input.pattern(), offset: input.offset };
                     let (_, _, figs) = shape(&geometry);
                     let figs = super::d2dwiden::widen_dashed(&figs, world.as_ref().unwrap_or(&IDENTITY), width, tolerance, style, pattern)
-                        .map_err(|_| Fail::Unmodeled(open::D2D_SIMP))?;
+                        .map_err(|failure| match failure {
+                            Fail::Unmodeled(_) => Fail::Unmodeled(open::D2D_SIMP),
+                            other => other,
+                        })?;
                     (sink_text(true, false, &figs), 0)
                 };
                 out.push(format!("widenstyle{figures} hr {hr:08x}"));

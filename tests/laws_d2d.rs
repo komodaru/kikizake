@@ -492,6 +492,39 @@ proptest! {
     }
 }
 
+/// Exhaust every width 1 through 7, up to nine complete periods, and every interior
+/// quarter-width endpoint of the final dash. On a horizontal line the flat DASH pattern
+/// draws two widths, skips two widths, and clips the last dash at the open endpoint.
+#[test]
+fn widened_flat_dashes_follow_stroke_width() {
+    for width in 1u32..8 {
+        for repeats in 0u32..10 {
+            for tail in 1u32..8 {
+                let w = width as f32;
+                let stop = (4.0 * repeats as f32 + tail as f32 * 0.25) * w;
+                let out = run(&format!(
+                    "d2path 0 alt m 0 0 {stop} 0 o\nd2widenstyle 0 {w} 0.25 0 0 0 0 10 1 0\n"
+                ));
+                assert!(out[1].ends_with(" hr 00000000"));
+                let contours: Vec<_> = out[1].split(" B ").skip(1).collect();
+                assert_eq!(contours.len(), repeats as usize + 1);
+                for (i, contour) in contours.iter().enumerate() {
+                    let decode = |hex: &str| f32::from_bits(u32::from_str_radix(hex, 16).unwrap());
+                    let start = decode(contour.split_whitespace().next().unwrap());
+                    let left = 4.0 * i as f32 * w;
+                    let right = stop.min(left + 2.0 * w);
+                    let mut farthest = start;
+                    for line in contour.split(" L ").skip(1) {
+                        farthest = farthest.max(decode(line.split_whitespace().next().unwrap()));
+                    }
+                    assert!((start - left).abs() <= f32::EPSILON * left.max(1.0));
+                    assert!((farthest - right).abs() <= f32::EPSILON * right.max(1.0));
+                }
+            }
+        }
+    }
+}
+
 /// the shoelace sum of figures, f64
 fn shoelace(figs: &[Fig]) -> f64 {
     let mut a = 0.0;
