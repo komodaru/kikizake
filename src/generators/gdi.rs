@@ -48,6 +48,31 @@ pub fn gdi() -> String {
             writeln!(s, "dump 0\nend");
         }
     }
+    for f in FORMATS {
+        let (fg, bk, text) = if f.0 == 1 {
+            ("ffffff", "000000", "ffffff")
+        } else if f.0 <= 8 {
+            ("ff0000", "00ff00", "0000ff")
+        } else {
+            ("ca9223", "39d082", "218456")
+        };
+        for style in 0..=11 {
+            for (kind, ox, oy, mode, op) in [
+                ("pat", -3, 5, 1, "patblt 0 0 0 12 9 0xf00021"),
+                ("bit", 3, -5, 2, "bitblt 0 0 0 12 9 1 0 0 0xc000ca"),
+            ] {
+                writeln!(s, "case hatch-{}-{style}-{kind}", fmt_name(f));
+                writeln!(s, "dib 0 12 9 {}{}\nfill 0 127617\ndib 1 12 9 {}{}\nfill 1 271617", f.0, f.1, f.0, f.1);
+                writeln!(s, "brush 0 hatch {style} #{fg}\nbk 0 #{bk}\ntext 0 #{text}\nbkmode 0 {mode}\norg 0 {ox} {oy}\n{op}\ndump 0\nend");
+            }
+        }
+    }
+    for (n, op) in ["patblt 0 0 0 12 4 0x050000", "bitblt 0 0 0 12 4 1 -3 0 0xc000ca", "bitblt 0 0 0 12 4 1 0 0 0x960169"].iter().enumerate() {
+        writeln!(s, "case hatch-24-clip-{n}\ndib 0 16 4 24\ndib 1 16 4 24\npatblt 1 0 0 16 4 0xff0062\nrgn 0 rect 0 0 4 4\nrgn 1 rect 6 0 12 4\ncombine 2 0 1 2\nselclip 0 2\nbrush 0 hatch 3 #ca9223\nbk 0 #39d082\norg 0 6 0\n{op}\ndump 0\nend");
+    }
+    for style in ["-1", "12", "0xffffffff", "4294967296"] {
+        writeln!(s, "case hatch-invalid-{style}\ndib 0 8 8 32\nbrush 0 solid #123456\nbrush 0 hatch {style} #ca9223\npatblt 0 0 0 8 8 0xf00021\ndump 0\nend");
+    }
     // named operations over whole pictures between every pair of formats
     let mut r = XorShift32::new(0x1234_5678);
     for d in FORMATS {
