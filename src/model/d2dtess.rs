@@ -97,7 +97,10 @@ impl Line {
 
 /// tails left to right: by dx / dy of the way back to the earlier end, a horizontal one last
 pub(crate) fn tail_order(a: &Line, b: &Line) -> Ordering {
-    let (da, db) = (a.d(), b.d());
+    tail_direction_order(a.d(), b.d())
+}
+
+pub(crate) fn tail_direction_order(da: Pt, db: Pt) -> Ordering {
     // (the way back is -d, dy > 0)
     match (da.1 == 0, db.1 == 0) {
         (true, true) => Ordering::Equal,

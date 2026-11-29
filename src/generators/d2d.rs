@@ -1083,6 +1083,11 @@ pub fn d2dlimits() -> String {
     writeln!(s, "case workspace-centered-ellipse\nd2ell 0 4398046511104 0 549755813888 274877906944\nd2outline 0 43980465111.04\nd2tess 0 43980465111.04\nend");
     // The centered grid merges the two points at the diagonal and leaves a hollow run.
     writeln!(s, "case outline-hollow-overlap\nd2path 0 alt m -1125899906842624 -1125899906842624 1125899906842624 1125899906842624 0 0.03125 -1 1125899906842624 z\nd2outline 0\nend");
+    writeln!(s, "case outline-coincident-inputs
+d2path 0 alt m -1125899906842624 -1125899906842624 1125899906842624 -1125899906842624 1125899906842624 1125899906842624 -1125899906842624 1125899906842624 z
+d2path 1 alt m -1125899906842624 -1125899906842624 1125899906842624 -1125899906842624 1125899906842624 0 -1125899906842624 0 z
+d2combine 0 1 xor
+end");
     let mut fill = |name: &str, setup: &str| {
         for aa in ["aliased", "per"] {
             writeln!(s, "case nonfinite-fill-{name}-{aa}
@@ -1236,6 +1241,26 @@ end");
         }
     }
     writeln!(s, "case hollow-xor-tied\nd2path 0 alt m {lo} {lo} {l} {l} 0 0.03125 -1 {l} z\nd2path 1 alt m {lo} {lo} {l} {lo} {l} 0 {lo} 0 z\nd2combine 0 1 xor\nend");
+    for (name, (x0, x1, near_x), (y0, y1, near_y)) in [
+        ("flipped-x", (l, lo, 1), (lo, l, "0.03125")),
+        ("flipped-y", (lo, l, -1), (l, lo, "-0.03125")),
+        ("flipped-xy", (l, lo, 1), (l, lo, "-0.03125")),
+    ] {
+        writeln!(s, "case hollow-xor-tied-{name}
+d2path 0 alt m {x0} {y0} {x1} {y1} 0 {near_y} {near_x} {y1} z
+d2path 1 alt m {x0} {y0} {x1} {y0} {x1} 0 {x0} 0 z
+d2combine 0 1 xor
+end");
+    }
+    writeln!(s, "case tied-outline-four-contours
+d2path 0 alt m 0 0 -24 32 -12 32 z m 0 0 -48 32 -36 32 z m 0 0 0 32 12 32 z m 0 0 24 32 36 32 z
+d2outline 0
+end");
+    writeln!(s, "case tied-xor-four-contours
+d2path 0 alt m 36 32 24 32 0 0 z m 0 0 -48 32 -36 32 z m 0 0 0 32 12 32 z
+d2path 1 alt m -12 32 -24 32 0 0 z
+d2combine 0 1 xor
+end");
     s
 }
 
