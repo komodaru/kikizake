@@ -1298,6 +1298,61 @@ d2fill 0 0 8 8 251 129 73 217
 d2read
 end");
     }
+    for (name, rect, matrix) in [
+        ("area", "1.2890625 1.6396484375 5.7587890625 6.478515625", identity),
+        ("scale", "1.2890625 1.6396484375 5.7587890625 6.478515625", "1.125 0 0 0.875 -0.125 0.25"),
+        ("rotate", "1.2890625 1.6396484375 5.7587890625 6.478515625", "0 1 -1 0 8 0"),
+        ("overlap-x", "2.375 1.125 2.477 5.875", identity),
+        ("overlap-y", "2.375 1.125 7 1.231", identity),
+        ("overlap-xy", "2.375 1.125 2.477 1.231", identity),
+        ("overlap-integer-start", "2 1.125 2.477 1.231", identity),
+        ("overlap-cross-integer", "1.837890625 1.3916015625 2.212890625 6.140625", identity),
+        ("overlap-shear", "2.375 1.125 2.477 1.231", "1 0.125 -0.25 1 0.125 -0.375"),
+        ("overlap-target-left", "-1.25 1.265625 0.3125 6.734375", identity),
+        ("overlap-target-right", "7.7109375 1.46875 8.3125 7.1484375", identity),
+    ] {
+        writeln!(s, "case clip-strip-{name}
+d2target 8 8
+d2clear 19 55 87 201
+d2xform {matrix}
+d2clip {rect} per
+d2xform {identity}
+d2fill 0 0 8 8 251 129 73 217
+d2unclip
+d2read
+end");
+    }
+    for (name, rect, matrix, parent) in [
+        ("width", "2.375 1.125 2.375 7", identity, ""),
+        ("height", "2.375 1.125 7 1.125", identity, ""),
+        ("point", "2.375 1.125 2.375 1.125", identity, ""),
+        ("integral-x", "2 1.125 2 7", identity, ""),
+        ("integral-y", "2.375 1 2.375 7", identity, ""),
+        ("offscreen", "-0.375 1.125 -0.375 7", identity, ""),
+        ("transformed-point", "2.375 1.125 2.375 1.125", "1 0.25 -0.125 1 0.125 0.125", ""),
+        ("shared-corner", "2.375 1.125 2.477 1.231", identity, "d2clip 2.375 1.125 7 7 per
+"),
+        ("inside-collapsed", "2.375 1.125 2.477 1.231", identity, "d2clip 2.375 1.125 2.375 7 per
+"),
+    ] {
+        for (state, pop) in [
+            ("open", ""),
+            ("popped", if parent.is_empty() { "d2unclip
+" } else { "d2unclip
+d2unclip
+" }),
+        ] {
+            writeln!(s, "case clip-strip-{name}-{state}
+d2target 8 8
+d2clear 19 55 87 201
+{parent}d2xform {matrix}
+d2clip {rect} per
+d2xform {identity}
+d2fill 0 0 8 8 251 129 73 217
+{pop}d2read
+end");
+        }
+    }
     // Record the geometry sink before the render target clips to its scan frame.
     for rx in ["1e13", "1e14", "4e18"] {
         for ry in ["0.09375", "0.23", "0.625"] {

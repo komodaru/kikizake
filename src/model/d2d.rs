@@ -1899,16 +1899,6 @@ pub const FRESH: DrawState = DrawState { m: IDENTITY, aa: Antialias::PerPrimitiv
 pub struct Clip {
     pub r: [f32; 4],
     pub aa: Antialias,
-    pub edge: ClipEdge,
-}
-
-/// how an antialiased clip covers a pixel
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum ClipEdge {
-    /// pushed under an axis preserving transform: 8 x 8 samples (D2D.CLIP.BLEND)
-    Samples,
-    /// pushed under a turning transform: the edge strips' background coverage (D2D.CLIP.XF)
-    Area,
 }
 
 /// the error state: its error, and whether EndDraw throws the frame's drawing away
@@ -1975,9 +1965,19 @@ fn intersect_bounds([l, t, r, b]: [usize; 4], [ml, mt, mr, mb]: [usize; 4]) -> [
 }
 
 impl Clip {
+    fn collapsed(&self) -> bool {
+        let [left, top, right, bottom] = self.r;
+        left >= right || top >= bottom
+    }
+
     fn surface(&self) -> [usize; 4] {
         let b = self.r.map(f64::from);
-        let b = if self.aa == Antialias::Aliased { b.map(|v| (v - 0.5).ceil()) } else { b };
+        let b = match self.aa {
+            Antialias::Aliased => b.map(|v| (v - 0.5).ceil()),
+            // A collapsed clip keeps only the fractional corner at its origin.
+            Antialias::PerPrimitive if self.collapsed() => [b[0], b[1], b[0], b[1]],
+            Antialias::PerPrimitive => b,
+        };
         pixel_bounds(b)
     }
 }
@@ -2040,65 +2040,55 @@ impl Target {
         }
     }
 
-    /// At PopAxisAlignedClip, cover the changed pixels with the antialiased edge.
+    /// At PopAxisAlignedClip, restore the saved background in each fractional strip.
     fn finish_clip(&mut self, c: Clip, previous: Option<Clip>, below: &[[u8; 4]]) {
+        if c.collapsed() {
+            return;
+        }
         let skip: [bool; 4] = std::array::from_fn(|s| previous.is_some_and(|p| p.r[s] == c.r[s]));
-        let [l, t, r, b] = c.r.map(f64::from);
-        let (l, t) = (if skip[0] { f64::NEG_INFINITY } else { l }, if skip[1] { f64::NEG_INFINITY } else { t });
-        let (r, b) = (if skip[2] { f64::INFINITY } else { r }, if skip[3] { f64::INFINITY } else { b });
-        let inside = |x: f64, y: f64| l <= x && x < r && t <= y && y < b;
+        let [left, top, right, bottom] = c.r;
+        let l = left.max(0.0);
+        let t = top.max(0.0);
+        let r = right.min(self.w as f32);
+        let b = bottom.min(self.h as f32);
+        let [x0, y0, x1, y1] = c.surface();
         for (x, y, pixel, destination) in paired_pixels(&mut self.px, below, self.w) {
-            let (fx, fy) = (x as f64, y as f64);
-            let k = if c.edge == ClipEdge::Area {
-                strip_k(c.r, skip, self.w, self.h, x, y)
-            } else {
-                let mut n = 0u32;
-                for j in 0..8 {
-                    for i in 0..8 {
-                        n += u32::from(inside(fx + (f64::from(i) + 0.5) / 8.0, fy + (f64::from(j) + 0.5) / 8.0));
-                    }
+            if x < x0 || x >= x1 || y < y0 || y >= y1 || *pixel == destination {
+                continue;
+            }
+            let horizontal = strip_backgrounds(x as f32, l, r, [skip[0], skip[2]]);
+            let vertical = strip_backgrounds(y as f32, t, b, [skip[1], skip[3]]);
+            for by in vertical {
+                for bx in horizontal.clone() {
+                    let op = 1.0 - (1.0 - bx) * (1.0 - by);
+                    blend_clip(pixel, destination, op);
                 }
-                Samples::Mask.byte(n)
-            };
-            let source = *pixel;
-            let m8 = |x: u8, f: u32| { let t = u32::from(x) * f; t + (t >> 8) };
-            *pixel = std::array::from_fn(|c| ((m8(destination[c], 255 - k) + m8(source[c], k) + 128) >> 8).min(255) as u8);
+            }
         }
     }
 }
 
-/// MEASURED (D2D.CLIP.XF, from the clean-room notes on ClipRectSubTarget, the composite fitted):
-/// an antialiased clip keeps what is drawn inside its rectangle (cut to the target) rounded
-/// out to whole pixels; at its edges the pixels saved before are put back with the strip's
-/// background coverage: a side's |floor(l) - l| (left), |ceil(r) - r| (right), likewise top and
-/// bottom, a corner's 1 - (1 - bx)(1 - by) in f32, a side on the target's edge none; the
-/// coverage rounded to 1/256, then to a byte o of 255; what the drawing keeps is k = 255 - o
-fn strip_k(r: [f32; 4], skip: [bool; 4], w: usize, h: usize, x: usize, y: usize) -> u32 {
-    let (tw, th) = (w as f32, h as f32);
-    let [l, t, rr, b] = [r[0].max(0.0), r[1].max(0.0), r[2].min(tw), r[3].min(th)];
-    let (fx, fy) = (x as f32, y as f32);
-    if !(l < rr && t < b) || fx < l.floor() || fx >= rr.ceil() || fy < t.floor() || fy >= b.ceil() {
-        return 0;
-    }
-    // (a side's strip and its background, None inside)
-    let side = |v: f32, lo: f32, hi: f32, elo: f32, ehi: f32, slo: bool, shi: bool| -> Option<f32> {
-        if v == lo.floor() && lo != elo && !slo {
-            Some((lo.floor() - lo).abs())
-        } else if v == hi.ceil() - 1.0 && hi != ehi && !shi {
-            Some((hi.ceil() - hi).abs())
-        } else {
-            None
-        }
-    };
-    let op = match (side(fx, l, rr, 0.0, tw, skip[0], skip[2]), side(fy, t, b, 0.0, th, skip[1], skip[3])) {
-        (None, None) => 0.0,
-        (Some(bx), None) => bx,
-        (None, Some(by)) => by,
-        (Some(bx), Some(by)) => 1.0 - (1.0 - bx) * (1.0 - by),
-    };
-    let o256 = (op * 256.0 + 0.5).floor();
-    let o8 = (o256 * 255.0 / 256.0 + 0.5).floor() as u32;
-    255 - o8.min(255)
+/// Background coverages of the strips crossing this pixel, in low-to-high edge order.
+/// When both edges round into the same pixel, each contributes its own strip.
+fn strip_backgrounds(pixel: f32, lo: f32, hi: f32, [skip_lo, skip_hi]: [bool; 2]) -> impl Iterator<Item = f32> + Clone {
+    let lo_pixel = lo.floor();
+    let hi_pixel = hi.ceil();
+    let low = if pixel == lo_pixel { lo - lo_pixel } else { 0.0 };
+    let high = if pixel == hi_pixel - 1.0 { hi_pixel - hi } else { 0.0 };
+    // A shared edge contributes zero coverage, but its strip still crosses the other axis.
+    [
+        (low > 0.0 || high == 0.0).then_some(if skip_lo { 0.0 } else { low }),
+        (high > 0.0).then_some(if skip_hi { 0.0 } else { high }),
+    ].into_iter().flatten()
+}
+
+/// Quantize the strip's area and blend it with the saved background using WARP's integer lerp.
+fn blend_clip(pixel: &mut [u8; 4], destination: [u8; 4], background: f32) {
+    let o256 = (background * 256.0 + 0.5).floor();
+    let o = ((o256 * 255.0 / 256.0 + 0.5).floor() as u32).min(255);
+    let source = *pixel;
+    let m8 = |x: u8, f: u32| { let t = u32::from(x) * f; t + (t >> 8) };
+    *pixel = std::array::from_fn(|c| ((m8(destination[c], o) + m8(source[c], 255 - o) + 128) >> 8).min(255) as u8);
 }
 
 /// a straight color (r, g, b, a as 0..255) as the premultiplied bytes Clear and an opaque brush
@@ -2604,9 +2594,8 @@ impl D2d {
                 if tg.fault.is_some() {
                     return Ok(());
                 }
-                let edge = if m[1] == 0.0 && m[2] == 0.0 { ClipEdge::Samples } else { ClipEdge::Area };
                 let before = (aa == Antialias::PerPrimitive).then(|| tg.px.clone());
-                let clip = Clip { r: corner_bounds(&m, r), aa, edge };
+                let clip = Clip { r: corner_bounds(&m, r), aa };
                 tg.stack.push(Pushed::Clip { clip, before });
                 tg.depth += 1;
             }
@@ -3781,7 +3770,7 @@ fn cross0(a: (f64, f64), b: (f64, f64)) -> f64 {
 enum Samples {
     /// a filled primitive's edge (D2D.FILL.AABLEND)
     Fill,
-    /// an antialiased clip or a layer's bounds and mask (D2D.CLIP.BLEND, D2D.LAYER.MASK)
+    /// a layer's bounds and mask (D2D.LAYER.MASK)
     Mask,
 }
 

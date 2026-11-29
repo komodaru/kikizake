@@ -2788,6 +2788,293 @@ d2clip 2.375 2.125 5.375 5.875 per
 d2fill 0 0 8 8 251 129 73 217
 d2read
 end
+case clip-strip-area
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2clip 1.2890625 1.6396484375 5.7587890625 6.478515625 per
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2unclip
+d2read
+end
+case clip-strip-scale
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1.125 0 0 0.875 -0.125 0.25
+d2clip 1.2890625 1.6396484375 5.7587890625 6.478515625 per
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2unclip
+d2read
+end
+case clip-strip-rotate
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 0 1 -1 0 8 0
+d2clip 1.2890625 1.6396484375 5.7587890625 6.478515625 per
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2unclip
+d2read
+end
+case clip-strip-overlap-x
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2clip 2.375 1.125 2.477 5.875 per
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2unclip
+d2read
+end
+case clip-strip-overlap-y
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2clip 2.375 1.125 7 1.231 per
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2unclip
+d2read
+end
+case clip-strip-overlap-xy
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2clip 2.375 1.125 2.477 1.231 per
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2unclip
+d2read
+end
+case clip-strip-overlap-integer-start
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2clip 2 1.125 2.477 1.231 per
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2unclip
+d2read
+end
+case clip-strip-overlap-cross-integer
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2clip 1.837890625 1.3916015625 2.212890625 6.140625 per
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2unclip
+d2read
+end
+case clip-strip-overlap-shear
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0.125 -0.25 1 0.125 -0.375
+d2clip 2.375 1.125 2.477 1.231 per
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2unclip
+d2read
+end
+case clip-strip-overlap-target-left
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2clip -1.25 1.265625 0.3125 6.734375 per
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2unclip
+d2read
+end
+case clip-strip-overlap-target-right
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2clip 7.7109375 1.46875 8.3125 7.1484375 per
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2unclip
+d2read
+end
+case clip-strip-width-open
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2clip 2.375 1.125 2.375 7 per
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2read
+end
+case clip-strip-width-popped
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2clip 2.375 1.125 2.375 7 per
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2unclip
+d2read
+end
+case clip-strip-height-open
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2clip 2.375 1.125 7 1.125 per
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2read
+end
+case clip-strip-height-popped
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2clip 2.375 1.125 7 1.125 per
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2unclip
+d2read
+end
+case clip-strip-point-open
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2clip 2.375 1.125 2.375 1.125 per
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2read
+end
+case clip-strip-point-popped
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2clip 2.375 1.125 2.375 1.125 per
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2unclip
+d2read
+end
+case clip-strip-integral-x-open
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2clip 2 1.125 2 7 per
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2read
+end
+case clip-strip-integral-x-popped
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2clip 2 1.125 2 7 per
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2unclip
+d2read
+end
+case clip-strip-integral-y-open
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2clip 2.375 1 2.375 7 per
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2read
+end
+case clip-strip-integral-y-popped
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2clip 2.375 1 2.375 7 per
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2unclip
+d2read
+end
+case clip-strip-offscreen-open
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2clip -0.375 1.125 -0.375 7 per
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2read
+end
+case clip-strip-offscreen-popped
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 0 0
+d2clip -0.375 1.125 -0.375 7 per
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2unclip
+d2read
+end
+case clip-strip-transformed-point-open
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0.25 -0.125 1 0.125 0.125
+d2clip 2.375 1.125 2.375 1.125 per
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2read
+end
+case clip-strip-transformed-point-popped
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0.25 -0.125 1 0.125 0.125
+d2clip 2.375 1.125 2.375 1.125 per
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2unclip
+d2read
+end
+case clip-strip-shared-corner-open
+d2target 8 8
+d2clear 19 55 87 201
+d2clip 2.375 1.125 7 7 per
+d2xform 1 0 0 1 0 0
+d2clip 2.375 1.125 2.477 1.231 per
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2read
+end
+case clip-strip-shared-corner-popped
+d2target 8 8
+d2clear 19 55 87 201
+d2clip 2.375 1.125 7 7 per
+d2xform 1 0 0 1 0 0
+d2clip 2.375 1.125 2.477 1.231 per
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2unclip
+d2unclip
+d2read
+end
+case clip-strip-inside-collapsed-open
+d2target 8 8
+d2clear 19 55 87 201
+d2clip 2.375 1.125 2.375 7 per
+d2xform 1 0 0 1 0 0
+d2clip 2.375 1.125 2.477 1.231 per
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2read
+end
+case clip-strip-inside-collapsed-popped
+d2target 8 8
+d2clear 19 55 87 201
+d2clip 2.375 1.125 2.375 7 per
+d2xform 1 0 0 1 0 0
+d2clip 2.375 1.125 2.477 1.231 per
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2unclip
+d2unclip
+d2read
+end
 case curve-diagonal-sink-positive-1e13-0.09375
 d2ell 0 0.137 -0.4 1e13 0.09375
 d2xf 1 0 1 1 0 1 0.25 -0.4125
