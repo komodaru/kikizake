@@ -1615,10 +1615,7 @@ impl Ramp {
     /// origin offset by o, under the world transform w; None where the mapping has no inverse
     #[allow(clippy::too_many_arguments)]
     pub fn radial(w: &M, c: P, o: P, rx: f32, ry: f32, stops: &[Stop], gamma: Gamma, ext: Extend) -> Option<Ramp> {
-        if [c.0, c.1, o.0, o.1, rx, ry].into_iter().any(|v| !v.is_finite()) && w.iter().all(|v| v.is_finite()) {
-            return Some(Self::one_texel(stops, gamma, ext, true));
-        }
-        if (rx == 0.0 || ry == 0.0) && rx >= 0.0 && ry >= 0.0 && [c.0, c.1, o.0, o.1, rx, ry].into_iter().all(f32::is_finite) {
+        if rx == 0.0 || ry == 0.0 || [c.0, c.1, o.0, o.1, rx, ry].into_iter().any(|v| !v.is_finite()) {
             return Some(Self::one_texel(stops, gamma, ext, true));
         }
         let map = |x: f32, y: f32| ((y * w[2] + x * w[0]) + w[4], (y * w[3] + x * w[1]) + w[5]);
@@ -1626,6 +1623,11 @@ impl Ramp {
         let px = map(c.0 + rx, c.1);
         let py = map(c.0, c.1 + ry);
         let po = map(c.0 + o.0, c.1 + o.1);
+        // Overflow in the center or either axis invalidates the ellipse mapping.
+        // The focus still goes through the sampler when the ellipse is finite.
+        if [c0, px, py].into_iter().any(|(x, y)| !x.is_finite() || !y.is_finite()) {
+            return Some(Self::one_texel(stops, gamma, ext, true));
+        }
         let dist = |a: P, b: P| { let (dx, dy) = (a.0 - b.0, a.1 - b.1); (dx * dx + dy * dy).sqrt() };
         // (maxss: a NaN first gives the second)
         let mx = |a: f32, b: f32| if a > b { a } else { b };
@@ -1637,8 +1639,7 @@ impl Ramp {
             Extend::Wrap | Extend::Mirror => fl.max(1),
         };
         let tn = cnt.next_power_of_two().min(1024);
-        let finite = [c0, px, py, po].into_iter().all(|(x, y)| x.is_finite() && y.is_finite());
-        if tn == 1 && finite && rx >= 0.0 && ry >= 0.0 {
+        if tn == 1 {
             return Some(Self::one_texel(stops, gamma, ext, true));
         }
         let (st, _, last) = ramp_stops(stops, gamma);
@@ -1665,10 +1666,10 @@ impl Ramp {
         let m31 = (((tlbl * x1) + (brtl * x0)) + (tlrt * x2)) * inv;
         let m32 = (((tlbl * y1) + (brtl * y0)) + (tlrt * y2)) * inv;
         let det = m11 * m22 - m12 * m21;
-        if det == 0.0 && finite && rx >= 0.0 && ry >= 0.0 {
+        if det == 0.0 {
             return Some(Self::one_texel(stops, gamma, ext, true));
         }
-        if det == 0.0 || det.is_nan() {
+        if det.is_nan() {
             return None;
         }
         let i = 1.0 / det;
@@ -2944,8 +2945,7 @@ impl D2d {
                 }
                 let [a, b, c, d, x, y] = tg.st.m.map(f64::from);
                 if a * d - b * c == 0.0 && x.is_finite() && y.is_finite()
-                    && args.iter().all(|v| v.is_finite())
-                    && args.get(4..).is_none_or(|radii| radii.iter().all(|&r| r >= 0.0)) {
+                    && args.iter().all(|v| v.is_finite()) {
                     // A rank-deficient world transform leaves no area to fill.
                     hit(clause::D2D_GRAD);
                     if !lin { hit(clause::D2D_GRAD_RADIAL); }

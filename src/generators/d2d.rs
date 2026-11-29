@@ -1666,6 +1666,33 @@ d2grad -64 -64 64 64 rad {gamma} {ext} {coords} {stops} {opacity} {identity}
 d2read
 end");
     }
+    for (name, gamma, center, focus, radii, opacity, brush, world) in [
+        ("zero-x", 22, "3 3", "1.125 -0.375", "0 -4", "0.61", "1 0.25 -0.4 1 1 1", identity),
+        ("zero-y", 10, "3 3", "1.125 -0.375", "-4 -0", "0.61", "0 1 -1 0 7 0", identity),
+        ("subpixel", 22, "3 3", "0 0", "-0.99999994 0.99999994", "1", identity, identity),
+        ("unit", 22, "3 3", "0 0", "1 -1", "1", identity, identity),
+        ("signed", 22, "3 3", "0.625 -0.375", "-3 2", "1", identity, "1 0.125 -0.25 1 0.5 -0.25"),
+        ("collapsed-center", 10, "268435456 -268435456", "1.125 -0.375", "-3 4",
+            "0.31", "1 0 0 1 -268435456 268435456", identity),
+        ("collapsed-brush", 22, "3 3", "1.125 -0.375", "-8 4", "0.31", "1 0 1 0 1 1", identity),
+        ("collapsed-world", 22, "3 3", "0.5 0.75", "-4 4", "1", "1 0.5 0 1 0 0", "1 2 2 4 1 1"),
+        ("overflow-x", 22, "3 3", "1.125 -0.375", "-3e38 4", "1", "2 2 -1 1 0 0", identity),
+        ("overflow-y", 10, "3 3", "0.5 0.75", "4 -3e38", "0.61", "2 2 -3 1 0 0", identity),
+        ("overflow-center", 22, "3e38 -3e38", "0 0", "4 -3e38", "1", "4 0 0 3 0 0", identity),
+        ("overflow-focus", 22, "3 3", "3e38 0", "3 2", "0.61", "2 0 0 1 0 0", identity),
+    ] {
+        for ext in ["clamp", "wrap", "mirror"] {
+            writeln!(s, "case radial-radius-{name}-{ext}
+d2target 8 8
+d2clear 19 55 87 201
+d2xform {world}
+d2grad -64 -64 64 64 rad {gamma} {ext} {center} {focus} {radii} 3 0 219 10 71 150 0.43 24 191 121 186 1 88 83 252 239 {opacity} {brush}
+d2xform {identity}
+d2fill 6 6 8 8 23 177 81 255
+d2read
+end");
+        }
+    }
     writeln!(s, "case radial-brush-wrap-texel-boundary
 d2target 8 8
 d2xform 0 1 -1 0 7 0
