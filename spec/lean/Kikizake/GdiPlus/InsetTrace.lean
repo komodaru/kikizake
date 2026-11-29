@@ -374,7 +374,8 @@ private def edgeOwner (edge : Edge) : Cell :=
   else if dir = (0, -1) then (x - 1, y - 1)
   else (x - 1, y)
 
-private theorem boundary_nodup (cells : List Cell) (distinct : cells.Nodup) :
+/-- Each exposed unit edge has a unique owning cell on its interior side. -/
+theorem boundary_nodup (cells : List Cell) (distinct : cells.Nodup) :
     (boundary cells).Nodup := by
   let walls (p : Cell) : List (Cell × Edge) :=
     let (x, y) := p
@@ -428,5 +429,317 @@ def mirrors : List Mirror := [
       pure (figures.flatMap fun pts => [Int.ofNat pts.length] ++ pts.flatMap fun (x, y) => [x, y])
     | _ => none⟩
 ]
+
+private def visitCount (v u : Cell) : Int := if v = u then 1 else 0
+
+private def divergence (v : Cell) (edges : List Edge) : Int :=
+  (edges.map fun e => visitCount v e.1 - visitCount v (endpoint e.1 e.2)).sum
+
+private theorem divergence_perm (v : Cell) (a b : List Edge) (permutation : a.Perm b) :
+    divergence v a = divergence v b := by
+  unfold divergence
+  induction permutation with
+  | nil => rfl
+  | cons x h ih => simp [ih]
+  | swap x y rest => simp [Int.add_left_comm]
+  | trans first second ihFirst ihSecond => exact ihFirst.trans ihSecond
+
+private theorem no_outgoing_nonpositive (v : Cell) (edges : List Edge)
+    (noneAt : ∀ e ∈ edges, e.1 ≠ v) : divergence v edges ≤ 0 := by
+  induction edges with
+  | nil => simp [divergence]
+  | cons edge rest ih =>
+    have noOutgoing := noneAt edge (by simp)
+    have nonpositive := ih fun e member => noneAt e (List.mem_cons_of_mem _ member)
+    have atSource : visitCount v edge.1 = 0 := by simp [visitCount, Ne.symm noOutgoing]
+    have atDest : 0 ≤ visitCount v (endpoint edge.1 edge.2) := by
+      unfold visitCount
+      split <;> decide
+    change visitCount v edge.1 - visitCount v (endpoint edge.1 edge.2) + divergence v rest ≤ 0
+    omega
+
+private theorem next_edge_some_if_outgoing (edges : List Edge) (pos dir : Cell)
+    (existsEdge : ∃ e ∈ edges, e.1 = pos) : ∃ e, nextEdge edges pos dir = some e := by
+  simp only [nextEdge]
+  split
+  · exact ⟨_, rfl⟩
+  · obtain ⟨e, mem, source⟩ := existsEdge
+    cases found : edges.find? (fun f => f.1 == pos) with
+    | none => have := List.find?_eq_none.mp found e mem; simp [source] at this
+    | some e => exact ⟨e, rfl⟩
+
+/-- A walk in progress has an excess outgoing boundary edge at its current
+destination and an excess incoming edge at its start. -/
+private theorem trace_loop_succeeds_if_balanced (start firstDir : Cell) (fuel : Nat)
+    (pos dir : Cell) (edges : List Edge) (corners : List Cell)
+    (enough : remainingEdges edges (start, firstDir) < fuel)
+    (balanced : ∀ v, divergence v (edges.filter (· != (start, firstDir))) =
+      visitCount v (endpoint pos dir) - visitCount v start) :
+    ∃ result, traceLoop start firstDir fuel pos dir edges corners = some result := by
+  induction fuel generalizing pos dir edges corners with
+  | zero => omega
+  | succ n ih =>
+    let next := endpoint pos dir
+    let marker := (start, firstDir)
+    let available := addReturn start firstDir next edges
+    change ∃ result,
+      visit start firstDir next dir available corners (traceLoop start firstDir n) = some result
+    have availableFilter : available.filter (· != marker) = edges.filter (· != marker) := by
+      dsimp [available, addReturn]
+      split <;> simp [marker]
+    have outgoing : ∃ e ∈ available, e.1 = next := by
+      by_cases atStart : next = start
+      · refine ⟨marker, ?_, atStart.symm⟩
+        by_cases already : marker ∈ edges
+        · simp [available, addReturn, atStart, marker, show (start, firstDir) ∈ edges from already]
+        · simp [available, addReturn, atStart, marker, show (start, firstDir) ∉ edges from already]
+      · apply Classical.byContradiction
+        intro noOutgoing
+        have missing (e : Edge) (mem : e ∈ available) : e.1 ≠ next :=
+          fun same => noOutgoing ⟨e, mem, same⟩
+        have lacks : ∀ e ∈ edges.filter (· != marker), e.1 ≠ next := by
+          intro e inFilter
+          exact missing e ((List.mem_filter.mp (availableFilter.symm ▸ inFilter)).1)
+        have nonpositive := no_outgoing_nonpositive next (edges.filter (· != marker)) lacks
+        have positive : divergence next (edges.filter (· != marker)) = 1 := by
+          change divergence next (edges.filter (· != marker)) = 1
+          rw [balanced next]
+          change visitCount next next - visitCount next start = 1
+          simp [visitCount, atStart]
+        omega
+    obtain ⟨edge, chosen⟩ := next_edge_some_if_outgoing available next dir outgoing
+    obtain ⟨present, atNext⟩ := next_edge_matches_vertex available next dir edge chosen
+    by_cases closed : next = start ∧ edge.2 = firstDir
+    · simp [visit, chosen]
+      simp [closed]
+    · have real : edge ≠ marker := fun eq =>
+        closed ⟨atNext.symm.trans (congrArg Prod.fst eq), congrArg Prod.snd eq⟩
+      have availableCount : remainingEdges available marker = remainingEdges edges marker := by
+        dsimp [available, addReturn]
+        split
+        · exact remaining_edges_append_marker edges marker
+        · rfl
+      have decrease := remaining_edges_decrease available edge marker present (Ne.symm real)
+      have residualFuel : remainingEdges (available.erase edge) marker < n := by
+        change remainingEdges edges marker < n + 1 at enough
+        omega
+      have partition := (List.perm_cons_erase present).filter (· != marker)
+      have pickedReal : (edge != marker) = true := by simp [real]
+      simp only [List.filter_cons, pickedReal, ite_true, availableFilter] at partition
+      have residualBalance (v : Cell) :
+          divergence v ((available.erase edge).filter (· != marker)) =
+            visitCount v (endpoint next edge.2) - visitCount v start := by
+        have split := divergence_perm v _ _ partition
+        change divergence v (edges.filter (· != marker)) =
+          visitCount v edge.1 - visitCount v (endpoint edge.1 edge.2) +
+            divergence v ((available.erase edge).filter (· != marker)) at split
+        rw [atNext] at split
+        rw [balanced v] at split
+        change visitCount v next - visitCount v start = _ at split
+        omega
+      obtain ⟨result, success⟩ := ih next edge.2 (available.erase edge)
+        (if edge.2 != dir then next :: corners else corners) residualFuel residualBalance
+      exact ⟨result, by simpa [visit, chosen, closed] using success⟩
+
+private theorem walk_divergence (start firstDir : Cell) (v : Cell) (current : Edge)
+    (corners : List Cell) (walked : List Edge) (out : List Cell)
+    (walk : TraceWalk start firstDir current corners walked out) :
+    divergence v walked = visitCount v current.1 - visitCount v start := by
+  induction walk with
+  | close pos dir corners arrives =>
+    change visitCount v pos - visitCount v (endpoint pos dir) + 0 = _
+    rw [show endpoint pos dir = start from arrives, Int.add_zero]
+  | @step pos dir nextDir corners walked out next arrives continues walk ih =>
+    change visitCount v pos - visitCount v (endpoint pos dir) + divergence v walked = _
+    rw [show endpoint pos dir = next from arrives, ih]
+    change visitCount v pos - visitCount v next + (visitCount v next - visitCount v start) = visitCount v pos - visitCount v start
+    omega
+
+private theorem divergence_append (v : Cell) (a b : List Edge) :
+    divergence v (a ++ b) = divergence v a + divergence v b := by
+  simp [divergence, List.sum_append]
+
+private theorem balanced_loops_succeed (fuel : Nat) (edges : List Edge) (enough : edges.length ≤ fuel)
+    (distinct : edges.Nodup) (balance : ∀ v, divergence v edges = 0) :
+    ∃ contours, loops fuel edges = some contours := by
+  induction fuel generalizing edges with
+  | zero =>
+    have empty : edges = [] := List.length_eq_zero_iff.mp (by omega)
+    subst edges
+    exact ⟨[], rfl⟩
+  | succ n ih =>
+    cases picked : startEdge edges with
+    | none => exact ⟨[], by simp [loops, picked]⟩
+    | some edge =>
+      have present := original_start_edge_member edges edge picked
+      have absent : edge ∉ edges.erase edge := List.Nodup.not_mem_erase distinct
+      have startPartition := List.perm_cons_erase present
+      have stableFilter : (edges.erase edge).filter (· != edge) = edges.erase edge := by
+        apply List.filter_eq_self.mpr
+        intro e member
+        have different : e ≠ edge := fun eq => absent (eq ▸ member)
+        simp [different]
+      have initialBalance (v : Cell) :
+          divergence v ((edges.erase edge).filter (· != edge)) =
+            visitCount v (endpoint edge.1 edge.2) - visitCount v edge.1 := by
+        have part := divergence_perm v _ _ startPartition
+        rw [balance v] at part
+        change 0 = visitCount v edge.1 - visitCount v (endpoint edge.1 edge.2) +
+          divergence v (edges.erase edge) at part
+        rw [stableFilter]
+        omega
+      have fuelTrace : remainingEdges (edges.erase edge) edge < edges.length + 1 := by
+        have erased := List.length_erase_of_mem present
+        unfold remainingEdges
+        omega
+      obtain ⟨⟨out, remain⟩, traced⟩ :=
+        trace_loop_succeeds_if_balanced edge.1 edge.2 (edges.length + 1) edge.1 edge.2
+          (edges.erase edge) [] (by simpa using fuelTrace) (by simpa using initialBalance)
+      obtain ⟨walked, path, partition⟩ := trace_loop_walk edge.1 edge.2 (edges.length + 1)
+        edge.1 edge.2 (edges.erase edge) [] out remain (by simpa using absent) traced
+      have assigned := startPartition.trans partition
+      have tailUnique := (List.nodup_append.mp (assigned.nodup_iff.mp distinct)).2.1
+      have tailFuel : remain.length ≤ n := by
+        have reduced := trace_loop_remaining_length edge.1 edge.2 (edges.length + 1) edge.1 edge.2
+          (edges.erase edge) [] out remain traced
+        rw [List.length_erase_of_mem present] at reduced
+        have nonempty : 0 < edges.length := by cases edges <;> simp_all
+        omega
+      have tailBalance (v : Cell) : divergence v remain = 0 := by
+        have all := divergence_perm v _ _ assigned
+        have zero := walk_divergence edge.1 edge.2 v edge [] walked out path
+        change divergence v walked = visitCount v edge.1 - visitCount v edge.1 at zero
+        rw [balance v, divergence_append, zero, Int.sub_self, Int.zero_add] at all
+        exact all.symm
+      obtain ⟨later, success⟩ := ih remain tailFuel tailUnique tailBalance
+      exact ⟨out :: later, by simp [loops, picked, traced, success]⟩
+
+private theorem boundary_wall_right (cells : List Cell) (x y : Int) :
+    ((x, y), (1, 0)) ∈ boundary cells ↔ (x, y - 1) ∈ cells ∧ (x, y) ∉ cells := by
+  simp only [boundary, List.mem_flatMap, List.mem_filterMap, List.mem_cons, List.not_mem_nil, or_false]
+  constructor
+  · rintro ⟨⟨a, b⟩, hcell, e, he, hout⟩
+    rcases he with h | h | h | h <;> subst e <;> split at hout
+    all_goals simp_all
+    have hb : b = y - 1 := by omega
+    subst b
+    exact hcell
+  · rintro ⟨hcell, hneighbor⟩
+    refine ⟨(x, y - 1), hcell, ((x, y - 1 + 1), (x, y - 1 + 1), (1, 0)),
+      Or.inr (Or.inl rfl), ?_⟩
+    simp [hneighbor]
+
+private theorem boundary_wall_left (cells : List Cell) (x y : Int) :
+    ((x, y), (-1, 0)) ∈ boundary cells ↔ (x - 1, y) ∈ cells ∧ (x - 1, y - 1) ∉ cells := by
+  simp only [boundary, List.mem_flatMap, List.mem_filterMap, List.mem_cons, List.not_mem_nil, or_false]
+  constructor
+  · rintro ⟨⟨a, b⟩, hcell, e, he, hout⟩
+    rcases he with h | h | h | h <;> subst e <;> split at hout
+    all_goals simp_all
+    have ha : a = x - 1 := by omega
+    subst a
+    exact ⟨hcell, by assumption⟩
+  · rintro ⟨hcell, hneighbor⟩
+    refine ⟨(x - 1, y), hcell, ((x - 1, y - 1), (x - 1 + 1, y), (-1, 0)),
+      Or.inr (Or.inr (Or.inr rfl)), ?_⟩
+    simp [hneighbor]
+
+private theorem boundary_wall_up (cells : List Cell) (x y : Int) :
+    ((x, y), (0, -1)) ∈ boundary cells ↔ (x - 1, y - 1) ∈ cells ∧ (x, y - 1) ∉ cells := by
+  have wall := boundary_leaves_cell cells x (y - 1)
+  simpa using wall
+
+/-- The exposed pixel edges are horizontal or vertical unit steps. -/
+theorem boundary_direction (cells : List Cell) (edge : Edge) (part : edge ∈ boundary cells) :
+    edge.2 = (0, 1) ∨ edge.2 = (1, 0) ∨ edge.2 = (0, -1) ∨ edge.2 = (-1, 0) := by
+  simp only [boundary, List.mem_flatMap, List.mem_filterMap, List.mem_cons, List.not_mem_nil, or_false] at part
+  obtain ⟨⟨x, y⟩, hcell, e, he, hout⟩ := part
+  rcases he with h | h | h | h <;> subst e <;> split at hout <;> simp_all
+  all_goals subst edge <;> simp
+
+private def touches (v : Cell) (e : Edge) : Bool := e.1 == v || endpoint e.1 e.2 == v
+
+private theorem divergence_at_incident_edges (v : Cell) (edges : List Edge) :
+    divergence v (edges.filter (touches v)) = divergence v edges := by
+  induction edges with
+  | nil => rfl
+  | cons edge rest ih =>
+    by_cases near : touches v edge = true
+    · simpa [near, divergence] using ih
+    · have away : edge.1 ≠ v ∧ endpoint edge.1 edge.2 ≠ v := by
+        simpa [touches] using near
+      have zeroFrom : visitCount v edge.1 = 0 := by simp [visitCount, Ne.symm away.1]
+      have zeroTo : visitCount v (endpoint edge.1 edge.2) = 0 := by simp [visitCount, Ne.symm away.2]
+      simp only [List.filter_cons, near, Bool.false_eq_true, ite_false]
+      rw [ih]
+      change divergence v rest = visitCount v edge.1 - visitCount v (endpoint edge.1 edge.2) + divergence v rest
+      rw [zeroFrom, zeroTo, Int.sub_self, Int.zero_add]
+
+private def cornerEdges (x y : Int) : List Edge :=
+  [((x, y), (0, 1)), ((x, y), (1, 0)), ((x, y), (0, -1)), ((x, y), (-1, 0)),
+   ((x, y - 1), (0, 1)), ((x - 1, y), (1, 0)), ((x, y + 1), (0, -1)), ((x + 1, y), (-1, 0))]
+
+private theorem corner_edge_iff (x y : Int) (edge : Edge) (cardinal :
+    edge.2 = (0, 1) ∨ edge.2 = (1, 0) ∨ edge.2 = (0, -1) ∨ edge.2 = (-1, 0)) :
+    edge ∈ cornerEdges x y ↔ touches (x, y) edge = true := by
+  constructor
+  · intro near
+    simp only [cornerEdges, List.mem_cons, List.not_mem_nil, or_false] at near
+    rcases near with h | h | h | h | h | h | h | h <;> subst edge <;> simp [touches, endpoint] <;> omega
+  · rcases edge with ⟨⟨p, q⟩, dir⟩
+    simp only [touches, Bool.or_eq_true, beq_iff_eq]
+    rintro (source | dest)
+    · have hp : p = x := congrArg Prod.fst source
+      have hq : q = y := congrArg Prod.snd source
+      subst p q
+      rcases cardinal with h | h | h | h <;> change dir = _ at h <;> subst dir <;> simp [cornerEdges]
+    · have hp := congrArg Prod.fst dest
+      have hq := congrArg Prod.snd dest
+      rcases cardinal with h | h | h | h <;> change dir = _ at h <;> subst dir <;>
+        simp only [endpoint] at hp hq <;>
+        simp [cornerEdges] <;> omega
+
+private theorem boundary_incident_edges (cells : List Cell) (distinct : cells.Nodup)
+    (x y : Int) :
+    ((boundary cells).filter (touches (x, y))).Perm
+      ((cornerEdges x y).filter (boundary cells).contains) := by
+  have unique : (cornerEdges x y).Nodup := by
+    simp [cornerEdges, List.nodup_cons] <;> omega
+  apply (List.perm_ext_iff_of_nodup ((boundary_nodup cells distinct).filter _) (unique.filter _)).mpr
+  intro edge
+  simp only [List.mem_filter, List.contains_iff_mem]
+  constructor
+  · rintro ⟨mem, atCorner⟩
+    exact ⟨(corner_edge_iff x y edge (boundary_direction cells edge mem)).mpr atCorner, mem⟩
+  · rintro ⟨atCorner, mem⟩
+    exact ⟨mem, (corner_edge_iff x y edge (boundary_direction cells edge mem)).mp atCorner⟩
+
+set_option maxHeartbeats 1000000 in
+private theorem boundary_balanced (cells : List Cell) (distinct : cells.Nodup) (v : Cell) :
+    divergence v (boundary cells) = 0 := by
+  rcases v with ⟨x, y⟩
+  rw [← divergence_at_incident_edges (x, y) (boundary cells),
+    divergence_perm _ _ _ (boundary_incident_edges cells distinct x y)]
+  have left : x ≠ x - 1 := by omega
+  have right : x ≠ x + 1 := by omega
+  have above : y ≠ y - 1 := by omega
+  have below : y ≠ y + 1 := by omega
+  have cancelX : x + 1 + -1 = x := by omega
+  have cancelY : y + 1 + -1 = y := by omega
+  have west : x + -1 = x - 1 := by omega
+  have north : y + -1 = y - 1 := by omega
+  by_cases nw : (x - 1, y - 1) ∈ cells <;> by_cases ne : (x, y - 1) ∈ cells <;>
+    by_cases sw : (x - 1, y) ∈ cells <;> by_cases se : (x, y) ∈ cells <;>
+    simp [cornerEdges, boundary_wall_up,
+      boundary_wall_right, boundary_wall_left, boundary_enters_cell,
+      divergence, endpoint, visitCount, nw, ne, sw, se, left, right, above, below,
+      cancelX, cancelY, west, north]
+
+/-- The boundary of any two intersected masks admits closed contours with the
+edge-count fuel used by RegionToPath. -/
+theorem intersection_boundary_traces (own whole : Mask) :
+    ∃ contours, loops (boundary (intersection own whole)).length (boundary (intersection own whole)) = some contours :=
+  balanced_loops_succeed _ _ (Nat.le_refl _) (boundary_nodup _ (intersection_nodup own whole))
+    (boundary_balanced _ (intersection_nodup own whole))
 
 end Kikizake.GdiPlus.InsetTrace

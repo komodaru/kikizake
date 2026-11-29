@@ -124,7 +124,8 @@ theorem boundary_leaves_cell (cells : List Cell) (x y : Int) :
       Or.inr (Or.inr (Or.inl rfl)), ?_⟩
     simp [hcell]
 
-private def verticalWinding (edges : List Edge) (x y : Int) : Int :=
+/-- Signed winding change at a pixel column of the directed cell boundary. -/
+def verticalWinding (edges : List Edge) (x y : Int) : Int :=
   (if edges.contains ((x, y), (0, 1)) then 1 else 0) -
     (if edges.contains ((x, y + 1), (0, -1)) then 1 else 0)
 
