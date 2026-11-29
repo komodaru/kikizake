@@ -9,7 +9,7 @@ use std::cmp::Ordering;
 use std::collections::HashMap;
 
 use super::d2d::{bounds, flatten_t, shape, Fig, Geom, Seg};
-use super::d2dtess::{cuts, head_direction_order, head_order, snap_workspace, sweep, tail_direction_order, workspace_point, Line, Pt, Q, Workspace, I};
+use super::d2dtess::{cuts, head_direction_order, head_order, output_coordinate, snap_workspace, sweep, tail_direction_order, workspace_point, Line, Pt, Q, Workspace, I};
 use super::{Fail, Res};
 use crate::spec::{clause, hit, open};
 
@@ -57,6 +57,7 @@ impl Op {
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Part {
     curve: usize,
+    step: usize,
     ta: f64,
     tb: f64,
 }
@@ -92,7 +93,7 @@ struct HollowEdge {
     points: [(f32, f32); 2],
     direction: Pt,
     part: Option<(Part, bool)>,
-    pair_curves: bool,
+    coalesce_curves: bool,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
@@ -126,7 +127,8 @@ fn set_hollow_tips(tips: &mut HashMap<HollowEnd, HollowTip>, first: (HollowEnd, 
 
 /// Pair hollow tails and heads separately from left to right at each vertex.
 /// Only an odd tail and an odd head can continue between the two groups.
-fn hollow_figures(edges: &[HollowEdge], curves: &[[[f64; 2]; 4]], out: impl Fn((f64, f64)) -> (f32, f32)) -> Res<Vec<(Q, Fig)>> {
+fn hollow_figures(edges: &[HollowEdge], curves: &[[[f64; 2]; 4]], steps: &[usize],
+                  restore: impl Fn((f64, f64)) -> (f64, f64)) -> Res<Vec<(Q, Fig)>> {
     let mut junctions = HashMap::<Q, (Vec<usize>, Vec<usize>)>::new();
     for (i, edge) in edges.iter().enumerate() {
         junctions.entry(edge.vertices[0]).or_default().0.push(i);
@@ -207,10 +209,18 @@ fn hollow_figures(edges: &[HollowEdge], curves: &[[[f64; 2]; 4]], out: impl Fn((
         let start = point(first)?;
         let mut segs = Vec::new();
         let mut at = first;
-        let mut pending: Option<(Part, bool, (f32, f32))> = None;
-        let cubic = |part: Part, reverse: bool, point| -> Res<Seg> {
+        let mut pending: Option<(Part, bool, (f32, f32), u8)> = None;
+        let out = |point| {
+            let (x, y) = restore(point);
+            (output_coordinate(x), output_coordinate(y))
+        };
+        let cubic = |part: Part, reverse: bool, point, shared| -> Res<Seg> {
             let curve = curves.get(part.curve).ok_or_else(bad)?;
-            Ok(outline_cubic(*curve, part, reverse, point, &out))
+            if shared {
+                shared_outline_cubic(*curve, part, reverse, point, &restore)
+            } else {
+                Ok(outline_cubic(*curve, part, reverse, point, &out))
+            }
         };
         let last = loop {
             let end = at.other();
@@ -218,19 +228,38 @@ fn hollow_figures(edges: &[HollowEdge], curves: &[[[f64; 2]; 4]], out: impl Fn((
             let edge = edges.get(at.edge).ok_or_else(bad)?;
             let part = edge.part.map(|(part, forward)| (part, at.tail == forward));
             let previous = pending.take();
-            let pair = match (previous, part) {
-                (Some((first, rev, _)), Some((next, dir))) if edge.pair_curves && rev == dir => first.then(next, rev).map(|both| (both, rev)),
+            let joined = match (previous, part) {
+                (Some((first, rev, _, remaining)), Some((next, dir))) if edge.coalesce_curves && rev == dir =>
+                    first.then(next, rev).map(|both| (both, rev, remaining.saturating_sub(1))),
                 _ => None,
             };
-            if let Some((both, rev)) = pair {
-                segs.push(cubic(both, rev, p)?);
+            if let Some((both, rev, remaining)) = joined {
+                if remaining == 0 {
+                    segs.push(cubic(both, rev, p, true)?);
+                } else {
+                    pending = Some((both, rev, p, remaining));
+                }
             } else {
-                if let Some((old, rev, point)) = previous {
-                    segs.push(cubic(old, rev, point)?);
+                if let Some((old, rev, point, _)) = previous {
+                    segs.push(cubic(old, rev, point, true)?);
                 }
                 match part {
-                    Some((next, rev)) if edge.pair_curves => pending = Some((next, rev, p)),
-                    Some((next, rev)) => segs.push(cubic(next, rev, p)?),
+                    Some((next, rev)) if edge.coalesce_curves => {
+                        let count = steps.get(next.curve).copied().ok_or_else(bad)?;
+                        let [p0, p1, p2, p3] = *curves.get(next.curve).ok_or_else(bad)?;
+                        let ([x, y], [u, v]) = if rev { (p0, p1) } else { (p2, p3) };
+                        let flat_end = x - u == 0.0 && y - v == 0.0;
+                        let index = if rev { count.saturating_sub(1).saturating_sub(next.step) } else { next.step };
+                        // At a stationary end, a 4n+3 run groups its
+                        // original subdivisions as 3, 1, ..., 3.
+                        if count % 4 == 3 && flat_end && index % 4 != 0 {
+                            segs.push(cubic(next, rev, p, true)?);
+                        } else {
+                            let remaining = if count % 4 == 3 && flat_end { 2 } else { 1 };
+                            pending = Some((next, rev, p, remaining));
+                        }
+                    }
+                    Some((next, rev)) => segs.push(cubic(next, rev, p, false)?),
                     None => segs.push(Seg::L(p)),
                 }
             }
@@ -240,8 +269,8 @@ fn hollow_figures(edges: &[HollowEdge], curves: &[[[f64; 2]; 4]], out: impl Fn((
             }
             at = next;
         };
-        if let Some((part, rev, point)) = pending {
-            segs.push(cubic(part, rev, point)?);
+        if let Some((part, rev, point, _)) = pending {
+            segs.push(cubic(part, rev, point, true)?);
         }
         figures.push((v, Fig { start, segs, closed: start == last }));
     }
@@ -283,6 +312,41 @@ fn outline_cubic(curve: [[f64; 2]; 4], part: Part, reverse: bool, end: (f32, f32
     Seg::C(out((a[0], a[1])), out((b[0], b[1])), end)
 }
 
+fn shared_outline_cubic(curve: [[f64; 2]; 4], part: Part, reverse: bool, end: (f32, f32),
+                        restore: &impl Fn((f64, f64)) -> (f64, f64)) -> Res<Seg> {
+    let controls = |flip: bool| {
+        let (mut b, mut p) = (curve, part);
+        if flip {
+            b.reverse();
+            (p.ta, p.tb) = (1.0 - p.tb, 1.0 - p.ta);
+        }
+        let b = trim_part(b, p);
+        let ordered = if reverse != flip { [b[2], b[1]] } else { [b[1], b[2]] };
+        ordered.map(|[x, y]| {
+            let (x, y) = restore((x, y));
+            [x, y]
+        })
+    };
+    // Split the shared fragment using the direction with the larger
+    // denominator for the relative cut. Preserve the emitted direction.
+    let flip = part.tb < 1.0 - part.ta;
+    let chosen = controls(flip);
+    let halfway = |v: f64| {
+        let near = output_coordinate(v);
+        let far = if v > f64::from(near) { near.next_up() } else { near.next_down() };
+        v.to_bits() == ((f64::from(near) + f64::from(far)) * 0.5).to_bits()
+    };
+    if chosen.iter().flatten().copied().any(halfway)
+        && chosen.into_iter().flatten().zip(controls(!flip).into_iter().flatten()).any(|(a, b)| {
+            halfway(a) && output_coordinate(a).to_bits() != output_coordinate(b).to_bits()
+        })
+    {
+        return Err(bad());
+    }
+    let [a, b] = chosen.map(|[x, y]| (output_coordinate(x), output_coordinate(y)));
+    Ok(Seg::C(a, b, end))
+}
+
 fn mixes_collapsed_axes(mut geometry: &Geom) -> bool {
     while let Geom::Xf(source, [a, b, c, d, _, _]) = geometry {
         let determinant = f64::from(*a) * f64::from(*d) - f64::from(*b) * f64::from(*c);
@@ -292,6 +356,16 @@ fn mixes_collapsed_axes(mut geometry: &Geom) -> bool {
         geometry = source;
     }
     false
+}
+
+fn shared_ellipse_projection(gs: &[&Geom]) -> Option<[f32; 6]> {
+    let [Geom::Xf(a, first), Geom::Xf(b, second)] = gs else { return None };
+    let (Geom::Ell(a), Geom::Ell(b)) = (a.as_ref(), b.as_ref()) else { return None };
+    let [x, y, u, v, _, _] = *first;
+    let x_only = (x != 0.0 || y != 0.0) && u == 0.0 && v == 0.0;
+    let y_only = (u != 0.0 || v != 0.0) && x == 0.0 && y == 0.0;
+    let key = |v: f32| if v == 0.0 { 0 } else { v.to_bits() };
+    ((x_only || y_only) && a.map(key) == b.map(key) && first.map(key) == second.map(key)).then_some(*first)
 }
 
 /// The filled contours of Outline or CombineWithGeometry, with fill mode ALTERNATE.
@@ -325,7 +399,7 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Vec
     let tol = workspace.scale() * f64::from(tol).max(ext * 3e-12);
     let ws = |p| workspace.snap(p);
     let mut curves: Vec<[[f64; 2]; 4]> = Vec::new();
-    let mut uniform_steps = Vec::new();
+    let mut curve_steps = Vec::new();
     let mut lines: Vec<Line> = Vec::new();
     let mut parts: Vec<Option<(Part, bool)>> = Vec::new();
     let mut winds = Vec::new();
@@ -344,16 +418,14 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Vec
                         let curve = curves.len();
                         curves.push(b);
                         let samples = flatten_t(b, tol);
-                        let step = samples.first().map_or(1.0, |(_, t, _)| *t);
+                        let count = samples.len();
+                        curve_steps.push(count.saturating_add(1));
                         let mut t0 = 0.0;
-                        let mut uniform = true;
-                        for (v, t, _) in samples {
-                            uniform &= (t - t0).to_bits() == step.to_bits();
-                            pts.push(((snap_workspace(v[0]), snap_workspace(v[1])), Some(Part { curve, ta: t0, tb: t })));
+                        for (step, (v, t, _)) in samples.into_iter().enumerate() {
+                            pts.push(((snap_workspace(v[0]), snap_workspace(v[1])), Some(Part { curve, step, ta: t0, tb: t })));
                             t0 = t;
                         }
-                        uniform_steps.push(uniform && (1.0 - t0).to_bits() == step.to_bits());
-                        pts.push((ws(p3), Some(Part { curve, ta: t0, tb: 1.0 })));
+                        pts.push((ws(p3), Some(Part { curve, step: count, ta: t0, tb: 1.0 })));
                     }
                 }
             }
@@ -398,7 +470,11 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Vec
     for b in curves.iter_mut() {
         *b = b.map(|p| [p[0] / f, p[1] / f]);
     }
-    let out = |v: (f64, f64)| workspace.restore((v.0 * f, v.1 * f));
+    let restore = |v: (f64, f64)| workspace.restore_f64((v.0 * f, v.1 * f));
+    let out = |v| {
+        let (x, y) = restore(v);
+        (output_coordinate(x), output_coordinate(y))
+    };
     let (mut on, inner) = cuts(&lines);
     for vs in on.iter_mut() {
         vs.sort_by(|a, b| sweep(*a, *b));
@@ -492,6 +568,10 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Vec
     let mut bnd: Vec<Bnd> = Vec::new();
     let mut hollow_points = Vec::<(Q, Fig)>::new();
     let mut hollow_edges = Vec::<HollowEdge>::new();
+    let shared_ellipse = shared_ellipse_projection(gs);
+    let forward_projection = shared_ellipse.is_some_and(|[x, y, u, v, _, _]| {
+        x > 0.0 && (y == 0.0 || y.to_bits() == x.to_bits()) && u == 0.0 && v == 0.0
+    });
     let mut hollow_tails = std::collections::HashSet::new();
     let mut active: Vec<usize> = Vec::new();
     for v in verts {
@@ -557,7 +637,6 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Vec
                 let pc = pieces.get(head).ok_or_else(bad)?;
                 let mut curved = 0usize;
                 let mut original_span = None;
-                let mut pairable = true;
                 let mut shape = None;
                 let mut straight_from_same_input = false;
                 let tag = lines.get(pc.line).ok_or_else(bad)?.tag;
@@ -578,7 +657,6 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Vec
                         }
                         original_span = Some(span);
                         curved = curved.saturating_add(1);
-                        pairable &= uniform_steps.get(part.curve).copied().ok_or_else(bad)?;
                         if on.get(i).is_some_and(|vs| vs.len() == 2) {
                             let b = trim_part(*curves.get(part.curve).ok_or_else(bad)?, part);
                             let controls = if forward { [b[1], b[2]] } else { [b[2], b[1]] };
@@ -598,11 +676,12 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Vec
                 let part = parts.get(pc.line).copied().flatten().filter(|_| {
                     !straight_from_same_input && on.get(pc.line).is_some_and(|line| line.len() == 2)
                 });
-                // Two copies of a collapsed curve combine uniform fragments
-                // in pairs. Adaptive fragments have a different grouping.
-                let pair_curves = part.is_some() && curved >= 4;
-                if pair_curves && !pairable {
-                    return Err(bad());
+                let shared_curves = part.is_some() && curved >= 4;
+                if shared_curves && !forward_projection {
+                    let whole_cubic = part.is_some_and(|(p, _)| curve_steps.get(p.curve) == Some(&1));
+                    if shared_ellipse.is_none() || !whole_cubic {
+                        return Err(bad());
+                    }
                 }
                 have_hollow_head = true;
                 hollow_tails.insert(pc.b);
@@ -611,7 +690,7 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Vec
                     points: [out(pc.va), out(pc.vb)],
                     direction: lines.get(pc.line).ok_or_else(bad)?.d(),
                     part,
-                    pair_curves,
+                    coalesce_curves: shared_curves && forward_projection,
                 });
             }
             if left != right {
@@ -679,7 +758,7 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Vec
         c.rotate_left(s);
         cycles.push(c);
     }
-    let mut figs: Vec<_> = hollow_figures(&hollow_edges, &curves, out)?.into_iter()
+    let mut figs: Vec<_> = hollow_figures(&hollow_edges, &curves, &curve_steps, restore)?.into_iter()
         .map(|(key, fig)| (key, None, (true, fig))).collect();
     figs.extend(hollow_points.into_iter().map(|(key, fig)| (key, None, (true, fig))));
     for c in cycles {

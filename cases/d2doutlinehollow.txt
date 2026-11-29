@@ -292,3 +292,13 @@ d2ell 0 0 0 8 8
 d2xf 1 0 1 0 0 0 0 0
 d2combine 1 1 union
 end
+case hollow-ellipse-shared-near-control
+d2ell 0 13 2 65 65
+d2xf 1 0 0.5 0.5 0 0 -19 -19
+d2combine 1 1 union 0.0009765625
+end
+case hollow-ellipse-shared-far-control
+d2ell 0 -19 -3 24 0.5
+d2xf 1 0 3 3 0 0 -19 2
+d2combine 1 1 union 0.075
+end
