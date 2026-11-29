@@ -302,3 +302,23 @@ d2ell 0 -19 -3 24 0.5
 d2xf 1 0 3 3 0 0 -19 2
 d2combine 1 1 union 0.075
 end
+case hollow-ellipse-shared-reverse-x-horizontal
+d2ell 0 13 0 65 1.5
+d2xf 1 0 -0.5 0 0 0 13 2
+d2combine 1 1 union 0.075
+end
+case hollow-ellipse-shared-reverse-x-vertical
+d2ell 0 0 2 0.5 7
+d2xf 1 0 0 -3 0 0 0 13
+d2combine 1 1 intersect 0.0009765625
+end
+case hollow-ellipse-shared-forward-y
+d2ell 0 2 2 65 24
+d2xf 1 0 0 0 0 3 13 0
+d2combine 1 1 union 0.0009765625
+end
+case hollow-ellipse-shared-reverse-y
+d2ell 0 0 0 7 3
+d2xf 1 0 0 0 0 -1 2 13
+d2combine 1 1 union 0.00390625
+end

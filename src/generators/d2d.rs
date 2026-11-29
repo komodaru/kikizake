@@ -1341,14 +1341,18 @@ d2ell 0 0 0 8 8
 d2xf 1 0 1 0 0 0 0 0
 d2combine 1 1 union
 end");
-    for (name, ellipse, matrix, tolerance) in [
-        ("near-control", "13 2 65 65", "0.5 0.5 0 0 -19 -19", "0.0009765625"),
-        ("far-control", "-19 -3 24 0.5", "3 3 0 0 -19 2", "0.075"),
+    for (name, ellipse, matrix, op, tolerance) in [
+        ("near-control", "13 2 65 65", "0.5 0.5 0 0 -19 -19", "union", "0.0009765625"),
+        ("far-control", "-19 -3 24 0.5", "3 3 0 0 -19 2", "union", "0.075"),
+        ("reverse-x-horizontal", "13 0 65 1.5", "-0.5 0 0 0 13 2", "union", "0.075"),
+        ("reverse-x-vertical", "0 2 0.5 7", "0 -3 0 0 0 13", "intersect", "0.0009765625"),
+        ("forward-y", "2 2 65 24", "0 0 0 3 13 0", "union", "0.0009765625"),
+        ("reverse-y", "0 0 7 3", "0 0 0 -1 2 13", "union", "0.00390625"),
     ] {
         writeln!(s, "case hollow-ellipse-shared-{name}
 d2ell 0 {ellipse}
 d2xf 1 0 {matrix}
-d2combine 1 1 union {tolerance}
+d2combine 1 1 {op} {tolerance}
 end");
     }
     s

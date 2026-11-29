@@ -93,7 +93,55 @@ struct HollowEdge {
     points: [(f32, f32); 2],
     direction: Pt,
     part: Option<(Part, bool)>,
-    coalesce_curves: bool,
+    projection: Option<SharedProjection>,
+}
+
+#[derive(Clone, Copy)]
+enum SharedProjection {
+    ForwardX,
+    ReverseX,
+    ForwardY,
+    ReverseY,
+}
+
+impl SharedProjection {
+    fn from_matrix([x, y, u, v, _, _]: [f32; 6]) -> Option<Self> {
+        if u == 0.0 && v == 0.0 {
+            if x > 0.0 && (y == 0.0 || y.to_bits() == x.to_bits()) {
+                return Some(Self::ForwardX);
+            }
+            if (x < 0.0 && y == 0.0) || (x == 0.0 && y < 0.0) {
+                return Some(Self::ReverseX);
+            }
+        } else if x == 0.0 && y == 0.0 && u == 0.0 {
+            return if v > 0.0 { Some(Self::ForwardY) } else { Some(Self::ReverseY) };
+        }
+        None
+    }
+
+    // Group the flattened subdivisions in the order this cubic is emitted.
+    // Each pattern has an optional prefix, followed by a repeating cadence.
+    fn group_len(self, count: usize, mut index: usize, stationary_end: bool) -> u8 {
+        let residue = count % 4;
+        let (prefix, cadence): (&[u8], u8) = match (self, stationary_end, residue) {
+            (Self::ForwardX, true, 3) => (&[], 3),
+            (Self::ForwardX | Self::ReverseX, false, _) | (Self::ForwardX, true, _) | (Self::ReverseY, true, 3) =>
+                (&[], 2),
+            (Self::ReverseX, true, 1) => (&[1], 2),
+            (Self::ReverseX, true, _) | (Self::ForwardY, true, 2) => (&[1, 1], 3),
+            (Self::ForwardY, false, _) => (&[], 1),
+            (Self::ForwardY, true, 1) => (&[2, 1], 3),
+            (Self::ForwardY, true, 3) => (&[1], 3),
+            (Self::ForwardY | Self::ReverseY, _, _) => (&[], 3),
+        };
+        for &size in prefix {
+            if index < usize::from(size) {
+                return size;
+            }
+            index = index.saturating_sub(usize::from(size));
+        }
+        if cadence == 3 && index % 4 != 0 { 1 } else { cadence }
+    }
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
@@ -229,7 +277,7 @@ fn hollow_figures(edges: &[HollowEdge], curves: &[[[f64; 2]; 4]], steps: &[usize
             let part = edge.part.map(|(part, forward)| (part, at.tail == forward));
             let previous = pending.take();
             let joined = match (previous, part) {
-                (Some((first, rev, _, remaining)), Some((next, dir))) if edge.coalesce_curves && rev == dir =>
+                (Some((first, rev, _, remaining)), Some((next, dir))) if edge.projection.is_some() && rev == dir =>
                     first.then(next, rev).map(|both| (both, rev, remaining.saturating_sub(1))),
                 _ => None,
             };
@@ -243,24 +291,22 @@ fn hollow_figures(edges: &[HollowEdge], curves: &[[[f64; 2]; 4]], steps: &[usize
                 if let Some((old, rev, point, _)) = previous {
                     segs.push(cubic(old, rev, point, true)?);
                 }
-                match part {
-                    Some((next, rev)) if edge.coalesce_curves => {
+                match (part, edge.projection) {
+                    (Some((next, rev)), Some(projection)) => {
                         let count = steps.get(next.curve).copied().ok_or_else(bad)?;
                         let [p0, p1, p2, p3] = *curves.get(next.curve).ok_or_else(bad)?;
                         let ([x, y], [u, v]) = if rev { (p0, p1) } else { (p2, p3) };
                         let flat_end = x - u == 0.0 && y - v == 0.0;
                         let index = if rev { count.saturating_sub(1).saturating_sub(next.step) } else { next.step };
-                        // At a stationary end, a 4n+3 run groups its
-                        // original subdivisions as 3, 1, ..., 3.
-                        if count % 4 == 3 && flat_end && index % 4 != 0 {
+                        let remaining = projection.group_len(count, index, flat_end).saturating_sub(1);
+                        if remaining == 0 {
                             segs.push(cubic(next, rev, p, true)?);
                         } else {
-                            let remaining = if count % 4 == 3 && flat_end { 2 } else { 1 };
                             pending = Some((next, rev, p, remaining));
                         }
                     }
-                    Some((next, rev)) => segs.push(cubic(next, rev, p, false)?),
-                    None => segs.push(Seg::L(p)),
+                    (Some((next, rev)), None) => segs.push(cubic(next, rev, p, false)?),
+                    (None, _) => segs.push(Seg::L(p)),
                 }
             }
             let Some(next) = joins.get(end.edge).and_then(|pair| pair.get(end.index())).copied().flatten() else { break p };
@@ -569,9 +615,7 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Vec
     let mut hollow_points = Vec::<(Q, Fig)>::new();
     let mut hollow_edges = Vec::<HollowEdge>::new();
     let shared_ellipse = shared_ellipse_projection(gs);
-    let forward_projection = shared_ellipse.is_some_and(|[x, y, u, v, _, _]| {
-        x > 0.0 && (y == 0.0 || y.to_bits() == x.to_bits()) && u == 0.0 && v == 0.0
-    });
+    let shared_projection = shared_ellipse.and_then(SharedProjection::from_matrix);
     let mut hollow_tails = std::collections::HashSet::new();
     let mut active: Vec<usize> = Vec::new();
     for v in verts {
@@ -677,7 +721,7 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Vec
                     !straight_from_same_input && on.get(pc.line).is_some_and(|line| line.len() == 2)
                 });
                 let shared_curves = part.is_some() && curved >= 4;
-                if shared_curves && !forward_projection {
+                if shared_curves && shared_projection.is_none() {
                     let whole_cubic = part.is_some_and(|(p, _)| curve_steps.get(p.curve) == Some(&1));
                     if shared_ellipse.is_none() || !whole_cubic {
                         return Err(bad());
@@ -690,7 +734,7 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Vec
                     points: [out(pc.va), out(pc.vb)],
                     direction: lines.get(pc.line).ok_or_else(bad)?.d(),
                     part,
-                    coalesce_curves: shared_curves && forward_projection,
+                    projection: shared_projection.filter(|_| shared_curves),
                 });
             }
             if left != right {
