@@ -457,32 +457,30 @@ def mirrors : List Mirror := [
 private def settledAt (y : Int) (edges : List Edge) : List Edge :=
   edges.filterMap (edgeAtRow y)
 
-private def readyNow (y : Int) (e : Edge) : Bool := decide (e.start ≤ y)
+private abbrev readyNow (y : Int) (e : Edge) : Bool := decide (e.start ≤ y)
 
-private theorem pending_partitions (y : Int) (pending : List Edge)
-    (ordered : pending.Pairwise (fun a b => a.start ≤ b.start)) :
-    pending.takeWhile (readyNow y) = pending.filter (readyNow y) ∧
-      pending.dropWhile (readyNow y) = pending.filter (fun e => !readyNow y e) := by
-  induction pending with
+private theorem sorted_threshold_partition (key : Edge → Int) (x : Int) (edges : List Edge)
+    (ordered : edges.Pairwise (fun a b => key a ≤ key b)) :
+    edges.takeWhile (fun e => decide (key e ≤ x)) = edges.filter (fun e => decide (key e ≤ x)) ∧
+      edges.dropWhile (fun e => decide (key e ≤ x)) = edges.filter (fun e => !decide (key e ≤ x)) := by
+  induction edges with
   | nil => exact ⟨rfl, rfl⟩
   | cons head tail ih =>
-    obtain ⟨headBefore, tailOrder⟩ := List.pairwise_cons.mp ordered
-    by_cases ready : head.start ≤ y
-    · obtain ⟨starts, stops⟩ := ih tailOrder
-      simpa [readyNow, ready] using And.intro starts stops
-    · have none : ∀ e ∈ tail, ¬ e.start ≤ y := by
-        intro e member
-        have before := headBefore e member
+    obtain ⟨first, tailOrder⟩ := List.pairwise_cons.mp ordered
+    by_cases before : key head ≤ x
+    · simpa [before] using ih tailOrder
+    · have later (e : Edge) (mem : e ∈ tail) : ¬key e ≤ x := by
+        have follows := first e mem
         omega
-      have empty : tail.filter (readyNow y) = [] := by
+      have noLeft : tail.filter (fun e => decide (key e ≤ x)) = [] := by
         apply List.filter_eq_nil_iff.mpr
         intro e member
-        simp [readyNow, none e member]
-      have all : tail.filter (fun e => !readyNow y e) = tail := by
+        simp [later e member]
+      have allRight : tail.filter (fun e => !decide (key e ≤ x)) = tail := by
         apply List.filter_eq_self.mpr
         intro e member
-        simp [readyNow, none e member]
-      simpa [readyNow, ready] using And.intro empty all.symm
+        simp [later e member]
+      simpa [before] using And.intro noLeft allRight.symm
 
 private theorem settled_is_ready (edges : List Edge) (y : Int) :
     (edges.filter (readyNow y)).filterMap (edgeAtRow y) = settledAt y edges := by
@@ -495,7 +493,7 @@ private theorem activate_from_pending (y : Int) (pending : List Edge)
     (ordered : pending.Pairwise (fun a b => a.start ≤ b.start)) :
     ((pending.takeWhile (readyNow y)).filter (·.stop > y)).map (fun e => e.skip (y - e.start)) =
       settledAt y pending := by
-  rw [(pending_partitions y pending ordered).1, ← settled_is_ready pending y]
+  rw [(sorted_threshold_partition (·.start) y pending ordered).1, ← settled_is_ready pending y]
   simp only [← List.filterMap_eq_map', List.filterMap_filter]
   apply filtermap_pointwise
   intro e _
@@ -573,7 +571,7 @@ private theorem pending_after_drop (edges pending : List Edge) (y : Int)
     (before : pending.Perm (edges.filter fun e => !(readyNow (y - 1) e))) :
     (pending.dropWhile (readyNow y)).Pairwise (fun a b => a.start ≤ b.start) ∧
       (pending.dropWhile (readyNow y)).Perm (edges.filter fun e => !(readyNow y e)) := by
-  rw [(pending_partitions y pending ordered).2]
+  rw [(sorted_threshold_partition (·.start) y pending ordered).2]
   refine ⟨ordered.filter _, (before.filter _).trans ?_⟩
   rw [List.filter_filter]
   have test : (fun e : Edge => !readyNow y e && !readyNow (y - 1) e) =
@@ -617,7 +615,7 @@ private theorem prepare_first_matches_skip (edges : List Edge) (y : Int)
   dsimp only
   have source := sort_edges_order_content (·.start) edges
   have thisRow := first_row_matches_skip edges y
-  have drop := (pending_partitions y _ source.1).2
+  have drop := (sorted_threshold_partition (·.start) y _ source.1).2
   rw [drop]
   exact ⟨thisRow, source.1.filter _, source.2.filter _,
     carry_ready_matches_skip edges _ y valid thisRow⟩
@@ -963,12 +961,12 @@ private theorem aliased_direct_scan_pixel (w r x : Nat) (edges : List Edge) (las
           · exact Or.inl (Or.inr ⟨atRow, covered⟩)
           · exact Or.inr ⟨by omega, by omega, beforeLast, covered⟩
 
-private theorem row_spans_require_active_edge (edges : List Edge) (row col : Int)
-    (covered : covers (alternateRowSpans edges row) col) :
+private theorem row_spans_require_active_edge (winding : Bool) (edges : List Edge) (row col : Int)
+    (covered : covers (spans winding (sortBy (·.x) (settledAt row edges))) col) :
     ∃ e ∈ edges, e.start ≤ row ∧ row < e.stop := by
   cases present : settledAt row edges with
   | nil =>
-    simp [alternateRowSpans, present, sortBy, spans, spans.pairs, covers] at covered
+    cases winding <;> simp [present, sortBy, spans, spans.pairs, covers] at covered
   | cons current rest =>
     have member : current ∈ settledAt row edges := by simp [present]
     obtain ⟨e, source, activation⟩ := List.mem_filterMap.mp member
@@ -1013,7 +1011,7 @@ theorem alternate_rasterize_pixel_iff (paths : List (List (Int × Int))) (w h ro
   | none =>
     simp only [startClear, ne_eq, not_true_eq_false, false_iff]
     intro covered
-    obtain ⟨e, member, _⟩ := row_spans_require_active_edge edges row col covered
+    obtain ⟨e, member, _⟩ := row_spans_require_active_edge false edges row col covered
     have edgeStart : e.start ∈ edges.map (fun e : Edge => e.start) := List.mem_map.mpr ⟨e, member, rfl⟩
     rw [List.min?_eq_none_iff.mp minimum] at edgeStart
     contradiction
@@ -1026,12 +1024,353 @@ theorem alternate_rasterize_pixel_iff (paths : List (List (Int × Int))) (w h ro
     rw [aliased_direct_scan_pixel w row col edges last initial fuel buffer yNonnegative inWidth inBuffer]
     simp only [startClear, ne_eq, not_true_eq_false, false_or]
     refine ⟨fun reached => reached.2.2.2, fun covered => ?_⟩
-    obtain ⟨e, member, activeStart, activeStop⟩ := row_spans_require_active_edge edges row col covered
+    obtain ⟨e, member, activeStart, activeStop⟩ := row_spans_require_active_edge false edges row col covered
     have begins : first ≤ e.start :=
       (List.min?_eq_some_iff.mp minimum).2 _ (List.mem_map.mpr ⟨e, member, rfl⟩)
     have startRow : initial ≤ (row : Int) := by dsimp [initial]; omega
     have endRow : (row : Int) < last := by
       have endMem : e.stop ∈ edges.map (fun e : Edge => e.stop) := List.mem_map.mpr ⟨e, member, rfl⟩
+      cases maximum : (edges.map (fun e : Edge => e.stop)).max? with
+      | none =>
+        rw [List.max?_eq_none_iff.mp maximum] at endMem
+        contradiction
+      | some final =>
+        have ends : e.stop ≤ final := (List.max?_eq_some_iff.mp maximum).2 _ endMem
+        dsimp [last]
+        rw [maximum]
+        simp only [Option.getD_some]
+        omega
+    have withinFuel : (row : Int) < initial + (fuel : Int) := by dsimp [fuel]; omega
+    exact ⟨startRow, withinFuel, endRow, covered⟩
+private abbrev WindingState := Int × Int × List (Int × Int)
+
+private def windingStep (state : WindingState) (edge : Edge) : WindingState :=
+  let (before, start, drawn) := state
+  let after := before + edge.wind
+  if before = 0 ∧ after ≠ 0 then (after, edge.x, drawn)
+  else if before ≠ 0 ∧ after = 0 ∧ edge.x > start then (after, start, drawn ++ [(start, edge.x)])
+  else (after, start, drawn)
+
+private theorem spans_cover_append (left right : List (Int × Int)) (x : Int) :
+    covers (left ++ right) x ↔ covers left x ∨ covers right x := by
+  constructor
+  · rintro ⟨span, mem, h⟩
+    rcases List.mem_append.mp mem with a | b
+    · exact Or.inl ⟨span, a, h⟩
+    · exact Or.inr ⟨span, b, h⟩
+  · rintro (⟨span, mem, h⟩ | ⟨span, mem, h⟩)
+    · exact ⟨span, List.mem_append_left _ mem, h⟩
+    · exact ⟨span, List.mem_append_right _ mem, h⟩
+
+private theorem spans_cover_one (start finish x : Int) :
+    covers [(start, finish)] x ↔ start ≤ x ∧ x < finish := by
+  simp [covers]
+
+private theorem step_sum (state : WindingState) (edge : Edge) :
+    (windingStep state edge).1 = state.1 + edge.wind := by
+  rcases state with ⟨sum, start, intervals⟩
+  simp only [windingStep]
+  split <;> first | rfl | (split <;> rfl)
+
+private theorem fold_sum_winding (edges : List Edge) (state : WindingState) :
+    (edges.foldl windingStep state).1 = state.1 + (edges.map (·.wind)).sum := by
+  induction edges generalizing state with
+  | nil => simp
+  | cons edge rest ih =>
+    simp only [List.foldl_cons, ih, step_sum, List.map_cons, List.sum_cons]
+    omega
+
+private theorem left_step_winding (edge : Edge) (state : WindingState) (x : Int)
+    (left : edge.x ≤ x) (opened : state.1 ≠ 0 → state.2.1 ≤ x) :
+    (covers (windingStep state edge).2.2 x ↔ covers state.2.2 x) ∧
+      ((windingStep state edge).1 ≠ 0 → (windingStep state edge).2.1 ≤ x) := by
+  rcases state with ⟨sum, start, intervals⟩
+  simp only [windingStep]
+  split
+  · exact ⟨Iff.rfl, fun _ => left⟩
+  · rename_i noOpen
+    split
+    · rename_i closes
+      simp only [spans_cover_append, spans_cover_one]
+      refine ⟨⟨?_, Or.inl⟩, ?_⟩
+      · intro h
+        rcases h with prior | ⟨_, after⟩
+        · exact prior
+        · omega
+      · exact fun nonzero => (nonzero closes.2.1).elim
+    · refine ⟨Iff.rfl, ?_⟩
+      intro nonzero
+      apply opened
+      intro sumZero
+      exact noOpen ⟨sumZero, nonzero⟩
+
+private def spanOpenAt (x : Int) (state : WindingState) : Prop :=
+  covers state.2.2 x ∨ (state.1 ≠ 0 ∧ state.2.1 ≤ x)
+
+private theorem right_step_winding (edge : Edge) (state : WindingState) (x : Int)
+    (right : x < edge.x) : spanOpenAt x (windingStep state edge) ↔ spanOpenAt x state := by
+  rcases state with ⟨sum, start, intervals⟩
+  unfold spanOpenAt
+  simp only [windingStep]
+  split
+  · rename_i opened
+    have no : ¬edge.x ≤ x := by omega
+    simp [opened.1, no]
+  · rename_i noOpen
+    split
+    · rename_i closed
+      simp [spans_cover_append, spans_cover_one, closed.1, closed.2.1, right]
+    · rename_i noClose
+      constructor
+      · intro openNow
+        rcases openNow with drawn | ⟨new, startLo⟩
+        · exact Or.inl drawn
+        · have old : sum ≠ 0 := fun zero => noOpen ⟨zero, new⟩
+          exact Or.inr ⟨old, startLo⟩
+      · intro openBefore
+        rcases openBefore with drawn | ⟨old, startLo⟩
+        · exact Or.inl drawn
+        · have new : sum + edge.wind ≠ 0 := fun zero => noClose ⟨old, zero, by omega⟩
+          exact Or.inr ⟨new, startLo⟩
+
+private theorem fold_winding_left (leftEdges : List Edge) (state : WindingState) (x : Int)
+    (left : ∀ e ∈ leftEdges, e.x ≤ x) (opened : state.1 ≠ 0 → state.2.1 ≤ x) :
+    (covers (leftEdges.foldl windingStep state).2.2 x ↔ covers state.2.2 x) ∧
+      ((leftEdges.foldl windingStep state).1 ≠ 0 → (leftEdges.foldl windingStep state).2.1 ≤ x) := by
+  induction leftEdges generalizing state with
+  | nil => exact ⟨Iff.rfl, opened⟩
+  | cons head tail ih =>
+    have step := left_step_winding head state x (left head (by simp)) opened
+    have later := ih _ (fun e mem => left e (List.mem_cons_of_mem _ mem)) step.2
+    exact ⟨later.1.trans step.1, later.2⟩
+
+private theorem fold_winding_right (suffix : List Edge) (state : WindingState) (x : Int)
+    (right : ∀ e ∈ suffix, x < e.x) :
+    spanOpenAt x (suffix.foldl windingStep state) ↔ spanOpenAt x state := by
+  induction suffix generalizing state with
+  | nil => exact Iff.rfl
+  | cons head tail ih =>
+    have step := right_step_winding head state x (right head (by simp))
+    exact (ih _ (fun e mem => right e (List.mem_cons_of_mem _ mem))).trans step
+
+private theorem sum_of_permuted_weights (key : Edge → Int) (a b : List Edge) (perm : a.Perm b) :
+    (a.map key).sum = (b.map key).sum := by
+  induction perm with
+  | nil => rfl
+  | cons e _ ih => simp [ih]
+  | swap a b rest =>
+    simp only [List.map_cons, List.sum_cons]
+    omega
+  | trans _ _ ih₁ ih₂ => exact ih₁.trans ih₂
+
+private theorem winding_spans_of_sorted_row (edges : List Edge) (x : Int)
+    (ordered : edges.Pairwise (fun a b => a.x ≤ b.x)) (balanced : (edges.map (·.wind)).sum = 0) :
+    covers (spans true edges) x ↔ ((edges.filter (fun e => decide (e.x ≤ x))).map (·.wind)).sum ≠ 0 := by
+  let left := edges.takeWhile (fun e => decide (e.x ≤ x))
+  let right := edges.dropWhile (fun e => decide (e.x ≤ x))
+  let initial : WindingState := (0, 0, [])
+  let between := left.foldl windingStep initial
+  have partition := sorted_threshold_partition (·.x) x edges ordered
+  have before : ∀ e ∈ left, e.x ≤ x := by
+    intro e mem
+    have filtered : e ∈ edges.filter (fun e => decide (e.x ≤ x)) := partition.1 ▸ mem
+    exact of_decide_eq_true (List.mem_filter.mp filtered).2
+  have after : ∀ e ∈ right, x < e.x := by
+    intro e mem
+    have filtered : e ∈ edges.filter (fun e => !decide (e.x ≤ x)) := partition.2 ▸ mem
+    have greater := (List.mem_filter.mp filtered).2
+    simpa using greater
+  have join : left ++ right = edges := List.takeWhile_append_dropWhile
+  have emptyStart : initial.1 ≠ 0 → initial.2.1 ≤ x := fun openNow => (openNow rfl).elim
+  have leftState := fold_winding_left left initial x before emptyStart
+  have rightState := fold_winding_right right between x after
+  have shut : (right.foldl windingStep between).1 = 0 := by
+    change (right.foldl windingStep (left.foldl windingStep initial)).1 = _
+    rw [← List.foldl_append, join, fold_sum_winding, balanced]
+    rfl
+  have absent : ¬covers between.2.2 x := by
+    intro h
+    have earlier := leftState.1.mp h
+    simp [initial, covers] at earlier
+  have opens : spanOpenAt x between ↔ between.1 ≠ 0 := by
+    refine ⟨?_, ?_⟩
+    · rintro (h | h)
+      · exact (absent h).elim
+      · exact h.1
+    · intro active
+      exact Or.inr ⟨active, leftState.2 active⟩
+  change covers (edges.foldl windingStep initial).2.2 x ↔ _
+  conv => lhs; rw [← join, List.foldl_append]
+  have finalCover : covers (right.foldl windingStep between).2.2 x ↔ between.1 ≠ 0 := by
+    have law := rightState.trans opens
+    simpa [spanOpenAt, shut] using law
+  rw [finalCover]
+  change (left.foldl windingStep initial).1 ≠ 0 ↔ _
+  rw [fold_sum_winding, show initial.1 = 0 from rfl, Int.zero_add]
+  have leftEq : left = edges.filter (fun e => decide (e.x ≤ x)) := partition.1
+  simp only [leftEq]
+
+/-- The actual Winding span builder fills precisely the columns where the
+prefix of signed crossings is nonzero on a closed row. -/
+theorem winding_sorted_span_prefix (edges : List Edge) (x : Int)
+    (balanced : (edges.map (·.wind)).sum = 0) :
+    covers (spans true (sortBy (·.x) edges)) x ↔
+      ((edges.filter (fun e => decide (e.x ≤ x))).map (·.wind)).sum ≠ 0 := by
+  have order := sort_edges_order_content (·.x) edges
+  have all := sum_of_permuted_weights (·.wind) _ _ order.2
+  have signed := sum_of_permuted_weights (·.wind) _ _
+    (order.2.filter (fun e => decide (e.x ≤ x)))
+  rw [winding_spans_of_sorted_row _ x order.1 (all.trans balanced), signed]
+
+private def scanReady (edges pending active : List Edge) (y : Int) : Prop :=
+  (pending = sortBy (·.start) edges ∧ active = []) ∨
+    (pending.Pairwise (fun a b => a.start ≤ b.start) ∧
+      pending.Perm (edges.filter fun e => !readyNow (y - 1) e) ∧
+      active.Perm (settledAt y (edges.filter (readyNow (y - 1)))))
+
+private theorem prepare_ready_winding (edges pending active : List Edge) (y : Int)
+    (valid : ∀ e ∈ edges, validDdaEdge e) (ready : scanReady edges pending active y) :
+    let prepared := readyForRow y pending active
+    let carried := carryToNextRow y prepared
+    let later := pending.dropWhile (readyNow y)
+    prepared.Perm (settledAt y edges) ∧ scanReady edges later carried (y + 1) := by
+  have step := match ready with
+    | .inl ⟨hp, ha⟩ => by
+      subst pending active
+      exact prepare_first_matches_skip edges y valid
+    | .inr ⟨ordered, due, running⟩ =>
+      prepare_incremental_matches_skip edges pending active y valid ordered due running
+  dsimp only at step ⊢
+  obtain ⟨current, laterOrder, due, carried⟩ := step
+  refine ⟨current, Or.inr ⟨laterOrder, ?_, ?_⟩⟩
+  · simpa only [show (y + 1) - 1 = y by omega] using due
+  · simpa only [show (y + 1) - 1 = y by omega] using carried
+
+private def windingRowSpans (edges : List Edge) (y : Int) : List (Int × Int) :=
+  spans true (sortBy (·.x) (settledAt y edges))
+
+private theorem winding_coverage_permuted_active (edges pending active : List Edge) (y x : Int)
+    (balanced : ((settledAt y edges).map (·.wind)).sum = 0)
+    (current : (readyForRow y pending active).Perm (settledAt y edges)) :
+    covers (spans true (readyForRow y pending active)) x ↔ covers (windingRowSpans edges y) x := by
+  have sorted : (readyForRow y pending active).Pairwise (fun a b => a.x ≤ b.x) :=
+    (sort_edges_order_content (·.x) _).1
+  have total := (sum_of_permuted_weights (·.wind) _ _ current).trans balanced
+  have through := sum_of_permuted_weights (·.wind) _ _ (current.filter fun e => decide (e.x ≤ x))
+  unfold windingRowSpans
+  rw [winding_spans_of_sorted_row _ _ sorted total, winding_sorted_span_prefix _ _ balanced, through]
+
+private theorem aliased_winding_scan_pixel (w r x : Nat) (edges : List Edge) (last y : Int)
+    (fuel : Nat) (pending active : List Edge) (buffer : Array Nat)
+    (valid : ∀ e ∈ edges, validDdaEdge e) (balanced : ∀ y', ((settledAt y' edges).map (·.wind)).sum = 0)
+    (ready : scanReady edges pending active y)
+    (nonnegative : 0 ≤ y) (inWidth : x < w) (inBuffer : r * w + x < buffer.size) :
+    ((rasterize.scan true w 1 1 w last fuel y pending active buffer)[r * w + x]?).getD 0 ≠ 0 ↔
+      (buffer[r * w + x]?).getD 0 ≠ 0 ∨
+        (y ≤ (r : Int) ∧ (r : Int) < y + fuel ∧ (r : Int) < last ∧
+          covers (windingRowSpans edges r) x) := by
+  induction fuel generalizing y pending active buffer with
+  | zero =>
+    simp [rasterize.scan]
+    omega
+  | succ fuel ih =>
+    let prepared := readyForRow y pending active
+    let intervals := spans true prepared
+    let later := pending.dropWhile (readyNow y)
+    let carried := carryToNextRow y prepared
+    let next := writeSpans w 1 1 w y intervals buffer
+    change (((if y ≥ last then buffer else rasterize.scan true w 1 1 w last fuel
+      (y + 1) later carried next)[r * w + x]?).getD 0 ≠ 0) ↔ _
+    by_cases outside : y ≥ last
+    · rw [ite_eq_left outside]
+      exact ⟨Or.inl, fun h => h.elim id (fun reaches => (by omega : False).elim)⟩
+    · rw [ite_eq_right outside]
+      have preparedRows := prepare_ready_winding edges pending active y valid ready
+      have nextHasTarget : r * w + x < next.size := by
+        rw [show next.size = buffer.size from write_spans_size w 1 1 w y intervals buffer]
+        exact inBuffer
+      rw [ih (y + 1) later carried next preparedRows.2 (by omega) nextHasTarget]
+      have changed := write_spans_count_indices w 1 1 w y intervals buffer (r * w + x) inBuffer
+      change (next[r * w + x]?).getD 0 = _ at changed
+      rw [changed]
+      have wasPainted :
+          (buffer[r * w + x]?).getD 0 + (rowWriteIndices w 1 1 w y intervals).count (r * w + x) ≠ 0 ↔
+            (buffer[r * w + x]?).getD 0 ≠ 0 ∨
+              0 < (rowWriteIndices w 1 1 w y intervals).count (r * w + x) := by omega
+      rw [wasPainted, List.count_pos_iff, aliased_row_writes w r x y intervals nonnegative inWidth]
+      have spans := winding_coverage_permuted_active edges pending active y x (balanced y) preparedRows.1
+      have hitHere : (y = (r : Int) ∧ covers intervals x) ↔
+          (y = (r : Int) ∧ covers (windingRowSpans edges r) x) := by
+        constructor
+        · rintro ⟨eq, hit⟩
+          exact ⟨eq, eq ▸ spans.mp hit⟩
+        · rintro ⟨eq, hit⟩
+          exact ⟨eq, spans.mpr (eq.symm ▸ hit)⟩
+      rw [hitHere]
+      constructor
+      · rintro ((old | ⟨atRow, covered⟩) | ⟨lower, upper, beforeLast, covered⟩)
+        · exact Or.inl old
+        · exact Or.inr ⟨by omega, by omega, by omega, covered⟩
+        · exact Or.inr ⟨by omega, by omega, beforeLast, covered⟩
+      · rintro (old | ⟨lower, upper, beforeLast, covered⟩)
+        · exact Or.inl (Or.inl old)
+        · by_cases atRow : y = (r : Int)
+          · exact Or.inl (Or.inr ⟨atRow, covered⟩)
+          · exact Or.inr ⟨by omega, by omega, beforeLast, covered⟩
+set_option maxHeartbeats 1200000 in
+/-- The incremental aliased Winding rasterizer covers exactly the nonzero
+signed prefixes when every row of the contour has balanced winding. -/
+theorem winding_rasterize_pixel_iff (paths : List (List (Int × Int))) (w h row col : Nat)
+    (balanced : ∀ y : Int,
+      ((((paths.flatMap (contourEdges gridPoint)).filterMap (edgeAtRow y))).map (·.wind)).sum = 0)
+    (inWidth : col < w) (inHeight : row < h) :
+    ((rasterize (paths.map (·.map gridPoint)) true none w h)[row * w + col]?).getD 0 ≠ 0 ↔
+      covers (spans true (sortBy (·.x)
+        ((paths.flatMap (contourEdges gridPoint)).filterMap (edgeAtRow row)))) col := by
+  let edges := paths.flatMap (contourEdges gridPoint)
+  let buffer : Array Nat := Array.replicate (w * h) 0
+  have indexBound : row * w + col < w * h := pixel_index_in_buffer w h row col inWidth inHeight
+  have inBuffer : row * w + col < buffer.size := by simpa [buffer] using indexBound
+  have startClear : (buffer[row * w + col]?).getD 0 = 0 := by simp [buffer, indexBound]
+  have mapped : (paths.map (·.map gridPoint)).flatMap (contourEdges id) = edges := by
+    rw [List.flatMap_map]
+    exact congrArg (fun f => paths.flatMap f) (funext grid_contour_edges_map)
+  unfold rasterize
+  dsimp only
+  rw [show (paths.map (·.map gridPoint)).flatMap (contourEdges (fun p => p)) = edges from mapped]
+  simp only [Int.natCast_one, Int.mul_one]
+  change (((match (edges.map (fun e : Edge => e.start)).min? with
+    | none => buffer
+    | some first =>
+      let initial := max first 0
+      let last := min ((edges.map (fun e : Edge => e.stop)).max?.getD initial) (h : Int)
+      rasterize.scan true w 1 1 w last ((last - initial).toNat + 1) initial (sortBy (·.start) edges) [] buffer
+    )[row * w + col]?).getD 0 ≠ 0) ↔ covers (windingRowSpans edges row) col
+  cases minimum : (edges.map (fun e : Edge => e.start)).min? with
+  | none =>
+    simp only [startClear, ne_eq, not_true_eq_false, false_iff]
+    intro covered
+    obtain ⟨e, member, _⟩ := row_spans_require_active_edge true edges row col covered
+    have edgeStart : e.start ∈ edges.map (·.start) := List.mem_map.mpr ⟨e, member, rfl⟩
+    rw [List.min?_eq_none_iff.mp minimum] at edgeStart
+    contradiction
+  | some first =>
+    let initial := max first 0
+    let last := min ((edges.map (fun e : Edge => e.stop)).max?.getD initial) (h : Int)
+    let fuel := (last - initial).toNat + 1
+    let pending := sortBy (·.start) edges
+    change ((rasterize.scan true w 1 1 w last fuel initial pending [] buffer)[row * w + col]?).getD 0 ≠ 0 ↔ _
+    have nonnegative : 0 ≤ initial := Int.le_max_right _ _
+    rw [aliased_winding_scan_pixel w row col edges last initial fuel pending [] buffer
+      (grid_path_edges_valid paths) balanced (Or.inl ⟨rfl, rfl⟩) nonnegative inWidth inBuffer]
+    simp only [startClear, ne_eq, not_true_eq_false, false_or]
+    refine ⟨fun reached => reached.2.2.2, fun covered => ?_⟩
+    obtain ⟨e, member, activeStart, activeStop⟩ := row_spans_require_active_edge true edges row col covered
+    have begins : first ≤ e.start :=
+      (List.min?_eq_some_iff.mp minimum).2 _ (List.mem_map.mpr ⟨e, member, rfl⟩)
+    have startRow : initial ≤ (row : Int) := by dsimp [initial]; omega
+    have endRow : (row : Int) < last := by
+      have endMem : e.stop ∈ edges.map (·.stop) := List.mem_map.mpr ⟨e, member, rfl⟩
       cases maximum : (edges.map (fun e : Edge => e.stop)).max? with
       | none =>
         rw [List.max?_eq_none_iff.mp maximum] at endMem

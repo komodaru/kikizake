@@ -1785,4 +1785,215 @@ theorem inset_region_alternate_rasterize_pixels (own whole : Mask) :
   refine ⟨paths, found, ?_⟩
   intro w h row col xInside yInside
   exact (Raster.alternate_rasterize_pixel_iff paths w h row col xInside yInside).trans (spans col row)
+private theorem grid_crossing_sign_total (paths : List (List Cell)) (row : Int) :
+    (((activeGridEdges paths row).map (·.wind))).sum = 0 := by
+  have winds := congrArg (List.map Prod.snd) (active_grid_edges_crossings paths row)
+  simp only [List.map_map, Function.comp_def] at winds
+  rw [winds]
+  clear winds
+  induction paths with
+  | nil => rfl
+  | cons path tail ih =>
+    simp only [List.flatMap_cons, List.map_append, List.sum_append, contour_crossings_total, ih, Int.zero_add]
+
+/-- Sum the signed crossings at and to the left of a pixel column. -/
+def signedThrough (events : List (Int × Int)) (x : Int) : Int :=
+  ((events.filter fun e => decide (e.1 ≤ x)).map Prod.snd).sum
+
+private theorem signed_at_column (events : List (Int × Int)) (x : Int)
+    (signs : ∀ e ∈ events, e.2 = 1 ∨ e.2 = -1) :
+    (((events.filter fun e => e.1 == x).map Prod.snd)).sum = crossingWinding events x := by
+  induction events with
+  | nil => rfl
+  | cons head rest ih =>
+    rcases head with ⟨col, wind⟩
+    have later := ih (fun e mem => signs e (List.mem_cons_of_mem _ mem))
+    have unit := signs (col, wind) (by simp)
+    rcases unit with sign | sign <;> change wind = _ at sign <;> subst wind
+    all_goals
+      by_cases same : col = x
+      · subst col
+        simp [later, crossingWinding, Int.natCast_add] <;> omega
+      · simp [later, crossingWinding, same]
+
+private theorem signed_through_next (events : List (Int × Int)) (x : Int) :
+    signedThrough events x = signedThrough events (x - 1) +
+      ((events.filter fun e => e.1 == x).map Prod.snd).sum := by
+  induction events with
+  | nil => rfl
+  | cons e rest ih =>
+    rcases e with ⟨col, wind⟩
+    by_cases same : col = x
+    · subst col
+      have before : ¬x ≤ x - 1 := by omega
+      unfold signedThrough at ih ⊢
+      simp [before, ih, Int.add_left_comm]
+    · by_cases before : col ≤ x - 1
+      · have inside : col ≤ x := by omega
+        unfold signedThrough at ih ⊢
+        simp [inside, before, same, ih, Int.add_assoc]
+      · have outside : ¬col ≤ x := by omega
+        simpa [signedThrough, before, same, outside] using ih
+
+private theorem signed_prefix_from_left (events : List (Int × Int)) (start : Int)
+    (before : ∀ e ∈ events, start ≤ e.1)
+    (signs : ∀ e ∈ events, e.2 = 1 ∨ e.2 = -1) (n : Nat) :
+    ((List.range n).foldl (fun acc (i : Nat) => acc + crossingWinding events (start + i)) 0) =
+      signedThrough events (start + n - 1) := by
+  induction n with
+  | zero =>
+    have clear : (events.filter fun e => decide (e.1 ≤ start - 1)) = [] := by
+      apply List.filter_eq_nil_iff.mpr
+      intro e member
+      have left := before e member
+      have after : ¬e.1 ≤ start - 1 := by omega
+      simp [after]
+    simp [signedThrough, clear]
+  | succ k ih =>
+    have last : start + (↑(k + 1) : Int) - 1 = start + k := by omega
+    rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ih, last]
+    rw [signed_through_next events (start + k), signed_at_column events (start + k) signs]
+
+private theorem winding_number_equals_signed_prefix (paths : List (List Cell)) (start row : Int)
+    (n : Nat) (before : ∀ e ∈ paths.flatMap (contourCrossings row), start ≤ e.1) :
+    windingNumber paths start row n =
+      signedThrough (paths.flatMap (contourCrossings row)) (start + n) := by
+  let events := paths.flatMap (contourCrossings row)
+  have signs (e : Int × Int) (member : e ∈ events) : e.2 = 1 ∨ e.2 = -1 := by
+    obtain ⟨path, _, through⟩ := List.mem_flatMap.mp member
+    exact contour_crossing_signs row path e through
+  unfold windingNumber
+  have counted := signed_prefix_from_left events start before signs (n + 1)
+  have last : start + (↑(n + 1) : Int) - 1 = start + n := by omega
+  rw [last] at counted
+  change _ = _ at counted
+  exact counted
+
+private theorem signed_through_grid_edges (paths : List (List Cell)) (row x : Int) :
+    signedThrough (paths.flatMap (contourCrossings row)) x =
+      (((activeGridEdges paths row).filter fun e => decide (e.x ≤ x)).map (·.wind)).sum := by
+  unfold signedThrough
+  rw [← active_grid_edges_crossings paths row, List.filter_map, List.map_map]
+  rfl
+
+private theorem winding_number_equals_positioned_prefix (paths : List (List Cell)) (start row : Int)
+    (n : Nat) (before : ∀ e ∈ paths.flatMap (contourCrossings row), start ≤ e.1) :
+    windingNumber paths start row n =
+      (((activeGridEdges paths row).filter fun e => decide (e.x ≤ start + n)).map (·.wind)).sum := by
+  rw [winding_number_equals_signed_prefix paths start row n before, signed_through_grid_edges]
+
+private theorem winding_grid_pixel_prefix (paths : List (List Cell)) (w h row col : Nat)
+    (inWidth : col < w) (inHeight : row < h) :
+    ((Raster.rasterize (paths.map (·.map Raster.gridPoint)) true none w h)[row * w + col]?).getD 0 ≠ 0 ↔
+      (((activeGridEdges paths row).filter fun e => decide (e.x ≤ (col : Int))).map (·.wind)).sum ≠ 0 := by
+  have balance (y : Int) :
+      ((((paths.flatMap (Raster.contourEdges Raster.gridPoint)).filterMap (Raster.edgeAtRow y))).map (·.wind)).sum = 0 :=
+    grid_crossing_sign_total paths y
+  exact (Raster.winding_rasterize_pixel_iff paths w h row col balance inWidth inHeight).trans
+    (Raster.winding_sorted_span_prefix _ (col : Int) (grid_crossing_sign_total paths row))
+
+/-- The actual aliased Winding buffer keeps every intersection pixel. Other
+pixels are covered exactly when their signed crossing prefix is nonzero. -/
+theorem inset_region_winding_rasterize_pixels (own whole : Mask) :
+    ∃ paths, insetRegion own whole = some paths ∧
+      ∀ (w h row col : Nat), col < w → row < h →
+        let buffer := Raster.rasterize (paths.map (·.map Raster.gridPoint)) true none w h
+        let covered := (buffer[row * w + col]?).getD 0 ≠ 0
+        (covered ↔ signedThrough (paths.flatMap (contourCrossings row)) col ≠ 0) ∧
+          (own.has (col, row) = true → whole.has (col, row) = true → covered) := by
+  obtain ⟨paths, found, keeps⟩ := inset_winding_keeps_covered_pixels own whole
+  refine ⟨paths, found, ?_⟩
+  intro w h row col inWidth inHeight
+  dsimp only
+  have coverage := winding_grid_pixel_prefix paths w h row col inWidth inHeight
+  refine ⟨by simpa only [signed_through_grid_edges] using coverage, ?_⟩
+  intro ownHas wholeHas
+  apply coverage.mpr
+  let cols := contourColumnList row paths
+  let start := cols.foldl min (min (col : Int) own.origin.1)
+  obtain ⟨seed, all⟩ := minimum_lower_bounds cols (min (col : Int) own.origin.1)
+  have beforeCol : start ≤ (col : Int) := Int.le_trans seed (Int.min_le_left _ _)
+  have beforeMask : start ≤ own.origin.1 := Int.le_trans seed (Int.min_le_right _ _)
+  let n := ((col : Int) - start).toNat
+  have ends : start + (n : Int) = (col : Int) := by dsimp [n]; omega
+  have exterior : (start - 1, (row : Int)) ∉ intersection own whole := by
+    intro member
+    have present := (intersection_has_iff own whole _).mp member
+    have before : ¬own.origin.1 ≤ start - 1 := by omega
+    simp [Mask.has, before] at present
+  have atLeft (e : Int × Int) (mem : e ∈ paths.flatMap (contourCrossings row)) : start ≤ e.1 := by
+    apply all
+    have colMem : e.1 ∈ (paths.flatMap (contourCrossings row)).map Prod.fst :=
+      List.mem_map.mpr ⟨e, mem, rfl⟩
+    rw [List.map_flatMap] at colMem
+    exact colMem
+  have numbered := winding_number_equals_positioned_prefix paths start row n atLeft
+  rw [ends] at numbered
+  rw [← numbered]
+  exact keeps start row n exterior (by simpa only [ends] using ownHas) (by simpa only [ends] using wholeHas)
+
+/-- On the traced branch, the Winding byte is nonzero exactly when the original
+pixel indicator minus twice the reversed outer contours' contribution is nonzero. -/
+theorem traced_inset_winding_rasterize_correction (own whole : Mask) (first : Cell) (rest : List Cell)
+    (cells : intersection own whole = first :: rest)
+    (notRectangle : rectangleArea (scanBounds first rest) ≠ ((first :: rest).length : Int)) :
+    ∃ raw, loops (boundary (intersection own whole)).length (boundary (intersection own whole)) = some raw ∧
+      insetRegion own whole = some (finishContours raw) ∧
+      ∀ (w h row col : Nat), col < w → row < h →
+        let split := raw.flatMap fun path => splitTouchingHoles path.length path
+        let ordered := split.foldl (fun acc p => insertByTopLeft p acc) []
+        let reversed := reversedOuters ordered (ordered.map contourBounds)
+        let buffer := Raster.rasterize ((finishContours raw).map (·.map Raster.gridPoint)) true none w h
+        ((buffer[row * w + col]?).getD 0 ≠ 0 ↔
+          (if own.has (col, row) && whole.has (col, row) then 1 else 0) -
+            2 * signedThrough (reversed.flatMap (contourCrossings row)) col ≠ 0) := by
+  obtain ⟨raw, traced, result, correction⟩ := traced_inset_winding_number own whole first rest cells notRectangle
+  refine ⟨raw, traced, result, ?_⟩
+  intro w h row col inWidth inHeight
+  dsimp only
+  let ordered := (raw.flatMap fun path => splitTouchingHoles path.length path).foldl
+    (fun acc p => insertByTopLeft p acc) []
+  let reversed := reversedOuters ordered (ordered.map contourBounds)
+  let final := finishContours raw
+  let columns := contourColumnList row final ++ contourColumnList row reversed
+  let start := columns.foldl min (min (col : Int) own.origin.1)
+  obtain ⟨seed, all⟩ := minimum_lower_bounds columns (min (col : Int) own.origin.1)
+  have beforeCol : start ≤ (col : Int) := Int.le_trans seed (Int.min_le_left _ _)
+  have beforeMask : start ≤ own.origin.1 := Int.le_trans seed (Int.min_le_right _ _)
+  have atLeft (paths : List (List Cell)) (included : ∀ x ∈ contourColumnList row paths, x ∈ columns)
+      (e : Int × Int) (mem : e ∈ paths.flatMap (contourCrossings row)) : start ≤ e.1 := by
+    apply all _ (included _ ?_)
+    have colMem : e.1 ∈ (paths.flatMap (contourCrossings row)).map Prod.fst :=
+      List.mem_map.mpr ⟨e, mem, rfl⟩
+    rw [List.map_flatMap] at colMem
+    exact colMem
+  let n := ((col : Int) - start).toNat
+  have target : start + (n : Int) = col := by dsimp [n]; omega
+  have exterior : (start - 1, (row : Int)) ∉ intersection own whole := by
+    intro member
+    have present := (intersection_has_iff own whole _).mp member
+    have before : ¬own.origin.1 ≤ start - 1 := by omega
+    simp [Mask.has, before] at present
+  have result := winding_grid_pixel_prefix final w h row col inWidth inHeight
+  have finalPrefix := winding_number_equals_positioned_prefix final start row n
+    (atLeft final fun x mem => List.mem_append_left _ mem)
+  have reversePrefix := winding_number_equals_signed_prefix reversed start row n
+    (atLeft reversed fun x mem => List.mem_append_right _ mem)
+  have difference := correction start row n exterior
+  change windingNumber final start row n = _ - 2 * windingNumber reversed start row n at difference
+  rw [target] at finalPrefix reversePrefix difference
+  rw [← finalPrefix, difference, reversePrefix] at result
+  exact result
+
+set_option maxHeartbeats 1200000 in
+/-- A component in the bounds of another component can acquire a Winding
+pixel in its hole while the Alternate buffer still leaves the hole clear. -/
+theorem overlapping_bounds_winding_center :
+    let own : Mask := ⟨(0, 0), 7, 7, 558594095792383⟩
+    let whole : Mask := ⟨(0, 0), 7, 7, 562949953421311⟩
+    (insetRegion own whole).map (fun paths =>
+      let figs := paths.map (·.map Raster.gridPoint)
+      ((Raster.rasterize figs false none 7 7)[24]?.getD 0,
+        (Raster.rasterize figs true none 7 7)[24]?.getD 0)) = some (0, 1) := by
+  decide +kernel
 end Kikizake.GdiPlus.InsetRoute
