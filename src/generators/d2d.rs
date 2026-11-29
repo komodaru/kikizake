@@ -1098,6 +1098,11 @@ d2ell 0 0 0 8 8
 d2xf 1 0 1 0 0 0 0 0
 d2outline 1
 end");
+    writeln!(s, "case outline-collapsed-shared-adaptive
+d2ell 0 0 0 8 8
+d2xf 1 0 1 0 0 0 0 0
+d2combine 1 1 union 0.125
+end");
     let mut fill = |name: &str, setup: &str| {
         for aa in ["aliased", "per"] {
             writeln!(s, "case nonfinite-fill-{name}-{aa}
@@ -1304,6 +1309,28 @@ d2path 0 alt {path}
 d2outline 0
 end");
     }
+    for (name, matrix) in [
+        ("vertical", "0 0 0 1 0 0"),
+        ("reflected", "-1 0 0 0 17 3"),
+        ("diagonal", "1 1 0 0 0 0"),
+    ] {
+        writeln!(s, "case hollow-ellipse-{name}
+d2ell 0 0 0 8 8
+d2xf 1 0 {matrix}
+d2outline 1
+end");
+    }
+    writeln!(s, "case hollow-ellipse-clipped
+d2ell 0 0 0 8 8
+d2xf 1 0 1 0 0 0 0 0
+d2rect 2 -4 -2 4 2
+d2combine 1 2 intersect
+end");
+    writeln!(s, "case hollow-ellipse-shared
+d2ell 0 0 0 8 8
+d2xf 1 0 1 0 0 0 0 0
+d2combine 1 1 union
+end");
     s
 }
 

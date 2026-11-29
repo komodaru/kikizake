@@ -533,6 +533,11 @@ d2ell 0 0 0 8 8
 d2xf 1 0 1 0 0 0 0 0
 d2outline 1
 end
+case outline-collapsed-shared-adaptive
+d2ell 0 0 0 8 8
+d2xf 1 0 1 0 0 0 0 0
+d2combine 1 1 union 0.125
+end
 case nonfinite-fill-rect-0-nan-aliased
 d2target 6 6
 d2aa aliased
