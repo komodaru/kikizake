@@ -2270,3 +2270,21 @@ d2xform 1 0 0 1 0 0
 d2fill 0 5 1 6 255 0 0 255
 d2read
 end
+case curve-diagonal-precision-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 -0.2 -1.5 4e18 0.23
+d2xform 1 1 0 1 0.25 0.5
+d2fillg 0 255 255 255 255
+d2read
+end
+case curve-diagonal-precision-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2ell 0 -0.2 -1.5 4e18 0.23
+d2xform 1 1 0 1 0.25 0.5
+d2fillg 0 255 255 255 255
+d2read
+end

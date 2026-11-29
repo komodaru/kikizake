@@ -151,3 +151,994 @@ d2xf 1 0 4000000 4000000 -4000000 4000000 -2000000 -2000000
 d2fillg 1 255 255 255 255
 d2read
 end
+case extreme-curve-0-wide-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 3 3 1e20 2
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-0-wide-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2ell 0 3 3 1e20 2
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-0-tall-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 3 3 2 1e20
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-0-tall-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2ell 0 3 3 2 1e20
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-0-both-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 3 3 1e20 1e20
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-0-both-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2ell 0 3 3 1e20 1e20
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-0-touching-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 1e20 3 1e20 2
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-0-touching-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2ell 0 1e20 3 1e20 2
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-0-transformed-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 0 3 2 2
+d2xform 1e20 0 0 1 3 0
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-0-transformed-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2ell 0 0 3 2 2
+d2xform 1e20 0 0 1 3 0
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-0-skewed-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 3 3 1e20 2
+d2xform 1 0.25 0 1 0 0
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-0-skewed-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2ell 0 3 3 1e20 2
+d2xform 1 0.25 0 1 0 0
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-0-rounded-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2rrect 0 -1e20 1 1e20 5 2 1
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-0-rounded-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2rrect 0 -1e20 1 1e20 5 2 1
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-0-half-width-radius-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2rrect 0 -1e20 1 1e20 5 1e20 2
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-0-half-width-radius-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2rrect 0 -1e20 1 1e20 5 1e20 2
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-1-wide-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 3 3 1e22 2
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-1-wide-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2ell 0 3 3 1e22 2
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-1-tall-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 3 3 2 1e22
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-1-tall-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2ell 0 3 3 2 1e22
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-1-both-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 3 3 1e22 1e22
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-1-both-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2ell 0 3 3 1e22 1e22
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-1-touching-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 1e22 3 1e22 2
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-1-touching-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2ell 0 1e22 3 1e22 2
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-1-transformed-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 0 3 2 2
+d2xform 1e22 0 0 1 3 0
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-1-transformed-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2ell 0 0 3 2 2
+d2xform 1e22 0 0 1 3 0
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-1-skewed-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 3 3 1e22 2
+d2xform 1 0.25 0 1 0 0
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-1-skewed-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2ell 0 3 3 1e22 2
+d2xform 1 0.25 0 1 0 0
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-1-rounded-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2rrect 0 -1e22 1 1e22 5 2 1
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-1-rounded-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2rrect 0 -1e22 1 1e22 5 2 1
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-1-half-width-radius-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2rrect 0 -1e22 1 1e22 5 1e22 2
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-1-half-width-radius-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2rrect 0 -1e22 1 1e22 5 1e22 2
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-2-wide-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 3 3 9e36 2
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-2-wide-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2ell 0 3 3 9e36 2
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-2-tall-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 3 3 2 9e36
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-2-tall-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2ell 0 3 3 2 9e36
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-2-both-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 3 3 9e36 9e36
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-2-both-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2ell 0 3 3 9e36 9e36
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-2-touching-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 9e36 3 9e36 2
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-2-touching-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2ell 0 9e36 3 9e36 2
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-2-transformed-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 0 3 2 2
+d2xform 9e36 0 0 1 3 0
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-2-transformed-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2ell 0 0 3 2 2
+d2xform 9e36 0 0 1 3 0
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-2-skewed-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 3 3 9e36 2
+d2xform 1 0.25 0 1 0 0
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-2-skewed-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2ell 0 3 3 9e36 2
+d2xform 1 0.25 0 1 0 0
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-2-rounded-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2rrect 0 -9e36 1 9e36 5 2 1
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-2-rounded-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2rrect 0 -9e36 1 9e36 5 2 1
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-2-half-width-radius-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2rrect 0 -9e36 1 9e36 5 9e36 2
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-2-half-width-radius-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2rrect 0 -9e36 1 9e36 5 9e36 2
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-3-wide-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 3 3 3e37 2
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-3-wide-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2ell 0 3 3 3e37 2
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-3-tall-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 3 3 2 3e37
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-3-tall-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2ell 0 3 3 2 3e37
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-3-both-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 3 3 3e37 3e37
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-3-both-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2ell 0 3 3 3e37 3e37
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-3-touching-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 3e37 3 3e37 2
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-3-touching-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2ell 0 3e37 3 3e37 2
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-3-transformed-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 0 3 2 2
+d2xform 3e37 0 0 1 3 0
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-3-transformed-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2ell 0 0 3 2 2
+d2xform 3e37 0 0 1 3 0
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-3-skewed-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 3 3 3e37 2
+d2xform 1 0.25 0 1 0 0
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-3-skewed-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2ell 0 3 3 3e37 2
+d2xform 1 0.25 0 1 0 0
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-3-rounded-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2rrect 0 -3e37 1 3e37 5 2 1
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-3-rounded-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2rrect 0 -3e37 1 3e37 5 2 1
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-3-half-width-radius-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2rrect 0 -3e37 1 3e37 5 3e37 2
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-3-half-width-radius-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2rrect 0 -3e37 1 3e37 5 3e37 2
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-4-wide-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 3 3 1e38 2
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-4-wide-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2ell 0 3 3 1e38 2
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-4-tall-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 3 3 2 1e38
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-4-tall-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2ell 0 3 3 2 1e38
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-4-both-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 3 3 1e38 1e38
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-4-both-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2ell 0 3 3 1e38 1e38
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-4-touching-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 1e38 3 1e38 2
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-4-touching-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2ell 0 1e38 3 1e38 2
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-4-transformed-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 0 3 2 2
+d2xform 1e38 0 0 1 3 0
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-4-transformed-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2ell 0 0 3 2 2
+d2xform 1e38 0 0 1 3 0
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-4-skewed-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 3 3 1e38 2
+d2xform 1 0.25 0 1 0 0
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-4-skewed-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2ell 0 3 3 1e38 2
+d2xform 1 0.25 0 1 0 0
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-4-rounded-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2rrect 0 -1e38 1 1e38 5 2 1
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-4-rounded-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2rrect 0 -1e38 1 1e38 5 2 1
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-4-half-width-radius-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2rrect 0 -1e38 1 1e38 5 1e38 2
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-4-half-width-radius-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2rrect 0 -1e38 1 1e38 5 1e38 2
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-5-wide-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 3 3 3e38 2
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-5-wide-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2ell 0 3 3 3e38 2
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-5-tall-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 3 3 2 3e38
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-5-tall-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2ell 0 3 3 2 3e38
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-5-both-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 3 3 3e38 3e38
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-5-both-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2ell 0 3 3 3e38 3e38
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-5-touching-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 3e38 3 3e38 2
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-5-touching-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2ell 0 3e38 3 3e38 2
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-5-transformed-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 0 3 2 2
+d2xform 3e38 0 0 1 3 0
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-5-transformed-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2ell 0 0 3 2 2
+d2xform 3e38 0 0 1 3 0
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-5-skewed-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 3 3 3e38 2
+d2xform 1 0.25 0 1 0 0
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-5-skewed-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2ell 0 3 3 3e38 2
+d2xform 1 0.25 0 1 0 0
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-5-rounded-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2rrect 0 -3e38 1 3e38 5 2 1
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-5-rounded-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2rrect 0 -3e38 1 3e38 5 2 1
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-5-half-width-radius-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2rrect 0 -3e38 1 3e38 5 3e38 2
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-5-half-width-radius-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2rrect 0 -3e38 1 3e38 5 3e38 2
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end
+case extreme-curve-outside-control-hull
+d2target 8 8
+d2clear 19 55 87 201
+d2rrect 0 -3e38 0 3e38 0.23 1.5e38 0.115
+d2fillg 0 255 255 255 255
+d2read
+end

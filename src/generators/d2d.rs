@@ -1124,6 +1124,17 @@ end");
             fill(&format!("target-xf-{i}-{name}"), &format!("d2ell 0 3 3 2 2\nd2xform {m}"));
         }
     }
+    for aa in ["aliased", "per"] {
+        writeln!(s, "case curve-diagonal-precision-{aa}
+d2target 8 8
+d2aa {aa}
+d2clear 19 55 87 201
+d2ell 0 -0.2 -1.5 4e18 0.23
+d2xform 1 1 0 1 0.25 0.5
+d2fillg 0 255 255 255 255
+d2read
+end");
+    }
     s
 }
 
@@ -1156,6 +1167,38 @@ d2read
 end");
         }
     }
+    for (i, v) in ["1e20", "1e22", "9e36", "3e37", "1e38", "3e38"].into_iter().enumerate() {
+        for (name, setup) in [
+            ("wide", format!("d2ell 0 3 3 {v} 2")),
+            ("tall", format!("d2ell 0 3 3 2 {v}")),
+            ("both", format!("d2ell 0 3 3 {v} {v}")),
+            ("touching", format!("d2ell 0 {v} 3 {v} 2")),
+            ("transformed", format!("d2ell 0 0 3 2 2\nd2xform {v} 0 0 1 3 0")),
+            ("skewed", format!("d2ell 0 3 3 {v} 2\nd2xform 1 0.25 0 1 0 0")),
+            ("rounded", format!("d2rrect 0 -{v} 1 {v} 5 2 1")),
+            ("half-width-radius", format!("d2rrect 0 -{v} 1 {v} 5 {v} 2")),
+        ] {
+            for aa in ["aliased", "per"] {
+                writeln!(s, "case extreme-curve-{i}-{name}-{aa}
+d2target 8 8
+d2aa {aa}
+d2clear 19 55 87 201
+{setup}
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end");
+            }
+        }
+    }
+    writeln!(s, "case extreme-curve-outside-control-hull
+d2target 8 8
+d2clear 19 55 87 201
+d2rrect 0 -3e38 0 3e38 0.23 1.5e38 0.115
+d2fillg 0 255 255 255 255
+d2read
+end");
     s
 }
 
