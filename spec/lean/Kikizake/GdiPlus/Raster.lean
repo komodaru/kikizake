@@ -198,14 +198,193 @@ def insertBy (key : Edge → Int) (x : Edge) : List Edge → List Edge
   | y :: ys => if key y ≤ key x then y :: insertBy key x ys else x :: y :: ys
 def sortBy (key : Edge → Int) (l : List Edge) : List Edge := l.foldl (fun acc x => insertBy key x acc) []
 
+def covers (xs : List (Int × Int)) (x : Int) : Prop :=
+  ∃ span ∈ xs, span.1 ≤ x ∧ x < span.2
+
+private theorem no_crossings_before_leftmost (act : List Edge) (x : Int)
+    (after : ∀ e ∈ act, x < e.x) : act.countP (fun e => decide (e.x ≤ x)) = 0 := by
+  induction act with
+  | nil => rfl
+  | cons e rest ih =>
+    have later := after e (by simp)
+    have tail := ih (fun b member => after b (List.mem_cons_of_mem _ member))
+    simp [show ¬e.x ≤ x from by omega, tail]
+
+private theorem alternate_span_parity (act : List Edge) (x : Int)
+    (ordered : act.Pairwise (fun a b => a.x ≤ b.x)) (paired : act.length % 2 = 0) :
+    covers (spans false act) x ↔ act.countP (fun e => decide (e.x ≤ x)) % 2 = 1 := by
+  match act with
+  | [] => simp [spans, spans.pairs, covers]
+  | [_] => simp at paired
+  | a :: b :: rest =>
+    obtain ⟨aBefore, restOrder⟩ := List.pairwise_cons.mp ordered
+    obtain ⟨bBefore, tailOrder⟩ := List.pairwise_cons.mp restOrder
+    have ab : a.x ≤ b.x := aBefore b (by simp)
+    have evenTail : rest.length % 2 = 0 := by
+      simp only [List.length_cons] at paired
+      omega
+    have recovers := alternate_span_parity rest x tailOrder evenTail
+    have spanStep : spans false (a :: b :: rest) =
+        (if b.x > a.x then [(a.x, b.x)] else []) ++ spans false rest := by
+      rfl
+    rw [spanStep]
+    have cover : covers ((if b.x > a.x then [(a.x, b.x)] else []) ++ spans false rest) x ↔
+        (a.x ≤ x ∧ x < b.x) ∨ covers (spans false rest) x := by
+      by_cases nonempty : b.x > a.x
+      · simp [covers, nonempty]
+      · have empty : ¬(a.x ≤ x ∧ x < b.x) := by omega
+        simp [nonempty, empty]
+    rw [cover, recovers]
+    by_cases afterB : b.x ≤ x
+    · have afterA : a.x ≤ x := Int.le_trans ab afterB
+      simp [afterA, afterB]
+      omega
+    · have noTail := no_crossings_before_leftmost rest x (fun e mem => by
+        have le := bBefore e mem
+        omega)
+      by_cases afterA : a.x ≤ x <;> simp [afterA, afterB, noTail] <;> omega
+
+termination_by act.length
+decreasing_by
+  simp only [List.length_cons]
+  omega
+
+
+private theorem insert_edge_perm (key : Edge → Int) (edge : Edge) (edges : List Edge) :
+    (insertBy key edge edges).Perm (edge :: edges) := by
+  induction edges with
+  | nil => exact .refl _
+  | cons head tail ih =>
+    simp only [insertBy]
+    split
+    · exact (ih.cons head).trans (.swap edge head tail)
+    · exact .refl _
+
+private theorem insert_edge_ordered (key : Edge → Int) (edge : Edge) (edges : List Edge)
+    (sorted : edges.Pairwise (fun a b => key a ≤ key b)) :
+    (insertBy key edge edges).Pairwise (fun a b => key a ≤ key b) := by
+  induction edges with
+  | nil => simp [insertBy]
+  | cons head tail ih =>
+    obtain ⟨first, rest⟩ := List.pairwise_cons.mp sorted
+    simp only [insertBy]
+    split
+    · rename_i early
+      refine List.pairwise_cons.mpr ⟨fun e mem => ?_, ih rest⟩
+      rcases List.mem_cons.mp ((insert_edge_perm key edge tail).mem_iff.mp mem) with eq | later
+      · simpa [eq] using early
+      · exact first e later
+    · rename_i late
+      refine List.pairwise_cons.mpr ⟨fun e mem => ?_, sorted⟩
+      rcases List.mem_cons.mp mem with eq | later
+      · subst e
+        omega
+      · have he := first e later
+        omega
+
+private theorem sorted_fold (key : Edge → Int) (input acc : List Edge)
+    (ordered : acc.Pairwise (fun a b => key a ≤ key b)) :
+    (input.foldl (fun a e => insertBy key e a) acc).Pairwise (fun a b => key a ≤ key b) ∧
+    (input.foldl (fun a e => insertBy key e a) acc).Perm (acc ++ input) := by
+  induction input generalizing acc with
+  | nil => simpa using ordered
+  | cons e rest ih =>
+    simp only [List.foldl_cons]
+    obtain ⟨sorted, contents⟩ := ih _ (insert_edge_ordered key e acc ordered)
+    exact ⟨sorted, contents.trans (((insert_edge_perm key e acc).append_right rest).trans List.perm_middle.symm)⟩
+
+/-- Alternate spans of an even row cover exactly the columns with odd crossing parity. -/
+theorem alternate_sorted_span_parity (edges : List Edge) (x : Int) (paired : edges.length % 2 = 0) :
+    covers (spans false (sortBy (·.x) edges)) x ↔ edges.countP (fun e => decide (e.x ≤ x)) % 2 = 1 := by
+  obtain ⟨ordered, contents⟩ := sorted_fold (·.x) edges [] .nil
+  change (sortBy (·.x) edges).Pairwise (fun a b => a.x ≤ b.x) at ordered
+  have perm : (sortBy (·.x) edges).Perm edges := contents
+  have paired' : (sortBy (·.x) edges).length % 2 = 0 := by rwa [perm.length_eq]
+  rw [alternate_span_parity _ x ordered paired', perm.countP_eq]
+
+
+/-- Create a figure's closed sequence of edges in its scan lattice. -/
+def contourEdges (lattice : Int × Int → Int × Int) (f : List (Int × Int)) : List Edge :=
+  let n := f.length
+  (List.range n).filterMap fun i => Edge.new (lattice (f.getD i (0, 0))) (lattice (f.getD ((i + 1) % n) (0, 0)))
+
+/-- Evaluate an edge on a particular row if its half-open row range contains it. -/
+def edgeAtRow (row : Int) (e : Edge) : Option Edge :=
+  if e.start ≤ row ∧ row < e.stop then some (e.skip (row - e.start)) else none
+
+def gridPoint (p : Int × Int) : Int × Int := (16 * p.1, 16 * p.2)
+
+private theorem wrapped_next_vertex {α : Type} (first fallback : α) (tail : List α) (i : Nat)
+    (bounded : i < tail.length + 1) :
+    (first :: tail).getD ((i + 1) % (tail.length + 1)) fallback = tail.getD i first := by
+  by_cases beforeLast : i < tail.length
+  · rw [Nat.mod_eq_of_lt (by omega : i + 1 < tail.length + 1), List.getD_cons_succ]
+    rw [← List.getElem_eq_getD (h := beforeLast) fallback, ← List.getElem_eq_getD (h := beforeLast) first]
+  · have last : i = tail.length := by omega
+    subst i
+    simp [List.getD_eq_getElem?_getD]
+
+private theorem filtermap_pointwise {α β : Type} (xs : List α) (f g : α → Option β)
+    (agree : ∀ i ∈ xs, f i = g i) : xs.filterMap f = xs.filterMap g := by
+  induction xs with
+  | nil => rfl
+  | cons head tail ih =>
+    simp only [List.filterMap_cons, agree head (by simp), ih (fun i mem => agree i (List.mem_cons_of_mem _ mem))]
+
+/-- Expose the first edge without changing the indexed, modulo-closing
+enumeration used by the rasterizer. -/
+private theorem contour_edges_follow_vertices (lattice : Int × Int → Int × Int)
+    (first : Int × Int) (tail : List (Int × Int)) :
+    contourEdges lattice (first :: tail) =
+      (List.range (tail.length + 1)).filterMap fun i =>
+        Edge.new (lattice ((first :: tail).getD i (0, 0))) (lattice (tail.getD i first)) := by
+  unfold contourEdges
+  simp only [List.length_cons]
+  apply filtermap_pointwise
+  intro i member
+  rw [wrapped_next_vertex first (0, 0) tail i (List.mem_range.mp member)]
+
+theorem grid_edge_row_crossing (row : Int) (a b : Int × Int) :
+    ((Edge.new (gridPoint a) (gridPoint b)).bind (edgeAtRow row)).map (fun e => (e.x, e.wind)) =
+      pixelGridCrossing a b row := by
+  unfold gridPoint pixelGridCrossing
+  cases made : Edge.new (16 * a.1, 16 * a.2) (16 * b.1, 16 * b.2) with
+  | none => rfl
+  | some edge =>
+    by_cases active : edge.start ≤ row ∧ row < edge.stop <;>
+      simp [Option.bind, edgeAtRow, active, Edge.skip]
+
+def edgeChain (lattice : Int × Int → Int × Int) (finish : Int × Int) :
+    Int × Int → List (Int × Int) → List Edge
+  | a, [] => (Edge.new (lattice a) (lattice finish)).toList
+  | a, b :: rest => (Edge.new (lattice a) (lattice b)).toList ++ edgeChain lattice finish b rest
+
+private theorem indexed_edges_form_chain (lattice : Int × Int → Int × Int)
+    (finish start : Int × Int) (tail : List (Int × Int)) :
+    ((List.range (tail.length + 1)).filterMap fun i =>
+      Edge.new (lattice ((start :: tail).getD i (0, 0))) (lattice (tail.getD i finish))) =
+      edgeChain lattice finish start tail := by
+  induction tail generalizing start with
+  | nil =>
+    cases made : Edge.new (lattice start) (lattice finish) <;> simp [edgeChain, made]
+  | cons next tail ih =>
+    rw [List.range_succ_eq_map]
+    simp only [List.filterMap_cons, List.getD_cons_zero, List.filterMap_map,
+      Function.comp_def, Nat.succ_eq_add_one, List.getD_cons_succ, List.length_cons, edgeChain]
+    rw [ih next]
+    cases made : Edge.new (lattice start) (lattice next) <;> rfl
+
+/-- The indexed edge builder walks each adjacent segment and then closes to the first vertex. -/
+theorem contour_edges_form_chain (lattice : Int × Int → Int × Int) (first : Int × Int)
+    (tail : List (Int × Int)) :
+    contourEdges lattice (first :: tail) = edgeChain lattice first first tail := by
+  rw [contour_edges_follow_vertices, indexed_edges_form_chain]
 /-- RasterizePath: each pixel's count of covered samples (1 a pixel aliased, 8 x n antialiased) -/
 def rasterize (figs : List (List (Int × Int))) (winding : Bool) (rows : Option Nat) (w h : Nat) : Array Nat :=
   let lattice (p : Int × Int) : Int × Int := match rows with
     | none => p
     | some n => (p.1 * 8 + 0x40, (p.2 + 8) * 2 ^ (Nat.log2 n))
-  let edges := figs.flatMap fun f =>
-    let n := f.length
-    (List.range n).filterMap fun i => Edge.new (lattice (f.getD i (0, 0))) (lattice (f.getD ((i + 1) % n) (0, 0)))
+  let edges := figs.flatMap (contourEdges lattice)
   let (sx, sy) : Nat × Nat := match rows with | none => (1, 1) | some n => (8, n)
   let cols : Int := w * sx
   let lines : Int := h * sy
