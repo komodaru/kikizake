@@ -189,6 +189,327 @@ theorem bottom_corner_preserves_crossings (a q b : Cell) (row : Int)
       rfl
     · contradiction
 
+/-- Equal rational crossings have equal ceilings. -/
+private theorem ceiling_eq_of_cross_product (a b d e : Int) (hd : 0 < d) (he : 0 < e)
+    (ratio : a * e = b * d) :
+    (a + d - 1) / d = (b + e - 1) / e := by
+  let q := (a + d - 1) / d
+  have qb := (Int.ediv_eq_iff_of_pos hd).1 (show (a + d - 1) / d = q from rfl)
+  have lo : (q - 1) * d < a := by
+    rw [Int.sub_mul, Int.one_mul]
+    omega
+  have hi : a ≤ q * d := by omega
+  have lo' : (q - 1) * e < b := by
+    apply Int.lt_of_mul_lt_mul_right _ (by omega : 0 ≤ d)
+    calc
+      (q - 1) * e * d = (q - 1) * d * e := by ac_rfl
+      _ < a * e := Int.mul_lt_mul_of_pos_right lo he
+      _ = b * d := ratio
+  have hi' : b ≤ q * e := by
+    apply Int.le_of_mul_le_mul_right _ hd
+    calc
+      b * d = a * e := ratio.symm
+      _ ≤ (q * d) * e := Int.mul_le_mul_of_nonneg_right hi (by omega)
+      _ = (q * e) * d := by ac_rfl
+  symm
+  change (b + e - 1) / e = q
+  apply (Int.ediv_eq_iff_of_pos he).2
+  rw [Int.sub_mul, Int.one_mul] at lo'
+  exact ⟨by omega, by omega⟩
+
+private theorem same_direction_positive_y (x y u v : Int) (hy : 0 < y)
+    (cross : x * v = u * y) (dot : 0 < x * u + y * v) : 0 < v := by
+  have pos := Int.mul_pos dot hy
+  have product : (x * u + y * v) * y = (x * x + y * y) * v := by
+    calc
+      (x * u + y * v) * y = x * (u * y) + (y * y) * v := by
+        rw [Int.add_mul]
+        ac_rfl
+      _ = (x * x + y * y) * v := by
+        rw [← cross, Int.add_mul, Int.mul_assoc x x v]
+  rw [product] at pos
+  have norm : 0 ≤ x * x + y * y := by
+    have hx := Int.sq_nonneg x
+    have hy' := Int.sq_nonneg y
+    simp only [Int.pow_succ, Int.pow_zero, Int.one_mul] at hx hy'
+    omega
+  by_cases hv : 0 < v
+  · exact hv
+  have wrong : v ≤ 0 := by omega
+  have h0 := Int.mul_nonpos_of_nonneg_of_nonpos norm (by omega : v ≤ 0)
+  omega
+
+private theorem earlier_segment_crossing (dx dy ex ey k : Int) (hy : 0 < dy) (eyPos : 0 < ey)
+    (ratio : dx * ey = ex * dy) :
+    ((dx + ex) * k + (dy + ey) - 1) / (dy + ey) = (dx * k + dy - 1) / dy := by
+  apply ceiling_eq_of_cross_product _ _ _ _ (by omega) hy
+  calc
+    (dx + ex) * k * dy = ((dx + ex) * dy) * k := by ac_rfl
+    _ = (dx * (dy + ey)) * k := by rw [Int.add_mul, Int.mul_add, ratio]
+    _ = (dx * k) * (dy + ey) := by ac_rfl
+
+private theorem later_segment_crossing (dx dy ex ey k : Int) (hy : 0 < dy) (eyPos : 0 < ey)
+    (ratio : dx * ey = ex * dy) :
+    ((dx + ex) * (dy + k) + (dy + ey) - 1) / (dy + ey) = dx + (ex * k + ey - 1) / ey := by
+  have expansion : (dx + ex) * (dy + k) + (dy + ey) - 1 =
+      ((dx + ex) * k + (dy + ey) - 1) + dx * (dy + ey) := by
+    have base : (dx + ex) * dy = dx * (dy + ey) := by rw [Int.add_mul, Int.mul_add, ratio]
+    rw [Int.mul_add (dx + ex) dy k, base]
+    omega
+  rw [expansion, Int.add_mul_ediv_right _ _ (by omega : dy + ey ≠ 0)]
+  have eq : ((dx + ex) * k + (dy + ey) - 1) / (dy + ey) = (ex * k + ey - 1) / ey := by
+    apply ceiling_eq_of_cross_product _ _ _ _ (by omega) eyPos
+    calc
+      (dx + ex) * k * ey = ((dx + ex) * ey) * k := by ac_rfl
+      _ = (ex * (dy + ey)) * k := by rw [Int.add_mul, Int.mul_add, ratio]
+      _ = (ex * k) * (dy + ey) := by ac_rfl
+  rw [eq, Int.add_comm]
+  private def orientedCrossing (reverse : Bool) (a b : Int × Int) (row : Int) : Option (Int × Int) :=
+  Raster.pixelGridCrossing (if reverse then b else a) (if reverse then a else b) row
+
+private theorem split_collinear_positive_y (x y dx dy ex ey row : Int)
+    (reverse : Bool) (hy : 0 < dy) (hp : 0 < ey) (ratio : dx * ey = ex * dy) :
+    let a := (x, y)
+    let mid := (x + dx, y + dy)
+    let b := (x + (dx + ex), y + (dy + ey))
+    (orientedCrossing reverse a b row).toList =
+      if reverse then
+        (orientedCrossing reverse mid b row).toList ++ (orientedCrossing reverse a mid row).toList
+      else
+        (orientedCrossing reverse a mid row).toList ++ (orientedCrossing reverse mid b row).toList := by
+  dsimp only [orientedCrossing]
+  have full := Raster.pixel_grid_crossing_exact x y (dx + ex) (dy + ey) row reverse (by omega)
+  have early := Raster.pixel_grid_crossing_exact x y dx dy row reverse hy
+  have late := Raster.pixel_grid_crossing_exact (x + dx) (y + dy) ex ey row reverse hp
+  simp only [Int.add_assoc] at late
+  dsimp only at full early
+  rw [full, early, late]
+  by_cases lo : y ≤ row
+  · by_cases mid : row < y + dy
+    · have hfull : y ≤ row ∧ row < y + (dy + ey) := by omega
+      have hfront : y ≤ row ∧ row < y + dy := ⟨lo, mid⟩
+      have cross := earlier_segment_crossing dx dy ex ey (row - y) hy hp ratio
+      cases reverse <;> simp [hfull, hfront, cross]
+    · by_cases hi : row < y + (dy + ey)
+      · have hfull : y ≤ row ∧ row < y + (dy + ey) := ⟨lo, hi⟩
+        have hback : y + dy ≤ row ∧ row < y + (dy + ey) := by omega
+        have cross := later_segment_crossing dx dy ex ey (row - (y + dy)) hy hp ratio
+        have steps : dy + (row - (y + dy)) = row - y := by omega
+        rw [steps] at cross
+        cases reverse <;> simp [hfull, mid, hback, cross]
+      · simp [hi, mid]
+  · have hback : ¬y + dy ≤ row := by omega
+    simp [lo, hback]
+theorem same_direction_preserves_crossings (a q b : Inset.Cell) (row : Int)
+    (same : Inset.sameDirection (q.1 - a.1, q.2 - a.2) (b.1 - q.1, b.2 - q.2) = true) :
+    (Raster.pixelGridCrossing a b row).toList =
+      (Raster.pixelGridCrossing a q row).toList ++ (Raster.pixelGridCrossing q b row).toList := by
+  rcases a with ⟨ax, ay⟩
+  rcases q with ⟨qx, qy⟩
+  rcases b with ⟨bx, by_⟩
+  simp [Inset.sameDirection] at same
+  obtain ⟨cross, dot⟩ := same
+  have ratio : (qx - ax) * (by_ - qy) = (bx - qx) * (qy - ay) := by omega
+  by_cases hi : ay < qy
+  · have hj := same_direction_positive_y (qx - ax) (qy - ay) (bx - qx) (by_ - qy)
+      (by omega) ratio dot
+    have split := split_collinear_positive_y ax ay (qx - ax) (qy - ay) (bx - qx) (by_ - qy) row
+      false (by omega) hj ratio
+    have axq : ax + (qx - ax) = qx := by omega
+    have ayq : ay + (qy - ay) = qy := by omega
+    have axb : ax + (qx - ax + (bx - qx)) = bx := by omega
+    have ayb : ay + (qy - ay + (by_ - qy)) = by_ := by omega
+    simpa [orientedCrossing, axq, ayq, axb, ayb] using split
+  · by_cases hz : ay = qy
+    · subst ay
+      simp at cross dot
+      have hor : by_ - qy = 0 := by
+        rcases Int.mul_eq_zero.mp cross with px | py
+        · simp [px] at dot
+        · exact py
+      have eq : by_ = qy := by omega
+      subst by_
+      simp [Raster.pixel_grid_crossing_horizontal]
+    · have ux : ax - qx = -(qx - ax) := by omega
+      have uy : ay - qy = -(qy - ay) := by omega
+      have vx : qx - bx = -(bx - qx) := by omega
+      have vy : qy - by_ = -(by_ - qy) := by omega
+      have reversedRatio : (ax - qx) * (qy - by_) = (qx - bx) * (ay - qy) := by
+        simpa [ux, uy, vx, vy, Int.neg_mul, Int.mul_neg] using ratio
+      have reversedDot : 0 < (ax - qx) * (qx - bx) + (ay - qy) * (qy - by_) := by
+        simpa [ux, uy, vx, vy, Int.neg_mul, Int.mul_neg] using dot
+      have hj := same_direction_positive_y (ax - qx) (ay - qy) (qx - bx) (qy - by_)
+        (by omega) reversedRatio reversedDot
+      have split := split_collinear_positive_y bx by_ (qx - bx) (qy - by_) (ax - qx) (ay - qy) row
+        true hj (by omega) reversedRatio.symm
+      have bxq : bx + (qx - bx) = qx := by omega
+      have byq : by_ + (qy - by_) = qy := by omega
+      have bxa : bx + (qx - bx + (ax - qx)) = ax := by omega
+      have bya : by_ + (qy - by_ + (ay - qy)) = ay := by omega
+      simpa [orientedCrossing, bxq, byq, bxa, bya] using split
+
+private def edgeCrossing (row : Int) (a b : Cell) : List (Int × Int) :=
+  (Raster.pixelGridCrossing a b row).toList
+
+private def crossingsFrom (row : Int) (finish : Cell) : Cell → List Cell → List (Int × Int)
+  | a, [] => edgeCrossing row a finish
+  | a, b :: rest => edgeCrossing row a b ++ crossingsFrom row finish b rest
+
+def contourCrossings (row : Int) : List Cell → List (Int × Int)
+  | [] => []
+  | p :: tail => crossingsFrom row p p tail
+
+private theorem erase_crossings_from (row : Int) (finish : Cell) (n : Nat)
+    (start : Cell) (tail : List Cell) (bound : n < tail.length)
+    (replacePair : edgeCrossing row ((start :: tail).getD n finish) (tail.getD (n + 1) finish) =
+      edgeCrossing row ((start :: tail).getD n finish) (tail.getD n finish) ++
+        edgeCrossing row (tail.getD n finish) (tail.getD (n + 1) finish)) :
+    crossingsFrom row finish start (tail.eraseIdx n) = crossingsFrom row finish start tail := by
+  induction n generalizing start tail with
+  | zero =>
+    cases tail with
+    | nil => simp at bound
+    | cons q rest =>
+      cases rest with
+      | nil => simpa [crossingsFrom] using replacePair
+      | cons b rest =>
+        simp only [List.getD_cons_zero, List.getD_cons_succ] at replacePair
+        simp only [List.eraseIdx_cons_zero, crossingsFrom]
+        rw [replacePair, List.append_assoc]
+  | succ n ih =>
+    cases tail with
+    | nil => simp at bound
+    | cons a rest =>
+      simp only [List.getD_cons_succ] at replacePair
+      simp only [List.eraseIdx_cons_succ, crossingsFrom]
+      rw [ih a rest (by simp at bound; omega) replacePair]
+
+private theorem erase_contour_crossings (row : Int) (points : Array Cell) (i : Nat)
+    (positive : 0 < i) (bound : i < points.size)
+    (replacePair : edgeCrossing row (points.getD (i - 1) (0, 0)) (points.getD ((i + 1) % points.size) (0, 0)) =
+      edgeCrossing row (points.getD (i - 1) (0, 0)) (points.getD i (0, 0)) ++
+        edgeCrossing row (points.getD i (0, 0)) (points.getD ((i + 1) % points.size) (0, 0))) :
+    contourCrossings row (points.eraseIdxIfInBounds i).toList = contourCrossings row points.toList := by
+  cases i with
+  | zero => omega
+  | succ n =>
+    cases hp : points.toList with
+    | nil =>
+      have size : points.size = 0 := by rw [← Array.length_toList, hp]; rfl
+      omega
+    | cons first tail =>
+      have size : points.size = tail.length + 1 := by rw [← Array.length_toList, hp]; rfl
+      have nbound : n < tail.length := by omega
+      have read (j : Nat) (d : Cell) : points.getD j d = (first :: tail).getD j d := by
+        rw [← hp]
+        simp [List.getD_eq_getElem?_getD]
+      have prev : points.getD (n + 1 - 1) (0, 0) = (first :: tail).getD n first := by
+        rw [show n + 1 - 1 = n by omega, read]
+        rw [← List.getElem_eq_getD (h := by simp; omega) (0, 0),
+          ← List.getElem_eq_getD (h := by simp; omega) first]
+      have curr : points.getD (n + 1) (0, 0) = tail.getD n first := by
+        rw [read, List.getD_cons_succ]
+        rw [← List.getElem_eq_getD (h := nbound) (0, 0), ← List.getElem_eq_getD (h := nbound) first]
+      have next : points.getD ((n + 1 + 1) % points.size) (0, 0) = tail.getD (n + 1) first := by
+        by_cases last : n + 1 = tail.length
+        · have wrap : (n + 1 + 1) % points.size = 0 := by
+            rw [show n + 1 + 1 = points.size by omega, Nat.mod_self]
+          rw [wrap, read, List.getD_cons_zero, List.getD_eq_getElem?_getD, last]
+          simp
+        · have inside : n + 1 < tail.length := by omega
+          rw [Nat.mod_eq_of_lt (by omega), read, List.getD_cons_succ]
+          rw [← List.getElem_eq_getD (h := inside) (0, 0), ← List.getElem_eq_getD (h := inside) first]
+      rw [prev, curr, next] at replacePair
+      simpa [contourCrossings, hp] using erase_crossings_from row first n first tail nbound replacePair
+
+private theorem diagonalize_properties (fuel i : Nat) (points : Array Cell) (row : Int) :
+    (0 < i → contourCrossings row (diagonalize fuel i points).toList = contourCrossings row points.toList) ∧
+      (∀ extra : Nat, 2 * points.size - i ≤ fuel → diagonalize (fuel + extra) i points = diagonalize fuel i points) := by
+  induction fuel generalizing i points with
+  | zero =>
+    refine ⟨fun _ => rfl, ?_⟩
+    intro extra enough
+    have done : i ≥ points.size := by omega
+    cases extra <;> simp [diagonalize, done]
+  | succ fuel ih =>
+    by_cases stop : (decide (i ≥ points.size) || decide (points.size ≤ 2)) = true
+    · constructor
+      · intro _
+        simp only [diagonalize, ite_eq_left stop]
+      · intro extra _
+        rw [show fuel + 1 + extra = fuel + extra + 1 by omega]
+        simp only [diagonalize, ite_eq_left stop]
+    · have bound : i < points.size := by
+        simp only [Bool.or_eq_true, decide_eq_true_eq] at stop
+        omega
+      by_cases skip : (!bottomCorner (points.getD (i - 1) (0, 0)) (points.getD i (0, 0))
+        (points.getD ((i + 1) % points.size) (0, 0))) = true
+      · constructor
+        · intro positive
+          simp only [diagonalize, ite_eq_right stop, ite_eq_left skip]
+          exact (ih (i + 1) points).1 (by omega)
+        · intro extra enough
+          rw [show fuel + 1 + extra = fuel + extra + 1 by omega]
+          simp only [diagonalize, ite_eq_right stop, ite_eq_left skip]
+          exact (ih (i + 1) points).2 extra (by omega)
+      · have corner : bottomCorner (points.getD (i - 1) (0, 0)) (points.getD i (0, 0))
+            (points.getD ((i + 1) % points.size) (0, 0)) = true := by
+          simpa using skip
+        let shorter := points.eraseIdxIfInBounds i
+        have size : shorter.size = points.size - 1 := by
+          dsimp [shorter]
+          rw [← Array.eraseIdx_eq_eraseIdxIfInBounds bound, Array.size_eraseIdx]
+        let a := shorter.getD (i - 2) (0, 0)
+        let q := shorter.getD (i - 1) (0, 0)
+        let b := shorter.getD (i % shorter.size) (0, 0)
+        let same := sameDirection (q.1 - a.1, q.2 - a.2) (b.1 - q.1, b.2 - q.2)
+        have advance (n : Nat) :
+            diagonalize (n + 1) i points = if (decide (i ≥ 3) && same) = true then
+              diagonalize n (i - 1) (shorter.eraseIdxIfInBounds (i - 1))
+            else diagonalize n i shorter := by
+          simp only [diagonalize, ite_eq_right stop, ite_eq_right skip]
+          rfl
+        constructor
+        · intro positive
+          rw [advance]
+          have eraseCorner := erase_contour_crossings row points i positive bound
+            (bottom_corner_preserves_crossings _ _ _ row corner)
+          by_cases merge : (decide (i ≥ 3) && same) = true
+          · rw [ite_eq_left merge]
+            simp only [Bool.and_eq_true, decide_eq_true_eq] at merge
+            have atLeast := merge.1
+            have left : i - 1 - 1 = i - 2 := by omega
+            have right : i - 1 + 1 = i := by omega
+            have eraseMerge := erase_contour_crossings row shorter (i - 1) (by omega) (by omega)
+              (by simpa only [left, right, edgeCrossing] using same_direction_preserves_crossings a q b row merge.2)
+            exact ((ih _ _).1 (by omega)).trans (eraseMerge.trans eraseCorner)
+          · rw [ite_eq_right merge]
+            exact ((ih i shorter).1 positive).trans eraseCorner
+        · intro extra enough
+          rw [show fuel + 1 + extra = fuel + extra + 1 by omega, advance, advance]
+          by_cases merge : (decide (i ≥ 3) && same) = true
+          · simp only [ite_eq_left merge]
+            simp only [Bool.and_eq_true, decide_eq_true_eq] at merge
+            have atLeast := merge.1
+            have inShorter : i - 1 < shorter.size := by omega
+            have sizeAgain : (shorter.eraseIdxIfInBounds (i - 1)).size = shorter.size - 1 := by
+              rw [← Array.eraseIdx_eq_eraseIdxIfInBounds inShorter, Array.size_eraseIdx]
+            exact (ih (i - 1) _).2 extra (by omega)
+          · simp only [ite_eq_right merge]
+            exact (ih i shorter).2 extra (by omega)
+
+/-- The complete diagonalization walk preserves every signed crossing in contour order. -/
+theorem diagonalize_preserves_crossings (fuel i : Nat) (points : Array Cell) (row : Int)
+    (positive : 0 < i) :
+    contourCrossings row (diagonalize fuel i points).toList = contourCrossings row points.toList :=
+  (diagonalize_properties fuel i points row).1 positive
+
+/-- The rank 2 * size - i bounds the remaining walk. Extra fuel has no effect. -/
+theorem diagonalize_fuel_stable (fuel extra i : Nat) (points : Array Cell)
+    (enough : 2 * points.size - i ≤ fuel) :
+    diagonalize (fuel + extra) i points = diagonalize fuel i points :=
+  (diagonalize_properties fuel i points 0).2 extra enough
+
 /-- Rasterizing RegionToPath's output also preserves every possible 2×2 intersection,
 including the diagonal contacts. An exterior border checks for extra pixels. -/
 theorem two_by_two_regions_round_trip :

@@ -220,6 +220,36 @@ fn diagonalize(mut p: Vec<V>) -> Vec<V> {
     p
 }
 
+#[cfg(test)]
+mod tests {
+    use super::{diagonalize, pixels, points, FillMode, Path, Round, V};
+
+    #[test]
+    fn diagonalization_keeps_crossings_at_merges_and_closure() {
+        let stair: &[V] = &[(0, 0), (4, 0), (4, 1), (3, 1), (3, 2), (2, 2), (2, 3), (1, 3), (1, 4), (0, 4)];
+        let stair_simplified: &[V] = &[(0, 0), (4, 0), (0, 4)];
+        let closing_corner: &[V] = &[(0, 0), (4, 0), (3, 1), (0, 1)];
+        let closing_simplified: &[V] = &[(0, 0), (4, 0), (3, 1)];
+        let identity = [1.0, 0.0, 0.0, 1.0, 0.0, 0.0];
+        for (contour, expected) in [(stair, stair_simplified), (closing_corner, closing_simplified)] {
+            for (dx, dy) in [(-11, -7), (0, 0), (8, 13)] {
+                let shifted = |v: &[V]| v.iter().map(|&(x, y)| (x + dx, y + dy)).collect::<Vec<_>>();
+                let before = shifted(contour);
+                let after = diagonalize(before.clone());
+                assert_eq!(after, shifted(expected));
+                for round in [Round::Down, Round::Nearest] {
+                    for fill in [FillMode::Alternate, FillMode::Winding] {
+                        let raster = |fig: &Vec<V>| {
+                            pixels(round, &Path::of(1, points(std::slice::from_ref(fig))), &identity, fill).unwrap()
+                        };
+                        assert_eq!(raster(&before), raster(&after), "{round:?} {fill:?}, offset ({dx},{dy})");
+                    }
+                }
+            }
+        }
+    }
+}
+
 /// figures as closed path points
 pub fn points(figs: &[Vec<V>]) -> Vec<Point> {
     figs.iter()
