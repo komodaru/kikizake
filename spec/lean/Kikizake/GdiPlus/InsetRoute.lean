@@ -510,6 +510,209 @@ theorem diagonalize_fuel_stable (fuel extra i : Nat) (points : Array Cell)
     diagonalize (fuel + extra) i points = diagonalize fuel i points :=
   (diagonalize_properties fuel i points 0).2 extra enough
 
+private theorem crossings_from_append_chunk (row : Int) (start point finish : Cell)
+    (middle suffix : List Cell) :
+    crossingsFrom row finish start (middle ++ point :: suffix) =
+      crossingsFrom row point start middle ++ crossingsFrom row finish point suffix := by
+  induction middle generalizing start with
+  | nil => rfl
+  | cons a rest ih =>
+    simp only [List.cons_append, crossingsFrom, ih, List.append_assoc]
+
+private theorem crossings_from_split_repeat (row : Int) (start point finish : Cell)
+    (before middle suffix : List Cell) :
+    (crossingsFrom row finish start (before ++ point :: middle ++ point :: suffix)).Perm
+      (crossingsFrom row finish start (before ++ point :: suffix) ++ contourCrossings row (point :: middle)) := by
+  induction before generalizing start with
+  | nil =>
+    simp only [List.nil_append, List.cons_append, crossingsFrom, contourCrossings, List.append_assoc]
+    rw [crossings_from_append_chunk]
+    exact List.Perm.append_left _ (List.perm_append_comm)
+  | cons a rest ih =>
+    simpa only [List.cons_append, crossingsFrom, List.append_assoc] using
+      List.Perm.append_left (edgeCrossing row start a) (ih a)
+
+private theorem splitting_at_repeat_preserves_crossing_multiplicity (row : Int) (point : Cell)
+    (before middle suffix : List Cell) :
+    (contourCrossings row (before ++ point :: middle ++ point :: suffix)).Perm
+      (contourCrossings row (before ++ point :: suffix) ++ contourCrossings row (point :: middle)) := by
+  cases before with
+  | nil =>
+    simp only [List.nil_append, List.cons_append, contourCrossings]
+    rw [crossings_from_append_chunk]
+    exact List.perm_append_comm
+  | cons a rest =>
+    simpa only [List.cons_append, contourCrossings] using crossings_from_split_repeat row a point a rest middle suffix
+
+private theorem splitting_at_repeat_indices (row : Int) (contour : List Cell) (begin end_ : Nat) (point : Cell)
+    (before : begin < end_) (first : contour[begin]? = some point) (second : contour[end_]? = some point) :
+    (contourCrossings row contour).Perm
+      (contourCrossings row (contour.take begin ++ contour.drop end_) ++
+        contourCrossings row ((contour.drop begin).take (end_ - begin))) := by
+  let middle := (contour.drop (begin + 1)).take (end_ - (begin + 1))
+  let suffix := contour.drop (end_ + 1)
+  have firstDrop : contour.drop begin = point :: contour.drop (begin + 1) := by
+    rw [List.drop_eq_getElem?_toList_append, first]
+    rfl
+  have secondDrop : contour.drop end_ = point :: suffix := by
+    rw [List.drop_eq_getElem?_toList_append, second]
+    rfl
+  have cut : begin + 1 + (end_ - (begin + 1)) = end_ := by omega
+  have remaining : contour.drop (begin + 1) = middle ++ contour.drop end_ := by
+    simpa only [middle, List.drop_drop, cut] using
+      (List.take_append_drop (end_ - (begin + 1)) (contour.drop (begin + 1))).symm
+  have complete : contour = contour.take begin ++ point :: middle ++ point :: suffix := by
+    calc
+      contour = contour.take begin ++ contour.drop begin := (List.take_append_drop _ _).symm
+      _ = _ := by simp only [firstDrop, remaining, secondDrop, List.append_assoc, List.cons_append]
+  have len : end_ - begin = end_ - (begin + 1) + 1 := by omega
+  have inner : (contour.drop begin).take (end_ - begin) = point :: middle := by
+    rw [firstDrop, len]
+    rfl
+  rw [inner, secondDrop]
+  have split := splitting_at_repeat_preserves_crossing_multiplicity row point (contour.take begin) middle suffix
+  rwa [← complete] at split
+
+private theorem splitting_touching_properties (fuel : Nat) (contour : List Cell) (row : Int) :
+    (contourCrossings row contour).Perm ((splitTouchingHoles fuel contour).flatMap (contourCrossings row)) ∧
+      (∀ extra : Nat, contour.length ≤ fuel → splitTouchingHoles (fuel + extra) contour = splitTouchingHoles fuel contour) := by
+  induction fuel generalizing contour with
+  | zero =>
+    refine ⟨by simp [splitTouchingHoles], ?_⟩
+    intro extra enough
+    have empty : contour = [] := List.length_eq_zero_iff.mp (by omega)
+    subst contour
+    cases extra <;> simp [splitTouchingHoles, signedArea]
+  | succ n ih =>
+    rcases split_touching_step contour with stop | ⟨begin, end_, point, before, first, second, houter, hinner, cut⟩
+    · refine ⟨by simp [stop n], ?_⟩
+      intro extra _
+      rw [show n + 1 + extra = n + extra + 1 by omega, stop, stop]
+    · constructor
+      · have split := splitting_at_repeat_indices row contour begin end_ point before first second
+        rw [cut, List.flatMap_append]
+        exact split.trans ((ih _).1.append (ih _).1)
+      · intro extra enough
+        rw [show n + 1 + extra = n + extra + 1 by omega, cut, cut]
+        rw [(ih _).2 extra (by omega), (ih _).2 extra (by omega)]
+
+/-- Splitting a loop at a shared vertex preserves every signed crossing with
+its multiplicity, including when the two resulting loops are reordered. -/
+theorem splitting_touching_loops_preserves_crossings (fuel : Nat) (contour : List Cell) (row : Int) :
+    (contourCrossings row contour).Perm ((splitTouchingHoles fuel contour).flatMap (contourCrossings row)) :=
+  (splitting_touching_properties fuel contour row).1
+
+/-- The length used by RegionToPath is enough fuel for all recursive splits. -/
+theorem splitting_touching_loops_fuel_stable (fuel extra : Nat) (contour : List Cell)
+    (enough : contour.length ≤ fuel) :
+    splitTouchingHoles (fuel + extra) contour = splitTouchingHoles fuel contour :=
+  (splitting_touching_properties fuel contour 0).2 extra enough
+
+private def flipCrossing (p : Int × Int) : Int × Int := (p.1, -p.2)
+
+private theorem edge_crossing_reversed (row : Int) (a b : Cell) :
+    edgeCrossing row b a = (edgeCrossing row a b).map flipCrossing := by
+  rcases a with ⟨ax, ay⟩
+  rcases b with ⟨bx, by_⟩
+  unfold edgeCrossing
+  by_cases rising : ay < by_
+  · have forward := Raster.pixel_grid_crossing_exact ax ay (bx - ax) (by_ - ay) row false (by omega)
+    have reverse := Raster.pixel_grid_crossing_exact ax ay (bx - ax) (by_ - ay) row true (by omega)
+    have hx : ax + (bx - ax) = bx := by omega
+    have hy : ay + (by_ - ay) = by_ := by omega
+    simp [hx, hy] at forward reverse
+    rw [forward, reverse]
+    split <;> simp [flipCrossing]
+  · by_cases level : ay = by_
+    · subst by_
+      simp [Raster.pixel_grid_crossing_horizontal]
+    · have reverse := Raster.pixel_grid_crossing_exact bx by_ (ax - bx) (ay - by_) row false (by omega)
+      have forward := Raster.pixel_grid_crossing_exact bx by_ (ax - bx) (ay - by_) row true (by omega)
+      have hx : bx + (ax - bx) = ax := by omega
+      have hy : by_ + (ay - by_) = ay := by omega
+      simp [hx, hy] at forward reverse
+      rw [forward, reverse]
+      split <;> simp [flipCrossing]
+
+private theorem crossings_from_reversed (row : Int) (start finish : Cell) (middle : List Cell) :
+    crossingsFrom row start finish middle.reverse =
+      ((crossingsFrom row finish start middle).reverse).map flipCrossing := by
+  induction middle generalizing start with
+  | nil =>
+    simp only [List.reverse_nil, crossingsFrom]
+    have one : (edgeCrossing row start finish).reverse = edgeCrossing row start finish := by
+      unfold edgeCrossing
+      cases Raster.pixelGridCrossing start finish row <;> rfl
+    rw [one, edge_crossing_reversed]
+  | cons x rest ih =>
+    simp only [List.reverse_cons, crossingsFrom, List.reverse_append, List.map_append]
+    rw [crossings_from_append_chunk, ih, crossingsFrom, edge_crossing_reversed row start x]
+    have one : (edgeCrossing row start x).reverse = edgeCrossing row start x := by
+      unfold edgeCrossing
+      cases Raster.pixelGridCrossing start x row <;> rfl
+    rw [one]
+
+theorem rotating_contour_preserves_crossing_multiplicity (row : Int) (before after : List Cell) :
+    (contourCrossings row (before ++ after)).Perm (contourCrossings row (after ++ before)) := by
+  cases before with
+  | nil => simp
+  | cons a front =>
+    cases after with
+    | nil => simp
+    | cons b tail =>
+      simp only [List.cons_append, contourCrossings]
+      rw [crossings_from_append_chunk, crossings_from_append_chunk]
+      exact List.perm_append_comm
+
+theorem reversing_contour_reverses_winding (row : Int) (contour : List Cell) :
+    (contourCrossings row contour.reverse).Perm ((contourCrossings row contour).map flipCrossing) := by
+  cases contour with
+  | nil => simp [contourCrossings]
+  | cons a tail =>
+    simp only [List.reverse_cons]
+    apply (rotating_contour_preserves_crossing_multiplicity row tail.reverse [a]).trans
+    simp only [List.cons_append, List.nil_append, contourCrossings]
+    rw [crossings_from_reversed]
+    exact (List.reverse_perm _).map _
+
+
+theorem outline_crossings (corners : List Cell) (reverseOuter : Bool) (row : Int) :
+    (contourCrossings row (outline corners reverseOuter)).Perm
+      (if signedArea corners ≤ 0 ∧ reverseOuter = true then
+        (contourCrossings row corners).map flipCrossing else contourCrossings row corners) := by
+  let oriented := if signedArea corners > 0 then corners.reverse else corners
+  let begin := oriented.idxOf (topLeft oriented)
+  let ordered := oriented.drop begin ++ oriented.take begin
+  let path := (diagonalize (2 * ordered.length) 1 ordered.toArray).toList
+  have rotate : (contourCrossings row ordered).Perm (contourCrossings row oriented) := by
+    have perm := rotating_contour_preserves_crossing_multiplicity row (oriented.take begin) (oriented.drop begin)
+    rw [List.take_append_drop] at perm
+    exact perm.symm
+  have diag : contourCrossings row path = contourCrossings row ordered := by
+    simpa [path] using diagonalize_preserves_crossings (2 * ordered.length) 1 ordered.toArray row (by decide)
+  have base : (contourCrossings row path).Perm (contourCrossings row oriented) :=
+    (diag ▸ rotate)
+  by_cases hole : 0 < signedArea corners
+  · have outEq : outline corners reverseOuter = path.reverse := by
+      simp [outline, path, ordered, begin, oriented, hole]
+    have notOuter : ¬(signedArea corners ≤ 0 ∧ reverseOuter = true) := by omega
+    rw [outEq, ite_eq_right notOuter]
+    have flipped : (contourCrossings row oriented).Perm ((contourCrossings row corners).map flipCrossing) := by
+      simpa [oriented, hole] using reversing_contour_reverses_winding row corners
+    have total := (reversing_contour_reverses_winding row path).trans ((base.trans flipped).map flipCrossing)
+    simpa [List.map_map, Function.comp_def, flipCrossing] using total
+  · have baseOrig : (contourCrossings row path).Perm (contourCrossings row corners) := by
+      simpa [oriented, hole] using base
+    have nonpos : signedArea corners ≤ 0 := by omega
+    cases reverseOuter
+    · have outEq : outline corners false = path := by
+        simp [outline, path, ordered, begin, oriented, hole]
+      simpa [outEq] using baseOrig
+    · have outEq : outline corners true = path.reverse := by
+        simp [outline, path, ordered, begin, oriented, hole]
+      rw [outEq]
+      simpa [nonpos] using (reversing_contour_reverses_winding row path).trans (baseOrig.map flipCrossing)
+
 /-- Rasterizing RegionToPath's output also preserves every possible 2×2 intersection,
 including the diagonal contacts. An exterior border checks for extra pixels. -/
 theorem two_by_two_regions_round_trip :

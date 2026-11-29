@@ -233,7 +233,30 @@ private def firstTouch (corners : List Cell) : Option (Nat × Nat) :=
     let begin := (corners.take end_).idxOf p
     if begin < end_ then some (begin, end_) else none
 
-private def splitTouchingHoles : Nat → List Cell → List (List Cell)
+private theorem first_touch_returns_equal_vertices (corners : List Cell) (start stop : Nat)
+    (h : firstTouch corners = some (start, stop)) :
+    ∃ point, start < stop ∧ corners[start]? = some point ∧ corners[stop]? = some point := by
+  unfold firstTouch at h
+  obtain ⟨⟨point, j⟩, member, found⟩ := List.exists_of_findSome?_eq_some h
+  dsimp only at found
+  split at found
+  · rename_i earlier
+    simp only [Option.some.injEq, Prod.mk.injEq] at found
+    obtain ⟨hjStart, hjStop⟩ := found
+    subst start
+    subst stop
+    have jbound : j < corners.length := by
+      simpa using List.snd_lt_of_mem_zipIdx member
+    have earlierInTake : (corners.take j).idxOf point < (corners.take j).length := by
+      rw [List.length_take]
+      omega
+    have first : (corners.take j)[(corners.take j).idxOf point]? = some point := by
+      rw [List.getElem?_eq_getElem earlierInTake, List.getElem_idxOf earlierInTake]
+    rw [List.getElem?_take_of_lt earlier] at first
+    exact ⟨point, earlier, first, List.mk_mem_zipIdx_iff_getElem?.mp member⟩
+  · contradiction
+
+def splitTouchingHoles : Nat → List Cell → List (List Cell)
   | 0, corners => [corners]
   | n + 1, corners =>
     if signedArea corners ≤ 0 then [corners] else
@@ -242,6 +265,35 @@ private def splitTouchingHoles : Nat → List Cell → List (List Cell)
     | some (begin, end_) =>
       splitTouchingHoles n (corners.take begin ++ corners.drop end_) ++
       splitTouchingHoles n ((corners.drop begin).take (end_ - begin))
+
+/-- The split decision is independent of the fuel. A split always uses two
+occurrences of the same point, and both parts are shorter than the input. -/
+theorem split_touching_step (corners : List Cell) :
+    (∀ n, splitTouchingHoles (n + 1) corners = [corners]) ∨
+      ∃ begin end_ point, begin < end_ ∧ corners[begin]? = some point ∧ corners[end_]? = some point ∧
+        (corners.take begin ++ corners.drop end_).length < corners.length ∧
+        ((corners.drop begin).take (end_ - begin)).length < corners.length ∧
+        ∀ n, splitTouchingHoles (n + 1) corners =
+          splitTouchingHoles n (corners.take begin ++ corners.drop end_) ++
+          splitTouchingHoles n ((corners.drop begin).take (end_ - begin)) := by
+  by_cases area : signedArea corners ≤ 0
+  · exact Or.inl (fun n => by simp [splitTouchingHoles, area])
+  · cases chosen : firstTouch corners with
+    | none => exact Or.inl (fun n => by simp [splitTouchingHoles, area, chosen])
+    | some pair =>
+      obtain ⟨begin, end_⟩ := pair
+      obtain ⟨point, before, first, second⟩ := first_touch_returns_equal_vertices corners begin end_ chosen
+      have bound : end_ < corners.length := by
+        by_cases h : end_ < corners.length
+        · exact h
+        · simp [List.getElem?_eq_none (by omega : corners.length ≤ end_)] at second
+      refine Or.inr ⟨begin, end_, point, before, first, second, ?_, ?_, ?_⟩
+      · simp only [List.length_append, List.length_take, List.length_drop]
+        omega
+      · simp only [List.length_take, List.length_drop]
+        omega
+      · intro n
+        simp [splitTouchingHoles, area, chosen]
 
 private def contourBounds (corners : List Cell) : Cell × Cell :=
   let first := corners.head?.getD (0, 0)
