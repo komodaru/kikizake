@@ -657,8 +657,9 @@ static int extend(int i) {
     return 0;
 }
 /* d2grad l t r b lin|rad 22|10 clamp|wrap|mirror <x0 y0 x1 y1 | cx cy ox oy rx ry> <n> {<pos>
- * <color>}*n: a gradient stop collection (gamma 2.2 or 1.0, that extend mode), a linear or
- * radial brush with those properties, FillRectangle -> "grad <hr>" when a create fails */
+ * <color>}*n [<opacity> <m11 m12 m21 m22 dx dy>]: a stop collection and a gradient brush.
+ * The optional brush properties apply to radial brushes. FillRectangle -> "grad <hr>"
+ * when a create fails. */
 static void op_grad(void) {
     D2D1_RECT_F r = { fl(1), fl(2), fl(3), fl(4) };
     int lin = is(5, "lin");
@@ -669,7 +670,18 @@ static void op_grad(void) {
     float g[6];
     for (int i = 0; i < (lin ? 4 : 6); i++) g[i] = fl(8 + i);
     long n = num(at);
-    if (bad || n < 0 || n > 12 || ntok != at + 1 + 5 * n) { bad = 1; return; }
+    if (bad || n < 0 || n > 12 || (ntok != at + 1 + 5 * n && (lin || ntok != at + 8 + 5 * n))) {
+        bad = 1; return;
+    }
+    int tail = at + 1 + 5 * n;
+    D2D1_BRUSH_PROPERTIES brush;
+    const D2D1_BRUSH_PROPERTIES *props = NULL;
+    if (ntok == tail + 7) {
+        brush.opacity = fl(tail);
+        const D2D1_MATRIX_3X2_F m = { { { fl(tail + 1), fl(tail + 2), fl(tail + 3), fl(tail + 4), fl(tail + 5), fl(tail + 6) } } };
+        brush.transform = m;
+        props = &brush;
+    }
     D2D1_GRADIENT_STOP st[12];
     for (int i = 0; i < n; i++) { st[i].position = fl(at + 1 + 5 * i); st[i].color = color4(at + 2 + 5 * i); }
     if (bad) return;
@@ -683,7 +695,7 @@ static void op_grad(void) {
         hr = ID2D1RenderTarget_CreateLinearGradientBrush(rt, &lp, NULL, c, (ID2D1LinearGradientBrush **)&b);
     } else {
         D2D1_RADIAL_GRADIENT_BRUSH_PROPERTIES rp = { { g[0], g[1] }, { g[2], g[3] }, g[4], g[5] };
-        hr = ID2D1RenderTarget_CreateRadialGradientBrush(rt, &rp, NULL, c, (ID2D1RadialGradientBrush **)&b);
+        hr = ID2D1RenderTarget_CreateRadialGradientBrush(rt, &rp, props, c, (ID2D1RadialGradientBrush **)&b);
     }
     ID2D1GradientStopCollection_Release(c);
     if (FAILED(hr)) { out("grad %08lx\n", hr); return; }

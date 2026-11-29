@@ -1283,6 +1283,62 @@ end");
             }
         }
     }
+    let identity = "1 0 0 1 0 0";
+    for ext in ["clamp", "wrap", "mirror"] {
+        for (name, opacity, brush, world) in [
+            ("transparent", "0", identity, identity),
+            ("eighth", "0.125", identity, identity),
+            ("below-zero", "-0.25", identity, identity),
+            ("above-one", "1.25", identity, identity),
+            ("nan-opacity", "0x7fc00000", identity, identity),
+            ("inf-opacity", "0x7f800000", identity, identity),
+            ("neg-inf-opacity", "0xff800000", identity, identity),
+            ("turn", "1", "0 1 -1 0 7 0", identity),
+            ("skew", "0.5", "1 0.25 -0.4 1 1 1", "1.125 0.125 0.25 1 -1 0.5"),
+            ("reflect", "0.7", "-1 0 0 1 7 0", "1.2 -0.125 0.1 1 0.25 0.5"),
+            ("collapsed", "0.5", "1 0 0 0 0 1", identity),
+            ("nan-matrix", "0.5", "0x7fc00000 0 0 1 0 0", identity),
+            ("inf-translation", "1", "1 0 0 1 0x7f800000 0", identity),
+        ] {
+            writeln!(s, "case radial-brush-{ext}-{name}
+d2target 8 8
+d2clear 19 55 87 201
+d2xform {world}
+d2grad 1 1 7 7 rad 22 {ext} 3 3 0.5 -0.75 5 2 3 0 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212 {opacity} {brush}
+d2read
+end");
+        }
+        writeln!(s, "case radial-brush-{ext}-zero-radius
+d2target 8 8
+d2grad 1 1 7 7 rad 10 {ext} 3 3 0 0 0 2 3 0 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212 0.61 {identity}
+d2read
+end");
+    }
+    for (ext, gamma, coords, stops, opacity) in [
+        ("clamp", 10, "4 2 2.125 2.875 4.25 1.125", "4 0 81 90 51 107 0.25 90 220 167 192 0.5 91 207 190 223 1 192 71 13 64", "0.61"),
+        ("wrap", 10, "3.25 4.5 1.125 -0.375 3.25 2.75", "3 0 90 15 240 0 0.5 100 63 80 165 1 220 101 81 188", "0.61"),
+        ("mirror", 10, "3.25 4.5 1.125 -0.375 3.25 2.75", "3 0 90 15 240 0 0.5 100 63 80 165 1 220 101 81 188", "0.33"),
+    ] {
+        let clear = if ext == "mirror" { "0 0 0 0" } else { "19 55 87 201" };
+        writeln!(s, "case radial-brush-{ext}-opacity-rounding
+d2target 8 8
+d2clear {clear}
+d2grad -64 -64 64 64 rad {gamma} {ext} {coords} {stops} {opacity} {identity}
+d2read
+end");
+    }
+    writeln!(s, "case radial-brush-wrap-texel-boundary
+d2target 8 8
+d2xform 0 1 -1 0 7 0
+d2grad -64 -64 64 64 rad 22 wrap 3 3 0 0 4 2 3 0 219 10 71 150 0.43 24 191 121 186 1 88 83 252 239 0.625 1 0.25 -0.4 1 1 1
+d2read
+end");
+    let opacity = 71.5f64 / 215.0;
+    writeln!(s, "case radial-brush-solid-opacity-rounding
+d2target 1 1
+d2grad 0 0 1 1 rad 22 clamp 0 0 0 0 0 1 1 0 215 215 215 255 {opacity} {identity}
+d2read
+end");
     s
 }
 

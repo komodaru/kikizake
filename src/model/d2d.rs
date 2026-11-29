@@ -1193,8 +1193,8 @@ pub enum Place {
 pub enum Paint<'a> {
     Solid([u8; 4]),
     Bitmap { bmp: &'a Bitmap, place: Place, ext: (Extend, Extend), interp: Interp, opacity: u32 },
-    /// a linear gradient: its ramp texture sampled along u (D2D.GRAD)
-    Ramp(&'a Ramp),
+    /// A gradient ramp and the brush opacity.
+    Ramp(&'a Ramp, f32),
 }
 
 /// a gradient's interpolation space (D2D1_GAMMA)
@@ -1614,13 +1614,23 @@ impl Ramp {
     /// the color at pixel (x, y): u at its center; linear: texel position u n - 1/2, the
     /// fraction rounded to 1/256, the two texels lerped and rounded; radial: WARP's 8-bit
     /// sampler, the position's 8 fraction bits and the lerp both floored
-    fn at(&self, x: usize, y: usize) -> [u8; 4] {
+    fn at(&self, x: usize, y: usize, opacity: f32) -> [u8; 4] {
+        let full_opacity = opacity.to_bits() == 1.0f32.to_bits();
+        if self.tex.len() == 1 && !full_opacity {
+            return self.tex.first().copied().unwrap_or_default()
+                .map(|c| rounded_byte((f32::from(c) / 255.0) * opacity * 255.0));
+        }
         let (cx, cy) = (x as f32 + 0.5, y as f32 + 0.5);
         let n = self.tex.len();
         let u = match &self.u {
             Along::Linear(u) => (u[0] * cx + u[1] * cy) + u[2],
             Along::Radial { m, h, r, focal } => {
-                let (px, py) = ((m[0] * cx + m[2] * cy) + m[4], (m[1] * cx + m[3] * cy) + m[5]);
+                let [a, b, c, d, tx, ty] = *m;
+                let (px, py) = if focal.is_none() {
+                    (a * cx + (c * cy + tx), b * cx + (d * cy + ty))
+                } else {
+                    ((a * cx + c * cy) + tx, (b * cx + d * cy) + ty)
+                };
                 let (h, r) = (*h, *r);
                 let u = match focal {
                     None => (px * px + py * py).sqrt().max(h),
@@ -1652,7 +1662,17 @@ impl Ramp {
                 let q = (p * 256.0).floor() as i64;
                 let (i, w) = (q >> 8, (q & 255) as u32);
                 let (c0, c1) = (self.tex[self.ext.index(i, n)], self.tex[self.ext.index(i + 1, n)]);
-                return [0, 1, 2, 3].map(|k| ((u32::from(c0[k]) * (256 - w) + u32::from(c1[k]) * w) >> 8) as u8);
+                let ([b0, g0, r0, a0], [b1, g1, r1, a1]) = (c0, c1);
+                return [(b0, b1), (g0, g1), (r0, r1), (a0, a1)].map(|(lo, hi)| {
+                    let sample = u32::from(lo) * (256 - w) + u32::from(hi) * w;
+                    if full_opacity {
+                        u8::try_from(sample >> 8).unwrap_or_default()
+                    } else {
+                        // The opacity path preserves seven fraction bits before scaling.
+                        let sample = u16::try_from(sample >> 1).unwrap_or_default();
+                        rounded_byte(f32::from(sample) * (opacity / 128.0))
+                    }
+                });
             }
         };
         let p = u * n as f32 - 0.5;
@@ -1683,7 +1703,7 @@ impl Paint<'_> {
         match *self {
             Paint::Solid(c) => c,
             Paint::Bitmap { bmp, place, ext, interp, opacity } => texel_at(bmp, place, ext, interp, opacity, x, y),
-            Paint::Ramp(r) => r.at(x, y),
+            Paint::Ramp(r, opacity) => r.at(x, y, opacity),
         }
     }
 }
@@ -1987,13 +2007,17 @@ pub fn premultiply(c: [i64; 4]) -> [u8; 4] {
     premultiply_o(c, 1.0)
 }
 
+fn rounded_byte(v: f32) -> u8 {
+    v.round_ties_even() as u8
+}
+
 /// MEASURED (D2D.OPACITY): a brush's opacity multiplies the alpha in f32 before premultiplying
 pub fn premultiply_o(c: [i64; 4], o: f32) -> [u8; 4] {
     let f = |v: i64| v as f32 / 255.0;
     // brush opacity is clamped to 0..1 before it scales the alpha (D2D.OPACITY)
     let a = f(c[3]) * o.clamp(0.0, 1.0);
-    let ch = |v: i64| ((f(v) * a) * 255.0).round_ties_even() as u8;
-    [ch(c[2]), ch(c[1]), ch(c[0]), (a * 255.0).round_ties_even() as u8]
+    let ch = |v: i64| rounded_byte(f(v) * a * 255.0);
+    [ch(c[2]), ch(c[1]), ch(c[0]), rounded_byte(a * 255.0)]
 }
 
 
@@ -2724,9 +2748,19 @@ impl D2d {
                 let ext = t.get(7).and_then(|t| Extend::parse(t)).ok_or(Fail::Bad)?;
                 let at = if lin { 12 } else { 14 };
                 let k = n(op, at)?;
-                if !(0..=12).contains(&k) || len != at + 1 + 5 * k as usize {
+                if !(0..=12).contains(&k) {
                     return Err(Fail::Bad);
                 }
+                let end = at + 1 + 5 * k as usize;
+                let (opacity, brush) = if len == end {
+                    (1.0, None)
+                } else if !lin && len == end.wrapping_add(7) {
+                    hit(clause::D2D_GRAD_RADIAL_BRUSH);
+                    let opacity = f(op, end)?;
+                    (if opacity.is_nan() { 0.0 } else { opacity.clamp(0.0, 1.0) }, Some(mat(op, end.wrapping_add(1))?))
+                } else {
+                    return Err(Fail::Bad);
+                };
                 let mut stops = Vec::new();
                 for i in 0..k as usize {
                     let c = color(at + 2 + 5 * i)?;
@@ -2760,7 +2794,12 @@ impl D2d {
                     &[sx, sy, ex, ey] => Ramp::linear(&tg.st.m, (sx, sy), (ex, ey), &stops, gamma, ext),
                     &[cx, cy, ox, oy, rx, ry] => {
                         hit(clause::D2D_GRAD_RADIAL);
-                        Ramp::radial(&tg.st.m, (cx, cy), (ox, oy), rx, ry, &stops, gamma, ext)
+                        let mapping = brush.map_or(tg.st.m, |brush| mul(&brush, &tg.st.m));
+                        if brush.is_some_and(|m| m.into_iter().any(|v| !v.is_finite())) {
+                            Some(Ramp::one_texel(&stops, gamma, ext, true))
+                        } else {
+                            Ramp::radial(&mapping, (cx, cy), (ox, oy), rx, ry, &stops, gamma, ext)
+                        }
                     }
                     _ => return Err(Fail::Bad),
                 }.ok_or(Fail::Unmodeled(open::D2D_RT))?;
@@ -2769,7 +2808,7 @@ impl D2d {
                 }
                 hit(clause::D2D_GRAD);
                 let before = tg.px.clone();
-                fill(tg, &Geom::Rect(r), &Paint::Ramp(&ramp))?;
+                fill(tg, &Geom::Rect(r), &Paint::Ramp(&ramp, opacity))?;
                 tg.keep_clipped(&before);
                 return Ok(());
             }
