@@ -1,4 +1,4 @@
-kikizake calls gdi-64 cases 31090005528c81f0 src 393856c224bde394423bb61b0836cd8beccdbea32a30f6c29f5da18017432f39 shirusu ee0452b4e404443ad956f9cafd9f4f5be1912b2b stdout repeated events 55402 other 0
+kikizake calls gdi-64 cases 31090005528c81f0 src f72078f6c82bb78f2c5902d596849c93688923a728b171fefe7b69a707ff811c shirusu ee0452b4e404443ad956f9cafd9f4f5be1912b2b stdout repeated events 55402 other 0
 case draw-then-poke
 CreateCompatibleDC(h0) = h1
 CreateDIBSection(h1,p,0,p,h0,0) = h2
@@ -12952,6 +12952,7 @@ SelectObject(h4,h3) = h5
 DeleteObject(h5) = 1
 DeleteDC(h4) = 1
 case convert-8-from-24
+out repeated
 CreateCompatibleDC(h0) = h1
 CreateDIBSection(h1,p,0,p,h0,0) = h2
 SelectObject(h1,h2) = h3
@@ -12969,6 +12970,7 @@ SelectObject(h4,h3) = h5
 DeleteObject(h5) = 1
 DeleteDC(h4) = 1
 case convert-8-from-32
+out repeated
 CreateCompatibleDC(h0) = h1
 CreateDIBSection(h1,p,0,p,h0,0) = h2
 SelectObject(h1,h2) = h3

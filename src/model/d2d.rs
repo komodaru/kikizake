@@ -448,20 +448,43 @@ impl Simplification {
 /// what Widen gives the sink (D2D.WIDEN): an axis-aligned rectangle its outer rectangle and,
 /// when wider and taller than the stroke, its inner one (ALTERNATE); anything else (WINDING)
 /// the widener's rails of every figure as one open figure
-fn widen_text(g: &Geom, w: f32, tol: f32, world: Option<&M>) -> Res<(String, u32)> {
+fn widen_text(g: &Geom, w: f32, tol: f32, world: Option<&M>, style: Option<super::d2dwiden::Stroke>) -> Res<(String, u32)> {
+    use super::d2dwiden::Join;
     if let Geom::Rect(r) = g {
         let [l, t, r, b] = *r;
         let hw = w.abs() * 0.5;
         let rect = |l: f32, t: f32, r: f32, b: f32| Fig { start: (l, t), segs: vec![Seg::L((r, t)), Seg::L((r, b)), Seg::L((l, b))], closed: true };
-        let mut figs = vec![rect(l - hw, t - hw, r + hw, b + hw)];
+        let outer = |offset| {
+            let p = [
+                (l - hw, t - offset), (l - offset, t - hw), (r + offset, t - hw), (r + hw, t - offset),
+                (r + hw, b + offset), (r + offset, b + hw), (l - offset, b + hw), (l - hw, b + offset),
+            ];
+            let [start, rest @ ..] = p;
+            Fig { start, segs: rest.into_iter().map(Seg::L).collect(), closed: true }
+        };
+        let join = style.map_or(Join::Miter(10.0), |s| s.join);
+        let corner_limit = std::f64::consts::SQRT_2;
+        let outer = match join {
+            Join::Round => rrect_fig(rrect_points(l - hw, t - hw, r + hw, b + hw, hw, hw)),
+            Join::Bevel => outer(0.0),
+            Join::MiterOrBevel(limit) if limit.is_nan() || limit < corner_limit => outer(0.0),
+            Join::Miter(limit) if limit < corner_limit => {
+                let cut = (super::d2dtess::output_coordinate(limit) * std::f32::consts::SQRT_2 - 1.0).max(0.0) * hw;
+                outer(cut)
+            }
+            Join::Miter(_) | Join::MiterOrBevel(_) => rect(l - hw, t - hw, r + hw, b + hw),
+        };
+        let mut figs = vec![(join == Join::Round, outer)];
         if r - l > w.abs() && b - t > w.abs() {
-            figs.push(rect(l + hw, t + hw, r - hw, b - hw));
+            figs.push((false, rect(l + hw, t + hw, r - hw, b - hw)));
         }
         if let Some(m) = world {
-            figs = figs.iter().map(|f| f.transformed(m)).collect();
+            figs = figs.iter().map(|(rounded, f)| (*rounded, f.transformed(m))).collect();
         }
         hit(clause::D2D_WIDEN);
-        return Ok((sink_text(false, false, &figs), 0));
+        let answer = if join == Join::Round { round_widen_text(&figs) }
+            else { sink_figures(false, false, figs.iter().map(|(_, f)| (false, f))) };
+        return Ok((answer, 0));
     }
     if let Some(mut figs) = round_widen(g, w) {
         if let Some(m) = world {
@@ -491,7 +514,12 @@ fn widen_text(g: &Geom, w: f32, tol: f32, world: Option<&M>) -> Res<(String, u32
         None
     };
     let (_, round, figs) = shape(rect.as_ref().unwrap_or(g));
-    let figs = super::d2dwiden::widen(&figs, round, world.unwrap_or(&IDENTITY), w, tol).map_err(|_| Fail::Unmodeled(open::D2D_SIMP))?;
+    let world = world.unwrap_or(&IDENTITY);
+    let figs = if let Some(style) = style {
+        super::d2dwiden::widen_with_style(&figs, round, world, w, tol, style)
+    } else {
+        super::d2dwiden::widen(&figs, round, world, w, tol)
+    }.map_err(|_| Fail::Unmodeled(open::D2D_SIMP))?;
     Ok((sink_text(true, false, &figs), 0))
 }
 
@@ -2087,6 +2115,42 @@ fn mhex(m: &M) -> String {
     m.iter().map(|v| hex(*v)).collect::<Vec<_>>().join(" ")
 }
 
+struct StrokeInput {
+    caps: [i64; 3],
+    join: i64,
+    miter: f32,
+    dash_style: i64,
+    offset: f32,
+    dashes: Vec<f32>,
+}
+
+impl StrokeInput {
+    fn parse(op: &Op, at: usize, dash_at: usize) -> Res<Self> {
+        let arg = |offset| at.saturating_add(offset);
+        let dashes: Vec<f32> = (dash_at..op.tok.len()).map(|i| f(op, i)).collect::<Res<_>>()?;
+        if dashes.len() > 32 {
+            return Err(Fail::Bad);
+        }
+        Ok(Self {
+            caps: [n(op, at)?, n(op, arg(1))?, n(op, arg(2))?],
+            join: n(op, arg(3))?,
+            miter: f(op, arg(4))?,
+            dash_style: n(op, arg(5))?,
+            offset: f(op, arg(6))?,
+            dashes,
+        })
+    }
+
+    fn valid_enums(&self) -> bool {
+        self.caps.iter().all(|c| (0..=3).contains(c)) && (0..=3).contains(&self.join)
+            && (0..=5).contains(&self.dash_style)
+    }
+
+    fn valid_pattern(&self) -> bool {
+        (self.dash_style == 5) != self.dashes.is_empty()
+    }
+}
+
 impl D2d {
     fn slot(op: &Op, i: usize) -> Res<usize> {
         let g = n(op, i)?;
@@ -2219,6 +2283,37 @@ impl D2d {
                 out.push("path 00000000 00000000".into());
             }
             "d2sink" => self.sink(op, out)?,
+            "d2widenstyle" => {
+                let geometry = self.geom(op, 1, out)?;
+                let width = f(op, 2)?;
+                let tolerance = f(op, 3)?;
+                let world = match t.get(11).map(String::as_str) {
+                    Some("dashes") | None => None,
+                    Some(_) => Some(mat(op, 11)?),
+                };
+                let after_world = if world.is_some() { 17usize } else { 11 };
+                let dash_at = match t.get(after_world).map(String::as_str) {
+                    None => after_world,
+                    Some("dashes") if len > after_world.saturating_add(1) => after_world.saturating_add(1),
+                    Some(_) => return Err(Fail::Bad),
+                };
+                let Some(geometry) = geometry else { return Ok(true) };
+                let input = StrokeInput::parse(op, 4, dash_at)?;
+                if !input.valid_enums() || !input.valid_pattern() {
+                    out.push(format!("widenstyle stroke hr {E_INVALIDARG:08x}"));
+                    return Ok(true);
+                }
+                if input.dash_style != 0 {
+                    return Err(Fail::Unmodeled(open::D2D_SIMP));
+                }
+                let [start, end, _] = input.caps;
+                let start = super::d2dwiden::Cap::parse(start).ok_or(Fail::Bad)?;
+                let end = super::d2dwiden::Cap::parse(end).ok_or(Fail::Bad)?;
+                let join = super::d2dwiden::Join::parse(input.join, input.miter).ok_or(Fail::Bad)?;
+                let style = super::d2dwiden::Stroke { caps: [start, end], join };
+                let (figures, hr) = widen_text(&geometry, width, tolerance, world.as_ref(), Some(style))?;
+                out.push(format!("widenstyle{figures} hr {hr:08x}"));
+            }
             "d2simp" | "d2outline" | "d2widen" | "d2combine" | "d2tess" => {
                 let g = self.geom(op, 1, out)?;
                 let mut at = 2;
@@ -2266,7 +2361,7 @@ impl D2d {
                 }
                 if t[0] == "d2widen" {
                     let tol = if explicit_tol { f(op, at)? } else { 0.25 };
-                    let (figures, hr) = widen_text(&g, width, tol, world.as_ref())?;
+                    let (figures, hr) = widen_text(&g, width, tol, world.as_ref(), None)?;
                     out.push(format!("widen{figures} hr {hr:08x}"));
                     return Ok(true);
                 }
@@ -2571,21 +2666,13 @@ impl D2d {
     }
 
     fn stroke(&mut self, op: &Op, out: &mut Vec<String>) -> Res<()> {
-        let p: Vec<i64> = [1, 2, 3, 4, 6].iter().map(|&i| n(op, i)).collect::<Res<_>>()?;
-        let (miter, offset) = (f(op, 5)?, f(op, 7)?);
-        let dashes: Vec<f32> = (8..op.tok.len()).map(|i| f(op, i)).collect::<Res<_>>()?;
-        if dashes.len() > 32 {
-            return Err(Fail::Bad);
-        }
-        let (caps, join, style) = (&p[0..3], p[3], p[4]);
+        let input = StrokeInput::parse(op, 1, 8)?;
         hit(clause::D2D_STROKE_ENUM);
-        let ok = caps.iter().all(|c| (0..=3).contains(c)) && (0..=3).contains(&join) && (0..=5).contains(&style);
-        if !ok {
+        if !input.valid_enums() {
             out.push(format!("stroke hr {E_INVALIDARG:08x}"));
             return Ok(());
         }
-        let custom = style == 5;
-        if custom != !dashes.is_empty() {
+        if !input.valid_pattern() {
             hit(clause::D2D_STROKE_DASHES);
             out.push(format!("stroke hr {E_INVALIDARG:08x}"));
             return Ok(());
@@ -2593,6 +2680,7 @@ impl D2d {
         // (MEASURED: any miter limit, offset and dash value is kept as given, NaN, infinite and
         // negative ones included)
         hit(clause::D2D_STROKE_VALUES);
+        let StrokeInput { caps: [start, end, dash], join, miter, dash_style: style, offset, dashes } = input;
         // (MEASURED: the predefined styles' patterns, in stroke widths, whatever the caps)
         let pattern: &[f32] = match style {
             1 => &[2.0, 2.0],
@@ -2605,7 +2693,7 @@ impl D2d {
             hit(clause::D2D_STROKE_PATTERN);
         }
         hit(clause::D2D_STROKE_GET);
-        let mut s = format!("stroke = {} {} {} {join} {} {style} {} {}", caps[0], caps[1], caps[2], hex(miter), hex(offset), pattern.len());
+        let mut s = format!("stroke = {start} {end} {dash} {join} {} {style} {} {}", hex(miter), hex(offset), pattern.len());
         for d in pattern {
             s += " ";
             s += &hex(*d);

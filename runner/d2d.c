@@ -158,19 +158,25 @@ static void op_cs(void) {
 /* ---------------------------------------------------------------------------------------- */
 /* stroke styles */
 
+static HRESULT create_stroke_style(int at, int dash_at, ID2D1StrokeStyle **style) {
+    D2D1_STROKE_STYLE_PROPERTIES p = { num(at), num(at + 1), num(at + 2), num(at + 3),
+        fl(at + 4), num(at + 5), fl(at + 6) };
+    float dashes[32];
+    int n = ntok - dash_at;
+    if (n < 0 || n > 32) { bad = 1; return E_INVALIDARG; }
+    for (int i = 0; i < n; i++) dashes[i] = fl(dash_at + i);
+    if (bad) return E_INVALIDARG;
+    return ID2D1Factory_CreateStrokeStyle(fac, &p, n ? dashes : NULL, n, style);
+}
+
 /* d2stroke <startcap> <endcap> <dashcap> <join> <miter> <dashstyle> <offset> [dashes...]:
  * CreateStrokeStyle (dashes NULL when none) -> "stroke hr <hr>" or
  * "stroke = <start end dash join> <miter> <style> <offset> <count> <dashes GetDashes gives>" */
 static void op_stroke(void) {
     if (!factory()) { out("stroke none\n"); return; }
-    D2D1_STROKE_STYLE_PROPERTIES p = { num(1), num(2), num(3), num(4), fl(5), num(6), fl(7) };
-    float d[32];
-    int n = ntok - 8;
-    if (n > 32) { bad = 1; return; }
-    for (int i = 0; i < n; i++) d[i] = fl(8 + i);
-    if (bad) return;
     ID2D1StrokeStyle *s = NULL;
-    HRESULT hr = ID2D1Factory_CreateStrokeStyle(fac, &p, n ? d : NULL, n, &s);
+    HRESULT hr = create_stroke_style(1, 8, &s);
+    if (bad) return;
     if (FAILED(hr) || !s) { out("stroke hr %08lx\n", hr); return; }
     out("stroke = %d %d %d %d", ID2D1StrokeStyle_GetStartCap(s), ID2D1StrokeStyle_GetEndCap(s), ID2D1StrokeStyle_GetDashCap(s), ID2D1StrokeStyle_GetLineJoin(s));
     outf(ID2D1StrokeStyle_GetMiterLimit(s));
@@ -451,6 +457,34 @@ static void op_simp(void) {
     else if (tess) hr = g->lpVtbl->Tessellate(g, NULL, tol, s);
     else hr = g->lpVtbl->Outline(g, NULL, tol, s);
     out(" hr %08lx\n", hr);
+}
+
+/* d2widenstyle <g> <width> <tolerance> <stroke-style properties>
+ * [matrix] [dashes <length>...]. The seven properties have d2stroke's order. */
+static void op_widenstyle(void) {
+    ID2D1Geometry *g = get(1);
+    float width = fl(2), tol = fl(3);
+    int at = 11;
+    D2D1_MATRIX_3X2_F world;
+    const D2D1_MATRIX_3X2_F *transform = NULL;
+    if (ntok > at && !is(at, "dashes")) {
+        matrix(at, &world);
+        transform = &world;
+        at += 6;
+    }
+    if (ntok != at) {
+        if (ntok <= at + 1 || !is(at, "dashes")) { bad = 1; return; }
+        at++;
+    }
+    if (bad || !g) return;
+    ID2D1StrokeStyle *style = NULL;
+    HRESULT hr = create_stroke_style(4, at, &style);
+    if (bad) return;
+    if (FAILED(hr) || !style) { out("widenstyle stroke hr %08lx\n", hr); return; }
+    out("widenstyle");
+    hr = g->lpVtbl->Widen(g, width, style, transform, tol, (void *)&ksink);
+    out(" hr %08lx\n", hr);
+    ID2D1StrokeStyle_Release(style);
 }
 
 /* ---------------------------------------------------------------------------------------- */
@@ -778,7 +812,8 @@ static const struct kz_op d2d_ops[] = {
     { "d2rect", op_rect }, { "d2ell", op_ell }, { "d2rrect", op_rrect }, { "d2xf", op_xf }, { "d2path", op_path },
     { "d2sink", op_sink }, { "d2bounds", op_bounds }, { "d2in", op_in }, { "d2area", op_area }, { "d2len", op_area },
     { "d2cmp", op_cmp }, { "d2count", op_count },
-    { "d2simp", op_simp }, { "d2outline", op_simp }, { "d2widen", op_simp }, { "d2combine", op_simp }, { "d2tess", op_simp },
+    { "d2simp", op_simp }, { "d2outline", op_simp }, { "d2widen", op_simp }, { "d2widenstyle", op_widenstyle },
+    { "d2combine", op_simp }, { "d2tess", op_simp },
     { "d2target", op_target }, { "d2aa", op_aa }, { "d2xform", op_xform }, { "d2clear", op_clear },
     { "d2fill", op_fill }, { "d2fillg", op_fill }, { "d2brush", op_brush }, { "d2read", op_read },
     { "d2info", op_info }, { "d2dpi", op_dpi }, { "d2tags", op_tags }, { "d2flush", op_flush },
