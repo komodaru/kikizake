@@ -1038,5 +1038,22 @@ gpadd 0 lines 3 -0.25 2 1.75 4.5 6.25 9.75
 gpwiden 0 0 - 0.25
 gppathinfo 0
 end");
+    for (name, matrix_x, cap, line) in [
+        ("round-horizontal", "0x3f800000", 18, "0 1 12 1"),
+        ("round-horizontal-negative", "0x3f800000", 18, "-0 -0 12 0"),
+        ("round-vertical", "0x3f800000", 18, "0 0 0 12"),
+        ("round-vertical-negative", "0x3f800000", 18, "0 -0 0 12"),
+        ("diamond-reflected", "0xbf800000", 19, "0 0 0 -12"),
+        ("arrow-diagonal", "0x3f800000", 20, "-0 -0 12 12"),
+    ] {
+        writeln!(s, "case pathwiden-anchor-zero-{name}
+gpmatrix 0 {matrix_x} 0 0 0x3f800000 0 0
+gppen 0 0xff000000 2 cap {cap} {cap} 0
+gppath 0 0
+gpadd 0 line {line}
+gpwiden 0 0 0 0.25
+gppathinfo 0
+end");
+    }
     s
 }

@@ -587,6 +587,9 @@ spec/lean/Kikizake/GdiPlus/Anchor.lean::horizontal_anchor_uses_endpoint lean GP.
 spec/lean/Kikizake/GdiPlus/Anchor.lean::vertical_anchor_uses_endpoint lean GP.PEN.WIDE.ANCHOR.PLACE
 spec/lean/Kikizake/GdiPlus/WideRoute.lean::singular_matrix_leaves_no_anchored_outline lean GP.PEN.WIDE.ANCHOR.OUTLINE
 spec/lean/Kikizake/GdiPlus/WideRoute.lean::closed_paths_append_no_anchors lean GP.PEN.WIDE.ANCHOR.OUTLINE
+spec/lean/Kikizake/GdiPlus/WideRoute.lean::nearest_anchor_stores_positive_zero lean GP.PEN.WIDE.ANCHOR.OUTLINE
+spec/lean/Kikizake/GdiPlus/WideRoute.lean::downward_anchor_stores_negative_zero lean GP.PEN.WIDE.ANCHOR.OUTLINE
+spec/lean/Kikizake/GdiPlus/WideRoute.lean::vertical_round_anchor_preserves_positive_zero lean GP.PEN.WIDE.ANCHOR.OUTLINE
 spec/lean/Kikizake/GdiPlus/WideRoute.lean::anchor_dashes_without_pattern_use_solid_body lean GP.PEN.WIDE.ANCHOR.OUTLINE GP.PEN.DASH
 spec/lean/Kikizake/GdiPlus/WideRoute.lean::anchored_dash_keeps_round_cap lean GP.PEN.WIDE.ANCHOR.OUTLINE
 spec/lean/Kikizake/GdiPlus/WideRoute.lean::diamond_anchor_follows_the_body lean GP.PEN.WIDE.ANCHOR.OUTLINE

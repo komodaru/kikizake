@@ -2811,3 +2811,51 @@ gpadd 0 lines 3 -0.25 2 1.75 4.5 6.25 9.75
 gpwiden 0 0 - 0.25
 gppathinfo 0
 end
+case pathwiden-anchor-zero-round-horizontal
+gpmatrix 0 0x3f800000 0 0 0x3f800000 0 0
+gppen 0 0xff000000 2 cap 18 18 0
+gppath 0 0
+gpadd 0 line 0 1 12 1
+gpwiden 0 0 0 0.25
+gppathinfo 0
+end
+case pathwiden-anchor-zero-round-horizontal-negative
+gpmatrix 0 0x3f800000 0 0 0x3f800000 0 0
+gppen 0 0xff000000 2 cap 18 18 0
+gppath 0 0
+gpadd 0 line -0 -0 12 0
+gpwiden 0 0 0 0.25
+gppathinfo 0
+end
+case pathwiden-anchor-zero-round-vertical
+gpmatrix 0 0x3f800000 0 0 0x3f800000 0 0
+gppen 0 0xff000000 2 cap 18 18 0
+gppath 0 0
+gpadd 0 line 0 0 0 12
+gpwiden 0 0 0 0.25
+gppathinfo 0
+end
+case pathwiden-anchor-zero-round-vertical-negative
+gpmatrix 0 0x3f800000 0 0 0x3f800000 0 0
+gppen 0 0xff000000 2 cap 18 18 0
+gppath 0 0
+gpadd 0 line 0 -0 0 12
+gpwiden 0 0 0 0.25
+gppathinfo 0
+end
+case pathwiden-anchor-zero-diamond-reflected
+gpmatrix 0 0xbf800000 0 0 0x3f800000 0 0
+gppen 0 0xff000000 2 cap 19 19 0
+gppath 0 0
+gpadd 0 line 0 0 0 -12
+gpwiden 0 0 0 0.25
+gppathinfo 0
+end
+case pathwiden-anchor-zero-arrow-diagonal
+gpmatrix 0 0x3f800000 0 0 0x3f800000 0 0
+gppen 0 0xff000000 2 cap 20 20 0
+gppath 0 0
+gpadd 0 line -0 -0 12 12
+gpwiden 0 0 0 0.25
+gppathinfo 0
+end

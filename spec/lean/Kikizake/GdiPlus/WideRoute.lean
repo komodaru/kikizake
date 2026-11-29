@@ -180,6 +180,15 @@ private def anchorReference (d : Bool) (cap : Nat) : Option (Nat × Nat × List 
   | 20 => some (s, one, capPoints 1 [(0, 0), (negative one, negative s), (one, negative s)])
   | _ => none
 
+private def placeBuiltinAnchor (d : Bool) (cap : Nat) (point axis : Pair)
+    (scale : Nat) (origin : Pair) : Pair :=
+  let r := ops d
+  let (x, y) := Anchor.place d point axis scale origin
+  let signedZero := r.sub 0 0
+  let keepY := cap == 18 && point.1 == neg F32.fmt one && isZero point.2 &&
+    isZero axis.1 && flt axis.2 0 && origin.2 == 0
+  (r.add x signedZero, if keepY then y else r.add y signedZero)
+
 private def anchorEnd (d fromEnd : Bool) (cap : Nat) (origin : Pair) (width unit doubled : Nat)
     (points : List Anchor.Marked) : Option (List Anchor.Marked × List Pt) := do
   let some (length, inset, outline) := anchorReference d cap | pure (points, [])
@@ -188,7 +197,7 @@ private def anchorEnd (d fromEnd : Bool) (cap : Nat) (origin : Pair) (width unit
   let (axis, kept) ← Anchor.trim d fromEnd points length inset reach
   let direction := (neg F32.fmt axis.1, neg F32.fmt axis.2)
   pure (kept, outline.map fun p =>
-    let (x, y) := Anchor.place d (p.x, p.y) direction scale origin
+    let (x, y) := placeBuiltinAnchor d cap (p.x, p.y) direction scale origin
     { p with x, y })
 
 private def anchorFigure (d : Bool) (pen : Pen) (unit doubled : Nat) (f : List Pt) :
@@ -250,6 +259,21 @@ theorem singular_matrix_leaves_no_outline (d : Bool) (pen : Pen) (m : List Nat)
 
 private def translation : List Nat := [one, 0, 0, one, 0x40400000, 0xc0000000]
 private def linePath : List Pt := [⟨0, 0, 0, false⟩, ⟨0x40800000, 0, 1, false⟩]
+
+theorem nearest_anchor_stores_positive_zero :
+    placeBuiltinAnchor false 20 (0, 0) (0xbf800000, 0xbf800000) one
+      (0x80000000, 0x80000000) = (0, 0) := by
+  decide +kernel
+
+theorem downward_anchor_stores_negative_zero :
+    placeBuiltinAnchor true 18 (one, 0x80000000) (0xbf800000, 0) 0x40000000
+      (0, 0) = (0x80000000, 0x40000000) := by
+  decide +kernel
+
+theorem vertical_round_anchor_preserves_positive_zero :
+    placeBuiltinAnchor true 18 (0xbf800000, 0x80000000) (0, 0xbf800000) 0x40000000
+      (0, 0) = (0x40000000, 0) := by
+  decide +kernel
 
 theorem singular_matrix_leaves_no_anchored_outline (d : Bool) (pen : Pen) (m : List Nat)
     (flatness : Nat) (path : List Pt) (h : inverse (ops d) m = none) :

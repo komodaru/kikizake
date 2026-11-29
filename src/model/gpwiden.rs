@@ -982,6 +982,16 @@ pub(crate) fn place_anchor(r: Round, q: P, d: P, s: f32, o: P) -> P {
     )
 }
 
+fn place_builtin_anchor(r: Round, anchor: Anchor, q: P, d: P, s: f32, o: P) -> P {
+    let (x, y) = place_anchor(r, q, d, s, o);
+    let zero = r.sub(0.0, 0.0);
+    // Stored outline coordinates take the rounding mode's zero sign. The
+    // negative x extremum of an upward round anchor preserves its y zero.
+    let keep_y = anchor == Anchor::Round && q.0.to_bits() == (-1.0_f32).to_bits() && q.1 == 0.0
+        && d.0 == 0.0 && d.1 < 0.0 && o.1.to_bits() == 0;
+    (r.add(x, zero), if keep_y { y } else { r.add(y, zero) })
+}
+
 /// GpEndCapCreator on each open subpath (geometry.md 9, 21d-21g): the start's then the end's
 /// fill caps, then their stroke caps, each walk erasing the points within the cap's radius of
 /// its end and moving the first kept one to the circle pulled back by the base inset; the cap
@@ -1023,8 +1033,13 @@ fn anchors(r: Round, figs: &mut [(Vec<P>, bool)], pen: &Pen, m: &Matrix, minv: &
                     let s = if s2 > s1 { s2 } else { s1 };
                     let g = shorten(r, pts, &mut marked, &order, *l, cap.base, mm);
                     let d = (-g.0, -g.1);
+                    let line_cap = if forward { caps.0 } else { caps.1 };
                     figs_out.extend(fill.iter().map(|q| {
-                        let (x, y) = place_anchor(r, (q.x, q.y), d, s, o);
+                        let (x, y) = if let Cap::Anchor(anchor) = line_cap {
+                            place_builtin_anchor(r, anchor, (q.x, q.y), d, s, o)
+                        } else {
+                            place_anchor(r, (q.x, q.y), d, s, o)
+                        };
                         Point { x, y, ..*q }
                     }));
                 }
