@@ -1742,16 +1742,19 @@ fn walked(x: i64, y: i64, w: i64, h: i64, fmt: Fmt) -> Res<Walked> {
     let bad = || Fail::Bad;
     let b = i64::try_from(fmt.bytes()).ok().ok_or_else(bad)?;
     let p = crate::model::ddraw::pitch(w, u32::try_from(fmt.bytes()).ok().ok_or_else(bad)?.wrapping_mul(8));
-    let a = y.checked_mul(p).and_then(|r| r.checked_add(x.checked_mul(b)?)).ok_or_else(bad)?;
-    let (row, at) = (a.div_euclid(p), a.rem_euclid(p));
+    // Normalize the column against the pitch before applying the row. This is the
+    // quotient and remainder of the byte address without multiplying by y first.
+    let column = x.checked_mul(b).ok_or_else(bad)?;
+    let row = y.checked_add(column.div_euclid(p)).ok_or_else(bad)?;
+    let at = column.rem_euclid(p);
     let end = w.wrapping_mul(b);
-    if a < 0 {
+    if row < 0 {
         return Err(Fail::Unmodeled(open::D3D7_TRI_CLIP));
     }
-    if a.checked_add(b).ok_or(Fail::Bad)? > h.wrapping_mul(p) {
+    let tail = at.wrapping_add(b);
+    if row >= h || row == h.wrapping_sub(1) && tail > p {
         return Ok(Walked::PastEnd);
     }
-    let tail = at.wrapping_add(b);
     if at >= end {
         if tail <= p {
             return Ok(Walked::Padding);
@@ -1767,6 +1770,49 @@ fn walked(x: i64, y: i64, w: i64, h: i64, fmt: Fmt) -> Res<Walked> {
     let k = usize::try_from(row.wrapping_mul(w).wrapping_add(at.div_euclid(b))).ok().ok_or(Fail::Bad)?;
     let offset = i8::try_from(byte).ok().ok_or(Fail::Bad)?;
     Ok(Walked::In { k, offset })
+}
+
+#[cfg(kani)]
+mod span_address_proofs {
+    use super::{walked, Fmt, Walked};
+
+    // Cover the measured right edge and Ramp's preceding-row pixel. Its first-row
+    // case would address before the surface and is outside this proof.
+    #[kani::proof]
+    fn neighboring_span_addresses_preserve_store_position() {
+        let fmt = match kani::any::<u8>() & 3 {
+            0 => Fmt::R565,
+            1 => Fmt::R555,
+            2 => Fmt::R24,
+            _ => Fmt::X32,
+        };
+        let arch = if kani::any() { 32 } else { 64 };
+        crate::model::set_arch(arch);
+        let w = 1 + i64::from(kani::any::<u8>());
+        let h = 1 + i64::from(kani::any::<u8>());
+        let x = i64::from(kani::any::<i16>());
+        let y = i64::from(kani::any::<u8>());
+        kani::assume((-1..=w).contains(&x) && y < h && (x >= 0 || y > 0));
+        let bytes = i64::try_from(fmt.bytes()).unwrap();
+        let pitch = crate::model::ddraw::pitch(w, u32::try_from(bytes * 8).unwrap());
+        let pad = pitch - w * bytes;
+        let answer = walked(x, y, w, h, fmt).unwrap();
+        if (0..w).contains(&x) {
+            assert!(matches!(answer, Walked::In { k, offset: 0 } if i64::try_from(k).unwrap() == y * w + x));
+        } else if pad >= bytes {
+            assert!(matches!(answer, Walked::Padding));
+        } else if x == -1 {
+            assert!(matches!(answer, Walked::In { k, offset }
+                if i64::try_from(k).unwrap() == y * w - 1 && i64::from(offset) == pad));
+            assert!(pad == 0 || fmt == Fmt::R24);
+        } else if y + 1 == h {
+            assert!(matches!(answer, Walked::PastEnd));
+        } else {
+            assert!(matches!(answer, Walked::In { k, offset }
+                if i64::try_from(k).unwrap() == (y + 1) * w && i64::from(offset) == -pad));
+            assert!(pad == 0 || fmt == Fmt::R24);
+        }
+    }
 }
 
 /// a ramp draw (crate::model::ramp, from the clean-room notes on d3dim.dll): MEASURED (d3d7rast

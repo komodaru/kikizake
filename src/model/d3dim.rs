@@ -566,6 +566,13 @@ mod proofs {
     use super::{iceil, raster_long, trunc, x87_div};
 
     #[kani::proof]
+    fn raster_long_matches_the_executor_float_conversion() {
+        let value = kani::any::<i32>();
+        let raster = raster_long(i64::from(value)).unwrap();
+        assert_eq!(raster.to_bits(), (value as f32).to_bits());
+    }
+
+    #[kani::proof]
     fn advancing_scan_edges_have_a_positive_height() {
         let top = f32::from_bits(kani::any());
         let bottom = f32::from_bits(kani::any());
