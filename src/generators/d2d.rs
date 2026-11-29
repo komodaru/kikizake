@@ -1200,6 +1200,55 @@ d2read
 end");
         }
     }
+    let infinite = "0xff800000 0xff800000 0x7f800000 0x7f800000";
+    let maximum = "-3.4028235e38 -3.4028235e38 3.4028235e38 3.4028235e38";
+    let identity = "1 0 0 1 0 0";
+    let shear = "1 0.25 -0.375 1 0.125 -0.75";
+    let polygon = "d2path 0 wind m 0.25 0.25 7.75 1 4.5 7.75 1.5 5 z\n";
+    let ellipse = "d2ell 0 4 4 3.75 3\n";
+    for (name, bounds, matrix, geometry) in [
+        ("maximum", maximum, identity, ""),
+        ("maximum-shear", maximum, shear, ""),
+        ("infinite-rotated", infinite, "0 1 -1 0 8 0", ""),
+        ("infinite-collapsed", infinite, "0 0 0 0 4 4", ""),
+        ("infinite-nan-transform", infinite, "0x7fc00000 0 0 1 0 0", ""),
+        ("mixed-reversed", "3.4028235e38 0x7f800000 0xff800000 -3.4028235e38", shear, ""),
+        ("maximum-polygon", maximum, shear, polygon),
+        ("infinite-curve", infinite, shear, ellipse),
+        ("nan-left", "0x7fc00000 1 6 6", identity, ""),
+        ("nan-top", "1 0x7fc12345 6 6", shear, ""),
+        ("nan-right-polygon", "1 1 0x7fc00000 6", shear, polygon),
+        ("nan-bottom-curve", "1 1 6 0x7fc00000", shear, ellipse),
+    ] {
+        let mask = if geometry.is_empty() { "" } else { " 0" };
+        writeln!(s, "case layer-content-{name}
+d2target 8 8
+d2clear 19 55 87 201
+{geometry}d2xform {matrix}
+d2layer {bounds} 0.625{mask}
+d2xform {identity}
+d2fill 0 0 8 8 251 129 73 217
+d2poplayer
+d2fill 6 6 8 8 21 173 81 255
+d2read
+end");
+    }
+    for (name, push) in [("clip", "d2clip 1 1 7 7 per"), ("layer", "d2layer 1 1 7 7 0.625")] {
+        for (pop_name, pop) in [("clip", "d2unclip"), ("layer", "d2poplayer")] {
+            writeln!(s, "case layer-frame-{name}-pop-{pop_name}
+d2target 8 8
+d2clear 19 55 87 201
+{push}
+d2fill 0 0 8 8 251 129 73 217
+d2read
+{pop}
+d2fill 6 6 8 8 21 173 81 255
+d2read
+d2fill 2 2 7 7 118 33 175 255
+d2read
+end");
+        }
+    }
     // Record the geometry sink before the render target clips to its scan frame.
     for rx in ["1e13", "1e14", "4e18"] {
         for ry in ["0.09375", "0.23", "0.625"] {
@@ -1217,7 +1266,6 @@ d2ell 0 -0.2 -1.5 4e18 0.23
 d2xf 1 0 1 1 0 1 0.25 0.5
 d2simp 1 cubics
 end");
-    let identity = "1 0 0 1 0 0";
     for (name, points, transform) in [
         ("triangle", "0.625 7.375 7.0625 -0.4375 5.375 -1", identity),
         ("quadrilateral", "4.5625 5.5625 -1.1875 5 -1.125 3.6875 7.3125 4.375", identity),
