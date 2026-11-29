@@ -222,7 +222,12 @@ fn diagonalize(mut p: Vec<V>) -> Vec<V> {
 
 #[cfg(test)]
 mod tests {
-    use super::{diagonalize, pixels, points, FillMode, Path, Round, V};
+    use super::{diagonalize, pixels, points, split_touching_holes, to_path, FillMode, Path, Pixels, Round, V};
+
+    fn raster(figures: &[Vec<V>], round: Round, fill: FillMode) -> Pixels {
+        let identity = [1.0, 0.0, 0.0, 1.0, 0.0, 0.0];
+        pixels(round, &Path::of(1, points(figures)), &identity, fill).unwrap()
+    }
 
     #[test]
     fn diagonalization_keeps_crossings_at_merges_and_closure() {
@@ -230,7 +235,6 @@ mod tests {
         let stair_simplified: &[V] = &[(0, 0), (4, 0), (0, 4)];
         let closing_corner: &[V] = &[(0, 0), (4, 0), (3, 1), (0, 1)];
         let closing_simplified: &[V] = &[(0, 0), (4, 0), (3, 1)];
-        let identity = [1.0, 0.0, 0.0, 1.0, 0.0, 0.0];
         for (contour, expected) in [(stair, stair_simplified), (closing_corner, closing_simplified)] {
             for (dx, dy) in [(-11, -7), (0, 0), (8, 13)] {
                 let shifted = |v: &[V]| v.iter().map(|&(x, y)| (x + dx, y + dy)).collect::<Vec<_>>();
@@ -239,10 +243,58 @@ mod tests {
                 assert_eq!(after, shifted(expected));
                 for round in [Round::Down, Round::Nearest] {
                     for fill in [FillMode::Alternate, FillMode::Winding] {
-                        let raster = |fig: &Vec<V>| {
-                            pixels(round, &Path::of(1, points(std::slice::from_ref(fig))), &identity, fill).unwrap()
-                        };
-                        assert_eq!(raster(&before), raster(&after), "{round:?} {fill:?}, offset ({dx},{dy})");
+                        assert_eq!(raster(std::slice::from_ref(&before), round, fill),
+                            raster(std::slice::from_ref(&after), round, fill), "{round:?} {fill:?}, offset ({dx},{dy})");
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn recursively_split_touching_holes_preserve_coverage() {
+        let touching = [(0, 0), (2, 0), (2, 2), (4, 2), (4, 4), (6, 4),
+            (6, 6), (4, 6), (4, 4), (2, 4), (2, 2), (0, 2)];
+        for (dx, dy) in [(-11, -7), (0, 0), (8, 13)] {
+            let mut before: Vec<_> = touching.iter().map(|&(x, y)| (x + dx, y + dy)).collect();
+            for reverse in [false, true] {
+                if reverse {
+                    before.reverse();
+                }
+                let mut after = Vec::new();
+                split_touching_holes(before.clone(), &mut after);
+                if reverse {
+                    assert_eq!(after, [before.clone()]);
+                } else {
+                    let expected: Vec<Vec<_>> = [4, 2, 0].into_iter().map(|n| {
+                        let (x, y) = (dx + n, dy + n);
+                        vec![(x, y), (x + 2, y), (x + 2, y + 2), (x, y + 2)]
+                    }).collect();
+                    assert_eq!(after, expected);
+                }
+                for round in [Round::Down, Round::Nearest] {
+                    for fill in [FillMode::Alternate, FillMode::Winding] {
+                        assert_eq!(raster(std::slice::from_ref(&before), round, fill), raster(&after, round, fill),
+                            "{round:?} {fill:?}, offset ({dx},{dy}), reverse {reverse}");
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn region_with_three_touching_holes_round_trips() {
+        let filled = (1 << 25) - 1;
+        let holes = (1 << 6) | (1 << 12) | (1 << 18);
+        for (dx, dy) in [(-11, -7), (0, 0), (8, 13)] {
+            let region = Pixels::from_bits((dx, dy), 5, 5, filled ^ holes).unwrap();
+            let contours = to_path(&region);
+            assert_eq!(contours.len(), 4);
+            for round in [Round::Down, Round::Nearest] {
+                let back = raster(&contours, round, FillMode::Winding);
+                for y in i64::from(dy) - 1..=i64::from(dy) + 5 {
+                    for x in i64::from(dx) - 1..=i64::from(dx) + 5 {
+                        assert_eq!(back.has(x, y), region.has(x, y), "{round:?}, offset ({dx},{dy}), pixel ({x},{y})");
                     }
                 }
             }
