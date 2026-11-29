@@ -47,6 +47,36 @@ fn holes_diagonalize_as_measured() {
     assert_eq!(to_path(&cells(r, &[])), vec![vec![(0, 0); 4]]);
 }
 
+/// Every pair of 2×2 masks within two pixels on each axis, in both rounding modes.
+#[test]
+fn intersected_small_masks_round_trip() {
+    let square = |bits: u32, x0: i64, y0: i64| -> Vec<(i64, i64)> {
+        (0..4).filter(|&i| bits & (1 << i) != 0).map(|i| (x0 + i % 2, y0 + i / 2)).collect()
+    };
+    for r in [Round::Down, Round::Nearest] {
+        for own_bits in 0..16 {
+            let own = square(own_bits, -1, -1);
+            let own_mask = cells(r, &own);
+            for dy in -2..=2 {
+                for dx in -2..=2 {
+                    for whole_bits in 0..16 {
+                        let whole = square(whole_bits, dx - 1, dy - 1);
+                        let region = own_mask.and(&cells(r, &whole));
+                        let figs = to_path(&region);
+                        let back = pixels(r, &Path::of(1, points(&figs)), &ID, FillMode::Winding).unwrap();
+                        for y in -4..=3 {
+                            for x in -4..=3 {
+                                assert_eq!(back.has(x, y), own.contains(&(x, y)) && whole.contains(&(x, y)),
+                                    "{r:?} own {own_bits:#x}, whole {whole_bits:#x}, offset ({dx},{dy}), pixel ({x},{y})");
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(400))]
     /// any pixel set's figures, filled aliased with Winding, are that pixel set again, and come
