@@ -927,7 +927,7 @@ impl CurveDashCursor {
             let distance = source - edge.group_start;
             let end_of_group = edge.curve.is_none_or(|curve| curve.last);
             if end_of_group && (distance - edge.length).abs() < 1e-6 {
-                self.edge += 1;
+                self.edge = self.edge.saturating_add(1);
                 self.phase = prefix - offset;
                 self.cycles = cycle;
                 return (edge.to, None);
@@ -946,7 +946,7 @@ impl CurveDashCursor {
                 self.phase = phase;
                 self.cycles += cycles;
             }
-            self.edge += 1;
+            self.edge = self.edge.saturating_add(1);
         }
         (f64::INFINITY, None)
     }
