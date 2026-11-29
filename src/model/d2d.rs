@@ -1263,6 +1263,11 @@ fn well_formed(mut st: Vec<Stop>) -> (Vec<Stop>, [f32; 4], [f32; 4]) {
     let near0 = |p: f32| p.abs() < STOP_EPS;
     let at = |a: Stop, b: Stop, pos: f32| mix(a.c, b.c, (pos - a.pos) / (b.pos - a.pos));
     st.sort_by(|a, b| a.pos.partial_cmp(&b.pos).unwrap_or(std::cmp::Ordering::Equal));
+    if st.first().is_some_and(|s| s.pos.is_nan()) {
+        // A leading NaN leaves no lower stop for the interpolation at zero.
+        let c = [0.0; 4];
+        return (vec![Stop { pos: 0.0, c }, Stop { pos: 1.0, c }], c, c);
+    }
     let n = st.len();
     let mut out: Vec<Stop> = Vec::new();
     let first;
