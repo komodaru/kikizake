@@ -912,7 +912,7 @@ fn dash_spans(lengths: &[f64], raw_phase: f64, raw_period: f64, scale: f64, edge
         });
         // An unsnapped line cut uses the pattern's original units locally before conversion.
         // Constructing the distance from scaled absolute stations can change the final bit.
-        let to_distance = if scale != 1.0 && to == nominal && adjustment == 0.0 {
+        let to_distance = if scale > 1.0 && to.to_bits() == nominal.to_bits() && adjustment == 0.0 {
             let edge = edges.get(edges.partition_point(|edge| edge.to <= to));
             edge.filter(|edge| edge.curve.is_none() && edge.from < to).map(|edge| {
                 let start = edge.from * scale.recip();
