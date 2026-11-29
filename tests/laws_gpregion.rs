@@ -47,7 +47,7 @@ fn holes_diagonalize_as_measured() {
     assert_eq!(to_path(&cells(r, &[])), vec![vec![(0, 0); 4]]);
 }
 
-/// Every pair of 2×2 masks within two pixels on each axis, in both rounding modes.
+/// Every pair of 2×2 masks within two pixels on each axis, using both fill and rounding modes.
 #[test]
 fn intersected_small_masks_round_trip() {
     let square = |bits: u32, x0: i64, y0: i64| -> Vec<(i64, i64)> {
@@ -63,17 +63,38 @@ fn intersected_small_masks_round_trip() {
                         let whole = square(whole_bits, dx - 1, dy - 1);
                         let region = own_mask.and(&cells(r, &whole));
                         let figs = to_path(&region);
-                        let back = pixels(r, &Path::of(1, points(&figs)), &ID, FillMode::Winding).unwrap();
-                        for y in -4..=3 {
-                            for x in -4..=3 {
-                                assert_eq!(back.has(x, y), own.contains(&(x, y)) && whole.contains(&(x, y)),
-                                    "{r:?} own {own_bits:#x}, whole {whole_bits:#x}, offset ({dx},{dy}), pixel ({x},{y})");
+                        let path = Path::of(1, points(&figs));
+                        for fill in [FillMode::Alternate, FillMode::Winding] {
+                            let back = pixels(r, &path, &ID, fill).unwrap();
+                            for y in -4..=3 {
+                                for x in -4..=3 {
+                                    assert_eq!(back.has(x, y), own.contains(&(x, y)) && whole.contains(&(x, y)),
+                                        "{r:?} {fill:?} own {own_bits:#x}, whole {whole_bits:#x}, offset ({dx},{dy}), pixel ({x},{y})");
+                                }
                             }
                         }
                     }
                 }
             }
         }
+    }
+}
+
+#[test]
+fn alternate_fill_preserves_a_hole_inside_overlapping_bounds() {
+    // The C-shaped component encloses the ring's box, but has no pixels in it.
+    let c: Vec<_> = (0..7).flat_map(|y| (0..7).map(move |x| (x, y)))
+        .filter(|&(x, y)| x == 0 || y == 0 || y == 6
+            || ((2..=4).contains(&x) && (2..=4).contains(&y) && (x, y) != (3, 3)))
+        .collect();
+    for r in [Round::Down, Round::Nearest] {
+        let region = cells(r, &c);
+        let figs = to_path(&region);
+        let path = Path::of(1, points(&figs));
+        let alternate = pixels(r, &path, &ID, FillMode::Alternate).unwrap();
+        assert_eq!(alternate, region);
+        let winding = pixels(r, &path, &ID, FillMode::Winding).unwrap();
+        assert!(winding.has(3, 3));
     }
 }
 
@@ -111,7 +132,7 @@ fn bottom_corner_replacement_preserves_aliased_pixels() {
 
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(400))]
-    /// any pixel set's figures, filled aliased with Winding, are that pixel set again, and come
+    /// A region's figures recover its aliased pixels in both fill modes and come
     /// in the scan order of their top-left points
     #[test]
     fn region_to_path_keeps_the_pixels(bits in proptest::collection::vec(any::<bool>(), 36), down: bool) {
@@ -119,10 +140,13 @@ proptest! {
         let c: Vec<(i64, i64)> = (0..36).filter(|&i| bits[i]).map(|i| (i as i64 % 6 + 1, i as i64 / 6 + 1)).collect();
         let px = cells(r, &c);
         let figs = to_path(&px);
-        let back = pixels(r, &Path::of(1, points(&figs)), &ID, FillMode::Winding).unwrap();
-        for y in -1..9 {
-            for x in -1..9 {
-                prop_assert_eq!(back.has(x, y), c.contains(&(x, y)), "pixel {} {}", x, y);
+        let path = Path::of(1, points(&figs));
+        for fill in [FillMode::Alternate, FillMode::Winding] {
+            let back = pixels(r, &path, &ID, fill).unwrap();
+            for y in -1..9 {
+                for x in -1..9 {
+                    prop_assert_eq!(back.has(x, y), c.contains(&(x, y)), "{:?} pixel {} {}", fill, x, y);
+                }
             }
         }
         let tl: Vec<(i64, i64)> = figs.iter().map(|f| f.iter().map(|&(x, y)| (y, x)).min().unwrap()).collect();
