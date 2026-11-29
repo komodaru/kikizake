@@ -1118,6 +1118,16 @@ d2rrect 0 0 0 14.5 27 7 1.5
 d2xf 1 0 0 0 0 0.25 13 0
 d2combine 1 1 union 0.0009765625
 end");
+    writeln!(s, "case outline-ellipse-oblique-midpoint
+d2ell 0 13 13 24 7
+d2xf 1 0 1 1.01 0 0 13 2.25
+d2combine 1 1 union 0.015625
+end");
+    writeln!(s, "case outline-ellipse-oblique-reversed-tie
+d2ell 0 0 -3 1.5 3
+d2xf 1 0 0.5 -5e-07 0 0 2.25 2.25
+d2combine 1 1 intersect 0.075
+end");
     let mut fill = |name: &str, setup: &str| {
         for aa in ["aliased", "per"] {
             writeln!(s, "case nonfinite-fill-{name}-{aa}
@@ -1370,6 +1380,20 @@ end");
     ] {
         writeln!(s, "case hollow-rrect-shared-{name}
 d2rrect 0 {rect}
+d2xf 1 0 {matrix}
+d2outline 1 {tolerance}
+d2combine 1 1 {op} {tolerance}
+end");
+    }
+    for (name, geometry, matrix, op, tolerance) in [
+        ("ellipse-forward-x", "d2ell 0 0 -3 1.5 3", "-1.5 2.5 0 0 2.25 2.25", "intersect", "0.075"),
+        ("ellipse-reverse-y", "d2ell 0 13 2.25 65 24", "0 0 -2.5 -1.5 0 13", "intersect", "0.9"),
+        ("rrect-reverse-x", "d2rrect 0 13 2.25 167 40.25 65 7", "-1.25 -0.75 0 0 13 -3", "union", "0.9"),
+        ("rrect-forward-y", "d2rrect 0 -3 -3 5 5 3 3", "0 0 2.5 1.5 13 -19.125", "union", "0.075"),
+        ("ellipse-rounded-horizontal", "d2ell 0 0 -3 0.5 0.5", "2 -2e-09 0 0 -19.125 -3", "union", "0.3"),
+    ] {
+        writeln!(s, "case hollow-shared-oblique-{name}
+{geometry}
 d2xf 1 0 {matrix}
 d2outline 1 {tolerance}
 d2combine 1 1 {op} {tolerance}

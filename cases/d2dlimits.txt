@@ -553,6 +553,16 @@ d2rrect 0 0 0 14.5 27 7 1.5
 d2xf 1 0 0 0 0 0.25 13 0
 d2combine 1 1 union 0.0009765625
 end
+case outline-ellipse-oblique-midpoint
+d2ell 0 13 13 24 7
+d2xf 1 0 1 1.01 0 0 13 2.25
+d2combine 1 1 union 0.015625
+end
+case outline-ellipse-oblique-reversed-tie
+d2ell 0 0 -3 1.5 3
+d2xf 1 0 0.5 -5e-07 0 0 2.25 2.25
+d2combine 1 1 intersect 0.075
+end
 case nonfinite-fill-rect-0-nan-aliased
 d2target 6 6
 d2aa aliased

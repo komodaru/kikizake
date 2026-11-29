@@ -114,21 +114,21 @@ enum SharedShape {
 struct SharedProjection {
     axis: ProjectionAxis,
     shape: SharedShape,
+    check_opposite_midpoint: bool,
+    reversed_ties: bool,
 }
 
 impl ProjectionAxis {
-    fn from_matrix([x, y, u, v, _, _]: [f32; 6]) -> Option<Self> {
-        if u == 0.0 && v == 0.0 {
-            if x > 0.0 && (y == 0.0 || y.to_bits() == x.to_bits()) {
-                return Some(Self::ForwardX);
-            }
-            if (x < 0.0 && y == 0.0) || (x == 0.0 && y < 0.0) {
-                return Some(Self::ReverseX);
-            }
-        } else if x == 0.0 && y == 0.0 && u == 0.0 {
-            return if v > 0.0 { Some(Self::ForwardY) } else { Some(Self::ReverseY) };
+    fn from_matrix([x, y, u, v, _, _]: [f32; 6], horizontal: bool) -> Option<Self> {
+        // The direction follows the sweep's (y, x) order.
+        let forward = |x: f32, y: f32| if horizontal || y == 0.0 { x > 0.0 } else { y > 0.0 };
+        if u == 0.0 && v == 0.0 && (x != 0.0 || y != 0.0) {
+            Some(if forward(x, y) { Self::ForwardX } else { Self::ReverseX })
+        } else if x == 0.0 && y == 0.0 && (u != 0.0 || v != 0.0) {
+            Some(if forward(u, v) { Self::ForwardY } else { Self::ReverseY })
+        } else {
+            None
         }
-        None
     }
 }
 
@@ -289,8 +289,8 @@ fn hollow_figures(edges: &[HollowEdge], curves: &[[[f64; 2]; 4]], steps: &[usize
         let cubic = |part: Part, reverse: bool, point, shared| -> Res<Seg> {
             let curve = curves.get(part.curve).ok_or_else(bad)?;
             if shared {
-                let shape = projection.ok_or_else(bad)?.shape;
-                shared_outline_cubic(*curve, part, reverse, point, shape, &restore)
+                let projection = projection.ok_or_else(bad)?;
+                shared_outline_cubic(*curve, part, reverse, point, projection.check_opposite_midpoint, &restore)
             } else {
                 Ok(outline_cubic(*curve, part, reverse, point, &out))
             }
@@ -383,7 +383,7 @@ fn outline_cubic(curve: [[f64; 2]; 4], part: Part, reverse: bool, end: (f32, f32
     Seg::C(out((a[0], a[1])), out((b[0], b[1])), end)
 }
 
-fn shared_outline_cubic(curve: [[f64; 2]; 4], part: Part, reverse: bool, end: (f32, f32), shape: SharedShape,
+fn shared_outline_cubic(curve: [[f64; 2]; 4], part: Part, reverse: bool, end: (f32, f32), check_opposite_midpoint: bool,
                         restore: &impl Fn((f64, f64)) -> (f64, f64)) -> Res<Seg> {
     let controls = |flip: bool| {
         let (mut b, mut p) = (curve, part);
@@ -407,13 +407,12 @@ fn shared_outline_cubic(curve: [[f64; 2]; 4], part: Part, reverse: bool, end: (f
         let far = if v > f64::from(near) { near.next_up() } else { near.next_down() };
         v.to_bits() == ((f64::from(near) + f64::from(far)) * 0.5).to_bits()
     };
-    // Measured ellipse trims can distinguish the nearest side of an exact
-    // midpoint. The rounded rectangle with a straight span also has cases
-    // where the opposite trim reaches the midpoint and the selected trim misses it.
-    let round_rect = matches!(shape, SharedShape::RoundedRect);
-    if (round_rect || chosen.iter().flatten().copied().any(halfway))
+    // Oblique projections and curves separated by a straight span can reach
+    // the measured midpoint only in the opposite trim direction.
+    if (check_opposite_midpoint || chosen.iter().flatten().copied().any(halfway))
         && chosen.into_iter().flatten().zip(controls(!flip).into_iter().flatten()).any(|(a, b)| {
-            output_coordinate(a).to_bits() != output_coordinate(b).to_bits() && (halfway(a) || round_rect && halfway(b))
+            output_coordinate(a).to_bits() != output_coordinate(b).to_bits()
+                && (halfway(a) || check_opposite_midpoint && halfway(b))
         })
     {
         return Err(bad());
@@ -433,29 +432,40 @@ fn mixes_collapsed_axes(mut geometry: &Geom) -> bool {
     false
 }
 
-fn shared_projected_shape(gs: &[&Geom]) -> Option<(SharedShape, [f32; 6])> {
+fn shared_projection(gs: &[&Geom], lines: &[Line]) -> Option<SharedProjection> {
     let [Geom::Xf(a, first), Geom::Xf(b, second)] = gs else { return None };
     let [x, y, u, v, _, _] = *first;
-    let x_only = (x != 0.0 || y != 0.0) && u == 0.0 && v == 0.0;
-    let y_only = (u != 0.0 || v != 0.0) && x == 0.0 && y == 0.0;
     let key = |v: f32| if v == 0.0 { 0 } else { v.to_bits() };
-    if !(x_only || y_only) || first.map(key) != second.map(key) {
+    if first.map(key) != second.map(key) {
         return None;
     }
-    match (a.as_ref(), b.as_ref()) {
-        (Geom::Ell(a), Geom::Ell(b)) if a.map(key) == b.map(key) => Some((SharedShape::Ellipse, *first)),
+    let horizontal = lines.first().is_none_or(|first| lines.iter().all(|line| line.s.1 == first.s.1 && line.e.1 == first.s.1));
+    let axis = ProjectionAxis::from_matrix(*first, horizontal)?;
+    let shape = match (a.as_ref(), b.as_ref()) {
+        (Geom::Ell(a), Geom::Ell(b)) if a.map(key) == b.map(key) => SharedShape::Ellipse,
         (Geom::RRect(a), Geom::RRect(b)) if a.map(key) == b.map(key) => {
             let [l, t, r, b, rx, ry] = *a;
-            let (radius, span) = if x_only { (rx, r - l) } else { (ry, b - t) };
+            let (radius, span) = match axis {
+                ProjectionAxis::ForwardX | ProjectionAxis::ReverseX => (rx, r - l),
+                ProjectionAxis::ForwardY | ProjectionAxis::ReverseY => (ry, b - t),
+            };
             if !radius.is_finite() || !span.is_finite() || radius == 0.0 || span == 0.0 {
                 return None;
             }
             // A clamped radius leaves no straight span along the retained axis.
-            let shape = if radius.abs() < span.abs() * 0.5 { SharedShape::RoundedRect } else { SharedShape::Ellipse };
-            ProjectionAxis::from_matrix(*first).map(|_| (shape, *first))
+            if radius.abs() < span.abs() * 0.5 { SharedShape::RoundedRect } else { SharedShape::Ellipse }
         }
-        _ => None,
-    }
+        _ => return None,
+    };
+    let axial = (x == 0.0 || y == 0.0) && (u == 0.0 || v == 0.0);
+    let equal_forward_diagonal = x > 0.0 && x.to_bits() == y.to_bits();
+    let check_opposite_midpoint = matches!(shape, SharedShape::RoundedRect) || !(axial || equal_forward_diagonal);
+    let opposite = |x: f32, y: f32| (x > 0.0 && y < 0.0) || (x < 0.0 && y > 0.0);
+    // A horizontal step inside a rising projection can reverse the sweep order
+    // when its input axis points in opposite directions along x and y.
+    let reversed_ties = !horizontal && (opposite(x, y) || opposite(u, v))
+        && lines.iter().any(|line| line.s.1 == line.e.1 && line.s.0 != line.e.0);
+    Some(SharedProjection { axis, shape, check_opposite_midpoint, reversed_ties })
 }
 
 /// The filled contours of Outline or CombineWithGeometry, with fill mode ALTERNATE.
@@ -548,6 +558,10 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Vec
                 parts.push(part.map(|pt| (pt, fwd)));
             }
         }
+    }
+    let shared_projection = shared_projection(gs, &lines);
+    if emit_hollow && matches!(op, Op::Union | Op::Intersect) && shared_projection.is_some_and(|p| p.reversed_ties) {
+        return Err(bad());
     }
     // (D2D.AREA.SHIFT: the points' common power of two taken out, every product and quotient
     // the same scaled by it, the answers scaled back exactly)
@@ -658,9 +672,6 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Vec
     let mut bnd: Vec<Bnd> = Vec::new();
     let mut hollow_points = Vec::<(Q, Fig)>::new();
     let mut hollow_edges = Vec::<HollowEdge>::new();
-    let shared_shape = shared_projected_shape(gs);
-    let shared_projection = shared_shape.and_then(|(shape, matrix)| ProjectionAxis::from_matrix(matrix)
-        .map(|axis| SharedProjection { axis, shape }));
     let mut hollow_tails = std::collections::HashSet::new();
     let mut active: Vec<usize> = Vec::new();
     for v in verts {
@@ -767,10 +778,7 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Vec
                 });
                 let shared_curves = part.is_some() && curved >= 4;
                 if shared_curves && shared_projection.is_none() {
-                    let whole_cubic = part.is_some_and(|(p, _)| curve_steps.get(p.curve) == Some(&1));
-                    if !matches!(shared_shape, Some((SharedShape::Ellipse, _))) || !whole_cubic {
-                        return Err(bad());
-                    }
+                    return Err(bad());
                 }
                 have_hollow_head = true;
                 hollow_tails.insert(pc.b);
