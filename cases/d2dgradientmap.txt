@@ -1302,3 +1302,867 @@ d2xform 1 0.25 -0.25 1 1 0
 d2grad -8 -8 8 8 rad 10 mirror 2 2 0.5 0.25 3 0xff800000 2 0 17 181 225 200 1 255 43 121 100
 d2read
 end
+case nonfinite-stop-lin-22-0-nan-clamp
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 22 clamp 0 0 6 0 3 0x7fc00000 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-22-0-nan-wrap
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 22 wrap 0 0 6 0 3 0x7fc00000 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-22-0-nan-mirror
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 22 mirror 0 0 6 0 3 0x7fc00000 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-22-0-neg-nan-clamp
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 22 clamp 0 0 6 0 3 0xffc00000 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-22-0-neg-nan-wrap
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 22 wrap 0 0 6 0 3 0xffc00000 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-22-0-neg-nan-mirror
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 22 mirror 0 0 6 0 3 0xffc00000 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-22-0-inf-clamp
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 22 clamp 0 0 6 0 3 0x7f800000 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-22-0-inf-wrap
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 22 wrap 0 0 6 0 3 0x7f800000 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-22-0-inf-mirror
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 22 mirror 0 0 6 0 3 0x7f800000 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-22-0-neg-inf-clamp
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 22 clamp 0 0 6 0 3 0xff800000 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-22-0-neg-inf-wrap
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 22 wrap 0 0 6 0 3 0xff800000 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-22-0-neg-inf-mirror
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 22 mirror 0 0 6 0 3 0xff800000 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-22-1-nan-clamp
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 22 clamp 0 0 6 0 3 0 191 21 71 255 0x7fc00000 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-22-1-nan-wrap
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 22 wrap 0 0 6 0 3 0 191 21 71 255 0x7fc00000 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-22-1-nan-mirror
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 22 mirror 0 0 6 0 3 0 191 21 71 255 0x7fc00000 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-22-1-neg-nan-clamp
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 22 clamp 0 0 6 0 3 0 191 21 71 255 0xffc00000 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-22-1-neg-nan-wrap
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 22 wrap 0 0 6 0 3 0 191 21 71 255 0xffc00000 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-22-1-neg-nan-mirror
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 22 mirror 0 0 6 0 3 0 191 21 71 255 0xffc00000 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-22-1-inf-clamp
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 22 clamp 0 0 6 0 3 0 191 21 71 255 0x7f800000 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-22-1-inf-wrap
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 22 wrap 0 0 6 0 3 0 191 21 71 255 0x7f800000 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-22-1-inf-mirror
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 22 mirror 0 0 6 0 3 0 191 21 71 255 0x7f800000 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-22-1-neg-inf-clamp
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 22 clamp 0 0 6 0 3 0 191 21 71 255 0xff800000 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-22-1-neg-inf-wrap
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 22 wrap 0 0 6 0 3 0 191 21 71 255 0xff800000 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-22-1-neg-inf-mirror
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 22 mirror 0 0 6 0 3 0 191 21 71 255 0xff800000 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-22-2-nan-clamp
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 22 clamp 0 0 6 0 3 0 191 21 71 255 0.375 34 221 12 141 0x7fc00000 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-22-2-nan-wrap
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 22 wrap 0 0 6 0 3 0 191 21 71 255 0.375 34 221 12 141 0x7fc00000 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-22-2-nan-mirror
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 22 mirror 0 0 6 0 3 0 191 21 71 255 0.375 34 221 12 141 0x7fc00000 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-22-2-neg-nan-clamp
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 22 clamp 0 0 6 0 3 0 191 21 71 255 0.375 34 221 12 141 0xffc00000 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-22-2-neg-nan-wrap
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 22 wrap 0 0 6 0 3 0 191 21 71 255 0.375 34 221 12 141 0xffc00000 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-22-2-neg-nan-mirror
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 22 mirror 0 0 6 0 3 0 191 21 71 255 0.375 34 221 12 141 0xffc00000 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-22-2-inf-clamp
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 22 clamp 0 0 6 0 3 0 191 21 71 255 0.375 34 221 12 141 0x7f800000 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-22-2-inf-wrap
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 22 wrap 0 0 6 0 3 0 191 21 71 255 0.375 34 221 12 141 0x7f800000 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-22-2-inf-mirror
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 22 mirror 0 0 6 0 3 0 191 21 71 255 0.375 34 221 12 141 0x7f800000 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-22-2-neg-inf-clamp
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 22 clamp 0 0 6 0 3 0 191 21 71 255 0.375 34 221 12 141 0xff800000 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-22-2-neg-inf-wrap
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 22 wrap 0 0 6 0 3 0 191 21 71 255 0.375 34 221 12 141 0xff800000 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-22-2-neg-inf-mirror
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 22 mirror 0 0 6 0 3 0 191 21 71 255 0.375 34 221 12 141 0xff800000 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-10-0-nan-clamp
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 10 clamp 0 0 6 0 3 0x7fc00000 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-10-0-nan-wrap
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 10 wrap 0 0 6 0 3 0x7fc00000 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-10-0-nan-mirror
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 10 mirror 0 0 6 0 3 0x7fc00000 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-10-0-neg-nan-clamp
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 10 clamp 0 0 6 0 3 0xffc00000 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-10-0-neg-nan-wrap
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 10 wrap 0 0 6 0 3 0xffc00000 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-10-0-neg-nan-mirror
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 10 mirror 0 0 6 0 3 0xffc00000 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-10-0-inf-clamp
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 10 clamp 0 0 6 0 3 0x7f800000 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-10-0-inf-wrap
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 10 wrap 0 0 6 0 3 0x7f800000 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-10-0-inf-mirror
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 10 mirror 0 0 6 0 3 0x7f800000 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-10-0-neg-inf-clamp
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 10 clamp 0 0 6 0 3 0xff800000 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-10-0-neg-inf-wrap
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 10 wrap 0 0 6 0 3 0xff800000 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-10-0-neg-inf-mirror
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 10 mirror 0 0 6 0 3 0xff800000 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-10-1-nan-clamp
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 10 clamp 0 0 6 0 3 0 191 21 71 255 0x7fc00000 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-10-1-nan-wrap
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 10 wrap 0 0 6 0 3 0 191 21 71 255 0x7fc00000 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-10-1-nan-mirror
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 10 mirror 0 0 6 0 3 0 191 21 71 255 0x7fc00000 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-10-1-neg-nan-clamp
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 10 clamp 0 0 6 0 3 0 191 21 71 255 0xffc00000 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-10-1-neg-nan-wrap
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 10 wrap 0 0 6 0 3 0 191 21 71 255 0xffc00000 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-10-1-neg-nan-mirror
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 10 mirror 0 0 6 0 3 0 191 21 71 255 0xffc00000 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-10-1-inf-clamp
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 10 clamp 0 0 6 0 3 0 191 21 71 255 0x7f800000 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-10-1-inf-wrap
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 10 wrap 0 0 6 0 3 0 191 21 71 255 0x7f800000 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-10-1-inf-mirror
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 10 mirror 0 0 6 0 3 0 191 21 71 255 0x7f800000 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-10-1-neg-inf-clamp
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 10 clamp 0 0 6 0 3 0 191 21 71 255 0xff800000 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-10-1-neg-inf-wrap
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 10 wrap 0 0 6 0 3 0 191 21 71 255 0xff800000 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-10-1-neg-inf-mirror
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 10 mirror 0 0 6 0 3 0 191 21 71 255 0xff800000 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-10-2-nan-clamp
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 10 clamp 0 0 6 0 3 0 191 21 71 255 0.375 34 221 12 141 0x7fc00000 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-10-2-nan-wrap
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 10 wrap 0 0 6 0 3 0 191 21 71 255 0.375 34 221 12 141 0x7fc00000 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-10-2-nan-mirror
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 10 mirror 0 0 6 0 3 0 191 21 71 255 0.375 34 221 12 141 0x7fc00000 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-10-2-neg-nan-clamp
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 10 clamp 0 0 6 0 3 0 191 21 71 255 0.375 34 221 12 141 0xffc00000 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-10-2-neg-nan-wrap
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 10 wrap 0 0 6 0 3 0 191 21 71 255 0.375 34 221 12 141 0xffc00000 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-10-2-neg-nan-mirror
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 10 mirror 0 0 6 0 3 0 191 21 71 255 0.375 34 221 12 141 0xffc00000 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-10-2-inf-clamp
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 10 clamp 0 0 6 0 3 0 191 21 71 255 0.375 34 221 12 141 0x7f800000 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-10-2-inf-wrap
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 10 wrap 0 0 6 0 3 0 191 21 71 255 0.375 34 221 12 141 0x7f800000 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-10-2-inf-mirror
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 10 mirror 0 0 6 0 3 0 191 21 71 255 0.375 34 221 12 141 0x7f800000 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-10-2-neg-inf-clamp
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 10 clamp 0 0 6 0 3 0 191 21 71 255 0.375 34 221 12 141 0xff800000 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-10-2-neg-inf-wrap
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 10 wrap 0 0 6 0 3 0 191 21 71 255 0.375 34 221 12 141 0xff800000 96 52 228 212
+d2read
+end
+case nonfinite-stop-lin-10-2-neg-inf-mirror
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 lin 10 mirror 0 0 6 0 3 0 191 21 71 255 0.375 34 221 12 141 0xff800000 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-22-0-nan-clamp
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 22 clamp 2 2 0.5 0.25 3 1.5 3 0x7fc00000 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-22-0-nan-wrap
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 22 wrap 2 2 0.5 0.25 3 1.5 3 0x7fc00000 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-22-0-nan-mirror
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 22 mirror 2 2 0.5 0.25 3 1.5 3 0x7fc00000 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-22-0-neg-nan-clamp
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 22 clamp 2 2 0.5 0.25 3 1.5 3 0xffc00000 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-22-0-neg-nan-wrap
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 22 wrap 2 2 0.5 0.25 3 1.5 3 0xffc00000 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-22-0-neg-nan-mirror
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 22 mirror 2 2 0.5 0.25 3 1.5 3 0xffc00000 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-22-0-inf-clamp
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 22 clamp 2 2 0.5 0.25 3 1.5 3 0x7f800000 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-22-0-inf-wrap
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 22 wrap 2 2 0.5 0.25 3 1.5 3 0x7f800000 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-22-0-inf-mirror
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 22 mirror 2 2 0.5 0.25 3 1.5 3 0x7f800000 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-22-0-neg-inf-clamp
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 22 clamp 2 2 0.5 0.25 3 1.5 3 0xff800000 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-22-0-neg-inf-wrap
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 22 wrap 2 2 0.5 0.25 3 1.5 3 0xff800000 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-22-0-neg-inf-mirror
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 22 mirror 2 2 0.5 0.25 3 1.5 3 0xff800000 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-22-1-nan-clamp
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 22 clamp 2 2 0.5 0.25 3 1.5 3 0 191 21 71 255 0x7fc00000 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-22-1-nan-wrap
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 22 wrap 2 2 0.5 0.25 3 1.5 3 0 191 21 71 255 0x7fc00000 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-22-1-nan-mirror
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 22 mirror 2 2 0.5 0.25 3 1.5 3 0 191 21 71 255 0x7fc00000 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-22-1-neg-nan-clamp
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 22 clamp 2 2 0.5 0.25 3 1.5 3 0 191 21 71 255 0xffc00000 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-22-1-neg-nan-wrap
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 22 wrap 2 2 0.5 0.25 3 1.5 3 0 191 21 71 255 0xffc00000 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-22-1-neg-nan-mirror
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 22 mirror 2 2 0.5 0.25 3 1.5 3 0 191 21 71 255 0xffc00000 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-22-1-inf-clamp
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 22 clamp 2 2 0.5 0.25 3 1.5 3 0 191 21 71 255 0x7f800000 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-22-1-inf-wrap
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 22 wrap 2 2 0.5 0.25 3 1.5 3 0 191 21 71 255 0x7f800000 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-22-1-inf-mirror
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 22 mirror 2 2 0.5 0.25 3 1.5 3 0 191 21 71 255 0x7f800000 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-22-1-neg-inf-clamp
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 22 clamp 2 2 0.5 0.25 3 1.5 3 0 191 21 71 255 0xff800000 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-22-1-neg-inf-wrap
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 22 wrap 2 2 0.5 0.25 3 1.5 3 0 191 21 71 255 0xff800000 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-22-1-neg-inf-mirror
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 22 mirror 2 2 0.5 0.25 3 1.5 3 0 191 21 71 255 0xff800000 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-22-2-nan-clamp
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 22 clamp 2 2 0.5 0.25 3 1.5 3 0 191 21 71 255 0.375 34 221 12 141 0x7fc00000 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-22-2-nan-wrap
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 22 wrap 2 2 0.5 0.25 3 1.5 3 0 191 21 71 255 0.375 34 221 12 141 0x7fc00000 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-22-2-nan-mirror
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 22 mirror 2 2 0.5 0.25 3 1.5 3 0 191 21 71 255 0.375 34 221 12 141 0x7fc00000 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-22-2-neg-nan-clamp
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 22 clamp 2 2 0.5 0.25 3 1.5 3 0 191 21 71 255 0.375 34 221 12 141 0xffc00000 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-22-2-neg-nan-wrap
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 22 wrap 2 2 0.5 0.25 3 1.5 3 0 191 21 71 255 0.375 34 221 12 141 0xffc00000 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-22-2-neg-nan-mirror
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 22 mirror 2 2 0.5 0.25 3 1.5 3 0 191 21 71 255 0.375 34 221 12 141 0xffc00000 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-22-2-inf-clamp
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 22 clamp 2 2 0.5 0.25 3 1.5 3 0 191 21 71 255 0.375 34 221 12 141 0x7f800000 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-22-2-inf-wrap
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 22 wrap 2 2 0.5 0.25 3 1.5 3 0 191 21 71 255 0.375 34 221 12 141 0x7f800000 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-22-2-inf-mirror
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 22 mirror 2 2 0.5 0.25 3 1.5 3 0 191 21 71 255 0.375 34 221 12 141 0x7f800000 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-22-2-neg-inf-clamp
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 22 clamp 2 2 0.5 0.25 3 1.5 3 0 191 21 71 255 0.375 34 221 12 141 0xff800000 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-22-2-neg-inf-wrap
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 22 wrap 2 2 0.5 0.25 3 1.5 3 0 191 21 71 255 0.375 34 221 12 141 0xff800000 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-22-2-neg-inf-mirror
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 22 mirror 2 2 0.5 0.25 3 1.5 3 0 191 21 71 255 0.375 34 221 12 141 0xff800000 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-10-0-nan-clamp
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 10 clamp 2 2 0.5 0.25 3 1.5 3 0x7fc00000 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-10-0-nan-wrap
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 10 wrap 2 2 0.5 0.25 3 1.5 3 0x7fc00000 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-10-0-nan-mirror
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 10 mirror 2 2 0.5 0.25 3 1.5 3 0x7fc00000 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-10-0-neg-nan-clamp
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 10 clamp 2 2 0.5 0.25 3 1.5 3 0xffc00000 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-10-0-neg-nan-wrap
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 10 wrap 2 2 0.5 0.25 3 1.5 3 0xffc00000 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-10-0-neg-nan-mirror
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 10 mirror 2 2 0.5 0.25 3 1.5 3 0xffc00000 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-10-0-inf-clamp
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 10 clamp 2 2 0.5 0.25 3 1.5 3 0x7f800000 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-10-0-inf-wrap
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 10 wrap 2 2 0.5 0.25 3 1.5 3 0x7f800000 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-10-0-inf-mirror
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 10 mirror 2 2 0.5 0.25 3 1.5 3 0x7f800000 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-10-0-neg-inf-clamp
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 10 clamp 2 2 0.5 0.25 3 1.5 3 0xff800000 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-10-0-neg-inf-wrap
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 10 wrap 2 2 0.5 0.25 3 1.5 3 0xff800000 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-10-0-neg-inf-mirror
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 10 mirror 2 2 0.5 0.25 3 1.5 3 0xff800000 191 21 71 255 0.375 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-10-1-nan-clamp
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 10 clamp 2 2 0.5 0.25 3 1.5 3 0 191 21 71 255 0x7fc00000 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-10-1-nan-wrap
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 10 wrap 2 2 0.5 0.25 3 1.5 3 0 191 21 71 255 0x7fc00000 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-10-1-nan-mirror
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 10 mirror 2 2 0.5 0.25 3 1.5 3 0 191 21 71 255 0x7fc00000 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-10-1-neg-nan-clamp
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 10 clamp 2 2 0.5 0.25 3 1.5 3 0 191 21 71 255 0xffc00000 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-10-1-neg-nan-wrap
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 10 wrap 2 2 0.5 0.25 3 1.5 3 0 191 21 71 255 0xffc00000 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-10-1-neg-nan-mirror
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 10 mirror 2 2 0.5 0.25 3 1.5 3 0 191 21 71 255 0xffc00000 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-10-1-inf-clamp
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 10 clamp 2 2 0.5 0.25 3 1.5 3 0 191 21 71 255 0x7f800000 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-10-1-inf-wrap
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 10 wrap 2 2 0.5 0.25 3 1.5 3 0 191 21 71 255 0x7f800000 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-10-1-inf-mirror
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 10 mirror 2 2 0.5 0.25 3 1.5 3 0 191 21 71 255 0x7f800000 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-10-1-neg-inf-clamp
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 10 clamp 2 2 0.5 0.25 3 1.5 3 0 191 21 71 255 0xff800000 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-10-1-neg-inf-wrap
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 10 wrap 2 2 0.5 0.25 3 1.5 3 0 191 21 71 255 0xff800000 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-10-1-neg-inf-mirror
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 10 mirror 2 2 0.5 0.25 3 1.5 3 0 191 21 71 255 0xff800000 34 221 12 141 1 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-10-2-nan-clamp
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 10 clamp 2 2 0.5 0.25 3 1.5 3 0 191 21 71 255 0.375 34 221 12 141 0x7fc00000 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-10-2-nan-wrap
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 10 wrap 2 2 0.5 0.25 3 1.5 3 0 191 21 71 255 0.375 34 221 12 141 0x7fc00000 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-10-2-nan-mirror
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 10 mirror 2 2 0.5 0.25 3 1.5 3 0 191 21 71 255 0.375 34 221 12 141 0x7fc00000 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-10-2-neg-nan-clamp
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 10 clamp 2 2 0.5 0.25 3 1.5 3 0 191 21 71 255 0.375 34 221 12 141 0xffc00000 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-10-2-neg-nan-wrap
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 10 wrap 2 2 0.5 0.25 3 1.5 3 0 191 21 71 255 0.375 34 221 12 141 0xffc00000 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-10-2-neg-nan-mirror
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 10 mirror 2 2 0.5 0.25 3 1.5 3 0 191 21 71 255 0.375 34 221 12 141 0xffc00000 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-10-2-inf-clamp
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 10 clamp 2 2 0.5 0.25 3 1.5 3 0 191 21 71 255 0.375 34 221 12 141 0x7f800000 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-10-2-inf-wrap
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 10 wrap 2 2 0.5 0.25 3 1.5 3 0 191 21 71 255 0.375 34 221 12 141 0x7f800000 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-10-2-inf-mirror
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 10 mirror 2 2 0.5 0.25 3 1.5 3 0 191 21 71 255 0.375 34 221 12 141 0x7f800000 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-10-2-neg-inf-clamp
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 10 clamp 2 2 0.5 0.25 3 1.5 3 0 191 21 71 255 0.375 34 221 12 141 0xff800000 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-10-2-neg-inf-wrap
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 10 wrap 2 2 0.5 0.25 3 1.5 3 0 191 21 71 255 0.375 34 221 12 141 0xff800000 96 52 228 212
+d2read
+end
+case nonfinite-stop-rad-10-2-neg-inf-mirror
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 rad 10 mirror 2 2 0.5 0.25 3 1.5 3 0 191 21 71 255 0.375 34 221 12 141 0xff800000 96 52 228 212
+d2read
+end
