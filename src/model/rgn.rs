@@ -97,7 +97,7 @@ impl Rgn {
         }
         self.bands.push((t, b, s));
     }
-    fn spans_at(&self, y: i32) -> &[(i32, i32)] {
+    pub(crate) fn spans_at(&self, y: i32) -> &[(i32, i32)] {
         self.bands.iter().find(|b| b.0 <= y && y < b.1).map_or(&[], |b| &b.2)
     }
     /// CombineRgn's set operations
