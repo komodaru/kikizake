@@ -173,6 +173,36 @@ proptest! {
         }
     }
 
+    /// The clipped RGB walk stays inside the target for both vertex orders, including
+    /// the Windows LONG limits at the public sixteenth-pixel vertex inputs.
+    #[test]
+    fn clipped_rgb_walk_stays_in_target(
+        v in prop::array::uniform6(prop_oneof![12 => -640i32..=960, 1 => Just(i32::MIN), 1 => Just(i32::MAX)]),
+        c in prop::array::uniform3(any::<u32>()),
+        gouraud in any::<bool>(),
+        w in 1i64..=20,
+        h in 1i64..=20,
+    ) {
+        use kikizake::model::d3dim::{raster, Clip, Vert, Walker};
+        let vert = |i: usize| Vert {
+            x: v[2 * i] as f32 / 16.0,
+            y: v[2 * i + 1] as f32 / 16.0,
+            c: c[i].to_le_bytes(),
+        };
+        let clip = Clip { l: 0, t: 0, r: w, b: h };
+        for order in [[0, 1, 2], [0, 2, 1]] {
+            let r = raster(order.map(vert), clip, gouraud)
+                .map_err(|err| TestCaseError::fail(format!("{v:?} {w}x{h} {order:?}: {err:?}")))?;
+            if let Some(r) = r {
+                let right = if r.walker == Walker::Clip { w - 1 } else { w };
+                for q in &r.px {
+                    prop_assert!((0..=right).contains(&q.x) && (0..h).contains(&q.y),
+                        "{v:?} {w}x{h} {order:?}: ({}, {})", q.x, q.y);
+                }
+            }
+        }
+    }
+
     /// the software rasterizers' Gouraud spans (crate::model::d3dim, D3D7.GOURAUD): each pixel's
     /// 8.8 colour, inside or across the target, lies within the f32 error and the truncated
     /// per-pixel step of the exact colour plane at that pixel (a level and an eighth, plus the
@@ -378,17 +408,25 @@ proptest! {
         prop_assert_eq!(cs.len(), walk.px.len());
         let flat = walk.colours(c0, c0).unwrap();
         prop_assert!(flat.iter().all(|w| *w == c0.map(|b| u16::from(b) << 8)), "{v:?}");
-        let n = cs.len() as i64;
-        let major = ((v[2] - v[0]).abs().max((v[3] - v[1]).abs()) as f64 / 16.0).max(1.0 / 16.0);
-        for ch in 0..4 {
-            let (a, b) = (i64::from(c0[ch]) << 8, i64::from(c1[ch]) << 8);
-            let grad = ((b - a) as f64 / major).abs();
-            for (k, w) in cs.iter().enumerate() {
-                let w = i64::from(w[ch]);
-                prop_assert!(w <= a.max(b) + grad as i64 + 2, "{v:?} {c0:?} {c1:?} ch {ch} k {k}: {w}");
-                if k == 0 && n > 0 {
-                    prop_assert!((w - a).abs() as f64 <= grad + 2.0, "{v:?} {c0:?} {c1:?} ch {ch}: first {w}");
-                }
+        let Some(&(first_x, first_y)) = walk.px.first() else { return Ok(()) };
+        let (dx, dy) = (v[2] - v[0], v[3] - v[1]);
+        let (start, first, delta) = if dx.abs() >= dy.abs() {
+            (v[0], first_x, dx)
+        } else {
+            (v[1], first_y, dy)
+        };
+        let major = delta.abs();
+        let initial = ((first * 16 - start) * delta.signum()).max(0);
+        for (k, words) in cs.iter().enumerate() {
+            let offset = initial + i64::try_from(k).unwrap() * 16;
+            for (ch, word) in words.iter().enumerate() {
+                let (a, b) = (i64::from(c0[ch]) << 8, i64::from(c1[ch]) << 8);
+                let exact = ((a * major + (b - a) * offset) / major).max(0);
+                let expected = exact.rem_euclid(1 << 16);
+                let error = (i64::from(*word) - expected).abs();
+                // Compare on the 16-bit ring so a rounding difference at a wrap stays local.
+                prop_assert!(error.min((1 << 16) - error) <= 2,
+                    "{v:?} {c0:?} {c1:?} ch {ch} k {k}: {word} vs {expected}");
             }
         }
     }
