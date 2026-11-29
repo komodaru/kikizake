@@ -3770,7 +3770,7 @@ fn cross0(a: (f64, f64), b: (f64, f64)) -> f64 {
 enum Samples {
     /// a filled primitive's edge (D2D.FILL.AABLEND)
     Fill,
-    /// an antialiased clip or a layer's bounds and mask (D2D.CLIP.BLEND, D2D.LAYER.MASK)
+    /// a layer's bounds and mask (D2D.LAYER.MASK)
     Mask,
 }
 
