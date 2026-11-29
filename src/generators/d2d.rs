@@ -1237,6 +1237,24 @@ d2read
 end");
         }
     }
+    for (brush, coords) in [("lin", "0 0 6 0"), ("rad", "2 2 0.5 0.25 3 1.5")] {
+        for gamma in ["22", "10"] {
+            for i in 0..3 {
+                for (name, bits) in [("nan", "0x7fc00000"), ("neg-nan", "0xffc00000"), ("inf", "0x7f800000"), ("neg-inf", "0xff800000")] {
+                    let pos = |index, value| if index == i { bits } else { value };
+                    let (a, b, c) = (pos(0, "0"), pos(1, "0.375"), pos(2, "1"));
+                    for ext in ["clamp", "wrap", "mirror"] {
+                        writeln!(s, "case nonfinite-stop-{brush}-{gamma}-{i}-{name}-{ext}
+d2target 8 4
+d2clear 19 55 87 201
+d2grad 0 0 8 4 {brush} {gamma} {ext} {coords} 3 {a} 191 21 71 255 {b} 34 221 12 141 {c} 96 52 228 212
+d2read
+end");
+                    }
+                }
+            }
+        }
+    }
     s
 }
 
