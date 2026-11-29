@@ -1745,9 +1745,11 @@ impl Ramp {
                     if full_opacity {
                         u8::try_from(sample >> 8).unwrap_or_default()
                     } else {
-                        // The opacity path preserves seven fraction bits before scaling.
+                        // Preserve seven fraction bits, then apply opacity to the
+                        // normalized channel before converting it back to a byte.
                         let sample = u16::try_from(sample >> 1).unwrap_or_default();
-                        rounded_byte(f32::from(sample) * (opacity / 128.0))
+                        let normalized = f32::from(sample) / (128.0 * 255.0);
+                        rounded_byte((normalized * opacity) * 255.0)
                     }
                 });
             }

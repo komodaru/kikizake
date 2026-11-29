@@ -1699,6 +1699,26 @@ d2xform 0 1 -1 0 7 0
 d2grad -64 -64 64 64 rad 22 wrap 3 3 0 0 4 2 3 0 219 10 71 150 0.43 24 191 121 186 1 88 83 252 239 0.625 1 0.25 -0.4 1 1 1
 d2read
 end");
+    for (name, clear, opacity) in [
+        ("opaque", "19 55 87 201", "1"),
+        ("over", "19 55 87 201", "0.91"),
+        ("clear", "0 0 0 0", "0.91"),
+        ("half-byte", "0 0 0 0", "0.4033333361149"),
+    ] {
+        writeln!(s, "case radial-brush-normalized-opacity-{name}
+d2target 8 8
+d2clear {clear}
+d2xform 1 0.25 -0.375 1 0.125 -0.75
+d2grad -64 -64 64 64 rad 10 mirror 6.5 -9.5 0 0 2.625 4.4375 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 {opacity} {identity}
+d2read
+end");
+    }
+    writeln!(s, "case radial-brush-normalized-opacity-focal
+d2target 8 8
+d2clear 0 0 0 0
+d2grad -64 -64 64 64 rad 22 wrap -9.5 0.5 -2.3125 6.84375 10.875 -5.625 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 0.4316037595272 0 1 -1 0 7 0
+d2read
+end");
     let opacity = 71.5f64 / 215.0;
     writeln!(s, "case radial-brush-solid-opacity-rounding
 d2target 1 1
