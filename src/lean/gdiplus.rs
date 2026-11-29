@@ -504,6 +504,12 @@ fn anchored_widen_inputs(each: &mut dyn FnMut(&[i64])) {
     for d in 0..2 {
         each(&[d, bits(19), bits(40), 0, 20, 20, bits(1), bits(4), 0, 0, bits(4),
             0, 0, 0, bits(-1), bits(8), 0, bits(7), bits(18), 1, bits(25), bits(39), 1]);
+        for input_zero in [0, 0x8000_0000] {
+            each(&[d, bits(8), bits(40), 0, 18, 18, bits(1), bits(4), 0, 0, bits(4),
+                0, 0, 0, 0, input_zero, 0, 0, bits(48), 1]);
+        }
+        each(&[d, bits(8), bits(40), 0, 20, 20, bits(1), bits(4), 0, 0, bits(4),
+            0, 0, 0, 0x8000_0000, 0x8000_0000, 0, bits(48), bits(48), 1]);
     }
     let mut rng = crate::rng::Sample64::new(0xa1c8_04e3);
     let matrices = [[4, 0, 0, 4], [0, 4, -4, 0], [2, 0, 0, 8], [4, 2, 1, 4],
