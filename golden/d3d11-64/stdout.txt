@@ -12277,4 +12277,112 @@ case edge-negzero-sampler-w11
 device11 ok
 sampler = 15 1 1 1 0 0 1 0 0 0 0 0 7f7fffff same -
 sampler = 15 1 1 1 0 0 1 0 0 0 0 80000000 7f7fffff same -
+case signed-zero-raster-4-positive
+device11 ok
+raster = 3 3 0 0 0 0 1 0 0 0 same -
+raster = 3 3 0 0 80000000 0 1 0 0 0 same -
+raster = 3 3 0 0 0 0 1 0 0 0 same 0
+raster = 3 3 0 0 80000000 0 1 0 0 0 same 1
+case signed-zero-raster-4-negative
+device11 ok
+raster = 3 3 0 0 80000000 0 1 0 0 0 same -
+raster = 3 3 0 0 0 0 1 0 0 0 same -
+raster = 3 3 0 0 80000000 0 1 0 0 0 same 0
+raster = 3 3 0 0 0 0 1 0 0 0 same 1
+case signed-zero-raster-5-positive
+device11 ok
+raster = 3 3 0 0 0 0 1 0 0 0 same -
+raster = 3 3 0 0 0 80000000 1 0 0 0 same -
+raster = 3 3 0 0 0 0 1 0 0 0 same 0
+raster = 3 3 0 0 0 80000000 1 0 0 0 same 1
+case signed-zero-raster-5-negative
+device11 ok
+raster = 3 3 0 0 0 80000000 1 0 0 0 same -
+raster = 3 3 0 0 0 0 1 0 0 0 same -
+raster = 3 3 0 0 0 80000000 1 0 0 0 same 0
+raster = 3 3 0 0 0 0 1 0 0 0 same 1
+case signed-zero-sampler-4-positive
+device11 ok
+sampler = 15 4 1 1 0 0 1 0 0 0 0 0 0 same -
+sampler = 15 4 1 1 80000000 0 1 0 0 0 0 0 0 same -
+sampler = 15 4 1 1 0 0 1 0 0 0 0 0 0 same 0
+sampler = 15 4 1 1 80000000 0 1 0 0 0 0 0 0 same 1
+case signed-zero-sampler-4-negative
+device11 ok
+sampler = 15 4 1 1 80000000 0 1 0 0 0 0 0 0 same -
+sampler = 15 4 1 1 0 0 1 0 0 0 0 0 0 same -
+sampler = 15 4 1 1 80000000 0 1 0 0 0 0 0 0 same 0
+sampler = 15 4 1 1 0 0 1 0 0 0 0 0 0 same 1
+case signed-zero-sampler-7-positive
+device11 ok
+sampler = 15 4 1 1 0 0 1 0 0 0 0 0 0 same -
+sampler = 15 4 1 1 0 0 1 80000000 0 0 0 0 0 same -
+sampler = 15 4 1 1 0 0 1 0 0 0 0 0 0 same 0
+sampler = 15 4 1 1 0 0 1 80000000 0 0 0 0 0 same 1
+case signed-zero-sampler-7-negative
+device11 ok
+sampler = 15 4 1 1 0 0 1 80000000 0 0 0 0 0 same -
+sampler = 15 4 1 1 0 0 1 0 0 0 0 0 0 same -
+sampler = 15 4 1 1 0 0 1 80000000 0 0 0 0 0 same 0
+sampler = 15 4 1 1 0 0 1 0 0 0 0 0 0 same 1
+case signed-zero-sampler-8-positive
+device11 ok
+sampler = 15 4 1 1 0 0 1 0 0 0 0 0 0 same -
+sampler = 15 4 1 1 0 0 1 0 80000000 0 0 0 0 same -
+sampler = 15 4 1 1 0 0 1 0 0 0 0 0 0 same 0
+sampler = 15 4 1 1 0 0 1 0 80000000 0 0 0 0 same 1
+case signed-zero-sampler-8-negative
+device11 ok
+sampler = 15 4 1 1 0 0 1 0 80000000 0 0 0 0 same -
+sampler = 15 4 1 1 0 0 1 0 0 0 0 0 0 same -
+sampler = 15 4 1 1 0 0 1 0 80000000 0 0 0 0 same 0
+sampler = 15 4 1 1 0 0 1 0 0 0 0 0 0 same 1
+case signed-zero-sampler-9-positive
+device11 ok
+sampler = 15 4 1 1 0 0 1 0 0 0 0 0 0 same -
+sampler = 15 4 1 1 0 0 1 0 0 80000000 0 0 0 same -
+sampler = 15 4 1 1 0 0 1 0 0 0 0 0 0 same 0
+sampler = 15 4 1 1 0 0 1 0 0 80000000 0 0 0 same 1
+case signed-zero-sampler-9-negative
+device11 ok
+sampler = 15 4 1 1 0 0 1 0 0 80000000 0 0 0 same -
+sampler = 15 4 1 1 0 0 1 0 0 0 0 0 0 same -
+sampler = 15 4 1 1 0 0 1 0 0 80000000 0 0 0 same 0
+sampler = 15 4 1 1 0 0 1 0 0 0 0 0 0 same 1
+case signed-zero-sampler-10-positive
+device11 ok
+sampler = 15 4 1 1 0 0 1 0 0 0 0 0 0 same -
+sampler = 15 4 1 1 0 0 1 0 0 0 80000000 0 0 same -
+sampler = 15 4 1 1 0 0 1 0 0 0 0 0 0 same 0
+sampler = 15 4 1 1 0 0 1 0 0 0 80000000 0 0 same 1
+case signed-zero-sampler-10-negative
+device11 ok
+sampler = 15 4 1 1 0 0 1 0 0 0 80000000 0 0 same -
+sampler = 15 4 1 1 0 0 1 0 0 0 0 0 0 same -
+sampler = 15 4 1 1 0 0 1 0 0 0 80000000 0 0 same 0
+sampler = 15 4 1 1 0 0 1 0 0 0 0 0 0 same 1
+case signed-zero-sampler-11-positive
+device11 ok
+sampler = 15 4 1 1 0 0 1 0 0 0 0 0 0 same -
+sampler = 15 4 1 1 0 0 1 0 0 0 0 80000000 0 same -
+sampler = 15 4 1 1 0 0 1 0 0 0 0 0 0 same 0
+sampler = 15 4 1 1 0 0 1 0 0 0 0 80000000 0 same 1
+case signed-zero-sampler-11-negative
+device11 ok
+sampler = 15 4 1 1 0 0 1 0 0 0 0 80000000 0 same -
+sampler = 15 4 1 1 0 0 1 0 0 0 0 0 0 same -
+sampler = 15 4 1 1 0 0 1 0 0 0 0 80000000 0 same 0
+sampler = 15 4 1 1 0 0 1 0 0 0 0 0 0 same 1
+case signed-zero-sampler-12-positive
+device11 ok
+sampler = 15 4 1 1 0 0 1 0 0 0 0 0 0 same -
+sampler = 15 4 1 1 0 0 1 0 0 0 0 0 80000000 same -
+sampler = 15 4 1 1 0 0 1 0 0 0 0 0 0 same 0
+sampler = 15 4 1 1 0 0 1 0 0 0 0 0 80000000 same 1
+case signed-zero-sampler-12-negative
+device11 ok
+sampler = 15 4 1 1 0 0 1 0 0 0 0 0 80000000 same -
+sampler = 15 4 1 1 0 0 1 0 0 0 0 0 0 same -
+sampler = 15 4 1 1 0 0 1 0 0 0 0 0 80000000 same 0
+sampler = 15 4 1 1 0 0 1 0 0 0 0 0 0 same 1
 done

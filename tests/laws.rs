@@ -296,6 +296,36 @@ fn state_blocks_restore() {
 
 use kikizake::model::d3d11::{normalize, Kind};
 
+#[test]
+fn state_identity_distinguishes_zero_signs() {
+    for (kind, fields) in [(Kind::Raster, &[4, 5][..]), (Kind::Sampler, &[4, 7, 8, 9, 10, 11, 12][..])] {
+        let mut base = kikizake::generators::d3d11_base(kind);
+        if kind == Kind::Sampler {
+            base[1] = 4;
+            base[12] = 0;
+        }
+        let lines: Vec<_> = (0..(1 << fields.len())).map(|mask| {
+            let mut d = base.clone();
+            for (bit, &field) in fields.iter().enumerate() {
+                d[field] = if (mask >> bit) & 1 == 0 { 0 } else { 0x8000_0000 };
+            }
+            let words: Vec<_> = d.iter().map(|word| format!("{word:#x}")).collect();
+            format!("{} {}", kind.name(), words.join(" "))
+        }).collect();
+        for (a, first) in lines.iter().enumerate() {
+            for (b, second) in lines.iter().enumerate() {
+                let script = format!("case sign\ndevice11\n{first}\n{second}\n{first}\n{second}\nend\n");
+                let cases = parse_cases(&script);
+                let out = run_case(&cases[0]).unwrap();
+                assert!(out[1].ends_with(" same -"));
+                assert!(out[2].ends_with(if a == b { " same 0" } else { " same -" }));
+                assert!(out[3].ends_with(" same 0"));
+                assert!(out[4].ends_with(if a == b { " same 0" } else { " same 1" }));
+            }
+        }
+    }
+}
+
 /// a description near the valid ones: the base with some words from the generators' pools, or
 /// any word
 fn arb_desc(k: Kind) -> impl Strategy<Value = Vec<u32>> {

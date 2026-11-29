@@ -63,6 +63,7 @@ tests/laws_gdifont.rs::font_measures_are_the_clauses exhaustive GDI.TEXT.MEMFONT
 tests/laws.rs::normalization_is_idempotent pbt D3D11.DEDUP D3D11.BLEND.DISABLED D3D11.DEPTH.OFF D3D11.STENCIL.OFF D3D11.SAMPLER.CMP D3D11.SAMPLER.BORDER
 tests/laws.rs::unused_parts_are_ignored pbt D3D11.BLEND.SHARED D3D11.BLEND.DISABLED D3D11.STENCIL.OFF D3D11.SAMPLER.CMP D3D11.SAMPLER.BORDER
 tests/laws.rs::check_create_and_same_agree pbt D3D11.CHECK D3D11.DEDUP
+tests/laws.rs::state_identity_distinguishes_zero_signs exhaustive D3D11.DEDUP.FLOAT
 tests/d3d9draw_laws.rs::halves_round_trip exhaustive D3D9.RT.F16
 tests/d3d9draw_laws.rs::f32_to_f16_is_nearest pbt D3D9.RT.F16
 tests/d3d9draw_laws.rs::channels_round_trip exhaustive D3D9.RT.UNORM D3D9.TEX.DECODE D3D9.RT.READ
