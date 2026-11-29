@@ -358,3 +358,33 @@ d2xf 1 0 0.5 0 0 0 13 2
 d2outline 1 0.075
 d2combine 1 1 union 0.075
 end
+case hollow-shared-oblique-ellipse-forward-x
+d2ell 0 0 -3 1.5 3
+d2xf 1 0 -1.5 2.5 0 0 2.25 2.25
+d2outline 1 0.075
+d2combine 1 1 intersect 0.075
+end
+case hollow-shared-oblique-ellipse-reverse-y
+d2ell 0 13 2.25 65 24
+d2xf 1 0 0 0 -2.5 -1.5 0 13
+d2outline 1 0.9
+d2combine 1 1 intersect 0.9
+end
+case hollow-shared-oblique-rrect-reverse-x
+d2rrect 0 13 2.25 167 40.25 65 7
+d2xf 1 0 -1.25 -0.75 0 0 13 -3
+d2outline 1 0.9
+d2combine 1 1 union 0.9
+end
+case hollow-shared-oblique-rrect-forward-y
+d2rrect 0 -3 -3 5 5 3 3
+d2xf 1 0 0 0 2.5 1.5 13 -19.125
+d2outline 1 0.075
+d2combine 1 1 union 0.075
+end
+case hollow-shared-oblique-ellipse-rounded-horizontal
+d2ell 0 0 -3 0.5 0.5
+d2xf 1 0 2 -2e-09 0 0 -19.125 -3
+d2outline 1 0.3
+d2combine 1 1 union 0.3
+end
