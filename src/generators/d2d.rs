@@ -1906,6 +1906,30 @@ end");
 d2path 0 alt m 0 0 0.199999700000 0 0.199999700000 .33 o
 d2widenstyle 0 1 .25 0 3 1 0 3 5 0 3 0 0 0.25 0 0 dashes 0.05 0.05
 end");
+    writeln!(s, "case widen-dash-world-close-after-gap
+d2path 0 alt m 0 0 0.099999550000 0 0.099999550000 .33 0 .33 z
+d2widenstyle 0 1 .25 0 3 1 0 3 5 0 2 0 0 0.5 0 0 dashes 0.0005 0.0005
+end
+case widen-dash-world-close-before-gap
+d2path 0 alt m 0 0 0.099999550000 0 0.099999550000 .33 0 .33 z
+d2widenstyle 0 1 .25 0 3 1 0 3 5 0 2 0 0 0.5 0 0 dashes 0.015625 0.015625
+end
+case widen-dash-world-close-narrow-gap
+d2path 0 alt m 0 0 0.100000450000 0 0.100000450000 .33 0 .33 z
+d2widenstyle 0 1 .25 0 3 1 0 3 5 0 2 0 0 0.5 0 0 dashes 0.0375 0.0025
+end
+case widen-dash-world-close-reversed-scale
+d2path 0 alt m 0 0 0.400000000000 0 0.400000000000 .33 0 .33 z
+d2widenstyle 0 1 .25 0 3 1 0 3 5 0 0.5 0 0 2 0 0 dashes 0.0375 0.0025
+end
+case widen-dash-world-close-at-corner
+d2path 0 alt m 0 0 0.066666666667 0 0.066666666667 .33 0 .33 z
+d2widenstyle 0 1 .25 0 3 1 0 3 5 0 3 0 0 0.25 0 0 dashes 0.0005 0.0005
+end
+case widen-dash-world-close-mixed-periods
+d2path 0 alt m 0 0 0.016666666667 0 0.016666666667 .33 0 .33 z
+d2widenstyle 0 1 .25 0 3 1 0 3 5 0 3 0 0 0.25 0 0 dashes 0.015625 0.015625
+end");
     s
 }
 

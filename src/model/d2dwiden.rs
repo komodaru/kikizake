@@ -910,16 +910,17 @@ fn dash_phase(period: f64, offset: f64) -> Res<f64> {
 
 const MIN_DASH_PERIOD: f64 = 0.1f32 as f64;
 
-// Within a source curve each flattened chord projects the pending dash boundary
-// using its own scale and the accumulated source distance since the curve began.
+// Project boundaries in the original pattern units before converting to source
+// distance. Each line advances the phase, as does the final chord of a source
+// curve. Earlier chords use the cumulative distance within that curve.
 #[derive(Default)]
-struct CurveDashCursor {
+struct ScaledDashCursor {
     edge: usize,
     phase: f64,
     cycles: f64,
 }
 
-impl CurveDashCursor {
+impl ScaledDashCursor {
     fn cut(&mut self, edges: &[DashEdge], prefix: f64, cycle: f64, offset: f64, period: f64) -> (f64, Option<f64>) {
         while let Some(edge) = edges.get(self.edge) {
             let phase = prefix - offset - self.phase;
@@ -959,8 +960,8 @@ fn dash_spans(lengths: &[f64], raw_phase: f64, raw_period: f64, scale: f64, edge
     let last_station_scale = edges.last().map_or(1.0, |edge| edge.station_to_source);
     let join_margin = edges.iter().map(|edge| 1e-6 / edge.station_to_source).fold(1e-6, f64::max);
     let local_line_cuts = scale > 1.0 || edges.iter().any(|edge| edge.station_to_source.to_bits() != 1.0f64.to_bits());
-    let clamped_curve = edges.iter().any(|edge| edge.curve.is_some() && edge.pattern_to_source > 1.0);
-    let mut curve_cursor = clamped_curve.then(CurveDashCursor::default);
+    let clamped = edges.iter().any(|edge| edge.pattern_to_source > 1.0);
+    let mut scaled_cursor = clamped.then(ScaledDashCursor::default);
     let mut from = -phase;
     let mut from_distance = None;
     let mut adjustment = 0.0;
@@ -977,7 +978,7 @@ fn dash_spans(lengths: &[f64], raw_phase: f64, raw_period: f64, scale: f64, edge
         let prefix = (raw_prefix * scale).min(period);
         let offset = if cycle > 0.0 { cycle * period } else { 0.0 };
         let nominal = (prefix - phase) + offset + adjustment;
-        let (to, to_distance) = if let Some(cursor) = &mut curve_cursor {
+        let (to, to_distance) = if let Some(cursor) = &mut scaled_cursor {
             cursor.cut(edges, raw_prefix, cycle, raw_phase, raw_period)
         } else {
             let to = dash_join_near(edges, nominal, join_margin).map_or(nominal, |join| {
@@ -1021,7 +1022,7 @@ fn dash_spans(lengths: &[f64], raw_phase: f64, raw_period: f64, scale: f64, edge
             return Ok(spans);
         }
         if index % 2 == 0 && to >= 0.0 {
-            let dot_boundary = (curve_cursor.is_none() && wraps && *dash == 0.0).then_some(DotBoundary { cycle, phase, period });
+            let dot_boundary = (scaled_cursor.is_none() && wraps && *dash == 0.0).then_some(DotBoundary { cycle, phase, period });
             spans.push(DashSpan {
                 from: from.max(0.0),
                 to: to.min(length),
