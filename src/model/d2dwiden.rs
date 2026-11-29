@@ -380,6 +380,34 @@ impl Rails {
         self.at = p;
     }
 
+    /// Offset a flattened curve station, refining a tight turn along its chord.
+    fn curve_point(&mut self, pen: &Pen, pt: V, tangent: V, last: bool, [previous, incoming]: [V; 2]) -> Res<V> {
+        let rad = if dot(tangent, tangent) >= 1e-12 { pen.rad(tangent) } else { self.rad };
+        if dot(rad, self.rad) >= pen.refine {
+            let o = pen.off(rad);
+            let (nl, nr) = (sub(pt, o), add(pt, o));
+            let (cl, cr) = (end(&self.l)?, end(&self.r)?);
+            if (nr.1 - cr.1) * (nl.1 - cl.1) + (nr.0 - cr.0) * (nl.0 - cl.0) > 0.0 {
+                self.to(pen, pt, rad);
+                return Ok(tangent);
+            }
+        }
+        let chord = sub(pt, previous);
+        if !(dot(chord, chord) > 1e-12) {
+            return Ok(incoming);
+        }
+        hit(clause::D2D_WIDEN_ARC);
+        let chord_rad = pen.rad(chord);
+        self.round_to(pen, chord_rad, previous, incoming, chord)?;
+        self.to(pen, pt, chord_rad);
+        if last {
+            self.round_to(pen, rad, pt, chord, tangent)?;
+            Ok(tangent)
+        } else {
+            Ok(chord)
+        }
+    }
+
     /// RoundTo, polygon sink: the refinement of a curve turning tighter than the pen, at the
     /// spine point `c` from the current radius vector to `rad_new`: the outer rail the arc, the
     /// inner one the spine point and its new offset point, and rail 0 a closed pie of the pen
@@ -575,32 +603,7 @@ pub(super) fn widen_with_style(figs: &[Fig], round: bool, m: &M, w: f32, tol: f3
                     // from the last is past the refinement or a rail would run backwards
                     let (mut prev_p, mut prev_t) = (p, t0);
                     for (pt, tg, last) in pts {
-                        let rad = if dot(tg, tg) >= 1e-12 { pen.rad(tg) } else { rs.rad };
-                        let mut ok = dot(rad, rs.rad) >= pen.refine;
-                        if ok {
-                            let o = pen.off(rad);
-                            let (nl, nr) = (sub(pt, o), add(pt, o));
-                            let (cl, cr) = (end(&rs.l)?, end(&rs.r)?);
-                            ok = (nr.1 - cr.1) * (nl.1 - cl.1) + (nr.0 - cr.0) * (nl.0 - cl.0) > 0.0;
-                        }
-                        if ok {
-                            rs.to(&pen, pt, rad);
-                            prev_t = tg;
-                        } else {
-                            let seg = sub(pt, prev_p);
-                            if dot(seg, seg) > 1e-12 {
-                                hit(clause::D2D_WIDEN_ARC);
-                                let rs_seg = pen.rad(seg);
-                                rs.round_to(&pen, rs_seg, prev_p, prev_t, seg)?;
-                                rs.to(&pen, pt, rs_seg);
-                                if last {
-                                    rs.round_to(&pen, rad, pt, seg, tg)?;
-                                    prev_t = tg;
-                                } else {
-                                    prev_t = seg;
-                                }
-                            }
-                        }
+                        prev_t = rs.curve_point(&pen, pt, tg, last, [prev_p, prev_t])?;
                         prev_p = pt;
                     }
                 }
