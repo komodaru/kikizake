@@ -1639,6 +1639,73 @@ end");
     s
 }
 
+pub fn d2dwidendash() -> String {
+    let mut s = String::from("# kikizake suite d2dwidendash: line dash boundaries, caps, joins and world transforms.\n");
+    for (name, path) in [
+        ("line", "d2path 0 alt m 0 0 6 0 o"),
+        ("corner", "d2path 0 alt m 0 0 4 0 4 6 o"),
+        ("closed", "d2path 0 alt m 0 0 4 0 4 6 0 6 z"),
+        ("repeated", "d2path 0 alt m 0 3.5 0 3.5 1 1 z"),
+    ] {
+        for (pattern, style, offset) in [
+            ("dash", 1, "-0.5"),
+            ("dot", 2, "0"),
+            ("dash-dot", 3, "4"),
+            ("dash-dot-dot", 4, "6"),
+        ] {
+            writeln!(s, "case widen-dash-{name}-{pattern}
+{path}
+d2widenstyle 0 1 0.25 1 3 2 0 3 {style} {offset}
+end");
+        }
+    }
+    for (name, dashes, phase) in [
+        ("odd", "1 1 2", "0"),
+        ("zero-gap", "1 0", "0"),
+        ("zero-dash", "0 2", "0"),
+        ("at-gap-end", "1 0.5 2", "4.5"),
+        ("wrapped", "1 0.5 2 4 4", "-8.25"),
+    ] {
+        writeln!(s, "case widen-dash-custom-{name}
+d2path 0 alt m 0 0 4 0 4 6 0 6 z
+d2widenstyle 0 1.5 0.25 1 3 2 2 10 5 {phase} 1 1 -0.25 1 2 3 dashes {dashes}
+end");
+    }
+    writeln!(s, "case widen-dash-reflected
+d2rect 0 0 0 4 6
+d2widenstyle 0 1.5 0.25 1 3 2 2 10 5 0 -1 0 0 1 0 0 dashes 1 1 2
+end
+case widen-dash-shear-reversal
+d2path 0 alt m -3.25 3.5 -3.25 -3.125 4 -3.125 -3.25 -3.125 -1.25 5 6.375 5 o
+d2widenstyle 0 1 0.25 3 3 1 0 3 5 -0.5 1 1 -0.25 1 2 3 dashes 0.125 2.25 0 3
+end
+case widen-dash-fractional-offsets
+d2path 0 alt m -5 0 50 0 o
+d2widenstyle 0 2.3 0.25 0 0 0 0 3 3 4.5
+d2widenstyle 0 2.3 0.25 0 0 0 0 3 5 -0.5 dashes 1 0.5 2 4 4
+end
+case widen-dash-cycle-crossing
+d2path 0 alt m 0 0 4 0 4 6 0 6 z
+d2widenstyle 0 1.5 0.25 1 3 2 2 10 5 4 1 1 -0.25 1 2 -4.25 dashes 1 2 1
+end
+case widen-dash-large-offset
+d2path 0 alt m -3.125 -2.25 -0.5 2.5 -4.125 -2.125 2.375 1.5 3 -4.75 4.25 -4 1 3.25 1 3.25 z
+d2widenstyle 0 2.3 0.5 2 0 3 1 1 5 17.125 1.9375 -0.25 0.125 1 -2 3 dashes 1.25 0 1
+end
+case widen-dash-point
+d2path 0 alt m 2.875 4.375 2.875 4.375 o
+d2widenstyle 0 1.125 0.25 2 3 1 2 3 1 0
+d2widenstyle 0 1.125 0.25 2 3 1 2 3 1 2.25
+d2path 0 alt m -2.375 -5 -2.375 -5 z
+d2widenstyle 0 0.875 0.5 0 3 1 3 1 2 0 1 1 -0.25 1 2 3
+d2widenstyle 0 0.875 0.5 0 3 1 3 1 2 1 1 1 -0.25 1 2 3
+d2path 0 alt m -2.375 -5 z
+d2widenstyle 0 0.875 0.5 0 3 1 3 1 2 0 1 1 -0.25 1 2 3
+end");
+    s
+}
+
+
 pub fn d2droundturn() -> String {
     let mut s = String::from("# kikizake suite d2droundturn: round joins at a stroke reversal.
 ");

@@ -79,6 +79,7 @@ pub const GENERATORS: &[(&str, fn() -> String)] = &[
     ("d2droundturn", d2d::d2droundturn),
     ("d2dwidenworld", d2d::d2dwidenworld),
     ("d2dwidenstyle", d2d::d2dwidenstyle),
+    ("d2dwidendash", d2d::d2dwidendash),
     ("gdiplus", gdiplus::gdiplus),
     ("gdiplusmat", gdiplus::gdiplusmat),
     ("gdipluspaint", gdiplus::gdipluspaint),

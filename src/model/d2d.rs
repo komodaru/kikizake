@@ -2149,6 +2149,16 @@ impl StrokeInput {
     fn valid_pattern(&self) -> bool {
         (self.dash_style == 5) != self.dashes.is_empty()
     }
+
+    fn pattern(&self) -> &[f32] {
+        match self.dash_style {
+            1 => &[2.0, 2.0],
+            2 => &[0.0, 2.0],
+            3 => &[2.0, 2.0, 0.0, 2.0],
+            4 => &[2.0, 2.0, 0.0, 2.0, 0.0, 2.0],
+            _ => &self.dashes,
+        }
+    }
 }
 
 impl D2d {
@@ -2303,15 +2313,24 @@ impl D2d {
                     out.push(format!("widenstyle stroke hr {E_INVALIDARG:08x}"));
                     return Ok(true);
                 }
-                if input.dash_style != 0 {
-                    return Err(Fail::Unmodeled(open::D2D_SIMP));
-                }
-                let [start, end, _] = input.caps;
+                let [start, end, dash] = input.caps;
                 let start = super::d2dwiden::Cap::parse(start).ok_or(Fail::Bad)?;
                 let end = super::d2dwiden::Cap::parse(end).ok_or(Fail::Bad)?;
                 let join = super::d2dwiden::Join::parse(input.join, input.miter).ok_or(Fail::Bad)?;
                 let style = super::d2dwiden::Stroke { caps: [start, end], join };
-                let (figures, hr) = widen_text(&geometry, width, tolerance, world.as_ref(), Some(style))?;
+                let (figures, hr) = if input.dash_style == 0 {
+                    widen_text(&geometry, width, tolerance, world.as_ref(), Some(style))?
+                } else {
+                    let cap = super::d2dwiden::Cap::parse(dash).ok_or(Fail::Bad)?;
+                    let pattern = super::d2dwiden::DashPattern { cap, lengths: input.pattern(), offset: input.offset };
+                    let (_, _, figs) = shape(&geometry);
+                    let figs = super::d2dwiden::widen_dashed(&figs, world.as_ref().unwrap_or(&IDENTITY), width, tolerance, style, pattern)
+                        .map_err(|failure| match failure {
+                            Fail::Unmodeled(_) => Fail::Unmodeled(open::D2D_SIMP),
+                            other @ (Fail::Bad | Fail::Empty | Fail::Crash | Fail::NoInput(_)) => other,
+                        })?;
+                    (sink_text(true, false, &figs), 0)
+                };
                 out.push(format!("widenstyle{figures} hr {hr:08x}"));
             }
             "d2simp" | "d2outline" | "d2widen" | "d2combine" | "d2tess" => {
@@ -2680,15 +2699,9 @@ impl D2d {
         // (MEASURED: any miter limit, offset and dash value is kept as given, NaN, infinite and
         // negative ones included)
         hit(clause::D2D_STROKE_VALUES);
-        let StrokeInput { caps: [start, end, dash], join, miter, dash_style: style, offset, dashes } = input;
+        let StrokeInput { caps: [start, end, dash], join, miter, dash_style: style, offset, .. } = input;
         // (MEASURED: the predefined styles' patterns, in stroke widths, whatever the caps)
-        let pattern: &[f32] = match style {
-            1 => &[2.0, 2.0],
-            2 => &[0.0, 2.0],
-            3 => &[2.0, 2.0, 0.0, 2.0],
-            4 => &[2.0, 2.0, 0.0, 2.0, 0.0, 2.0],
-            _ => &dashes,
-        };
+        let pattern = input.pattern();
         if (1..=4).contains(&style) {
             hit(clause::D2D_STROKE_PATTERN);
         }
