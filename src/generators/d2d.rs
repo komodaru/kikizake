@@ -1730,6 +1730,54 @@ d2widenstyle 0 1 0.25 0 3 1 0 3 5 0 dashes 1 2
 d2path 0 alt m 0 0 1.0000005 0 o
 d2widenstyle 0 1 0.25 0 3 1 0 3 5 0 dashes 1 2
 end");
+    writeln!(s, "case widen-short-line-below-tolerance
+d2path 0 alt m 0 0 0.001 0 o
+d2widenstyle 0 1 0.25 0 3 1 0 3 1 0
+d2widenstyle 0 1 0.25 0 3 1 0 3 0 0
+end
+case widen-short-line-above-tolerance
+d2path 0 alt m 0 0 0.002 0 o
+d2widenstyle 0 1 0.25 0 3 1 0 3 1 0
+d2widenstyle 0 1 0.25 0 3 1 0 3 0 0
+end
+case widen-short-line-world-scale
+d2path 0 alt m 0 0 0.001 0 o
+d2widenstyle 0 1 0.25 0 3 1 0 3 1 0 2 0 0 0.5 0 0
+d2widenstyle 0 1 0.25 0 3 1 0 3 0 0 2 0 0 0.5 0 0
+end
+case widen-short-line-solid-join
+d2path 0 alt m 0 0 0.001 0 0.001 2 o
+d2widenstyle 0 1 0.25 1 3 1 0 3 0 0
+end
+case widen-short-line-dash-join
+d2path 0 alt m 0 0 0.001 0 0.001 2 o
+d2widenstyle 0 1 0.25 1 3 1 0 3 1 0
+end
+case widen-short-line-between-joins
+d2path 0 alt m 0 0 0 2 0.001 2 2 2 o
+d2widenstyle 0 1 0.25 1 3 1 0 3 0 0
+end
+case widen-gap-end-at-join
+d2path 0 alt m 0 0 2.9999995 0 2.9999995 0.8 o
+d2widenstyle 0 1 0.25 0 3 1 0 3 5 0 dashes 1 2
+end
+case widen-dash-end-at-join
+d2path 0 alt m 0 0 0.9999995 0 0.9999995 0.8 o
+d2widenstyle 0 1 0.25 0 3 1 0 3 5 0 dashes 1 2
+end
+case widen-minimum-period-phase-at-join
+d2path 0 alt m 0 0 0.19999999 0 0.19999999 0.8 o
+d2widenstyle 0 1 0.25 0 3 1 0 3 5 0 dashes 0.0005 0.0005
+end
+case widen-minimum-period-phase-past-join
+d2path 0 alt m 0 0 0.15 0 0.15 0.8 o
+d2widenstyle 0 1 0.25 0 3 1 0 3 5 0 dashes 0.0005 0.0005
+end
+case widen-short-line-closed
+d2path 0 alt m 0 0 0.001 0 0.001 0.001 z
+d2widenstyle 0 1 0.25 1 3 1 0 3 0 0
+d2widenstyle 0 1 0.25 1 3 1 0 3 1 0
+end");
     s
 }
 
