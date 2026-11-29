@@ -1,0 +1,279 @@
+# kikizake suite d2dwidenworld: Widen with a world transform.
+case widen-world-rect-identity
+d2rect 0 -1 -2 6 4
+d2widen 0 1 1 0 0 1 0 0
+end
+case widen-world-rect-translation
+d2rect 0 -1 -2 6 4
+d2widen 0 2.25 1 0 0 1 7 -4
+end
+case widen-world-rect-scale
+d2rect 0 -1 -2 6 4
+d2widen 0 1 0.03125 2 0 0 2 0 0
+end
+case widen-world-rect-anisotropic
+d2rect 0 -1 -2 6 4
+d2widen 0 2.25 0.25 2 0 0 0.125 0 0
+end
+case widen-world-rect-rotation
+d2rect 0 -1 -2 6 4
+d2widen 0 1 0 1 -1 0 2 -2
+end
+case widen-world-rect-reflection
+d2rect 0 -1 -2 6 4
+d2widen 0 0.5 0.5 -1 0 0 2 0 0
+end
+case widen-world-rect-shear
+d2rect 0 -1 -2 6 4
+d2widen 0 1 0.03125 1 2 0 1 1 0
+end
+case widen-world-rect-singular
+d2rect 0 -1 -2 6 4
+d2widen 0 1 1 0 0 0 -2 3
+end
+case widen-world-circle-identity
+d2ell 0 -2 2 5 5
+d2widen 0 1 1 0 0 1 0 0
+end
+case widen-world-circle-translation
+d2ell 0 -2 2 5 5
+d2widen 0 2.25 1 0 0 1 7 -4
+end
+case widen-world-circle-scale
+d2ell 0 -2 2 5 5
+d2widen 0 1 0.03125 2 0 0 2 0 0
+end
+case widen-world-circle-anisotropic
+d2ell 0 -2 2 5 5
+d2widen 0 2.25 0.25 2 0 0 0.125 0 0
+end
+case widen-world-circle-rotation
+d2ell 0 -2 2 5 5
+d2widen 0 1 0 1 -1 0 2 -2
+end
+case widen-world-circle-reflection
+d2ell 0 -2 2 5 5
+d2widen 0 0.5 0.5 -1 0 0 2 0 0
+end
+case widen-world-circle-shear
+d2ell 0 -2 2 5 5
+d2widen 0 1 0.03125 1 2 0 1 1 0
+end
+case widen-world-circle-singular
+d2ell 0 -2 2 5 5
+d2widen 0 1 1 0 0 0 -2 3
+end
+case widen-world-ellipse-identity
+d2ell 0 1 -1 4 2
+d2widen 0 1 1 0 0 1 0 0
+end
+case widen-world-ellipse-translation
+d2ell 0 1 -1 4 2
+d2widen 0 2.25 1 0 0 1 7 -4
+end
+case widen-world-ellipse-scale
+d2ell 0 1 -1 4 2
+d2widen 0 1 0.03125 2 0 0 2 0 0
+end
+case widen-world-ellipse-anisotropic
+d2ell 0 1 -1 4 2
+d2widen 0 2.25 0.25 2 0 0 0.125 0 0
+end
+case widen-world-ellipse-rotation
+d2ell 0 1 -1 4 2
+d2widen 0 1 0 1 -1 0 2 -2
+end
+case widen-world-ellipse-reflection
+d2ell 0 1 -1 4 2
+d2widen 0 0.5 0.5 -1 0 0 2 0 0
+end
+case widen-world-ellipse-shear
+d2ell 0 1 -1 4 2
+d2widen 0 1 0.03125 1 2 0 1 1 0
+end
+case widen-world-ellipse-singular
+d2ell 0 1 -1 4 2
+d2widen 0 1 1 0 0 0 -2 3
+end
+case widen-world-round-identity
+d2rrect 0 1 -2 9 8 2 2
+d2widen 0 1 1 0 0 1 0 0
+end
+case widen-world-round-translation
+d2rrect 0 1 -2 9 8 2 2
+d2widen 0 2.25 1 0 0 1 7 -4
+end
+case widen-world-round-scale
+d2rrect 0 1 -2 9 8 2 2
+d2widen 0 1 0.03125 2 0 0 2 0 0
+end
+case widen-world-round-anisotropic
+d2rrect 0 1 -2 9 8 2 2
+d2widen 0 2.25 0.25 2 0 0 0.125 0 0
+end
+case widen-world-round-rotation
+d2rrect 0 1 -2 9 8 2 2
+d2widen 0 1 0 1 -1 0 2 -2
+end
+case widen-world-round-reflection
+d2rrect 0 1 -2 9 8 2 2
+d2widen 0 0.5 0.5 -1 0 0 2 0 0
+end
+case widen-world-round-shear
+d2rrect 0 1 -2 9 8 2 2
+d2widen 0 1 0.03125 1 2 0 1 1 0
+end
+case widen-world-round-singular
+d2rrect 0 1 -2 9 8 2 2
+d2widen 0 1 1 0 0 0 -2 3
+end
+case widen-world-unequal-identity
+d2rrect 0 -3 0 7 8 2 1
+d2widen 0 1 1 0 0 1 0 0
+end
+case widen-world-unequal-translation
+d2rrect 0 -3 0 7 8 2 1
+d2widen 0 2.25 1 0 0 1 7 -4
+end
+case widen-world-unequal-scale
+d2rrect 0 -3 0 7 8 2 1
+d2widen 0 1 0.03125 2 0 0 2 0 0
+end
+case widen-world-unequal-anisotropic
+d2rrect 0 -3 0 7 8 2 1
+d2widen 0 2.25 0.25 2 0 0 0.125 0 0
+end
+case widen-world-unequal-rotation
+d2rrect 0 -3 0 7 8 2 1
+d2widen 0 1 0 1 -1 0 2 -2
+end
+case widen-world-unequal-reflection
+d2rrect 0 -3 0 7 8 2 1
+d2widen 0 0.5 0.5 -1 0 0 2 0 0
+end
+case widen-world-unequal-shear
+d2rrect 0 -3 0 7 8 2 1
+d2widen 0 1 0.03125 1 2 0 1 1 0
+end
+case widen-world-unequal-singular
+d2rrect 0 -3 0 7 8 2 1
+d2widen 0 1 1 0 0 0 -2 3
+end
+case widen-world-segment-identity
+d2path 0 alt m 0 0 3 0 o
+d2widen 0 1 1 0 0 1 0 0
+end
+case widen-world-segment-translation
+d2path 0 alt m 0 0 3 0 o
+d2widen 0 2.25 1 0 0 1 7 -4
+end
+case widen-world-segment-scale
+d2path 0 alt m 0 0 3 0 o
+d2widen 0 1 0.03125 2 0 0 2 0 0
+end
+case widen-world-segment-anisotropic
+d2path 0 alt m 0 0 3 0 o
+d2widen 0 2.25 0.25 2 0 0 0.125 0 0
+end
+case widen-world-segment-rotation
+d2path 0 alt m 0 0 3 0 o
+d2widen 0 1 0 1 -1 0 2 -2
+end
+case widen-world-segment-reflection
+d2path 0 alt m 0 0 3 0 o
+d2widen 0 0.5 0.5 -1 0 0 2 0 0
+end
+case widen-world-segment-shear
+d2path 0 alt m 0 0 3 0 o
+d2widen 0 1 0.03125 1 2 0 1 1 0
+end
+case widen-world-segment-singular
+d2path 0 alt m 0 0 3 0 o
+d2widen 0 1 1 0 0 0 -2 3
+end
+case widen-world-open-identity
+d2path 0 alt m 0 0 3 0 4 2 0 3 o
+d2widen 0 1 1 0 0 1 0 0
+end
+case widen-world-open-translation
+d2path 0 alt m 0 0 3 0 4 2 0 3 o
+d2widen 0 2.25 1 0 0 1 7 -4
+end
+case widen-world-open-scale
+d2path 0 alt m 0 0 3 0 4 2 0 3 o
+d2widen 0 1 0.03125 2 0 0 2 0 0
+end
+case widen-world-open-anisotropic
+d2path 0 alt m 0 0 3 0 4 2 0 3 o
+d2widen 0 2.25 0.25 2 0 0 0.125 0 0
+end
+case widen-world-open-rotation
+d2path 0 alt m 0 0 3 0 4 2 0 3 o
+d2widen 0 1 0 1 -1 0 2 -2
+end
+case widen-world-open-reflection
+d2path 0 alt m 0 0 3 0 4 2 0 3 o
+d2widen 0 0.5 0.5 -1 0 0 2 0 0
+end
+case widen-world-open-shear
+d2path 0 alt m 0 0 3 0 4 2 0 3 o
+d2widen 0 1 0.03125 1 2 0 1 1 0
+end
+case widen-world-open-singular
+d2path 0 alt m 0 0 3 0 4 2 0 3 o
+d2widen 0 1 1 0 0 0 -2 3
+end
+case widen-world-closed-identity
+d2path 0 alt m 0 0 5 -3 8 4 z
+d2widen 0 1 1 0 0 1 0 0
+end
+case widen-world-closed-translation
+d2path 0 alt m 0 0 5 -3 8 4 z
+d2widen 0 2.25 1 0 0 1 7 -4
+end
+case widen-world-closed-scale
+d2path 0 alt m 0 0 5 -3 8 4 z
+d2widen 0 1 0.03125 2 0 0 2 0 0
+end
+case widen-world-closed-anisotropic
+d2path 0 alt m 0 0 5 -3 8 4 z
+d2widen 0 2.25 0.25 2 0 0 0.125 0 0
+end
+case widen-world-closed-rotation
+d2path 0 alt m 0 0 5 -3 8 4 z
+d2widen 0 1 0 1 -1 0 2 -2
+end
+case widen-world-closed-reflection
+d2path 0 alt m 0 0 5 -3 8 4 z
+d2widen 0 0.5 0.5 -1 0 0 2 0 0
+end
+case widen-world-closed-shear
+d2path 0 alt m 0 0 5 -3 8 4 z
+d2widen 0 1 0.03125 1 2 0 1 1 0
+end
+case widen-world-closed-singular
+d2path 0 alt m 0 0 5 -3 8 4 z
+d2widen 0 1 1 0 0 0 -2 3
+end
+case widen-world-transformed-path
+d2path 0 alt m 1.125 -1.5 5.8 2.45 6.0625 3.5 -0.6 1.3 o
+d2xf 1 0 0.75 0.35 -0.125 -0.65 1.375 -2.125
+d2widen 1 1.125 0.0625 1 2 0 1 1 0
+end
+case widen-world-transformed-rectangle
+d2rect 0 -1 -2 6 4
+d2xf 1 0 0 1 -1 0 1.125 0
+d2widen 1 1.125 0.0625 2 0 0 1 7 -4
+end
+case widen-world-fractional-ellipse
+d2ell 0 1 -1 4 2
+d2widen 0 1.125 0.0625 0.75 0.35 -0.125 -0.65 1.375 -2.125
+end
+case widen-world-nonfinite
+d2path 0 alt m 1 2 4 3 o
+d2widen 0 1 1 0 0 1 NaN 0
+d2widen 0 0 1 0 0 1 NaN 0
+d2widen 0 1 inf 0 0 1 0 0
+d2rect 0 -1 -2 6 4
+d2widen 0 1 1 0 0 1 NaN 0
+end

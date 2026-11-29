@@ -242,6 +242,17 @@ pub struct Fig {
     pub closed: bool,
 }
 
+impl Fig {
+    fn transformed(&self, m: &M) -> Self {
+        let a = |p: P| apply(m, p.0, p.1);
+        Self {
+            start: a(self.start),
+            segs: self.segs.iter().map(|s| match *s { Seg::L(p) => Seg::L(a(p)), Seg::C(p, q, r) => Seg::C(a(p), a(q), a(r)) }).collect(),
+            closed: self.closed,
+        }
+    }
+}
+
 /// a geometry as Simplify hands it on with D2D1_GEOMETRY_SIMPLIFICATION_OPTION_CUBICS_AND_LINES:
 /// the fill mode, whether the segments are flagged FORCE_ROUND_LINE_JOIN, and the figures
 pub fn shape(g: &Geom) -> (bool, bool, Vec<Fig>) {
@@ -280,15 +291,7 @@ pub fn shape(g: &Geom) -> (bool, bool, Vec<Fig>) {
         }
         Geom::Xf(g, m) => {
             let (wind, round, figs) = shape(g);
-            let a = |p: P| apply(m, p.0, p.1);
-            let figs = figs
-                .into_iter()
-                .map(|f| Fig {
-                    start: a(f.start),
-                    segs: f.segs.iter().map(|s| match *s { Seg::L(p) => Seg::L(a(p)), Seg::C(p, q, r) => Seg::C(a(p), a(q), a(r)) }).collect(),
-                    closed: f.closed,
-                })
-                .collect();
+            let figs = figs.iter().map(|f| f.transformed(m)).collect();
             (wind, round, figs)
         }
     }
@@ -445,7 +448,7 @@ impl Simplification {
 /// what Widen gives the sink (D2D.WIDEN): an axis-aligned rectangle its outer rectangle and,
 /// when wider and taller than the stroke, its inner one (ALTERNATE); anything else (WINDING)
 /// the widener's rails of every figure as one open figure
-fn widen_text(g: &Geom, w: f32, tol: f32) -> Res<String> {
+fn widen_text(g: &Geom, w: f32, tol: f32, world: Option<&M>) -> Res<(String, u32)> {
     if let Geom::Rect(r) = g {
         let [l, t, r, b] = *r;
         let hw = w.abs() * 0.5;
@@ -454,15 +457,42 @@ fn widen_text(g: &Geom, w: f32, tol: f32) -> Res<String> {
         if r - l > w.abs() && b - t > w.abs() {
             figs.push(rect(l + hw, t + hw, r - hw, b - hw));
         }
+        if let Some(m) = world {
+            figs = figs.iter().map(|f| f.transformed(m)).collect();
+        }
         hit(clause::D2D_WIDEN);
-        return Ok(sink_text(false, false, &figs));
+        return Ok((sink_text(false, false, &figs), 0));
     }
-    if let Some(figs) = round_widen(g, w) {
-        return Ok(round_widen_text(&figs));
+    if let Some(mut figs) = round_widen(g, w) {
+        if let Some(m) = world {
+            figs = figs.iter().map(|(rounded, f)| (*rounded, f.transformed(m))).collect();
+        }
+        return Ok((round_widen_text(&figs), 0));
     }
-    let (_, round, figs) = shape(g);
-    let figs = super::d2dwiden::widen(&figs, round, &IDENTITY, w, tol).map_err(|_| Fail::Unmodeled(open::D2D_SIMP))?;
-    Ok(sink_text(true, false, &figs))
+    if let Some(m @ [a, b, c, d, x, y]) = world {
+        if [a, b, c, d].iter().any(|v| !v.is_finite()) {
+            return Ok((sink_text(true, false, &[]), 0));
+        }
+        if !x.is_finite() || !y.is_finite() {
+            return if super::d2dwiden::has_pen(m, w, tol).map_err(|_| Fail::Unmodeled(open::D2D_SIMP))? {
+                Ok((String::new(), 0x88990011))
+            } else {
+                Ok((sink_text(true, false, &[]), 0))
+            };
+        }
+    }
+    let rect = if world.is_some()
+        && let Geom::Xf(source, [a, b, c, d, _, _]) = g
+        && matches!(source.as_ref(), Geom::Rect(_))
+        && ((*a == 0.0 && *d == 0.0) || (*b == 0.0 && *c == 0.0))
+    {
+        Some(Geom::Rect(bounds(g, None)?))
+    } else {
+        None
+    };
+    let (_, round, figs) = shape(rect.as_ref().unwrap_or(g));
+    let figs = super::d2dwiden::widen(&figs, round, world.unwrap_or(&IDENTITY), w, tol).map_err(|_| Fail::Unmodeled(open::D2D_SIMP))?;
+    Ok((sink_text(true, false, &figs), 0))
 }
 
 /// MEASURED (D2D.WIDEN.ROUND, from the clean-room notes; golden d2d-32/-64: widentight-2): a
@@ -2213,10 +2243,17 @@ impl D2d {
                     }
                     _ => {}
                 }
-                if len > at {
+                let optional = len.saturating_sub(at);
+                let world = if t[0] == "d2widen" && matches!(optional, 6 | 7) {
+                    Some(mat(op, len.saturating_sub(6))?)
+                } else {
+                    None
+                };
+                let explicit_tol = len > at && optional != 6;
+                if explicit_tol {
                     f(op, at)?;
                 }
-                if len > at + 1 {
+                if world.is_none() && len > at + 1 {
                     return Err(Fail::Bad);
                 }
                 let Some(g) = g else { return Ok(true) };
@@ -2228,8 +2265,9 @@ impl D2d {
                     return Ok(true);
                 }
                 if t[0] == "d2widen" {
-                    let tol = if len > at { f(op, at)? } else { 0.25 };
-                    out.push(format!("widen{} hr 00000000", widen_text(&g, width, tol)?));
+                    let tol = if explicit_tol { f(op, at)? } else { 0.25 };
+                    let (figures, hr) = widen_text(&g, width, tol, world.as_ref())?;
+                    out.push(format!("widen{figures} hr {hr:08x}"));
                     return Ok(true);
                 }
                 if t[0] == "d2outline" || t[0] == "d2combine" {

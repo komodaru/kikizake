@@ -413,7 +413,7 @@ static void *ks_tvt[] = { ks_qi, ks_ref, ks_ref, ks_tris, ks_close };
 static struct { void **vt; } ksink = { ks_vt }, ktess = { ks_tvt };
 
 /* d2simp <g> cubics|lines [tolerance]: Simplify (no transform; tolerance 0.25 when not given);
- * d2outline <g> [tolerance]: Outline; d2widen <g> <width> [tolerance]: Widen (no stroke style);
+ * d2outline <g> [tolerance]: Outline; d2widen <g> <width> [tolerance] [matrix]: Widen;
  * d2combine <a> <b> union|intersect|xor|exclude [tolerance]: a's CombineWithGeometry(b);
  * d2tess <g> [tolerance]: Tessellate. Each prints "<op> <hr>" and then on the same line what the
  * sink was given */
@@ -431,14 +431,22 @@ static void op_simp(void) {
         if (mode == 4) bad = 1;
         at = 4;
     }
-    float tol = ntok > at ? fl(at) : D2D1_DEFAULT_FLATTENING_TOLERANCE;
-    if (bad || ntok > at + 1) { bad = 1; return; }
+    D2D1_MATRIX_3X2_F world;
+    const D2D1_MATRIX_3X2_F *transform = NULL;
+    int tol_at = at;
+    if (widen && (ntok == at + 6 || ntok == at + 7)) {
+        matrix(ntok - 6, &world);
+        transform = &world;
+        at = ntok - 6;
+    }
+    float tol = (transform ? at > tol_at : ntok > at) ? fl(tol_at) : D2D1_DEFAULT_FLATTENING_TOLERANCE;
+    if (bad || (!transform && ntok > at + 1)) { bad = 1; return; }
     if (!g || (combine && !b)) return;
     out("%s", tok[0] + 2);
     HRESULT hr;
     void *s = tess ? (void *)&ktess : (void *)&ksink;
     if (simp) hr = g->lpVtbl->Simplify(g, opt, NULL, tol, s);
-    else if (widen) hr = g->lpVtbl->Widen(g, width, NULL, NULL, tol, s);
+    else if (widen) hr = g->lpVtbl->Widen(g, width, NULL, transform, tol, s);
     else if (combine) hr = g->lpVtbl->CombineWithGeometry(g, b, mode, NULL, tol, s);
     else if (tess) hr = g->lpVtbl->Tessellate(g, NULL, tol, s);
     else hr = g->lpVtbl->Outline(g, NULL, tol, s);

@@ -18,11 +18,11 @@ fn case_files_are_what_the_generators_make() {
     }
 }
 
-/// Two x86 spill recordings have the same pixels with either native exit
-/// outcome (golden revisions 851a5b61 and 4b55dbc9).
+/// These x86 spill cases have the same complete case with either native exit
+/// outcome (golden revisions 851a5b61 and 4b55dbc9, and Windows run 46270426399).
 fn alternate_spill_exit(suite: &str, arch: u32, status: i64, modeled: &case::Output, recorded: &case::Output) -> bool {
     arch == 32
-        && matches!(suite, "d3d7spill0" | "d3d7spill3")
+        && matches!(suite, "d3d7spill0" | "d3d7spill3" | "d3d7spill4")
         && matches!(status, 0 | 139)
         && recorded.done == (status == 0)
         && modeled.cases.len() == 1
@@ -76,7 +76,7 @@ fn models_match_windows() {
             }
             // These suites have deterministic, fully modeled output on both architectures.
             // A wildcard, missing result or newly unmodeled case must fail this comparison.
-            if matches!(*s, "ntstr" | "ntcase" | "glstipple" | "d2dhugecurve" | "d2dgradientmap" | "d2droundturn" | "d2doutlinehollow" | "d3d7rowspill" | "d3d7rampclip")
+            if matches!(*s, "ntstr" | "ntcase" | "glstipple" | "d2dhugecurve" | "d2dgradientmap" | "d2droundturn" | "d2doutlinehollow" | "d2dwidenworld" | "d3d7rowspill" | "d3d7rampclip")
                 && (status != 0 || !want.lines().eq(g.lines()))
             {
                 bad.push(format!("{s}-{arch}: expected a successful recording and exact output for every operation"));

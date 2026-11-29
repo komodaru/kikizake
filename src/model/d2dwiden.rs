@@ -305,13 +305,13 @@ fn tangents(p0: V, c1: V, c2: V, c3: V, tol: f64) -> (V, V) {
     (pick([sub(c1, p0), sub(c2, p0), sub(c3, p0)], fuzz), pick([sub(c3, c2), sub(c3, c1), sub(c3, p0)], fuzz / 8.0))
 }
 
-/// the rails of every figure, f32, as Widen sends them: the right rail's start, the left rail,
-/// the right rail back to its start. `m` the world transform, `w` the stroke width, `round` the
-/// segments flagged FORCE_ROUND_LINE_JOIN, `tol` the flattening tolerance
-pub fn widen(figs: &[Fig], round: bool, m: &M, w: f32, tol: f32) -> Res<Vec<Fig>> {
+fn flattening_tolerance(tol: f32) -> f64 {
+    f64::from(if tol > 0.0 { tol.max(f32::from_bits(0x358637bd)) } else { 0.25 })
+}
+
+fn make_pen(m: &M, w: f32, tol: f64) -> Res<Option<Pen>> {
     let hw = (w.abs() * 0.5) as f32;
     let pm = [hw * m[0], hw * m[1], hw * m[2], hw * m[3]];
-    let tol = f64::from(if tol > 0.0 { tol.max(f32::from_bits(0x358637bd)) } else { 0.25 });
     // Rmax, the pen ellipse's largest semi-axis, in f32
     let rmax = if pm[1] == 0.0 && pm[2] == 0.0 {
         let (a, b) = (pm[0].abs(), pm[3].abs());
@@ -329,7 +329,7 @@ pub fn widen(figs: &[Fig], round: bool, m: &M, w: f32, tol: f32) -> Res<Vec<Fig>
     let (r, shape) = if p[0] == p[3] && p[1] == -p[2] {
         let n2 = p[1] * p[1] + p[0] * p[0];
         if !(n2 >= eps2) {
-            return Ok(Vec::new());
+            return Ok(None);
         }
         (n2.sqrt(), Shape::Circle)
     } else {
@@ -337,7 +337,7 @@ pub fn widen(figs: &[Fig], round: bool, m: &M, w: f32, tol: f32) -> Res<Vec<Fig>
         let n2 = (p[1] * p[1] + p[0] * p[0]) + (p[3] * p[3] + p[2] * p[2]);
         let mut det = p[3] * p[0] - p[1] * p[2];
         if !(n2 >= eps2) || !(det.abs() >= eps2) {
-            return Ok(Vec::new());
+            return Ok(None);
         }
         let mut m = p;
         if det < 0.0 {
@@ -358,7 +358,19 @@ pub fn widen(figs: &[Fig], round: bool, m: &M, w: f32, tol: f32) -> Res<Vec<Fig>
         let g = 1.0 - tol / rmax;
         rr * (((g + g) * g) - 1.0)
     };
-    let pen = Pen { r, refine, shape };
+    Ok(Some(Pen { r, refine, shape }))
+}
+
+pub(super) fn has_pen(m: &M, w: f32, tol: f32) -> Res<bool> {
+    Ok(make_pen(m, w, flattening_tolerance(tol))?.is_some())
+}
+
+/// the rails of every figure, f32, as Widen sends them: the right rail's start, the left rail,
+/// the right rail back to its start. `m` the world transform, `w` the stroke width, `round` the
+/// segments flagged FORCE_ROUND_LINE_JOIN, `tol` the flattening tolerance
+pub fn widen(figs: &[Fig], round: bool, m: &M, w: f32, tol: f32) -> Res<Vec<Fig>> {
+    let tol = flattening_tolerance(tol);
+    let Some(pen) = make_pen(m, w, tol)? else { return Ok(Vec::new()); };
     let lf = |p: P| ((f64::from(m[0]) * f64::from(p.0) + f64::from(m[2]) * f64::from(p.1)) + f64::from(m[4]), (f64::from(m[1]) * f64::from(p.0) + f64::from(m[3]) * f64::from(p.1)) + f64::from(m[5]));
     let cf = |p: P| {
         let q = ((m[0] * p.0 + m[2] * p.1) + m[4], (m[1] * p.0 + m[3] * p.1) + m[5]);
@@ -367,14 +379,24 @@ pub fn widen(figs: &[Fig], round: bool, m: &M, w: f32, tol: f32) -> Res<Vec<Fig>
     let mut out = Vec::new();
     for f in figs {
         let start = lf(f.start);
-        let mut segs: Vec<DSeg> = f.segs.iter().map(|s| match *s {
-            Seg::L(p) => DSeg::L(lf(p)),
-            Seg::C(a, b, c) => DSeg::C(cf(a), cf(b), cf(c)),
+        // Discard the compact arc figure's zero-length sides before the
+        // line and cubic transforms can round their common points differently.
+        let mut source = f.start;
+        let mut segs: Vec<DSeg> = f.segs.iter().filter_map(|s| match *s {
+            Seg::L(p) if round && source == p => None,
+            Seg::L(p) => {
+                source = p;
+                Some(DSeg::L(lf(p)))
+            }
+            Seg::C(a, b, c) => {
+                source = c;
+                Some(DSeg::C(cf(a), cf(b), cf(c)))
+            }
         }).collect();
         let last_pt = segs.last().map(|s| match *s {
             DSeg::L(p) | DSeg::C(_, _, p) => p,
         });
-        if f.closed && last_pt.is_some_and(|e| e != start) {
+        if f.closed && (!round || source != f.start) && last_pt.is_some_and(|e| e != start) {
             segs.push(DSeg::L(start));
         }
         let mut rails: Option<Rails> = None;

@@ -1533,6 +1533,61 @@ end");
     s
 }
 
+pub fn d2dwidenworld() -> String {
+    let mut s = String::from("# kikizake suite d2dwidenworld: Widen with a world transform.\n");
+    let shapes = [
+        ("rect", "d2rect 0 -1 -2 6 4"),
+        ("circle", "d2ell 0 -2 2 5 5"),
+        ("ellipse", "d2ell 0 1 -1 4 2"),
+        ("round", "d2rrect 0 1 -2 9 8 2 2"),
+        ("unequal", "d2rrect 0 -3 0 7 8 2 1"),
+        ("segment", "d2path 0 alt m 0 0 3 0 o"),
+        ("open", "d2path 0 alt m 0 0 3 0 4 2 0 3 o"),
+        ("closed", "d2path 0 alt m 0 0 5 -3 8 4 z"),
+    ];
+    let transforms = [
+        ("identity", "1 1 0 0 1 0 0"),
+        ("translation", "2.25 1 0 0 1 7 -4"),
+        ("scale", "1 0.03125 2 0 0 2 0 0"),
+        ("anisotropic", "2.25 0.25 2 0 0 0.125 0 0"),
+        ("rotation", "1 0 1 -1 0 2 -2"),
+        ("reflection", "0.5 0.5 -1 0 0 2 0 0"),
+        ("shear", "1 0.03125 1 2 0 1 1 0"),
+        ("singular", "1 1 0 0 0 -2 3"),
+    ];
+    for (shape, setup) in shapes {
+        for (name, input) in transforms {
+            writeln!(s, "case widen-world-{shape}-{name}
+{setup}
+d2widen 0 {input}
+end");
+        }
+    }
+    writeln!(s, "case widen-world-transformed-path
+d2path 0 alt m 1.125 -1.5 5.8 2.45 6.0625 3.5 -0.6 1.3 o
+d2xf 1 0 0.75 0.35 -0.125 -0.65 1.375 -2.125
+d2widen 1 1.125 0.0625 1 2 0 1 1 0
+end");
+    writeln!(s, "case widen-world-transformed-rectangle
+d2rect 0 -1 -2 6 4
+d2xf 1 0 0 1 -1 0 1.125 0
+d2widen 1 1.125 0.0625 2 0 0 1 7 -4
+end
+case widen-world-fractional-ellipse
+d2ell 0 1 -1 4 2
+d2widen 0 1.125 0.0625 0.75 0.35 -0.125 -0.65 1.375 -2.125
+end
+case widen-world-nonfinite
+d2path 0 alt m 1 2 4 3 o
+d2widen 0 1 1 0 0 1 NaN 0
+d2widen 0 0 1 0 0 1 NaN 0
+d2widen 0 1 inf 0 0 1 0 0
+d2rect 0 -1 -2 6 4
+d2widen 0 1 1 0 0 1 NaN 0
+end");
+    s
+}
+
 pub fn d2droundturn() -> String {
     let mut s = String::from("# kikizake suite d2droundturn: round joins at a stroke reversal.
 ");
