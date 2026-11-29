@@ -1169,16 +1169,36 @@ end");
             fill(&format!("target-xf-{i}-{name}"), &format!("d2ell 0 3 3 2 2\nd2xform {m}"));
         }
     }
-    for aa in ["aliased", "per"] {
-        writeln!(s, "case curve-diagonal-precision-{aa}
+    for (suffix, dy) in [("", "0.5"), ("quarter-", "0.25"), ("three-quarters-", "0.75")] {
+        for aa in ["aliased", "per"] {
+            writeln!(s, "case curve-diagonal-precision-{suffix}{aa}
 d2target 8 8
 d2aa {aa}
 d2clear 19 55 87 201
 d2ell 0 -0.2 -1.5 4e18 0.23
-d2xform 1 1 0 1 0.25 0.5
+d2xform 1 1 0 1 0.25 {dy}
 d2fillg 0 255 255 255 255
 d2read
 end");
+        }
+    }
+    // Replay the vertices produced by the f32 strip clipper at these three translations.
+    // The half-pixel pair separates the remaining curve clipping error from scan conversion.
+    for (name, points) in [
+        ("quarter", "-8388606.5 -8388608 -8388607 -8388608 0.25 -1.48 8388608 8388606.5 0.25 -1.02"),
+        ("half", "-8388607 -8388608 -8388606.5 -8388608 0.25 -1.23 8388608 8388606.5 8388608 8388607.5 0.25 -0.77"),
+        ("three-quarters", "-8388607 -8388608 0.25 -0.98 8388608 8388606.5 8388608 8388607.5 0.25 -0.52"),
+    ] {
+        for aa in ["aliased", "per"] {
+            writeln!(s, "case curve-diagonal-replay-{name}-{aa}
+d2target 8 8
+d2aa {aa}
+d2clear 19 55 87 201
+d2path 0 alt m {points} z
+d2fillg 0 255 255 255 255
+d2read
+end");
+        }
     }
     // Record the geometry sink before the render target clips to its scan frame.
     for rx in ["1e13", "1e14", "4e18"] {
