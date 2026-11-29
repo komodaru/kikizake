@@ -112,7 +112,10 @@ fn models_match_windows() {
             if *s == "d2dlimits" {
                 let expected = case::parse_output(&g);
                 let actual = case::parse_output(&want);
-                for (name, lines) in expected.cases.iter().filter(|(name, _)| name.starts_with("bitmap-src-") || name.starts_with("gradient-") || name.starts_with("workspace-") || name == "outline-coincident-inputs") {
+                for (name, lines) in expected.cases.iter().filter(|(name, _)| {
+                    name.starts_with("bitmap-src-") || name.starts_with("gradient-") || name.starts_with("workspace-")
+                        || matches!(name.as_str(), "outline-coincident-inputs" | "outline-joined-hollow-inputs")
+                }) {
                     assert_eq!(actual.cases.iter().find(|(n, _)| n == name).map(|(_, out)| out), Some(lines),
                         "{s}-{arch} {name}");
                 }
