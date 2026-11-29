@@ -15,7 +15,7 @@ jobs:
         with:
           fetch-depth: 0
       - name: Mingw-w64
-        run: tools/ci/apt.sh gcc-mingw-w64-i686 binutils-mingw-w64-i686 mingw-w64-common mingw-w64-i686-dev
+        run: tools/ci/apt.sh gcc-mingw-w64-i686 gcc-mingw-w64-x86-64 binutils-mingw-w64-i686 binutils-mingw-w64-x86-64 mingw-w64-common mingw-w64-i686-dev mingw-w64-x86-64-dev
       - name: Build paired x86 blend executors
         shell: bash
         run: |
@@ -73,7 +73,7 @@ jobs:
           mkdir -p rec
           bin=shirusu/target/i686-pc-windows-msvc/release
           for label in candidate baseline; do
-            shasum -a 256 "exe/$label.exe" > "rec/$label.sha256"
+            sha256sum "exe/$label.exe" > "rec/$label.sha256"
             mkdir -p "run-$label"
             cp "exe/$label.exe" "run-$label/kikizake_blend-32.exe"
             for i in 1 2 3 4; do
