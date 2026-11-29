@@ -1954,6 +1954,46 @@ d2rrect 0 3.75 5.0 11.75 14.5 1.25 1.25
 d2widenstyle 0 5.5 0.125 1 3 3 1 3 2 -0.5 -1 0 0 0.5 1 0
 d2widenstyle 0 5.5 0.125 1 3 3 1 3 2 -0.5625 -1 0 0 0.5 1 0
 end");
+    writeln!(s, "case widen-curve-minimum-chord-transition
+d2ell 0 .1 .2 .4 .25
+d2widenstyle 0 1 .25 0 3 1 0 3 5 0 2 0 0 .5 0 0 dashes .0005 .0005
+end
+case widen-curve-minimum-rounded-transition
+d2rrect 0 0 0 .7 .5 .1 .16
+d2widenstyle 0 1 .25 0 3 1 0 3 5 0 2 0 0 .5 0 0 dashes .0005 .0005
+end
+case widen-curve-minimum-rounded-inverse
+d2rrect 0 0 0 .7 .5 .16 .16
+d2widenstyle 0 1 .25 0 3 1 0 3 5 0 .5 0 0 2 0 0 dashes .0005 .0005
+end
+case widen-curve-minimum-transition-before-cut
+d2ell 0 .1 .2 .4 .25
+d2widenstyle 0 1 .25 0 3 1 0 3 5 0 1.7 0 0 0.5 0 0 dashes .0005 .0005
+end
+case widen-curve-minimum-transition-after-cut
+d2ell 0 .1 .2 .4 .25
+d2widenstyle 0 1 .25 0 3 1 0 3 5 0 2.2 0 0 0.75 0 0 dashes .0005 .0005
+end
+case widen-curve-minimum-flat-cap-small-width
+d2ell 0 .1 .2 .4 .25
+d2widenstyle 0 0.05 .25 0 0 0 0 3 5 0 2 0 0 0.5 0 0 dashes 0.01 0.01
+end
+case widen-curve-minimum-ellipse-shear
+d2ell 0 0 0 .42 .22
+d2widenstyle 0 .75 .125 1 3 0 0 3 5 0 1 .25 -.5 1 0 0 dashes .0005 .0015
+end
+case widen-curve-minimum-dot-reflection
+d2ell 0 0 0 .42 .22
+d2widenstyle 0 .75 .125 1 3 0 0 3 5 .0025 -1 .125 .25 1.5 3 -1 dashes 0 .005 .0125 .01
+end");
+    writeln!(s, "case widen-curve-minimum-dot-clamped-local
+d2ell 0 0 0 .42 .22
+d2widenstyle 0 .75 .125 1 3 0 0 3 5 .0025 1 0 0 1 0 0 dashes 0 .005 .0125 .01
+end
+case widen-curve-minimum-dot-clamped-world
+d2rrect 0 -.1 -.3 .5 .42 .29 .1
+d2widenstyle 0 .75 .125 1 3 3 0 3 5 .0025 .5 0 0 2 0 0 dashes 0 .005 .0125 .01
+end");
     s
 }
 
