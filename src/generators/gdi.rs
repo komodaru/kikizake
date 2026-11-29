@@ -28,6 +28,26 @@ pub fn gdi() -> String {
             writeln!(s, "dump 0\nend");
         }
     }
+    for f in FORMATS {
+        for mode in ["bitblt", "patblt"] {
+            writeln!(s, "case null-brush-{mode}-{}", fmt_name(f));
+            writeln!(s, "dib 0 16 16 {}{}\nfill 0 9137", f.0, f.1);
+            if mode == "bitblt" {
+                writeln!(s, "dib 1 16 16 {}{}\nfill 1 71921", f.0, f.1);
+            }
+            writeln!(s, "brush 0 null");
+            for idx in 0..=255u8 {
+                let (x, y) = (idx % 16, idx / 16);
+                let rop = u32::from(idx) << 16;
+                if mode == "bitblt" {
+                    writeln!(s, "bitblt 0 {x} {y} 1 1 1 {x} {y} {rop:#x}");
+                } else if !crate::model::gdi::uses_s(idx) {
+                    writeln!(s, "patblt 0 {x} {y} 1 1 {rop:#x}");
+                }
+            }
+            writeln!(s, "dump 0\nend");
+        }
+    }
     // named operations over whole pictures between every pair of formats
     let mut r = XorShift32::new(0x1234_5678);
     for d in FORMATS {
