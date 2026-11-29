@@ -60,6 +60,121 @@ def Edge.step (e : Edge) : Edge :=
   let err := e.err + e.up
   if err ≥ 0 then { e with x := x + 1, err := err - e.down } else { e with x := x, err := err }
 
+theorem edge_skip_add (e : Edge) (a b : Int) (h : e.down ≠ 0) :
+    (e.skip a).skip b = e.skip (a + b) := by
+  cases e with
+  | mk x dx err up down start stop wind =>
+    change down ≠ 0 at h
+    let c := (err + up * a + down) / down
+    have numerator : err + up * a - c * down + up * b + down =
+        err + up * (a + b) + down - c * down := by
+      rw [Int.mul_add]
+      omega
+    have carry : (err + up * a - c * down + up * b + down) / down =
+        (err + up * (a + b) + down) / down - c := by
+      rw [numerator, Int.sub_mul_ediv_right _ _ h]
+    simp only [Edge.skip, Edge.mk.injEq, true_and, and_true]
+    rw [show (err + up * a + down) / down = c from rfl, carry]
+    constructor
+    · simp only [Int.mul_add]
+      omega
+    · simp only [Int.mul_add, Int.sub_mul]
+      omega
+
+private theorem edge_step_eq_skip_one (e : Edge) (h : 0 < e.down)
+    (errRange : -e.down ≤ e.err ∧ e.err < 0) (upRange : 0 ≤ e.up ∧ e.up < e.down) :
+    e.step = e.skip 1 := by
+  by_cases carry : 0 ≤ e.err + e.up
+  · have div := Int.ediv_eq_zero_of_lt carry (show e.err + e.up < e.down by omega)
+    have hne : e.down ≠ 0 := by omega
+    have plus := Int.add_mul_ediv_right (e.err + e.up) 1 hne
+    simp [div] at plus
+    simp [Edge.step, Edge.skip, carry, plus]
+  · have div : (e.err + e.up + e.down) / e.down = 0 := Int.ediv_eq_zero_of_lt (by omega) (by omega)
+    simp [Edge.step, Edge.skip, carry, div]
+
+/-- Once an edge is active, its per-row step agrees with jumping to the next row. -/
+theorem edge_step_after_skip (e : Edge) (row : Int) (h : 0 < e.down)
+    (upRange : 0 ≤ e.up ∧ e.up < e.down) :
+    (e.skip row).step = e.skip (row + 1) := by
+  let v := e.err + e.up * row + e.down
+  have hne : e.down ≠ 0 := by omega
+  have split := Int.emod_add_ediv_mul v e.down
+  have errEq : (e.skip row).err = v % e.down - e.down := by
+    change e.err + e.up * row - v / e.down * e.down = _
+    dsimp only [v] at split ⊢
+    omega
+  have errRange : -e.down ≤ (e.skip row).err ∧ (e.skip row).err < 0 := by
+    rw [errEq]
+    have nonneg := Int.emod_nonneg v hne
+    have small := Int.emod_lt_of_pos v h
+    omega
+  rw [edge_step_eq_skip_one (e.skip row) h errRange upRange, edge_skip_add e row 1 hne]
+
+private theorem edge_new_on_pixel_grid (x y dx dy : Int) (reverse : Bool) (h : 0 < dy) :
+    let a := (16 * x, 16 * y)
+    let b := (16 * (x + dx), 16 * (y + dy))
+    Edge.new (if reverse then b else a) (if reverse then a else b) =
+      some ⟨x, dx / dy, -1, 16 * (dx % dy), 16 * dy, y, y + dy, if reverse then -1 else 1⟩ := by
+  have hdx : 16 * (x + dx) - 16 * x = 16 * dx := by omega
+  have hdy : 16 * (y + dy) - 16 * y = 16 * dy := by omega
+  have hdir : 0 ≤ 16 * dy := by omega
+  have hfirst : (16 * y + 15) / 16 = y := by omega
+  have hlast : (16 * (y + dy) + 15) / 16 = y + dy := by omega
+  have hrows : ¬ y + dy ≤ y := by omega
+  cases reverse <;>
+    simp [Edge.new, hdx, hdy, hdir, hfirst, hlast, hrows, Int.mul_emod_mul_of_pos]
+
+/-- The aliased crossing of an edge at a row. Rows outside its half-open range
+have no crossing. The rasterizer uses the same skip when activating an edge. -/
+def pixelGridCrossing (a b : Int × Int) (row : Int) : Option (Int × Int) := do
+  let edge ← Edge.new (16 * a.1, 16 * a.2) (16 * b.1, 16 * b.2)
+  if edge.start ≤ row ∧ row < edge.stop then
+    some ((edge.skip (row - edge.start)).x, edge.wind)
+  else none
+
+theorem pixel_grid_crossing_horizontal (x x' y row : Int) :
+    pixelGridCrossing (x, y) (x', y) row = none := by
+  simp [pixelGridCrossing, Edge.new]
+
+/-- On integer vertices the DDA gives the exact ceiling of the line's crossing.
+Reversing the edge changes the winding sign. -/
+theorem pixel_grid_crossing_exact (x y dx dy row : Int) (reverse : Bool) (h : 0 < dy) :
+    let a := (x, y)
+    let b := (x + dx, y + dy)
+    pixelGridCrossing (if reverse then b else a) (if reverse then a else b) row =
+      if y ≤ row ∧ row < y + dy then
+        some (x + (dx * (row - y) + dy - 1) / dy, if reverse then -1 else 1)
+      else none := by
+  dsimp only
+  have hne : dy ≠ 0 := by omega
+  have grid := edge_new_on_pixel_grid x y dx dy reverse h
+  dsimp only at grid
+  unfold pixelGridCrossing
+  cases reverse <;> simp only [Bool.false_eq_true, ↓reduceIte] at grid ⊢ <;>
+    rw [grid] <;> simp [Option.bind]
+  all_goals
+    split
+    · congr 2
+      let k := row - y
+      have scaled : (-1 + 16 * (dx % dy) * k + 16 * dy) / (16 * dy) =
+          (dx % dy * k + dy - 1) / dy := by
+        rw [Int.ediv_mul_of_nonneg (by decide : 0 ≤ (16 : Int))]
+        have step : (-1 + 16 * (dx % dy) * k + 16 * dy) / 16 = dx % dy * k + dy - 1 := by
+          rw [Int.mul_assoc]
+          omega
+        rw [step]
+      change x + dx / dy * k + (-1 + 16 * (dx % dy) * k + 16 * dy) / (16 * dy) = _
+      rw [scaled]
+      have reassemble : dx % dy * k + dy - 1 + (dx / dy * k) * dy = dx * k + dy - 1 := by
+        have parts := congrArg (fun v : Int => v * k) (Int.emod_add_ediv_mul dx dy)
+        simp only [Int.add_mul, Int.mul_assoc] at parts ⊢
+        rw [Int.mul_comm k dy]
+        omega
+      rw [← reassemble, Int.add_mul_ediv_right _ _ hne]
+      omega
+    · rfl
+
 /-- the spans of a row's active edges (sorted by x): Alternate between pairs, Winding where the sum
 is nonzero -/
 def spans (winding : Bool) (act : List Edge) : List (Int × Int) :=

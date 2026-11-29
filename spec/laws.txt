@@ -563,6 +563,10 @@ spec/lean/Kikizake/GdiPlus/Stroke.lean::axes_scale lean GP.PEN.WORLD
 spec/lean/Kikizake/GdiPlus/Stroke.lean::choices lean GP.PEN.ONEPIXEL
 spec/lean/Kikizake/GdiPlus/Arc.lean::ellipse_unit lean GP.PATH.ARC
 spec/lean/Kikizake/GdiPlus/Raster.lean::squares lean GP.RASTER.FILL
+spec/lean/Kikizake/GdiPlus/Raster.lean::edge_skip_add lean GP.RASTER.FILL
+spec/lean/Kikizake/GdiPlus/Raster.lean::edge_step_after_skip lean GP.RASTER.FILL
+spec/lean/Kikizake/GdiPlus/Raster.lean::pixel_grid_crossing_horizontal lean GP.RASTER.FILL
+spec/lean/Kikizake/GdiPlus/Raster.lean::pixel_grid_crossing_exact lean GP.RASTER.FILL
 spec/lean/Kikizake/GdiPlus/Line.lean::lines lean GP.PEN.ALIASED GP.PEN.NOMINAL GP.PEN.OUTLINE GP.PEN.EMPTY
 spec/lean/Kikizake/GdiPlus/Dash.lean::normalized_pattern_is_even lean GP.PEN.DASH
 spec/lean/Kikizake/GdiPlus/Dash.lean::short_path_has_no_dashes lean GP.PEN.DASH
@@ -589,6 +593,7 @@ spec/lean/Kikizake/GdiPlus/InsetRoute.lean::square_inset_forms_a_ring lean GP.PE
 spec/lean/Kikizake/GdiPlus/InsetRoute.lean::mixed_path_keeps_figure_order lean GP.PEN.INSET.PATH
 spec/lean/Kikizake/GdiPlus/InsetRoute.lean::nested_fill_mode_changes_contours lean GP.PEN.INSET.PATH
 spec/lean/Kikizake/GdiPlus/InsetRoute.lean::two_by_two_regions_round_trip lean GP.PEN.INSET.REGION
+spec/lean/Kikizake/GdiPlus/InsetRoute.lean::bottom_corner_preserves_crossings lean GP.PEN.INSET.REGION
 spec/lean/Kikizake/GdiPlus/InsetRoute.lean::open_dashed_figures_keep_the_centered_route lean GP.PEN.INSET.DASHED
 spec/lean/Kikizake/GdiPlus/InsetRoute.lean::flat_dashed_square lean GP.PEN.INSET.DASHED
 spec/lean/Kikizake/GdiPlus/InsetRoute.lean::round_dashed_square lean GP.PEN.INSET.DASHED

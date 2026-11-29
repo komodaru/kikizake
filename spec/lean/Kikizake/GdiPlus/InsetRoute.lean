@@ -125,6 +125,70 @@ theorem nested_fill_mode_changes_contours :
     (insetOutline false examplePen identity 0x3e800000 true (square ++ nestedSquare)).map List.length = some 37 := by
   decide +kernel
 
+private theorem diagonal_matches_vertical (x y dx dy row : Int) (reverse : Bool)
+    (h : 0 < dy) (eligible : dy = 1 ∨ dx = -1) :
+    let top := (x, y)
+    let bottom := (x + dx, y + dy)
+    let corner := (x, y + dy)
+    Raster.pixelGridCrossing (if reverse then bottom else top) (if reverse then top else bottom) row =
+      Raster.pixelGridCrossing (if reverse then corner else top) (if reverse then top else corner) row := by
+  dsimp only
+  have diag := Raster.pixel_grid_crossing_exact x y dx dy row reverse h
+  have vert := Raster.pixel_grid_crossing_exact x y 0 dy row reverse h
+  dsimp only at diag vert
+  simp only [Int.add_zero, Int.zero_mul, Int.zero_add] at vert
+  rw [diag, vert]
+  split
+  · rename_i active
+    have step : (dx * (row - y) + dy - 1) / dy = 0 := by
+      rcases eligible with oneRow | toLeft
+      · have sameRow : row = y := by omega
+        simp [oneRow, sameRow]
+      · apply Int.ediv_eq_zero_of_lt
+        · simp only [toLeft, Int.neg_mul, Int.one_mul]
+          omega
+        · simp only [toLeft, Int.neg_mul, Int.one_mul]
+          omega
+    have zeroStep : (dy - 1) / dy = 0 := Int.ediv_eq_zero_of_lt (by omega) (by omega)
+    rw [step, zeroStep]
+  · rfl
+
+/-- Each corner removed by DiagonalizePath has the same aliased crossing after
+replacement by its diagonal, for every row and either traversal direction. -/
+theorem bottom_corner_preserves_crossings (a q b : Cell) (row : Int)
+    (eligible : bottomCorner a q b = true) :
+    (Raster.pixelGridCrossing a b row).toList =
+      (Raster.pixelGridCrossing a q row).toList ++ (Raster.pixelGridCrossing q b row).toList := by
+  rcases a with ⟨ax, ay⟩
+  rcases q with ⟨qx, qy⟩
+  rcases b with ⟨bx, by_⟩
+  simp only [bottomCorner] at eligible
+  split at eligible
+  · rename_i forward
+    simp [and_assoc] at forward eligible
+    obtain ⟨sameX, _, h, sameY, _⟩ := forward
+    subst qx
+    subst by_
+    have eq := diagonal_matches_vertical ax ay (bx - ax) (qy - ay) row false (by omega) eligible
+    have hx : ax + (bx - ax) = bx := by omega
+    have hy : ay + (qy - ay) = qy := by omega
+    simp [hx, hy] at eq
+    rw [eq, Raster.pixel_grid_crossing_horizontal]
+    simp
+  · split at eligible
+    · rename_i backward
+      simp [and_assoc] at backward eligible
+      obtain ⟨sameX, _, h, sameY, _⟩ := backward
+      subst qx
+      subst ay
+      have eq := diagonal_matches_vertical bx by_ (ax - bx) (qy - by_) row true (by omega) eligible
+      have hx : bx + (ax - bx) = ax := by omega
+      have hy : by_ + (qy - by_) = qy := by omega
+      simp [hx, hy] at eq
+      rw [eq, Raster.pixel_grid_crossing_horizontal]
+      rfl
+    · contradiction
+
 /-- Rasterizing RegionToPath's output also preserves every possible 2×2 intersection,
 including the diagonal contacts. An exterior border checks for extra pixels. -/
 theorem two_by_two_regions_round_trip :
