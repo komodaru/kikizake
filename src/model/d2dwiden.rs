@@ -858,7 +858,8 @@ fn dash_phase(period: f64, offset: f64) -> Res<f64> {
     let magnitude = offset.abs();
     let quotient = (magnitude / cycle).trunc();
     // The native signed conversion yields the minimum integer on overflow.
-    let quotient = if quotient < 2_147_483_648.0 { quotient } else { -2_147_483_648.0 };
+    let signed_limit = f32::from_bits(0x4f00_0000);
+    let quotient = if quotient < signed_limit { quotient } else { -signed_limit };
     let remainder = magnitude - quotient * cycle;
     let wrapped = if offset < 0.0 { cycle - remainder } else { remainder };
     let phase = f64::from(wrapped.clamp(0.0, cycle));
