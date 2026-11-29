@@ -127,10 +127,13 @@ fn models_match_windows() {
             if *s == "d2dlimits" {
                 let expected = case::parse_output(&g);
                 let actual = case::parse_output(&want);
+                let layer_case = |name: &str| name.starts_with("layer-content-") || name.starts_with("layer-frame-");
+                assert_eq!(expected.cases.iter().filter(|(name, _)| layer_case(name)).count(),
+                    16, "{s}-{arch}: layer bounds and frame recordings");
                 assert_eq!(expected.cases.iter().filter(|(name, _)| name.starts_with("curve-diagonal-replay-")).count(),
                     6, "{s}-{arch}: clipped diagonal replay recordings");
                 for (name, lines) in expected.cases.iter().filter(|(name, _)| {
-                    name.starts_with("bitmap-src-") || name.starts_with("gradient-") || name.starts_with("workspace-")
+                    layer_case(name) || name.starts_with("bitmap-src-") || name.starts_with("gradient-") || name.starts_with("workspace-")
                         || name.starts_with("curve-diagonal-sink-") || name.starts_with("curve-diagonal-fill-")
                         || name.starts_with("curve-diagonal-replay-") || name.starts_with("aliased-grid-tie-")
                         || matches!(name.as_str(), "outline-coincident-inputs" | "outline-joined-hollow-inputs"

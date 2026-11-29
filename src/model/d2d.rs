@@ -2614,11 +2614,28 @@ impl D2d {
                 // rasterized antialiased like a fill; a mask made of lines is first cut to the
                 // bounds as geometry, in f64, and the piece is rasterized, so the cut adds
                 // vertices that snap like any other)
+                let whole_target = |a: f32, b: f32| a.min(b) <= f32::MIN && a.max(b) >= f32::MAX;
+                let unbounded = whole_target(r[0], r[2]) && whole_target(r[1], r[3]);
+                if r.into_iter().any(f32::is_nan) {
+                    if mask.is_some() {
+                        hit(clause::D2D_LAYER_MASK);
+                    }
+                    return layer_push(tg, vec![0; tg.px.len()], o);
+                }
                 let inside = match mask {
+                    None if unbounded => vec![u64::MAX; tg.px.len()],
                     None => samples16(tg, &fixed_polys(tg, &Geom::Rect(r), Frame::Antialiased, CurveClip::StrokeOrLayer)?.1, false),
                     Some(g) => {
                         hit(clause::D2D_LAYER_MASK);
                         let m = tg.st.m;
+                        if unbounded && !g.rejects_nonfinite_fill() {
+                            if m.iter().any(|v| !v.is_finite()) {
+                                return layer_push(tg, vec![0; tg.px.len()], o);
+                            }
+                            let (wind, ps) = fixed_polys(tg, &g, Frame::Antialiased, CurveClip::StrokeOrLayer)?;
+                            let inside = samples16(tg, &ps, wind);
+                            return layer_push(tg, inside, o);
+                        }
                         let Some((wind, figs, m0)) = g.lines() else {
                             // (MEASURED, D2D.LAYER.CURVE, from the clean-room notes: a mask with
                             // curves whose bounds through the transform lie within the content
@@ -2666,54 +2683,37 @@ impl D2d {
                 };
                 return layer_push(tg, inside, o);
             }
-            "d2poplayer" => {
+            "d2poplayer" | "d2unclip" => {
                 want(1)?;
                 let Some(tg) = &mut self.t else { out.push("nort".into()); return Ok(()) };
                 if tg.fault.is_some() {
                     return Ok(());
                 }
-                // (MEASURED, D2D.RT.FAULT: PopLayer on a clip is the error state with
-                // D2DERR_POP_CALL_DID_NOT_MATCH_PUSH, on nothing with D2DERR_PUSH_POP_UNBALANCED)
-                let l = match tg.stack.last() {
-                    Some(Pushed::Layer(l)) => l.clone(),
-                    Some(Pushed::Clip(_)) => {
-                        tg.fail(D2DERR_POP_CALL_DID_NOT_MATCH_PUSH, Drawn::Kept);
-                        return Ok(());
-                    }
-                    None => {
-                        tg.fail(D2DERR_PUSH_POP_UNBALANCED, Drawn::Kept);
-                        return Ok(());
-                    }
-                };
-                tg.stack.pop();
-                tg.depth -= 1;
-                tg.px = l.composite(&tg.px, tg.w, tg.h);
-                tg.keep_clipped(&l.below);
-            }
-            _ => {
-                want(1)?;
-                let Some(tg) = &mut self.t else { out.push("nort".into()); return Ok(()) };
-                // (MEASURED, D2D.RT.FAULT, D2D.CLIP.UNBALANCED: PopAxisAlignedClip on a layer is
-                // the error state; on nothing it only counts against EndDraw)
-                if tg.fault.is_some() {
+                // The previous frame's stack still affects drawing, but only pushes
+                // made after the current BeginDraw can be popped.
+                if tg.depth == 0 {
+                    hit(clause::D2D_CLIP_UNBALANCED);
+                    tg.fail(D2DERR_PUSH_POP_UNBALANCED, Drawn::Kept);
                     return Ok(());
                 }
-                match tg.stack.last() {
-                    Some(Pushed::Clip(_)) => {
+                match (t[0].as_str(), tg.stack.last()) {
+                    ("d2poplayer", Some(Pushed::Layer(l))) => {
+                        let l = l.clone();
+                        tg.stack.pop();
+                        tg.px = l.composite(&tg.px, tg.w, tg.h);
+                        tg.keep_clipped(&l.below);
+                    }
+                    ("d2unclip", Some(Pushed::Clip(_))) => {
                         tg.stack.pop();
                     }
-                    Some(Pushed::Layer(_)) => {
+                    _ => {
                         tg.fail(D2DERR_POP_CALL_DID_NOT_MATCH_PUSH, Drawn::Kept);
-                        return Ok(());
-                    }
-                    None => {
-                        hit(clause::D2D_CLIP_UNBALANCED);
-                        tg.fail(D2DERR_PUSH_POP_UNBALANCED, Drawn::Kept);
                         return Ok(());
                     }
                 }
                 tg.depth -= 1;
             }
+            _ => return Err(Fail::Bad),
         }
         Ok(())
     }
