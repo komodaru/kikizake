@@ -608,6 +608,12 @@ spec/lean/Kikizake/GdiPlus/InsetTrace.lean::loops_fuel_of_length lean GP.PEN.INS
 spec/lean/Kikizake/GdiPlus/InsetTrace.lean::trace_loop_walk lean GP.PEN.INSET.REGION
 spec/lean/Kikizake/GdiPlus/InsetTrace.lean::loops_partition_edges lean GP.PEN.INSET.REGION
 spec/lean/Kikizake/GdiPlus/InsetTrace.lean::intersection_boundary_walks lean GP.PEN.INSET.REGION
+spec/lean/Kikizake/GdiPlus/InsetTrace.lean::boundary_direction lean GP.PEN.INSET.REGION
+spec/lean/Kikizake/GdiPlus/InsetTrace.lean::boundary_nodup lean GP.PEN.INSET.REGION
+spec/lean/Kikizake/GdiPlus/InsetTrace.lean::intersection_boundary_traces lean GP.PEN.INSET.REGION
+spec/lean/Kikizake/GdiPlus/InsetRoute.lean::contour_walk_crossings lean GP.PEN.INSET.REGION
+spec/lean/Kikizake/GdiPlus/InsetRoute.lean::intersection_contours_preserve_crossings lean GP.PEN.INSET.REGION
+spec/lean/Kikizake/GdiPlus/InsetRoute.lean::intersection_contours_recover_pixels lean GP.PEN.INSET.REGION
 spec/lean/Kikizake/GdiPlus/InsetRoute.lean::open_dashed_figures_keep_the_centered_route lean GP.PEN.INSET.DASHED
 spec/lean/Kikizake/GdiPlus/InsetRoute.lean::flat_dashed_square lean GP.PEN.INSET.DASHED
 spec/lean/Kikizake/GdiPlus/InsetRoute.lean::round_dashed_square lean GP.PEN.INSET.DASHED

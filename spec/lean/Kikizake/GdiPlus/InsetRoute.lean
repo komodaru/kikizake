@@ -1,4 +1,5 @@
 import Kikizake.GdiPlus.Inset
+import Kikizake.GdiPlus.InsetTrace
 import Kikizake.GdiPlus.Raster
 import Kikizake.GdiPlus.WideRoute
 
@@ -8,6 +9,7 @@ namespace Kikizake.GdiPlus.InsetRoute
 
 open Kikizake.GdiPlus.Flatten
 open Kikizake.GdiPlus.Inset
+open Kikizake.GdiPlus.InsetTrace
 open Kikizake.GdiPlus.Matrix
 open Kikizake.GdiPlus.WideRoute
 
@@ -765,4 +767,307 @@ def mirrors : List Mirror := [
     | _ => none⟩
 ]
 
+private def advance (p dir : Cell) (steps : Nat) : Cell :=
+  (p.1 + (steps : Int) * dir.1, p.2 + (steps : Int) * dir.2)
+
+private theorem idle (row : Int) (p : Cell) : edgeCrossing row p p = [] := by
+  rcases p with ⟨x, y⟩
+  simp [edgeCrossing, Raster.pixel_grid_crossing_horizontal]
+
+private theorem advance_zero (p dir : Cell) : advance p dir 0 = p := by
+  rcases p with ⟨x, y⟩
+  simp [advance]
+
+private theorem advance_next (p dir : Cell) (steps : Nat) :
+    advance p dir (steps + 1) =
+      ((advance p dir steps).1 + dir.1, (advance p dir steps).2 + dir.2) := by
+  simp [advance, Int.add_mul, Int.add_assoc]
+
+private theorem two_straight_runs (row : Int) (p dir : Cell) (a b : Nat) :
+    edgeCrossing row p (advance (advance p dir a) dir b) =
+      edgeCrossing row p (advance p dir a) ++
+        edgeCrossing row (advance p dir a) (advance (advance p dir a) dir b) := by
+  by_cases za : a = 0
+  · simp [za, advance_zero, idle]
+  by_cases zb : b = 0
+  · simp [zb, advance_zero, idle]
+  by_cases stationary : dir = (0, 0)
+  · subst dir
+    rcases p with ⟨x, y⟩
+    simp [advance, idle]
+  have positive : 0 < (a : Int) * (b : Int) := Int.mul_pos (by omega) (by omega)
+  apply same_direction_preserves_crossings
+  rcases p with ⟨x, y⟩
+  rcases dir with ⟨u, v⟩
+  have dx : x + (a : Int) * u - x = (a : Int) * u := by omega
+  have dy : y + (a : Int) * v - y = (a : Int) * v := by omega
+  have ux : x + (a : Int) * u + (b : Int) * u - (x + (a : Int) * u) = (b : Int) * u := by omega
+  have vy : y + (a : Int) * v + (b : Int) * v - (y + (a : Int) * v) = (b : Int) * v := by omega
+  simp only [advance, dx, dy, ux, vy]
+  have square : 0 < u * u + v * v := by
+    have hu : 0 ≤ u * u := by simpa [Int.pow_succ] using Int.sq_nonneg u
+    have hv : 0 ≤ v * v := by simpa [Int.pow_succ] using Int.sq_nonneg v
+    by_cases uz : u = 0
+    · have vz : v ≠ 0 := fun h => stationary (by simp [uz, h])
+      have pos := Int.mul_ne_zero vz vz
+      omega
+    · have pos := Int.mul_ne_zero uz uz
+      omega
+  have regroup (q r : Int) : (↑a * q) * (↑b * r) = (↑a * ↑b) * (q * r) := by ac_rfl
+  have cross : (↑a * u) * (↑b * v) = (↑b * u) * (↑a * v) := by ac_rfl
+  have dot : 0 < (↑a * u) * (↑b * u) + (↑a * v) * (↑b * v) := by
+    rw [regroup u u, regroup v v, ← Int.mul_add]
+    exact Int.mul_pos positive square
+  simp [sameDirection, cross, dot]
+
+private theorem straight_run_crossings (row : Int) (p dir : Cell) (steps : Nat) :
+    edgeCrossing row p (advance p dir (steps + 1)) =
+      edgeCrossing row p (advance p dir steps) ++
+        edgeCrossing row (advance p dir steps) (advance p dir (steps + 1)) := by
+  have chained : advance (advance p dir steps) dir 1 = advance p dir (steps + 1) := by
+    simp [advance, Int.add_mul, Int.add_assoc]
+  simpa only [chained] using two_straight_runs row p dir steps 1
+
+private def unitCrossingAt (row : Int) (edge : Edge) : List (Int × Int) :=
+  edgeCrossing row edge.1 (advance edge.1 edge.2 1)
+
+private def unitCrossings (row : Int) (edges : List Edge) : List (Int × Int) :=
+  edges.flatMap (unitCrossingAt row)
+
+
+private theorem walk_crossings_with_start (row : Int) (start firstDir : Cell)
+    (current : Edge) (corners : List Cell) (walked : List Edge) (out : List Cell)
+    (walk : TraceWalk start firstDir current corners walked out)
+    (anchor : Cell) (steps : Nat) (atPos : advance anchor current.2 steps = current.1) :
+    ∃ suffix : List Cell, out = corners.reverse ++ suffix ∧
+      crossingsFrom row start anchor suffix =
+        edgeCrossing row anchor current.1 ++ unitCrossings row walked := by
+  induction walk generalizing anchor steps with
+  | close pos dir corners arrived =>
+    have endpoint : advance anchor dir (steps + 1) = start := by
+      rw [advance_next]
+      simpa [atPos] using arrived
+    have segment := straight_run_crossings row anchor dir steps
+    rw [endpoint, atPos] at segment
+    have last : advance pos dir 1 = start := by
+      simpa [advance] using arrived
+    by_cases same : firstDir = dir
+    · refine ⟨[], by simp [same], ?_⟩
+      simpa [crossingsFrom, unitCrossings, unitCrossingAt, last] using segment
+    · refine ⟨[start], by simp [same], ?_⟩
+      simpa [crossingsFrom, unitCrossings, unitCrossingAt, last, idle] using segment
+  | @step pos dir nextDir corners walked out next arrived continues walk ih =>
+    have endpoint : advance anchor dir (steps + 1) = next := by
+      rw [advance_next]
+      simpa [atPos] using arrived
+    have segment := straight_run_crossings row anchor dir steps
+    rw [endpoint, atPos] at segment
+    have hop : advance pos dir 1 = next := by simpa [advance] using arrived
+    by_cases same : nextDir = dir
+    · have advanced : advance anchor nextDir (steps + 1) = next := by simpa [same] using endpoint
+      obtain ⟨suffix, hOut, hCrossings⟩ := ih anchor (steps + 1) advanced
+      refine ⟨suffix, ?_, ?_⟩
+      · simpa [same] using hOut
+      · simpa [segment, unitCrossings, unitCrossingAt, hop, List.append_assoc] using hCrossings
+    · obtain ⟨suffix, hOut, hCrossings⟩ := ih next 0 (advance_zero next nextDir)
+      refine ⟨next :: suffix, ?_, ?_⟩
+      · simpa [same] using hOut
+      · simp [crossingsFrom, hCrossings, idle, ← List.append_assoc, ← segment, unitCrossings, unitCrossingAt, hop]
+
+private theorem turn_connections (start firstDir : Cell)
+    (current : Edge) (corners : List Cell) (walked : List Edge) (out : List Cell)
+    (walk : TraceWalk start firstDir current corners walked out)
+    (anchor : Cell) (steps : Nat) (atPos : advance anchor current.2 steps = current.1) :
+    ∃ suffix : List Cell, out = corners.reverse ++ suffix ∧
+      (∃ a : Nat, suffix.head?.getD start = advance anchor current.2 (steps + a)) ∧
+      (∃ b : Nat, advance (suffix.getLast?.getD anchor) firstDir b = start) := by
+  induction walk generalizing anchor steps with
+  | close pos dir corners arrived =>
+    have endpoint : advance anchor dir (steps + 1) = start := by
+      rw [advance_next]
+      simpa [atPos] using arrived
+    by_cases same : firstDir = dir
+    · refine ⟨[], by simp [same], ⟨1, ?_⟩, ⟨steps + 1, ?_⟩⟩
+      · simpa using endpoint.symm
+      · simpa [same] using endpoint
+    · refine ⟨[start], by simp [same], ⟨1, ?_⟩, ⟨0, ?_⟩⟩
+      · simpa using endpoint.symm
+      · simp [advance_zero]
+  | @step pos dir nextDir corners walked out next arrived continues walk ih =>
+    have endpoint : advance anchor dir (steps + 1) = next := by
+      rw [advance_next]
+      simpa [atPos] using arrived
+    by_cases same : nextDir = dir
+    · have advanced : advance anchor nextDir (steps + 1) = next := by simpa [same] using endpoint
+      obtain ⟨suffix, hOut, ⟨a, enters⟩, leaves⟩ := ih anchor (steps + 1) advanced
+      exact ⟨suffix, by simpa [same] using hOut, ⟨1 + a, by simpa [same, Nat.add_assoc] using enters⟩, leaves⟩
+    · obtain ⟨suffix, hOut, _, ⟨b, leaves⟩⟩ := ih next 0 (advance_zero next nextDir)
+      refine ⟨next :: suffix, by simpa [same] using hOut, ⟨1, ?_⟩, ⟨b, ?_⟩⟩
+      · simpa using endpoint.symm
+      · simpa only [List.getLast?_cons, Option.getD_some] using leaves
+
+private theorem path_crossings_end (row : Int) (start finish : Cell) (tail : List Cell) :
+    crossingsFrom row finish start tail =
+      crossingsFrom row (tail.getLast?.getD start) start tail ++
+        edgeCrossing row (tail.getLast?.getD start) finish := by
+  induction tail generalizing start with
+  | nil => simp [crossingsFrom, idle]
+  | cons x xs ih =>
+    have last : (x :: xs).getLast?.getD start = xs.getLast?.getD x := by
+      simp only [List.getLast?_cons, Option.getD_some]
+    simp only [crossingsFrom, last, List.append_assoc]
+    rw [← ih]
+
+/-- Recording only turns preserves every crossing of the unit walk,
+including when its initial edge starts inside the closing straight segment. -/
+theorem contour_walk_crossings (row : Int) (corners : List Cell) (walked : List Edge)
+    (walk : ContourWalk corners walked) :
+    (contourCrossings row corners).Perm (unitCrossings row walked) := by
+  cases walked with
+  | nil => cases walk
+  | cons first rest =>
+    rcases first with ⟨start, dir⟩
+    have traced : TraceWalk start dir (start, dir) [] ((start, dir) :: rest) corners := walk
+    obtain ⟨suffix, hSuffix, connects, closure⟩ := turn_connections start dir (start, dir)
+      [] ((start, dir) :: rest) corners traced start 0 (advance_zero start dir)
+    obtain ⟨turns, out, crossings⟩ := walk_crossings_with_start row start dir (start, dir) []
+      ((start, dir) :: rest) _ traced start 0 (advance_zero start dir)
+    simp only [List.reverse_nil, List.nil_append] at out hSuffix
+    have equal : suffix = turns := hSuffix.symm.trans out
+    subst turns
+    subst corners
+    simp only [idle, List.nil_append] at crossings
+    rw [← crossings]
+    cases suffix with
+    | nil => simp [contourCrossings, crossingsFrom, idle]
+    | cons first tail =>
+      obtain ⟨a, enters⟩ := connects
+      obtain ⟨b, leaves⟩ := closure
+      let last := tail.getLast?.getD first
+      have enter : first = advance start dir a := by simpa using enters
+      have leave : advance last dir b = start := by
+        simpa [last, List.getLast?_cons] using leaves
+      have seam := two_straight_runs row last dir b a
+      rw [leave, ← enter] at seam
+      change (crossingsFrom row first first tail).Perm
+        (edgeCrossing row start first ++ crossingsFrom row start first tail)
+      rw [path_crossings_end row first first tail, path_crossings_end row first start tail]
+      change (crossingsFrom row last first tail ++ edgeCrossing row last first).Perm
+        (edgeCrossing row start first ++ (crossingsFrom row last first tail ++ edgeCrossing row last start))
+      rw [seam, ← List.append_assoc]
+      exact List.perm_append_comm
+
+
+private theorem corresponding_walk_crossings (row : Int) (corners : List (List Cell))
+    (walks : List (List Edge)) (corresponds : ContourWalks corners walks) :
+    (corners.flatMap (contourCrossings row)).Perm (unitCrossings row walks.flatten) := by
+  induction corresponds with
+  | nil => exact .nil
+  | @cons contour walk contours walks first later ih =>
+    simp only [List.flatMap_cons, List.flatten_cons, unitCrossings, List.flatMap_append] at ih ⊢
+    exact (contour_walk_crossings row contour walk first).append ih
+
+/-- Compressing all the traced walks into corners preserves the directed
+crossings of the intersection boundary with multiplicity. -/
+theorem intersection_contours_preserve_crossings (own whole : Mask) (row : Int)
+    (contours : List (List Cell))
+    (found : loops (boundary (intersection own whole)).length (boundary (intersection own whole)) = some contours) :
+    (contours.flatMap (contourCrossings row)).Perm (unitCrossings row (boundary (intersection own whole))) := by
+  obtain ⟨walks, corresponds, partition⟩ := intersection_boundary_walks own whole contours found
+  exact (corresponding_walk_crossings row contours walks corresponds).trans
+    (partition.symm.flatMap_right _)
+
+
+private theorem vertical_unit_crossing (x y row : Int) (reverse : Bool) :
+    edgeCrossing row (if reverse then (x, y + 1) else (x, y))
+      (if reverse then (x, y) else (x, y + 1)) =
+    if row = y then [(x, if reverse then -1 else 1)] else [] := by
+  have active : y ≤ row ∧ row < y + 1 ↔ row = y := by omega
+  have exactCrossing := Raster.pixel_grid_crossing_exact x y 0 1 row reverse (by decide)
+  cases reverse <;> simp only [edgeCrossing, Bool.false_eq_true, ↓reduceIte, Int.add_zero,
+    Int.zero_mul, active] at exactCrossing ⊢ <;>
+    rw [exactCrossing] <;> split <;> simp
+
+private theorem unit_crossing_count (x row : Int) (reverse : Bool) (edge : Edge)
+    (cardinal : edge.2 = (0, 1) ∨ edge.2 = (1, 0) ∨ edge.2 = (0, -1) ∨ edge.2 = (-1, 0)) :
+    (unitCrossingAt row edge).count (x, if reverse then -1 else 1) =
+      if edge = ((x, if reverse then row + 1 else row), (0, if reverse then -1 else 1))
+      then 1 else 0 := by
+  rcases edge with ⟨⟨a, b⟩, dir⟩
+  change dir = _ ∨ dir = _ ∨ dir = _ ∨ dir = _ at cardinal
+  rcases cardinal with h | h | h | h <;> subst dir
+  · simp only [unitCrossingAt, advance, Int.natCast_one, Int.one_mul, Int.add_zero]
+    rw [show edgeCrossing row (a, b) (a, b + 1) = (if row = b then [(a, 1)] else [])
+      from vertical_unit_crossing a b row false]
+    by_cases atRow : row = b
+    · subst b
+      by_cases col : a = x <;> cases reverse <;> simp [col, Ne.symm]
+    · cases reverse <;> simp [atRow, Ne.symm atRow]
+  · have horizontal := Raster.pixel_grid_crossing_horizontal a (a + 1) b row
+    cases reverse <;> simp [unitCrossingAt, advance, edgeCrossing, horizontal]
+  · have back := vertical_unit_crossing a (b - 1) row true
+    have top : b - 1 + 1 = b := by omega
+    simp only [↓reduceIte, top] at back
+    have bottom : b + -1 = b - 1 := by omega
+    simp only [unitCrossingAt, advance, Int.natCast_one, Int.one_mul, Int.add_zero, bottom]
+    rw [back]
+    have sameRow : b = row + 1 ↔ row = b - 1 := by omega
+    by_cases atRow : row = b - 1 <;> by_cases col : a = x <;> cases reverse <;>
+      simp [atRow, sameRow, col, Ne.symm]
+  · have horizontal := Raster.pixel_grid_crossing_horizontal a (a + -1) b row
+    cases reverse <;> simp [unitCrossingAt, advance, edgeCrossing, horizontal]
+
+private theorem traced_edge_counts (x row : Int) (reverse : Bool) (edges : List Edge)
+    (allCardinal : ∀ e ∈ edges, e.2 = (0, 1) ∨ e.2 = (1, 0) ∨ e.2 = (0, -1) ∨ e.2 = (-1, 0)) :
+    (unitCrossings row edges).count (x, if reverse then -1 else 1) =
+      edges.count ((x, if reverse then row + 1 else row), (0, if reverse then -1 else 1)) := by
+  induction edges with
+  | nil => rfl
+  | cons edge rest ih =>
+    have single := unit_crossing_count x row reverse edge (allCardinal edge (by simp))
+    have tail := ih (fun e mem => allCardinal e (List.mem_cons_of_mem _ mem))
+    change (unitCrossingAt row edge ++ unitCrossings row rest).count _ = (edge :: rest).count _
+    rw [List.count_append, single, tail]
+    by_cases same : edge = ((x, if reverse then row + 1 else row), (0, if reverse then -1 else 1))
+    · subst edge
+      simp [Nat.add_comm]
+    · simp [same]
+
+/-- The signed crossing contribution at a column, counting multiplicity. -/
+def crossingWinding (crossings : List (Int × Int)) (x : Int) : Int :=
+  (crossings.count (x, 1) : Int) - (crossings.count (x, -1) : Int)
+
+private theorem unit_winding_eq_boundary (cells : List Cell) (distinct : cells.Nodup) (x row : Int) :
+    crossingWinding (unitCrossings row (boundary cells)) x = verticalWinding (boundary cells) x row := by
+  have cardinal e mem := boundary_direction cells e mem
+  have once (e : Edge) : ((boundary cells).count e : Int) =
+      if (boundary cells).contains e then 1 else 0 := by
+    by_cases mem : e ∈ boundary cells
+    · simp [mem, (boundary_nodup cells distinct).count_of_mem mem]
+    · simp [mem, List.count_eq_zero_of_not_mem mem]
+  unfold crossingWinding verticalWinding
+  have down := traced_edge_counts x row false (boundary cells) cardinal
+  have up := traced_edge_counts x row true (boundary cells) cardinal
+  simp only [Bool.false_eq_true, ↓reduceIte] at down up
+  rw [down, up, once, once]
+
+/-- The actual boundary trace always yields contours whose signed row crossings
+recover the intersected pixels when accumulated from an exterior column. -/
+theorem intersection_contours_recover_pixels (own whole : Mask) :
+    ∃ contours,
+      loops (boundary (intersection own whole)).length (boundary (intersection own whole)) = some contours ∧
+      ∀ (x row : Int) (n : Nat), (x - 1, row) ∉ intersection own whole →
+        ((List.range (n + 1)).foldl (fun winding (i : Nat) =>
+          winding + crossingWinding (contours.flatMap (contourCrossings row)) (x + i)) 0) =
+        (if own.has (x + n, row) && whole.has (x + n, row) then 1 else 0) := by
+  obtain ⟨contours, found⟩ := intersection_boundary_traces own whole
+  refine ⟨contours, found, ?_⟩
+  intro x row n outside
+  have perm := intersection_contours_preserve_crossings own whole row contours found
+  have column (i : Nat) :
+      crossingWinding (contours.flatMap (contourCrossings row)) (x + i) =
+        verticalWinding (boundary (intersection own whole)) (x + i) row := by
+    rw [crossingWinding, perm.count_eq, perm.count_eq, ← crossingWinding, unit_winding_eq_boundary]
+    exact intersection_nodup own whole
+  simpa only [column] using boundary_recovers_inset_cell own whole x row n outside
 end Kikizake.GdiPlus.InsetRoute
