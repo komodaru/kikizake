@@ -408,17 +408,25 @@ proptest! {
         prop_assert_eq!(cs.len(), walk.px.len());
         let flat = walk.colours(c0, c0).unwrap();
         prop_assert!(flat.iter().all(|w| *w == c0.map(|b| u16::from(b) << 8)), "{v:?}");
-        let n = cs.len() as i64;
-        let major = ((v[2] - v[0]).abs().max((v[3] - v[1]).abs()) as f64 / 16.0).max(1.0 / 16.0);
-        for ch in 0..4 {
-            let (a, b) = (i64::from(c0[ch]) << 8, i64::from(c1[ch]) << 8);
-            let grad = ((b - a) as f64 / major).abs();
-            for (k, w) in cs.iter().enumerate() {
-                let w = i64::from(w[ch]);
-                prop_assert!(w <= a.max(b) + grad as i64 + 2, "{v:?} {c0:?} {c1:?} ch {ch} k {k}: {w}");
-                if k == 0 && n > 0 {
-                    prop_assert!((w - a).abs() as f64 <= grad + 2.0, "{v:?} {c0:?} {c1:?} ch {ch}: first {w}");
-                }
+        let Some(&(first_x, first_y)) = walk.px.first() else { return Ok(()) };
+        let (dx, dy) = (v[2] - v[0], v[3] - v[1]);
+        let (start, first, delta) = if dx.abs() >= dy.abs() {
+            (v[0], first_x, dx)
+        } else {
+            (v[1], first_y, dy)
+        };
+        let major = delta.abs();
+        let initial = ((first * 16 - start) * delta.signum()).max(0);
+        for (k, words) in cs.iter().enumerate() {
+            let offset = initial + i64::try_from(k).unwrap() * 16;
+            for (ch, word) in words.iter().enumerate() {
+                let (a, b) = (i64::from(c0[ch]) << 8, i64::from(c1[ch]) << 8);
+                let exact = ((a * major + (b - a) * offset) / major).max(0);
+                let expected = exact.rem_euclid(1 << 16);
+                let error = (i64::from(*word) - expected).abs();
+                // Compare on the 16-bit ring so a rounding difference at a wrap stays local.
+                prop_assert!(error.min((1 << 16) - error) <= 2,
+                    "{v:?} {c0:?} {c1:?} ch {ch} k {k}: {word} vs {expected}");
             }
         }
     }
