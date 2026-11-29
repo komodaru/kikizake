@@ -9,7 +9,7 @@ use std::cmp::Ordering;
 use std::collections::HashMap;
 
 use super::d2d::{bounds, flatten_t, shape, Fig, Geom, Seg};
-use super::d2dtess::{cuts, head_order, snap_workspace, sweep, workspace_point, Line, Pt, Q, Workspace, I};
+use super::d2dtess::{cuts, head_order, snap_workspace, sweep, tail_direction_order, workspace_point, Line, Pt, Q, Workspace, I};
 use super::{Fail, Res};
 use crate::spec::{clause, hit, open};
 
@@ -315,12 +315,14 @@ pub(crate) fn outline_with_hollow(gs: &[&Geom], op: Op, tol: f32) -> Res<Vec<(bo
                 have_hollow_head = true;
                 let end = out(pc.vb);
                 let run = if let Some(run) = hollow_ends.remove(&pc.a) {
-                    hollow.get_mut(run).ok_or_else(bad)?.1.segs.push(Seg::L(end));
+                    let (tail, fig) = hollow.get_mut(run).ok_or_else(bad)?;
+                    *tail = pc.b;
+                    fig.segs.push(Seg::L(end));
                     run
                 } else {
                     let start = out(pc.va);
                     let run = hollow.len();
-                    hollow.push((pc.a, Fig { start, segs: vec![Seg::L(end)], closed: false }));
+                    hollow.push((pc.b, Fig { start, segs: vec![Seg::L(end)], closed: false }));
                     run
                 };
                 if hollow_ends.insert(pc.b, run).is_some() {
@@ -389,20 +391,10 @@ pub(crate) fn outline_with_hollow(gs: &[&Geom], op: Op, tol: f32) -> Res<Vec<(bo
         c.rotate_left(s);
         cycles.push(c);
     }
-    if !hollow.is_empty() {
-        // When closed contours begin at the same vertex, the sweep's tie order
-        // is still open. Keep that case separate from the collapsed run itself.
-        let mut origins = std::collections::HashSet::new();
-        for c in &cycles {
-            let first = c.first().and_then(|&k| bnd.get(k)).ok_or_else(bad)?;
-            if !origins.insert(first.from) {
-                return Err(bad());
-            }
-        }
-    }
-    let mut figs: Vec<_> = hollow.into_iter().map(|(key, fig)| (key, (true, fig))).collect();
+    let mut figs: Vec<_> = hollow.into_iter().map(|(key, fig)| (key, None, (true, fig))).collect();
     for c in cycles {
         let first = c.first().and_then(|&k| bnd.get(k)).ok_or_else(bad)?;
+        let tail = c.last().and_then(|&k| bnd.get(k)).ok_or_else(bad)?;
         let start = first.vf;
         let mut segs = Vec::new();
         let mut last = start;
@@ -451,10 +443,17 @@ pub(crate) fn outline_with_hollow(gs: &[&Geom], op: Op, tol: f32) -> Res<Vec<(bo
         flush(&mut pend, &mut segs, &mut last);
         // The sink's closure test uses the emitted coordinates.
         let start = out(start);
-        figs.push((first.from, (false, Fig { start, segs, closed: out(last) == start })));
+        figs.push((first.from, Some(tail.d), (false, Fig { start, segs, closed: out(last) == start })));
     }
     hit(clause::D2D_OUTLINE);
     if workspace.centered { hit(clause::D2D_SIMP_SCALE); }
-    figs.sort_by(|a, b| sweep(a.0, b.0));
-    Ok(figs.into_iter().map(|(_, fig)| fig).collect())
+    // The sink emits each figure at the tail that completes it. At one
+    // vertex filled contours close before hollow runs, leftmost tail first.
+    figs.sort_by(|a, b| sweep(a.0, b.0).then_with(|| match (a.1, b.1) {
+        (Some(da), Some(db)) => tail_direction_order(da, db),
+        (Some(_), None) => Ordering::Less,
+        (None, Some(_)) => Ordering::Greater,
+        (None, None) => Ordering::Equal,
+    }));
+    Ok(figs.into_iter().map(|(_, _, fig)| fig).collect())
 }
