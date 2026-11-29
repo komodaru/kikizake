@@ -1742,7 +1742,7 @@ pub static MIRRORS: &[Mirror] = &[
     Mirror {
         name: "gp.inset-region",
         lean: INSET,
-        domain: Domain::Sampled("all 3×3 pixel subsets, empty and overlapping rectangles, nested islands and corner-touching holes, and 4,000 aligned or shifted mask pairs up to 7×7"),
+        domain: Domain::Sampled("all 3×3 pixel subsets and all pairs of 2×2 masks with offsets from −2 to 2 on each axis, plus empty and overlapping rectangles, nested islands, corner-touching holes, and 4,000 aligned or shifted mask pairs up to 7×7"),
         inputs: |each| {
             each(&[0, 0, 0, 3, 0, 0, 0, 3, 3, 511]);
             each(&[0, 0, 5, 5, 33_084_991, 0, 0, 5, 5, 33_554_431]);
@@ -1751,6 +1751,15 @@ pub static MIRRORS: &[Mirror] = &[
             each(&[0, 0, 2, 2, 9, 0, 0, 2, 2, 15]);
             for bits in 0..512 {
                 each(&[0, 0, 3, 3, bits, 0, 0, 3, 3, 511]);
+            }
+            for dy in -2..=2 {
+                for dx in -2..=2 {
+                    for own in 0..16 {
+                        for whole in 0..16 {
+                            each(&[-1, -1, 2, 2, own, dx - 1, dy - 1, 2, 2, whole]);
+                        }
+                    }
+                }
             }
             let mut rng = crate::rng::Sample64::new(0x1a5e_7001);
             for i in 0..4000 {

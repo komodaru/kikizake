@@ -27,12 +27,62 @@ def Mask.cells (m : Mask) : List Cell :=
         some (m.origin.1 + x, m.origin.2 + y)
       else none
 
+theorem mask_cells_iff (m : Mask) (p : Cell) : p ∈ m.cells ↔ m.has p = true := by
+  rcases p with ⟨px, py⟩
+  simp only [Mask.cells, List.mem_flatMap, List.mem_filterMap, List.mem_range, Mask.has,
+    Bool.and_eq_true, decide_eq_true_eq]
+  constructor
+  · rintro ⟨y, hy, x, hx, h⟩
+    split at h
+    next hbit =>
+      cases h
+      have dx : m.origin.1 + (x : Int) - m.origin.1 = x := by omega
+      have dy : m.origin.2 + (y : Int) - m.origin.2 = y := by omega
+      simp only [dx, dy, Int.toNat_natCast]
+      exact ⟨by omega, hbit⟩
+    next => contradiction
+  · rintro ⟨⟨hx0, hx, hy0, hy⟩, hbit⟩
+    let x := (px - m.origin.1).toNat
+    let y := (py - m.origin.2).toNat
+    have eqx : m.origin.1 + (x : Int) = px := by dsimp [x]; omega
+    have eqy : m.origin.2 + (y : Int) = py := by dsimp [y]; omega
+    refine ⟨y, by dsimp [y]; omega, x, by dsimp [x]; omega, ?_⟩
+    change m.bits.testBit (y * m.width + x) = true at hbit
+    simp [hbit, eqx, eqy]
+
+theorem mask_cells_nodup (m : Mask) : m.cells.Nodup := by
+  change List.Pairwise (· ≠ ·) m.cells
+  rw [Mask.cells, List.pairwise_flatMap]
+  constructor
+  · intro row _
+    refine List.Pairwise.filterMap _ ?_ List.nodup_range
+    intro x x' hx p hp p' hp'
+    split at hp <;> split at hp' <;> simp_all
+    intro he
+    have hcol := congrArg Prod.fst (hp.trans (he.trans hp'.symm))
+    exact hx (by omega)
+  · refine List.Pairwise.imp ?_ List.nodup_range
+    intro y y' hy p hp p' hp'
+    obtain ⟨x, _, hx⟩ := List.mem_filterMap.mp hp
+    obtain ⟨x', _, hx'⟩ := List.mem_filterMap.mp hp'
+    split at hx <;> split at hx' <;> simp_all
+    intro he
+    have hrow := congrArg Prod.snd (hx.trans (he.trans hx'.symm))
+    exact hy (by omega)
+
 def intersection (own whole : Mask) : List Cell :=
   own.cells.filter whole.has
 
 theorem intersection_contained (own whole : Mask) (point : Cell)
     (h : point ∈ intersection own whole) : point ∈ own.cells ∧ whole.has point = true := by
   simpa [intersection, List.mem_filter] using h
+
+theorem intersection_has_iff (own whole : Mask) (p : Cell) :
+    p ∈ intersection own whole ↔ own.has p = true ∧ whole.has p = true := by
+  simp only [intersection, List.mem_filter, mask_cells_iff]
+
+theorem intersection_nodup (own whole : Mask) : (intersection own whole).Nodup :=
+  (mask_cells_nodup own).filter _
 
 private def plus (a b : Cell) : Cell := (a.1 + b.1, a.2 + b.2)
 private def minus (a b : Cell) : Cell := (a.1 - b.1, a.2 - b.2)
@@ -46,6 +96,64 @@ def boundary (cells : List Cell) : List Edge :=
      ((x + 1, y), ((x + 1, y + 1), (0, -1))),
      ((x, y - 1), ((x + 1, y), (-1, 0)))].filterMap fun (neighbor, edge) =>
       if cells.contains neighbor then none else some edge
+
+theorem boundary_enters_cell (cells : List Cell) (x y : Int) :
+    ((x, y), (0, 1)) ∈ boundary cells ↔ (x, y) ∈ cells ∧ (x - 1, y) ∉ cells := by
+  simp only [boundary, List.mem_flatMap, List.mem_filterMap, List.mem_cons, List.not_mem_nil, or_false]
+  constructor
+  · rintro ⟨⟨a, b⟩, hcell, e, he, hout⟩
+    rcases he with h | h | h | h <;> subst e <;> split at hout
+    all_goals simp_all
+  · rintro ⟨hcell, hleft⟩
+    exact ⟨(x, y), hcell, ((x - 1, y), (x, y), (0, 1)), Or.inl rfl, by simp [hleft]⟩
+
+theorem boundary_leaves_cell (cells : List Cell) (x y : Int) :
+    ((x, y + 1), (0, -1)) ∈ boundary cells ↔ (x - 1, y) ∈ cells ∧ (x, y) ∉ cells := by
+  simp only [boundary, List.mem_flatMap, List.mem_filterMap, List.mem_cons, List.not_mem_nil, or_false]
+  constructor
+  · rintro ⟨⟨a, b⟩, hcell, e, he, hout⟩
+    rcases he with h | h | h | h <;> subst e <;> split at hout
+    all_goals simp_all
+    have hb : b = y := hout.2
+    subst b
+    have ha : a = x - 1 := by omega
+    subst a
+    exact hcell
+  · rintro ⟨hleft, hcell⟩
+    refine ⟨(x - 1, y), hleft, ((x - 1 + 1, y), (x - 1 + 1, y + 1), (0, -1)),
+      Or.inr (Or.inr (Or.inl rfl)), ?_⟩
+    simp [hcell]
+
+private def verticalWinding (edges : List Edge) (x y : Int) : Int :=
+  (if edges.contains ((x, y), (0, 1)) then 1 else 0) -
+    (if edges.contains ((x, y + 1), (0, -1)) then 1 else 0)
+
+private theorem crossing_recovers_next (cells : List Cell) (x y : Int) :
+    (if cells.contains (x - 1, y) then 1 else 0) + verticalWinding (boundary cells) x y =
+      (if cells.contains (x, y) then 1 else 0) := by
+  by_cases hleft : (x - 1, y) ∈ cells <;> by_cases hright : (x, y) ∈ cells <;>
+    simp [verticalWinding, boundary_enters_cell, boundary_leaves_cell, hleft, hright]
+
+/-- Before diagonalization, accumulate the signed vertical boundary crossings from
+an exterior cell. The winding number is one exactly at the intersected pixels. -/
+theorem boundary_recovers_inset_cell (own whole : Mask) (x y : Int) (n : Nat)
+    (outside : (x - 1, y) ∉ intersection own whole) :
+    ((List.range (n + 1)).foldl (fun winding (i : Nat) =>
+      winding + verticalWinding (boundary (intersection own whole)) (x + i) y) 0) =
+    (if own.has (x + n, y) && whole.has (x + n, y) then 1 else 0) := by
+  let cells := intersection own whole
+  have recovered (count : Nat) :
+      ((List.range count).foldl (fun winding (i : Nat) =>
+        winding + verticalWinding (boundary cells) (x + i) y) 0) =
+        (if cells.contains (x + count - 1, y) then 1 else 0) := by
+    induction count with
+    | zero => simp [cells, outside]
+    | succ count ih =>
+      have hnext : x + (↑(count + 1) : Int) - 1 = x + count := by omega
+      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ih, crossing_recovers_next, hnext]
+  have hx : x + (↑(n + 1) : Int) - 1 = x + n := by omega
+  rw [recovered (n + 1), hx]
+  simp [cells, intersection_has_iff, Bool.and_eq_true]
 
 /-- Take the first outgoing edge in row insertion order on a tie of start coordinates. -/
 def startEdge (edges : List Edge) : Option Edge :=

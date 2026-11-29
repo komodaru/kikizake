@@ -125,6 +125,20 @@ theorem nested_fill_mode_changes_contours :
     (insetOutline false examplePen identity 0x3e800000 true (square ++ nestedSquare)).map List.length = some 37 := by
   decide +kernel
 
+/-- Rasterizing RegionToPath's output also preserves every possible 2×2 intersection,
+including the diagonal contacts. An exterior border checks for extra pixels. -/
+theorem two_by_two_regions_round_trip :
+    ((List.range 16).all fun bits =>
+      let mask : Mask := ⟨(0, 0), 2, 2, bits⟩
+      match insetRegion mask ⟨(0, 0), 2, 2, 15⟩ with
+      | none => false
+      | some contours =>
+        let shifted := contours.map (·.map fun (x, y) => (16 * (x + 1), 16 * (y + 1)))
+        let cover := Raster.rasterize shifted true none 4 4
+        (List.range 16).all fun i =>
+          (cover.getD i 0 != 0) == mask.has ((i % 4 : Nat) - (1 : Int), (i / 4 : Nat) - (1 : Int))) = true := by
+  decide +kernel
+
 /-- The measured unit-width dashed square has one concave contour under flat dash caps. -/
 theorem flat_dashed_square :
     dashedInsetOutline 64 false examplePen ⟨1, 0, 0, []⟩ identity 0x3e800000 false square =

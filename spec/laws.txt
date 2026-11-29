@@ -570,6 +570,13 @@ spec/lean/Kikizake/GdiPlus/Dash.lean::horizontal_caps lean GP.PEN.DASH
 spec/lean/Kikizake/GdiPlus/Dash.lean::adjusted_round_cap lean GP.PEN.DASH
 spec/lean/Kikizake/GdiPlus/Dash.lean::zero_gap_at_vertex lean GP.PEN.DASH
 spec/lean/Kikizake/GdiPlus/Inset.lean::intersection_contained lean GP.PEN.INSET.REGION
+spec/lean/Kikizake/GdiPlus/Inset.lean::mask_cells_iff lean GP.PEN.INSET.REGION
+spec/lean/Kikizake/GdiPlus/Inset.lean::mask_cells_nodup lean GP.PEN.INSET.REGION
+spec/lean/Kikizake/GdiPlus/Inset.lean::intersection_has_iff lean GP.PEN.INSET.REGION
+spec/lean/Kikizake/GdiPlus/Inset.lean::intersection_nodup lean GP.PEN.INSET.REGION
+spec/lean/Kikizake/GdiPlus/Inset.lean::boundary_enters_cell lean GP.PEN.INSET.REGION
+spec/lean/Kikizake/GdiPlus/Inset.lean::boundary_leaves_cell lean GP.PEN.INSET.REGION
+spec/lean/Kikizake/GdiPlus/Inset.lean::boundary_recovers_inset_cell lean GP.PEN.INSET.REGION
 spec/lean/Kikizake/GdiPlus/Inset.lean::empty_region lean GP.PEN.INSET.REGION
 spec/lean/Kikizake/GdiPlus/Inset.lean::rectangle_intersection lean GP.PEN.INSET.REGION
 spec/lean/Kikizake/GdiPlus/Inset.lean::four_connected lean GP.PEN.INSET.REGION
@@ -581,6 +588,7 @@ spec/lean/Kikizake/GdiPlus/InsetRoute.lean::open_figures_keep_the_centered_route
 spec/lean/Kikizake/GdiPlus/InsetRoute.lean::square_inset_forms_a_ring lean GP.PEN.INSET.PATH
 spec/lean/Kikizake/GdiPlus/InsetRoute.lean::mixed_path_keeps_figure_order lean GP.PEN.INSET.PATH
 spec/lean/Kikizake/GdiPlus/InsetRoute.lean::nested_fill_mode_changes_contours lean GP.PEN.INSET.PATH
+spec/lean/Kikizake/GdiPlus/InsetRoute.lean::two_by_two_regions_round_trip lean GP.PEN.INSET.REGION
 spec/lean/Kikizake/GdiPlus/InsetRoute.lean::open_dashed_figures_keep_the_centered_route lean GP.PEN.INSET.DASHED
 spec/lean/Kikizake/GdiPlus/InsetRoute.lean::flat_dashed_square lean GP.PEN.INSET.DASHED
 spec/lean/Kikizake/GdiPlus/InsetRoute.lean::round_dashed_square lean GP.PEN.INSET.DASHED
