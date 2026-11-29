@@ -1014,5 +1014,29 @@ pub fn gdipluspath() -> String {
     writeln!(s, "case pathwiden-zero-round-input\ngppen 0 0xff000000 2 cap 2 2 0\ngppath 0 0\ngpadd 0 lines 2 1 -0 1 3\ngpwiden 0 0 - 0.25\ngppathinfo 0\nend");
     writeln!(s, "case pathwiden-zero-triangle\ngppen 0 0xff000000 2 cap 3 3 0\ngppath 0 0\ngpadd 0 lines 2 1 0 1 3\ngpwiden 0 0 - 0.25\ngppathinfo 0\nend");
     writeln!(s, "case pathinset-region-island-origin\ngppen 0 0xff000000 2 align 1\ngppath 0 0\ngpadd 0 rect 0 0 3 3\ngpadd 0 start\ngpadd 0 lines 4 1 0 2 0 2 1 1 1\ngpadd 0 start\ngpadd 0 lines 4 0 1 1 1 1 2 0 2\ngpadd 0 start\ngpadd 0 lines 4 2 2 3 2 3 3 2 3\ngpwiden 0 0 - 0.25\ngppathinfo 0\nend");
+    for (cap, kind) in [(17, "square"), (18, "round"), (19, "diamond"), (20, "arrow")] {
+        for (name, style, start, end, dash_cap, path, matrix) in [
+            ("solid", "", cap, 0, 0, "gpadd 0 line 0 0 14 0", "0x3f800000 0 0 0x3f800000 0x40400000 0xc0000000"),
+            ("preset", " dash 1 dashoff 0.5", 2, cap, 2, "gpadd 0 lines 3 0 1 8 2 12 9", "0xbf800000 0 0 0x3f800000 0x40400000 0"),
+            ("custom", " dasharray 3 2 0.75 1.25 dashoff -0.75", cap, cap, 3, "gpadd 0 bezier 1 2 1 12 13 14 14 3", "0x40000000 0x3e800000 0 0x3f000000 0 0"),
+            ("mixed", "", cap, cap, 0, "gpadd 0 line 1 1 13 1\ngpadd 0 start\ngpadd 0 rect 2 3 6 4", "0x3f800000 0 0 0x3f800000 0 0"),
+        ] {
+            writeln!(s, "case pathwiden-anchor-{kind}-{name}
+gpmatrix 0 {matrix}
+gppen 0 0xff000000 2 cap {start} {end} {dash_cap}{style}
+gppath 0 0
+{path}
+gpwiden 0 0 0 0.25
+gppathinfo 0
+end");
+        }
+    }
+    writeln!(s, "case pathwiden-anchor-overlap
+gppen 0 0xff000000 4.75 cap 20 20 0
+gppath 0 0
+gpadd 0 lines 3 -0.25 2 1.75 4.5 6.25 9.75
+gpwiden 0 0 - 0.25
+gppathinfo 0
+end");
     s
 }

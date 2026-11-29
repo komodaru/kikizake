@@ -585,6 +585,12 @@ spec/lean/Kikizake/GdiPlus/Anchor.lean::half_inset_on_horizontal_line lean GP.PE
 spec/lean/Kikizake/GdiPlus/Anchor.lean::short_line_is_marked lean GP.PEN.WIDE.ANCHOR.WALK
 spec/lean/Kikizake/GdiPlus/Anchor.lean::horizontal_anchor_uses_endpoint lean GP.PEN.WIDE.ANCHOR.PLACE
 spec/lean/Kikizake/GdiPlus/Anchor.lean::vertical_anchor_uses_endpoint lean GP.PEN.WIDE.ANCHOR.PLACE
+spec/lean/Kikizake/GdiPlus/WideRoute.lean::singular_matrix_leaves_no_anchored_outline lean GP.PEN.WIDE.ANCHOR.OUTLINE
+spec/lean/Kikizake/GdiPlus/WideRoute.lean::closed_paths_append_no_anchors lean GP.PEN.WIDE.ANCHOR.OUTLINE
+spec/lean/Kikizake/GdiPlus/WideRoute.lean::anchor_dashes_without_pattern_use_solid_body lean GP.PEN.WIDE.ANCHOR.OUTLINE GP.PEN.DASH
+spec/lean/Kikizake/GdiPlus/WideRoute.lean::anchored_dash_keeps_round_cap lean GP.PEN.WIDE.ANCHOR.OUTLINE
+spec/lean/Kikizake/GdiPlus/WideRoute.lean::diamond_anchor_follows_the_body lean GP.PEN.WIDE.ANCHOR.OUTLINE
+spec/lean/Kikizake/GdiPlus/WideRoute.lean::overlapping_arrow_walks_leave_one_vertex lean GP.PEN.WIDE.ANCHOR.OUTLINE
 spec/lean/Kikizake/GdiPlus/Wide.lean::bevel_side_bound lean GP.PEN.WIDE.JOIN
 spec/lean/Kikizake/GdiPlus/Wide.lean::right_angle_miter lean GP.PEN.WIDE.JOIN
 spec/lean/Kikizake/GdiPlus/Wide.lean::right_angle_compound lean GP.PEN.WIDE.JOIN
