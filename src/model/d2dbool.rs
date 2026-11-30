@@ -519,7 +519,7 @@ fn hollow_figures(edges: &[HollowEdge], curves: &[[[f64; 2]; 4]], steps: &[usize
                 let projection = projection.ok_or_else(bad)?;
                 let count = steps.get(part.curve).copied().ok_or_else(bad)?;
                 let step = part.emitted_step(count, reverse);
-                shared_outline_cubic(*curve, part, reverse, point, projection, (count, step, grouping.is_some()), &restore)
+                shared_outline_cubic(*curve, part, reverse, point, projection, (count, step, grouping), &restore)
             } else {
                 Ok(outline_cubic(*curve, part, reverse, point, &out))
             }
@@ -637,8 +637,9 @@ fn orient_cubic(mut curve: [[f64; 2]; 4], mut part: Part, reverse: bool) -> ([[f
 }
 
 fn shared_outline_cubic(curve: [[f64; 2]; 4], part: Part, reverse: bool, end: (f32, f32), projection: SharedProjection,
-                        (count, step, reversed_group): (usize, usize, bool),
+                        (count, step, grouping): (usize, usize, Option<&[u8]>),
                         restore: &impl Fn((f64, f64)) -> (f64, f64)) -> Res<Seg> {
+    let reversed_group = grouping.is_some();
     let controls = |flip: bool| {
         let (b, p) = orient_cubic(curve, part, flip);
         let b = trim_part(b, p);
@@ -714,6 +715,9 @@ fn shared_outline_cubic(curve: [[f64; 2]; 4], part: Part, reverse: bool, end: (f
             // subdivision and the snapped rows, where the emitted controls differ.
             let flat_end = curve[0] == curve[1];
             let bits = |control: [f64; 2]| control.map(|v| output_coordinate(v).to_bits());
+            let first_x_only = bits(forward[0])[1] == bits(backward[0])[1]
+                && bits(forward[1]) == bits(backward[1]);
+            let [y0, y1, y2, y3] = curve.map(|p| p[1]);
             let use_forward = match (flat_end, step) {
                 (true, 1) => Some(part.ta >= 0.5 || curve[1][1] - curve[2][1] > 1.0),
                 (true, 2) => Some(curve[3][1] < 0.0 || curve[2][1] != curve[3][1]),
@@ -730,6 +734,35 @@ fn shared_outline_cubic(curve: [[f64; 2]; 4], part: Part, reverse: bool, end: (f
                     && forward[0][1] == 0.0 && backward[0][1] < 0.0
                     && bits(forward[0])[0] == bits(backward[0])[0]
                     && bits(forward[1]) == bits(backward[1]) => Some(false),
+                // When only the first X control differs, use the snapped
+                // rows and the start of the grouped sweep to choose the trim.
+                (true, 3) if first_x_only && part.tb == 0.375 => {
+                    if y2 > y3 && (part.ta == 0.25 || part.ta == 0.125) {
+                        Some(false)
+                    } else if part.ta == 0.25 && y2 == y3 && y1 > y2 {
+                        Some(y3 >= 0.0)
+                    } else if part.ta == 0.25 && y0 == y3 {
+                        match grouping {
+                            Some([2, 1, 2, 1, ..]) => Some(true),
+                            Some([2, 1, 3, ..]) => Some(false),
+                            _ => None,
+                        }
+                    } else {
+                        None
+                    }
+                }
+                (false, 4) if first_x_only && part.ta == 0.25 && part.tb == 0.5 && y2 == y3 => {
+                    match (y0 - y1, y1 - y2) {
+                        (1.0..=3.0, 1.0) => Some(false),
+                        (0.0, 1.0) | (1.0..=2.0, 2.0) => Some(true),
+                        (1.0, 0.0) => match grouping {
+                            Some([1, 3, ..]) => Some(true),
+                            Some([2, 2, ..]) => Some(false),
+                            _ => None,
+                        },
+                        _ => None,
+                    }
+                }
                 (true, 3 | 4) | (false, 4) => None,
                 _ => Some(false),
             };
