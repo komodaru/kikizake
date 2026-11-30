@@ -1627,8 +1627,7 @@ impl Ramp {
         Ramp { tex, u: Along::Linear { u: [0.0; 3], round: true }, ext }
     }
 
-    /// a linear gradient from s to e (brush space) under the world transform w; None where
-    /// the transformed direction vanishes for distinct endpoints
+    /// A linear gradient from s to e in brush space under the world transform w.
     pub fn linear(w: &M, s: P, e: P, stops: &[Stop], gamma: Gamma, ext: Extend) -> Option<Ramp> {
         if [s.0, s.1, e.0, e.1].into_iter().any(|v| !v.is_finite()) && w.iter().all(|v| v.is_finite()) {
             return Some(Self::one_texel(stops, gamma, ext, false));
@@ -1669,11 +1668,9 @@ impl Ramp {
         };
         let (dx, dy) = (p1.0 - p0.0, p1.1 - p0.1);
         let l2 = dy * dy + dx * dx;
-        if l2 == 0.0 && [p0.0, p0.1, p1.0, p1.1, p2.0, p2.1].into_iter().all(f32::is_finite) {
-            return Some(Self::one_texel(stops, gamma, ext, false));
-        }
+        // A NaN squared length can come from overflow in the transformed endpoints.
         if l2 == 0.0 || l2.is_nan() {
-            return None;
+            return Some(Self::one_texel(stops, gamma, ext, false));
         }
         let k = if ext == Extend::Clamp && tn == 2 {
             // Two end texels use one device pixel of distance per texel.
