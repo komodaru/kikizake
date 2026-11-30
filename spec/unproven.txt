@@ -2,7 +2,6 @@
 # (spec/laws.txt kinds exhaustive, kani, tla, lean). It only shrinks: prove a clause and take
 # its line out; a new clause comes proven (tests/spec.rs unproven_only_shrinks).
 GP.PEN.WIDE
-GP.PEN.INSET
 D2D.ARCS
 D2D.AREA.HUGE
 D2D.AREA.POLY

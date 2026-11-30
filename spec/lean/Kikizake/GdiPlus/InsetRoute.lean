@@ -40,11 +40,11 @@ private def regionPoints (contours : List (List Cell)) : List Pt :=
   contours.flatMap fun f => f.zipIdx.map fun ((x, y), i) =>
     ⟨ofInt x, ofInt y, if i == 0 then 0 else 1, i + 1 == f.length⟩
 
-private def insetWith (fuel : Nat) (d : Bool) (pen : Pen) (dash : Option DashStyle) (m : List Nat)
-    (flatness : Nat) (winding : Bool) (path : List Pt) : Option (List Int) := do
+private def insetPath (fuel : Nat) (d : Bool) (pen : Pen) (dash : Option DashStyle) (m : List Nat)
+    (flatness : Nat) (winding : Bool) (path : List Pt) : Option (Except Int (List Pt)) := do
   let r := ops d
   match inverse r m with
-  | none => pure [-1]
+  | none => pure (.error (-1))
   | some minv =>
     let outline p world :=
       match dash with
@@ -52,7 +52,7 @@ private def insetWith (fuel : Nat) (d : Bool) (pen : Pen) (dash : Option DashSty
       | some ds => dashedFromWorld fuel d p ds m minv world
     let world ← flattenedWorld d m minv flatness path
     if !hasClosedFigure world then
-      (outline pen world).map encodeOutline
+      outline pen world
     else
       let whole ← deviceMask r m winding path
       let double := { pen with width := r.add pen.width pen.width }
@@ -68,22 +68,35 @@ private def insetWith (fuel : Nat) (d : Bool) (pen : Pen) (dash : Option DashSty
           let own ← ExceptT.lift (deviceMask r identity true border)
           pure (regionPoints (← ExceptT.lift (insetRegion own whole)))
         else ExceptT.mk (outline pen world)
-      result.run.map (fun out => encodeOutline (out.map List.flatten))
+      result.run.map (·.map List.flatten)
 
 def insetOutline (d : Bool) (pen : Pen) (m : List Nat) (flatness : Nat) (winding : Bool)
     (path : List Pt) : Option (List Int) :=
-  insetWith 0 d pen none m flatness winding path
+  (insetPath 0 d pen none m flatness winding path).map encodeOutline
 
 def dashedInsetOutline (fuel : Nat) (d : Bool) (pen : Pen) (dash : DashStyle) (m : List Nat)
     (flatness : Nat) (winding : Bool) (path : List Pt) : Option (List Int) :=
-  insetWith fuel d pen (some dash) m flatness winding path
+  (insetPath fuel d pen (some dash) m flatness winding path).map encodeOutline
+
+/-- Draw a widened inset pen with ordinary caps. The original fill mode builds
+the aliased clip mask. The result contours then go through the wide-stroke fill. -/
+def insetStrokeCoverage (fuel : Nat) (d : Bool) (pen : Pen) (dash : DashStyle) (m : List Nat)
+    (winding : Bool) (path : List Pt) (rows : Option Nat) (w h : Nat) : Option (List Int) := do
+  let outline ← insetPath fuel d pen (some dash) m 0x3e800000 winding path
+  rasterStrokeCoverage d outline rows w h
+
+theorem singular_inset_stroke_is_empty (fuel : Nat) (d : Bool) (pen : Pen) (dash : DashStyle)
+    (m : List Nat) (winding : Bool) (path : List Pt) (rows : Option Nat) (w h : Nat)
+    (hInv : inverse (ops d) m = none) :
+    insetStrokeCoverage fuel d pen dash m winding path rows w h = some (List.replicate (w * h) 0) := by
+  simp [insetStrokeCoverage, insetPath, rasterStrokeCoverage, hInv]
 
 theorem open_figures_keep_the_centered_route (d : Bool) (pen : Pen) (m minv : List Nat)
     (flatness : Nat) (winding : Bool) (path world : List Pt)
     (hinv : inverse (ops d) m = some minv) (hworld : flattenedWorld d m minv flatness path = some world)
     (hopen : hasClosedFigure world = false) :
     insetOutline d pen m flatness winding path = centeredOutline d pen m flatness path := by
-  simp [insetOutline, insetWith, centeredOutline, centeredPath, hinv, hworld, hopen, Option.pure_def]
+  simp [insetOutline, insetPath, centeredOutline, centeredPath, hinv, hworld, hopen, Option.pure_def]
 
 theorem open_dashed_figures_keep_the_centered_route (fuel : Nat) (d : Bool) (pen : Pen)
     (dash : DashStyle) (m minv : List Nat) (flatness : Nat) (winding : Bool) (path world : List Pt)
@@ -92,7 +105,7 @@ theorem open_dashed_figures_keep_the_centered_route (fuel : Nat) (d : Bool) (pen
     dashedInsetOutline fuel d pen dash m flatness winding path =
       dashedOutline fuel d pen dash m flatness path := by
   cases ho : dashedFromWorld fuel d pen dash m minv world <;>
-    simp [dashedInsetOutline, insetWith, dashedOutline, hinv, hworld, hopen, ho]
+    simp [dashedInsetOutline, insetPath, dashedOutline, hinv, hworld, hopen, ho]
 
 private def examplePen : Pen := ⟨one, 0x40800000, 0, 0, 0, []⟩
 private def square : List Pt :=
@@ -110,6 +123,18 @@ private def squareRing : List Int :=
 
 theorem square_inset_forms_a_ring :
     insetOutline false examplePen identity 0x3e800000 false square = some (0 :: squareRing) := by
+  decide +kernel
+
+/-- Duplicate source figures cancel in the Alternate mask and retain the ring in
+the Winding mask. Winding at the drawing stage retains both resulting rings. -/
+theorem inset_stroke_uses_source_fill_for_clip :
+    let solid : DashStyle := ⟨0, 0, 0, []⟩
+    let ring : List Int := [1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1,
+      1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1]
+    insetStrokeCoverage 64 false examplePen solid identity false (square ++ square) none 6 6 =
+      some (List.replicate 36 0) ∧
+    insetStrokeCoverage 64 false examplePen solid identity true (square ++ square) none 6 6 =
+      some ring := by
   decide +kernel
 
 /-- The centered and clipped contours follow the two source figures in either order. -/
@@ -755,6 +780,13 @@ theorem triangular_dashed_square :
   decide +kernel
 
 def mirrors : List Mirror := [
+  ⟨"gp.inset-coverage", fun
+    | rows :: w :: h :: fill :: d :: rest => do
+      let (dash, rest) ← dashArgs rest
+      let (pen, m, _, path) ← routeArgs rest
+      let rows ← if rows = 0 then pure none else some <$> nat rows
+      insetStrokeCoverage 8192 (d != 0) pen dash m (fill != 0) path rows (← nat w) (← nat h)
+    | _ => none⟩,
   ⟨"gp.inset-path", fun
     | d :: fill :: rest => do
       let (pen, m, flatness, path) ← routeArgs rest

@@ -443,22 +443,26 @@ theorem dashed_line_rounds_down :
       1, 0x41100000, 0xbf7ffffe, 0x81, 0x40dfffff, 0xbf7ffffe] := by
   decide +kernel
 
-/-- Coverage on the wide-stroke drawing route. The widener has already applied
-the device transformation, and the rasterizer always uses Winding. -/
-def strokeCoverage (fuel : Nat) (d : Bool) (pen : Pen) (dash : DashStyle) (m : List Nat)
-    (path : List Pt) (rows : Option Nat) (w h : Nat) : Option (List Int) := do
-  match ← anchoredPath (some (fuel, dash)) d pen m 0x3e800000 path with
+/-- The widener has already applied the device transform. Stroke coverage uses
+Winding with no additional pixel offset. -/
+def rasterStrokeCoverage (d : Bool) (outline : Except Int (List Pt))
+    (rows : Option Nat) (w h : Nat) : Option (List Int) := do
+  match outline with
   | .error (-1) => pure (List.replicate (w * h) 0)
   | .error status => pure [status]
   | .ok outline =>
     let coverage ← Raster.fill (ops d) outline none true rows false w h
     pure (coverage.toList.map Int.ofNat)
 
+def strokeCoverage (fuel : Nat) (d : Bool) (pen : Pen) (dash : DashStyle) (m : List Nat)
+    (path : List Pt) (rows : Option Nat) (w h : Nat) : Option (List Int) := do
+  rasterStrokeCoverage d (← anchoredPath (some (fuel, dash)) d pen m 0x3e800000 path) rows w h
+
 theorem singular_wide_stroke_is_empty (fuel : Nat) (d : Bool) (pen : Pen) (dash : DashStyle)
     (m : List Nat) (path : List Pt) (rows : Option Nat) (w h : Nat)
     (hInv : inverse (ops d) m = none) :
     strokeCoverage fuel d pen dash m path rows w h = some (List.replicate (w * h) 0) := by
-  simp [strokeCoverage, anchoredPath, hInv]
+  simp [strokeCoverage, rasterStrokeCoverage, anchoredPath, hInv]
 
 private def flatStrokePen : Pen := ⟨0x40000000, 0x40800000, 0, 0, 0, []⟩
 private def solidStroke : DashStyle := ⟨0, 0, 0, []⟩

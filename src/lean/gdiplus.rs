@@ -693,6 +693,21 @@ fn widen_point_stream(d: i64, fill: i64, align: i64, a: &[i64], dash: Option<Das
     })
 }
 
+fn stroke_coverage_stream(align: i64, a: &[i64]) -> Option<Vec<i64>> {
+    let [rows, w, h, fill, input @ ..] = a else { return None };
+    let (d, dash, rest) = widen_dash_args(input)?;
+    let (path, pen, matrix, _) = widen_args(*fill, align, rest, Some(dash))?;
+    let rows = if *rows == 0 { None } else { Some(u32::try_from(*rows).ok()?) };
+    let size = (u32::try_from(*w).ok()?, u32::try_from(*h).ok()?);
+    let coverage = widening_context(d).evaluate(|| {
+        crate::model::gpwiden::stroke_coverage(rounding(d), &path, &pen, &matrix, rows, size)
+    });
+    Some(match coverage.ok()? {
+        Ok(coverage) => counts(&coverage),
+        Err(_) => vec![-2],
+    })
+}
+
 pub static MIRRORS: &[Mirror] = &[
     Mirror {
         name: "gp.anchor-place",
@@ -1707,20 +1722,7 @@ pub static MIRRORS: &[Mirror] = &[
                 each(&args);
             }
         },
-        model: |a| {
-            let [rows, w, h, fill, input @ ..] = a else { return None };
-            let (d, dash, rest) = widen_dash_args(input)?;
-            let (path, pen, matrix, _) = widen_args(*fill, 0, rest, Some(dash))?;
-            let rows = if *rows == 0 { None } else { Some(u32::try_from(*rows).ok()?) };
-            let size = (u32::try_from(*w).ok()?, u32::try_from(*h).ok()?);
-            let coverage = widening_context(d).evaluate(|| {
-                crate::model::gpwiden::stroke_coverage(rounding(d), &path, &pen, &matrix, rows, size)
-            });
-            Some(match coverage.ok()? {
-                Ok(coverage) => counts(&coverage),
-                Err(_) => vec![-2],
-            })
-        },
+        model: |a| stroke_coverage_stream(0, a),
     },
     Mirror {
         name: "gp.wide-band",
@@ -1833,6 +1835,31 @@ pub static MIRRORS: &[Mirror] = &[
         },
     },
 
+    Mirror {
+        name: "gp.inset-coverage",
+        lean: INSET_ROUTE,
+        domain: Domain::Sampled("inset paths with ordinary caps, solid, preset and custom dashes, both source fill modes and rounding modes, aliased and supersampled grids, plus duplicate and singular controls"),
+        inputs: |each| {
+            let mut rng = crate::rng::Sample64::new(0xe9ac_115e);
+            inset_dashed_inputs(&mut |a| {
+                let mut args = vec![*rng.pick(&[0, 0, 1, 2, 4, 8]), rng.range(4, 10), rng.range(4, 10)];
+                args.extend_from_slice(a);
+                each(&args);
+            });
+            for fill in 0..=1 {
+                for scale in [0, 0x3f80_0000] {
+                    let mut args = vec![0, 6, 6, fill, 0, 0, 0, 0, 0,
+                        0x3f80_0000, 0x4080_0000, 0, 0, 0, 0x3e80_0000,
+                        scale, 0, 0, 0x3f80_0000, 0, 0, 0];
+                    for _ in 0..2 {
+                        args.extend([0, 0, 0, 0x40c0_0000, 0, 1, 0x40c0_0000, 0x40c0_0000, 1, 0, 0x40c0_0000, 129]);
+                    }
+                    each(&args);
+                }
+            }
+        },
+        model: |a| stroke_coverage_stream(1, a),
+    },
     Mirror {
         name: "gp.inset-path",
         lean: INSET_ROUTE,
