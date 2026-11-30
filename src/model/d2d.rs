@@ -3954,6 +3954,57 @@ fn unresolved_diagonal_clip(figs: &[Fig]) -> bool {
     })
 }
 
+// On a single flattened contour, two near vertices can join distant rays
+// with slope +1 or -1. Only the snapped intercepts are needed when neither
+// crosses the lattice where a last-bit change can alter a sample.
+fn diagonal_band_polys(tg: &Target, figs: &[Fig], frame: Frame) -> Option<Vec<Vec<(i64, i64)>>> {
+    if figs.len() != 1 {
+        return None;
+    }
+    let flat = flat_figs(figs, 0.25);
+    let mut points: Vec<_> = curve_points(&flat).collect();
+    points.dedup();
+    if points.first() == points.last() {
+        points.pop();
+    }
+    let far = |(x, y): P| {
+        y.abs() >= 2.0 * FIXED_SCAN_LIMIT
+            && x.abs() == y.abs()
+            && (x * y).abs() < f32::MAX * 0.5
+    };
+    let mut offsets = Vec::with_capacity(2);
+    let mut slope = None;
+    let spacing = if frame == Frame::Antialiased { 2 } else { 16 };
+    for (i, &(x, y)) in points.iter().enumerate() {
+        let before = points[(i + points.len() - 1) % points.len()];
+        let after = points[(i + 1) % points.len()];
+        if far((x, y)) {
+            if far(after) && y.is_sign_negative() != after.1.is_sign_negative() {
+                return None;
+            }
+            continue;
+        }
+        if !(x.abs() < 64.0 && y.abs() < 64.0 && far(before) && far(after))
+            || before.1.is_sign_negative() == after.1.is_sign_negative()
+            || before.0.is_sign_negative() == after.0.is_sign_negative()
+        {
+            return None;
+        }
+        let positive = if before.1 > 0.0 { before } else { after };
+        let sign = if positive.0 > 0.0 { 1 } else { -1 };
+        let offset = frame.snap(f64::from(x)) - sign * frame.snap(f64::from(y));
+        if offset.rem_euclid(spacing) == 0 || slope.is_some_and(|s| s != sign) {
+            return None;
+        }
+        slope = Some(sign);
+        offsets.push(offset);
+    }
+    let [a, b] = offsets[..] else { return None };
+    let rise = 16 * (tg.h as i64 + 1);
+    let run = slope? * rise;
+    Some(vec![vec![(a, 0), (b, 0), (b + run, rise), (a + run, rise)]])
+}
+
 /// figures with cubics, in device space, in fixed point: the cubics cut up by WPF's Bezier32
 /// (Bezier64 when that overflows)
 fn fixed_curves(tg: &Target, figs: &[Fig], frame: Frame, mode: CurveClip) -> Res<Vec<Vec<(i64, i64)>>> {
@@ -3982,7 +4033,9 @@ fn fixed_curves(tg: &Target, figs: &[Fig], frame: Frame, mode: CurveClip) -> Res
         let limit = match mode {
             CurveClip::GeometryFill => {
                 if unresolved_diagonal_clip(figs) {
-                    return Err(Fail::Unmodeled(open::D2D_RT));
+                    let polys = diagonal_band_polys(tg, figs, frame).ok_or(Fail::Unmodeled(open::D2D_RT))?;
+                    hit(clause::D2D_FILL_CURVE_WIDE);
+                    return Ok(polys);
                 }
                 hit(clause::D2D_FILL_CURVE_WIDE);
                 FIXED_SCAN_LIMIT

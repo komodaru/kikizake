@@ -13871,6 +13871,78 @@ d2path 0 alt m 0x5a649f4e 0xda649f4e 0x40f80000 0xbfdd70a4 0xda65e465 0x5a65e465
 d2fillg 0 255 255 255 255
 d2read
 end
+case fill-wide-diagonal-band-falling-ellipse-aliased
+d2target 17 11
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 -0.2 -1.5 5e18 0.3125
+d2xform -1 1 0 1 8.5 -2.0
+d2fillg 0 255 255 255 255
+d2read
+end
+case fill-wide-diagonal-band-falling-ellipse-per
+d2target 17 11
+d2aa per
+d2clear 19 55 87 201
+d2ell 0 -0.2 -1.5 5e18 0.3125
+d2xform -1 1 0 1 8.5 -2.0
+d2fillg 0 255 255 255 255
+d2read
+end
+case fill-wide-diagonal-band-rising-reflected-ellipse-aliased
+d2target 1 8
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 -3.125 -3.5 1e19 0.75
+d2xform -1 -1 0 -1 0 0.8125
+d2fillg 0 255 255 255 255
+d2read
+end
+case fill-wide-diagonal-band-rising-reflected-ellipse-per
+d2target 1 8
+d2aa per
+d2clear 19 55 87 201
+d2ell 0 -3.125 -3.5 1e19 0.75
+d2xform -1 -1 0 -1 0 0.8125
+d2fillg 0 255 255 255 255
+d2read
+end
+case fill-wide-diagonal-band-translucent-rounded-aliased
+d2target 64 11
+d2aa aliased
+d2clear 51 125 199 145
+d2rrect 0 -89970703125000.0 -1.5625 89970703125000.0 -0.4375 89970703125000.0 0.5625
+d2xf 1 0 2 -2 0 2 10.484375 -0.59375
+d2fillg 1 231 107 19 177
+d2read
+end
+case fill-wide-diagonal-band-translucent-rounded-per
+d2target 64 11
+d2aa per
+d2clear 51 125 199 145
+d2rrect 0 -89970703125000.0 -1.5625 89970703125000.0 -0.4375 89970703125000.0 0.5625
+d2xf 1 0 2 -2 0 2 10.484375 -0.59375
+d2fillg 1 231 107 19 177
+d2read
+end
+case fill-wide-diagonal-band-anchor-in-target-per
+d2target 9 29
+d2aa per
+d2clear 51 125 199 145
+d2ell 0 0.03125 -2.125 9.49261474609375e+18 0.8125
+d2xform 1 -1 0 -1.25 12.59375 -0.25
+d2fillg 0 231 107 19 177
+d2read
+end
+case fill-wide-diagonal-band-anchor-below-target-per
+d2target 64 11
+d2aa per
+d2clear 51 125 199 145
+d2rrect 0 -1507720947265625.0 -3.0 1507720947265625.0 -2.25 1507720947265625.0 0.375
+d2xf 1 0 1 1 0 0.5 61.625 12.15625
+d2fillg 1 231 107 19 177
+d2read
+end
 case layer-content-maximum
 d2target 8 8
 d2clear 19 55 87 201
