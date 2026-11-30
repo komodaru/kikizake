@@ -1352,6 +1352,43 @@ d2ell 0 0 0 3 5
 d2xf 1 0 268435456 268435456 268435456 268435456 0 0
 d2outline 1 16777216.0
 end");
+    writeln!(s, "case combine-centered-cut-single-lines
+d2ell 0 -0.25 -4 5 2
+d2xf 1 0 0 1073741824 -0.0 -805306368.0 0 -2147483648
+d2combine 1 1 union 1744830464.0
+end");
+    writeln!(s, "case combine-centered-cut-single-terminal
+d2ell 0 2 0 5 0.5
+d2xf 1 0 0 -1073741824 0.0 -536870912.0 0 0
+d2ell 2 2 0 5 0.5
+d2xf 3 2 0 -1073741824 0.0 -536870912.0 0 0
+d2combine 1 3 intersect 1409286144.0
+end");
+    writeln!(s, "case combine-centered-cut-single-both
+d2ell 0 0 1.75 8 8
+d2xf 1 0 -67108864.0 0 268435456.0 0 -33554432.0 0
+d2combine 1 1 union 21474836480.0
+end");
+    writeln!(s, "case combine-centered-cut-single-initial
+d2ell 0 -1.5 -4 8 5
+d2xf 1 0 2199023255552.0 -2199023255552.0 -3298534883328.0 3298534883328.0 0 -0.0
+d2combine 1 1 union 17592186044416.0
+end");
+    writeln!(s, "case combine-centered-cut-double-both
+d2ell 0 -1.5 -4 2.5 0.5
+d2xf 1 0 -70368744177664.0 70368744177664.0 -87960930222080.0 87960930222080.0 0 -0.0
+d2combine 1 1 intersect 21990232555520.0
+end");
+    writeln!(s, "case combine-centered-cut-double-initial
+d2ell 0 -0.25 -0.5 1.5 3
+d2xf 1 0 4398046511104 -4398046511104 -13194139533312 13194139533312 3298534883328.0 -3298534883328.0
+d2combine 1 1 union 6597069766656.0
+end");
+    writeln!(s, "case combine-centered-cut-double-same-arc
+d2ell 0 0.5 1.75 2 0.5
+d2xf 1 0 4398046511104 4398046511104 8796093022208 8796093022208 -13194139533312 -13194139533312.0
+d2combine 1 1 union 3298534883328.0
+end");
     writeln!(s, "case combine-open-centered-mixed-axes
 d2ell 0 0 0 3 5
 d2xf 1 0 8796093022208 -4398046511104 4398046511104 -2199023255552.0 0 0

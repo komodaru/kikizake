@@ -1014,6 +1014,40 @@ fn cut_outline_part([a, b]: [usize; 2], lines: &[Line], parts: &[Option<(Part, b
     }
 }
 
+// For the measured three- and seven-span runs, a Combine chooses the
+// initial fragment as Outline does. At the shared end, the retained part
+// depends on the two source arcs, numbered clockwise from the left.
+fn cut_combine_part([a, b]: [usize; 2], lines: &[Line], parts: &[Option<(Part, bool)>],
+                    vertices: &[Vec<Q>], continued: bool, subdivisions: usize) -> Res<Option<(Part, bool)>> {
+    let first = lines.get(a).ok_or_else(bad)?;
+    let second = lines.get(b).ok_or_else(bad)?;
+    let intact = |i| vertices.get(i).map(|v: &Vec<Q>| v.len() == 2).ok_or_else(bad);
+    let part = |i| parts.get(i).copied().flatten().ok_or_else(bad);
+    let (a_whole, b_whole) = (intact(a)?, intact(b)?);
+    let (ap, bp) = (part(a)?, part(b)?);
+    if !continued {
+        if first.s != second.s || a_whole == b_whole {
+            return Err(bad());
+        }
+        return Ok(b_whole.then_some(bp));
+    }
+    if first.e != second.e {
+        return if a_whole || b_whole { Err(bad()) } else { Ok(None) };
+    }
+    let (whole, clipped) = match (a_whole, b_whole) {
+        (true, false) => (ap, bp),
+        (false, true) => (bp, ap),
+        (true, true) | (false, false) => return Err(bad()),
+    };
+    let (arc, cut_arc) = (whole.0.curve, clipped.0.curve);
+    let keep = match subdivisions {
+        1 => arc == 2 || matches!((arc, cut_arc), (0, 1) | (1, 0)),
+        2 => matches!((arc, cut_arc), (0, 3) | (1, 2)) || arc == 0 && cut_arc == 0 && whole.1,
+        _ => return Err(bad()),
+    };
+    Ok(keep.then_some(whole))
+}
+
 fn shared_projection(gs: &[&Geom], lines: &[Line]) -> Option<SharedProjection> {
     let [Geom::Xf(a, first), Geom::Xf(b, second)] = gs else { return None };
     let [x, y, u, v, _, _] = *first;
@@ -1193,8 +1227,18 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Opt
         vs.sort_by(|a, b| sweep(*a, *b));
         vs.dedup();
     }
-    let cut_outline = emit_hollow && centered_ellipse && !centered_pair
-        && on.iter().any(|vertices| vertices.len() > 2) && lines_are_collinear(&lines);
+    let collinear_cuts = emit_hollow && centered_ellipse && on.iter().any(|vertices| vertices.len() > 2)
+        && lines_are_collinear(&lines);
+    let cut_outline = collinear_cuts && !centered_pair;
+    let cut_pair = if collinear_cuts && centered_pair {
+        match curve_steps.as_slice() {
+            [1, 1, 1, 1, 1, 1, 1, 1] => Some((1, 3)),
+            [2, 2, 2, 2, 2, 2, 2, 2] => Some((2, 7)),
+            _ => None,
+        }
+    } else {
+        None
+    };
     // each line's f64 value at each of its vertices: the ends and touching points exact, a
     // crossing from the line's base (its last cut) and the crossing line's: A = base_i,
     // B = T_i, C = base_j, D = T_j, lambda = clamp(cross(AC, DC) / cross(AB, DC), 0, 1),
@@ -1391,7 +1435,23 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Opt
             if emit_hollow && !left && !right && inside(covered) {
                 let head = *hs.get(k).ok_or_else(bad)?;
                 let pc = pieces.get(head).ok_or_else(bad)?;
-                let (part, shared_curve) = if cut_outline {
+                let (part, shared_curve) = if let Some((subdivisions, _)) = cut_pair {
+                    if coincident.len() != 4 {
+                        return Err(bad());
+                    }
+                    // The identical second input duplicates both source spans.
+                    let mut pair = coincident.iter().filter_map(|&edge| {
+                        let i = pieces.get(edge)?.line;
+                        (lines.get(i)?.tag == 0).then_some(i)
+                    });
+                    let first = pair.next().ok_or_else(bad)?;
+                    let second = pair.next().ok_or_else(bad)?;
+                    if pair.next().is_some() {
+                        return Err(bad());
+                    }
+                    let part = cut_combine_part([first, second], &lines, &parts, &on, have_hollow_tail, subdivisions)?;
+                    (part, false)
+                } else if cut_outline {
                     let &[first, second] = coincident else { return Err(bad()) };
                     let line = |edge| pieces.get(edge).map(|p: &Piece| p.line).ok_or_else(bad);
                     (cut_outline_part([line(first)?, line(second)?], &lines, &parts, &on, have_hollow_tail)?, false)
@@ -1539,14 +1599,21 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Opt
         cycles.push(c);
     }
     let check_groups = matches!(op, Op::Union | Op::Intersect);
-    if centered_ellipse && !cut_outline && hollow_edges.iter().any(|edge| edge.part.is_some())
+    if let Some((_, expected)) = cut_pair
+        && (hollow_edges.len() != expected || !bnd.is_empty() || !hollow_points.is_empty()
+            || hollow_edges.windows(2).any(|pair| !matches!(pair, [earlier, later]
+                if earlier.vertices[1] == later.vertices[0])))
+    {
+        return Err(bad());
+    }
+    if centered_ellipse && !cut_outline && cut_pair.is_none() && hollow_edges.iter().any(|edge| edge.part.is_some())
         && (!bnd.is_empty() || !hollow_points.is_empty()
             || hollow_edges.iter().any(|edge| edge.part.is_none()))
     {
         return Err(bad());
     }
     let grid_scale = (!workspace.centered).then_some(f);
-    let projection = if centered_pair { HollowProjection::CenteredEllipse }
+    let projection = if centered_pair && cut_pair.is_none() { HollowProjection::CenteredEllipse }
         else { HollowProjection::Ordinary(shared_projection) };
     let mut figs: Vec<_> = hollow_figures(&hollow_edges, &curves, &curve_steps, projection,
                                          check_groups, restore, grid_scale)?.into_iter()
