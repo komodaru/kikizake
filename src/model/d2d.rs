@@ -3801,11 +3801,11 @@ enum CurveClip {
 
 /// A single rectangular contour can acquire a diagonal edge when the
 /// product of its far horizontal coordinate and its bottom overflows.
-fn wide_rectangle_edge(points: &[(f64, f64)]) -> Option<[(f64, f64); 3]> {
+fn wide_rectangle_polygons(points: &[(f64, f64)], target_width: usize) -> Option<Vec<Vec<(f64, f64)>>> {
     let &[a, b, c, d] = points else { return None };
     let corners = [a, b, c, d].map(|(x, y)| (x as f32, y as f32));
     let [l, t, r, b] = corner_bounds(corners);
-    if t > 0.0 || t < -SCAN_GUARD || b <= 0.0 || b > SCAN_GUARD / 2.0 {
+    if t < -SCAN_GUARD || b <= 0.0 || b > SCAN_GUARD / 2.0 {
         return None;
     }
     let (far, near) = if l.abs() > r.abs() { (l, r) } else { (r, l) };
@@ -3818,13 +3818,39 @@ fn wide_rectangle_edge(points: &[(f64, f64)]) -> Option<[(f64, f64); 3]> {
     let downward = corners.iter().zip(corners.iter().cycle().skip(1)).any(|(a, z)| {
         a.0 == near && z.0 == near && a.1 < z.1
     });
-    let (x, b) = (f64::from(near), f64::from(b));
+    let top_overflow = t > 0.0 && (far * t).is_infinite();
+    let (x, t, b) = (f64::from(near), f64::from(t), f64::from(b));
     let height = if x < b { b - 1.0 / 16.0 } else { b };
-    let mut triangle = [(x - height, 0.0), (x, 0.0), (x, height)];
-    if !downward {
-        triangle.reverse();
+    if t > height {
+        return None;
     }
-    Some(triangle)
+    let diagonal = x - height;
+    let start = t.max(0.0);
+    let mut polygons = vec![vec![(diagonal + start, start), (x, start), (x, height)]];
+    if t > 0.0 {
+        let at_top = diagonal + t;
+        // Above the finite vertical edge, the second diagonal limits the span
+        // when the upper product also overflows. Otherwise the far side caps it.
+        let upper = if top_overflow {
+            let end = if x < t { x + 1.0 / 16.0 } else { x };
+            vec![(diagonal, 0.0), (end - t, 0.0), (end, t), (at_top, t)]
+        } else if far > 0.0 {
+            let right = x.max(target_width as f64 + 1.0);
+            vec![(diagonal, 0.0), (right, 0.0), (right, t), (at_top, t)]
+        } else {
+            // The lower diagonal is the right edge of this span. Keep its
+            // direction while reversing the winding of the upper polygon.
+            let left = diagonal.min(0.0) - 1.0;
+            vec![(left, t), (at_top, t), (diagonal, 0.0), (left, 0.0)]
+        };
+        polygons.push(upper);
+    }
+    if !downward {
+        for polygon in &mut polygons {
+            polygon.reverse();
+        }
+    }
+    Some(polygons)
 }
 
 /// MEASURED (D2D.FILL.FIXED, D2D.FILL.AACURVE): a geometry through the transform as closed
@@ -3847,8 +3873,8 @@ fn fixed_polys(tg: &Target, g: &Geom, frame: Frame, mode: CurveClip) -> Res<(boo
             hit(clause::D2D_FILL_HUGE);
             let mut clipped = Vec::new();
             for (p, figure) in ps.iter().zip(&figs) {
-                if mode == CurveClip::GeometryFill && let Some(triangle) = wide_rectangle_edge(p) {
-                    clipped.push(triangle.to_vec());
+                if mode == CurveClip::GeometryFill && let Some(polygons) = wide_rectangle_polygons(p, tg.w) {
+                    clipped.extend(polygons);
                     continue;
                 }
                 if let Some(guarded) = clip_scan_guard(p) {
