@@ -1960,6 +1960,60 @@ d2path 0 alt m -6.490384226281452e+32 2.125 524320.0 2.125 524320.0 524288.0 -6.
 d2fillg 0 191 71 39 255
 d2read
 end");
+    writeln!(s, "case fill-wide-rect-projected-bottom-only-height-overflow-aliased
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 2 -0.25 0.125
+d2path 0 wind m -5.2049734419083624e+32 327679.9375 65536.25 327679.9375 65536.25 1.0 -5.2049734419083624e+32 1.0 z m 1.25 0.4375 7.25 0.4375 7.25 3.4375 1.25 3.4375 z
+d2fillg 0 191 71 39 255
+d2read
+end");
+    writeln!(s, "case fill-wide-rect-projected-bottom-only-height-overflow-per
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0 0 1 0 0
+d2path 0 wind m -3.270538548588832e+32 1048576.0 2.0 1048576.0 2.0 0.5 -3.270538548588832e+32 0.5 z m 1.0 1.0 7.0 1.0 7.0 7.0 1.0 7.0 z
+d2fillg 0 191 71 39 255
+d2read
+end");
+    writeln!(s, "case fill-wide-rect-projected-bottom-only-finite-x-aliased
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 2 0 0 0.5 0.25 -0.03125
+d2path 0 alt m -3.245161164639744e+32 1048584.0625 0.875 1048584.0625 0.875 4.3125 -3.245161164639744e+32 4.3125 z
+d2fillg 0 191 71 39 255
+d2read
+end");
+    writeln!(s, "case fill-wide-rect-projected-bottom-only-finite-x-per
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2xform 2 0 0 0.5 0.25 -0.03125
+d2path 0 alt m -3.24502460437916e+32 9.0625 0.875 9.0625 0.875 1048632.0625 -3.24502460437916e+32 1048632.0625 z
+d2fillg 0 191 71 39 255
+d2read
+end");
+    writeln!(s, "case fill-wide-rect-projected-bottom-only-guard-diagonal-aliased
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2path 0 wind m -6.490409758794762e+32 5.0 524287.0 5.0 524287.0 524287.125 -6.490409758794762e+32 524287.125 z m 1.0 1.0 7.0 1.0 7.0 7.0 1.0 7.0 z
+d2fillg 0 191 71 39 255
+d2read
+end");
+    writeln!(s, "case fill-wide-rect-projected-bottom-only-guard-diagonal-per
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0 0 2 -0.25 0.125
+d2path 0 wind m -6.490385773706501e+32 262143.5 524279.25 262143.5 524279.25 1.96875 -6.490385773706501e+32 1.96875 z m 1.25 0.4375 7.25 0.4375 7.25 3.4375 1.25 3.4375 z
+d2fillg 0 191 71 39 255
+d2read
+end");
     writeln!(s, "case combine-open-centered-mixed-axes
 d2ell 0 0 0 3 5
 d2xf 1 0 8796093022208 -4398046511104 4398046511104 -2199023255552.0 0 0
