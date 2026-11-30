@@ -5375,3 +5375,18 @@ d2path 0 wind m 235 210 217 200 222 224 z m 222 202 227 195 231 215 z m 241 201 
 d2tess 0
 d2area 0
 end
+case tess-first-piece-unequal-tips
+d2path 0 wind m 0 0 4 0 -1 3 z m 0 0 1 5 -4 0 z
+d2tess 0
+d2area 0
+end
+case tess-first-piece-unequal-tips-reflected
+d2path 0 wind m 0 0 -4 0 1 5 z m 0 0 -1 3 4 0 z
+d2tess 0
+d2area 0
+end
+case tess-first-piece-unequal-widths
+d2path 0 wind m 1 0 3 0 -1 2 z m 0 0 1 4 -4 0 z
+d2tess 0
+d2area 0
+end
