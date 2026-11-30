@@ -101,6 +101,20 @@ fn models_match_windows() {
             {
                 bad.push(format!("{s}-{arch}: expected a successful recording and exact output for every operation"));
             }
+            if *s == "d2dgradientmap" {
+                let pixels = |name: &str| {
+                    let (_, lines) = recorded.cases.iter().find(|(n, _)| n == name).unwrap_or_else(|| panic!("missing {name} on {arch}"));
+                    let first_row = lines.iter().position(|line| line == "px 0 8 8 32").expect("missing radial pixels") + 1;
+                    &lines[first_row..first_row + 8]
+                };
+                for (family, mirror_changes) in [("positive-axis", false), ("negative-axis", true)] {
+                    for (extend, changes) in [("clamp", false), ("wrap", true), ("mirror", mirror_changes)] {
+                        let name = format!("radial-tangent-{family}-{extend}");
+                        assert_eq!(pixels(&format!("{name}-inside-1")) != pixels(&format!("{name}-edge")),
+                            changes, "{s}-{arch} {name}");
+                    }
+                }
+            }
             if *s == "opengl" {
                 let recorded = case::parse_output(&g);
                 let modeled = case::parse_output(&want);

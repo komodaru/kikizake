@@ -2582,6 +2582,34 @@ d2clear 0 0 0 0
 d2grad -64 -64 64 64 rad 22 wrap -9.5 0.5 -2.3125 6.84375 10.875 -5.625 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 0.4316037595272 0 1 -1 0 7 0
 d2read
 end");
+    let skew = "1 0.1875 -0.3125 1 0 0";
+    for (name, radius, sign, cy, brush) in [
+        ("positive-axis", 2.0_f32, 1.0, 0.5, identity),
+        ("negative-skew", 2.0, -1.0, 0.5, skew),
+        ("negative-axis", 3.25, -1.0, 0.5, identity),
+        ("positive-wide", 7.75, 1.0, 0.5, identity),
+        ("positive-off-axis", 7.75, 1.0, 3.125, identity),
+        ("negative-wide", 7.75, -1.0, 0.5, identity),
+        ("negative-off-axis", 7.75, -1.0, 3.125, identity),
+        ("negative-wide-skew", 16.125, -1.0, 0.5, skew),
+    ] {
+        let cx = 0.5 - sign * (radius + 0.8125);
+        let ry = 1.625 + radius / 2.0;
+        for (side, ulps) in [
+            ("inside-16", -16), ("inside-2", -2), ("inside-1", -1), ("edge", 0),
+            ("outside-1", 1), ("outside-2", 2), ("outside-16", 16),
+        ] {
+            let ox = sign * f32::from_bits(radius.to_bits().wrapping_add_signed(ulps));
+            for ext in ["clamp", "wrap", "mirror"] {
+                writeln!(s, "case radial-tangent-{name}-{ext}-{side}
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 {ext} {cx} {cy} {ox} 0 {radius} {ry} {stops} 1 {brush}
+d2read
+end");
+            }
+        }
+    }
     let opacity = 71.5f64 / 215.0;
     writeln!(s, "case radial-brush-solid-opacity-rounding
 d2target 1 1
