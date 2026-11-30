@@ -3278,11 +3278,16 @@ impl D2d {
                 if tg.fault.is_some() {
                     return Ok(());
                 }
-                if !w.is_finite() {
+                if !w.is_finite() || tg.st.m.iter().any(|v| !v.is_finite()) || g.rejects_nonfinite_fill() {
                     hit(clause::D2D_STROKE_INF);
                     return Ok(());
                 }
                 if let Geom::Path { .. } | Geom::Ell(_) | Geom::RRect(_) | Geom::Xf(..) = g {
+                    let (_, round, figs) = shape(&g);
+                    if curve_points(&figs).any(|(x, y)| !x.is_finite() || !y.is_finite()) {
+                        hit(clause::D2D_STROKE_INF);
+                        return Ok(());
+                    }
                     // (MEASURED, D2D.STROKE.POLY: the widener's polygon of every figure, filled
                     // together by nonzero winding in device space, its arcs cut by the curve rasterizer;
                     // a circle's special case (D2D.WIDEN.ROUND) transformed and filled ALTERNATE)
@@ -3300,7 +3305,6 @@ impl D2d {
                             }).collect())
                         }
                         None => {
-                            let (_, round, figs) = shape(&g);
                             (true, super::d2dwiden::widen(&figs, round, &tg.st.m, w, 0.25)?)
                         }
                     };

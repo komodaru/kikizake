@@ -1170,6 +1170,9 @@ end");
         }
     }
     let mut geometry_number = |name: &str, geometry: &str| {
+        for aa in ["per", "aliased"] {
+            writeln!(s, "case draw-number-{name}-{aa}\n{geometry}\nd2target 8 8\nd2clear 0 0 0 0\nd2aa {aa}\nd2drawg 0 1 255 0 0 255\nd2fill 7 7 8 8 127 31 221 255\nd2read\nend");
+        }
         writeln!(s, "case tess-number-{name}\n{geometry}\nd2tess 0\nend");
         writeln!(s, "case simp-number-{name}\n{geometry}\nd2simp 0 cubics\nd2simp 0 lines\nend");
         writeln!(s, "case widen-number-{name}\n{geometry}\nd2widen 0 1\nd2widen 0 0\nd2widen 0 -1\nend");
@@ -1282,6 +1285,21 @@ end");
     ] {
         for tol in ["0.00390625", "16"] {
             writeln!(s, "case simp-number-{name}-{tol}\n{geometry}\nd2simp 0 lines {tol}\nend");
+        }
+    }
+    for (name, bad) in nonfinite {
+        for i in 0..6 {
+            let mut matrix = ["1", "0", "0", "1", "0", "0"];
+            matrix[i] = bad;
+            let matrix = matrix.join(" ");
+            for (shape, geometry) in [
+                ("ellipse", "d2ell 0 3 3 2 2"),
+                ("hollow", "d2path 0 alt h 1 1 5 1 5 5 o"),
+            ] {
+                for aa in ["per", "aliased"] {
+                    writeln!(s, "case draw-target-{shape}-{i}-{name}-{aa}\n{geometry}\nd2target 8 8\nd2clear 0 0 0 0\nd2aa {aa}\nd2xform {matrix}\nd2drawg 0 1 255 0 0 255\nd2xform 1 0 0 1 0 0\nd2fill 7 7 8 8 127 31 221 255\nd2read\nend");
+                }
+            }
         }
     }
     for (suffix, dy) in [("", "0.5"), ("quarter-", "0.25"), ("three-quarters-", "0.75")] {
