@@ -395,14 +395,6 @@ fn workspace(figs: &[Fig], tol: f32, ext: f64, ws: &Workspace) -> Res<Vec<Vec<Pt
     Ok(all)
 }
 
-fn nan_corner_radius(g: &Geom) -> bool {
-    match g {
-        Geom::RRect([.., rx, ry]) => rx.is_nan() || ry.is_nan(),
-        Geom::Xf(g, _) => nan_corner_radius(g),
-        Geom::Rect(_) | Geom::Ell(_) | Geom::Path { .. } => false,
-    }
-}
-
 fn axis_aligned(g: &Geom) -> bool {
     match g {
         Geom::Xf(source, m) => m[1] == 0.0 && m[2] == 0.0 && axis_aligned(source),
@@ -437,7 +429,7 @@ pub(super) fn tessellate_sink(g: &Geom, tol: f32) -> Res<Option<Vec<[P; 3]>>> {
             infinite = corners.into_iter().any(f32::is_infinite);
         }
     }
-    if nan || nan_corner_radius(g) {
+    if nan || g.nan_corner_radius() {
         hit(clause::D2D_TESS);
         return Ok(Some(Vec::new()));
     }

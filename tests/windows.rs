@@ -166,6 +166,8 @@ fn models_match_windows() {
                     6, "{s}-{arch}: clipped diagonal replay recordings");
                 assert_eq!(expected.cases.iter().filter(|(name, _)| name.starts_with("tess-number-")).count(),
                     102, "{s}-{arch}: Tessellate number validation recordings");
+                assert_eq!(expected.cases.iter().filter(|(name, _)| name.starts_with("outline-number-")).count(),
+                    102, "{s}-{arch}: Outline and CombineWithGeometry number validation recordings");
                 let pixels = |name: &str| {
                     let (_, lines) = expected.cases.iter().find(|(n, _)| n == name).expect("missing diagonal recording");
                     let i = lines.iter().position(|line| line == "px 0 8 8 32").expect("missing diagonal pixels");
@@ -186,6 +188,7 @@ fn models_match_windows() {
                         || name.starts_with("curve-diagonal-replay-") || name.starts_with("aliased-grid-tie-")
                         || name.starts_with("curve-diagonal-crossing-") && name.ends_with("-chords")
                         || name.starts_with("tess-number-")
+                        || name.starts_with("outline-number-")
                         || matches!(name.as_str(), "outline-coincident-inputs" | "outline-joined-hollow-inputs"
                             | "outline-collapsed-ellipse" | "outline-collapsed-shared-adaptive" | "outline-collapsed-shared-vertical")
                 }) {
