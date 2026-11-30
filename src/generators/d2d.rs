@@ -1160,6 +1160,28 @@ d2ell 0 0 -3 1.5 3
 d2xf 1 0 0.5 -5e-07 0 0 2.25 2.25
 d2combine 1 1 intersect 0.075
 end");
+    for (name, slope, shift, combine) in [
+        ("two-joined", "-2.5e-07", "2.24999976158142", "intersect 0.1"),
+        ("two-mixed", "-3.5e-07", "0", "intersect 0.1"),
+        ("two-split", "-3.5e-07", "0.25", "intersect 0.1"),
+        ("two-descending", "-1e-06", "2.25", "intersect 0.1"),
+        ("three-joined", "-2.5e-07", "2.24999976158142", "intersect 0.075"),
+        ("three-mixed", "-7.5e-07", "2.25000023841858", "intersect 0.075"),
+        ("three-late-rise", "-1e-06", "2.25", "intersect 0.075"),
+        ("four-mixed", "-3.5e-07", "0.25", "union 0.05"),
+        ("four-joined", "-1e-06", "2.25", "union 0.05"),
+    ] {
+        writeln!(s, "case outline-tied-projection-groups-{name}
+d2ell 0 0 -3 1.5 3
+d2xf 1 0 0.5 {slope} 0 0 2.25 {shift}
+d2combine 1 1 {combine}
+end");
+    }
+    writeln!(s, "case outline-tied-projection-groups-midpoint
+d2ell 0 0 4 1.25 6
+d2xf 1 0 3.5 -2.86102294921875e-07 0 0 3.25 -5.5
+d2combine 1 1 intersect 0.32265625
+end");
     for (name, shape, matrix, tol) in [
         ("diagonal-shifted", "d2ell 0 23 -22 2.5 47", "1 1 0 0 -22.03125 23", "0.00390625"),
         ("diagonal-fine", "d2ell 0 23 -22 2.5 47", "1 1 0 0 -21.9765625 23", "0.001953125"),
