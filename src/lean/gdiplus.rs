@@ -1824,6 +1824,99 @@ pub static MIRRORS: &[Mirror] = &[
         },
     },
     Mirror {
+        name: "gp.wide-segment",
+        lean: WIDE,
+        domain: Domain::Sampled("4,000 finite segments at different scales, including degenerate and near-axis edges, plus exact signed-zero and axis inputs"),
+        inputs: |each| {
+            let mut rng = crate::rng::Sample64::new(0x5e67_4203);
+            let bits = |v: f32| i64::from(v.to_bits());
+            for d in 0..=1 {
+                for a in [0.0, -0.0, 1.0, -1.0] {
+                    for (x, y) in [(4.0, 0.0), (0.0, 4.0), (-4.0, 0.0), (0.0, -4.0), (3.0, 4.0), (a, a)] {
+                        each(&[d, bits(a), bits(a), bits(x), bits(y)]);
+                    }
+                }
+            }
+            for i in 0..4000 {
+                let scale = *rng.pick(&[0.000_000_25, 0.003_906_25, 0.25, 1.0, 16.0, 8192.0]);
+                let mut coord = || f32::from(i16::try_from(rng.range(-64, 64)).unwrap_or_default()) * scale;
+                let (ax, ay, bx, by) = (coord(), coord(), coord(), coord());
+                let (bx, by) = match i % 9 {
+                    0 => (ax, ay),
+                    1 => (ax, by),
+                    2 => (bx, ay),
+                    _ => (bx, by),
+                };
+                each(&[i % 2, bits(ax), bits(ay), bits(bx), bits(by)]);
+            }
+        },
+        model: |a| {
+            let [ax, ay, bx, by] = floats::<4>(a, 1)?;
+            let s = crate::model::gpwiden::segment(rounding(arg(a, 0)?), (ax, ay), (bx, by));
+            Some([s.g.0, s.g.1, s.n.0, s.n.1].map(canon).to_vec())
+        },
+    },
+    Mirror {
+        name: "gp.wide-miter-limit",
+        lean: WIDE,
+        domain: Domain::Sampled("4,000 turns and squared limits obtained from finite segments, plus exact cross-cutoff and right-angle equality boundaries in both rounding modes"),
+        inputs: |each| {
+            let mut rng = crate::rng::Sample64::new(0x5e67_9df4);
+            let bits = |v: f32| i64::from(v.to_bits());
+            for d in 0..=1 {
+                for limit in [0x3fff_ffff, 0x4000_0000, 0x4000_0001] {
+                    each(&[d, bits(1.0), 0, 0, bits(1.0), limit]);
+                }
+                for cross in [0x33ff_ffff, 0x3400_0000, 0x3400_0001] {
+                    each(&[d, bits(1.0), 0, bits(1.0), cross, bits(4.0)]);
+                }
+            }
+            for i in 0..4000 {
+                let mut coord = || f32::from(i16::try_from(rng.range(-64, 64)).unwrap_or_default()) / 4.0;
+                let d = i % 2;
+                let r = rounding(d);
+                let a = crate::model::gpwiden::segment(r, (0.0, 0.0), (coord(), coord())).g;
+                let b = crate::model::gpwiden::segment(r, (0.0, 0.0), (coord(), coord())).g;
+                let limit = f32::from(i16::try_from(rng.range(4, 144)).unwrap_or_default()) / 4.0;
+                each(&[d, bits(a.0), bits(a.1), bits(b.0), bits(b.1), bits(limit)]);
+            }
+        },
+        model: |a| {
+            let [ax, ay, bx, by, limit] = floats::<5>(a, 1)?;
+            let exceeded = crate::model::gpwiden::miter_limit_exceeded(rounding(arg(a, 0)?), (ax, ay), (bx, by), limit);
+            one(i64::from(exceeded))
+        },
+    },
+    Mirror {
+        name: "gp.wide-cap",
+        lean: WIDE,
+        domain: Domain::Sampled("2,000 detached compound caps with both endpoint and rounding modes, single and split round arcs, triangles, and the flat and square fallbacks"),
+        inputs: |each| {
+            let mut rng = crate::rng::Sample64::new(0x5e67_32fa);
+            let bits = |v| i64::from((f32::from(i16::try_from(v).unwrap_or_default()) / 4.0).to_bits());
+            for d in 0..=1 {
+                for start in 0..=1 {
+                    for double in 0..=1 {
+                        each(&[d, double, start, 2, bits(8), 0, 0, bits(16), 0]);
+                    }
+                }
+            }
+            for i in 0..2000 {
+                let mut coord = || bits(rng.range(-64, 64));
+                let (ax, ay, bx, by) = (coord(), coord(), coord(), coord());
+                each(&[i % 2, i / 2 % 2, i / 4 % 2, rng.range(0, 3), bits(rng.range(1, 48)), ax, ay, bx, by]);
+            }
+        },
+        model: |a| {
+            let [width, ax, ay, bx, by] = floats::<5>(a, 4)?;
+            let out = crate::model::gpwiden::whole_cap_points(rounding(arg(a, 0)?), [(ax, ay), (bx, by)],
+                width, arg(a, 3)?, arg::<i64>(a, 2)? != 0, arg::<i64>(a, 1)? != 0);
+            let Some(out) = out else { return one(-1); };
+            let len = i64::try_from(out.len()).ok()?;
+            Some(std::iter::once(len).chain(out.iter().flat_map(|p| [i64::from(p.type_byte()), canon(p.x), canon(p.y)])).collect())
+        },
+    },
+    Mirror {
         name: "gp.wide-join",
         lean: WIDE,
         domain: Domain::Sampled("8,000 joins on quarter-pixel points and band offsets, all join styles, compound and plain bands, degenerate segments, U-turns and both rounding modes, plus exact theorem inputs"),

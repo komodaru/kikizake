@@ -129,9 +129,9 @@ pub fn pattern(pen: &Pen) -> Option<&[f32]> {
 
 /// a segment's unit gradient and its normal
 #[derive(Clone, Copy, Debug)]
-struct Seg {
-    g: P,
-    n: P,
+pub(crate) struct Seg {
+    pub(crate) g: P,
+    pub(crate) n: P,
 }
 
 /// how the widener's joins treat a turn's inner side (GpPathWidener's compound switch)
@@ -168,28 +168,29 @@ fn line(p: P) -> Out {
     Out { p, kind: Kind::Line, inner: false }
 }
 
-impl Widener {
-    fn seg(&self, p: P, q: P) -> Seg {
-        let r = self.r;
-        let (dx, dy) = (r.sub(q.0, p.0), r.sub(q.1, p.1));
-        let l = sqrt32(r, r.add(r.mul(dy, dy), r.mul(dx, dx)));
-        let g = (r.div(dx, l), r.div(dy, l));
-        Seg { g, n: (g.1, -g.0) }
+/// A widened edge's normalized direction and clockwise normal.
+pub(crate) fn segment(r: Round, p: P, q: P) -> Seg {
+    let (dx, dy) = (r.sub(q.0, p.0), r.sub(q.1, p.1));
+    let l = sqrt32(r, r.add(r.mul(dy, dy), r.mul(dx, dx)));
+    let g = (r.div(dx, l), r.div(dy, l));
+    Seg { g, n: (g.1, -g.0) }
+}
+
+/// Whether MiterClipped falls back to bevel for the squared miter limit.
+pub(crate) fn miter_limit_exceeded(r: Round, g0: P, g1: P, limit: f32) -> bool {
+    let c = r.sub(r.mul(g0.0, g1.1), r.mul(g1.0, g0.1));
+    if c.abs() <= EPS {
+        return true;
     }
+    let d2 = r.add(sq(r, r.sub(g0.1, g1.1)), sq(r, r.sub(g0.0, g1.0)));
+    r.sub(d2, r.mul(r.mul(c, c), limit)) > 0.0
+}
+
+impl Widener {
     /// P offset by w along n
     fn off(&self, w: f32, n: P, p: P) -> P {
         let r = self.r;
         (r.add(r.mul(w, n.0), p.0), r.add(r.mul(w, n.1), p.1))
-    }
-    /// exceeded(g0, g1) of MiterClipped
-    fn exceeded(&self, g0: P, g1: P) -> bool {
-        let r = self.r;
-        let c = r.sub(r.mul(g0.0, g1.1), r.mul(g1.0, g0.1));
-        if c.abs() <= EPS {
-            return true;
-        }
-        let d2 = r.add(sq(r, r.sub(g0.1, g1.1)), sq(r, r.sub(g0.0, g1.0)));
-        r.sub(d2, r.mul(r.mul(c, c), self.lim)) > 0.0
     }
     /// getMiterBevelJoin: the left and right side's points at vertex p, each with whether it is
     /// the inner side keeping its two bevel points (0x40, geometry.md 21g)
@@ -254,7 +255,7 @@ impl Widener {
         match self.join {
             Join::Miter => lines(self.kernel(p, s0, s1, true)),
             Join::Bevel => lines(self.kernel(p, s0, s1, false)),
-            Join::MiterClipped => lines(self.kernel(p, s0, s1, !self.exceeded(s0.g, s1.g))),
+            Join::MiterClipped => lines(self.kernel(p, s0, s1, !miter_limit_exceeded(self.r, s0.g, s1.g, self.lim))),
             Join::Round => {
                 let [l, rt] = self.round_join(p, s0, s1);
                 (l, rt)
@@ -416,14 +417,14 @@ impl Widener {
         hit(clause::GP_PEN_WIDE_BAND);
         let r = self.r;
         let k = p.len();
-        let segs: Vec<Seg> = p.windows(2).map(|q| self.seg(q[0], q[1])).collect();
+        let segs: Vec<Seg> = p.windows(2).map(|q| segment(self.r, q[0], q[1])).collect();
         let e = r.mul(self.w, -0.5);
         let (first, last) = (segs[0], segs[k - 2]);
         // (the wrap-around gradient, last point to first: within the kernel's degenerate test
         // of the first one, its normal offsets the start, geometry.md 21h)
         let start_n = match k >= 3 {
             true => {
-                let gw = self.seg(p[k - 1], p[0]);
+                let gw = segment(self.r, p[k - 1], p[0]);
                 let tiny = |g: P| g.0.abs() < EPS && g.1.abs() < EPS;
                 let near = r.add(sq(r, r.sub(gw.g.0, first.g.0)), sq(r, r.sub(gw.g.1, first.g.1))) < f32::from_bits(0x3727_c5ac);
                 if tiny(gw.g) || tiny(first.g) || near {
@@ -531,7 +532,7 @@ impl Widener {
     /// from the right side to the left at the start and back at the end (geometry.md 18d)
     fn whole_cap(&self, p: &[P], cap: Cap, start: bool) -> Option<Vec<Out>> {
         let k = p.len();
-        let (at, s) = if start { (p[0], self.seg(p[0], p[1])) } else { (p[k - 1], self.seg(p[k - 2], p[k - 1])) };
+        let (at, s) = if start { (p[0], segment(self.r, p[0], p[1])) } else { (p[k - 1], segment(self.r, p[k - 2], p[k - 1])) };
         let (a, b) = (self.off(self.wr, s.n, at), self.off(self.wl, s.n, at));
         let mut f = match cap {
             Cap::Triangle if start => vec![line(a), line(self.tip(at, s.g, true)), line(b)],
@@ -550,7 +551,7 @@ impl Widener {
     fn closed(&self, p: &[P]) -> [Vec<Out>; 2] {
         hit(clause::GP_PEN_WIDE_BAND);
         let k = p.len();
-        let segs: Vec<Seg> = (0..k).map(|i| self.seg(p[i], p[(i + 1) % k])).collect();
+        let segs: Vec<Seg> = (0..k).map(|i| segment(self.r, p[i], p[(i + 1) % k])).collect();
         let (mut left, mut right) = (Vec::new(), Vec::new());
         for i in 0..k {
             let (l, rt) = self.join(p[i], segs[(i + k - 1) % k], segs[i]);
@@ -670,6 +671,19 @@ fn widen_with(r: Round, path: &Path, pen: &Pen, m: &Matrix, flatness: f32, mode:
     Ok(Ok(Path::of(path.fill, out)))
 }
 
+/// The detached whole-width end cap emitted for compound bands.
+pub(crate) fn whole_cap_points(r: Round, pts: [P; 2], width: f32, cap: i64, start: bool,
+    double_round: bool) -> Option<Vec<Point>> {
+    let wl = r.mul(width, 0.5);
+    let wd = Widener {
+        r, w: width, wl, wr: r.sub(wl, width), lim: 1.0, join: Join::Miter,
+        mode: Mode::Plain, double_round,
+    };
+    wd.whole_cap(&pts, Cap::line(cap), start).map(|points| {
+        points.into_iter().map(|o| Point { x: o.p.0, y: o.p.1, kind: o.kind, close: false, inner: o.inner }).collect()
+    })
+}
+
 /// A vertex's actual join points and types for the Lean widening mirror.
 pub(crate) fn join_points(r: Round, [prev, p, next]: [P; 3], (wl, wr): (f32, f32), miter: f32, style: i64, compound: bool) -> [Vec<Point>; 2] {
     let wd = Widener {
@@ -677,7 +691,7 @@ pub(crate) fn join_points(r: Round, [prev, p, next]: [P; 3], (wl, wr): (f32, f32
         mode: if compound { Mode::Compound } else { Mode::Plain },
         double_round: false,
     };
-    let (left, right) = wd.join(p, wd.seg(prev, p), wd.seg(p, next));
+    let (left, right) = wd.join(p, segment(r, prev, p), segment(r, p, next));
     [left, right].map(|side| {
         side.into_iter().map(|o| Point { x: o.p.0, y: o.p.1, kind: o.kind, close: false, inner: o.inner }).collect()
     })
