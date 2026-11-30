@@ -497,6 +497,35 @@ proptest! {
         prop_assert_eq!(ts.len(), n - 2);
     }
 
+    /// Moving a thin ellipse far along its short axis changes the subdivisions.
+    /// Transposing the translated ellipse preserves them, up to the sweep order.
+    #[test]
+    fn centered_ellipse_tessellation_transposes(
+        major_exponent in 42..=47,
+        minor_exponent in 31..=37,
+        offset_exponent in 2..=4,
+        tolerance_units in 2..=128,
+        negative_offset in proptest::bool::ANY,
+    ) {
+        use kikizake::model::d2dtess::tessellate;
+        use std::collections::BTreeSet;
+
+        let major = 2.0f32.powi(major_exponent);
+        let minor = 2.0f32.powi(minor_exponent);
+        let offset = major * 2.0f32.powi(offset_exponent) * if negative_offset { -1.0 } else { 1.0 };
+        let tolerance = major * tolerance_units as f32 / 512.0;
+        let origin = tessellate(&Geom::Ell([0.0, 0.0, major, minor]), tolerance).unwrap();
+        let wide = tessellate(&Geom::Ell([0.0, offset, major, minor]), tolerance).unwrap();
+        let tall = tessellate(&Geom::Ell([offset, 0.0, minor, major]), tolerance).unwrap();
+
+        prop_assert!(wide.len() > origin.len());
+        prop_assert_eq!(wide.len(), tall.len());
+        let bits = |v: f32| if v == 0.0 { 0 } else { v.to_bits() };
+        let wide_vertices: BTreeSet<_> = wide.into_iter().flatten().map(|(x, y)| (bits(x), bits(y))).collect();
+        let transposed_vertices: BTreeSet<_> = tall.into_iter().flatten().map(|(x, y)| (bits(y), bits(x))).collect();
+        prop_assert_eq!(wide_vertices, transposed_vertices);
+    }
+
     /// Tessellate of any polygons on a small grid, crossing or touching themselves and each
     /// other, by either fill mode: every triangle turns the same way, and the triangles cover
     /// the filled region exactly once: a sample point off every line is in as many triangles
