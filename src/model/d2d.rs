@@ -2762,12 +2762,18 @@ impl D2d {
                         // single-precision determinant for each new vertex.
                         let (_, _, local) = shape(&g);
                         let mode = CurveClip::GeometryFill;
-                        let local = strip_clip(
-                            strip_clip(local, 1, lo(r[1], r[3]), hi(r[1], r[3]), mode),
-                            0, lo(r[0], r[2]), hi(r[0], r[2]), mode,
-                        );
+                        let y_cut = strip_clip(local, 1, lo(r[1], r[3]), hi(r[1], r[3]), mode);
+                        let failed_y_cut = curve_points(&y_cut).any(|(x, y)| !x.is_finite() || !y.is_finite());
+                        let local = strip_clip(y_cut, 0, lo(r[0], r[2]), hi(r[0], r[2]), mode);
                         let device: Vec<_> = local.iter().map(|f| f.transformed(&m)).collect();
                         let (polygons, surface) = if curve_points(&local).any(|(x, y)| !x.is_finite() || !y.is_finite()) {
+                            let copies = failed_mask_copies(&device, tg.h as f32);
+                            let has_extent = copies || failed_mask_has_surface(&device);
+                            // A failed Y strip or an unmixed local Y coordinate can
+                            // leave no contour from which to allocate the backing rectangle.
+                            if !has_extent && (failed_y_cut || m[2] == 0.0 || m[3] == 0.0) {
+                                return layer_push(tg, Some(vec![0; tg.px.len()]), o, [0.0; 4]);
+                            }
                             // Keep the device-space clipping path for a failed local cut.
                             let quad = quad.map(|(x, y)| (f64::from(x), f64::from(y)));
                             let polygons: Vec<_> = polys(&figs, &mask_transform).iter()
@@ -2776,8 +2782,11 @@ impl D2d {
                                 [f64::INFINITY, f64::INFINITY, f64::NEG_INFINITY, f64::NEG_INFINITY],
                                 |b, &(x, y)| [b[0].min(x), b[1].min(y), b[2].max(x), b[3].max(y)],
                             );
-                            if failed_mask_copies(&device, tg.h as f32) {
+                            if copies {
                                 return layer_push(tg, None, o, surface);
+                            }
+                            if !has_extent {
+                                return layer_push(tg, Some(vec![0; tg.px.len()]), o, surface);
                             }
                             (polygons, surface)
                         } else {
@@ -3924,6 +3933,24 @@ fn failed_mask_copies(figures: &[Fig], height: f32) -> bool {
         }
     }
     left && right
+}
+
+/// A failed strip retains an extent with three distinct finite points or an infinite corner.
+fn failed_mask_has_surface(figures: &[Fig]) -> bool {
+    figures.iter().any(|figure| {
+        let mut finite = [None; 2];
+        for (x, y) in curve_points(std::slice::from_ref(figure)) {
+            if x.is_infinite() && y.is_infinite() {
+                return true;
+            }
+            let point = Some((x, y));
+            if x.is_finite() && y.is_finite() && !finite.contains(&point) {
+                let Some(slot) = finite.iter_mut().find(|seen| seen.is_none()) else { return true; };
+                *slot = point;
+            }
+        }
+        false
+    })
 }
 
 fn lost_layer_scanline(corners: [P; 4], height: f32) -> bool {

@@ -1383,6 +1383,32 @@ d2xform {identity}
 end");
         }
     }
+    let interrupted_triangle = "d2path 0 alt m -1.2e19 -1.2e19 1e18 3.25 -1.2e19 1e30 z\n";
+    let single_axis_cut = "d2path 0 alt m -5.125 -8e18 1e20 3.25 -5.125 1.2e19 z\n";
+    for (name, geometry, transform, bounds, clip, opacity) in [
+        ("broken-triangle", interrupted_triangle, identity, "-1.9e19 -4e18 1.2e19 4e19", "", "0.625"),
+        ("broken-triangle-scaled", interrupted_triangle, "1e-18 0 0 1e-18 4.125 3.375", "-1.9e19 -4e18 1.2e19 4e19", outer, "0.625"),
+        ("axis-intercepts", single_axis_cut, identity, "-1e30 -1.9e19 5.125 1e20", "", "0.625"),
+        ("mixed-intercepts", "d2path 0 alt m -1e26 -6e23 8e18 -3e23 6e18 1e21 -1e26 1e21 z\n", shear, "-1e18 -6e23 1e19 2e21", "", "0"),
+        ("finite-triangle", "d2path 0 alt m -8e18 -1.2e19 4e19 3.25 -8e18 1e18 z\n", "1e-18 0 0 1e-18 4.125 3.375", "-4e19 -1e30 1.2e19 8e18", "", "0.625"),
+        ("mixed-x-cut", "d2path 0 wind m -6e28 -2e20 4e28 7.25 -3e28 3e22 z\n", "1 0.25 -0.375 1 3.125 4.375", "-8e28 -4e20 2.5e28 4e22", "", "0.625"),
+    ] {
+        for phase in ["open", "popped"] {
+            let finish = match (phase, clip.is_empty()) {
+                ("open", _) => "",
+                (_, true) => "d2poplayer\n",
+                (_, false) => "d2poplayer\nd2unclip\n",
+            };
+            writeln!(s, "case layer-incomplete-{name}-{phase}
+d2target 8 8
+d2clear 19 55 87 201
+{geometry}{clip}d2xform {transform}
+d2layer {bounds} {opacity} 0
+d2xform {identity}
+{full_fill}{finish}d2read
+end");
+        }
+    }
     for (name, background, opacity, mask, fill) in [
         ("opacity", "0 0 0 0", "0.8980392156862745", "", "152 152 152 255"),
         ("background", "152 152 152 255", "1", "", "0 0 0 26"),
