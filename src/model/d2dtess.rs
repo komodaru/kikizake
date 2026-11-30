@@ -397,8 +397,8 @@ fn workspace(figs: &[Fig], tol: f32, ext: f64, ws: &Workspace) -> Res<Vec<Vec<Pt
 
 fn axis_aligned(g: &Geom) -> bool {
     match g {
-        Geom::Xf(source, m) => m[1] == 0.0 && m[2] == 0.0 && axis_aligned(source),
-        _ => true,
+        Geom::Xf(source, [_, xy, yx, _, _, _]) => *xy == 0.0 && *yx == 0.0 && axis_aligned(source),
+        Geom::Rect(_) | Geom::Ell(_) | Geom::RRect(_) | Geom::Path { .. } => true,
     }
 }
 
@@ -493,24 +493,34 @@ fn intersection_point(
     heads: &[Chain],
     peak_contours: &[Option<usize>],
 ) -> Res<(f64, f64)> {
-    let &(mut k, _, _, mut o) = pair.iter()
-        .min_by(|a, b| tail_order(&lines[a.0], &lines[b.0])).ok_or_else(bad)?;
+    let mut incoming = None;
+    for &entry in pair {
+        let line = lines.get(entry.0).ok_or_else(bad)?;
+        if incoming.is_none_or(|(_, other)| tail_order(line, other).is_lt()) {
+            incoming = Some((entry, line));
+        }
+    }
+    let ((mut k, _, _, mut o), _) = incoming.ok_or_else(bad)?;
     if let ([_, _], [tl, tr], [hl, hr]) = (pair, tails, heads)
         && tr.usable && !hl.usable
     {
         let left = edges.get(tl.edge).ok_or_else(bad)?;
         let right = edges.get(tr.edge).ok_or_else(bad)?;
-        if left.line == k && right.line == o && right.a == Q::int(lines[o].s)
+        let left_line = lines.get(k).ok_or_else(bad)?;
+        let right_line = lines.get(o).ok_or_else(bad)?;
+        if left.line == k && right.line == o && right.a == Q::int(right_line.s)
             && sweep(right.a, left.a) == Ordering::Less
         {
-            let right_exchange = !tl.usable && hr.usable && edges[hr.edge].line == k;
+            let right_exchange = !tl.usable && hr.usable && edges.get(hr.edge).ok_or_else(bad)?.line == k;
+            let same_peak_contour = peak_contours.get(k).copied().flatten()
+                .is_some_and(|contour| peak_contours.get(o) == Some(&Some(contour)));
             // When two bands merge, the right span can supply the crossing if
             // it contains the entire left span in sweep order. Both spans
             // must begin at peaks of the same contour and be on their first pieces.
             let merge = tl.usable && !tl.left && tr.left && !hr.usable
-                && left.a == Q::int(lines[k].s)
-                && peak_contours[k].is_some() && peak_contours[k] == peak_contours[o]
-                && sweep(Q::int(lines[o].e), Q::int(lines[k].e)) != Ordering::Less;
+                && left.a == Q::int(left_line.s)
+                && same_peak_contour
+                && sweep(Q::int(right_line.e), Q::int(left_line.e)) != Ordering::Less;
             if right_exchange || merge {
                 std::mem::swap(&mut k, &mut o);
             }
@@ -545,16 +555,17 @@ fn scan_in(wind: bool, figs: &[Vec<(i128, i128)>]) -> Res<Scan> {
     }).filter(|f| f.len() > 1).collect();
     let mut peak_contours = Vec::new();
     for (contour, f) in figs.iter().enumerate() {
-        let n = f.len();
         let first = lines.len();
         let mut heads_at = HashMap::new();
-        for i in 0..n {
-            let (p, q) = (f[i], f[(i + 1) % n]);
+        let next = f.iter().skip(1).chain(f.first());
+        for (&p, &q) in f.iter().zip(next) {
             let (s, e, dir) = if sweep(Q::int(p), Q::int(q)) == Ordering::Less { (p, q, 1) } else { (q, p, -1) };
             lines.push(Line { s, e, dir, tag: 0 });
-            *heads_at.entry(s).or_insert(0) += 1;
+            let heads = heads_at.entry(s).or_insert(0_usize);
+            *heads = heads.saturating_add(1);
         }
-        peak_contours.extend(lines[first..].iter().map(|line| (heads_at[&line.s] > 1).then_some(contour)));
+        let added = lines.get(first..).ok_or_else(bad)?;
+        peak_contours.extend(added.iter().map(|line| heads_at.get(&line.s).filter(|&&n| n > 1).map(|_| contour)));
     }
     let (mut on, inner) = cuts(&lines);
     // A crossing gets one f64 copy during its sweep event, when its incoming
@@ -626,7 +637,7 @@ fn scan_in(wind: bool, figs: &[Vec<(i128, i128)>]) -> Res<Scan> {
             at.insert(v, point);
             point
         } else {
-            at[&v]
+            *at.get(&v).ok_or_else(bad)?
         };
         // 1. the tails, left to right, each adds the vertex
         for &t in &ut {

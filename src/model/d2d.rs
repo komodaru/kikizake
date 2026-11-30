@@ -3106,7 +3106,9 @@ impl D2d {
                     return Err(Fail::Bad);
                 }
                 hit(clause::D2D_TARGET);
-                self.t = Some(Target::new(w as usize, h as usize));
+                let w = usize::try_from(w).ok().ok_or(Fail::Bad)?;
+                let h = usize::try_from(h).ok().ok_or(Fail::Bad)?;
+                self.t = Some(Target::new(w, h));
                 out.push("target 00000000".into());
                 return Ok(());
             }
@@ -3165,7 +3167,8 @@ impl D2d {
                 if !(0..=12).contains(&k) {
                     return Err(Fail::Bad);
                 }
-                let end = at + 1 + 5 * k as usize;
+                let stop_count = usize::try_from(k).ok().ok_or(Fail::Bad)?;
+                let end = at + 1 + 5 * stop_count;
                 let (opacity, brush) = if len == end {
                     (1.0, None)
                 } else if !lin && len == end.wrapping_add(7) {
@@ -3176,7 +3179,7 @@ impl D2d {
                     return Err(Fail::Bad);
                 };
                 let mut stops = Vec::new();
-                for i in 0..k as usize {
+                for i in 0..stop_count {
                     let c = color(at + 2 + 5 * i)?;
                     stops.push(Stop { pos: f(op, at + 1 + 5 * i)?, c: c.map(|v| v as f32 / 255.0) });
                 }
@@ -3832,8 +3835,10 @@ fn wide_rectangle_polygons(points: &[(f64, f64)], target_width: usize) -> Option
         return None;
     }
     // The surviving vertical edge determines the winding of the replacement.
+    let x_key = |x: f32| if x == 0.0 { 0 } else { x.to_bits() };
+    let near_key = x_key(near);
     let downward = corners.iter().zip(corners.iter().cycle().skip(1)).any(|(a, z)| {
-        a.0 == near && z.0 == near && a.1 < z.1
+        x_key(a.0) == near_key && x_key(z.0) == near_key && a.1 < z.1
     });
     let top_overflow = t > 0.0 && (far * t).is_infinite();
     let (x, t, b) = (f64::from(near), f64::from(t), f64::from(b));
@@ -3969,17 +3974,19 @@ fn diagonal_band_polys(tg: &Target, figs: &[Fig], frame: Frame) -> Option<Vec<Ve
     }
     let far = |(x, y): P| {
         y.abs() >= 2.0 * FIXED_SCAN_LIMIT
-            && x.abs() == y.abs()
+            && x.abs().to_bits() == y.abs().to_bits()
             && (x * y).abs() < f32::MAX * 0.5
     };
     let mut offsets = Vec::with_capacity(2);
     let mut slope = None;
     let spacing = if frame == Frame::Antialiased { 2 } else { 16 };
-    let max_x = tg.w as i64 * 16 - spacing;
-    let max_y = tg.h as i64 * 16 - spacing;
-    for (i, &(x, y)) in points.iter().enumerate() {
-        let before = points[(i + points.len() - 1) % points.len()];
-        let after = points[(i + 1) % points.len()];
+    let width = i64::try_from(tg.w).ok()?.checked_mul(16)?;
+    let height = i64::try_from(tg.h).ok()?.checked_mul(16)?;
+    let max_x = width.checked_sub(spacing)?;
+    let max_y = height.checked_sub(spacing)?;
+    let before = points.last().into_iter().chain(&points);
+    let after = points.iter().skip(1).chain(points.first());
+    for ((&before, &(x, y)), &after) in before.zip(&points).zip(after) {
         if far((x, y)) {
             if far(after) && y.is_sign_negative() != after.1.is_sign_negative() {
                 return None;
@@ -3993,9 +4000,10 @@ fn diagonal_band_polys(tg: &Target, figs: &[Fig], frame: Frame) -> Option<Vec<Ve
             return None;
         }
         let positive = if before.1 > 0.0 { before } else { after };
-        let sign = if positive.0 > 0.0 { 1 } else { -1 };
-        let offset = frame.snap(f64::from(x)) - sign * frame.snap(f64::from(y));
-        let visible_offsets = if sign == 1 { -max_y..=max_x } else { 0..=max_x + max_y };
+        let sign: i64 = if positive.0 > 0.0 { 1 } else { -1 };
+        let snapped_y = sign.checked_mul(frame.snap(f64::from(y)))?;
+        let offset = frame.snap(f64::from(x)).checked_sub(snapped_y)?;
+        let visible_offsets = if sign == 1 { max_y.checked_neg()?..=max_x } else { 0..=max_x.checked_add(max_y)? };
         if offset.rem_euclid(spacing) == 0 && visible_offsets.contains(&offset)
             || slope.is_some_and(|s| s != sign)
         {
@@ -4005,9 +4013,9 @@ fn diagonal_band_polys(tg: &Target, figs: &[Fig], frame: Frame) -> Option<Vec<Ve
         offsets.push(offset);
     }
     let [a, b] = offsets[..] else { return None };
-    let rise = 16 * (tg.h as i64 + 1);
-    let run = slope? * rise;
-    Some(vec![vec![(a, 0), (b, 0), (b + run, rise), (a + run, rise)]])
+    let rise = height.checked_add(16)?;
+    let run = slope?.checked_mul(rise)?;
+    Some(vec![vec![(a, 0), (b, 0), (b.checked_add(run)?, rise), (a.checked_add(run)?, rise)]])
 }
 
 /// figures with cubics, in device space, in fixed point: the cubics cut up by WPF's Bezier32

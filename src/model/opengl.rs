@@ -1669,13 +1669,13 @@ fn wgl_metric(value: f32) -> String {
     let mut v = f64::from(value);
     if value.is_finite() && value != 0.0 {
         let bits = value.to_bits();
-        let exponent = i32::from(((bits >> 23) & 0xff) as u8);
+        let exponent = ((bits >> 23) & 0xff).cast_signed();
         let significand = (bits & 0x7f_ffff) | if exponent == 0 { 0 } else { 1 << 23 };
-        let binary_power = exponent.max(1) - 150 + significand.trailing_zeros() as i32;
-        let decimal_places = 8 - v.abs().log10().floor() as i32;
+        let binary_power = exponent.max(1).saturating_sub(150).saturating_add(significand.trailing_zeros().cast_signed());
+        let decimal_places = 8_i32.saturating_sub(v.abs().log10().floor() as i32);
         // Scaling by a decimal power gives a half integer when the reduced
         // denominator is exactly two. A negative power also divides by five.
-        let decimal_half = binary_power + decimal_places == -1 && (decimal_places >= 0
+        let decimal_half = binary_power.checked_add(decimal_places) == Some(-1) && (decimal_places >= 0
             || 5u32.checked_pow(decimal_places.unsigned_abs()).is_some_and(|divisor| significand % divisor == 0));
         if decimal_half {
             v = v.abs().next_up().copysign(v);
@@ -1702,7 +1702,7 @@ fn wgl_outline(code: u16, wide: bool, format: i32) -> Res<(String, Vec<list::Lin
         let (metrics, lines) = wgl_outline_byte(byte, true, format)?;
         // A wide alias reuses the byte glyph's geometry and numeric metrics.
         let metrics = metrics.split_whitespace()
-            .map(|value| value.parse::<f32>().map(wgl_metric).map_err(|_| Fail::Bad))
+            .map(|value| value.parse::<f32>().ok().map(wgl_metric).ok_or(Fail::Bad))
             .collect::<Res<Vec<_>>>()?.join(" ");
         return Ok((metrics, lines));
     }
@@ -1749,7 +1749,7 @@ pub(crate) fn wgl_outline_code(first: u32, offset: u32, wide: bool) -> u16 {
 /// Last list name in a nonempty font batch supported by the runner.
 pub(crate) fn wgl_font_last_name(base: u32, count: i32) -> Option<u32> {
     if base == 0 || !(1..=64).contains(&count) { return None; }
-    base.checked_add((count - 1).cast_unsigned())
+    base.checked_add(count.checked_sub(1)?.cast_unsigned())
 }
 
 pub(crate) fn wgl_font_generation_supported(base: u32, count: i32) -> bool {
