@@ -2695,9 +2695,19 @@ impl D2d {
                             if m.iter().any(|v| !v.is_finite()) {
                                 return layer_push(tg, Some(vec![0; tg.px.len()]), o, [0.0; 4]);
                             }
+                            let [l, t, r, b] = bounds(&g, Some(&m))?;
+                            let surface = [l, t, r, b].map(f64::from);
+                            // Two finite products can overflow when subtracted.
+                            let max_product = l.abs().max(r.abs()) * t.abs().max(b.abs());
+                            if max_product > f32::MAX * 0.5
+                                && let Some((_, figures, local)) = g.lines()
+                                && finite_mask_copies(&polys(&figures, &mul(&local, &m)), tg.h as f32)
+                            {
+                                return layer_push(tg, None, o, surface);
+                            }
                             let (wind, ps) = fixed_polys(tg, &g, Frame::Antialiased, CurveClip::StrokeOrLayer)?;
                             let inside = samples16(tg, &ps, wind);
-                            return layer_push(tg, Some(inside), o, bounds(&g, Some(&m))?.map(f64::from));
+                            return layer_push(tg, Some(inside), o, surface);
                         }
                         // An isolated infinity is clamped before cutting a geometric mask.
                         let r = r.map(|v| v.clamp(f32::MIN, f32::MAX));

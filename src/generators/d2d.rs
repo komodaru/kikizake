@@ -1410,13 +1410,17 @@ end");
         }
     }
     let wide_mask = "d2path 0 alt m -1e21 -1e21 1e21 -1e21 1e21 1e21 -1e21 1e21 z";
-    for (name, mask, transform) in [
-        ("both-signs", wide_mask, shear),
-        ("scaled", wide_mask, "0.01 0 0 0.01 0 0"),
-        ("nan-with-hole", "d2path 0 alt m -1e21 -1e21 1e21 1e21 1e21 2e21 -1e21 1e21 z m 2.125 2.125 5.25 2.125 5.25 5.25 2.125 5.25 z", identity),
-        ("left-only", "d2path 0 alt m -1e21 -1e21 5.25 -1e21 5.25 1e21 -1e21 1e21 z", identity),
-        ("partial-height", "d2path 0 alt m -1e21 -1e21 1e21 -1e21 1e21 2.25 -1e21 2.25 z", "1 0 -0.125 1 0.125 -0.75"),
-        ("split-intervals", "d2path 0 alt m -1e21 -1e21 1e21 -1e21 1e21 2.25 -1e21 2.25 z m -1e21 4.75 1e21 4.75 1e21 1e21 -1e21 1e21 z", "1 0 -0.125 1 0.125 -0.75"),
+    let holed_mask = "d2path 0 alt m -1e21 -1e21 1e21 1e21 1e21 2e21 -1e21 1e21 z m 2.125 2.125 5.25 2.125 5.25 5.25 2.125 5.25 z";
+    let oversized = "-3e21 -3e21 3e21 3e21";
+    for (name, mask, transform, bounds) in [
+        ("both-signs", wide_mask, shear, oversized),
+        ("scaled", wide_mask, "0.01 0 0 0.01 0 0", oversized),
+        ("nan-with-hole", holed_mask, identity, oversized),
+        ("left-only", "d2path 0 alt m -1e21 -1e21 5.25 -1e21 5.25 1e21 -1e21 1e21 z", identity, oversized),
+        ("partial-height", "d2path 0 alt m -1e21 -1e21 1e21 -1e21 1e21 2.25 -1e21 2.25 z", "1 0 -0.125 1 0.125 -0.75", oversized),
+        ("split-intervals", "d2path 0 alt m -1e21 -1e21 1e21 -1e21 1e21 2.25 -1e21 2.25 z m -1e21 4.75 1e21 4.75 1e21 1e21 -1e21 1e21 z", "1 0 -0.125 1 0.125 -0.75", oversized),
+        ("infinite-span", wide_mask, shear, "0xff800000 -3e21 0x7f800000 3e21"),
+        ("max-span", holed_mask, identity, "-3e21 0xff7fffff 3e21 0x7f7fffff"),
     ] {
         for (phase, opacity, paint, finish) in [
             ("open", "0.625", full_fill, ""),
@@ -1428,7 +1432,7 @@ d2target 8 8
 d2clear 19 55 87 201
 {mask}
 d2xform {transform}
-d2layer -3e21 -3e21 3e21 3e21 {opacity} 0
+d2layer {bounds} {opacity} 0
 d2xform {identity}
 {paint}{finish}d2read
 end");
