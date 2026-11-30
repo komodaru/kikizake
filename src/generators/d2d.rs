@@ -1695,6 +1695,28 @@ d2read
 end");
         }
     }
+    for (name, fill, figures) in [
+        ("point-contact", "wind", "m 0 0 1 4 4 1 z m 0 0 -1 -4 -4 -1 z m 0 0 -1 4 -4 1 z m 0 0 1 -4 4 -1 z"),
+        ("point-contact-reordered", "wind", "m 0 0 1 -4 4 -1 z m 0 0 1 4 4 1 z m 0 0 -1 -4 -4 -1 z m 0 0 -1 4 -4 1 z"),
+        ("edge-contact", "wind", "m 0 0 0 4 4 0 z m 0 0 0 -4 -4 0 z m 0 0 0 4 -4 0 z m 0 0 0 -4 4 0 z"),
+        ("overlap-alternate", "alt", "m 0 0 4 0 -1 4 z m 0 0 1 4 -4 0 z m 0 0 -4 0 1 -4 z m 0 0 -1 -4 4 0 z"),
+    ] {
+        writeln!(s, "case shared-vertex-{name}
+d2path 0 {fill} {figures}
+d2outline 0
+d2tess 0
+end");
+    }
+    for (name, op, a, b) in [
+        ("edge-intersection", "intersect", "m 0 0 0 4 4 0 z m 0 0 0 -4 -4 0 z", "m 0 0 0 4 -4 0 z m 0 0 0 -4 4 0 z"),
+        ("overlap-xor", "xor", "m 0 0 -1 4 4 0 z m 0 0 1 -4 -4 0 z", "m 0 0 1 4 -4 0 z m 0 0 -1 -4 4 0 z"),
+    ] {
+        writeln!(s, "case shared-vertex-{name}
+d2path 0 wind {a}
+d2path 1 wind {b}
+d2combine 0 1 {op}
+end");
+    }
     s
 }
 
