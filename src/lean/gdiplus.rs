@@ -645,10 +645,48 @@ fn widen_args(fill: i64, align: i64, a: &[i64], dash: Option<DashArgs<'_>>) -> O
     Some((Path::of(fill, points), pen, matrix, f32_arg(*flatness)?))
 }
 
+// The GDI+ recordings pair nearest with x86 and downward with x64.
+fn widening_context(d: i64) -> crate::model::ModelContext {
+    crate::model::ModelContext::recorded(if d == 0 { 32 } else { 64 }, "")
+}
+
+fn invalid_join_widen_inputs(each: &mut dyn FnMut(&[i64])) {
+    let bits = |v: f32| i64::from(v.to_bits());
+    let a = [0, 0, 0];
+    let b = [bits(4.0), 0, 1];
+    let c = [bits(4.0), bits(4.0), 1];
+    let near_a = [bits(0.000_000_1), 0, 1];
+    let paths = [
+        &[a, [0, 0, 129]][..],
+        &[a, b],
+        &[a, b, b],
+        &[a, near_a, b],
+        &[a, b, c],
+        &[a, [b[0], b[1], 129]],
+        &[a, b, c, [0, 0, 129]],
+        &[a, b, a, b, [c[0], c[1], 129]],
+    ];
+    for d in 0..=1 {
+        for width in [0.5, 2.0] {
+            for join in [-1, 4, i64::from(i32::MAX)] {
+                let mut input = vec![d, bits(width), bits(4.0), join, 0, 0, bits(0.25),
+                    bits(1.0), 0, 0, bits(1.0), 0, 0, 0];
+                let header = input.len();
+                for path in paths {
+                    input.extend(path.iter().flatten());
+                    each(&input);
+                    input.truncate(header);
+                }
+            }
+        }
+    }
+}
+
 fn widen_point_stream(d: i64, fill: i64, align: i64, a: &[i64], dash: Option<DashArgs<'_>>) -> Option<Vec<i64>> {
     use crate::model::gpwiden::{widen, Widened};
     let (path, pen, matrix, flatness) = widen_args(fill, align, a, dash)?;
-    Some(match widen(rounding(d), &path, &pen, &matrix, flatness).ok()? {
+    let widened = widening_context(d).evaluate(|| widen(rounding(d), &path, &pen, &matrix, flatness));
+    Some(match widened.ok()? {
         Ok(path) => std::iter::once(0).chain(path.pts.into_iter().flat_map(|p| [i64::from(p.type_byte()), canon(p.x), canon(p.y)])).collect(),
         Err(Widened::NoInverse) => vec![-1],
         Err(Widened::Failed) => vec![-2],
@@ -1539,7 +1577,7 @@ pub static MIRRORS: &[Mirror] = &[
     Mirror {
         name: "gp.wide-centered",
         lean: WIDE_ROUTE,
-        domain: Domain::Sampled("3,000 solid centered paths with open and closed figures, lines and cubics, ordinary and compound caps, thin and thick widths and diverse affine matrices, plus exact theorem inputs"),
+        domain: Domain::Sampled("3,000 solid centered paths with open and closed figures, lines and cubics, ordinary and compound caps, thin and thick widths and diverse affine matrices, plus 96 invalid-join cases and exact theorem inputs"),
         inputs: |each| {
             let bits = |v| i64::from((f32::from(i16::try_from(v).unwrap_or(0)) / 4.0).to_bits());
             let line = [0, 0, 0, bits(16), 0, 1];
@@ -1552,6 +1590,7 @@ pub static MIRRORS: &[Mirror] = &[
                 a.extend(line);
                 each(&a);
             }
+            invalid_join_widen_inputs(each);
             let mut rng = crate::rng::Sample64::new(0x71de_c301);
             let matrices = [[4, 0, 0, 4], [0, 4, -4, 0], [2, 0, 0, 8], [4, 2, 1, 4],
                 [-4, 0, 0, 2], [4, 8, 2, 4], [1, 0, 0, 4], [4, -2, 2, 4]];
@@ -1620,14 +1659,22 @@ pub static MIRRORS: &[Mirror] = &[
     Mirror {
         name: "gp.wide-dashed",
         lean: WIDE_ROUTE,
-        domain: Domain::Sampled("2,000 centered paths with preset and custom dashes, solid fallbacks, signed offsets, ordinary and compound caps, open and closed lines and cubics, diverse affine matrices and both rounding modes, plus exact theorem inputs"),
-        inputs: dashed_widen_inputs,
+        domain: Domain::Sampled("2,000 centered paths with preset and custom dashes, solid fallbacks, signed offsets, ordinary and compound caps, open and closed lines and cubics, diverse affine matrices and both rounding modes, plus 96 preset-dash invalid-join cases and exact theorem inputs"),
+        inputs: |each| {
+            dashed_widen_inputs(each);
+            invalid_join_widen_inputs(&mut |a| {
+                let Some((&d, rest)) = a.split_first() else { return };
+                let mut input = vec![d, 1, 0, 0, 0];
+                input.extend_from_slice(rest);
+                each(&input);
+            });
+        },
         model: |a| dashed_widen_point_stream(a, 0, 0),
     },
     Mirror {
         name: "gp.wide-coverage",
         lean: WIDE_ROUTE,
-        domain: Domain::Sampled("wide-stroke pixel coverage for over 4,000 centered and built-in-anchor paths, solid and dashed, in both rounding modes and aliased and supersampled pixel grids"),
+        domain: Domain::Sampled("wide-stroke pixel coverage for over 4,000 centered and built-in-anchor paths, solid and dashed, in both rounding modes and aliased and supersampled pixel grids, plus 96 invalid-join cases"),
         inputs: |each| {
             let mut rng = crate::rng::Sample64::new(0x818e_aaff);
             let mut emit = |a: &[i64]| {
@@ -1636,6 +1683,12 @@ pub static MIRRORS: &[Mirror] = &[
                 each(&args);
             };
             dashed_widen_inputs(&mut emit);
+            invalid_join_widen_inputs(&mut |a| {
+                let Some((&d, rest)) = a.split_first() else { return };
+                let mut args = vec![d, 0, 0, 0, 0];
+                args.extend_from_slice(rest);
+                emit(&args);
+            });
             let mut dash_rng = crate::rng::Sample64::new(0x524f_b8ae);
             anchored_widen_inputs(&mut |a| {
                 let Some((&d, rest)) = a.split_first() else { return };
@@ -1660,7 +1713,10 @@ pub static MIRRORS: &[Mirror] = &[
             let (path, pen, matrix, _) = widen_args(*fill, 0, rest, Some(dash))?;
             let rows = if *rows == 0 { None } else { Some(u32::try_from(*rows).ok()?) };
             let size = (u32::try_from(*w).ok()?, u32::try_from(*h).ok()?);
-            Some(match crate::model::gpwiden::stroke_coverage(rounding(d), &path, &pen, &matrix, rows, size).ok()? {
+            let coverage = widening_context(d).evaluate(|| {
+                crate::model::gpwiden::stroke_coverage(rounding(d), &path, &pen, &matrix, rows, size)
+            });
+            Some(match coverage.ok()? {
                 Ok(coverage) => counts(&coverage),
                 Err(_) => vec![-2],
             })
@@ -1780,7 +1836,7 @@ pub static MIRRORS: &[Mirror] = &[
     Mirror {
         name: "gp.inset-path",
         lean: INSET_ROUTE,
-        domain: Domain::Sampled("1,200 solid inset paths with alternate or winding fills, open and closed figures, nested rectangles, closed cubics, ordinary and compound caps, both rounding modes and affine transforms, plus exact theorem inputs"),
+        domain: Domain::Sampled("1,200 solid inset paths with alternate or winding fills, open and closed figures, nested rectangles, closed cubics, ordinary and compound caps, both rounding modes and affine transforms, plus 96 invalid-join cases and exact theorem inputs"),
         inputs: |each| {
             let bits = |v| i64::from((f32::from(i16::try_from(v).unwrap_or(0)) / 4.0).to_bits());
             let rect = |out: &mut Vec<i64>, x, y, width, height, reverse| {
@@ -1804,6 +1860,12 @@ pub static MIRRORS: &[Mirror] = &[
                 each(&a);
             }
 
+            invalid_join_widen_inputs(&mut |a| {
+                let Some((&d, rest)) = a.split_first() else { return };
+                let mut input = vec![d, 0];
+                input.extend_from_slice(rest);
+                each(&input);
+            });
             let mut rng = crate::rng::Sample64::new(0x1a5e_7002);
             let matrices = [[4, 0, 0, 4], [0, 4, -4, 0], [2, 0, 0, 4], [4, 2, 1, 4],
                 [-4, 0, 0, 2], [4, 8, 2, 4]];

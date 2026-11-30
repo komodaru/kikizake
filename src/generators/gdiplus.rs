@@ -1056,5 +1056,19 @@ gpwiden 0 0 0 0.25
 gppathinfo 0
 end");
     }
+    for (name, dash, path) in [
+        ("line", "", "line 0 0 4 0"),
+        ("corner", "", "lines 3 0 0 4 0 4 4"),
+        ("repeated", "", "lines 3 0 0 4 0 4 0"),
+        ("dashed", " dash 1", "lines 3 0 0 4 0 4 4"),
+    ] {
+        writeln!(s, "case pathwiden-invalid-join-{name}
+gppen 0 0xff000000 2 join 4{dash}
+gppath 0 0
+gpadd 0 {path}
+gpwiden 0 0 - 0.25
+gppathinfo 0
+end");
+    }
     s
 }

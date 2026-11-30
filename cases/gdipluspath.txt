@@ -2871,3 +2871,31 @@ gpadd 0 line -0 -0 12 12
 gpwiden 0 0 0 0.25
 gppathinfo 0
 end
+case pathwiden-invalid-join-line
+gppen 0 0xff000000 2 join 4
+gppath 0 0
+gpadd 0 line 0 0 4 0
+gpwiden 0 0 - 0.25
+gppathinfo 0
+end
+case pathwiden-invalid-join-corner
+gppen 0 0xff000000 2 join 4
+gppath 0 0
+gpadd 0 lines 3 0 0 4 0 4 4
+gpwiden 0 0 - 0.25
+gppathinfo 0
+end
+case pathwiden-invalid-join-repeated
+gppen 0 0xff000000 2 join 4
+gppath 0 0
+gpadd 0 lines 3 0 0 4 0 4 0
+gpwiden 0 0 - 0.25
+gppathinfo 0
+end
+case pathwiden-invalid-join-dashed
+gppen 0 0xff000000 2 join 4 dash 1
+gppath 0 0
+gpadd 0 lines 3 0 0 4 0 4 4
+gpwiden 0 0 - 0.25
+gppathinfo 0
+end

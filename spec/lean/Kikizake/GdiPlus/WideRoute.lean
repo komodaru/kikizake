@@ -72,12 +72,36 @@ private def closedPoints (closed : Bool) (pts : List Pair) : List Pair :=
      | _, _ => false)
   then pts.dropLast else pts
 
-private def figureBands (d : Bool) (pen : Pen) (m : List Nat) (thin : Bool) (width : Nat)
-    (doubleRound : Bool) (sub : Subpath) : List (List Out) :=
-  let r := ops d
+private def preparedPoints (r : Ops) (m : List Nat) (thin : Bool) (sub : Subpath) : Array Pair :=
   let points := if thin then sub.points.map (pointThrough r m) else sub.points
-  let points := (closedPoints sub.closed (dedup points)).toArray
-  if points.size < 2 then [] else
+  (closedPoints sub.closed (dedup points)).toArray
+
+/-- A closed figure attempts a join with two points. An open figure needs three,
+and its unsupported join fails on x86 only. -/
+def invalidJoinFails (x86 : Bool) (style : Int) (closed : Bool) (count : Nat) : Bool :=
+  (style < 0 || style > 3) && count ≥ 2 && (closed || (x86 && count > 2))
+
+theorem supported_join_never_fails (x86 closed : Bool) (style : Int) (count : Nat)
+    (lo : 0 ≤ style) (hi : style ≤ 3) :
+    invalidJoinFails x86 style closed count = false := by
+  have hlo : ¬ style < 0 := by omega
+  have hhi : ¬ style > 3 := by omega
+  simp [invalidJoinFails, hlo, hhi]
+
+theorem invalid_join_fails_at_first_join (x86 closed : Bool) (style : Int) (count : Nat)
+    (invalid : style < 0 ∨ style > 3) :
+    invalidJoinFails x86 style closed count = true ↔
+      (closed = true ∧ count ≥ 2) ∨ (x86 = true ∧ count > 2) := by
+  have bad : (decide (style < 0) || decide (style > 3)) = true := by
+    simpa using invalid
+  cases x86 <;> cases closed <;> simp [invalidJoinFails, bad] <;> omega
+
+private def figureBands (d : Bool) (pen : Pen) (m : List Nat) (thin : Bool) (width : Nat)
+    (doubleRound : Bool) (sub : Subpath) : Except Int (List (List Out)) := do
+  let r := ops d
+  let points := preparedPoints r m thin sub
+  if points.size < 2 then return []
+  if invalidJoinFails (!d) pen.join sub.closed points.size then throw (-2)
   let halfWidth := r.mul width half
   let whole : Band := ⟨width, halfWidth, r.sub halfWidth width, pen.miter, pen.join, false⟩
   let compound := pen.compound.length ≥ 4
@@ -88,10 +112,10 @@ private def figureBands (d : Bool) (pen : Pen) (m : List Nat) (thin : Bool) (wid
     let b := { whole with left := wl, right := wr, compound := compound }
     if sub.closed then closedBand d b points
     else [openBand d b points (bandCap sub.startCap) (bandCap sub.endCap) doubleRound]
-  if sub.closed then outlines else
+  if sub.closed then return outlines
   let extra := [(sub.startCap, true), (sub.endCap, false)].filterMap fun (cap, start) =>
     if apart cap then wholeCap d whole points cap start doubleRound else none
-  outlines ++ extra
+  return outlines ++ extra
 
 /-- Flatten in device space and return the figure points to world space. -/
 def flattenedWorld (d : Bool) (m minv : List Nat) (flatness : Nat) (path : List Pt) : Option (List Pt) := do
@@ -100,18 +124,18 @@ def flattenedWorld (d : Bool) (m minv : List Nat) (flatness : Nat) (path : List 
   pure (flat.map (toPt r minv))
 
 private def outlineSubpaths (d : Bool) (pen : Pen) (m minv : List Nat) (minor minimum : Nat)
-    (doubleRound : Bool) (subs : List Subpath) : List Pt :=
+    (doubleRound : Bool) (subs : List Subpath) : Except Int (List Pt) := do
   let r := ops d
   let thin := flt (r.mul pen.width minor) minimum
   let width := if thin then minimum else pen.width
-  let outlines := subs.flatMap (figureBands d pen m thin width doubleRound)
-  outlines.flatMap fun fig => (closeFigure fig).map (resultPoint r m minv thin)
+  let outlines ← subs.mapM (figureBands d pen m thin width doubleRound)
+  return outlines.flatten.flatMap fun fig => (closeFigure fig).map (resultPoint r m minv thin)
 
 private def worldSubpaths (pen : Pen) (world : List Pt) : List Subpath :=
   (figures world).map fun f =>
     ⟨f.map (fun p => (p.x, p.y)), (f.getLast?.map (·.close)).getD false, pen.startCap, pen.endCap⟩
 
-def centeredFromWorld (d : Bool) (pen : Pen) (m minv : List Nat) (world : List Pt) : List Pt :=
+def centeredFromWorld (d : Bool) (pen : Pen) (m minv : List Nat) (world : List Pt) : Except Int (List Pt) :=
   outlineSubpaths d pen m minv (Stroke.axes d m).2 0x3f800008 false (worldSubpaths pen world)
 
 def dashPattern (dash : DashStyle) : Option (List Nat) :=
@@ -127,7 +151,7 @@ private def flatDashCap (dash : DashStyle) : Bool :=
   dash.cap != 2 && dash.cap != 3
 
 private def dashedWith (fuel : Nat) (d : Bool) (pen : Pen) (dash : DashStyle) (m minv : List Nat)
-    (world : List Pt) (inset : Bool) : Option (List Pt) := do
+    (world : List Pt) (inset : Bool) : Option (Except Int (List Pt)) := do
   let some pattern := dashPattern dash | pure (centeredFromWorld d pen m minv world)
   let r := ops d
   let (major, minor) := Stroke.axes d m
@@ -147,24 +171,30 @@ private def dashedWith (fuel : Nat) (d : Bool) (pen : Pen) (dash : DashStyle) (m
   pure (outlineSubpaths d { pen with width } m minv minor minimum inset subs)
 
 def dashedFromWorld (fuel : Nat) (d : Bool) (pen : Pen) (dash : DashStyle) (m minv : List Nat)
-    (world : List Pt) : Option (List Pt) :=
+    (world : List Pt) : Option (Except Int (List Pt)) :=
   dashedWith fuel d pen dash m minv world false
 
 /-- Closed inset dashes use a two-pixel dash unit minimum and a four-pixel outline minimum.
 The outline and offset use the doubled pen width, and round caps split into two half-width arcs. -/
 def insetDashFromWorld (fuel : Nat) (d : Bool) (pen : Pen) (dash : DashStyle) (m minv : List Nat)
-    (world : List Pt) : Option (List Pt) :=
+    (world : List Pt) : Option (Except Int (List Pt)) :=
   dashedWith fuel d pen dash m minv world true
 
-def centeredPath (d : Bool) (pen : Pen) (m minv : List Nat) (flatness : Nat) (path : List Pt) : Option (List Pt) := do
-  pure (centeredFromWorld d pen m minv (← flattenedWorld d m minv flatness path))
+def centeredPath (d : Bool) (pen : Pen) (m minv : List Nat) (flatness : Nat) (path : List Pt) :
+    Option (Except Int (List Pt)) :=
+  (flattenedWorld d m minv flatness path).map (centeredFromWorld d pen m minv)
 
-/-- The returned point stream starts with 0, or -1 when the transform has no inverse. -/
+def encodeOutline : Except Int (List Pt) → List Int
+  | .error status => [status]
+  | .ok pts => 0 :: encodePoints pts
+
+/-- The point stream starts with 0 on success, -1 for a singular transform and
+-2 when widening fails. -/
 def centeredOutline (d : Bool) (pen : Pen) (m : List Nat) (flatness : Nat) (path : List Pt) :
     Option (List Int) := do
   match inverse (ops d) m with
   | none => pure [-1]
-  | some minv => pure (0 :: encodePoints (← centeredPath d pen m minv flatness path))
+  | some minv => (centeredPath d pen m minv flatness path).map encodeOutline
 
 private def capPoints (kind : Nat) (points : List Pair) : List Pt :=
   points.zipIdx.map fun ((x, y), i) =>
@@ -214,7 +244,7 @@ private def anchorFigure (d : Bool) (pen : Pen) (unit doubled : Nat) (f : List P
     pure (kept.zipIdx.map (fun ((x, y), i) => ⟨x, y, if i == 0 then 0 else 1, false⟩), start ++ finish)
 
 /-- Built-in anchors trim open figures before solid widening, then append the
-anchor figures after all body figures. Status -2 means exactly one kept vertex. -/
+anchor figures after all body figures. A single kept vertex fails before widening. -/
 private def anchoredPath (dash : Option (Nat × DashStyle)) (d : Bool) (pen : Pen)
     (m : List Nat) (flatness : Nat) (path : List Pt) :
     Option (Except Int (List Pt)) := do
@@ -235,13 +265,11 @@ private def anchoredPath (dash : Option (Nat × DashStyle)) (d : Bool) (pen : Pe
     let anchors := edited.flatMap Prod.snd |>.map fun p =>
       let (x, y) := apply r m p.x p.y
       { p with x, y }
-    pure (.ok (body ++ anchors))
+    pure (body.map (· ++ anchors))
 
 private def anchoredWith (dash : Option (Nat × DashStyle)) (d : Bool) (pen : Pen)
     (m : List Nat) (flatness : Nat) (path : List Pt) : Option (List Int) :=
-  (anchoredPath dash d pen m flatness path).map fun
-    | .error status => [status]
-    | .ok pts => 0 :: encodePoints pts
+  (anchoredPath dash d pen m flatness path).map encodeOutline
 
 def anchoredOutline (d : Bool) (pen : Pen) (m : List Nat) (flatness : Nat) (path : List Pt) :
     Option (List Int) := anchoredWith none d pen m flatness path
@@ -257,12 +285,35 @@ def dashedOutline (fuel : Nat) (d : Bool) (pen : Pen) (dash : DashStyle) (m : Li
   | some minv =>
     let world ← flattenedWorld d m minv flatness path
     let out ← dashedFromWorld fuel d pen dash m minv world
-    pure (0 :: encodePoints out)
+    pure (encodeOutline out)
 
 theorem singular_matrix_leaves_no_outline (d : Bool) (pen : Pen) (m : List Nat)
     (flatness : Nat) (path : List Pt) (h : inverse (ops d) m = none) :
     centeredOutline d pen m flatness path = some [-1] := by
   simp [centeredOutline, h]
+
+private def invalidJoinMatrix : List Nat := [one, 0, 0, one, 0, 0]
+
+private def invalidJoinPen : Pen := ⟨0x40000000, 0x40800000, -1, 0, 0, []⟩
+
+private def invalidJoinCorner : List Pt :=
+  [⟨0, 0, 0, false⟩, ⟨0x40800000, 0, 1, false⟩, ⟨0x40800000, 0x40800000, 1, false⟩]
+
+theorem invalid_join_rejects_closed_figures (d : Bool) :
+    centeredOutline d invalidJoinPen invalidJoinMatrix 0x3e800000
+      [⟨0, 0, 0, false⟩, ⟨0x40800000, 0, 1, true⟩] = some [-2] := by
+  cases d <;> decide +kernel
+
+theorem invalid_join_open_corner_depends_on_architecture :
+    centeredOutline false invalidJoinPen invalidJoinMatrix 0x3e800000 invalidJoinCorner = some [-2] ∧
+    (centeredOutline true invalidJoinPen invalidJoinMatrix 0x3e800000 invalidJoinCorner).bind List.head? = some 0 := by
+  decide +kernel
+
+theorem repeated_vertex_can_leave_no_open_join :
+    (centeredOutline false invalidJoinPen invalidJoinMatrix 0x3e800000
+      [⟨0, 0, 0, false⟩, ⟨0x40800000, 0, 1, false⟩, ⟨0x40800000, 0, 1, false⟩]).bind List.head? =
+        some 0 := by
+  decide +kernel
 
 private def translation : List Nat := [one, 0, 0, one, 0x40400000, 0xc0000000]
 private def linePath : List Pt := [⟨0, 0, 0, false⟩, ⟨0x40800000, 0, 1, false⟩]
@@ -285,7 +336,7 @@ theorem vertical_round_anchor_preserves_positive_zero :
 theorem singular_matrix_leaves_no_anchored_outline (d : Bool) (pen : Pen) (m : List Nat)
     (flatness : Nat) (path : List Pt) (h : inverse (ops d) m = none) :
     anchoredOutline d pen m flatness path = some [-1] := by
-  simp [anchoredOutline, anchoredWith, anchoredPath, h]
+  simp [anchoredOutline, anchoredWith, anchoredPath, encodeOutline, h]
 
 theorem anchor_dashes_without_pattern_use_solid_body (fuel : Nat) (d : Bool)
     (pen : Pen) (dash : DashStyle) (m : List Nat) (flatness : Nat) (path : List Pt)
@@ -309,11 +360,12 @@ theorem closed_paths_append_no_anchors (d : Bool) (pen : Pen) (m minv : List Nat
     (hworld : flattenedWorld d m minv flatness path = some world)
     (closed : ∀ f ∈ figures world, (f.getLast?.map (·.close)).getD false = true) :
     anchoredOutline d pen m flatness path =
-      some (0 :: encodePoints (centeredFromWorld d pen m minv (figures world).flatten)) := by
+      some (encodeOutline (centeredFromWorld d pen m minv (figures world).flatten)) := by
   have noAnchors (fs : List (List Pt)) : fs.flatMap (fun _ => ([] : List Pt)) = [] := by
     induction fs <;> simp_all
   simp [anchoredOutline, anchoredWith, anchoredPath, hinv, hworld, prepare_closed_anchor_figures _ _ _ _ _ closed,
-    List.flatMap_map, noAnchors]
+    List.flatMap_map, noAnchors, Except.map]
+  cases centeredFromWorld d pen m minv (figures world).flatten <;> rfl
 
 theorem diamond_anchor_follows_the_body :
     (anchoredOutline false ⟨0x40000000, 0x40800000, 0, 19, 0, []⟩
@@ -365,8 +417,11 @@ theorem compound_caps_follow_bands :
 theorem no_pattern_matches_solid (fuel : Nat) (d : Bool) (pen : Pen) (dash : DashStyle) (m : List Nat)
     (flatness : Nat) (path : List Pt) (h : dashPattern dash = none) :
     dashedOutline fuel d pen dash m flatness path = centeredOutline d pen m flatness path := by
-  simp [dashedOutline, dashedFromWorld, dashedWith, centeredOutline, centeredPath, h, Option.pure_def,
-    Option.bind_assoc]
+  cases hw : inverse (ops d) m with
+  | none => simp [dashedOutline, centeredOutline, hw]
+  | some minv =>
+    cases hf : flattenedWorld d m minv flatness path <;>
+      simp [dashedOutline, dashedFromWorld, dashedWith, centeredOutline, centeredPath, h, hw, hf]
 
 private def dashedLine : List Pt := [⟨0, 0, 0, false⟩, ⟨0x40c00000, 0, 1, false⟩]
 
