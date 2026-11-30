@@ -3838,9 +3838,12 @@ fn wide_rectangle_polygons(points: &[(f64, f64)], target_width: usize, target_he
     let width = f64::from(u32::try_from(target_width).ok()?);
     let depth = f64::from(u32::try_from(target_height).ok()?) + 1.0;
     if (-SCAN_GUARD..=0.0).contains(&t) && b >= SCAN_GUARD / 2.0 && near > 0.0
-        && b.max(near) <= guard - 1.0 / 8.0 && (far * t).is_finite()
-        && f64::from((near - b).abs()) <= 2.0 * (width + depth)
+        && (far * t).is_finite() && f64::from((near - b).abs()) <= 2.0 * (width + depth)
     {
+        // The finite corner has to fit in the guard's last whole pixel.
+        if b.max(near) > guard - 1.0 {
+            return Some(Vec::new());
+        }
         // Setup uses the line from the lower guard corner to the finite
         // bottom. The span then advances one fixed X unit for each Y unit.
         let height = b - 1.0 / 16.0;

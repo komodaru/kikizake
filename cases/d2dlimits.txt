@@ -1358,6 +1358,50 @@ d2path 0 alt m -1.0268359039248508e+33 -1130 331386.875 -1130 331386.875 331389.
 d2fillg 0 191 71 39 255
 d2read
 end
+case fill-wide-rect-projected-last-pixel-aliased
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2fill -6.49048248777207e+32 0 524287.0 524287.0 191 71 39 255
+d2read
+end
+case fill-wide-rect-projected-last-pixel-per
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2fill -6.49048248777207e+32 0 524287.0 524287.0 191 71 39 255
+d2read
+end
+case fill-wide-rect-projected-x-past-last-pixel-aliased
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2fill -6.49048248777207e+32 0 524287.03125 524287.0 191 71 39 255
+d2read
+end
+case fill-wide-rect-projected-x-past-last-pixel-per
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2fill -6.49048248777207e+32 0 524287.03125 524287.0 191 71 39 255
+d2read
+end
+case fill-wide-rect-projected-y-past-last-pixel-aliased
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2path 0 alt m 6.49048248777207e+32 0 524286.03125 0 524286.03125 524287.03125 6.49048248777207e+32 524287.03125 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-rect-projected-y-past-last-pixel-per
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2path 0 alt m 6.49048248777207e+32 0 524286.03125 0 524286.03125 524287.03125 6.49048248777207e+32 524287.03125 z
+d2fillg 0 191 71 39 255
+d2read
+end
 case combine-open-centered-mixed-axes
 d2ell 0 0 0 3 5
 d2xf 1 0 8796093022208 -4398046511104 4398046511104 -2199023255552.0 0 0
