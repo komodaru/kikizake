@@ -3819,11 +3819,12 @@ fn wide_rectangle_polygons(points: &[(f64, f64)], target_width: usize) -> Option
         let rectangle = corners.map(|(x, y)| (f64::from(x.clamp(l, r)), f64::from(y.clamp(t, b))));
         return Some(vec![rectangle.to_vec()]);
     }
-    if t < -SCAN_GUARD || b <= 0.0 || b > SCAN_GUARD / 2.0 {
+    if t < -SCAN_GUARD || b <= 0.0 || b > SCAN_GUARD {
         return None;
     }
     let (far, near) = if l.abs() > r.abs() { (l, r) } else { (r, l) };
-    if near.abs() > SCAN_GUARD || !(far * b).is_infinite() {
+    // The diagonal can reach the target even if its vertical edge lies past the guard.
+    if near.abs() > FIXED_SCAN_LIMIT || !(far * b).is_infinite() {
         return None;
     }
     // The surviving vertical edge determines the winding of the replacement.
