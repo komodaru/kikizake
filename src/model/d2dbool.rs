@@ -8,7 +8,7 @@
 use std::cmp::Ordering;
 use std::collections::HashMap;
 
-use super::d2d::{bounds_all, flatten_t, shape, Fig, Geom, Seg};
+use super::d2d::{bounds_all, curve_points, flatten_t, shape, Fig, Geom, Seg};
 use super::d2dtess::{cuts, head_direction_order, head_order, output_coordinate, pair_point, snap_workspace, sweep, tail_direction_order, workspace_point, Line, Pt, Q, Workspace, I};
 use super::{Fail, Res};
 use crate::spec::{clause, hit, open};
@@ -470,24 +470,34 @@ fn shared_projection(gs: &[&Geom], lines: &[Line]) -> Option<SharedProjection> {
 
 /// The filled contours of Outline or CombineWithGeometry, with fill mode ALTERNATE.
 pub fn outline(gs: &[&Geom], op: Op, tol: f32) -> Res<Vec<Fig>> {
-    Ok(outline_figures(gs, op, tol, false)?.into_iter().map(|(_, fig)| fig).collect())
+    let figures = outline_figures(gs, op, tol, false)?.ok_or_else(bad)?;
+    Ok(figures.into_iter().map(|(_, fig)| fig).collect())
 }
 
-pub(crate) fn outline_with_hollow(gs: &[&Geom], op: Op, tol: f32) -> Res<Vec<(bool, Fig)>> {
+/// The figures sent to the sink, or `None` for D2DERR_BAD_NUMBER.
+pub(crate) fn outline_with_hollow(gs: &[&Geom], op: Op, tol: f32) -> Res<Option<Vec<(bool, Fig)>>> {
     outline_figures(gs, op, tol, true)
 }
 
-fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Vec<(bool, Fig)>> {
+fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Option<Vec<(bool, Fig)>>> {
     let tol = if tol > 0.0 { tol.max(f32::from_bits(0x358637bd)) } else { 0.25 };
     let mut ext = 0f64;
     let mut merged: Option<[f32; 4]> = None;
+    let mut inputs = Vec::with_capacity(gs.len());
     for g in gs {
+        let (wind, _, figs) = shape(g);
+        if g.nan_corner_radius() || curve_points(&figs).any(|(x, y)| !x.is_finite() || !y.is_finite()) {
+            hit(clause::D2D_OUTLINE);
+            return Ok(None);
+        }
+        inputs.push((wind, figs));
         let b = bounds_all(g, None)?;
         if b[2] < b[0] || b[3] < b[1] {
             continue;
         }
         if !b.iter().all(|v| v.is_finite()) {
-            return Err(bad());
+            hit(clause::D2D_OUTLINE);
+            return Ok(None);
         }
         if b[2] >= b[0] && b[3] >= b[1] {
             merged = Some(match merged {
@@ -506,8 +516,7 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Vec
     let mut lines: Vec<Line> = Vec::new();
     let mut parts: Vec<Option<(Part, bool)>> = Vec::new();
     let mut winds = Vec::new();
-    for (tag, g) in gs.iter().enumerate() {
-        let (wind, _, figs) = shape(g);
+    for (tag, (g, (wind, figs))) in gs.iter().zip(inputs).enumerate() {
         winds.push(wind);
         let input = g.path_figures().unwrap_or_default();
         for (index, f) in figs.iter().enumerate() {
@@ -969,5 +978,5 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Vec
         (None, Some(_)) => Ordering::Greater,
         (None, None) => Ordering::Equal,
     }));
-    Ok(figs.into_iter().map(|(_, _, fig)| fig).collect())
+    Ok(Some(figs.into_iter().map(|(_, _, fig)| fig).collect()))
 }

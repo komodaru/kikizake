@@ -217,6 +217,14 @@ impl Geom {
         }
     }
 
+    pub(super) fn nan_corner_radius(&self) -> bool {
+        match self {
+            Geom::RRect([.., rx, ry]) => rx.is_nan() || ry.is_nan(),
+            Geom::Xf(g, _) => g.nan_corner_radius(),
+            Geom::Rect(_) | Geom::Ell(_) | Geom::Path { .. } => false,
+        }
+    }
+
     fn rejects_nonfinite_fill(&self) -> bool {
         match self {
             Geom::Rect(coords) | Geom::Ell(coords) => coords.iter().any(|v| !v.is_finite()),
@@ -2488,8 +2496,13 @@ impl D2d {
                             super::d2dbool::outline_with_hollow(&[&g, b], mode, tol)?
                         }
                     };
-                    let body = sink_figures(false, false, figs.iter().map(|(hollow, fig)| (*hollow, fig)));
-                    out.push(format!("{}{} hr 00000000", &t[0][2..], body));
+                    let name = &t[0][2..];
+                    if let Some(figs) = figs {
+                        let body = sink_figures(false, false, figs.iter().map(|(hollow, fig)| (*hollow, fig)));
+                        out.push(format!("{name}{body} hr 00000000"));
+                    } else {
+                        out.push(format!("{name} hr 88990011"));
+                    }
                     return Ok(true);
                 }
                 let Some(simp) = simp else { return Err(Fail::Unmodeled(open::D2D_SIMP)) };
@@ -3791,10 +3804,13 @@ fn fixed_polys(tg: &Target, g: &Geom, frame: Frame, mode: CurveClip) -> Res<(boo
 }
 
 pub(super) fn curve_points(figs: &[Fig]) -> impl Iterator<Item = P> + Clone + '_ {
-    figs.iter().flat_map(|f| std::iter::once(f.start).chain(f.segs.iter().flat_map(|s| match *s {
-        Seg::L(p) => vec![p],
-        Seg::C(a, b, c) => vec![a, b, c],
-    })))
+    figs.iter().flat_map(|f| {
+        let segments = f.segs.iter().flat_map(|s| match *s {
+            Seg::L(p) => [Some(p), None, None],
+            Seg::C(a, b, c) => [Some(a), Some(b), Some(c)],
+        });
+        std::iter::once(f.start).chain(segments.flatten())
+    })
 }
 
 /// At this magnitude a far control point's f32 spacing spans the scan limit.

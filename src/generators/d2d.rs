@@ -1169,8 +1169,13 @@ end");
             fill(&format!("target-xf-{i}-{name}"), &format!("d2ell 0 3 3 2 2\nd2xform {m}"));
         }
     }
-    let mut tess_number = |name: &str, geometry: &str| {
+    let mut geometry_number = |name: &str, geometry: &str| {
         writeln!(s, "case tess-number-{name}\n{geometry}\nd2tess 0\nend");
+        writeln!(s, "case outline-number-{name}\n{geometry}\nd2outline 0\nd2rect 1 1 1 5 5");
+        for op in ["union", "intersect", "xor", "exclude"] {
+            writeln!(s, "d2combine 0 1 {op}\nd2combine 1 0 {op}");
+        }
+        writeln!(s, "d2outline 1\nend");
     };
     for (name, bad) in nonfinite {
         for (shape, fields) in [
@@ -1181,7 +1186,7 @@ end");
             for i in 0..fields.len() {
                 let mut values = fields.to_vec();
                 values[i] = bad;
-                tess_number(&format!("{shape}-{name}-{i}"), &format!("d2{shape} 0 {}", values.join(" ")));
+                geometry_number(&format!("{shape}-{name}-{i}"), &format!("d2{shape} 0 {}", values.join(" ")));
             }
         }
         let good = "m 4 4 6 4 5 6 z";
@@ -1192,14 +1197,14 @@ end");
             ("last", format!("{good} {bad_path}")),
             ("hollow", format!("h 1 1 2 1 {bad} 2 1 2 z {good}")),
         ] {
-            tess_number(&format!("path-{name}-{order}"), &format!("d2path 0 alt {figures}"));
+            geometry_number(&format!("path-{name}-{order}"), &format!("d2path 0 alt {figures}"));
         }
         for i in 0..6 {
             let mut matrix = ["1", "0", "0", "1", "0", "0"];
             matrix[i] = bad;
             let xf = format!("d2xf 0 0 {}", matrix.join(" "));
-            tess_number(&format!("xf-path-{name}-{i}"), &format!("d2path 0 alt {good}\n{xf}"));
-            tess_number(&format!("xf-ell-{name}-{i}"), &format!("d2ell 0 3 3 2 1\n{xf}"));
+            geometry_number(&format!("xf-path-{name}-{i}"), &format!("d2path 0 alt {good}\n{xf}"));
+            geometry_number(&format!("xf-ell-{name}-{i}"), &format!("d2ell 0 3 3 2 1\n{xf}"));
         }
     }
     for (name, geometry) in [
@@ -1216,7 +1221,7 @@ end");
         ("path-shear-with-infinity", "d2path 0 alt m 0 0 2 0 0x7f800000 5 z\nd2xf 0 0 1 1 0 1 0 0"),
         ("path-nan-with-infinity", "d2path 0 alt m 4 4 0x7fc00000 2 0x7f800000 0 z"),
     ] {
-        tess_number(name, geometry);
+        geometry_number(name, geometry);
     }
     for (suffix, dy) in [("", "0.5"), ("quarter-", "0.25"), ("three-quarters-", "0.75")] {
         for aa in ["aliased", "per"] {
