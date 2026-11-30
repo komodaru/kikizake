@@ -3875,8 +3875,8 @@ fn wide_rectangle_clip(points: &[(f64, f64)], target_width: usize, target_height
         }
         RectangleClip::Contours(polygons)
     };
-    if upper_left && near >= 0.0 && exceeds_guard {
-        if t >= last {
+    if upper_left && exceeds_guard {
+        if t >= last || near < -last {
             return Some(RectangleClip::Contours(Vec::new()));
         }
         let mut draw_lower = false;
@@ -3884,16 +3884,22 @@ fn wide_rectangle_clip(points: &[(f64, f64)], target_width: usize, target_height
             // Intersect the vertical edges with the horizontal guard.
             // Both products round before the subtraction in the numerator.
             let numerator = |x: f32| x * (last - t) - x * (last - b);
+            let near_at_guard = numerator(near) / (b - t);
+            if near_at_guard < -last {
+                return Some(RectangleClip::Contours(Vec::new()));
+            }
+            // An edge inside the guard can cancel other contours even
+            // when this rectangle is entirely left of the target.
             if numerator(far).is_infinite() {
                 return Some(RectangleClip::CancelFill);
             }
+            if near < 0.0 {
+                return Some(RectangleClip::Contours(Vec::new()));
+            }
             draw_lower = (far * last).is_finite();
-            if !draw_lower {
-                let near_at_guard = numerator(near) / (b - t);
-                if near_at_guard <= last {
-                    let start = f64::from(((near_at_guard - last) * 8.0).ceil() / 16.0);
-                    return Some(projected_contours(start, depth));
-                }
+            if !draw_lower && near_at_guard <= last {
+                let start = f64::from(((near_at_guard - last) * 8.0).ceil() / 16.0);
+                return Some(projected_contours(start, depth));
             }
         }
         let top = upper_band_top.min(depth);
