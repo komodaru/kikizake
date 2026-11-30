@@ -254,12 +254,15 @@ fn models_match_windows() {
                     assert_eq!(lines.get(i.wrapping_sub(1)).map(String::as_str), Some("end 00000000"));
                     &lines[i + 1..]
                 };
-                let falling_sample = |name| pixels(&format!("fill-wide-diagonal-band-falling-sample-{name}-aliased"));
-                let lower = falling_sample("lower-edge");
-                assert_eq!(lower, falling_sample("reversed-winding"), "{s}-{arch}");
-                assert_eq!(lower, falling_sample("rounded"), "{s}-{arch}");
+                let falling_sample = |name, aa| pixels(&format!("fill-wide-diagonal-band-falling-sample-{name}-{aa}"));
+                for aa in ["aliased", "per"] {
+                    let lower = falling_sample("lower-edge", aa);
+                    assert_eq!(lower, falling_sample("reversed-winding", aa), "{s}-{arch} {aa}");
+                    assert_eq!(lower, falling_sample("rounded", aa), "{s}-{arch} {aa}");
+                }
+                assert_ne!(falling_sample("lower-edge", "per"), falling_sample("one-eighth-shift", "per"), "{s}-{arch}");
                 for (name, lit) in [("lower-edge", 5), ("upper-edge", 0)] {
-                    let white = falling_sample(name).iter().flat_map(|row| row.as_bytes().chunks_exact(8))
+                    let white = falling_sample(name, "aliased").iter().flat_map(|row| row.as_bytes().chunks_exact(8))
                         .filter(|&pixel| pixel == b"ffffffff").count();
                     assert_eq!(white, lit, "{s}-{arch} {name}");
                 }

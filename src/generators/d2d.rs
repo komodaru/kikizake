@@ -2939,6 +2939,12 @@ end");
         ("falling-sample-rounded", "aliased", "8 8", "19 55 87 201", "d2rrect 0 -4e18 -0.25 4e18 0.25 4e18 0.25", "d2xform -1 1 0 1 3.25 1.953125", "0 255 255 255 255"),
         ("falling-sample-translated-ellipse", "aliased", "9 13", "19 55 87 201", "d2ell 0 -1.7934348 3.6611466 4503599627370496 1.0230217", "d2xf 1 0 -1 1 0 -1 10.125 -4.483601", "1 255 255 255 255"),
         ("falling-sample-rounded-narrow-target", "aliased", "1 5", "19 55 87 201", "d2rrect 0 -4503599627370496 0.8458766 4503599627370496 3.8022418 4503599627370496 1.4781827", "d2xf 1 0 -1 1 0 -1 -0.875 5.617389", "1 255 255 255 255"),
+        ("falling-sample-lower-edge", "per", "8 8", "19 55 87 201", "d2ell 0 0 0 4e18 0.25", "d2xf 1 0 -1 1 0 1 3.25 1.953125", "1 255 255 255 255"),
+        ("falling-sample-upper-edge", "per", "8 8", "19 55 87 201", "d2ell 0 0 0 4e18 0.25", "d2xform -1 1 0 1 3.25 1.453125", "0 255 255 255 255"),
+        ("falling-sample-one-eighth-shift", "per", "8 8", "19 55 87 201", "d2ell 0 0 0 4e18 0.25", "d2xf 1 0 -1 1 0 1 3.25 2.078125", "1 255 255 255 255"),
+        ("falling-sample-reversed-winding", "per", "8 8", "19 55 87 201", "d2ell 0 0 0 4e18 0.25", "d2xf 1 0 -1 1 0 -1 3.25 1.953125", "1 255 255 255 255"),
+        ("falling-sample-rounded", "per", "8 8", "19 55 87 201", "d2rrect 0 -4e18 -0.25 4e18 0.25 4e18 0.25", "d2xform -1 1 0 1 3.25 1.953125", "0 255 255 255 255"),
+        ("falling-sample-translucent-narrow", "per", "2 11", "19 55 87 201", "d2ell 0 1.5195336 -1.5520183 4503599627370496 0.47500965", "d2xf 1 0 -1 1 0 1 0.4375 1.676329", "1 249 211 85 177"),
     ] {
         writeln!(s, "case fill-wide-diagonal-band-{name}-{aa}
 d2target {target}
