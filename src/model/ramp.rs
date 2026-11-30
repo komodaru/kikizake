@@ -470,6 +470,10 @@ struct View {
 type Plane = (u32, fn(&Cv) -> f32);
 const PLANES: [Plane; 4] = [(LEFT, |c| c.x), (RIGHT, |c| c.w - c.x), (BOTTOM, |c| c.y), (TOP, |c| c.w - c.y)];
 
+fn project_y(scaled_y: f32, height: f32) -> f32 {
+    (scaled_y + height).clamp(0.0, height)
+}
+
 impl View {
     fn code(&self, t: &Tl) -> u32 {
         [(t.sx < 0.0, LEFT), (t.sx >= self.w, RIGHT), (t.sy < 0.0, TOP), (t.sy >= self.h, BOTTOM)].iter().filter(|p| p.0).fold(0, |a, p| a | p.1)
@@ -494,7 +498,7 @@ impl View {
         let sy = match c.flags & (TOP | BOTTOM) {
             TOP => 0.0,
             BOTTOM => self.h,
-            _ => (((c.y * -self.h) * iw) + self.h).clamp(0.0, self.h),
+            _ => project_y((c.y * -self.h) * iw, self.h),
         };
         Tl { sx, sy, sz: iw * c.z, rhw: iw, c: c.tl.c }
     }
@@ -590,4 +594,16 @@ pub fn clip(v: [Tl; 3], w: f32, h: f32) -> Vec<[Tl; 3]> {
         }
     }
     fan
+}
+
+#[cfg(kani)]
+#[kani::proof]
+fn projected_ramp_rows_use_a_binary_grid() {
+    let height = f32::from(1 + u16::from(kani::any::<u8>()));
+    let scaled = f32::from_bits(kani::any());
+    kani::assume(!scaled.is_nan());
+    let y = project_y(scaled, height);
+    let grid = f64::from(y) * 16_777_216.0;
+    let tz = d3dim::trunc(y * 16_777_216.0).unwrap();
+    assert_eq!(grid, tz as f64);
 }
