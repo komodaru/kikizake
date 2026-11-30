@@ -2790,9 +2790,13 @@ impl D2d {
                             }
                             (polygons, surface)
                         } else {
-                            let polygons = device.iter().map(|f| curve_points(std::slice::from_ref(f))
+                            let polygons: Vec<Vec<_>> = device.iter().map(|f| curve_points(std::slice::from_ref(f))
                                 .map(|(x, y)| (f64::from(x), f64::from(y))).collect()).collect();
-                            (polygons, figure_bounds(&device, |p| p).map(f64::from))
+                            let surface = figure_bounds(&device, |p| p).map(f64::from);
+                            if finite_mask_copies(&polygons, tg.h as f32) {
+                                return layer_push(tg, None, o, surface);
+                            }
+                            (polygons, surface)
                         };
                         let cut: Vec<_> = polygons.into_iter()
                             .filter_map(|p| {
@@ -3910,6 +3914,21 @@ fn scan_intercepts(points: impl Iterator<Item = P> + Clone, height: f32) -> impl
 
 fn negative_scan_overflow(points: impl Iterator<Item = P> + Clone, height: f32) -> bool {
     scan_intercepts(points, height).any(|v| v.is_infinite() && v.is_sign_negative())
+}
+
+/// A finite straight contour can still overflow the scan setup on more than one edge.
+fn finite_mask_copies(polygons: &[Vec<(f64, f64)>], height: f32) -> bool {
+    polygons.iter().flatten().all(|(x, y)| x.is_finite() && y.is_finite())
+        && polygons.iter().any(|polygon| {
+            let points = polygon.iter().map(|&(x, y)| (x as f32, y as f32));
+            let mut negative = false;
+            let mut other = false;
+            for intercept in scan_intercepts(points, height) {
+                negative |= intercept == f32::NEG_INFINITY;
+                other |= intercept == f32::INFINITY || intercept.is_nan();
+            }
+            negative && other
+        })
 }
 
 /// A failed cut can still copy when the left edge reaches infinity and the right edge is finite.
