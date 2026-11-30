@@ -2768,6 +2768,24 @@ end");
             }
         }
     }
+    for exponent in [125, 126, 127] {
+        let radius = f32::from_bits((127 + exponent) << 23);
+        for (transform, matrix) in [
+            ("identity", identity), ("double", "2 0 0 2 0 0"), ("turn", "0 2 -4 0 0 0"),
+        ] {
+            for (shape, sx) in [("across", -radius), ("offset", radius)] {
+                for ext in ["clamp", "wrap", "mirror"] {
+                    writeln!(s, "case linear-mapping-length-{exponent}-{transform}-{shape}-{ext}
+d2target 4 4
+d2clear 17 55 97 201
+d2xform {matrix}
+d2grad -16 -16 16 16 lin 22 {ext} {sx} -{radius} {radius} {radius} 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+end");
+                }
+            }
+        }
+    }
     let opacity = 71.5f64 / 215.0;
     writeln!(s, "case radial-brush-solid-opacity-rounding
 d2target 1 1

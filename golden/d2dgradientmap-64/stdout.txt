@@ -12096,6 +12096,438 @@ px 0 4 4 32
 5f8c65f95f8c65f95f8c65f95f8c65f9
 5f8c65f95f8c65f95f8c65f95f8c65f9
 5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-mapping-length-125-identity-across-clamp
+target 00000000
+end 00000000
+px 0 4 4 32
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+case linear-mapping-length-125-identity-across-wrap
+target 00000000
+end 00000000
+px 0 4 4 32
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+case linear-mapping-length-125-identity-across-mirror
+target 00000000
+end 00000000
+px 0 4 4 32
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+case linear-mapping-length-125-identity-offset-clamp
+target 00000000
+end 00000000
+px 0 4 4 32
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+case linear-mapping-length-125-identity-offset-wrap
+target 00000000
+end 00000000
+px 0 4 4 32
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+case linear-mapping-length-125-identity-offset-mirror
+target 00000000
+end 00000000
+px 0 4 4 32
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+case linear-mapping-length-125-double-across-clamp
+target 00000000
+end 00000000
+px 0 4 4 32
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+case linear-mapping-length-125-double-across-wrap
+target 00000000
+end 00000000
+px 0 4 4 32
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+case linear-mapping-length-125-double-across-mirror
+target 00000000
+end 00000000
+px 0 4 4 32
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+case linear-mapping-length-125-double-offset-clamp
+target 00000000
+end 00000000
+px 0 4 4 32
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+case linear-mapping-length-125-double-offset-wrap
+target 00000000
+end 00000000
+px 0 4 4 32
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+case linear-mapping-length-125-double-offset-mirror
+target 00000000
+end 00000000
+px 0 4 4 32
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+case linear-mapping-length-125-turn-across-clamp
+target 00000000
+end 00000000
+px 0 4 4 32
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+case linear-mapping-length-125-turn-across-wrap
+target 00000000
+end 00000000
+px 0 4 4 32
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+case linear-mapping-length-125-turn-across-mirror
+target 00000000
+end 00000000
+px 0 4 4 32
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+case linear-mapping-length-125-turn-offset-clamp
+target 00000000
+end 00000000
+px 0 4 4 32
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+case linear-mapping-length-125-turn-offset-wrap
+target 00000000
+end 00000000
+px 0 4 4 32
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+case linear-mapping-length-125-turn-offset-mirror
+target 00000000
+end 00000000
+px 0 4 4 32
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+case linear-mapping-length-126-identity-across-clamp
+target 00000000
+end 00000000
+px 0 4 4 32
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+case linear-mapping-length-126-identity-across-wrap
+target 00000000
+end 00000000
+px 0 4 4 32
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+case linear-mapping-length-126-identity-across-mirror
+target 00000000
+end 00000000
+px 0 4 4 32
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+case linear-mapping-length-126-identity-offset-clamp
+target 00000000
+end 00000000
+px 0 4 4 32
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+case linear-mapping-length-126-identity-offset-wrap
+target 00000000
+end 00000000
+px 0 4 4 32
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+case linear-mapping-length-126-identity-offset-mirror
+target 00000000
+end 00000000
+px 0 4 4 32
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+case linear-mapping-length-126-double-across-clamp
+target 00000000
+end 00000000
+px 0 4 4 32
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+case linear-mapping-length-126-double-across-wrap
+target 00000000
+end 00000000
+px 0 4 4 32
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+case linear-mapping-length-126-double-across-mirror
+target 00000000
+end 00000000
+px 0 4 4 32
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+case linear-mapping-length-126-double-offset-clamp
+target 00000000
+end 00000000
+px 0 4 4 32
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+case linear-mapping-length-126-double-offset-wrap
+target 00000000
+end 00000000
+px 0 4 4 32
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+case linear-mapping-length-126-double-offset-mirror
+target 00000000
+end 00000000
+px 0 4 4 32
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+case linear-mapping-length-126-turn-across-clamp
+target 00000000
+end 00000000
+px 0 4 4 32
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+case linear-mapping-length-126-turn-across-wrap
+target 00000000
+end 00000000
+px 0 4 4 32
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+case linear-mapping-length-126-turn-across-mirror
+target 00000000
+end 00000000
+px 0 4 4 32
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+381e46ec381e46ec381e46ec381e46ec
+case linear-mapping-length-126-turn-offset-clamp
+target 00000000
+end 00000000
+px 0 4 4 32
+683f4af3683f4af3683f4af3683f4af3
+683f4af3683f4af3683f4af3683f4af3
+683f4af3683f4af3683f4af3683f4af3
+683f4af3683f4af3683f4af3683f4af3
+case linear-mapping-length-126-turn-offset-wrap
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-mapping-length-126-turn-offset-mirror
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-mapping-length-127-identity-across-clamp
+target 00000000
+end 00000000
+px 0 4 4 32
+683f4af3683f4af3683f4af3683f4af3
+683f4af3683f4af3683f4af3683f4af3
+683f4af3683f4af3683f4af3683f4af3
+683f4af3683f4af3683f4af3683f4af3
+case linear-mapping-length-127-identity-across-wrap
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-mapping-length-127-identity-across-mirror
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-mapping-length-127-identity-offset-clamp
+target 00000000
+end 00000000
+px 0 4 4 32
+683f4af3683f4af3683f4af3683f4af3
+683f4af3683f4af3683f4af3683f4af3
+683f4af3683f4af3683f4af3683f4af3
+683f4af3683f4af3683f4af3683f4af3
+case linear-mapping-length-127-identity-offset-wrap
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-mapping-length-127-identity-offset-mirror
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-mapping-length-127-double-across-clamp
+target 00000000
+end 00000000
+px 0 4 4 32
+683f4af3683f4af3683f4af3683f4af3
+683f4af3683f4af3683f4af3683f4af3
+683f4af3683f4af3683f4af3683f4af3
+683f4af3683f4af3683f4af3683f4af3
+case linear-mapping-length-127-double-across-wrap
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-mapping-length-127-double-across-mirror
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-mapping-length-127-double-offset-clamp
+target 00000000
+end 00000000
+px 0 4 4 32
+683f4af3683f4af3683f4af3683f4af3
+683f4af3683f4af3683f4af3683f4af3
+683f4af3683f4af3683f4af3683f4af3
+683f4af3683f4af3683f4af3683f4af3
+case linear-mapping-length-127-double-offset-wrap
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-mapping-length-127-double-offset-mirror
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-mapping-length-127-turn-across-clamp
+target 00000000
+end 00000000
+px 0 4 4 32
+683f4af3683f4af3683f4af3683f4af3
+683f4af3683f4af3683f4af3683f4af3
+683f4af3683f4af3683f4af3683f4af3
+683f4af3683f4af3683f4af3683f4af3
+case linear-mapping-length-127-turn-across-wrap
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-mapping-length-127-turn-across-mirror
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-mapping-length-127-turn-offset-clamp
+target 00000000
+end 00000000
+px 0 4 4 32
+683f4af3683f4af3683f4af3683f4af3
+683f4af3683f4af3683f4af3683f4af3
+683f4af3683f4af3683f4af3683f4af3
+683f4af3683f4af3683f4af3683f4af3
+case linear-mapping-length-127-turn-offset-wrap
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-mapping-length-127-turn-offset-mirror
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
 case radial-brush-solid-opacity-rounding
 target 00000000
 end 00000000
