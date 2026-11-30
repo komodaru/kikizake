@@ -3810,7 +3810,7 @@ enum RectangleClip {
 
 /// A single rectangular contour can acquire a diagonal edge when the
 /// product of its far horizontal coordinate and its bottom overflows.
-fn wide_rectangle_clip(points: &[(f64, f64)], target_width: usize, target_height: usize) -> Option<RectangleClip> {
+fn wide_rectangle_clip(points: &[(f64, f64)], target_width: usize, target_height: usize, frame: Frame) -> Option<RectangleClip> {
     let &[a, b, c, d] = points else { return None };
     let corners = [a, b, c, d].map(|(x, y)| (x as f32, y as f32));
     let [l, t, r, b] = corner_bounds(corners);
@@ -3842,12 +3842,17 @@ fn wide_rectangle_clip(points: &[(f64, f64)], target_width: usize, target_height
     let guard = RECTANGLE_DIAGONAL_GUARD;
     let width = f64::from(u32::try_from(target_width).ok()?);
     let depth = f64::from(u32::try_from(target_height).ok()?) + 1.0;
-    if (-SCAN_GUARD..=0.0).contains(&t) && b >= SCAN_GUARD / 2.0 && near > 0.0
-        && (far * t).is_finite() && f64::from((near - b).abs()) <= 2.0 * (width + depth)
+    let last = guard - 1.0;
+    let exceeds_guard = b.max(near) > last;
+    let top_overflow = (far * t).is_infinite();
+    let upper_left = t > 0.0 && far < 0.0 && !top_overflow;
+    let can_project = t >= -SCAN_GUARD && (t > 0.0 || !top_overflow)
+        && (!exceeds_guard || !upper_left);
+    if can_project && b >= SCAN_GUARD / 2.0 && near > 0.0
+        && f64::from((near - b).abs()) <= 2.0 * (width + depth)
     {
         // The finite corner has to fit in the guard's last whole pixel.
-        let last = guard - 1.0;
-        if b.max(near) > last {
+        if exceeds_guard {
             let failed_edge = b > last && (far < 0.0 || near <= last);
             return Some(if failed_edge { RectangleClip::CancelFill }
                 else { RectangleClip::Contours(Vec::new()) });
@@ -3857,13 +3862,30 @@ fn wide_rectangle_clip(points: &[(f64, f64)], target_width: usize, target_height
         let height = b - 1.0 / 16.0;
         let slope = (near + guard) / (height + guard);
         let start = f64::from(((near - slope * height) * 16.0).floor() / 16.0);
-        let x = f64::from(near);
-        let depth = depth.min(f64::from(height)).min(x - start);
-        let mut polygon = vec![(start, 0.0), (x, 0.0), (x, depth), (start + depth, depth)];
-        if !downward {
-            polygon.reverse();
+        // At an integral intercept the projected edge hits pixel centers.
+        // Keep the measured fallback until the alias tie is resolved.
+        if t <= 0.0 || frame != Frame::Aliased || start.fract() != 0.0 {
+            let x = f64::from(near);
+            let depth = depth.min(f64::from(height)).min(x - start);
+            // A negative far edge with a finite upper product fills the left
+            // side above the top of the original rectangle.
+            let top = if upper_left { f64::from(t).min(depth) } else { 0.0 };
+            let at_top = start + top;
+            let mut polygons = Vec::new();
+            if top < depth {
+                polygons.push(vec![(at_top, top), (x, top), (x, depth), (start + depth, depth)]);
+            }
+            if top > 0.0 {
+                let left = start.min(0.0) - 1.0;
+                polygons.push(vec![(left, top), (at_top, top), (start, 0.0), (left, 0.0)]);
+            }
+            if !downward {
+                for polygon in &mut polygons {
+                    polygon.reverse();
+                }
+            }
+            return Some(RectangleClip::Contours(polygons));
         }
-        return Some(RectangleClip::Contours(vec![polygon]));
     }
     // The larger measured range still uses the lower diagonal when a top
     // above the target has a finite product.
@@ -3872,7 +3894,7 @@ fn wide_rectangle_clip(points: &[(f64, f64)], target_width: usize, target_height
     {
         return None;
     }
-    let top_overflow = t > 0.0 && (far * t).is_infinite();
+    let top_overflow = t > 0.0 && top_overflow;
     let (x, t, b) = (f64::from(near), f64::from(t), f64::from(b));
     let height = if x < b { b - 1.0 / 16.0 } else { b };
     if t > height {
@@ -3927,7 +3949,7 @@ fn fixed_polys(tg: &Target, g: &Geom, frame: Frame, mode: CurveClip) -> Res<(boo
             hit(clause::D2D_FILL_HUGE);
             let mut clipped = Vec::new();
             for (p, figure) in ps.iter().zip(&figs) {
-                if mode == CurveClip::GeometryFill && let Some(rectangle) = wide_rectangle_clip(p, tg.w, tg.h) {
+                if mode == CurveClip::GeometryFill && let Some(rectangle) = wide_rectangle_clip(p, tg.w, tg.h, frame) {
                     match rectangle {
                         RectangleClip::Contours(polygons) => clipped.extend(polygons),
                         RectangleClip::CancelFill => {
