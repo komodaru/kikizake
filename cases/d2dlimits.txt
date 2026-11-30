@@ -5350,3 +5350,28 @@ d2path 0 wind m 0 0 -1 4 4 0 z m 0 0 1 -4 -4 0 z
 d2path 1 wind m 0 0 1 4 -4 0 z m 0 0 -1 -4 4 0 z
 d2combine 0 1 xor
 end
+case tess-boundary-exchange-overlap
+d2path 0 wind m 0 0 4 0 -1 4 z m 0 0 1 4 -4 0 z
+d2tess 0
+d2area 0
+end
+case tess-boundary-exchange-translated
+d2path 0 wind m 0 1024 4 1024 -1 1028 z m 0 1024 1 1028 -4 1024 z
+d2tess 0
+d2area 0
+end
+case tess-boundary-exchange-distinct-starts
+d2path 0 wind m 1 0 4 0 -1 3 z m -1 0 1 3 -4 0 z
+d2tess 0
+d2area 0
+end
+case tess-boundary-exchange-distinct-starts-reflected
+d2path 0 wind m -1 0 -4 0 1 3 z m 1 0 -1 3 4 0 z
+d2tess 0
+d2area 0
+end
+case tess-boundary-exchange-merge
+d2path 0 wind m 235 210 217 200 222 224 z m 222 202 227 195 231 215 z m 241 201 225 224 223 193 214 191 z m 217 219 235 218 220 196 244 220 231 204 z
+d2tess 0
+d2area 0
+end

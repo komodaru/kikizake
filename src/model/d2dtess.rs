@@ -433,6 +433,38 @@ pub fn scan(wind: bool, figs: &[Vec<(i128, i128)>]) -> Res<Scan> {
     Ok(Scan { tris: sc.tris.into_iter().map(|t| t.map(|v| (v.0 * f, v.1 * f))).collect(), acc: sc.acc * f * f })
 }
 
+// For an exchanged right boundary, use the arriving boundary's segment when it
+// is still on its first piece and the line taking over was split later.
+fn intersection_point(
+    pair: &[(usize, I, I, usize)],
+    lines: &[Line],
+    edges: &[Edge],
+    tails: &[Chain],
+    heads: &[Chain],
+) -> Res<(f64, f64)> {
+    let &(mut k, _, _, mut o) = pair.iter()
+        .min_by(|a, b| tail_order(&lines[a.0], &lines[b.0])).ok_or_else(bad)?;
+    if let ([_, _], [tl, tr], [hl, hr]) = (pair, tails, heads)
+        && !tl.usable && tr.usable && !hl.usable && hr.usable
+    {
+        let left = edges.get(tl.edge).ok_or_else(bad)?;
+        let right = edges.get(tr.edge).ok_or_else(bad)?;
+        let next_right = edges.get(hr.edge).ok_or_else(bad)?;
+        if left.line == k && right.line == o && next_right.line == k
+            && left.a != Q::int(lines.get(k).ok_or_else(bad)?.s)
+            && right.a == Q::int(lines.get(o).ok_or_else(bad)?.s)
+            && sweep(right.a, left.a) == Ordering::Less
+        {
+            std::mem::swap(&mut k, &mut o);
+        }
+    }
+    let l = lines.get(k).ok_or_else(bad)?;
+    let other = lines.get(o).ok_or_else(bad)?;
+    let lambda = pair_lambda(l, other, k < o);
+    let (sx, sy, ex, ey) = (l.s.0 as f64, l.s.1 as f64, l.e.0 as f64, l.e.1 as f64);
+    Ok(((ex - sx) * lambda + sx, (ey - sy) * lambda + sy))
+}
+
 fn scan_in(wind: bool, figs: &[Vec<(i128, i128)>]) -> Res<Scan> {
     // (the workspace holds integers to 2^48: the exact fractions in 256 bits reach that far)
     if figs.iter().flatten().any(|p| !(p.0.abs() <= 1 << 48 && p.1.abs() <= 1 << 48)) {
@@ -467,8 +499,8 @@ fn scan_in(wind: bool, figs: &[Vec<(i128, i128)>]) -> Res<Scan> {
         }
     }
     let (mut on, inner) = cuts(&lines);
-    // the one f64 copy of every vertex: integers as they are, a crossing as the line leftmost
-    // just before it computes it, (E - S) clamp(num / den, 0, 1) + S
+    // A crossing gets one f64 copy during its sweep event, when its incoming
+    // and outgoing boundaries are known. Integer vertices are already exact.
     let mut at: HashMap<Q, (f64, f64)> = HashMap::new();
     let mut edges = Vec::new();
     for (k, vs) in on.iter_mut().enumerate() {
@@ -483,14 +515,7 @@ fn scan_in(wind: bool, figs: &[Vec<(i128, i128)>]) -> Res<Scan> {
             }
         }
     }
-    for (v, ls) in &inner {
-        let &(k, _, _, o) = ls.iter().min_by(|a, b| tail_order(&lines[a.0], &lines[b.0])).ok_or_else(bad)?;
-        let l = &lines[k];
-        let lambda = pair_lambda(l, &lines[o], k < o);
-        let (sx, sy, ex, ey) = (l.s.0 as f64, l.s.1 as f64, l.e.0 as f64, l.e.1 as f64);
-        at.insert(*v, ((ex - sx) * lambda + sx, (ey - sy) * lambda + sy));
-    }
-    let mut verts: Vec<Q> = at.keys().copied().collect();
+    let mut verts: Vec<Q> = at.keys().chain(inner.keys()).copied().collect();
     verts.sort_by(|a, b| sweep(*a, *b));
     let mut starts: HashMap<Q, Vec<usize>> = HashMap::new();
     for (k, e) in edges.iter().enumerate() {
@@ -500,7 +525,6 @@ fn scan_in(wind: bool, figs: &[Vec<(i128, i128)>]) -> Res<Scan> {
     let mut bands = Bands { nodes: Vec::new(), out: Vec::new() };
     let mut active: Vec<Chain> = Vec::new();
     for v in verts {
-        let p = at[&v];
         let ends: Vec<usize> = (0..active.len()).filter(|&i| edges[active[i].edge].b == v).collect();
         let pos = match ends.first() {
             Some(&f) => {
@@ -539,6 +563,13 @@ fn scan_in(wind: bool, figs: &[Vec<(i128, i128)>]) -> Res<Scan> {
         }
         let ut: Vec<usize> = (0..tails.len()).filter(|&k| tails[k].usable).collect();
         let uh: Vec<usize> = (0..hs.len()).filter(|&k| hs[k].usable).collect();
+        let p = if let Some(crossing) = inner.get(&v) {
+            let point = intersection_point(crossing, &lines, &edges, &tails, &hs)?;
+            at.insert(v, point);
+            point
+        } else {
+            at[&v]
+        };
         // 1. the tails, left to right, each adds the vertex
         for &t in &ut {
             // (CArea: the edge's x0 y1 - x1 y0, added for a left boundary, taken away for a right)
