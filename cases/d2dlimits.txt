@@ -2319,6 +2319,11 @@ case tess-number-rect-nan-0
 d2rect 0 0x7fc00000 0 4 4
 d2tess 0
 end
+case simp-number-rect-nan-0
+d2rect 0 0x7fc00000 0 4 4
+d2simp 0 cubics
+d2simp 0 lines
+end
 case outline-number-rect-nan-0
 d2rect 0 0x7fc00000 0 4 4
 d2outline 0
@@ -2336,6 +2341,11 @@ end
 case tess-number-rect-nan-1
 d2rect 0 0 0x7fc00000 4 4
 d2tess 0
+end
+case simp-number-rect-nan-1
+d2rect 0 0 0x7fc00000 4 4
+d2simp 0 cubics
+d2simp 0 lines
 end
 case outline-number-rect-nan-1
 d2rect 0 0 0x7fc00000 4 4
@@ -2355,6 +2365,11 @@ case tess-number-rect-nan-2
 d2rect 0 0 0 0x7fc00000 4
 d2tess 0
 end
+case simp-number-rect-nan-2
+d2rect 0 0 0 0x7fc00000 4
+d2simp 0 cubics
+d2simp 0 lines
+end
 case outline-number-rect-nan-2
 d2rect 0 0 0 0x7fc00000 4
 d2outline 0
@@ -2372,6 +2387,11 @@ end
 case tess-number-rect-nan-3
 d2rect 0 0 0 4 0x7fc00000
 d2tess 0
+end
+case simp-number-rect-nan-3
+d2rect 0 0 0 4 0x7fc00000
+d2simp 0 cubics
+d2simp 0 lines
 end
 case outline-number-rect-nan-3
 d2rect 0 0 0 4 0x7fc00000
@@ -2391,6 +2411,11 @@ case tess-number-ell-nan-0
 d2ell 0 0x7fc00000 0 3 5
 d2tess 0
 end
+case simp-number-ell-nan-0
+d2ell 0 0x7fc00000 0 3 5
+d2simp 0 cubics
+d2simp 0 lines
+end
 case outline-number-ell-nan-0
 d2ell 0 0x7fc00000 0 3 5
 d2outline 0
@@ -2408,6 +2433,11 @@ end
 case tess-number-ell-nan-1
 d2ell 0 0 0x7fc00000 3 5
 d2tess 0
+end
+case simp-number-ell-nan-1
+d2ell 0 0 0x7fc00000 3 5
+d2simp 0 cubics
+d2simp 0 lines
 end
 case outline-number-ell-nan-1
 d2ell 0 0 0x7fc00000 3 5
@@ -2427,6 +2457,11 @@ case tess-number-ell-nan-2
 d2ell 0 0 0 0x7fc00000 5
 d2tess 0
 end
+case simp-number-ell-nan-2
+d2ell 0 0 0 0x7fc00000 5
+d2simp 0 cubics
+d2simp 0 lines
+end
 case outline-number-ell-nan-2
 d2ell 0 0 0 0x7fc00000 5
 d2outline 0
@@ -2444,6 +2479,11 @@ end
 case tess-number-ell-nan-3
 d2ell 0 0 0 3 0x7fc00000
 d2tess 0
+end
+case simp-number-ell-nan-3
+d2ell 0 0 0 3 0x7fc00000
+d2simp 0 cubics
+d2simp 0 lines
 end
 case outline-number-ell-nan-3
 d2ell 0 0 0 3 0x7fc00000
@@ -2463,6 +2503,11 @@ case tess-number-rrect-nan-0
 d2rrect 0 0x7fc00000 0 4 4 1 1
 d2tess 0
 end
+case simp-number-rrect-nan-0
+d2rrect 0 0x7fc00000 0 4 4 1 1
+d2simp 0 cubics
+d2simp 0 lines
+end
 case outline-number-rrect-nan-0
 d2rrect 0 0x7fc00000 0 4 4 1 1
 d2outline 0
@@ -2480,6 +2525,11 @@ end
 case tess-number-rrect-nan-1
 d2rrect 0 0 0x7fc00000 4 4 1 1
 d2tess 0
+end
+case simp-number-rrect-nan-1
+d2rrect 0 0 0x7fc00000 4 4 1 1
+d2simp 0 cubics
+d2simp 0 lines
 end
 case outline-number-rrect-nan-1
 d2rrect 0 0 0x7fc00000 4 4 1 1
@@ -2499,6 +2549,11 @@ case tess-number-rrect-nan-2
 d2rrect 0 0 0 0x7fc00000 4 1 1
 d2tess 0
 end
+case simp-number-rrect-nan-2
+d2rrect 0 0 0 0x7fc00000 4 1 1
+d2simp 0 cubics
+d2simp 0 lines
+end
 case outline-number-rrect-nan-2
 d2rrect 0 0 0 0x7fc00000 4 1 1
 d2outline 0
@@ -2516,6 +2571,11 @@ end
 case tess-number-rrect-nan-3
 d2rrect 0 0 0 4 0x7fc00000 1 1
 d2tess 0
+end
+case simp-number-rrect-nan-3
+d2rrect 0 0 0 4 0x7fc00000 1 1
+d2simp 0 cubics
+d2simp 0 lines
 end
 case outline-number-rrect-nan-3
 d2rrect 0 0 0 4 0x7fc00000 1 1
@@ -2535,6 +2595,11 @@ case tess-number-rrect-nan-4
 d2rrect 0 0 0 4 4 0x7fc00000 1
 d2tess 0
 end
+case simp-number-rrect-nan-4
+d2rrect 0 0 0 4 4 0x7fc00000 1
+d2simp 0 cubics
+d2simp 0 lines
+end
 case outline-number-rrect-nan-4
 d2rrect 0 0 0 4 4 0x7fc00000 1
 d2outline 0
@@ -2552,6 +2617,11 @@ end
 case tess-number-rrect-nan-5
 d2rrect 0 0 0 4 4 1 0x7fc00000
 d2tess 0
+end
+case simp-number-rrect-nan-5
+d2rrect 0 0 0 4 4 1 0x7fc00000
+d2simp 0 cubics
+d2simp 0 lines
 end
 case outline-number-rrect-nan-5
 d2rrect 0 0 0 4 4 1 0x7fc00000
@@ -2571,6 +2641,11 @@ case tess-number-path-nan-only
 d2path 0 alt m 1 1 2 1 0x7fc00000 2 1 2 z
 d2tess 0
 end
+case simp-number-path-nan-only
+d2path 0 alt m 1 1 2 1 0x7fc00000 2 1 2 z
+d2simp 0 cubics
+d2simp 0 lines
+end
 case outline-number-path-nan-only
 d2path 0 alt m 1 1 2 1 0x7fc00000 2 1 2 z
 d2outline 0
@@ -2588,6 +2663,11 @@ end
 case tess-number-path-nan-first
 d2path 0 alt m 1 1 2 1 0x7fc00000 2 1 2 z m 4 4 6 4 5 6 z
 d2tess 0
+end
+case simp-number-path-nan-first
+d2path 0 alt m 1 1 2 1 0x7fc00000 2 1 2 z m 4 4 6 4 5 6 z
+d2simp 0 cubics
+d2simp 0 lines
 end
 case outline-number-path-nan-first
 d2path 0 alt m 1 1 2 1 0x7fc00000 2 1 2 z m 4 4 6 4 5 6 z
@@ -2607,6 +2687,11 @@ case tess-number-path-nan-last
 d2path 0 alt m 4 4 6 4 5 6 z m 1 1 2 1 0x7fc00000 2 1 2 z
 d2tess 0
 end
+case simp-number-path-nan-last
+d2path 0 alt m 4 4 6 4 5 6 z m 1 1 2 1 0x7fc00000 2 1 2 z
+d2simp 0 cubics
+d2simp 0 lines
+end
 case outline-number-path-nan-last
 d2path 0 alt m 4 4 6 4 5 6 z m 1 1 2 1 0x7fc00000 2 1 2 z
 d2outline 0
@@ -2624,6 +2709,11 @@ end
 case tess-number-path-nan-hollow
 d2path 0 alt h 1 1 2 1 0x7fc00000 2 1 2 z m 4 4 6 4 5 6 z
 d2tess 0
+end
+case simp-number-path-nan-hollow
+d2path 0 alt h 1 1 2 1 0x7fc00000 2 1 2 z m 4 4 6 4 5 6 z
+d2simp 0 cubics
+d2simp 0 lines
 end
 case outline-number-path-nan-hollow
 d2path 0 alt h 1 1 2 1 0x7fc00000 2 1 2 z m 4 4 6 4 5 6 z
@@ -2643,6 +2733,12 @@ case tess-number-xf-path-nan-0
 d2path 0 alt m 4 4 6 4 5 6 z
 d2xf 0 0 0x7fc00000 0 0 1 0 0
 d2tess 0
+end
+case simp-number-xf-path-nan-0
+d2path 0 alt m 4 4 6 4 5 6 z
+d2xf 0 0 0x7fc00000 0 0 1 0 0
+d2simp 0 cubics
+d2simp 0 lines
 end
 case outline-number-xf-path-nan-0
 d2path 0 alt m 4 4 6 4 5 6 z
@@ -2664,6 +2760,12 @@ d2ell 0 3 3 2 1
 d2xf 0 0 0x7fc00000 0 0 1 0 0
 d2tess 0
 end
+case simp-number-xf-ell-nan-0
+d2ell 0 3 3 2 1
+d2xf 0 0 0x7fc00000 0 0 1 0 0
+d2simp 0 cubics
+d2simp 0 lines
+end
 case outline-number-xf-ell-nan-0
 d2ell 0 3 3 2 1
 d2xf 0 0 0x7fc00000 0 0 1 0 0
@@ -2683,6 +2785,12 @@ case tess-number-xf-path-nan-1
 d2path 0 alt m 4 4 6 4 5 6 z
 d2xf 0 0 1 0x7fc00000 0 1 0 0
 d2tess 0
+end
+case simp-number-xf-path-nan-1
+d2path 0 alt m 4 4 6 4 5 6 z
+d2xf 0 0 1 0x7fc00000 0 1 0 0
+d2simp 0 cubics
+d2simp 0 lines
 end
 case outline-number-xf-path-nan-1
 d2path 0 alt m 4 4 6 4 5 6 z
@@ -2704,6 +2812,12 @@ d2ell 0 3 3 2 1
 d2xf 0 0 1 0x7fc00000 0 1 0 0
 d2tess 0
 end
+case simp-number-xf-ell-nan-1
+d2ell 0 3 3 2 1
+d2xf 0 0 1 0x7fc00000 0 1 0 0
+d2simp 0 cubics
+d2simp 0 lines
+end
 case outline-number-xf-ell-nan-1
 d2ell 0 3 3 2 1
 d2xf 0 0 1 0x7fc00000 0 1 0 0
@@ -2723,6 +2837,12 @@ case tess-number-xf-path-nan-2
 d2path 0 alt m 4 4 6 4 5 6 z
 d2xf 0 0 1 0 0x7fc00000 1 0 0
 d2tess 0
+end
+case simp-number-xf-path-nan-2
+d2path 0 alt m 4 4 6 4 5 6 z
+d2xf 0 0 1 0 0x7fc00000 1 0 0
+d2simp 0 cubics
+d2simp 0 lines
 end
 case outline-number-xf-path-nan-2
 d2path 0 alt m 4 4 6 4 5 6 z
@@ -2744,6 +2864,12 @@ d2ell 0 3 3 2 1
 d2xf 0 0 1 0 0x7fc00000 1 0 0
 d2tess 0
 end
+case simp-number-xf-ell-nan-2
+d2ell 0 3 3 2 1
+d2xf 0 0 1 0 0x7fc00000 1 0 0
+d2simp 0 cubics
+d2simp 0 lines
+end
 case outline-number-xf-ell-nan-2
 d2ell 0 3 3 2 1
 d2xf 0 0 1 0 0x7fc00000 1 0 0
@@ -2763,6 +2889,12 @@ case tess-number-xf-path-nan-3
 d2path 0 alt m 4 4 6 4 5 6 z
 d2xf 0 0 1 0 0 0x7fc00000 0 0
 d2tess 0
+end
+case simp-number-xf-path-nan-3
+d2path 0 alt m 4 4 6 4 5 6 z
+d2xf 0 0 1 0 0 0x7fc00000 0 0
+d2simp 0 cubics
+d2simp 0 lines
 end
 case outline-number-xf-path-nan-3
 d2path 0 alt m 4 4 6 4 5 6 z
@@ -2784,6 +2916,12 @@ d2ell 0 3 3 2 1
 d2xf 0 0 1 0 0 0x7fc00000 0 0
 d2tess 0
 end
+case simp-number-xf-ell-nan-3
+d2ell 0 3 3 2 1
+d2xf 0 0 1 0 0 0x7fc00000 0 0
+d2simp 0 cubics
+d2simp 0 lines
+end
 case outline-number-xf-ell-nan-3
 d2ell 0 3 3 2 1
 d2xf 0 0 1 0 0 0x7fc00000 0 0
@@ -2803,6 +2941,12 @@ case tess-number-xf-path-nan-4
 d2path 0 alt m 4 4 6 4 5 6 z
 d2xf 0 0 1 0 0 1 0x7fc00000 0
 d2tess 0
+end
+case simp-number-xf-path-nan-4
+d2path 0 alt m 4 4 6 4 5 6 z
+d2xf 0 0 1 0 0 1 0x7fc00000 0
+d2simp 0 cubics
+d2simp 0 lines
 end
 case outline-number-xf-path-nan-4
 d2path 0 alt m 4 4 6 4 5 6 z
@@ -2824,6 +2968,12 @@ d2ell 0 3 3 2 1
 d2xf 0 0 1 0 0 1 0x7fc00000 0
 d2tess 0
 end
+case simp-number-xf-ell-nan-4
+d2ell 0 3 3 2 1
+d2xf 0 0 1 0 0 1 0x7fc00000 0
+d2simp 0 cubics
+d2simp 0 lines
+end
 case outline-number-xf-ell-nan-4
 d2ell 0 3 3 2 1
 d2xf 0 0 1 0 0 1 0x7fc00000 0
@@ -2843,6 +2993,12 @@ case tess-number-xf-path-nan-5
 d2path 0 alt m 4 4 6 4 5 6 z
 d2xf 0 0 1 0 0 1 0 0x7fc00000
 d2tess 0
+end
+case simp-number-xf-path-nan-5
+d2path 0 alt m 4 4 6 4 5 6 z
+d2xf 0 0 1 0 0 1 0 0x7fc00000
+d2simp 0 cubics
+d2simp 0 lines
 end
 case outline-number-xf-path-nan-5
 d2path 0 alt m 4 4 6 4 5 6 z
@@ -2864,6 +3020,12 @@ d2ell 0 3 3 2 1
 d2xf 0 0 1 0 0 1 0 0x7fc00000
 d2tess 0
 end
+case simp-number-xf-ell-nan-5
+d2ell 0 3 3 2 1
+d2xf 0 0 1 0 0 1 0 0x7fc00000
+d2simp 0 cubics
+d2simp 0 lines
+end
 case outline-number-xf-ell-nan-5
 d2ell 0 3 3 2 1
 d2xf 0 0 1 0 0 1 0 0x7fc00000
@@ -2883,6 +3045,11 @@ case tess-number-rect-inf-0
 d2rect 0 0x7f800000 0 4 4
 d2tess 0
 end
+case simp-number-rect-inf-0
+d2rect 0 0x7f800000 0 4 4
+d2simp 0 cubics
+d2simp 0 lines
+end
 case outline-number-rect-inf-0
 d2rect 0 0x7f800000 0 4 4
 d2outline 0
@@ -2900,6 +3067,11 @@ end
 case tess-number-rect-inf-1
 d2rect 0 0 0x7f800000 4 4
 d2tess 0
+end
+case simp-number-rect-inf-1
+d2rect 0 0 0x7f800000 4 4
+d2simp 0 cubics
+d2simp 0 lines
 end
 case outline-number-rect-inf-1
 d2rect 0 0 0x7f800000 4 4
@@ -2919,6 +3091,11 @@ case tess-number-rect-inf-2
 d2rect 0 0 0 0x7f800000 4
 d2tess 0
 end
+case simp-number-rect-inf-2
+d2rect 0 0 0 0x7f800000 4
+d2simp 0 cubics
+d2simp 0 lines
+end
 case outline-number-rect-inf-2
 d2rect 0 0 0 0x7f800000 4
 d2outline 0
@@ -2936,6 +3113,11 @@ end
 case tess-number-rect-inf-3
 d2rect 0 0 0 4 0x7f800000
 d2tess 0
+end
+case simp-number-rect-inf-3
+d2rect 0 0 0 4 0x7f800000
+d2simp 0 cubics
+d2simp 0 lines
 end
 case outline-number-rect-inf-3
 d2rect 0 0 0 4 0x7f800000
@@ -2955,6 +3137,11 @@ case tess-number-ell-inf-0
 d2ell 0 0x7f800000 0 3 5
 d2tess 0
 end
+case simp-number-ell-inf-0
+d2ell 0 0x7f800000 0 3 5
+d2simp 0 cubics
+d2simp 0 lines
+end
 case outline-number-ell-inf-0
 d2ell 0 0x7f800000 0 3 5
 d2outline 0
@@ -2972,6 +3159,11 @@ end
 case tess-number-ell-inf-1
 d2ell 0 0 0x7f800000 3 5
 d2tess 0
+end
+case simp-number-ell-inf-1
+d2ell 0 0 0x7f800000 3 5
+d2simp 0 cubics
+d2simp 0 lines
 end
 case outline-number-ell-inf-1
 d2ell 0 0 0x7f800000 3 5
@@ -2991,6 +3183,11 @@ case tess-number-ell-inf-2
 d2ell 0 0 0 0x7f800000 5
 d2tess 0
 end
+case simp-number-ell-inf-2
+d2ell 0 0 0 0x7f800000 5
+d2simp 0 cubics
+d2simp 0 lines
+end
 case outline-number-ell-inf-2
 d2ell 0 0 0 0x7f800000 5
 d2outline 0
@@ -3008,6 +3205,11 @@ end
 case tess-number-ell-inf-3
 d2ell 0 0 0 3 0x7f800000
 d2tess 0
+end
+case simp-number-ell-inf-3
+d2ell 0 0 0 3 0x7f800000
+d2simp 0 cubics
+d2simp 0 lines
 end
 case outline-number-ell-inf-3
 d2ell 0 0 0 3 0x7f800000
@@ -3027,6 +3229,11 @@ case tess-number-rrect-inf-0
 d2rrect 0 0x7f800000 0 4 4 1 1
 d2tess 0
 end
+case simp-number-rrect-inf-0
+d2rrect 0 0x7f800000 0 4 4 1 1
+d2simp 0 cubics
+d2simp 0 lines
+end
 case outline-number-rrect-inf-0
 d2rrect 0 0x7f800000 0 4 4 1 1
 d2outline 0
@@ -3044,6 +3251,11 @@ end
 case tess-number-rrect-inf-1
 d2rrect 0 0 0x7f800000 4 4 1 1
 d2tess 0
+end
+case simp-number-rrect-inf-1
+d2rrect 0 0 0x7f800000 4 4 1 1
+d2simp 0 cubics
+d2simp 0 lines
 end
 case outline-number-rrect-inf-1
 d2rrect 0 0 0x7f800000 4 4 1 1
@@ -3063,6 +3275,11 @@ case tess-number-rrect-inf-2
 d2rrect 0 0 0 0x7f800000 4 1 1
 d2tess 0
 end
+case simp-number-rrect-inf-2
+d2rrect 0 0 0 0x7f800000 4 1 1
+d2simp 0 cubics
+d2simp 0 lines
+end
 case outline-number-rrect-inf-2
 d2rrect 0 0 0 0x7f800000 4 1 1
 d2outline 0
@@ -3080,6 +3297,11 @@ end
 case tess-number-rrect-inf-3
 d2rrect 0 0 0 4 0x7f800000 1 1
 d2tess 0
+end
+case simp-number-rrect-inf-3
+d2rrect 0 0 0 4 0x7f800000 1 1
+d2simp 0 cubics
+d2simp 0 lines
 end
 case outline-number-rrect-inf-3
 d2rrect 0 0 0 4 0x7f800000 1 1
@@ -3099,6 +3321,11 @@ case tess-number-rrect-inf-4
 d2rrect 0 0 0 4 4 0x7f800000 1
 d2tess 0
 end
+case simp-number-rrect-inf-4
+d2rrect 0 0 0 4 4 0x7f800000 1
+d2simp 0 cubics
+d2simp 0 lines
+end
 case outline-number-rrect-inf-4
 d2rrect 0 0 0 4 4 0x7f800000 1
 d2outline 0
@@ -3116,6 +3343,11 @@ end
 case tess-number-rrect-inf-5
 d2rrect 0 0 0 4 4 1 0x7f800000
 d2tess 0
+end
+case simp-number-rrect-inf-5
+d2rrect 0 0 0 4 4 1 0x7f800000
+d2simp 0 cubics
+d2simp 0 lines
 end
 case outline-number-rrect-inf-5
 d2rrect 0 0 0 4 4 1 0x7f800000
@@ -3135,6 +3367,11 @@ case tess-number-path-inf-only
 d2path 0 alt m 1 1 2 1 0x7f800000 2 1 2 z
 d2tess 0
 end
+case simp-number-path-inf-only
+d2path 0 alt m 1 1 2 1 0x7f800000 2 1 2 z
+d2simp 0 cubics
+d2simp 0 lines
+end
 case outline-number-path-inf-only
 d2path 0 alt m 1 1 2 1 0x7f800000 2 1 2 z
 d2outline 0
@@ -3152,6 +3389,11 @@ end
 case tess-number-path-inf-first
 d2path 0 alt m 1 1 2 1 0x7f800000 2 1 2 z m 4 4 6 4 5 6 z
 d2tess 0
+end
+case simp-number-path-inf-first
+d2path 0 alt m 1 1 2 1 0x7f800000 2 1 2 z m 4 4 6 4 5 6 z
+d2simp 0 cubics
+d2simp 0 lines
 end
 case outline-number-path-inf-first
 d2path 0 alt m 1 1 2 1 0x7f800000 2 1 2 z m 4 4 6 4 5 6 z
@@ -3171,6 +3413,11 @@ case tess-number-path-inf-last
 d2path 0 alt m 4 4 6 4 5 6 z m 1 1 2 1 0x7f800000 2 1 2 z
 d2tess 0
 end
+case simp-number-path-inf-last
+d2path 0 alt m 4 4 6 4 5 6 z m 1 1 2 1 0x7f800000 2 1 2 z
+d2simp 0 cubics
+d2simp 0 lines
+end
 case outline-number-path-inf-last
 d2path 0 alt m 4 4 6 4 5 6 z m 1 1 2 1 0x7f800000 2 1 2 z
 d2outline 0
@@ -3188,6 +3435,11 @@ end
 case tess-number-path-inf-hollow
 d2path 0 alt h 1 1 2 1 0x7f800000 2 1 2 z m 4 4 6 4 5 6 z
 d2tess 0
+end
+case simp-number-path-inf-hollow
+d2path 0 alt h 1 1 2 1 0x7f800000 2 1 2 z m 4 4 6 4 5 6 z
+d2simp 0 cubics
+d2simp 0 lines
 end
 case outline-number-path-inf-hollow
 d2path 0 alt h 1 1 2 1 0x7f800000 2 1 2 z m 4 4 6 4 5 6 z
@@ -3207,6 +3459,12 @@ case tess-number-xf-path-inf-0
 d2path 0 alt m 4 4 6 4 5 6 z
 d2xf 0 0 0x7f800000 0 0 1 0 0
 d2tess 0
+end
+case simp-number-xf-path-inf-0
+d2path 0 alt m 4 4 6 4 5 6 z
+d2xf 0 0 0x7f800000 0 0 1 0 0
+d2simp 0 cubics
+d2simp 0 lines
 end
 case outline-number-xf-path-inf-0
 d2path 0 alt m 4 4 6 4 5 6 z
@@ -3228,6 +3486,12 @@ d2ell 0 3 3 2 1
 d2xf 0 0 0x7f800000 0 0 1 0 0
 d2tess 0
 end
+case simp-number-xf-ell-inf-0
+d2ell 0 3 3 2 1
+d2xf 0 0 0x7f800000 0 0 1 0 0
+d2simp 0 cubics
+d2simp 0 lines
+end
 case outline-number-xf-ell-inf-0
 d2ell 0 3 3 2 1
 d2xf 0 0 0x7f800000 0 0 1 0 0
@@ -3247,6 +3511,12 @@ case tess-number-xf-path-inf-1
 d2path 0 alt m 4 4 6 4 5 6 z
 d2xf 0 0 1 0x7f800000 0 1 0 0
 d2tess 0
+end
+case simp-number-xf-path-inf-1
+d2path 0 alt m 4 4 6 4 5 6 z
+d2xf 0 0 1 0x7f800000 0 1 0 0
+d2simp 0 cubics
+d2simp 0 lines
 end
 case outline-number-xf-path-inf-1
 d2path 0 alt m 4 4 6 4 5 6 z
@@ -3268,6 +3538,12 @@ d2ell 0 3 3 2 1
 d2xf 0 0 1 0x7f800000 0 1 0 0
 d2tess 0
 end
+case simp-number-xf-ell-inf-1
+d2ell 0 3 3 2 1
+d2xf 0 0 1 0x7f800000 0 1 0 0
+d2simp 0 cubics
+d2simp 0 lines
+end
 case outline-number-xf-ell-inf-1
 d2ell 0 3 3 2 1
 d2xf 0 0 1 0x7f800000 0 1 0 0
@@ -3287,6 +3563,12 @@ case tess-number-xf-path-inf-2
 d2path 0 alt m 4 4 6 4 5 6 z
 d2xf 0 0 1 0 0x7f800000 1 0 0
 d2tess 0
+end
+case simp-number-xf-path-inf-2
+d2path 0 alt m 4 4 6 4 5 6 z
+d2xf 0 0 1 0 0x7f800000 1 0 0
+d2simp 0 cubics
+d2simp 0 lines
 end
 case outline-number-xf-path-inf-2
 d2path 0 alt m 4 4 6 4 5 6 z
@@ -3308,6 +3590,12 @@ d2ell 0 3 3 2 1
 d2xf 0 0 1 0 0x7f800000 1 0 0
 d2tess 0
 end
+case simp-number-xf-ell-inf-2
+d2ell 0 3 3 2 1
+d2xf 0 0 1 0 0x7f800000 1 0 0
+d2simp 0 cubics
+d2simp 0 lines
+end
 case outline-number-xf-ell-inf-2
 d2ell 0 3 3 2 1
 d2xf 0 0 1 0 0x7f800000 1 0 0
@@ -3327,6 +3615,12 @@ case tess-number-xf-path-inf-3
 d2path 0 alt m 4 4 6 4 5 6 z
 d2xf 0 0 1 0 0 0x7f800000 0 0
 d2tess 0
+end
+case simp-number-xf-path-inf-3
+d2path 0 alt m 4 4 6 4 5 6 z
+d2xf 0 0 1 0 0 0x7f800000 0 0
+d2simp 0 cubics
+d2simp 0 lines
 end
 case outline-number-xf-path-inf-3
 d2path 0 alt m 4 4 6 4 5 6 z
@@ -3348,6 +3642,12 @@ d2ell 0 3 3 2 1
 d2xf 0 0 1 0 0 0x7f800000 0 0
 d2tess 0
 end
+case simp-number-xf-ell-inf-3
+d2ell 0 3 3 2 1
+d2xf 0 0 1 0 0 0x7f800000 0 0
+d2simp 0 cubics
+d2simp 0 lines
+end
 case outline-number-xf-ell-inf-3
 d2ell 0 3 3 2 1
 d2xf 0 0 1 0 0 0x7f800000 0 0
@@ -3367,6 +3667,12 @@ case tess-number-xf-path-inf-4
 d2path 0 alt m 4 4 6 4 5 6 z
 d2xf 0 0 1 0 0 1 0x7f800000 0
 d2tess 0
+end
+case simp-number-xf-path-inf-4
+d2path 0 alt m 4 4 6 4 5 6 z
+d2xf 0 0 1 0 0 1 0x7f800000 0
+d2simp 0 cubics
+d2simp 0 lines
 end
 case outline-number-xf-path-inf-4
 d2path 0 alt m 4 4 6 4 5 6 z
@@ -3388,6 +3694,12 @@ d2ell 0 3 3 2 1
 d2xf 0 0 1 0 0 1 0x7f800000 0
 d2tess 0
 end
+case simp-number-xf-ell-inf-4
+d2ell 0 3 3 2 1
+d2xf 0 0 1 0 0 1 0x7f800000 0
+d2simp 0 cubics
+d2simp 0 lines
+end
 case outline-number-xf-ell-inf-4
 d2ell 0 3 3 2 1
 d2xf 0 0 1 0 0 1 0x7f800000 0
@@ -3407,6 +3719,12 @@ case tess-number-xf-path-inf-5
 d2path 0 alt m 4 4 6 4 5 6 z
 d2xf 0 0 1 0 0 1 0 0x7f800000
 d2tess 0
+end
+case simp-number-xf-path-inf-5
+d2path 0 alt m 4 4 6 4 5 6 z
+d2xf 0 0 1 0 0 1 0 0x7f800000
+d2simp 0 cubics
+d2simp 0 lines
 end
 case outline-number-xf-path-inf-5
 d2path 0 alt m 4 4 6 4 5 6 z
@@ -3428,6 +3746,12 @@ d2ell 0 3 3 2 1
 d2xf 0 0 1 0 0 1 0 0x7f800000
 d2tess 0
 end
+case simp-number-xf-ell-inf-5
+d2ell 0 3 3 2 1
+d2xf 0 0 1 0 0 1 0 0x7f800000
+d2simp 0 cubics
+d2simp 0 lines
+end
 case outline-number-xf-ell-inf-5
 d2ell 0 3 3 2 1
 d2xf 0 0 1 0 0 1 0 0x7f800000
@@ -3447,6 +3771,11 @@ case tess-number-rect-neg-inf-0
 d2rect 0 0xff800000 0 4 4
 d2tess 0
 end
+case simp-number-rect-neg-inf-0
+d2rect 0 0xff800000 0 4 4
+d2simp 0 cubics
+d2simp 0 lines
+end
 case outline-number-rect-neg-inf-0
 d2rect 0 0xff800000 0 4 4
 d2outline 0
@@ -3464,6 +3793,11 @@ end
 case tess-number-rect-neg-inf-1
 d2rect 0 0 0xff800000 4 4
 d2tess 0
+end
+case simp-number-rect-neg-inf-1
+d2rect 0 0 0xff800000 4 4
+d2simp 0 cubics
+d2simp 0 lines
 end
 case outline-number-rect-neg-inf-1
 d2rect 0 0 0xff800000 4 4
@@ -3483,6 +3817,11 @@ case tess-number-rect-neg-inf-2
 d2rect 0 0 0 0xff800000 4
 d2tess 0
 end
+case simp-number-rect-neg-inf-2
+d2rect 0 0 0 0xff800000 4
+d2simp 0 cubics
+d2simp 0 lines
+end
 case outline-number-rect-neg-inf-2
 d2rect 0 0 0 0xff800000 4
 d2outline 0
@@ -3500,6 +3839,11 @@ end
 case tess-number-rect-neg-inf-3
 d2rect 0 0 0 4 0xff800000
 d2tess 0
+end
+case simp-number-rect-neg-inf-3
+d2rect 0 0 0 4 0xff800000
+d2simp 0 cubics
+d2simp 0 lines
 end
 case outline-number-rect-neg-inf-3
 d2rect 0 0 0 4 0xff800000
@@ -3519,6 +3863,11 @@ case tess-number-ell-neg-inf-0
 d2ell 0 0xff800000 0 3 5
 d2tess 0
 end
+case simp-number-ell-neg-inf-0
+d2ell 0 0xff800000 0 3 5
+d2simp 0 cubics
+d2simp 0 lines
+end
 case outline-number-ell-neg-inf-0
 d2ell 0 0xff800000 0 3 5
 d2outline 0
@@ -3536,6 +3885,11 @@ end
 case tess-number-ell-neg-inf-1
 d2ell 0 0 0xff800000 3 5
 d2tess 0
+end
+case simp-number-ell-neg-inf-1
+d2ell 0 0 0xff800000 3 5
+d2simp 0 cubics
+d2simp 0 lines
 end
 case outline-number-ell-neg-inf-1
 d2ell 0 0 0xff800000 3 5
@@ -3555,6 +3909,11 @@ case tess-number-ell-neg-inf-2
 d2ell 0 0 0 0xff800000 5
 d2tess 0
 end
+case simp-number-ell-neg-inf-2
+d2ell 0 0 0 0xff800000 5
+d2simp 0 cubics
+d2simp 0 lines
+end
 case outline-number-ell-neg-inf-2
 d2ell 0 0 0 0xff800000 5
 d2outline 0
@@ -3572,6 +3931,11 @@ end
 case tess-number-ell-neg-inf-3
 d2ell 0 0 0 3 0xff800000
 d2tess 0
+end
+case simp-number-ell-neg-inf-3
+d2ell 0 0 0 3 0xff800000
+d2simp 0 cubics
+d2simp 0 lines
 end
 case outline-number-ell-neg-inf-3
 d2ell 0 0 0 3 0xff800000
@@ -3591,6 +3955,11 @@ case tess-number-rrect-neg-inf-0
 d2rrect 0 0xff800000 0 4 4 1 1
 d2tess 0
 end
+case simp-number-rrect-neg-inf-0
+d2rrect 0 0xff800000 0 4 4 1 1
+d2simp 0 cubics
+d2simp 0 lines
+end
 case outline-number-rrect-neg-inf-0
 d2rrect 0 0xff800000 0 4 4 1 1
 d2outline 0
@@ -3608,6 +3977,11 @@ end
 case tess-number-rrect-neg-inf-1
 d2rrect 0 0 0xff800000 4 4 1 1
 d2tess 0
+end
+case simp-number-rrect-neg-inf-1
+d2rrect 0 0 0xff800000 4 4 1 1
+d2simp 0 cubics
+d2simp 0 lines
 end
 case outline-number-rrect-neg-inf-1
 d2rrect 0 0 0xff800000 4 4 1 1
@@ -3627,6 +4001,11 @@ case tess-number-rrect-neg-inf-2
 d2rrect 0 0 0 0xff800000 4 1 1
 d2tess 0
 end
+case simp-number-rrect-neg-inf-2
+d2rrect 0 0 0 0xff800000 4 1 1
+d2simp 0 cubics
+d2simp 0 lines
+end
 case outline-number-rrect-neg-inf-2
 d2rrect 0 0 0 0xff800000 4 1 1
 d2outline 0
@@ -3644,6 +4023,11 @@ end
 case tess-number-rrect-neg-inf-3
 d2rrect 0 0 0 4 0xff800000 1 1
 d2tess 0
+end
+case simp-number-rrect-neg-inf-3
+d2rrect 0 0 0 4 0xff800000 1 1
+d2simp 0 cubics
+d2simp 0 lines
 end
 case outline-number-rrect-neg-inf-3
 d2rrect 0 0 0 4 0xff800000 1 1
@@ -3663,6 +4047,11 @@ case tess-number-rrect-neg-inf-4
 d2rrect 0 0 0 4 4 0xff800000 1
 d2tess 0
 end
+case simp-number-rrect-neg-inf-4
+d2rrect 0 0 0 4 4 0xff800000 1
+d2simp 0 cubics
+d2simp 0 lines
+end
 case outline-number-rrect-neg-inf-4
 d2rrect 0 0 0 4 4 0xff800000 1
 d2outline 0
@@ -3680,6 +4069,11 @@ end
 case tess-number-rrect-neg-inf-5
 d2rrect 0 0 0 4 4 1 0xff800000
 d2tess 0
+end
+case simp-number-rrect-neg-inf-5
+d2rrect 0 0 0 4 4 1 0xff800000
+d2simp 0 cubics
+d2simp 0 lines
 end
 case outline-number-rrect-neg-inf-5
 d2rrect 0 0 0 4 4 1 0xff800000
@@ -3699,6 +4093,11 @@ case tess-number-path-neg-inf-only
 d2path 0 alt m 1 1 2 1 0xff800000 2 1 2 z
 d2tess 0
 end
+case simp-number-path-neg-inf-only
+d2path 0 alt m 1 1 2 1 0xff800000 2 1 2 z
+d2simp 0 cubics
+d2simp 0 lines
+end
 case outline-number-path-neg-inf-only
 d2path 0 alt m 1 1 2 1 0xff800000 2 1 2 z
 d2outline 0
@@ -3716,6 +4115,11 @@ end
 case tess-number-path-neg-inf-first
 d2path 0 alt m 1 1 2 1 0xff800000 2 1 2 z m 4 4 6 4 5 6 z
 d2tess 0
+end
+case simp-number-path-neg-inf-first
+d2path 0 alt m 1 1 2 1 0xff800000 2 1 2 z m 4 4 6 4 5 6 z
+d2simp 0 cubics
+d2simp 0 lines
 end
 case outline-number-path-neg-inf-first
 d2path 0 alt m 1 1 2 1 0xff800000 2 1 2 z m 4 4 6 4 5 6 z
@@ -3735,6 +4139,11 @@ case tess-number-path-neg-inf-last
 d2path 0 alt m 4 4 6 4 5 6 z m 1 1 2 1 0xff800000 2 1 2 z
 d2tess 0
 end
+case simp-number-path-neg-inf-last
+d2path 0 alt m 4 4 6 4 5 6 z m 1 1 2 1 0xff800000 2 1 2 z
+d2simp 0 cubics
+d2simp 0 lines
+end
 case outline-number-path-neg-inf-last
 d2path 0 alt m 4 4 6 4 5 6 z m 1 1 2 1 0xff800000 2 1 2 z
 d2outline 0
@@ -3752,6 +4161,11 @@ end
 case tess-number-path-neg-inf-hollow
 d2path 0 alt h 1 1 2 1 0xff800000 2 1 2 z m 4 4 6 4 5 6 z
 d2tess 0
+end
+case simp-number-path-neg-inf-hollow
+d2path 0 alt h 1 1 2 1 0xff800000 2 1 2 z m 4 4 6 4 5 6 z
+d2simp 0 cubics
+d2simp 0 lines
 end
 case outline-number-path-neg-inf-hollow
 d2path 0 alt h 1 1 2 1 0xff800000 2 1 2 z m 4 4 6 4 5 6 z
@@ -3771,6 +4185,12 @@ case tess-number-xf-path-neg-inf-0
 d2path 0 alt m 4 4 6 4 5 6 z
 d2xf 0 0 0xff800000 0 0 1 0 0
 d2tess 0
+end
+case simp-number-xf-path-neg-inf-0
+d2path 0 alt m 4 4 6 4 5 6 z
+d2xf 0 0 0xff800000 0 0 1 0 0
+d2simp 0 cubics
+d2simp 0 lines
 end
 case outline-number-xf-path-neg-inf-0
 d2path 0 alt m 4 4 6 4 5 6 z
@@ -3792,6 +4212,12 @@ d2ell 0 3 3 2 1
 d2xf 0 0 0xff800000 0 0 1 0 0
 d2tess 0
 end
+case simp-number-xf-ell-neg-inf-0
+d2ell 0 3 3 2 1
+d2xf 0 0 0xff800000 0 0 1 0 0
+d2simp 0 cubics
+d2simp 0 lines
+end
 case outline-number-xf-ell-neg-inf-0
 d2ell 0 3 3 2 1
 d2xf 0 0 0xff800000 0 0 1 0 0
@@ -3811,6 +4237,12 @@ case tess-number-xf-path-neg-inf-1
 d2path 0 alt m 4 4 6 4 5 6 z
 d2xf 0 0 1 0xff800000 0 1 0 0
 d2tess 0
+end
+case simp-number-xf-path-neg-inf-1
+d2path 0 alt m 4 4 6 4 5 6 z
+d2xf 0 0 1 0xff800000 0 1 0 0
+d2simp 0 cubics
+d2simp 0 lines
 end
 case outline-number-xf-path-neg-inf-1
 d2path 0 alt m 4 4 6 4 5 6 z
@@ -3832,6 +4264,12 @@ d2ell 0 3 3 2 1
 d2xf 0 0 1 0xff800000 0 1 0 0
 d2tess 0
 end
+case simp-number-xf-ell-neg-inf-1
+d2ell 0 3 3 2 1
+d2xf 0 0 1 0xff800000 0 1 0 0
+d2simp 0 cubics
+d2simp 0 lines
+end
 case outline-number-xf-ell-neg-inf-1
 d2ell 0 3 3 2 1
 d2xf 0 0 1 0xff800000 0 1 0 0
@@ -3851,6 +4289,12 @@ case tess-number-xf-path-neg-inf-2
 d2path 0 alt m 4 4 6 4 5 6 z
 d2xf 0 0 1 0 0xff800000 1 0 0
 d2tess 0
+end
+case simp-number-xf-path-neg-inf-2
+d2path 0 alt m 4 4 6 4 5 6 z
+d2xf 0 0 1 0 0xff800000 1 0 0
+d2simp 0 cubics
+d2simp 0 lines
 end
 case outline-number-xf-path-neg-inf-2
 d2path 0 alt m 4 4 6 4 5 6 z
@@ -3872,6 +4316,12 @@ d2ell 0 3 3 2 1
 d2xf 0 0 1 0 0xff800000 1 0 0
 d2tess 0
 end
+case simp-number-xf-ell-neg-inf-2
+d2ell 0 3 3 2 1
+d2xf 0 0 1 0 0xff800000 1 0 0
+d2simp 0 cubics
+d2simp 0 lines
+end
 case outline-number-xf-ell-neg-inf-2
 d2ell 0 3 3 2 1
 d2xf 0 0 1 0 0xff800000 1 0 0
@@ -3891,6 +4341,12 @@ case tess-number-xf-path-neg-inf-3
 d2path 0 alt m 4 4 6 4 5 6 z
 d2xf 0 0 1 0 0 0xff800000 0 0
 d2tess 0
+end
+case simp-number-xf-path-neg-inf-3
+d2path 0 alt m 4 4 6 4 5 6 z
+d2xf 0 0 1 0 0 0xff800000 0 0
+d2simp 0 cubics
+d2simp 0 lines
 end
 case outline-number-xf-path-neg-inf-3
 d2path 0 alt m 4 4 6 4 5 6 z
@@ -3912,6 +4368,12 @@ d2ell 0 3 3 2 1
 d2xf 0 0 1 0 0 0xff800000 0 0
 d2tess 0
 end
+case simp-number-xf-ell-neg-inf-3
+d2ell 0 3 3 2 1
+d2xf 0 0 1 0 0 0xff800000 0 0
+d2simp 0 cubics
+d2simp 0 lines
+end
 case outline-number-xf-ell-neg-inf-3
 d2ell 0 3 3 2 1
 d2xf 0 0 1 0 0 0xff800000 0 0
@@ -3931,6 +4393,12 @@ case tess-number-xf-path-neg-inf-4
 d2path 0 alt m 4 4 6 4 5 6 z
 d2xf 0 0 1 0 0 1 0xff800000 0
 d2tess 0
+end
+case simp-number-xf-path-neg-inf-4
+d2path 0 alt m 4 4 6 4 5 6 z
+d2xf 0 0 1 0 0 1 0xff800000 0
+d2simp 0 cubics
+d2simp 0 lines
 end
 case outline-number-xf-path-neg-inf-4
 d2path 0 alt m 4 4 6 4 5 6 z
@@ -3952,6 +4420,12 @@ d2ell 0 3 3 2 1
 d2xf 0 0 1 0 0 1 0xff800000 0
 d2tess 0
 end
+case simp-number-xf-ell-neg-inf-4
+d2ell 0 3 3 2 1
+d2xf 0 0 1 0 0 1 0xff800000 0
+d2simp 0 cubics
+d2simp 0 lines
+end
 case outline-number-xf-ell-neg-inf-4
 d2ell 0 3 3 2 1
 d2xf 0 0 1 0 0 1 0xff800000 0
@@ -3971,6 +4445,12 @@ case tess-number-xf-path-neg-inf-5
 d2path 0 alt m 4 4 6 4 5 6 z
 d2xf 0 0 1 0 0 1 0 0xff800000
 d2tess 0
+end
+case simp-number-xf-path-neg-inf-5
+d2path 0 alt m 4 4 6 4 5 6 z
+d2xf 0 0 1 0 0 1 0 0xff800000
+d2simp 0 cubics
+d2simp 0 lines
 end
 case outline-number-xf-path-neg-inf-5
 d2path 0 alt m 4 4 6 4 5 6 z
@@ -3992,6 +4472,12 @@ d2ell 0 3 3 2 1
 d2xf 0 0 1 0 0 1 0 0xff800000
 d2tess 0
 end
+case simp-number-xf-ell-neg-inf-5
+d2ell 0 3 3 2 1
+d2xf 0 0 1 0 0 1 0 0xff800000
+d2simp 0 cubics
+d2simp 0 lines
+end
 case outline-number-xf-ell-neg-inf-5
 d2ell 0 3 3 2 1
 d2xf 0 0 1 0 0 1 0 0xff800000
@@ -4011,6 +4497,11 @@ case tess-number-ellipse-overflow
 d2ell 0 2e38 0 2e38 1
 d2tess 0
 end
+case simp-number-ellipse-overflow
+d2ell 0 2e38 0 2e38 1
+d2simp 0 cubics
+d2simp 0 lines
+end
 case outline-number-ellipse-overflow
 d2ell 0 2e38 0 2e38 1
 d2outline 0
@@ -4029,6 +4520,12 @@ case tess-number-ellipse-scale-overflow
 d2ell 0 2 3 1 1
 d2xf 0 0 2e38 0 0 1 0 0
 d2tess 0
+end
+case simp-number-ellipse-scale-overflow
+d2ell 0 2 3 1 1
+d2xf 0 0 2e38 0 0 1 0 0
+d2simp 0 cubics
+d2simp 0 lines
 end
 case outline-number-ellipse-scale-overflow
 d2ell 0 2 3 1 1
@@ -4050,6 +4547,12 @@ d2path 0 alt m 0 0 1 0 2 2 0 1 z
 d2xf 0 0 2e38 0 0 1 0 0
 d2tess 0
 end
+case simp-number-path-scale-overflow
+d2path 0 alt m 0 0 1 0 2 2 0 1 z
+d2xf 0 0 2e38 0 0 1 0 0
+d2simp 0 cubics
+d2simp 0 lines
+end
 case outline-number-path-scale-overflow
 d2path 0 alt m 0 0 1 0 2 2 0 1 z
 d2xf 0 0 2e38 0 0 1 0 0
@@ -4069,6 +4572,12 @@ case tess-number-ellipse-shear-overflow
 d2ell 0 2e38 2e38 1e38 1e38
 d2xf 0 0 1 2 0 1 0 0
 d2tess 0
+end
+case simp-number-ellipse-shear-overflow
+d2ell 0 2e38 2e38 1e38 1e38
+d2xf 0 0 1 2 0 1 0 0
+d2simp 0 cubics
+d2simp 0 lines
 end
 case outline-number-ellipse-shear-overflow
 d2ell 0 2e38 2e38 1e38 1e38
@@ -4090,6 +4599,12 @@ d2ell 0 0 0 0 0
 d2xf 0 0 0x7f800000 0 0 1 0 0
 d2tess 0
 end
+case simp-number-ellipse-zero-times-infinity
+d2ell 0 0 0 0 0
+d2xf 0 0 0x7f800000 0 0 1 0 0
+d2simp 0 cubics
+d2simp 0 lines
+end
 case outline-number-ellipse-zero-times-infinity
 d2ell 0 0 0 0 0
 d2xf 0 0 0x7f800000 0 0 1 0 0
@@ -4109,6 +4624,12 @@ case tess-number-ellipse-crosses-zero-under-infinite-scale
 d2ell 0 0 0 2 2
 d2xf 0 0 0x7f800000 0 0 1 0 0
 d2tess 0
+end
+case simp-number-ellipse-crosses-zero-under-infinite-scale
+d2ell 0 0 0 2 2
+d2xf 0 0 0x7f800000 0 0 1 0 0
+d2simp 0 cubics
+d2simp 0 lines
 end
 case outline-number-ellipse-crosses-zero-under-infinite-scale
 d2ell 0 0 0 2 2
@@ -4130,6 +4651,12 @@ d2ell 0 1 0 1 2
 d2xf 0 0 0x7f800000 0 0 1 0 0
 d2tess 0
 end
+case simp-number-ellipse-touches-zero-under-infinite-scale
+d2ell 0 1 0 1 2
+d2xf 0 0 0x7f800000 0 0 1 0 0
+d2simp 0 cubics
+d2simp 0 lines
+end
 case outline-number-ellipse-touches-zero-under-infinite-scale
 d2ell 0 1 0 1 2
 d2xf 0 0 0x7f800000 0 0 1 0 0
@@ -4149,6 +4676,12 @@ case tess-number-rrect-crosses-zero-under-infinite-scale
 d2rrect 0 -2 -1 2 3 1 1
 d2xf 0 0 0xff800000 0 0 1 0 0
 d2tess 0
+end
+case simp-number-rrect-crosses-zero-under-infinite-scale
+d2rrect 0 -2 -1 2 3 1 1
+d2xf 0 0 0xff800000 0 0 1 0 0
+d2simp 0 cubics
+d2simp 0 lines
 end
 case outline-number-rrect-crosses-zero-under-infinite-scale
 d2rrect 0 -2 -1 2 3 1 1
@@ -4170,6 +4703,12 @@ d2rrect 0 -2 -1 0 3 1 1
 d2xf 0 0 0xff800000 0 0 1 0 0
 d2tess 0
 end
+case simp-number-rrect-touches-zero-under-infinite-scale
+d2rrect 0 -2 -1 0 3 1 1
+d2xf 0 0 0xff800000 0 0 1 0 0
+d2simp 0 cubics
+d2simp 0 lines
+end
 case outline-number-rrect-touches-zero-under-infinite-scale
 d2rrect 0 -2 -1 0 3 1 1
 d2xf 0 0 0xff800000 0 0 1 0 0
@@ -4189,6 +4728,12 @@ case tess-number-path-identity-with-infinity
 d2path 0 alt m 0 0 2 0 0x7f800000 5 z
 d2xf 0 0 1 0 0 1 0 0
 d2tess 0
+end
+case simp-number-path-identity-with-infinity
+d2path 0 alt m 0 0 2 0 0x7f800000 5 z
+d2xf 0 0 1 0 0 1 0 0
+d2simp 0 cubics
+d2simp 0 lines
 end
 case outline-number-path-identity-with-infinity
 d2path 0 alt m 0 0 2 0 0x7f800000 5 z
@@ -4210,6 +4755,12 @@ d2path 0 alt m 0 0 2 0 0x7f800000 5 z
 d2xf 0 0 1 1 0 1 0 0
 d2tess 0
 end
+case simp-number-path-shear-with-infinity
+d2path 0 alt m 0 0 2 0 0x7f800000 5 z
+d2xf 0 0 1 1 0 1 0 0
+d2simp 0 cubics
+d2simp 0 lines
+end
 case outline-number-path-shear-with-infinity
 d2path 0 alt m 0 0 2 0 0x7f800000 5 z
 d2xf 0 0 1 1 0 1 0 0
@@ -4229,6 +4780,11 @@ case tess-number-path-nan-with-infinity
 d2path 0 alt m 4 4 0x7fc00000 2 0x7f800000 0 z
 d2tess 0
 end
+case simp-number-path-nan-with-infinity
+d2path 0 alt m 4 4 0x7fc00000 2 0x7f800000 0 z
+d2simp 0 cubics
+d2simp 0 lines
+end
 case outline-number-path-nan-with-infinity
 d2path 0 alt m 4 4 0x7fc00000 2 0x7f800000 0 z
 d2outline 0
@@ -4242,6 +4798,85 @@ d2combine 1 0 xor
 d2combine 0 1 exclude
 d2combine 1 0 exclude
 d2outline 1
+end
+case simp-number-path-finite-identity
+d2path 0 alt m -0 -0 2 -0 4 5 z
+d2xf 0 0 1 0 0 1 0 0
+d2simp 0 cubics
+d2simp 0 lines
+end
+case simp-number-path-finite-signed-zero
+d2path 0 alt m -0 -0 2 -0 4 5 z
+d2xf 0 0 1 -0 -0 1 -0 -0
+d2simp 0 cubics
+d2simp 0 lines
+end
+case simp-number-path-finite-translation-pair
+d2path 0 alt m -0 -0 2 -0 4 5 z
+d2xf 0 0 1 0 0 1 2 -1
+d2xf 0 0 1 0 0 1 -2 1
+d2simp 0 cubics
+d2simp 0 lines
+end
+case simp-number-path-infinite-identity
+d2path 0 alt m -0 -0 2 -0 0x7f800000 5 z
+d2xf 0 0 1 0 0 1 0 0
+d2simp 0 cubics
+d2simp 0 lines
+end
+case simp-number-path-infinite-signed-zero
+d2path 0 alt m -0 -0 2 -0 0x7f800000 5 z
+d2xf 0 0 1 -0 -0 1 -0 -0
+d2simp 0 cubics
+d2simp 0 lines
+end
+case simp-number-path-infinite-translation-pair
+d2path 0 alt m -0 -0 2 -0 0x7f800000 5 z
+d2xf 0 0 1 0 0 1 2 -1
+d2xf 0 0 1 0 0 1 -2 1
+d2simp 0 cubics
+d2simp 0 lines
+end
+case simp-number-path-scale-x
+d2path 0 alt m -0 -0 2 -0 -0 4 z
+d2xf 0 0 2 0 0 1 0 0
+d2simp 0 cubics
+d2simp 0 lines
+end
+case simp-number-path-translate-x
+d2path 0 alt m -0 -0 2 -0 -0 4 z
+d2xf 0 0 1 0 0 1 2 0
+d2simp 0 cubics
+d2simp 0 lines
+end
+case simp-number-path-signaling-nan
+d2path 0 alt m 0x7f800001 5 2 0x7f800001 0x7f800001 4 z
+d2simp 0 cubics
+d2simp 0 lines
+end
+case simp-number-path-signaling-nan-identity
+d2path 0 alt m 0x7f800001 5 2 0x7f800001 0x7f800001 4 z
+d2xf 0 0 1 0 0 1 0 0
+d2simp 0 cubics
+d2simp 0 lines
+end
+case simp-number-overflow-0.00390625
+d2ell 0 2e38 0 2e38 1
+d2simp 0 lines 0.00390625
+end
+case simp-number-overflow-16
+d2ell 0 2e38 0 2e38 1
+d2simp 0 lines 16
+end
+case simp-number-scale-overflow-0.00390625
+d2ell 0 2 3 1 1
+d2xf 0 0 2e38 0 0 1 0 0
+d2simp 0 lines 0.00390625
+end
+case simp-number-scale-overflow-16
+d2ell 0 2 3 1 1
+d2xf 0 0 2e38 0 0 1 0 0
+d2simp 0 lines 16
 end
 case curve-diagonal-precision-aliased
 d2target 8 8

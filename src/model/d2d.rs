@@ -274,18 +274,36 @@ pub struct Fig {
 
 impl Fig {
     fn transformed(&self, m: &M) -> Self {
-        let a = |p: P| apply(m, p.0, p.1);
+        self.transform_segments(m, |(x, y)| apply(m, x, y))
+    }
+
+    fn transformed_for_simplify(&self, m: &M) -> Self {
+        if *m == IDENTITY {
+            self.transform_segments(m, |p| p)
+        } else if m[1] == 0.0 && m[2] == 0.0 {
+            // The sink transforms BeginFigure separately. With a diagonal
+            // matrix, it applies each segment coordinate's own scale and shift.
+            self.transform_segments(m, |(x, y)| (x * m[0] + m[4], y * m[3] + m[5]))
+        } else {
+            self.transformed(m)
+        }
+    }
+
+    fn transform_segments(&self, m: &M, a: impl Fn(P) -> P) -> Self {
         Self {
-            start: a(self.start),
+            start: apply(m, self.start.0, self.start.1),
             segs: self.segs.iter().map(|s| match *s { Seg::L(p) => Seg::L(a(p)), Seg::C(p, q, r) => Seg::C(a(p), a(q), a(r)) }).collect(),
             closed: self.closed,
         }
     }
 }
 
-/// a geometry as Simplify hands it on with D2D1_GEOMETRY_SIMPLIFICATION_OPTION_CUBICS_AND_LINES:
-/// the fill mode, whether the segments are flagged FORCE_ROUND_LINE_JOIN, and the figures
+/// The geometry's fill mode, FORCE_ROUND_LINE_JOIN flag and figures.
 pub fn shape(g: &Geom) -> (bool, bool, Vec<Fig>) {
+    shape_with(g, Fig::transformed)
+}
+
+fn shape_with(g: &Geom, transform: fn(&Fig, &M) -> Fig) -> (bool, bool, Vec<Fig>) {
     match g {
         Geom::Rect([l, t, r, b]) => {
             // (MEASURED, simp-rect: the rectangle put in order, three lines from the top left
@@ -320,8 +338,8 @@ pub fn shape(g: &Geom) -> (bool, bool, Vec<Fig>) {
             (false, true, vec![rrect_fig(rrect_points(l, t, r, b, rx.abs(), ry.abs()))])
         }
         Geom::Xf(g, m) => {
-            let (wind, round, figs) = shape(g);
-            let figs = figs.iter().map(|f| f.transformed(m)).collect();
+            let (wind, round, figs) = shape_with(g, transform);
+            let figs = figs.iter().map(|f| transform(f, m)).collect();
             (wind, round, figs)
         }
     }
@@ -369,7 +387,8 @@ pub fn flatten_t<T: Flt>(b: [[T; 2]; 4], tol: T) -> Vec<([T; 2], f64, [T; 2])> {
     let sub = |a: V<T>, b: V<T>| [a[0] - b[0], a[1] - b[1]];
     let add = |a: V<T>, b: V<T>| [a[0] + b[0], a[1] + b[1]];
     let sc = |a: V<T>, k: f32| [a[0] * T::k(k), a[1] * T::k(k)];
-    let norm = |a: V<T>| { let (x, y) = (a[0].abs(), a[1].abs()); if y > x { y } else { x } };
+    // The maximum selects Y on an unordered comparison.
+    let norm = |a: V<T>| { let (x, y) = (a[0].abs(), a[1].abs()); if x > y { x } else { y } };
     let tol = if tol >= T::ZERO { tol } else { T::ZERO } * T::k(6.0);
     let quarter = tol * T::k(0.25);
     let [b0, b1, b2, b3] = b;
@@ -407,7 +426,7 @@ pub fn flatten_t<T: Flt>(b: [[T; 2]; 4], tol: T) -> Vec<([T; 2], f64, [T; 2])> {
         } else {
             while steps % 2 == 0 {
                 let tmp = sub(sc(e2, 2.0), e3);
-                if !(norm(e3) <= quarter && norm(tmp) <= quarter) {
+                if !e3.into_iter().chain(tmp).all(|v| v.abs() <= quarter) {
                     break;
                 }
                 e1 = add(sc(e1, 2.0), e2);
@@ -971,8 +990,10 @@ fn rrect_fig(p: [P; 16]) -> Fig {
 /// three points and the side's end]
 fn rrect_points(l: f32, t: f32, r: f32, b: f32, rx: f32, ry: f32) -> [P; 16] {
     const IN: f64 = 0.44771525016920655;
-    let rx = (0.5 * (r - l)).min(rx);
-    let ry = (0.5 * (b - t)).min(ry);
+    let half_x = 0.5 * (r - l);
+    let half_y = 0.5 * (b - t);
+    let rx = if half_x < rx { half_x } else { rx };
+    let ry = if half_y < ry { half_y } else { ry };
     let kx = (f64::from(rx) * IN) as f32;
     let ky = (f64::from(ry) * IN) as f32;
     [
@@ -2353,6 +2374,10 @@ impl D2d {
                     _ => return Err(Fail::Bad),
                 };
                 let mut figs: Vec<Figure> = Vec::new();
+                let coordinate = |i| f(op, i).map(|v| {
+                    // The x86 executor's float return quiets a signaling NaN.
+                    if super::arch() == 32 && v.is_nan() { f32::from_bits(v.to_bits() | 0x0040_0000) } else { v }
+                });
                 // The figure begun by "m" or "h" and still waiting for "z" or "o".
                 let mut open: Option<Figure> = None;
                 let mut i = 3;
@@ -2362,7 +2387,7 @@ impl D2d {
                             if open.is_some() {
                                 return Err(Fail::Bad);
                             }
-                            open = Some(Figure { pts: vec![(f(op, i + 1)?, f(op, i + 2)?)], closed: false, hollow: begin == "h" });
+                            open = Some(Figure { pts: vec![(coordinate(i + 1)?, coordinate(i + 2)?)], closed: false, hollow: begin == "h" });
                             i += 3;
                         }
                         "z" | "o" => {
@@ -2377,7 +2402,7 @@ impl D2d {
                             let Some(fig) = &mut open else {
                                 return Err(Fail::Bad);
                             };
-                            fig.pts.push((f(op, i)?, f(op, i + 1)?));
+                            fig.pts.push((coordinate(i)?, coordinate(i + 1)?));
                             i += 2;
                         }
                     }
@@ -2508,7 +2533,7 @@ impl D2d {
                 let Some(simp) = simp else { return Err(Fail::Unmodeled(open::D2D_SIMP)) };
                 hit(clause::D2D_SIMPLIFY);
                 let tol = if len > at { f(op, at)? } else { 0.25 };
-                let (wind, round, figs) = shape(&g);
+                let (wind, round, figs) = shape_with(&g, Fig::transformed_for_simplify);
                 let figs = match simp {
                     Simplification::CubicsAndLines => figs,
                     Simplification::Lines => flat_figs(&figs, tol),
