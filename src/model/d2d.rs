@@ -3912,16 +3912,31 @@ fn wide_rectangle_clip(points: &[(f64, f64)], target_width: usize, target_height
             return Some(if failed_edge { RectangleClip::CancelFill }
                 else { RectangleClip::Contours(Vec::new()) });
         }
+        if frame == Frame::Aliased {
+            let corner = -f64::from(guard);
+            let (x, b) = (f64::from(near), f64::from(b));
+            // Keep the long diagonal intact so the fixed-point scan converter
+            // interpolates between its snapped endpoints.
+            let mut polygons = vec![vec![(corner, corner), (x, corner), (x, b)]];
+            if upper_left {
+                // Above the top, subtract the full band to keep the other
+                // side of the diagonal with the opposite winding.
+                let top = f64::from(t);
+                polygons.push(vec![(corner, top), (x, top), (x, corner), (corner, corner)]);
+            }
+            if !downward {
+                for polygon in &mut polygons {
+                    polygon.reverse();
+                }
+            }
+            return Some(RectangleClip::Contours(polygons));
+        }
         // Setup uses the line from the lower guard corner to the finite
         // bottom. The span then advances one fixed X unit for each Y unit.
         let height = b - 1.0 / 16.0;
         let slope = (near + guard) / (height + guard);
         let start = f64::from(((near - slope * height) * 16.0).floor() / 16.0);
-        // At an integral intercept the projected edge hits pixel centers.
-        // Keep the measured fallback until the alias tie is resolved.
-        if t <= 0.0 || frame != Frame::Aliased || start.fract() != 0.0 {
-            return Some(projected_contours(start, depth.min(f64::from(height))));
-        }
+        return Some(projected_contours(start, depth.min(f64::from(height))));
     }
     // The larger measured range still uses the lower diagonal when a top
     // above the target has a finite product.

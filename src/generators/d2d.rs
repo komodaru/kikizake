@@ -2014,6 +2014,45 @@ d2path 0 wind m -6.490385773706501e+32 262143.5 524279.25 262143.5 524279.25 1.9
 d2fillg 0 191 71 39 255
 d2read
 end");
+    writeln!(s, "case fill-wide-rect-projected-aliased-left-intercept
+d2target 20 24
+d2clear 19 55 87 201
+d2aa aliased
+d2fill 2.59868373046787e+33 2.03125 131060.734375 131072.0 191 71 39 255
+d2read
+end");
+    writeln!(s, "case fill-wide-rect-projected-aliased-zero-intercept-upper-left
+d2target 20 24
+d2clear 19 55 87 201
+d2aa aliased
+d2fill -2.59868373046787e+33 2.03125 131071.984375 131072.0 191 71 39 255
+d2read
+end");
+    writeln!(s, "case fill-wide-rect-projected-aliased-right-intercept
+d2target 20 24
+d2clear 19 55 87 201
+d2aa aliased
+d2fill 2.5986831114978506e+33 2.03125 131075.734375 131072.015625 191 71 39 255
+d2read
+end");
+    writeln!(s, "case fill-wide-rect-projected-aliased-reflected-compound-winding
+d2target 32 29
+d2clear 19 55 87 201
+d2aa aliased
+d2xform -2 0 0 0.25 0.5 0.625
+d2path 0 wind m -1.357244498918945e+33 501815.96875 -62731.39453125 501815.96875 -62731.39453125 3.5 -1.357244498918945e+33 3.5 z m 2.25 1.125 7.75 1.125 7.75 10.125 2.25 10.125 z
+d2fillg 0 191 71 39 255
+d2read
+end");
+    writeln!(s, "case fill-wide-rect-projected-aliased-scaled-compound-upper-left
+d2target 32 29
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 0.125 0 0 2 0.5 0.625
+d2path 0 wind m -5.396446169383399e+33 252393.25 4038214.5 252393.25 4038214.5 -0.25 -5.396446169383399e+33 -0.25 z m 2.25 1.125 7.75 1.125 7.75 10.125 2.25 10.125 z
+d2fillg 0 191 71 39 255
+d2read
+end");
     writeln!(s, "case combine-open-centered-mixed-axes
 d2ell 0 0 0 3 5
 d2xf 1 0 8796093022208 -4398046511104 4398046511104 -2199023255552.0 0 0
