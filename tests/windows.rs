@@ -324,7 +324,7 @@ fn models_match_windows() {
                         || name == "outline-open-reversed-y"
                         || name == "outline-open-reversed-x"
                         || name == "outline-open-reversed-x-translated"
-                        || name == "outline-open-reversed-x-six-steps"
+                        || matches!(name.as_str(), "outline-open-reversed-x-six-steps" | "outline-open-reversed-x-six-trim")
                         || name.starts_with("nonfinite-rect-dest-")
                         || name.starts_with("fill-wide-rect-edge-")
                         || name.starts_with("fill-wide-compound-edge-")
