@@ -49,6 +49,24 @@ fn path(wind: bool, figs: &[&[(f32, f32)]]) -> Geom {
     Geom::Path { wind, figs: figs.iter().map(|p| Figure { pts: p.to_vec(), closed: true, hollow: false }).collect() }
 }
 
+#[test]
+fn hollow_recuts_keep_exact_axis_vertices() {
+    let output = run(concat!(
+        "d2path 0 alt h -4 4 6 6 3 -1 z m 8 -4 -6 -4 1 2 o\n",
+        "d2rect 1 -2 -2 4 4\n",
+        "d2combine 0 1 intersect\n",
+    ));
+    // The hollow run and the filled contour end at the same exact x = 0 crossing.
+    let expected = concat!(
+        "combine F 0 B c0000000 40249249 1 L 00000000 3f924925 E 0 ",
+        "B 40800000 3faaaaab 1 L 4059ca82 bd74898d E 0 ",
+        "B c0000000 c0000000 0 L 40800000 c0000000 L 40800000 bf124925 ",
+        "L 4059ca82 bd74898d L 3f800000 40000000 L 00000000 3f924925 ",
+        "L c0000000 bf124925 L c0000000 c0000000 E 1 hr 00000000",
+    );
+    assert_eq!(output.last().map(String::as_str), Some(expected));
+}
+
 /// unimodular integer matrices and power-of-two scales: their inverses are exact, and inverting
 /// twice gives the matrix back
 #[test]

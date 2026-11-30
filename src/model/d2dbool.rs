@@ -639,12 +639,18 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Vec
                 let mut point = resume;
                 // For two recut straight edges the sink can emit the exact
                 // intersection when both original spans agree at f32 precision.
+                // At an axis crossing of a hollow span, a cut on either edge
+                // suffices under the same agreement rule.
                 // Subsequent cuts still start from this edge's rounded result.
+                let exact = x.f64();
+                let first_cut = a != Q::int(first.s).f64();
+                let other_cut = c != Q::int(other.s).f64();
+                let recut_hollow_axis = (first.dir == 0 || other.dir == 0)
+                    && (first_cut || other_cut) && (exact.0 == 0.0 || exact.1 == 0.0);
                 if !workspace.centered && parts.get(i).is_some_and(Option::is_none)
                     && parts.get(j).is_some_and(Option::is_none)
-                    && a != Q::int(first.s).f64() && c != Q::int(other.s).f64()
+                    && ((first_cut && other_cut) || recut_hollow_axis)
                 {
-                    let exact = x.f64();
                     let expected = output_bits(exact);
                     if output_bits(pair_point(first, other, i < j)) == expected
                         && output_bits(pair_point(other, first, j < i)) == expected
