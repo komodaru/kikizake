@@ -52,23 +52,23 @@ private def insetWith (fuel : Nat) (d : Bool) (pen : Pen) (dash : Option DashSty
       | some ds => dashedFromWorld fuel d p ds m minv world
     let world ← flattenedWorld d m minv flatness path
     if !hasClosedFigure world then
-      pure (0 :: encodePoints (← outline pen world))
+      (outline pen world).map encodeOutline
     else
       let whole ← deviceMask r m winding path
       let double := { pen with width := r.add pen.width pen.width }
-      let outlines ← (figures path).mapM fun f => do
-        let world ← flattenedWorld d m minv flatness f
+      let result : ExceptT Int Option (List (List Pt)) := (figures path).mapM fun f => do
+        let world ← ExceptT.lift (flattenedWorld d m minv flatness f)
         if figClosed f then do
-          let border ← match dash with
+          let border ← ExceptT.mk (match dash with
             | some ds =>
               if (dashPattern ds).isSome then
                 insetDashFromWorld fuel d pen ds m minv world
               else outline double world
-            | none => outline double world
-          let own ← deviceMask r identity true border
-          pure (regionPoints (← insetRegion own whole))
-        else outline pen world
-      pure (0 :: encodePoints outlines.flatten)
+            | none => outline double world)
+          let own ← ExceptT.lift (deviceMask r identity true border)
+          pure (regionPoints (← ExceptT.lift (insetRegion own whole)))
+        else ExceptT.mk (outline pen world)
+      result.run.map (fun out => encodeOutline (out.map List.flatten))
 
 def insetOutline (d : Bool) (pen : Pen) (m : List Nat) (flatness : Nat) (winding : Bool)
     (path : List Pt) : Option (List Int) :=
@@ -91,7 +91,8 @@ theorem open_dashed_figures_keep_the_centered_route (fuel : Nat) (d : Bool) (pen
     (hopen : hasClosedFigure world = false) :
     dashedInsetOutline fuel d pen dash m flatness winding path =
       dashedOutline fuel d pen dash m flatness path := by
-  simp [dashedInsetOutline, insetWith, dashedOutline, hinv, hworld, hopen]
+  cases ho : dashedFromWorld fuel d pen dash m minv world <;>
+    simp [dashedInsetOutline, insetWith, dashedOutline, hinv, hworld, hopen, ho]
 
 private def examplePen : Pen := ⟨one, 0x40800000, 0, 0, 0, []⟩
 private def square : List Pt :=

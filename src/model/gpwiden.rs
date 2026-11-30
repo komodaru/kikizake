@@ -65,8 +65,8 @@ pub enum Join {
     Round,
     MiterClipped,
     /// a value past 0 ..= 3 (GdipSetPenLineJoin takes any): on x64 no point at an open
-    /// subpath's interior vertex and a closed one fails the widening; on x86 every widening
-    /// fails (golden penjoin-4, penjoin--1)
+    /// subpath's interior vertex and a closed one fails the widening; on x86 the first join
+    /// fails as well in an open subpath (golden penjoin-4, penjoin--1, penobject-41)
     Nothing,
 }
 impl Join {

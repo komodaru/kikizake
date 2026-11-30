@@ -651,6 +651,11 @@ spec/lean/Kikizake/GdiPlus/WideRoute.lean::anchor_dashes_without_pattern_use_sol
 spec/lean/Kikizake/GdiPlus/WideRoute.lean::anchored_dash_keeps_round_cap lean GP.PEN.WIDE.ANCHOR.OUTLINE
 spec/lean/Kikizake/GdiPlus/WideRoute.lean::diamond_anchor_follows_the_body lean GP.PEN.WIDE.ANCHOR.OUTLINE
 spec/lean/Kikizake/GdiPlus/WideRoute.lean::overlapping_arrow_walks_leave_one_vertex lean GP.PEN.WIDE.ANCHOR.OUTLINE
+spec/lean/Kikizake/GdiPlus/WideRoute.lean::supported_join_never_fails lean GP.PEN.WIDE.JOIN
+spec/lean/Kikizake/GdiPlus/WideRoute.lean::invalid_join_fails_at_first_join lean GP.PEN.WIDE.JOIN
+spec/lean/Kikizake/GdiPlus/WideRoute.lean::invalid_join_rejects_closed_figures lean GP.PEN.WIDE.JOIN
+spec/lean/Kikizake/GdiPlus/WideRoute.lean::invalid_join_open_corner_depends_on_architecture lean GP.PEN.WIDE.JOIN
+spec/lean/Kikizake/GdiPlus/WideRoute.lean::repeated_vertex_can_leave_no_open_join lean GP.PEN.WIDE.JOIN
 spec/lean/Kikizake/GdiPlus/Wide.lean::bevel_side_bound lean GP.PEN.WIDE.JOIN
 spec/lean/Kikizake/GdiPlus/Wide.lean::right_angle_miter lean GP.PEN.WIDE.JOIN
 spec/lean/Kikizake/GdiPlus/Wide.lean::right_angle_compound lean GP.PEN.WIDE.JOIN
