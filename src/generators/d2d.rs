@@ -1742,6 +1742,16 @@ d2tess 0
 d2area 0
 end");
     }
+    for (name, points) in [
+        ("integer", "8 -9 -7 -3 5 4 3 6 -8 -9 -5 0"),
+        ("eighth-grid", "5.375 1.25 0.5 0.625 4.875 -2.5 0.75 -1.125 1.625 2.125 2.375 2.125 0.875 -1.625 2 2.625"),
+        ("multiple-crossings", "-7 -8 15 30 41 -16 43 46 3 -16 -9 18 -19 -4 37 -8 -3 22"),
+    ] {
+        writeln!(s, "case tess-recut-exchange-{name}
+d2path 0 wind m {points} z
+d2tess 0
+end");
+    }
     for (name, figures) in [
         ("unequal-tips", "m 0 0 4 0 -1 3 z m 0 0 1 5 -4 0 z"),
         ("unequal-tips-reflected", "m 0 0 -4 0 1 5 z m 0 0 -1 3 4 0 z"),
