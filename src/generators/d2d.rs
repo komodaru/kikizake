@@ -1139,6 +1139,22 @@ d2combine 1 1 {op} {tolerance}
 end");
         }
     }
+    for (name, shape, matrix, tolerance) in [
+        ("early", "0 14.5 27 7 1.5", "0 0 0 0.25 13 -0.01953125", 0.00048828125),
+        ("late", "0 14.5 27 7 1.5", "0 0 0 0.25 13 -0.02734375", 0.00048828125),
+        ("coarse", "0 14.5 27 7 1.5", "0 0 0 0.25 13 -0.03955078125", 0.0009765625),
+        ("fine", "0 14.5 27 7 1.5", "0 0 0 0.25 13 -0.0234375", 0.000244140625),
+        ("wider-radius", "0 14.5 16 7 5.5", "0 0 0 0.125 0 -0.0830078125", 0.001953125),
+        ("oblique", "-1 14.5 36 7 5.5", "0 0 0.625 1.025 -2.5 -0.06640625", 0.001953125),
+    ] {
+        for op in ["union", "intersect"] {
+            writeln!(s, "case outline-shared-trim-rounded-midpoint-{name}-{op}
+d2rrect 0 0 {shape}
+d2xf 1 0 {matrix}
+d2combine 1 1 {op} {tolerance}
+end");
+        }
+    }
     writeln!(s, "case outline-ellipse-oblique-reversed-tie
 d2ell 0 0 -3 1.5 3
 d2xf 1 0 0.5 -5e-07 0 0 2.25 2.25
