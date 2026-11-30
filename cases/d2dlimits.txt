@@ -1885,6 +1885,42 @@ d2path 0 alt m -2.670490829302881e+32 0.25 524286.0 0.25 524286.0 318557.96875 -
 d2fillg 0 191 71 39 255
 d2read
 end
+case fill-wide-rect-projected-left-guard-reflected-cancels-fill
+d2target 9 8
+d2clear 19 55 87 201
+d2aa aliased
+d2xform -2 0 0 0.5 0.25 0.5
+d2path 0 wind m 3.245487284468843e+32 1048573.0625 1.125 1048573.0625 1.125 93.24998474121094 3.245487284468843e+32 93.24998474121094 z m -1.875 1.0 -2.875 1.0 -2.875 11.0 -1.875 11.0 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-rect-projected-left-guard-per-primitive-cancels-fill
+d2target 9 8
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0 0 1 0 0
+d2path 0 wind m -6.490536647648789e+32 12.250000953674316 -524286.6875 12.250000953674316 -524286.6875 524287.03125 -6.490536647648789e+32 524287.03125 z m 4.0 1.0 6.0 1.0 6.0 6.0 4.0 6.0 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-rect-projected-left-guard-intersection-outside-keeps-companion
+d2target 9 8
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0 0 1 0 0
+d2path 0 wind m 4.0 1.0 6.0 1.0 6.0 6.0 4.0 6.0 z m -2.0282424110761506e+31 16777216.0 -524287.0 16777216.0 -524287.0 0.5000000596046448 -2.0282424110761506e+31 0.5000000596046448 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-rect-projected-left-guard-original-edge-outside-keeps-companion
+d2target 9 8
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2path 0 alt m 4.0 1.0 6.0 1.0 6.0 6.0 4.0 6.0 z m -6.490341285236339e+32 1.5000001192092896 -524287.03125 1.5000001192092896 -524287.03125 524292.0 -6.490341285236339e+32 524292.0 z
+d2fillg 0 191 71 39 255
+d2read
+end
 case combine-open-centered-mixed-axes
 d2ell 0 0 0 3 5
 d2xf 1 0 8796093022208 -4398046511104 4398046511104 -2199023255552.0 0 0
