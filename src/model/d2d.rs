@@ -3795,6 +3795,7 @@ impl Frame {
 
 const SCAN_GUARD: f32 = 65536.0;
 const FIXED_SCAN_LIMIT: f32 = 8388608.0;
+const RECTANGLE_DIAGONAL_GUARD: f32 = 524288.0;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum CurveClip {
@@ -3802,9 +3803,14 @@ enum CurveClip {
     StrokeOrLayer,
 }
 
+enum RectangleClip {
+    Contours(Vec<Vec<(f64, f64)>>),
+    CancelFill,
+}
+
 /// A single rectangular contour can acquire a diagonal edge when the
 /// product of its far horizontal coordinate and its bottom overflows.
-fn wide_rectangle_polygons(points: &[(f64, f64)], target_width: usize) -> Option<Vec<Vec<(f64, f64)>>> {
+fn wide_rectangle_clip(points: &[(f64, f64)], target_width: usize, target_height: usize) -> Option<RectangleClip> {
     let &[a, b, c, d] = points else { return None };
     let corners = [a, b, c, d].map(|(x, y)| (x as f32, y as f32));
     let [l, t, r, b] = corner_bounds(corners);
@@ -3816,22 +3822,15 @@ fn wide_rectangle_polygons(points: &[(f64, f64)], target_width: usize) -> Option
         // endpoint can lose the near edge before the snap to the scan grid.
         let (l, t, r, b) = (l.max(-SCAN_GUARD), t.max(-SCAN_GUARD), r.min(SCAN_GUARD), b.min(SCAN_GUARD));
         if l >= r || t >= b {
-            return Some(Vec::new());
+            return Some(RectangleClip::Contours(Vec::new()));
         }
         // Preserve each rectangle's winding when combining contours.
         let rectangle = corners.map(|(x, y)| (f64::from(x.clamp(l, r)), f64::from(y.clamp(t, b))));
-        return Some(vec![rectangle.to_vec()]);
+        return Some(RectangleClip::Contours(vec![rectangle.to_vec()]));
     }
     let (far, near) = if l.abs() > r.abs() { (l, r) } else { (r, l) };
     // The diagonal can reach the target even if its vertical edge lies past the guard.
     if b <= 0.0 || near.abs() > FIXED_SCAN_LIMIT || !(far * b).is_infinite() {
-        return None;
-    }
-    // The larger measured range still uses the lower diagonal when a top
-    // above the target has a finite product.
-    if (t < -SCAN_GUARD || b > SCAN_GUARD)
-        && (b.max(near.abs()) > 4.0 * SCAN_GUARD || t < 0.0 && (far * t).is_infinite())
-    {
         return None;
     }
     // The surviving vertical edge determines the winding of the replacement.
@@ -3840,6 +3839,39 @@ fn wide_rectangle_polygons(points: &[(f64, f64)], target_width: usize) -> Option
     let downward = corners.iter().zip(corners.iter().cycle().skip(1)).any(|(a, z)| {
         x_key(a.0) == near_key && x_key(z.0) == near_key && a.1 < z.1
     });
+    let guard = RECTANGLE_DIAGONAL_GUARD;
+    let width = f64::from(u32::try_from(target_width).ok()?);
+    let depth = f64::from(u32::try_from(target_height).ok()?) + 1.0;
+    if (-SCAN_GUARD..=0.0).contains(&t) && b >= SCAN_GUARD / 2.0 && near > 0.0
+        && (far * t).is_finite() && f64::from((near - b).abs()) <= 2.0 * (width + depth)
+    {
+        // The finite corner has to fit in the guard's last whole pixel.
+        let last = guard - 1.0;
+        if b.max(near) > last {
+            let failed_edge = b > last && (far < 0.0 || near <= last);
+            return Some(if failed_edge { RectangleClip::CancelFill }
+                else { RectangleClip::Contours(Vec::new()) });
+        }
+        // Setup uses the line from the lower guard corner to the finite
+        // bottom. The span then advances one fixed X unit for each Y unit.
+        let height = b - 1.0 / 16.0;
+        let slope = (near + guard) / (height + guard);
+        let start = f64::from(((near - slope * height) * 16.0).floor() / 16.0);
+        let x = f64::from(near);
+        let depth = depth.min(f64::from(height)).min(x - start);
+        let mut polygon = vec![(start, 0.0), (x, 0.0), (x, depth), (start + depth, depth)];
+        if !downward {
+            polygon.reverse();
+        }
+        return Some(RectangleClip::Contours(vec![polygon]));
+    }
+    // The larger measured range still uses the lower diagonal when a top
+    // above the target has a finite product.
+    if (t < -SCAN_GUARD || b > SCAN_GUARD)
+        && (b.max(near.abs()) > 4.0 * SCAN_GUARD || t < 0.0 && (far * t).is_infinite())
+    {
+        return None;
+    }
     let top_overflow = t > 0.0 && (far * t).is_infinite();
     let (x, t, b) = (f64::from(near), f64::from(t), f64::from(b));
     let height = if x < b { b - 1.0 / 16.0 } else { b };
@@ -3857,7 +3889,7 @@ fn wide_rectangle_polygons(points: &[(f64, f64)], target_width: usize) -> Option
             let end = if x < t { x + 1.0 / 16.0 } else { x };
             vec![(diagonal, 0.0), (end - t, 0.0), (end, t), (at_top, t)]
         } else if far > 0.0 {
-            let right = x.max(target_width as f64 + 1.0);
+            let right = x.max(width + 1.0);
             vec![(diagonal, 0.0), (right, 0.0), (right, t), (at_top, t)]
         } else {
             // The lower diagonal is the right edge of this span. Keep its
@@ -3872,7 +3904,7 @@ fn wide_rectangle_polygons(points: &[(f64, f64)], target_width: usize) -> Option
             polygon.reverse();
         }
     }
-    Some(polygons)
+    Some(RectangleClip::Contours(polygons))
 }
 
 /// MEASURED (D2D.FILL.FIXED, D2D.FILL.AACURVE): a geometry through the transform as closed
@@ -3895,8 +3927,14 @@ fn fixed_polys(tg: &Target, g: &Geom, frame: Frame, mode: CurveClip) -> Res<(boo
             hit(clause::D2D_FILL_HUGE);
             let mut clipped = Vec::new();
             for (p, figure) in ps.iter().zip(&figs) {
-                if mode == CurveClip::GeometryFill && let Some(polygons) = wide_rectangle_polygons(p, tg.w) {
-                    clipped.extend(polygons);
+                if mode == CurveClip::GeometryFill && let Some(rectangle) = wide_rectangle_clip(p, tg.w, tg.h) {
+                    match rectangle {
+                        RectangleClip::Contours(polygons) => clipped.extend(polygons),
+                        RectangleClip::CancelFill => {
+                            clipped.clear();
+                            break;
+                        }
+                    }
                     continue;
                 }
                 if let Some(guarded) = clip_scan_guard(p) {
