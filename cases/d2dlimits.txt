@@ -5320,3 +5320,33 @@ d2xform 1 -1 0 1 0.25 9.525
 d2fillg 0 255 255 255 255
 d2read
 end
+case shared-vertex-point-contact
+d2path 0 wind m 0 0 1 4 4 1 z m 0 0 -1 -4 -4 -1 z m 0 0 -1 4 -4 1 z m 0 0 1 -4 4 -1 z
+d2outline 0
+d2tess 0
+end
+case shared-vertex-point-contact-reordered
+d2path 0 wind m 0 0 1 -4 4 -1 z m 0 0 1 4 4 1 z m 0 0 -1 -4 -4 -1 z m 0 0 -1 4 -4 1 z
+d2outline 0
+d2tess 0
+end
+case shared-vertex-edge-contact
+d2path 0 wind m 0 0 0 4 4 0 z m 0 0 0 -4 -4 0 z m 0 0 0 4 -4 0 z m 0 0 0 -4 4 0 z
+d2outline 0
+d2tess 0
+end
+case shared-vertex-overlap-alternate
+d2path 0 alt m 0 0 4 0 -1 4 z m 0 0 1 4 -4 0 z m 0 0 -4 0 1 -4 z m 0 0 -1 -4 4 0 z
+d2outline 0
+d2tess 0
+end
+case shared-vertex-edge-intersection
+d2path 0 wind m 0 0 0 4 4 0 z m 0 0 0 -4 -4 0 z
+d2path 1 wind m 0 0 0 4 -4 0 z m 0 0 0 -4 4 0 z
+d2combine 0 1 intersect
+end
+case shared-vertex-overlap-xor
+d2path 0 wind m 0 0 -1 4 4 0 z m 0 0 1 -4 -4 0 z
+d2path 1 wind m 0 0 1 4 -4 0 z m 0 0 -1 -4 4 0 z
+d2combine 0 1 xor
+end
