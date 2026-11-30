@@ -1655,10 +1655,7 @@ fn wgl_outline_byte(code: u8, wide: bool, format: i32) -> Res<(String, Vec<list:
         group.split_whitespace().map(|word| usize::from_str_radix(word, 16).ok().ok_or(Fail::Bad)).collect()
     }).collect::<Res<Vec<_>>>()?;
     let lines = outline_commands(advance, &vertices, groups, format)?;
-    let displayed = metrics.split_whitespace()
-        .map(|value| value.parse::<f32>().map(wgl_metric).map_err(|_| Fail::Bad))
-        .collect::<Res<Vec<_>>>()?.join(" ");
-    Ok((displayed, lines))
+    Ok((metrics.to_string(), lines))
 }
 
 fn outline_field<const N: usize>(data: &mut &[u8]) -> Res<[u8; N]> {
@@ -1702,7 +1699,12 @@ fn wgl_outline(code: u16, wide: bool, format: i32) -> Res<(String, Vec<list::Lin
     let offset = u32::from_le_bytes(outline_field(&mut slot)?);
     if offset & 0x8000_0000 != 0 {
         let [byte, ..] = offset.to_le_bytes();
-        return wgl_outline_byte(byte, true, format);
+        let (metrics, lines) = wgl_outline_byte(byte, true, format)?;
+        // A wide alias reuses the byte glyph's geometry and numeric metrics.
+        let metrics = metrics.split_whitespace()
+            .map(|value| value.parse::<f32>().map(wgl_metric).map_err(|_| Fail::Bad))
+            .collect::<Res<Vec<_>>>()?.join(" ");
+        return Ok((metrics, lines));
     }
     let offset = usize::try_from(offset).ok().ok_or(Fail::Bad)?;
     let mut glyph = geometry.get(offset..).ok_or(Fail::Bad)?;
