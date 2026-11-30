@@ -2529,6 +2529,39 @@ d2xform 0 1 -1 0 7 0
 d2grad -64 -64 64 64 rad 22 wrap 3 3 0 0 4 2 3 0 219 10 71 150 0.43 24 191 121 186 1 88 83 252 239 0.625 1 0.25 -0.4 1 1 1
 d2read
 end");
+    let stops = "4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249";
+    for (focus_name, focus) in [("center", "0 0"), ("inside", "0.3125 -0.34"), ("outside", "-3.515625 1.375")] {
+        for ext in ["clamp", "wrap", "mirror"] {
+            for (axis, x, y) in [
+                ("identity", 0, 0),
+                ("shift-x", 1024, 0),
+                ("shift-y", 0, 1024),
+                ("shift-xy", 65536, 65536),
+                ("large-x", 16777216, 0),
+                ("large-neg-y", 0, -16777216),
+            ] {
+                writeln!(s, "case radial-focus-factor-{focus_name}-{ext}-{axis}
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0 1 {} {}
+d2grad {} {} {} {} rad 10 {ext} 2.625 3.375 {focus} 3.25 1.625 {stops} 0.91 1 0 0 1 {x} {y}
+d2read
+end", -x, -y, x - 64, y - 64, x + 64, y + 64);
+            }
+        }
+    }
+    for (name, gamma, coords, opacity, brush, world) in [
+        ("shear", 22, "-9.5 0.5 -2.3125 6.84375 10.875 -5.625", "0.91", "0 1 -1 -0.5 7 3.5", "1 -0.5 0 1 0 0"),
+        ("rotate", 10, "-1 -5.5 2.28125 0.28125 -10.625 -0.5625", "1", "0 1 -1 0 6.875 0.75", "1 0 0 1 0.125 -0.75"),
+    ] {
+        writeln!(s, "case radial-focus-factor-{name}
+d2target 8 8
+d2clear 19 55 87 201
+d2xform {world}
+d2grad -64 -64 64 64 rad {gamma} wrap {coords} {stops} {opacity} {brush}
+d2read
+end");
+    }
     for (name, clear, opacity) in [
         ("opaque", "19 55 87 201", "1"),
         ("over", "19 55 87 201", "0.91"),

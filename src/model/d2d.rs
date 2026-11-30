@@ -1699,15 +1699,17 @@ impl Ramp {
     /// gradfit-* radial bit for bit): a radial gradient centered at c with radii rx, ry and its
     /// origin offset by o, under the world transform w; None where the mapping has no inverse
     #[allow(clippy::too_many_arguments)]
-    pub fn radial(w: &M, c: P, o: P, rx: f32, ry: f32, stops: &[Stop], gamma: Gamma, ext: Extend) -> Option<Ramp> {
+    pub fn radial(target: &M, brush: Option<&M>, c: P, o: P, rx: f32, ry: f32, stops: &[Stop], gamma: Gamma, ext: Extend) -> Option<Ramp> {
         if rx == 0.0 || ry == 0.0 || [c.0, c.1, o.0, o.1, rx, ry].into_iter().any(|v| !v.is_finite()) {
             return Some(Self::one_texel(stops, gamma, ext, true));
         }
+        let w = brush.map_or(*target, |b| mul(b, target));
         let map = |x: f32, y: f32| ((y * w[2] + x * w[0]) + w[4], (y * w[3] + x * w[1]) + w[5]);
         let c0 = map(c.0, c.1);
         let px = map(c.0 + rx, c.1);
         let py = map(c.0, c.1 + ry);
-        let po = map(c.0 + o.0, c.1 + o.1);
+        let focus = (c.0 + o.0, c.1 + o.1);
+        let po = map(focus.0, focus.1);
         // Overflow in the center or either axis invalidates the ellipse mapping.
         // The focus still goes through the sampler when the ellipse is finite.
         if [c0, px, py].into_iter().any(|(x, y)| !x.is_finite() || !y.is_finite()) {
@@ -1763,9 +1765,10 @@ impl Ramp {
         let h = 0.5 / tn as f32;
         let rr = s1 / tn as f32;
         let focal = (o.0 != 0.0 || o.1 != 0.0).then(|| {
-            // The normalization matrix takes the focal point in device coordinates.
-            let (x, y) = po;
-            let ou = ((m[0] * x + m[2] * y) + m[4], (m[1] * x + m[3] * y) + m[5]);
+            // Realize the focus in brush-transformed coordinates. The target
+            // transform is part of the matrix that normalizes that point.
+            let (x, y) = brush.map_or(focus, |b| apply(b, focus.0, focus.1));
+            let ou = apply(&mul(target, &m), x, y);
             let kk = 1.0 - 0.5 / s1.ceil();
             let inside = f64::from(rr * rr) - 1e-6 > f64::from(ou.0 * ou.0 + ou.1 * ou.1);
             Focal { o: ou, ok: (ou.0 * kk, ou.1 * kk), inside }
@@ -3202,11 +3205,10 @@ impl D2d {
                     &[sx, sy, ex, ey] => Ramp::linear(&tg.st.m, (sx, sy), (ex, ey), &stops, gamma, ext),
                     &[cx, cy, ox, oy, rx, ry] => {
                         hit(clause::D2D_GRAD_RADIAL);
-                        let mapping = brush.map_or(tg.st.m, |brush| mul(&brush, &tg.st.m));
                         if brush.is_some_and(|m| m.into_iter().any(|v| !v.is_finite())) {
                             Some(Ramp::one_texel(&stops, gamma, ext, true))
                         } else {
-                            Ramp::radial(&mapping, (cx, cy), (ox, oy), rx, ry, &stops, gamma, ext)
+                            Ramp::radial(&tg.st.m, brush.as_ref(), (cx, cy), (ox, oy), rx, ry, &stops, gamma, ext)
                         }
                     }
                     _ => return Err(Fail::Bad),
