@@ -1353,6 +1353,36 @@ d2read
 end");
         }
     }
+    let cut_polygon = "d2path 0 alt m 0.25 0.25 7.75 1 4.5 7.75 1.5 5 z\n";
+    let cut_attached = "d2path 0 wind m 1.203125 9.357421875 0.8291015625 5.181640625 8.6044921875 -1.6630859375 5.0205078125 7.3095703125 3.4755859375 0.2431640625 z\nd2xf 1 0 1 0.125 -0.25 0.875 -0.09375 0.15625\n";
+    let cut_reflected = "d2path 0 alt m -1.9443359375 3.1435546875 5.37890625 -0.2744140625 0.0966796875 5.8310546875 6.9501953125 -0.8857421875 z\nd2xf 1 0 -1 0.125 0 1 8.375 -0.3125\n";
+    for (name, geometry, world, bounds, mask, opacity, clip, paint) in [
+        ("sheared", cut_polygon, shear, "1 1 6 6", 0, "0.625", "", full_fill),
+        ("reversed-x", cut_polygon, shear, "6 1 1 6", 0, "0.625", "", full_fill),
+        ("reversed-y", cut_polygon, shear, "1 6 6 1", 0, "0.625", "", full_fill),
+        ("left-infinite", cut_polygon, shear, "0xff800000 1 6 6", 0, "0.625", "", full_fill),
+        ("right-infinite", cut_polygon, shear, "1 1 0x7f800000 6", 0, "0.625", "", full_fill),
+        ("attached", cut_attached, "0.625 0 0 1.5 -1 1.5", "0.5361328125 0xff800000 4.70849609375 4.7978515625", 1, "0.625", outer, full_fill),
+        ("reflected", cut_reflected, "0.5 -0.5 0.5 0.5 -0.3125 1.28125", "-1.60986328125 0xff800000 0.32275390625 1.826171875", 1, "0.5", outer, full_fill),
+        ("right-angle", "d2rect 0 -9.223372036854776e18 -9.223372036854776e18 4.75 9.223372036854776e18\n", "0 1 -1 0 8 0", "-9.223372036854776e18 -1.8446744073709552e19 9.223372036854776e18 5.25", 0, "0.625", outer, partial_fill),
+        ("invalid-surface", "d2path 0 alt m -1e30 -5.125 3.875 -5.125 5.125 1e18 -1e30 1e18 z\n", shear, "-1e20 -1.9e19 8e18 1.9e19", 0, "0", "", ""),
+        ("invalid-rotated", "d2path 0 alt m -8e18 -1.2e19 4e19 3.25 -8e18 1e18 z\n", "0 1 -1 0 8 0", "-4e19 -1e30 1.2e19 8e18", 0, "0", "", ""),
+    ] {
+        for phase in ["open", "popped"] {
+            let mut finish = "";
+            if phase == "popped" {
+                finish = if clip.is_empty() { "d2poplayer\n" } else { "d2poplayer\nd2unclip\n" };
+            }
+            writeln!(s, "case layer-cut-{name}-{phase}
+d2target 8 8
+d2clear 19 55 87 201
+{geometry}{clip}d2xform {world}
+d2layer {bounds} {opacity} {mask}
+d2xform {identity}
+{paint}{finish}d2read
+end");
+        }
+    }
     for (name, extent, points, matrix) in [
         ("scan-half", "8388608", "-8388608 -8388608 4.25 -8388608 4.25 8388608 -8388608 8388608", identity),
         ("scan-slope", "8388608", "-1 0.25 8388608 8388608 8388608 -8388608 -1 -8388608", identity),

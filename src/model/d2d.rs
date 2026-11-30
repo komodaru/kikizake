@@ -2757,21 +2757,36 @@ impl D2d {
                                 return layer_push(tg, None, o, bounds.map(f64::from));
                             }
                         }
-                        let quad = quad.map(|(x, y)| (f64::from(x), f64::from(y)));
-                        let mut surface = [f64::INFINITY, f64::INFINITY, f64::NEG_INFINITY, f64::NEG_INFINITY];
-                        let cut: Vec<_> = polys(&figs, &mask_transform).iter()
-                            .map(|p| clip_convex(p, &quad))
+                        // Cut straight masks in their local space, Y then X, using the
+                        // single-precision determinant for each new vertex.
+                        let (_, _, local) = shape(&g);
+                        let mode = CurveClip::GeometryFill;
+                        let local = strip_clip(
+                            strip_clip(local, 1, lo(r[1], r[3]), hi(r[1], r[3]), mode),
+                            0, lo(r[0], r[2]), hi(r[0], r[2]), mode,
+                        );
+                        let device: Vec<_> = local.iter().map(|f| f.transformed(&m)).collect();
+                        let (polygons, surface) = if curve_points(&local).any(|(x, y)| !x.is_finite() || !y.is_finite()) {
+                            // Keep the device-space clipping path for a failed local cut.
+                            let quad = quad.map(|(x, y)| (f64::from(x), f64::from(y)));
+                            let polygons: Vec<_> = polys(&figs, &mask_transform).iter()
+                                .map(|p| clip_convex(p, &quad)).collect();
+                            let surface = polygons.iter().flatten().fold(
+                                [f64::INFINITY, f64::INFINITY, f64::NEG_INFINITY, f64::NEG_INFINITY],
+                                |b, &(x, y)| [b[0].min(x), b[1].min(y), b[2].max(x), b[3].max(y)],
+                            );
+                            if failed_mask_copies(&device, tg.h as f32) {
+                                return layer_push(tg, None, o, surface);
+                            }
+                            (polygons, surface)
+                        } else {
+                            let polygons = device.iter().map(|f| curve_points(std::slice::from_ref(f))
+                                .map(|(x, y)| (f64::from(x), f64::from(y))).collect()).collect();
+                            (polygons, figure_bounds(&device, |p| p).map(f64::from))
+                        };
+                        let cut: Vec<_> = polygons.into_iter()
                             .filter_map(|p| {
-                                for &(x, y) in &p {
-                                    surface = [surface[0].min(x), surface[1].min(y), surface[2].max(x), surface[3].max(y)];
-                                }
-                                if p.iter().all(in_fixed_scan) {
-                                    Some(p)
-                                } else {
-                                    // Keep the backing rectangle from the content cut. Only
-                                    // the geometry passed to the fixed scanner needs a guard.
-                                    clip_scan_guard(&p)
-                                }
+                                if p.iter().all(in_fixed_scan) { Some(p) } else { clip_scan_guard(&p) }
                             }).filter(|p| p.len() >= 3).collect();
                         let fixed: Vec<_> = cut.into_iter().map(|p| {
                             p.into_iter().map(|(x, y)| (Frame::Antialiased.snap(x), Frame::Antialiased.snap(y))).collect()
@@ -3871,13 +3886,43 @@ fn clip_scan_guard(p: &[(f64, f64)]) -> Option<Vec<(f64, f64)>> {
     clipped.iter().all(in_fixed_scan).then_some(clipped)
 }
 
-/// The signed intercept of a left edge that crosses the target can overflow in f32.
-fn negative_scan_overflow(points: impl Iterator<Item = P> + Clone, height: f32) -> bool {
-    points.clone().zip(points.clone().skip(1).chain(points.take(1))).any(|(a, b)| {
+/// Signed intercept numerators of edges that cross the target's vertical extent.
+fn scan_intercepts(points: impl Iterator<Item = P> + Clone, height: f32) -> impl Iterator<Item = f32> {
+    points.clone().zip(points.clone().skip(1).chain(points.take(1))).filter_map(move |(a, b)| {
         let ((x0, y0), (x1, y1)) = if a.1 < b.1 { (a, b) } else { (b, a) };
-        let intercept = x0 * y1 - x1 * y0;
-        y0 < y1 && y0 < height && y1 > 0.0 && intercept.is_infinite() && intercept.is_sign_negative()
+        if y0 < y1 && y0 < height && y1 > 0.0 {
+            Some(x0 * y1 - x1 * y0)
+        } else {
+            None
+        }
     })
+}
+
+fn negative_scan_overflow(points: impl Iterator<Item = P> + Clone, height: f32) -> bool {
+    scan_intercepts(points, height).any(|v| v.is_infinite() && v.is_sign_negative())
+}
+
+/// A failed cut can still copy when the left edge reaches infinity and the right edge is finite.
+fn failed_mask_copies(figures: &[Fig], height: f32) -> bool {
+    if !curve_points(figures).any(|(x, y)| x.is_infinite() && x.is_sign_negative()
+        && y.is_infinite() && y.is_sign_positive()) {
+        return false;
+    }
+    let mut left = false;
+    let mut right = false;
+    for figure in figures {
+        let points: Vec<_> = curve_points(std::slice::from_ref(figure)).collect();
+        for v in scan_intercepts(points.iter().copied(), height) {
+            if v.is_infinite() {
+                if v.is_sign_positive() {
+                    return false;
+                }
+                left = true;
+            }
+            right |= v.is_finite() && v > 0.0;
+        }
+    }
+    left && right
 }
 
 fn lost_layer_scanline(corners: [P; 4], height: f32) -> bool {
