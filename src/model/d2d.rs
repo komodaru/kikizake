@@ -1642,7 +1642,8 @@ impl Ramp {
         let p2 = apply(w, q.0, q.1);
         let n = (p2.0 - p0.0, -(p2.1 - p0.1));
         let ln = (n.0 * n.0 + n.1 * n.1).sqrt();
-        if ln != 0.0 && !ln.is_nan() {
+        // An overflowing perpendicular length leaves the transformed end in place.
+        if ln != 0.0 && ln.is_finite() {
             let k = 1.0 / ln;
             let n = (n.0 * k, n.1 * k);
             let d = (p1.1 - p0.1) * n.0 + (p1.0 - p0.0) * n.1;
@@ -1845,7 +1846,7 @@ impl Ramp {
         let i = p.floor();
         let w = ((p - i) * 256.0 + 0.5).floor() as u32;
         let i = i as i64;
-        let (c0, c1) = (self.tex[self.ext.index(i, n)], self.tex[self.ext.index(i + 1, n)]);
+        let (c0, c1) = (self.tex[self.ext.index(i, n)], self.tex[self.ext.index(i.saturating_add(1), n)]);
         [0, 1, 2, 3].map(|k| ((u32::from(c0[k]) * (256 - w) + u32::from(c1[k]) * w + 128) >> 8) as u8)
     }
 }
