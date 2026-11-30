@@ -9,7 +9,7 @@ use std::cmp::Ordering;
 use std::collections::HashMap;
 
 use super::d2d::{bounds_all, curve_points, flatten_t, shape, Fig, Geom, Seg};
-use super::d2dtess::{cuts, head_direction_order, head_order, output_coordinate, pair_point, snap_workspace, sweep, tail_direction_order, workspace_coordinate, workspace_point, Line, Pt, Q, Workspace, I};
+use super::d2dtess::{cross, cuts, head_direction_order, head_order, output_coordinate, pair_point, snap_workspace, sweep, tail_direction_order, workspace_coordinate, workspace_point, Line, Pt, Q, Workspace, I};
 use super::{Fail, Res};
 use crate::spec::{clause, hit, open};
 
@@ -984,6 +984,36 @@ fn mixes_collapsed_axes(mut geometry: &Geom) -> bool {
     false
 }
 
+fn lines_are_collinear(lines: &[Line]) -> bool {
+    let Some(anchor) = lines.iter().find(|line| line.s != line.e) else { return false };
+    let direction = anchor.d();
+    let on_axis = |(x, y): Pt| x.checked_sub(anchor.s.0).zip(y.checked_sub(anchor.s.1))
+        .is_some_and(|offset| cross(direction, offset) == 0);
+    lines.iter().all(|line| on_axis(line.s) && on_axis(line.e))
+}
+
+// A through-going source span keeps an overlap on the line sink. At the
+// start of a hollow run with two new heads, the later head in sweep order
+// supplies the cubic if uncut. At a shared start inside an existing run,
+// an uncut fragment can continue the run in its source direction.
+fn cut_outline_part([a, b]: [usize; 2], lines: &[Line], parts: &[Option<(Part, bool)>],
+                    vertices: &[Vec<Q>], continued: bool) -> Res<Option<(Part, bool)>> {
+    let get_part = |i| parts.get(i).copied().flatten().ok_or_else(bad);
+    let first = lines.get(a).ok_or_else(bad)?;
+    let second = lines.get(b).ok_or_else(bad)?;
+    let both_start = first.s == second.s;
+    let a_whole = vertices.get(a).ok_or_else(bad)?.len() == 2;
+    let b_whole = vertices.get(b).ok_or_else(bad)?.len() == 2;
+    let ap = get_part(a)?;
+    let bp = get_part(b)?;
+    match (a_whole, b_whole) {
+        (true, true) => Err(bad()),
+        (true, false) => Ok((both_start && continued && ap.1).then_some(ap)),
+        (false, true) => Ok((both_start && (!continued || bp.1)).then_some(bp)),
+        (false, false) => Ok(None),
+    }
+}
+
 fn shared_projection(gs: &[&Geom], lines: &[Line]) -> Option<SharedProjection> {
     let [Geom::Xf(a, first), Geom::Xf(b, second)] = gs else { return None };
     let [x, y, u, v, _, _] = *first;
@@ -1163,6 +1193,8 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Opt
         vs.sort_by(|a, b| sweep(*a, *b));
         vs.dedup();
     }
+    let cut_outline = emit_hollow && centered_ellipse && !centered_pair
+        && on.iter().any(|vertices| vertices.len() > 2) && lines_are_collinear(&lines);
     // each line's f64 value at each of its vertices: the ends and touching points exact, a
     // crossing from the line's base (its last cut) and the crossing line's: A = base_i,
     // B = T_i, C = base_j, D = T_j, lambda = clamp(cross(AC, DC) / cross(AB, DC), 0, 1),
@@ -1359,69 +1391,76 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Opt
             if emit_hollow && !left && !right && inside(covered) {
                 let head = *hs.get(k).ok_or_else(bad)?;
                 let pc = pieces.get(head).ok_or_else(bad)?;
-                let mut curved = 0usize;
-                let mut original_span = None;
-                let mut shape: Option<([[u32; 2]; 2], Part, bool)> = None;
-                let mut straight_from_same_input = false;
-                let tag = lines.get(pc.line).ok_or_else(bad)?.tag;
-                for &h in coincident {
-                    let i = pieces.get(h).ok_or_else(bad)?.line;
-                    let line = lines.get(i).ok_or_else(bad)?;
-                    if let Some((part, forward)) = *parts.get(i).ok_or_else(bad)? {
-                        // A centered ellipse Outline can retain coincident
-                        // uncut fragments with matching controls. Combine may
-                        // join these fragments even when neither span was cut.
-                        let whole = on.get(i).is_some_and(|vertices| vertices.len() == 2);
-                        if mixed_projection.get(line.tag).copied().ok_or_else(bad)?
-                            && !(centered_ellipse && whole)
-                        {
-                            return Err(bad());
-                        }
-                        let span = (line.s, line.e);
-                        // Clipping the same span leaves a line. Overlapping
-                        // spans with different original ends need a tie rule.
-                        if original_span.is_some_and(|other| other != span) {
-                            return Err(bad());
-                        }
-                        original_span = Some(span);
-                        curved = curved.saturating_add(1);
-                        if whole {
-                            let b = trim_part(*curves.get(part.curve).ok_or_else(bad)?, part);
-                            let controls = if forward { [b[1], b[2]] } else { [b[2], b[1]] };
-                            let controls = controls.map(|[x, y]| {
-                                let (x, y) = out((x, y));
-                                [x.to_bits(), y.to_bits()]
-                            });
-                            if let Some((other, previous, previous_forward)) = shape {
-                                if other != controls {
-                                    if shared_projection.is_none() {
-                                        return Err(bad());
-                                    }
-                                    // Reversing a coincident span before the trim can
-                                    // round its controls differently at an f32 midpoint.
-                                    let (a, from) = orient_cubic(*curves.get(previous.curve).ok_or_else(bad)?, previous, !previous_forward);
-                                    let (b, to) = orient_cubic(*curves.get(part.curve).ok_or_else(bad)?, part, !forward);
-                                    if a.map(|p| p.map(normalized_zero_bits)) != b.map(|p| p.map(normalized_zero_bits))
-                                        || normalized_zero_bits(from.ta) != normalized_zero_bits(to.ta)
-                                        || normalized_zero_bits(from.tb) != normalized_zero_bits(to.tb) {
-                                        return Err(bad());
-                                    }
-                                }
-                            } else {
-                                shape = Some((controls, part, forward));
+                let (part, shared_curve) = if cut_outline {
+                    let &[first, second] = coincident else { return Err(bad()) };
+                    let line = |edge| pieces.get(edge).map(|p: &Piece| p.line).ok_or_else(bad);
+                    (cut_outline_part([line(first)?, line(second)?], &lines, &parts, &on, have_hollow_tail)?, false)
+                } else {
+                    let mut curved = 0usize;
+                    let mut original_span = None;
+                    let mut shape: Option<([[u32; 2]; 2], Part, bool)> = None;
+                    let mut straight_from_same_input = false;
+                    let tag = lines.get(pc.line).ok_or_else(bad)?.tag;
+                    for &h in coincident {
+                        let i = pieces.get(h).ok_or_else(bad)?.line;
+                        let line = lines.get(i).ok_or_else(bad)?;
+                        if let Some((part, forward)) = *parts.get(i).ok_or_else(bad)? {
+                            // A centered ellipse Outline can retain coincident
+                            // uncut fragments with matching controls. Combine may
+                            // join these fragments even when neither span was cut.
+                            let whole = on.get(i).is_some_and(|vertices| vertices.len() == 2);
+                            if mixed_projection.get(line.tag).copied().ok_or_else(bad)?
+                                && !(centered_ellipse && whole)
+                            {
+                                return Err(bad());
                             }
+                            let span = (line.s, line.e);
+                            // Clipping the same span leaves a line. Overlapping
+                            // spans with different original ends need a tie rule.
+                            if original_span.is_some_and(|other| other != span) {
+                                return Err(bad());
+                            }
+                            original_span = Some(span);
+                            curved = curved.saturating_add(1);
+                            if whole {
+                                let b = trim_part(*curves.get(part.curve).ok_or_else(bad)?, part);
+                                let controls = if forward { [b[1], b[2]] } else { [b[2], b[1]] };
+                                let controls = controls.map(|[x, y]| {
+                                    let (x, y) = out((x, y));
+                                    [x.to_bits(), y.to_bits()]
+                                });
+                                if let Some((other, previous, previous_forward)) = shape {
+                                    if other != controls {
+                                        if shared_projection.is_none() {
+                                            return Err(bad());
+                                        }
+                                        // Reversing a coincident span before the trim can
+                                        // round its controls differently at an f32 midpoint.
+                                        let (a, from) = orient_cubic(*curves.get(previous.curve).ok_or_else(bad)?, previous, !previous_forward);
+                                        let (b, to) = orient_cubic(*curves.get(part.curve).ok_or_else(bad)?, part, !forward);
+                                        if a.map(|p| p.map(normalized_zero_bits)) != b.map(|p| p.map(normalized_zero_bits))
+                                            || normalized_zero_bits(from.ta) != normalized_zero_bits(to.ta)
+                                            || normalized_zero_bits(from.tb) != normalized_zero_bits(to.tb) {
+                                            return Err(bad());
+                                        }
+                                    }
+                                } else {
+                                    shape = Some((controls, part, forward));
+                                }
+                            }
+                        } else {
+                            straight_from_same_input |= line.tag == tag;
                         }
-                    } else {
-                        straight_from_same_input |= line.tag == tag;
                     }
-                }
-                let part = parts.get(pc.line).copied().flatten().filter(|_| {
-                    !straight_from_same_input && on.get(pc.line).is_some_and(|line| line.len() == 2)
-                });
-                let shared_curves = part.is_some() && curved >= 4;
-                if shared_curves && shared_projection.is_none() && !centered_ellipse {
-                    return Err(bad());
-                }
+                    let part = parts.get(pc.line).copied().flatten().filter(|_| {
+                        !straight_from_same_input && on.get(pc.line).is_some_and(|line| line.len() == 2)
+                    });
+                    let shared_curves = part.is_some() && curved >= 4;
+                    if shared_curves && shared_projection.is_none() && !centered_ellipse {
+                        return Err(bad());
+                    }
+                    (part, shared_curves && shared_projection.is_some())
+                };
                 have_hollow_head = true;
                 hollow_tails.insert(pc.b);
                 hollow_edges.push(HollowEdge {
@@ -1429,7 +1468,7 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Opt
                     points: [out(pc.va), out(pc.vb)],
                     direction: lines.get(pc.line).ok_or_else(bad)?.d(),
                     part,
-                    shared_curve: shared_curves && shared_projection.is_some(),
+                    shared_curve,
                 });
             }
             if left != right {
@@ -1500,7 +1539,7 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Opt
         cycles.push(c);
     }
     let check_groups = matches!(op, Op::Union | Op::Intersect);
-    if centered_ellipse && hollow_edges.iter().any(|edge| edge.part.is_some())
+    if centered_ellipse && !cut_outline && hollow_edges.iter().any(|edge| edge.part.is_some())
         && (!bnd.is_empty() || !hollow_points.is_empty()
             || hollow_edges.iter().any(|edge| edge.part.is_none()))
     {
