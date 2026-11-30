@@ -136,7 +136,8 @@ fn models_match_windows() {
                 let infinite_layer = |name: &str| name.starts_with("layer-infinite-");
                 assert_eq!(expected.cases.iter().filter(|(name, _)| infinite_layer(name)).count(),
                     30, "{s}-{arch}: bounded infinite layers and their replacement pixels");
-                let finite_layer = |name: &str| name.starts_with("layer-finite-");
+                let copy_layer = |name: &str| name.starts_with("layer-finite-copy-");
+                let finite_layer = |name: &str| name.starts_with("layer-finite-") && !copy_layer(name);
                 assert_eq!(expected.cases.iter().filter(|(name, _)| finite_layer(name)).count(),
                     34, "{s}-{arch}: finite rectangular layers and fixed rasterizer bounds");
                 let cut_layer = |name: &str| name.starts_with("layer-cut-");
@@ -145,6 +146,8 @@ fn models_match_windows() {
                 let incomplete_layer = |name: &str| name.starts_with("layer-incomplete-");
                 assert_eq!(expected.cases.iter().filter(|(name, _)| incomplete_layer(name)).count(),
                     12, "{s}-{arch}: layer bounds after incomplete mask cuts");
+                assert_eq!(expected.cases.iter().filter(|(name, _)| copy_layer(name)).count(),
+                    24, "{s}-{arch}: layer copies after finite mask scan overflow");
                 let layer_rounding = |name: &str| name.starts_with("layer-rounding-");
                 assert_eq!(expected.cases.iter().filter(|(name, _)| layer_rounding(name)).count(),
                     5, "{s}-{arch}: layer opacity, coverage and background rounding");
@@ -157,7 +160,7 @@ fn models_match_windows() {
                 assert_eq!(expected.cases.iter().filter(|(name, _)| name.starts_with("curve-diagonal-replay-")).count(),
                     6, "{s}-{arch}: clipped diagonal replay recordings");
                 for (name, lines) in expected.cases.iter().filter(|(name, _)| {
-                    layer_case(name) || large_layer(name) || infinite_layer(name) || finite_layer(name) || cut_layer(name) || incomplete_layer(name) || layer_rounding(name) || view_case(name) || strip_case(name) || name.starts_with("bitmap-src-") || name.starts_with("gradient-") || name.starts_with("workspace-")
+                    layer_case(name) || large_layer(name) || infinite_layer(name) || finite_layer(name) || cut_layer(name) || incomplete_layer(name) || copy_layer(name) || layer_rounding(name) || view_case(name) || strip_case(name) || name.starts_with("bitmap-src-") || name.starts_with("gradient-") || name.starts_with("workspace-")
                         || name.starts_with("curve-diagonal-sink-") || name.starts_with("curve-diagonal-fill-")
                         || name.starts_with("curve-diagonal-replay-") || name.starts_with("aliased-grid-tie-")
                         || matches!(name.as_str(), "outline-coincident-inputs" | "outline-joined-hollow-inputs"

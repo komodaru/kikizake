@@ -2646,6 +2646,7 @@ impl D2d {
                     || (!unbounded && (same_infinity(r[0], r[2]) || same_infinity(r[1], r[3])));
                 let [a, b, c, d, _, _] = tg.st.m;
                 let axis_aligned = (b == 0.0 && c == 0.0) || (a == 0.0 && d == 0.0);
+                let height = tg.h as f32;
                 let (inside, surface) = match mask {
                     None if empty_content => (vec![0; tg.px.len()], [0.0; 4]),
                     None if unbounded => device_layer_bounds(tg, r),
@@ -2670,7 +2671,7 @@ impl D2d {
                         let bounds = corner_bounds(corners);
                         if corners.iter().all(|&(x, y)| x.is_finite() && y.is_finite())
                             && (axis_aligned && layer_edge_overflow(bounds)
-                                || lost_layer_scanline(corners, tg.h as f32))
+                                || lost_layer_scanline(corners, height))
                         {
                             return layer_push(tg, None, o, bounds.map(f64::from));
                         }
@@ -2695,9 +2696,21 @@ impl D2d {
                             if m.iter().any(|v| !v.is_finite()) {
                                 return layer_push(tg, Some(vec![0; tg.px.len()]), o, [0.0; 4]);
                             }
+                            let bounds = bounds(&g, Some(&m))?;
+                            let surface = bounds.map(f64::from);
+                            if scan_products_can_overflow(bounds)
+                                && let Some((_, figures, local)) = g.lines()
+                            {
+                                let transform = mul(&local, &m);
+                                let contours = figures.iter()
+                                    .map(|f| f.pts.iter().map(|&(x, y)| apply(&transform, x, y)));
+                                if finite_mask_copies(contours, height) {
+                                    return layer_push(tg, None, o, surface);
+                                }
+                            }
                             let (wind, ps) = fixed_polys(tg, &g, Frame::Antialiased, CurveClip::StrokeOrLayer)?;
                             let inside = samples16(tg, &ps, wind);
-                            return layer_push(tg, Some(inside), o, bounds(&g, Some(&m))?.map(f64::from));
+                            return layer_push(tg, Some(inside), o, surface);
                         }
                         // An isolated infinity is clamped before cutting a geometric mask.
                         let r = r.map(|v| v.clamp(f32::MIN, f32::MAX));
@@ -2767,7 +2780,7 @@ impl D2d {
                         let local = strip_clip(y_cut, 0, lo(r[0], r[2]), hi(r[0], r[2]), mode);
                         let device: Vec<_> = local.iter().map(|f| f.transformed(&m)).collect();
                         let (polygons, surface) = if curve_points(&local).any(|(x, y)| !x.is_finite() || !y.is_finite()) {
-                            let copies = failed_mask_copies(&device, tg.h as f32);
+                            let copies = failed_mask_copies(&device, height);
                             let has_extent = copies || failed_mask_has_surface(&device);
                             // A failed Y strip or an unmixed local Y coordinate can
                             // leave no contour from which to allocate the backing rectangle.
@@ -2790,9 +2803,15 @@ impl D2d {
                             }
                             (polygons, surface)
                         } else {
-                            let polygons = device.iter().map(|f| curve_points(std::slice::from_ref(f))
+                            let bounds = figure_bounds(&device, |p| p);
+                            let surface = bounds.map(f64::from);
+                            let contours = device.iter().map(|f| curve_points(std::slice::from_ref(f)));
+                            if scan_products_can_overflow(bounds) && finite_mask_copies(contours.clone(), height) {
+                                return layer_push(tg, None, o, surface);
+                            }
+                            let polygons = contours.map(|points| points
                                 .map(|(x, y)| (f64::from(x), f64::from(y))).collect()).collect();
-                            (polygons, figure_bounds(&device, |p| p).map(f64::from))
+                            (polygons, surface)
                         };
                         let cut: Vec<_> = polygons.into_iter()
                             .filter_map(|p| {
@@ -3709,7 +3728,7 @@ fn fixed_polys(tg: &Target, g: &Geom, frame: Frame, mode: CurveClip) -> Res<(boo
     Ok((wind, fixed_curves(tg, &figs, frame, mode)?))
 }
 
-fn curve_points(figs: &[Fig]) -> impl Iterator<Item = P> + '_ {
+fn curve_points(figs: &[Fig]) -> impl Iterator<Item = P> + Clone + '_ {
     figs.iter().flat_map(|f| std::iter::once(f.start).chain(f.segs.iter().flat_map(|s| match *s {
         Seg::L(p) => vec![p],
         Seg::C(a, b, c) => vec![a, b, c],
@@ -3910,6 +3929,28 @@ fn scan_intercepts(points: impl Iterator<Item = P> + Clone, height: f32) -> impl
 
 fn negative_scan_overflow(points: impl Iterator<Item = P> + Clone, height: f32) -> bool {
     scan_intercepts(points, height).any(|v| v.is_infinite() && v.is_sign_negative())
+}
+
+/// Two finite coordinate products can overflow when subtracted.
+fn scan_products_can_overflow([l, t, r, b]: [f32; 4]) -> bool {
+    l.abs().max(r.abs()) * t.abs().max(b.abs()) > f32::MAX * 0.5
+}
+
+/// A finite straight contour can still overflow the scan setup on more than one edge.
+fn finite_mask_copies<Points: Iterator<Item = P> + Clone>(
+    mut contours: impl Iterator<Item = Points> + Clone,
+    height: f32,
+) -> bool {
+    contours.clone().flatten().all(|(x, y)| x.is_finite() && y.is_finite())
+        && contours.any(|points| {
+            let mut negative = false;
+            let mut other = false;
+            for intercept in scan_intercepts(points, height) {
+                negative |= intercept == f32::NEG_INFINITY;
+                other |= intercept == f32::INFINITY || intercept.is_nan();
+            }
+            negative && other
+        })
 }
 
 /// A failed cut can still copy when the left edge reaches infinity and the right edge is finite.
