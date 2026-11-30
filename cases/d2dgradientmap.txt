@@ -7500,6 +7500,678 @@ d2xform 2 0 0 2 0 0
 d2grad -16 -16 16 16 lin 22 mirror -0.00000000000000000000084703295 -0.00000000000000000000084703295 0.00000000000000000000084703295 0.00000000000000000000084703295 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
 d2read
 end
+case linear-sampler-transform-normal-ray-identity-clamp-opaque
+d2target 4 4
+d2clear 0 0 0 0
+d2xform 1 0 0 1 0 0
+d2grad -16 -16 16 16 lin 22 clamp 0.5 0.5 1 0.5 3 0 101 23 45 255 0.5 134 234 83 255 1 81 115 179 255
+d2read
+end
+case linear-sampler-transform-normal-ray-identity-clamp-alpha
+d2target 4 4
+d2clear 17 55 97 201
+d2xform 1 0 0 1 0 0
+d2grad -16 -16 16 16 lin 10 clamp 0.5 0.5 1 0.5 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+end
+case linear-sampler-transform-normal-ray-identity-wrap-opaque
+d2target 4 4
+d2clear 0 0 0 0
+d2xform 1 0 0 1 0 0
+d2grad -16 -16 16 16 lin 22 wrap 0.5 0.5 1 0.5 3 0 101 23 45 255 0.5 134 234 83 255 1 81 115 179 255
+d2read
+end
+case linear-sampler-transform-normal-ray-identity-wrap-alpha
+d2target 4 4
+d2clear 17 55 97 201
+d2xform 1 0 0 1 0 0
+d2grad -16 -16 16 16 lin 10 wrap 0.5 0.5 1 0.5 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+end
+case linear-sampler-transform-normal-ray-identity-mirror-opaque
+d2target 4 4
+d2clear 0 0 0 0
+d2xform 1 0 0 1 0 0
+d2grad -16 -16 16 16 lin 22 mirror 0.5 0.5 1 0.5 3 0 101 23 45 255 0.5 134 234 83 255 1 81 115 179 255
+d2read
+end
+case linear-sampler-transform-normal-ray-identity-mirror-alpha
+d2target 4 4
+d2clear 17 55 97 201
+d2xform 1 0 0 1 0 0
+d2grad -16 -16 16 16 lin 10 mirror 0.5 0.5 1 0.5 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+end
+case linear-sampler-transform-normal-ray-turn-clamp-opaque
+d2target 4 4
+d2clear 0 0 0 0
+d2xform 0 1 -1 0 4 0
+d2grad -16 -16 16 16 lin 22 clamp 0.5 0.5 1 0.5 3 0 101 23 45 255 0.5 134 234 83 255 1 81 115 179 255
+d2read
+end
+case linear-sampler-transform-normal-ray-turn-clamp-alpha
+d2target 4 4
+d2clear 17 55 97 201
+d2xform 0 1 -1 0 4 0
+d2grad -16 -16 16 16 lin 10 clamp 0.5 0.5 1 0.5 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+end
+case linear-sampler-transform-normal-ray-turn-wrap-opaque
+d2target 4 4
+d2clear 0 0 0 0
+d2xform 0 1 -1 0 4 0
+d2grad -16 -16 16 16 lin 22 wrap 0.5 0.5 1 0.5 3 0 101 23 45 255 0.5 134 234 83 255 1 81 115 179 255
+d2read
+end
+case linear-sampler-transform-normal-ray-turn-wrap-alpha
+d2target 4 4
+d2clear 17 55 97 201
+d2xform 0 1 -1 0 4 0
+d2grad -16 -16 16 16 lin 10 wrap 0.5 0.5 1 0.5 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+end
+case linear-sampler-transform-normal-ray-turn-mirror-opaque
+d2target 4 4
+d2clear 0 0 0 0
+d2xform 0 1 -1 0 4 0
+d2grad -16 -16 16 16 lin 22 mirror 0.5 0.5 1 0.5 3 0 101 23 45 255 0.5 134 234 83 255 1 81 115 179 255
+d2read
+end
+case linear-sampler-transform-normal-ray-turn-mirror-alpha
+d2target 4 4
+d2clear 17 55 97 201
+d2xform 0 1 -1 0 4 0
+d2grad -16 -16 16 16 lin 10 mirror 0.5 0.5 1 0.5 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+end
+case linear-sampler-transform-normal-ray-rotation-clamp-opaque
+d2target 4 4
+d2clear 0 0 0 0
+d2xform 0.75 0.5 -0.5 0.75 0 0
+d2grad -16 -16 16 16 lin 22 clamp 0.5 0.5 1 0.5 3 0 101 23 45 255 0.5 134 234 83 255 1 81 115 179 255
+d2read
+end
+case linear-sampler-transform-normal-ray-rotation-clamp-alpha
+d2target 4 4
+d2clear 17 55 97 201
+d2xform 0.75 0.5 -0.5 0.75 0 0
+d2grad -16 -16 16 16 lin 10 clamp 0.5 0.5 1 0.5 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+end
+case linear-sampler-transform-normal-ray-rotation-wrap-opaque
+d2target 4 4
+d2clear 0 0 0 0
+d2xform 0.75 0.5 -0.5 0.75 0 0
+d2grad -16 -16 16 16 lin 22 wrap 0.5 0.5 1 0.5 3 0 101 23 45 255 0.5 134 234 83 255 1 81 115 179 255
+d2read
+end
+case linear-sampler-transform-normal-ray-rotation-wrap-alpha
+d2target 4 4
+d2clear 17 55 97 201
+d2xform 0.75 0.5 -0.5 0.75 0 0
+d2grad -16 -16 16 16 lin 10 wrap 0.5 0.5 1 0.5 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+end
+case linear-sampler-transform-normal-ray-rotation-mirror-opaque
+d2target 4 4
+d2clear 0 0 0 0
+d2xform 0.75 0.5 -0.5 0.75 0 0
+d2grad -16 -16 16 16 lin 22 mirror 0.5 0.5 1 0.5 3 0 101 23 45 255 0.5 134 234 83 255 1 81 115 179 255
+d2read
+end
+case linear-sampler-transform-normal-ray-rotation-mirror-alpha
+d2target 4 4
+d2clear 17 55 97 201
+d2xform 0.75 0.5 -0.5 0.75 0 0
+d2grad -16 -16 16 16 lin 10 mirror 0.5 0.5 1 0.5 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+end
+case linear-sampler-transform-normal-ray-shear-clamp-opaque
+d2target 4 4
+d2clear 0 0 0 0
+d2xform 1 0.375 0.5 1 0 0
+d2grad -16 -16 16 16 lin 22 clamp 0.5 0.5 1 0.5 3 0 101 23 45 255 0.5 134 234 83 255 1 81 115 179 255
+d2read
+end
+case linear-sampler-transform-normal-ray-shear-clamp-alpha
+d2target 4 4
+d2clear 17 55 97 201
+d2xform 1 0.375 0.5 1 0 0
+d2grad -16 -16 16 16 lin 10 clamp 0.5 0.5 1 0.5 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+end
+case linear-sampler-transform-normal-ray-shear-wrap-opaque
+d2target 4 4
+d2clear 0 0 0 0
+d2xform 1 0.375 0.5 1 0 0
+d2grad -16 -16 16 16 lin 22 wrap 0.5 0.5 1 0.5 3 0 101 23 45 255 0.5 134 234 83 255 1 81 115 179 255
+d2read
+end
+case linear-sampler-transform-normal-ray-shear-wrap-alpha
+d2target 4 4
+d2clear 17 55 97 201
+d2xform 1 0.375 0.5 1 0 0
+d2grad -16 -16 16 16 lin 10 wrap 0.5 0.5 1 0.5 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+end
+case linear-sampler-transform-normal-ray-shear-mirror-opaque
+d2target 4 4
+d2clear 0 0 0 0
+d2xform 1 0.375 0.5 1 0 0
+d2grad -16 -16 16 16 lin 22 mirror 0.5 0.5 1 0.5 3 0 101 23 45 255 0.5 134 234 83 255 1 81 115 179 255
+d2read
+end
+case linear-sampler-transform-normal-ray-shear-mirror-alpha
+d2target 4 4
+d2clear 17 55 97 201
+d2xform 1 0.375 0.5 1 0 0
+d2grad -16 -16 16 16 lin 10 mirror 0.5 0.5 1 0.5 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+end
+case linear-sampler-transform-normal-through-identity-clamp-opaque
+d2target 4 4
+d2clear 0 0 0 0
+d2xform 1 0 0 1 0 0
+d2grad -16 -16 16 16 lin 22 clamp -1 -1 1 1 3 0 101 23 45 255 0.5 134 234 83 255 1 81 115 179 255
+d2read
+end
+case linear-sampler-transform-normal-through-identity-clamp-alpha
+d2target 4 4
+d2clear 17 55 97 201
+d2xform 1 0 0 1 0 0
+d2grad -16 -16 16 16 lin 10 clamp -1 -1 1 1 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+end
+case linear-sampler-transform-normal-through-identity-wrap-opaque
+d2target 4 4
+d2clear 0 0 0 0
+d2xform 1 0 0 1 0 0
+d2grad -16 -16 16 16 lin 22 wrap -1 -1 1 1 3 0 101 23 45 255 0.5 134 234 83 255 1 81 115 179 255
+d2read
+end
+case linear-sampler-transform-normal-through-identity-wrap-alpha
+d2target 4 4
+d2clear 17 55 97 201
+d2xform 1 0 0 1 0 0
+d2grad -16 -16 16 16 lin 10 wrap -1 -1 1 1 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+end
+case linear-sampler-transform-normal-through-identity-mirror-opaque
+d2target 4 4
+d2clear 0 0 0 0
+d2xform 1 0 0 1 0 0
+d2grad -16 -16 16 16 lin 22 mirror -1 -1 1 1 3 0 101 23 45 255 0.5 134 234 83 255 1 81 115 179 255
+d2read
+end
+case linear-sampler-transform-normal-through-identity-mirror-alpha
+d2target 4 4
+d2clear 17 55 97 201
+d2xform 1 0 0 1 0 0
+d2grad -16 -16 16 16 lin 10 mirror -1 -1 1 1 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+end
+case linear-sampler-transform-normal-through-turn-clamp-opaque
+d2target 4 4
+d2clear 0 0 0 0
+d2xform 0 1 -1 0 4 0
+d2grad -16 -16 16 16 lin 22 clamp -1 -1 1 1 3 0 101 23 45 255 0.5 134 234 83 255 1 81 115 179 255
+d2read
+end
+case linear-sampler-transform-normal-through-turn-clamp-alpha
+d2target 4 4
+d2clear 17 55 97 201
+d2xform 0 1 -1 0 4 0
+d2grad -16 -16 16 16 lin 10 clamp -1 -1 1 1 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+end
+case linear-sampler-transform-normal-through-turn-wrap-opaque
+d2target 4 4
+d2clear 0 0 0 0
+d2xform 0 1 -1 0 4 0
+d2grad -16 -16 16 16 lin 22 wrap -1 -1 1 1 3 0 101 23 45 255 0.5 134 234 83 255 1 81 115 179 255
+d2read
+end
+case linear-sampler-transform-normal-through-turn-wrap-alpha
+d2target 4 4
+d2clear 17 55 97 201
+d2xform 0 1 -1 0 4 0
+d2grad -16 -16 16 16 lin 10 wrap -1 -1 1 1 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+end
+case linear-sampler-transform-normal-through-turn-mirror-opaque
+d2target 4 4
+d2clear 0 0 0 0
+d2xform 0 1 -1 0 4 0
+d2grad -16 -16 16 16 lin 22 mirror -1 -1 1 1 3 0 101 23 45 255 0.5 134 234 83 255 1 81 115 179 255
+d2read
+end
+case linear-sampler-transform-normal-through-turn-mirror-alpha
+d2target 4 4
+d2clear 17 55 97 201
+d2xform 0 1 -1 0 4 0
+d2grad -16 -16 16 16 lin 10 mirror -1 -1 1 1 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+end
+case linear-sampler-transform-normal-through-rotation-clamp-opaque
+d2target 4 4
+d2clear 0 0 0 0
+d2xform 0.75 0.5 -0.5 0.75 0 0
+d2grad -16 -16 16 16 lin 22 clamp -1 -1 1 1 3 0 101 23 45 255 0.5 134 234 83 255 1 81 115 179 255
+d2read
+end
+case linear-sampler-transform-normal-through-rotation-clamp-alpha
+d2target 4 4
+d2clear 17 55 97 201
+d2xform 0.75 0.5 -0.5 0.75 0 0
+d2grad -16 -16 16 16 lin 10 clamp -1 -1 1 1 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+end
+case linear-sampler-transform-normal-through-rotation-wrap-opaque
+d2target 4 4
+d2clear 0 0 0 0
+d2xform 0.75 0.5 -0.5 0.75 0 0
+d2grad -16 -16 16 16 lin 22 wrap -1 -1 1 1 3 0 101 23 45 255 0.5 134 234 83 255 1 81 115 179 255
+d2read
+end
+case linear-sampler-transform-normal-through-rotation-wrap-alpha
+d2target 4 4
+d2clear 17 55 97 201
+d2xform 0.75 0.5 -0.5 0.75 0 0
+d2grad -16 -16 16 16 lin 10 wrap -1 -1 1 1 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+end
+case linear-sampler-transform-normal-through-rotation-mirror-opaque
+d2target 4 4
+d2clear 0 0 0 0
+d2xform 0.75 0.5 -0.5 0.75 0 0
+d2grad -16 -16 16 16 lin 22 mirror -1 -1 1 1 3 0 101 23 45 255 0.5 134 234 83 255 1 81 115 179 255
+d2read
+end
+case linear-sampler-transform-normal-through-rotation-mirror-alpha
+d2target 4 4
+d2clear 17 55 97 201
+d2xform 0.75 0.5 -0.5 0.75 0 0
+d2grad -16 -16 16 16 lin 10 mirror -1 -1 1 1 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+end
+case linear-sampler-transform-normal-through-shear-clamp-opaque
+d2target 4 4
+d2clear 0 0 0 0
+d2xform 1 0.375 0.5 1 0 0
+d2grad -16 -16 16 16 lin 22 clamp -1 -1 1 1 3 0 101 23 45 255 0.5 134 234 83 255 1 81 115 179 255
+d2read
+end
+case linear-sampler-transform-normal-through-shear-clamp-alpha
+d2target 4 4
+d2clear 17 55 97 201
+d2xform 1 0.375 0.5 1 0 0
+d2grad -16 -16 16 16 lin 10 clamp -1 -1 1 1 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+end
+case linear-sampler-transform-normal-through-shear-wrap-opaque
+d2target 4 4
+d2clear 0 0 0 0
+d2xform 1 0.375 0.5 1 0 0
+d2grad -16 -16 16 16 lin 22 wrap -1 -1 1 1 3 0 101 23 45 255 0.5 134 234 83 255 1 81 115 179 255
+d2read
+end
+case linear-sampler-transform-normal-through-shear-wrap-alpha
+d2target 4 4
+d2clear 17 55 97 201
+d2xform 1 0.375 0.5 1 0 0
+d2grad -16 -16 16 16 lin 10 wrap -1 -1 1 1 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+end
+case linear-sampler-transform-normal-through-shear-mirror-opaque
+d2target 4 4
+d2clear 0 0 0 0
+d2xform 1 0.375 0.5 1 0 0
+d2grad -16 -16 16 16 lin 22 mirror -1 -1 1 1 3 0 101 23 45 255 0.5 134 234 83 255 1 81 115 179 255
+d2read
+end
+case linear-sampler-transform-normal-through-shear-mirror-alpha
+d2target 4 4
+d2clear 17 55 97 201
+d2xform 1 0.375 0.5 1 0 0
+d2grad -16 -16 16 16 lin 10 mirror -1 -1 1 1 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+end
+case linear-sampler-transform-long-ray-identity-clamp-opaque
+d2target 4 4
+d2clear 0 0 0 0
+d2xform 1 0 0 1 0 0
+d2grad -16 -16 16 16 lin 22 clamp 0.5 0.5 36893490000000000000 0.5 3 0 101 23 45 255 0.5 134 234 83 255 1 81 115 179 255
+d2read
+end
+case linear-sampler-transform-long-ray-identity-clamp-alpha
+d2target 4 4
+d2clear 17 55 97 201
+d2xform 1 0 0 1 0 0
+d2grad -16 -16 16 16 lin 10 clamp 0.5 0.5 36893490000000000000 0.5 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+end
+case linear-sampler-transform-long-ray-identity-wrap-opaque
+d2target 4 4
+d2clear 0 0 0 0
+d2xform 1 0 0 1 0 0
+d2grad -16 -16 16 16 lin 22 wrap 0.5 0.5 36893490000000000000 0.5 3 0 101 23 45 255 0.5 134 234 83 255 1 81 115 179 255
+d2read
+end
+case linear-sampler-transform-long-ray-identity-wrap-alpha
+d2target 4 4
+d2clear 17 55 97 201
+d2xform 1 0 0 1 0 0
+d2grad -16 -16 16 16 lin 10 wrap 0.5 0.5 36893490000000000000 0.5 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+end
+case linear-sampler-transform-long-ray-identity-mirror-opaque
+d2target 4 4
+d2clear 0 0 0 0
+d2xform 1 0 0 1 0 0
+d2grad -16 -16 16 16 lin 22 mirror 0.5 0.5 36893490000000000000 0.5 3 0 101 23 45 255 0.5 134 234 83 255 1 81 115 179 255
+d2read
+end
+case linear-sampler-transform-long-ray-identity-mirror-alpha
+d2target 4 4
+d2clear 17 55 97 201
+d2xform 1 0 0 1 0 0
+d2grad -16 -16 16 16 lin 10 mirror 0.5 0.5 36893490000000000000 0.5 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+end
+case linear-sampler-transform-long-ray-turn-clamp-opaque
+d2target 4 4
+d2clear 0 0 0 0
+d2xform 0 1 -1 0 4 0
+d2grad -16 -16 16 16 lin 22 clamp 0.5 0.5 36893490000000000000 0.5 3 0 101 23 45 255 0.5 134 234 83 255 1 81 115 179 255
+d2read
+end
+case linear-sampler-transform-long-ray-turn-clamp-alpha
+d2target 4 4
+d2clear 17 55 97 201
+d2xform 0 1 -1 0 4 0
+d2grad -16 -16 16 16 lin 10 clamp 0.5 0.5 36893490000000000000 0.5 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+end
+case linear-sampler-transform-long-ray-turn-wrap-opaque
+d2target 4 4
+d2clear 0 0 0 0
+d2xform 0 1 -1 0 4 0
+d2grad -16 -16 16 16 lin 22 wrap 0.5 0.5 36893490000000000000 0.5 3 0 101 23 45 255 0.5 134 234 83 255 1 81 115 179 255
+d2read
+end
+case linear-sampler-transform-long-ray-turn-wrap-alpha
+d2target 4 4
+d2clear 17 55 97 201
+d2xform 0 1 -1 0 4 0
+d2grad -16 -16 16 16 lin 10 wrap 0.5 0.5 36893490000000000000 0.5 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+end
+case linear-sampler-transform-long-ray-turn-mirror-opaque
+d2target 4 4
+d2clear 0 0 0 0
+d2xform 0 1 -1 0 4 0
+d2grad -16 -16 16 16 lin 22 mirror 0.5 0.5 36893490000000000000 0.5 3 0 101 23 45 255 0.5 134 234 83 255 1 81 115 179 255
+d2read
+end
+case linear-sampler-transform-long-ray-turn-mirror-alpha
+d2target 4 4
+d2clear 17 55 97 201
+d2xform 0 1 -1 0 4 0
+d2grad -16 -16 16 16 lin 10 mirror 0.5 0.5 36893490000000000000 0.5 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+end
+case linear-sampler-transform-long-ray-rotation-clamp-opaque
+d2target 4 4
+d2clear 0 0 0 0
+d2xform 0.75 0.5 -0.5 0.75 0 0
+d2grad -16 -16 16 16 lin 22 clamp 0.5 0.5 36893490000000000000 0.5 3 0 101 23 45 255 0.5 134 234 83 255 1 81 115 179 255
+d2read
+end
+case linear-sampler-transform-long-ray-rotation-clamp-alpha
+d2target 4 4
+d2clear 17 55 97 201
+d2xform 0.75 0.5 -0.5 0.75 0 0
+d2grad -16 -16 16 16 lin 10 clamp 0.5 0.5 36893490000000000000 0.5 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+end
+case linear-sampler-transform-long-ray-rotation-wrap-opaque
+d2target 4 4
+d2clear 0 0 0 0
+d2xform 0.75 0.5 -0.5 0.75 0 0
+d2grad -16 -16 16 16 lin 22 wrap 0.5 0.5 36893490000000000000 0.5 3 0 101 23 45 255 0.5 134 234 83 255 1 81 115 179 255
+d2read
+end
+case linear-sampler-transform-long-ray-rotation-wrap-alpha
+d2target 4 4
+d2clear 17 55 97 201
+d2xform 0.75 0.5 -0.5 0.75 0 0
+d2grad -16 -16 16 16 lin 10 wrap 0.5 0.5 36893490000000000000 0.5 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+end
+case linear-sampler-transform-long-ray-rotation-mirror-opaque
+d2target 4 4
+d2clear 0 0 0 0
+d2xform 0.75 0.5 -0.5 0.75 0 0
+d2grad -16 -16 16 16 lin 22 mirror 0.5 0.5 36893490000000000000 0.5 3 0 101 23 45 255 0.5 134 234 83 255 1 81 115 179 255
+d2read
+end
+case linear-sampler-transform-long-ray-rotation-mirror-alpha
+d2target 4 4
+d2clear 17 55 97 201
+d2xform 0.75 0.5 -0.5 0.75 0 0
+d2grad -16 -16 16 16 lin 10 mirror 0.5 0.5 36893490000000000000 0.5 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+end
+case linear-sampler-transform-long-ray-shear-clamp-opaque
+d2target 4 4
+d2clear 0 0 0 0
+d2xform 1 0.375 0.5 1 0 0
+d2grad -16 -16 16 16 lin 22 clamp 0.5 0.5 36893490000000000000 0.5 3 0 101 23 45 255 0.5 134 234 83 255 1 81 115 179 255
+d2read
+end
+case linear-sampler-transform-long-ray-shear-clamp-alpha
+d2target 4 4
+d2clear 17 55 97 201
+d2xform 1 0.375 0.5 1 0 0
+d2grad -16 -16 16 16 lin 10 clamp 0.5 0.5 36893490000000000000 0.5 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+end
+case linear-sampler-transform-long-ray-shear-wrap-opaque
+d2target 4 4
+d2clear 0 0 0 0
+d2xform 1 0.375 0.5 1 0 0
+d2grad -16 -16 16 16 lin 22 wrap 0.5 0.5 36893490000000000000 0.5 3 0 101 23 45 255 0.5 134 234 83 255 1 81 115 179 255
+d2read
+end
+case linear-sampler-transform-long-ray-shear-wrap-alpha
+d2target 4 4
+d2clear 17 55 97 201
+d2xform 1 0.375 0.5 1 0 0
+d2grad -16 -16 16 16 lin 10 wrap 0.5 0.5 36893490000000000000 0.5 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+end
+case linear-sampler-transform-long-ray-shear-mirror-opaque
+d2target 4 4
+d2clear 0 0 0 0
+d2xform 1 0.375 0.5 1 0 0
+d2grad -16 -16 16 16 lin 22 mirror 0.5 0.5 36893490000000000000 0.5 3 0 101 23 45 255 0.5 134 234 83 255 1 81 115 179 255
+d2read
+end
+case linear-sampler-transform-long-ray-shear-mirror-alpha
+d2target 4 4
+d2clear 17 55 97 201
+d2xform 1 0.375 0.5 1 0 0
+d2grad -16 -16 16 16 lin 10 mirror 0.5 0.5 36893490000000000000 0.5 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+end
+case linear-sampler-transform-long-through-identity-clamp-opaque
+d2target 4 4
+d2clear 0 0 0 0
+d2xform 1 0 0 1 0 0
+d2grad -16 -16 16 16 lin 22 clamp -36893490000000000000 -36893490000000000000 36893490000000000000 36893490000000000000 3 0 101 23 45 255 0.5 134 234 83 255 1 81 115 179 255
+d2read
+end
+case linear-sampler-transform-long-through-identity-clamp-alpha
+d2target 4 4
+d2clear 17 55 97 201
+d2xform 1 0 0 1 0 0
+d2grad -16 -16 16 16 lin 10 clamp -36893490000000000000 -36893490000000000000 36893490000000000000 36893490000000000000 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+end
+case linear-sampler-transform-long-through-identity-wrap-opaque
+d2target 4 4
+d2clear 0 0 0 0
+d2xform 1 0 0 1 0 0
+d2grad -16 -16 16 16 lin 22 wrap -36893490000000000000 -36893490000000000000 36893490000000000000 36893490000000000000 3 0 101 23 45 255 0.5 134 234 83 255 1 81 115 179 255
+d2read
+end
+case linear-sampler-transform-long-through-identity-wrap-alpha
+d2target 4 4
+d2clear 17 55 97 201
+d2xform 1 0 0 1 0 0
+d2grad -16 -16 16 16 lin 10 wrap -36893490000000000000 -36893490000000000000 36893490000000000000 36893490000000000000 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+end
+case linear-sampler-transform-long-through-identity-mirror-opaque
+d2target 4 4
+d2clear 0 0 0 0
+d2xform 1 0 0 1 0 0
+d2grad -16 -16 16 16 lin 22 mirror -36893490000000000000 -36893490000000000000 36893490000000000000 36893490000000000000 3 0 101 23 45 255 0.5 134 234 83 255 1 81 115 179 255
+d2read
+end
+case linear-sampler-transform-long-through-identity-mirror-alpha
+d2target 4 4
+d2clear 17 55 97 201
+d2xform 1 0 0 1 0 0
+d2grad -16 -16 16 16 lin 10 mirror -36893490000000000000 -36893490000000000000 36893490000000000000 36893490000000000000 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+end
+case linear-sampler-transform-long-through-turn-clamp-opaque
+d2target 4 4
+d2clear 0 0 0 0
+d2xform 0 1 -1 0 4 0
+d2grad -16 -16 16 16 lin 22 clamp -36893490000000000000 -36893490000000000000 36893490000000000000 36893490000000000000 3 0 101 23 45 255 0.5 134 234 83 255 1 81 115 179 255
+d2read
+end
+case linear-sampler-transform-long-through-turn-clamp-alpha
+d2target 4 4
+d2clear 17 55 97 201
+d2xform 0 1 -1 0 4 0
+d2grad -16 -16 16 16 lin 10 clamp -36893490000000000000 -36893490000000000000 36893490000000000000 36893490000000000000 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+end
+case linear-sampler-transform-long-through-turn-wrap-opaque
+d2target 4 4
+d2clear 0 0 0 0
+d2xform 0 1 -1 0 4 0
+d2grad -16 -16 16 16 lin 22 wrap -36893490000000000000 -36893490000000000000 36893490000000000000 36893490000000000000 3 0 101 23 45 255 0.5 134 234 83 255 1 81 115 179 255
+d2read
+end
+case linear-sampler-transform-long-through-turn-wrap-alpha
+d2target 4 4
+d2clear 17 55 97 201
+d2xform 0 1 -1 0 4 0
+d2grad -16 -16 16 16 lin 10 wrap -36893490000000000000 -36893490000000000000 36893490000000000000 36893490000000000000 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+end
+case linear-sampler-transform-long-through-turn-mirror-opaque
+d2target 4 4
+d2clear 0 0 0 0
+d2xform 0 1 -1 0 4 0
+d2grad -16 -16 16 16 lin 22 mirror -36893490000000000000 -36893490000000000000 36893490000000000000 36893490000000000000 3 0 101 23 45 255 0.5 134 234 83 255 1 81 115 179 255
+d2read
+end
+case linear-sampler-transform-long-through-turn-mirror-alpha
+d2target 4 4
+d2clear 17 55 97 201
+d2xform 0 1 -1 0 4 0
+d2grad -16 -16 16 16 lin 10 mirror -36893490000000000000 -36893490000000000000 36893490000000000000 36893490000000000000 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+end
+case linear-sampler-transform-long-through-rotation-clamp-opaque
+d2target 4 4
+d2clear 0 0 0 0
+d2xform 0.75 0.5 -0.5 0.75 0 0
+d2grad -16 -16 16 16 lin 22 clamp -36893490000000000000 -36893490000000000000 36893490000000000000 36893490000000000000 3 0 101 23 45 255 0.5 134 234 83 255 1 81 115 179 255
+d2read
+end
+case linear-sampler-transform-long-through-rotation-clamp-alpha
+d2target 4 4
+d2clear 17 55 97 201
+d2xform 0.75 0.5 -0.5 0.75 0 0
+d2grad -16 -16 16 16 lin 10 clamp -36893490000000000000 -36893490000000000000 36893490000000000000 36893490000000000000 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+end
+case linear-sampler-transform-long-through-rotation-wrap-opaque
+d2target 4 4
+d2clear 0 0 0 0
+d2xform 0.75 0.5 -0.5 0.75 0 0
+d2grad -16 -16 16 16 lin 22 wrap -36893490000000000000 -36893490000000000000 36893490000000000000 36893490000000000000 3 0 101 23 45 255 0.5 134 234 83 255 1 81 115 179 255
+d2read
+end
+case linear-sampler-transform-long-through-rotation-wrap-alpha
+d2target 4 4
+d2clear 17 55 97 201
+d2xform 0.75 0.5 -0.5 0.75 0 0
+d2grad -16 -16 16 16 lin 10 wrap -36893490000000000000 -36893490000000000000 36893490000000000000 36893490000000000000 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+end
+case linear-sampler-transform-long-through-rotation-mirror-opaque
+d2target 4 4
+d2clear 0 0 0 0
+d2xform 0.75 0.5 -0.5 0.75 0 0
+d2grad -16 -16 16 16 lin 22 mirror -36893490000000000000 -36893490000000000000 36893490000000000000 36893490000000000000 3 0 101 23 45 255 0.5 134 234 83 255 1 81 115 179 255
+d2read
+end
+case linear-sampler-transform-long-through-rotation-mirror-alpha
+d2target 4 4
+d2clear 17 55 97 201
+d2xform 0.75 0.5 -0.5 0.75 0 0
+d2grad -16 -16 16 16 lin 10 mirror -36893490000000000000 -36893490000000000000 36893490000000000000 36893490000000000000 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+end
+case linear-sampler-transform-long-through-shear-clamp-opaque
+d2target 4 4
+d2clear 0 0 0 0
+d2xform 1 0.375 0.5 1 0 0
+d2grad -16 -16 16 16 lin 22 clamp -36893490000000000000 -36893490000000000000 36893490000000000000 36893490000000000000 3 0 101 23 45 255 0.5 134 234 83 255 1 81 115 179 255
+d2read
+end
+case linear-sampler-transform-long-through-shear-clamp-alpha
+d2target 4 4
+d2clear 17 55 97 201
+d2xform 1 0.375 0.5 1 0 0
+d2grad -16 -16 16 16 lin 10 clamp -36893490000000000000 -36893490000000000000 36893490000000000000 36893490000000000000 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+end
+case linear-sampler-transform-long-through-shear-wrap-opaque
+d2target 4 4
+d2clear 0 0 0 0
+d2xform 1 0.375 0.5 1 0 0
+d2grad -16 -16 16 16 lin 22 wrap -36893490000000000000 -36893490000000000000 36893490000000000000 36893490000000000000 3 0 101 23 45 255 0.5 134 234 83 255 1 81 115 179 255
+d2read
+end
+case linear-sampler-transform-long-through-shear-wrap-alpha
+d2target 4 4
+d2clear 17 55 97 201
+d2xform 1 0.375 0.5 1 0 0
+d2grad -16 -16 16 16 lin 10 wrap -36893490000000000000 -36893490000000000000 36893490000000000000 36893490000000000000 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+end
+case linear-sampler-transform-long-through-shear-mirror-opaque
+d2target 4 4
+d2clear 0 0 0 0
+d2xform 1 0.375 0.5 1 0 0
+d2grad -16 -16 16 16 lin 22 mirror -36893490000000000000 -36893490000000000000 36893490000000000000 36893490000000000000 3 0 101 23 45 255 0.5 134 234 83 255 1 81 115 179 255
+d2read
+end
+case linear-sampler-transform-long-through-shear-mirror-alpha
+d2target 4 4
+d2clear 17 55 97 201
+d2xform 1 0.375 0.5 1 0 0
+d2grad -16 -16 16 16 lin 10 mirror -36893490000000000000 -36893490000000000000 36893490000000000000 36893490000000000000 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+end
 case radial-brush-solid-opacity-rounding
 d2target 1 1
 d2grad 0 0 1 1 rad 22 clamp 0 0 0 0 0 1 1 0 215 215 215 255 0.3325581395348837 1 0 0 1 0 0

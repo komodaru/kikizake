@@ -1389,7 +1389,7 @@ pub struct Ramp {
 #[derive(Debug, PartialEq)]
 enum Along {
     /// a linear gradient: u = a x + b y + c
-    Linear([f32; 3]),
+    Linear { u: [f32; 3], round: bool },
     /// a radial gradient (D2D.GRAD.RADIAL): the mapping into the unit circle, the half texel,
     /// the ellipse's radius there, the focal point when the origin is offset
     Radial { m: M, h: f32, r: f32, focal: Option<Focal> },
@@ -1624,7 +1624,7 @@ impl Ramp {
             Extend::Clamp => vec![post(mix(first, last, 0.5), gamma)],
             Extend::Wrap | Extend::Mirror => fill_span(&stops, 1, gamma),
         };
-        Ramp { tex, u: Along::Linear([0.0; 3]), ext }
+        Ramp { tex, u: Along::Linear { u: [0.0; 3], round: true }, ext }
     }
 
     /// a linear gradient from s to e (brush space) under the world transform w; None where
@@ -1681,7 +1681,9 @@ impl Ramp {
         };
         let (m11, m21, m31) = (dx * k, dy * k, s0 - (dy * p0.1 + dx * p0.0) * k);
         let r = 1.0 / tn as f32;
-        let u = Along::Linear([m11 * r, m21 * r, m31 * r]);
+        let [a, b, c, d, _, _] = *w;
+        let round = (b == 0.0 && c == 0.0) || (a == 0.0 && d == 0.0);
+        let u = Along::Linear { u: [m11 * r, m21 * r, m31 * r], round };
         let (st, first, last) = ramp_stops(stops, gamma);
         let tex = match ext {
             Extend::Clamp if tn == 1 => vec![post(mix(first, last, 0.5), gamma)],
@@ -1777,8 +1779,8 @@ impl Ramp {
     }
 
     /// the color at pixel (x, y): u at its center; linear: texel position u n - 1/2, the
-    /// fraction rounded to 1/256, the two texels lerped and rounded; radial: WARP's 8-bit
-    /// sampler, the position's 8 fraction bits and the lerp both floored
+    /// fraction and interpolated byte rounded for axis-aligned transforms, floored otherwise.
+    /// Radial gradients always floor the weight and interpolated byte in the WARP sampler.
     fn at(&self, x: usize, y: usize, opacity: f32) -> [u8; 4] {
         let full_opacity = opacity.to_bits() == 1.0f32.to_bits();
         if self.tex.len() == 1 && !full_opacity {
@@ -1787,8 +1789,8 @@ impl Ramp {
         }
         let (cx, cy) = (x as f32 + 0.5, y as f32 + 0.5);
         let n = self.tex.len();
-        let u = match &self.u {
-            Along::Linear(u) => (u[0] * cx + u[1] * cy) + u[2],
+        let (u, round) = match &self.u {
+            Along::Linear { u, round } => ((u[0] * cx + u[1] * cy) + u[2], *round),
             Along::Radial { m, h, r, focal } => {
                 let [a, b, c, d, tx, ty] = *m;
                 let (px, py) = if focal.is_none() {
@@ -1844,10 +1846,11 @@ impl Ramp {
         };
         let p = u * n as f32 - 0.5;
         let i = p.floor();
-        let w = ((p - i) * 256.0 + 0.5).floor() as u32;
+        let (fraction_bias, channel_bias) = if round { (0.5, 128) } else { (0.0, 0) };
+        let w = ((p - i) * 256.0 + fraction_bias).floor() as u32;
         let i = i as i64;
         let (c0, c1) = (self.tex[self.ext.index(i, n)], self.tex[self.ext.index(i.saturating_add(1), n)]);
-        [0, 1, 2, 3].map(|k| ((u32::from(c0[k]) * (256 - w) + u32::from(c1[k]) * w + 128) >> 8) as u8)
+        [0, 1, 2, 3].map(|k| ((u32::from(c0[k]) * (256 - w) + u32::from(c1[k]) * w + channel_bias) >> 8) as u8)
     }
 }
 
