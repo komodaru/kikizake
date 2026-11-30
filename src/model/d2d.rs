@@ -3922,7 +3922,8 @@ fn wide_rectangle_clip(points: &[(f64, f64)], target_width: usize, target_height
             if upper_left {
                 // Above the top, subtract the full band to keep the other
                 // side of the diagonal with the opposite winding.
-                let top = f64::from(t);
+                // The horizontal edge can raise the top by one rounding step.
+                let top = f64::from(t.max((far * t) / far));
                 polygons.push(vec![(corner, top), (x, top), (x, corner), (corner, corner)]);
             }
             if !downward {
