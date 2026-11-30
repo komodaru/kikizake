@@ -9,7 +9,7 @@ use std::cmp::Ordering;
 use std::collections::HashMap;
 
 use super::d2d::{bounds, flatten_t, shape, Fig, Geom, Seg};
-use super::d2dtess::{cuts, head_direction_order, head_order, output_coordinate, snap_workspace, sweep, tail_direction_order, workspace_point, Line, Pt, Q, Workspace, I};
+use super::d2dtess::{cuts, head_direction_order, head_order, output_coordinate, pair_point, snap_workspace, sweep, tail_direction_order, workspace_point, Line, Pt, Q, Workspace, I};
 use super::{Fail, Res};
 use crate::spec::{clause, hit, open};
 
@@ -579,6 +579,10 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Vec
         let (x, y) = restore(v);
         (output_coordinate(x), output_coordinate(y))
     };
+    let output_bits = |v| {
+        let (x, y) = out(v);
+        [x.to_bits(), y.to_bits()]
+    };
     let (mut on, inner) = cuts(&lines);
     for vs in on.iter_mut() {
         vs.sort_by(|a, b| sweep(*a, *b));
@@ -606,24 +610,44 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Vec
         let x = evs[g].0;
         let mut news = Vec::new();
         for &(_, i, k) in &evs[g..h] {
-            let v = if x.whole() {
-                x.f64()
+            let (v, resume) = if x.whole() {
+                let point = x.f64();
+                (point, point)
             } else {
                 let j = inner.get(&x).and_then(|ls| ls.iter().find(|l| l.0 != i)).ok_or_else(bad)?.0;
+                let first = lines.get(i).ok_or_else(bad)?;
+                let other = lines.get(j).ok_or_else(bad)?;
                 let (a, c) = (base[i], base[j]);
-                let (bb, dd) = ((lines[i].e.0 as f64, lines[i].e.1 as f64), (lines[j].e.0 as f64, lines[j].e.1 as f64));
+                let (bb, dd) = ((first.e.0 as f64, first.e.1 as f64), (other.e.0 as f64, other.e.1 as f64));
                 let ab = (bb.0 - a.0, bb.1 - a.1);
                 let dc = (c.0 - dd.0, c.1 - dd.1);
                 let ac = (c.0 - a.0, c.1 - a.1);
                 let den = ab.0 * dc.1 - ab.1 * dc.0;
                 let lam = ((ac.0 * dc.1 - ac.1 * dc.0) / den).clamp(0.0, 1.0);
-                ((bb.0 - a.0) * lam + a.0, (bb.1 - a.1) * lam + a.1)
+                let resume = (ab.0 * lam + a.0, ab.1 * lam + a.1);
+                let mut point = resume;
+                // For two recut straight edges the sink can emit the exact
+                // intersection when both original spans agree at f32 precision.
+                // Subsequent cuts still start from this edge's rounded result.
+                if !workspace.centered && parts.get(i).is_some_and(Option::is_none)
+                    && parts.get(j).is_some_and(Option::is_none)
+                    && a != Q::int(first.s).f64() && c != Q::int(other.s).f64()
+                {
+                    let exact = x.f64();
+                    let expected = output_bits(exact);
+                    if output_bits(pair_point(first, other, i < j)) == expected
+                        && output_bits(pair_point(other, first, j < i)) == expected
+                    {
+                        point = exact;
+                    }
+                }
+                (point, resume)
             };
-            news.push((i, k, v));
+            news.push((i, k, v, resume));
         }
-        for (i, k, v) in news {
+        for (i, k, v, resume) in news {
             val[i][k] = v;
-            base[i] = v;
+            base[i] = resume;
         }
         g = h;
     }
