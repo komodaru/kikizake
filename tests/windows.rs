@@ -325,6 +325,8 @@ fn models_match_windows() {
                         || name.starts_with("outline-centered-cut-")
                         || name.starts_with("combine-centered-whole-")
                         || name.starts_with("combine-centered-cut-")
+                        || name.starts_with("outline-centered-split-")
+                        || name.starts_with("combine-centered-split-")
                         || name == "outline-open-reversed-y"
                         || name == "outline-open-reversed-x"
                         || name == "outline-open-reversed-x-translated"
