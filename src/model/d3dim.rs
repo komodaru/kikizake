@@ -125,12 +125,18 @@ enum Step {
 }
 
 impl Edge {
-    /// the edge through x0 on its first row with this slope
-    fn new(x0: f32, slope: f32, advances: bool) -> Option<Edge> {
+    /// the starting column and fractional error before applying a slope
+    fn anchor(x0: f32) -> Option<(i64, u32)> {
         let x = iceil(x0)?;
         let frac = x0 - raster_long(ifloor(x0)?)?;
         let f = trunc(x87_mul(frac, TWO31))?;
         let err = u32::try_from(f.wrapping_sub(1) & 0x7fff_ffff).ok()?;
+        Some((x, err))
+    }
+
+    /// the edge through x0 on its first row with this slope
+    fn new(x0: f32, slope: f32, advances: bool) -> Option<Edge> {
+        let (x, err) = Self::anchor(x0)?;
         let istep = trunc(slope)?;
         let Some(whole) = raster_long(istep) else {
             // An edge used for one scan row only contributes its first column.
@@ -563,13 +569,32 @@ pub fn walk_line(v: [(i64, i64); 2], lastpixel: bool) -> Res<LineWalk> {
 
 #[cfg(kani)]
 mod proofs {
-    use super::{iceil, raster_long, trunc, x87_div};
+    use super::{iceil, raster_long, trunc, x87_div, Edge};
 
     #[kani::proof]
     fn raster_long_matches_the_executor_float_conversion() {
         let value = kani::any::<i32>();
         let raster = raster_long(i64::from(value)).unwrap();
         assert_eq!(raster.to_bits(), (value as f32).to_bits());
+    }
+
+    #[kani::proof]
+    fn long_scan_rounding_brackets_the_coordinate() {
+        // The executor rounds its signed sixteenth-pixel input to f32, then divides by 16.
+        let value = kani::any::<i32>();
+        let y = raster_long(i64::from(value)).unwrap() / 16.0;
+        let row = iceil(y).unwrap();
+        // Compare in f64 to keep exact integer rows even near the LONG limits.
+        let y = f64::from(y);
+        assert!(y <= row as f64);
+        assert!((row - 1) as f64 <= y);
+    }
+
+    #[kani::proof]
+    fn bounded_scan_anchors_fit_edge_setup() {
+        let x = f32::from_bits(kani::any());
+        kani::assume(x.abs() <= 1_073_741_824.0);
+        assert!(Edge::anchor(x).is_some());
     }
 
     #[kani::proof]
