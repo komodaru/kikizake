@@ -290,6 +290,60 @@ proptest! {
         }
     }
 
+    /// The Ramp triangle fan fits the viewport, and its spans stay within the
+    /// domain of neighboring columns covered by the pitched-store model.
+    #[test]
+    fn ramp_triangle_clip_bounds_the_raster(
+        v in prop::array::uniform6(prop_oneof![
+            12 => -4096i32..=8192,
+            4 => -32i32..=48,
+            3 => any::<i32>(),
+            1 => Just(i32::MIN),
+            1 => Just(i32::MAX),
+        ]),
+        alpha in any::<[u8; 3]>(),
+        gouraud in any::<bool>(),
+        w in prop_oneof![4 => 1i64..=20, 1 => 21i64..=256],
+        h in prop_oneof![4 => 1i64..=20, 1 => 21i64..=256],
+    ) {
+        use kikizake::model::d3dim::{raster_as, Attrs, Clip, Vert};
+        use kikizake::model::ramp::{clip, Batch, Fill, Shading, Spans, Tl};
+        let tl = |i: usize| Tl {
+            sx: v[2 * i] as f32 / 16.0,
+            sy: v[2 * i + 1] as f32 / 16.0,
+            sz: 0.5,
+            rhw: 1.0,
+            c: u32::from(alpha[i]) << 24,
+        };
+        let vert = |t: Tl| Vert { x: t.sx, y: t.sy, c: t.c.to_le_bytes() };
+        let viewport = Clip { l: 0, t: 0, r: w, b: h };
+        for order in [[0, 1, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0], [1, 0, 2], [0, 2, 1]] {
+            let mut spans = Spans::default();
+            let sh = Shading { fill: Fill::Either { z_stage: false }, j: u32::from(alpha[order[0]]) << 16, gouraud, specular: false, fog: None };
+            let mut batch = Batch::begin(&mut spans, sh);
+            let mut positions = Vec::new();
+            for triangle in clip(order.map(tl), w as f32, h as f32) {
+                for t in triangle {
+                    prop_assert!((0.0..=w as f32).contains(&t.sx) && (0.0..=h as f32).contains(&t.sy),
+                        "{v:?} {w}x{h} {order:?}: {t:?}");
+                }
+                let fail = |err| TestCaseError::fail(format!("{v:?} {w}x{h} {order:?}: {triangle:?}: {err:?}"));
+                let raster = raster_as(triangle.map(vert), viewport, gouraud, Attrs::Ramp).map_err(fail)?;
+                batch.tri(raster.as_ref()).map_err(fail)?;
+                if let Some(raster) = raster {
+                    for pixel in raster.px {
+                        let left = if pixel.y == 0 { 0 } else { -1 };
+                        prop_assert!((left..=w).contains(&pixel.x) && (0..h).contains(&pixel.y),
+                            "{v:?} {w}x{h} {order:?}: ({}, {})", pixel.x, pixel.y);
+                        positions.push((pixel.x, pixel.y));
+                    }
+                }
+            }
+            batch.end().map_err(|err| TestCaseError::fail(format!("{v:?} {w}x{h} {order:?}: {err:?}")))?;
+            prop_assert!(batch.out.iter().map(|p| (p.x, p.y)).eq(positions), "{v:?} {w}x{h} {order:?}: span positions changed");
+        }
+    }
+
     /// the ramp device's line clip (ClipSingleLine, no guard band): ends inside stay as they
     /// are, clipped ends lie in the viewport (on its closed sides) and near the segment, and a
     /// line wholly off one side is dropped
