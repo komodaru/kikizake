@@ -3814,9 +3814,17 @@ fn wide_rectangle_edge(points: &[(f64, f64)]) -> Option<[(f64, f64); 3]> {
     {
         return None;
     }
+    // The surviving vertical edge determines the winding of the replacement.
+    let downward = corners.iter().zip(corners.iter().cycle().skip(1)).any(|(a, z)| {
+        a.0 == near && z.0 == near && a.1 < z.1
+    });
     let (x, b) = (f64::from(near), f64::from(b));
     let height = if x < b { b - 1.0 / 16.0 } else { b };
-    Some([(x - height, 0.0), (x, 0.0), (x, height)])
+    let mut triangle = [(x - height, 0.0), (x, 0.0), (x, height)];
+    if !downward {
+        triangle.reverse();
+    }
+    Some(triangle)
 }
 
 /// MEASURED (D2D.FILL.FIXED, D2D.FILL.AACURVE): a geometry through the transform as closed
@@ -3837,14 +3845,12 @@ fn fixed_polys(tg: &Target, g: &Geom, frame: Frame, mode: CurveClip) -> Res<(boo
             // the figure cut far outside the target first; where it is cut does not reach a
             // pixel)
             hit(clause::D2D_FILL_HUGE);
-            if mode == CurveClip::GeometryFill && ps.len() == 1
-                && let Some(triangle) = wide_rectangle_edge(&ps[0])
-            {
-                let polygon = triangle.into_iter().map(|(x, y)| (frame.snap(x), frame.snap(y))).collect();
-                return Ok((wind, vec![polygon]));
-            }
             let mut clipped = Vec::new();
             for (p, figure) in ps.iter().zip(&figs) {
+                if mode == CurveClip::GeometryFill && let Some(triangle) = wide_rectangle_edge(p) {
+                    clipped.push(triangle.to_vec());
+                    continue;
+                }
                 if let Some(guarded) = clip_scan_guard(p) {
                     if guarded.len() >= 3 {
                         clipped.push(guarded);

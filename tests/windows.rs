@@ -254,6 +254,7 @@ fn models_match_windows() {
                         || name.starts_with("outline-tied-projection-")
                         || name.starts_with("nonfinite-rect-dest-")
                         || name.starts_with("fill-wide-rect-edge-")
+                        || name.starts_with("fill-wide-compound-edge-")
                         || name.starts_with("widen-number-")
                         || name.starts_with("draw-number-") || name.starts_with("draw-target-")
                         || matches!(name.as_str(), "outline-coincident-inputs" | "outline-joined-hollow-inputs"
