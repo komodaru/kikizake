@@ -1281,18 +1281,22 @@ end");
             }
         }
     }
-    for (layout, exponent, top, near, bottom, matrix) in [
-        ("guard-sample-row", 124, 2.0625, 2.625, 3.0, "1 0 0 1 0 0"),
-        ("guard-pixel-center", 124, 0.5, 5.625, 5.6875, "1 0 0 1 0 0"),
-        ("guard-translated", 125, 2.3125, 2.625, 3.75, "1 0 0 1 0.25 0"),
-        ("guard-scaled", 123, 2.9375, 4.4375, 6.625, "1 0 0 0.5 0 0"),
-        ("guard-outside", 124, 6.9375, 11.625, 11.3125, "1 0 0 1 0 0"),
-        ("left-zero", 126, -1.0, 0.0, 4.0, "1 0 0 1 0 0"),
-        ("left-bottom", 126, 1.25, -2.0, 7.75, "1 0 0 1 0 0"),
-        ("left-scaled", 124, 2.5, -0.875, 8.375, "1 0 0 2 -0.25 0"),
-        ("left-both", 127, 3.125, 0.0, 6.0, "1 0 0 1 0 0"),
+    let pow2 = |exponent: u32| f32::from_bits((127 + exponent) << 23);
+    for (layout, magnitude, top, near, bottom, matrix) in [
+        ("guard-sample-row", pow2(124), 2.0625, 2.625, 3.0, "1 0 0 1 0 0"),
+        ("guard-pixel-center", pow2(124), 0.5, 5.625, 5.6875, "1 0 0 1 0 0"),
+        ("guard-translated", pow2(125), 2.3125, 2.625, 3.75, "1 0 0 1 0.25 0"),
+        ("guard-scaled", pow2(123), 2.9375, 4.4375, 6.625, "1 0 0 0.5 0 0"),
+        ("guard-outside", pow2(124), 6.9375, 11.625, 11.3125, "1 0 0 1 0 0"),
+        ("left-zero", pow2(126), -1.0, 0.0, 4.0, "1 0 0 1 0 0"),
+        ("left-bottom", pow2(126), 1.25, -2.0, 7.75, "1 0 0 1 0 0"),
+        ("left-scaled", pow2(124), 2.5, -0.875, 8.375, "1 0 0 2 -0.25 0"),
+        ("left-both", pow2(127), 3.125, 0.0, 6.0, "1 0 0 1 0 0"),
+        ("height-over-half", f32::from_bits(0x77ff_ff81), 2.0, 32767.875, 32768.25, "1 0 0 1 0 0"),
+        ("height-deep-top", f32::from_bits(0x77ae_c33f), -65536.0, 47999.0, 48000.0, "1 0 0 1 0 0"),
+        ("height-far-edge", pow2(112), -65536.0, 65536.5, 65536.0, "1 0 0 1 0 0"),
+        ("height-full-guard", f32::from_bits(0x7780_0080), -0.25, 65535.625, 65536.0, "1 0 0 1 0 0"),
     ] {
-        let magnitude = f32::from_bits((127 + exponent) << 23);
         for (direction, far) in [("positive", magnitude), ("negative", -magnitude)] {
             for (shape, draw) in [
                 ("rect", format!("d2fill {far} {top} {near} {bottom} 191 71 39 255")),

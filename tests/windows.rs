@@ -258,6 +258,7 @@ fn models_match_windows() {
                         || name.starts_with("fill-wide-positive-edge-")
                         || name.starts_with("fill-wide-rect-guard-")
                         || name.starts_with("fill-wide-rect-left-")
+                        || name.starts_with("fill-wide-rect-height-")
                         || name.starts_with("fill-wide-compound-guard-")
                         || name.starts_with("widen-number-")
                         || name.starts_with("draw-number-") || name.starts_with("draw-target-")
