@@ -4416,6 +4416,1014 @@ d2clear 0 0 0 0
 d2grad -64 -64 64 64 rad 22 wrap -9.5 0.5 -2.3125 6.84375 10.875 -5.625 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 0.4316037595272 0 1 -1 0 7 0
 d2read
 end
+case radial-tangent-positive-axis-clamp-inside-16
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 clamp -2.3125 0.5 1.9999981 0 2 2.625 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-axis-wrap-inside-16
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 wrap -2.3125 0.5 1.9999981 0 2 2.625 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-axis-mirror-inside-16
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 mirror -2.3125 0.5 1.9999981 0 2 2.625 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-axis-clamp-inside-2
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 clamp -2.3125 0.5 1.9999998 0 2 2.625 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-axis-wrap-inside-2
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 wrap -2.3125 0.5 1.9999998 0 2 2.625 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-axis-mirror-inside-2
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 mirror -2.3125 0.5 1.9999998 0 2 2.625 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-axis-clamp-inside-1
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 clamp -2.3125 0.5 1.9999999 0 2 2.625 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-axis-wrap-inside-1
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 wrap -2.3125 0.5 1.9999999 0 2 2.625 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-axis-mirror-inside-1
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 mirror -2.3125 0.5 1.9999999 0 2 2.625 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-axis-clamp-edge
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 clamp -2.3125 0.5 2 0 2 2.625 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-axis-wrap-edge
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 wrap -2.3125 0.5 2 0 2 2.625 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-axis-mirror-edge
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 mirror -2.3125 0.5 2 0 2 2.625 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-axis-clamp-outside-1
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 clamp -2.3125 0.5 2.0000002 0 2 2.625 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-axis-wrap-outside-1
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 wrap -2.3125 0.5 2.0000002 0 2 2.625 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-axis-mirror-outside-1
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 mirror -2.3125 0.5 2.0000002 0 2 2.625 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-axis-clamp-outside-2
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 clamp -2.3125 0.5 2.0000005 0 2 2.625 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-axis-wrap-outside-2
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 wrap -2.3125 0.5 2.0000005 0 2 2.625 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-axis-mirror-outside-2
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 mirror -2.3125 0.5 2.0000005 0 2 2.625 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-axis-clamp-outside-16
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 clamp -2.3125 0.5 2.0000038 0 2 2.625 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-axis-wrap-outside-16
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 wrap -2.3125 0.5 2.0000038 0 2 2.625 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-axis-mirror-outside-16
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 mirror -2.3125 0.5 2.0000038 0 2 2.625 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-skew-clamp-inside-16
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 clamp 3.3125 0.5 -1.9999981 0 2 2.625 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0.1875 -0.3125 1 0 0
+d2read
+end
+case radial-tangent-negative-skew-wrap-inside-16
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 wrap 3.3125 0.5 -1.9999981 0 2 2.625 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0.1875 -0.3125 1 0 0
+d2read
+end
+case radial-tangent-negative-skew-mirror-inside-16
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 mirror 3.3125 0.5 -1.9999981 0 2 2.625 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0.1875 -0.3125 1 0 0
+d2read
+end
+case radial-tangent-negative-skew-clamp-inside-2
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 clamp 3.3125 0.5 -1.9999998 0 2 2.625 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0.1875 -0.3125 1 0 0
+d2read
+end
+case radial-tangent-negative-skew-wrap-inside-2
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 wrap 3.3125 0.5 -1.9999998 0 2 2.625 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0.1875 -0.3125 1 0 0
+d2read
+end
+case radial-tangent-negative-skew-mirror-inside-2
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 mirror 3.3125 0.5 -1.9999998 0 2 2.625 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0.1875 -0.3125 1 0 0
+d2read
+end
+case radial-tangent-negative-skew-clamp-inside-1
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 clamp 3.3125 0.5 -1.9999999 0 2 2.625 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0.1875 -0.3125 1 0 0
+d2read
+end
+case radial-tangent-negative-skew-wrap-inside-1
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 wrap 3.3125 0.5 -1.9999999 0 2 2.625 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0.1875 -0.3125 1 0 0
+d2read
+end
+case radial-tangent-negative-skew-mirror-inside-1
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 mirror 3.3125 0.5 -1.9999999 0 2 2.625 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0.1875 -0.3125 1 0 0
+d2read
+end
+case radial-tangent-negative-skew-clamp-edge
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 clamp 3.3125 0.5 -2 0 2 2.625 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0.1875 -0.3125 1 0 0
+d2read
+end
+case radial-tangent-negative-skew-wrap-edge
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 wrap 3.3125 0.5 -2 0 2 2.625 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0.1875 -0.3125 1 0 0
+d2read
+end
+case radial-tangent-negative-skew-mirror-edge
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 mirror 3.3125 0.5 -2 0 2 2.625 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0.1875 -0.3125 1 0 0
+d2read
+end
+case radial-tangent-negative-skew-clamp-outside-1
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 clamp 3.3125 0.5 -2.0000002 0 2 2.625 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0.1875 -0.3125 1 0 0
+d2read
+end
+case radial-tangent-negative-skew-wrap-outside-1
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 wrap 3.3125 0.5 -2.0000002 0 2 2.625 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0.1875 -0.3125 1 0 0
+d2read
+end
+case radial-tangent-negative-skew-mirror-outside-1
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 mirror 3.3125 0.5 -2.0000002 0 2 2.625 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0.1875 -0.3125 1 0 0
+d2read
+end
+case radial-tangent-negative-skew-clamp-outside-2
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 clamp 3.3125 0.5 -2.0000005 0 2 2.625 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0.1875 -0.3125 1 0 0
+d2read
+end
+case radial-tangent-negative-skew-wrap-outside-2
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 wrap 3.3125 0.5 -2.0000005 0 2 2.625 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0.1875 -0.3125 1 0 0
+d2read
+end
+case radial-tangent-negative-skew-mirror-outside-2
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 mirror 3.3125 0.5 -2.0000005 0 2 2.625 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0.1875 -0.3125 1 0 0
+d2read
+end
+case radial-tangent-negative-skew-clamp-outside-16
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 clamp 3.3125 0.5 -2.0000038 0 2 2.625 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0.1875 -0.3125 1 0 0
+d2read
+end
+case radial-tangent-negative-skew-wrap-outside-16
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 wrap 3.3125 0.5 -2.0000038 0 2 2.625 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0.1875 -0.3125 1 0 0
+d2read
+end
+case radial-tangent-negative-skew-mirror-outside-16
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 mirror 3.3125 0.5 -2.0000038 0 2 2.625 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0.1875 -0.3125 1 0 0
+d2read
+end
+case radial-tangent-negative-axis-clamp-inside-16
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 clamp 4.5625 0.5 -3.2499962 0 3.25 3.25 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-axis-wrap-inside-16
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 wrap 4.5625 0.5 -3.2499962 0 3.25 3.25 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-axis-mirror-inside-16
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 mirror 4.5625 0.5 -3.2499962 0 3.25 3.25 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-axis-clamp-inside-2
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 clamp 4.5625 0.5 -3.2499995 0 3.25 3.25 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-axis-wrap-inside-2
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 wrap 4.5625 0.5 -3.2499995 0 3.25 3.25 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-axis-mirror-inside-2
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 mirror 4.5625 0.5 -3.2499995 0 3.25 3.25 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-axis-clamp-inside-1
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 clamp 4.5625 0.5 -3.2499998 0 3.25 3.25 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-axis-wrap-inside-1
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 wrap 4.5625 0.5 -3.2499998 0 3.25 3.25 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-axis-mirror-inside-1
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 mirror 4.5625 0.5 -3.2499998 0 3.25 3.25 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-axis-clamp-edge
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 clamp 4.5625 0.5 -3.25 0 3.25 3.25 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-axis-wrap-edge
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 wrap 4.5625 0.5 -3.25 0 3.25 3.25 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-axis-mirror-edge
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 mirror 4.5625 0.5 -3.25 0 3.25 3.25 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-axis-clamp-outside-1
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 clamp 4.5625 0.5 -3.2500002 0 3.25 3.25 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-axis-wrap-outside-1
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 wrap 4.5625 0.5 -3.2500002 0 3.25 3.25 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-axis-mirror-outside-1
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 mirror 4.5625 0.5 -3.2500002 0 3.25 3.25 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-axis-clamp-outside-2
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 clamp 4.5625 0.5 -3.2500005 0 3.25 3.25 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-axis-wrap-outside-2
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 wrap 4.5625 0.5 -3.2500005 0 3.25 3.25 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-axis-mirror-outside-2
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 mirror 4.5625 0.5 -3.2500005 0 3.25 3.25 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-axis-clamp-outside-16
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 clamp 4.5625 0.5 -3.2500038 0 3.25 3.25 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-axis-wrap-outside-16
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 wrap 4.5625 0.5 -3.2500038 0 3.25 3.25 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-axis-mirror-outside-16
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 mirror 4.5625 0.5 -3.2500038 0 3.25 3.25 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-wide-clamp-inside-16
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 clamp -8.0625 0.5 7.7499924 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-wide-wrap-inside-16
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 wrap -8.0625 0.5 7.7499924 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-wide-mirror-inside-16
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 mirror -8.0625 0.5 7.7499924 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-wide-clamp-inside-2
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 clamp -8.0625 0.5 7.749999 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-wide-wrap-inside-2
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 wrap -8.0625 0.5 7.749999 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-wide-mirror-inside-2
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 mirror -8.0625 0.5 7.749999 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-wide-clamp-inside-1
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 clamp -8.0625 0.5 7.7499995 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-wide-wrap-inside-1
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 wrap -8.0625 0.5 7.7499995 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-wide-mirror-inside-1
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 mirror -8.0625 0.5 7.7499995 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-wide-clamp-edge
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 clamp -8.0625 0.5 7.75 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-wide-wrap-edge
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 wrap -8.0625 0.5 7.75 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-wide-mirror-edge
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 mirror -8.0625 0.5 7.75 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-wide-clamp-outside-1
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 clamp -8.0625 0.5 7.7500005 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-wide-wrap-outside-1
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 wrap -8.0625 0.5 7.7500005 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-wide-mirror-outside-1
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 mirror -8.0625 0.5 7.7500005 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-wide-clamp-outside-2
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 clamp -8.0625 0.5 7.750001 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-wide-wrap-outside-2
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 wrap -8.0625 0.5 7.750001 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-wide-mirror-outside-2
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 mirror -8.0625 0.5 7.750001 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-wide-clamp-outside-16
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 clamp -8.0625 0.5 7.7500076 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-wide-wrap-outside-16
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 wrap -8.0625 0.5 7.7500076 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-wide-mirror-outside-16
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 mirror -8.0625 0.5 7.7500076 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-off-axis-clamp-inside-16
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 clamp -8.0625 3.125 7.7499924 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-off-axis-wrap-inside-16
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 wrap -8.0625 3.125 7.7499924 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-off-axis-mirror-inside-16
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 mirror -8.0625 3.125 7.7499924 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-off-axis-clamp-inside-2
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 clamp -8.0625 3.125 7.749999 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-off-axis-wrap-inside-2
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 wrap -8.0625 3.125 7.749999 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-off-axis-mirror-inside-2
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 mirror -8.0625 3.125 7.749999 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-off-axis-clamp-inside-1
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 clamp -8.0625 3.125 7.7499995 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-off-axis-wrap-inside-1
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 wrap -8.0625 3.125 7.7499995 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-off-axis-mirror-inside-1
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 mirror -8.0625 3.125 7.7499995 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-off-axis-clamp-edge
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 clamp -8.0625 3.125 7.75 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-off-axis-wrap-edge
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 wrap -8.0625 3.125 7.75 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-off-axis-mirror-edge
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 mirror -8.0625 3.125 7.75 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-off-axis-clamp-outside-1
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 clamp -8.0625 3.125 7.7500005 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-off-axis-wrap-outside-1
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 wrap -8.0625 3.125 7.7500005 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-off-axis-mirror-outside-1
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 mirror -8.0625 3.125 7.7500005 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-off-axis-clamp-outside-2
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 clamp -8.0625 3.125 7.750001 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-off-axis-wrap-outside-2
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 wrap -8.0625 3.125 7.750001 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-off-axis-mirror-outside-2
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 mirror -8.0625 3.125 7.750001 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-off-axis-clamp-outside-16
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 clamp -8.0625 3.125 7.7500076 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-off-axis-wrap-outside-16
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 wrap -8.0625 3.125 7.7500076 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-positive-off-axis-mirror-outside-16
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 mirror -8.0625 3.125 7.7500076 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-wide-clamp-inside-16
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 clamp 9.0625 0.5 -7.7499924 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-wide-wrap-inside-16
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 wrap 9.0625 0.5 -7.7499924 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-wide-mirror-inside-16
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 mirror 9.0625 0.5 -7.7499924 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-wide-clamp-inside-2
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 clamp 9.0625 0.5 -7.749999 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-wide-wrap-inside-2
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 wrap 9.0625 0.5 -7.749999 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-wide-mirror-inside-2
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 mirror 9.0625 0.5 -7.749999 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-wide-clamp-inside-1
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 clamp 9.0625 0.5 -7.7499995 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-wide-wrap-inside-1
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 wrap 9.0625 0.5 -7.7499995 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-wide-mirror-inside-1
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 mirror 9.0625 0.5 -7.7499995 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-wide-clamp-edge
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 clamp 9.0625 0.5 -7.75 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-wide-wrap-edge
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 wrap 9.0625 0.5 -7.75 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-wide-mirror-edge
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 mirror 9.0625 0.5 -7.75 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-wide-clamp-outside-1
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 clamp 9.0625 0.5 -7.7500005 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-wide-wrap-outside-1
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 wrap 9.0625 0.5 -7.7500005 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-wide-mirror-outside-1
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 mirror 9.0625 0.5 -7.7500005 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-wide-clamp-outside-2
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 clamp 9.0625 0.5 -7.750001 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-wide-wrap-outside-2
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 wrap 9.0625 0.5 -7.750001 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-wide-mirror-outside-2
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 mirror 9.0625 0.5 -7.750001 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-wide-clamp-outside-16
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 clamp 9.0625 0.5 -7.7500076 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-wide-wrap-outside-16
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 wrap 9.0625 0.5 -7.7500076 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-wide-mirror-outside-16
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 mirror 9.0625 0.5 -7.7500076 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-off-axis-clamp-inside-16
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 clamp 9.0625 3.125 -7.7499924 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-off-axis-wrap-inside-16
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 wrap 9.0625 3.125 -7.7499924 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-off-axis-mirror-inside-16
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 mirror 9.0625 3.125 -7.7499924 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-off-axis-clamp-inside-2
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 clamp 9.0625 3.125 -7.749999 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-off-axis-wrap-inside-2
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 wrap 9.0625 3.125 -7.749999 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-off-axis-mirror-inside-2
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 mirror 9.0625 3.125 -7.749999 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-off-axis-clamp-inside-1
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 clamp 9.0625 3.125 -7.7499995 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-off-axis-wrap-inside-1
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 wrap 9.0625 3.125 -7.7499995 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-off-axis-mirror-inside-1
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 mirror 9.0625 3.125 -7.7499995 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-off-axis-clamp-edge
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 clamp 9.0625 3.125 -7.75 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-off-axis-wrap-edge
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 wrap 9.0625 3.125 -7.75 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-off-axis-mirror-edge
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 mirror 9.0625 3.125 -7.75 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-off-axis-clamp-outside-1
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 clamp 9.0625 3.125 -7.7500005 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-off-axis-wrap-outside-1
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 wrap 9.0625 3.125 -7.7500005 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-off-axis-mirror-outside-1
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 mirror 9.0625 3.125 -7.7500005 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-off-axis-clamp-outside-2
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 clamp 9.0625 3.125 -7.750001 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-off-axis-wrap-outside-2
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 wrap 9.0625 3.125 -7.750001 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-off-axis-mirror-outside-2
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 mirror 9.0625 3.125 -7.750001 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-off-axis-clamp-outside-16
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 clamp 9.0625 3.125 -7.7500076 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-off-axis-wrap-outside-16
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 wrap 9.0625 3.125 -7.7500076 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-off-axis-mirror-outside-16
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 mirror 9.0625 3.125 -7.7500076 0 7.75 5.5 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0 0 1 0 0
+d2read
+end
+case radial-tangent-negative-wide-skew-clamp-inside-16
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 clamp 17.4375 0.5 -16.12497 0 16.125 9.6875 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0.1875 -0.3125 1 0 0
+d2read
+end
+case radial-tangent-negative-wide-skew-wrap-inside-16
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 wrap 17.4375 0.5 -16.12497 0 16.125 9.6875 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0.1875 -0.3125 1 0 0
+d2read
+end
+case radial-tangent-negative-wide-skew-mirror-inside-16
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 mirror 17.4375 0.5 -16.12497 0 16.125 9.6875 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0.1875 -0.3125 1 0 0
+d2read
+end
+case radial-tangent-negative-wide-skew-clamp-inside-2
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 clamp 17.4375 0.5 -16.124996 0 16.125 9.6875 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0.1875 -0.3125 1 0 0
+d2read
+end
+case radial-tangent-negative-wide-skew-wrap-inside-2
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 wrap 17.4375 0.5 -16.124996 0 16.125 9.6875 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0.1875 -0.3125 1 0 0
+d2read
+end
+case radial-tangent-negative-wide-skew-mirror-inside-2
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 mirror 17.4375 0.5 -16.124996 0 16.125 9.6875 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0.1875 -0.3125 1 0 0
+d2read
+end
+case radial-tangent-negative-wide-skew-clamp-inside-1
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 clamp 17.4375 0.5 -16.124998 0 16.125 9.6875 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0.1875 -0.3125 1 0 0
+d2read
+end
+case radial-tangent-negative-wide-skew-wrap-inside-1
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 wrap 17.4375 0.5 -16.124998 0 16.125 9.6875 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0.1875 -0.3125 1 0 0
+d2read
+end
+case radial-tangent-negative-wide-skew-mirror-inside-1
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 mirror 17.4375 0.5 -16.124998 0 16.125 9.6875 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0.1875 -0.3125 1 0 0
+d2read
+end
+case radial-tangent-negative-wide-skew-clamp-edge
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 clamp 17.4375 0.5 -16.125 0 16.125 9.6875 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0.1875 -0.3125 1 0 0
+d2read
+end
+case radial-tangent-negative-wide-skew-wrap-edge
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 wrap 17.4375 0.5 -16.125 0 16.125 9.6875 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0.1875 -0.3125 1 0 0
+d2read
+end
+case radial-tangent-negative-wide-skew-mirror-edge
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 mirror 17.4375 0.5 -16.125 0 16.125 9.6875 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0.1875 -0.3125 1 0 0
+d2read
+end
+case radial-tangent-negative-wide-skew-clamp-outside-1
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 clamp 17.4375 0.5 -16.125002 0 16.125 9.6875 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0.1875 -0.3125 1 0 0
+d2read
+end
+case radial-tangent-negative-wide-skew-wrap-outside-1
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 wrap 17.4375 0.5 -16.125002 0 16.125 9.6875 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0.1875 -0.3125 1 0 0
+d2read
+end
+case radial-tangent-negative-wide-skew-mirror-outside-1
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 mirror 17.4375 0.5 -16.125002 0 16.125 9.6875 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0.1875 -0.3125 1 0 0
+d2read
+end
+case radial-tangent-negative-wide-skew-clamp-outside-2
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 clamp 17.4375 0.5 -16.125004 0 16.125 9.6875 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0.1875 -0.3125 1 0 0
+d2read
+end
+case radial-tangent-negative-wide-skew-wrap-outside-2
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 wrap 17.4375 0.5 -16.125004 0 16.125 9.6875 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0.1875 -0.3125 1 0 0
+d2read
+end
+case radial-tangent-negative-wide-skew-mirror-outside-2
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 mirror 17.4375 0.5 -16.125004 0 16.125 9.6875 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0.1875 -0.3125 1 0 0
+d2read
+end
+case radial-tangent-negative-wide-skew-clamp-outside-16
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 clamp 17.4375 0.5 -16.12503 0 16.125 9.6875 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0.1875 -0.3125 1 0 0
+d2read
+end
+case radial-tangent-negative-wide-skew-wrap-outside-16
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 wrap 17.4375 0.5 -16.12503 0 16.125 9.6875 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0.1875 -0.3125 1 0 0
+d2read
+end
+case radial-tangent-negative-wide-skew-mirror-outside-16
+d2target 8 8
+d2clear 19 55 87 201
+d2grad -64 -64 64 64 rad 10 mirror 17.4375 0.5 -16.12503 0 16.125 9.6875 4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249 1 1 0.1875 -0.3125 1 0 0
+d2read
+end
 case radial-brush-solid-opacity-rounding
 d2target 1 1
 d2grad 0 0 1 1 rad 22 clamp 0 0 0 0 0 1 1 0 215 215 215 255 0.3325581395348837 1 0 0 1 0 0
