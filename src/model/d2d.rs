@@ -3830,7 +3830,7 @@ fn wide_rectangle_clip(points: &[(f64, f64)], target_width: usize, target_height
     }
     let (far, near) = if l.abs() > r.abs() { (l, r) } else { (r, l) };
     // The diagonal can reach the target even if its vertical edge lies past the guard.
-    if b <= 0.0 || near.abs() > FIXED_SCAN_LIMIT || !(far * b).is_infinite() {
+    if b <= 0.0 || !(far * b).is_infinite() {
         return None;
     }
     // The surviving vertical edge determines the winding of the replacement.
@@ -3846,6 +3846,19 @@ fn wide_rectangle_clip(points: &[(f64, f64)], target_width: usize, target_height
     let exceeds_guard = b.max(near) > last;
     let top_overflow = (far * t).is_infinite();
     let upper_left = t > 0.0 && far < 0.0 && !top_overflow;
+    if upper_left && near > last && b <= last {
+        // The finite bottom still fits. Keep the upper span and its winding.
+        let top = f64::from(t).min(depth);
+        let right = width + 1.0;
+        let mut band = vec![(-1.0, top), (right, top), (right, 0.0), (-1.0, 0.0)];
+        if !downward {
+            band.reverse();
+        }
+        return Some(RectangleClip::Contours(vec![band]));
+    }
+    if near.abs() > FIXED_SCAN_LIMIT {
+        return None;
+    }
     let can_project = t >= -SCAN_GUARD && (t > 0.0 || !top_overflow)
         && (!exceeds_guard || !upper_left);
     if can_project && b >= SCAN_GUARD / 2.0 && near > 0.0
