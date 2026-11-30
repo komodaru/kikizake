@@ -736,6 +736,29 @@ mod proofs {
     }
 
     #[kani::proof]
+    fn rgb_active_scan_rows_stay_between_edge_endpoints() {
+        let y0 = raster_long(i64::from(kani::any::<i32>())).unwrap() / 16.0;
+        let y1 = raster_long(i64::from(kani::any::<i32>())).unwrap() / 16.0;
+        let height = 1 + i64::from(kani::any::<u8>());
+        let row = i64::from(kani::any::<u8>());
+        let first = iceil(y0).unwrap().max(0);
+        let end = iceil(y1).unwrap().min(height);
+        kani::assume((first..end).contains(&row));
+        assert!(y0 <= raster_long(first).unwrap());
+        assert!(raster_long(row).unwrap() <= y1);
+    }
+
+    #[kani::proof]
+    fn rgb_unclipped_horizontal_differences_are_exact() {
+        let start = kani::any::<i16>();
+        let end = kani::any::<i16>();
+        kani::assume((-15..=4096).contains(&start) && (-15..=4096).contains(&end));
+        let x0 = f32::from(start) / 16.0;
+        let x1 = f32::from(end) / 16.0;
+        assert_eq!(f64::from(x1 - x0), f64::from(x1) - f64::from(x0));
+    }
+
+    #[kani::proof]
     fn small_scan_anchors_bound_the_fixed_point_position() {
         let x = f32::from_bits(kani::any());
         kani::assume((-1.0..=257.0).contains(&x));
