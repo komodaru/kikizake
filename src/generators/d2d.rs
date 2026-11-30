@@ -1128,6 +1128,22 @@ d2ell 0 0 -3 1.5 3
 d2xf 1 0 0.5 -5e-07 0 0 2.25 2.25
 d2combine 1 1 intersect 0.075
 end");
+    for (name, shape, matrix, tol) in [
+        ("diagonal-shifted", "d2ell 0 23 -22 2.5 47", "1 1 0 0 -22.03125 23", "0.00390625"),
+        ("diagonal-fine", "d2ell 0 23 -22 2.5 47", "1 1 0 0 -21.9765625 23", "0.001953125"),
+        ("rounded", "d2rrect 0 0 0 14.5 27 7 1.5", "0 0 0 0.25 13 0", "0.001953125"),
+        ("rounded-shifted", "d2rrect 0 0 0 14.5 27 7 1.5", "0 0 0 0.25 13.0078125 0", "0.0009765625"),
+        ("oblique", "d2ell 0 13 13 24 7", "1 1.01 0 0 13 2.25", "0.03125"),
+        ("oblique-shifted", "d2ell 0 13 13 24 7", "1 1.01 0 0 13.0078125 2.25", "0.03125"),
+    ] {
+        for op in ["union", "intersect"] {
+            writeln!(s, "case outline-shared-trim-{name}-{op}
+{shape}
+d2xf 1 0 {matrix}
+d2combine 1 1 {op} {tol}
+end");
+        }
+    }
     let mut fill = |name: &str, setup: &str| {
         for aa in ["aliased", "per"] {
             writeln!(s, "case nonfinite-fill-{name}-{aa}

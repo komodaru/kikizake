@@ -563,6 +563,66 @@ d2ell 0 0 -3 1.5 3
 d2xf 1 0 0.5 -5e-07 0 0 2.25 2.25
 d2combine 1 1 intersect 0.075
 end
+case outline-shared-trim-diagonal-shifted-union
+d2ell 0 23 -22 2.5 47
+d2xf 1 0 1 1 0 0 -22.03125 23
+d2combine 1 1 union 0.00390625
+end
+case outline-shared-trim-diagonal-shifted-intersect
+d2ell 0 23 -22 2.5 47
+d2xf 1 0 1 1 0 0 -22.03125 23
+d2combine 1 1 intersect 0.00390625
+end
+case outline-shared-trim-diagonal-fine-union
+d2ell 0 23 -22 2.5 47
+d2xf 1 0 1 1 0 0 -21.9765625 23
+d2combine 1 1 union 0.001953125
+end
+case outline-shared-trim-diagonal-fine-intersect
+d2ell 0 23 -22 2.5 47
+d2xf 1 0 1 1 0 0 -21.9765625 23
+d2combine 1 1 intersect 0.001953125
+end
+case outline-shared-trim-rounded-union
+d2rrect 0 0 0 14.5 27 7 1.5
+d2xf 1 0 0 0 0 0.25 13 0
+d2combine 1 1 union 0.001953125
+end
+case outline-shared-trim-rounded-intersect
+d2rrect 0 0 0 14.5 27 7 1.5
+d2xf 1 0 0 0 0 0.25 13 0
+d2combine 1 1 intersect 0.001953125
+end
+case outline-shared-trim-rounded-shifted-union
+d2rrect 0 0 0 14.5 27 7 1.5
+d2xf 1 0 0 0 0 0.25 13.0078125 0
+d2combine 1 1 union 0.0009765625
+end
+case outline-shared-trim-rounded-shifted-intersect
+d2rrect 0 0 0 14.5 27 7 1.5
+d2xf 1 0 0 0 0 0.25 13.0078125 0
+d2combine 1 1 intersect 0.0009765625
+end
+case outline-shared-trim-oblique-union
+d2ell 0 13 13 24 7
+d2xf 1 0 1 1.01 0 0 13 2.25
+d2combine 1 1 union 0.03125
+end
+case outline-shared-trim-oblique-intersect
+d2ell 0 13 13 24 7
+d2xf 1 0 1 1.01 0 0 13 2.25
+d2combine 1 1 intersect 0.03125
+end
+case outline-shared-trim-oblique-shifted-union
+d2ell 0 13 13 24 7
+d2xf 1 0 1 1.01 0 0 13.0078125 2.25
+d2combine 1 1 union 0.03125
+end
+case outline-shared-trim-oblique-shifted-intersect
+d2ell 0 13 13 24 7
+d2xf 1 0 1 1.01 0 0 13.0078125 2.25
+d2combine 1 1 intersect 0.03125
+end
 case nonfinite-fill-rect-0-nan-aliased
 d2target 6 6
 d2aa aliased
