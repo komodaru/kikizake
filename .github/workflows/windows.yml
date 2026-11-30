@@ -8,6 +8,11 @@ on:
   pull_request:
     paths:
       - 'runner/**'
+      - 'cases/d2d*.txt'
+      - 'golden/d2d*/**'
+      - 'src/model/d2d*.rs'
+      - 'src/generators/d2d.rs'
+      - 'tests/laws_d2d.rs'
       - 'cases/ntcase.txt'
       - 'cases/ntstr.txt'
       - 'golden/ntcase-*/**'
@@ -61,7 +66,14 @@ jobs:
       - id: stale
         name: Which ones Windows has not answered
         run: |
-          if [ "${{ github.event_name }}" = pull_request ]; then l='kikizake_ntcase-32 kikizake_ntcase-64 kikizake_ntstr-32 kikizake_ntstr-64 kikizake_glstipple-32 kikizake_glstipple-64'
+          if [ "${{ github.event_name }}" = pull_request ]; then
+            suites=(ntcase ntstr glstipple)
+            shopt -s nullglob
+            for input in cases/d2d*.txt; do
+              suite=${input##*/}
+              suites+=("${suite%.txt}")
+            done
+            l=$(for suite in "${suites[@]}"; do printf 'kikizake_%s-32 kikizake_%s-64 ' "$suite" "$suite"; done)
           elif [ "${{ inputs.all }}" = true ]; then l=$(ls exe | sed -n 's/\.exe$//p' | tr '\n' ' ')
           else l=$(python3 runner/golden.py stale exe | tr '\n' ' '); fi
           echo "stale: $l"
@@ -119,10 +131,13 @@ jobs:
       - name: Compare fresh measurements with both recorded architectures
         if: github.event_name == 'pull_request'
         shell: bash
+        env:
+          EXECUTORS: ${{ needs.build.outputs.stale }}
         run: |
-          for name in ntcase-32 ntcase-64 ntstr-32 ntstr-64 glstipple-32 glstipple-64; do
-            test "$(cat "ref/kikizake_$name/exit")" = 0
-            diff --strip-trailing-cr -u "golden/$name/stdout.txt" "ref/kikizake_$name/stdout.txt"
+          for executor in $EXECUTORS; do
+            name=${executor#kikizake_}
+            test "$(cat "ref/$executor/exit")" = 0
+            diff --strip-trailing-cr -u "golden/$name/stdout.txt" "ref/$executor/stdout.txt"
           done
       - uses: actions/upload-artifact@v7.0.2
         if: ${{ !cancelled() }}
