@@ -1115,6 +1115,29 @@ pub(crate) fn outline_with_hollow(gs: &[&Geom], op: Op, tol: f32) -> Res<Option<
 }
 
 fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Option<Vec<(bool, Fig)>>> {
+    // Try the split contour rules when the ordinary scan cannot resolve the ellipse.
+    match scan_outline(gs, op, tol, emit_hollow, false) {
+        Err(Fail::Unmodeled(open::D2D_SIMP)) if emit_hollow && is_mixed_ellipse_input(gs, op) =>
+            scan_outline(gs, op, tol, emit_hollow, true),
+        result => result,
+    }
+}
+
+fn is_mixed_ellipse_input(gs: &[&Geom], op: Op) -> bool {
+    let mixed_ellipse = |g: &Geom| {
+        matches!(g, Geom::Xf(source, _) if matches!(source.as_ref(), Geom::Ell(_)))
+            && mixes_collapsed_axes(g)
+    };
+    match gs {
+        [g] => mixed_ellipse(g),
+        [Geom::Xf(a, x), Geom::Xf(b, y)] => matches!(op, Op::Union | Op::Intersect)
+            && x == y && matches!((a.as_ref(), b.as_ref()), (Geom::Ell(a), Geom::Ell(b)) if a == b)
+            && mixed_ellipse(gs[0]),
+        _ => false,
+    }
+}
+
+fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, split_ellipse: bool) -> Res<Option<Vec<(bool, Fig)>>> {
     let tol = if tol > 0.0 { tol.max(f32::from_bits(0x358637bd)) } else { 0.25 };
     let mut ext = 0f64;
     let mut merged: Option<[f32; 4]> = None;
@@ -1144,12 +1167,8 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Opt
     }
     let workspace = Workspace::new(merged.unwrap_or([0.0; 4]), SCALE);
     let mixed_projection: Vec<_> = gs.iter().map(|g| workspace.centered && mixes_collapsed_axes(g)).collect();
-    let centered_pair = mixed_projection.as_slice() == [true, true]
-        && matches!(op, Op::Union | Op::Intersect)
-        && matches!(gs, [Geom::Xf(a, x), Geom::Xf(b, y)]
-            if x == y && matches!((a.as_ref(), b.as_ref()), (Geom::Ell(a), Geom::Ell(b)) if a == b));
-    let centered_ellipse = centered_pair || (mixed_projection.as_slice() == [true]
-        && matches!(gs, [Geom::Xf(source, _)] if matches!(source.as_ref(), Geom::Ell(_))));
+    let centered_ellipse = workspace.centered && is_mixed_ellipse_input(gs, op);
+    let centered_pair = centered_ellipse && gs.len() == 2;
     let tol = workspace.scale() * f64::from(tol).max(ext * 3e-12);
     let ws = |p| workspace.snap(p);
     let mut curves: Vec<[[f64; 2]; 4]> = Vec::new();
@@ -1246,8 +1265,11 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Opt
         vs.sort_by(|a, b| sweep(*a, *b));
         vs.dedup();
     }
-    let collinear_cuts = emit_hollow && centered_ellipse && on.iter().any(|vertices| vertices.len() > 2)
-        && lines_are_collinear(&lines);
+    let centered_cuts = emit_hollow && centered_ellipse && on.iter().any(|vertices| vertices.len() > 2);
+    let collinear_cuts = centered_cuts && lines_are_collinear(&lines);
+    if split_ellipse && (!centered_cuts || collinear_cuts) {
+        return Err(bad());
+    }
     let cut_outline = collinear_cuts && !centered_pair;
     let cut_pair = if collinear_cuts && centered_pair {
         match curve_steps.as_slice() {
@@ -1293,7 +1315,13 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Opt
                 let point = x.f64();
                 (point, point)
             } else {
-                let j = inner.get(&x).and_then(|ls| ls.iter().find(|l| l.0 != i)).ok_or_else(bad)?.0;
+                let crossings = inner.get(&x).ok_or_else(bad)?;
+                let j = if split_ellipse {
+                    // Combine duplicates each span. Use the actual crossing partner.
+                    crossings.iter().find(|entry| entry.0 == i).ok_or_else(bad)?.3
+                } else {
+                    crossings.iter().find(|entry| entry.0 != i).ok_or_else(bad)?.0
+                };
                 let first = lines.get(i).ok_or_else(bad)?;
                 let other = lines.get(j).ok_or_else(bad)?;
                 let (a, c) = (base[i], base[j]);
@@ -1329,6 +1357,15 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Opt
                 (point, resume)
             };
             news.push((i, k, v, resume));
+        }
+        if split_ellipse && !x.whole() {
+            let &(_, _, point, _) = news.first().ok_or_else(bad)?;
+            let bits = output_bits(point);
+            if !point.0.is_finite() || !point.1.is_finite()
+                || news.iter().any(|&(_, _, v, _)| output_bits(v) != bits)
+            {
+                return Err(bad());
+            }
         }
         for (i, k, v, resume) in news {
             val[i][k] = v;
@@ -1479,6 +1516,25 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Opt
                     }
                     let part = cut_combine_part([first, second], &lines, &parts, &on, have_hollow_tail, subdivisions)?;
                     (part, false)
+                } else if split_ellipse {
+                    // Outline has two source spans here. Identical Combine inputs
+                    // contribute the same pair twice.
+                    if coincident.len() != 2 * gs.len() {
+                        return Err(bad());
+                    }
+                    let mut spans = coincident.iter().map(|&edge| pieces[edge].line)
+                        .filter(|&line| lines[line].tag == 0);
+                    let a = spans.next().ok_or_else(bad)?;
+                    let b = spans.next().ok_or_else(bad)?;
+                    if spans.next().is_some() {
+                        return Err(bad());
+                    }
+                    // Both spans must have been clipped before the sink can
+                    // choose a line without resolving a surviving cubic.
+                    if [a, b].iter().any(|&line| parts[line].is_none() || on[line].len() <= 2) {
+                        return Err(bad());
+                    }
+                    (None, false)
                 } else if cut_outline {
                     let &[first, second] = coincident else { return Err(bad()) };
                     let line = |edge| pieces.get(edge).map(|p: &Piece| p.line).ok_or_else(bad);
@@ -1634,14 +1690,18 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Opt
     {
         return Err(bad());
     }
-    if centered_ellipse && !cut_outline && cut_pair.is_none() && hollow_edges.iter().any(|edge| edge.part.is_some())
+    if split_ellipse && (bnd.is_empty() || hollow_edges.is_empty()) {
+        return Err(bad());
+    }
+    if centered_ellipse && !split_ellipse && !cut_outline && cut_pair.is_none()
+        && hollow_edges.iter().any(|edge| edge.part.is_some())
         && (!bnd.is_empty() || !hollow_points.is_empty()
             || hollow_edges.iter().any(|edge| edge.part.is_none()))
     {
         return Err(bad());
     }
     let grid_scale = (!workspace.centered).then_some(f);
-    let projection = if centered_pair && cut_pair.is_none() { HollowProjection::CenteredEllipse }
+    let projection = if centered_pair && cut_pair.is_none() && !split_ellipse { HollowProjection::CenteredEllipse }
         else { HollowProjection::Ordinary(shared_projection) };
     let mut figs: Vec<_> = hollow_figures(&hollow_edges, &curves, &curve_steps, projection,
                                          check_groups, restore, grid_scale)?.into_iter()
