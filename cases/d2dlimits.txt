@@ -618,6 +618,66 @@ d2ell 0 13 13 24 7
 d2xf 1 0 1 0.97 0 0 12.75 2
 d2combine 1 1 intersect 0.0625
 end
+case outline-shared-trim-rounded-midpoint-early-union
+d2rrect 0 0 0 14.5 27 7 1.5
+d2xf 1 0 0 0 0 0.25 13 -0.01953125
+d2combine 1 1 union 0.00048828125
+end
+case outline-shared-trim-rounded-midpoint-early-intersect
+d2rrect 0 0 0 14.5 27 7 1.5
+d2xf 1 0 0 0 0 0.25 13 -0.01953125
+d2combine 1 1 intersect 0.00048828125
+end
+case outline-shared-trim-rounded-midpoint-late-union
+d2rrect 0 0 0 14.5 27 7 1.5
+d2xf 1 0 0 0 0 0.25 13 -0.02734375
+d2combine 1 1 union 0.00048828125
+end
+case outline-shared-trim-rounded-midpoint-late-intersect
+d2rrect 0 0 0 14.5 27 7 1.5
+d2xf 1 0 0 0 0 0.25 13 -0.02734375
+d2combine 1 1 intersect 0.00048828125
+end
+case outline-shared-trim-rounded-midpoint-coarse-union
+d2rrect 0 0 0 14.5 27 7 1.5
+d2xf 1 0 0 0 0 0.25 13 -0.03955078125
+d2combine 1 1 union 0.0009765625
+end
+case outline-shared-trim-rounded-midpoint-coarse-intersect
+d2rrect 0 0 0 14.5 27 7 1.5
+d2xf 1 0 0 0 0 0.25 13 -0.03955078125
+d2combine 1 1 intersect 0.0009765625
+end
+case outline-shared-trim-rounded-midpoint-fine-union
+d2rrect 0 0 0 14.5 27 7 1.5
+d2xf 1 0 0 0 0 0.25 13 -0.0234375
+d2combine 1 1 union 0.000244140625
+end
+case outline-shared-trim-rounded-midpoint-fine-intersect
+d2rrect 0 0 0 14.5 27 7 1.5
+d2xf 1 0 0 0 0 0.25 13 -0.0234375
+d2combine 1 1 intersect 0.000244140625
+end
+case outline-shared-trim-rounded-midpoint-wider-radius-union
+d2rrect 0 0 0 14.5 16 7 5.5
+d2xf 1 0 0 0 0 0.125 0 -0.0830078125
+d2combine 1 1 union 0.001953125
+end
+case outline-shared-trim-rounded-midpoint-wider-radius-intersect
+d2rrect 0 0 0 14.5 16 7 5.5
+d2xf 1 0 0 0 0 0.125 0 -0.0830078125
+d2combine 1 1 intersect 0.001953125
+end
+case outline-shared-trim-rounded-midpoint-oblique-union
+d2rrect 0 0 -1 14.5 36 7 5.5
+d2xf 1 0 0 0 0.625 1.025 -2.5 -0.06640625
+d2combine 1 1 union 0.001953125
+end
+case outline-shared-trim-rounded-midpoint-oblique-intersect
+d2rrect 0 0 -1 14.5 36 7 5.5
+d2xf 1 0 0 0 0.625 1.025 -2.5 -0.06640625
+d2combine 1 1 intersect 0.001953125
+end
 case outline-ellipse-oblique-reversed-tie
 d2ell 0 0 -3 1.5 3
 d2xf 1 0 0.5 -5e-07 0 0 2.25 2.25

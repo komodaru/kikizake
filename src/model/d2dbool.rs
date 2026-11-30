@@ -436,24 +436,25 @@ fn shared_outline_cubic(curve: [[f64; 2]; 4], part: Part, reverse: bool, end: (f
     if projection.check_opposite_midpoint || chosen.iter().flatten().copied().any(halfway) {
         let other = controls(!flip);
         let (forward, backward) = if flip { (other, chosen) } else { (chosen, other) };
+        let rounded_y = matches!((projection.shape, projection.axis), (SharedShape::RoundedRect, ProjectionAxis::ForwardY));
         let mut crosses_zero_at_midpoint = false;
         for (i, (a, b)) in chosen.into_iter().flatten().zip(other.into_iter().flatten()).enumerate() {
             if output_coordinate(a).to_bits() != output_coordinate(b).to_bits()
                 && (halfway(a) || projection.check_opposite_midpoint && halfway(b))
             {
-                // A midpoint in the backward trim can still be sensitive to
-                // cancellation when the source coordinate spans zero.
+                // In the rounded-rectangle projection either trim can reach
+                // the midpoint when the source coordinate spans zero.
                 let axis = i % 2;
-                crosses_zero_at_midpoint |= halfway(backward[i / 2][axis])
+                crosses_zero_at_midpoint |= (rounded_y || halfway(backward[i / 2][axis]))
                     && curve.iter().any(|p| p[axis] < 0.0) && curve.iter().any(|p| p[axis] > 0.0);
                 result = backward;
             }
         }
         if crosses_zero_at_midpoint {
-            if !matches!((projection.shape, projection.axis), (SharedShape::Ellipse, ProjectionAxis::ForwardX)) {
+            if !rounded_y && !matches!((projection.shape, projection.axis), (SharedShape::Ellipse, ProjectionAxis::ForwardX)) {
                 return Err(bad());
             }
-            // The measured ellipse cadence uses the backward trim at the
+            // The measured cadence uses the backward trim at the
             // first subdivision of each four-step group.
             if step % 4 != 0 {
                 result = forward;
