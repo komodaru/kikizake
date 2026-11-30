@@ -1080,5 +1080,14 @@ gpwiden 0 0 - 0.25
 gppathinfo 0
 end");
     }
+    writeln!(s, "case pathwiden-empty-then-line
+gppen 0 0xff000000 2 cap 0 0 0
+gppath 0 0
+gpwiden 0 0 - 0.25
+gppathinfo 0
+gpadd 0 line 1 2 5 2
+gpwiden 0 0 - 0.25
+gppathinfo 0
+end");
     s
 }

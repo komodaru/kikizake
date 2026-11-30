@@ -560,6 +560,26 @@ fn inset_dashed_inputs(each: &mut dyn FnMut(&[i64])) {
     }
 }
 
+/// An open one-point figure leaves ordinary widening of the other figures intact.
+fn ordinary_singleton_inputs(each: &mut dyn FnMut(&[i64])) {
+    let singleton = [0, 0, 0];
+    let line = [0x3f80_0000, 0x4000_0000, 0, 0x40a0_0000, 0x4000_0000, 1];
+    for d in 0..=1 {
+        for cap in 0..=3 {
+            for tx in [0, 0xc000_0000] {
+                let header = [d, 0x4000_0000, 0x4080_0000, 0, cap, cap, 0x3e80_0000,
+                    0x3f80_0000, 0, 0, 0x3f80_0000, tx, 0, 0];
+                for (first, second) in [(&singleton[..], &line[..]), (&line[..], &singleton[..]), (&singleton[..], &[][..])] {
+                    let mut a = header.to_vec();
+                    a.extend_from_slice(first);
+                    a.extend_from_slice(second);
+                    each(&a);
+                }
+            }
+        }
+    }
+}
+
 fn anchored_widen_inputs(each: &mut dyn FnMut(&[i64])) {
     let bits = |v| i64::from((f32::from(i16::try_from(v).unwrap_or(0)) / 4.0).to_bits());
     each(&[0, bits(8), bits(16), 0, 19, 0, bits(1), bits(4), 0, 0, bits(4),
@@ -1638,8 +1658,11 @@ pub static MIRRORS: &[Mirror] = &[
     Mirror {
         name: "gp.wide-anchors",
         lean: WIDE_ROUTE,
-        domain: Domain::Sampled("2,000 solid paths with built-in anchors, ordinary end caps, multiple figures, compound bands, thin pens, invertible and singular affine matrices, plus exact theorem inputs"),
-        inputs: anchored_widen_inputs,
+        domain: Domain::Sampled("2,000 solid paths with built-in anchors or ordinary end caps, multiple figures, compound bands, thin pens, invertible and singular affine matrices, plus exact theorem inputs and 48 ordinary-cap singleton cases"),
+        inputs: |each| {
+            anchored_widen_inputs(each);
+            ordinary_singleton_inputs(each);
+        },
         model: |a| {
             let [d, rest @ ..] = a else { return None; };
             widen_point_stream(*d, 0, 0, rest, None)
@@ -1648,13 +1671,19 @@ pub static MIRRORS: &[Mirror] = &[
     Mirror {
         name: "gp.wide-anchors-dashed",
         lean: WIDE_ROUTE,
-        domain: Domain::Sampled("the built-in anchor inputs with sampled preset or custom dash patterns, solid fallbacks, signed dash offsets and three dash caps"),
+        domain: Domain::Sampled("the built-in anchor inputs with sampled preset or custom dash patterns, solid fallbacks, signed dash offsets and three dash caps, plus 48 ordinary-cap singleton cases"),
         inputs: |each| {
             for d in 0..2 {
                 each(&[d, 1, 2, 0x3f00_0000, 0, 0x4000_0000, 0x4120_0000, 0, 2, 17, 0x3e80_0000,
                     0xbf80_0000, 0, 0, 0x3f80_0000, 0x4040_0000, 0, 0,
                     0, 0x3f80_0000, 0, 0x4100_0000, 0x4000_0000, 1, 0x4140_0000, 0x4110_0000, 1]);
             }
+            ordinary_singleton_inputs(&mut |a| {
+                let Some((&d, rest)) = a.split_first() else { return };
+                let mut input = vec![d, 1, 0, 0, 0];
+                input.extend_from_slice(rest);
+                each(&input);
+            });
             let mut rng = crate::rng::Sample64::new(0xd45c_a930);
             anchored_widen_inputs(&mut |a| {
                 let Some((&d, rest)) = a.split_first() else { return };
@@ -1689,7 +1718,7 @@ pub static MIRRORS: &[Mirror] = &[
     Mirror {
         name: "gp.wide-coverage",
         lean: WIDE_ROUTE,
-        domain: Domain::Sampled("wide-stroke pixel coverage for over 4,000 centered and built-in-anchor paths, solid and dashed, in both rounding modes and aliased and supersampled pixel grids, plus 96 invalid-join cases"),
+        domain: Domain::Sampled("wide-stroke pixel coverage for over 4,000 centered and built-in-anchor paths, solid and dashed, in both rounding modes and aliased and supersampled pixel grids, plus 96 invalid-join and 96 ordinary-cap singleton cases"),
         inputs: |each| {
             let mut rng = crate::rng::Sample64::new(0x818e_aaff);
             let mut emit = |a: &[i64]| {
@@ -1710,6 +1739,14 @@ pub static MIRRORS: &[Mirror] = &[
                 let mut args = vec![d, dash_rng.range(0, 4), *dash_rng.pick(&[0, 2, 3]), 0, 0];
                 args.extend_from_slice(rest);
                 emit(&args);
+            });
+            ordinary_singleton_inputs(&mut |a| {
+                let Some((&d, rest)) = a.split_first() else { return };
+                for (rows, style) in [(0, 0), (4, 1)] {
+                    let mut args = vec![rows, 6, 4, 0, d, style, 0, 0, 0];
+                    args.extend_from_slice(rest);
+                    each(&args);
+                }
             });
             for fill in 0..=1 {
                 // A duplicate outline keeps all eight pixels under Winding.

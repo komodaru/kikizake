@@ -211,6 +211,11 @@ private def anchorReference (d : Bool) (cap : Nat) : Option (Nat × Nat × List 
   | 20 => some (s, one, capPoints 1 [(0, 0), (negative one, negative s), (one, negative s)])
   | _ => none
 
+/-- With no custom cap objects, only these four values start an anchor walk. -/
+def noBuiltinAnchors (pen : Pen) : Bool :=
+  let anchor cap := 17 ≤ cap && cap ≤ 20
+  !anchor pen.startCap && !anchor pen.endCap
+
 private def placeBuiltinAnchor (d : Bool) (cap : Nat) (point axis : Pair)
     (scale : Nat) (origin : Pair) : Pair :=
   let r := ops d
@@ -253,15 +258,17 @@ private def anchoredPath (dash : Option (Nat × DashStyle)) (d : Bool) (pen : Pe
   | none => pure (.error (-1))
   | some minv =>
     let world ← flattenedWorld d m minv flatness path
+    let widenBody pts := match dash with
+      | none => pure (centeredFromWorld d pen m minv pts)
+      | some (fuel, style) => dashedFromWorld fuel d pen style m minv pts
+    if noBuiltinAnchors pen then return ← widenBody world
     let (major, minor) := Stroke.axes d m
     let span := if flt major minor then major else minor
     let unit := r.div one span
     let doubled := r.div 0x40000000 span
     let some edited := (figures world).mapM (anchorFigure d pen unit doubled) | pure (.error (-2))
     let kept := edited.flatMap Prod.fst
-    let body ← match dash with
-      | none => pure (centeredFromWorld d pen m minv kept)
-      | some (fuel, style) => dashedFromWorld fuel d pen style m minv kept
+    let body ← widenBody kept
     let anchors := edited.flatMap Prod.snd |>.map fun p =>
       let (x, y) := apply r m p.x p.y
       { p with x, y }
@@ -344,6 +351,27 @@ theorem anchor_dashes_without_pattern_use_solid_body (fuel : Nat) (d : Bool)
     anchoredDashedOutline fuel d pen dash m flatness path = anchoredOutline d pen m flatness path := by
   simp [anchoredDashedOutline, anchoredOutline, anchoredWith, anchoredPath, dashedFromWorld, dashedWith, h]
 
+theorem ordinary_caps_use_centered_outline (d : Bool) (pen : Pen) (m : List Nat)
+    (flatness : Nat) (path : List Pt) (h : noBuiltinAnchors pen = true) :
+    anchoredOutline d pen m flatness path = centeredOutline d pen m flatness path := by
+  cases hi : inverse (ops d) m with
+  | none => simp [anchoredOutline, anchoredWith, anchoredPath, centeredOutline, encodeOutline, hi]
+  | some minv =>
+    cases hw : flattenedWorld d m minv flatness path <;>
+      simp [anchoredOutline, anchoredWith, anchoredPath, centeredOutline, centeredPath, hi, hw, h]
+
+theorem ordinary_caps_use_dashed_outline (fuel : Nat) (d : Bool) (pen : Pen) (dash : DashStyle)
+    (m : List Nat) (flatness : Nat) (path : List Pt) (h : noBuiltinAnchors pen = true) :
+    anchoredDashedOutline fuel d pen dash m flatness path = dashedOutline fuel d pen dash m flatness path := by
+  cases hi : inverse (ops d) m with
+  | none => simp [anchoredDashedOutline, anchoredWith, anchoredPath, dashedOutline, encodeOutline, hi]
+  | some minv =>
+    cases hw : flattenedWorld d m minv flatness path with
+    | none => simp [anchoredDashedOutline, anchoredWith, anchoredPath, dashedOutline, hi, hw, h]
+    | some world =>
+      cases hh : dashedFromWorld fuel d pen dash m minv world <;>
+        simp [anchoredDashedOutline, anchoredWith, anchoredPath, dashedOutline, hi, hw, hh, h]
+
 private theorem prepare_closed_anchor_figures (d : Bool) (pen : Pen) (unit doubled : Nat)
     (fs : List (List Pt)) (closed : ∀ f ∈ fs, (f.getLast?.map (·.close)).getD false = true) :
     fs.mapM (anchorFigure d pen unit doubled) = some (fs.map fun f => (f, [])) := by
@@ -363,9 +391,11 @@ theorem closed_paths_append_no_anchors (d : Bool) (pen : Pen) (m minv : List Nat
       some (encodeOutline (centeredFromWorld d pen m minv (figures world).flatten)) := by
   have noAnchors (fs : List (List Pt)) : fs.flatMap (fun _ => ([] : List Pt)) = [] := by
     induction fs <;> simp_all
-  simp [anchoredOutline, anchoredWith, anchoredPath, hinv, hworld, prepare_closed_anchor_figures _ _ _ _ _ closed,
-    List.flatMap_map, noAnchors, Except.map]
-  cases centeredFromWorld d pen m minv (figures world).flatten <;> rfl
+  by_cases h : noBuiltinAnchors pen = true
+  · simp [anchoredOutline, anchoredWith, anchoredPath, hinv, hworld, h, figures_rejoin]
+  · simp [anchoredOutline, anchoredWith, anchoredPath, hinv, hworld, h,
+      prepare_closed_anchor_figures _ _ _ _ _ closed, List.flatMap_map, noAnchors, Except.map]
+    cases centeredFromWorld d pen m minv (figures world).flatten <;> rfl
 
 theorem diamond_anchor_follows_the_body :
     (anchoredOutline false ⟨0x40000000, 0x40800000, 0, 19, 0, []⟩
@@ -483,6 +513,15 @@ theorem duplicate_wide_strokes_keep_coverage :
         0x3e800000 (flatStrokePath ++ flatStrokePath) | none
       Raster.fill (ops false) outline none false none false 6 4) =
       some (Array.replicate 24 0) := by
+  decide +kernel
+
+/-- A figure consisting only of a start point contributes no band. The other
+figure still draws when the pen has ordinary caps. -/
+theorem ordinary_singleton_preserves_wide_stroke :
+    let singleton : Pt := ⟨0, 0, 0, false⟩
+    strokeCoverage 16 false flatStrokePen solidStroke flatStrokeMatrix
+      (singleton :: flatStrokePath) none 6 4 =
+    some [0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0] := by
   decide +kernel
 
 theorem shared_anchor_vertex_failure_has_no_coverage :

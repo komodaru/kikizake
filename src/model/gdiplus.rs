@@ -1816,6 +1816,12 @@ impl Gdiplus {
                     }
                 },
             };
+            // GdipWidenPath rejects a path with fewer than two input points.
+            if path.pts.len() < 2 {
+                hit(clause::GP_PEN_WIDE);
+                out.push(format!("widen {OUT_OF_MEMORY}"));
+                return Ok(true);
+            }
             match super::gpwiden::widen(r, path, &pen, &m, flatness)? {
                 Ok(p) => *path = p,
                 // (the path left as it was; a matrix of no inverse the same, GetWidenedPathInternal
