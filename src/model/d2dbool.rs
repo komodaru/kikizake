@@ -1017,7 +1017,7 @@ fn cut_outline_part([a, b]: [usize; 2], lines: &[Line], parts: &[Option<(Part, b
 #[derive(Clone, Copy)]
 enum CutEllipseSubdivisions {
     Uniform(usize),
-    AlternatingOneTwo,
+    Alternating,
 }
 
 // In a collinear cut run, a Combine chooses its initial fragment
@@ -1047,9 +1047,9 @@ fn cut_combine_part([a, b]: [usize; 2], lines: &[Line], parts: &[Option<(Part, b
     };
     let (arc, cut_arc) = (whole.0.curve, clipped.0.curve);
     let keep = match subdivisions {
-        CutEllipseSubdivisions::AlternatingOneTwo if arc == cut_arc =>
-            arc < 2 && whole.1 && whole.0.step == 0,
-        CutEllipseSubdivisions::AlternatingOneTwo => return Err(bad()),
+        CutEllipseSubdivisions::Alternating if arc == cut_arc =>
+            whole.1 && whole.0.step % 2 == 0 && (arc == 0 && whole.0.tb <= 0.5 || arc == 1),
+        CutEllipseSubdivisions::Alternating => return Err(bad()),
         CutEllipseSubdivisions::Uniform(1) => arc == 2 || matches!((arc, cut_arc), (0, 1) | (1, 0)),
         CutEllipseSubdivisions::Uniform(2) if arc == cut_arc => arc == 0 && whole.1,
         CutEllipseSubdivisions::Uniform(4) if arc == cut_arc => {
@@ -1251,8 +1251,12 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Opt
     let cut_outline = collinear_cuts && !centered_pair;
     let cut_pair = if collinear_cuts && centered_pair {
         match curve_steps.as_slice() {
-            [1, 2, 1, 2, 1, 2, 1, 2] | [2, 1, 2, 1, 2, 1, 2, 1] => {
-                Some((CutEllipseSubdivisions::AlternatingOneTwo, 5))
+            [a, b, rest @ ..] if rest == [*a, *b, *a, *b, *a, *b]
+                && a.abs_diff(*b) == 1 && (*a).min(*b) % 2 == 1 =>
+            {
+                a.checked_add(*b).and_then(|count| count.checked_mul(2))
+                    .and_then(|count| count.checked_sub(1))
+                    .map(|count| (CutEllipseSubdivisions::Alternating, count))
             }
             [steps, rest @ ..] if rest.len() == 7 && rest.iter().all(|n| n == steps) => {
                 steps.checked_mul(4).and_then(|count| count.checked_sub(1))
