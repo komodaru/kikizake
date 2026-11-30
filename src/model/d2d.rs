@@ -3975,6 +3975,8 @@ fn diagonal_band_polys(tg: &Target, figs: &[Fig], frame: Frame) -> Option<Vec<Ve
     let mut offsets = Vec::with_capacity(2);
     let mut slope = None;
     let spacing = if frame == Frame::Antialiased { 2 } else { 16 };
+    let max_x = tg.w as i64 * 16 - spacing;
+    let max_y = tg.h as i64 * 16 - spacing;
     for (i, &(x, y)) in points.iter().enumerate() {
         let before = points[(i + points.len() - 1) % points.len()];
         let after = points[(i + 1) % points.len()];
@@ -3993,7 +3995,10 @@ fn diagonal_band_polys(tg: &Target, figs: &[Fig], frame: Frame) -> Option<Vec<Ve
         let positive = if before.1 > 0.0 { before } else { after };
         let sign = if positive.0 > 0.0 { 1 } else { -1 };
         let offset = frame.snap(f64::from(x)) - sign * frame.snap(f64::from(y));
-        if offset.rem_euclid(spacing) == 0 || slope.is_some_and(|s| s != sign) {
+        let visible_offsets = if sign == 1 { -max_y..=max_x } else { 0..=max_x + max_y };
+        if offset.rem_euclid(spacing) == 0 && visible_offsets.contains(&offset)
+            || slope.is_some_and(|s| s != sign)
+        {
             return None;
         }
         slope = Some(sign);
