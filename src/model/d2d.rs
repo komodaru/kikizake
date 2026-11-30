@@ -3808,6 +3808,36 @@ enum RectangleClip {
     CancelFill,
 }
 
+/// Clip one axis at a time, starting with Y. Both cuts on an edge use its
+/// endpoints at the start of the strip, before either endpoint is rounded.
+fn clip_finite_rectangle(corners: [P; 4], last: f32) -> Option<Vec<(f64, f64)>> {
+    let mut points = corners.to_vec();
+    for clip_y in [true, false] {
+        let axes = |(x, y)| if clip_y { (y, x) } else { (x, y) };
+        let mut clipped = Vec::new();
+        for (start, end) in points.iter().zip(points.iter().cycle().skip(1)) {
+            let (a, u) = axes(*start);
+            let (b, v) = axes(*end);
+            let cuts = if a < b { [-last, last] } else { [last, -last] };
+            for bound in cuts {
+                if a.min(b) < bound && bound < a.max(b) {
+                    let delta = a - b;
+                    let other = (u * (bound - b) - v * (bound - a)) / delta;
+                    if !delta.is_finite() || !other.is_finite() {
+                        return None;
+                    }
+                    clipped.push(axes((bound, other)));
+                }
+            }
+            if b.abs() <= last {
+                clipped.push(*end);
+            }
+        }
+        points = clipped;
+    }
+    Some(points.into_iter().map(|(x, y)| (f64::from(x), f64::from(y))).collect())
+}
+
 /// A single rectangular contour can acquire a diagonal edge when the
 /// product of its far horizontal coordinate and its bottom overflows.
 fn wide_rectangle_clip(points: &[(f64, f64)], target_width: usize, target_height: usize, frame: Frame) -> Option<RectangleClip> {
@@ -3819,6 +3849,9 @@ fn wide_rectangle_clip(points: &[(f64, f64)], target_width: usize, target_height
     }
     let last = RECTANGLE_DIAGONAL_GUARD - 1.0;
     if (l.abs().max(r.abs()) * t.abs().max(b.abs())).is_finite() {
+        if let Some(clipped) = clip_finite_rectangle(corners, last) {
+            return Some(RectangleClip::Contours(vec![clipped]));
+        }
         if frame == Frame::Aliased && (l < -last || r > last) && (l - r).is_finite() {
             let x0 = l.max(-last);
             let x1 = r.min(last);
