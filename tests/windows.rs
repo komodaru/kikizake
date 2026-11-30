@@ -254,6 +254,15 @@ fn models_match_windows() {
                     assert_eq!(lines.get(i.wrapping_sub(1)).map(String::as_str), Some("end 00000000"));
                     &lines[i + 1..]
                 };
+                let falling_sample = |name| pixels(&format!("fill-wide-diagonal-band-falling-sample-{name}-aliased"));
+                let lower = falling_sample("lower-edge");
+                assert_eq!(lower, falling_sample("reversed-winding"), "{s}-{arch}");
+                assert_eq!(lower, falling_sample("rounded"), "{s}-{arch}");
+                for (name, lit) in [("lower-edge", 5), ("upper-edge", 0)] {
+                    let white = falling_sample(name).iter().flat_map(|row| row.as_bytes().chunks_exact(8))
+                        .filter(|&pixel| pixel == b"ffffffff").count();
+                    assert_eq!(white, lit, "{s}-{arch} {name}");
+                }
                 for (step, equal) in [(0, false), (2, true), (6, false), (10, true), (13, false), (16, false)] {
                     let name = format!("curve-diagonal-crossing-{step}");
                     let curve = pixels(&format!("{name}-curve"));
