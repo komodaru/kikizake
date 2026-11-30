@@ -183,6 +183,7 @@ pub fn linear_to_srgb(v: f32) -> f32 {
 pub struct Figure {
     pub pts: Vec<(f32, f32)>,
     pub closed: bool,
+    pub hollow: bool,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -195,6 +196,27 @@ pub enum Geom {
 }
 
 impl Geom {
+    pub(crate) fn path_figures(&self) -> Option<&[Figure]> {
+        match self {
+            Geom::Path { figs, .. } => Some(figs),
+            Geom::Xf(g, _) => g.path_figures(),
+            Geom::Rect(_) | Geom::Ell(_) | Geom::RRect(_) => None,
+        }
+    }
+
+    pub(crate) fn filled(&self) -> std::borrow::Cow<'_, Geom> {
+        use std::borrow::Cow;
+        match self {
+            Geom::Path { wind, figs } if figs.iter().any(|f| f.hollow) =>
+                Cow::Owned(Geom::Path { wind: *wind, figs: figs.iter().filter(|f| !f.hollow).cloned().collect() }),
+            Geom::Xf(g, m) => match g.filled() {
+                Cow::Borrowed(_) => Cow::Borrowed(self),
+                Cow::Owned(g) => Cow::Owned(Geom::Xf(Box::new(g), *m)),
+            },
+            Geom::Path { .. } | Geom::Rect(_) | Geom::Ell(_) | Geom::RRect(_) => Cow::Borrowed(self),
+        }
+    }
+
     fn rejects_nonfinite_fill(&self) -> bool {
         match self {
             Geom::Rect(coords) | Geom::Ell(coords) => coords.iter().any(|v| !v.is_finite()),
@@ -204,7 +226,7 @@ impl Geom {
                 }
                 [l, t, r, b].into_iter().any(|v| !v.is_finite()) || rx.is_nan() || ry.is_nan()
             }
-            Geom::Path { figs, .. } => figs.iter().flat_map(|f| &f.pts).any(|(x, y)| !x.is_finite() || !y.is_finite()),
+            Geom::Path { figs, .. } => figs.iter().filter(|f| !f.hollow).flat_map(|f| &f.pts).any(|(x, y)| !x.is_finite() || !y.is_finite()),
             Geom::Xf(g, m) => m.iter().any(|v| !v.is_finite()) || g.rejects_nonfinite_fill(),
         }
     }
@@ -222,7 +244,7 @@ impl Geom {
 
 /// a rectangle as the closed figure of its corners, clockwise from the top left
 fn rect_figure(&[l, t, r, b]: &[f32; 4]) -> Figure {
-    Figure { pts: vec![(l, t), (r, t), (r, b), (l, b)], closed: true }
+    Figure { pts: vec![(l, t), (r, t), (r, b), (l, b)], closed: true, hollow: false }
 }
 
 pub type P = (f32, f32);
@@ -422,7 +444,7 @@ pub fn flat_lines(g: &Geom, tol: f32) -> (bool, Vec<Figure>, M) {
     let (wind, _, figs) = shape(g);
     let figs = flat_figs(&figs, tol)
         .into_iter()
-        .map(|f| Figure { pts: std::iter::once(f.start).chain(f.segs.iter().map(|s| match *s { Seg::L(p) | Seg::C(_, _, p) => p })).collect(), closed: f.closed })
+        .map(|f| Figure { pts: std::iter::once(f.start).chain(f.segs.iter().map(|s| match *s { Seg::L(p) | Seg::C(_, _, p) => p })).collect(), closed: f.closed, hollow: false })
         .collect();
     (wind, figs, IDENTITY)
 }
@@ -714,6 +736,11 @@ fn figure_bounds(figs: &[Fig], tp: impl Fn(P) -> P) -> [f32; 4] {
 
 /// GetBounds, `m` the world transform (None: NULL)
 pub fn bounds(g: &Geom, m: Option<&M>) -> Res<[f32; 4]> {
+    bounds_all(&g.filled(), m)
+}
+
+/// Outline and ComputeArea choose their workspaces using all contours.
+pub(crate) fn bounds_all(g: &Geom, m: Option<&M>) -> Res<[f32; 4]> {
     match (g, m) {
         (Geom::Rect([l, t, r, b]) | Geom::RRect([l, t, r, b, ..]), None) => {
             // (MEASURED: the rectangle put in order, a rounded one's radii not mattering)
@@ -746,13 +773,17 @@ pub fn bounds(g: &Geom, m: Option<&M>) -> Res<[f32; 4]> {
             // (the inner geometry's bounds through both transforms, the geometry's first; an
             // ellipse's or rounded rectangle's as D2D.BOUNDS.ELLXF says, xfell-*)
             hit(clause::D2D_XF);
-            bounds(inner, Some(&mul(m0, m.unwrap_or(&IDENTITY))))
+            bounds_all(inner, Some(&mul(m0, m.unwrap_or(&IDENTITY))))
         }
     }
 }
 
 /// GetBounds of a rectangle or a path (`path`): its figures' points through the world transform
 fn line_bounds(path: bool, figs: &[Figure], m: Option<&M>) -> Res<[f32; 4]> {
+    if figs.is_empty() {
+        hit(clause::D2D_BOUNDS_PATH);
+        return Ok([f32::INFINITY, f32::INFINITY, f32::MAX, f32::MAX]);
+    }
     let m = mul(&IDENTITY, m.unwrap_or(&IDENTITY));
     // (MEASURED: a path with a NaN anywhere has four NaN bounds, every bit set)
     if path && figs.iter().flat_map(|f| f.pts.iter()).any(|p| p.0.is_nan() || p.1.is_nan()) {
@@ -792,7 +823,7 @@ fn cross(a: (f64, f64), b: (f64, f64), c: (f64, f64)) -> f64 {
 
 /// the figures as polygons (f64, transformed), each closed for filling
 fn polys(figs: &[Figure], m: &M) -> Vec<Vec<(f64, f64)>> {
-    figs.iter().map(|f| f.pts.iter().map(|&(x, y)| {
+    figs.iter().filter(|f| !f.hollow).map(|f| f.pts.iter().map(|&(x, y)| {
         let (x, y) = apply(m, x, y);
         (x as f64, y as f64)
     }).collect()).collect()
@@ -955,7 +986,7 @@ fn area_figures(g: &Geom, tol: f64, ws: impl Fn(P) -> (f64, f64)) -> (bool, Vec<
     let (wind, _, figs) = match g {
         Geom::Ell(_) | Geom::RRect(_) | Geom::Rect(_) | Geom::Xf(..) => shape(g),
         Geom::Path { wind, figs } => {
-            return (*wind, figs.iter().map(|f| f.pts.iter().map(|&p| ws(p)).collect()).collect());
+            return (*wind, figs.iter().filter(|f| !f.hollow).map(|f| f.pts.iter().map(|&p| ws(p)).collect()).collect());
         }
     };
     // (the flattened points are rounded to integers too, half away from zero)
@@ -1004,7 +1035,10 @@ fn simple_polygon(p: &[(f64, f64)]) -> bool {
 /// flattened there in f64 and their points snapped; the area is half the sum of the cross
 /// products of the filled region's boundary edges, times 2^-20 2^-20, in f64, as an f32
 fn scanner_area(g: &Geom, tol: f32) -> Res<Measure> {
-    let bb = bounds(g, None)?;
+    let bb = bounds_all(g, None)?;
+    if bb[2] < bb[0] || bb[3] < bb[1] {
+        return Ok(Measure::Value(0.0));
+    }
     let ext = (f64::from(bb[2]) - f64::from(bb[0])).max(f64::from(bb[3]) - f64::from(bb[1]));
     // (MEASURED, ell-area-4: bounds not finite fail with D2DERR_BAD_NUMBER, the area untouched)
     if !ext.is_finite() {
@@ -2311,16 +2345,16 @@ impl D2d {
                     _ => return Err(Fail::Bad),
                 };
                 let mut figs: Vec<Figure> = Vec::new();
-                // (the figure begun by "m" and not yet ended by "z" or "o")
+                // The figure begun by "m" or "h" and still waiting for "z" or "o".
                 let mut open: Option<Figure> = None;
                 let mut i = 3;
                 while i < len {
                     match t[i].as_str() {
-                        "m" => {
+                        begin @ ("m" | "h") => {
                             if open.is_some() {
                                 return Err(Fail::Bad);
                             }
-                            open = Some(Figure { pts: vec![(f(op, i + 1)?, f(op, i + 2)?)], closed: false });
+                            open = Some(Figure { pts: vec![(f(op, i + 1)?, f(op, i + 2)?)], closed: false, hollow: begin == "h" });
                             i += 3;
                         }
                         "z" | "o" => {
@@ -2463,7 +2497,9 @@ impl D2d {
                     Simplification::CubicsAndLines => figs,
                     Simplification::Lines => flat_figs(&figs, tol),
                 };
-                out.push(format!("simp{} hr 00000000", sink_text(wind, round, &figs)));
+                let flags = g.path_figures().unwrap_or_default();
+                let figures = figs.iter().enumerate().map(|(i, f)| (flags.get(i).is_some_and(|f| f.hollow), f));
+                out.push(format!("simp{} hr 00000000", sink_figures(wind, round, figures)));
             }
             "d2bounds" => {
                 let g = self.geom(op, 1, out)?;
@@ -2680,6 +2716,7 @@ impl D2d {
                     }
                     Some(g) => {
                         hit(clause::D2D_LAYER_MASK);
+                        let g = g.filled();
                         let m = tg.st.m;
                         let local = bounds(&g, None)?;
                         let [left, top, right, bottom] = local;
@@ -3331,7 +3368,7 @@ impl D2d {
                         vec![]
                     } else {
                         let (nx, ny) = (-dy / l * h, dx / l * h);
-                        vec![Figure { pts: vec![(v[0] + nx, v[1] + ny), (v[2] + nx, v[3] + ny), (v[2] - nx, v[3] - ny), (v[0] - nx, v[1] - ny)], closed: true }]
+                        vec![Figure { pts: vec![(v[0] + nx, v[1] + ny), (v[2] + nx, v[3] + ny), (v[2] - nx, v[3] - ny), (v[0] - nx, v[1] - ny)], closed: true, hollow: false }]
                     }
                 } else {
                     // (MEASURED, D2D.STROKE.RECT: a rectangle's stroke with miter joins is the
@@ -3580,7 +3617,7 @@ fn rect_stroke([l, t, r, b]: [f32; 4], w: f32) -> Vec<Figure> {
     let (l, r, t, b) = (lo(l, r), hi(l, r), lo(t, b), hi(t, b));
     let aw = w.abs();
     let hw = aw * 0.5;
-    let rect = |l: f32, t: f32, r: f32, b: f32| Figure { pts: vec![(l, t), (hi(r, l), t), (hi(r, l), hi(b, t)), (l, hi(b, t))], closed: true };
+    let rect = |l: f32, t: f32, r: f32, b: f32| Figure { pts: vec![(l, t), (hi(r, l), t), (hi(r, l), hi(b, t)), (l, hi(b, t))], closed: true, hollow: false };
     if aw > r - l || aw > b - t {
         return vec![rect(l - hw, t - hw, r + hw, b + hw)];
     }
@@ -3696,7 +3733,8 @@ enum CurveClip {
 /// snapped and flattened in that fixed point by WPF's Bezier32
 fn fixed_polys(tg: &Target, g: &Geom, frame: Frame, mode: CurveClip) -> Res<(bool, Vec<Vec<(i64, i64)>>)> {
     hit(clause::D2D_FILL_FIXED);
-    if let Some((wind, figs, m0)) = g.lines() {
+    if let Some((wind, mut figs, m0)) = g.lines() {
+        figs.retain(|f| !f.hollow);
         let transform = mul(&m0, &tg.st.m);
         let mut ps = polys(&figs, &transform);
         if ps.iter().flatten().any(|p| !(p.0.is_finite() && p.1.is_finite())) {

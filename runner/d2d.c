@@ -265,7 +265,7 @@ static void op_path(void) {
     /* (checked before anything is made) */
     int infig = 0;
     for (int i = 3; i < ntok; i++) {
-        if (is(i, "m")) { if (infig) bad = 1; fl(i + 1); fl(i + 2); i += 2; infig = 1; }
+        if (is(i, "m") || is(i, "h")) { if (infig) bad = 1; fl(i + 1); fl(i + 2); i += 2; infig = 1; }
         else if (is(i, "z") || is(i, "o")) { if (!infig) bad = 1; infig = 0; }
         else { if (!infig) bad = 1; fl(i); fl(i + 1); i++; }
     }
@@ -279,9 +279,9 @@ static void op_path(void) {
     if (SUCCEEDED(ho)) {
         ID2D1GeometrySink_SetFillMode(s, wind ? D2D1_FILL_MODE_WINDING : D2D1_FILL_MODE_ALTERNATE);
         for (int i = 3; i < ntok; i++) {
-            if (is(i, "m")) {
+            if (is(i, "m") || is(i, "h")) {
                 D2D1_POINT_2F q = { fl(i + 1), fl(i + 2) };
-                ID2D1GeometrySink_BeginFigure(s, q, D2D1_FIGURE_BEGIN_FILLED);
+                ID2D1GeometrySink_BeginFigure(s, q, is(i, "h") ? D2D1_FIGURE_BEGIN_HOLLOW : D2D1_FIGURE_BEGIN_FILLED);
                 i += 2;
             } else if (is(i, "z") || is(i, "o")) ID2D1GeometrySink_EndFigure(s, is(i, "z") ? D2D1_FIGURE_END_CLOSED : D2D1_FIGURE_END_OPEN);
             else {
