@@ -2672,6 +2672,32 @@ end");
             }
         }
     }
+    let scale = |exponent: u32| f32::from_bits((exponent + 127) << 23);
+    let (large, below, at, wide) = (scale(110), scale(118), scale(119), scale(120));
+    let shear = "1 0.375 0.5 1 0 0";
+    for (name, center, focus, radii, brush) in [
+        ("zero-radius", [0.5, 0.5], [0.0, 0.0], [0.0, 1.0], identity),
+        ("infinite-determinant", [0.5, 0.5], [0.0, 0.0], [large, large], identity),
+        ("shear", [0.5, 0.5], [0.0, 0.0], [large, large], shear),
+        ("focus", [0.5, 0.5], [large / 2.0, large / 4.0], [large, large], shear),
+        ("thin", [0.5, 0.5], [0.0, 0.0], [wide, 0.5], shear),
+        ("center-below", [below, below / 2.0], [0.0, 0.0], [below, below], identity),
+        ("center-at", [at, at / 2.0], [0.0, 0.0], [at, at], identity),
+    ] {
+        let [cx, cy] = center;
+        let [ox, oy] = focus;
+        let [rx, ry] = radii;
+        for ext in ["clamp", "wrap", "mirror"] {
+            for (alpha, opacity) in [("full", 1.0), ("partial", 0.625)] {
+                writeln!(s, "case radial-inverse-overflow-{name}-{ext}-{alpha}
+d2target 4 4
+d2clear 17 55 97 201
+d2grad -4 -4 5 5 rad 22 {ext} {cx} {cy} {ox} {oy} {rx} {ry} 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233 {opacity} {brush}
+d2read
+end");
+            }
+        }
+    }
     let opacity = 71.5f64 / 215.0;
     writeln!(s, "case radial-brush-solid-opacity-rounding
 d2target 1 1

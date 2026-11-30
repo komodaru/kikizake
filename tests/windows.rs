@@ -135,6 +135,18 @@ fn models_match_windows() {
                         assert_eq!(count, differences, "{s}-{arch} {extend} {side}");
                     }
                 }
+                for extend in ["clamp", "wrap", "mirror"] {
+                    for alpha in ["full", "partial"] {
+                        let read = |name| pixels(&format!("radial-inverse-overflow-{name}-{extend}-{alpha}"), 4);
+                        let constant = read("zero-radius");
+                        for name in ["shear", "focus", "thin", "center-at"] {
+                            assert_eq!(read(name), constant, "{s}-{arch} {name} {extend} {alpha}");
+                        }
+                        assert_ne!(read("infinite-determinant"), constant, "{s}-{arch} {extend} {alpha}");
+                        assert_eq!(read("center-below") == constant, extend != "clamp",
+                            "{s}-{arch} center-below {extend} {alpha}");
+                    }
+                }
             }
             if *s == "opengl" {
                 let recorded = case::parse_output(&g);
