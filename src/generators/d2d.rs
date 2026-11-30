@@ -1771,6 +1771,30 @@ d2fillg 0 255 255 255 255
 d2read
 end");
     }
+    // The distant diagonal edges have intercepts between sample boundaries.
+    for (name, aa, target, clear, figure, transform, fill) in [
+        ("falling-ellipse", "aliased", "17 11", "19 55 87 201", "d2ell 0 -0.2 -1.5 5e18 0.3125", "d2xform -1 1 0 1 8.5 -2.0", "0 255 255 255 255"),
+        ("falling-ellipse", "per", "17 11", "19 55 87 201", "d2ell 0 -0.2 -1.5 5e18 0.3125", "d2xform -1 1 0 1 8.5 -2.0", "0 255 255 255 255"),
+        ("rising-reflected-ellipse", "aliased", "1 8", "19 55 87 201", "d2ell 0 -3.125 -3.5 1e19 0.75", "d2xform -1 -1 0 -1 0 0.8125", "0 255 255 255 255"),
+        ("rising-reflected-ellipse", "per", "1 8", "19 55 87 201", "d2ell 0 -3.125 -3.5 1e19 0.75", "d2xform -1 -1 0 -1 0 0.8125", "0 255 255 255 255"),
+        ("translucent-rounded", "aliased", "64 11", "51 125 199 145", "d2rrect 0 -89970703125000.0 -1.5625 89970703125000.0 -0.4375 89970703125000.0 0.5625", "d2xf 1 0 2 -2 0 2 10.484375 -0.59375", "1 231 107 19 177"),
+        ("translucent-rounded", "per", "64 11", "51 125 199 145", "d2rrect 0 -89970703125000.0 -1.5625 89970703125000.0 -0.4375 89970703125000.0 0.5625", "d2xf 1 0 2 -2 0 2 10.484375 -0.59375", "1 231 107 19 177"),
+        ("anchor-in-target", "per", "9 29", "51 125 199 145", "d2ell 0 0.03125 -2.125 9.49261474609375e+18 0.8125", "d2xform 1 -1 0 -1.25 12.59375 -0.25", "0 231 107 19 177"),
+        ("anchor-below-target", "per", "64 11", "51 125 199 145", "d2rrect 0 -1507720947265625.0 -3.0 1507720947265625.0 -2.25 1507720947265625.0 0.375", "d2xf 1 0 1 1 0 0.5 61.625 12.15625", "1 231 107 19 177"),
+        ("sample-tie-offscreen-rising", "per", "8 1", "19 55 87 201", "d2ell 0 1.5 -3.5 3.33e17 0.23", "d2xform 1 1 0 -1 0.0625 -2.4375", "0 255 255 255 255"),
+        ("sample-tie-offscreen-aliased", "aliased", "3 3", "19 55 87 201", "d2ell 0 0 0.5 1e16 0.5625", "d2xform 1 1 0 1 0.5 -2.4375", "0 255 255 255 255"),
+        ("sample-tie-offscreen-falling", "per", "17 11", "19 55 87 201", "d2ell 0 -0.2 -1.25 3.5e15 0.23", "d2xform 1 -1 0 -1 0 -1.1875", "0 255 255 255 255"),
+    ] {
+        writeln!(s, "case fill-wide-diagonal-band-{name}-{aa}
+d2target {target}
+d2aa {aa}
+d2clear {clear}
+{figure}
+{transform}
+d2fillg {fill}
+d2read
+end");
+    }
     let infinite = "0xff800000 0xff800000 0x7f800000 0x7f800000";
     let maximum = "-3.4028235e38 -3.4028235e38 3.4028235e38 3.4028235e38";
     let identity = "1 0 0 1 0 0";
