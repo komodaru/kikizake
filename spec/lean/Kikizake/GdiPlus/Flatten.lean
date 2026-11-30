@@ -201,12 +201,29 @@ structure Pt where
   close : Bool
 deriving Inhabited
 
+private def addFigurePoint (acc : List (List Pt)) (p : Pt) : List (List Pt) :=
+  match acc with
+  | [] => [[p]]
+  | f :: rest => if p.t = 0 then [p] :: f :: rest else (p :: f) :: rest
+
 /-- the figures: each starting at a type 0 point (or the path's first) -/
 def figures (ps : List Pt) : List (List Pt) :=
-  (ps.foldl (fun (acc : List (List Pt)) p =>
-    match acc with
-    | [] => [[p]]
-    | f :: rest => if p.t = 0 then [p] :: f :: rest else (p :: f) :: rest) []).reverse.map List.reverse
+  (ps.foldl addFigurePoint []).reverse.map List.reverse
+
+theorem figures_rejoin (ps : List Pt) : (figures ps).flatten = ps := by
+  have extend (xs : List Pt) (acc : List (List Pt)) :
+      ((xs.foldl addFigurePoint acc).reverse.map List.reverse).flatten =
+        (acc.reverse.map List.reverse).flatten ++ xs := by
+    induction xs generalizing acc with
+    | nil => simp
+    | cons p rest ih =>
+      rw [List.foldl_cons, ih]
+      cases acc with
+      | nil => simp [addFigurePoint]
+      | cons f fs =>
+        by_cases h : p.t = 0 <;>
+          simp [addFigurePoint, h, List.reverse_cons, List.map_append, List.flatten_append, List.append_assoc]
+  simpa [figures] using extend ps []
 
 def i32 (v : Int) : Int := let u := v % 2 ^ 32; if u ≥ 2 ^ 31 then u - 2 ^ 32 else u
 

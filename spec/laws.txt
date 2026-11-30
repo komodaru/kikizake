@@ -549,6 +549,7 @@ spec/lean/Kikizake/GdiPlus/Matrix.lean::down_products lean GP.MATRIX.X64
 spec/lean/Kikizake/GdiPlus/Matrix.lean::down_comm lean GP.MATRIX.X64
 spec/lean/Kikizake/GdiPlus/Matrix.lean::inverse_scale lean GP.MATRIX.X86 GP.MATRIX.X64
 spec/lean/Kikizake/GdiPlus/Matrix.lean::inverse_nonfinite lean GP.MATRIX.INVERT
+spec/lean/Kikizake/GdiPlus/Flatten.lean::figures_rejoin lean GP.PATH.FLATTEN
 spec/lean/Kikizake/GdiPlus/Flatten.lean::ceil16_steps lean GP.PATH.FLATTEN
 spec/lean/Kikizake/GdiPlus/Flatten.lean::bezier32_steps lean GP.PATH.FLATTEN
 spec/lean/Kikizake/GdiPlus/Flatten.lean::flatten_arch lean GP.PATH.FLATTEN
@@ -646,6 +647,9 @@ spec/lean/Kikizake/GdiPlus/Anchor.lean::horizontal_anchor_uses_endpoint lean GP.
 spec/lean/Kikizake/GdiPlus/Anchor.lean::vertical_anchor_uses_endpoint lean GP.PEN.WIDE.ANCHOR.PLACE
 spec/lean/Kikizake/GdiPlus/WideRoute.lean::singular_matrix_leaves_no_anchored_outline lean GP.PEN.WIDE.ANCHOR.OUTLINE
 spec/lean/Kikizake/GdiPlus/WideRoute.lean::closed_paths_append_no_anchors lean GP.PEN.WIDE.ANCHOR.OUTLINE
+spec/lean/Kikizake/GdiPlus/WideRoute.lean::ordinary_caps_use_centered_outline lean GP.PEN.WIDE GP.PEN.WIDE.CENTERED
+spec/lean/Kikizake/GdiPlus/WideRoute.lean::ordinary_caps_use_dashed_outline lean GP.PEN.WIDE GP.PEN.WIDE.DASHED
+spec/lean/Kikizake/GdiPlus/WideRoute.lean::ordinary_singleton_preserves_wide_stroke lean GP.PEN.WIDE
 spec/lean/Kikizake/GdiPlus/WideRoute.lean::nearest_anchor_stores_positive_zero lean GP.PEN.WIDE.ANCHOR.OUTLINE
 spec/lean/Kikizake/GdiPlus/WideRoute.lean::downward_anchor_stores_negative_zero lean GP.PEN.WIDE.ANCHOR.OUTLINE
 spec/lean/Kikizake/GdiPlus/WideRoute.lean::vertical_round_anchor_preserves_positive_zero lean GP.PEN.WIDE.ANCHOR.OUTLINE
