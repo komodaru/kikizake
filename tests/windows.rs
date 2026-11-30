@@ -164,10 +164,25 @@ fn models_match_windows() {
                     29, "{s}-{arch}: fractional and collapsed clip strip recordings");
                 assert_eq!(expected.cases.iter().filter(|(name, _)| name.starts_with("curve-diagonal-replay-")).count(),
                     6, "{s}-{arch}: clipped diagonal replay recordings");
+                let pixels = |name: &str| {
+                    let (_, lines) = expected.cases.iter().find(|(n, _)| n == name).expect("missing diagonal recording");
+                    let i = lines.iter().position(|line| line == "px 0 8 8 32").expect("missing diagonal pixels");
+                    assert_eq!(lines.get(i.wrapping_sub(1)).map(String::as_str), Some("end 00000000"));
+                    &lines[i + 1..]
+                };
+                for (step, equal) in [(0, false), (2, true), (6, false), (10, true), (13, false), (16, false)] {
+                    let name = format!("curve-diagonal-crossing-{step}");
+                    let curve = pixels(&format!("{name}-curve"));
+                    let chords = pixels(&format!("{name}-chords"));
+                    assert_eq!(curve.len(), 8);
+                    assert_eq!(chords.len(), 8);
+                    assert_eq!(curve == chords, equal, "{s}-{arch} {name}");
+                }
                 for (name, lines) in expected.cases.iter().filter(|(name, _)| {
                     layer_case(name) || large_layer(name) || infinite_layer(name) || finite_layer(name) || cut_layer(name) || incomplete_layer(name) || copy_layer(name) || layer_rounding(name) || view_case(name) || strip_case(name) || name.starts_with("bitmap-src-") || name.starts_with("gradient-") || name.starts_with("workspace-")
                         || name.starts_with("curve-diagonal-sink-") || name.starts_with("curve-diagonal-fill-")
                         || name.starts_with("curve-diagonal-replay-") || name.starts_with("aliased-grid-tie-")
+                        || name.starts_with("curve-diagonal-crossing-") && name.ends_with("-chords")
                         || matches!(name.as_str(), "outline-coincident-inputs" | "outline-joined-hollow-inputs"
                             | "outline-collapsed-ellipse" | "outline-collapsed-shared-adaptive" | "outline-collapsed-shared-vertical")
                 }) {
