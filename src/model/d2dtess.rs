@@ -8,7 +8,7 @@
 use std::cmp::Ordering;
 use std::collections::HashMap;
 
-use super::d2d::{apply, bounds, curve_points, flatten_in, shape, Fig, Geom, Seg, P};
+use super::d2d::{apply, bounds, curve_points, flatten_t_scaled, shape, Fig, Geom, Seg, P};
 use super::wide::W;
 use super::{Fail, Res};
 use crate::spec::{clause, hit, open};
@@ -293,9 +293,13 @@ struct WorkspaceAxis {
 }
 
 impl WorkspaceAxis {
+    fn scale_for_extent(extent: f64) -> f64 {
+        WORKSPACE_LIMIT / (extent * 1.5 + 2.0)
+    }
+
     fn centered(lo: f64, hi: f64) -> Self {
         let center = 0.5 * hi + 0.5 * lo;
-        let scale = WORKSPACE_LIMIT / ((hi - lo) * 1.5 + 2.0);
+        let scale = Self::scale_for_extent(hi - lo);
         let inverse = 1.0 / scale;
         Self { center: (scale * center + 0.5).floor() * inverse, scale, inverse }
     }
@@ -346,6 +350,18 @@ impl Workspace {
         self.x.scale.max(self.y.scale)
     }
 
+    // Tessellate measures curvature on the axes scaled to include the
+    // origin. Keep the generated vertices on the centered scanner grid.
+    fn tessellation_error_scales(&self, bounds: [f32; 4]) -> (f64, [f64; 2]) {
+        if !self.centered {
+            return (self.scale(), [1.0; 2]);
+        }
+        let [l, t, r, b] = bounds.map(f64::from);
+        let scale = |lo: f64, hi: f64| WorkspaceAxis::scale_for_extent(hi.max(0.0) - lo.min(0.0));
+        let (sx, sy) = (scale(l, r), scale(t, b));
+        (sx.max(sy), [sx / self.x.scale, sy / self.y.scale])
+    }
+
     pub(crate) fn inverse_area_scale(&self) -> f64 {
         self.x.inverse * self.y.inverse
     }
@@ -373,9 +389,10 @@ pub(crate) fn workspace_point((x, y): (f64, f64)) -> Res<Pt> {
 }
 
 /// The figures snapped to the scanner's grid.
-fn workspace(figs: &[Fig], tol: f32, ext: f64, ws: &Workspace) -> Res<Vec<Vec<Pt>>> {
+fn workspace(figs: &[Fig], tol: f32, ext: f64, ws: &Workspace, bounds: [f32; 4]) -> Res<Vec<Vec<Pt>>> {
     let point = |p| ws.snap(p);
-    let tol = ws.scale() * f64::from(tol).max(ext * 3e-12);
+    let (scale, weight) = ws.tessellation_error_scales(bounds);
+    let tol = scale * f64::from(tol).max(ext * 3e-12);
     let mut all = Vec::new();
     for f in figs {
         let mut pts = vec![point(f.start)];
@@ -385,7 +402,7 @@ fn workspace(figs: &[Fig], tol: f32, ext: f64, ws: &Workspace) -> Res<Vec<Vec<Pt
                 Seg::C(p1, p2, p3) => {
                     let p0 = pts[pts.len() - 1];
                     let b = [p0, point(p1), point(p2), point(p3)].map(|p| [p.0, p.1]);
-                    pts.extend(flatten_in(b, tol).into_iter().map(|v| (snap_workspace(v[0]), snap_workspace(v[1]))));
+                    pts.extend(flatten_t_scaled(b, tol, weight).into_iter().map(|(v, _, _)| (snap_workspace(v[0]), snap_workspace(v[1]))));
                     pts.push(point(p3));
                 }
             }
@@ -453,7 +470,7 @@ pub(super) fn tessellate_sink(g: &Geom, tol: f32) -> Res<Option<Vec<[P; 3]>>> {
     let ws = Workspace::new(b, 64.0);
     let c = |v: f32| f64::from(v.clamp(-524287.0, 524287.0));
     let ext = (c(b[2]) - c(b[0])).max(c(b[3]) - c(b[1]));
-    let figs = workspace(&figs, tol, ext, &ws)?;
+    let figs = workspace(&figs, tol, ext, &ws, b)?;
     let sc = scan(wind, &figs)?;
     hit(clause::D2D_TESS);
     if ws.centered { hit(clause::D2D_SIMP_SCALE); }

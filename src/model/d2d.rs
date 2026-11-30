@@ -383,12 +383,17 @@ pub fn flatten_in<T: Flt>(b: [[T; 2]; 4], tol: T) -> Vec<[T; 2]> {
 /// flatten_in with each point's parameter on the curve (the sum of the steps taken to it) and
 /// the widener's tangent there, 6 E1 - E2 - 2 E3 of the differences (twice the derivative)
 pub fn flatten_t<T: Flt>(b: [[T; 2]; 4], tol: T) -> Vec<([T; 2], f64, [T; 2])> {
+    flatten_t_scaled(b, tol, [T::k(1.0), T::k(1.0)])
+}
+
+pub(super) fn flatten_t_scaled<T: Flt>(b: [[T; 2]; 4], tol: T, scale: [T; 2]) -> Vec<([T; 2], f64, [T; 2])> {
     type V<T> = [T; 2];
     let sub = |a: V<T>, b: V<T>| [a[0] - b[0], a[1] - b[1]];
     let add = |a: V<T>, b: V<T>| [a[0] + b[0], a[1] + b[1]];
     let sc = |a: V<T>, k: f32| [a[0] * T::k(k), a[1] * T::k(k)];
+    let error = |[x, y]: V<T>| [x.abs() * scale[0], y.abs() * scale[1]];
     // The maximum selects Y on an unordered comparison.
-    let norm = |a: V<T>| { let (x, y) = (a[0].abs(), a[1].abs()); if x > y { x } else { y } };
+    let norm = |a: V<T>| { let [x, y] = error(a); if x > y { x } else { y } };
     let tol = if tol >= T::ZERO { tol } else { T::ZERO } * T::k(6.0);
     let quarter = tol * T::k(0.25);
     let [b0, b1, b2, b3] = b;
@@ -426,7 +431,7 @@ pub fn flatten_t<T: Flt>(b: [[T; 2]; 4], tol: T) -> Vec<([T; 2], f64, [T; 2])> {
         } else {
             while steps % 2 == 0 {
                 let tmp = sub(sc(e2, 2.0), e3);
-                if !e3.into_iter().chain(tmp).all(|v| v.abs() <= quarter) {
+                if !error(e3).into_iter().chain(error(tmp)).all(|v| v <= quarter) {
                     break;
                 }
                 e1 = add(sc(e1, 2.0), e2);
