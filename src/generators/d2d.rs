@@ -1281,6 +1281,32 @@ end");
             }
         }
     }
+    for (layout, exponent, top, near, bottom, matrix) in [
+        ("sample-row", 124, 2.0625, 2.625, 3.0, "1 0 0 1 0 0"),
+        ("pixel-center", 124, 0.5, 5.625, 5.6875, "1 0 0 1 0 0"),
+        ("translated", 125, 2.3125, 2.625, 3.75, "1 0 0 1 0.25 0"),
+        ("scaled", 123, 2.9375, 4.4375, 6.625, "1 0 0 0.5 0 0"),
+        ("outside", 124, 6.9375, 11.625, 11.3125, "1 0 0 1 0 0"),
+    ] {
+        let magnitude = f32::from_bits((127 + exponent) << 23);
+        for (direction, far) in [("positive", magnitude), ("negative", -magnitude)] {
+            for (shape, draw) in [
+                ("rect", format!("d2fill {far} {top} {near} {bottom} 191 71 39 255")),
+                ("path", format!("d2path 0 alt m {far} {top} {near} {top} {near} {bottom} {far} {bottom} z\nd2fillg 0 191 71 39 255")),
+            ] {
+                for aa in ["aliased", "per"] {
+                    writeln!(s, "case fill-wide-rect-guard-{layout}-{direction}-{shape}-{aa}
+d2target 8 8
+d2clear 19 55 87 201
+d2aa {aa}
+d2xform {matrix}
+{draw}
+d2read
+end");
+                }
+            }
+        }
+    }
     let mut fill = |name: &str, setup: &str| {
         for aa in ["aliased", "per"] {
             writeln!(s, "case nonfinite-fill-{name}-{aa}

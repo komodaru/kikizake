@@ -3801,17 +3801,28 @@ enum CurveClip {
 
 /// A single rectangular contour can acquire a diagonal edge when the
 /// product of its far horizontal coordinate and its bottom overflows.
-fn wide_rectangle_polygons(points: &[(f64, f64)], target_width: usize) -> Option<Vec<Vec<(f64, f64)>>> {
+fn wide_rectangle_polygons(points: &[(f64, f64)], target_width: usize, isolated: bool) -> Option<Vec<Vec<(f64, f64)>>> {
     let &[a, b, c, d] = points else { return None };
     let corners = [a, b, c, d].map(|(x, y)| (x as f32, y as f32));
     let [l, t, r, b] = corner_bounds(corners);
+    if !aligned_rectangle(&corners, [l, t, r, b]) {
+        return None;
+    }
+    if isolated && (l.abs().max(r.abs()) * t.abs().max(b.abs())).is_finite() {
+        // Clamp the bounds directly. Interpolating back from a distant
+        // endpoint can lose the near edge before the snap to the scan grid.
+        let (l, t, r, b) = (l.max(-SCAN_GUARD), t.max(-SCAN_GUARD), r.min(SCAN_GUARD), b.min(SCAN_GUARD));
+        if l >= r || t >= b {
+            return Some(Vec::new());
+        }
+        let rectangle = [(l, t), (r, t), (r, b), (l, b)].map(|(x, y)| (f64::from(x), f64::from(y)));
+        return Some(vec![rectangle.to_vec()]);
+    }
     if t < -SCAN_GUARD || b <= 0.0 || b > SCAN_GUARD / 2.0 {
         return None;
     }
     let (far, near) = if l.abs() > r.abs() { (l, r) } else { (r, l) };
-    if near <= 0.0 || near > SCAN_GUARD || !(far * b).is_infinite()
-        || !aligned_rectangle(&corners, [l, t, r, b])
-    {
+    if near <= 0.0 || near > SCAN_GUARD || !(far * b).is_infinite() {
         return None;
     }
     // The surviving vertical edge determines the winding of the replacement.
@@ -3873,7 +3884,7 @@ fn fixed_polys(tg: &Target, g: &Geom, frame: Frame, mode: CurveClip) -> Res<(boo
             hit(clause::D2D_FILL_HUGE);
             let mut clipped = Vec::new();
             for (p, figure) in ps.iter().zip(&figs) {
-                if mode == CurveClip::GeometryFill && let Some(polygons) = wide_rectangle_polygons(p, tg.w) {
+                if mode == CurveClip::GeometryFill && let Some(polygons) = wide_rectangle_polygons(p, tg.w, ps.len() == 1) {
                     clipped.extend(polygons);
                     continue;
                 }
