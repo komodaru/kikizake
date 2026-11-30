@@ -118,7 +118,9 @@ fn models_match_windows() {
             if *s == "opengl" {
                 let recorded = case::parse_output(&g);
                 let modeled = case::parse_output(&want);
-                for (name, lines) in recorded.cases.iter().filter(|(name, _)| name.starts_with("wgl-dib-font-")) {
+                let font_cases = recorded.cases.iter().filter(|(name, _)| name.starts_with("wgl-dib-font-"));
+                assert_eq!(font_cases.clone().count(), 66, "{s}-{arch}: DIB font recordings");
+                for (name, lines) in font_cases {
                     assert_eq!(modeled.cases.iter().find(|(n, _)| n == name).map(|(_, out)| out), Some(lines),
                         "{s}-{arch} {name}");
                 }

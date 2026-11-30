@@ -1664,6 +1664,26 @@ fn outline_field<const N: usize>(data: &mut &[u8]) -> Res<[u8; N]> {
     Ok(*field)
 }
 
+// The legacy Windows printer rounds decimal halfway values away from zero.
+fn wgl_metric(value: f32) -> String {
+    let mut v = f64::from(value);
+    if value.is_finite() && value != 0.0 {
+        let bits = value.to_bits();
+        let exponent = i32::from(((bits >> 23) & 0xff) as u8);
+        let significand = (bits & 0x7f_ffff) | if exponent == 0 { 0 } else { 1 << 23 };
+        let binary_power = exponent.max(1) - 150 + significand.trailing_zeros() as i32;
+        let decimal_places = 8 - v.abs().log10().floor() as i32;
+        // Scaling by a decimal power gives a half integer when the reduced
+        // denominator is exactly two. A negative power also divides by five.
+        let decimal_half = binary_power + decimal_places == -1 && (decimal_places >= 0
+            || 5u32.checked_pow(decimal_places.unsigned_abs()).is_some_and(|divisor| significand % divisor == 0));
+        if decimal_half {
+            v = v.abs().next_up().copysign(v);
+        }
+    }
+    tex::g9(v)
+}
+
 fn wgl_outline(code: u16, wide: bool, format: i32) -> Res<(String, Vec<list::Line>)> {
     if wide { hit(clause::WGL_FONT_OUTLINE_WIDE); }
     if let Ok(byte) = u8::try_from(code) {
@@ -1687,7 +1707,7 @@ fn wgl_outline(code: u16, wide: bool, format: i32) -> Res<(String, Vec<list::Lin
     for value in &mut metrics {
         *value = f32::from_le_bytes(outline_field(&mut glyph)?);
     }
-    let metrics = metrics.map(|v| tex::g9(f64::from(v)));
+    let metrics = metrics.map(wgl_metric);
     let count = |data: &mut &[u8]| -> Res<usize> { Ok(usize::from(u16::from_le_bytes(outline_field(data)?))) };
     let vertex_count: usize = count(&mut glyph)?;
     let loop_count: usize = count(&mut glyph)?;

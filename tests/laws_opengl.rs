@@ -1975,6 +1975,19 @@ fn wgl_ansi_outline_wrapped_batches_fill_consecutive_lists() {
 }
 
 #[test]
+fn wgl_wide_outline_metrics_round_decimal_ties_away() {
+    let input = "case metrics\nglctx 32 choose 0x38 0 32 0 0 32 8\nwglx fontoutline w 0x2500 1 100 0\nwglx fontoutline w 0x3042 1 101 1\nglerr\nend\n";
+    let cases = kikizake::case::parse_cases(input);
+    let output = kikizake::model::run_case(&cases[0]).unwrap();
+    assert_eq!(output, [
+        "glctx ok 1", "wglx fontoutline 1 0",
+        "glyph 0.653808594 0.0766601563 -0.0102539063 0.310058594 0.634277344 0",
+        "wglx fontoutline 1 0", "glyph 0.447753906 0.559570313 0.111816406 0.559570313 0.671386719 0",
+        "glerr 0",
+    ]);
+}
+
+#[test]
 fn wgl_wide_outline_code_units_match_native_feedback() {
     fn fnv(hash: u64, byte: u8) -> u64 { (hash ^ u64::from(byte)).wrapping_mul(1099511628211) }
     const OFFSET: u64 = 14695981039346656037;
