@@ -3936,16 +3936,21 @@ fn clip_scan_guard(p: &[(f64, f64)]) -> Option<Vec<(f64, f64)>> {
     clipped.iter().all(in_fixed_scan).then_some(clipped)
 }
 
+fn scan_edges(points: impl Iterator<Item = P> + Clone) -> impl Iterator<Item = (P, P)> {
+    points.clone().zip(points.clone().skip(1).chain(points.take(1))).filter_map(move |(a, b)| {
+        let (top, bottom) = if a.1 < b.1 { (a, b) } else { (b, a) };
+        (top.1 < bottom.1).then_some((top, bottom))
+    })
+}
+
+fn scan_numerator(((x0, y0), (x1, y1)): (P, P)) -> f32 {
+    x0 * y1 - x1 * y0
+}
+
 /// Signed intercept numerators of edges that cross the target's vertical extent.
 fn scan_intercepts(points: impl Iterator<Item = P> + Clone, height: f32) -> impl Iterator<Item = f32> {
-    points.clone().zip(points.clone().skip(1).chain(points.take(1))).filter_map(move |(a, b)| {
-        let ((x0, y0), (x1, y1)) = if a.1 < b.1 { (a, b) } else { (b, a) };
-        if y0 < y1 && y0 < height && y1 > 0.0 {
-            Some(x0 * y1 - x1 * y0)
-        } else {
-            None
-        }
-    })
+    scan_edges(points).filter(move |(top, bottom)| top.1 < height && bottom.1 > 0.0)
+        .map(scan_numerator)
 }
 
 fn negative_scan_overflow(points: impl Iterator<Item = P> + Clone, height: f32) -> bool {
@@ -3972,12 +3977,22 @@ fn finite_mask_copies<Points: Iterator<Item = P> + Clone>(
                 return true;
             }
             let mut negative = false;
-            let mut other = false;
-            for intercept in scan_intercepts(points, height) {
-                negative |= intercept == f32::NEG_INFINITY;
-                other |= intercept == f32::INFINITY || intercept.is_nan();
+            let mut active_overflow = false;
+            let mut finite_right = false;
+            let mut outside_overflow = false;
+            for edge in scan_edges(points) {
+                let (top, bottom) = edge;
+                let numerator = scan_numerator(edge);
+                let overflow = numerator == f32::INFINITY || numerator.is_nan();
+                if top.1 < height && bottom.1 > 0.0 {
+                    negative |= numerator == f32::NEG_INFINITY;
+                    active_overflow |= overflow;
+                    finite_right |= numerator.is_finite() && numerator >= 0.0;
+                } else {
+                    outside_overflow |= overflow;
+                }
             }
-            negative && other
+            negative && (active_overflow || (finite_right && outside_overflow))
         })
 }
 

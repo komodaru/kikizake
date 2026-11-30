@@ -147,7 +147,7 @@ fn models_match_windows() {
                 assert_eq!(expected.cases.iter().filter(|(name, _)| incomplete_layer(name)).count(),
                     12, "{s}-{arch}: layer bounds after incomplete mask cuts");
                 assert_eq!(expected.cases.iter().filter(|(name, _)| copy_layer(name)).count(),
-                    48, "{s}-{arch}: layer copies after finite mask scan overflow");
+                    61, "{s}-{arch}: layer copies after finite mask scan overflow");
                 let layer_rounding = |name: &str| name.starts_with("layer-rounding-");
                 assert_eq!(expected.cases.iter().filter(|(name, _)| layer_rounding(name)).count(),
                     5, "{s}-{arch}: layer opacity, coverage and background rounding");
