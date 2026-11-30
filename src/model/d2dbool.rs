@@ -428,10 +428,141 @@ fn reversed_ellipse_groups(first: HollowEnd, edges: &[HollowEdge], joins: &[[Opt
     }
 }
 
+// The centered sweep visits a half arc, a complete arc, and the opposite
+// half arc. The first source arc and the subdivision counts determine the
+// groups in sweep order. Each group is trimmed from one original cubic.
+fn centered_ellipse_groups(parts: &[(Part, bool, (f32, f32))], steps: &[usize]) -> Option<Vec<usize>> {
+    if let [(part, _, _)] = parts {
+        return (steps.get(part.curve) == Some(&1) && part.spans_eighths(0, 8)).then(|| vec![1]);
+    }
+    let mut arcs = parts.chunk_by(|a, b| a.0.curve == b.0.curve && a.1 == b.1);
+    let (first, middle, last) = (arcs.next()?, arcs.next()?, arcs.next()?);
+    let [(f, first_reverse, _), (m, middle_reverse, _), (l, last_reverse, _)] =
+        [*first.first()?, *middle.first()?, *last.first()?];
+    let (half, center) = (first.len(), middle.len());
+    let start_arc = f.curve % 4;
+    let middle_reversed = matches!(start_arc, 1 | 2);
+    let middle_arc = start_arc.wrapping_add(if middle_reversed { 3 } else { 1 }) % 4;
+    let full_steps = half.checked_mul(2)?;
+    let first_half = Part { ta: first.last()?.0.ta, ..f };
+    let last_half = Part { tb: last.last()?.0.tb, ..l };
+    if arcs.next().is_some() || !matches!(half, 1 | 2 | 4 | 8) || last.len() != half
+        || m.curve % 4 != middle_arc || l.curve % 4 != start_arc ^ 2
+        || !first_reverse || middle_reverse != middle_reversed || last_reverse
+        || *steps.get(f.curve)? != full_steps || *steps.get(m.curve)? != center || *steps.get(l.curve)? != full_steps
+        || !first_half.spans_eighths(0, 4) || !last_half.spans_eighths(0, 4)
+    {
+        return None;
+    }
+    let middle_end = middle.last()?.0;
+    let (ta, tb) = if middle_reversed { (middle_end.ta, m.tb) } else { (m.ta, middle_end.tb) };
+    let full_arc = Part { ta, tb, ..m };
+    if !full_arc.spans_eighths(0, 8) {
+        return None;
+    }
+    let mut groups = Vec::new();
+    let mut fill = |mut count, cadence: [usize; 2]| {
+        for size in cadence.into_iter().cycle() {
+            if count == 0 {
+                break;
+            }
+            let group = size.min(count);
+            groups.push(group);
+            count = count.saturating_sub(group);
+        }
+    };
+    if half == 1 {
+        if center > 2 {
+            return None;
+        }
+        fill(1, [1, 1]);
+        fill(center, if start_arc == 3 { [2, 2] } else { [1, 1] });
+        fill(1, [1, 1]);
+        return Some(groups);
+    }
+    if center < 2 || center % 2 != 0 {
+        return None;
+    }
+    fill(half, if start_arc >= 2 { [2, 2] } else { [1, 1] });
+    match start_arc {
+        0 => fill(center, [3, 1]),
+        1 => fill(center, [2, 2]),
+        2 => fill(center, [1, 1]),
+        3 => {
+            fill(1, [1, 1]);
+            fill(center.checked_sub(2)?, [2, 2]);
+            fill(1, [1, 1]);
+        }
+        _ => return None,
+    }
+    match (start_arc, half, center % 4) {
+        (0, 2, _) | (1, _, _) | (2, 2, 2) => fill(half, [2, 2]),
+        (0, _, _) => fill(half, [3, 1]),
+        (2 | 3, 2, _) => fill(half, [1, 1]),
+        (2, _, 0) => fill(half, [1, 3]),
+        (2, 4, 2) => {
+            fill(2, [2, 2]);
+            fill(2, [1, 1]);
+        }
+        (3, _, _) => {
+            fill(1, [1, 1]);
+            fill(half.checked_sub(2)?, [2, 2]);
+            fill(1, [1, 1]);
+        }
+        _ => return None,
+    }
+    Some(groups)
+}
+
+fn centered_ellipse_run(first: HollowEnd, edges: &[HollowEdge], joins: &[[Option<HollowEnd>; 2]],
+                        curves: &[[[f64; 2]; 4]], steps: &[usize],
+                        out: impl Fn((f64, f64)) -> (f32, f32)) -> Res<Vec<Seg>> {
+    let mut parts = Vec::new();
+    let mut at = first;
+    loop {
+        let end = at.other();
+        let edge = edges.get(at.edge).ok_or_else(bad)?;
+        let (part, forward) = edge.part.ok_or_else(bad)?;
+        let point = *edge.points.get(end.index()).ok_or_else(bad)?;
+        parts.push((part, at.tail == forward, point));
+        let Some(next) = joins.get(at.edge).and_then(|pair| pair.get(end.index())).copied().flatten() else { break };
+        if next == first {
+            break;
+        }
+        at = next;
+    }
+    let groups = centered_ellipse_groups(&parts, steps).ok_or_else(bad)?;
+    let mut remaining = parts.as_slice();
+    let mut segs = Vec::with_capacity(groups.len());
+    for size in groups {
+        let (group, rest) = remaining.split_at_checked(size).ok_or_else(bad)?;
+        let (&(mut part, reverse, mut end), joined) = group.split_first().ok_or_else(bad)?;
+        for &(next, next_reverse, point) in joined {
+            if reverse != next_reverse {
+                return Err(bad());
+            }
+            part = part.then(next, reverse).ok_or_else(bad)?;
+            end = point;
+        }
+        remaining = rest;
+        segs.push(outline_cubic(*curves.get(part.curve).ok_or_else(bad)?, part, reverse, end, &out));
+    }
+    Ok(segs)
+}
+
+enum HollowProjection {
+    Ordinary(Option<SharedProjection>),
+    CenteredEllipse,
+}
+
 /// Pair hollow tails and heads separately from left to right at each vertex.
 /// Only an odd tail and an odd head can continue between the two groups.
-fn hollow_figures(edges: &[HollowEdge], curves: &[[[f64; 2]; 4]], steps: &[usize], projection: Option<SharedProjection>,
+fn hollow_figures(edges: &[HollowEdge], curves: &[[[f64; 2]; 4]], steps: &[usize], projection: HollowProjection,
                   check_groups: bool, restore: impl Fn((f64, f64)) -> (f64, f64), grid_scale: Option<f64>) -> Res<Vec<(Q, Fig)>> {
+    let (projection, centered_pair) = match projection {
+        HollowProjection::Ordinary(projection) => (projection, false),
+        HollowProjection::CenteredEllipse => (None, true),
+    };
     let reversed_ties = check_groups && projection.is_some_and(|p| p.reversed_ties);
     let mut junctions = HashMap::<Q, (Vec<usize>, Vec<usize>)>::new();
     for (i, edge) in edges.iter().enumerate() {
@@ -526,6 +657,13 @@ fn hollow_figures(edges: &[HollowEdge], curves: &[[[f64; 2]; 4]], steps: &[usize
             let (x, y) = restore(point);
             (output_coordinate(x), output_coordinate(y))
         };
+        if centered_pair && edges.get(first.edge).is_some_and(|edge| edge.part.is_some()) {
+            let segs = centered_ellipse_run(first, edges, &joins, curves, steps, out)?;
+            let Some(Seg::C(_, _, last)) = segs.last() else { return Err(bad()) };
+            let closed = start == *last;
+            figures.push((v, Fig { start, segs, closed }));
+            continue;
+        }
         let cubic = |part: Part, reverse: bool, point, shared| -> Res<Seg> {
             let curve = curves.get(part.curve).ok_or_else(bad)?;
             if shared {
@@ -923,8 +1061,12 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Opt
     }
     let workspace = Workspace::new(merged.unwrap_or([0.0; 4]), SCALE);
     let mixed_projection: Vec<_> = gs.iter().map(|g| workspace.centered && mixes_collapsed_axes(g)).collect();
-    let centered_ellipse = mixed_projection.as_slice() == [true]
-        && matches!(gs, [Geom::Xf(source, _)] if matches!(source.as_ref(), Geom::Ell(_)));
+    let centered_pair = mixed_projection.as_slice() == [true, true]
+        && matches!(op, Op::Union | Op::Intersect)
+        && matches!(gs, [Geom::Xf(a, x), Geom::Xf(b, y)]
+            if x == y && matches!((a.as_ref(), b.as_ref()), (Geom::Ell(a), Geom::Ell(b)) if a == b));
+    let centered_ellipse = centered_pair || (mixed_projection.as_slice() == [true]
+        && matches!(gs, [Geom::Xf(source, _)] if matches!(source.as_ref(), Geom::Ell(_))));
     let tol = workspace.scale() * f64::from(tol).max(ext * 3e-12);
     let ws = |p| workspace.snap(p);
     let mut curves: Vec<[[f64; 2]; 4]> = Vec::new();
@@ -1365,7 +1507,9 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Opt
         return Err(bad());
     }
     let grid_scale = (!workspace.centered).then_some(f);
-    let mut figs: Vec<_> = hollow_figures(&hollow_edges, &curves, &curve_steps, shared_projection,
+    let projection = if centered_pair { HollowProjection::CenteredEllipse }
+        else { HollowProjection::Ordinary(shared_projection) };
+    let mut figs: Vec<_> = hollow_figures(&hollow_edges, &curves, &curve_steps, projection,
                                          check_groups, restore, grid_scale)?.into_iter()
         .map(|(key, fig)| (key, None, (true, fig))).collect();
     figs.extend(hollow_points.into_iter().map(|(key, fig)| (key, None, (true, fig))));
