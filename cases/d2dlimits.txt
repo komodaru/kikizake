@@ -943,6 +943,21 @@ d2ell 0 2.0 -4.0 4.0 3.0
 d2xf 1 0 1.125 -2.7815500895182293e-07 0 0 1.4375 -4.0000001192092896
 d2combine 1 1 intersect 0.08099999999999999
 end
+case outline-tied-projection-x-six-first-y-cancellation
+d2ell 0 -1.0 0.0 1.5 1.0
+d2xf 1 0 0.75 -1.9603305392795137e-06 0 0 -0.4375 -1.7881393432617188e-07
+d2combine 1 1 intersect 0.0225
+end
+case outline-tied-projection-x-six-first-y-translated-union
+d2ell 0 -1.0 11.0 2.5 3.0
+d2xf 1 0 0.75 -1.1285146077473958e-06 0 0 -0.375 3.5762786865234375e-07
+d2combine 1 1 union 0.033749999999999995
+end
+case outline-tied-projection-x-six-first-y-shifted-control
+d2ell 0 -1.4375 -4.0 2.5 5.25
+d2xf 1 0 0.5 -1.1184428036073606e-06 0 0 -1.71875 3.5762786865234375e-07
+d2combine 1 1 intersect 0.022159427225830065
+end
 case outline-open-reversed-x-six-first-control
 d2ell 0 4.5 -4 2.5 3
 d2xf 1 0 1.125 -2.4e-07 0 0 -2.4375 2
