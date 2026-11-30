@@ -3913,7 +3913,8 @@ fn wide_rectangle_clip(points: &[(f64, f64)], target_width: usize, target_height
                 else { RectangleClip::Contours(Vec::new()) });
         }
         if frame == Frame::Aliased {
-            let corner = -f64::from(guard);
+            // The guard corner is already centered in the aliased frame.
+            let corner = 0.5 - f64::from(guard);
             let (x, b) = (f64::from(near), f64::from(b));
             // Keep the long diagonal intact so the fixed-point scan converter
             // interpolates between its snapped endpoints.
