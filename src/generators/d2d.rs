@@ -1927,6 +1927,31 @@ d2path 1 wind {second}
 d2combine 0 1 {op}
 end");
     }
+    for (name, fold, clip, op) in [
+        ("interior", "m 1 5 1 1 o", "-2 -2 4 4", "intersect"),
+        ("subdivided", "m 1 1 2 2 3 3 z", "-2 -2 4 4", "intersect"),
+        ("reversed", "m 3 3 2 2 1 1 z", "-2 -2 4 4", "intersect"),
+        ("boundary", "m 2 2 1 1 o", "-2 1 4 4", "intersect"),
+        ("outside", "m 1 1 3 3 z", "2 2 4 4", "intersect"),
+        ("explicit-hollow", "h 1 1 2 2 o", "-2 -2 4 4", "intersect"),
+        ("union", "m 1 1 2 2 o", "-2 -2 4 4", "union"),
+    ] {
+        writeln!(s, "case folded-vertex-{name}
+d2path 0 alt {square} {fold}
+d2rect 1 {clip}
+d2combine 0 1 {op}
+end");
+    }
+    writeln!(s, "case folded-vertex-second-input
+d2rect 0 -2 -2 4 4
+d2path 1 alt m 2 2 1 1 o m 0 0 0 4 4 4 4 0 z
+d2combine 0 1 intersect
+end");
+    writeln!(s, "case folded-vertex-repeated
+d2path 0 alt m 0 0 4 0 4 2 0 2 z m 1 1 2 2 1 1 3 3 1 1 o
+d2rect 1 -2 -2 4 4
+d2combine 0 1 intersect
+end");
     for (name, path) in [("point", "m 2 3 z"), ("spike", "m 0 0 4 4 2 2 0 4 z")] {
         writeln!(s, "case contact-outline-{name}
 d2path 0 alt {path}

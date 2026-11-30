@@ -67,6 +67,24 @@ fn hollow_recuts_keep_exact_axis_vertices() {
     assert_eq!(output.last().map(String::as_str), Some(expected));
 }
 
+#[test]
+fn folded_contours_keep_interior_vertices() {
+    let expected = concat!(
+        "combine F 0 B 40000000 40000000 1 E 0 B 3f800000 3f800000 1 E 0 ",
+        "B 00000000 00000000 0 L 40800000 00000000 L 40800000 40800000 ",
+        "L 00000000 40800000 L 00000000 00000000 E 1 hr 00000000",
+    );
+    for fold in [
+        "m 1 1 2 2 1 1 3 3 1 1 o",
+        "m 1 1 3 3 z h 1 3 3 1 o",
+    ] {
+        let output = run(&format!(
+            "d2path 0 alt m 0 0 4 0 4 4 0 4 z {fold}\nd2rect 1 -2 -2 4 4\nd2combine 0 1 intersect\n",
+        ));
+        assert_eq!(output.last().map(String::as_str), Some(expected), "{fold}");
+    }
+}
+
 /// unimodular integer matrices and power-of-two scales: their inverses are exact, and inverting
 /// twice gives the matrix back
 #[test]

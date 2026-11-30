@@ -735,6 +735,8 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Vec
         let track_point = emit_hollow && (op == Op::Intersect || has_point.is_some());
         let mut touched = fills(&w);
         let mut filled_sector = inside(touched);
+        let mut every_sector_filled = filled_sector;
+        let mut folded_tail = false;
         let mut touch_inputs = |[a, b]: [bool; 2]| {
             touched[0] |= a;
             touched[1] |= b;
@@ -748,7 +750,23 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Vec
             let tails = active.get(ending.clone()).ok_or_else(bad)?;
             for group in tails.chunk_by(|&a, &b| pieces.get(a).map(|p| p.a) == pieces.get(b).map(|p| p.a)) {
                 touch_inputs(scan(&mut incoming, group));
-                filled_sector |= inside(fills(&incoming));
+                let filled_after = inside(fills(&incoming));
+                filled_sector |= filled_after;
+                every_sector_filled &= filled_after;
+                // Opposite sides of an alternate-fill contour can leave a
+                // hollow point at the end of their coincident pieces.
+                if op == Op::Intersect && group.len() > 1 {
+                    let mut directions = [(false, false); 2];
+                    for &edge in group {
+                        let line = &lines[pieces[edge].line];
+                        if !winds[line.tag] && line.dir != 0 {
+                            let (positive, negative) = &mut directions[line.tag];
+                            *positive |= line.dir > 0;
+                            *negative |= line.dir < 0;
+                        }
+                    }
+                    folded_tail |= directions.contains(&(true, true));
+                }
             }
         }
         let have_hollow_tail = hollow_tails.remove(&v);
@@ -769,6 +787,7 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Vec
             if track_point {
                 touch_inputs(covered);
                 filled_sector |= right;
+                every_sector_filled &= right;
             }
             // Resolve a coincident interval's coverage independently for each
             // input. XOR of a shared boundary cancels, while intersection
@@ -846,7 +865,9 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Vec
             }
             k = e;
         }
-        if track_point && !filled_sector && !have_hollow_tail && !have_hollow_head && inside(touched) {
+        if track_point && (!filled_sector || folded_tail && every_sector_filled)
+            && !have_hollow_tail && !have_hollow_head && inside(touched)
+        {
             hollow_points.push((v, Fig { start: out(v.f64()), segs: Vec::new(), closed: false }));
         }
         active.splice(pos..pos, hs);

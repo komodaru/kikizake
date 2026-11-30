@@ -238,6 +238,51 @@ d2path 0 alt m 0 0 4 0 4 4 0 4 z
 d2path 1 wind m 0 0 4 0 4 4 0 4 z
 d2combine 0 1 xor
 end
+case folded-vertex-interior
+d2path 0 alt m 0 0 4 0 4 4 0 4 z m 1 5 1 1 o
+d2rect 1 -2 -2 4 4
+d2combine 0 1 intersect
+end
+case folded-vertex-subdivided
+d2path 0 alt m 0 0 4 0 4 4 0 4 z m 1 1 2 2 3 3 z
+d2rect 1 -2 -2 4 4
+d2combine 0 1 intersect
+end
+case folded-vertex-reversed
+d2path 0 alt m 0 0 4 0 4 4 0 4 z m 3 3 2 2 1 1 z
+d2rect 1 -2 -2 4 4
+d2combine 0 1 intersect
+end
+case folded-vertex-boundary
+d2path 0 alt m 0 0 4 0 4 4 0 4 z m 2 2 1 1 o
+d2rect 1 -2 1 4 4
+d2combine 0 1 intersect
+end
+case folded-vertex-outside
+d2path 0 alt m 0 0 4 0 4 4 0 4 z m 1 1 3 3 z
+d2rect 1 2 2 4 4
+d2combine 0 1 intersect
+end
+case folded-vertex-explicit-hollow
+d2path 0 alt m 0 0 4 0 4 4 0 4 z h 1 1 2 2 o
+d2rect 1 -2 -2 4 4
+d2combine 0 1 intersect
+end
+case folded-vertex-union
+d2path 0 alt m 0 0 4 0 4 4 0 4 z m 1 1 2 2 o
+d2rect 1 -2 -2 4 4
+d2combine 0 1 union
+end
+case folded-vertex-second-input
+d2rect 0 -2 -2 4 4
+d2path 1 alt m 2 2 1 1 o m 0 0 0 4 4 4 4 0 z
+d2combine 0 1 intersect
+end
+case folded-vertex-repeated
+d2path 0 alt m 0 0 4 0 4 2 0 2 z m 1 1 2 2 1 1 3 3 1 1 o
+d2rect 1 -2 -2 4 4
+d2combine 0 1 intersect
+end
 case contact-outline-point
 d2path 0 alt m 2 3 z
 d2outline 0

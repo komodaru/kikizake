@@ -117,6 +117,7 @@ tests/laws_d2d.rs::winding_fills_at_least_alternate pbt D2D.AREA.POLY D2D.IN.ALT
 tests/laws_d2d.rs::containment pbt D2D.IN.ALT D2D.IN.WIND D2D.IN.TOL
 tests/laws_d2d.rs::hollow_figures_preserve_filled_queries pbt D2D.BOUNDS.PATH D2D.TESS D2D.IN.ALT D2D.IN.WIND
 tests/laws_d2d.rs::hollow_recuts_keep_exact_axis_vertices exhaustive D2D.OUTLINE
+tests/laws_d2d.rs::folded_contours_keep_interior_vertices exhaustive D2D.OUTLINE
 tests/laws_d2d.rs::relations_are_converse pbt D2D.CMP
 tests/laws_d2d.rs::aliased_fills_tile pbt D2D.FILL.RECT D2D.FILL.EDGE
 tests/laws_d2d.rs::nonfinite_path_vertex_suppresses_the_fill_without_faulting exhaustive D2D.FILL.GEOMETRY.NONFINITE
