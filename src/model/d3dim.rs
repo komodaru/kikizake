@@ -603,7 +603,8 @@ mod proofs {
     fn bounded_scan_anchors_fit_edge_setup() {
         let x = f32::from_bits(kani::any());
         kani::assume(x.abs() <= 1_073_741_824.0);
-        assert!(Edge::anchor(x).is_some());
+        let (column, _) = Edge::anchor(x).unwrap();
+        assert!(raster_long(column).is_some() && raster_long(column - 1).is_some());
     }
 
     #[kani::proof]
@@ -627,6 +628,77 @@ mod proofs {
         let x87 = trunc(x87_div(dx, dy)).unwrap();
         assert!(sse.unsigned_abs() <= 1 << 30 && x87.unsigned_abs() <= 1 << 30);
         assert!(raster_long(sse).is_some() && raster_long(x87).is_some());
+    }
+
+    #[kani::proof]
+    fn first_rgb_scan_row_is_between_the_edge_ends() {
+        let frac = |v: i32| raster_long(i64::from(v)).unwrap() / 16.0;
+        let first = frac(kani::any());
+        let last = frac(kani::any());
+        let top = i64::from(kani::any::<u8>());
+        let bottom = 1 + i64::from(kani::any::<u8>());
+        kani::assume(first < last && top < bottom);
+        assert!(last - first >= 0.0625);
+        let row = iceil(first).unwrap().max(top);
+        if row < iceil(last).unwrap().min(bottom) {
+            let offset = raster_long(row).unwrap() - first;
+            assert!((0.0..=last - first).contains(&offset));
+        }
+    }
+
+    #[kani::proof]
+    fn first_ramp_scan_row_has_a_bounded_offset() {
+        let first = f32::from_bits(kani::any());
+        let last = f32::from_bits(kani::any());
+        let bottom = 1 + i64::from(kani::any::<u8>());
+        let quantum = 1.0 / 16_777_216.0;
+        kani::assume((0.0..=256.0).contains(&first) && (0.0..=256.0).contains(&last));
+        kani::assume(last - first >= quantum);
+        let row = iceil(first).unwrap();
+        if row < iceil(last).unwrap().min(bottom) {
+            let offset = raster_long(row).unwrap() - first;
+            assert!(offset.abs() <= 2.0 * (last - first));
+        }
+    }
+
+    #[kani::proof]
+    fn active_ramp_edge_has_a_bounded_first_column() {
+        let x = f32::from_bits(kani::any());
+        let dx = f32::from_bits(kani::any());
+        let dy = f32::from_bits(kani::any());
+        let offset = f32::from_bits(kani::any());
+        kani::assume((0.0..=256.0).contains(&x));
+        kani::assume(dx.abs() <= 256.0);
+        kani::assume((1.0 / 16_777_216.0..=256.0).contains(&dy));
+        kani::assume(offset.abs() <= dy * 2.0);
+        let slope = if kani::any::<bool>() { x87_div(dx, dy) } else { dx / dy };
+        assert!(trunc(slope).is_some());
+        let column = offset * slope + x;
+        assert!(column.abs() <= 1_073_741_824.0);
+    }
+
+    #[kani::proof]
+    fn active_rgb_edge_has_a_bounded_first_column() {
+        let x = f32::from_bits(kani::any());
+        let dx = f32::from_bits(kani::any());
+        let dy = f32::from_bits(kani::any());
+        let offset = f32::from_bits(kani::any());
+        kani::assume(x.abs() <= 134_217_728.0);
+        kani::assume(dx.abs() <= 268_435_456.0);
+        kani::assume((0.0625..=268_435_456.0).contains(&dy));
+        kani::assume((0.0..=dy).contains(&offset));
+        let use_x87 = kani::any::<bool>();
+        let slope = if use_x87 { x87_div(dx, dy) } else { dx / dy };
+        let column = offset * slope + x;
+        assert!(column.abs() <= 1_073_741_824.0);
+        assert!(trunc(slope).is_some());
+    }
+
+    #[kani::proof]
+    fn long_edge_slope_fits_its_fraction_accumulator() {
+        let slope = f32::from_bits(kani::any());
+        kani::assume(trunc(slope).and_then(raster_long).is_some());
+        assert!(Edge::new(0.0, slope, true).is_some());
     }
 
     #[kani::proof]

@@ -1140,6 +1140,12 @@ src/proofs.rs::d2d_workspace_coordinate_cast_is_exact kani D2D.SIMP.SCALE
 src/model/d3dim.rs::raster_long_matches_the_executor_float_conversion kani D3D7.TRI.CLIP
 src/model/d3dim.rs::long_scan_rounding_brackets_the_coordinate kani D3D7.TRI.CLIP
 src/model/d3dim.rs::bounded_scan_anchors_fit_edge_setup kani D3D7.TRI.CLIP
+src/model/d3dim.rs::first_rgb_scan_row_is_between_the_edge_ends kani D3D7.TRI.CLIP
+src/model/d3dim.rs::active_rgb_edge_has_a_bounded_first_column kani D3D7.TRI.CLIP
+src/model/d3dim.rs::first_ramp_scan_row_has_a_bounded_offset kani D3D7.TRI.CLIP
+src/model/d3dim.rs::active_ramp_edge_has_a_bounded_first_column kani D3D7.TRI.CLIP
+src/model/d3dim.rs::long_edge_slope_fits_its_fraction_accumulator kani D3D7.TRI.CLIP
+src/model/ramp.rs::projected_ramp_rows_use_a_binary_grid kani D3D7.TRI.CLIP
 src/model/d3dim.rs::advancing_scan_edges_have_a_positive_height kani D3D7.TRI.CLIP
 src/model/d3dim.rs::advancing_scan_edge_steps_fit_long kani D3D7.TRI.CLIP
 src/model/d3dim.rs::crossing_the_clip_side_keeps_the_plane_offset_in_long kani D3D7.TRI.CLIP
