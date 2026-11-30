@@ -3581,6 +3581,135 @@ d2xform 1 0 0 1 0 0
 d2poplayer
 d2read
 end
+case layer-incomplete-broken-triangle-open
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -1.2e19 -1.2e19 1e18 3.25 -1.2e19 1e30 z
+d2xform 1 0 0 1 0 0
+d2layer -1.9e19 -4e18 1.2e19 4e19 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2read
+end
+case layer-incomplete-broken-triangle-popped
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -1.2e19 -1.2e19 1e18 3.25 -1.2e19 1e30 z
+d2xform 1 0 0 1 0 0
+d2layer -1.9e19 -4e18 1.2e19 4e19 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2poplayer
+d2read
+end
+case layer-incomplete-broken-triangle-scaled-open
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -1.2e19 -1.2e19 1e18 3.25 -1.2e19 1e30 z
+d2clip 1.375 0.625 6.625 5.125 per
+d2xform 1e-18 0 0 1e-18 4.125 3.375
+d2layer -1.9e19 -4e18 1.2e19 4e19 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2read
+end
+case layer-incomplete-broken-triangle-scaled-popped
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -1.2e19 -1.2e19 1e18 3.25 -1.2e19 1e30 z
+d2clip 1.375 0.625 6.625 5.125 per
+d2xform 1e-18 0 0 1e-18 4.125 3.375
+d2layer -1.9e19 -4e18 1.2e19 4e19 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2poplayer
+d2unclip
+d2read
+end
+case layer-incomplete-axis-intercepts-open
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -5.125 -8e18 1e20 3.25 -5.125 1.2e19 z
+d2xform 1 0 0 1 0 0
+d2layer -1e30 -1.9e19 5.125 1e20 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2read
+end
+case layer-incomplete-axis-intercepts-popped
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -5.125 -8e18 1e20 3.25 -5.125 1.2e19 z
+d2xform 1 0 0 1 0 0
+d2layer -1e30 -1.9e19 5.125 1e20 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2poplayer
+d2read
+end
+case layer-incomplete-mixed-intercepts-open
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -1e26 -6e23 8e18 -3e23 6e18 1e21 -1e26 1e21 z
+d2xform 1 0.25 -0.375 1 0.125 -0.75
+d2layer -1e18 -6e23 1e19 2e21 0 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2read
+end
+case layer-incomplete-mixed-intercepts-popped
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -1e26 -6e23 8e18 -3e23 6e18 1e21 -1e26 1e21 z
+d2xform 1 0.25 -0.375 1 0.125 -0.75
+d2layer -1e18 -6e23 1e19 2e21 0 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2poplayer
+d2read
+end
+case layer-incomplete-finite-triangle-open
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -8e18 -1.2e19 4e19 3.25 -8e18 1e18 z
+d2xform 1e-18 0 0 1e-18 4.125 3.375
+d2layer -4e19 -1e30 1.2e19 8e18 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2read
+end
+case layer-incomplete-finite-triangle-popped
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -8e18 -1.2e19 4e19 3.25 -8e18 1e18 z
+d2xform 1e-18 0 0 1e-18 4.125 3.375
+d2layer -4e19 -1e30 1.2e19 8e18 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2poplayer
+d2read
+end
+case layer-incomplete-mixed-x-cut-open
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 wind m -6e28 -2e20 4e28 7.25 -3e28 3e22 z
+d2xform 1 0.25 -0.375 1 3.125 4.375
+d2layer -8e28 -4e20 2.5e28 4e22 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2read
+end
+case layer-incomplete-mixed-x-cut-popped
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 wind m -6e28 -2e20 4e28 7.25 -3e28 3e22 z
+d2xform 1 0.25 -0.375 1 3.125 4.375
+d2layer -8e28 -4e20 2.5e28 4e22 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2poplayer
+d2read
+end
 case layer-rounding-opacity
 d2target 2 2
 d2clear 0 0 0 0
