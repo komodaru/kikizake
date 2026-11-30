@@ -15164,6 +15164,240 @@ d2path 0 alt m 0x5a649f4e 0xda649f4e 0x40f80000 0xbfdd70a4 0xda65e465 0x5a65e465
 d2fillg 0 255 255 255 255
 d2read
 end
+case curve-diagonal-anchor-aliased-tie-above-forward
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 0 -1.5 4e18 0.23
+d2xf 1 0 1 1 0 1 -1.75 -1.5
+d2fillg 1 255 255 255 255
+d2read
+end
+case curve-diagonal-anchor-aliased-tie-above-reverse
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 0 -1.5 4e18 0.23
+d2xf 1 0 1 1 0 -1 -1.75 -4.5
+d2fillg 1 255 255 255 255
+d2read
+end
+case curve-diagonal-anchor-aliased-tie-entering-forward
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 0 -1.5 4e18 0.23
+d2xf 1 0 1 1 0 1 2.25 2.5
+d2fillg 1 255 255 255 255
+d2read
+end
+case curve-diagonal-anchor-aliased-tie-entering-reverse
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 0 -1.5 4e18 0.23
+d2xf 1 0 1 1 0 -1 2.25 -0.5
+d2fillg 1 255 255 255 255
+d2read
+end
+case curve-diagonal-anchor-aliased-tie-inside-forward
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 0 -1.5 4e18 0.23
+d2xf 1 0 1 1 0 1 3.25 3.5
+d2fillg 1 255 255 255 255
+d2read
+end
+case curve-diagonal-anchor-aliased-tie-inside-reverse
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 0 -1.5 4e18 0.23
+d2xf 1 0 1 1 0 -1 3.25 0.5
+d2fillg 1 255 255 255 255
+d2read
+end
+case curve-diagonal-anchor-aliased-tie-below-forward
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 0 -1.5 4e18 0.23
+d2xf 1 0 1 1 0 1 11.25 11.5
+d2fillg 1 255 255 255 255
+d2read
+end
+case curve-diagonal-anchor-aliased-tie-below-reverse
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 0 -1.5 4e18 0.23
+d2xf 1 0 1 1 0 -1 11.25 8.5
+d2fillg 1 255 255 255 255
+d2read
+end
+case curve-diagonal-anchor-aliased-clear-above-forward
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 0 -1.5 4e18 0.375
+d2xf 1 0 1 1 0 1 -1.75 -1.5
+d2fillg 1 255 255 255 255
+d2read
+end
+case curve-diagonal-anchor-aliased-clear-above-reverse
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 0 -1.5 4e18 0.375
+d2xf 1 0 1 1 0 -1 -1.75 -4.5
+d2fillg 1 255 255 255 255
+d2read
+end
+case curve-diagonal-anchor-aliased-clear-entering-forward
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 0 -1.5 4e18 0.375
+d2xf 1 0 1 1 0 1 2.25 2.5
+d2fillg 1 255 255 255 255
+d2read
+end
+case curve-diagonal-anchor-aliased-clear-entering-reverse
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 0 -1.5 4e18 0.375
+d2xf 1 0 1 1 0 -1 2.25 -0.5
+d2fillg 1 255 255 255 255
+d2read
+end
+case curve-diagonal-anchor-aliased-clear-inside-forward
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 0 -1.5 4e18 0.375
+d2xf 1 0 1 1 0 1 3.25 3.5
+d2fillg 1 255 255 255 255
+d2read
+end
+case curve-diagonal-anchor-aliased-clear-inside-reverse
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 0 -1.5 4e18 0.375
+d2xf 1 0 1 1 0 -1 3.25 0.5
+d2fillg 1 255 255 255 255
+d2read
+end
+case curve-diagonal-anchor-aliased-clear-below-forward
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 0 -1.5 4e18 0.375
+d2xf 1 0 1 1 0 1 11.25 11.5
+d2fillg 1 255 255 255 255
+d2read
+end
+case curve-diagonal-anchor-aliased-clear-below-reverse
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2ell 0 0 -1.5 4e18 0.375
+d2xf 1 0 1 1 0 -1 11.25 8.5
+d2fillg 1 255 255 255 255
+d2read
+end
+case curve-diagonal-anchor-per-tie-above-forward
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2ell 0 0 -1.5 4e18 0.375
+d2xf 1 0 1 1 0 1 -1.75 -2
+d2fillg 1 255 255 255 255
+d2read
+end
+case curve-diagonal-anchor-per-tie-above-reverse
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2ell 0 0 -1.5 4e18 0.375
+d2xf 1 0 1 1 0 -1 -1.75 -5
+d2fillg 1 255 255 255 255
+d2read
+end
+case curve-diagonal-anchor-per-tie-entering-forward
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2ell 0 0 -1.5 4e18 0.375
+d2xf 1 0 1 1 0 1 2.25 2
+d2fillg 1 255 255 255 255
+d2read
+end
+case curve-diagonal-anchor-per-tie-entering-reverse
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2ell 0 0 -1.5 4e18 0.375
+d2xf 1 0 1 1 0 -1 2.25 -1
+d2fillg 1 255 255 255 255
+d2read
+end
+case curve-diagonal-anchor-per-tie-inside-forward
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2ell 0 0 -1.5 4e18 0.375
+d2xf 1 0 1 1 0 1 3.25 3
+d2fillg 1 255 255 255 255
+d2read
+end
+case curve-diagonal-anchor-per-tie-inside-reverse
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2ell 0 0 -1.5 4e18 0.375
+d2xf 1 0 1 1 0 -1 3.25 0
+d2fillg 1 255 255 255 255
+d2read
+end
+case curve-diagonal-anchor-per-tie-below-forward
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2ell 0 0 -1.5 4e18 0.375
+d2xf 1 0 1 1 0 1 11.25 11
+d2fillg 1 255 255 255 255
+d2read
+end
+case curve-diagonal-anchor-per-tie-below-reverse
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2ell 0 0 -1.5 4e18 0.375
+d2xf 1 0 1 1 0 -1 11.25 8
+d2fillg 1 255 255 255 255
+d2read
+end
+case curve-diagonal-anchor-aliased-tie-inside-rounded
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2rrect 0 -4e18 -1.73 4e18 -1.27 4e18 0.23
+d2xf 1 0 1 1 0 -1 3.25 0.5
+d2fillg 1 255 255 255 255
+d2read
+end
+case curve-diagonal-anchor-per-tie-inside-rounded
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2rrect 0 -4e18 -1.875 4e18 -1.125 4e18 0.375
+d2xf 1 0 1 1 0 1 3.25 3
+d2fillg 1 255 255 255 255
+d2read
+end
 case fill-wide-diagonal-band-falling-ellipse-aliased
 d2target 17 11
 d2aa aliased

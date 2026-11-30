@@ -266,6 +266,30 @@ fn models_match_windows() {
                         .filter(|&pixel| pixel == b"ffffffff").count();
                     assert_eq!(white, lit, "{s}-{arch} {name}");
                 }
+                let anchor_pixels = |band, position, winding| {
+                    pixels(&format!("curve-diagonal-anchor-{band}-{position}-{winding}"))
+                };
+                for (band, row_changes) in [
+                    ("aliased-tie", [[0, 0], [1, 1], [0, 2], [0, 0]]),
+                    ("aliased-clear", [[0, 0]; 4]),
+                    ("per-tie", [[0, 0], [1, 1], [3, 0], [0, 0]]),
+                ] {
+                    for (position, masks) in ["above", "entering", "inside", "below"].into_iter().zip(row_changes) {
+                        for (winding, mask) in ["forward", "reverse"].into_iter().zip(masks) {
+                            let rows = anchor_pixels(band, position, winding);
+                            assert_eq!(rows.len(), 8);
+                            // Compare consecutive rows one column apart on the same diagonal.
+                            let changes = rows.windows(2).enumerate().fold(0_u8, |mask, (i, pair)| {
+                                mask | (u8::from(pair[0].as_bytes()[..56] != pair[1].as_bytes()[8..]) << i)
+                            });
+                            assert_eq!(changes, mask, "{s}-{arch} {band} {position} {winding}");
+                        }
+                    }
+                }
+                for (band, winding) in [("aliased-tie", "reverse"), ("per-tie", "forward")] {
+                    assert_eq!(anchor_pixels(band, "inside", winding), anchor_pixels(band, "inside", "rounded"),
+                        "{s}-{arch} {band}");
+                }
                 for (step, equal) in [(0, false), (2, true), (6, false), (10, true), (13, false), (16, false)] {
                     let name = format!("curve-diagonal-crossing-{step}");
                     let curve = pixels(&format!("{name}-curve"));
@@ -344,6 +368,7 @@ fn models_match_windows() {
                         || matches!(name.as_str(), "curve-diagonal-precision-quarter-aliased"
                             | "curve-diagonal-precision-three-quarters-aliased")
                         || name.starts_with("fill-wide-diagonal-band-")
+                        || name.starts_with("curve-diagonal-anchor-aliased-clear-")
                         || name.starts_with("curve-diagonal-replay-") || name.starts_with("aliased-grid-tie-")
                         || name.starts_with("curve-diagonal-crossing-") && name.ends_with("-chords")
                         || name.starts_with("tess-number-")
