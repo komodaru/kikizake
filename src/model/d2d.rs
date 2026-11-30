@@ -501,6 +501,7 @@ fn widen_text(g: &Geom, w: f32, tol: f32, world: Option<&M>, style: Option<super
     use super::d2dwiden::Join;
     if let Geom::Rect(r) = g {
         let [l, t, r, b] = *r;
+        let (l, t, r, b) = (lo(l, r), lo(t, b), hi(l, r), hi(t, b));
         let hw = w.abs() * 0.5;
         let rect = |l: f32, t: f32, r: f32, b: f32| Fig { start: (l, t), segs: vec![Seg::L((r, t)), Seg::L((r, b)), Seg::L((l, b))], closed: true };
         let outer = |offset| {
@@ -527,7 +528,7 @@ fn widen_text(g: &Geom, w: f32, tol: f32, world: Option<&M>, style: Option<super
         if r - l > w.abs() && b - t > w.abs() {
             figs.push((false, rect(l + hw, t + hw, r - hw, b - hw)));
         }
-        if let Some(m) = world {
+        if let Some(m) = world && *m != IDENTITY {
             figs = figs.iter().map(|(rounded, f)| (*rounded, f.transformed(m))).collect();
         }
         hit(clause::D2D_WIDEN);
@@ -536,7 +537,7 @@ fn widen_text(g: &Geom, w: f32, tol: f32, world: Option<&M>, style: Option<super
         return Ok((answer, 0));
     }
     if let Some(mut figs) = round_widen(g, w) {
-        if let Some(m) = world {
+        if let Some(m) = world && *m != IDENTITY {
             figs = figs.iter().map(|(rounded, f)| (*rounded, f.transformed(m))).collect();
         }
         return Ok((round_widen_text(&figs), 0));
@@ -545,16 +546,20 @@ fn widen_text(g: &Geom, w: f32, tol: f32, world: Option<&M>, style: Option<super
 }
 
 fn widen_path_text(g: &Geom, w: f32, tol: f32, world: Option<&M>, style: Option<super::d2dwiden::Stroke>) -> Res<(String, u32)> {
+    let invalid_number = |m: &M| {
+        hit(clause::D2D_WIDEN);
+        if super::d2dwiden::has_pen(m, w, tol).map_err(|_| Fail::Unmodeled(open::D2D_SIMP))? {
+            Ok((String::new(), 0x88990011))
+        } else {
+            Ok((sink_text(true, false, &[]), 0))
+        }
+    };
     if let Some(m @ [a, b, c, d, x, y]) = world {
         if [a, b, c, d].iter().any(|v| !v.is_finite()) {
             return Ok((sink_text(true, false, &[]), 0));
         }
         if !x.is_finite() || !y.is_finite() {
-            return if super::d2dwiden::has_pen(m, w, tol).map_err(|_| Fail::Unmodeled(open::D2D_SIMP))? {
-                Ok((String::new(), 0x88990011))
-            } else {
-                Ok((sink_text(true, false, &[]), 0))
-            };
+            return invalid_number(m);
         }
     }
     let rect = if world.is_some()
@@ -568,6 +573,9 @@ fn widen_path_text(g: &Geom, w: f32, tol: f32, world: Option<&M>, style: Option<
     };
     let (_, round, figs) = shape(rect.as_ref().unwrap_or(g));
     let world = world.unwrap_or(&IDENTITY);
+    if g.nan_corner_radius() || curve_points(&figs).any(|(x, y)| !x.is_finite() || !y.is_finite()) {
+        return invalid_number(world);
+    }
     let figs = if let Some(style) = style {
         super::d2dwiden::widen_with_style(&figs, round, world, w, tol, style)
     } else {
@@ -590,6 +598,9 @@ fn round_widen(g: &Geom, w: f32) -> Option<Vec<(bool, Fig)>> {
             (l, t, r, b, if rx > half(l, r) { half(l, r) } else { rx }, if ry > half(t, b) { half(t, b) } else { ry })
         }
         Geom::RRect([l, t, r, b, rx, ry]) => {
+            if rx.is_nan() || ry.is_nan() {
+                return None;
+            }
             let (l, r, t, b) = (lo(l, r), hi(l, r), lo(t, b), hi(t, b));
             (l, t, r, b, (0.5 * (r - l)).min(rx.abs()), (0.5 * (b - t)).min(ry.abs()))
         }
@@ -599,9 +610,17 @@ fn round_widen(g: &Geom, w: f32) -> Option<Vec<(bool, Fig)>> {
     if rx != ry {
         return None;
     }
+    let [l, t, r, b] = if [l, t, r, b].into_iter().any(f32::is_nan) || rx.is_infinite() {
+        NAN_BOUNDS
+    } else {
+        [l, t, r, b]
+    };
     let aw = w.abs();
     let hw = aw * 0.5;
-    let mut figs = vec![(true, rrect_fig(rrect_points(l - hw, t - hw, r + hw, b + hw, hw + rx, hw + rx)))];
+    let radius = hw + rx;
+    // With a zero corner radius the compact outline uses positive zero at its top.
+    let top = if radius == 0.0 { (t - hw) + 0.0 } else { t - hw };
+    let mut figs = vec![(true, rrect_fig(rrect_points(l - hw, top, r + hw, b + hw, radius, radius)))];
     if r - l > aw && b - t > aw {
         let (l, t, r, b) = (l + hw, t + hw, r - hw, b - hw);
         figs.push(if rx > hw {

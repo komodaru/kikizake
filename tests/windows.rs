@@ -170,6 +170,8 @@ fn models_match_windows() {
                     116, "{s}-{arch}: Simplify nonfinite geometry and transform recordings");
                 assert_eq!(expected.cases.iter().filter(|(name, _)| name.starts_with("outline-number-")).count(),
                     102, "{s}-{arch}: Outline and CombineWithGeometry number validation recordings");
+                assert_eq!(expected.cases.iter().filter(|(name, _)| name.starts_with("widen-number-")).count(),
+                    113, "{s}-{arch}: Widen number validation and rectangle ordering recordings");
                 let pixels = |name: &str| {
                     let (_, lines) = expected.cases.iter().find(|(n, _)| n == name).expect("missing diagonal recording");
                     let i = lines.iter().position(|line| line == "px 0 8 8 32").expect("missing diagonal pixels");
@@ -192,6 +194,7 @@ fn models_match_windows() {
                         || name.starts_with("tess-number-")
                         || name.starts_with("simp-number-")
                         || name.starts_with("outline-number-")
+                        || name.starts_with("widen-number-")
                         || matches!(name.as_str(), "outline-coincident-inputs" | "outline-joined-hollow-inputs"
                             | "outline-collapsed-ellipse" | "outline-collapsed-shared-adaptive" | "outline-collapsed-shared-vertical")
                 }) {
