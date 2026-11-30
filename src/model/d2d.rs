@@ -3846,7 +3846,29 @@ fn wide_rectangle_clip(points: &[(f64, f64)], target_width: usize, target_height
     let exceeds_guard = b.max(near) > last;
     let top_overflow = (far * t).is_infinite();
     let upper_left = t > 0.0 && far < 0.0 && !top_overflow;
-    if upper_left && near > last {
+    let projected_contours = |start: f64, depth: f64| {
+        let x = f64::from(near);
+        let depth = depth.min(x - start);
+        // A negative far edge with a finite upper product fills the left
+        // side above the top of the original rectangle.
+        let top = if upper_left { f64::from(t).min(depth) } else { 0.0 };
+        let at_top = start + top;
+        let mut polygons = Vec::new();
+        if top < depth {
+            polygons.push(vec![(at_top, top), (x, top), (x, depth), (start + depth, depth)]);
+        }
+        if top > 0.0 {
+            let left = start.min(0.0) - 1.0;
+            polygons.push(vec![(left, top), (at_top, top), (start, 0.0), (left, 0.0)]);
+        }
+        if !downward {
+            for polygon in &mut polygons {
+                polygon.reverse();
+            }
+        }
+        RectangleClip::Contours(polygons)
+    };
+    if upper_left && near >= 0.0 && exceeds_guard {
         let mut draw_lower = false;
         if b > last {
             let height = b - t;
@@ -3861,10 +3883,15 @@ fn wide_rectangle_clip(points: &[(f64, f64)], target_width: usize, target_height
                 return Some(RectangleClip::CancelFill);
             }
             draw_lower = (far * last).is_finite();
+            if !draw_lower && near <= last {
+                // The bottom is replaced by the guard before projecting the diagonal.
+                let start = f64::from(((near - last) * 8.0).ceil() / 16.0);
+                return Some(projected_contours(start, depth));
+            }
         }
         let top = f64::from(t).min(depth);
         let (start, end) = if draw_lower { (top, depth) } else { (0.0, top) };
-        let right = width + 1.0;
+        let right = if draw_lower { f64::from(near).min(width + 1.0) } else { width + 1.0 };
         let mut band = vec![(-1.0, end), (right, end), (right, start), (-1.0, start)];
         if draw_lower == downward {
             band.reverse();
@@ -3893,26 +3920,7 @@ fn wide_rectangle_clip(points: &[(f64, f64)], target_width: usize, target_height
         // At an integral intercept the projected edge hits pixel centers.
         // Keep the measured fallback until the alias tie is resolved.
         if t <= 0.0 || frame != Frame::Aliased || start.fract() != 0.0 {
-            let x = f64::from(near);
-            let depth = depth.min(f64::from(height)).min(x - start);
-            // A negative far edge with a finite upper product fills the left
-            // side above the top of the original rectangle.
-            let top = if upper_left { f64::from(t).min(depth) } else { 0.0 };
-            let at_top = start + top;
-            let mut polygons = Vec::new();
-            if top < depth {
-                polygons.push(vec![(at_top, top), (x, top), (x, depth), (start + depth, depth)]);
-            }
-            if top > 0.0 {
-                let left = start.min(0.0) - 1.0;
-                polygons.push(vec![(left, top), (at_top, top), (start, 0.0), (left, 0.0)]);
-            }
-            if !downward {
-                for polygon in &mut polygons {
-                    polygon.reverse();
-                }
-            }
-            return Some(RectangleClip::Contours(polygons));
+            return Some(projected_contours(start, depth.min(f64::from(height))));
         }
     }
     // The larger measured range still uses the lower diagonal when a top
