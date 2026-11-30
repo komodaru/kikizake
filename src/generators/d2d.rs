@@ -1414,6 +1414,8 @@ end");
     let oversized = "-3e21 -3e21 3e21 3e21";
     let left_with_hole = "d2path 0 alt m -1e21 -1e21 5.25 -1e21 5.25 1e21 -1e21 1e21 z m 2.125 2.125 5.25 2.125 5.25 5.25 2.125 5.25 z";
     let upper_with_disjoint = "d2path 0 alt m -1e21 -1e21 1e21 -1e21 1e21 2.25 -1e21 2.25 z m 10 2 15 2 15 6 10 6 z";
+    let offscreen_above = "d2path 0 alt m -1e21 -1e21 1e21 1e21 1e21 2e21 -1e21 1e21 z";
+    let offscreen_below = "d2path 0 alt m -2.05e19 1.55e19 2.05e19 -1.55e19 2.05e19 -4.5e19 -2.05e19 -1.75e19 z";
     for (name, mask, transform, bounds) in [
         ("both-signs", wide_mask, shear, oversized),
         ("scaled", wide_mask, "0.01 0 0 0.01 0 0", oversized),
@@ -1431,6 +1433,10 @@ end");
         ("rectangle-with-hole-small", left_with_hole, "1e-18 0 0 1e-18 0 0", oversized),
         ("rectangle-segmented", "d2path 0 alt m -1e21 -1e21 0 -1e21 5.25 -1e21 5.25 0 5.25 1e21 0 1e21 -1e21 1e21 -1e21 0 z m 2.125 2.125 5.25 2.125 5.25 5.25 2.125 5.25 z", identity, oversized),
         ("rectangle-retraced-turned", "d2path 0 alt m -1e21 -1e21 5.25 -1e21 5.25 1e21 5.25 -1e21 -1e21 -1e21 -1e21 1e21 -1e21 -1e21 z m 2.125 2.125 5.25 2.125 5.25 5.25 2.125 5.25 z", "0 1 -1 0 8 0", oversized),
+        ("outside-above", offscreen_above, "0.015 0 0 0.015 0 0.25", oversized),
+        ("outside-above-span", offscreen_above, "0.018 0 0 0.018 0 0.5", "0xff800000 -3e21 0x7f800000 3e21"),
+        ("outside-below", offscreen_below, "1 0 0 1 0.125 2.5", oversized),
+        ("outside-below-max", offscreen_below, "1 0 0 1 0.125 2.5", "-3e21 0xff7fffff 3e21 0x7f7fffff"),
     ] {
         for (phase, opacity, paint, finish) in [
             ("open", "0.625", full_fill, ""),
@@ -1448,6 +1454,18 @@ d2xform {identity}
 end");
         }
     }
+    writeln!(s, "case layer-finite-copy-outside-no-right
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 wind m -3.0179130686885453e28 5.625 -3.0179130686885453e28 -2.1515860273450207e29 3.75 -2.1515860273450207e29 z
+d2clip 1.25 0.5 7.125 6.75 per
+d2xform 0.5 -0.5 0.5 0.5 0.125 -0.75
+d2layer -3.3951522022746134e28 -2.4205342807631482e29 5.21875 7.328125 0.625 0
+d2xform {identity}
+{full_fill}d2poplayer
+d2unclip
+d2read
+end");
     for (name, background, opacity, mask, fill) in [
         ("opacity", "0 0 0 0", "0.8980392156862745", "", "152 152 152 255"),
         ("background", "152 152 152 255", "1", "", "0 0 0 26"),
