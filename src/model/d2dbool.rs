@@ -735,6 +735,13 @@ fn shared_outline_cubic(curve: [[f64; 2]; 4], part: Part, reverse: bool, end: (f
             let first_x_only = bits(forward[0])[1] == bits(backward[0])[1]
                 && bits(forward[1]) == bits(backward[1]);
             let use_forward = match (flat_end, step) {
+                (true, 1) if part.spans_eighths(4, 6)
+                    && bits(forward[0]) == bits(backward[0])
+                    && bits(forward[1])[1] == bits(backward[1])[1]
+                    && matches!((y1.saturating_sub(y2), y2.saturating_sub(y3), grouping),
+                        (0, 0, Some([2, 1, 3, 1, ..]))
+                        | (0, 1, Some([1, 3, 1, 1, ..]))
+                        | (1, 1, Some([2, 3, 1, 1, ..]))) => Some(false),
                 (true, 1) => Some(part.ta >= 0.5 || y1.saturating_sub(y2) > 1),
                 (true, 2) => Some(y3 < 0 || y2 != y3),
                 (false, 2) if normalized_zero_bits(part.ta) == 0.625_f64.to_bits() => Some(y0 == y1),
@@ -774,6 +781,29 @@ fn shared_outline_cubic(curve: [[f64; 2]; 4], part: Part, reverse: bool, end: (f
                         (1, 0) => match grouping {
                             Some([1, 3, ..]) => Some(true),
                             Some([2, 2, ..]) => Some(false),
+                            _ => None,
+                        },
+                        _ => None,
+                    }
+                }
+                (true, 4) if part.spans_eighths(1, 2)
+                    && bits(forward[0])[1] == bits(backward[0])[1]
+                    && bits(forward[1])[1] == bits(backward[1])[1] =>
+                {
+                    // Here either or both X controls can reach a midpoint.
+                    // They use the same trim direction, decided by the rows
+                    // and, for equal terminal rows, the earlier groups.
+                    match (y1.saturating_sub(y2), y2.saturating_sub(y3)) {
+                        (2, 1..=4) => Some(false),
+                        (1, 1..=3) | (0, 1) => Some(true),
+                        (0, 0) => match grouping {
+                            Some([2, 1, 2, 1, ..]) => Some(false),
+                            Some([2, 1, 3, ..]) => Some(true),
+                            _ => None,
+                        },
+                        (1, 0) => match grouping {
+                            Some([1, 1, 3, 1, 1, ..] | [1, 2, 2, 1, ..] | [1, 2, 3, 3, ..]) => Some(false),
+                            Some([1, 1, 3, 1, 2, ..] | [2, 2, 1, 1, ..] | [3, 3, 1, 1, ..]) => Some(true),
                             _ => None,
                         },
                         _ => None,

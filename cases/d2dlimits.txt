@@ -978,6 +978,36 @@ d2ell 0 0 -4 6.125 7
 d2xf 1 0 1.125 -1.4149659863945578e-07 0 0 -3.1875 -3.999999761581421
 d2combine 1 1 union 0.12403125
 end
+case outline-tied-projection-x-six-terminal-shared-backward
+d2ell 0 0 11 3 7
+d2xf 1 0 0.75 -1.9166666666666668e-07 0 0 2.0625 1
+d2combine 1 1 intersect 0.045
+end
+case outline-tied-projection-x-six-terminal-level-backward
+d2ell 0 0 11 3 7
+d2xf 1 0 0.75 -1.1979166666666668e-07 0 0 2.0625 -0.5000003576278687
+d2combine 1 1 intersect 0.045
+end
+case outline-tied-projection-x-six-terminal-level-forward
+d2ell 0 0 11 3 7
+d2xf 1 0 0.75 -1.1979166666666668e-07 0 0 2.0625 -4.000000238418579
+d2combine 1 1 intersect 0.045
+end
+case outline-tied-projection-x-six-terminal-two-controls
+d2ell 0 1.8125 11.0 6.25 3.0
+d2xf 1 0 0.5 -3.814697265625e-07 0 0 2.1875 -0.4999993085861206
+d2combine 1 1 union 0.056249999999999994
+end
+case outline-open-centered-mixed-axes
+d2ell 0 0 0 3 5
+d2xf 1 0 268435456 268435456 268435456 268435456 0 0
+d2outline 1 16777216.0
+end
+case combine-open-centered-mixed-axes
+d2ell 0 0 0 3 5
+d2xf 1 0 8796093022208 -4398046511104 4398046511104 -2199023255552.0 0 0
+d2combine 1 1 union 274877906944.0
+end
 case outline-open-reversed-x-six-terminal-first-x
 d2ell 0 4.5 -4 8.25 3
 d2xf 1 0 0.75 -1.0909090909090909e-07 0 0 2.3125 3.375

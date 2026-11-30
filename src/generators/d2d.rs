@@ -1261,6 +1261,10 @@ end");
         ("first-x-stationary-forward", "-3 0 8.25 0.75", "0.25 -3.409090909090909e-08 0 0 2.1875 0.4999996593086936", "intersect 0.037125"),
         ("first-x-moving-backward", "0 -4 6.125 7", "1.125 -1.1054421768707483e-07 0 0 -3.1875 -4.000000238418579", "union 0.12403125"),
         ("first-x-moving-forward", "0 -4 6.125 7", "1.125 -1.4149659863945578e-07 0 0 -3.1875 -3.999999761581421", "union 0.12403125"),
+        ("terminal-shared-backward", "0 11 3 7", "0.75 -1.9166666666666668e-07 0 0 2.0625 1", "intersect 0.045"),
+        ("terminal-level-backward", "0 11 3 7", "0.75 -1.1979166666666668e-07 0 0 2.0625 -0.5000003576278687", "intersect 0.045"),
+        ("terminal-level-forward", "0 11 3 7", "0.75 -1.1979166666666668e-07 0 0 2.0625 -4.000000238418579", "intersect 0.045"),
+        ("terminal-two-controls", "1.8125 11.0 6.25 3.0", "0.5 -3.814697265625e-07 0 0 2.1875 -0.4999993085861206", "union 0.056249999999999994"),
     ] {
         writeln!(s, "case outline-tied-projection-x-six-{name}
 d2ell 0 {six_step_ellipse}
@@ -1268,6 +1272,16 @@ d2xf 1 0 {matrix}
 d2combine 1 1 {combine}
 end");
     }
+    writeln!(s, "case outline-open-centered-mixed-axes
+d2ell 0 0 0 3 5
+d2xf 1 0 268435456 268435456 268435456 268435456 0 0
+d2outline 1 16777216.0
+end");
+    writeln!(s, "case combine-open-centered-mixed-axes
+d2ell 0 0 0 3 5
+d2xf 1 0 8796093022208 -4398046511104 4398046511104 -2199023255552.0 0 0
+d2combine 1 1 union 274877906944.0
+end");
     writeln!(s, "case outline-open-reversed-x-six-terminal-first-x
 d2ell 0 4.5 -4 8.25 3
 d2xf 1 0 0.75 -1.0909090909090909e-07 0 0 2.3125 3.375
