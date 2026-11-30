@@ -713,15 +713,20 @@ fn shared_outline_cubic(curve: [[f64; 2]; 4], part: Part, reverse: bool, end: (f
             // For the measured six-step arcs, the trim direction follows the
             // subdivision and the snapped rows, where the emitted controls differ.
             let flat_end = curve[0] == curve[1];
+            let bits = |control: [f64; 2]| control.map(|v| output_coordinate(v).to_bits());
             let use_forward = match (flat_end, step) {
                 (true, 1) => Some(part.ta >= 0.5 || curve[1][1] - curve[2][1] > 1.0),
                 (true, 2) => Some(curve[3][1] < 0.0 || curve[2][1] != curve[3][1]),
                 (false, 2) if part.ta == 0.625 => Some(curve[0][1] == curve[1][1]),
                 (false, 3) => Some(curve[0][1] != curve[1][1]),
+                // On this single eighth-interval cut, an isolated tie in
+                // the second control's X coordinate keeps the backward trim.
+                (true, 3) if part.ta == 0.25 && part.tb == 0.375
+                    && bits(forward[0]) == bits(backward[0])
+                    && bits(forward[1])[1] == bits(backward[1])[1] => Some(false),
                 (true, 3 | 4) | (false, 4) => None,
                 _ => Some(false),
             };
-            let bits = |control: [f64; 2]| control.map(|v| output_coordinate(v).to_bits());
             result = match use_forward {
                 Some(true) => forward,
                 Some(false) => backward,

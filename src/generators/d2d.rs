@@ -1246,6 +1246,9 @@ end");
         ("three-step-initial-row", "-3 -12 2.5 3", "0.5 -3.45e-07 0 0 1.0 2", "union 0.025"),
         ("upper-first-y-control", "2 11 1.5 0.75", "0.75 -5e-07 0 0 -1.4375 0.125", "union 0.020249999999999997"),
         ("upper-quarter-same-row", "0.125 0 2.5 3", "1.125 -1.3333333333333334e-07 0 0 -2.4375 -4", "intersect 0.050624999999999996"),
+        ("second-control-origin", "-3 0 3 0.75", "0.75 -1.1666666666666665e-07 0 0 4.4375 0", "union 0.040499999999999994"),
+        ("second-control-positive-row", "1.5 0.0 4.0 3.0", "1.125 -2.914004855685764e-07 0 0 2.0625 1.0000002980232239", "intersect 0.09899999999999999"),
+        ("second-control-negative-row", "2.0 -4.0 4.0 3.0", "1.125 -2.7815500895182293e-07 0 0 1.4375 -4.0000001192092896", "intersect 0.08099999999999999"),
     ] {
         writeln!(s, "case outline-tied-projection-x-six-{name}
 d2ell 0 {six_step_ellipse}
