@@ -1281,6 +1281,23 @@ end");
             }
         }
     }
+    let mut wide_rectangle_case = |layout: &str, direction: &str, far: f32, top: f32, near: f32, bottom: f32, matrix: &str| {
+        for (shape, draw) in [
+            ("rect", format!("d2fill {far} {top} {near} {bottom} 191 71 39 255")),
+            ("path", format!("d2path 0 alt m {far} {top} {near} {top} {near} {bottom} {far} {bottom} z\nd2fillg 0 191 71 39 255")),
+        ] {
+            for aa in ["aliased", "per"] {
+                writeln!(s, "case fill-wide-rect-{layout}-{direction}-{shape}-{aa}
+d2target 8 8
+d2clear 19 55 87 201
+d2aa {aa}
+d2xform {matrix}
+{draw}
+d2read
+end");
+            }
+        }
+    };
     let pow2 = |exponent: u32| f32::from_bits((127 + exponent) << 23);
     for (layout, magnitude, top, near, bottom, matrix) in [
         ("guard-sample-row", pow2(124), 2.0625, 2.625, 3.0, "1 0 0 1 0 0"),
@@ -1296,25 +1313,17 @@ end");
         ("height-deep-top", f32::from_bits(0x77ae_c33f), -65536.0, 47999.0, 48000.0, "1 0 0 1 0 0"),
         ("height-far-edge", pow2(112), -65536.0, 65536.5, 65536.0, "1 0 0 1 0 0"),
         ("height-full-guard", f32::from_bits(0x7780_0080), -0.25, 65535.625, 65536.0, "1 0 0 1 0 0"),
+        ("tall-just-outside", f32::from_bits(0x777f_ff81), 0.0, 65527.5, 65536.5, "1 0 0 1 0 0"),
+        ("tall-deep-top", f32::from_bits(0x772a_ab2b), -65539.375, 7.5, 98304.0, "1 0 0 1 0 0"),
+        ("tall-positive-top", pow2(111), 0.3125, 131096.6875, 131072.0, "1 0 0 1 0 0"),
+        ("tall-four-guard", f32::from_bits(0x7680_0080), -1.0, 0.0, 262144.0, "1 0 0 1 0 0"),
     ] {
         for (direction, far) in [("positive", magnitude), ("negative", -magnitude)] {
-            for (shape, draw) in [
-                ("rect", format!("d2fill {far} {top} {near} {bottom} 191 71 39 255")),
-                ("path", format!("d2path 0 alt m {far} {top} {near} {top} {near} {bottom} {far} {bottom} z\nd2fillg 0 191 71 39 255")),
-            ] {
-                for aa in ["aliased", "per"] {
-                    writeln!(s, "case fill-wide-rect-{layout}-{direction}-{shape}-{aa}
-d2target 8 8
-d2clear 19 55 87 201
-d2aa {aa}
-d2xform {matrix}
-{draw}
-d2read
-end");
-                }
-            }
+            wide_rectangle_case(layout, direction, far, top, near, bottom, matrix);
         }
     }
+    wide_rectangle_case("tall-negative-overflow", "positive", f32::from_bits(0x777f_fff4),
+        -524288.0, 65538.0625, 65536.0625, "1 0 0 1 0 0");
     let companion = "m 1 1 15 1 15 11 1 11 z";
     for (layout, exponent, top, near, bottom, matrix) in [
         ("fractional", 124, 2.25, 9.125, 3.75, "1 0 0 1 0 0"),
