@@ -3581,6 +3581,49 @@ d2xform 1 0 0 1 0 0
 d2poplayer
 d2read
 end
+case layer-rounding-opacity
+d2target 2 2
+d2clear 0 0 0 0
+d2layer 0 0 2 2 0.8980392156862745
+d2fill 0 0 2 2 152 152 152 255
+d2poplayer
+d2read
+end
+case layer-rounding-background
+d2target 2 2
+d2clear 152 152 152 255
+d2layer 0 0 2 2 1
+d2fill 0 0 2 2 0 0 0 26
+d2poplayer
+d2read
+end
+case layer-rounding-masked-opacity
+d2target 2 2
+d2clear 0 0 0 0
+d2rect 0 0 0 2 2
+d2layer 0 0 2 2 0.8980392156862745 0
+d2fill 0 0 2 2 152 152 152 255
+d2poplayer
+d2read
+end
+case layer-rounding-coverage-48
+d2target 2 2
+d2clear 0 0 0 0
+d2rect 0 0 0 0.75 2
+d2layer 0 0 2 2 1 0
+d2fill 0 0 2 2 253 253 253 255
+d2poplayer
+d2read
+end
+case layer-rounding-coverage-56
+d2target 2 2
+d2clear 0 0 0 0
+d2rect 0 0 0 0.875 2
+d2layer 0 0 2 2 1 0
+d2fill 0 0 2 2 251 251 251 255
+d2poplayer
+d2read
+end
 case layer-scan-scan-half-open
 d2target 8 8
 d2clear 19 55 87 201

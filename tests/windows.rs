@@ -142,6 +142,9 @@ fn models_match_windows() {
                 let cut_layer = |name: &str| name.starts_with("layer-cut-");
                 assert_eq!(expected.cases.iter().filter(|(name, _)| cut_layer(name)).count(),
                     20, "{s}-{arch}: polygon and rectangle mask strip cuts");
+                let layer_rounding = |name: &str| name.starts_with("layer-rounding-");
+                assert_eq!(expected.cases.iter().filter(|(name, _)| layer_rounding(name)).count(),
+                    5, "{s}-{arch}: layer opacity, coverage and background rounding");
                 let view_case = |name: &str| name.starts_with("layer-view-") || name.starts_with("clip-view-");
                 assert_eq!(expected.cases.iter().filter(|(name, _)| view_case(name)).count(),
                     20, "{s}-{arch}: raw layer and clip recordings");
@@ -151,7 +154,7 @@ fn models_match_windows() {
                 assert_eq!(expected.cases.iter().filter(|(name, _)| name.starts_with("curve-diagonal-replay-")).count(),
                     6, "{s}-{arch}: clipped diagonal replay recordings");
                 for (name, lines) in expected.cases.iter().filter(|(name, _)| {
-                    layer_case(name) || large_layer(name) || infinite_layer(name) || finite_layer(name) || cut_layer(name) || view_case(name) || strip_case(name) || name.starts_with("bitmap-src-") || name.starts_with("gradient-") || name.starts_with("workspace-")
+                    layer_case(name) || large_layer(name) || infinite_layer(name) || finite_layer(name) || cut_layer(name) || layer_rounding(name) || view_case(name) || strip_case(name) || name.starts_with("bitmap-src-") || name.starts_with("gradient-") || name.starts_with("workspace-")
                         || name.starts_with("curve-diagonal-sink-") || name.starts_with("curve-diagonal-fill-")
                         || name.starts_with("curve-diagonal-replay-") || name.starts_with("aliased-grid-tie-")
                         || matches!(name.as_str(), "outline-coincident-inputs" | "outline-joined-hollow-inputs"
