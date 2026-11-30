@@ -3799,6 +3799,26 @@ enum CurveClip {
     StrokeOrLayer,
 }
 
+/// A single rectangular contour can acquire a diagonal edge when the
+/// product of its far horizontal coordinate and its bottom overflows.
+fn wide_rectangle_edge(points: &[(f64, f64)]) -> Option<[(f64, f64); 3]> {
+    let &[a, b, c, d] = points else { return None };
+    let corners = [a, b, c, d].map(|(x, y)| (x as f32, y as f32));
+    let [l, t, r, b] = corner_bounds(corners);
+    if t > 0.0 || t < -SCAN_GUARD || b <= 0.0 || b > SCAN_GUARD / 2.0 {
+        return None;
+    }
+    let (far, near) = if l.abs() > r.abs() { (l, r) } else { (r, l) };
+    if near <= 0.0 || near > SCAN_GUARD || !(far * b).is_infinite()
+        || !aligned_rectangle(&corners, [l, t, r, b])
+    {
+        return None;
+    }
+    let (x, b) = (f64::from(near), f64::from(b));
+    let height = if x < b { b - 1.0 / 16.0 } else { b };
+    Some([(x - height, 0.0), (x, 0.0), (x, height)])
+}
+
 /// MEASURED (D2D.FILL.FIXED, D2D.FILL.AACURVE): a geometry through the transform as closed
 /// polygons in 1/16 pixel of the frame: straight figures' points snapped, a curve's four points
 /// snapped and flattened in that fixed point by WPF's Bezier32
@@ -3817,6 +3837,12 @@ fn fixed_polys(tg: &Target, g: &Geom, frame: Frame, mode: CurveClip) -> Res<(boo
             // the figure cut far outside the target first; where it is cut does not reach a
             // pixel)
             hit(clause::D2D_FILL_HUGE);
+            if mode == CurveClip::GeometryFill && ps.len() == 1
+                && let Some(triangle) = wide_rectangle_edge(&ps[0])
+            {
+                let polygon = triangle.into_iter().map(|(x, y)| (frame.snap(x), frame.snap(y))).collect();
+                return Ok((wind, vec![polygon]));
+            }
             let mut clipped = Vec::new();
             for (p, figure) in ps.iter().zip(&figs) {
                 if let Some(guarded) = clip_scan_guard(p) {

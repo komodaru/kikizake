@@ -2135,6 +2135,482 @@ d2xform 1 0 0 1 0 0
 d2fill 0 0 1 1 255 64 32 255
 d2read
 end
+case fill-wide-rect-edge-finite-product-positive-rect-aliased
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2fill 42535296000000000000000000000000000000 -1 4 4 191 71 39 255
+d2read
+end
+case fill-wide-rect-edge-finite-product-positive-rect-per
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0 0 1 0 0
+d2fill 42535296000000000000000000000000000000 -1 4 4 191 71 39 255
+d2read
+end
+case fill-wide-rect-edge-finite-product-positive-path-aliased
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2path 0 alt m 42535296000000000000000000000000000000 -1 4 -1 4 4 42535296000000000000000000000000000000 4 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-rect-edge-finite-product-positive-path-per
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0 0 1 0 0
+d2path 0 alt m 42535296000000000000000000000000000000 -1 4 -1 4 4 42535296000000000000000000000000000000 4 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-rect-edge-finite-product-negative-rect-aliased
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2fill -42535296000000000000000000000000000000 -1 4 4 191 71 39 255
+d2read
+end
+case fill-wide-rect-edge-finite-product-negative-rect-per
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0 0 1 0 0
+d2fill -42535296000000000000000000000000000000 -1 4 4 191 71 39 255
+d2read
+end
+case fill-wide-rect-edge-finite-product-negative-path-aliased
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2path 0 alt m -42535296000000000000000000000000000000 -1 4 -1 4 4 -42535296000000000000000000000000000000 4 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-rect-edge-finite-product-negative-path-per
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0 0 1 0 0
+d2path 0 alt m -42535296000000000000000000000000000000 -1 4 -1 4 4 -42535296000000000000000000000000000000 4 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-rect-edge-equal-positive-rect-aliased
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2fill 85070590000000000000000000000000000000 -1 4 4 191 71 39 255
+d2read
+end
+case fill-wide-rect-edge-equal-positive-rect-per
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0 0 1 0 0
+d2fill 85070590000000000000000000000000000000 -1 4 4 191 71 39 255
+d2read
+end
+case fill-wide-rect-edge-equal-positive-path-aliased
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2path 0 alt m 85070590000000000000000000000000000000 -1 4 -1 4 4 85070590000000000000000000000000000000 4 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-rect-edge-equal-positive-path-per
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0 0 1 0 0
+d2path 0 alt m 85070590000000000000000000000000000000 -1 4 -1 4 4 85070590000000000000000000000000000000 4 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-rect-edge-equal-negative-rect-aliased
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2fill -85070590000000000000000000000000000000 -1 4 4 191 71 39 255
+d2read
+end
+case fill-wide-rect-edge-equal-negative-rect-per
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0 0 1 0 0
+d2fill -85070590000000000000000000000000000000 -1 4 4 191 71 39 255
+d2read
+end
+case fill-wide-rect-edge-equal-negative-path-aliased
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2path 0 alt m -85070590000000000000000000000000000000 -1 4 -1 4 4 -85070590000000000000000000000000000000 4 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-rect-edge-equal-negative-path-per
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0 0 1 0 0
+d2path 0 alt m -85070590000000000000000000000000000000 -1 4 -1 4 4 -85070590000000000000000000000000000000 4 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-rect-edge-below-positive-rect-aliased
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2fill 85070590000000000000000000000000000000 -1 2 4 191 71 39 255
+d2read
+end
+case fill-wide-rect-edge-below-positive-rect-per
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0 0 1 0 0
+d2fill 85070590000000000000000000000000000000 -1 2 4 191 71 39 255
+d2read
+end
+case fill-wide-rect-edge-below-positive-path-aliased
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2path 0 alt m 85070590000000000000000000000000000000 -1 2 -1 2 4 85070590000000000000000000000000000000 4 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-rect-edge-below-positive-path-per
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0 0 1 0 0
+d2path 0 alt m 85070590000000000000000000000000000000 -1 2 -1 2 4 85070590000000000000000000000000000000 4 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-rect-edge-below-negative-rect-aliased
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2fill -85070590000000000000000000000000000000 -1 2 4 191 71 39 255
+d2read
+end
+case fill-wide-rect-edge-below-negative-rect-per
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0 0 1 0 0
+d2fill -85070590000000000000000000000000000000 -1 2 4 191 71 39 255
+d2read
+end
+case fill-wide-rect-edge-below-negative-path-aliased
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2path 0 alt m -85070590000000000000000000000000000000 -1 2 -1 2 4 -85070590000000000000000000000000000000 4 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-rect-edge-below-negative-path-per
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0 0 1 0 0
+d2path 0 alt m -85070590000000000000000000000000000000 -1 2 -1 2 4 -85070590000000000000000000000000000000 4 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-rect-edge-fractional-positive-rect-aliased
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2fill 85070590000000000000000000000000000000 -0.5 6.375 5.125 191 71 39 255
+d2read
+end
+case fill-wide-rect-edge-fractional-positive-rect-per
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0 0 1 0 0
+d2fill 85070590000000000000000000000000000000 -0.5 6.375 5.125 191 71 39 255
+d2read
+end
+case fill-wide-rect-edge-fractional-positive-path-aliased
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2path 0 alt m 85070590000000000000000000000000000000 -0.5 6.375 -0.5 6.375 5.125 85070590000000000000000000000000000000 5.125 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-rect-edge-fractional-positive-path-per
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0 0 1 0 0
+d2path 0 alt m 85070590000000000000000000000000000000 -0.5 6.375 -0.5 6.375 5.125 85070590000000000000000000000000000000 5.125 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-rect-edge-fractional-negative-rect-aliased
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2fill -85070590000000000000000000000000000000 -0.5 6.375 5.125 191 71 39 255
+d2read
+end
+case fill-wide-rect-edge-fractional-negative-rect-per
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0 0 1 0 0
+d2fill -85070590000000000000000000000000000000 -0.5 6.375 5.125 191 71 39 255
+d2read
+end
+case fill-wide-rect-edge-fractional-negative-path-aliased
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2path 0 alt m -85070590000000000000000000000000000000 -0.5 6.375 -0.5 6.375 5.125 -85070590000000000000000000000000000000 5.125 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-rect-edge-fractional-negative-path-per
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0 0 1 0 0
+d2path 0 alt m -85070590000000000000000000000000000000 -0.5 6.375 -0.5 6.375 5.125 -85070590000000000000000000000000000000 5.125 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-rect-edge-scaled-positive-rect-aliased
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 2 0.25 -0.25
+d2fill 85070590000000000000000000000000000000 -1 3.125 4 191 71 39 255
+d2read
+end
+case fill-wide-rect-edge-scaled-positive-rect-per
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0 0 2 0.25 -0.25
+d2fill 85070590000000000000000000000000000000 -1 3.125 4 191 71 39 255
+d2read
+end
+case fill-wide-rect-edge-scaled-positive-path-aliased
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 2 0.25 -0.25
+d2path 0 alt m 85070590000000000000000000000000000000 -1 3.125 -1 3.125 4 85070590000000000000000000000000000000 4 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-rect-edge-scaled-positive-path-per
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0 0 2 0.25 -0.25
+d2path 0 alt m 85070590000000000000000000000000000000 -1 3.125 -1 3.125 4 85070590000000000000000000000000000000 4 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-rect-edge-scaled-negative-rect-aliased
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 2 0.25 -0.25
+d2fill -85070590000000000000000000000000000000 -1 3.125 4 191 71 39 255
+d2read
+end
+case fill-wide-rect-edge-scaled-negative-rect-per
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0 0 2 0.25 -0.25
+d2fill -85070590000000000000000000000000000000 -1 3.125 4 191 71 39 255
+d2read
+end
+case fill-wide-rect-edge-scaled-negative-path-aliased
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 2 0.25 -0.25
+d2path 0 alt m -85070590000000000000000000000000000000 -1 3.125 -1 3.125 4 -85070590000000000000000000000000000000 4 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-rect-edge-scaled-negative-path-per
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0 0 2 0.25 -0.25
+d2path 0 alt m -85070590000000000000000000000000000000 -1 3.125 -1 3.125 4 -85070590000000000000000000000000000000 4 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-rect-edge-translated-positive-rect-aliased
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0.25 -0.25
+d2fill 85070590000000000000000000000000000000 -1 3.125 5.125 191 71 39 255
+d2read
+end
+case fill-wide-rect-edge-translated-positive-rect-per
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0 0 1 0.25 -0.25
+d2fill 85070590000000000000000000000000000000 -1 3.125 5.125 191 71 39 255
+d2read
+end
+case fill-wide-rect-edge-translated-positive-path-aliased
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0.25 -0.25
+d2path 0 alt m 85070590000000000000000000000000000000 -1 3.125 -1 3.125 5.125 85070590000000000000000000000000000000 5.125 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-rect-edge-translated-positive-path-per
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0 0 1 0.25 -0.25
+d2path 0 alt m 85070590000000000000000000000000000000 -1 3.125 -1 3.125 5.125 85070590000000000000000000000000000000 5.125 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-rect-edge-translated-negative-rect-aliased
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0.25 -0.25
+d2fill -85070590000000000000000000000000000000 -1 3.125 5.125 191 71 39 255
+d2read
+end
+case fill-wide-rect-edge-translated-negative-rect-per
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0 0 1 0.25 -0.25
+d2fill -85070590000000000000000000000000000000 -1 3.125 5.125 191 71 39 255
+d2read
+end
+case fill-wide-rect-edge-translated-negative-path-aliased
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0.25 -0.25
+d2path 0 alt m -85070590000000000000000000000000000000 -1 3.125 -1 3.125 5.125 -85070590000000000000000000000000000000 5.125 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-rect-edge-translated-negative-path-per
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0 0 1 0.25 -0.25
+d2path 0 alt m -85070590000000000000000000000000000000 -1 3.125 -1 3.125 5.125 -85070590000000000000000000000000000000 5.125 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-rect-edge-wide-positive-rect-aliased
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2fill 332307000000000000000000000000000000 0 1023.625 1024 191 71 39 255
+d2read
+end
+case fill-wide-rect-edge-wide-positive-rect-per
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0 0 1 0 0
+d2fill 332307000000000000000000000000000000 0 1023.625 1024 191 71 39 255
+d2read
+end
+case fill-wide-rect-edge-wide-positive-path-aliased
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2path 0 alt m 332307000000000000000000000000000000 0 1023.625 0 1023.625 1024 332307000000000000000000000000000000 1024 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-rect-edge-wide-positive-path-per
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0 0 1 0 0
+d2path 0 alt m 332307000000000000000000000000000000 0 1023.625 0 1023.625 1024 332307000000000000000000000000000000 1024 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-rect-edge-wide-negative-rect-aliased
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2fill -332307000000000000000000000000000000 0 1023.625 1024 191 71 39 255
+d2read
+end
+case fill-wide-rect-edge-wide-negative-rect-per
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0 0 1 0 0
+d2fill -332307000000000000000000000000000000 0 1023.625 1024 191 71 39 255
+d2read
+end
+case fill-wide-rect-edge-wide-negative-path-aliased
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2path 0 alt m -332307000000000000000000000000000000 0 1023.625 0 1023.625 1024 -332307000000000000000000000000000000 1024 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-rect-edge-wide-negative-path-per
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0 0 1 0 0
+d2path 0 alt m -332307000000000000000000000000000000 0 1023.625 0 1023.625 1024 -332307000000000000000000000000000000 1024 z
+d2fillg 0 191 71 39 255
+d2read
+end
 case nonfinite-fill-rect-0-nan-aliased
 d2target 6 6
 d2aa aliased
