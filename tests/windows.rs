@@ -125,7 +125,7 @@ fn models_match_windows() {
                                 let base = format!("radial-focal-reflection-{extend}-{side}");
                                 let left = pixels(&format!("{base}-left-{x}-{y}"), 4);
                                 let right = pixels(&format!("{base}-right-{x}-{y}"), 4);
-                                let same = left.iter().zip(right).all(|(l, r)| {
+                                let same = pairs::zip_eq(left, right).all(|(l, r)| {
                                     l.as_bytes().chunks_exact(8).eq(r.as_bytes().chunks_exact(8).rev())
                                 });
                                 count += usize::from(!same);
