@@ -1200,6 +1200,25 @@ d2read
 end");
         }
     }
+    // Compare the curve with the figure joining its four transformed endpoints
+    // before either figure enters the clipper.
+    for step in [0, 2, 6, 10, 13, 16] {
+        let dy = step as f32 / 16.0;
+        let top = (-1.5f32 - 0.23) + dy;
+        let bottom = (-1.5f32 + 0.23) + dy;
+        let curve = format!("d2ell 0 -0.2 -1.5 4e18 0.23\nd2xform 1 1 0 1 0.25 {dy}");
+        let chords = format!("d2path 0 alt m -4e18 -4e18 0.25 {top} 4e18 4e18 0.25 {bottom} z");
+        for (kind, geometry) in [("curve", curve), ("chords", chords)] {
+            writeln!(s, "case curve-diagonal-crossing-{step}-{kind}
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+{geometry}
+d2fillg 0 255 255 255 255
+d2read
+end");
+        }
+    }
     let infinite = "0xff800000 0xff800000 0x7f800000 0x7f800000";
     let maximum = "-3.4028235e38 -3.4028235e38 3.4028235e38 3.4028235e38";
     let identity = "1 0 0 1 0 0";
