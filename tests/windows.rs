@@ -185,6 +185,25 @@ fn models_match_windows() {
             if *s == "d2dlimits" {
                 let expected = case::parse_output(&g);
                 let actual = case::parse_output(&want);
+                let mixed_combine = |name: &str| {
+                    expected.cases.iter().find(|(n, _)| n == name).expect("missing mixed-axis Combine recording")
+                };
+                let pairs = expected.cases.iter().filter(|(name, _)| {
+                    name.starts_with("combine-centered-mixed-") && name.ends_with("-union")
+                });
+                assert_eq!(pairs.clone().count(), 12, "{s}-{arch}: same-ellipse Combine pairs");
+                for (union, output) in pairs {
+                    let base = union.strip_suffix("-union").unwrap();
+                    assert_eq!(output, &mixed_combine(&format!("{base}-intersect")).1, "{s}-{arch} {base}");
+                }
+                assert_eq!(mixed_combine("combine-open-centered-mixed-axes").1,
+                    mixed_combine("combine-open-centered-mixed-axes-intersect").1, "{s}-{arch}");
+                // Reversing the steep projection changes how many cubic spans survive.
+                for (direction, cubics) in [("rising", 10), ("falling", 9)] {
+                    let name = format!("combine-centered-mixed-open-steep-{direction}-union");
+                    let sink = mixed_combine(&name).1.iter().find(|line| line.starts_with("combine ")).unwrap();
+                    assert_eq!(sink.split_whitespace().filter(|&token| token == "C").count(), cubics, "{s}-{arch} {name}");
+                }
                 let layer_case = |name: &str| name.starts_with("layer-content-") || name.starts_with("layer-frame-");
                 assert_eq!(expected.cases.iter().filter(|(name, _)| layer_case(name)).count(),
                     16, "{s}-{arch}: layer bounds and frame recordings");
@@ -327,6 +346,7 @@ fn models_match_windows() {
                         || name.starts_with("combine-centered-cut-")
                         || name.starts_with("outline-centered-split-")
                         || name.starts_with("combine-centered-split-")
+                        || name.starts_with("combine-centered-mixed-modeled-")
                         || name == "outline-open-reversed-y"
                         || name == "outline-open-reversed-x"
                         || name == "outline-open-reversed-x-translated"
