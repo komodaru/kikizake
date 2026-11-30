@@ -274,8 +274,8 @@ fn models_match_windows() {
                     ("aliased-clear", [[0, 0]; 4]),
                     ("per-tie", [[0, 0], [1, 1], [3, 0], [0, 0]]),
                 ] {
-                    for (position, masks) in ["above", "entering", "inside", "below"].into_iter().zip(row_changes) {
-                        for (winding, mask) in ["forward", "reverse"].into_iter().zip(masks) {
+                    for (position, masks) in pairs::zip_eq(["above", "entering", "inside", "below"], row_changes) {
+                        for (winding, mask) in pairs::zip_eq(["forward", "reverse"], masks) {
                             let rows = anchor_pixels(band, position, winding);
                             assert_eq!(rows.len(), 8);
                             // Compare consecutive rows one column apart on the same diagonal.
