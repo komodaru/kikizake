@@ -187,6 +187,17 @@ pub struct Clip {
     pub b: i64,
 }
 
+/// Start column and length of a span limited to the horizontal clip interval.
+fn clipped_row_span(long: i64, short: i64, clip: Clip, reversed: bool) -> (i64, i64) {
+    if reversed {
+        let start = long.min(clip.r.wrapping_sub(1));
+        (start, start.wrapping_sub(short.max(clip.l.wrapping_sub(1))))
+    } else {
+        let start = long.max(clip.l);
+        (start, short.min(clip.r).wrapping_sub(start))
+    }
+}
+
 /// which walker drew a triangle
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Walker {
@@ -413,8 +424,7 @@ pub fn raster_as(v: [Vert; 3], clip: Clip, gouraud: bool, attrs: Attrs) -> Res<O
                     }
                     break;
                 }
-                let start = if parked { side } else { long.x };
-                let n = if reversed { start.wrapping_sub(xs.max(clip.l.wrapping_sub(1))) } else { xs.min(clip.r).wrapping_sub(start) };
+                let (start, n) = clipped_row_span(long.x, xs, clip, reversed);
                 let mut tmp = acc;
                 let mut done = 0i64;
                 while done < n {
@@ -605,6 +615,8 @@ mod proofs {
         kani::assume(x.abs() <= 1_073_741_824.0);
         let (column, _) = Edge::anchor(x).unwrap();
         assert!(raster_long(column).is_some() && raster_long(column - 1).is_some());
+        assert!(column.unsigned_abs() <= (1 << 30) + 1);
+        assert!((column - 1).unsigned_abs() <= (1 << 30) + 2);
     }
 
     #[kani::proof]
@@ -698,7 +710,65 @@ mod proofs {
     fn long_edge_slope_fits_its_fraction_accumulator() {
         let slope = f32::from_bits(kani::any());
         kani::assume(trunc(slope).and_then(raster_long).is_some());
-        assert!(Edge::new(0.0, slope, true).is_some());
+        let edge = Edge::new(0.0, slope, true).unwrap();
+        let fraction = i32::from_ne_bytes(edge.fstep.to_ne_bytes());
+        if fraction != 0 {
+            assert_eq!(edge.cstep - edge.istep, if fraction < 0 { -1 } else { 1 });
+        }
+    }
+
+    #[kani::proof]
+    fn advancing_edge_columns_stay_in_the_walk_range() {
+        let row = i64::from(kani::any::<u8>());
+        let x = kani::any::<i64>();
+        let istep = kani::any::<i64>();
+        let fraction = kani::any::<i32>();
+        let cstep = istep.wrapping_add(if fraction < 0 { -1 } else { 1 });
+
+        // Initial columns include the right-to-left bias. Each step of an
+        // advancing edge is bounded by the slope's integer part and one carry.
+        let max_step = (1i64 << 30) + 1;
+        let bound = (1i64 << 30) + 2 + row * max_step;
+        kani::assume(istep.unsigned_abs() <= 1 << 30 && x.unsigned_abs() <= bound as u64);
+        let mut edge = Edge {
+            x,
+            istep,
+            cstep,
+            err: kani::any::<u32>() & 0x7fff_ffff,
+            fstep: u32::from_ne_bytes(fraction.to_ne_bytes()),
+        };
+
+        // The carry implements a signed fixed-point step, preserving a
+        // 31-bit fractional accumulator after either direction of carry.
+        let fixed = |e: Edge| i128::from(e.x) * (1 << 31) + i128::from(e.err);
+        let old = fixed(edge);
+        edge.step();
+        assert!(edge.err < 1 << 31);
+        assert_eq!(fixed(edge), old + i128::from(istep) * (1 << 31) + i128::from(fraction));
+        assert!(edge.x.unsigned_abs() <= (bound + max_step) as u64);
+        assert!(edge.x.unsigned_abs() <= 1 << 40);
+    }
+
+    #[kani::proof]
+    fn clipped_triangle_chunks_stay_in_the_target() {
+        let long = kani::any::<i64>();
+        let short = kani::any::<i64>();
+        let column = 1 + i64::from(kani::any::<u8>());
+        let clip = super::Clip { l: 0, t: 0, r: column, b: 1 };
+        let reversed = kani::any::<bool>();
+        kani::assume(long.unsigned_abs() <= 1 << 40 && short.unsigned_abs() <= 1 << 40);
+        let (start, n) = super::clipped_row_span(long, short, clip, reversed);
+        if n > 0 {
+            let done = kani::any::<i64>();
+            kani::assume((0..n).contains(&done));
+            let limit = if kani::any() { 1 } else { 256 };
+            let len = n.wrapping_sub(done).min(limit);
+            let i = kani::any::<i64>();
+            kani::assume((0..len).contains(&i));
+            let dir = if reversed { -1i64 } else { 1 };
+            let x = start.wrapping_add(dir.wrapping_mul(done.wrapping_add(i)));
+            assert!((0..column).contains(&x));
+        }
     }
 
     #[kani::proof]
