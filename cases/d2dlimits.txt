@@ -1921,6 +1921,68 @@ d2path 0 alt m 4.0 1.0 6.0 1.0 6.0 6.0 4.0 6.0 z m -6.490341285236339e+32 1.5000
 d2fillg 0 191 71 39 255
 d2read
 end
+case fill-wide-rect-horizontal-clip-right-bottom
+d2target 12 11
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2path 0 alt m 2.0816831767101057e+20 1.4999998807907104 -524287.0 1.4999998807907104 -524287.0 7.5 2.0816831767101057e+20 7.5 z m 4.0 1.0 6.0 1.0 6.0 6.0 4.0 6.0 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-rect-horizontal-clip-both-top
+d2target 12 11
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2path 0 alt m -4.944672086811997e+23 5.500000476837158 524287.03125 5.500000476837158 524287.03125 6.5 -4.944672086811997e+23 6.5 z m 4.0 1.0 6.0 1.0 6.0 6.0 4.0 6.0 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-rect-horizontal-clip-scaled-right-top
+d2target 12 11
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 0.25 0 0 2 -0.125 0.25
+d2path 0 wind m 7770923990437.994 562245.8125 20.75 562245.8125 20.75 2.625 7770923990437.994 2.625 z m 16.5 0.375 24.5 0.375 24.5 2.875 16.5 2.875 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-rect-horizontal-clip-scaled-both-bottom
+d2target 12 11
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 4 0.5 0.5
+d2path 0 wind m -832638877696.5 0.6406249403953552 524286.53125 0.6406249403953552 524286.53125 1.5 -832638877696.5 1.5 z m 3.5 0.125 5.5 0.125 5.5 1.375 3.5 1.375 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-rect-horizontal-clip-scaled-left-bottom
+d2target 12 11
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 4 0.5 0.5
+d2path 0 wind m -189677010944.5 -0.2500000149011612 4.5625 -0.2500000149011612 4.5625 1.75 -189677010944.5 1.75 z m 3.5 0.125 5.5 0.125 5.5 1.375 3.5 1.375 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-rect-horizontal-clip-left-top
+d2target 12 11
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2path 0 alt m -29252362.45835208 8.500000953674316 524286.96875 8.500000953674316 524286.96875 2.5 -29252362.45835208 2.5 z m 4.0 1.0 6.0 1.0 6.0 6.0 4.0 6.0 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-rect-horizontal-clip-lower-band-both
+d2target 9 8
+d2clear 19 55 87 201
+d2aa aliased
+d2path 0 alt m -5.191168089332757e+32 6.500000476837158 524287.03125 6.500000476837158 524287.03125 655505.125 -5.191168089332757e+32 655505.125 z m 4 1 6 1 6 3 4 3 z
+d2fillg 0 191 71 39 255
+d2read
+end
 case combine-open-centered-mixed-axes
 d2ell 0 0 0 3 5
 d2xf 1 0 8796093022208 -4398046511104 4398046511104 -2199023255552.0 0 0
