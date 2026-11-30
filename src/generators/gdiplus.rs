@@ -736,6 +736,16 @@ pub fn gdiplusline() -> String {
     lineprobe(&mut s);
     fillprobe(&mut s);
     penprobe(&mut s);
+    for mode in [0, 4, 5] {
+        for cap in [0, 2, 3] {
+            writeln!(s, "case inset-draw-{mode}-{cap}
+gpbitmap 0 10 10 32bppARGB
+gppen 0 0xffff0000 2 align 1 dash 1 cap 0 0 {cap}
+gpshape 0 pen 0 - copy 0 {mode} 0 rect 1 1 7 7
+gpread 0 32bppARGB
+end");
+        }
+    }
     s
 }
 
