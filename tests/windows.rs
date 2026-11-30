@@ -322,6 +322,7 @@ fn models_match_windows() {
                         || name == "outline-ellipse-oblique-reversed-tie"
                         || name.starts_with("outline-tied-projection-")
                         || name.starts_with("outline-centered-whole-")
+                        || name.starts_with("outline-centered-cut-")
                         || name.starts_with("combine-centered-whole-")
                         || name == "outline-open-reversed-y"
                         || name == "outline-open-reversed-x"
