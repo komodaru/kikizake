@@ -9,7 +9,7 @@ use std::cmp::Ordering;
 use std::collections::HashMap;
 
 use super::d2d::{bounds_all, curve_points, flatten_t, shape, Fig, Geom, Seg};
-use super::d2dtess::{cuts, head_direction_order, head_order, output_coordinate, pair_point, snap_workspace, sweep, tail_direction_order, workspace_point, Line, Pt, Q, Workspace, I};
+use super::d2dtess::{cuts, head_direction_order, head_order, output_coordinate, pair_point, snap_workspace, sweep, tail_direction_order, workspace_coordinate, workspace_point, Line, Pt, Q, Workspace, I};
 use super::{Fail, Res};
 use crate::spec::{clause, hit, open};
 
@@ -62,7 +62,18 @@ struct Part {
     tb: f64,
 }
 
+// The scanner's coordinates and trim parameters are finite. Both signs of
+// zero identify the same point or parameter when matching shared spans.
+fn normalized_zero_bits(value: f64) -> u64 {
+    if value == 0.0 { 0 } else { value.to_bits() }
+}
+
 impl Part {
+    fn spans_eighths(self, first: u8, last: u8) -> bool {
+        (normalized_zero_bits(self.ta), normalized_zero_bits(self.tb))
+            == ((f64::from(first) * 0.125).to_bits(), (f64::from(last) * 0.125).to_bits())
+    }
+
     fn emitted_step(self, count: usize, reverse: bool) -> usize {
         if reverse { count.saturating_sub(1).saturating_sub(self.step) } else { self.step }
     }
@@ -71,9 +82,9 @@ impl Part {
         if self.curve != next.curve {
             return None;
         }
-        if reverse && self.ta == next.tb {
+        if reverse && normalized_zero_bits(self.ta) == normalized_zero_bits(next.tb) {
             Some(Self { ta: next.ta, ..self })
-        } else if !reverse && self.tb == next.ta {
+        } else if !reverse && normalized_zero_bits(self.tb) == normalized_zero_bits(next.ta) {
             Some(Self { tb: next.tb, ..self })
         } else {
             None
@@ -212,12 +223,15 @@ fn reversed_ellipse_groups(first: HollowEnd, edges: &[HollowEdge], joins: &[[Opt
     if !(2..=4).contains(&count) && !six_steps_x {
         return None;
     }
+    let steps_in_sweep = count.checked_mul(2)?;
+    let last_step = count.checked_sub(1)?;
+    let last_in_sweep = steps_in_sweep.checked_sub(1)?;
     let mut pattern = [0; 12];
     let mut y_steps = [0_i8; 8];
     let mut at = first;
     let mut previous: Option<Part> = None;
     let (mut arc, mut reversed) = (first_curve, false);
-    for (i, change) in pattern[..2 * count].iter_mut().enumerate() {
+    for (i, change) in pattern.get_mut(..steps_in_sweep)?.iter_mut().enumerate() {
         let edge = edges.get(at.edge)?;
         let (part, forward) = edge.part?;
         let rev = at.tail == forward;
@@ -230,7 +244,7 @@ fn reversed_ellipse_groups(first: HollowEnd, edges: &[HollowEdge], joins: &[[Opt
                 return None;
             }
         }
-        let step = i % count;
+        let step = i.checked_rem(count)?;
         let expected_reverse = if reversed_y_scale.is_some() { i < count } else { reversed };
         if !edge.shared_curve || rev != expected_reverse || part.curve != arc || *steps.get(arc)? != count
             || part.emitted_step(count, rev) != step
@@ -241,15 +255,14 @@ fn reversed_ellipse_groups(first: HollowEnd, edges: &[HollowEdge], joins: &[[Opt
             // The measured six-step arcs use different eighth-interval cuts
             // at their stationary and nonstationary ends.
             let bounds = if i < count { [8, 7, 6, 5, 4, 2, 0] } else { [8, 6, 4, 3, 2, 1, 0] };
-            if !rev || part.ta * 8.0 != f64::from(bounds[step + 1])
-                || part.tb * 8.0 != f64::from(bounds[step])
-            {
+            let &[last, first] = bounds.get(step..)?.first_chunk::<2>()?;
+            if !rev || !part.spans_eighths(first, last) {
                 return None;
             }
         }
-        if step == 0 && (if rev { part.tb != 1.0 } else { part.ta != 0.0 })
+        if step == 0 && (if rev { normalized_zero_bits(part.tb) != 1.0_f64.to_bits() } else { part.ta != 0.0 })
             || step > 0 && previous?.then(part, rev).is_none()
-            || step == count - 1 && (if rev { part.ta != 0.0 } else { part.tb != 1.0 })
+            || step == last_step && (if rev { part.ta != 0.0 } else { normalized_zero_bits(part.tb) != 1.0_f64.to_bits() })
         {
             return None;
         }
@@ -274,14 +287,14 @@ fn reversed_ellipse_groups(first: HollowEnd, edges: &[HollowEdge], joins: &[[Opt
                 Ordering::Greater => b'+',
             };
         }
-        match (i == 2 * count - 1, joins.get(end.edge)?[end.index()]) {
+        match (i == last_in_sweep, joins.get(end.edge)?[end.index()]) {
             (true, None) => break,
             (false, Some(next)) => at = next,
             _ => return None,
         }
     }
     if reversed_y_scale.is_some() {
-        return match &y_steps[..2 * count] {
+        return match y_steps.get(..steps_in_sweep)? {
             [-1, -1, -1, 0] => Some(&[1, 1, 2]),
             [-1, -1, 0, -1] | [-1, 0, -1, -1] | [-1, 0, -1, 0] => Some(&[2, 2]),
             [-1, 0, 0, 0] | [1, 0, 0, 0] => Some(&[2, 1, 1]),
@@ -338,7 +351,7 @@ fn reversed_ellipse_groups(first: HollowEnd, edges: &[HollowEdge], joins: &[[Opt
             _ => None,
         };
     }
-    match (reversed, &pattern[..2 * count]) {
+    match (reversed, pattern.get(..steps_in_sweep)?) {
         (false, b"---0" | b"--00") => Some(&[1, 1, 1, 1]),
         (false, b"--0-") => Some(&[2, 1, 1]),
         (false, b"-0--" | b"-0-0" | b"-000") => Some(&[1, 1, 2]),
@@ -501,7 +514,7 @@ fn hollow_figures(edges: &[HollowEdge], curves: &[[[f64; 2]; 4]], steps: &[usize
             .and_then(|p| match p.axis {
                 ProjectionAxis::ReverseX => reversed_ellipse_groups(first, edges, &joins, steps, None),
                 ProjectionAxis::ReverseY => reversed_ellipse_groups(first, edges, &joins, steps, Some(grid_scale?)),
-                _ => None,
+                ProjectionAxis::ForwardX | ProjectionAxis::ForwardY => None,
             });
         let mut group_lengths = grouping.unwrap_or(&[]).iter().copied();
         let start = point(first)?;
@@ -640,6 +653,9 @@ fn shared_outline_cubic(curve: [[f64; 2]; 4], part: Part, reverse: bool, end: (f
                         (count, step, grouping): (usize, usize, Option<&[u8]>),
                         restore: &impl Fn((f64, f64)) -> (f64, f64)) -> Res<Seg> {
     let reversed_group = grouping.is_some();
+    let [Some(y0), Some(y1), Some(y2), Some(y3)] = curve.map(|[_, y]| workspace_coordinate(y)) else {
+        return Err(bad());
+    };
     let controls = |flip: bool| {
         let (b, p) = orient_cubic(curve, part, flip);
         let b = trim_part(b, p);
@@ -669,7 +685,7 @@ fn shared_outline_cubic(curve: [[f64; 2]; 4], part: Part, reverse: bool, end: (f
         let mut crosses_zero_at_midpoint = false;
         let mut tied_midpoint = false;
         let mut nearer_x_midpoint = false;
-        let mut x_midpoints = 0;
+        let mut x_midpoints = 0_usize;
         for (i, (a, b)) in chosen.into_iter().flatten().zip(other.into_iter().flatten()).enumerate() {
             if output_coordinate(a).to_bits() != output_coordinate(b).to_bits()
                 && (halfway(a) || projection.check_opposite_midpoint && halfway(b))
@@ -680,8 +696,9 @@ fn shared_outline_cubic(curve: [[f64; 2]; 4], part: Part, reverse: bool, end: (f
                 crosses_zero_at_midpoint |= (either_trim || halfway(backward[i / 2][axis]))
                     && curve.iter().any(|p| p[axis] < 0.0) && curve.iter().any(|p| p[axis] > 0.0);
                 tied_midpoint = true;
-                x_midpoints += usize::from(axis == 0);
-                nearer_x_midpoint |= axis == 0 && forward[i / 2][0].abs() < forward[1 - i / 2][0].abs();
+                x_midpoints = x_midpoints.saturating_add(usize::from(axis == 0));
+                let [first, second] = forward.map(|[x, _]| x.abs());
+                nearer_x_midpoint |= axis == 0 && if i < 2 { first < second } else { second < first };
                 result = backward;
             }
         }
@@ -694,61 +711,60 @@ fn shared_outline_cubic(curve: [[f64; 2]; 4], part: Part, reverse: bool, end: (f
         // A forward fragment spanning the middle of the original Reverse Y
         // cubic keeps the backward trim at these mixed-sign or same-row ties.
         let keep_backward = reverse_y_group && !reverse && part.ta < 0.5 && part.tb > 0.5
-            && (crosses_zero_at_midpoint || curve[0][1] == curve[1][1]);
+            && (crosses_zero_at_midpoint || y0 == y1);
         // Other measured ties use the backward trim at the first subdivision
         // of each four-step group and the forward trim at the other steps.
         // For a reversed X fragment around the original midpoint, a change of
         // source row also enables cadence for the X control nearer zero.
         let reverse_x_crosses_row = reversed_group && reverse
             && matches!(projection.axis, ProjectionAxis::ReverseX)
-            && part.ta < 0.5 && part.tb > 0.5 && curve[0][1] != curve[1][1];
+            && part.ta < 0.5 && part.tb > 0.5 && y0 != y1;
         let round_by_step = crosses_zero_at_midpoint
             || reverse_y_group && tied_midpoint || reverse_x_crosses_row && nearer_x_midpoint;
         // A backward fragment in the second half of a stationary reverse-X
         // arc keeps the backward trim when both X controls reach midpoints.
         let stationary_reverse_x = reversed_group && reverse && part.ta >= 0.5 && x_midpoints == 2
             && matches!(projection.axis, ProjectionAxis::ReverseX)
-            && curve.iter().all(|p| p[1] == curve[0][1]);
+            && y0 == y1 && y1 == y2 && y2 == y3;
         let six_steps_x = reversed_group && count == 6 && matches!(projection.axis, ProjectionAxis::ReverseX);
         if six_steps_x {
             // For the measured six-step arcs, the trim direction follows the
             // subdivision and the snapped rows, where the emitted controls differ.
-            let flat_end = curve[0] == curve[1];
+            let flat_end = y0 == y1 && normalized_zero_bits(curve[0][0]) == normalized_zero_bits(curve[1][0]);
             let bits = |control: [f64; 2]| control.map(|v| output_coordinate(v).to_bits());
             let first_x_only = bits(forward[0])[1] == bits(backward[0])[1]
                 && bits(forward[1]) == bits(backward[1]);
-            let [y0, y1, y2, y3] = curve.map(|p| p[1]);
             let use_forward = match (flat_end, step) {
-                (true, 1) if part.ta == 0.5 && part.tb == 0.75
+                (true, 1) if part.spans_eighths(4, 6)
                     && bits(forward[0]) == bits(backward[0])
                     && bits(forward[1])[1] == bits(backward[1])[1]
-                    && matches!((y1 - y2, y2 - y3, grouping),
-                        (0.0, 0.0, Some([2, 1, 3, 1, ..]))
-                        | (0.0, 1.0, Some([1, 3, 1, 1, ..]))
-                        | (1.0, 1.0, Some([2, 3, 1, 1, ..]))) => Some(false),
-                (true, 1) => Some(part.ta >= 0.5 || curve[1][1] - curve[2][1] > 1.0),
-                (true, 2) => Some(curve[3][1] < 0.0 || curve[2][1] != curve[3][1]),
-                (false, 2) if part.ta == 0.625 => Some(curve[0][1] == curve[1][1]),
-                (false, 3) => Some(curve[0][1] != curve[1][1]),
+                    && matches!((y1.saturating_sub(y2), y2.saturating_sub(y3), grouping),
+                        (0, 0, Some([2, 1, 3, 1, ..]))
+                        | (0, 1, Some([1, 3, 1, 1, ..]))
+                        | (1, 1, Some([2, 3, 1, 1, ..]))) => Some(false),
+                (true, 1) => Some(part.ta >= 0.5 || y1.saturating_sub(y2) > 1),
+                (true, 2) => Some(y3 < 0 || y2 != y3),
+                (false, 2) if normalized_zero_bits(part.ta) == 0.625_f64.to_bits() => Some(y0 == y1),
+                (false, 3) => Some(y0 != y1),
                 // On this single eighth-interval cut, an isolated tie in
                 // the second control's X coordinate keeps the backward trim.
-                (true, 3) if part.ta == 0.25 && part.tb == 0.375
+                (true, 3) if part.spans_eighths(2, 3)
                     && bits(forward[0]) == bits(backward[0])
                     && bits(forward[1])[1] == bits(backward[1])[1] => Some(false),
                 // Reversing this quarter-interval cut preserves the negative
                 // residual when the first control's Y cancels in the forward trim.
-                (false, 4) if part.ta == 0.25 && part.tb == 0.5
+                (false, 4) if part.spans_eighths(2, 4)
                     && forward[0][1] == 0.0 && backward[0][1] < 0.0
                     && bits(forward[0])[0] == bits(backward[0])[0]
                     && bits(forward[1]) == bits(backward[1]) => Some(false),
                 // When only the first X control differs, use the snapped
                 // rows and the start of the grouped sweep to choose the trim.
-                (true, 3) if first_x_only && part.tb == 0.375 => {
-                    if y2 > y3 && (part.ta == 0.25 || part.ta == 0.125) {
+                (true, 3) if first_x_only && normalized_zero_bits(part.tb) == 0.375_f64.to_bits() => {
+                    if y2 > y3 && (part.spans_eighths(2, 3) || part.spans_eighths(1, 3)) {
                         Some(false)
-                    } else if part.ta == 0.25 && y2 == y3 && y1 > y2 {
-                        Some(y3 >= 0.0)
-                    } else if part.ta == 0.25 && y0 == y3 {
+                    } else if part.spans_eighths(2, 3) && y2 == y3 && y1 > y2 {
+                        Some(y3 >= 0)
+                    } else if part.spans_eighths(2, 3) && y0 == y3 {
                         match grouping {
                             Some([2, 1, 2, 1, ..]) => Some(true),
                             Some([2, 1, 3, ..]) => Some(false),
@@ -758,11 +774,11 @@ fn shared_outline_cubic(curve: [[f64; 2]; 4], part: Part, reverse: bool, end: (f
                         None
                     }
                 }
-                (false, 4) if first_x_only && part.ta == 0.25 && part.tb == 0.5 && y2 == y3 => {
-                    match (y0 - y1, y1 - y2) {
-                        (1.0..=3.0, 1.0) => Some(false),
-                        (0.0, 1.0) | (1.0..=2.0, 2.0) => Some(true),
-                        (1.0, 0.0) => match grouping {
+                (false, 4) if first_x_only && part.spans_eighths(2, 4) && y2 == y3 => {
+                    match (y0.saturating_sub(y1), y1.saturating_sub(y2)) {
+                        (1..=3, 1) => Some(false),
+                        (0, 1) | (1..=2, 2) => Some(true),
+                        (1, 0) => match grouping {
                             Some([1, 3, ..]) => Some(true),
                             Some([2, 2, ..]) => Some(false),
                             _ => None,
@@ -770,22 +786,22 @@ fn shared_outline_cubic(curve: [[f64; 2]; 4], part: Part, reverse: bool, end: (f
                         _ => None,
                     }
                 }
-                (true, 4) if part.ta == 0.125 && part.tb == 0.25
+                (true, 4) if part.spans_eighths(1, 2)
                     && bits(forward[0])[1] == bits(backward[0])[1]
                     && bits(forward[1])[1] == bits(backward[1])[1] =>
                 {
                     // Here either or both X controls can reach a midpoint.
                     // They use the same trim direction, decided by the rows
                     // and, for equal terminal rows, the earlier groups.
-                    match (y1 - y2, y2 - y3) {
-                        (2.0, 1.0..=4.0) => Some(false),
-                        (1.0, 1.0..=3.0) | (0.0, 1.0) => Some(true),
-                        (0.0, 0.0) => match grouping {
+                    match (y1.saturating_sub(y2), y2.saturating_sub(y3)) {
+                        (2, 1..=4) => Some(false),
+                        (1, 1..=3) | (0, 1) => Some(true),
+                        (0, 0) => match grouping {
                             Some([2, 1, 2, 1, ..]) => Some(false),
                             Some([2, 1, 3, ..]) => Some(true),
                             _ => None,
                         },
-                        (1.0, 0.0) => match grouping {
+                        (1, 0) => match grouping {
                             Some([1, 1, 3, 1, 1, ..] | [1, 2, 2, 1, ..] | [1, 2, 3, 3, ..]) => Some(false),
                             Some([1, 1, 3, 1, 2, ..] | [2, 2, 1, 1, ..] | [3, 3, 1, 1, ..]) => Some(true),
                             _ => None,
@@ -802,13 +818,13 @@ fn shared_outline_cubic(curve: [[f64; 2]; 4], part: Part, reverse: bool, end: (f
                 None if forward.map(bits) == backward.map(bits) => forward,
                 None => return Err(bad()),
             };
-            if !flat_end && step == 2 && part.ta == 0.25 && part.tb == 0.75 {
+            if !flat_end && step == 2 && part.spans_eighths(2, 6) {
                 if bits(forward[1]) != bits(backward[1]) {
                     return Err(bad());
                 }
                 result[0][0] = forward[0][0];
             }
-            if !flat_end && step == 1 && part.ta == 0.625 {
+            if !flat_end && step == 1 && normalized_zero_bits(part.ta) == 0.625_f64.to_bits() {
                 result[0][1] = forward[0][1];
             }
         } else if round_by_step && step % 4 != 0 && !keep_backward && !stationary_reverse_x {
@@ -953,7 +969,7 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Opt
             }
             // Filled paths close implicitly. An open hollow path keeps its two ends.
             let mut close = None;
-            let repeats_start = fp.len() > 1 && fp[0].0 == fp[fp.len() - 1].0;
+            let repeats_start = fp.len() > 1 && fp.first().map(|p| p.0) == fp.last().map(|p| p.0);
             if repeats_start {
                 close = fp.pop().and_then(|l| l.1);
             }
@@ -966,9 +982,9 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Opt
                 continue;
             }
             let closed = !hollow || f.closed || repeats_start;
-            for i in 0..n - usize::from(!closed) {
-                let (p, q) = (fp[i].0, fp[(i + 1) % n].0);
-                let part = if i + 1 < n { fp[i + 1].1 } else { close };
+            let closing = fp.first().filter(|_| closed).map(|&(p, _)| (p, close));
+            let next = fp.iter().skip(1).copied().chain(closing);
+            for (&(p, _), (q, part)) in fp.iter().zip(next) {
                 let fwd = sweep(Q::int(p), Q::int(q)) == Ordering::Less;
                 let (s, e, dir) = if fwd { (p, q, 1) } else { (q, p, -1) };
                 lines.push(Line { s, e, dir: if hollow { 0 } else { dir }, tag });
@@ -1237,7 +1253,9 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Opt
                                     // round its controls differently at an f32 midpoint.
                                     let (a, from) = orient_cubic(*curves.get(previous.curve).ok_or_else(bad)?, previous, !previous_forward);
                                     let (b, to) = orient_cubic(*curves.get(part.curve).ok_or_else(bad)?, part, !forward);
-                                    if a != b || from.ta != to.ta || from.tb != to.tb {
+                                    if a.map(|p| p.map(normalized_zero_bits)) != b.map(|p| p.map(normalized_zero_bits))
+                                        || normalized_zero_bits(from.ta) != normalized_zero_bits(to.ta)
+                                        || normalized_zero_bits(from.tb) != normalized_zero_bits(to.tb) {
                                         return Err(bad());
                                     }
                                 }

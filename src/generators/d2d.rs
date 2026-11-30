@@ -1011,6 +1011,11 @@ fn probes(s: &mut String, r: &mut XorShift32) {
     writeln!(s, "case strknan-0\nd2target 16 12\nd2path 0 alt m 2 2 12 4 4 10 z\nd2drawg 0 NaN 255 255 255 255\nd2read\nend");
 }
 
+fn binary_magnitude(exponent: i8) -> f32 {
+    let biased = i16::from(exponent).saturating_add(127);
+    f32::from_bits(u32::try_from(biased).unwrap_or_default() << 23)
+}
+
 /// Focused native measurements for render-target and geometry boundary contracts.
 pub fn d2dlimits() -> String {
     let mut s = String::from("# kikizake suite d2dlimits: Direct2D render-target boundary cases.\n");
@@ -1368,7 +1373,8 @@ end");
     for (name, value) in [("nan", "NaN"), ("positive-inf", "inf"), ("negative-inf", "-inf")] {
         for (side, index) in [("left", 0), ("top", 1), ("right", 2), ("bottom", 3)] {
             let mut rect = ["-1", "-1", "4", "4"];
-            rect[index] = value;
+            let Some(side_value) = rect.get_mut(index) else { continue };
+            *side_value = value;
             let rect = rect.join(" ");
             for (paint, draw) in [
                 ("solid", format!("d2fill {rect} 191 71 39 255")),
@@ -1402,7 +1408,7 @@ end");
         ("translated", 126, -1.0, 3.125, 5.125, "1 0 0 1 0.25 -0.25"),
         ("wide", 118, 0.0, 1023.625, 1024.0, "1 0 0 1 0 0"),
     ] {
-        let magnitude = f32::from_bits((127 + exponent) << 23);
+        let magnitude = binary_magnitude(exponent);
         for (direction, far) in [("positive", magnitude), ("negative", -magnitude)] {
             for (shape, draw) in [
                 ("rect", format!("d2fill {far} {top} {near} {bottom} 191 71 39 255")),
@@ -1455,7 +1461,7 @@ end");
         ("both", 127, 2.0, 4.0, 7.0),
         ("both-fractional", 127, 3.125, 2.125, 6.0),
     ] {
-        let magnitude = f32::from_bits((127 + exponent) << 23);
+        let magnitude = binary_magnitude(exponent);
         for (direction, far) in [("positive", magnitude), ("negative", -magnitude)] {
             let companion = "m 0 0 8 0 8 7 0 7 z";
             for (shape, draw) in [
@@ -1492,24 +1498,23 @@ end");
             }
         }
     };
-    let pow2 = |exponent: u32| f32::from_bits((127 + exponent) << 23);
     for (layout, magnitude, top, near, bottom, matrix) in [
-        ("guard-sample-row", pow2(124), 2.0625, 2.625, 3.0, "1 0 0 1 0 0"),
-        ("guard-pixel-center", pow2(124), 0.5, 5.625, 5.6875, "1 0 0 1 0 0"),
-        ("guard-translated", pow2(125), 2.3125, 2.625, 3.75, "1 0 0 1 0.25 0"),
-        ("guard-scaled", pow2(123), 2.9375, 4.4375, 6.625, "1 0 0 0.5 0 0"),
-        ("guard-outside", pow2(124), 6.9375, 11.625, 11.3125, "1 0 0 1 0 0"),
-        ("left-zero", pow2(126), -1.0, 0.0, 4.0, "1 0 0 1 0 0"),
-        ("left-bottom", pow2(126), 1.25, -2.0, 7.75, "1 0 0 1 0 0"),
-        ("left-scaled", pow2(124), 2.5, -0.875, 8.375, "1 0 0 2 -0.25 0"),
-        ("left-both", pow2(127), 3.125, 0.0, 6.0, "1 0 0 1 0 0"),
+        ("guard-sample-row", binary_magnitude(124), 2.0625, 2.625, 3.0, "1 0 0 1 0 0"),
+        ("guard-pixel-center", binary_magnitude(124), 0.5, 5.625, 5.6875, "1 0 0 1 0 0"),
+        ("guard-translated", binary_magnitude(125), 2.3125, 2.625, 3.75, "1 0 0 1 0.25 0"),
+        ("guard-scaled", binary_magnitude(123), 2.9375, 4.4375, 6.625, "1 0 0 0.5 0 0"),
+        ("guard-outside", binary_magnitude(124), 6.9375, 11.625, 11.3125, "1 0 0 1 0 0"),
+        ("left-zero", binary_magnitude(126), -1.0, 0.0, 4.0, "1 0 0 1 0 0"),
+        ("left-bottom", binary_magnitude(126), 1.25, -2.0, 7.75, "1 0 0 1 0 0"),
+        ("left-scaled", binary_magnitude(124), 2.5, -0.875, 8.375, "1 0 0 2 -0.25 0"),
+        ("left-both", binary_magnitude(127), 3.125, 0.0, 6.0, "1 0 0 1 0 0"),
         ("height-over-half", f32::from_bits(0x77ff_ff81), 2.0, 32767.875, 32768.25, "1 0 0 1 0 0"),
         ("height-deep-top", f32::from_bits(0x77ae_c33f), -65536.0, 47999.0, 48000.0, "1 0 0 1 0 0"),
-        ("height-far-edge", pow2(112), -65536.0, 65536.5, 65536.0, "1 0 0 1 0 0"),
+        ("height-far-edge", binary_magnitude(112), -65536.0, 65536.5, 65536.0, "1 0 0 1 0 0"),
         ("height-full-guard", f32::from_bits(0x7780_0080), -0.25, 65535.625, 65536.0, "1 0 0 1 0 0"),
         ("tall-just-outside", f32::from_bits(0x777f_ff81), 0.0, 65527.5, 65536.5, "1 0 0 1 0 0"),
         ("tall-deep-top", f32::from_bits(0x772a_ab2b), -65539.375, 7.5, 98304.0, "1 0 0 1 0 0"),
-        ("tall-positive-top", pow2(111), 0.3125, 131096.6875, 131072.0, "1 0 0 1 0 0"),
+        ("tall-positive-top", binary_magnitude(111), 0.3125, 131096.6875, 131072.0, "1 0 0 1 0 0"),
         ("tall-four-guard", f32::from_bits(0x7680_0080), -1.0, 0.0, 262144.0, "1 0 0 1 0 0"),
     ] {
         for (direction, far) in [("positive", magnitude), ("negative", -magnitude)] {
@@ -1525,7 +1530,7 @@ end");
         ("sample-row", 125, 0.4375, 2.625, 3.0625, "1 0 0 1 0 0"),
         ("translated", 124, 2.75, 15.0, 3.25, "1 0 0 1 0.25 -0.5"),
     ] {
-        let magnitude = f32::from_bits((127 + exponent) << 23);
+        let magnitude = binary_magnitude(exponent);
         for (direction, far) in [("positive", magnitude), ("negative", -magnitude)] {
             for (edge, wide) in [
                 ("down", format!("m {far} {top} {near} {top} {near} {bottom} {far} {bottom} z")),
@@ -1609,7 +1614,8 @@ end");
         ] {
             for i in 0..fields.len() {
                 let mut values = fields.to_vec();
-                values[i] = bad;
+                let Some(field) = values.get_mut(i) else { continue };
+                *field = bad;
                 geometry_number(&format!("{shape}-{name}-{i}"), &format!("d2{shape} 0 {}", values.join(" ")));
             }
         }
@@ -1625,7 +1631,8 @@ end");
         }
         for i in 0..6 {
             let mut matrix = ["1", "0", "0", "1", "0", "0"];
-            matrix[i] = bad;
+            let Some(term) = matrix.get_mut(i) else { continue };
+            *term = bad;
             let xf = format!("d2xf 0 0 {}", matrix.join(" "));
             geometry_number(&format!("xf-path-{name}-{i}"), &format!("d2path 0 alt {good}\n{xf}"));
             geometry_number(&format!("xf-ell-{name}-{i}"), &format!("d2ell 0 3 3 2 1\n{xf}"));
@@ -1709,7 +1716,8 @@ end");
     for (name, bad) in nonfinite {
         for i in 0..6 {
             let mut matrix = ["1", "0", "0", "1", "0", "0"];
-            matrix[i] = bad;
+            let Some(term) = matrix.get_mut(i) else { continue };
+            *term = bad;
             let matrix = matrix.join(" ");
             for (shape, geometry) in [
                 ("ellipse", "d2ell 0 3 3 2 2"),
@@ -1754,8 +1762,8 @@ end");
     }
     // Compare the curve with the figure joining its four transformed endpoints
     // before either figure enters the clipper.
-    for step in [0, 2, 6, 10, 13, 16] {
-        let dy = step as f32 / 16.0;
+    for step in [0_i16, 2, 6, 10, 13, 16] {
+        let dy = f32::from(step) / 16.0;
         let top = (-1.5f32 - 0.23) + dy;
         let bottom = (-1.5f32 + 0.23) + dy;
         let curve = format!("d2ell 0 -0.2 -1.5 4e18 0.23\nd2xform 1 1 0 1 0.25 {dy}");
@@ -1774,14 +1782,14 @@ end");
     // Reflect the source ellipse across its center to reverse the cubic winding
     // while retaining the same transformed contour.
     for (name, radius, x_scale, x_shift, step) in [
-        ("rise-zero", "4e18", 1, "0.25", 0),
+        ("rise-zero", "4e18", 1, "0.25", 0_i16),
         ("rise-half", "4e18", 1, "0.25", 8),
         ("rise-seven-eighths", "4e18", 1, "0.25", 14),
         ("rise-one", "4e18", 1, "0.25", 16),
         ("fall-wide", "1e19", -1, "7.75", 0),
     ] {
-        for (winding, y_scale, y_shift) in [("forward", 1, 0), ("reverse", -1, -3)] {
-            let dy = step as f32 / 16.0 + y_shift as f32;
+        for (winding, y_scale, y_shift) in [("forward", 1, 0_i16), ("reverse", -1, -3)] {
+            let dy = f32::from(step) / 16.0 + f32::from(y_shift);
             let geometry = format!("d2ell 0 -0.2 -1.5 {radius} 0.23\nd2xf 1 0 {x_scale} 1 0 {y_scale} {x_shift} {dy}");
             writeln!(s, "case curve-diagonal-winding-{name}-{winding}-sink
 {geometry}
@@ -3021,7 +3029,7 @@ end");
         for ext in ["clamp", "wrap", "mirror"] {
             for (axis, x, y) in [
                 ("identity", 0, 0),
-                ("shift-x", 1024, 0),
+                ("shift-x", 1024_i32, 0_i32),
                 ("shift-y", 0, 1024),
                 ("shift-xy", 65536, 65536),
                 ("large-x", 16777216, 0),
@@ -3033,7 +3041,8 @@ d2clear 19 55 87 201
 d2xform 1 0 0 1 {} {}
 d2grad {} {} {} {} rad 10 {ext} 2.625 3.375 {focus} 3.25 1.625 {stops} 0.91 1 0 0 1 {x} {y}
 d2read
-end", -x, -y, x - 64, y - 64, x + 64, y + 64);
+end", x.saturating_neg(), y.saturating_neg(),
+                    x.saturating_sub(64), y.saturating_sub(64), x.saturating_add(64), y.saturating_add(64));
             }
         }
     }
@@ -3117,8 +3126,7 @@ end");
             }
         }
     }
-    let scale = |exponent: u32| f32::from_bits((exponent + 127) << 23);
-    let (large, below, at, wide) = (scale(110), scale(118), scale(119), scale(120));
+    let (large, below, at, wide) = (binary_magnitude(110), binary_magnitude(118), binary_magnitude(119), binary_magnitude(120));
     let shear = "1 0.375 0.5 1 0 0";
     for (name, center, focus, radii, brush) in [
         ("zero-radius", [0.5, 0.5], [0.0, 0.0], [0.0, 1.0], identity),
@@ -3155,7 +3163,7 @@ end");
             &[("identity", identity), ("rotation", rotation), ("shear", shear), ("double", double)][..]),
     ] {
         for &exponent in exponents {
-            let magnitude = f32::from_bits(((127 + exponent) as u32) << 23);
+            let magnitude = binary_magnitude(exponent);
             let (sx, sy, ey) = if start_centered { (0.5, 0.5, 0.5) } else { (-magnitude, -magnitude, magnitude) };
             for (transform, matrix) in transforms {
                 for ext in ["clamp", "wrap", "mirror"] {
@@ -3194,7 +3202,7 @@ end");
         }
     }
     for exponent in [-76, -75, -25] {
-        let magnitude = f32::from_bits(((127 + exponent) as u32) << 23);
+        let magnitude = binary_magnitude(exponent);
         for (transform, matrix) in [
             ("identity", identity), ("translate-x", "1 0 0 1 4 0"),
             ("flip-y-offset", "-1 0 0 1 0 4"), ("turn-x-offset", "0 1 -1 0 4 0"),
@@ -3214,7 +3222,7 @@ end");
         }
     }
     for exponent in [125, 126, 127] {
-        let radius = f32::from_bits((127 + exponent) << 23);
+        let radius = binary_magnitude(exponent);
         for (transform, matrix) in [
             ("identity", identity), ("double", "2 0 0 2 0 0"), ("turn", "0 2 -4 0 0 0"),
         ] {
@@ -3234,7 +3242,8 @@ end");
     for (name, value) in [("nan", "NaN"), ("positive-inf", "inf"), ("negative-inf", "-inf")] {
         for (side, index) in [("left", 0), ("top", 1), ("right", 2), ("bottom", 3)] {
             let mut rect = ["-1", "-1", "4", "4"];
-            rect[index] = value;
+            let Some(side_value) = rect.get_mut(index) else { continue };
+            *side_value = value;
             let rect = rect.join(" ");
             for (brush, points) in [("lin", "0 0 4 2"), ("rad", "2 2 0.5 0 3 2")] {
                 for aa in ["aliased", "per"] {
