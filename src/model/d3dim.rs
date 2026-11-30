@@ -187,14 +187,18 @@ pub struct Clip {
     pub b: i64,
 }
 
+fn row_span_len(start: i64, end: i64, reversed: bool) -> i64 {
+    if reversed { start.wrapping_sub(end) } else { end.wrapping_sub(start) }
+}
+
 /// Start column and length of a span limited to the horizontal clip interval.
 fn clipped_row_span(long: i64, short: i64, clip: Clip, reversed: bool) -> (i64, i64) {
     if reversed {
         let start = long.min(clip.r.wrapping_sub(1));
-        (start, start.wrapping_sub(short.max(clip.l.wrapping_sub(1))))
+        (start, row_span_len(start, short.max(clip.l.wrapping_sub(1)), reversed))
     } else {
         let start = long.max(clip.l);
-        (start, short.min(clip.r).wrapping_sub(start))
+        (start, row_span_len(start, short.min(clip.r), reversed))
     }
 }
 
@@ -407,7 +411,7 @@ pub fn raster_as(v: [Vert; 3], clip: Clip, gouraud: bool, attrs: Attrs) -> Res<O
         let xs = short.x;
         match walker {
             Walker::NoClip => {
-                let n = if reversed { long.x.wrapping_sub(xs) } else { xs.wrapping_sub(long.x) };
+                let n = row_span_len(long.x, xs, reversed);
                 let c0 = start16(acc);
                 if n > 0 {
                     chunks.push((long.x, n, acc));
@@ -714,6 +718,71 @@ mod proofs {
         let fraction = i32::from_ne_bytes(edge.fstep.to_ne_bytes());
         if fraction != 0 {
             assert_eq!(edge.cstep - edge.istep, if fraction < 0 { -1 } else { 1 });
+        }
+    }
+
+    #[kani::proof]
+    fn rgb_unclipped_vertex_columns_bound_horizontal_coordinates() {
+        let w = 1 + i64::from(kani::any::<u8>());
+        let x = raster_long(i64::from(kani::any::<i32>())).unwrap() / 16.0;
+        let column = iceil(x).unwrap();
+        kani::assume((0..=w).contains(&column));
+        assert!(x >= -0.9375);
+        if w == 1 {
+            assert!(x <= 1.0);
+        } else {
+            assert!(x <= raster_long(w).unwrap() - 0.0625);
+        }
+    }
+
+    #[kani::proof]
+    fn small_scan_anchors_bound_the_fixed_point_position() {
+        let x = f32::from_bits(kani::any());
+        kani::assume((-1.0..=257.0).contains(&x));
+        let (column, err) = Edge::anchor(x).unwrap();
+        let fixed = column as f64 + f64::from(err) / 2_147_483_648.0;
+        let exact = f64::from(x);
+        // The SSE fraction calculation can round before conversion to 31 bits.
+        let roundoff = 1.0 / 2_097_152.0;
+        assert!(fixed >= exact - roundoff);
+        assert!(fixed <= exact + 2.0 + roundoff);
+        if x <= 1.0 + 1.0 / 64.0 {
+            assert!(fixed <= exact + 1.0 + roundoff);
+        }
+        if x > -1.0 {
+            assert!(column >= 0);
+        }
+    }
+
+    #[kani::proof]
+    fn small_scan_steps_preserve_the_slope_to_one_fractional_unit() {
+        let slope = f32::from_bits(kani::any());
+        // At most 257 pixels across, with at least a sixteenth of a pixel in Y.
+        kani::assume(slope.abs() <= 257.0 * 16.0);
+        let edge = Edge::new(0.0, slope, true).unwrap();
+        let fraction = i32::from_ne_bytes(edge.fstep.to_ne_bytes());
+        let step = edge.istep as f64 + f64::from(fraction) / 2_147_483_648.0;
+        assert!((step - f64::from(slope)).abs() <= 1.0 / 2_147_483_648.0);
+    }
+
+    #[kani::proof]
+    fn unclipped_neighbor_columns_bound_emitted_pixels() {
+        let w = 1 + i64::from(kani::any::<u8>());
+        let first_row = kani::any::<bool>();
+        let left = if first_row { 0 } else { -1 };
+        let long = kani::any::<i64>();
+        let short = kani::any::<i64>();
+        kani::assume((left..=w + 1).contains(&long) && (left..=w + 1).contains(&short));
+        let reversed = kani::any::<bool>();
+        let bias = i64::from(reversed);
+        let start = long.wrapping_sub(bias);
+        let n = super::row_span_len(start, short.wrapping_sub(bias), reversed);
+        if n > 0 {
+            let i = kani::any::<i64>();
+            kani::assume((0..n).contains(&i));
+            let dir = if reversed { -1i64 } else { 1 };
+            let x = start.wrapping_add(dir.wrapping_mul(i));
+            assert!((left..=w).contains(&x));
         }
     }
 

@@ -184,6 +184,38 @@ proptest! {
         }
     }
 
+    /// Exercise horizontally unclipped RGB spans with vertical clipping, signed
+    /// subpixel coordinates, and both orders of the vertices.
+    #[test]
+    fn unclipped_rgb_walk_stays_in_the_pitched_address_domain(
+        x in prop::array::uniform3(prop_oneof![8 => any::<u16>(), 1 => Just(0), 1 => Just(u16::MAX)]),
+        y in prop::array::uniform3(prop_oneof![
+            12 => -32i32..=4128,
+            3 => any::<i32>(),
+            1 => Just(i32::MIN),
+            1 => Just(i32::MAX),
+        ]),
+        w in prop_oneof![2 => Just(1i64), 4 => 2i64..=20, 1 => 21i64..=256],
+        h in prop_oneof![2 => Just(1i64), 4 => 2i64..=20, 1 => 21i64..=256],
+    ) {
+        use kikizake::model::d3dim::{raster, Clip, Vert, Walker};
+        let right = if w == 1 { 16 } else { w * 16 - 1 };
+        let x = x.map(|v| -15 + i64::from(v) * (right + 15) / i64::from(u16::MAX));
+        let clip = Clip { l: 0, t: 0, r: w, b: h };
+        let vert = |i: usize| Vert { x: x[i] as f32 / 16.0, y: y[i] as f32 / 16.0, c: [0x80; 4] };
+        for order in [[0, 1, 2], [0, 2, 1]] {
+            let r = raster(order.map(vert), clip, false)
+                .map_err(|err| TestCaseError::fail(format!("{x:?} {y:?} {w}x{h} {order:?}: {err:?}")))?;
+            let Some(r) = r else { continue };
+            prop_assert_eq!(r.walker, Walker::NoClip);
+            for q in &r.px {
+                let left = if q.y == 0 { 0 } else { -1 };
+                prop_assert!((left..=w).contains(&q.x) && (0..h).contains(&q.y),
+                    "{x:?} {y:?} {w}x{h} {order:?}: ({}, {})", q.x, q.y);
+            }
+        }
+    }
+
     /// The clipped RGB walk stays inside the target for both vertex orders. Sample
     /// the full Windows LONG coordinate domain and supported target dimensions.
     #[test]
