@@ -1769,6 +1769,28 @@ d2path 0 {mode} {figures}
 d2outline 0
 end");
     }
+    for (name, commands) in [
+        ("outline", "d2path 0 wind m 1 0 7 0 -1 3 z m -1 0 1 3 -7 0 z
+d2outline 0"),
+        ("oblique-union", "d2path 0 wind m 446 -904 -204 -904 -204 39 446 -361 z
+d2path 1 wind m 230 -592 -95 -592 -95 -50 230 -175 z m 453 -75 -211 -71 -211 -73 453 -77 z
+d2combine 0 1 union"),
+        ("oblique-exclude", "d2path 0 wind m -263 -22 122 88 122 -446 -263 -446 z m -270 66 263 62 263 64 -270 68 z
+d2path 1 wind m -38 26 256 236 256 -194 -38 -194 z
+d2combine 0 1 exclude"),
+        ("oblique-resume", "d2path 0 wind m 116 21 -365 354 -365 -430 116 -430 z
+d2path 1 wind m 300 9 -376 217 -376 -261 300 -261 z m 307 137 -383 141 -383 143 307 139 z
+d2combine 0 1 union"),
+        ("winding-residual", "d2path 0 wind m 884 -391 -1025 439 -1025 -1551 884 -1551 z m 302 -243 -411 315 -411 -1022 302 -1022 z m 890 101 -1031 101 -1031 102 890 102 z m 890 104 -1031 104 -1031 105 890 105 z
+d2outline 0"),
+        ("xor-residual", "d2path 0 wind m 105 -67 -225 233 -225 -811 105 -811 z m 395 48 -231 48 -231 49 395 49 z
+d2path 1 wind m 389 -113 -205 103 -205 -734 389 -734 z
+d2combine 0 1 xor"),
+    ] {
+        writeln!(s, "case outline-recut-{name}
+{commands}
+end");
+    }
     s
 }
 

@@ -66,6 +66,13 @@ fn pair_lambda(l: &Line, o: &Line, first: bool) -> f64 {
     (num / den).clamp(0.0, 1.0)
 }
 
+/// Evaluate the crossing from one line's original endpoints.
+pub(crate) fn pair_point(l: &Line, other: &Line, first: bool) -> (f64, f64) {
+    let lambda = pair_lambda(l, other, first);
+    let (sx, sy, ex, ey) = (l.s.0 as f64, l.s.1 as f64, l.e.0 as f64, l.e.1 as f64);
+    ((ex - sx) * lambda + sx, (ey - sy) * lambda + sy)
+}
+
 /// an integer workspace point
 pub(crate) type Pt = (I, I);
 
@@ -459,9 +466,7 @@ fn intersection_point(
     }
     let l = lines.get(k).ok_or_else(bad)?;
     let other = lines.get(o).ok_or_else(bad)?;
-    let lambda = pair_lambda(l, other, k < o);
-    let (sx, sy, ex, ey) = (l.s.0 as f64, l.s.1 as f64, l.e.0 as f64, l.e.1 as f64);
-    Ok(((ex - sx) * lambda + sx, (ey - sy) * lambda + sy))
+    Ok(pair_point(l, other, k < o))
 }
 
 fn scan_in(wind: bool, figs: &[Vec<(i128, i128)>]) -> Res<Scan> {
