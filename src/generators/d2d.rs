@@ -2786,6 +2786,37 @@ end");
             }
         }
     }
+    for (name, value) in [("nan", "NaN"), ("positive-inf", "inf"), ("negative-inf", "-inf")] {
+        for (side, index) in [("left", 0), ("top", 1), ("right", 2), ("bottom", 3)] {
+            let mut rect = ["-1", "-1", "4", "4"];
+            rect[index] = value;
+            let rect = rect.join(" ");
+            for (brush, points) in [("lin", "0 0 4 2"), ("rad", "2 2 0.5 0 3 2")] {
+                for aa in ["aliased", "per"] {
+                    for (transform, matrix) in [("identity", identity), ("turn", "0 1 -1 0 4 0")] {
+                        writeln!(s, "case gradient-nonfinite-dest-{name}-{side}-{brush}-{aa}-{transform}
+d2target 4 4
+d2clear 19 55 87 201
+d2aa {aa}
+d2xform {matrix}
+d2grad {rect} {brush} 22 wrap {points} 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end");
+                    }
+                }
+            }
+        }
+    }
+    for (brush, points) in [("lin", "0 0 4 2"), ("rad", "2 2 0.5 0 3 2")] {
+        writeln!(s, "case gradient-nonfinite-dest-empty-{brush}
+d2target 4 4
+d2grad NaN -1 4 4 {brush} 22 wrap {points} 0
+d2read
+end");
+    }
     let opacity = 71.5f64 / 215.0;
     writeln!(s, "case radial-brush-solid-opacity-rounding
 d2target 1 1

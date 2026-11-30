@@ -3190,7 +3190,7 @@ impl D2d {
                     return Ok(());
                 }
                 let args = (8..at).map(|k| f(op, k)).collect::<Res<Vec<_>>>()?;
-                if tg.st.m.iter().any(|v| !v.is_finite()) {
+                if r.iter().chain(&tg.st.m).any(|v| !v.is_finite()) {
                     hit(clause::D2D_GRAD);
                     if !lin { hit(clause::D2D_GRAD_RADIAL); }
                     return Ok(());
