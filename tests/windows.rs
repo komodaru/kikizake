@@ -256,6 +256,7 @@ fn models_match_windows() {
                         || name.starts_with("outline-tied-projection-")
                         || name == "outline-open-reversed-y"
                         || name == "outline-open-reversed-x"
+                        || name == "outline-open-reversed-x-translated"
                         || name.starts_with("nonfinite-rect-dest-")
                         || name.starts_with("fill-wide-rect-edge-")
                         || name.starts_with("fill-wide-compound-edge-")

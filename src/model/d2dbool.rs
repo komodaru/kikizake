@@ -328,32 +328,48 @@ fn reversed_ellipse_groups(first: HollowEnd, edges: &[HollowEdge], joins: &[[Opt
         };
     }
     match (reversed, &pattern[..2 * count]) {
-        (false, b"---0") => Some(&[1, 1, 1, 1]),
+        (false, b"---0" | b"--00") => Some(&[1, 1, 1, 1]),
         (false, b"--0-") => Some(&[2, 1, 1]),
+        (false, b"-0--" | b"-0-0" | b"-000") => Some(&[1, 1, 2]),
         (true, b"+++0") => Some(&[1, 1, 2]),
-        (true, b"+0+0" | b"0+00") => Some(&[1, 1, 1, 1]),
+        (true, b"++00" | b"+0+0" | b"0+00") => Some(&[1, 1, 1, 1]),
         (true, b"+000" | b"00+0") => Some(&[2, 2]),
         (true, b"0++0") => Some(&[2, 1, 1]),
+        (false, b"---000") => Some(&[1, 1, 1, 1, 2]),
+        (true, b"+++++0") => Some(&[1, 1, 1, 1, 2]),
+        (true, b"+++000" | b"0++000" | b"0+0000") => Some(&[3, 1, 1, 1]),
         (true, b"0++++0" | b"0+++00" | b"0000+0") => Some(&[1, 1, 1, 1, 1, 1]),
-        (true, b"0+0++0") => Some(&[2, 1, 1, 2]),
+        (true, b"0++0+0") => Some(&[2, 1, 3]),
+        (true, b"0+0++0" | b"000++0") => Some(&[2, 1, 1, 2]),
         (true, b"0+0+00" | b"000+00") => Some(&[2, 1, 2, 1]),
-        (true, b"0+0000") => Some(&[3, 1, 1, 1]),
         (true, b"00+++0" | b"00++00" | b"00+000") => Some(&[1, 2, 1, 1, 1]),
-        (true, b"0+0++0+0" | b"0+000000" | b"000++000" | b"000+0000") => Some(&[1, 2, 1, 1, 1, 1, 1]),
-        (true, b"0++++++0") => Some(&[2, 1, 1, 1, 1, 1, 1]),
+        (true, b"00+0+0") => Some(&[1, 1, 1, 3]),
+        (false, b"------00") => Some(&[1, 1, 1, 1, 1, 1, 2]),
+        (false, b"----0000") => Some(&[1, 1, 1, 1, 1, 2, 1]),
+        (true, b"++++++00") => Some(&[2, 1, 1, 1, 2, 1]),
+        (true, b"++++0000" | b"00+00000" | b"000+++00") => Some(&[1, 3, 1, 1, 1, 1]),
+        (true, b"0++++++0" | b"0+++++00" | b"00++++00") => Some(&[2, 1, 1, 1, 1, 1, 1]),
         (true, b"0++++0+0") => Some(&[1, 1, 1, 1, 4]),
-        (true, b"0+0++++0") => Some(&[2, 1, 1, 1, 1, 2]),
-        (true, b"0+0+0+00") => Some(&[1, 1, 2, 2, 2]),
-        (true, b"00+0+0+0") => Some(&[2, 2, 3, 1]),
-        (true, b"000+00+0") => Some(&[2, 2, 1, 1, 2]),
+        (true, b"0+++0++0" | b"0+++0000") => Some(&[1, 1, 1, 1, 1, 1, 2]),
+        (true, b"0++0+++0" | b"0+0++++0") => Some(&[2, 1, 1, 1, 1, 2]),
+        (true, b"0++0++00") => Some(&[2, 1, 1, 3, 1]),
+        (true, b"0++00++0" | b"0++00000") => Some(&[1, 1, 2, 1, 1, 2]),
+        (true, b"0+0+++00") => Some(&[4, 1, 2, 1]),
+        (true, b"0+0++0+0" | b"0+000000" | b"000++000" | b"000+0000") => Some(&[1, 2, 1, 1, 1, 1, 1]),
         (true, b"0+0++000") => Some(&[3, 1, 2, 1, 1]),
+        (true, b"0+0+0+00") => Some(&[1, 1, 2, 2, 2]),
+        (true, b"0+0+00+0" | b"00000+00") => Some(&[1, 1, 2, 1, 1, 1, 1]),
         (true, b"0+00+0+0" | b"000+0+00") => Some(&[1, 2, 1, 3, 1]),
-        (true, b"0+00+000") => Some(&[1, 1, 1, 1, 2, 1, 1]),
+        (true, b"0+00+000" | b"00+0+000") => Some(&[1, 1, 1, 1, 2, 1, 1]),
         (true, b"0+000+00") => Some(&[3, 1, 3, 1]),
-        (true, b"00+00+00") => Some(&[1, 1, 2, 3, 1]),
+        (true, b"00+++0+0") => Some(&[3, 1, 4]),
+        (true, b"00++0++0") => Some(&[3, 1, 1, 1, 2]),
+        (true, b"00++0000") => Some(&[1, 2, 1, 1, 1, 2]),
+        (true, b"00+0+0+0") => Some(&[2, 2, 3, 1]),
+        (true, b"00+00+00" | b"0000++00") => Some(&[1, 1, 2, 3, 1]),
+        (true, b"00+000+0" | b"000+00+0") => Some(&[2, 2, 1, 1, 2]),
         (true, b"000++0+0") => Some(&[1, 2, 1, 4]),
-        (true, b"0000+000") => Some(&[1, 1, 2, 2, 1, 1]),
-        (true, b"00000+00") => Some(&[1, 1, 2, 1, 1, 1, 1]),
+        (true, b"0000+000" | b"00000++0" | b"000000+0") => Some(&[1, 1, 2, 2, 1, 1]),
         _ => None,
     }
 }
@@ -611,6 +627,7 @@ fn shared_outline_cubic(curve: [[f64; 2]; 4], part: Part, reverse: bool, end: (f
         let mut crosses_zero_at_midpoint = false;
         let mut tied_midpoint = false;
         let mut nearer_x_midpoint = false;
+        let mut x_midpoints = 0;
         for (i, (a, b)) in chosen.into_iter().flatten().zip(other.into_iter().flatten()).enumerate() {
             if output_coordinate(a).to_bits() != output_coordinate(b).to_bits()
                 && (halfway(a) || projection.check_opposite_midpoint && halfway(b))
@@ -621,6 +638,7 @@ fn shared_outline_cubic(curve: [[f64; 2]; 4], part: Part, reverse: bool, end: (f
                 crosses_zero_at_midpoint |= (either_trim || halfway(backward[i / 2][axis]))
                     && curve.iter().any(|p| p[axis] < 0.0) && curve.iter().any(|p| p[axis] > 0.0);
                 tied_midpoint = true;
+                x_midpoints += usize::from(axis == 0);
                 nearer_x_midpoint |= axis == 0 && forward[i / 2][0].abs() < forward[1 - i / 2][0].abs();
                 result = backward;
             }
@@ -644,8 +662,12 @@ fn shared_outline_cubic(curve: [[f64; 2]; 4], part: Part, reverse: bool, end: (f
             && part.ta < 0.5 && part.tb > 0.5 && curve[0][1] != curve[1][1];
         let round_by_step = crosses_zero_at_midpoint
             || reverse_y_group && tied_midpoint || reverse_x_crosses_row && nearer_x_midpoint;
-        if round_by_step && step % 4 != 0 && !keep_backward
-        {
+        // A backward fragment in the second half of a stationary reverse-X
+        // arc keeps the backward trim when both X controls reach midpoints.
+        let stationary_reverse_x = reversed_group && reverse && part.ta >= 0.5 && x_midpoints == 2
+            && matches!(projection.axis, ProjectionAxis::ReverseX)
+            && curve.iter().all(|p| p[1] == curve[0][1]);
+        if round_by_step && step % 4 != 0 && !keep_backward && !stationary_reverse_x {
             result = forward;
         }
     }
