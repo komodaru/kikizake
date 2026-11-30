@@ -3190,7 +3190,7 @@ impl D2d {
                     return Ok(());
                 }
                 let args = (8..at).map(|k| f(op, k)).collect::<Res<Vec<_>>>()?;
-                if r.iter().chain(&tg.st.m).any(|v| !v.is_finite()) {
+                if tg.st.m.iter().any(|v| !v.is_finite()) {
                     hit(clause::D2D_GRAD);
                     if !lin { hit(clause::D2D_GRAD_RADIAL); }
                     return Ok(());
@@ -3714,7 +3714,10 @@ fn fill(tg: &mut Target, g: &Geom, paint: &Paint) -> Res<()> {
 }
 
 fn fill_with(tg: &mut Target, g: &Geom, paint: &Paint, blend: Blend) -> Res<()> {
-    if matches!((g, paint), (Geom::Rect(_), Paint::Solid(_))) && tg.st.m.iter().any(|v| !v.is_finite()) {
+    if let Geom::Rect(rect) = g
+        && (rect.iter().any(|v| !v.is_finite())
+            || matches!(paint, Paint::Solid(_)) && tg.st.m.iter().any(|v| !v.is_finite()))
+    {
         hit(clause::D2D_FILL_RECT);
         return Ok(());
     }

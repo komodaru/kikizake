@@ -1170,6 +1170,35 @@ end");
             }
         }
     }
+    let dest_bitmap = "d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff";
+    for (name, value) in [("nan", "NaN"), ("positive-inf", "inf"), ("negative-inf", "-inf")] {
+        for (side, index) in [("left", 0), ("top", 1), ("right", 2), ("bottom", 3)] {
+            let mut rect = ["-1", "-1", "4", "4"];
+            rect[index] = value;
+            let rect = rect.join(" ");
+            for (paint, draw) in [
+                ("solid", format!("d2fill {rect} 191 71 39 255")),
+                ("opacity", format!("d2fillo {rect} 191 71 39 255 0.5")),
+                ("bitmap", format!("{dest_bitmap}\nd2bbrush 0 {rect} wrap mirror linear")),
+                ("nearest", format!("{dest_bitmap}\nd2drawbmp 0 {rect} 0.75 nearest -1 0 3 2")),
+                ("linear", format!("{dest_bitmap}\nd2drawbmp 0 {rect} 0.75 linear -1 0 3 2")),
+            ] {
+                for (aa, matrix) in [("aliased", "1 0 0 1 0 0"), ("per", "1 0.25 -0.375 1 0.25 0.5")] {
+                    writeln!(s, "case nonfinite-rect-dest-{name}-{side}-{paint}-{aa}
+d2target 4 4
+d2clear 19 55 87 201
+d2aa {aa}
+d2xform {matrix}
+{draw}
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end");
+                }
+            }
+        }
+    }
     let mut fill = |name: &str, setup: &str| {
         for aa in ["aliased", "per"] {
             writeln!(s, "case nonfinite-fill-{name}-{aa}

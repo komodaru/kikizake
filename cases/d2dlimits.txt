@@ -743,6 +743,1398 @@ d2rrect 0 -3 -2 5 2.75 1.75 0.125
 d2xf 1 0 0 0 0.5 -5e-6 2.5 2.25
 d2combine 1 1 intersect 8
 end
+case nonfinite-rect-dest-nan-left-solid-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2fill NaN -1 4 4 191 71 39 255
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-nan-left-solid-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2fill NaN -1 4 4 191 71 39 255
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-nan-left-opacity-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2fillo NaN -1 4 4 191 71 39 255 0.5
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-nan-left-opacity-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2fillo NaN -1 4 4 191 71 39 255 0.5
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-nan-left-bitmap-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2bbrush 0 NaN -1 4 4 wrap mirror linear
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-nan-left-bitmap-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2bbrush 0 NaN -1 4 4 wrap mirror linear
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-nan-left-nearest-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2drawbmp 0 NaN -1 4 4 0.75 nearest -1 0 3 2
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-nan-left-nearest-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2drawbmp 0 NaN -1 4 4 0.75 nearest -1 0 3 2
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-nan-left-linear-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2drawbmp 0 NaN -1 4 4 0.75 linear -1 0 3 2
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-nan-left-linear-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2drawbmp 0 NaN -1 4 4 0.75 linear -1 0 3 2
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-nan-top-solid-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2fill -1 NaN 4 4 191 71 39 255
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-nan-top-solid-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2fill -1 NaN 4 4 191 71 39 255
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-nan-top-opacity-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2fillo -1 NaN 4 4 191 71 39 255 0.5
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-nan-top-opacity-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2fillo -1 NaN 4 4 191 71 39 255 0.5
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-nan-top-bitmap-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2bbrush 0 -1 NaN 4 4 wrap mirror linear
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-nan-top-bitmap-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2bbrush 0 -1 NaN 4 4 wrap mirror linear
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-nan-top-nearest-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2drawbmp 0 -1 NaN 4 4 0.75 nearest -1 0 3 2
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-nan-top-nearest-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2drawbmp 0 -1 NaN 4 4 0.75 nearest -1 0 3 2
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-nan-top-linear-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2drawbmp 0 -1 NaN 4 4 0.75 linear -1 0 3 2
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-nan-top-linear-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2drawbmp 0 -1 NaN 4 4 0.75 linear -1 0 3 2
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-nan-right-solid-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2fill -1 -1 NaN 4 191 71 39 255
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-nan-right-solid-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2fill -1 -1 NaN 4 191 71 39 255
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-nan-right-opacity-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2fillo -1 -1 NaN 4 191 71 39 255 0.5
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-nan-right-opacity-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2fillo -1 -1 NaN 4 191 71 39 255 0.5
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-nan-right-bitmap-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2bbrush 0 -1 -1 NaN 4 wrap mirror linear
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-nan-right-bitmap-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2bbrush 0 -1 -1 NaN 4 wrap mirror linear
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-nan-right-nearest-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2drawbmp 0 -1 -1 NaN 4 0.75 nearest -1 0 3 2
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-nan-right-nearest-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2drawbmp 0 -1 -1 NaN 4 0.75 nearest -1 0 3 2
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-nan-right-linear-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2drawbmp 0 -1 -1 NaN 4 0.75 linear -1 0 3 2
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-nan-right-linear-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2drawbmp 0 -1 -1 NaN 4 0.75 linear -1 0 3 2
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-nan-bottom-solid-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2fill -1 -1 4 NaN 191 71 39 255
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-nan-bottom-solid-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2fill -1 -1 4 NaN 191 71 39 255
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-nan-bottom-opacity-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2fillo -1 -1 4 NaN 191 71 39 255 0.5
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-nan-bottom-opacity-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2fillo -1 -1 4 NaN 191 71 39 255 0.5
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-nan-bottom-bitmap-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2bbrush 0 -1 -1 4 NaN wrap mirror linear
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-nan-bottom-bitmap-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2bbrush 0 -1 -1 4 NaN wrap mirror linear
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-nan-bottom-nearest-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2drawbmp 0 -1 -1 4 NaN 0.75 nearest -1 0 3 2
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-nan-bottom-nearest-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2drawbmp 0 -1 -1 4 NaN 0.75 nearest -1 0 3 2
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-nan-bottom-linear-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2drawbmp 0 -1 -1 4 NaN 0.75 linear -1 0 3 2
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-nan-bottom-linear-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2drawbmp 0 -1 -1 4 NaN 0.75 linear -1 0 3 2
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-positive-inf-left-solid-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2fill inf -1 4 4 191 71 39 255
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-positive-inf-left-solid-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2fill inf -1 4 4 191 71 39 255
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-positive-inf-left-opacity-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2fillo inf -1 4 4 191 71 39 255 0.5
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-positive-inf-left-opacity-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2fillo inf -1 4 4 191 71 39 255 0.5
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-positive-inf-left-bitmap-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2bbrush 0 inf -1 4 4 wrap mirror linear
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-positive-inf-left-bitmap-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2bbrush 0 inf -1 4 4 wrap mirror linear
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-positive-inf-left-nearest-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2drawbmp 0 inf -1 4 4 0.75 nearest -1 0 3 2
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-positive-inf-left-nearest-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2drawbmp 0 inf -1 4 4 0.75 nearest -1 0 3 2
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-positive-inf-left-linear-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2drawbmp 0 inf -1 4 4 0.75 linear -1 0 3 2
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-positive-inf-left-linear-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2drawbmp 0 inf -1 4 4 0.75 linear -1 0 3 2
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-positive-inf-top-solid-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2fill -1 inf 4 4 191 71 39 255
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-positive-inf-top-solid-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2fill -1 inf 4 4 191 71 39 255
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-positive-inf-top-opacity-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2fillo -1 inf 4 4 191 71 39 255 0.5
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-positive-inf-top-opacity-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2fillo -1 inf 4 4 191 71 39 255 0.5
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-positive-inf-top-bitmap-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2bbrush 0 -1 inf 4 4 wrap mirror linear
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-positive-inf-top-bitmap-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2bbrush 0 -1 inf 4 4 wrap mirror linear
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-positive-inf-top-nearest-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2drawbmp 0 -1 inf 4 4 0.75 nearest -1 0 3 2
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-positive-inf-top-nearest-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2drawbmp 0 -1 inf 4 4 0.75 nearest -1 0 3 2
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-positive-inf-top-linear-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2drawbmp 0 -1 inf 4 4 0.75 linear -1 0 3 2
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-positive-inf-top-linear-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2drawbmp 0 -1 inf 4 4 0.75 linear -1 0 3 2
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-positive-inf-right-solid-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2fill -1 -1 inf 4 191 71 39 255
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-positive-inf-right-solid-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2fill -1 -1 inf 4 191 71 39 255
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-positive-inf-right-opacity-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2fillo -1 -1 inf 4 191 71 39 255 0.5
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-positive-inf-right-opacity-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2fillo -1 -1 inf 4 191 71 39 255 0.5
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-positive-inf-right-bitmap-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2bbrush 0 -1 -1 inf 4 wrap mirror linear
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-positive-inf-right-bitmap-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2bbrush 0 -1 -1 inf 4 wrap mirror linear
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-positive-inf-right-nearest-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2drawbmp 0 -1 -1 inf 4 0.75 nearest -1 0 3 2
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-positive-inf-right-nearest-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2drawbmp 0 -1 -1 inf 4 0.75 nearest -1 0 3 2
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-positive-inf-right-linear-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2drawbmp 0 -1 -1 inf 4 0.75 linear -1 0 3 2
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-positive-inf-right-linear-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2drawbmp 0 -1 -1 inf 4 0.75 linear -1 0 3 2
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-positive-inf-bottom-solid-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2fill -1 -1 4 inf 191 71 39 255
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-positive-inf-bottom-solid-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2fill -1 -1 4 inf 191 71 39 255
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-positive-inf-bottom-opacity-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2fillo -1 -1 4 inf 191 71 39 255 0.5
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-positive-inf-bottom-opacity-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2fillo -1 -1 4 inf 191 71 39 255 0.5
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-positive-inf-bottom-bitmap-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2bbrush 0 -1 -1 4 inf wrap mirror linear
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-positive-inf-bottom-bitmap-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2bbrush 0 -1 -1 4 inf wrap mirror linear
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-positive-inf-bottom-nearest-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2drawbmp 0 -1 -1 4 inf 0.75 nearest -1 0 3 2
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-positive-inf-bottom-nearest-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2drawbmp 0 -1 -1 4 inf 0.75 nearest -1 0 3 2
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-positive-inf-bottom-linear-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2drawbmp 0 -1 -1 4 inf 0.75 linear -1 0 3 2
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-positive-inf-bottom-linear-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2drawbmp 0 -1 -1 4 inf 0.75 linear -1 0 3 2
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-negative-inf-left-solid-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2fill -inf -1 4 4 191 71 39 255
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-negative-inf-left-solid-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2fill -inf -1 4 4 191 71 39 255
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-negative-inf-left-opacity-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2fillo -inf -1 4 4 191 71 39 255 0.5
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-negative-inf-left-opacity-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2fillo -inf -1 4 4 191 71 39 255 0.5
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-negative-inf-left-bitmap-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2bbrush 0 -inf -1 4 4 wrap mirror linear
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-negative-inf-left-bitmap-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2bbrush 0 -inf -1 4 4 wrap mirror linear
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-negative-inf-left-nearest-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2drawbmp 0 -inf -1 4 4 0.75 nearest -1 0 3 2
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-negative-inf-left-nearest-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2drawbmp 0 -inf -1 4 4 0.75 nearest -1 0 3 2
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-negative-inf-left-linear-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2drawbmp 0 -inf -1 4 4 0.75 linear -1 0 3 2
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-negative-inf-left-linear-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2drawbmp 0 -inf -1 4 4 0.75 linear -1 0 3 2
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-negative-inf-top-solid-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2fill -1 -inf 4 4 191 71 39 255
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-negative-inf-top-solid-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2fill -1 -inf 4 4 191 71 39 255
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-negative-inf-top-opacity-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2fillo -1 -inf 4 4 191 71 39 255 0.5
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-negative-inf-top-opacity-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2fillo -1 -inf 4 4 191 71 39 255 0.5
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-negative-inf-top-bitmap-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2bbrush 0 -1 -inf 4 4 wrap mirror linear
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-negative-inf-top-bitmap-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2bbrush 0 -1 -inf 4 4 wrap mirror linear
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-negative-inf-top-nearest-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2drawbmp 0 -1 -inf 4 4 0.75 nearest -1 0 3 2
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-negative-inf-top-nearest-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2drawbmp 0 -1 -inf 4 4 0.75 nearest -1 0 3 2
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-negative-inf-top-linear-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2drawbmp 0 -1 -inf 4 4 0.75 linear -1 0 3 2
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-negative-inf-top-linear-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2drawbmp 0 -1 -inf 4 4 0.75 linear -1 0 3 2
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-negative-inf-right-solid-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2fill -1 -1 -inf 4 191 71 39 255
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-negative-inf-right-solid-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2fill -1 -1 -inf 4 191 71 39 255
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-negative-inf-right-opacity-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2fillo -1 -1 -inf 4 191 71 39 255 0.5
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-negative-inf-right-opacity-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2fillo -1 -1 -inf 4 191 71 39 255 0.5
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-negative-inf-right-bitmap-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2bbrush 0 -1 -1 -inf 4 wrap mirror linear
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-negative-inf-right-bitmap-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2bbrush 0 -1 -1 -inf 4 wrap mirror linear
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-negative-inf-right-nearest-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2drawbmp 0 -1 -1 -inf 4 0.75 nearest -1 0 3 2
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-negative-inf-right-nearest-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2drawbmp 0 -1 -1 -inf 4 0.75 nearest -1 0 3 2
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-negative-inf-right-linear-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2drawbmp 0 -1 -1 -inf 4 0.75 linear -1 0 3 2
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-negative-inf-right-linear-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2drawbmp 0 -1 -1 -inf 4 0.75 linear -1 0 3 2
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-negative-inf-bottom-solid-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2fill -1 -1 4 -inf 191 71 39 255
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-negative-inf-bottom-solid-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2fill -1 -1 4 -inf 191 71 39 255
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-negative-inf-bottom-opacity-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2fillo -1 -1 4 -inf 191 71 39 255 0.5
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-negative-inf-bottom-opacity-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2fillo -1 -1 4 -inf 191 71 39 255 0.5
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-negative-inf-bottom-bitmap-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2bbrush 0 -1 -1 4 -inf wrap mirror linear
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-negative-inf-bottom-bitmap-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2bbrush 0 -1 -1 4 -inf wrap mirror linear
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-negative-inf-bottom-nearest-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2drawbmp 0 -1 -1 4 -inf 0.75 nearest -1 0 3 2
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-negative-inf-bottom-nearest-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2drawbmp 0 -1 -1 4 -inf 0.75 nearest -1 0 3 2
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-negative-inf-bottom-linear-aliased
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2drawbmp 0 -1 -1 4 -inf 0.75 linear -1 0 3 2
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case nonfinite-rect-dest-negative-inf-bottom-linear-per
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0.25 -0.375 1 0.25 0.5
+d2bmp 0 2 2 ff0000ff00ff00ff0000ffffffffffff
+d2drawbmp 0 -1 -1 4 -inf 0.75 linear -1 0 3 2
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
 case nonfinite-fill-rect-0-nan-aliased
 d2target 6 6
 d2aa aliased
