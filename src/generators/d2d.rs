@@ -1731,6 +1731,17 @@ d2tess 0
 d2area 0
 end");
     }
+    for (name, points) in [
+        ("ordinary", "5 -6 0 4 3 1 -7 -7 2 7"),
+        ("reversed", "2 7 -7 -7 3 1 0 4 5 -6"),
+        ("translated", "3 -5 -2 5 1 2 -9 -6 0 8"),
+    ] {
+        writeln!(s, "case tess-nested-merge-{name}
+d2path 0 wind m {points} z
+d2tess 0
+d2area 0
+end");
+    }
     for (name, figures) in [
         ("unequal-tips", "m 0 0 4 0 -1 3 z m 0 0 1 5 -4 0 z"),
         ("unequal-tips-reflected", "m 0 0 -4 0 1 5 z m 0 0 -1 3 4 0 z"),
