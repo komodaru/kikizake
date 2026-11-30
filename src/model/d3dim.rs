@@ -165,6 +165,11 @@ impl Edge {
     }
 }
 
+/// Signed distance outside the target at the side where the walk starts.
+fn clip_excess(x: i64, side: i64, reversed: bool) -> i64 {
+    if reversed { x.wrapping_sub(side) } else { side.wrapping_sub(x) }
+}
+
 /// a vertex in pixels (f32) with its diffuse color's channels B, G, R, A
 #[derive(Clone, Copy, Debug)]
 pub struct Vert {
@@ -370,7 +375,7 @@ pub fn raster_as(v: [Vert; 3], clip: Clip, gouraud: bool, attrs: Attrs) -> Res<O
     add_scaled(&mut step_c, if long.cstep > long.istep { 1.0 } else { -1.0 }, col.dx);
     let outside = |x: i64| if reversed { x > side } else { x < side };
     // (how far the long edge's pixel lies outside its side, in pixels: negative inside)
-    let beyond = |x: i64| if reversed { x.wrapping_sub(side) } else { side.wrapping_sub(x) };
+    let beyond = |x: i64| clip_excess(x, side, reversed);
     let mut parked = walker == Walker::Clip && outside(long.x);
     let start16 = |a: [f32; 4]| -> [u16; 4] { a.map(|v| trunc(v).map_or(0, low16)) };
     let at = |x0: i64, i: i64| x0.wrapping_add(dir.wrapping_mul(i));
@@ -430,7 +435,11 @@ pub fn raster_as(v: [Vert; 3], clip: Clip, gouraud: bool, attrs: Attrs) -> Res<O
         if let Some(t) = traps.get_mut(ti) {
             t.row.push(chunks);
         }
-        // the next row
+        // Step the edge and plane only when a subsequent scan row will use them.
+        // A single-row slope can reach a LONG limit outside the visible row.
+        if y == ybot.wrapping_sub(1) {
+            break;
+        }
         let st = long.step();
         if let Some(e) = if upper { e1.as_mut() } else { e2.as_mut() } {
             e.step();
@@ -569,7 +578,7 @@ pub fn walk_line(v: [(i64, i64); 2], lastpixel: bool) -> Res<LineWalk> {
 
 #[cfg(kani)]
 mod proofs {
-    use super::{iceil, raster_long, trunc, x87_div, Edge};
+    use super::{clip_excess, iceil, raster_long, trunc, x87_div, Edge};
 
     #[kani::proof]
     fn raster_long_matches_the_executor_float_conversion() {
@@ -614,7 +623,27 @@ mod proofs {
         let dx = f32::from_bits(kani::any());
         let dy = f32::from_bits(kani::any());
         kani::assume(dx.abs() <= 268435456.0 && (0.25..=268435456.0).contains(&dy));
-        assert!(trunc(dx / dy).and_then(raster_long).is_some());
-        assert!(trunc(x87_div(dx, dy)).and_then(raster_long).is_some());
+        let sse = trunc(dx / dy).unwrap();
+        let x87 = trunc(x87_div(dx, dy)).unwrap();
+        assert!(sse.unsigned_abs() <= 1 << 30 && x87.unsigned_abs() <= 1 << 30);
+        assert!(raster_long(sse).is_some() && raster_long(x87).is_some());
+    }
+
+    #[kani::proof]
+    fn crossing_the_clip_side_keeps_the_plane_offset_in_long() {
+        let x = kani::any::<i64>();
+        let step = kani::any::<i64>();
+        let side = i64::from(kani::any::<u8>());
+        let reversed = kani::any::<bool>();
+        // Even 256 steps at the full advancing-edge bound fit this column range.
+        kani::assume(x.unsigned_abs() <= 1 << 40);
+        kani::assume(step.unsigned_abs() <= (1 << 30) + 1);
+        let old = clip_excess(x, side, reversed);
+        let next = clip_excess(x + step, side, reversed);
+        if (old > 0) != (next > 0) {
+            assert!(next.unsigned_abs() <= step.unsigned_abs());
+            assert!(raster_long(next).is_some());
+            assert!(raster_long(-next).is_some());
+        }
     }
 }
