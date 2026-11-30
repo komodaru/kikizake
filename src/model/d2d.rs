@@ -3817,9 +3817,30 @@ fn wide_rectangle_clip(points: &[(f64, f64)], target_width: usize, target_height
     if !aligned_rectangle(&corners, [l, t, r, b]) {
         return None;
     }
+    let last = RECTANGLE_DIAGONAL_GUARD - 1.0;
     if (l.abs().max(r.abs()) * t.abs().max(b.abs())).is_finite() {
-        // Clamp the bounds directly. Interpolating back from a distant
-        // endpoint can lose the near edge before the snap to the scan grid.
+        if frame == Frame::Aliased && (l < -last || r > last) && (l - r).is_finite() {
+            let x0 = l.max(-last);
+            let x1 = r.min(last);
+            if x0 >= x1 {
+                return Some(RectangleClip::Contours(Vec::new()));
+            }
+            // Recompute Y at each clipped endpoint before snapping the
+            // horizontal edge to the fixed-point scan grid.
+            let rectangle = corners.map(|(x, y)| {
+                let cut = x.clamp(x0, x1);
+                let mut height = y;
+                if cut != x {
+                    let intersection = (y * (cut - r) - y * (cut - l)) / (l - r);
+                    if intersection.is_finite() {
+                        height = intersection;
+                    }
+                }
+                (f64::from(cut), f64::from(height.clamp(-SCAN_GUARD, SCAN_GUARD)))
+            });
+            return Some(RectangleClip::Contours(vec![rectangle.to_vec()]));
+        }
+        // Preserve near edges directly when clipping the remaining bounds.
         let (l, t, r, b) = (l.max(-SCAN_GUARD), t.max(-SCAN_GUARD), r.min(SCAN_GUARD), b.min(SCAN_GUARD));
         if l >= r || t >= b {
             return Some(RectangleClip::Contours(Vec::new()));
@@ -3842,7 +3863,6 @@ fn wide_rectangle_clip(points: &[(f64, f64)], target_width: usize, target_height
     let guard = RECTANGLE_DIAGONAL_GUARD;
     let width = f64::from(u32::try_from(target_width).ok()?);
     let depth = f64::from(u32::try_from(target_height).ok()?) + 1.0;
-    let last = guard - 1.0;
     let exceeds_guard = b.max(near) > last;
     let top_product = far * t;
     let top_overflow = top_product.is_infinite();
@@ -3902,7 +3922,12 @@ fn wide_rectangle_clip(points: &[(f64, f64)], target_width: usize, target_height
                 return Some(projected_contours(start, depth));
             }
         }
-        let top = upper_band_top.min(depth);
+        // A lower band crossing both X guards has no original top endpoint.
+        let top = if draw_lower && frame == Frame::Aliased && near > last {
+            f64::from(top_product / far)
+        } else {
+            upper_band_top
+        }.min(depth);
         let (start, end) = if draw_lower { (top, depth) } else { (0.0, top) };
         let right = if draw_lower { f64::from(near).min(width + 1.0) } else { width + 1.0 };
         let mut band = vec![(-1.0, end), (right, end), (right, start), (-1.0, start)];
