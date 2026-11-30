@@ -356,6 +356,69 @@ impl<'a> Batch<'a> {
     }
 }
 
+#[cfg(test)]
+mod tests {
+    use super::{Batch, Fill, HEADER, Kind, Raster, SIZE, SPAN, Shading, Spans, Walker};
+    use crate::model::d3dim::Trap;
+
+    #[test]
+    fn ramp_span_reuse_preserves_zero_fog_steps() {
+        let mut spans = Spans::default();
+        let rows = 96;
+        let points: Vec<_> = (0..rows).map(|y| (4, y)).collect();
+        // This many spans force a partial flush. Each new primitive changes
+        // the alignment of a following span relative to the previous batch.
+        assert!(HEADER + points.len() * SPAN > SIZE);
+        for (fill, fog) in [
+            (Fill::ZIdx { z: 0x1234_5678 }, None),
+            (Fill::Either { z_stage: false }, None),
+            (Fill::Either { z_stage: true }, None),
+            (Fill::Either { z_stage: false }, Some([17, 83, 209])),
+            (Fill::Either { z_stage: true }, Some([17, 83, 209])),
+        ] {
+            for gouraud in [false, true] {
+                for reversed in [false, true] {
+                    let sh = Shading { fill, j: 0x00b7_0000, gouraud, specular: true, fog };
+                    let check_steps = |buffer: &Spans| {
+                        // Both record types start on 32-byte boundaries. Check
+                        // candidate words even where no span was placed.
+                        for at in (2..SIZE).step_by(0x20) {
+                            assert_eq!(buffer.rd16(at).unwrap(), 0, "{sh:?} reversed={reversed} at {at:#x}");
+                        }
+                    };
+                    let mut batch = Batch::begin(&mut spans, sh);
+                    batch.pixels(&points[..1], 16, rows, Kind::Point).unwrap();
+                    check_steps(batch.sp);
+                    for (walker, width, alpha_step) in [
+                        (Walker::NoClip, 3, 2048.0),
+                        // At this step the rasterizer leaves the header steps in place.
+                        (Walker::Clip, 1, 4_194_304.0),
+                    ] {
+                        let raster = Raster {
+                            walker,
+                            px: Vec::new(),
+                            reversed,
+                            traps: vec![Trap {
+                                rows,
+                                row: points.iter().map(|_| vec![(4, width, [0.0, 0.0, 0.0, 32000.0])]).collect(),
+                                ..Trap::default()
+                            }],
+                            step: [0.0, 0.0, 0.0, alpha_step],
+                            whole_bottom: false,
+                        };
+                        batch.tri(Some(&raster)).unwrap();
+                        check_steps(batch.sp);
+                    }
+                    batch.pixels(&points, 16, rows, Kind::Tri).unwrap();
+                    batch.end().unwrap();
+                    assert_eq!(batch.out.len(), 1 + points.len() * 5);
+                    check_steps(batch.sp);
+                }
+            }
+        }
+    }
+}
+
 /// which fill a span takes
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Kind {
