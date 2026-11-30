@@ -514,7 +514,7 @@ fn centered_ellipse_groups(parts: &[(Part, bool, (f32, f32))], steps: &[usize]) 
 
 fn centered_ellipse_run(first: HollowEnd, edges: &[HollowEdge], joins: &[[Option<HollowEnd>; 2]],
                         curves: &[[[f64; 2]; 4]], steps: &[usize],
-                        out: impl Fn([f64; 2]) -> (f32, f32)) -> Res<Vec<Seg>> {
+                        out: impl Fn((f64, f64)) -> (f32, f32)) -> Res<Vec<Seg>> {
     let mut parts = Vec::new();
     let mut at = first;
     loop {
