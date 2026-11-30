@@ -3844,14 +3844,21 @@ fn wide_rectangle_clip(points: &[(f64, f64)], target_width: usize, target_height
     let depth = f64::from(u32::try_from(target_height).ok()?) + 1.0;
     let last = guard - 1.0;
     let exceeds_guard = b.max(near) > last;
-    let top_overflow = (far * t).is_infinite();
+    let top_product = far * t;
+    let top_overflow = top_product.is_infinite();
     let upper_left = t > 0.0 && far < 0.0 && !top_overflow;
+    let upper_band_top = if upper_left && frame == Frame::Aliased {
+        // The horizontal edge can raise the top by one rounding step.
+        f64::from(t.max(top_product / far))
+    } else {
+        f64::from(t)
+    };
     let projected_contours = |start: f64, depth: f64| {
         let x = f64::from(near);
         let depth = depth.min(x - start);
         // A negative far edge with a finite upper product fills the left
         // side above the top of the original rectangle.
-        let top = if upper_left { f64::from(t).min(depth) } else { 0.0 };
+        let top = if upper_left { upper_band_top.min(depth) } else { 0.0 };
         let at_top = start + top;
         let mut polygons = Vec::new();
         if top < depth {
@@ -3869,27 +3876,27 @@ fn wide_rectangle_clip(points: &[(f64, f64)], target_width: usize, target_height
         RectangleClip::Contours(polygons)
     };
     if upper_left && near >= 0.0 && exceeds_guard {
+        if t >= last {
+            return Some(RectangleClip::Contours(Vec::new()));
+        }
         let mut draw_lower = false;
         if b > last {
-            let height = b - t;
-            let before = (far * height.next_down()).is_infinite();
-            let after = (far * height.next_up()).is_infinite();
-            // An intermediate rounding can decide which side of the overflow
-            // boundary the height reaches. Leave that boundary to the fallback.
-            if before != after {
-                return None;
-            }
-            if before {
+            // Intersect the vertical edges with the horizontal guard.
+            // Both products round before the subtraction in the numerator.
+            let numerator = |x: f32| x * (last - t) - x * (last - b);
+            if numerator(far).is_infinite() {
                 return Some(RectangleClip::CancelFill);
             }
             draw_lower = (far * last).is_finite();
-            if !draw_lower && near <= last {
-                // The bottom is replaced by the guard before projecting the diagonal.
-                let start = f64::from(((near - last) * 8.0).ceil() / 16.0);
-                return Some(projected_contours(start, depth));
+            if !draw_lower {
+                let near_at_guard = numerator(near) / (b - t);
+                if near_at_guard <= last {
+                    let start = f64::from(((near_at_guard - last) * 8.0).ceil() / 16.0);
+                    return Some(projected_contours(start, depth));
+                }
             }
         }
-        let top = f64::from(t).min(depth);
+        let top = upper_band_top.min(depth);
         let (start, end) = if draw_lower { (top, depth) } else { (0.0, top) };
         let right = if draw_lower { f64::from(near).min(width + 1.0) } else { width + 1.0 };
         let mut band = vec![(-1.0, end), (right, end), (right, start), (-1.0, start)];
@@ -3922,8 +3929,7 @@ fn wide_rectangle_clip(points: &[(f64, f64)], target_width: usize, target_height
             if upper_left {
                 // Above the top, subtract the full band to keep the other
                 // side of the diagonal with the opposite winding.
-                // The horizontal edge can raise the top by one rounding step.
-                let top = f64::from(t.max((far * t) / far));
+                let top = upper_band_top;
                 polygons.push(vec![(corner, top), (x, top), (x, corner), (corner, corner)]);
             }
             if !downward {
