@@ -1655,7 +1655,10 @@ fn wgl_outline_byte(code: u8, wide: bool, format: i32) -> Res<(String, Vec<list:
         group.split_whitespace().map(|word| usize::from_str_radix(word, 16).ok().ok_or(Fail::Bad)).collect()
     }).collect::<Res<Vec<_>>>()?;
     let lines = outline_commands(advance, &vertices, groups, format)?;
-    Ok((metrics.to_string(), lines))
+    let displayed = metrics.split_whitespace()
+        .map(|value| value.parse::<f32>().map(wgl_metric).map_err(|_| Fail::Bad))
+        .collect::<Res<Vec<_>>>()?.join(" ");
+    Ok((displayed, lines))
 }
 
 fn outline_field<const N: usize>(data: &mut &[u8]) -> Res<[u8; N]> {
