@@ -1130,9 +1130,9 @@ fn is_mixed_ellipse_input(gs: &[&Geom], op: Op) -> bool {
     };
     match gs {
         [g] => mixed_ellipse(g),
-        [Geom::Xf(a, x), Geom::Xf(b, y)] => matches!(op, Op::Union | Op::Intersect)
-            && x == y && matches!((a.as_ref(), b.as_ref()), (Geom::Ell(a), Geom::Ell(b)) if a == b)
-            && mixed_ellipse(gs[0]),
+        [first, second] => matches!(op, Op::Union | Op::Intersect) && mixed_ellipse(first)
+            && matches!((first, second), (Geom::Xf(a, x), Geom::Xf(b, y))
+                if x == y && matches!((a.as_ref(), b.as_ref()), (Geom::Ell(a), Geom::Ell(b)) if a == b)),
         _ => false,
     }
 }
@@ -1522,8 +1522,10 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, split_ellipse
                     if coincident.len() != 2 * gs.len() {
                         return Err(bad());
                     }
-                    let mut spans = coincident.iter().map(|&edge| pieces[edge].line)
-                        .filter(|&line| lines[line].tag == 0);
+                    let mut spans = coincident.iter().filter_map(|&edge| {
+                        let line = pieces.get(edge)?.line;
+                        (lines.get(line)?.tag == 0).then_some(line)
+                    });
                     let a = spans.next().ok_or_else(bad)?;
                     let b = spans.next().ok_or_else(bad)?;
                     if spans.next().is_some() {
@@ -1531,7 +1533,10 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, split_ellipse
                     }
                     // Both spans must have been clipped before the sink can
                     // choose a line without resolving a surviving cubic.
-                    if [a, b].iter().any(|&line| parts[line].is_none() || on[line].len() <= 2) {
+                    if [a, b].iter().any(|&line| {
+                        parts.get(line).is_none_or(Option::is_none)
+                            || on.get(line).is_none_or(|vertices| vertices.len() <= 2)
+                    }) {
                         return Err(bad());
                     }
                     (None, false)
