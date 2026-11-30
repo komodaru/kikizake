@@ -753,21 +753,19 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Vec
                 let filled_after = inside(fills(&incoming));
                 filled_sector |= filled_after;
                 every_sector_filled &= filled_after;
-                // Alternate fill can hide the returning sides of a folded
-                // contour while its original vertex survives as a point.
+                // Opposite sides of an alternate-fill contour can leave a
+                // hollow point at the end of their coincident pieces.
                 if op == Op::Intersect && group.len() > 1 {
                     let mut directions = [(false, false); 2];
-                    let mut original_end = [false; 2];
                     for &edge in group {
                         let line = &lines[pieces[edge].line];
                         if !winds[line.tag] && line.dir != 0 {
                             let (positive, negative) = &mut directions[line.tag];
                             *positive |= line.dir > 0;
                             *negative |= line.dir < 0;
-                            original_end[line.tag] |= Q::int(line.e) == v;
                         }
                     }
-                    folded_tail |= (0..2).any(|i| directions[i] == (true, true) && original_end[i]);
+                    folded_tail |= directions.contains(&(true, true));
                 }
             }
         }
