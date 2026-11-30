@@ -1199,6 +1199,28 @@ d2xf 1 0 {matrix}
 d2combine 1 1 {combine}
 end");
     }
+    for (name, x_ellipse, matrix, combine) in [
+        ("successive-rises", "4.5 13 3 7", "0.25 -9e-07 0 0 0.9375 2", "union 0.049995"),
+        ("isolated-late-rise", "2 -3 4 7", "0.25 -6.75e-07 0 0 -1.0625 1", "union 0.06666"),
+        ("early-tie", "-3 4 6.125 3", "0.375 -3.7551020408163265e-07 0 0 0.125 0.25", "intersect 0.15310968749999998"),
+        ("alternating-rows", "2 -3 6.125 7", "0.5 -1.836734693877551e-07 0 0 -1.5625 0", "union 0.20414625"),
+        ("late-ties", "2 13 1.5 7", "0.5 -7.5e-07 0 0 -0.9375 0", "union 0.037500000000000006"),
+        ("late-rise", "4.5 -3 3 0.75", "0.75 -2.5e-07 0 0 2.625 0", "union 0.14998499999999998"),
+        ("positive-midpoint", "2 -4 0.75 3", "0.25 -6e-07 0 0 2.75 -1", "union 0.009375000000000001"),
+        ("negative-midpoint", "-3 3 2.5 0.75", "1.125 -2.4e-07 0 0 0.375 -4", "union 0.18748125"),
+        ("zero-end-midpoint", "-3 -4 4 0.75", "0.5 -1.875e-07 0 0 -0.5 0.25", "union 0.13332"),
+    ] {
+        writeln!(s, "case outline-tied-projection-x-groups-{name}
+d2ell 0 {x_ellipse}
+d2xf 1 0 {matrix}
+d2combine 1 1 {combine}
+end");
+    }
+    writeln!(s, "case outline-open-reversed-x-translated
+d2ell 0 2 -4 3 3
+d2xf 1 0 0.375 -6e-07 0 0 -1.5625 -7.5
+d2combine 1 1 intersect 0.07499249999999999
+end");
     writeln!(s, "case outline-open-reversed-x
 d2ell 0 -1.75 12 0.5 2
 d2xf 1 0 2 -9.5367431640625e-07 0 0 2.3125 0

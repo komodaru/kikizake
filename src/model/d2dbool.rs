@@ -339,7 +339,13 @@ fn reversed_ellipse_groups(first: HollowEnd, edges: &[HollowEdge], joins: &[[Opt
         (true, b"0+0+00" | b"000+00") => Some(&[2, 1, 2, 1]),
         (true, b"0+0000") => Some(&[3, 1, 1, 1]),
         (true, b"00+++0" | b"00++00" | b"00+000") => Some(&[1, 2, 1, 1, 1]),
-        (true, b"0+0++0+0" | b"0+000000" | b"000++000") => Some(&[1, 2, 1, 1, 1, 1, 1]),
+        (true, b"0+0++0+0" | b"0+000000" | b"000++000" | b"000+0000") => Some(&[1, 2, 1, 1, 1, 1, 1]),
+        (true, b"0++++++0") => Some(&[2, 1, 1, 1, 1, 1, 1]),
+        (true, b"0++++0+0") => Some(&[1, 1, 1, 1, 4]),
+        (true, b"0+0++++0") => Some(&[2, 1, 1, 1, 1, 2]),
+        (true, b"0+0+0+00") => Some(&[1, 1, 2, 2, 2]),
+        (true, b"00+0+0+0") => Some(&[2, 2, 3, 1]),
+        (true, b"000+00+0") => Some(&[2, 2, 1, 1, 2]),
         (true, b"0+0++000") => Some(&[3, 1, 2, 1, 1]),
         (true, b"0+00+0+0" | b"000+0+00") => Some(&[1, 2, 1, 3, 1]),
         (true, b"0+00+000") => Some(&[1, 1, 1, 1, 2, 1, 1]),
@@ -604,6 +610,7 @@ fn shared_outline_cubic(curve: [[f64; 2]; 4], part: Part, reverse: bool, end: (f
         let either_trim = rounded_y || reversed_group;
         let mut crosses_zero_at_midpoint = false;
         let mut tied_midpoint = false;
+        let mut nearer_x_midpoint = false;
         for (i, (a, b)) in chosen.into_iter().flatten().zip(other.into_iter().flatten()).enumerate() {
             if output_coordinate(a).to_bits() != output_coordinate(b).to_bits()
                 && (halfway(a) || projection.check_opposite_midpoint && halfway(b))
@@ -614,6 +621,7 @@ fn shared_outline_cubic(curve: [[f64; 2]; 4], part: Part, reverse: bool, end: (f
                 crosses_zero_at_midpoint |= (either_trim || halfway(backward[i / 2][axis]))
                     && curve.iter().any(|p| p[axis] < 0.0) && curve.iter().any(|p| p[axis] > 0.0);
                 tied_midpoint = true;
+                nearer_x_midpoint |= axis == 0 && forward[i / 2][0].abs() < forward[1 - i / 2][0].abs();
                 result = backward;
             }
         }
@@ -629,8 +637,14 @@ fn shared_outline_cubic(curve: [[f64; 2]; 4], part: Part, reverse: bool, end: (f
             && (crosses_zero_at_midpoint || curve[0][1] == curve[1][1]);
         // Other measured ties use the backward trim at the first subdivision
         // of each four-step group and the forward trim at the other steps.
-        if (crosses_zero_at_midpoint || reverse_y_group && tied_midpoint)
-            && step % 4 != 0 && !keep_backward
+        // For a reversed X fragment around the original midpoint, a change of
+        // source row also enables cadence for the X control nearer zero.
+        let reverse_x_crosses_row = reversed_group && reverse
+            && matches!(projection.axis, ProjectionAxis::ReverseX)
+            && part.ta < 0.5 && part.tb > 0.5 && curve[0][1] != curve[1][1];
+        let round_by_step = crosses_zero_at_midpoint
+            || reverse_y_group && tied_midpoint || reverse_x_crosses_row && nearer_x_midpoint;
+        if round_by_step && step % 4 != 0 && !keep_backward
         {
             result = forward;
         }
