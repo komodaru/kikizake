@@ -63,6 +63,10 @@ struct Part {
 }
 
 impl Part {
+    fn emitted_step(self, count: usize, reverse: bool) -> usize {
+        if reverse { count.saturating_sub(1).saturating_sub(self.step) } else { self.step }
+    }
+
     fn then(self, next: Self, reverse: bool) -> Option<Self> {
         if self.curve != next.curve {
             return None;
@@ -292,7 +296,9 @@ fn hollow_figures(edges: &[HollowEdge], curves: &[[[f64; 2]; 4]], steps: &[usize
             let curve = curves.get(part.curve).ok_or_else(bad)?;
             if shared {
                 let projection = projection.ok_or_else(bad)?;
-                shared_outline_cubic(*curve, part, reverse, point, projection.check_opposite_midpoint, &restore)
+                let count = steps.get(part.curve).copied().ok_or_else(bad)?;
+                let step = part.emitted_step(count, reverse);
+                shared_outline_cubic(*curve, part, reverse, point, projection, step, &restore)
             } else {
                 Ok(outline_cubic(*curve, part, reverse, point, &out))
             }
@@ -335,7 +341,7 @@ fn hollow_figures(edges: &[HollowEdge], curves: &[[[f64; 2]; 4]], steps: &[usize
                         let [p0, p1, p2, p3] = *curves.get(next.curve).ok_or_else(bad)?;
                         let ([x, y], [u, v]) = if rev { (p0, p1) } else { (p2, p3) };
                         let flat_end = x - u == 0.0 && y - v == 0.0;
-                        let index = if rev { count.saturating_sub(1).saturating_sub(next.step) } else { next.step };
+                        let index = next.emitted_step(count, rev);
                         let remaining = projection.group_len(count, index, flat_end).saturating_sub(1);
                         if remaining == 0 {
                             segs.push(cubic(next, rev, p, true)?);
@@ -404,7 +410,7 @@ fn orient_cubic(mut curve: [[f64; 2]; 4], mut part: Part, reverse: bool) -> ([[f
     (curve, part)
 }
 
-fn shared_outline_cubic(curve: [[f64; 2]; 4], part: Part, reverse: bool, end: (f32, f32), check_opposite_midpoint: bool,
+fn shared_outline_cubic(curve: [[f64; 2]; 4], part: Part, reverse: bool, end: (f32, f32), projection: SharedProjection, step: usize,
                         restore: &impl Fn((f64, f64)) -> (f64, f64)) -> Res<Seg> {
     let controls = |flip: bool| {
         let (b, p) = orient_cubic(curve, part, flip);
@@ -427,22 +433,30 @@ fn shared_outline_cubic(curve: [[f64; 2]; 4], part: Part, reverse: bool, end: (f
     // Oblique projections and curves separated by a straight span can reach
     // the measured midpoint only in the opposite trim direction.
     let mut result = chosen;
-    if check_opposite_midpoint || chosen.iter().flatten().copied().any(halfway) {
+    if projection.check_opposite_midpoint || chosen.iter().flatten().copied().any(halfway) {
         let other = controls(!flip);
-        let backward = if flip { chosen } else { other };
+        let (forward, backward) = if flip { (other, chosen) } else { (chosen, other) };
+        let mut crosses_zero_at_midpoint = false;
         for (i, (a, b)) in chosen.into_iter().flatten().zip(other.into_iter().flatten()).enumerate() {
             if output_coordinate(a).to_bits() != output_coordinate(b).to_bits()
-                && (halfway(a) || check_opposite_midpoint && halfway(b))
+                && (halfway(a) || projection.check_opposite_midpoint && halfway(b))
             {
                 // A midpoint in the backward trim can still be sensitive to
                 // cancellation when the source coordinate spans zero.
                 let axis = i % 2;
-                if halfway(backward[i / 2][axis])
-                    && curve.iter().any(|p| p[axis] < 0.0) && curve.iter().any(|p| p[axis] > 0.0)
-                {
-                    return Err(bad());
-                }
+                crosses_zero_at_midpoint |= halfway(backward[i / 2][axis])
+                    && curve.iter().any(|p| p[axis] < 0.0) && curve.iter().any(|p| p[axis] > 0.0);
                 result = backward;
+            }
+        }
+        if crosses_zero_at_midpoint {
+            if !matches!((projection.shape, projection.axis), (SharedShape::Ellipse, ProjectionAxis::ForwardX)) {
+                return Err(bad());
+            }
+            // The measured ellipse cadence uses the backward trim at the
+            // first subdivision of each four-step group.
+            if step % 4 != 0 {
+                result = forward;
             }
         }
     }

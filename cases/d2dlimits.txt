@@ -558,6 +558,66 @@ d2ell 0 13 13 24 7
 d2xf 1 0 1 1.01 0 0 13 2.25
 d2combine 1 1 union 0.015625
 end
+case outline-shared-trim-midpoint-wider-fragment-union
+d2ell 0 13 13 24 7
+d2xf 1 0 1 1.005 0 0 12.75 2
+d2combine 1 1 union 0.03125
+end
+case outline-shared-trim-midpoint-wider-fragment-intersect
+d2ell 0 13 13 24 7
+d2xf 1 0 1 1.005 0 0 12.75 2
+d2combine 1 1 intersect 0.03125
+end
+case outline-shared-trim-midpoint-fine-union
+d2ell 0 13 -13 24 7
+d2xf 1 0 1 1.025 0 0 14 2.5
+d2combine 1 1 union 0.0078125
+end
+case outline-shared-trim-midpoint-fine-intersect
+d2ell 0 13 -13 24 7
+d2xf 1 0 1 1.025 0 0 14 2.5
+d2combine 1 1 intersect 0.0078125
+end
+case outline-shared-trim-midpoint-coarse-union
+d2ell 0 13 -13 24 7
+d2xf 1 0 1 1.025 0 0 14 2.5
+d2combine 1 1 union 0.015625
+end
+case outline-shared-trim-midpoint-coarse-intersect
+d2ell 0 13 -13 24 7
+d2xf 1 0 1 1.025 0 0 14 2.5
+d2combine 1 1 intersect 0.015625
+end
+case outline-shared-trim-midpoint-intermediate-union
+d2ell 0 13 -13 24 7
+d2xf 1 0 1 1.025 0 0 14 2.5
+d2combine 1 1 union 0.0234375
+end
+case outline-shared-trim-midpoint-intermediate-intersect
+d2ell 0 13 -13 24 7
+d2xf 1 0 1 1.025 0 0 14 2.5
+d2combine 1 1 intersect 0.0234375
+end
+case outline-shared-trim-midpoint-reflected-union
+d2ell 0 13 13 24 7
+d2xf 1 0 -1 0.85 0 0 13 2.25
+d2combine 1 1 union 0.015625
+end
+case outline-shared-trim-midpoint-reflected-intersect
+d2ell 0 13 13 24 7
+d2xf 1 0 -1 0.85 0 0 13 2.25
+d2combine 1 1 intersect 0.015625
+end
+case outline-shared-trim-midpoint-translated-union
+d2ell 0 13 13 24 7
+d2xf 1 0 1 0.97 0 0 12.75 2
+d2combine 1 1 union 0.0625
+end
+case outline-shared-trim-midpoint-translated-intersect
+d2ell 0 13 13 24 7
+d2xf 1 0 1 0.97 0 0 12.75 2
+d2combine 1 1 intersect 0.0625
+end
 case outline-ellipse-oblique-reversed-tie
 d2ell 0 0 -3 1.5 3
 d2xf 1 0 0.5 -5e-07 0 0 2.25 2.25

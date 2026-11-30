@@ -1123,6 +1123,22 @@ d2ell 0 13 13 24 7
 d2xf 1 0 1 1.01 0 0 13 2.25
 d2combine 1 1 union 0.015625
 end");
+    for (name, center_y, matrix, tolerance) in [
+        ("wider-fragment", 13, "1 1.005 0 0 12.75 2", 0.03125),
+        ("fine", -13, "1 1.025 0 0 14 2.5", 0.0078125),
+        ("coarse", -13, "1 1.025 0 0 14 2.5", 0.015625),
+        ("intermediate", -13, "1 1.025 0 0 14 2.5", 0.0234375),
+        ("reflected", 13, "-1 0.85 0 0 13 2.25", 0.015625),
+        ("translated", 13, "1 0.97 0 0 12.75 2", 0.0625),
+    ] {
+        for op in ["union", "intersect"] {
+            writeln!(s, "case outline-shared-trim-midpoint-{name}-{op}
+d2ell 0 13 {center_y} 24 7
+d2xf 1 0 {matrix}
+d2combine 1 1 {op} {tolerance}
+end");
+        }
+    }
     writeln!(s, "case outline-ellipse-oblique-reversed-tie
 d2ell 0 0 -3 1.5 3
 d2xf 1 0 0.5 -5e-07 0 0 2.25 2.25
