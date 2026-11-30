@@ -1731,6 +1731,17 @@ d2tess 0
 d2area 0
 end");
     }
+    for (name, figures) in [
+        ("unequal-tips", "m 0 0 4 0 -1 3 z m 0 0 1 5 -4 0 z"),
+        ("unequal-tips-reflected", "m 0 0 -4 0 1 5 z m 0 0 -1 3 4 0 z"),
+        ("unequal-widths", "m 1 0 3 0 -1 2 z m 0 0 1 4 -4 0 z"),
+    ] {
+        writeln!(s, "case tess-first-piece-{name}
+d2path 0 wind {figures}
+d2tess 0
+d2area 0
+end");
+    }
     s
 }
 

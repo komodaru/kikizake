@@ -433,8 +433,8 @@ pub fn scan(wind: bool, figs: &[Vec<(i128, i128)>]) -> Res<Scan> {
     Ok(Scan { tris: sc.tris.into_iter().map(|t| t.map(|v| (v.0 * f, v.1 * f))).collect(), acc: sc.acc * f * f })
 }
 
-// For an exchanged right boundary, use the arriving boundary's segment when it
-// is still on its first piece and the line taking over was split later.
+// For an exchanged right boundary, use the incoming right edge when its
+// original start precedes the start of the incoming left piece.
 fn intersection_point(
     pair: &[(usize, I, I, usize)],
     lines: &[Line],
@@ -451,7 +451,6 @@ fn intersection_point(
         let right = edges.get(tr.edge).ok_or_else(bad)?;
         let next_right = edges.get(hr.edge).ok_or_else(bad)?;
         if left.line == k && right.line == o && next_right.line == k
-            && left.a != Q::int(lines.get(k).ok_or_else(bad)?.s)
             && right.a == Q::int(lines.get(o).ok_or_else(bad)?.s)
             && sweep(right.a, left.a) == Ordering::Less
         {
