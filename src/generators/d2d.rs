@@ -1727,6 +1727,50 @@ d2read
 end");
         }
     }
+    // Reflect the source ellipse across its center to reverse the cubic winding
+    // while retaining the same transformed contour.
+    for (name, radius, x_scale, x_shift, step) in [
+        ("rise-zero", "4e18", 1, "0.25", 0),
+        ("rise-half", "4e18", 1, "0.25", 8),
+        ("rise-seven-eighths", "4e18", 1, "0.25", 14),
+        ("rise-one", "4e18", 1, "0.25", 16),
+        ("fall-wide", "1e19", -1, "7.75", 0),
+    ] {
+        for (winding, y_scale, y_shift) in [("forward", 1, 0), ("reverse", -1, -3)] {
+            let dy = step as f32 / 16.0 + y_shift as f32;
+            let geometry = format!("d2ell 0 -0.2 -1.5 {radius} 0.23\nd2xf 1 0 {x_scale} 1 0 {y_scale} {x_shift} {dy}");
+            writeln!(s, "case curve-diagonal-winding-{name}-{winding}-sink
+{geometry}
+d2simp 1 cubics
+end");
+            for aa in ["aliased", "per"] {
+                writeln!(s, "case curve-diagonal-winding-{name}-{winding}-{aa}
+{geometry}
+d2target 8 8
+d2aa {aa}
+d2clear 19 55 87 201
+d2fillg 1 255 255 255 255
+d2read
+end");
+            }
+        }
+    }
+    // Keep the two near vertices and their immediate neighbors from Simplify.
+    for (name, points) in [
+        ("rise-zero-reverse", "0xd9b4ae95 0xd9b4ae95 0x3e800000 0xbfa28f5c 0x59b7e9e9 0x59b7e9e9 0x59b4ae95 0x59b4ae95 0x3e800000 0xbfdd70a4 0xd9b7e9e9 0xd9b7e9e9"),
+        ("rise-seven-eighths-reverse", "0xd9b4ae95 0xd9b4ae95 0x3e800000 0xbeca3d70 0x59b7e9e9 0x59b7e9e9 0x59b4ae95 0x59b4ae95 0x3e800000 0xbf5ae148 0xd9b7e9e9 0xd9b7e9e9"),
+        ("rise-one-reverse", "0xd9b4ae95 0xd9b4ae95 0x3e800000 0xbe8a3d70 0x59b7e9e9 0x59b7e9e9 0x59b4ae95 0x59b4ae95 0x3e800000 0xbf3ae148 0xd9b7e9e9 0xd9b7e9e9"),
+        ("fall-wide-forward", "0x5a649f4e 0xda649f4e 0x40f80000 0xbfdd70a4 0xda65e465 0x5a65e465 0xda649f4e 0x5a649f4e 0x40f80000 0xbfa28f5c 0x5a65e465 0xda65e465"),
+    ] {
+        writeln!(s, "case curve-diagonal-winding-{name}-lines
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2path 0 alt m {points} z
+d2fillg 0 255 255 255 255
+d2read
+end");
+    }
     let infinite = "0xff800000 0xff800000 0x7f800000 0x7f800000";
     let maximum = "-3.4028235e38 -3.4028235e38 3.4028235e38 3.4028235e38";
     let identity = "1 0 0 1 0 0";
