@@ -923,6 +923,8 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Opt
     }
     let workspace = Workspace::new(merged.unwrap_or([0.0; 4]), SCALE);
     let mixed_projection: Vec<_> = gs.iter().map(|g| workspace.centered && mixes_collapsed_axes(g)).collect();
+    let centered_ellipse = mixed_projection.as_slice() == [true]
+        && matches!(gs, [Geom::Xf(source, _)] if matches!(source.as_ref(), Geom::Ell(_)));
     let tol = workspace.scale() * f64::from(tol).max(ext * 3e-12);
     let ws = |p| workspace.snap(p);
     let mut curves: Vec<[[f64; 2]; 4]> = Vec::new();
@@ -1224,9 +1226,13 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Opt
                     let i = pieces.get(h).ok_or_else(bad)?.line;
                     let line = lines.get(i).ok_or_else(bad)?;
                     if let Some((part, forward)) = *parts.get(i).ok_or_else(bad)? {
-                        // Rounding a mixed-axis collapse in the centered
-                        // workspace can move crossings between curved spans.
-                        if mixed_projection.get(line.tag).copied().ok_or_else(bad)? {
+                        // A centered ellipse Outline can retain coincident
+                        // uncut fragments with matching controls. Combine may
+                        // join these fragments even when neither span was cut.
+                        let whole = on.get(i).is_some_and(|vertices| vertices.len() == 2);
+                        if mixed_projection.get(line.tag).copied().ok_or_else(bad)?
+                            && !(centered_ellipse && whole)
+                        {
                             return Err(bad());
                         }
                         let span = (line.s, line.e);
@@ -1237,7 +1243,7 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Opt
                         }
                         original_span = Some(span);
                         curved = curved.saturating_add(1);
-                        if on.get(i).is_some_and(|vs| vs.len() == 2) {
+                        if whole {
                             let b = trim_part(*curves.get(part.curve).ok_or_else(bad)?, part);
                             let controls = if forward { [b[1], b[2]] } else { [b[2], b[1]] };
                             let controls = controls.map(|[x, y]| {
@@ -1271,7 +1277,7 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Opt
                     !straight_from_same_input && on.get(pc.line).is_some_and(|line| line.len() == 2)
                 });
                 let shared_curves = part.is_some() && curved >= 4;
-                if shared_curves && shared_projection.is_none() {
+                if shared_curves && shared_projection.is_none() && !centered_ellipse {
                     return Err(bad());
                 }
                 have_hollow_head = true;
@@ -1352,6 +1358,12 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Opt
         cycles.push(c);
     }
     let check_groups = matches!(op, Op::Union | Op::Intersect);
+    if centered_ellipse && hollow_edges.iter().any(|edge| edge.part.is_some())
+        && (!bnd.is_empty() || !hollow_points.is_empty()
+            || hollow_edges.iter().any(|edge| edge.part.is_none()))
+    {
+        return Err(bad());
+    }
     let grid_scale = (!workspace.centered).then_some(f);
     let mut figs: Vec<_> = hollow_figures(&hollow_edges, &curves, &curve_steps, shared_projection,
                                          check_groups, restore, grid_scale)?.into_iter()

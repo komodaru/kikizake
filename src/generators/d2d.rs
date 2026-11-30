@@ -1272,6 +1272,31 @@ d2xf 1 0 {matrix}
 d2combine 1 1 {combine}
 end");
     }
+    writeln!(s, "case outline-centered-whole-diagonal
+d2ell 0 0 0 4 4
+d2xf 1 0 4398046511104 4398046511104 -4398046511104 -4398046511104 0 0
+d2outline 1 549755813888.0
+end");
+    writeln!(s, "case outline-centered-whole-reflected
+d2ell 0 0.5 -2 2 1
+d2xf 1 0 4398046511104 4398046511104 -8796093022208 -8796093022208 0 0
+d2outline 1 412316860416.0
+end");
+    writeln!(s, "case outline-centered-whole-negative-slope
+d2ell 0 2 -0.5 2 4
+d2xf 1 0 137438953472 -137438953472 68719476736.0 -68719476736.0 68719476736.0 -68719476736.0
+d2outline 1 8589934592.0
+end");
+    writeln!(s, "case outline-centered-whole-translated
+d2ell 0 -1.25 1.75 7 7
+d2xf 1 0 33554432 33554432 -33554432 -33554432 -100663296 -100663296
+d2outline 1 2097152.0
+end");
+    writeln!(s, "case combine-open-centered-grouped
+d2ell 0 0 0 4 4
+d2xf 1 0 4398046511104 4398046511104 -4398046511104 -4398046511104 0 0
+d2combine 1 1 union 549755813888.0
+end");
     writeln!(s, "case outline-open-centered-mixed-axes
 d2ell 0 0 0 3 5
 d2xf 1 0 268435456 268435456 268435456 268435456 0 0
