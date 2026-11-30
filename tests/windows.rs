@@ -102,16 +102,35 @@ fn models_match_windows() {
                 bad.push(format!("{s}-{arch}: expected a successful recording and exact output for every operation"));
             }
             if *s == "d2dgradientmap" {
-                let pixels = |name: &str| {
+                let pixels = |name: &str, size: usize| {
                     let (_, lines) = recorded.cases.iter().find(|(n, _)| n == name).unwrap_or_else(|| panic!("missing {name} on {arch}"));
-                    let first_row = lines.iter().position(|line| line == "px 0 8 8 32").expect("missing radial pixels") + 1;
-                    &lines[first_row..first_row + 8]
+                    let header = format!("px 0 {size} {size} {}", 4 * size);
+                    let first_row = lines.iter().position(|line| *line == header).expect("missing radial pixels") + 1;
+                    &lines[first_row..first_row + size]
                 };
                 for (family, mirror_changes) in [("positive-axis", false), ("negative-axis", true)] {
                     for (extend, changes) in [("clamp", false), ("wrap", true), ("mirror", mirror_changes)] {
                         let name = format!("radial-tangent-{family}-{extend}");
-                        assert_eq!(pixels(&format!("{name}-inside-1")) != pixels(&format!("{name}-edge")),
+                        assert_eq!(pixels(&format!("{name}-inside-1"), 8) != pixels(&format!("{name}-edge"), 8),
                             changes, "{s}-{arch} {name}");
+                    }
+                }
+                // Compare each pair after reversing the four pixels in each row.
+                for (extend, inside_differences) in [("wrap", 12), ("mirror", 6)] {
+                    for (side, differences) in [("inside-1", inside_differences), ("edge", 0), ("outside-1", 0)] {
+                        let mut count = 0;
+                        for x in 0..4 {
+                            for y in 0..4 {
+                                let base = format!("radial-focal-reflection-{extend}-{side}");
+                                let left = pixels(&format!("{base}-left-{x}-{y}"), 4);
+                                let right = pixels(&format!("{base}-right-{x}-{y}"), 4);
+                                let same = left.iter().zip(right).all(|(l, r)| {
+                                    l.as_bytes().chunks_exact(8).eq(r.as_bytes().chunks_exact(8).rev())
+                                });
+                                count += usize::from(!same);
+                            }
+                        }
+                        assert_eq!(count, differences, "{s}-{arch} {extend} {side}");
                     }
                 }
             }

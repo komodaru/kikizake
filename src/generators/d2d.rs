@@ -2652,6 +2652,26 @@ end");
             }
         }
     }
+    let radius = 2.0_f32;
+    for (side, ulps) in [("inside-1", -1), ("edge", 0), ("outside-1", 1)] {
+        for (direction, sign, pixel_x) in [("right", 1.0, 3.5), ("left", -1.0, 0.5)] {
+            let ox = sign * f32::from_bits(radius.to_bits().wrapping_add_signed(ulps));
+            for (x, dx) in [0.25, 0.375, 0.5, 0.625].into_iter().enumerate() {
+                let cx = pixel_x - sign * (radius + dx);
+                for (y, dy) in [0.0, 0.25, 0.5, 0.75].into_iter().enumerate() {
+                    let cy = 0.5 - dy;
+                    for ext in ["wrap", "mirror"] {
+                        writeln!(s, "case radial-focal-reflection-{ext}-{side}-{direction}-{x}-{y}
+d2target 4 4
+d2clear 17 55 97 255
+d2grad -4 -4 5 5 rad 10 {ext} {cx} {cy} {ox} 0 {radius} {radius} 3 0 0 0 255 255 0.5 0 0 255 255 1 255 0 0 255
+d2read
+end");
+                    }
+                }
+            }
+        }
+    }
     let opacity = 71.5f64 / 215.0;
     writeln!(s, "case radial-brush-solid-opacity-rounding
 d2target 1 1

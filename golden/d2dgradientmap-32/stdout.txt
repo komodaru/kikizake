@@ -8112,6 +8112,1542 @@ px 0 8 8 32
 4d4579ee1cb3d5fd4b61acf24d4f93f04e4b85ef4d487fee4c467cee4d467bee
 4d4e90ef486eb1f4329ac8f94a64adf24d539df04d4f92f04d4d8cef4e4c89ef
 4a66adf34d4c89ef2da2ccfa3595c6f94770b2f44d5ba7f14d549ff04d5199f0
+case radial-focal-reflection-wrap-inside-1-right-0-0
+target 00000000
+end 00000000
+px 0 4 4 32
+c400a4ffe50046ffff0000ffdd005eff
+bf00b1ffd2007cffda0065ffdd005eff
+e4004affde005bffda0065ffdd005eff
+dc005fffbf00b1fff60017ffdd005eff
+case radial-focal-reflection-mirror-inside-1-right-0-0
+target 00000000
+end 00000000
+px 0 4 4 32
+c400a4ffe50046ffff0000ffbc00bcff
+bc00bcffd2007cffda0065ffbc00bcff
+bc00bcffbc00bcffe00056ffbc00bcff
+de005cfffb000affbc00bcffbc00bcff
+case radial-focal-reflection-wrap-inside-1-right-0-1
+target 00000000
+end 00000000
+px 0 4 4 32
+c300a5ffe40049ffff0000ffdd005eff
+c6009effc8009affc100abffdd005eff
+f10026fff20021ffcc008dffdd005eff
+c90095ffd60072ffc100abffdd005eff
+case radial-focal-reflection-mirror-inside-1-right-0-1
+target 00000000
+end 00000000
+px 0 4 4 32
+c300a5ffe40049ffff0000ffbc00bcff
+bc00bcffc8009affc100abffbc00bcff
+bc00bcffbc00bcffff0000ffbc00bcff
+f10026ffff0000fff90010ffbc00bcff
+case radial-focal-reflection-wrap-inside-1-right-0-2
+target 00000000
+end 00000000
+px 0 4 4 32
+c100acffe10053fffc0007ffdd005eff
+ce0087ffbd00b9ffd50075ffdd005eff
+fe0001fff4001efffc0007ffdd005eff
+c200a8fff60017fffc0007ffdd005eff
+case radial-focal-reflection-mirror-inside-1-right-0-2
+target 00000000
+end 00000000
+px 0 4 4 32
+c100acffe10053fffc0007ffbc00bcff
+bc00bcffbc00bcffbc00bcffbc00bcff
+bc00baffc6009dfffc0007ffbc00bcff
+ff0000ffff0000fffc0007ffbc00bcff
+case radial-focal-reflection-wrap-inside-1-right-0-3
+target 00000000
+end 00000000
+px 0 4 4 32
+bd00b7ffdb0064ffee002fffdd005eff
+d8006bffcc008dfff90010ffdd005eff
+ee002fffdb0064ffc100abffdd005eff
+d8006bffe40049ffcc008dffdd005eff
+case radial-focal-reflection-mirror-inside-1-right-0-3
+target 00000000
+end 00000000
+px 0 4 4 32
+bd00b7ffdb0064ffee002fffbc00bcff
+bc00bcffbc00bcffbc00bcffbc00bcff
+cc008dffdf0057ffc100abffbc00bcff
+ff0000ffe40049ffbc00bcffbc00bcff
+case radial-focal-reflection-wrap-inside-1-right-1-0
+target 00000000
+end 00000000
+px 0 4 4 32
+c80098ffea003affff0000ffdd005eff
+bc00bcffd50074ffd60072ffdd005eff
+e20050ffe00055ffbc00b9ffdd005eff
+db0062ffc100adffbc00b9ffdd005eff
+case radial-focal-reflection-mirror-inside-1-right-1-0
+target 00000000
+end 00000000
+px 0 4 4 32
+c80098ffea003affff0000ffbc00bcff
+bc00bcffd50074ffd60072ffbc00bcff
+bc00bcffbc00bcffff0000ffbc00bcff
+df0059ffff0000ffff0000ffbc00bcff
+case radial-focal-reflection-wrap-inside-1-right-1-1
+target 00000000
+end 00000000
+px 0 4 4 32
+c7009affe9003dffff0000ffdd005eff
+c300a7ffc90095ffc000b0ffdd005eff
+ef002afff60018fff5001affdd005eff
+c7009affe10052ffed0031ffdd005eff
+case radial-focal-reflection-mirror-inside-1-right-1-1
+target 00000000
+end 00000000
+px 0 4 4 32
+c7009affe9003dffff0000ffbc00bcff
+bc00bcffc90095ffbc00bcffbc00bcff
+bc00bcffbc00bcffff0000ffbc00bcff
+f30021ffff0000ffed0031ffbc00bcff
+case radial-focal-reflection-wrap-inside-1-right-1-2
+target 00000000
+end 00000000
+px 0 4 4 32
+c500a1ffe50048fffe0002ffdd005eff
+cb008fffbc00bbffe40049ffdd005eff
+ff0000ffef002cffc80098ffdd005eff
+c500a0fff9000effe40049ffdd005eff
+case radial-focal-reflection-mirror-inside-1-right-1-2
+target 00000000
+end 00000000
+px 0 4 4 32
+c500a1ffe50048fffe0002ffbc00bcff
+bc00bcffbc00bcffbc00bcffbc00bcff
+bc00bcffcb008fffc80098ffbc00bcff
+ff0000fff9000effbc00bcffbc00bcff
+case radial-focal-reflection-wrap-inside-1-right-1-3
+target 00000000
+end 00000000
+px 0 4 4 32
+c100acffde005bffed0031ffdd005eff
+d60071ffcd008cffed0031ffdd005eff
+ee002fffd40077fff5001affdd005eff
+dc0060ffd40077ffc000b0ffdd005eff
+case radial-focal-reflection-mirror-inside-1-right-1-3
+target 00000000
+end 00000000
+px 0 4 4 32
+c100acffde005bffed0031ffbc00bcff
+bc00bcffbc00bcffcd008affbc00bcff
+cc008dffe60044ffbc00bcffbc00bcff
+ff0000ffd40077ffff0000ffbc00bcff
+case radial-focal-reflection-wrap-inside-1-right-2-0
+target 00000000
+end 00000000
+px 0 4 4 32
+cc008dffee002fffff0000ffdd005eff
+bf00b2ffd8006dffcc008dffdd005eff
+e00055ffe2004effee002fffdd005eff
+da0066ffcc008dffcc008dffdd005eff
+case radial-focal-reflection-mirror-inside-1-right-2-0
+target 00000000
+end 00000000
+px 0 4 4 32
+cc008dffee002fffff0000ffbc00bcff
+bf00b2ffd8006dffcc008dffbc00bcff
+bc00bcffbc00bcffff0000ffbc00bcff
+e00055ffff0000ffcc008dffbc00bcff
+case radial-focal-reflection-wrap-inside-1-right-2-1
+target 00000000
+end 00000000
+px 0 4 4 32
+cb008fffec0032ffff0000ffdd005eff
+c000b0ffcb0090ffd00081ffdd005eff
+ef002cfffa000bffc80098ffdd005eff
+c500a1ffef002bffea003affdd005eff
+case radial-focal-reflection-mirror-inside-1-right-2-1
+target 00000000
+end 00000000
+px 0 4 4 32
+cb008fffec0032ffff0000ffbc00bcff
+bc00bcffcb0090ffbc00bcffbc00bcff
+bc00bcffbc00bcffc80098ffbc00bcff
+f5001affff0000ffd00081ffbc00bcff
+case radial-focal-reflection-wrap-inside-1-right-2-2
+target 00000000
+end 00000000
+px 0 4 4 32
+c90095ffe8003effff0000ffdd005eff
+c90096ffbc00bcffff0000ffdd005eff
+ff0000ffe8003effff0000ffdd005eff
+c90096ffe8003effff0000ffdd005eff
+case radial-focal-reflection-mirror-inside-1-right-2-2
+target 00000000
+end 00000000
+px 0 4 4 32
+c90095ffe8003effff0000ffbc00bcff
+bc00bcffbc00bcffbc00bcffbc00bcff
+bc00bcffd2007dffbc00bcffbc00bcff
+ff0000ffe8003effff0000ffbc00bcff
+case radial-focal-reflection-wrap-inside-1-right-2-3
+target 00000000
+end 00000000
+px 0 4 4 32
+c500a1ffe10052ffea003affdd005eff
+d40078ffce0089ffc80098ffdd005eff
+ed0031ffcb0090ffd00081ffdd005eff
+e10052ffc000b0fff20023ffdd005eff
+case radial-focal-reflection-mirror-inside-1-right-2-3
+target 00000000
+end 00000000
+px 0 4 4 32
+c500a1ffe10052ffea003affbc00bcff
+bc00bcffbc00bcfff20023ffbc00bcff
+cd008affef002bffff0000ffbc00bcff
+ff0000ffc000b0ffbc00bcffbc00bcff
+case radial-focal-reflection-wrap-inside-1-right-3-0
+target 00000000
+end 00000000
+px 0 4 4 32
+d00081fff20023ffff0000ffdd005eff
+c300a8ffda0067ffbd00b8ffdd005eff
+df0058ffe60043ffbd00b8ffdd005eff
+d8006dffda0066ffea003affdd005eff
+case radial-focal-reflection-mirror-inside-1-right-3-0
+target 00000000
+end 00000000
+px 0 4 4 32
+d00081fff20023ffff0000ffbc00bcff
+c300a8ffda0067ffbc00bcffbc00bcff
+bc00bcffbc00bcffbc00bcffbc00bcff
+e2004effff0000ffff0000ffbc00bcff
+case radial-focal-reflection-wrap-inside-1-right-3-1
+target 00000000
+end 00000000
+px 0 4 4 32
+d00083fff10026ffff0000ffdd005eff
+bd00b9ffcc008dffef002bffdd005eff
+ee002ffffd0005ffe10052ffdd005eff
+c200abfffd0005ffef002bffdd005eff
+case radial-focal-reflection-mirror-inside-1-right-3-1
+target 00000000
+end 00000000
+px 0 4 4 32
+d00083fff10026ffff0000ffbc00bcff
+bc00bcffcc008dffbc00bcffbc00bcff
+bc00bcffbd00b6ffd90069ffbc00bcff
+f80010fffd0005ffbc00bcffbc00bcff
+case radial-focal-reflection-wrap-inside-1-right-3-2
+target 00000000
+end 00000000
+px 0 4 4 32
+cd008affec0034fffd0003ffdd005eff
+c6009dffbc00bbffd00081ffdd005eff
+ff0000ffe00055fffd0003ffdd005eff
+cd008affd40078fffd0003ffdd005eff
+case radial-focal-reflection-mirror-inside-1-right-3-2
+target 00000000
+end 00000000
+px 0 4 4 32
+cd008affec0034fffd0003ffbc00bcff
+bc00bcffbc00bcffea003affbc00bcff
+bc00bcffda0066fffd0003ffbc00bcff
+ff0000ffd40078fffd0003ffbc00bcff
+case radial-focal-reflection-wrap-inside-1-right-3-3
+target 00000000
+end 00000000
+px 0 4 4 32
+c90097ffe40049ffe10052ffdd005eff
+d2007dffd00083ffef002bffdd005eff
+ec0034ffc000b0ffef002bffdd005eff
+e70042ffd00083ffe10052ffdd005eff
+case radial-focal-reflection-mirror-inside-1-right-3-3
+target 00000000
+end 00000000
+px 0 4 4 32
+c90097ffe40049ffe10052ffbc00bcff
+bc00bcffbc00bcffff0000ffbc00bcff
+ce0087fffa000bffbc00bcffbc00bcff
+ff0000ffbc00bcffd90069ffbc00bcff
+case radial-focal-reflection-wrap-inside-1-left-0-0
+target 00000000
+end 00000000
+px 0 4 4 32
+dd005effff0000ffe50046ffc400a4ff
+dd005effda0065ffd2007cffbf00b1ff
+dd005effda0065ffde005bffe4004aff
+dd005efff60018ffbf00b1ffdc005fff
+case radial-focal-reflection-mirror-inside-1-left-0-0
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcffff0000ffe50046ffc400a4ff
+bc00bcffda0065ffd2007cffbc00bcff
+bc00bcffe00056ffbc00bcffbc00bcff
+bc00bcffbc00bcfffb000affde005cff
+case radial-focal-reflection-wrap-inside-1-left-0-1
+target 00000000
+end 00000000
+px 0 4 4 32
+dd005effff0000ffe40049ffc300a5ff
+dd005effc100abffc8009affc6009eff
+dd005effcc008dfff20021fff10026ff
+dd005effc100abffd60072ffc90095ff
+case radial-focal-reflection-mirror-inside-1-left-0-1
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcffff0000ffe40049ffc300a5ff
+bc00bcffc100abffc8009affbc00bcff
+bc00bcffff0000ffbc00bcffbc00bcff
+bc00bcfff90010ffff0000fff10026ff
+case radial-focal-reflection-wrap-inside-1-left-0-2
+target 00000000
+end 00000000
+px 0 4 4 32
+dd005efffc0007ffe10053ffc100acff
+dd005effd50075ffbd00b9ffce0087ff
+dd005efffc0007fff4001efffe0001ff
+dd005efffc0007fff60018ffc200a8ff
+case radial-focal-reflection-mirror-inside-1-left-0-2
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcfffc0007ffe10053ffc100acff
+bc00bcffbc00bcffbc00bcffbc00bcff
+bc00bcfffc0007ffc6009dffbc00baff
+bc00bcfffc0007ffff0000ffff0000ff
+case radial-focal-reflection-wrap-inside-1-left-0-3
+target 00000000
+end 00000000
+px 0 4 4 32
+dd005effee002effdb0064ffbd00b7ff
+dd005efff90010ffcc008dffd8006bff
+dd005effc100abffdb0064ffee002fff
+dd005effcc008dffe40049ffd8006bff
+case radial-focal-reflection-mirror-inside-1-left-0-3
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcffee002effdb0064ffbd00b7ff
+bc00bcffbc00bcffbc00bcffbc00bcff
+bc00bcffc100abffdf0057ffcc008dff
+bc00bcffbc00bcffe40049ffff0000ff
+case radial-focal-reflection-wrap-inside-1-left-1-0
+target 00000000
+end 00000000
+px 0 4 4 32
+dd005effff0000ffea003affc80098ff
+dd005effd60072ffd50074ffbc00bcff
+dd005effbc00b9ffe00055ffe20050ff
+dd005effbc00b9ffc100adffdb0062ff
+case radial-focal-reflection-mirror-inside-1-left-1-0
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcffff0000ffea003affc80098ff
+bc00bcffd60072ffd50074ffbc00bcff
+bc00bcffff0000ffbc00bcffbc00bcff
+bc00bcffff0000ffff0000ffdf0059ff
+case radial-focal-reflection-wrap-inside-1-left-1-1
+target 00000000
+end 00000000
+px 0 4 4 32
+dd005effff0000ffe9003dffc7009aff
+dd005effbf00b0ffc90095ffc300a7ff
+dd005efff5001afff60018ffef002aff
+dd005effed0031ffe10052ffc7009aff
+case radial-focal-reflection-mirror-inside-1-left-1-1
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcffff0000ffe9003dffc7009aff
+bc00bcffbc00bcffc90095ffbc00bcff
+bc00bcffff0000ffbc00bcffbc00bcff
+bc00bcffed0031ffff0000fff30021ff
+case radial-focal-reflection-wrap-inside-1-left-1-2
+target 00000000
+end 00000000
+px 0 4 4 32
+dd005efffe0002ffe50048ffc500a1ff
+dd005effe40049ffbc00bbffcb008fff
+dd005effc80098ffef002cffff0000ff
+dd005effe40049fff9000effc500a0ff
+case radial-focal-reflection-mirror-inside-1-left-1-2
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcfffe0002ffe50048ffc500a1ff
+bc00bcffbc00bcffbc00bcffbc00bcff
+bc00bcffc80098ffcb008fffbc00bcff
+bc00bcffbc00bcfff9000effff0000ff
+case radial-focal-reflection-wrap-inside-1-left-1-3
+target 00000000
+end 00000000
+px 0 4 4 32
+dd005effed0031ffde005bffc100acff
+dd005effed0031ffcd008cffd60071ff
+dd005efff5001affd40077ffee002fff
+dd005effbf00b0ffd40077ffdc0060ff
+case radial-focal-reflection-mirror-inside-1-left-1-3
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcffed0031ffde005bffc100acff
+bc00bcffcd008affbc00bcffbc00bcff
+bc00bcffbc00bcffe60044ffcc008dff
+bc00bcffff0000ffd40077ffff0000ff
+case radial-focal-reflection-wrap-inside-1-left-2-0
+target 00000000
+end 00000000
+px 0 4 4 32
+dd005effff0000ffee002fffcc008dff
+dd005effcc008dffd8006dffbf00b2ff
+dd005effed002fffe2004effe00055ff
+dd005effcd008cffcc008dffda0066ff
+case radial-focal-reflection-mirror-inside-1-left-2-0
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcffff0000ffee002fffcc008dff
+bc00bcffcc008dffd8006dffbf00b2ff
+bc00bcffff0000ffbc00bcffbc00bcff
+bc00bcffcd008cffff0000ffe00055ff
+case radial-focal-reflection-wrap-inside-1-left-2-1
+target 00000000
+end 00000000
+px 0 4 4 32
+dd005effff0000ffec0032ffcb008fff
+dd005effd00081ffcb0090ffc000b0ff
+dd005effc80098fffa000bffef002cff
+dd005effea003affef002bffc500a1ff
+case radial-focal-reflection-mirror-inside-1-left-2-1
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcffff0000ffec0032ffcb008fff
+bc00bcffbc00bcffcb0090ffbc00bcff
+bc00bcffc80098ffbc00bcffbc00bcff
+bc00bcffd00081ffff0000fff5001aff
+case radial-focal-reflection-wrap-inside-1-left-2-2
+target 00000000
+end 00000000
+px 0 4 4 32
+dd005effff0000ffe8003effc90095ff
+dd005efffe0000ffbc00bcffc90096ff
+dd005efffe0000ffe8003effff0000ff
+dd005efffe0000ffe8003effc90096ff
+case radial-focal-reflection-mirror-inside-1-left-2-2
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcffff0000ffe8003effc90095ff
+bc00bcffbc00bcffbc00bcffbc00bcff
+bc00bcffbc00bcffd2007dffbc00bcff
+bc00bcffff0000ffe8003effff0000ff
+case radial-focal-reflection-wrap-inside-1-left-2-3
+target 00000000
+end 00000000
+px 0 4 4 32
+dd005effea003affe10052ffc500a1ff
+dd005effc80098ffce0089ffd40078ff
+dd005effd00081ffcb0090ffed0031ff
+dd005efff20023ffc000afffe10052ff
+case radial-focal-reflection-mirror-inside-1-left-2-3
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcffea003affe10052ffc500a1ff
+bc00bcfff20023ffbc00bcffbc00bcff
+bc00bcffff0000ffef002bffcd008aff
+bc00bcffbc00bcffc000afffff0000ff
+case radial-focal-reflection-wrap-inside-1-left-3-0
+target 00000000
+end 00000000
+px 0 4 4 32
+dd005effff0000fff20023ffd00081ff
+dd005effbd00b8ffda0067ffc300a8ff
+dd005effbd00b8ffe60043ffdf0058ff
+dd005effe9003bffda0066ffd8006dff
+case radial-focal-reflection-mirror-inside-1-left-3-0
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcffff0000fff20023ffd00081ff
+bc00bcffbc00bcffda0067ffc300a8ff
+bc00bcffbc00bcffbc00bcffbc00bcff
+bc00bcffff0000ffff0000ffe2004eff
+case radial-focal-reflection-wrap-inside-1-left-3-1
+target 00000000
+end 00000000
+px 0 4 4 32
+dd005effff0000fff10026ffd00083ff
+dd005effef002bffcc008dffbd00b9ff
+dd005effe10051fffd0005ffee002fff
+dd005effef002bfffd0005ffc200abff
+case radial-focal-reflection-mirror-inside-1-left-3-1
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcffff0000fff10026ffd00083ff
+bc00bcffbc00bcffcc008dffbc00bcff
+bc00bcffd9006affbd00b6ffbc00bcff
+bc00bcffbc00bcfffd0005fff80010ff
+case radial-focal-reflection-wrap-inside-1-left-3-2
+target 00000000
+end 00000000
+px 0 4 4 32
+dd005efffd0003ffec0034ffcd008aff
+dd005effd10080ffbc00bbffc6009dff
+dd005efffd0003ffe00055ffff0000ff
+dd005efffd0003ffd40078ffcd008aff
+case radial-focal-reflection-mirror-inside-1-left-3-2
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcfffd0003ffec0034ffcd008aff
+bc00bcffe9003bffbc00bcffbc00bcff
+bc00bcfffd0003ffda0066ffbc00bcff
+bc00bcfffd0003ffd40078ffff0000ff
+case radial-focal-reflection-wrap-inside-1-left-3-3
+target 00000000
+end 00000000
+px 0 4 4 32
+dd005effe10052ffe40049ffc90097ff
+dd005effef002bffd00083ffd2007dff
+dd005effef002bffc000afffec0034ff
+dd005effe10051ffd00083ffe70042ff
+case radial-focal-reflection-mirror-inside-1-left-3-3
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcffe10052ffe40049ffc90097ff
+bc00bcffff0000ffbc00bcffbc00bcff
+bc00bcffbc00bcfffa000cffce0087ff
+bc00bcffd9006affbc00bcffff0000ff
+case radial-focal-reflection-wrap-edge-right-0-0
+target 00000000
+end 00000000
+px 0 4 4 32
+c400a4ffe50046ffff0000ffdd005eff
+bf00b1ffd2007cffda0065ffdd005eff
+e4004affde005bffda0065ffdd005eff
+dc005fffbf00b1fff60017ffdd005eff
+case radial-focal-reflection-mirror-edge-right-0-0
+target 00000000
+end 00000000
+px 0 4 4 32
+c400a4ffe50046ffff0000ffbc00bcff
+bc00bcffd2007cffda0065ffbc00bcff
+bc00bcffbc00bcffe00056ffbc00bcff
+de005cfffb000affbc00bcffbc00bcff
+case radial-focal-reflection-wrap-edge-right-0-1
+target 00000000
+end 00000000
+px 0 4 4 32
+c300a5ffe40049ffff0000ffdd005eff
+c6009effc8009affc100abffdd005eff
+f10026fff20021ffcc008dffdd005eff
+c90095ffd60072ffc100abffdd005eff
+case radial-focal-reflection-mirror-edge-right-0-1
+target 00000000
+end 00000000
+px 0 4 4 32
+c300a5ffe40049ffff0000ffbc00bcff
+bc00bcffc8009affc100abffbc00bcff
+bc00bcffbc00bcffff0000ffbc00bcff
+f10026ffff0000fff90010ffbc00bcff
+case radial-focal-reflection-wrap-edge-right-0-2
+target 00000000
+end 00000000
+px 0 4 4 32
+c100acffe10053fffc0007ffdd005eff
+ce0087ffbd00b9ffd50075ffdd005eff
+fe0001fff4001efffc0007ffdd005eff
+c200a8fff60017fffc0007ffdd005eff
+case radial-focal-reflection-mirror-edge-right-0-2
+target 00000000
+end 00000000
+px 0 4 4 32
+c100acffe10053fffc0007ffbc00bcff
+bc00bcffbc00bcffbc00bcffbc00bcff
+bc00baffc6009dfffc0007ffbc00bcff
+ff0000ffff0000fffc0007ffbc00bcff
+case radial-focal-reflection-wrap-edge-right-0-3
+target 00000000
+end 00000000
+px 0 4 4 32
+bd00b7ffdb0064ffee002fffdd005eff
+d8006bffcc008dfff90010ffdd005eff
+ee002fffdb0064ffc100abffdd005eff
+d8006bffe40049ffcc008dffdd005eff
+case radial-focal-reflection-mirror-edge-right-0-3
+target 00000000
+end 00000000
+px 0 4 4 32
+bd00b7ffdb0064ffee002fffbc00bcff
+bc00bcffbc00bcffbc00bcffbc00bcff
+cc008dffdf0057ffc100abffbc00bcff
+ff0000ffe40049ffbc00bcffbc00bcff
+case radial-focal-reflection-wrap-edge-right-1-0
+target 00000000
+end 00000000
+px 0 4 4 32
+c80098ffea003affff0000ffdd005eff
+bc00bcffd50074ffd60072ffdd005eff
+e20050ffe00055ffbc00b9ffdd005eff
+db0062ffc100adffbc00b9ffdd005eff
+case radial-focal-reflection-mirror-edge-right-1-0
+target 00000000
+end 00000000
+px 0 4 4 32
+c80098ffea003affff0000ffbc00bcff
+bc00bcffd50074ffd60072ffbc00bcff
+bc00bcffbc00bcffff0000ffbc00bcff
+df0059ffff0000ffff0000ffbc00bcff
+case radial-focal-reflection-wrap-edge-right-1-1
+target 00000000
+end 00000000
+px 0 4 4 32
+c7009affe9003dffff0000ffdd005eff
+c300a7ffc90095ffc000b0ffdd005eff
+ef002afff60018fff5001affdd005eff
+c7009affe10052ffed0031ffdd005eff
+case radial-focal-reflection-mirror-edge-right-1-1
+target 00000000
+end 00000000
+px 0 4 4 32
+c7009affe9003dffff0000ffbc00bcff
+bc00bcffc90095ffbc00bcffbc00bcff
+bc00bcffbc00bcffff0000ffbc00bcff
+f30021ffff0000ffed0031ffbc00bcff
+case radial-focal-reflection-wrap-edge-right-1-2
+target 00000000
+end 00000000
+px 0 4 4 32
+c500a1ffe50048fffe0002ffdd005eff
+cb008fffbc00bbffe40049ffdd005eff
+ff0000ffef002cffc80098ffdd005eff
+c500a0fff9000effe40049ffdd005eff
+case radial-focal-reflection-mirror-edge-right-1-2
+target 00000000
+end 00000000
+px 0 4 4 32
+c500a1ffe50048fffe0002ffbc00bcff
+bc00bcffbc00bcffbc00bcffbc00bcff
+bc00bcffcb008fffc80098ffbc00bcff
+ff0000fff9000effbc00bcffbc00bcff
+case radial-focal-reflection-wrap-edge-right-1-3
+target 00000000
+end 00000000
+px 0 4 4 32
+c100acffde005bffed0031ffdd005eff
+d60071ffcd008cffed0031ffdd005eff
+ee002fffd40077fff5001affdd005eff
+dc0060ffd40077ffc000b0ffdd005eff
+case radial-focal-reflection-mirror-edge-right-1-3
+target 00000000
+end 00000000
+px 0 4 4 32
+c100acffde005bffed0031ffbc00bcff
+bc00bcffbc00bcffcd008affbc00bcff
+cc008dffe60044ffbc00bcffbc00bcff
+ff0000ffd40077ffff0000ffbc00bcff
+case radial-focal-reflection-wrap-edge-right-2-0
+target 00000000
+end 00000000
+px 0 4 4 32
+cc008dffee002fffff0000ffdd005eff
+bf00b2ffd8006dffcc008dffdd005eff
+e00055ffe2004effee002fffdd005eff
+da0066ffcc008dffcc008dffdd005eff
+case radial-focal-reflection-mirror-edge-right-2-0
+target 00000000
+end 00000000
+px 0 4 4 32
+cc008dffee002fffff0000ffbc00bcff
+bf00b2ffd8006dffcc008dffbc00bcff
+bc00bcffbc00bcffff0000ffbc00bcff
+e00055ffff0000ffcc008dffbc00bcff
+case radial-focal-reflection-wrap-edge-right-2-1
+target 00000000
+end 00000000
+px 0 4 4 32
+cb008fffec0032ffff0000ffdd005eff
+c000b0ffcb0090ffd00081ffdd005eff
+ef002cfffa000bffc80098ffdd005eff
+c500a1ffef002bffea003affdd005eff
+case radial-focal-reflection-mirror-edge-right-2-1
+target 00000000
+end 00000000
+px 0 4 4 32
+cb008fffec0032ffff0000ffbc00bcff
+bc00bcffcb0090ffbc00bcffbc00bcff
+bc00bcffbc00bcffc80098ffbc00bcff
+f5001affff0000ffd00081ffbc00bcff
+case radial-focal-reflection-wrap-edge-right-2-2
+target 00000000
+end 00000000
+px 0 4 4 32
+c90095ffe8003effff0000ffdd005eff
+c90096ffbc00bcffff0000ffdd005eff
+ff0000ffe8003effff0000ffdd005eff
+c90096ffe8003effff0000ffdd005eff
+case radial-focal-reflection-mirror-edge-right-2-2
+target 00000000
+end 00000000
+px 0 4 4 32
+c90095ffe8003effff0000ffbc00bcff
+bc00bcffbc00bcffbc00bcffbc00bcff
+bc00bcffd2007dffbc00bcffbc00bcff
+ff0000ffe8003effff0000ffbc00bcff
+case radial-focal-reflection-wrap-edge-right-2-3
+target 00000000
+end 00000000
+px 0 4 4 32
+c500a1ffe10052ffea003affdd005eff
+d40078ffce0089ffc80098ffdd005eff
+ed0031ffcb0090ffd00081ffdd005eff
+e10052ffc000b0fff20023ffdd005eff
+case radial-focal-reflection-mirror-edge-right-2-3
+target 00000000
+end 00000000
+px 0 4 4 32
+c500a1ffe10052ffea003affbc00bcff
+bc00bcffbc00bcfff20023ffbc00bcff
+cd008affef002bffff0000ffbc00bcff
+ff0000ffc000b0ffbc00bcffbc00bcff
+case radial-focal-reflection-wrap-edge-right-3-0
+target 00000000
+end 00000000
+px 0 4 4 32
+d00081fff20023ffff0000ffdd005eff
+c300a8ffda0067ffbd00b8ffdd005eff
+df0058ffe60043ffbd00b8ffdd005eff
+d8006dffda0066ffea003affdd005eff
+case radial-focal-reflection-mirror-edge-right-3-0
+target 00000000
+end 00000000
+px 0 4 4 32
+d00081fff20023ffff0000ffbc00bcff
+c300a8ffda0067ffbc00bcffbc00bcff
+bc00bcffbc00bcffbc00bcffbc00bcff
+e2004effff0000ffff0000ffbc00bcff
+case radial-focal-reflection-wrap-edge-right-3-1
+target 00000000
+end 00000000
+px 0 4 4 32
+d00083fff10026ffff0000ffdd005eff
+bd00b9ffcc008dffef002bffdd005eff
+ee002ffffd0005ffe10052ffdd005eff
+c200abfffd0005ffef002bffdd005eff
+case radial-focal-reflection-mirror-edge-right-3-1
+target 00000000
+end 00000000
+px 0 4 4 32
+d00083fff10026ffff0000ffbc00bcff
+bc00bcffcc008dffbc00bcffbc00bcff
+bc00bcffbd00b6ffd90069ffbc00bcff
+f80010fffd0005ffbc00bcffbc00bcff
+case radial-focal-reflection-wrap-edge-right-3-2
+target 00000000
+end 00000000
+px 0 4 4 32
+cd008affec0034fffd0003ffdd005eff
+c6009dffbc00bbffd00081ffdd005eff
+ff0000ffe00055fffd0003ffdd005eff
+cd008affd40078fffd0003ffdd005eff
+case radial-focal-reflection-mirror-edge-right-3-2
+target 00000000
+end 00000000
+px 0 4 4 32
+cd008affec0034fffd0003ffbc00bcff
+bc00bcffbc00bcffea003affbc00bcff
+bc00bcffda0066fffd0003ffbc00bcff
+ff0000ffd40078fffd0003ffbc00bcff
+case radial-focal-reflection-wrap-edge-right-3-3
+target 00000000
+end 00000000
+px 0 4 4 32
+c90097ffe40049ffe10052ffdd005eff
+d2007dffd00083ffef002bffdd005eff
+ec0034ffc000b0ffef002bffdd005eff
+e70042ffd00083ffe10052ffdd005eff
+case radial-focal-reflection-mirror-edge-right-3-3
+target 00000000
+end 00000000
+px 0 4 4 32
+c90097ffe40049ffe10052ffbc00bcff
+bc00bcffbc00bcffff0000ffbc00bcff
+ce0087fffa000bffbc00bcffbc00bcff
+ff0000ffbc00bcffd90069ffbc00bcff
+case radial-focal-reflection-wrap-edge-left-0-0
+target 00000000
+end 00000000
+px 0 4 4 32
+dd005effff0000ffe50046ffc400a4ff
+dd005effda0065ffd2007cffbf00b1ff
+dd005effda0065ffde005bffe4004aff
+dd005efff60017ffbf00b1ffdc005fff
+case radial-focal-reflection-mirror-edge-left-0-0
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcffff0000ffe50046ffc400a4ff
+bc00bcffda0065ffd2007cffbc00bcff
+bc00bcffe00056ffbc00bcffbc00bcff
+bc00bcffbc00bcfffb000affde005cff
+case radial-focal-reflection-wrap-edge-left-0-1
+target 00000000
+end 00000000
+px 0 4 4 32
+dd005effff0000ffe40049ffc300a5ff
+dd005effc100abffc8009affc6009eff
+dd005effcc008dfff20021fff10026ff
+dd005effc100abffd60072ffc90095ff
+case radial-focal-reflection-mirror-edge-left-0-1
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcffff0000ffe40049ffc300a5ff
+bc00bcffc100abffc8009affbc00bcff
+bc00bcffff0000ffbc00bcffbc00bcff
+bc00bcfff90010ffff0000fff10026ff
+case radial-focal-reflection-wrap-edge-left-0-2
+target 00000000
+end 00000000
+px 0 4 4 32
+dd005efffc0007ffe10053ffc100acff
+dd005effd50075ffbd00b9ffce0087ff
+dd005efffc0007fff4001efffe0001ff
+dd005efffc0007fff60017ffc200a8ff
+case radial-focal-reflection-mirror-edge-left-0-2
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcfffc0007ffe10053ffc100acff
+bc00bcffbc00bcffbc00bcffbc00bcff
+bc00bcfffc0007ffc6009dffbc00baff
+bc00bcfffc0007ffff0000ffff0000ff
+case radial-focal-reflection-wrap-edge-left-0-3
+target 00000000
+end 00000000
+px 0 4 4 32
+dd005effee002fffdb0064ffbd00b7ff
+dd005efff90010ffcc008dffd8006bff
+dd005effc100abffdb0064ffee002fff
+dd005effcc008dffe40049ffd8006bff
+case radial-focal-reflection-mirror-edge-left-0-3
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcffee002fffdb0064ffbd00b7ff
+bc00bcffbc00bcffbc00bcffbc00bcff
+bc00bcffc100abffdf0057ffcc008dff
+bc00bcffbc00bcffe40049ffff0000ff
+case radial-focal-reflection-wrap-edge-left-1-0
+target 00000000
+end 00000000
+px 0 4 4 32
+dd005effff0000ffea003affc80098ff
+dd005effd60072ffd50074ffbc00bcff
+dd005effbc00b9ffe00055ffe20050ff
+dd005effbc00b9ffc100adffdb0062ff
+case radial-focal-reflection-mirror-edge-left-1-0
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcffff0000ffea003affc80098ff
+bc00bcffd60072ffd50074ffbc00bcff
+bc00bcffff0000ffbc00bcffbc00bcff
+bc00bcffff0000ffff0000ffdf0059ff
+case radial-focal-reflection-wrap-edge-left-1-1
+target 00000000
+end 00000000
+px 0 4 4 32
+dd005effff0000ffe9003dffc7009aff
+dd005effc000b0ffc90095ffc300a7ff
+dd005efff5001afff60018ffef002aff
+dd005effed0031ffe10052ffc7009aff
+case radial-focal-reflection-mirror-edge-left-1-1
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcffff0000ffe9003dffc7009aff
+bc00bcffbc00bcffc90095ffbc00bcff
+bc00bcffff0000ffbc00bcffbc00bcff
+bc00bcffed0031ffff0000fff30021ff
+case radial-focal-reflection-wrap-edge-left-1-2
+target 00000000
+end 00000000
+px 0 4 4 32
+dd005efffe0002ffe50048ffc500a1ff
+dd005effe40049ffbc00bbffcb008fff
+dd005effc80098ffef002cffff0000ff
+dd005effe40049fff9000effc500a0ff
+case radial-focal-reflection-mirror-edge-left-1-2
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcfffe0002ffe50048ffc500a1ff
+bc00bcffbc00bcffbc00bcffbc00bcff
+bc00bcffc80098ffcb008fffbc00bcff
+bc00bcffbc00bcfff9000effff0000ff
+case radial-focal-reflection-wrap-edge-left-1-3
+target 00000000
+end 00000000
+px 0 4 4 32
+dd005effed0031ffde005bffc100acff
+dd005effed0031ffcd008cffd60071ff
+dd005efff5001affd40077ffee002fff
+dd005effc000b0ffd40077ffdc0060ff
+case radial-focal-reflection-mirror-edge-left-1-3
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcffed0031ffde005bffc100acff
+bc00bcffcd008affbc00bcffbc00bcff
+bc00bcffbc00bcffe60044ffcc008dff
+bc00bcffff0000ffd40077ffff0000ff
+case radial-focal-reflection-wrap-edge-left-2-0
+target 00000000
+end 00000000
+px 0 4 4 32
+dd005effff0000ffee002fffcc008dff
+dd005effcc008dffd8006dffbf00b2ff
+dd005effee002fffe2004effe00055ff
+dd005effcc008dffcc008dffda0066ff
+case radial-focal-reflection-mirror-edge-left-2-0
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcffff0000ffee002fffcc008dff
+bc00bcffcc008dffd8006dffbf00b2ff
+bc00bcffff0000ffbc00bcffbc00bcff
+bc00bcffcc008dffff0000ffe00055ff
+case radial-focal-reflection-wrap-edge-left-2-1
+target 00000000
+end 00000000
+px 0 4 4 32
+dd005effff0000ffec0032ffcb008fff
+dd005effd00081ffcb0090ffc000b0ff
+dd005effc80098fffa000bffef002cff
+dd005effea003affef002bffc500a1ff
+case radial-focal-reflection-mirror-edge-left-2-1
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcffff0000ffec0032ffcb008fff
+bc00bcffbc00bcffcb0090ffbc00bcff
+bc00bcffc80098ffbc00bcffbc00bcff
+bc00bcffd00081ffff0000fff5001aff
+case radial-focal-reflection-wrap-edge-left-2-2
+target 00000000
+end 00000000
+px 0 4 4 32
+dd005effff0000ffe8003effc90095ff
+dd005effff0000ffbc00bcffc90096ff
+dd005effff0000ffe8003effff0000ff
+dd005effff0000ffe8003effc90096ff
+case radial-focal-reflection-mirror-edge-left-2-2
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcffff0000ffe8003effc90095ff
+bc00bcffbc00bcffbc00bcffbc00bcff
+bc00bcffbc00bcffd2007dffbc00bcff
+bc00bcffff0000ffe8003effff0000ff
+case radial-focal-reflection-wrap-edge-left-2-3
+target 00000000
+end 00000000
+px 0 4 4 32
+dd005effea003affe10052ffc500a1ff
+dd005effc80098ffce0089ffd40078ff
+dd005effd00081ffcb0090ffed0031ff
+dd005efff20023ffc000b0ffe10052ff
+case radial-focal-reflection-mirror-edge-left-2-3
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcffea003affe10052ffc500a1ff
+bc00bcfff20023ffbc00bcffbc00bcff
+bc00bcffff0000ffef002bffcd008aff
+bc00bcffbc00bcffc000b0ffff0000ff
+case radial-focal-reflection-wrap-edge-left-3-0
+target 00000000
+end 00000000
+px 0 4 4 32
+dd005effff0000fff20023ffd00081ff
+dd005effbd00b8ffda0067ffc300a8ff
+dd005effbd00b8ffe60043ffdf0058ff
+dd005effea003affda0066ffd8006dff
+case radial-focal-reflection-mirror-edge-left-3-0
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcffff0000fff20023ffd00081ff
+bc00bcffbc00bcffda0067ffc300a8ff
+bc00bcffbc00bcffbc00bcffbc00bcff
+bc00bcffff0000ffff0000ffe2004eff
+case radial-focal-reflection-wrap-edge-left-3-1
+target 00000000
+end 00000000
+px 0 4 4 32
+dd005effff0000fff10026ffd00083ff
+dd005effef002bffcc008dffbd00b9ff
+dd005effe10052fffd0005ffee002fff
+dd005effef002bfffd0005ffc200abff
+case radial-focal-reflection-mirror-edge-left-3-1
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcffff0000fff10026ffd00083ff
+bc00bcffbc00bcffcc008dffbc00bcff
+bc00bcffd90069ffbd00b6ffbc00bcff
+bc00bcffbc00bcfffd0005fff80010ff
+case radial-focal-reflection-wrap-edge-left-3-2
+target 00000000
+end 00000000
+px 0 4 4 32
+dd005efffd0003ffec0034ffcd008aff
+dd005effd00081ffbc00bbffc6009dff
+dd005efffd0003ffe00055ffff0000ff
+dd005efffd0003ffd40078ffcd008aff
+case radial-focal-reflection-mirror-edge-left-3-2
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcfffd0003ffec0034ffcd008aff
+bc00bcffea003affbc00bcffbc00bcff
+bc00bcfffd0003ffda0066ffbc00bcff
+bc00bcfffd0003ffd40078ffff0000ff
+case radial-focal-reflection-wrap-edge-left-3-3
+target 00000000
+end 00000000
+px 0 4 4 32
+dd005effe10052ffe40049ffc90097ff
+dd005effef002bffd00083ffd2007dff
+dd005effef002bffc000b0ffec0034ff
+dd005effe10052ffd00083ffe70042ff
+case radial-focal-reflection-mirror-edge-left-3-3
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcffe10052ffe40049ffc90097ff
+bc00bcffff0000ffbc00bcffbc00bcff
+bc00bcffbc00bcfffa000bffce0087ff
+bc00bcffd90069ffbc00bcffff0000ff
+case radial-focal-reflection-wrap-outside-1-right-0-0
+target 00000000
+end 00000000
+px 0 4 4 32
+c400a4ffe50046ffff0000ffbc00bcff
+bf00b1ffd2007cffda0065ffbc00bcff
+e4004affde005bffda0065ffbc00bcff
+dc005fffbf00b1fff60017ffbc00bcff
+case radial-focal-reflection-mirror-outside-1-right-0-0
+target 00000000
+end 00000000
+px 0 4 4 32
+c400a4ffe50046ffff0000ffbc00bcff
+bc00bcffd2007cffda0065ffbc00bcff
+bc00bcffbc00bcffe00056ffbc00bcff
+de005cfffb000affbc00bcffbc00bcff
+case radial-focal-reflection-wrap-outside-1-right-0-1
+target 00000000
+end 00000000
+px 0 4 4 32
+c300a5ffe40049ffff0000ffbc00bcff
+c6009effc8009affc100abffbc00bcff
+f10026fff20021ffcc008dffbc00bcff
+c90095ffd60072ffc100abffbc00bcff
+case radial-focal-reflection-mirror-outside-1-right-0-1
+target 00000000
+end 00000000
+px 0 4 4 32
+c300a5ffe40049ffff0000ffbc00bcff
+bc00bcffc8009affc100abffbc00bcff
+bc00bcffbc00bcffff0000ffbc00bcff
+f10026ffff0000fff90010ffbc00bcff
+case radial-focal-reflection-wrap-outside-1-right-0-2
+target 00000000
+end 00000000
+px 0 4 4 32
+c100acffe10053fffc0007ffbc00bcff
+ce0087ffbd00b9ffd50075ffbc00bcff
+fe0001fff4001efffc0007ffbc00bcff
+c200a8fff60017fffc0007ffbc00bcff
+case radial-focal-reflection-mirror-outside-1-right-0-2
+target 00000000
+end 00000000
+px 0 4 4 32
+c100acffe10053fffc0007ffbc00bcff
+bc00bcffbc00bcffbc00bcffbc00bcff
+bc00baffc6009dfffc0007ffbc00bcff
+ff0000ffff0000fffc0007ffbc00bcff
+case radial-focal-reflection-wrap-outside-1-right-0-3
+target 00000000
+end 00000000
+px 0 4 4 32
+bd00b7ffdb0064ffee002fffbc00bcff
+d8006bffcc008dfff90010ffbc00bcff
+ee002fffdb0064ffc100abffbc00bcff
+d8006bffe40049ffcc008dffbc00bcff
+case radial-focal-reflection-mirror-outside-1-right-0-3
+target 00000000
+end 00000000
+px 0 4 4 32
+bd00b7ffdb0064ffee002fffbc00bcff
+bc00bcffbc00bcffbc00bcffbc00bcff
+cc008dffdf0057ffc100abffbc00bcff
+ff0000ffe40049ffbc00bcffbc00bcff
+case radial-focal-reflection-wrap-outside-1-right-1-0
+target 00000000
+end 00000000
+px 0 4 4 32
+c80098ffea003affff0000ffbc00bcff
+bc00bcffd50074ffd60072ffbc00bcff
+e20050ffe00055ffbc00b9ffbc00bcff
+db0062ffc100adffbc00b9ffbc00bcff
+case radial-focal-reflection-mirror-outside-1-right-1-0
+target 00000000
+end 00000000
+px 0 4 4 32
+c80098ffea003affff0000ffbc00bcff
+bc00bcffd50074ffd60072ffbc00bcff
+bc00bcffbc00bcffff0000ffbc00bcff
+df0059ffff0000ffff0000ffbc00bcff
+case radial-focal-reflection-wrap-outside-1-right-1-1
+target 00000000
+end 00000000
+px 0 4 4 32
+c7009affe9003dffff0000ffbc00bcff
+c300a7ffc90095ffbf00b0ffbc00bcff
+ef002afff60018fff5001affbc00bcff
+c7009affe10052ffed0031ffbc00bcff
+case radial-focal-reflection-mirror-outside-1-right-1-1
+target 00000000
+end 00000000
+px 0 4 4 32
+c7009affe9003dffff0000ffbc00bcff
+bc00bcffc90095ffbc00bcffbc00bcff
+bc00bcffbc00bcffff0000ffbc00bcff
+f30021ffff0000ffed0031ffbc00bcff
+case radial-focal-reflection-wrap-outside-1-right-1-2
+target 00000000
+end 00000000
+px 0 4 4 32
+c500a1ffe50048fffe0002ffbc00bcff
+cb008fffbc00bbffe40049ffbc00bcff
+ff0000ffef002cffc80098ffbc00bcff
+c500a0fff9000effe40049ffbc00bcff
+case radial-focal-reflection-mirror-outside-1-right-1-2
+target 00000000
+end 00000000
+px 0 4 4 32
+c500a1ffe50048fffe0002ffbc00bcff
+bc00bcffbc00bcffbc00bcffbc00bcff
+bc00bcffcb008fffc80098ffbc00bcff
+ff0000fff9000effbc00bcffbc00bcff
+case radial-focal-reflection-wrap-outside-1-right-1-3
+target 00000000
+end 00000000
+px 0 4 4 32
+c100acffde005bffed0031ffbc00bcff
+d60071ffcd008cffed0031ffbc00bcff
+ee002fffd40077fff5001affbc00bcff
+dc0060ffd40077ffc000b0ffbc00bcff
+case radial-focal-reflection-mirror-outside-1-right-1-3
+target 00000000
+end 00000000
+px 0 4 4 32
+c100acffde005bffed0031ffbc00bcff
+bc00bcffbc00bcffcd008affbc00bcff
+cc008dffe60044ffbc00bcffbc00bcff
+ff0000ffd40077ffff0000ffbc00bcff
+case radial-focal-reflection-wrap-outside-1-right-2-0
+target 00000000
+end 00000000
+px 0 4 4 32
+cc008dffee002fffff0000ffbc00bcff
+bf00b2ffd8006dffcc008dffbc00bcff
+e00055ffe2004effee002fffbc00bcff
+da0066ffcc008dffcc008dffbc00bcff
+case radial-focal-reflection-mirror-outside-1-right-2-0
+target 00000000
+end 00000000
+px 0 4 4 32
+cc008dffee002fffff0000ffbc00bcff
+bf00b2ffd8006dffcc008dffbc00bcff
+bc00bcffbc00bcffff0000ffbc00bcff
+e00055ffff0000ffcc008dffbc00bcff
+case radial-focal-reflection-wrap-outside-1-right-2-1
+target 00000000
+end 00000000
+px 0 4 4 32
+cb008fffec0032ffff0000ffbc00bcff
+c000b0ffcb0090ffd00081ffbc00bcff
+ef002cfffa000bffc80098ffbc00bcff
+c500a1ffef002bffea003affbc00bcff
+case radial-focal-reflection-mirror-outside-1-right-2-1
+target 00000000
+end 00000000
+px 0 4 4 32
+cb008fffec0032ffff0000ffbc00bcff
+bc00bcffcb0090ffbc00bcffbc00bcff
+bc00bcffbc00bcffc80098ffbc00bcff
+f5001affff0000ffd00081ffbc00bcff
+case radial-focal-reflection-wrap-outside-1-right-2-2
+target 00000000
+end 00000000
+px 0 4 4 32
+c90095ffe8003effff0000ffbc00bcff
+c90096ffbc00bcffff0000ffbc00bcff
+ff0000ffe8003effff0000ffbc00bcff
+c90096ffe8003effff0000ffbc00bcff
+case radial-focal-reflection-mirror-outside-1-right-2-2
+target 00000000
+end 00000000
+px 0 4 4 32
+c90095ffe8003effff0000ffbc00bcff
+bc00bcffbc00bcffbc00bcffbc00bcff
+bc00bcffd2007dffbc00bcffbc00bcff
+ff0000ffe8003effff0000ffbc00bcff
+case radial-focal-reflection-wrap-outside-1-right-2-3
+target 00000000
+end 00000000
+px 0 4 4 32
+c500a1ffe10052ffea003affbc00bcff
+d40078ffce0089ffc80098ffbc00bcff
+ed0031ffcb0090ffd00081ffbc00bcff
+e10052ffc000b0fff20023ffbc00bcff
+case radial-focal-reflection-mirror-outside-1-right-2-3
+target 00000000
+end 00000000
+px 0 4 4 32
+c500a1ffe10052ffea003affbc00bcff
+bc00bcffbc00bcfff20023ffbc00bcff
+cd008affef002bffff0000ffbc00bcff
+ff0000ffc000b0ffbc00bcffbc00bcff
+case radial-focal-reflection-wrap-outside-1-right-3-0
+target 00000000
+end 00000000
+px 0 4 4 32
+d00081fff20023ffff0000ffbc00bcff
+c300a8ffda0067ffbd00b8ffbc00bcff
+df0058ffe60043ffbd00b8ffbc00bcff
+d8006dffda0066ffea003affbc00bcff
+case radial-focal-reflection-mirror-outside-1-right-3-0
+target 00000000
+end 00000000
+px 0 4 4 32
+d00081fff20023ffff0000ffbc00bcff
+c300a8ffda0067ffbc00bcffbc00bcff
+bc00bcffbc00bcffbc00bcffbc00bcff
+e2004effff0000ffff0000ffbc00bcff
+case radial-focal-reflection-wrap-outside-1-right-3-1
+target 00000000
+end 00000000
+px 0 4 4 32
+d00083fff10026ffff0000ffbc00bcff
+bd00b9ffcc008dffef002bffbc00bcff
+ee002ffffd0005ffe10052ffbc00bcff
+c200abfffd0005ffef002bffbc00bcff
+case radial-focal-reflection-mirror-outside-1-right-3-1
+target 00000000
+end 00000000
+px 0 4 4 32
+d00083fff10026ffff0000ffbc00bcff
+bc00bcffcc008dffbc00bcffbc00bcff
+bc00bcffbd00b6ffd90069ffbc00bcff
+f80010fffd0005ffbc00bcffbc00bcff
+case radial-focal-reflection-wrap-outside-1-right-3-2
+target 00000000
+end 00000000
+px 0 4 4 32
+cd008affec0034fffd0003ffbc00bcff
+c6009dffbc00bbffd00081ffbc00bcff
+ff0000ffe00055fffd0003ffbc00bcff
+cd008affd40078fffd0003ffbc00bcff
+case radial-focal-reflection-mirror-outside-1-right-3-2
+target 00000000
+end 00000000
+px 0 4 4 32
+cd008affec0034fffd0003ffbc00bcff
+bc00bcffbc00bcffea003affbc00bcff
+bc00bcffda0066fffd0003ffbc00bcff
+ff0000ffd40078fffd0003ffbc00bcff
+case radial-focal-reflection-wrap-outside-1-right-3-3
+target 00000000
+end 00000000
+px 0 4 4 32
+c90097ffe40049ffe10051ffbc00bcff
+d2007dffd00083ffef002bffbc00bcff
+ec0034ffc000b0ffef002bffbc00bcff
+e70042ffd00083ffe10052ffbc00bcff
+case radial-focal-reflection-mirror-outside-1-right-3-3
+target 00000000
+end 00000000
+px 0 4 4 32
+c90097ffe40049ffe10051ffbc00bcff
+bc00bcffbc00bcffff0000ffbc00bcff
+ce0087fffa000bffbc00bcffbc00bcff
+ff0000ffbc00bcffd90069ffbc00bcff
+case radial-focal-reflection-wrap-outside-1-left-0-0
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcffff0000ffe50046ffc400a4ff
+bc00bcffda0065ffd2007cffbf00b1ff
+bc00bcffda0065ffde005bffe4004aff
+bc00bcfff60017ffbf00b1ffdc005fff
+case radial-focal-reflection-mirror-outside-1-left-0-0
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcffff0000ffe50046ffc400a4ff
+bc00bcffda0065ffd2007cffbc00bcff
+bc00bcffe00056ffbc00bcffbc00bcff
+bc00bcffbc00bcfffb000affde005cff
+case radial-focal-reflection-wrap-outside-1-left-0-1
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcffff0000ffe40049ffc300a5ff
+bc00bcffc100abffc8009affc6009eff
+bc00bcffcc008dfff20021fff10026ff
+bc00bcffc100abffd60072ffc90095ff
+case radial-focal-reflection-mirror-outside-1-left-0-1
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcffff0000ffe40049ffc300a5ff
+bc00bcffc100abffc8009affbc00bcff
+bc00bcffff0000ffbc00bcffbc00bcff
+bc00bcfff90010ffff0000fff10026ff
+case radial-focal-reflection-wrap-outside-1-left-0-2
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcfffc0007ffe10053ffc100acff
+bc00bcffd50075ffbd00b9ffce0087ff
+bc00bcfffc0007fff4001efffe0001ff
+bc00bcfffc0007fff60017ffc200a8ff
+case radial-focal-reflection-mirror-outside-1-left-0-2
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcfffc0007ffe10053ffc100acff
+bc00bcffbc00bcffbc00bcffbc00bcff
+bc00bcfffc0007ffc6009dffbc00baff
+bc00bcfffc0007ffff0000ffff0000ff
+case radial-focal-reflection-wrap-outside-1-left-0-3
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcffee002fffdb0064ffbd00b7ff
+bc00bcfff90010ffcc008dffd8006bff
+bc00bcffc100abffdb0064ffee002fff
+bc00bcffcc008dffe40049ffd8006bff
+case radial-focal-reflection-mirror-outside-1-left-0-3
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcffee002fffdb0064ffbd00b7ff
+bc00bcffbc00bcffbc00bcffbc00bcff
+bc00bcffc100abffdf0057ffcc008dff
+bc00bcffbc00bcffe40049ffff0000ff
+case radial-focal-reflection-wrap-outside-1-left-1-0
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcffff0000ffea003affc80098ff
+bc00bcffd60072ffd50074ffbc00bcff
+bc00bcffbc00b9ffe00055ffe20050ff
+bc00bcffbc00b9ffc100adffdb0062ff
+case radial-focal-reflection-mirror-outside-1-left-1-0
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcffff0000ffea003affc80098ff
+bc00bcffd60072ffd50074ffbc00bcff
+bc00bcffff0000ffbc00bcffbc00bcff
+bc00bcffff0000ffff0000ffdf0059ff
+case radial-focal-reflection-wrap-outside-1-left-1-1
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcffff0000ffe9003dffc7009aff
+bc00bcffbf00b0ffc90095ffc300a7ff
+bc00bcfff5001afff60018ffef002aff
+bc00bcffed0031ffe10052ffc7009aff
+case radial-focal-reflection-mirror-outside-1-left-1-1
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcffff0000ffe9003dffc7009aff
+bc00bcffbc00bcffc90095ffbc00bcff
+bc00bcffff0000ffbc00bcffbc00bcff
+bc00bcffed0031ffff0000fff30021ff
+case radial-focal-reflection-wrap-outside-1-left-1-2
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcfffe0002ffe50048ffc500a1ff
+bc00bcffe40049ffbc00bbffcb008fff
+bc00bcffc80098ffef002cffff0000ff
+bc00bcffe40049fff9000effc500a0ff
+case radial-focal-reflection-mirror-outside-1-left-1-2
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcfffe0002ffe50048ffc500a1ff
+bc00bcffbc00bcffbc00bcffbc00bcff
+bc00bcffc80098ffcb008fffbc00bcff
+bc00bcffbc00bcfff9000effff0000ff
+case radial-focal-reflection-wrap-outside-1-left-1-3
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcffed0031ffde005bffc100acff
+bc00bcffed0031ffcd008cffd60071ff
+bc00bcfff5001affd40077ffee002fff
+bc00bcffc000b0ffd40077ffdc0060ff
+case radial-focal-reflection-mirror-outside-1-left-1-3
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcffed0031ffde005bffc100acff
+bc00bcffcd008affbc00bcffbc00bcff
+bc00bcffbc00bcffe60044ffcc008dff
+bc00bcffff0000ffd40077ffff0000ff
+case radial-focal-reflection-wrap-outside-1-left-2-0
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcffff0000ffee002fffcc008dff
+bc00bcffcc008dffd8006dffbf00b2ff
+bc00bcffee002fffe2004effe00055ff
+bc00bcffcc008dffcc008dffda0066ff
+case radial-focal-reflection-mirror-outside-1-left-2-0
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcffff0000ffee002fffcc008dff
+bc00bcffcc008dffd8006dffbf00b2ff
+bc00bcffff0000ffbc00bcffbc00bcff
+bc00bcffcc008dffff0000ffe00055ff
+case radial-focal-reflection-wrap-outside-1-left-2-1
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcffff0000ffec0032ffcb008fff
+bc00bcffd00081ffcb0090ffc000b0ff
+bc00bcffc80098fffa000bffef002cff
+bc00bcffea003affef002bffc500a1ff
+case radial-focal-reflection-mirror-outside-1-left-2-1
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcffff0000ffec0032ffcb008fff
+bc00bcffbc00bcffcb0090ffbc00bcff
+bc00bcffc80098ffbc00bcffbc00bcff
+bc00bcffd00081ffff0000fff5001aff
+case radial-focal-reflection-wrap-outside-1-left-2-2
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcffff0000ffe8003effc90095ff
+bc00bcffff0000ffbc00bcffc90096ff
+bc00bcffff0000ffe8003effff0000ff
+bc00bcffff0000ffe8003effc90096ff
+case radial-focal-reflection-mirror-outside-1-left-2-2
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcffff0000ffe8003effc90095ff
+bc00bcffbc00bcffbc00bcffbc00bcff
+bc00bcffbc00bcffd2007dffbc00bcff
+bc00bcffff0000ffe8003effff0000ff
+case radial-focal-reflection-wrap-outside-1-left-2-3
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcffea003affe10052ffc500a1ff
+bc00bcffc80098ffce0089ffd40078ff
+bc00bcffd00081ffcb0090ffed0031ff
+bc00bcfff20023ffc000b0ffe10052ff
+case radial-focal-reflection-mirror-outside-1-left-2-3
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcffea003affe10052ffc500a1ff
+bc00bcfff20023ffbc00bcffbc00bcff
+bc00bcffff0000ffef002bffcd008aff
+bc00bcffbc00bcffc000b0ffff0000ff
+case radial-focal-reflection-wrap-outside-1-left-3-0
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcffff0000fff20023ffd00081ff
+bc00bcffbd00b8ffda0067ffc300a8ff
+bc00bcffbd00b8ffe60043ffdf0058ff
+bc00bcffea003affda0066ffd8006dff
+case radial-focal-reflection-mirror-outside-1-left-3-0
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcffff0000fff20023ffd00081ff
+bc00bcffbc00bcffda0067ffc300a8ff
+bc00bcffbc00bcffbc00bcffbc00bcff
+bc00bcffff0000ffff0000ffe2004eff
+case radial-focal-reflection-wrap-outside-1-left-3-1
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcffff0000fff10026ffd00083ff
+bc00bcffef002bffcc008dffbd00b9ff
+bc00bcffe10052fffd0005ffee002fff
+bc00bcffef002bfffd0005ffc200abff
+case radial-focal-reflection-mirror-outside-1-left-3-1
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcffff0000fff10026ffd00083ff
+bc00bcffbc00bcffcc008dffbc00bcff
+bc00bcffd90069ffbd00b6ffbc00bcff
+bc00bcffbc00bcfffd0005fff80010ff
+case radial-focal-reflection-wrap-outside-1-left-3-2
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcfffd0003ffec0034ffcd008aff
+bc00bcffd00081ffbc00bbffc6009dff
+bc00bcfffd0003ffe00055ffff0000ff
+bc00bcfffd0003ffd40078ffcd008aff
+case radial-focal-reflection-mirror-outside-1-left-3-2
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcfffd0003ffec0034ffcd008aff
+bc00bcffea003affbc00bcffbc00bcff
+bc00bcfffd0003ffda0066ffbc00bcff
+bc00bcfffd0003ffd40078ffff0000ff
+case radial-focal-reflection-wrap-outside-1-left-3-3
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcffe10051ffe40049ffc90097ff
+bc00bcffef002bffd00083ffd2007dff
+bc00bcffef002bffc000b0ffec0034ff
+bc00bcffe10052ffd00083ffe70042ff
+case radial-focal-reflection-mirror-outside-1-left-3-3
+target 00000000
+end 00000000
+px 0 4 4 32
+bc00bcffe10051ffe40049ffc90097ff
+bc00bcffff0000ffbc00bcffbc00bcff
+bc00bcffbc00bcfffa000bffce0087ff
+bc00bcffd90069ffbc00bcffff0000ff
 case radial-brush-solid-opacity-rounding
 target 00000000
 end 00000000
