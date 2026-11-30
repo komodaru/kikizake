@@ -2010,6 +2010,119 @@ d2outline 1 {tolerance}
 d2combine 1 1 {op} {tolerance}
 end");
     }
+    s.push_str("case input-hollow-only
+d2path 0 alt h 1 1 7 1 7 7 1 7 z
+d2rect 1 2 2 4 4
+d2count 0
+d2bounds 0
+d2len 0
+d2area 0
+d2in 0 3 3
+d2in 0 1 1
+d2simp 0 cubics
+d2simp 0 lines
+d2outline 0
+d2tess 0
+d2widen 0 2
+d2combine 0 1 union
+d2combine 1 0 union
+d2combine 0 1 intersect
+d2combine 1 0 exclude
+d2cmp 0 1
+d2cmp 1 0
+end
+case input-hollow-nested
+d2path 0 alt m 1 1 7 1 7 7 1 7 z h 2 2 6 2 6 6 2 6 z
+d2count 0
+d2bounds 0
+d2len 0
+d2area 0
+d2in 0 3 3
+d2simp 0 cubics
+d2simp 0 lines
+d2outline 0
+d2tess 0
+d2widen 0 2
+end
+case input-hollow-crossing
+d2path 0 wind h 3 -1 5 -1 5 9 3 9 z m 1 1 7 1 7 7 1 7 z
+d2rect 1 4 0 9 5
+d2bounds 0
+d2len 0
+d2area 0
+d2in 0 4 0
+d2in 0 4 4
+d2simp 0 lines
+d2outline 0
+d2tess 0
+d2combine 0 1 union
+d2combine 0 1 intersect
+d2combine 0 1 exclude
+d2combine 0 1 xor
+end
+case input-hollow-transformed
+d2path 0 wind m 1 1 7 1 7 7 1 7 z h -2 -2 2 -2 2 2 -2 2 o
+d2xf 1 0 1 0.5 -0.25 1 1 -1
+d2bounds 1
+d2len 1
+d2area 1
+d2simp 1 lines
+d2outline 1
+d2tess 1
+d2widen 1 1
+end
+case input-hollow-outsets
+d2path 0 alt m 1 1 7 1 7 7 1 7 z h -1000000000 -1000000000 1000000000 -1000000000 1000000000 1000000000 z
+d2bounds 0
+d2area 0
+d2outline 0
+d2tess 0
+end
+");
+    for (name, path) in [
+        ("only", "h 0 0 7 0 7 7 0 7 z"),
+        ("mixed", "h 0 0 7 0 7 7 0 7 z m 1 1 5 1 5 4 1 4 z"),
+    ] {
+        writeln!(s, "case input-hollow-render-{name}
+d2path 0 alt {path}
+d2target 8 8
+d2clear 11 29 47 255
+d2fillg 0 70 130 210 255
+d2read
+d2layer 0 0 8 8 0.5 0
+d2fill 0 0 8 8 210 90 140 255
+d2poplayer
+d2read
+end");
+    }
+    for (name, path) in [
+        ("open-forward", "h 1 1 7 1 7 7 1 7 o"),
+        ("open-reverse", "h 1 7 7 7 7 1 1 1 o"),
+        ("closed-reverse", "h 1 7 7 7 7 1 1 1 z"),
+        ("open-repeat", "h 1 7 7 7 7 1 1 1 1 7 o"),
+        ("point", "h 1 1 o"),
+        ("two-open-cross", "h 1 1 7 7 o h 1 7 7 1 o"),
+        ("two-open-tee", "h 1 1 7 1 o h 3 1 3 5 o"),
+        ("two-open-coincident", "h 1 1 7 1 o h 3 1 9 1 o"),
+        ("two-open-retrace", "h 1 1 7 1 3 1 o"),
+        ("filled-touch", "m 1 1 7 1 7 7 1 7 z h 2 -1 2 1 5 1 5 -1 o"),
+        ("filled-through", "m 1 1 7 1 7 7 1 7 z h -1 3 9 3 o"),
+        ("filled-corner", "m 1 1 7 1 7 7 1 7 z h 0 0 1 1 0 2 o"),
+    ] {
+        for fill in ["alt", "wind"] {
+            writeln!(s, "case input-hollow-{name}-{fill}
+d2path 0 {fill} {path}
+d2outline 0
+d2tess 0
+d2simp 0 lines
+d2rect 1 2 0 6 8
+d2combine 0 1 union
+d2combine 0 1 xor
+d2combine 0 1 intersect
+d2combine 0 1 exclude
+end");
+        }
+    }
     s
 }
 

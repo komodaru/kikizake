@@ -8,7 +8,7 @@
 use std::cmp::Ordering;
 use std::collections::HashMap;
 
-use super::d2d::{bounds, flatten_t, shape, Fig, Geom, Seg};
+use super::d2d::{bounds_all, flatten_t, shape, Fig, Geom, Seg};
 use super::d2dtess::{cuts, head_direction_order, head_order, output_coordinate, pair_point, snap_workspace, sweep, tail_direction_order, workspace_point, Line, Pt, Q, Workspace, I};
 use super::{Fail, Res};
 use crate::spec::{clause, hit, open};
@@ -482,7 +482,10 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Vec
     let mut ext = 0f64;
     let mut merged: Option<[f32; 4]> = None;
     for g in gs {
-        let b = bounds(g, None)?;
+        let b = bounds_all(g, None)?;
+        if b[2] < b[0] || b[3] < b[1] {
+            continue;
+        }
         if !b.iter().all(|v| v.is_finite()) {
             return Err(bad());
         }
@@ -506,7 +509,12 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Vec
     for (tag, g) in gs.iter().enumerate() {
         let (wind, _, figs) = shape(g);
         winds.push(wind);
-        for f in &figs {
+        let input = g.path_figures().unwrap_or_default();
+        for (index, f) in figs.iter().enumerate() {
+            let hollow = input.get(index).is_some_and(|f| f.hollow);
+            if hollow && !emit_hollow {
+                continue;
+            }
             // each point with the part of a curve the edge to it is of
             let mut pts: Vec<((f64, f64), Option<Part>)> = vec![(ws(f.start), None)];
             for sg in &f.segs {
@@ -536,9 +544,10 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Vec
                     fp.push((p, part));
                 }
             }
-            // (closed for filling; when the last point is the first, its edge closes it)
+            // Filled paths close implicitly. An open hollow path keeps its two ends.
             let mut close = None;
-            if fp.len() > 1 && fp[0].0 == fp[fp.len() - 1].0 {
+            let repeats_start = fp.len() > 1 && fp[0].0 == fp[fp.len() - 1].0;
+            if repeats_start {
                 close = fp.pop().and_then(|l| l.1);
             }
             let n = fp.len();
@@ -549,11 +558,13 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Vec
                 }
                 continue;
             }
-            for i in 0..n {
+            let closed = !hollow || f.closed || repeats_start;
+            for i in 0..n - usize::from(!closed) {
                 let (p, q) = (fp[i].0, fp[(i + 1) % n].0);
                 let part = if i + 1 < n { fp[i + 1].1 } else { close };
                 let fwd = sweep(Q::int(p), Q::int(q)) == Ordering::Less;
-                lines.push(if fwd { Line { s: p, e: q, dir: 1, tag } } else { Line { s: q, e: p, dir: -1, tag } });
+                let (s, e, dir) = if fwd { (p, q, 1) } else { (q, p, -1) };
+                lines.push(Line { s, e, dir: if hollow { 0 } else { dir }, tag });
                 // (whether the curve runs from the line's earlier end)
                 parts.push(part.map(|pt| (pt, fwd)));
             }
@@ -667,7 +678,7 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Vec
     }
     let mut verts: Vec<Q> = pieces.iter().flat_map(|p| [p.a, p.b]).collect();
     let mut point_tags: HashMap<Q, [bool; 2]> = HashMap::new();
-    for l in lines.iter().filter(|l| l.dir == 0) {
+    for l in lines.iter().filter(|l| l.s == l.e) {
         let v = Q::int(l.s);
         let [a, b] = point_tags.entry(v).or_default();
         *(if l.tag == 0 { a } else { b }) = true;
@@ -688,7 +699,7 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Vec
             let l = &lines[pieces[h].line];
             w[l.tag] += l.dir;
             let [a, b] = &mut covered;
-            *(if l.tag == 0 { a } else { b }) |= filled(l.tag, w[l.tag]);
+            *(if l.tag == 0 { a } else { b }) |= l.dir == 0 || filled(l.tag, w[l.tag]);
         }
         covered
     };

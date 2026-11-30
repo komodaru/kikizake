@@ -46,7 +46,7 @@ fn rect(l: f32, t: f32, r: f32, b: f32) -> Geom {
 }
 
 fn path(wind: bool, figs: &[&[(f32, f32)]]) -> Geom {
-    Geom::Path { wind, figs: figs.iter().map(|p| Figure { pts: p.to_vec(), closed: true }).collect() }
+    Geom::Path { wind, figs: figs.iter().map(|p| Figure { pts: p.to_vec(), closed: true, hollow: false }).collect() }
 }
 
 /// unimodular integer matrices and power-of-two scales: their inverses are exact, and inverting
@@ -101,6 +101,30 @@ fn right_angles_are_exact() {
 }
 
 proptest! {
+    #[test]
+    fn hollow_figures_preserve_filled_queries(
+        points in prop::collection::vec((-24i32..24, -24i32..24), 1..8),
+        query in (-12i32..12, -12i32..12),
+        wind in any::<bool>(),
+        closed in any::<bool>(),
+        transform in any::<bool>(),
+    ) {
+        fitted();
+        use kikizake::model::d2dtess::tessellate;
+        let filled = Figure { pts: vec![(1.0, 1.0), (7.0, 1.0), (7.0, 7.0), (1.0, 7.0)], closed: true, hollow: false };
+        let hollow = Figure { pts: points.into_iter().map(|(x, y)| (x as f32, y as f32)).collect(), closed, hollow: true };
+        let geom = |figs| {
+            let g = Geom::Path { wind, figs };
+            if transform { Geom::Xf(Box::new(g), [1.0, 0.5, -0.25, 1.0, 1.0, -1.0]) } else { g }
+        };
+        let reference = geom(vec![filled.clone()]);
+        let mixed = geom(vec![hollow, filled]);
+        prop_assert_eq!(bounds(&mixed, None).unwrap(), bounds(&reference, None).unwrap());
+        prop_assert_eq!(tessellate(&mixed, 0.25).unwrap(), tessellate(&reference, 0.25).unwrap());
+        let (x, y) = (query.0 as f32 / 2.0, query.1 as f32 / 2.0);
+        prop_assert_eq!(contains(&mixed, x, y, 0.25).unwrap(), contains(&reference, x, y, 0.25).unwrap());
+    }
+
     /// a rotation is a rotation: m11 = m22, m12 = -m21, and turning by a further 360 degrees (an
     /// exact f32 sum) changes nothing
     #[test]

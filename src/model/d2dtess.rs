@@ -400,7 +400,8 @@ fn workspace(g: &Geom, tol: f32, ext: f64, ws: &Workspace) -> Res<(bool, Vec<Vec
 /// bit for bit): the triangles ID2D1Geometry::Tessellate gives its sink, in order, each as
 /// three points
 pub fn tessellate(g: &Geom, tol: f32) -> Res<Vec<[P; 3]>> {
-    let b = bounds(g, None)?;
+    let g = g.filled();
+    let b = bounds(&g, None)?;
     if b[2] < b[0] || b[3] < b[1] {
         return Ok(Vec::new());
     }
@@ -410,7 +411,7 @@ pub fn tessellate(g: &Geom, tol: f32) -> Res<Vec<[P; 3]>> {
     let ws = Workspace::new(b, 64.0);
     let c = |v: f32| f64::from(v.clamp(-524287.0, 524287.0));
     let ext = (c(b[2]) - c(b[0])).max(c(b[3]) - c(b[1]));
-    let (wind, figs) = workspace(g, tol, ext, &ws)?;
+    let (wind, figs) = workspace(&g, tol, ext, &ws)?;
     let sc = scan(wind, &figs)?;
     hit(clause::D2D_TESS);
     if ws.centered { hit(clause::D2D_SIMP_SCALE); }
