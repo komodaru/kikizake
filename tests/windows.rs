@@ -243,9 +243,71 @@ fn models_match_windows() {
                     assert_eq!(chords.len(), 8);
                     assert_eq!(curve == chords, equal, "{s}-{arch} {name}");
                 }
+                let cubic_contour = |name: &str| {
+                    let (_, lines) = expected.cases.iter().find(|(n, _)| n == name).expect("missing cubic sink");
+                    let sink = lines.iter().find(|line| line.starts_with("simp ")).expect("missing Simplify result");
+                    let mut tokens = sink.split_whitespace();
+                    assert_eq!(tokens.find(|&t| t == "B"), Some("B"));
+                    fn point<'a>(tokens: &mut std::str::SplitWhitespace<'a>) -> [&'a str; 2] {
+                        [tokens.next().unwrap(), tokens.next().unwrap()]
+                    }
+                    let start = point(&mut tokens);
+                    let mut current = start;
+                    tokens.next().expect("missing figure begin flag");
+                    let mut cubics = Vec::new();
+                    loop {
+                        match tokens.next() {
+                            Some("C") => {
+                                let first = point(&mut tokens);
+                                let second = point(&mut tokens);
+                                let end = point(&mut tokens);
+                                cubics.push([current, first, second, end]);
+                                current = end;
+                            }
+                            Some("L") => assert_eq!(point(&mut tokens), current),
+                            Some("S") => { tokens.next().expect("missing segment flag"); }
+                            Some("E") => break,
+                            other => panic!("unexpected sink token {other:?} for {name}"),
+                        }
+                    }
+                    assert_eq!(current, start);
+                    assert_eq!(cubics.len(), 4);
+                    cubics
+                };
+                for (name, per_equal, lines_winding) in [
+                    ("rise-zero", false, Some("reverse")),
+                    ("rise-half", true, None),
+                    ("rise-seven-eighths", false, Some("reverse")),
+                    ("rise-one", false, Some("reverse")),
+                    ("fall-wide", false, Some("forward")),
+                ] {
+                    let name = format!("curve-diagonal-winding-{name}");
+                    let forward = cubic_contour(&format!("{name}-forward-sink"));
+                    let mut reversed = cubic_contour(&format!("{name}-reverse-sink"));
+                    reversed.reverse();
+                    for segment in &mut reversed {
+                        segment.reverse();
+                    }
+                    let offset = reversed.iter().position(|segment| *segment == forward[0])
+                        .expect("missing first cubic in reverse contour");
+                    reversed.rotate_left(offset);
+                    assert_eq!(forward, reversed, "{s}-{arch} {name}-sink");
+                    for (aa, equal) in [("aliased", true), ("per", per_equal)] {
+                        let a = pixels(&format!("{name}-forward-{aa}"));
+                        let b = pixels(&format!("{name}-reverse-{aa}"));
+                        assert_eq!(a.len(), 8);
+                        assert_eq!(b.len(), 8);
+                        assert_eq!(a == b, equal, "{s}-{arch} {name}-{aa}");
+                    }
+                    if let Some(winding) = lines_winding {
+                        assert_eq!(pixels(&format!("{name}-{winding}-lines")),
+                            pixels(&format!("{name}-{winding}-per")), "{s}-{arch} {name}-lines");
+                    }
+                }
                 for (name, lines) in expected.cases.iter().filter(|(name, _)| {
                     layer_case(name) || large_layer(name) || infinite_layer(name) || finite_layer(name) || cut_layer(name) || incomplete_layer(name) || copy_layer(name) || layer_rounding(name) || view_case(name) || strip_case(name) || name.starts_with("bitmap-src-") || name.starts_with("gradient-") || name.starts_with("workspace-")
                         || name.starts_with("curve-diagonal-sink-") || name.starts_with("curve-diagonal-fill-")
+                        || name.starts_with("curve-diagonal-winding-") && (name.ends_with("-sink") || name.ends_with("-lines"))
                         || name.starts_with("curve-diagonal-replay-") || name.starts_with("aliased-grid-tie-")
                         || name.starts_with("curve-diagonal-crossing-") && name.ends_with("-chords")
                         || name.starts_with("tess-number-")
