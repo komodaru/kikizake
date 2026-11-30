@@ -1172,6 +1172,7 @@ end");
     let mut geometry_number = |name: &str, geometry: &str| {
         writeln!(s, "case tess-number-{name}\n{geometry}\nd2tess 0\nend");
         writeln!(s, "case simp-number-{name}\n{geometry}\nd2simp 0 cubics\nd2simp 0 lines\nend");
+        writeln!(s, "case widen-number-{name}\n{geometry}\nd2widen 0 1\nd2widen 0 0\nd2widen 0 -1\nend");
         writeln!(s, "case outline-number-{name}\n{geometry}\nd2outline 0\nd2rect 1 1 1 5 5");
         for op in ["union", "intersect", "xor", "exclude"] {
             writeln!(s, "d2combine 0 1 {op}\nd2combine 1 0 {op}");
@@ -1224,6 +1225,35 @@ end");
     ] {
         geometry_number(name, geometry);
     }
+    for (name, coords) in [("right-left", "4 0 0 4"), ("bottom-top", "0 4 4 0"), ("both", "4 4 0 0")] {
+        writeln!(s, "case widen-number-rect-order-{name}\nd2rect 0 {coords}\nd2widen 0 1\nd2widen 0 0\nd2widen 0 -1\nend");
+    }
+    for (name, xy) in [
+        ("infinite-center", "0x7f800000 0 2 2"),
+        ("nan-center", "0 0x7fc00000 2 2"),
+        ("infinite-radii", "0 0 0x7f800000 0x7f800000"),
+        ("overflow", "2e38 0 2e38 2e38"),
+        ("signed-zero", "-0 -0 0 0"),
+    ] {
+        writeln!(s, "case widen-number-compact-{name}\nd2ell 0 {xy}\nd2widen 0 1\nd2widen 0 0\nd2widen 0 -1\nend");
+    }
+    writeln!(s, "case widen-number-path-pen-scale
+d2path 0 alt m 0 0 4 2 0x7fc00000 0 z
+d2widen 0 1 0.25 2 0 0 0.5 1 -2
+d2widen 0 1 0.25 0 0 0 1 0 0
+d2widen 0 0.001
+d2widen 0 0.004
+end");
+    writeln!(s, "case widen-number-compact-identity
+d2ell 0 0x7f800000 0 2 2
+d2widen 0 1 0.25 1 0 0 1 0 0
+d2widen 0 0 0.25 1 0 0 1 0 0
+end");
+    writeln!(s, "case widen-number-rect-identity
+d2rect 0 0x7f800000 0 4 4
+d2widen 0 1 0.25 1 0 0 1 0 0
+d2widen 0 0 0.25 1 0 0 1 0 0
+end");
     for (name, end_x) in [("finite", "4"), ("infinite", "0x7f800000")] {
         for (transform, matrices) in [
             ("identity", "d2xf 0 0 1 0 0 1 0 0"),
