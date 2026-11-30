@@ -1134,6 +1134,8 @@ spec/lean/Kikizake/D3d11/ResolveMean.lean::resolve_packed_midpoint lean D3DRES.R
 src/proofs.rs::d2d_bitmap_source_axis_clips_or_draws_nothing kani D2D.BITMAP.SRC
 src/proofs.rs::d2d_workspace_coordinate_cast_is_exact kani D2D.SIMP.SCALE
 src/model/d3dim.rs::raster_long_matches_the_executor_float_conversion kani D3D7.TRI.CLIP
+src/model/d3dim.rs::long_scan_rounding_brackets_the_coordinate kani D3D7.TRI.CLIP
+src/model/d3dim.rs::bounded_scan_anchors_fit_edge_setup kani D3D7.TRI.CLIP
 src/model/d3dim.rs::advancing_scan_edges_have_a_positive_height kani D3D7.TRI.CLIP
 src/model/d3dim.rs::advancing_scan_edge_steps_fit_long kani D3D7.TRI.CLIP
 src/model/d3d7.rs::neighboring_span_addresses_preserve_store_position kani D3D7.TRI.CLIP
