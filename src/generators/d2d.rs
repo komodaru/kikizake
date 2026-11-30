@@ -2748,6 +2748,26 @@ end");
             }
         }
     }
+    for exponent in [-76, -75, -25] {
+        let magnitude = f32::from_bits(((127 + exponent) as u32) << 23);
+        for (transform, matrix) in [
+            ("identity", identity), ("translate-x", "1 0 0 1 4 0"),
+            ("flip-y-offset", "-1 0 0 1 0 4"), ("turn-x-offset", "0 1 -1 0 4 0"),
+        ] {
+            for (direction, end) in [("positive", magnitude), ("negative", -magnitude)] {
+                let start = -end;
+                for ext in ["clamp", "wrap", "mirror"] {
+                    writeln!(s, "case linear-collapsed-axis-{exponent}-{transform}-{direction}-{ext}
+d2target 4 4
+d2clear 17 55 97 201
+d2xform {matrix}
+d2grad -16 -16 16 16 lin 22 {ext} {start} {start} {end} {end} 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+end");
+                }
+            }
+        }
+    }
     let opacity = 71.5f64 / 215.0;
     writeln!(s, "case radial-brush-solid-opacity-rounding
 d2target 1 1

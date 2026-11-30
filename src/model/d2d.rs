@@ -1642,8 +1642,10 @@ impl Ramp {
         let p2 = apply(w, q.0, q.1);
         let n = (p2.0 - p0.0, -(p2.1 - p0.1));
         let ln = (n.0 * n.0 + n.1 * n.1).sqrt();
-        // An overflowing perpendicular length leaves the transformed end in place.
-        if ln != 0.0 && ln.is_finite() {
+        // If rounding puts the end and perpendicular on the same device axis,
+        // the end still supplies the ramp's direction and length.
+        let collapsed_axis = (n.0 == 0.0 && p1.0 == p0.0) || (n.1 == 0.0 && p1.1 == p0.1);
+        if ln != 0.0 && ln.is_finite() && !collapsed_axis {
             let k = 1.0 / ln;
             let n = (n.0 * k, n.1 * k);
             let d = (p1.1 - p0.1) * n.0 + (p1.0 - p0.0) * n.1;

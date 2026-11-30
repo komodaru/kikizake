@@ -11520,6 +11520,582 @@ px 0 4 4 32
 371f46ec371f46ec371f46ec371f46ec
 371f46ec371f46ec371f46ec371f46ec
 371f46ec371f46ec371f46ec371f46ec
+case linear-collapsed-axis--76-identity-positive-clamp
+target 00000000
+end 00000000
+px 0 4 4 32
+683f4af3683f4af3683f4af3683f4af3
+683f4af3683f4af3683f4af3683f4af3
+683f4af3683f4af3683f4af3683f4af3
+683f4af3683f4af3683f4af3683f4af3
+case linear-collapsed-axis--76-identity-positive-wrap
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-collapsed-axis--76-identity-positive-mirror
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-collapsed-axis--76-identity-negative-clamp
+target 00000000
+end 00000000
+px 0 4 4 32
+683f4af3683f4af3683f4af3683f4af3
+683f4af3683f4af3683f4af3683f4af3
+683f4af3683f4af3683f4af3683f4af3
+683f4af3683f4af3683f4af3683f4af3
+case linear-collapsed-axis--76-identity-negative-wrap
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-collapsed-axis--76-identity-negative-mirror
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-collapsed-axis--76-translate-x-positive-clamp
+target 00000000
+end 00000000
+px 0 4 4 32
+683f4af3683f4af3683f4af3683f4af3
+683f4af3683f4af3683f4af3683f4af3
+683f4af3683f4af3683f4af3683f4af3
+683f4af3683f4af3683f4af3683f4af3
+case linear-collapsed-axis--76-translate-x-positive-wrap
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-collapsed-axis--76-translate-x-positive-mirror
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-collapsed-axis--76-translate-x-negative-clamp
+target 00000000
+end 00000000
+px 0 4 4 32
+683f4af3683f4af3683f4af3683f4af3
+683f4af3683f4af3683f4af3683f4af3
+683f4af3683f4af3683f4af3683f4af3
+683f4af3683f4af3683f4af3683f4af3
+case linear-collapsed-axis--76-translate-x-negative-wrap
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-collapsed-axis--76-translate-x-negative-mirror
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-collapsed-axis--76-flip-y-offset-positive-clamp
+target 00000000
+end 00000000
+px 0 4 4 32
+683f4af3683f4af3683f4af3683f4af3
+683f4af3683f4af3683f4af3683f4af3
+683f4af3683f4af3683f4af3683f4af3
+683f4af3683f4af3683f4af3683f4af3
+case linear-collapsed-axis--76-flip-y-offset-positive-wrap
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-collapsed-axis--76-flip-y-offset-positive-mirror
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-collapsed-axis--76-flip-y-offset-negative-clamp
+target 00000000
+end 00000000
+px 0 4 4 32
+683f4af3683f4af3683f4af3683f4af3
+683f4af3683f4af3683f4af3683f4af3
+683f4af3683f4af3683f4af3683f4af3
+683f4af3683f4af3683f4af3683f4af3
+case linear-collapsed-axis--76-flip-y-offset-negative-wrap
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-collapsed-axis--76-flip-y-offset-negative-mirror
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-collapsed-axis--76-turn-x-offset-positive-clamp
+target 00000000
+end 00000000
+px 0 4 4 32
+683f4af3683f4af3683f4af3683f4af3
+683f4af3683f4af3683f4af3683f4af3
+683f4af3683f4af3683f4af3683f4af3
+683f4af3683f4af3683f4af3683f4af3
+case linear-collapsed-axis--76-turn-x-offset-positive-wrap
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-collapsed-axis--76-turn-x-offset-positive-mirror
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-collapsed-axis--76-turn-x-offset-negative-clamp
+target 00000000
+end 00000000
+px 0 4 4 32
+683f4af3683f4af3683f4af3683f4af3
+683f4af3683f4af3683f4af3683f4af3
+683f4af3683f4af3683f4af3683f4af3
+683f4af3683f4af3683f4af3683f4af3
+case linear-collapsed-axis--76-turn-x-offset-negative-wrap
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-collapsed-axis--76-turn-x-offset-negative-mirror
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-collapsed-axis--75-identity-positive-clamp
+target 00000000
+end 00000000
+px 0 4 4 32
+ab6d4bfaab6d4bfaab6d4bfaab6d4bfa
+ab6d4bfaab6d4bfaab6d4bfaab6d4bfa
+ab6d4bfaab6d4bfaab6d4bfaab6d4bfa
+ab6d4bfaab6d4bfaab6d4bfaab6d4bfa
+case linear-collapsed-axis--75-identity-positive-wrap
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-collapsed-axis--75-identity-positive-mirror
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-collapsed-axis--75-identity-negative-clamp
+target 00000000
+end 00000000
+px 0 4 4 32
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+case linear-collapsed-axis--75-identity-negative-wrap
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-collapsed-axis--75-identity-negative-mirror
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-collapsed-axis--75-translate-x-positive-clamp
+target 00000000
+end 00000000
+px 0 4 4 32
+ab6d4bfaab6d4bfaab6d4bfaab6d4bfa
+ab6d4bfaab6d4bfaab6d4bfaab6d4bfa
+ab6d4bfaab6d4bfaab6d4bfaab6d4bfa
+ab6d4bfaab6d4bfaab6d4bfaab6d4bfa
+case linear-collapsed-axis--75-translate-x-positive-wrap
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-collapsed-axis--75-translate-x-positive-mirror
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-collapsed-axis--75-translate-x-negative-clamp
+target 00000000
+end 00000000
+px 0 4 4 32
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+case linear-collapsed-axis--75-translate-x-negative-wrap
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-collapsed-axis--75-translate-x-negative-mirror
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-collapsed-axis--75-flip-y-offset-positive-clamp
+target 00000000
+end 00000000
+px 0 4 4 32
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+case linear-collapsed-axis--75-flip-y-offset-positive-wrap
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-collapsed-axis--75-flip-y-offset-positive-mirror
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-collapsed-axis--75-flip-y-offset-negative-clamp
+target 00000000
+end 00000000
+px 0 4 4 32
+ab6d4bfaab6d4bfaab6d4bfaab6d4bfa
+ab6d4bfaab6d4bfaab6d4bfaab6d4bfa
+ab6d4bfaab6d4bfaab6d4bfaab6d4bfa
+ab6d4bfaab6d4bfaab6d4bfaab6d4bfa
+case linear-collapsed-axis--75-flip-y-offset-negative-wrap
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-collapsed-axis--75-flip-y-offset-negative-mirror
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-collapsed-axis--75-turn-x-offset-positive-clamp
+target 00000000
+end 00000000
+px 0 4 4 32
+ab6d4bfaab6d4bfaab6d4bfaab6d4bfa
+ab6d4bfaab6d4bfaab6d4bfaab6d4bfa
+ab6d4bfaab6d4bfaab6d4bfaab6d4bfa
+ab6d4bfaab6d4bfaab6d4bfaab6d4bfa
+case linear-collapsed-axis--75-turn-x-offset-positive-wrap
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-collapsed-axis--75-turn-x-offset-positive-mirror
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-collapsed-axis--75-turn-x-offset-negative-clamp
+target 00000000
+end 00000000
+px 0 4 4 32
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+case linear-collapsed-axis--75-turn-x-offset-negative-wrap
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-collapsed-axis--75-turn-x-offset-negative-mirror
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-collapsed-axis--25-identity-positive-clamp
+target 00000000
+end 00000000
+px 0 4 4 32
+ab6d4bfaab6d4bfaab6d4bfaab6d4bfa
+ab6d4bfaab6d4bfaab6d4bfaab6d4bfa
+ab6d4bfaab6d4bfaab6d4bfaab6d4bfa
+ab6d4bfaab6d4bfaab6d4bfaab6d4bfa
+case linear-collapsed-axis--25-identity-positive-wrap
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-collapsed-axis--25-identity-positive-mirror
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-collapsed-axis--25-identity-negative-clamp
+target 00000000
+end 00000000
+px 0 4 4 32
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+case linear-collapsed-axis--25-identity-negative-wrap
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-collapsed-axis--25-identity-negative-mirror
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-collapsed-axis--25-translate-x-positive-clamp
+target 00000000
+end 00000000
+px 0 4 4 32
+ab6d4bfaab6d4bfaab6d4bfaab6d4bfa
+ab6d4bfaab6d4bfaab6d4bfaab6d4bfa
+ab6d4bfaab6d4bfaab6d4bfaab6d4bfa
+ab6d4bfaab6d4bfaab6d4bfaab6d4bfa
+case linear-collapsed-axis--25-translate-x-positive-wrap
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-collapsed-axis--25-translate-x-positive-mirror
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-collapsed-axis--25-translate-x-negative-clamp
+target 00000000
+end 00000000
+px 0 4 4 32
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+case linear-collapsed-axis--25-translate-x-negative-wrap
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-collapsed-axis--25-translate-x-negative-mirror
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-collapsed-axis--25-flip-y-offset-positive-clamp
+target 00000000
+end 00000000
+px 0 4 4 32
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+case linear-collapsed-axis--25-flip-y-offset-positive-wrap
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-collapsed-axis--25-flip-y-offset-positive-mirror
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-collapsed-axis--25-flip-y-offset-negative-clamp
+target 00000000
+end 00000000
+px 0 4 4 32
+ab6d4bfaab6d4bfaab6d4bfaab6d4bfa
+ab6d4bfaab6d4bfaab6d4bfaab6d4bfa
+ab6d4bfaab6d4bfaab6d4bfaab6d4bfa
+ab6d4bfaab6d4bfaab6d4bfaab6d4bfa
+case linear-collapsed-axis--25-flip-y-offset-negative-wrap
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-collapsed-axis--25-flip-y-offset-negative-mirror
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-collapsed-axis--25-turn-x-offset-positive-clamp
+target 00000000
+end 00000000
+px 0 4 4 32
+ab6d4bfaab6d4bfaab6d4bfaab6d4bfa
+ab6d4bfaab6d4bfaab6d4bfaab6d4bfa
+ab6d4bfaab6d4bfaab6d4bfaab6d4bfa
+ab6d4bfaab6d4bfaab6d4bfaab6d4bfa
+case linear-collapsed-axis--25-turn-x-offset-positive-wrap
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-collapsed-axis--25-turn-x-offset-positive-mirror
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-collapsed-axis--25-turn-x-offset-negative-clamp
+target 00000000
+end 00000000
+px 0 4 4 32
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+case linear-collapsed-axis--25-turn-x-offset-negative-wrap
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-collapsed-axis--25-turn-x-offset-negative-mirror
+target 00000000
+end 00000000
+px 0 4 4 32
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
+5f8c65f95f8c65f95f8c65f95f8c65f9
 case radial-brush-solid-opacity-rounding
 target 00000000
 end 00000000
