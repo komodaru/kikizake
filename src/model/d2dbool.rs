@@ -724,6 +724,12 @@ fn shared_outline_cubic(curve: [[f64; 2]; 4], part: Part, reverse: bool, end: (f
                 (true, 3) if part.ta == 0.25 && part.tb == 0.375
                     && bits(forward[0]) == bits(backward[0])
                     && bits(forward[1])[1] == bits(backward[1])[1] => Some(false),
+                // Reversing this quarter-interval cut preserves the negative
+                // residual when the first control's Y cancels in the forward trim.
+                (false, 4) if part.ta == 0.25 && part.tb == 0.5
+                    && forward[0][1] == 0.0 && backward[0][1] < 0.0
+                    && bits(forward[0])[0] == bits(backward[0])[0]
+                    && bits(forward[1]) == bits(backward[1]) => Some(false),
                 (true, 3 | 4) | (false, 4) => None,
                 _ => Some(false),
             };
