@@ -3958,6 +3958,254 @@ d2fill 0 0 8 8 251 129 73 217
 d2poplayer
 d2read
 end
+case layer-finite-copy-rectangle-with-hole-open
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -1e21 -1e21 5.25 -1e21 5.25 1e21 -1e21 1e21 z m 2.125 2.125 5.25 2.125 5.25 5.25 2.125 5.25 z
+d2xform 1 0 0 1 0 0
+d2layer -3e21 -3e21 3e21 3e21 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2read
+end
+case layer-finite-copy-rectangle-with-hole-zero
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -1e21 -1e21 5.25 -1e21 5.25 1e21 -1e21 1e21 z m 2.125 2.125 5.25 2.125 5.25 5.25 2.125 5.25 z
+d2xform 1 0 0 1 0 0
+d2layer -3e21 -3e21 3e21 3e21 0 0
+d2xform 1 0 0 1 0 0
+d2poplayer
+d2read
+end
+case layer-finite-copy-rectangle-with-hole-popped
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -1e21 -1e21 5.25 -1e21 5.25 1e21 -1e21 1e21 z m 2.125 2.125 5.25 2.125 5.25 5.25 2.125 5.25 z
+d2xform 1 0 0 1 0 0
+d2layer -3e21 -3e21 3e21 3e21 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2poplayer
+d2read
+end
+case layer-finite-copy-rectangle-reflected-open
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -1e21 -1e21 5.25 -1e21 5.25 1e21 -1e21 1e21 z m 2.125 2.125 5.25 2.125 5.25 5.25 2.125 5.25 z
+d2xform -1 0 0 1 8 0
+d2layer -3e21 -3e21 3e21 3e21 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2read
+end
+case layer-finite-copy-rectangle-reflected-zero
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -1e21 -1e21 5.25 -1e21 5.25 1e21 -1e21 1e21 z m 2.125 2.125 5.25 2.125 5.25 5.25 2.125 5.25 z
+d2xform -1 0 0 1 8 0
+d2layer -3e21 -3e21 3e21 3e21 0 0
+d2xform 1 0 0 1 0 0
+d2poplayer
+d2read
+end
+case layer-finite-copy-rectangle-reflected-popped
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -1e21 -1e21 5.25 -1e21 5.25 1e21 -1e21 1e21 z m 2.125 2.125 5.25 2.125 5.25 5.25 2.125 5.25 z
+d2xform -1 0 0 1 8 0
+d2layer -3e21 -3e21 3e21 3e21 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2poplayer
+d2read
+end
+case layer-finite-copy-rectangle-turned-open
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -1e21 -1e21 1e21 -1e21 1e21 2.25 -1e21 2.25 z m 10 2 15 2 15 6 10 6 z
+d2xform 0 1 -1 0 8 0
+d2layer -3e21 -3e21 3e21 3e21 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2read
+end
+case layer-finite-copy-rectangle-turned-zero
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -1e21 -1e21 1e21 -1e21 1e21 2.25 -1e21 2.25 z m 10 2 15 2 15 6 10 6 z
+d2xform 0 1 -1 0 8 0
+d2layer -3e21 -3e21 3e21 3e21 0 0
+d2xform 1 0 0 1 0 0
+d2poplayer
+d2read
+end
+case layer-finite-copy-rectangle-turned-popped
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -1e21 -1e21 1e21 -1e21 1e21 2.25 -1e21 2.25 z m 10 2 15 2 15 6 10 6 z
+d2xform 0 1 -1 0 8 0
+d2layer -3e21 -3e21 3e21 3e21 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2poplayer
+d2read
+end
+case layer-finite-copy-rectangle-with-hole-infinite-open
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -1e21 -1e21 5.25 -1e21 5.25 1e21 -1e21 1e21 z m 2.125 2.125 5.25 2.125 5.25 5.25 2.125 5.25 z
+d2xform 1 0 0 1 0 0
+d2layer 0xff800000 -3e21 0x7f800000 3e21 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2read
+end
+case layer-finite-copy-rectangle-with-hole-infinite-zero
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -1e21 -1e21 5.25 -1e21 5.25 1e21 -1e21 1e21 z m 2.125 2.125 5.25 2.125 5.25 5.25 2.125 5.25 z
+d2xform 1 0 0 1 0 0
+d2layer 0xff800000 -3e21 0x7f800000 3e21 0 0
+d2xform 1 0 0 1 0 0
+d2poplayer
+d2read
+end
+case layer-finite-copy-rectangle-with-hole-infinite-popped
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -1e21 -1e21 5.25 -1e21 5.25 1e21 -1e21 1e21 z m 2.125 2.125 5.25 2.125 5.25 5.25 2.125 5.25 z
+d2xform 1 0 0 1 0 0
+d2layer 0xff800000 -3e21 0x7f800000 3e21 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2poplayer
+d2read
+end
+case layer-finite-copy-rectangle-turned-max-open
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -1e21 -1e21 1e21 -1e21 1e21 2.25 -1e21 2.25 z m 10 2 15 2 15 6 10 6 z
+d2xform 0 1 -1 0 8 0
+d2layer -3e21 0xff7fffff 3e21 0x7f7fffff 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2read
+end
+case layer-finite-copy-rectangle-turned-max-zero
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -1e21 -1e21 1e21 -1e21 1e21 2.25 -1e21 2.25 z m 10 2 15 2 15 6 10 6 z
+d2xform 0 1 -1 0 8 0
+d2layer -3e21 0xff7fffff 3e21 0x7f7fffff 0 0
+d2xform 1 0 0 1 0 0
+d2poplayer
+d2read
+end
+case layer-finite-copy-rectangle-turned-max-popped
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -1e21 -1e21 1e21 -1e21 1e21 2.25 -1e21 2.25 z m 10 2 15 2 15 6 10 6 z
+d2xform 0 1 -1 0 8 0
+d2layer -3e21 0xff7fffff 3e21 0x7f7fffff 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2poplayer
+d2read
+end
+case layer-finite-copy-rectangle-with-hole-small-open
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -1e21 -1e21 5.25 -1e21 5.25 1e21 -1e21 1e21 z m 2.125 2.125 5.25 2.125 5.25 5.25 2.125 5.25 z
+d2xform 1e-18 0 0 1e-18 0 0
+d2layer -3e21 -3e21 3e21 3e21 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2read
+end
+case layer-finite-copy-rectangle-with-hole-small-zero
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -1e21 -1e21 5.25 -1e21 5.25 1e21 -1e21 1e21 z m 2.125 2.125 5.25 2.125 5.25 5.25 2.125 5.25 z
+d2xform 1e-18 0 0 1e-18 0 0
+d2layer -3e21 -3e21 3e21 3e21 0 0
+d2xform 1 0 0 1 0 0
+d2poplayer
+d2read
+end
+case layer-finite-copy-rectangle-with-hole-small-popped
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -1e21 -1e21 5.25 -1e21 5.25 1e21 -1e21 1e21 z m 2.125 2.125 5.25 2.125 5.25 5.25 2.125 5.25 z
+d2xform 1e-18 0 0 1e-18 0 0
+d2layer -3e21 -3e21 3e21 3e21 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2poplayer
+d2read
+end
+case layer-finite-copy-rectangle-segmented-open
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -1e21 -1e21 0 -1e21 5.25 -1e21 5.25 0 5.25 1e21 0 1e21 -1e21 1e21 -1e21 0 z m 2.125 2.125 5.25 2.125 5.25 5.25 2.125 5.25 z
+d2xform 1 0 0 1 0 0
+d2layer -3e21 -3e21 3e21 3e21 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2read
+end
+case layer-finite-copy-rectangle-segmented-zero
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -1e21 -1e21 0 -1e21 5.25 -1e21 5.25 0 5.25 1e21 0 1e21 -1e21 1e21 -1e21 0 z m 2.125 2.125 5.25 2.125 5.25 5.25 2.125 5.25 z
+d2xform 1 0 0 1 0 0
+d2layer -3e21 -3e21 3e21 3e21 0 0
+d2xform 1 0 0 1 0 0
+d2poplayer
+d2read
+end
+case layer-finite-copy-rectangle-segmented-popped
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -1e21 -1e21 0 -1e21 5.25 -1e21 5.25 0 5.25 1e21 0 1e21 -1e21 1e21 -1e21 0 z m 2.125 2.125 5.25 2.125 5.25 5.25 2.125 5.25 z
+d2xform 1 0 0 1 0 0
+d2layer -3e21 -3e21 3e21 3e21 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2poplayer
+d2read
+end
+case layer-finite-copy-rectangle-retraced-turned-open
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -1e21 -1e21 5.25 -1e21 5.25 1e21 5.25 -1e21 -1e21 -1e21 -1e21 1e21 -1e21 -1e21 z m 2.125 2.125 5.25 2.125 5.25 5.25 2.125 5.25 z
+d2xform 0 1 -1 0 8 0
+d2layer -3e21 -3e21 3e21 3e21 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2read
+end
+case layer-finite-copy-rectangle-retraced-turned-zero
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -1e21 -1e21 5.25 -1e21 5.25 1e21 5.25 -1e21 -1e21 -1e21 -1e21 1e21 -1e21 -1e21 z m 2.125 2.125 5.25 2.125 5.25 5.25 2.125 5.25 z
+d2xform 0 1 -1 0 8 0
+d2layer -3e21 -3e21 3e21 3e21 0 0
+d2xform 1 0 0 1 0 0
+d2poplayer
+d2read
+end
+case layer-finite-copy-rectangle-retraced-turned-popped
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -1e21 -1e21 5.25 -1e21 5.25 1e21 5.25 -1e21 -1e21 -1e21 -1e21 1e21 -1e21 -1e21 z m 2.125 2.125 5.25 2.125 5.25 5.25 2.125 5.25 z
+d2xform 0 1 -1 0 8 0
+d2layer -3e21 -3e21 3e21 3e21 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 251 129 73 217
+d2poplayer
+d2read
+end
 case layer-rounding-opacity
 d2target 2 2
 d2clear 0 0 0 0
