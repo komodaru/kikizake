@@ -1182,6 +1182,23 @@ d2ell 0 0 4 1.25 6
 d2xf 1 0 3.5 -2.86102294921875e-07 0 0 3.25 -5.5
 d2combine 1 1 intersect 0.32265625
 end");
+    for (name, ellipse, matrix, combine) in [
+        ("reverse-negative-control", "-5.375 4 4 6", "0 0 0.25 -4.967053731282552e-08 -2.6875 -2.25", "intersect 0.08625000000000001"),
+        ("forward-rising-control", "32 12 2.125 2", "0 0 1.375 -4.76837158203125e-07 -1.75 0.5", "intersect 0.1340625"),
+        ("reverse-positive-control", "-1.75 4 2.125 6", "0 0 0.125 -6.953875223795573e-08 -0.40625 0.5", "intersect 0.0365625"),
+        ("forward-start-row", "-1.75 4 2.125 3.5", "0 0 0.375 -2.524432014016544e-07 2.25 1", "intersect 0.04265625"),
+        ("forward-translated-start-row", "1.5 12 12 2", "0 0 0.875 -4.172325134277344e-07 4.625 1", "intersect 0.100625"),
+        ("coarse-intersect", "32 4 0.5 2", "0 0 0.25 -3.2782554626464844e-07 0.34375 8.625", "intersect 0.0625"),
+        ("near-zero-union", "0 0 25 3.5", "0 0 0.25 -1.0217939104352678e-07 0.5 -4.76837158203125e-07", "union 0.04265625"),
+        ("fine-intersect", "1.5 12 0.5 2", "0 0 0.25 -4.76837158203125e-07 1.625 -0.5", "intersect 0.02875"),
+        ("forward-negative-start-row", "3 0 25 3.5", "0 0 0.125 -1.362391880580357e-07 -0.5625 0", "union 0.021328125"),
+    ] {
+        writeln!(s, "case outline-tied-projection-y-groups-{name}
+d2ell 0 {ellipse}
+d2xf 1 0 {matrix}
+d2combine 1 1 {combine}
+end");
+    }
     writeln!(s, "case outline-open-reversed-x
 d2ell 0 -1.75 12 0.5 2
 d2xf 1 0 2 -9.5367431640625e-07 0 0 2.3125 0

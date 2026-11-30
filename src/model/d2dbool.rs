@@ -201,16 +201,18 @@ fn set_hollow_tips(tips: &mut HashMap<HollowEnd, HollowTip>, first: (HollowEnd, 
     tips.insert(last.0, HollowTip { other: first.0, first: false, stopped: last.1 });
 }
 
-/// The measured group lengths for two complete arcs of a reverse X projection.
-/// Each character records the change in snapped Y along a flattened edge.
+/// Measured group lengths for two complete arcs of a reversed ellipse projection.
+/// Reverse Y emits the first arc backward and the second forward. Its groups
+/// depend on the signed displacement in the original grid along each edge.
 fn reversed_ellipse_groups(first: HollowEnd, edges: &[HollowEdge], joins: &[[Option<HollowEnd>; 2]],
-                           steps: &[usize]) -> Option<&'static [u8]> {
+                           steps: &[usize], reversed_y_scale: Option<f64>) -> Option<&'static [u8]> {
     let first_curve = edges.get(first.edge)?.part?.0.curve;
     let count = *steps.get(first_curve)?;
     if !(2..=4).contains(&count) {
         return None;
     }
     let mut pattern = [0; 8];
+    let mut y_steps = [0_i8; 8];
     let mut at = first;
     let mut previous: Option<Part> = None;
     let (mut arc, mut reversed) = (first_curve, false);
@@ -228,7 +230,8 @@ fn reversed_ellipse_groups(first: HollowEnd, edges: &[HollowEdge], joins: &[[Opt
             }
         }
         let step = i % count;
-        if !edge.shared_curve || rev != reversed || part.curve != arc || *steps.get(arc)? != count
+        let expected_reverse = if reversed_y_scale.is_some() { i < count } else { reversed };
+        if !edge.shared_curve || rev != expected_reverse || part.curve != arc || *steps.get(arc)? != count
             || part.emitted_step(count, rev) != step
         {
             return None;
@@ -245,16 +248,84 @@ fn reversed_ellipse_groups(first: HollowEnd, edges: &[HollowEdge], joins: &[[Opt
         if !start.whole() || !finish.whole() {
             return None;
         }
-        *change = match finish.y.cmp(&start.y) {
-            Ordering::Less => b'-',
-            Ordering::Equal => b'0',
-            Ordering::Greater => b'+',
-        };
+        if let Some(scale) = reversed_y_scale {
+            // Undo the sweep's common-factor reduction while the coordinates
+            // are still integral. Converting the endpoints to f32 loses rows.
+            let delta = (finish.y - start.y).to_f64() * scale;
+            if !(-2.0..=3.0).contains(&delta) {
+                return None;
+            }
+            y_steps[i] = delta as i8;
+        } else {
+            *change = match finish.y.cmp(&start.y) {
+                Ordering::Less => b'-',
+                Ordering::Equal => b'0',
+                Ordering::Greater => b'+',
+            };
+        }
         match (i == 2 * count - 1, joins.get(end.edge)?[end.index()]) {
             (true, None) => break,
             (false, Some(next)) => at = next,
             _ => return None,
         }
+    }
+    if reversed_y_scale.is_some() {
+        return match &y_steps[..2 * count] {
+            [-1, -1, -1, 0] => Some(&[1, 1, 2]),
+            [-1, -1, 0, -1] | [-1, 0, -1, -1] | [-1, 0, -1, 0] => Some(&[2, 2]),
+            [-1, 0, 0, 0] | [1, 0, 0, 0] => Some(&[2, 1, 1]),
+            [0, 0, 1, 0]
+            | [0, 0, 2, 0]
+            | [0, 1, 0, 0]
+            | [0, 1, 1, 0]
+            | [0, 2, 0, 0]
+            | [1, 0, 1, 0]
+            | [1, 1, 0, 0]
+            | [1, 1, 1, 0]
+            | [1, 1, 2, 0] => Some(&[1, 1, 1, 1]),
+            [0, 0, 0, 0, 1, 0] | [0, 1, 1, 1, 0, 0] | [0, 1, 1, 2, 0, 0] => Some(&[1, 1, 1, 1, 2]),
+            [0, 0, 0, 1, 0, 0]
+            | [0, 0, 0, 2, 0, 0]
+            | [0, 0, 1, 0, 0, 0]
+            | [0, 0, 2, 0, 0, 0] => Some(&[3, 1, 1, 1]),
+            [0, 0, 1, 0, 1, 0] | [0, 1, 1, 0, 1, 0] => Some(&[2, 1, 1, 2]),
+            [0, 0, 1, 1, 0, 0] => Some(&[3, 1, 2]),
+            [0, 0, 1, 1, 1, 0] => Some(&[1, 2, 1, 1, 1]),
+            [0, 1, 0, 0, 0, 0] => Some(&[2, 1, 1, 1, 1]),
+            [0, 1, 0, 1, 0, 0] | [0, 1, 0, 1, 1, 0] | [0, 1, 1, 1, 1, 0] => Some(&[1, 1, 1, 1, 1, 1]),
+            [0, 0, 0, 0, 0, 0, 1, 0]
+            | [0, 0, 0, 0, 0, 1, 0, 0]
+            | [0, 0, 0, 0, 0, 1, 1, 0]
+            | [0, 0, 1, 0, 0, 0, 1, 0] => Some(&[1, 1, 1, 1, 1, 3]),
+            [0, 0, 0, 0, 1, 0, 0, 0]
+            | [0, 1, 1, 1, 1, 1, 1, 0]
+            | [0, 1, 1, 1, 1, 2, 1, 0]
+            | [0, 1, 2, 1, 1, 1, 1, 0] => Some(&[2, 1, 1, 1, 1, 1, 1]),
+            [0, 0, 0, 0, 1, 1, 0, 0] => Some(&[1, 3, 2, 1, 1]),
+            [0, 0, 0, 1, 0, 0, 0, 0] | [0, 0, 1, 1, 0, 0, 0, 0] => Some(&[1, 2, 1, 1, 1, 1, 1]),
+            [0, 0, 0, 1, 0, 0, 1, 0] => Some(&[1, 3, 1, 3]),
+            [0, 0, 0, 1, 0, 1, 0, 0] => Some(&[1, 1, 1, 1, 1, 2, 1]),
+            [0, 0, 0, 1, 1, 0, 0, 0] => Some(&[1, 3, 1, 2, 1]),
+            [0, 0, 0, 1, 1, 0, 1, 0] => Some(&[2, 1, 1, 1, 1, 2]),
+            [0, 0, 1, 0, 0, 0, 0, 0] => Some(&[1, 1, 1, 1, 1, 1, 1, 1]),
+            [0, 0, 1, 0, 0, 1, 0, 0] => Some(&[1, 1, 2, 1, 2, 1]),
+            [0, 0, 1, 0, 1, 0, 0, 0] => Some(&[1, 3, 1, 1, 1, 1]),
+            [0, 0, 1, 0, 1, 0, 1, 0] => Some(&[4, 1, 1, 2]),
+            [0, 1, 0, 0, 0, 0, 0, 0]
+            | [0, 1, 0, 1, 1, 0, 0, 0]
+            | [0, 1, 0, 1, 1, 1, 1, 0] => Some(&[2, 2, 1, 1, 1, 1]),
+            [0, 1, 0, 0, 0, 1, 0, 0] => Some(&[4, 3, 1]),
+            [0, 1, 0, 0, 1, 0, 0, 0] => Some(&[3, 1, 1, 1, 1, 1]),
+            [0, 1, 0, 0, 1, 0, 1, 0] => Some(&[3, 1, 1, 1, 2]),
+            [0, 1, 0, 1, 0, 0, 1, 0] => Some(&[3, 1, 1, 3]),
+            [0, 1, 0, 1, 0, 1, 0, 0] => Some(&[1, 1, 2, 1, 3]),
+            [0, 1, 0, 1, 1, 0, 1, 0] => Some(&[1, 3, 1, 1, 2]),
+            [0, 1, 1, 0, 0, 0, 0, 0] => Some(&[2, 1, 1, 2, 1, 1]),
+            [0, 1, 1, 0, 0, 1, 1, 0] => Some(&[4, 2, 2]),
+            [0, 1, 1, 0, 1, 1, 0, 0] => Some(&[2, 2, 2, 1, 1]),
+            [0, 1, 1, 1, 1, 0, 1, 0] => Some(&[1, 1, 1, 1, 1, 1, 2]),
+            _ => None,
+        };
     }
     match (reversed, &pattern[..2 * count]) {
         (false, b"---0") => Some(&[1, 1, 1, 1]),
@@ -284,7 +355,7 @@ fn reversed_ellipse_groups(first: HollowEnd, edges: &[HollowEdge], joins: &[[Opt
 /// Pair hollow tails and heads separately from left to right at each vertex.
 /// Only an odd tail and an odd head can continue between the two groups.
 fn hollow_figures(edges: &[HollowEdge], curves: &[[[f64; 2]; 4]], steps: &[usize], projection: Option<SharedProjection>,
-                  check_groups: bool, restore: impl Fn((f64, f64)) -> (f64, f64)) -> Res<Vec<(Q, Fig)>> {
+                  check_groups: bool, restore: impl Fn((f64, f64)) -> (f64, f64), grid_scale: Option<f64>) -> Res<Vec<(Q, Fig)>> {
     let reversed_ties = check_groups && projection.is_some_and(|p| p.reversed_ties);
     let mut junctions = HashMap::<Q, (Vec<usize>, Vec<usize>)>::new();
     for (i, edge) in edges.iter().enumerate() {
@@ -363,13 +434,12 @@ fn hollow_figures(edges: &[HollowEdge], curves: &[[[f64; 2]; 4]], steps: &[usize
     let point = |end: HollowEnd| edges.get(end.edge).and_then(|e| e.points.get(end.index())).copied().ok_or_else(bad);
     let mut figures = Vec::new();
     for (v, first) in completed {
-        let grouping = if reversed_ties && projection.is_some_and(|p|
-            matches!((p.shape, p.axis), (SharedShape::Ellipse, ProjectionAxis::ReverseX)))
-        {
-            reversed_ellipse_groups(first, edges, &joins, steps)
-        } else {
-            None
-        };
+        let grouping = projection.filter(|p| reversed_ties && matches!(p.shape, SharedShape::Ellipse))
+            .and_then(|p| match p.axis {
+                ProjectionAxis::ReverseX => reversed_ellipse_groups(first, edges, &joins, steps, None),
+                ProjectionAxis::ReverseY => reversed_ellipse_groups(first, edges, &joins, steps, Some(grid_scale?)),
+                _ => None,
+            });
         let mut group_lengths = grouping.unwrap_or(&[]).iter().copied();
         let start = point(first)?;
         let mut segs = Vec::new();
@@ -533,6 +603,7 @@ fn shared_outline_cubic(curve: [[f64; 2]; 4], part: Part, reverse: bool, end: (f
         let rounded_y = matches!((projection.shape, projection.axis), (SharedShape::RoundedRect, ProjectionAxis::ForwardY));
         let either_trim = rounded_y || reversed_group;
         let mut crosses_zero_at_midpoint = false;
+        let mut tied_midpoint = false;
         for (i, (a, b)) in chosen.into_iter().flatten().zip(other.into_iter().flatten()).enumerate() {
             if output_coordinate(a).to_bits() != output_coordinate(b).to_bits()
                 && (halfway(a) || projection.check_opposite_midpoint && halfway(b))
@@ -542,18 +613,26 @@ fn shared_outline_cubic(curve: [[f64; 2]; 4], part: Part, reverse: bool, end: (f
                 let axis = i % 2;
                 crosses_zero_at_midpoint |= (either_trim || halfway(backward[i / 2][axis]))
                     && curve.iter().any(|p| p[axis] < 0.0) && curve.iter().any(|p| p[axis] > 0.0);
+                tied_midpoint = true;
                 result = backward;
             }
         }
-        if crosses_zero_at_midpoint {
-            if !either_trim && !matches!((projection.shape, projection.axis), (SharedShape::Ellipse, ProjectionAxis::ForwardX)) {
-                return Err(bad());
-            }
-            // The measured cadence uses the backward trim at the
-            // first subdivision of each four-step group.
-            if step % 4 != 0 {
-                result = forward;
-            }
+        if crosses_zero_at_midpoint && !either_trim
+            && !matches!((projection.shape, projection.axis), (SharedShape::Ellipse, ProjectionAxis::ForwardX))
+        {
+            return Err(bad());
+        }
+        let reverse_y_group = reversed_group && matches!(projection.axis, ProjectionAxis::ReverseY);
+        // A forward fragment spanning the middle of the original Reverse Y
+        // cubic keeps the backward trim at these mixed-sign or same-row ties.
+        let keep_backward = reverse_y_group && !reverse && part.ta < 0.5 && part.tb > 0.5
+            && (crosses_zero_at_midpoint || curve[0][1] == curve[1][1]);
+        // Other measured ties use the backward trim at the first subdivision
+        // of each four-step group and the forward trim at the other steps.
+        if (crosses_zero_at_midpoint || reverse_y_group && tied_midpoint)
+            && step % 4 != 0 && !keep_backward
+        {
+            result = forward;
         }
     }
     let [a, b] = result.map(|[x, y]| (output_coordinate(x), output_coordinate(y)));
@@ -1075,7 +1154,9 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Opt
         cycles.push(c);
     }
     let check_groups = matches!(op, Op::Union | Op::Intersect);
-    let mut figs: Vec<_> = hollow_figures(&hollow_edges, &curves, &curve_steps, shared_projection, check_groups, restore)?.into_iter()
+    let grid_scale = (!workspace.centered).then_some(f);
+    let mut figs: Vec<_> = hollow_figures(&hollow_edges, &curves, &curve_steps, shared_projection,
+                                         check_groups, restore, grid_scale)?.into_iter()
         .map(|(key, fig)| (key, None, (true, fig))).collect();
     figs.extend(hollow_points.into_iter().map(|(key, fig)| (key, None, (true, fig))));
     for c in cycles {

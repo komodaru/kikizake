@@ -254,6 +254,7 @@ fn models_match_windows() {
                         || name == "outline-ellipse-oblique-midpoint"
                         || name == "outline-ellipse-oblique-reversed-tie"
                         || name.starts_with("outline-tied-projection-")
+                        || name == "outline-open-reversed-y"
                         || name.starts_with("nonfinite-rect-dest-")
                         || name.starts_with("fill-wide-rect-edge-")
                         || name.starts_with("fill-wide-compound-edge-")
