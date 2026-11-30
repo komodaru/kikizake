@@ -493,6 +493,7 @@ tests/laws_dd.rs::guard_cut_stays_on_the_segment pbt D3D7.LINE
 tests/laws_dd.rs::guard_cut_accepts_long_endpoints pbt D3D7.LINE
 tests/laws_dd.rs::soft_walk_overruns_by_one_column_at_most pbt D3D7.TRI.CLIP
 tests/laws_dd.rs::clipped_rgb_walk_stays_in_target pbt D3D7.TRI.CLIP
+tests/laws_dd.rs::final_scan_row_does_not_advance_a_long_slope exhaustive D3D7.TRI.CLIP
 tests/laws_dd.rs::ramp_triangle_clip_bounds_the_raster pbt D3D7.TRI.CLIP
 tests/laws_dd.rs::warp_line_cut_stays_on_the_segment pbt D3D7.LINE.HW
 spec/lean/Kikizake/D3d11/Raster.lean::wire_first lean D3DRASTER.WIREFRAME
@@ -1141,4 +1142,5 @@ src/model/d3dim.rs::long_scan_rounding_brackets_the_coordinate kani D3D7.TRI.CLI
 src/model/d3dim.rs::bounded_scan_anchors_fit_edge_setup kani D3D7.TRI.CLIP
 src/model/d3dim.rs::advancing_scan_edges_have_a_positive_height kani D3D7.TRI.CLIP
 src/model/d3dim.rs::advancing_scan_edge_steps_fit_long kani D3D7.TRI.CLIP
+src/model/d3dim.rs::crossing_the_clip_side_keeps_the_plane_offset_in_long kani D3D7.TRI.CLIP
 src/model/d3d7.rs::neighboring_span_addresses_preserve_store_position kani D3D7.TRI.CLIP

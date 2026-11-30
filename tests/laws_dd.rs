@@ -24,6 +24,17 @@ fn rows(out: &[String], header: &str) -> Vec<String> {
     out[i + 1..i + 1 + h].to_vec()
 }
 
+#[test]
+fn final_scan_row_does_not_advance_a_long_slope() {
+    for device in ["rgb", "mmx"] {
+        let out = run(&format!(concat!(
+            "d3d 7\nd3ddev {} 565 4 4\nd3drs set 22 1\nd3dclear 0\n",
+            "d3dtri 0xffff0000 0 0 64 0 -2147483648 1\nd3ddump\n",
+        ), device));
+        assert_eq!(rows(&out, "dd rt "), ["00f800f800f800f8", "0000000000000000", "0000000000000000", "0000000000000000"]);
+    }
+}
+
 const FMTS: [&str; 4] = ["565", "555", "24", "32"];
 
 /// every z in millis into 16 and 32 bits: 0 at 0, never decreasing; a triangle's z below
