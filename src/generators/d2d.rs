@@ -1383,6 +1383,23 @@ d2xform {identity}
 end");
         }
     }
+    for (name, background, opacity, mask, fill) in [
+        ("opacity", "0 0 0 0", "0.8980392156862745", "", "152 152 152 255"),
+        ("background", "152 152 152 255", "1", "", "0 0 0 26"),
+        ("masked-opacity", "0 0 0 0", "0.8980392156862745", "d2rect 0 0 0 2 2\n", "152 152 152 255"),
+        ("coverage-48", "0 0 0 0", "1", "d2rect 0 0 0 0.75 2\n", "253 253 253 255"),
+        ("coverage-56", "0 0 0 0", "1", "d2rect 0 0 0 0.875 2\n", "251 251 251 255"),
+    ] {
+        let geometry = if mask.is_empty() { "" } else { " 0" };
+        writeln!(s, "case layer-rounding-{name}
+d2target 2 2
+d2clear {background}
+{mask}d2layer 0 0 2 2 {opacity}{geometry}
+d2fill 0 0 2 2 {fill}
+d2poplayer
+d2read
+end");
+    }
     for (name, extent, points, matrix) in [
         ("scan-half", "8388608", "-8388608 -8388608 4.25 -8388608 4.25 8388608 -8388608 8388608", identity),
         ("scan-slope", "8388608", "-1 0.25 8388608 8388608 8388608 -8388608 -1 -8388608", identity),

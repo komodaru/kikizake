@@ -4012,6 +4012,39 @@ px 0 8 8 32
 452b0fc9452b0fc9452b0fc9452b0fc9452b0fc9452b0fc9452b0fc9452b0fc9
 452b0fc9452b0fc9452b0fc9452b0fc9452b0fc9452b0fc9452b0fc9452b0fc9
 452b0fc9452b0fc9452b0fc9452b0fc9452b0fc9452b0fc9452b0fc9452b0fc9
+case layer-rounding-opacity
+target 00000000
+end 00000000
+px 0 2 2 32
+888888e5888888e5
+888888e5888888e5
+case layer-rounding-background
+target 00000000
+end 00000000
+px 0 2 2 32
+898989ff898989ff
+898989ff898989ff
+case layer-rounding-masked-opacity
+target 00000000
+rect 00000000
+end 00000000
+px 0 2 2 32
+888888e5888888e5
+888888e5888888e5
+case layer-rounding-coverage-48
+target 00000000
+rect 00000000
+end 00000000
+px 0 2 2 32
+bdbdbdbf00000000
+bdbdbdbf00000000
+case layer-rounding-coverage-56
+target 00000000
+rect 00000000
+end 00000000
+px 0 2 2 32
+dbdbdbdf00000000
+dbdbdbdf00000000
 case layer-scan-scan-half-open
 target 00000000
 path 00000000 00000000

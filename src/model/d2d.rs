@@ -1992,14 +1992,15 @@ impl Layer {
         if let Some(cover) = &self.cover {
             for ((pixel, &source), &k) in px.iter_mut().zip(top).zip(cover) {
                 if k != 0 {
-                    *pixel = over(scale_by(scale_by(source, self.opacity), k), *pixel);
+                    let source = mul8(source, self.opacity);
+                    *pixel = over(mul8(source, k), *pixel);
                 }
             }
         } else {
             let [l, t, r, b] = self.surface;
             for (x, y, pixel, source) in paired_pixels(&mut px, top, w) {
                 if (l..r).contains(&x) && (t..b).contains(&y) {
-                    *pixel = scale_by(source, self.opacity);
+                    *pixel = mul8(source, self.opacity);
                 }
             }
         }
