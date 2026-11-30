@@ -104,8 +104,9 @@ fn models_match_windows() {
             if *s == "d2dgradientmap" {
                 let pixels = |name: &str, size: usize| {
                     let (_, lines) = recorded.cases.iter().find(|(n, _)| n == name).unwrap_or_else(|| panic!("missing {name} on {arch}"));
-                    let header = format!("px 0 {size} {size} {}", 4 * size);
-                    let first_row = lines.iter().position(|line| *line == header).expect("missing radial pixels") + 1;
+                    let header = format!("px 0 {size} {size} 32");
+                    let first_row = lines.iter().position(|line| *line == header)
+                        .unwrap_or_else(|| panic!("missing {size}x{size} radial pixels for {name} on {arch}")) + 1;
                     &lines[first_row..first_row + size]
                 };
                 for (family, mirror_changes) in [("positive-axis", false), ("negative-axis", true)] {
