@@ -2440,6 +2440,358 @@ px 0 6 6 32
 452b0fc9452b0fc9452b0fc9452b0fc9452b0fc9452b0fc9
 452b0fc9452b0fc9452b0fc9452b0fc9452b0fc9452b0fc9
 0000ffff452b0fc9452b0fc9452b0fc9452b0fc9452b0fc9
+case tess-number-rect-nan-0
+rect 00000000
+tess hr 00000000
+case tess-number-rect-nan-1
+rect 00000000
+tess hr 00000000
+case tess-number-rect-nan-2
+rect 00000000
+tess hr 00000000
+case tess-number-rect-nan-3
+rect 00000000
+tess hr 00000000
+case tess-number-ell-nan-0
+ell 00000000
+tess hr 00000000
+case tess-number-ell-nan-1
+ell 00000000
+tess hr 00000000
+case tess-number-ell-nan-2
+ell 00000000
+tess hr 00000000
+case tess-number-ell-nan-3
+ell 00000000
+tess hr 00000000
+case tess-number-rrect-nan-0
+rrect 00000000
+tess hr 00000000
+case tess-number-rrect-nan-1
+rrect 00000000
+tess hr 00000000
+case tess-number-rrect-nan-2
+rrect 00000000
+tess hr 00000000
+case tess-number-rrect-nan-3
+rrect 00000000
+tess hr 00000000
+case tess-number-rrect-nan-4
+rrect 00000000
+tess hr 00000000
+case tess-number-rrect-nan-5
+rrect 00000000
+tess hr 00000000
+case tess-number-path-nan-only
+path 00000000 00000000
+tess hr 00000000
+case tess-number-path-nan-first
+path 00000000 00000000
+tess hr 00000000
+case tess-number-path-nan-last
+path 00000000 00000000
+tess hr 00000000
+case tess-number-path-nan-hollow
+path 00000000 00000000
+tess hr 00000000
+case tess-number-xf-path-nan-0
+path 00000000 00000000
+xf 00000000
+tess hr 00000000
+case tess-number-xf-ell-nan-0
+ell 00000000
+xf 00000000
+tess hr 00000000
+case tess-number-xf-path-nan-1
+path 00000000 00000000
+xf 00000000
+tess hr 00000000
+case tess-number-xf-ell-nan-1
+ell 00000000
+xf 00000000
+tess hr 00000000
+case tess-number-xf-path-nan-2
+path 00000000 00000000
+xf 00000000
+tess hr 00000000
+case tess-number-xf-ell-nan-2
+ell 00000000
+xf 00000000
+tess hr 00000000
+case tess-number-xf-path-nan-3
+path 00000000 00000000
+xf 00000000
+tess hr 00000000
+case tess-number-xf-ell-nan-3
+ell 00000000
+xf 00000000
+tess hr 00000000
+case tess-number-xf-path-nan-4
+path 00000000 00000000
+xf 00000000
+tess hr 00000000
+case tess-number-xf-ell-nan-4
+ell 00000000
+xf 00000000
+tess hr 00000000
+case tess-number-xf-path-nan-5
+path 00000000 00000000
+xf 00000000
+tess hr 00000000
+case tess-number-xf-ell-nan-5
+ell 00000000
+xf 00000000
+tess hr 00000000
+case tess-number-rect-inf-0
+rect 00000000
+tess hr 88990011
+case tess-number-rect-inf-1
+rect 00000000
+tess hr 88990011
+case tess-number-rect-inf-2
+rect 00000000
+tess hr 88990011
+case tess-number-rect-inf-3
+rect 00000000
+tess hr 88990011
+case tess-number-ell-inf-0
+ell 00000000
+tess hr 88990011
+case tess-number-ell-inf-1
+ell 00000000
+tess hr 88990011
+case tess-number-ell-inf-2
+ell 00000000
+tess hr 00000000
+case tess-number-ell-inf-3
+ell 00000000
+tess hr 00000000
+case tess-number-rrect-inf-0
+rrect 00000000
+tess hr 88990011
+case tess-number-rrect-inf-1
+rrect 00000000
+tess hr 88990011
+case tess-number-rrect-inf-2
+rrect 00000000
+tess hr 88990011
+case tess-number-rrect-inf-3
+rrect 00000000
+tess hr 88990011
+case tess-number-rrect-inf-4
+rrect 00000000
+tess T 40000000 40800000 3f140000 406d0000 405b0000 406d0000 T 40800000 40400000 405b0000 406d0000 3f140000 406d0000 T 3f140000 406d0000 00000000 40400000 40800000 40400000 T 40800000 3f800000 40800000 40400000 00000000 40400000 T 00000000 40400000 00000000 3f800000 40800000 3f800000 T 405b0000 3e980000 40800000 3f800000 00000000 3f800000 T 00000000 3f800000 3f140000 3e980000 405b0000 3e980000 T 3f140000 3e980000 40000000 00000000 405b0000 3e980000 hr 00000000
+case tess-number-rrect-inf-5
+rrect 00000000
+tess T 406d0000 405b0000 40400000 40800000 3f800000 40800000 T 3f800000 40800000 3e980000 405b0000 406d0000 405b0000 T 40800000 40000000 406d0000 405b0000 3e980000 405b0000 T 3e980000 405b0000 00000000 40000000 40800000 40000000 T 406d0000 3f140000 40800000 40000000 00000000 40000000 T 00000000 40000000 3e980000 3f140000 406d0000 3f140000 T 40400000 00000000 406d0000 3f140000 3e980000 3f140000 T 3e980000 3f140000 3f800000 00000000 40400000 00000000 hr 00000000
+case tess-number-path-inf-only
+path 00000000 00000000
+tess hr 88990011
+case tess-number-path-inf-first
+path 00000000 00000000
+tess hr 88990011
+case tess-number-path-inf-last
+path 00000000 00000000
+tess hr 88990011
+case tess-number-path-inf-hollow
+path 00000000 00000000
+tess hr 88990011
+case tess-number-xf-path-inf-0
+path 00000000 00000000
+xf 00000000
+tess hr 88990011
+case tess-number-xf-ell-inf-0
+ell 00000000
+xf 00000000
+tess hr 88990011
+case tess-number-xf-path-inf-1
+path 00000000 00000000
+xf 00000000
+tess hr 88990011
+case tess-number-xf-ell-inf-1
+ell 00000000
+xf 00000000
+tess hr 00000000
+case tess-number-xf-path-inf-2
+path 00000000 00000000
+xf 00000000
+tess hr 88990011
+case tess-number-xf-ell-inf-2
+ell 00000000
+xf 00000000
+tess hr 00000000
+case tess-number-xf-path-inf-3
+path 00000000 00000000
+xf 00000000
+tess hr 88990011
+case tess-number-xf-ell-inf-3
+ell 00000000
+xf 00000000
+tess hr 88990011
+case tess-number-xf-path-inf-4
+path 00000000 00000000
+xf 00000000
+tess hr 88990011
+case tess-number-xf-ell-inf-4
+ell 00000000
+xf 00000000
+tess hr 88990011
+case tess-number-xf-path-inf-5
+path 00000000 00000000
+xf 00000000
+tess hr 88990011
+case tess-number-xf-ell-inf-5
+ell 00000000
+xf 00000000
+tess hr 88990011
+case tess-number-rect-neg-inf-0
+rect 00000000
+tess hr 88990011
+case tess-number-rect-neg-inf-1
+rect 00000000
+tess hr 88990011
+case tess-number-rect-neg-inf-2
+rect 00000000
+tess hr 88990011
+case tess-number-rect-neg-inf-3
+rect 00000000
+tess hr 88990011
+case tess-number-ell-neg-inf-0
+ell 00000000
+tess hr 88990011
+case tess-number-ell-neg-inf-1
+ell 00000000
+tess hr 88990011
+case tess-number-ell-neg-inf-2
+ell 00000000
+tess hr 00000000
+case tess-number-ell-neg-inf-3
+ell 00000000
+tess hr 00000000
+case tess-number-rrect-neg-inf-0
+rrect 00000000
+tess hr 88990011
+case tess-number-rrect-neg-inf-1
+rrect 00000000
+tess hr 88990011
+case tess-number-rrect-neg-inf-2
+rrect 00000000
+tess hr 88990011
+case tess-number-rrect-neg-inf-3
+rrect 00000000
+tess hr 88990011
+case tess-number-rrect-neg-inf-4
+rrect 00000000
+tess T 40000000 40800000 3f140000 406d0000 405b0000 406d0000 T 40800000 40400000 405b0000 406d0000 3f140000 406d0000 T 3f140000 406d0000 00000000 40400000 40800000 40400000 T 40800000 3f800000 40800000 40400000 00000000 40400000 T 00000000 40400000 00000000 3f800000 40800000 3f800000 T 405b0000 3e980000 40800000 3f800000 00000000 3f800000 T 00000000 3f800000 3f140000 3e980000 405b0000 3e980000 T 3f140000 3e980000 40000000 00000000 405b0000 3e980000 hr 00000000
+case tess-number-rrect-neg-inf-5
+rrect 00000000
+tess T 406d0000 405b0000 40400000 40800000 3f800000 40800000 T 3f800000 40800000 3e980000 405b0000 406d0000 405b0000 T 40800000 40000000 406d0000 405b0000 3e980000 405b0000 T 3e980000 405b0000 00000000 40000000 40800000 40000000 T 406d0000 3f140000 40800000 40000000 00000000 40000000 T 00000000 40000000 3e980000 3f140000 406d0000 3f140000 T 40400000 00000000 406d0000 3f140000 3e980000 3f140000 T 3e980000 3f140000 3f800000 00000000 40400000 00000000 hr 00000000
+case tess-number-path-neg-inf-only
+path 00000000 00000000
+tess hr 88990011
+case tess-number-path-neg-inf-first
+path 00000000 00000000
+tess hr 88990011
+case tess-number-path-neg-inf-last
+path 00000000 00000000
+tess hr 88990011
+case tess-number-path-neg-inf-hollow
+path 00000000 00000000
+tess hr 88990011
+case tess-number-xf-path-neg-inf-0
+path 00000000 00000000
+xf 00000000
+tess hr 88990011
+case tess-number-xf-ell-neg-inf-0
+ell 00000000
+xf 00000000
+tess hr 88990011
+case tess-number-xf-path-neg-inf-1
+path 00000000 00000000
+xf 00000000
+tess hr 88990011
+case tess-number-xf-ell-neg-inf-1
+ell 00000000
+xf 00000000
+tess hr 00000000
+case tess-number-xf-path-neg-inf-2
+path 00000000 00000000
+xf 00000000
+tess hr 88990011
+case tess-number-xf-ell-neg-inf-2
+ell 00000000
+xf 00000000
+tess hr 00000000
+case tess-number-xf-path-neg-inf-3
+path 00000000 00000000
+xf 00000000
+tess hr 88990011
+case tess-number-xf-ell-neg-inf-3
+ell 00000000
+xf 00000000
+tess hr 88990011
+case tess-number-xf-path-neg-inf-4
+path 00000000 00000000
+xf 00000000
+tess hr 88990011
+case tess-number-xf-ell-neg-inf-4
+ell 00000000
+xf 00000000
+tess hr 88990011
+case tess-number-xf-path-neg-inf-5
+path 00000000 00000000
+xf 00000000
+tess hr 88990011
+case tess-number-xf-ell-neg-inf-5
+ell 00000000
+xf 00000000
+tess hr 88990011
+case tess-number-ellipse-overflow
+ell 00000000
+tess hr 88990011
+case tess-number-ellipse-scale-overflow
+ell 00000000
+xf 00000000
+tess hr 88990011
+case tess-number-path-scale-overflow
+path 00000000 00000000
+xf 00000000
+tess hr 88990011
+case tess-number-ellipse-shear-overflow
+ell 00000000
+xf 00000000
+tess hr 00000000
+case tess-number-ellipse-zero-times-infinity
+ell 00000000
+xf 00000000
+tess hr 00000000
+case tess-number-ellipse-crosses-zero-under-infinite-scale
+ell 00000000
+xf 00000000
+tess hr 88990011
+case tess-number-ellipse-touches-zero-under-infinite-scale
+ell 00000000
+xf 00000000
+tess hr 00000000
+case tess-number-rrect-crosses-zero-under-infinite-scale
+rrect 00000000
+xf 00000000
+tess hr 88990011
+case tess-number-rrect-touches-zero-under-infinite-scale
+rrect 00000000
+xf 00000000
+tess hr 00000000
+case tess-number-path-identity-with-infinity
+path 00000000 00000000
+xf 00000000
+tess hr 00000000
+case tess-number-path-shear-with-infinity
+path 00000000 00000000
+xf 00000000
+tess hr 88990011
+case tess-number-path-nan-with-infinity
+path 00000000 00000000
+tess hr 00000000
 case curve-diagonal-precision-aliased
 target 00000000
 ell 00000000
