@@ -1148,6 +1148,8 @@ src/model/d3dim.rs::active_ramp_edge_has_a_bounded_first_column kani D3D7.TRI.CL
 src/model/d3dim.rs::long_edge_slope_fits_its_fraction_accumulator kani D3D7.TRI.CLIP
 src/model/d3dim.rs::advancing_edge_columns_stay_in_the_walk_range kani D3D7.TRI.CLIP
 src/model/d3dim.rs::rgb_unclipped_vertex_columns_bound_horizontal_coordinates kani D3D7.TRI.CLIP
+src/model/d3dim.rs::rgb_active_scan_rows_stay_between_edge_endpoints kani D3D7.TRI.CLIP
+src/model/d3dim.rs::rgb_unclipped_horizontal_differences_are_exact kani D3D7.TRI.CLIP
 src/model/d3dim.rs::small_scan_anchors_bound_the_fixed_point_position kani D3D7.TRI.CLIP
 src/model/d3dim.rs::small_scan_steps_preserve_the_slope_to_one_fractional_unit kani D3D7.TRI.CLIP
 src/model/d3dim.rs::unclipped_neighbor_columns_bound_emitted_pixels kani D3D7.TRI.CLIP
