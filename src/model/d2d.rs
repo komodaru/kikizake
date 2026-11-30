@@ -3846,12 +3846,27 @@ fn wide_rectangle_clip(points: &[(f64, f64)], target_width: usize, target_height
     let exceeds_guard = b.max(near) > last;
     let top_overflow = (far * t).is_infinite();
     let upper_left = t > 0.0 && far < 0.0 && !top_overflow;
-    if upper_left && near > last && b <= last {
-        // The finite bottom still fits. Keep the upper span and its winding.
+    if upper_left && near > last {
+        let mut draw_lower = false;
+        if b > last {
+            let height = b - t;
+            let before = (far * height.next_down()).is_infinite();
+            let after = (far * height.next_up()).is_infinite();
+            // An intermediate rounding can decide which side of the overflow
+            // boundary the height reaches. Leave that boundary to the fallback.
+            if before != after {
+                return None;
+            }
+            if before {
+                return Some(RectangleClip::CancelFill);
+            }
+            draw_lower = (far * last).is_finite();
+        }
         let top = f64::from(t).min(depth);
+        let (start, end) = if draw_lower { (top, depth) } else { (0.0, top) };
         let right = width + 1.0;
-        let mut band = vec![(-1.0, top), (right, top), (right, 0.0), (-1.0, 0.0)];
-        if !downward {
+        let mut band = vec![(-1.0, end), (right, end), (right, start), (-1.0, start)];
+        if draw_lower == downward {
             band.reverse();
         }
         return Some(RectangleClip::Contours(vec![band]));

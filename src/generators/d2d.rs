@@ -1906,6 +1906,60 @@ d2path 0 alt m -3.245439314292321e+32 24.0625 262149.875 24.0625 262149.875 1048
 d2fillg 0 191 71 39 255
 d2read
 end");
+    writeln!(s, "case fill-wide-rect-projected-both-out-overflow-cancels-aliased
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 2 -0.25 0.125
+d2path 0 alt m -5.1923464535076515e+32 2.1875 8388608.25 2.1875 8388608.25 327679.9375 -5.1923464535076515e+32 327679.9375 z m 1.25 0.4375 7.25 0.4375 7.25 3.4375 1.25 3.4375 z
+d2fillg 0 191 71 39 255
+d2read
+end");
+    writeln!(s, "case fill-wide-rect-projected-both-out-overflow-cancels-per
+d2target 8 12
+d2clear 19 55 87 201
+d2aa per
+d2xform 2 0 0 0.5 0.25 -0.03125
+d2path 0 wind m -3.257812524984978e+32 1048584.0625 4194304.375 1048584.0625 4194304.375 2.1875 -3.257812524984978e+32 2.1875 z m 0.375 2.0625 3.375 2.0625 3.375 22.0625 0.375 22.0625 z
+d2fillg 0 191 71 39 255
+d2read
+end");
+    writeln!(s, "case fill-wide-rect-projected-both-out-lower-band-aliased
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2path 0 wind m -6.081558396870078e+32 2.125 8388609.0 2.125 8388609.0 559532.125 -6.081558396870078e+32 559532.125 z m 1.0 1.0 7.0 1.0 7.0 7.0 1.0 7.0 z
+d2fillg 0 191 71 39 255
+d2read
+end");
+    writeln!(s, "case fill-wide-rect-projected-both-out-lower-band-per
+d2target 8 16
+d2clear 19 55 87 201
+d2aa per
+d2xform 2 0 0 0.5 0.25 -0.03125
+d2path 0 wind m -3.245185343156136e+32 4.3125 262143.875 4.3125 262143.875 1048576.5625 -3.245185343156136e+32 1048576.5625 z m 0.375 2.0625 3.375 2.0625 3.375 30.0625 0.375 30.0625 z
+d2fillg 0 191 71 39 255
+d2read
+end");
+    writeln!(s, "case fill-wide-rect-projected-both-out-upper-band-aliased
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 2 -0.25 0.125
+d2path 0 wind m -6.490388868556599e+32 262143.453125 524319.25 262143.453125 524319.25 2.1875 -6.490388868556599e+32 2.1875 z m 1.25 0.4375 7.25 0.4375 7.25 3.4375 1.25 3.4375 z
+d2fillg 0 191 71 39 255
+d2read
+end");
+    writeln!(s, "case fill-wide-rect-projected-both-out-upper-band-per
+d2target 8 16
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0 0 1 0 0
+d2path 0 alt m -6.490384226281452e+32 2.125 524320.0 2.125 524320.0 524288.0 -6.490384226281452e+32 524288.0 z m 1.0 1.0 7.0 1.0 7.0 15.0 1.0 15.0 z
+d2fillg 0 191 71 39 255
+d2read
+end");
     writeln!(s, "case combine-open-centered-mixed-axes
 d2ell 0 0 0 3 5
 d2xf 1 0 8796093022208 -4398046511104 4398046511104 -2199023255552.0 0 0
