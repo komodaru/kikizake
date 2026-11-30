@@ -662,6 +662,11 @@ spec/lean/Kikizake/GdiPlus/WideRoute.lean::invalid_join_fails_at_first_join lean
 spec/lean/Kikizake/GdiPlus/WideRoute.lean::invalid_join_rejects_closed_figures lean GP.PEN.WIDE.JOIN
 spec/lean/Kikizake/GdiPlus/WideRoute.lean::invalid_join_open_corner_depends_on_architecture lean GP.PEN.WIDE.JOIN
 spec/lean/Kikizake/GdiPlus/WideRoute.lean::repeated_vertex_can_leave_no_open_join lean GP.PEN.WIDE.JOIN
+spec/lean/Kikizake/GdiPlus/Wide.lean::segment_normal_is_right_turn lean GP.PEN.WIDE.JOIN
+spec/lean/Kikizake/GdiPlus/Wide.lean::horizontal_segment_unit_direction lean GP.PEN.WIDE.JOIN
+spec/lean/Kikizake/GdiPlus/Wide.lean::miter_limit_includes_right_angle_at_equality lean GP.PEN.WIDE.JOIN
+spec/lean/Kikizake/GdiPlus/Wide.lean::miter_cross_cutoff_includes_equality lean GP.PEN.WIDE.JOIN
+spec/lean/Kikizake/GdiPlus/Wide.lean::detached_round_cap_sizes lean GP.PEN.WIDE.BAND
 spec/lean/Kikizake/GdiPlus/Wide.lean::bevel_side_bound lean GP.PEN.WIDE.JOIN
 spec/lean/Kikizake/GdiPlus/Wide.lean::right_angle_miter lean GP.PEN.WIDE.JOIN
 spec/lean/Kikizake/GdiPlus/Wide.lean::right_angle_compound lean GP.PEN.WIDE.JOIN

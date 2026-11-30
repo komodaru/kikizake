@@ -463,7 +463,55 @@ theorem triangle_cap_start_keeps_unshifted_zero :
       0x81, 0x40000000, 0] := by
   decide +kernel
 
+/-- The normal preserves the signed direction components through the rotation. -/
+theorem segment_normal_is_right_turn (d : Bool) (a b : Pair) :
+    let s := segment d (ops d) a b
+    s.n = (s.g.2, neg F s.g.1) := by
+  rfl
+
+theorem horizontal_segment_unit_direction (d : Bool) :
+    (segment d (ops d) (0, 0) (0x40800000, 0)).g.1 = one ∧
+    (segment d (ops d) (0, 0) (0x40800000, 0)).n.2 = neg F one := by
+  cases d <;> decide +kernel
+
+theorem miter_limit_includes_right_angle_at_equality (d : Bool) :
+    exceeded (ops d) (one, 0) (0, one) 0x3fffffff = true ∧
+    exceeded (ops d) (one, 0) (0, one) 0x40000000 = false := by
+  cases d <;> decide +kernel
+
+theorem miter_cross_cutoff_includes_equality (d : Bool) :
+    exceeded (ops d) (one, 0) (one, epsF) 0x40800000 = true ∧
+    exceeded (ops d) (one, 0) (one, 0x34000001) 0x40800000 = false := by
+  cases d <;> decide +kernel
+
+theorem detached_round_cap_sizes (d start : Bool) :
+    let b : Band := ⟨0x40000000, one, neg F one, one, 0, false⟩
+    let ps : Array Pair := #[(0, 0), (0x40800000, 0)]
+    (wholeCap d b ps 2 start false).map List.length = some 7 ∧
+    (wholeCap d b ps 2 start true).map List.length = some 13 := by
+  cases d <;> cases start <;> decide +kernel
+
 def mirrors : List Mirror := [
+  ⟨"gp.wide-segment", fun
+    | [d, ax, ay, bx, by_] => do
+      let s := segment (d != 0) (ops (d != 0)) (← nat ax, ← nat ay) (← nat bx, ← nat by_)
+      pure [F32.canon s.g.1, F32.canon s.g.2, F32.canon s.n.1, F32.canon s.n.2]
+    | _ => none⟩,
+  ⟨"gp.wide-miter-limit", fun
+    | [d, ax, ay, bx, by_, limit] => do
+      let outside := exceeded (ops (d != 0)) (← nat ax, ← nat ay) (← nat bx, ← nat by_) (← nat limit)
+      pure [if outside then 1 else 0]
+    | _ => none⟩,
+  ⟨"gp.wide-cap", fun
+    | [d, double, start, cap, width, ax, ay, bx, by_] => do
+      let r := ops (d != 0)
+      let w ← nat width
+      let h := r.mul w 0x3f000000
+      let b : Band := ⟨w, h, r.sub h w, one, 0, false⟩
+      let out := wholeCap (d != 0) b #[(← nat ax, ← nat ay), (← nat bx, ← nat by_)]
+        (← nat cap) (start != 0) (double != 0)
+      pure (out.map (fun pts => (encoded pts).map Int.ofNat) |>.getD [-1])
+    | _ => none⟩,
   ⟨"gp.wide-join", fun
     | [d, compound, style, wl, wr, miter, ax, ay, px, py, bx, by_] => do
       let out := mirrorJoin (d != 0) (compound != 0) style (← nat ax, ← nat ay)
