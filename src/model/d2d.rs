@@ -3822,7 +3822,7 @@ fn wide_rectangle_polygons(points: &[(f64, f64)], target_width: usize, isolated:
         return None;
     }
     let (far, near) = if l.abs() > r.abs() { (l, r) } else { (r, l) };
-    if near <= 0.0 || near > SCAN_GUARD || !(far * b).is_infinite() {
+    if near.abs() > SCAN_GUARD || !(far * b).is_infinite() {
         return None;
     }
     // The surviving vertical edge determines the winding of the replacement.
