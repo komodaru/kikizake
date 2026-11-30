@@ -1014,11 +1014,17 @@ fn cut_outline_part([a, b]: [usize; 2], lines: &[Line], parts: &[Option<(Part, b
     }
 }
 
-// In a uniformly subdivided run, a Combine chooses its initial fragment
+#[derive(Clone, Copy)]
+enum CutEllipseSubdivisions {
+    Uniform(usize),
+    AlternatingOneTwo,
+}
+
+// In a collinear cut run, a Combine chooses its initial fragment
 // as Outline does. The terminal fragment depends on the subdivision count
 // and source arcs, numbered clockwise from the left.
 fn cut_combine_part([a, b]: [usize; 2], lines: &[Line], parts: &[Option<(Part, bool)>],
-                    vertices: &[Vec<Q>], continued: bool, subdivisions: usize) -> Res<Option<(Part, bool)>> {
+                    vertices: &[Vec<Q>], continued: bool, subdivisions: CutEllipseSubdivisions) -> Res<Option<(Part, bool)>> {
     let first = lines.get(a).ok_or_else(bad)?;
     let second = lines.get(b).ok_or_else(bad)?;
     let intact = |i| vertices.get(i).map(|v: &Vec<Q>| v.len() == 2).ok_or_else(bad);
@@ -1041,9 +1047,12 @@ fn cut_combine_part([a, b]: [usize; 2], lines: &[Line], parts: &[Option<(Part, b
     };
     let (arc, cut_arc) = (whole.0.curve, clipped.0.curve);
     let keep = match subdivisions {
-        1 => arc == 2 || matches!((arc, cut_arc), (0, 1) | (1, 0)),
-        2 if arc == cut_arc => arc == 0 && whole.1,
-        4 if arc == cut_arc => {
+        CutEllipseSubdivisions::AlternatingOneTwo if arc == cut_arc =>
+            arc < 2 && whole.1 && whole.0.step == 0,
+        CutEllipseSubdivisions::AlternatingOneTwo => return Err(bad()),
+        CutEllipseSubdivisions::Uniform(1) => arc == 2 || matches!((arc, cut_arc), (0, 1) | (1, 0)),
+        CutEllipseSubdivisions::Uniform(2) if arc == cut_arc => arc == 0 && whole.1,
+        CutEllipseSubdivisions::Uniform(4) if arc == cut_arc => {
             // The folded terminal joins neighboring spans of the same arc.
             let (earlier, later) = if whole.1 { (whole.0, clipped.0) } else { (clipped.0, whole.0) };
             if whole.1 == clipped.1 || earlier.step.checked_add(1) != Some(later.step) {
@@ -1051,9 +1060,9 @@ fn cut_combine_part([a, b]: [usize; 2], lines: &[Line], parts: &[Option<(Part, b
             }
             matches!((arc, whole.1, whole.0.step), (0, true, 0) | (1 | 3, false, 2) | (2, true, 1))
         }
-        _ if arc == cut_arc => return Err(bad()),
-        n if n % 2 == 0 => matches!((arc, cut_arc), (0, 3) | (1, 2)),
-        _ => matches!((arc, cut_arc), (1, 0) | (2, 3)),
+        CutEllipseSubdivisions::Uniform(_) if arc == cut_arc => return Err(bad()),
+        CutEllipseSubdivisions::Uniform(n) if n % 2 == 0 => matches!((arc, cut_arc), (0, 3) | (1, 2)),
+        CutEllipseSubdivisions::Uniform(_) => matches!((arc, cut_arc), (1, 0) | (2, 3)),
     };
     Ok(keep.then_some(whole))
 }
@@ -1242,8 +1251,12 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Opt
     let cut_outline = collinear_cuts && !centered_pair;
     let cut_pair = if collinear_cuts && centered_pair {
         match curve_steps.as_slice() {
+            [1, 2, 1, 2, 1, 2, 1, 2] | [2, 1, 2, 1, 2, 1, 2, 1] => {
+                Some((CutEllipseSubdivisions::AlternatingOneTwo, 5))
+            }
             [steps, rest @ ..] if rest.len() == 7 && rest.iter().all(|n| n == steps) => {
-                steps.checked_mul(4).and_then(|count| count.checked_sub(1)).map(|count| (*steps, count))
+                steps.checked_mul(4).and_then(|count| count.checked_sub(1))
+                    .map(|count| (CutEllipseSubdivisions::Uniform(*steps), count))
             }
             _ => None,
         }

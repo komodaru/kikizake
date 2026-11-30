@@ -1032,6 +1032,18 @@ case combine-centered-cut-same-arc-left-line
 ell 00000000
 xf 00000000
 combine F 0 B 4cb461bf 4cb461bf 1 L 4ca92fe7 4ca92fe7 L 4c8b62b7 4c8b62b7 L 4c500000 4c500000 L 4bc00000 4bc00000 L ca263af9 ca263af9 L cc1d2eef cc1d2eef L cc8866eb cc8866eb L ccd79915 ccd79915 L cd08b444 cd08b444 L cd2d6714 cd2d6714 L cd480000 cd480000 L cd640000 cd640000 L cd75b15c cd75b15c L cd824bfa cd824bfa L cd851870 cd851870 E 0 hr 00000000
+case combine-centered-cut-alternating-left
+ell 00000000
+xf 00000000
+combine F 0 B 51858a03 51858a03 1 L 51680000 51680000 L 51580000 51580000 L 4fc00000 4fc00000 L 4f000000 4f000000 C cf9413cc cf9413cc cfefca04 cfefca04 cfd8a02d cfd8a02d E 0 hr 00000000
+case combine-centered-cut-alternating-top
+ell 00000000
+xf 00000000
+combine F 0 B d57a5f29 557a5f29 1 L d4c00000 54c00000 L d4a00000 54a00000 L 562c0000 d62c0000 L 56300000 d6300000 C 564a827a d64a827a 56575119 d6575119 565697ca d65697ca E 0 hr 00000000
+case combine-centered-cut-alternating-right-line
+ell 00000000
+xf 00000000
+combine F 0 B 503324d8 503324d8 1 L 50278000 50278000 L 50220000 50220000 L 4fc40000 4fc40000 L 4fb90000 4fb90000 L 4fa1b650 4fa1b650 E 0 hr 00000000
 case combine-open-centered-mixed-axes
 ell 00000000
 xf 00000000
