@@ -117763,6 +117763,1326 @@ wglx realize 0 0
 wglx realize 0 1
 glerr
 end
+case wgl-dib-font-bitmap-a-32-0-0
+glctx 32 choose 0x38 0 32 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontbmp a 65 2 100
+glr glIsList b i 100
+glr glIsList b i 101
+gl glRasterPos2i 2 4
+gl glCallList 100
+gl glCallList 101
+glget f 0xb07 4
+glread 0 0 16 16 0x1908 0x1401 1024
+glerr
+end
+case wgl-dib-font-bitmap-w-32-0-0
+glctx 32 choose 0x38 0 32 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontbmp w 0x3042 2 100
+glr glIsList b i 100
+glr glIsList b i 101
+gl glRasterPos2i 2 4
+gl glCallList 100
+gl glCallList 101
+glget f 0xb07 4
+glread 0 0 16 16 0x1908 0x1401 1024
+glerr
+end
+case wgl-dib-font-lines-a-32-0-0
+glctx 32 choose 0x38 0 32 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontoutline a 65 2 100 0
+glr glIsList b i 100
+glr glIsList b i 101
+glp glFeedbackBuffer ii 1024 0x600 obuf
+glr glRenderMode i i 0x1c01
+gl glCallList 100
+glr glRenderMode i i 0x1c00
+globuf u 12
+glerr
+end
+case wgl-dib-font-lines-w-32-0-0
+glctx 32 choose 0x38 0 32 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontoutline w 0x3042 2 100 0
+glr glIsList b i 100
+glr glIsList b i 101
+glp glFeedbackBuffer ii 1024 0x600 obuf
+glr glRenderMode i i 0x1c01
+gl glCallList 100
+glr glRenderMode i i 0x1c00
+globuf u 12
+glerr
+end
+case wgl-dib-font-polygons-a-32-0-0
+glctx 32 choose 0x38 0 32 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontoutline a 65 2 100 1
+glr glIsList b i 100
+glr glIsList b i 101
+glp glFeedbackBuffer ii 1024 0x600 obuf
+glr glRenderMode i i 0x1c01
+gl glCallList 100
+glr glRenderMode i i 0x1c00
+globuf u 12
+glerr
+end
+case wgl-dib-font-polygons-w-32-0-0
+glctx 32 choose 0x38 0 32 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontoutline w 0x3042 2 100 1
+glr glIsList b i 100
+glr glIsList b i 101
+glp glFeedbackBuffer ii 1024 0x600 obuf
+glr glRenderMode i i 0x1c01
+gl glCallList 100
+glr glRenderMode i i 0x1c00
+globuf u 12
+glerr
+end
+case wgl-dib-font-bitmap-a-32-0-8
+glctx 32 choose 0x38 0 32 8 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontbmp a 65 2 100
+glr glIsList b i 100
+glr glIsList b i 101
+gl glRasterPos2i 2 4
+gl glCallList 100
+gl glCallList 101
+glget f 0xb07 4
+glread 0 0 16 16 0x1908 0x1401 1024
+glerr
+end
+case wgl-dib-font-bitmap-w-32-0-8
+glctx 32 choose 0x38 0 32 8 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontbmp w 0x3042 2 100
+glr glIsList b i 100
+glr glIsList b i 101
+gl glRasterPos2i 2 4
+gl glCallList 100
+gl glCallList 101
+glget f 0xb07 4
+glread 0 0 16 16 0x1908 0x1401 1024
+glerr
+end
+case wgl-dib-font-lines-a-32-0-8
+glctx 32 choose 0x38 0 32 8 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontoutline a 65 2 100 0
+glr glIsList b i 100
+glr glIsList b i 101
+glp glFeedbackBuffer ii 1024 0x600 obuf
+glr glRenderMode i i 0x1c01
+gl glCallList 100
+glr glRenderMode i i 0x1c00
+globuf u 12
+glerr
+end
+case wgl-dib-font-lines-w-32-0-8
+glctx 32 choose 0x38 0 32 8 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontoutline w 0x3042 2 100 0
+glr glIsList b i 100
+glr glIsList b i 101
+glp glFeedbackBuffer ii 1024 0x600 obuf
+glr glRenderMode i i 0x1c01
+gl glCallList 100
+glr glRenderMode i i 0x1c00
+globuf u 12
+glerr
+end
+case wgl-dib-font-polygons-a-32-0-8
+glctx 32 choose 0x38 0 32 8 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontoutline a 65 2 100 1
+glr glIsList b i 100
+glr glIsList b i 101
+glp glFeedbackBuffer ii 1024 0x600 obuf
+glr glRenderMode i i 0x1c01
+gl glCallList 100
+glr glRenderMode i i 0x1c00
+globuf u 12
+glerr
+end
+case wgl-dib-font-polygons-w-32-0-8
+glctx 32 choose 0x38 0 32 8 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontoutline w 0x3042 2 100 1
+glr glIsList b i 100
+glr glIsList b i 101
+glp glFeedbackBuffer ii 1024 0x600 obuf
+glr glRenderMode i i 0x1c01
+gl glCallList 100
+glr glRenderMode i i 0x1c00
+globuf u 12
+glerr
+end
+case wgl-dib-font-bitmap-a-24-0-0
+glctx 24 choose 0x38 0 24 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontbmp a 65 2 100
+glr glIsList b i 100
+glr glIsList b i 101
+gl glRasterPos2i 2 4
+gl glCallList 100
+gl glCallList 101
+glget f 0xb07 4
+glread 0 0 16 16 0x1908 0x1401 1024
+glerr
+end
+case wgl-dib-font-bitmap-w-24-0-0
+glctx 24 choose 0x38 0 24 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontbmp w 0x3042 2 100
+glr glIsList b i 100
+glr glIsList b i 101
+gl glRasterPos2i 2 4
+gl glCallList 100
+gl glCallList 101
+glget f 0xb07 4
+glread 0 0 16 16 0x1908 0x1401 1024
+glerr
+end
+case wgl-dib-font-lines-a-24-0-0
+glctx 24 choose 0x38 0 24 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontoutline a 65 2 100 0
+glr glIsList b i 100
+glr glIsList b i 101
+glp glFeedbackBuffer ii 1024 0x600 obuf
+glr glRenderMode i i 0x1c01
+gl glCallList 100
+glr glRenderMode i i 0x1c00
+globuf u 12
+glerr
+end
+case wgl-dib-font-lines-w-24-0-0
+glctx 24 choose 0x38 0 24 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontoutline w 0x3042 2 100 0
+glr glIsList b i 100
+glr glIsList b i 101
+glp glFeedbackBuffer ii 1024 0x600 obuf
+glr glRenderMode i i 0x1c01
+gl glCallList 100
+glr glRenderMode i i 0x1c00
+globuf u 12
+glerr
+end
+case wgl-dib-font-polygons-a-24-0-0
+glctx 24 choose 0x38 0 24 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontoutline a 65 2 100 1
+glr glIsList b i 100
+glr glIsList b i 101
+glp glFeedbackBuffer ii 1024 0x600 obuf
+glr glRenderMode i i 0x1c01
+gl glCallList 100
+glr glRenderMode i i 0x1c00
+globuf u 12
+glerr
+end
+case wgl-dib-font-polygons-w-24-0-0
+glctx 24 choose 0x38 0 24 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontoutline w 0x3042 2 100 1
+glr glIsList b i 100
+glr glIsList b i 101
+glp glFeedbackBuffer ii 1024 0x600 obuf
+glr glRenderMode i i 0x1c01
+gl glCallList 100
+glr glRenderMode i i 0x1c00
+globuf u 12
+glerr
+end
+case wgl-dib-font-bitmap-a-16-0-0
+glctx 16 choose 0x38 0 16 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontbmp a 65 2 100
+glr glIsList b i 100
+glr glIsList b i 101
+gl glRasterPos2i 2 4
+gl glCallList 100
+gl glCallList 101
+glget f 0xb07 4
+glread 0 0 16 16 0x1908 0x1401 1024
+glerr
+end
+case wgl-dib-font-bitmap-w-16-0-0
+glctx 16 choose 0x38 0 16 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontbmp w 0x3042 2 100
+glr glIsList b i 100
+glr glIsList b i 101
+gl glRasterPos2i 2 4
+gl glCallList 100
+gl glCallList 101
+glget f 0xb07 4
+glread 0 0 16 16 0x1908 0x1401 1024
+glerr
+end
+case wgl-dib-font-lines-a-16-0-0
+glctx 16 choose 0x38 0 16 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontoutline a 65 2 100 0
+glr glIsList b i 100
+glr glIsList b i 101
+glp glFeedbackBuffer ii 1024 0x600 obuf
+glr glRenderMode i i 0x1c01
+gl glCallList 100
+glr glRenderMode i i 0x1c00
+globuf u 12
+glerr
+end
+case wgl-dib-font-lines-w-16-0-0
+glctx 16 choose 0x38 0 16 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontoutline w 0x3042 2 100 0
+glr glIsList b i 100
+glr glIsList b i 101
+glp glFeedbackBuffer ii 1024 0x600 obuf
+glr glRenderMode i i 0x1c01
+gl glCallList 100
+glr glRenderMode i i 0x1c00
+globuf u 12
+glerr
+end
+case wgl-dib-font-polygons-a-16-0-0
+glctx 16 choose 0x38 0 16 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontoutline a 65 2 100 1
+glr glIsList b i 100
+glr glIsList b i 101
+glp glFeedbackBuffer ii 1024 0x600 obuf
+glr glRenderMode i i 0x1c01
+gl glCallList 100
+glr glRenderMode i i 0x1c00
+globuf u 12
+glerr
+end
+case wgl-dib-font-polygons-w-16-0-0
+glctx 16 choose 0x38 0 16 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontoutline w 0x3042 2 100 1
+glr glIsList b i 100
+glr glIsList b i 101
+glp glFeedbackBuffer ii 1024 0x600 obuf
+glr glRenderMode i i 0x1c01
+gl glCallList 100
+glr glRenderMode i i 0x1c00
+globuf u 12
+glerr
+end
+case wgl-dib-font-bitmap-a-8-0-0
+glctx 8 choose 0x38 0 8 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontbmp a 65 2 100
+glr glIsList b i 100
+glr glIsList b i 101
+gl glRasterPos2i 2 4
+gl glCallList 100
+gl glCallList 101
+glget f 0xb07 4
+glread 0 0 16 16 0x1908 0x1401 1024
+glerr
+end
+case wgl-dib-font-bitmap-w-8-0-0
+glctx 8 choose 0x38 0 8 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontbmp w 0x3042 2 100
+glr glIsList b i 100
+glr glIsList b i 101
+gl glRasterPos2i 2 4
+gl glCallList 100
+gl glCallList 101
+glget f 0xb07 4
+glread 0 0 16 16 0x1908 0x1401 1024
+glerr
+end
+case wgl-dib-font-lines-a-8-0-0
+glctx 8 choose 0x38 0 8 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontoutline a 65 2 100 0
+glr glIsList b i 100
+glr glIsList b i 101
+glp glFeedbackBuffer ii 1024 0x600 obuf
+glr glRenderMode i i 0x1c01
+gl glCallList 100
+glr glRenderMode i i 0x1c00
+globuf u 12
+glerr
+end
+case wgl-dib-font-lines-w-8-0-0
+glctx 8 choose 0x38 0 8 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontoutline w 0x3042 2 100 0
+glr glIsList b i 100
+glr glIsList b i 101
+glp glFeedbackBuffer ii 1024 0x600 obuf
+glr glRenderMode i i 0x1c01
+gl glCallList 100
+glr glRenderMode i i 0x1c00
+globuf u 12
+glerr
+end
+case wgl-dib-font-polygons-a-8-0-0
+glctx 8 choose 0x38 0 8 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontoutline a 65 2 100 1
+glr glIsList b i 100
+glr glIsList b i 101
+glp glFeedbackBuffer ii 1024 0x600 obuf
+glr glRenderMode i i 0x1c01
+gl glCallList 100
+glr glRenderMode i i 0x1c00
+globuf u 12
+glerr
+end
+case wgl-dib-font-polygons-w-8-0-0
+glctx 8 choose 0x38 0 8 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontoutline w 0x3042 2 100 1
+glr glIsList b i 100
+glr glIsList b i 101
+glp glFeedbackBuffer ii 1024 0x600 obuf
+glr glRenderMode i i 0x1c01
+gl glCallList 100
+glr glRenderMode i i 0x1c00
+globuf u 12
+glerr
+end
+case wgl-dib-font-bitmap-a-4-0-0
+glctx 4 choose 0x38 0 4 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontbmp a 65 2 100
+glr glIsList b i 100
+glr glIsList b i 101
+gl glRasterPos2i 2 4
+gl glCallList 100
+gl glCallList 101
+glget f 0xb07 4
+glread 0 0 16 16 0x1908 0x1401 1024
+glerr
+end
+case wgl-dib-font-bitmap-w-4-0-0
+glctx 4 choose 0x38 0 4 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontbmp w 0x3042 2 100
+glr glIsList b i 100
+glr glIsList b i 101
+gl glRasterPos2i 2 4
+gl glCallList 100
+gl glCallList 101
+glget f 0xb07 4
+glread 0 0 16 16 0x1908 0x1401 1024
+glerr
+end
+case wgl-dib-font-lines-a-4-0-0
+glctx 4 choose 0x38 0 4 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontoutline a 65 2 100 0
+glr glIsList b i 100
+glr glIsList b i 101
+glp glFeedbackBuffer ii 1024 0x600 obuf
+glr glRenderMode i i 0x1c01
+gl glCallList 100
+glr glRenderMode i i 0x1c00
+globuf u 12
+glerr
+end
+case wgl-dib-font-lines-w-4-0-0
+glctx 4 choose 0x38 0 4 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontoutline w 0x3042 2 100 0
+glr glIsList b i 100
+glr glIsList b i 101
+glp glFeedbackBuffer ii 1024 0x600 obuf
+glr glRenderMode i i 0x1c01
+gl glCallList 100
+glr glRenderMode i i 0x1c00
+globuf u 12
+glerr
+end
+case wgl-dib-font-polygons-a-4-0-0
+glctx 4 choose 0x38 0 4 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontoutline a 65 2 100 1
+glr glIsList b i 100
+glr glIsList b i 101
+glp glFeedbackBuffer ii 1024 0x600 obuf
+glr glRenderMode i i 0x1c01
+gl glCallList 100
+glr glRenderMode i i 0x1c00
+globuf u 12
+glerr
+end
+case wgl-dib-font-polygons-w-4-0-0
+glctx 4 choose 0x38 0 4 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontoutline w 0x3042 2 100 1
+glr glIsList b i 100
+glr glIsList b i 101
+glp glFeedbackBuffer ii 1024 0x600 obuf
+glr glRenderMode i i 0x1c01
+gl glCallList 100
+glr glRenderMode i i 0x1c00
+globuf u 12
+glerr
+end
+case wgl-dib-font-bitmap-a-32-1-0
+glctx 32 choose 0x38 1 32 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontbmp a 65 2 100
+glr glIsList b i 100
+glr glIsList b i 101
+gl glRasterPos2i 2 4
+gl glCallList 100
+gl glCallList 101
+glget f 0xb07 4
+glread 0 0 16 16 0x1900 0x1401 256
+glerr
+end
+case wgl-dib-font-bitmap-w-32-1-0
+glctx 32 choose 0x38 1 32 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontbmp w 0x3042 2 100
+glr glIsList b i 100
+glr glIsList b i 101
+gl glRasterPos2i 2 4
+gl glCallList 100
+gl glCallList 101
+glget f 0xb07 4
+glread 0 0 16 16 0x1900 0x1401 256
+glerr
+end
+case wgl-dib-font-lines-a-32-1-0
+glctx 32 choose 0x38 1 32 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontoutline a 65 2 100 0
+glr glIsList b i 100
+glr glIsList b i 101
+glp glFeedbackBuffer ii 1024 0x600 obuf
+glr glRenderMode i i 0x1c01
+gl glCallList 100
+glr glRenderMode i i 0x1c00
+globuf u 12
+glerr
+end
+case wgl-dib-font-lines-w-32-1-0
+glctx 32 choose 0x38 1 32 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontoutline w 0x3042 2 100 0
+glr glIsList b i 100
+glr glIsList b i 101
+glp glFeedbackBuffer ii 1024 0x600 obuf
+glr glRenderMode i i 0x1c01
+gl glCallList 100
+glr glRenderMode i i 0x1c00
+globuf u 12
+glerr
+end
+case wgl-dib-font-polygons-a-32-1-0
+glctx 32 choose 0x38 1 32 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontoutline a 65 2 100 1
+glr glIsList b i 100
+glr glIsList b i 101
+glp glFeedbackBuffer ii 1024 0x600 obuf
+glr glRenderMode i i 0x1c01
+gl glCallList 100
+glr glRenderMode i i 0x1c00
+globuf u 12
+glerr
+end
+case wgl-dib-font-polygons-w-32-1-0
+glctx 32 choose 0x38 1 32 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontoutline w 0x3042 2 100 1
+glr glIsList b i 100
+glr glIsList b i 101
+glp glFeedbackBuffer ii 1024 0x600 obuf
+glr glRenderMode i i 0x1c01
+gl glCallList 100
+glr glRenderMode i i 0x1c00
+globuf u 12
+glerr
+end
+case wgl-dib-font-bitmap-a-24-1-0
+glctx 24 choose 0x38 1 24 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontbmp a 65 2 100
+glr glIsList b i 100
+glr glIsList b i 101
+gl glRasterPos2i 2 4
+gl glCallList 100
+gl glCallList 101
+glget f 0xb07 4
+glread 0 0 16 16 0x1900 0x1401 256
+glerr
+end
+case wgl-dib-font-bitmap-w-24-1-0
+glctx 24 choose 0x38 1 24 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontbmp w 0x3042 2 100
+glr glIsList b i 100
+glr glIsList b i 101
+gl glRasterPos2i 2 4
+gl glCallList 100
+gl glCallList 101
+glget f 0xb07 4
+glread 0 0 16 16 0x1900 0x1401 256
+glerr
+end
+case wgl-dib-font-lines-a-24-1-0
+glctx 24 choose 0x38 1 24 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontoutline a 65 2 100 0
+glr glIsList b i 100
+glr glIsList b i 101
+glp glFeedbackBuffer ii 1024 0x600 obuf
+glr glRenderMode i i 0x1c01
+gl glCallList 100
+glr glRenderMode i i 0x1c00
+globuf u 12
+glerr
+end
+case wgl-dib-font-lines-w-24-1-0
+glctx 24 choose 0x38 1 24 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontoutline w 0x3042 2 100 0
+glr glIsList b i 100
+glr glIsList b i 101
+glp glFeedbackBuffer ii 1024 0x600 obuf
+glr glRenderMode i i 0x1c01
+gl glCallList 100
+glr glRenderMode i i 0x1c00
+globuf u 12
+glerr
+end
+case wgl-dib-font-polygons-a-24-1-0
+glctx 24 choose 0x38 1 24 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontoutline a 65 2 100 1
+glr glIsList b i 100
+glr glIsList b i 101
+glp glFeedbackBuffer ii 1024 0x600 obuf
+glr glRenderMode i i 0x1c01
+gl glCallList 100
+glr glRenderMode i i 0x1c00
+globuf u 12
+glerr
+end
+case wgl-dib-font-polygons-w-24-1-0
+glctx 24 choose 0x38 1 24 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontoutline w 0x3042 2 100 1
+glr glIsList b i 100
+glr glIsList b i 101
+glp glFeedbackBuffer ii 1024 0x600 obuf
+glr glRenderMode i i 0x1c01
+gl glCallList 100
+glr glRenderMode i i 0x1c00
+globuf u 12
+glerr
+end
+case wgl-dib-font-bitmap-a-16-1-0
+glctx 16 choose 0x38 1 16 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontbmp a 65 2 100
+glr glIsList b i 100
+glr glIsList b i 101
+gl glRasterPos2i 2 4
+gl glCallList 100
+gl glCallList 101
+glget f 0xb07 4
+glread 0 0 16 16 0x1900 0x1401 256
+glerr
+end
+case wgl-dib-font-bitmap-w-16-1-0
+glctx 16 choose 0x38 1 16 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontbmp w 0x3042 2 100
+glr glIsList b i 100
+glr glIsList b i 101
+gl glRasterPos2i 2 4
+gl glCallList 100
+gl glCallList 101
+glget f 0xb07 4
+glread 0 0 16 16 0x1900 0x1401 256
+glerr
+end
+case wgl-dib-font-lines-a-16-1-0
+glctx 16 choose 0x38 1 16 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontoutline a 65 2 100 0
+glr glIsList b i 100
+glr glIsList b i 101
+glp glFeedbackBuffer ii 1024 0x600 obuf
+glr glRenderMode i i 0x1c01
+gl glCallList 100
+glr glRenderMode i i 0x1c00
+globuf u 12
+glerr
+end
+case wgl-dib-font-lines-w-16-1-0
+glctx 16 choose 0x38 1 16 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontoutline w 0x3042 2 100 0
+glr glIsList b i 100
+glr glIsList b i 101
+glp glFeedbackBuffer ii 1024 0x600 obuf
+glr glRenderMode i i 0x1c01
+gl glCallList 100
+glr glRenderMode i i 0x1c00
+globuf u 12
+glerr
+end
+case wgl-dib-font-polygons-a-16-1-0
+glctx 16 choose 0x38 1 16 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontoutline a 65 2 100 1
+glr glIsList b i 100
+glr glIsList b i 101
+glp glFeedbackBuffer ii 1024 0x600 obuf
+glr glRenderMode i i 0x1c01
+gl glCallList 100
+glr glRenderMode i i 0x1c00
+globuf u 12
+glerr
+end
+case wgl-dib-font-polygons-w-16-1-0
+glctx 16 choose 0x38 1 16 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontoutline w 0x3042 2 100 1
+glr glIsList b i 100
+glr glIsList b i 101
+glp glFeedbackBuffer ii 1024 0x600 obuf
+glr glRenderMode i i 0x1c01
+gl glCallList 100
+glr glRenderMode i i 0x1c00
+globuf u 12
+glerr
+end
+case wgl-dib-font-bitmap-a-8-1-0
+glctx 8 choose 0x38 1 8 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontbmp a 65 2 100
+glr glIsList b i 100
+glr glIsList b i 101
+gl glRasterPos2i 2 4
+gl glCallList 100
+gl glCallList 101
+glget f 0xb07 4
+glread 0 0 16 16 0x1900 0x1401 256
+glerr
+end
+case wgl-dib-font-bitmap-w-8-1-0
+glctx 8 choose 0x38 1 8 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontbmp w 0x3042 2 100
+glr glIsList b i 100
+glr glIsList b i 101
+gl glRasterPos2i 2 4
+gl glCallList 100
+gl glCallList 101
+glget f 0xb07 4
+glread 0 0 16 16 0x1900 0x1401 256
+glerr
+end
+case wgl-dib-font-lines-a-8-1-0
+glctx 8 choose 0x38 1 8 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontoutline a 65 2 100 0
+glr glIsList b i 100
+glr glIsList b i 101
+glp glFeedbackBuffer ii 1024 0x600 obuf
+glr glRenderMode i i 0x1c01
+gl glCallList 100
+glr glRenderMode i i 0x1c00
+globuf u 12
+glerr
+end
+case wgl-dib-font-lines-w-8-1-0
+glctx 8 choose 0x38 1 8 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontoutline w 0x3042 2 100 0
+glr glIsList b i 100
+glr glIsList b i 101
+glp glFeedbackBuffer ii 1024 0x600 obuf
+glr glRenderMode i i 0x1c01
+gl glCallList 100
+glr glRenderMode i i 0x1c00
+globuf u 12
+glerr
+end
+case wgl-dib-font-polygons-a-8-1-0
+glctx 8 choose 0x38 1 8 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontoutline a 65 2 100 1
+glr glIsList b i 100
+glr glIsList b i 101
+glp glFeedbackBuffer ii 1024 0x600 obuf
+glr glRenderMode i i 0x1c01
+gl glCallList 100
+glr glRenderMode i i 0x1c00
+globuf u 12
+glerr
+end
+case wgl-dib-font-polygons-w-8-1-0
+glctx 8 choose 0x38 1 8 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontoutline w 0x3042 2 100 1
+glr glIsList b i 100
+glr glIsList b i 101
+glp glFeedbackBuffer ii 1024 0x600 obuf
+glr glRenderMode i i 0x1c01
+gl glCallList 100
+glr glRenderMode i i 0x1c00
+globuf u 12
+glerr
+end
+case wgl-dib-font-bitmap-a-4-1-0
+glctx 4 choose 0x38 1 4 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontbmp a 65 2 100
+glr glIsList b i 100
+glr glIsList b i 101
+gl glRasterPos2i 2 4
+gl glCallList 100
+gl glCallList 101
+glget f 0xb07 4
+glread 0 0 16 16 0x1900 0x1401 256
+glerr
+end
+case wgl-dib-font-bitmap-w-4-1-0
+glctx 4 choose 0x38 1 4 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontbmp w 0x3042 2 100
+glr glIsList b i 100
+glr glIsList b i 101
+gl glRasterPos2i 2 4
+gl glCallList 100
+gl glCallList 101
+glget f 0xb07 4
+glread 0 0 16 16 0x1900 0x1401 256
+glerr
+end
+case wgl-dib-font-lines-a-4-1-0
+glctx 4 choose 0x38 1 4 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontoutline a 65 2 100 0
+glr glIsList b i 100
+glr glIsList b i 101
+glp glFeedbackBuffer ii 1024 0x600 obuf
+glr glRenderMode i i 0x1c01
+gl glCallList 100
+glr glRenderMode i i 0x1c00
+globuf u 12
+glerr
+end
+case wgl-dib-font-lines-w-4-1-0
+glctx 4 choose 0x38 1 4 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontoutline w 0x3042 2 100 0
+glr glIsList b i 100
+glr glIsList b i 101
+glp glFeedbackBuffer ii 1024 0x600 obuf
+glr glRenderMode i i 0x1c01
+gl glCallList 100
+glr glRenderMode i i 0x1c00
+globuf u 12
+glerr
+end
+case wgl-dib-font-polygons-a-4-1-0
+glctx 4 choose 0x38 1 4 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontoutline a 65 2 100 1
+glr glIsList b i 100
+glr glIsList b i 101
+glp glFeedbackBuffer ii 1024 0x600 obuf
+glr glRenderMode i i 0x1c01
+gl glCallList 100
+glr glRenderMode i i 0x1c00
+globuf u 12
+glerr
+end
+case wgl-dib-font-polygons-w-4-1-0
+glctx 4 choose 0x38 1 4 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+gl glClear 0x4000
+gl glColor4ub 255 255 255 255
+gl glIndexi 9
+wglx fontoutline w 0x3042 2 100 1
+glr glIsList b i 100
+glr glIsList b i 101
+glp glFeedbackBuffer ii 1024 0x600 obuf
+glr glRenderMode i i 0x1c01
+gl glCallList 100
+glr glRenderMode i i 0x1c00
+globuf u 12
+glerr
+end
 case gap-wgl-1
 glctx 32 choose 0x38 0 32 0 0 32 8
 gl glMatrixMode 0x1701

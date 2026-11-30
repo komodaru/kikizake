@@ -1086,6 +1086,7 @@ src/proofs.rs::wgl_bitmap_ranges_match_native_widths kani WGL.FONT.BITMAP.RANGE
 tests/laws_opengl.rs::wgl_wide_bitmap_code_units_match_native_readback exhaustive WGL.FONT.BITMAP.GLYPH
 tests/laws_opengl.rs::wgl_byte_range_bitmaps_match_native_pixels_and_positions exhaustive WGL.FONT.BITMAP.GLYPH
 tests/laws_opengl.rs::wgl_wide_outline_code_units_match_native_feedback exhaustive WGL.FONT.OUTLINE.WIDE
+tests/laws_opengl.rs::wgl_wide_outline_metrics_round_decimal_ties_away exhaustive WGL.FONT.OUTLINE.WIDE
 tests/laws_opengl.rs::wgl_font_modes_match_native_results exhaustive WGL.FONT.RENDER.MODE
 tests/laws_opengl.rs::wgl_bitmap_primitives_match_native_rejection exhaustive WGL.FONT.BITMAP.RANGE
 tests/laws_opengl.rs::wgl_font_compiler_names_match_native_state exhaustive WGL.FONT.LIST.RANGE
