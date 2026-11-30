@@ -2698,6 +2698,33 @@ end");
             }
         }
     }
+    let rotation = "0.75 0.5 -0.5 0.75 0 0";
+    let shear = "1 0.375 0.5 1 0 0";
+    let double = "2 0 0 2 0 0";
+    for (name, start_centered, exponents, transforms) in [
+        ("long-horizontal", true, &[62, 63, 64, 110][..],
+            &[("identity", identity), ("turn", "0 1 -1 0 4 0"), ("double", double)][..]),
+        ("long-diagonal", false, &[64, 65, 110][..],
+            &[("identity", identity), ("rotation", rotation), ("shear", shear), ("double", double)][..]),
+        ("short-diagonal", false, &[-65, -70][..],
+            &[("identity", identity), ("rotation", rotation), ("shear", shear), ("double", double)][..]),
+    ] {
+        for &exponent in exponents {
+            let magnitude = f32::from_bits(((127 + exponent) as u32) << 23);
+            let (sx, sy, ey) = if start_centered { (0.5, 0.5, 0.5) } else { (-magnitude, -magnitude, magnitude) };
+            for (transform, matrix) in transforms {
+                for ext in ["clamp", "wrap", "mirror"] {
+                    writeln!(s, "case linear-projection-range-{name}-{exponent}-{transform}-{ext}
+d2target 4 4
+d2clear 17 55 97 201
+d2xform {matrix}
+d2grad -16 -16 16 16 lin 22 {ext} {sx} {sy} {magnitude} {ey} 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+end");
+                }
+            }
+        }
+    }
     let opacity = 71.5f64 / 215.0;
     writeln!(s, "case radial-brush-solid-opacity-rounding
 d2target 1 1
