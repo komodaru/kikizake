@@ -1182,6 +1182,16 @@ d2ell 0 0 4 1.25 6
 d2xf 1 0 3.5 -2.86102294921875e-07 0 0 3.25 -5.5
 d2combine 1 1 intersect 0.32265625
 end");
+    writeln!(s, "case outline-open-reversed-x
+d2ell 0 -1.75 12 0.5 2
+d2xf 1 0 2 -9.5367431640625e-07 0 0 2.3125 0
+d2combine 1 1 intersect 0.0325
+end");
+    writeln!(s, "case outline-open-reversed-y
+d2ell 0 1.5 4 0.5 6
+d2xf 1 0 0 0 0.25 -1.5894571940104166e-07 -0.4375 4.125
+d2combine 1 1 union 0.08625
+end");
     for (name, shape, matrix, tol) in [
         ("diagonal-shifted", "d2ell 0 23 -22 2.5 47", "1 1 0 0 -22.03125 23", "0.00390625"),
         ("diagonal-fine", "d2ell 0 23 -22 2.5 47", "1 1 0 0 -21.9765625 23", "0.001953125"),
