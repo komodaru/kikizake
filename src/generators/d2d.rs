@@ -1227,6 +1227,34 @@ end");
             }
         }
     }
+    let companion = "m 0 1 4 1 4 5 0 5 z";
+    for (layout, near, bottom) in [("below", 2.0, 4.0), ("across", 5.5, 4.5)] {
+        let magnitude = f32::from_bits((127 + 126) << 23);
+        for (direction, far) in [("positive", magnitude), ("negative", -magnitude)] {
+            for (edge, wide) in [
+                ("down", format!("m {far} -1 {near} -1 {near} {bottom} {far} {bottom} z")),
+                ("up", format!("m {far} {bottom} {near} {bottom} {near} -1 {far} -1 z")),
+            ] {
+                for (order, path) in [
+                    ("wide-first", format!("{wide} {companion}")),
+                    ("wide-last", format!("{companion} {wide}")),
+                ] {
+                    for mode in ["alt", "wind"] {
+                        for aa in ["aliased", "per"] {
+                            writeln!(s, "case fill-wide-compound-edge-{layout}-{direction}-{edge}-{order}-{mode}-{aa}
+d2target 8 8
+d2clear 19 55 87 201
+d2aa {aa}
+d2path 0 {mode} {path}
+d2fillg 0 191 71 39 255
+d2read
+end");
+                        }
+                    }
+                }
+            }
+        }
+    }
     let mut fill = |name: &str, setup: &str| {
         for aa in ["aliased", "per"] {
             writeln!(s, "case nonfinite-fill-{name}-{aa}
