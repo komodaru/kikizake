@@ -383,14 +383,18 @@ fn outline_cubic(curve: [[f64; 2]; 4], part: Part, reverse: bool, end: (f32, f32
     Seg::C(out((a[0], a[1])), out((b[0], b[1])), end)
 }
 
+fn orient_cubic(mut curve: [[f64; 2]; 4], mut part: Part, reverse: bool) -> ([[f64; 2]; 4], Part) {
+    if reverse {
+        curve.reverse();
+        (part.ta, part.tb) = (1.0 - part.tb, 1.0 - part.ta);
+    }
+    (curve, part)
+}
+
 fn shared_outline_cubic(curve: [[f64; 2]; 4], part: Part, reverse: bool, end: (f32, f32), check_opposite_midpoint: bool,
                         restore: &impl Fn((f64, f64)) -> (f64, f64)) -> Res<Seg> {
     let controls = |flip: bool| {
-        let (mut b, mut p) = (curve, part);
-        if flip {
-            b.reverse();
-            (p.ta, p.tb) = (1.0 - p.tb, 1.0 - p.ta);
-        }
+        let (b, p) = orient_cubic(curve, part, flip);
         let b = trim_part(b, p);
         let ordered = if reverse != flip { [b[2], b[1]] } else { [b[1], b[2]] };
         ordered.map(|[x, y]| {
@@ -409,15 +413,27 @@ fn shared_outline_cubic(curve: [[f64; 2]; 4], part: Part, reverse: bool, end: (f
     };
     // Oblique projections and curves separated by a straight span can reach
     // the measured midpoint only in the opposite trim direction.
-    if (check_opposite_midpoint || chosen.iter().flatten().copied().any(halfway))
-        && chosen.into_iter().flatten().zip(controls(!flip).into_iter().flatten()).any(|(a, b)| {
-            output_coordinate(a).to_bits() != output_coordinate(b).to_bits()
+    let mut result = chosen;
+    if check_opposite_midpoint || chosen.iter().flatten().copied().any(halfway) {
+        let other = controls(!flip);
+        let backward = if flip { chosen } else { other };
+        for (i, (a, b)) in chosen.into_iter().flatten().zip(other.into_iter().flatten()).enumerate() {
+            if output_coordinate(a).to_bits() != output_coordinate(b).to_bits()
                 && (halfway(a) || check_opposite_midpoint && halfway(b))
-        })
-    {
-        return Err(bad());
+            {
+                // A midpoint in the backward trim can still be sensitive to
+                // cancellation when the source coordinate spans zero.
+                let axis = i % 2;
+                if halfway(backward[i / 2][axis])
+                    && curve.iter().any(|p| p[axis] < 0.0) && curve.iter().any(|p| p[axis] > 0.0)
+                {
+                    return Err(bad());
+                }
+                result = backward;
+            }
+        }
     }
-    let [a, b] = chosen.map(|[x, y]| (output_coordinate(x), output_coordinate(y)));
+    let [a, b] = result.map(|[x, y]| (output_coordinate(x), output_coordinate(y)));
     Ok(Seg::C(a, b, end))
 }
 
@@ -806,7 +822,7 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Opt
                 let pc = pieces.get(head).ok_or_else(bad)?;
                 let mut curved = 0usize;
                 let mut original_span = None;
-                let mut shape = None;
+                let mut shape: Option<([[u32; 2]; 2], Part, bool)> = None;
                 let mut straight_from_same_input = false;
                 let tag = lines.get(pc.line).ok_or_else(bad)?.tag;
                 for &h in coincident {
@@ -833,10 +849,22 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Opt
                                 let (x, y) = out((x, y));
                                 [x.to_bits(), y.to_bits()]
                             });
-                            if shape.is_some_and(|other| other != controls) {
-                                return Err(bad());
+                            if let Some((other, previous, previous_forward)) = shape {
+                                if other != controls {
+                                    if shared_projection.is_none() {
+                                        return Err(bad());
+                                    }
+                                    // Reversing a coincident span before the trim can
+                                    // round its controls differently at an f32 midpoint.
+                                    let (a, from) = orient_cubic(*curves.get(previous.curve).ok_or_else(bad)?, previous, !previous_forward);
+                                    let (b, to) = orient_cubic(*curves.get(part.curve).ok_or_else(bad)?, part, !forward);
+                                    if a != b || from.ta != to.ta || from.tb != to.tb {
+                                        return Err(bad());
+                                    }
+                                }
+                            } else {
+                                shape = Some((controls, part, forward));
                             }
-                            shape = Some(controls);
                         }
                     } else {
                         straight_from_same_input |= line.tag == tag;

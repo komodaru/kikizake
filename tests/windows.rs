@@ -211,11 +211,12 @@ fn models_match_windows() {
                         || name.starts_with("curve-diagonal-crossing-") && name.ends_with("-chords")
                         || name.starts_with("tess-number-")
                         || name.starts_with("simp-number-")
-                        || name.starts_with("outline-number-")
+                        || name.starts_with("outline-number-") || name.starts_with("outline-shared-trim-")
                         || name.starts_with("widen-number-")
                         || name.starts_with("draw-number-") || name.starts_with("draw-target-")
                         || matches!(name.as_str(), "outline-coincident-inputs" | "outline-joined-hollow-inputs"
-                            | "outline-collapsed-ellipse" | "outline-collapsed-shared-adaptive" | "outline-collapsed-shared-vertical")
+                            | "outline-collapsed-ellipse" | "outline-collapsed-shared-adaptive" | "outline-collapsed-shared-vertical"
+                            | "outline-collapsed-shared-midpoint" | "outline-rrect-shared-midpoint")
                 }) {
                     assert_eq!(actual.cases.iter().find(|(n, _)| n == name).map(|(_, out)| out), Some(lines),
                         "{s}-{arch} {name}");
