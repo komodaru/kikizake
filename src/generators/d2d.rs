@@ -1282,11 +1282,15 @@ end");
         }
     }
     for (layout, exponent, top, near, bottom, matrix) in [
-        ("sample-row", 124, 2.0625, 2.625, 3.0, "1 0 0 1 0 0"),
-        ("pixel-center", 124, 0.5, 5.625, 5.6875, "1 0 0 1 0 0"),
-        ("translated", 125, 2.3125, 2.625, 3.75, "1 0 0 1 0.25 0"),
-        ("scaled", 123, 2.9375, 4.4375, 6.625, "1 0 0 0.5 0 0"),
-        ("outside", 124, 6.9375, 11.625, 11.3125, "1 0 0 1 0 0"),
+        ("guard-sample-row", 124, 2.0625, 2.625, 3.0, "1 0 0 1 0 0"),
+        ("guard-pixel-center", 124, 0.5, 5.625, 5.6875, "1 0 0 1 0 0"),
+        ("guard-translated", 125, 2.3125, 2.625, 3.75, "1 0 0 1 0.25 0"),
+        ("guard-scaled", 123, 2.9375, 4.4375, 6.625, "1 0 0 0.5 0 0"),
+        ("guard-outside", 124, 6.9375, 11.625, 11.3125, "1 0 0 1 0 0"),
+        ("left-zero", 126, -1.0, 0.0, 4.0, "1 0 0 1 0 0"),
+        ("left-bottom", 126, 1.25, -2.0, 7.75, "1 0 0 1 0 0"),
+        ("left-scaled", 124, 2.5, -0.875, 8.375, "1 0 0 2 -0.25 0"),
+        ("left-both", 127, 3.125, 0.0, 6.0, "1 0 0 1 0 0"),
     ] {
         let magnitude = f32::from_bits((127 + exponent) << 23);
         for (direction, far) in [("positive", magnitude), ("negative", -magnitude)] {
@@ -1295,7 +1299,7 @@ end");
                 ("path", format!("d2path 0 alt m {far} {top} {near} {top} {near} {bottom} {far} {bottom} z\nd2fillg 0 191 71 39 255")),
             ] {
                 for aa in ["aliased", "per"] {
-                    writeln!(s, "case fill-wide-rect-guard-{layout}-{direction}-{shape}-{aa}
+                    writeln!(s, "case fill-wide-rect-{layout}-{direction}-{shape}-{aa}
 d2target 8 8
 d2clear 19 55 87 201
 d2aa {aa}
