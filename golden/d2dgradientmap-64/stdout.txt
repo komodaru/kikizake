@@ -10752,6 +10752,774 @@ px 0 4 4 32
 5f8c65f95f8c65f95f8c65f95f8c65f9
 5f8c65f95f8c65f95f8c65f95f8c65f9
 5f8c65f95f8c65f95f8c65f95f8c65f9
+case linear-sampler-transform-normal-ray-identity-clamp-opaque
+target 00000000
+end 00000000
+px 0 4 4 32
+70455bffb37351ffb37351ffb37351ff
+70455bffb37351ffb37351ffb37351ff
+70455bffb37351ffb37351ffb37351ff
+70455bffb37351ffb37351ffb37351ff
+case linear-sampler-transform-normal-ray-identity-clamp-alpha
+target 00000000
+end 00000000
+px 0 4 4 32
+714549f3ab6d4bfaab6d4bfaab6d4bfa
+714549f3ab6d4bfaab6d4bfaab6d4bfa
+714549f3ab6d4bfaab6d4bfaab6d4bfa
+714549f3ab6d4bfaab6d4bfaab6d4bfa
+case linear-sampler-transform-normal-ray-identity-wrap-opaque
+target 00000000
+end 00000000
+px 0 4 4 32
+629871ff629871ff629871ff629871ff
+629871ff629871ff629871ff629871ff
+629871ff629871ff629871ff629871ff
+629871ff629871ff629871ff629871ff
+case linear-sampler-transform-normal-ray-identity-wrap-alpha
+target 00000000
+end 00000000
+px 0 4 4 32
+6ca668f96ca668f96ca668f96ca668f9
+6ca668f96ca668f96ca668f96ca668f9
+6ca668f96ca668f96ca668f96ca668f9
+6ca668f96ca668f96ca668f96ca668f9
+case linear-sampler-transform-normal-ray-identity-mirror-opaque
+target 00000000
+end 00000000
+px 0 4 4 32
+629871ff629871ff629871ff629871ff
+629871ff629871ff629871ff629871ff
+629871ff629871ff629871ff629871ff
+629871ff629871ff629871ff629871ff
+case linear-sampler-transform-normal-ray-identity-mirror-alpha
+target 00000000
+end 00000000
+px 0 4 4 32
+6ca668f96ca668f96ca668f96ca668f9
+6ca668f96ca668f96ca668f96ca668f9
+6ca668f96ca668f96ca668f96ca668f9
+6ca668f96ca668f96ca668f96ca668f9
+case linear-sampler-transform-normal-ray-turn-clamp-opaque
+target 00000000
+end 00000000
+px 0 4 4 32
+70455bff70455bff70455bff70455bff
+b37351ffb37351ffb37351ffb37351ff
+b37351ffb37351ffb37351ffb37351ff
+b37351ffb37351ffb37351ffb37351ff
+case linear-sampler-transform-normal-ray-turn-clamp-alpha
+target 00000000
+end 00000000
+px 0 4 4 32
+714549f3714549f3714549f3714549f3
+ab6d4bfaab6d4bfaab6d4bfaab6d4bfa
+ab6d4bfaab6d4bfaab6d4bfaab6d4bfa
+ab6d4bfaab6d4bfaab6d4bfaab6d4bfa
+case linear-sampler-transform-normal-ray-turn-wrap-opaque
+target 00000000
+end 00000000
+px 0 4 4 32
+629871ff629871ff629871ff629871ff
+629871ff629871ff629871ff629871ff
+629871ff629871ff629871ff629871ff
+629871ff629871ff629871ff629871ff
+case linear-sampler-transform-normal-ray-turn-wrap-alpha
+target 00000000
+end 00000000
+px 0 4 4 32
+6ca668f96ca668f96ca668f96ca668f9
+6ca668f96ca668f96ca668f96ca668f9
+6ca668f96ca668f96ca668f96ca668f9
+6ca668f96ca668f96ca668f96ca668f9
+case linear-sampler-transform-normal-ray-turn-mirror-opaque
+target 00000000
+end 00000000
+px 0 4 4 32
+629871ff629871ff629871ff629871ff
+629871ff629871ff629871ff629871ff
+629871ff629871ff629871ff629871ff
+629871ff629871ff629871ff629871ff
+case linear-sampler-transform-normal-ray-turn-mirror-alpha
+target 00000000
+end 00000000
+px 0 4 4 32
+6ca668f96ca668f96ca668f96ca668f9
+6ca668f96ca668f96ca668f96ca668f9
+6ca668f96ca668f96ca668f96ca668f9
+6ca668f96ca668f96ca668f96ca668f9
+case linear-sampler-transform-normal-ray-rotation-clamp-opaque
+target 00000000
+end 00000000
+px 0 4 4 32
+905b56ffb37351ffb37351ffb37351ff
+b37351ffb37351ffb37351ffb37351ff
+b37351ffb37351ffb37351ffb37351ff
+b37351ffb37351ffb37351ffb37351ff
+case linear-sampler-transform-normal-ray-rotation-clamp-alpha
+target 00000000
+end 00000000
+px 0 4 4 32
+8d5849f7ab6d4bfaab6d4bfaab6d4bfa
+ab6d4bfaab6d4bfaab6d4bfaab6d4bfa
+ab6d4bfaab6d4bfaab6d4bfaab6d4bfa
+ab6d4bfaab6d4bfaab6d4bfaab6d4bfa
+case linear-sampler-transform-normal-ray-rotation-wrap-opaque
+target 00000000
+end 00000000
+px 0 4 4 32
+629871ff629871ff629871ff629871ff
+629871ff629871ff629871ff629871ff
+629871ff629871ff629871ff629871ff
+629871ff629871ff629871ff629871ff
+case linear-sampler-transform-normal-ray-rotation-wrap-alpha
+target 00000000
+end 00000000
+px 0 4 4 32
+6ca668f96ca668f96ca668f96ca668f9
+6ca668f96ca668f96ca668f96ca668f9
+6ca668f96ca668f96ca668f96ca668f9
+6ca668f96ca668f96ca668f96ca668f9
+case linear-sampler-transform-normal-ray-rotation-mirror-opaque
+target 00000000
+end 00000000
+px 0 4 4 32
+629871ff629871ff629871ff629871ff
+629871ff629871ff629871ff629871ff
+629871ff629871ff629871ff629871ff
+629871ff629871ff629871ff629871ff
+case linear-sampler-transform-normal-ray-rotation-mirror-alpha
+target 00000000
+end 00000000
+px 0 4 4 32
+6ca668f96ca668f96ca668f96ca668f9
+6ca668f96ca668f96ca668f96ca668f9
+6ca668f96ca668f96ca668f96ca668f9
+6ca668f96ca668f96ca668f96ca668f9
+case linear-sampler-transform-normal-ray-shear-clamp-opaque
+target 00000000
+end 00000000
+px 0 4 4 32
+5d385dffb37351ffb37351ffb37351ff
+2d1765ff986154ffb37351ffb37351ff
+2d1765ff5d385dffb37351ffb37351ff
+2d1765ff2d1765ff986154ffb37351ff
+case linear-sampler-transform-normal-ray-shear-clamp-alpha
+target 00000000
+end 00000000
+px 0 4 4 32
+603a47f1ab6d4bfaab6d4bfaab6d4bfa
+371e46ec935d4af8ab6d4bfaab6d4bfa
+371e46ec603a47f1ab6d4bfaab6d4bfa
+371e46ec371e46ec935d4af8ab6d4bfa
+case linear-sampler-transform-normal-ray-shear-wrap-opaque
+target 00000000
+end 00000000
+px 0 4 4 32
+629871ff629871ff629871ff629871ff
+629871ff629871ff629871ff629871ff
+629871ff629871ff629871ff629871ff
+629871ff629871ff629871ff629871ff
+case linear-sampler-transform-normal-ray-shear-wrap-alpha
+target 00000000
+end 00000000
+px 0 4 4 32
+6ca668f96ca668f96ca668f96ca668f9
+6ca668f96ca668f96ca668f96ca668f9
+6ca668f96ca668f96ca668f96ca668f9
+6ca668f96ca668f96ca668f96ca668f9
+case linear-sampler-transform-normal-ray-shear-mirror-opaque
+target 00000000
+end 00000000
+px 0 4 4 32
+629871ff629871ff629871ff629871ff
+629871ff629871ff629871ff629871ff
+629871ff629871ff629871ff629871ff
+629871ff629871ff629871ff629871ff
+case linear-sampler-transform-normal-ray-shear-mirror-alpha
+target 00000000
+end 00000000
+px 0 4 4 32
+6ca668f96ca668f96ca668f96ca668f9
+6ca668f96ca668f96ca668f96ca668f9
+6ca668f96ca668f96ca668f96ca668f9
+6ca668f96ca668f96ca668f96ca668f9
+case linear-sampler-transform-normal-through-identity-clamp-opaque
+target 00000000
+end 00000000
+px 0 4 4 32
+83af6cff9b915fffb37351ffb37351ff
+9b915fffb37351ffb37351ffb37351ff
+b37351ffb37351ffb37351ffb37351ff
+b37351ffb37351ffb37351ffb37351ff
+case linear-sampler-transform-normal-through-identity-clamp-alpha
+target 00000000
+end 00000000
+px 0 4 4 32
+8bb56bfd9b915bfcab6d4bfaab6d4bfa
+9b915bfcab6d4bfaab6d4bfaab6d4bfa
+ab6d4bfaab6d4bfaab6d4bfaab6d4bfa
+ab6d4bfaab6d4bfaab6d4bfaab6d4bfa
+case linear-sampler-transform-normal-through-identity-wrap-opaque
+target 00000000
+end 00000000
+px 0 4 4 32
+83af6cff629871ff408176ff629871ff
+629871ff408176ff629871ff83af6cff
+408176ff629871ff83af6cff629871ff
+629871ff83af6cff629871ff408176ff
+case linear-sampler-transform-normal-through-identity-wrap-alpha
+target 00000000
+end 00000000
+px 0 4 4 32
+8bb56bfd68a667f9449664f668a667f9
+68a667f9449664f668a667f98bb56bfd
+449664f668a667f98bb56bfd68a667f9
+68a667f98bb56bfd68a667f9449664f6
+case linear-sampler-transform-normal-through-identity-mirror-opaque
+target 00000000
+end 00000000
+px 0 4 4 32
+83af6cff83af6cff83af6cff629871ff
+83af6cff83af6cff629871ff408176ff
+83af6cff629871ff408176ff408176ff
+629871ff408176ff408176ff408176ff
+case linear-sampler-transform-normal-through-identity-mirror-alpha
+target 00000000
+end 00000000
+px 0 4 4 32
+8bb56bfd8bb56bfd8bb56bfd68a667f9
+8bb56bfd8bb56bfd68a667f9449664f6
+8bb56bfd68a667f9449664f6449664f6
+68a667f9449664f6449664f6449664f6
+case linear-sampler-transform-normal-through-turn-clamp-opaque
+target 00000000
+end 00000000
+px 0 4 4 32
+b37351ffb37351ff9b915fff83af6cff
+b37351ffb37351ffb37351ff9b915fff
+b37351ffb37351ffb37351ffb37351ff
+b37351ffb37351ffb37351ffb37351ff
+case linear-sampler-transform-normal-through-turn-clamp-alpha
+target 00000000
+end 00000000
+px 0 4 4 32
+ab6d4bfaab6d4bfa9b915bfc8bb56bfd
+ab6d4bfaab6d4bfaab6d4bfa9b915bfc
+ab6d4bfaab6d4bfaab6d4bfaab6d4bfa
+ab6d4bfaab6d4bfaab6d4bfaab6d4bfa
+case linear-sampler-transform-normal-through-turn-wrap-opaque
+target 00000000
+end 00000000
+px 0 4 4 32
+629871ff408176ff629871ff83af6cff
+83af6cff629871ff408176ff629871ff
+629871ff83af6cff629871ff408176ff
+408176ff629871ff83af6cff629871ff
+case linear-sampler-transform-normal-through-turn-wrap-alpha
+target 00000000
+end 00000000
+px 0 4 4 32
+68a667f9449664f668a667f98bb56bfd
+8bb56bfd68a667f9449664f668a667f9
+68a667f98bb56bfd68a667f9449664f6
+449664f668a667f98bb56bfd68a667f9
+case linear-sampler-transform-normal-through-turn-mirror-opaque
+target 00000000
+end 00000000
+px 0 4 4 32
+629871ff83af6cff83af6cff83af6cff
+408176ff629871ff83af6cff83af6cff
+408176ff408176ff629871ff83af6cff
+408176ff408176ff408176ff629871ff
+case linear-sampler-transform-normal-through-turn-mirror-alpha
+target 00000000
+end 00000000
+px 0 4 4 32
+68a667f98bb56bfd8bb56bfd8bb56bfd
+449664f668a667f98bb56bfd8bb56bfd
+449664f6449664f668a667f98bb56bfd
+449664f6449664f6449664f668a667f9
+case linear-sampler-transform-normal-through-rotation-clamp-opaque
+target 00000000
+end 00000000
+px 0 4 4 32
+80ad6cff88a868ff8f9f64ff979560ff
+a68358ffad7a54ffb37351ffb37351ff
+b37351ffb37351ffb37351ffb37351ff
+b37351ffb37351ffb37351ffb37351ff
+case linear-sampler-transform-normal-through-rotation-clamp-alpha
+target 00000000
+end 00000000
+px 0 4 4 32
+88b36afc8fac67fc93a162fc98965dfc
+a27f53fba6754efbab6d4bfaab6d4bfa
+ab6d4bfaab6d4bfaab6d4bfaab6d4bfa
+ab6d4bfaab6d4bfaab6d4bfaab6d4bfa
+case linear-sampler-transform-normal-through-rotation-wrap-opaque
+target 00000000
+end 00000000
+px 0 4 4 32
+80ad6cff7ba96dff71a26eff669b70ff
+528d73ff478674ff428275ff4c8974ff
+619871ff6b9f6fff75a66dff80ad6cff
+71a26eff669b70ff5c9471ff528d73ff
+case linear-sampler-transform-normal-through-rotation-wrap-alpha
+target 00000000
+end 00000000
+px 0 4 4 32
+88b36afc82b16afc78ac68fb6ca767fa
+579e66f74c9a64f6469764f6519b65f7
+67a667f972aa68fa7dae69fb88b36afc
+78ac68fb6ca767fa62a367f9579e66f7
+case linear-sampler-transform-normal-through-rotation-mirror-opaque
+target 00000000
+end 00000000
+px 0 4 4 32
+80ad6cff83af6cff83af6cff83af6cff
+83af6cff83af6cff80ad6cff76a66dff
+619871ff579072ff4d8974ff428275ff
+408176ff408176ff408176ff408176ff
+case linear-sampler-transform-normal-through-rotation-mirror-alpha
+target 00000000
+end 00000000
+px 0 4 4 32
+88b36afc8bb56bfd8bb56bfd8bb56bfd
+8bb56bfd8bb56bfd89b36afc7daf69fb
+67a667f95da166f8519c65f7479764f6
+449664f6449664f6449664f6449664f6
+case linear-sampler-transform-normal-through-shear-clamp-opaque
+target 00000000
+end 00000000
+px 0 4 4 32
+74c173ff99935fffb07652ffb37351ff
+919c63ffac7a54ffb37351ffb37351ff
+a97f56ffb37351ffb37351ffb37351ff
+b37351ffb37351ffb37351ffb37351ff
+case linear-sampler-transform-normal-through-shear-clamp-alpha
+target 00000000
+end 00000000
+px 0 4 4 32
+7bc572fd9a965dfca9714cfaab6d4bfa
+95a161fca6784ffbab6d4bfaab6d4bfa
+a57d52fbab6d4bfaab6d4bfaab6d4bfa
+ab6d4bfaab6d4bfaab6d4bfaab6d4bfa
+case linear-sampler-transform-normal-through-shear-wrap-opaque
+target 00000000
+end 00000000
+px 0 4 4 32
+74c073ff99935fff515e68ff408075ff
+919c63ff616966ff3d7072ff4db77dff
+707364ff3a6070ff49b07dff62c57aff
+374f6dff46a07aff5cc27bff7bb76fff
+case linear-sampler-transform-normal-through-shear-wrap-alpha
+target 00000000
+end 00000000
+px 0 4 4 32
+7cc573fd9b975efc577557f4449464f5
+94a062fc657c58f5428760f450c275fb
+748259f740795bf34abc73fa69cc78fd
+3d6c56f148ae6ff863c977fc82bc6ffd
+case linear-sampler-transform-normal-through-shear-mirror-opaque
+target 00000000
+end 00000000
+px 0 4 4 32
+74c073ff99935fff9b915eff83ae6bff
+919c63ff9b915eff8aa567ff67c979ff
+9b915eff919c63ff6cc977ff52bb7cff
+99935eff74c073ff58be7bff439078ff
+case linear-sampler-transform-normal-through-shear-mirror-alpha
+target 00000000
+end 00000000
+px 0 4 4 32
+7cc573fd9b975efc9d955dfc88b26bfd
+94a062fc9d955dfc8fa966fc6fce78fe
+9d955dfc949f62fc76ce77fe56c476fb
+9b975efc7cc473fd5cc777fc46a16af7
+case linear-sampler-transform-long-ray-identity-clamp-opaque
+target 00000000
+end 00000000
+px 0 4 4 32
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+case linear-sampler-transform-long-ray-identity-clamp-alpha
+target 00000000
+end 00000000
+px 0 4 4 32
+371f46ec371f46ec371f46ec371f46ec
+371f46ec371f46ec371f46ec371f46ec
+371f46ec371f46ec371f46ec371f46ec
+371f46ec371f46ec371f46ec371f46ec
+case linear-sampler-transform-long-ray-identity-wrap-opaque
+target 00000000
+end 00000000
+px 0 4 4 32
+70455bff70455bff70455bff70455bff
+70455bff70455bff70455bff70455bff
+70455bff70455bff70455bff70455bff
+70455bff70455bff70455bff70455bff
+case linear-sampler-transform-long-ray-identity-wrap-alpha
+target 00000000
+end 00000000
+px 0 4 4 32
+714649f3714649f3714649f3714649f3
+714649f3714649f3714649f3714649f3
+714649f3714649f3714649f3714649f3
+714649f3714649f3714649f3714649f3
+case linear-sampler-transform-long-ray-identity-mirror-opaque
+target 00000000
+end 00000000
+px 0 4 4 32
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+case linear-sampler-transform-long-ray-identity-mirror-alpha
+target 00000000
+end 00000000
+px 0 4 4 32
+371f46ec371f46ec371f46ec371f46ec
+371f46ec371f46ec371f46ec371f46ec
+371f46ec371f46ec371f46ec371f46ec
+371f46ec371f46ec371f46ec371f46ec
+case linear-sampler-transform-long-ray-turn-clamp-opaque
+target 00000000
+end 00000000
+px 0 4 4 32
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+case linear-sampler-transform-long-ray-turn-clamp-alpha
+target 00000000
+end 00000000
+px 0 4 4 32
+371f46ec371f46ec371f46ec371f46ec
+371f46ec371f46ec371f46ec371f46ec
+371f46ec371f46ec371f46ec371f46ec
+371f46ec371f46ec371f46ec371f46ec
+case linear-sampler-transform-long-ray-turn-wrap-opaque
+target 00000000
+end 00000000
+px 0 4 4 32
+70455bff70455bff70455bff70455bff
+70455bff70455bff70455bff70455bff
+70455bff70455bff70455bff70455bff
+70455bff70455bff70455bff70455bff
+case linear-sampler-transform-long-ray-turn-wrap-alpha
+target 00000000
+end 00000000
+px 0 4 4 32
+714649f3714649f3714649f3714649f3
+714649f3714649f3714649f3714649f3
+714649f3714649f3714649f3714649f3
+714649f3714649f3714649f3714649f3
+case linear-sampler-transform-long-ray-turn-mirror-opaque
+target 00000000
+end 00000000
+px 0 4 4 32
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+case linear-sampler-transform-long-ray-turn-mirror-alpha
+target 00000000
+end 00000000
+px 0 4 4 32
+371f46ec371f46ec371f46ec371f46ec
+371f46ec371f46ec371f46ec371f46ec
+371f46ec371f46ec371f46ec371f46ec
+371f46ec371f46ec371f46ec371f46ec
+case linear-sampler-transform-long-ray-rotation-clamp-opaque
+target 00000000
+end 00000000
+px 0 4 4 32
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+case linear-sampler-transform-long-ray-rotation-clamp-alpha
+target 00000000
+end 00000000
+px 0 4 4 32
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+case linear-sampler-transform-long-ray-rotation-wrap-opaque
+target 00000000
+end 00000000
+px 0 4 4 32
+70455bff70455bff70455bff70455bff
+70455bff70455bff70455bff70455bff
+70455bff70455bff70455bff70455bff
+70455bff70455bff70455bff70455bff
+case linear-sampler-transform-long-ray-rotation-wrap-alpha
+target 00000000
+end 00000000
+px 0 4 4 32
+704549f3704549f3704549f3704549f3
+704549f3704549f3704549f3704549f3
+704549f3704549f3704549f3704549f3
+704549f3704549f3704549f3704549f3
+case linear-sampler-transform-long-ray-rotation-mirror-opaque
+target 00000000
+end 00000000
+px 0 4 4 32
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+case linear-sampler-transform-long-ray-rotation-mirror-alpha
+target 00000000
+end 00000000
+px 0 4 4 32
+371f46ec371f46ec371f46ec371f46ec
+371f46ec371f46ec371f46ec371f46ec
+371f46ec371f46ec371f46ec371f46ec
+371f46ec371f46ec371f46ec371f46ec
+case linear-sampler-transform-long-ray-shear-clamp-opaque
+target 00000000
+end 00000000
+px 0 4 4 32
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+case linear-sampler-transform-long-ray-shear-clamp-alpha
+target 00000000
+end 00000000
+px 0 4 4 32
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+case linear-sampler-transform-long-ray-shear-wrap-opaque
+target 00000000
+end 00000000
+px 0 4 4 32
+70455bff70455bff70455bff70455bff
+70455bff70455bff70455bff70455bff
+70455bff70455bff70455bff70455bff
+70455bff70455bff70455bff70455bff
+case linear-sampler-transform-long-ray-shear-wrap-alpha
+target 00000000
+end 00000000
+px 0 4 4 32
+704549f3704549f3704549f3704549f3
+704549f3704549f3704549f3704549f3
+704549f3704549f3704549f3704549f3
+704549f3704549f3704549f3704549f3
+case linear-sampler-transform-long-ray-shear-mirror-opaque
+target 00000000
+end 00000000
+px 0 4 4 32
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+case linear-sampler-transform-long-ray-shear-mirror-alpha
+target 00000000
+end 00000000
+px 0 4 4 32
+371f46ec371f46ec371f46ec371f46ec
+371f46ec371f46ec371f46ec371f46ec
+371f46ec371f46ec371f46ec371f46ec
+371f46ec371f46ec371f46ec371f46ec
+case linear-sampler-transform-long-through-identity-clamp-opaque
+target 00000000
+end 00000000
+px 0 4 4 32
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+case linear-sampler-transform-long-through-identity-clamp-alpha
+target 00000000
+end 00000000
+px 0 4 4 32
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+case linear-sampler-transform-long-through-identity-wrap-opaque
+target 00000000
+end 00000000
+px 0 4 4 32
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+case linear-sampler-transform-long-through-identity-wrap-alpha
+target 00000000
+end 00000000
+px 0 4 4 32
+371f46ec371f46ec371f46ec371f46ec
+371f46ec371f46ec371f46ec371f46ec
+371f46ec371f46ec371f46ec371f46ec
+371f46ec371f46ec371f46ec371f46ec
+case linear-sampler-transform-long-through-identity-mirror-opaque
+target 00000000
+end 00000000
+px 0 4 4 32
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+case linear-sampler-transform-long-through-identity-mirror-alpha
+target 00000000
+end 00000000
+px 0 4 4 32
+371f46ec371f46ec371f46ec371f46ec
+371f46ec371f46ec371f46ec371f46ec
+371f46ec371f46ec371f46ec371f46ec
+371f46ec371f46ec371f46ec371f46ec
+case linear-sampler-transform-long-through-turn-clamp-opaque
+target 00000000
+end 00000000
+px 0 4 4 32
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+case linear-sampler-transform-long-through-turn-clamp-alpha
+target 00000000
+end 00000000
+px 0 4 4 32
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+case linear-sampler-transform-long-through-turn-wrap-opaque
+target 00000000
+end 00000000
+px 0 4 4 32
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+case linear-sampler-transform-long-through-turn-wrap-alpha
+target 00000000
+end 00000000
+px 0 4 4 32
+371f46ec371f46ec371f46ec371f46ec
+371f46ec371f46ec371f46ec371f46ec
+371f46ec371f46ec371f46ec371f46ec
+371f46ec371f46ec371f46ec371f46ec
+case linear-sampler-transform-long-through-turn-mirror-opaque
+target 00000000
+end 00000000
+px 0 4 4 32
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+case linear-sampler-transform-long-through-turn-mirror-alpha
+target 00000000
+end 00000000
+px 0 4 4 32
+371f46ec371f46ec371f46ec371f46ec
+371f46ec371f46ec371f46ec371f46ec
+371f46ec371f46ec371f46ec371f46ec
+371f46ec371f46ec371f46ec371f46ec
+case linear-sampler-transform-long-through-rotation-clamp-opaque
+target 00000000
+end 00000000
+px 0 4 4 32
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+case linear-sampler-transform-long-through-rotation-clamp-alpha
+target 00000000
+end 00000000
+px 0 4 4 32
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+case linear-sampler-transform-long-through-rotation-wrap-opaque
+target 00000000
+end 00000000
+px 0 4 4 32
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+case linear-sampler-transform-long-through-rotation-wrap-alpha
+target 00000000
+end 00000000
+px 0 4 4 32
+371f46ec371f46ec371f46ec371f46ec
+371f46ec371f46ec371f46ec371f46ec
+371f46ec371f46ec371f46ec371f46ec
+371f46ec371f46ec371f46ec371f46ec
+case linear-sampler-transform-long-through-rotation-mirror-opaque
+target 00000000
+end 00000000
+px 0 4 4 32
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+case linear-sampler-transform-long-through-rotation-mirror-alpha
+target 00000000
+end 00000000
+px 0 4 4 32
+371f46ec371f46ec371f46ec371f46ec
+371f46ec371f46ec371f46ec371f46ec
+371f46ec371f46ec371f46ec371f46ec
+371f46ec371f46ec371f46ec371f46ec
+case linear-sampler-transform-long-through-shear-clamp-opaque
+target 00000000
+end 00000000
+px 0 4 4 32
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+case linear-sampler-transform-long-through-shear-clamp-alpha
+target 00000000
+end 00000000
+px 0 4 4 32
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+371e46ec371e46ec371e46ec371e46ec
+case linear-sampler-transform-long-through-shear-wrap-opaque
+target 00000000
+end 00000000
+px 0 4 4 32
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+case linear-sampler-transform-long-through-shear-wrap-alpha
+target 00000000
+end 00000000
+px 0 4 4 32
+371f46ec371f46ec371f46ec371f46ec
+371f46ec371f46ec371f46ec371f46ec
+371f46ec371f46ec371f46ec371f46ec
+371f46ec371f46ec371f46ec371f46ec
+case linear-sampler-transform-long-through-shear-mirror-opaque
+target 00000000
+end 00000000
+px 0 4 4 32
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+2d1765ff2d1765ff2d1765ff2d1765ff
+case linear-sampler-transform-long-through-shear-mirror-alpha
+target 00000000
+end 00000000
+px 0 4 4 32
+371f46ec371f46ec371f46ec371f46ec
+371f46ec371f46ec371f46ec371f46ec
+371f46ec371f46ec371f46ec371f46ec
+371f46ec371f46ec371f46ec371f46ec
 case radial-brush-solid-opacity-rounding
 target 00000000
 end 00000000

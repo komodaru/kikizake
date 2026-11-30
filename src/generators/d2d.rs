@@ -2725,6 +2725,29 @@ end");
             }
         }
     }
+    for (length, magnitude) in [("normal", 1.0_f32), ("long", f32::from_bits((127 + 65) << 23))] {
+        for (shape, sx, sy, ey) in [("ray", 0.5, 0.5, 0.5), ("through", -magnitude, -magnitude, magnitude)] {
+            for (transform, matrix) in [
+                ("identity", identity), ("turn", "0 1 -1 0 4 0"),
+                ("rotation", rotation), ("shear", shear),
+            ] {
+                for ext in ["clamp", "wrap", "mirror"] {
+                    for (name, clear, gamma, colors) in [
+                        ("opaque", "0 0 0 0", 22, "3 0 101 23 45 255 0.5 134 234 83 255 1 81 115 179 255"),
+                        ("alpha", "17 55 97 201", 10, "3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233"),
+                    ] {
+                        writeln!(s, "case linear-sampler-transform-{length}-{shape}-{transform}-{ext}-{name}
+d2target 4 4
+d2clear {clear}
+d2xform {matrix}
+d2grad -16 -16 16 16 lin {gamma} {ext} {sx} {sy} {magnitude} {ey} {colors}
+d2read
+end");
+                    }
+                }
+            }
+        }
+    }
     let opacity = 71.5f64 / 215.0;
     writeln!(s, "case radial-brush-solid-opacity-rounding
 d2target 1 1
