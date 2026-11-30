@@ -1717,6 +1717,20 @@ d2path 1 wind {b}
 d2combine 0 1 {op}
 end");
     }
+    for (name, figures) in [
+        ("overlap", "m 0 0 4 0 -1 4 z m 0 0 1 4 -4 0 z"),
+        ("translated", "m 0 1024 4 1024 -1 1028 z m 0 1024 1 1028 -4 1024 z"),
+        ("distinct-starts", "m 1 0 4 0 -1 3 z m -1 0 1 3 -4 0 z"),
+        ("distinct-starts-reflected", "m -1 0 -4 0 1 3 z m 1 0 -1 3 4 0 z"),
+        ("merge", concat!("m 235 210 217 200 222 224 z m 222 202 227 195 231 215 z ",
+            "m 241 201 225 224 223 193 214 191 z m 217 219 235 218 220 196 244 220 231 204 z")),
+    ] {
+        writeln!(s, "case tess-boundary-exchange-{name}
+d2path 0 wind {figures}
+d2tess 0
+d2area 0
+end");
+    }
     s
 }
 
