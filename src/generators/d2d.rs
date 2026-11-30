@@ -1742,6 +1742,33 @@ d2tess 0
 d2area 0
 end");
     }
+    for (name, op, a, b) in [
+        ("union-residual", "union", "m -356 -613 359 652 -4176 652 -4176 -613 z",
+            "m -168 -405 300 791 -4120 791 -4120 -405 -1910 0 z"),
+        ("union-zero", "union", "m -619 86 746 86 746 23 -619 -82 z",
+            "m -321 -605 563 -605 563 442 -321 -306 z"),
+        ("intersection-negative", "intersect", "m -1119 -231 376 29 376 -4217 -1119 -4217 0 -2037 z",
+            "m -352 -67 545 11 545 -4161 -352 -4161 z"),
+        ("intersection-positive", "intersect", "m -668 -4074 1217 -4074 1217 298 -668 -27 z",
+            "m 0 -1812 -756 -4070 926 -4070 926 631 -756 -355 z"),
+        ("intersection-zero", "intersect", "m -48 82 212 322 212 -4059 -48 -4059 0 -1874 z",
+            "m -326 26 428 258 428 -4047 -326 -4047 z"),
+    ] {
+        writeln!(s, "case outline-axis-{name}
+d2path 0 wind {a}
+d2path 1 wind {b}
+d2combine 0 1 {op}
+end");
+    }
+    for (name, mode, figures) in [
+        ("winding-residual", "wind", "m -800 -1302 88 215 -913 215 -913 -1302 z m 1078 -1830 -897 1409 -1019 1409 -1019 -1830 z"),
+        ("alternate-zero", "alt", "m -103 -30 119 118 119 -149 -103 -371 z m -2 36 31 80 31 -281 -2 -314 z"),
+    ] {
+        writeln!(s, "case outline-axis-{name}
+d2path 0 {mode} {figures}
+d2outline 0
+end");
+    }
     s
 }
 
