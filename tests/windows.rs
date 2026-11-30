@@ -3,6 +3,7 @@
 //! Windows' answers: golden/<suite>-<arch>/stdout.txt, recorded by the windows workflow
 //! (KIKIZAKE_GOLDEN=<dir> reads them from elsewhere), and golden/probes/: answers of masu's winref
 //! probes (github.com/a-kaibu/masu, tests/winref) that check the models independently. The architecture declarations in each case file select the required recordings.
+mod pairs;
 use std::path::PathBuf;
 use kikizake::{case, compare, generators, model};
 
