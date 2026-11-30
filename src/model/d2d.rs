@@ -2465,9 +2465,12 @@ impl D2d {
                 let Some(g) = g else { return Ok(true) };
                 if t[0] == "d2tess" {
                     let tol = if len > at { f(op, at)? } else { 0.25 };
-                    let ts = super::d2dtess::tessellate(&g, tol)?;
-                    let body: String = ts.iter().map(|t| format!(" T {} {} {} {} {} {}", hex(t[0].0), hex(t[0].1), hex(t[1].0), hex(t[1].1), hex(t[2].0), hex(t[2].1))).collect();
-                    out.push(format!("tess{body} hr 00000000"));
+                    if let Some(ts) = super::d2dtess::tessellate_sink(&g, tol)? {
+                        let body: String = ts.iter().map(|t| format!(" T {} {} {} {} {} {}", hex(t[0].0), hex(t[0].1), hex(t[1].0), hex(t[1].1), hex(t[2].0), hex(t[2].1))).collect();
+                        out.push(format!("tess{body} hr 00000000"));
+                    } else {
+                        out.push("tess hr 88990011".into());
+                    }
                     return Ok(true);
                 }
                 if t[0] == "d2widen" {
@@ -3787,7 +3790,7 @@ fn fixed_polys(tg: &Target, g: &Geom, frame: Frame, mode: CurveClip) -> Res<(boo
     Ok((wind, fixed_curves(tg, &figs, frame, mode)?))
 }
 
-fn curve_points(figs: &[Fig]) -> impl Iterator<Item = P> + Clone + '_ {
+pub(super) fn curve_points(figs: &[Fig]) -> impl Iterator<Item = P> + Clone + '_ {
     figs.iter().flat_map(|f| std::iter::once(f.start).chain(f.segs.iter().flat_map(|s| match *s {
         Seg::L(p) => vec![p],
         Seg::C(a, b, c) => vec![a, b, c],

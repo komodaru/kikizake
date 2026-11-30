@@ -8,7 +8,7 @@
 use std::cmp::Ordering;
 use std::collections::HashMap;
 
-use super::d2d::{bounds, flatten_in, shape, Geom, Seg, P};
+use super::d2d::{apply, bounds, curve_points, flatten_in, shape, Fig, Geom, Seg, P};
 use super::wide::W;
 use super::{Fail, Res};
 use crate::spec::{clause, hit, open};
@@ -373,12 +373,11 @@ pub(crate) fn workspace_point((x, y): (f64, f64)) -> Res<Pt> {
 }
 
 /// The figures snapped to the scanner's grid.
-fn workspace(g: &Geom, tol: f32, ext: f64, ws: &Workspace) -> Res<(bool, Vec<Vec<Pt>>)> {
-    let (wind, _, figs) = shape(g);
+fn workspace(figs: &[Fig], tol: f32, ext: f64, ws: &Workspace) -> Res<Vec<Vec<Pt>>> {
     let point = |p| ws.snap(p);
     let tol = ws.scale() * f64::from(tol).max(ext * 3e-12);
     let mut all = Vec::new();
-    for f in &figs {
+    for f in figs {
         let mut pts = vec![point(f.start)];
         for sg in &f.segs {
             match *sg {
@@ -393,29 +392,80 @@ fn workspace(g: &Geom, tol: f32, ext: f64, ws: &Workspace) -> Res<(bool, Vec<Vec
         }
         all.push(pts.into_iter().map(workspace_point).collect::<Res<Vec<_>>>()?);
     }
-    Ok((wind, all))
+    Ok(all)
+}
+
+fn nan_corner_radius(g: &Geom) -> bool {
+    match g {
+        Geom::RRect([.., rx, ry]) => rx.is_nan() || ry.is_nan(),
+        Geom::Xf(g, _) => nan_corner_radius(g),
+        Geom::Rect(_) | Geom::Ell(_) | Geom::Path { .. } => false,
+    }
+}
+
+fn axis_aligned(g: &Geom) -> bool {
+    match g {
+        Geom::Xf(source, m) => m[1] == 0.0 && m[2] == 0.0 && axis_aligned(source),
+        _ => true,
+    }
 }
 
 /// MEASURED (D2D.TESS, from the clean-room notes; golden d2d-32/-64: tess-*, parea-*, carea-*
 /// bit for bit): the triangles ID2D1Geometry::Tessellate gives its sink, in order, each as
 /// three points
 pub fn tessellate(g: &Geom, tol: f32) -> Res<Vec<[P; 3]>> {
-    let g = g.filled();
-    let b = bounds(&g, None)?;
-    if b[2] < b[0] || b[3] < b[1] {
-        return Ok(Vec::new());
+    tessellate_sink(g, tol)?.ok_or_else(bad)
+}
+
+/// The sink's triangles, or `None` for D2DERR_BAD_NUMBER.
+pub(super) fn tessellate_sink(g: &Geom, tol: f32) -> Res<Option<Vec<[P; 3]>>> {
+    // The number check includes hollow input figures. Only their winding and
+    // coordinates in the fill workspace are omitted.
+    let (wind, curved, mut figs) = shape(g);
+    let (mut nan, mut infinite) = curve_points(&figs).flat_map(|(x, y)| [x, y])
+        .fold((false, false), |(nan, infinite), v| (nan || v.is_nan(), infinite || v.is_infinite()));
+    let axis_aligned = axis_aligned(g);
+    if (nan || infinite) && curved && axis_aligned && let Geom::Xf(source, m) = g {
+        let [l, t, r, b] = bounds(source, None)?;
+        if [l, t, r, b].into_iter().all(f32::is_finite) {
+            // An axis-aligned curve is checked at its bounds, which can be
+            // infinite even when an interior control point scales to NaN.
+            let (x0, y0) = apply(m, l, t);
+            let (x1, y1) = apply(m, r, b);
+            let corners = [x0, y0, x1, y1];
+            nan = corners.into_iter().any(f32::is_nan);
+            infinite = corners.into_iter().any(f32::is_infinite);
+        }
+    }
+    if nan || nan_corner_radius(g) {
+        hit(clause::D2D_TESS);
+        return Ok(Some(Vec::new()));
+    }
+    if infinite {
+        hit(clause::D2D_TESS);
+        // An off-axis cubic with infinite points has indeterminate curve bounds.
+        return Ok((curved && !axis_aligned).then(Vec::new));
+    }
+    if let Some(path) = g.path_figures() {
+        let mut flags = path.iter();
+        figs.retain(|_| flags.next().is_some_and(|f| !f.hollow));
+    }
+    let b = bounds(g, None)?;
+    if b[2] < b[0] || b[3] < b[1] || b.iter().any(|v| v.is_nan()) {
+        return Ok(Some(Vec::new()));
     }
     if !b.iter().all(|v| v.is_finite()) {
-        return Err(bad());
+        hit(clause::D2D_TESS);
+        return Ok(None);
     }
     let ws = Workspace::new(b, 64.0);
     let c = |v: f32| f64::from(v.clamp(-524287.0, 524287.0));
     let ext = (c(b[2]) - c(b[0])).max(c(b[3]) - c(b[1]));
-    let (wind, figs) = workspace(&g, tol, ext, &ws)?;
+    let figs = workspace(&figs, tol, ext, &ws)?;
     let sc = scan(wind, &figs)?;
     hit(clause::D2D_TESS);
     if ws.centered { hit(clause::D2D_SIMP_SCALE); }
-    Ok(sc.tris.into_iter().map(|t| t.map(|p| ws.restore(p))).collect())
+    Ok(Some(sc.tris.into_iter().map(|t| t.map(|p| ws.restore(p))).collect()))
 }
 
 /// what the scanner's sweep gives: the tessellator's triangles in workspace units, and CArea's

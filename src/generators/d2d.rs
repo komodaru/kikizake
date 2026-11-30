@@ -1169,6 +1169,55 @@ end");
             fill(&format!("target-xf-{i}-{name}"), &format!("d2ell 0 3 3 2 2\nd2xform {m}"));
         }
     }
+    let mut tess_number = |name: &str, geometry: &str| {
+        writeln!(s, "case tess-number-{name}\n{geometry}\nd2tess 0\nend");
+    };
+    for (name, bad) in nonfinite {
+        for (shape, fields) in [
+            ("rect", &["0", "0", "4", "4"][..]),
+            ("ell", &["0", "0", "3", "5"][..]),
+            ("rrect", &["0", "0", "4", "4", "1", "1"][..]),
+        ] {
+            for i in 0..fields.len() {
+                let mut values = fields.to_vec();
+                values[i] = bad;
+                tess_number(&format!("{shape}-{name}-{i}"), &format!("d2{shape} 0 {}", values.join(" ")));
+            }
+        }
+        let good = "m 4 4 6 4 5 6 z";
+        let bad_path = format!("m 1 1 2 1 {bad} 2 1 2 z");
+        for (order, figures) in [
+            ("only", bad_path.clone()),
+            ("first", format!("{bad_path} {good}")),
+            ("last", format!("{good} {bad_path}")),
+            ("hollow", format!("h 1 1 2 1 {bad} 2 1 2 z {good}")),
+        ] {
+            tess_number(&format!("path-{name}-{order}"), &format!("d2path 0 alt {figures}"));
+        }
+        for i in 0..6 {
+            let mut matrix = ["1", "0", "0", "1", "0", "0"];
+            matrix[i] = bad;
+            let xf = format!("d2xf 0 0 {}", matrix.join(" "));
+            tess_number(&format!("xf-path-{name}-{i}"), &format!("d2path 0 alt {good}\n{xf}"));
+            tess_number(&format!("xf-ell-{name}-{i}"), &format!("d2ell 0 3 3 2 1\n{xf}"));
+        }
+    }
+    for (name, geometry) in [
+        ("ellipse-overflow", "d2ell 0 2e38 0 2e38 1"),
+        ("ellipse-scale-overflow", "d2ell 0 2 3 1 1\nd2xf 0 0 2e38 0 0 1 0 0"),
+        ("path-scale-overflow", "d2path 0 alt m 0 0 1 0 2 2 0 1 z\nd2xf 0 0 2e38 0 0 1 0 0"),
+        ("ellipse-shear-overflow", "d2ell 0 2e38 2e38 1e38 1e38\nd2xf 0 0 1 2 0 1 0 0"),
+        ("ellipse-zero-times-infinity", "d2ell 0 0 0 0 0\nd2xf 0 0 0x7f800000 0 0 1 0 0"),
+        ("ellipse-crosses-zero-under-infinite-scale", "d2ell 0 0 0 2 2\nd2xf 0 0 0x7f800000 0 0 1 0 0"),
+        ("ellipse-touches-zero-under-infinite-scale", "d2ell 0 1 0 1 2\nd2xf 0 0 0x7f800000 0 0 1 0 0"),
+        ("rrect-crosses-zero-under-infinite-scale", "d2rrect 0 -2 -1 2 3 1 1\nd2xf 0 0 0xff800000 0 0 1 0 0"),
+        ("rrect-touches-zero-under-infinite-scale", "d2rrect 0 -2 -1 0 3 1 1\nd2xf 0 0 0xff800000 0 0 1 0 0"),
+        ("path-identity-with-infinity", "d2path 0 alt m 0 0 2 0 0x7f800000 5 z\nd2xf 0 0 1 0 0 1 0 0"),
+        ("path-shear-with-infinity", "d2path 0 alt m 0 0 2 0 0x7f800000 5 z\nd2xf 0 0 1 1 0 1 0 0"),
+        ("path-nan-with-infinity", "d2path 0 alt m 4 4 0x7fc00000 2 0x7f800000 0 z"),
+    ] {
+        tess_number(name, geometry);
+    }
     for (suffix, dy) in [("", "0.5"), ("quarter-", "0.25"), ("three-quarters-", "0.75")] {
         for aa in ["aliased", "per"] {
             writeln!(s, "case curve-diagonal-precision-{suffix}{aa}

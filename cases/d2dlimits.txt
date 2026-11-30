@@ -2315,6 +2315,460 @@ d2xform 1 0 0 1 0 0
 d2fill 0 5 1 6 255 0 0 255
 d2read
 end
+case tess-number-rect-nan-0
+d2rect 0 0x7fc00000 0 4 4
+d2tess 0
+end
+case tess-number-rect-nan-1
+d2rect 0 0 0x7fc00000 4 4
+d2tess 0
+end
+case tess-number-rect-nan-2
+d2rect 0 0 0 0x7fc00000 4
+d2tess 0
+end
+case tess-number-rect-nan-3
+d2rect 0 0 0 4 0x7fc00000
+d2tess 0
+end
+case tess-number-ell-nan-0
+d2ell 0 0x7fc00000 0 3 5
+d2tess 0
+end
+case tess-number-ell-nan-1
+d2ell 0 0 0x7fc00000 3 5
+d2tess 0
+end
+case tess-number-ell-nan-2
+d2ell 0 0 0 0x7fc00000 5
+d2tess 0
+end
+case tess-number-ell-nan-3
+d2ell 0 0 0 3 0x7fc00000
+d2tess 0
+end
+case tess-number-rrect-nan-0
+d2rrect 0 0x7fc00000 0 4 4 1 1
+d2tess 0
+end
+case tess-number-rrect-nan-1
+d2rrect 0 0 0x7fc00000 4 4 1 1
+d2tess 0
+end
+case tess-number-rrect-nan-2
+d2rrect 0 0 0 0x7fc00000 4 1 1
+d2tess 0
+end
+case tess-number-rrect-nan-3
+d2rrect 0 0 0 4 0x7fc00000 1 1
+d2tess 0
+end
+case tess-number-rrect-nan-4
+d2rrect 0 0 0 4 4 0x7fc00000 1
+d2tess 0
+end
+case tess-number-rrect-nan-5
+d2rrect 0 0 0 4 4 1 0x7fc00000
+d2tess 0
+end
+case tess-number-path-nan-only
+d2path 0 alt m 1 1 2 1 0x7fc00000 2 1 2 z
+d2tess 0
+end
+case tess-number-path-nan-first
+d2path 0 alt m 1 1 2 1 0x7fc00000 2 1 2 z m 4 4 6 4 5 6 z
+d2tess 0
+end
+case tess-number-path-nan-last
+d2path 0 alt m 4 4 6 4 5 6 z m 1 1 2 1 0x7fc00000 2 1 2 z
+d2tess 0
+end
+case tess-number-path-nan-hollow
+d2path 0 alt h 1 1 2 1 0x7fc00000 2 1 2 z m 4 4 6 4 5 6 z
+d2tess 0
+end
+case tess-number-xf-path-nan-0
+d2path 0 alt m 4 4 6 4 5 6 z
+d2xf 0 0 0x7fc00000 0 0 1 0 0
+d2tess 0
+end
+case tess-number-xf-ell-nan-0
+d2ell 0 3 3 2 1
+d2xf 0 0 0x7fc00000 0 0 1 0 0
+d2tess 0
+end
+case tess-number-xf-path-nan-1
+d2path 0 alt m 4 4 6 4 5 6 z
+d2xf 0 0 1 0x7fc00000 0 1 0 0
+d2tess 0
+end
+case tess-number-xf-ell-nan-1
+d2ell 0 3 3 2 1
+d2xf 0 0 1 0x7fc00000 0 1 0 0
+d2tess 0
+end
+case tess-number-xf-path-nan-2
+d2path 0 alt m 4 4 6 4 5 6 z
+d2xf 0 0 1 0 0x7fc00000 1 0 0
+d2tess 0
+end
+case tess-number-xf-ell-nan-2
+d2ell 0 3 3 2 1
+d2xf 0 0 1 0 0x7fc00000 1 0 0
+d2tess 0
+end
+case tess-number-xf-path-nan-3
+d2path 0 alt m 4 4 6 4 5 6 z
+d2xf 0 0 1 0 0 0x7fc00000 0 0
+d2tess 0
+end
+case tess-number-xf-ell-nan-3
+d2ell 0 3 3 2 1
+d2xf 0 0 1 0 0 0x7fc00000 0 0
+d2tess 0
+end
+case tess-number-xf-path-nan-4
+d2path 0 alt m 4 4 6 4 5 6 z
+d2xf 0 0 1 0 0 1 0x7fc00000 0
+d2tess 0
+end
+case tess-number-xf-ell-nan-4
+d2ell 0 3 3 2 1
+d2xf 0 0 1 0 0 1 0x7fc00000 0
+d2tess 0
+end
+case tess-number-xf-path-nan-5
+d2path 0 alt m 4 4 6 4 5 6 z
+d2xf 0 0 1 0 0 1 0 0x7fc00000
+d2tess 0
+end
+case tess-number-xf-ell-nan-5
+d2ell 0 3 3 2 1
+d2xf 0 0 1 0 0 1 0 0x7fc00000
+d2tess 0
+end
+case tess-number-rect-inf-0
+d2rect 0 0x7f800000 0 4 4
+d2tess 0
+end
+case tess-number-rect-inf-1
+d2rect 0 0 0x7f800000 4 4
+d2tess 0
+end
+case tess-number-rect-inf-2
+d2rect 0 0 0 0x7f800000 4
+d2tess 0
+end
+case tess-number-rect-inf-3
+d2rect 0 0 0 4 0x7f800000
+d2tess 0
+end
+case tess-number-ell-inf-0
+d2ell 0 0x7f800000 0 3 5
+d2tess 0
+end
+case tess-number-ell-inf-1
+d2ell 0 0 0x7f800000 3 5
+d2tess 0
+end
+case tess-number-ell-inf-2
+d2ell 0 0 0 0x7f800000 5
+d2tess 0
+end
+case tess-number-ell-inf-3
+d2ell 0 0 0 3 0x7f800000
+d2tess 0
+end
+case tess-number-rrect-inf-0
+d2rrect 0 0x7f800000 0 4 4 1 1
+d2tess 0
+end
+case tess-number-rrect-inf-1
+d2rrect 0 0 0x7f800000 4 4 1 1
+d2tess 0
+end
+case tess-number-rrect-inf-2
+d2rrect 0 0 0 0x7f800000 4 1 1
+d2tess 0
+end
+case tess-number-rrect-inf-3
+d2rrect 0 0 0 4 0x7f800000 1 1
+d2tess 0
+end
+case tess-number-rrect-inf-4
+d2rrect 0 0 0 4 4 0x7f800000 1
+d2tess 0
+end
+case tess-number-rrect-inf-5
+d2rrect 0 0 0 4 4 1 0x7f800000
+d2tess 0
+end
+case tess-number-path-inf-only
+d2path 0 alt m 1 1 2 1 0x7f800000 2 1 2 z
+d2tess 0
+end
+case tess-number-path-inf-first
+d2path 0 alt m 1 1 2 1 0x7f800000 2 1 2 z m 4 4 6 4 5 6 z
+d2tess 0
+end
+case tess-number-path-inf-last
+d2path 0 alt m 4 4 6 4 5 6 z m 1 1 2 1 0x7f800000 2 1 2 z
+d2tess 0
+end
+case tess-number-path-inf-hollow
+d2path 0 alt h 1 1 2 1 0x7f800000 2 1 2 z m 4 4 6 4 5 6 z
+d2tess 0
+end
+case tess-number-xf-path-inf-0
+d2path 0 alt m 4 4 6 4 5 6 z
+d2xf 0 0 0x7f800000 0 0 1 0 0
+d2tess 0
+end
+case tess-number-xf-ell-inf-0
+d2ell 0 3 3 2 1
+d2xf 0 0 0x7f800000 0 0 1 0 0
+d2tess 0
+end
+case tess-number-xf-path-inf-1
+d2path 0 alt m 4 4 6 4 5 6 z
+d2xf 0 0 1 0x7f800000 0 1 0 0
+d2tess 0
+end
+case tess-number-xf-ell-inf-1
+d2ell 0 3 3 2 1
+d2xf 0 0 1 0x7f800000 0 1 0 0
+d2tess 0
+end
+case tess-number-xf-path-inf-2
+d2path 0 alt m 4 4 6 4 5 6 z
+d2xf 0 0 1 0 0x7f800000 1 0 0
+d2tess 0
+end
+case tess-number-xf-ell-inf-2
+d2ell 0 3 3 2 1
+d2xf 0 0 1 0 0x7f800000 1 0 0
+d2tess 0
+end
+case tess-number-xf-path-inf-3
+d2path 0 alt m 4 4 6 4 5 6 z
+d2xf 0 0 1 0 0 0x7f800000 0 0
+d2tess 0
+end
+case tess-number-xf-ell-inf-3
+d2ell 0 3 3 2 1
+d2xf 0 0 1 0 0 0x7f800000 0 0
+d2tess 0
+end
+case tess-number-xf-path-inf-4
+d2path 0 alt m 4 4 6 4 5 6 z
+d2xf 0 0 1 0 0 1 0x7f800000 0
+d2tess 0
+end
+case tess-number-xf-ell-inf-4
+d2ell 0 3 3 2 1
+d2xf 0 0 1 0 0 1 0x7f800000 0
+d2tess 0
+end
+case tess-number-xf-path-inf-5
+d2path 0 alt m 4 4 6 4 5 6 z
+d2xf 0 0 1 0 0 1 0 0x7f800000
+d2tess 0
+end
+case tess-number-xf-ell-inf-5
+d2ell 0 3 3 2 1
+d2xf 0 0 1 0 0 1 0 0x7f800000
+d2tess 0
+end
+case tess-number-rect-neg-inf-0
+d2rect 0 0xff800000 0 4 4
+d2tess 0
+end
+case tess-number-rect-neg-inf-1
+d2rect 0 0 0xff800000 4 4
+d2tess 0
+end
+case tess-number-rect-neg-inf-2
+d2rect 0 0 0 0xff800000 4
+d2tess 0
+end
+case tess-number-rect-neg-inf-3
+d2rect 0 0 0 4 0xff800000
+d2tess 0
+end
+case tess-number-ell-neg-inf-0
+d2ell 0 0xff800000 0 3 5
+d2tess 0
+end
+case tess-number-ell-neg-inf-1
+d2ell 0 0 0xff800000 3 5
+d2tess 0
+end
+case tess-number-ell-neg-inf-2
+d2ell 0 0 0 0xff800000 5
+d2tess 0
+end
+case tess-number-ell-neg-inf-3
+d2ell 0 0 0 3 0xff800000
+d2tess 0
+end
+case tess-number-rrect-neg-inf-0
+d2rrect 0 0xff800000 0 4 4 1 1
+d2tess 0
+end
+case tess-number-rrect-neg-inf-1
+d2rrect 0 0 0xff800000 4 4 1 1
+d2tess 0
+end
+case tess-number-rrect-neg-inf-2
+d2rrect 0 0 0 0xff800000 4 1 1
+d2tess 0
+end
+case tess-number-rrect-neg-inf-3
+d2rrect 0 0 0 4 0xff800000 1 1
+d2tess 0
+end
+case tess-number-rrect-neg-inf-4
+d2rrect 0 0 0 4 4 0xff800000 1
+d2tess 0
+end
+case tess-number-rrect-neg-inf-5
+d2rrect 0 0 0 4 4 1 0xff800000
+d2tess 0
+end
+case tess-number-path-neg-inf-only
+d2path 0 alt m 1 1 2 1 0xff800000 2 1 2 z
+d2tess 0
+end
+case tess-number-path-neg-inf-first
+d2path 0 alt m 1 1 2 1 0xff800000 2 1 2 z m 4 4 6 4 5 6 z
+d2tess 0
+end
+case tess-number-path-neg-inf-last
+d2path 0 alt m 4 4 6 4 5 6 z m 1 1 2 1 0xff800000 2 1 2 z
+d2tess 0
+end
+case tess-number-path-neg-inf-hollow
+d2path 0 alt h 1 1 2 1 0xff800000 2 1 2 z m 4 4 6 4 5 6 z
+d2tess 0
+end
+case tess-number-xf-path-neg-inf-0
+d2path 0 alt m 4 4 6 4 5 6 z
+d2xf 0 0 0xff800000 0 0 1 0 0
+d2tess 0
+end
+case tess-number-xf-ell-neg-inf-0
+d2ell 0 3 3 2 1
+d2xf 0 0 0xff800000 0 0 1 0 0
+d2tess 0
+end
+case tess-number-xf-path-neg-inf-1
+d2path 0 alt m 4 4 6 4 5 6 z
+d2xf 0 0 1 0xff800000 0 1 0 0
+d2tess 0
+end
+case tess-number-xf-ell-neg-inf-1
+d2ell 0 3 3 2 1
+d2xf 0 0 1 0xff800000 0 1 0 0
+d2tess 0
+end
+case tess-number-xf-path-neg-inf-2
+d2path 0 alt m 4 4 6 4 5 6 z
+d2xf 0 0 1 0 0xff800000 1 0 0
+d2tess 0
+end
+case tess-number-xf-ell-neg-inf-2
+d2ell 0 3 3 2 1
+d2xf 0 0 1 0 0xff800000 1 0 0
+d2tess 0
+end
+case tess-number-xf-path-neg-inf-3
+d2path 0 alt m 4 4 6 4 5 6 z
+d2xf 0 0 1 0 0 0xff800000 0 0
+d2tess 0
+end
+case tess-number-xf-ell-neg-inf-3
+d2ell 0 3 3 2 1
+d2xf 0 0 1 0 0 0xff800000 0 0
+d2tess 0
+end
+case tess-number-xf-path-neg-inf-4
+d2path 0 alt m 4 4 6 4 5 6 z
+d2xf 0 0 1 0 0 1 0xff800000 0
+d2tess 0
+end
+case tess-number-xf-ell-neg-inf-4
+d2ell 0 3 3 2 1
+d2xf 0 0 1 0 0 1 0xff800000 0
+d2tess 0
+end
+case tess-number-xf-path-neg-inf-5
+d2path 0 alt m 4 4 6 4 5 6 z
+d2xf 0 0 1 0 0 1 0 0xff800000
+d2tess 0
+end
+case tess-number-xf-ell-neg-inf-5
+d2ell 0 3 3 2 1
+d2xf 0 0 1 0 0 1 0 0xff800000
+d2tess 0
+end
+case tess-number-ellipse-overflow
+d2ell 0 2e38 0 2e38 1
+d2tess 0
+end
+case tess-number-ellipse-scale-overflow
+d2ell 0 2 3 1 1
+d2xf 0 0 2e38 0 0 1 0 0
+d2tess 0
+end
+case tess-number-path-scale-overflow
+d2path 0 alt m 0 0 1 0 2 2 0 1 z
+d2xf 0 0 2e38 0 0 1 0 0
+d2tess 0
+end
+case tess-number-ellipse-shear-overflow
+d2ell 0 2e38 2e38 1e38 1e38
+d2xf 0 0 1 2 0 1 0 0
+d2tess 0
+end
+case tess-number-ellipse-zero-times-infinity
+d2ell 0 0 0 0 0
+d2xf 0 0 0x7f800000 0 0 1 0 0
+d2tess 0
+end
+case tess-number-ellipse-crosses-zero-under-infinite-scale
+d2ell 0 0 0 2 2
+d2xf 0 0 0x7f800000 0 0 1 0 0
+d2tess 0
+end
+case tess-number-ellipse-touches-zero-under-infinite-scale
+d2ell 0 1 0 1 2
+d2xf 0 0 0x7f800000 0 0 1 0 0
+d2tess 0
+end
+case tess-number-rrect-crosses-zero-under-infinite-scale
+d2rrect 0 -2 -1 2 3 1 1
+d2xf 0 0 0xff800000 0 0 1 0 0
+d2tess 0
+end
+case tess-number-rrect-touches-zero-under-infinite-scale
+d2rrect 0 -2 -1 0 3 1 1
+d2xf 0 0 0xff800000 0 0 1 0 0
+d2tess 0
+end
+case tess-number-path-identity-with-infinity
+d2path 0 alt m 0 0 2 0 0x7f800000 5 z
+d2xf 0 0 1 0 0 1 0 0
+d2tess 0
+end
+case tess-number-path-shear-with-infinity
+d2path 0 alt m 0 0 2 0 0x7f800000 5 z
+d2xf 0 0 1 1 0 1 0 0
+d2tess 0
+end
+case tess-number-path-nan-with-infinity
+d2path 0 alt m 4 4 0x7fc00000 2 0x7f800000 0 z
+d2tess 0
+end
 case curve-diagonal-precision-aliased
 d2target 8 8
 d2aa aliased
