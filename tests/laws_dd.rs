@@ -173,15 +173,20 @@ proptest! {
         }
     }
 
-    /// The clipped RGB walk stays inside the target for both vertex orders, including
-    /// the Windows LONG limits at the public sixteenth-pixel vertex inputs.
+    /// The clipped RGB walk stays inside the target for both vertex orders. Sample
+    /// the full Windows LONG coordinate domain and supported target dimensions.
     #[test]
     fn clipped_rgb_walk_stays_in_target(
-        v in prop::array::uniform6(prop_oneof![12 => -640i32..=960, 1 => Just(i32::MIN), 1 => Just(i32::MAX)]),
+        v in prop::array::uniform6(prop_oneof![
+            12 => -640i32..=960,
+            3 => any::<i32>(),
+            1 => Just(i32::MIN),
+            1 => Just(i32::MAX),
+        ]),
         c in prop::array::uniform3(any::<u32>()),
         gouraud in any::<bool>(),
-        w in 1i64..=20,
-        h in 1i64..=20,
+        w in prop_oneof![4 => 1i64..=20, 1 => 21i64..=256],
+        h in prop_oneof![4 => 1i64..=20, 1 => 21i64..=256],
     ) {
         use kikizake::model::d3dim::{raster, Clip, Vert, Walker};
         let vert = |i: usize| Vert {
@@ -370,6 +375,33 @@ proptest! {
         prop_assert!(cross <= 1.0 + 1e-3 * (dx.abs() + dy.abs()) / 16.0, "{pa:?} {pb:?}: {:?} off by {cross} 16ths", e[0]);
         for k in 0..4 {
             prop_assert!(cs[0][k] >= ca[k].min(cb[k]) && cs[0][k] <= ca[k].max(cb[k]), "{pa:?} {pb:?} channel {k}");
+        }
+    }
+
+    /// The version 7 line clip accepts a LONG endpoint on either end of a segment
+    /// with an endpoint inside the guard band, and retains that endpoint's color.
+    #[test]
+    fn guard_cut_accepts_long_endpoints(
+        a in prop::array::uniform2(prop_oneof![4 => any::<i32>(), 1 => Just(i32::MIN), 1 => Just(i32::MAX)]),
+        b in prop::array::uniform2(-65_536i64..=65_520),
+        ca in any::<[u8; 4]>(),
+        cb in any::<[u8; 4]>(),
+    ) {
+        use kikizake::model::d3d7::guard_clip;
+        let a = ((i64::from(a[0]), i64::from(a[1])), ca);
+        let snap = |v: i64| if v < 0 { v + 1 } else { v };
+        let snapped = (snap(b[0]), snap(b[1]));
+        let b = ((b[0], b[1]), cb);
+        let band = -65_536..=65_520;
+        for (ends, inside) in [([a, b], 1), ([b, a], 0)] {
+            let (positions, colors) = guard_clip(ends)
+                .map_err(|err| TestCaseError::fail(format!("{ends:?}: {err:?}")))?
+                .ok_or_else(|| TestCaseError::fail(format!("{ends:?}: inside endpoint discarded")))?;
+            prop_assert_eq!(positions[inside], snapped);
+            prop_assert_eq!(colors[inside], cb);
+            for (x, y) in positions {
+                prop_assert!(band.contains(&x) && band.contains(&y), "{ends:?}: ({x}, {y})");
+            }
         }
     }
 
