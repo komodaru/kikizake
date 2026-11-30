@@ -1043,6 +1043,14 @@ fn cut_combine_part([a, b]: [usize; 2], lines: &[Line], parts: &[Option<(Part, b
     let keep = match subdivisions {
         1 => arc == 2 || matches!((arc, cut_arc), (0, 1) | (1, 0)),
         2 if arc == cut_arc => arc == 0 && whole.1,
+        4 if arc == cut_arc => {
+            // The folded terminal joins neighboring spans of the same arc.
+            let (earlier, later) = if whole.1 { (whole.0, clipped.0) } else { (clipped.0, whole.0) };
+            if whole.1 == clipped.1 || earlier.step.checked_add(1) != Some(later.step) {
+                return Err(bad());
+            }
+            matches!((arc, whole.1, whole.0.step), (0, true, 0) | (1 | 3, false, 2) | (2, true, 1))
+        }
         _ if arc == cut_arc => return Err(bad()),
         n if n % 2 == 0 => matches!((arc, cut_arc), (0, 3) | (1, 2)),
         _ => matches!((arc, cut_arc), (1, 0) | (2, 3)),
