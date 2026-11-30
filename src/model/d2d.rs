@@ -3803,9 +3803,14 @@ enum CurveClip {
     StrokeOrLayer,
 }
 
+enum RectangleClip {
+    Contours(Vec<Vec<(f64, f64)>>),
+    CancelFill,
+}
+
 /// A single rectangular contour can acquire a diagonal edge when the
 /// product of its far horizontal coordinate and its bottom overflows.
-fn wide_rectangle_polygons(points: &[(f64, f64)], target_width: usize, target_height: usize) -> Option<Vec<Vec<(f64, f64)>>> {
+fn wide_rectangle_clip(points: &[(f64, f64)], target_width: usize, target_height: usize) -> Option<RectangleClip> {
     let &[a, b, c, d] = points else { return None };
     let corners = [a, b, c, d].map(|(x, y)| (x as f32, y as f32));
     let [l, t, r, b] = corner_bounds(corners);
@@ -3817,11 +3822,11 @@ fn wide_rectangle_polygons(points: &[(f64, f64)], target_width: usize, target_he
         // endpoint can lose the near edge before the snap to the scan grid.
         let (l, t, r, b) = (l.max(-SCAN_GUARD), t.max(-SCAN_GUARD), r.min(SCAN_GUARD), b.min(SCAN_GUARD));
         if l >= r || t >= b {
-            return Some(Vec::new());
+            return Some(RectangleClip::Contours(Vec::new()));
         }
         // Preserve each rectangle's winding when combining contours.
         let rectangle = corners.map(|(x, y)| (f64::from(x.clamp(l, r)), f64::from(y.clamp(t, b))));
-        return Some(vec![rectangle.to_vec()]);
+        return Some(RectangleClip::Contours(vec![rectangle.to_vec()]));
     }
     let (far, near) = if l.abs() > r.abs() { (l, r) } else { (r, l) };
     // The diagonal can reach the target even if its vertical edge lies past the guard.
@@ -3841,8 +3846,11 @@ fn wide_rectangle_polygons(points: &[(f64, f64)], target_width: usize, target_he
         && (far * t).is_finite() && f64::from((near - b).abs()) <= 2.0 * (width + depth)
     {
         // The finite corner has to fit in the guard's last whole pixel.
-        if b.max(near) > guard - 1.0 {
-            return Some(Vec::new());
+        let last = guard - 1.0;
+        if b.max(near) > last {
+            let failed_edge = b > last && (far < 0.0 || near <= last);
+            return Some(if failed_edge { RectangleClip::CancelFill }
+                else { RectangleClip::Contours(Vec::new()) });
         }
         // Setup uses the line from the lower guard corner to the finite
         // bottom. The span then advances one fixed X unit for each Y unit.
@@ -3855,7 +3863,7 @@ fn wide_rectangle_polygons(points: &[(f64, f64)], target_width: usize, target_he
         if !downward {
             polygon.reverse();
         }
-        return Some(vec![polygon]);
+        return Some(RectangleClip::Contours(vec![polygon]));
     }
     // The larger measured range still uses the lower diagonal when a top
     // above the target has a finite product.
@@ -3896,7 +3904,7 @@ fn wide_rectangle_polygons(points: &[(f64, f64)], target_width: usize, target_he
             polygon.reverse();
         }
     }
-    Some(polygons)
+    Some(RectangleClip::Contours(polygons))
 }
 
 /// MEASURED (D2D.FILL.FIXED, D2D.FILL.AACURVE): a geometry through the transform as closed
@@ -3919,8 +3927,14 @@ fn fixed_polys(tg: &Target, g: &Geom, frame: Frame, mode: CurveClip) -> Res<(boo
             hit(clause::D2D_FILL_HUGE);
             let mut clipped = Vec::new();
             for (p, figure) in ps.iter().zip(&figs) {
-                if mode == CurveClip::GeometryFill && let Some(polygons) = wide_rectangle_polygons(p, tg.w, tg.h) {
-                    clipped.extend(polygons);
+                if mode == CurveClip::GeometryFill && let Some(rectangle) = wide_rectangle_clip(p, tg.w, tg.h) {
+                    match rectangle {
+                        RectangleClip::Contours(polygons) => clipped.extend(polygons),
+                        RectangleClip::CancelFill => {
+                            clipped.clear();
+                            break;
+                        }
+                    }
                     continue;
                 }
                 if let Some(guarded) = clip_scan_guard(p) {

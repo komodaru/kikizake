@@ -1676,6 +1676,38 @@ d2path 0 alt m 6.49048248777207e+32 0 524286.03125 0 524286.03125 524287.03125 6
 d2fillg 0 191 71 39 255
 d2read
 end");
+    writeln!(s, "case fill-wide-rect-projected-compound-positive-cancel-aliased
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2path 0 alt m 6.49048248777207e+32 0 524285.03125 0 524285.03125 524287.03125 6.49048248777207e+32 524287.03125 z m 1 1 6 1 6 6 1 6 z
+d2fillg 0 191 71 39 255
+d2read
+end");
+    writeln!(s, "case fill-wide-rect-projected-compound-positive-cancel-per
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2path 0 alt m 6.49048248777207e+32 0 524285.03125 0 524285.03125 524287.03125 6.49048248777207e+32 524287.03125 z m 1 1 6 1 6 6 1 6 z
+d2fillg 0 191 71 39 255
+d2read
+end");
+    writeln!(s, "case fill-wide-rect-projected-compound-positive-keep-aliased
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2path 0 alt m 6.49048248777207e+32 0 524287.03125 0 524287.03125 524287.03125 6.49048248777207e+32 524287.03125 z m 1 1 6 1 6 6 1 6 z
+d2fillg 0 191 71 39 255
+d2read
+end");
+    writeln!(s, "case fill-wide-rect-projected-compound-positive-keep-per
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2path 0 alt m 6.49048248777207e+32 0 524287.03125 0 524287.03125 524287.03125 6.49048248777207e+32 524287.03125 z m 1 1 6 1 6 6 1 6 z
+d2fillg 0 191 71 39 255
+d2read
+end");
     writeln!(s, "case combine-open-centered-mixed-axes
 d2ell 0 0 0 3 5
 d2xf 1 0 8796093022208 -4398046511104 4398046511104 -2199023255552.0 0 0
