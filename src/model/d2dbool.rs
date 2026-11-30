@@ -200,7 +200,8 @@ fn set_hollow_tips(tips: &mut HashMap<HollowEnd, HollowTip>, first: (HollowEnd, 
 /// Pair hollow tails and heads separately from left to right at each vertex.
 /// Only an odd tail and an odd head can continue between the two groups.
 fn hollow_figures(edges: &[HollowEdge], curves: &[[[f64; 2]; 4]], steps: &[usize], projection: Option<SharedProjection>,
-                  restore: impl Fn((f64, f64)) -> (f64, f64)) -> Res<Vec<(Q, Fig)>> {
+                  check_groups: bool, restore: impl Fn((f64, f64)) -> (f64, f64)) -> Res<Vec<(Q, Fig)>> {
+    let reversed_ties = check_groups && projection.is_some_and(|p| p.reversed_ties);
     let mut junctions = HashMap::<Q, (Vec<usize>, Vec<usize>)>::new();
     for (i, edge) in edges.iter().enumerate() {
         junctions.entry(edge.vertices[0]).or_default().0.push(i);
@@ -282,6 +283,7 @@ fn hollow_figures(edges: &[HollowEdge], curves: &[[[f64; 2]; 4]], steps: &[usize
         let mut segs = Vec::new();
         let mut at = first;
         let mut pending: Option<(Part, bool, (f32, f32), u8)> = None;
+        let mut previous_shared: Option<(Part, bool)> = None;
         let out = |point| {
             let (x, y) = restore(point);
             (output_coordinate(x), output_coordinate(y))
@@ -300,6 +302,17 @@ fn hollow_figures(edges: &[HollowEdge], curves: &[[[f64; 2]; 4]], steps: &[usize
             let p = point(end)?;
             let edge = edges.get(at.edge).ok_or_else(bad)?;
             let part = edge.part.map(|(part, forward)| (part, at.tail == forward));
+            if reversed_ties {
+                // The tied steps have an observed run order. The remaining
+                // ambiguity is which adjacent fragments the sink groups.
+                let shared = part.filter(|_| edge.shared_curve);
+                if let (Some((a, rev)), Some((b, dir))) = (previous_shared, shared)
+                    && rev == dir && a.then(b, rev).is_some()
+                {
+                    return Err(bad());
+                }
+                previous_shared = shared;
+            }
             let previous = pending.take();
             let joined = match (previous, part) {
                 (Some((first, rev, _, remaining)), Some((next, dir))) if edge.shared_curve && rev == dir =>
@@ -596,9 +609,6 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Opt
         }
     }
     let shared_projection = shared_projection(gs, &lines);
-    if emit_hollow && matches!(op, Op::Union | Op::Intersect) && shared_projection.is_some_and(|p| p.reversed_ties) {
-        return Err(bad());
-    }
     // (D2D.AREA.SHIFT: the points' common power of two taken out, every product and quotient
     // the same scaled by it, the answers scaled back exactly)
     let k = lines.iter().flat_map(|l| [l.s.0, l.s.1, l.e.0, l.e.1]).filter(|v| *v != 0).map(I::trailing_zeros).min().unwrap_or(0);
@@ -954,7 +964,8 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Opt
         c.rotate_left(s);
         cycles.push(c);
     }
-    let mut figs: Vec<_> = hollow_figures(&hollow_edges, &curves, &curve_steps, shared_projection, restore)?.into_iter()
+    let check_groups = matches!(op, Op::Union | Op::Intersect);
+    let mut figs: Vec<_> = hollow_figures(&hollow_edges, &curves, &curve_steps, shared_projection, check_groups, restore)?.into_iter()
         .map(|(key, fig)| (key, None, (true, fig))).collect();
     figs.extend(hollow_points.into_iter().map(|(key, fig)| (key, None, (true, fig))));
     for c in cycles {

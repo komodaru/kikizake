@@ -623,6 +623,126 @@ d2ell 0 13 13 24 7
 d2xf 1 0 1 1.01 0 0 13.0078125 2.25
 d2combine 1 1 intersect 0.03125
 end
+case outline-tied-projection-ellipse-x-negative-union
+d2ell 0 0.25 -0.5 2.75 3
+d2xf 1 0 -0.5 1.5e-7 0 0 2.5 2.25
+d2combine 1 1 union 1
+end
+case outline-tied-projection-ellipse-x-negative-intersect
+d2ell 0 0.25 -0.5 2.75 3
+d2xf 1 0 -0.5 1.5e-7 0 0 2.5 2.25
+d2combine 1 1 intersect 1
+end
+case outline-tied-projection-ellipse-x-positive-union
+d2ell 0 0.25 -0.5 2.75 3
+d2xf 1 0 0.5 -1.5e-7 0 0 2.5 2.25
+d2combine 1 1 union 8
+end
+case outline-tied-projection-ellipse-x-positive-intersect
+d2ell 0 0.25 -0.5 2.75 3
+d2xf 1 0 0.5 -1.5e-7 0 0 2.5 2.25
+d2combine 1 1 intersect 8
+end
+case outline-tied-projection-ellipse-y-negative-union
+d2ell 0 -0.5 0.25 3 2.75
+d2xf 1 0 0 0 -0.5 1.5e-7 2.5 2.25
+d2combine 1 1 union 1
+end
+case outline-tied-projection-ellipse-y-negative-intersect
+d2ell 0 -0.5 0.25 3 2.75
+d2xf 1 0 0 0 -0.5 1.5e-7 2.5 2.25
+d2combine 1 1 intersect 1
+end
+case outline-tied-projection-ellipse-y-positive-union
+d2ell 0 -0.5 0.25 3 2.75
+d2xf 1 0 0 0 0.5 -1.5e-7 2.5 2.25
+d2combine 1 1 union 8
+end
+case outline-tied-projection-ellipse-y-positive-intersect
+d2ell 0 -0.5 0.25 3 2.75
+d2xf 1 0 0 0 0.5 -1.5e-7 2.5 2.25
+d2combine 1 1 intersect 8
+end
+case outline-tied-projection-rounded-x-negative-union
+d2rrect 0 -2 -3 2.75 5 1 1.75
+d2xf 1 0 -0.5 1.5e-7 0 0 2.5 2.25
+d2combine 1 1 union 0.25
+end
+case outline-tied-projection-rounded-x-negative-intersect
+d2rrect 0 -2 -3 2.75 5 1 1.75
+d2xf 1 0 -0.5 1.5e-7 0 0 2.5 2.25
+d2combine 1 1 intersect 0.25
+end
+case outline-tied-projection-rounded-x-positive-union
+d2rrect 0 -2 -3 2.75 5 1 1.75
+d2xf 1 0 0.5 -6e-7 0 0 2.5 2.25
+d2combine 1 1 union 8
+end
+case outline-tied-projection-rounded-x-positive-intersect
+d2rrect 0 -2 -3 2.75 5 1 1.75
+d2xf 1 0 0.5 -6e-7 0 0 2.5 2.25
+d2combine 1 1 intersect 8
+end
+case outline-tied-projection-rounded-y-negative-union
+d2rrect 0 -3 -2 5 2.75 1.75 1
+d2xf 1 0 0 0 -0.5 1.5e-7 2.5 2.25
+d2combine 1 1 union 0.25
+end
+case outline-tied-projection-rounded-y-negative-intersect
+d2rrect 0 -3 -2 5 2.75 1.75 1
+d2xf 1 0 0 0 -0.5 1.5e-7 2.5 2.25
+d2combine 1 1 intersect 0.25
+end
+case outline-tied-projection-rounded-y-positive-union
+d2rrect 0 -3 -2 5 2.75 1.75 1
+d2xf 1 0 0 0 0.5 -6e-7 2.5 2.25
+d2combine 1 1 union 8
+end
+case outline-tied-projection-rounded-y-positive-intersect
+d2rrect 0 -3 -2 5 2.75 1.75 1
+d2xf 1 0 0 0 0.5 -6e-7 2.5 2.25
+d2combine 1 1 intersect 8
+end
+case outline-tied-projection-small-radius-x-negative-union
+d2rrect 0 -2 -3 2.75 5 0.125 1.75
+d2xf 1 0 -0.5 1.5e-7 0 0 2.5 2.25
+d2combine 1 1 union 0.25
+end
+case outline-tied-projection-small-radius-x-negative-intersect
+d2rrect 0 -2 -3 2.75 5 0.125 1.75
+d2xf 1 0 -0.5 1.5e-7 0 0 2.5 2.25
+d2combine 1 1 intersect 0.25
+end
+case outline-tied-projection-small-radius-x-positive-union
+d2rrect 0 -2 -3 2.75 5 0.125 1.75
+d2xf 1 0 0.5 -5e-6 0 0 2.5 2.25
+d2combine 1 1 union 8
+end
+case outline-tied-projection-small-radius-x-positive-intersect
+d2rrect 0 -2 -3 2.75 5 0.125 1.75
+d2xf 1 0 0.5 -5e-6 0 0 2.5 2.25
+d2combine 1 1 intersect 8
+end
+case outline-tied-projection-small-radius-y-negative-union
+d2rrect 0 -3 -2 5 2.75 1.75 0.125
+d2xf 1 0 0 0 -0.5 1.5e-7 2.5 2.25
+d2combine 1 1 union 0.25
+end
+case outline-tied-projection-small-radius-y-negative-intersect
+d2rrect 0 -3 -2 5 2.75 1.75 0.125
+d2xf 1 0 0 0 -0.5 1.5e-7 2.5 2.25
+d2combine 1 1 intersect 0.25
+end
+case outline-tied-projection-small-radius-y-positive-union
+d2rrect 0 -3 -2 5 2.75 1.75 0.125
+d2xf 1 0 0 0 0.5 -5e-6 2.5 2.25
+d2combine 1 1 union 8
+end
+case outline-tied-projection-small-radius-y-positive-intersect
+d2rrect 0 -3 -2 5 2.75 1.75 0.125
+d2xf 1 0 0 0 0.5 -5e-6 2.5 2.25
+d2combine 1 1 intersect 8
+end
 case nonfinite-fill-rect-0-nan-aliased
 d2target 6 6
 d2aa aliased
