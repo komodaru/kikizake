@@ -9054,6 +9054,1072 @@ d2xform 0 2 -4 0 0 0
 d2grad -16 -16 16 16 lin 22 mirror 170141180000000000000000000000000000000 -170141180000000000000000000000000000000 170141180000000000000000000000000000000 170141180000000000000000000000000000000 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
 d2read
 end
+case gradient-nonfinite-dest-nan-left-lin-aliased-identity
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2grad NaN -1 4 4 lin 22 wrap 0 0 4 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-nan-left-lin-aliased-turn
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 0 1 -1 0 4 0
+d2grad NaN -1 4 4 lin 22 wrap 0 0 4 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-nan-left-lin-per-identity
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0 0 1 0 0
+d2grad NaN -1 4 4 lin 22 wrap 0 0 4 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-nan-left-lin-per-turn
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 0 1 -1 0 4 0
+d2grad NaN -1 4 4 lin 22 wrap 0 0 4 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-nan-left-rad-aliased-identity
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2grad NaN -1 4 4 rad 22 wrap 2 2 0.5 0 3 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-nan-left-rad-aliased-turn
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 0 1 -1 0 4 0
+d2grad NaN -1 4 4 rad 22 wrap 2 2 0.5 0 3 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-nan-left-rad-per-identity
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0 0 1 0 0
+d2grad NaN -1 4 4 rad 22 wrap 2 2 0.5 0 3 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-nan-left-rad-per-turn
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 0 1 -1 0 4 0
+d2grad NaN -1 4 4 rad 22 wrap 2 2 0.5 0 3 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-nan-top-lin-aliased-identity
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2grad -1 NaN 4 4 lin 22 wrap 0 0 4 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-nan-top-lin-aliased-turn
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 0 1 -1 0 4 0
+d2grad -1 NaN 4 4 lin 22 wrap 0 0 4 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-nan-top-lin-per-identity
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0 0 1 0 0
+d2grad -1 NaN 4 4 lin 22 wrap 0 0 4 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-nan-top-lin-per-turn
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 0 1 -1 0 4 0
+d2grad -1 NaN 4 4 lin 22 wrap 0 0 4 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-nan-top-rad-aliased-identity
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2grad -1 NaN 4 4 rad 22 wrap 2 2 0.5 0 3 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-nan-top-rad-aliased-turn
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 0 1 -1 0 4 0
+d2grad -1 NaN 4 4 rad 22 wrap 2 2 0.5 0 3 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-nan-top-rad-per-identity
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0 0 1 0 0
+d2grad -1 NaN 4 4 rad 22 wrap 2 2 0.5 0 3 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-nan-top-rad-per-turn
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 0 1 -1 0 4 0
+d2grad -1 NaN 4 4 rad 22 wrap 2 2 0.5 0 3 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-nan-right-lin-aliased-identity
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2grad -1 -1 NaN 4 lin 22 wrap 0 0 4 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-nan-right-lin-aliased-turn
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 0 1 -1 0 4 0
+d2grad -1 -1 NaN 4 lin 22 wrap 0 0 4 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-nan-right-lin-per-identity
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0 0 1 0 0
+d2grad -1 -1 NaN 4 lin 22 wrap 0 0 4 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-nan-right-lin-per-turn
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 0 1 -1 0 4 0
+d2grad -1 -1 NaN 4 lin 22 wrap 0 0 4 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-nan-right-rad-aliased-identity
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2grad -1 -1 NaN 4 rad 22 wrap 2 2 0.5 0 3 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-nan-right-rad-aliased-turn
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 0 1 -1 0 4 0
+d2grad -1 -1 NaN 4 rad 22 wrap 2 2 0.5 0 3 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-nan-right-rad-per-identity
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0 0 1 0 0
+d2grad -1 -1 NaN 4 rad 22 wrap 2 2 0.5 0 3 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-nan-right-rad-per-turn
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 0 1 -1 0 4 0
+d2grad -1 -1 NaN 4 rad 22 wrap 2 2 0.5 0 3 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-nan-bottom-lin-aliased-identity
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2grad -1 -1 4 NaN lin 22 wrap 0 0 4 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-nan-bottom-lin-aliased-turn
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 0 1 -1 0 4 0
+d2grad -1 -1 4 NaN lin 22 wrap 0 0 4 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-nan-bottom-lin-per-identity
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0 0 1 0 0
+d2grad -1 -1 4 NaN lin 22 wrap 0 0 4 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-nan-bottom-lin-per-turn
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 0 1 -1 0 4 0
+d2grad -1 -1 4 NaN lin 22 wrap 0 0 4 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-nan-bottom-rad-aliased-identity
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2grad -1 -1 4 NaN rad 22 wrap 2 2 0.5 0 3 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-nan-bottom-rad-aliased-turn
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 0 1 -1 0 4 0
+d2grad -1 -1 4 NaN rad 22 wrap 2 2 0.5 0 3 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-nan-bottom-rad-per-identity
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0 0 1 0 0
+d2grad -1 -1 4 NaN rad 22 wrap 2 2 0.5 0 3 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-nan-bottom-rad-per-turn
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 0 1 -1 0 4 0
+d2grad -1 -1 4 NaN rad 22 wrap 2 2 0.5 0 3 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-positive-inf-left-lin-aliased-identity
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2grad inf -1 4 4 lin 22 wrap 0 0 4 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-positive-inf-left-lin-aliased-turn
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 0 1 -1 0 4 0
+d2grad inf -1 4 4 lin 22 wrap 0 0 4 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-positive-inf-left-lin-per-identity
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0 0 1 0 0
+d2grad inf -1 4 4 lin 22 wrap 0 0 4 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-positive-inf-left-lin-per-turn
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 0 1 -1 0 4 0
+d2grad inf -1 4 4 lin 22 wrap 0 0 4 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-positive-inf-left-rad-aliased-identity
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2grad inf -1 4 4 rad 22 wrap 2 2 0.5 0 3 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-positive-inf-left-rad-aliased-turn
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 0 1 -1 0 4 0
+d2grad inf -1 4 4 rad 22 wrap 2 2 0.5 0 3 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-positive-inf-left-rad-per-identity
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0 0 1 0 0
+d2grad inf -1 4 4 rad 22 wrap 2 2 0.5 0 3 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-positive-inf-left-rad-per-turn
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 0 1 -1 0 4 0
+d2grad inf -1 4 4 rad 22 wrap 2 2 0.5 0 3 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-positive-inf-top-lin-aliased-identity
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2grad -1 inf 4 4 lin 22 wrap 0 0 4 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-positive-inf-top-lin-aliased-turn
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 0 1 -1 0 4 0
+d2grad -1 inf 4 4 lin 22 wrap 0 0 4 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-positive-inf-top-lin-per-identity
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0 0 1 0 0
+d2grad -1 inf 4 4 lin 22 wrap 0 0 4 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-positive-inf-top-lin-per-turn
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 0 1 -1 0 4 0
+d2grad -1 inf 4 4 lin 22 wrap 0 0 4 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-positive-inf-top-rad-aliased-identity
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2grad -1 inf 4 4 rad 22 wrap 2 2 0.5 0 3 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-positive-inf-top-rad-aliased-turn
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 0 1 -1 0 4 0
+d2grad -1 inf 4 4 rad 22 wrap 2 2 0.5 0 3 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-positive-inf-top-rad-per-identity
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0 0 1 0 0
+d2grad -1 inf 4 4 rad 22 wrap 2 2 0.5 0 3 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-positive-inf-top-rad-per-turn
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 0 1 -1 0 4 0
+d2grad -1 inf 4 4 rad 22 wrap 2 2 0.5 0 3 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-positive-inf-right-lin-aliased-identity
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2grad -1 -1 inf 4 lin 22 wrap 0 0 4 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-positive-inf-right-lin-aliased-turn
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 0 1 -1 0 4 0
+d2grad -1 -1 inf 4 lin 22 wrap 0 0 4 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-positive-inf-right-lin-per-identity
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0 0 1 0 0
+d2grad -1 -1 inf 4 lin 22 wrap 0 0 4 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-positive-inf-right-lin-per-turn
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 0 1 -1 0 4 0
+d2grad -1 -1 inf 4 lin 22 wrap 0 0 4 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-positive-inf-right-rad-aliased-identity
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2grad -1 -1 inf 4 rad 22 wrap 2 2 0.5 0 3 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-positive-inf-right-rad-aliased-turn
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 0 1 -1 0 4 0
+d2grad -1 -1 inf 4 rad 22 wrap 2 2 0.5 0 3 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-positive-inf-right-rad-per-identity
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0 0 1 0 0
+d2grad -1 -1 inf 4 rad 22 wrap 2 2 0.5 0 3 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-positive-inf-right-rad-per-turn
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 0 1 -1 0 4 0
+d2grad -1 -1 inf 4 rad 22 wrap 2 2 0.5 0 3 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-positive-inf-bottom-lin-aliased-identity
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2grad -1 -1 4 inf lin 22 wrap 0 0 4 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-positive-inf-bottom-lin-aliased-turn
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 0 1 -1 0 4 0
+d2grad -1 -1 4 inf lin 22 wrap 0 0 4 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-positive-inf-bottom-lin-per-identity
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0 0 1 0 0
+d2grad -1 -1 4 inf lin 22 wrap 0 0 4 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-positive-inf-bottom-lin-per-turn
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 0 1 -1 0 4 0
+d2grad -1 -1 4 inf lin 22 wrap 0 0 4 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-positive-inf-bottom-rad-aliased-identity
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2grad -1 -1 4 inf rad 22 wrap 2 2 0.5 0 3 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-positive-inf-bottom-rad-aliased-turn
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 0 1 -1 0 4 0
+d2grad -1 -1 4 inf rad 22 wrap 2 2 0.5 0 3 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-positive-inf-bottom-rad-per-identity
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0 0 1 0 0
+d2grad -1 -1 4 inf rad 22 wrap 2 2 0.5 0 3 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-positive-inf-bottom-rad-per-turn
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 0 1 -1 0 4 0
+d2grad -1 -1 4 inf rad 22 wrap 2 2 0.5 0 3 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-negative-inf-left-lin-aliased-identity
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2grad -inf -1 4 4 lin 22 wrap 0 0 4 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-negative-inf-left-lin-aliased-turn
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 0 1 -1 0 4 0
+d2grad -inf -1 4 4 lin 22 wrap 0 0 4 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-negative-inf-left-lin-per-identity
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0 0 1 0 0
+d2grad -inf -1 4 4 lin 22 wrap 0 0 4 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-negative-inf-left-lin-per-turn
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 0 1 -1 0 4 0
+d2grad -inf -1 4 4 lin 22 wrap 0 0 4 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-negative-inf-left-rad-aliased-identity
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2grad -inf -1 4 4 rad 22 wrap 2 2 0.5 0 3 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-negative-inf-left-rad-aliased-turn
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 0 1 -1 0 4 0
+d2grad -inf -1 4 4 rad 22 wrap 2 2 0.5 0 3 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-negative-inf-left-rad-per-identity
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0 0 1 0 0
+d2grad -inf -1 4 4 rad 22 wrap 2 2 0.5 0 3 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-negative-inf-left-rad-per-turn
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 0 1 -1 0 4 0
+d2grad -inf -1 4 4 rad 22 wrap 2 2 0.5 0 3 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-negative-inf-top-lin-aliased-identity
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2grad -1 -inf 4 4 lin 22 wrap 0 0 4 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-negative-inf-top-lin-aliased-turn
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 0 1 -1 0 4 0
+d2grad -1 -inf 4 4 lin 22 wrap 0 0 4 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-negative-inf-top-lin-per-identity
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0 0 1 0 0
+d2grad -1 -inf 4 4 lin 22 wrap 0 0 4 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-negative-inf-top-lin-per-turn
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 0 1 -1 0 4 0
+d2grad -1 -inf 4 4 lin 22 wrap 0 0 4 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-negative-inf-top-rad-aliased-identity
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2grad -1 -inf 4 4 rad 22 wrap 2 2 0.5 0 3 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-negative-inf-top-rad-aliased-turn
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 0 1 -1 0 4 0
+d2grad -1 -inf 4 4 rad 22 wrap 2 2 0.5 0 3 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-negative-inf-top-rad-per-identity
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0 0 1 0 0
+d2grad -1 -inf 4 4 rad 22 wrap 2 2 0.5 0 3 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-negative-inf-top-rad-per-turn
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 0 1 -1 0 4 0
+d2grad -1 -inf 4 4 rad 22 wrap 2 2 0.5 0 3 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-negative-inf-right-lin-aliased-identity
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2grad -1 -1 -inf 4 lin 22 wrap 0 0 4 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-negative-inf-right-lin-aliased-turn
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 0 1 -1 0 4 0
+d2grad -1 -1 -inf 4 lin 22 wrap 0 0 4 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-negative-inf-right-lin-per-identity
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0 0 1 0 0
+d2grad -1 -1 -inf 4 lin 22 wrap 0 0 4 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-negative-inf-right-lin-per-turn
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 0 1 -1 0 4 0
+d2grad -1 -1 -inf 4 lin 22 wrap 0 0 4 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-negative-inf-right-rad-aliased-identity
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2grad -1 -1 -inf 4 rad 22 wrap 2 2 0.5 0 3 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-negative-inf-right-rad-aliased-turn
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 0 1 -1 0 4 0
+d2grad -1 -1 -inf 4 rad 22 wrap 2 2 0.5 0 3 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-negative-inf-right-rad-per-identity
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0 0 1 0 0
+d2grad -1 -1 -inf 4 rad 22 wrap 2 2 0.5 0 3 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-negative-inf-right-rad-per-turn
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 0 1 -1 0 4 0
+d2grad -1 -1 -inf 4 rad 22 wrap 2 2 0.5 0 3 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-negative-inf-bottom-lin-aliased-identity
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2grad -1 -1 4 -inf lin 22 wrap 0 0 4 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-negative-inf-bottom-lin-aliased-turn
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 0 1 -1 0 4 0
+d2grad -1 -1 4 -inf lin 22 wrap 0 0 4 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-negative-inf-bottom-lin-per-identity
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0 0 1 0 0
+d2grad -1 -1 4 -inf lin 22 wrap 0 0 4 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-negative-inf-bottom-lin-per-turn
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 0 1 -1 0 4 0
+d2grad -1 -1 4 -inf lin 22 wrap 0 0 4 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-negative-inf-bottom-rad-aliased-identity
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2grad -1 -1 4 -inf rad 22 wrap 2 2 0.5 0 3 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-negative-inf-bottom-rad-aliased-turn
+d2target 4 4
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 0 1 -1 0 4 0
+d2grad -1 -1 4 -inf rad 22 wrap 2 2 0.5 0 3 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-negative-inf-bottom-rad-per-identity
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0 0 1 0 0
+d2grad -1 -1 4 -inf rad 22 wrap 2 2 0.5 0 3 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-negative-inf-bottom-rad-per-turn
+d2target 4 4
+d2clear 19 55 87 201
+d2aa per
+d2xform 0 1 -1 0 4 0
+d2grad -1 -1 4 -inf rad 22 wrap 2 2 0.5 0 3 2 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233
+d2read
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 255 64 32 255
+d2read
+end
+case gradient-nonfinite-dest-empty-lin
+d2target 4 4
+d2grad NaN -1 4 4 lin 22 wrap 0 0 4 2 0
+d2read
+end
+case gradient-nonfinite-dest-empty-rad
+d2target 4 4
+d2grad NaN -1 4 4 rad 22 wrap 2 2 0.5 0 3 2 0
+d2read
+end
 case radial-brush-solid-opacity-rounding
 d2target 1 1
 d2grad 0 0 1 1 rad 22 clamp 0 0 0 0 0 1 1 0 215 215 215 255 0.3325581395348837 1 0 0 1 0 0
