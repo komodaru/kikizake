@@ -4148,8 +4148,8 @@ fn unresolved_diagonal_clip(figs: &[Fig]) -> bool {
 }
 
 // On a single flattened contour, two near vertices can join distant rays
-// with slope +1 or -1. Only the snapped intercepts are needed when neither
-// crosses the lattice where a last-bit change can alter a sample.
+// with slope +1 or -1. Use their snapped intercepts away from ties on
+// visible samples. A falling aliased edge also has a measured tie range.
 fn diagonal_band_polys(tg: &Target, figs: &[Fig], frame: Frame) -> Option<Vec<Vec<(i64, i64)>>> {
     if figs.len() != 1 {
         return None;
@@ -4192,10 +4192,21 @@ fn diagonal_band_polys(tg: &Target, figs: &[Fig], frame: Frame) -> Option<Vec<Ve
         let snapped_y = sign.checked_mul(frame.snap(f64::from(y)))?;
         let offset = frame.snap(f64::from(x)).checked_sub(snapped_y)?;
         let visible_offsets = if sign == 1 { max_y.checked_neg()?..=max_x } else { 0..=max_x.checked_add(max_y)? };
-        if offset.rem_euclid(spacing) == 0 && visible_offsets.contains(&offset)
-            || slope.is_some_and(|s| s != sign)
-        {
+        if slope.is_some_and(|s| s != sign) {
             return None;
+        }
+        if offset.rem_euclid(spacing) == 0 && visible_offsets.contains(&offset) {
+            // For a falling edge, x + y is constant and the aliased
+            // frame subtracts half a pixel from each coordinate.
+            // With x on the fixed grid, Windows also keeps this snapped
+            // intercept when x + y is more than half a fixed unit below it.
+            let x_fixed = 16.0 * f64::from(x);
+            let intercept = x_fixed + 16.0 * f64::from(y) - 16.0;
+            if frame != Frame::Aliased || sign != -1 || x_fixed.fract() != 0.0
+                || intercept >= offset as f64 - 0.5
+            {
+                return None;
+            }
         }
         slope = Some(sign);
         offsets.push(offset);
