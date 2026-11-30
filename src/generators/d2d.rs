@@ -2093,6 +2093,72 @@ d2path 0 wind m 1.1541485203013002e+33 73731.4609375 -73747.15625 73731.4609375 
 d2fillg 0 191 71 39 255
 d2read
 end");
+    writeln!(s, "case fill-wide-rect-projected-height-clip-near-intersection-aliased
+d2target 7 4
+d2clear 19 55 87 201
+d2aa aliased
+d2path 0 alt m -6.490391963406697e+32 0.734375 524287.03125 0.734375 524287.03125 524287.03125 -6.490391963406697e+32 524287.03125 z m 4 1 6 1 6 3 4 3 z
+d2fillg 0 191 71 39 255
+d2read
+end");
+    writeln!(s, "case fill-wide-rect-projected-height-clip-near-intersection-per
+d2target 7 4
+d2clear 19 55 87 201
+d2aa per
+d2path 0 alt m -6.490412079932336e+32 2.359375 524287.03125 2.359375 524287.03125 524287.03125 -6.490412079932336e+32 524287.03125 z m 4 1 6 1 6 3 4 3 z
+d2fillg 0 191 71 39 255
+d2read
+end");
+    writeln!(s, "case fill-wide-rect-projected-height-clip-numerator-rounding-aliased
+d2target 7 4
+d2clear 19 55 87 201
+d2aa aliased
+d2path 0 alt m -5.191161512776298e+32 1.828125 2.125 1.828125 2.125 655505.125 -5.191161512776298e+32 655505.125 z m 4 1 6 1 6 3 4 3 z
+d2fillg 0 191 71 39 255
+d2read
+end");
+    writeln!(s, "case fill-wide-rect-projected-height-clip-numerator-rounding-per
+d2target 7 4
+d2clear 19 55 87 201
+d2aa per
+d2path 0 alt m -5.191196716696165e+32 6.2343597412109375 2.125 6.2343597412109375 2.125 655505.125 -5.191196716696165e+32 655505.125 z m 4 1 6 1 6 3 4 3 z
+d2fillg 0 191 71 39 255
+d2read
+end");
+    writeln!(s, "case fill-wide-rect-projected-height-clip-top-past-guard-aliased
+d2target 7 4
+d2clear 19 55 87 201
+d2aa aliased
+d2path 0 alt m -5.708145389707511e+32 524287.28125 2.125 524287.28125 2.125 1120422.125 -5.708145389707511e+32 1120422.125 z m 4 1 6 1 6 3 4 3 z
+d2fillg 0 191 71 39 255
+d2read
+end");
+    writeln!(s, "case fill-wide-rect-projected-height-clip-top-past-guard-per
+d2target 7 4
+d2clear 19 55 87 201
+d2aa per
+d2path 0 alt m -4.170397550001637e+30 23329536.0 524287.03125 23329536.0 524287.03125 104924272.0 -4.170397550001637e+30 104924272.0 z m 4 1 6 1 6 3 4 3 z
+d2fillg 0 191 71 39 255
+d2read
+end");
+    writeln!(s, "case fill-wide-rect-projected-height-clip-scaled-cancels-fill
+d2target 9 8
+d2clear 19 55 87 201
+d2aa per
+d2xform 1 0 0 4 0.5 0.5
+d2path 0 wind m -6.490419817057581e+32 2.937499761581421 524286.875 2.937499761581421 524286.875 131073.953125 -6.490419817057581e+32 131073.953125 z m 3.5 0.125 5.5 0.125 5.5 1.375 3.5 1.375 z
+d2fillg 0 191 71 39 255
+d2read
+end");
+    writeln!(s, "case fill-wide-rect-projected-height-clip-scaled-top-on-sample
+d2target 9 8
+d2clear 19 55 87 201
+d2aa aliased
+d2xform 1 0 0 4 0.5 0.5
+d2path 0 alt m -2.670490829302881e+32 0.25 524286.0 0.25 524286.0 318557.96875 -2.670490829302881e+32 318557.96875 z m 3.5 0.125 5.5 0.125 5.5 1.375 3.5 1.375 z
+d2fillg 0 191 71 39 255
+d2read
+end");
     writeln!(s, "case combine-open-centered-mixed-axes
 d2ell 0 0 0 3 5
 d2xf 1 0 8796093022208 -4398046511104 4398046511104 -2199023255552.0 0 0
