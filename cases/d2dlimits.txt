@@ -1272,6 +1272,92 @@ d2ell 2 0 -0.5 4 2.5
 d2xf 3 2 -70368744177664.0 -281474976710656 52776558133248.0 211106232532992.0 -35184372088832.0 -140737488355328.0
 d2combine 1 3 intersect 41341637204377.6
 end
+case fill-wide-rect-projected-half-guard-positive-aliased
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2fill 1.0384594955009695e+34 -0.25 32761.5 32768 191 71 39 255
+d2read
+end
+case fill-wide-rect-projected-half-guard-positive-per
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2fill 1.0384594955009695e+34 -0.25 32761.5 32768 191 71 39 255
+d2read
+end
+case fill-wide-rect-projected-past-guard-negative-aliased
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2fill -5.1922575539385803e+33 -0.25 65538.4375 65536.5 191 71 39 255
+d2read
+end
+case fill-wide-rect-projected-past-guard-negative-per
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2fill -5.1922575539385803e+33 -0.25 65538.4375 65536.5 191 71 39 255
+d2read
+end
+case fill-wide-rect-projected-two-guards-positive-aliased
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2fill 2.5961487387524236e+33 -0.25 131076.0 131072 191 71 39 255
+d2read
+end
+case fill-wide-rect-projected-two-guards-positive-per
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2fill 2.5961487387524236e+33 -0.25 131076.0 131072 191 71 39 255
+d2read
+end
+case fill-wide-rect-projected-past-four-guards-negative-aliased
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2fill -1.2980718161248808e+33 -0.25 262142.4375 262144.5 191 71 39 255
+d2read
+end
+case fill-wide-rect-projected-past-four-guards-negative-per
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2fill -1.2980718161248808e+33 -0.25 262142.4375 262144.5 191 71 39 255
+d2read
+end
+case fill-wide-rect-projected-six-guards-positive-aliased
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2fill 8.653829129174745e+32 -0.25 393217.9375 393216 191 71 39 255
+d2read
+end
+case fill-wide-rect-projected-six-guards-positive-per
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2fill 8.653829129174745e+32 -0.25 393217.9375 393216 191 71 39 255
+d2read
+end
+case fill-wide-rect-projected-rotated-path-negative-aliased
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2path 0 alt m 331386.875 331389.25 -1.0268359039248508e+33 331389.25 -1.0268359039248508e+33 -1130 331386.875 -1130 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-rect-projected-rotated-path-negative-per
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2path 0 alt m -1.0268359039248508e+33 -1130 331386.875 -1130 331386.875 331389.25 -1.0268359039248508e+33 331389.25 z
+d2fillg 0 191 71 39 255
+d2read
+end
 case combine-open-centered-mixed-axes
 d2ell 0 0 0 3 5
 d2xf 1 0 8796093022208 -4398046511104 4398046511104 -2199023255552.0 0 0

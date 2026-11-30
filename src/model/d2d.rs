@@ -3795,6 +3795,7 @@ impl Frame {
 
 const SCAN_GUARD: f32 = 65536.0;
 const FIXED_SCAN_LIMIT: f32 = 8388608.0;
+const RECTANGLE_DIAGONAL_GUARD: f32 = 524288.0;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum CurveClip {
@@ -3804,7 +3805,7 @@ enum CurveClip {
 
 /// A single rectangular contour can acquire a diagonal edge when the
 /// product of its far horizontal coordinate and its bottom overflows.
-fn wide_rectangle_polygons(points: &[(f64, f64)], target_width: usize) -> Option<Vec<Vec<(f64, f64)>>> {
+fn wide_rectangle_polygons(points: &[(f64, f64)], target_width: usize, target_height: usize) -> Option<Vec<Vec<(f64, f64)>>> {
     let &[a, b, c, d] = points else { return None };
     let corners = [a, b, c, d].map(|(x, y)| (x as f32, y as f32));
     let [l, t, r, b] = corner_bounds(corners);
@@ -3827,6 +3828,32 @@ fn wide_rectangle_polygons(points: &[(f64, f64)], target_width: usize) -> Option
     if b <= 0.0 || near.abs() > FIXED_SCAN_LIMIT || !(far * b).is_infinite() {
         return None;
     }
+    // The surviving vertical edge determines the winding of the replacement.
+    let x_key = |x: f32| if x == 0.0 { 0 } else { x.to_bits() };
+    let near_key = x_key(near);
+    let downward = corners.iter().zip(corners.iter().cycle().skip(1)).any(|(a, z)| {
+        x_key(a.0) == near_key && x_key(z.0) == near_key && a.1 < z.1
+    });
+    let guard = RECTANGLE_DIAGONAL_GUARD;
+    let width = f64::from(u32::try_from(target_width).ok()?);
+    let depth = f64::from(u32::try_from(target_height).ok()?) + 1.0;
+    if (-SCAN_GUARD..=0.0).contains(&t) && b >= SCAN_GUARD / 2.0 && near > 0.0
+        && b.max(near) <= guard - 1.0 / 8.0 && (far * t).is_finite()
+        && f64::from((near - b).abs()) <= 2.0 * (width + depth)
+    {
+        // Setup uses the line from the lower guard corner to the finite
+        // bottom. The span then advances one fixed X unit for each Y unit.
+        let height = b - 1.0 / 16.0;
+        let slope = (near + guard) / (height + guard);
+        let start = f64::from(((near - slope * height) * 16.0).floor() / 16.0);
+        let x = f64::from(near);
+        let depth = depth.min(f64::from(height)).min(x - start);
+        let mut polygon = vec![(start, 0.0), (x, 0.0), (x, depth), (start + depth, depth)];
+        if !downward {
+            polygon.reverse();
+        }
+        return Some(vec![polygon]);
+    }
     // The larger measured range still uses the lower diagonal when a top
     // above the target has a finite product.
     if (t < -SCAN_GUARD || b > SCAN_GUARD)
@@ -3834,12 +3861,6 @@ fn wide_rectangle_polygons(points: &[(f64, f64)], target_width: usize) -> Option
     {
         return None;
     }
-    // The surviving vertical edge determines the winding of the replacement.
-    let x_key = |x: f32| if x == 0.0 { 0 } else { x.to_bits() };
-    let near_key = x_key(near);
-    let downward = corners.iter().zip(corners.iter().cycle().skip(1)).any(|(a, z)| {
-        x_key(a.0) == near_key && x_key(z.0) == near_key && a.1 < z.1
-    });
     let top_overflow = t > 0.0 && (far * t).is_infinite();
     let (x, t, b) = (f64::from(near), f64::from(t), f64::from(b));
     let height = if x < b { b - 1.0 / 16.0 } else { b };
@@ -3857,7 +3878,7 @@ fn wide_rectangle_polygons(points: &[(f64, f64)], target_width: usize) -> Option
             let end = if x < t { x + 1.0 / 16.0 } else { x };
             vec![(diagonal, 0.0), (end - t, 0.0), (end, t), (at_top, t)]
         } else if far > 0.0 {
-            let right = x.max(target_width as f64 + 1.0);
+            let right = x.max(width + 1.0);
             vec![(diagonal, 0.0), (right, 0.0), (right, t), (at_top, t)]
         } else {
             // The lower diagonal is the right edge of this span. Keep its
@@ -3895,7 +3916,7 @@ fn fixed_polys(tg: &Target, g: &Geom, frame: Frame, mode: CurveClip) -> Res<(boo
             hit(clause::D2D_FILL_HUGE);
             let mut clipped = Vec::new();
             for (p, figure) in ps.iter().zip(&figs) {
-                if mode == CurveClip::GeometryFill && let Some(polygons) = wide_rectangle_polygons(p, tg.w) {
+                if mode == CurveClip::GeometryFill && let Some(polygons) = wide_rectangle_polygons(p, tg.w, tg.h) {
                     clipped.extend(polygons);
                     continue;
                 }
