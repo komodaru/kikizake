@@ -3494,14 +3494,35 @@ fn straight_rectangle_bounds(figs: &[Figure], m: &M) -> Option<[f32; 4]> {
         return None;
     }
     let [l, t, r, b] = corner_bounds(corners);
+    aligned_rectangle(&corners, [l, t, r, b]).then_some([l, t, r, b])
+}
+
+fn aligned_rectangle(corners: &[P], [l, t, r, b]: [f32; 4]) -> bool {
+    if l >= r || t >= b {
+        return false;
+    }
     let expected = [(l, t), (r, t), (r, b), (l, b)];
-    let axis_edge = |(x0, y0): P, (x1, y1): P| {
-        x0.partial_cmp(&x1) == Some(std::cmp::Ordering::Equal)
-            || y0.partial_cmp(&y1) == Some(std::cmp::Ordering::Equal)
-    };
-    (l < r && t < b && expected.iter().all(|p| corners.contains(p))
-        && corners.iter().zip(corners.iter().cycle().skip(1)).all(|(&a, &b)| axis_edge(a, b)))
-        .then_some([l, t, r, b])
+    let mut clockwise = None;
+    let mut visits = 0;
+    for (&a, &p) in corners.iter().zip(corners.iter().cycle().skip(1)) {
+        if a == p {
+            continue;
+        }
+        let (x, y) = p;
+        let direction = if a.1.partial_cmp(&y) == Some(std::cmp::Ordering::Equal) && (y <= t || y >= b) {
+            (a.0 < x) == (y <= t)
+        } else if a.0.partial_cmp(&x) == Some(std::cmp::Ordering::Equal) && (x <= l || x >= r) {
+            (a.1 < y) == (x >= r)
+        } else {
+            return false;
+        };
+        if clockwise.is_some_and(|last| last != direction) {
+            return false;
+        }
+        clockwise = Some(direction);
+        visits += usize::from(expected.contains(&p));
+    }
+    visits == expected.len()
 }
 
 /// The vertical edge setup of an axis-aligned layer can overflow before rasterization.
@@ -3943,6 +3964,13 @@ fn finite_mask_copies<Points: Iterator<Item = P> + Clone>(
 ) -> bool {
     contours.clone().flatten().all(|(x, y)| x.is_finite() && y.is_finite())
         && contours.any(|points| {
+            let bounds = points.clone().fold(
+                [f32::MAX, f32::MAX, f32::MIN, f32::MIN],
+                |[l, t, r, b], (x, y)| [l.min(x), t.min(y), r.max(x), b.max(y)],
+            );
+            if layer_edge_overflow(bounds) && aligned_rectangle(&points.clone().collect::<Vec<_>>(), bounds) {
+                return true;
+            }
             let mut negative = false;
             let mut other = false;
             for intercept in scan_intercepts(points, height) {

@@ -1412,6 +1412,8 @@ end");
     let wide_mask = "d2path 0 alt m -1e21 -1e21 1e21 -1e21 1e21 1e21 -1e21 1e21 z";
     let holed_mask = "d2path 0 alt m -1e21 -1e21 1e21 1e21 1e21 2e21 -1e21 1e21 z m 2.125 2.125 5.25 2.125 5.25 5.25 2.125 5.25 z";
     let oversized = "-3e21 -3e21 3e21 3e21";
+    let left_with_hole = "d2path 0 alt m -1e21 -1e21 5.25 -1e21 5.25 1e21 -1e21 1e21 z m 2.125 2.125 5.25 2.125 5.25 5.25 2.125 5.25 z";
+    let upper_with_disjoint = "d2path 0 alt m -1e21 -1e21 1e21 -1e21 1e21 2.25 -1e21 2.25 z m 10 2 15 2 15 6 10 6 z";
     for (name, mask, transform, bounds) in [
         ("both-signs", wide_mask, shear, oversized),
         ("scaled", wide_mask, "0.01 0 0 0.01 0 0", oversized),
@@ -1421,6 +1423,14 @@ end");
         ("split-intervals", "d2path 0 alt m -1e21 -1e21 1e21 -1e21 1e21 2.25 -1e21 2.25 z m -1e21 4.75 1e21 4.75 1e21 1e21 -1e21 1e21 z", "1 0 -0.125 1 0.125 -0.75", oversized),
         ("infinite-span", wide_mask, shear, "0xff800000 -3e21 0x7f800000 3e21"),
         ("max-span", holed_mask, identity, "-3e21 0xff7fffff 3e21 0x7f7fffff"),
+        ("rectangle-with-hole", left_with_hole, identity, oversized),
+        ("rectangle-reflected", left_with_hole, "-1 0 0 1 8 0", oversized),
+        ("rectangle-turned", upper_with_disjoint, "0 1 -1 0 8 0", oversized),
+        ("rectangle-with-hole-infinite", left_with_hole, identity, "0xff800000 -3e21 0x7f800000 3e21"),
+        ("rectangle-turned-max", upper_with_disjoint, "0 1 -1 0 8 0", "-3e21 0xff7fffff 3e21 0x7f7fffff"),
+        ("rectangle-with-hole-small", left_with_hole, "1e-18 0 0 1e-18 0 0", oversized),
+        ("rectangle-segmented", "d2path 0 alt m -1e21 -1e21 0 -1e21 5.25 -1e21 5.25 0 5.25 1e21 0 1e21 -1e21 1e21 -1e21 0 z m 2.125 2.125 5.25 2.125 5.25 5.25 2.125 5.25 z", identity, oversized),
+        ("rectangle-retraced-turned", "d2path 0 alt m -1e21 -1e21 5.25 -1e21 5.25 1e21 5.25 -1e21 -1e21 -1e21 -1e21 1e21 -1e21 -1e21 z m 2.125 2.125 5.25 2.125 5.25 5.25 2.125 5.25 z", "0 1 -1 0 8 0", oversized),
     ] {
         for (phase, opacity, paint, finish) in [
             ("open", "0.625", full_fill, ""),
