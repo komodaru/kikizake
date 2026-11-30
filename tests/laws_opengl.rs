@@ -2341,6 +2341,8 @@ proptest! {
     fn wgl_font_batches_replace_only_the_requested_lists(
         base in 2u32..4096, length in 1u32..=64, selector in any::<u16>(),
         wide in any::<bool>(), outline in any::<bool>(), filled in any::<bool>(),
+        bits in prop::sample::select(vec![4, 8, 16, 24, 32]),
+        color_index in any::<bool>(), want_alpha in any::<bool>(),
     ) {
         use std::fmt::Write;
         let encoding = if wide { "w" } else { "a" };
@@ -2352,7 +2354,9 @@ proptest! {
         };
         let first = u32::from(selector) % (code_units + 1 - count);
         let end = base + count;
-        let mut input = String::from("case replace\nglctx 32 choose 0x38 0 32 0 0 32 8\n");
+        let ty = u8::from(color_index);
+        let alpha = if bits == 32 && !color_index && want_alpha { 8 } else { 0 };
+        let mut input = format!("case replace\nglchoose {bits} 0x38 {ty} {bits} {alpha} 0 32 8\nglctx {bits} choose 0x38 {ty} {bits} {alpha} 0 32 8\n");
         // A neighboring list changes the list base when called. The overwritten
         // list had the same observable effect, which its replacement must erase.
         for name in [base - 1, base, end] {
@@ -2377,7 +2381,9 @@ proptest! {
         let cases = kikizake::case::parse_cases(&input);
         let output = kikizake::model::run_case(&cases[0]).unwrap();
         let mut actual = output.iter().map(String::as_str).filter(|s| !s.starts_with("glyph "));
-        prop_assert_eq!(actual.next(), Some("glctx ok 1"));
+        let chosen = actual.next().and_then(|line| line.strip_prefix("glchoose ")).expect("missing chosen format");
+        let context = format!("glctx ok {chosen}");
+        prop_assert_eq!(actual.next(), Some(context.as_str()));
         prop_assert_eq!(actual.next(), Some(if outline { "wglx fontoutline 1 0" } else { "wglx fontbmp 1 0" }));
         for _ in base..end { prop_assert_eq!(actual.next(), Some("ret 1")); }
         prop_assert_eq!(actual.next(), Some("get b32 = 0"));

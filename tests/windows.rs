@@ -118,6 +118,10 @@ fn models_match_windows() {
             if *s == "opengl" {
                 let recorded = case::parse_output(&g);
                 let modeled = case::parse_output(&want);
+                for (name, lines) in recorded.cases.iter().filter(|(name, _)| name.starts_with("wgl-dib-font-")) {
+                    assert_eq!(modeled.cases.iter().find(|(n, _)| n == name).map(|(_, out)| out), Some(lines),
+                        "{s}-{arch} {name}");
+                }
                 for name in [
                     "gap-light-0", "gap-eval-0",
                     "gap-select-0", "gap-select-1", "gap-select-2",
