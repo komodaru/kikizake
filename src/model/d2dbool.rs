@@ -208,10 +208,11 @@ fn reversed_ellipse_groups(first: HollowEnd, edges: &[HollowEdge], joins: &[[Opt
                            steps: &[usize], reversed_y_scale: Option<f64>) -> Option<&'static [u8]> {
     let first_curve = edges.get(first.edge)?.part?.0.curve;
     let count = *steps.get(first_curve)?;
-    if !(2..=4).contains(&count) {
+    let six_steps_x = count == 6 && reversed_y_scale.is_none();
+    if !(2..=4).contains(&count) && !six_steps_x {
         return None;
     }
-    let mut pattern = [0; 8];
+    let mut pattern = [0; 12];
     let mut y_steps = [0_i8; 8];
     let mut at = first;
     let mut previous: Option<Part> = None;
@@ -235,6 +236,16 @@ fn reversed_ellipse_groups(first: HollowEnd, edges: &[HollowEdge], joins: &[[Opt
             || part.emitted_step(count, rev) != step
         {
             return None;
+        }
+        if six_steps_x {
+            // The measured six-step arcs use different eighth-interval cuts
+            // at their stationary and nonstationary ends.
+            let bounds = if i < count { [8, 7, 6, 5, 4, 2, 0] } else { [8, 6, 4, 3, 2, 1, 0] };
+            if !rev || part.ta * 8.0 != f64::from(bounds[step + 1])
+                || part.tb * 8.0 != f64::from(bounds[step])
+            {
+                return None;
+            }
         }
         if step == 0 && (if rev { part.tb != 1.0 } else { part.ta != 0.0 })
             || step > 0 && previous?.then(part, rev).is_none()
@@ -370,6 +381,36 @@ fn reversed_ellipse_groups(first: HollowEnd, edges: &[HollowEdge], joins: &[[Opt
         (true, b"00+000+0" | b"000+00+0") => Some(&[2, 2, 1, 1, 2]),
         (true, b"000++0+0") => Some(&[1, 2, 1, 4]),
         (true, b"0000+000" | b"00000++0" | b"000000+0") => Some(&[1, 1, 2, 2, 1, 1]),
+        (true, b"00+0+++++000") => Some(&[1, 3, 1, 1, 1, 3, 1, 1]),
+        (true, b"00+0++++0+00") => Some(&[1, 2, 2, 1, 1, 3, 1, 1]),
+        (true, b"00+0+++0+000") => Some(&[2, 3, 1, 1, 1, 1, 1, 1, 1]),
+        (true, b"00+0+0++0+00") => Some(&[3, 2, 1, 1, 1, 3, 1]),
+        (true, b"00+0+0++0000") => Some(&[2, 1, 2, 1, 2, 2, 1, 1]),
+        (true, b"00+0+00+0+00") => Some(&[1, 2, 1, 1, 1, 5, 1]),
+        (true, b"00+0+0000000") => Some(&[2, 4, 1, 1, 1, 1, 1, 1]),
+        (true, b"000++++++000") => Some(&[1, 3, 1, 1, 1, 2, 1, 1, 1]),
+        (true, b"000+++++0+00") => Some(&[1, 3, 1, 1, 1, 1, 3, 1]),
+        (true, b"000++++0+000") => Some(&[1, 3, 1, 1, 4, 1, 1]),
+        (true, b"000+0++0+000") => Some(&[2, 2, 1, 1, 1, 1, 1, 1, 1, 1]),
+        (true, b"000+0++00000") => Some(&[1, 2, 3, 2, 1, 1, 1, 1]),
+        (true, b"000+00+0+000") => Some(&[1, 3, 1, 1, 3, 2, 1]),
+        (true, b"000+00+00000") => Some(&[2, 1, 2, 1, 2, 1, 1, 1, 1]),
+        (true, b"000+000+0000") => Some(&[1, 2, 2, 1, 3, 1, 1, 1]),
+        (true, b"000+00000000") => Some(&[2, 1, 2, 1, 1, 1, 1, 1, 1, 1]),
+        (true, b"0000++0+0+00") => Some(&[1, 2, 2, 1, 4, 2]),
+        (true, b"0000+0+00000") => Some(&[1, 2, 1, 2, 2, 1, 1, 1, 1]),
+        (true, b"0000+000+000") => Some(&[3, 3, 1, 1, 2, 1, 1]),
+        (true, b"0000+0000000") => Some(&[2, 1, 3, 1, 1, 1, 1, 1, 1]),
+        (true, b"00000++0+000") => Some(&[1, 2, 3, 4, 1, 1]),
+        (true, b"00000++00000") => Some(&[1, 3, 1, 1, 1, 1, 1, 1, 2]),
+        (true, b"00000+0+0000") => Some(&[1, 2, 3, 3, 1, 1, 1]),
+        (true, b"00000+00+000") => Some(&[2, 2, 1, 1, 1, 1, 2, 1, 1]),
+        (true, b"00000+000000") => Some(&[2, 1, 2, 1, 1, 1, 1, 1, 1, 1]),
+        (true, b"000000++0000") => Some(&[1, 1, 3, 1, 1, 2, 1, 2]),
+        (true, b"000000+00000") => Some(&[3, 1, 2, 2, 1, 1, 1, 1]),
+        (true, b"0000000+0+00") => Some(&[3, 1, 2, 1, 1, 3, 1]),
+        (true, b"0000000+0000") => Some(&[1, 1, 3, 1, 1, 1, 1, 1, 1, 1]),
+        (true, b"00000000+000") => Some(&[1, 1, 3, 1, 2, 1, 1, 1, 1]),
         _ => None,
     }
 }
@@ -478,7 +519,7 @@ fn hollow_figures(edges: &[HollowEdge], curves: &[[[f64; 2]; 4]], steps: &[usize
                 let projection = projection.ok_or_else(bad)?;
                 let count = steps.get(part.curve).copied().ok_or_else(bad)?;
                 let step = part.emitted_step(count, reverse);
-                shared_outline_cubic(*curve, part, reverse, point, projection, (step, grouping.is_some()), &restore)
+                shared_outline_cubic(*curve, part, reverse, point, projection, (count, step, grouping.is_some()), &restore)
             } else {
                 Ok(outline_cubic(*curve, part, reverse, point, &out))
             }
@@ -596,7 +637,7 @@ fn orient_cubic(mut curve: [[f64; 2]; 4], mut part: Part, reverse: bool) -> ([[f
 }
 
 fn shared_outline_cubic(curve: [[f64; 2]; 4], part: Part, reverse: bool, end: (f32, f32), projection: SharedProjection,
-                        (step, reversed_group): (usize, bool),
+                        (count, step, reversed_group): (usize, usize, bool),
                         restore: &impl Fn((f64, f64)) -> (f64, f64)) -> Res<Seg> {
     let controls = |flip: bool| {
         let (b, p) = orient_cubic(curve, part, flip);
@@ -667,7 +708,36 @@ fn shared_outline_cubic(curve: [[f64; 2]; 4], part: Part, reverse: bool, end: (f
         let stationary_reverse_x = reversed_group && reverse && part.ta >= 0.5 && x_midpoints == 2
             && matches!(projection.axis, ProjectionAxis::ReverseX)
             && curve.iter().all(|p| p[1] == curve[0][1]);
-        if round_by_step && step % 4 != 0 && !keep_backward && !stationary_reverse_x {
+        let six_steps_x = reversed_group && count == 6 && matches!(projection.axis, ProjectionAxis::ReverseX);
+        if six_steps_x {
+            // For the measured six-step arcs, the trim direction follows the
+            // subdivision and the snapped rows, where the emitted controls differ.
+            let flat_end = curve[0] == curve[1];
+            let use_forward = match (flat_end, step) {
+                (true, 1) => Some(part.ta >= 0.5 || curve[1][1] - curve[2][1] > 1.0),
+                (true, 2) => Some(curve[3][1] < 0.0 || curve[2][1] != curve[3][1]),
+                (false, 2) if part.ta == 0.625 => Some(curve[0][1] == curve[1][1]),
+                (false, 3) => Some(curve[0][1] != curve[1][1]),
+                (true, 3 | 4) | (false, 4) => None,
+                _ => Some(false),
+            };
+            let bits = |control: [f64; 2]| control.map(|v| output_coordinate(v).to_bits());
+            result = match use_forward {
+                Some(true) => forward,
+                Some(false) => backward,
+                None if forward.map(bits) == backward.map(bits) => forward,
+                None => return Err(bad()),
+            };
+            if !flat_end && step == 2 && part.ta == 0.25 && part.tb == 0.75 {
+                if bits(forward[1]) != bits(backward[1]) {
+                    return Err(bad());
+                }
+                result[0][0] = forward[0][0];
+            }
+            if !flat_end && step == 1 && part.ta == 0.625 {
+                result[0][1] = forward[0][1];
+            }
+        } else if round_by_step && step % 4 != 0 && !keep_backward && !stationary_reverse_x {
             result = forward;
         }
     }
