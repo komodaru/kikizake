@@ -1171,6 +1171,7 @@ end");
     }
     let mut geometry_number = |name: &str, geometry: &str| {
         writeln!(s, "case tess-number-{name}\n{geometry}\nd2tess 0\nend");
+        writeln!(s, "case simplify-number-{name}\n{geometry}\nd2simp 0 cubics\nd2simp 0 lines\nend");
         writeln!(s, "case outline-number-{name}\n{geometry}\nd2outline 0\nd2rect 1 1 1 5 5");
         for op in ["union", "intersect", "xor", "exclude"] {
             writeln!(s, "d2combine 0 1 {op}\nd2combine 1 0 {op}");
@@ -1222,6 +1223,36 @@ end");
         ("path-nan-with-infinity", "d2path 0 alt m 4 4 0x7fc00000 2 0x7f800000 0 z"),
     ] {
         geometry_number(name, geometry);
+    }
+    for (name, end_x) in [("finite", "4"), ("infinite", "0x7f800000")] {
+        for (transform, matrices) in [
+            ("identity", "d2xf 0 0 1 0 0 1 0 0"),
+            ("signed-zero", "d2xf 0 0 1 -0 -0 1 -0 -0"),
+            ("translation-pair", "d2xf 0 0 1 0 0 1 2 -1\nd2xf 0 0 1 0 0 1 -2 1"),
+        ] {
+            writeln!(s, "case simplify-number-path-{name}-{transform}
+d2path 0 alt m -0 -0 2 -0 {end_x} 5 z
+{matrices}
+d2simp 0 cubics
+d2simp 0 lines
+end");
+        }
+    }
+    for (name, path, transform) in [
+        ("scale-x", "m -0 -0 2 -0 -0 4 z", "d2xf 0 0 2 0 0 1 0 0\n"),
+        ("translate-x", "m -0 -0 2 -0 -0 4 z", "d2xf 0 0 1 0 0 1 2 0\n"),
+        ("signaling-nan", "m 0x7f800001 5 2 0x7f800001 0x7f800001 4 z", ""),
+        ("signaling-nan-identity", "m 0x7f800001 5 2 0x7f800001 0x7f800001 4 z", "d2xf 0 0 1 0 0 1 0 0\n"),
+    ] {
+        writeln!(s, "case simplify-number-path-{name}\nd2path 0 alt {path}\n{transform}d2simp 0 cubics\nd2simp 0 lines\nend");
+    }
+    for (name, geometry) in [
+        ("overflow", "d2ell 0 2e38 0 2e38 1"),
+        ("scale-overflow", "d2ell 0 2 3 1 1\nd2xf 0 0 2e38 0 0 1 0 0"),
+    ] {
+        for tol in ["0.00390625", "16"] {
+            writeln!(s, "case simplify-number-{name}-{tol}\n{geometry}\nd2simp 0 lines {tol}\nend");
+        }
     }
     for (suffix, dy) in [("", "0.5"), ("quarter-", "0.25"), ("three-quarters-", "0.75")] {
         for aa in ["aliased", "per"] {
