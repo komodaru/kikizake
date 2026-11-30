@@ -1234,6 +1234,30 @@ d2xf 1 0 {matrix}
 d2combine 1 1 {combine}
 end");
     }
+    for (name, six_step_ellipse, matrix, combine) in [
+        ("central-join", "0 -12 4 0.75", "0.25 -1.21875e-06 0 0 4.1875 8", "intersect 0.0175"),
+        ("upper-quarter", "-3 3 4 0.75", "0.75 -1.875e-07 0 0 -0.125 -1", "intersect 0.052500000000000005"),
+        ("middle-tie-positive-row", "4.5 0 8.25 0.75", "0.5 -1.0454545454545455e-07 0 0 0.25 0.25", "intersect 0.0721875"),
+        ("middle-tie-negative-row", "-3 -12 4 7", "1.125 -1.5e-07 0 0 5.1875 -0.25", "union 0.07875000000000001"),
+        ("y-midpoint", "4.5 11 2.5 3", "0.25 -1.6799999999999998e-06 0 0 0.875 0.9999997615814209", "union 0.010937500000000001"),
+        ("three-step-join", "4.5 -4 2.5 3", "0.5 -2.0999999999999997e-07 0 0 -2.75 0.9999997615814209", "union 0.025"),
+        ("stationary-first-control", "-3 -12 1.5 0.75", "0.75 -3.3333333333333335e-07 0 0 1.875 -0.25", "intersect 0.020249999999999997"),
+        ("central-one-row", "2 -4 3 7", "0.375 -1.0833333333333333e-06 0 0 -0.375 -1", "intersect 0.020249999999999997"),
+        ("three-step-initial-row", "-3 -12 2.5 3", "0.5 -3.45e-07 0 0 1.0 2", "union 0.025"),
+        ("upper-first-y-control", "2 11 1.5 0.75", "0.75 -5e-07 0 0 -1.4375 0.125", "union 0.020249999999999997"),
+        ("upper-quarter-same-row", "0.125 0 2.5 3", "1.125 -1.3333333333333334e-07 0 0 -2.4375 -4", "intersect 0.050624999999999996"),
+    ] {
+        writeln!(s, "case outline-tied-projection-x-six-{name}
+d2ell 0 {six_step_ellipse}
+d2xf 1 0 {matrix}
+d2combine 1 1 {combine}
+end");
+    }
+    writeln!(s, "case outline-open-reversed-x-six-trim
+d2ell 0 2 0 4 3
+d2xf 1 0 1.125 -9.583333333333334e-08 0 0 1.5 0
+d2combine 1 1 union 0.09
+end");
     writeln!(s, "case outline-open-reversed-x-six-steps
 d2ell 0 4.5 11 2.5 7
 d2xf 1 0 0.25 -9.000000000000001e-07 0 0 -2.3125 4
