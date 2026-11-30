@@ -218,6 +218,7 @@ fn models_match_windows() {
                         || name.starts_with("tess-number-")
                         || name.starts_with("simp-number-")
                         || name.starts_with("outline-number-") || name.starts_with("outline-shared-trim-")
+                        || name.starts_with("outline-tied-projection-")
                         || name.starts_with("widen-number-")
                         || name.starts_with("draw-number-") || name.starts_with("draw-target-")
                         || matches!(name.as_str(), "outline-coincident-inputs" | "outline-joined-hollow-inputs"

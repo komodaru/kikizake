@@ -1144,6 +1144,32 @@ d2combine 1 1 {op} {tol}
 end");
         }
     }
+    for (name, shape, along_x, positive_tilt, negative_tol, positive_tol) in [
+        ("ellipse-x", "d2ell 0 0.25 -0.5 2.75 3", true, "-1.5e-7", "1", "8"),
+        ("ellipse-y", "d2ell 0 -0.5 0.25 3 2.75", false, "-1.5e-7", "1", "8"),
+        ("rounded-x", "d2rrect 0 -2 -3 2.75 5 1 1.75", true, "-6e-7", "0.25", "8"),
+        ("rounded-y", "d2rrect 0 -3 -2 5 2.75 1.75 1", false, "-6e-7", "0.25", "8"),
+        ("small-radius-x", "d2rrect 0 -2 -3 2.75 5 0.125 1.75", true, "-5e-6", "0.25", "8"),
+        ("small-radius-y", "d2rrect 0 -3 -2 5 2.75 1.75 0.125", false, "-5e-6", "0.25", "8"),
+    ] {
+        for (direction, scale, tilt, tol) in [
+            ("negative", "-0.5", "1.5e-7", negative_tol),
+            ("positive", "0.5", positive_tilt, positive_tol),
+        ] {
+            let (x, y) = if along_x {
+                (format!("{scale} {tilt}"), "0 0".into())
+            } else {
+                ("0 0".into(), format!("{scale} {tilt}"))
+            };
+            for op in ["union", "intersect"] {
+                writeln!(s, "case outline-tied-projection-{name}-{direction}-{op}
+{shape}
+d2xf 1 0 {x} {y} 2.5 2.25
+d2combine 1 1 {op} {tol}
+end");
+            }
+        }
+    }
     let mut fill = |name: &str, setup: &str| {
         for aa in ["aliased", "per"] {
             writeln!(s, "case nonfinite-fill-{name}-{aa}
