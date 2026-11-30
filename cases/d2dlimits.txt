@@ -683,6 +683,56 @@ d2ell 0 0 -3 1.5 3
 d2xf 1 0 0.5 -5e-07 0 0 2.25 2.25
 d2combine 1 1 intersect 0.075
 end
+case outline-tied-projection-groups-two-joined
+d2ell 0 0 -3 1.5 3
+d2xf 1 0 0.5 -2.5e-07 0 0 2.25 2.24999976158142
+d2combine 1 1 intersect 0.1
+end
+case outline-tied-projection-groups-two-mixed
+d2ell 0 0 -3 1.5 3
+d2xf 1 0 0.5 -3.5e-07 0 0 2.25 0
+d2combine 1 1 intersect 0.1
+end
+case outline-tied-projection-groups-two-split
+d2ell 0 0 -3 1.5 3
+d2xf 1 0 0.5 -3.5e-07 0 0 2.25 0.25
+d2combine 1 1 intersect 0.1
+end
+case outline-tied-projection-groups-two-descending
+d2ell 0 0 -3 1.5 3
+d2xf 1 0 0.5 -1e-06 0 0 2.25 2.25
+d2combine 1 1 intersect 0.1
+end
+case outline-tied-projection-groups-three-joined
+d2ell 0 0 -3 1.5 3
+d2xf 1 0 0.5 -2.5e-07 0 0 2.25 2.24999976158142
+d2combine 1 1 intersect 0.075
+end
+case outline-tied-projection-groups-three-mixed
+d2ell 0 0 -3 1.5 3
+d2xf 1 0 0.5 -7.5e-07 0 0 2.25 2.25000023841858
+d2combine 1 1 intersect 0.075
+end
+case outline-tied-projection-groups-three-late-rise
+d2ell 0 0 -3 1.5 3
+d2xf 1 0 0.5 -1e-06 0 0 2.25 2.25
+d2combine 1 1 intersect 0.075
+end
+case outline-tied-projection-groups-four-mixed
+d2ell 0 0 -3 1.5 3
+d2xf 1 0 0.5 -3.5e-07 0 0 2.25 0.25
+d2combine 1 1 union 0.05
+end
+case outline-tied-projection-groups-four-joined
+d2ell 0 0 -3 1.5 3
+d2xf 1 0 0.5 -1e-06 0 0 2.25 2.25
+d2combine 1 1 union 0.05
+end
+case outline-tied-projection-groups-midpoint
+d2ell 0 0 4 1.25 6
+d2xf 1 0 3.5 -2.86102294921875e-07 0 0 3.25 -5.5
+d2combine 1 1 intersect 0.32265625
+end
 case outline-shared-trim-diagonal-shifted-union
 d2ell 0 23 -22 2.5 47
 d2xf 1 0 1 1 0 0 -22.03125 23
