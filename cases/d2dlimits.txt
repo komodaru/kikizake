@@ -778,6 +778,56 @@ d2ell 0 3 0 25 3.5
 d2xf 1 0 0 0 0.125 -1.362391880580357e-07 -0.5625 0
 d2combine 1 1 union 0.021328125
 end
+case outline-tied-projection-x-groups-successive-rises
+d2ell 0 4.5 13 3 7
+d2xf 1 0 0.25 -9e-07 0 0 0.9375 2
+d2combine 1 1 union 0.049995
+end
+case outline-tied-projection-x-groups-isolated-late-rise
+d2ell 0 2 -3 4 7
+d2xf 1 0 0.25 -6.75e-07 0 0 -1.0625 1
+d2combine 1 1 union 0.06666
+end
+case outline-tied-projection-x-groups-early-tie
+d2ell 0 -3 4 6.125 3
+d2xf 1 0 0.375 -3.7551020408163265e-07 0 0 0.125 0.25
+d2combine 1 1 intersect 0.15310968749999998
+end
+case outline-tied-projection-x-groups-alternating-rows
+d2ell 0 2 -3 6.125 7
+d2xf 1 0 0.5 -1.836734693877551e-07 0 0 -1.5625 0
+d2combine 1 1 union 0.20414625
+end
+case outline-tied-projection-x-groups-late-ties
+d2ell 0 2 13 1.5 7
+d2xf 1 0 0.5 -7.5e-07 0 0 -0.9375 0
+d2combine 1 1 union 0.037500000000000006
+end
+case outline-tied-projection-x-groups-late-rise
+d2ell 0 4.5 -3 3 0.75
+d2xf 1 0 0.75 -2.5e-07 0 0 2.625 0
+d2combine 1 1 union 0.14998499999999998
+end
+case outline-tied-projection-x-groups-positive-midpoint
+d2ell 0 2 -4 0.75 3
+d2xf 1 0 0.25 -6e-07 0 0 2.75 -1
+d2combine 1 1 union 0.009375000000000001
+end
+case outline-tied-projection-x-groups-negative-midpoint
+d2ell 0 -3 3 2.5 0.75
+d2xf 1 0 1.125 -2.4e-07 0 0 0.375 -4
+d2combine 1 1 union 0.18748125
+end
+case outline-tied-projection-x-groups-zero-end-midpoint
+d2ell 0 -3 -4 4 0.75
+d2xf 1 0 0.5 -1.875e-07 0 0 -0.5 0.25
+d2combine 1 1 union 0.13332
+end
+case outline-open-reversed-x-translated
+d2ell 0 2 -4 3 3
+d2xf 1 0 0.375 -6e-07 0 0 -1.5625 -7.5
+d2combine 1 1 intersect 0.07499249999999999
+end
 case outline-open-reversed-x
 d2ell 0 -1.75 12 0.5 2
 d2xf 1 0 2 -9.5367431640625e-07 0 0 2.3125 0
