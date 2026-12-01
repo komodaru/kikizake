@@ -3960,7 +3960,7 @@ fn wide_rectangle_clip(points: &[(f64, f64)], target_width: usize, target_height
     let downward = corners.iter().zip(corners.iter().cycle().skip(1)).any(|(a, z)| {
         x_key(a.0) == near_key && x_key(z.0) == near_key && a.1 < z.1
     });
-    let guard = RECTANGLE_DIAGONAL_GUARD;
+    let corner = 0.5 - f64::from(RECTANGLE_DIAGONAL_GUARD);
     let width = f64::from(u32::try_from(target_width).ok()?);
     let depth = f64::from(u32::try_from(target_height).ok()?) + 1.0;
     let exceeds_guard = b.max(near) > last;
@@ -4023,16 +4023,30 @@ fn wide_rectangle_clip(points: &[(f64, f64)], target_width: usize, target_height
                 return Some(projected_contours(start, depth));
             }
         }
+        if !draw_lower {
+            // The upper band ends at the diagonal to the clipped right edge.
+            let right = f64::from(last);
+            let top = upper_band_top;
+            let mut polygons = vec![
+                vec![(corner, top), (right, top), (right, corner), (corner, corner)],
+                vec![(corner, corner), (right, corner), (right, top)],
+            ];
+            if !downward {
+                for polygon in &mut polygons {
+                    polygon.reverse();
+                }
+            }
+            return Some(RectangleClip::Contours(polygons));
+        }
         // A lower band crossing both X guards has no original top endpoint.
-        let top = if draw_lower && frame == Frame::Aliased && near > last {
+        let top = if frame == Frame::Aliased && near > last {
             f64::from(top_product / far)
         } else {
             upper_band_top
         }.min(depth);
-        let (start, end) = if draw_lower { (top, depth) } else { (0.0, top) };
-        let right = if draw_lower { f64::from(near).min(width + 1.0) } else { width + 1.0 };
-        let mut band = vec![(-1.0, end), (right, end), (right, start), (-1.0, start)];
-        if draw_lower == downward {
+        let right = f64::from(near).min(width + 1.0);
+        let mut band = vec![(-1.0, depth), (right, depth), (right, top), (-1.0, top)];
+        if downward {
             band.reverse();
         }
         return Some(RectangleClip::Contours(vec![band]));
@@ -4081,7 +4095,6 @@ fn wide_rectangle_clip(points: &[(f64, f64)], target_width: usize, target_height
         }
         // Preserve the full diagonal from the centered guard corner.
         // Rounding it at the top of the target loses subpixel steps.
-        let corner = 0.5 - f64::from(guard);
         let (x, b) = (f64::from(near), f64::from(b));
         let mut polygons = vec![vec![(corner, corner), (x, corner), (x, b)]];
         if upper_left {
@@ -4091,9 +4104,13 @@ fn wide_rectangle_clip(points: &[(f64, f64)], target_width: usize, target_height
             polygons.push(vec![(corner, top), (x, top), (x, corner), (corner, corner)]);
         } else if t > 0.0 && top_overflow {
             polygons.push(vec![(upper_x, f64::from(t)), (upper_x, corner), (corner, corner)]);
-        } else if t > 0.0 && far > 0.0 && x < width + 1.0 {
+        } else if t > 0.0 && far > 0.0 {
+            // Extend the upper band to the right guard, then subtract the
+            // area to the right of the diagonal ending at its top edge.
             let top = f64::from(t);
-            polygons.push(vec![(x, corner), (width + 1.0, corner), (width + 1.0, top), (x, top)]);
+            let right = f64::from(last);
+            polygons.push(vec![(x, corner), (right, corner), (right, top), (x, top)]);
+            polygons.push(vec![(right, top), (right, corner), (corner, corner)]);
         }
         if !downward {
             for polygon in &mut polygons {

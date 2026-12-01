@@ -1832,6 +1832,134 @@ d2path 0 wind m -6.490392737119222e32 524287.25 524286 524287.25 524286 524287.0
 d2fillg 0 191 71 39 255
 d2read
 end
+case fill-wide-rect-projected-edges-right-cap-alt-aliased
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2path 0 alt m 6.490383452568927e32 524286.5 2.25 524286.5 2.25 524287.03125 6.490383452568927e32 524287.03125 z m 1 1 5 1 5 4 1 4 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-rect-projected-edges-right-cap-wind-aliased
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2path 0 wind m 6.490383452568927e32 524287.03125 2.25 524287.03125 2.25 524286.5 6.490383452568927e32 524286.5 z m 1 1 5 1 5 4 1 4 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-rect-projected-edges-right-cap-alt-per
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2path 0 alt m 6.490383452568927e32 524286.5 2.25 524286.5 2.25 524287.03125 6.490383452568927e32 524287.03125 z m 1 1 5 1 5 4 1 4 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-rect-projected-edges-right-cap-wind-per
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2path 0 wind m 6.490383452568927e32 524287.03125 2.25 524287.03125 2.25 524286.5 6.490383452568927e32 524286.5 z m 1 1 5 1 5 4 1 4 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-rect-projected-edges-right-cap-clipped-alt-aliased
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2path 0 alt m 6.490383452568927e32 524286.5 2.25 524286.5 2.25 524287 6.490383452568927e32 524287 z m 1 1 5 1 5 4 1 4 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-rect-projected-edges-right-cap-clipped-wind-aliased
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2path 0 wind m 6.490383452568927e32 524287 2.25 524287 2.25 524286.5 6.490383452568927e32 524286.5 z m 1 1 5 1 5 4 1 4 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-rect-projected-edges-right-cap-clipped-alt-per
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2path 0 alt m 6.490383452568927e32 524286.5 2.25 524286.5 2.25 524287 6.490383452568927e32 524287 z m 1 1 5 1 5 4 1 4 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-rect-projected-edges-right-cap-clipped-wind-per
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2path 0 wind m 6.490383452568927e32 524287 2.25 524287 2.25 524286.5 6.490383452568927e32 524286.5 z m 1 1 5 1 5 4 1 4 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-rect-projected-edges-right-cap-sample-tie-alt-aliased
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2path 0 alt m 6.490383452568927e32 524286.96875 524286 524286.96875 524286 524287.25 6.490383452568927e32 524287.25 z m 1 1 5 1 5 4 1 4 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-rect-projected-edges-right-cap-sample-tie-wind-aliased
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2path 0 wind m 6.490383452568927e32 524287.25 524286 524287.25 524286 524286.96875 6.490383452568927e32 524286.96875 z m 1 1 5 1 5 4 1 4 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-rect-projected-edges-right-cap-sample-tie-alt-per
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2path 0 alt m 6.490383452568927e32 524286.96875 524286 524286.96875 524286 524287.25 6.490383452568927e32 524287.25 z m 1 1 5 1 5 4 1 4 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-rect-projected-edges-right-cap-sample-tie-wind-per
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2path 0 wind m 6.490383452568927e32 524287.25 524286 524287.25 524286 524286.96875 6.490383452568927e32 524286.96875 z m 1 1 5 1 5 4 1 4 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-rect-projected-edges-left-cap-alt-aliased
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2path 0 alt m -6.490383452568927e32 524286.9375 524287.0625 524286.9375 524287.0625 524288 -6.490383452568927e32 524288 z m 1 1 5 1 5 4 1 4 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-rect-projected-edges-left-cap-wind-aliased
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2path 0 wind m -6.490383452568927e32 524288 524287.0625 524288 524287.0625 524286.9375 -6.490383452568927e32 524286.9375 z m 1 1 5 1 5 4 1 4 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-rect-projected-edges-left-cap-alt-per
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2path 0 alt m -6.490383452568927e32 524286.9375 524287.0625 524286.9375 524287.0625 524288 -6.490383452568927e32 524288 z m 1 1 5 1 5 4 1 4 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-rect-projected-edges-left-cap-wind-per
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2path 0 wind m -6.490383452568927e32 524288 524287.0625 524288 524287.0625 524286.9375 -6.490383452568927e32 524286.9375 z m 1 1 5 1 5 4 1 4 z
+d2fillg 0 191 71 39 255
+d2read
+end
 case fill-wide-rect-projected-half-guard-positive-aliased
 d2target 8 8
 d2clear 19 55 87 201

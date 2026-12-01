@@ -396,7 +396,17 @@ fn models_match_windows() {
                     }
                 }
                 assert_eq!(expected.cases.iter().filter(|(name, _)| name.starts_with("fill-wide-rect-projected-edges-")).count(),
-                    72, "{s}-{arch}: projected rectangle edges and guard clips");
+                    88, "{s}-{arch}: projected rectangle edges and guard clips");
+                let projected_cap = |suffix: &str| {
+                    let name = format!("fill-wide-rect-projected-edges-right-cap-{suffix}");
+                    &expected.cases.iter().find(|(n, _)| n == &name).expect("missing projected cap recording").1
+                };
+                for aa in ["aliased", "per"] {
+                    for rule in ["alt", "wind"] {
+                        assert_eq!(projected_cap(&format!("{rule}-{aa}")), projected_cap(&format!("clipped-{rule}-{aa}")),
+                            "{s}-{arch}: right cap after bottom guard clipping");
+                    }
+                }
                 for (name, lines) in expected.cases.iter().filter(|(name, _)| {
                     layer_case(name) || large_layer(name) || infinite_layer(name) || finite_layer(name) || cut_layer(name) || incomplete_layer(name) || copy_layer(name) || layer_rounding(name) || solid_layer_brush(name) || view_case(name) || strip_case(name) || name.starts_with("bitmap-src-") || name.starts_with("gradient-") || name.starts_with("workspace-")
                         || name.starts_with("curve-diagonal-sink-") || name.starts_with("curve-diagonal-fill-")
