@@ -1169,6 +1169,7 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, split_ellipse
     let mixed_projection: Vec<_> = gs.iter().map(|g| workspace.centered && mixes_collapsed_axes(g)).collect();
     let centered_ellipse = workspace.centered && is_mixed_ellipse_input(gs, op);
     let centered_pair = centered_ellipse && gs.len() == 2;
+    let common_crossing = centered_pair && !split_ellipse;
     let tol = workspace.scale() * f64::from(tol).max(ext * 3e-12);
     let ws = |p| workspace.snap(p);
     let mut curves: Vec<[[f64; 2]; 4]> = Vec::new();
@@ -1316,7 +1317,7 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, split_ellipse
                 (point, point)
             } else {
                 let crossings = inner.get(&x).ok_or_else(bad)?;
-                let j = if split_ellipse {
+                let j = if split_ellipse || common_crossing {
                     // Combine duplicates each span. Use the actual crossing partner.
                     crossings.iter().find(|entry| entry.0 == i).ok_or_else(bad)?.3
                 } else {
@@ -1357,6 +1358,22 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, split_ellipse
                 (point, resume)
             };
             news.push((i, k, v, resume));
+        }
+        if common_crossing && !x.whole() {
+            let mut sources = news.iter().filter_map(|&(i, _, point, _)| {
+                let line = lines.get(i)?;
+                (line.tag == 0).then_some((line.s, point))
+            });
+            if let (Some((a, va)), Some((b, vb)), None) = (sources.next(), sources.next(), sources.next()) {
+                // The earliest source head supplies the shared vertex. Each
+                // source still resumes subsequent cuts from its own position.
+                let point = if sweep(Q::int(a), Q::int(b)).is_gt() { vb } else { va };
+                if point.0.is_finite() && point.1.is_finite() {
+                    for entry in &mut news {
+                        entry.2 = point;
+                    }
+                }
+            }
         }
         if split_ellipse && !x.whole() {
             let &(_, _, point, _) = news.first().ok_or_else(bad)?;
