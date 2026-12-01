@@ -3700,6 +3700,822 @@ d2rrect 0 -3e38 0 3e38 0.23 1.5e38 0.115
 d2fillg 0 255 255 255 255
 d2read
 end");
+    s.push_str(r#"case shared-tip-cascade-alt-solid-outline
+d2path 0 alt m 0 0 1 6 7 0 z m 0 0 2 8 6 1 z m 0 0 3 7 8 2 z m 0 0 4 8 7 3 z
+d2outline 0
+end
+
+case shared-tip-cascade-alt-solid-tess
+d2path 0 alt m 0 0 1 6 7 0 z m 0 0 2 8 6 1 z m 0 0 3 7 8 2 z m 0 0 4 8 7 3 z
+d2tess 0
+end
+
+case shared-tip-cascade-alt-solid-union
+d2path 0 alt m 0 0 1 6 7 0 z m 0 0 2 8 6 1 z
+d2path 1 alt m 0 0 3 7 8 2 z m 0 0 4 8 7 3 z
+d2combine 0 1 union
+end
+
+case shared-tip-cascade-alt-solid-intersect
+d2path 0 alt m 0 0 1 6 7 0 z m 0 0 2 8 6 1 z
+d2path 1 alt m 0 0 3 7 8 2 z m 0 0 4 8 7 3 z
+d2combine 0 1 intersect
+end
+
+case shared-tip-cascade-alt-solid-xor
+d2path 0 alt m 0 0 1 6 7 0 z m 0 0 2 8 6 1 z
+d2path 1 alt m 0 0 3 7 8 2 z m 0 0 4 8 7 3 z
+d2combine 0 1 xor
+end
+
+case shared-tip-cascade-alt-solid-exclude
+d2path 0 alt m 0 0 1 6 7 0 z m 0 0 2 8 6 1 z
+d2path 1 alt m 0 0 3 7 8 2 z m 0 0 4 8 7 3 z
+d2combine 0 1 exclude
+end
+
+case shared-tip-cascade-alt-flip-outline
+d2path 0 alt m 0 0 1 6 7 0 z m 0 0 6 1 2 8 z m 0 0 3 7 8 2 z m 0 0 7 3 4 8 z
+d2outline 0
+end
+
+case shared-tip-cascade-alt-flip-tess
+d2path 0 alt m 0 0 1 6 7 0 z m 0 0 6 1 2 8 z m 0 0 3 7 8 2 z m 0 0 7 3 4 8 z
+d2tess 0
+end
+
+case shared-tip-cascade-alt-flip-union
+d2path 0 alt m 0 0 1 6 7 0 z m 0 0 6 1 2 8 z
+d2path 1 alt m 0 0 3 7 8 2 z m 0 0 7 3 4 8 z
+d2combine 0 1 union
+end
+
+case shared-tip-cascade-alt-flip-intersect
+d2path 0 alt m 0 0 1 6 7 0 z m 0 0 6 1 2 8 z
+d2path 1 alt m 0 0 3 7 8 2 z m 0 0 7 3 4 8 z
+d2combine 0 1 intersect
+end
+
+case shared-tip-cascade-alt-flip-xor
+d2path 0 alt m 0 0 1 6 7 0 z m 0 0 6 1 2 8 z
+d2path 1 alt m 0 0 3 7 8 2 z m 0 0 7 3 4 8 z
+d2combine 0 1 xor
+end
+
+case shared-tip-cascade-alt-flip-exclude
+d2path 0 alt m 0 0 1 6 7 0 z m 0 0 6 1 2 8 z
+d2path 1 alt m 0 0 3 7 8 2 z m 0 0 7 3 4 8 z
+d2combine 0 1 exclude
+end
+
+case shared-tip-cascade-alt-hollow-outline
+d2path 0 alt m 0 0 1 6 7 0 z h 0 0 2 8 6 1 z m 0 0 3 7 8 2 z h 0 0 4 8 7 3 z
+d2outline 0
+end
+
+case shared-tip-cascade-alt-hollow-tess
+d2path 0 alt m 0 0 1 6 7 0 z h 0 0 2 8 6 1 z m 0 0 3 7 8 2 z h 0 0 4 8 7 3 z
+d2tess 0
+end
+
+case shared-tip-cascade-alt-hollow-union
+d2path 0 alt m 0 0 1 6 7 0 z h 0 0 2 8 6 1 z
+d2path 1 alt m 0 0 3 7 8 2 z h 0 0 4 8 7 3 z
+d2combine 0 1 union
+end
+
+case shared-tip-cascade-alt-hollow-intersect
+d2path 0 alt m 0 0 1 6 7 0 z h 0 0 2 8 6 1 z
+d2path 1 alt m 0 0 3 7 8 2 z h 0 0 4 8 7 3 z
+d2combine 0 1 intersect
+end
+
+case shared-tip-cascade-alt-hollow-xor
+d2path 0 alt m 0 0 1 6 7 0 z h 0 0 2 8 6 1 z
+d2path 1 alt m 0 0 3 7 8 2 z h 0 0 4 8 7 3 z
+d2combine 0 1 xor
+end
+
+case shared-tip-cascade-alt-hollow-exclude
+d2path 0 alt m 0 0 1 6 7 0 z h 0 0 2 8 6 1 z
+d2path 1 alt m 0 0 3 7 8 2 z h 0 0 4 8 7 3 z
+d2combine 0 1 exclude
+end
+
+case shared-tip-cascade-wind-solid-outline
+d2path 0 wind m 0 0 1 6 7 0 z m 0 0 2 8 6 1 z m 0 0 3 7 8 2 z m 0 0 4 8 7 3 z
+d2outline 0
+end
+
+case shared-tip-cascade-wind-solid-tess
+d2path 0 wind m 0 0 1 6 7 0 z m 0 0 2 8 6 1 z m 0 0 3 7 8 2 z m 0 0 4 8 7 3 z
+d2tess 0
+end
+
+case shared-tip-cascade-wind-solid-union
+d2path 0 wind m 0 0 1 6 7 0 z m 0 0 2 8 6 1 z
+d2path 1 wind m 0 0 3 7 8 2 z m 0 0 4 8 7 3 z
+d2combine 0 1 union
+end
+
+case shared-tip-cascade-wind-solid-intersect
+d2path 0 wind m 0 0 1 6 7 0 z m 0 0 2 8 6 1 z
+d2path 1 wind m 0 0 3 7 8 2 z m 0 0 4 8 7 3 z
+d2combine 0 1 intersect
+end
+
+case shared-tip-cascade-wind-solid-xor
+d2path 0 wind m 0 0 1 6 7 0 z m 0 0 2 8 6 1 z
+d2path 1 wind m 0 0 3 7 8 2 z m 0 0 4 8 7 3 z
+d2combine 0 1 xor
+end
+
+case shared-tip-cascade-wind-solid-exclude
+d2path 0 wind m 0 0 1 6 7 0 z m 0 0 2 8 6 1 z
+d2path 1 wind m 0 0 3 7 8 2 z m 0 0 4 8 7 3 z
+d2combine 0 1 exclude
+end
+
+case shared-tip-cascade-wind-flip-outline
+d2path 0 wind m 0 0 1 6 7 0 z m 0 0 6 1 2 8 z m 0 0 3 7 8 2 z m 0 0 7 3 4 8 z
+d2outline 0
+end
+
+case shared-tip-cascade-wind-flip-tess
+d2path 0 wind m 0 0 1 6 7 0 z m 0 0 6 1 2 8 z m 0 0 3 7 8 2 z m 0 0 7 3 4 8 z
+d2tess 0
+end
+
+case shared-tip-cascade-wind-flip-union
+d2path 0 wind m 0 0 1 6 7 0 z m 0 0 6 1 2 8 z
+d2path 1 wind m 0 0 3 7 8 2 z m 0 0 7 3 4 8 z
+d2combine 0 1 union
+end
+
+case shared-tip-cascade-wind-flip-intersect
+d2path 0 wind m 0 0 1 6 7 0 z m 0 0 6 1 2 8 z
+d2path 1 wind m 0 0 3 7 8 2 z m 0 0 7 3 4 8 z
+d2combine 0 1 intersect
+end
+
+case shared-tip-cascade-wind-flip-xor
+d2path 0 wind m 0 0 1 6 7 0 z m 0 0 6 1 2 8 z
+d2path 1 wind m 0 0 3 7 8 2 z m 0 0 7 3 4 8 z
+d2combine 0 1 xor
+end
+
+case shared-tip-cascade-wind-flip-exclude
+d2path 0 wind m 0 0 1 6 7 0 z m 0 0 6 1 2 8 z
+d2path 1 wind m 0 0 3 7 8 2 z m 0 0 7 3 4 8 z
+d2combine 0 1 exclude
+end
+
+case shared-tip-cascade-wind-hollow-outline
+d2path 0 wind m 0 0 1 6 7 0 z h 0 0 2 8 6 1 z m 0 0 3 7 8 2 z h 0 0 4 8 7 3 z
+d2outline 0
+end
+
+case shared-tip-cascade-wind-hollow-tess
+d2path 0 wind m 0 0 1 6 7 0 z h 0 0 2 8 6 1 z m 0 0 3 7 8 2 z h 0 0 4 8 7 3 z
+d2tess 0
+end
+
+case shared-tip-cascade-wind-hollow-union
+d2path 0 wind m 0 0 1 6 7 0 z h 0 0 2 8 6 1 z
+d2path 1 wind m 0 0 3 7 8 2 z h 0 0 4 8 7 3 z
+d2combine 0 1 union
+end
+
+case shared-tip-cascade-wind-hollow-intersect
+d2path 0 wind m 0 0 1 6 7 0 z h 0 0 2 8 6 1 z
+d2path 1 wind m 0 0 3 7 8 2 z h 0 0 4 8 7 3 z
+d2combine 0 1 intersect
+end
+
+case shared-tip-cascade-wind-hollow-xor
+d2path 0 wind m 0 0 1 6 7 0 z h 0 0 2 8 6 1 z
+d2path 1 wind m 0 0 3 7 8 2 z h 0 0 4 8 7 3 z
+d2combine 0 1 xor
+end
+
+case shared-tip-cascade-wind-hollow-exclude
+d2path 0 wind m 0 0 1 6 7 0 z h 0 0 2 8 6 1 z
+d2path 1 wind m 0 0 3 7 8 2 z h 0 0 4 8 7 3 z
+d2combine 0 1 exclude
+end
+
+case shared-tip-same-ray-alt-solid-outline
+d2path 0 alt m 0 0 0 4 5 0 z m 0 0 0 7 6 3 z m 0 0 0 9 6 -2 z m 0 0 0 5 -4 2 z
+d2outline 0
+end
+
+case shared-tip-same-ray-alt-solid-tess
+d2path 0 alt m 0 0 0 4 5 0 z m 0 0 0 7 6 3 z m 0 0 0 9 6 -2 z m 0 0 0 5 -4 2 z
+d2tess 0
+end
+
+case shared-tip-same-ray-alt-solid-union
+d2path 0 alt m 0 0 0 4 5 0 z m 0 0 0 7 6 3 z
+d2path 1 alt m 0 0 0 9 6 -2 z m 0 0 0 5 -4 2 z
+d2combine 0 1 union
+end
+
+case shared-tip-same-ray-alt-solid-intersect
+d2path 0 alt m 0 0 0 4 5 0 z m 0 0 0 7 6 3 z
+d2path 1 alt m 0 0 0 9 6 -2 z m 0 0 0 5 -4 2 z
+d2combine 0 1 intersect
+end
+
+case shared-tip-same-ray-alt-solid-xor
+d2path 0 alt m 0 0 0 4 5 0 z m 0 0 0 7 6 3 z
+d2path 1 alt m 0 0 0 9 6 -2 z m 0 0 0 5 -4 2 z
+d2combine 0 1 xor
+end
+
+case shared-tip-same-ray-alt-solid-exclude
+d2path 0 alt m 0 0 0 4 5 0 z m 0 0 0 7 6 3 z
+d2path 1 alt m 0 0 0 9 6 -2 z m 0 0 0 5 -4 2 z
+d2combine 0 1 exclude
+end
+
+case shared-tip-same-ray-alt-flip-outline
+d2path 0 alt m 0 0 0 4 5 0 z m 0 0 6 3 0 7 z m 0 0 0 9 6 -2 z m 0 0 -4 2 0 5 z
+d2outline 0
+end
+
+case shared-tip-same-ray-alt-flip-tess
+d2path 0 alt m 0 0 0 4 5 0 z m 0 0 6 3 0 7 z m 0 0 0 9 6 -2 z m 0 0 -4 2 0 5 z
+d2tess 0
+end
+
+case shared-tip-same-ray-alt-flip-union
+d2path 0 alt m 0 0 0 4 5 0 z m 0 0 6 3 0 7 z
+d2path 1 alt m 0 0 0 9 6 -2 z m 0 0 -4 2 0 5 z
+d2combine 0 1 union
+end
+
+case shared-tip-same-ray-alt-flip-intersect
+d2path 0 alt m 0 0 0 4 5 0 z m 0 0 6 3 0 7 z
+d2path 1 alt m 0 0 0 9 6 -2 z m 0 0 -4 2 0 5 z
+d2combine 0 1 intersect
+end
+
+case shared-tip-same-ray-alt-flip-xor
+d2path 0 alt m 0 0 0 4 5 0 z m 0 0 6 3 0 7 z
+d2path 1 alt m 0 0 0 9 6 -2 z m 0 0 -4 2 0 5 z
+d2combine 0 1 xor
+end
+
+case shared-tip-same-ray-alt-flip-exclude
+d2path 0 alt m 0 0 0 4 5 0 z m 0 0 6 3 0 7 z
+d2path 1 alt m 0 0 0 9 6 -2 z m 0 0 -4 2 0 5 z
+d2combine 0 1 exclude
+end
+
+case shared-tip-same-ray-alt-hollow-outline
+d2path 0 alt m 0 0 0 4 5 0 z h 0 0 0 7 6 3 z m 0 0 0 9 6 -2 z h 0 0 0 5 -4 2 z
+d2outline 0
+end
+
+case shared-tip-same-ray-alt-hollow-tess
+d2path 0 alt m 0 0 0 4 5 0 z h 0 0 0 7 6 3 z m 0 0 0 9 6 -2 z h 0 0 0 5 -4 2 z
+d2tess 0
+end
+
+case shared-tip-same-ray-alt-hollow-union
+d2path 0 alt m 0 0 0 4 5 0 z h 0 0 0 7 6 3 z
+d2path 1 alt m 0 0 0 9 6 -2 z h 0 0 0 5 -4 2 z
+d2combine 0 1 union
+end
+
+case shared-tip-same-ray-alt-hollow-intersect
+d2path 0 alt m 0 0 0 4 5 0 z h 0 0 0 7 6 3 z
+d2path 1 alt m 0 0 0 9 6 -2 z h 0 0 0 5 -4 2 z
+d2combine 0 1 intersect
+end
+
+case shared-tip-same-ray-alt-hollow-xor
+d2path 0 alt m 0 0 0 4 5 0 z h 0 0 0 7 6 3 z
+d2path 1 alt m 0 0 0 9 6 -2 z h 0 0 0 5 -4 2 z
+d2combine 0 1 xor
+end
+
+case shared-tip-same-ray-alt-hollow-exclude
+d2path 0 alt m 0 0 0 4 5 0 z h 0 0 0 7 6 3 z
+d2path 1 alt m 0 0 0 9 6 -2 z h 0 0 0 5 -4 2 z
+d2combine 0 1 exclude
+end
+
+case shared-tip-same-ray-wind-solid-outline
+d2path 0 wind m 0 0 0 4 5 0 z m 0 0 0 7 6 3 z m 0 0 0 9 6 -2 z m 0 0 0 5 -4 2 z
+d2outline 0
+end
+
+case shared-tip-same-ray-wind-solid-tess
+d2path 0 wind m 0 0 0 4 5 0 z m 0 0 0 7 6 3 z m 0 0 0 9 6 -2 z m 0 0 0 5 -4 2 z
+d2tess 0
+end
+
+case shared-tip-same-ray-wind-solid-union
+d2path 0 wind m 0 0 0 4 5 0 z m 0 0 0 7 6 3 z
+d2path 1 wind m 0 0 0 9 6 -2 z m 0 0 0 5 -4 2 z
+d2combine 0 1 union
+end
+
+case shared-tip-same-ray-wind-solid-intersect
+d2path 0 wind m 0 0 0 4 5 0 z m 0 0 0 7 6 3 z
+d2path 1 wind m 0 0 0 9 6 -2 z m 0 0 0 5 -4 2 z
+d2combine 0 1 intersect
+end
+
+case shared-tip-same-ray-wind-solid-xor
+d2path 0 wind m 0 0 0 4 5 0 z m 0 0 0 7 6 3 z
+d2path 1 wind m 0 0 0 9 6 -2 z m 0 0 0 5 -4 2 z
+d2combine 0 1 xor
+end
+
+case shared-tip-same-ray-wind-solid-exclude
+d2path 0 wind m 0 0 0 4 5 0 z m 0 0 0 7 6 3 z
+d2path 1 wind m 0 0 0 9 6 -2 z m 0 0 0 5 -4 2 z
+d2combine 0 1 exclude
+end
+
+case shared-tip-same-ray-wind-flip-outline
+d2path 0 wind m 0 0 0 4 5 0 z m 0 0 6 3 0 7 z m 0 0 0 9 6 -2 z m 0 0 -4 2 0 5 z
+d2outline 0
+end
+
+case shared-tip-same-ray-wind-flip-tess
+d2path 0 wind m 0 0 0 4 5 0 z m 0 0 6 3 0 7 z m 0 0 0 9 6 -2 z m 0 0 -4 2 0 5 z
+d2tess 0
+end
+
+case shared-tip-same-ray-wind-flip-union
+d2path 0 wind m 0 0 0 4 5 0 z m 0 0 6 3 0 7 z
+d2path 1 wind m 0 0 0 9 6 -2 z m 0 0 -4 2 0 5 z
+d2combine 0 1 union
+end
+
+case shared-tip-same-ray-wind-flip-intersect
+d2path 0 wind m 0 0 0 4 5 0 z m 0 0 6 3 0 7 z
+d2path 1 wind m 0 0 0 9 6 -2 z m 0 0 -4 2 0 5 z
+d2combine 0 1 intersect
+end
+
+case shared-tip-same-ray-wind-flip-xor
+d2path 0 wind m 0 0 0 4 5 0 z m 0 0 6 3 0 7 z
+d2path 1 wind m 0 0 0 9 6 -2 z m 0 0 -4 2 0 5 z
+d2combine 0 1 xor
+end
+
+case shared-tip-same-ray-wind-flip-exclude
+d2path 0 wind m 0 0 0 4 5 0 z m 0 0 6 3 0 7 z
+d2path 1 wind m 0 0 0 9 6 -2 z m 0 0 -4 2 0 5 z
+d2combine 0 1 exclude
+end
+
+case shared-tip-same-ray-wind-hollow-outline
+d2path 0 wind m 0 0 0 4 5 0 z h 0 0 0 7 6 3 z m 0 0 0 9 6 -2 z h 0 0 0 5 -4 2 z
+d2outline 0
+end
+
+case shared-tip-same-ray-wind-hollow-tess
+d2path 0 wind m 0 0 0 4 5 0 z h 0 0 0 7 6 3 z m 0 0 0 9 6 -2 z h 0 0 0 5 -4 2 z
+d2tess 0
+end
+
+case shared-tip-same-ray-wind-hollow-union
+d2path 0 wind m 0 0 0 4 5 0 z h 0 0 0 7 6 3 z
+d2path 1 wind m 0 0 0 9 6 -2 z h 0 0 0 5 -4 2 z
+d2combine 0 1 union
+end
+
+case shared-tip-same-ray-wind-hollow-intersect
+d2path 0 wind m 0 0 0 4 5 0 z h 0 0 0 7 6 3 z
+d2path 1 wind m 0 0 0 9 6 -2 z h 0 0 0 5 -4 2 z
+d2combine 0 1 intersect
+end
+
+case shared-tip-same-ray-wind-hollow-xor
+d2path 0 wind m 0 0 0 4 5 0 z h 0 0 0 7 6 3 z
+d2path 1 wind m 0 0 0 9 6 -2 z h 0 0 0 5 -4 2 z
+d2combine 0 1 xor
+end
+
+case shared-tip-same-ray-wind-hollow-exclude
+d2path 0 wind m 0 0 0 4 5 0 z h 0 0 0 7 6 3 z
+d2path 1 wind m 0 0 0 9 6 -2 z h 0 0 0 5 -4 2 z
+d2combine 0 1 exclude
+end
+
+case shared-tip-fork-alt-solid-outline
+d2path 0 alt m 0 0 -3 7 2 7 z m 0 0 -1 8 5 3 z m 0 0 0 -6 -6 3 z m 0 0 6 -3 6 3 z
+d2outline 0
+end
+
+case shared-tip-fork-alt-solid-tess
+d2path 0 alt m 0 0 -3 7 2 7 z m 0 0 -1 8 5 3 z m 0 0 0 -6 -6 3 z m 0 0 6 -3 6 3 z
+d2tess 0
+end
+
+case shared-tip-fork-alt-solid-union
+d2path 0 alt m 0 0 -3 7 2 7 z m 0 0 -1 8 5 3 z
+d2path 1 alt m 0 0 0 -6 -6 3 z m 0 0 6 -3 6 3 z
+d2combine 0 1 union
+end
+
+case shared-tip-fork-alt-solid-intersect
+d2path 0 alt m 0 0 -3 7 2 7 z m 0 0 -1 8 5 3 z
+d2path 1 alt m 0 0 0 -6 -6 3 z m 0 0 6 -3 6 3 z
+d2combine 0 1 intersect
+end
+
+case shared-tip-fork-alt-solid-xor
+d2path 0 alt m 0 0 -3 7 2 7 z m 0 0 -1 8 5 3 z
+d2path 1 alt m 0 0 0 -6 -6 3 z m 0 0 6 -3 6 3 z
+d2combine 0 1 xor
+end
+
+case shared-tip-fork-alt-solid-exclude
+d2path 0 alt m 0 0 -3 7 2 7 z m 0 0 -1 8 5 3 z
+d2path 1 alt m 0 0 0 -6 -6 3 z m 0 0 6 -3 6 3 z
+d2combine 0 1 exclude
+end
+
+case shared-tip-fork-alt-flip-outline
+d2path 0 alt m 0 0 -3 7 2 7 z m 0 0 5 3 -1 8 z m 0 0 0 -6 -6 3 z m 0 0 6 3 6 -3 z
+d2outline 0
+end
+
+case shared-tip-fork-alt-flip-tess
+d2path 0 alt m 0 0 -3 7 2 7 z m 0 0 5 3 -1 8 z m 0 0 0 -6 -6 3 z m 0 0 6 3 6 -3 z
+d2tess 0
+end
+
+case shared-tip-fork-alt-flip-union
+d2path 0 alt m 0 0 -3 7 2 7 z m 0 0 5 3 -1 8 z
+d2path 1 alt m 0 0 0 -6 -6 3 z m 0 0 6 3 6 -3 z
+d2combine 0 1 union
+end
+
+case shared-tip-fork-alt-flip-intersect
+d2path 0 alt m 0 0 -3 7 2 7 z m 0 0 5 3 -1 8 z
+d2path 1 alt m 0 0 0 -6 -6 3 z m 0 0 6 3 6 -3 z
+d2combine 0 1 intersect
+end
+
+case shared-tip-fork-alt-flip-xor
+d2path 0 alt m 0 0 -3 7 2 7 z m 0 0 5 3 -1 8 z
+d2path 1 alt m 0 0 0 -6 -6 3 z m 0 0 6 3 6 -3 z
+d2combine 0 1 xor
+end
+
+case shared-tip-fork-alt-flip-exclude
+d2path 0 alt m 0 0 -3 7 2 7 z m 0 0 5 3 -1 8 z
+d2path 1 alt m 0 0 0 -6 -6 3 z m 0 0 6 3 6 -3 z
+d2combine 0 1 exclude
+end
+
+case shared-tip-fork-alt-hollow-outline
+d2path 0 alt m 0 0 -3 7 2 7 z h 0 0 -1 8 5 3 z m 0 0 0 -6 -6 3 z h 0 0 6 -3 6 3 z
+d2outline 0
+end
+
+case shared-tip-fork-alt-hollow-tess
+d2path 0 alt m 0 0 -3 7 2 7 z h 0 0 -1 8 5 3 z m 0 0 0 -6 -6 3 z h 0 0 6 -3 6 3 z
+d2tess 0
+end
+
+case shared-tip-fork-alt-hollow-union
+d2path 0 alt m 0 0 -3 7 2 7 z h 0 0 -1 8 5 3 z
+d2path 1 alt m 0 0 0 -6 -6 3 z h 0 0 6 -3 6 3 z
+d2combine 0 1 union
+end
+
+case shared-tip-fork-alt-hollow-intersect
+d2path 0 alt m 0 0 -3 7 2 7 z h 0 0 -1 8 5 3 z
+d2path 1 alt m 0 0 0 -6 -6 3 z h 0 0 6 -3 6 3 z
+d2combine 0 1 intersect
+end
+
+case shared-tip-fork-alt-hollow-xor
+d2path 0 alt m 0 0 -3 7 2 7 z h 0 0 -1 8 5 3 z
+d2path 1 alt m 0 0 0 -6 -6 3 z h 0 0 6 -3 6 3 z
+d2combine 0 1 xor
+end
+
+case shared-tip-fork-alt-hollow-exclude
+d2path 0 alt m 0 0 -3 7 2 7 z h 0 0 -1 8 5 3 z
+d2path 1 alt m 0 0 0 -6 -6 3 z h 0 0 6 -3 6 3 z
+d2combine 0 1 exclude
+end
+
+case shared-tip-fork-wind-solid-outline
+d2path 0 wind m 0 0 -3 7 2 7 z m 0 0 -1 8 5 3 z m 0 0 0 -6 -6 3 z m 0 0 6 -3 6 3 z
+d2outline 0
+end
+
+case shared-tip-fork-wind-solid-tess
+d2path 0 wind m 0 0 -3 7 2 7 z m 0 0 -1 8 5 3 z m 0 0 0 -6 -6 3 z m 0 0 6 -3 6 3 z
+d2tess 0
+end
+
+case shared-tip-fork-wind-solid-union
+d2path 0 wind m 0 0 -3 7 2 7 z m 0 0 -1 8 5 3 z
+d2path 1 wind m 0 0 0 -6 -6 3 z m 0 0 6 -3 6 3 z
+d2combine 0 1 union
+end
+
+case shared-tip-fork-wind-solid-intersect
+d2path 0 wind m 0 0 -3 7 2 7 z m 0 0 -1 8 5 3 z
+d2path 1 wind m 0 0 0 -6 -6 3 z m 0 0 6 -3 6 3 z
+d2combine 0 1 intersect
+end
+
+case shared-tip-fork-wind-solid-xor
+d2path 0 wind m 0 0 -3 7 2 7 z m 0 0 -1 8 5 3 z
+d2path 1 wind m 0 0 0 -6 -6 3 z m 0 0 6 -3 6 3 z
+d2combine 0 1 xor
+end
+
+case shared-tip-fork-wind-solid-exclude
+d2path 0 wind m 0 0 -3 7 2 7 z m 0 0 -1 8 5 3 z
+d2path 1 wind m 0 0 0 -6 -6 3 z m 0 0 6 -3 6 3 z
+d2combine 0 1 exclude
+end
+
+case shared-tip-fork-wind-flip-outline
+d2path 0 wind m 0 0 -3 7 2 7 z m 0 0 5 3 -1 8 z m 0 0 0 -6 -6 3 z m 0 0 6 3 6 -3 z
+d2outline 0
+end
+
+case shared-tip-fork-wind-flip-tess
+d2path 0 wind m 0 0 -3 7 2 7 z m 0 0 5 3 -1 8 z m 0 0 0 -6 -6 3 z m 0 0 6 3 6 -3 z
+d2tess 0
+end
+
+case shared-tip-fork-wind-flip-union
+d2path 0 wind m 0 0 -3 7 2 7 z m 0 0 5 3 -1 8 z
+d2path 1 wind m 0 0 0 -6 -6 3 z m 0 0 6 3 6 -3 z
+d2combine 0 1 union
+end
+
+case shared-tip-fork-wind-flip-intersect
+d2path 0 wind m 0 0 -3 7 2 7 z m 0 0 5 3 -1 8 z
+d2path 1 wind m 0 0 0 -6 -6 3 z m 0 0 6 3 6 -3 z
+d2combine 0 1 intersect
+end
+
+case shared-tip-fork-wind-flip-xor
+d2path 0 wind m 0 0 -3 7 2 7 z m 0 0 5 3 -1 8 z
+d2path 1 wind m 0 0 0 -6 -6 3 z m 0 0 6 3 6 -3 z
+d2combine 0 1 xor
+end
+
+case shared-tip-fork-wind-flip-exclude
+d2path 0 wind m 0 0 -3 7 2 7 z m 0 0 5 3 -1 8 z
+d2path 1 wind m 0 0 0 -6 -6 3 z m 0 0 6 3 6 -3 z
+d2combine 0 1 exclude
+end
+
+case shared-tip-fork-wind-hollow-outline
+d2path 0 wind m 0 0 -3 7 2 7 z h 0 0 -1 8 5 3 z m 0 0 0 -6 -6 3 z h 0 0 6 -3 6 3 z
+d2outline 0
+end
+
+case shared-tip-fork-wind-hollow-tess
+d2path 0 wind m 0 0 -3 7 2 7 z h 0 0 -1 8 5 3 z m 0 0 0 -6 -6 3 z h 0 0 6 -3 6 3 z
+d2tess 0
+end
+
+case shared-tip-fork-wind-hollow-union
+d2path 0 wind m 0 0 -3 7 2 7 z h 0 0 -1 8 5 3 z
+d2path 1 wind m 0 0 0 -6 -6 3 z h 0 0 6 -3 6 3 z
+d2combine 0 1 union
+end
+
+case shared-tip-fork-wind-hollow-intersect
+d2path 0 wind m 0 0 -3 7 2 7 z h 0 0 -1 8 5 3 z
+d2path 1 wind m 0 0 0 -6 -6 3 z h 0 0 6 -3 6 3 z
+d2combine 0 1 intersect
+end
+
+case shared-tip-fork-wind-hollow-xor
+d2path 0 wind m 0 0 -3 7 2 7 z h 0 0 -1 8 5 3 z
+d2path 1 wind m 0 0 0 -6 -6 3 z h 0 0 6 -3 6 3 z
+d2combine 0 1 xor
+end
+
+case shared-tip-fork-wind-hollow-exclude
+d2path 0 wind m 0 0 -3 7 2 7 z h 0 0 -1 8 5 3 z
+d2path 1 wind m 0 0 0 -6 -6 3 z h 0 0 6 -3 6 3 z
+d2combine 0 1 exclude
+end
+
+case shared-tip-through-alt-solid-outline
+d2path 0 alt m 0 0 -4 7 3 6 z m 0 0 -3 5 4 7 z m 0 0 -2 -7 5 -4 z m 0 0 -8 -1 8 0 z
+d2outline 0
+end
+
+case shared-tip-through-alt-solid-tess
+d2path 0 alt m 0 0 -4 7 3 6 z m 0 0 -3 5 4 7 z m 0 0 -2 -7 5 -4 z m 0 0 -8 -1 8 0 z
+d2tess 0
+end
+
+case shared-tip-through-alt-solid-union
+d2path 0 alt m 0 0 -4 7 3 6 z m 0 0 -3 5 4 7 z
+d2path 1 alt m 0 0 -2 -7 5 -4 z m 0 0 -8 -1 8 0 z
+d2combine 0 1 union
+end
+
+case shared-tip-through-alt-solid-intersect
+d2path 0 alt m 0 0 -4 7 3 6 z m 0 0 -3 5 4 7 z
+d2path 1 alt m 0 0 -2 -7 5 -4 z m 0 0 -8 -1 8 0 z
+d2combine 0 1 intersect
+end
+
+case shared-tip-through-alt-solid-xor
+d2path 0 alt m 0 0 -4 7 3 6 z m 0 0 -3 5 4 7 z
+d2path 1 alt m 0 0 -2 -7 5 -4 z m 0 0 -8 -1 8 0 z
+d2combine 0 1 xor
+end
+
+case shared-tip-through-alt-solid-exclude
+d2path 0 alt m 0 0 -4 7 3 6 z m 0 0 -3 5 4 7 z
+d2path 1 alt m 0 0 -2 -7 5 -4 z m 0 0 -8 -1 8 0 z
+d2combine 0 1 exclude
+end
+
+case shared-tip-through-alt-flip-outline
+d2path 0 alt m 0 0 -4 7 3 6 z m 0 0 4 7 -3 5 z m 0 0 -2 -7 5 -4 z m 0 0 8 0 -8 -1 z
+d2outline 0
+end
+
+case shared-tip-through-alt-flip-tess
+d2path 0 alt m 0 0 -4 7 3 6 z m 0 0 4 7 -3 5 z m 0 0 -2 -7 5 -4 z m 0 0 8 0 -8 -1 z
+d2tess 0
+end
+
+case shared-tip-through-alt-flip-union
+d2path 0 alt m 0 0 -4 7 3 6 z m 0 0 4 7 -3 5 z
+d2path 1 alt m 0 0 -2 -7 5 -4 z m 0 0 8 0 -8 -1 z
+d2combine 0 1 union
+end
+
+case shared-tip-through-alt-flip-intersect
+d2path 0 alt m 0 0 -4 7 3 6 z m 0 0 4 7 -3 5 z
+d2path 1 alt m 0 0 -2 -7 5 -4 z m 0 0 8 0 -8 -1 z
+d2combine 0 1 intersect
+end
+
+case shared-tip-through-alt-flip-xor
+d2path 0 alt m 0 0 -4 7 3 6 z m 0 0 4 7 -3 5 z
+d2path 1 alt m 0 0 -2 -7 5 -4 z m 0 0 8 0 -8 -1 z
+d2combine 0 1 xor
+end
+
+case shared-tip-through-alt-flip-exclude
+d2path 0 alt m 0 0 -4 7 3 6 z m 0 0 4 7 -3 5 z
+d2path 1 alt m 0 0 -2 -7 5 -4 z m 0 0 8 0 -8 -1 z
+d2combine 0 1 exclude
+end
+
+case shared-tip-through-alt-hollow-outline
+d2path 0 alt m 0 0 -4 7 3 6 z h 0 0 -3 5 4 7 z m 0 0 -2 -7 5 -4 z h 0 0 -8 -1 8 0 z
+d2outline 0
+end
+
+case shared-tip-through-alt-hollow-tess
+d2path 0 alt m 0 0 -4 7 3 6 z h 0 0 -3 5 4 7 z m 0 0 -2 -7 5 -4 z h 0 0 -8 -1 8 0 z
+d2tess 0
+end
+
+case shared-tip-through-alt-hollow-union
+d2path 0 alt m 0 0 -4 7 3 6 z h 0 0 -3 5 4 7 z
+d2path 1 alt m 0 0 -2 -7 5 -4 z h 0 0 -8 -1 8 0 z
+d2combine 0 1 union
+end
+
+case shared-tip-through-alt-hollow-intersect
+d2path 0 alt m 0 0 -4 7 3 6 z h 0 0 -3 5 4 7 z
+d2path 1 alt m 0 0 -2 -7 5 -4 z h 0 0 -8 -1 8 0 z
+d2combine 0 1 intersect
+end
+
+case shared-tip-through-alt-hollow-xor
+d2path 0 alt m 0 0 -4 7 3 6 z h 0 0 -3 5 4 7 z
+d2path 1 alt m 0 0 -2 -7 5 -4 z h 0 0 -8 -1 8 0 z
+d2combine 0 1 xor
+end
+
+case shared-tip-through-alt-hollow-exclude
+d2path 0 alt m 0 0 -4 7 3 6 z h 0 0 -3 5 4 7 z
+d2path 1 alt m 0 0 -2 -7 5 -4 z h 0 0 -8 -1 8 0 z
+d2combine 0 1 exclude
+end
+
+case shared-tip-through-wind-solid-outline
+d2path 0 wind m 0 0 -4 7 3 6 z m 0 0 -3 5 4 7 z m 0 0 -2 -7 5 -4 z m 0 0 -8 -1 8 0 z
+d2outline 0
+end
+
+case shared-tip-through-wind-solid-tess
+d2path 0 wind m 0 0 -4 7 3 6 z m 0 0 -3 5 4 7 z m 0 0 -2 -7 5 -4 z m 0 0 -8 -1 8 0 z
+d2tess 0
+end
+
+case shared-tip-through-wind-solid-union
+d2path 0 wind m 0 0 -4 7 3 6 z m 0 0 -3 5 4 7 z
+d2path 1 wind m 0 0 -2 -7 5 -4 z m 0 0 -8 -1 8 0 z
+d2combine 0 1 union
+end
+
+case shared-tip-through-wind-solid-intersect
+d2path 0 wind m 0 0 -4 7 3 6 z m 0 0 -3 5 4 7 z
+d2path 1 wind m 0 0 -2 -7 5 -4 z m 0 0 -8 -1 8 0 z
+d2combine 0 1 intersect
+end
+
+case shared-tip-through-wind-solid-xor
+d2path 0 wind m 0 0 -4 7 3 6 z m 0 0 -3 5 4 7 z
+d2path 1 wind m 0 0 -2 -7 5 -4 z m 0 0 -8 -1 8 0 z
+d2combine 0 1 xor
+end
+
+case shared-tip-through-wind-solid-exclude
+d2path 0 wind m 0 0 -4 7 3 6 z m 0 0 -3 5 4 7 z
+d2path 1 wind m 0 0 -2 -7 5 -4 z m 0 0 -8 -1 8 0 z
+d2combine 0 1 exclude
+end
+
+case shared-tip-through-wind-flip-outline
+d2path 0 wind m 0 0 -4 7 3 6 z m 0 0 4 7 -3 5 z m 0 0 -2 -7 5 -4 z m 0 0 8 0 -8 -1 z
+d2outline 0
+end
+
+case shared-tip-through-wind-flip-tess
+d2path 0 wind m 0 0 -4 7 3 6 z m 0 0 4 7 -3 5 z m 0 0 -2 -7 5 -4 z m 0 0 8 0 -8 -1 z
+d2tess 0
+end
+
+case shared-tip-through-wind-flip-union
+d2path 0 wind m 0 0 -4 7 3 6 z m 0 0 4 7 -3 5 z
+d2path 1 wind m 0 0 -2 -7 5 -4 z m 0 0 8 0 -8 -1 z
+d2combine 0 1 union
+end
+
+case shared-tip-through-wind-flip-intersect
+d2path 0 wind m 0 0 -4 7 3 6 z m 0 0 4 7 -3 5 z
+d2path 1 wind m 0 0 -2 -7 5 -4 z m 0 0 8 0 -8 -1 z
+d2combine 0 1 intersect
+end
+
+case shared-tip-through-wind-flip-xor
+d2path 0 wind m 0 0 -4 7 3 6 z m 0 0 4 7 -3 5 z
+d2path 1 wind m 0 0 -2 -7 5 -4 z m 0 0 8 0 -8 -1 z
+d2combine 0 1 xor
+end
+
+case shared-tip-through-wind-flip-exclude
+d2path 0 wind m 0 0 -4 7 3 6 z m 0 0 4 7 -3 5 z
+d2path 1 wind m 0 0 -2 -7 5 -4 z m 0 0 8 0 -8 -1 z
+d2combine 0 1 exclude
+end
+
+case shared-tip-through-wind-hollow-outline
+d2path 0 wind m 0 0 -4 7 3 6 z h 0 0 -3 5 4 7 z m 0 0 -2 -7 5 -4 z h 0 0 -8 -1 8 0 z
+d2outline 0
+end
+
+case shared-tip-through-wind-hollow-tess
+d2path 0 wind m 0 0 -4 7 3 6 z h 0 0 -3 5 4 7 z m 0 0 -2 -7 5 -4 z h 0 0 -8 -1 8 0 z
+d2tess 0
+end
+
+case shared-tip-through-wind-hollow-union
+d2path 0 wind m 0 0 -4 7 3 6 z h 0 0 -3 5 4 7 z
+d2path 1 wind m 0 0 -2 -7 5 -4 z h 0 0 -8 -1 8 0 z
+d2combine 0 1 union
+end
+
+case shared-tip-through-wind-hollow-intersect
+d2path 0 wind m 0 0 -4 7 3 6 z h 0 0 -3 5 4 7 z
+d2path 1 wind m 0 0 -2 -7 5 -4 z h 0 0 -8 -1 8 0 z
+d2combine 0 1 intersect
+end
+
+case shared-tip-through-wind-hollow-xor
+d2path 0 wind m 0 0 -4 7 3 6 z h 0 0 -3 5 4 7 z
+d2path 1 wind m 0 0 -2 -7 5 -4 z h 0 0 -8 -1 8 0 z
+d2combine 0 1 xor
+end
+
+case shared-tip-through-wind-hollow-exclude
+d2path 0 wind m 0 0 -4 7 3 6 z h 0 0 -3 5 4 7 z
+d2path 1 wind m 0 0 -2 -7 5 -4 z h 0 0 -8 -1 8 0 z
+d2combine 0 1 exclude
+end
+"#);
     s
 }
 
