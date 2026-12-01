@@ -35225,6 +35225,68 @@ d2fill 0 0 8 8 255 192 33 255
 d2poplayer
 d2read
 end
+case layer-wide-curve-device-shear-x-touching-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2rrect 0 -1e19 -1 1e19 1.75 1e19 1.375
+d2xform 1 0 1.25e38 1 0 0
+d2layer -2.25 1.75 0.625 12.75 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-wide-curve-device-shear-x-touching-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2rrect 0 -1e19 -1 1e19 1.75 1e19 1.375
+d2xform 1 0 1.25e38 1 0 0
+d2layer -2.25 1.75 0.625 12.75 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-wide-curve-device-shear-y-touching-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 0 7.5 1e19 0.375
+d2xform 1 -2.75e37 0 1 0 0
+d2layer -1.125 0 2.625 7.125 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-wide-curve-device-shear-y-touching-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 0 7.5 1e19 0.375
+d2xform 1 -2.75e37 0 1 0 0
+d2layer -1.125 0 2.625 7.125 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case bounds-curve-transform-limit-ellipse-x-shear
+d2ell 0 5.375 -4.375 3.35 1.1
+d2bounds 0 1 0 1e38 1 0.125 -0.25
+end
+case bounds-curve-transform-limit-rounded-y-shear
+d2rrect 0 2.025 -5.475 8.725 -3.275 3.35 1.1
+d2bounds 0 1 1e38 0 1 0.125 -0.25
+end
+case bounds-curve-transform-limit-rounded-rotation
+d2rrect 0 2.025 -5.475 8.725 -3.275 3.35 1.1
+d2bounds 0 1e38 -1e38 1e38 1e38 0.125 -0.25
+end
+case bounds-curve-transform-limit-ellipse-axis-scale
+d2ell 0 5.375 -4.375 3.35 1.1
+d2bounds 0 1e38 0 0 1e38 0.125 -0.25
+end
+case bounds-curve-transform-limit-ellipse-rotation-finite-controls
+d2ell 0 -8 3 7.225 5.725
+d2bounds 0 1e37 -1e37 1e37 1e37 0.125 -0.25
+end
 case layer-wide-curve-bounded-cap-below
 d2target 8 8
 d2clear 19 55 87 201
