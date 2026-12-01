@@ -1407,6 +1407,7 @@ pub struct Ramp {
     tex: Vec<[u8; 4]>,
     u: Along,
     ext: Extend,
+    radial: bool,
 }
 
 /// how a pixel finds its place u on a ramp
@@ -1648,7 +1649,7 @@ impl Ramp {
             Extend::Clamp => vec![post(mix(first, last, 0.5), gamma)],
             Extend::Wrap | Extend::Mirror => fill_span(&stops, 1, gamma),
         };
-        Ramp { tex, u: Along::Linear { u: [0.0; 3], round: true }, ext }
+        Ramp { tex, u: Along::Linear { u: [0.0; 3], round: true }, ext, radial }
     }
 
     /// A linear gradient from s to e in brush space under the world transform w.
@@ -1718,7 +1719,7 @@ impl Ramp {
             }
             Extend::Wrap | Extend::Mirror => fill_span(&st, tn, gamma),
         };
-        Some(Ramp { tex, u, ext })
+        Some(Ramp { tex, u, ext, radial: false })
     }
 
     /// MEASURED (D2D.GRAD.RADIAL, from the clean-room notes; golden d2d-32/-64: grad-* radial,
@@ -1798,7 +1799,7 @@ impl Ramp {
             let inside = f64::from(rr * rr) - 1e-6 > f64::from(ou.0 * ou.0 + ou.1 * ou.1);
             Focal { o: ou, ok: (ou.0 * kk, ou.1 * kk), inside }
         });
-        Some(Ramp { tex, u: Along::Radial { m, h, r: rr, focal }, ext })
+        Some(Ramp { tex, u: Along::Radial { m, h, r: rr, focal }, ext, radial: true })
     }
 
     /// the color at pixel (x, y): u at its center; linear: texel position u n - 1/2, the
@@ -3749,6 +3750,7 @@ fn rect_stroke([l, t, r, b]: [f32; 4], w: f32) -> Vec<Figure> {
 #[derive(Clone, Copy, PartialEq)]
 enum Blend {
     Shader,
+    ShaderWithWarpCoverage,
     Warp,
 }
 
@@ -3771,6 +3773,18 @@ fn fill_with(tg: &mut Target, g: &Geom, paint: &Paint, blend: Blend) -> Res<()> 
     };
     let (wind, ps) = fixed_polys(tg, g, frame, CurveClip::GeometryFill)?;
     let axis = matches!(g, Geom::Rect(_)) && tg.st.m[1] == 0.0 && tg.st.m[2] == 0.0;
+    let blend = if frame == Frame::Antialiased && blend == Blend::Shader {
+        let [a, b, c, d, _, _] = tg.st.m;
+        let rectangle = ((b == 0.0 && c == 0.0) || (a == 0.0 && d == 0.0)) && g.is_axis_aligned_rectangle();
+        let warp_coverage = match paint {
+            Paint::Solid(_) => !rectangle,
+            Paint::Ramp(ramp, _) => !rectangle || ramp.radial,
+            Paint::Bitmap { .. } => false,
+        };
+        if warp_coverage { Blend::ShaderWithWarpCoverage } else { blend }
+    } else {
+        blend
+    };
     fill_fixed(tg, wind, &ps, frame, axis, paint, blend);
     Ok(())
 }
@@ -3804,7 +3818,7 @@ fn fill_fixed(tg: &mut Target, wind: bool, ps: &[Vec<(i64, i64)>], frame: Frame,
                     let src = paint.at(i % tg.w, i / tg.w);
                     tg.px[i] = match blend {
                         Blend::Warp => over_warp(src, tg.px[i]),
-                        Blend::Shader => over(src, tg.px[i]),
+                        Blend::Shader | Blend::ShaderWithWarpCoverage => over(src, tg.px[i]),
                     };
                 }
             }
@@ -4401,14 +4415,14 @@ fn put_coverage(tg: &mut Target, cov: Vec<u32>, paint: &Paint, blend: Blend) {
         }
         let src = paint.at(i % tg.w, i / tg.w);
         let p = &mut tg.px[i];
-        // (MEASURED, aac-*, aa-c*: n of 64 samples is the coverage byte (n 4 255 + 0x80) >> 8,
-        // each byte of the premultiplied color times it / 255 rounded, then over the target as
-        // an aliased fill)
+        // The coverage byte is (n * 4 * 255 + 128) >> 8 for n of 64 samples.
+        // Apply coverage to each premultiplied channel before source-over.
         hit(clause::D2D_FILL_AABLEND);
         let k = Samples::Fill.byte(n);
         *p = match blend {
             Blend::Warp => over_warp(mul8(src, k), *p),
             Blend::Shader => over(scale_by(src, k), *p),
+            Blend::ShaderWithWarpCoverage => over(mul8(src, k), *p),
         };
     }
 }
