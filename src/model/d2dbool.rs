@@ -1790,9 +1790,24 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                             straight_from_same_input |= line.tag == tag;
                         }
                     }
-                    let part = parts.get(pc.line).copied().flatten().filter(|_| {
+                    let mut part = parts.get(pc.line).copied().flatten().filter(|_| {
                         !straight_from_same_input && on.get(pc.line).is_some_and(|line| line.len() == 2)
                     });
+                    if centered_path && !have_hollow_tail && (gs.len() == 1 || duplicate_path) {
+                        let mut starts = coincident.iter().filter_map(|&edge| {
+                            let line = pieces.get(edge)?.line;
+                            (lines.get(line)?.tag == 0).then_some(line)
+                        });
+                        if let (Some(a), Some(b), None) = (starts.next(), starts.next(), starts.next()) {
+                            let same_start = lines.get(a).zip(lines.get(b)).is_some_and(|(first, later)| first.s == later.s);
+                            let cubic = |i| parts.get(i).is_some_and(Option::is_some);
+                            let intact = |i| on.get(i).is_some_and(|vertices: &Vec<Q>| vertices.len() == 2);
+                            if same_start && cubic(a) && cubic(b) && intact(a) != intact(b) {
+                                // A new hollow run takes the later head of the two spans.
+                                part = cut_outline_part([a, b], &lines, &parts, &on, false)?;
+                            }
+                        }
+                    }
                     let shared_curves = part.is_some() && curved >= 4;
                     if shared_curves && shared_projection.is_none() && !centered_ellipse && !centered_path {
                         return Err(bad());

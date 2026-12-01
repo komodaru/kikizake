@@ -2796,3 +2796,87 @@ d2path 0 wind m 0 0 c 2 -8 12 -12 13 3 c 12 10 6 14 4 1 c 3 -4 -4 2 0 0 z
 d2xf 1 0 -274877906944 549755813888 -137438953472 274877906944 996432412672 515396075520
 d2combine 1 1 intersect 137438953472
 end
+case centered-cubic-head-36-cubic-quarter-arc-anchors-2-0.125-filled
+d2path 0 alt m -3 0 c -3 -7 -1 -5 0 -5 0 -5 c 2 -5 3 -2 3 0 3 0 c 3 2 0 5 0 5 0 5 c -4 6 -3 2 -3 0 z
+d2xf 1 0 68719476736 34359738368.0 -34359738368.0 -17179869184.0 0 0
+d2outline 1 8589934592.0
+d2combine 1 1 union 8589934592.0
+d2combine 1 1 intersect 8589934592.0
+end
+case centered-cubic-head-36-cubic-quarter-arc-anchors-2-0.125-hollow
+d2path 0 alt h -3 0 c -3 -7 -1 -5 0 -5 0 -5 c 2 -5 3 -2 3 0 3 0 c 3 2 0 5 0 5 0 5 c -4 6 -3 2 -3 0 z
+d2xf 1 0 68719476736 34359738368.0 -34359738368.0 -17179869184.0 0 0
+d2outline 1 8589934592.0
+d2combine 1 1 union 8589934592.0
+d2combine 1 1 intersect 8589934592.0
+end
+case centered-cubic-head-36-line-lens-anchors-1-0.03125-filled
+d2path 0 alt m 0 0 c 0 5 10 5 10 0 10 0 c 10 -6 0 -6 0 0 z
+d2xf 1 0 68719476736 -137438953472 34359738368.0 -68719476736 0 0
+d2outline 1 2147483648.0
+d2combine 1 1 union 2147483648.0
+d2combine 1 1 intersect 2147483648.0
+end
+case centered-cubic-head-36-line-lens-anchors-1-0.03125-hollow
+d2path 0 alt h 0 0 c 0 5 10 5 10 0 10 0 c 10 -6 0 -6 0 0 z
+d2xf 1 0 68719476736 -137438953472 34359738368.0 -68719476736 0 0
+d2outline 1 2147483648.0
+d2combine 1 1 union 2147483648.0
+d2combine 1 1 intersect 2147483648.0
+end
+case centered-cubic-head-44-cubic-quarter-arc-anchors-1-0.5-filled
+d2path 0 alt m -3 0 c -3 -7 -1 -5 0 -5 0 -5 c 2 -5 3 -2 3 0 3 0 c 3 2 0 5 0 5 0 5 c -4 6 -3 2 -3 0 z
+d2xf 1 0 17592186044416 -35184372088832 8796093022208.0 -17592186044416 0 0
+d2outline 1 8796093022208.0
+d2combine 1 1 union 8796093022208.0
+d2combine 1 1 intersect 8796093022208.0
+end
+case centered-cubic-head-44-cubic-quarter-arc-anchors-1-0.5-hollow
+d2path 0 alt h -3 0 c -3 -7 -1 -5 0 -5 0 -5 c 2 -5 3 -2 3 0 3 0 c 3 2 0 5 0 5 0 5 c -4 6 -3 2 -3 0 z
+d2xf 1 0 17592186044416 -35184372088832 8796093022208.0 -17592186044416 0 0
+d2outline 1 8796093022208.0
+d2combine 1 1 union 8796093022208.0
+d2combine 1 1 intersect 8796093022208.0
+end
+case centered-cubic-head-44-cubic-closing-edge-anchors-0-0.03125-filled
+d2path 0 alt m 0 0 c 2 -3 5 -3 6 -1 6 -1 c 9 1 8 3 2 4 z
+d2xf 1 0 17592186044416 35184372088832 8796093022208.0 17592186044416 0 0
+d2outline 1 549755813888.0
+d2combine 1 1 union 549755813888.0
+d2combine 1 1 intersect 549755813888.0
+end
+case centered-cubic-head-44-cubic-closing-edge-anchors-0-0.03125-hollow
+d2path 0 alt h 0 0 c 2 -3 5 -3 6 -1 6 -1 c 9 1 8 3 2 4 z
+d2xf 1 0 17592186044416 35184372088832 8796093022208.0 17592186044416 0 0
+d2outline 1 549755813888.0
+d2combine 1 1 union 549755813888.0
+d2combine 1 1 intersect 549755813888.0
+end
+case centered-cubic-head-44-line-three-arc-anchors-0-0.5-filled
+d2path 0 alt m 0 0 c 2 -8 12 -12 13 3 13 3 c 12 10 6 14 4 1 4 1 c 3 -4 -4 2 0 0 z
+d2xf 1 0 17592186044416 35184372088832 8796093022208.0 17592186044416 0 0
+d2outline 1 8796093022208.0
+d2combine 1 1 union 8796093022208.0
+d2combine 1 1 intersect 8796093022208.0
+end
+case centered-cubic-head-44-line-three-arc-anchors-0-0.5-hollow
+d2path 0 alt h 0 0 c 2 -8 12 -12 13 3 13 3 c 12 10 6 14 4 1 4 1 c 3 -4 -4 2 0 0 z
+d2xf 1 0 17592186044416 35184372088832 8796093022208.0 17592186044416 0 0
+d2outline 1 8796093022208.0
+d2combine 1 1 union 8796093022208.0
+d2combine 1 1 intersect 8796093022208.0
+end
+case centered-cubic-head-44-line-quarter-arc-anchors-1-0.125-filled
+d2path 0 alt m -3 0 c -3 -7 -1 -5 0 -5 0 -5 c 2 -5 3 -2 3 0 3 0 c 3 2 0 5 0 5 0 5 c -4 6 -3 2 -3 0 z
+d2xf 1 0 17592186044416 -35184372088832 8796093022208.0 -17592186044416 0 0
+d2outline 1 2199023255552.0
+d2combine 1 1 union 2199023255552.0
+d2combine 1 1 intersect 2199023255552.0
+end
+case centered-cubic-head-44-line-quarter-arc-anchors-1-0.125-hollow
+d2path 0 alt h -3 0 c -3 -7 -1 -5 0 -5 0 -5 c 2 -5 3 -2 3 0 3 0 c 3 2 0 5 0 5 0 5 c -4 6 -3 2 -3 0 z
+d2xf 1 0 17592186044416 -35184372088832 8796093022208.0 -17592186044416 0 0
+d2outline 1 2199023255552.0
+d2combine 1 1 union 2199023255552.0
+d2combine 1 1 intersect 2199023255552.0
+end
