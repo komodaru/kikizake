@@ -772,6 +772,7 @@ fn models_match_windows() {
                         || name.starts_with("layer-wide-curve-device-shear-full-")
                         || name.starts_with("layer-wide-curve-device-shear-x-full-")
                         || name.starts_with("bounds-curve-transform-limit-")
+                        || name.starts_with("bounds-curve-uniform-infinity-")
                         || name.starts_with("layer-wide-curve-device-shear-bounded-")
                         || name.starts_with("layer-wide-curve-device-shear-x-cut-")
                         || name.starts_with("layer-wide-curve-device-shear-y-no-near-vertex-")

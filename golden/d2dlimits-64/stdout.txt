@@ -44974,6 +44974,24 @@ bounds 00000000 7f185815 ff800000 7f800000 ff766235
 case bounds-curve-transform-limit-ellipse-rotation-finite-controls
 ell 00000000
 bounds 00000000 ff800000 7d566ce7 7dfde632 7f800000
+case bounds-curve-uniform-infinity-right
+rrect 00000000
+bounds 00000000 7f800000 c0b73333 7f800000 400e6666
+case bounds-curve-uniform-infinity-left
+rrect 00000000
+bounds 00000000 ff800000 c0b73333 ff800000 400e6666
+case bounds-curve-uniform-infinity-swap-reflect
+rrect 00000000
+bounds 00000000 ff800000 ff800000 7f2763f0 ff800000
+case bounds-curve-uniform-infinity-zero-radius
+rrect 00000000
+bounds 00000000 7f800000 00000000 7f800000 00000000
+case bounds-curve-uniform-infinity-infinite-scale
+rrect 00000000
+bounds 00000000 7f800000 bfa00000 7f800000 3fa00000
+case bounds-curve-uniform-infinity-opposite-infinities
+rrect 00000000
+bounds 00000000 ff800000 ff800000 7f800000 7f800000
 case layer-wide-curve-bounded-cap-below
 target 00000000
 rrect 00000000

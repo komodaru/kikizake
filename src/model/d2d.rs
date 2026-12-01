@@ -864,7 +864,7 @@ fn curve_bounds(g: &Geom, m: &M) -> Res<[f32; 4]> {
 }
 
 fn figure_bounds(figs: &[Fig], tp: impl Fn(P) -> P) -> [f32; 4] {
-    let mut b = [f32::MAX, f32::MAX, -f32::MAX, -f32::MAX];
+    let mut b = [f32::INFINITY, f32::INFINITY, f32::NEG_INFINITY, f32::NEG_INFINITY];
     let mut nan = false;
     let upd = |b: &mut [f32; 4], p: P| {
         if p.0 < b[0] { b[0] = p.0 }
@@ -900,7 +900,17 @@ fn figure_bounds(figs: &[Fig], tp: impl Fn(P) -> P) -> [f32; 4] {
             }
         }
     }
-    if nan { NAN_BOUNDS } else { b }
+    if nan {
+        return NAN_BOUNDS;
+    }
+    // Keep the empty-axis sentinel if no endpoint or extremum supplied that coordinate.
+    for axis in 0..2 {
+        if b[axis] > b[axis + 2] {
+            b[axis] = f32::MAX;
+            b[axis + 2] = -f32::MAX;
+        }
+    }
+    b
 }
 
 /// GetBounds, `m` the world transform (None: NULL)
