@@ -4323,6 +4323,294 @@ case tess-centered-tolerance-after-subdivision-threshold
 d2ell 0 0 8796093022208 2199023255552 2147483648
 d2tess 0 246467504363.2672
 end
+case tess-workspace-boundary-minor-coarse-x-negative-fixed
+d2ell 0 -2930957090816 0 1073741824 2199023255552
+d2bounds 0
+d2simp 0 cubics
+d2tess 0 137438953472
+end
+case tess-workspace-boundary-minor-coarse-y-negative-fixed
+d2ell 0 0 -2930957090816 2199023255552 1073741824
+d2bounds 0
+d2simp 0 cubics
+d2tess 0 137438953472
+end
+case tess-workspace-boundary-minor-coarse-x-negative-centered
+d2ell 0 -2930957352960 0 1073741824 2199023255552
+d2bounds 0
+d2simp 0 cubics
+d2tess 0 137438953472
+end
+case tess-workspace-boundary-minor-coarse-y-negative-centered
+d2ell 0 0 -2930957352960 2199023255552 1073741824
+d2bounds 0
+d2simp 0 cubics
+d2tess 0 137438953472
+end
+case tess-workspace-boundary-minor-coarse-x-positive-fixed
+d2ell 0 2930957090816 0 1073741824 2199023255552
+d2bounds 0
+d2simp 0 cubics
+d2tess 0 137438953472
+end
+case tess-workspace-boundary-minor-coarse-y-positive-fixed
+d2ell 0 0 2930957090816 2199023255552 1073741824
+d2bounds 0
+d2simp 0 cubics
+d2tess 0 137438953472
+end
+case tess-workspace-boundary-minor-coarse-x-positive-centered
+d2ell 0 2930957352960 0 1073741824 2199023255552
+d2bounds 0
+d2simp 0 cubics
+d2tess 0 137438953472
+end
+case tess-workspace-boundary-minor-coarse-y-positive-centered
+d2ell 0 0 2930957352960 2199023255552 1073741824
+d2bounds 0
+d2simp 0 cubics
+d2tess 0 137438953472
+end
+case tess-workspace-boundary-minor-fine-x-negative-fixed
+d2ell 0 -2930957090816 0 1073741824 2199023255552
+d2bounds 0
+d2simp 0 cubics
+d2tess 0 34359738368
+end
+case tess-workspace-boundary-minor-fine-y-negative-fixed
+d2ell 0 0 -2930957090816 2199023255552 1073741824
+d2bounds 0
+d2simp 0 cubics
+d2tess 0 34359738368
+end
+case tess-workspace-boundary-minor-fine-x-negative-centered
+d2ell 0 -2930957352960 0 1073741824 2199023255552
+d2bounds 0
+d2simp 0 cubics
+d2tess 0 34359738368
+end
+case tess-workspace-boundary-minor-fine-y-negative-centered
+d2ell 0 0 -2930957352960 2199023255552 1073741824
+d2bounds 0
+d2simp 0 cubics
+d2tess 0 34359738368
+end
+case tess-workspace-boundary-minor-fine-x-positive-fixed
+d2ell 0 2930957090816 0 1073741824 2199023255552
+d2bounds 0
+d2simp 0 cubics
+d2tess 0 34359738368
+end
+case tess-workspace-boundary-minor-fine-y-positive-fixed
+d2ell 0 0 2930957090816 2199023255552 1073741824
+d2bounds 0
+d2simp 0 cubics
+d2tess 0 34359738368
+end
+case tess-workspace-boundary-minor-fine-x-positive-centered
+d2ell 0 2930957352960 0 1073741824 2199023255552
+d2bounds 0
+d2simp 0 cubics
+d2tess 0 34359738368
+end
+case tess-workspace-boundary-minor-fine-y-positive-centered
+d2ell 0 0 2930957352960 2199023255552 1073741824
+d2bounds 0
+d2simp 0 cubics
+d2tess 0 34359738368
+end
+case tess-workspace-boundary-major-coarse-x-negative-fixed
+d2ell 0 -2382275018752 0 549755813888 274877906944
+d2bounds 0
+d2simp 0 cubics
+d2tess 0 34359738368
+end
+case tess-workspace-boundary-major-coarse-y-negative-fixed
+d2ell 0 0 -2382275018752 274877906944 549755813888
+d2bounds 0
+d2simp 0 cubics
+d2tess 0 34359738368
+end
+case tess-workspace-boundary-major-coarse-x-negative-centered
+d2ell 0 -2382275280896 0 549755813888 274877906944
+d2bounds 0
+d2simp 0 cubics
+d2tess 0 34359738368
+end
+case tess-workspace-boundary-major-coarse-y-negative-centered
+d2ell 0 0 -2382275280896 274877906944 549755813888
+d2bounds 0
+d2simp 0 cubics
+d2tess 0 34359738368
+end
+case tess-workspace-boundary-major-coarse-x-positive-fixed
+d2ell 0 2382275018752 0 549755813888 274877906944
+d2bounds 0
+d2simp 0 cubics
+d2tess 0 34359738368
+end
+case tess-workspace-boundary-major-coarse-y-positive-fixed
+d2ell 0 0 2382275018752 274877906944 549755813888
+d2bounds 0
+d2simp 0 cubics
+d2tess 0 34359738368
+end
+case tess-workspace-boundary-major-coarse-x-positive-centered
+d2ell 0 2382275280896 0 549755813888 274877906944
+d2bounds 0
+d2simp 0 cubics
+d2tess 0 34359738368
+end
+case tess-workspace-boundary-major-coarse-y-positive-centered
+d2ell 0 0 2382275280896 274877906944 549755813888
+d2bounds 0
+d2simp 0 cubics
+d2tess 0 34359738368
+end
+case tess-workspace-boundary-major-fine-x-negative-fixed
+d2ell 0 -2382275018752 0 549755813888 274877906944
+d2bounds 0
+d2simp 0 cubics
+d2tess 0 2147483648
+end
+case tess-workspace-boundary-major-fine-y-negative-fixed
+d2ell 0 0 -2382275018752 274877906944 549755813888
+d2bounds 0
+d2simp 0 cubics
+d2tess 0 2147483648
+end
+case tess-workspace-boundary-major-fine-x-negative-centered
+d2ell 0 -2382275280896 0 549755813888 274877906944
+d2bounds 0
+d2simp 0 cubics
+d2tess 0 2147483648
+end
+case tess-workspace-boundary-major-fine-y-negative-centered
+d2ell 0 0 -2382275280896 274877906944 549755813888
+d2bounds 0
+d2simp 0 cubics
+d2tess 0 2147483648
+end
+case tess-workspace-boundary-major-fine-x-positive-fixed
+d2ell 0 2382275018752 0 549755813888 274877906944
+d2bounds 0
+d2simp 0 cubics
+d2tess 0 2147483648
+end
+case tess-workspace-boundary-major-fine-y-positive-fixed
+d2ell 0 0 2382275018752 274877906944 549755813888
+d2bounds 0
+d2simp 0 cubics
+d2tess 0 2147483648
+end
+case tess-workspace-boundary-major-fine-x-positive-centered
+d2ell 0 2382275280896 0 549755813888 274877906944
+d2bounds 0
+d2simp 0 cubics
+d2tess 0 2147483648
+end
+case tess-workspace-boundary-major-fine-y-positive-centered
+d2ell 0 0 2382275280896 274877906944 549755813888
+d2bounds 0
+d2simp 0 cubics
+d2tess 0 2147483648
+end
+case tess-workspace-boundary-same-count-x-negative-fixed
+d2ell 0 -2927735865344 0 4294967296 1099511627776
+d2bounds 0
+d2simp 0 cubics
+d2tess 0 68719476736
+end
+case tess-workspace-boundary-same-count-y-negative-fixed
+d2ell 0 0 -2927735865344 1099511627776 4294967296
+d2bounds 0
+d2simp 0 cubics
+d2tess 0 68719476736
+end
+case tess-workspace-boundary-same-count-x-negative-centered
+d2ell 0 -2927736127488 0 4294967296 1099511627776
+d2bounds 0
+d2simp 0 cubics
+d2tess 0 68719476736
+end
+case tess-workspace-boundary-same-count-y-negative-centered
+d2ell 0 0 -2927736127488 1099511627776 4294967296
+d2bounds 0
+d2simp 0 cubics
+d2tess 0 68719476736
+end
+case tess-workspace-boundary-same-count-x-positive-fixed
+d2ell 0 2927735865344 0 4294967296 1099511627776
+d2bounds 0
+d2simp 0 cubics
+d2tess 0 68719476736
+end
+case tess-workspace-boundary-same-count-y-positive-fixed
+d2ell 0 0 2927735865344 1099511627776 4294967296
+d2bounds 0
+d2simp 0 cubics
+d2tess 0 68719476736
+end
+case tess-workspace-boundary-same-count-x-positive-centered
+d2ell 0 2927736127488 0 4294967296 1099511627776
+d2bounds 0
+d2simp 0 cubics
+d2tess 0 68719476736
+end
+case tess-workspace-boundary-same-count-y-positive-centered
+d2ell 0 0 2927736127488 1099511627776 4294967296
+d2bounds 0
+d2simp 0 cubics
+d2tess 0 68719476736
+end
+case tess-workspace-short-axis-coarse-x-negative
+d2ell 0 -2251799813685248 0 2147483648 140737488355328
+d2bounds 0
+d2simp 0 cubics
+d2tess 0 4398046511104
+end
+case tess-workspace-short-axis-coarse-y-negative
+d2ell 0 0 -2251799813685248 140737488355328 2147483648
+d2bounds 0
+d2simp 0 cubics
+d2tess 0 4398046511104
+end
+case tess-workspace-short-axis-coarse-x-positive
+d2ell 0 2251799813685248 0 2147483648 140737488355328
+d2bounds 0
+d2simp 0 cubics
+d2tess 0 4398046511104
+end
+case tess-workspace-short-axis-coarse-y-positive
+d2ell 0 0 2251799813685248 140737488355328 2147483648
+d2bounds 0
+d2simp 0 cubics
+d2tess 0 4398046511104
+end
+case tess-workspace-short-axis-fine-x-negative
+d2ell 0 -2251799813685248 0 2147483648 140737488355328
+d2bounds 0
+d2simp 0 cubics
+d2tess 0 1099511627776
+end
+case tess-workspace-short-axis-fine-y-negative
+d2ell 0 0 -2251799813685248 140737488355328 2147483648
+d2bounds 0
+d2simp 0 cubics
+d2tess 0 1099511627776
+end
+case tess-workspace-short-axis-fine-x-positive
+d2ell 0 2251799813685248 0 2147483648 140737488355328
+d2bounds 0
+d2simp 0 cubics
+d2tess 0 1099511627776
+end
+case tess-workspace-short-axis-fine-y-positive
+d2ell 0 0 2251799813685248 140737488355328 2147483648
+d2bounds 0
+d2simp 0 cubics
+d2tess 0 1099511627776
+end
 case combine-centered-mixed-modeled-fine-falling-union
 d2ell 0 0 0 3 5
 d2xf 1 0 4398046511104 -2199023255552 2199023255552 -1099511627776 0 0
