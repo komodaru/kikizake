@@ -412,7 +412,7 @@ fn models_match_windows() {
                 assert_eq!(expected.cases.iter().filter(|(name, _)| name.starts_with("fill-wide-quadrilateral-projected-")).count(),
                     54, "{s}-{arch}: projected quadrilaterals with sloping ends or far edges");
                 let y_guard_cases = expected.cases.iter().filter(|(name, _)| name.starts_with("fill-wide-contour-y-guard-"));
-                assert_eq!(y_guard_cases.clone().count(), 48, "{s}-{arch}: Y guard contour recordings");
+                assert_eq!(y_guard_cases.clone().count(), 91, "{s}-{arch}: Y guard contour recordings");
                 for (name, lines) in y_guard_cases {
                     if let Some(base) = name.strip_suffix("-original") {
                         let clipped = format!("{base}-clipped");

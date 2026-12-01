@@ -3875,9 +3875,16 @@ enum GuardClip {
     CancelFill,
 }
 
+#[derive(Clone, Copy)]
+enum GuardAxis {
+    X,
+    Y,
+    YWithProductRetry,
+}
+
 /// Both cuts on an edge use its endpoints at the start of the strip.
-fn clip_guard_axis(points: &[P], last: f32, clip_y: bool) -> Option<Vec<P>> {
-    let axes = |(x, y)| if clip_y { (y, x) } else { (x, y) };
+fn clip_guard_axis(points: &[P], last: f32, axis: GuardAxis) -> Option<Vec<P>> {
+    let axes = |(x, y)| if matches!(axis, GuardAxis::X) { (x, y) } else { (y, x) };
     let mut clipped = Vec::new();
     for (start, end) in points.iter().zip(points.iter().cycle().skip(1)) {
         let (a, u) = axes(*start);
@@ -3886,8 +3893,14 @@ fn clip_guard_axis(points: &[P], last: f32, clip_y: bool) -> Option<Vec<P>> {
         for bound in cuts {
             if a.min(b) < bound && bound < a.max(b) {
                 let delta = a - b;
-                let other = (u * (bound - b) - v * (bound - a)) / delta;
-                if !delta.is_finite() || !other.is_finite() {
+                if !delta.is_finite() {
+                    return None;
+                }
+                let mut other = (u * (bound - b) - v * (bound - a)) / delta;
+                if !other.is_finite() && matches!(axis, GuardAxis::YWithProductRetry) {
+                    other = u * ((bound - b) / delta) - v * ((bound - a) / delta);
+                }
+                if !other.is_finite() {
                     return None;
                 }
                 clipped.push(axes((bound, other)));
@@ -3905,8 +3918,8 @@ fn device_points(points: impl IntoIterator<Item = P>) -> Vec<(f64, f64)> {
 }
 
 fn clip_finite_quadrilateral(corners: [P; 4], last: f32) -> Option<Vec<(f64, f64)>> {
-    let points = clip_guard_axis(&corners, last, true)?;
-    clip_guard_axis(&points, last, false).map(device_points)
+    let points = clip_guard_axis(&corners, last, GuardAxis::Y)?;
+    clip_guard_axis(&points, last, GuardAxis::X).map(device_points)
 }
 
 /// A Y cut can add a third far vertex. If the far products still overflow,
@@ -3950,11 +3963,19 @@ fn projected_quad_edges(corners: [P; 4]) -> Option<(P, P, P, P, bool)> {
 /// a diagonal into the target.
 fn clip_wide_contour(points: &[(f64, f64)], target_width: usize, target_height: usize, frame: Frame) -> Option<GuardClip> {
     let to_device = |(x, y): (f64, f64)| (x as f32, y as f32);
-    match points {
+    let clipped = match points {
         &[a, b, c, d] => clip_wide_device_contour(&[a, b, c, d].map(to_device), target_width, target_height, frame),
         &[a, b, c, d, e] => clip_wide_device_contour(&[a, b, c, d, e].map(to_device), target_width, target_height, frame),
         _ => None,
+    }?;
+    // A projected contour still needs to fit the fixed-point scan converter.
+    if let GuardClip::Contours(polygons) = &clipped {
+        let limit = f64::from(FIXED_SCAN_LIMIT);
+        if !polygons.iter().flatten().all(|&(x, y)| x.abs() <= limit && y.abs() <= limit) {
+            return None;
+        }
     }
+    Some(clipped)
 }
 
 fn clip_wide_device_contour(points: &[P], target_width: usize, target_height: usize, frame: Frame) -> Option<GuardClip> {
@@ -4031,8 +4052,22 @@ fn clip_wide_device_contour(points: &[P], target_width: usize, target_height: us
     let mixed_y = (b > last) != (far_bottom.1 > last) || (t < -last) != (far_top.1 < -last);
     let finite_bottom_product = (far * b).is_finite();
     if mixed_y {
-        let y_cut = clip_guard_axis(&corners, last, true)?;
-        if let Some(points) = clip_guard_axis(&y_cut, last, false) {
+        // An overflowing Y intersection can be recovered by dividing the
+        // weights first. Limit the retry to far X magnitudes near the
+        // threshold for overflow in a product with the guard.
+        let retry_limit = (f32::MAX / last) * 4.0;
+        let top_inside = t >= -last && far_top.1 >= -last;
+        let retry_at_top = if far < 0.0 { top_inside || t <= 0.0 } else { top_inside && t != 0.0 };
+        let can_retry = far_top.0.abs().max(far.abs()) <= retry_limit
+            && b.to_bits() != last.to_bits()
+            && retry_at_top;
+        let axis = if can_retry {
+            GuardAxis::YWithProductRetry
+        } else {
+            GuardAxis::Y
+        };
+        let y_cut = clip_guard_axis(&corners, last, axis)?;
+        if let Some(points) = clip_guard_axis(&y_cut, last, GuardAxis::X) {
             return Some(GuardClip::Contours(vec![device_points(points)]));
         }
         // Retry projection with the Y cut in place. These vertices all lie
