@@ -1183,8 +1183,7 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
     let mixed_projection: Vec<_> = gs.iter().map(|g| workspace.centered && mixes_collapsed_axes(g)).collect();
     let centered_ellipse = workspace.centered && is_mixed_ellipse_input(gs, op);
     let centered_pair = centered_ellipse && gs.len() == 2;
-    let common_crossing = centered_pair && !split_ellipse;
-    let original_points = original_crossings || centered_ellipse && gs.len() == 1 && !split_ellipse;
+    let original_points = original_crossings || centered_ellipse && !split_ellipse;
     let tol = workspace.scale() * f64::from(tol).max(ext * 3e-12);
     let ws = |p| workspace.snap(p);
     let mut curves: Vec<[[f64; 2]; 4]> = Vec::new();
@@ -1337,7 +1336,7 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                 (point, point)
             } else {
                 let crossings = inner.get(&x).ok_or_else(bad)?;
-                let j = if split_ellipse || common_crossing {
+                let j = if split_ellipse || centered_pair {
                     // Combine duplicates each span. Use the actual crossing partner.
                     crossings.iter().find(|entry| entry.0 == i).ok_or_else(bad)?.3
                 } else {
@@ -1379,30 +1378,21 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
             };
             news.push((i, k, v, resume));
         }
-        if (common_crossing && !x.whole()) || original_points {
-            let mut sources = news.iter().filter_map(|&(i, _, point, _)| {
+        if original_points {
+            let mut sources = news.iter().filter_map(|&(i, _, _, _)| {
                 let line = lines.get(i)?;
-                (line.tag == 0).then_some((line, point))
+                (line.tag == 0).then_some(line)
             });
-            if let (Some((a, va)), Some((b, vb)), None) = (sources.next(), sources.next(), sources.next()) {
-                // The earliest source head supplies the shared vertex. Each
-                // source still resumes subsequent cuts from its own position.
-                let (first, other, point) = if sweep(Q::int(a.s), Q::int(b.s)).is_gt() {
-                    (b, a, vb)
-                } else {
-                    (a, b, va)
-                };
-                // Both lines contain this vertex strictly inside their original
-                // spans. A proper crossing uses the original pair even when
-                // its exact position happens to lie on the workspace grid.
-                let point = if original_points && cross(first.d(), other.d()) != 0 {
-                    pair_point(first, other, true)
-                } else {
-                    point
-                };
-                if point.0.is_finite() && point.1.is_finite() {
-                    for entry in &mut news {
-                        entry.2 = point;
+            if let (Some(a), Some(b), None) = (sources.next(), sources.next(), sources.next()) {
+                let (first, other) = if sweep(Q::int(a.s), Q::int(b.s)).is_gt() { (b, a) } else { (a, b) };
+                // Proper crossings emit the earlier original span's point even
+                // on the grid. Each span still resumes from its own position.
+                if cross(first.d(), other.d()) != 0 {
+                    let point = pair_point(first, other, true);
+                    if point.0.is_finite() && point.1.is_finite() {
+                        for entry in &mut news {
+                            entry.2 = point;
+                        }
                     }
                 }
             }
