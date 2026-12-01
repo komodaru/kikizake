@@ -3943,6 +3943,42 @@ d2fill 0 0 8 8 255 192 33 255
 end");
         }
     }
+    for (stage, pop) in [("backing", ""), ("composite", "d2poplayer\n")] {
+        writeln!(s, "case layer-wide-curve-bounded-disjoint-{stage}
+d2target 17 17
+d2clear 19 55 87 201
+d2rrect 0 -1.125 0 4.5 562949953421312 2.8125 281474976710656
+d2xf 1 0 -1 0.25 0.5 -1 -1.3125 1.625
+d2xform 1 0 0 1 1.8125 3
+d2layer -4.6875 5.4375 1.625 140737488355328 1 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 17 17 255 192 33 255
+{pop}d2read
+end");
+        writeln!(s, "case layer-wide-curve-content-overflow-{stage}
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 0 3.5 1e38 1.25
+d2xf 1 0 1 1 0 1 0 0
+d2layer -1e37 -1e37 7 7 1 1
+d2fill 0 0 8 8 255 192 33 255
+{pop}d2read
+end");
+    }
+    for (position, bound) in [("below", "0x5a7fffff"), ("on", "0x5a800000"), ("above", "0x5a800001")] {
+        writeln!(s, "case layer-wide-curve-bounded-cap-{position}
+d2target 8 8
+d2clear 19 55 87 201
+d2rrect 0 3.25 0 14.875 72057594037927936 5.8125 36028797018963968
+d2xf 1 0 1 0 0.5 0.5 -2.625 1.375
+d2xform 1 0 0 1 0.25 1.9375
+d2layer 5 -2.125 16.75 {bound} 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end");
+    }
     // The distant diagonal edges have intercepts between sample boundaries.
     for (name, aa, target, clear, figure, transform, fill) in [
         ("falling-ellipse", "aliased", "17 11", "19 55 87 201", "d2ell 0 -0.2 -1.5 5e18 0.3125", "d2xform -1 1 0 1 8.5 -2.0", "0 255 255 255 255"),

@@ -3077,6 +3077,29 @@ impl D2d {
                             let (qr, qb) = q.iter().fold((f32::NEG_INFINITY, f32::NEG_INFINITY), |a, p| (hi(a.0, p.0), hi(a.1, p.1)));
                             let axis = m[1] == 0.0 && m[2] == 0.0;
                             hit(clause::D2D_LAYER_CURVE);
+                            if local.into_iter().all(f32::is_finite)
+                                && local.into_iter().any(|v| v.abs() >= FIXED_SCAN_LIMIT)
+                            {
+                                let [l, t, r, b] = [lo(r[0], r[2]), lo(r[1], r[3]), hi(r[0], r[2]), hi(r[1], r[3])];
+                                let frame = Frame::Antialiased;
+                                if l <= left && t <= top && right <= r && bottom <= b {
+                                    let (wind, _, figures) = shape(&Geom::Xf(Box::new(g.clone().into_owned()), m));
+                                    if curve_points(&figures).all(|(x, y)| x.is_finite() && y.is_finite()) {
+                                        let inside = clip_flattened_figures_to_guard(&figures, frame)
+                                            .map(|ps| samples16(tg, &ps, wind));
+                                        return layer_push(tg, inside, o, mb.map(f64::from));
+                                    }
+                                } else if right > l && bottom > t && left < r && top < b {
+                                    let (wind, _, figures) = shape(&g);
+                                    if let Some(device) = cut_wide_layer_curves(&figures, [l, t, r, b], &m) {
+                                        hit(clause::D2D_LAYER_CUT);
+                                        let surface = figure_bounds(&device, |p| p).map(f64::from);
+                                        let inside = clip_flattened_figures_to_guard(&device, frame)
+                                            .map(|ps| samples16(tg, &ps, wind));
+                                        return layer_push(tg, inside, o, surface);
+                                    }
+                                }
+                            }
                             if !(axis && mb[0] >= ql && mb[1] >= qt && mb[2] <= qr && mb[3] <= qb) {
                                 // (MEASURED, D2D.LAYER.CUT, from the clean-room notes: else the
                                 // mask is cut by two strip clippers, x then y, in f32: a cubic
@@ -4321,12 +4344,16 @@ enum GuardAxis {
 
 /// Both cuts on an edge use its endpoints at the start of the strip.
 fn clip_guard_axis(points: &[P], last: f32, axis: GuardAxis) -> Option<Vec<P>> {
+    clip_guard_axis_range(points, -last, last, axis)
+}
+
+fn clip_guard_axis_range(points: &[P], low: f32, high: f32, axis: GuardAxis) -> Option<Vec<P>> {
     let axes = |(x, y)| if matches!(axis, GuardAxis::X) { (x, y) } else { (y, x) };
     let mut clipped = Vec::new();
     for (start, end) in points.iter().zip(points.iter().cycle().skip(1)) {
         let (a, u) = axes(*start);
         let (b, v) = axes(*end);
-        let cuts = if a < b { [-last, last] } else { [last, -last] };
+        let cuts = if a < b { [low, high] } else { [high, low] };
         for bound in cuts {
             if a.min(b) < bound && bound < a.max(b) {
                 let delta = a - b;
@@ -4343,11 +4370,58 @@ fn clip_guard_axis(points: &[P], last: f32, axis: GuardAxis) -> Option<Vec<P>> {
                 clipped.push(axes((bound, other)));
             }
         }
-        if b.abs() <= last {
+        if b >= low && b <= high {
             clipped.push(*end);
         }
     }
     Some(clipped)
+}
+
+/// Cut the flattened mask in layer coordinates before the target transform.
+fn cut_wide_layer_curves(figs: &[Fig], [l, t, r, b]: [f32; 4], world: &M) -> Option<Vec<Fig>> {
+    let mut device = Vec::new();
+    for (fig, flat) in figs.iter().zip(flat_figs(figs, 0.25)) {
+        let mut start = fig.start;
+        // A wide cubic entirely inside the Y strip can first leave the
+        // content while clipping X. Preserve that order for its contour.
+        let x_first = fig.segs.iter().any(|seg| match *seg {
+            Seg::L(end) => {
+                start = end;
+                false
+            }
+            Seg::C(a, b0, end) => {
+                let hull = [start, a, b0, end];
+                start = end;
+                let [left, top, right, bottom] = corner_bounds(hull);
+                top >= t && bottom <= b && bottom - top >= FIXED_SCAN_LIMIT
+                    && right > l && left < r && (left < l || right > r)
+            }
+        });
+        let points: Vec<_> = fig_points(&flat).collect();
+        if points.iter().any(|(x, y)| !x.is_finite() || !y.is_finite()) {
+            return None;
+        }
+        let mut cut_xy = if x_first {
+            let cut_x = clip_guard_axis_range(&points, l, r, GuardAxis::X)?;
+            clip_guard_axis_range(&cut_x, t, b, GuardAxis::Y)?
+        } else {
+            let cut_y = clip_guard_axis_range(&points, t, b, GuardAxis::Y)?;
+            clip_guard_axis_range(&cut_y, l, r, GuardAxis::X)?
+        };
+        if cut_xy.len() < 2 {
+            continue;
+        }
+        for (x, y) in &mut cut_xy {
+            (*x, *y) = apply(world, *x, *y);
+        }
+        if cut_xy.iter().any(|(x, y)| !x.is_finite() || !y.is_finite()) {
+            return None;
+        }
+        let mut edges = cut_xy.into_iter();
+        let start = edges.next()?;
+        device.push(Fig { start, segs: edges.map(Seg::L).collect(), closed: true });
+    }
+    Some(device)
 }
 
 fn device_points(points: impl IntoIterator<Item = P>) -> Vec<(f64, f64)> {
