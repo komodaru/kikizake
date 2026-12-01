@@ -1602,6 +1602,47 @@ end");
             }
         }
     }
+    for (name, far, top, upper_x, lower_x, bottom) in [
+        ("lower-edge", "-6.490383452568927e32", "0.53125", "13", "-3", "524287.125"),
+        ("lower-edge-outside", "-6.490383452568927e32", "0.53125", "-13.75", "2.25", "524287.125"),
+        ("upper-edge-outside", "6.490384999993976e32", "524286.5", "524302", "524286", "524287"),
+        ("upper-overflow", "-6.490384999993976e32", "524286.9375", "524302", "524286", "524287"),
+        ("guard-crossing", "-6.490384999993976e32", "524286.5", "524271.0625", "524287.0625", "524287"),
+        ("clip-y-first", "6.490383452568927e32", "524286.5", "524271.0625", "524287.0625", "524287.125"),
+        ("projected-winding", "-7.301682157852568e32", "524286.875", "524273.875", "524296.125", "524286.9375"),
+        ("clipped-winding", "-6.49039583196932e32", "12.375", "524264.8125", "524287.0625", "524287.03125"),
+        ("right-cut-rounding", "-7.301682157852568e32", "524286.875", "524264.96875", "524287.21875", "524286.9375"),
+        ("far-top-overflow", "-9.735574405140867e32", "393215.28125", "524291.25", "524283.9375", "524287.03125"),
+        ("replay", "6.490383452568927e32", "524286.875", "524286", "524286.03125", "524287"),
+        ("replay-outside", "-6.490383452568927e32", "524286.9375", "524287.0625", "524287.09375", "524287"),
+    ] {
+        for aa in ["aliased", "per"] {
+            for (rule, quad, marker) in [
+                ("alt", format!("{far} {top} {upper_x} {top} {lower_x} {bottom} {far} {bottom}"), ""),
+                ("wind", format!("{far} {bottom} {lower_x} {bottom} {upper_x} {top} {far} {top}"), " m 1 1 5 1 5 5 1 5 z"),
+            ] {
+                writeln!(s, "case fill-wide-trapezoid-projected-{name}-{rule}-{aa}
+d2target 8 8
+d2clear 19 55 87 201
+d2aa {aa}
+d2path 0 {rule} m {quad} z{marker}
+d2fillg 0 191 71 39 255
+d2read
+end");
+            }
+        }
+    }
+    for aa in ["aliased", "per"] {
+        writeln!(s, "case fill-wide-trapezoid-projected-transposed-{aa}
+d2target 8 8
+d2clear 19 55 87 201
+d2aa {aa}
+d2path 0 alt m 524286.875 6.490383452568927e32 524286.875 524286 524287 524286.03125 524287 6.490383452568927e32 z
+d2xform 0 1 1 0 0 0
+d2fillg 0 191 71 39 255
+d2read
+end");
+    }
     writeln!(s, "case fill-wide-rect-projected-half-guard-positive-aliased
 d2target 8 8
 d2clear 19 55 87 201
