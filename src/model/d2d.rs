@@ -225,6 +225,25 @@ impl Geom {
         }
     }
 
+    fn is_axis_aligned_rectangle(&self) -> bool {
+        match self {
+            Geom::Rect(_) => true,
+            Geom::Xf(inner, [a, b, c, d, _, _]) => {
+                ((*b == 0.0 && *c == 0.0) || (*a == 0.0 && *d == 0.0)) && inner.is_axis_aligned_rectangle()
+            }
+            Geom::Path { figs, .. } => {
+                let [Figure { pts, closed: true, hollow: false }] = figs.as_slice() else { return false };
+                let &[(ax, ay), (bx, by), (cx, cy), (dx, dy)] = pts.as_slice() else { return false };
+                let same = |a: f32, b| a.partial_cmp(&b) == Some(std::cmp::Ordering::Equal);
+                !same(ax, cx) && !same(ay, cy) && (
+                    (same(ay, by) && same(bx, cx) && same(cy, dy) && same(dx, ax))
+                    || (same(ax, bx) && same(by, cy) && same(cx, dx) && same(dy, ay))
+                )
+            }
+            Geom::Ell(_) | Geom::RRect(_) => false,
+        }
+    }
+
     fn rejects_nonfinite_fill(&self) -> bool {
         match self {
             Geom::Rect(coords) | Geom::Ell(coords) => coords.iter().any(|v| !v.is_finite()),
@@ -1783,7 +1802,7 @@ impl Ramp {
     }
 
     /// the color at pixel (x, y): u at its center; linear: texel position u n - 1/2, the
-    /// fraction and interpolated byte rounded for axis-aligned transforms, floored otherwise.
+    /// fraction and interpolated byte rounded for axis-aligned rectangles, floored otherwise.
     /// Radial gradients always floor the weight and interpolated byte in the WARP sampler.
     fn at(&self, x: usize, y: usize, opacity: f32) -> [u8; 4] {
         let full_opacity = opacity.to_bits() == 1.0f32.to_bits();
@@ -2628,7 +2647,7 @@ impl D2d {
             "d2info" | "d2dpi" | "d2tags" | "d2flush" | "d2state" | "d2clip" | "d2unclip" | "d2layer" | "d2poplayer" => self.state(op, out)?,
             // (gradients, geometry strokes: D2D.GRAD, D2D.GRAD.RADIAL, D2D.STROKE.POLY)
             "d2drawg" => self.draw(op, out)?,
-            "d2grad" => self.draw(op, out)?,
+            "d2grad" | "d2gradg" => self.draw(op, out)?,
             _ => return Ok(false),
         }
         Ok(true)
@@ -3154,20 +3173,25 @@ impl D2d {
                     return Ok(());
                 }
             }
-            "d2grad" => {
-                let r = [f(op, 1)?, f(op, 2)?, f(op, 3)?, f(op, 4)?];
-                let lin = match t.get(5).map(String::as_str) {
+            "d2grad" | "d2gradg" => {
+                let geometry = t[0] == "d2gradg";
+                let (first, shape) = if geometry {
+                    (2, self.g[Self::slot(op, 1)?].clone())
+                } else {
+                    (5, Some(Geom::Rect([f(op, 1)?, f(op, 2)?, f(op, 3)?, f(op, 4)?])))
+                };
+                let lin = match t.get(first).map(String::as_str) {
                     Some("lin") => true,
                     Some("rad") => false,
                     _ => return Err(Fail::Bad),
                 };
-                let gamma = match t.get(6).map(String::as_str) {
+                let gamma = match t.get(first + 1).map(String::as_str) {
                     Some("22") => Gamma::Srgb,
                     Some("10") => Gamma::Linear,
                     _ => return Err(Fail::Bad),
                 };
-                let ext = t.get(7).and_then(|t| Extend::parse(t)).ok_or(Fail::Bad)?;
-                let at = if lin { 12 } else { 14 };
+                let ext = t.get(first + 2).and_then(|t| Extend::parse(t)).ok_or(Fail::Bad)?;
+                let at = first + if lin { 7 } else { 9 };
                 let k = n(op, at)?;
                 if !(0..=12).contains(&k) {
                     return Err(Fail::Bad);
@@ -3188,8 +3212,13 @@ impl D2d {
                     let c = color(at + 2 + 5 * i)?;
                     stops.push(Stop { pos: f(op, at + 1 + 5 * i)?, c: c.map(|v| v as f32 / 255.0) });
                 }
+                let args = (first + 3..at).map(|k| f(op, k)).collect::<Res<Vec<_>>>()?;
                 let Some(tg) = &mut self.t else {
                     out.push("nort".into());
+                    return Ok(());
+                };
+                let Some(shape) = shape else {
+                    out.push("nogeom".into());
                     return Ok(());
                 };
                 if stops.is_empty() {
@@ -3197,7 +3226,6 @@ impl D2d {
                     out.push("grad 80070057".into());
                     return Ok(());
                 }
-                let args = (8..at).map(|k| f(op, k)).collect::<Res<Vec<_>>>()?;
                 if tg.st.m.iter().any(|v| !v.is_finite()) {
                     hit(clause::D2D_GRAD);
                     if !lin { hit(clause::D2D_GRAD_RADIAL); }
@@ -3211,7 +3239,7 @@ impl D2d {
                     if !lin { hit(clause::D2D_GRAD_RADIAL); }
                     return Ok(());
                 }
-                let ramp = match args.as_slice() {
+                let mut ramp = match args.as_slice() {
                     &[sx, sy, ex, ey] => Ramp::linear(&tg.st.m, (sx, sy), (ex, ey), &stops, gamma, ext),
                     &[cx, cy, ox, oy, rx, ry] => {
                         hit(clause::D2D_GRAD_RADIAL);
@@ -3227,8 +3255,15 @@ impl D2d {
                     return Ok(());
                 }
                 hit(clause::D2D_GRAD);
+                if geometry && shape.rejects_nonfinite_fill() {
+                    hit(clause::D2D_FILL_GEOMETRY_NONFINITE);
+                    return Ok(());
+                }
+                if let Along::Linear { round, .. } = &mut ramp.u {
+                    *round &= shape.is_axis_aligned_rectangle();
+                }
                 let before = tg.px.clone();
-                fill(tg, &Geom::Rect(r), &Paint::Ramp(&ramp, opacity))?;
+                fill(tg, &shape, &Paint::Ramp(&ramp, opacity))?;
                 tg.keep_clipped(&before);
                 return Ok(());
             }

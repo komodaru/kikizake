@@ -824,6 +824,23 @@ proptest! {
         }
     }
 
+    #[test]
+    fn one_color_geometry_gradients_are_solid(rad in proptest::bool::ANY, per in proptest::bool::ANY, shape in 0usize..3, red in any::<u8>(), green in any::<u8>(), blue in any::<u8>()) {
+        let figure = [
+            "d2rect 0 1.25 0.75 5.5 5.25",
+            "d2ell 0 3.25 2.75 2.25 1.625",
+            "d2path 0 wind m 0.5 0.75 5.75 1.25 4.625 5.5 1.25 4.75 z",
+        ][shape];
+        let aa = if per { "per" } else { "aliased" };
+        let setup = format!("d2target 6 6\nd2clear 21 61 93 201\nd2aa {aa}\n{figure}\n");
+        let brush = if rad { "rad 22 mirror 3 2.5 0.5 -0.25 2 2.75" }
+            else { "lin 22 wrap 0.75 1 4.5 4.75" };
+        let col = format!("{red} {green} {blue} 255");
+        let gradient = run(&format!("{setup}d2gradg 0 {brush} 2 0 {col} 1 {col}\nd2read\n"));
+        let solid = run(&format!("{setup}d2fillg 0 {col}\nd2read\n"));
+        prop_assert_eq!(gradient, solid);
+    }
+
     /// a gradient of one color, linear or radial, any extend mode and gamma, fills that color
     /// (its premultiplied bytes) wherever the mapping lands
     #[test]
