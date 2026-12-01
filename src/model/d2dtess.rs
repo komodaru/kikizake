@@ -85,7 +85,7 @@ pub(crate) struct Line {
     pub s: Pt,
     pub e: Pt,
     pub dir: i32,
-    /// which input it is of (Combine's two geometries)
+    /// Source contour for Tessellate, or input geometry for Combine.
     pub tag: usize,
 }
 
@@ -526,18 +526,21 @@ fn intersection_point(
             let right_line = lines.get(o).ok_or_else(bad)?;
             let left_first = left.a == Q::int(left_line.s);
             let right_first = right.a == Q::int(right_line.s);
+            let separate_contours = left_line.tag != right_line.tag;
             let right_starts_earlier = sweep(right.a, left.a) == Ordering::Less;
             let right_exchange = right_first && right_starts_earlier && tr.usable
                 && !tl.usable && !hl.usable && hr.usable
                 && edges.get(hr.edge).ok_or_else(bad)?.line == k;
-            let left_exchange = left_first && !right_first && tl.usable && tl.left
+            let left_exchange = separate_contours && left_first && !right_first && tl.usable && tl.left
                 && !tr.usable && hl.usable && hl.left && !hr.usable
                 && edges.get(hl.edge).ok_or_else(bad)?.line == o;
             // A band merge uses the earlier right span when both incoming
             // boundaries are still on their first pieces from contour peaks.
+            // For a single contour the earlier right span must also end last.
             let merge = left_first && right_first && right_starts_earlier
                 && tl.usable && !tl.left && tr.usable && tr.left && !hl.usable && !hr.usable
-                && peaks.get(k) == Some(&true) && peaks.get(o) == Some(&true);
+                && peaks.get(k) == Some(&true) && peaks.get(o) == Some(&true)
+                && (separate_contours || sweep(Q::int(right_line.e), Q::int(left_line.e)) != Ordering::Less);
             if right_exchange || left_exchange || merge {
                 std::mem::swap(&mut k, &mut o);
             }
@@ -571,13 +574,13 @@ fn scan_in(wind: bool, figs: &[Vec<(i128, i128)>]) -> Res<Scan> {
         out
     }).filter(|f| f.len() > 1).collect();
     let mut peaks = Vec::new();
-    for f in &figs {
+    for (contour, f) in figs.iter().enumerate() {
         let first = lines.len();
         let mut heads_at = HashMap::new();
         let next = f.iter().skip(1).chain(f.first());
         for (&p, &q) in f.iter().zip(next) {
             let (s, e, dir) = if sweep(Q::int(p), Q::int(q)) == Ordering::Less { (p, q, 1) } else { (q, p, -1) };
-            lines.push(Line { s, e, dir, tag: 0 });
+            lines.push(Line { s, e, dir, tag: contour });
             let heads = heads_at.entry(s).or_insert(0_usize);
             *heads = heads.saturating_add(1);
         }
