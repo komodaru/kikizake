@@ -1353,6 +1353,56 @@ end");
     }
 }
 
+fn oblique_rectangle_strokes(s: &mut String) {
+    for (name, size, matrix, rect) in [
+        ("projection-tie", (10, 9), [0.75, -0.75, 0.25, -1.25, 5.376953125, 7.376953125], "0 1.5 1.625 3 -0.5"),
+        ("projection-negative", (10, 9), [1.25, 0.75, -0.25, 0.75, -1.310546875, -1.248046875], "0.75 0.125 3.875 2.5 1"),
+        ("touching-inner-edges", (10, 9), [1.0, -0.625, -0.75, 1.25, 3.5009765625, 2.5166015625], "0.125 0.5 1.125 2 1"),
+        ("viewport-right-bottom", (9, 3), [0.75, -0.75, 1.5, 1.25, -8.951171875, -9.4365234375], "-1 3.25 4.125 9.125 3.125"),
+        ("viewport-left", (8, 12), [-1.125, -1.5, -1.75, -1.625, 8.9072265625, 20.82421875], "3.875 1.625 7.125 2.75 0.75"),
+        ("viewport-corner", (10, 7), [-1.5, 0.5, -0.875, 1.625, 12.140625, -4.546875], "1.125 -1.375 5.25 3.125 1.5"),
+        ("viewport-tall", (5, 13), [0.0, 1.75, 1.5, 1.0, -2.05859375, 7.3154296875], "3.25 2.875 -1.75 5.875 1"),
+        ("thin-diagonal", (16, 7), [0.375, -0.375, -1.75, 0.375, 8.403076171875, 1.01806640625], "-0.75 -1.875 -0.49609375 -0.74609375 0.00390625"),
+        ("thin-reversed", (23, 32), [-0.5, 1.125, 0.25, -1.375, 4.15966796875, 18.01123046875], "2.75390625 3.375 1 4.25390625 0.00390625"),
+        ("thin-clipped", (32, 23), [-0.875, 0.5, 0.375, -0.25, 21.79296875, 0.34716796875], "0.5 4.00390625 1.75390625 0.375 0.00390625"),
+        ("thin-reflected", (9, 8), [0.75, -1.375, 0.25, -1.25, 6.2158203125, 9.949951171875], "-1.75 -1.125 1.25390625 1.37890625 -0.00390625"),
+        ("singular", (23, 17), [0.5, 1.0, -0.625, -1.25, 1.9085, 9.314070237874985], "2.75 1.25 5.129 4.754 -0.004"),
+        ("determinant-rounds-to-zero", (23, 5), [-1.4753535655515634, 1.949826711534656, 0.7607711712886243, -1.0054348312443873, 11.733707282927567, 0.2208222925886858], "3 3.625 6 7.75 0.25"),
+        ("overlap-clipped-singular", (17, 10), [-1.0, -0.375, -1.375, -0.515625, 19.724365234375, 1.707305908203125], "4.25390625 0.87890625 2.625 -0.75 0.00390625"),
+        ("overlap-clipped-near-singular", (3, 10), [-1.0, 1.0, -0.25, 0.2499999850988388, 4.9072265625, 5.095703104510903], "4.125 -1.75 2.75 -0.5 0.75"),
+        ("overlap-dpi", (31, 17), [2.0, 0.625, -1.375, -0.4296875, 23.214023437499996, 6.223437499999999], "-2.0 7.254 0.629 3.5 0.004"),
+        ("overlap-thin", (32, 23), [2.0, 0.625, 0.375, 0.1171875, 15.536865234375, 5.5727996826171875], "0.875 3.25390625 3.12890625 2.125 0.00390625"),
+        ("overlap-wide", (10, 10), [-1.0, -0.875, 0.375, 0.3281249701976776, 7.146484375, 9.066406382247806], "0.75 -1.125 7.375 6.0 -3.125"),
+    ] {
+        let (w, h): (u32, u32) = size;
+        let (right, bottom) = (w.saturating_sub(1), h.saturating_sub(1));
+        let Some((bounds, width)) = rect.rsplit_once(' ') else { continue };
+        let [a, b, c, d, x, y] = matrix;
+        let color = "255 100 0 150";
+        let full = format!("d2xform {a} {b} {c} {d} {x} {y}\n");
+        let dpi = format!("d2dpi 192 48\nd2xform {} {} {} {} {} {}\n", a * 0.5, b * 2.0, c * 0.5, d * 2.0, x * 0.5, y * 2.0);
+        let clip = format!("d2clip 1 1 {right} {bottom} aliased\n{full}");
+        let layer = format!("d2layer 1 1 {right} {bottom} 0.625\n{full}");
+        for (phase, state, restore) in [
+            ("direct", &full, ""), ("dpi", &dpi, "d2dpi 96 96\n"),
+            ("clip", &clip, "d2unclip\n"), ("layer", &layer, "d2poplayer\n"),
+        ] {
+            for (api, draw) in [
+                ("rectangle", format!("d2drawrect {bounds} {width} {color}")),
+                ("geometry", format!("d2rect 0 {bounds}\nd2drawg 0 {width} {color}")),
+            ] {
+                writeln!(s, "case target-rect-oblique-{name}-{phase}-{api}
+d2target {w} {h}
+d2aa aliased
+d2clear 17 38 52 255
+{state}{draw}
+{restore}d2read
+end");
+            }
+        }
+    }
+}
+
 /// Focused native measurements for render-target and geometry boundary contracts.
 pub fn d2dlimits() -> String {
     let mut s = String::from("# kikizake suite d2dlimits: Direct2D render-target boundary cases.\n");
@@ -1455,6 +1505,7 @@ end");
     target_dpi_drawing(&mut s);
     draw_line_boundaries(&mut s);
     target_rectangle_boundaries(&mut s);
+    oblique_rectangle_strokes(&mut s);
     let arch = "m 1 6 c 2 0 6 0 7 6 7 7 1 7 z";
     let hollow_arch = "h 1 6 c 2 0 6 0 7 6 7 7 1 7 z";
     let mixed = "m 1 6 c 2 0 6 0 7 6 7 7 1 7 z h 0 1 c 2 2 4 3 8 1 8 7 0 7 z m 2 6 6 6 6 7 z";

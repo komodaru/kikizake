@@ -3997,7 +3997,7 @@ fn draw_rect_stroke(tg: &mut Target, rect: [f32; 4], width: f32, color: [i64; 4]
     // With coverage enabled, the one-rectangle stroke uses the solid rectangle path.
     let handled = (frame == Frame::Aliased || figs.len() == 1)
         && fill_device_rectangles(tg, &figs, wind, &paint, false, frame);
-    if !handled {
+    if !(handled || frame == Frame::Aliased && figs.len() > 1 && fill_transformed_stroke_tiles(tg, &figs, &paint)?) {
         fill(tg, &Geom::Path { wind, figs }, &paint)?;
     }
     tg.keep_clipped(&before);
@@ -4027,6 +4027,66 @@ fn fill_device_rectangles(tg: &mut Target, figs: &[Figure], wind: bool, paint: &
     }).collect();
     fill_fixed(tg, wind, &fixed, frame, axis, paint, Blend::Shader);
     true
+}
+
+fn fill_transformed_stroke_tiles(tg: &mut Target, figs: &[Figure], paint: &Paint) -> Res<bool> {
+    let world = tg.device_matrix();
+    if axis_preserving(&world) {
+        return Ok(false);
+    }
+    let [xx, xy, yx, yy, _, _] = world;
+    let determinant = xx * yy - xy * yx;
+    if !determinant.is_finite() {
+        return Ok(false);
+    }
+    let Ok(width) = u16::try_from(tg.w) else { return Ok(false) };
+    let Ok(height) = u16::try_from(tg.h) else { return Ok(false) };
+    let viewport = |size: u16| {
+        let size = f32::from(size);
+        (2.0 / size, size * 0.5)
+    };
+    let ((sx, ox), (sy, oy)) = (viewport(width), viewport(height));
+    let device = polys(figs, &world);
+    let limit = f64::from(SCAN_GUARD);
+    if !device.iter().flatten().all(|(x, y)| x.abs() <= limit && y.abs() <= limit) {
+        return Ok(false);
+    }
+    // WARP projects each of the eight tiles through the viewport in f32.
+    // Store 1/256-pixel coordinates with the pixel centers on integer pixels.
+    let project = |value: f64, scale: f32| value as f32 * scale - 1.0;
+    let snap = |value: f32, offset: f32| {
+        let screen = value * offset + offset;
+        (screen * 256.0).round_ties_even() as i64 - 128
+    };
+    let mut fixed = Vec::new();
+    for tile in device {
+        let &[top_left, top_right, bottom_right, bottom_left] = tile.as_slice() else { return Ok(false) };
+        for triangle in [[top_left, top_right, bottom_left], [top_right, bottom_right, bottom_left]] {
+            let projected = triangle.map(|(x, y)| (project(x, sx), project(y, sy)));
+            let clipped = if projected.iter().any(|(x, y)| x.abs() > 1.0 || y.abs() > 1.0) {
+                super::warp::clip_viewport_polygon(&projected)?
+            } else {
+                projected.into()
+            };
+            let polygon: Vec<_> = clipped.into_iter().map(|(x, y)| (snap(x, ox), snap(y, oy))).collect();
+            let Some((&origin, rest)) = polygon.split_first() else { continue };
+            for edge in rest.windows(2) {
+                let &[a, b] = edge else { continue };
+                let area = (a.0 - origin.0) * (b.1 - origin.1) - (a.1 - origin.1) * (b.0 - origin.0);
+                // The positive orientation requires a positive f32 determinant.
+                // Snapping can collapse or reverse a subpixel-wide triangle.
+                if area != 0 && (area > 0) == (determinant > 0.0) {
+                    fixed.push(vec![origin, a, b]);
+                }
+            }
+        }
+    }
+    // Adjacent triangles can overlap after rounding under a nearly singular transform.
+    // Each fragment blends separately, including fragments in the same pixel.
+    for triangle in fixed {
+        fill_aliased(tg, true, &[triangle], 256, false, paint, Blend::Shader);
+    }
+    Ok(true)
 }
 
 /// how a fill's pixels are blended: through d2d1's shaders (rounded / 255), or by WARP's own
@@ -4094,25 +4154,26 @@ fn fill_figs(tg: &mut Target, wind: bool, figs: &[Fig], paint: &Paint, blend: Bl
 
 /// the pixels of fixed-point polygons, filled by the fill mode and blended
 fn fill_fixed(tg: &mut Target, wind: bool, ps: &[Vec<(i64, i64)>], frame: Frame, axis: bool, paint: &Paint, blend: Blend) {
-    let ps = ps.to_vec();
     match frame {
         Frame::Antialiased => {
-            put_coverage(tg, coverage16(tg, &ps, wind), paint, blend);
+            put_coverage(tg, coverage16(tg, ps, wind), paint, blend);
         }
-        Frame::Aliased | Frame::AliasedWarp => {
-            if matches!(paint, Paint::Solid(src) if src[3] != 255) {
-                hit(clause::D2D_FILL_OVER);
-            }
-            for (i, inside) in cover_aliased(tg, &ps, wind).into_iter().enumerate() {
-                if inside {
-                    hit(if axis { clause::D2D_FILL_RECT } else { clause::D2D_FILL_POLY });
-                    let src = paint.at(i % tg.w, i / tg.w);
-                    tg.px[i] = match blend {
-                        Blend::Warp => over_warp(src, tg.px[i]),
-                        Blend::Shader | Blend::ShaderWithWarpCoverage => over(src, tg.px[i]),
-                    };
-                }
-            }
+        Frame::Aliased | Frame::AliasedWarp => fill_aliased(tg, wind, ps, 16, axis, paint, blend),
+    }
+}
+
+fn fill_aliased(tg: &mut Target, wind: bool, ps: &[Vec<(i64, i64)>], pixel: i64, axis: bool, paint: &Paint, blend: Blend) {
+    if matches!(paint, Paint::Solid(src) if src[3] != 255) {
+        hit(clause::D2D_FILL_OVER);
+    }
+    for (i, inside) in cover_aliased(tg, ps, wind, pixel).into_iter().enumerate() {
+        if inside {
+            hit(if axis { clause::D2D_FILL_RECT } else { clause::D2D_FILL_POLY });
+            let src = paint.at(i % tg.w, i / tg.w);
+            tg.px[i] = match blend {
+                Blend::Warp => over_warp(src, tg.px[i]),
+                Blend::Shader | Blend::ShaderWithWarpCoverage => over(src, tg.px[i]),
+            };
         }
     }
 }
@@ -4876,10 +4937,9 @@ fn fixed_curves(tg: &Target, figs: &[Fig], frame: Frame, mode: CurveClip) -> Res
     Ok(ps)
 }
 
-/// the edges of closed polygons in fixed point: (top point, bottom point, first row, row past
-/// the last, winding direction); a row r is at r 16 (rows of 1/16 units: rows where y0 <= 16 r
-/// < y1, ceiled)
-fn fixed_edges(ps: &[Vec<(i64, i64)>], scale: i64) -> Vec<((i64, i64), (i64, i64), i64, i64, i32)> {
+/// The edges of closed polygons in fixed point (top, bottom, first row, row past the
+/// last, winding direction). A scan row is active when y0 <= row * unit < y1.
+fn fixed_edges(ps: &[Vec<(i64, i64)>], scale: i64, unit: i64) -> Vec<((i64, i64), (i64, i64), i64, i64, i32)> {
     let mut edges = Vec::new();
     for poly in ps {
         for k in 0..poly.len() {
@@ -4890,7 +4950,7 @@ fn fixed_edges(ps: &[Vec<(i64, i64)>], scale: i64) -> Vec<((i64, i64), (i64, i64
                 std::mem::swap(&mut p0, &mut p1);
                 d = -1;
             }
-            let (ys, ye) = (ceil_div(p0.1, 16), ceil_div(p1.1, 16));
+            let (ys, ye) = (ceil_div(p0.1, unit), ceil_div(p1.1, unit));
             if ye > ys {
                 edges.push((p0, p1, ys, ye, d));
             }
@@ -4900,18 +4960,19 @@ fn fixed_edges(ps: &[Vec<(i64, i64)>], scale: i64) -> Vec<((i64, i64), (i64, i64
 }
 
 /// on row j, the spans [X_left, X_right) inside by the fill mode, x ceiled on the row
-fn spans(edges: &[((i64, i64), (i64, i64), i64, i64, i32)], j: i64, wind: bool, act: &mut Vec<(i64, i32)>) -> Vec<(i64, i64)> {
+fn spans(edges: &[((i64, i64), (i64, i64), i64, i64, i32)], j: i64, wind: bool, unit: i64, act: &mut Vec<(i64, i32)>) -> Vec<(i64, i64)> {
     act.clear();
     for &(p0, p1, ys, ye, d) in edges {
         if ys <= j && j < ye {
             let dy = p1.1 - p0.1;
-            let num = p0.0 * dy + (16 * j - p0.1) * (p1.0 - p0.0);
-            if num.rem_euclid(16 * dy) == 0 || (16 * j - p0.1) == 0 {
+            let row = unit * j - p0.1;
+            let num = p0.0 * dy + row * (p1.0 - p0.0);
+            if num.rem_euclid(unit * dy) == 0 || row == 0 {
                 // (a sample exactly on an edge, or an edge starting on the row: the ceiling
                 // and [ceil(y0), ceil(y1)) put it on the left and top side)
                 hit(clause::D2D_FILL_EDGE);
             }
-            act.push((ceil_div(num, 16 * dy), d));
+            act.push((ceil_div(num, unit * dy), d));
         }
     }
     act.sort();
@@ -4927,12 +4988,12 @@ fn spans(edges: &[((i64, i64), (i64, i64), i64, i64, i32)], j: i64, wind: bool, 
 }
 
 /// MEASURED (D2D.FILL.FIXED): aliased, the pixels of the spans on each pixel row
-fn cover_aliased(tg: &Target, ps: &[Vec<(i64, i64)>], wind: bool) -> Vec<bool> {
-    let edges = fixed_edges(ps, 1);
+fn cover_aliased(tg: &Target, ps: &[Vec<(i64, i64)>], wind: bool, pixel: i64) -> Vec<bool> {
+    let edges = fixed_edges(ps, 1, pixel);
     let mut out = vec![false; tg.w * tg.h];
     let mut act = Vec::new();
     for j in 0..tg.h as i64 {
-        for (a, b) in spans(&edges, j, wind, &mut act) {
+        for (a, b) in spans(&edges, j, wind, pixel, &mut act) {
             for c in a.max(0)..b.min(tg.w as i64) {
                 out[j as usize * tg.w + c as usize] = true;
             }
@@ -5148,12 +5209,12 @@ fn coverage16(tg: &Target, ps: &[Vec<(i64, i64)>], wind: bool) -> Vec<u32> {
 
 /// which of each pixel's 64 samples (bit 8 row + column) closed polygons in 1/16 pixel cover
 fn samples16(tg: &Target, ps: &[Vec<(i64, i64)>], wind: bool) -> Vec<u64> {
-    let edges = fixed_edges(ps, 8);
+    let edges = fixed_edges(ps, 8, 16);
     let mut out = vec![0u64; tg.w * tg.h];
     let cols = 8 * tg.w as i64;
     let mut act = Vec::new();
     for j in 0..8 * tg.h as i64 {
-        for (a, b) in spans(&edges, j, wind, &mut act) {
+        for (a, b) in spans(&edges, j, wind, 16, &mut act) {
             for c in a.max(0)..b.min(cols) {
                 out[(j >> 3) as usize * tg.w + (c >> 3) as usize] |= 1 << ((j & 7) * 8 + (c & 7));
             }
