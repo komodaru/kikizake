@@ -5369,6 +5369,42 @@ d2outline 0 {tolerance}
 end");
         }
     }
+    for (name, forward, reverse) in [
+        ("vertical-two-cubics",
+            "wind m 5 -13 c 5 -1 5 -7 5 -13 c 5 -29 5 -45 5 -13",
+            "wind m 5 -13 c 5 -45 5 -29 5 -13 c 5 -7 5 -1 5 -13"),
+        ("reflected-single-hollow",
+            "alt h 4 -9 c -7 13 15 -31 4 -9",
+            "alt h 4 -9 c 15 -31 -7 13 4 -9"),
+        ("reflected-pair-hollow",
+            "alt h 0 -1 c 20 -41 10 -21 0 -1 c -13 25 -26 51 0 -1",
+            "alt h 0 -1 c -26 51 -13 25 0 -1 c 10 -21 20 -41 0 -1"),
+        ("diagonal-retraced-pair",
+            "alt m 3 -13 c -9 -25 -3 -19 3 -13 c 19 3 9 -7 19 3 c 9 -7 19 3 3 -13",
+            "alt m 3 -13 c 19 3 9 -7 19 3 c 9 -7 19 3 3 -13 c -3 -19 -9 -25 3 -13"),
+        ("horizontal-single-winding",
+            "wind m 11 -11 c 25 -11 -3 -11 11 -11",
+            "wind m 11 -11 c -3 -11 25 -11 11 -11"),
+        ("reflected-single-filled",
+            "alt m 2 -5 c -8 15 12 -25 2 -5",
+            "alt m 2 -5 c 12 -25 -8 15 2 -5"),
+    ] {
+        for (direction, path) in [("forward", forward), ("reverse", reverse)] {
+            for tolerance in ["0.125", "0.5", "2"] {
+                writeln!(s, "case collinear-cubic-join-{name}-{direction}-{tolerance}
+d2path 0 {path} z
+d2outline 0 {tolerance}
+end");
+            }
+        }
+    }
+    for tolerance in ["0.03125", "0.125", "0.5"] {
+        writeln!(s, "case collinear-cubic-join-transform-{tolerance}
+d2path 0 alt m 0 0 c 2 -3 5 -3 6 -1 c 9 1 8 3 2 4 c 1 2 -1 2 0 0 z
+d2xf 1 0 1 0.5 -0.5 -0.25 0 0
+d2outline 1 {tolerance}
+end");
+    }
     s
 }
 
