@@ -4079,6 +4079,23 @@ d2bounds 0 {matrix}
 end");
         }
     }
+    for (name, shape, matrix) in [
+        ("first-corner-nan", "d2rect 0 -4 -5 -1 -2", "1e38 -1e38 1e38 1e38 0 0"),
+        ("later-corner-nan", "d2rect 0 4 -3.5 5 -3.5", "0 1.25e38 -1.25e38 1e38 1.25e38 1e38"),
+        ("infinite-scale", "d2rect 0 1 2 4 5", "0x7f800000 0.5 1 1 0.375 -1.625"),
+        ("opposite-infinite-shears", "d2rect 0 1 2 4 5", "1 0xff800000 0x7f800000 1 0 0"),
+        ("zero-tie", "d2rect 0 1e-40 0 -2 1e-40", "1 0x80000000 2 -2 0x80000000 0x80000000"),
+        ("negative-zero-axis", "d2rect 0 -2 2 2 -1e-40", "1 0 1 0 -1e-40 0x80000000"),
+        ("rounded-infinite-scale", "d2rrect 0 -1 -2 2 4 1.25 0.75", "0x7f800000 0.5 1 1 0.375 -1.625"),
+        ("rounded-infinite-edge", "d2rrect 0 0xff800000 2 4 5 1.25 0.75", "1 -1 1 1 0 0"),
+        ("ellipse-infinite-offset", "d2ell 0 0 0 1 2", "1 0 2 1 0xff800000 0.75"),
+        ("ellipse-infinite-center", "d2ell 0 0x7f800000 2 3 4", "1 -1 1 1 0 0"),
+    ] {
+        writeln!(s, "case bounds-affine-{name}
+{shape}
+d2bounds 0 {matrix}
+end");
+    }
     for (position, bound) in [("below", "0x5a7fffff"), ("on", "0x5a800000"), ("above", "0x5a800001")] {
         writeln!(s, "case layer-wide-curve-bounded-cap-{position}
 d2target 8 8
