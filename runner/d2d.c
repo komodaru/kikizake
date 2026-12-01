@@ -700,17 +700,22 @@ static int extend(int i) {
 }
 /* d2grad l t r b lin|rad 22|10 clamp|wrap|mirror <x0 y0 x1 y1 | cx cy ox oy rx ry> <n> {<pos>
  * <color>}*n [<opacity> <m11 m12 m21 m22 dx dy>]: a stop collection and a gradient brush.
- * The optional brush properties apply to radial brushes. FillRectangle -> "grad <hr>"
- * when a create fails. */
+ * d2gradg <geometry> uses the same brush arguments with FillGeometry.
+ * The optional brush properties apply to radial brushes. A failed creation prints "grad <hr>". */
 static void op_grad(void) {
-    D2D1_RECT_F r = { fl(1), fl(2), fl(3), fl(4) };
-    int lin = is(5, "lin");
-    if (!lin && !is(5, "rad")) bad = 1;
-    int gamma = is(6, "22") ? D2D1_GAMMA_2_2 : is(6, "10") ? D2D1_GAMMA_1_0 : (bad = 1, 0);
-    int ext = extend(7);
-    int at = lin ? 12 : 14;
+    int geo = is(0, "d2gradg");
+    int first = geo ? 2 : 5;
+    int index = 0;
+    D2D1_RECT_F r = { 0, 0, 0, 0 };
+    if (geo) index = slot(1);
+    else { r.left = fl(1); r.top = fl(2); r.right = fl(3); r.bottom = fl(4); }
+    int lin = is(first, "lin");
+    if (!lin && !is(first, "rad")) bad = 1;
+    int gamma = is(first + 1, "22") ? D2D1_GAMMA_2_2 : is(first + 1, "10") ? D2D1_GAMMA_1_0 : (bad = 1, 0);
+    int ext = extend(first + 2);
+    int at = first + (lin ? 7 : 9);
     float g[6];
-    for (int i = 0; i < (lin ? 4 : 6); i++) g[i] = fl(8 + i);
+    for (int i = 0; i < (lin ? 4 : 6); i++) g[i] = fl(first + 3 + i);
     long n = num(at);
     if (bad || n < 0 || n > 12 || (ntok != at + 1 + 5 * n && (lin || ntok != at + 8 + 5 * n))) {
         bad = 1; return;
@@ -728,6 +733,8 @@ static void op_grad(void) {
     for (int i = 0; i < n; i++) { st[i].position = fl(at + 1 + 5 * i); st[i].color = color4(at + 2 + 5 * i); }
     if (bad) return;
     if (!have_rt()) return;
+    ID2D1Geometry *geometry = geo ? geom[index] : NULL;
+    if (geo && !geometry) { out("nogeom\n"); return; }
     ID2D1GradientStopCollection *c = NULL;
     HRESULT hr = rt->lpVtbl->CreateGradientStopCollection(rt, st, n, gamma, ext, &c);
     if (FAILED(hr)) { out("grad %08lx\n", hr); return; }
@@ -741,7 +748,8 @@ static void op_grad(void) {
     }
     ID2D1GradientStopCollection_Release(c);
     if (FAILED(hr)) { out("grad %08lx\n", hr); return; }
-    ID2D1RenderTarget_FillRectangle(rt, &r, b);
+    if (geo) ID2D1RenderTarget_FillGeometry(rt, geometry, b, NULL);
+    else ID2D1RenderTarget_FillRectangle(rt, &r, b);
     ID2D1Brush_Release(b);
 }
 static int hexval(char c) { return c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : -1; }
@@ -830,7 +838,7 @@ static const struct kz_op d2d_ops[] = {
     { "d2fill", op_fill }, { "d2fillg", op_fill }, { "d2brush", op_brush }, { "d2read", op_read },
     { "d2info", op_info }, { "d2dpi", op_dpi }, { "d2tags", op_tags }, { "d2flush", op_flush },
     { "d2clip", op_clip }, { "d2unclip", op_clip }, { "d2layer", op_layer }, { "d2poplayer", op_layer },
-    { "d2state", op_state }, { "d2fillo", op_fillo }, { "d2grad", op_grad }, { "d2bmp", op_bmp },
+    { "d2state", op_state }, { "d2fillo", op_fillo }, { "d2grad", op_grad }, { "d2gradg", op_grad }, { "d2bmp", op_bmp },
     { "d2drawbmp", op_drawbmp }, { "d2bbrush", op_bbrush }, { "d2line", op_draw }, { "d2drawrect", op_draw },
     { "d2drawg", op_draw },
     { 0 },
