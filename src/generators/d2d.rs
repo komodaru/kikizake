@@ -2920,6 +2920,39 @@ d2fillg 0 255 255 255 255
 d2read
 end");
     }
+    // Move both near vertices along the same diagonal while preserving the band.
+    for (band, aa, radius_y) in [("aliased-tie", "aliased", 0.23), ("aliased-clear", "aliased", 0.375),
+        ("per-tie", "per", 0.375)] {
+        for (position, shift) in [("above", -2), ("entering", 2), ("inside", 3), ("below", 11)] {
+            for (winding, y_scale, center_offset) in [("forward", 1, 0), ("reverse", -1, -3)] {
+                let x = f64::from(shift) + 0.25;
+                let y = f64::from(shift) + f64::from(center_offset) + if aa == "aliased" { 0.5 } else { 0.0 };
+                writeln!(s, "case curve-diagonal-anchor-{band}-{position}-{winding}
+d2target 8 8
+d2aa {aa}
+d2clear 19 55 87 201
+d2ell 0 0 -1.5 4e18 {radius_y}
+d2xf 1 0 1 1 0 {y_scale} {x} {y}
+d2fillg 1 255 255 255 255
+d2read
+end");
+            }
+        }
+    }
+    for (band, aa, radius_y, top, bottom, y_scale, y) in [
+        ("aliased-tie", "aliased", 0.23, -1.73, -1.27, -1, 0.5),
+        ("per-tie", "per", 0.375, -1.875, -1.125, 1, 3.0),
+    ] {
+        writeln!(s, "case curve-diagonal-anchor-{band}-inside-rounded
+d2target 8 8
+d2aa {aa}
+d2clear 19 55 87 201
+d2rrect 0 -4e18 {top} 4e18 {bottom} 4e18 {radius_y}
+d2xf 1 0 1 1 0 {y_scale} 3.25 {y}
+d2fillg 1 255 255 255 255
+d2read
+end");
+    }
     // The distant diagonal edges have intercepts between sample boundaries.
     for (name, aa, target, clear, figure, transform, fill) in [
         ("falling-ellipse", "aliased", "17 11", "19 55 87 201", "d2ell 0 -0.2 -1.5 5e18 0.3125", "d2xform -1 1 0 1 8.5 -2.0", "0 255 255 255 255"),
