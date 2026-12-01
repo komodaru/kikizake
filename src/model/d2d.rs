@@ -3559,14 +3559,8 @@ impl D2d {
                     tg.keep_clipped(&before);
                     return Ok(());
                 }
-                // (MEASURED, D2D.STROKE.RECT: a rectangle geometry's stroke is DrawRectangle's)
                 let Geom::Rect(r) = g else { return Err(Fail::Unmodeled(open::D2D_RT)) };
-                hit(clause::D2D_STROKE_RECT);
-                let figs = rect_stroke(r, w);
-                let before = tg.px.clone();
-                fill(tg, &Geom::Path { wind: false, figs }, &Paint::Solid(premultiply(c)))?;
-                tg.keep_clipped(&before);
-                return Ok(());
+                return draw_rect_stroke(tg, r, w, c, false);
             }
             "d2bmp" => {
                 let i = n(op, 1)?;
@@ -3680,61 +3674,61 @@ impl D2d {
                 if tg.fault.is_some() {
                     return Ok(());
                 }
-                let h = v[4] * 0.5;
-                let figs = if t[0] == "d2line" {
-                    // (MEASURED, D2D.STROKE.LINE: a line with flat caps is the rectangle of its
-                    // length and the width about it)
-                    hit(clause::D2D_STROKE_LINE);
-                    let world = tg.device_matrix();
+                let world = tg.device_matrix();
+                if t[0] == "d2drawrect" {
                     if v.into_iter().chain(world).any(|value| !value.is_finite()) {
+                        hit(clause::D2D_STROKE_RECT);
                         return Ok(());
                     }
-                    let (dx, dy) = (v[2] - v[0], v[3] - v[1]);
-                    let length = (dx * dx + dy * dy).sqrt();
-                    if length == 0.0 || !length.is_finite() {
-                        return Ok(());
-                    }
-                    let [xx, xy, yx, yy, _, _] = world;
-                    if tg.st.aa == Antialias::Aliased && (dx == 0.0 || dy == 0.0)
-                        && ((xy == 0.0 && yx == 0.0) || (xx == 0.0 && yy == 0.0))
-                    {
-                        // Build the end cap from the transformed unit tangent and length.
-                        // Adding the tangent back can move an exact grid tie by one ULP.
-                        let inverse = 1.0 / length;
-                        let (ux, uy) = (dx * inverse, dy * inverse);
-                        let (x0, y0) = apply(&world, v[0], v[1]);
-                        let x1 = x0 + (ux * xx + uy * yx) * length;
-                        let y1 = y0 + (ux * xy + uy * yy) * length;
-                        let (nx, ny) = (-uy * h, ux * h);
-                        let (sx, sy) = (nx * xx + ny * yx, nx * xy + ny * yy);
-                        let device = [
-                            (x0 + sx, y0 + sy), (x1 + sx, y1 + sy),
-                            (x1 - sx, y1 - sy), (x0 - sx, y0 - sy),
-                        ];
-                        if device.iter().all(|(x, y)| x.abs() <= FIXED_SCAN_LIMIT && y.abs() <= FIXED_SCAN_LIMIT) {
-                            // The aliased axis-aligned stroke snaps device edges to 1/256
-                            // pixel before testing pixel centers (D2D.STROKE.LINE).
-                            let snap = |v| Frame::Aliased.snap((f64::from(v) * 256.0).round_ties_even() / 256.0);
-                            let polygon = device.into_iter().map(|(x, y)| (snap(x), snap(y))).collect();
-                            let before = tg.px.clone();
-                            fill_fixed(tg, true, &[polygon], Frame::Aliased, false, &Paint::Solid(premultiply(c)), Blend::Shader);
-                            tg.keep_clipped(&before);
-                            return Ok(());
-                        }
-                    }
-                    let (nx, ny) = (-dy / length * h, dx / length * h);
-                    let corners = vec![
-                        (v[0] + nx, v[1] + ny), (v[2] + nx, v[3] + ny),
-                        (v[2] - nx, v[3] - ny), (v[0] - nx, v[1] - ny),
+                    return draw_rect_stroke(tg, [v[0], v[1], v[2], v[3]], v[4], c, true);
+                }
+                let h = v[4] * 0.5;
+                // (MEASURED, D2D.STROKE.LINE: a line with flat caps is the rectangle of its
+                // length and the width about it)
+                hit(clause::D2D_STROKE_LINE);
+                if v.into_iter().chain(world).any(|value| !value.is_finite()) {
+                    return Ok(());
+                }
+                let (dx, dy) = (v[2] - v[0], v[3] - v[1]);
+                let length = (dx * dx + dy * dy).sqrt();
+                if length == 0.0 || !length.is_finite() {
+                    return Ok(());
+                }
+                let [xx, xy, yx, yy, _, _] = world;
+                if tg.st.aa == Antialias::Aliased && (dx == 0.0 || dy == 0.0)
+                    && axis_preserving(&world)
+                {
+                    // Build the end cap from the transformed unit tangent and length.
+                    // Adding the tangent back can move an exact grid tie by one ULP.
+                    let inverse = 1.0 / length;
+                    let (ux, uy) = (dx * inverse, dy * inverse);
+                    let (x0, y0) = apply(&world, v[0], v[1]);
+                    let x1 = x0 + (ux * xx + uy * yx) * length;
+                    let y1 = y0 + (ux * xy + uy * yy) * length;
+                    let (nx, ny) = (-uy * h, ux * h);
+                    let (sx, sy) = (nx * xx + ny * yx, nx * xy + ny * yy);
+                    let device = [
+                        (x0 + sx, y0 + sy), (x1 + sx, y1 + sy),
+                        (x1 - sx, y1 - sy), (x0 - sx, y0 - sy),
                     ];
-                    vec![Figure { pts: corners, closed: true, hollow: false }]
-                } else {
-                    // (MEASURED, D2D.STROKE.RECT: a rectangle's stroke with miter joins is the
-                    // rectangle grown by half the width less the one shrunk by it, when that is
-                    // not empty)
-                    hit(clause::D2D_STROKE_RECT);
-                    rect_stroke([v[0], v[1], v[2], v[3]], v[4])
-                };
+                    if device.iter().all(|(x, y)| x.abs() <= FIXED_SCAN_LIMIT && y.abs() <= FIXED_SCAN_LIMIT) {
+                        // The aliased axis-aligned stroke snaps device edges to 1/256
+                        // pixel before testing pixel centers (D2D.STROKE.LINE).
+                        let polygon = device.into_iter()
+                            .map(|(x, y)| (snap_aliased_axis_edge(f64::from(x)), snap_aliased_axis_edge(f64::from(y))))
+                            .collect();
+                        let before = tg.px.clone();
+                        fill_fixed(tg, true, &[polygon], Frame::Aliased, false, &Paint::Solid(premultiply(c)), Blend::Shader);
+                        tg.keep_clipped(&before);
+                        return Ok(());
+                    }
+                }
+                let (nx, ny) = (-dy / length * h, dx / length * h);
+                let corners = vec![
+                    (v[0] + nx, v[1] + ny), (v[2] + nx, v[3] + ny),
+                    (v[2] - nx, v[3] - ny), (v[0] - nx, v[1] - ny),
+                ];
+                let figs = vec![Figure { pts: corners, closed: true, hollow: false }];
                 let before = tg.px.clone();
                 fill(tg, &Geom::Path { wind: true, figs }, &Paint::Solid(premultiply(c)))?;
                 tg.keep_clipped(&before);
@@ -3991,6 +3985,45 @@ fn rect_stroke([l, t, r, b]: [f32; 4], w: f32) -> Vec<Figure> {
     ]
 }
 
+fn draw_rect_stroke(tg: &mut Target, rect: [f32; 4], width: f32, color: [i64; 4], wind: bool) -> Res<()> {
+    hit(clause::D2D_STROKE_RECT);
+    let figs = rect_stroke(rect, width);
+    let paint = Paint::Solid(premultiply(color));
+    let before = tg.px.clone();
+    if !(tg.st.aa == Antialias::Aliased
+        && fill_aliased_rectangles(tg, &figs, wind, &paint, false))
+    {
+        fill(tg, &Geom::Path { wind, figs }, &paint)?;
+    }
+    tg.keep_clipped(&before);
+    Ok(())
+}
+
+fn axis_preserving(&[xx, xy, yx, yy, _, _]: &M) -> bool {
+    (xy == 0.0 && yx == 0.0) || (xx == 0.0 && yy == 0.0)
+}
+
+fn snap_aliased_axis_edge(value: f64) -> i64 {
+    Frame::Aliased.snap((value * 256.0).round_ties_even() / 256.0)
+}
+
+fn fill_aliased_rectangles(tg: &mut Target, figs: &[Figure], wind: bool, paint: &Paint, axis: bool) -> bool {
+    let world = tg.device_matrix();
+    if !axis_preserving(&world) {
+        return false;
+    }
+    let device = polys(figs, &world);
+    let limit = f64::from(FIXED_SCAN_LIMIT);
+    if !device.iter().flatten().all(|(x, y)| x.abs() <= limit && y.abs() <= limit) {
+        return false;
+    }
+    let fixed: Vec<_> = device.into_iter().map(|p| {
+        p.into_iter().map(|(x, y)| (snap_aliased_axis_edge(x), snap_aliased_axis_edge(y))).collect()
+    }).collect();
+    fill_fixed(tg, wind, &fixed, Frame::Aliased, axis, paint, Blend::Shader);
+    true
+}
+
 /// how a fill's pixels are blended: through d2d1's shaders (rounded / 255), or by WARP's own
 /// rasterizer in integers (a stroke's polygon, D2D.STROKE.POLY)
 #[derive(Clone, Copy, PartialEq)]
@@ -4018,6 +4051,12 @@ fn fill_with(tg: &mut Target, g: &Geom, paint: &Paint, blend: Blend) -> Res<()> 
         Antialias::Aliased => Frame::Aliased,
         Antialias::PerPrimitive => Frame::Antialiased,
     };
+    if frame == Frame::Aliased && matches!(paint, Paint::Solid(_))
+        && let Geom::Rect(rect) = g
+        && fill_aliased_rectangles(tg, &[rect_figure(rect)], false, paint, true)
+    {
+        return Ok(());
+    }
     let (wind, ps) = fixed_polys(tg, g, frame, CurveClip::GeometryFill)?;
     let axis = matches!(g, Geom::Rect(_)) && world[1] == 0.0 && world[2] == 0.0;
     let blend = if frame == Frame::Antialiased && blend == Blend::Shader {

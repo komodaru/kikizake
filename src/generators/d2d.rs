@@ -1268,6 +1268,68 @@ end");
     }
 }
 
+fn target_rectangle_boundaries(s: &mut String) {
+    let emit = |s: &mut String, name: &str, aa: &str, commands: &str| {
+        writeln!(s, "case target-rect-{name}
+d2target 10 9
+d2aa {aa}
+d2clear 17 38 52 255
+d2tags 137 243
+{commands}d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end");
+    };
+    let stroke = ["1.5", "2.5", "6.5", "5.5", "1"];
+    let identity = ["1", "0", "0", "1", "0", "0"];
+    let color = "255 100 0 150";
+    for aa in ["aliased", "per"] {
+        emit(s, &format!("number-control-{aa}"), aa, "");
+        for (name, value) in [("nan", NAN), ("infinity", INF), ("negative-infinity", NINF)] {
+            for (input, fields) in [("parameter", stroke.as_slice()), ("transform", identity.as_slice())] {
+                for field in 0..fields.len() {
+                    let args = fields.iter().enumerate().map(|(index, &part)| {
+                        if index == field { value } else { part }
+                    }).collect::<Vec<_>>().join(" ");
+                    let commands = if input == "parameter" {
+                        format!("d2drawrect {args} {color}\n")
+                    } else {
+                        format!("d2xform {args}\nd2drawrect {} {color}\n", stroke.join(" "))
+                    };
+                    emit(s, &format!("number-{input}-{name}-{field}-{aa}"), aa, &commands);
+                }
+            }
+        }
+    }
+    for (mapping, state, x, y) in [
+        ("identity", "", 2.5, 2.5),
+        ("turn", "d2xform 0 1 -1 0 8 0\n", 2.5, 2.5),
+        ("reflect", "d2xform -1 0 0 -1 8 8\n", 2.5, 2.5),
+        ("shift", "d2xform 1 0 0 1 2.25 1.125\n", 1.25, 2.375),
+        ("dpi", "d2dpi 192 48\nd2xform 0.25 0 0 4 1 1\n", 3.0, 1.5),
+    ] {
+        for (edge, delta) in [
+            ("below", -3.0 / 1024.0), ("tie-below", -2.0 / 1024.0), ("center", 0.0),
+            ("above", 1.0 / 1024.0), ("tie-above", 2.0 / 1024.0), ("outside", 3.0 / 1024.0),
+        ] {
+            let (l, t) = (x + delta, y - delta);
+            let (r, b) = (l + 3.25, t + 2.125);
+            let inside = format!("{l} {t} {r} {b}");
+            let frame = format!("{} {} {} {}", l + 0.5, t + 0.5, r - 0.5, b - 0.5);
+            for (api, cmd) in [
+                ("fill", format!("d2fill {inside} {color}")),
+                ("fill-geometry", format!("d2rect 0 {inside}\nd2fillg 0 {color}")),
+                ("stroke", format!("d2drawrect {frame} -1 {color}")),
+                ("stroke-geometry", format!("d2rect 0 {frame}\nd2drawg 0 -1 {color}")),
+            ] {
+                emit(s, &format!("grid-{mapping}-{edge}-{api}"), "aliased", &format!("{state}{cmd}\n"));
+            }
+        }
+    }
+}
+
 /// Focused native measurements for render-target and geometry boundary contracts.
 pub fn d2dlimits() -> String {
     let mut s = String::from("# kikizake suite d2dlimits: Direct2D render-target boundary cases.\n");
@@ -1369,6 +1431,7 @@ end");
     bitmap_default_destination(&mut s);
     target_dpi_drawing(&mut s);
     draw_line_boundaries(&mut s);
+    target_rectangle_boundaries(&mut s);
     let arch = "m 1 6 c 2 0 6 0 7 6 7 7 1 7 z";
     let hollow_arch = "h 1 6 c 2 0 6 0 7 6 7 7 1 7 z";
     let mixed = "m 1 6 c 2 0 6 0 7 6 7 7 1 7 z h 0 1 c 2 2 4 3 8 1 8 7 0 7 z m 2 6 6 6 6 7 z";

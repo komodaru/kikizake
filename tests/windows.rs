@@ -253,6 +253,27 @@ fn check_draw_line_boundaries(arch: u32, recorded: &case::Output, modeled: &case
     }
 }
 
+fn check_target_rectangle_boundaries(arch: u32, recorded: &case::Output, modeled: &case::Output) {
+    for (prefix, count) in [("target-rect-number-", 68), ("target-rect-grid-", 120)] {
+        let cases = recorded.cases.iter().filter(|(name, _)| name.starts_with(prefix));
+        assert_eq!(cases.clone().count(), count, "d2dlimits-{arch}: {prefix} recordings");
+        for reference in cases {
+            let name = &reference.0;
+            assert_eq!(modeled.cases.iter().find(|(n, _)| n == name), Some(reference),
+                "d2dlimits-{arch} {name}");
+        }
+    }
+    for aa in ["aliased", "per"] {
+        let control = format!("target-rect-number-control-{aa}");
+        let output = &recorded.cases.iter().find(|(name, _)| name == &control).unwrap().1;
+        for (name, lines) in recorded.cases.iter().filter(|(name, _)| {
+            name.starts_with("target-rect-number-") && name.ends_with(aa)
+        }) {
+            assert_eq!(lines, output, "d2dlimits-{arch} {name}: draw session after ignored stroke");
+        }
+    }
+}
+
 #[test]
 fn models_match_windows() {
     let mut bad = Vec::new();
@@ -415,6 +436,7 @@ fn models_match_windows() {
                 check_bitmap_default_destination(arch, &expected, &actual);
                 check_target_dpi_drawing(arch, &expected, &actual);
                 check_draw_line_boundaries(arch, &expected, &actual);
+                check_target_rectangle_boundaries(arch, &expected, &actual);
                 let cubic_paths = expected.cases.iter().filter(|(name, _)| name.starts_with("cubic-path-"));
                 assert_eq!(cubic_paths.clone().count(), 43, "{s}-{arch}: cubic path recordings");
                 for reference in cubic_paths {
