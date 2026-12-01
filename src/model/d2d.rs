@@ -841,13 +841,12 @@ fn cubic_at(a: f32, b: f32, c: f32, d: f32, t: f32) -> f32 {
 
 fn curve_bounds(g: &Geom, m: &M) -> Res<[f32; 4]> {
     let (_, _, figs) = shape(g);
-    // A finite rotation or shear can overflow the figure before extrema are evaluated.
     let clause = match g {
         Geom::RRect(_) => clause::D2D_BOUNDS_RRECTXF,
         _ => clause::D2D_BOUNDS_ELLXF,
     };
-    if !axis_preserving(m) && m.iter().all(|v| v.is_finite())
-        && curve_points(&figs).all(|(x, y)| x.is_finite() && y.is_finite())
+    // A nonfinite transformed point invalidates both axes before evaluating skewed extrema.
+    if !axis_preserving(m)
         && curve_points(&figs).any(|(x, y)| {
             let (x, y) = apply(m, x, y);
             !x.is_finite() || !y.is_finite()
@@ -929,26 +928,19 @@ pub(crate) fn bounds_all(g: &Geom, m: Option<&M>) -> Res<[f32; 4]> {
             }
             Ok([lo(*l, *r), lo(*t, *b), hi(*l, *r), hi(*t, *b)])
         }
-        (Geom::Rect([l, t, r, b]) | Geom::RRect([l, t, r, b, ..]), Some(m)) if axis_preserving(m) => {
-            hit(if matches!(g, Geom::Rect(_)) { clause::D2D_BOUNDS_RECTXF } else { clause::D2D_BOUNDS_RRECTXF });
-            // Apply the matrix directly so an infinite scale does not contaminate its zero coefficients.
-            let corners = transformed_corners(m, [lo(*l, *r), lo(*t, *b), hi(*l, *r), hi(*t, *b)]);
-            let mut bounds = corner_bounds(corners);
-            let nan = [corners.iter().any(|p| p.0.is_nan()), corners.iter().any(|p| p.1.is_nan())];
-            for (axis, invalid) in nan.into_iter().enumerate() {
-                if invalid {
-                    hit(clause::D2D_BOUNDS_NAN);
-                    (bounds[axis], bounds[axis + 2]) = (NAN_BOUNDS[0], NAN_BOUNDS[0]);
-                }
-            }
-            Ok(bounds)
+        (Geom::Rect(r), Some(m)) => {
+            hit(clause::D2D_BOUNDS_RECTXF);
+            Ok(rectangle_bounds(*r, m))
+        }
+        (Geom::RRect([l, t, r, b, ..]), Some(m)) if axis_preserving(m) => {
+            hit(clause::D2D_BOUNDS_RRECTXF);
+            Ok(rectangle_bounds([*l, *t, *r, *b], m))
         }
         (Geom::RRect(_), Some(m)) => curve_bounds(g, m),
-        (Geom::Rect(r), _) => line_bounds(false, &[rect_figure(r)], m),
-        (Geom::Path { figs, .. }, _) => line_bounds(true, figs, m),
+        (Geom::Path { figs, .. }, _) => line_bounds(figs, m),
         (Geom::BezierPath { figs, .. }, _) => {
             if figs.is_empty() {
-                return line_bounds(true, &[], m);
+                return line_bounds(&[], m);
             }
             let (_, _, curves) = shape(g);
             let transformed;
@@ -990,20 +982,49 @@ pub(crate) fn bounds_all(g: &Geom, m: Option<&M>) -> Res<[f32; 4]> {
     }
 }
 
-/// GetBounds of a rectangle or a path (`path`): its figures' points through the world transform
-fn line_bounds(path: bool, figs: &[Figure], m: Option<&M>) -> Res<[f32; 4]> {
+/// GetBounds of a rectangle through a world transform.
+fn rectangle_bounds([l, t, r, b]: [f32; 4], m: &M) -> [f32; 4] {
+    let (l, t, r, b) = (lo(l, r), lo(t, b), hi(l, r), hi(t, b));
+    let corners = [apply(m, l, t), apply(m, r, t), apply(m, l, b), apply(m, r, b)];
+    let axis_bounds = |[first, rest @ ..]: [f32; 4]| {
+        // A NaN after the first corner invalidates the axis. A lone arithmetic
+        // NaN in the initial corner remains in both extrema.
+        if rest.into_iter().any(f32::is_nan) {
+            hit(clause::D2D_BOUNDS_NAN);
+            return [NAN_BOUNDS[0]; 2];
+        }
+        if first.is_nan() {
+            hit(clause::D2D_BOUNDS_NAN);
+            return [f32::from_bits(0xffc0_0000); 2];
+        }
+        // The first corner at an extremum supplies its sign when zeros tie.
+        let mut min = first;
+        let mut max = first;
+        for v in rest {
+            if v < min { min = v; }
+            if v > max { max = v; }
+        }
+        [min, max]
+    };
+    let [l, r] = axis_bounds(corners.map(|p| p.0));
+    let [t, b] = axis_bounds(corners.map(|p| p.1));
+    [l, t, r, b]
+}
+
+/// GetBounds of a path: its figures' points through the world transform.
+fn line_bounds(figs: &[Figure], m: Option<&M>) -> Res<[f32; 4]> {
     if figs.is_empty() {
         hit(clause::D2D_BOUNDS_PATH);
         return Ok([f32::INFINITY, f32::INFINITY, f32::MAX, f32::MAX]);
     }
     let m = mul(&IDENTITY, m.unwrap_or(&IDENTITY));
     // (MEASURED: a path with a NaN anywhere has four NaN bounds, every bit set)
-    if path && figs.iter().flat_map(|f| f.pts.iter()).any(|p| p.0.is_nan() || p.1.is_nan()) {
+    if figs.iter().flat_map(|f| f.pts.iter()).any(|p| p.0.is_nan() || p.1.is_nan()) {
         hit(clause::D2D_BOUNDS_PATHNAN);
         return Ok(NAN_BOUNDS);
     }
     let mut b = [f32::INFINITY, f32::INFINITY, f32::NEG_INFINITY, f32::NEG_INFINITY];
-    hit(if !path { clause::D2D_BOUNDS_RECTXF } else { clause::D2D_BOUNDS_PATH });
+    hit(clause::D2D_BOUNDS_PATH);
     let (mut nx, mut ny) = (false, false);
     for f in figs {
         for &(x, y) in &f.pts {
