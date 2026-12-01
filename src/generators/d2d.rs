@@ -6122,6 +6122,37 @@ end");
             }
         }
     }
+    let mut infinite_map = |name: &str, ext: &str, alpha: &str, opacity: f32, coordinates: &str, brush: &str| {
+        writeln!(s, "case radial-infinite-map-{name}-{ext}-{alpha}
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 {ext} {coordinates} 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 {opacity} {brush}
+d2read
+end");
+    };
+    for ext in ["clamp", "wrap", "mirror"] {
+        for (alpha, opacity) in [("full", 1.0), ("partial", 0.625)] {
+            let wide = binary_magnitude(30);
+            infinite_map("first", ext, alpha, opacity, &format!("2.5 2.5 0 0 {wide} {wide}"), identity);
+            for (phase, exponent) in [("finite", -118), ("overflow", -119)] {
+                let scale = binary_magnitude(exponent);
+                infinite_map(&format!("horizontal-{phase}"), ext, alpha, opacity,
+                    &format!("0 2.5 0 0 1 {wide}"), &format!("{scale} 0 0 1 0 0"));
+                infinite_map(&format!("vertical-{phase}"), ext, alpha, opacity,
+                    &format!("2.5 0 0 0 {wide} 1"), &format!("1 0 0 -{scale} 0 0"));
+            }
+            for (phase, exponent) in [("finite", 66), ("overflow", 67)] {
+                let scale = binary_magnitude(exponent);
+                let skew = 1.25 * scale;
+                let center = "2.75 3.25 0 0 5.5 3.125";
+                infinite_map(&format!("translation-{phase}"), ext, alpha, opacity, center,
+                    &format!("{scale} 0 0 {scale} 0 0"));
+                infinite_map(&format!("shear-{phase}"), ext, alpha, opacity, center,
+                    &format!("{scale} {skew} -{skew} {scale} 0 0"));
+            }
+        }
+    }
     let focus_stops = "3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245";
     let far = binary_magnitude(127).to_bits();
     let narrow = (-binary_magnitude(125)).to_bits();

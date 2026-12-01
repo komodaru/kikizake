@@ -405,6 +405,16 @@ fn models_match_windows() {
                 }
                 for ext in ["clamp", "wrap", "mirror"] {
                     for alpha in ["full", "partial"] {
+                        let mapped = |name| pixels(&format!("radial-infinite-map-{name}-{ext}-{alpha}"), 5);
+                        let first = mapped("first");
+                        for name in ["horizontal-overflow", "vertical-overflow", "translation-overflow", "shear-overflow"] {
+                            assert_eq!(mapped(name), first, "{s}-{arch} {name} {ext} {alpha}");
+                        }
+                        for name in ["horizontal-finite", "vertical-finite"] {
+                            assert_eq!(mapped(name) == first, ext != "clamp", "{s}-{arch} {name} {ext} {alpha}");
+                        }
+                        assert_ne!(mapped("translation-finite"), first, "{s}-{arch} {ext} {alpha}");
+                        assert_ne!(mapped("shear-finite"), first, "{s}-{arch} {ext} {alpha}");
                         for axis in ["x", "y"] {
                             let read = |phase| pixels(&format!("radial-invalid-focus-add-{axis}-{phase}-{ext}-{alpha}"), 5);
                             let zero = read("zero");

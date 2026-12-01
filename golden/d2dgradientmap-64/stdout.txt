@@ -10470,6 +10470,492 @@ px 0 4 4 32
 586744e7586744e7586744e7586744e7
 586744e7586744e7586744e7586744e7
 586744e7586744e7586744e7586744e7
+case radial-infinite-map-first-clamp-full
+target 00000000
+end 00000000
+px 0 5 5 32
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+case radial-infinite-map-horizontal-finite-clamp-full
+target 00000000
+end 00000000
+px 0 5 5 32
+1476f3f71476f3f71476f3f71476f3f71476f3f7
+1476f3f71476f3f71476f3f71476f3f71476f3f7
+1476f3f71476f3f71476f3f71476f3f71476f3f7
+1476f3f71476f3f71476f3f71476f3f71476f3f7
+1476f3f71476f3f71476f3f71476f3f71476f3f7
+case radial-infinite-map-vertical-finite-clamp-full
+target 00000000
+end 00000000
+px 0 5 5 32
+1476f3f71476f3f71476f3f71476f3f71476f3f7
+1476f3f71476f3f71476f3f71476f3f71476f3f7
+1476f3f71476f3f71476f3f71476f3f71476f3f7
+1476f3f71476f3f71476f3f71476f3f71476f3f7
+1476f3f71476f3f71476f3f71476f3f71476f3f7
+case radial-infinite-map-horizontal-overflow-clamp-full
+target 00000000
+end 00000000
+px 0 5 5 32
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+case radial-infinite-map-vertical-overflow-clamp-full
+target 00000000
+end 00000000
+px 0 5 5 32
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+case radial-infinite-map-translation-finite-clamp-full
+target 00000000
+end 00000000
+px 0 5 5 32
+1476f3f71476f3f71476f3f71476f3f71476f3f7
+1476f3f71476f3f71476f3f71476f3f71476f3f7
+1476f3f71476f3f71476f3f71476f3f71476f3f7
+1476f3f71476f3f71476f3f71476f3f71476f3f7
+1476f3f71476f3f71476f3f71476f3f71476f3f7
+case radial-infinite-map-shear-finite-clamp-full
+target 00000000
+end 00000000
+px 0 5 5 32
+1476f3f71476f3f71476f3f71476f3f71476f3f7
+1476f3f71476f3f71476f3f71476f3f71476f3f7
+1476f3f71476f3f71476f3f71476f3f71476f3f7
+1476f3f71476f3f71476f3f71476f3f71476f3f7
+1476f3f71476f3f71476f3f71476f3f71476f3f7
+case radial-infinite-map-translation-overflow-clamp-full
+target 00000000
+end 00000000
+px 0 5 5 32
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+case radial-infinite-map-shear-overflow-clamp-full
+target 00000000
+end 00000000
+px 0 5 5 32
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+case radial-infinite-map-first-clamp-partial
+target 00000000
+end 00000000
+px 0 5 5 32
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+case radial-infinite-map-horizontal-finite-clamp-partial
+target 00000000
+end 00000000
+px 0 5 5 32
+0e4a98ac0e4a98ac0e4a98ac0e4a98ac0e4a98ac
+0e4a98ac0e4a98ac0e4a98ac0e4a98ac0e4a98ac
+0e4a98ac0e4a98ac0e4a98ac0e4a98ac0e4a98ac
+0e4a98ac0e4a98ac0e4a98ac0e4a98ac0e4a98ac
+0e4a98ac0e4a98ac0e4a98ac0e4a98ac0e4a98ac
+case radial-infinite-map-vertical-finite-clamp-partial
+target 00000000
+end 00000000
+px 0 5 5 32
+0e4a98ac0e4a98ac0e4a98ac0e4a98ac0e4a98ac
+0e4a98ac0e4a98ac0e4a98ac0e4a98ac0e4a98ac
+0e4a98ac0e4a98ac0e4a98ac0e4a98ac0e4a98ac
+0e4a98ac0e4a98ac0e4a98ac0e4a98ac0e4a98ac
+0e4a98ac0e4a98ac0e4a98ac0e4a98ac0e4a98ac
+case radial-infinite-map-horizontal-overflow-clamp-partial
+target 00000000
+end 00000000
+px 0 5 5 32
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+case radial-infinite-map-vertical-overflow-clamp-partial
+target 00000000
+end 00000000
+px 0 5 5 32
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+case radial-infinite-map-translation-finite-clamp-partial
+target 00000000
+end 00000000
+px 0 5 5 32
+0e4a98ac0e4a98ac0e4a98ac0e4a98ac0e4a98ac
+0e4a98ac0e4a98ac0e4a98ac0e4a98ac0e4a98ac
+0e4a98ac0e4a98ac0e4a98ac0e4a98ac0e4a98ac
+0e4a98ac0e4a98ac0e4a98ac0e4a98ac0e4a98ac
+0e4a98ac0e4a98ac0e4a98ac0e4a98ac0e4a98ac
+case radial-infinite-map-shear-finite-clamp-partial
+target 00000000
+end 00000000
+px 0 5 5 32
+0e4a98ac0e4a98ac0e4a98ac0e4a98ac0e4a98ac
+0e4a98ac0e4a98ac0e4a98ac0e4a98ac0e4a98ac
+0e4a98ac0e4a98ac0e4a98ac0e4a98ac0e4a98ac
+0e4a98ac0e4a98ac0e4a98ac0e4a98ac0e4a98ac
+0e4a98ac0e4a98ac0e4a98ac0e4a98ac0e4a98ac
+case radial-infinite-map-translation-overflow-clamp-partial
+target 00000000
+end 00000000
+px 0 5 5 32
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+case radial-infinite-map-shear-overflow-clamp-partial
+target 00000000
+end 00000000
+px 0 5 5 32
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+case radial-infinite-map-first-wrap-full
+target 00000000
+end 00000000
+px 0 5 5 32
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+case radial-infinite-map-horizontal-finite-wrap-full
+target 00000000
+end 00000000
+px 0 5 5 32
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+case radial-infinite-map-vertical-finite-wrap-full
+target 00000000
+end 00000000
+px 0 5 5 32
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+case radial-infinite-map-horizontal-overflow-wrap-full
+target 00000000
+end 00000000
+px 0 5 5 32
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+case radial-infinite-map-vertical-overflow-wrap-full
+target 00000000
+end 00000000
+px 0 5 5 32
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+case radial-infinite-map-translation-finite-wrap-full
+target 00000000
+end 00000000
+px 0 5 5 32
+7a5d4fde7a5d4fde7a5d4fde7a5d4fde7a5d4fde
+7a5d4fde7a5d4fde7a5d4fde7a5d4fde7a5d4fde
+7a5d4fde7a5d4fde7a5d4fde7a5d4fde7a5d4fde
+7a5d4fde7a5d4fde7a5d4fde7a5d4fde7a5d4fde
+7a5d4fde7a5d4fde7a5d4fde7a5d4fde7a5d4fde
+case radial-infinite-map-shear-finite-wrap-full
+target 00000000
+end 00000000
+px 0 5 5 32
+7a5d4fde7a5d4fde7a5d4fde7a5d4fde7a5d4fde
+7a5d4fde7a5d4fde7a5d4fde7a5d4fde7a5d4fde
+7a5d4fde7a5d4fde7a5d4fde7a5d4fde7a5d4fde
+7a5d4fde7a5d4fde7a5d4fde7a5d4fde7a5d4fde
+7a5d4fde7a5d4fde7a5d4fde7a5d4fde7a5d4fde
+case radial-infinite-map-translation-overflow-wrap-full
+target 00000000
+end 00000000
+px 0 5 5 32
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+case radial-infinite-map-shear-overflow-wrap-full
+target 00000000
+end 00000000
+px 0 5 5 32
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+case radial-infinite-map-first-wrap-partial
+target 00000000
+end 00000000
+px 0 5 5 32
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+case radial-infinite-map-horizontal-finite-wrap-partial
+target 00000000
+end 00000000
+px 0 5 5 32
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+case radial-infinite-map-vertical-finite-wrap-partial
+target 00000000
+end 00000000
+px 0 5 5 32
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+case radial-infinite-map-horizontal-overflow-wrap-partial
+target 00000000
+end 00000000
+px 0 5 5 32
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+case radial-infinite-map-vertical-overflow-wrap-partial
+target 00000000
+end 00000000
+px 0 5 5 32
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+case radial-infinite-map-translation-finite-wrap-partial
+target 00000000
+end 00000000
+px 0 5 5 32
+4e3a319d4e3a319d4e3a319d4e3a319d4e3a319d
+4e3a319d4e3a319d4e3a319d4e3a319d4e3a319d
+4e3a319d4e3a319d4e3a319d4e3a319d4e3a319d
+4e3a319d4e3a319d4e3a319d4e3a319d4e3a319d
+4e3a319d4e3a319d4e3a319d4e3a319d4e3a319d
+case radial-infinite-map-shear-finite-wrap-partial
+target 00000000
+end 00000000
+px 0 5 5 32
+4e3a319d4e3a319d4e3a319d4e3a319d4e3a319d
+4e3a319d4e3a319d4e3a319d4e3a319d4e3a319d
+4e3a319d4e3a319d4e3a319d4e3a319d4e3a319d
+4e3a319d4e3a319d4e3a319d4e3a319d4e3a319d
+4e3a319d4e3a319d4e3a319d4e3a319d4e3a319d
+case radial-infinite-map-translation-overflow-wrap-partial
+target 00000000
+end 00000000
+px 0 5 5 32
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+case radial-infinite-map-shear-overflow-wrap-partial
+target 00000000
+end 00000000
+px 0 5 5 32
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+case radial-infinite-map-first-mirror-full
+target 00000000
+end 00000000
+px 0 5 5 32
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+case radial-infinite-map-horizontal-finite-mirror-full
+target 00000000
+end 00000000
+px 0 5 5 32
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+case radial-infinite-map-vertical-finite-mirror-full
+target 00000000
+end 00000000
+px 0 5 5 32
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+case radial-infinite-map-horizontal-overflow-mirror-full
+target 00000000
+end 00000000
+px 0 5 5 32
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+case radial-infinite-map-vertical-overflow-mirror-full
+target 00000000
+end 00000000
+px 0 5 5 32
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+case radial-infinite-map-translation-finite-mirror-full
+target 00000000
+end 00000000
+px 0 5 5 32
+105bd4e6105bd4e6105bd4e6105bd4e6105bd4e6
+105bd4e6105bd4e6105bd4e6105bd4e6105bd4e6
+105bd4e6105bd4e6105bd4e6105bd4e6105bd4e6
+105bd4e6105bd4e6105bd4e6105bd4e6105bd4e6
+105bd4e6105bd4e6105bd4e6105bd4e6105bd4e6
+case radial-infinite-map-shear-finite-mirror-full
+target 00000000
+end 00000000
+px 0 5 5 32
+105bd4e6105bd4e6105bd4e6105bd4e6105bd4e6
+105bd4e6105bd4e6105bd4e6105bd4e6105bd4e6
+105bd4e6105bd4e6105bd4e6105bd4e6105bd4e6
+105bd4e6105bd4e6105bd4e6105bd4e6105bd4e6
+105bd4e6105bd4e6105bd4e6105bd4e6105bd4e6
+case radial-infinite-map-translation-overflow-mirror-full
+target 00000000
+end 00000000
+px 0 5 5 32
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+case radial-infinite-map-shear-overflow-mirror-full
+target 00000000
+end 00000000
+px 0 5 5 32
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+ed9b0fffed9b0fffed9b0fffed9b0fffed9b0fff
+case radial-infinite-map-first-mirror-partial
+target 00000000
+end 00000000
+px 0 5 5 32
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+case radial-infinite-map-horizontal-finite-mirror-partial
+target 00000000
+end 00000000
+px 0 5 5 32
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+case radial-infinite-map-vertical-finite-mirror-partial
+target 00000000
+end 00000000
+px 0 5 5 32
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+case radial-infinite-map-horizontal-overflow-mirror-partial
+target 00000000
+end 00000000
+px 0 5 5 32
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+case radial-infinite-map-vertical-overflow-mirror-partial
+target 00000000
+end 00000000
+px 0 5 5 32
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+case radial-infinite-map-translation-finite-mirror-partial
+target 00000000
+end 00000000
+px 0 5 5 32
+0c3984a10c3984a10c3984a10c3984a10c3984a1
+0c3984a10c3984a10c3984a10c3984a10c3984a1
+0c3984a10c3984a10c3984a10c3984a10c3984a1
+0c3984a10c3984a10c3984a10c3984a10c3984a1
+0c3984a10c3984a10c3984a10c3984a10c3984a1
+case radial-infinite-map-shear-finite-mirror-partial
+target 00000000
+end 00000000
+px 0 5 5 32
+0c3984a10c3984a10c3984a10c3984a10c3984a1
+0c3984a10c3984a10c3984a10c3984a10c3984a1
+0c3984a10c3984a10c3984a10c3984a10c3984a1
+0c3984a10c3984a10c3984a10c3984a10c3984a1
+0c3984a10c3984a10c3984a10c3984a10c3984a1
+case radial-infinite-map-translation-overflow-mirror-partial
+target 00000000
+end 00000000
+px 0 5 5 32
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+case radial-infinite-map-shear-overflow-mirror-partial
+target 00000000
+end 00000000
+px 0 5 5 32
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
+966109b1966109b1966109b1966109b1966109b1
 case radial-invalid-focus-add-x-zero-clamp-full
 target 00000000
 end 00000000
