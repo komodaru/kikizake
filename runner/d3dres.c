@@ -15,7 +15,12 @@ static int resdim[SLOTS]; /* 1, 2, 3: textures; 4: buffer */
 static int viewkind[SLOTS]; /* 0 srv, 1 rtv, 2 dsv, 3 uav */
 
 static void draw_reset(void);
+/* (runner/d3dsync.c: the deferred context between "deferred begin" and "deferred finish", and
+ * what that module made for the case: released with the device) */
+extern ID3D11DeviceContext *kz_deferred;
+void kz_d3dsync_reset(void);
 void kz_d3d_session_reset(void) {
+    kz_d3dsync_reset();
     draw_reset();
     for (int i = 0; i < SLOTS; i++) {
         if (view[i]) IUnknown_Release(view[i]);
@@ -26,11 +31,43 @@ void kz_d3d_session_reset(void) {
     kz_d3d11_reset();
 }
 
-static ID3D11DeviceContext *ctx11(void) {
+static ID3D11DeviceContext *immediate(ID3D11Device *d) {
     ID3D11DeviceContext *c;
-    ID3D11Device_GetImmediateContext(dev11, &c);
+    ID3D11Device_GetImmediateContext(d, &c);
     ID3D11DeviceContext_Release(c); /* (the device keeps it) */
     return c;
+}
+
+/* the context the case's device11 lines go to */
+ID3D11DeviceContext *kz_ctx11(void) {
+    return kz_deferred ? kz_deferred : immediate(dev11);
+}
+#define ctx11 kz_ctx11
+
+/* the Direct3D 11 device a resource or view belongs to (a resource opened on the second device
+ * of runner/d3dsync.c's device11b is that device's), and the context its lines go to */
+static ID3D11Device *devof(IUnknown *o) {
+    ID3D11Device *d;
+    ID3D11DeviceChild_GetDevice((ID3D11DeviceChild *)o, &d);
+    ID3D11Device_Release(d); /* (the object keeps it) */
+    return d;
+}
+static ID3D11DeviceContext *ctxof(ID3D11Device *d) {
+    return d == dev11 ? ctx11() : immediate(d);
+}
+
+/* the resource slots for runner/d3dsync.c: a slot's resource (NULL if empty, or not Direct3D 11),
+ * and a resource put in a slot (dimension 2: texture 2D, 4: buffer), the earlier one released */
+IUnknown *kz_res11(int s) {
+    return s >= 0 && s < SLOTS && dev11 ? res[s] : NULL;
+}
+int kz_resdim(int s) {
+    return s >= 0 && s < SLOTS ? resdim[s] : 0;
+}
+void kz_res11_put(int s, IUnknown *o, int dim) {
+    if (res[s]) IUnknown_Release(res[s]);
+    res[s] = o;
+    resdim[s] = dim;
 }
 
 static int nodev(void) {
@@ -237,11 +274,12 @@ static void op_view(void) {
     HRESULT hr;
     if (dev11) {
         ID3D11Resource *rs = (ID3D11Resource *)res[r];
+        ID3D11Device *dv = devof(res[r]);
         switch (k) {
-        case 0: hr = ID3D11Device_CreateShaderResourceView(dev11, rs, pd, (ID3D11ShaderResourceView **)po); if (o) ID3D11ShaderResourceView_GetDesc((ID3D11ShaderResourceView *)o, (void *)got); break;
-        case 1: hr = ID3D11Device_CreateRenderTargetView(dev11, rs, pd, (ID3D11RenderTargetView **)po); if (o) ID3D11RenderTargetView_GetDesc((ID3D11RenderTargetView *)o, (void *)got); break;
-        case 2: hr = ID3D11Device_CreateDepthStencilView(dev11, rs, pd, (ID3D11DepthStencilView **)po); if (o) ID3D11DepthStencilView_GetDesc((ID3D11DepthStencilView *)o, (void *)got); break;
-        default: hr = ID3D11Device_CreateUnorderedAccessView(dev11, rs, pd, (ID3D11UnorderedAccessView **)po); if (o) ID3D11UnorderedAccessView_GetDesc((ID3D11UnorderedAccessView *)o, (void *)got); break;
+        case 0: hr = ID3D11Device_CreateShaderResourceView(dv, rs, pd, (ID3D11ShaderResourceView **)po); if (o) ID3D11ShaderResourceView_GetDesc((ID3D11ShaderResourceView *)o, (void *)got); break;
+        case 1: hr = ID3D11Device_CreateRenderTargetView(dv, rs, pd, (ID3D11RenderTargetView **)po); if (o) ID3D11RenderTargetView_GetDesc((ID3D11RenderTargetView *)o, (void *)got); break;
+        case 2: hr = ID3D11Device_CreateDepthStencilView(dv, rs, pd, (ID3D11DepthStencilView **)po); if (o) ID3D11DepthStencilView_GetDesc((ID3D11DepthStencilView *)o, (void *)got); break;
+        default: hr = ID3D11Device_CreateUnorderedAccessView(dv, rs, pd, (ID3D11UnorderedAccessView **)po); if (o) ID3D11UnorderedAccessView_GetDesc((ID3D11UnorderedAccessView *)o, (void *)got); break;
         }
     } else {
         ID3D10Resource *rs = (ID3D10Resource *)res[r];
@@ -292,14 +330,14 @@ static void op_clear(void) {
         for (int i = 0; i < 4; i++) c[i] = fl(2 + i);
         if (ntok != 6 || bad) { bad = 1; return; }
         if (!view[v] || viewkind[v] != 1) { out("clear noview\n"); return; }
-        if (dev11) ID3D11DeviceContext_ClearRenderTargetView(ctx11(), (void *)view[v], c);
+        if (dev11) ID3D11DeviceContext_ClearRenderTargetView(ctxof(devof(view[v])), (void *)view[v], c);
         else ID3D10Device_ClearRenderTargetView(dev10, (void *)view[v], c);
     } else if (is(0, "cleards")) {
         UINT flags = (UINT)num(2), st = (UINT)num(4);
         float dep = fl(3);
         if (ntok != 5 || bad) { bad = 1; return; }
         if (!view[v] || viewkind[v] != 2) { out("cleards noview\n"); return; }
-        if (dev11) ID3D11DeviceContext_ClearDepthStencilView(ctx11(), (void *)view[v], flags, dep, (UINT8)st);
+        if (dev11) ID3D11DeviceContext_ClearDepthStencilView(ctxof(devof(view[v])), (void *)view[v], flags, dep, (UINT8)st);
         else ID3D10Device_ClearDepthStencilView(dev10, (void *)view[v], flags, dep, (UINT8)st);
     } else {
         UINT u[4];
@@ -307,8 +345,8 @@ static void op_clear(void) {
         if (ntok != 7 || bad || !(is(2, "f") || is(2, "u"))) { bad = 1; return; }
         if (!dev11) { out("clearuav none\n"); return; }
         if (!view[v] || viewkind[v] != 3) { out("clearuav noview\n"); return; }
-        if (is(2, "u")) ID3D11DeviceContext_ClearUnorderedAccessViewUint(ctx11(), (void *)view[v], u);
-        else ID3D11DeviceContext_ClearUnorderedAccessViewFloat(ctx11(), (void *)view[v], (float *)u);
+        if (is(2, "u")) ID3D11DeviceContext_ClearUnorderedAccessViewUint(ctxof(devof(view[v])), (void *)view[v], u);
+        else ID3D11DeviceContext_ClearUnorderedAccessViewFloat(ctxof(devof(view[v])), (void *)view[v], (float *)u);
     }
 }
 
@@ -375,32 +413,33 @@ static void op_read(void) {
     HRESULT hr;
     int dim = resdim[r];
     if (dev11) {
+        ID3D11Device *dv = devof(res[r]);
         if (dim == 4) {
             D3D11_BUFFER_DESC d;
             ID3D11Buffer_GetDesc((ID3D11Buffer *)res[r], &d);
             D3D11_BUFFER_DESC s = { d.ByteWidth, D3D11_USAGE_STAGING, 0, D3D11_CPU_ACCESS_READ, 0, 0 };
-            hr = ID3D11Device_CreateBuffer(dev11, &s, NULL, (ID3D11Buffer **)&st);
+            hr = ID3D11Device_CreateBuffer(dv, &s, NULL, (ID3D11Buffer **)&st);
         } else if (dim == 1) {
             D3D11_TEXTURE1D_DESC d;
             ID3D11Texture1D_GetDesc((ID3D11Texture1D *)res[r], &d);
             UINT m = sub % d.MipLevels;
             D3D11_TEXTURE1D_DESC s = { max(d.Width >> m, 1), 1, 1, d.Format, D3D11_USAGE_STAGING, 0, D3D11_CPU_ACCESS_READ, 0 };
-            hr = ID3D11Device_CreateTexture1D(dev11, &s, NULL, (ID3D11Texture1D **)&st);
+            hr = ID3D11Device_CreateTexture1D(dv, &s, NULL, (ID3D11Texture1D **)&st);
         } else if (dim == 2) {
             D3D11_TEXTURE2D_DESC d;
             ID3D11Texture2D_GetDesc((ID3D11Texture2D *)res[r], &d);
             UINT m = sub % d.MipLevels;
             D3D11_TEXTURE2D_DESC s = { max(d.Width >> m, 1), max(d.Height >> m, 1), 1, 1, d.Format, { 1, 0 }, D3D11_USAGE_STAGING, 0, D3D11_CPU_ACCESS_READ, 0 };
-            hr = ID3D11Device_CreateTexture2D(dev11, &s, NULL, (ID3D11Texture2D **)&st);
+            hr = ID3D11Device_CreateTexture2D(dv, &s, NULL, (ID3D11Texture2D **)&st);
         } else {
             D3D11_TEXTURE3D_DESC d;
             ID3D11Texture3D_GetDesc((ID3D11Texture3D *)res[r], &d);
             UINT m = sub % d.MipLevels;
             D3D11_TEXTURE3D_DESC s = { max(d.Width >> m, 1), max(d.Height >> m, 1), max(d.Depth >> m, 1), 1, d.Format, D3D11_USAGE_STAGING, 0, D3D11_CPU_ACCESS_READ, 0 };
-            hr = ID3D11Device_CreateTexture3D(dev11, &s, NULL, (ID3D11Texture3D **)&st);
+            hr = ID3D11Device_CreateTexture3D(dv, &s, NULL, (ID3D11Texture3D **)&st);
         }
         if (FAILED(hr)) { out("read hr %08lx\n", hr); return; }
-        ID3D11DeviceContext *c = ctx11();
+        ID3D11DeviceContext *c = ctxof(dv);
         ID3D11DeviceContext_CopySubresourceRegion(c, (void *)st, 0, 0, 0, 0, (void *)res[r], sub, NULL);
         D3D11_MAPPED_SUBRESOURCE m;
         hr = ID3D11DeviceContext_Map(c, (void *)st, 0, D3D11_MAP_READ, 0, &m);

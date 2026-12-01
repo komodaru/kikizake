@@ -22,7 +22,7 @@ fn fb(v: f32) -> String {
 
 /// a vertex of the vs program: position (x, y in pixels of a `w` x `h` viewport at 0,0, z),
 /// color
-fn vertex(s: &mut String, x: f32, y: f32, z: f32, c: [f32; 4], w: f32, h: f32) {
+pub(crate) fn vertex(s: &mut String, x: f32, y: f32, z: f32, c: [f32; 4], w: f32, h: f32) {
     let (nx, ny) = (x / w * 2.0 - 1.0, 1.0 - y / h * 2.0);
     writeln!(s, "vtx {} {} {} {} {} {} {} {}", fb(nx), fb(ny), fb(z), fb(1.0), fb(c[0]), fb(c[1]), fb(c[2]), fb(c[3]));
 }
@@ -30,7 +30,7 @@ fn vertex(s: &mut String, x: f32, y: f32, z: f32, c: [f32; 4], w: f32, h: f32) {
 /// what every drawing case starts with: the device, a w x h render target of `fmt` cleared to
 /// 0 in slot 0 (view 0), the vs and `ps` programs, the layout, a viewport over the target, a
 /// rasterizer state that culls nothing
-fn begin(s: &mut String, dev: &str, name: &str, w: u32, h: u32, fmt: u32, ps: Prog) {
+pub(crate) fn begin(s: &mut String, dev: &str, name: &str, w: u32, h: u32, fmt: u32, ps: Prog) {
     writeln!(s, "case {name}\n{dev}");
     writeln!(s, "tex 0 2 {w} {h} 1 1 {fmt} 0 0x20 0 0 1 0\nrtv 0 0 nodesc\nclear 0 0 0 0 0\ntarget 0");
     writeln!(s, "shader 0 vs {}\nshader 1 ps {}\nlayout 0 2 2", hex(&shader(Prog::Vs)), hex(&shader(ps)));
@@ -43,7 +43,7 @@ fn read_rt(s: &mut String, slot: u32, f: &Format, w: u32, h: u32) {
 }
 
 /// an 8-bit color that no interpolation error can round elsewhere
-fn color(i: u32) -> [f32; 4] {
+pub(crate) fn color(i: u32) -> [f32; 4] {
     let c = |k: u32| (k % 256) as f32 / 255.0;
     [c(i * 37 + 11), c(i * 91 + 5), c(i * 53 + 200), 1.0]
 }

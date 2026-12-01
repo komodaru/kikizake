@@ -1258,3 +1258,104 @@ pub const FVFS: &[u32] = &[
     0x10002 | 0x100, 0x20002 | 0x100, 0x30002 | 0x100, 0x00030002 | 0x200, 0x10000 | 0x2 | 0x100, 0x1000 | 0x00c, 0x1000 | 0x006, 0x1002, 0x2002, 0x4012, 0x8002,
     0x0, 0x001, 0x010, 0x020, 0x40, 0x100, 0x00e | 0x1000 | 0x100,
 ];
+
+/// XYZRHW | PSIZE | DIFFUSE
+pub const FVF_TL_PSIZE: u32 = 0x64;
+/// XYZ | DIFFUSE
+pub const FVF_XYZ: u32 = 0x42;
+/// D3DFMT_YUY2, D3DFMT_UYVY and other video FOURCCs
+pub const YUY2: u32 = u32::from_le_bytes(*b"YUY2");
+pub const UYVY: u32 = u32::from_le_bytes(*b"UYVY");
+
+/// The d3d9video suite: what DXVK 3.2 fixed in Direct3D 9 (2026-11-26) asked of Windows: video
+/// formats converted by StretchRect, volume textures against MaxVolumeExtent, the size of points
+/// (D3DRS_POINTSIZE, the vertex's size, the min and max, point scaling) and the device's caps
+/// for them (SPEC.md "Direct3D 9 and 8 drawing").
+pub fn d3d9video() -> String {
+    let mut s = String::from("# gpu\n# kikizake suite d3d9video: Direct3D 9 video surfaces, volume textures and point sizes (SPEC.md). Made by `kikizake gen d3d9video`.\n");
+    let dev = "device swvp";
+    writeln!(s, "case caps\n{dev}\nd9caps\nend");
+    // volume textures: each extent around the limits, levels, formats, pools and usages
+    for e in [1, 255, 256, 257, 2048, 2049, 4096, 8192, 8193, 16384] {
+        for (axis, (w, h, d)) in [(0, (e, 4, 4)), (1, (4, e, 4)), (2, (4, 4, e))] {
+            writeln!(s, "case vol-{e}-{axis}\n{dev}\nd9vol {w} {h} {d} 1 0 21 1\nend");
+        }
+    }
+    for (name, args) in [
+        ("levels0", "16 8 4 0 0 21 1"), ("levels9", "16 8 4 9 0 21 1"), ("npot", "6 5 3 0 0 21 1"), ("dxt1", "16 16 4 0 0 0x31545844 1"),
+        ("dxt5-odd", "6 6 2 1 0 0x35545844 1"), ("default", "8 8 8 1 0 21 0"), ("sysmem", "8 8 8 1 0 21 2"), ("scratch", "8 8 8 1 0 21 3"),
+        ("rt", "8 8 8 1 1 21 0"), ("dynamic", "8 8 8 1 0x200 21 0"), ("dynamic-managed", "8 8 8 1 0x200 21 1"), ("depth", "8 8 8 1 2 77 0"),
+        ("l8", "8 8 8 1 0 50 1"), ("a16b16g16r16f", "8 8 8 1 0 113 1"), ("yuy2", "8 8 8 1 0 0x32595559 1"), ("zero", "0 8 8 1 0 21 1"),
+        ("pool4", "8 8 8 1 0 21 4"), ("autogen", "8 8 8 0 0x400 21 1"),
+    ] {
+        writeln!(s, "case vol-{name}\n{dev}\nd9vol {args}\nend");
+    }
+    // video surfaces stretched onto an X8R8G8B8 (and A8R8G8B8) target: whole, 1:1 rects, scaled,
+    // each filter; then other video FOURCCs
+    let open = |s: &mut String, n: &str, fmt: u32| writeln!(s, "case {n}\n{dev}\nd9target 16 16 {fmt}\nd9clear 1 0xff00ff 0 0");
+    for (fname, f) in [("yuy2", YUY2), ("uyvy", UYVY)] {
+        for (tname, t) in [("x8", 22), ("a8", 21)] {
+            for seed in ["ramp", "7", "0x1234"] {
+                open(&mut s, &format!("yuv-{fname}-{tname}-{seed}-1to1"), t);
+                writeln!(s, "d9yuv {f:#x} 16 16 {seed} 0\nd9rt\nend");
+            }
+            for filter in [0, 1, 2, 3, 4, 5] {
+                open(&mut s, &format!("yuv-{fname}-{tname}-scale-{filter}"), t);
+                writeln!(s, "d9yuv {f:#x} 8 4 9 {filter}\nd9rt\nend");
+            }
+        }
+        for (i, rects) in ["0 0 8 8 4 4 12 12", "1 0 9 8 0 0 8 8", "0 0 7 7 0 0 7 7", "2 2 6 6 0 0 16 16", "0 0 16 16 3 5 9 7", "0 0 4 4 0 0 4 4"].iter().enumerate() {
+            open(&mut s, &format!("yuv-{fname}-rect-{i}"), 22);
+            writeln!(s, "d9yuv {f:#x} 16 16 11 0 {rects}\nd9rt\nend");
+        }
+        for (w, h) in [(15, 4), (3, 3), (1, 1), (2, 1)] {
+            open(&mut s, &format!("yuv-{fname}-size-{w}x{h}"), 22);
+            writeln!(s, "d9yuv {f:#x} {w} {h} 13 0\nd9rt\nend");
+        }
+    }
+    for (name, f) in [("nv12", u32::from_le_bytes(*b"NV12")), ("yv12", u32::from_le_bytes(*b"YV12")), ("ayuv", u32::from_le_bytes(*b"AYUV")), ("g8r8g8b8", 0x4247_5247), ("r8g8b8g8", 0x4247_4752), ("i420", u32::from_le_bytes(*b"I420"))] {
+        open(&mut s, &format!("yuv-other-{name}"), 22);
+        writeln!(s, "d9yuv {f:#x} 16 16 15 0\nd9rt\nend");
+    }
+    // points: the vertex's size, D3DRS_POINTSIZE, the min and max clamps, sprites, positions on
+    // pixel fractions and the target's edges
+    let tl_point = |x: f32, y: f32, size: f32, c: u32| format!("{} {} {} {} {} {c:#x}", fb(x), fb(y), fb(0.5), fb(1.0), fb(size));
+    let mut r = XorShift32::new(0xd9d9_9017);
+    for (i, size) in [0.0f32, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.5, 7.0, 8.0, 15.5, 64.0, 100.0, -1.0].iter().enumerate() {
+        for (j, (x, y)) in [(8.0f32, 8.0f32), (7.5, 7.5), (7.25, 8.75), (0.0, 0.0), (15.9, 3.1), (-1.0, 8.0)].iter().enumerate() {
+            open(&mut s, &format!("point-psize-{i}-{j}"), 22);
+            writeln!(s, "d9fvf {FVF_TL_PSIZE:#x}\nd9draw 1 1 {}\nd9rt\nend", tl_point(*x, *y, *size, 0xff20c040));
+        }
+    }
+    for (i, rs) in [
+        "rs set 154 0x40400000", "rs set 154 0x40a00000\nrs set 155 0x40e00000", "rs set 154 0x41000000\nrs set 166 0x40400000",
+        "rs set 154 0x40800000\nrs set 156 1", "rs set 154 0x3f000000", "rs set 154 0x42800000\nrs set 166 0x41800000",
+        "rs set 155 0x40000000", "rs set 154 0xbf800000", "rs set 154 0x7f800000",
+    ].iter().enumerate() {
+        open(&mut s, &format!("point-rs-{i}"), 22);
+        writeln!(s, "{rs}\nd9fvf {FVF_TL:#x}\nd9draw 1 2 {} {} {} {} 0xff4080c0 {} {} {} {} 0xffc08040\nd9rt\nend", fb(5.0), fb(5.0), fb(0.5), fb(1.0), fb(11.25), fb(10.5), fb(0.5), fb(1.0));
+        // the vertex's own size wins over the state, then the clamps apply
+        open(&mut s, &format!("point-rs-psize-{i}"), 22);
+        writeln!(s, "{rs}\nd9fvf {FVF_TL_PSIZE:#x}\nd9draw 1 1 {}\nd9rt\nend", tl_point(8.0, 8.0, 2.0, 0xff80ff80));
+    }
+    for i in 0..24 {
+        let n = r.range(1, 4) as usize;
+        let pts: Vec<String> = (0..n).map(|k| {
+            let x = r.range(-2, 17) as f32 + r.range(0, 255) as f32 / 256.0;
+            let y = r.range(-2, 17) as f32 + r.range(0, 255) as f32 / 256.0;
+            let size = r.range(0, 40) as f32 / 4.0;
+            tl_point(x, y, size, 0xff00_0000 | (i * 40 + k as u32 * 70) % 256 * 0x10101)
+        }).collect();
+        open(&mut s, &format!("point-random-{i}"), 22);
+        writeln!(s, "d9fvf {FVF_TL_PSIZE:#x}\nd9draw 1 {n} {}\nd9rt\nend", pts.join(" "));
+    }
+    // point scaling (XYZ vertices through identity transforms, a 16x16 viewport): size =
+    // height * size * sqrt(1 / (A + B d + C d^2)), d the eye distance
+    let ident = "0x3f800000 0 0 0 0 0x3f800000 0 0 0 0 0x3f800000 0 0 0 0 0x3f800000";
+    for (i, (size, a, b, c, z)) in [(2.0f32, 1.0f32, 0.0f32, 0.0f32, 0.5f32), (0.25, 1.0, 0.0, 0.0, 0.5), (0.25, 0.0, 1.0, 0.0, 0.5), (0.25, 0.0, 0.0, 1.0, 0.5), (0.5, 0.0, 0.0, 4.0, 0.25), (0.125, 1.0, 1.0, 1.0, 0.75), (1.0, 0.0, 0.0, 0.0, 0.5), (0.25, 4.0, 0.0, 0.0, 0.0), (64.0, 1.0, 0.0, 0.0, 0.5)].iter().enumerate() {
+        open(&mut s, &format!("point-scale-{i}"), 22);
+        writeln!(s, "d9xform 256 {ident}\nd9xform 2 {ident}\nd9xform 3 {ident}\nd9viewport 0 0 16 16 0 0x3f800000\nrs set 137 0\nrs set 154 {}\nrs set 157 1\nrs set 158 {}\nrs set 159 {}\nrs set 160 {}", fb(*size), fb(*a), fb(*b), fb(*c));
+        writeln!(s, "d9fvf {FVF_XYZ:#x}\nd9draw 1 1 {} {} {} 0xff40c0ff\nd9rt\nend", fb(0.0), fb(0.0), fb(*z));
+    }
+    s
+}

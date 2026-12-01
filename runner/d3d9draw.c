@@ -318,7 +318,72 @@ static void op_palette(void) {
     if (hr) out("palette current hr %08lx\n", hr);
 }
 
+/* d9vol <w> <h> <d> <levels> <usage> <fmt> <pool>: CreateVolumeTexture (Direct3D 9 only):
+ * "vol hr <hr>", and " levels <GetLevelCount>" when it is made */
+static void op_vol(void) {
+    if (kz_d3d8_device()) { bad = 1; return; }
+    if (!DEV) { out("nodev\n"); return; }
+    UINT w = num(1), h = num(2), d = num(3), l = num(4);
+    DWORD u = num(5), f = num(6), pool = num(7);
+    if (ntok != 8 || bad) { bad = 1; return; }
+    IDirect3DVolumeTexture9 *v = NULL;
+    HRESULT hr = IDirect3DDevice9_CreateVolumeTexture(DEV, w, h, d, l, u, f, pool, &v, NULL);
+    out("vol hr %08lx", hr);
+    if (SUCCEEDED(hr) && v) { out(" levels %lu", IDirect3DVolumeTexture9_GetLevelCount(v)); IDirect3DVolumeTexture9_Release(v); }
+    out("\n");
+}
+
+/* d9caps: GetDeviceCaps (Direct3D 9 only): "caps <MaxVolumeExtent> <MaxTextureWidth>
+ * <MaxTextureHeight> <MaxPointSize bits> <FVFCaps> <PrimitiveMiscCaps> <NumberOfAdaptersInGroup>
+ * <MasterAdapterOrdinal> <AdapterOrdinalInGroup>" */
+static void op_caps(void) {
+    if (kz_d3d8_device()) { bad = 1; return; }
+    if (!DEV) { out("nodev\n"); return; }
+    if (ntok != 1) { bad = 1; return; }
+    D3DCAPS9 c;
+    memset(&c, 0xcc, sizeof c);
+    HRESULT hr = IDirect3DDevice9_GetDeviceCaps(DEV, &c);
+    if (FAILED(hr)) { out("caps hr %08lx\n", hr); return; }
+    DWORD ps;
+    memcpy(&ps, &c.MaxPointSize, 4);
+    out("caps %lx %lx %lx %lx %lx %lx %x %x %x\n", c.MaxVolumeExtent, c.MaxTextureWidth, c.MaxTextureHeight, ps, c.FVFCaps, c.PrimitiveMiscCaps,
+        c.NumberOfAdaptersInGroup, c.MasterAdapterOrdinal, c.AdapterOrdinalInGroup);
+}
+
+/* d9yuv <fmt> <w> <h> <seed|ramp> <filter> [<src l t r b> <dst l t r b>]: an offscreen plain
+ * surface of that format (D3DPOOL_DEFAULT) with kz_fill_rows's bytes, StretchRect onto the render
+ * target (whole surfaces, or the rects): "yuv hr <hr>" when the surface, its lock or the
+ * StretchRect fails (Direct3D 9 only) */
+static void op_yuv(void) {
+    if (kz_d3d8_device()) { bad = 1; return; }
+    if (!DEV) { out("nodev\n"); return; }
+    DWORD f = num(1);
+    UINT w = num(2), h = num(3);
+    long seed = is(4, "ramp") ? -1 : num(4);
+    DWORD filter = num(5);
+    int rects = ntok == 14;
+    if ((ntok != 6 && !rects) || bad) { bad = 1; return; }
+    RECT sr = { 0, 0, 0, 0 }, dr = { 0, 0, 0, 0 };
+    if (rects) { sr.left = num(6); sr.top = num(7); sr.right = num(8); sr.bottom = num(9); dr.left = num(10); dr.top = num(11); dr.right = num(12); dr.bottom = num(13); }
+    if (bad) return;
+    if (!rt) { out("rt none\n"); return; }
+    IDirect3DSurface9 *s = NULL;
+    HRESULT hr = IDirect3DDevice9_CreateOffscreenPlainSurface(DEV, w, h, f, D3DPOOL_DEFAULT, &s, NULL);
+    if (FAILED(hr)) { out("yuv hr %08lx\n", hr); return; }
+    D3DLOCKED_RECT lr;
+    hr = IDirect3DSurface9_LockRect(s, &lr, NULL, 0);
+    if (FAILED(hr)) { out("yuv lock hr %08lx\n", hr); IDirect3DSurface9_Release(s); return; }
+    kz_fill_rows(lr.pBits, lr.Pitch, w, h, f, seed);
+    IDirect3DSurface9_UnlockRect(s);
+    hr = IDirect3DDevice9_StretchRect(DEV, s, rects ? &sr : NULL, rt, rects ? &dr : NULL, filter);
+    if (FAILED(hr)) out("yuv stretch hr %08lx\n", hr);
+    IDirect3DSurface9_Release(s);
+}
+
 static const struct kz_op d3d9draw_ops[] = {
+    { "d9vol", op_vol },
+    { "d9caps", op_caps },
+    { "d9yuv", op_yuv },
     { "d9target", op_target },
     { "d9clear", op_clear },
     { "d9rt", op_rt },
