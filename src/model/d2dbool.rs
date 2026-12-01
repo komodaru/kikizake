@@ -589,13 +589,15 @@ enum HollowProjection<'a> {
 fn combine_four_span_peak(first: HollowEnd, edges: &[HollowEdge],
                           joins: &[[Option<HollowEnd>; 2]]) -> Res<(Option<usize>, usize)> {
     let mut path = [first; 4];
-    for i in 1..path.len() {
-        let prior = path[i - 1].other();
-        path[i] = joins.get(prior.edge).and_then(|ends| ends[prior.index()]).ok_or_else(bad)?;
+    let mut previous = first;
+    for span in path.iter_mut().skip(1) {
+        let exit = previous.other();
+        *span = joins.get(exit.edge).and_then(|ends| ends.get(exit.index())).copied().flatten().ok_or_else(bad)?;
+        previous = *span;
     }
     let [start, right_inner, _, left_inner] = path;
     let right_spans = path.iter().take_while(|span| span.tail).count();
-    let point = |end: HollowEnd| edges.get(end.edge).map(|e| e.vertices[end.index()]).ok_or_else(bad);
+    let point = |end: HollowEnd| edges.get(end.edge).and_then(|edge| edge.vertices.get(end.index())).copied().ok_or_else(bad);
     let (part, forward) = edges.get(start.edge).and_then(|edge| edge.part).ok_or_else(bad)?;
     let path_source = part.curve % 2 ^ usize::from(start.tail == forward);
     let joined = match (right_spans, path_source) {
