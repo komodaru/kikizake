@@ -3664,6 +3664,24 @@ end");
 {commands}
 end");
     }
+    for (name, commands) in [
+        ("merge-reflected-negative", "d2path 0 wind m -23 -64 -18 -58 -27 -59 z m -23 -64 -19 -60 -28 -58 z m -23 -64 -18 -69 -30 -68 z\nd2tess 0"),
+        ("merge-reflected-positive", "d2path 0 wind m 23 -64 28 -58 19 -59 z m 23 -64 27 -60 18 -58 z m 23 -64 28 -69 16 -68 z\nd2tess 0"),
+        ("merge-reflected-tall", "d2path 0 wind m -23 -64 -18 -55 -27 -56 z m -23 -64 -19 -57 -28 -55 z m -23 -64 -18 -72 -30 -71 z\nd2tess 0"),
+        ("merge-reflected-short", "d2path 0 wind m 23 4 28 10 19 9 z m 23 4 27 8 18 10 z m 23 4 28 -1 16 0 z\nd2tess 0"),
+        ("merge-reflected-medium", "d2path 0 wind m 23 4 28 13 19 12 z m 23 4 27 11 18 13 z m 23 4 28 -4 16 -3 z\nd2tess 0"),
+        ("exchange-translated-low", "d2path 0 wind m 64 -64 59 -55 68 -56 z m 64 -64 60 -57 69 -55 z m 64 -64 59 -72 71 -71 z\nd2tess 0"),
+        ("exchange-translated-high", "d2path 0 wind m 64 23 59 32 68 31 z m 64 23 60 30 69 32 z m 64 23 59 15 71 16 z\nd2tess 0"),
+        ("exchange-translated-middle", "d2path 0 wind m 64 -23 59 -14 68 -15 z m 64 -23 60 -16 69 -14 z m 64 -23 59 -31 71 -30 z\nd2tess 0"),
+        ("exchange-rotated-negative", "d2path 0 wind m 37 -21 32 -14 41 -15 z m 37 -21 33 -16 42 -14 z m 37 -21 36 -26 43 -22 z\nd2tess 0"),
+        ("exchange-rotated-negative-reordered", "d2path 0 wind m 37 -21 36 -26 43 -22 z m 37 -21 33 -16 42 -14 z m 37 -21 32 -14 41 -15 z\nd2tess 0"),
+        ("exchange-rotated-positive", "d2path 0 wind m 65 45 60 52 69 51 z m 65 45 61 50 70 52 z m 65 45 64 40 71 44 z\nd2tess 0"),
+        ("exchange-rotated-positive-reordered", "d2path 0 wind m 65 45 64 40 71 44 z m 65 45 61 50 70 52 z m 65 45 60 52 69 51 z\nd2tess 0"),
+    ] {
+        writeln!(s, "case tess-span-{name}
+{commands}
+end");
+    }
     s
 }
 

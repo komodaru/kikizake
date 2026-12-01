@@ -518,26 +518,27 @@ fn intersection_point(
         }
     }
     let ((mut k, _, _, mut o), _) = incoming.ok_or_else(bad)?;
-    if let ([_, _], [tl, tr], [hl, hr]) = (pair, tails, heads)
-        && tr.usable && !hl.usable
-    {
+    if let ([_, _], [tl, tr], [hl, hr]) = (pair, tails, heads) {
         let left = edges.get(tl.edge).ok_or_else(bad)?;
         let right = edges.get(tr.edge).ok_or_else(bad)?;
-        let left_line = lines.get(k).ok_or_else(bad)?;
-        let right_line = lines.get(o).ok_or_else(bad)?;
-        if left.line == k && right.line == o && right.a == Q::int(right_line.s)
-            && sweep(right.a, left.a) == Ordering::Less
-        {
-            let right_exchange = !tl.usable && hr.usable && edges.get(hr.edge).ok_or_else(bad)?.line == k;
-            let both_peaks = peaks.get(k) == Some(&true) && peaks.get(o) == Some(&true);
-            // When two bands merge, the right span can supply the crossing if
-            // it contains the entire left span in sweep order. Both spans must
-            // begin at peaks and be on their first pieces.
-            let merge = tl.usable && !tl.left && tr.left && !hr.usable
-                && left.a == Q::int(left_line.s)
-                && both_peaks
-                && sweep(Q::int(right_line.e), Q::int(left_line.e)) != Ordering::Less;
-            if right_exchange || merge {
+        if left.line == k && right.line == o {
+            let left_line = lines.get(k).ok_or_else(bad)?;
+            let right_line = lines.get(o).ok_or_else(bad)?;
+            let left_first = left.a == Q::int(left_line.s);
+            let right_first = right.a == Q::int(right_line.s);
+            let right_starts_earlier = sweep(right.a, left.a) == Ordering::Less;
+            let right_exchange = right_first && right_starts_earlier && tr.usable
+                && !tl.usable && !hl.usable && hr.usable
+                && edges.get(hr.edge).ok_or_else(bad)?.line == k;
+            let left_exchange = left_first && !right_first && tl.usable && tl.left
+                && !tr.usable && hl.usable && hl.left && !hr.usable
+                && edges.get(hl.edge).ok_or_else(bad)?.line == o;
+            // A band merge uses the earlier right span when both incoming
+            // boundaries are still on their first pieces from contour peaks.
+            let merge = left_first && right_first && right_starts_earlier
+                && tl.usable && !tl.left && tr.usable && tr.left && !hl.usable && !hr.usable
+                && peaks.get(k) == Some(&true) && peaks.get(o) == Some(&true);
+            if right_exchange || left_exchange || merge {
                 std::mem::swap(&mut k, &mut o);
             }
         }
