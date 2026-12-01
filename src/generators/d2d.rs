@@ -1087,6 +1087,32 @@ d2tess 0 0.25
 end");
         }
     }
+    for (mapping, transform) in [
+        ("translation", "1 0 0 1 1 -1"),
+        ("quarter-turn", "0 1 -1 0 7 -1"),
+        ("mixed", "0.75 0.25 -0.25 1.25 1 -1"),
+    ] {
+        for (sampling, mode, source) in [
+            ("nearest-cut", "nearest", " -1 -1 2.5 1.25"),
+            ("linear-full", "linear", ""),
+            ("linear-cut", "linear", " -1 -1 2.5 1.25"),
+        ] {
+            for (name, opacity) in [
+                ("zero", "0"), ("nan", "NaN"), ("below-half", "0.49999997"), ("half", "0.5"),
+                ("above-half", "0.50000006"), ("below-one", "0.99999994"), ("opaque", "1"),
+            ] {
+                writeln!(s, "case bitmap-affine-opacity-{mapping}-{sampling}-{name}
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform {transform}
+d2drawbmp 0 0.25 0.375 6.25 5.625 {opacity} {mode}{source}
+d2read
+end");
+            }
+        }
+    }
     let arch = "m 1 6 c 2 0 6 0 7 6 7 7 1 7 z";
     let hollow_arch = "h 1 6 c 2 0 6 0 7 6 7 7 1 7 z";
     let mixed = "m 1 6 c 2 0 6 0 7 6 7 7 1 7 z h 0 1 c 2 2 4 3 8 1 8 7 0 7 z m 2 6 6 6 6 7 z";
