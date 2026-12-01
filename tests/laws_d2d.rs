@@ -838,7 +838,25 @@ proptest! {
         let col = format!("{red} {green} {blue} 255");
         let gradient = run(&format!("{setup}d2gradg 0 {brush} 2 0 {col} 1 {col}\nd2read\n"));
         let solid = run(&format!("{setup}d2fillg 0 {col}\nd2read\n"));
-        prop_assert_eq!(gradient, solid);
+        if !per {
+            prop_assert_eq!(gradient, solid);
+        } else {
+            let header = solid.iter().position(|line| line.starts_with("px ")).unwrap() + 1;
+            prop_assert_eq!(gradient.len(), solid.len());
+            prop_assert_eq!(&gradient[..header], &solid[..header]);
+            // The antialiased brush paths can round coverage composition
+            // differently by one color level, with the same output alpha.
+            for (gradient, solid) in gradient[header..].iter().zip(&solid[header..]) {
+                prop_assert_eq!(gradient.len(), 6 * 8);
+                prop_assert_eq!(solid.len(), 6 * 8);
+                for i in (0..gradient.len()).step_by(2) {
+                    let a = u8::from_str_radix(&gradient[i..i + 2], 16).unwrap();
+                    let b = u8::from_str_radix(&solid[i..i + 2], 16).unwrap();
+                    let limit = u8::from(i % 8 != 6);
+                    prop_assert!(a.abs_diff(b) <= limit, "byte {} differs: {} vs {}", i / 2, a, b);
+                }
+            }
+        }
     }
 
     /// a gradient of one color, linear or radial, any extend mode and gamma, fills that color
