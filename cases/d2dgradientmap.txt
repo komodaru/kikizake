@@ -7152,6 +7152,384 @@ d2clear 17 55 97 201
 d2grad -4 -4 5 5 rad 22 mirror 664614000000000000000000000000000000 332307000000000000000000000000000000 0 0 664614000000000000000000000000000000 664614000000000000000000000000000000 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233 0.625 1 0 0 1 0 0
 d2read
 end
+case radial-infinite-map-first-clamp-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 2.5 2.5 0 0 1073741800 1073741800 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 1 0 0
+d2read
+end
+case radial-infinite-map-horizontal-finite-clamp-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 0 2.5 0 0 1 1073741800 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 0.0000000000000000000000000000000000030092655 0 0 1 0 0
+d2read
+end
+case radial-infinite-map-vertical-finite-clamp-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 2.5 0 0 0 1073741800 1 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 -0.0000000000000000000000000000000000030092655 0 0
+d2read
+end
+case radial-infinite-map-horizontal-overflow-clamp-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 0 2.5 0 0 1 1073741800 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 0.0000000000000000000000000000000000015046328 0 0 1 0 0
+d2read
+end
+case radial-infinite-map-vertical-overflow-clamp-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 2.5 0 0 0 1073741800 1 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 -0.0000000000000000000000000000000000015046328 0 0
+d2read
+end
+case radial-infinite-map-translation-finite-clamp-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 2.75 3.25 0 0 5.5 3.125 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 73786980000000000000 0 0 73786980000000000000 0 0
+d2read
+end
+case radial-infinite-map-shear-finite-clamp-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 2.75 3.25 0 0 5.5 3.125 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 73786980000000000000 92233720000000000000 -92233720000000000000 73786980000000000000 0 0
+d2read
+end
+case radial-infinite-map-translation-overflow-clamp-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 2.75 3.25 0 0 5.5 3.125 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 147573950000000000000 0 0 147573950000000000000 0 0
+d2read
+end
+case radial-infinite-map-shear-overflow-clamp-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 2.75 3.25 0 0 5.5 3.125 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 147573950000000000000 184467440000000000000 -184467440000000000000 147573950000000000000 0 0
+d2read
+end
+case radial-infinite-map-first-clamp-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 2.5 2.5 0 0 1073741800 1073741800 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 1 0 0 1 0 0
+d2read
+end
+case radial-infinite-map-horizontal-finite-clamp-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 0 2.5 0 0 1 1073741800 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 0.0000000000000000000000000000000000030092655 0 0 1 0 0
+d2read
+end
+case radial-infinite-map-vertical-finite-clamp-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 2.5 0 0 0 1073741800 1 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 1 0 0 -0.0000000000000000000000000000000000030092655 0 0
+d2read
+end
+case radial-infinite-map-horizontal-overflow-clamp-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 0 2.5 0 0 1 1073741800 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 0.0000000000000000000000000000000000015046328 0 0 1 0 0
+d2read
+end
+case radial-infinite-map-vertical-overflow-clamp-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 2.5 0 0 0 1073741800 1 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 1 0 0 -0.0000000000000000000000000000000000015046328 0 0
+d2read
+end
+case radial-infinite-map-translation-finite-clamp-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 2.75 3.25 0 0 5.5 3.125 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 73786980000000000000 0 0 73786980000000000000 0 0
+d2read
+end
+case radial-infinite-map-shear-finite-clamp-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 2.75 3.25 0 0 5.5 3.125 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 73786980000000000000 92233720000000000000 -92233720000000000000 73786980000000000000 0 0
+d2read
+end
+case radial-infinite-map-translation-overflow-clamp-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 2.75 3.25 0 0 5.5 3.125 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 147573950000000000000 0 0 147573950000000000000 0 0
+d2read
+end
+case radial-infinite-map-shear-overflow-clamp-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 2.75 3.25 0 0 5.5 3.125 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 147573950000000000000 184467440000000000000 -184467440000000000000 147573950000000000000 0 0
+d2read
+end
+case radial-infinite-map-first-wrap-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 2.5 2.5 0 0 1073741800 1073741800 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 1 0 0
+d2read
+end
+case radial-infinite-map-horizontal-finite-wrap-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 0 2.5 0 0 1 1073741800 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 0.0000000000000000000000000000000000030092655 0 0 1 0 0
+d2read
+end
+case radial-infinite-map-vertical-finite-wrap-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 2.5 0 0 0 1073741800 1 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 -0.0000000000000000000000000000000000030092655 0 0
+d2read
+end
+case radial-infinite-map-horizontal-overflow-wrap-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 0 2.5 0 0 1 1073741800 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 0.0000000000000000000000000000000000015046328 0 0 1 0 0
+d2read
+end
+case radial-infinite-map-vertical-overflow-wrap-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 2.5 0 0 0 1073741800 1 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 -0.0000000000000000000000000000000000015046328 0 0
+d2read
+end
+case radial-infinite-map-translation-finite-wrap-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 2.75 3.25 0 0 5.5 3.125 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 73786980000000000000 0 0 73786980000000000000 0 0
+d2read
+end
+case radial-infinite-map-shear-finite-wrap-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 2.75 3.25 0 0 5.5 3.125 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 73786980000000000000 92233720000000000000 -92233720000000000000 73786980000000000000 0 0
+d2read
+end
+case radial-infinite-map-translation-overflow-wrap-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 2.75 3.25 0 0 5.5 3.125 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 147573950000000000000 0 0 147573950000000000000 0 0
+d2read
+end
+case radial-infinite-map-shear-overflow-wrap-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 2.75 3.25 0 0 5.5 3.125 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 147573950000000000000 184467440000000000000 -184467440000000000000 147573950000000000000 0 0
+d2read
+end
+case radial-infinite-map-first-wrap-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 2.5 2.5 0 0 1073741800 1073741800 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 1 0 0 1 0 0
+d2read
+end
+case radial-infinite-map-horizontal-finite-wrap-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 0 2.5 0 0 1 1073741800 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 0.0000000000000000000000000000000000030092655 0 0 1 0 0
+d2read
+end
+case radial-infinite-map-vertical-finite-wrap-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 2.5 0 0 0 1073741800 1 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 1 0 0 -0.0000000000000000000000000000000000030092655 0 0
+d2read
+end
+case radial-infinite-map-horizontal-overflow-wrap-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 0 2.5 0 0 1 1073741800 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 0.0000000000000000000000000000000000015046328 0 0 1 0 0
+d2read
+end
+case radial-infinite-map-vertical-overflow-wrap-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 2.5 0 0 0 1073741800 1 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 1 0 0 -0.0000000000000000000000000000000000015046328 0 0
+d2read
+end
+case radial-infinite-map-translation-finite-wrap-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 2.75 3.25 0 0 5.5 3.125 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 73786980000000000000 0 0 73786980000000000000 0 0
+d2read
+end
+case radial-infinite-map-shear-finite-wrap-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 2.75 3.25 0 0 5.5 3.125 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 73786980000000000000 92233720000000000000 -92233720000000000000 73786980000000000000 0 0
+d2read
+end
+case radial-infinite-map-translation-overflow-wrap-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 2.75 3.25 0 0 5.5 3.125 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 147573950000000000000 0 0 147573950000000000000 0 0
+d2read
+end
+case radial-infinite-map-shear-overflow-wrap-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 2.75 3.25 0 0 5.5 3.125 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 147573950000000000000 184467440000000000000 -184467440000000000000 147573950000000000000 0 0
+d2read
+end
+case radial-infinite-map-first-mirror-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 2.5 2.5 0 0 1073741800 1073741800 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 1 0 0
+d2read
+end
+case radial-infinite-map-horizontal-finite-mirror-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 0 2.5 0 0 1 1073741800 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 0.0000000000000000000000000000000000030092655 0 0 1 0 0
+d2read
+end
+case radial-infinite-map-vertical-finite-mirror-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 2.5 0 0 0 1073741800 1 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 -0.0000000000000000000000000000000000030092655 0 0
+d2read
+end
+case radial-infinite-map-horizontal-overflow-mirror-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 0 2.5 0 0 1 1073741800 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 0.0000000000000000000000000000000000015046328 0 0 1 0 0
+d2read
+end
+case radial-infinite-map-vertical-overflow-mirror-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 2.5 0 0 0 1073741800 1 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 -0.0000000000000000000000000000000000015046328 0 0
+d2read
+end
+case radial-infinite-map-translation-finite-mirror-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 2.75 3.25 0 0 5.5 3.125 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 73786980000000000000 0 0 73786980000000000000 0 0
+d2read
+end
+case radial-infinite-map-shear-finite-mirror-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 2.75 3.25 0 0 5.5 3.125 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 73786980000000000000 92233720000000000000 -92233720000000000000 73786980000000000000 0 0
+d2read
+end
+case radial-infinite-map-translation-overflow-mirror-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 2.75 3.25 0 0 5.5 3.125 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 147573950000000000000 0 0 147573950000000000000 0 0
+d2read
+end
+case radial-infinite-map-shear-overflow-mirror-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 2.75 3.25 0 0 5.5 3.125 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 147573950000000000000 184467440000000000000 -184467440000000000000 147573950000000000000 0 0
+d2read
+end
+case radial-infinite-map-first-mirror-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 2.5 2.5 0 0 1073741800 1073741800 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 1 0 0 1 0 0
+d2read
+end
+case radial-infinite-map-horizontal-finite-mirror-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 0 2.5 0 0 1 1073741800 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 0.0000000000000000000000000000000000030092655 0 0 1 0 0
+d2read
+end
+case radial-infinite-map-vertical-finite-mirror-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 2.5 0 0 0 1073741800 1 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 1 0 0 -0.0000000000000000000000000000000000030092655 0 0
+d2read
+end
+case radial-infinite-map-horizontal-overflow-mirror-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 0 2.5 0 0 1 1073741800 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 0.0000000000000000000000000000000000015046328 0 0 1 0 0
+d2read
+end
+case radial-infinite-map-vertical-overflow-mirror-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 2.5 0 0 0 1073741800 1 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 1 0 0 -0.0000000000000000000000000000000000015046328 0 0
+d2read
+end
+case radial-infinite-map-translation-finite-mirror-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 2.75 3.25 0 0 5.5 3.125 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 73786980000000000000 0 0 73786980000000000000 0 0
+d2read
+end
+case radial-infinite-map-shear-finite-mirror-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 2.75 3.25 0 0 5.5 3.125 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 73786980000000000000 92233720000000000000 -92233720000000000000 73786980000000000000 0 0
+d2read
+end
+case radial-infinite-map-translation-overflow-mirror-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 2.75 3.25 0 0 5.5 3.125 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 147573950000000000000 0 0 147573950000000000000 0 0
+d2read
+end
+case radial-infinite-map-shear-overflow-mirror-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 2.75 3.25 0 0 5.5 3.125 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 147573950000000000000 184467440000000000000 -184467440000000000000 147573950000000000000 0 0
+d2read
+end
 case radial-invalid-focus-add-x-zero-clamp-full
 d2target 5 5
 d2clear 3 7 23 47

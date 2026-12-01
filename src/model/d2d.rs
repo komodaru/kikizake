@@ -1910,6 +1910,12 @@ impl Ramp {
             let inside = f64::from(rr * rr) - 1e-6 > f64::from(ou.0 * ou.0 + ou.1 * ou.1);
             Focal { o: ou, ok: (ou.0 * kk, ou.1 * kk), inside }
         });
+        // An infinite coefficient in the centered clamp mapping selects the first texel.
+        let m = if focal.is_none() && ext == Extend::Clamp && m.iter().any(|v| v.is_infinite()) {
+            [0.0; 6]
+        } else {
+            m
+        };
         Some(Ramp { tex, u: Along::Radial { m, h, r: rr, focal }, ext, radial: true })
     }
 
