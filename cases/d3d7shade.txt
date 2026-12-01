@@ -65185,3 +65185,1411 @@ d3dtri 0xffffffff 38 184 -8 180 22 160
 d3dtri 0xffffffff 38 184 22 160 99 178
 d3ddump
 end
+case clip-scaled-viewport-slope-12-12-small
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 190 -14 119 186 -35 186
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 184 -8 119 186 -35 186
+d3ddump
+end
+case clip-scaled-viewport-slope-12-12-above-half
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 190 -18 119 186 -35 186
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 184 -8 119 186 -35 186
+d3ddump
+end
+case clip-scaled-viewport-slope-12-16-small
+d3d 7
+d3ddev hal 32 12 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 190 -14 119 186 -35 186
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 184 -8 119 186 -35 186
+d3ddump
+end
+case clip-scaled-viewport-slope-12-16-above-half
+d3d 7
+d3ddev hal 32 12 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 190 -18 119 186 -35 186
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 184 -8 119 186 -35 186
+d3ddump
+end
+case clip-scaled-viewport-slope-12-24-small
+d3d 7
+d3ddev hal 32 12 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 190 -14 119 186 -35 186
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 184 -8 119 186 -35 186
+d3ddump
+end
+case clip-scaled-viewport-slope-12-24-above-half
+d3d 7
+d3ddev hal 32 12 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 190 -18 119 186 -35 186
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 184 -8 119 186 -35 186
+d3ddump
+end
+case clip-scaled-viewport-slope-12-40-small
+d3d 7
+d3ddev hal 32 12 40
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 190 -14 119 186 -35 186
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 184 -8 119 186 -35 186
+d3ddump
+end
+case clip-scaled-viewport-slope-12-40-above-half
+d3d 7
+d3ddev hal 32 12 40
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 190 -18 119 186 -35 186
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 184 -8 119 186 -35 186
+d3ddump
+end
+case clip-scaled-viewport-slope-16-12-small
+d3d 7
+d3ddev hal 32 16 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 254 -14 183 186 29 186
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 248 -8 183 186 29 186
+d3ddump
+end
+case clip-scaled-viewport-slope-16-12-above-half
+d3d 7
+d3ddev hal 32 16 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 254 -18 183 186 29 186
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 248 -8 183 186 29 186
+d3ddump
+end
+case clip-scaled-viewport-slope-16-16-small
+d3d 7
+d3ddev hal 32 16 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 254 -14 183 186 29 186
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 248 -8 183 186 29 186
+d3ddump
+end
+case clip-scaled-viewport-slope-16-16-above-half
+d3d 7
+d3ddev hal 32 16 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 254 -18 183 186 29 186
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 248 -8 183 186 29 186
+d3ddump
+end
+case clip-scaled-viewport-slope-16-24-small
+d3d 7
+d3ddev hal 32 16 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 254 -14 183 186 29 186
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 248 -8 183 186 29 186
+d3ddump
+end
+case clip-scaled-viewport-slope-16-24-above-half
+d3d 7
+d3ddev hal 32 16 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 254 -18 183 186 29 186
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 248 -8 183 186 29 186
+d3ddump
+end
+case clip-scaled-viewport-slope-16-40-small
+d3d 7
+d3ddev hal 32 16 40
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 254 -14 183 186 29 186
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 248 -8 183 186 29 186
+d3ddump
+end
+case clip-scaled-viewport-slope-16-40-above-half
+d3d 7
+d3ddev hal 32 16 40
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 254 -18 183 186 29 186
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 248 -8 183 186 29 186
+d3ddump
+end
+case clip-scaled-viewport-slope-24-12-small
+d3d 7
+d3ddev hal 32 24 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 382 -14 311 186 157 186
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 376 -8 311 186 157 186
+d3ddump
+end
+case clip-scaled-viewport-slope-24-12-above-half
+d3d 7
+d3ddev hal 32 24 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 382 -18 311 186 157 186
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 376 -8 311 186 157 186
+d3ddump
+end
+case clip-scaled-viewport-slope-24-16-small
+d3d 7
+d3ddev hal 32 24 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 382 -14 311 186 157 186
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 376 -8 311 186 157 186
+d3ddump
+end
+case clip-scaled-viewport-slope-24-16-above-half
+d3d 7
+d3ddev hal 32 24 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 382 -18 311 186 157 186
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 376 -8 311 186 157 186
+d3ddump
+end
+case clip-scaled-viewport-slope-24-24-small
+d3d 7
+d3ddev hal 32 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 382 -14 311 186 157 186
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 376 -8 311 186 157 186
+d3ddump
+end
+case clip-scaled-viewport-slope-24-24-above-half
+d3d 7
+d3ddev hal 32 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 382 -18 311 186 157 186
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 376 -8 311 186 157 186
+d3ddump
+end
+case clip-scaled-viewport-slope-24-40-small
+d3d 7
+d3ddev hal 32 24 40
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 382 -14 311 186 157 186
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 376 -8 311 186 157 186
+d3ddump
+end
+case clip-scaled-viewport-slope-24-40-above-half
+d3d 7
+d3ddev hal 32 24 40
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 382 -18 311 186 157 186
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 376 -8 311 186 157 186
+d3ddump
+end
+case clip-scaled-viewport-slope-40-12-small
+d3d 7
+d3ddev hal 32 40 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 638 -14 567 186 413 186
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 632 -8 567 186 413 186
+d3ddump
+end
+case clip-scaled-viewport-slope-40-12-above-half
+d3d 7
+d3ddev hal 32 40 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 638 -18 567 186 413 186
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 632 -8 567 186 413 186
+d3ddump
+end
+case clip-scaled-viewport-slope-40-16-small
+d3d 7
+d3ddev hal 32 40 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 638 -14 567 186 413 186
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 632 -8 567 186 413 186
+d3ddump
+end
+case clip-scaled-viewport-slope-40-16-above-half
+d3d 7
+d3ddev hal 32 40 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 638 -18 567 186 413 186
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 632 -8 567 186 413 186
+d3ddump
+end
+case clip-scaled-viewport-slope-40-24-small
+d3d 7
+d3ddev hal 32 40 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 638 -14 567 186 413 186
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 632 -8 567 186 413 186
+d3ddump
+end
+case clip-scaled-viewport-slope-40-24-above-half
+d3d 7
+d3ddev hal 32 40 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 638 -18 567 186 413 186
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 632 -8 567 186 413 186
+d3ddump
+end
+case clip-scaled-viewport-slope-40-40-small
+d3d 7
+d3ddev hal 32 40 40
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 638 -14 567 186 413 186
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 632 -8 567 186 413 186
+d3ddump
+end
+case clip-scaled-viewport-slope-40-40-above-half
+d3d 7
+d3ddev hal 32 40 40
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 638 -18 567 186 413 186
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 632 -8 567 186 413 186
+d3ddump
+end
+case clip-scaled-viewport-diagonal-12-12-small
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 48 178 -19 90 190 -10
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 48 178 -19 90 184 -8
+d3ddump
+end
+case clip-scaled-viewport-diagonal-12-12-above-half
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 48 178 -19 90 190 -18
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 48 178 -19 90 184 -8
+d3ddump
+end
+case clip-scaled-viewport-diagonal-12-16-small
+d3d 7
+d3ddev hal 32 12 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 48 178 -19 90 190 -10
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 48 178 -19 90 184 -8
+d3ddump
+end
+case clip-scaled-viewport-diagonal-12-16-above-half
+d3d 7
+d3ddev hal 32 12 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 48 178 -19 90 190 -18
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 48 178 -19 90 184 -8
+d3ddump
+end
+case clip-scaled-viewport-diagonal-12-24-small
+d3d 7
+d3ddev hal 32 12 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 48 178 -19 90 190 -10
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 48 178 -19 90 184 -8
+d3ddump
+end
+case clip-scaled-viewport-diagonal-12-24-above-half
+d3d 7
+d3ddev hal 32 12 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 48 178 -19 90 190 -18
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 48 178 -19 90 184 -8
+d3ddump
+end
+case clip-scaled-viewport-diagonal-12-40-small
+d3d 7
+d3ddev hal 32 12 40
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 48 178 -19 90 190 -10
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 48 178 -19 90 184 -8
+d3ddump
+end
+case clip-scaled-viewport-diagonal-12-40-above-half
+d3d 7
+d3ddev hal 32 12 40
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 48 178 -19 90 190 -18
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 48 178 -19 90 184 -8
+d3ddump
+end
+case clip-scaled-viewport-diagonal-16-12-small
+d3d 7
+d3ddev hal 32 16 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 112 178 45 90 254 -10
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 112 178 45 90 248 -8
+d3ddump
+end
+case clip-scaled-viewport-diagonal-16-12-above-half
+d3d 7
+d3ddev hal 32 16 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 112 178 45 90 254 -18
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 112 178 45 90 248 -8
+d3ddump
+end
+case clip-scaled-viewport-diagonal-16-16-small
+d3d 7
+d3ddev hal 32 16 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 112 178 45 90 254 -10
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 112 178 45 90 248 -8
+d3ddump
+end
+case clip-scaled-viewport-diagonal-16-16-above-half
+d3d 7
+d3ddev hal 32 16 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 112 178 45 90 254 -18
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 112 178 45 90 248 -8
+d3ddump
+end
+case clip-scaled-viewport-diagonal-16-24-small
+d3d 7
+d3ddev hal 32 16 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 112 178 45 90 254 -10
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 112 178 45 90 248 -8
+d3ddump
+end
+case clip-scaled-viewport-diagonal-16-24-above-half
+d3d 7
+d3ddev hal 32 16 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 112 178 45 90 254 -18
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 112 178 45 90 248 -8
+d3ddump
+end
+case clip-scaled-viewport-diagonal-16-40-small
+d3d 7
+d3ddev hal 32 16 40
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 112 178 45 90 254 -10
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 112 178 45 90 248 -8
+d3ddump
+end
+case clip-scaled-viewport-diagonal-16-40-above-half
+d3d 7
+d3ddev hal 32 16 40
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 112 178 45 90 254 -18
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 112 178 45 90 248 -8
+d3ddump
+end
+case clip-scaled-viewport-diagonal-24-12-small
+d3d 7
+d3ddev hal 32 24 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 240 178 173 90 382 -10
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 240 178 173 90 376 -8
+d3ddump
+end
+case clip-scaled-viewport-diagonal-24-12-above-half
+d3d 7
+d3ddev hal 32 24 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 240 178 173 90 382 -18
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 240 178 173 90 376 -8
+d3ddump
+end
+case clip-scaled-viewport-diagonal-24-16-small
+d3d 7
+d3ddev hal 32 24 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 240 178 173 90 382 -10
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 240 178 173 90 376 -8
+d3ddump
+end
+case clip-scaled-viewport-diagonal-24-16-above-half
+d3d 7
+d3ddev hal 32 24 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 240 178 173 90 382 -18
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 240 178 173 90 376 -8
+d3ddump
+end
+case clip-scaled-viewport-diagonal-24-24-small
+d3d 7
+d3ddev hal 32 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 240 178 173 90 382 -10
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 240 178 173 90 376 -8
+d3ddump
+end
+case clip-scaled-viewport-diagonal-24-24-above-half
+d3d 7
+d3ddev hal 32 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 240 178 173 90 382 -18
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 240 178 173 90 376 -8
+d3ddump
+end
+case clip-scaled-viewport-diagonal-24-40-small
+d3d 7
+d3ddev hal 32 24 40
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 240 178 173 90 382 -10
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 240 178 173 90 376 -8
+d3ddump
+end
+case clip-scaled-viewport-diagonal-24-40-above-half
+d3d 7
+d3ddev hal 32 24 40
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 240 178 173 90 382 -18
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 240 178 173 90 376 -8
+d3ddump
+end
+case clip-scaled-viewport-diagonal-40-12-small
+d3d 7
+d3ddev hal 32 40 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 496 178 429 90 638 -10
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 496 178 429 90 632 -8
+d3ddump
+end
+case clip-scaled-viewport-diagonal-40-12-above-half
+d3d 7
+d3ddev hal 32 40 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 496 178 429 90 638 -18
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 496 178 429 90 632 -8
+d3ddump
+end
+case clip-scaled-viewport-diagonal-40-16-small
+d3d 7
+d3ddev hal 32 40 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 496 178 429 90 638 -10
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 496 178 429 90 632 -8
+d3ddump
+end
+case clip-scaled-viewport-diagonal-40-16-above-half
+d3d 7
+d3ddev hal 32 40 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 496 178 429 90 638 -18
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 496 178 429 90 632 -8
+d3ddump
+end
+case clip-scaled-viewport-diagonal-40-24-small
+d3d 7
+d3ddev hal 32 40 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 496 178 429 90 638 -10
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 496 178 429 90 632 -8
+d3ddump
+end
+case clip-scaled-viewport-diagonal-40-24-above-half
+d3d 7
+d3ddev hal 32 40 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 496 178 429 90 638 -18
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 496 178 429 90 632 -8
+d3ddump
+end
+case clip-scaled-viewport-diagonal-40-40-small
+d3d 7
+d3ddev hal 32 40 40
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 496 178 429 90 638 -10
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 496 178 429 90 632 -8
+d3ddump
+end
+case clip-scaled-viewport-diagonal-40-40-above-half
+d3d 7
+d3ddev hal 32 40 40
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 496 178 429 90 638 -18
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 496 178 429 90 632 -8
+d3ddump
+end
+case clip-scaled-viewport-wide-12-12-small
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 191 -11 17 102 60 115
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 184 -8 17 102 60 115
+d3ddump
+end
+case clip-scaled-viewport-wide-12-12-above-half
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 191 -18 17 102 60 115
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 184 -8 17 102 60 115
+d3ddump
+end
+case clip-scaled-viewport-wide-12-16-small
+d3d 7
+d3ddev hal 32 12 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 191 -11 17 102 60 115
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 184 -8 17 102 60 115
+d3ddump
+end
+case clip-scaled-viewport-wide-12-16-above-half
+d3d 7
+d3ddev hal 32 12 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 191 -18 17 102 60 115
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 184 -8 17 102 60 115
+d3ddump
+end
+case clip-scaled-viewport-wide-12-24-small
+d3d 7
+d3ddev hal 32 12 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 191 -11 17 102 60 115
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 184 -8 17 102 60 115
+d3ddump
+end
+case clip-scaled-viewport-wide-12-24-above-half
+d3d 7
+d3ddev hal 32 12 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 191 -18 17 102 60 115
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 184 -8 17 102 60 115
+d3ddump
+end
+case clip-scaled-viewport-wide-12-40-small
+d3d 7
+d3ddev hal 32 12 40
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 191 -11 17 102 60 115
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 184 -8 17 102 60 115
+d3ddump
+end
+case clip-scaled-viewport-wide-12-40-above-half
+d3d 7
+d3ddev hal 32 12 40
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 191 -18 17 102 60 115
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 184 -8 17 102 60 115
+d3ddump
+end
+case clip-scaled-viewport-wide-16-12-small
+d3d 7
+d3ddev hal 32 16 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 255 -11 81 102 124 115
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 248 -8 81 102 124 115
+d3ddump
+end
+case clip-scaled-viewport-wide-16-12-above-half
+d3d 7
+d3ddev hal 32 16 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 255 -18 81 102 124 115
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 248 -8 81 102 124 115
+d3ddump
+end
+case clip-scaled-viewport-wide-16-16-small
+d3d 7
+d3ddev hal 32 16 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 255 -11 81 102 124 115
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 248 -8 81 102 124 115
+d3ddump
+end
+case clip-scaled-viewport-wide-16-16-above-half
+d3d 7
+d3ddev hal 32 16 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 255 -18 81 102 124 115
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 248 -8 81 102 124 115
+d3ddump
+end
+case clip-scaled-viewport-wide-16-24-small
+d3d 7
+d3ddev hal 32 16 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 255 -11 81 102 124 115
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 248 -8 81 102 124 115
+d3ddump
+end
+case clip-scaled-viewport-wide-16-24-above-half
+d3d 7
+d3ddev hal 32 16 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 255 -18 81 102 124 115
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 248 -8 81 102 124 115
+d3ddump
+end
+case clip-scaled-viewport-wide-16-40-small
+d3d 7
+d3ddev hal 32 16 40
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 255 -11 81 102 124 115
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 248 -8 81 102 124 115
+d3ddump
+end
+case clip-scaled-viewport-wide-16-40-above-half
+d3d 7
+d3ddev hal 32 16 40
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 255 -18 81 102 124 115
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 248 -8 81 102 124 115
+d3ddump
+end
+case clip-scaled-viewport-wide-24-12-small
+d3d 7
+d3ddev hal 32 24 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 383 -11 209 102 252 115
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 376 -8 209 102 252 115
+d3ddump
+end
+case clip-scaled-viewport-wide-24-12-above-half
+d3d 7
+d3ddev hal 32 24 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 383 -18 209 102 252 115
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 376 -8 209 102 252 115
+d3ddump
+end
+case clip-scaled-viewport-wide-24-16-small
+d3d 7
+d3ddev hal 32 24 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 383 -11 209 102 252 115
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 376 -8 209 102 252 115
+d3ddump
+end
+case clip-scaled-viewport-wide-24-16-above-half
+d3d 7
+d3ddev hal 32 24 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 383 -18 209 102 252 115
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 376 -8 209 102 252 115
+d3ddump
+end
+case clip-scaled-viewport-wide-24-24-small
+d3d 7
+d3ddev hal 32 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 383 -11 209 102 252 115
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 376 -8 209 102 252 115
+d3ddump
+end
+case clip-scaled-viewport-wide-24-24-above-half
+d3d 7
+d3ddev hal 32 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 383 -18 209 102 252 115
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 376 -8 209 102 252 115
+d3ddump
+end
+case clip-scaled-viewport-wide-24-40-small
+d3d 7
+d3ddev hal 32 24 40
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 383 -11 209 102 252 115
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 376 -8 209 102 252 115
+d3ddump
+end
+case clip-scaled-viewport-wide-24-40-above-half
+d3d 7
+d3ddev hal 32 24 40
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 383 -18 209 102 252 115
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 376 -8 209 102 252 115
+d3ddump
+end
+case clip-scaled-viewport-wide-40-12-small
+d3d 7
+d3ddev hal 32 40 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 639 -11 465 102 508 115
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 632 -8 465 102 508 115
+d3ddump
+end
+case clip-scaled-viewport-wide-40-12-above-half
+d3d 7
+d3ddev hal 32 40 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 639 -18 465 102 508 115
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 632 -8 465 102 508 115
+d3ddump
+end
+case clip-scaled-viewport-wide-40-16-small
+d3d 7
+d3ddev hal 32 40 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 639 -11 465 102 508 115
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 632 -8 465 102 508 115
+d3ddump
+end
+case clip-scaled-viewport-wide-40-16-above-half
+d3d 7
+d3ddev hal 32 40 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 639 -18 465 102 508 115
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 632 -8 465 102 508 115
+d3ddump
+end
+case clip-scaled-viewport-wide-40-24-small
+d3d 7
+d3ddev hal 32 40 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 639 -11 465 102 508 115
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 632 -8 465 102 508 115
+d3ddump
+end
+case clip-scaled-viewport-wide-40-24-above-half
+d3d 7
+d3ddev hal 32 40 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 639 -18 465 102 508 115
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 632 -8 465 102 508 115
+d3ddump
+end
+case clip-scaled-viewport-wide-40-40-small
+d3d 7
+d3ddev hal 32 40 40
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 639 -11 465 102 508 115
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 632 -8 465 102 508 115
+d3ddump
+end
+case clip-scaled-viewport-wide-40-40-above-half
+d3d 7
+d3ddev hal 32 40 40
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 639 -18 465 102 508 115
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 632 -8 465 102 508 115
+d3ddump
+end
+case clip-scaled-viewport-thin-12-12-small
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 192 -15 142 111 65 120
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 184 -8 142 111 65 120
+d3ddump
+end
+case clip-scaled-viewport-thin-12-12-above-half
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 192 -18 142 111 65 120
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 184 -8 142 111 65 120
+d3ddump
+end
+case clip-scaled-viewport-thin-12-16-small
+d3d 7
+d3ddev hal 32 12 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 192 -15 142 111 65 120
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 184 -8 142 111 65 120
+d3ddump
+end
+case clip-scaled-viewport-thin-12-16-above-half
+d3d 7
+d3ddev hal 32 12 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 192 -18 142 111 65 120
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 184 -8 142 111 65 120
+d3ddump
+end
+case clip-scaled-viewport-thin-12-24-small
+d3d 7
+d3ddev hal 32 12 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 192 -15 142 111 65 120
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 184 -8 142 111 65 120
+d3ddump
+end
+case clip-scaled-viewport-thin-12-24-above-half
+d3d 7
+d3ddev hal 32 12 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 192 -18 142 111 65 120
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 184 -8 142 111 65 120
+d3ddump
+end
+case clip-scaled-viewport-thin-12-40-small
+d3d 7
+d3ddev hal 32 12 40
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 192 -15 142 111 65 120
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 184 -8 142 111 65 120
+d3ddump
+end
+case clip-scaled-viewport-thin-12-40-above-half
+d3d 7
+d3ddev hal 32 12 40
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 192 -18 142 111 65 120
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 184 -8 142 111 65 120
+d3ddump
+end
+case clip-scaled-viewport-thin-16-12-small
+d3d 7
+d3ddev hal 32 16 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 256 -15 206 111 129 120
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 248 -8 206 111 129 120
+d3ddump
+end
+case clip-scaled-viewport-thin-16-12-above-half
+d3d 7
+d3ddev hal 32 16 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 256 -18 206 111 129 120
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 248 -8 206 111 129 120
+d3ddump
+end
+case clip-scaled-viewport-thin-16-16-small
+d3d 7
+d3ddev hal 32 16 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 256 -15 206 111 129 120
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 248 -8 206 111 129 120
+d3ddump
+end
+case clip-scaled-viewport-thin-16-16-above-half
+d3d 7
+d3ddev hal 32 16 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 256 -18 206 111 129 120
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 248 -8 206 111 129 120
+d3ddump
+end
+case clip-scaled-viewport-thin-16-24-small
+d3d 7
+d3ddev hal 32 16 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 256 -15 206 111 129 120
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 248 -8 206 111 129 120
+d3ddump
+end
+case clip-scaled-viewport-thin-16-24-above-half
+d3d 7
+d3ddev hal 32 16 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 256 -18 206 111 129 120
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 248 -8 206 111 129 120
+d3ddump
+end
+case clip-scaled-viewport-thin-16-40-small
+d3d 7
+d3ddev hal 32 16 40
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 256 -15 206 111 129 120
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 248 -8 206 111 129 120
+d3ddump
+end
+case clip-scaled-viewport-thin-16-40-above-half
+d3d 7
+d3ddev hal 32 16 40
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 256 -18 206 111 129 120
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 248 -8 206 111 129 120
+d3ddump
+end
+case clip-scaled-viewport-thin-24-12-small
+d3d 7
+d3ddev hal 32 24 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 384 -15 334 111 257 120
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 376 -8 334 111 257 120
+d3ddump
+end
+case clip-scaled-viewport-thin-24-12-above-half
+d3d 7
+d3ddev hal 32 24 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 384 -18 334 111 257 120
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 376 -8 334 111 257 120
+d3ddump
+end
+case clip-scaled-viewport-thin-24-16-small
+d3d 7
+d3ddev hal 32 24 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 384 -15 334 111 257 120
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 376 -8 334 111 257 120
+d3ddump
+end
+case clip-scaled-viewport-thin-24-16-above-half
+d3d 7
+d3ddev hal 32 24 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 384 -18 334 111 257 120
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 376 -8 334 111 257 120
+d3ddump
+end
+case clip-scaled-viewport-thin-24-24-small
+d3d 7
+d3ddev hal 32 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 384 -15 334 111 257 120
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 376 -8 334 111 257 120
+d3ddump
+end
+case clip-scaled-viewport-thin-24-24-above-half
+d3d 7
+d3ddev hal 32 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 384 -18 334 111 257 120
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 376 -8 334 111 257 120
+d3ddump
+end
+case clip-scaled-viewport-thin-24-40-small
+d3d 7
+d3ddev hal 32 24 40
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 384 -15 334 111 257 120
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 376 -8 334 111 257 120
+d3ddump
+end
+case clip-scaled-viewport-thin-24-40-above-half
+d3d 7
+d3ddev hal 32 24 40
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 384 -18 334 111 257 120
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 376 -8 334 111 257 120
+d3ddump
+end
+case clip-scaled-viewport-thin-40-12-small
+d3d 7
+d3ddev hal 32 40 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 640 -15 590 111 513 120
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 632 -8 590 111 513 120
+d3ddump
+end
+case clip-scaled-viewport-thin-40-12-above-half
+d3d 7
+d3ddev hal 32 40 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 640 -18 590 111 513 120
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 632 -8 590 111 513 120
+d3ddump
+end
+case clip-scaled-viewport-thin-40-16-small
+d3d 7
+d3ddev hal 32 40 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 640 -15 590 111 513 120
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 632 -8 590 111 513 120
+d3ddump
+end
+case clip-scaled-viewport-thin-40-16-above-half
+d3d 7
+d3ddev hal 32 40 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 640 -18 590 111 513 120
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 632 -8 590 111 513 120
+d3ddump
+end
+case clip-scaled-viewport-thin-40-24-small
+d3d 7
+d3ddev hal 32 40 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 640 -15 590 111 513 120
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 632 -8 590 111 513 120
+d3ddump
+end
+case clip-scaled-viewport-thin-40-24-above-half
+d3d 7
+d3ddev hal 32 40 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 640 -18 590 111 513 120
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 632 -8 590 111 513 120
+d3ddump
+end
+case clip-scaled-viewport-thin-40-40-small
+d3d 7
+d3ddev hal 32 40 40
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 640 -15 590 111 513 120
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 632 -8 590 111 513 120
+d3ddump
+end
+case clip-scaled-viewport-thin-40-40-above-half
+d3d 7
+d3ddev hal 32 40 40
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 640 -18 590 111 513 120
+d3ddump
+d3dclear 0
+d3dtri 0xffffffff 632 -8 590 111 513 120
+d3ddump
+end
