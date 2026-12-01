@@ -4046,18 +4046,20 @@ fn fill_transformed_stroke_tiles(tg: &mut Target, figs: &[Figure], paint: &Paint
         (2.0 / size, size * 0.5)
     };
     let ((sx, ox), (sy, oy)) = (viewport(width), viewport(height));
-    let device = polys(figs, &world);
+    let device: Vec<Vec<P>> = figs.iter().map(|fig| {
+        fig.pts.iter().map(|&(x, y)| apply(&world, x, y)).collect()
+    }).collect();
     if !device.iter().flatten().all(|(x, y)| x.is_finite() && y.is_finite()) {
         return Ok(false);
     }
     let last = RECTANGLE_DIAGONAL_GUARD - 1.0;
-    if device.iter().flatten().any(|(x, y)| x.abs() > f64::from(last) || y.abs() > f64::from(last)) {
+    if device.iter().flatten().any(|(x, y)| x.abs() > last || y.abs() > last) {
         fill_wide_stroke_tiles(tg, &device, last, paint);
         return Ok(true);
     }
     // WARP projects each of the eight tiles through the viewport in f32.
     // Store 1/256-pixel coordinates with the pixel centers on integer pixels.
-    let project = |value: f64, scale: f32| value as f32 * scale - 1.0;
+    let project = |value: f32, scale: f32| value * scale - 1.0;
     let snap = |value: f32, offset: f32| {
         let screen = value * offset + offset;
         (screen * 256.0).round_ties_even() as i64 - 128
@@ -4095,7 +4097,7 @@ fn fill_transformed_stroke_tiles(tg: &mut Target, figs: &[Figure], paint: &Paint
 
 /// Beyond the viewport path's guard, cut each tile at the Y and X strips in
 /// single precision, then rasterize and blend it as a separate aliased fill.
-fn fill_wide_stroke_tiles(tg: &mut Target, device: &[Vec<(f64, f64)>], last: f32, paint: &Paint) {
+fn fill_wide_stroke_tiles(tg: &mut Target, device: &[Vec<P>], last: f32, paint: &Paint) {
     for tile in device {
         let &[a, b, c, d] = tile.as_slice() else { continue };
         // A segment created by rounding the vertices must not gain area in the cut.
@@ -4103,8 +4105,7 @@ fn fill_wide_stroke_tiles(tg: &mut Target, device: &[Vec<(f64, f64)>], last: f32
         if [b, c, d].into_iter().all(|point| point == a || point == second) {
             continue;
         }
-        let corners = [a, b, c, d].map(|(x, y)| (x as f32, y as f32));
-        let Some(clipped) = clip_finite_quadrilateral(corners, last) else { continue };
+        let Some(clipped) = clip_finite_quadrilateral([a, b, c, d], last) else { continue };
         // The half-pixel offset rounds to f32 before converting to 28.4.
         let frame = Frame::AliasedWarp;
         let fixed = clipped.into_iter().map(|(x, y)| (frame.snap(x), frame.snap(y))).collect();
