@@ -1115,12 +1115,23 @@ pub(crate) fn outline_with_hollow(gs: &[&Geom], op: Op, tol: f32) -> Res<Option<
 }
 
 fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Option<Vec<(bool, Fig)>>> {
-    // Try the split contour rules when the ordinary scan cannot resolve the ellipse.
-    match scan_outline(gs, op, tol, emit_hollow, false) {
-        Err(Fail::Unmodeled(open::D2D_SIMP)) if emit_hollow && is_mixed_ellipse_input(gs, op) =>
-            scan_outline(gs, op, tol, emit_hollow, true),
+    match scan_outline(gs, op, tol, emit_hollow, OutlineScan::Ordinary) {
+        Err(Fail::Unmodeled(open::D2D_SIMP)) if emit_hollow && is_mixed_ellipse_input(gs, op) => {
+            match scan_outline(gs, op, tol, emit_hollow, OutlineScan::SplitEllipse) {
+                Err(Fail::Unmodeled(open::D2D_SIMP)) if gs.len() == 2 =>
+                    scan_outline(gs, op, tol, emit_hollow, OutlineScan::SplitClippedEllipse),
+                result => result,
+            }
+        }
         result => result,
     }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum OutlineScan {
+    Ordinary,
+    SplitEllipse,
+    SplitClippedEllipse,
 }
 
 fn is_mixed_ellipse_input(gs: &[&Geom], op: Op) -> bool {
@@ -1137,7 +1148,9 @@ fn is_mixed_ellipse_input(gs: &[&Geom], op: Op) -> bool {
     }
 }
 
-fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, split_ellipse: bool) -> Res<Option<Vec<(bool, Fig)>>> {
+fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: OutlineScan) -> Res<Option<Vec<(bool, Fig)>>> {
+    let split_ellipse = scan != OutlineScan::Ordinary;
+    let clipped_ellipse = scan == OutlineScan::SplitClippedEllipse;
     let tol = if tol > 0.0 { tol.max(f32::from_bits(0x358637bd)) } else { 0.25 };
     let mut ext = 0f64;
     let mut merged: Option<[f32; 4]> = None;
@@ -1359,15 +1372,27 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, split_ellipse
             };
             news.push((i, k, v, resume));
         }
-        if common_crossing && !x.whole() {
+        if (common_crossing && !x.whole()) || clipped_ellipse {
             let mut sources = news.iter().filter_map(|&(i, _, point, _)| {
                 let line = lines.get(i)?;
-                (line.tag == 0).then_some((line.s, point))
+                (line.tag == 0).then_some((line, point))
             });
             if let (Some((a, va)), Some((b, vb)), None) = (sources.next(), sources.next(), sources.next()) {
                 // The earliest source head supplies the shared vertex. Each
                 // source still resumes subsequent cuts from its own position.
-                let point = if sweep(Q::int(a), Q::int(b)).is_gt() { vb } else { va };
+                let (first, other, point) = if sweep(Q::int(a.s), Q::int(b.s)).is_gt() {
+                    (b, a, vb)
+                } else {
+                    (a, b, va)
+                };
+                // Both lines contain this vertex strictly inside their original
+                // spans. A proper crossing uses the original pair even when
+                // its exact position happens to lie on the workspace grid.
+                let point = if clipped_ellipse && cross(first.d(), other.d()) != 0 {
+                    pair_point(first, other, true)
+                } else {
+                    point
+                };
                 if point.0.is_finite() && point.1.is_finite() {
                     for entry in &mut news {
                         entry.2 = point;
@@ -1551,15 +1576,21 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, split_ellipse
                     let part = |i| parts.get(i).copied().flatten().ok_or_else(bad);
                     let intact = |i| on.get(i).is_some_and(|vertices: &Vec<Q>| vertices.len() == 2);
                     let (pa, pb) = (part(a)?, part(b)?);
-                    let part = match (intact(a), intact(b)) {
+                    let (intact_a, intact_b) = (intact(a), intact(b));
+                    // In this scan each hollow interval is clipped on both
+                    // sides, so there is no original cubic span to retain.
+                    if clipped_ellipse && (intact_a || intact_b) {
+                        return Err(bad());
+                    }
+                    let part = match (intact_a, intact_b) {
                         (false, false) => None,
                         (true, false) | (false, true) if centered_pair => {
                             let first = lines.get(a).ok_or_else(bad)?;
                             let second = lines.get(b).ok_or_else(bad)?;
-                            let (whole, cut) = if intact(a) { (pa, pb) } else { (pb, pa) };
+                            let (whole, cut) = if intact_a { (pa, pb) } else { (pb, pa) };
                             if first.s == second.s && first.e != second.e {
                                 // Shared heads use the later span, as in a collinear run.
-                                intact(b).then_some(pb)
+                                intact_b.then_some(pb)
                             } else if first.e == second.e && whole.1 && !cut.1
                                 && whole.0.curve == cut.0.curve
                                 && whole.0.step.checked_add(1) == Some(cut.0.step)
