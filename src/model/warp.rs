@@ -325,15 +325,27 @@ pub enum TriCut<const N: usize> {
 }
 
 /// WARP's ClipTriangle for a pretransformed triangle (rhw 1) on a w × h viewport at the origin,
-/// from the clean-room notes F.6: the same clip codes as a line's (no guard band); the vertices
-/// rotated so the one of least x (then least y) comes first; Sutherland–Hodgman over the sides
-/// Left, Right, Top, Bottom in the codes, each crossing cut as cut_line cuts; the vertices back on
-/// the screen clamped to the viewport's clip-space square, RNE(((1/w · x) · scale + off) · 256)
+/// from the clean-room notes F.6: rotate the vertices so the one of least x (then least y) comes
+/// first, then run Sutherland–Hodgman over the active sides Left, Right, Top, Bottom. Each
+/// crossing is interpolated as for a line. Screen conversion clamps to the viewport before
+/// rounding to subpixels. The right and bottom activation limits at corners are measured in
+/// d3d7shade (viewport-clip-*, clip-corner-fan-*, clip-scaled-viewport-*).
 pub fn cut_tri<const N: usize>(v: [(i64, i64); 3], attrs: [[f32; N]; 3], w: i64, h: i64) -> Res<TriCut<N>> {
     let bad = || Fail::Bad;
     let ends: Vec<CutEnd<N>> = v.into_iter().zip(attrs).map(|((x, y), a)| clip_end(x, y, a, w, h)).collect::<Res<_>>()?;
     let out = |e: &CutEnd<N>, k: usize| e.d.get(k).is_some_and(|&d| d < 0.0);
-    let any = |k: usize| ends.iter().any(|e| out(e, k));
+    let right = w.wrapping_mul(16).wrapping_sub(8);
+    let bottom = h.wrapping_mul(16).wrapping_sub(8);
+    // A corner vertex in the last half pixel from the right or bottom viewport limit
+    // does not activate that side. Its screen position is still clamped after the cuts.
+    let activates = |coord: i64, other, edge: i64, far| {
+        coord > edge && (coord > edge.wrapping_add(8) || (-8..=far).contains(&other))
+    };
+    let any = |k| match k {
+        1 => v.iter().any(|&(x, y)| activates(x, y, right, bottom)),
+        3 => v.iter().any(|&(x, y)| activates(y, x, bottom, right)),
+        _ => ends.iter().any(|e| out(e, k)),
+    };
     if (0..4).all(|k| !any(k)) {
         return Ok(TriCut::Whole);
     }
