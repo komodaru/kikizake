@@ -2046,7 +2046,7 @@ fn paint(dev: &mut Device, st: &States, tri: &Tri, writes: &[Write]) -> Res<()> 
             if let Some((f, aref)) = st.alphatest {
                 hit(clause::D3D7_ALPHATEST);
                 let passed = match interpolated_alpha {
-                    Some(alpha) => f.passes(alpha, f32::from(u8::try_from(aref).map_err(|_| Fail::Bad)?) / 255.0),
+                    Some(alpha) => f.passes(alpha, f32::from(u8::try_from(aref).ok().ok_or(Fail::Bad)?) / 255.0),
                     None => f.passes(a, aref),
                 };
                 if !passed {
