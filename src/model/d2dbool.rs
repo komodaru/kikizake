@@ -553,16 +553,15 @@ fn centered_ellipse_run(first: HollowEnd, edges: &[HollowEdge], joins: &[[Option
 /// A single fold at the first sweep vertex has two outward chains. Each
 /// chain starts with the source running with the sweep and alternates sources
 /// at each subsequent span. Reject chains that split, end together, or meet.
-fn retraced_peak_sources(edges: &[HollowEdge]) -> Option<Vec<bool>> {
-    let [first, second, remaining @ ..] = edges else { return None };
-    let ([peak, left], [other_peak, right]) = (first.vertices, second.vertices);
-    if peak != other_peak || left == right {
+fn retraced_branch_sources(mut edges: impl Iterator<Item = [Q; 2]>) -> Option<Vec<bool>> {
+    let [fork, left] = edges.next()?;
+    let [other_fork, right] = edges.next()?;
+    if fork != other_fork || left == right {
         return None;
     }
     let mut incoming = HashMap::from([(left, true), (right, true)]);
     let mut sources = vec![true, true];
-    for edge in remaining {
-        let [head, tail] = edge.vertices;
+    for [head, tail] in edges {
         let forward = !incoming.remove(&head)?;
         if incoming.insert(tail, forward).is_some() {
             return None;
@@ -576,6 +575,7 @@ fn retraced_peak_sources(edges: &[HollowEdge]) -> Option<Vec<bool>> {
 enum RetracedRun<'a> {
     Outline,
     OutlinePeak(&'a [bool]),
+    OutlineTail,
     Combine,
 }
 
@@ -594,6 +594,7 @@ fn hollow_path_run(first: HollowEnd, edges: &[HollowEdge], joins: &[[Option<Holl
     let mut at = first;
     let mut segs = Vec::new();
     let mut step = 0usize;
+    let mut previous_tail = first.tail;
     let mut pending: Option<(Part, bool, (f32, f32), HollowEnd)> = None;
     let cubic = |part: Part, reverse, end, group: usize, from: HollowEnd| -> Res<Seg> {
         let curve = *curves.get(part.curve).ok_or_else(bad)?;
@@ -601,6 +602,12 @@ fn hollow_path_run(first: HollowEnd, edges: &[HollowEdge], joins: &[[Option<Holl
             Some(RetracedRun::OutlinePeak(sources)) => {
                 let forward = from.tail == reverse;
                 sources.get(from.edge).copied().ok_or_else(bad)? != forward
+            }
+            Some(RetracedRun::OutlineTail) => {
+                // A run starting at the earlier of its two heads trims from
+                // the second cubic first. The later head starts on the first.
+                let source = usize::from(first.edge == 0) ^ (group % 2);
+                part.curve % 2 != source
             }
             // A straight sweep run alternates between the second and first sources.
             Some(RetracedRun::Outline | RetracedRun::Combine) => part.curve % 2 == group % 2,
@@ -617,11 +624,14 @@ fn hollow_path_run(first: HollowEnd, edges: &[HollowEdge], joins: &[[Option<Holl
         let previous = pending.take();
         let group_boundary = match retraced {
             Some(RetracedRun::Outline | RetracedRun::OutlinePeak(_)) => true,
+            // An odd total leaves both spans at the meeting in the same source.
+            Some(RetracedRun::OutlineTail) => edges.len() % 2 == 0 || previous_tail || !at.tail,
             // Combine alternates groups of one and three spans along the full retraced run.
             Some(RetracedRun::Combine) => step % 4 < 2,
             None => false,
         };
         step = step.saturating_add(1);
+        previous_tail = at.tail;
         let joined = match (previous, part) {
             (Some((a, reverse, _, from)), Some((b, next_reverse))) if !group_boundary && !edge.shared_curve && reverse == next_reverse =>
                 a.then(b, reverse).map(|joined| (joined, reverse, from)),
@@ -2056,8 +2066,9 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
     let hollow_retrace = (retraced_outline || retraced_combine) && bnd.is_empty() && hollow_points.is_empty();
     let complete_retrace = hollow_retrace
         && hollow_edges.windows(2).all(|pair| matches!(pair, [first, next] if first.vertices[1] == next.vertices[0]));
-    let peak_sources = if hollow_retrace && retraced_outline && !complete_retrace {
-        retraced_peak_sources(&hollow_edges)
+    let folded_retrace = hollow_retrace && retraced_outline && !complete_retrace;
+    let peak_sources = if folded_retrace {
+        retraced_branch_sources(hollow_edges.iter().map(|edge| edge.vertices))
     } else {
         None
     };
@@ -2065,7 +2076,15 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
         (false, true, _) => return Err(bad()),
         (true, true, _) => Some(RetracedRun::Combine),
         (true, false, true) => Some(RetracedRun::Outline),
-        _ => peak_sources.as_deref().map(RetracedRun::OutlinePeak),
+        _ => peak_sources.as_deref().map(RetracedRun::OutlinePeak).or_else(|| {
+            if !folded_retrace {
+                return None;
+            }
+            let mut backward: Vec<_> = hollow_edges.iter()
+                .map(|edge| [edge.vertices[1], edge.vertices[0]]).collect();
+            backward.sort_unstable_by(|a, b| sweep(b[0], a[0]));
+            retraced_branch_sources(backward.into_iter()).map(|_| RetracedRun::OutlineTail)
+        }),
     };
     let projection = if bezier_paths {
         HollowProjection::PathCubics { retraced }
