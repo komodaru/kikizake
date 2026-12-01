@@ -891,7 +891,7 @@ pub fn bounds(g: &Geom, m: Option<&M>) -> Res<[f32; 4]> {
     bounds_all(&g.filled(), m)
 }
 
-/// Outline and ComputeArea choose their workspaces using all contours.
+/// Bounds of all contours, including hollow figures used to fit scanner workspaces.
 pub(crate) fn bounds_all(g: &Geom, m: Option<&M>) -> Res<[f32; 4]> {
     match (g, m) {
         (Geom::Rect([l, t, r, b]) | Geom::RRect([l, t, r, b, ..]), None) => {

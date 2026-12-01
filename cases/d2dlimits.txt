@@ -159,6 +159,116 @@ d2path 0 alt m 0 3298534883328 c -8796093022208 3298534883328 -8796093022208 120
 d2bounds 0
 d2tess 0 549755813888
 end
+case tess-hollow-lines-x-plain
+d2path 0 alt m 1 3 2 3 3 5 1 5 z
+d2bounds 0
+d2tess 0 0.25
+end
+case tess-hollow-lines-x-negative-fixed
+d2path 0 alt m 1 3 2 3 3 5 1 5 z h -1099511627776 -2 -1099510579200 -2 -1099510579200 0 -1099511627776 0 z
+d2bounds 0
+d2tess 0 0.25
+end
+case tess-hollow-lines-x-negative-centered
+d2path 0 alt m 1 3 2 3 3 5 1 5 z h -70368744177664 -2 -70368677068800 -2 -70368677068800 0 -70368744177664 0 z
+d2bounds 0
+d2tess 0 0.25
+end
+case tess-hollow-lines-x-negative-reduced
+d2path 0 alt m 1 3 2 3 3 5 1 5 z h -281474976710656 -2 -281474708275200 -2 -281474708275200 0 -281474976710656 0 z
+d2bounds 0
+d2tess 0 0.25
+end
+case tess-hollow-lines-x-negative-collapsed
+d2path 0 alt m 1 3 2 3 3 5 1 5 z h -2251799813685248 -2 -2251797666201600 -2 -2251797666201600 0 -2251799813685248 0 z
+d2bounds 0
+d2tess 0 0.25
+end
+case tess-hollow-lines-x-positive-fixed
+d2path 0 alt m 1 3 2 3 3 5 1 5 z h 1099511627776 -2 1099512676352 -2 1099512676352 0 1099511627776 0 z
+d2bounds 0
+d2tess 0 0.25
+end
+case tess-hollow-lines-x-positive-centered
+d2path 0 alt m 1 3 2 3 3 5 1 5 z h 70368744177664 -2 70368811286528 -2 70368811286528 0 70368744177664 0 z
+d2bounds 0
+d2tess 0 0.25
+end
+case tess-hollow-lines-x-positive-reduced
+d2path 0 alt m 1 3 2 3 3 5 1 5 z h 281474976710656 -2 281475245146112 -2 281475245146112 0 281474976710656 0 z
+d2bounds 0
+d2tess 0 0.25
+end
+case tess-hollow-lines-x-positive-collapsed
+d2path 0 alt m 1 3 2 3 3 5 1 5 z h 2251799813685248 -2 2251801961168896 -2 2251801961168896 0 2251799813685248 0 z
+d2bounds 0
+d2tess 0 0.25
+end
+case tess-hollow-lines-y-plain
+d2path 0 alt m 3 1 3 2 5 3 5 1 z
+d2bounds 0
+d2tess 0 0.25
+end
+case tess-hollow-lines-y-negative-fixed
+d2path 0 alt m 3 1 3 2 5 3 5 1 z h -2 -1099511627776 -2 -1099510579200 0 -1099510579200 0 -1099511627776 z
+d2bounds 0
+d2tess 0 0.25
+end
+case tess-hollow-lines-y-negative-centered
+d2path 0 alt m 3 1 3 2 5 3 5 1 z h -2 -70368744177664 -2 -70368677068800 0 -70368677068800 0 -70368744177664 z
+d2bounds 0
+d2tess 0 0.25
+end
+case tess-hollow-lines-y-negative-reduced
+d2path 0 alt m 3 1 3 2 5 3 5 1 z h -2 -281474976710656 -2 -281474708275200 0 -281474708275200 0 -281474976710656 z
+d2bounds 0
+d2tess 0 0.25
+end
+case tess-hollow-lines-y-negative-collapsed
+d2path 0 alt m 3 1 3 2 5 3 5 1 z h -2 -2251799813685248 -2 -2251797666201600 0 -2251797666201600 0 -2251799813685248 z
+d2bounds 0
+d2tess 0 0.25
+end
+case tess-hollow-lines-y-positive-fixed
+d2path 0 alt m 3 1 3 2 5 3 5 1 z h -2 1099511627776 -2 1099512676352 0 1099512676352 0 1099511627776 z
+d2bounds 0
+d2tess 0 0.25
+end
+case tess-hollow-lines-y-positive-centered
+d2path 0 alt m 3 1 3 2 5 3 5 1 z h -2 70368744177664 -2 70368811286528 0 70368811286528 0 70368744177664 z
+d2bounds 0
+d2tess 0 0.25
+end
+case tess-hollow-lines-y-positive-reduced
+d2path 0 alt m 3 1 3 2 5 3 5 1 z h -2 281474976710656 -2 281475245146112 0 281475245146112 0 281474976710656 z
+d2bounds 0
+d2tess 0 0.25
+end
+case tess-hollow-lines-y-positive-collapsed
+d2path 0 alt m 3 1 3 2 5 3 5 1 z h -2 2251799813685248 -2 2251801961168896 0 2251801961168896 0 2251799813685248 z
+d2bounds 0
+d2tess 0 0.25
+end
+case tess-hollow-lines-xy-negative-x-centered
+d2path 0 alt m 1 3 2 3 3 5 1 5 z h -70368744177664 70368744177664 -70368677068800 70368744177664 -70368677068800 70368811286528 -70368744177664 70368811286528 z
+d2bounds 0
+d2tess 0 0.25
+end
+case tess-hollow-lines-xy-negative-x-reduced
+d2path 0 alt m 1 3 2 3 3 5 1 5 z h -281474976710656 281474976710656 -281474708275200 281474976710656 -281474708275200 281475245146112 -281474976710656 281475245146112 z
+d2bounds 0
+d2tess 0 0.25
+end
+case tess-hollow-lines-xy-negative-y-centered
+d2path 0 alt m 1 3 2 3 3 5 1 5 z h 70368744177664 -70368744177664 70368811286528 -70368744177664 70368811286528 -70368677068800 70368744177664 -70368677068800 z
+d2bounds 0
+d2tess 0 0.25
+end
+case tess-hollow-lines-xy-negative-y-reduced
+d2path 0 alt m 1 3 2 3 3 5 1 5 z h 281474976710656 -281474976710656 281475245146112 -281474976710656 281475245146112 -281474708275200 281474976710656 -281474708275200 z
+d2bounds 0
+d2tess 0 0.25
+end
 case cubic-path-arch-local
 d2path 0 alt m 1 6 c 2 0 6 0 7 6 7 7 1 7 z
 d2count 0

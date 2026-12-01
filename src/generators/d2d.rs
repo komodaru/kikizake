@@ -1053,6 +1053,40 @@ end");
             }
         }
     }
+    for (axis, fill) in [("x", "1 3 2 3 3 5 1 5"), ("y", "3 1 3 2 5 3 5 1")] {
+        writeln!(s, "case tess-hollow-lines-{axis}-plain
+d2path 0 alt m {fill} z
+d2bounds 0
+d2tess 0 0.25
+end");
+        for (side, sign) in [("negative", -1_i64), ("positive", 1)] {
+            for (phase, shift) in [("fixed", 40_u32), ("centered", 46), ("reduced", 48), ("collapsed", 51)] {
+                let near = sign.saturating_mul(1_i64 << shift);
+                let far = near.saturating_add(1 << shift.saturating_sub(20));
+                let hollow = if axis == "x" { format!("{near} -2 {far} -2 {far} 0 {near} 0") }
+                    else { format!("-2 {near} -2 {far} 0 {far} 0 {near}") };
+                writeln!(s, "case tess-hollow-lines-{axis}-{side}-{phase}
+d2path 0 alt m {fill} z h {hollow} z
+d2bounds 0
+d2tess 0 0.25
+end");
+            }
+        }
+    }
+    for (side, sx, sy) in [("negative-x", -1_i64, 1_i64), ("negative-y", 1, -1)] {
+        for (phase, shift) in [("centered", 46_u32), ("reduced", 48)] {
+            let x = sx.saturating_mul(1 << shift);
+            let y = sy.saturating_mul(1 << shift);
+            let size = 1 << shift.saturating_sub(20);
+            let r = x.saturating_add(size);
+            let b = y.saturating_add(size);
+            writeln!(s, "case tess-hollow-lines-xy-{side}-{phase}
+d2path 0 alt m 1 3 2 3 3 5 1 5 z h {x} {y} {r} {y} {r} {b} {x} {b} z
+d2bounds 0
+d2tess 0 0.25
+end");
+        }
+    }
     let arch = "m 1 6 c 2 0 6 0 7 6 7 7 1 7 z";
     let hollow_arch = "h 1 6 c 2 0 6 0 7 6 7 7 1 7 z";
     let mixed = "m 1 6 c 2 0 6 0 7 6 7 7 1 7 z h 0 1 c 2 2 4 3 8 1 8 7 0 7 z m 2 6 6 6 6 7 z";

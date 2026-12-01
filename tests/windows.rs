@@ -112,6 +112,36 @@ fn check_tess_hollow_workspace(arch: u32, recorded: &case::Output, modeled: &cas
     }
 }
 
+fn check_tess_hollow_lines(arch: u32, recorded: &case::Output, modeled: &case::Output) {
+    let check = |name: &str, triangles| {
+        let reference = recorded.cases.iter().find(|(n, _)| n == name).expect("missing straight Tessellate recording");
+        assert_eq!(modeled.cases.iter().find(|(n, _)| n == name), Some(reference), "{name} on Windows x{arch}");
+        let bounds = reference.1.iter().find(|line| line.starts_with("bounds ")).unwrap();
+        let sink = reference.1.iter().find(|line| line.starts_with("tess ")).unwrap();
+        assert_eq!(sink.split_whitespace().filter(|&token| token == "T").count(), triangles, "{name} on Windows x{arch}");
+        (bounds, sink)
+    };
+    for axis in ["x", "y"] {
+        let (plain_bounds, plain_sink) = check(&format!("tess-hollow-lines-{axis}-plain"), 2);
+        for side in ["negative", "positive"] {
+            for (phase, triangles) in [("fixed", 2), ("centered", 2), ("reduced", 1), ("collapsed", 0)] {
+                let name = format!("tess-hollow-lines-{axis}-{side}-{phase}");
+                let (bounds, sink) = check(&name, triangles);
+                assert_eq!(bounds, plain_bounds, "{name} on Windows x{arch}");
+                assert_eq!(sink == plain_sink, phase == "fixed", "{name} on Windows x{arch}");
+            }
+        }
+    }
+    let (plain_bounds, _) = check("tess-hollow-lines-x-plain", 2);
+    for side in ["negative-x", "negative-y"] {
+        for (phase, triangles) in [("centered", 2), ("reduced", 1)] {
+            let name = format!("tess-hollow-lines-xy-{side}-{phase}");
+            let (bounds, _) = check(&name, triangles);
+            assert_eq!(bounds, plain_bounds, "{name} on Windows x{arch}");
+        }
+    }
+}
+
 #[test]
 fn models_match_windows() {
     let mut bad = Vec::new();
@@ -268,6 +298,7 @@ fn models_match_windows() {
                 let actual = case::parse_output(&want);
                 check_tess_workspace(arch, &expected, &actual);
                 check_tess_hollow_workspace(arch, &expected, &actual);
+                check_tess_hollow_lines(arch, &expected, &actual);
                 let cubic_paths = expected.cases.iter().filter(|(name, _)| name.starts_with("cubic-path-"));
                 assert_eq!(cubic_paths.clone().count(), 43, "{s}-{arch}: cubic path recordings");
                 for reference in cubic_paths {

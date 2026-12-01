@@ -348,10 +348,18 @@ impl Workspace {
         (self.x.restore(x), self.y.restore(y))
     }
 
-    /// Translate in grid units before restoring a compound curve's vertices.
-    /// A distant hollow figure can put the center far from the filled contour.
-    fn restore_compound(&self, (x, y): (f64, f64)) -> P {
-        let restore = |axis: WorkspaceAxis, v: f64| output_coordinate((v + axis.grid_origin) * axis.inverse);
+    /// A distant hollow figure can put the grid origin far from the fill.
+    /// The measured straight paths with a positive origin restore the vertex
+    /// and origin separately, which can round differently near zero.
+    fn restore_hollow_path(&self, (x, y): (f64, f64), cubic: bool) -> P {
+        let restore = |axis: WorkspaceAxis, v: f64| {
+            let coordinate = if !cubic && axis.grid_origin.is_sign_positive() {
+                v / axis.scale + axis.grid_origin / axis.scale
+            } else {
+                (v + axis.grid_origin) * axis.inverse
+            };
+            output_coordinate(coordinate)
+        };
         (restore(self.x, x), restore(self.y, y))
     }
 
@@ -437,8 +445,7 @@ pub fn tessellate(g: &Geom, tol: f32) -> Res<Vec<[P; 3]>> {
 
 /// The sink's triangles, or `None` for D2DERR_BAD_NUMBER.
 pub(super) fn tessellate_sink(g: &Geom, tol: f32) -> Res<Option<Vec<[P; 3]>>> {
-    // The number check includes hollow input figures. Only their winding and
-    // coordinates in the fill workspace are omitted.
+    // The number check includes hollow figures, which supply no fill edges.
     let (wind, curved, mut figs) = shape(g);
     let (mut nan, mut infinite) = curve_points(&figs).flat_map(|(x, y)| [x, y])
         .fold((false, false), |(nan, infinite), v| (nan || v.is_nan(), infinite || v.is_infinite()));
@@ -470,10 +477,10 @@ pub(super) fn tessellate_sink(g: &Geom, tol: f32) -> Res<Option<Vec<[P; 3]>>> {
     if figs.is_empty() {
         return Ok(Some(Vec::new()));
     }
-    // Hollow figures influence the fitted grid and the flattening tolerance
-    // of a cubic path even though they contribute no fill edges.
-    let compound_cubic = figs.len() != source_count && g.is_bezier_path();
-    let b = if compound_cubic { bounds_all(g, None)? } else { bounds(g, None)? };
+    // Fit the scanner to all figures, including hollow figures.
+    let has_hollow = figs.len() != source_count;
+    let cubic = g.is_bezier_path();
+    let b = if has_hollow { bounds_all(g, None)? } else { bounds(g, None)? };
     if b[2] < b[0] || b[3] < b[1] || b.iter().any(|v| v.is_nan()) {
         return Ok(Some(Vec::new()));
     }
@@ -483,13 +490,13 @@ pub(super) fn tessellate_sink(g: &Geom, tol: f32) -> Res<Option<Vec<[P; 3]>>> {
     }
     let ws = Workspace::new(b, 64.0);
     let c = |v: f32| f64::from(v.clamp(-524287.0, 524287.0));
-    let [l, t, r, bottom] = if compound_cubic { b.map(f64::from) } else { b.map(c) };
+    let [l, t, r, bottom] = if has_hollow && cubic { b.map(f64::from) } else { b.map(c) };
     let ext = (r - l).max(bottom - t);
     let figs = workspace(&figs, tol, ext, &ws, b)?;
     let sc = scan(wind, &figs)?;
     hit(clause::D2D_TESS);
     if ws.centered { hit(clause::D2D_SIMP_SCALE); }
-    let restore = |p| if compound_cubic && ws.centered { ws.restore_compound(p) } else { ws.restore(p) };
+    let restore = |p| if has_hollow && ws.centered { ws.restore_hollow_path(p, cubic) } else { ws.restore(p) };
     Ok(Some(sc.tris.into_iter().map(|t| t.map(restore)).collect()))
 }
 
