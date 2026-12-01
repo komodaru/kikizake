@@ -6142,6 +6142,70 @@ end");
             }
         }
     }
+    let range_stops = "4 0 19 37 237 255 0.25 233 119 13 255 0.75 13 199 23 255 1 211 17 233 255";
+    for texels in [4_u16, 16, 256, 1024] {
+        for ext in ["clamp", "wrap", "mirror"] {
+            let span = texels.saturating_sub(u16::from(ext == "clamp"));
+            if ext != "clamp" {
+                writeln!(s, "case radial-sample-range-{texels}-{ext}-first
+d2target 5 5
+d2clear 0 0 0 0
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 {ext} 2.5 2.5 0 0 1 {span} {range_stops} 1 {identity}
+d2read
+end");
+            }
+            // Offset the wrap ramp by two texels so the first sample after
+            // conversion overflows is distinguishable from ordinary wrapping.
+            let offset = if ext == "wrap" { 2.0 } else { 0.0 };
+            let distance = (binary_magnitude(23) + offset) / f32::from(span);
+            for (direction, sign) in [("negative", -1.0), ("positive", 1.0)] {
+                let far = 2.5 + sign * distance;
+                for (axis, cx, cy, rx, ry) in [
+                    ("x", far, 2.5, 1, span), ("y", 2.5, far, span, 1),
+                ] {
+                    writeln!(s, "case radial-sample-range-{texels}-{ext}-{axis}-{direction}
+d2target 5 5
+d2clear 0 0 0 0
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 {ext} {cx} {cy} 0 0 {rx} {ry} {range_stops} 1 {identity}
+d2read
+end");
+                }
+            }
+        }
+    }
+    for ext in ["clamp", "wrap", "mirror"] {
+        for (alpha, opacity) in [("full", 1.0), ("partial", 0.625)] {
+            writeln!(s, "case radial-sample-range-squared-overflow-{ext}-{alpha}
+d2target 6 6
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 7 7 rad 22 {ext} 2.75 3.25 0 0 5.5 3.125 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 {opacity} 1 0 0 1e-27 0 0
+d2read
+end");
+        }
+    }
+    for texels in [512_u16, 1024] {
+        for ext in ["clamp", "wrap", "mirror"] {
+            let span = texels.saturating_sub(u16::from(ext == "clamp"));
+            let distance = binary_magnitude(23) / f32::from(span);
+            for (focus, cx, cy, ox, oy, rx, ry) in [
+                ("inside", 2.5 - distance, 2.5, 0.25, 0.0, 1, span),
+                ("outside", 2.5, 2.5 + 3.0 * distance, 0.0, 1.125, span, 1),
+            ] {
+                for (alpha, opacity) in [("full", 1.0), ("partial", 0.625)] {
+                    writeln!(s, "case radial-sample-range-focal-{focus}-{texels}-{ext}-{alpha}
+d2target 5 5
+d2clear 0 0 0 0
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 {ext} {cx} {cy} {ox} {oy} {rx} {ry} {range_stops} {opacity} {identity}
+d2read
+end");
+                }
+            }
+        }
+    }
     // The four samples 1.5 pixels away on each axis straddle a texel center
     // when either component of the brush center moves eight f32 steps.
     let center = 3.0_f32;
