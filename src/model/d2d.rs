@@ -3685,14 +3685,49 @@ impl D2d {
                     // (MEASURED, D2D.STROKE.LINE: a line with flat caps is the rectangle of its
                     // length and the width about it)
                     hit(clause::D2D_STROKE_LINE);
-                    let (dx, dy) = (v[2] - v[0], v[3] - v[1]);
-                    let l = (dx * dx + dy * dy).sqrt();
-                    if l == 0.0 {
-                        vec![]
-                    } else {
-                        let (nx, ny) = (-dy / l * h, dx / l * h);
-                        vec![Figure { pts: vec![(v[0] + nx, v[1] + ny), (v[2] + nx, v[3] + ny), (v[2] - nx, v[3] - ny), (v[0] - nx, v[1] - ny)], closed: true, hollow: false }]
+                    let world = tg.device_matrix();
+                    if v.into_iter().chain(world).any(|value| !value.is_finite()) {
+                        return Ok(());
                     }
+                    let (dx, dy) = (v[2] - v[0], v[3] - v[1]);
+                    let length = (dx * dx + dy * dy).sqrt();
+                    if length == 0.0 || !length.is_finite() {
+                        return Ok(());
+                    }
+                    let [xx, xy, yx, yy, _, _] = world;
+                    if tg.st.aa == Antialias::Aliased && (dx == 0.0 || dy == 0.0)
+                        && ((xy == 0.0 && yx == 0.0) || (xx == 0.0 && yy == 0.0))
+                    {
+                        // Build the end cap from the transformed unit tangent and length.
+                        // Adding the tangent back can move an exact grid tie by one ULP.
+                        let inverse = 1.0 / length;
+                        let (ux, uy) = (dx * inverse, dy * inverse);
+                        let (x0, y0) = apply(&world, v[0], v[1]);
+                        let x1 = x0 + (ux * xx + uy * yx) * length;
+                        let y1 = y0 + (ux * xy + uy * yy) * length;
+                        let (nx, ny) = (-uy * h, ux * h);
+                        let (sx, sy) = (nx * xx + ny * yx, nx * xy + ny * yy);
+                        let device = [
+                            (x0 + sx, y0 + sy), (x1 + sx, y1 + sy),
+                            (x1 - sx, y1 - sy), (x0 - sx, y0 - sy),
+                        ];
+                        if device.iter().all(|(x, y)| x.abs() <= FIXED_SCAN_LIMIT && y.abs() <= FIXED_SCAN_LIMIT) {
+                            // The aliased axis-aligned stroke snaps device edges to 1/256
+                            // pixel before testing pixel centers (D2D.STROKE.LINE).
+                            let snap = |v| Frame::Aliased.snap((f64::from(v) * 256.0).round_ties_even() / 256.0);
+                            let polygon = device.into_iter().map(|(x, y)| (snap(x), snap(y))).collect();
+                            let before = tg.px.clone();
+                            fill_fixed(tg, true, &[polygon], Frame::Aliased, false, &Paint::Solid(premultiply(c)), Blend::Shader);
+                            tg.keep_clipped(&before);
+                            return Ok(());
+                        }
+                    }
+                    let (nx, ny) = (-dy / length * h, dx / length * h);
+                    let corners = vec![
+                        (v[0] + nx, v[1] + ny), (v[2] + nx, v[3] + ny),
+                        (v[2] - nx, v[3] - ny), (v[0] - nx, v[1] - ny),
+                    ];
+                    vec![Figure { pts: corners, closed: true, hollow: false }]
                 } else {
                     // (MEASURED, D2D.STROKE.RECT: a rectangle's stroke with miter joins is the
                     // rectangle grown by half the width less the one shrunk by it, when that is

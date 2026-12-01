@@ -1186,6 +1186,88 @@ end");
     }
 }
 
+fn draw_line_boundaries(s: &mut String) {
+    let draw = |s: &mut String, name: &str, aa: &str, state: &str, line: Option<&str>| {
+        writeln!(s, "case draw-line-{name}
+d2target 10 9
+d2aa {aa}
+d2clear 17 38 52 255
+d2tags 137 243");
+        if let Some(line) = line {
+            writeln!(s, "{state}d2line {line} 255 100 0 150");
+        }
+        writeln!(s, "d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end");
+    };
+    for aa in ["aliased", "per"] {
+        draw(s, &format!("number-control-{aa}"), aa, "", None);
+        for (name, value) in [("nan", NAN), ("infinity", INF), ("negative-infinity", NINF)] {
+            let parameters = ["0.25", "1.25", "6.25", "4.25", "1.25"];
+            for field in 0..parameters.len() {
+                let line = parameters.iter().enumerate().map(|(index, &part)| {
+                    if index == field { value } else { part }
+                }).collect::<Vec<_>>().join(" ");
+                draw(s, &format!("number-parameter-{field}-{name}-{aa}"), aa, "", Some(&line));
+            }
+            let identity = ["1", "0", "0", "1", "0", "0"];
+            for field in 0..identity.len() {
+                let matrix = identity.iter().enumerate().map(|(index, &part)| {
+                    if index == field { value } else { part }
+                }).collect::<Vec<_>>().join(" ");
+                let state = format!("d2xform {matrix}\n");
+                draw(s, &format!("number-transform-{field}-{name}-{aa}"), aa, &state, Some("0.25 1.25 6.25 4.25 1.25"));
+            }
+        }
+        for (name, dx, dy) in [("dpi-x", INF, "96"), ("dpi-y", "96", INF)] {
+            let state = format!("d2dpi {dx} {dy}\n");
+            draw(s, &format!("number-{name}-{aa}"), aa, &state, Some("0.25 1.25 6.25 4.25 1.25"));
+        }
+        for (name, state, line) in [
+            ("zero-length", "", "3.5 3.5 3.5 3.5 1.5"),
+            ("squared-length-underflow", "d2xform 1.2089258e24 0 0 1.2089258e24 0 0\n", "0 1e-24 5e-24 1e-24 1e-24"),
+            ("squared-length-overflow", "d2xform 1.0842022e-19 0 0 1.0842022e-19 0 0\n", "0 1.5e19 5e19 1.5e19 1e19"),
+            ("coordinate-difference-overflow", "", "-3.4e38 2 3.4e38 4 1.5"),
+        ] {
+            draw(s, &format!("number-{name}-{aa}"), aa, state, Some(line));
+        }
+    }
+
+    for (state_name, state, cap_x, cap_y) in [
+        ("identity", "", 3.5, 3.5),
+        ("reflection", "d2xform -1 0 0 1 8 0\n", 4.5, 3.5),
+        ("quarter-turn", "d2xform 0 1 -1 0 8 0\n", 3.5, 4.5),
+        ("dpi", "d2dpi 192 144\nd2xform 0.5 0 0 0.6666667 0.125 0\n", 3.25, 3.5),
+    ] {
+        for (boundary, delta) in [
+            ("below", -3.0 / 1024.0), ("tie-below", -2.0 / 1024.0),
+            ("center", 0.0), ("above", 1.0 / 1024.0),
+            ("tie-above", 2.0 / 1024.0), ("outside", 3.0 / 1024.0),
+        ] {
+            for (orientation, x1, y1, x2, y2) in [
+                ("short-horizontal", cap_x, 2.1875, cap_x + delta, 2.1875),
+                ("long-horizontal", 1.0, 2.1875, cap_x + delta, 2.1875),
+                ("short-vertical", 2.1875, cap_y, 2.1875, cap_y + delta),
+                ("long-vertical", 2.1875, 1.0, 2.1875, cap_y + delta),
+            ] {
+                let line = format!("{x1} {y1} {x2} {y2} 1.5");
+                draw(s, &format!("grid-{state_name}-{boundary}-{orientation}"), "aliased", state, Some(&line));
+            }
+            let y = cap_y + 0.5 + delta;
+            let x = cap_x + 0.5 + delta;
+            for (orientation, line) in [
+                ("side-horizontal", format!("1 {y} 6 {y} 1")),
+                ("side-vertical", format!("{x} 6 {x} 1 -1")),
+            ] {
+                draw(s, &format!("grid-{state_name}-{boundary}-{orientation}"), "aliased", state, Some(&line));
+            }
+        }
+    }
+}
+
 /// Focused native measurements for render-target and geometry boundary contracts.
 pub fn d2dlimits() -> String {
     let mut s = String::from("# kikizake suite d2dlimits: Direct2D render-target boundary cases.\n");
@@ -1286,6 +1368,7 @@ end");
     bitmap_weight_rounding(&mut s);
     bitmap_default_destination(&mut s);
     target_dpi_drawing(&mut s);
+    draw_line_boundaries(&mut s);
     let arch = "m 1 6 c 2 0 6 0 7 6 7 7 1 7 z";
     let hollow_arch = "h 1 6 c 2 0 6 0 7 6 7 7 1 7 z";
     let mixed = "m 1 6 c 2 0 6 0 7 6 7 7 1 7 z h 0 1 c 2 2 4 3 8 1 8 7 0 7 z m 2 6 6 6 6 7 z";
