@@ -7152,6 +7152,468 @@ d2clear 17 55 97 201
 d2grad -4 -4 5 5 rad 22 mirror 664614000000000000000000000000000000 332307000000000000000000000000000000 0 0 664614000000000000000000000000000000 664614000000000000000000000000000000 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233 0.625 1 0 0 1 0 0
 d2read
 end
+case radial-invalid-focus-add-x-zero-clamp-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 0x7f000000 2.5 0x7f000000 0.625 0x00000000 4 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 0x01800000 0 0 1 0 0
+d2read
+end
+case radial-invalid-focus-add-y-zero-clamp-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 2.5 0x7f000000 0.625 0x7f000000 4 0x00000000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 0x01800000 0 0
+d2read
+end
+case radial-invalid-focus-add-x-finite-clamp-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 0x7f000000 2.5 0x7efffffe 0.625 0xfe000000 4 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 0x01800000 0 0 1 0 0
+d2read
+end
+case radial-invalid-focus-add-y-finite-clamp-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 2.5 0x7f000000 0.625 0x7efffffe 4 0xfe000000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 0x01800000 0 0
+d2read
+end
+case radial-invalid-focus-add-x-tie-clamp-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 0x7f000000 2.5 0x7effffff 0.625 0xfe000000 4 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 0x01800000 0 0 1 0 0
+d2read
+end
+case radial-invalid-focus-add-y-tie-clamp-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 2.5 0x7f000000 0.625 0x7effffff 4 0xfe000000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 0x01800000 0 0
+d2read
+end
+case radial-invalid-focus-add-x-overflow-clamp-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 0x7f000000 2.5 0x7f000000 0.625 0xfe000000 4 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 0x01800000 0 0 1 0 0
+d2read
+end
+case radial-invalid-focus-add-y-overflow-clamp-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 2.5 0x7f000000 0.625 0x7f000000 4 0xfe000000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 0x01800000 0 0
+d2read
+end
+case radial-invalid-focus-products-zero-clamp-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 0 0 9223372000000000000 -9223372000000000000 0 3.125 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 147573950000000000000 184467440000000000000 -184467440000000000000 147573950000000000000 0 0
+d2read
+end
+case radial-invalid-focus-products-opposite-clamp-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 0 0 9223372000000000000 -9223372000000000000 5.5 3.125 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 147573950000000000000 184467440000000000000 -184467440000000000000 147573950000000000000 0 0
+d2read
+end
+case radial-invalid-focus-products-infinity-clamp-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 0 0 18446744000000000000 0 5.5 3.125 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 147573950000000000000 184467440000000000000 -184467440000000000000 147573950000000000000 0 0
+d2read
+end
+case radial-invalid-focus-add-x-zero-clamp-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 0x7f000000 2.5 0x7f000000 0.625 0x00000000 4 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 0x01800000 0 0 1 0 0
+d2read
+end
+case radial-invalid-focus-add-y-zero-clamp-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 2.5 0x7f000000 0.625 0x7f000000 4 0x00000000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 1 0 0 0x01800000 0 0
+d2read
+end
+case radial-invalid-focus-add-x-finite-clamp-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 0x7f000000 2.5 0x7efffffe 0.625 0xfe000000 4 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 0x01800000 0 0 1 0 0
+d2read
+end
+case radial-invalid-focus-add-y-finite-clamp-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 2.5 0x7f000000 0.625 0x7efffffe 4 0xfe000000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 1 0 0 0x01800000 0 0
+d2read
+end
+case radial-invalid-focus-add-x-tie-clamp-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 0x7f000000 2.5 0x7effffff 0.625 0xfe000000 4 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 0x01800000 0 0 1 0 0
+d2read
+end
+case radial-invalid-focus-add-y-tie-clamp-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 2.5 0x7f000000 0.625 0x7effffff 4 0xfe000000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 1 0 0 0x01800000 0 0
+d2read
+end
+case radial-invalid-focus-add-x-overflow-clamp-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 0x7f000000 2.5 0x7f000000 0.625 0xfe000000 4 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 0x01800000 0 0 1 0 0
+d2read
+end
+case radial-invalid-focus-add-y-overflow-clamp-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 2.5 0x7f000000 0.625 0x7f000000 4 0xfe000000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 1 0 0 0x01800000 0 0
+d2read
+end
+case radial-invalid-focus-products-zero-clamp-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 0 0 9223372000000000000 -9223372000000000000 0 3.125 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 147573950000000000000 184467440000000000000 -184467440000000000000 147573950000000000000 0 0
+d2read
+end
+case radial-invalid-focus-products-opposite-clamp-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 0 0 9223372000000000000 -9223372000000000000 5.5 3.125 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 147573950000000000000 184467440000000000000 -184467440000000000000 147573950000000000000 0 0
+d2read
+end
+case radial-invalid-focus-products-infinity-clamp-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 0 0 18446744000000000000 0 5.5 3.125 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 147573950000000000000 184467440000000000000 -184467440000000000000 147573950000000000000 0 0
+d2read
+end
+case radial-invalid-focus-add-x-zero-wrap-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 0x7f000000 2.5 0x7f000000 0.625 0x00000000 4 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 0x01800000 0 0 1 0 0
+d2read
+end
+case radial-invalid-focus-add-y-zero-wrap-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 2.5 0x7f000000 0.625 0x7f000000 4 0x00000000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 0x01800000 0 0
+d2read
+end
+case radial-invalid-focus-add-x-finite-wrap-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 0x7f000000 2.5 0x7efffffe 0.625 0xfe000000 4 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 0x01800000 0 0 1 0 0
+d2read
+end
+case radial-invalid-focus-add-y-finite-wrap-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 2.5 0x7f000000 0.625 0x7efffffe 4 0xfe000000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 0x01800000 0 0
+d2read
+end
+case radial-invalid-focus-add-x-tie-wrap-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 0x7f000000 2.5 0x7effffff 0.625 0xfe000000 4 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 0x01800000 0 0 1 0 0
+d2read
+end
+case radial-invalid-focus-add-y-tie-wrap-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 2.5 0x7f000000 0.625 0x7effffff 4 0xfe000000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 0x01800000 0 0
+d2read
+end
+case radial-invalid-focus-add-x-overflow-wrap-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 0x7f000000 2.5 0x7f000000 0.625 0xfe000000 4 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 0x01800000 0 0 1 0 0
+d2read
+end
+case radial-invalid-focus-add-y-overflow-wrap-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 2.5 0x7f000000 0.625 0x7f000000 4 0xfe000000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 0x01800000 0 0
+d2read
+end
+case radial-invalid-focus-products-zero-wrap-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 0 0 9223372000000000000 -9223372000000000000 0 3.125 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 147573950000000000000 184467440000000000000 -184467440000000000000 147573950000000000000 0 0
+d2read
+end
+case radial-invalid-focus-products-opposite-wrap-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 0 0 9223372000000000000 -9223372000000000000 5.5 3.125 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 147573950000000000000 184467440000000000000 -184467440000000000000 147573950000000000000 0 0
+d2read
+end
+case radial-invalid-focus-products-infinity-wrap-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 0 0 18446744000000000000 0 5.5 3.125 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 147573950000000000000 184467440000000000000 -184467440000000000000 147573950000000000000 0 0
+d2read
+end
+case radial-invalid-focus-add-x-zero-wrap-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 0x7f000000 2.5 0x7f000000 0.625 0x00000000 4 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 0x01800000 0 0 1 0 0
+d2read
+end
+case radial-invalid-focus-add-y-zero-wrap-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 2.5 0x7f000000 0.625 0x7f000000 4 0x00000000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 1 0 0 0x01800000 0 0
+d2read
+end
+case radial-invalid-focus-add-x-finite-wrap-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 0x7f000000 2.5 0x7efffffe 0.625 0xfe000000 4 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 0x01800000 0 0 1 0 0
+d2read
+end
+case radial-invalid-focus-add-y-finite-wrap-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 2.5 0x7f000000 0.625 0x7efffffe 4 0xfe000000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 1 0 0 0x01800000 0 0
+d2read
+end
+case radial-invalid-focus-add-x-tie-wrap-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 0x7f000000 2.5 0x7effffff 0.625 0xfe000000 4 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 0x01800000 0 0 1 0 0
+d2read
+end
+case radial-invalid-focus-add-y-tie-wrap-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 2.5 0x7f000000 0.625 0x7effffff 4 0xfe000000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 1 0 0 0x01800000 0 0
+d2read
+end
+case radial-invalid-focus-add-x-overflow-wrap-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 0x7f000000 2.5 0x7f000000 0.625 0xfe000000 4 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 0x01800000 0 0 1 0 0
+d2read
+end
+case radial-invalid-focus-add-y-overflow-wrap-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 2.5 0x7f000000 0.625 0x7f000000 4 0xfe000000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 1 0 0 0x01800000 0 0
+d2read
+end
+case radial-invalid-focus-products-zero-wrap-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 0 0 9223372000000000000 -9223372000000000000 0 3.125 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 147573950000000000000 184467440000000000000 -184467440000000000000 147573950000000000000 0 0
+d2read
+end
+case radial-invalid-focus-products-opposite-wrap-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 0 0 9223372000000000000 -9223372000000000000 5.5 3.125 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 147573950000000000000 184467440000000000000 -184467440000000000000 147573950000000000000 0 0
+d2read
+end
+case radial-invalid-focus-products-infinity-wrap-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 0 0 18446744000000000000 0 5.5 3.125 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 147573950000000000000 184467440000000000000 -184467440000000000000 147573950000000000000 0 0
+d2read
+end
+case radial-invalid-focus-add-x-zero-mirror-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 0x7f000000 2.5 0x7f000000 0.625 0x00000000 4 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 0x01800000 0 0 1 0 0
+d2read
+end
+case radial-invalid-focus-add-y-zero-mirror-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 2.5 0x7f000000 0.625 0x7f000000 4 0x00000000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 0x01800000 0 0
+d2read
+end
+case radial-invalid-focus-add-x-finite-mirror-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 0x7f000000 2.5 0x7efffffe 0.625 0xfe000000 4 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 0x01800000 0 0 1 0 0
+d2read
+end
+case radial-invalid-focus-add-y-finite-mirror-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 2.5 0x7f000000 0.625 0x7efffffe 4 0xfe000000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 0x01800000 0 0
+d2read
+end
+case radial-invalid-focus-add-x-tie-mirror-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 0x7f000000 2.5 0x7effffff 0.625 0xfe000000 4 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 0x01800000 0 0 1 0 0
+d2read
+end
+case radial-invalid-focus-add-y-tie-mirror-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 2.5 0x7f000000 0.625 0x7effffff 4 0xfe000000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 0x01800000 0 0
+d2read
+end
+case radial-invalid-focus-add-x-overflow-mirror-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 0x7f000000 2.5 0x7f000000 0.625 0xfe000000 4 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 0x01800000 0 0 1 0 0
+d2read
+end
+case radial-invalid-focus-add-y-overflow-mirror-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 2.5 0x7f000000 0.625 0x7f000000 4 0xfe000000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 0x01800000 0 0
+d2read
+end
+case radial-invalid-focus-products-zero-mirror-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 0 0 9223372000000000000 -9223372000000000000 0 3.125 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 147573950000000000000 184467440000000000000 -184467440000000000000 147573950000000000000 0 0
+d2read
+end
+case radial-invalid-focus-products-opposite-mirror-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 0 0 9223372000000000000 -9223372000000000000 5.5 3.125 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 147573950000000000000 184467440000000000000 -184467440000000000000 147573950000000000000 0 0
+d2read
+end
+case radial-invalid-focus-products-infinity-mirror-full
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 0 0 18446744000000000000 0 5.5 3.125 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 147573950000000000000 184467440000000000000 -184467440000000000000 147573950000000000000 0 0
+d2read
+end
+case radial-invalid-focus-add-x-zero-mirror-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 0x7f000000 2.5 0x7f000000 0.625 0x00000000 4 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 0x01800000 0 0 1 0 0
+d2read
+end
+case radial-invalid-focus-add-y-zero-mirror-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 2.5 0x7f000000 0.625 0x7f000000 4 0x00000000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 1 0 0 0x01800000 0 0
+d2read
+end
+case radial-invalid-focus-add-x-finite-mirror-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 0x7f000000 2.5 0x7efffffe 0.625 0xfe000000 4 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 0x01800000 0 0 1 0 0
+d2read
+end
+case radial-invalid-focus-add-y-finite-mirror-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 2.5 0x7f000000 0.625 0x7efffffe 4 0xfe000000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 1 0 0 0x01800000 0 0
+d2read
+end
+case radial-invalid-focus-add-x-tie-mirror-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 0x7f000000 2.5 0x7effffff 0.625 0xfe000000 4 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 0x01800000 0 0 1 0 0
+d2read
+end
+case radial-invalid-focus-add-y-tie-mirror-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 2.5 0x7f000000 0.625 0x7effffff 4 0xfe000000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 1 0 0 0x01800000 0 0
+d2read
+end
+case radial-invalid-focus-add-x-overflow-mirror-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 0x7f000000 2.5 0x7f000000 0.625 0xfe000000 4 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 0x01800000 0 0 1 0 0
+d2read
+end
+case radial-invalid-focus-add-y-overflow-mirror-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 2.5 0x7f000000 0.625 0x7f000000 4 0xfe000000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 1 0 0 0x01800000 0 0
+d2read
+end
+case radial-invalid-focus-products-zero-mirror-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 0 0 9223372000000000000 -9223372000000000000 0 3.125 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 147573950000000000000 184467440000000000000 -184467440000000000000 147573950000000000000 0 0
+d2read
+end
+case radial-invalid-focus-products-opposite-mirror-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 0 0 9223372000000000000 -9223372000000000000 5.5 3.125 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 147573950000000000000 184467440000000000000 -184467440000000000000 147573950000000000000 0 0
+d2read
+end
+case radial-invalid-focus-products-infinity-mirror-partial
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 0 0 18446744000000000000 0 5.5 3.125 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 0.625 147573950000000000000 184467440000000000000 -184467440000000000000 147573950000000000000 0 0
+d2read
+end
 case radial-inverse-reciprocal-4-clamp-x-radius-zero
 d2target 5 5
 d2clear 3 7 23 47

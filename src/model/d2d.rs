@@ -1849,9 +1849,9 @@ impl Ramp {
         let py = map(c.0, c.1 + ry);
         let focus = (c.0 + o.0, c.1 + o.1);
         let po = map(focus.0, focus.1);
-        // Overflow in the center or either axis invalidates the ellipse mapping.
-        // The focus still goes through the sampler when the ellipse is finite.
-        if [c0, px, py].into_iter().any(|(x, y)| !x.is_finite() || !y.is_finite()) {
+        // A nonfinite ellipse or a NaN in the mapped focus collapses the ramp.
+        // An infinite focus can enter the sampler when the ellipse is finite.
+        if [c0, px, py].into_iter().any(|(x, y)| !x.is_finite() || !y.is_finite()) || po.0.is_nan() || po.1.is_nan() {
             return Some(Self::one_texel(stops, gamma, ext, true));
         }
         let dist = |a: P, b: P| { let (dx, dy) = (a.0 - b.0, a.1 - b.1); (dx * dx + dy * dy).sqrt() };

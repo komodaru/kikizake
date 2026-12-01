@@ -6122,6 +6122,46 @@ end");
             }
         }
     }
+    let focus_stops = "3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245";
+    let far = binary_magnitude(127).to_bits();
+    let narrow = (-binary_magnitude(125)).to_bits();
+    let downscale = binary_magnitude(-124).to_bits();
+    for ext in ["clamp", "wrap", "mirror"] {
+        for (alpha, opacity) in [("full", 1.0), ("partial", 0.625)] {
+            for (phase, steps, radius) in [("zero", 0, 0), ("finite", 2, narrow), ("tie", 1, narrow), ("overflow", 0, narrow)] {
+                let offset = far.saturating_sub(steps);
+                let horizontal = format!("{far:#010x} 2.5 {offset:#010x} 0.625 {radius:#010x} 4");
+                let vertical = format!("2.5 {far:#010x} 0.625 {offset:#010x} 4 {radius:#010x}");
+                let x_brush = format!("{downscale:#010x} 0 0 1 0 0");
+                let y_brush = format!("1 0 0 {downscale:#010x} 0 0");
+                for (axis, coordinates, brush) in [("x", horizontal, x_brush), ("y", vertical, y_brush)] {
+                    writeln!(s, "case radial-invalid-focus-add-{axis}-{phase}-{ext}-{alpha}
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 {ext} {coordinates} {focus_stops} {opacity} {brush}
+d2read
+end");
+                }
+            }
+            let scale = binary_magnitude(67);
+            let skew = 1.25 * scale;
+            let focus = binary_magnitude(63);
+            for (phase, ox, oy, rx) in [
+                ("zero", focus, -focus, 0.0),
+                ("opposite", focus, -focus, 5.5),
+                ("infinity", binary_magnitude(64), 0.0, 5.5),
+            ] {
+                writeln!(s, "case radial-invalid-focus-products-{phase}-{ext}-{alpha}
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 {ext} 0 0 {ox} {oy} {rx} 3.125 {focus_stops} {opacity} {scale} {skew} -{skew} {scale} 0 0
+d2read
+end");
+            }
+        }
+    }
     for texels in [4_u16, 32, 1024] {
         for ext in ["clamp", "wrap", "mirror"] {
             let span = texels.saturating_sub(u16::from(ext == "clamp"));
