@@ -3840,6 +3840,26 @@ d2fillg 1 255 255 255 255
 d2read
 end");
     }
+    // Cover both diagonal slopes, geometry and target transforms, and a narrow
+    // viewport using shapes whose coverage depends on the wide strip cut.
+    for (name, target, shape, transform, id) in [
+        ("rising-target-ellipse", "31 31", "d2ell 0 4.359375 -3.890625 1.046514892578125e19 1.546875", "d2xform -2 -2 0 0.5 16.015625 0.203125", 0),
+        ("falling-attached-ellipse", "16 16", "d2ell 0 1.8125 -0.625 1.156982421875e20 2.015625", "d2xf 1 0 -2 2 0 -1.25 10.015625 -10.171875", 1),
+        ("falling-narrow-rounded", "2 3", "d2rrect 0 -1.511376953125e19 -1.640625 1.511376953125e19 2.265625 1.511376953125e19 1.953125", "d2xf 1 0 1 -1 0 -2 7.421875 -9.578125", 1),
+        ("falling-y-major-ellipse", "9 7", "d2ell 0 -1.65625 0.96875 1.375 1048576000", "d2xf 1 0 -2 0 1 -1 -5.625 1.3125", 1),
+    ] {
+        for aa in ["aliased", "per"] {
+            writeln!(s, "case curve-diagonal-strip-{name}-{aa}
+d2target {target}
+d2aa {aa}
+d2clear 51 125 199 145
+{shape}
+{transform}
+d2fillg {id} 231 107 19 177
+d2read
+end");
+        }
+    }
     // The distant diagonal edges have intercepts between sample boundaries.
     for (name, aa, target, clear, figure, transform, fill) in [
         ("falling-ellipse", "aliased", "17 11", "19 55 87 201", "d2ell 0 -0.2 -1.5 5e18 0.3125", "d2xform -1 1 0 1 8.5 -2.0", "0 255 255 255 255"),
