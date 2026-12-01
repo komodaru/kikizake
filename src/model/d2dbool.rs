@@ -557,7 +557,8 @@ enum HollowProjection {
 }
 
 /// Restore consecutive pieces of the same input cubic as one segment until
-/// the hollow contour reverses parameter direction or leaves that cubic.
+/// the hollow contour reverses parameter direction, leaves that cubic, or
+/// reaches a span shared by two coincident cubics.
 fn hollow_path_run(first: HollowEnd, edges: &[HollowEdge], joins: &[[Option<HollowEnd>; 2]],
                    curves: &[[[f64; 2]; 4]], out: impl Fn((f64, f64)) -> (f32, f32)) -> Res<((f32, f32), Vec<Seg>)> {
     let mut at = first;
@@ -574,7 +575,7 @@ fn hollow_path_run(first: HollowEnd, edges: &[HollowEdge], joins: &[[Option<Holl
         let part = edge.part.map(|(part, forward)| (part, at.tail == forward));
         let previous = pending.take();
         let joined = match (previous, part) {
-            (Some((a, reverse, _)), Some((b, next_reverse))) if reverse == next_reverse =>
+            (Some((a, reverse, _)), Some((b, next_reverse))) if !edge.shared_curve && reverse == next_reverse =>
                 a.then(b, reverse).map(|joined| (joined, reverse)),
             _ => None,
         };
@@ -584,10 +585,10 @@ fn hollow_path_run(first: HollowEnd, edges: &[HollowEdge], joins: &[[Option<Holl
             if let Some((part, reverse, end)) = previous {
                 segs.push(cubic(part, reverse, end)?);
             }
-            if let Some((part, reverse)) = part {
-                pending = Some((part, reverse, point));
-            } else {
-                segs.push(Seg::L(point));
+            match part {
+                Some((part, reverse)) if edge.shared_curve => segs.push(cubic(part, reverse, point)?),
+                Some((part, reverse)) => pending = Some((part, reverse, point)),
+                None => segs.push(Seg::L(point)),
             }
         }
         let Some(next) = joins.get(end.edge).and_then(|pair| pair.get(end.index())).copied().flatten() else { break point };
@@ -1823,7 +1824,8 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                     if shared_curves && shared_projection.is_none() && !centered_ellipse && !centered_path {
                         return Err(bad());
                     }
-                    (part, shared_curves && shared_projection.is_some())
+                    let retraced_cubic = collinear_path && curved == 2 && coincident.len() == 2 && !overlapping_spans;
+                    (part, retraced_cubic || shared_curves && shared_projection.is_some())
                 };
                 have_hollow_head = true;
                 hollow_tails.insert(pc.b);

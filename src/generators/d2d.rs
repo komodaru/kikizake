@@ -5341,6 +5341,34 @@ end");
             }
         }
     }
+    for (axis, ascending, descending) in [
+        ("horizontal", "7 -11 6 -11 11 -11 c 6 -11 7 -11", "3 -11 4 -11 -1 -11 c 4 -11 3 -11"),
+        ("vertical", "5 -9 5 -10 5 -5 c 5 -10 5 -9", "5 -13 5 -12 5 -17 c 5 -12 5 -13"),
+        ("diagonal", "9 -9 7 -10 17 -5 c 7 -10 9 -9", "1 -13 3 -12 -7 -17 c 3 -12 1 -13"),
+        ("reflected", "7 -15 6 -13 11 -23 c 6 -13 7 -15", "3 -7 4 -9 -1 1 c 4 -9 3 -7"),
+    ] {
+        for (direction, path) in [("ascending", ascending), ("descending", descending)] {
+            for (figure, begin) in [("winding", "wind m"), ("hollow", "alt h")] {
+                for tolerance in ["0.125", "2"] {
+                    writeln!(s, "case collinear-cubic-retraced-{axis}-{direction}-{figure}-{tolerance}
+d2path 0 {begin} 5 -11 c {path} 5 -11 z
+d2outline 0 {tolerance}
+end");
+                }
+            }
+        }
+    }
+    for (axis, path) in [
+        ("diagonal", "wind m 15 -6 c 31 2 23 -2 15 -6 c -11 -19 7 -10 -11 -19 c 7 -10 -11 -19 15 -6"),
+        ("vertical", "alt h 5 -13 c 5 -6 5 1 5 -13 c 5 -24 5 -20 5 -24 c 5 -20 5 -24 5 -13"),
+    ] {
+        for tolerance in ["0.125", "0.5", "2"] {
+            writeln!(s, "case collinear-cubic-retraced-after-fold-{axis}-{tolerance}
+d2path 0 {path} z
+d2outline 0 {tolerance}
+end");
+        }
+    }
     s
 }
 
