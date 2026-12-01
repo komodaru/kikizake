@@ -438,6 +438,30 @@ proptest! {
 }
 
 proptest! {
+    /// The null destination has the extent of the source intersected with the bitmap.
+    #[test]
+    fn bitmap_null_destination_matches_clipped_extent(
+        l in -16i32..24, t in -16i32..24, r in -16i32..24, b in -16i32..24,
+        lin in proptest::bool::ANY, aa in proptest::bool::ANY, xf in 0usize..3,
+    ) {
+        let q = |v: i32| v as f32 / 4.0;
+        let mode = if lin { "linear" } else { "nearest" };
+        let aa = if aa { "per" } else { "aliased" };
+        let m = ["1 0 0 1 0 0", "1 0 0 1 1.25 0.75", "0 1 -1 0 7 0"][xf];
+        let clip_extent = |start: i32, end: i32, extent: i32| {
+            let low = start.min(end).max(0);
+            let high = start.max(end).min(extent);
+            q(high.saturating_sub(low).max(0))
+        };
+        let (w, h) = (clip_extent(l, r, 12), clip_extent(t, b, 8));
+        let [l, t, r, b] = [l, t, r, b].map(q);
+        let render = |dest| run(&format!(
+            "d2target 8 8\nd2aa {aa}\nd2xform {m}\nd2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff\nd2drawbmp 0 {dest} 0.75 {mode} {l} {t} {r} {b}\nd2read\n"));
+        prop_assert_eq!(render("null"), render(&format!("0 0 {w} {h}")));
+    }
+}
+
+proptest! {
     /// DrawGeometry of a rectangle's figure (its four corners in either turn, from any corner)
     /// paints what DrawRectangle does, aliased or antialiased, under a transform too, whatever
     /// its sides against the width (strokewide-*)
