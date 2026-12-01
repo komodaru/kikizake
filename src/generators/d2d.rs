@@ -4096,6 +4096,26 @@ end");
 d2bounds 0 {matrix}
 end");
     }
+    for (name, ellipse, transform) in [
+        ("local-infinite-center", "0x7f800000 2 3 4", ""),
+        ("infinite-center-with-identity", "0x7f800000 2 3 4", " 1 0 0 1 0 0"),
+        ("swapped-nan", "1 2 1.25 0.875", " 0 1 1 0 0 0xffffffff"),
+        ("opposite-infinite-scales", "2 2 1 1", " 0x7f800000 0 0 0xff800000 0 0"),
+        ("local-infinite-radius", "0 0 0x7f800000 1", ""),
+        ("local-signed-zeros", "0x80000000 0x80000000 0 0", ""),
+    ] {
+        writeln!(s, "case bounds-ellipse-axis-{name}
+d2ell 0 {ellipse}
+d2bounds 0{transform}
+end");
+    }
+    for (name, world) in [("missing", ""), ("identity", " 1 0 0 1 0 0")] {
+        writeln!(s, "case bounds-attached-nonfinite-{name}
+d2rect 0 -2 -4 0 -1e-40
+d2xf 1 0 1 0 0 1 0 0xffffffff
+d2bounds 1{world}
+end");
+    }
     for (position, bound) in [("below", "0x5a7fffff"), ("on", "0x5a800000"), ("above", "0x5a800001")] {
         writeln!(s, "case layer-wide-curve-bounded-cap-{position}
 d2target 8 8

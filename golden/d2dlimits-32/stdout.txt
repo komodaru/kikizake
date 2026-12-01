@@ -45162,6 +45162,32 @@ bounds 00000000 ffffffff ffffffff ffffffff ffffffff
 case bounds-affine-ellipse-infinite-center
 ell 00000000
 bounds 00000000 ffffffff ffffffff ffffffff ffffffff
+case bounds-ellipse-axis-local-infinite-center
+ell 00000000
+bounds 00000000 7f800000 c0000000 7f800000 40c00000
+case bounds-ellipse-axis-infinite-center-with-identity
+ell 00000000
+bounds 00000000 7f800000 ffffffff 7f800000 ffffffff
+case bounds-ellipse-axis-swapped-nan
+ell 00000000
+bounds 00000000 3f900000 ffffffff 40380000 ffffffff
+case bounds-ellipse-axis-opposite-infinite-scales
+ell 00000000
+bounds 00000000 7f800000 ff800000 7f800000 ff800000
+case bounds-ellipse-axis-local-infinite-radius
+ell 00000000
+bounds 00000000 ffffffff ffffffff ffffffff ffffffff
+case bounds-ellipse-axis-local-signed-zeros
+ell 00000000
+bounds 00000000 80000000 00000000 80000000 00000000
+case bounds-attached-nonfinite-missing
+rect 00000000
+xf 00000000
+bounds 00000000 c0000000 ffffffff 00000000 ffffffff
+case bounds-attached-nonfinite-identity
+rect 00000000
+xf 00000000
+bounds 00000000 ffffffff ffffffff ffffffff ffffffff
 case layer-wide-curve-bounded-cap-below
 target 00000000
 rrect 00000000

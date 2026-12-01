@@ -35483,6 +35483,40 @@ case bounds-affine-ellipse-infinite-center
 d2ell 0 0x7f800000 2 3 4
 d2bounds 0 1 -1 1 1 0 0
 end
+case bounds-ellipse-axis-local-infinite-center
+d2ell 0 0x7f800000 2 3 4
+d2bounds 0
+end
+case bounds-ellipse-axis-infinite-center-with-identity
+d2ell 0 0x7f800000 2 3 4
+d2bounds 0 1 0 0 1 0 0
+end
+case bounds-ellipse-axis-swapped-nan
+d2ell 0 1 2 1.25 0.875
+d2bounds 0 0 1 1 0 0 0xffffffff
+end
+case bounds-ellipse-axis-opposite-infinite-scales
+d2ell 0 2 2 1 1
+d2bounds 0 0x7f800000 0 0 0xff800000 0 0
+end
+case bounds-ellipse-axis-local-infinite-radius
+d2ell 0 0 0 0x7f800000 1
+d2bounds 0
+end
+case bounds-ellipse-axis-local-signed-zeros
+d2ell 0 0x80000000 0x80000000 0 0
+d2bounds 0
+end
+case bounds-attached-nonfinite-missing
+d2rect 0 -2 -4 0 -1e-40
+d2xf 1 0 1 0 0 1 0 0xffffffff
+d2bounds 1
+end
+case bounds-attached-nonfinite-identity
+d2rect 0 -2 -4 0 -1e-40
+d2xf 1 0 1 0 0 1 0 0xffffffff
+d2bounds 1 1 0 0 1 0 0
+end
 case layer-wide-curve-bounded-cap-below
 d2target 8 8
 d2clear 19 55 87 201

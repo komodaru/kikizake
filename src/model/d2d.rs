@@ -958,26 +958,28 @@ pub(crate) fn bounds_all(g: &Geom, m: Option<&M>) -> Res<[f32; 4]> {
             Ok(figure_bounds(curves, |p| p))
         }
         (Geom::Ell([cx, cy, rx, ry]), _) => {
-            let m = m.unwrap_or(&IDENTITY);
-            if [cx, cy, rx, ry].iter().any(|v| v.is_nan()) {
+            if cx.is_nan() || cy.is_nan() || !rx.is_finite() || !ry.is_finite() {
                 hit(clause::D2D_BOUNDS_NAN);
                 return Ok(NAN_BOUNDS);
             }
-            if m[1] != 0.0 || m[2] != 0.0 || [cx, cy, rx, ry].iter().any(|v| !v.is_finite()) {
+            if let Some(m) = m && !axis_preserving(m) {
                 return curve_bounds(g, m);
             }
-            // (MEASURED: a negative radius counts as its size)
             hit(clause::D2D_BOUNDS_ELL);
             let (rx, ry) = (rx.abs(), ry.abs());
-            let (x0, y0) = apply(m, cx - rx, cy - ry);
-            let (x1, y1) = apply(m, cx + rx, cy + ry);
-            Ok([x0.min(x1), y0.min(y1), x0.max(x1), y0.max(y1)])
+            let (l, mut t, mut r, b) = (cx - rx, cy - ry, cx + rx, cy + ry);
+            // A zero-width ellipse retains its left bound's sign. A zero-height
+            // ellipse retains its bottom bound's sign.
+            if r == l { r = l; }
+            if t == b { t = b; }
+            let local = [l, t, r, b];
+            Ok(m.map_or(local, |m| rectangle_bounds(local, m)))
         }
         (Geom::Xf(inner, m0), _) => {
-            // (the inner geometry's bounds through both transforms, the geometry's first; an
-            // ellipse's or rounded rectangle's as D2D.BOUNDS.ELLXF says, xfell-*)
             hit(clause::D2D_XF);
-            bounds_all(inner, Some(&mul(m0, m.unwrap_or(&IDENTITY))))
+            // A missing world transform leaves the stored matrix available as-is.
+            let combined = m.map(|m| mul(m0, m));
+            bounds_all(inner, Some(combined.as_ref().unwrap_or(m0)))
         }
     }
 }
