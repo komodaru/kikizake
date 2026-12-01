@@ -557,7 +557,8 @@ enum HollowProjection {
 }
 
 /// Restore consecutive pieces of the same input cubic as one segment until
-/// the hollow contour reverses parameter direction or leaves that cubic.
+/// the hollow contour reverses parameter direction, leaves that cubic, or
+/// reaches a span shared by two coincident cubics.
 fn hollow_path_run(first: HollowEnd, edges: &[HollowEdge], joins: &[[Option<HollowEnd>; 2]],
                    curves: &[[[f64; 2]; 4]], out: impl Fn((f64, f64)) -> (f32, f32)) -> Res<((f32, f32), Vec<Seg>)> {
     let mut at = first;
@@ -574,7 +575,7 @@ fn hollow_path_run(first: HollowEnd, edges: &[HollowEdge], joins: &[[Option<Holl
         let part = edge.part.map(|(part, forward)| (part, at.tail == forward));
         let previous = pending.take();
         let joined = match (previous, part) {
-            (Some((a, reverse, _)), Some((b, next_reverse))) if reverse == next_reverse =>
+            (Some((a, reverse, _)), Some((b, next_reverse))) if !edge.shared_curve && reverse == next_reverse =>
                 a.then(b, reverse).map(|joined| (joined, reverse)),
             _ => None,
         };
@@ -584,10 +585,10 @@ fn hollow_path_run(first: HollowEnd, edges: &[HollowEdge], joins: &[[Option<Holl
             if let Some((part, reverse, end)) = previous {
                 segs.push(cubic(part, reverse, end)?);
             }
-            if let Some((part, reverse)) = part {
-                pending = Some((part, reverse, point));
-            } else {
-                segs.push(Seg::L(point));
+            match part {
+                Some((part, reverse)) if edge.shared_curve => segs.push(cubic(part, reverse, point)?),
+                Some((part, reverse)) => pending = Some((part, reverse, point)),
+                None => segs.push(Seg::L(point)),
             }
         }
         let Some(next) = joins.get(end.edge).and_then(|pair| pair.get(end.index())).copied().flatten() else { break point };
@@ -1057,12 +1058,13 @@ fn mixes_collapsed_axes(mut geometry: &Geom) -> bool {
     false
 }
 
-fn lines_are_collinear(lines: &[Line]) -> bool {
+fn spans_are_collinear(lines: &[Line], curves: &[[[f64; 2]; 4]]) -> bool {
     let Some(anchor) = lines.iter().find(|line| line.s != line.e) else { return false };
     let direction = anchor.d();
     let on_axis = |(x, y): Pt| x.checked_sub(anchor.s.0).zip(y.checked_sub(anchor.s.1))
         .is_some_and(|offset| cross(direction, offset) == 0);
     lines.iter().all(|line| on_axis(line.s) && on_axis(line.e))
+        && curves.iter().flatten().all(|&[x, y]| workspace_point((x, y)).is_ok_and(on_axis))
 }
 
 // A through-going source span keeps an overlap on the line sink. At the
@@ -1330,6 +1332,8 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
         }
     }
     let shared_projection = shared_projection(gs, &lines);
+    let collinear_path = emit_hollow && op == Op::Outline && bezier_paths && !centered_path
+        && spans_are_collinear(&lines, &curves);
     // (D2D.AREA.SHIFT: the points' common power of two taken out, every product and quotient
     // the same scaled by it, the answers scaled back exactly)
     let k = lines.iter().flat_map(|l| [l.s.0, l.s.1, l.e.0, l.e.1]).filter(|v| *v != 0).map(I::trailing_zeros).min().unwrap_or(0);
@@ -1364,7 +1368,7 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
         vs.dedup();
     }
     let centered_cuts = emit_hollow && centered_ellipse && on.iter().any(|vertices| vertices.len() > 2);
-    let collinear_cuts = centered_cuts && lines_are_collinear(&lines);
+    let collinear_cuts = centered_cuts && spans_are_collinear(&lines, &[]);
     if split_ellipse && (!centered_cuts || collinear_cuts) {
         return Err(bad());
     }
@@ -1727,6 +1731,7 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                 } else {
                     let mut curved = 0usize;
                     let mut original_span = None;
+                    let mut overlapping_spans = false;
                     let mut shape: Option<([[u32; 2]; 2], Part, bool)> = None;
                     let mut straight_from_same_input = false;
                     let tag = lines.get(pc.line).ok_or_else(bad)?.tag;
@@ -1746,7 +1751,8 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                             let span = (line.s, line.e);
                             // Clipping the same span leaves a line. Overlapping
                             // spans with different original ends need a tie rule.
-                            if !centered_path && original_span.is_some_and(|other| other != span) {
+                            overlapping_spans |= original_span.is_some_and(|other| other != span);
+                            if !centered_path && !collinear_path && overlapping_spans {
                                 return Err(bad());
                             }
                             original_span = Some(span);
@@ -1793,7 +1799,10 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                     let mut part = parts.get(pc.line).copied().flatten().filter(|_| {
                         !straight_from_same_input && on.get(pc.line).is_some_and(|line| line.len() == 2)
                     });
-                    if centered_path && !have_hollow_tail && (gs.len() == 1 || duplicate_path) {
+                    if collinear_path && overlapping_spans && coincident.len() > 2 && shape.is_some() {
+                        return Err(bad());
+                    }
+                    if collinear_path || centered_path && !have_hollow_tail && (gs.len() == 1 || duplicate_path) {
                         let mut starts = coincident.iter().filter_map(|&edge| {
                             let line = pieces.get(edge)?.line;
                             (lines.get(line)?.tag == 0).then_some(line)
@@ -1802,8 +1811,11 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                             let same_start = lines.get(a).zip(lines.get(b)).is_some_and(|(first, later)| first.s == later.s);
                             let cubic = |i| parts.get(i).is_some_and(Option::is_some);
                             let intact = |i| on.get(i).is_some_and(|vertices: &Vec<Q>| vertices.len() == 2);
-                            if same_start && cubic(a) && cubic(b) && intact(a) != intact(b) {
-                                // A new hollow run takes the later head of the two spans.
+                            if (same_start || collinear_path) && cubic(a) && cubic(b) && intact(a) != intact(b) {
+                                if same_start && have_hollow_tail {
+                                    // At an interior join, the incoming spans can affect which head survives.
+                                    return Err(bad());
+                                }
                                 part = cut_outline_part([a, b], &lines, &parts, &on, false)?;
                             }
                         }
@@ -1812,7 +1824,8 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                     if shared_curves && shared_projection.is_none() && !centered_ellipse && !centered_path {
                         return Err(bad());
                     }
-                    (part, shared_curves && shared_projection.is_some())
+                    let retraced_cubic = collinear_path && curved == 2 && coincident.len() == 2 && !overlapping_spans;
+                    (part, retraced_cubic || shared_curves && shared_projection.is_some())
                 };
                 have_hollow_head = true;
                 hollow_tails.insert(pc.b);
