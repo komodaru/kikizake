@@ -2796,6 +2796,390 @@ d2xform 0 1 1 0 0 0
 d2fillg 0 191 71 39 255
 d2read
 end
+case fill-wide-contour-y-guard-far-bottom-alt-aliased-original
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2path 0 alt m 7.301680610427519e32 524287.03125 7.301680610427519e32 393215.28125 524281.21875 393215.28125 524281.25 524286.28125 z m 1 1 5 1 5 5 1 5 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-contour-y-guard-far-bottom-alt-aliased-clipped
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2path 0 alt m 7.301680610427519e32 524287 7.301680610427519e32 393215.28125 524281.21875 393215.28125 524281.25 524286.28125 6.997443692660219e32 524287 z m 1 1 5 1 5 5 1 5 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-contour-y-guard-far-bottom-wind-aliased-original
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2path 0 wind m 7.301680610427519e32 524287.03125 7.301680610427519e32 393215.28125 524281.21875 393215.28125 524281.25 524286.28125 z m 1 1 5 1 5 5 1 5 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-contour-y-guard-far-bottom-wind-aliased-clipped
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2path 0 wind m 7.301680610427519e32 524287 7.301680610427519e32 393215.28125 524281.21875 393215.28125 524281.25 524286.28125 6.997443692660219e32 524287 z m 1 1 5 1 5 5 1 5 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-contour-y-guard-far-bottom-alt-per-original
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2path 0 alt m 7.301680610427519e32 524287.03125 7.301680610427519e32 393215.28125 524281.21875 393215.28125 524281.25 524286.28125 z m 1 1 5 1 5 5 1 5 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-contour-y-guard-far-bottom-alt-per-clipped
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2path 0 alt m 7.301680610427519e32 524287 7.301680610427519e32 393215.28125 524281.21875 393215.28125 524281.25 524286.28125 6.997443692660219e32 524287 z m 1 1 5 1 5 5 1 5 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-contour-y-guard-far-bottom-wind-per-original
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2path 0 wind m 7.301680610427519e32 524287.03125 7.301680610427519e32 393215.28125 524281.21875 393215.28125 524281.25 524286.28125 z m 1 1 5 1 5 5 1 5 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-contour-y-guard-far-bottom-wind-per-clipped
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2path 0 wind m 7.301680610427519e32 524287 7.301680610427519e32 393215.28125 524281.21875 393215.28125 524281.25 524286.28125 6.997443692660219e32 524287 z m 1 1 5 1 5 5 1 5 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-contour-y-guard-near-bottom-right-alt-aliased-original
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2path 0 alt m 9.735575952565916e32 524286.9375 -1.90625 583531.375 -1.96875 246414.859375 8.080528265006342e32 230686.25 z m 1 1 5 1 5 5 1 5 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-contour-y-guard-near-bottom-right-alt-aliased-clipped
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2path 0 alt m 9.735565894303096e32 524287 -1.9172337055206299 524287 -1.96875 246414.859375 8.080528265006342e32 230686.25 9.735575952565916e32 524286.9375 z m 1 1 5 1 5 5 1 5 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-contour-y-guard-near-bottom-right-wind-aliased-original
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2path 0 wind m 9.735575952565916e32 524286.9375 -1.90625 583531.375 -1.96875 246414.859375 8.080528265006342e32 230686.25 z m 1 1 5 1 5 5 1 5 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-contour-y-guard-near-bottom-right-wind-aliased-clipped
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2path 0 wind m 9.735565894303096e32 524287 -1.9172337055206299 524287 -1.96875 246414.859375 8.080528265006342e32 230686.25 9.735575952565916e32 524286.9375 z m 1 1 5 1 5 5 1 5 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-contour-y-guard-near-bottom-right-alt-per-original
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2path 0 alt m 9.735575952565916e32 524286.9375 -1.90625 583531.375 -1.96875 246414.859375 8.080528265006342e32 230686.25 z m 1 1 5 1 5 5 1 5 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-contour-y-guard-near-bottom-right-alt-per-clipped
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2path 0 alt m 9.735565894303096e32 524287 -1.9172337055206299 524287 -1.96875 246414.859375 8.080528265006342e32 230686.25 9.735575952565916e32 524286.9375 z m 1 1 5 1 5 5 1 5 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-contour-y-guard-near-bottom-right-wind-per-original
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2path 0 wind m 9.735575952565916e32 524286.9375 -1.90625 583531.375 -1.96875 246414.859375 8.080528265006342e32 230686.25 z m 1 1 5 1 5 5 1 5 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-contour-y-guard-near-bottom-right-wind-per-clipped
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2path 0 wind m 9.735565894303096e32 524287 -1.9172337055206299 524287 -1.96875 246414.859375 8.080528265006342e32 230686.25 9.735575952565916e32 524286.9375 z m 1 1 5 1 5 5 1 5 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-contour-y-guard-near-edge-visible-alt-aliased-original
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2path 0 alt m -1.90625 537918.375 6.490545932199084e32 524286.9375 3.3101785492155366e32 0.3125 -1.96875 0.4375 z m 1 1 5 1 5 5 1 5 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-contour-y-guard-near-edge-visible-alt-aliased-clipped
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2path 0 alt m 6.49051653112315e32 524287 6.490545932199084e32 524286.9375 3.3101785492155366e32 0.3125 -1.96875 0.4375 -1.9078338146209717 524287 z m 1 1 5 1 5 5 1 5 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-contour-y-guard-near-edge-visible-wind-aliased-original
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2path 0 wind m -1.90625 537918.375 6.490545932199084e32 524286.9375 3.3101785492155366e32 0.3125 -1.96875 0.4375 z m 1 1 5 1 5 5 1 5 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-contour-y-guard-near-edge-visible-wind-aliased-clipped
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2path 0 wind m 6.49051653112315e32 524287 6.490545932199084e32 524286.9375 3.3101785492155366e32 0.3125 -1.96875 0.4375 -1.9078338146209717 524287 z m 1 1 5 1 5 5 1 5 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-contour-y-guard-near-edge-visible-alt-per-original
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2path 0 alt m -1.90625 537918.375 6.490545932199084e32 524286.9375 3.3101785492155366e32 0.3125 -1.96875 0.4375 z m 1 1 5 1 5 5 1 5 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-contour-y-guard-near-edge-visible-alt-per-clipped
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2path 0 alt m 6.49051653112315e32 524287 6.490545932199084e32 524286.9375 3.3101785492155366e32 0.3125 -1.96875 0.4375 -1.9078338146209717 524287 z m 1 1 5 1 5 5 1 5 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-contour-y-guard-near-edge-visible-wind-per-original
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2path 0 wind m -1.90625 537918.375 6.490545932199084e32 524286.9375 3.3101785492155366e32 0.3125 -1.96875 0.4375 z m 1 1 5 1 5 5 1 5 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-contour-y-guard-near-edge-visible-wind-per-clipped
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2path 0 wind m 6.49051653112315e32 524287 6.490545932199084e32 524286.9375 3.3101785492155366e32 0.3125 -1.96875 0.4375 -1.9078338146209717 524287 z m 1 1 5 1 5 5 1 5 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-contour-y-guard-near-bottom-left-alt-aliased-original
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2path 0 alt m -7.788460297825218e32 524286.9375 524285.625 583531.375 524285.65625 2 -1.105961394787107e33 1.875 z m 1 1 5 1 5 5 1 5 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-contour-y-guard-near-bottom-left-alt-aliased-clipped
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2path 0 alt m -7.788452560699972e32 524287 524285.65625 524287 524285.65625 2 -1.105961394787107e33 1.875 -7.788460297825218e32 524286.9375 z m 1 1 5 1 5 5 1 5 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-contour-y-guard-near-bottom-left-wind-aliased-original
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2path 0 wind m -7.788460297825218e32 524286.9375 524285.625 583531.375 524285.65625 2 -1.105961394787107e33 1.875 z m 1 1 5 1 5 5 1 5 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-contour-y-guard-near-bottom-left-wind-aliased-clipped
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2path 0 wind m -7.788452560699972e32 524287 524285.65625 524287 524285.65625 2 -1.105961394787107e33 1.875 -7.788460297825218e32 524286.9375 z m 1 1 5 1 5 5 1 5 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-contour-y-guard-near-bottom-left-alt-per-original
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2path 0 alt m -7.788460297825218e32 524286.9375 524285.625 583531.375 524285.65625 2 -1.105961394787107e33 1.875 z m 1 1 5 1 5 5 1 5 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-contour-y-guard-near-bottom-left-alt-per-clipped
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2path 0 alt m -7.788452560699972e32 524287 524285.65625 524287 524285.65625 2 -1.105961394787107e33 1.875 -7.788460297825218e32 524286.9375 z m 1 1 5 1 5 5 1 5 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-contour-y-guard-near-bottom-left-wind-per-original
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2path 0 wind m -7.788460297825218e32 524286.9375 524285.625 583531.375 524285.65625 2 -1.105961394787107e33 1.875 z m 1 1 5 1 5 5 1 5 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-contour-y-guard-near-bottom-left-wind-per-clipped
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2path 0 wind m -7.788452560699972e32 524287 524285.65625 524287 524285.65625 2 -1.105961394787107e33 1.875 -7.788460297825218e32 524286.9375 z m 1 1 5 1 5 5 1 5 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-contour-y-guard-crosses-right-alt-aliased-original
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2path 0 alt m 524289.9375 230686.1875 524285.6875 583531.375 -6.490545932199084e32 524286.9375 -3.3101785492155366e32 230686.25 z m 1 1 5 1 5 5 1 5 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-contour-y-guard-crosses-right-alt-aliased-clipped
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2path 0 alt m 524286.40625 524287 -6.490538968786363e32 524287 -6.490545932199084e32 524286.9375 -3.3101785492155366e32 230686.25 524289.9375 230686.1875 z m 1 1 5 1 5 5 1 5 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-contour-y-guard-crosses-right-wind-aliased-original
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2path 0 wind m 524289.9375 230686.1875 524285.6875 583531.375 -6.490545932199084e32 524286.9375 -3.3101785492155366e32 230686.25 z m 1 1 5 1 5 5 1 5 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-contour-y-guard-crosses-right-wind-aliased-clipped
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2path 0 wind m 524286.40625 524287 -6.490538968786363e32 524287 -6.490545932199084e32 524286.9375 -3.3101785492155366e32 230686.25 524289.9375 230686.1875 z m 1 1 5 1 5 5 1 5 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-contour-y-guard-crosses-right-alt-per-original
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2path 0 alt m 524289.9375 230686.1875 524285.6875 583531.375 -6.490545932199084e32 524286.9375 -3.3101785492155366e32 230686.25 z m 1 1 5 1 5 5 1 5 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-contour-y-guard-crosses-right-alt-per-clipped
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2path 0 alt m 524286.40625 524287 -6.490538968786363e32 524287 -6.490545932199084e32 524286.9375 -3.3101785492155366e32 230686.25 524289.9375 230686.1875 z m 1 1 5 1 5 5 1 5 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-contour-y-guard-crosses-right-wind-per-original
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2path 0 wind m 524289.9375 230686.1875 524285.6875 583531.375 -6.490545932199084e32 524286.9375 -3.3101785492155366e32 230686.25 z m 1 1 5 1 5 5 1 5 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-contour-y-guard-crosses-right-wind-per-clipped
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2path 0 wind m 524286.40625 524287 -6.490538968786363e32 524287 -6.490545932199084e32 524286.9375 -3.3101785492155366e32 230686.25 524289.9375 230686.1875 z m 1 1 5 1 5 5 1 5 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-contour-y-guard-outside-right-alt-aliased-original
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2path 0 alt m 524293 246414.859375 524293 537918.375 -6.685095172785502e32 524286.9375 -9.492835253675166e32 230686.25 z m 1 1 5 1 5 5 1 5 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-contour-y-guard-outside-right-alt-aliased-clipped
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2path 0 alt m 524293 524287 -6.685064997997045e32 524287 -6.685095172785502e32 524286.9375 -9.492835253675166e32 230686.25 524293 246414.859375 z m 1 1 5 1 5 5 1 5 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-contour-y-guard-outside-right-wind-aliased-original
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2path 0 wind m 524293 246414.859375 524293 537918.375 -6.685095172785502e32 524286.9375 -9.492835253675166e32 230686.25 z m 1 1 5 1 5 5 1 5 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-contour-y-guard-outside-right-wind-aliased-clipped
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2path 0 wind m 524293 524287 -6.685064997997045e32 524287 -6.685095172785502e32 524286.9375 -9.492835253675166e32 230686.25 524293 246414.859375 z m 1 1 5 1 5 5 1 5 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-contour-y-guard-outside-right-alt-per-original
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2path 0 alt m 524293 246414.859375 524293 537918.375 -6.685095172785502e32 524286.9375 -9.492835253675166e32 230686.25 z m 1 1 5 1 5 5 1 5 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-contour-y-guard-outside-right-alt-per-clipped
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2path 0 alt m 524293 524287 -6.685064997997045e32 524287 -6.685095172785502e32 524286.9375 -9.492835253675166e32 230686.25 524293 246414.859375 z m 1 1 5 1 5 5 1 5 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-contour-y-guard-outside-right-wind-per-original
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2path 0 wind m 524293 246414.859375 524293 537918.375 -6.685095172785502e32 524286.9375 -9.492835253675166e32 230686.25 z m 1 1 5 1 5 5 1 5 z
+d2fillg 0 191 71 39 255
+d2read
+end
+case fill-wide-contour-y-guard-outside-right-wind-per-clipped
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2path 0 wind m 524293 524287 -6.685064997997045e32 524287 -6.685095172785502e32 524286.9375 -9.492835253675166e32 230686.25 524293 246414.859375 z m 1 1 5 1 5 5 1 5 z
+d2fillg 0 191 71 39 255
+d2read
+end
 case fill-wide-rect-projected-half-guard-positive-aliased
 d2target 8 8
 d2clear 19 55 87 201

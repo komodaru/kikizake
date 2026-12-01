@@ -3875,34 +3875,56 @@ enum GuardClip {
     CancelFill,
 }
 
-/// Clip one axis at a time, starting with Y. Both cuts on an edge use its
-/// endpoints at the start of the strip, before either endpoint is rounded.
-fn clip_finite_quadrilateral(corners: [P; 4], last: f32) -> Option<Vec<(f64, f64)>> {
-    let mut points = corners.to_vec();
-    for clip_y in [true, false] {
-        let axes = |(x, y)| if clip_y { (y, x) } else { (x, y) };
-        let mut clipped = Vec::new();
-        for (start, end) in points.iter().zip(points.iter().cycle().skip(1)) {
-            let (a, u) = axes(*start);
-            let (b, v) = axes(*end);
-            let cuts = if a < b { [-last, last] } else { [last, -last] };
-            for bound in cuts {
-                if a.min(b) < bound && bound < a.max(b) {
-                    let delta = a - b;
-                    let other = (u * (bound - b) - v * (bound - a)) / delta;
-                    if !delta.is_finite() || !other.is_finite() {
-                        return None;
-                    }
-                    clipped.push(axes((bound, other)));
+/// Both cuts on an edge use its endpoints at the start of the strip.
+fn clip_guard_axis(points: &[P], last: f32, clip_y: bool) -> Option<Vec<P>> {
+    let axes = |(x, y)| if clip_y { (y, x) } else { (x, y) };
+    let mut clipped = Vec::new();
+    for (start, end) in points.iter().zip(points.iter().cycle().skip(1)) {
+        let (a, u) = axes(*start);
+        let (b, v) = axes(*end);
+        let cuts = if a < b { [-last, last] } else { [last, -last] };
+        for bound in cuts {
+            if a.min(b) < bound && bound < a.max(b) {
+                let delta = a - b;
+                let other = (u * (bound - b) - v * (bound - a)) / delta;
+                if !delta.is_finite() || !other.is_finite() {
+                    return None;
                 }
-            }
-            if b.abs() <= last {
-                clipped.push(*end);
+                clipped.push(axes((bound, other)));
             }
         }
-        points = clipped;
+        if b.abs() <= last {
+            clipped.push(*end);
+        }
     }
-    Some(points.into_iter().map(|(x, y)| (f64::from(x), f64::from(y))).collect())
+    Some(clipped)
+}
+
+fn device_points(points: impl IntoIterator<Item = P>) -> Vec<(f64, f64)> {
+    points.into_iter().map(|(x, y)| (f64::from(x), f64::from(y))).collect()
+}
+
+fn clip_finite_quadrilateral(corners: [P; 4], last: f32) -> Option<Vec<(f64, f64)>> {
+    let points = clip_guard_axis(&corners, last, true)?;
+    clip_guard_axis(&points, last, false).map(device_points)
+}
+
+/// A Y cut can add a third far vertex. If the far products still overflow,
+/// retain the endpoints adjacent to the finite edge for projection.
+fn projected_y_cap(points: &[P], last: f32) -> Option<[P; 4]> {
+    let &[a, b, c, d, e] = points else { return None };
+    for [p, q, r, s, t] in [[a, b, c, d, e], [b, c, d, e, a], [c, d, e, a, b], [d, e, a, b, c], [e, a, b, c, d]] {
+        let max_near = p.0.abs().max(q.0.abs()).max(last);
+        if [r, s, t].into_iter().all(|v| v.0.abs() > max_near && v.0.is_sign_negative() == r.0.is_sign_negative())
+            && [r, s, t].into_iter().any(|v| (v.0 * v.1).is_infinite())
+            && [(q, r), (r, s), (s, t), (t, p)].into_iter().any(|(u, v)| {
+                u.1.abs().to_bits() == last.to_bits() && u.1.to_bits() == v.1.to_bits()
+            })
+        {
+            return Some([p, q, r, t]);
+        }
+    }
+    None
 }
 
 /// The finite edge is opposite two endpoints well beyond the same X guard.
@@ -3926,12 +3948,35 @@ fn projected_quad_edges(corners: [P; 4]) -> Option<(P, P, P, P, bool)> {
 
 /// Clip a wide quadrilateral. An overflowing product at the far side can project
 /// a diagonal into the target.
-fn clip_wide_quadrilateral(points: &[(f64, f64)], target_width: usize, target_height: usize, frame: Frame) -> Option<GuardClip> {
+fn clip_wide_contour(points: &[(f64, f64)], target_width: usize, target_height: usize, frame: Frame) -> Option<GuardClip> {
+    let to_device = |(x, y): (f64, f64)| (x as f32, y as f32);
+    match points {
+        &[a, b, c, d] => clip_wide_device_contour(&[a, b, c, d].map(to_device), target_width, target_height, frame),
+        &[a, b, c, d, e] => clip_wide_device_contour(&[a, b, c, d, e].map(to_device), target_width, target_height, frame),
+        _ => None,
+    }
+}
+
+fn clip_wide_device_contour(points: &[P], target_width: usize, target_height: usize, frame: Frame) -> Option<GuardClip> {
+    let last = RECTANGLE_DIAGONAL_GUARD - 1.0;
+    if let Some(collapsed) = projected_y_cap(points, last) {
+        if let Some(projected) = clip_wide_device_contour(&collapsed, target_width, target_height, frame) {
+            return Some(projected);
+        }
+        if let Some(clipped) = clip_scan_guard(&device_points(collapsed)) {
+            return Some(GuardClip::Contours(vec![clipped]));
+        }
+        let height = u32::try_from(target_height).ok()?;
+        return Some(if negative_scan_overflow(collapsed.into_iter(), height as f32) {
+            GuardClip::CancelFill
+        } else {
+            GuardClip::Contours(Vec::new())
+        });
+    }
     let &[a, b, c, d] = points else { return None };
-    let corners = [a, b, c, d].map(|(x, y)| (x as f32, y as f32));
+    let corners = [a, b, c, d];
     let [l, t, r, b] = corner_bounds(corners);
     let rect = aligned_rectangle(&corners, [l, t, r, b]);
-    let last = RECTANGLE_DIAGONAL_GUARD - 1.0;
     if (l.abs().max(r.abs()) * t.abs().max(b.abs())).is_finite() {
         if !rect {
             return None;
@@ -3985,7 +4030,16 @@ fn clip_wide_quadrilateral(points: &[(f64, f64)], target_width: usize, target_he
     let far = far_bottom.0;
     let mixed_y = (b > last) != (far_bottom.1 > last) || (t < -last) != (far_top.1 < -last);
     let finite_bottom_product = (far * b).is_finite();
-    if mixed_y || finite_bottom_product && (far * far_bottom.1).is_infinite() {
+    if mixed_y {
+        let y_cut = clip_guard_axis(&corners, last, true)?;
+        if let Some(points) = clip_guard_axis(&y_cut, last, false) {
+            return Some(GuardClip::Contours(vec![device_points(points)]));
+        }
+        // Retry projection with the Y cut in place. These vertices all lie
+        // within the Y guard, so the second pass only handles the X extent.
+        return clip_wide_device_contour(&y_cut, target_width, target_height, frame);
+    }
+    if finite_bottom_product && (far * far_bottom.1).is_infinite() {
         // Keep the original endpoints for the ordinary strip cut. A crossing
         // can leave a finite edge even when the original far endpoint overflows.
         return clip_finite_quadrilateral(corners, last).map(|p| GuardClip::Contours(vec![p]));
@@ -4290,7 +4344,7 @@ fn fixed_polys(tg: &Target, g: &Geom, frame: Frame, mode: CurveClip) -> Res<(boo
             hit(clause::D2D_FILL_HUGE);
             let mut clipped = Vec::new();
             for (p, figure) in ps.iter().zip(&figs) {
-                if mode == CurveClip::GeometryFill && let Some(rectangle) = clip_wide_quadrilateral(p, tg.w, tg.h, frame) {
+                if mode == CurveClip::GeometryFill && let Some(rectangle) = clip_wide_contour(p, tg.w, tg.h, frame) {
                     match rectangle {
                         GuardClip::Contours(polygons) => clipped.extend(polygons),
                         GuardClip::CancelFill => {
