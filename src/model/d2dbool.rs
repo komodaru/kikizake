@@ -1817,21 +1817,21 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                             let intact = |i| on.get(i).is_some_and(|vertices: &Vec<Q>| vertices.len() == 2);
                             if (same_start || collinear_path) && cubic(a) && cubic(b) && intact(a) != intact(b) {
                                 if same_start && have_hollow_tail {
-                                    // At an interior join, retain the only head with a cubic predecessor
-                                    // in the same figure and with the same sweep direction.
-                                    let continues = |head: usize| {
-                                        let Some((_, forward)) = parts.get(head).copied().flatten() else { return false };
-                                        let prev = if forward { head.checked_sub(1) } else { head.checked_add(1) };
-                                        let Some(prev) = prev else { return false };
-                                        figure_starts.binary_search(&head.max(prev)).is_err()
-                                            && lines.get(prev).zip(lines.get(head)).is_some_and(|(tail, head)| tail.e == head.s)
-                                            && parts.get(prev).copied().flatten().is_some_and(|(_, earlier)| earlier == forward)
+                                    // An intact predecessor breaks a tie between two continuing heads.
+                                    let predecessor = |head: usize| {
+                                        let (_, forward) = parts.get(head).copied().flatten()?;
+                                        let prev = if forward { head.checked_sub(1) } else { head.checked_add(1) }?;
+                                        (figure_starts.binary_search(&head.max(prev)).is_err()
+                                            && lines.get(prev)?.e == lines.get(head)?.s)
+                                            .then_some(prev)
                                     };
-                                    let (a_continues, b_continues) = (continues(a), continues(b));
-                                    if a_continues == b_continues {
-                                        return Err(bad());
-                                    }
-                                    let kept = if a_continues { a } else { b };
+                                    let kept = match (predecessor(a), predecessor(b)) {
+                                        (Some(_), None) => a,
+                                        (None, Some(_)) => b,
+                                        (Some(first), Some(second)) if intact(first) != intact(second) =>
+                                            if intact(first) { a } else { b },
+                                        _ => return Err(bad()),
+                                    };
                                     part = parts.get(kept).copied().flatten().filter(|_| intact(kept));
                                 } else {
                                     part = cut_outline_part([a, b], &lines, &parts, &on, false)?;
