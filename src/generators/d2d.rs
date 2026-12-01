@@ -1019,6 +1019,40 @@ fn binary_magnitude(exponent: i8) -> f32 {
 /// Focused native measurements for render-target and geometry boundary contracts.
 pub fn d2dlimits() -> String {
     let mut s = String::from("# kikizake suite d2dlimits: Direct2D render-target boundary cases.\n");
+    for (name, scale, offset, width) in [
+        ("fixed", 1_i64, -(1_i64 << 20), 2_i64),
+        ("distant", 1, -(1 << 48), 1 << 29),
+        ("large-negative", 1 << 40, -(1 << 42), 1 << 40),
+        ("large-positive", 1 << 40, 1 << 42, 1 << 40),
+    ] {
+        for axis in ["x", "y"] {
+            let contour = |start, x: i64, y: i64, unit: i64| {
+                let point = |dx: i64, dy: i64| {
+                    let x = x.saturating_add(dx.saturating_mul(unit));
+                    let y = y.saturating_add(dy.saturating_mul(unit));
+                    if axis == "x" { format!("{x} {y}") } else { format!("{y} {x}") }
+                };
+                format!("{start} {} c {} {} {} {} {} z", point(0, 0), point(0, -8), point(8, -8),
+                    point(8, 0), point(8, 6), point(0, 6))
+            };
+            let (x, y) = if scale == 1 { (32, 64) } else { (scale.saturating_mul(3), 0) };
+            let filled = contour("m", x, y, scale);
+            let hollow = contour("h", offset, 0, width);
+            for (precision, [small_tol, large_tol]) in [
+                ("fine", ["0.125", "137438953472"]),
+                ("coarse", ["0.5", "549755813888"]),
+            ] {
+                let tolerance = if scale == 1 { small_tol } else { large_tol };
+                for (phase, extra) in [("plain", String::new()), ("hollow", format!(" {hollow}"))] {
+                    writeln!(s, "case tess-hollow-workspace-{name}-{axis}-{precision}-{phase}
+d2path 0 alt {filled}{extra}
+d2bounds 0
+d2tess 0 {tolerance}
+end");
+                }
+            }
+        }
+    }
     let arch = "m 1 6 c 2 0 6 0 7 6 7 7 1 7 z";
     let hollow_arch = "h 1 6 c 2 0 6 0 7 6 7 7 1 7 z";
     let mixed = "m 1 6 c 2 0 6 0 7 6 7 7 1 7 z h 0 1 c 2 2 4 3 8 1 8 7 0 7 z m 2 6 6 6 6 7 z";

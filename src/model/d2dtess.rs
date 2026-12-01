@@ -8,7 +8,7 @@
 use std::cmp::Ordering;
 use std::collections::HashMap;
 
-use super::d2d::{apply, bounds, curve_points, flatten_t_scaled, shape, Fig, Geom, Seg, P};
+use super::d2d::{apply, bounds, bounds_all, curve_points, flatten_t_scaled, shape, Fig, Geom, Seg, P};
 use super::wide::W;
 use super::{Fail, Res};
 use crate::spec::{clause, hit, open};
@@ -288,6 +288,7 @@ const WORKSPACE_LIMIT: f64 = 281474976710656.0;
 #[derive(Clone, Copy)]
 struct WorkspaceAxis {
     center: f64,
+    grid_origin: f64,
     scale: f64,
     inverse: f64,
 }
@@ -301,7 +302,8 @@ impl WorkspaceAxis {
         let center = 0.5 * hi + 0.5 * lo;
         let scale = Self::scale_for_extent(hi - lo);
         let inverse = 1.0 / scale;
-        Self { center: (scale * center + 0.5).floor() * inverse, scale, inverse }
+        let grid_origin = (scale * center + 0.5).floor();
+        Self { center: grid_origin * inverse, grid_origin, scale, inverse }
     }
 
     fn snap(self, v: f32) -> f64 {
@@ -326,7 +328,7 @@ impl Workspace {
         let lower_fits = |v| (v - 1.0) * scale * 1.5 > -WORKSPACE_LIMIT;
         let upper_fits = |v| (v + 1.0) * scale * 1.5 < WORKSPACE_LIMIT;
         if lower_fits(l) && lower_fits(t) && upper_fits(r) && upper_fits(b) {
-            let axis = WorkspaceAxis { center: 0.0, scale, inverse: 1.0 / scale };
+            let axis = WorkspaceAxis { center: 0.0, grid_origin: 0.0, scale, inverse: 1.0 / scale };
             Self { x: axis, y: axis, centered: false }
         } else {
             Self { x: WorkspaceAxis::centered(l, r), y: WorkspaceAxis::centered(t, b), centered: true }
@@ -344,6 +346,13 @@ impl Workspace {
 
     pub(crate) fn restore_f64(&self, (x, y): (f64, f64)) -> (f64, f64) {
         (self.x.restore(x), self.y.restore(y))
+    }
+
+    /// Translate in grid units before restoring a compound curve's vertices.
+    /// A distant hollow figure can put the center far from the filled contour.
+    fn restore_compound(&self, (x, y): (f64, f64)) -> P {
+        let restore = |axis: WorkspaceAxis, v: f64| output_coordinate((v + axis.grid_origin) * axis.inverse);
+        (restore(self.x, x), restore(self.y, y))
     }
 
     pub(crate) fn scale(&self) -> f64 {
@@ -455,9 +464,16 @@ pub(super) fn tessellate_sink(g: &Geom, tol: f32) -> Res<Option<Vec<[P; 3]>>> {
         // An off-axis cubic with infinite points has indeterminate curve bounds.
         return Ok((curved && !axis_aligned || g.is_bezier_path() && figs.iter().any(Fig::has_nonfinite_cubic)).then(Vec::new));
     }
+    let source_count = figs.len();
     let mut index = 0..;
     figs.retain(|_| !index.next().is_some_and(|i| g.path_hollow(i)));
-    let b = bounds(g, None)?;
+    if figs.is_empty() {
+        return Ok(Some(Vec::new()));
+    }
+    // Hollow figures influence the fitted grid and the flattening tolerance
+    // of a cubic path even though they contribute no fill edges.
+    let compound_cubic = figs.len() != source_count && g.is_bezier_path();
+    let b = if compound_cubic { bounds_all(g, None)? } else { bounds(g, None)? };
     if b[2] < b[0] || b[3] < b[1] || b.iter().any(|v| v.is_nan()) {
         return Ok(Some(Vec::new()));
     }
@@ -467,12 +483,14 @@ pub(super) fn tessellate_sink(g: &Geom, tol: f32) -> Res<Option<Vec<[P; 3]>>> {
     }
     let ws = Workspace::new(b, 64.0);
     let c = |v: f32| f64::from(v.clamp(-524287.0, 524287.0));
-    let ext = (c(b[2]) - c(b[0])).max(c(b[3]) - c(b[1]));
+    let [l, t, r, bottom] = if compound_cubic { b.map(f64::from) } else { b.map(c) };
+    let ext = (r - l).max(bottom - t);
     let figs = workspace(&figs, tol, ext, &ws, b)?;
     let sc = scan(wind, &figs)?;
     hit(clause::D2D_TESS);
     if ws.centered { hit(clause::D2D_SIMP_SCALE); }
-    Ok(Some(sc.tris.into_iter().map(|t| t.map(|p| ws.restore(p))).collect()))
+    let restore = |p| if compound_cubic && ws.centered { ws.restore_compound(p) } else { ws.restore(p) };
+    Ok(Some(sc.tris.into_iter().map(|t| t.map(restore)).collect()))
 }
 
 /// what the scanner's sweep gives: the tessellator's triangles in workspace units, and CArea's
