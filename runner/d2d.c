@@ -634,8 +634,9 @@ static void op_clip(void) {
     if (bad || ntok != 6 || (!al && !is(5, "per"))) { bad = 1; return; }
     if (have_rt()) ID2D1RenderTarget_PushAxisAlignedClip(rt, &r, al ? D2D1_ANTIALIAS_MODE_ALIASED : D2D1_ANTIALIAS_MODE_PER_PRIMITIVE);
 }
-/* d2layer l t r b <opacity> [<g>]: CreateLayer (once) and PushLayer with those content bounds,
- * that geometric mask (antialiased per primitive, no transform), that opacity; d2poplayer */
+static ID2D1SolidColorBrush *solid(D2D1_COLOR_F c, float opacity);
+
+/* d2layer l t r b <opacity> [<g>] [solid <color> <brush-opacity>]; d2poplayer */
 static void op_layer(void) {
     if (is(0, "d2poplayer")) {
         if (ntok != 1) { bad = 1; return; }
@@ -649,14 +650,27 @@ static void op_layer(void) {
     p.maskAntialiasMode = D2D1_ANTIALIAS_MODE_PER_PRIMITIVE;
     p.maskTransform._11 = 1; p.maskTransform._22 = 1;
     p.layerOptions = D2D1_LAYER_OPTIONS_NONE;
-    if (ntok == 7) p.geometricMask = get(6);
-    if (bad || (ntok != 6 && ntok != 7) || (ntok == 7 && !p.geometricMask)) { bad = 1; return; }
+    int has_brush = ntok == 12 || ntok == 13;
+    int end = ntok - (has_brush ? 6 : 0);
+    if (end == 7) p.geometricMask = get(6);
+    D2D1_COLOR_F color = {0};
+    float opacity = 1;
+    if (has_brush) {
+        if (!is(end, "solid")) { bad = 1; return; }
+        color = color4(end + 1);
+        opacity = fl(end + 5);
+    }
+    if (bad || (end != 6 && end != 7) || (end == 7 && !p.geometricMask)) { bad = 1; return; }
     if (!have_rt()) return;
     if (!layer) {
         HRESULT hr = ID2D1RenderTarget_CreateLayer(rt, NULL, &layer);
         if (FAILED(hr)) { layer = NULL; out("layer %08lx\n", hr); return; }
     }
+    ID2D1SolidColorBrush *brush = has_brush ? solid(color, opacity) : NULL;
+    if (has_brush && !brush) return;
+    p.opacityBrush = (ID2D1Brush *)brush;
     ID2D1RenderTarget_PushLayer(rt, &p, layer);
+    if (brush) ID2D1SolidColorBrush_Release(brush);
 }
 /* d2state save|restore: a drawing state block (created once) */
 static void op_state(void) {

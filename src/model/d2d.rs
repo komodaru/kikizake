@@ -2740,11 +2740,24 @@ impl D2d {
             }
             "d2layer" => {
                 let r = [f(op, 1)?, f(op, 2)?, f(op, 3)?, f(op, 4)?];
-                let o = f(op, 5)?;
-                let mask = if len == 7 { Some(Self::slot(op, 6)?) } else { None };
-                if len != 6 && len != 7 {
-                    return Err(Fail::Bad);
-                }
+                let mut o = f(op, 5)?;
+                let end = match t.as_slice() {
+                    _ if matches!(len, 6 | 7) => len,
+                    [head @ .., kind, red, green, blue, alpha, brush_opacity]
+                        if kind == "solid" && matches!(head.len(), 6 | 7) => {
+                        for channel in [red, green, blue] {
+                            num(channel).ok_or(Fail::Bad)?;
+                        }
+                        let alpha = num(alpha).ok_or(Fail::Bad)?.clamp(0, 255);
+                        let alpha = f32::from(u8::try_from(alpha).ok().ok_or(Fail::Bad)?) / 255.0;
+                        let brush_opacity = fl(brush_opacity).ok_or(Fail::Bad)?.clamp(0.0, 1.0);
+                        // Combine both opacities before layer_push quantizes them to a byte.
+                        o = (alpha * brush_opacity) * o.clamp(0.0, 1.0);
+                        head.len()
+                    }
+                    _ => return Err(Fail::Bad),
+                };
+                let mask = if end == 7 { Some(Self::slot(op, 6)?) } else { None };
                 let mask = match mask {
                     Some(i) => match &self.g[i] {
                         Some(g) => Some(g.clone()),
