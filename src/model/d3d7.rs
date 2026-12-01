@@ -1063,21 +1063,6 @@ impl States {
 
 /// which pixels a triangle covers
 fn coverage(family: Family, v: [(i64, i64); 3], w: i64, h: i64) -> Res<Vec<bool>> {
-    // MEASURED (d3d7dev hugevert-7-hal, -tnl): WARP cuts a triangle at the viewport first and
-    // draws the polygon as a fan (crate::model::warp::cut_tri, clean-room notes F.6)
-    if let Family::Hw { .. } = family {
-        match crate::model::warp::cut_tri(v, w, h)? {
-            crate::model::warp::TriCut::Whole => {}
-            crate::model::warp::TriCut::Gone => {
-                hit(clause::D3D7_TRI_HW);
-                return Ok(vec![false; usize::try_from(w.wrapping_mul(h)).ok().ok_or(Fail::Bad)?]);
-            }
-            crate::model::warp::TriCut::Fan(p) => {
-                hit(clause::D3D7_TRI_HW);
-                return fan_coverage(&p, w, h);
-            }
-        }
-    }
     let area = (v[1].0 - v[0].0) * (v[2].1 - v[0].1) - (v[2].0 - v[0].0) * (v[1].1 - v[0].1);
     let (a, b, c) = if area > 0 { (v[0], v[1], v[2]) } else { (v[0], v[2], v[1]) };
     let edges = [(a, b), (b, c), (c, a)];
@@ -1411,7 +1396,7 @@ fn point_writes(family: Family, ver: Ver, st: &States, tri: &Tri, w: i64, h: i64
     Ok(out)
 }
 
-/// a HAL point's or line pixel's colour R, G, B past specular and fog, from its interpolated
+/// a HAL pixel's colour R, G, B past specular and fog, from its interpolated
 /// diffuse d, specular s and fog factor f (the specular alpha): MEASURED (d3d7dev halspec-7-*:
 /// points and edges of three colours, specular, then vertex fog) the specular added, the fog
 /// factor held to 0..1 (a line's plane runs past its ends) and v·f + fog·(1 − f); whether the
@@ -1485,6 +1470,71 @@ fn edge_writes(family: Family, ver: Ver, st: &States, tri: &Tri, w: i64, h: i64)
     Ok(out)
 }
 
+/// WARP clips vertex attributes with the positions and sets up planes for each fan triangle.
+fn hal_triangle_writes(family: Family, st: &States, tri: &Tri, w: i64, h: i64) -> Res<Vec<Write>> {
+    use crate::model::warp::{Plane, TriCut, cut_tri, fixed_point};
+
+    if !st.specular && st.fog.is_none() {
+        let cover = match cut_tri(tri.v, [[]; 3], w, h)? {
+            TriCut::Whole => coverage(family, tri.v, w, h)?,
+            TriCut::Gone => {
+                hit(clause::D3D7_TRI_HW);
+                return Ok(Vec::new());
+            }
+            TriCut::Fan(poly) => {
+                hit(clause::D3D7_TRI_HW);
+                let positions: Vec<_> = poly.iter().map(|v| v.pos).collect();
+                fan_coverage(&positions, w, h)?
+            }
+        };
+        return Ok(cover_writes(&cover, w));
+    }
+
+    let unit = |v, shift| f32::from(u8::try_from((v >> shift) & 255_u32).unwrap_or_default()) / 255.0;
+    let [d0, d1, d2] = tri.c;
+    let [s0, s1, s2] = tri.spec;
+    let [d1, d2] = if st.flat { [d0; 2] } else { [d1, d2] };
+    let attrs = [(d0, s0), (d1, s1), (d2, s2)].map(|(d, s)| {
+        [unit(d, 16), unit(d, 8), unit(d, 0), unit(s, 16), unit(s, 8), unit(s, 0), unit(s, 24)]
+    });
+    let mut out = Vec::new();
+    let mut shade = |cover: &[bool], vertices, values: [[f32; 7]; 3]| -> Res<()> {
+        let mut planes = [None; 7];
+        for (i, plane) in planes.iter_mut().enumerate() {
+            let [a, b, c] = values.each_ref().map(|v| v.get(i).copied());
+            let (Some(a), Some(b), Some(c)) = (a, b, c) else { return Err(Fail::Bad) };
+            *plane = Plane::from_fixed(vertices, [a, b, c])?;
+        }
+        let [Some(r), Some(g), Some(b), Some(sr), Some(sg), Some(sb), Some(fog)] = planes else { return Ok(()) };
+        hit(if st.flat { clause::D3D7_FLAT } else { clause::D3D7_GOURAUD });
+        for mut write in cover_writes(cover, w) {
+            let (x, y) = (write.x, write.y);
+            let diffuse = [r.at(x, y)?, g.at(x, y)?, b.at(x, y)?];
+            let specular = [sr.at(x, y)?, sg.at(x, y)?, sb.at(x, y)?];
+            write.c = Col::Unit(hal_mix(st, diffuse, specular, fog.at(x, y)?));
+            out.push(write);
+        }
+        Ok(())
+    };
+
+    match cut_tri(tri.v, attrs, w, h)? {
+        TriCut::Whole => shade(&coverage(family, tri.v, w, h)?, tri.v.map(fixed_point), attrs)?,
+        TriCut::Gone => hit(clause::D3D7_TRI_HW),
+        TriCut::Fan(poly) => {
+            hit(clause::D3D7_TRI_HW);
+            if let [first, rest @ ..] = poly.as_slice() {
+                for pair in rest.windows(2) {
+                    let [left, right] = pair else { continue };
+                    let vertices = [first, left, right];
+                    let positions = vertices.map(|v| v.pos);
+                    shade(&fan_coverage(&positions, w, h)?, positions, vertices.map(|v| v.attrs))?;
+                }
+            }
+        }
+    }
+    Ok(out)
+}
+
 /// a software line's pixels in the target from its ends in 28.4 and their colours' bytes: its
 /// walk (D3D7.LINE) with the colours stepped from the start (clean-room notes D.3)
 fn soft_line(st: &States, e: [(i64, i64); 2], c: [[u8; 4]; 2], w: i64, h: i64) -> Res<Vec<Write>> {
@@ -1537,42 +1587,6 @@ fn line_writes(family: Family, st: &States, ends: [((i64, i64), [u8; 4], [u8; 4]
         }
     }
     Ok(out)
-}
-
-/// one channel (at bit `sh` of ARGB) of the color at pixel (px, py): flat, or Gouraud
-fn shade(family: Family, flat: bool, tri: &Tri, sh: u32, px: i64, py: i64) -> Res<Shade> {
-    let ch = |c: u32| c >> sh & 255;
-    let c = tri.c;
-    if flat || (ch(c[0]) == ch(c[1]) && ch(c[0]) == ch(c[2])) {
-        // D3DSHADE_FLAT: the first vertex's color
-        if flat {
-            hit(clause::D3D7_FLAT);
-        }
-        return Ok(Shade::Fix(Fix88::whole(ch(c[0]))));
-    }
-    let p = |i: usize| (tri.v[i].0 as f64 / 16.0, tri.v[i].1 as f64 / 16.0);
-    let (a, b, cc) = (p(0), p(1), p(2));
-    let (x, y) = (px as f64, py as f64);
-    let den = (b.0 - a.0) * (cc.1 - a.1) - (cc.0 - a.0) * (b.1 - a.1);
-    let l1 = ((x - a.0) * (cc.1 - a.1) - (cc.0 - a.0) * (y - a.1)) / den;
-    let l2 = ((b.0 - a.0) * (y - a.1) - (x - a.0) * (b.1 - a.1)) / den;
-    let f = |c: u32| f64::from(ch(c));
-    let val = f(c[0]) + l1 * (f(c[1]) - f(c[0])) + l2 * (f(c[2]) - f(c[0]));
-    let fr = val - val.floor();
-    match family {
-        // (the software rasterizers' colours are their spans' words, Col::Words, and the ramp
-        // device's its index: a plane here is a slip)
-        Family::Soft { .. } | Family::Ramp => Err(Fail::Bad),
-        // MEASURED: the HAL rounds; near a half its float arithmetic decides (under specular or
-        // fog, where WARP's plane is not followed yet: D3D7.GOURAUD)
-        Family::Hw { .. } => {
-            if (fr - 0.5).abs() < 1.0 / 32.0 {
-                return Err(Fail::Unmodeled(open::D3D7_GOURAUD));
-            }
-            hit(clause::D3D7_GOURAUD);
-            Ok(Shade::Int(val.round().clamp(0.0, 255.0) as u32))
-        }
-    }
 }
 
 /// one channel of a Gouraud-shaded pixel: an earlier fit (C = floor(256 · the exact colour at
@@ -1713,7 +1727,7 @@ fn draw_tri(dev: &mut Device, st: &States, tri: &Tri) -> Res<()> {
         (Fill::Solid, Family::Soft { .. }) => soft_writes(st, tri, w, h, rt.fmt)?,
         (Fill::Point, Family::Soft { .. } | Family::Hw { .. }) => point_writes(family, dev.ver, st, tri, w, h)?,
         (Fill::Wireframe, Family::Soft { .. } | Family::Hw { .. }) => edge_writes(family, dev.ver, st, tri, w, h)?,
-        (Fill::Solid, Family::Hw { .. }) => cover_writes(&coverage(family, v, w, h)?, w),
+        (Fill::Solid, Family::Hw { .. }) => hal_triangle_writes(family, st, tri, w, h)?,
     };
     paint(dev, st, tri, &writes)
 }
@@ -1932,7 +1946,7 @@ enum Col {
     Tri,
     /// the software rasterizer's span words R, G, B in 8.8
     Words([Fix88; 3]),
-    /// the HAL's own float R, G, B of a point or line (crate::model::warp)
+    /// the HAL's own float R, G, B (crate::model::warp)
     Unit([f32; 3]),
 }
 
@@ -2007,8 +2021,8 @@ fn paint(dev: &mut Device, st: &States, tri: &Tri, writes: &[Write]) -> Res<()> 
         Family::Ramp => 0,
         Family::Soft { .. } | Family::Hw { .. } => tri.c[0] >> 24,
     };
-    // the HAL's Gouraud as WARP evaluates it: a single precision plane per channel (no
-    // specular or fog: those are not measured on fractions)
+    // Colors without specular or fog use the diffuse planes directly. With
+    // either effect, hal_triangle_writes supplies the mixed float color.
     let warp = match family {
         Family::Hw { .. } if !st.flat && !st.specular && st.fog.is_none() => {
             let [r, g, b] = [16u32, 8, 0].map(|sh| crate::model::warp::Plane::new(tri.v, tri.c.map(|c| u8::try_from(c >> sh & 255).unwrap_or(0))));
@@ -2089,7 +2103,15 @@ fn paint(dev: &mut Device, st: &States, tri: &Tri, writes: &[Write]) -> Res<()> 
                                 hit(clause::D3D7_GOURAUD);
                                 Shade::Int(crate::model::warp::unorm(pl.at(px, py)?, 8)?)
                             }
-                            (Col::Tri, None) => shade(family, st.flat, tri, sh, px, py)?,
+                            (Col::Tri, None) => {
+                                let [first, second, third] = tri.c.map(|color| color >> sh & 255);
+                                if st.flat {
+                                    hit(clause::D3D7_FLAT);
+                                } else if first != second || first != third {
+                                    return Err(Fail::Bad);
+                                }
+                                Shade::Fix(Fix88::whole(first))
+                            }
                         };
                         let mut c = sc.int();
                         // MEASURED (d3d7shade specular-*): the specular color added, saturating

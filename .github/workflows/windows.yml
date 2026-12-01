@@ -8,6 +8,11 @@ on:
   pull_request:
     paths:
       - 'runner/**'
+      - 'cases/d3d7shade.txt'
+      - 'golden/d3d7shade-32/**'
+      - 'src/generators/d3d7.rs'
+      - 'src/model/d3d7.rs'
+      - 'src/model/warp.rs'
       - 'cases/d2d*.txt'
       - 'golden/d2d*/**'
       - 'src/model/d2d*.rs'
@@ -73,7 +78,7 @@ jobs:
               suite=${input##*/}
               suites+=("${suite%.txt}")
             done
-            l=$(for suite in "${suites[@]}"; do printf 'kikizake_%s-32 kikizake_%s-64 ' "$suite" "$suite"; done)
+            l=$(for suite in "${suites[@]}"; do printf 'kikizake_%s-32 kikizake_%s-64 ' "$suite" "$suite"; done; printf 'kikizake_d3d7shade-32 ')
           elif [ "${{ inputs.all }}" = true ]; then l=$(ls exe | sed -n 's/\.exe$//p' | tr '\n' ' ')
           else l=$(python3 runner/golden.py stale exe | tr '\n' ' '); fi
           echo "stale: $l"
@@ -128,7 +133,7 @@ jobs:
             echo $st > "ref/$n/exit"
             echo "$n: exit $(cat "ref/$n/exit"), $(wc -l < "ref/$n/stdout.txt") lines, $((SECONDS - s)) s"
           done
-      - name: Compare fresh measurements with both recorded architectures
+      - name: Compare fresh measurements with the recorded outputs
         if: github.event_name == 'pull_request'
         shell: bash
         env:

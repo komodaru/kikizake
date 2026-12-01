@@ -137,6 +137,11 @@ pub fn line(v: [(i64, i64); 2], w: i64, h: i64) -> Res<Vec<bool>> {
     Ok(cover)
 }
 
+/// convert a position in sixteenths to WARP subpixels with the half-pixel offset
+pub fn fixed_point((x, y): (i64, i64)) -> (i128, i128) {
+    (fixed(x), fixed(y))
+}
+
 /// WARP's plane of one colour channel over a triangle (D3D7.GOURAUD, the HAL): set up in single
 /// precision from vertex 0 as ddraw hands the triangle on
 #[derive(Clone, Copy, Debug)]
@@ -150,9 +155,12 @@ impl Plane {
     /// the plane through the channel values a (bytes, read as a / 255) at v (16ths of a pixel,
     /// D3D7's pixel centres on whole numbers); None for a triangle of no area
     pub fn new(v: [(i64, i64); 3], a: [u8; 3]) -> Res<Option<Plane>> {
+        let [Some(a0), Some(a1), Some(a2)] = a.map(|b| ratio_f32(i128::from(b), 255)) else { return Err(Fail::Bad) };
+        Self::from_fixed(v.map(fixed_point), [a0, a1, a2])
+    }
+
+    pub fn from_fixed([p0, p1, p2]: [(i128, i128); 3], [a0, a1, a2]: [f32; 3]) -> Res<Option<Plane>> {
         let bad = || Fail::Bad;
-        // in 256ths of a pixel, WARP's centres at i + 1/2
-        let [p0, p1, p2] = v.map(|(x, y)| (fixed(x), fixed(y)));
         let sub = i128::wrapping_sub;
         let det = sub(sub(p1.0, p0.0).wrapping_mul(sub(p2.1, p0.1)), sub(p2.0, p0.0).wrapping_mul(sub(p1.1, p0.1)));
         if det == 0 {
@@ -164,8 +172,6 @@ impl Plane {
         let (e1y, e2y) = (px(sub(p0.1, p1.1))?, px(sub(p2.1, p0.1))?);
         // 1 / f32(f32(det) · 2^-16): the fixed determinant in pixels squared
         let inv = 1.0 / (ratio_f32(det, 1).ok_or_else(bad)? * f32::from_bits(0x3780_0000));
-        let a = a.map(|b| ratio_f32(i128::from(b), 255));
-        let [Some(a0), Some(a1), Some(a2)] = a else { return Err(bad()) };
         let (d1, d2) = (a1 - a0, a2 - a0);
         let ddx = (d1 * e2y + d2 * e1y) * inv;
         let ddy = (d1 * e2x + d2 * e1x) * inv;
@@ -302,14 +308,20 @@ pub fn cut_line<const N: usize>(v: [(i64, i64); 2], a: [[f32; N]; 2], w: i64, h:
     Ok(Some(CutLine { v: [screen(&e0)?, screen(&e1)?], a: [e0.a, e1.a] }))
 }
 
+/// a clipped viewport vertex and its interpolated channels
+pub struct TriVertex<const N: usize> {
+    pub pos: (i128, i128),
+    pub attrs: [f32; N],
+}
+
 /// a triangle as WARP's clipper hands it to its setup
-pub enum TriCut {
+pub enum TriCut<const N: usize> {
     /// no vertex outside the viewport: the triangle as it is
     Whole,
     /// every vertex outside one side: nothing drawn
     Gone,
     /// cut: the polygon's vertices in 256ths of a pixel (x + 1/2), drawn as a fan from the first
-    Fan(Vec<(i128, i128)>),
+    Fan(Vec<TriVertex<N>>),
 }
 
 /// WARP's ClipTriangle for a pretransformed triangle (rhw 1) on a w × h viewport at the origin,
@@ -317,10 +329,10 @@ pub enum TriCut {
 /// rotated so the one of least x (then least y) comes first; Sutherland–Hodgman over the sides
 /// Left, Right, Top, Bottom in the codes, each crossing cut as cut_line cuts; the vertices back on
 /// the screen clamped to the viewport's clip-space square, RNE(((1/w · x) · scale + off) · 256)
-pub fn cut_tri(v: [(i64, i64); 3], w: i64, h: i64) -> Res<TriCut> {
+pub fn cut_tri<const N: usize>(v: [(i64, i64); 3], attrs: [[f32; N]; 3], w: i64, h: i64) -> Res<TriCut<N>> {
     let bad = || Fail::Bad;
-    let ends: Vec<CutEnd<0>> = v.iter().map(|&(x, y)| clip_end(x, y, [], w, h)).collect::<Res<_>>()?;
-    let out = |e: &CutEnd<0>, k: usize| e.d.get(k).is_some_and(|&d| d < 0.0);
+    let ends: Vec<CutEnd<N>> = v.into_iter().zip(attrs).map(|((x, y), a)| clip_end(x, y, a, w, h)).collect::<Res<_>>()?;
+    let out = |e: &CutEnd<N>, k: usize| e.d.get(k).is_some_and(|&d| d < 0.0);
     let any = |k: usize| ends.iter().any(|e| out(e, k));
     if (0..4).all(|k| !any(k)) {
         return Ok(TriCut::Whole);
@@ -333,7 +345,7 @@ pub fn cut_tri(v: [(i64, i64); 3], w: i64, h: i64) -> Res<TriCut> {
         let (a, b) = (v.get(i).copied().unwrap_or_default(), v.get(j).copied().unwrap_or_default());
         a.0.cmp(&b.0).then(a.1.cmp(&b.1))
     }).ok_or_else(bad)?;
-    let mut poly: Vec<CutEnd<0>> = ends.iter().cycle().skip(first).take(3).copied().collect();
+    let mut poly: Vec<CutEnd<N>> = ends.iter().cycle().skip(first).take(3).copied().collect();
     for k in 0..4usize {
         if !any(k) {
             continue;
@@ -357,7 +369,7 @@ pub fn cut_tri(v: [(i64, i64); 3], w: i64, h: i64) -> Res<TriCut> {
     if poly.len() < 3 {
         return Ok(TriCut::Gone);
     }
-    Ok(TriCut::Fan(poly.iter().map(|e| screen(e, w, h)).collect::<Res<_>>()?))
+    Ok(TriCut::Fan(poly.iter().map(|e| Ok(TriVertex { pos: screen(e, w, h)?, attrs: e.a })).collect::<Res<_>>()?))
 }
 
 /// a TL end (16ths of a pixel, rhw 1) in WARP's clip space on a w × h viewport
