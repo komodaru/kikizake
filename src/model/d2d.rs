@@ -3995,6 +3995,8 @@ fn wide_rectangle_clip(points: &[(f64, f64)], target_width: usize, target_height
         }
         RectangleClip::Contours(polygons)
     };
+    // Intersect a vertical edge with the bottom scan guard.
+    let bottom_numerator = |x: f32| x * (last - t) - x * (last - b);
     if upper_left && exceeds_guard {
         if t >= last || near < -last {
             return Some(RectangleClip::Contours(Vec::new()));
@@ -4003,14 +4005,13 @@ fn wide_rectangle_clip(points: &[(f64, f64)], target_width: usize, target_height
         if b > last {
             // Intersect the vertical edges with the horizontal guard.
             // Both products round before the subtraction in the numerator.
-            let numerator = |x: f32| x * (last - t) - x * (last - b);
-            let near_at_guard = numerator(near) / (b - t);
+            let near_at_guard = bottom_numerator(near) / (b - t);
             if near_at_guard < -last {
                 return Some(RectangleClip::Contours(Vec::new()));
             }
             // An edge inside the guard can cancel other contours even
             // when this rectangle is entirely left of the target.
-            if numerator(far).is_infinite() {
+            if bottom_numerator(far).is_infinite() {
                 return Some(RectangleClip::CancelFill);
             }
             if near < 0.0 {
@@ -4039,43 +4040,67 @@ fn wide_rectangle_clip(points: &[(f64, f64)], target_width: usize, target_height
     if near.abs() > FIXED_SCAN_LIMIT {
         return None;
     }
-    let can_project = t >= -SCAN_GUARD && (t > 0.0 || !top_overflow)
-        && (!exceeds_guard || !upper_left);
-    if can_project && b >= SCAN_GUARD / 2.0 && near > 0.0
-        && f64::from((near - b).abs()) <= 2.0 * (width + depth)
-    {
+    if t < -last && near > 0.0 {
+        // The top cut also overflows the far edge. With both X edges
+        // outside the guard on the right, it drops only this contour.
+        return Some(if far < 0.0 || near <= last { RectangleClip::CancelFill }
+            else { RectangleClip::Contours(Vec::new()) });
+    }
+    let upper_x = f64::from(near);
+    let clip_bottom = b > last && (far > 0.0 || t > 0.0 && top_overflow && bottom_numerator(far).is_finite());
+    let (near, b) = if clip_bottom && near >= -last && t >= -last {
+        if near > last {
+            return Some(RectangleClip::Contours(Vec::new()));
+        }
+        if bottom_numerator(far).is_infinite() {
+            return Some(RectangleClip::CancelFill);
+        }
+        let clipped_x = bottom_numerator(near) / (b - t);
+        if clipped_x.abs() > last || t >= last {
+            return Some(RectangleClip::Contours(Vec::new()));
+        }
+        if (far * last).is_finite() {
+            // The clipped edge can be rasterized without a replacement diagonal.
+            let mut band = vec![(f64::from(near), f64::from(t)), (f64::from(clipped_x), f64::from(last)),
+                (f64::from(last), f64::from(last)), (f64::from(last), f64::from(t))];
+            if !downward {
+                band.reverse();
+            }
+            return Some(RectangleClip::Contours(vec![band]));
+        }
+        (clipped_x, last)
+    } else {
+        (near, b)
+    };
+    if near > 0.0 || near >= -last && b <= last && t >= -last {
         // The finite corner has to fit in the guard's last whole pixel.
-        if exceeds_guard {
+        if near.max(b) > last {
             let failed_edge = b > last && (far < 0.0 || near <= last);
             return Some(if failed_edge { RectangleClip::CancelFill }
                 else { RectangleClip::Contours(Vec::new()) });
         }
-        if frame == Frame::Aliased {
-            // The guard corner is already centered in the aliased frame.
-            let corner = 0.5 - f64::from(guard);
-            let (x, b) = (f64::from(near), f64::from(b));
-            // Keep the long diagonal intact so the fixed-point scan converter
-            // interpolates between its snapped endpoints.
-            let mut polygons = vec![vec![(corner, corner), (x, corner), (x, b)]];
-            if upper_left {
-                // Above the top, subtract the full band to keep the other
-                // side of the diagonal with the opposite winding.
-                let top = upper_band_top;
-                polygons.push(vec![(corner, top), (x, top), (x, corner), (corner, corner)]);
-            }
-            if !downward {
-                for polygon in &mut polygons {
-                    polygon.reverse();
-                }
-            }
-            return Some(RectangleClip::Contours(polygons));
+        // Preserve the full diagonal from the centered guard corner.
+        // Rounding it at the top of the target loses subpixel steps.
+        let corner = 0.5 - f64::from(guard);
+        let (x, b) = (f64::from(near), f64::from(b));
+        let mut polygons = vec![vec![(corner, corner), (x, corner), (x, b)]];
+        if upper_left {
+            // Above the top, subtract the full band to keep the other
+            // side of the diagonal with the opposite winding.
+            let top = upper_band_top;
+            polygons.push(vec![(corner, top), (x, top), (x, corner), (corner, corner)]);
+        } else if t > 0.0 && top_overflow {
+            polygons.push(vec![(upper_x, f64::from(t)), (upper_x, corner), (corner, corner)]);
+        } else if t > 0.0 && far > 0.0 && x < width + 1.0 {
+            let top = f64::from(t);
+            polygons.push(vec![(x, corner), (width + 1.0, corner), (width + 1.0, top), (x, top)]);
         }
-        // Setup uses the line from the lower guard corner to the finite
-        // bottom. The span then advances one fixed X unit for each Y unit.
-        let height = b - 1.0 / 16.0;
-        let slope = (near + guard) / (height + guard);
-        let start = f64::from(((near - slope * height) * 16.0).floor() / 16.0);
-        return Some(projected_contours(start, depth.min(f64::from(height))));
+        if !downward {
+            for polygon in &mut polygons {
+                polygon.reverse();
+            }
+        }
+        return Some(RectangleClip::Contours(polygons));
     }
     // The larger measured range still uses the lower diagonal when a top
     // above the target has a finite product.
