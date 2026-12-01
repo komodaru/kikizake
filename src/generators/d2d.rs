@@ -1328,6 +1328,29 @@ end");
             }
         }
     }
+    for (mapping, state, x, y, dx, dy) in [
+        ("identity", "", 3.5625, 3.5625, 1.0, 1.0),
+        ("turn", "d2xform 0 1 -1 0 8 0\n", 3.5625, 4.4375, 1.0, -1.0),
+        ("reflect", "d2xform -1 0 0 -1 8 8\n", 4.4375, 4.4375, -1.0, -1.0),
+        ("shift", "d2xform 1 0 0 1 2.25 1.125\n", 1.3125, 2.4375, 1.0, 1.0),
+        ("dpi", "d2dpi 192 48\nd2xform 0.25 0 0 4 1 1\n", 3.125, 1.53125, 2.0, 0.5),
+    ] {
+        for step in -3..=3 {
+            let delta = f64::from(step) / 1024.0;
+            let (l, t) = (x + delta * dx, y - delta * dy);
+            let inside = format!("{l} {t} {} {}", l + 2.25, t + 1.125);
+            // The stroke is wider than the source rectangle is high.
+            let thin = format!("{} {} {} {}", l + 0.25, t + 0.25, l + 2.0, t + 0.5);
+            for (api, cmd) in [
+                ("fill", format!("d2fill {inside} {color}")),
+                ("fill-geometry", format!("d2rect 0 {inside}\nd2fillg 0 {color}")),
+                ("wide-stroke", format!("d2drawrect {thin} 0.5 {color}")),
+                ("wide-stroke-geometry", format!("d2rect 0 {thin}\nd2drawg 0 0.5 {color}")),
+            ] {
+                emit(s, &format!("aa-{mapping}-{step}-{api}"), "per", &format!("{state}{cmd}\n"));
+            }
+        }
+    }
 }
 
 /// Focused native measurements for render-target and geometry boundary contracts.
