@@ -8728,3 +8728,1251 @@ d3dclear 0xff70402a
 d3dtri 0xa354f3eb/0xa3248c65/0xa374b1b3 -20 -18 220 104 73 215 spec 0x10604c/0x46629935/0xe3a7af25
 d3ddump
 end
+case interpolated-alpha-hal-gouraud-inside-diffuse-blend
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc 16 16 160 16 16 160 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-hal-gouraud-inside-diffuse-less
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 2
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc 16 16 160 16 16 160 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-hal-gouraud-inside-diffuse-equal
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 3
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc 16 16 160 16 16 160 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-hal-gouraud-inside-diffuse-greater
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 5
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc 16 16 160 16 16 160 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-hal-gouraud-inside-fog-blend
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3drs set 28 1
+d3drs set 34 0xff527416
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc 16 16 160 16 16 160 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-hal-gouraud-inside-fog-less
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 2
+d3drs set 28 1
+d3drs set 34 0xff527416
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc 16 16 160 16 16 160 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-hal-gouraud-inside-fog-equal
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 3
+d3drs set 28 1
+d3drs set 34 0xff527416
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc 16 16 160 16 16 160 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-hal-gouraud-inside-fog-greater
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 5
+d3drs set 28 1
+d3drs set 34 0xff527416
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc 16 16 160 16 16 160 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-hal-gouraud-side-diffuse-blend
+d3d 7
+d3ddev hal 565 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -24 16 128 44 -24 164 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-hal-gouraud-side-diffuse-less
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 2
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -24 16 128 44 -24 164 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-hal-gouraud-side-diffuse-equal
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 3
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -24 16 128 44 -24 164 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-hal-gouraud-side-diffuse-greater
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 5
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -24 16 128 44 -24 164 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-hal-gouraud-side-fog-blend
+d3d 7
+d3ddev hal 565 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3drs set 28 1
+d3drs set 34 0xff527416
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -24 16 128 44 -24 164 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-hal-gouraud-side-fog-less
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 2
+d3drs set 28 1
+d3drs set 34 0xff527416
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -24 16 128 44 -24 164 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-hal-gouraud-side-fog-equal
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 3
+d3drs set 28 1
+d3drs set 34 0xff527416
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -24 16 128 44 -24 164 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-hal-gouraud-side-fog-greater
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 5
+d3drs set 28 1
+d3drs set 34 0xff527416
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -24 16 128 44 -24 164 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-hal-gouraud-corner-diffuse-blend
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -20 -18 220 104 73 215 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-hal-gouraud-corner-diffuse-less
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 2
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -20 -18 220 104 73 215 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-hal-gouraud-corner-diffuse-equal
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 3
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -20 -18 220 104 73 215 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-hal-gouraud-corner-diffuse-greater
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 5
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -20 -18 220 104 73 215 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-hal-gouraud-corner-fog-blend
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3drs set 28 1
+d3drs set 34 0xff527416
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -20 -18 220 104 73 215 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-hal-gouraud-corner-fog-less
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 2
+d3drs set 28 1
+d3drs set 34 0xff527416
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -20 -18 220 104 73 215 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-hal-gouraud-corner-fog-equal
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 3
+d3drs set 28 1
+d3drs set 34 0xff527416
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -20 -18 220 104 73 215 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-hal-gouraud-corner-fog-greater
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 5
+d3drs set 28 1
+d3drs set 34 0xff527416
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -20 -18 220 104 73 215 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-hal-flat-inside-diffuse-blend
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 1
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc 16 16 160 16 16 160 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-hal-flat-inside-diffuse-less
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 1
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 2
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc 16 16 160 16 16 160 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-hal-flat-inside-diffuse-equal
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 1
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 3
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc 16 16 160 16 16 160 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-hal-flat-inside-diffuse-greater
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 1
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 5
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc 16 16 160 16 16 160 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-hal-flat-inside-fog-blend
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 1
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3drs set 28 1
+d3drs set 34 0xff527416
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc 16 16 160 16 16 160 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-hal-flat-inside-fog-less
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 1
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 2
+d3drs set 28 1
+d3drs set 34 0xff527416
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc 16 16 160 16 16 160 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-hal-flat-inside-fog-equal
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 1
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 3
+d3drs set 28 1
+d3drs set 34 0xff527416
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc 16 16 160 16 16 160 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-hal-flat-inside-fog-greater
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 1
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 5
+d3drs set 28 1
+d3drs set 34 0xff527416
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc 16 16 160 16 16 160 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-hal-flat-side-diffuse-blend
+d3d 7
+d3ddev hal 565 12 12
+d3drs set 22 1
+d3drs set 9 1
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -24 16 128 44 -24 164 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-hal-flat-side-diffuse-less
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 1
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 2
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -24 16 128 44 -24 164 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-hal-flat-side-diffuse-equal
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 1
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 3
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -24 16 128 44 -24 164 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-hal-flat-side-diffuse-greater
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 1
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 5
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -24 16 128 44 -24 164 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-hal-flat-side-fog-blend
+d3d 7
+d3ddev hal 565 12 12
+d3drs set 22 1
+d3drs set 9 1
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3drs set 28 1
+d3drs set 34 0xff527416
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -24 16 128 44 -24 164 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-hal-flat-side-fog-less
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 1
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 2
+d3drs set 28 1
+d3drs set 34 0xff527416
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -24 16 128 44 -24 164 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-hal-flat-side-fog-equal
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 1
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 3
+d3drs set 28 1
+d3drs set 34 0xff527416
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -24 16 128 44 -24 164 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-hal-flat-side-fog-greater
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 1
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 5
+d3drs set 28 1
+d3drs set 34 0xff527416
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -24 16 128 44 -24 164 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-hal-flat-corner-diffuse-blend
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 1
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -20 -18 220 104 73 215 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-hal-flat-corner-diffuse-less
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 1
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 2
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -20 -18 220 104 73 215 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-hal-flat-corner-diffuse-equal
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 1
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 3
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -20 -18 220 104 73 215 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-hal-flat-corner-diffuse-greater
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 1
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 5
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -20 -18 220 104 73 215 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-hal-flat-corner-fog-blend
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 1
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3drs set 28 1
+d3drs set 34 0xff527416
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -20 -18 220 104 73 215 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-hal-flat-corner-fog-less
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 1
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 2
+d3drs set 28 1
+d3drs set 34 0xff527416
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -20 -18 220 104 73 215 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-hal-flat-corner-fog-equal
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 1
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 3
+d3drs set 28 1
+d3drs set 34 0xff527416
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -20 -18 220 104 73 215 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-hal-flat-corner-fog-greater
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 1
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 5
+d3drs set 28 1
+d3drs set 34 0xff527416
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -20 -18 220 104 73 215 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-tnl-gouraud-inside-diffuse-blend
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc 16 16 160 16 16 160 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-tnl-gouraud-inside-diffuse-less
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 2
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc 16 16 160 16 16 160 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-tnl-gouraud-inside-diffuse-equal
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 3
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc 16 16 160 16 16 160 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-tnl-gouraud-inside-diffuse-greater
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 5
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc 16 16 160 16 16 160 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-tnl-gouraud-inside-fog-blend
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3drs set 28 1
+d3drs set 34 0xff527416
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc 16 16 160 16 16 160 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-tnl-gouraud-inside-fog-less
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 2
+d3drs set 28 1
+d3drs set 34 0xff527416
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc 16 16 160 16 16 160 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-tnl-gouraud-inside-fog-equal
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 3
+d3drs set 28 1
+d3drs set 34 0xff527416
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc 16 16 160 16 16 160 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-tnl-gouraud-inside-fog-greater
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 5
+d3drs set 28 1
+d3drs set 34 0xff527416
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc 16 16 160 16 16 160 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-tnl-gouraud-side-diffuse-blend
+d3d 7
+d3ddev tnl 565 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -24 16 128 44 -24 164 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-tnl-gouraud-side-diffuse-less
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 2
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -24 16 128 44 -24 164 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-tnl-gouraud-side-diffuse-equal
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 3
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -24 16 128 44 -24 164 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-tnl-gouraud-side-diffuse-greater
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 5
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -24 16 128 44 -24 164 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-tnl-gouraud-side-fog-blend
+d3d 7
+d3ddev tnl 565 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3drs set 28 1
+d3drs set 34 0xff527416
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -24 16 128 44 -24 164 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-tnl-gouraud-side-fog-less
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 2
+d3drs set 28 1
+d3drs set 34 0xff527416
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -24 16 128 44 -24 164 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-tnl-gouraud-side-fog-equal
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 3
+d3drs set 28 1
+d3drs set 34 0xff527416
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -24 16 128 44 -24 164 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-tnl-gouraud-side-fog-greater
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 5
+d3drs set 28 1
+d3drs set 34 0xff527416
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -24 16 128 44 -24 164 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-tnl-gouraud-corner-diffuse-blend
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -20 -18 220 104 73 215 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-tnl-gouraud-corner-diffuse-less
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 2
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -20 -18 220 104 73 215 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-tnl-gouraud-corner-diffuse-equal
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 3
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -20 -18 220 104 73 215 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-tnl-gouraud-corner-diffuse-greater
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 5
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -20 -18 220 104 73 215 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-tnl-gouraud-corner-fog-blend
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3drs set 28 1
+d3drs set 34 0xff527416
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -20 -18 220 104 73 215 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-tnl-gouraud-corner-fog-less
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 2
+d3drs set 28 1
+d3drs set 34 0xff527416
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -20 -18 220 104 73 215 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-tnl-gouraud-corner-fog-equal
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 3
+d3drs set 28 1
+d3drs set 34 0xff527416
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -20 -18 220 104 73 215 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-tnl-gouraud-corner-fog-greater
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 5
+d3drs set 28 1
+d3drs set 34 0xff527416
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -20 -18 220 104 73 215 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-tnl-flat-inside-diffuse-blend
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 1
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc 16 16 160 16 16 160 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-tnl-flat-inside-diffuse-less
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 1
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 2
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc 16 16 160 16 16 160 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-tnl-flat-inside-diffuse-equal
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 1
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 3
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc 16 16 160 16 16 160 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-tnl-flat-inside-diffuse-greater
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 1
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 5
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc 16 16 160 16 16 160 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-tnl-flat-inside-fog-blend
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 1
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3drs set 28 1
+d3drs set 34 0xff527416
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc 16 16 160 16 16 160 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-tnl-flat-inside-fog-less
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 1
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 2
+d3drs set 28 1
+d3drs set 34 0xff527416
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc 16 16 160 16 16 160 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-tnl-flat-inside-fog-equal
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 1
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 3
+d3drs set 28 1
+d3drs set 34 0xff527416
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc 16 16 160 16 16 160 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-tnl-flat-inside-fog-greater
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 1
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 5
+d3drs set 28 1
+d3drs set 34 0xff527416
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc 16 16 160 16 16 160 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-tnl-flat-side-diffuse-blend
+d3d 7
+d3ddev tnl 565 12 12
+d3drs set 22 1
+d3drs set 9 1
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -24 16 128 44 -24 164 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-tnl-flat-side-diffuse-less
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 1
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 2
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -24 16 128 44 -24 164 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-tnl-flat-side-diffuse-equal
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 1
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 3
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -24 16 128 44 -24 164 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-tnl-flat-side-diffuse-greater
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 1
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 5
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -24 16 128 44 -24 164 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-tnl-flat-side-fog-blend
+d3d 7
+d3ddev tnl 565 12 12
+d3drs set 22 1
+d3drs set 9 1
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3drs set 28 1
+d3drs set 34 0xff527416
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -24 16 128 44 -24 164 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-tnl-flat-side-fog-less
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 1
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 2
+d3drs set 28 1
+d3drs set 34 0xff527416
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -24 16 128 44 -24 164 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-tnl-flat-side-fog-equal
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 1
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 3
+d3drs set 28 1
+d3drs set 34 0xff527416
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -24 16 128 44 -24 164 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-tnl-flat-side-fog-greater
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 1
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 5
+d3drs set 28 1
+d3drs set 34 0xff527416
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -24 16 128 44 -24 164 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-tnl-flat-corner-diffuse-blend
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 1
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -20 -18 220 104 73 215 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-tnl-flat-corner-diffuse-less
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 1
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 2
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -20 -18 220 104 73 215 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-tnl-flat-corner-diffuse-equal
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 1
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 3
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -20 -18 220 104 73 215 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-tnl-flat-corner-diffuse-greater
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 1
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 5
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -20 -18 220 104 73 215 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-tnl-flat-corner-fog-blend
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 1
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3drs set 28 1
+d3drs set 34 0xff527416
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -20 -18 220 104 73 215 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-tnl-flat-corner-fog-less
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 1
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 2
+d3drs set 28 1
+d3drs set 34 0xff527416
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -20 -18 220 104 73 215 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-tnl-flat-corner-fog-equal
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 1
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 3
+d3drs set 28 1
+d3drs set 34 0xff527416
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -20 -18 220 104 73 215 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
+case interpolated-alpha-tnl-flat-corner-fog-greater
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 1
+d3drs set 15 1
+d3drs set 24 128
+d3drs set 25 5
+d3drs set 28 1
+d3drs set 34 0xff527416
+d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc -20 -18 220 104 73 215 spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end
