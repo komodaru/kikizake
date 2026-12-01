@@ -424,6 +424,32 @@ fn clip_end<const N: usize>(x: i64, y: i64, a: [f32; N], w: i64, h: i64) -> Res<
     Ok(CutEnd { x: cx, y: cy, w: cw, d: [cw + cx, cw - cx, cw - cy, cw + cy], a })
 }
 
+/// Clip vertices with homogeneous w = 1 against the four viewport planes.
+pub(super) fn clip_viewport_polygon(points: &[(f32, f32)]) -> Res<Vec<(f32, f32)>> {
+    let mut polygon: Vec<CutEnd<0>> = points.iter().map(|&(x, y)| CutEnd {
+        x, y, w: 1.0, d: [1.0 + x, 1.0 - x, 1.0 + y, 1.0 - y], a: [],
+    }).collect();
+    for side in 0..4 {
+        let Some(&last) = polygon.last() else { break };
+        let inside = |point: &CutEnd<0>| point.d.get(side).is_some_and(|&distance| distance >= 0.0);
+        let mut previous = last;
+        let mut next = Vec::new();
+        for &vertex in &polygon {
+            match (inside(&previous), inside(&vertex)) {
+                (true, false) => next.push(cut(side, &previous, &vertex)?),
+                (false, true) => next.push(cut(side, &vertex, &previous)?),
+                (true, true) | (false, false) => {}
+            }
+            if inside(&vertex) {
+                next.push(vertex);
+            }
+            previous = vertex;
+        }
+        polygon = next;
+    }
+    Ok(polygon.into_iter().map(|p| (p.x.clamp(-1.0, 1.0), p.y.clamp(-1.0, 1.0))).collect())
+}
+
 /// the crossing of side k from the end inside to the one outside: in + (out − in) · d_in /
 /// (d_in − d_out) for every value, the differences in f32, the rest in double rounded once
 fn cut<const N: usize>(k: usize, inside: &CutEnd<N>, outside: &CutEnd<N>) -> Res<CutEnd<N>> {

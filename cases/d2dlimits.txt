@@ -11103,6 +11103,1046 @@ d2xform 1 0 0 1 0 0
 d2fill 0 0 1 1 0 255 0 255
 d2read
 end
+case target-rect-oblique-projection-tie-direct-rectangle
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2xform 0.75 -0.75 0.25 -1.25 5.376953125 7.376953125
+d2drawrect 0 1.5 1.625 3 -0.5 255 100 0 150
+d2read
+end
+case target-rect-oblique-projection-tie-direct-geometry
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2xform 0.75 -0.75 0.25 -1.25 5.376953125 7.376953125
+d2rect 0 0 1.5 1.625 3
+d2drawg 0 -0.5 255 100 0 150
+d2read
+end
+case target-rect-oblique-projection-tie-dpi-rectangle
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 192 48
+d2xform 0.375 -1.5 0.125 -2.5 2.6884765625 14.75390625
+d2drawrect 0 1.5 1.625 3 -0.5 255 100 0 150
+d2dpi 96 96
+d2read
+end
+case target-rect-oblique-projection-tie-dpi-geometry
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 192 48
+d2xform 0.375 -1.5 0.125 -2.5 2.6884765625 14.75390625
+d2rect 0 0 1.5 1.625 3
+d2drawg 0 -0.5 255 100 0 150
+d2dpi 96 96
+d2read
+end
+case target-rect-oblique-projection-tie-clip-rectangle
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2clip 1 1 9 8 aliased
+d2xform 0.75 -0.75 0.25 -1.25 5.376953125 7.376953125
+d2drawrect 0 1.5 1.625 3 -0.5 255 100 0 150
+d2unclip
+d2read
+end
+case target-rect-oblique-projection-tie-clip-geometry
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2clip 1 1 9 8 aliased
+d2xform 0.75 -0.75 0.25 -1.25 5.376953125 7.376953125
+d2rect 0 0 1.5 1.625 3
+d2drawg 0 -0.5 255 100 0 150
+d2unclip
+d2read
+end
+case target-rect-oblique-projection-tie-layer-rectangle
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2layer 1 1 9 8 0.625
+d2xform 0.75 -0.75 0.25 -1.25 5.376953125 7.376953125
+d2drawrect 0 1.5 1.625 3 -0.5 255 100 0 150
+d2poplayer
+d2read
+end
+case target-rect-oblique-projection-tie-layer-geometry
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2layer 1 1 9 8 0.625
+d2xform 0.75 -0.75 0.25 -1.25 5.376953125 7.376953125
+d2rect 0 0 1.5 1.625 3
+d2drawg 0 -0.5 255 100 0 150
+d2poplayer
+d2read
+end
+case target-rect-oblique-projection-negative-direct-rectangle
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2xform 1.25 0.75 -0.25 0.75 -1.310546875 -1.248046875
+d2drawrect 0.75 0.125 3.875 2.5 1 255 100 0 150
+d2read
+end
+case target-rect-oblique-projection-negative-direct-geometry
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2xform 1.25 0.75 -0.25 0.75 -1.310546875 -1.248046875
+d2rect 0 0.75 0.125 3.875 2.5
+d2drawg 0 1 255 100 0 150
+d2read
+end
+case target-rect-oblique-projection-negative-dpi-rectangle
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 192 48
+d2xform 0.625 1.5 -0.125 1.5 -0.6552734375 -2.49609375
+d2drawrect 0.75 0.125 3.875 2.5 1 255 100 0 150
+d2dpi 96 96
+d2read
+end
+case target-rect-oblique-projection-negative-dpi-geometry
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 192 48
+d2xform 0.625 1.5 -0.125 1.5 -0.6552734375 -2.49609375
+d2rect 0 0.75 0.125 3.875 2.5
+d2drawg 0 1 255 100 0 150
+d2dpi 96 96
+d2read
+end
+case target-rect-oblique-projection-negative-clip-rectangle
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2clip 1 1 9 8 aliased
+d2xform 1.25 0.75 -0.25 0.75 -1.310546875 -1.248046875
+d2drawrect 0.75 0.125 3.875 2.5 1 255 100 0 150
+d2unclip
+d2read
+end
+case target-rect-oblique-projection-negative-clip-geometry
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2clip 1 1 9 8 aliased
+d2xform 1.25 0.75 -0.25 0.75 -1.310546875 -1.248046875
+d2rect 0 0.75 0.125 3.875 2.5
+d2drawg 0 1 255 100 0 150
+d2unclip
+d2read
+end
+case target-rect-oblique-projection-negative-layer-rectangle
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2layer 1 1 9 8 0.625
+d2xform 1.25 0.75 -0.25 0.75 -1.310546875 -1.248046875
+d2drawrect 0.75 0.125 3.875 2.5 1 255 100 0 150
+d2poplayer
+d2read
+end
+case target-rect-oblique-projection-negative-layer-geometry
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2layer 1 1 9 8 0.625
+d2xform 1.25 0.75 -0.25 0.75 -1.310546875 -1.248046875
+d2rect 0 0.75 0.125 3.875 2.5
+d2drawg 0 1 255 100 0 150
+d2poplayer
+d2read
+end
+case target-rect-oblique-touching-inner-edges-direct-rectangle
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2xform 1 -0.625 -0.75 1.25 3.5009765625 2.5166015625
+d2drawrect 0.125 0.5 1.125 2 1 255 100 0 150
+d2read
+end
+case target-rect-oblique-touching-inner-edges-direct-geometry
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2xform 1 -0.625 -0.75 1.25 3.5009765625 2.5166015625
+d2rect 0 0.125 0.5 1.125 2
+d2drawg 0 1 255 100 0 150
+d2read
+end
+case target-rect-oblique-touching-inner-edges-dpi-rectangle
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 192 48
+d2xform 0.5 -1.25 -0.375 2.5 1.75048828125 5.033203125
+d2drawrect 0.125 0.5 1.125 2 1 255 100 0 150
+d2dpi 96 96
+d2read
+end
+case target-rect-oblique-touching-inner-edges-dpi-geometry
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 192 48
+d2xform 0.5 -1.25 -0.375 2.5 1.75048828125 5.033203125
+d2rect 0 0.125 0.5 1.125 2
+d2drawg 0 1 255 100 0 150
+d2dpi 96 96
+d2read
+end
+case target-rect-oblique-touching-inner-edges-clip-rectangle
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2clip 1 1 9 8 aliased
+d2xform 1 -0.625 -0.75 1.25 3.5009765625 2.5166015625
+d2drawrect 0.125 0.5 1.125 2 1 255 100 0 150
+d2unclip
+d2read
+end
+case target-rect-oblique-touching-inner-edges-clip-geometry
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2clip 1 1 9 8 aliased
+d2xform 1 -0.625 -0.75 1.25 3.5009765625 2.5166015625
+d2rect 0 0.125 0.5 1.125 2
+d2drawg 0 1 255 100 0 150
+d2unclip
+d2read
+end
+case target-rect-oblique-touching-inner-edges-layer-rectangle
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2layer 1 1 9 8 0.625
+d2xform 1 -0.625 -0.75 1.25 3.5009765625 2.5166015625
+d2drawrect 0.125 0.5 1.125 2 1 255 100 0 150
+d2poplayer
+d2read
+end
+case target-rect-oblique-touching-inner-edges-layer-geometry
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2layer 1 1 9 8 0.625
+d2xform 1 -0.625 -0.75 1.25 3.5009765625 2.5166015625
+d2rect 0 0.125 0.5 1.125 2
+d2drawg 0 1 255 100 0 150
+d2poplayer
+d2read
+end
+case target-rect-oblique-viewport-right-bottom-direct-rectangle
+d2target 9 3
+d2aa aliased
+d2clear 17 38 52 255
+d2xform 0.75 -0.75 1.5 1.25 -8.951171875 -9.4365234375
+d2drawrect -1 3.25 4.125 9.125 3.125 255 100 0 150
+d2read
+end
+case target-rect-oblique-viewport-right-bottom-direct-geometry
+d2target 9 3
+d2aa aliased
+d2clear 17 38 52 255
+d2xform 0.75 -0.75 1.5 1.25 -8.951171875 -9.4365234375
+d2rect 0 -1 3.25 4.125 9.125
+d2drawg 0 3.125 255 100 0 150
+d2read
+end
+case target-rect-oblique-viewport-right-bottom-dpi-rectangle
+d2target 9 3
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 192 48
+d2xform 0.375 -1.5 0.75 2.5 -4.4755859375 -18.873046875
+d2drawrect -1 3.25 4.125 9.125 3.125 255 100 0 150
+d2dpi 96 96
+d2read
+end
+case target-rect-oblique-viewport-right-bottom-dpi-geometry
+d2target 9 3
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 192 48
+d2xform 0.375 -1.5 0.75 2.5 -4.4755859375 -18.873046875
+d2rect 0 -1 3.25 4.125 9.125
+d2drawg 0 3.125 255 100 0 150
+d2dpi 96 96
+d2read
+end
+case target-rect-oblique-viewport-right-bottom-clip-rectangle
+d2target 9 3
+d2aa aliased
+d2clear 17 38 52 255
+d2clip 1 1 8 2 aliased
+d2xform 0.75 -0.75 1.5 1.25 -8.951171875 -9.4365234375
+d2drawrect -1 3.25 4.125 9.125 3.125 255 100 0 150
+d2unclip
+d2read
+end
+case target-rect-oblique-viewport-right-bottom-clip-geometry
+d2target 9 3
+d2aa aliased
+d2clear 17 38 52 255
+d2clip 1 1 8 2 aliased
+d2xform 0.75 -0.75 1.5 1.25 -8.951171875 -9.4365234375
+d2rect 0 -1 3.25 4.125 9.125
+d2drawg 0 3.125 255 100 0 150
+d2unclip
+d2read
+end
+case target-rect-oblique-viewport-right-bottom-layer-rectangle
+d2target 9 3
+d2aa aliased
+d2clear 17 38 52 255
+d2layer 1 1 8 2 0.625
+d2xform 0.75 -0.75 1.5 1.25 -8.951171875 -9.4365234375
+d2drawrect -1 3.25 4.125 9.125 3.125 255 100 0 150
+d2poplayer
+d2read
+end
+case target-rect-oblique-viewport-right-bottom-layer-geometry
+d2target 9 3
+d2aa aliased
+d2clear 17 38 52 255
+d2layer 1 1 8 2 0.625
+d2xform 0.75 -0.75 1.5 1.25 -8.951171875 -9.4365234375
+d2rect 0 -1 3.25 4.125 9.125
+d2drawg 0 3.125 255 100 0 150
+d2poplayer
+d2read
+end
+case target-rect-oblique-viewport-left-direct-rectangle
+d2target 8 12
+d2aa aliased
+d2clear 17 38 52 255
+d2xform -1.125 -1.5 -1.75 -1.625 8.9072265625 20.82421875
+d2drawrect 3.875 1.625 7.125 2.75 0.75 255 100 0 150
+d2read
+end
+case target-rect-oblique-viewport-left-direct-geometry
+d2target 8 12
+d2aa aliased
+d2clear 17 38 52 255
+d2xform -1.125 -1.5 -1.75 -1.625 8.9072265625 20.82421875
+d2rect 0 3.875 1.625 7.125 2.75
+d2drawg 0 0.75 255 100 0 150
+d2read
+end
+case target-rect-oblique-viewport-left-dpi-rectangle
+d2target 8 12
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 192 48
+d2xform -0.5625 -3 -0.875 -3.25 4.45361328125 41.6484375
+d2drawrect 3.875 1.625 7.125 2.75 0.75 255 100 0 150
+d2dpi 96 96
+d2read
+end
+case target-rect-oblique-viewport-left-dpi-geometry
+d2target 8 12
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 192 48
+d2xform -0.5625 -3 -0.875 -3.25 4.45361328125 41.6484375
+d2rect 0 3.875 1.625 7.125 2.75
+d2drawg 0 0.75 255 100 0 150
+d2dpi 96 96
+d2read
+end
+case target-rect-oblique-viewport-left-clip-rectangle
+d2target 8 12
+d2aa aliased
+d2clear 17 38 52 255
+d2clip 1 1 7 11 aliased
+d2xform -1.125 -1.5 -1.75 -1.625 8.9072265625 20.82421875
+d2drawrect 3.875 1.625 7.125 2.75 0.75 255 100 0 150
+d2unclip
+d2read
+end
+case target-rect-oblique-viewport-left-clip-geometry
+d2target 8 12
+d2aa aliased
+d2clear 17 38 52 255
+d2clip 1 1 7 11 aliased
+d2xform -1.125 -1.5 -1.75 -1.625 8.9072265625 20.82421875
+d2rect 0 3.875 1.625 7.125 2.75
+d2drawg 0 0.75 255 100 0 150
+d2unclip
+d2read
+end
+case target-rect-oblique-viewport-left-layer-rectangle
+d2target 8 12
+d2aa aliased
+d2clear 17 38 52 255
+d2layer 1 1 7 11 0.625
+d2xform -1.125 -1.5 -1.75 -1.625 8.9072265625 20.82421875
+d2drawrect 3.875 1.625 7.125 2.75 0.75 255 100 0 150
+d2poplayer
+d2read
+end
+case target-rect-oblique-viewport-left-layer-geometry
+d2target 8 12
+d2aa aliased
+d2clear 17 38 52 255
+d2layer 1 1 7 11 0.625
+d2xform -1.125 -1.5 -1.75 -1.625 8.9072265625 20.82421875
+d2rect 0 3.875 1.625 7.125 2.75
+d2drawg 0 0.75 255 100 0 150
+d2poplayer
+d2read
+end
+case target-rect-oblique-viewport-corner-direct-rectangle
+d2target 10 7
+d2aa aliased
+d2clear 17 38 52 255
+d2xform -1.5 0.5 -0.875 1.625 12.140625 -4.546875
+d2drawrect 1.125 -1.375 5.25 3.125 1.5 255 100 0 150
+d2read
+end
+case target-rect-oblique-viewport-corner-direct-geometry
+d2target 10 7
+d2aa aliased
+d2clear 17 38 52 255
+d2xform -1.5 0.5 -0.875 1.625 12.140625 -4.546875
+d2rect 0 1.125 -1.375 5.25 3.125
+d2drawg 0 1.5 255 100 0 150
+d2read
+end
+case target-rect-oblique-viewport-corner-dpi-rectangle
+d2target 10 7
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 192 48
+d2xform -0.75 1 -0.4375 3.25 6.0703125 -9.09375
+d2drawrect 1.125 -1.375 5.25 3.125 1.5 255 100 0 150
+d2dpi 96 96
+d2read
+end
+case target-rect-oblique-viewport-corner-dpi-geometry
+d2target 10 7
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 192 48
+d2xform -0.75 1 -0.4375 3.25 6.0703125 -9.09375
+d2rect 0 1.125 -1.375 5.25 3.125
+d2drawg 0 1.5 255 100 0 150
+d2dpi 96 96
+d2read
+end
+case target-rect-oblique-viewport-corner-clip-rectangle
+d2target 10 7
+d2aa aliased
+d2clear 17 38 52 255
+d2clip 1 1 9 6 aliased
+d2xform -1.5 0.5 -0.875 1.625 12.140625 -4.546875
+d2drawrect 1.125 -1.375 5.25 3.125 1.5 255 100 0 150
+d2unclip
+d2read
+end
+case target-rect-oblique-viewport-corner-clip-geometry
+d2target 10 7
+d2aa aliased
+d2clear 17 38 52 255
+d2clip 1 1 9 6 aliased
+d2xform -1.5 0.5 -0.875 1.625 12.140625 -4.546875
+d2rect 0 1.125 -1.375 5.25 3.125
+d2drawg 0 1.5 255 100 0 150
+d2unclip
+d2read
+end
+case target-rect-oblique-viewport-corner-layer-rectangle
+d2target 10 7
+d2aa aliased
+d2clear 17 38 52 255
+d2layer 1 1 9 6 0.625
+d2xform -1.5 0.5 -0.875 1.625 12.140625 -4.546875
+d2drawrect 1.125 -1.375 5.25 3.125 1.5 255 100 0 150
+d2poplayer
+d2read
+end
+case target-rect-oblique-viewport-corner-layer-geometry
+d2target 10 7
+d2aa aliased
+d2clear 17 38 52 255
+d2layer 1 1 9 6 0.625
+d2xform -1.5 0.5 -0.875 1.625 12.140625 -4.546875
+d2rect 0 1.125 -1.375 5.25 3.125
+d2drawg 0 1.5 255 100 0 150
+d2poplayer
+d2read
+end
+case target-rect-oblique-viewport-tall-direct-rectangle
+d2target 5 13
+d2aa aliased
+d2clear 17 38 52 255
+d2xform 0 1.75 1.5 1 -2.05859375 7.3154296875
+d2drawrect 3.25 2.875 -1.75 5.875 1 255 100 0 150
+d2read
+end
+case target-rect-oblique-viewport-tall-direct-geometry
+d2target 5 13
+d2aa aliased
+d2clear 17 38 52 255
+d2xform 0 1.75 1.5 1 -2.05859375 7.3154296875
+d2rect 0 3.25 2.875 -1.75 5.875
+d2drawg 0 1 255 100 0 150
+d2read
+end
+case target-rect-oblique-viewport-tall-dpi-rectangle
+d2target 5 13
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 192 48
+d2xform 0 3.5 0.75 2 -1.029296875 14.630859375
+d2drawrect 3.25 2.875 -1.75 5.875 1 255 100 0 150
+d2dpi 96 96
+d2read
+end
+case target-rect-oblique-viewport-tall-dpi-geometry
+d2target 5 13
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 192 48
+d2xform 0 3.5 0.75 2 -1.029296875 14.630859375
+d2rect 0 3.25 2.875 -1.75 5.875
+d2drawg 0 1 255 100 0 150
+d2dpi 96 96
+d2read
+end
+case target-rect-oblique-viewport-tall-clip-rectangle
+d2target 5 13
+d2aa aliased
+d2clear 17 38 52 255
+d2clip 1 1 4 12 aliased
+d2xform 0 1.75 1.5 1 -2.05859375 7.3154296875
+d2drawrect 3.25 2.875 -1.75 5.875 1 255 100 0 150
+d2unclip
+d2read
+end
+case target-rect-oblique-viewport-tall-clip-geometry
+d2target 5 13
+d2aa aliased
+d2clear 17 38 52 255
+d2clip 1 1 4 12 aliased
+d2xform 0 1.75 1.5 1 -2.05859375 7.3154296875
+d2rect 0 3.25 2.875 -1.75 5.875
+d2drawg 0 1 255 100 0 150
+d2unclip
+d2read
+end
+case target-rect-oblique-viewport-tall-layer-rectangle
+d2target 5 13
+d2aa aliased
+d2clear 17 38 52 255
+d2layer 1 1 4 12 0.625
+d2xform 0 1.75 1.5 1 -2.05859375 7.3154296875
+d2drawrect 3.25 2.875 -1.75 5.875 1 255 100 0 150
+d2poplayer
+d2read
+end
+case target-rect-oblique-viewport-tall-layer-geometry
+d2target 5 13
+d2aa aliased
+d2clear 17 38 52 255
+d2layer 1 1 4 12 0.625
+d2xform 0 1.75 1.5 1 -2.05859375 7.3154296875
+d2rect 0 3.25 2.875 -1.75 5.875
+d2drawg 0 1 255 100 0 150
+d2poplayer
+d2read
+end
+case target-rect-oblique-thin-diagonal-direct-rectangle
+d2target 16 7
+d2aa aliased
+d2clear 17 38 52 255
+d2xform 0.375 -0.375 -1.75 0.375 8.403076171875 1.01806640625
+d2drawrect -0.75 -1.875 -0.49609375 -0.74609375 0.00390625 255 100 0 150
+d2read
+end
+case target-rect-oblique-thin-diagonal-direct-geometry
+d2target 16 7
+d2aa aliased
+d2clear 17 38 52 255
+d2xform 0.375 -0.375 -1.75 0.375 8.403076171875 1.01806640625
+d2rect 0 -0.75 -1.875 -0.49609375 -0.74609375
+d2drawg 0 0.00390625 255 100 0 150
+d2read
+end
+case target-rect-oblique-thin-diagonal-dpi-rectangle
+d2target 16 7
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 192 48
+d2xform 0.1875 -0.75 -0.875 0.75 4.2015380859375 2.0361328125
+d2drawrect -0.75 -1.875 -0.49609375 -0.74609375 0.00390625 255 100 0 150
+d2dpi 96 96
+d2read
+end
+case target-rect-oblique-thin-diagonal-dpi-geometry
+d2target 16 7
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 192 48
+d2xform 0.1875 -0.75 -0.875 0.75 4.2015380859375 2.0361328125
+d2rect 0 -0.75 -1.875 -0.49609375 -0.74609375
+d2drawg 0 0.00390625 255 100 0 150
+d2dpi 96 96
+d2read
+end
+case target-rect-oblique-thin-diagonal-clip-rectangle
+d2target 16 7
+d2aa aliased
+d2clear 17 38 52 255
+d2clip 1 1 15 6 aliased
+d2xform 0.375 -0.375 -1.75 0.375 8.403076171875 1.01806640625
+d2drawrect -0.75 -1.875 -0.49609375 -0.74609375 0.00390625 255 100 0 150
+d2unclip
+d2read
+end
+case target-rect-oblique-thin-diagonal-clip-geometry
+d2target 16 7
+d2aa aliased
+d2clear 17 38 52 255
+d2clip 1 1 15 6 aliased
+d2xform 0.375 -0.375 -1.75 0.375 8.403076171875 1.01806640625
+d2rect 0 -0.75 -1.875 -0.49609375 -0.74609375
+d2drawg 0 0.00390625 255 100 0 150
+d2unclip
+d2read
+end
+case target-rect-oblique-thin-diagonal-layer-rectangle
+d2target 16 7
+d2aa aliased
+d2clear 17 38 52 255
+d2layer 1 1 15 6 0.625
+d2xform 0.375 -0.375 -1.75 0.375 8.403076171875 1.01806640625
+d2drawrect -0.75 -1.875 -0.49609375 -0.74609375 0.00390625 255 100 0 150
+d2poplayer
+d2read
+end
+case target-rect-oblique-thin-diagonal-layer-geometry
+d2target 16 7
+d2aa aliased
+d2clear 17 38 52 255
+d2layer 1 1 15 6 0.625
+d2xform 0.375 -0.375 -1.75 0.375 8.403076171875 1.01806640625
+d2rect 0 -0.75 -1.875 -0.49609375 -0.74609375
+d2drawg 0 0.00390625 255 100 0 150
+d2poplayer
+d2read
+end
+case target-rect-oblique-thin-reversed-direct-rectangle
+d2target 23 32
+d2aa aliased
+d2clear 17 38 52 255
+d2xform -0.5 1.125 0.25 -1.375 4.15966796875 18.01123046875
+d2drawrect 2.75390625 3.375 1 4.25390625 0.00390625 255 100 0 150
+d2read
+end
+case target-rect-oblique-thin-reversed-direct-geometry
+d2target 23 32
+d2aa aliased
+d2clear 17 38 52 255
+d2xform -0.5 1.125 0.25 -1.375 4.15966796875 18.01123046875
+d2rect 0 2.75390625 3.375 1 4.25390625
+d2drawg 0 0.00390625 255 100 0 150
+d2read
+end
+case target-rect-oblique-thin-reversed-dpi-rectangle
+d2target 23 32
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 192 48
+d2xform -0.25 2.25 0.125 -2.75 2.079833984375 36.0224609375
+d2drawrect 2.75390625 3.375 1 4.25390625 0.00390625 255 100 0 150
+d2dpi 96 96
+d2read
+end
+case target-rect-oblique-thin-reversed-dpi-geometry
+d2target 23 32
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 192 48
+d2xform -0.25 2.25 0.125 -2.75 2.079833984375 36.0224609375
+d2rect 0 2.75390625 3.375 1 4.25390625
+d2drawg 0 0.00390625 255 100 0 150
+d2dpi 96 96
+d2read
+end
+case target-rect-oblique-thin-reversed-clip-rectangle
+d2target 23 32
+d2aa aliased
+d2clear 17 38 52 255
+d2clip 1 1 22 31 aliased
+d2xform -0.5 1.125 0.25 -1.375 4.15966796875 18.01123046875
+d2drawrect 2.75390625 3.375 1 4.25390625 0.00390625 255 100 0 150
+d2unclip
+d2read
+end
+case target-rect-oblique-thin-reversed-clip-geometry
+d2target 23 32
+d2aa aliased
+d2clear 17 38 52 255
+d2clip 1 1 22 31 aliased
+d2xform -0.5 1.125 0.25 -1.375 4.15966796875 18.01123046875
+d2rect 0 2.75390625 3.375 1 4.25390625
+d2drawg 0 0.00390625 255 100 0 150
+d2unclip
+d2read
+end
+case target-rect-oblique-thin-reversed-layer-rectangle
+d2target 23 32
+d2aa aliased
+d2clear 17 38 52 255
+d2layer 1 1 22 31 0.625
+d2xform -0.5 1.125 0.25 -1.375 4.15966796875 18.01123046875
+d2drawrect 2.75390625 3.375 1 4.25390625 0.00390625 255 100 0 150
+d2poplayer
+d2read
+end
+case target-rect-oblique-thin-reversed-layer-geometry
+d2target 23 32
+d2aa aliased
+d2clear 17 38 52 255
+d2layer 1 1 22 31 0.625
+d2xform -0.5 1.125 0.25 -1.375 4.15966796875 18.01123046875
+d2rect 0 2.75390625 3.375 1 4.25390625
+d2drawg 0 0.00390625 255 100 0 150
+d2poplayer
+d2read
+end
+case target-rect-oblique-thin-clipped-direct-rectangle
+d2target 32 23
+d2aa aliased
+d2clear 17 38 52 255
+d2xform -0.875 0.5 0.375 -0.25 21.79296875 0.34716796875
+d2drawrect 0.5 4.00390625 1.75390625 0.375 0.00390625 255 100 0 150
+d2read
+end
+case target-rect-oblique-thin-clipped-direct-geometry
+d2target 32 23
+d2aa aliased
+d2clear 17 38 52 255
+d2xform -0.875 0.5 0.375 -0.25 21.79296875 0.34716796875
+d2rect 0 0.5 4.00390625 1.75390625 0.375
+d2drawg 0 0.00390625 255 100 0 150
+d2read
+end
+case target-rect-oblique-thin-clipped-dpi-rectangle
+d2target 32 23
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 192 48
+d2xform -0.4375 1 0.1875 -0.5 10.896484375 0.6943359375
+d2drawrect 0.5 4.00390625 1.75390625 0.375 0.00390625 255 100 0 150
+d2dpi 96 96
+d2read
+end
+case target-rect-oblique-thin-clipped-dpi-geometry
+d2target 32 23
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 192 48
+d2xform -0.4375 1 0.1875 -0.5 10.896484375 0.6943359375
+d2rect 0 0.5 4.00390625 1.75390625 0.375
+d2drawg 0 0.00390625 255 100 0 150
+d2dpi 96 96
+d2read
+end
+case target-rect-oblique-thin-clipped-clip-rectangle
+d2target 32 23
+d2aa aliased
+d2clear 17 38 52 255
+d2clip 1 1 31 22 aliased
+d2xform -0.875 0.5 0.375 -0.25 21.79296875 0.34716796875
+d2drawrect 0.5 4.00390625 1.75390625 0.375 0.00390625 255 100 0 150
+d2unclip
+d2read
+end
+case target-rect-oblique-thin-clipped-clip-geometry
+d2target 32 23
+d2aa aliased
+d2clear 17 38 52 255
+d2clip 1 1 31 22 aliased
+d2xform -0.875 0.5 0.375 -0.25 21.79296875 0.34716796875
+d2rect 0 0.5 4.00390625 1.75390625 0.375
+d2drawg 0 0.00390625 255 100 0 150
+d2unclip
+d2read
+end
+case target-rect-oblique-thin-clipped-layer-rectangle
+d2target 32 23
+d2aa aliased
+d2clear 17 38 52 255
+d2layer 1 1 31 22 0.625
+d2xform -0.875 0.5 0.375 -0.25 21.79296875 0.34716796875
+d2drawrect 0.5 4.00390625 1.75390625 0.375 0.00390625 255 100 0 150
+d2poplayer
+d2read
+end
+case target-rect-oblique-thin-clipped-layer-geometry
+d2target 32 23
+d2aa aliased
+d2clear 17 38 52 255
+d2layer 1 1 31 22 0.625
+d2xform -0.875 0.5 0.375 -0.25 21.79296875 0.34716796875
+d2rect 0 0.5 4.00390625 1.75390625 0.375
+d2drawg 0 0.00390625 255 100 0 150
+d2poplayer
+d2read
+end
+case target-rect-oblique-thin-reflected-direct-rectangle
+d2target 9 8
+d2aa aliased
+d2clear 17 38 52 255
+d2xform 0.75 -1.375 0.25 -1.25 6.2158203125 9.949951171875
+d2drawrect -1.75 -1.125 1.25390625 1.37890625 -0.00390625 255 100 0 150
+d2read
+end
+case target-rect-oblique-thin-reflected-direct-geometry
+d2target 9 8
+d2aa aliased
+d2clear 17 38 52 255
+d2xform 0.75 -1.375 0.25 -1.25 6.2158203125 9.949951171875
+d2rect 0 -1.75 -1.125 1.25390625 1.37890625
+d2drawg 0 -0.00390625 255 100 0 150
+d2read
+end
+case target-rect-oblique-thin-reflected-dpi-rectangle
+d2target 9 8
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 192 48
+d2xform 0.375 -2.75 0.125 -2.5 3.10791015625 19.89990234375
+d2drawrect -1.75 -1.125 1.25390625 1.37890625 -0.00390625 255 100 0 150
+d2dpi 96 96
+d2read
+end
+case target-rect-oblique-thin-reflected-dpi-geometry
+d2target 9 8
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 192 48
+d2xform 0.375 -2.75 0.125 -2.5 3.10791015625 19.89990234375
+d2rect 0 -1.75 -1.125 1.25390625 1.37890625
+d2drawg 0 -0.00390625 255 100 0 150
+d2dpi 96 96
+d2read
+end
+case target-rect-oblique-thin-reflected-clip-rectangle
+d2target 9 8
+d2aa aliased
+d2clear 17 38 52 255
+d2clip 1 1 8 7 aliased
+d2xform 0.75 -1.375 0.25 -1.25 6.2158203125 9.949951171875
+d2drawrect -1.75 -1.125 1.25390625 1.37890625 -0.00390625 255 100 0 150
+d2unclip
+d2read
+end
+case target-rect-oblique-thin-reflected-clip-geometry
+d2target 9 8
+d2aa aliased
+d2clear 17 38 52 255
+d2clip 1 1 8 7 aliased
+d2xform 0.75 -1.375 0.25 -1.25 6.2158203125 9.949951171875
+d2rect 0 -1.75 -1.125 1.25390625 1.37890625
+d2drawg 0 -0.00390625 255 100 0 150
+d2unclip
+d2read
+end
+case target-rect-oblique-thin-reflected-layer-rectangle
+d2target 9 8
+d2aa aliased
+d2clear 17 38 52 255
+d2layer 1 1 8 7 0.625
+d2xform 0.75 -1.375 0.25 -1.25 6.2158203125 9.949951171875
+d2drawrect -1.75 -1.125 1.25390625 1.37890625 -0.00390625 255 100 0 150
+d2poplayer
+d2read
+end
+case target-rect-oblique-thin-reflected-layer-geometry
+d2target 9 8
+d2aa aliased
+d2clear 17 38 52 255
+d2layer 1 1 8 7 0.625
+d2xform 0.75 -1.375 0.25 -1.25 6.2158203125 9.949951171875
+d2rect 0 -1.75 -1.125 1.25390625 1.37890625
+d2drawg 0 -0.00390625 255 100 0 150
+d2poplayer
+d2read
+end
+case target-rect-oblique-singular-direct-rectangle
+d2target 23 17
+d2aa aliased
+d2clear 17 38 52 255
+d2xform 0.5 1 -0.625 -1.25 1.9085 9.314070237874985
+d2drawrect 2.75 1.25 5.129 4.754 -0.004 255 100 0 150
+d2read
+end
+case target-rect-oblique-singular-direct-geometry
+d2target 23 17
+d2aa aliased
+d2clear 17 38 52 255
+d2xform 0.5 1 -0.625 -1.25 1.9085 9.314070237874985
+d2rect 0 2.75 1.25 5.129 4.754
+d2drawg 0 -0.004 255 100 0 150
+d2read
+end
+case target-rect-oblique-singular-dpi-rectangle
+d2target 23 17
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 192 48
+d2xform 0.25 2 -0.3125 -2.5 0.95425 18.62814047574997
+d2drawrect 2.75 1.25 5.129 4.754 -0.004 255 100 0 150
+d2dpi 96 96
+d2read
+end
+case target-rect-oblique-singular-dpi-geometry
+d2target 23 17
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 192 48
+d2xform 0.25 2 -0.3125 -2.5 0.95425 18.62814047574997
+d2rect 0 2.75 1.25 5.129 4.754
+d2drawg 0 -0.004 255 100 0 150
+d2dpi 96 96
+d2read
+end
+case target-rect-oblique-singular-clip-rectangle
+d2target 23 17
+d2aa aliased
+d2clear 17 38 52 255
+d2clip 1 1 22 16 aliased
+d2xform 0.5 1 -0.625 -1.25 1.9085 9.314070237874985
+d2drawrect 2.75 1.25 5.129 4.754 -0.004 255 100 0 150
+d2unclip
+d2read
+end
+case target-rect-oblique-singular-clip-geometry
+d2target 23 17
+d2aa aliased
+d2clear 17 38 52 255
+d2clip 1 1 22 16 aliased
+d2xform 0.5 1 -0.625 -1.25 1.9085 9.314070237874985
+d2rect 0 2.75 1.25 5.129 4.754
+d2drawg 0 -0.004 255 100 0 150
+d2unclip
+d2read
+end
+case target-rect-oblique-singular-layer-rectangle
+d2target 23 17
+d2aa aliased
+d2clear 17 38 52 255
+d2layer 1 1 22 16 0.625
+d2xform 0.5 1 -0.625 -1.25 1.9085 9.314070237874985
+d2drawrect 2.75 1.25 5.129 4.754 -0.004 255 100 0 150
+d2poplayer
+d2read
+end
+case target-rect-oblique-singular-layer-geometry
+d2target 23 17
+d2aa aliased
+d2clear 17 38 52 255
+d2layer 1 1 22 16 0.625
+d2xform 0.5 1 -0.625 -1.25 1.9085 9.314070237874985
+d2rect 0 2.75 1.25 5.129 4.754
+d2drawg 0 -0.004 255 100 0 150
+d2poplayer
+d2read
+end
+case target-rect-oblique-determinant-rounds-to-zero-direct-rectangle
+d2target 23 5
+d2aa aliased
+d2clear 17 38 52 255
+d2xform -1.4753535655515635 1.949826711534656 0.7607711712886243 -1.0054348312443873 11.733707282927567 0.2208222925886858
+d2drawrect 3 3.625 6 7.75 0.25 255 100 0 150
+d2read
+end
+case target-rect-oblique-determinant-rounds-to-zero-direct-geometry
+d2target 23 5
+d2aa aliased
+d2clear 17 38 52 255
+d2xform -1.4753535655515635 1.949826711534656 0.7607711712886243 -1.0054348312443873 11.733707282927567 0.2208222925886858
+d2rect 0 3 3.625 6 7.75
+d2drawg 0 0.25 255 100 0 150
+d2read
+end
+case target-rect-oblique-determinant-rounds-to-zero-dpi-rectangle
+d2target 23 5
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 192 48
+d2xform -0.7376767827757817 3.899653423069312 0.38038558564431213 -2.0108696624887745 5.866853641463783 0.4416445851773716
+d2drawrect 3 3.625 6 7.75 0.25 255 100 0 150
+d2dpi 96 96
+d2read
+end
+case target-rect-oblique-determinant-rounds-to-zero-dpi-geometry
+d2target 23 5
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 192 48
+d2xform -0.7376767827757817 3.899653423069312 0.38038558564431213 -2.0108696624887745 5.866853641463783 0.4416445851773716
+d2rect 0 3 3.625 6 7.75
+d2drawg 0 0.25 255 100 0 150
+d2dpi 96 96
+d2read
+end
+case target-rect-oblique-determinant-rounds-to-zero-clip-rectangle
+d2target 23 5
+d2aa aliased
+d2clear 17 38 52 255
+d2clip 1 1 22 4 aliased
+d2xform -1.4753535655515635 1.949826711534656 0.7607711712886243 -1.0054348312443873 11.733707282927567 0.2208222925886858
+d2drawrect 3 3.625 6 7.75 0.25 255 100 0 150
+d2unclip
+d2read
+end
+case target-rect-oblique-determinant-rounds-to-zero-clip-geometry
+d2target 23 5
+d2aa aliased
+d2clear 17 38 52 255
+d2clip 1 1 22 4 aliased
+d2xform -1.4753535655515635 1.949826711534656 0.7607711712886243 -1.0054348312443873 11.733707282927567 0.2208222925886858
+d2rect 0 3 3.625 6 7.75
+d2drawg 0 0.25 255 100 0 150
+d2unclip
+d2read
+end
+case target-rect-oblique-determinant-rounds-to-zero-layer-rectangle
+d2target 23 5
+d2aa aliased
+d2clear 17 38 52 255
+d2layer 1 1 22 4 0.625
+d2xform -1.4753535655515635 1.949826711534656 0.7607711712886243 -1.0054348312443873 11.733707282927567 0.2208222925886858
+d2drawrect 3 3.625 6 7.75 0.25 255 100 0 150
+d2poplayer
+d2read
+end
+case target-rect-oblique-determinant-rounds-to-zero-layer-geometry
+d2target 23 5
+d2aa aliased
+d2clear 17 38 52 255
+d2layer 1 1 22 4 0.625
+d2xform -1.4753535655515635 1.949826711534656 0.7607711712886243 -1.0054348312443873 11.733707282927567 0.2208222925886858
+d2rect 0 3 3.625 6 7.75
+d2drawg 0 0.25 255 100 0 150
+d2poplayer
+d2read
+end
 case cubic-path-arch-local
 d2path 0 alt m 1 6 c 2 0 6 0 7 6 7 7 1 7 z
 d2count 0
