@@ -929,6 +929,20 @@ pub(crate) fn bounds_all(g: &Geom, m: Option<&M>) -> Res<[f32; 4]> {
             }
             Ok([lo(*l, *r), lo(*t, *b), hi(*l, *r), hi(*t, *b)])
         }
+        (Geom::Rect([l, t, r, b]) | Geom::RRect([l, t, r, b, ..]), Some(m)) if axis_preserving(m) => {
+            hit(if matches!(g, Geom::Rect(_)) { clause::D2D_BOUNDS_RECTXF } else { clause::D2D_BOUNDS_RRECTXF });
+            // Apply the matrix directly so an infinite scale does not contaminate its zero coefficients.
+            let corners = transformed_corners(m, [lo(*l, *r), lo(*t, *b), hi(*l, *r), hi(*t, *b)]);
+            let mut bounds = corner_bounds(corners);
+            let nan = [corners.iter().any(|p| p.0.is_nan()), corners.iter().any(|p| p.1.is_nan())];
+            for (axis, invalid) in nan.into_iter().enumerate() {
+                if invalid {
+                    hit(clause::D2D_BOUNDS_NAN);
+                    (bounds[axis], bounds[axis + 2]) = (NAN_BOUNDS[0], NAN_BOUNDS[0]);
+                }
+            }
+            Ok(bounds)
+        }
         (Geom::RRect(_), Some(m)) => curve_bounds(g, m),
         (Geom::Rect(r), _) => line_bounds(false, &[rect_figure(r)], m),
         (Geom::Path { figs, .. }, _) => line_bounds(true, figs, m),

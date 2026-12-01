@@ -35395,6 +35395,54 @@ case bounds-curve-uniform-infinity-opposite-infinities
 d2rrect 0 -7.1 -7.1 7.1 7.1 7 7
 d2bounds 0 1e38 0 0 1e38 0 0
 end
+case bounds-axis-rectangle-infinite-x-rect
+d2rect 0 -1 -1 1 1
+d2bounds 0 0x7f800000 0 0 1 0 0.625
+end
+case bounds-axis-rectangle-infinite-x-rounded
+d2rrect 0 -1 -1 1 1 1.375 0.625
+d2bounds 0 0x7f800000 0 0 1 0 0.625
+end
+case bounds-axis-rectangle-infinite-x-zero-edge-rect
+d2rect 0 -2 -1 0 1
+d2bounds 0 0xff800000 0 0 1 0 0.625
+end
+case bounds-axis-rectangle-infinite-x-zero-edge-rounded
+d2rrect 0 -2 -1 0 1 1.375 0.625
+d2bounds 0 0xff800000 0 0 1 0 0.625
+end
+case bounds-axis-rectangle-swapped-nan-rect
+d2rect 0 1 -1 2 1
+d2bounds 0 0 0xffffffff 1 0 0 0.625
+end
+case bounds-axis-rectangle-swapped-nan-rounded
+d2rrect 0 1 -1 2 1 1.375 0.625
+d2bounds 0 0 0xffffffff 1 0 0 0.625
+end
+case bounds-axis-rectangle-swapped-infinite-rect
+d2rect 0 1 -1 2 1
+d2bounds 0 0 0xff800000 1 0 0.125 0.625
+end
+case bounds-axis-rectangle-swapped-infinite-rounded
+d2rrect 0 1 -1 2 1 1.375 0.625
+d2bounds 0 0 0xff800000 1 0 0.125 0.625
+end
+case bounds-axis-rectangle-infinite-coordinate-rect
+d2rect 0 0x7f800000 -1 3 1
+d2bounds 0 0x7f800000 0 0 1 0 0.625
+end
+case bounds-axis-rectangle-infinite-coordinate-rounded
+d2rrect 0 0x7f800000 -1 3 1 1.375 0.625
+d2bounds 0 0x7f800000 0 0 1 0 0.625
+end
+case bounds-axis-rectangle-nan-translation-rect
+d2rect 0 -2 -1 1 1
+d2bounds 0 1 0 0 -1 0 0xffffffff
+end
+case bounds-axis-rectangle-nan-translation-rounded
+d2rrect 0 -2 -1 1 1 1.375 0.625
+d2bounds 0 1 0 0 -1 0 0xffffffff
+end
 case layer-wide-curve-bounded-cap-below
 d2target 8 8
 d2clear 19 55 87 201
