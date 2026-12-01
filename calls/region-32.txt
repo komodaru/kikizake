@@ -1,4 +1,4 @@
-kikizake calls region-32 cases 5f6cb5318a772412 src 86b3edd998a0f4b919139e678fd0b62ce997d3652f1caa07133889feccf4786c shirusu ee0452b4e404443ad956f9cafd9f4f5be1912b2b stdout truncated events 618178 other 0
+kikizake calls region-32 cases 5f6cb5318a772412 src 6297ce2a01dea1ab8dd30d9cf6805a4a4be226034e7e9e940e7317d741df6984 shirusu ee0452b4e404443ad956f9cafd9f4f5be1912b2b stdout truncated events 618178 other 0
 case combine-0
 CreateRectRgn(10,12,20,10) = h1
 CreateRectRgn(-3,0,1,9) = h2
