@@ -2562,7 +2562,7 @@ end");
     ] {
         for (side, sign) in [("negative", -1), ("positive", 1)] {
             for (phase, bound) in ["fixed", "centered"].into_iter().zip(fixed_limit) {
-                let center = sign * (bound - radius);
+                let center = bound.saturating_sub(radius).saturating_mul(sign);
                 for (axis, ellipse) in [
                     ("x", format!("{center} 0 {radius} {other}")),
                     ("y", format!("0 {center} {other} {radius}")),
