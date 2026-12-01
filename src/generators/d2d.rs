@@ -4530,6 +4530,74 @@ d2target 1 1
 d2grad 0 0 1 1 rad 22 clamp 0 0 0 0 0 1 1 0 215 215 215 255 {opacity} {identity}
 d2read
 end");
+    for (shape, setup, slot) in [
+        ("rect", "d2rect 0 0.625 1.25 5.375 4.875", 0),
+        ("ellipse", "d2ell 0 2.75 3.125 1.875 1.625", 0),
+        ("rounded", "d2rrect 0 0.75 1 5.375 5.25 1.375 0.875", 0),
+        ("path", "d2path 0 alt m 0.375 4.75 1 0.625 5.375 1.25 3.75 5.5 z", 0),
+        ("hole", "d2path 0 alt m 0.25 0.25 5.75 0.25 5.75 5.75 0.25 5.75 z m 1.625 1.5 4.25 1.75 3.875 4.5 1.5 4.25 z", 0),
+        ("winding", "d2path 0 wind m 0.25 0.25 5.75 0.25 5.75 5.75 0.25 5.75 z m 1.625 1.5 1.5 4.25 3.875 4.5 4.25 1.75 z", 0),
+        ("transformed", "d2ell 0 2.75 3.125 1.875 1.625\nd2xf 1 0 0.875 0.25 -0.125 1 0.625 -0.125", 1),
+    ] {
+        for (brush, args) in [
+            ("linear", "lin 22 clamp 0.75 0.25 5 4.5 3 0 227 31 67 211 0.375 19 157 237 171 1 43 223 29 245"),
+            ("linear-wrap", "lin 10 wrap 0.375 1.25 2.75 3.5 2 0 230 15 63 153 1 19 155 239 223"),
+            ("radial", "rad 22 clamp 2.25 2.625 0 0 2.75 1.875 3 0 235 37 103 219 0.375 57 187 201 255 1 5 59 17 147"),
+            ("radial-brush", "rad 10 mirror 3 2.125 0.875 -0.5 2.75 1.875 2 0 11 99 220 231 1 242 178 52 159 0.625 0.875 0.25 -0.25 0.875 0.625 0.375"),
+        ] {
+            for aa in ["aliased", "per"] {
+                for (world, transform) in [("identity", "1 0 0 1 0 0"), ("shear", "1 0.25 -0.1875 0.875 0.625 -0.125")] {
+                    if matches!(shape, "hole" | "winding") && brush == "linear" && world == "identity" {
+                        continue;
+                    }
+                    writeln!(s, "case gradient-geometry-{shape}-{brush}-{aa}-{world}
+d2target 6 6
+d2clear 21 61 93 201
+{setup}
+d2aa {aa}
+d2xform {transform}
+d2gradg {slot} {args}
+d2read
+end");
+                }
+            }
+        }
+    }
+    for (name, world) in [
+        ("identity", "1 0 0 1 0 0"),
+        ("scale", "0.875 0 0 1.125 0.125 -0.25"),
+        ("rotate", "0 1 -1 0 6 0"),
+    ] {
+        for (brush, args) in [
+            ("translucent", "lin 22 clamp 0.75 0.25 5 4.5 3 0 227 31 67 211 0.375 19 157 237 171 1 43 223 29 245"),
+            ("mirror", "lin 22 mirror 1.25 0.5 3.125 5.875 2 0 7 37 239 207 1 223 15 95 177"),
+        ] {
+            for aa in ["aliased", "per"] {
+                writeln!(s, "case gradient-geometry-holdout-rect-xf-{name}-{brush}-{aa}-tinted
+d2target 6 6
+d2clear 21 61 93 201
+d2rect 1 0.25 0.25 5.75 5.75
+d2xf 0 1 1 0 0 1 0 0
+d2xform {world}
+d2aa {aa}
+d2gradg 0 {args}
+d2read
+end");
+            }
+        }
+    }
+    for (name, commands) in [
+        ("missing-target", "d2rect 0 1 1 4 4\nd2gradg 0 lin 22 clamp 0 0 2 2 0"),
+        ("missing-geometry", "d2target 5 5\nd2gradg 7 lin 22 clamp 0 0 2 2 0\nd2read"),
+        ("empty-stops", "d2target 5 5\nd2rect 0 1 1 4 4\nd2gradg 0 rad 22 clamp 2 2 0 0 1 1 0\nd2fill 1 1 4 4 23 71 137 255\nd2read"),
+        ("singular-target", "d2target 5 5\nd2ell 0 2 2 2 1\nd2xform 1 0 2 0 1 1\nd2gradg 0 lin 22 clamp 0 0 2 2 1 0 23 71 137 255\nd2read"),
+        ("nonfinite-path", "d2target 5 5\nd2path 0 alt m 1 1 4 1 0x7fc00000 4 1 4 z\nd2gradg 0 lin 22 clamp 0 0 2 2 1 0 23 71 137 255\nd2read"),
+        ("clip", "d2target 5 5\nd2ell 0 2 2 2 1.5\nd2clip 1 1 3 4 per\nd2gradg 0 rad 22 wrap 2 2 0.5 0.25 2 1.5 2 0 23 71 137 255 1 183 63 11 255\nd2unclip\nd2read"),
+    ] {
+        writeln!(s, "case gradient-geometry-{name}
+{commands}
+end");
+    }
     s
 }
 
