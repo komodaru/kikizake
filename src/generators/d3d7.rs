@@ -760,6 +760,31 @@ end");
             }
         }
     }
+    for (name, device, triangle) in [
+        ("top-right-1-00-basis", "hal 32 12 12", "0xffff0000/0xff00ff00/0xff0000ff 191 -14 28 145 95 153"),
+        ("top-right-1-01-basis", "tnl 32 12 12", "0xffff0000/0xff00ff00/0xff0000ff 104 154 136 141 191 -15"),
+        ("top-right-1-00-mixed", "hal 32 12 12", "0xffb57488/0xfff6a81c/0xff1ec6d9 191 -14 28 145 95 153"),
+        ("top-right-1-01-mixed", "tnl 565 12 12", "0xff475521/0xff0e1046/0xff794e3a 104 154 136 141 191 -15"),
+        ("bottom-right-1-00-basis", "hal 32 17 10", "0xffff0000/0xff00ff00/0xff0000ff 68 127 70 139 280 160"),
+        ("bottom-right-1-01-basis", "tnl 32 12 12", "0xffff0000/0xff00ff00/0xff0000ff 66 166 176 75 201 187"),
+        ("bottom-right-1-00-mixed", "hal 32 17 10", "0xff0a31a0/0xfff37cd4/0xff7b32d3 68 127 70 139 280 160"),
+        ("bottom-right-1-01-mixed", "tnl 565 12 12", "0xff08a7ec/0xff331fad/0xff15e9e1 66 166 176 75 201 187"),
+        ("bottom-left-1-00-basis", "hal 32 17 10", "0xffff0000/0xff00ff00/0xff0000ff 202 100 -11 158 236 24"),
+        ("bottom-left-1-01-basis", "tnl 32 17 10", "0xffff0000/0xff00ff00/0xff0000ff -17 159 240 118 137 92"),
+        ("bottom-left-1-00-mixed", "hal 32 17 10", "0xffedc7a9/0xff0be9cd/0xff3a8a39 202 100 -11 158 236 24"),
+        ("bottom-left-1-01-mixed", "tnl 565 17 10", "0xff30aa5c/0xff1bcde5/0xff9a61ba -17 159 240 118 137 92"),
+        ("top-right-0-00-mixed", "hal 32 20 16", "0xff96193e/0xffa06e8c/0xff88351b 320 -26 252 189 49 22"),
+        ("bottom-right-0-03-mixed", "tnl 32 20 16", "0xff2358bf/0xff62c252/0xff8fa513 237 63 192 68 317 258"),
+    ] {
+        writeln!(s, "case clip-diffuse-next-anchor-{name}
+d3d 7
+d3ddev {device}
+d3drs set 22 1
+d3dclear 0xff361c5b
+d3dtri {triangle}
+d3ddump
+end");
+    }
     s
 }
 
