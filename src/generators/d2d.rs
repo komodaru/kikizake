@@ -5205,6 +5205,35 @@ d2path 1 {second}");
         }
         writeln!(s, "end");
     }
+    for (name, first, second) in [
+        ("late-turn", "0 0 c -2 -11 13 -8 11 1 11 15 0 15 z",
+            "0 0 c -1.5 -8.25 6.5625 -8.625 9.84375 -4.5 9.84375 -15"),
+        ("short-turn", "5 2 c 6 -3 -0.5 -4 0 -2 0 15 5 15 z",
+            "0 -2 c -0.375 -3.5 3.1875 -3.3125 4.5703125 -1.015625 4.5703125 -15"),
+        ("wide-turn", "0 0 c -2 -10 10 -11 8 0 8 15 0 15 z",
+            "0 0 c -1.5 -7.5 4.875 -9.9375 7.3125 -6.046875 7.3125 -15"),
+        ("early-turn", "10 3 c 12 3 -4 -6 0 0 0 15 10 15 z",
+            "0 0 c -3 -4.5 5.25 -0.5625 8.71875 1.6875 8.71875 -15"),
+    ] {
+        for (plane, matrix) in [
+            ("vertical", "1 0 0 1 0 0"), ("horizontal", "0 -1 1 0 0 0"),
+            ("translated", "1 0 0 1 .0625 3.125"),
+        ] {
+            for (side, edge) in [("aligned", "0"), ("skewed", ".015625")] {
+                for tol in ["0.03125", "0.125"] {
+                    writeln!(s, "case shared-cubic-axis-{name}-{plane}-{side}-{tol}
+d2path 0 alt m {first}
+d2path 1 alt m {second} {edge} -15 z
+d2xf 2 0 {matrix}
+d2xf 3 1 {matrix}");
+                    for op in ["intersect", "union", "xor", "exclude"] {
+                        writeln!(s, "d2combine 2 3 {op} {tol}\nd2combine 3 2 {op} {tol}");
+                    }
+                    writeln!(s, "end");
+                }
+            }
+        }
+    }
     s
 }
 
