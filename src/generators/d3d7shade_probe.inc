@@ -27325,3 +27325,2435 @@ d3dclear 0xff4a3327
 d3dline 0xa09a17b7/0xa09a17b7 48 -16 36 168
 d3ddump
 end
+case clip-diffuse-holdout-clip-corner-fan-empty-0-00-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 193 -16 58 134 129 16
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-0-00-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff14ec63/0xff1bd9ca/0xff11f532 193 -16 58 134 129 16
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-1-00-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 185 -22 179 146 113 146
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-1-00-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff8abbed/0xff9cedfe/0xff47b36d 185 -22 179 146 113 146
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-2-00-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 190 -16 166 52 142 0
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-2-00-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff948e80/0xff8eef81/0xff9bc981 190 -16 166 52 142 0
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-3-00-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 189 -12 139 58 123 32
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-3-00-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffc16dd3/0xff158239/0xff5f01b1 189 -12 139 58 123 32
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-4-00-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 188 -14 160 161 98 46
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-4-00-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff808876/0xfff6b2a3/0xff534115 188 -14 160 161 98 46
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-5-00-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 186 -9 176 81 132 -6
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-5-00-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffb8f4fa/0xffdf9f00/0xff773ed4 186 -9 176 81 132 -6
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-6-00-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 185 -11 171 73 60 4
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-6-00-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffe11313/0xffb6b7ea/0xff6a09c9 185 -11 171 73 60 4
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-7-00-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 188 -19 168 76 56 25
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-7-00-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff0ebcc2/0xff3525b1/0xff15ba74 188 -19 168 76 56 25
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-0-01-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 193 192 58 42 129 160
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-0-01-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff13abfe/0xff6fad5c/0xffbe3208 193 192 58 42 129 160
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-1-01-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 185 198 179 30 113 30
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-1-01-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff45f2bd/0xffeb3426/0xfff2a8ec 185 198 179 30 113 30
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-2-01-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 190 192 166 124 142 176
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-2-01-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff995d2a/0xff59e17e/0xff8748df 190 192 166 124 142 176
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-3-01-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 189 188 139 118 123 144
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-3-01-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff3776eb/0xff54ffeb/0xffe02b0a 189 188 139 118 123 144
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-4-01-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 188 190 160 15 98 130
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-4-01-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff660321/0xffeac7af/0xffe61464 188 190 160 15 98 130
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-5-01-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 186 185 176 95 132 182
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-5-01-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff30bea3/0xff5ed9d8/0xff63b19a 186 185 176 95 132 182
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-6-01-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 185 187 171 103 60 172
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-6-01-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff501cde/0xff2a32ed/0xff2e344a 185 187 171 103 60 172
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-7-01-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 188 195 168 100 56 151
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-7-01-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff6d50b8/0xff02183c/0xffe53703 188 195 168 100 56 151
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-0-10-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -17 -16 118 134 47 16
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-0-10-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffe970b0/0xff34899a/0xffa46447 -17 -16 118 134 47 16
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-1-10-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -9 -22 -3 146 63 146
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-1-10-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff37e648/0xff07675f/0xff795c17 -9 -22 -3 146 63 146
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-2-10-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -14 -16 10 52 34 0
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-2-10-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff91b529/0xff92a4b2/0xff964896 -14 -16 10 52 34 0
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-3-10-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -13 -12 37 58 53 32
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-3-10-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff356d00/0xffd13fac/0xff9b7f69 -13 -12 37 58 53 32
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-4-10-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -12 -14 16 161 78 46
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-4-10-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff7034ae/0xff389459/0xff1c5458 -12 -14 16 161 78 46
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-5-10-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -10 -9 0 81 44 -6
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-5-10-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff7b01a8/0xffc2a2b1/0xff2c3a67 -10 -9 0 81 44 -6
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-6-10-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -9 -11 5 73 116 4
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-6-10-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff9f69a6/0xfff6f1cb/0xff331814 -9 -11 5 73 116 4
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-7-10-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -12 -19 8 76 120 25
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-7-10-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff66a320/0xffa93367/0xff80d54b -12 -19 8 76 120 25
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-0-11-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -17 192 118 42 47 160
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-0-11-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff120437/0xff8716bf/0xff470a4e -17 192 118 42 47 160
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-1-11-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -9 198 -3 30 63 30
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-1-11-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff303399/0xffb49b10/0xffba46e5 -9 198 -3 30 63 30
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-2-11-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -14 192 10 124 34 176
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-2-11-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffe4f933/0xff216e74/0xff253ede -14 192 10 124 34 176
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-3-11-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -13 188 37 118 53 144
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-3-11-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff2156ec/0xffb5b364/0xffa1ffd3 -13 188 37 118 53 144
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-4-11-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -12 190 16 15 78 130
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-4-11-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff6516d6/0xffc6e639/0xff555ecf -12 190 16 15 78 130
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-5-11-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -10 185 0 95 44 182
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-5-11-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff0c63a1/0xff86d7b6/0xfff525d8 -10 185 0 95 44 182
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-6-11-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -9 187 5 103 116 172
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-6-11-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff05a15e/0xffe56ce6/0xffea1b3b -9 187 5 103 116 172
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-7-11-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -12 195 8 100 120 151
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-empty-7-11-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff5bc493/0xff17b354/0xff58398f -12 195 8 100 120 151
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-0-00-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 192 -13 136 106 16 42
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-0-00-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffbe7538/0xff6e729f/0xfffa18bc 192 -13 136 106 16 42
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-1-00-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 190 -20 154 130 37 16
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-1-00-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xfffad450/0xffabb676/0xff4f2e13 190 -20 154 130 37 16
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-2-00-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 187 -16 166 145 61 8
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-2-00-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff296b40/0xffeffe9b/0xffbd2822 187 -16 166 145 61 8
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-3-00-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 198 -16 156 50 24 8
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-3-00-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff443de3/0xff61254a/0xff5e0ff5 198 -16 156 50 24 8
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-4-00-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 192 -20 144 136 92 4
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-4-00-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xfff29f7c/0xffc2dfa3/0xffd5fa8f 192 -20 144 136 92 4
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-5-00-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 198 -11 100 94 108 -5
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-5-00-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff212948/0xff9354f2/0xff96b502 198 -11 100 94 108 -5
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-6-00-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 193 -24 157 100 79 8
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-6-00-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffc9737c/0xff9dff21/0xffd82364 193 -24 157 100 79 8
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-7-00-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 191 -10 79 166 35 -4
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-7-00-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffb98f7f/0xffc829db/0xffffd217 191 -10 79 166 35 -4
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-0-01-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 192 189 136 70 16 134
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-0-01-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff24c6be/0xff6758d0/0xff09b3b0 192 189 136 70 16 134
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-1-01-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 190 196 154 46 37 160
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-1-01-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff959714/0xffa8a4b3/0xff804458 190 196 154 46 37 160
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-2-01-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 187 192 166 31 61 168
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-2-01-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff9d41d3/0xffe0afb2/0xff37d208 187 192 166 31 61 168
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-3-01-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 198 192 156 126 24 168
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-3-01-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff1834c9/0xff9f2e5c/0xfff8933a 198 192 156 126 24 168
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-4-01-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 192 196 144 40 92 172
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-4-01-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff3f14b5/0xff1fdb97/0xfff9d32b 192 196 144 40 92 172
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-5-01-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 198 187 100 82 108 181
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-5-01-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffaa6e34/0xff68d313/0xffa21f8e 198 187 100 82 108 181
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-6-01-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 193 200 157 76 79 168
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-6-01-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffa0f1e7/0xffd9058d/0xffb1ca2f 193 200 157 76 79 168
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-7-01-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 191 186 79 10 35 180
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-7-01-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff5585f3/0xff87910e/0xff72eb5e 191 186 79 10 35 180
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-0-10-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -16 -13 40 106 160 42
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-0-10-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff1af4ee/0xffc867c1/0xffd2a57a -16 -13 40 106 160 42
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-1-10-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -14 -20 22 130 139 16
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-1-10-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffd027b3/0xff2dae26/0xff1de933 -14 -20 22 130 139 16
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-2-10-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -11 -16 10 145 115 8
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-2-10-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff0645fa/0xffa9e9fa/0xff7cdda8 -11 -16 10 145 115 8
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-3-10-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -22 -16 20 50 152 8
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-3-10-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffe36005/0xff560315/0xffc55776 -22 -16 20 50 152 8
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-4-10-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -16 -20 32 136 84 4
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-4-10-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff0e1925/0xff20a9aa/0xff57b938 -16 -20 32 136 84 4
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-5-10-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -22 -11 76 94 68 -5
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-5-10-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff536c95/0xfff57901/0xffc7213c -22 -11 76 94 68 -5
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-6-10-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -17 -24 19 100 97 8
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-6-10-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff5a3280/0xffc8b8e6/0xff12c66a -17 -24 19 100 97 8
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-7-10-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -15 -10 97 166 141 -4
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-7-10-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff17e673/0xff9dc0a7/0xff37b61e -15 -10 97 166 141 -4
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-0-11-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -16 189 40 70 160 134
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-0-11-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff6c598b/0xff9a570b/0xffcf5d92 -16 189 40 70 160 134
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-1-11-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -14 196 22 46 139 160
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-1-11-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff472602/0xff6ee546/0xff9338f2 -14 196 22 46 139 160
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-2-11-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -11 192 10 31 115 168
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-2-11-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xfff6b632/0xff84e891/0xff2845d9 -11 192 10 31 115 168
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-3-11-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -22 192 20 126 152 168
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-3-11-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffe3fdae/0xff5cf564/0xff93a691 -22 192 20 126 152 168
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-4-11-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -16 196 32 40 84 172
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-4-11-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff6302a1/0xff1a6789/0xffd73c66 -16 196 32 40 84 172
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-5-11-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -22 187 76 82 68 181
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-5-11-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffe31f40/0xff4104ba/0xff1aa248 -22 187 76 82 68 181
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-6-11-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -17 200 19 76 97 168
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-6-11-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff8803aa/0xff947f48/0xffd49404 -17 200 19 76 97 168
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-7-11-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -15 186 97 10 141 180
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-short-7-11-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff87a810/0xff1c0a43/0xfffc9b01 -15 186 97 10 141 180
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-0-00-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 191 -10 163 94 167 -6
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-0-00-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xfff4b6a8/0xffe29562/0xff4cdf88 191 -10 163 94 167 -6
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-1-00-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 198 -9 72 162 22 -1
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-1-00-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff36a453/0xff5814f1/0xff94dacb 198 -9 72 162 22 -1
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-2-00-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 193 -21 157 107 133 5
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-2-00-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffdd0996/0xff4fe033/0xff15dfbc 193 -21 157 107 133 5
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-3-00-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 194 -22 144 133 66 90
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-3-00-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff0a2ea9/0xffe7dc06/0xff7c7106 194 -22 144 133 66 90
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-4-00-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 189 -18 154 171 153 12
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-4-00-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff1b5f7a/0xff8a27d0/0xffa31095 189 -18 154 171 153 12
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-5-00-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 200 -13 152 62 156 -3
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-5-00-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xfff37d0f/0xff765db9/0xffba24cf 200 -13 152 62 156 -3
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-6-00-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 191 -15 156 135 43 13
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-6-00-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff261ef9/0xffc596cd/0xffeb7a07 191 -15 156 135 43 13
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-7-00-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 191 -12 156 103 41 0
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-7-00-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffe08e20/0xff876639/0xffa4d0fa 191 -12 156 103 41 0
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-0-01-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 191 186 163 82 167 182
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-0-01-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff5cea63/0xffaf4cdc/0xff42056d 191 186 163 82 167 182
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-1-01-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 198 185 72 14 22 177
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-1-01-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffe23511/0xffd83629/0xfff37428 198 185 72 14 22 177
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-2-01-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 193 197 157 69 133 171
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-2-01-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffa7f7e8/0xffc99924/0xffe03def 193 197 157 69 133 171
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-3-01-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 194 198 144 43 66 86
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-3-01-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffe0bfc8/0xff6c9af3/0xffcb4aee 194 198 144 43 66 86
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-4-01-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 189 194 154 5 153 164
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-4-01-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff5eeca2/0xffa9f8b9/0xffbe983e 189 194 154 5 153 164
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-5-01-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 200 189 152 114 156 179
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-5-01-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff22ad18/0xff9f8737/0xffdf4e1d 200 189 152 114 156 179
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-6-01-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 191 191 156 41 43 163
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-6-01-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffcf5e10/0xff07a15a/0xfff7ed0e 191 191 156 41 43 163
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-7-01-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 191 188 156 73 41 176
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-7-01-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff21aae3/0xff08e833/0xff826df8 191 188 156 73 41 176
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-0-10-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -15 -10 13 94 9 -6
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-0-10-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff157ffd/0xff9fccd5/0xff3954a7 -15 -10 13 94 9 -6
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-1-10-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -22 -9 104 162 154 -1
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-1-10-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff391de9/0xffb90106/0xffb0038c -22 -9 104 162 154 -1
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-2-10-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -17 -21 19 107 43 5
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-2-10-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff7d12c6/0xff73f086/0xff265ad8 -17 -21 19 107 43 5
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-3-10-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -18 -22 32 133 110 90
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-3-10-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffe1b9ac/0xffeb886f/0xffa094f2 -18 -22 32 133 110 90
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-4-10-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -13 -18 22 171 23 12
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-4-10-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff1cd8ad/0xff8abbb1/0xffd6fda3 -13 -18 22 171 23 12
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-5-10-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -24 -13 24 62 20 -3
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-5-10-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffb70eb1/0xffc1b502/0xffe61c48 -24 -13 24 62 20 -3
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-6-10-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -15 -15 20 135 133 13
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-6-10-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffe7452e/0xff8a8ac7/0xff96ed40 -15 -15 20 135 133 13
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-7-10-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -15 -12 20 103 135 0
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-7-10-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff529930/0xff659214/0xff6c9720 -15 -12 20 103 135 0
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-0-11-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -15 186 13 82 9 182
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-0-11-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff67164e/0xffbcbebb/0xff140b53 -15 186 13 82 9 182
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-1-11-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -22 185 104 14 154 177
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-1-11-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff2dd598/0xff68aadc/0xff81883e -22 185 104 14 154 177
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-2-11-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -17 197 19 69 43 171
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-2-11-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xfff4de97/0xff591a37/0xffce9136 -17 197 19 69 43 171
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-3-11-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -18 198 32 43 110 86
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-3-11-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff42f02d/0xffc46f1f/0xff154f06 -18 198 32 43 110 86
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-4-11-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -13 194 22 5 23 164
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-4-11-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff7a1859/0xffc54de4/0xff281563 -13 194 22 5 23 164
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-5-11-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -24 189 24 114 20 179
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-5-11-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff1a30c4/0xffa71ffb/0xff19a593 -24 189 24 114 20 179
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-6-11-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -15 191 20 41 133 163
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-6-11-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff8628/0xff7ea650/0xffc10739 -15 191 20 41 133 163
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-7-11-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -15 188 20 73 135 176
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tall-7-11-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff62d6ce/0xffa78b10/0xffa8e65c -15 188 20 73 135 176
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-0-00-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 197 -11 41 73 65 -5
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-0-00-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xfff11c62/0xffdd2c72/0xffd2b7af 197 -11 41 73 65 -5
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-1-00-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 199 -18 124 52 45 52
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-1-00-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff5a402a/0xff213140/0xff2b7ab6 199 -18 124 52 45 52
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-2-00-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 198 -22 86 146 54 104
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-2-00-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffe5bbbc/0xff8406c3/0xff068469 198 -22 86 146 54 104
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-3-00-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 193 -22 166 44 46 76
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-3-00-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff9ba59b/0xffc55f4e/0xff13f795 193 -22 166 44 46 76
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-4-00-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 199 -14 19 106 49 4
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-4-00-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff071a0a/0xff312666/0xff0faf41 199 -14 19 106 49 4
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-5-00-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 192 -10 64 102 112 -2
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-5-00-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff1ba47d/0xffcd3392/0xff9e7f7e 192 -10 64 102 112 -2
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-6-00-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 188 -15 140 117 80 6
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-6-00-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffed8cb4/0xff5103cb/0xfffd4dce 188 -15 140 117 80 6
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-7-00-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 199 -14 154 16 77 -2
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-7-00-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffed3bf5/0xff4ca8ae/0xffbbf9d1 199 -14 154 16 77 -2
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-0-01-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 197 187 41 103 65 181
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-0-01-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff11c095/0xff8400ba/0xff7ff038 197 187 41 103 65 181
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-1-01-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 199 194 124 124 45 124
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-1-01-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xfff2e586/0xff27d71a/0xffcd55ac 199 194 124 124 45 124
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-2-01-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 198 198 86 30 54 72
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-2-01-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffeae587/0xff8d1d3c/0xffd09d8d 198 198 86 30 54 72
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-3-01-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 193 198 166 132 46 100
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-3-01-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffadf29c/0xfff5c5f3/0xffc3bea9 193 198 166 132 46 100
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-4-01-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 199 190 19 70 49 172
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-4-01-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffbe69bc/0xffaa1328/0xff29327e 199 190 19 70 49 172
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-5-01-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 192 186 64 74 112 178
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-5-01-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff7c1f71/0xff3d2e89/0xff71b8e5 192 186 64 74 112 178
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-6-01-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 188 191 140 59 80 170
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-6-01-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff78eb9f/0xff6548e2/0xffee3524 188 191 140 59 80 170
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-7-01-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 199 190 154 160 77 178
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-7-01-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffbbc707/0xff008b2d/0xfff63791 199 190 154 160 77 178
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-0-10-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -21 -11 135 73 111 -5
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-0-10-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff1af075/0xff6cc494/0xffa9f3d1 -21 -11 135 73 111 -5
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-1-10-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -23 -18 52 52 131 52
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-1-10-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffc454e1/0xff143a8b/0xff447018 -23 -18 52 52 131 52
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-2-10-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -22 -22 90 146 122 104
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-2-10-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xfff8a3c8/0xff300266/0xffc21353 -22 -22 90 146 122 104
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-3-10-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -17 -22 10 44 130 76
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-3-10-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff35ee65/0xffc1e0ac/0xff7a346a -17 -22 10 44 130 76
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-4-10-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -23 -14 157 106 127 4
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-4-10-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff160e29/0xffd4113d/0xff872bcc -23 -14 157 106 127 4
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-5-10-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -16 -10 112 102 64 -2
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-5-10-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff70a96f/0xff98cf16/0xff04cf7d -16 -10 112 102 64 -2
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-6-10-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -12 -15 36 117 96 6
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-6-10-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff3d8c7e/0xff084e29/0xff556e1f -12 -15 36 117 96 6
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-7-10-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -23 -14 22 16 99 -2
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-7-10-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff83fdc6/0xff7134b5/0xff418a62 -23 -14 22 16 99 -2
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-0-11-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -21 187 135 103 111 181
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-0-11-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff69ec37/0xff373714/0xff7968be -21 187 135 103 111 181
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-1-11-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -23 194 52 124 131 124
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-1-11-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff16a09d/0xff9f78f1/0xff24f2b3 -23 194 52 124 131 124
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-2-11-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -22 198 90 30 122 72
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-2-11-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff1c97fe/0xff9fee4f/0xff65020d -22 198 90 30 122 72
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-3-11-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -17 198 10 132 130 100
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-3-11-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffee0f79/0xff83f3d6/0xffd9e51f -17 198 10 132 130 100
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-4-11-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -23 190 157 70 127 172
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-4-11-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff01ece8/0xffcfdb76/0xff6f4da1 -23 190 157 70 127 172
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-5-11-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -16 186 112 74 64 178
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-5-11-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffab8da6/0xff0b13e2/0xffcffb4c -16 186 112 74 64 178
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-6-11-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -12 191 36 59 96 170
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-6-11-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffa2151f/0xff007779/0xff44dd66 -12 191 36 59 96 170
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-7-11-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff -23 190 22 160 99 178
+d3ddump
+end
+case clip-diffuse-holdout-clip-corner-fan-tiny-7-11-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff936c37/0xffb330bb/0xffe8e311 -23 190 22 160 99 178
+d3ddump
+end
+case clip-diffuse-holdout-clip-scaled-viewport-slope-12-12-small-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 190 -14 119 186 -35 186
+d3ddump
+end
+case clip-diffuse-holdout-clip-scaled-viewport-slope-12-12-small-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffce1a9d/0xffee534b/0xffaa9c00 190 -14 119 186 -35 186
+d3ddump
+end
+case clip-diffuse-holdout-clip-scaled-viewport-slope-12-12-above-half-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 190 -18 119 186 -35 186
+d3ddump
+end
+case clip-diffuse-holdout-clip-scaled-viewport-slope-12-12-above-half-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xfff71293/0xff7124cd/0xff6cab3a 190 -18 119 186 -35 186
+d3ddump
+end
+case clip-diffuse-holdout-clip-scaled-viewport-slope-16-40-small-basis
+d3d 7
+d3ddev hal 32 16 40
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 254 -14 183 186 29 186
+d3ddump
+end
+case clip-diffuse-holdout-clip-scaled-viewport-slope-16-40-small-mixed
+d3d 7
+d3ddev hal 32 16 40
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffdf38f7/0xffd340cc/0xffea373c 254 -14 183 186 29 186
+d3ddump
+end
+case clip-diffuse-holdout-clip-scaled-viewport-slope-16-40-above-half-basis
+d3d 7
+d3ddev hal 32 16 40
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 254 -18 183 186 29 186
+d3ddump
+end
+case clip-diffuse-holdout-clip-scaled-viewport-slope-16-40-above-half-mixed
+d3d 7
+d3ddev hal 32 16 40
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffa73332/0xffc102a3/0xffc5765d 254 -18 183 186 29 186
+d3ddump
+end
+case clip-diffuse-holdout-clip-scaled-viewport-slope-40-16-small-basis
+d3d 7
+d3ddev hal 32 40 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 638 -14 567 186 413 186
+d3ddump
+end
+case clip-diffuse-holdout-clip-scaled-viewport-slope-40-16-small-mixed
+d3d 7
+d3ddev hal 32 40 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffd93e16/0xff9003ab/0xff8fc652 638 -14 567 186 413 186
+d3ddump
+end
+case clip-diffuse-holdout-clip-scaled-viewport-slope-40-16-above-half-basis
+d3d 7
+d3ddev hal 32 40 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 638 -18 567 186 413 186
+d3ddump
+end
+case clip-diffuse-holdout-clip-scaled-viewport-slope-40-16-above-half-mixed
+d3d 7
+d3ddev hal 32 40 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff0ad08f/0xff4e2f2e/0xff303f11 638 -18 567 186 413 186
+d3ddump
+end
+case clip-diffuse-holdout-clip-scaled-viewport-diagonal-12-12-small-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 48 178 -19 90 190 -10
+d3ddump
+end
+case clip-diffuse-holdout-clip-scaled-viewport-diagonal-12-12-small-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffdf0bdb/0xffffda30/0xff00baa7 48 178 -19 90 190 -10
+d3ddump
+end
+case clip-diffuse-holdout-clip-scaled-viewport-diagonal-12-12-above-half-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 48 178 -19 90 190 -18
+d3ddump
+end
+case clip-diffuse-holdout-clip-scaled-viewport-diagonal-12-12-above-half-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffa48bd4/0xffd02bbc/0xff726f9f 48 178 -19 90 190 -18
+d3ddump
+end
+case clip-diffuse-holdout-clip-scaled-viewport-diagonal-16-40-small-basis
+d3d 7
+d3ddev hal 32 16 40
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 112 178 45 90 254 -10
+d3ddump
+end
+case clip-diffuse-holdout-clip-scaled-viewport-diagonal-16-40-small-mixed
+d3d 7
+d3ddev hal 32 16 40
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff95d605/0xfffd58ba/0xff5bffc8 112 178 45 90 254 -10
+d3ddump
+end
+case clip-diffuse-holdout-clip-scaled-viewport-diagonal-16-40-above-half-basis
+d3d 7
+d3ddev hal 32 16 40
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 112 178 45 90 254 -18
+d3ddump
+end
+case clip-diffuse-holdout-clip-scaled-viewport-diagonal-16-40-above-half-mixed
+d3d 7
+d3ddev hal 32 16 40
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffb6fca4/0xffdbf470/0xff6cb85d 112 178 45 90 254 -18
+d3ddump
+end
+case clip-diffuse-holdout-clip-scaled-viewport-diagonal-40-16-small-basis
+d3d 7
+d3ddev hal 32 40 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 496 178 429 90 638 -10
+d3ddump
+end
+case clip-diffuse-holdout-clip-scaled-viewport-diagonal-40-16-small-mixed
+d3d 7
+d3ddev hal 32 40 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff4509cd/0xffcd1c42/0xff84be44 496 178 429 90 638 -10
+d3ddump
+end
+case clip-diffuse-holdout-clip-scaled-viewport-diagonal-40-16-above-half-basis
+d3d 7
+d3ddev hal 32 40 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 496 178 429 90 638 -18
+d3ddump
+end
+case clip-diffuse-holdout-clip-scaled-viewport-diagonal-40-16-above-half-mixed
+d3d 7
+d3ddev hal 32 40 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffeca1e1/0xffd6930c/0xff925360 496 178 429 90 638 -18
+d3ddump
+end
+case clip-diffuse-holdout-clip-scaled-viewport-wide-12-12-small-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 191 -11 17 102 60 115
+d3ddump
+end
+case clip-diffuse-holdout-clip-scaled-viewport-wide-12-12-small-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff41bd3c/0xffbf7da6/0xff35d36c 191 -11 17 102 60 115
+d3ddump
+end
+case clip-diffuse-holdout-clip-scaled-viewport-wide-12-12-above-half-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 191 -18 17 102 60 115
+d3ddump
+end
+case clip-diffuse-holdout-clip-scaled-viewport-wide-12-12-above-half-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff8ac97d/0xffc1a2cb/0xffbcec48 191 -18 17 102 60 115
+d3ddump
+end
+case clip-diffuse-holdout-clip-scaled-viewport-wide-16-40-small-basis
+d3d 7
+d3ddev hal 32 16 40
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 255 -11 81 102 124 115
+d3ddump
+end
+case clip-diffuse-holdout-clip-scaled-viewport-wide-16-40-small-mixed
+d3d 7
+d3ddev hal 32 16 40
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff835983/0xff967b18/0xff68602a 255 -11 81 102 124 115
+d3ddump
+end
+case clip-diffuse-holdout-clip-scaled-viewport-wide-16-40-above-half-basis
+d3d 7
+d3ddev hal 32 16 40
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 255 -18 81 102 124 115
+d3ddump
+end
+case clip-diffuse-holdout-clip-scaled-viewport-wide-16-40-above-half-mixed
+d3d 7
+d3ddev hal 32 16 40
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff8e8453/0xffc95cb8/0xffc7806b 255 -18 81 102 124 115
+d3ddump
+end
+case clip-diffuse-holdout-clip-scaled-viewport-wide-40-16-small-basis
+d3d 7
+d3ddev hal 32 40 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 639 -11 465 102 508 115
+d3ddump
+end
+case clip-diffuse-holdout-clip-scaled-viewport-wide-40-16-small-mixed
+d3d 7
+d3ddev hal 32 40 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffa7fc08/0xff39b592/0xff1fd70b 639 -11 465 102 508 115
+d3ddump
+end
+case clip-diffuse-holdout-clip-scaled-viewport-wide-40-16-above-half-basis
+d3d 7
+d3ddev hal 32 40 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 639 -18 465 102 508 115
+d3ddump
+end
+case clip-diffuse-holdout-clip-scaled-viewport-wide-40-16-above-half-mixed
+d3d 7
+d3ddev hal 32 40 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff858149/0xff26d071/0xfffd45a3 639 -18 465 102 508 115
+d3ddump
+end
+case clip-diffuse-holdout-clip-scaled-viewport-thin-12-12-small-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 192 -15 142 111 65 120
+d3ddump
+end
+case clip-diffuse-holdout-clip-scaled-viewport-thin-12-12-small-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffb05224/0xffbc3701/0xff9e12f0 192 -15 142 111 65 120
+d3ddump
+end
+case clip-diffuse-holdout-clip-scaled-viewport-thin-12-12-above-half-basis
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 192 -18 142 111 65 120
+d3ddump
+end
+case clip-diffuse-holdout-clip-scaled-viewport-thin-12-12-above-half-mixed
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff36bef7/0xffdb6dfc/0xff0451dc 192 -18 142 111 65 120
+d3ddump
+end
+case clip-diffuse-holdout-clip-scaled-viewport-thin-16-40-small-basis
+d3d 7
+d3ddev hal 32 16 40
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 256 -15 206 111 129 120
+d3ddump
+end
+case clip-diffuse-holdout-clip-scaled-viewport-thin-16-40-small-mixed
+d3d 7
+d3ddev hal 32 16 40
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff9465a7/0xff34adba/0xff3901c8 256 -15 206 111 129 120
+d3ddump
+end
+case clip-diffuse-holdout-clip-scaled-viewport-thin-16-40-above-half-basis
+d3d 7
+d3ddev hal 32 16 40
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 256 -18 206 111 129 120
+d3ddump
+end
+case clip-diffuse-holdout-clip-scaled-viewport-thin-16-40-above-half-mixed
+d3d 7
+d3ddev hal 32 16 40
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff6e927d/0xff9a4857/0xff364f3f 256 -18 206 111 129 120
+d3ddump
+end
+case clip-diffuse-holdout-clip-scaled-viewport-thin-40-16-small-basis
+d3d 7
+d3ddev hal 32 40 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 640 -15 590 111 513 120
+d3ddump
+end
+case clip-diffuse-holdout-clip-scaled-viewport-thin-40-16-small-mixed
+d3d 7
+d3ddev hal 32 40 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xff3f8990/0xfff61b48/0xff4282dd 640 -15 590 111 513 120
+d3ddump
+end
+case clip-diffuse-holdout-clip-scaled-viewport-thin-40-16-above-half-basis
+d3d 7
+d3ddev hal 32 40 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffff0000/0xff00ff00/0xff0000ff 640 -18 590 111 513 120
+d3ddump
+end
+case clip-diffuse-holdout-clip-scaled-viewport-thin-40-16-above-half-mixed
+d3d 7
+d3ddev hal 32 40 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffd8cc22/0xffb470b4/0xff241fa8 640 -18 590 111 513 120
+d3ddump
+end
