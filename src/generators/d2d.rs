@@ -6145,7 +6145,7 @@ end");
     let range_stops = "4 0 19 37 237 255 0.25 233 119 13 255 0.75 13 199 23 255 1 211 17 233 255";
     for texels in [4_u16, 16, 256, 1024] {
         for ext in ["clamp", "wrap", "mirror"] {
-            let span = texels - u16::from(ext == "clamp");
+            let span = texels.saturating_sub(u16::from(ext == "clamp"));
             if ext != "clamp" {
                 writeln!(s, "case radial-sample-range-{texels}-{ext}-first
 d2target 5 5
@@ -6188,7 +6188,7 @@ end");
     }
     for texels in [512_u16, 1024] {
         for ext in ["clamp", "wrap", "mirror"] {
-            let span = texels - u16::from(ext == "clamp");
+            let span = texels.saturating_sub(u16::from(ext == "clamp"));
             let distance = binary_magnitude(23) / f32::from(span);
             for (focus, cx, cy, ox, oy, rx, ry) in [
                 ("inside", 2.5 - distance, 2.5, 0.25, 0.0, 1, span),

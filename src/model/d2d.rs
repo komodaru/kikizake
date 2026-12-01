@@ -1966,9 +1966,10 @@ impl Ramp {
                 };
                 let p = u * n as f32 - 0.5;
                 let fixed = (p * 256.0).floor();
-                // An out-of-range signed 24.8 coordinate addresses texel zero
-                // for both periodic modes. Clamp still takes the endpoint.
-                let q = if self.ext != Extend::Clamp && fixed >= 2_147_483_648.0 { 0 } else { fixed as i64 };
+                // A signed 24.8 coordinate at or above 2^31 addresses texel zero
+                // for both periodic modes. Clamp addresses the endpoint.
+                let periodic_limit = f32::from_bits(0x4f00_0000);
+                let q = if self.ext != Extend::Clamp && fixed >= periodic_limit { 0 } else { fixed as i64 };
                 let (i, w) = (q >> 8, (q & 255) as u32);
                 let (c0, c1) = (self.tex[self.ext.index(i, n)], self.tex[self.ext.index(i + 1, n)]);
                 let ([b0, g0, r0, a0], [b1, g1, r1, a1]) = (c0, c1);
