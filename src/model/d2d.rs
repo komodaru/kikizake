@@ -3877,7 +3877,7 @@ enum GuardClip {
 
 /// Clip one axis at a time, starting with Y. Both cuts on an edge use its
 /// endpoints at the start of the strip, before either endpoint is rounded.
-fn clip_finite_rectangle(corners: [P; 4], last: f32) -> Option<Vec<(f64, f64)>> {
+fn clip_finite_quadrilateral(corners: [P; 4], last: f32) -> Option<Vec<(f64, f64)>> {
     let mut points = corners.to_vec();
     for clip_y in [true, false] {
         let axes = |(x, y)| if clip_y { (y, x) } else { (x, y) };
@@ -3905,37 +3905,27 @@ fn clip_finite_rectangle(corners: [P; 4], last: f32) -> Option<Vec<(f64, f64)>> 
     Some(points.into_iter().map(|(x, y)| (f64::from(x), f64::from(y))).collect())
 }
 
-/// The two horizontal edges of a wide trapezoid share their far X.
-fn projected_trapezoid(corners: [P; 4], top: f32, bottom: f32) -> Option<(f32, f32, f32, bool)> {
+/// The finite edge is opposite two endpoints well beyond the same X guard.
+fn projected_quad_edges(corners: [P; 4]) -> Option<(P, P, P, P, bool)> {
     let [a, b, c, d] = corners;
-    let mut top_edge = None;
-    let mut bottom_edge = None;
-    for (from, to) in [(a, b), (b, c), (c, d), (d, a)] {
-        if from.0.partial_cmp(&to.0) == Some(std::cmp::Ordering::Equal) {
+    for [from, to, far_to, far_from] in [[a, b, c, d], [b, c, d, a], [c, d, a, b], [d, a, b, c]] {
+        if far_to.0.abs().min(far_from.0.abs()) <= from.0.abs().max(to.0.abs())
+            || far_from.0.is_sign_negative() != far_to.0.is_sign_negative()
+        {
             continue;
         }
-        if [from.1, to.1].into_iter().all(|y| y.partial_cmp(&top) == Some(std::cmp::Ordering::Equal)) {
-            top_edge = Some((from.0, to.0));
+        if from.1 < to.1 && far_from.1 < far_to.1 {
+            return Some((from, to, far_from, far_to, true));
         }
-        if [from.1, to.1].into_iter().all(|y| y.partial_cmp(&bottom) == Some(std::cmp::Ordering::Equal)) {
-            bottom_edge = Some((from.0, to.0));
+        if to.1 < from.1 && far_to.1 < far_from.1 {
+            return Some((to, from, far_to, far_from, false));
         }
     }
-    let ((l, r), (p, q)) = (top_edge?, bottom_edge?);
-    if top >= bottom {
-        return None;
-    }
-    if l.partial_cmp(&q) == Some(std::cmp::Ordering::Equal) && l.abs() > r.abs().max(p.abs()) && (l < r) == (q < p) {
-        Some((l, r, p, true))
-    } else if r.partial_cmp(&p) == Some(std::cmp::Ordering::Equal) && r.abs() > l.abs().max(q.abs()) && (r < l) == (p < q) {
-        Some((r, l, q, false))
-    } else {
-        None
-    }
+    None
 }
 
-/// Clip a wide rectangle or a trapezoid with horizontal top and bottom edges.
-/// An overflowing product at the far side can project a diagonal into the target.
+/// Clip a wide quadrilateral. An overflowing product at the far side can project
+/// a diagonal into the target.
 fn clip_wide_quadrilateral(points: &[(f64, f64)], target_width: usize, target_height: usize, frame: Frame) -> Option<GuardClip> {
     let &[a, b, c, d] = points else { return None };
     let corners = [a, b, c, d].map(|(x, y)| (x as f32, y as f32));
@@ -3946,7 +3936,7 @@ fn clip_wide_quadrilateral(points: &[(f64, f64)], target_width: usize, target_he
         if !rect {
             return None;
         }
-        if let Some(clipped) = clip_finite_rectangle(corners, last) {
+        if let Some(clipped) = clip_finite_quadrilateral(corners, last) {
             return Some(GuardClip::Contours(vec![clipped]));
         }
         if frame == Frame::Aliased && (l < -last || r > last) && (l - r).is_finite() {
@@ -3979,7 +3969,7 @@ fn clip_wide_quadrilateral(points: &[(f64, f64)], target_width: usize, target_he
         let rectangle = corners.map(|(x, y)| (f64::from(x.clamp(l, r)), f64::from(y.clamp(t, b))));
         return Some(GuardClip::Contours(vec![rectangle.to_vec()]));
     }
-    let (far, near_top, near, downward) = if rect {
+    let (far_top, far_bottom, (near_top, t), (near, b), downward) = if rect {
         let (far, near) = if l.abs() > r.abs() { (l, r) } else { (r, l) };
         // The surviving vertical edge determines the winding of the replacement.
         let x_key = |x: f32| if x == 0.0 { 0 } else { x.to_bits() };
@@ -3987,24 +3977,37 @@ fn clip_wide_quadrilateral(points: &[(f64, f64)], target_width: usize, target_he
         let downward = corners.iter().zip(corners.iter().cycle().skip(1)).any(|(a, z)| {
             x_key(a.0) == near_key && x_key(z.0) == near_key && a.1 < z.1
         });
-        (far, near, near, downward)
+        ((far, t), (far, b), (near, t), (near, b), downward)
     } else {
-        projected_trapezoid(corners, t, b)?
+        let (top, bottom, far_top, far_bottom, downward) = projected_quad_edges(corners)?;
+        (far_top, far_bottom, top, bottom, downward)
     };
+    let far = far_bottom.0;
+    let mixed_y = (b > last) != (far_bottom.1 > last) || (t < -last) != (far_top.1 < -last);
+    let finite_bottom_product = (far * b).is_finite();
+    if mixed_y || finite_bottom_product && (far * far_bottom.1).is_infinite() {
+        // Keep the original endpoints for the ordinary strip cut. A crossing
+        // can leave a finite edge even when the original far endpoint overflows.
+        return clip_finite_quadrilateral(corners, last).map(|p| GuardClip::Contours(vec![p]));
+    }
     // The diagonal can reach the target even if its finite edge lies past the guard.
-    if b <= 0.0 || !(far * b).is_infinite() {
+    if b <= 0.0 || finite_bottom_product {
         return None;
     }
     let corner = 0.5 - f64::from(RECTANGLE_DIAGONAL_GUARD);
     let width = f64::from(u32::try_from(target_width).ok()?);
     let depth = f64::from(u32::try_from(target_height).ok()?) + 1.0;
     let exceeds_guard = b.max(near) > last;
-    let top_product = far * t;
+    let top_product = far_top.0 * t;
     let top_overflow = top_product.is_infinite();
     let upper_left = t > 0.0 && far < 0.0 && !top_overflow;
-    let upper_band_top = if upper_left && frame == Frame::Aliased {
+    let upper_band_top = if !top_overflow && far_top.1.to_bits() != t.to_bits() {
+        let cut = last.copysign(far);
+        let top = (far_top.1 * (cut - near_top) - t * (cut - far_top.0)) / (far_top.0 - near_top);
+        f64::from(if top.is_finite() { top } else { t })
+    } else if upper_left && frame == Frame::Aliased {
         // The horizontal edge can raise the top by one rounding step.
-        f64::from(t.max(top_product / far))
+        f64::from(t.max(top_product / far_top.0))
     } else {
         f64::from(t)
     };
@@ -4047,7 +4050,7 @@ fn clip_wide_quadrilateral(points: &[(f64, f64)], target_width: usize, target_he
         } else if t > 0.0 && far > 0.0 {
             // Extend the upper band to the right guard, then subtract the
             // area to the right of the diagonal ending at its top edge.
-            let top = f64::from(t);
+            let top = upper_band_top;
             let right = f64::from(last);
             polygons.push(vec![(edge_top, corner), (right, corner), (right, top), (edge_top, top)]);
             polygons.push(vec![(right, top), (right, corner), (corner, corner)]);
@@ -4061,10 +4064,20 @@ fn clip_wide_quadrilateral(points: &[(f64, f64)], target_width: usize, target_he
     };
     // Numerator of the finite or far edge's intersection with the bottom guard.
     let bottom_numerator = |x0: f32, x1: f32| x1 * (last - t) - x0 * (last - b);
+    let far_numerator = far_bottom.0 * (last - far_top.1) - far_top.0 * (last - far_bottom.1);
+    let sloped_far = far_top.0.to_bits() != far_bottom.0.to_bits();
+    let far_clip_x = if sloped_far {
+        far_numerator / (far_bottom.1 - far_top.1)
+    } else {
+        far
+    };
+    if b > last && sloped_far && far_numerator.is_finite() && (far_clip_x * last).is_finite() {
+        return clip_finite_quadrilateral(corners, last).map(|p| GuardClip::Contours(vec![p]));
+    }
     if !rect && f64::from(t) >= depth && near_top >= -last && near >= -last {
         // The finite edge starts below all output rows. Its Y cut decides
         // which endpoint crosses the right guard and bounds the projected band.
-        let clipped = if b > last && (far * last).is_infinite() && bottom_numerator(far, far).is_finite() {
+        let clipped = if b > last && (far_clip_x * last).is_infinite() && far_numerator.is_finite() {
             Some((bottom_numerator(near_top, near) / (b - t), last))
         } else if b <= last {
             Some((near, b))
@@ -4116,10 +4129,10 @@ fn clip_wide_quadrilateral(points: &[(f64, f64)], target_width: usize, target_he
             }
             // An edge inside the guard can cancel other contours even
             // when this rectangle is entirely left of the target.
-            if bottom_numerator(far, far).is_infinite() {
+            if far_numerator.is_infinite() {
                 return Some(GuardClip::CancelFill);
             }
-            draw_lower = (far * last).is_finite();
+            draw_lower = (far_clip_x * last).is_finite();
             if !rect && !draw_lower && near_at_guard <= last {
                 return Some(projected_span(near_at_guard, last));
             }
@@ -4174,11 +4187,11 @@ fn clip_wide_quadrilateral(points: &[(f64, f64)], target_width: usize, target_he
             else { GuardClip::Contours(Vec::new()) });
     }
     if !rect && t <= 0.0 && b > last && far < 0.0 && near >= -last
-        && bottom_numerator(far, far).is_infinite()
+        && far_numerator.is_infinite()
     {
         return Some(GuardClip::CancelFill);
     }
-    let clip_bottom = b > last && (far > 0.0 || t > 0.0 && top_overflow && bottom_numerator(far, far).is_finite());
+    let clip_bottom = b > last && (far > 0.0 || t > 0.0 && top_overflow && far_numerator.is_finite());
     let (near, b) = if clip_bottom && near >= -last && t >= -last {
         if near > last && near_top > last {
             return Some(GuardClip::Contours(Vec::new()));
@@ -4187,13 +4200,13 @@ fn clip_wide_quadrilateral(points: &[(f64, f64)], target_width: usize, target_he
         if !rect && clipped_x > last {
             return Some(GuardClip::Contours(Vec::new()));
         }
-        if bottom_numerator(far, far).is_infinite() {
+        if far_numerator.is_infinite() {
             return Some(GuardClip::CancelFill);
         }
         if clipped_x.abs() > last || t >= last {
             return Some(GuardClip::Contours(Vec::new()));
         }
-        if (far * last).is_finite() {
+        if (far_clip_x * last).is_finite() {
             // The clipped edge can be rasterized without a replacement diagonal.
             let mut band = vec![(upper_x, f64::from(t)), (f64::from(clipped_x), f64::from(last)),
                 (f64::from(last), f64::from(last)), (f64::from(last), f64::from(t))];
