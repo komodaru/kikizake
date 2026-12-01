@@ -4623,6 +4623,48 @@ end");
 {commands}
 end");
     }
+    for (name, commands) in [
+        ("aa-geometry-56-251-solid", "d2target 1 1\nd2clear 0 0 0 0\nd2path 0 alt m 0 0 1 0 1 0.875 0 0.875 0 0.4375 z\nd2aa per\nd2fillg 0 255 255 255 251\nd2read"),
+        ("aa-geometry-56-251-linear-flat", "d2target 1 1\nd2clear 0 0 0 0\nd2path 0 alt m 0 0 1 0 1 0.875 0 0.875 0 0.4375 z\nd2aa per\nd2gradg 0 lin 22 clamp 0 0 4 0 1 0 255 255 255 251\nd2read"),
+        ("aa-geometry-56-251-linear-color", "d2target 1 1\nd2clear 0 0 0 0\nd2path 0 alt m 0 0 1 0 1 0.875 0 0.875 0 0.4375 z\nd2aa per\nd2gradg 0 lin 22 clamp 0 0 4 0 2 0 239 39 173 251 1 11 223 75 251\nd2read"),
+        ("aa-geometry-56-251-radial-color", "d2target 1 1\nd2clear 0 0 0 0\nd2path 0 alt m 0 0 1 0 1 0.875 0 0.875 0 0.4375 z\nd2aa per\nd2gradg 0 rad 22 clamp 0 0 0 0 4 4 2 0 239 39 173 251 1 11 223 75 251\nd2read"),
+        ("aa-geometry-57-214-solid", "d2target 1 1\nd2clear 0 0 0 0\nd2path 0 alt m 0 0 1 0 1 0.875 0 0.875 0 0.4375 z m 0 0.875 0.125 0.875 0.125 1.0 0 1.0 0 0.9375 z\nd2aa per\nd2fillg 0 255 255 255 214\nd2read"),
+        ("aa-geometry-57-214-linear-flat", "d2target 1 1\nd2clear 0 0 0 0\nd2path 0 alt m 0 0 1 0 1 0.875 0 0.875 0 0.4375 z m 0 0.875 0.125 0.875 0.125 1.0 0 1.0 0 0.9375 z\nd2aa per\nd2gradg 0 lin 22 clamp 0 0 4 0 1 0 255 255 255 214\nd2read"),
+        ("aa-geometry-57-214-linear-color", "d2target 1 1\nd2clear 0 0 0 0\nd2path 0 alt m 0 0 1 0 1 0.875 0 0.875 0 0.4375 z m 0 0.875 0.125 0.875 0.125 1.0 0 1.0 0 0.9375 z\nd2aa per\nd2gradg 0 lin 22 clamp 0 0 4 0 2 0 239 39 173 214 1 11 223 75 214\nd2read"),
+        ("aa-geometry-57-214-radial-color", "d2target 1 1\nd2clear 0 0 0 0\nd2path 0 alt m 0 0 1 0 1 0.875 0 0.875 0 0.4375 z m 0 0.875 0.125 0.875 0.125 1.0 0 1.0 0 0.9375 z\nd2aa per\nd2gradg 0 rad 22 clamp 0 0 0 0 4 4 2 0 239 39 173 214 1 11 223 75 214\nd2read"),
+        ("aa-geometry-60-247-solid", "d2target 1 1\nd2clear 0 0 0 0\nd2path 0 alt m 0 0 1 0 1 0.875 0 0.875 0 0.4375 z m 0 0.875 0.5 0.875 0.5 1.0 0 1.0 0 0.9375 z\nd2aa per\nd2fillg 0 255 255 255 247\nd2read"),
+        ("aa-geometry-60-247-linear-flat", "d2target 1 1\nd2clear 0 0 0 0\nd2path 0 alt m 0 0 1 0 1 0.875 0 0.875 0 0.4375 z m 0 0.875 0.5 0.875 0.5 1.0 0 1.0 0 0.9375 z\nd2aa per\nd2gradg 0 lin 22 clamp 0 0 4 0 1 0 255 255 255 247\nd2read"),
+        ("aa-geometry-60-247-linear-color", "d2target 1 1\nd2clear 0 0 0 0\nd2path 0 alt m 0 0 1 0 1 0.875 0 0.875 0 0.4375 z m 0 0.875 0.5 0.875 0.5 1.0 0 1.0 0 0.9375 z\nd2aa per\nd2gradg 0 lin 22 clamp 0 0 4 0 2 0 239 39 173 247 1 11 223 75 247\nd2read"),
+        ("aa-geometry-60-247-radial-color", "d2target 1 1\nd2clear 0 0 0 0\nd2path 0 alt m 0 0 1 0 1 0.875 0 0.875 0 0.4375 z m 0 0.875 0.5 0.875 0.5 1.0 0 1.0 0 0.9375 z\nd2aa per\nd2gradg 0 rad 22 clamp 0 0 0 0 4 4 2 0 239 39 173 247 1 11 223 75 247\nd2read"),
+        ("aa-geometry-62-239-solid", "d2target 1 1\nd2clear 0 0 0 0\nd2path 0 alt m 0 0 1 0 1 0.875 0 0.875 0 0.4375 z m 0 0.875 0.75 0.875 0.75 1.0 0 1.0 0 0.9375 z\nd2aa per\nd2fillg 0 255 255 255 239\nd2read"),
+        ("aa-geometry-62-239-linear-flat", "d2target 1 1\nd2clear 0 0 0 0\nd2path 0 alt m 0 0 1 0 1 0.875 0 0.875 0 0.4375 z m 0 0.875 0.75 0.875 0.75 1.0 0 1.0 0 0.9375 z\nd2aa per\nd2gradg 0 lin 22 clamp 0 0 4 0 1 0 255 255 255 239\nd2read"),
+        ("aa-geometry-62-239-linear-color", "d2target 1 1\nd2clear 0 0 0 0\nd2path 0 alt m 0 0 1 0 1 0.875 0 0.875 0 0.4375 z m 0 0.875 0.75 0.875 0.75 1.0 0 1.0 0 0.9375 z\nd2aa per\nd2gradg 0 lin 22 clamp 0 0 4 0 2 0 239 39 173 239 1 11 223 75 239\nd2read"),
+        ("aa-geometry-62-239-radial-color", "d2target 1 1\nd2clear 0 0 0 0\nd2path 0 alt m 0 0 1 0 1 0.875 0 0.875 0 0.4375 z m 0 0.875 0.75 0.875 0.75 1.0 0 1.0 0 0.9375 z\nd2aa per\nd2gradg 0 rad 22 clamp 0 0 0 0 4 4 2 0 239 39 173 239 1 11 223 75 239\nd2read"),
+        ("aa-geometry-63-223-solid", "d2target 1 1\nd2clear 0 0 0 0\nd2path 0 alt m 0 0 1 0 1 0.875 0 0.875 0 0.4375 z m 0 0.875 0.875 0.875 0.875 1.0 0 1.0 0 0.9375 z\nd2aa per\nd2fillg 0 255 255 255 223\nd2read"),
+        ("aa-geometry-63-223-linear-flat", "d2target 1 1\nd2clear 0 0 0 0\nd2path 0 alt m 0 0 1 0 1 0.875 0 0.875 0 0.4375 z m 0 0.875 0.875 0.875 0.875 1.0 0 1.0 0 0.9375 z\nd2aa per\nd2gradg 0 lin 22 clamp 0 0 4 0 1 0 255 255 255 223\nd2read"),
+        ("aa-geometry-63-223-linear-color", "d2target 1 1\nd2clear 0 0 0 0\nd2path 0 alt m 0 0 1 0 1 0.875 0 0.875 0 0.4375 z m 0 0.875 0.875 0.875 0.875 1.0 0 1.0 0 0.9375 z\nd2aa per\nd2gradg 0 lin 22 clamp 0 0 4 0 2 0 239 39 173 223 1 11 223 75 223\nd2read"),
+        ("aa-geometry-63-223-radial-color", "d2target 1 1\nd2clear 0 0 0 0\nd2path 0 alt m 0 0 1 0 1 0.875 0 0.875 0 0.4375 z m 0 0.875 0.875 0.875 0.875 1.0 0 1.0 0 0.9375 z\nd2aa per\nd2gradg 0 rad 22 clamp 0 0 0 0 4 4 2 0 239 39 173 223 1 11 223 75 223\nd2read"),
+        ("aa-holdout-0-0.875-251-solid-clear-identity", "d2target 3 3\nd2clear 0 0 0 0\nd2xform 1 0 0 1 0 0\nd2aa per\nd2rect 0 0 0 1 0.875\nd2fill 0 0 1 0.875 255 103 43 251\nd2read"),
+        ("aa-holdout-0-0.875-251-solid-geometry-color-quarter", "d2target 3 3\nd2clear 69 109 181 211\nd2xform 0 1 -1 0 3 0\nd2aa per\nd2rect 0 0 0 1 0.875\nd2fillg 0 255 103 43 251\nd2read"),
+        ("aa-holdout-0-0.875-251-linear-rect-clear-quarter", "d2target 3 3\nd2clear 0 0 0 0\nd2xform 0 1 -1 0 3 0\nd2aa per\nd2rect 0 0 0 1 0.875\nd2grad 0 0 1 0.875 lin 22 clamp 0 0 4 0 1 0 255 103 43 251\nd2read"),
+        ("aa-holdout-1-0.875-251-linear-geometry-color-identity", "d2target 3 3\nd2clear 69 109 181 211\nd2xform 1 0 0 1 0 0\nd2aa per\nd2rect 0 1 1 2 1.875\nd2gradg 0 lin 22 clamp 0 0 4 0 1 0 255 103 43 251\nd2read"),
+        ("aa-holdout-0-0.875-251-radial-geometry-clear-identity", "d2target 3 3\nd2clear 0 0 0 0\nd2xform 1 0 0 1 0 0\nd2aa per\nd2rect 0 0 0 1 0.875\nd2gradg 0 rad 22 mirror 1 1 .25 .5 2 2 1 0 255 103 43 251\nd2read"),
+        ("aa-holdout-1-0.875-251-radial-geometry-color-quarter", "d2target 3 3\nd2clear 69 109 181 211\nd2xform 0 1 -1 0 3 0\nd2aa per\nd2rect 0 1 1 2 1.875\nd2gradg 0 rad 22 mirror 1 1 .25 .5 2 2 1 0 255 103 43 251\nd2read"),
+        ("aa-extended-0-0.875-251-solid-slant", "d2target 3 3\nd2clear 21 61 93 201\nd2xform 1 .125 0 1 0 0\nd2aa per\nd2rect 0 0 0 1 0.875\nd2fill 0 0 1 0.875 255 103 43 251\nd2read"),
+        ("aa-extended-0-0.875-251-radial-zero-identity", "d2target 3 3\nd2clear 21 61 93 201\nd2xform 1 0 0 1 0 0\nd2aa per\nd2rect 0 0 0 1 0.875\nd2grad 0 0 1 0.875 rad 22 clamp 1 1 0 0 0 2 1 0 255 103 43 251\nd2read"),
+        ("aa-extended-0-0.875-251-radial-short-swap", "d2target 3 3\nd2clear 21 61 93 201\nd2xform 0 1 1 0 0 0\nd2aa per\nd2rect 0 0 0 1 0.875\nd2grad 0 0 1 0.875 rad 22 clamp 1 1 0 0 .125 .125 1 0 255 103 43 251\nd2read"),
+        ("aa-extended-1-0.875-251-solid-geom-shear", "d2target 3 3\nd2clear 21 61 93 201\nd2xform 1 0 -.125 1 .125 0\nd2aa per\nd2rect 0 1 1 2 1.875\nd2fillg 0 255 103 43 251\nd2read"),
+        ("aa-extended-1-0.875-251-linear-shear", "d2target 3 3\nd2clear 21 61 93 201\nd2xform 1 0 -.125 1 .125 0\nd2aa per\nd2rect 0 1 1 2 1.875\nd2grad 1 1 2 1.875 lin 22 clamp 0 0 4 0 1 0 255 103 43 251\nd2read"),
+        ("aa-extended-1-0.875-251-radial-swap", "d2target 3 3\nd2clear 21 61 93 201\nd2xform 0 1 1 0 0 0\nd2aa per\nd2rect 0 1 1 2 1.875\nd2grad 1 1 2 1.875 rad 22 clamp 1 1 0 0 2 2 1 0 255 103 43 251\nd2read"),
+        ("aa-extended-1-0.875-251-radial-short-identity", "d2target 3 3\nd2clear 21 61 93 201\nd2xform 1 0 0 1 0 0\nd2aa per\nd2rect 0 1 1 2 1.875\nd2grad 1 1 2 1.875 rad 22 clamp 1 1 0 0 .125 .125 1 0 255 103 43 251\nd2read"),
+        ("aa-extended-1-0.875-251-radial-zero-shear", "d2target 3 3\nd2clear 21 61 93 201\nd2xform 1 0 -.125 1 .125 0\nd2aa per\nd2rect 0 1 1 2 1.875\nd2grad 1 1 2 1.875 rad 22 clamp 1 1 0 0 0 2 1 0 255 103 43 251\nd2read"),
+        ("aa-geometry-ring-rotated-transparent", "d2target 6 6\nd2clear 0 0 0 0\nd2path 0 alt m 0.25 0.25 5.75 0.25 5.75 5.75 0.25 5.75 z m 1.625 1.5 4.25 1.75 3.875 4.5 1.5 4.25 z\nd2xform 0 1 -1 0 6 0\nd2aa per\nd2gradg 0 lin 22 clamp 0.75 0.25 5 4.5 3 0 227 31 67 211 0.375 19 157 237 171 1 43 223 29 245\nd2read"),
+        ("aa-geometry-ring-rotated-tinted", "d2target 6 6\nd2clear 21 61 93 201\nd2path 0 alt m 0.25 0.25 5.75 0.25 5.75 5.75 0.25 5.75 z m 1.625 1.5 4.25 1.75 3.875 4.5 1.5 4.25 z\nd2xform 0 1 -1 0 6 0\nd2aa per\nd2gradg 0 lin 22 clamp 0.75 0.25 5 4.5 3 0 227 31 67 211 0.375 19 157 237 171 1 43 223 29 245\nd2read"),
+    ] {
+        writeln!(s, "case {name}
+{commands}
+end");
+    }
     s
 }
 
