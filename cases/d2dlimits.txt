@@ -269,6 +269,573 @@ d2path 0 alt m 1 3 2 3 3 5 1 5 z h 281474976710656 -281474976710656 281475245146
 d2bounds 0
 d2tess 0 0.25
 end
+case bitmap-affine-opacity-translation-nearest-cut-zero
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 1 0 0 1 1 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 0 nearest -1 -1 2.5 1.25
+d2read
+end
+case bitmap-affine-opacity-translation-nearest-cut-nan
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 1 0 0 1 1 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 NaN nearest -1 -1 2.5 1.25
+d2read
+end
+case bitmap-affine-opacity-translation-nearest-cut-below-half
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 1 0 0 1 1 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 0.49999997 nearest -1 -1 2.5 1.25
+d2read
+end
+case bitmap-affine-opacity-translation-nearest-cut-half
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 1 0 0 1 1 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 0.5 nearest -1 -1 2.5 1.25
+d2read
+end
+case bitmap-affine-opacity-translation-nearest-cut-above-half
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 1 0 0 1 1 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 0.50000006 nearest -1 -1 2.5 1.25
+d2read
+end
+case bitmap-affine-opacity-translation-nearest-cut-below-one
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 1 0 0 1 1 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 0.99999994 nearest -1 -1 2.5 1.25
+d2read
+end
+case bitmap-affine-opacity-translation-nearest-cut-opaque
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 1 0 0 1 1 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 1 nearest -1 -1 2.5 1.25
+d2read
+end
+case bitmap-affine-opacity-translation-linear-full-zero
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 1 0 0 1 1 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 0 linear
+d2read
+end
+case bitmap-affine-opacity-translation-linear-full-nan
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 1 0 0 1 1 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 NaN linear
+d2read
+end
+case bitmap-affine-opacity-translation-linear-full-below-half
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 1 0 0 1 1 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 0.49999997 linear
+d2read
+end
+case bitmap-affine-opacity-translation-linear-full-half
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 1 0 0 1 1 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 0.5 linear
+d2read
+end
+case bitmap-affine-opacity-translation-linear-full-above-half
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 1 0 0 1 1 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 0.50000006 linear
+d2read
+end
+case bitmap-affine-opacity-translation-linear-full-below-one
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 1 0 0 1 1 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 0.99999994 linear
+d2read
+end
+case bitmap-affine-opacity-translation-linear-full-opaque
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 1 0 0 1 1 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 1 linear
+d2read
+end
+case bitmap-affine-opacity-translation-linear-cut-zero
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 1 0 0 1 1 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 0 linear -1 -1 2.5 1.25
+d2read
+end
+case bitmap-affine-opacity-translation-linear-cut-nan
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 1 0 0 1 1 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 NaN linear -1 -1 2.5 1.25
+d2read
+end
+case bitmap-affine-opacity-translation-linear-cut-below-half
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 1 0 0 1 1 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 0.49999997 linear -1 -1 2.5 1.25
+d2read
+end
+case bitmap-affine-opacity-translation-linear-cut-half
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 1 0 0 1 1 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 0.5 linear -1 -1 2.5 1.25
+d2read
+end
+case bitmap-affine-opacity-translation-linear-cut-above-half
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 1 0 0 1 1 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 0.50000006 linear -1 -1 2.5 1.25
+d2read
+end
+case bitmap-affine-opacity-translation-linear-cut-below-one
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 1 0 0 1 1 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 0.99999994 linear -1 -1 2.5 1.25
+d2read
+end
+case bitmap-affine-opacity-translation-linear-cut-opaque
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 1 0 0 1 1 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 1 linear -1 -1 2.5 1.25
+d2read
+end
+case bitmap-affine-opacity-quarter-turn-nearest-cut-zero
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 0 1 -1 0 7 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 0 nearest -1 -1 2.5 1.25
+d2read
+end
+case bitmap-affine-opacity-quarter-turn-nearest-cut-nan
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 0 1 -1 0 7 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 NaN nearest -1 -1 2.5 1.25
+d2read
+end
+case bitmap-affine-opacity-quarter-turn-nearest-cut-below-half
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 0 1 -1 0 7 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 0.49999997 nearest -1 -1 2.5 1.25
+d2read
+end
+case bitmap-affine-opacity-quarter-turn-nearest-cut-half
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 0 1 -1 0 7 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 0.5 nearest -1 -1 2.5 1.25
+d2read
+end
+case bitmap-affine-opacity-quarter-turn-nearest-cut-above-half
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 0 1 -1 0 7 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 0.50000006 nearest -1 -1 2.5 1.25
+d2read
+end
+case bitmap-affine-opacity-quarter-turn-nearest-cut-below-one
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 0 1 -1 0 7 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 0.99999994 nearest -1 -1 2.5 1.25
+d2read
+end
+case bitmap-affine-opacity-quarter-turn-nearest-cut-opaque
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 0 1 -1 0 7 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 1 nearest -1 -1 2.5 1.25
+d2read
+end
+case bitmap-affine-opacity-quarter-turn-linear-full-zero
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 0 1 -1 0 7 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 0 linear
+d2read
+end
+case bitmap-affine-opacity-quarter-turn-linear-full-nan
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 0 1 -1 0 7 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 NaN linear
+d2read
+end
+case bitmap-affine-opacity-quarter-turn-linear-full-below-half
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 0 1 -1 0 7 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 0.49999997 linear
+d2read
+end
+case bitmap-affine-opacity-quarter-turn-linear-full-half
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 0 1 -1 0 7 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 0.5 linear
+d2read
+end
+case bitmap-affine-opacity-quarter-turn-linear-full-above-half
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 0 1 -1 0 7 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 0.50000006 linear
+d2read
+end
+case bitmap-affine-opacity-quarter-turn-linear-full-below-one
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 0 1 -1 0 7 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 0.99999994 linear
+d2read
+end
+case bitmap-affine-opacity-quarter-turn-linear-full-opaque
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 0 1 -1 0 7 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 1 linear
+d2read
+end
+case bitmap-affine-opacity-quarter-turn-linear-cut-zero
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 0 1 -1 0 7 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 0 linear -1 -1 2.5 1.25
+d2read
+end
+case bitmap-affine-opacity-quarter-turn-linear-cut-nan
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 0 1 -1 0 7 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 NaN linear -1 -1 2.5 1.25
+d2read
+end
+case bitmap-affine-opacity-quarter-turn-linear-cut-below-half
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 0 1 -1 0 7 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 0.49999997 linear -1 -1 2.5 1.25
+d2read
+end
+case bitmap-affine-opacity-quarter-turn-linear-cut-half
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 0 1 -1 0 7 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 0.5 linear -1 -1 2.5 1.25
+d2read
+end
+case bitmap-affine-opacity-quarter-turn-linear-cut-above-half
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 0 1 -1 0 7 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 0.50000006 linear -1 -1 2.5 1.25
+d2read
+end
+case bitmap-affine-opacity-quarter-turn-linear-cut-below-one
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 0 1 -1 0 7 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 0.99999994 linear -1 -1 2.5 1.25
+d2read
+end
+case bitmap-affine-opacity-quarter-turn-linear-cut-opaque
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 0 1 -1 0 7 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 1 linear -1 -1 2.5 1.25
+d2read
+end
+case bitmap-affine-opacity-mixed-nearest-cut-zero
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 0.75 0.25 -0.25 1.25 1 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 0 nearest -1 -1 2.5 1.25
+d2read
+end
+case bitmap-affine-opacity-mixed-nearest-cut-nan
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 0.75 0.25 -0.25 1.25 1 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 NaN nearest -1 -1 2.5 1.25
+d2read
+end
+case bitmap-affine-opacity-mixed-nearest-cut-below-half
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 0.75 0.25 -0.25 1.25 1 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 0.49999997 nearest -1 -1 2.5 1.25
+d2read
+end
+case bitmap-affine-opacity-mixed-nearest-cut-half
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 0.75 0.25 -0.25 1.25 1 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 0.5 nearest -1 -1 2.5 1.25
+d2read
+end
+case bitmap-affine-opacity-mixed-nearest-cut-above-half
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 0.75 0.25 -0.25 1.25 1 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 0.50000006 nearest -1 -1 2.5 1.25
+d2read
+end
+case bitmap-affine-opacity-mixed-nearest-cut-below-one
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 0.75 0.25 -0.25 1.25 1 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 0.99999994 nearest -1 -1 2.5 1.25
+d2read
+end
+case bitmap-affine-opacity-mixed-nearest-cut-opaque
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 0.75 0.25 -0.25 1.25 1 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 1 nearest -1 -1 2.5 1.25
+d2read
+end
+case bitmap-affine-opacity-mixed-linear-full-zero
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 0.75 0.25 -0.25 1.25 1 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 0 linear
+d2read
+end
+case bitmap-affine-opacity-mixed-linear-full-nan
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 0.75 0.25 -0.25 1.25 1 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 NaN linear
+d2read
+end
+case bitmap-affine-opacity-mixed-linear-full-below-half
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 0.75 0.25 -0.25 1.25 1 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 0.49999997 linear
+d2read
+end
+case bitmap-affine-opacity-mixed-linear-full-half
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 0.75 0.25 -0.25 1.25 1 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 0.5 linear
+d2read
+end
+case bitmap-affine-opacity-mixed-linear-full-above-half
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 0.75 0.25 -0.25 1.25 1 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 0.50000006 linear
+d2read
+end
+case bitmap-affine-opacity-mixed-linear-full-below-one
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 0.75 0.25 -0.25 1.25 1 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 0.99999994 linear
+d2read
+end
+case bitmap-affine-opacity-mixed-linear-full-opaque
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 0.75 0.25 -0.25 1.25 1 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 1 linear
+d2read
+end
+case bitmap-affine-opacity-mixed-linear-cut-zero
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 0.75 0.25 -0.25 1.25 1 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 0 linear -1 -1 2.5 1.25
+d2read
+end
+case bitmap-affine-opacity-mixed-linear-cut-nan
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 0.75 0.25 -0.25 1.25 1 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 NaN linear -1 -1 2.5 1.25
+d2read
+end
+case bitmap-affine-opacity-mixed-linear-cut-below-half
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 0.75 0.25 -0.25 1.25 1 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 0.49999997 linear -1 -1 2.5 1.25
+d2read
+end
+case bitmap-affine-opacity-mixed-linear-cut-half
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 0.75 0.25 -0.25 1.25 1 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 0.5 linear -1 -1 2.5 1.25
+d2read
+end
+case bitmap-affine-opacity-mixed-linear-cut-above-half
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 0.75 0.25 -0.25 1.25 1 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 0.50000006 linear -1 -1 2.5 1.25
+d2read
+end
+case bitmap-affine-opacity-mixed-linear-cut-below-one
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 0.75 0.25 -0.25 1.25 1 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 0.99999994 linear -1 -1 2.5 1.25
+d2read
+end
+case bitmap-affine-opacity-mixed-linear-cut-opaque
+d2target 8 7
+d2aa aliased
+d2clear 39 70 111 255
+d2bmp 0 3 2 000000001020304020b08cff65a72cba392e038088bb11ff
+d2xform 0.75 0.25 -0.25 1.25 1 -1
+d2drawbmp 0 0.25 0.375 6.25 5.625 1 linear -1 -1 2.5 1.25
+d2read
+end
 case cubic-path-arch-local
 d2path 0 alt m 1 6 c 2 0 6 0 7 6 7 7 1 7 z
 d2count 0

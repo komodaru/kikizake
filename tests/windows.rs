@@ -142,6 +142,24 @@ fn check_tess_hollow_lines(arch: u32, recorded: &case::Output, modeled: &case::O
     }
 }
 
+fn check_bitmap_affine_opacity(arch: u32, recorded: &case::Output, modeled: &case::Output) {
+    for mapping in ["translation", "quarter-turn", "mixed"] {
+        for sampling in ["nearest-cut", "linear-full", "linear-cut"] {
+            let check = |opacity| {
+                let name = format!("bitmap-affine-opacity-{mapping}-{sampling}-{opacity}");
+                let reference = recorded.cases.iter().find(|(n, _)| n == &name).expect("missing DrawBitmap recording");
+                assert_eq!(modeled.cases.iter().find(|(n, _)| n == &name), Some(reference), "{name} on Windows x{arch}");
+                &reference.1
+            };
+            assert_eq!(check("zero"), check("nan"), "{mapping} {sampling} on Windows x{arch}");
+            assert_ne!(check("below-half"), check("half"), "{mapping} {sampling} on Windows x{arch}");
+            assert_eq!(check("half") == check("above-half"), mapping != "mixed", "{mapping} {sampling} on Windows x{arch}");
+            check("below-one");
+            check("opaque");
+        }
+    }
+}
+
 #[test]
 fn models_match_windows() {
     let mut bad = Vec::new();
@@ -299,6 +317,7 @@ fn models_match_windows() {
                 check_tess_workspace(arch, &expected, &actual);
                 check_tess_hollow_workspace(arch, &expected, &actual);
                 check_tess_hollow_lines(arch, &expected, &actual);
+                check_bitmap_affine_opacity(arch, &expected, &actual);
                 let cubic_paths = expected.cases.iter().filter(|(name, _)| name.starts_with("cubic-path-"));
                 assert_eq!(cubic_paths.clone().count(), 43, "{s}-{arch}: cubic path recordings");
                 for reference in cubic_paths {

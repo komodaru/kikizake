@@ -1486,7 +1486,7 @@ pub enum Place {
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Paint<'a> {
     Solid([u8; 4]),
-    Bitmap { bmp: &'a Bitmap, place: Place, ext: (Extend, Extend), interp: Interp, opacity: u32 },
+    Bitmap { bmp: &'a Bitmap, place: Place, ext: (Extend, Extend), interp: Interp, opacity: f32 },
     /// A gradient ramp and the brush opacity.
     Ramp(&'a Ramp, f32),
 }
@@ -2011,7 +2011,7 @@ impl Paint<'_> {
     }
 }
 
-fn texel_at(bmp: &Bitmap, place: Place, ext: (Extend, Extend), interp: Interp, opacity: u32, x: usize, y: usize) -> [u8; 4] {
+fn texel_at(bmp: &Bitmap, place: Place, ext: (Extend, Extend), interp: Interp, opacity: f32, x: usize, y: usize) -> [u8; 4] {
     {
         let (cx, cy) = (x as f64 + 0.5, y as f64 + 0.5);
         let (u, v) = match place {
@@ -2038,8 +2038,20 @@ fn texel_at(bmp: &Bitmap, place: Place, ext: (Extend, Extend), interp: Interp, o
             Place::Brush { .. } => Lerp::RowsFirst,
         };
         let texel = |i: i64, j: i64| bmp.px[ext.1.index(j, bmp.h) * bmp.w + ext.0.index(i, bmp.w)];
+        // Mixed-axis draws scale the normalized sample before conversion to bytes.
+        let weighed_opacity = order == Lerp::Weighed && opacity < 1.0;
+        let apply_opacity = |sample| rounded_byte((sample * opacity) * 255.0);
+        if weighed_opacity {
+            hit(clause::D2D_BITMAP_OPACITY);
+        }
         let c = match interp {
-            Interp::Nearest => texel(u.floor() as i64, v.floor() as i64),
+            Interp::Nearest => {
+                let c = texel(u.floor() as i64, v.floor() as i64);
+                if weighed_opacity {
+                    return c.map(|b| apply_opacity(f32::from(b) / 255.0));
+                }
+                c
+            }
             Interp::Linear => {
                 // (the texel centers at +0.5, the fractions in 1/256 rounded, a lerp along one
                 // axis and then the other, each rounded))
@@ -2061,12 +2073,23 @@ fn texel_at(bmp: &Bitmap, place: Place, ext: (Extend, Extend), interp: Interp, o
                     match order {
                         Lerp::ColumnsFirst => lerp(lerp(a, c, fv), lerp(b, d, fv), fu) as u8,
                         Lerp::RowsFirst => lerp(lerp(a, b, fu), lerp(c, d, fu), fv) as u8,
-                        Lerp::Weighed => (((a * (256 - fv) + c * fv) >> 1) * (256 - fu) + ((b * (256 - fv) + d * fv) >> 1) * fu >> 15) as u8,
+                        Lerp::Weighed => {
+                            let sample = ((a * (256 - fv) + c * fv) >> 1) * (256 - fu)
+                                + ((b * (256 - fv) + d * fv) >> 1) * fu;
+                            if weighed_opacity {
+                                // Retain seven fraction bits through opacity scaling.
+                                let sample = u16::try_from(sample >> 8).unwrap_or_default();
+                                apply_opacity(f32::from(sample) / (128.0 * 255.0))
+                            } else {
+                                (sample >> 15) as u8
+                            }
+                        }
                     }
                 })
             }
         };
-        if opacity == 255 {
+        let opacity = u32::from(rounded_byte(opacity * 255.0));
+        if weighed_opacity || opacity == 255 {
             c
         } else {
             hit(clause::D2D_BITMAP_OPACITY);
@@ -3578,8 +3601,7 @@ impl D2d {
                     } else {
                         full
                     };
-                    // (MEASURED, D2D.BITMAP.OPACITY: the texel scaled by the opacity byte)
-                    let opacity = (o * 255.0).round_ties_even().clamp(0.0, 255.0) as u32;
+                    let opacity = if o.is_nan() { 0.0 } else { o.clamp(0.0, 1.0) };
                     if tg.st.m == IDENTITY {
                         (Place::Rect { dst: r, src }, opacity)
                     } else {
@@ -3590,7 +3612,7 @@ impl D2d {
                 } else {
                     hit(clause::D2D_BBRUSH);
                     let m = extra.as_deref().map_or(IDENTITY, |e| [e[0], e[1], e[2], e[3], e[4], e[5]]);
-                    (Place::Brush { m: mul(&m, &tg.st.m), world: tg.st.m }, 255)
+                    (Place::Brush { m: mul(&m, &tg.st.m), world: tg.st.m }, 1.0)
                 };
                 let paint = Paint::Bitmap { bmp: &bmp, place, ext, interp, opacity };
                 let before = tg.px.clone();
