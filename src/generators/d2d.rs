@@ -1206,15 +1206,19 @@ end");
     for aa in ["aliased", "per"] {
         draw(s, &format!("number-control-{aa}"), aa, "", None);
         for (name, value) in [("nan", NAN), ("infinity", INF), ("negative-infinity", NINF)] {
-            for field in 0..5 {
-                let mut line = ["0.25", "1.25", "6.25", "4.25", "1.25"];
-                line[field] = value;
-                draw(s, &format!("number-parameter-{field}-{name}-{aa}"), aa, "", Some(&line.join(" ")));
+            let parameters = ["0.25", "1.25", "6.25", "4.25", "1.25"];
+            for field in 0..parameters.len() {
+                let line = parameters.iter().enumerate().map(|(index, &part)| {
+                    if index == field { value } else { part }
+                }).collect::<Vec<_>>().join(" ");
+                draw(s, &format!("number-parameter-{field}-{name}-{aa}"), aa, "", Some(&line));
             }
-            for field in 0..6 {
-                let mut m = ["1", "0", "0", "1", "0", "0"];
-                m[field] = value;
-                let state = format!("d2xform {}\n", m.join(" "));
+            let identity = ["1", "0", "0", "1", "0", "0"];
+            for field in 0..identity.len() {
+                let matrix = identity.iter().enumerate().map(|(index, &part)| {
+                    if index == field { value } else { part }
+                }).collect::<Vec<_>>().join(" ");
+                let state = format!("d2xform {matrix}\n");
                 draw(s, &format!("number-transform-{field}-{name}-{aa}"), aa, &state, Some("0.25 1.25 6.25 4.25 1.25"));
             }
         }
