@@ -1067,6 +1067,59 @@ end");
     }
 }
 
+fn bitmap_default_destination(s: &mut String) {
+    let bitmap = "102030ff384858ff667686fffe0f01ffabcdefff020af0ff";
+    for (name, source, explicit) in [
+        ("full", "", "0 0 3 2"),
+        ("subrect", " 1 0.25 2.75 1.75", "0 0 1.75 1.5"),
+        ("clip-left", " -1 0.25 2.75 1.75", "0 0 2.75 1.5"),
+        ("clip-both", " 4 1.75 -1 0.25", "0 0 3 1.5"),
+        ("outside", " 4 0 6 1", "0 0 0 0"),
+        ("zero", " 1 0 1 2", "0 0 0 0"),
+        ("infinite", " -inf 0 inf 2", "0 0 3 2"),
+        ("nan", " 0 NaN 3 2", "0 0 0 0"),
+    ] {
+        for (mapping, transform) in [
+            ("identity", "1 0 0 1 0 0"),
+            ("translated", "1 0 0 1 1.25 2.125"),
+            ("quarter-turn", "0 1 -1 0 7 0"),
+        ] {
+            for mode in ["nearest", "linear"] {
+                for (phase, dest) in [("null", "null"), ("explicit", explicit)] {
+                    writeln!(s, "case bitmap-default-destination-{name}-{mapping}-{mode}-{phase}
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 {bitmap}
+d2xform {transform}
+d2drawbmp 0 {dest} 0.75 {mode}{source}
+d2read
+end");
+                }
+            }
+        }
+    }
+    for (name, dest) in [("inverted-x", "3 0 0 2"), ("inverted-y", "0 2 3 0"), ("flat", "0 0 0 2")] {
+        for (mapping, transform) in [
+            ("identity", "1 0 0 1 0 0"),
+            ("translated", "1 0 0 1 1.25 2.125"),
+            ("quarter-turn", "0 1 -1 0 7 0"),
+        ] {
+            for mode in ["nearest", "linear"] {
+                writeln!(s, "case bitmap-ill-ordered-destination-{name}-{mapping}-{mode}
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 {bitmap}
+d2xform {transform}
+d2drawbmp 0 {dest} 0.75 {mode}
+d2read
+end");
+            }
+        }
+    }
+}
+
 /// Focused native measurements for render-target and geometry boundary contracts.
 pub fn d2dlimits() -> String {
     let mut s = String::from("# kikizake suite d2dlimits: Direct2D render-target boundary cases.\n");
@@ -1165,6 +1218,7 @@ end");
         }
     }
     bitmap_weight_rounding(&mut s);
+    bitmap_default_destination(&mut s);
     let arch = "m 1 6 c 2 0 6 0 7 6 7 7 1 7 z";
     let hollow_arch = "h 1 6 c 2 0 6 0 7 6 7 7 1 7 z";
     let mixed = "m 1 6 c 2 0 6 0 7 6 7 7 1 7 z h 0 1 c 2 2 4 3 8 1 8 7 0 7 z m 2 6 6 6 6 7 z";

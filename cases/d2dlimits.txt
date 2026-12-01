@@ -1160,6 +1160,1032 @@ d2xform 0.625 0.125 0 0.75 2 0
 d2bbrush 0 0.25 0.375 6.25 5.625 mirror wrap linear 0.5 0 0 0.5 0.25 0.375
 d2read
 end
+case bitmap-default-destination-full-identity-nearest-null
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 0 0
+d2drawbmp 0 null 0.75 nearest
+d2read
+end
+case bitmap-default-destination-full-identity-nearest-explicit
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 0 0
+d2drawbmp 0 0 0 3 2 0.75 nearest
+d2read
+end
+case bitmap-default-destination-full-identity-linear-null
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 0 0
+d2drawbmp 0 null 0.75 linear
+d2read
+end
+case bitmap-default-destination-full-identity-linear-explicit
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 0 0
+d2drawbmp 0 0 0 3 2 0.75 linear
+d2read
+end
+case bitmap-default-destination-full-translated-nearest-null
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 1.25 2.125
+d2drawbmp 0 null 0.75 nearest
+d2read
+end
+case bitmap-default-destination-full-translated-nearest-explicit
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 1.25 2.125
+d2drawbmp 0 0 0 3 2 0.75 nearest
+d2read
+end
+case bitmap-default-destination-full-translated-linear-null
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 1.25 2.125
+d2drawbmp 0 null 0.75 linear
+d2read
+end
+case bitmap-default-destination-full-translated-linear-explicit
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 1.25 2.125
+d2drawbmp 0 0 0 3 2 0.75 linear
+d2read
+end
+case bitmap-default-destination-full-quarter-turn-nearest-null
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 0 1 -1 0 7 0
+d2drawbmp 0 null 0.75 nearest
+d2read
+end
+case bitmap-default-destination-full-quarter-turn-nearest-explicit
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 0 1 -1 0 7 0
+d2drawbmp 0 0 0 3 2 0.75 nearest
+d2read
+end
+case bitmap-default-destination-full-quarter-turn-linear-null
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 0 1 -1 0 7 0
+d2drawbmp 0 null 0.75 linear
+d2read
+end
+case bitmap-default-destination-full-quarter-turn-linear-explicit
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 0 1 -1 0 7 0
+d2drawbmp 0 0 0 3 2 0.75 linear
+d2read
+end
+case bitmap-default-destination-subrect-identity-nearest-null
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 0 0
+d2drawbmp 0 null 0.75 nearest 1 0.25 2.75 1.75
+d2read
+end
+case bitmap-default-destination-subrect-identity-nearest-explicit
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 0 0
+d2drawbmp 0 0 0 1.75 1.5 0.75 nearest 1 0.25 2.75 1.75
+d2read
+end
+case bitmap-default-destination-subrect-identity-linear-null
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 0 0
+d2drawbmp 0 null 0.75 linear 1 0.25 2.75 1.75
+d2read
+end
+case bitmap-default-destination-subrect-identity-linear-explicit
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 0 0
+d2drawbmp 0 0 0 1.75 1.5 0.75 linear 1 0.25 2.75 1.75
+d2read
+end
+case bitmap-default-destination-subrect-translated-nearest-null
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 1.25 2.125
+d2drawbmp 0 null 0.75 nearest 1 0.25 2.75 1.75
+d2read
+end
+case bitmap-default-destination-subrect-translated-nearest-explicit
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 1.25 2.125
+d2drawbmp 0 0 0 1.75 1.5 0.75 nearest 1 0.25 2.75 1.75
+d2read
+end
+case bitmap-default-destination-subrect-translated-linear-null
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 1.25 2.125
+d2drawbmp 0 null 0.75 linear 1 0.25 2.75 1.75
+d2read
+end
+case bitmap-default-destination-subrect-translated-linear-explicit
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 1.25 2.125
+d2drawbmp 0 0 0 1.75 1.5 0.75 linear 1 0.25 2.75 1.75
+d2read
+end
+case bitmap-default-destination-subrect-quarter-turn-nearest-null
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 0 1 -1 0 7 0
+d2drawbmp 0 null 0.75 nearest 1 0.25 2.75 1.75
+d2read
+end
+case bitmap-default-destination-subrect-quarter-turn-nearest-explicit
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 0 1 -1 0 7 0
+d2drawbmp 0 0 0 1.75 1.5 0.75 nearest 1 0.25 2.75 1.75
+d2read
+end
+case bitmap-default-destination-subrect-quarter-turn-linear-null
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 0 1 -1 0 7 0
+d2drawbmp 0 null 0.75 linear 1 0.25 2.75 1.75
+d2read
+end
+case bitmap-default-destination-subrect-quarter-turn-linear-explicit
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 0 1 -1 0 7 0
+d2drawbmp 0 0 0 1.75 1.5 0.75 linear 1 0.25 2.75 1.75
+d2read
+end
+case bitmap-default-destination-clip-left-identity-nearest-null
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 0 0
+d2drawbmp 0 null 0.75 nearest -1 0.25 2.75 1.75
+d2read
+end
+case bitmap-default-destination-clip-left-identity-nearest-explicit
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 0 0
+d2drawbmp 0 0 0 2.75 1.5 0.75 nearest -1 0.25 2.75 1.75
+d2read
+end
+case bitmap-default-destination-clip-left-identity-linear-null
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 0 0
+d2drawbmp 0 null 0.75 linear -1 0.25 2.75 1.75
+d2read
+end
+case bitmap-default-destination-clip-left-identity-linear-explicit
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 0 0
+d2drawbmp 0 0 0 2.75 1.5 0.75 linear -1 0.25 2.75 1.75
+d2read
+end
+case bitmap-default-destination-clip-left-translated-nearest-null
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 1.25 2.125
+d2drawbmp 0 null 0.75 nearest -1 0.25 2.75 1.75
+d2read
+end
+case bitmap-default-destination-clip-left-translated-nearest-explicit
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 1.25 2.125
+d2drawbmp 0 0 0 2.75 1.5 0.75 nearest -1 0.25 2.75 1.75
+d2read
+end
+case bitmap-default-destination-clip-left-translated-linear-null
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 1.25 2.125
+d2drawbmp 0 null 0.75 linear -1 0.25 2.75 1.75
+d2read
+end
+case bitmap-default-destination-clip-left-translated-linear-explicit
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 1.25 2.125
+d2drawbmp 0 0 0 2.75 1.5 0.75 linear -1 0.25 2.75 1.75
+d2read
+end
+case bitmap-default-destination-clip-left-quarter-turn-nearest-null
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 0 1 -1 0 7 0
+d2drawbmp 0 null 0.75 nearest -1 0.25 2.75 1.75
+d2read
+end
+case bitmap-default-destination-clip-left-quarter-turn-nearest-explicit
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 0 1 -1 0 7 0
+d2drawbmp 0 0 0 2.75 1.5 0.75 nearest -1 0.25 2.75 1.75
+d2read
+end
+case bitmap-default-destination-clip-left-quarter-turn-linear-null
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 0 1 -1 0 7 0
+d2drawbmp 0 null 0.75 linear -1 0.25 2.75 1.75
+d2read
+end
+case bitmap-default-destination-clip-left-quarter-turn-linear-explicit
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 0 1 -1 0 7 0
+d2drawbmp 0 0 0 2.75 1.5 0.75 linear -1 0.25 2.75 1.75
+d2read
+end
+case bitmap-default-destination-clip-both-identity-nearest-null
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 0 0
+d2drawbmp 0 null 0.75 nearest 4 1.75 -1 0.25
+d2read
+end
+case bitmap-default-destination-clip-both-identity-nearest-explicit
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 0 0
+d2drawbmp 0 0 0 3 1.5 0.75 nearest 4 1.75 -1 0.25
+d2read
+end
+case bitmap-default-destination-clip-both-identity-linear-null
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 0 0
+d2drawbmp 0 null 0.75 linear 4 1.75 -1 0.25
+d2read
+end
+case bitmap-default-destination-clip-both-identity-linear-explicit
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 0 0
+d2drawbmp 0 0 0 3 1.5 0.75 linear 4 1.75 -1 0.25
+d2read
+end
+case bitmap-default-destination-clip-both-translated-nearest-null
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 1.25 2.125
+d2drawbmp 0 null 0.75 nearest 4 1.75 -1 0.25
+d2read
+end
+case bitmap-default-destination-clip-both-translated-nearest-explicit
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 1.25 2.125
+d2drawbmp 0 0 0 3 1.5 0.75 nearest 4 1.75 -1 0.25
+d2read
+end
+case bitmap-default-destination-clip-both-translated-linear-null
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 1.25 2.125
+d2drawbmp 0 null 0.75 linear 4 1.75 -1 0.25
+d2read
+end
+case bitmap-default-destination-clip-both-translated-linear-explicit
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 1.25 2.125
+d2drawbmp 0 0 0 3 1.5 0.75 linear 4 1.75 -1 0.25
+d2read
+end
+case bitmap-default-destination-clip-both-quarter-turn-nearest-null
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 0 1 -1 0 7 0
+d2drawbmp 0 null 0.75 nearest 4 1.75 -1 0.25
+d2read
+end
+case bitmap-default-destination-clip-both-quarter-turn-nearest-explicit
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 0 1 -1 0 7 0
+d2drawbmp 0 0 0 3 1.5 0.75 nearest 4 1.75 -1 0.25
+d2read
+end
+case bitmap-default-destination-clip-both-quarter-turn-linear-null
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 0 1 -1 0 7 0
+d2drawbmp 0 null 0.75 linear 4 1.75 -1 0.25
+d2read
+end
+case bitmap-default-destination-clip-both-quarter-turn-linear-explicit
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 0 1 -1 0 7 0
+d2drawbmp 0 0 0 3 1.5 0.75 linear 4 1.75 -1 0.25
+d2read
+end
+case bitmap-default-destination-outside-identity-nearest-null
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 0 0
+d2drawbmp 0 null 0.75 nearest 4 0 6 1
+d2read
+end
+case bitmap-default-destination-outside-identity-nearest-explicit
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 0 0
+d2drawbmp 0 0 0 0 0 0.75 nearest 4 0 6 1
+d2read
+end
+case bitmap-default-destination-outside-identity-linear-null
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 0 0
+d2drawbmp 0 null 0.75 linear 4 0 6 1
+d2read
+end
+case bitmap-default-destination-outside-identity-linear-explicit
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 0 0
+d2drawbmp 0 0 0 0 0 0.75 linear 4 0 6 1
+d2read
+end
+case bitmap-default-destination-outside-translated-nearest-null
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 1.25 2.125
+d2drawbmp 0 null 0.75 nearest 4 0 6 1
+d2read
+end
+case bitmap-default-destination-outside-translated-nearest-explicit
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 1.25 2.125
+d2drawbmp 0 0 0 0 0 0.75 nearest 4 0 6 1
+d2read
+end
+case bitmap-default-destination-outside-translated-linear-null
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 1.25 2.125
+d2drawbmp 0 null 0.75 linear 4 0 6 1
+d2read
+end
+case bitmap-default-destination-outside-translated-linear-explicit
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 1.25 2.125
+d2drawbmp 0 0 0 0 0 0.75 linear 4 0 6 1
+d2read
+end
+case bitmap-default-destination-outside-quarter-turn-nearest-null
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 0 1 -1 0 7 0
+d2drawbmp 0 null 0.75 nearest 4 0 6 1
+d2read
+end
+case bitmap-default-destination-outside-quarter-turn-nearest-explicit
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 0 1 -1 0 7 0
+d2drawbmp 0 0 0 0 0 0.75 nearest 4 0 6 1
+d2read
+end
+case bitmap-default-destination-outside-quarter-turn-linear-null
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 0 1 -1 0 7 0
+d2drawbmp 0 null 0.75 linear 4 0 6 1
+d2read
+end
+case bitmap-default-destination-outside-quarter-turn-linear-explicit
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 0 1 -1 0 7 0
+d2drawbmp 0 0 0 0 0 0.75 linear 4 0 6 1
+d2read
+end
+case bitmap-default-destination-zero-identity-nearest-null
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 0 0
+d2drawbmp 0 null 0.75 nearest 1 0 1 2
+d2read
+end
+case bitmap-default-destination-zero-identity-nearest-explicit
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 0 0
+d2drawbmp 0 0 0 0 0 0.75 nearest 1 0 1 2
+d2read
+end
+case bitmap-default-destination-zero-identity-linear-null
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 0 0
+d2drawbmp 0 null 0.75 linear 1 0 1 2
+d2read
+end
+case bitmap-default-destination-zero-identity-linear-explicit
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 0 0
+d2drawbmp 0 0 0 0 0 0.75 linear 1 0 1 2
+d2read
+end
+case bitmap-default-destination-zero-translated-nearest-null
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 1.25 2.125
+d2drawbmp 0 null 0.75 nearest 1 0 1 2
+d2read
+end
+case bitmap-default-destination-zero-translated-nearest-explicit
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 1.25 2.125
+d2drawbmp 0 0 0 0 0 0.75 nearest 1 0 1 2
+d2read
+end
+case bitmap-default-destination-zero-translated-linear-null
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 1.25 2.125
+d2drawbmp 0 null 0.75 linear 1 0 1 2
+d2read
+end
+case bitmap-default-destination-zero-translated-linear-explicit
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 1.25 2.125
+d2drawbmp 0 0 0 0 0 0.75 linear 1 0 1 2
+d2read
+end
+case bitmap-default-destination-zero-quarter-turn-nearest-null
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 0 1 -1 0 7 0
+d2drawbmp 0 null 0.75 nearest 1 0 1 2
+d2read
+end
+case bitmap-default-destination-zero-quarter-turn-nearest-explicit
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 0 1 -1 0 7 0
+d2drawbmp 0 0 0 0 0 0.75 nearest 1 0 1 2
+d2read
+end
+case bitmap-default-destination-zero-quarter-turn-linear-null
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 0 1 -1 0 7 0
+d2drawbmp 0 null 0.75 linear 1 0 1 2
+d2read
+end
+case bitmap-default-destination-zero-quarter-turn-linear-explicit
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 0 1 -1 0 7 0
+d2drawbmp 0 0 0 0 0 0.75 linear 1 0 1 2
+d2read
+end
+case bitmap-default-destination-infinite-identity-nearest-null
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 0 0
+d2drawbmp 0 null 0.75 nearest -inf 0 inf 2
+d2read
+end
+case bitmap-default-destination-infinite-identity-nearest-explicit
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 0 0
+d2drawbmp 0 0 0 3 2 0.75 nearest -inf 0 inf 2
+d2read
+end
+case bitmap-default-destination-infinite-identity-linear-null
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 0 0
+d2drawbmp 0 null 0.75 linear -inf 0 inf 2
+d2read
+end
+case bitmap-default-destination-infinite-identity-linear-explicit
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 0 0
+d2drawbmp 0 0 0 3 2 0.75 linear -inf 0 inf 2
+d2read
+end
+case bitmap-default-destination-infinite-translated-nearest-null
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 1.25 2.125
+d2drawbmp 0 null 0.75 nearest -inf 0 inf 2
+d2read
+end
+case bitmap-default-destination-infinite-translated-nearest-explicit
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 1.25 2.125
+d2drawbmp 0 0 0 3 2 0.75 nearest -inf 0 inf 2
+d2read
+end
+case bitmap-default-destination-infinite-translated-linear-null
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 1.25 2.125
+d2drawbmp 0 null 0.75 linear -inf 0 inf 2
+d2read
+end
+case bitmap-default-destination-infinite-translated-linear-explicit
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 1.25 2.125
+d2drawbmp 0 0 0 3 2 0.75 linear -inf 0 inf 2
+d2read
+end
+case bitmap-default-destination-infinite-quarter-turn-nearest-null
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 0 1 -1 0 7 0
+d2drawbmp 0 null 0.75 nearest -inf 0 inf 2
+d2read
+end
+case bitmap-default-destination-infinite-quarter-turn-nearest-explicit
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 0 1 -1 0 7 0
+d2drawbmp 0 0 0 3 2 0.75 nearest -inf 0 inf 2
+d2read
+end
+case bitmap-default-destination-infinite-quarter-turn-linear-null
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 0 1 -1 0 7 0
+d2drawbmp 0 null 0.75 linear -inf 0 inf 2
+d2read
+end
+case bitmap-default-destination-infinite-quarter-turn-linear-explicit
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 0 1 -1 0 7 0
+d2drawbmp 0 0 0 3 2 0.75 linear -inf 0 inf 2
+d2read
+end
+case bitmap-default-destination-nan-identity-nearest-null
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 0 0
+d2drawbmp 0 null 0.75 nearest 0 NaN 3 2
+d2read
+end
+case bitmap-default-destination-nan-identity-nearest-explicit
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 0 0
+d2drawbmp 0 0 0 0 0 0.75 nearest 0 NaN 3 2
+d2read
+end
+case bitmap-default-destination-nan-identity-linear-null
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 0 0
+d2drawbmp 0 null 0.75 linear 0 NaN 3 2
+d2read
+end
+case bitmap-default-destination-nan-identity-linear-explicit
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 0 0
+d2drawbmp 0 0 0 0 0 0.75 linear 0 NaN 3 2
+d2read
+end
+case bitmap-default-destination-nan-translated-nearest-null
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 1.25 2.125
+d2drawbmp 0 null 0.75 nearest 0 NaN 3 2
+d2read
+end
+case bitmap-default-destination-nan-translated-nearest-explicit
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 1.25 2.125
+d2drawbmp 0 0 0 0 0 0.75 nearest 0 NaN 3 2
+d2read
+end
+case bitmap-default-destination-nan-translated-linear-null
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 1.25 2.125
+d2drawbmp 0 null 0.75 linear 0 NaN 3 2
+d2read
+end
+case bitmap-default-destination-nan-translated-linear-explicit
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 1.25 2.125
+d2drawbmp 0 0 0 0 0 0.75 linear 0 NaN 3 2
+d2read
+end
+case bitmap-default-destination-nan-quarter-turn-nearest-null
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 0 1 -1 0 7 0
+d2drawbmp 0 null 0.75 nearest 0 NaN 3 2
+d2read
+end
+case bitmap-default-destination-nan-quarter-turn-nearest-explicit
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 0 1 -1 0 7 0
+d2drawbmp 0 0 0 0 0 0.75 nearest 0 NaN 3 2
+d2read
+end
+case bitmap-default-destination-nan-quarter-turn-linear-null
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 0 1 -1 0 7 0
+d2drawbmp 0 null 0.75 linear 0 NaN 3 2
+d2read
+end
+case bitmap-default-destination-nan-quarter-turn-linear-explicit
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 0 1 -1 0 7 0
+d2drawbmp 0 0 0 0 0 0.75 linear 0 NaN 3 2
+d2read
+end
+case bitmap-ill-ordered-destination-inverted-x-identity-nearest
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 0 0
+d2drawbmp 0 3 0 0 2 0.75 nearest
+d2read
+end
+case bitmap-ill-ordered-destination-inverted-x-identity-linear
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 0 0
+d2drawbmp 0 3 0 0 2 0.75 linear
+d2read
+end
+case bitmap-ill-ordered-destination-inverted-x-translated-nearest
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 1.25 2.125
+d2drawbmp 0 3 0 0 2 0.75 nearest
+d2read
+end
+case bitmap-ill-ordered-destination-inverted-x-translated-linear
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 1.25 2.125
+d2drawbmp 0 3 0 0 2 0.75 linear
+d2read
+end
+case bitmap-ill-ordered-destination-inverted-x-quarter-turn-nearest
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 0 1 -1 0 7 0
+d2drawbmp 0 3 0 0 2 0.75 nearest
+d2read
+end
+case bitmap-ill-ordered-destination-inverted-x-quarter-turn-linear
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 0 1 -1 0 7 0
+d2drawbmp 0 3 0 0 2 0.75 linear
+d2read
+end
+case bitmap-ill-ordered-destination-inverted-y-identity-nearest
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 0 0
+d2drawbmp 0 0 2 3 0 0.75 nearest
+d2read
+end
+case bitmap-ill-ordered-destination-inverted-y-identity-linear
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 0 0
+d2drawbmp 0 0 2 3 0 0.75 linear
+d2read
+end
+case bitmap-ill-ordered-destination-inverted-y-translated-nearest
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 1.25 2.125
+d2drawbmp 0 0 2 3 0 0.75 nearest
+d2read
+end
+case bitmap-ill-ordered-destination-inverted-y-translated-linear
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 1.25 2.125
+d2drawbmp 0 0 2 3 0 0.75 linear
+d2read
+end
+case bitmap-ill-ordered-destination-inverted-y-quarter-turn-nearest
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 0 1 -1 0 7 0
+d2drawbmp 0 0 2 3 0 0.75 nearest
+d2read
+end
+case bitmap-ill-ordered-destination-inverted-y-quarter-turn-linear
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 0 1 -1 0 7 0
+d2drawbmp 0 0 2 3 0 0.75 linear
+d2read
+end
+case bitmap-ill-ordered-destination-flat-identity-nearest
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 0 0
+d2drawbmp 0 0 0 0 2 0.75 nearest
+d2read
+end
+case bitmap-ill-ordered-destination-flat-identity-linear
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 0 0
+d2drawbmp 0 0 0 0 2 0.75 linear
+d2read
+end
+case bitmap-ill-ordered-destination-flat-translated-nearest
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 1.25 2.125
+d2drawbmp 0 0 0 0 2 0.75 nearest
+d2read
+end
+case bitmap-ill-ordered-destination-flat-translated-linear
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 1 0 0 1 1.25 2.125
+d2drawbmp 0 0 0 0 2 0.75 linear
+d2read
+end
+case bitmap-ill-ordered-destination-flat-quarter-turn-nearest
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 0 1 -1 0 7 0
+d2drawbmp 0 0 0 0 2 0.75 nearest
+d2read
+end
+case bitmap-ill-ordered-destination-flat-quarter-turn-linear
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2xform 0 1 -1 0 7 0
+d2drawbmp 0 0 0 0 2 0.75 linear
+d2read
+end
 case cubic-path-arch-local
 d2path 0 alt m 1 6 c 2 0 6 0 7 6 7 7 1 7 z
 d2count 0

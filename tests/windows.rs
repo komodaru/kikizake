@@ -179,6 +179,34 @@ fn check_bitmap_weight_rounding(arch: u32, recorded: &case::Output, modeled: &ca
     }
 }
 
+fn check_bitmap_default_destination(arch: u32, recorded: &case::Output, modeled: &case::Output) {
+    let check = |name: &str| {
+        let reference = recorded.cases.iter().find(|(n, _)| n == name).expect("missing DrawBitmap recording");
+        assert_eq!(modeled.cases.iter().find(|(n, _)| n == name), Some(reference), "{name} on Windows x{arch}");
+        &reference.1
+    };
+    let blank = check("bitmap-default-destination-zero-identity-nearest-null");
+    for source in ["full", "subrect", "clip-left", "clip-both", "outside", "zero", "infinite", "nan"] {
+        for mapping in ["identity", "translated", "quarter-turn"] {
+            for mode in ["nearest", "linear"] {
+                let prefix = format!("bitmap-default-destination-{source}-{mapping}-{mode}");
+                let default = check(&format!("{prefix}-null"));
+                assert_eq!(default, check(&format!("{prefix}-explicit")), "{prefix} on Windows x{arch}");
+                assert_eq!(default == blank, matches!(source, "outside" | "zero" | "nan"), "{prefix} on Windows x{arch}");
+            }
+        }
+    }
+    for mapping in ["identity", "translated", "quarter-turn"] {
+        for mode in ["nearest", "linear"] {
+            let ordered = check(&format!("bitmap-default-destination-full-{mapping}-{mode}-explicit"));
+            for (dest, expected) in [("inverted-x", ordered), ("inverted-y", ordered), ("flat", blank)] {
+                let name = format!("bitmap-ill-ordered-destination-{dest}-{mapping}-{mode}");
+                assert_eq!(check(&name), expected, "{name} on Windows x{arch}");
+            }
+        }
+    }
+}
+
 #[test]
 fn models_match_windows() {
     let mut bad = Vec::new();
@@ -338,6 +366,7 @@ fn models_match_windows() {
                 check_tess_hollow_lines(arch, &expected, &actual);
                 check_bitmap_affine_opacity(arch, &expected, &actual);
                 check_bitmap_weight_rounding(arch, &expected, &actual);
+                check_bitmap_default_destination(arch, &expected, &actual);
                 let cubic_paths = expected.cases.iter().filter(|(name, _)| name.starts_with("cubic-path-"));
                 assert_eq!(cubic_paths.clone().count(), 43, "{s}-{arch}: cubic path recordings");
                 for reference in cubic_paths {
