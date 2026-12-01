@@ -825,6 +825,26 @@ fn trim_part(mut b: [[f64; 2]; 4], pt: Part) -> [[f64; 2]; 4] {
     b
 }
 
+/// Evaluate the four controls of a restricted cubic directly at the interval
+/// parameters. This avoids the intermediate division of the two-cut trim.
+fn cubic_interval_controls(curve: [[f64; 2]; 4], part: Part, forward: bool) -> [[f64; 2]; 4] {
+    let lerp = |p: [f64; 2], q: [f64; 2], t: f64| {
+        let s = 1.0 - t;
+        [p[0] * s + q[0] * t, p[1] * s + q[1] * t]
+    };
+    let evaluate = |a: f64, b: f64, c: f64| {
+        let [p, q, r, s] = curve;
+        let (u, v, w) = (lerp(p, q, a), lerp(q, r, a), lerp(r, s, a));
+        lerp(lerp(u, v, b), lerp(v, w, b), c)
+    };
+    let Part { ta, tb, .. } = part;
+    let mut controls = [evaluate(ta, ta, ta), evaluate(ta, ta, tb), evaluate(ta, tb, tb), evaluate(tb, tb, tb)];
+    if !forward {
+        controls.reverse();
+    }
+    controls
+}
+
 fn outline_cubic(curve: [[f64; 2]; 4], part: Part, reverse: bool, end: (f32, f32),
                  out: &impl Fn((f64, f64)) -> (f32, f32)) -> Seg {
     let b = trim_part(curve, part);
@@ -1234,6 +1254,7 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
     }
     let workspace = Workspace::new(merged.unwrap_or([0.0; 4]), SCALE);
     let mixed_projection: Vec<_> = gs.iter().map(|g| workspace.centered && mixes_collapsed_axes(g)).collect();
+    let bezier_paths = gs.iter().all(|geom| geom.is_bezier_path());
     let centered_ellipse = workspace.centered && is_mixed_ellipse_input(gs, op);
     let centered_pair = centered_ellipse && gs.len() == 2;
     let original_points = original_crossings || centered_ellipse && !split_ellipse;
@@ -1722,17 +1743,26 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                                 });
                                 if let Some((other, previous, previous_forward)) = shape {
                                     if other != controls {
+                                        let prev_curve = *curves.get(previous.curve).ok_or_else(bad)?;
+                                        let next_curve = *curves.get(part.curve).ok_or_else(bad)?;
                                         if shared_projection.is_none() {
-                                            return Err(bad());
-                                        }
-                                        // Reversing a coincident span before the trim can
-                                        // round its controls differently at an f32 midpoint.
-                                        let (a, from) = orient_cubic(*curves.get(previous.curve).ok_or_else(bad)?, previous, !previous_forward);
-                                        let (b, to) = orient_cubic(*curves.get(part.curve).ok_or_else(bad)?, part, !forward);
-                                        if a.map(|p| p.map(normalized_zero_bits)) != b.map(|p| p.map(normalized_zero_bits))
-                                            || normalized_zero_bits(from.ta) != normalized_zero_bits(to.ta)
-                                            || normalized_zero_bits(from.tb) != normalized_zero_bits(to.tb) {
-                                            return Err(bad());
+                                            if !bezier_paths
+                                                || cubic_interval_controls(prev_curve, previous, previous_forward)
+                                                    != cubic_interval_controls(next_curve, part, forward)
+                                            {
+                                                return Err(bad());
+                                            }
+                                        } else {
+                                            // Reversing a coincident span before the trim can
+                                            // round its controls differently at an f32 midpoint.
+                                            let (a, from) = orient_cubic(prev_curve, previous, !previous_forward);
+                                            let (b, to) = orient_cubic(next_curve, part, !forward);
+                                            if a.map(|p| p.map(normalized_zero_bits)) != b.map(|p| p.map(normalized_zero_bits))
+                                                || normalized_zero_bits(from.ta) != normalized_zero_bits(to.ta)
+                                                || normalized_zero_bits(from.tb) != normalized_zero_bits(to.tb)
+                                            {
+                                                return Err(bad());
+                                            }
                                         }
                                     }
                                 } else {
@@ -1895,7 +1925,7 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
         return Err(bad());
     }
     let grid_scale = (!workspace.centered).then_some(f);
-    let projection = if gs.iter().all(|g| g.is_bezier_path()) {
+    let projection = if bezier_paths {
         HollowProjection::PathCubics
     } else if centered_pair && cut_pair.is_none() && !split_ellipse {
         HollowProjection::CenteredEllipse
