@@ -1643,7 +1643,7 @@ impl Ramp {
     }
 
     /// A linear gradient from s to e in brush space under the world transform w.
-    pub fn linear(w: &M, s: P, e: P, stops: &[Stop], gamma: Gamma, ext: Extend, rectangle: bool) -> Option<Ramp> {
+    pub fn linear(w: &M, s: P, e: P, stops: &[Stop], gamma: Gamma, ext: Extend) -> Option<Ramp> {
         if [s.0, s.1, e.0, e.1].into_iter().any(|v| !v.is_finite()) && w.iter().all(|v| v.is_finite()) {
             return Some(Self::one_texel(stops, gamma, ext, false));
         }
@@ -1696,7 +1696,7 @@ impl Ramp {
         let (m11, m21, m31) = (dx * k, dy * k, s0 - (dy * p0.1 + dx * p0.0) * k);
         let r = 1.0 / tn as f32;
         let [a, b, c, d, _, _] = *w;
-        let round = rectangle && ((b == 0.0 && c == 0.0) || (a == 0.0 && d == 0.0));
+        let round = (b == 0.0 && c == 0.0) || (a == 0.0 && d == 0.0);
         let u = Along::Linear { u: [m11 * r, m21 * r, m31 * r], round };
         let (st, first, last) = ramp_stops(stops, gamma);
         let tex = match ext {
@@ -3230,8 +3230,8 @@ impl D2d {
                     if !lin { hit(clause::D2D_GRAD_RADIAL); }
                     return Ok(());
                 }
-                let ramp = match args.as_slice() {
-                    &[sx, sy, ex, ey] => Ramp::linear(&tg.st.m, (sx, sy), (ex, ey), &stops, gamma, ext, shape.is_axis_aligned_rectangle()),
+                let mut ramp = match args.as_slice() {
+                    &[sx, sy, ex, ey] => Ramp::linear(&tg.st.m, (sx, sy), (ex, ey), &stops, gamma, ext),
                     &[cx, cy, ox, oy, rx, ry] => {
                         hit(clause::D2D_GRAD_RADIAL);
                         if brush.is_some_and(|m| m.into_iter().any(|v| !v.is_finite())) {
@@ -3249,6 +3249,9 @@ impl D2d {
                 if geometry && shape.rejects_nonfinite_fill() {
                     hit(clause::D2D_FILL_GEOMETRY_NONFINITE);
                     return Ok(());
+                }
+                if let Along::Linear { round, .. } = &mut ramp.u {
+                    *round &= shape.is_axis_aligned_rectangle();
                 }
                 let before = tg.px.clone();
                 fill(tg, &shape, &Paint::Ramp(&ramp, opacity))?;
