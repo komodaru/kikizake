@@ -403,6 +403,20 @@ fn models_match_windows() {
                         }
                     }
                 }
+                for ext in ["clamp", "wrap", "mirror"] {
+                    for alpha in ["full", "partial"] {
+                        for axis in ["x", "y"] {
+                            let read = |phase| pixels(&format!("radial-invalid-focus-add-{axis}-{phase}-{ext}-{alpha}"), 5);
+                            let zero = read("zero");
+                            assert_eq!(read("tie"), zero, "{s}-{arch} {axis} {ext} {alpha}");
+                            assert_eq!(read("overflow"), zero, "{s}-{arch} {axis} {ext} {alpha}");
+                            assert_eq!(read("finite") == zero, ext == "clamp", "{s}-{arch} {axis} {ext} {alpha}");
+                        }
+                        let read = |phase| pixels(&format!("radial-invalid-focus-products-{phase}-{ext}-{alpha}"), 5);
+                        assert_eq!(read("opposite"), read("zero"), "{s}-{arch} {ext} {alpha}");
+                        assert_ne!(read("infinity"), read("zero"), "{s}-{arch} {ext} {alpha}");
+                    }
+                }
                 for texels in [4, 32, 1024] {
                     for ext in ["clamp", "wrap", "mirror"] {
                         for axis in ["x-radius", "y-brush"] {
