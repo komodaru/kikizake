@@ -418,7 +418,7 @@ fn models_match_windows() {
                                     assert_eq!(at(beyond), first, "{s}-{arch} {name}");
                                     assert_ne!(at(within), first, "{s}-{arch} {name}");
                                 } else {
-                                    assert!(rows.iter().all(|&row| row.as_bytes().chunks_exact(8).all(|pixel| pixel == b"e911d3ff")), "{s}-{arch} {name}");
+                                    assert!(rows.iter().all(|row| row.as_bytes().chunks_exact(8).all(|pixel| pixel == b"e911d3ff")), "{s}-{arch} {name}");
                                 }
                             }
                         }
