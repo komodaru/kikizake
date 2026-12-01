@@ -2741,18 +2741,19 @@ impl D2d {
             "d2layer" => {
                 let r = [f(op, 1)?, f(op, 2)?, f(op, 3)?, f(op, 4)?];
                 let mut o = f(op, 5)?;
-                let end = match len {
-                    6 | 7 => len,
-                    12 | 13 if t[len - 6] == "solid" => {
-                        let at = len - 6;
-                        for i in at + 1..at + 4 {
-                            n(op, i)?;
+                let end = match t.as_slice() {
+                    _ if matches!(len, 6 | 7) => len,
+                    [head @ .., kind, red, green, blue, alpha, brush_opacity]
+                        if kind == "solid" && matches!(head.len(), 6 | 7) => {
+                        for channel in [red, green, blue] {
+                            num(channel).ok_or(Fail::Bad)?;
                         }
-                        let alpha = n(op, at + 4)?.clamp(0, 255) as f32 / 255.0;
-                        let brush_opacity = f(op, at + 5)?.clamp(0.0, 1.0);
+                        let alpha = num(alpha).ok_or(Fail::Bad)?.clamp(0, 255);
+                        let alpha = f32::from(u8::try_from(alpha).ok().ok_or(Fail::Bad)?) / 255.0;
+                        let brush_opacity = fl(brush_opacity).ok_or(Fail::Bad)?.clamp(0.0, 1.0);
                         // Combine both opacities before layer_push quantizes them to a byte.
                         o = (alpha * brush_opacity) * o.clamp(0.0, 1.0);
-                        at
+                        head.len()
                     }
                     _ => return Err(Fail::Bad),
                 };

@@ -248,6 +248,9 @@ fn models_match_windows() {
                 let layer_rounding = |name: &str| name.starts_with("layer-rounding-");
                 assert_eq!(expected.cases.iter().filter(|(name, _)| layer_rounding(name)).count(),
                     5, "{s}-{arch}: layer opacity, coverage and background rounding");
+                let solid_layer_brush = |name: &str| name.starts_with("layer-solid-opacity-");
+                assert_eq!(expected.cases.iter().filter(|(name, _)| solid_layer_brush(name)).count(),
+                    25, "{s}-{arch}: solid layer opacity brush recordings");
                 let view_case = |name: &str| name.starts_with("layer-view-") || name.starts_with("clip-view-");
                 assert_eq!(expected.cases.iter().filter(|(name, _)| view_case(name)).count(),
                     20, "{s}-{arch}: raw layer and clip recordings");
@@ -393,7 +396,7 @@ fn models_match_windows() {
                     }
                 }
                 for (name, lines) in expected.cases.iter().filter(|(name, _)| {
-                    layer_case(name) || large_layer(name) || infinite_layer(name) || finite_layer(name) || cut_layer(name) || incomplete_layer(name) || copy_layer(name) || layer_rounding(name) || view_case(name) || strip_case(name) || name.starts_with("bitmap-src-") || name.starts_with("gradient-") || name.starts_with("workspace-")
+                    layer_case(name) || large_layer(name) || infinite_layer(name) || finite_layer(name) || cut_layer(name) || incomplete_layer(name) || copy_layer(name) || layer_rounding(name) || solid_layer_brush(name) || view_case(name) || strip_case(name) || name.starts_with("bitmap-src-") || name.starts_with("gradient-") || name.starts_with("workspace-")
                         || name.starts_with("curve-diagonal-sink-") || name.starts_with("curve-diagonal-fill-")
                         || name.starts_with("curve-diagonal-winding-")
                             && (name.ends_with("-sink") || name.ends_with("-lines")
