@@ -5789,7 +5789,69 @@ end");
 {commands}
 end");
     }
+    linear_brush_properties(&mut s);
     s
+}
+
+fn linear_brush_properties(s: &mut String) {
+    let stops = "3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245";
+    for (brush, matrix) in [
+        ("identity", "1 0 0 1 0 0"), ("shift", "1 0 0 1 0.5 -0.25"),
+        ("turn", "0 1 -1 0 6.25 0"), ("reflect", "-1 0 0 2 8.5 -.25"),
+        ("shear", "1 .125 .25 1 -.25 .5"), ("flat-x", "0 0 0 1 1 2"),
+        ("flat-diagonal", "1 2 .5 1 1 .5"), ("zero", "0 0 0 0 -1 2"),
+        ("nan-linear", "nan 0 0 1 0 0"), ("infinite-offset", "1 0 0 1 inf 0"),
+    ] {
+        for (shape, setup, fill) in [
+            ("rectangle", "", "d2grad 0.25 0.375 5.875 5.25"),
+            ("path", "d2path 0 alt m 0.25 .375 5.875 .5 5.75 5.25 .25 5.125 z\n", "d2gradg 0"),
+        ] {
+            for aa in ["aliased", "per"] {
+                for extend in ["clamp", "wrap", "mirror"] {
+                    for (label, opacity) in [("full", "1"), ("partial", ".37")] {
+                        writeln!(s, "case linear-brush-{brush}-{shape}-{aa}-{extend}-{label}
+d2target 8 7
+d2aa {aa}
+d2clear 0 0 0 0
+{setup}{fill} lin 22 {extend} 0.625 0.5 5.625 0.5 {stops} {opacity} {matrix}
+d2read
+end");
+                    }
+                }
+            }
+        }
+    }
+
+    for (label, opacity) in [
+        ("nan", "nan"), ("negative", "-.125"), ("zero", "0"), ("half", ".5"),
+        ("partial", ".875"), ("full", "1"), ("above-one", "1.25"), ("infinite", "inf"),
+    ] {
+        for (extend, gamma) in [("clamp", "22"), ("wrap", "10"), ("mirror", "10")] {
+            writeln!(s, "case linear-brush-opacity-{label}-{extend}
+d2target 8 7
+d2clear 17 61 93 201
+d2clip 1 0 6 6 aliased
+d2dpi 120 144
+d2xform 0 1 -1 0 6.25 0
+d2aa per
+d2grad .125 .375 6.5 5.75 lin {gamma} {extend} 1.5 2.625 4.5 4.125 {stops} {opacity} 1 .125 .25 1 -.25 .5
+d2unclip
+d2read
+end");
+        }
+    }
+
+    for floor in [0_u8, 42, 127, 128, 254] {
+        let opacity = (f32::from(floor) + 0.5) / 255.0;
+        for (phase, opacity) in [("before", opacity.next_down()), ("at", opacity), ("after", opacity.next_up())] {
+            writeln!(s, "case linear-brush-opacity-step-{floor}-{phase}
+d2target 2 2
+d2aa aliased
+d2grad 0 0 2 2 lin 22 clamp 1 1 1 1 2 0 255 255 255 255 1 255 255 255 255 {opacity} 1 0 0 1 0 0
+d2read
+end");
+        }
+    }
 }
 
 pub fn d2dwidenworld() -> String {

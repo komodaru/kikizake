@@ -728,7 +728,7 @@ static int extend(int i) {
 /* d2grad l t r b lin|rad 22|10 clamp|wrap|mirror <x0 y0 x1 y1 | cx cy ox oy rx ry> <n> {<pos>
  * <color>}*n [<opacity> <m11 m12 m21 m22 dx dy>]: a stop collection and a gradient brush.
  * d2gradg <geometry> uses the same brush arguments with FillGeometry.
- * The optional brush properties apply to radial brushes. A failed creation prints "grad <hr>". */
+ * A failed creation prints "grad <hr>". */
 static void op_grad(void) {
     int geo = is(0, "d2gradg");
     int first = geo ? 2 : 5;
@@ -744,7 +744,7 @@ static void op_grad(void) {
     float g[6];
     for (int i = 0; i < (lin ? 4 : 6); i++) g[i] = fl(first + 3 + i);
     long n = num(at);
-    if (bad || n < 0 || n > 12 || (ntok != at + 1 + 5 * n && (lin || ntok != at + 8 + 5 * n))) {
+    if (bad || n < 0 || n > 12 || (ntok != at + 1 + 5 * n && ntok != at + 8 + 5 * n)) {
         bad = 1; return;
     }
     int tail = at + 1 + 5 * n;
@@ -768,7 +768,7 @@ static void op_grad(void) {
     ID2D1Brush *b = NULL;
     if (lin) {
         D2D1_LINEAR_GRADIENT_BRUSH_PROPERTIES lp = { { g[0], g[1] }, { g[2], g[3] } };
-        hr = ID2D1RenderTarget_CreateLinearGradientBrush(rt, &lp, NULL, c, (ID2D1LinearGradientBrush **)&b);
+        hr = ID2D1RenderTarget_CreateLinearGradientBrush(rt, &lp, props, c, (ID2D1LinearGradientBrush **)&b);
     } else {
         D2D1_RADIAL_GRADIENT_BRUSH_PROPERTIES rp = { { g[0], g[1] }, { g[2], g[3] }, g[4], g[5] };
         hr = ID2D1RenderTarget_CreateRadialGradientBrush(rt, &rp, props, c, (ID2D1RadialGradientBrush **)&b);

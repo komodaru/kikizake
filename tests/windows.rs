@@ -333,6 +333,16 @@ fn models_match_windows() {
                         .unwrap_or_else(|| panic!("missing {size}x{size} radial pixels for {name} on {arch}")) + 1;
                     &lines[first_row..first_row + size]
                 };
+                assert_eq!(recorded.cases.iter().filter(|(name, _)| name.starts_with("linear-brush-")).count(), 279,
+                    "{s}-{arch} linear brush recordings");
+                for (floor, samples) in [(0, [0, 0, 1]), (42, [42, 42, 43]), (127, [127, 128, 128]),
+                    (128, [128, 128, 129]), (254, [254, 254, 254])] {
+                    for (phase, alpha) in pairs::zip_eq(["before", "at", "after"], samples) {
+                        let name = format!("linear-brush-opacity-step-{floor}-{phase}");
+                        let row = format!("{alpha:02x}").repeat(8);
+                        assert_eq!(pixels(&name, 2), [row.as_str(), row.as_str()], "{s}-{arch} {name}");
+                    }
+                }
                 for extend in ["clamp", "wrap", "mirror"] {
                     for (name, changes) in [
                         ("inside", [false, false]),

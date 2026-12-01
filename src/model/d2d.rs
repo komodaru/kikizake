@@ -1780,14 +1780,14 @@ impl Ramp {
         let p2 = apply(w, q.0, q.1);
         let n = (p2.0 - p0.0, -(p2.1 - p0.1));
         let ln = (n.0 * n.0 + n.1 * n.1).sqrt();
-        // If rounding puts the end and perpendicular on the same device axis,
-        // the end still supplies the ramp's direction and length.
-        let collapsed_axis = (n.0 == 0.0 && p1.0 == p0.0) || (n.1 == 0.0 && p1.1 == p0.1);
-        if ln != 0.0 && ln.is_finite() && !collapsed_axis {
+        if ln != 0.0 && ln.is_finite() {
             let k = 1.0 / ln;
             let n = (n.0 * k, n.1 * k);
             let d = (p1.1 - p0.1) * n.0 + (p1.0 - p0.0) * n.1;
-            p1 = (d * n.1 + p0.0, d * n.0 + p0.1);
+            // A zero projection keeps the transformed endpoint.
+            if d != 0.0 {
+                p1 = (d * n.1 + p0.0, d * n.0 + p0.1);
+            }
         }
         let dist = |a: P, b: P| ((a.0 - b.0) * (a.0 - b.0) + (a.1 - b.1) * (a.1 - b.1)).sqrt();
         let len = if dist(p0, p2) > 0.0 { dist(p0, p1) } else { f32::NAN };
@@ -1819,9 +1819,7 @@ impl Ramp {
         };
         let (m11, m21, m31) = (dx * k, dy * k, s0 - (dy * p0.1 + dx * p0.0) * k);
         let r = 1.0 / tn as f32;
-        let [a, b, c, d, _, _] = *w;
-        let round = (b == 0.0 && c == 0.0) || (a == 0.0 && d == 0.0);
-        let u = Along::Linear { u: [m11 * r, m21 * r, m31 * r], round };
+        let u = Along::Linear { u: [m11 * r, m21 * r, m31 * r], round: false };
         let (st, first, last) = ramp_stops(stops, gamma);
         let tex = match ext {
             Extend::Clamp if tn == 1 => vec![post(mix(first, last, 0.5), gamma)],
@@ -1922,8 +1920,11 @@ impl Ramp {
     fn at(&self, x: usize, y: usize, opacity: f32) -> [u8; 4] {
         let full_opacity = opacity.to_bits() == 1.0f32.to_bits();
         if self.tex.len() == 1 && !full_opacity {
-            return self.tex.first().copied().unwrap_or_default()
-                .map(|c| rounded_byte((f32::from(c) / 255.0) * opacity * 255.0));
+            let pixel = self.tex.first().copied().unwrap_or_default();
+            if !self.radial && matches!(self.u, Along::Linear { round: true, .. }) {
+                return scale_by(pixel, u32::from(rounded_byte(opacity * 255.0)));
+            }
+            return pixel.map(|c| rounded_byte((f32::from(c) / 255.0) * opacity * 255.0));
         }
         let (cx, cy) = (x as f32 + 0.5, y as f32 + 0.5);
         let n = self.tex.len();
@@ -1975,9 +1976,7 @@ impl Ramp {
                     } else {
                         // Preserve seven fraction bits, then apply opacity to the
                         // normalized channel before converting it back to a byte.
-                        let sample = u16::try_from(sample >> 1).unwrap_or_default();
-                        let normalized = f32::from(sample) / (128.0 * 255.0);
-                        rounded_byte((normalized * opacity) * 255.0)
+                        gradient_sample_with_opacity(sample, opacity)
                     }
                 });
             }
@@ -1988,8 +1987,22 @@ impl Ramp {
         let w = ((p - i) * 256.0 + fraction_bias).floor() as u32;
         let i = i as i64;
         let (c0, c1) = (self.tex[self.ext.index(i, n)], self.tex[self.ext.index(i.saturating_add(1), n)]);
-        [0, 1, 2, 3].map(|k| ((u32::from(c0[k]) * (256 - w) + u32::from(c1[k]) * w + channel_bias) >> 8) as u8)
+        let pixel = [0, 1, 2, 3].map(|k| {
+            let sample = u32::from(c0[k]) * (256 - w) + u32::from(c1[k]) * w;
+            if !full_opacity && !round {
+                gradient_sample_with_opacity(sample, opacity)
+            } else {
+                u8::try_from((sample + channel_bias) >> 8).unwrap_or_default()
+            }
+        });
+        if round && !full_opacity { scale_by(pixel, u32::from(rounded_byte(opacity * 255.0))) } else { pixel }
     }
+}
+
+fn gradient_sample_with_opacity(sample: u32, opacity: f32) -> u8 {
+    let sample = u16::try_from(sample >> 1).unwrap_or_default();
+    let normalized = f32::from(sample) / (128.0 * 255.0);
+    rounded_byte((normalized * opacity) * 255.0)
 }
 
 /// a byte scaled by k / 255 rounded
@@ -3395,8 +3408,8 @@ impl D2d {
                 let end = at + 1 + 5 * stop_count;
                 let (opacity, brush) = if len == end {
                     (1.0, None)
-                } else if !lin && len == end.wrapping_add(7) {
-                    hit(clause::D2D_GRAD_RADIAL_BRUSH);
+                } else if len == end.wrapping_add(7) {
+                    hit(if lin { clause::D2D_GRAD_LINEAR_BRUSH } else { clause::D2D_GRAD_RADIAL_BRUSH });
                     let opacity = f(op, end)?;
                     (if opacity.is_nan() { 0.0 } else { opacity.clamp(0.0, 1.0) }, Some(mat(op, end.wrapping_add(1))?))
                 } else {
@@ -3436,7 +3449,14 @@ impl D2d {
                     return Ok(());
                 }
                 let mut ramp = match args.as_slice() {
-                    &[sx, sy, ex, ey] => Ramp::linear(&world, (sx, sy), (ex, ey), &stops, gamma, ext),
+                    &[sx, sy, ex, ey] => {
+                        let mapping = brush.as_ref().map_or(world, |brush| mul(brush, &world));
+                        if mapping.iter().any(|v| !v.is_finite()) {
+                            Some(Ramp::one_texel(&stops, gamma, ext, false))
+                        } else {
+                            Ramp::linear(&mapping, (sx, sy), (ex, ey), &stops, gamma, ext)
+                        }
+                    }
                     &[cx, cy, ox, oy, rx, ry] => {
                         hit(clause::D2D_GRAD_RADIAL);
                         if brush.is_some_and(|m| m.into_iter().any(|v| !v.is_finite())) {
@@ -3456,7 +3476,7 @@ impl D2d {
                     return Ok(());
                 }
                 if let Along::Linear { round, .. } = &mut ramp.u {
-                    *round &= shape.is_axis_aligned_rectangle();
+                    *round = axis_preserving(&world) && shape.is_axis_aligned_rectangle();
                 }
                 let before = tg.px.clone();
                 fill(tg, &shape, &Paint::Ramp(&ramp, opacity))?;
