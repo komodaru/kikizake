@@ -5405,6 +5405,58 @@ d2xf 1 0 1 0.5 -0.5 -0.25 0 0
 d2outline 1 {tolerance}
 end");
     }
+    for (axis, monotone, folded) in [
+        ("horizontal", "5 -7 19 -7 20 -7 c 7 -7 17 -7", "-4 -7 28 -7 20 -7 c 8 -7 16 -7"),
+        ("vertical", "4 -6 4 8 4 9 c 4 -4 4 6", "4 -15 4 17 4 9 c 4 -3 4 5"),
+        ("diagonal", "5 -5 19 23 20 25 c 7 -1 17 19", "-4 -23 28 41 20 25 c 8 1 16 17"),
+        ("reflected", "2 -6 -26 8 -28 9 c -2 -4 -22 6", "20 -15 -44 17 -28 9 c -4 -3 -20 5"),
+    ] {
+        for (shape, path) in [("monotone", monotone), ("folded", folded)] {
+            for (figure, begin) in [("filled", "alt m"), ("hollow", "alt h")] {
+                for tolerance in ["0.0625", "0.25", "1"] {
+                    writeln!(s, "case collinear-cubic-predecessor-{axis}-{shape}-{figure}-{tolerance}
+d2path 0 {begin} 4 -7 c {path} 4 -7 z
+d2outline 0 {tolerance}
+end");
+                }
+            }
+        }
+    }
+    for (name, path) in [
+        ("horizontal-cut-head", "alt m 9 7 c 8 7 -7 7 -8 7 c -23 7 -20 7 -25 7 c -10 7 -18 7 -8 7 c 9 7 -6 7 9 7"),
+        ("reflected-cut-head", "alt m -12 11 c -10 7 -11 9 -7 1 c -7 1 -3 -7 -1 -11 c -3 -7 -6 -1 -7 1 c -9 5 -9 5 -12 11"),
+        ("hollow-cut-head", "alt h 24 -4 c 19 -4 7 -4 0 -4 c -14 -4 -11 -4 -20 -4 c -4 -4 -7 -4 0 -4 c 21 -4 2 -4 24 -4"),
+    ] {
+        for tolerance in ["0.0625", "0.25", "1"] {
+            writeln!(s, "case collinear-cubic-predecessor-{name}-{tolerance}
+d2path 0 {path} z
+d2outline 0 {tolerance}
+end");
+        }
+    }
+    for (name, forward, reverse) in [
+        ("horizontal-filled", "alt m 1 -11 c -29 -11 -14 -11 1 -11 12 -11 1 -11",
+            "alt m 1 -11 12 -11 1 -11 c -14 -11 -29 -11 1 -11"),
+        ("diagonal-hollow", "alt h 0 -16 2 -14 0 -16 c -4 -20 -8 -24 0 -16",
+            "alt h 0 -16 c -8 -24 -4 -20 0 -16 2 -14 0 -16"),
+    ] {
+        for (direction, path) in [("forward", forward), ("reverse", reverse)] {
+            for tolerance in ["0.125", "0.5", "2"] {
+                writeln!(s, "case collinear-cubic-straight-predecessor-{name}-{direction}-{tolerance}
+d2path 0 {path} z
+d2outline 0 {tolerance}
+end");
+            }
+        }
+    }
+    writeln!(s, "case collinear-cubic-straight-predecessor-cut-head
+d2path 0 alt m -16 -3 c -16 -3 -25 -3 -16 -3 -13 -3 c -1 -3 4 -3 1 -3 c -17 -3 -8 -3 -16 -3 z
+d2outline 0 0.25
+end
+case collinear-cubic-straight-predecessor-intact-head
+d2path 0 alt m 9 3 c -2 -8 9 3 9 3 14 8 9 3 z
+d2outline 0 0.0625
+end");
     s
 }
 
