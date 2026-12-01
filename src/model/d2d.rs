@@ -3120,7 +3120,7 @@ impl D2d {
                                             .map(|ps| samples16(tg, &ps, wind));
                                         return layer_push(tg, inside, o, mb.map(f64::from));
                                     }
-                                } else if right > l && bottom > t && left < r && top < b {
+                                } else if right >= l && bottom >= t && left <= r && top <= b {
                                     let (wind, _, figures) = shape(&g);
                                     if let Some(device) = cut_wide_layer_curves(&figures, [l, t, r, b], &m) {
                                         hit(clause::D2D_LAYER_CUT);

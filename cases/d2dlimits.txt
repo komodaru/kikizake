@@ -35267,6 +35267,90 @@ d2fill 0 0 8 8 255 192 33 255
 d2poplayer
 d2read
 end
+case layer-wide-curve-device-shear-y-touching-inside-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 0 7.5 1e19 0.375
+d2xform 1 -2.75e37 0 1 0 0
+d2layer -1.125 0 2.625 0x40e40001 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-wide-curve-device-shear-y-touching-inside-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 0 7.5 1e19 0.375
+d2xform 1 -2.75e37 0 1 0 0
+d2layer -1.125 0 2.625 0x40e40001 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-wide-curve-device-shear-y-touching-outside-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 0 7.5 1e19 0.375
+d2xform 1 -2.75e37 0 1 0 0
+d2layer -1.125 0 2.625 0x40e3ffff 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-wide-curve-device-shear-y-touching-outside-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 0 7.5 1e19 0.375
+d2xform 1 -2.75e37 0 1 0 0
+d2layer -1.125 0 2.625 0x40e3ffff 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-wide-curve-device-shear-x-touching-coverage-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2rrect 0 -1e33 2.6875 1e33 2.8125 5e32 0.03125
+d2xform 1 0 -0.375 1 4 -0.25
+d2layer -2 2.8125 8 6.4375 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-wide-curve-device-shear-x-touching-coverage-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2rrect 0 -1e33 2.6875 1e33 2.8125 5e32 0.03125
+d2xform 1 0 -0.375 1 4 -0.25
+d2layer -2 2.8125 8 6.4375 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-wide-curve-device-shear-biaxial-overflow-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 0 3.5 1e19 1.25
+d2xform 1 8e37 8e37 1 0 0
+d2layer -2 1 7 7 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-wide-curve-device-shear-biaxial-overflow-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 0 3.5 1e19 1.25
+d2xform 1 8e37 8e37 1 0 0
+d2layer -2 1 7 7 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
 case bounds-curve-transform-limit-ellipse-x-shear
 d2ell 0 5.375 -4.375 3.35 1.1
 d2bounds 0 1 0 1e38 1 0.125 -0.25
