@@ -45221,6 +45221,30 @@ bounds 00000000 7f800000 40000000 7f800000 40a00000
 case bounds-path-transform-cubic-infinite-shear
 path 00000000 00000000
 bounds 00000000 ffffffff ffffffff ffffffff ffffffff
+case bounds-path-extrema-negative-infinite-start
+path 00000000 00000000
+bounds 00000000 ff800000 40400000 40c00000 40e00000
+case bounds-path-extrema-positive-infinite-end
+path 00000000 00000000
+bounds 00000000 40000000 40400000 7f800000 40e00000
+case bounds-path-extrema-zero-slope-at-infinite-end
+path 00000000 00000000
+bounds 00000000 ffffffff ffffffff ffffffff ffffffff
+case bounds-path-extrema-infinite-control
+path 00000000 00000000
+bounds 00000000 ffffffff ffffffff ffffffff ffffffff
+case bounds-path-extrema-diagonal-infinite-end
+path 00000000 00000000
+bounds 00000000 40000000 3f81e99a 7f800000 401f2f9b
+case bounds-path-extrema-discriminant-overflow
+path 00000000 00000000
+bounds 00000000 ffffffff ffffffff ffffffff ffffffff
+case bounds-path-extrema-opposite-axis-overflow
+path 00000000 00000000
+bounds 00000000 ffffffff ffffffff ffffffff ffffffff
+case bounds-path-extrema-diagonal-infinite-line
+path 00000000 00000000
+bounds 00000000 7f7fffff c0000000 7f800000 7f800000
 case layer-wide-curve-bounded-cap-below
 target 00000000
 rrect 00000000

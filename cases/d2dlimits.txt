@@ -35561,6 +35561,38 @@ case bounds-path-transform-cubic-infinite-shear
 d2path 0 alt m 1 2 c 6 3 4 5 4 5 z
 d2bounds 0 1 0 0x7f800000 1 0 0
 end
+case bounds-path-extrema-negative-infinite-start
+d2path 0 alt m 0xff800000 3 c 3 4 5 6 6 7 z
+d2bounds 0
+end
+case bounds-path-extrema-positive-infinite-end
+d2path 0 alt m 2 3 c 3 4 5 6 0x7f800000 7 z
+d2bounds 0
+end
+case bounds-path-extrema-zero-slope-at-infinite-end
+d2path 0 alt m 2 3 c 2 3 5 6 0x7f800000 6 z
+d2bounds 0
+end
+case bounds-path-extrema-infinite-control
+d2path 0 alt m 2 3 c 0x7f800000 4 5 6 6 7 z
+d2bounds 0
+end
+case bounds-path-extrema-diagonal-infinite-end
+d2path 0 alt m 1 2 c 2 -1 -1 4 0x7f800000 2 z h 1 1 4 1 4 4 z
+d2bounds 0 2 0 0 1 0 0
+end
+case bounds-path-extrema-discriminant-overflow
+d2path 0 alt m 2e38 -1 c -2e38 1 2e38 2e38 0xff800000 3 z
+d2bounds 0
+end
+case bounds-path-extrema-opposite-axis-overflow
+d2path 0 alt m 1e-40 2 c 2e38 -1e-40 -3e38 3 3e38 0xff800000 o
+d2bounds 0
+end
+case bounds-path-extrema-diagonal-infinite-line
+d2path 0 alt m 1e-40 1 1e38 -2 0x7f800000 0x7f800000 7 0 z h 1 2.5 -9 -2 0 2.5 7 -1e-40 z
+d2bounds 0 0x7f800000 0 0 1 0 0
+end
 case layer-wide-curve-bounded-cap-below
 d2target 8 8
 d2clear 19 55 87 201
