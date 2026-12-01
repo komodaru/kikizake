@@ -2953,6 +2953,41 @@ d2fillg 1 255 255 255 255
 d2read
 end");
     }
+    // Keep each near vertex and its neighbors from Windows Simplify(lines).
+    // The below-target replays also scale or replace the four distant points.
+    for (name, points) in [
+        ("above-forward", "0xd9b4ae95 0xd9b4ae95 0xbfe00000 0xc0780000 0x59b7e9e9 0x59b7e9e9 0x59b4ae95 0x59b4ae95 0xbfe00000 0xc0480000 0xd9b7e9e9 0xd9b7e9e9"),
+        ("above-reverse", "0xd9b4ae95 0xd9b4ae95 0xbfe00000 0xc0480000 0x59b7e9e9 0x59b7e9e9 0x59b4ae95 0x59b4ae95 0xbfe00000 0xc0780000 0xd9b7e9e9 0xd9b7e9e9"),
+        ("inside-reverse", "0xd9b4ae95 0xd9b4ae95 0x40500000 0x3ff00000 0x59b7e9e9 0x59b7e9e9 0x59b4ae95 0x59b4ae95 0x40500000 0x3f900000 0xd9b7e9e9 0xd9b7e9e9"),
+        ("entering", "0xd74bfe1e 0xd74bfe1e 0x40100000 0x3e8a3d70 0x574dfbbd 0x574dfbbd 0x574bfe1e 0x574bfe1e 0x40100000 0x3f3ae148 0xd74dfbbd 0xd74dfbbd"),
+        ("below", "0xd9b4ae95 0xd9b4ae95 0x41340000 0x411451ec 0x59b7e9e9 0x59b7e9e9 0x59b4ae95 0x59b4ae95 0x41340000 0x411bae14 0xd9b7e9e9 0xd9b7e9e9"),
+        ("below-proportional", "0xd2b4ae95 0xd2b4ae95 0x41340000 0x411451ec 0x52b7e9e9 0x52b7e9e9 0x52b4ae95 0x52b4ae95 0x41340000 0x411bae14 0xd2b7e9e9 0xd2b7e9e9"),
+        ("below-equal-short", "0xc5800000 0xc5800000 0x41340000 0x411451ec 0x45800000 0x45800000 0x45800000 0x45800000 0x41340000 0x411bae14 0xc5800000 0xc5800000"),
+    ] {
+        writeln!(s, "case curve-diagonal-line-replay-{name}
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2path 0 alt m {points} z
+d2fillg 0 255 255 255 255
+d2read
+end");
+    }
+    for (name, shape, matrix) in [
+        ("line-replay-entering-ellipse", "d2ell 0 0 -1.5 1.4e17 0.23", "1 1 0 1 2.25 2"),
+        ("line-replay-entering-rounded", "d2rrect 0 -1.4e17 -1.73 1.4e17 -1.27 1.4e17 0.23", "1 1 0 1 2.25 2"),
+        ("line-replay-below-ellipse", "d2ell 0 0 -1.5 4e18 0.23", "1 1 0 1 11.25 11"),
+    ] {
+        writeln!(s, "case curve-diagonal-{name}
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+{shape}
+d2xf 1 0 {matrix}
+d2fillg 1 255 255 255 255
+d2read
+end");
+    }
     // The distant diagonal edges have intercepts between sample boundaries.
     for (name, aa, target, clear, figure, transform, fill) in [
         ("falling-ellipse", "aliased", "17 11", "19 55 87 201", "d2ell 0 -0.2 -1.5 5e18 0.3125", "d2xform -1 1 0 1 8.5 -2.0", "0 255 255 255 255"),

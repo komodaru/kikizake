@@ -290,6 +290,19 @@ fn models_match_windows() {
                     assert_eq!(anchor_pixels(band, "inside", winding), anchor_pixels(band, "inside", "rounded"),
                         "{s}-{arch} {band}");
                 }
+                let replay_pixels = |name| pixels(&format!("curve-diagonal-line-replay-{name}"));
+                for (replay, source) in [
+                    ("above-forward", "anchor-per-tie-above-forward"),
+                    ("above-reverse", "anchor-per-tie-above-reverse"),
+                    ("inside-reverse", "anchor-per-tie-inside-reverse"),
+                    ("entering", "line-replay-entering-ellipse"),
+                    ("entering", "line-replay-entering-rounded"),
+                    ("below", "line-replay-below-ellipse"),
+                ] {
+                    assert_eq!(replay_pixels(replay), pixels(&format!("curve-diagonal-{source}")), "{s}-{arch} {source}");
+                }
+                assert_eq!(replay_pixels("below"), replay_pixels("below-proportional"), "{s}-{arch}");
+                assert_ne!(replay_pixels("below"), replay_pixels("below-equal-short"), "{s}-{arch}");
                 for (step, equal) in [(0, false), (2, true), (6, false), (10, true), (13, false), (16, false)] {
                     let name = format!("curve-diagonal-crossing-{step}");
                     let curve = pixels(&format!("{name}-curve"));
@@ -369,6 +382,10 @@ fn models_match_windows() {
                             | "curve-diagonal-precision-three-quarters-aliased")
                         || name.starts_with("fill-wide-diagonal-band-")
                         || name.starts_with("curve-diagonal-anchor-aliased-clear-")
+                        || matches!(name.as_str(), "curve-diagonal-line-replay-above-forward"
+                            | "curve-diagonal-line-replay-above-reverse" | "curve-diagonal-line-replay-inside-reverse"
+                            | "curve-diagonal-line-replay-entering" | "curve-diagonal-line-replay-below"
+                            | "curve-diagonal-line-replay-below-proportional" | "curve-diagonal-line-replay-below-equal-short")
                         || name.starts_with("curve-diagonal-replay-") || name.starts_with("aliased-grid-tie-")
                         || name.starts_with("curve-diagonal-crossing-") && name.ends_with("-chords")
                         || name.starts_with("tess-number-")
