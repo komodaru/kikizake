@@ -234,9 +234,10 @@ impl Geom {
             Geom::Path { figs, .. } => {
                 let [Figure { pts, closed: true, hollow: false }] = figs.as_slice() else { return false };
                 let &[(ax, ay), (bx, by), (cx, cy), (dx, dy)] = pts.as_slice() else { return false };
-                ax != cx && ay != cy && (
-                    (ay == by && bx == cx && cy == dy && dx == ax)
-                    || (ax == bx && by == cy && cx == dx && dy == ay)
+                let same = |a: f32, b| a.partial_cmp(&b) == Some(std::cmp::Ordering::Equal);
+                !same(ax, cx) && !same(ay, cy) && (
+                    (same(ay, by) && same(bx, cx) && same(cy, dy) && same(dx, ax))
+                    || (same(ax, bx) && same(by, cy) && same(cx, dx) && same(dy, ay))
                 )
             }
             Geom::Ell(_) | Geom::RRect(_) => false,
