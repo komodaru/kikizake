@@ -785,6 +785,36 @@ d3dtri {triangle}
 d3ddump
 end");
     }
+    // Cover the lower-left clamp alone and with additional viewport cuts.
+    for (name, device, triangle) in [
+        ("left-01-basis", "tnl 32 18 11", "0xffff0000/0xff00ff00/0xff0000ff 153 34 -16 174 177 137"),
+        ("left-01-mixed", "tnl 565 18 11", "0xff99f451/0xff54612e/0xffee7111 153 34 -16 174 177 137"),
+        ("left-04-basis", "hal 32 12 16", "0xffff0000/0xff00ff00/0xff0000ff -12 250 135 184 8 156"),
+        ("left-04-mixed", "hal 565 12 16", "0xff65c84e/0xff6fca67/0xff5f5401 -12 250 135 184 8 156"),
+        ("left-08-basis", "hal 32 18 11", "0xffff0000/0xff00ff00/0xff0000ff -30 175 43 156 7 72"),
+        ("left-09-basis", "tnl 32 18 11", "0xffff0000/0xff00ff00/0xff0000ff -18 175 262 167 45 116"),
+        ("left-09-mixed", "tnl 32 18 11", "0xff495df4/0xff8250bd/0xff84ba9a -18 175 262 167 45 116"),
+        ("left-00-basis", "hal 32 13 15", "0xffff0000/0xff00ff00/0xff0000ff 188 141 150 216 -29 237"),
+        ("left-00-mixed", "hal 32 13 15", "0xffe694e5/0xff9f7a25/0xffde07b9 188 141 150 216 -29 237"),
+        ("left-02-basis", "hal 32 12 16", "0xffff0000/0xff00ff00/0xff0000ff -14 255 78 147 123 160"),
+        ("left-02-mixed", "hal 555 12 16", "0xff1cd06c/0xffd1fdf1/0xffb2693e -14 255 78 147 123 160"),
+        ("left-03-basis", "tnl 32 18 11", "0xffff0000/0xff00ff00/0xff0000ff 238 162 -10 175 104 45"),
+        ("left-right-00-basis", "hal 32 12 16", "0xffff0000/0xff00ff00/0xff0000ff 46 246 -27 249 218 30"),
+        ("left-right-00-mixed", "hal 32 12 16", "0xffe43824/0xff5c4a52/0xff1921be 46 246 -27 249 218 30"),
+        ("left-top-00-basis", "hal 32 18 11", "0xffff0000/0xff00ff00/0xff0000ff -15 176 38 -18 221 36"),
+        ("left-top-00-mixed", "hal 32 18 11", "0xff770f9e/0xff2663e8/0xffb6417e -15 176 38 -18 221 36"),
+        ("left-right-top-08-basis", "hal 32 13 15", "0xffff0000/0xff00ff00/0xff0000ff -25 239 20 -53 245 182"),
+        ("left-right-top-01-mixed", "tnl 565 13 15", "0xff467ad3/0xff381eef/0xff930d88 51 -36 -29 240 217 154"),
+    ] {
+        writeln!(s, "case clip-diffuse-lower-left-{name}
+d3d 7
+d3ddev {device}
+d3drs set 22 1
+d3dclear 0xff482241
+d3dtri {triangle}
+d3ddump
+end");
+    }
     s
 }
 
