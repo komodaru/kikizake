@@ -256,8 +256,9 @@ static void op_xf(void) {
     put(g, o);
     out("xf %08lx\n", hr);
 }
-/* d2path <g> alt|wind <figures>: a path geometry, each figure "m x y [x y]... z|o" (BeginFigure
- * filled, AddLine for each point, EndFigure closed / open) -> "path <Open's hr> <Close's hr>" */
+/* d2path <g> alt|wind <figures>: m/h x y begins a filled/hollow figure; x y adds a line,
+ * c x1 y1 x2 y2 x3 y3 adds a cubic, and z/o ends a closed/open figure.
+ * Output: "path <Open's hr> <Close's hr>". */
 static void op_path(void) {
     int g = slot(1);
     int wind = is(2, "wind");
@@ -267,6 +268,11 @@ static void op_path(void) {
     for (int i = 3; i < ntok; i++) {
         if (is(i, "m") || is(i, "h")) { if (infig) bad = 1; fl(i + 1); fl(i + 2); i += 2; infig = 1; }
         else if (is(i, "z") || is(i, "o")) { if (!infig) bad = 1; infig = 0; }
+        else if (is(i, "c")) {
+            if (!infig) bad = 1;
+            for (int j = 1; j <= 6; j++) fl(i + j);
+            i += 6;
+        }
         else { if (!infig) bad = 1; fl(i); fl(i + 1); i++; }
     }
     if (bad || infig) { bad = 1; return; }
@@ -284,6 +290,13 @@ static void op_path(void) {
                 ID2D1GeometrySink_BeginFigure(s, q, is(i, "h") ? D2D1_FIGURE_BEGIN_HOLLOW : D2D1_FIGURE_BEGIN_FILLED);
                 i += 2;
             } else if (is(i, "z") || is(i, "o")) ID2D1GeometrySink_EndFigure(s, is(i, "z") ? D2D1_FIGURE_END_CLOSED : D2D1_FIGURE_END_OPEN);
+            else if (is(i, "c")) {
+                D2D1_BEZIER_SEGMENT cubic = {
+                    { fl(i + 1), fl(i + 2) }, { fl(i + 3), fl(i + 4) }, { fl(i + 5), fl(i + 6) }
+                };
+                ID2D1GeometrySink_AddBezier(s, &cubic);
+                i += 6;
+            }
             else {
                 D2D1_POINT_2F q = { fl(i), fl(i + 1) };
                 ID2D1GeometrySink_AddLine(s, q);

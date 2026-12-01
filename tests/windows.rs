@@ -244,6 +244,12 @@ fn models_match_windows() {
                 let expected = case::parse_output(&g);
                 let actual = case::parse_output(&want);
                 check_tess_workspace(arch, &expected, &actual);
+                let cubic_paths = expected.cases.iter().filter(|(name, _)| name.starts_with("cubic-path-"));
+                assert_eq!(cubic_paths.clone().count(), 43, "{s}-{arch}: cubic path recordings");
+                for reference in cubic_paths {
+                    let name = &reference.0;
+                    assert_eq!(actual.cases.iter().find(|(n, _)| n == name), Some(reference), "{s}-{arch} {name}");
+                }
                 let mixed_combine = |name: &str| {
                     expected.cases.iter().find(|(n, _)| n == name).expect("missing mixed-axis Combine recording")
                 };

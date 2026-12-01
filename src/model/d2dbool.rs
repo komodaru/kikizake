@@ -1193,9 +1193,8 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
     let mut winds = Vec::new();
     for (tag, (g, (wind, figs))) in gs.iter().zip(inputs).enumerate() {
         winds.push(wind);
-        let input = g.path_figures().unwrap_or_default();
         for (index, f) in figs.iter().enumerate() {
-            let hollow = input.get(index).is_some_and(|f| f.hollow);
+            let hollow = g.path_hollow(index);
             if hollow && !emit_hollow {
                 continue;
             }
