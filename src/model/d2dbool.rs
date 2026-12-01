@@ -1275,11 +1275,14 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
         let (x, y) = out(v);
         [x.to_bits(), y.to_bits()]
     };
-    let alternating_fold = original_crossings && match curve_steps.as_slice() {
+    let alternating_fold = match curve_steps.as_slice() {
         [3, 4, 3, 4] => outline_crossings,
         [3, 4, 3, 4, 3, 4, 3, 4] => centered_pair,
         _ => false,
     };
+    let uniform_four_span_fold = curve_steps == [4; 8];
+    let paired_folds = split_ellipse && !original_crossings && centered_pair
+        && (alternating_fold || uniform_four_span_fold);
     let (mut on, inner) = cuts(&lines);
     for vs in on.iter_mut() {
         vs.sort_by(|a, b| sweep(*a, *b));
@@ -1459,6 +1462,8 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
     let mut hollow_edges = Vec::<HollowEdge>::new();
     let mut forward_fold = None;
     let mut reverse_fold = false;
+    let mut reverse_fold_tail = None;
+    let mut continuing_forward_fold = None;
     let mut hollow_tails = std::collections::HashSet::new();
     let mut active: Vec<usize> = Vec::new();
     for v in verts {
@@ -1596,6 +1601,12 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                                     }
                                     reverse_fold = true;
                                 }
+                                if paired_folds && intact_a
+                                    && (pa.0.curve, pa.0.step, pa.1) == (3, 2, false)
+                                    && (pb.0.curve, pb.0.step, pb.1) == (3, 3, true)
+                                {
+                                    reverse_fold_tail = Some(pc.b);
+                                }
                                 intact_b.then_some(pb)
                             } else if first.e == second.e && whole.1 && !cut.1
                                 && whole.0.curve == cut.0.curve
@@ -1606,6 +1617,9 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                                         return Err(bad());
                                     }
                                     forward_fold = Some(hollow_edges.len());
+                                }
+                                if paired_folds && have_hollow_tail && (whole.0.curve, whole.0.step) == (1, 2) {
+                                    continuing_forward_fold = Some(hollow_edges.len());
                                 }
                                 // The forward step survives an even-step fold into the next source step.
                                 (whole.0.step % 2 == 0).then_some(whole)
@@ -1762,6 +1776,23 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
         let s = (0..c.len()).max_by(|&x, &y| sweep(bnd[c[x]].from, bnd[c[y]].from)).unwrap_or(0);
         c.rotate_left(s);
         cycles.push(c);
+    }
+    if let (Some(forward), Some(reverse_tail)) = (continuing_forward_fold, reverse_fold_tail)
+        && match cycles.len() {
+            1 => !uniform_four_span_fold || hollow_edges.len() < 12,
+            2 | 3 => !uniform_four_span_fold,
+            _ => false,
+        }
+        && hollow_edges.iter().any(|edge| edge.vertices[0] == reverse_tail)
+    {
+        let predecessor_cut = |arc, direction| parts.iter().enumerate().any(|(i, part)|
+            part.is_some_and(|(p, fwd)| (p.curve, p.step, fwd) == (arc, 1, direction))
+                && on[i].len() > 2);
+        // With both folds continuing over clipped predecessors, the
+        // forward fold can end with a line instead of its intact cubic.
+        if predecessor_cut(1, true) && predecessor_cut(3, false) {
+            hollow_edges.get_mut(forward).ok_or_else(bad)?.part = None;
+        }
     }
     if let Some(edge) = forward_fold {
         if !reverse_fold || !hollow_points.is_empty()
