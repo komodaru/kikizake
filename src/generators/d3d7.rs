@@ -642,20 +642,17 @@ end");
         (false, true) => (16, 64),
         (false, false) => (24, 64),
     };
-    for (name, vertices, include_top_right) in [
-        ("right-slope", [(190, -14), (119, 186), (-35, 186)], false),
-        ("rising-diagonal", [(48, 178), (-19, 90), (190, -10)], false),
-        ("wide-corner", [(229, 140), (197, -9), (-15, 186)], true),
-        ("descending-diagonal", [(192, 228), (150, -29), (-45, 9)], true),
+    for (name, vertices) in [
+        ("right-slope", [(190, -14), (119, 186), (-35, 186)]),
+        ("rising-diagonal", [(48, 178), (-19, 90), (190, -10)]),
+        ("wide-corner", [(229, 140), (197, -9), (-15, 186)]),
+        ("descending-diagonal", [(192, 228), (150, -29), (-45, 9)]),
     ] {
         for (view, sides) in [
             ("interior", 0x00), ("left", 0x01), ("right", 0x02), ("top", 0x04), ("bottom", 0x08),
             ("left-right", 0x03), ("left-top", 0x05), ("right-bottom", 0x0a),
             ("right-top", 0x06), ("nominal", 0x0f),
         ] {
-            if matches!(view, "right-top" | "nominal") && !include_top_right {
-                continue;
-            }
             let (w, dx) = axis(sides & 1 != 0, sides & 2 != 0);
             let (h, dy) = axis(sides & 4 != 0, sides & 8 != 0);
             let [(x0, y0), (x1, y1), (x2, y2)] = vertices.map(|(x, y): (i32, i32)| {
@@ -669,6 +666,53 @@ d3dclear 0
 d3dtri 0xffffffff {x0} {y0} {x1} {y1} {x2} {y2}
 d3ddump
 end");
+        }
+    }
+    // Each replay uses intersections exactly representable in the runner's sixteenths.
+    for (name, [p, q, s0, corner, side, other]) in [
+        ("empty-4-11", [(-12, 190), (16, 15), (78, 130), (-8, 184), (-8, 165), (-3, 184)]),
+        ("short-0-00", [(192, -13), (136, 106), (16, 42), (184, -8), (184, 4), (176, -8)]),
+        ("short-1-01", [(190, 196), (154, 46), (37, 160), (184, 184), (184, 171), (139, 184)]),
+        ("tall-4-00", [(189, -18), (154, 171), (153, 12), (184, -8), (184, 9), (177, -8)]),
+        ("tiny-0-00", [(197, -11), (41, 73), (65, -5), (184, -8), (184, -4), (131, -8)]),
+        ("tiny-5-00", [(192, -10), (64, 102), (112, -2), (184, -8), (184, -3), (172, -8)]),
+    ] {
+        writeln!(s, "case clip-corner-fan-{name}\nd3d 7\nd3ddev hal 32 12 12\nd3drs set 22 1");
+        let original = [[p, q, s0]];
+        let wedge = [corner, side, q];
+        let complete = [wedge, [corner, q, s0], [corner, s0, other]];
+        let reduced = [[corner, q, s0], [corner, s0, other]];
+        let alternate = [[other, corner, side], [other, side, q], [other, q, s0]];
+        for triangles in [original.as_slice(), &complete, &[wedge], &reduced, &alternate] {
+            writeln!(s, "d3dclear 0");
+            for &[(x0, y0), (x1, y1), (x2, y2)] in triangles {
+                writeln!(s, "d3dtri 0xffffffff {x0} {y0} {x1} {y1} {x2} {y2}");
+            }
+            writeln!(s, "d3ddump");
+        }
+        writeln!(s, "end");
+    }
+    for (name, [p, q, r], vertex) in [
+        ("slope", [(190, -14), (119, 186), (-35, 186)], 0),
+        ("diagonal", [(48, 178), (-19, 90), (190, -10)], 2),
+    ] {
+        for (w, h, dx) in [(12, 12, 0), (16, 40, 64), (40, 16, 448)] {
+            for (offset, outside_y) in [("small", None), ("above-half", Some(-18))] {
+                writeln!(s, "case clip-scaled-viewport-{name}-{w}-{h}-{offset}\nd3d 7\nd3ddev hal 32 {w} {h}\nd3drs set 22 1");
+                for replay in [false, true] {
+                    let mut vertices = [p, q, r];
+                    if let Some((x, y)) = vertices.get_mut(vertex) {
+                        if replay {
+                            (*x, *y) = (184, -8);
+                        } else if let Some(y0) = outside_y {
+                            *y = y0;
+                        }
+                    }
+                    let [(x0, y0), (x1, y1), (x2, y2)] = vertices.map(|(x, y): (i32, i32)| (x.wrapping_add(dx), y));
+                    writeln!(s, "d3dclear 0\nd3dtri 0xffffffff {x0} {y0} {x1} {y1} {x2} {y2}\nd3ddump");
+                }
+                writeln!(s, "end");
+            }
         }
     }
     s
