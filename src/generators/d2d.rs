@@ -4586,6 +4586,31 @@ end");
             }
         }
     }
+    for (where_, bounds, points, split) in [
+        ("whole", "-1 -1 7 7", "-1 -1 7 -1 7 7 -1 7", ""),
+        ("inside", "1.125 0.625 4.875 5.375", "1.125 0.625 4.875 0.625 4.875 5.375 1.125 5.375", "1.125 0.625 3 0.625 4.875 0.625 4.875 5.375 1.125 5.375"),
+        ("part", "-2 1.25 6.75 4.5", "-2 1.25 6.75 1.25 6.75 4.5 -2 4.5", "-2 1.25 2.375 1.25 6.75 1.25 6.75 4.5 -2 4.5"),
+    ] {
+        for aa in ["aliased", "per"] {
+            let rect = format!("d2rect 0 {bounds}");
+            let path = format!("d2path 0 alt m {points} z");
+            let split = format!("d2path 0 alt m {split} z");
+            let hollow = format!("{path} h 2 2 3 2 3 3 2 3 z");
+            for (form, setup) in [("rect", &rect), ("path", &path), ("split", &split), ("hollow", &hollow)] {
+                if where_ == "whole" && matches!(form, "split" | "hollow") {
+                    continue;
+                }
+                writeln!(s, "case rectpath-{where_}-alt-1-{aa}-{form}
+d2target 6 6
+d2clear 21 61 93 201
+{setup}
+d2aa {aa}
+d2gradg 0 lin 22 clamp .75 .25 5 4.5 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245
+d2read
+end");
+            }
+        }
+    }
     for (name, commands) in [
         ("missing-target", "d2rect 0 1 1 4 4\nd2gradg 0 lin 22 clamp 0 0 2 2 0"),
         ("missing-geometry", "d2target 5 5\nd2gradg 7 lin 22 clamp 0 0 2 2 0\nd2read"),

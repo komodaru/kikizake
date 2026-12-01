@@ -231,7 +231,15 @@ impl Geom {
             Geom::Xf(inner, [a, b, c, d, _, _]) => {
                 ((*b == 0.0 && *c == 0.0) || (*a == 0.0 && *d == 0.0)) && inner.is_axis_aligned_rectangle()
             }
-            Geom::Ell(_) | Geom::RRect(_) | Geom::Path { .. } => false,
+            Geom::Path { figs, .. } => {
+                let [Figure { pts, closed: true, hollow: false }] = figs.as_slice() else { return false };
+                let &[(ax, ay), (bx, by), (cx, cy), (dx, dy)] = pts.as_slice() else { return false };
+                ax != cx && ay != cy && (
+                    (ay == by && bx == cx && cy == dy && dx == ax)
+                    || (ax == bx && by == cy && cx == dx && dy == ay)
+                )
+            }
+            Geom::Ell(_) | Geom::RRect(_) => false,
         }
     }
 
