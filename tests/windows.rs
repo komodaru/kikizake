@@ -407,6 +407,8 @@ fn models_match_windows() {
                             "{s}-{arch}: right cap after bottom guard clipping");
                     }
                 }
+                assert_eq!(expected.cases.iter().filter(|(name, _)| name.starts_with("fill-wide-trapezoid-projected-")).count(),
+                    50, "{s}-{arch}: projected trapezoid and right guard crossings");
                 for (name, lines) in expected.cases.iter().filter(|(name, _)| {
                     layer_case(name) || large_layer(name) || infinite_layer(name) || finite_layer(name) || cut_layer(name) || incomplete_layer(name) || copy_layer(name) || layer_rounding(name) || solid_layer_brush(name) || view_case(name) || strip_case(name) || name.starts_with("bitmap-src-") || name.starts_with("gradient-") || name.starts_with("workspace-")
                         || name.starts_with("curve-diagonal-sink-") || name.starts_with("curve-diagonal-fill-")
@@ -451,6 +453,7 @@ fn models_match_windows() {
                         || name.starts_with("fill-wide-rect-height-")
                         || name.starts_with("fill-wide-rect-tall-")
                         || name.starts_with("fill-wide-rect-projected-")
+                        || name.starts_with("fill-wide-trapezoid-projected-")
                         || name.starts_with("fill-wide-compound-guard-")
                         || name.starts_with("widen-number-")
                         || name.starts_with("draw-number-") || name.starts_with("draw-target-")
