@@ -311,6 +311,7 @@ ID2D1Geometry::Outline | https://learn.microsoft.com/en-us/windows/win32/api/d2d
 ID2D1Geometry::Simplify | https://learn.microsoft.com/en-us/windows/win32/api/d2d1/nf-d2d1-id2d1geometry-simplify(d2d1_geometry_simplification_option_constd2d1_matrix_3x2_f_float_id2d1simplifiedgeometrysink)
 ID2D1Geometry::Tessellate | https://learn.microsoft.com/en-us/windows/win32/api/d2d1/nf-d2d1-id2d1geometry-tessellate(constd2d1_matrix_3x2_f_float_id2d1tessellationsink)
 ID2D1Geometry::Widen | https://learn.microsoft.com/en-us/windows/win32/api/d2d1/nf-d2d1-id2d1geometry-widen(float_id2d1strokestyle_constd2d1_matrix_3x2_f_float_id2d1simplifiedgeometrysink)
+ID2D1GeometrySink::AddBezier | https://learn.microsoft.com/en-us/windows/win32/direct2d/id2d1geometrysink-addbezier
 ID2D1PathGeometry | https://learn.microsoft.com/en-us/windows/win32/api/d2d1/nn-d2d1-id2d1pathgeometry
 ID2D1PathGeometry::GetFigureCount | https://learn.microsoft.com/en-us/windows/win32/api/d2d1/nf-d2d1-id2d1pathgeometry-getfigurecount
 ID2D1PathGeometry::GetSegmentCount | https://learn.microsoft.com/en-us/windows/win32/api/d2d1/nf-d2d1-id2d1pathgeometry-getsegmentcount
