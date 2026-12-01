@@ -4154,38 +4154,364 @@ d2path 0 alt m -182.5 0 c -54.5 0 73.5 0 521.5 0 c 73.5 0 -54.5 0 -182.5 0 z
 d2combine 0 0 union 8
 d2combine 0 0 intersect 8
 end
+case retraced-outline-rounding-horizontal-forward
+d2path 0 alt m -182.5 0 c -54.5 0 73.5 0 521.5 0 c 73.5 0 -54.5 0 -182.5 0 z
+d2outline 0 8
+end
 case collinear-cubic-retraced-combine-rounding-horizontal-reverse
 d2path 0 alt m 521.5 0 c 73.5 0 -54.5 0 -182.5 0 c -54.5 0 73.5 0 521.5 0 z
 d2combine 0 0 union 8
 d2combine 0 0 intersect 8
+end
+case retraced-outline-rounding-horizontal-reverse
+d2path 0 alt m 521.5 0 c 73.5 0 -54.5 0 -182.5 0 c -54.5 0 73.5 0 521.5 0 z
+d2outline 0 8
 end
 case collinear-cubic-retraced-combine-rounding-vertical-forward
 d2path 0 alt m 0 -49 c 0 -49 0 399 0 399 c 0 399 0 -49 0 -49 z
 d2combine 0 0 union 16
 d2combine 0 0 intersect 16
 end
+case retraced-outline-rounding-vertical-forward
+d2path 0 alt m 0 -49 c 0 -49 0 399 0 399 c 0 399 0 -49 0 -49 z
+d2outline 0 16
+end
 case collinear-cubic-retraced-combine-rounding-vertical-reverse
 d2path 0 alt m 0 399 c 0 399 0 -49 0 -49 c 0 -49 0 399 0 399 z
 d2combine 0 0 union 16
 d2combine 0 0 intersect 16
+end
+case retraced-outline-rounding-vertical-reverse
+d2path 0 alt m 0 399 c 0 399 0 -49 0 -49 c 0 -49 0 399 0 399 z
+d2outline 0 16
 end
 case collinear-cubic-retraced-combine-rounding-diagonal-forward
 d2path 0 alt m -182.5 -365 c -54.5 -109 73.5 147 521.5 1043 c 73.5 147 -54.5 -109 -182.5 -365 z
 d2combine 0 0 union 8
 d2combine 0 0 intersect 8
 end
+case retraced-outline-rounding-diagonal-forward
+d2path 0 alt m -182.5 -365 c -54.5 -109 73.5 147 521.5 1043 c 73.5 147 -54.5 -109 -182.5 -365 z
+d2outline 0 8
+end
 case collinear-cubic-retraced-combine-rounding-diagonal-reverse
 d2path 0 alt m 521.5 1043 c 73.5 147 -54.5 -109 -182.5 -365 c -54.5 -109 73.5 147 521.5 1043 z
 d2combine 0 0 union 8
 d2combine 0 0 intersect 8
+end
+case retraced-outline-rounding-diagonal-reverse
+d2path 0 alt m 521.5 1043 c 73.5 147 -54.5 -109 -182.5 -365 c -54.5 -109 73.5 147 521.5 1043 z
+d2outline 0 8
 end
 case collinear-cubic-retraced-combine-rounding-stationary-midpoint-forward
 d2path 0 alt m -224 0 c 224 0 -224 0 224 0 c -224 0 224 0 -224 0 z
 d2combine 0 0 union 16
 d2combine 0 0 intersect 16
 end
+case retraced-outline-rounding-stationary-midpoint-forward
+d2path 0 alt m -224 0 c 224 0 -224 0 224 0 c -224 0 224 0 -224 0 z
+d2outline 0 16
+end
 case collinear-cubic-retraced-combine-rounding-stationary-midpoint-reverse
 d2path 0 alt m 224 0 c -224 0 224 0 -224 0 c 224 0 -224 0 224 0 z
 d2combine 0 0 union 16
 d2combine 0 0 intersect 16
+end
+case retraced-outline-rounding-stationary-midpoint-reverse
+d2path 0 alt m 224 0 c -224 0 224 0 -224 0 c 224 0 -224 0 224 0 z
+d2outline 0 16
+end
+case retraced-curve-alternate-forward-0.0625
+d2path 0 alt m -3 -6 c 7 3 -19 4 -4 6 c -19 4 7 3 -3 -6 z
+d2path 1 alt m -3 -6 c 7 3 -19 4 -4 6 c -19 4 7 3 -3 -6 z
+d2outline 0 0.0625
+d2combine 0 0 union 0.0625
+d2combine 1 0 intersect 0.0625
+end
+case retraced-curve-alternate-forward-0.25
+d2path 0 alt m -3 -6 c 7 3 -19 4 -4 6 c -19 4 7 3 -3 -6 z
+d2path 1 alt m -3 -6 c 7 3 -19 4 -4 6 c -19 4 7 3 -3 -6 z
+d2outline 0 0.25
+d2combine 0 0 union 0.25
+d2combine 1 0 intersect 0.25
+end
+case retraced-curve-alternate-forward-1
+d2path 0 alt m -3 -6 c 7 3 -19 4 -4 6 c -19 4 7 3 -3 -6 z
+d2path 1 alt m -3 -6 c 7 3 -19 4 -4 6 c -19 4 7 3 -3 -6 z
+d2outline 0 1
+d2combine 0 0 union 1
+d2combine 1 0 intersect 1
+end
+case retraced-curve-alternate-reverse-0.0625
+d2path 0 alt m -4 6 c -19 4 7 3 -3 -6 c 7 3 -19 4 -4 6 z
+d2path 1 alt m -4 6 c -19 4 7 3 -3 -6 c 7 3 -19 4 -4 6 z
+d2outline 0 0.0625
+d2combine 0 0 union 0.0625
+d2combine 1 0 intersect 0.0625
+end
+case retraced-curve-alternate-reverse-0.25
+d2path 0 alt m -4 6 c -19 4 7 3 -3 -6 c 7 3 -19 4 -4 6 z
+d2path 1 alt m -4 6 c -19 4 7 3 -3 -6 c 7 3 -19 4 -4 6 z
+d2outline 0 0.25
+d2combine 0 0 union 0.25
+d2combine 1 0 intersect 0.25
+end
+case retraced-curve-alternate-reverse-1
+d2path 0 alt m -4 6 c -19 4 7 3 -3 -6 c 7 3 -19 4 -4 6 z
+d2path 1 alt m -4 6 c -19 4 7 3 -3 -6 c 7 3 -19 4 -4 6 z
+d2outline 0 1
+d2combine 0 0 union 1
+d2combine 1 0 intersect 1
+end
+case retraced-curve-winding-forward-0.0625
+d2path 0 wind m -10 18 c -14 18 17 6 3 0 c 17 6 -14 18 -10 18 z
+d2path 1 wind m -10 18 c -14 18 17 6 3 0 c 17 6 -14 18 -10 18 z
+d2outline 0 0.0625
+d2combine 0 0 union 0.0625
+d2combine 1 0 intersect 0.0625
+end
+case retraced-curve-winding-forward-0.25
+d2path 0 wind m -10 18 c -14 18 17 6 3 0 c 17 6 -14 18 -10 18 z
+d2path 1 wind m -10 18 c -14 18 17 6 3 0 c 17 6 -14 18 -10 18 z
+d2outline 0 0.25
+d2combine 0 0 union 0.25
+d2combine 1 0 intersect 0.25
+end
+case retraced-curve-winding-forward-1
+d2path 0 wind m -10 18 c -14 18 17 6 3 0 c 17 6 -14 18 -10 18 z
+d2path 1 wind m -10 18 c -14 18 17 6 3 0 c 17 6 -14 18 -10 18 z
+d2outline 0 1
+d2combine 0 0 union 1
+d2combine 1 0 intersect 1
+end
+case retraced-curve-winding-reverse-0.0625
+d2path 0 wind m 3 0 c 17 6 -14 18 -10 18 c -14 18 17 6 3 0 z
+d2path 1 wind m 3 0 c 17 6 -14 18 -10 18 c -14 18 17 6 3 0 z
+d2outline 0 0.0625
+d2combine 0 0 union 0.0625
+d2combine 1 0 intersect 0.0625
+end
+case retraced-curve-winding-reverse-0.25
+d2path 0 wind m 3 0 c 17 6 -14 18 -10 18 c -14 18 17 6 3 0 z
+d2path 1 wind m 3 0 c 17 6 -14 18 -10 18 c -14 18 17 6 3 0 z
+d2outline 0 0.25
+d2combine 0 0 union 0.25
+d2combine 1 0 intersect 0.25
+end
+case retraced-curve-winding-reverse-1
+d2path 0 wind m 3 0 c 17 6 -14 18 -10 18 c -14 18 17 6 3 0 z
+d2path 1 wind m 3 0 c 17 6 -14 18 -10 18 c -14 18 17 6 3 0 z
+d2outline 0 1
+d2combine 0 0 union 1
+d2combine 1 0 intersect 1
+end
+case retraced-curve-hollow-forward-0.0625
+d2path 0 alt h -7 16 c -7 11 14 14 6 7 c 14 14 -7 11 -7 16 z
+d2path 1 alt h -7 16 c -7 11 14 14 6 7 c 14 14 -7 11 -7 16 z
+d2outline 0 0.0625
+d2combine 0 0 union 0.0625
+d2combine 1 0 intersect 0.0625
+end
+case retraced-curve-hollow-forward-0.25
+d2path 0 alt h -7 16 c -7 11 14 14 6 7 c 14 14 -7 11 -7 16 z
+d2path 1 alt h -7 16 c -7 11 14 14 6 7 c 14 14 -7 11 -7 16 z
+d2outline 0 0.25
+d2combine 0 0 union 0.25
+d2combine 1 0 intersect 0.25
+end
+case retraced-curve-hollow-forward-1
+d2path 0 alt h -7 16 c -7 11 14 14 6 7 c 14 14 -7 11 -7 16 z
+d2path 1 alt h -7 16 c -7 11 14 14 6 7 c 14 14 -7 11 -7 16 z
+d2outline 0 1
+d2combine 0 0 union 1
+d2combine 1 0 intersect 1
+end
+case retraced-curve-hollow-reverse-0.0625
+d2path 0 alt h 6 7 c 14 14 -7 11 -7 16 c -7 11 14 14 6 7 z
+d2path 1 alt h 6 7 c 14 14 -7 11 -7 16 c -7 11 14 14 6 7 z
+d2outline 0 0.0625
+d2combine 0 0 union 0.0625
+d2combine 1 0 intersect 0.0625
+end
+case retraced-curve-hollow-reverse-0.25
+d2path 0 alt h 6 7 c 14 14 -7 11 -7 16 c -7 11 14 14 6 7 z
+d2path 1 alt h 6 7 c 14 14 -7 11 -7 16 c -7 11 14 14 6 7 z
+d2outline 0 0.25
+d2combine 0 0 union 0.25
+d2combine 1 0 intersect 0.25
+end
+case retraced-curve-hollow-reverse-1
+d2path 0 alt h 6 7 c 14 14 -7 11 -7 16 c -7 11 14 14 6 7 z
+d2path 1 alt h 6 7 c 14 14 -7 11 -7 16 c -7 11 14 14 6 7 z
+d2outline 0 1
+d2combine 0 0 union 1
+d2combine 1 0 intersect 1
+end
+case retraced-curve-rounding-forward-0.0625
+d2path 0 wind m -17 2 c 3 8 5 8 -3 9 c 5 8 3 8 -17 2 z
+d2path 1 wind m -17 2 c 3 8 5 8 -3 9 c 5 8 3 8 -17 2 z
+d2outline 0 0.0625
+d2combine 0 0 union 0.0625
+d2combine 1 0 intersect 0.0625
+end
+case retraced-curve-rounding-forward-0.25
+d2path 0 wind m -17 2 c 3 8 5 8 -3 9 c 5 8 3 8 -17 2 z
+d2path 1 wind m -17 2 c 3 8 5 8 -3 9 c 5 8 3 8 -17 2 z
+d2outline 0 0.25
+d2combine 0 0 union 0.25
+d2combine 1 0 intersect 0.25
+end
+case retraced-curve-rounding-forward-1
+d2path 0 wind m -17 2 c 3 8 5 8 -3 9 c 5 8 3 8 -17 2 z
+d2path 1 wind m -17 2 c 3 8 5 8 -3 9 c 5 8 3 8 -17 2 z
+d2outline 0 1
+d2combine 0 0 union 1
+d2combine 1 0 intersect 1
+end
+case retraced-curve-rounding-reverse-0.0625
+d2path 0 wind m -3 9 c 5 8 3 8 -17 2 c 3 8 5 8 -3 9 z
+d2path 1 wind m -3 9 c 5 8 3 8 -17 2 c 3 8 5 8 -3 9 z
+d2outline 0 0.0625
+d2combine 0 0 union 0.0625
+d2combine 1 0 intersect 0.0625
+end
+case retraced-curve-rounding-reverse-0.25
+d2path 0 wind m -3 9 c 5 8 3 8 -17 2 c 3 8 5 8 -3 9 z
+d2path 1 wind m -3 9 c 5 8 3 8 -17 2 c 3 8 5 8 -3 9 z
+d2outline 0 0.25
+d2combine 0 0 union 0.25
+d2combine 1 0 intersect 0.25
+end
+case retraced-curve-rounding-reverse-1
+d2path 0 wind m -3 9 c 5 8 3 8 -17 2 c 3 8 5 8 -3 9 z
+d2path 1 wind m -3 9 c 5 8 3 8 -17 2 c 3 8 5 8 -3 9 z
+d2outline 0 1
+d2combine 0 0 union 1
+d2combine 1 0 intersect 1
+end
+case retraced-curve-near-horizontal-forward-0.0625
+d2path 0 alt h 8 8.00183105469 c -1.5 8.00036621094 0.5 8.00024414062 3 8 c 0.5 8.00024414062 -1.5 8.00036621094 8 8.00183105469 z
+d2path 1 alt h 8 8.00183105469 c -1.5 8.00036621094 0.5 8.00024414062 3 8 c 0.5 8.00024414062 -1.5 8.00036621094 8 8.00183105469 z
+d2outline 0 0.0625
+d2combine 0 0 union 0.0625
+d2combine 1 0 intersect 0.0625
+end
+case retraced-curve-near-horizontal-forward-0.25
+d2path 0 alt h 8 8.00183105469 c -1.5 8.00036621094 0.5 8.00024414062 3 8 c 0.5 8.00024414062 -1.5 8.00036621094 8 8.00183105469 z
+d2path 1 alt h 8 8.00183105469 c -1.5 8.00036621094 0.5 8.00024414062 3 8 c 0.5 8.00024414062 -1.5 8.00036621094 8 8.00183105469 z
+d2outline 0 0.25
+d2combine 0 0 union 0.25
+d2combine 1 0 intersect 0.25
+end
+case retraced-curve-near-horizontal-forward-1
+d2path 0 alt h 8 8.00183105469 c -1.5 8.00036621094 0.5 8.00024414062 3 8 c 0.5 8.00024414062 -1.5 8.00036621094 8 8.00183105469 z
+d2path 1 alt h 8 8.00183105469 c -1.5 8.00036621094 0.5 8.00024414062 3 8 c 0.5 8.00024414062 -1.5 8.00036621094 8 8.00183105469 z
+d2outline 0 1
+d2combine 0 0 union 1
+d2combine 1 0 intersect 1
+end
+case retraced-curve-near-horizontal-reverse-0.0625
+d2path 0 alt h 3 8 c 0.5 8.00024414062 -1.5 8.00036621094 8 8.00183105469 c -1.5 8.00036621094 0.5 8.00024414062 3 8 z
+d2path 1 alt h 3 8 c 0.5 8.00024414062 -1.5 8.00036621094 8 8.00183105469 c -1.5 8.00036621094 0.5 8.00024414062 3 8 z
+d2outline 0 0.0625
+d2combine 0 0 union 0.0625
+d2combine 1 0 intersect 0.0625
+end
+case retraced-curve-near-horizontal-reverse-0.25
+d2path 0 alt h 3 8 c 0.5 8.00024414062 -1.5 8.00036621094 8 8.00183105469 c -1.5 8.00036621094 0.5 8.00024414062 3 8 z
+d2path 1 alt h 3 8 c 0.5 8.00024414062 -1.5 8.00036621094 8 8.00183105469 c -1.5 8.00036621094 0.5 8.00024414062 3 8 z
+d2outline 0 0.25
+d2combine 0 0 union 0.25
+d2combine 1 0 intersect 0.25
+end
+case retraced-curve-near-horizontal-reverse-1
+d2path 0 alt h 3 8 c 0.5 8.00024414062 -1.5 8.00036621094 8 8.00183105469 c -1.5 8.00036621094 0.5 8.00024414062 3 8 z
+d2path 1 alt h 3 8 c 0.5 8.00024414062 -1.5 8.00036621094 8 8.00183105469 c -1.5 8.00036621094 0.5 8.00024414062 3 8 z
+d2outline 0 1
+d2combine 0 0 union 1
+d2combine 1 0 intersect 1
+end
+case retraced-curve-transform-shear-0.3125
+d2path 0 alt m 0 0 c 8 8 12 25 12 25 c 12 25 8 8 0 0 z
+d2xf 1 0 2 0 -1.5 1 12 -8
+d2outline 1 0.3125
+d2combine 1 1 union 0.3125
+d2combine 1 1 intersect 0.3125
+end
+case retraced-curve-transform-shear-1.5
+d2path 0 alt m 0 0 c 8 8 12 25 12 25 c 12 25 8 8 0 0 z
+d2xf 1 0 2 0 -1.5 1 12 -8
+d2outline 1 1.5
+d2combine 1 1 union 1.5
+d2combine 1 1 intersect 1.5
+end
+case retraced-curve-transform-shear-4
+d2path 0 alt m 0 0 c 8 8 12 25 12 25 c 12 25 8 8 0 0 z
+d2xf 1 0 2 0 -1.5 1 12 -8
+d2outline 1 4
+d2combine 1 1 union 4
+d2combine 1 1 intersect 4
+end
+case retraced-curve-transform-shear-anchor-0.3125
+d2path 0 alt m -1 7 c -1 7 15 3 0 0 0 0 c 15 3 -1 7 -1 7 z
+d2xf 1 0 1 0.5 0.25 2 3 -2
+d2outline 1 0.3125
+d2combine 1 1 union 0.3125
+d2combine 1 1 intersect 0.3125
+end
+case retraced-curve-transform-shear-anchor-1.5
+d2path 0 alt m -1 7 c -1 7 15 3 0 0 0 0 c 15 3 -1 7 -1 7 z
+d2xf 1 0 1 0.5 0.25 2 3 -2
+d2outline 1 1.5
+d2combine 1 1 union 1.5
+d2combine 1 1 intersect 1.5
+end
+case retraced-curve-transform-shear-anchor-4
+d2path 0 alt m -1 7 c -1 7 15 3 0 0 0 0 c 15 3 -1 7 -1 7 z
+d2xf 1 0 1 0.5 0.25 2 3 -2
+d2outline 1 4
+d2combine 1 1 union 4
+d2combine 1 1 intersect 4
+end
+case retraced-curve-transform-rotation-0.15625
+d2path 0 alt h 0 0 c 3 19 -5 26 16 30 c -5 26 3 19 0 0 z
+d2xf 1 0 1 1 -1 1 12 16
+d2outline 1 0.15625
+d2combine 1 1 union 0.15625
+d2combine 1 1 intersect 0.15625
+end
+case retraced-curve-transform-rotation-0.75
+d2path 0 alt h 0 0 c 3 19 -5 26 16 30 c -5 26 3 19 0 0 z
+d2xf 1 0 1 1 -1 1 12 16
+d2outline 1 0.75
+d2combine 1 1 union 0.75
+d2combine 1 1 intersect 0.75
+end
+case retraced-curve-transform-rotation-2
+d2path 0 alt h 0 0 c 3 19 -5 26 16 30 c -5 26 3 19 0 0 z
+d2xf 1 0 1 1 -1 1 12 16
+d2outline 1 2
+d2combine 1 1 union 2
+d2combine 1 1 intersect 2
+end
+case retraced-curve-transform-large-1374389534720
+d2path 0 wind m 0 0 c -8 14 -17 18 -17 18 c -17 18 -8 14 0 0 z
+d2xf 1 0 8796093022208 0 0 8796093022208 -128 256
+d2outline 1 1374389534720
+d2combine 1 1 union 1374389534720
+d2combine 1 1 intersect 1374389534720
+end
+case retraced-curve-transform-large-6597069766656
+d2path 0 wind m 0 0 c -8 14 -17 18 -17 18 c -17 18 -8 14 0 0 z
+d2xf 1 0 8796093022208 0 0 8796093022208 -128 256
+d2outline 1 6597069766656
+d2combine 1 1 union 6597069766656
+d2combine 1 1 intersect 6597069766656
+end
+case retraced-curve-transform-large-17592186044416
+d2path 0 wind m 0 0 c -8 14 -17 18 -17 18 c -17 18 -8 14 0 0 z
+d2xf 1 0 8796093022208 0 0 8796093022208 -128 256
+d2outline 1 17592186044416
+d2combine 1 1 union 17592186044416
+d2combine 1 1 intersect 17592186044416
 end

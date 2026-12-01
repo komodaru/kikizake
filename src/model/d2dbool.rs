@@ -550,17 +550,23 @@ fn centered_ellipse_run(first: HollowEnd, edges: &[HollowEdge], joins: &[[Option
     Ok(segs)
 }
 
+#[derive(Clone, Copy)]
+enum RetracedRun {
+    Outline,
+    Combine,
+}
+
 enum HollowProjection {
     Ordinary(Option<SharedProjection>),
     CenteredEllipse,
-    PathCubics { retraced: bool },
+    PathCubics { retraced: Option<RetracedRun> },
 }
 
 /// Restore consecutive pieces of the same input cubic as one segment until
 /// the hollow contour reverses parameter direction, leaves that cubic, or
 /// reaches a span shared by two coincident cubics.
 fn hollow_path_run(first: HollowEnd, edges: &[HollowEdge], joins: &[[Option<HollowEnd>; 2]],
-                   curves: &[[[f64; 2]; 4]], retraced: bool,
+                   curves: &[[[f64; 2]; 4]], retraced: Option<RetracedRun>,
                    out: impl Fn((f64, f64)) -> (f32, f32)) -> Res<((f32, f32), Vec<Seg>)> {
     let mut at = first;
     let mut segs = Vec::new();
@@ -568,8 +574,8 @@ fn hollow_path_run(first: HollowEnd, edges: &[HollowEdge], joins: &[[Option<Holl
     let mut pending: Option<(Part, bool, (f32, f32))> = None;
     let cubic = |part: Part, reverse, end, group: usize| -> Res<Seg> {
         let curve = *curves.get(part.curve).ok_or_else(bad)?;
-        // The retraced groups alternate between the second and first source cubics.
-        let flip = retraced && part.curve % 2 == group % 2;
+        // The retraced segments alternate between the second and first source cubics.
+        let flip = retraced.is_some() && part.curve % 2 == group % 2;
         let (curve, part) = orient_cubic(curve, part, flip);
         Ok(outline_cubic(curve, part, reverse != flip, end, &out))
     };
@@ -579,8 +585,12 @@ fn hollow_path_run(first: HollowEnd, edges: &[HollowEdge], joins: &[[Option<Holl
         let point = *edge.points.get(end.index()).ok_or_else(bad)?;
         let part = edge.part.map(|(part, forward)| (part, at.tail == forward));
         let previous = pending.take();
-        // Combine alternates groups of one and three spans along the full retraced run.
-        let group_boundary = retraced && step % 4 < 2;
+        let group_boundary = match retraced {
+            Some(RetracedRun::Outline) => true,
+            // Combine alternates groups of one and three spans along the full retraced run.
+            Some(RetracedRun::Combine) => step % 4 < 2,
+            None => false,
+        };
         step = step.saturating_add(1);
         let joined = match (previous, part) {
             (Some((a, reverse, _)), Some((b, next_reverse))) if !group_boundary && !edge.shared_curve && reverse == next_reverse =>
@@ -1271,8 +1281,8 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
     let outline_path = emit_hollow && op == Op::Outline && bezier_paths && !centered_path;
     let same_path = bezier_paths && matches!(gs, [first, second] if first == second);
     let duplicate_path = centered_path && same_path;
-    let combine_path = emit_hollow && matches!(op, Op::Union | Op::Intersect) && !centered_path
-        && same_path && inputs.first().is_some_and(|(_, figs)| figs.len() == 1);
+    let combine_path = emit_hollow && matches!(op, Op::Union | Op::Intersect) && !centered_path && same_path;
+    let single_figure = inputs.first().is_some_and(|(_, figs)| figs.len() == 1);
     let original_points = original_crossings || (centered_ellipse || centered_path) && !split_ellipse;
     let tol = workspace.scale() * f64::from(tol).max(ext * 3e-12);
     let ws = |p| workspace.snap(p);
@@ -1349,9 +1359,15 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
     }
     let shared_projection = shared_projection(gs, &lines);
     let collinear_path = outline_path && spans_are_collinear(&lines, &curves);
-    let retraced_path = combine_path
-        && matches!(curves.as_slice(), [forward, reverse, _, _] if forward.iter().eq(reverse.iter().rev()))
-        && parts.iter().all(Option::is_some) && spans_are_collinear(&lines, &curves);
+    let retraced = single_figure
+        && match curves.as_slice() {
+            [forward, reverse] if outline_path => forward.iter().eq(reverse.iter().rev()),
+            [forward, reverse, _, _] if combine_path => forward.iter().eq(reverse.iter().rev()),
+            _ => false,
+        }
+        && parts.iter().all(Option::is_some);
+    let mut retraced_outline = retraced && outline_path;
+    let retraced_combine = retraced && combine_path;
     // (D2D.AREA.SHIFT: the points' common power of two taken out, every product and quotient
     // the same scaled by it, the answers scaled back exactly)
     let k = lines.iter().flat_map(|l| [l.s.0, l.s.1, l.e.0, l.e.1]).filter(|v| *v != 0).map(I::trailing_zeros).min().unwrap_or(0);
@@ -1854,14 +1870,15 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                         }
                     }
                     let shared_curves = part.is_some() && curved >= 4;
-                    if retraced_path && (coincident.len() != 4 || curved != 4 || part.is_none()) {
+                    if retraced_combine && (coincident.len() != 4 || curved != 4 || part.is_none()) {
                         return Err(bad());
                     }
-                    if shared_curves && shared_projection.is_none() && !centered_ellipse && !centered_path && !retraced_path {
+                    if shared_curves && shared_projection.is_none() && !centered_ellipse && !centered_path && !retraced_combine {
                         return Err(bad());
                     }
-                    let retraced_cubic = collinear_path && curved == 2 && coincident.len() == 2 && !overlapping_spans;
-                    (part, retraced_cubic || shared_curves && shared_projection.is_some())
+                    let matches_reverse = curved == 2 && coincident.len() == 2 && !overlapping_spans;
+                    retraced_outline &= matches_reverse && part.is_some();
+                    (part, collinear_path && matches_reverse || shared_curves && shared_projection.is_some())
                 };
                 have_hollow_head = true;
                 hollow_tails.insert(pc.b);
@@ -2006,13 +2023,16 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
         return Err(bad());
     }
     let grid_scale = (!workspace.centered).then_some(f);
-    if retraced_path && (!bnd.is_empty() || !hollow_points.is_empty()
-        || hollow_edges.windows(2).any(|pair| !matches!(pair, [first, next] if first.vertices[1] == next.vertices[0])))
-    {
-        return Err(bad());
-    }
+    let complete_retrace = (retraced_outline || retraced_combine) && bnd.is_empty() && hollow_points.is_empty()
+        && hollow_edges.windows(2).all(|pair| matches!(pair, [first, next] if first.vertices[1] == next.vertices[0]));
+    let retraced = match (complete_retrace, retraced_combine, retraced_outline) {
+        (false, true, _) => return Err(bad()),
+        (true, true, _) => Some(RetracedRun::Combine),
+        (true, false, true) => Some(RetracedRun::Outline),
+        _ => None,
+    };
     let projection = if bezier_paths {
-        HollowProjection::PathCubics { retraced: retraced_path }
+        HollowProjection::PathCubics { retraced }
     } else if centered_pair && cut_pair.is_none() && !split_ellipse {
         HollowProjection::CenteredEllipse
     } else {
