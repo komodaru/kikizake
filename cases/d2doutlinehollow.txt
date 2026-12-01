@@ -1615,3 +1615,675 @@ d2combine 1 0 xor 0.03125
 d2combine 0 1 exclude 0.03125
 d2combine 1 0 exclude 0.03125
 end
+case shared-cubic-axis-late-turn-vertical-aligned-0.03125
+d2path 0 alt m 0 0 c -2 -11 13 -8 11 1 11 15 0 15 z
+d2path 1 alt m 0 0 c -1.5 -8.25 6.5625 -8.625 9.84375 -4.5 9.84375 -15 0 -15 z
+d2xf 2 0 1 0 0 1 0 0
+d2xf 3 1 1 0 0 1 0 0
+d2combine 2 3 intersect 0.03125
+d2combine 3 2 intersect 0.03125
+d2combine 2 3 union 0.03125
+d2combine 3 2 union 0.03125
+d2combine 2 3 xor 0.03125
+d2combine 3 2 xor 0.03125
+d2combine 2 3 exclude 0.03125
+d2combine 3 2 exclude 0.03125
+end
+case shared-cubic-axis-late-turn-vertical-aligned-0.125
+d2path 0 alt m 0 0 c -2 -11 13 -8 11 1 11 15 0 15 z
+d2path 1 alt m 0 0 c -1.5 -8.25 6.5625 -8.625 9.84375 -4.5 9.84375 -15 0 -15 z
+d2xf 2 0 1 0 0 1 0 0
+d2xf 3 1 1 0 0 1 0 0
+d2combine 2 3 intersect 0.125
+d2combine 3 2 intersect 0.125
+d2combine 2 3 union 0.125
+d2combine 3 2 union 0.125
+d2combine 2 3 xor 0.125
+d2combine 3 2 xor 0.125
+d2combine 2 3 exclude 0.125
+d2combine 3 2 exclude 0.125
+end
+case shared-cubic-axis-late-turn-vertical-skewed-0.03125
+d2path 0 alt m 0 0 c -2 -11 13 -8 11 1 11 15 0 15 z
+d2path 1 alt m 0 0 c -1.5 -8.25 6.5625 -8.625 9.84375 -4.5 9.84375 -15 .015625 -15 z
+d2xf 2 0 1 0 0 1 0 0
+d2xf 3 1 1 0 0 1 0 0
+d2combine 2 3 intersect 0.03125
+d2combine 3 2 intersect 0.03125
+d2combine 2 3 union 0.03125
+d2combine 3 2 union 0.03125
+d2combine 2 3 xor 0.03125
+d2combine 3 2 xor 0.03125
+d2combine 2 3 exclude 0.03125
+d2combine 3 2 exclude 0.03125
+end
+case shared-cubic-axis-late-turn-vertical-skewed-0.125
+d2path 0 alt m 0 0 c -2 -11 13 -8 11 1 11 15 0 15 z
+d2path 1 alt m 0 0 c -1.5 -8.25 6.5625 -8.625 9.84375 -4.5 9.84375 -15 .015625 -15 z
+d2xf 2 0 1 0 0 1 0 0
+d2xf 3 1 1 0 0 1 0 0
+d2combine 2 3 intersect 0.125
+d2combine 3 2 intersect 0.125
+d2combine 2 3 union 0.125
+d2combine 3 2 union 0.125
+d2combine 2 3 xor 0.125
+d2combine 3 2 xor 0.125
+d2combine 2 3 exclude 0.125
+d2combine 3 2 exclude 0.125
+end
+case shared-cubic-axis-late-turn-horizontal-aligned-0.03125
+d2path 0 alt m 0 0 c -2 -11 13 -8 11 1 11 15 0 15 z
+d2path 1 alt m 0 0 c -1.5 -8.25 6.5625 -8.625 9.84375 -4.5 9.84375 -15 0 -15 z
+d2xf 2 0 0 -1 1 0 0 0
+d2xf 3 1 0 -1 1 0 0 0
+d2combine 2 3 intersect 0.03125
+d2combine 3 2 intersect 0.03125
+d2combine 2 3 union 0.03125
+d2combine 3 2 union 0.03125
+d2combine 2 3 xor 0.03125
+d2combine 3 2 xor 0.03125
+d2combine 2 3 exclude 0.03125
+d2combine 3 2 exclude 0.03125
+end
+case shared-cubic-axis-late-turn-horizontal-aligned-0.125
+d2path 0 alt m 0 0 c -2 -11 13 -8 11 1 11 15 0 15 z
+d2path 1 alt m 0 0 c -1.5 -8.25 6.5625 -8.625 9.84375 -4.5 9.84375 -15 0 -15 z
+d2xf 2 0 0 -1 1 0 0 0
+d2xf 3 1 0 -1 1 0 0 0
+d2combine 2 3 intersect 0.125
+d2combine 3 2 intersect 0.125
+d2combine 2 3 union 0.125
+d2combine 3 2 union 0.125
+d2combine 2 3 xor 0.125
+d2combine 3 2 xor 0.125
+d2combine 2 3 exclude 0.125
+d2combine 3 2 exclude 0.125
+end
+case shared-cubic-axis-late-turn-horizontal-skewed-0.03125
+d2path 0 alt m 0 0 c -2 -11 13 -8 11 1 11 15 0 15 z
+d2path 1 alt m 0 0 c -1.5 -8.25 6.5625 -8.625 9.84375 -4.5 9.84375 -15 .015625 -15 z
+d2xf 2 0 0 -1 1 0 0 0
+d2xf 3 1 0 -1 1 0 0 0
+d2combine 2 3 intersect 0.03125
+d2combine 3 2 intersect 0.03125
+d2combine 2 3 union 0.03125
+d2combine 3 2 union 0.03125
+d2combine 2 3 xor 0.03125
+d2combine 3 2 xor 0.03125
+d2combine 2 3 exclude 0.03125
+d2combine 3 2 exclude 0.03125
+end
+case shared-cubic-axis-late-turn-horizontal-skewed-0.125
+d2path 0 alt m 0 0 c -2 -11 13 -8 11 1 11 15 0 15 z
+d2path 1 alt m 0 0 c -1.5 -8.25 6.5625 -8.625 9.84375 -4.5 9.84375 -15 .015625 -15 z
+d2xf 2 0 0 -1 1 0 0 0
+d2xf 3 1 0 -1 1 0 0 0
+d2combine 2 3 intersect 0.125
+d2combine 3 2 intersect 0.125
+d2combine 2 3 union 0.125
+d2combine 3 2 union 0.125
+d2combine 2 3 xor 0.125
+d2combine 3 2 xor 0.125
+d2combine 2 3 exclude 0.125
+d2combine 3 2 exclude 0.125
+end
+case shared-cubic-axis-late-turn-translated-aligned-0.03125
+d2path 0 alt m 0 0 c -2 -11 13 -8 11 1 11 15 0 15 z
+d2path 1 alt m 0 0 c -1.5 -8.25 6.5625 -8.625 9.84375 -4.5 9.84375 -15 0 -15 z
+d2xf 2 0 1 0 0 1 .0625 3.125
+d2xf 3 1 1 0 0 1 .0625 3.125
+d2combine 2 3 intersect 0.03125
+d2combine 3 2 intersect 0.03125
+d2combine 2 3 union 0.03125
+d2combine 3 2 union 0.03125
+d2combine 2 3 xor 0.03125
+d2combine 3 2 xor 0.03125
+d2combine 2 3 exclude 0.03125
+d2combine 3 2 exclude 0.03125
+end
+case shared-cubic-axis-late-turn-translated-aligned-0.125
+d2path 0 alt m 0 0 c -2 -11 13 -8 11 1 11 15 0 15 z
+d2path 1 alt m 0 0 c -1.5 -8.25 6.5625 -8.625 9.84375 -4.5 9.84375 -15 0 -15 z
+d2xf 2 0 1 0 0 1 .0625 3.125
+d2xf 3 1 1 0 0 1 .0625 3.125
+d2combine 2 3 intersect 0.125
+d2combine 3 2 intersect 0.125
+d2combine 2 3 union 0.125
+d2combine 3 2 union 0.125
+d2combine 2 3 xor 0.125
+d2combine 3 2 xor 0.125
+d2combine 2 3 exclude 0.125
+d2combine 3 2 exclude 0.125
+end
+case shared-cubic-axis-late-turn-translated-skewed-0.03125
+d2path 0 alt m 0 0 c -2 -11 13 -8 11 1 11 15 0 15 z
+d2path 1 alt m 0 0 c -1.5 -8.25 6.5625 -8.625 9.84375 -4.5 9.84375 -15 .015625 -15 z
+d2xf 2 0 1 0 0 1 .0625 3.125
+d2xf 3 1 1 0 0 1 .0625 3.125
+d2combine 2 3 intersect 0.03125
+d2combine 3 2 intersect 0.03125
+d2combine 2 3 union 0.03125
+d2combine 3 2 union 0.03125
+d2combine 2 3 xor 0.03125
+d2combine 3 2 xor 0.03125
+d2combine 2 3 exclude 0.03125
+d2combine 3 2 exclude 0.03125
+end
+case shared-cubic-axis-late-turn-translated-skewed-0.125
+d2path 0 alt m 0 0 c -2 -11 13 -8 11 1 11 15 0 15 z
+d2path 1 alt m 0 0 c -1.5 -8.25 6.5625 -8.625 9.84375 -4.5 9.84375 -15 .015625 -15 z
+d2xf 2 0 1 0 0 1 .0625 3.125
+d2xf 3 1 1 0 0 1 .0625 3.125
+d2combine 2 3 intersect 0.125
+d2combine 3 2 intersect 0.125
+d2combine 2 3 union 0.125
+d2combine 3 2 union 0.125
+d2combine 2 3 xor 0.125
+d2combine 3 2 xor 0.125
+d2combine 2 3 exclude 0.125
+d2combine 3 2 exclude 0.125
+end
+case shared-cubic-axis-short-turn-vertical-aligned-0.03125
+d2path 0 alt m 5 2 c 6 -3 -0.5 -4 0 -2 0 15 5 15 z
+d2path 1 alt m 0 -2 c -0.375 -3.5 3.1875 -3.3125 4.5703125 -1.015625 4.5703125 -15 0 -15 z
+d2xf 2 0 1 0 0 1 0 0
+d2xf 3 1 1 0 0 1 0 0
+d2combine 2 3 intersect 0.03125
+d2combine 3 2 intersect 0.03125
+d2combine 2 3 union 0.03125
+d2combine 3 2 union 0.03125
+d2combine 2 3 xor 0.03125
+d2combine 3 2 xor 0.03125
+d2combine 2 3 exclude 0.03125
+d2combine 3 2 exclude 0.03125
+end
+case shared-cubic-axis-short-turn-vertical-aligned-0.125
+d2path 0 alt m 5 2 c 6 -3 -0.5 -4 0 -2 0 15 5 15 z
+d2path 1 alt m 0 -2 c -0.375 -3.5 3.1875 -3.3125 4.5703125 -1.015625 4.5703125 -15 0 -15 z
+d2xf 2 0 1 0 0 1 0 0
+d2xf 3 1 1 0 0 1 0 0
+d2combine 2 3 intersect 0.125
+d2combine 3 2 intersect 0.125
+d2combine 2 3 union 0.125
+d2combine 3 2 union 0.125
+d2combine 2 3 xor 0.125
+d2combine 3 2 xor 0.125
+d2combine 2 3 exclude 0.125
+d2combine 3 2 exclude 0.125
+end
+case shared-cubic-axis-short-turn-vertical-skewed-0.03125
+d2path 0 alt m 5 2 c 6 -3 -0.5 -4 0 -2 0 15 5 15 z
+d2path 1 alt m 0 -2 c -0.375 -3.5 3.1875 -3.3125 4.5703125 -1.015625 4.5703125 -15 .015625 -15 z
+d2xf 2 0 1 0 0 1 0 0
+d2xf 3 1 1 0 0 1 0 0
+d2combine 2 3 intersect 0.03125
+d2combine 3 2 intersect 0.03125
+d2combine 2 3 union 0.03125
+d2combine 3 2 union 0.03125
+d2combine 2 3 xor 0.03125
+d2combine 3 2 xor 0.03125
+d2combine 2 3 exclude 0.03125
+d2combine 3 2 exclude 0.03125
+end
+case shared-cubic-axis-short-turn-vertical-skewed-0.125
+d2path 0 alt m 5 2 c 6 -3 -0.5 -4 0 -2 0 15 5 15 z
+d2path 1 alt m 0 -2 c -0.375 -3.5 3.1875 -3.3125 4.5703125 -1.015625 4.5703125 -15 .015625 -15 z
+d2xf 2 0 1 0 0 1 0 0
+d2xf 3 1 1 0 0 1 0 0
+d2combine 2 3 intersect 0.125
+d2combine 3 2 intersect 0.125
+d2combine 2 3 union 0.125
+d2combine 3 2 union 0.125
+d2combine 2 3 xor 0.125
+d2combine 3 2 xor 0.125
+d2combine 2 3 exclude 0.125
+d2combine 3 2 exclude 0.125
+end
+case shared-cubic-axis-short-turn-horizontal-aligned-0.03125
+d2path 0 alt m 5 2 c 6 -3 -0.5 -4 0 -2 0 15 5 15 z
+d2path 1 alt m 0 -2 c -0.375 -3.5 3.1875 -3.3125 4.5703125 -1.015625 4.5703125 -15 0 -15 z
+d2xf 2 0 0 -1 1 0 0 0
+d2xf 3 1 0 -1 1 0 0 0
+d2combine 2 3 intersect 0.03125
+d2combine 3 2 intersect 0.03125
+d2combine 2 3 union 0.03125
+d2combine 3 2 union 0.03125
+d2combine 2 3 xor 0.03125
+d2combine 3 2 xor 0.03125
+d2combine 2 3 exclude 0.03125
+d2combine 3 2 exclude 0.03125
+end
+case shared-cubic-axis-short-turn-horizontal-aligned-0.125
+d2path 0 alt m 5 2 c 6 -3 -0.5 -4 0 -2 0 15 5 15 z
+d2path 1 alt m 0 -2 c -0.375 -3.5 3.1875 -3.3125 4.5703125 -1.015625 4.5703125 -15 0 -15 z
+d2xf 2 0 0 -1 1 0 0 0
+d2xf 3 1 0 -1 1 0 0 0
+d2combine 2 3 intersect 0.125
+d2combine 3 2 intersect 0.125
+d2combine 2 3 union 0.125
+d2combine 3 2 union 0.125
+d2combine 2 3 xor 0.125
+d2combine 3 2 xor 0.125
+d2combine 2 3 exclude 0.125
+d2combine 3 2 exclude 0.125
+end
+case shared-cubic-axis-short-turn-horizontal-skewed-0.03125
+d2path 0 alt m 5 2 c 6 -3 -0.5 -4 0 -2 0 15 5 15 z
+d2path 1 alt m 0 -2 c -0.375 -3.5 3.1875 -3.3125 4.5703125 -1.015625 4.5703125 -15 .015625 -15 z
+d2xf 2 0 0 -1 1 0 0 0
+d2xf 3 1 0 -1 1 0 0 0
+d2combine 2 3 intersect 0.03125
+d2combine 3 2 intersect 0.03125
+d2combine 2 3 union 0.03125
+d2combine 3 2 union 0.03125
+d2combine 2 3 xor 0.03125
+d2combine 3 2 xor 0.03125
+d2combine 2 3 exclude 0.03125
+d2combine 3 2 exclude 0.03125
+end
+case shared-cubic-axis-short-turn-horizontal-skewed-0.125
+d2path 0 alt m 5 2 c 6 -3 -0.5 -4 0 -2 0 15 5 15 z
+d2path 1 alt m 0 -2 c -0.375 -3.5 3.1875 -3.3125 4.5703125 -1.015625 4.5703125 -15 .015625 -15 z
+d2xf 2 0 0 -1 1 0 0 0
+d2xf 3 1 0 -1 1 0 0 0
+d2combine 2 3 intersect 0.125
+d2combine 3 2 intersect 0.125
+d2combine 2 3 union 0.125
+d2combine 3 2 union 0.125
+d2combine 2 3 xor 0.125
+d2combine 3 2 xor 0.125
+d2combine 2 3 exclude 0.125
+d2combine 3 2 exclude 0.125
+end
+case shared-cubic-axis-short-turn-translated-aligned-0.03125
+d2path 0 alt m 5 2 c 6 -3 -0.5 -4 0 -2 0 15 5 15 z
+d2path 1 alt m 0 -2 c -0.375 -3.5 3.1875 -3.3125 4.5703125 -1.015625 4.5703125 -15 0 -15 z
+d2xf 2 0 1 0 0 1 .0625 3.125
+d2xf 3 1 1 0 0 1 .0625 3.125
+d2combine 2 3 intersect 0.03125
+d2combine 3 2 intersect 0.03125
+d2combine 2 3 union 0.03125
+d2combine 3 2 union 0.03125
+d2combine 2 3 xor 0.03125
+d2combine 3 2 xor 0.03125
+d2combine 2 3 exclude 0.03125
+d2combine 3 2 exclude 0.03125
+end
+case shared-cubic-axis-short-turn-translated-aligned-0.125
+d2path 0 alt m 5 2 c 6 -3 -0.5 -4 0 -2 0 15 5 15 z
+d2path 1 alt m 0 -2 c -0.375 -3.5 3.1875 -3.3125 4.5703125 -1.015625 4.5703125 -15 0 -15 z
+d2xf 2 0 1 0 0 1 .0625 3.125
+d2xf 3 1 1 0 0 1 .0625 3.125
+d2combine 2 3 intersect 0.125
+d2combine 3 2 intersect 0.125
+d2combine 2 3 union 0.125
+d2combine 3 2 union 0.125
+d2combine 2 3 xor 0.125
+d2combine 3 2 xor 0.125
+d2combine 2 3 exclude 0.125
+d2combine 3 2 exclude 0.125
+end
+case shared-cubic-axis-short-turn-translated-skewed-0.03125
+d2path 0 alt m 5 2 c 6 -3 -0.5 -4 0 -2 0 15 5 15 z
+d2path 1 alt m 0 -2 c -0.375 -3.5 3.1875 -3.3125 4.5703125 -1.015625 4.5703125 -15 .015625 -15 z
+d2xf 2 0 1 0 0 1 .0625 3.125
+d2xf 3 1 1 0 0 1 .0625 3.125
+d2combine 2 3 intersect 0.03125
+d2combine 3 2 intersect 0.03125
+d2combine 2 3 union 0.03125
+d2combine 3 2 union 0.03125
+d2combine 2 3 xor 0.03125
+d2combine 3 2 xor 0.03125
+d2combine 2 3 exclude 0.03125
+d2combine 3 2 exclude 0.03125
+end
+case shared-cubic-axis-short-turn-translated-skewed-0.125
+d2path 0 alt m 5 2 c 6 -3 -0.5 -4 0 -2 0 15 5 15 z
+d2path 1 alt m 0 -2 c -0.375 -3.5 3.1875 -3.3125 4.5703125 -1.015625 4.5703125 -15 .015625 -15 z
+d2xf 2 0 1 0 0 1 .0625 3.125
+d2xf 3 1 1 0 0 1 .0625 3.125
+d2combine 2 3 intersect 0.125
+d2combine 3 2 intersect 0.125
+d2combine 2 3 union 0.125
+d2combine 3 2 union 0.125
+d2combine 2 3 xor 0.125
+d2combine 3 2 xor 0.125
+d2combine 2 3 exclude 0.125
+d2combine 3 2 exclude 0.125
+end
+case shared-cubic-axis-wide-turn-vertical-aligned-0.03125
+d2path 0 alt m 0 0 c -2 -10 10 -11 8 0 8 15 0 15 z
+d2path 1 alt m 0 0 c -1.5 -7.5 4.875 -9.9375 7.3125 -6.046875 7.3125 -15 0 -15 z
+d2xf 2 0 1 0 0 1 0 0
+d2xf 3 1 1 0 0 1 0 0
+d2combine 2 3 intersect 0.03125
+d2combine 3 2 intersect 0.03125
+d2combine 2 3 union 0.03125
+d2combine 3 2 union 0.03125
+d2combine 2 3 xor 0.03125
+d2combine 3 2 xor 0.03125
+d2combine 2 3 exclude 0.03125
+d2combine 3 2 exclude 0.03125
+end
+case shared-cubic-axis-wide-turn-vertical-aligned-0.125
+d2path 0 alt m 0 0 c -2 -10 10 -11 8 0 8 15 0 15 z
+d2path 1 alt m 0 0 c -1.5 -7.5 4.875 -9.9375 7.3125 -6.046875 7.3125 -15 0 -15 z
+d2xf 2 0 1 0 0 1 0 0
+d2xf 3 1 1 0 0 1 0 0
+d2combine 2 3 intersect 0.125
+d2combine 3 2 intersect 0.125
+d2combine 2 3 union 0.125
+d2combine 3 2 union 0.125
+d2combine 2 3 xor 0.125
+d2combine 3 2 xor 0.125
+d2combine 2 3 exclude 0.125
+d2combine 3 2 exclude 0.125
+end
+case shared-cubic-axis-wide-turn-vertical-skewed-0.03125
+d2path 0 alt m 0 0 c -2 -10 10 -11 8 0 8 15 0 15 z
+d2path 1 alt m 0 0 c -1.5 -7.5 4.875 -9.9375 7.3125 -6.046875 7.3125 -15 .015625 -15 z
+d2xf 2 0 1 0 0 1 0 0
+d2xf 3 1 1 0 0 1 0 0
+d2combine 2 3 intersect 0.03125
+d2combine 3 2 intersect 0.03125
+d2combine 2 3 union 0.03125
+d2combine 3 2 union 0.03125
+d2combine 2 3 xor 0.03125
+d2combine 3 2 xor 0.03125
+d2combine 2 3 exclude 0.03125
+d2combine 3 2 exclude 0.03125
+end
+case shared-cubic-axis-wide-turn-vertical-skewed-0.125
+d2path 0 alt m 0 0 c -2 -10 10 -11 8 0 8 15 0 15 z
+d2path 1 alt m 0 0 c -1.5 -7.5 4.875 -9.9375 7.3125 -6.046875 7.3125 -15 .015625 -15 z
+d2xf 2 0 1 0 0 1 0 0
+d2xf 3 1 1 0 0 1 0 0
+d2combine 2 3 intersect 0.125
+d2combine 3 2 intersect 0.125
+d2combine 2 3 union 0.125
+d2combine 3 2 union 0.125
+d2combine 2 3 xor 0.125
+d2combine 3 2 xor 0.125
+d2combine 2 3 exclude 0.125
+d2combine 3 2 exclude 0.125
+end
+case shared-cubic-axis-wide-turn-horizontal-aligned-0.03125
+d2path 0 alt m 0 0 c -2 -10 10 -11 8 0 8 15 0 15 z
+d2path 1 alt m 0 0 c -1.5 -7.5 4.875 -9.9375 7.3125 -6.046875 7.3125 -15 0 -15 z
+d2xf 2 0 0 -1 1 0 0 0
+d2xf 3 1 0 -1 1 0 0 0
+d2combine 2 3 intersect 0.03125
+d2combine 3 2 intersect 0.03125
+d2combine 2 3 union 0.03125
+d2combine 3 2 union 0.03125
+d2combine 2 3 xor 0.03125
+d2combine 3 2 xor 0.03125
+d2combine 2 3 exclude 0.03125
+d2combine 3 2 exclude 0.03125
+end
+case shared-cubic-axis-wide-turn-horizontal-aligned-0.125
+d2path 0 alt m 0 0 c -2 -10 10 -11 8 0 8 15 0 15 z
+d2path 1 alt m 0 0 c -1.5 -7.5 4.875 -9.9375 7.3125 -6.046875 7.3125 -15 0 -15 z
+d2xf 2 0 0 -1 1 0 0 0
+d2xf 3 1 0 -1 1 0 0 0
+d2combine 2 3 intersect 0.125
+d2combine 3 2 intersect 0.125
+d2combine 2 3 union 0.125
+d2combine 3 2 union 0.125
+d2combine 2 3 xor 0.125
+d2combine 3 2 xor 0.125
+d2combine 2 3 exclude 0.125
+d2combine 3 2 exclude 0.125
+end
+case shared-cubic-axis-wide-turn-horizontal-skewed-0.03125
+d2path 0 alt m 0 0 c -2 -10 10 -11 8 0 8 15 0 15 z
+d2path 1 alt m 0 0 c -1.5 -7.5 4.875 -9.9375 7.3125 -6.046875 7.3125 -15 .015625 -15 z
+d2xf 2 0 0 -1 1 0 0 0
+d2xf 3 1 0 -1 1 0 0 0
+d2combine 2 3 intersect 0.03125
+d2combine 3 2 intersect 0.03125
+d2combine 2 3 union 0.03125
+d2combine 3 2 union 0.03125
+d2combine 2 3 xor 0.03125
+d2combine 3 2 xor 0.03125
+d2combine 2 3 exclude 0.03125
+d2combine 3 2 exclude 0.03125
+end
+case shared-cubic-axis-wide-turn-horizontal-skewed-0.125
+d2path 0 alt m 0 0 c -2 -10 10 -11 8 0 8 15 0 15 z
+d2path 1 alt m 0 0 c -1.5 -7.5 4.875 -9.9375 7.3125 -6.046875 7.3125 -15 .015625 -15 z
+d2xf 2 0 0 -1 1 0 0 0
+d2xf 3 1 0 -1 1 0 0 0
+d2combine 2 3 intersect 0.125
+d2combine 3 2 intersect 0.125
+d2combine 2 3 union 0.125
+d2combine 3 2 union 0.125
+d2combine 2 3 xor 0.125
+d2combine 3 2 xor 0.125
+d2combine 2 3 exclude 0.125
+d2combine 3 2 exclude 0.125
+end
+case shared-cubic-axis-wide-turn-translated-aligned-0.03125
+d2path 0 alt m 0 0 c -2 -10 10 -11 8 0 8 15 0 15 z
+d2path 1 alt m 0 0 c -1.5 -7.5 4.875 -9.9375 7.3125 -6.046875 7.3125 -15 0 -15 z
+d2xf 2 0 1 0 0 1 .0625 3.125
+d2xf 3 1 1 0 0 1 .0625 3.125
+d2combine 2 3 intersect 0.03125
+d2combine 3 2 intersect 0.03125
+d2combine 2 3 union 0.03125
+d2combine 3 2 union 0.03125
+d2combine 2 3 xor 0.03125
+d2combine 3 2 xor 0.03125
+d2combine 2 3 exclude 0.03125
+d2combine 3 2 exclude 0.03125
+end
+case shared-cubic-axis-wide-turn-translated-aligned-0.125
+d2path 0 alt m 0 0 c -2 -10 10 -11 8 0 8 15 0 15 z
+d2path 1 alt m 0 0 c -1.5 -7.5 4.875 -9.9375 7.3125 -6.046875 7.3125 -15 0 -15 z
+d2xf 2 0 1 0 0 1 .0625 3.125
+d2xf 3 1 1 0 0 1 .0625 3.125
+d2combine 2 3 intersect 0.125
+d2combine 3 2 intersect 0.125
+d2combine 2 3 union 0.125
+d2combine 3 2 union 0.125
+d2combine 2 3 xor 0.125
+d2combine 3 2 xor 0.125
+d2combine 2 3 exclude 0.125
+d2combine 3 2 exclude 0.125
+end
+case shared-cubic-axis-wide-turn-translated-skewed-0.03125
+d2path 0 alt m 0 0 c -2 -10 10 -11 8 0 8 15 0 15 z
+d2path 1 alt m 0 0 c -1.5 -7.5 4.875 -9.9375 7.3125 -6.046875 7.3125 -15 .015625 -15 z
+d2xf 2 0 1 0 0 1 .0625 3.125
+d2xf 3 1 1 0 0 1 .0625 3.125
+d2combine 2 3 intersect 0.03125
+d2combine 3 2 intersect 0.03125
+d2combine 2 3 union 0.03125
+d2combine 3 2 union 0.03125
+d2combine 2 3 xor 0.03125
+d2combine 3 2 xor 0.03125
+d2combine 2 3 exclude 0.03125
+d2combine 3 2 exclude 0.03125
+end
+case shared-cubic-axis-wide-turn-translated-skewed-0.125
+d2path 0 alt m 0 0 c -2 -10 10 -11 8 0 8 15 0 15 z
+d2path 1 alt m 0 0 c -1.5 -7.5 4.875 -9.9375 7.3125 -6.046875 7.3125 -15 .015625 -15 z
+d2xf 2 0 1 0 0 1 .0625 3.125
+d2xf 3 1 1 0 0 1 .0625 3.125
+d2combine 2 3 intersect 0.125
+d2combine 3 2 intersect 0.125
+d2combine 2 3 union 0.125
+d2combine 3 2 union 0.125
+d2combine 2 3 xor 0.125
+d2combine 3 2 xor 0.125
+d2combine 2 3 exclude 0.125
+d2combine 3 2 exclude 0.125
+end
+case shared-cubic-axis-early-turn-vertical-aligned-0.03125
+d2path 0 alt m 10 3 c 12 3 -4 -6 0 0 0 15 10 15 z
+d2path 1 alt m 0 0 c -3 -4.5 5.25 -0.5625 8.71875 1.6875 8.71875 -15 0 -15 z
+d2xf 2 0 1 0 0 1 0 0
+d2xf 3 1 1 0 0 1 0 0
+d2combine 2 3 intersect 0.03125
+d2combine 3 2 intersect 0.03125
+d2combine 2 3 union 0.03125
+d2combine 3 2 union 0.03125
+d2combine 2 3 xor 0.03125
+d2combine 3 2 xor 0.03125
+d2combine 2 3 exclude 0.03125
+d2combine 3 2 exclude 0.03125
+end
+case shared-cubic-axis-early-turn-vertical-aligned-0.125
+d2path 0 alt m 10 3 c 12 3 -4 -6 0 0 0 15 10 15 z
+d2path 1 alt m 0 0 c -3 -4.5 5.25 -0.5625 8.71875 1.6875 8.71875 -15 0 -15 z
+d2xf 2 0 1 0 0 1 0 0
+d2xf 3 1 1 0 0 1 0 0
+d2combine 2 3 intersect 0.125
+d2combine 3 2 intersect 0.125
+d2combine 2 3 union 0.125
+d2combine 3 2 union 0.125
+d2combine 2 3 xor 0.125
+d2combine 3 2 xor 0.125
+d2combine 2 3 exclude 0.125
+d2combine 3 2 exclude 0.125
+end
+case shared-cubic-axis-early-turn-vertical-skewed-0.03125
+d2path 0 alt m 10 3 c 12 3 -4 -6 0 0 0 15 10 15 z
+d2path 1 alt m 0 0 c -3 -4.5 5.25 -0.5625 8.71875 1.6875 8.71875 -15 .015625 -15 z
+d2xf 2 0 1 0 0 1 0 0
+d2xf 3 1 1 0 0 1 0 0
+d2combine 2 3 intersect 0.03125
+d2combine 3 2 intersect 0.03125
+d2combine 2 3 union 0.03125
+d2combine 3 2 union 0.03125
+d2combine 2 3 xor 0.03125
+d2combine 3 2 xor 0.03125
+d2combine 2 3 exclude 0.03125
+d2combine 3 2 exclude 0.03125
+end
+case shared-cubic-axis-early-turn-vertical-skewed-0.125
+d2path 0 alt m 10 3 c 12 3 -4 -6 0 0 0 15 10 15 z
+d2path 1 alt m 0 0 c -3 -4.5 5.25 -0.5625 8.71875 1.6875 8.71875 -15 .015625 -15 z
+d2xf 2 0 1 0 0 1 0 0
+d2xf 3 1 1 0 0 1 0 0
+d2combine 2 3 intersect 0.125
+d2combine 3 2 intersect 0.125
+d2combine 2 3 union 0.125
+d2combine 3 2 union 0.125
+d2combine 2 3 xor 0.125
+d2combine 3 2 xor 0.125
+d2combine 2 3 exclude 0.125
+d2combine 3 2 exclude 0.125
+end
+case shared-cubic-axis-early-turn-horizontal-aligned-0.03125
+d2path 0 alt m 10 3 c 12 3 -4 -6 0 0 0 15 10 15 z
+d2path 1 alt m 0 0 c -3 -4.5 5.25 -0.5625 8.71875 1.6875 8.71875 -15 0 -15 z
+d2xf 2 0 0 -1 1 0 0 0
+d2xf 3 1 0 -1 1 0 0 0
+d2combine 2 3 intersect 0.03125
+d2combine 3 2 intersect 0.03125
+d2combine 2 3 union 0.03125
+d2combine 3 2 union 0.03125
+d2combine 2 3 xor 0.03125
+d2combine 3 2 xor 0.03125
+d2combine 2 3 exclude 0.03125
+d2combine 3 2 exclude 0.03125
+end
+case shared-cubic-axis-early-turn-horizontal-aligned-0.125
+d2path 0 alt m 10 3 c 12 3 -4 -6 0 0 0 15 10 15 z
+d2path 1 alt m 0 0 c -3 -4.5 5.25 -0.5625 8.71875 1.6875 8.71875 -15 0 -15 z
+d2xf 2 0 0 -1 1 0 0 0
+d2xf 3 1 0 -1 1 0 0 0
+d2combine 2 3 intersect 0.125
+d2combine 3 2 intersect 0.125
+d2combine 2 3 union 0.125
+d2combine 3 2 union 0.125
+d2combine 2 3 xor 0.125
+d2combine 3 2 xor 0.125
+d2combine 2 3 exclude 0.125
+d2combine 3 2 exclude 0.125
+end
+case shared-cubic-axis-early-turn-horizontal-skewed-0.03125
+d2path 0 alt m 10 3 c 12 3 -4 -6 0 0 0 15 10 15 z
+d2path 1 alt m 0 0 c -3 -4.5 5.25 -0.5625 8.71875 1.6875 8.71875 -15 .015625 -15 z
+d2xf 2 0 0 -1 1 0 0 0
+d2xf 3 1 0 -1 1 0 0 0
+d2combine 2 3 intersect 0.03125
+d2combine 3 2 intersect 0.03125
+d2combine 2 3 union 0.03125
+d2combine 3 2 union 0.03125
+d2combine 2 3 xor 0.03125
+d2combine 3 2 xor 0.03125
+d2combine 2 3 exclude 0.03125
+d2combine 3 2 exclude 0.03125
+end
+case shared-cubic-axis-early-turn-horizontal-skewed-0.125
+d2path 0 alt m 10 3 c 12 3 -4 -6 0 0 0 15 10 15 z
+d2path 1 alt m 0 0 c -3 -4.5 5.25 -0.5625 8.71875 1.6875 8.71875 -15 .015625 -15 z
+d2xf 2 0 0 -1 1 0 0 0
+d2xf 3 1 0 -1 1 0 0 0
+d2combine 2 3 intersect 0.125
+d2combine 3 2 intersect 0.125
+d2combine 2 3 union 0.125
+d2combine 3 2 union 0.125
+d2combine 2 3 xor 0.125
+d2combine 3 2 xor 0.125
+d2combine 2 3 exclude 0.125
+d2combine 3 2 exclude 0.125
+end
+case shared-cubic-axis-early-turn-translated-aligned-0.03125
+d2path 0 alt m 10 3 c 12 3 -4 -6 0 0 0 15 10 15 z
+d2path 1 alt m 0 0 c -3 -4.5 5.25 -0.5625 8.71875 1.6875 8.71875 -15 0 -15 z
+d2xf 2 0 1 0 0 1 .0625 3.125
+d2xf 3 1 1 0 0 1 .0625 3.125
+d2combine 2 3 intersect 0.03125
+d2combine 3 2 intersect 0.03125
+d2combine 2 3 union 0.03125
+d2combine 3 2 union 0.03125
+d2combine 2 3 xor 0.03125
+d2combine 3 2 xor 0.03125
+d2combine 2 3 exclude 0.03125
+d2combine 3 2 exclude 0.03125
+end
+case shared-cubic-axis-early-turn-translated-aligned-0.125
+d2path 0 alt m 10 3 c 12 3 -4 -6 0 0 0 15 10 15 z
+d2path 1 alt m 0 0 c -3 -4.5 5.25 -0.5625 8.71875 1.6875 8.71875 -15 0 -15 z
+d2xf 2 0 1 0 0 1 .0625 3.125
+d2xf 3 1 1 0 0 1 .0625 3.125
+d2combine 2 3 intersect 0.125
+d2combine 3 2 intersect 0.125
+d2combine 2 3 union 0.125
+d2combine 3 2 union 0.125
+d2combine 2 3 xor 0.125
+d2combine 3 2 xor 0.125
+d2combine 2 3 exclude 0.125
+d2combine 3 2 exclude 0.125
+end
+case shared-cubic-axis-early-turn-translated-skewed-0.03125
+d2path 0 alt m 10 3 c 12 3 -4 -6 0 0 0 15 10 15 z
+d2path 1 alt m 0 0 c -3 -4.5 5.25 -0.5625 8.71875 1.6875 8.71875 -15 .015625 -15 z
+d2xf 2 0 1 0 0 1 .0625 3.125
+d2xf 3 1 1 0 0 1 .0625 3.125
+d2combine 2 3 intersect 0.03125
+d2combine 3 2 intersect 0.03125
+d2combine 2 3 union 0.03125
+d2combine 3 2 union 0.03125
+d2combine 2 3 xor 0.03125
+d2combine 3 2 xor 0.03125
+d2combine 2 3 exclude 0.03125
+d2combine 3 2 exclude 0.03125
+end
+case shared-cubic-axis-early-turn-translated-skewed-0.125
+d2path 0 alt m 10 3 c 12 3 -4 -6 0 0 0 15 10 15 z
+d2path 1 alt m 0 0 c -3 -4.5 5.25 -0.5625 8.71875 1.6875 8.71875 -15 .015625 -15 z
+d2xf 2 0 1 0 0 1 .0625 3.125
+d2xf 3 1 1 0 0 1 .0625 3.125
+d2combine 2 3 intersect 0.125
+d2combine 3 2 intersect 0.125
+d2combine 2 3 union 0.125
+d2combine 3 2 union 0.125
+d2combine 2 3 xor 0.125
+d2combine 3 2 xor 0.125
+d2combine 2 3 exclude 0.125
+d2combine 3 2 exclude 0.125
+end
