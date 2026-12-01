@@ -1016,6 +1016,57 @@ fn binary_magnitude(exponent: i8) -> f32 {
     f32::from_bits(u32::try_from(biased).unwrap_or_default() << 23)
 }
 
+fn bitmap_weight_rounding(s: &mut String) {
+    let mut samples = |w, h, mapping, transform, operations: &[(&str, String)]| {
+        let mut pixels = String::new();
+        for y in 0..h {
+            for x in 0..w {
+                let blue = if x & 1 == 0 { "00" } else { "ff" };
+                let green = if y & 1 == 0 { "00" } else { "ff" };
+                let red = if x & y & 1 == 0 { "00" } else { "ff" };
+                write!(pixels, "{blue}{green}{red}ff");
+            }
+        }
+        for (name, op) in operations {
+            writeln!(s, "case bitmap-weight-rounding-{w}x{h}-{mapping}-{name}
+d2target 8 7
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 {w} {h} {pixels}
+d2xform {transform}
+{op}
+d2read
+end");
+        }
+    };
+    for (mapping, transform) in [
+        ("shear", "0.625 0.125 0 0.75 2 0"),
+        ("reflected", "-0.9 0.15 -0.15 -0.9 8 8"),
+    ] {
+        for (w, h) in [(2, 2), (2, 3), (3, 2), (3, 3), (4, 4), (4, 5), (5, 4), (8, 8)] {
+            let sx = fmt(6.0 / f64::from(w));
+            let sy = fmt(5.25 / f64::from(h));
+            samples(w, h, mapping, transform, &[
+                ("draw", "d2drawbmp 0 0.25 0.375 6.25 5.625 1 linear".into()),
+                ("brush", format!("d2bbrush 0 0.25 0.375 6.25 5.625 clamp clamp linear {sx} 0 0 {sy} 0.25 0.375")),
+            ]);
+        }
+    }
+    for (w, h, transform, right, bottom) in [
+        (1, 4, "0.75 0.25 -0.25 1.25 1 -1", "0.875", "3.875"),
+        (4, 4, "0.625 0.125 0 0.75 2 0", "3.875", "3.875"),
+    ] {
+        samples(w, h, "inverse", transform, &[
+            ("cut", format!("d2drawbmp 0 0.25 0.375 6.25 5.625 1 linear 0.125 0.125 {right} {bottom}")),
+        ]);
+    }
+    for (x, y) in [("wrap", "mirror"), ("mirror", "wrap")] {
+        samples(4, 2, x, "0.625 0.125 0 0.75 2 0", &[
+            ("repeat", format!("d2bbrush 0 0.25 0.375 6.25 5.625 {x} {y} linear 0.5 0 0 0.5 0.25 0.375")),
+        ]);
+    }
+}
+
 /// Focused native measurements for render-target and geometry boundary contracts.
 pub fn d2dlimits() -> String {
     let mut s = String::from("# kikizake suite d2dlimits: Direct2D render-target boundary cases.\n");
@@ -1113,6 +1164,7 @@ end");
             }
         }
     }
+    bitmap_weight_rounding(&mut s);
     let arch = "m 1 6 c 2 0 6 0 7 6 7 7 1 7 z";
     let hollow_arch = "h 1 6 c 2 0 6 0 7 6 7 7 1 7 z";
     let mixed = "m 1 6 c 2 0 6 0 7 6 7 7 1 7 z h 0 1 c 2 2 4 3 8 1 8 7 0 7 z m 2 6 6 6 6 7 z";
