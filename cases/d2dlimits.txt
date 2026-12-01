@@ -9213,6 +9213,1896 @@ d2xform 1 0 0 1 0 0
 d2fill 0 0 1 1 0 255 0 255
 d2read
 end
+case target-rect-aa-identity--3-fill
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2fill 3.5595703125 3.5654296875 5.8095703125 4.6904296875 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-identity--3-fill-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2rect 0 3.5595703125 3.5654296875 5.8095703125 4.6904296875
+d2fillg 0 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-identity--3-wide-stroke
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2drawrect 3.8095703125 3.8154296875 5.5595703125 4.0654296875 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-identity--3-wide-stroke-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2rect 0 3.8095703125 3.8154296875 5.5595703125 4.0654296875
+d2drawg 0 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-identity--2-fill
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2fill 3.560546875 3.564453125 5.810546875 4.689453125 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-identity--2-fill-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2rect 0 3.560546875 3.564453125 5.810546875 4.689453125
+d2fillg 0 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-identity--2-wide-stroke
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2drawrect 3.810546875 3.814453125 5.560546875 4.064453125 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-identity--2-wide-stroke-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2rect 0 3.810546875 3.814453125 5.560546875 4.064453125
+d2drawg 0 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-identity--1-fill
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2fill 3.5615234375 3.5634765625 5.8115234375 4.6884765625 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-identity--1-fill-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2rect 0 3.5615234375 3.5634765625 5.8115234375 4.6884765625
+d2fillg 0 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-identity--1-wide-stroke
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2drawrect 3.8115234375 3.8134765625 5.5615234375 4.0634765625 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-identity--1-wide-stroke-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2rect 0 3.8115234375 3.8134765625 5.5615234375 4.0634765625
+d2drawg 0 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-identity-0-fill
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2fill 3.5625 3.5625 5.8125 4.6875 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-identity-0-fill-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2rect 0 3.5625 3.5625 5.8125 4.6875
+d2fillg 0 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-identity-0-wide-stroke
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2drawrect 3.8125 3.8125 5.5625 4.0625 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-identity-0-wide-stroke-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2rect 0 3.8125 3.8125 5.5625 4.0625
+d2drawg 0 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-identity-1-fill
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2fill 3.5634765625 3.5615234375 5.8134765625 4.6865234375 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-identity-1-fill-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2rect 0 3.5634765625 3.5615234375 5.8134765625 4.6865234375
+d2fillg 0 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-identity-1-wide-stroke
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2drawrect 3.8134765625 3.8115234375 5.5634765625 4.0615234375 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-identity-1-wide-stroke-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2rect 0 3.8134765625 3.8115234375 5.5634765625 4.0615234375
+d2drawg 0 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-identity-2-fill
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2fill 3.564453125 3.560546875 5.814453125 4.685546875 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-identity-2-fill-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2rect 0 3.564453125 3.560546875 5.814453125 4.685546875
+d2fillg 0 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-identity-2-wide-stroke
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2drawrect 3.814453125 3.810546875 5.564453125 4.060546875 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-identity-2-wide-stroke-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2rect 0 3.814453125 3.810546875 5.564453125 4.060546875
+d2drawg 0 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-identity-3-fill
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2fill 3.5654296875 3.5595703125 5.8154296875 4.6845703125 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-identity-3-fill-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2rect 0 3.5654296875 3.5595703125 5.8154296875 4.6845703125
+d2fillg 0 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-identity-3-wide-stroke
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2drawrect 3.8154296875 3.8095703125 5.5654296875 4.0595703125 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-identity-3-wide-stroke-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2rect 0 3.8154296875 3.8095703125 5.5654296875 4.0595703125
+d2drawg 0 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-turn--3-fill
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform 0 1 -1 0 8 0
+d2fill 3.5595703125 4.4345703125 5.8095703125 5.5595703125 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-turn--3-fill-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform 0 1 -1 0 8 0
+d2rect 0 3.5595703125 4.4345703125 5.8095703125 5.5595703125
+d2fillg 0 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-turn--3-wide-stroke
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform 0 1 -1 0 8 0
+d2drawrect 3.8095703125 4.6845703125 5.5595703125 4.9345703125 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-turn--3-wide-stroke-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform 0 1 -1 0 8 0
+d2rect 0 3.8095703125 4.6845703125 5.5595703125 4.9345703125
+d2drawg 0 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-turn--2-fill
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform 0 1 -1 0 8 0
+d2fill 3.560546875 4.435546875 5.810546875 5.560546875 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-turn--2-fill-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform 0 1 -1 0 8 0
+d2rect 0 3.560546875 4.435546875 5.810546875 5.560546875
+d2fillg 0 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-turn--2-wide-stroke
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform 0 1 -1 0 8 0
+d2drawrect 3.810546875 4.685546875 5.560546875 4.935546875 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-turn--2-wide-stroke-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform 0 1 -1 0 8 0
+d2rect 0 3.810546875 4.685546875 5.560546875 4.935546875
+d2drawg 0 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-turn--1-fill
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform 0 1 -1 0 8 0
+d2fill 3.5615234375 4.4365234375 5.8115234375 5.5615234375 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-turn--1-fill-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform 0 1 -1 0 8 0
+d2rect 0 3.5615234375 4.4365234375 5.8115234375 5.5615234375
+d2fillg 0 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-turn--1-wide-stroke
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform 0 1 -1 0 8 0
+d2drawrect 3.8115234375 4.6865234375 5.5615234375 4.9365234375 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-turn--1-wide-stroke-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform 0 1 -1 0 8 0
+d2rect 0 3.8115234375 4.6865234375 5.5615234375 4.9365234375
+d2drawg 0 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-turn-0-fill
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform 0 1 -1 0 8 0
+d2fill 3.5625 4.4375 5.8125 5.5625 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-turn-0-fill-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform 0 1 -1 0 8 0
+d2rect 0 3.5625 4.4375 5.8125 5.5625
+d2fillg 0 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-turn-0-wide-stroke
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform 0 1 -1 0 8 0
+d2drawrect 3.8125 4.6875 5.5625 4.9375 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-turn-0-wide-stroke-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform 0 1 -1 0 8 0
+d2rect 0 3.8125 4.6875 5.5625 4.9375
+d2drawg 0 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-turn-1-fill
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform 0 1 -1 0 8 0
+d2fill 3.5634765625 4.4384765625 5.8134765625 5.5634765625 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-turn-1-fill-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform 0 1 -1 0 8 0
+d2rect 0 3.5634765625 4.4384765625 5.8134765625 5.5634765625
+d2fillg 0 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-turn-1-wide-stroke
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform 0 1 -1 0 8 0
+d2drawrect 3.8134765625 4.6884765625 5.5634765625 4.9384765625 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-turn-1-wide-stroke-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform 0 1 -1 0 8 0
+d2rect 0 3.8134765625 4.6884765625 5.5634765625 4.9384765625
+d2drawg 0 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-turn-2-fill
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform 0 1 -1 0 8 0
+d2fill 3.564453125 4.439453125 5.814453125 5.564453125 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-turn-2-fill-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform 0 1 -1 0 8 0
+d2rect 0 3.564453125 4.439453125 5.814453125 5.564453125
+d2fillg 0 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-turn-2-wide-stroke
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform 0 1 -1 0 8 0
+d2drawrect 3.814453125 4.689453125 5.564453125 4.939453125 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-turn-2-wide-stroke-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform 0 1 -1 0 8 0
+d2rect 0 3.814453125 4.689453125 5.564453125 4.939453125
+d2drawg 0 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-turn-3-fill
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform 0 1 -1 0 8 0
+d2fill 3.5654296875 4.4404296875 5.8154296875 5.5654296875 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-turn-3-fill-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform 0 1 -1 0 8 0
+d2rect 0 3.5654296875 4.4404296875 5.8154296875 5.5654296875
+d2fillg 0 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-turn-3-wide-stroke
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform 0 1 -1 0 8 0
+d2drawrect 3.8154296875 4.6904296875 5.5654296875 4.9404296875 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-turn-3-wide-stroke-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform 0 1 -1 0 8 0
+d2rect 0 3.8154296875 4.6904296875 5.5654296875 4.9404296875
+d2drawg 0 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-reflect--3-fill
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform -1 0 0 -1 8 8
+d2fill 4.4404296875 4.4345703125 6.6904296875 5.5595703125 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-reflect--3-fill-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform -1 0 0 -1 8 8
+d2rect 0 4.4404296875 4.4345703125 6.6904296875 5.5595703125
+d2fillg 0 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-reflect--3-wide-stroke
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform -1 0 0 -1 8 8
+d2drawrect 4.6904296875 4.6845703125 6.4404296875 4.9345703125 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-reflect--3-wide-stroke-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform -1 0 0 -1 8 8
+d2rect 0 4.6904296875 4.6845703125 6.4404296875 4.9345703125
+d2drawg 0 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-reflect--2-fill
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform -1 0 0 -1 8 8
+d2fill 4.439453125 4.435546875 6.689453125 5.560546875 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-reflect--2-fill-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform -1 0 0 -1 8 8
+d2rect 0 4.439453125 4.435546875 6.689453125 5.560546875
+d2fillg 0 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-reflect--2-wide-stroke
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform -1 0 0 -1 8 8
+d2drawrect 4.689453125 4.685546875 6.439453125 4.935546875 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-reflect--2-wide-stroke-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform -1 0 0 -1 8 8
+d2rect 0 4.689453125 4.685546875 6.439453125 4.935546875
+d2drawg 0 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-reflect--1-fill
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform -1 0 0 -1 8 8
+d2fill 4.4384765625 4.4365234375 6.6884765625 5.5615234375 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-reflect--1-fill-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform -1 0 0 -1 8 8
+d2rect 0 4.4384765625 4.4365234375 6.6884765625 5.5615234375
+d2fillg 0 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-reflect--1-wide-stroke
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform -1 0 0 -1 8 8
+d2drawrect 4.6884765625 4.6865234375 6.4384765625 4.9365234375 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-reflect--1-wide-stroke-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform -1 0 0 -1 8 8
+d2rect 0 4.6884765625 4.6865234375 6.4384765625 4.9365234375
+d2drawg 0 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-reflect-0-fill
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform -1 0 0 -1 8 8
+d2fill 4.4375 4.4375 6.6875 5.5625 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-reflect-0-fill-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform -1 0 0 -1 8 8
+d2rect 0 4.4375 4.4375 6.6875 5.5625
+d2fillg 0 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-reflect-0-wide-stroke
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform -1 0 0 -1 8 8
+d2drawrect 4.6875 4.6875 6.4375 4.9375 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-reflect-0-wide-stroke-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform -1 0 0 -1 8 8
+d2rect 0 4.6875 4.6875 6.4375 4.9375
+d2drawg 0 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-reflect-1-fill
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform -1 0 0 -1 8 8
+d2fill 4.4365234375 4.4384765625 6.6865234375 5.5634765625 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-reflect-1-fill-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform -1 0 0 -1 8 8
+d2rect 0 4.4365234375 4.4384765625 6.6865234375 5.5634765625
+d2fillg 0 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-reflect-1-wide-stroke
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform -1 0 0 -1 8 8
+d2drawrect 4.6865234375 4.6884765625 6.4365234375 4.9384765625 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-reflect-1-wide-stroke-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform -1 0 0 -1 8 8
+d2rect 0 4.6865234375 4.6884765625 6.4365234375 4.9384765625
+d2drawg 0 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-reflect-2-fill
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform -1 0 0 -1 8 8
+d2fill 4.435546875 4.439453125 6.685546875 5.564453125 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-reflect-2-fill-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform -1 0 0 -1 8 8
+d2rect 0 4.435546875 4.439453125 6.685546875 5.564453125
+d2fillg 0 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-reflect-2-wide-stroke
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform -1 0 0 -1 8 8
+d2drawrect 4.685546875 4.689453125 6.435546875 4.939453125 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-reflect-2-wide-stroke-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform -1 0 0 -1 8 8
+d2rect 0 4.685546875 4.689453125 6.435546875 4.939453125
+d2drawg 0 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-reflect-3-fill
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform -1 0 0 -1 8 8
+d2fill 4.4345703125 4.4404296875 6.6845703125 5.5654296875 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-reflect-3-fill-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform -1 0 0 -1 8 8
+d2rect 0 4.4345703125 4.4404296875 6.6845703125 5.5654296875
+d2fillg 0 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-reflect-3-wide-stroke
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform -1 0 0 -1 8 8
+d2drawrect 4.6845703125 4.6904296875 6.4345703125 4.9404296875 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-reflect-3-wide-stroke-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform -1 0 0 -1 8 8
+d2rect 0 4.6845703125 4.6904296875 6.4345703125 4.9404296875
+d2drawg 0 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-shift--3-fill
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform 1 0 0 1 2.25 1.125
+d2fill 1.3095703125 2.4404296875 3.5595703125 3.5654296875 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-shift--3-fill-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform 1 0 0 1 2.25 1.125
+d2rect 0 1.3095703125 2.4404296875 3.5595703125 3.5654296875
+d2fillg 0 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-shift--3-wide-stroke
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform 1 0 0 1 2.25 1.125
+d2drawrect 1.5595703125 2.6904296875 3.3095703125 2.9404296875 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-shift--3-wide-stroke-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform 1 0 0 1 2.25 1.125
+d2rect 0 1.5595703125 2.6904296875 3.3095703125 2.9404296875
+d2drawg 0 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-shift--2-fill
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform 1 0 0 1 2.25 1.125
+d2fill 1.310546875 2.439453125 3.560546875 3.564453125 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-shift--2-fill-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform 1 0 0 1 2.25 1.125
+d2rect 0 1.310546875 2.439453125 3.560546875 3.564453125
+d2fillg 0 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-shift--2-wide-stroke
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform 1 0 0 1 2.25 1.125
+d2drawrect 1.560546875 2.689453125 3.310546875 2.939453125 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-shift--2-wide-stroke-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform 1 0 0 1 2.25 1.125
+d2rect 0 1.560546875 2.689453125 3.310546875 2.939453125
+d2drawg 0 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-shift--1-fill
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform 1 0 0 1 2.25 1.125
+d2fill 1.3115234375 2.4384765625 3.5615234375 3.5634765625 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-shift--1-fill-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform 1 0 0 1 2.25 1.125
+d2rect 0 1.3115234375 2.4384765625 3.5615234375 3.5634765625
+d2fillg 0 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-shift--1-wide-stroke
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform 1 0 0 1 2.25 1.125
+d2drawrect 1.5615234375 2.6884765625 3.3115234375 2.9384765625 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-shift--1-wide-stroke-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform 1 0 0 1 2.25 1.125
+d2rect 0 1.5615234375 2.6884765625 3.3115234375 2.9384765625
+d2drawg 0 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-shift-0-fill
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform 1 0 0 1 2.25 1.125
+d2fill 1.3125 2.4375 3.5625 3.5625 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-shift-0-fill-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform 1 0 0 1 2.25 1.125
+d2rect 0 1.3125 2.4375 3.5625 3.5625
+d2fillg 0 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-shift-0-wide-stroke
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform 1 0 0 1 2.25 1.125
+d2drawrect 1.5625 2.6875 3.3125 2.9375 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-shift-0-wide-stroke-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform 1 0 0 1 2.25 1.125
+d2rect 0 1.5625 2.6875 3.3125 2.9375
+d2drawg 0 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-shift-1-fill
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform 1 0 0 1 2.25 1.125
+d2fill 1.3134765625 2.4365234375 3.5634765625 3.5615234375 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-shift-1-fill-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform 1 0 0 1 2.25 1.125
+d2rect 0 1.3134765625 2.4365234375 3.5634765625 3.5615234375
+d2fillg 0 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-shift-1-wide-stroke
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform 1 0 0 1 2.25 1.125
+d2drawrect 1.5634765625 2.6865234375 3.3134765625 2.9365234375 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-shift-1-wide-stroke-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform 1 0 0 1 2.25 1.125
+d2rect 0 1.5634765625 2.6865234375 3.3134765625 2.9365234375
+d2drawg 0 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-shift-2-fill
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform 1 0 0 1 2.25 1.125
+d2fill 1.314453125 2.435546875 3.564453125 3.560546875 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-shift-2-fill-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform 1 0 0 1 2.25 1.125
+d2rect 0 1.314453125 2.435546875 3.564453125 3.560546875
+d2fillg 0 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-shift-2-wide-stroke
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform 1 0 0 1 2.25 1.125
+d2drawrect 1.564453125 2.685546875 3.314453125 2.935546875 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-shift-2-wide-stroke-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform 1 0 0 1 2.25 1.125
+d2rect 0 1.564453125 2.685546875 3.314453125 2.935546875
+d2drawg 0 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-shift-3-fill
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform 1 0 0 1 2.25 1.125
+d2fill 1.3154296875 2.4345703125 3.5654296875 3.5595703125 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-shift-3-fill-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform 1 0 0 1 2.25 1.125
+d2rect 0 1.3154296875 2.4345703125 3.5654296875 3.5595703125
+d2fillg 0 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-shift-3-wide-stroke
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform 1 0 0 1 2.25 1.125
+d2drawrect 1.5654296875 2.6845703125 3.3154296875 2.9345703125 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-shift-3-wide-stroke-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2xform 1 0 0 1 2.25 1.125
+d2rect 0 1.5654296875 2.6845703125 3.3154296875 2.9345703125
+d2drawg 0 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-dpi--3-fill
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2dpi 192 48
+d2xform 0.25 0 0 4 1 1
+d2fill 3.119140625 1.53271484375 5.369140625 2.65771484375 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-dpi--3-fill-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2dpi 192 48
+d2xform 0.25 0 0 4 1 1
+d2rect 0 3.119140625 1.53271484375 5.369140625 2.65771484375
+d2fillg 0 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-dpi--3-wide-stroke
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2dpi 192 48
+d2xform 0.25 0 0 4 1 1
+d2drawrect 3.369140625 1.78271484375 5.119140625 2.03271484375 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-dpi--3-wide-stroke-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2dpi 192 48
+d2xform 0.25 0 0 4 1 1
+d2rect 0 3.369140625 1.78271484375 5.119140625 2.03271484375
+d2drawg 0 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-dpi--2-fill
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2dpi 192 48
+d2xform 0.25 0 0 4 1 1
+d2fill 3.12109375 1.5322265625 5.37109375 2.6572265625 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-dpi--2-fill-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2dpi 192 48
+d2xform 0.25 0 0 4 1 1
+d2rect 0 3.12109375 1.5322265625 5.37109375 2.6572265625
+d2fillg 0 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-dpi--2-wide-stroke
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2dpi 192 48
+d2xform 0.25 0 0 4 1 1
+d2drawrect 3.37109375 1.7822265625 5.12109375 2.0322265625 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-dpi--2-wide-stroke-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2dpi 192 48
+d2xform 0.25 0 0 4 1 1
+d2rect 0 3.37109375 1.7822265625 5.12109375 2.0322265625
+d2drawg 0 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-dpi--1-fill
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2dpi 192 48
+d2xform 0.25 0 0 4 1 1
+d2fill 3.123046875 1.53173828125 5.373046875 2.65673828125 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-dpi--1-fill-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2dpi 192 48
+d2xform 0.25 0 0 4 1 1
+d2rect 0 3.123046875 1.53173828125 5.373046875 2.65673828125
+d2fillg 0 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-dpi--1-wide-stroke
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2dpi 192 48
+d2xform 0.25 0 0 4 1 1
+d2drawrect 3.373046875 1.78173828125 5.123046875 2.03173828125 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-dpi--1-wide-stroke-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2dpi 192 48
+d2xform 0.25 0 0 4 1 1
+d2rect 0 3.373046875 1.78173828125 5.123046875 2.03173828125
+d2drawg 0 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-dpi-0-fill
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2dpi 192 48
+d2xform 0.25 0 0 4 1 1
+d2fill 3.125 1.53125 5.375 2.65625 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-dpi-0-fill-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2dpi 192 48
+d2xform 0.25 0 0 4 1 1
+d2rect 0 3.125 1.53125 5.375 2.65625
+d2fillg 0 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-dpi-0-wide-stroke
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2dpi 192 48
+d2xform 0.25 0 0 4 1 1
+d2drawrect 3.375 1.78125 5.125 2.03125 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-dpi-0-wide-stroke-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2dpi 192 48
+d2xform 0.25 0 0 4 1 1
+d2rect 0 3.375 1.78125 5.125 2.03125
+d2drawg 0 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-dpi-1-fill
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2dpi 192 48
+d2xform 0.25 0 0 4 1 1
+d2fill 3.126953125 1.53076171875 5.376953125 2.65576171875 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-dpi-1-fill-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2dpi 192 48
+d2xform 0.25 0 0 4 1 1
+d2rect 0 3.126953125 1.53076171875 5.376953125 2.65576171875
+d2fillg 0 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-dpi-1-wide-stroke
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2dpi 192 48
+d2xform 0.25 0 0 4 1 1
+d2drawrect 3.376953125 1.78076171875 5.126953125 2.03076171875 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-dpi-1-wide-stroke-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2dpi 192 48
+d2xform 0.25 0 0 4 1 1
+d2rect 0 3.376953125 1.78076171875 5.126953125 2.03076171875
+d2drawg 0 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-dpi-2-fill
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2dpi 192 48
+d2xform 0.25 0 0 4 1 1
+d2fill 3.12890625 1.5302734375 5.37890625 2.6552734375 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-dpi-2-fill-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2dpi 192 48
+d2xform 0.25 0 0 4 1 1
+d2rect 0 3.12890625 1.5302734375 5.37890625 2.6552734375
+d2fillg 0 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-dpi-2-wide-stroke
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2dpi 192 48
+d2xform 0.25 0 0 4 1 1
+d2drawrect 3.37890625 1.7802734375 5.12890625 2.0302734375 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-dpi-2-wide-stroke-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2dpi 192 48
+d2xform 0.25 0 0 4 1 1
+d2rect 0 3.37890625 1.7802734375 5.12890625 2.0302734375
+d2drawg 0 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-dpi-3-fill
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2dpi 192 48
+d2xform 0.25 0 0 4 1 1
+d2fill 3.130859375 1.52978515625 5.380859375 2.65478515625 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-dpi-3-fill-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2dpi 192 48
+d2xform 0.25 0 0 4 1 1
+d2rect 0 3.130859375 1.52978515625 5.380859375 2.65478515625
+d2fillg 0 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-dpi-3-wide-stroke
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2dpi 192 48
+d2xform 0.25 0 0 4 1 1
+d2drawrect 3.380859375 1.77978515625 5.130859375 2.02978515625 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
+case target-rect-aa-dpi-3-wide-stroke-geometry
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2tags 137 243
+d2dpi 192 48
+d2xform 0.25 0 0 4 1 1
+d2rect 0 3.380859375 1.77978515625 5.130859375 2.02978515625
+d2drawg 0 0.5 255 100 0 150
+d2flush
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 0 255 0 255
+d2read
+end
 case cubic-path-arch-local
 d2path 0 alt m 1 6 c 2 0 6 0 7 6 7 7 1 7 z
 d2count 0

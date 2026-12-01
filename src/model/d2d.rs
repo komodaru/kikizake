@@ -3715,7 +3715,7 @@ impl D2d {
                         // The aliased axis-aligned stroke snaps device edges to 1/256
                         // pixel before testing pixel centers (D2D.STROKE.LINE).
                         let polygon = device.into_iter()
-                            .map(|(x, y)| (snap_aliased_axis_edge(f64::from(x)), snap_aliased_axis_edge(f64::from(y))))
+                            .map(|(x, y)| (snap_axis_edge(Frame::Aliased, f64::from(x)), snap_axis_edge(Frame::Aliased, f64::from(y))))
                             .collect();
                         let before = tg.px.clone();
                         fill_fixed(tg, true, &[polygon], Frame::Aliased, false, &Paint::Solid(premultiply(c)), Blend::Shader);
@@ -3990,9 +3990,14 @@ fn draw_rect_stroke(tg: &mut Target, rect: [f32; 4], width: f32, color: [i64; 4]
     let figs = rect_stroke(rect, width);
     let paint = Paint::Solid(premultiply(color));
     let before = tg.px.clone();
-    if !(tg.st.aa == Antialias::Aliased
-        && fill_aliased_rectangles(tg, &figs, wind, &paint, false))
-    {
+    let frame = match tg.st.aa {
+        Antialias::Aliased => Frame::Aliased,
+        Antialias::PerPrimitive => Frame::Antialiased,
+    };
+    // With coverage enabled, the one-rectangle stroke uses the solid rectangle path.
+    let handled = (frame == Frame::Aliased || figs.len() == 1)
+        && fill_device_rectangles(tg, &figs, wind, &paint, false, frame);
+    if !handled {
         fill(tg, &Geom::Path { wind, figs }, &paint)?;
     }
     tg.keep_clipped(&before);
@@ -4003,11 +4008,11 @@ fn axis_preserving(&[xx, xy, yx, yy, _, _]: &M) -> bool {
     (xy == 0.0 && yx == 0.0) || (xx == 0.0 && yy == 0.0)
 }
 
-fn snap_aliased_axis_edge(value: f64) -> i64 {
-    Frame::Aliased.snap((value * 256.0).round_ties_even() / 256.0)
+fn snap_axis_edge(frame: Frame, value: f64) -> i64 {
+    frame.snap((value * 256.0).round_ties_even() / 256.0)
 }
 
-fn fill_aliased_rectangles(tg: &mut Target, figs: &[Figure], wind: bool, paint: &Paint, axis: bool) -> bool {
+fn fill_device_rectangles(tg: &mut Target, figs: &[Figure], wind: bool, paint: &Paint, axis: bool, frame: Frame) -> bool {
     let world = tg.device_matrix();
     if !axis_preserving(&world) {
         return false;
@@ -4018,9 +4023,9 @@ fn fill_aliased_rectangles(tg: &mut Target, figs: &[Figure], wind: bool, paint: 
         return false;
     }
     let fixed: Vec<_> = device.into_iter().map(|p| {
-        p.into_iter().map(|(x, y)| (snap_aliased_axis_edge(x), snap_aliased_axis_edge(y))).collect()
+        p.into_iter().map(|(x, y)| (snap_axis_edge(frame, x), snap_axis_edge(frame, y))).collect()
     }).collect();
-    fill_fixed(tg, wind, &fixed, Frame::Aliased, axis, paint, Blend::Shader);
+    fill_fixed(tg, wind, &fixed, frame, axis, paint, Blend::Shader);
     true
 }
 
@@ -4051,9 +4056,9 @@ fn fill_with(tg: &mut Target, g: &Geom, paint: &Paint, blend: Blend) -> Res<()> 
         Antialias::Aliased => Frame::Aliased,
         Antialias::PerPrimitive => Frame::Antialiased,
     };
-    if frame == Frame::Aliased && matches!(paint, Paint::Solid(_))
+    if frame != Frame::AliasedWarp && matches!(paint, Paint::Solid(_))
         && let Geom::Rect(rect) = g
-        && fill_aliased_rectangles(tg, &[rect_figure(rect)], false, paint, true)
+        && fill_device_rectangles(tg, &[rect_figure(rect)], false, paint, true, frame)
     {
         return Ok(());
     }
