@@ -4012,18 +4012,38 @@ fn snap_axis_edge(frame: Frame, value: f64) -> i64 {
     frame.snap((value * 256.0).round_ties_even() / 256.0)
 }
 
+fn device_rectangles(figs: &[Figure], world: &M) -> Vec<Vec<P>> {
+    figs.iter().filter(|fig| !fig.hollow).map(|fig| {
+        fig.pts.iter().map(|&(x, y)| apply(world, x, y)).collect()
+    }).collect()
+}
+
 fn fill_device_rectangles(tg: &mut Target, figs: &[Figure], wind: bool, paint: &Paint, axis: bool, frame: Frame) -> bool {
     let world = tg.device_matrix();
     if !axis_preserving(&world) {
         return false;
     }
-    let device = polys(figs, &world);
-    let limit = f64::from(FIXED_SCAN_LIMIT);
-    if !device.iter().flatten().all(|(x, y)| x.abs() <= limit && y.abs() <= limit) {
+    let device = device_rectangles(figs, &world);
+    if !device.iter().flatten().all(|(x, y)| x.is_finite() && y.is_finite()) {
         return false;
     }
-    let fixed: Vec<_> = device.into_iter().map(|p| {
-        p.into_iter().map(|(x, y)| (snap_axis_edge(frame, x), snap_axis_edge(frame, y))).collect()
+    let last = RECTANGLE_DIAGONAL_GUARD - 1.0;
+    if device.iter().flatten().any(|(x, y)| x.abs() > last || y.abs() > last) {
+        let clipped: Option<Vec<_>> = device.iter().map(|tile| {
+            let &[a, b, c, d] = tile.as_slice() else { return None };
+            clip_finite_quadrilateral([a, b, c, d], last)
+        }).collect();
+        let Some(clipped) = clipped else { return false };
+        // Keep the half-pixel shift in f32 in the aliased strip path.
+        let frame = if frame == Frame::Aliased { Frame::AliasedWarp } else { frame };
+        let fixed: Vec<_> = clipped.into_iter().map(|poly| {
+            poly.into_iter().map(|(x, y)| (frame.snap(x), frame.snap(y))).collect()
+        }).collect();
+        fill_fixed(tg, wind, &fixed, frame, axis, paint, Blend::Shader);
+        return true;
+    }
+    let fixed: Vec<_> = device.into_iter().map(|poly| {
+        poly.into_iter().map(|(x, y)| (snap_axis_edge(frame, f64::from(x)), snap_axis_edge(frame, f64::from(y)))).collect()
     }).collect();
     fill_fixed(tg, wind, &fixed, frame, axis, paint, Blend::Shader);
     true
@@ -4031,7 +4051,8 @@ fn fill_device_rectangles(tg: &mut Target, figs: &[Figure], wind: bool, paint: &
 
 fn fill_transformed_stroke_tiles(tg: &mut Target, figs: &[Figure], paint: &Paint, frame: Frame) -> Res<bool> {
     let world = tg.device_matrix();
-    if axis_preserving(&world) {
+    let axis = axis_preserving(&world);
+    if axis && frame != Frame::Antialiased {
         return Ok(false);
     }
     let [xx, xy, yx, yy, _, _] = world;
@@ -4039,9 +4060,7 @@ fn fill_transformed_stroke_tiles(tg: &mut Target, figs: &[Figure], paint: &Paint
     if frame == Frame::Aliased && !determinant.is_finite() {
         return Ok(false);
     }
-    let device: Vec<Vec<P>> = figs.iter().map(|fig| {
-        fig.pts.iter().map(|&(x, y)| apply(&world, x, y)).collect()
-    }).collect();
+    let device = device_rectangles(figs, &world);
     if !device.iter().flatten().all(|(x, y)| x.is_finite() && y.is_finite()) {
         return Ok(false);
     }
@@ -4049,6 +4068,9 @@ fn fill_transformed_stroke_tiles(tg: &mut Target, figs: &[Figure], paint: &Paint
     if device.iter().flatten().any(|(x, y)| x.abs() > last || y.abs() > last) {
         fill_wide_stroke_tiles(tg, &device, last, paint, frame);
         return Ok(true);
+    }
+    if axis {
+        return Ok(false);
     }
     if frame == Frame::Antialiased {
         let polygons: Vec<_> = device.iter().map(|tile| {

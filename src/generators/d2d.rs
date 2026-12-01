@@ -1351,6 +1351,38 @@ end");
             }
         }
     }
+    for (name, aa, matrix, bounds, width) in [
+        ("fill-at-limit", "aliased", [1.0, 0.0, 0.0, 1.0, 0.0, 2.0], "0 0.5009765625 524287 2.7509765625", None),
+        ("fill-past-limit", "aliased", [1.0, 0.0, 0.0, 1.0, 0.0, 2.0], "0 0.5009765625 524287.0625 2.7509765625", None),
+        ("fill-reflected-span", "aliased", [-1.5, 0.0, 0.0, 1.0, 0.0, 2.0], "-349524.7083333333 0.5 349524.7083333333 2.75", None),
+        ("fill-aa-at-limit", "per", [1.0, 0.0, 0.0, 1.0, 0.0, 2.0], "0 0.5634765625 524287 2.8134765625", None),
+        ("fill-aa-past-limit", "per", [1.0, 0.0, 0.0, 1.0, 0.0, 2.0], "0 0.5634765625 524287.0625 2.8134765625", None),
+        ("fill-aa-turned-span", "per", [0.0, 1.0, -1.0, 0.0, 2.0, 0.0], "-524287.0625 0.5625 524287.0625 2.8125", None),
+        ("stroke-cap", "aliased", [1.0, 0.0, 0.0, 1.0, 0.0, 2.0], "0 0.5 1048576 2.75", Some("0.5")),
+        ("stroke-thick-reflected", "aliased", [-0.25, 0.0, 0.0, 1.0, 6.5029296875, 5.5009765625], "0 0 1.5 1048576", Some("4")),
+        ("stroke-turned-span", "aliased", [0.0, 1.5, -0.25, 0.0, 7.5029296875, 2.501953125], "0 -16777216 3.5 16777216", Some("1")),
+        ("stroke-aa-cap", "per", [1.0, 0.0, 0.0, 1.0, 0.0, 2.0], "0 0.5625 1048576 2.8125", Some("0.5")),
+        ("stroke-aa-span", "per", [1.0, 0.0, 0.0, 1.0, 2.0, 0.0], "0.5625 -524288 2.8125 524288", Some("0.5")),
+        ("stroke-aa-thick", "per", [0.25, 0.0, 0.0, -0.75, 4.501953125, 2.4990234375], "0 -8388608 0.25 8388608", Some("1")),
+    ] {
+        let [a, b, c, d, x, y] = matrix;
+        let world = format!("d2xform {a} {b} {c} {d} {x} {y}\n");
+        let dpi = format!("d2dpi 192 48\nd2xform {} {} {} {} {} {}\n", a * 0.5, b * 2.0, c * 0.5, d * 2.0, x * 0.5, y * 2.0);
+        let clip = format!("d2clip 1 1 9 8 aliased\n{world}");
+        let layer = format!("d2layer 1 1 9 8 0.625\n{world}");
+        for (state_name, state, restore) in [
+            ("direct", &world, ""), ("dpi", &dpi, ""),
+            ("clip", &clip, "d2unclip\n"), ("layer", &layer, "d2poplayer\n"),
+        ] {
+            let commands = match width {
+                Some(width) => [format!("d2drawrect {bounds} {width} {color}"), format!("d2rect 0 {bounds}\nd2drawg 0 {width} {color}")],
+                None => [format!("d2fill {bounds} {color}"), format!("d2rect 0 {bounds}\nd2fillg 0 {color}")],
+            };
+            for (api, draw) in ["rectangle", "geometry"].into_iter().zip(commands) {
+                emit(s, &format!("axis-wide-{name}-{state_name}-{api}"), aa, &format!("{state}{draw}\n{restore}"));
+            }
+        }
+    }
 }
 
 fn oblique_rectangle_strokes(s: &mut String) {
