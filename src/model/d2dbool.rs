@@ -1257,7 +1257,9 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
     let bezier_paths = gs.iter().all(|geom| geom.is_bezier_path());
     let centered_ellipse = workspace.centered && is_mixed_ellipse_input(gs, op);
     let centered_pair = centered_ellipse && gs.len() == 2;
-    let original_points = original_crossings || centered_ellipse && !split_ellipse;
+    let centered_path = bezier_paths && mixed_projection.iter().all(|mixed| *mixed);
+    let duplicate_path = centered_path && matches!(gs, [first, second] if first == second);
+    let original_points = original_crossings || (centered_ellipse || centered_path) && !split_ellipse;
     let tol = workspace.scale() * f64::from(tol).max(ext * 3e-12);
     let ws = |p| workspace.snap(p);
     let mut curves: Vec<[[f64; 2]; 4]> = Vec::new();
@@ -1412,7 +1414,7 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                 (point, point)
             } else {
                 let crossings = inner.get(&x).ok_or_else(bad)?;
-                let j = if split_ellipse || centered_pair {
+                let j = if split_ellipse || centered_pair || duplicate_path {
                     // Combine duplicates each span. Use the actual crossing partner.
                     crossings.iter().find(|entry| entry.0 == i).ok_or_else(bad)?.3
                 } else {
@@ -1474,7 +1476,11 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                 let (first, other) = if sweep(Q::int(a.s), Q::int(b.s)).is_gt() { (b, a) } else { (a, b) };
                 // Proper crossings emit the earlier original span's point even
                 // on the grid. Each span still resumes from its own position.
-                if cross(first.d(), other.d()) != 0 {
+                // A folded path shares the original crossing for opposite
+                // directions and for hollow edges. Co-directed filled edges
+                // keep their individual scan positions.
+                let same_direction = first.dir != 0 && first.dir == other.dir;
+                if (!centered_path || !same_direction) && cross(first.d(), other.d()) != 0 {
                     let point = pair_point(first, other, true);
                     if point.0.is_finite() && point.1.is_finite() {
                         for entry in &mut news {
@@ -1732,7 +1738,7 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                             // uncut fragments with matching controls. Combine may
                             // join these fragments even when neither span was cut.
                             let whole = on.get(i).is_some_and(|vertices| vertices.len() == 2);
-                            if mixed_projection.get(line.tag).copied().ok_or_else(bad)?
+                            if !centered_path && mixed_projection.get(line.tag).copied().ok_or_else(bad)?
                                 && !(centered_ellipse && whole)
                             {
                                 return Err(bad());
@@ -1740,7 +1746,7 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                             let span = (line.s, line.e);
                             // Clipping the same span leaves a line. Overlapping
                             // spans with different original ends need a tie rule.
-                            if original_span.is_some_and(|other| other != span) {
+                            if !centered_path && original_span.is_some_and(|other| other != span) {
                                 return Err(bad());
                             }
                             original_span = Some(span);
@@ -1788,7 +1794,7 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                         !straight_from_same_input && on.get(pc.line).is_some_and(|line| line.len() == 2)
                     });
                     let shared_curves = part.is_some() && curved >= 4;
-                    if shared_curves && shared_projection.is_none() && !centered_ellipse {
+                    if shared_curves && shared_projection.is_none() && !centered_ellipse && !centered_path {
                         return Err(bad());
                     }
                     (part, shared_curves && shared_projection.is_some())
