@@ -635,6 +635,42 @@ end");
             }
         }
     }
+    // Rebase the same triangle to vary which viewport sides clip it.
+    let axis = |low, high| match (low, high) {
+        (true, true) => (12, 0),
+        (true, false) => (24, 0),
+        (false, true) => (16, 64),
+        (false, false) => (24, 64),
+    };
+    for (name, vertices, include_top_right) in [
+        ("right-slope", [(190, -14), (119, 186), (-35, 186)], false),
+        ("rising-diagonal", [(48, 178), (-19, 90), (190, -10)], false),
+        ("wide-corner", [(229, 140), (197, -9), (-15, 186)], true),
+        ("descending-diagonal", [(192, 228), (150, -29), (-45, 9)], true),
+    ] {
+        for (view, sides) in [
+            ("interior", 0x00), ("left", 0x01), ("right", 0x02), ("top", 0x04), ("bottom", 0x08),
+            ("left-right", 0x03), ("left-top", 0x05), ("right-bottom", 0x0a),
+            ("right-top", 0x06), ("nominal", 0x0f),
+        ] {
+            if matches!(view, "right-top" | "nominal") && !include_top_right {
+                continue;
+            }
+            let (w, dx) = axis(sides & 1 != 0, sides & 2 != 0);
+            let (h, dy) = axis(sides & 4 != 0, sides & 8 != 0);
+            let [(x0, y0), (x1, y1), (x2, y2)] = vertices.map(|(x, y): (i32, i32)| {
+                (x.wrapping_add(dx), y.wrapping_add(dy))
+            });
+            writeln!(s, "case viewport-clip-{name}-{view}
+d3d 7
+d3ddev hal 32 {w} {h}
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff {x0} {y0} {x1} {y1} {x2} {y2}
+d3ddump
+end");
+        }
+    }
     s
 }
 
