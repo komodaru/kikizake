@@ -577,12 +577,37 @@ enum RetracedRun<'a> {
     SeparatePeak(&'a [bool]),
     OutlineTail,
     Combine,
+    CombineFourSpanPeak,
 }
 
 enum HollowProjection<'a> {
     Ordinary(Option<SharedProjection>),
     CenteredEllipse,
     PathCubics { retraced: Option<RetracedRun<'a>> },
+}
+
+fn combine_four_span_peak(first: HollowEnd, edges: &[HollowEdge],
+                          joins: &[[Option<HollowEnd>; 2]]) -> Res<(Option<usize>, usize)> {
+    let mut path = [first; 4];
+    for i in 1..path.len() {
+        let prior = path[i - 1].other();
+        path[i] = joins.get(prior.edge).and_then(|ends| ends[prior.index()]).ok_or_else(bad)?;
+    }
+    let [start, right_inner, _, left_inner] = path;
+    let right_spans = path.iter().take_while(|span| span.tail).count();
+    let point = |end: HollowEnd| edges.get(end.edge).map(|e| e.vertices[end.index()]).ok_or_else(bad);
+    let (part, forward) = edges.get(start.edge).and_then(|edge| edge.part).ok_or_else(bad)?;
+    let path_source = part.curve % 2 ^ usize::from(start.tail == forward);
+    let joined = match (right_spans, path_source) {
+        (1, 1) => Some(3),
+        (2, 0) if sweep(point(right_inner)?, point(left_inner)?) == Ordering::Less => Some(3),
+        (3, 0) => Some(1),
+        _ => None,
+    };
+    // The adjacent segment on the entering branch uses the source going
+    // with the sweep. Account for a joined pair before counting back to it.
+    let right_cubics = right_spans - usize::from(joined.is_some_and(|i| i < right_spans));
+    Ok((joined, path_source ^ (right_cubics % 2)))
 }
 
 /// Restore consecutive pieces of the same input cubic as one segment until
@@ -596,6 +621,11 @@ fn hollow_path_run(first: HollowEnd, edges: &[HollowEdge], joins: &[[Option<Holl
     let mut step = 0usize;
     let mut previous_tail = first.tail;
     let mut pending: Option<(Part, bool, (f32, f32), HollowEnd)> = None;
+    let (join_span, first_source) = if matches!(retraced, Some(RetracedRun::CombineFourSpanPeak)) {
+        combine_four_span_peak(first, edges, joins)?
+    } else {
+        (None, 0)
+    };
     let cubic = |part: Part, reverse, end, group: usize, from: HollowEnd| -> Res<Seg> {
         let curve = *curves.get(part.curve).ok_or_else(bad)?;
         let flip = match retraced {
@@ -609,6 +639,7 @@ fn hollow_path_run(first: HollowEnd, edges: &[HollowEdge], joins: &[[Option<Holl
                 let source = usize::from(first.edge == 0) ^ (group % 2);
                 part.curve % 2 != source
             }
+            Some(RetracedRun::CombineFourSpanPeak) => part.curve % 2 != (first_source ^ (group % 2)),
             // A straight sweep run alternates between the second and first sources.
             Some(RetracedRun::Outline | RetracedRun::Combine) => part.curve % 2 == group % 2,
             None => false,
@@ -626,6 +657,7 @@ fn hollow_path_run(first: HollowEnd, edges: &[HollowEdge], joins: &[[Option<Holl
             Some(RetracedRun::Outline | RetracedRun::SeparatePeak(_)) => true,
             // An odd total leaves both spans at the meeting in the same source.
             Some(RetracedRun::OutlineTail) => edges.len() % 2 == 0 || previous_tail || !at.tail,
+            Some(RetracedRun::CombineFourSpanPeak) => join_span != Some(step),
             // Combine alternates groups of one and three spans along the full retraced run.
             Some(RetracedRun::Combine) => step % 4 < 2,
             None => false,
@@ -2081,17 +2113,21 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
     let complete_retrace = hollow_retrace
         && hollow_edges.windows(2).all(|pair| matches!(pair, [first, next] if first.vertices[1] == next.vertices[0]));
     let folded_retrace = hollow_retrace && retraced_outline && !complete_retrace;
-    // Combine keeps the spans separate when the subdivision makes one
-    // branch of one span and the other of one or two at the shared head.
     let short_combine_fold = retraced_combine && hollow_retrace && !complete_retrace
-        && (2..=3).contains(&hollow_edges.len())
+        && (2..=4).contains(&hollow_edges.len())
         && curve_steps.iter().all(|&steps| steps == hollow_edges.len());
     let peak_sources = if folded_retrace || short_combine_fold {
         retraced_branch_sources(hollow_edges.iter().map(|edge| edge.vertices))
     } else {
         None
     };
-    let peak = peak_sources.as_deref().map(RetracedRun::SeparatePeak);
+    let peak = peak_sources.as_deref().map(|sources| {
+        if retraced_combine && sources.len() == 4 {
+            RetracedRun::CombineFourSpanPeak
+        } else {
+            RetracedRun::SeparatePeak(sources)
+        }
+    });
     let retraced = match (complete_retrace, retraced_combine, retraced_outline) {
         (false, true, _) => Some(peak.ok_or_else(bad)?),
         (true, true, _) => Some(RetracedRun::Combine),
