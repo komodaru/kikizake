@@ -1875,25 +1875,24 @@ d2xf 1 0 {matrix}
 d2combine 1 1 {combine}
 end");
     }
-    for (projection, scales, divisor) in [
-        ("shallow", &[38, 42, 46][..], 16),
-        ("steep", &[38, 46][..], 8),
+    for (projection, exponent, x, y, tolerance) in [
+        ("shallow", 38, 1_i64 << 38, 1_i64 << 37, 1_i64 << 34),
+        ("shallow", 42, 1_i64 << 42, 1_i64 << 41, 1_i64 << 38),
+        ("shallow", 46, 1_i64 << 46, 1_i64 << 45, 1_i64 << 42),
+        ("steep", 38, 1_i64 << 38, -(1_i64 << 39), 1_i64 << 35),
+        ("steep", 46, 1_i64 << 46, -(1_i64 << 47), 1_i64 << 43),
     ] {
-        for &exponent in scales {
-            let x = 1_i64 << exponent;
-            let y = if projection == "shallow" { x / 2 } else { -2 * x };
-            let (half_x, half_y, tolerance) = (x / 2, y / 2, x / divisor);
-            for (op, command) in [
-                ("outline", "d2outline 1"),
-                ("union", "d2combine 1 1 union"),
-                ("intersect", "d2combine 1 1 intersect"),
-            ] {
-                writeln!(s, "case centered-ellipse-scale-{projection}-{exponent}-{op}
+        let (half_x, half_y) = (x / 2, y / 2);
+        for (op, command) in [
+            ("outline", "d2outline 1"),
+            ("union", "d2combine 1 1 union"),
+            ("intersect", "d2combine 1 1 intersect"),
+        ] {
+            writeln!(s, "case centered-ellipse-scale-{projection}-{exponent}-{op}
 d2ell 0 0 0 3 5
 d2xf 1 0 {x} {y} {half_x} {half_y} 0 0
 {command} {tolerance}
 end");
-            }
         }
     }
     writeln!(s, "case outline-centered-whole-diagonal
