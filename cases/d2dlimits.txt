@@ -1,4 +1,441 @@
 # kikizake suite d2dlimits: Direct2D render-target boundary cases.
+case cubic-path-arch-local
+d2path 0 alt m 1 6 c 2 0 6 0 7 6 7 7 1 7 z
+d2count 0
+d2bounds 0
+d2simp 0 cubics
+d2simp 0 lines 0.5
+d2tess 0 0.5
+d2area 0 0.5
+d2len 0 0.5
+d2outline 0 0.5
+d2combine 0 0 intersect 0.5
+end
+case cubic-path-arch-sheared
+d2path 0 alt m 1 6 c 2 0 6 0 7 6 7 7 1 7 z
+d2count 0
+d2xf 1 0 0.75 0.25 -0.5 1.25 2 -1
+d2bounds 1
+d2simp 1 cubics
+d2simp 1 lines 0.5
+d2tess 1 0.5
+d2area 1 0.5
+d2len 1 0.5
+d2outline 1 0.5
+d2combine 1 1 intersect 0.5
+end
+case cubic-path-open-local
+d2path 0 wind m 1 6 c 2 0 6 0 7 6 7 7 1 7 o
+d2count 0
+d2bounds 0
+d2simp 0 cubics
+d2simp 0 lines 0.5
+d2tess 0 0.5
+d2area 0 0.5
+d2len 0 0.5
+d2outline 0 0.5
+d2combine 0 0 intersect 0.5
+end
+case cubic-path-open-sheared
+d2path 0 wind m 1 6 c 2 0 6 0 7 6 7 7 1 7 o
+d2count 0
+d2xf 1 0 0.75 0.25 -0.5 1.25 2 -1
+d2bounds 1
+d2simp 1 cubics
+d2simp 1 lines 0.5
+d2tess 1 0.5
+d2area 1 0.5
+d2len 1 0.5
+d2outline 1 0.5
+d2combine 1 1 intersect 0.5
+end
+case cubic-path-hollow-local
+d2path 0 wind h 1 6 c 2 0 6 0 7 6 7 7 1 7 z
+d2count 0
+d2bounds 0
+d2simp 0 cubics
+d2simp 0 lines 0.5
+d2tess 0 0.5
+d2area 0 0.5
+d2len 0 0.5
+d2outline 0 0.5
+d2combine 0 0 intersect 0.5
+end
+case cubic-path-hollow-sheared
+d2path 0 wind h 1 6 c 2 0 6 0 7 6 7 7 1 7 z
+d2count 0
+d2xf 1 0 0.75 0.25 -0.5 1.25 2 -1
+d2bounds 1
+d2simp 1 cubics
+d2simp 1 lines 0.5
+d2tess 1 0.5
+d2area 1 0.5
+d2len 1 0.5
+d2outline 1 0.5
+d2combine 1 1 intersect 0.5
+end
+case cubic-path-mixed-local
+d2path 0 alt m 1 6 c 2 0 6 0 7 6 7 7 1 7 z h 0 1 c 2 2 4 3 8 1 8 7 0 7 z m 2 6 6 6 6 7 z
+d2count 0
+d2bounds 0
+d2simp 0 cubics
+d2simp 0 lines 0.5
+d2tess 0 0.5
+d2area 0 0.5
+d2len 0 0.5
+d2outline 0 0.5
+d2combine 0 0 intersect 0.5
+end
+case cubic-path-mixed-sheared
+d2path 0 alt m 1 6 c 2 0 6 0 7 6 7 7 1 7 z h 0 1 c 2 2 4 3 8 1 8 7 0 7 z m 2 6 6 6 6 7 z
+d2count 0
+d2xf 1 0 0.75 0.25 -0.5 1.25 2 -1
+d2bounds 1
+d2simp 1 cubics
+d2simp 1 lines 0.5
+d2tess 1 0.5
+d2area 1 0.5
+d2len 1 0.5
+d2outline 1 0.5
+d2combine 1 1 intersect 0.5
+end
+case cubic-path-collinear-local
+d2path 0 alt m 0 1 c 1 1 3 1 4 1 4 0 0 0 z
+d2count 0
+d2bounds 0
+d2simp 0 cubics
+d2simp 0 lines 0.5
+d2tess 0 0.5
+d2area 0 0.5
+d2len 0 0.5
+end
+case cubic-path-collinear-sheared
+d2path 0 alt m 0 1 c 1 1 3 1 4 1 4 0 0 0 z
+d2count 0
+d2xf 1 0 0.75 0.25 -0.5 1.25 2 -1
+d2bounds 1
+d2simp 1 cubics
+d2simp 1 lines 0.5
+d2tess 1 0.5
+d2area 1 0.5
+d2len 1 0.5
+end
+case cubic-path-two-cubics-local
+d2path 0 wind m 1 5 c 1 2 2 1 4 1 c 6 1 7 2 7 5 7 7 1 7 z
+d2count 0
+d2bounds 0
+d2simp 0 cubics
+d2simp 0 lines 0.5
+d2tess 0 0.5
+d2area 0 0.5
+d2len 0 0.5
+d2outline 0 0.5
+d2combine 0 0 intersect 0.5
+end
+case cubic-path-two-cubics-sheared
+d2path 0 wind m 1 5 c 1 2 2 1 4 1 c 6 1 7 2 7 5 7 7 1 7 z
+d2count 0
+d2xf 1 0 0.75 0.25 -0.5 1.25 2 -1
+d2bounds 1
+d2simp 1 cubics
+d2simp 1 lines 0.5
+d2tess 1 0.5
+d2area 1 0.5
+d2len 1 0.5
+d2outline 1 0.5
+d2combine 1 1 intersect 0.5
+end
+case cubic-path-point-local
+d2path 0 alt m 1 1 c 1 1 1 1 1 1 4 1 4 4 z
+d2count 0
+d2bounds 0
+d2simp 0 cubics
+d2simp 0 lines 0.5
+d2tess 0 0.5
+d2area 0 0.5
+d2len 0 0.5
+end
+case cubic-path-point-sheared
+d2path 0 alt m 1 1 c 1 1 1 1 1 1 4 1 4 4 z
+d2count 0
+d2xf 1 0 0.75 0.25 -0.5 1.25 2 -1
+d2bounds 1
+d2simp 1 cubics
+d2simp 1 lines 0.5
+d2tess 1 0.5
+d2area 1 0.5
+d2len 1 0.5
+end
+case cubic-path-ending-local
+d2path 0 alt m 0 1 c 0 0 1 0 2 1 c 3 2 3 2 4 1 o m 2 2 c 2 1 3 1 4 2 z
+d2count 0
+d2bounds 0
+d2simp 0 cubics
+d2simp 0 lines 0.5
+d2tess 0 0.5
+d2area 0 0.5
+d2len 0 0.5
+end
+case cubic-path-ending-sheared
+d2path 0 alt m 0 1 c 0 0 1 0 2 1 c 3 2 3 2 4 1 o m 2 2 c 2 1 3 1 4 2 z
+d2count 0
+d2xf 1 0 0.75 0.25 -0.5 1.25 2 -1
+d2bounds 1
+d2simp 1 cubics
+d2simp 1 lines 0.5
+d2tess 1 0.5
+d2area 1 0.5
+d2len 1 0.5
+end
+case cubic-path-signed-zero-local
+d2path 0 alt m -0 0 c -0 -0 1 -0 1 0 1 2 0 2 z
+d2count 0
+d2bounds 0
+d2simp 0 cubics
+d2simp 0 lines 0.5
+d2tess 0 0.5
+d2area 0 0.5
+d2len 0 0.5
+end
+case cubic-path-signed-zero-sheared
+d2path 0 alt m -0 0 c -0 -0 1 -0 1 0 1 2 0 2 z
+d2count 0
+d2xf 1 0 0.75 0.25 -0.5 1.25 2 -1
+d2bounds 1
+d2simp 1 cubics
+d2simp 1 lines 0.5
+d2tess 1 0.5
+d2area 1 0.5
+d2len 1 0.5
+end
+case cubic-path-nan-control-local
+d2path 0 alt m 1 6 c nan 0 6 0 7 6 7 7 1 7 z
+d2count 0
+d2bounds 0
+d2simp 0 cubics
+d2simp 0 lines 0.5
+d2tess 0 0.5
+d2area 0 0.5
+d2len 0 0.5
+end
+case cubic-path-nan-control-sheared
+d2path 0 alt m 1 6 c nan 0 6 0 7 6 7 7 1 7 z
+d2count 0
+d2xf 1 0 0.75 0.25 -0.5 1.25 2 -1
+d2bounds 1
+d2simp 1 cubics
+d2simp 1 lines 0.5
+d2tess 1 0.5
+d2area 1 0.5
+d2len 1 0.5
+end
+case cubic-path-infinite-control-local
+d2path 0 alt m 1 6 c inf 0 6 0 7 6 7 7 1 7 z
+d2count 0
+d2bounds 0
+d2simp 0 cubics
+d2simp 0 lines 0.5
+d2tess 0 0.5
+d2area 0 0.5
+d2len 0 0.5
+end
+case cubic-path-infinite-control-sheared
+d2path 0 alt m 1 6 c inf 0 6 0 7 6 7 7 1 7 z
+d2count 0
+d2xf 1 0 0.75 0.25 -0.5 1.25 2 -1
+d2bounds 1
+d2simp 1 cubics
+d2simp 1 lines 0.5
+d2tess 1 0.5
+d2area 1 0.5
+d2len 1 0.5
+end
+case cubic-path-infinite-line-local
+d2path 0 alt m 0 1 c 0 0 1 0 2 1 inf 3 o
+d2count 0
+d2bounds 0
+d2simp 0 cubics
+d2simp 0 lines 0.5
+d2tess 0 0.5
+d2area 0 0.5
+d2len 0 0.5
+end
+case cubic-path-infinite-line-sheared
+d2path 0 alt m 0 1 c 0 0 1 0 2 1 inf 3 o
+d2count 0
+d2xf 1 0 0.75 0.25 -0.5 1.25 2 -1
+d2bounds 1
+d2simp 1 cubics
+d2simp 1 lines 0.5
+d2tess 1 0.5
+d2area 1 0.5
+d2len 1 0.5
+end
+case cubic-path-hollow-nan-local
+d2path 0 wind h 1 6 c nan 0 6 0 7 6 7 7 1 7 z m 1 1 4 1 4 4 1 4 z
+d2count 0
+d2bounds 0
+d2simp 0 cubics
+d2simp 0 lines 0.5
+d2tess 0 0.5
+d2area 0 0.5
+d2len 0 0.5
+end
+case cubic-path-hollow-nan-sheared
+d2path 0 wind h 1 6 c nan 0 6 0 7 6 7 7 1 7 z m 1 1 4 1 4 4 1 4 z
+d2count 0
+d2xf 1 0 0.75 0.25 -0.5 1.25 2 -1
+d2bounds 1
+d2simp 1 cubics
+d2simp 1 lines 0.5
+d2tess 1 0.5
+d2area 1 0.5
+d2len 1 0.5
+end
+case cubic-path-centered-workspace
+d2path 0 alt m -2199023255552 -16 c -1649267441664 -17 549755813888 -16.5 2199023255552 -16 c 1374389534720 -15 -1374389534720 -15 -2199023255552 -16 z
+d2count 0
+d2bounds 0
+d2simp 0 cubics
+d2simp 0 lines 8589934592
+d2tess 0 8589934592
+end
+case cubic-path-fill-arch-local-aliased
+d2path 0 alt m 1 6 c 2 0 6 0 7 6 7 7 1 7 z
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2fillg 0 191 71 39 255
+d2read
+end
+case cubic-path-fill-arch-local-per
+d2path 0 alt m 1 6 c 2 0 6 0 7 6 7 7 1 7 z
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2fillg 0 191 71 39 255
+d2read
+end
+case cubic-path-fill-arch-sheared-aliased
+d2path 0 alt m 1 6 c 2 0 6 0 7 6 7 7 1 7 z
+d2xf 1 0 0.75 0.25 -0.5 1.25 2 -1
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2fillg 1 191 71 39 255
+d2read
+end
+case cubic-path-fill-arch-sheared-per
+d2path 0 alt m 1 6 c 2 0 6 0 7 6 7 7 1 7 z
+d2xf 1 0 0.75 0.25 -0.5 1.25 2 -1
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2fillg 1 191 71 39 255
+d2read
+end
+case cubic-path-fill-hollow-local-aliased
+d2path 0 alt h 1 6 c 2 0 6 0 7 6 7 7 1 7 z
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2fillg 0 191 71 39 255
+d2read
+end
+case cubic-path-fill-hollow-local-per
+d2path 0 alt h 1 6 c 2 0 6 0 7 6 7 7 1 7 z
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2fillg 0 191 71 39 255
+d2read
+end
+case cubic-path-fill-hollow-sheared-aliased
+d2path 0 alt h 1 6 c 2 0 6 0 7 6 7 7 1 7 z
+d2xf 1 0 0.75 0.25 -0.5 1.25 2 -1
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2fillg 1 191 71 39 255
+d2read
+end
+case cubic-path-fill-hollow-sheared-per
+d2path 0 alt h 1 6 c 2 0 6 0 7 6 7 7 1 7 z
+d2xf 1 0 0.75 0.25 -0.5 1.25 2 -1
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2fillg 1 191 71 39 255
+d2read
+end
+case cubic-path-fill-mixed-local-aliased
+d2path 0 alt m 1 6 c 2 0 6 0 7 6 7 7 1 7 z h 0 1 c 2 2 4 3 8 1 8 7 0 7 z m 2 6 6 6 6 7 z
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2fillg 0 191 71 39 255
+d2read
+end
+case cubic-path-fill-mixed-local-per
+d2path 0 alt m 1 6 c 2 0 6 0 7 6 7 7 1 7 z h 0 1 c 2 2 4 3 8 1 8 7 0 7 z m 2 6 6 6 6 7 z
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2fillg 0 191 71 39 255
+d2read
+end
+case cubic-path-fill-mixed-sheared-aliased
+d2path 0 alt m 1 6 c 2 0 6 0 7 6 7 7 1 7 z h 0 1 c 2 2 4 3 8 1 8 7 0 7 z m 2 6 6 6 6 7 z
+d2xf 1 0 0.75 0.25 -0.5 1.25 2 -1
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2fillg 1 191 71 39 255
+d2read
+end
+case cubic-path-fill-mixed-sheared-per
+d2path 0 alt m 1 6 c 2 0 6 0 7 6 7 7 1 7 z h 0 1 c 2 2 4 3 8 1 8 7 0 7 z m 2 6 6 6 6 7 z
+d2xf 1 0 0.75 0.25 -0.5 1.25 2 -1
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2fillg 1 191 71 39 255
+d2read
+end
+case cubic-path-fill-hollow-nan-local-aliased
+d2path 0 alt h 1 6 c nan 0 6 0 7 6 7 7 1 7 z m 1 1 4 1 4 4 1 4 z
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2fillg 0 191 71 39 255
+d2read
+end
+case cubic-path-fill-hollow-nan-local-per
+d2path 0 alt h 1 6 c nan 0 6 0 7 6 7 7 1 7 z m 1 1 4 1 4 4 1 4 z
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2fillg 0 191 71 39 255
+d2read
+end
+case cubic-path-fill-hollow-nan-sheared-aliased
+d2path 0 alt h 1 6 c nan 0 6 0 7 6 7 7 1 7 z m 1 1 4 1 4 4 1 4 z
+d2xf 1 0 0.75 0.25 -0.5 1.25 2 -1
+d2target 8 8
+d2clear 19 55 87 201
+d2aa aliased
+d2fillg 1 191 71 39 255
+d2read
+end
+case cubic-path-fill-hollow-nan-sheared-per
+d2path 0 alt h 1 6 c nan 0 6 0 7 6 7 7 1 7 z m 1 1 4 1 4 4 1 4 z
+d2xf 1 0 0.75 0.25 -0.5 1.25 2 -1
+d2target 8 8
+d2clear 19 55 87 201
+d2aa per
+d2fillg 1 191 71 39 255
+d2read
+end
 case bitmap-src-nan
 d2target 4 4
 d2clear 39 70 111 255

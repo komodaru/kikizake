@@ -192,15 +192,25 @@ pub enum Geom {
     Ell([f32; 4]),
     RRect([f32; 6]),
     Path { wind: bool, figs: Vec<Figure> },
+    BezierPath { wind: bool, figs: Vec<PathFigure> },
     Xf(Box<Geom>, M),
 }
 
 impl Geom {
-    pub(crate) fn path_figures(&self) -> Option<&[Figure]> {
+    pub(crate) fn path_hollow(&self, index: usize) -> bool {
         match self {
-            Geom::Path { figs, .. } => Some(figs),
-            Geom::Xf(g, _) => g.path_figures(),
-            Geom::Rect(_) | Geom::Ell(_) | Geom::RRect(_) => None,
+            Geom::Path { figs, .. } => figs.get(index).is_some_and(|f| f.hollow),
+            Geom::BezierPath { figs, .. } => figs.get(index).is_some_and(|f| f.hollow),
+            Geom::Xf(g, _) => g.path_hollow(index),
+            Geom::Rect(_) | Geom::Ell(_) | Geom::RRect(_) => false,
+        }
+    }
+
+    pub(super) fn is_bezier_path(&self) -> bool {
+        match self {
+            Geom::BezierPath { .. } => true,
+            Geom::Xf(g, _) => g.is_bezier_path(),
+            Geom::Rect(_) | Geom::Ell(_) | Geom::RRect(_) | Geom::Path { .. } => false,
         }
     }
 
@@ -209,11 +219,13 @@ impl Geom {
         match self {
             Geom::Path { wind, figs } if figs.iter().any(|f| f.hollow) =>
                 Cow::Owned(Geom::Path { wind: *wind, figs: figs.iter().filter(|f| !f.hollow).cloned().collect() }),
+            Geom::BezierPath { wind, figs } if figs.iter().any(|f| f.hollow) =>
+                Cow::Owned(Geom::BezierPath { wind: *wind, figs: figs.iter().filter(|f| !f.hollow).cloned().collect() }),
             Geom::Xf(g, m) => match g.filled() {
                 Cow::Borrowed(_) => Cow::Borrowed(self),
                 Cow::Owned(g) => Cow::Owned(Geom::Xf(Box::new(g), *m)),
             },
-            Geom::Path { .. } | Geom::Rect(_) | Geom::Ell(_) | Geom::RRect(_) => Cow::Borrowed(self),
+            Geom::Path { .. } | Geom::BezierPath { .. } | Geom::Rect(_) | Geom::Ell(_) | Geom::RRect(_) => Cow::Borrowed(self),
         }
     }
 
@@ -221,7 +233,7 @@ impl Geom {
         match self {
             Geom::RRect([.., rx, ry]) => rx.is_nan() || ry.is_nan(),
             Geom::Xf(g, _) => g.nan_corner_radius(),
-            Geom::Rect(_) | Geom::Ell(_) | Geom::Path { .. } => false,
+            Geom::Rect(_) | Geom::Ell(_) | Geom::Path { .. } | Geom::BezierPath { .. } => false,
         }
     }
 
@@ -240,7 +252,7 @@ impl Geom {
                     || (same(ax, bx) && same(by, cy) && same(cx, dx) && same(dy, ay))
                 )
             }
-            Geom::Ell(_) | Geom::RRect(_) => false,
+            Geom::Ell(_) | Geom::RRect(_) | Geom::BezierPath { .. } => false,
         }
     }
 
@@ -254,6 +266,8 @@ impl Geom {
                 [l, t, r, b].into_iter().any(|v| !v.is_finite()) || rx.is_nan() || ry.is_nan()
             }
             Geom::Path { figs, .. } => figs.iter().filter(|f| !f.hollow).flat_map(|f| &f.pts).any(|(x, y)| !x.is_finite() || !y.is_finite()),
+            Geom::BezierPath { figs, .. } => figs.iter().filter(|f| !f.hollow)
+                .flat_map(|f| fig_points(&f.curve)).any(|(x, y)| !x.is_finite() || !y.is_finite()),
             Geom::Xf(g, m) => m.iter().any(|v| !v.is_finite()) || g.rejects_nonfinite_fill(),
         }
     }
@@ -291,7 +305,30 @@ pub struct Fig {
     pub closed: bool,
 }
 
+#[derive(Clone, Debug, PartialEq)]
+pub struct PathFigure {
+    pub curve: Fig,
+    pub hollow: bool,
+}
+
 impl Fig {
+    pub(super) fn has_nonfinite_cubic(&self) -> bool {
+        let nonfinite = |(x, y): P| !x.is_finite() || !y.is_finite();
+        let mut prev = self.start;
+        for seg in &self.segs {
+            match *seg {
+                Seg::L(end) => prev = end,
+                Seg::C(a, b, end) => {
+                    if [prev, a, b, end].into_iter().any(nonfinite) {
+                        return true;
+                    }
+                    prev = end;
+                }
+            }
+        }
+        false
+    }
+
     fn transformed(&self, m: &M) -> Self {
         self.transform_segments(m, |(x, y)| apply(m, x, y))
     }
@@ -335,6 +372,7 @@ fn shape_with(g: &Geom, transform: fn(&Fig, &M) -> Fig) -> (bool, bool, Vec<Fig>
             false,
             figs.iter().map(|f| Fig { start: f.pts[0], segs: f.pts[1..].iter().map(|&p| Seg::L(p)).collect(), closed: f.closed }).collect(),
         ),
+        Geom::BezierPath { wind, figs } => (*wind, false, figs.iter().map(|f| f.curve.clone()).collect()),
         Geom::Ell([cx, cy, rx, ry]) => {
             // (MEASURED, simp-ell-*: from the left end clockwise, four cubics with a line of no
             // length (or an ulp) to the end of each of the first three; a negative radius counts
@@ -493,11 +531,17 @@ pub fn flat_lines(g: &Geom, tol: f32) -> (bool, Vec<Figure>, M) {
         return l;
     }
     let (wind, _, figs) = shape(g);
-    let figs = flat_figs(&figs, tol)
-        .into_iter()
-        .map(|f| Figure { pts: std::iter::once(f.start).chain(f.segs.iter().map(|s| match *s { Seg::L(p) | Seg::C(_, _, p) => p })).collect(), closed: f.closed, hollow: false })
+    let figs = flat_figs(&figs, tol).into_iter().enumerate()
+        .map(|(index, f)| line_figure(f, g.path_hollow(index)))
         .collect();
     (wind, figs, IDENTITY)
+}
+
+fn line_figure(fig: Fig, hollow: bool) -> Figure {
+    let pts = std::iter::once(fig.start).chain(fig.segs.into_iter().map(|s| match s {
+        Seg::L(p) | Seg::C(_, _, p) => p,
+    })).collect();
+    Figure { pts, closed: fig.closed, hollow }
 }
 
 /// D2D1_GEOMETRY_SIMPLIFICATION_OPTION, as the executor names it
@@ -628,7 +672,7 @@ fn round_widen(g: &Geom, w: f32) -> Option<Vec<(bool, Fig)>> {
             let (l, r, t, b) = (lo(l, r), hi(l, r), lo(t, b), hi(t, b));
             (l, t, r, b, (0.5 * (r - l)).min(rx.abs()), (0.5 * (b - t)).min(ry.abs()))
         }
-        Geom::Rect(_) | Geom::Path { .. } | Geom::Xf(..) => return None,
+        Geom::Rect(_) | Geom::Path { .. } | Geom::BezierPath { .. } | Geom::Xf(..) => return None,
     };
     // (the radii as stored, compared as f32)
     if rx != ry {
@@ -674,6 +718,44 @@ fn round_widen_text(figs: &[(bool, Fig)]) -> String {
                 Seg::L(p) => o += &format!(" L {} {}", hex(p.0), hex(p.1)),
                 Seg::C(a, b, c) => o += &format!(" C {} {} {} {} {} {}", hex(a.0), hex(a.1), hex(b.0), hex(b.1), hex(c.0), hex(c.1)),
             }
+        }
+        o += &format!(" E {}", u32::from(f.closed));
+    }
+    o
+}
+
+/// Simplify emits the original join on the first chord and round joins on later chords.
+fn flattened_path_sink(wind: bool, figs: &[Fig], geometry: &Geom, tol: f32) -> String {
+    let mut o = format!(" F {}", u32::from(wind));
+    let mut round = false;
+    for (idx, f) in figs.iter().enumerate() {
+        let hollow = geometry.path_hollow(idx);
+        o += &format!(" B {} {} {}", hex(f.start.0), hex(f.start.1), u32::from(hollow));
+        let mut cur = f.start;
+        let mut line = |p: P, curved_join| {
+            if round != curved_join {
+                o += if curved_join { " S 2" } else { " S 0" };
+                round = curved_join;
+            }
+            o += &format!(" L {} {}", hex(p.0), hex(p.1));
+        };
+        for s in &f.segs {
+            cur = match *s {
+                Seg::L(p) => {
+                    line(p, false);
+                    p
+                }
+                Seg::C(a, b, p) => {
+                    for (i, v) in flatten(cur, a, b, p, tol).into_iter().enumerate() {
+                        line(v, i != 0);
+                    }
+                    p
+                }
+            };
+        }
+        if round {
+            o += " S 0";
+            round = false;
         }
         o += &format!(" E {}", u32::from(f.closed));
     }
@@ -823,6 +905,25 @@ pub(crate) fn bounds_all(g: &Geom, m: Option<&M>) -> Res<[f32; 4]> {
         (Geom::RRect(_), Some(m)) => curve_bounds(g, m),
         (Geom::Rect(r), _) => line_bounds(false, &[rect_figure(r)], m),
         (Geom::Path { figs, .. }, _) => line_bounds(true, figs, m),
+        (Geom::BezierPath { figs, .. }, _) => {
+            if figs.is_empty() {
+                return line_bounds(true, &[], m);
+            }
+            let (_, _, curves) = shape(g);
+            let transformed;
+            let curves = if let Some(m) = m {
+                transformed = curves.iter().map(|fig| fig.transformed(m)).collect::<Vec<_>>();
+                &transformed
+            } else {
+                &curves
+            };
+            hit(clause::D2D_BOUNDS_PATH);
+            if curve_points(curves).any(|(x, y)| x.is_nan() || y.is_nan()) || curves.iter().any(Fig::has_nonfinite_cubic) {
+                hit(clause::D2D_BOUNDS_PATHNAN);
+                return Ok(NAN_BOUNDS);
+            }
+            Ok(figure_bounds(curves, |p| p))
+        }
         (Geom::Ell([cx, cy, rx, ry]), _) => {
             let m = m.unwrap_or(&IDENTITY);
             if [cx, cy, rx, ry].iter().any(|v| v.is_nan()) {
@@ -1056,7 +1157,10 @@ pub(crate) fn area_tolerance(tol: f32, ext: f64, sx: f64, sy: f64) -> f64 {
 /// The figures ComputeArea's scanner sweeps, in workspace units, and the fill mode.
 fn area_figures(g: &Geom, tol: f64, ws: impl Fn(P) -> (f64, f64)) -> (bool, Vec<Vec<(f64, f64)>>) {
     let (wind, _, figs) = match g {
-        Geom::Ell(_) | Geom::RRect(_) | Geom::Rect(_) | Geom::Xf(..) => shape(g),
+        Geom::BezierPath { .. } => shape(&g.filled()),
+        Geom::Ell(_) | Geom::RRect(_) | Geom::Rect(_) | Geom::Xf(..) => {
+            if g.is_bezier_path() { shape(&g.filled()) } else { shape(g) }
+        }
         Geom::Path { wind, figs } => {
             return (*wind, figs.iter().filter(|f| !f.hollow).map(|f| f.pts.iter().map(|&p| ws(p)).collect()).collect());
         }
@@ -1175,8 +1279,13 @@ pub fn length(g: &Geom, tol: f32) -> Res<f32> {
     }
     hit(clause::D2D_LEN);
     let mut sum = 0f32;
-    for f in &figs {
-        let p: Vec<(f32, f32)> = f.pts.iter().map(|&(x, y)| apply(&m, x, y)).collect();
+    for f in figs {
+        let p: Vec<P> = if g.is_bezier_path() {
+            // The flattened points already use the transformed path coordinates.
+            f.pts
+        } else {
+            f.pts.iter().map(|&(x, y)| apply(&m, x, y)).collect()
+        };
         let n = p.len();
         for i in 0..if f.closed { n } else { n - 1 } {
             let (a, b) = (p[i], p[(i + 1) % n]);
@@ -2422,37 +2531,45 @@ impl D2d {
                     Some("alt") => false,
                     _ => return Err(Fail::Bad),
                 };
-                let mut figs: Vec<Figure> = Vec::new();
-                let coordinate = |i| f(op, i).map(|v| {
+                let mut figs = Vec::new();
+                let mut curved = false;
+                let coordinate = |token: Option<&str>| token.and_then(fl).ok_or(Fail::Bad).map(|v| {
                     // The x86 executor's float return quiets a signaling NaN.
                     if super::arch() == 32 && v.is_nan() { f32::from_bits(v.to_bits() | 0x0040_0000) } else { v }
                 });
+                let point = |x, y| -> Res<P> { Ok((coordinate(x)?, coordinate(y)?)) };
                 // The figure begun by "m" or "h" and still waiting for "z" or "o".
-                let mut open: Option<Figure> = None;
-                let mut i = 3;
-                while i < len {
-                    match t[i].as_str() {
+                let mut open: Option<PathFigure> = None;
+                let mut tokens = t.iter().skip(3).map(String::as_str);
+                while let Some(token) = tokens.next() {
+                    match token {
                         begin @ ("m" | "h") => {
                             if open.is_some() {
                                 return Err(Fail::Bad);
                             }
-                            open = Some(Figure { pts: vec![(coordinate(i + 1)?, coordinate(i + 2)?)], closed: false, hollow: begin == "h" });
-                            i += 3;
+                            let start = point(tokens.next(), tokens.next())?;
+                            open = Some(PathFigure { curve: Fig { start, segs: Vec::new(), closed: false }, hollow: begin == "h" });
                         }
                         "z" | "o" => {
                             let Some(mut fig) = open.take() else {
                                 return Err(Fail::Bad);
                             };
-                            fig.closed = t[i] == "z";
+                            fig.curve.closed = token == "z";
                             figs.push(fig);
-                            i += 1;
                         }
                         _ => {
                             let Some(fig) = &mut open else {
                                 return Err(Fail::Bad);
                             };
-                            fig.pts.push((coordinate(i)?, coordinate(i + 1)?));
-                            i += 2;
+                            if token == "c" {
+                                let a = point(tokens.next(), tokens.next())?;
+                                let b = point(tokens.next(), tokens.next())?;
+                                let end = point(tokens.next(), tokens.next())?;
+                                fig.curve.segs.push(Seg::C(a, b, end));
+                                curved = true;
+                            } else {
+                                fig.curve.segs.push(Seg::L(point(Some(token), tokens.next())?));
+                            }
                         }
                     }
                 }
@@ -2460,7 +2577,11 @@ impl D2d {
                     return Err(Fail::Bad);
                 }
                 hit(clause::D2D_PATH);
-                self.g[g] = Some(Geom::Path { wind, figs });
+                self.g[g] = Some(if curved {
+                    Geom::BezierPath { wind, figs }
+                } else {
+                    Geom::Path { wind, figs: figs.into_iter().map(|f| line_figure(f.curve, f.hollow)).collect() }
+                });
                 out.push("path 00000000 00000000".into());
             }
             "d2sink" => self.sink(op, out)?,
@@ -2583,12 +2704,15 @@ impl D2d {
                 hit(clause::D2D_SIMPLIFY);
                 let tol = if len > at { f(op, at)? } else { 0.25 };
                 let (wind, round, figs) = shape_with(&g, Fig::transformed_for_simplify);
+                if simp == Simplification::Lines && g.is_bezier_path() {
+                    out.push(format!("simp{} hr 00000000", flattened_path_sink(wind, &figs, &g, tol)));
+                    return Ok(true);
+                }
                 let figs = match simp {
                     Simplification::CubicsAndLines => figs,
                     Simplification::Lines => flat_figs(&figs, tol),
                 };
-                let flags = g.path_figures().unwrap_or_default();
-                let figures = figs.iter().enumerate().map(|(i, f)| (flags.get(i).is_some_and(|f| f.hollow), f));
+                let figures = figs.iter().enumerate().map(|(i, f)| (g.path_hollow(i), f));
                 out.push(format!("simp{} hr 00000000", sink_figures(wind, round, figures)));
             }
             "d2bounds" => {
@@ -2635,14 +2759,19 @@ impl D2d {
                 let g = self.geom(op, 1, out)?;
                 want(2)?;
                 let Some(g) = g else { return Ok(true) };
-                let Geom::Path { figs, .. } = g else {
-                    hit(clause::D2D_COUNT_NOPATH);
-                    out.push("count nopath".into());
-                    return Ok(true);
+                let (figures, segments) = match g {
+                    Geom::Path { figs, .. } =>
+                        (figs.len(), figs.iter().map(|f| f.pts.len() - 1 + usize::from(f.closed)).sum::<usize>()),
+                    Geom::BezierPath { figs, .. } =>
+                        (figs.len(), figs.iter().map(|f| f.curve.segs.len().saturating_add(usize::from(f.curve.closed))).sum()),
+                    Geom::Rect(_) | Geom::Ell(_) | Geom::RRect(_) | Geom::Xf(..) => {
+                        hit(clause::D2D_COUNT_NOPATH);
+                        out.push("count nopath".into());
+                        return Ok(true);
+                    }
                 };
                 hit(clause::D2D_COUNT);
-                let segs: usize = figs.iter().map(|f| f.pts.len() - 1 + f.closed as usize).sum();
-                out.push(format!("count 00000000 {} 00000000 {segs}", figs.len()));
+                out.push(format!("count 00000000 {figures} 00000000 {segments}"));
             }
             "d2target" | "d2aa" | "d2xform" | "d2clear" | "d2fill" | "d2fillg" | "d2fillo" | "d2brush" | "d2read" | "d2bmp" | "d2drawbmp" | "d2bbrush" | "d2line" | "d2drawrect" => self.draw(op, out)?,
             "d2info" | "d2dpi" | "d2tags" | "d2flush" | "d2state" | "d2clip" | "d2unclip" | "d2layer" | "d2poplayer" => self.state(op, out)?,
@@ -3343,7 +3472,7 @@ impl D2d {
                     hit(clause::D2D_STROKE_INF);
                     return Ok(());
                 }
-                if let Geom::Path { .. } | Geom::Ell(_) | Geom::RRect(_) | Geom::Xf(..) = g {
+                if let Geom::Path { .. } | Geom::BezierPath { .. } | Geom::Ell(_) | Geom::RRect(_) | Geom::Xf(..) = g {
                     let (_, round, figs) = shape(&g);
                     if curve_points(&figs).any(|(x, y)| !x.is_finite() || !y.is_finite()) {
                         hit(clause::D2D_STROKE_INF);
@@ -4424,18 +4553,20 @@ fn fixed_polys(tg: &Target, g: &Geom, frame: Frame, mode: CurveClip) -> Res<(boo
         let sn = |v: f64| if shifted { (16.0 * v).ceil() as i64 } else { frame.snap(v) };
         return Ok((wind, ps.iter().map(|p| p.iter().map(|&(x, y)| (sn(x), sn(y))).collect()).collect()));
     }
-    let (wind, _, figs) = shape(&Geom::Xf(Box::new(g.clone()), tg.st.m));
+    let (wind, _, figs) = shape(&Geom::Xf(Box::new(g.filled().into_owned()), tg.st.m));
     Ok((wind, fixed_curves(tg, &figs, frame, mode)?))
 }
 
 pub(super) fn curve_points(figs: &[Fig]) -> impl Iterator<Item = P> + Clone + '_ {
-    figs.iter().flat_map(|f| {
-        let segments = f.segs.iter().flat_map(|s| match *s {
-            Seg::L(p) => [Some(p), None, None],
-            Seg::C(a, b, c) => [Some(a), Some(b), Some(c)],
-        });
-        std::iter::once(f.start).chain(segments.flatten())
-    })
+    figs.iter().flat_map(fig_points)
+}
+
+fn fig_points(f: &Fig) -> impl Iterator<Item = P> + Clone + '_ {
+    let segments = f.segs.iter().flat_map(|s| match *s {
+        Seg::L(p) => [Some(p), None, None],
+        Seg::C(a, b, c) => [Some(a), Some(b), Some(c)],
+    });
+    std::iter::once(f.start).chain(segments.flatten())
 }
 
 /// At this magnitude a far control point's f32 spacing spans the scan limit.

@@ -415,7 +415,7 @@ fn workspace(figs: &[Fig], tol: f32, ext: f64, ws: &Workspace, bounds: [f32; 4])
 fn axis_aligned(g: &Geom) -> bool {
     match g {
         Geom::Xf(source, [_, xy, yx, _, _, _]) => *xy == 0.0 && *yx == 0.0 && axis_aligned(source),
-        Geom::Rect(_) | Geom::Ell(_) | Geom::RRect(_) | Geom::Path { .. } => true,
+        Geom::Rect(_) | Geom::Ell(_) | Geom::RRect(_) | Geom::Path { .. } | Geom::BezierPath { .. } => true,
     }
 }
 
@@ -453,12 +453,10 @@ pub(super) fn tessellate_sink(g: &Geom, tol: f32) -> Res<Option<Vec<[P; 3]>>> {
     if infinite {
         hit(clause::D2D_TESS);
         // An off-axis cubic with infinite points has indeterminate curve bounds.
-        return Ok((curved && !axis_aligned).then(Vec::new));
+        return Ok((curved && !axis_aligned || g.is_bezier_path() && figs.iter().any(Fig::has_nonfinite_cubic)).then(Vec::new));
     }
-    if let Some(path) = g.path_figures() {
-        let mut flags = path.iter();
-        figs.retain(|_| flags.next().is_some_and(|f| !f.hollow));
-    }
+    let mut index = 0..;
+    figs.retain(|_| !index.next().is_some_and(|i| g.path_hollow(i)));
     let b = bounds(g, None)?;
     if b[2] < b[0] || b[3] < b[1] || b.iter().any(|v| v.is_nan()) {
         return Ok(Some(Vec::new()));

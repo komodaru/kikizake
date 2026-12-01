@@ -553,15 +553,63 @@ fn centered_ellipse_run(first: HollowEnd, edges: &[HollowEdge], joins: &[[Option
 enum HollowProjection {
     Ordinary(Option<SharedProjection>),
     CenteredEllipse,
+    PathCubics,
+}
+
+/// Restore consecutive pieces of the same input cubic as one segment until
+/// the hollow contour turns back across the sweep or leaves that cubic.
+fn hollow_path_run(first: HollowEnd, edges: &[HollowEdge], joins: &[[Option<HollowEnd>; 2]],
+                   curves: &[[[f64; 2]; 4]], out: impl Fn((f64, f64)) -> (f32, f32)) -> Res<((f32, f32), Vec<Seg>)> {
+    let mut at = first;
+    let mut segs = Vec::new();
+    let mut pending: Option<(Part, bool, (f32, f32), bool)> = None;
+    let cubic = |part: Part, reverse, end| -> Res<Seg> {
+        let curve = curves.get(part.curve).ok_or_else(bad)?;
+        Ok(outline_cubic(*curve, part, reverse, end, &out))
+    };
+    let last = loop {
+        let edge = edges.get(at.edge).ok_or_else(bad)?;
+        let end = at.other();
+        let point = *edge.points.get(end.index()).ok_or_else(bad)?;
+        let part = edge.part.map(|(part, forward)| (part, at.tail == forward));
+        let previous = pending.take();
+        let joined = match (previous, part) {
+            (Some((a, reverse, _, direction)), Some((b, next_reverse))) if direction == at.tail && reverse == next_reverse =>
+                a.then(b, reverse).map(|joined| (joined, reverse)),
+            _ => None,
+        };
+        if let Some((part, reverse)) = joined {
+            pending = Some((part, reverse, point, at.tail));
+        } else {
+            if let Some((part, reverse, end, _)) = previous {
+                segs.push(cubic(part, reverse, end)?);
+            }
+            if let Some((part, reverse)) = part {
+                pending = Some((part, reverse, point, at.tail));
+            } else {
+                segs.push(Seg::L(point));
+            }
+        }
+        let Some(next) = joins.get(end.edge).and_then(|pair| pair.get(end.index())).copied().flatten() else { break point };
+        if next == first {
+            break point;
+        }
+        at = next;
+    };
+    if let Some((part, reverse, end, _)) = pending {
+        segs.push(cubic(part, reverse, end)?);
+    }
+    Ok((last, segs))
 }
 
 /// Pair hollow tails and heads separately from left to right at each vertex.
 /// Only an odd tail and an odd head can continue between the two groups.
 fn hollow_figures(edges: &[HollowEdge], curves: &[[[f64; 2]; 4]], steps: &[usize], projection: HollowProjection,
                   check_groups: bool, restore: impl Fn((f64, f64)) -> (f64, f64), grid_scale: Option<f64>) -> Res<Vec<(Q, Fig)>> {
-    let (projection, centered_pair) = match projection {
-        HollowProjection::Ordinary(projection) => (projection, false),
-        HollowProjection::CenteredEllipse => (None, true),
+    let (projection, centered_pair, path_cubics) = match projection {
+        HollowProjection::Ordinary(projection) => (projection, false, false),
+        HollowProjection::CenteredEllipse => (None, true, false),
+        HollowProjection::PathCubics => (None, false, true),
     };
     let reversed_ties = check_groups && projection.is_some_and(|p| p.reversed_ties);
     let mut junctions = HashMap::<Q, (Vec<usize>, Vec<usize>)>::new();
@@ -657,6 +705,11 @@ fn hollow_figures(edges: &[HollowEdge], curves: &[[[f64; 2]; 4]], steps: &[usize
             let (x, y) = restore(point);
             (output_coordinate(x), output_coordinate(y))
         };
+        if path_cubics {
+            let (last, segs) = hollow_path_run(first, edges, &joins, curves, out)?;
+            figures.push((v, Fig { start, segs, closed: start == last }));
+            continue;
+        }
         if centered_pair && edges.get(first.edge).is_some_and(|edge| edge.part.is_some()) {
             let segs = centered_ellipse_run(first, edges, &joins, curves, steps, out)?;
             let Some(Seg::C(_, _, last)) = segs.last() else { return Err(bad()) };
@@ -1193,9 +1246,8 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
     let mut winds = Vec::new();
     for (tag, (g, (wind, figs))) in gs.iter().zip(inputs).enumerate() {
         winds.push(wind);
-        let input = g.path_figures().unwrap_or_default();
         for (index, f) in figs.iter().enumerate() {
-            let hollow = input.get(index).is_some_and(|f| f.hollow);
+            let hollow = g.path_hollow(index);
             if hollow && !emit_hollow {
                 continue;
             }
@@ -1843,8 +1895,13 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
         return Err(bad());
     }
     let grid_scale = (!workspace.centered).then_some(f);
-    let projection = if centered_pair && cut_pair.is_none() && !split_ellipse { HollowProjection::CenteredEllipse }
-        else { HollowProjection::Ordinary(shared_projection) };
+    let projection = if gs.iter().all(|g| g.is_bezier_path()) {
+        HollowProjection::PathCubics
+    } else if centered_pair && cut_pair.is_none() && !split_ellipse {
+        HollowProjection::CenteredEllipse
+    } else {
+        HollowProjection::Ordinary(shared_projection)
+    };
     let mut figs: Vec<_> = hollow_figures(&hollow_edges, &curves, &curve_steps, projection,
                                          check_groups, restore, grid_scale)?.into_iter()
         .map(|(key, fig)| (key, None, (true, fig))).collect();

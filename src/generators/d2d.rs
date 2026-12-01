@@ -1019,6 +1019,66 @@ fn binary_magnitude(exponent: i8) -> f32 {
 /// Focused native measurements for render-target and geometry boundary contracts.
 pub fn d2dlimits() -> String {
     let mut s = String::from("# kikizake suite d2dlimits: Direct2D render-target boundary cases.\n");
+    let arch = "m 1 6 c 2 0 6 0 7 6 7 7 1 7 z";
+    let hollow_arch = "h 1 6 c 2 0 6 0 7 6 7 7 1 7 z";
+    let mixed = "m 1 6 c 2 0 6 0 7 6 7 7 1 7 z h 0 1 c 2 2 4 3 8 1 8 7 0 7 z m 2 6 6 6 6 7 z";
+    let hollow_nan = "h 1 6 c nan 0 6 0 7 6 7 7 1 7 z m 1 1 4 1 4 4 1 4 z";
+    let shear = "d2xf 1 0 0.75 0.25 -0.5 1.25 2 -1\n";
+    for (name, rule, path) in [
+        ("arch", "alt", arch),
+        ("open", "wind", "m 1 6 c 2 0 6 0 7 6 7 7 1 7 o"),
+        ("hollow", "wind", hollow_arch),
+        ("mixed", "alt", mixed),
+        ("collinear", "alt", "m 0 1 c 1 1 3 1 4 1 4 0 0 0 z"),
+        ("two-cubics", "wind", "m 1 5 c 1 2 2 1 4 1 c 6 1 7 2 7 5 7 7 1 7 z"),
+        ("point", "alt", "m 1 1 c 1 1 1 1 1 1 4 1 4 4 z"),
+        ("ending", "alt", "m 0 1 c 0 0 1 0 2 1 c 3 2 3 2 4 1 o m 2 2 c 2 1 3 1 4 2 z"),
+        ("signed-zero", "alt", "m -0 0 c -0 -0 1 -0 1 0 1 2 0 2 z"),
+        ("nan-control", "alt", "m 1 6 c nan 0 6 0 7 6 7 7 1 7 z"),
+        ("infinite-control", "alt", "m 1 6 c inf 0 6 0 7 6 7 7 1 7 z"),
+        ("infinite-line", "alt", "m 0 1 c 0 0 1 0 2 1 inf 3 o"),
+        ("hollow-nan", "wind", hollow_nan),
+    ] {
+        for (phase, geometry, transform) in [("local", 0, ""), ("sheared", 1, shear)] {
+            let outline = if matches!(name, "arch" | "open" | "hollow" | "mixed" | "two-cubics") {
+                format!("d2outline {geometry} 0.5\nd2combine {geometry} {geometry} intersect 0.5\n")
+            } else {
+                String::new()
+            };
+            writeln!(s, "case cubic-path-{name}-{phase}
+d2path 0 {rule} {path}
+d2count 0
+{transform}d2bounds {geometry}
+d2simp {geometry} cubics
+d2simp {geometry} lines 0.5
+d2tess {geometry} 0.5
+d2area {geometry} 0.5
+d2len {geometry} 0.5
+{outline}end");
+        }
+    }
+    writeln!(s, "case cubic-path-centered-workspace
+d2path 0 alt m -2199023255552 -16 c -1649267441664 -17 549755813888 -16.5 2199023255552 -16 c 1374389534720 -15 -1374389534720 -15 -2199023255552 -16 z
+d2count 0
+d2bounds 0
+d2simp 0 cubics
+d2simp 0 lines 8589934592
+d2tess 0 8589934592
+end");
+    for (name, path) in [("arch", arch), ("hollow", hollow_arch), ("mixed", mixed), ("hollow-nan", hollow_nan)] {
+        for (phase, geometry, transform) in [("local", 0, ""), ("sheared", 1, shear)] {
+            for aa in ["aliased", "per"] {
+                writeln!(s, "case cubic-path-fill-{name}-{phase}-{aa}
+d2path 0 alt {path}
+{transform}d2target 8 8
+d2clear 19 55 87 201
+d2aa {aa}
+d2fillg {geometry} 191 71 39 255
+d2read
+end");
+            }
+        }
+    }
     let bitmap = "d2bmp 0 2 2 0000ffff00ff00ffff0000ffffffffff";
     for (name, op) in [
         ("bitmap-src-nan", format!("{bitmap}\nd2drawbmp 0 0 0 4 4 1 nearest NaN 0 2 2")),
