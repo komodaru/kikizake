@@ -12143,6 +12143,406 @@ d2drawg 0 0.25 255 100 0 150
 d2poplayer
 d2read
 end
+case target-rect-oblique-overlap-clipped-singular-direct-rectangle
+d2target 17 10
+d2aa aliased
+d2clear 17 38 52 255
+d2xform -1 -0.375 -1.375 -0.515625 19.724365234375 1.707305908203125
+d2drawrect 4.25390625 0.87890625 2.625 -0.75 0.00390625 255 100 0 150
+d2read
+end
+case target-rect-oblique-overlap-clipped-singular-direct-geometry
+d2target 17 10
+d2aa aliased
+d2clear 17 38 52 255
+d2xform -1 -0.375 -1.375 -0.515625 19.724365234375 1.707305908203125
+d2rect 0 4.25390625 0.87890625 2.625 -0.75
+d2drawg 0 0.00390625 255 100 0 150
+d2read
+end
+case target-rect-oblique-overlap-clipped-singular-dpi-rectangle
+d2target 17 10
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 192 48
+d2xform -0.5 -0.75 -0.6875 -1.03125 9.8621826171875 3.41461181640625
+d2drawrect 4.25390625 0.87890625 2.625 -0.75 0.00390625 255 100 0 150
+d2dpi 96 96
+d2read
+end
+case target-rect-oblique-overlap-clipped-singular-dpi-geometry
+d2target 17 10
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 192 48
+d2xform -0.5 -0.75 -0.6875 -1.03125 9.8621826171875 3.41461181640625
+d2rect 0 4.25390625 0.87890625 2.625 -0.75
+d2drawg 0 0.00390625 255 100 0 150
+d2dpi 96 96
+d2read
+end
+case target-rect-oblique-overlap-clipped-singular-clip-rectangle
+d2target 17 10
+d2aa aliased
+d2clear 17 38 52 255
+d2clip 1 1 16 9 aliased
+d2xform -1 -0.375 -1.375 -0.515625 19.724365234375 1.707305908203125
+d2drawrect 4.25390625 0.87890625 2.625 -0.75 0.00390625 255 100 0 150
+d2unclip
+d2read
+end
+case target-rect-oblique-overlap-clipped-singular-clip-geometry
+d2target 17 10
+d2aa aliased
+d2clear 17 38 52 255
+d2clip 1 1 16 9 aliased
+d2xform -1 -0.375 -1.375 -0.515625 19.724365234375 1.707305908203125
+d2rect 0 4.25390625 0.87890625 2.625 -0.75
+d2drawg 0 0.00390625 255 100 0 150
+d2unclip
+d2read
+end
+case target-rect-oblique-overlap-clipped-singular-layer-rectangle
+d2target 17 10
+d2aa aliased
+d2clear 17 38 52 255
+d2layer 1 1 16 9 0.625
+d2xform -1 -0.375 -1.375 -0.515625 19.724365234375 1.707305908203125
+d2drawrect 4.25390625 0.87890625 2.625 -0.75 0.00390625 255 100 0 150
+d2poplayer
+d2read
+end
+case target-rect-oblique-overlap-clipped-singular-layer-geometry
+d2target 17 10
+d2aa aliased
+d2clear 17 38 52 255
+d2layer 1 1 16 9 0.625
+d2xform -1 -0.375 -1.375 -0.515625 19.724365234375 1.707305908203125
+d2rect 0 4.25390625 0.87890625 2.625 -0.75
+d2drawg 0 0.00390625 255 100 0 150
+d2poplayer
+d2read
+end
+case target-rect-oblique-overlap-clipped-near-singular-direct-rectangle
+d2target 3 10
+d2aa aliased
+d2clear 17 38 52 255
+d2xform -1 1 -0.25 0.2499999850988388 4.9072265625 5.095703104510903
+d2drawrect 4.125 -1.75 2.75 -0.5 0.75 255 100 0 150
+d2read
+end
+case target-rect-oblique-overlap-clipped-near-singular-direct-geometry
+d2target 3 10
+d2aa aliased
+d2clear 17 38 52 255
+d2xform -1 1 -0.25 0.2499999850988388 4.9072265625 5.095703104510903
+d2rect 0 4.125 -1.75 2.75 -0.5
+d2drawg 0 0.75 255 100 0 150
+d2read
+end
+case target-rect-oblique-overlap-clipped-near-singular-dpi-rectangle
+d2target 3 10
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 192 48
+d2xform -0.5 2 -0.125 0.4999999701976776 2.45361328125 10.191406209021807
+d2drawrect 4.125 -1.75 2.75 -0.5 0.75 255 100 0 150
+d2dpi 96 96
+d2read
+end
+case target-rect-oblique-overlap-clipped-near-singular-dpi-geometry
+d2target 3 10
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 192 48
+d2xform -0.5 2 -0.125 0.4999999701976776 2.45361328125 10.191406209021807
+d2rect 0 4.125 -1.75 2.75 -0.5
+d2drawg 0 0.75 255 100 0 150
+d2dpi 96 96
+d2read
+end
+case target-rect-oblique-overlap-clipped-near-singular-clip-rectangle
+d2target 3 10
+d2aa aliased
+d2clear 17 38 52 255
+d2clip 1 1 2 9 aliased
+d2xform -1 1 -0.25 0.2499999850988388 4.9072265625 5.095703104510903
+d2drawrect 4.125 -1.75 2.75 -0.5 0.75 255 100 0 150
+d2unclip
+d2read
+end
+case target-rect-oblique-overlap-clipped-near-singular-clip-geometry
+d2target 3 10
+d2aa aliased
+d2clear 17 38 52 255
+d2clip 1 1 2 9 aliased
+d2xform -1 1 -0.25 0.2499999850988388 4.9072265625 5.095703104510903
+d2rect 0 4.125 -1.75 2.75 -0.5
+d2drawg 0 0.75 255 100 0 150
+d2unclip
+d2read
+end
+case target-rect-oblique-overlap-clipped-near-singular-layer-rectangle
+d2target 3 10
+d2aa aliased
+d2clear 17 38 52 255
+d2layer 1 1 2 9 0.625
+d2xform -1 1 -0.25 0.2499999850988388 4.9072265625 5.095703104510903
+d2drawrect 4.125 -1.75 2.75 -0.5 0.75 255 100 0 150
+d2poplayer
+d2read
+end
+case target-rect-oblique-overlap-clipped-near-singular-layer-geometry
+d2target 3 10
+d2aa aliased
+d2clear 17 38 52 255
+d2layer 1 1 2 9 0.625
+d2xform -1 1 -0.25 0.2499999850988388 4.9072265625 5.095703104510903
+d2rect 0 4.125 -1.75 2.75 -0.5
+d2drawg 0 0.75 255 100 0 150
+d2poplayer
+d2read
+end
+case target-rect-oblique-overlap-dpi-direct-rectangle
+d2target 31 17
+d2aa aliased
+d2clear 17 38 52 255
+d2xform 2 0.625 -1.375 -0.4296875 23.214023437499996 6.223437499999999
+d2drawrect -2.0 7.254 0.629 3.5 0.004 255 100 0 150
+d2read
+end
+case target-rect-oblique-overlap-dpi-direct-geometry
+d2target 31 17
+d2aa aliased
+d2clear 17 38 52 255
+d2xform 2 0.625 -1.375 -0.4296875 23.214023437499996 6.223437499999999
+d2rect 0 -2.0 7.254 0.629 3.5
+d2drawg 0 0.004 255 100 0 150
+d2read
+end
+case target-rect-oblique-overlap-dpi-dpi-rectangle
+d2target 31 17
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 192 48
+d2xform 1 1.25 -0.6875 -0.859375 11.607011718749998 12.446874999999999
+d2drawrect -2.0 7.254 0.629 3.5 0.004 255 100 0 150
+d2dpi 96 96
+d2read
+end
+case target-rect-oblique-overlap-dpi-dpi-geometry
+d2target 31 17
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 192 48
+d2xform 1 1.25 -0.6875 -0.859375 11.607011718749998 12.446874999999999
+d2rect 0 -2.0 7.254 0.629 3.5
+d2drawg 0 0.004 255 100 0 150
+d2dpi 96 96
+d2read
+end
+case target-rect-oblique-overlap-dpi-clip-rectangle
+d2target 31 17
+d2aa aliased
+d2clear 17 38 52 255
+d2clip 1 1 30 16 aliased
+d2xform 2 0.625 -1.375 -0.4296875 23.214023437499996 6.223437499999999
+d2drawrect -2.0 7.254 0.629 3.5 0.004 255 100 0 150
+d2unclip
+d2read
+end
+case target-rect-oblique-overlap-dpi-clip-geometry
+d2target 31 17
+d2aa aliased
+d2clear 17 38 52 255
+d2clip 1 1 30 16 aliased
+d2xform 2 0.625 -1.375 -0.4296875 23.214023437499996 6.223437499999999
+d2rect 0 -2.0 7.254 0.629 3.5
+d2drawg 0 0.004 255 100 0 150
+d2unclip
+d2read
+end
+case target-rect-oblique-overlap-dpi-layer-rectangle
+d2target 31 17
+d2aa aliased
+d2clear 17 38 52 255
+d2layer 1 1 30 16 0.625
+d2xform 2 0.625 -1.375 -0.4296875 23.214023437499996 6.223437499999999
+d2drawrect -2.0 7.254 0.629 3.5 0.004 255 100 0 150
+d2poplayer
+d2read
+end
+case target-rect-oblique-overlap-dpi-layer-geometry
+d2target 31 17
+d2aa aliased
+d2clear 17 38 52 255
+d2layer 1 1 30 16 0.625
+d2xform 2 0.625 -1.375 -0.4296875 23.214023437499996 6.223437499999999
+d2rect 0 -2.0 7.254 0.629 3.5
+d2drawg 0 0.004 255 100 0 150
+d2poplayer
+d2read
+end
+case target-rect-oblique-overlap-thin-direct-rectangle
+d2target 32 23
+d2aa aliased
+d2clear 17 38 52 255
+d2xform 2 0.625 0.375 0.1171875 15.536865234375 5.5727996826171875
+d2drawrect 0.875 3.25390625 3.12890625 2.125 0.00390625 255 100 0 150
+d2read
+end
+case target-rect-oblique-overlap-thin-direct-geometry
+d2target 32 23
+d2aa aliased
+d2clear 17 38 52 255
+d2xform 2 0.625 0.375 0.1171875 15.536865234375 5.5727996826171875
+d2rect 0 0.875 3.25390625 3.12890625 2.125
+d2drawg 0 0.00390625 255 100 0 150
+d2read
+end
+case target-rect-oblique-overlap-thin-dpi-rectangle
+d2target 32 23
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 192 48
+d2xform 1 1.25 0.1875 0.234375 7.7684326171875 11.145599365234375
+d2drawrect 0.875 3.25390625 3.12890625 2.125 0.00390625 255 100 0 150
+d2dpi 96 96
+d2read
+end
+case target-rect-oblique-overlap-thin-dpi-geometry
+d2target 32 23
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 192 48
+d2xform 1 1.25 0.1875 0.234375 7.7684326171875 11.145599365234375
+d2rect 0 0.875 3.25390625 3.12890625 2.125
+d2drawg 0 0.00390625 255 100 0 150
+d2dpi 96 96
+d2read
+end
+case target-rect-oblique-overlap-thin-clip-rectangle
+d2target 32 23
+d2aa aliased
+d2clear 17 38 52 255
+d2clip 1 1 31 22 aliased
+d2xform 2 0.625 0.375 0.1171875 15.536865234375 5.5727996826171875
+d2drawrect 0.875 3.25390625 3.12890625 2.125 0.00390625 255 100 0 150
+d2unclip
+d2read
+end
+case target-rect-oblique-overlap-thin-clip-geometry
+d2target 32 23
+d2aa aliased
+d2clear 17 38 52 255
+d2clip 1 1 31 22 aliased
+d2xform 2 0.625 0.375 0.1171875 15.536865234375 5.5727996826171875
+d2rect 0 0.875 3.25390625 3.12890625 2.125
+d2drawg 0 0.00390625 255 100 0 150
+d2unclip
+d2read
+end
+case target-rect-oblique-overlap-thin-layer-rectangle
+d2target 32 23
+d2aa aliased
+d2clear 17 38 52 255
+d2layer 1 1 31 22 0.625
+d2xform 2 0.625 0.375 0.1171875 15.536865234375 5.5727996826171875
+d2drawrect 0.875 3.25390625 3.12890625 2.125 0.00390625 255 100 0 150
+d2poplayer
+d2read
+end
+case target-rect-oblique-overlap-thin-layer-geometry
+d2target 32 23
+d2aa aliased
+d2clear 17 38 52 255
+d2layer 1 1 31 22 0.625
+d2xform 2 0.625 0.375 0.1171875 15.536865234375 5.5727996826171875
+d2rect 0 0.875 3.25390625 3.12890625 2.125
+d2drawg 0 0.00390625 255 100 0 150
+d2poplayer
+d2read
+end
+case target-rect-oblique-overlap-wide-direct-rectangle
+d2target 10 10
+d2aa aliased
+d2clear 17 38 52 255
+d2xform -1 -0.875 0.375 0.3281249701976776 7.146484375 9.066406382247806
+d2drawrect 0.75 -1.125 7.375 6.0 -3.125 255 100 0 150
+d2read
+end
+case target-rect-oblique-overlap-wide-direct-geometry
+d2target 10 10
+d2aa aliased
+d2clear 17 38 52 255
+d2xform -1 -0.875 0.375 0.3281249701976776 7.146484375 9.066406382247806
+d2rect 0 0.75 -1.125 7.375 6.0
+d2drawg 0 -3.125 255 100 0 150
+d2read
+end
+case target-rect-oblique-overlap-wide-dpi-rectangle
+d2target 10 10
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 192 48
+d2xform -0.5 -1.75 0.1875 0.6562499403953552 3.5732421875 18.13281276449561
+d2drawrect 0.75 -1.125 7.375 6.0 -3.125 255 100 0 150
+d2dpi 96 96
+d2read
+end
+case target-rect-oblique-overlap-wide-dpi-geometry
+d2target 10 10
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 192 48
+d2xform -0.5 -1.75 0.1875 0.6562499403953552 3.5732421875 18.13281276449561
+d2rect 0 0.75 -1.125 7.375 6.0
+d2drawg 0 -3.125 255 100 0 150
+d2dpi 96 96
+d2read
+end
+case target-rect-oblique-overlap-wide-clip-rectangle
+d2target 10 10
+d2aa aliased
+d2clear 17 38 52 255
+d2clip 1 1 9 9 aliased
+d2xform -1 -0.875 0.375 0.3281249701976776 7.146484375 9.066406382247806
+d2drawrect 0.75 -1.125 7.375 6.0 -3.125 255 100 0 150
+d2unclip
+d2read
+end
+case target-rect-oblique-overlap-wide-clip-geometry
+d2target 10 10
+d2aa aliased
+d2clear 17 38 52 255
+d2clip 1 1 9 9 aliased
+d2xform -1 -0.875 0.375 0.3281249701976776 7.146484375 9.066406382247806
+d2rect 0 0.75 -1.125 7.375 6.0
+d2drawg 0 -3.125 255 100 0 150
+d2unclip
+d2read
+end
+case target-rect-oblique-overlap-wide-layer-rectangle
+d2target 10 10
+d2aa aliased
+d2clear 17 38 52 255
+d2layer 1 1 9 9 0.625
+d2xform -1 -0.875 0.375 0.3281249701976776 7.146484375 9.066406382247806
+d2drawrect 0.75 -1.125 7.375 6.0 -3.125 255 100 0 150
+d2poplayer
+d2read
+end
+case target-rect-oblique-overlap-wide-layer-geometry
+d2target 10 10
+d2aa aliased
+d2clear 17 38 52 255
+d2layer 1 1 9 9 0.625
+d2xform -1 -0.875 0.375 0.3281249701976776 7.146484375 9.066406382247806
+d2rect 0 0.75 -1.125 7.375 6.0
+d2drawg 0 -3.125 255 100 0 150
+d2poplayer
+d2read
+end
 case cubic-path-arch-local
 d2path 0 alt m 1 6 c 2 0 6 0 7 6 7 7 1 7 z
 d2count 0

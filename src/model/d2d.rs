@@ -4081,7 +4081,11 @@ fn fill_transformed_stroke_tiles(tg: &mut Target, figs: &[Figure], paint: &Paint
             }
         }
     }
-    fill_aliased(tg, true, &fixed, 256, false, paint, Blend::Shader);
+    // Adjacent triangles can overlap after rounding under a nearly singular transform.
+    // Each fragment blends separately, including fragments in the same pixel.
+    for triangle in fixed {
+        fill_aliased(tg, true, &[triangle], 256, false, paint, Blend::Shader);
+    }
     Ok(true)
 }
 
