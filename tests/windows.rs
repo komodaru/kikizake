@@ -62,18 +62,21 @@ fn check_tess_workspace(arch: u32, recorded: &case::Output, modeled: &case::Outp
         reference.1.iter().find(|line| line.starts_with("bounds ")).unwrap()
     };
     for (axis, negative_index, positive_index) in [("x", 2, 4), ("y", 3, 5)] {
-        for (side, index, extrema) in [
+        for (side, index, [fixed_extreme, centered_extreme]) in [
             ("negative", negative_index, ["d42aaaaa", "d42aaaab"]),
             ("positive", positive_index, ["542aaaaa", "542aaaab"]),
         ] {
-            for (name, counts) in [
+            for (name, [fixed_count, centered_count]) in [
                 ("minor-coarse", [14, 10]),
                 ("minor-fine", [26, 18]),
                 ("major-coarse", [14, 6]),
                 ("major-fine", [50, 30]),
                 ("same-count", [14, 14]),
             ] {
-                for ((phase, triangles), extreme) in ["fixed", "centered"].into_iter().zip(counts).zip(extrema) {
+                for (phase, triangles, extreme) in [
+                    ("fixed", fixed_count, fixed_extreme),
+                    ("centered", centered_count, centered_extreme),
+                ] {
                     let name = format!("tess-workspace-boundary-{name}-{axis}-{side}-{phase}");
                     let bounds = check(&name, triangles);
                     assert_eq!(bounds.split_whitespace().nth(index), Some(extreme), "{name} on Windows x{arch}");
