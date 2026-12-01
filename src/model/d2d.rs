@@ -841,12 +841,24 @@ fn cubic_at(a: f32, b: f32, c: f32, d: f32, t: f32) -> f32 {
 
 fn curve_bounds(g: &Geom, m: &M) -> Res<[f32; 4]> {
     let (_, _, figs) = shape(g);
+    // A finite rotation or shear can overflow the figure before extrema are evaluated.
+    let clause = match g {
+        Geom::RRect(_) => clause::D2D_BOUNDS_RRECTXF,
+        _ => clause::D2D_BOUNDS_ELLXF,
+    };
+    if !axis_preserving(m) && m.iter().all(|v| v.is_finite())
+        && curve_points(&figs).all(|(x, y)| x.is_finite() && y.is_finite())
+        && curve_points(&figs).any(|(x, y)| {
+            let (x, y) = apply(m, x, y);
+            !x.is_finite() || !y.is_finite()
+        })
+    {
+        hit(clause);
+        return Ok(NAN_BOUNDS);
+    }
     let b = figure_bounds(&figs, |p| apply(m, p.0, p.1));
     if !b.iter().any(|v| v.is_nan()) {
-        hit(match g {
-            Geom::RRect(_) => clause::D2D_BOUNDS_RRECTXF,
-            _ => clause::D2D_BOUNDS_ELLXF,
-        });
+        hit(clause);
     }
     Ok(b)
 }

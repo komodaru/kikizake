@@ -4019,6 +4019,8 @@ end");
         ("shear-x-cut", "d2rrect 0 -1e36 -0.25 1e36 9.25 1e36 4.75", "1 0 8e37 1 0 0", "0.75 -2.125 3.875 12.375"),
         ("shear-y-no-near-vertex", "d2ell 0 0 -2.5 1e28 3.625", "1 -1.25e38 0 1 0 0", "-5.375 -4.5 7.125 -1.625"),
         ("shear-x-full", "d2ell 0 0 3.5 1e19 1.25", "1 0 1e38 1 0 0", "0xff800000 0xff800000 0x7f800000 0x7f800000"),
+        ("shear-x-touching", "d2rrect 0 -1e19 -1 1e19 1.75 1e19 1.375", "1 0 1.25e38 1 0 0", "-2.25 1.75 0.625 12.75"),
+        ("shear-y-touching", "d2ell 0 0 7.5 1e19 0.375", "1 -2.75e37 0 1 0 0", "-1.125 0 2.625 7.125"),
     ] {
         for (stage, pop) in [("backing", ""), ("composite", "d2poplayer\n")] {
             writeln!(s, "case layer-wide-curve-device-{name}-{stage}
@@ -4032,6 +4034,18 @@ d2fill 0 0 8 8 255 192 33 255
 {pop}d2read
 end");
         }
+    }
+    for (name, figure, matrix) in [
+        ("ellipse-x-shear", "d2ell 0 5.375 -4.375 3.35 1.1", "1 0 1e38 1 0.125 -0.25"),
+        ("rounded-y-shear", "d2rrect 0 2.025 -5.475 8.725 -3.275 3.35 1.1", "1 1e38 0 1 0.125 -0.25"),
+        ("rounded-rotation", "d2rrect 0 2.025 -5.475 8.725 -3.275 3.35 1.1", "1e38 -1e38 1e38 1e38 0.125 -0.25"),
+        ("ellipse-axis-scale", "d2ell 0 5.375 -4.375 3.35 1.1", "1e38 0 0 1e38 0.125 -0.25"),
+        ("ellipse-rotation-finite-controls", "d2ell 0 -8 3 7.225 5.725", "1e37 -1e37 1e37 1e37 0.125 -0.25"),
+    ] {
+        writeln!(s, "case bounds-curve-transform-limit-{name}
+{figure}
+d2bounds 0 {matrix}
+end");
     }
     for (position, bound) in [("below", "0x5a7fffff"), ("on", "0x5a800000"), ("above", "0x5a800001")] {
         writeln!(s, "case layer-wide-curve-bounded-cap-{position}
