@@ -765,6 +765,7 @@ fn models_match_windows() {
                         || name.starts_with("curve-diagonal-")
                         || name.starts_with("fill-wide-diagonal-band-")
                         || name.starts_with("fill-wide-diagonal-product-")
+                        || name.starts_with("layer-wide-curve-mask-") || name.starts_with("layer-wide-curve-crossing-")
                         || name.starts_with("aliased-grid-tie-")
                         || name.starts_with("tess-number-")
                         || name.starts_with("simp-number-")

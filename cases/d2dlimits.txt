@@ -34890,6 +34890,74 @@ d2fill 0 0 8 8 255 192 33 255
 d2poplayer
 d2read
 end
+case layer-wide-curve-crossing-finite
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 0 3.5 0x7a99e8f4 1.25
+d2xf 1 0 1 1 0 1 0 0
+d2layer 0xff800000 0xff800000 0x7f800000 0x7f800000 1 1
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-wide-curve-crossing-overflow
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 0 3.5 0x7a99e8f5 1.25
+d2xf 1 0 1 1 0 1 0 0
+d2layer 0xff800000 0xff800000 0x7f800000 0x7f800000 1 1
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-wide-curve-crossing-finite-again
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 0 3.5 0x7a99e8f7 1.25
+d2xf 1 0 1 1 0 1 0 0
+d2layer 0xff800000 0xff800000 0x7f800000 0x7f800000 1 1
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-wide-curve-bounded-horizontal-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 0 3.5 8e36 1.25
+d2xf 1 0 1 0 0 1 0 0
+d2layer -1e37 1 7 7 1 1
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-wide-curve-bounded-horizontal-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 0 3.5 8e36 1.25
+d2xf 1 0 1 0 0 1 0 0
+d2layer -1e37 1 7 7 1 1
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-wide-curve-bounded-diagonal-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 0 3.5 8e36 1.25
+d2xf 1 0 1 1 0 1 0 0
+d2layer 1 1 1e37 1e37 1 1
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-wide-curve-bounded-diagonal-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 0 3.5 8e36 1.25
+d2xf 1 0 1 1 0 1 0 0
+d2layer 1 1 1e37 1e37 1 1
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
 case fill-wide-diagonal-band-falling-ellipse-aliased
 d2target 17 11
 d2aa aliased

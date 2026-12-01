@@ -3916,6 +3916,33 @@ d2fill 0 0 8 8 255 192 33 255
 end");
         }
     }
+    // Adjacent radii can change the flattened neighbor enough to overflow,
+    // then return to a finite cut at a larger radius.
+    for (name, radius) in [("finite", "0x7a99e8f4"), ("overflow", "0x7a99e8f5"), ("finite-again", "0x7a99e8f7")] {
+        writeln!(s, "case layer-wide-curve-crossing-{name}
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 0 3.5 {radius} 1.25
+d2xf 1 0 1 1 0 1 0 0
+d2layer 0xff800000 0xff800000 0x7f800000 0x7f800000 1 1
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end");
+    }
+    for (axis, slope, bounds) in [("horizontal", 0, "-1e37 1 7 7"), ("diagonal", 1, "1 1 1e37 1e37")] {
+        for (stage, pop) in [("backing", ""), ("composite", "d2poplayer\n")] {
+            writeln!(s, "case layer-wide-curve-bounded-{axis}-{stage}
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 0 3.5 8e36 1.25
+d2xf 1 0 1 {slope} 0 1 0 0
+d2layer {bounds} 1 1
+d2fill 0 0 8 8 255 192 33 255
+{pop}d2read
+end");
+        }
+    }
     // The distant diagonal edges have intercepts between sample boundaries.
     for (name, aa, target, clear, figure, transform, fill) in [
         ("falling-ellipse", "aliased", "17 11", "19 55 87 201", "d2ell 0 -0.2 -1.5 5e18 0.3125", "d2xform -1 1 0 1 8.5 -2.0", "0 255 255 255 255"),
