@@ -1,4 +1,4 @@
-# kikizake suite d2doutlinehollow: collapsed linear runs in the geometry sink.
+# kikizake suite d2doutlinehollow: hollow runs in the geometry sink.
 case hollow-0-alt-outline
 d2path 0 alt m -1125899906842624 -1125899906842624 1125899906842624 1125899906842624 0 0.03125 -1 1125899906842624 z
 d2outline 0
@@ -786,4 +786,772 @@ d2combine 0 1 union
 d2combine 0 1 xor
 d2combine 0 1 intersect
 d2combine 0 1 exclude
+end
+case shared-cubic-arch-half-touching-forward-0.03125
+d2path 0 alt m 0 0 c 0 -8 12 -8 12 0 12 12 0 12 z
+d2path 1 alt m 0 0 c 0 -4 3 -6 6 -6 c 9 -6 12 -4 12 0 12 -14 0 -14 z
+d2combine 0 1 intersect 0.03125
+d2combine 1 0 intersect 0.03125
+d2combine 0 1 union 0.03125
+d2combine 1 0 union 0.03125
+d2combine 0 1 xor 0.03125
+d2combine 1 0 xor 0.03125
+d2combine 0 1 exclude 0.03125
+d2combine 1 0 exclude 0.03125
+end
+case shared-cubic-arch-half-touching-forward-0.5
+d2path 0 alt m 0 0 c 0 -8 12 -8 12 0 12 12 0 12 z
+d2path 1 alt m 0 0 c 0 -4 3 -6 6 -6 c 9 -6 12 -4 12 0 12 -14 0 -14 z
+d2combine 0 1 intersect 0.5
+d2combine 1 0 intersect 0.5
+d2combine 0 1 union 0.5
+d2combine 1 0 union 0.5
+d2combine 0 1 xor 0.5
+d2combine 1 0 xor 0.5
+d2combine 0 1 exclude 0.5
+d2combine 1 0 exclude 0.5
+end
+case shared-cubic-arch-half-overlapping-forward-0.03125
+d2path 0 alt m 0 0 c 0 -8 12 -8 12 0 12 12 0 12 z
+d2path 1 alt m 0 0 c 0 -4 3 -6 6 -6 c 9 -6 12 -4 12 0 12 12 0 12 z
+d2combine 0 1 intersect 0.03125
+d2combine 1 0 intersect 0.03125
+d2combine 0 1 union 0.03125
+d2combine 1 0 union 0.03125
+d2combine 0 1 xor 0.03125
+d2combine 1 0 xor 0.03125
+d2combine 0 1 exclude 0.03125
+d2combine 1 0 exclude 0.03125
+end
+case shared-cubic-arch-half-overlapping-forward-0.5
+d2path 0 alt m 0 0 c 0 -8 12 -8 12 0 12 12 0 12 z
+d2path 1 alt m 0 0 c 0 -4 3 -6 6 -6 c 9 -6 12 -4 12 0 12 12 0 12 z
+d2combine 0 1 intersect 0.5
+d2combine 1 0 intersect 0.5
+d2combine 0 1 union 0.5
+d2combine 1 0 union 0.5
+d2combine 0 1 xor 0.5
+d2combine 1 0 xor 0.5
+d2combine 0 1 exclude 0.5
+d2combine 1 0 exclude 0.5
+end
+case shared-cubic-arch-half-touching-reverse-0.03125
+d2path 0 alt m 0 0 c 0 -8 12 -8 12 0 12 12 0 12 z
+d2path 1 alt m 12 0 c 12 -4 9 -6 6 -6 c 3 -6 0 -4 0 0 0 -14 12 -14 z
+d2combine 0 1 intersect 0.03125
+d2combine 1 0 intersect 0.03125
+d2combine 0 1 union 0.03125
+d2combine 1 0 union 0.03125
+d2combine 0 1 xor 0.03125
+d2combine 1 0 xor 0.03125
+d2combine 0 1 exclude 0.03125
+d2combine 1 0 exclude 0.03125
+end
+case shared-cubic-arch-half-touching-reverse-0.5
+d2path 0 alt m 0 0 c 0 -8 12 -8 12 0 12 12 0 12 z
+d2path 1 alt m 12 0 c 12 -4 9 -6 6 -6 c 3 -6 0 -4 0 0 0 -14 12 -14 z
+d2combine 0 1 intersect 0.5
+d2combine 1 0 intersect 0.5
+d2combine 0 1 union 0.5
+d2combine 1 0 union 0.5
+d2combine 0 1 xor 0.5
+d2combine 1 0 xor 0.5
+d2combine 0 1 exclude 0.5
+d2combine 1 0 exclude 0.5
+end
+case shared-cubic-arch-half-overlapping-reverse-0.03125
+d2path 0 alt m 0 0 c 0 -8 12 -8 12 0 12 12 0 12 z
+d2path 1 alt m 12 0 c 12 -4 9 -6 6 -6 c 3 -6 0 -4 0 0 0 12 12 12 z
+d2combine 0 1 intersect 0.03125
+d2combine 1 0 intersect 0.03125
+d2combine 0 1 union 0.03125
+d2combine 1 0 union 0.03125
+d2combine 0 1 xor 0.03125
+d2combine 1 0 xor 0.03125
+d2combine 0 1 exclude 0.03125
+d2combine 1 0 exclude 0.03125
+end
+case shared-cubic-arch-half-overlapping-reverse-0.5
+d2path 0 alt m 0 0 c 0 -8 12 -8 12 0 12 12 0 12 z
+d2path 1 alt m 12 0 c 12 -4 9 -6 6 -6 c 3 -6 0 -4 0 0 0 12 12 12 z
+d2combine 0 1 intersect 0.5
+d2combine 1 0 intersect 0.5
+d2combine 0 1 union 0.5
+d2combine 1 0 union 0.5
+d2combine 0 1 xor 0.5
+d2combine 1 0 xor 0.5
+d2combine 0 1 exclude 0.5
+d2combine 1 0 exclude 0.5
+end
+case shared-cubic-arch-quarter-touching-forward-0.03125
+d2path 0 alt m 0 0 c 0 -8 12 -8 12 0 12 12 0 12 z
+d2path 1 alt m 0 0 c 0 -2 0.75 -3.5 1.875 -4.5 c 3 -5.5 4.5 -6 6 -6 c 7.5 -6 9 -5.5 10.125 -4.5 c 11.25 -3.5 12 -2 12 0 12 -14 0 -14 z
+d2combine 0 1 intersect 0.03125
+d2combine 1 0 intersect 0.03125
+d2combine 0 1 union 0.03125
+d2combine 1 0 union 0.03125
+d2combine 0 1 xor 0.03125
+d2combine 1 0 xor 0.03125
+d2combine 0 1 exclude 0.03125
+d2combine 1 0 exclude 0.03125
+end
+case shared-cubic-arch-quarter-touching-forward-0.5
+d2path 0 alt m 0 0 c 0 -8 12 -8 12 0 12 12 0 12 z
+d2path 1 alt m 0 0 c 0 -2 0.75 -3.5 1.875 -4.5 c 3 -5.5 4.5 -6 6 -6 c 7.5 -6 9 -5.5 10.125 -4.5 c 11.25 -3.5 12 -2 12 0 12 -14 0 -14 z
+d2combine 0 1 intersect 0.5
+d2combine 1 0 intersect 0.5
+d2combine 0 1 union 0.5
+d2combine 1 0 union 0.5
+d2combine 0 1 xor 0.5
+d2combine 1 0 xor 0.5
+d2combine 0 1 exclude 0.5
+d2combine 1 0 exclude 0.5
+end
+case shared-cubic-arch-quarter-overlapping-forward-0.03125
+d2path 0 alt m 0 0 c 0 -8 12 -8 12 0 12 12 0 12 z
+d2path 1 alt m 0 0 c 0 -2 0.75 -3.5 1.875 -4.5 c 3 -5.5 4.5 -6 6 -6 c 7.5 -6 9 -5.5 10.125 -4.5 c 11.25 -3.5 12 -2 12 0 12 12 0 12 z
+d2combine 0 1 intersect 0.03125
+d2combine 1 0 intersect 0.03125
+d2combine 0 1 union 0.03125
+d2combine 1 0 union 0.03125
+d2combine 0 1 xor 0.03125
+d2combine 1 0 xor 0.03125
+d2combine 0 1 exclude 0.03125
+d2combine 1 0 exclude 0.03125
+end
+case shared-cubic-arch-quarter-overlapping-forward-0.5
+d2path 0 alt m 0 0 c 0 -8 12 -8 12 0 12 12 0 12 z
+d2path 1 alt m 0 0 c 0 -2 0.75 -3.5 1.875 -4.5 c 3 -5.5 4.5 -6 6 -6 c 7.5 -6 9 -5.5 10.125 -4.5 c 11.25 -3.5 12 -2 12 0 12 12 0 12 z
+d2combine 0 1 intersect 0.5
+d2combine 1 0 intersect 0.5
+d2combine 0 1 union 0.5
+d2combine 1 0 union 0.5
+d2combine 0 1 xor 0.5
+d2combine 1 0 xor 0.5
+d2combine 0 1 exclude 0.5
+d2combine 1 0 exclude 0.5
+end
+case shared-cubic-arch-quarter-touching-reverse-0.03125
+d2path 0 alt m 0 0 c 0 -8 12 -8 12 0 12 12 0 12 z
+d2path 1 alt m 12 0 c 12 -2 11.25 -3.5 10.125 -4.5 c 9 -5.5 7.5 -6 6 -6 c 4.5 -6 3 -5.5 1.875 -4.5 c 0.75 -3.5 0 -2 0 0 0 -14 12 -14 z
+d2combine 0 1 intersect 0.03125
+d2combine 1 0 intersect 0.03125
+d2combine 0 1 union 0.03125
+d2combine 1 0 union 0.03125
+d2combine 0 1 xor 0.03125
+d2combine 1 0 xor 0.03125
+d2combine 0 1 exclude 0.03125
+d2combine 1 0 exclude 0.03125
+end
+case shared-cubic-arch-quarter-touching-reverse-0.5
+d2path 0 alt m 0 0 c 0 -8 12 -8 12 0 12 12 0 12 z
+d2path 1 alt m 12 0 c 12 -2 11.25 -3.5 10.125 -4.5 c 9 -5.5 7.5 -6 6 -6 c 4.5 -6 3 -5.5 1.875 -4.5 c 0.75 -3.5 0 -2 0 0 0 -14 12 -14 z
+d2combine 0 1 intersect 0.5
+d2combine 1 0 intersect 0.5
+d2combine 0 1 union 0.5
+d2combine 1 0 union 0.5
+d2combine 0 1 xor 0.5
+d2combine 1 0 xor 0.5
+d2combine 0 1 exclude 0.5
+d2combine 1 0 exclude 0.5
+end
+case shared-cubic-arch-quarter-overlapping-reverse-0.03125
+d2path 0 alt m 0 0 c 0 -8 12 -8 12 0 12 12 0 12 z
+d2path 1 alt m 12 0 c 12 -2 11.25 -3.5 10.125 -4.5 c 9 -5.5 7.5 -6 6 -6 c 4.5 -6 3 -5.5 1.875 -4.5 c 0.75 -3.5 0 -2 0 0 0 12 12 12 z
+d2combine 0 1 intersect 0.03125
+d2combine 1 0 intersect 0.03125
+d2combine 0 1 union 0.03125
+d2combine 1 0 union 0.03125
+d2combine 0 1 xor 0.03125
+d2combine 1 0 xor 0.03125
+d2combine 0 1 exclude 0.03125
+d2combine 1 0 exclude 0.03125
+end
+case shared-cubic-arch-quarter-overlapping-reverse-0.5
+d2path 0 alt m 0 0 c 0 -8 12 -8 12 0 12 12 0 12 z
+d2path 1 alt m 12 0 c 12 -2 11.25 -3.5 10.125 -4.5 c 9 -5.5 7.5 -6 6 -6 c 4.5 -6 3 -5.5 1.875 -4.5 c 0.75 -3.5 0 -2 0 0 0 12 12 12 z
+d2combine 0 1 intersect 0.5
+d2combine 1 0 intersect 0.5
+d2combine 0 1 union 0.5
+d2combine 1 0 union 0.5
+d2combine 0 1 xor 0.5
+d2combine 1 0 xor 0.5
+d2combine 0 1 exclude 0.5
+d2combine 1 0 exclude 0.5
+end
+case shared-cubic-arch-middle-touching-forward-0.03125
+d2path 0 alt m 0 0 c 0 -8 12 -8 12 0 12 12 0 12 z
+d2path 1 alt m 1.875 -4.5 c 3 -5.5 4.5 -6 6 -6 c 7.5 -6 9 -5.5 10.125 -4.5 10.125 -14 1.875 -14 z
+d2combine 0 1 intersect 0.03125
+d2combine 1 0 intersect 0.03125
+d2combine 0 1 union 0.03125
+d2combine 1 0 union 0.03125
+d2combine 0 1 xor 0.03125
+d2combine 1 0 xor 0.03125
+d2combine 0 1 exclude 0.03125
+d2combine 1 0 exclude 0.03125
+end
+case shared-cubic-arch-middle-touching-forward-0.5
+d2path 0 alt m 0 0 c 0 -8 12 -8 12 0 12 12 0 12 z
+d2path 1 alt m 1.875 -4.5 c 3 -5.5 4.5 -6 6 -6 c 7.5 -6 9 -5.5 10.125 -4.5 10.125 -14 1.875 -14 z
+d2combine 0 1 intersect 0.5
+d2combine 1 0 intersect 0.5
+d2combine 0 1 union 0.5
+d2combine 1 0 union 0.5
+d2combine 0 1 xor 0.5
+d2combine 1 0 xor 0.5
+d2combine 0 1 exclude 0.5
+d2combine 1 0 exclude 0.5
+end
+case shared-cubic-arch-middle-overlapping-forward-0.03125
+d2path 0 alt m 0 0 c 0 -8 12 -8 12 0 12 12 0 12 z
+d2path 1 alt m 1.875 -4.5 c 3 -5.5 4.5 -6 6 -6 c 7.5 -6 9 -5.5 10.125 -4.5 10.125 12 1.875 12 z
+d2combine 0 1 intersect 0.03125
+d2combine 1 0 intersect 0.03125
+d2combine 0 1 union 0.03125
+d2combine 1 0 union 0.03125
+d2combine 0 1 xor 0.03125
+d2combine 1 0 xor 0.03125
+d2combine 0 1 exclude 0.03125
+d2combine 1 0 exclude 0.03125
+end
+case shared-cubic-arch-middle-overlapping-forward-0.5
+d2path 0 alt m 0 0 c 0 -8 12 -8 12 0 12 12 0 12 z
+d2path 1 alt m 1.875 -4.5 c 3 -5.5 4.5 -6 6 -6 c 7.5 -6 9 -5.5 10.125 -4.5 10.125 12 1.875 12 z
+d2combine 0 1 intersect 0.5
+d2combine 1 0 intersect 0.5
+d2combine 0 1 union 0.5
+d2combine 1 0 union 0.5
+d2combine 0 1 xor 0.5
+d2combine 1 0 xor 0.5
+d2combine 0 1 exclude 0.5
+d2combine 1 0 exclude 0.5
+end
+case shared-cubic-arch-middle-touching-reverse-0.03125
+d2path 0 alt m 0 0 c 0 -8 12 -8 12 0 12 12 0 12 z
+d2path 1 alt m 10.125 -4.5 c 9 -5.5 7.5 -6 6 -6 c 4.5 -6 3 -5.5 1.875 -4.5 1.875 -14 10.125 -14 z
+d2combine 0 1 intersect 0.03125
+d2combine 1 0 intersect 0.03125
+d2combine 0 1 union 0.03125
+d2combine 1 0 union 0.03125
+d2combine 0 1 xor 0.03125
+d2combine 1 0 xor 0.03125
+d2combine 0 1 exclude 0.03125
+d2combine 1 0 exclude 0.03125
+end
+case shared-cubic-arch-middle-touching-reverse-0.5
+d2path 0 alt m 0 0 c 0 -8 12 -8 12 0 12 12 0 12 z
+d2path 1 alt m 10.125 -4.5 c 9 -5.5 7.5 -6 6 -6 c 4.5 -6 3 -5.5 1.875 -4.5 1.875 -14 10.125 -14 z
+d2combine 0 1 intersect 0.5
+d2combine 1 0 intersect 0.5
+d2combine 0 1 union 0.5
+d2combine 1 0 union 0.5
+d2combine 0 1 xor 0.5
+d2combine 1 0 xor 0.5
+d2combine 0 1 exclude 0.5
+d2combine 1 0 exclude 0.5
+end
+case shared-cubic-arch-middle-overlapping-reverse-0.03125
+d2path 0 alt m 0 0 c 0 -8 12 -8 12 0 12 12 0 12 z
+d2path 1 alt m 10.125 -4.5 c 9 -5.5 7.5 -6 6 -6 c 4.5 -6 3 -5.5 1.875 -4.5 1.875 12 10.125 12 z
+d2combine 0 1 intersect 0.03125
+d2combine 1 0 intersect 0.03125
+d2combine 0 1 union 0.03125
+d2combine 1 0 union 0.03125
+d2combine 0 1 xor 0.03125
+d2combine 1 0 xor 0.03125
+d2combine 0 1 exclude 0.03125
+d2combine 1 0 exclude 0.03125
+end
+case shared-cubic-arch-middle-overlapping-reverse-0.5
+d2path 0 alt m 0 0 c 0 -8 12 -8 12 0 12 12 0 12 z
+d2path 1 alt m 10.125 -4.5 c 9 -5.5 7.5 -6 6 -6 c 4.5 -6 3 -5.5 1.875 -4.5 1.875 12 10.125 12 z
+d2combine 0 1 intersect 0.5
+d2combine 1 0 intersect 0.5
+d2combine 0 1 union 0.5
+d2combine 1 0 union 0.5
+d2combine 0 1 xor 0.5
+d2combine 1 0 xor 0.5
+d2combine 0 1 exclude 0.5
+d2combine 1 0 exclude 0.5
+end
+case shared-cubic-tilted-last-half-touching-forward-0.03125
+d2path 0 alt m 0 0 c 2 -6 10 -2 12 4 12 12 0 12 z
+d2path 1 alt m 6 -2.5 c 8.5 -1.5 11 1 12 4 12 -14 6 -14 z
+d2combine 0 1 intersect 0.03125
+d2combine 1 0 intersect 0.03125
+d2combine 0 1 union 0.03125
+d2combine 1 0 union 0.03125
+d2combine 0 1 xor 0.03125
+d2combine 1 0 xor 0.03125
+d2combine 0 1 exclude 0.03125
+d2combine 1 0 exclude 0.03125
+end
+case shared-cubic-tilted-last-half-touching-forward-0.5
+d2path 0 alt m 0 0 c 2 -6 10 -2 12 4 12 12 0 12 z
+d2path 1 alt m 6 -2.5 c 8.5 -1.5 11 1 12 4 12 -14 6 -14 z
+d2combine 0 1 intersect 0.5
+d2combine 1 0 intersect 0.5
+d2combine 0 1 union 0.5
+d2combine 1 0 union 0.5
+d2combine 0 1 xor 0.5
+d2combine 1 0 xor 0.5
+d2combine 0 1 exclude 0.5
+d2combine 1 0 exclude 0.5
+end
+case shared-cubic-tilted-last-half-overlapping-forward-0.03125
+d2path 0 alt m 0 0 c 2 -6 10 -2 12 4 12 12 0 12 z
+d2path 1 alt m 6 -2.5 c 8.5 -1.5 11 1 12 4 12 12 6 12 z
+d2combine 0 1 intersect 0.03125
+d2combine 1 0 intersect 0.03125
+d2combine 0 1 union 0.03125
+d2combine 1 0 union 0.03125
+d2combine 0 1 xor 0.03125
+d2combine 1 0 xor 0.03125
+d2combine 0 1 exclude 0.03125
+d2combine 1 0 exclude 0.03125
+end
+case shared-cubic-tilted-last-half-overlapping-forward-0.5
+d2path 0 alt m 0 0 c 2 -6 10 -2 12 4 12 12 0 12 z
+d2path 1 alt m 6 -2.5 c 8.5 -1.5 11 1 12 4 12 12 6 12 z
+d2combine 0 1 intersect 0.5
+d2combine 1 0 intersect 0.5
+d2combine 0 1 union 0.5
+d2combine 1 0 union 0.5
+d2combine 0 1 xor 0.5
+d2combine 1 0 xor 0.5
+d2combine 0 1 exclude 0.5
+d2combine 1 0 exclude 0.5
+end
+case shared-cubic-tilted-last-half-touching-reverse-0.03125
+d2path 0 alt m 0 0 c 2 -6 10 -2 12 4 12 12 0 12 z
+d2path 1 alt m 12 4 c 11 1 8.5 -1.5 6 -2.5 6 -14 12 -14 z
+d2combine 0 1 intersect 0.03125
+d2combine 1 0 intersect 0.03125
+d2combine 0 1 union 0.03125
+d2combine 1 0 union 0.03125
+d2combine 0 1 xor 0.03125
+d2combine 1 0 xor 0.03125
+d2combine 0 1 exclude 0.03125
+d2combine 1 0 exclude 0.03125
+end
+case shared-cubic-tilted-last-half-touching-reverse-0.5
+d2path 0 alt m 0 0 c 2 -6 10 -2 12 4 12 12 0 12 z
+d2path 1 alt m 12 4 c 11 1 8.5 -1.5 6 -2.5 6 -14 12 -14 z
+d2combine 0 1 intersect 0.5
+d2combine 1 0 intersect 0.5
+d2combine 0 1 union 0.5
+d2combine 1 0 union 0.5
+d2combine 0 1 xor 0.5
+d2combine 1 0 xor 0.5
+d2combine 0 1 exclude 0.5
+d2combine 1 0 exclude 0.5
+end
+case shared-cubic-tilted-last-half-overlapping-reverse-0.03125
+d2path 0 alt m 0 0 c 2 -6 10 -2 12 4 12 12 0 12 z
+d2path 1 alt m 12 4 c 11 1 8.5 -1.5 6 -2.5 6 12 12 12 z
+d2combine 0 1 intersect 0.03125
+d2combine 1 0 intersect 0.03125
+d2combine 0 1 union 0.03125
+d2combine 1 0 union 0.03125
+d2combine 0 1 xor 0.03125
+d2combine 1 0 xor 0.03125
+d2combine 0 1 exclude 0.03125
+d2combine 1 0 exclude 0.03125
+end
+case shared-cubic-tilted-last-half-overlapping-reverse-0.5
+d2path 0 alt m 0 0 c 2 -6 10 -2 12 4 12 12 0 12 z
+d2path 1 alt m 12 4 c 11 1 8.5 -1.5 6 -2.5 6 12 12 12 z
+d2combine 0 1 intersect 0.5
+d2combine 1 0 intersect 0.5
+d2combine 0 1 union 0.5
+d2combine 1 0 union 0.5
+d2combine 0 1 xor 0.5
+d2combine 1 0 xor 0.5
+d2combine 0 1 exclude 0.5
+d2combine 1 0 exclude 0.5
+end
+case shared-cubic-flat-head-quarter-touching-forward-0.03125
+d2path 0 alt m -3 1 c 1 1 6 -6 13 -4 13 12 -3 12 z
+d2path 1 alt m -3 1 c -2 1 -0.9375 0.5625 0.203125 -0.0625 c 1.34375 -0.6875 2.5625 -1.5 3.875 -2.25 c 5.1875 -3 6.59375 -3.6875 8.109375 -4.0625 c 9.625 -4.4375 11.25 -4.5 13 -4 13 -14 -3 -14 z
+d2combine 0 1 intersect 0.03125
+d2combine 1 0 intersect 0.03125
+d2combine 0 1 union 0.03125
+d2combine 1 0 union 0.03125
+d2combine 0 1 xor 0.03125
+d2combine 1 0 xor 0.03125
+d2combine 0 1 exclude 0.03125
+d2combine 1 0 exclude 0.03125
+end
+case shared-cubic-flat-head-quarter-touching-forward-0.5
+d2path 0 alt m -3 1 c 1 1 6 -6 13 -4 13 12 -3 12 z
+d2path 1 alt m -3 1 c -2 1 -0.9375 0.5625 0.203125 -0.0625 c 1.34375 -0.6875 2.5625 -1.5 3.875 -2.25 c 5.1875 -3 6.59375 -3.6875 8.109375 -4.0625 c 9.625 -4.4375 11.25 -4.5 13 -4 13 -14 -3 -14 z
+d2combine 0 1 intersect 0.5
+d2combine 1 0 intersect 0.5
+d2combine 0 1 union 0.5
+d2combine 1 0 union 0.5
+d2combine 0 1 xor 0.5
+d2combine 1 0 xor 0.5
+d2combine 0 1 exclude 0.5
+d2combine 1 0 exclude 0.5
+end
+case shared-cubic-flat-head-quarter-overlapping-forward-0.03125
+d2path 0 alt m -3 1 c 1 1 6 -6 13 -4 13 12 -3 12 z
+d2path 1 alt m -3 1 c -2 1 -0.9375 0.5625 0.203125 -0.0625 c 1.34375 -0.6875 2.5625 -1.5 3.875 -2.25 c 5.1875 -3 6.59375 -3.6875 8.109375 -4.0625 c 9.625 -4.4375 11.25 -4.5 13 -4 13 12 -3 12 z
+d2combine 0 1 intersect 0.03125
+d2combine 1 0 intersect 0.03125
+d2combine 0 1 union 0.03125
+d2combine 1 0 union 0.03125
+d2combine 0 1 xor 0.03125
+d2combine 1 0 xor 0.03125
+d2combine 0 1 exclude 0.03125
+d2combine 1 0 exclude 0.03125
+end
+case shared-cubic-flat-head-quarter-overlapping-forward-0.5
+d2path 0 alt m -3 1 c 1 1 6 -6 13 -4 13 12 -3 12 z
+d2path 1 alt m -3 1 c -2 1 -0.9375 0.5625 0.203125 -0.0625 c 1.34375 -0.6875 2.5625 -1.5 3.875 -2.25 c 5.1875 -3 6.59375 -3.6875 8.109375 -4.0625 c 9.625 -4.4375 11.25 -4.5 13 -4 13 12 -3 12 z
+d2combine 0 1 intersect 0.5
+d2combine 1 0 intersect 0.5
+d2combine 0 1 union 0.5
+d2combine 1 0 union 0.5
+d2combine 0 1 xor 0.5
+d2combine 1 0 xor 0.5
+d2combine 0 1 exclude 0.5
+d2combine 1 0 exclude 0.5
+end
+case shared-cubic-flat-head-quarter-touching-reverse-0.03125
+d2path 0 alt m -3 1 c 1 1 6 -6 13 -4 13 12 -3 12 z
+d2path 1 alt m 13 -4 c 11.25 -4.5 9.625 -4.4375 8.109375 -4.0625 c 6.59375 -3.6875 5.1875 -3 3.875 -2.25 c 2.5625 -1.5 1.34375 -0.6875 0.203125 -0.0625 c -0.9375 0.5625 -2 1 -3 1 -3 -14 13 -14 z
+d2combine 0 1 intersect 0.03125
+d2combine 1 0 intersect 0.03125
+d2combine 0 1 union 0.03125
+d2combine 1 0 union 0.03125
+d2combine 0 1 xor 0.03125
+d2combine 1 0 xor 0.03125
+d2combine 0 1 exclude 0.03125
+d2combine 1 0 exclude 0.03125
+end
+case shared-cubic-flat-head-quarter-touching-reverse-0.5
+d2path 0 alt m -3 1 c 1 1 6 -6 13 -4 13 12 -3 12 z
+d2path 1 alt m 13 -4 c 11.25 -4.5 9.625 -4.4375 8.109375 -4.0625 c 6.59375 -3.6875 5.1875 -3 3.875 -2.25 c 2.5625 -1.5 1.34375 -0.6875 0.203125 -0.0625 c -0.9375 0.5625 -2 1 -3 1 -3 -14 13 -14 z
+d2combine 0 1 intersect 0.5
+d2combine 1 0 intersect 0.5
+d2combine 0 1 union 0.5
+d2combine 1 0 union 0.5
+d2combine 0 1 xor 0.5
+d2combine 1 0 xor 0.5
+d2combine 0 1 exclude 0.5
+d2combine 1 0 exclude 0.5
+end
+case shared-cubic-flat-head-quarter-overlapping-reverse-0.03125
+d2path 0 alt m -3 1 c 1 1 6 -6 13 -4 13 12 -3 12 z
+d2path 1 alt m 13 -4 c 11.25 -4.5 9.625 -4.4375 8.109375 -4.0625 c 6.59375 -3.6875 5.1875 -3 3.875 -2.25 c 2.5625 -1.5 1.34375 -0.6875 0.203125 -0.0625 c -0.9375 0.5625 -2 1 -3 1 -3 12 13 12 z
+d2combine 0 1 intersect 0.03125
+d2combine 1 0 intersect 0.03125
+d2combine 0 1 union 0.03125
+d2combine 1 0 union 0.03125
+d2combine 0 1 xor 0.03125
+d2combine 1 0 xor 0.03125
+d2combine 0 1 exclude 0.03125
+d2combine 1 0 exclude 0.03125
+end
+case shared-cubic-flat-head-quarter-overlapping-reverse-0.5
+d2path 0 alt m -3 1 c 1 1 6 -6 13 -4 13 12 -3 12 z
+d2path 1 alt m 13 -4 c 11.25 -4.5 9.625 -4.4375 8.109375 -4.0625 c 6.59375 -3.6875 5.1875 -3 3.875 -2.25 c 2.5625 -1.5 1.34375 -0.6875 0.203125 -0.0625 c -0.9375 0.5625 -2 1 -3 1 -3 12 13 12 z
+d2combine 0 1 intersect 0.5
+d2combine 1 0 intersect 0.5
+d2combine 0 1 union 0.5
+d2combine 1 0 union 0.5
+d2combine 0 1 xor 0.5
+d2combine 1 0 xor 0.5
+d2combine 0 1 exclude 0.5
+d2combine 1 0 exclude 0.5
+end
+case shared-cubic-turn-half-touching-forward-0.03125
+d2path 0 alt m 0 0 c -2 -11 13 -8 11 1 11 12 0 12 z
+d2path 1 alt m 0 0 c -1 -5.5 2.25 -7.5 5.5 -7 c 8.75 -6.5 12 -3.5 11 1 11 -14 0 -14 z
+d2combine 0 1 intersect 0.03125
+d2combine 1 0 intersect 0.03125
+d2combine 0 1 union 0.03125
+d2combine 1 0 union 0.03125
+d2combine 0 1 xor 0.03125
+d2combine 1 0 xor 0.03125
+d2combine 0 1 exclude 0.03125
+d2combine 1 0 exclude 0.03125
+end
+case shared-cubic-turn-half-touching-forward-0.5
+d2path 0 alt m 0 0 c -2 -11 13 -8 11 1 11 12 0 12 z
+d2path 1 alt m 0 0 c -1 -5.5 2.25 -7.5 5.5 -7 c 8.75 -6.5 12 -3.5 11 1 11 -14 0 -14 z
+d2combine 0 1 intersect 0.5
+d2combine 1 0 intersect 0.5
+d2combine 0 1 union 0.5
+d2combine 1 0 union 0.5
+d2combine 0 1 xor 0.5
+d2combine 1 0 xor 0.5
+d2combine 0 1 exclude 0.5
+d2combine 1 0 exclude 0.5
+end
+case shared-cubic-turn-half-overlapping-forward-0.03125
+d2path 0 alt m 0 0 c -2 -11 13 -8 11 1 11 12 0 12 z
+d2path 1 alt m 0 0 c -1 -5.5 2.25 -7.5 5.5 -7 c 8.75 -6.5 12 -3.5 11 1 11 12 0 12 z
+d2combine 0 1 intersect 0.03125
+d2combine 1 0 intersect 0.03125
+d2combine 0 1 union 0.03125
+d2combine 1 0 union 0.03125
+d2combine 0 1 xor 0.03125
+d2combine 1 0 xor 0.03125
+d2combine 0 1 exclude 0.03125
+d2combine 1 0 exclude 0.03125
+end
+case shared-cubic-turn-half-overlapping-forward-0.5
+d2path 0 alt m 0 0 c -2 -11 13 -8 11 1 11 12 0 12 z
+d2path 1 alt m 0 0 c -1 -5.5 2.25 -7.5 5.5 -7 c 8.75 -6.5 12 -3.5 11 1 11 12 0 12 z
+d2combine 0 1 intersect 0.5
+d2combine 1 0 intersect 0.5
+d2combine 0 1 union 0.5
+d2combine 1 0 union 0.5
+d2combine 0 1 xor 0.5
+d2combine 1 0 xor 0.5
+d2combine 0 1 exclude 0.5
+d2combine 1 0 exclude 0.5
+end
+case shared-cubic-turn-half-touching-reverse-0.03125
+d2path 0 alt m 0 0 c -2 -11 13 -8 11 1 11 12 0 12 z
+d2path 1 alt m 11 1 c 12 -3.5 8.75 -6.5 5.5 -7 c 2.25 -7.5 -1 -5.5 0 0 0 -14 11 -14 z
+d2combine 0 1 intersect 0.03125
+d2combine 1 0 intersect 0.03125
+d2combine 0 1 union 0.03125
+d2combine 1 0 union 0.03125
+d2combine 0 1 xor 0.03125
+d2combine 1 0 xor 0.03125
+d2combine 0 1 exclude 0.03125
+d2combine 1 0 exclude 0.03125
+end
+case shared-cubic-turn-half-touching-reverse-0.5
+d2path 0 alt m 0 0 c -2 -11 13 -8 11 1 11 12 0 12 z
+d2path 1 alt m 11 1 c 12 -3.5 8.75 -6.5 5.5 -7 c 2.25 -7.5 -1 -5.5 0 0 0 -14 11 -14 z
+d2combine 0 1 intersect 0.5
+d2combine 1 0 intersect 0.5
+d2combine 0 1 union 0.5
+d2combine 1 0 union 0.5
+d2combine 0 1 xor 0.5
+d2combine 1 0 xor 0.5
+d2combine 0 1 exclude 0.5
+d2combine 1 0 exclude 0.5
+end
+case shared-cubic-turn-half-overlapping-reverse-0.03125
+d2path 0 alt m 0 0 c -2 -11 13 -8 11 1 11 12 0 12 z
+d2path 1 alt m 11 1 c 12 -3.5 8.75 -6.5 5.5 -7 c 2.25 -7.5 -1 -5.5 0 0 0 12 11 12 z
+d2combine 0 1 intersect 0.03125
+d2combine 1 0 intersect 0.03125
+d2combine 0 1 union 0.03125
+d2combine 1 0 union 0.03125
+d2combine 0 1 xor 0.03125
+d2combine 1 0 xor 0.03125
+d2combine 0 1 exclude 0.03125
+d2combine 1 0 exclude 0.03125
+end
+case shared-cubic-turn-half-overlapping-reverse-0.5
+d2path 0 alt m 0 0 c -2 -11 13 -8 11 1 11 12 0 12 z
+d2path 1 alt m 11 1 c 12 -3.5 8.75 -6.5 5.5 -7 c 2.25 -7.5 -1 -5.5 0 0 0 12 11 12 z
+d2combine 0 1 intersect 0.5
+d2combine 1 0 intersect 0.5
+d2combine 0 1 union 0.5
+d2combine 1 0 union 0.5
+d2combine 0 1 xor 0.5
+d2combine 1 0 xor 0.5
+d2combine 0 1 exclude 0.5
+d2combine 1 0 exclude 0.5
+end
+case shared-cubic-inflect-quarter-touching-forward-0.03125
+d2path 0 alt m 0 0 c 1 -8 11 8 12 0 12 12 0 12 z
+d2path 1 alt m 0 0 c 0.25 -2 1.0625 -2.5 2.15625 -2.25 c 3.25 -2 4.625 -1 6 0 c 7.375 1 8.75 2 9.84375 2.25 c 10.9375 2.5 11.75 2 12 0 12 -14 0 -14 z
+d2combine 0 1 intersect 0.03125
+d2combine 1 0 intersect 0.03125
+d2combine 0 1 union 0.03125
+d2combine 1 0 union 0.03125
+d2combine 0 1 xor 0.03125
+d2combine 1 0 xor 0.03125
+d2combine 0 1 exclude 0.03125
+d2combine 1 0 exclude 0.03125
+end
+case shared-cubic-inflect-quarter-touching-forward-0.5
+d2path 0 alt m 0 0 c 1 -8 11 8 12 0 12 12 0 12 z
+d2path 1 alt m 0 0 c 0.25 -2 1.0625 -2.5 2.15625 -2.25 c 3.25 -2 4.625 -1 6 0 c 7.375 1 8.75 2 9.84375 2.25 c 10.9375 2.5 11.75 2 12 0 12 -14 0 -14 z
+d2combine 0 1 intersect 0.5
+d2combine 1 0 intersect 0.5
+d2combine 0 1 union 0.5
+d2combine 1 0 union 0.5
+d2combine 0 1 xor 0.5
+d2combine 1 0 xor 0.5
+d2combine 0 1 exclude 0.5
+d2combine 1 0 exclude 0.5
+end
+case shared-cubic-inflect-quarter-overlapping-forward-0.03125
+d2path 0 alt m 0 0 c 1 -8 11 8 12 0 12 12 0 12 z
+d2path 1 alt m 0 0 c 0.25 -2 1.0625 -2.5 2.15625 -2.25 c 3.25 -2 4.625 -1 6 0 c 7.375 1 8.75 2 9.84375 2.25 c 10.9375 2.5 11.75 2 12 0 12 12 0 12 z
+d2combine 0 1 intersect 0.03125
+d2combine 1 0 intersect 0.03125
+d2combine 0 1 union 0.03125
+d2combine 1 0 union 0.03125
+d2combine 0 1 xor 0.03125
+d2combine 1 0 xor 0.03125
+d2combine 0 1 exclude 0.03125
+d2combine 1 0 exclude 0.03125
+end
+case shared-cubic-inflect-quarter-overlapping-forward-0.5
+d2path 0 alt m 0 0 c 1 -8 11 8 12 0 12 12 0 12 z
+d2path 1 alt m 0 0 c 0.25 -2 1.0625 -2.5 2.15625 -2.25 c 3.25 -2 4.625 -1 6 0 c 7.375 1 8.75 2 9.84375 2.25 c 10.9375 2.5 11.75 2 12 0 12 12 0 12 z
+d2combine 0 1 intersect 0.5
+d2combine 1 0 intersect 0.5
+d2combine 0 1 union 0.5
+d2combine 1 0 union 0.5
+d2combine 0 1 xor 0.5
+d2combine 1 0 xor 0.5
+d2combine 0 1 exclude 0.5
+d2combine 1 0 exclude 0.5
+end
+case shared-cubic-inflect-quarter-touching-reverse-0.03125
+d2path 0 alt m 0 0 c 1 -8 11 8 12 0 12 12 0 12 z
+d2path 1 alt m 12 0 c 11.75 2 10.9375 2.5 9.84375 2.25 c 8.75 2 7.375 1 6 0 c 4.625 -1 3.25 -2 2.15625 -2.25 c 1.0625 -2.5 0.25 -2 0 0 0 -14 12 -14 z
+d2combine 0 1 intersect 0.03125
+d2combine 1 0 intersect 0.03125
+d2combine 0 1 union 0.03125
+d2combine 1 0 union 0.03125
+d2combine 0 1 xor 0.03125
+d2combine 1 0 xor 0.03125
+d2combine 0 1 exclude 0.03125
+d2combine 1 0 exclude 0.03125
+end
+case shared-cubic-inflect-quarter-touching-reverse-0.5
+d2path 0 alt m 0 0 c 1 -8 11 8 12 0 12 12 0 12 z
+d2path 1 alt m 12 0 c 11.75 2 10.9375 2.5 9.84375 2.25 c 8.75 2 7.375 1 6 0 c 4.625 -1 3.25 -2 2.15625 -2.25 c 1.0625 -2.5 0.25 -2 0 0 0 -14 12 -14 z
+d2combine 0 1 intersect 0.5
+d2combine 1 0 intersect 0.5
+d2combine 0 1 union 0.5
+d2combine 1 0 union 0.5
+d2combine 0 1 xor 0.5
+d2combine 1 0 xor 0.5
+d2combine 0 1 exclude 0.5
+d2combine 1 0 exclude 0.5
+end
+case shared-cubic-inflect-quarter-overlapping-reverse-0.03125
+d2path 0 alt m 0 0 c 1 -8 11 8 12 0 12 12 0 12 z
+d2path 1 alt m 12 0 c 11.75 2 10.9375 2.5 9.84375 2.25 c 8.75 2 7.375 1 6 0 c 4.625 -1 3.25 -2 2.15625 -2.25 c 1.0625 -2.5 0.25 -2 0 0 0 12 12 12 z
+d2combine 0 1 intersect 0.03125
+d2combine 1 0 intersect 0.03125
+d2combine 0 1 union 0.03125
+d2combine 1 0 union 0.03125
+d2combine 0 1 xor 0.03125
+d2combine 1 0 xor 0.03125
+d2combine 0 1 exclude 0.03125
+d2combine 1 0 exclude 0.03125
+end
+case shared-cubic-inflect-quarter-overlapping-reverse-0.5
+d2path 0 alt m 0 0 c 1 -8 11 8 12 0 12 12 0 12 z
+d2path 1 alt m 12 0 c 11.75 2 10.9375 2.5 9.84375 2.25 c 8.75 2 7.375 1 6 0 c 4.625 -1 3.25 -2 2.15625 -2.25 c 1.0625 -2.5 0.25 -2 0 0 0 12 12 12 z
+d2combine 0 1 intersect 0.5
+d2combine 1 0 intersect 0.5
+d2combine 0 1 union 0.5
+d2combine 1 0 union 0.5
+d2combine 0 1 xor 0.5
+d2combine 1 0 xor 0.5
+d2combine 0 1 exclude 0.5
+d2combine 1 0 exclude 0.5
+end
+case shared-cubic-inflect-middle-touching-forward-0.03125
+d2path 0 alt m 0 0 c 1 -8 11 8 12 0 12 12 0 12 z
+d2path 1 alt m 2.15625 -2.25 c 3.25 -2 4.625 -1 6 0 c 7.375 1 8.75 2 9.84375 2.25 9.84375 -14 2.15625 -14 z
+d2combine 0 1 intersect 0.03125
+d2combine 1 0 intersect 0.03125
+d2combine 0 1 union 0.03125
+d2combine 1 0 union 0.03125
+d2combine 0 1 xor 0.03125
+d2combine 1 0 xor 0.03125
+d2combine 0 1 exclude 0.03125
+d2combine 1 0 exclude 0.03125
+end
+case shared-cubic-inflect-middle-touching-forward-0.5
+d2path 0 alt m 0 0 c 1 -8 11 8 12 0 12 12 0 12 z
+d2path 1 alt m 2.15625 -2.25 c 3.25 -2 4.625 -1 6 0 c 7.375 1 8.75 2 9.84375 2.25 9.84375 -14 2.15625 -14 z
+d2combine 0 1 intersect 0.5
+d2combine 1 0 intersect 0.5
+d2combine 0 1 union 0.5
+d2combine 1 0 union 0.5
+d2combine 0 1 xor 0.5
+d2combine 1 0 xor 0.5
+d2combine 0 1 exclude 0.5
+d2combine 1 0 exclude 0.5
+end
+case shared-cubic-inflect-middle-overlapping-forward-0.03125
+d2path 0 alt m 0 0 c 1 -8 11 8 12 0 12 12 0 12 z
+d2path 1 alt m 2.15625 -2.25 c 3.25 -2 4.625 -1 6 0 c 7.375 1 8.75 2 9.84375 2.25 9.84375 12 2.15625 12 z
+d2combine 0 1 intersect 0.03125
+d2combine 1 0 intersect 0.03125
+d2combine 0 1 union 0.03125
+d2combine 1 0 union 0.03125
+d2combine 0 1 xor 0.03125
+d2combine 1 0 xor 0.03125
+d2combine 0 1 exclude 0.03125
+d2combine 1 0 exclude 0.03125
+end
+case shared-cubic-inflect-middle-overlapping-forward-0.5
+d2path 0 alt m 0 0 c 1 -8 11 8 12 0 12 12 0 12 z
+d2path 1 alt m 2.15625 -2.25 c 3.25 -2 4.625 -1 6 0 c 7.375 1 8.75 2 9.84375 2.25 9.84375 12 2.15625 12 z
+d2combine 0 1 intersect 0.5
+d2combine 1 0 intersect 0.5
+d2combine 0 1 union 0.5
+d2combine 1 0 union 0.5
+d2combine 0 1 xor 0.5
+d2combine 1 0 xor 0.5
+d2combine 0 1 exclude 0.5
+d2combine 1 0 exclude 0.5
+end
+case shared-cubic-inflect-middle-touching-reverse-0.03125
+d2path 0 alt m 0 0 c 1 -8 11 8 12 0 12 12 0 12 z
+d2path 1 alt m 9.84375 2.25 c 8.75 2 7.375 1 6 0 c 4.625 -1 3.25 -2 2.15625 -2.25 2.15625 -14 9.84375 -14 z
+d2combine 0 1 intersect 0.03125
+d2combine 1 0 intersect 0.03125
+d2combine 0 1 union 0.03125
+d2combine 1 0 union 0.03125
+d2combine 0 1 xor 0.03125
+d2combine 1 0 xor 0.03125
+d2combine 0 1 exclude 0.03125
+d2combine 1 0 exclude 0.03125
+end
+case shared-cubic-inflect-middle-touching-reverse-0.5
+d2path 0 alt m 0 0 c 1 -8 11 8 12 0 12 12 0 12 z
+d2path 1 alt m 9.84375 2.25 c 8.75 2 7.375 1 6 0 c 4.625 -1 3.25 -2 2.15625 -2.25 2.15625 -14 9.84375 -14 z
+d2combine 0 1 intersect 0.5
+d2combine 1 0 intersect 0.5
+d2combine 0 1 union 0.5
+d2combine 1 0 union 0.5
+d2combine 0 1 xor 0.5
+d2combine 1 0 xor 0.5
+d2combine 0 1 exclude 0.5
+d2combine 1 0 exclude 0.5
+end
+case shared-cubic-inflect-middle-overlapping-reverse-0.03125
+d2path 0 alt m 0 0 c 1 -8 11 8 12 0 12 12 0 12 z
+d2path 1 alt m 9.84375 2.25 c 8.75 2 7.375 1 6 0 c 4.625 -1 3.25 -2 2.15625 -2.25 2.15625 12 9.84375 12 z
+d2combine 0 1 intersect 0.03125
+d2combine 1 0 intersect 0.03125
+d2combine 0 1 union 0.03125
+d2combine 1 0 union 0.03125
+d2combine 0 1 xor 0.03125
+d2combine 1 0 xor 0.03125
+d2combine 0 1 exclude 0.03125
+d2combine 1 0 exclude 0.03125
+end
+case shared-cubic-inflect-middle-overlapping-reverse-0.5
+d2path 0 alt m 0 0 c 1 -8 11 8 12 0 12 12 0 12 z
+d2path 1 alt m 9.84375 2.25 c 8.75 2 7.375 1 6 0 c 4.625 -1 3.25 -2 2.15625 -2.25 2.15625 12 9.84375 12 z
+d2combine 0 1 intersect 0.5
+d2combine 1 0 intersect 0.5
+d2combine 0 1 union 0.5
+d2combine 1 0 union 0.5
+d2combine 0 1 xor 0.5
+d2combine 1 0 xor 0.5
+d2combine 0 1 exclude 0.5
+d2combine 1 0 exclude 0.5
 end
