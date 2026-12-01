@@ -7152,6 +7152,646 @@ d2clear 17 55 97 201
 d2grad -4 -4 5 5 rad 22 mirror 664614000000000000000000000000000000 332307000000000000000000000000000000 0 0 664614000000000000000000000000000000 664614000000000000000000000000000000 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233 0.625 1 0 0 1 0 0
 d2read
 end
+case gradient-constant-opacity-rect-aliased-quarter-clear-lin-one
+d2target 6 6
+d2clear 0 0 0 0
+d2rect 0 0.1875 0.625 4.625 4.125
+d2aa aliased
+d2gradg 0 lin 22 clamp 0.5 0.5 4 3.5 1 0 227 31 67 211 0.25 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-rect-aliased-quarter-clear-lin-two
+d2target 6 6
+d2clear 0 0 0 0
+d2rect 0 0.1875 0.625 4.625 4.125
+d2aa aliased
+d2gradg 0 lin 22 clamp 0.5 0.5 4 3.5 2 0 227 31 67 211 1 227 31 67 211 0.25 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-rect-aliased-quarter-clear-rad-one
+d2target 6 6
+d2clear 0 0 0 0
+d2rect 0 0.1875 0.625 4.625 4.125
+d2aa aliased
+d2gradg 0 rad 22 clamp 3 3 0 0 3 2.25 1 0 227 31 67 211 0.25 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-rect-aliased-quarter-clear-rad-two
+d2target 6 6
+d2clear 0 0 0 0
+d2rect 0 0.1875 0.625 4.625 4.125
+d2aa aliased
+d2gradg 0 rad 22 clamp 3 3 0 0 3 2.25 2 0 227 31 67 211 1 227 31 67 211 0.25 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-rect-aliased-quarter-color-lin-one
+d2target 6 6
+d2clear 19 55 87 201
+d2rect 0 0.1875 0.625 4.625 4.125
+d2aa aliased
+d2gradg 0 lin 22 clamp 0.5 0.5 4 3.5 1 0 227 31 67 211 0.25 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-rect-aliased-quarter-color-lin-two
+d2target 6 6
+d2clear 19 55 87 201
+d2rect 0 0.1875 0.625 4.625 4.125
+d2aa aliased
+d2gradg 0 lin 22 clamp 0.5 0.5 4 3.5 2 0 227 31 67 211 1 227 31 67 211 0.25 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-rect-aliased-quarter-color-rad-one
+d2target 6 6
+d2clear 19 55 87 201
+d2rect 0 0.1875 0.625 4.625 4.125
+d2aa aliased
+d2gradg 0 rad 22 clamp 3 3 0 0 3 2.25 1 0 227 31 67 211 0.25 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-rect-aliased-quarter-color-rad-two
+d2target 6 6
+d2clear 19 55 87 201
+d2rect 0 0.1875 0.625 4.625 4.125
+d2aa aliased
+d2gradg 0 rad 22 clamp 3 3 0 0 3 2.25 2 0 227 31 67 211 1 227 31 67 211 0.25 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-rect-aliased-three-quarters-clear-lin-one
+d2target 6 6
+d2clear 0 0 0 0
+d2rect 0 0.1875 0.625 4.625 4.125
+d2aa aliased
+d2gradg 0 lin 22 clamp 0.5 0.5 4 3.5 1 0 227 31 67 211 0.75 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-rect-aliased-three-quarters-clear-lin-two
+d2target 6 6
+d2clear 0 0 0 0
+d2rect 0 0.1875 0.625 4.625 4.125
+d2aa aliased
+d2gradg 0 lin 22 clamp 0.5 0.5 4 3.5 2 0 227 31 67 211 1 227 31 67 211 0.75 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-rect-aliased-three-quarters-clear-rad-one
+d2target 6 6
+d2clear 0 0 0 0
+d2rect 0 0.1875 0.625 4.625 4.125
+d2aa aliased
+d2gradg 0 rad 22 clamp 3 3 0 0 3 2.25 1 0 227 31 67 211 0.75 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-rect-aliased-three-quarters-clear-rad-two
+d2target 6 6
+d2clear 0 0 0 0
+d2rect 0 0.1875 0.625 4.625 4.125
+d2aa aliased
+d2gradg 0 rad 22 clamp 3 3 0 0 3 2.25 2 0 227 31 67 211 1 227 31 67 211 0.75 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-rect-aliased-three-quarters-color-lin-one
+d2target 6 6
+d2clear 19 55 87 201
+d2rect 0 0.1875 0.625 4.625 4.125
+d2aa aliased
+d2gradg 0 lin 22 clamp 0.5 0.5 4 3.5 1 0 227 31 67 211 0.75 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-rect-aliased-three-quarters-color-lin-two
+d2target 6 6
+d2clear 19 55 87 201
+d2rect 0 0.1875 0.625 4.625 4.125
+d2aa aliased
+d2gradg 0 lin 22 clamp 0.5 0.5 4 3.5 2 0 227 31 67 211 1 227 31 67 211 0.75 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-rect-aliased-three-quarters-color-rad-one
+d2target 6 6
+d2clear 19 55 87 201
+d2rect 0 0.1875 0.625 4.625 4.125
+d2aa aliased
+d2gradg 0 rad 22 clamp 3 3 0 0 3 2.25 1 0 227 31 67 211 0.75 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-rect-aliased-three-quarters-color-rad-two
+d2target 6 6
+d2clear 19 55 87 201
+d2rect 0 0.1875 0.625 4.625 4.125
+d2aa aliased
+d2gradg 0 rad 22 clamp 3 3 0 0 3 2.25 2 0 227 31 67 211 1 227 31 67 211 0.75 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-rect-per-quarter-clear-lin-one
+d2target 6 6
+d2clear 0 0 0 0
+d2rect 0 0.1875 0.625 4.625 4.125
+d2aa per
+d2gradg 0 lin 22 clamp 0.5 0.5 4 3.5 1 0 227 31 67 211 0.25 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-rect-per-quarter-clear-lin-two
+d2target 6 6
+d2clear 0 0 0 0
+d2rect 0 0.1875 0.625 4.625 4.125
+d2aa per
+d2gradg 0 lin 22 clamp 0.5 0.5 4 3.5 2 0 227 31 67 211 1 227 31 67 211 0.25 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-rect-per-quarter-clear-rad-one
+d2target 6 6
+d2clear 0 0 0 0
+d2rect 0 0.1875 0.625 4.625 4.125
+d2aa per
+d2gradg 0 rad 22 clamp 3 3 0 0 3 2.25 1 0 227 31 67 211 0.25 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-rect-per-quarter-clear-rad-two
+d2target 6 6
+d2clear 0 0 0 0
+d2rect 0 0.1875 0.625 4.625 4.125
+d2aa per
+d2gradg 0 rad 22 clamp 3 3 0 0 3 2.25 2 0 227 31 67 211 1 227 31 67 211 0.25 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-rect-per-quarter-color-lin-one
+d2target 6 6
+d2clear 19 55 87 201
+d2rect 0 0.1875 0.625 4.625 4.125
+d2aa per
+d2gradg 0 lin 22 clamp 0.5 0.5 4 3.5 1 0 227 31 67 211 0.25 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-rect-per-quarter-color-lin-two
+d2target 6 6
+d2clear 19 55 87 201
+d2rect 0 0.1875 0.625 4.625 4.125
+d2aa per
+d2gradg 0 lin 22 clamp 0.5 0.5 4 3.5 2 0 227 31 67 211 1 227 31 67 211 0.25 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-rect-per-quarter-color-rad-one
+d2target 6 6
+d2clear 19 55 87 201
+d2rect 0 0.1875 0.625 4.625 4.125
+d2aa per
+d2gradg 0 rad 22 clamp 3 3 0 0 3 2.25 1 0 227 31 67 211 0.25 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-rect-per-quarter-color-rad-two
+d2target 6 6
+d2clear 19 55 87 201
+d2rect 0 0.1875 0.625 4.625 4.125
+d2aa per
+d2gradg 0 rad 22 clamp 3 3 0 0 3 2.25 2 0 227 31 67 211 1 227 31 67 211 0.25 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-rect-per-three-quarters-clear-lin-one
+d2target 6 6
+d2clear 0 0 0 0
+d2rect 0 0.1875 0.625 4.625 4.125
+d2aa per
+d2gradg 0 lin 22 clamp 0.5 0.5 4 3.5 1 0 227 31 67 211 0.75 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-rect-per-three-quarters-clear-lin-two
+d2target 6 6
+d2clear 0 0 0 0
+d2rect 0 0.1875 0.625 4.625 4.125
+d2aa per
+d2gradg 0 lin 22 clamp 0.5 0.5 4 3.5 2 0 227 31 67 211 1 227 31 67 211 0.75 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-rect-per-three-quarters-clear-rad-one
+d2target 6 6
+d2clear 0 0 0 0
+d2rect 0 0.1875 0.625 4.625 4.125
+d2aa per
+d2gradg 0 rad 22 clamp 3 3 0 0 3 2.25 1 0 227 31 67 211 0.75 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-rect-per-three-quarters-clear-rad-two
+d2target 6 6
+d2clear 0 0 0 0
+d2rect 0 0.1875 0.625 4.625 4.125
+d2aa per
+d2gradg 0 rad 22 clamp 3 3 0 0 3 2.25 2 0 227 31 67 211 1 227 31 67 211 0.75 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-rect-per-three-quarters-color-lin-one
+d2target 6 6
+d2clear 19 55 87 201
+d2rect 0 0.1875 0.625 4.625 4.125
+d2aa per
+d2gradg 0 lin 22 clamp 0.5 0.5 4 3.5 1 0 227 31 67 211 0.75 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-rect-per-three-quarters-color-lin-two
+d2target 6 6
+d2clear 19 55 87 201
+d2rect 0 0.1875 0.625 4.625 4.125
+d2aa per
+d2gradg 0 lin 22 clamp 0.5 0.5 4 3.5 2 0 227 31 67 211 1 227 31 67 211 0.75 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-rect-per-three-quarters-color-rad-one
+d2target 6 6
+d2clear 19 55 87 201
+d2rect 0 0.1875 0.625 4.625 4.125
+d2aa per
+d2gradg 0 rad 22 clamp 3 3 0 0 3 2.25 1 0 227 31 67 211 0.75 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-rect-per-three-quarters-color-rad-two
+d2target 6 6
+d2clear 19 55 87 201
+d2rect 0 0.1875 0.625 4.625 4.125
+d2aa per
+d2gradg 0 rad 22 clamp 3 3 0 0 3 2.25 2 0 227 31 67 211 1 227 31 67 211 0.75 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-ellipse-aliased-quarter-clear-lin-one
+d2target 6 6
+d2clear 0 0 0 0
+d2ell 0 3 3 2.625 2.25
+d2aa aliased
+d2gradg 0 lin 22 clamp 0.5 0.5 4 3.5 1 0 227 31 67 211 0.25 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-ellipse-aliased-quarter-clear-lin-two
+d2target 6 6
+d2clear 0 0 0 0
+d2ell 0 3 3 2.625 2.25
+d2aa aliased
+d2gradg 0 lin 22 clamp 0.5 0.5 4 3.5 2 0 227 31 67 211 1 227 31 67 211 0.25 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-ellipse-aliased-quarter-clear-rad-one
+d2target 6 6
+d2clear 0 0 0 0
+d2ell 0 3 3 2.625 2.25
+d2aa aliased
+d2gradg 0 rad 22 clamp 3 3 0 0 3 2.25 1 0 227 31 67 211 0.25 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-ellipse-aliased-quarter-clear-rad-two
+d2target 6 6
+d2clear 0 0 0 0
+d2ell 0 3 3 2.625 2.25
+d2aa aliased
+d2gradg 0 rad 22 clamp 3 3 0 0 3 2.25 2 0 227 31 67 211 1 227 31 67 211 0.25 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-ellipse-aliased-quarter-color-lin-one
+d2target 6 6
+d2clear 19 55 87 201
+d2ell 0 3 3 2.625 2.25
+d2aa aliased
+d2gradg 0 lin 22 clamp 0.5 0.5 4 3.5 1 0 227 31 67 211 0.25 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-ellipse-aliased-quarter-color-lin-two
+d2target 6 6
+d2clear 19 55 87 201
+d2ell 0 3 3 2.625 2.25
+d2aa aliased
+d2gradg 0 lin 22 clamp 0.5 0.5 4 3.5 2 0 227 31 67 211 1 227 31 67 211 0.25 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-ellipse-aliased-quarter-color-rad-one
+d2target 6 6
+d2clear 19 55 87 201
+d2ell 0 3 3 2.625 2.25
+d2aa aliased
+d2gradg 0 rad 22 clamp 3 3 0 0 3 2.25 1 0 227 31 67 211 0.25 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-ellipse-aliased-quarter-color-rad-two
+d2target 6 6
+d2clear 19 55 87 201
+d2ell 0 3 3 2.625 2.25
+d2aa aliased
+d2gradg 0 rad 22 clamp 3 3 0 0 3 2.25 2 0 227 31 67 211 1 227 31 67 211 0.25 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-ellipse-aliased-three-quarters-clear-lin-one
+d2target 6 6
+d2clear 0 0 0 0
+d2ell 0 3 3 2.625 2.25
+d2aa aliased
+d2gradg 0 lin 22 clamp 0.5 0.5 4 3.5 1 0 227 31 67 211 0.75 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-ellipse-aliased-three-quarters-clear-lin-two
+d2target 6 6
+d2clear 0 0 0 0
+d2ell 0 3 3 2.625 2.25
+d2aa aliased
+d2gradg 0 lin 22 clamp 0.5 0.5 4 3.5 2 0 227 31 67 211 1 227 31 67 211 0.75 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-ellipse-aliased-three-quarters-clear-rad-one
+d2target 6 6
+d2clear 0 0 0 0
+d2ell 0 3 3 2.625 2.25
+d2aa aliased
+d2gradg 0 rad 22 clamp 3 3 0 0 3 2.25 1 0 227 31 67 211 0.75 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-ellipse-aliased-three-quarters-clear-rad-two
+d2target 6 6
+d2clear 0 0 0 0
+d2ell 0 3 3 2.625 2.25
+d2aa aliased
+d2gradg 0 rad 22 clamp 3 3 0 0 3 2.25 2 0 227 31 67 211 1 227 31 67 211 0.75 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-ellipse-aliased-three-quarters-color-lin-one
+d2target 6 6
+d2clear 19 55 87 201
+d2ell 0 3 3 2.625 2.25
+d2aa aliased
+d2gradg 0 lin 22 clamp 0.5 0.5 4 3.5 1 0 227 31 67 211 0.75 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-ellipse-aliased-three-quarters-color-lin-two
+d2target 6 6
+d2clear 19 55 87 201
+d2ell 0 3 3 2.625 2.25
+d2aa aliased
+d2gradg 0 lin 22 clamp 0.5 0.5 4 3.5 2 0 227 31 67 211 1 227 31 67 211 0.75 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-ellipse-aliased-three-quarters-color-rad-one
+d2target 6 6
+d2clear 19 55 87 201
+d2ell 0 3 3 2.625 2.25
+d2aa aliased
+d2gradg 0 rad 22 clamp 3 3 0 0 3 2.25 1 0 227 31 67 211 0.75 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-ellipse-aliased-three-quarters-color-rad-two
+d2target 6 6
+d2clear 19 55 87 201
+d2ell 0 3 3 2.625 2.25
+d2aa aliased
+d2gradg 0 rad 22 clamp 3 3 0 0 3 2.25 2 0 227 31 67 211 1 227 31 67 211 0.75 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-ellipse-per-quarter-clear-lin-one
+d2target 6 6
+d2clear 0 0 0 0
+d2ell 0 3 3 2.625 2.25
+d2aa per
+d2gradg 0 lin 22 clamp 0.5 0.5 4 3.5 1 0 227 31 67 211 0.25 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-ellipse-per-quarter-clear-lin-two
+d2target 6 6
+d2clear 0 0 0 0
+d2ell 0 3 3 2.625 2.25
+d2aa per
+d2gradg 0 lin 22 clamp 0.5 0.5 4 3.5 2 0 227 31 67 211 1 227 31 67 211 0.25 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-ellipse-per-quarter-clear-rad-one
+d2target 6 6
+d2clear 0 0 0 0
+d2ell 0 3 3 2.625 2.25
+d2aa per
+d2gradg 0 rad 22 clamp 3 3 0 0 3 2.25 1 0 227 31 67 211 0.25 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-ellipse-per-quarter-clear-rad-two
+d2target 6 6
+d2clear 0 0 0 0
+d2ell 0 3 3 2.625 2.25
+d2aa per
+d2gradg 0 rad 22 clamp 3 3 0 0 3 2.25 2 0 227 31 67 211 1 227 31 67 211 0.25 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-ellipse-per-quarter-color-lin-one
+d2target 6 6
+d2clear 19 55 87 201
+d2ell 0 3 3 2.625 2.25
+d2aa per
+d2gradg 0 lin 22 clamp 0.5 0.5 4 3.5 1 0 227 31 67 211 0.25 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-ellipse-per-quarter-color-lin-two
+d2target 6 6
+d2clear 19 55 87 201
+d2ell 0 3 3 2.625 2.25
+d2aa per
+d2gradg 0 lin 22 clamp 0.5 0.5 4 3.5 2 0 227 31 67 211 1 227 31 67 211 0.25 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-ellipse-per-quarter-color-rad-one
+d2target 6 6
+d2clear 19 55 87 201
+d2ell 0 3 3 2.625 2.25
+d2aa per
+d2gradg 0 rad 22 clamp 3 3 0 0 3 2.25 1 0 227 31 67 211 0.25 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-ellipse-per-quarter-color-rad-two
+d2target 6 6
+d2clear 19 55 87 201
+d2ell 0 3 3 2.625 2.25
+d2aa per
+d2gradg 0 rad 22 clamp 3 3 0 0 3 2.25 2 0 227 31 67 211 1 227 31 67 211 0.25 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-ellipse-per-three-quarters-clear-lin-one
+d2target 6 6
+d2clear 0 0 0 0
+d2ell 0 3 3 2.625 2.25
+d2aa per
+d2gradg 0 lin 22 clamp 0.5 0.5 4 3.5 1 0 227 31 67 211 0.75 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-ellipse-per-three-quarters-clear-lin-two
+d2target 6 6
+d2clear 0 0 0 0
+d2ell 0 3 3 2.625 2.25
+d2aa per
+d2gradg 0 lin 22 clamp 0.5 0.5 4 3.5 2 0 227 31 67 211 1 227 31 67 211 0.75 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-ellipse-per-three-quarters-clear-rad-one
+d2target 6 6
+d2clear 0 0 0 0
+d2ell 0 3 3 2.625 2.25
+d2aa per
+d2gradg 0 rad 22 clamp 3 3 0 0 3 2.25 1 0 227 31 67 211 0.75 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-ellipse-per-three-quarters-clear-rad-two
+d2target 6 6
+d2clear 0 0 0 0
+d2ell 0 3 3 2.625 2.25
+d2aa per
+d2gradg 0 rad 22 clamp 3 3 0 0 3 2.25 2 0 227 31 67 211 1 227 31 67 211 0.75 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-ellipse-per-three-quarters-color-lin-one
+d2target 6 6
+d2clear 19 55 87 201
+d2ell 0 3 3 2.625 2.25
+d2aa per
+d2gradg 0 lin 22 clamp 0.5 0.5 4 3.5 1 0 227 31 67 211 0.75 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-ellipse-per-three-quarters-color-lin-two
+d2target 6 6
+d2clear 19 55 87 201
+d2ell 0 3 3 2.625 2.25
+d2aa per
+d2gradg 0 lin 22 clamp 0.5 0.5 4 3.5 2 0 227 31 67 211 1 227 31 67 211 0.75 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-ellipse-per-three-quarters-color-rad-one
+d2target 6 6
+d2clear 19 55 87 201
+d2ell 0 3 3 2.625 2.25
+d2aa per
+d2gradg 0 rad 22 clamp 3 3 0 0 3 2.25 1 0 227 31 67 211 0.75 1 0 0 1 0 0
+d2read
+end
+case gradient-constant-opacity-ellipse-per-three-quarters-color-rad-two
+d2target 6 6
+d2clear 19 55 87 201
+d2ell 0 3 3 2.625 2.25
+d2aa per
+d2gradg 0 rad 22 clamp 3 3 0 0 3 2.25 2 0 227 31 67 211 1 227 31 67 211 0.75 1 0 0 1 0 0
+d2read
+end
+case radial-center-step-wide-x-before-center
+d2target 6 6
+d2clear 0 0 0 0
+d2aa aliased
+d2rect 0 -1 -1 7 7
+d2gradg 0 rad 22 clamp 2.999998 3 0 0 3 2.25 2 0 249 0 87 255 1 0 255 231 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-center-step-wide-x-before-brush
+d2target 6 6
+d2clear 0 0 0 0
+d2aa aliased
+d2rect 0 -1 -1 7 7
+d2gradg 0 rad 22 clamp 3 3 0 0 3 2.25 2 0 249 0 87 255 1 0 255 231 255 1 1 0 0 1 -0.0000019073486 0
+d2read
+end
+case radial-center-step-wide-y-before-center
+d2target 6 6
+d2clear 0 0 0 0
+d2aa aliased
+d2rect 0 -1 -1 7 7
+d2gradg 0 rad 22 clamp 3 2.999998 0 0 3 2.25 2 0 249 0 87 255 1 0 255 231 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-center-step-wide-y-before-brush
+d2target 6 6
+d2clear 0 0 0 0
+d2aa aliased
+d2rect 0 -1 -1 7 7
+d2gradg 0 rad 22 clamp 3 3 0 0 3 2.25 2 0 249 0 87 255 1 0 255 231 255 1 1 0 0 1 0 -0.0000019073486
+d2read
+end
+case radial-center-step-wide-x-after-center
+d2target 6 6
+d2clear 0 0 0 0
+d2aa aliased
+d2rect 0 -1 -1 7 7
+d2gradg 0 rad 22 clamp 3.000002 3 0 0 3 2.25 2 0 249 0 87 255 1 0 255 231 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-center-step-wide-x-after-brush
+d2target 6 6
+d2clear 0 0 0 0
+d2aa aliased
+d2rect 0 -1 -1 7 7
+d2gradg 0 rad 22 clamp 3 3 0 0 3 2.25 2 0 249 0 87 255 1 0 255 231 255 1 1 0 0 1 0.0000019073486 0
+d2read
+end
+case radial-center-step-wide-y-after-center
+d2target 6 6
+d2clear 0 0 0 0
+d2aa aliased
+d2rect 0 -1 -1 7 7
+d2gradg 0 rad 22 clamp 3 3.000002 0 0 3 2.25 2 0 249 0 87 255 1 0 255 231 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-center-step-wide-y-after-brush
+d2target 6 6
+d2clear 0 0 0 0
+d2aa aliased
+d2rect 0 -1 -1 7 7
+d2gradg 0 rad 22 clamp 3 3 0 0 3 2.25 2 0 249 0 87 255 1 0 255 231 255 1 1 0 0 1 0 0.0000019073486
+d2read
+end
+case radial-center-step-tall-x-before-center
+d2target 6 6
+d2clear 0 0 0 0
+d2aa aliased
+d2rect 0 -1 -1 7 7
+d2gradg 0 rad 22 clamp 2.999998 3 0 0 2.25 3 2 0 249 0 87 255 1 0 255 231 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-center-step-tall-x-before-brush
+d2target 6 6
+d2clear 0 0 0 0
+d2aa aliased
+d2rect 0 -1 -1 7 7
+d2gradg 0 rad 22 clamp 3 3 0 0 2.25 3 2 0 249 0 87 255 1 0 255 231 255 1 1 0 0 1 -0.0000019073486 0
+d2read
+end
+case radial-center-step-tall-y-before-center
+d2target 6 6
+d2clear 0 0 0 0
+d2aa aliased
+d2rect 0 -1 -1 7 7
+d2gradg 0 rad 22 clamp 3 2.999998 0 0 2.25 3 2 0 249 0 87 255 1 0 255 231 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-center-step-tall-y-before-brush
+d2target 6 6
+d2clear 0 0 0 0
+d2aa aliased
+d2rect 0 -1 -1 7 7
+d2gradg 0 rad 22 clamp 3 3 0 0 2.25 3 2 0 249 0 87 255 1 0 255 231 255 1 1 0 0 1 0 -0.0000019073486
+d2read
+end
+case radial-center-step-tall-x-after-center
+d2target 6 6
+d2clear 0 0 0 0
+d2aa aliased
+d2rect 0 -1 -1 7 7
+d2gradg 0 rad 22 clamp 3.000002 3 0 0 2.25 3 2 0 249 0 87 255 1 0 255 231 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-center-step-tall-x-after-brush
+d2target 6 6
+d2clear 0 0 0 0
+d2aa aliased
+d2rect 0 -1 -1 7 7
+d2gradg 0 rad 22 clamp 3 3 0 0 2.25 3 2 0 249 0 87 255 1 0 255 231 255 1 1 0 0 1 0.0000019073486 0
+d2read
+end
+case radial-center-step-tall-y-after-center
+d2target 6 6
+d2clear 0 0 0 0
+d2aa aliased
+d2rect 0 -1 -1 7 7
+d2gradg 0 rad 22 clamp 3 3.000002 0 0 2.25 3 2 0 249 0 87 255 1 0 255 231 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-center-step-tall-y-after-brush
+d2target 6 6
+d2clear 0 0 0 0
+d2aa aliased
+d2rect 0 -1 -1 7 7
+d2gradg 0 rad 22 clamp 3 3 0 0 2.25 3 2 0 249 0 87 255 1 0 255 231 255 1 1 0 0 1 0 0.0000019073486
+d2read
+end
 case linear-projection-range-long-horizontal-62-identity-clamp
 d2target 4 4
 d2clear 17 55 97 201
