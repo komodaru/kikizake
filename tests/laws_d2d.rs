@@ -1,6 +1,7 @@
 //! Properties of the Direct2D model (src/model/d2d.rs) that hold whatever the measured details:
 //! exhaustive over small domains, property-based elsewhere. With Windows' answers they are what
 //! cargo-mutants counts on to catch every mutant of the model.
+mod pairs;
 use proptest::prelude::*;
 use kikizake::case::parse_cases;
 use kikizake::model::d2d::*;
@@ -846,7 +847,7 @@ proptest! {
             prop_assert_eq!(&gradient[..header], &solid[..header]);
             // The antialiased brush paths can round coverage composition
             // differently by one color level, with the same output alpha.
-            for (gradient, solid) in gradient[header..].iter().zip(&solid[header..]) {
+            for (gradient, solid) in pairs::zip_eq(&gradient[header..], &solid[header..]) {
                 prop_assert_eq!(gradient.len(), 6 * 8);
                 prop_assert_eq!(solid.len(), 6 * 8);
                 for i in (0..gradient.len()).step_by(2) {
