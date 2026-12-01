@@ -160,6 +160,25 @@ fn check_bitmap_affine_opacity(arch: u32, recorded: &case::Output, modeled: &cas
     }
 }
 
+fn check_bitmap_weight_rounding(arch: u32, recorded: &case::Output, modeled: &case::Output) {
+    let check = |suffix: &str| {
+        let name = format!("bitmap-weight-rounding-{suffix}");
+        let reference = recorded.cases.iter().find(|(n, _)| n == &name).expect("missing bitmap sampling recording");
+        assert_eq!(modeled.cases.iter().find(|(n, _)| n == &name), Some(reference), "{name} on Windows x{arch}");
+        let first = reference.1.iter().position(|line| line.starts_with("px ")).expect("missing bitmap pixels");
+        &reference.1[first..]
+    };
+    for mapping in ["shear", "reflected"] {
+        for dims in ["2x2", "2x3", "3x2", "3x3", "4x4", "4x5", "5x4", "8x8"] {
+            assert_eq!(check(&format!("{dims}-{mapping}-draw")), check(&format!("{dims}-{mapping}-brush")),
+                "{dims} {mapping} on Windows x{arch}");
+        }
+    }
+    for suffix in ["1x4-inverse-cut", "4x4-inverse-cut", "4x2-wrap-repeat", "4x2-mirror-repeat"] {
+        check(suffix);
+    }
+}
+
 #[test]
 fn models_match_windows() {
     let mut bad = Vec::new();
@@ -318,6 +337,7 @@ fn models_match_windows() {
                 check_tess_hollow_workspace(arch, &expected, &actual);
                 check_tess_hollow_lines(arch, &expected, &actual);
                 check_bitmap_affine_opacity(arch, &expected, &actual);
+                check_bitmap_weight_rounding(arch, &expected, &actual);
                 let cubic_paths = expected.cases.iter().filter(|(name, _)| name.starts_with("cubic-path-"));
                 assert_eq!(cubic_paths.clone().count(), 43, "{s}-{arch}: cubic path recordings");
                 for reference in cubic_paths {

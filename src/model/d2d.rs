@@ -61,14 +61,19 @@ pub fn mul(a: &M, b: &M) -> M {
 /// when it is finite (so a subnormal determinant is not, an infinite one is), each element
 /// times it.
 pub fn invert(m: &M) -> (bool, M) {
+    if let Some(inverse) = inverse_matrix(m) {
+        hit(clause::D2D_INV);
+        (true, inverse)
+    } else {
+        hit(clause::D2D_INV_SINGULAR);
+        (false, *m)
+    }
+}
+
+fn inverse_matrix(m: &M) -> Option<M> {
     let [a, b, c, d, x, y] = *m;
     let i = 1.0 / (a * d - b * c);
-    if !i.is_finite() {
-        hit(clause::D2D_INV_SINGULAR);
-        return (false, *m);
-    }
-    hit(clause::D2D_INV);
-    (true, [d * i, -b * i, -c * i, a * i, (c * y - d * x) * i, (b * x - a * y) * i])
+    i.is_finite().then(|| [d * i, -b * i, -c * i, a * i, (c * y - d * x) * i, (b * x - a * y) * i])
 }
 
 /// the x86 "indefinite" NaN an invalid operation gives
@@ -2014,19 +2019,6 @@ impl Paint<'_> {
 fn texel_at(bmp: &Bitmap, place: Place, ext: (Extend, Extend), interp: Interp, opacity: f32, x: usize, y: usize) -> [u8; 4] {
     {
         let (cx, cy) = (x as f64 + 0.5, y as f64 + 0.5);
-        let (u, v) = match place {
-            Place::Rect { dst, src } => {
-                let [dl, dt, dr, db] = dst.map(f64::from);
-                let [sl, st, sr, sb] = src.map(f64::from);
-                (sl + (cx - dl) * (sr - sl) / (dr - dl), st + (cy - dt) * (sb - st) / (db - dt))
-            }
-            Place::Brush { m, .. } => {
-                let m = m.map(f64::from);
-                let det = m[0] * m[3] - m[1] * m[2];
-                let (px, py) = (cx - m[4], cy - m[5]);
-                ((m[3] * px - m[2] * py) / det, (-m[1] * px + m[0] * py) / det)
-            }
-        };
         // (MEASURED, bbrush-7 against bbrushx-7: an axis aligned mapping lerps down the
         // columns first, a mapping that mixes x into v or y into u lerps along the rows first)
         let order = match place {
@@ -2036,6 +2028,30 @@ fn texel_at(bmp: &Bitmap, place: Place, ext: (Extend, Extend), interp: Interp, o
             Place::Brush { world, .. } if (world[1] != 0.0 || world[2] != 0.0) && (world[0] != 0.0 || world[3] != 0.0) => Lerp::Weighed,
             Place::Brush { m, .. } if m[1] == 0.0 && m[2] == 0.0 => Lerp::ColumnsFirst,
             Place::Brush { .. } => Lerp::RowsFirst,
+        };
+        let floor_u = order == Lerp::Weighed && bmp.w.is_power_of_two();
+        let floor_v = floor_u && bmp.h.is_power_of_two();
+        let (u, v) = match place {
+            Place::Rect { dst, src } => {
+                let [dl, dt, dr, db] = dst.map(f64::from);
+                let [sl, st, sr, sb] = src.map(f64::from);
+                (sl + (cx - dl) * (sr - sl) / (dr - dl), st + (cy - dt) * (sb - st) / (db - dt))
+            }
+            Place::Brush { m, .. } => {
+                // The power-of-two width selects the f32 inverse setup for weighted linear sampling.
+                let uv = if interp == Interp::Linear && floor_u {
+                    inverse_matrix(&m).map(|inverse| apply(&inverse, cx as f32, cy as f32))
+                        .filter(|(u, v)| u.is_finite() && v.is_finite())
+                } else {
+                    None
+                };
+                uv.map(|(u, v)| (f64::from(u), f64::from(v))).unwrap_or_else(|| {
+                    let m = m.map(f64::from);
+                    let det = m[0] * m[3] - m[1] * m[2];
+                    let (px, py) = (cx - m[4], cy - m[5]);
+                    ((m[3] * px - m[2] * py) / det, (-m[1] * px + m[0] * py) / det)
+                })
+            }
         };
         let texel = |i: i64, j: i64| bmp.px[ext.1.index(j, bmp.h) * bmp.w + ext.0.index(i, bmp.w)];
         // Mixed-axis draws scale the normalized sample before conversion to bytes.
@@ -2053,11 +2069,13 @@ fn texel_at(bmp: &Bitmap, place: Place, ext: (Extend, Extend), interp: Interp, o
                 c
             }
             Interp::Linear => {
-                // (the texel centers at +0.5, the fractions in 1/256 rounded, a lerp along one
-                // axis and then the other, each rounded))
                 let (u, v) = (u - 0.5, v - 0.5);
                 let (mut i, mut j) = (u.floor() as i64, v.floor() as i64);
-                let (mut fu, mut fv) = (((u - u.floor()) * 256.0 + 0.5).floor() as u32, ((v - v.floor()) * 256.0 + 0.5).floor() as u32);
+                let fraction = |v: f64, floor| {
+                    let bias = if floor { 0.0 } else { 0.5 };
+                    ((v - v.floor()) * 256.0 + bias).floor() as u32
+                };
+                let (mut fu, mut fv) = (fraction(u, floor_u), fraction(v, floor_v));
                 if fu == 256 {
                     fu = 0;
                     i += 1;
