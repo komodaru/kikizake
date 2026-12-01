@@ -58,6 +58,8 @@ d2simp 0 lines 0.5
 d2tess 0 0.5
 d2area 0 0.5
 d2len 0 0.5
+d2outline 0 0.5
+d2combine 0 0 intersect 0.5
 end
 case cubic-path-hollow-sheared
 d2path 0 wind h 1 6 c 2 0 6 0 7 6 7 7 1 7 z
@@ -69,6 +71,8 @@ d2simp 1 lines 0.5
 d2tess 1 0.5
 d2area 1 0.5
 d2len 1 0.5
+d2outline 1 0.5
+d2combine 1 1 intersect 0.5
 end
 case cubic-path-mixed-local
 d2path 0 alt m 1 6 c 2 0 6 0 7 6 7 7 1 7 z h 0 1 c 2 2 4 3 8 1 8 7 0 7 z m 2 6 6 6 6 7 z

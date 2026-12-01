@@ -1040,7 +1040,7 @@ pub fn d2dlimits() -> String {
         ("hollow-nan", "wind", hollow_nan),
     ] {
         for (phase, geometry, transform) in [("local", 0, ""), ("sheared", 1, shear)] {
-            let outline = if matches!(name, "arch" | "open" | "mixed" | "two-cubics") {
+            let outline = if matches!(name, "arch" | "open" | "hollow" | "mixed" | "two-cubics") {
                 format!("d2outline {geometry} 0.5\nd2combine {geometry} {geometry} intersect 0.5\n")
             } else {
                 String::new()
