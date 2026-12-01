@@ -254,7 +254,7 @@ fn check_draw_line_boundaries(arch: u32, recorded: &case::Output, modeled: &case
 }
 
 fn check_target_rectangle_boundaries(arch: u32, recorded: &case::Output, modeled: &case::Output) {
-    for (prefix, count) in [("target-rect-number-", 68), ("target-rect-grid-", 120), ("target-rect-aa-", 140), ("target-rect-oblique-", 240)] {
+    for (prefix, count) in [("target-rect-number-", 68), ("target-rect-grid-", 120), ("target-rect-aa-", 140), ("target-rect-oblique-", 360)] {
         let cases = recorded.cases.iter().filter(|(name, _)| name.starts_with(prefix));
         assert_eq!(cases.clone().count(), count, "d2dlimits-{arch}: {prefix} recordings");
         for reference in cases {

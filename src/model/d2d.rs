@@ -3997,7 +3997,7 @@ fn draw_rect_stroke(tg: &mut Target, rect: [f32; 4], width: f32, color: [i64; 4]
     // With coverage enabled, the one-rectangle stroke uses the solid rectangle path.
     let handled = (frame == Frame::Aliased || figs.len() == 1)
         && fill_device_rectangles(tg, &figs, wind, &paint, false, frame);
-    if !(handled || frame == Frame::Aliased && figs.len() > 1 && fill_transformed_stroke_tiles(tg, &figs, &paint)?) {
+    if !(handled || figs.len() > 1 && fill_transformed_stroke_tiles(tg, &figs, &paint, frame)?) {
         fill(tg, &Geom::Path { wind, figs }, &paint)?;
     }
     tg.keep_clipped(&before);
@@ -4029,23 +4029,16 @@ fn fill_device_rectangles(tg: &mut Target, figs: &[Figure], wind: bool, paint: &
     true
 }
 
-fn fill_transformed_stroke_tiles(tg: &mut Target, figs: &[Figure], paint: &Paint) -> Res<bool> {
+fn fill_transformed_stroke_tiles(tg: &mut Target, figs: &[Figure], paint: &Paint, frame: Frame) -> Res<bool> {
     let world = tg.device_matrix();
     if axis_preserving(&world) {
         return Ok(false);
     }
     let [xx, xy, yx, yy, _, _] = world;
     let determinant = xx * yy - xy * yx;
-    if !determinant.is_finite() {
+    if frame == Frame::Aliased && !determinant.is_finite() {
         return Ok(false);
     }
-    let Ok(width) = u16::try_from(tg.w) else { return Ok(false) };
-    let Ok(height) = u16::try_from(tg.h) else { return Ok(false) };
-    let viewport = |size: u16| {
-        let size = f32::from(size);
-        (2.0 / size, size * 0.5)
-    };
-    let ((sx, ox), (sy, oy)) = (viewport(width), viewport(height));
     let device: Vec<Vec<P>> = figs.iter().map(|fig| {
         fig.pts.iter().map(|&(x, y)| apply(&world, x, y)).collect()
     }).collect();
@@ -4054,9 +4047,23 @@ fn fill_transformed_stroke_tiles(tg: &mut Target, figs: &[Figure], paint: &Paint
     }
     let last = RECTANGLE_DIAGONAL_GUARD - 1.0;
     if device.iter().flatten().any(|(x, y)| x.abs() > last || y.abs() > last) {
-        fill_wide_stroke_tiles(tg, &device, last, paint);
+        fill_wide_stroke_tiles(tg, &device, last, paint, frame);
         return Ok(true);
     }
+    if frame == Frame::Antialiased {
+        let polygons: Vec<_> = device.iter().map(|tile| {
+            tile.iter().map(|&(x, y)| (frame.snap(f64::from(x)), frame.snap(f64::from(y)))).collect()
+        }).collect();
+        fill_fixed(tg, false, &polygons, frame, false, paint, Blend::ShaderWithWarpCoverage);
+        return Ok(true);
+    }
+    let Ok(width) = u16::try_from(tg.w) else { return Ok(false) };
+    let Ok(height) = u16::try_from(tg.h) else { return Ok(false) };
+    let viewport = |size: u16| {
+        let size = f32::from(size);
+        (2.0 / size, size * 0.5)
+    };
+    let ((sx, ox), (sy, oy)) = (viewport(width), viewport(height));
     // WARP projects each of the eight tiles through the viewport in f32.
     // Store 1/256-pixel coordinates with the pixel centers on integer pixels.
     let project = |value: f32, scale: f32| value * scale - 1.0;
@@ -4095,9 +4102,11 @@ fn fill_transformed_stroke_tiles(tg: &mut Target, figs: &[Figure], paint: &Paint
     Ok(true)
 }
 
-/// Beyond the viewport path's guard, cut each tile at the Y and X strips in
-/// single precision, then rasterize and blend it as a separate aliased fill.
-fn fill_wide_stroke_tiles(tg: &mut Target, device: &[Vec<P>], last: f32, paint: &Paint) {
+/// Beyond the viewport bounds, clip each tile to the Y and X strips in f32.
+fn fill_wide_stroke_tiles(tg: &mut Target, device: &[Vec<P>], last: f32, paint: &Paint, frame: Frame) {
+    // The aliased half-pixel offset rounds to f32 before converting to 28.4.
+    let frame = if frame == Frame::Aliased { Frame::AliasedWarp } else { frame };
+    let mut polygons = Vec::new();
     for tile in device {
         let &[a, b, c, d] = tile.as_slice() else { continue };
         // A segment created by rounding the vertices must not gain area in the cut.
@@ -4106,10 +4115,15 @@ fn fill_wide_stroke_tiles(tg: &mut Target, device: &[Vec<P>], last: f32, paint: 
             continue;
         }
         let Some(clipped) = clip_finite_quadrilateral([a, b, c, d], last) else { continue };
-        // The half-pixel offset rounds to f32 before converting to 28.4.
-        let frame = Frame::AliasedWarp;
-        let fixed = clipped.into_iter().map(|(x, y)| (frame.snap(x), frame.snap(y))).collect();
-        fill_fixed(tg, true, &[fixed], frame, false, paint, Blend::Shader);
+        polygons.push(clipped.into_iter().map(|(x, y)| (frame.snap(x), frame.snap(y))).collect());
+    }
+    if frame == Frame::Antialiased {
+        // All tiles contribute to one alternate-fill mask before blending.
+        fill_fixed(tg, false, &polygons, frame, false, paint, Blend::ShaderWithWarpCoverage);
+    } else {
+        for polygon in polygons {
+            fill_fixed(tg, true, &[polygon], frame, false, paint, Blend::Shader);
+        }
     }
 }
 
