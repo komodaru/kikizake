@@ -26125,3 +26125,1203 @@ d3dclear 0
 d3dtri 0xffffffff 632 -8 590 111 513 120
 d3ddump
 end
+case line-vertex-fog-hal-inside-constant-0-0
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 0
+d3drs set 34 0xff315ec9
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7 16 20 155 124
+d3ddump
+end
+case line-vertex-fog-hal-inside-constant-0-1
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 0
+d3drs set 34 0xff315ec9
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7 16 20 155 124
+d3ddump
+end
+case line-vertex-fog-hal-inside-constant-1-0
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 1
+d3drs set 34 0xff315ec9
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7 16 20 155 124
+d3ddump
+end
+case line-vertex-fog-hal-inside-constant-1-1
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 1
+d3drs set 34 0xff315ec9
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7 16 20 155 124
+d3ddump
+end
+case line-vertex-fog-hal-inside-rgb-0-0
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 0
+d3drs set 34 0xff315ec9
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7/0xa02ba845 16 20 155 124
+d3ddump
+end
+case line-vertex-fog-hal-inside-rgb-0-1
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 0
+d3drs set 34 0xff315ec9
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7/0xa02ba845 16 20 155 124
+d3ddump
+end
+case line-vertex-fog-hal-inside-rgb-1-0
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 1
+d3drs set 34 0xff315ec9
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7/0xa02ba845 16 20 155 124
+d3ddump
+end
+case line-vertex-fog-hal-inside-rgb-1-1
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 1
+d3drs set 34 0xff315ec9
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7/0xa02ba845 16 20 155 124
+d3ddump
+end
+case line-vertex-fog-hal-inside-alpha-0-0
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 0
+d3drs set 34 0xff315ec9
+d3dclear 0xff4a3327
+d3dline 0x089a17b7/0xa09a17b7 16 20 155 124
+d3ddump
+end
+case line-vertex-fog-hal-inside-alpha-0-1
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 0
+d3drs set 34 0xff315ec9
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff4a3327
+d3dline 0x089a17b7/0xa09a17b7 16 20 155 124
+d3ddump
+end
+case line-vertex-fog-hal-inside-alpha-1-0
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 1
+d3drs set 34 0xff315ec9
+d3dclear 0xff4a3327
+d3dline 0x089a17b7/0xa09a17b7 16 20 155 124
+d3ddump
+end
+case line-vertex-fog-hal-inside-alpha-1-1
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 1
+d3drs set 34 0xff315ec9
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff4a3327
+d3dline 0x089a17b7/0xa09a17b7 16 20 155 124
+d3ddump
+end
+case line-vertex-fog-hal-inside-explicit-0-0
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 0
+d3drs set 34 0xff315ec9
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7/0xa09a17b7 16 20 155 124
+d3ddump
+end
+case line-vertex-fog-hal-inside-explicit-0-1
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 0
+d3drs set 34 0xff315ec9
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7/0xa09a17b7 16 20 155 124
+d3ddump
+end
+case line-vertex-fog-hal-inside-explicit-1-0
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 1
+d3drs set 34 0xff315ec9
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7/0xa09a17b7 16 20 155 124
+d3ddump
+end
+case line-vertex-fog-hal-inside-explicit-1-1
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 1
+d3drs set 34 0xff315ec9
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7/0xa09a17b7 16 20 155 124
+d3ddump
+end
+case line-vertex-fog-hal-cut-constant-0-0
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 0
+d3drs set 34 0xff315ec9
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7 -19 20 155 124
+d3ddump
+end
+case line-vertex-fog-hal-cut-constant-0-1
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 0
+d3drs set 34 0xff315ec9
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7 -19 20 155 124
+d3ddump
+end
+case line-vertex-fog-hal-cut-constant-1-0
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 1
+d3drs set 34 0xff315ec9
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7 -19 20 155 124
+d3ddump
+end
+case line-vertex-fog-hal-cut-constant-1-1
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 1
+d3drs set 34 0xff315ec9
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7 -19 20 155 124
+d3ddump
+end
+case line-vertex-fog-hal-cut-rgb-0-0
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 0
+d3drs set 34 0xff315ec9
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7/0xa02ba845 -19 20 155 124
+d3ddump
+end
+case line-vertex-fog-hal-cut-rgb-0-1
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 0
+d3drs set 34 0xff315ec9
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7/0xa02ba845 -19 20 155 124
+d3ddump
+end
+case line-vertex-fog-hal-cut-rgb-1-0
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 1
+d3drs set 34 0xff315ec9
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7/0xa02ba845 -19 20 155 124
+d3ddump
+end
+case line-vertex-fog-hal-cut-rgb-1-1
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 1
+d3drs set 34 0xff315ec9
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7/0xa02ba845 -19 20 155 124
+d3ddump
+end
+case line-vertex-fog-hal-cut-alpha-0-0
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 0
+d3drs set 34 0xff315ec9
+d3dclear 0xff4a3327
+d3dline 0x089a17b7/0xa09a17b7 -19 20 155 124
+d3ddump
+end
+case line-vertex-fog-hal-cut-alpha-0-1
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 0
+d3drs set 34 0xff315ec9
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff4a3327
+d3dline 0x089a17b7/0xa09a17b7 -19 20 155 124
+d3ddump
+end
+case line-vertex-fog-hal-cut-alpha-1-0
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 1
+d3drs set 34 0xff315ec9
+d3dclear 0xff4a3327
+d3dline 0x089a17b7/0xa09a17b7 -19 20 155 124
+d3ddump
+end
+case line-vertex-fog-hal-cut-alpha-1-1
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 1
+d3drs set 34 0xff315ec9
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff4a3327
+d3dline 0x089a17b7/0xa09a17b7 -19 20 155 124
+d3ddump
+end
+case line-vertex-fog-hal-cut-explicit-0-0
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 0
+d3drs set 34 0xff315ec9
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7/0xa09a17b7 -19 20 155 124
+d3ddump
+end
+case line-vertex-fog-hal-cut-explicit-0-1
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 0
+d3drs set 34 0xff315ec9
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7/0xa09a17b7 -19 20 155 124
+d3ddump
+end
+case line-vertex-fog-hal-cut-explicit-1-0
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 1
+d3drs set 34 0xff315ec9
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7/0xa09a17b7 -19 20 155 124
+d3ddump
+end
+case line-vertex-fog-hal-cut-explicit-1-1
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 1
+d3drs set 34 0xff315ec9
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7/0xa09a17b7 -19 20 155 124
+d3ddump
+end
+case line-vertex-fog-hal-vertical-constant-0-0
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 0
+d3drs set 34 0xff315ec9
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7 48 -16 36 168
+d3ddump
+end
+case line-vertex-fog-hal-vertical-constant-0-1
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 0
+d3drs set 34 0xff315ec9
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7 48 -16 36 168
+d3ddump
+end
+case line-vertex-fog-hal-vertical-constant-1-0
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 1
+d3drs set 34 0xff315ec9
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7 48 -16 36 168
+d3ddump
+end
+case line-vertex-fog-hal-vertical-constant-1-1
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 1
+d3drs set 34 0xff315ec9
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7 48 -16 36 168
+d3ddump
+end
+case line-vertex-fog-hal-vertical-rgb-0-0
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 0
+d3drs set 34 0xff315ec9
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7/0xa02ba845 48 -16 36 168
+d3ddump
+end
+case line-vertex-fog-hal-vertical-rgb-0-1
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 0
+d3drs set 34 0xff315ec9
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7/0xa02ba845 48 -16 36 168
+d3ddump
+end
+case line-vertex-fog-hal-vertical-rgb-1-0
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 1
+d3drs set 34 0xff315ec9
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7/0xa02ba845 48 -16 36 168
+d3ddump
+end
+case line-vertex-fog-hal-vertical-rgb-1-1
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 1
+d3drs set 34 0xff315ec9
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7/0xa02ba845 48 -16 36 168
+d3ddump
+end
+case line-vertex-fog-hal-vertical-alpha-0-0
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 0
+d3drs set 34 0xff315ec9
+d3dclear 0xff4a3327
+d3dline 0x089a17b7/0xa09a17b7 48 -16 36 168
+d3ddump
+end
+case line-vertex-fog-hal-vertical-alpha-0-1
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 0
+d3drs set 34 0xff315ec9
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff4a3327
+d3dline 0x089a17b7/0xa09a17b7 48 -16 36 168
+d3ddump
+end
+case line-vertex-fog-hal-vertical-alpha-1-0
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 1
+d3drs set 34 0xff315ec9
+d3dclear 0xff4a3327
+d3dline 0x089a17b7/0xa09a17b7 48 -16 36 168
+d3ddump
+end
+case line-vertex-fog-hal-vertical-alpha-1-1
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 1
+d3drs set 34 0xff315ec9
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff4a3327
+d3dline 0x089a17b7/0xa09a17b7 48 -16 36 168
+d3ddump
+end
+case line-vertex-fog-hal-vertical-explicit-0-0
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 0
+d3drs set 34 0xff315ec9
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7/0xa09a17b7 48 -16 36 168
+d3ddump
+end
+case line-vertex-fog-hal-vertical-explicit-0-1
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 0
+d3drs set 34 0xff315ec9
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7/0xa09a17b7 48 -16 36 168
+d3ddump
+end
+case line-vertex-fog-hal-vertical-explicit-1-0
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 1
+d3drs set 34 0xff315ec9
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7/0xa09a17b7 48 -16 36 168
+d3ddump
+end
+case line-vertex-fog-hal-vertical-explicit-1-1
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 1
+d3drs set 34 0xff315ec9
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7/0xa09a17b7 48 -16 36 168
+d3ddump
+end
+case line-vertex-fog-tnl-inside-constant-0-0
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 0
+d3drs set 34 0xff315ec9
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7 16 20 155 124
+d3ddump
+end
+case line-vertex-fog-tnl-inside-constant-0-1
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 0
+d3drs set 34 0xff315ec9
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7 16 20 155 124
+d3ddump
+end
+case line-vertex-fog-tnl-inside-constant-1-0
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 1
+d3drs set 34 0xff315ec9
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7 16 20 155 124
+d3ddump
+end
+case line-vertex-fog-tnl-inside-constant-1-1
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 1
+d3drs set 34 0xff315ec9
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7 16 20 155 124
+d3ddump
+end
+case line-vertex-fog-tnl-inside-rgb-0-0
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 0
+d3drs set 34 0xff315ec9
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7/0xa02ba845 16 20 155 124
+d3ddump
+end
+case line-vertex-fog-tnl-inside-rgb-0-1
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 0
+d3drs set 34 0xff315ec9
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7/0xa02ba845 16 20 155 124
+d3ddump
+end
+case line-vertex-fog-tnl-inside-rgb-1-0
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 1
+d3drs set 34 0xff315ec9
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7/0xa02ba845 16 20 155 124
+d3ddump
+end
+case line-vertex-fog-tnl-inside-rgb-1-1
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 1
+d3drs set 34 0xff315ec9
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7/0xa02ba845 16 20 155 124
+d3ddump
+end
+case line-vertex-fog-tnl-inside-alpha-0-0
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 0
+d3drs set 34 0xff315ec9
+d3dclear 0xff4a3327
+d3dline 0x089a17b7/0xa09a17b7 16 20 155 124
+d3ddump
+end
+case line-vertex-fog-tnl-inside-alpha-0-1
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 0
+d3drs set 34 0xff315ec9
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff4a3327
+d3dline 0x089a17b7/0xa09a17b7 16 20 155 124
+d3ddump
+end
+case line-vertex-fog-tnl-inside-alpha-1-0
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 1
+d3drs set 34 0xff315ec9
+d3dclear 0xff4a3327
+d3dline 0x089a17b7/0xa09a17b7 16 20 155 124
+d3ddump
+end
+case line-vertex-fog-tnl-inside-alpha-1-1
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 1
+d3drs set 34 0xff315ec9
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff4a3327
+d3dline 0x089a17b7/0xa09a17b7 16 20 155 124
+d3ddump
+end
+case line-vertex-fog-tnl-inside-explicit-0-0
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 0
+d3drs set 34 0xff315ec9
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7/0xa09a17b7 16 20 155 124
+d3ddump
+end
+case line-vertex-fog-tnl-inside-explicit-0-1
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 0
+d3drs set 34 0xff315ec9
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7/0xa09a17b7 16 20 155 124
+d3ddump
+end
+case line-vertex-fog-tnl-inside-explicit-1-0
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 1
+d3drs set 34 0xff315ec9
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7/0xa09a17b7 16 20 155 124
+d3ddump
+end
+case line-vertex-fog-tnl-inside-explicit-1-1
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 1
+d3drs set 34 0xff315ec9
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7/0xa09a17b7 16 20 155 124
+d3ddump
+end
+case line-vertex-fog-tnl-cut-constant-0-0
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 0
+d3drs set 34 0xff315ec9
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7 -19 20 155 124
+d3ddump
+end
+case line-vertex-fog-tnl-cut-constant-0-1
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 0
+d3drs set 34 0xff315ec9
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7 -19 20 155 124
+d3ddump
+end
+case line-vertex-fog-tnl-cut-constant-1-0
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 1
+d3drs set 34 0xff315ec9
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7 -19 20 155 124
+d3ddump
+end
+case line-vertex-fog-tnl-cut-constant-1-1
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 1
+d3drs set 34 0xff315ec9
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7 -19 20 155 124
+d3ddump
+end
+case line-vertex-fog-tnl-cut-rgb-0-0
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 0
+d3drs set 34 0xff315ec9
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7/0xa02ba845 -19 20 155 124
+d3ddump
+end
+case line-vertex-fog-tnl-cut-rgb-0-1
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 0
+d3drs set 34 0xff315ec9
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7/0xa02ba845 -19 20 155 124
+d3ddump
+end
+case line-vertex-fog-tnl-cut-rgb-1-0
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 1
+d3drs set 34 0xff315ec9
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7/0xa02ba845 -19 20 155 124
+d3ddump
+end
+case line-vertex-fog-tnl-cut-rgb-1-1
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 1
+d3drs set 34 0xff315ec9
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7/0xa02ba845 -19 20 155 124
+d3ddump
+end
+case line-vertex-fog-tnl-cut-alpha-0-0
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 0
+d3drs set 34 0xff315ec9
+d3dclear 0xff4a3327
+d3dline 0x089a17b7/0xa09a17b7 -19 20 155 124
+d3ddump
+end
+case line-vertex-fog-tnl-cut-alpha-0-1
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 0
+d3drs set 34 0xff315ec9
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff4a3327
+d3dline 0x089a17b7/0xa09a17b7 -19 20 155 124
+d3ddump
+end
+case line-vertex-fog-tnl-cut-alpha-1-0
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 1
+d3drs set 34 0xff315ec9
+d3dclear 0xff4a3327
+d3dline 0x089a17b7/0xa09a17b7 -19 20 155 124
+d3ddump
+end
+case line-vertex-fog-tnl-cut-alpha-1-1
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 1
+d3drs set 34 0xff315ec9
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff4a3327
+d3dline 0x089a17b7/0xa09a17b7 -19 20 155 124
+d3ddump
+end
+case line-vertex-fog-tnl-cut-explicit-0-0
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 0
+d3drs set 34 0xff315ec9
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7/0xa09a17b7 -19 20 155 124
+d3ddump
+end
+case line-vertex-fog-tnl-cut-explicit-0-1
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 0
+d3drs set 34 0xff315ec9
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7/0xa09a17b7 -19 20 155 124
+d3ddump
+end
+case line-vertex-fog-tnl-cut-explicit-1-0
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 1
+d3drs set 34 0xff315ec9
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7/0xa09a17b7 -19 20 155 124
+d3ddump
+end
+case line-vertex-fog-tnl-cut-explicit-1-1
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 1
+d3drs set 34 0xff315ec9
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7/0xa09a17b7 -19 20 155 124
+d3ddump
+end
+case line-vertex-fog-tnl-vertical-constant-0-0
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 0
+d3drs set 34 0xff315ec9
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7 48 -16 36 168
+d3ddump
+end
+case line-vertex-fog-tnl-vertical-constant-0-1
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 0
+d3drs set 34 0xff315ec9
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7 48 -16 36 168
+d3ddump
+end
+case line-vertex-fog-tnl-vertical-constant-1-0
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 1
+d3drs set 34 0xff315ec9
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7 48 -16 36 168
+d3ddump
+end
+case line-vertex-fog-tnl-vertical-constant-1-1
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 1
+d3drs set 34 0xff315ec9
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7 48 -16 36 168
+d3ddump
+end
+case line-vertex-fog-tnl-vertical-rgb-0-0
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 0
+d3drs set 34 0xff315ec9
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7/0xa02ba845 48 -16 36 168
+d3ddump
+end
+case line-vertex-fog-tnl-vertical-rgb-0-1
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 0
+d3drs set 34 0xff315ec9
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7/0xa02ba845 48 -16 36 168
+d3ddump
+end
+case line-vertex-fog-tnl-vertical-rgb-1-0
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 1
+d3drs set 34 0xff315ec9
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7/0xa02ba845 48 -16 36 168
+d3ddump
+end
+case line-vertex-fog-tnl-vertical-rgb-1-1
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 1
+d3drs set 34 0xff315ec9
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7/0xa02ba845 48 -16 36 168
+d3ddump
+end
+case line-vertex-fog-tnl-vertical-alpha-0-0
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 0
+d3drs set 34 0xff315ec9
+d3dclear 0xff4a3327
+d3dline 0x089a17b7/0xa09a17b7 48 -16 36 168
+d3ddump
+end
+case line-vertex-fog-tnl-vertical-alpha-0-1
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 0
+d3drs set 34 0xff315ec9
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff4a3327
+d3dline 0x089a17b7/0xa09a17b7 48 -16 36 168
+d3ddump
+end
+case line-vertex-fog-tnl-vertical-alpha-1-0
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 1
+d3drs set 34 0xff315ec9
+d3dclear 0xff4a3327
+d3dline 0x089a17b7/0xa09a17b7 48 -16 36 168
+d3ddump
+end
+case line-vertex-fog-tnl-vertical-alpha-1-1
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 1
+d3drs set 34 0xff315ec9
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff4a3327
+d3dline 0x089a17b7/0xa09a17b7 48 -16 36 168
+d3ddump
+end
+case line-vertex-fog-tnl-vertical-explicit-0-0
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 0
+d3drs set 34 0xff315ec9
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7/0xa09a17b7 48 -16 36 168
+d3ddump
+end
+case line-vertex-fog-tnl-vertical-explicit-0-1
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 0
+d3drs set 34 0xff315ec9
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7/0xa09a17b7 48 -16 36 168
+d3ddump
+end
+case line-vertex-fog-tnl-vertical-explicit-1-0
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 1
+d3drs set 34 0xff315ec9
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7/0xa09a17b7 48 -16 36 168
+d3ddump
+end
+case line-vertex-fog-tnl-vertical-explicit-1-1
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 1
+d3drs set 34 0xff315ec9
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff4a3327
+d3dline 0xa09a17b7/0xa09a17b7 48 -16 36 168
+d3ddump
+end
