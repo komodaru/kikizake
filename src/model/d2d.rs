@@ -334,6 +334,40 @@ impl Fig {
         false
     }
 
+    fn has_invalid_cubic_bounds(&self) -> bool {
+        let invalid = |start: f32, a: f32, b: f32, end: f32| {
+            if !a.is_finite() || !b.is_finite() {
+                return true;
+            }
+            let incoming = a - start;
+            let outgoing = end - b;
+            if (!start.is_finite() || !end.is_finite())
+                && !((incoming > 0.0 && outgoing > 0.0) || (incoming < 0.0 && outgoing < 0.0))
+            {
+                return true;
+            }
+            let Some([incoming, middle, outgoing]) = cubic_extremum_slopes(start, a, b, end) else {
+                return false;
+            };
+            let middle = f64::from(middle);
+            let discriminant = middle * middle - f64::from(incoming) * f64::from(outgoing);
+            discriminant.is_nan() || discriminant == f64::INFINITY
+        };
+        let mut start = self.start;
+        for seg in &self.segs {
+            match *seg {
+                Seg::L(end) => start = end,
+                Seg::C(a, b, end) => {
+                    if invalid(start.0, a.0, b.0, end.0) || invalid(start.1, a.1, b.1, end.1) {
+                        return true;
+                    }
+                    start = end;
+                }
+            }
+        }
+        false
+    }
+
     fn transformed(&self, m: &M) -> Self {
         self.transform_segments(m, |(x, y)| apply(m, x, y))
     }
@@ -809,15 +843,19 @@ const NAN_BOUNDS: [f32; 4] = [f32::from_bits(!0); 4];
 /// each positive root kept as an f32 and turned into t in f32 (none when |b| 1e-6 in f32 is above
 /// both |a| and |c|); the value is
 /// a s^3 + 3b t s^2 + 3c t^2 s + d t^3 in f32
-fn curve_zeros(a: f32, b: f32, c: f32, d: f32) -> Vec<f32> {
+fn cubic_extremum_slopes(a: f32, b: f32, c: f32, d: f32) -> Option<[f32; 3]> {
     if (b - a) * (d - b) >= 0.0 && (c - a) * (d - c) >= 0.0 {
-        return vec![];
+        return None;
     }
     let (a, b, c) = (b - a, c - b, d - c);
     let fuzz = b.abs() * f32::from_bits(0x358637bd);
-    if fuzz > a.abs() && fuzz > c.abs() {
+    (!(fuzz > a.abs() && fuzz > c.abs())).then_some([a, b, c])
+}
+
+fn curve_zeros(a: f32, b: f32, c: f32, d: f32) -> Vec<f32> {
+    let Some([a, b, c]) = cubic_extremum_slopes(a, b, c, d) else {
         return vec![];
-    }
+    };
     let roots = |a: f32, b: f32, c: f32| -> Vec<f32> {
         let (a, b, c) = (f64::from(a), f64::from(b), f64::from(c));
         let d = b * b - a * c;
@@ -953,13 +991,14 @@ fn bounds_impl(g: &Geom, m: Option<&M>, include_hollow: bool) -> Res<[f32; 4]> {
             // A path without hollow figures can project its local box through a scale and translation.
             let box_transform = m.filter(|m| m[1] == 0.0 && m[2] == 0.0 && !has_hollow);
             let curves = if let Some(m) = m.filter(|m| box_transform.is_none() && **m != IDENTITY) {
-                transformed = curves.iter().map(|fig| fig.transformed(m)).collect::<Vec<_>>();
+                // GetBounds and Simplify both scale segment coordinates independently for a diagonal matrix.
+                transformed = curves.iter().map(|fig| fig.transformed_for_simplify(m)).collect::<Vec<_>>();
                 &transformed
             } else {
                 &curves
             };
             hit(clause::D2D_BOUNDS_PATH);
-            if curve_points(curves).any(|(x, y)| x.is_nan() || y.is_nan()) || curves.iter().any(Fig::has_nonfinite_cubic) {
+            if curve_points(curves).any(|(x, y)| x.is_nan() || y.is_nan()) || curves.iter().any(Fig::has_invalid_cubic_bounds) {
                 hit(clause::D2D_BOUNDS_PATHNAN);
                 return Ok(NAN_BOUNDS);
             }
@@ -1024,7 +1063,7 @@ fn rectangle_bounds([l, t, r, b]: [f32; 4], m: &M) -> [f32; 4] {
 
 /// GetBounds of a path: its figures' points through the world transform.
 fn line_bounds(figs: &[Figure], m: Option<&M>, include_hollow: bool) -> Res<[f32; 4]> {
-    let points = figs.iter().filter(|f| include_hollow || !f.hollow).flat_map(|f| f.pts.iter().copied());
+    let points = figs.iter().filter(|f| include_hollow || !f.hollow).flat_map(|f| f.pts.iter().copied().enumerate());
     hit(clause::D2D_BOUNDS_PATH);
     if points.clone().next().is_none() {
         return Ok([f32::INFINITY, f32::INFINITY, f32::MAX, f32::MAX]);
@@ -1032,8 +1071,14 @@ fn line_bounds(figs: &[Figure], m: Option<&M>, include_hollow: bool) -> Res<[f32
     let box_transform = m.filter(|m| m[1] == 0.0 && m[2] == 0.0 && !figs.iter().any(|f| f.hollow));
     let transform = m.filter(|m| box_transform.is_none() && **m != IDENTITY);
     let mut b = [f32::MAX, f32::MAX, -f32::MAX, -f32::MAX];
-    for (x, y) in points {
-        let (x, y) = transform.map_or((x, y), |m| apply(m, x, y));
+    for (index, (x, y)) in points {
+        let (x, y) = transform.map_or((x, y), |m| {
+            if index > 0 && m[1] == 0.0 && m[2] == 0.0 {
+                (x * m[0] + m[4], y * m[3] + m[5])
+            } else {
+                apply(m, x, y)
+            }
+        });
         if x.is_nan() || y.is_nan() {
             hit(clause::D2D_BOUNDS_PATHNAN);
             return Ok(NAN_BOUNDS);

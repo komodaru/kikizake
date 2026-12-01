@@ -4134,6 +4134,21 @@ d2path 0 alt {path}
 d2bounds 0{transform}
 end");
     }
+    for (name, path, transform) in [
+        ("negative-infinite-start", "m 0xff800000 3 c 3 4 5 6 6 7 z", ""),
+        ("positive-infinite-end", "m 2 3 c 3 4 5 6 0x7f800000 7 z", ""),
+        ("zero-slope-at-infinite-end", "m 2 3 c 2 3 5 6 0x7f800000 6 z", ""),
+        ("infinite-control", "m 2 3 c 0x7f800000 4 5 6 6 7 z", ""),
+        ("diagonal-infinite-end", "m 1 2 c 2 -1 -1 4 0x7f800000 2 z h 1 1 4 1 4 4 z", " 2 0 0 1 0 0"),
+        ("discriminant-overflow", "m 2e38 -1 c -2e38 1 2e38 2e38 0xff800000 3 z", ""),
+        ("opposite-axis-overflow", "m 1e-40 2 c 2e38 -1e-40 -3e38 3 3e38 0xff800000 o", ""),
+        ("diagonal-infinite-line", "m 1e-40 1 1e38 -2 0x7f800000 0x7f800000 7 0 z h 1 2.5 -9 -2 0 2.5 7 -1e-40 z", " 0x7f800000 0 0 1 0 0"),
+    ] {
+        writeln!(s, "case bounds-path-extrema-{name}
+d2path 0 alt {path}
+d2bounds 0{transform}
+end");
+    }
     for (position, bound) in [("below", "0x5a7fffff"), ("on", "0x5a800000"), ("above", "0x5a800001")] {
         writeln!(s, "case layer-wide-curve-bounded-cap-{position}
 d2target 8 8
