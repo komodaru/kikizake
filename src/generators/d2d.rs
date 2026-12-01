@@ -4305,6 +4305,36 @@ end");
     }
     let (large, below, at, wide) = (binary_magnitude(110), binary_magnitude(118), binary_magnitude(119), binary_magnitude(120));
     let shear = "1 0.375 0.5 1 0 0";
+    // Keep the focus at the center of pixel (2, 2), then move it horizontally.
+    for ext in ["clamp", "wrap", "mirror"] {
+        let (rim_x, rim_y, rim_ox, rim_oy) = if ext == "clamp" {
+            (f32::from_bits(0x3fa6_6666), f32::from_bits(0x3f66_6666), 1.2, 1.6)
+        } else {
+            (0.5, 2.5, 2.0, 0.0)
+        };
+        for (name, cx, cy, ox, oy) in [
+            ("inside", 1.0, 2.5, 1.5, 0.0),
+            ("rim", rim_x, rim_y, rim_ox, rim_oy),
+            ("outside-left", 5.0, 2.5, -2.5, 0.0),
+            ("outside-up", 2.5, 5.0, 0.0, -2.5),
+            ("outside-diagonal", 1.0, 0.5, 1.5, 2.0),
+            ("outside-diagonal-reverse", 4.0, 4.5, -1.5, -2.0),
+        ] {
+            let (cy, ox, oy): (f32, f32, f32) = (cy, ox, oy);
+            let step = f32::from_bits(0x3580_0000);
+            for (phase, shift) in [("center", 0.0), ("plus", step), ("minus", -step)] {
+                let cx = (cx + shift).to_bits();
+                let (cy, ox, oy) = (cy.to_bits(), ox.to_bits(), oy.to_bits());
+                writeln!(s, "case radial-focus-pixel-{ext}-{name}-{phase}
+d2target 5 5
+d2clear 0 0 0 0
+d2grad -64 -64 64 64 rad 22 {ext} {cx:#010x} {cy:#010x} {ox:#010x} {oy:#010x} 2 2 2 0 7 49 231 255 1 251 83 29 255 1 1 0 0 1 0 0
+d2read
+end");
+            }
+        }
+    }
+
     for (name, center, focus, radii, brush) in [
         ("zero-radius", [0.5, 0.5], [0.0, 0.0], [0.0, 1.0], identity),
         ("infinite-determinant", [0.5, 0.5], [0.0, 0.0], [large, large], identity),

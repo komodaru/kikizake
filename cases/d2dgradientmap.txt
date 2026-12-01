@@ -6576,6 +6576,330 @@ d2clear 17 55 97 255
 d2grad -4 -4 5 5 rad 10 mirror 3.125 -0.25 -2.0000002 0 2 2 3 0 0 0 255 255 0.5 0 0 255 255 1 255 0 0 255
 d2read
 end
+case radial-focus-pixel-clamp-inside-center
+d2target 5 5
+d2clear 0 0 0 0
+d2grad -64 -64 64 64 rad 22 clamp 0x3f800000 0x40200000 0x3fc00000 0x00000000 2 2 2 0 7 49 231 255 1 251 83 29 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-focus-pixel-clamp-inside-plus
+d2target 5 5
+d2clear 0 0 0 0
+d2grad -64 -64 64 64 rad 22 clamp 0x3f800008 0x40200000 0x3fc00000 0x00000000 2 2 2 0 7 49 231 255 1 251 83 29 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-focus-pixel-clamp-inside-minus
+d2target 5 5
+d2clear 0 0 0 0
+d2grad -64 -64 64 64 rad 22 clamp 0x3f7ffff0 0x40200000 0x3fc00000 0x00000000 2 2 2 0 7 49 231 255 1 251 83 29 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-focus-pixel-clamp-rim-center
+d2target 5 5
+d2clear 0 0 0 0
+d2grad -64 -64 64 64 rad 22 clamp 0x3fa66666 0x3f666666 0x3f99999a 0x3fcccccd 2 2 2 0 7 49 231 255 1 251 83 29 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-focus-pixel-clamp-rim-plus
+d2target 5 5
+d2clear 0 0 0 0
+d2grad -64 -64 64 64 rad 22 clamp 0x3fa6666e 0x3f666666 0x3f99999a 0x3fcccccd 2 2 2 0 7 49 231 255 1 251 83 29 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-focus-pixel-clamp-rim-minus
+d2target 5 5
+d2clear 0 0 0 0
+d2grad -64 -64 64 64 rad 22 clamp 0x3fa6665e 0x3f666666 0x3f99999a 0x3fcccccd 2 2 2 0 7 49 231 255 1 251 83 29 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-focus-pixel-clamp-outside-left-center
+d2target 5 5
+d2clear 0 0 0 0
+d2grad -64 -64 64 64 rad 22 clamp 0x40a00000 0x40200000 0xc0200000 0x00000000 2 2 2 0 7 49 231 255 1 251 83 29 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-focus-pixel-clamp-outside-left-plus
+d2target 5 5
+d2clear 0 0 0 0
+d2grad -64 -64 64 64 rad 22 clamp 0x40a00002 0x40200000 0xc0200000 0x00000000 2 2 2 0 7 49 231 255 1 251 83 29 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-focus-pixel-clamp-outside-left-minus
+d2target 5 5
+d2clear 0 0 0 0
+d2grad -64 -64 64 64 rad 22 clamp 0x409ffffe 0x40200000 0xc0200000 0x00000000 2 2 2 0 7 49 231 255 1 251 83 29 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-focus-pixel-clamp-outside-up-center
+d2target 5 5
+d2clear 0 0 0 0
+d2grad -64 -64 64 64 rad 22 clamp 0x40200000 0x40a00000 0x00000000 0xc0200000 2 2 2 0 7 49 231 255 1 251 83 29 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-focus-pixel-clamp-outside-up-plus
+d2target 5 5
+d2clear 0 0 0 0
+d2grad -64 -64 64 64 rad 22 clamp 0x40200004 0x40a00000 0x00000000 0xc0200000 2 2 2 0 7 49 231 255 1 251 83 29 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-focus-pixel-clamp-outside-up-minus
+d2target 5 5
+d2clear 0 0 0 0
+d2grad -64 -64 64 64 rad 22 clamp 0x401ffffc 0x40a00000 0x00000000 0xc0200000 2 2 2 0 7 49 231 255 1 251 83 29 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-focus-pixel-clamp-outside-diagonal-center
+d2target 5 5
+d2clear 0 0 0 0
+d2grad -64 -64 64 64 rad 22 clamp 0x3f800000 0x3f000000 0x3fc00000 0x40000000 2 2 2 0 7 49 231 255 1 251 83 29 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-focus-pixel-clamp-outside-diagonal-plus
+d2target 5 5
+d2clear 0 0 0 0
+d2grad -64 -64 64 64 rad 22 clamp 0x3f800008 0x3f000000 0x3fc00000 0x40000000 2 2 2 0 7 49 231 255 1 251 83 29 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-focus-pixel-clamp-outside-diagonal-minus
+d2target 5 5
+d2clear 0 0 0 0
+d2grad -64 -64 64 64 rad 22 clamp 0x3f7ffff0 0x3f000000 0x3fc00000 0x40000000 2 2 2 0 7 49 231 255 1 251 83 29 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-focus-pixel-clamp-outside-diagonal-reverse-center
+d2target 5 5
+d2clear 0 0 0 0
+d2grad -64 -64 64 64 rad 22 clamp 0x40800000 0x40900000 0xbfc00000 0xc0000000 2 2 2 0 7 49 231 255 1 251 83 29 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-focus-pixel-clamp-outside-diagonal-reverse-plus
+d2target 5 5
+d2clear 0 0 0 0
+d2grad -64 -64 64 64 rad 22 clamp 0x40800002 0x40900000 0xbfc00000 0xc0000000 2 2 2 0 7 49 231 255 1 251 83 29 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-focus-pixel-clamp-outside-diagonal-reverse-minus
+d2target 5 5
+d2clear 0 0 0 0
+d2grad -64 -64 64 64 rad 22 clamp 0x407ffffc 0x40900000 0xbfc00000 0xc0000000 2 2 2 0 7 49 231 255 1 251 83 29 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-focus-pixel-wrap-inside-center
+d2target 5 5
+d2clear 0 0 0 0
+d2grad -64 -64 64 64 rad 22 wrap 0x3f800000 0x40200000 0x3fc00000 0x00000000 2 2 2 0 7 49 231 255 1 251 83 29 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-focus-pixel-wrap-inside-plus
+d2target 5 5
+d2clear 0 0 0 0
+d2grad -64 -64 64 64 rad 22 wrap 0x3f800008 0x40200000 0x3fc00000 0x00000000 2 2 2 0 7 49 231 255 1 251 83 29 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-focus-pixel-wrap-inside-minus
+d2target 5 5
+d2clear 0 0 0 0
+d2grad -64 -64 64 64 rad 22 wrap 0x3f7ffff0 0x40200000 0x3fc00000 0x00000000 2 2 2 0 7 49 231 255 1 251 83 29 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-focus-pixel-wrap-rim-center
+d2target 5 5
+d2clear 0 0 0 0
+d2grad -64 -64 64 64 rad 22 wrap 0x3f000000 0x40200000 0x40000000 0x00000000 2 2 2 0 7 49 231 255 1 251 83 29 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-focus-pixel-wrap-rim-plus
+d2target 5 5
+d2clear 0 0 0 0
+d2grad -64 -64 64 64 rad 22 wrap 0x3f000010 0x40200000 0x40000000 0x00000000 2 2 2 0 7 49 231 255 1 251 83 29 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-focus-pixel-wrap-rim-minus
+d2target 5 5
+d2clear 0 0 0 0
+d2grad -64 -64 64 64 rad 22 wrap 0x3effffe0 0x40200000 0x40000000 0x00000000 2 2 2 0 7 49 231 255 1 251 83 29 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-focus-pixel-wrap-outside-left-center
+d2target 5 5
+d2clear 0 0 0 0
+d2grad -64 -64 64 64 rad 22 wrap 0x40a00000 0x40200000 0xc0200000 0x00000000 2 2 2 0 7 49 231 255 1 251 83 29 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-focus-pixel-wrap-outside-left-plus
+d2target 5 5
+d2clear 0 0 0 0
+d2grad -64 -64 64 64 rad 22 wrap 0x40a00002 0x40200000 0xc0200000 0x00000000 2 2 2 0 7 49 231 255 1 251 83 29 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-focus-pixel-wrap-outside-left-minus
+d2target 5 5
+d2clear 0 0 0 0
+d2grad -64 -64 64 64 rad 22 wrap 0x409ffffe 0x40200000 0xc0200000 0x00000000 2 2 2 0 7 49 231 255 1 251 83 29 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-focus-pixel-wrap-outside-up-center
+d2target 5 5
+d2clear 0 0 0 0
+d2grad -64 -64 64 64 rad 22 wrap 0x40200000 0x40a00000 0x00000000 0xc0200000 2 2 2 0 7 49 231 255 1 251 83 29 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-focus-pixel-wrap-outside-up-plus
+d2target 5 5
+d2clear 0 0 0 0
+d2grad -64 -64 64 64 rad 22 wrap 0x40200004 0x40a00000 0x00000000 0xc0200000 2 2 2 0 7 49 231 255 1 251 83 29 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-focus-pixel-wrap-outside-up-minus
+d2target 5 5
+d2clear 0 0 0 0
+d2grad -64 -64 64 64 rad 22 wrap 0x401ffffc 0x40a00000 0x00000000 0xc0200000 2 2 2 0 7 49 231 255 1 251 83 29 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-focus-pixel-wrap-outside-diagonal-center
+d2target 5 5
+d2clear 0 0 0 0
+d2grad -64 -64 64 64 rad 22 wrap 0x3f800000 0x3f000000 0x3fc00000 0x40000000 2 2 2 0 7 49 231 255 1 251 83 29 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-focus-pixel-wrap-outside-diagonal-plus
+d2target 5 5
+d2clear 0 0 0 0
+d2grad -64 -64 64 64 rad 22 wrap 0x3f800008 0x3f000000 0x3fc00000 0x40000000 2 2 2 0 7 49 231 255 1 251 83 29 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-focus-pixel-wrap-outside-diagonal-minus
+d2target 5 5
+d2clear 0 0 0 0
+d2grad -64 -64 64 64 rad 22 wrap 0x3f7ffff0 0x3f000000 0x3fc00000 0x40000000 2 2 2 0 7 49 231 255 1 251 83 29 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-focus-pixel-wrap-outside-diagonal-reverse-center
+d2target 5 5
+d2clear 0 0 0 0
+d2grad -64 -64 64 64 rad 22 wrap 0x40800000 0x40900000 0xbfc00000 0xc0000000 2 2 2 0 7 49 231 255 1 251 83 29 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-focus-pixel-wrap-outside-diagonal-reverse-plus
+d2target 5 5
+d2clear 0 0 0 0
+d2grad -64 -64 64 64 rad 22 wrap 0x40800002 0x40900000 0xbfc00000 0xc0000000 2 2 2 0 7 49 231 255 1 251 83 29 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-focus-pixel-wrap-outside-diagonal-reverse-minus
+d2target 5 5
+d2clear 0 0 0 0
+d2grad -64 -64 64 64 rad 22 wrap 0x407ffffc 0x40900000 0xbfc00000 0xc0000000 2 2 2 0 7 49 231 255 1 251 83 29 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-focus-pixel-mirror-inside-center
+d2target 5 5
+d2clear 0 0 0 0
+d2grad -64 -64 64 64 rad 22 mirror 0x3f800000 0x40200000 0x3fc00000 0x00000000 2 2 2 0 7 49 231 255 1 251 83 29 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-focus-pixel-mirror-inside-plus
+d2target 5 5
+d2clear 0 0 0 0
+d2grad -64 -64 64 64 rad 22 mirror 0x3f800008 0x40200000 0x3fc00000 0x00000000 2 2 2 0 7 49 231 255 1 251 83 29 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-focus-pixel-mirror-inside-minus
+d2target 5 5
+d2clear 0 0 0 0
+d2grad -64 -64 64 64 rad 22 mirror 0x3f7ffff0 0x40200000 0x3fc00000 0x00000000 2 2 2 0 7 49 231 255 1 251 83 29 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-focus-pixel-mirror-rim-center
+d2target 5 5
+d2clear 0 0 0 0
+d2grad -64 -64 64 64 rad 22 mirror 0x3f000000 0x40200000 0x40000000 0x00000000 2 2 2 0 7 49 231 255 1 251 83 29 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-focus-pixel-mirror-rim-plus
+d2target 5 5
+d2clear 0 0 0 0
+d2grad -64 -64 64 64 rad 22 mirror 0x3f000010 0x40200000 0x40000000 0x00000000 2 2 2 0 7 49 231 255 1 251 83 29 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-focus-pixel-mirror-rim-minus
+d2target 5 5
+d2clear 0 0 0 0
+d2grad -64 -64 64 64 rad 22 mirror 0x3effffe0 0x40200000 0x40000000 0x00000000 2 2 2 0 7 49 231 255 1 251 83 29 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-focus-pixel-mirror-outside-left-center
+d2target 5 5
+d2clear 0 0 0 0
+d2grad -64 -64 64 64 rad 22 mirror 0x40a00000 0x40200000 0xc0200000 0x00000000 2 2 2 0 7 49 231 255 1 251 83 29 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-focus-pixel-mirror-outside-left-plus
+d2target 5 5
+d2clear 0 0 0 0
+d2grad -64 -64 64 64 rad 22 mirror 0x40a00002 0x40200000 0xc0200000 0x00000000 2 2 2 0 7 49 231 255 1 251 83 29 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-focus-pixel-mirror-outside-left-minus
+d2target 5 5
+d2clear 0 0 0 0
+d2grad -64 -64 64 64 rad 22 mirror 0x409ffffe 0x40200000 0xc0200000 0x00000000 2 2 2 0 7 49 231 255 1 251 83 29 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-focus-pixel-mirror-outside-up-center
+d2target 5 5
+d2clear 0 0 0 0
+d2grad -64 -64 64 64 rad 22 mirror 0x40200000 0x40a00000 0x00000000 0xc0200000 2 2 2 0 7 49 231 255 1 251 83 29 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-focus-pixel-mirror-outside-up-plus
+d2target 5 5
+d2clear 0 0 0 0
+d2grad -64 -64 64 64 rad 22 mirror 0x40200004 0x40a00000 0x00000000 0xc0200000 2 2 2 0 7 49 231 255 1 251 83 29 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-focus-pixel-mirror-outside-up-minus
+d2target 5 5
+d2clear 0 0 0 0
+d2grad -64 -64 64 64 rad 22 mirror 0x401ffffc 0x40a00000 0x00000000 0xc0200000 2 2 2 0 7 49 231 255 1 251 83 29 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-focus-pixel-mirror-outside-diagonal-center
+d2target 5 5
+d2clear 0 0 0 0
+d2grad -64 -64 64 64 rad 22 mirror 0x3f800000 0x3f000000 0x3fc00000 0x40000000 2 2 2 0 7 49 231 255 1 251 83 29 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-focus-pixel-mirror-outside-diagonal-plus
+d2target 5 5
+d2clear 0 0 0 0
+d2grad -64 -64 64 64 rad 22 mirror 0x3f800008 0x3f000000 0x3fc00000 0x40000000 2 2 2 0 7 49 231 255 1 251 83 29 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-focus-pixel-mirror-outside-diagonal-minus
+d2target 5 5
+d2clear 0 0 0 0
+d2grad -64 -64 64 64 rad 22 mirror 0x3f7ffff0 0x3f000000 0x3fc00000 0x40000000 2 2 2 0 7 49 231 255 1 251 83 29 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-focus-pixel-mirror-outside-diagonal-reverse-center
+d2target 5 5
+d2clear 0 0 0 0
+d2grad -64 -64 64 64 rad 22 mirror 0x40800000 0x40900000 0xbfc00000 0xc0000000 2 2 2 0 7 49 231 255 1 251 83 29 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-focus-pixel-mirror-outside-diagonal-reverse-plus
+d2target 5 5
+d2clear 0 0 0 0
+d2grad -64 -64 64 64 rad 22 mirror 0x40800002 0x40900000 0xbfc00000 0xc0000000 2 2 2 0 7 49 231 255 1 251 83 29 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-focus-pixel-mirror-outside-diagonal-reverse-minus
+d2target 5 5
+d2clear 0 0 0 0
+d2grad -64 -64 64 64 rad 22 mirror 0x407ffffc 0x40900000 0xbfc00000 0xc0000000 2 2 2 0 7 49 231 255 1 251 83 29 255 1 1 0 0 1 0 0
+d2read
+end
 case radial-inverse-overflow-zero-radius-clamp-full
 d2target 4 4
 d2clear 17 55 97 201
