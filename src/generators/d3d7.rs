@@ -522,6 +522,7 @@ pub fn d3d7shade() -> String {
             writeln!(s, "end");
         }
     }
+    s.push_str(include_str!("d3d7shade_probe.inc"));
     s
 }
 
