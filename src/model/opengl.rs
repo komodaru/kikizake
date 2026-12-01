@@ -1639,7 +1639,10 @@ fn wgl_outline_byte(code: u8, wide: bool, format: i32) -> Res<(String, Vec<list:
     let coords = fields.next().ok_or(Fail::Bad)?;
     let loops = fields.next().ok_or(Fail::Bad)?;
     let triangles = fields.next().ok_or(Fail::Bad)?;
-    let advance = metrics.split_whitespace().nth(4).ok_or(Fail::Bad)?;
+    let metrics = metrics.split_whitespace()
+        .map(|value| value.parse::<f32>().ok().map(wgl_metric).ok_or(Fail::Bad))
+        .collect::<Res<Vec<_>>>()?;
+    let advance = metrics.get(4).ok_or(Fail::Bad)?;
 
     const COORD_UNIT: f64 = 1.0 / 8_388_608.0;
     let scalar = |word| i32::from_str_radix(word, 16).ok()
@@ -1655,7 +1658,7 @@ fn wgl_outline_byte(code: u8, wide: bool, format: i32) -> Res<(String, Vec<list:
         group.split_whitespace().map(|word| usize::from_str_radix(word, 16).ok().ok_or(Fail::Bad)).collect()
     }).collect::<Res<Vec<_>>>()?;
     let lines = outline_commands(advance, &vertices, groups, format)?;
-    Ok((metrics.to_string(), lines))
+    Ok((metrics.join(" "), lines))
 }
 
 fn outline_field<const N: usize>(data: &mut &[u8]) -> Res<[u8; N]> {
@@ -1699,12 +1702,7 @@ fn wgl_outline(code: u16, wide: bool, format: i32) -> Res<(String, Vec<list::Lin
     let offset = u32::from_le_bytes(outline_field(&mut slot)?);
     if offset & 0x8000_0000 != 0 {
         let [byte, ..] = offset.to_le_bytes();
-        let (metrics, lines) = wgl_outline_byte(byte, true, format)?;
-        // A wide alias reuses the byte glyph's geometry and numeric metrics.
-        let metrics = metrics.split_whitespace()
-            .map(|value| value.parse::<f32>().ok().map(wgl_metric).ok_or(Fail::Bad))
-            .collect::<Res<Vec<_>>>()?.join(" ");
-        return Ok((metrics, lines));
+        return wgl_outline_byte(byte, true, format);
     }
     let offset = usize::try_from(offset).ok().ok_or(Fail::Bad)?;
     let mut glyph = geometry.get(offset..).ok_or(Fail::Bad)?;
@@ -1746,17 +1744,10 @@ pub(crate) fn wgl_outline_code(first: u32, offset: u32, wide: bool) -> u16 {
     u16::from_le_bytes([lo, if wide { hi } else { 0 }])
 }
 
-/// Last list name in a nonempty font batch supported by the runner.
-pub(crate) fn wgl_font_last_name(base: u32, count: i32) -> Option<u32> {
-    if base == 0 || !(1..=64).contains(&count) { return None; }
-    base.checked_add(count.checked_sub(1)?.cast_unsigned())
-}
-
-pub(crate) fn wgl_font_generation_supported(base: u32, count: i32) -> bool {
-    if base == 0 { return (1..=64).contains(&count); }
-    // A single maximum name is usable. The two-glyph bitmap recording ending
-    // there contains only the case header, with no result or exit status.
-    wgl_font_last_name(base, count).is_some_and(|last| last != u32::MAX || count == 1)
+/// Font batches advance through the GLuint names, with zero reserved.
+pub(crate) fn wgl_font_list_name(base: u32, offset: u32) -> Option<u32> {
+    let name = base.wrapping_add(offset);
+    (name != 0).then_some(name)
 }
 
 /// All three runner entry points populate the same PIXELFORMATDESCRIPTOR.
@@ -1812,13 +1803,12 @@ fn wgl_dc(ctx: &mut Ctx, tokens: &[String], out: &mut Vec<String>) -> Res<()> {
                 .is_some_and(|n| n == "glBegin"));
             let in_primitive = ctx.in_begin.is_some() || compiling_primitive;
             if name == "fontoutline" && rest.len() == 1 {
-                // The wide outline probe stopped at the watchdog with only its
-                // pre-call marker recorded, including with zero count or invalid format.
+                // The ANSI and wide probes reached the pre-call marker without returning,
+                // including with zero count or invalid format.
                 if in_primitive { return Err(Fail::Unmodeled(crate::spec::open::WGL_OTHER)); }
                 // The outline call consumes the pending error even for zero glyphs or an invalid format.
                 ctx.err = 0;
             }
-            let supported_names = wgl_font_generation_supported(base, count);
             let wide = encoding == "w";
             let bitmap_first = if name == "fontbmp" && rest.is_empty() {
                 hit(clause::WGL_FONT_BITMAP_RANGE);
@@ -1842,13 +1832,13 @@ fn wgl_dc(ctx: &mut Ctx, tokens: &[String], out: &mut Vec<String>) -> Res<()> {
                     "0 0".into()
                 }
                 ("fontbmp", []) if bitmap_first.is_none() => "1 0".into(),
-                ("fontbmp", []) if supported_names => {
+                ("fontbmp", []) => {
                     let mut glyphs = Vec::new();
                     let first = bitmap_first.ok_or(Fail::Bad)?;
                     for offset in 0..count {
                         let offset = offset.cast_unsigned();
                         let code = first.checked_add(u16::try_from(offset).ok().ok_or(Fail::Bad)?).ok_or(Fail::Bad)?;
-                        glyphs.push((base.checked_add(offset).ok_or(Fail::Bad)?, wgl_bitmap_line(code, wide)?));
+                        glyphs.push((wgl_font_list_name(base, offset), wgl_bitmap_line(code, wide)?));
                     }
                     hit(clause::WGL_FONT_BITMAP_GLYPH);
                     let mut glyphs = glyphs.into_iter();
@@ -1861,18 +1851,22 @@ fn wgl_dc(ctx: &mut Ctx, tokens: &[String], out: &mut Vec<String>) -> Res<()> {
                         }
                         current.lines.push(first);
                         ctx.lists.lists.insert(current.name, current.lines);
-                    } else if base == 0 {
-                        ctx.error(INVALID_VALUE);
-                        let (_, first) = glyphs.next().ok_or(Fail::Bad)?;
-                        ctx.font_bitmap(&first)?;
                     }
                     hit(clause::WGL_FONT_LIST_RANGE);
-                    ctx.lists.lists.extend(glyphs.map(|(id, line)| (id, vec![line])));
+                    for (name, line) in glyphs {
+                        if let Some(name) = name {
+                            ctx.lists.lists.insert(name, vec![line]);
+                        } else {
+                            // List zero fails to open. Its bitmap still executes and the batch resumes.
+                            ctx.error(INVALID_VALUE);
+                            ctx.font_bitmap(&line)?;
+                        }
+                    }
                     "1 0".into()
                 }
                 ("fontoutline", [fmt]) if !matches!(integer(fmt)?, 0 | 1) => "0 8".into(),
                 ("fontoutline", [_]) if count == 0 => "1 0".into(),
-                ("fontoutline", [fmt]) if supported_names => {
+                ("fontoutline", [fmt]) => {
                     let mut lists = Vec::new();
                     let mut metrics = Vec::new();
                     let format = integer(fmt)?;
@@ -1891,13 +1885,16 @@ fn wgl_dc(ctx: &mut Ctx, tokens: &[String], out: &mut Vec<String>) -> Res<()> {
                             out.push("wglx fontoutline 0 8".into());
                             return Ok(());
                         }
-                        if base == 0 {
+                        let Some(name) = wgl_font_list_name(base, offset.cast_unsigned()) else {
+                            // List zero executes the outline without recording it, then stops the batch.
+                            ctx.lists.lists.extend(lists);
                             for line in &lines { ctx.scalar_command(&line.tok)?; }
                             ctx.err = 0;
+                            hit(clause::WGL_FONT_LIST_RANGE);
                             out.push("wglx fontoutline 0 8".into());
                             return Ok(());
-                        }
-                        lists.push((base.checked_add(offset.cast_unsigned()).ok_or(Fail::Bad)?, lines));
+                        };
+                        lists.push((name, lines));
                         metrics.push(format!("glyph {glyph}"));
                     }
                     hit(clause::WGL_FONT_LIST_RANGE);
@@ -1906,7 +1903,6 @@ fn wgl_dc(ctx: &mut Ctx, tokens: &[String], out: &mut Vec<String>) -> Res<()> {
                     out.extend(metrics);
                     return Ok(());
                 }
-                ("fontbmp", []) | ("fontoutline", [_]) => return Err(Fail::Unmodeled(crate::spec::open::WGL_OTHER)),
                 _ => return Err(Fail::Bad),
             }
         }

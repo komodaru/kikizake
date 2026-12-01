@@ -392,36 +392,27 @@ fn wgl_swap_result_identifies_every_entry() {
     assert_eq!((result >> bit) & 1 != 0, bit < count);
 }
 
-/// For every GLuint base and signed count, accepted font batches have exactly
-/// count nonzero names, and every offset used to build a list is in range.
+/// The name is the sum modulo the GLuint domain, with zero reserved.
 #[kani::proof]
-fn wgl_font_batch_has_exact_nonzero_names() {
+fn wgl_font_names_add_modulo_uint() {
     let base: u32 = kani::any();
-    let count: i32 = kani::any();
     let offset: u32 = kani::any();
-    let result = crate::model::opengl::wgl_font_last_name(base, count);
-    let end = i64::from(base) + i64::from(count) - 1;
-    assert_eq!(result.is_some(), base != 0 && (1..=64).contains(&count) && end <= i64::from(u32::MAX));
-    if let Some(last) = result {
-        assert_eq!(i64::from(last), end);
-        if offset < count.cast_unsigned() {
-            let name = base + offset;
-            assert!(name != 0 && name <= last);
-            assert_eq!(name - base, offset);
-        }
-    }
+    let value = (u64::from(base) + u64::from(offset)) % (u64::from(u32::MAX) + 1);
+    let actual = crate::model::opengl::wgl_font_list_name(base, offset);
+    assert_eq!(actual.map(u64::from), (value != 0).then_some(value));
 }
 
-/// Check the generation guard over all GLuint bases and signed counts.
+/// The largest valid batch can reach the reserved name at most once.
 #[kani::proof]
-fn wgl_font_generation_guard_matches_upper_boundary() {
+fn wgl_font_batch_crosses_zero_at_most_once() {
     let base: u32 = kani::any();
-    let count: i32 = kani::any();
-    let inclusive_end = i64::from(base) + i64::from(count) - 1;
-    let maximum = i64::from(u32::MAX);
-    let expected = (1..=64).contains(&count)
-        && (inclusive_end < maximum || (inclusive_end == maximum && count == 1));
-    assert_eq!(crate::model::opengl::wgl_font_generation_supported(base, count), expected);
+    let first: u32 = kani::any();
+    let second: u32 = kani::any();
+    kani::assume(first < second && second < 64);
+    let name = |offset| crate::model::opengl::wgl_font_list_name(base, offset);
+    if name(first).is_none() {
+        assert_eq!(name(second), Some(second - first));
+    }
 }
 
 /// For every pair of DWORDs the glyph selector is their sum modulo

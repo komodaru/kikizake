@@ -1861,6 +1861,15 @@ fn wgl_outline_lists_draw_native_lines_and_faces() {
     assert!(masks.next().is_none());
 }
 
+// The older geometry recordings printed metrics with a different decimal tie
+// rule. Compare their exact float values and check runner text in the batch fixtures.
+fn outline_metric_bits(line: &str) -> [u32; 6] {
+    let mut fields = line.strip_prefix("glyph ").unwrap().split_whitespace();
+    let bits = std::array::from_fn(|_| fields.next().unwrap().parse::<f32>().unwrap().to_bits());
+    assert!(fields.next().is_none(), "{line}");
+    bits
+}
+
 #[test]
 fn wgl_outline_feedback_matches_the_native_vertices() {
     for fixture in include_str!("fixtures/opengl_outline_feedback.txt").lines() {
@@ -1884,9 +1893,10 @@ end
 ");
         let cases = kikizake::case::parse_cases(&input);
         let output = kikizake::model::run_case(&cases[0]).unwrap();
-        assert_eq!(&output[1..], [
-            "wglx fontoutline 1 0".into(), metrics.into(), "ret 0".into(),
-            format!("ret {written}"), expected.into(), "glerr 0".into(),
+        assert_eq!(output[1], "wglx fontoutline 1 0");
+        assert_eq!(outline_metric_bits(&output[2]), outline_metric_bits(metrics), "glyph {code}");
+        assert_eq!(&output[3..], [
+            "ret 0".into(), format!("ret {written}"), expected.into(), "glerr 0".into(),
         ], "glyph {code} format {format} viewport {size}");
     }
 }
@@ -1926,7 +1936,9 @@ fn wgl_byte_range_outlines_match_native_drawing_and_feedback() {
             let alias = code | offset;
             let input = format!("{}gl glTranslatef -0.75 -0.75 0\ngl glScalef 2 2 1\ngl glCallList 100\nglread 0 0 16 16 0x1908 0x1401 1024\nglerr\nend\n", start(alias));
             let rendered = kikizake::model::run_case(&kikizake::case::parse_cases(&input)[0]).unwrap();
-            assert_eq!(&rendered[..3], ["glctx ok 1", "wglx fontoutline 1 0", expected_metrics]);
+            assert_eq!(&rendered[..2], ["glctx ok 1", "wglx fontoutline 1 0"]);
+            assert_eq!(outline_metric_bits(&rendered[2]), outline_metric_bits(expected_metrics),
+                "{encoding} {alias:#x} {format}");
             assert_eq!(rendered[4], "glerr 0");
             let view = rendered[3].strip_prefix("read ").unwrap();
             assert_eq!(view.len(), 2048);
@@ -2118,8 +2130,7 @@ fn wgl_bitmap_primitives_match_native_rejection() {
 
 #[test]
 fn wgl_outline_calls_within_primitives_fail_as_unmodeled() {
-    // This matrix checks the model policy for both encodings. The recorded
-    // watchdog inputs cover six calls to the wide API.
+    // The watchdog measurements record an incomplete call for both encodings.
     for compile in ["", "gl glNewList 55 0x1300\n", "gl glNewList 55 0x1301\n"] {
         for encoding in ["a", "w"] {
             for count in [0, 1] {
@@ -2138,19 +2149,22 @@ fn wgl_outline_calls_within_primitives_fail_as_unmodeled() {
 #[test]
 fn wgl_incomplete_outline_recordings_remain_unmodeled() {
     let recordings = include_str!("fixtures/opengl_outline_watchdog.txt");
-    assert_eq!(recordings.lines().count(), 6);
+    assert_eq!(recordings.lines().count(), 24);
     for row in recordings.lines() {
         let (arguments, output) = row.split_once(" | ").unwrap();
         let arguments: Vec<_> = arguments.split_whitespace().collect();
         let [phase, encoding, first, count, base, format, watchdog_ms] = arguments.as_slice()
             else { panic!("invalid outline recording {row}"); };
-        assert_eq!(*encoding, "w", "{row}");
-        assert_eq!(*watchdog_ms, "1500", "{row}");
+        let caller = match (*encoding, *watchdog_ms) {
+            ("w", "1500") => 55,
+            ("a" | "w", "6000") => 17,
+            _ => panic!("invalid watchdog probe {row}"),
+        };
         assert_eq!(output, "calling", "{row}");
         let compile = match *phase {
-            "0" => "",
-            "1" => "gl glNewList 55 0x1300\n",
-            "2" => "gl glNewList 55 0x1301\n",
+            "0" => String::new(),
+            "1" => format!("gl glNewList {caller} 0x1300\n"),
+            "2" => format!("gl glNewList {caller} 0x1301\n"),
             _ => panic!("invalid primitive phase {phase}"),
         };
         let input = format!("case outline-watchdog\nglctx 32 choose 0x38 0 32 0 0 32 8\n{compile}gl glBegin 0\nwglx fontoutline {encoding} {first} {count} {base} {format}\nend\n");
@@ -2315,18 +2329,53 @@ fn wgl_maximum_list_name_lifetime_matches_windows() {
 }
 
 #[test]
-fn wgl_incomplete_upper_batch_recording_remains_unmodeled() {
+fn wgl_upper_font_batches_match_windows() {
+    use kikizake::model::{Api, Fail, opengl::Gl};
+    let mut lines = include_str!("fixtures/opengl_upper_font_batches.txt").lines().peekable();
+    let mut count = 0;
+    while let Some(header) = lines.next() {
+        let header: Vec<_> = header.split_whitespace().collect();
+        let ["===", name, status] = header.as_slice() else { panic!("invalid recording header {header:?}"); };
+        let (mut input, mut expected) = (String::new(), Vec::new());
+        while let Some(line) = lines.next_if(|line| !line.starts_with("=== ")) {
+            if let Some(line) = line.strip_prefix('>') {
+                input.push_str(line);
+                input.push('\n');
+            } else {
+                let line = line.strip_prefix('<').unwrap();
+                expected.push(if line == "glctx ok 185" { "glctx ok 1" } else { line });
+            }
+        }
+        let cases = kikizake::case::parse_cases(&input);
+        let [case] = cases.as_slice() else { panic!("expected one case in {name}"); };
+        assert_eq!(case.name.as_str(), *name);
+        let mut model = Gl::default();
+        let mut output = Vec::new();
+        for op in &case.ops {
+            assert!(model.op(op, &mut output).unwrap(), "{name}");
+        }
+        assert_eq!(output, expected, "{name}");
+        let expected_end = match *status {
+            "0" => Ok(()),
+            "-1073741819" => Err(Fail::Crash),
+            _ => panic!("invalid process exit {status} from {name}"),
+        };
+        assert_eq!(model.end(), expected_end, "{name}");
+        count += 1;
+    }
+    assert_eq!(count, 25);
+}
+
+#[test]
+fn wgl_upper_batch_keeps_the_buffered_crash_prefix() {
     let recording = include_str!("fixtures/opengl_upper_batch_prefix.txt");
     let (input, stdout) = recording.split_once("--- stdout ---").unwrap();
     let cases = kikizake::case::parse_cases(input);
     assert_eq!(cases.len(), 1);
-    let output = kikizake::case::parse_output(stdout.trim_start_matches(['\r', '\n']));
-    assert_eq!(output.head, ["kikizake wgl_names"]);
-    assert_eq!(output.cases, [(cases[0].name.clone(), Vec::<String>::new())]);
-    assert!(!output.done);
-    let result = kikizake::model::run_case(&cases[0]);
-    assert!(matches!(&result, Err(kikizake::model::Fail::Unmodeled(id)) if id.as_str() == "WGL.OTHER"),
-            "{result:?}");
+    let modeled = kikizake::model::run("wgl_names", &cases);
+    assert_eq!(modeled.lines().collect::<Vec<_>>(), stdout.trim_start_matches(['\r', '\n']).lines().collect::<Vec<_>>());
+    let (_, _, ended) = kikizake::model::evaluate_cases(&cases).last().unwrap();
+    assert_eq!(ended, kikizake::model::Ended::Crash);
 }
 
 #[test]

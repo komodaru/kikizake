@@ -1,0 +1,1917 @@
+=== fontbmp-a-ends -1073741819
+>case fontbmp-a-ends
+>glctx 32 choose 0x38 0 32 0 0 32 8
+>gl glMatrixMode 0x1701
+>gl glLoadIdentity
+>gl glOrtho 0 16 0 16 -1 1
+>gl glMatrixMode 0x1700
+>gl glLoadIdentity
+>gl glColor4ub 255 255 255 255
+>gl glRasterPos2i 0 2
+>gl glNewList 1 0x1300
+>gl glListBase 11
+>gl glEndList
+>gl glNewList 2 0x1300
+>gl glListBase 12
+>gl glEndList
+>gl glNewList 3 0x1300
+>gl glListBase 13
+>gl glEndList
+>wglx fontbmp a 65 2 0xfffffffe
+>glerr
+>glget f 0xb07 4
+>glget f 0xba6 16
+>glr glIsList b i 0xfffffffd
+>gl glCallList 0xfffffffd
+>glget i 0xb32 1
+>glr glIsList b i 0xfffffffe
+>gl glCallList 0xfffffffe
+>glget i 0xb32 1
+>glr glIsList b i 0xffffffff
+>gl glCallList 0xffffffff
+>glget i 0xb32 1
+>glr glIsList b i 0x0
+>glr glIsList b i 0x1
+>gl glCallList 0x1
+>glget i 0xb32 1
+>glr glIsList b i 0x2
+>gl glCallList 0x2
+>glget i 0xb32 1
+>glr glIsList b i 0x3
+>gl glCallList 0x3
+>glget i 0xb32 1
+>glget f 0xb07 4
+>glget f 0xba6 16
+>glerr
+>glread 0 0 16 8 0x1908 0x1401 512
+>end
+<glctx ok 185
+<wglx fontbmp 1 0
+<glerr 0
+<get b07 = 3b800000 40000000 3f000000 3f800000
+<get ba6 = 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000
+<ret 0
+<get b32 = 0
+<ret 1
+<get b32 = 0
+<ret 1
+<get b32 = 0
+<ret 0
+<ret 1
+<get b32 = 11
+<ret 1
+<get b32 = 12
+<ret 1
+<get b32 = 13
+<get b07 = 41701000 40000000 3f000000 3f800000
+<get ba6 = 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000
+<glerr 0
+<read 000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ffffffffff000000ff000000ff000000ff000000ff000000ffffffffff000000ffffffffffffffffffffffffffffffffffffffffff000000ff000000ff000000ffffffffff000000ff000000ff000000ff000000ff000000ffffffffff000000ffffffffff000000ff000000ff000000ff000000ffffffffff000000ff000000ff000000ffffffffff000000ff000000ff000000ffffffffff000000ff000000ffffffffff000000ff000000ff000000ff000000ffffffffff000000ff000000ff000000ffffffffffffffffffffffffffffffffffffffffff000000ff000000ffffffffff000000ff000000ff000000ff000000ffffffffff000000ff000000ff000000ffffffffff000000ff000000ff000000ffffffffff000000ff000000ffffffffffffffffffffffffffffffffffffffffffffffffff000000ff000000ff000000ff000000ffffffffff000000ffffffffff000000ff000000ff000000ffffffffff000000ff000000ff000000ff000000ffffffffff000000ff000000ff
+=== fontbmp-a-wrap -1073741819
+>case fontbmp-a-wrap
+>glctx 32 choose 0x38 0 32 0 0 32 8
+>gl glMatrixMode 0x1701
+>gl glLoadIdentity
+>gl glOrtho 0 16 0 16 -1 1
+>gl glMatrixMode 0x1700
+>gl glLoadIdentity
+>gl glColor4ub 255 255 255 255
+>gl glRasterPos2i 0 2
+>gl glNewList 1 0x1300
+>gl glListBase 11
+>gl glEndList
+>gl glNewList 2 0x1300
+>gl glListBase 12
+>gl glEndList
+>gl glNewList 3 0x1300
+>gl glListBase 13
+>gl glEndList
+>wglx fontbmp a 65 5 0xfffffffe
+>glerr
+>glget f 0xb07 4
+>glget f 0xba6 16
+>glr glIsList b i 0xfffffffd
+>gl glCallList 0xfffffffd
+>glget i 0xb32 1
+>glr glIsList b i 0xfffffffe
+>gl glCallList 0xfffffffe
+>glget i 0xb32 1
+>glr glIsList b i 0xffffffff
+>gl glCallList 0xffffffff
+>glget i 0xb32 1
+>glr glIsList b i 0x0
+>glr glIsList b i 0x1
+>gl glCallList 0x1
+>glget i 0xb32 1
+>glr glIsList b i 0x2
+>gl glCallList 0x2
+>glget i 0xb32 1
+>glr glIsList b i 0x3
+>gl glCallList 0x3
+>glget i 0xb32 1
+>glget f 0xb07 4
+>glget f 0xba6 16
+>glerr
+>glread 0 0 16 8 0x1908 0x1401 512
+>end
+<glctx ok 185
+<wglx fontbmp 1 0
+<glerr 501
+<get b07 = 41101000 40000000 3f000000 3f800000
+<get ba6 = 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000
+<ret 0
+<get b32 = 0
+<ret 1
+<get b32 = 0
+<ret 1
+<get b32 = 0
+<ret 0
+<ret 1
+<get b32 = 0
+<ret 1
+<get b32 = 0
+<ret 1
+<get b32 = 13
+<get b07 = 42240400 40000000 3f000000 3f800000
+<get ba6 = 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000
+<glerr 0
+<read 000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ffffffffffffffffffffffffff000000ff000000ff000000ffffffffff000000ff000000ff000000ff000000ff000000ffffffffff000000ff000000ffffffffff000000ff000000ff000000ffffffffff000000ff000000ffffffffff000000ff000000ff000000ff000000ff000000ffffffffff000000ffffffffff000000ff000000ff000000ff000000ff000000ffffffffff000000ff000000ffffffffff000000ff000000ff000000ffffffffff000000ff000000ffffffffff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ffffffffffffffffffffffffffffffffffffffffff000000ff000000ffffffffff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ffffffffff000000ff000000ff000000ffffffffff000000ff000000ffffffffff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ffffffffff000000ffffffffff000000ff000000ff
+=== fontbmp-a-starts-at-max -1073741819
+>case fontbmp-a-starts-at-max
+>glctx 32 choose 0x38 0 32 0 0 32 8
+>gl glMatrixMode 0x1701
+>gl glLoadIdentity
+>gl glOrtho 0 16 0 16 -1 1
+>gl glMatrixMode 0x1700
+>gl glLoadIdentity
+>gl glColor4ub 255 255 255 255
+>gl glRasterPos2i 0 2
+>gl glNewList 1 0x1300
+>gl glListBase 11
+>gl glEndList
+>gl glNewList 2 0x1300
+>gl glListBase 12
+>gl glEndList
+>gl glNewList 3 0x1300
+>gl glListBase 13
+>gl glEndList
+>wglx fontbmp a 65 4 0xffffffff
+>glerr
+>glget f 0xb07 4
+>glget f 0xba6 16
+>glr glIsList b i 0xfffffffd
+>gl glCallList 0xfffffffd
+>glget i 0xb32 1
+>glr glIsList b i 0xfffffffe
+>gl glCallList 0xfffffffe
+>glget i 0xb32 1
+>glr glIsList b i 0xffffffff
+>gl glCallList 0xffffffff
+>glget i 0xb32 1
+>glr glIsList b i 0x0
+>glr glIsList b i 0x1
+>gl glCallList 0x1
+>glget i 0xb32 1
+>glr glIsList b i 0x2
+>gl glCallList 0x2
+>glget i 0xb32 1
+>glr glIsList b i 0x3
+>gl glCallList 0x3
+>glget i 0xb32 1
+>glget f 0xb07 4
+>glget f 0xba6 16
+>glerr
+>glread 0 0 16 8 0x1908 0x1401 512
+>end
+<glctx ok 185
+<wglx fontbmp 1 0
+<glerr 501
+<get b07 = 41001000 40000000 3f000000 3f800000
+<get ba6 = 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000
+<ret 0
+<get b32 = 0
+<ret 0
+<get b32 = 0
+<ret 1
+<get b32 = 0
+<ret 0
+<ret 1
+<get b32 = 0
+<ret 1
+<get b32 = 0
+<ret 1
+<get b32 = 13
+<get b07 = 42040400 40000000 3f000000 3f800000
+<get ba6 = 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000
+<glerr 0
+<read 000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ffffffffffffffffffffffffffffffffffffffffff000000ff000000ffffffffff000000ff000000ff000000ff000000ff000000ffffffffff000000ff000000ffffffffff000000ff000000ff000000ff000000ffffffffff000000ffffffffff000000ff000000ff000000ff000000ff000000ffffffffff000000ff000000ffffffffff000000ff000000ff000000ff000000ffffffffff000000ff000000ffffffffff000000ff000000ff000000ffffffffff000000ff000000ff000000ffffffffff000000ff000000ff000000ff000000ffffffffff000000ff000000ffffffffffffffffffffffffffffffffffffffffff000000ff000000ff000000ffffffffffffffffffffffffffffffffffffffffffffffffff000000ff000000ffffffffff000000ff000000ff000000ffffffffff000000ff000000ff000000ffffffffff000000ff000000ff000000ff000000ffffffffff000000ff000000ff000000ffffffffff000000ffffffffff000000ff000000ff000000ff
+=== fontbmp-w-ends -1073741819
+>case fontbmp-w-ends
+>glctx 32 choose 0x38 0 32 0 0 32 8
+>gl glMatrixMode 0x1701
+>gl glLoadIdentity
+>gl glOrtho 0 16 0 16 -1 1
+>gl glMatrixMode 0x1700
+>gl glLoadIdentity
+>gl glColor4ub 255 255 255 255
+>gl glRasterPos2i 0 2
+>gl glNewList 1 0x1300
+>gl glListBase 11
+>gl glEndList
+>gl glNewList 2 0x1300
+>gl glListBase 12
+>gl glEndList
+>gl glNewList 3 0x1300
+>gl glListBase 13
+>gl glEndList
+>wglx fontbmp w 65 2 0xfffffffe
+>glerr
+>glget f 0xb07 4
+>glget f 0xba6 16
+>glr glIsList b i 0xfffffffd
+>gl glCallList 0xfffffffd
+>glget i 0xb32 1
+>glr glIsList b i 0xfffffffe
+>gl glCallList 0xfffffffe
+>glget i 0xb32 1
+>glr glIsList b i 0xffffffff
+>gl glCallList 0xffffffff
+>glget i 0xb32 1
+>glr glIsList b i 0x0
+>glr glIsList b i 0x1
+>gl glCallList 0x1
+>glget i 0xb32 1
+>glr glIsList b i 0x2
+>gl glCallList 0x2
+>glget i 0xb32 1
+>glr glIsList b i 0x3
+>gl glCallList 0x3
+>glget i 0xb32 1
+>glget f 0xb07 4
+>glget f 0xba6 16
+>glerr
+>glread 0 0 16 8 0x1908 0x1401 512
+>end
+<glctx ok 185
+<wglx fontbmp 1 0
+<glerr 0
+<get b07 = 3b800000 40000000 3f000000 3f800000
+<get ba6 = 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000
+<ret 0
+<get b32 = 0
+<ret 1
+<get b32 = 0
+<ret 1
+<get b32 = 0
+<ret 0
+<ret 1
+<get b32 = 11
+<ret 1
+<get b32 = 12
+<ret 1
+<get b32 = 13
+<get b07 = 41701000 40000000 3f000000 3f800000
+<get ba6 = 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000
+<glerr 0
+<read 000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ffffffffff000000ff000000ff000000ff000000ff000000ffffffffff000000ffffffffffffffffffffffffffffffffffffffffff000000ff000000ff000000ffffffffff000000ff000000ff000000ff000000ff000000ffffffffff000000ffffffffff000000ff000000ff000000ff000000ffffffffff000000ff000000ff000000ffffffffff000000ff000000ff000000ffffffffff000000ff000000ffffffffff000000ff000000ff000000ff000000ffffffffff000000ff000000ff000000ffffffffffffffffffffffffffffffffffffffffff000000ff000000ffffffffff000000ff000000ff000000ff000000ffffffffff000000ff000000ff000000ffffffffff000000ff000000ff000000ffffffffff000000ff000000ffffffffffffffffffffffffffffffffffffffffffffffffff000000ff000000ff000000ff000000ffffffffff000000ffffffffff000000ff000000ff000000ffffffffff000000ff000000ff000000ff000000ffffffffff000000ff000000ff
+=== fontbmp-w-wrap -1073741819
+>case fontbmp-w-wrap
+>glctx 32 choose 0x38 0 32 0 0 32 8
+>gl glMatrixMode 0x1701
+>gl glLoadIdentity
+>gl glOrtho 0 16 0 16 -1 1
+>gl glMatrixMode 0x1700
+>gl glLoadIdentity
+>gl glColor4ub 255 255 255 255
+>gl glRasterPos2i 0 2
+>gl glNewList 1 0x1300
+>gl glListBase 11
+>gl glEndList
+>gl glNewList 2 0x1300
+>gl glListBase 12
+>gl glEndList
+>gl glNewList 3 0x1300
+>gl glListBase 13
+>gl glEndList
+>wglx fontbmp w 65 5 0xfffffffe
+>glerr
+>glget f 0xb07 4
+>glget f 0xba6 16
+>glr glIsList b i 0xfffffffd
+>gl glCallList 0xfffffffd
+>glget i 0xb32 1
+>glr glIsList b i 0xfffffffe
+>gl glCallList 0xfffffffe
+>glget i 0xb32 1
+>glr glIsList b i 0xffffffff
+>gl glCallList 0xffffffff
+>glget i 0xb32 1
+>glr glIsList b i 0x0
+>glr glIsList b i 0x1
+>gl glCallList 0x1
+>glget i 0xb32 1
+>glr glIsList b i 0x2
+>gl glCallList 0x2
+>glget i 0xb32 1
+>glr glIsList b i 0x3
+>gl glCallList 0x3
+>glget i 0xb32 1
+>glget f 0xb07 4
+>glget f 0xba6 16
+>glerr
+>glread 0 0 16 8 0x1908 0x1401 512
+>end
+<glctx ok 185
+<wglx fontbmp 1 0
+<glerr 501
+<get b07 = 41101000 40000000 3f000000 3f800000
+<get ba6 = 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000
+<ret 0
+<get b32 = 0
+<ret 1
+<get b32 = 0
+<ret 1
+<get b32 = 0
+<ret 0
+<ret 1
+<get b32 = 0
+<ret 1
+<get b32 = 0
+<ret 1
+<get b32 = 13
+<get b07 = 42240400 40000000 3f000000 3f800000
+<get ba6 = 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000
+<glerr 0
+<read 000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ffffffffffffffffffffffffff000000ff000000ff000000ffffffffff000000ff000000ff000000ff000000ff000000ffffffffff000000ff000000ffffffffff000000ff000000ff000000ffffffffff000000ff000000ffffffffff000000ff000000ff000000ff000000ff000000ffffffffff000000ffffffffff000000ff000000ff000000ff000000ff000000ffffffffff000000ff000000ffffffffff000000ff000000ff000000ffffffffff000000ff000000ffffffffff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ffffffffffffffffffffffffffffffffffffffffff000000ff000000ffffffffff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ffffffffff000000ff000000ff000000ffffffffff000000ff000000ffffffffff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ffffffffff000000ffffffffff000000ff000000ff
+=== fontbmp-w-starts-at-max -1073741819
+>case fontbmp-w-starts-at-max
+>glctx 32 choose 0x38 0 32 0 0 32 8
+>gl glMatrixMode 0x1701
+>gl glLoadIdentity
+>gl glOrtho 0 16 0 16 -1 1
+>gl glMatrixMode 0x1700
+>gl glLoadIdentity
+>gl glColor4ub 255 255 255 255
+>gl glRasterPos2i 0 2
+>gl glNewList 1 0x1300
+>gl glListBase 11
+>gl glEndList
+>gl glNewList 2 0x1300
+>gl glListBase 12
+>gl glEndList
+>gl glNewList 3 0x1300
+>gl glListBase 13
+>gl glEndList
+>wglx fontbmp w 65 4 0xffffffff
+>glerr
+>glget f 0xb07 4
+>glget f 0xba6 16
+>glr glIsList b i 0xfffffffd
+>gl glCallList 0xfffffffd
+>glget i 0xb32 1
+>glr glIsList b i 0xfffffffe
+>gl glCallList 0xfffffffe
+>glget i 0xb32 1
+>glr glIsList b i 0xffffffff
+>gl glCallList 0xffffffff
+>glget i 0xb32 1
+>glr glIsList b i 0x0
+>glr glIsList b i 0x1
+>gl glCallList 0x1
+>glget i 0xb32 1
+>glr glIsList b i 0x2
+>gl glCallList 0x2
+>glget i 0xb32 1
+>glr glIsList b i 0x3
+>gl glCallList 0x3
+>glget i 0xb32 1
+>glget f 0xb07 4
+>glget f 0xba6 16
+>glerr
+>glread 0 0 16 8 0x1908 0x1401 512
+>end
+<glctx ok 185
+<wglx fontbmp 1 0
+<glerr 501
+<get b07 = 41001000 40000000 3f000000 3f800000
+<get ba6 = 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000
+<ret 0
+<get b32 = 0
+<ret 0
+<get b32 = 0
+<ret 1
+<get b32 = 0
+<ret 0
+<ret 1
+<get b32 = 0
+<ret 1
+<get b32 = 0
+<ret 1
+<get b32 = 13
+<get b07 = 42040400 40000000 3f000000 3f800000
+<get ba6 = 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000
+<glerr 0
+<read 000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ffffffffffffffffffffffffffffffffffffffffff000000ff000000ffffffffff000000ff000000ff000000ff000000ff000000ffffffffff000000ff000000ffffffffff000000ff000000ff000000ff000000ffffffffff000000ffffffffff000000ff000000ff000000ff000000ff000000ffffffffff000000ff000000ffffffffff000000ff000000ff000000ff000000ffffffffff000000ff000000ffffffffff000000ff000000ff000000ffffffffff000000ff000000ff000000ffffffffff000000ff000000ff000000ff000000ffffffffff000000ff000000ffffffffffffffffffffffffffffffffffffffffff000000ff000000ff000000ffffffffffffffffffffffffffffffffffffffffffffffffff000000ff000000ffffffffff000000ff000000ff000000ffffffffff000000ff000000ff000000ffffffffff000000ff000000ff000000ff000000ffffffffff000000ff000000ff000000ffffffffff000000ffffffffff000000ff000000ff000000ff
+=== fontoutline-a-ends -1073741819
+>case fontoutline-a-ends
+>glctx 32 choose 0x38 0 32 0 0 32 8
+>gl glMatrixMode 0x1701
+>gl glLoadIdentity
+>gl glOrtho 0 16 0 16 -1 1
+>gl glMatrixMode 0x1700
+>gl glLoadIdentity
+>gl glColor4ub 255 255 255 255
+>gl glRasterPos2i 0 2
+>gl glNewList 1 0x1300
+>gl glListBase 11
+>gl glEndList
+>gl glNewList 2 0x1300
+>gl glListBase 12
+>gl glEndList
+>gl glNewList 3 0x1300
+>gl glListBase 13
+>gl glEndList
+>wglx fontoutline a 65 2 0xfffffffe 0
+>glerr
+>glget f 0xb07 4
+>glget f 0xba6 16
+>glr glIsList b i 0xfffffffd
+>gl glCallList 0xfffffffd
+>glget i 0xb32 1
+>glr glIsList b i 0xfffffffe
+>gl glCallList 0xfffffffe
+>glget i 0xb32 1
+>glr glIsList b i 0xffffffff
+>gl glCallList 0xffffffff
+>glget i 0xb32 1
+>glr glIsList b i 0x0
+>glr glIsList b i 0x1
+>gl glCallList 0x1
+>glget i 0xb32 1
+>glr glIsList b i 0x2
+>gl glCallList 0x2
+>glget i 0xb32 1
+>glr glIsList b i 0x3
+>gl glCallList 0x3
+>glget i 0xb32 1
+>glget f 0xb07 4
+>glget f 0xba6 16
+>glerr
+>glread 0 0 16 8 0x1908 0x1401 512
+>end
+<glctx ok 185
+<wglx fontoutline 1 0
+<glyph 0.599609375 0.640625 -0.0009765625 0.640625 0.597167969 0
+<glyph 0.483886719 0.640625 0.0654296875 0.640625 0.597167969 0
+<glerr 0
+<get b07 = 3b800000 40000000 3f000000 3f800000
+<get ba6 = 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000
+<ret 0
+<get b32 = 0
+<ret 1
+<get b32 = 0
+<ret 1
+<get b32 = 0
+<ret 0
+<ret 1
+<get b32 = 11
+<ret 1
+<get b32 = 12
+<ret 1
+<get b32 = 13
+<get b07 = 3b800000 40000000 3f000000 3f800000
+<get ba6 = 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 3f98e000 00000000 00000000 3f800000
+<glerr 0
+<read ffffffffffffffff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff
+=== fontoutline-a-wrap -1073741819
+>case fontoutline-a-wrap
+>glctx 32 choose 0x38 0 32 0 0 32 8
+>gl glMatrixMode 0x1701
+>gl glLoadIdentity
+>gl glOrtho 0 16 0 16 -1 1
+>gl glMatrixMode 0x1700
+>gl glLoadIdentity
+>gl glColor4ub 255 255 255 255
+>gl glRasterPos2i 0 2
+>gl glNewList 1 0x1300
+>gl glListBase 11
+>gl glEndList
+>gl glNewList 2 0x1300
+>gl glListBase 12
+>gl glEndList
+>gl glNewList 3 0x1300
+>gl glListBase 13
+>gl glEndList
+>wglx fontoutline a 65 5 0xfffffffe 0
+>glerr
+>glget f 0xb07 4
+>glget f 0xba6 16
+>glr glIsList b i 0xfffffffd
+>gl glCallList 0xfffffffd
+>glget i 0xb32 1
+>glr glIsList b i 0xfffffffe
+>gl glCallList 0xfffffffe
+>glget i 0xb32 1
+>glr glIsList b i 0xffffffff
+>gl glCallList 0xffffffff
+>glget i 0xb32 1
+>glr glIsList b i 0x0
+>glr glIsList b i 0x1
+>gl glCallList 0x1
+>glget i 0xb32 1
+>glr glIsList b i 0x2
+>gl glCallList 0x2
+>glget i 0xb32 1
+>glr glIsList b i 0x3
+>gl glCallList 0x3
+>glget i 0xb32 1
+>glget f 0xb07 4
+>glget f 0xba6 16
+>glerr
+>glread 0 0 16 8 0x1908 0x1401 512
+>end
+<glctx ok 185
+<wglx fontoutline 0 8
+<glerr 0
+<get b07 = 3b800000 40000000 3f000000 3f800000
+<get ba6 = 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 3f258000 00000000 00000000 3f800000
+<ret 0
+<get b32 = 0
+<ret 1
+<get b32 = 0
+<ret 1
+<get b32 = 0
+<ret 0
+<ret 1
+<get b32 = 11
+<ret 1
+<get b32 = 12
+<ret 1
+<get b32 = 13
+<get b07 = 3b800000 40000000 3f000000 3f800000
+<get ba6 = 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 3feba000 00000000 00000000 3f800000
+<glerr 0
+<read ffffffffffffffff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff
+=== fontoutline-a-polygons-ends -1073741819
+>case fontoutline-a-polygons-ends
+>glctx 32 choose 0x38 0 32 0 0 32 8
+>gl glMatrixMode 0x1701
+>gl glLoadIdentity
+>gl glOrtho 0 16 0 16 -1 1
+>gl glMatrixMode 0x1700
+>gl glLoadIdentity
+>gl glColor4ub 255 255 255 255
+>gl glRasterPos2i 0 2
+>gl glNewList 1 0x1300
+>gl glListBase 11
+>gl glEndList
+>gl glNewList 2 0x1300
+>gl glListBase 12
+>gl glEndList
+>gl glNewList 3 0x1300
+>gl glListBase 13
+>gl glEndList
+>wglx fontoutline a 65 3 0xfffffffd 1
+>glerr
+>glget f 0xb07 4
+>glget f 0xba6 16
+>glr glIsList b i 0xfffffffd
+>gl glCallList 0xfffffffd
+>glget i 0xb32 1
+>glr glIsList b i 0xfffffffe
+>gl glCallList 0xfffffffe
+>glget i 0xb32 1
+>glr glIsList b i 0xffffffff
+>gl glCallList 0xffffffff
+>glget i 0xb32 1
+>glr glIsList b i 0x0
+>glr glIsList b i 0x1
+>gl glCallList 0x1
+>glget i 0xb32 1
+>glr glIsList b i 0x2
+>gl glCallList 0x2
+>glget i 0xb32 1
+>glr glIsList b i 0x3
+>gl glCallList 0x3
+>glget i 0xb32 1
+>glget f 0xb07 4
+>glget f 0xba6 16
+>glerr
+>glread 0 0 16 8 0x1908 0x1401 512
+>end
+<glctx ok 185
+<wglx fontoutline 1 0
+<glyph 0.599609375 0.640625 -0.0009765625 0.640625 0.597167969 0
+<glyph 0.483886719 0.640625 0.0654296875 0.640625 0.597167969 0
+<glyph 0.56640625 0.662597656 0.0444335938 0.651855469 0.646484375 0
+<glerr 0
+<get b07 = 3b800000 40000000 3f000000 3f800000
+<get ba6 = 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000
+<ret 1
+<get b32 = 0
+<ret 1
+<get b32 = 0
+<ret 1
+<get b32 = 0
+<ret 0
+<ret 1
+<get b32 = 11
+<ret 1
+<get b32 = 12
+<ret 1
+<get b32 = 13
+<get b07 = 3b800000 40000000 3f000000 3f800000
+<get ba6 = 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 3feba000 00000000 00000000 3f800000
+<glerr 0
+<read 000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff
+=== fontoutline-a-polygons-wrap -1073741819
+>case fontoutline-a-polygons-wrap
+>glctx 32 choose 0x38 0 32 0 0 32 8
+>gl glMatrixMode 0x1701
+>gl glLoadIdentity
+>gl glOrtho 0 16 0 16 -1 1
+>gl glMatrixMode 0x1700
+>gl glLoadIdentity
+>gl glColor4ub 255 255 255 255
+>gl glRasterPos2i 0 2
+>gl glNewList 1 0x1300
+>gl glListBase 11
+>gl glEndList
+>gl glNewList 2 0x1300
+>gl glListBase 12
+>gl glEndList
+>gl glNewList 3 0x1300
+>gl glListBase 13
+>gl glEndList
+>wglx fontoutline a 65 4 0xffffffff 1
+>glerr
+>glget f 0xb07 4
+>glget f 0xba6 16
+>glr glIsList b i 0xfffffffd
+>gl glCallList 0xfffffffd
+>glget i 0xb32 1
+>glr glIsList b i 0xfffffffe
+>gl glCallList 0xfffffffe
+>glget i 0xb32 1
+>glr glIsList b i 0xffffffff
+>gl glCallList 0xffffffff
+>glget i 0xb32 1
+>glr glIsList b i 0x0
+>glr glIsList b i 0x1
+>gl glCallList 0x1
+>glget i 0xb32 1
+>glr glIsList b i 0x2
+>gl glCallList 0x2
+>glget i 0xb32 1
+>glr glIsList b i 0x3
+>gl glCallList 0x3
+>glget i 0xb32 1
+>glget f 0xb07 4
+>glget f 0xba6 16
+>glerr
+>glread 0 0 16 8 0x1908 0x1401 512
+>end
+<glctx ok 185
+<wglx fontoutline 0 8
+<glerr 0
+<get b07 = 3b800000 40000000 3f000000 3f800000
+<get ba6 = 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 3f18e000 00000000 00000000 3f800000
+<ret 0
+<get b32 = 0
+<ret 0
+<get b32 = 0
+<ret 1
+<get b32 = 0
+<ret 0
+<ret 1
+<get b32 = 11
+<ret 1
+<get b32 = 12
+<ret 1
+<get b32 = 13
+<get b07 = 3b800000 40000000 3f000000 3f800000
+<get ba6 = 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 3f98e000 00000000 00000000 3f800000
+<glerr 0
+<read ffffffff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff
+=== fontoutline-w-ends -1073741819
+>case fontoutline-w-ends
+>glctx 32 choose 0x38 0 32 0 0 32 8
+>gl glMatrixMode 0x1701
+>gl glLoadIdentity
+>gl glOrtho 0 16 0 16 -1 1
+>gl glMatrixMode 0x1700
+>gl glLoadIdentity
+>gl glColor4ub 255 255 255 255
+>gl glRasterPos2i 0 2
+>gl glNewList 1 0x1300
+>gl glListBase 11
+>gl glEndList
+>gl glNewList 2 0x1300
+>gl glListBase 12
+>gl glEndList
+>gl glNewList 3 0x1300
+>gl glListBase 13
+>gl glEndList
+>wglx fontoutline w 65 2 0xfffffffe 0
+>glerr
+>glget f 0xb07 4
+>glget f 0xba6 16
+>glr glIsList b i 0xfffffffd
+>gl glCallList 0xfffffffd
+>glget i 0xb32 1
+>glr glIsList b i 0xfffffffe
+>gl glCallList 0xfffffffe
+>glget i 0xb32 1
+>glr glIsList b i 0xffffffff
+>gl glCallList 0xffffffff
+>glget i 0xb32 1
+>glr glIsList b i 0x0
+>glr glIsList b i 0x1
+>gl glCallList 0x1
+>glget i 0xb32 1
+>glr glIsList b i 0x2
+>gl glCallList 0x2
+>glget i 0xb32 1
+>glr glIsList b i 0x3
+>gl glCallList 0x3
+>glget i 0xb32 1
+>glget f 0xb07 4
+>glget f 0xba6 16
+>glerr
+>glread 0 0 16 8 0x1908 0x1401 512
+>end
+<glctx ok 185
+<wglx fontoutline 1 0
+<glyph 0.599609375 0.640625 -0.0009765625 0.640625 0.597167969 0
+<glyph 0.483886719 0.640625 0.0654296875 0.640625 0.597167969 0
+<glerr 0
+<get b07 = 3b800000 40000000 3f000000 3f800000
+<get ba6 = 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000
+<ret 0
+<get b32 = 0
+<ret 1
+<get b32 = 0
+<ret 1
+<get b32 = 0
+<ret 0
+<ret 1
+<get b32 = 11
+<ret 1
+<get b32 = 12
+<ret 1
+<get b32 = 13
+<get b07 = 3b800000 40000000 3f000000 3f800000
+<get ba6 = 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 3f98e000 00000000 00000000 3f800000
+<glerr 0
+<read ffffffffffffffff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff
+=== fontoutline-w-wrap -1073741819
+>case fontoutline-w-wrap
+>glctx 32 choose 0x38 0 32 0 0 32 8
+>gl glMatrixMode 0x1701
+>gl glLoadIdentity
+>gl glOrtho 0 16 0 16 -1 1
+>gl glMatrixMode 0x1700
+>gl glLoadIdentity
+>gl glColor4ub 255 255 255 255
+>gl glRasterPos2i 0 2
+>gl glNewList 1 0x1300
+>gl glListBase 11
+>gl glEndList
+>gl glNewList 2 0x1300
+>gl glListBase 12
+>gl glEndList
+>gl glNewList 3 0x1300
+>gl glListBase 13
+>gl glEndList
+>wglx fontoutline w 65 5 0xfffffffe 0
+>glerr
+>glget f 0xb07 4
+>glget f 0xba6 16
+>glr glIsList b i 0xfffffffd
+>gl glCallList 0xfffffffd
+>glget i 0xb32 1
+>glr glIsList b i 0xfffffffe
+>gl glCallList 0xfffffffe
+>glget i 0xb32 1
+>glr glIsList b i 0xffffffff
+>gl glCallList 0xffffffff
+>glget i 0xb32 1
+>glr glIsList b i 0x0
+>glr glIsList b i 0x1
+>gl glCallList 0x1
+>glget i 0xb32 1
+>glr glIsList b i 0x2
+>gl glCallList 0x2
+>glget i 0xb32 1
+>glr glIsList b i 0x3
+>gl glCallList 0x3
+>glget i 0xb32 1
+>glget f 0xb07 4
+>glget f 0xba6 16
+>glerr
+>glread 0 0 16 8 0x1908 0x1401 512
+>end
+<glctx ok 185
+<wglx fontoutline 0 8
+<glerr 0
+<get b07 = 3b800000 40000000 3f000000 3f800000
+<get ba6 = 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 3f258000 00000000 00000000 3f800000
+<ret 0
+<get b32 = 0
+<ret 1
+<get b32 = 0
+<ret 1
+<get b32 = 0
+<ret 0
+<ret 1
+<get b32 = 11
+<ret 1
+<get b32 = 12
+<ret 1
+<get b32 = 13
+<get b07 = 3b800000 40000000 3f000000 3f800000
+<get ba6 = 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 3feba000 00000000 00000000 3f800000
+<glerr 0
+<read ffffffffffffffff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff
+=== fontoutline-w-polygons-ends -1073741819
+>case fontoutline-w-polygons-ends
+>glctx 32 choose 0x38 0 32 0 0 32 8
+>gl glMatrixMode 0x1701
+>gl glLoadIdentity
+>gl glOrtho 0 16 0 16 -1 1
+>gl glMatrixMode 0x1700
+>gl glLoadIdentity
+>gl glColor4ub 255 255 255 255
+>gl glRasterPos2i 0 2
+>gl glNewList 1 0x1300
+>gl glListBase 11
+>gl glEndList
+>gl glNewList 2 0x1300
+>gl glListBase 12
+>gl glEndList
+>gl glNewList 3 0x1300
+>gl glListBase 13
+>gl glEndList
+>wglx fontoutline w 65 3 0xfffffffd 1
+>glerr
+>glget f 0xb07 4
+>glget f 0xba6 16
+>glr glIsList b i 0xfffffffd
+>gl glCallList 0xfffffffd
+>glget i 0xb32 1
+>glr glIsList b i 0xfffffffe
+>gl glCallList 0xfffffffe
+>glget i 0xb32 1
+>glr glIsList b i 0xffffffff
+>gl glCallList 0xffffffff
+>glget i 0xb32 1
+>glr glIsList b i 0x0
+>glr glIsList b i 0x1
+>gl glCallList 0x1
+>glget i 0xb32 1
+>glr glIsList b i 0x2
+>gl glCallList 0x2
+>glget i 0xb32 1
+>glr glIsList b i 0x3
+>gl glCallList 0x3
+>glget i 0xb32 1
+>glget f 0xb07 4
+>glget f 0xba6 16
+>glerr
+>glread 0 0 16 8 0x1908 0x1401 512
+>end
+<glctx ok 185
+<wglx fontoutline 1 0
+<glyph 0.599609375 0.640625 -0.0009765625 0.640625 0.597167969 0
+<glyph 0.483886719 0.640625 0.0654296875 0.640625 0.597167969 0
+<glyph 0.56640625 0.662597656 0.0444335938 0.651855469 0.646484375 0
+<glerr 0
+<get b07 = 3b800000 40000000 3f000000 3f800000
+<get ba6 = 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000
+<ret 1
+<get b32 = 0
+<ret 1
+<get b32 = 0
+<ret 1
+<get b32 = 0
+<ret 0
+<ret 1
+<get b32 = 11
+<ret 1
+<get b32 = 12
+<ret 1
+<get b32 = 13
+<get b07 = 3b800000 40000000 3f000000 3f800000
+<get ba6 = 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 3feba000 00000000 00000000 3f800000
+<glerr 0
+<read 000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff
+=== fontoutline-w-polygons-wrap -1073741819
+>case fontoutline-w-polygons-wrap
+>glctx 32 choose 0x38 0 32 0 0 32 8
+>gl glMatrixMode 0x1701
+>gl glLoadIdentity
+>gl glOrtho 0 16 0 16 -1 1
+>gl glMatrixMode 0x1700
+>gl glLoadIdentity
+>gl glColor4ub 255 255 255 255
+>gl glRasterPos2i 0 2
+>gl glNewList 1 0x1300
+>gl glListBase 11
+>gl glEndList
+>gl glNewList 2 0x1300
+>gl glListBase 12
+>gl glEndList
+>gl glNewList 3 0x1300
+>gl glListBase 13
+>gl glEndList
+>wglx fontoutline w 65 4 0xffffffff 1
+>glerr
+>glget f 0xb07 4
+>glget f 0xba6 16
+>glr glIsList b i 0xfffffffd
+>gl glCallList 0xfffffffd
+>glget i 0xb32 1
+>glr glIsList b i 0xfffffffe
+>gl glCallList 0xfffffffe
+>glget i 0xb32 1
+>glr glIsList b i 0xffffffff
+>gl glCallList 0xffffffff
+>glget i 0xb32 1
+>glr glIsList b i 0x0
+>glr glIsList b i 0x1
+>gl glCallList 0x1
+>glget i 0xb32 1
+>glr glIsList b i 0x2
+>gl glCallList 0x2
+>glget i 0xb32 1
+>glr glIsList b i 0x3
+>gl glCallList 0x3
+>glget i 0xb32 1
+>glget f 0xb07 4
+>glget f 0xba6 16
+>glerr
+>glread 0 0 16 8 0x1908 0x1401 512
+>end
+<glctx ok 185
+<wglx fontoutline 0 8
+<glerr 0
+<get b07 = 3b800000 40000000 3f000000 3f800000
+<get ba6 = 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 3f18e000 00000000 00000000 3f800000
+<ret 0
+<get b32 = 0
+<ret 0
+<get b32 = 0
+<ret 1
+<get b32 = 0
+<ret 0
+<ret 1
+<get b32 = 11
+<ret 1
+<get b32 = 12
+<ret 1
+<get b32 = 13
+<get b07 = 3b800000 40000000 3f000000 3f800000
+<get ba6 = 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 3f98e000 00000000 00000000 3f800000
+<glerr 0
+<read ffffffff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff
+=== fontbmp-a-wrap-compile -1073741819
+>case fontbmp-a-wrap-compile
+>glctx 32 choose 0x38 0 32 0 0 32 8
+>gl glMatrixMode 0x1701
+>gl glLoadIdentity
+>gl glOrtho 0 16 0 16 -1 1
+>gl glMatrixMode 0x1700
+>gl glLoadIdentity
+>gl glColor4ub 255 255 255 255
+>gl glRasterPos2i 0 2
+>gl glNewList 1 0x1300
+>gl glListBase 11
+>gl glEndList
+>gl glNewList 2 0x1300
+>gl glListBase 12
+>gl glEndList
+>gl glNewList 3 0x1300
+>gl glListBase 13
+>gl glEndList
+>gl glNewList 19 0x1300
+>gl glListBase 21
+>wglx fontbmp a 65 5 0xfffffffe
+>glerr
+>glget f 0xb07 4
+>glget f 0xba6 16
+>glget i 0xb33 1
+>glr glIsList b i 19
+>gl glCallList 19
+>glget i 0xb32 1
+>glr glIsList b i 0xfffffffd
+>gl glCallList 0xfffffffd
+>glget i 0xb32 1
+>glr glIsList b i 0xfffffffe
+>gl glCallList 0xfffffffe
+>glget i 0xb32 1
+>glr glIsList b i 0xffffffff
+>gl glCallList 0xffffffff
+>glget i 0xb32 1
+>glr glIsList b i 0x0
+>glr glIsList b i 0x1
+>gl glCallList 0x1
+>glget i 0xb32 1
+>glr glIsList b i 0x2
+>gl glCallList 0x2
+>glget i 0xb32 1
+>glr glIsList b i 0x3
+>gl glCallList 0x3
+>glget i 0xb32 1
+>glget f 0xb07 4
+>glget f 0xba6 16
+>glerr
+>glread 0 0 16 8 0x1908 0x1401 512
+>end
+<glctx ok 185
+<wglx fontbmp 1 0
+<glerr 502
+<get b07 = 41101000 40000000 3f000000 3f800000
+<get ba6 = 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000
+<get b33 = 0
+<ret 1
+<get b32 = 21
+<ret 0
+<get b32 = 21
+<ret 0
+<get b32 = 21
+<ret 1
+<get b32 = 21
+<ret 0
+<ret 1
+<get b32 = 21
+<ret 1
+<get b32 = 21
+<ret 1
+<get b32 = 13
+<get b07 = 42240400 40000000 3f000000 3f800000
+<get ba6 = 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000
+<glerr 0
+<read 000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ffffffffffffffffffffffffff000000ff000000ff000000ffffffffff000000ff000000ff000000ff000000ff000000ffffffffff000000ff000000ffffffffff000000ff000000ff000000ffffffffff000000ff000000ffffffffff000000ff000000ff000000ff000000ff000000ffffffffff000000ffffffffff000000ff000000ff000000ff000000ff000000ffffffffff000000ff000000ffffffffff000000ff000000ff000000ffffffffff000000ff000000ffffffffff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ffffffffffffffffffffffffffffffffffffffffff000000ff000000ffffffffff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ffffffffff000000ff000000ff000000ffffffffff000000ff000000ffffffffff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ffffffffff000000ffffffffff000000ff000000ff
+=== fontbmp-a-wrap-execute -1073741819
+>case fontbmp-a-wrap-execute
+>glctx 32 choose 0x38 0 32 0 0 32 8
+>gl glMatrixMode 0x1701
+>gl glLoadIdentity
+>gl glOrtho 0 16 0 16 -1 1
+>gl glMatrixMode 0x1700
+>gl glLoadIdentity
+>gl glColor4ub 255 255 255 255
+>gl glRasterPos2i 0 2
+>gl glNewList 1 0x1300
+>gl glListBase 11
+>gl glEndList
+>gl glNewList 2 0x1300
+>gl glListBase 12
+>gl glEndList
+>gl glNewList 3 0x1300
+>gl glListBase 13
+>gl glEndList
+>gl glNewList 19 0x1301
+>gl glListBase 21
+>wglx fontbmp a 65 5 0xfffffffe
+>glerr
+>glget f 0xb07 4
+>glget f 0xba6 16
+>glget i 0xb33 1
+>glr glIsList b i 19
+>gl glCallList 19
+>glget i 0xb32 1
+>glr glIsList b i 0xfffffffd
+>gl glCallList 0xfffffffd
+>glget i 0xb32 1
+>glr glIsList b i 0xfffffffe
+>gl glCallList 0xfffffffe
+>glget i 0xb32 1
+>glr glIsList b i 0xffffffff
+>gl glCallList 0xffffffff
+>glget i 0xb32 1
+>glr glIsList b i 0x0
+>glr glIsList b i 0x1
+>gl glCallList 0x1
+>glget i 0xb32 1
+>glr glIsList b i 0x2
+>gl glCallList 0x2
+>glget i 0xb32 1
+>glr glIsList b i 0x3
+>gl glCallList 0x3
+>glget i 0xb32 1
+>glget f 0xb07 4
+>glget f 0xba6 16
+>glerr
+>glread 0 0 16 8 0x1908 0x1401 512
+>end
+<glctx ok 185
+<wglx fontbmp 1 0
+<glerr 502
+<get b07 = 41800800 40000000 3f000000 3f800000
+<get ba6 = 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000
+<get b33 = 0
+<ret 1
+<get b32 = 21
+<ret 0
+<get b32 = 21
+<ret 0
+<get b32 = 21
+<ret 1
+<get b32 = 21
+<ret 0
+<ret 1
+<get b32 = 21
+<ret 1
+<get b32 = 21
+<ret 1
+<get b32 = 13
+<get b07 = 42400400 40000000 3f000000 3f800000
+<get ba6 = 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000
+<glerr 0
+<read 000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ffffffffff000000ff000000ff000000ff000000ff000000ffffffffff000000ff000000ff000000ffffffffffffffffffffffffff000000ff000000ff000000ffffffffff000000ff000000ff000000ff000000ff000000ffffffffff000000ff000000ffffffffff000000ff000000ff000000ffffffffff000000ff000000ff000000ffffffffff000000ff000000ff000000ffffffffff000000ff000000ffffffffff000000ff000000ff000000ff000000ff000000ffffffffff000000ff000000ffffffffffffffffffffffffffffffffffffffffff000000ff000000ffffffffff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ffffffffff000000ff000000ff000000ffffffffff000000ff000000ffffffffff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ffffffffff000000ffffffffff000000ff000000ff000000ffffffffff000000ff000000ff000000ff000000ff000000ff000000ff000000ff
+=== fontbmp-w-wrap-compile -1073741819
+>case fontbmp-w-wrap-compile
+>glctx 32 choose 0x38 0 32 0 0 32 8
+>gl glMatrixMode 0x1701
+>gl glLoadIdentity
+>gl glOrtho 0 16 0 16 -1 1
+>gl glMatrixMode 0x1700
+>gl glLoadIdentity
+>gl glColor4ub 255 255 255 255
+>gl glRasterPos2i 0 2
+>gl glNewList 1 0x1300
+>gl glListBase 11
+>gl glEndList
+>gl glNewList 2 0x1300
+>gl glListBase 12
+>gl glEndList
+>gl glNewList 3 0x1300
+>gl glListBase 13
+>gl glEndList
+>gl glNewList 19 0x1300
+>gl glListBase 21
+>wglx fontbmp w 65 5 0xfffffffe
+>glerr
+>glget f 0xb07 4
+>glget f 0xba6 16
+>glget i 0xb33 1
+>glr glIsList b i 19
+>gl glCallList 19
+>glget i 0xb32 1
+>glr glIsList b i 0xfffffffd
+>gl glCallList 0xfffffffd
+>glget i 0xb32 1
+>glr glIsList b i 0xfffffffe
+>gl glCallList 0xfffffffe
+>glget i 0xb32 1
+>glr glIsList b i 0xffffffff
+>gl glCallList 0xffffffff
+>glget i 0xb32 1
+>glr glIsList b i 0x0
+>glr glIsList b i 0x1
+>gl glCallList 0x1
+>glget i 0xb32 1
+>glr glIsList b i 0x2
+>gl glCallList 0x2
+>glget i 0xb32 1
+>glr glIsList b i 0x3
+>gl glCallList 0x3
+>glget i 0xb32 1
+>glget f 0xb07 4
+>glget f 0xba6 16
+>glerr
+>glread 0 0 16 8 0x1908 0x1401 512
+>end
+<glctx ok 185
+<wglx fontbmp 1 0
+<glerr 502
+<get b07 = 41101000 40000000 3f000000 3f800000
+<get ba6 = 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000
+<get b33 = 0
+<ret 1
+<get b32 = 21
+<ret 0
+<get b32 = 21
+<ret 0
+<get b32 = 21
+<ret 1
+<get b32 = 21
+<ret 0
+<ret 1
+<get b32 = 21
+<ret 1
+<get b32 = 21
+<ret 1
+<get b32 = 13
+<get b07 = 42240400 40000000 3f000000 3f800000
+<get ba6 = 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000
+<glerr 0
+<read 000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ffffffffffffffffffffffffff000000ff000000ff000000ffffffffff000000ff000000ff000000ff000000ff000000ffffffffff000000ff000000ffffffffff000000ff000000ff000000ffffffffff000000ff000000ffffffffff000000ff000000ff000000ff000000ff000000ffffffffff000000ffffffffff000000ff000000ff000000ff000000ff000000ffffffffff000000ff000000ffffffffff000000ff000000ff000000ffffffffff000000ff000000ffffffffff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ffffffffffffffffffffffffffffffffffffffffff000000ff000000ffffffffff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ffffffffff000000ff000000ff000000ffffffffff000000ff000000ffffffffff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ffffffffff000000ffffffffff000000ff000000ff
+=== fontbmp-w-wrap-execute -1073741819
+>case fontbmp-w-wrap-execute
+>glctx 32 choose 0x38 0 32 0 0 32 8
+>gl glMatrixMode 0x1701
+>gl glLoadIdentity
+>gl glOrtho 0 16 0 16 -1 1
+>gl glMatrixMode 0x1700
+>gl glLoadIdentity
+>gl glColor4ub 255 255 255 255
+>gl glRasterPos2i 0 2
+>gl glNewList 1 0x1300
+>gl glListBase 11
+>gl glEndList
+>gl glNewList 2 0x1300
+>gl glListBase 12
+>gl glEndList
+>gl glNewList 3 0x1300
+>gl glListBase 13
+>gl glEndList
+>gl glNewList 19 0x1301
+>gl glListBase 21
+>wglx fontbmp w 65 5 0xfffffffe
+>glerr
+>glget f 0xb07 4
+>glget f 0xba6 16
+>glget i 0xb33 1
+>glr glIsList b i 19
+>gl glCallList 19
+>glget i 0xb32 1
+>glr glIsList b i 0xfffffffd
+>gl glCallList 0xfffffffd
+>glget i 0xb32 1
+>glr glIsList b i 0xfffffffe
+>gl glCallList 0xfffffffe
+>glget i 0xb32 1
+>glr glIsList b i 0xffffffff
+>gl glCallList 0xffffffff
+>glget i 0xb32 1
+>glr glIsList b i 0x0
+>glr glIsList b i 0x1
+>gl glCallList 0x1
+>glget i 0xb32 1
+>glr glIsList b i 0x2
+>gl glCallList 0x2
+>glget i 0xb32 1
+>glr glIsList b i 0x3
+>gl glCallList 0x3
+>glget i 0xb32 1
+>glget f 0xb07 4
+>glget f 0xba6 16
+>glerr
+>glread 0 0 16 8 0x1908 0x1401 512
+>end
+<glctx ok 185
+<wglx fontbmp 1 0
+<glerr 502
+<get b07 = 41800800 40000000 3f000000 3f800000
+<get ba6 = 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000
+<get b33 = 0
+<ret 1
+<get b32 = 21
+<ret 0
+<get b32 = 21
+<ret 0
+<get b32 = 21
+<ret 1
+<get b32 = 21
+<ret 0
+<ret 1
+<get b32 = 21
+<ret 1
+<get b32 = 21
+<ret 1
+<get b32 = 13
+<get b07 = 42400400 40000000 3f000000 3f800000
+<get ba6 = 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000
+<glerr 0
+<read 000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ffffffffff000000ff000000ff000000ff000000ff000000ffffffffff000000ff000000ff000000ffffffffffffffffffffffffff000000ff000000ff000000ffffffffff000000ff000000ff000000ff000000ff000000ffffffffff000000ff000000ffffffffff000000ff000000ff000000ffffffffff000000ff000000ff000000ffffffffff000000ff000000ff000000ffffffffff000000ff000000ffffffffff000000ff000000ff000000ff000000ff000000ffffffffff000000ff000000ffffffffffffffffffffffffffffffffffffffffff000000ff000000ffffffffff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ffffffffff000000ff000000ff000000ffffffffff000000ff000000ffffffffff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ffffffffff000000ffffffffff000000ff000000ff000000ffffffffff000000ff000000ff000000ff000000ff000000ff000000ff000000ff
+=== fontoutline-a-wrap-compile 0
+>case fontoutline-a-wrap-compile
+>glctx 32 choose 0x38 0 32 0 0 32 8
+>gl glMatrixMode 0x1701
+>gl glLoadIdentity
+>gl glOrtho 0 16 0 16 -1 1
+>gl glMatrixMode 0x1700
+>gl glLoadIdentity
+>gl glColor4ub 255 255 255 255
+>gl glRasterPos2i 0 2
+>gl glNewList 1 0x1300
+>gl glListBase 11
+>gl glEndList
+>gl glNewList 2 0x1300
+>gl glListBase 12
+>gl glEndList
+>gl glNewList 3 0x1300
+>gl glListBase 13
+>gl glEndList
+>gl glNewList 19 0x1300
+>gl glListBase 21
+>wglx fontoutline a 65 5 0xfffffffe 0
+>glerr
+>glget f 0xb07 4
+>glget f 0xba6 16
+>glget i 0xb33 1
+>glr glIsList b i 19
+>gl glCallList 19
+>glget i 0xb32 1
+>glr glIsList b i 0xfffffffd
+>gl glCallList 0xfffffffd
+>glget i 0xb32 1
+>glr glIsList b i 0xfffffffe
+>gl glCallList 0xfffffffe
+>glget i 0xb32 1
+>glr glIsList b i 0xffffffff
+>gl glCallList 0xffffffff
+>glget i 0xb32 1
+>glr glIsList b i 0x0
+>glr glIsList b i 0x1
+>gl glCallList 0x1
+>glget i 0xb32 1
+>glr glIsList b i 0x2
+>gl glCallList 0x2
+>glget i 0xb32 1
+>glr glIsList b i 0x3
+>gl glCallList 0x3
+>glget i 0xb32 1
+>glget f 0xb07 4
+>glget f 0xba6 16
+>glerr
+>glread 0 0 16 8 0x1908 0x1401 512
+>end
+<glctx ok 185
+<wglx fontoutline 0 8
+<glerr 0
+<get b07 = 3b800000 40000000 3f000000 3f800000
+<get ba6 = 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000
+<get b33 = 0
+<ret 1
+<get b32 = 21
+<ret 0
+<get b32 = 21
+<ret 0
+<get b32 = 21
+<ret 0
+<get b32 = 21
+<ret 0
+<ret 1
+<get b32 = 11
+<ret 1
+<get b32 = 12
+<ret 1
+<get b32 = 13
+<get b07 = 3b800000 40000000 3f000000 3f800000
+<get ba6 = 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 3f18e000 00000000 00000000 3f800000
+<glerr 0
+<read ffffffff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff
+=== fontoutline-a-wrap-execute 0
+>case fontoutline-a-wrap-execute
+>glctx 32 choose 0x38 0 32 0 0 32 8
+>gl glMatrixMode 0x1701
+>gl glLoadIdentity
+>gl glOrtho 0 16 0 16 -1 1
+>gl glMatrixMode 0x1700
+>gl glLoadIdentity
+>gl glColor4ub 255 255 255 255
+>gl glRasterPos2i 0 2
+>gl glNewList 1 0x1300
+>gl glListBase 11
+>gl glEndList
+>gl glNewList 2 0x1300
+>gl glListBase 12
+>gl glEndList
+>gl glNewList 3 0x1300
+>gl glListBase 13
+>gl glEndList
+>gl glNewList 19 0x1301
+>gl glListBase 21
+>wglx fontoutline a 65 5 0xfffffffe 0
+>glerr
+>glget f 0xb07 4
+>glget f 0xba6 16
+>glget i 0xb33 1
+>glr glIsList b i 19
+>gl glCallList 19
+>glget i 0xb32 1
+>glr glIsList b i 0xfffffffd
+>gl glCallList 0xfffffffd
+>glget i 0xb32 1
+>glr glIsList b i 0xfffffffe
+>gl glCallList 0xfffffffe
+>glget i 0xb32 1
+>glr glIsList b i 0xffffffff
+>gl glCallList 0xffffffff
+>glget i 0xb32 1
+>glr glIsList b i 0x0
+>glr glIsList b i 0x1
+>gl glCallList 0x1
+>glget i 0xb32 1
+>glr glIsList b i 0x2
+>gl glCallList 0x2
+>glget i 0xb32 1
+>glr glIsList b i 0x3
+>gl glCallList 0x3
+>glget i 0xb32 1
+>glget f 0xb07 4
+>glget f 0xba6 16
+>glerr
+>glread 0 0 16 8 0x1908 0x1401 512
+>end
+<glctx ok 185
+<wglx fontoutline 0 8
+<glerr 0
+<get b07 = 3b800000 40000000 3f000000 3f800000
+<get ba6 = 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 3f18e000 00000000 00000000 3f800000
+<get b33 = 0
+<ret 1
+<get b32 = 21
+<ret 0
+<get b32 = 21
+<ret 0
+<get b32 = 21
+<ret 0
+<get b32 = 21
+<ret 0
+<ret 1
+<get b32 = 11
+<ret 1
+<get b32 = 12
+<ret 1
+<get b32 = 13
+<get b07 = 3b800000 40000000 3f000000 3f800000
+<get ba6 = 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 3f98e000 00000000 00000000 3f800000
+<glerr 0
+<read ffffffff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff
+=== fontoutline-w-wrap-compile 0
+>case fontoutline-w-wrap-compile
+>glctx 32 choose 0x38 0 32 0 0 32 8
+>gl glMatrixMode 0x1701
+>gl glLoadIdentity
+>gl glOrtho 0 16 0 16 -1 1
+>gl glMatrixMode 0x1700
+>gl glLoadIdentity
+>gl glColor4ub 255 255 255 255
+>gl glRasterPos2i 0 2
+>gl glNewList 1 0x1300
+>gl glListBase 11
+>gl glEndList
+>gl glNewList 2 0x1300
+>gl glListBase 12
+>gl glEndList
+>gl glNewList 3 0x1300
+>gl glListBase 13
+>gl glEndList
+>gl glNewList 19 0x1300
+>gl glListBase 21
+>wglx fontoutline w 65 5 0xfffffffe 0
+>glerr
+>glget f 0xb07 4
+>glget f 0xba6 16
+>glget i 0xb33 1
+>glr glIsList b i 19
+>gl glCallList 19
+>glget i 0xb32 1
+>glr glIsList b i 0xfffffffd
+>gl glCallList 0xfffffffd
+>glget i 0xb32 1
+>glr glIsList b i 0xfffffffe
+>gl glCallList 0xfffffffe
+>glget i 0xb32 1
+>glr glIsList b i 0xffffffff
+>gl glCallList 0xffffffff
+>glget i 0xb32 1
+>glr glIsList b i 0x0
+>glr glIsList b i 0x1
+>gl glCallList 0x1
+>glget i 0xb32 1
+>glr glIsList b i 0x2
+>gl glCallList 0x2
+>glget i 0xb32 1
+>glr glIsList b i 0x3
+>gl glCallList 0x3
+>glget i 0xb32 1
+>glget f 0xb07 4
+>glget f 0xba6 16
+>glerr
+>glread 0 0 16 8 0x1908 0x1401 512
+>end
+<glctx ok 185
+<wglx fontoutline 0 8
+<glerr 0
+<get b07 = 3b800000 40000000 3f000000 3f800000
+<get ba6 = 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000
+<get b33 = 0
+<ret 1
+<get b32 = 21
+<ret 0
+<get b32 = 21
+<ret 0
+<get b32 = 21
+<ret 0
+<get b32 = 21
+<ret 0
+<ret 1
+<get b32 = 11
+<ret 1
+<get b32 = 12
+<ret 1
+<get b32 = 13
+<get b07 = 3b800000 40000000 3f000000 3f800000
+<get ba6 = 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 3f18e000 00000000 00000000 3f800000
+<glerr 0
+<read ffffffff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff
+=== fontoutline-w-wrap-execute 0
+>case fontoutline-w-wrap-execute
+>glctx 32 choose 0x38 0 32 0 0 32 8
+>gl glMatrixMode 0x1701
+>gl glLoadIdentity
+>gl glOrtho 0 16 0 16 -1 1
+>gl glMatrixMode 0x1700
+>gl glLoadIdentity
+>gl glColor4ub 255 255 255 255
+>gl glRasterPos2i 0 2
+>gl glNewList 1 0x1300
+>gl glListBase 11
+>gl glEndList
+>gl glNewList 2 0x1300
+>gl glListBase 12
+>gl glEndList
+>gl glNewList 3 0x1300
+>gl glListBase 13
+>gl glEndList
+>gl glNewList 19 0x1301
+>gl glListBase 21
+>wglx fontoutline w 65 5 0xfffffffe 0
+>glerr
+>glget f 0xb07 4
+>glget f 0xba6 16
+>glget i 0xb33 1
+>glr glIsList b i 19
+>gl glCallList 19
+>glget i 0xb32 1
+>glr glIsList b i 0xfffffffd
+>gl glCallList 0xfffffffd
+>glget i 0xb32 1
+>glr glIsList b i 0xfffffffe
+>gl glCallList 0xfffffffe
+>glget i 0xb32 1
+>glr glIsList b i 0xffffffff
+>gl glCallList 0xffffffff
+>glget i 0xb32 1
+>glr glIsList b i 0x0
+>glr glIsList b i 0x1
+>gl glCallList 0x1
+>glget i 0xb32 1
+>glr glIsList b i 0x2
+>gl glCallList 0x2
+>glget i 0xb32 1
+>glr glIsList b i 0x3
+>gl glCallList 0x3
+>glget i 0xb32 1
+>glget f 0xb07 4
+>glget f 0xba6 16
+>glerr
+>glread 0 0 16 8 0x1908 0x1401 512
+>end
+<glctx ok 185
+<wglx fontoutline 0 8
+<glerr 0
+<get b07 = 3b800000 40000000 3f000000 3f800000
+<get ba6 = 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 3f18e000 00000000 00000000 3f800000
+<get b33 = 0
+<ret 1
+<get b32 = 21
+<ret 0
+<get b32 = 21
+<ret 0
+<get b32 = 21
+<ret 0
+<get b32 = 21
+<ret 0
+<ret 1
+<get b32 = 11
+<ret 1
+<get b32 = 12
+<ret 1
+<get b32 = 13
+<get b07 = 3b800000 40000000 3f000000 3f800000
+<get ba6 = 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 3f98e000 00000000 00000000 3f800000
+<glerr 0
+<read ffffffff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff
+=== fontbmp--2 -1073741819
+>case fontbmp--2
+>glctx 32 choose 0x38 0 32 0 0 32 8
+>wglx fontbmp a 65 2 -2
+>glr glIsList b i -2
+>glr glIsList b i -1
+>glr glIsList b i 0
+>glr glIsList b i 1
+>glr glIsList b i 2
+>glerr
+>end
+<glctx ok 185
+<wglx fontbmp 1 0
+<ret 1
+<ret 1
+<ret 0
+<ret 0
+<ret 0
+<glerr 0
+=== fontoutline-a-0-last -1073741819
+>case fontoutline-a-0-last
+>glctx 32 choose 0x38 0 32 0 0 32 8
+>gl glMatrixMode 0x1701
+>gl glLoadIdentity
+>gl glOrtho 0 16 0 16 -1 1
+>gl glMatrixMode 0x1700
+>gl glLoadIdentity
+>gl glColor4ub 255 255 255 255
+>gl glRasterPos2i 1 2
+>gl glNewList 0x1 0x1300
+>gl glListBase 1
+>gl glEndList
+>gl glNewList 0x4 0x1300
+>gl glListBase 4
+>gl glEndList
+>gl glNewList 0x1f 0x1300
+>gl glListBase 31
+>gl glEndList
+>gl glNewList 0x22 0x1300
+>gl glListBase 34
+>gl glEndList
+>gl glNewList 0xfffffffe 0x1300
+>gl glListBase 62
+>gl glEndList
+>wglx fontoutline a 0x3f 64 0xffffffc0 0
+>glerr
+>glget f 0xb07 4
+>glget f 0xba6 16
+>glr glIsList b i 0x0
+>glr glIsList b i 0x1
+>gl glCallList 0x1
+>glget i 0xb32 1
+>glr glIsList b i 0x3
+>gl glCallList 0x3
+>glget i 0xb32 1
+>glr glIsList b i 0x4
+>gl glCallList 0x4
+>glget i 0xb32 1
+>glr glIsList b i 0x1f
+>gl glCallList 0x1f
+>glget i 0xb32 1
+>glr glIsList b i 0x22
+>gl glCallList 0x22
+>glget i 0xb32 1
+>glr glIsList b i 0xffffffc0
+>gl glCallList 0xffffffc0
+>glget i 0xb32 1
+>glr glIsList b i 0xfffffffe
+>gl glCallList 0xfffffffe
+>glget i 0xb32 1
+>glr glIsList b i 0xffffffff
+>gl glCallList 0xffffffff
+>glget i 0xb32 1
+>glget f 0xb07 4
+>glget f 0xba6 16
+>glerr
+>glread 0 0 16 8 0x1908 0x1401 512
+>end
+<glctx ok 185
+<wglx fontoutline 1 0
+<glyph 0.413085938 0.651367188 0.0395507813 0.651367188 0.497558594 0
+<glyph 0.827636719 0.840820313 0.048828125 0.65234375 0.908691406 0
+<glyph 0.599609375 0.640625 -0.0009765625 0.640625 0.597167969 0
+<glyph 0.483886719 0.640625 0.0654296875 0.640625 0.597167969 0
+<glyph 0.56640625 0.662597656 0.0444335938 0.651855469 0.646484375 0
+<glyph 0.529785156 0.640625 0.0688476563 0.640625 0.646484375 0
+<glyph 0.478515625 0.640625 0.0708007813 0.640625 0.597167969 0
+<glyph 0.432617188 0.640625 0.0732421875 0.640625 0.546875 0
+<glyph 0.592285156 0.662597656 0.0478515625 0.651855469 0.696289063 0
+<glyph 0.501953125 0.640625 0.072265625 0.640625 0.646484375 0
+<glyph 0.0849609375 0.640625 0.0834960938 0.640625 0.248535156 0
+<glyph 0.354492188 0.651367188 0.0239257813 0.640625 0.447753906 0
+<glyph 0.529785156 0.640625 0.0654296875 0.640625 0.597167969 0
+<glyph 0.400390625 0.640625 0.0654296875 0.640625 0.497558594 0
+<glyph 0.611816406 0.640625 0.06640625 0.640625 0.745605469 0
+<glyph 0.504882813 0.640625 0.068359375 0.640625 0.646484375 0
+<glyph 0.612792969 0.662597656 0.0434570313 0.651855469 0.696289063 0
+<glyph 0.489257813 0.640625 0.0688476563 0.640625 0.597167969 0
+<glyph 0.625 0.701660156 0.0385742188 0.651855469 0.696289063 0
+<glyph 0.563964844 0.640625 0.0703125 0.640625 0.646484375 0
+<glyph 0.510253906 0.662597656 0.0400390625 0.651855469 0.597167969 0
+<glyph 0.5078125 0.640625 0.0209960938 0.640625 0.546875 0
+<glyph 0.50390625 0.651367188 0.0703125 0.640625 0.646484375 0
+<glyph 0.5859375 0.640625 0.00390625 0.640625 0.597167969 0
+<glyph 0.823730469 0.640625 0.0107421875 0.640625 0.844726563 0
+<glyph 0.587402344 0.640625 0.00390625 0.640625 0.597167969 0
+<glyph 0.587890625 0.640625 0.00244140625 0.640625 0.597167969 0
+<glyph 0.506835938 0.640625 0.017578125 0.640625 0.546875 0
+<glyph 0.173339844 0.818359375 0.060546875 0.640625 0.248535156 0
+<glyph 0.248046875 0.662109375 0.00048828125 0.651367188 0.248535156 0
+<glyph 0.173339844 0.818359375 0.0170898438 0.640625 0.248535156 0
+<glyph 0.373046875 0.350097656 0.0234375 0.651367188 0.419921875 0
+<glyph 0.521484375 0.056640625 -0.013671875 -0.12109375 0.497558594 0
+<glyph 0.164550781 0.122558594 0.0390625 0.644042969 0.297851563 0
+<glyph 0.427246094 0.484863281 0.0322265625 0.474609375 0.497558594 0
+<glyph 0.40234375 0.650878906 0.05859375 0.640625 0.497558594 0
+<glyph 0.404296875 0.484863281 0.03515625 0.474609375 0.447753906 0
+<glyph 0.40234375 0.650878906 0.0307617188 0.640625 0.497558594 0
+<glyph 0.427734375 0.484863281 0.0327148438 0.474609375 0.497558594 0
+<glyph 0.271484375 0.651367188 0.00830078125 0.651367188 0.248535156 0
+<glyph 0.409179688 0.662597656 0.0288085938 0.474609375 0.497558594 0
+<glyph 0.377929688 0.640625 0.0590820313 0.640625 0.497558594 0
+<glyph 0.0786132813 0.640625 0.0595703125 0.640625 0.198730469 0
+<glyph 0.178222656 0.828613281 -0.041015625 0.640625 0.198730469 0
+<glyph 0.384765625 0.640625 0.0595703125 0.640625 0.447753906 0
+<glyph 0.0786132813 0.640625 0.0571289063 0.640625 0.198730469 0
+<glyph 0.629394531 0.474609375 0.0590820313 0.474609375 0.745605469 0
+<glyph 0.376953125 0.474609375 0.0590820313 0.474609375 0.497558594 0
+<glyph 0.434570313 0.484863281 0.0297851563 0.474609375 0.497558594 0
+<glyph 0.402832031 0.65234375 0.0590820313 0.474609375 0.497558594 0
+<glyph 0.401855469 0.65234375 0.0317382813 0.474609375 0.497558594 0
+<glyph 0.251953125 0.474609375 0.0581054688 0.474609375 0.297851563 0
+<glyph 0.386230469 0.484863281 0.02734375 0.474609375 0.447753906 0
+<glyph 0.2265625 0.6328125 0.0151367188 0.626464844 0.248535156 0
+<glyph 0.375976563 0.474609375 0.0571289063 0.464355469 0.497558594 0
+<glyph 0.425292969 0.464355469 0.0112304688 0.464355469 0.447753906 0
+<glyph 0.637207031 0.464355469 0.001953125 0.464355469 0.646484375 0
+<glyph 0.434570313 0.464355469 0.00634765625 0.464355469 0.447753906 0
+<glyph 0.425292969 0.65234375 0.0141601563 0.464355469 0.447753906 0
+<glyph 0.410644531 0.464355469 0.017578125 0.464355469 0.447753906 0
+<glyph 0.252929688 0.839355469 0.0249023438 0.651367188 0.298828125 0
+<glyph 0.0688476563 0.83984375 0.08203125 0.651367188 0.232421875 0
+<glyph 0.253417969 0.839355469 0.0200195313 0.651367188 0.298828125 0
+<glyph 0.447265625 0.143554688 0.0375976563 0.38671875 0.522460938 0
+<glerr 0
+<get b07 = 3f808000 40000000 3f000000 3f800000
+<get ba6 = 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000
+<ret 0
+<ret 1
+<get b32 = 1
+<ret 0
+<get b32 = 1
+<ret 1
+<get b32 = 4
+<ret 1
+<get b32 = 31
+<ret 1
+<get b32 = 34
+<ret 1
+<get b32 = 34
+<ret 1
+<get b32 = 34
+<ret 1
+<get b32 = 34
+<get b07 = 3f808000 40000000 3f000000 3f800000
+<get ba6 = 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 3fa8d000 00000000 00000000 3f800000
+<glerr 0
+<read ffffffffffffffff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff
+=== fontoutline-a-1-last -1073741819
+>case fontoutline-a-1-last
+>glctx 32 choose 0x38 0 32 0 0 32 8
+>gl glMatrixMode 0x1701
+>gl glLoadIdentity
+>gl glOrtho 0 16 0 16 -1 1
+>gl glMatrixMode 0x1700
+>gl glLoadIdentity
+>gl glColor4ub 255 255 255 255
+>gl glRasterPos2i 1 2
+>gl glNewList 0x1 0x1300
+>gl glListBase 1
+>gl glEndList
+>gl glNewList 0x4 0x1300
+>gl glListBase 4
+>gl glEndList
+>gl glNewList 0x1f 0x1300
+>gl glListBase 31
+>gl glEndList
+>gl glNewList 0x22 0x1300
+>gl glListBase 34
+>gl glEndList
+>gl glNewList 0xfffffffe 0x1300
+>gl glListBase 62
+>gl glEndList
+>wglx fontoutline a 0x3f 64 0xffffffc0 1
+>glerr
+>glget f 0xb07 4
+>glget f 0xba6 16
+>glr glIsList b i 0x0
+>glr glIsList b i 0x1
+>gl glCallList 0x1
+>glget i 0xb32 1
+>glr glIsList b i 0x3
+>gl glCallList 0x3
+>glget i 0xb32 1
+>glr glIsList b i 0x4
+>gl glCallList 0x4
+>glget i 0xb32 1
+>glr glIsList b i 0x1f
+>gl glCallList 0x1f
+>glget i 0xb32 1
+>glr glIsList b i 0x22
+>gl glCallList 0x22
+>glget i 0xb32 1
+>glr glIsList b i 0xffffffc0
+>gl glCallList 0xffffffc0
+>glget i 0xb32 1
+>glr glIsList b i 0xfffffffe
+>gl glCallList 0xfffffffe
+>glget i 0xb32 1
+>glr glIsList b i 0xffffffff
+>gl glCallList 0xffffffff
+>glget i 0xb32 1
+>glget f 0xb07 4
+>glget f 0xba6 16
+>glerr
+>glread 0 0 16 8 0x1908 0x1401 512
+>end
+<glctx ok 185
+<wglx fontoutline 1 0
+<glyph 0.413085938 0.651367188 0.0395507813 0.651367188 0.497558594 0
+<glyph 0.827636719 0.840820313 0.048828125 0.65234375 0.908691406 0
+<glyph 0.599609375 0.640625 -0.0009765625 0.640625 0.597167969 0
+<glyph 0.483886719 0.640625 0.0654296875 0.640625 0.597167969 0
+<glyph 0.56640625 0.662597656 0.0444335938 0.651855469 0.646484375 0
+<glyph 0.529785156 0.640625 0.0688476563 0.640625 0.646484375 0
+<glyph 0.478515625 0.640625 0.0708007813 0.640625 0.597167969 0
+<glyph 0.432617188 0.640625 0.0732421875 0.640625 0.546875 0
+<glyph 0.592285156 0.662597656 0.0478515625 0.651855469 0.696289063 0
+<glyph 0.501953125 0.640625 0.072265625 0.640625 0.646484375 0
+<glyph 0.0849609375 0.640625 0.0834960938 0.640625 0.248535156 0
+<glyph 0.354492188 0.651367188 0.0239257813 0.640625 0.447753906 0
+<glyph 0.529785156 0.640625 0.0654296875 0.640625 0.597167969 0
+<glyph 0.400390625 0.640625 0.0654296875 0.640625 0.497558594 0
+<glyph 0.611816406 0.640625 0.06640625 0.640625 0.745605469 0
+<glyph 0.504882813 0.640625 0.068359375 0.640625 0.646484375 0
+<glyph 0.612792969 0.662597656 0.0434570313 0.651855469 0.696289063 0
+<glyph 0.489257813 0.640625 0.0688476563 0.640625 0.597167969 0
+<glyph 0.625 0.701660156 0.0385742188 0.651855469 0.696289063 0
+<glyph 0.563964844 0.640625 0.0703125 0.640625 0.646484375 0
+<glyph 0.510253906 0.662597656 0.0400390625 0.651855469 0.597167969 0
+<glyph 0.5078125 0.640625 0.0209960938 0.640625 0.546875 0
+<glyph 0.50390625 0.651367188 0.0703125 0.640625 0.646484375 0
+<glyph 0.5859375 0.640625 0.00390625 0.640625 0.597167969 0
+<glyph 0.823730469 0.640625 0.0107421875 0.640625 0.844726563 0
+<glyph 0.587402344 0.640625 0.00390625 0.640625 0.597167969 0
+<glyph 0.587890625 0.640625 0.00244140625 0.640625 0.597167969 0
+<glyph 0.506835938 0.640625 0.017578125 0.640625 0.546875 0
+<glyph 0.173339844 0.818359375 0.060546875 0.640625 0.248535156 0
+<glyph 0.248046875 0.662109375 0.00048828125 0.651367188 0.248535156 0
+<glyph 0.173339844 0.818359375 0.0170898438 0.640625 0.248535156 0
+<glyph 0.373046875 0.350097656 0.0234375 0.651367188 0.419921875 0
+<glyph 0.521484375 0.056640625 -0.013671875 -0.12109375 0.497558594 0
+<glyph 0.164550781 0.122558594 0.0390625 0.644042969 0.297851563 0
+<glyph 0.427246094 0.484863281 0.0322265625 0.474609375 0.497558594 0
+<glyph 0.40234375 0.650878906 0.05859375 0.640625 0.497558594 0
+<glyph 0.404296875 0.484863281 0.03515625 0.474609375 0.447753906 0
+<glyph 0.40234375 0.650878906 0.0307617188 0.640625 0.497558594 0
+<glyph 0.427734375 0.484863281 0.0327148438 0.474609375 0.497558594 0
+<glyph 0.271484375 0.651367188 0.00830078125 0.651367188 0.248535156 0
+<glyph 0.409179688 0.662597656 0.0288085938 0.474609375 0.497558594 0
+<glyph 0.377929688 0.640625 0.0590820313 0.640625 0.497558594 0
+<glyph 0.0786132813 0.640625 0.0595703125 0.640625 0.198730469 0
+<glyph 0.178222656 0.828613281 -0.041015625 0.640625 0.198730469 0
+<glyph 0.384765625 0.640625 0.0595703125 0.640625 0.447753906 0
+<glyph 0.0786132813 0.640625 0.0571289063 0.640625 0.198730469 0
+<glyph 0.629394531 0.474609375 0.0590820313 0.474609375 0.745605469 0
+<glyph 0.376953125 0.474609375 0.0590820313 0.474609375 0.497558594 0
+<glyph 0.434570313 0.484863281 0.0297851563 0.474609375 0.497558594 0
+<glyph 0.402832031 0.65234375 0.0590820313 0.474609375 0.497558594 0
+<glyph 0.401855469 0.65234375 0.0317382813 0.474609375 0.497558594 0
+<glyph 0.251953125 0.474609375 0.0581054688 0.474609375 0.297851563 0
+<glyph 0.386230469 0.484863281 0.02734375 0.474609375 0.447753906 0
+<glyph 0.2265625 0.6328125 0.0151367188 0.626464844 0.248535156 0
+<glyph 0.375976563 0.474609375 0.0571289063 0.464355469 0.497558594 0
+<glyph 0.425292969 0.464355469 0.0112304688 0.464355469 0.447753906 0
+<glyph 0.637207031 0.464355469 0.001953125 0.464355469 0.646484375 0
+<glyph 0.434570313 0.464355469 0.00634765625 0.464355469 0.447753906 0
+<glyph 0.425292969 0.65234375 0.0141601563 0.464355469 0.447753906 0
+<glyph 0.410644531 0.464355469 0.017578125 0.464355469 0.447753906 0
+<glyph 0.252929688 0.839355469 0.0249023438 0.651367188 0.298828125 0
+<glyph 0.0688476563 0.83984375 0.08203125 0.651367188 0.232421875 0
+<glyph 0.253417969 0.839355469 0.0200195313 0.651367188 0.298828125 0
+<glyph 0.447265625 0.143554688 0.0375976563 0.38671875 0.522460938 0
+<glerr 0
+<get b07 = 3f808000 40000000 3f000000 3f800000
+<get ba6 = 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000
+<ret 0
+<ret 1
+<get b32 = 1
+<ret 0
+<get b32 = 1
+<ret 1
+<get b32 = 4
+<ret 1
+<get b32 = 31
+<ret 1
+<get b32 = 34
+<ret 1
+<get b32 = 34
+<ret 1
+<get b32 = 34
+<ret 1
+<get b32 = 34
+<get b07 = 3f808000 40000000 3f000000 3f800000
+<get ba6 = 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 00000000 00000000 00000000 3f800000 00000000 3fa8d000 00000000 00000000 3f800000
+<glerr 0
+<read 000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff
