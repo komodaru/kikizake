@@ -314,6 +314,7 @@ tests/laws_d2d.rs::sweeps_scale_by_powers_of_two pbt D2D.AREA.SHIFT
 tests/laws_d2d.rs::wide_integers_agree_with_i128 pbt D2D.AREA.POLY D2D.OUTLINE
 tests/laws_d2d.rs::widened_ellipses_stay_in_the_grown_box pbt D2D.WIDEN.ARC
 tests/laws_d2d.rs::one_color_geometry_gradients_are_solid pbt D2D.GRAD D2D.GRAD.RADIAL
+tests/laws_d2d.rs::linear_clamp_sampler_is_independent_of_general_fill_bounds pbt D2D.GRAD
 tests/laws_d2d.rs::one_color_gradients_are_solid pbt D2D.GRAD D2D.GRAD.RADIAL
 tests/laws_d2d.rs::radial_brush_properties_leave_rectangle_coverage_unchanged exhaustive D2D.GRAD.RADIAL.BRUSH
 tests/laws_dd.rs::soft_line_colours_step_from_end_to_end pbt D3D7.GOURAUD

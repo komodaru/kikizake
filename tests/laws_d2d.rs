@@ -860,6 +860,40 @@ proptest! {
         }
     }
 
+    #[test]
+    fn linear_clamp_sampler_is_independent_of_general_fill_bounds(
+        endpoints in prop::array::uniform4(-16i32..80),
+        red in any::<u8>(), green in any::<u8>(), blue in any::<u8>(),
+        quarter_turn in proptest::bool::ANY,
+    ) {
+        let [sx, sy, ex, ey] = endpoints.map(|value| f64::from(value) / 16.0);
+        let world = if quarter_turn { "0 1 -1 0 6 0" } else { "1 0 0 1 0 0" };
+        let brush = format!("d2gradg 0 lin 22 clamp {sx} {sy} {ex} {ey} 2 0 {red} {green} {blue} 255 1 11 83 211 255");
+        let render = |size, shape| run(&format!(
+            "d2target {size} {size}\nd2clear 0 0 0 0\n{shape}\nd2aa aliased\nd2xform {world}\n{brush}\nd2read\n"
+        ));
+        let polygon = render(6, "d2path 0 alt m 0 0 4.125 0 5.125 6 0 5.75 z");
+        let hole = render(8, "d2path 0 alt m -5 -7 12 -7 15 13 -5 12 z m 4 4 5 4 5 5 4 5 z");
+        let rows = |image: Vec<String>| {
+            image.into_iter().skip_while(|line| !line.starts_with("px ")).skip(1).collect::<Vec<_>>()
+        };
+        let (polygon, hole) = (rows(polygon), rows(hole));
+        prop_assert_eq!(polygon.len(), 6);
+        prop_assert_eq!(hole.len(), 8);
+        let mut shared = 0;
+        for (small, large) in pairs::zip_eq(&polygon, &hole[..6]) {
+            prop_assert_eq!(small.len(), 6 * 8);
+            prop_assert_eq!(large.len(), 8 * 8);
+            for (a, b) in pairs::zip_eq(small.as_bytes().chunks_exact(8), large.as_bytes()[..6 * 8].chunks_exact(8)) {
+                if a.ends_with(b"ff") && b.ends_with(b"ff") {
+                    prop_assert_eq!(a, b);
+                    shared += 1;
+                }
+            }
+        }
+        prop_assert!(shared > 0);
+    }
+
     /// a gradient of one color, linear or radial, any extend mode and gamma, fills that color
     /// (its premultiplied bytes) wherever the mapping lands
     #[test]
