@@ -403,6 +403,27 @@ fn models_match_windows() {
                         }
                     }
                 }
+                for texels in [4, 16, 256, 1024] {
+                    for ext in ["clamp", "wrap", "mirror"] {
+                        let name = format!("radial-sample-range-{texels}-{ext}");
+                        let first = (ext != "clamp").then(|| &pixels(&format!("{name}-first"), 5)[2][16..24]);
+                        for axis in ["x", "y"] {
+                            for (direction, beyond, within) in [("negative", 4, 1), ("positive", 0, 3)] {
+                                let name = format!("{name}-{axis}-{direction}");
+                                let rows = pixels(&name, 5);
+                                let at = |i: usize| {
+                                    if axis == "x" { &rows[2][i * 8..(i + 1) * 8] } else { &rows[i][16..24] }
+                                };
+                                if let Some(first) = first {
+                                    assert_eq!(at(beyond), first, "{s}-{arch} {name}");
+                                    assert_ne!(at(within), first, "{s}-{arch} {name}");
+                                } else {
+                                    assert!(rows.iter().all(|&row| row.as_bytes().chunks_exact(8).all(|pixel| pixel == b"e911d3ff")), "{s}-{arch} {name}");
+                                }
+                            }
+                        }
+                    }
+                }
                 for radii in ["wide", "tall"] {
                     for (axis, first, second) in [("x", (1, 4), (4, 1)), ("y", (4, 1), (1, 4))] {
                         for (phase, low, high) in [("before", "ced429ff", "cfd529ff"), ("after", "cfd529ff", "ced429ff")] {
