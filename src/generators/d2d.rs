@@ -1385,6 +1385,9 @@ fn oblique_rectangle_strokes(s: &mut String) {
         ("wide-collapsed-x", (10, 9), [-1.5, -0.875, -0.125, -1.5, 4.125538075952095, 0.9982477880867751], "-1.8446744073709552e+19 0 1.8446744073709552e+19 0.625 0.5"),
         ("wide-surviving-cap-x", (10, 9), [-2.0, 1.0, -0.125, -0.125, 4.500396330729469, 7.876494280217348], "0 0 7.922816251426434e+28 5 0.125"),
         ("wide-surviving-cap-y", (10, 9), [-0.125, -0.875, -2.0, 1.0, 2.7516451420021446, 6.7505199910286455], "0 0 5 7.922816251426434e+28 0.5"),
+        ("coverage-alt-before-cut", (10, 9), [-0.875, 1.5, -0.5, 0.875, 4.498046875, 5.498046875], "0 0 21845.333333333332 4 0.25"),
+        ("coverage-alt-after-cut", (23, 17), [-0.875, 1.5, -0.5, 0.875, 4.498046875, 5.498046875], "0 0 1398101.3333333333 4 0.25"),
+        ("coverage-alt-crossed-tiles", (10, 9), [-1.75, -1.5, -0.5, -0.5, 1.4990234375, 6.5009765625], "-1198372.5714285714 0 1198372.5714285714 2 0.75"),
     ] {
         let (w, h): (u32, u32) = size;
         let (right, bottom) = (w.saturating_sub(1), h.saturating_sub(1));
@@ -1395,21 +1398,30 @@ fn oblique_rectangle_strokes(s: &mut String) {
         let dpi = format!("d2dpi 192 48\nd2xform {} {} {} {} {} {}\n", a * 0.5, b * 2.0, c * 0.5, d * 2.0, x * 0.5, y * 2.0);
         let clip = format!("d2clip 1 1 {right} {bottom} aliased\n{full}");
         let layer = format!("d2layer 1 1 {right} {bottom} 0.625\n{full}");
-        for (phase, state, restore) in [
-            ("direct", &full, ""), ("dpi", &dpi, "d2dpi 96 96\n"),
-            ("clip", &clip, "d2unclip\n"), ("layer", &layer, "d2poplayer\n"),
-        ] {
-            for (api, draw) in [
-                ("rectangle", format!("d2drawrect {bounds} {width} {color}")),
-                ("geometry", format!("d2rect 0 {bounds}\nd2drawg 0 {width} {color}")),
+        let modes: &[(&str, &str)] = if name.starts_with("coverage-") {
+            &[("per", "aa-")]
+        } else if name.starts_with("wide-") {
+            &[("aliased", ""), ("per", "aa-")]
+        } else {
+            &[("aliased", "")]
+        };
+        for &(aa, prefix) in modes {
+            for (phase, state, restore) in [
+                ("direct", &full, ""), ("dpi", &dpi, "d2dpi 96 96\n"),
+                ("clip", &clip, "d2unclip\n"), ("layer", &layer, "d2poplayer\n"),
             ] {
-                writeln!(s, "case target-rect-oblique-{name}-{phase}-{api}
+                for (api, draw) in [
+                    ("rectangle", format!("d2drawrect {bounds} {width} {color}")),
+                    ("geometry", format!("d2rect 0 {bounds}\nd2drawg 0 {width} {color}")),
+                ] {
+                    writeln!(s, "case target-rect-oblique-{prefix}{name}-{phase}-{api}
 d2target {w} {h}
-d2aa aliased
+d2aa {aa}
 d2clear 17 38 52 255
 {state}{draw}
 {restore}d2read
 end");
+                }
             }
         }
     }
