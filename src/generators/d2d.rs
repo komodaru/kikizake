@@ -4064,6 +4064,21 @@ d2rrect 0 {rect}
 d2bounds 0 {matrix}
 end");
     }
+    for (name, rect, matrix) in [
+        ("infinite-x", "-1 -1 1 1", "0x7f800000 0 0 1 0 0.625"),
+        ("infinite-x-zero-edge", "-2 -1 0 1", "0xff800000 0 0 1 0 0.625"),
+        ("swapped-nan", "1 -1 2 1", "0 0xffffffff 1 0 0 0.625"),
+        ("swapped-infinite", "1 -1 2 1", "0 0xff800000 1 0 0.125 0.625"),
+        ("infinite-coordinate", "0x7f800000 -1 3 1", "0x7f800000 0 0 1 0 0.625"),
+        ("nan-translation", "-2 -1 1 1", "1 0 0 -1 0 0xffffffff"),
+    ] {
+        for (shape, figure) in [("rect", format!("d2rect 0 {rect}")), ("rounded", format!("d2rrect 0 {rect} 1.375 0.625"))] {
+            writeln!(s, "case bounds-axis-rectangle-{name}-{shape}
+{figure}
+d2bounds 0 {matrix}
+end");
+        }
+    }
     for (position, bound) in [("below", "0x5a7fffff"), ("on", "0x5a800000"), ("above", "0x5a800001")] {
         writeln!(s, "case layer-wide-curve-bounded-cap-{position}
 d2target 8 8

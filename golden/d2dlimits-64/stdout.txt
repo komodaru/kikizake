@@ -45096,6 +45096,42 @@ bounds 00000000 7f800000 bfa00000 7f800000 3fa00000
 case bounds-curve-uniform-infinity-opposite-infinities
 rrect 00000000
 bounds 00000000 ff800000 ff800000 7f800000 7f800000
+case bounds-axis-rectangle-infinite-x-rect
+rect 00000000
+bounds 00000000 ff800000 bec00000 7f800000 3fd00000
+case bounds-axis-rectangle-infinite-x-rounded
+rrect 00000000
+bounds 00000000 ff800000 bec00000 7f800000 3fd00000
+case bounds-axis-rectangle-infinite-x-zero-edge-rect
+rect 00000000
+bounds 00000000 ffffffff bec00000 ffffffff 3fd00000
+case bounds-axis-rectangle-infinite-x-zero-edge-rounded
+rrect 00000000
+bounds 00000000 ffffffff bec00000 ffffffff 3fd00000
+case bounds-axis-rectangle-swapped-nan-rect
+rect 00000000
+bounds 00000000 bf800000 ffffffff 3f800000 ffffffff
+case bounds-axis-rectangle-swapped-nan-rounded
+rrect 00000000
+bounds 00000000 bf800000 ffffffff 3f800000 ffffffff
+case bounds-axis-rectangle-swapped-infinite-rect
+rect 00000000
+bounds 00000000 bf600000 ff800000 3f900000 ff800000
+case bounds-axis-rectangle-swapped-infinite-rounded
+rrect 00000000
+bounds 00000000 bf600000 ff800000 3f900000 ff800000
+case bounds-axis-rectangle-infinite-coordinate-rect
+rect 00000000
+bounds 00000000 7f800000 ffffffff 7f800000 ffffffff
+case bounds-axis-rectangle-infinite-coordinate-rounded
+rrect 00000000
+bounds 00000000 7f800000 ffffffff 7f800000 ffffffff
+case bounds-axis-rectangle-nan-translation-rect
+rect 00000000
+bounds 00000000 c0000000 ffffffff 3f800000 ffffffff
+case bounds-axis-rectangle-nan-translation-rounded
+rrect 00000000
+bounds 00000000 c0000000 ffffffff 3f800000 ffffffff
 case layer-wide-curve-bounded-cap-below
 target 00000000
 rrect 00000000
