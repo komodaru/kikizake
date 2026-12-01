@@ -6122,6 +6122,32 @@ end");
             }
         }
     }
+    for texels in [4_u16, 32, 1024] {
+        for ext in ["clamp", "wrap", "mirror"] {
+            let span = texels.saturating_sub(u16::from(ext == "clamp"));
+            let radius = f32::from(span) * f32::from_bits(0x0020_0000); // Span times 2^-128.
+            let step = binary_magnitude(-16);
+            for (phase, scale) in [("zero", 0.0), ("below", 1.0 - step), ("edge", 1.0), ("above", 1.0 + step)] {
+                let narrow = radius * scale;
+                let small = narrow.to_bits();
+                let reflected = (-narrow).to_bits();
+                let brush = format!("1 0 0 {reflected:#010x} 0 0");
+                let wide = f32::from(span).to_bits();
+                for (axis, rx, ry, transform) in [
+                    ("x-radius", small, wide, identity),
+                    ("y-brush", wide, 1.0_f32.to_bits(), &brush),
+                ] {
+                    writeln!(s, "case radial-inverse-reciprocal-{texels}-{ext}-{axis}-{phase}
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 {ext} 0 0 0 0 {rx:#010x} {ry:#010x} 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 {transform}
+d2read
+end");
+                }
+            }
+        }
+    }
     for (shape, geometry) in [("rect", "d2rect 0 0.1875 0.625 4.625 4.125"), ("ellipse", "d2ell 0 3 3 2.625 2.25")] {
         for aa in ["aliased", "per"] {
             for (phase, opacity) in [("quarter", 0.25), ("three-quarters", 0.75)] {
