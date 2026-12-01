@@ -3307,6 +3307,45 @@ d2poplayer
 d2read
 end");
     }
+    for (name, layer, brush, background) in [
+        ("ordinary", "1", "42 83 197 230 0.61", "0 0 0 0"),
+        ("combined-rounding", "0.625", "42 83 197 230 0.61", "29 37 83 121"),
+        ("low-opacity", "0.23", "42 83 197 189 0.3", "0 0 0 0"),
+        ("same-alpha-other-color", "0.625", "231 20 9 230 0.61", "29 37 83 121"),
+        ("zero-layer", "0", "42 83 197 255 1", "29 37 83 121"),
+        ("zero-alpha", "0.625", "42 83 197 0 1", "29 37 83 121"),
+        ("negative-brush", "0.625", "42 83 197 230 -1", "29 37 83 121"),
+        ("nan-brush", "0.625", "42 83 197 230 nan", "29 37 83 121"),
+        ("nan-layer", "nan", "42 83 197 230 0.61", "29 37 83 121"),
+        ("clamped-layer", "2", "42 83 197 60 0.61", "0 0 0 0"),
+        ("clamped-brush", "0.625", "42 83 197 60 2", "0 0 0 0"),
+        ("clamped-alpha", "0.625", "42 83 197 280 0.61", "29 37 83 121"),
+    ] {
+        for (bounds, geometry) in [("rect", ""), ("geometry", " 0")] {
+            writeln!(s, "case layer-solid-opacity-{name}-{bounds}
+d2target 5 3
+d2path 0 alt m 0 0 5 1.5 4 3 0 3 z
+d2clear {background}
+d2layer 0.25 0.125 4.625 2.875 {layer}{geometry} solid {brush}
+d2fill 0 0 4 3 189 38 93 241
+d2poplayer
+d2read
+end");
+        }
+    }
+    writeln!(s, "case layer-solid-opacity-rotated-clip
+d2target 5 3
+d2path 0 alt m 0 0 5 1.5 4 3 0 3 z
+d2clear 29 37 83 121
+d2clip 0.25 0.5 4.875 2.75 per
+d2xform 0 1 -1 0 4.5 0.125
+d2layer 0.25 0.125 4.625 2.875 0.625 0 solid 42 83 197 230 0.61
+d2xform {identity}
+d2fill 0 0 4 3 189 38 93 241
+d2poplayer
+d2unclip
+d2read
+end");
     for (name, extent, points, matrix) in [
         ("scan-half", "8388608", "-8388608 -8388608 4.25 -8388608 4.25 8388608 -8388608 8388608", identity),
         ("scan-slope", "8388608", "-1 0.25 8388608 8388608 8388608 -8388608 -1 -8388608", identity),
