@@ -5636,6 +5636,91 @@ d2outline 1 {tolerance}");
         ("transform-shallow-x", "alt h", ["7 -3", "7 -29", "9 -62", "-12 12"],
             Some("3.814697265625e-06 0 0 1 -0.0625 4"), "7"),
     ]);
+    writeln!(s, "
+# Union and intersection of two matching retraced cubic figures.");
+    for (name, first, second, [p0, p1, p2, p3], reverse, transform, tolerance) in [
+        ("reversed-alternate-to-winding", "alt m", "wind m", ["-3 0", "-19 11", "18 20", "-5 24"],
+            true, None, "0.0625"),
+        ("reversed-filled-to-hollow", "wind m", "alt h", ["-6 43", "3 27", "-5 23", "2 9"],
+            true, None, "0.1875"),
+        ("reversed-hollow-to-hollow", "alt h", "wind h", ["-2 3", "17 9", "16 11", "3 15"],
+            true, None, "0.75"),
+        ("reversed-hollow-to-filled", "wind h", "alt m", ["0 -8", "0 -8", "-24 -3", "16 6"],
+            true, None, "2.5"),
+        ("reversed-fractional", "wind h", "alt m", ["-0.5 11.5", "-0.5 11.5", "-0.125 10.625", "-2.0 8.0"],
+            true, None, "0.3125"),
+        ("reversed-winding-hollow", "alt m", "wind h", ["6 -4", "158 52", "198 76", "142 140"],
+            true, None, "0.5"),
+        ("reversed-centered-winding", "wind m", "alt m", ["7 8", "7 8", "14843406974983 7146825580552", "-8796093022201 9345848836104"],
+            true, None, "103079215104.0"),
+        ("reversed-centered-hollow", "alt h", "wind m", ["9895604649982 8246337208324", "-10445360463874 7696581394436", "-1099511627778 2748779069444", "-2 4"],
+            true, None, "412316860416.0"),
+        ("horizontal-controls", "alt m", "wind h", ["-130.0 0.0", "-2.0 0.0", "-66.0 0.0", "254.0 0.0"],
+            true, None, "8.0"),
+        ("vertical-controls", "alt m", "wind h", ["0.0 -130.0", "0.0 -2.0", "0.0 -66.0", "0.0 254.0"],
+            true, None, "8.0"),
+        ("diagonal-controls", "alt m", "wind h", ["-130.0 -260.0", "-2.0 -4.0", "-66.0 -132.0", "254.0 508.0"],
+            true, None, "8.0"),
+        ("reflected-controls", "alt m", "wind h", ["762.0 -254.0", "-198.0 66.0", "-6.0 2.0", "-390.0 130.0"],
+            true, None, "8.0"),
+        ("reversed-horizontal-controls", "alt m", "wind h", ["254.0 0.0", "-66.0 0.0", "-2.0 0.0", "-130.0 0.0"],
+            true, None, "8.0"),
+        ("reversed-diagonal-controls", "alt m", "wind h", ["254.0 508.0", "-66.0 -132.0", "-2.0 -4.0", "-130.0 -260.0"],
+            true, None, "8.0"),
+        ("half-identical", "alt m", "alt m", ["0.125 0.0", "-1.75 2.375", "-1.875 2.25", "1.0 0.125"],
+            false, None, "1.0"),
+        ("half-reversed", "alt m", "wind m", ["0.125 0.0", "-1.75 2.375", "-1.875 2.25", "1.0 0.125"],
+            true, None, "1.0"),
+        ("half-mixed-fill", "alt m", "alt h", ["32 64", "128 928", "320 800", "-288 64"],
+            true, None, "256"),
+        ("half-centered", "alt m", "alt h", ["-6597069766656 5497558138880", "-16492674416640 30786325577728", "-13194139533312 24189255811072", "-6597069766656 1099511627776"],
+            true, None, "4398046511104"),
+        ("three-hollow-to-filled", "wind h", "wind m", ["-0.5 -0.625", "1.25 4.375", "1.375 1.625", "-1.625 -0.375"],
+            true, None, "1.0"),
+        ("three-filled-to-hollow", "alt m", "wind h", ["-10 -5", "13 33", "1 25", "-1 1"],
+            true, None, "8"),
+        ("three-uneven", "alt h", "alt h", ["-96 -64", "352 896", "-96 1120", "416 96"],
+            true, None, "256"),
+        ("three-centered", "alt h", "wind h", ["0 4398046511104", "-10995116277760 17592186044416", "-1099511627776 23089744183296", "4398046511104 1099511627776"],
+            true, None, "4398046511104"),
+        ("three-reflection", "wind h", "wind h", ["-6 1", "7 15", "-3 29", "-11 -1"],
+            true, Some("-1 0 0 1 2 4"), "8.0"),
+        ("three-shear", "alt h", "wind m", ["3 -5", "-8 17", "-10 26", "-8 0"],
+            true, Some("1 0.25 -0.125 1 3 -7"), "8.0"),
+        ("three-shallow-y", "wind h", "wind h", ["-0.125 -0.25", "0.375 1.625", "0.125 3.0", "1.125 0.25"],
+            true, Some("1 0 0 0.0001220703125 -5 0.125"), "0.25"),
+        ("three-centered-transform", "wind m", "wind m", ["7 1", "-15 31", "2 29", "6 3"],
+            false, Some("1099511627776 0 0 1099511627776 -128 256"), "4398046511104.0"),
+    ] {
+        let [q0, q1, q2, q3] = if reverse { [p3, p2, p1, p0] } else { [p0, p1, p2, p3] };
+        writeln!(s, "case retraced-combine-match-{name}
+d2path 0 {first} {p0} c {p1} {p2} {p3} c {p2} {p1} {p0} z
+d2path 1 {second} {q0} c {q1} {q2} {q3} c {q2} {q1} {q0} z");
+        let (a, b) = if let Some(transform) = transform {
+            writeln!(s, "d2xf 2 0 {transform}
+d2xf 3 1 {transform}");
+            (2, 3)
+        } else {
+            (0, 1)
+        };
+        writeln!(s, "d2combine {a} {b} union {tolerance}
+d2combine {a} {b} intersect {tolerance}
+end");
+    }
+    writeln!(s, "case retraced-combine-recut-reversed
+d2path 0 alt h 7 5 c -14 13 29 17 8 20 c 29 17 -14 13 7 5 z
+d2path 1 alt h 8 20 c 29 17 -14 13 7 5 c -14 13 29 17 8 20 z
+d2xf 2 0 1099511627776 0 0 1099511627776 -128 256
+d2xf 3 1 1099511627776 0 0 1099511627776 -128 256
+d2combine 2 3 union 824633720832.0
+end
+case retraced-combine-recut-mixed-fill
+d2path 0 wind m 1 -4 c -14843406974975 4947802324988 13194139533313 10445360463868 549755813889 13194139533308 c 13194139533313 10445360463868 -14843406974975 4947802324988 1 -4 z
+d2path 1 alt h 1 -4 c -14843406974975 4947802324988 13194139533313 10445360463868 549755813889 13194139533308 c 13194139533313 10445360463868 -14843406974975 4947802324988 1 -4 z
+d2xf 2 0 1099511627776 0 0 1099511627776 -128 256
+d2xf 3 1 1099511627776 0 0 1099511627776 -128 256
+d2combine 2 3 union 1.1333679558887149e+23
+end");
     s
 }
 

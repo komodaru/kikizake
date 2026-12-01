@@ -574,7 +574,7 @@ fn retraced_branch_sources(mut edges: impl Iterator<Item = [Q; 2]>) -> Option<Ve
 #[derive(Clone, Copy)]
 enum RetracedRun<'a> {
     Outline,
-    OutlinePeak(&'a [bool]),
+    SeparatePeak(&'a [bool]),
     OutlineTail,
     Combine,
 }
@@ -599,7 +599,7 @@ fn hollow_path_run(first: HollowEnd, edges: &[HollowEdge], joins: &[[Option<Holl
     let cubic = |part: Part, reverse, end, group: usize, from: HollowEnd| -> Res<Seg> {
         let curve = *curves.get(part.curve).ok_or_else(bad)?;
         let flip = match retraced {
-            Some(RetracedRun::OutlinePeak(sources)) => {
+            Some(RetracedRun::SeparatePeak(sources)) => {
                 let forward = from.tail == reverse;
                 sources.get(from.edge).copied().ok_or_else(bad)? != forward
             }
@@ -623,7 +623,7 @@ fn hollow_path_run(first: HollowEnd, edges: &[HollowEdge], joins: &[[Option<Holl
         let part = edge.part.map(|(part, forward)| (part, at.tail == forward));
         let previous = pending.take();
         let group_boundary = match retraced {
-            Some(RetracedRun::Outline | RetracedRun::OutlinePeak(_)) => true,
+            Some(RetracedRun::Outline | RetracedRun::SeparatePeak(_)) => true,
             // An odd total leaves both spans at the meeting in the same source.
             Some(RetracedRun::OutlineTail) => edges.len() % 2 == 0 || previous_tail || !at.tail,
             // Combine alternates groups of one and three spans along the full retraced run.
@@ -1321,8 +1321,8 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
     let outline_path = emit_hollow && op == Op::Outline && bezier_paths && !centered_path;
     let same_path = bezier_paths && matches!(gs, [first, second] if first == second);
     let duplicate_path = centered_path && same_path;
-    let combine_path = emit_hollow && matches!(op, Op::Union | Op::Intersect) && !centered_path && same_path;
-    let single_figure = inputs.first().is_some_and(|(_, figs)| figs.len() == 1);
+    let combine_path = emit_hollow && matches!(op, Op::Union | Op::Intersect) && !centered_path && bezier_paths;
+    let single_figure = inputs.iter().all(|(_, figs)| figs.len() == 1);
     let original_points = original_crossings || (centered_ellipse || centered_path) && !split_ellipse;
     let tol = workspace.scale() * f64::from(tol).max(ext * 3e-12);
     let ws = |p| workspace.snap(p);
@@ -1399,10 +1399,23 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
     }
     let shared_projection = shared_projection(gs, &lines);
     let collinear_path = outline_path && spans_are_collinear(&lines, &curves);
+    let spans = |curve| lines.iter().zip(&parts).filter_map(move |(line, part)| {
+        part.filter(|(part, _)| part.curve == curve).map(|_| (line.s, line.e))
+    });
     let retraced = single_figure
         && match curves.as_slice() {
             [forward, reverse] if outline_path => forward.iter().eq(reverse.iter().rev()),
-            [forward, reverse, _, _] if combine_path => forward.iter().eq(reverse.iter().rev()),
+            [forward, reverse, second_first, second_last] if combine_path => {
+                forward.iter().eq(reverse.iter().rev())
+                    && ((forward == second_first && reverse == second_last)
+                        || (reverse == second_first && forward == second_last))
+                    && lines.iter().zip(&parts).all(|(line, part)| {
+                        part.is_some_and(|(part, _)| part.curve / 2 == line.tag)
+                    })
+                    // Reversing the same controls can still produce different
+                    // snapped subdivisions, especially in a centered workspace.
+                    && (same_path || spans(0).eq(spans(1).rev()))
+            }
             _ => false,
         }
         && parts.iter().all(Option::is_some);
@@ -1592,6 +1605,7 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
         line: usize,
     }
     let mut pieces = Vec::new();
+    let retraced_combine = retraced_combine && (same_path || on.iter().all(|vertices| vertices.len() == 2));
     for (i, vs) in on.iter().enumerate() {
         for k in 0..vs.len() - 1 {
             pieces.push(Piece { a: vs[k], b: vs[k + 1], va: val[i][k], vb: val[i][k + 1], line: i });
@@ -2067,16 +2081,22 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
     let complete_retrace = hollow_retrace
         && hollow_edges.windows(2).all(|pair| matches!(pair, [first, next] if first.vertices[1] == next.vertices[0]));
     let folded_retrace = hollow_retrace && retraced_outline && !complete_retrace;
-    let peak_sources = if folded_retrace {
+    // Combine keeps the spans separate when the subdivision makes one
+    // branch of one span and the other of one or two at the shared head.
+    let short_combine_fold = retraced_combine && hollow_retrace && !complete_retrace
+        && (2..=3).contains(&hollow_edges.len())
+        && curve_steps.iter().all(|&steps| steps == hollow_edges.len());
+    let peak_sources = if folded_retrace || short_combine_fold {
         retraced_branch_sources(hollow_edges.iter().map(|edge| edge.vertices))
     } else {
         None
     };
+    let peak = peak_sources.as_deref().map(RetracedRun::SeparatePeak);
     let retraced = match (complete_retrace, retraced_combine, retraced_outline) {
-        (false, true, _) => return Err(bad()),
+        (false, true, _) => Some(peak.ok_or_else(bad)?),
         (true, true, _) => Some(RetracedRun::Combine),
         (true, false, true) => Some(RetracedRun::Outline),
-        _ => peak_sources.as_deref().map(RetracedRun::OutlinePeak).or_else(|| {
+        _ => peak.or_else(|| {
             if !folded_retrace {
                 return None;
             }
