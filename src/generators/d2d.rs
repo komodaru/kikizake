@@ -5539,6 +5539,58 @@ d2combine 1 1 intersect {tolerance}
 end");
         }
     }
+    writeln!(s, "
+# A retraced cubic whose two sweep chains start at the same vertex.");
+    for (name, begin, [p0, p1, p2, p3], transform, tolerance) in [
+        ("uneven-arms-fine", "alt m", ["0 -8", "12 20", "7 20", "10 -2"],
+            None, "0.125"),
+        ("uneven-arms-coarse", "alt m", ["0 -8", "12 20", "7 20", "10 -2"],
+            None, "4"),
+        ("winding", "wind m", ["5 0", "5 20", "-2 19", "-2 -1"],
+            None, "0.5"),
+        ("alternate", "alt m", ["9 -6", "-10 13", "-7 9", "9 1"],
+            None, "1"),
+        ("separate-chains", "alt m", ["7 -3", "-7 20", "-4 11", "-10 -1"],
+            None, "0.125"),
+        ("rounding-entering-arm", "wind m", ["0.1298828125 0.0", "0.1298828125 20.0", "-6.8701171875 19.0", "-6.8701171875 -1.0"],
+            None, "0.125"),
+        ("rounding-before-peak", "wind m", ["3.0625 0.0", "3.0625 20.0", "-3.9375 19.0", "-3.9375 -1.0"],
+            None, "0.125"),
+        ("rounding-after-peak", "wind m", ["3.71875 0.0", "3.71875 20.0", "-3.28125 19.0", "-3.28125 -1.0"],
+            None, "0.125"),
+        ("rounding-leaving-arm", "wind m", ["5.0 -13.9853515625", "5.0 6.0146484375", "-2.0 5.0146484375", "-2.0 -14.9853515625"],
+            None, "0.125"),
+        ("rounding-odd-arm-length", "alt m", ["13.03125 -6.0", "-5.96875 13.0", "-2.96875 9.0", "13.03125 1.0"],
+            None, "1.0"),
+        ("rounding-odd-second-arm", "alt m", ["9.0 -13.53125", "-10.0 5.46875", "-7.0 1.46875", "9.0 -6.53125"],
+            None, "1.0"),
+        ("rounding-near-end", "wind m", ["5.0 -3.6279296875", "5.0 16.3720703125", "-2.0 15.3720703125", "-2.0 -4.6279296875"],
+            None, "0.125"),
+        ("transform-reflect-rounding", "alt h", ["7 3", "0 1", "-2 0", "0 0"],
+            Some("0 -1 -1 0 0.5 0.5"), "0.75"),
+        ("transform-rotate-fine", "wind m", ["0 0", "-4 19", "7 24", "-16 37"],
+            Some("1 1 -1 1 12 16"), "0.15625"),
+        ("transform-rotate-coarse", "wind m", ["0 0", "-4 19", "7 24", "-16 37"],
+            Some("1 1 -1 1 12 16"), "0.75"),
+        ("transform-reflect", "wind m", ["7 9", "12 9", "-10 0", "0 0"],
+            Some("0 -1 -1 0 0.5 0.5"), "2.0"),
+        ("transform-tilt", "wind m", ["16 10", "16 10", "19 6", "0 0"],
+            Some("1099511627776 549755813888 0 -1099511627776 12 18"), "2199023255552.0"),
+        ("reverse", "wind m", ["4.5 -4.0", "3.75 -4.5", "4.25 4.0", "1.75 -2.5"],
+            None, "0.0625"),
+        ("swap-axes", "wind m", ["-2.25 2.75", "557.75 354.75", "-482.25 450.75", "13.75 -93.25"],
+            None, "48"),
+    ] {
+        writeln!(s, "case retraced-outline-peak-{name}
+d2path 0 {begin} {p0} c {p1} {p2} {p3} c {p2} {p1} {p0} z");
+        if let Some(transform) = transform {
+            writeln!(s, "d2xf 1 0 {transform}
+d2outline 1 {tolerance}");
+        } else {
+            writeln!(s, "d2outline 0 {tolerance}");
+        }
+        writeln!(s, "end");
+    }
     s
 }
 

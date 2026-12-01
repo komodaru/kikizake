@@ -550,32 +550,62 @@ fn centered_ellipse_run(first: HollowEnd, edges: &[HollowEdge], joins: &[[Option
     Ok(segs)
 }
 
+/// A single fold at the first sweep vertex has two outward chains. Each
+/// chain starts with the source running with the sweep and alternates sources
+/// at each subsequent span. Reject chains that split, end together, or meet.
+fn retraced_peak_sources(edges: &[HollowEdge]) -> Option<Vec<bool>> {
+    let [first, second, remaining @ ..] = edges else { return None };
+    let ([peak, left], [other_peak, right]) = (first.vertices, second.vertices);
+    if peak != other_peak || left == right {
+        return None;
+    }
+    let mut incoming = HashMap::from([(left, true), (right, true)]);
+    let mut sources = vec![true, true];
+    for edge in remaining {
+        let [head, tail] = edge.vertices;
+        let forward = !incoming.remove(&head)?;
+        if incoming.insert(tail, forward).is_some() {
+            return None;
+        }
+        sources.push(forward);
+    }
+    Some(sources)
+}
+
 #[derive(Clone, Copy)]
-enum RetracedRun {
+enum RetracedRun<'a> {
     Outline,
+    OutlinePeak(&'a [bool]),
     Combine,
 }
 
-enum HollowProjection {
+enum HollowProjection<'a> {
     Ordinary(Option<SharedProjection>),
     CenteredEllipse,
-    PathCubics { retraced: Option<RetracedRun> },
+    PathCubics { retraced: Option<RetracedRun<'a>> },
 }
 
 /// Restore consecutive pieces of the same input cubic as one segment until
 /// the hollow contour reverses parameter direction, leaves that cubic, or
 /// reaches a span shared by two coincident cubics.
 fn hollow_path_run(first: HollowEnd, edges: &[HollowEdge], joins: &[[Option<HollowEnd>; 2]],
-                   curves: &[[[f64; 2]; 4]], retraced: Option<RetracedRun>,
+                   curves: &[[[f64; 2]; 4]], retraced: Option<RetracedRun<'_>>,
                    out: impl Fn((f64, f64)) -> (f32, f32)) -> Res<((f32, f32), Vec<Seg>)> {
     let mut at = first;
     let mut segs = Vec::new();
     let mut step = 0usize;
-    let mut pending: Option<(Part, bool, (f32, f32))> = None;
-    let cubic = |part: Part, reverse, end, group: usize| -> Res<Seg> {
+    let mut pending: Option<(Part, bool, (f32, f32), HollowEnd)> = None;
+    let cubic = |part: Part, reverse, end, group: usize, from: HollowEnd| -> Res<Seg> {
         let curve = *curves.get(part.curve).ok_or_else(bad)?;
-        // The retraced segments alternate between the second and first source cubics.
-        let flip = retraced.is_some() && part.curve % 2 == group % 2;
+        let flip = match retraced {
+            Some(RetracedRun::OutlinePeak(sources)) => {
+                let forward = from.tail == reverse;
+                sources.get(from.edge).copied().ok_or_else(bad)? != forward
+            }
+            // A straight sweep run alternates between the second and first sources.
+            Some(RetracedRun::Outline | RetracedRun::Combine) => part.curve % 2 == group % 2,
+            None => false,
+        };
         let (curve, part) = orient_cubic(curve, part, flip);
         Ok(outline_cubic(curve, part, reverse != flip, end, &out))
     };
@@ -586,26 +616,26 @@ fn hollow_path_run(first: HollowEnd, edges: &[HollowEdge], joins: &[[Option<Holl
         let part = edge.part.map(|(part, forward)| (part, at.tail == forward));
         let previous = pending.take();
         let group_boundary = match retraced {
-            Some(RetracedRun::Outline) => true,
+            Some(RetracedRun::Outline | RetracedRun::OutlinePeak(_)) => true,
             // Combine alternates groups of one and three spans along the full retraced run.
             Some(RetracedRun::Combine) => step % 4 < 2,
             None => false,
         };
         step = step.saturating_add(1);
         let joined = match (previous, part) {
-            (Some((a, reverse, _)), Some((b, next_reverse))) if !group_boundary && !edge.shared_curve && reverse == next_reverse =>
-                a.then(b, reverse).map(|joined| (joined, reverse)),
+            (Some((a, reverse, _, from)), Some((b, next_reverse))) if !group_boundary && !edge.shared_curve && reverse == next_reverse =>
+                a.then(b, reverse).map(|joined| (joined, reverse, from)),
             _ => None,
         };
-        if let Some((part, reverse)) = joined {
-            pending = Some((part, reverse, point));
+        if let Some((part, reverse, from)) = joined {
+            pending = Some((part, reverse, point, from));
         } else {
-            if let Some((part, reverse, end)) = previous {
-                segs.push(cubic(part, reverse, end, segs.len())?);
+            if let Some((part, reverse, end, from)) = previous {
+                segs.push(cubic(part, reverse, end, segs.len(), from)?);
             }
             match part {
-                Some((part, reverse)) if edge.shared_curve => segs.push(cubic(part, reverse, point, segs.len())?),
-                Some((part, reverse)) => pending = Some((part, reverse, point)),
+                Some((part, reverse)) if edge.shared_curve => segs.push(cubic(part, reverse, point, segs.len(), at)?),
+                Some((part, reverse)) => pending = Some((part, reverse, point, at)),
                 None => segs.push(Seg::L(point)),
             }
         }
@@ -615,15 +645,15 @@ fn hollow_path_run(first: HollowEnd, edges: &[HollowEdge], joins: &[[Option<Holl
         }
         at = next;
     };
-    if let Some((part, reverse, end)) = pending {
-        segs.push(cubic(part, reverse, end, segs.len())?);
+    if let Some((part, reverse, end, from)) = pending {
+        segs.push(cubic(part, reverse, end, segs.len(), from)?);
     }
     Ok((last, segs))
 }
 
 /// Pair hollow tails and heads separately from left to right at each vertex.
 /// Only an odd tail and an odd head can continue between the two groups.
-fn hollow_figures(edges: &[HollowEdge], curves: &[[[f64; 2]; 4]], steps: &[usize], projection: HollowProjection,
+fn hollow_figures(edges: &[HollowEdge], curves: &[[[f64; 2]; 4]], steps: &[usize], projection: HollowProjection<'_>,
                   check_groups: bool, restore: impl Fn((f64, f64)) -> (f64, f64), grid_scale: Option<f64>) -> Res<Vec<(Q, Fig)>> {
     let (projection, centered_pair, path_cubics) = match projection {
         HollowProjection::Ordinary(projection) => (projection, false, None),
@@ -2023,13 +2053,19 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
         return Err(bad());
     }
     let grid_scale = (!workspace.centered).then_some(f);
-    let complete_retrace = (retraced_outline || retraced_combine) && bnd.is_empty() && hollow_points.is_empty()
+    let hollow_retrace = (retraced_outline || retraced_combine) && bnd.is_empty() && hollow_points.is_empty();
+    let complete_retrace = hollow_retrace
         && hollow_edges.windows(2).all(|pair| matches!(pair, [first, next] if first.vertices[1] == next.vertices[0]));
+    let peak_sources = if hollow_retrace && retraced_outline && !complete_retrace {
+        retraced_peak_sources(&hollow_edges)
+    } else {
+        None
+    };
     let retraced = match (complete_retrace, retraced_combine, retraced_outline) {
         (false, true, _) => return Err(bad()),
         (true, true, _) => Some(RetracedRun::Combine),
         (true, false, true) => Some(RetracedRun::Outline),
-        _ => None,
+        _ => peak_sources.as_deref().map(RetracedRun::OutlinePeak),
     };
     let projection = if bezier_paths {
         HollowProjection::PathCubics { retraced }
