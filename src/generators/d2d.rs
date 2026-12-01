@@ -2551,6 +2551,49 @@ end");
 d2ell 0 0 8796093022208 2199023255552 2147483648
 d2tess 0 246467504363.2672
 end");
+    // Adjacent f32 bounds bracketing the fixed scanner's padded 2^48 limit at scale 64.
+    let fixed_limit = [2_932_030_832_640_i64, 2_932_031_094_784];
+    for (name, radius, other, tolerance) in [
+        ("minor-coarse", 1 << 30, 1_i64 << 41, 1_i64 << 37),
+        ("minor-fine", 1 << 30, 1 << 41, 1 << 35),
+        ("major-coarse", 1 << 39, 1 << 38, 1 << 35),
+        ("major-fine", 1 << 39, 1 << 38, 1 << 31),
+        ("same-count", 1 << 32, 1 << 40, 1 << 36),
+    ] {
+        for (side, sign) in [("negative", -1), ("positive", 1)] {
+            for (phase, bound) in ["fixed", "centered"].into_iter().zip(fixed_limit) {
+                let center = sign * (bound - radius);
+                for (axis, ellipse) in [
+                    ("x", format!("{center} 0 {radius} {other}")),
+                    ("y", format!("0 {center} {other} {radius}")),
+                ] {
+                    writeln!(s, "case tess-workspace-boundary-{name}-{axis}-{side}-{phase}
+d2ell 0 {ellipse}
+d2bounds 0
+d2simp 0 cubics
+d2tess 0 {tolerance}
+end");
+                }
+            }
+        }
+    }
+    // At this offset the projected short axis contains few f32 values.
+    for (name, tolerance) in [("coarse", 1_i64 << 42), ("fine", 1_i64 << 40)] {
+        let (radius, other) = (1_i64 << 31, 1_i64 << 47);
+        for (side, center) in [("negative", -(1_i64 << 51)), ("positive", 1_i64 << 51)] {
+            for (axis, ellipse) in [
+                ("x", format!("{center} 0 {radius} {other}")),
+                ("y", format!("0 {center} {other} {radius}")),
+            ] {
+                writeln!(s, "case tess-workspace-short-axis-{name}-{axis}-{side}
+d2ell 0 {ellipse}
+d2bounds 0
+d2simp 0 cubics
+d2tess 0 {tolerance}
+end");
+            }
+        }
+    }
     // Pair union and intersection of the same centered ellipse under rank-one transforms.
     let mixed_combine: [(&str, [u32; 2], [i64; 4], i64); 12] = [
         ("modeled-fine-falling", [3, 5], [4_398_046_511_104, -2_199_023_255_552, 2_199_023_255_552, -1_099_511_627_776], 34_359_738_368),

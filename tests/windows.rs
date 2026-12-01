@@ -51,6 +51,41 @@ fn alternate_d3d7_spill_exit_requires_the_complete_dump() {
     }
 }
 
+fn check_tess_workspace(arch: u32, recorded: &case::Output, modeled: &case::Output) {
+    let check = |name: &str, triangles| {
+        let reference = recorded.cases.iter().find(|(n, _)| n == name).expect("missing Tessellate recording");
+        assert_eq!(modeled.cases.iter().find(|(n, _)| n == name), Some(reference), "{name} on Windows x{arch}");
+        let sink = reference.1.iter().find(|line| line.starts_with("tess ")).unwrap();
+        assert_eq!(sink.split_whitespace().filter(|&token| token == "T").count(), triangles, "{name} on Windows x{arch}");
+        let curve = reference.1.iter().find(|line| line.starts_with("simp ")).unwrap();
+        assert_eq!(curve.split_whitespace().filter(|&token| token == "C").count(), 4, "{name} on Windows x{arch}");
+        reference.1.iter().find(|line| line.starts_with("bounds ")).unwrap()
+    };
+    for (axis, negative_index, positive_index) in [("x", 2, 4), ("y", 3, 5)] {
+        for (side, index, extrema) in [
+            ("negative", negative_index, ["d42aaaaa", "d42aaaab"]),
+            ("positive", positive_index, ["542aaaaa", "542aaaab"]),
+        ] {
+            for (name, counts) in [
+                ("minor-coarse", [14, 10]),
+                ("minor-fine", [26, 18]),
+                ("major-coarse", [14, 6]),
+                ("major-fine", [50, 30]),
+                ("same-count", [14, 14]),
+            ] {
+                for ((phase, triangles), extreme) in ["fixed", "centered"].into_iter().zip(counts).zip(extrema) {
+                    let name = format!("tess-workspace-boundary-{name}-{axis}-{side}-{phase}");
+                    let bounds = check(&name, triangles);
+                    assert_eq!(bounds.split_whitespace().nth(index), Some(extreme), "{name} on Windows x{arch}");
+                }
+            }
+            for (name, triangles) in [("coarse", 14), ("fine", 30)] {
+                check(&format!("tess-workspace-short-axis-{name}-{axis}-{side}"), triangles);
+            }
+        }
+    }
+}
+
 #[test]
 fn models_match_windows() {
     let mut bad = Vec::new();
@@ -205,6 +240,7 @@ fn models_match_windows() {
             if *s == "d2dlimits" {
                 let expected = case::parse_output(&g);
                 let actual = case::parse_output(&want);
+                check_tess_workspace(arch, &expected, &actual);
                 let mixed_combine = |name: &str| {
                     expected.cases.iter().find(|(n, _)| n == name).expect("missing mixed-axis Combine recording")
                 };
