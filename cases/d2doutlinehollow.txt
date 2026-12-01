@@ -2287,3 +2287,512 @@ d2combine 3 2 xor 0.125
 d2combine 2 3 exclude 0.125
 d2combine 3 2 exclude 0.125
 end
+case centered-cubic-crossing-lens-plain-filled-fine
+d2path 0 alt m 0 0 c 0 5 10 5 10 0 c 10 -6 0 -6 0 0 z
+d2xf 1 0 68719476736 34359738368.0 -34359738368.0 -17179869184.0 0 0
+d2outline 1 2147483648
+d2combine 1 1 union 2147483648
+d2combine 1 1 intersect 2147483648
+end
+case centered-cubic-crossing-lens-plain-filled-medium
+d2path 0 alt m 0 0 c 0 5 10 5 10 0 c 10 -6 0 -6 0 0 z
+d2xf 1 0 68719476736 34359738368.0 -34359738368.0 -17179869184.0 0 0
+d2outline 1 8589934592
+d2combine 1 1 union 8589934592
+d2combine 1 1 intersect 8589934592
+end
+case centered-cubic-crossing-lens-plain-filled-coarse
+d2path 0 alt m 0 0 c 0 5 10 5 10 0 c 10 -6 0 -6 0 0 z
+d2xf 1 0 68719476736 34359738368.0 -34359738368.0 -17179869184.0 0 0
+d2outline 1 34359738368
+d2combine 1 1 union 34359738368
+d2combine 1 1 intersect 34359738368
+end
+case centered-cubic-crossing-lens-plain-hollow-fine
+d2path 0 alt h 0 0 c 0 5 10 5 10 0 c 10 -6 0 -6 0 0 z
+d2xf 1 0 68719476736 34359738368.0 -34359738368.0 -17179869184.0 0 0
+d2outline 1 2147483648
+d2combine 1 1 union 2147483648
+d2combine 1 1 intersect 2147483648
+end
+case centered-cubic-crossing-lens-plain-hollow-medium
+d2path 0 alt h 0 0 c 0 5 10 5 10 0 c 10 -6 0 -6 0 0 z
+d2xf 1 0 68719476736 34359738368.0 -34359738368.0 -17179869184.0 0 0
+d2outline 1 8589934592
+d2combine 1 1 union 8589934592
+d2combine 1 1 intersect 8589934592
+end
+case centered-cubic-crossing-lens-plain-hollow-coarse
+d2path 0 alt h 0 0 c 0 5 10 5 10 0 c 10 -6 0 -6 0 0 z
+d2xf 1 0 68719476736 34359738368.0 -34359738368.0 -17179869184.0 0 0
+d2outline 1 34359738368
+d2combine 1 1 union 34359738368
+d2combine 1 1 intersect 34359738368
+end
+case centered-cubic-crossing-lens-anchors-filled-fine
+d2path 0 alt m 0 0 c 0 5 10 5 10 0 10 0 c 10 -6 0 -6 0 0 z
+d2xf 1 0 68719476736 34359738368.0 -34359738368.0 -17179869184.0 0 0
+d2outline 1 2147483648
+d2combine 1 1 union 2147483648
+d2combine 1 1 intersect 2147483648
+end
+case centered-cubic-crossing-lens-anchors-filled-medium
+d2path 0 alt m 0 0 c 0 5 10 5 10 0 10 0 c 10 -6 0 -6 0 0 z
+d2xf 1 0 68719476736 34359738368.0 -34359738368.0 -17179869184.0 0 0
+d2outline 1 8589934592
+d2combine 1 1 union 8589934592
+d2combine 1 1 intersect 8589934592
+end
+case centered-cubic-crossing-lens-anchors-filled-coarse
+d2path 0 alt m 0 0 c 0 5 10 5 10 0 10 0 c 10 -6 0 -6 0 0 z
+d2xf 1 0 68719476736 34359738368.0 -34359738368.0 -17179869184.0 0 0
+d2outline 1 34359738368
+d2combine 1 1 union 34359738368
+d2combine 1 1 intersect 34359738368
+end
+case centered-cubic-crossing-lens-anchors-hollow-fine
+d2path 0 alt h 0 0 c 0 5 10 5 10 0 10 0 c 10 -6 0 -6 0 0 z
+d2xf 1 0 68719476736 34359738368.0 -34359738368.0 -17179869184.0 0 0
+d2outline 1 2147483648
+d2combine 1 1 union 2147483648
+d2combine 1 1 intersect 2147483648
+end
+case centered-cubic-crossing-lens-anchors-hollow-medium
+d2path 0 alt h 0 0 c 0 5 10 5 10 0 10 0 c 10 -6 0 -6 0 0 z
+d2xf 1 0 68719476736 34359738368.0 -34359738368.0 -17179869184.0 0 0
+d2outline 1 8589934592
+d2combine 1 1 union 8589934592
+d2combine 1 1 intersect 8589934592
+end
+case centered-cubic-crossing-lens-anchors-hollow-coarse
+d2path 0 alt h 0 0 c 0 5 10 5 10 0 10 0 c 10 -6 0 -6 0 0 z
+d2xf 1 0 68719476736 34359738368.0 -34359738368.0 -17179869184.0 0 0
+d2outline 1 34359738368
+d2combine 1 1 union 34359738368
+d2combine 1 1 intersect 34359738368
+end
+case centered-cubic-crossing-three-arcs-plain-filled-fine
+d2path 0 alt m 0 0 c 2 -8 12 -12 13 3 c 12 10 6 14 4 1 c 3 -4 -4 2 0 0 z
+d2xf 1 0 68719476736 137438953472 34359738368.0 68719476736 0 0
+d2outline 1 2147483648
+d2combine 1 1 union 2147483648
+d2combine 1 1 intersect 2147483648
+end
+case centered-cubic-crossing-three-arcs-plain-filled-medium
+d2path 0 alt m 0 0 c 2 -8 12 -12 13 3 c 12 10 6 14 4 1 c 3 -4 -4 2 0 0 z
+d2xf 1 0 68719476736 137438953472 34359738368.0 68719476736 0 0
+d2outline 1 8589934592
+d2combine 1 1 union 8589934592
+d2combine 1 1 intersect 8589934592
+end
+case centered-cubic-crossing-three-arcs-plain-filled-coarse
+d2path 0 alt m 0 0 c 2 -8 12 -12 13 3 c 12 10 6 14 4 1 c 3 -4 -4 2 0 0 z
+d2xf 1 0 68719476736 137438953472 34359738368.0 68719476736 0 0
+d2outline 1 34359738368
+d2combine 1 1 union 34359738368
+d2combine 1 1 intersect 34359738368
+end
+case centered-cubic-crossing-three-arcs-plain-hollow-fine
+d2path 0 alt h 0 0 c 2 -8 12 -12 13 3 c 12 10 6 14 4 1 c 3 -4 -4 2 0 0 z
+d2xf 1 0 68719476736 137438953472 34359738368.0 68719476736 0 0
+d2outline 1 2147483648
+d2combine 1 1 union 2147483648
+d2combine 1 1 intersect 2147483648
+end
+case centered-cubic-crossing-three-arcs-plain-hollow-medium
+d2path 0 alt h 0 0 c 2 -8 12 -12 13 3 c 12 10 6 14 4 1 c 3 -4 -4 2 0 0 z
+d2xf 1 0 68719476736 137438953472 34359738368.0 68719476736 0 0
+d2outline 1 8589934592
+d2combine 1 1 union 8589934592
+d2combine 1 1 intersect 8589934592
+end
+case centered-cubic-crossing-three-arcs-plain-hollow-coarse
+d2path 0 alt h 0 0 c 2 -8 12 -12 13 3 c 12 10 6 14 4 1 c 3 -4 -4 2 0 0 z
+d2xf 1 0 68719476736 137438953472 34359738368.0 68719476736 0 0
+d2outline 1 34359738368
+d2combine 1 1 union 34359738368
+d2combine 1 1 intersect 34359738368
+end
+case centered-cubic-crossing-three-arcs-anchors-filled-fine
+d2path 0 alt m 0 0 c 2 -8 12 -12 13 3 13 3 c 12 10 6 14 4 1 4 1 c 3 -4 -4 2 0 0 z
+d2xf 1 0 68719476736 137438953472 34359738368.0 68719476736 0 0
+d2outline 1 2147483648
+d2combine 1 1 union 2147483648
+d2combine 1 1 intersect 2147483648
+end
+case centered-cubic-crossing-three-arcs-anchors-filled-medium
+d2path 0 alt m 0 0 c 2 -8 12 -12 13 3 13 3 c 12 10 6 14 4 1 4 1 c 3 -4 -4 2 0 0 z
+d2xf 1 0 68719476736 137438953472 34359738368.0 68719476736 0 0
+d2outline 1 8589934592
+d2combine 1 1 union 8589934592
+d2combine 1 1 intersect 8589934592
+end
+case centered-cubic-crossing-three-arcs-anchors-filled-coarse
+d2path 0 alt m 0 0 c 2 -8 12 -12 13 3 13 3 c 12 10 6 14 4 1 4 1 c 3 -4 -4 2 0 0 z
+d2xf 1 0 68719476736 137438953472 34359738368.0 68719476736 0 0
+d2outline 1 34359738368
+d2combine 1 1 union 34359738368
+d2combine 1 1 intersect 34359738368
+end
+case centered-cubic-crossing-three-arcs-anchors-hollow-fine
+d2path 0 alt h 0 0 c 2 -8 12 -12 13 3 13 3 c 12 10 6 14 4 1 4 1 c 3 -4 -4 2 0 0 z
+d2xf 1 0 68719476736 137438953472 34359738368.0 68719476736 0 0
+d2outline 1 2147483648
+d2combine 1 1 union 2147483648
+d2combine 1 1 intersect 2147483648
+end
+case centered-cubic-crossing-three-arcs-anchors-hollow-medium
+d2path 0 alt h 0 0 c 2 -8 12 -12 13 3 13 3 c 12 10 6 14 4 1 4 1 c 3 -4 -4 2 0 0 z
+d2xf 1 0 68719476736 137438953472 34359738368.0 68719476736 0 0
+d2outline 1 8589934592
+d2combine 1 1 union 8589934592
+d2combine 1 1 intersect 8589934592
+end
+case centered-cubic-crossing-three-arcs-anchors-hollow-coarse
+d2path 0 alt h 0 0 c 2 -8 12 -12 13 3 13 3 c 12 10 6 14 4 1 4 1 c 3 -4 -4 2 0 0 z
+d2xf 1 0 68719476736 137438953472 34359738368.0 68719476736 0 0
+d2outline 1 34359738368
+d2combine 1 1 union 34359738368
+d2combine 1 1 intersect 34359738368
+end
+case centered-cubic-crossing-quarter-arcs-plain-filled-fine
+d2path 0 alt m -3 0 c -3 -7 -1 -5 0 -5 c 2 -5 3 -2 3 0 c 3 2 0 5 0 5 c -4 6 -3 2 -3 0 z
+d2xf 1 0 68719476736 -137438953472 34359738368.0 -68719476736 0 0
+d2outline 1 2147483648
+d2combine 1 1 union 2147483648
+d2combine 1 1 intersect 2147483648
+end
+case centered-cubic-crossing-quarter-arcs-plain-filled-medium
+d2path 0 alt m -3 0 c -3 -7 -1 -5 0 -5 c 2 -5 3 -2 3 0 c 3 2 0 5 0 5 c -4 6 -3 2 -3 0 z
+d2xf 1 0 68719476736 -137438953472 34359738368.0 -68719476736 0 0
+d2outline 1 8589934592
+d2combine 1 1 union 8589934592
+d2combine 1 1 intersect 8589934592
+end
+case centered-cubic-crossing-quarter-arcs-plain-filled-coarse
+d2path 0 alt m -3 0 c -3 -7 -1 -5 0 -5 c 2 -5 3 -2 3 0 c 3 2 0 5 0 5 c -4 6 -3 2 -3 0 z
+d2xf 1 0 68719476736 -137438953472 34359738368.0 -68719476736 0 0
+d2outline 1 34359738368
+d2combine 1 1 union 34359738368
+d2combine 1 1 intersect 34359738368
+end
+case centered-cubic-crossing-quarter-arcs-plain-hollow-fine
+d2path 0 alt h -3 0 c -3 -7 -1 -5 0 -5 c 2 -5 3 -2 3 0 c 3 2 0 5 0 5 c -4 6 -3 2 -3 0 z
+d2xf 1 0 68719476736 -137438953472 34359738368.0 -68719476736 0 0
+d2outline 1 2147483648
+d2combine 1 1 union 2147483648
+d2combine 1 1 intersect 2147483648
+end
+case centered-cubic-crossing-quarter-arcs-plain-hollow-medium
+d2path 0 alt h -3 0 c -3 -7 -1 -5 0 -5 c 2 -5 3 -2 3 0 c 3 2 0 5 0 5 c -4 6 -3 2 -3 0 z
+d2xf 1 0 68719476736 -137438953472 34359738368.0 -68719476736 0 0
+d2outline 1 8589934592
+d2combine 1 1 union 8589934592
+d2combine 1 1 intersect 8589934592
+end
+case centered-cubic-crossing-quarter-arcs-plain-hollow-coarse
+d2path 0 alt h -3 0 c -3 -7 -1 -5 0 -5 c 2 -5 3 -2 3 0 c 3 2 0 5 0 5 c -4 6 -3 2 -3 0 z
+d2xf 1 0 68719476736 -137438953472 34359738368.0 -68719476736 0 0
+d2outline 1 34359738368
+d2combine 1 1 union 34359738368
+d2combine 1 1 intersect 34359738368
+end
+case centered-cubic-crossing-quarter-arcs-anchors-filled-fine
+d2path 0 alt m -3 0 c -3 -7 -1 -5 0 -5 0 -5 c 2 -5 3 -2 3 0 3 0 c 3 2 0 5 0 5 0 5 c -4 6 -3 2 -3 0 z
+d2xf 1 0 68719476736 -137438953472 34359738368.0 -68719476736 0 0
+d2outline 1 2147483648
+d2combine 1 1 union 2147483648
+d2combine 1 1 intersect 2147483648
+end
+case centered-cubic-crossing-quarter-arcs-anchors-filled-medium
+d2path 0 alt m -3 0 c -3 -7 -1 -5 0 -5 0 -5 c 2 -5 3 -2 3 0 3 0 c 3 2 0 5 0 5 0 5 c -4 6 -3 2 -3 0 z
+d2xf 1 0 68719476736 -137438953472 34359738368.0 -68719476736 0 0
+d2outline 1 8589934592
+d2combine 1 1 union 8589934592
+d2combine 1 1 intersect 8589934592
+end
+case centered-cubic-crossing-quarter-arcs-anchors-filled-coarse
+d2path 0 alt m -3 0 c -3 -7 -1 -5 0 -5 0 -5 c 2 -5 3 -2 3 0 3 0 c 3 2 0 5 0 5 0 5 c -4 6 -3 2 -3 0 z
+d2xf 1 0 68719476736 -137438953472 34359738368.0 -68719476736 0 0
+d2outline 1 34359738368
+d2combine 1 1 union 34359738368
+d2combine 1 1 intersect 34359738368
+end
+case centered-cubic-crossing-quarter-arcs-anchors-hollow-fine
+d2path 0 alt h -3 0 c -3 -7 -1 -5 0 -5 0 -5 c 2 -5 3 -2 3 0 3 0 c 3 2 0 5 0 5 0 5 c -4 6 -3 2 -3 0 z
+d2xf 1 0 68719476736 -137438953472 34359738368.0 -68719476736 0 0
+d2outline 1 2147483648
+d2combine 1 1 union 2147483648
+d2combine 1 1 intersect 2147483648
+end
+case centered-cubic-crossing-quarter-arcs-anchors-hollow-medium
+d2path 0 alt h -3 0 c -3 -7 -1 -5 0 -5 0 -5 c 2 -5 3 -2 3 0 3 0 c 3 2 0 5 0 5 0 5 c -4 6 -3 2 -3 0 z
+d2xf 1 0 68719476736 -137438953472 34359738368.0 -68719476736 0 0
+d2outline 1 8589934592
+d2combine 1 1 union 8589934592
+d2combine 1 1 intersect 8589934592
+end
+case centered-cubic-crossing-quarter-arcs-anchors-hollow-coarse
+d2path 0 alt h -3 0 c -3 -7 -1 -5 0 -5 0 -5 c 2 -5 3 -2 3 0 3 0 c 3 2 0 5 0 5 0 5 c -4 6 -3 2 -3 0 z
+d2xf 1 0 68719476736 -137438953472 34359738368.0 -68719476736 0 0
+d2outline 1 34359738368
+d2combine 1 1 union 34359738368
+d2combine 1 1 intersect 34359738368
+end
+case centered-cubic-crossing-round-fold-plain-filled-fine
+d2path 0 alt m 0 0 c 2 -3 5 -3 6 -1 c 9 1 8 3 2 4 c 1 2 -1 2 0 0 z
+d2xf 1 0 68719476736 34359738368.0 -34359738368.0 -17179869184.0 0 0
+d2outline 1 2147483648
+d2combine 1 1 union 2147483648
+d2combine 1 1 intersect 2147483648
+end
+case centered-cubic-crossing-round-fold-plain-filled-medium
+d2path 0 alt m 0 0 c 2 -3 5 -3 6 -1 c 9 1 8 3 2 4 c 1 2 -1 2 0 0 z
+d2xf 1 0 68719476736 34359738368.0 -34359738368.0 -17179869184.0 0 0
+d2outline 1 8589934592
+d2combine 1 1 union 8589934592
+d2combine 1 1 intersect 8589934592
+end
+case centered-cubic-crossing-round-fold-plain-filled-coarse
+d2path 0 alt m 0 0 c 2 -3 5 -3 6 -1 c 9 1 8 3 2 4 c 1 2 -1 2 0 0 z
+d2xf 1 0 68719476736 34359738368.0 -34359738368.0 -17179869184.0 0 0
+d2outline 1 34359738368
+d2combine 1 1 union 34359738368
+d2combine 1 1 intersect 34359738368
+end
+case centered-cubic-crossing-round-fold-plain-hollow-fine
+d2path 0 alt h 0 0 c 2 -3 5 -3 6 -1 c 9 1 8 3 2 4 c 1 2 -1 2 0 0 z
+d2xf 1 0 68719476736 34359738368.0 -34359738368.0 -17179869184.0 0 0
+d2outline 1 2147483648
+d2combine 1 1 union 2147483648
+d2combine 1 1 intersect 2147483648
+end
+case centered-cubic-crossing-round-fold-plain-hollow-medium
+d2path 0 alt h 0 0 c 2 -3 5 -3 6 -1 c 9 1 8 3 2 4 c 1 2 -1 2 0 0 z
+d2xf 1 0 68719476736 34359738368.0 -34359738368.0 -17179869184.0 0 0
+d2outline 1 8589934592
+d2combine 1 1 union 8589934592
+d2combine 1 1 intersect 8589934592
+end
+case centered-cubic-crossing-round-fold-plain-hollow-coarse
+d2path 0 alt h 0 0 c 2 -3 5 -3 6 -1 c 9 1 8 3 2 4 c 1 2 -1 2 0 0 z
+d2xf 1 0 68719476736 34359738368.0 -34359738368.0 -17179869184.0 0 0
+d2outline 1 34359738368
+d2combine 1 1 union 34359738368
+d2combine 1 1 intersect 34359738368
+end
+case centered-cubic-crossing-round-fold-anchors-filled-fine
+d2path 0 alt m 0 0 c 2 -3 5 -3 6 -1 6 -1 c 9 1 8 3 2 4 2 4 c 1 2 -1 2 0 0 z
+d2xf 1 0 68719476736 34359738368.0 -34359738368.0 -17179869184.0 0 0
+d2outline 1 2147483648
+d2combine 1 1 union 2147483648
+d2combine 1 1 intersect 2147483648
+end
+case centered-cubic-crossing-round-fold-anchors-filled-medium
+d2path 0 alt m 0 0 c 2 -3 5 -3 6 -1 6 -1 c 9 1 8 3 2 4 2 4 c 1 2 -1 2 0 0 z
+d2xf 1 0 68719476736 34359738368.0 -34359738368.0 -17179869184.0 0 0
+d2outline 1 8589934592
+d2combine 1 1 union 8589934592
+d2combine 1 1 intersect 8589934592
+end
+case centered-cubic-crossing-round-fold-anchors-filled-coarse
+d2path 0 alt m 0 0 c 2 -3 5 -3 6 -1 6 -1 c 9 1 8 3 2 4 2 4 c 1 2 -1 2 0 0 z
+d2xf 1 0 68719476736 34359738368.0 -34359738368.0 -17179869184.0 0 0
+d2outline 1 34359738368
+d2combine 1 1 union 34359738368
+d2combine 1 1 intersect 34359738368
+end
+case centered-cubic-crossing-round-fold-anchors-hollow-fine
+d2path 0 alt h 0 0 c 2 -3 5 -3 6 -1 6 -1 c 9 1 8 3 2 4 2 4 c 1 2 -1 2 0 0 z
+d2xf 1 0 68719476736 34359738368.0 -34359738368.0 -17179869184.0 0 0
+d2outline 1 2147483648
+d2combine 1 1 union 2147483648
+d2combine 1 1 intersect 2147483648
+end
+case centered-cubic-crossing-round-fold-anchors-hollow-medium
+d2path 0 alt h 0 0 c 2 -3 5 -3 6 -1 6 -1 c 9 1 8 3 2 4 2 4 c 1 2 -1 2 0 0 z
+d2xf 1 0 68719476736 34359738368.0 -34359738368.0 -17179869184.0 0 0
+d2outline 1 8589934592
+d2combine 1 1 union 8589934592
+d2combine 1 1 intersect 8589934592
+end
+case centered-cubic-crossing-round-fold-anchors-hollow-coarse
+d2path 0 alt h 0 0 c 2 -3 5 -3 6 -1 6 -1 c 9 1 8 3 2 4 2 4 c 1 2 -1 2 0 0 z
+d2xf 1 0 68719476736 34359738368.0 -34359738368.0 -17179869184.0 0 0
+d2outline 1 34359738368
+d2combine 1 1 union 34359738368
+d2combine 1 1 intersect 34359738368
+end
+case centered-cubic-crossing-closing-edge-plain-filled-fine
+d2path 0 alt m 0 0 c 2 -3 5 -3 6 -1 c 9 1 8 3 2 4 z
+d2xf 1 0 68719476736 -137438953472 34359738368.0 -68719476736 0 0
+d2outline 1 2147483648
+d2combine 1 1 union 2147483648
+d2combine 1 1 intersect 2147483648
+end
+case centered-cubic-crossing-closing-edge-plain-filled-medium
+d2path 0 alt m 0 0 c 2 -3 5 -3 6 -1 c 9 1 8 3 2 4 z
+d2xf 1 0 68719476736 -137438953472 34359738368.0 -68719476736 0 0
+d2outline 1 8589934592
+d2combine 1 1 union 8589934592
+d2combine 1 1 intersect 8589934592
+end
+case centered-cubic-crossing-closing-edge-plain-filled-coarse
+d2path 0 alt m 0 0 c 2 -3 5 -3 6 -1 c 9 1 8 3 2 4 z
+d2xf 1 0 68719476736 -137438953472 34359738368.0 -68719476736 0 0
+d2outline 1 34359738368
+d2combine 1 1 union 34359738368
+d2combine 1 1 intersect 34359738368
+end
+case centered-cubic-crossing-closing-edge-plain-hollow-fine
+d2path 0 alt h 0 0 c 2 -3 5 -3 6 -1 c 9 1 8 3 2 4 z
+d2xf 1 0 68719476736 -137438953472 34359738368.0 -68719476736 0 0
+d2outline 1 2147483648
+d2combine 1 1 union 2147483648
+d2combine 1 1 intersect 2147483648
+end
+case centered-cubic-crossing-closing-edge-plain-hollow-medium
+d2path 0 alt h 0 0 c 2 -3 5 -3 6 -1 c 9 1 8 3 2 4 z
+d2xf 1 0 68719476736 -137438953472 34359738368.0 -68719476736 0 0
+d2outline 1 8589934592
+d2combine 1 1 union 8589934592
+d2combine 1 1 intersect 8589934592
+end
+case centered-cubic-crossing-closing-edge-plain-hollow-coarse
+d2path 0 alt h 0 0 c 2 -3 5 -3 6 -1 c 9 1 8 3 2 4 z
+d2xf 1 0 68719476736 -137438953472 34359738368.0 -68719476736 0 0
+d2outline 1 34359738368
+d2combine 1 1 union 34359738368
+d2combine 1 1 intersect 34359738368
+end
+case centered-cubic-crossing-closing-edge-anchors-filled-fine
+d2path 0 alt m 0 0 c 2 -3 5 -3 6 -1 6 -1 c 9 1 8 3 2 4 z
+d2xf 1 0 68719476736 -137438953472 34359738368.0 -68719476736 0 0
+d2outline 1 2147483648
+d2combine 1 1 union 2147483648
+d2combine 1 1 intersect 2147483648
+end
+case centered-cubic-crossing-closing-edge-anchors-filled-medium
+d2path 0 alt m 0 0 c 2 -3 5 -3 6 -1 6 -1 c 9 1 8 3 2 4 z
+d2xf 1 0 68719476736 -137438953472 34359738368.0 -68719476736 0 0
+d2outline 1 8589934592
+d2combine 1 1 union 8589934592
+d2combine 1 1 intersect 8589934592
+end
+case centered-cubic-crossing-closing-edge-anchors-filled-coarse
+d2path 0 alt m 0 0 c 2 -3 5 -3 6 -1 6 -1 c 9 1 8 3 2 4 z
+d2xf 1 0 68719476736 -137438953472 34359738368.0 -68719476736 0 0
+d2outline 1 34359738368
+d2combine 1 1 union 34359738368
+d2combine 1 1 intersect 34359738368
+end
+case centered-cubic-crossing-closing-edge-anchors-hollow-fine
+d2path 0 alt h 0 0 c 2 -3 5 -3 6 -1 6 -1 c 9 1 8 3 2 4 z
+d2xf 1 0 68719476736 -137438953472 34359738368.0 -68719476736 0 0
+d2outline 1 2147483648
+d2combine 1 1 union 2147483648
+d2combine 1 1 intersect 2147483648
+end
+case centered-cubic-crossing-closing-edge-anchors-hollow-medium
+d2path 0 alt h 0 0 c 2 -3 5 -3 6 -1 6 -1 c 9 1 8 3 2 4 z
+d2xf 1 0 68719476736 -137438953472 34359738368.0 -68719476736 0 0
+d2outline 1 8589934592
+d2combine 1 1 union 8589934592
+d2combine 1 1 intersect 8589934592
+end
+case centered-cubic-crossing-closing-edge-anchors-hollow-coarse
+d2path 0 alt h 0 0 c 2 -3 5 -3 6 -1 6 -1 c 9 1 8 3 2 4 z
+d2xf 1 0 68719476736 -137438953472 34359738368.0 -68719476736 0 0
+d2outline 1 34359738368
+d2combine 1 1 union 34359738368
+d2combine 1 1 intersect 34359738368
+end
+case centered-cubic-crossing-collinear-plain-filled-fine
+d2path 0 alt m 0 0 c 1 2 2 4 3 6 c 4 8 -3 -6 -2 -4 c -1 -2 0 0 0 0 z
+d2xf 1 0 17592186044416 8796093022208.0 -8796093022208.0 -4398046511104.0 0 0
+d2outline 1 549755813888
+d2combine 1 1 union 549755813888
+d2combine 1 1 intersect 549755813888
+end
+case centered-cubic-crossing-collinear-plain-filled-medium
+d2path 0 alt m 0 0 c 1 2 2 4 3 6 c 4 8 -3 -6 -2 -4 c -1 -2 0 0 0 0 z
+d2xf 1 0 17592186044416 8796093022208.0 -8796093022208.0 -4398046511104.0 0 0
+d2outline 1 2199023255552
+d2combine 1 1 union 2199023255552
+d2combine 1 1 intersect 2199023255552
+end
+case centered-cubic-crossing-collinear-plain-filled-coarse
+d2path 0 alt m 0 0 c 1 2 2 4 3 6 c 4 8 -3 -6 -2 -4 c -1 -2 0 0 0 0 z
+d2xf 1 0 17592186044416 8796093022208.0 -8796093022208.0 -4398046511104.0 0 0
+d2outline 1 8796093022208
+d2combine 1 1 union 8796093022208
+d2combine 1 1 intersect 8796093022208
+end
+case centered-cubic-crossing-collinear-plain-hollow-fine
+d2path 0 alt h 0 0 c 1 2 2 4 3 6 c 4 8 -3 -6 -2 -4 c -1 -2 0 0 0 0 z
+d2xf 1 0 17592186044416 8796093022208.0 -8796093022208.0 -4398046511104.0 0 0
+d2outline 1 549755813888
+d2combine 1 1 union 549755813888
+d2combine 1 1 intersect 549755813888
+end
+case centered-cubic-crossing-collinear-plain-hollow-medium
+d2path 0 alt h 0 0 c 1 2 2 4 3 6 c 4 8 -3 -6 -2 -4 c -1 -2 0 0 0 0 z
+d2xf 1 0 17592186044416 8796093022208.0 -8796093022208.0 -4398046511104.0 0 0
+d2outline 1 2199023255552
+d2combine 1 1 union 2199023255552
+d2combine 1 1 intersect 2199023255552
+end
+case centered-cubic-crossing-collinear-plain-hollow-coarse
+d2path 0 alt h 0 0 c 1 2 2 4 3 6 c 4 8 -3 -6 -2 -4 c -1 -2 0 0 0 0 z
+d2xf 1 0 17592186044416 8796093022208.0 -8796093022208.0 -4398046511104.0 0 0
+d2outline 1 8796093022208
+d2combine 1 1 union 8796093022208
+d2combine 1 1 intersect 8796093022208
+end
+case centered-cubic-crossing-collinear-anchors-filled-fine
+d2path 0 alt m 0 0 c 1 2 2 4 3 6 3 6 c 4 8 -3 -6 -2 -4 -2 -4 c -1 -2 0 0 0 0 z
+d2xf 1 0 17592186044416 8796093022208.0 -8796093022208.0 -4398046511104.0 0 0
+d2outline 1 549755813888
+d2combine 1 1 union 549755813888
+d2combine 1 1 intersect 549755813888
+end
+case centered-cubic-crossing-collinear-anchors-filled-medium
+d2path 0 alt m 0 0 c 1 2 2 4 3 6 3 6 c 4 8 -3 -6 -2 -4 -2 -4 c -1 -2 0 0 0 0 z
+d2xf 1 0 17592186044416 8796093022208.0 -8796093022208.0 -4398046511104.0 0 0
+d2outline 1 2199023255552
+d2combine 1 1 union 2199023255552
+d2combine 1 1 intersect 2199023255552
+end
+case centered-cubic-crossing-collinear-anchors-filled-coarse
+d2path 0 alt m 0 0 c 1 2 2 4 3 6 3 6 c 4 8 -3 -6 -2 -4 -2 -4 c -1 -2 0 0 0 0 z
+d2xf 1 0 17592186044416 8796093022208.0 -8796093022208.0 -4398046511104.0 0 0
+d2outline 1 8796093022208
+d2combine 1 1 union 8796093022208
+d2combine 1 1 intersect 8796093022208
+end
+case centered-cubic-crossing-collinear-anchors-hollow-fine
+d2path 0 alt h 0 0 c 1 2 2 4 3 6 3 6 c 4 8 -3 -6 -2 -4 -2 -4 c -1 -2 0 0 0 0 z
+d2xf 1 0 17592186044416 8796093022208.0 -8796093022208.0 -4398046511104.0 0 0
+d2outline 1 549755813888
+d2combine 1 1 union 549755813888
+d2combine 1 1 intersect 549755813888
+end
+case centered-cubic-crossing-collinear-anchors-hollow-medium
+d2path 0 alt h 0 0 c 1 2 2 4 3 6 3 6 c 4 8 -3 -6 -2 -4 -2 -4 c -1 -2 0 0 0 0 z
+d2xf 1 0 17592186044416 8796093022208.0 -8796093022208.0 -4398046511104.0 0 0
+d2outline 1 2199023255552
+d2combine 1 1 union 2199023255552
+d2combine 1 1 intersect 2199023255552
+end
+case centered-cubic-crossing-collinear-anchors-hollow-coarse
+d2path 0 alt h 0 0 c 1 2 2 4 3 6 3 6 c 4 8 -3 -6 -2 -4 -2 -4 c -1 -2 0 0 0 0 z
+d2xf 1 0 17592186044416 8796093022208.0 -8796093022208.0 -4398046511104.0 0 0
+d2outline 1 8796093022208
+d2combine 1 1 union 8796093022208
+d2combine 1 1 intersect 8796093022208
+end
+case centered-cubic-crossing-codirected-winding
+d2path 0 wind m 0 0 c 2 -8 12 -12 13 3 c 12 10 6 14 4 1 c 3 -4 -4 2 0 0 z
+d2xf 1 0 -274877906944 549755813888 -137438953472 274877906944 996432412672 515396075520
+d2combine 1 1 intersect 137438953472
+end
