@@ -3035,6 +3035,12 @@ impl D2d {
                             let surface = if collapsed { bounds(&g, Some(&m))?.map(f64::from) } else { [0.0; 4] };
                             return layer_push(tg, Some(vec![0; tg.px.len()]), o, surface);
                         }
+                        if let Some(surface) = layer_axis_overflow(local, (!unbounded).then_some(r), &m)
+                            && !g.rejects_nonfinite_fill() && g.lines().is_none()
+                        {
+                            hit(clause::D2D_LAYER_CURVE);
+                            return layer_push(tg, None, o, surface);
+                        }
                         if unbounded && !g.rejects_nonfinite_fill() {
                             if m.iter().any(|v| !v.is_finite()) {
                                 return layer_push(tg, Some(vec![0; tg.px.len()]), o, [0.0; 4]);
@@ -3050,6 +3056,9 @@ impl D2d {
                                         return layer_push(tg, None, o, surface);
                                     }
                                 }
+                            } else if !bounds[1].is_finite() || !bounds[3].is_finite() {
+                                hit(clause::D2D_LAYER_CURVE);
+                                return layer_push(tg, None, o, [0.0; 4]);
                             } else if bounds.iter().any(|p| p.abs() >= FIXED_SCAN_LIMIT) {
                                 let (wind, _, figures) = shape(&Geom::Xf(Box::new(g.clone().into_owned()), m));
                                 if curve_points(&figures).all(|(x, y)| x.is_finite() && y.is_finite()) {
@@ -3978,6 +3987,47 @@ fn aligned_rectangle(corners: &[P], [l, t, r, b]: [f32; 4]) -> bool {
 /// The vertical edge setup of an axis-aligned layer can overflow before rasterization.
 fn layer_edge_overflow([l, t, r, b]: [f32; 4]) -> bool {
     ((b - t) * l.abs().max(r.abs())).is_infinite()
+}
+
+/// The content first limits the mask in layer coordinates. For an axis transform,
+/// overflow along the layer's Y axis loses the backing, while X overflow copies it.
+fn layer_axis_overflow(
+    [mut left, mut top, mut right, mut bottom]: [f32; 4], content: Option<[f32; 4]>, m: &M,
+) -> Option<[f64; 4]> {
+    let &[a, b, c, d, dx, dy] = m;
+    let (x_scale, y_scale, x_offset, y_offset, swapped) = if b == 0.0 && c == 0.0 {
+        (a, d, dx, dy, false)
+    } else if a == 0.0 && d == 0.0 {
+        (b, c, dy, dx, true)
+    } else {
+        return None;
+    };
+    if x_scale == 0.0 || y_scale == 0.0 || !m.iter().all(|v| v.is_finite())
+        || ![left, top, right, bottom].into_iter().all(f32::is_finite)
+    {
+        return None;
+    }
+    if let Some([l, t, r, b]) = content {
+        left = left.max(l.min(r));
+        top = top.max(t.min(b));
+        right = right.min(l.max(r));
+        bottom = bottom.min(t.max(b));
+    }
+    if left >= right || top >= bottom {
+        return None;
+    }
+    let x0 = left * x_scale + x_offset;
+    let x1 = right * x_scale + x_offset;
+    let y0 = top * y_scale + y_offset;
+    let y1 = bottom * y_scale + y_offset;
+    if y0.is_infinite() || y1.is_infinite() {
+        return Some([0.0; 4]);
+    }
+    if !(x0.is_infinite() || x1.is_infinite()) {
+        return None;
+    }
+    let (l, t, r, b) = (x0.min(x1), y0.min(y1), x0.max(x1), y0.max(y1));
+    Some(if swapped { [t, l, b, r] } else { [l, t, r, b] }.map(f64::from))
 }
 
 /// When an axis spans the whole f32 range, unmasked content bounds are a device-space
