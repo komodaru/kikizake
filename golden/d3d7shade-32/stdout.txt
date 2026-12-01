@@ -1,3 +1,4 @@
+kikizake d3d7shade
 case gouraud-7-rgb
 d3d ok
 d3ddev ok
