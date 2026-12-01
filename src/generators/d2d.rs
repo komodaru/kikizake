@@ -5309,6 +5309,38 @@ d2combine 1 1 intersect {tolerance}
 end");
         }
     }
+    for (axis, fold, reversal) in [
+        ("horizontal", "3 1 c 12 1 16 1 7 1 c -5 1 -9 1 3 1", "5 1 c 18 1 -5 1 5 1"),
+        ("vertical", "7 -3 c 7 -12 7 -16 7 -7 c 7 5 7 9 7 -3", "7 -5 c 7 -18 7 5 7 -5"),
+        ("diagonal", "4 -7 c 13 11 17 19 8 1 c -4 -23 -8 -31 4 -7", "6 -3 c 19 23 -4 -23 6 -3"),
+        ("reflected", "15 8 c -3 17 -11 21 7 12 c 31 0 39 -4 15 8", "11 10 c -15 23 31 0 11 10"),
+    ] {
+        for (shape, path) in [("fold", fold), ("reversal", reversal)] {
+            for (figure, begin) in [("alternate", "alt m"), ("winding", "wind m"), ("hollow", "alt h")] {
+                for tolerance in ["0.125", "0.5", "2"] {
+                    writeln!(s, "case collinear-cubic-{axis}-{shape}-{figure}-{tolerance}
+d2path 0 {begin} {path} z
+d2outline 0 {tolerance}
+end");
+                }
+            }
+        }
+    }
+    for (axis, transform) in [
+        ("diagonal", "1 2 0.5 1 0 0"),
+        ("reflected", "1 -2 0.5 -1 0 0"),
+        ("opposed", "1 0.5 -0.5 -0.25 0 0"),
+    ] {
+        for (figure, begin) in [("filled", "m"), ("hollow", "h")] {
+            for tolerance in ["0.03125", "0.125", "0.5"] {
+                writeln!(s, "case collinear-cubic-transform-{axis}-{figure}-{tolerance}
+d2path 0 alt {begin} 0 0 c 0 5 10 5 10 0 c 10 -6 0 -6 0 0 z
+d2xf 1 0 {transform}
+d2outline 1 {tolerance}
+end");
+            }
+        }
+    }
     s
 }
 

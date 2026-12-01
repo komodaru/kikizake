@@ -2880,3 +2880,381 @@ d2outline 1 2199023255552.0
 d2combine 1 1 union 2199023255552.0
 d2combine 1 1 intersect 2199023255552.0
 end
+case collinear-cubic-horizontal-fold-alternate-0.125
+d2path 0 alt m 3 1 c 12 1 16 1 7 1 c -5 1 -9 1 3 1 z
+d2outline 0 0.125
+end
+case collinear-cubic-horizontal-fold-alternate-0.5
+d2path 0 alt m 3 1 c 12 1 16 1 7 1 c -5 1 -9 1 3 1 z
+d2outline 0 0.5
+end
+case collinear-cubic-horizontal-fold-alternate-2
+d2path 0 alt m 3 1 c 12 1 16 1 7 1 c -5 1 -9 1 3 1 z
+d2outline 0 2
+end
+case collinear-cubic-horizontal-fold-winding-0.125
+d2path 0 wind m 3 1 c 12 1 16 1 7 1 c -5 1 -9 1 3 1 z
+d2outline 0 0.125
+end
+case collinear-cubic-horizontal-fold-winding-0.5
+d2path 0 wind m 3 1 c 12 1 16 1 7 1 c -5 1 -9 1 3 1 z
+d2outline 0 0.5
+end
+case collinear-cubic-horizontal-fold-winding-2
+d2path 0 wind m 3 1 c 12 1 16 1 7 1 c -5 1 -9 1 3 1 z
+d2outline 0 2
+end
+case collinear-cubic-horizontal-fold-hollow-0.125
+d2path 0 alt h 3 1 c 12 1 16 1 7 1 c -5 1 -9 1 3 1 z
+d2outline 0 0.125
+end
+case collinear-cubic-horizontal-fold-hollow-0.5
+d2path 0 alt h 3 1 c 12 1 16 1 7 1 c -5 1 -9 1 3 1 z
+d2outline 0 0.5
+end
+case collinear-cubic-horizontal-fold-hollow-2
+d2path 0 alt h 3 1 c 12 1 16 1 7 1 c -5 1 -9 1 3 1 z
+d2outline 0 2
+end
+case collinear-cubic-horizontal-reversal-alternate-0.125
+d2path 0 alt m 5 1 c 18 1 -5 1 5 1 z
+d2outline 0 0.125
+end
+case collinear-cubic-horizontal-reversal-alternate-0.5
+d2path 0 alt m 5 1 c 18 1 -5 1 5 1 z
+d2outline 0 0.5
+end
+case collinear-cubic-horizontal-reversal-alternate-2
+d2path 0 alt m 5 1 c 18 1 -5 1 5 1 z
+d2outline 0 2
+end
+case collinear-cubic-horizontal-reversal-winding-0.125
+d2path 0 wind m 5 1 c 18 1 -5 1 5 1 z
+d2outline 0 0.125
+end
+case collinear-cubic-horizontal-reversal-winding-0.5
+d2path 0 wind m 5 1 c 18 1 -5 1 5 1 z
+d2outline 0 0.5
+end
+case collinear-cubic-horizontal-reversal-winding-2
+d2path 0 wind m 5 1 c 18 1 -5 1 5 1 z
+d2outline 0 2
+end
+case collinear-cubic-horizontal-reversal-hollow-0.125
+d2path 0 alt h 5 1 c 18 1 -5 1 5 1 z
+d2outline 0 0.125
+end
+case collinear-cubic-horizontal-reversal-hollow-0.5
+d2path 0 alt h 5 1 c 18 1 -5 1 5 1 z
+d2outline 0 0.5
+end
+case collinear-cubic-horizontal-reversal-hollow-2
+d2path 0 alt h 5 1 c 18 1 -5 1 5 1 z
+d2outline 0 2
+end
+case collinear-cubic-vertical-fold-alternate-0.125
+d2path 0 alt m 7 -3 c 7 -12 7 -16 7 -7 c 7 5 7 9 7 -3 z
+d2outline 0 0.125
+end
+case collinear-cubic-vertical-fold-alternate-0.5
+d2path 0 alt m 7 -3 c 7 -12 7 -16 7 -7 c 7 5 7 9 7 -3 z
+d2outline 0 0.5
+end
+case collinear-cubic-vertical-fold-alternate-2
+d2path 0 alt m 7 -3 c 7 -12 7 -16 7 -7 c 7 5 7 9 7 -3 z
+d2outline 0 2
+end
+case collinear-cubic-vertical-fold-winding-0.125
+d2path 0 wind m 7 -3 c 7 -12 7 -16 7 -7 c 7 5 7 9 7 -3 z
+d2outline 0 0.125
+end
+case collinear-cubic-vertical-fold-winding-0.5
+d2path 0 wind m 7 -3 c 7 -12 7 -16 7 -7 c 7 5 7 9 7 -3 z
+d2outline 0 0.5
+end
+case collinear-cubic-vertical-fold-winding-2
+d2path 0 wind m 7 -3 c 7 -12 7 -16 7 -7 c 7 5 7 9 7 -3 z
+d2outline 0 2
+end
+case collinear-cubic-vertical-fold-hollow-0.125
+d2path 0 alt h 7 -3 c 7 -12 7 -16 7 -7 c 7 5 7 9 7 -3 z
+d2outline 0 0.125
+end
+case collinear-cubic-vertical-fold-hollow-0.5
+d2path 0 alt h 7 -3 c 7 -12 7 -16 7 -7 c 7 5 7 9 7 -3 z
+d2outline 0 0.5
+end
+case collinear-cubic-vertical-fold-hollow-2
+d2path 0 alt h 7 -3 c 7 -12 7 -16 7 -7 c 7 5 7 9 7 -3 z
+d2outline 0 2
+end
+case collinear-cubic-vertical-reversal-alternate-0.125
+d2path 0 alt m 7 -5 c 7 -18 7 5 7 -5 z
+d2outline 0 0.125
+end
+case collinear-cubic-vertical-reversal-alternate-0.5
+d2path 0 alt m 7 -5 c 7 -18 7 5 7 -5 z
+d2outline 0 0.5
+end
+case collinear-cubic-vertical-reversal-alternate-2
+d2path 0 alt m 7 -5 c 7 -18 7 5 7 -5 z
+d2outline 0 2
+end
+case collinear-cubic-vertical-reversal-winding-0.125
+d2path 0 wind m 7 -5 c 7 -18 7 5 7 -5 z
+d2outline 0 0.125
+end
+case collinear-cubic-vertical-reversal-winding-0.5
+d2path 0 wind m 7 -5 c 7 -18 7 5 7 -5 z
+d2outline 0 0.5
+end
+case collinear-cubic-vertical-reversal-winding-2
+d2path 0 wind m 7 -5 c 7 -18 7 5 7 -5 z
+d2outline 0 2
+end
+case collinear-cubic-vertical-reversal-hollow-0.125
+d2path 0 alt h 7 -5 c 7 -18 7 5 7 -5 z
+d2outline 0 0.125
+end
+case collinear-cubic-vertical-reversal-hollow-0.5
+d2path 0 alt h 7 -5 c 7 -18 7 5 7 -5 z
+d2outline 0 0.5
+end
+case collinear-cubic-vertical-reversal-hollow-2
+d2path 0 alt h 7 -5 c 7 -18 7 5 7 -5 z
+d2outline 0 2
+end
+case collinear-cubic-diagonal-fold-alternate-0.125
+d2path 0 alt m 4 -7 c 13 11 17 19 8 1 c -4 -23 -8 -31 4 -7 z
+d2outline 0 0.125
+end
+case collinear-cubic-diagonal-fold-alternate-0.5
+d2path 0 alt m 4 -7 c 13 11 17 19 8 1 c -4 -23 -8 -31 4 -7 z
+d2outline 0 0.5
+end
+case collinear-cubic-diagonal-fold-alternate-2
+d2path 0 alt m 4 -7 c 13 11 17 19 8 1 c -4 -23 -8 -31 4 -7 z
+d2outline 0 2
+end
+case collinear-cubic-diagonal-fold-winding-0.125
+d2path 0 wind m 4 -7 c 13 11 17 19 8 1 c -4 -23 -8 -31 4 -7 z
+d2outline 0 0.125
+end
+case collinear-cubic-diagonal-fold-winding-0.5
+d2path 0 wind m 4 -7 c 13 11 17 19 8 1 c -4 -23 -8 -31 4 -7 z
+d2outline 0 0.5
+end
+case collinear-cubic-diagonal-fold-winding-2
+d2path 0 wind m 4 -7 c 13 11 17 19 8 1 c -4 -23 -8 -31 4 -7 z
+d2outline 0 2
+end
+case collinear-cubic-diagonal-fold-hollow-0.125
+d2path 0 alt h 4 -7 c 13 11 17 19 8 1 c -4 -23 -8 -31 4 -7 z
+d2outline 0 0.125
+end
+case collinear-cubic-diagonal-fold-hollow-0.5
+d2path 0 alt h 4 -7 c 13 11 17 19 8 1 c -4 -23 -8 -31 4 -7 z
+d2outline 0 0.5
+end
+case collinear-cubic-diagonal-fold-hollow-2
+d2path 0 alt h 4 -7 c 13 11 17 19 8 1 c -4 -23 -8 -31 4 -7 z
+d2outline 0 2
+end
+case collinear-cubic-diagonal-reversal-alternate-0.125
+d2path 0 alt m 6 -3 c 19 23 -4 -23 6 -3 z
+d2outline 0 0.125
+end
+case collinear-cubic-diagonal-reversal-alternate-0.5
+d2path 0 alt m 6 -3 c 19 23 -4 -23 6 -3 z
+d2outline 0 0.5
+end
+case collinear-cubic-diagonal-reversal-alternate-2
+d2path 0 alt m 6 -3 c 19 23 -4 -23 6 -3 z
+d2outline 0 2
+end
+case collinear-cubic-diagonal-reversal-winding-0.125
+d2path 0 wind m 6 -3 c 19 23 -4 -23 6 -3 z
+d2outline 0 0.125
+end
+case collinear-cubic-diagonal-reversal-winding-0.5
+d2path 0 wind m 6 -3 c 19 23 -4 -23 6 -3 z
+d2outline 0 0.5
+end
+case collinear-cubic-diagonal-reversal-winding-2
+d2path 0 wind m 6 -3 c 19 23 -4 -23 6 -3 z
+d2outline 0 2
+end
+case collinear-cubic-diagonal-reversal-hollow-0.125
+d2path 0 alt h 6 -3 c 19 23 -4 -23 6 -3 z
+d2outline 0 0.125
+end
+case collinear-cubic-diagonal-reversal-hollow-0.5
+d2path 0 alt h 6 -3 c 19 23 -4 -23 6 -3 z
+d2outline 0 0.5
+end
+case collinear-cubic-diagonal-reversal-hollow-2
+d2path 0 alt h 6 -3 c 19 23 -4 -23 6 -3 z
+d2outline 0 2
+end
+case collinear-cubic-reflected-fold-alternate-0.125
+d2path 0 alt m 15 8 c -3 17 -11 21 7 12 c 31 0 39 -4 15 8 z
+d2outline 0 0.125
+end
+case collinear-cubic-reflected-fold-alternate-0.5
+d2path 0 alt m 15 8 c -3 17 -11 21 7 12 c 31 0 39 -4 15 8 z
+d2outline 0 0.5
+end
+case collinear-cubic-reflected-fold-alternate-2
+d2path 0 alt m 15 8 c -3 17 -11 21 7 12 c 31 0 39 -4 15 8 z
+d2outline 0 2
+end
+case collinear-cubic-reflected-fold-winding-0.125
+d2path 0 wind m 15 8 c -3 17 -11 21 7 12 c 31 0 39 -4 15 8 z
+d2outline 0 0.125
+end
+case collinear-cubic-reflected-fold-winding-0.5
+d2path 0 wind m 15 8 c -3 17 -11 21 7 12 c 31 0 39 -4 15 8 z
+d2outline 0 0.5
+end
+case collinear-cubic-reflected-fold-winding-2
+d2path 0 wind m 15 8 c -3 17 -11 21 7 12 c 31 0 39 -4 15 8 z
+d2outline 0 2
+end
+case collinear-cubic-reflected-fold-hollow-0.125
+d2path 0 alt h 15 8 c -3 17 -11 21 7 12 c 31 0 39 -4 15 8 z
+d2outline 0 0.125
+end
+case collinear-cubic-reflected-fold-hollow-0.5
+d2path 0 alt h 15 8 c -3 17 -11 21 7 12 c 31 0 39 -4 15 8 z
+d2outline 0 0.5
+end
+case collinear-cubic-reflected-fold-hollow-2
+d2path 0 alt h 15 8 c -3 17 -11 21 7 12 c 31 0 39 -4 15 8 z
+d2outline 0 2
+end
+case collinear-cubic-reflected-reversal-alternate-0.125
+d2path 0 alt m 11 10 c -15 23 31 0 11 10 z
+d2outline 0 0.125
+end
+case collinear-cubic-reflected-reversal-alternate-0.5
+d2path 0 alt m 11 10 c -15 23 31 0 11 10 z
+d2outline 0 0.5
+end
+case collinear-cubic-reflected-reversal-alternate-2
+d2path 0 alt m 11 10 c -15 23 31 0 11 10 z
+d2outline 0 2
+end
+case collinear-cubic-reflected-reversal-winding-0.125
+d2path 0 wind m 11 10 c -15 23 31 0 11 10 z
+d2outline 0 0.125
+end
+case collinear-cubic-reflected-reversal-winding-0.5
+d2path 0 wind m 11 10 c -15 23 31 0 11 10 z
+d2outline 0 0.5
+end
+case collinear-cubic-reflected-reversal-winding-2
+d2path 0 wind m 11 10 c -15 23 31 0 11 10 z
+d2outline 0 2
+end
+case collinear-cubic-reflected-reversal-hollow-0.125
+d2path 0 alt h 11 10 c -15 23 31 0 11 10 z
+d2outline 0 0.125
+end
+case collinear-cubic-reflected-reversal-hollow-0.5
+d2path 0 alt h 11 10 c -15 23 31 0 11 10 z
+d2outline 0 0.5
+end
+case collinear-cubic-reflected-reversal-hollow-2
+d2path 0 alt h 11 10 c -15 23 31 0 11 10 z
+d2outline 0 2
+end
+case collinear-cubic-transform-diagonal-filled-0.03125
+d2path 0 alt m 0 0 c 0 5 10 5 10 0 c 10 -6 0 -6 0 0 z
+d2xf 1 0 1 2 0.5 1 0 0
+d2outline 1 0.03125
+end
+case collinear-cubic-transform-diagonal-filled-0.125
+d2path 0 alt m 0 0 c 0 5 10 5 10 0 c 10 -6 0 -6 0 0 z
+d2xf 1 0 1 2 0.5 1 0 0
+d2outline 1 0.125
+end
+case collinear-cubic-transform-diagonal-filled-0.5
+d2path 0 alt m 0 0 c 0 5 10 5 10 0 c 10 -6 0 -6 0 0 z
+d2xf 1 0 1 2 0.5 1 0 0
+d2outline 1 0.5
+end
+case collinear-cubic-transform-diagonal-hollow-0.03125
+d2path 0 alt h 0 0 c 0 5 10 5 10 0 c 10 -6 0 -6 0 0 z
+d2xf 1 0 1 2 0.5 1 0 0
+d2outline 1 0.03125
+end
+case collinear-cubic-transform-diagonal-hollow-0.125
+d2path 0 alt h 0 0 c 0 5 10 5 10 0 c 10 -6 0 -6 0 0 z
+d2xf 1 0 1 2 0.5 1 0 0
+d2outline 1 0.125
+end
+case collinear-cubic-transform-diagonal-hollow-0.5
+d2path 0 alt h 0 0 c 0 5 10 5 10 0 c 10 -6 0 -6 0 0 z
+d2xf 1 0 1 2 0.5 1 0 0
+d2outline 1 0.5
+end
+case collinear-cubic-transform-reflected-filled-0.03125
+d2path 0 alt m 0 0 c 0 5 10 5 10 0 c 10 -6 0 -6 0 0 z
+d2xf 1 0 1 -2 0.5 -1 0 0
+d2outline 1 0.03125
+end
+case collinear-cubic-transform-reflected-filled-0.125
+d2path 0 alt m 0 0 c 0 5 10 5 10 0 c 10 -6 0 -6 0 0 z
+d2xf 1 0 1 -2 0.5 -1 0 0
+d2outline 1 0.125
+end
+case collinear-cubic-transform-reflected-filled-0.5
+d2path 0 alt m 0 0 c 0 5 10 5 10 0 c 10 -6 0 -6 0 0 z
+d2xf 1 0 1 -2 0.5 -1 0 0
+d2outline 1 0.5
+end
+case collinear-cubic-transform-reflected-hollow-0.03125
+d2path 0 alt h 0 0 c 0 5 10 5 10 0 c 10 -6 0 -6 0 0 z
+d2xf 1 0 1 -2 0.5 -1 0 0
+d2outline 1 0.03125
+end
+case collinear-cubic-transform-reflected-hollow-0.125
+d2path 0 alt h 0 0 c 0 5 10 5 10 0 c 10 -6 0 -6 0 0 z
+d2xf 1 0 1 -2 0.5 -1 0 0
+d2outline 1 0.125
+end
+case collinear-cubic-transform-reflected-hollow-0.5
+d2path 0 alt h 0 0 c 0 5 10 5 10 0 c 10 -6 0 -6 0 0 z
+d2xf 1 0 1 -2 0.5 -1 0 0
+d2outline 1 0.5
+end
+case collinear-cubic-transform-opposed-filled-0.03125
+d2path 0 alt m 0 0 c 0 5 10 5 10 0 c 10 -6 0 -6 0 0 z
+d2xf 1 0 1 0.5 -0.5 -0.25 0 0
+d2outline 1 0.03125
+end
+case collinear-cubic-transform-opposed-filled-0.125
+d2path 0 alt m 0 0 c 0 5 10 5 10 0 c 10 -6 0 -6 0 0 z
+d2xf 1 0 1 0.5 -0.5 -0.25 0 0
+d2outline 1 0.125
+end
+case collinear-cubic-transform-opposed-filled-0.5
+d2path 0 alt m 0 0 c 0 5 10 5 10 0 c 10 -6 0 -6 0 0 z
+d2xf 1 0 1 0.5 -0.5 -0.25 0 0
+d2outline 1 0.5
+end
+case collinear-cubic-transform-opposed-hollow-0.03125
+d2path 0 alt h 0 0 c 0 5 10 5 10 0 c 10 -6 0 -6 0 0 z
+d2xf 1 0 1 0.5 -0.5 -0.25 0 0
+d2outline 1 0.03125
+end
+case collinear-cubic-transform-opposed-hollow-0.125
+d2path 0 alt h 0 0 c 0 5 10 5 10 0 c 10 -6 0 -6 0 0 z
+d2xf 1 0 1 0.5 -0.5 -0.25 0 0
+d2outline 1 0.125
+end
+case collinear-cubic-transform-opposed-hollow-0.5
+d2path 0 alt h 0 0 c 0 5 10 5 10 0 c 10 -6 0 -6 0 0 z
+d2xf 1 0 1 0.5 -0.5 -0.25 0 0
+d2outline 1 0.5
+end
