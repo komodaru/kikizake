@@ -805,16 +805,24 @@ static int interp(int i) {
     bad = 1;
     return 0;
 }
-/* d2drawbmp <slot> l t r b <opacity> nearest|linear [sl st sr sb]: DrawBitmap */
+/* d2drawbmp <slot> <l t r b| null> <opacity> nearest|linear [sl st sr sb]: DrawBitmap */
 static void op_drawbmp(void) {
     long i = num(1);
-    D2D1_RECT_F d = { fl(2), fl(3), fl(4), fl(5) }, sr = { 0, 0, 0, 0 };
-    float o = fl(6);
-    int m = interp(7);
-    if (ntok == 12) { sr.left = fl(8); sr.top = fl(9); sr.right = fl(10); sr.bottom = fl(11); }
-    if (bad || (ntok != 8 && ntok != 12) || i < 0 || i >= BMPS) { bad = 1; return; }
+    int default_dest = is(2, "null");
+    int opacity = default_dest ? 3 : 6;
+    int source = opacity + 2;
+    D2D1_RECT_F d = { 0, 0, 0, 0 }, sr = { 0, 0, 0, 0 };
+    if (!default_dest) {
+        d.left = fl(2); d.top = fl(3); d.right = fl(4); d.bottom = fl(5);
+    }
+    float o = fl(opacity);
+    int m = interp(opacity + 1);
+    if (ntok == source + 4) {
+        sr.left = fl(source); sr.top = fl(source + 1); sr.right = fl(source + 2); sr.bottom = fl(source + 3);
+    }
+    if (bad || (ntok != source && ntok != source + 4) || i < 0 || i >= BMPS) { bad = 1; return; }
     if (!have_rt() || !bm[i]) return;
-    ID2D1RenderTarget_DrawBitmap(rt, bm[i], &d, o, m, ntok == 12 ? &sr : NULL);
+    ID2D1RenderTarget_DrawBitmap(rt, bm[i], default_dest ? NULL : &d, o, m, ntok == source + 4 ? &sr : NULL);
 }
 /* d2bbrush <slot> l t r b clamp|wrap|mirror clamp|wrap|mirror nearest|linear [<matrix>]: a bitmap
  * brush (that brush transform) filling the rectangle */

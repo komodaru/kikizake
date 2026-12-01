@@ -3575,11 +3575,16 @@ impl D2d {
             }
             "d2drawbmp" | "d2bbrush" => {
                 let i = n(op, 1)?;
-                let r = [f(op, 2)?, f(op, 3)?, f(op, 4)?, f(op, 5)?];
                 let draw = t[0] == "d2drawbmp";
                 let word = |k: usize| t.get(k).map(String::as_str).unwrap_or("");
+                let destination = if draw && word(2) == "null" {
+                    None
+                } else {
+                    Some([f(op, 2)?, f(op, 3)?, f(op, 4)?, f(op, 5)?])
+                };
                 let (o, interp, ext, rest) = if draw {
-                    (f(op, 6)?, Interp::parse(word(7)).ok_or(Fail::Bad)?, (Extend::Clamp, Extend::Clamp), 8)
+                    let (alpha, filter, source) = if destination.is_none() { (3, 4, 5) } else { (6, 7, 8) };
+                    (f(op, alpha)?, Interp::parse(word(filter)).ok_or(Fail::Bad)?, (Extend::Clamp, Extend::Clamp), source)
                 } else {
                     let ext = (Extend::parse(word(6)).ok_or(Fail::Bad)?, Extend::parse(word(7)).ok_or(Fail::Bad)?);
                     (1.0, Interp::parse(word(8)).ok_or(Fail::Bad)?, ext, 9)
@@ -3601,7 +3606,7 @@ impl D2d {
                     return Ok(());
                 }
                 let full = [0.0, 0.0, bmp.w as f32, bmp.h as f32];
-                let (place, opacity) = if draw {
+                let (r, place, opacity) = if draw {
                     hit(match interp {
                         Interp::Nearest => clause::D2D_BITMAP_NEAREST,
                         Interp::Linear => clause::D2D_BITMAP_LINEAR,
@@ -3619,18 +3624,28 @@ impl D2d {
                     } else {
                         full
                     };
+                    let r = match destination {
+                        Some([l, t, r, b]) if [l, t, r, b].into_iter().all(f32::is_finite) =>
+                            [lo(l, r), lo(t, b), hi(l, r), hi(t, b)],
+                        Some(_) => return Ok(()),
+                        None => [0.0, 0.0, src[2] - src[0], src[3] - src[1]],
+                    };
+                    if r[2] <= r[0] || r[3] <= r[1] {
+                        return Ok(());
+                    }
                     let opacity = if o.is_nan() { 0.0 } else { o.clamp(0.0, 1.0) };
-                    if tg.st.m == IDENTITY {
-                        (Place::Rect { dst: r, src }, opacity)
+                    let place = if tg.st.m == IDENTITY {
+                        Place::Rect { dst: r, src }
                     } else {
                         let (sx, sy) = ((r[2] - r[0]) / (src[2] - src[0]), (r[3] - r[1]) / (src[3] - src[1]));
                         let bm = [sx, 0.0, 0.0, sy, r[0] - src[0] * sx, r[1] - src[1] * sy];
-                        (Place::Brush { m: mul(&bm, &tg.st.m), world: tg.st.m }, opacity)
-                    }
+                        Place::Brush { m: mul(&bm, &tg.st.m), world: tg.st.m }
+                    };
+                    (r, place, opacity)
                 } else {
                     hit(clause::D2D_BBRUSH);
                     let m = extra.as_deref().map_or(IDENTITY, |e| [e[0], e[1], e[2], e[3], e[4], e[5]]);
-                    (Place::Brush { m: mul(&m, &tg.st.m), world: tg.st.m }, 1.0)
+                    (destination.ok_or(Fail::Bad)?, Place::Brush { m: mul(&m, &tg.st.m), world: tg.st.m }, 1.0)
                 };
                 let paint = Paint::Bitmap { bmp: &bmp, place, ext, interp, opacity };
                 let before = tg.px.clone();
