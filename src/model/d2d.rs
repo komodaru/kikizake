@@ -2533,46 +2533,43 @@ impl D2d {
                 };
                 let mut figs = Vec::new();
                 let mut curved = false;
-                let coordinate = |i| f(op, i).map(|v| {
+                let coordinate = |token: Option<&str>| token.and_then(fl).ok_or(Fail::Bad).map(|v| {
                     // The x86 executor's float return quiets a signaling NaN.
                     if super::arch() == 32 && v.is_nan() { f32::from_bits(v.to_bits() | 0x0040_0000) } else { v }
                 });
+                let point = |x, y| -> Res<P> { Ok((coordinate(x)?, coordinate(y)?)) };
                 // The figure begun by "m" or "h" and still waiting for "z" or "o".
                 let mut open: Option<PathFigure> = None;
-                let mut i = 3;
-                while i < len {
-                    match t[i].as_str() {
+                let mut tokens = t.iter().skip(3).map(String::as_str);
+                while let Some(token) = tokens.next() {
+                    match token {
                         begin @ ("m" | "h") => {
                             if open.is_some() {
                                 return Err(Fail::Bad);
                             }
-                            let start = (coordinate(i + 1)?, coordinate(i + 2)?);
+                            let start = point(tokens.next(), tokens.next())?;
                             open = Some(PathFigure { curve: Fig { start, segs: Vec::new(), closed: false }, hollow: begin == "h" });
-                            i += 3;
                         }
                         "z" | "o" => {
                             let Some(mut fig) = open.take() else {
                                 return Err(Fail::Bad);
                             };
-                            fig.curve.closed = t[i] == "z";
+                            fig.curve.closed = token == "z";
                             figs.push(fig);
-                            i += 1;
                         }
                         _ => {
                             let Some(fig) = &mut open else {
                                 return Err(Fail::Bad);
                             };
-                            if t[i] == "c" {
-                                let a = (coordinate(i + 1)?, coordinate(i + 2)?);
-                                let b = (coordinate(i + 3)?, coordinate(i + 4)?);
-                                let end = (coordinate(i + 5)?, coordinate(i + 6)?);
+                            if token == "c" {
+                                let a = point(tokens.next(), tokens.next())?;
+                                let b = point(tokens.next(), tokens.next())?;
+                                let end = point(tokens.next(), tokens.next())?;
                                 fig.curve.segs.push(Seg::C(a, b, end));
                                 curved = true;
-                                i += 7;
-                                continue;
+                            } else {
+                                fig.curve.segs.push(Seg::L(point(Some(token), tokens.next())?));
                             }
-                            fig.curve.segs.push(Seg::L((coordinate(i)?, coordinate(i + 1)?)));
-                            i += 2;
                         }
                     }
                 }
