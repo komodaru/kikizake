@@ -1260,6 +1260,7 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
     let centered_ellipse = workspace.centered && is_mixed_ellipse_input(gs, op);
     let centered_pair = centered_ellipse && gs.len() == 2;
     let centered_path = bezier_paths && mixed_projection.iter().all(|mixed| *mixed);
+    let outline_path = emit_hollow && op == Op::Outline && bezier_paths && !centered_path;
     let duplicate_path = centered_path && matches!(gs, [first, second] if first == second);
     let original_points = original_crossings || (centered_ellipse || centered_path) && !split_ellipse;
     let tol = workspace.scale() * f64::from(tol).max(ext * 3e-12);
@@ -1268,6 +1269,7 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
     let mut curve_steps = Vec::new();
     let mut lines: Vec<Line> = Vec::new();
     let mut parts: Vec<Option<(Part, bool)>> = Vec::new();
+    let mut figure_starts = Vec::new();
     let mut winds = Vec::new();
     for (tag, (g, (wind, figs))) in gs.iter().zip(inputs).enumerate() {
         winds.push(wind);
@@ -1319,6 +1321,9 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                 }
                 continue;
             }
+            if outline_path {
+                figure_starts.push(lines.len());
+            }
             let closed = !hollow || f.closed || repeats_start;
             let closing = fp.first().filter(|_| closed).map(|&(p, _)| (p, close));
             let next = fp.iter().skip(1).copied().chain(closing);
@@ -1332,8 +1337,7 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
         }
     }
     let shared_projection = shared_projection(gs, &lines);
-    let collinear_path = emit_hollow && op == Op::Outline && bezier_paths && !centered_path
-        && spans_are_collinear(&lines, &curves);
+    let collinear_path = outline_path && spans_are_collinear(&lines, &curves);
     // (D2D.AREA.SHIFT: the points' common power of two taken out, every product and quotient
     // the same scaled by it, the answers scaled back exactly)
     let k = lines.iter().flat_map(|l| [l.s.0, l.s.1, l.e.0, l.e.1]).filter(|v| *v != 0).map(I::trailing_zeros).min().unwrap_or(0);
@@ -1813,10 +1817,25 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                             let intact = |i| on.get(i).is_some_and(|vertices: &Vec<Q>| vertices.len() == 2);
                             if (same_start || collinear_path) && cubic(a) && cubic(b) && intact(a) != intact(b) {
                                 if same_start && have_hollow_tail {
-                                    // At an interior join, the incoming spans can affect which head survives.
-                                    return Err(bad());
+                                    // At an interior join, retain the only head with a cubic predecessor
+                                    // in the same figure and with the same sweep direction.
+                                    let continues = |head: usize| {
+                                        let Some((_, forward)) = parts.get(head).copied().flatten() else { return false };
+                                        let prev = if forward { head.checked_sub(1) } else { head.checked_add(1) };
+                                        let Some(prev) = prev else { return false };
+                                        figure_starts.binary_search(&head.max(prev)).is_err()
+                                            && lines.get(prev).zip(lines.get(head)).is_some_and(|(tail, head)| tail.e == head.s)
+                                            && parts.get(prev).copied().flatten().is_some_and(|(_, earlier)| earlier == forward)
+                                    };
+                                    let (a_continues, b_continues) = (continues(a), continues(b));
+                                    if a_continues == b_continues {
+                                        return Err(bad());
+                                    }
+                                    let kept = if a_continues { a } else { b };
+                                    part = parts.get(kept).copied().flatten().filter(|_| intact(kept));
+                                } else {
+                                    part = cut_outline_part([a, b], &lines, &parts, &on, false)?;
                                 }
-                                part = cut_outline_part([a, b], &lines, &parts, &on, false)?;
                             }
                         }
                     }
