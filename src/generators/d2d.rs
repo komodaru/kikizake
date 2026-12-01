@@ -3965,6 +3965,37 @@ d2fill 0 0 8 8 255 192 33 255
 {pop}d2read
 end");
     }
+    for (stage, pop) in [("backing", ""), ("composite", "d2poplayer\n")] {
+        writeln!(s, "case layer-wide-curve-content-recovered-{stage}
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 0 3.5 1e38 1.25
+d2xf 1 0 1 -1 0 1 0 0
+d2layer -1e37 -1e37 7 7 1 1
+d2fill 0 0 8 8 255 192 33 255
+{pop}d2read
+end");
+        writeln!(s, "case layer-wide-curve-content-flatten-overflow-{stage}
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m 3 -8e37 3 8e37 c 5 2 7 4 6 5 4 2 z m 1 1 6 1 6 6 1 6 z
+d2layer 1 1 7 7 1 0
+d2fill 0 0 8 8 255 192 33 255
+{pop}d2read
+end");
+        for (axis, xx, yy) in [("horizontal", "1e38", "1"), ("vertical", "1", "1e38")] {
+            writeln!(s, "case layer-wide-curve-transform-overflow-{axis}-{stage}
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 0 3.5 1e19 1.25
+d2xform {xx} 0 0 {yy} 0 0
+d2layer -2 1 7 7 1 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+{pop}d2read
+end");
+        }
+    }
     for (position, bound) in [("below", "0x5a7fffff"), ("on", "0x5a800000"), ("above", "0x5a800001")] {
         writeln!(s, "case layer-wide-curve-bounded-cap-{position}
 d2target 8 8

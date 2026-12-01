@@ -4344,10 +4344,10 @@ enum GuardAxis {
 
 /// Both cuts on an edge use its endpoints at the start of the strip.
 fn clip_guard_axis(points: &[P], last: f32, axis: GuardAxis) -> Option<Vec<P>> {
-    clip_guard_axis_range(points, -last, last, axis)
+    clip_axis_range(points, -last, last, axis, true)
 }
 
-fn clip_guard_axis_range(points: &[P], low: f32, high: f32, axis: GuardAxis) -> Option<Vec<P>> {
+fn clip_axis_range(points: &[P], low: f32, high: f32, axis: GuardAxis, finite_only: bool) -> Option<Vec<P>> {
     let axes = |(x, y)| if matches!(axis, GuardAxis::X) { (x, y) } else { (y, x) };
     let mut clipped = Vec::new();
     for (start, end) in points.iter().zip(points.iter().cycle().skip(1)) {
@@ -4357,14 +4357,14 @@ fn clip_guard_axis_range(points: &[P], low: f32, high: f32, axis: GuardAxis) -> 
         for bound in cuts {
             if a.min(b) < bound && bound < a.max(b) {
                 let delta = a - b;
-                if !delta.is_finite() {
+                if finite_only && !delta.is_finite() {
                     return None;
                 }
                 let mut other = (u * (bound - b) - v * (bound - a)) / delta;
                 if !other.is_finite() && matches!(axis, GuardAxis::YWithProductRetry) {
                     other = u * ((bound - b) / delta) - v * ((bound - a) / delta);
                 }
-                if !other.is_finite() {
+                if finite_only && !other.is_finite() {
                     return None;
                 }
                 clipped.push(axes((bound, other)));
@@ -4399,15 +4399,22 @@ fn cut_wide_layer_curves(figs: &[Fig], [l, t, r, b]: [f32; 4], world: &M) -> Opt
         });
         let points: Vec<_> = fig_points(&flat).collect();
         if points.iter().any(|(x, y)| !x.is_finite() || !y.is_finite()) {
-            return None;
+            return fig_points(fig).all(|(x, y)| x.is_finite() && y.is_finite()).then(Vec::new);
         }
-        let mut cut_xy = if x_first {
-            let cut_x = clip_guard_axis_range(&points, l, r, GuardAxis::X)?;
-            clip_guard_axis_range(&cut_x, t, b, GuardAxis::Y)?
+        let (first, second) = if x_first {
+            ((l, r, GuardAxis::X), (t, b, GuardAxis::Y))
         } else {
-            let cut_y = clip_guard_axis_range(&points, t, b, GuardAxis::Y)?;
-            clip_guard_axis_range(&cut_y, l, r, GuardAxis::X)?
+            ((t, b, GuardAxis::Y), (l, r, GuardAxis::X))
         };
+        // The second strip can remove an infinite crossing from the first.
+        let cut = clip_axis_range(&points, first.0, first.1, first.2, false)?;
+        if cut.iter().any(|(x, y)| x.is_nan() || y.is_nan()) {
+            return Some(Vec::new());
+        }
+        let mut cut_xy = clip_axis_range(&cut, second.0, second.1, second.2, false)?;
+        if cut_xy.iter().any(|(x, y)| !x.is_finite() || !y.is_finite()) {
+            return Some(Vec::new());
+        }
         if cut_xy.len() < 2 {
             continue;
         }
