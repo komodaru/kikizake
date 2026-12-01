@@ -95,22 +95,12 @@ fn models_match_windows() {
             if modeled.done != (status == 0) {
                 bad.push(format!("{s}-{arch}: the model's end (done or not) is not Windows' exit {status}"));
             }
-            // These suites have deterministic, fully modeled output on both architectures.
+            // These suites have deterministic, fully modeled output on their recorded architectures.
             // A wildcard, missing result or newly unmodeled case must fail this comparison.
-            if matches!(*s, "ntstr" | "ntcase" | "glstipple" | "d2dhugecurve" | "d2dgradientmap" | "d2droundturn" | "d2doutlinehollow" | "d2dwidenworld" | "d2dwidenstyle" | "d2dwidendash" | "d2dwidendashcurve" | "d3d7rowspill" | "d3d7rampclip")
+            if matches!(*s, "ntstr" | "ntcase" | "glstipple" | "d2dhugecurve" | "d2dgradientmap" | "d2droundturn" | "d2doutlinehollow" | "d2dwidenworld" | "d2dwidenstyle" | "d2dwidendash" | "d2dwidendashcurve" | "d3d7rowspill" | "d3d7rampclip" | "d3d7shade")
                 && (status != 0 || !want.lines().eq(g.lines()))
             {
                 bad.push(format!("{s}-{arch}: expected a successful recording and exact output for every operation"));
-            }
-            if *s == "d3d7shade" {
-                for (prefix, count) in [("gouraud-effects-", 20), ("interpolated-alpha-", 28), ("interpolated-edge-alpha-", 36)] {
-                    let matches = |name: &str| name.starts_with(prefix);
-                    let expected = recorded.cases.iter().filter(|(name, _)| matches(name));
-                    let actual = modeled.cases.iter().filter(|(name, _)| matches(name));
-                    if expected.clone().count() != count || !actual.eq(expected) {
-                        bad.push(format!("{s}-{arch}: expected exact output for all {count} {prefix} cases"));
-                    }
-                }
             }
             if *s == "d2dgradientmap" {
                 let pixels = |name: &str, size: usize| {
