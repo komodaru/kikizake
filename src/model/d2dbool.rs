@@ -557,12 +557,12 @@ enum HollowProjection {
 }
 
 /// Restore consecutive pieces of the same input cubic as one segment until
-/// the hollow contour turns back across the sweep or leaves that cubic.
+/// the hollow contour reverses parameter direction or leaves that cubic.
 fn hollow_path_run(first: HollowEnd, edges: &[HollowEdge], joins: &[[Option<HollowEnd>; 2]],
                    curves: &[[[f64; 2]; 4]], out: impl Fn((f64, f64)) -> (f32, f32)) -> Res<((f32, f32), Vec<Seg>)> {
     let mut at = first;
     let mut segs = Vec::new();
-    let mut pending: Option<(Part, bool, (f32, f32), bool)> = None;
+    let mut pending: Option<(Part, bool, (f32, f32))> = None;
     let cubic = |part: Part, reverse, end| -> Res<Seg> {
         let curve = curves.get(part.curve).ok_or_else(bad)?;
         Ok(outline_cubic(*curve, part, reverse, end, &out))
@@ -574,18 +574,18 @@ fn hollow_path_run(first: HollowEnd, edges: &[HollowEdge], joins: &[[Option<Holl
         let part = edge.part.map(|(part, forward)| (part, at.tail == forward));
         let previous = pending.take();
         let joined = match (previous, part) {
-            (Some((a, reverse, _, direction)), Some((b, next_reverse))) if direction == at.tail && reverse == next_reverse =>
+            (Some((a, reverse, _)), Some((b, next_reverse))) if reverse == next_reverse =>
                 a.then(b, reverse).map(|joined| (joined, reverse)),
             _ => None,
         };
         if let Some((part, reverse)) = joined {
-            pending = Some((part, reverse, point, at.tail));
+            pending = Some((part, reverse, point));
         } else {
-            if let Some((part, reverse, end, _)) = previous {
+            if let Some((part, reverse, end)) = previous {
                 segs.push(cubic(part, reverse, end)?);
             }
             if let Some((part, reverse)) = part {
-                pending = Some((part, reverse, point, at.tail));
+                pending = Some((part, reverse, point));
             } else {
                 segs.push(Seg::L(point));
             }
@@ -596,7 +596,7 @@ fn hollow_path_run(first: HollowEnd, edges: &[HollowEdge], joins: &[[Option<Holl
         }
         at = next;
     };
-    if let Some((part, reverse, end, _)) = pending {
+    if let Some((part, reverse, end)) = pending {
         segs.push(cubic(part, reverse, end)?);
     }
     Ok((last, segs))

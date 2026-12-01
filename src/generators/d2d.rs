@@ -4839,7 +4839,7 @@ end");
 }
 
 pub fn d2doutlinehollow() -> String {
-    let mut s = String::from("# kikizake suite d2doutlinehollow: collapsed linear runs in the geometry sink.
+    let mut s = String::from("# kikizake suite d2doutlinehollow: hollow runs in the geometry sink.
 ");
     const LIMIT: i64 = 1 << 50;
     const EXTENTS: (i64, i64, i64, i64) = (-LIMIT, LIMIT / 2, LIMIT / 4, -LIMIT / 2);
@@ -5126,6 +5126,63 @@ d2combine 0 1 xor
 d2combine 0 1 intersect
 d2combine 0 1 exclude
 end");
+        }
+    }
+    // The second path uses exact subdivisions of the first path's cubic.
+    for (name, first, second, reversed, start, end) in [
+        ("arch-half",
+            "0 0 c 0 -8 12 -8 12 0 12 12 0 12 z",
+            "0 0 c 0 -4 3 -6 6 -6 c 9 -6 12 -4 12 0",
+            "12 0 c 12 -4 9 -6 6 -6 c 3 -6 0 -4 0 0",
+            "0", "12"),
+        ("arch-quarter",
+            "0 0 c 0 -8 12 -8 12 0 12 12 0 12 z",
+            "0 0 c 0 -2 0.75 -3.5 1.875 -4.5 c 3 -5.5 4.5 -6 6 -6 c 7.5 -6 9 -5.5 10.125 -4.5 c 11.25 -3.5 12 -2 12 0",
+            "12 0 c 12 -2 11.25 -3.5 10.125 -4.5 c 9 -5.5 7.5 -6 6 -6 c 4.5 -6 3 -5.5 1.875 -4.5 c 0.75 -3.5 0 -2 0 0",
+            "0", "12"),
+        ("arch-middle",
+            "0 0 c 0 -8 12 -8 12 0 12 12 0 12 z",
+            "1.875 -4.5 c 3 -5.5 4.5 -6 6 -6 c 7.5 -6 9 -5.5 10.125 -4.5",
+            "10.125 -4.5 c 9 -5.5 7.5 -6 6 -6 c 4.5 -6 3 -5.5 1.875 -4.5",
+            "1.875", "10.125"),
+        ("tilted-last-half",
+            "0 0 c 2 -6 10 -2 12 4 12 12 0 12 z",
+            "6 -2.5 c 8.5 -1.5 11 1 12 4",
+            "12 4 c 11 1 8.5 -1.5 6 -2.5",
+            "6", "12"),
+        ("flat-head-quarter",
+            "-3 1 c 1 1 6 -6 13 -4 13 12 -3 12 z",
+            "-3 1 c -2 1 -0.9375 0.5625 0.203125 -0.0625 c 1.34375 -0.6875 2.5625 -1.5 3.875 -2.25 c 5.1875 -3 6.59375 -3.6875 8.109375 -4.0625 c 9.625 -4.4375 11.25 -4.5 13 -4",
+            "13 -4 c 11.25 -4.5 9.625 -4.4375 8.109375 -4.0625 c 6.59375 -3.6875 5.1875 -3 3.875 -2.25 c 2.5625 -1.5 1.34375 -0.6875 0.203125 -0.0625 c -0.9375 0.5625 -2 1 -3 1",
+            "-3", "13"),
+        ("turn-half",
+            "0 0 c -2 -11 13 -8 11 1 11 12 0 12 z",
+            "0 0 c -1 -5.5 2.25 -7.5 5.5 -7 c 8.75 -6.5 12 -3.5 11 1",
+            "11 1 c 12 -3.5 8.75 -6.5 5.5 -7 c 2.25 -7.5 -1 -5.5 0 0",
+            "0", "11"),
+        ("inflect-quarter",
+            "0 0 c 1 -8 11 8 12 0 12 12 0 12 z",
+            "0 0 c 0.25 -2 1.0625 -2.5 2.15625 -2.25 c 3.25 -2 4.625 -1 6 0 c 7.375 1 8.75 2 9.84375 2.25 c 10.9375 2.5 11.75 2 12 0",
+            "12 0 c 11.75 2 10.9375 2.5 9.84375 2.25 c 8.75 2 7.375 1 6 0 c 4.625 -1 3.25 -2 2.15625 -2.25 c 1.0625 -2.5 0.25 -2 0 0",
+            "0", "12"),
+        ("inflect-middle",
+            "0 0 c 1 -8 11 8 12 0 12 12 0 12 z",
+            "2.15625 -2.25 c 3.25 -2 4.625 -1 6 0 c 7.375 1 8.75 2 9.84375 2.25",
+            "9.84375 2.25 c 8.75 2 7.375 1 6 0 c 4.625 -1 3.25 -2 2.15625 -2.25",
+            "2.15625", "9.84375"),
+    ] {
+        for (direction, curve, from, to) in [("forward", second, start, end), ("reverse", reversed, end, start)] {
+            for (side, y) in [("touching", -14), ("overlapping", 12)] {
+                for tol in ["0.03125", "0.5"] {
+                    writeln!(s, "case shared-cubic-{name}-{side}-{direction}-{tol}
+d2path 0 alt m {first}
+d2path 1 alt m {curve} {to} {y} {from} {y} z");
+                    for op in ["intersect", "union", "xor", "exclude"] {
+                        writeln!(s, "d2combine 0 1 {op} {tol}\nd2combine 1 0 {op} {tol}");
+                    }
+                    writeln!(s, "end");
+                }
+            }
         }
     }
     s
