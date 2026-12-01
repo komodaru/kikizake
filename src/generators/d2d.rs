@@ -5539,9 +5539,22 @@ d2combine 1 1 intersect {tolerance}
 end");
         }
     }
-    writeln!(s, "
-# A retraced cubic whose two sweep chains start at the same vertex.");
-    for (name, begin, [p0, p1, p2, p3], transform, tolerance) in [
+    let mut add_retraced_outlines = |kind, endpoint, cases: &[(_, _, [&str; 4], _, _)]| {
+        writeln!(s, "
+# A retraced cubic whose two sweep chains {endpoint} at the same vertex.");
+        for &(name, begin, [p0, p1, p2, p3], transform, tolerance) in cases {
+            writeln!(s, "case retraced-outline-{kind}-{name}
+d2path 0 {begin} {p0} c {p1} {p2} {p3} c {p2} {p1} {p0} z");
+            if let Some(transform) = transform {
+                writeln!(s, "d2xf 1 0 {transform}
+d2outline 1 {tolerance}");
+            } else {
+                writeln!(s, "d2outline 0 {tolerance}");
+            }
+            writeln!(s, "end");
+        }
+    };
+    add_retraced_outlines("peak", "start", &[
         ("uneven-arms-fine", "alt m", ["0 -8", "12 20", "7 20", "10 -2"],
             None, "0.125"),
         ("uneven-arms-coarse", "alt m", ["0 -8", "12 20", "7 20", "10 -2"],
@@ -5580,17 +5593,49 @@ end");
             None, "0.0625"),
         ("swap-axes", "wind m", ["-2.25 2.75", "557.75 354.75", "-482.25 450.75", "13.75 -93.25"],
             None, "48"),
-    ] {
-        writeln!(s, "case retraced-outline-peak-{name}
-d2path 0 {begin} {p0} c {p1} {p2} {p3} c {p2} {p1} {p0} z");
-        if let Some(transform) = transform {
-            writeln!(s, "d2xf 1 0 {transform}
-d2outline 1 {tolerance}");
-        } else {
-            writeln!(s, "d2outline 0 {tolerance}");
-        }
-        writeln!(s, "end");
-    }
+    ]);
+    add_retraced_outlines("tail", "end", &[
+        ("even-earlier-head", "wind m", ["0 6", "0 -9", "-4 -10", "6 -0"],
+            None, "4"),
+        ("even-later-head", "alt m", ["4 -2", "4 -14", "2 -10", "8 6"],
+            None, "4"),
+        ("odd-earlier-head", "alt h", ["-4 8", "-4 -10", "-5 -17", "7 -4"],
+            None, "4"),
+        ("odd-later-head", "wind m", ["-5 -0", "-5 -10", "1 -16", "10 4"],
+            None, "4"),
+        ("even-many-spans", "alt m", ["0 8", "12 -20", "7 -20", "10 2"],
+            None, "0.125"),
+        ("odd-uneven-spans", "wind m", ["10 8", "-3 -10", "-15 -12", "-10 -0"],
+            None, "1"),
+        ("rounding-even-earlier-head", "alt m", ["-7.46875 8.0", "4.53125 -20.0", "-0.46875 -20.0", "2.53125 2.0"],
+            None, "4.0"),
+        ("rounding-even-later-head", "alt m", ["6.0 15.8125", "8.0 -9.1875", "11.0 -2.1875", "-5.0 10.8125"],
+            None, "4.0"),
+        ("rounding-joined-earlier-head-x", "alt m", ["7.875 -1.0", "7.875 -11.0", "-4.125 -14.0", "-4.125 2.0"],
+            None, "1.0"),
+        ("rounding-joined-earlier-head-y", "alt m", ["5.0 8.875", "5.0 -1.125", "-7.0 -4.125", "-7.0 11.875"],
+            None, "1.0"),
+        ("rounding-joined-later-head-x", "wind m", ["19.5625 8.0", "6.5625 -10.0", "-5.4375 -12.0", "-0.4375 0.0"],
+            None, "1.0"),
+        ("rounding-joined-later-head-y", "wind m", ["10.0 16.78125", "-3.0 -1.21875", "-15.0 -3.21875", "-10.0 8.78125"],
+            None, "1.0"),
+        ("rounding-joined-uneven", "alt m", ["-4.4375 -2.0", "-4.4375 -11.0", "9.5625 -25.0", "-13.4375 1.0"],
+            None, "1.0"),
+        ("rounding-joined-reversed", "alt m", ["14.25 3.0", "-11.75 -28.0", "6.25 -9.0", "8.25 2.0"],
+            None, "1.0"),
+        ("transform-translate", "alt m", ["8 0", "-7 -32", "5 -54", "-7 8"],
+            Some("1 0 0 1 3.5 -4.25"), "7"),
+        ("transform-reflect", "alt m", ["-6 14", "-6 -24", "-24 -36", "9 9"],
+            Some("-1 0 0 1 -9 0.125"), "7"),
+        ("transform-shear", "alt m", ["-5 14", "-5 -59", "5 -56", "5 -4"],
+            Some("1 0.375 0.625 1 2 7"), "6.125"),
+        ("transform-large", "wind m", ["15 9", "8 -33", "24 -47", "-4 0"],
+            Some("17592186044416 0 0 17592186044416 -128 512"), "123145302310912"),
+        ("transform-shallow-y", "alt h", ["9 6", "-4 -59", "-6 -50", "-6 -1"],
+            Some("1 0 0 9.5367431640625e-07 0 0"), "0.4375"),
+        ("transform-shallow-x", "alt h", ["7 -3", "7 -29", "9 -62", "-12 12"],
+            Some("3.814697265625e-06 0 0 1 -0.0625 4"), "7"),
+    ]);
     s
 }
 

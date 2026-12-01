@@ -550,9 +550,9 @@ fn centered_ellipse_run(first: HollowEnd, edges: &[HollowEdge], joins: &[[Option
     Ok(segs)
 }
 
-/// A single fold at the first sweep vertex has two outward chains. Each
-/// chain starts with the source running with the sweep and alternates sources
-/// at each subsequent span. Reject chains that split, end together, or meet.
+/// Starting at a shared vertex, check that two chains continue independently
+/// in the supplied order. Both start with the forward source and alternate at
+/// each span. Reject chains that split, end together, or meet.
 fn retraced_branch_sources(mut edges: impl Iterator<Item = [Q; 2]>) -> Option<Vec<bool>> {
     let [fork, left] = edges.next()?;
     let [other_fork, right] = edges.next()?;
@@ -2080,6 +2080,7 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
             if !folded_retrace {
                 return None;
             }
+            // Reversing the sweep orders the spans by their tails instead.
             let mut backward: Vec<_> = hollow_edges.iter()
                 .map(|edge| [edge.vertices[1], edge.vertices[0]]).collect();
             backward.sort_unstable_by(|a, b| sweep(b[0], a[0]));
