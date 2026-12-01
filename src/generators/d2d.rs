@@ -4047,6 +4047,19 @@ end");
 d2bounds 0 {matrix}
 end");
     }
+    for (name, rect, matrix) in [
+        ("right", "5.9 -5.725 7.1 2.225 0.6 3.975", "1e38 0 0 1 0 0"),
+        ("left", "-7.1 -5.725 -5.9 2.225 0.6 3.975", "1e38 0 0 1 0 0"),
+        ("swap-reflect", "5.9 -5.725 7.1 2.225 0.6 3.975", "0 -1e38 1e38 0 0 0"),
+        ("zero-radius", "5.9 -5.725 7.1 2.225 0 0", "1e38 0 0 0 0 0"),
+        ("infinite-scale", "0.125 -1.25 3.125 1.25 1.5 1.25", "0x7f800000 0 0 1 0 0"),
+        ("opposite-infinities", "-7.1 -7.1 7.1 7.1 7 7", "1e38 0 0 1e38 0 0"),
+    ] {
+        writeln!(s, "case bounds-curve-uniform-infinity-{name}
+d2rrect 0 {rect}
+d2bounds 0 {matrix}
+end");
+    }
     for (position, bound) in [("below", "0x5a7fffff"), ("on", "0x5a800000"), ("above", "0x5a800001")] {
         writeln!(s, "case layer-wide-curve-bounded-cap-{position}
 d2target 8 8
