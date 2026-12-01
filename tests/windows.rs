@@ -103,11 +103,13 @@ fn models_match_windows() {
                 bad.push(format!("{s}-{arch}: expected a successful recording and exact output for every operation"));
             }
             if *s == "d3d7shade" {
-                let effects = |name: &str| name.starts_with("gouraud-effects-");
-                let expected = recorded.cases.iter().filter(|(name, _)| effects(name));
-                let actual = modeled.cases.iter().filter(|(name, _)| effects(name));
-                if expected.clone().count() != 20 || !actual.eq(expected) {
-                    bad.push(format!("{s}-{arch}: expected exact output for all 20 HAL triangle effect cases"));
+                for (prefix, count) in [("gouraud-effects-", 20), ("interpolated-alpha-", 28)] {
+                    let matches = |name: &str| name.starts_with(prefix);
+                    let expected = recorded.cases.iter().filter(|(name, _)| matches(name));
+                    let actual = modeled.cases.iter().filter(|(name, _)| matches(name));
+                    if expected.clone().count() != count || !actual.eq(expected) {
+                        bad.push(format!("{s}-{arch}: expected exact output for all {count} {prefix} cases"));
+                    }
                 }
             }
             if *s == "d2dgradientmap" {

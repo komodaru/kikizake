@@ -277,7 +277,7 @@ impl Cmp {
         }
     }
     /// whether `new` passes against `old`
-    pub fn passes(self, new: u32, old: u32) -> bool {
+    pub fn passes<T: PartialOrd>(self, new: T, old: T) -> bool {
         match self {
             Cmp::Never => false,
             Cmp::Less => new < old,
@@ -1388,7 +1388,7 @@ fn point_writes(family: Family, ver: Ver, st: &States, tri: &Tri, w: i64, h: i64
                 let sp = bgra(*tri.spec.get(i).ok_or(Fail::Bad)?);
                 let u = |b: u8| f32::from(b) / 255.0;
                 let ([b, g, r, _], [sb, sg, sr, sa]) = (c.map(u), sp.map(u));
-                Col::Unit(hal_mix(st, [r, g, b], [sr, sg, sb], sa))
+                Col::Unit { rgb: hal_mix(st, [r, g, b], [sr, sg, sb], sa), alpha: None }
             }
         };
         out.push(Write { k, x: px, y: py, c: col, offset: 0 });
@@ -1474,7 +1474,10 @@ fn edge_writes(family: Family, ver: Ver, st: &States, tri: &Tri, w: i64, h: i64)
 fn hal_triangle_writes(family: Family, st: &States, tri: &Tri, w: i64, h: i64) -> Res<Vec<Write>> {
     use crate::model::warp::{Plane, TriCut, cut_tri, fixed_point};
 
-    if !st.specular && st.fog.is_none() {
+    let [d0, d1, d2] = tri.c;
+    let interpolate_alpha = !st.flat && (st.blend.is_some() || st.alphatest.is_some())
+        && (d0 >> 24 != d1 >> 24 || d0 >> 24 != d2 >> 24);
+    if !interpolate_alpha && !st.specular && st.fog.is_none() {
         let cover = match cut_tri(tri.v, [[]; 3], w, h)? {
             TriCut::Whole => coverage(family, tri.v, w, h)?,
             TriCut::Gone => {
@@ -1491,27 +1494,27 @@ fn hal_triangle_writes(family: Family, st: &States, tri: &Tri, w: i64, h: i64) -
     }
 
     let unit = |v, shift| f32::from(u8::try_from((v >> shift) & 255_u32).unwrap_or_default()) / 255.0;
-    let [d0, d1, d2] = tri.c;
     let [s0, s1, s2] = tri.spec;
     let [d1, d2] = if st.flat { [d0; 2] } else { [d1, d2] };
     let attrs = [(d0, s0), (d1, s1), (d2, s2)].map(|(d, s)| {
-        [unit(d, 16), unit(d, 8), unit(d, 0), unit(s, 16), unit(s, 8), unit(s, 0), unit(s, 24)]
+        [unit(d, 16), unit(d, 8), unit(d, 0), unit(s, 16), unit(s, 8), unit(s, 0), unit(s, 24), unit(d, 24)]
     });
     let mut out = Vec::new();
-    let mut shade = |cover: &[bool], vertices, values: [[f32; 7]; 3]| -> Res<()> {
-        let mut planes = [None; 7];
+    let mut shade = |cover: &[bool], vertices, values: [[f32; 8]; 3]| -> Res<()> {
+        let mut planes = [None; 8];
         for (i, plane) in planes.iter_mut().enumerate() {
             let [a, b, c] = values.each_ref().map(|v| v.get(i).copied());
             let (Some(a), Some(b), Some(c)) = (a, b, c) else { return Err(Fail::Bad) };
             *plane = Plane::from_fixed(vertices, [a, b, c])?;
         }
-        let [Some(r), Some(g), Some(b), Some(sr), Some(sg), Some(sb), Some(fog)] = planes else { return Ok(()) };
+        let [Some(r), Some(g), Some(b), Some(sr), Some(sg), Some(sb), Some(fog), Some(alpha)] = planes else { return Ok(()) };
         hit(if st.flat { clause::D3D7_FLAT } else { clause::D3D7_GOURAUD });
         for mut write in cover_writes(cover, w) {
             let (x, y) = (write.x, write.y);
             let diffuse = [r.at(x, y)?, g.at(x, y)?, b.at(x, y)?];
             let specular = [sr.at(x, y)?, sg.at(x, y)?, sb.at(x, y)?];
-            write.c = Col::Unit(hal_mix(st, diffuse, specular, fog.at(x, y)?));
+            let alpha = if interpolate_alpha { Some(alpha.at(x, y)?.clamp(0.0, 1.0)) } else { None };
+            write.c = Col::Unit { rgb: hal_mix(st, diffuse, specular, fog.at(x, y)?), alpha };
             out.push(write);
         }
         Ok(())
@@ -1582,7 +1585,7 @@ fn line_writes(family: Family, st: &States, ends: [((i64, i64), [u8; 4], [u8; 4]
             for (k, _) in cover.iter().enumerate().filter(|&(_, &c)| c) {
                 let (x, y) = (i64::try_from(k % wu).ok().ok_or(Fail::Bad)?, i64::try_from(k / wu).ok().ok_or(Fail::Bad)?);
                 let mix = hal_mix(st, [r.at(x, y)?, g.at(x, y)?, b.at(x, y)?], [sr.at(x, y)?, sg.at(x, y)?, sbl.at(x, y)?], sf.at(x, y)?);
-                out.push(Write { k, x, y, c: Col::Unit(mix), offset: 0 });
+                out.push(Write { k, x, y, c: Col::Unit { rgb: mix, alpha: None }, offset: 0 });
             }
         }
     }
@@ -1947,7 +1950,7 @@ enum Col {
     /// the software rasterizer's span words R, G, B in 8.8
     Words([Fix88; 3]),
     /// the HAL's own float R, G, B (crate::model::warp)
-    Unit([f32; 3]),
+    Unit { rgb: [f32; 3], alpha: Option<f32> },
 }
 
 /// a solid triangle of the RGB or MMX rasterizer (crate::model::d3dim: the setup, edge
@@ -2021,8 +2024,8 @@ fn paint(dev: &mut Device, st: &States, tri: &Tri, writes: &[Write]) -> Res<()> 
         Family::Ramp => 0,
         Family::Soft { .. } | Family::Hw { .. } => tri.c[0] >> 24,
     };
-    // Colors without specular or fog use the diffuse planes directly. With
-    // either effect, hal_triangle_writes supplies the mixed float color.
+    // Colors without specular or fog can use the diffuse planes directly.
+    // Triangles with interpolated alpha or either effect supply float attributes.
     let warp = match family {
         Family::Hw { .. } if !st.flat && !st.specular && st.fog.is_none() => {
             let [r, g, b] = [16u32, 8, 0].map(|sh| crate::model::warp::Plane::new(tri.v, tri.c.map(|c| u8::try_from(c >> sh & 255).unwrap_or(0))));
@@ -2034,11 +2037,19 @@ fn paint(dev: &mut Device, st: &States, tri: &Tri, writes: &[Write]) -> Res<()> 
         {
             let (k, px, py) = (wr.k, wr.x, wr.y);
             let pixel = rt.px.get_mut(k).ok_or(Fail::Bad)?;
-            // MEASURED (d3d7shade alphatest-*: each function and reference against 8 alphas,
-            // every device): the documented compare of the vertex alpha (ramp: 0) with ALPHAREF
+            let interpolated_alpha = match wr.c {
+                Col::Unit { alpha, .. } => alpha,
+                Col::Tri | Col::Words(_) => None,
+            };
+            // HAL Gouraud triangles compare the interpolated alpha against the
+            // normalized reference. The other draws compare the byte values.
             if let Some((f, aref)) = st.alphatest {
                 hit(clause::D3D7_ALPHATEST);
-                if !f.passes(a, aref) {
+                let passed = match interpolated_alpha {
+                    Some(alpha) => f.passes(alpha, f32::from(u8::try_from(aref).map_err(|_| Fail::Bad)?) / 255.0),
+                    None => f.passes(a, aref),
+                };
+                if !passed {
                     continue;
                 }
             }
@@ -2085,7 +2096,7 @@ fn paint(dev: &mut Device, st: &States, tri: &Tri, writes: &[Write]) -> Res<()> 
                     hit(clause::D3D7_RAMP);
                     match wr.c {
                         Col::Words(c) => c.map(Shade::Fix),
-                        Col::Unit(_) => return Err(Fail::Bad),
+                        Col::Unit { .. } => return Err(Fail::Bad),
                         Col::Tri => match st.fog {
                             None => [0x80, 0, 0x80],
                             Some(fc) => [16u32, 8, 0].map(|sh| ((fc >> sh & 255) * 255) >> 8),
@@ -2098,7 +2109,7 @@ fn paint(dev: &mut Device, st: &States, tri: &Tri, writes: &[Write]) -> Res<()> 
                     for ((i, sh), wp) in [16u32, 8, 0].into_iter().enumerate().zip(warp) {
                         let sc = match (wr.c, wp) {
                             (Col::Words(c), _) => Shade::Fix(c[i]),
-                            (Col::Unit(u), _) => Shade::Int(crate::model::warp::unorm(u.get(i).copied().ok_or(Fail::Bad)?, 8)?),
+                            (Col::Unit { rgb: u, .. }, _) => Shade::Int(crate::model::warp::unorm(u.get(i).copied().ok_or(Fail::Bad)?, 8)?),
                             (Col::Tri, Some(pl)) => {
                                 hit(clause::D3D7_GOURAUD);
                                 Shade::Int(crate::model::warp::unorm(pl.at(px, py)?, 8)?)
@@ -2207,11 +2218,12 @@ fn paint(dev: &mut Device, st: &States, tri: &Tri, writes: &[Write]) -> Res<()> 
                     let max = f64::from((1u32 << bits[i]) - 1);
                     let dq = stored >> fmt.shifts()[i] & ((1 << bits[i]) - 1);
                     let s = match (wr.c, warp.get(i).copied().flatten()) {
-                        (Col::Unit(u), _) => f64::from(u.get(i).copied().unwrap_or(0.0).clamp(0.0, 1.0)),
+                        (Col::Unit { rgb: u, .. }, _) => f64::from(u.get(i).copied().unwrap_or(0.0).clamp(0.0, 1.0)),
                         (Col::Tri, Some(pl)) => pl.at(px, py).map(|v| f64::from(v.clamp(0.0, 1.0))).unwrap_or(0.0),
                         (Col::Tri | Col::Words(_), None) | (Col::Words(_), Some(_)) => f64::from(src[i]) / 255.0,
                     };
-                    let (d, al) = (f64::from(dq) / max, f64::from(a) / 255.0);
+                    let d = f64::from(dq) / max;
+                    let al = interpolated_alpha.map_or(f64::from(a) / 255.0, f64::from);
                     let (fs, fd) = factors_hw(f, s, d, al);
                     (max * (s * fs + d * fd).clamp(0.0, 1.0) + 0.5).floor() as u32
                 }),
@@ -2221,7 +2233,7 @@ fn paint(dev: &mut Device, st: &States, tri: &Tri, writes: &[Write]) -> Res<()> 
                     let mut q = [0u32; 3];
                     for (i, (((qi, wp), &b), &s)) in q.iter_mut().zip(warp).zip(&bits).zip(&src).enumerate() {
                         *qi = match (wr.c, wp) {
-                            (Col::Unit(u), _) => crate::model::warp::unorm(u.get(i).copied().ok_or(Fail::Bad)?, b)?,
+                            (Col::Unit { rgb: u, .. }, _) => crate::model::warp::unorm(u.get(i).copied().ok_or(Fail::Bad)?, b)?,
                             (Col::Tri, Some(pl)) => crate::model::warp::unorm(pl.at(px, py)?, b)?,
                             (Col::Tri | Col::Words(_), None) | (Col::Words(_), Some(_)) => round_to(s, b),
                         };

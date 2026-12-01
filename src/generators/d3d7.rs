@@ -558,6 +558,48 @@ d3drs set 34 {fog_color}
 d3ddump
 end");
     }
+    for device in ["hal", "tnl"] {
+        for (shade, shape, effect, mode) in [
+            ("gouraud", "inside", "diffuse", "blend"),
+            ("gouraud", "inside", "diffuse", "less"),
+            ("gouraud", "inside", "diffuse", "equal"),
+            ("gouraud", "inside", "diffuse", "greater"),
+            ("gouraud", "side", "diffuse", "blend"),
+            ("gouraud", "side", "diffuse", "equal"),
+            ("gouraud", "inside", "fog", "blend"),
+            ("gouraud", "inside", "fog", "greater"),
+            ("gouraud", "corner", "fog", "blend"),
+            ("gouraud", "corner", "fog", "less"),
+            ("gouraud", "corner", "fog", "equal"),
+            ("gouraud", "corner", "diffuse", "greater"),
+            ("flat", "corner", "fog", "blend"),
+            ("flat", "inside", "diffuse", "less"),
+        ] {
+            let (format, vertices) = match shape {
+                "side" => (if mode == "blend" { "565" } else { "32" }, "-24 16 128 44 -24 164"),
+                "corner" => ("32", "-20 -18 220 104 73 215"),
+                _ => ("32", "16 16 160 16 16 160"),
+            };
+            let state = match mode {
+                "blend" => "d3drs set 19 5\nd3drs set 20 6\nd3drs set 27 1",
+                "less" => "d3drs set 15 1\nd3drs set 24 128\nd3drs set 25 2",
+                "equal" => "d3drs set 15 1\nd3drs set 24 128\nd3drs set 25 3",
+                _ => "d3drs set 15 1\nd3drs set 24 128\nd3drs set 25 5",
+            };
+            let fog = if effect == "fog" { "d3drs set 28 1\nd3drs set 34 0xff527416\n" } else { "" };
+            let shade_state = if shade == "flat" { 1 } else { 2 };
+            writeln!(s, "case interpolated-alpha-{device}-{shade}-{shape}-{effect}-{mode}
+d3d 7
+d3ddev {device} {format} 12 12
+d3drs set 22 1
+d3drs set 9 {shade_state}
+{state}
+{fog}d3dclear 0xff260e4d
+d3dtri 0x007d9fe1/0xff896ac1/0x807fa0dc {vertices} spec 0xff000000/0x80000000/0x00000000
+d3ddump
+end");
+        }
+    }
     s
 }
 
