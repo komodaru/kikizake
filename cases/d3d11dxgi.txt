@@ -7592,6 +7592,42 @@ case modes-91-0
 device11
 modes 91 0
 end
+case modes-29-0
+device11
+modes 29 0
+end
+case modes-88-0
+device11
+modes 88 0
+end
+case modes-85-0
+device11
+modes 85 0
+end
+case modes-86-0
+device11
+modes 86 0
+end
+case modes-11-0
+device11
+modes 11 0
+end
+case modes-25-0
+device11
+modes 25 0
+end
+case modes-89-0
+device11
+modes 89 0
+end
+case modes-87-4
+device11
+modes 87 4
+end
+case modes-87-3
+device11
+modes 87 3
+end
 case closest-0
 device11
 closest 1024 768 60 1 87 0 0
@@ -7741,4 +7777,154 @@ case closest-29
 device11
 closest 1024 768 0 0 2 0 0
 closest 1024 768 0 0 2 0 0 dev
+end
+case closest-30
+device11
+closest 1024 768 0 0 91 0 0
+closest 1024 768 0 0 91 0 0 dev
+end
+case closest-31
+device11
+closest 1024 768 0 0 88 0 0
+closest 1024 768 0 0 88 0 0 dev
+end
+case closest-32
+device11
+closest 1024 768 0 0 85 0 0
+closest 1024 768 0 0 85 0 0 dev
+end
+case closest-33
+device11
+closest 1024 768 0 0 11 0 0
+closest 1024 768 0 0 11 0 0 dev
+end
+case closest-34
+device11
+closest 1024 768 0 0 26 0 0
+closest 1024 768 0 0 26 0 0 dev
+end
+case closest-35
+device11
+closest 1024 768 0 0 90 0 0
+closest 1024 768 0 0 90 0 0 dev
+end
+case closest-36
+device11
+closest 1024 768 0 0 27 0 0
+closest 1024 768 0 0 27 0 0 dev
+end
+case closest-37
+device11
+closest 1024 768 0 0 23 0 0
+closest 1024 768 0 0 23 0 0 dev
+end
+case closest-38
+device11
+closest 1024 768 0 0 89 0 0
+closest 1024 768 0 0 89 0 0 dev
+end
+case closest-39
+device11
+closest 1024 768 0 0 0xffff 0 0
+closest 1024 768 0 0 0xffff 0 0 dev
+end
+case closest-40
+device11
+closest 1216 792 0 0 87 0 0
+closest 1216 792 0 0 87 0 0 dev
+end
+case closest-41
+device11
+closest 1215 792 0 0 87 0 0
+closest 1215 792 0 0 87 0 0 dev
+end
+case closest-42
+device11
+closest 1217 792 0 0 87 0 0
+closest 1217 792 0 0 87 0 0 dev
+end
+case closest-43
+device11
+closest 1323 784 0 0 87 0 0
+closest 1323 784 0 0 87 0 0 dev
+end
+case closest-44
+device11
+closest 1366 769 0 0 87 0 0
+closest 1366 769 0 0 87 0 0 dev
+end
+case closest-45
+device11
+closest 1440 768 0 0 87 0 0
+closest 1440 768 0 0 87 0 0 dev
+end
+case closest-46
+device11
+closest 1024 1080 0 0 87 0 0
+closest 1024 1080 0 0 87 0 0 dev
+end
+case closest-47
+device11
+closest 2000 600 0 0 87 0 0
+closest 2000 600 0 0 87 0 0 dev
+end
+case closest-48
+device11
+closest 700 1100 0 0 87 0 0
+closest 700 1100 0 0 87 0 0 dev
+end
+case closest-49
+device11
+closest 1600 1000 0 0 87 0 0
+closest 1600 1000 0 0 87 0 0 dev
+end
+case closest-50
+device11
+closest 1024 768 0 0 87 3 0
+closest 1024 768 0 0 87 3 0 dev
+end
+case closest-51
+device11
+closest 1024 768 0 0 87 4 0
+closest 1024 768 0 0 87 4 0 dev
+end
+case closest-52
+device11
+closest 1024 768 0 0 87 0 3
+closest 1024 768 0 0 87 0 3 dev
+end
+case closest-53
+device11
+closest 1024 768 0 0 87 0 4
+closest 1024 768 0 0 87 0 4 dev
+end
+case closest-54
+device11
+closest 1024 768 64 0 87 0 0
+closest 1024 768 64 0 87 0 0 dev
+end
+case closest-55
+device11
+closest 1024 768 128 2 87 0 0
+closest 1024 768 128 2 87 0 0 dev
+end
+case closest-56
+device11
+closest 1024 768 0xffffffff 1 87 0 0
+closest 1024 768 0xffffffff 1 87 0 0 dev
+end
+case closest-57
+device11
+closest 640 480 1 1 87 0 0
+closest 640 480 1 1 87 0 0 dev
+end
+case closest-58
+device11
+closest 0 0 0 0 0 0 0
+closest 0 0 0 0 0 0 0 dev
+end
+case closest-59
+device11
+closest 1024 768 0 0 29 1 1
+closest 1024 768 0 0 29 1 1 dev
 end

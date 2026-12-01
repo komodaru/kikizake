@@ -68,6 +68,18 @@ fn unchecked_waits_are_found() {
 }
 
 #[test]
+fn unchecked_dxgi_answers_are_found() {
+    // (each call is a question the case asks: a statement that drops its HRESULT answers nothing)
+    let old = "static void op_km(void) {\n    IDXGIKeyedMutex_AcquireSync(k, 0, 0);\n    IDXGISurface1_ReleaseDC(s, NULL);\n    IDXGISwapChain1_Present(chain, 0, 0);\n    IDXGISwapChain3_Present1(c, 0, 0, &pp);\n    ID3D11DeviceContext_Map(c, r, 0, 4, 0, &m);\n    ID3D11DeviceContext_FinishCommandList(d, 0, &l);\n}\n";
+    let r = c("runner/d3dsync.c", old);
+    assert_eq!(r.len(), 6, "{r:?}");
+    assert!(r[0].starts_with("runner/d3dsync.c:2: dxgi-unchecked: the result of IDXGIKeyedMutex_AcquireSync"));
+    assert!(r[3].contains("IDXGISwapChain3_Present1"));
+    let fine = "    HRESULT hr = IDXGIKeyedMutex_AcquireSync(k, 0, 0);\n    out(\"present hr %08lx\", IDXGISwapChain1_Present(chain, 0, 0));\n    if (FAILED(ID3D11DeviceContext_Map(c, r, 0, 4, 0, &m))) return;\n    ID3D11DeviceContext_Unmap(c, r, 0);\n";
+    assert!(c("runner/d3dsync.c", fine).is_empty());
+}
+
+#[test]
 fn the_repository_passes() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     if let Err(e) = check(&root) {

@@ -15,6 +15,10 @@
 //!   (`->bits`, `row(`) calls GdiFlush first (the function that creates the section excepted).
 //! * `wait-unchecked` (review 3.5): a D3D12 queue signal, fence event or wait whose result is
 //!   thrown away (the call is the whole statement).
+//! * `dxgi-unchecked` (DXVK 3.2 round, 2026-12-01): a keyed mutex acquire or release, a GDI
+//!   surface's GetDC or ReleaseDC, a Present / Present1, a Map or a FinishCommandList whose
+//!   result is thrown away (the call is the whole statement): each is what the case asks
+//!   Windows, and a dropped answer lets the lines after it read state the call never made.
 //! * `confined` (review of 8480456, 1.2 and 1.3): what must go through one function is used only
 //!   there (`CONFINED`): DirectDraw's pixels (`.px[`) only in Surf's accessors, so nothing reads
 //!   a byte the model does not know (Px::Unknown) as a value; D3DX's half routines only in
@@ -478,6 +482,8 @@ pub fn nodev_gates(c_rel: &str, c: &str, table: &str, rs_rel: &str, rs: &str, gu
 pub const CUTS: &[(&str, &str)] = &[("runner/main.c", "MAXTOK")];
 static WAIT: LazyLock<Option<Regex>> = LazyLock::new(|| rx(r"(?m)^\s*(ID3D12CommandQueue_Signal|ID3D12Fence_SetEventOnCompletion|WaitForSingleObject)\s*\("));
 
+static DXGI_CALL: LazyLock<Option<Regex>> = LazyLock::new(|| rx(r"(?m)^\s*(IDXGIKeyedMutex_AcquireSync|IDXGIKeyedMutex_ReleaseSync|IDXGISurface1_GetDC|IDXGISurface1_ReleaseDC|IDXGISwapChain[0-9]?_Present1?|ID3D11DeviceContext_Map|ID3D11DeviceContext_FinishCommandList)\s*\("));
+
 /// every pattern, compiled (None: one does not, an error of this file)
 struct Pats {
     generators: &'static Regex,
@@ -491,11 +497,12 @@ struct Pats {
     dib: &'static Regex,
     dib_pointer: &'static Regex,
     wait: &'static Regex,
+    dxgi_call: &'static Regex,
     silent_cut: &'static Regex,
 }
 
 fn pats() -> Option<Pats> {
-    Some(Pats { generators: GENERATORS.as_ref()?, fs_read: FS_READ.as_ref()?, swallow: SWALLOW.as_ref()?, stops: STOPS.as_ref()?, derive_default: DERIVE_DEFAULT.as_ref()?, new: NEW.as_ref()?, impls: IMPL.as_ref()?, c_fn: C_FN.as_ref()?, dib: DIB.as_ref()?, dib_pointer: DIB_POINTER.as_ref()?, wait: WAIT.as_ref()?, silent_cut: SILENT_CUT.as_ref()? })
+    Some(Pats { generators: GENERATORS.as_ref()?, fs_read: FS_READ.as_ref()?, swallow: SWALLOW.as_ref()?, stops: STOPS.as_ref()?, derive_default: DERIVE_DEFAULT.as_ref()?, new: NEW.as_ref()?, impls: IMPL.as_ref()?, c_fn: C_FN.as_ref()?, dib: DIB.as_ref()?, dib_pointer: DIB_POINTER.as_ref()?, wait: WAIT.as_ref()?, dxgi_call: DXGI_CALL.as_ref()?, silent_cut: SILENT_CUT.as_ref()? })
 }
 
 const BROKEN: &str = "tools/lint/src/guards.rs: a pattern does not compile";
@@ -648,6 +655,9 @@ pub fn c(rel: &str, text: &str) -> Vec<String> {
     }
     for m in p.wait.find_iter(&code) {
         bad.push(format!("{rel}:{}: wait-unchecked: the result of {} decides whether the GPU finished; check it", line_of(&code, m.start()), m.as_str().trim().trim_end_matches('(').trim()));
+    }
+    for m in p.dxgi_call.find_iter(&code) {
+        bad.push(format!("{rel}:{}: dxgi-unchecked: the result of {} is the case's answer; print or check it", line_of(&code, m.start()), m.as_str().trim().trim_end_matches('(').trim()));
     }
     if Path::new(rel).file_name().and_then(|f| f.to_str()).is_some_and(|f| f.starts_with("gdi")) {
         let starts: Vec<(usize, &str)> = p.c_fn.captures_iter(&code).filter_map(|c| Some((c.get(0)?.start(), c.get(1)?.as_str()))).collect();

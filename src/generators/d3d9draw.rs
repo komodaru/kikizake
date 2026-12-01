@@ -1276,7 +1276,7 @@ pub fn d3d9video() -> String {
     let dev = "device swvp";
     writeln!(s, "case caps\n{dev}\nd9caps\nend");
     // volume textures: each extent around the limits, levels, formats, pools and usages
-    for e in [1, 255, 256, 257, 2048, 2049, 4096, 8192, 8193, 16384] {
+    for e in [1, 255, 256, 257, 2048, 2049, 4096, 8192, 8193, 16384, 16385, 32768] {
         for (axis, (w, h, d)) in [(0, (e, 4, 4)), (1, (4, e, 4)), (2, (4, 4, e))] {
             writeln!(s, "case vol-{e}-{axis}\n{dev}\nd9vol {w} {h} {d} 1 0 21 1\nend");
         }
@@ -1313,6 +1313,23 @@ pub fn d3d9video() -> String {
             writeln!(s, "d9yuv {f:#x} {w} {h} 13 0\nd9rt\nend");
         }
     }
+    // video formats as textures, drawn texel for pixel (how sampling converts them)
+    for (fname, f) in [("yuy2", YUY2), ("uyvy", UYVY)] {
+        for seed in ["ramp", "21", "0x5151"] {
+            open(&mut s, &format!("yuvtex-{fname}-{seed}"), 22);
+            writeln!(s, "rs set 7 0\nrs set 22 1\nd9tex 0 16 16 {f:#x}\nd9texfill 0 {seed}\nd9settex 0 0");
+            texture_stage(&mut s);
+            quad(&mut s, 0.0, 0.0, 16.0, 16.0, 0.0, 0xffff_ffff);
+            writeln!(s, "d9rt\nend");
+        }
+        for filter in [1, 2] {
+            open(&mut s, &format!("yuvtex-{fname}-scaled-{filter}"), 22);
+            writeln!(s, "rs set 7 0\nrs set 22 1\nd9tex 0 8 4 {f:#x}\nd9texfill 0 23\nd9settex 0 0\nss set 0 5 {filter}\nss set 0 6 {filter}");
+            texture_stage(&mut s);
+            quad(&mut s, 0.0, 0.0, 16.0, 16.0, 0.0, 0xffff_ffff);
+            writeln!(s, "d9rt\nend");
+        }
+    }
     for (name, f) in [("nv12", u32::from_le_bytes(*b"NV12")), ("yv12", u32::from_le_bytes(*b"YV12")), ("ayuv", u32::from_le_bytes(*b"AYUV")), ("g8r8g8b8", 0x4247_5247), ("r8g8b8g8", 0x4247_4752), ("i420", u32::from_le_bytes(*b"I420"))] {
         open(&mut s, &format!("yuv-other-{name}"), 22);
         writeln!(s, "d9yuv {f:#x} 16 16 15 0\nd9rt\nend");
@@ -1324,7 +1341,7 @@ pub fn d3d9video() -> String {
     for (i, size) in [0.0f32, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.5, 7.0, 8.0, 15.5, 64.0, 100.0, -1.0].iter().enumerate() {
         for (j, (x, y)) in [(8.0f32, 8.0f32), (7.5, 7.5), (7.25, 8.75), (0.0, 0.0), (15.9, 3.1), (-1.0, 8.0)].iter().enumerate() {
             open(&mut s, &format!("point-psize-{i}-{j}"), 22);
-            writeln!(s, "d9fvf {FVF_TL_PSIZE:#x}\nd9draw 1 1 {}\nd9rt\nend", tl_point(*x, *y, *size, 0xff20c040));
+            writeln!(s, "rs set 7 0\nd9fvf {FVF_TL_PSIZE:#x}\nd9draw 1 1 {}\nd9rt\nend", tl_point(*x, *y, *size, 0xff20c040));
         }
     }
     for (i, rs) in [
@@ -1333,10 +1350,10 @@ pub fn d3d9video() -> String {
         "rs set 155 0x40000000", "rs set 154 0xbf800000", "rs set 154 0x7f800000",
     ].iter().enumerate() {
         open(&mut s, &format!("point-rs-{i}"), 22);
-        writeln!(s, "{rs}\nd9fvf {FVF_TL:#x}\nd9draw 1 2 {} {} {} {} 0xff4080c0 {} {} {} {} 0xffc08040\nd9rt\nend", fb(5.0), fb(5.0), fb(0.5), fb(1.0), fb(11.25), fb(10.5), fb(0.5), fb(1.0));
+        writeln!(s, "rs set 7 0\n{rs}\nd9fvf {FVF_TL:#x}\nd9draw 1 2 {} {} {} {} 0xff4080c0 {} {} {} {} 0xffc08040\nd9rt\nend", fb(5.0), fb(5.0), fb(0.5), fb(1.0), fb(11.25), fb(10.5), fb(0.5), fb(1.0));
         // the vertex's own size wins over the state, then the clamps apply
         open(&mut s, &format!("point-rs-psize-{i}"), 22);
-        writeln!(s, "{rs}\nd9fvf {FVF_TL_PSIZE:#x}\nd9draw 1 1 {}\nd9rt\nend", tl_point(8.0, 8.0, 2.0, 0xff80ff80));
+        writeln!(s, "rs set 7 0\n{rs}\nd9fvf {FVF_TL_PSIZE:#x}\nd9draw 1 1 {}\nd9rt\nend", tl_point(8.0, 8.0, 2.0, 0xff80ff80));
     }
     for i in 0..24 {
         let n = r.range(1, 4) as usize;
@@ -1347,14 +1364,14 @@ pub fn d3d9video() -> String {
             tl_point(x, y, size, 0xff00_0000 | (i * 40 + k as u32 * 70) % 256 * 0x10101)
         }).collect();
         open(&mut s, &format!("point-random-{i}"), 22);
-        writeln!(s, "d9fvf {FVF_TL_PSIZE:#x}\nd9draw 1 {n} {}\nd9rt\nend", pts.join(" "));
+        writeln!(s, "rs set 7 0\nd9fvf {FVF_TL_PSIZE:#x}\nd9draw 1 {n} {}\nd9rt\nend", pts.join(" "));
     }
     // point scaling (XYZ vertices through identity transforms, a 16x16 viewport): size =
     // height * size * sqrt(1 / (A + B d + C d^2)), d the eye distance
     let ident = "0x3f800000 0 0 0 0 0x3f800000 0 0 0 0 0x3f800000 0 0 0 0 0x3f800000";
     for (i, (size, a, b, c, z)) in [(2.0f32, 1.0f32, 0.0f32, 0.0f32, 0.5f32), (0.25, 1.0, 0.0, 0.0, 0.5), (0.25, 0.0, 1.0, 0.0, 0.5), (0.25, 0.0, 0.0, 1.0, 0.5), (0.5, 0.0, 0.0, 4.0, 0.25), (0.125, 1.0, 1.0, 1.0, 0.75), (1.0, 0.0, 0.0, 0.0, 0.5), (0.25, 4.0, 0.0, 0.0, 0.0), (64.0, 1.0, 0.0, 0.0, 0.5)].iter().enumerate() {
         open(&mut s, &format!("point-scale-{i}"), 22);
-        writeln!(s, "d9xform 256 {ident}\nd9xform 2 {ident}\nd9xform 3 {ident}\nd9viewport 0 0 16 16 0 0x3f800000\nrs set 137 0\nrs set 154 {}\nrs set 157 1\nrs set 158 {}\nrs set 159 {}\nrs set 160 {}", fb(*size), fb(*a), fb(*b), fb(*c));
+        writeln!(s, "d9xform 256 {ident}\nd9xform 2 {ident}\nd9xform 3 {ident}\nd9viewport 0 0 16 16 0 0x3f800000\nrs set 7 0\nrs set 137 0\nrs set 154 {}\nrs set 157 1\nrs set 158 {}\nrs set 159 {}\nrs set 160 {}", fb(*size), fb(*a), fb(*b), fb(*c));
         writeln!(s, "d9fvf {FVF_XYZ:#x}\nd9draw 1 1 {} {} {} 0xff40c0ff\nd9rt\nend", fb(0.0), fb(0.0), fb(*z));
     }
     s

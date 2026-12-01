@@ -124,6 +124,30 @@ case vol-16384-2
 device swvp
 d9vol 4 4 16384 1 0 21 1
 end
+case vol-16385-0
+device swvp
+d9vol 16385 4 4 1 0 21 1
+end
+case vol-16385-1
+device swvp
+d9vol 4 16385 4 1 0 21 1
+end
+case vol-16385-2
+device swvp
+d9vol 4 4 16385 1 0 21 1
+end
+case vol-32768-0
+device swvp
+d9vol 32768 4 4 1 0 21 1
+end
+case vol-32768-1
+device swvp
+d9vol 4 32768 4 1 0 21 1
+end
+case vol-32768-2
+device swvp
+d9vol 4 4 32768 1 0 21 1
+end
 case vol-levels0
 device swvp
 d9vol 16 8 4 0 0 21 1
@@ -588,6 +612,164 @@ d9clear 1 0xff00ff 0 0
 d9yuv 0x59565955 2 1 13 0
 d9rt
 end
+case yuvtex-yuy2-ramp
+device swvp
+d9target 16 16 22
+d9clear 1 0xff00ff 0 0
+rs set 7 0
+rs set 22 1
+d9tex 0 16 16 0x32595559
+d9texfill 0 ramp
+d9settex 0 0
+tss set 0 1 2
+tss set 0 4 2
+d9fvf 0x144
+d9draw 5 4 0xbf000000 0xbf000000 0x0 0x3f800000 0xffffffff 0x0 0x0 0x41780000 0xbf000000 0x0 0x3f800000 0xffffffff 0x3f800000 0x0 0xbf000000 0x41780000 0x0 0x3f800000 0xffffffff 0x0 0x3f800000 0x41780000 0x41780000 0x0 0x3f800000 0xffffffff 0x3f800000 0x3f800000
+d9rt
+end
+case yuvtex-yuy2-21
+device swvp
+d9target 16 16 22
+d9clear 1 0xff00ff 0 0
+rs set 7 0
+rs set 22 1
+d9tex 0 16 16 0x32595559
+d9texfill 0 21
+d9settex 0 0
+tss set 0 1 2
+tss set 0 4 2
+d9fvf 0x144
+d9draw 5 4 0xbf000000 0xbf000000 0x0 0x3f800000 0xffffffff 0x0 0x0 0x41780000 0xbf000000 0x0 0x3f800000 0xffffffff 0x3f800000 0x0 0xbf000000 0x41780000 0x0 0x3f800000 0xffffffff 0x0 0x3f800000 0x41780000 0x41780000 0x0 0x3f800000 0xffffffff 0x3f800000 0x3f800000
+d9rt
+end
+case yuvtex-yuy2-0x5151
+device swvp
+d9target 16 16 22
+d9clear 1 0xff00ff 0 0
+rs set 7 0
+rs set 22 1
+d9tex 0 16 16 0x32595559
+d9texfill 0 0x5151
+d9settex 0 0
+tss set 0 1 2
+tss set 0 4 2
+d9fvf 0x144
+d9draw 5 4 0xbf000000 0xbf000000 0x0 0x3f800000 0xffffffff 0x0 0x0 0x41780000 0xbf000000 0x0 0x3f800000 0xffffffff 0x3f800000 0x0 0xbf000000 0x41780000 0x0 0x3f800000 0xffffffff 0x0 0x3f800000 0x41780000 0x41780000 0x0 0x3f800000 0xffffffff 0x3f800000 0x3f800000
+d9rt
+end
+case yuvtex-yuy2-scaled-1
+device swvp
+d9target 16 16 22
+d9clear 1 0xff00ff 0 0
+rs set 7 0
+rs set 22 1
+d9tex 0 8 4 0x32595559
+d9texfill 0 23
+d9settex 0 0
+ss set 0 5 1
+ss set 0 6 1
+tss set 0 1 2
+tss set 0 4 2
+d9fvf 0x144
+d9draw 5 4 0xbf000000 0xbf000000 0x0 0x3f800000 0xffffffff 0x0 0x0 0x41780000 0xbf000000 0x0 0x3f800000 0xffffffff 0x3f800000 0x0 0xbf000000 0x41780000 0x0 0x3f800000 0xffffffff 0x0 0x3f800000 0x41780000 0x41780000 0x0 0x3f800000 0xffffffff 0x3f800000 0x3f800000
+d9rt
+end
+case yuvtex-yuy2-scaled-2
+device swvp
+d9target 16 16 22
+d9clear 1 0xff00ff 0 0
+rs set 7 0
+rs set 22 1
+d9tex 0 8 4 0x32595559
+d9texfill 0 23
+d9settex 0 0
+ss set 0 5 2
+ss set 0 6 2
+tss set 0 1 2
+tss set 0 4 2
+d9fvf 0x144
+d9draw 5 4 0xbf000000 0xbf000000 0x0 0x3f800000 0xffffffff 0x0 0x0 0x41780000 0xbf000000 0x0 0x3f800000 0xffffffff 0x3f800000 0x0 0xbf000000 0x41780000 0x0 0x3f800000 0xffffffff 0x0 0x3f800000 0x41780000 0x41780000 0x0 0x3f800000 0xffffffff 0x3f800000 0x3f800000
+d9rt
+end
+case yuvtex-uyvy-ramp
+device swvp
+d9target 16 16 22
+d9clear 1 0xff00ff 0 0
+rs set 7 0
+rs set 22 1
+d9tex 0 16 16 0x59565955
+d9texfill 0 ramp
+d9settex 0 0
+tss set 0 1 2
+tss set 0 4 2
+d9fvf 0x144
+d9draw 5 4 0xbf000000 0xbf000000 0x0 0x3f800000 0xffffffff 0x0 0x0 0x41780000 0xbf000000 0x0 0x3f800000 0xffffffff 0x3f800000 0x0 0xbf000000 0x41780000 0x0 0x3f800000 0xffffffff 0x0 0x3f800000 0x41780000 0x41780000 0x0 0x3f800000 0xffffffff 0x3f800000 0x3f800000
+d9rt
+end
+case yuvtex-uyvy-21
+device swvp
+d9target 16 16 22
+d9clear 1 0xff00ff 0 0
+rs set 7 0
+rs set 22 1
+d9tex 0 16 16 0x59565955
+d9texfill 0 21
+d9settex 0 0
+tss set 0 1 2
+tss set 0 4 2
+d9fvf 0x144
+d9draw 5 4 0xbf000000 0xbf000000 0x0 0x3f800000 0xffffffff 0x0 0x0 0x41780000 0xbf000000 0x0 0x3f800000 0xffffffff 0x3f800000 0x0 0xbf000000 0x41780000 0x0 0x3f800000 0xffffffff 0x0 0x3f800000 0x41780000 0x41780000 0x0 0x3f800000 0xffffffff 0x3f800000 0x3f800000
+d9rt
+end
+case yuvtex-uyvy-0x5151
+device swvp
+d9target 16 16 22
+d9clear 1 0xff00ff 0 0
+rs set 7 0
+rs set 22 1
+d9tex 0 16 16 0x59565955
+d9texfill 0 0x5151
+d9settex 0 0
+tss set 0 1 2
+tss set 0 4 2
+d9fvf 0x144
+d9draw 5 4 0xbf000000 0xbf000000 0x0 0x3f800000 0xffffffff 0x0 0x0 0x41780000 0xbf000000 0x0 0x3f800000 0xffffffff 0x3f800000 0x0 0xbf000000 0x41780000 0x0 0x3f800000 0xffffffff 0x0 0x3f800000 0x41780000 0x41780000 0x0 0x3f800000 0xffffffff 0x3f800000 0x3f800000
+d9rt
+end
+case yuvtex-uyvy-scaled-1
+device swvp
+d9target 16 16 22
+d9clear 1 0xff00ff 0 0
+rs set 7 0
+rs set 22 1
+d9tex 0 8 4 0x59565955
+d9texfill 0 23
+d9settex 0 0
+ss set 0 5 1
+ss set 0 6 1
+tss set 0 1 2
+tss set 0 4 2
+d9fvf 0x144
+d9draw 5 4 0xbf000000 0xbf000000 0x0 0x3f800000 0xffffffff 0x0 0x0 0x41780000 0xbf000000 0x0 0x3f800000 0xffffffff 0x3f800000 0x0 0xbf000000 0x41780000 0x0 0x3f800000 0xffffffff 0x0 0x3f800000 0x41780000 0x41780000 0x0 0x3f800000 0xffffffff 0x3f800000 0x3f800000
+d9rt
+end
+case yuvtex-uyvy-scaled-2
+device swvp
+d9target 16 16 22
+d9clear 1 0xff00ff 0 0
+rs set 7 0
+rs set 22 1
+d9tex 0 8 4 0x59565955
+d9texfill 0 23
+d9settex 0 0
+ss set 0 5 2
+ss set 0 6 2
+tss set 0 1 2
+tss set 0 4 2
+d9fvf 0x144
+d9draw 5 4 0xbf000000 0xbf000000 0x0 0x3f800000 0xffffffff 0x0 0x0 0x41780000 0xbf000000 0x0 0x3f800000 0xffffffff 0x3f800000 0x0 0xbf000000 0x41780000 0x0 0x3f800000 0xffffffff 0x0 0x3f800000 0x41780000 0x41780000 0x0 0x3f800000 0xffffffff 0x3f800000 0x3f800000
+d9rt
+end
 case yuv-other-nv12
 device swvp
 d9target 16 16 22
@@ -634,6 +816,7 @@ case point-psize-0-0
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x41000000 0x41000000 0x3f000000 0x3f800000 0x0 0xff20c040
 d9rt
@@ -642,6 +825,7 @@ case point-psize-0-1
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x40f00000 0x40f00000 0x3f000000 0x3f800000 0x0 0xff20c040
 d9rt
@@ -650,6 +834,7 @@ case point-psize-0-2
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x40e80000 0x410c0000 0x3f000000 0x3f800000 0x0 0xff20c040
 d9rt
@@ -658,6 +843,7 @@ case point-psize-0-3
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x0 0x0 0x3f000000 0x3f800000 0x0 0xff20c040
 d9rt
@@ -666,6 +852,7 @@ case point-psize-0-4
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x417e6666 0x40466666 0x3f000000 0x3f800000 0x0 0xff20c040
 d9rt
@@ -674,6 +861,7 @@ case point-psize-0-5
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0xbf800000 0x41000000 0x3f000000 0x3f800000 0x0 0xff20c040
 d9rt
@@ -682,6 +870,7 @@ case point-psize-1-0
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x41000000 0x41000000 0x3f000000 0x3f800000 0x3f000000 0xff20c040
 d9rt
@@ -690,6 +879,7 @@ case point-psize-1-1
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x40f00000 0x40f00000 0x3f000000 0x3f800000 0x3f000000 0xff20c040
 d9rt
@@ -698,6 +888,7 @@ case point-psize-1-2
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x40e80000 0x410c0000 0x3f000000 0x3f800000 0x3f000000 0xff20c040
 d9rt
@@ -706,6 +897,7 @@ case point-psize-1-3
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x0 0x0 0x3f000000 0x3f800000 0x3f000000 0xff20c040
 d9rt
@@ -714,6 +906,7 @@ case point-psize-1-4
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x417e6666 0x40466666 0x3f000000 0x3f800000 0x3f000000 0xff20c040
 d9rt
@@ -722,6 +915,7 @@ case point-psize-1-5
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0xbf800000 0x41000000 0x3f000000 0x3f800000 0x3f000000 0xff20c040
 d9rt
@@ -730,6 +924,7 @@ case point-psize-2-0
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x41000000 0x41000000 0x3f000000 0x3f800000 0x3f800000 0xff20c040
 d9rt
@@ -738,6 +933,7 @@ case point-psize-2-1
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x40f00000 0x40f00000 0x3f000000 0x3f800000 0x3f800000 0xff20c040
 d9rt
@@ -746,6 +942,7 @@ case point-psize-2-2
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x40e80000 0x410c0000 0x3f000000 0x3f800000 0x3f800000 0xff20c040
 d9rt
@@ -754,6 +951,7 @@ case point-psize-2-3
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x0 0x0 0x3f000000 0x3f800000 0x3f800000 0xff20c040
 d9rt
@@ -762,6 +960,7 @@ case point-psize-2-4
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x417e6666 0x40466666 0x3f000000 0x3f800000 0x3f800000 0xff20c040
 d9rt
@@ -770,6 +969,7 @@ case point-psize-2-5
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0xbf800000 0x41000000 0x3f000000 0x3f800000 0x3f800000 0xff20c040
 d9rt
@@ -778,6 +978,7 @@ case point-psize-3-0
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x41000000 0x41000000 0x3f000000 0x3f800000 0x3fc00000 0xff20c040
 d9rt
@@ -786,6 +987,7 @@ case point-psize-3-1
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x40f00000 0x40f00000 0x3f000000 0x3f800000 0x3fc00000 0xff20c040
 d9rt
@@ -794,6 +996,7 @@ case point-psize-3-2
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x40e80000 0x410c0000 0x3f000000 0x3f800000 0x3fc00000 0xff20c040
 d9rt
@@ -802,6 +1005,7 @@ case point-psize-3-3
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x0 0x0 0x3f000000 0x3f800000 0x3fc00000 0xff20c040
 d9rt
@@ -810,6 +1014,7 @@ case point-psize-3-4
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x417e6666 0x40466666 0x3f000000 0x3f800000 0x3fc00000 0xff20c040
 d9rt
@@ -818,6 +1023,7 @@ case point-psize-3-5
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0xbf800000 0x41000000 0x3f000000 0x3f800000 0x3fc00000 0xff20c040
 d9rt
@@ -826,6 +1032,7 @@ case point-psize-4-0
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x41000000 0x41000000 0x3f000000 0x3f800000 0x40000000 0xff20c040
 d9rt
@@ -834,6 +1041,7 @@ case point-psize-4-1
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x40f00000 0x40f00000 0x3f000000 0x3f800000 0x40000000 0xff20c040
 d9rt
@@ -842,6 +1050,7 @@ case point-psize-4-2
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x40e80000 0x410c0000 0x3f000000 0x3f800000 0x40000000 0xff20c040
 d9rt
@@ -850,6 +1059,7 @@ case point-psize-4-3
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x0 0x0 0x3f000000 0x3f800000 0x40000000 0xff20c040
 d9rt
@@ -858,6 +1068,7 @@ case point-psize-4-4
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x417e6666 0x40466666 0x3f000000 0x3f800000 0x40000000 0xff20c040
 d9rt
@@ -866,6 +1077,7 @@ case point-psize-4-5
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0xbf800000 0x41000000 0x3f000000 0x3f800000 0x40000000 0xff20c040
 d9rt
@@ -874,6 +1086,7 @@ case point-psize-5-0
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x41000000 0x41000000 0x3f000000 0x3f800000 0x40200000 0xff20c040
 d9rt
@@ -882,6 +1095,7 @@ case point-psize-5-1
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x40f00000 0x40f00000 0x3f000000 0x3f800000 0x40200000 0xff20c040
 d9rt
@@ -890,6 +1104,7 @@ case point-psize-5-2
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x40e80000 0x410c0000 0x3f000000 0x3f800000 0x40200000 0xff20c040
 d9rt
@@ -898,6 +1113,7 @@ case point-psize-5-3
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x0 0x0 0x3f000000 0x3f800000 0x40200000 0xff20c040
 d9rt
@@ -906,6 +1122,7 @@ case point-psize-5-4
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x417e6666 0x40466666 0x3f000000 0x3f800000 0x40200000 0xff20c040
 d9rt
@@ -914,6 +1131,7 @@ case point-psize-5-5
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0xbf800000 0x41000000 0x3f000000 0x3f800000 0x40200000 0xff20c040
 d9rt
@@ -922,6 +1140,7 @@ case point-psize-6-0
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x41000000 0x41000000 0x3f000000 0x3f800000 0x40400000 0xff20c040
 d9rt
@@ -930,6 +1149,7 @@ case point-psize-6-1
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x40f00000 0x40f00000 0x3f000000 0x3f800000 0x40400000 0xff20c040
 d9rt
@@ -938,6 +1158,7 @@ case point-psize-6-2
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x40e80000 0x410c0000 0x3f000000 0x3f800000 0x40400000 0xff20c040
 d9rt
@@ -946,6 +1167,7 @@ case point-psize-6-3
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x0 0x0 0x3f000000 0x3f800000 0x40400000 0xff20c040
 d9rt
@@ -954,6 +1176,7 @@ case point-psize-6-4
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x417e6666 0x40466666 0x3f000000 0x3f800000 0x40400000 0xff20c040
 d9rt
@@ -962,6 +1185,7 @@ case point-psize-6-5
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0xbf800000 0x41000000 0x3f000000 0x3f800000 0x40400000 0xff20c040
 d9rt
@@ -970,6 +1194,7 @@ case point-psize-7-0
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x41000000 0x41000000 0x3f000000 0x3f800000 0x40800000 0xff20c040
 d9rt
@@ -978,6 +1203,7 @@ case point-psize-7-1
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x40f00000 0x40f00000 0x3f000000 0x3f800000 0x40800000 0xff20c040
 d9rt
@@ -986,6 +1212,7 @@ case point-psize-7-2
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x40e80000 0x410c0000 0x3f000000 0x3f800000 0x40800000 0xff20c040
 d9rt
@@ -994,6 +1221,7 @@ case point-psize-7-3
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x0 0x0 0x3f000000 0x3f800000 0x40800000 0xff20c040
 d9rt
@@ -1002,6 +1230,7 @@ case point-psize-7-4
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x417e6666 0x40466666 0x3f000000 0x3f800000 0x40800000 0xff20c040
 d9rt
@@ -1010,6 +1239,7 @@ case point-psize-7-5
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0xbf800000 0x41000000 0x3f000000 0x3f800000 0x40800000 0xff20c040
 d9rt
@@ -1018,6 +1248,7 @@ case point-psize-8-0
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x41000000 0x41000000 0x3f000000 0x3f800000 0x40a00000 0xff20c040
 d9rt
@@ -1026,6 +1257,7 @@ case point-psize-8-1
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x40f00000 0x40f00000 0x3f000000 0x3f800000 0x40a00000 0xff20c040
 d9rt
@@ -1034,6 +1266,7 @@ case point-psize-8-2
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x40e80000 0x410c0000 0x3f000000 0x3f800000 0x40a00000 0xff20c040
 d9rt
@@ -1042,6 +1275,7 @@ case point-psize-8-3
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x0 0x0 0x3f000000 0x3f800000 0x40a00000 0xff20c040
 d9rt
@@ -1050,6 +1284,7 @@ case point-psize-8-4
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x417e6666 0x40466666 0x3f000000 0x3f800000 0x40a00000 0xff20c040
 d9rt
@@ -1058,6 +1293,7 @@ case point-psize-8-5
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0xbf800000 0x41000000 0x3f000000 0x3f800000 0x40a00000 0xff20c040
 d9rt
@@ -1066,6 +1302,7 @@ case point-psize-9-0
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x41000000 0x41000000 0x3f000000 0x3f800000 0x40d00000 0xff20c040
 d9rt
@@ -1074,6 +1311,7 @@ case point-psize-9-1
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x40f00000 0x40f00000 0x3f000000 0x3f800000 0x40d00000 0xff20c040
 d9rt
@@ -1082,6 +1320,7 @@ case point-psize-9-2
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x40e80000 0x410c0000 0x3f000000 0x3f800000 0x40d00000 0xff20c040
 d9rt
@@ -1090,6 +1329,7 @@ case point-psize-9-3
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x0 0x0 0x3f000000 0x3f800000 0x40d00000 0xff20c040
 d9rt
@@ -1098,6 +1338,7 @@ case point-psize-9-4
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x417e6666 0x40466666 0x3f000000 0x3f800000 0x40d00000 0xff20c040
 d9rt
@@ -1106,6 +1347,7 @@ case point-psize-9-5
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0xbf800000 0x41000000 0x3f000000 0x3f800000 0x40d00000 0xff20c040
 d9rt
@@ -1114,6 +1356,7 @@ case point-psize-10-0
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x41000000 0x41000000 0x3f000000 0x3f800000 0x40e00000 0xff20c040
 d9rt
@@ -1122,6 +1365,7 @@ case point-psize-10-1
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x40f00000 0x40f00000 0x3f000000 0x3f800000 0x40e00000 0xff20c040
 d9rt
@@ -1130,6 +1374,7 @@ case point-psize-10-2
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x40e80000 0x410c0000 0x3f000000 0x3f800000 0x40e00000 0xff20c040
 d9rt
@@ -1138,6 +1383,7 @@ case point-psize-10-3
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x0 0x0 0x3f000000 0x3f800000 0x40e00000 0xff20c040
 d9rt
@@ -1146,6 +1392,7 @@ case point-psize-10-4
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x417e6666 0x40466666 0x3f000000 0x3f800000 0x40e00000 0xff20c040
 d9rt
@@ -1154,6 +1401,7 @@ case point-psize-10-5
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0xbf800000 0x41000000 0x3f000000 0x3f800000 0x40e00000 0xff20c040
 d9rt
@@ -1162,6 +1410,7 @@ case point-psize-11-0
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x41000000 0x41000000 0x3f000000 0x3f800000 0x41000000 0xff20c040
 d9rt
@@ -1170,6 +1419,7 @@ case point-psize-11-1
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x40f00000 0x40f00000 0x3f000000 0x3f800000 0x41000000 0xff20c040
 d9rt
@@ -1178,6 +1428,7 @@ case point-psize-11-2
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x40e80000 0x410c0000 0x3f000000 0x3f800000 0x41000000 0xff20c040
 d9rt
@@ -1186,6 +1437,7 @@ case point-psize-11-3
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x0 0x0 0x3f000000 0x3f800000 0x41000000 0xff20c040
 d9rt
@@ -1194,6 +1446,7 @@ case point-psize-11-4
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x417e6666 0x40466666 0x3f000000 0x3f800000 0x41000000 0xff20c040
 d9rt
@@ -1202,6 +1455,7 @@ case point-psize-11-5
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0xbf800000 0x41000000 0x3f000000 0x3f800000 0x41000000 0xff20c040
 d9rt
@@ -1210,6 +1464,7 @@ case point-psize-12-0
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x41000000 0x41000000 0x3f000000 0x3f800000 0x41780000 0xff20c040
 d9rt
@@ -1218,6 +1473,7 @@ case point-psize-12-1
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x40f00000 0x40f00000 0x3f000000 0x3f800000 0x41780000 0xff20c040
 d9rt
@@ -1226,6 +1482,7 @@ case point-psize-12-2
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x40e80000 0x410c0000 0x3f000000 0x3f800000 0x41780000 0xff20c040
 d9rt
@@ -1234,6 +1491,7 @@ case point-psize-12-3
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x0 0x0 0x3f000000 0x3f800000 0x41780000 0xff20c040
 d9rt
@@ -1242,6 +1500,7 @@ case point-psize-12-4
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x417e6666 0x40466666 0x3f000000 0x3f800000 0x41780000 0xff20c040
 d9rt
@@ -1250,6 +1509,7 @@ case point-psize-12-5
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0xbf800000 0x41000000 0x3f000000 0x3f800000 0x41780000 0xff20c040
 d9rt
@@ -1258,6 +1518,7 @@ case point-psize-13-0
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x41000000 0x41000000 0x3f000000 0x3f800000 0x42800000 0xff20c040
 d9rt
@@ -1266,6 +1527,7 @@ case point-psize-13-1
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x40f00000 0x40f00000 0x3f000000 0x3f800000 0x42800000 0xff20c040
 d9rt
@@ -1274,6 +1536,7 @@ case point-psize-13-2
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x40e80000 0x410c0000 0x3f000000 0x3f800000 0x42800000 0xff20c040
 d9rt
@@ -1282,6 +1545,7 @@ case point-psize-13-3
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x0 0x0 0x3f000000 0x3f800000 0x42800000 0xff20c040
 d9rt
@@ -1290,6 +1554,7 @@ case point-psize-13-4
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x417e6666 0x40466666 0x3f000000 0x3f800000 0x42800000 0xff20c040
 d9rt
@@ -1298,6 +1563,7 @@ case point-psize-13-5
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0xbf800000 0x41000000 0x3f000000 0x3f800000 0x42800000 0xff20c040
 d9rt
@@ -1306,6 +1572,7 @@ case point-psize-14-0
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x41000000 0x41000000 0x3f000000 0x3f800000 0x42c80000 0xff20c040
 d9rt
@@ -1314,6 +1581,7 @@ case point-psize-14-1
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x40f00000 0x40f00000 0x3f000000 0x3f800000 0x42c80000 0xff20c040
 d9rt
@@ -1322,6 +1590,7 @@ case point-psize-14-2
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x40e80000 0x410c0000 0x3f000000 0x3f800000 0x42c80000 0xff20c040
 d9rt
@@ -1330,6 +1599,7 @@ case point-psize-14-3
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x0 0x0 0x3f000000 0x3f800000 0x42c80000 0xff20c040
 d9rt
@@ -1338,6 +1608,7 @@ case point-psize-14-4
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x417e6666 0x40466666 0x3f000000 0x3f800000 0x42c80000 0xff20c040
 d9rt
@@ -1346,6 +1617,7 @@ case point-psize-14-5
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0xbf800000 0x41000000 0x3f000000 0x3f800000 0x42c80000 0xff20c040
 d9rt
@@ -1354,6 +1626,7 @@ case point-psize-15-0
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x41000000 0x41000000 0x3f000000 0x3f800000 0xbf800000 0xff20c040
 d9rt
@@ -1362,6 +1635,7 @@ case point-psize-15-1
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x40f00000 0x40f00000 0x3f000000 0x3f800000 0xbf800000 0xff20c040
 d9rt
@@ -1370,6 +1644,7 @@ case point-psize-15-2
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x40e80000 0x410c0000 0x3f000000 0x3f800000 0xbf800000 0xff20c040
 d9rt
@@ -1378,6 +1653,7 @@ case point-psize-15-3
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x0 0x0 0x3f000000 0x3f800000 0xbf800000 0xff20c040
 d9rt
@@ -1386,6 +1662,7 @@ case point-psize-15-4
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x417e6666 0x40466666 0x3f000000 0x3f800000 0xbf800000 0xff20c040
 d9rt
@@ -1394,6 +1671,7 @@ case point-psize-15-5
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0xbf800000 0x41000000 0x3f000000 0x3f800000 0xbf800000 0xff20c040
 d9rt
@@ -1402,6 +1680,7 @@ case point-rs-0
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 rs set 154 0x40400000
 d9fvf 0x44
 d9draw 1 2 0x40a00000 0x40a00000 0x3f000000 0x3f800000 0xff4080c0 0x41340000 0x41280000 0x3f000000 0x3f800000 0xffc08040
@@ -1411,6 +1690,7 @@ case point-rs-psize-0
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 rs set 154 0x40400000
 d9fvf 0x64
 d9draw 1 1 0x41000000 0x41000000 0x3f000000 0x3f800000 0x40000000 0xff80ff80
@@ -1420,6 +1700,7 @@ case point-rs-1
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 rs set 154 0x40a00000
 rs set 155 0x40e00000
 d9fvf 0x44
@@ -1430,6 +1711,7 @@ case point-rs-psize-1
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 rs set 154 0x40a00000
 rs set 155 0x40e00000
 d9fvf 0x64
@@ -1440,6 +1722,7 @@ case point-rs-2
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 rs set 154 0x41000000
 rs set 166 0x40400000
 d9fvf 0x44
@@ -1450,6 +1733,7 @@ case point-rs-psize-2
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 rs set 154 0x41000000
 rs set 166 0x40400000
 d9fvf 0x64
@@ -1460,6 +1744,7 @@ case point-rs-3
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 rs set 154 0x40800000
 rs set 156 1
 d9fvf 0x44
@@ -1470,6 +1755,7 @@ case point-rs-psize-3
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 rs set 154 0x40800000
 rs set 156 1
 d9fvf 0x64
@@ -1480,6 +1766,7 @@ case point-rs-4
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 rs set 154 0x3f000000
 d9fvf 0x44
 d9draw 1 2 0x40a00000 0x40a00000 0x3f000000 0x3f800000 0xff4080c0 0x41340000 0x41280000 0x3f000000 0x3f800000 0xffc08040
@@ -1489,6 +1776,7 @@ case point-rs-psize-4
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 rs set 154 0x3f000000
 d9fvf 0x64
 d9draw 1 1 0x41000000 0x41000000 0x3f000000 0x3f800000 0x40000000 0xff80ff80
@@ -1498,6 +1786,7 @@ case point-rs-5
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 rs set 154 0x42800000
 rs set 166 0x41800000
 d9fvf 0x44
@@ -1508,6 +1797,7 @@ case point-rs-psize-5
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 rs set 154 0x42800000
 rs set 166 0x41800000
 d9fvf 0x64
@@ -1518,6 +1808,7 @@ case point-rs-6
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 rs set 155 0x40000000
 d9fvf 0x44
 d9draw 1 2 0x40a00000 0x40a00000 0x3f000000 0x3f800000 0xff4080c0 0x41340000 0x41280000 0x3f000000 0x3f800000 0xffc08040
@@ -1527,6 +1818,7 @@ case point-rs-psize-6
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 rs set 155 0x40000000
 d9fvf 0x64
 d9draw 1 1 0x41000000 0x41000000 0x3f000000 0x3f800000 0x40000000 0xff80ff80
@@ -1536,6 +1828,7 @@ case point-rs-7
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 rs set 154 0xbf800000
 d9fvf 0x44
 d9draw 1 2 0x40a00000 0x40a00000 0x3f000000 0x3f800000 0xff4080c0 0x41340000 0x41280000 0x3f000000 0x3f800000 0xffc08040
@@ -1545,6 +1838,7 @@ case point-rs-psize-7
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 rs set 154 0xbf800000
 d9fvf 0x64
 d9draw 1 1 0x41000000 0x41000000 0x3f000000 0x3f800000 0x40000000 0xff80ff80
@@ -1554,6 +1848,7 @@ case point-rs-8
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 rs set 154 0x7f800000
 d9fvf 0x44
 d9draw 1 2 0x40a00000 0x40a00000 0x3f000000 0x3f800000 0xff4080c0 0x41340000 0x41280000 0x3f000000 0x3f800000 0xffc08040
@@ -1563,6 +1858,7 @@ case point-rs-psize-8
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 rs set 154 0x7f800000
 d9fvf 0x64
 d9draw 1 1 0x41000000 0x41000000 0x3f000000 0x3f800000 0x40000000 0xff80ff80
@@ -1572,6 +1868,7 @@ case point-random-0
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 3 0xbfe10000 0x40d0e000 0x3f000000 0x3f800000 0x41040000 0xff000000 0x40c9a000 0x41494000 0x3f000000 0x3f800000 0x40600000 0xff464646 0x41854800 0x3e940000 0x3f000000 0x3f800000 0x41040000 0xff8c8c8c
 d9rt
@@ -1580,6 +1877,7 @@ case point-random-1
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 3 0x412dc000 0x3fdd8000 0x3f000000 0x3f800000 0x40e00000 0xff282828 0x411ca000 0x41821800 0x3f000000 0x3f800000 0x40b80000 0xff6e6e6e 0xbef40000 0x40a4e000 0x3f000000 0x3f800000 0x40e00000 0xffb4b4b4
 d9rt
@@ -1588,6 +1886,7 @@ case point-random-2
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x409b2000 0x40f58000 0x3f000000 0x3f800000 0x40800000 0xff505050
 d9rt
@@ -1596,6 +1895,7 @@ case point-random-3
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 3 0x3e500000 0x40e42000 0x3f000000 0x3f800000 0x40a00000 0xff787878 0x402d4000 0x41690000 0x3f000000 0x3f800000 0x40d00000 0xffbebebe 0x418ca800 0x412fa000 0x3f000000 0x3f800000 0x40100000 0xff040404
 d9rt
@@ -1604,6 +1904,7 @@ case point-random-4
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0xbf840000 0x410b1000 0x3f000000 0x3f800000 0x40f00000 0xffa0a0a0
 d9rt
@@ -1612,6 +1913,7 @@ case point-random-5
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 2 0x40950000 0x3f340000 0x3f000000 0x3f800000 0x41200000 0xffc8c8c8 0x41527000 0x400a8000 0x3f000000 0x3f800000 0x3f000000 0xff0e0e0e
 d9rt
@@ -1620,6 +1922,7 @@ case point-random-6
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x415b2000 0x41601000 0x3f000000 0x3f800000 0x40100000 0xfff0f0f0
 d9rt
@@ -1628,6 +1931,7 @@ case point-random-7
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 3 0x402d8000 0x3fe10000 0x3f000000 0x3f800000 0x40c80000 0xff181818 0x4108a000 0x40e22000 0x3f000000 0x3f800000 0x40700000 0xff5e5e5e 0x410bb000 0x41869000 0x3f000000 0x3f800000 0x41100000 0xffa4a4a4
 d9rt
@@ -1636,6 +1940,7 @@ case point-random-8
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x40d76000 0xbfcf8000 0x3f000000 0x3f800000 0x3f400000 0xff404040
 d9rt
@@ -1644,6 +1949,7 @@ case point-random-9
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x41065000 0x40c20000 0x3f000000 0x3f800000 0x40880000 0xff686868
 d9rt
@@ -1652,6 +1958,7 @@ case point-random-10
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 2 0x41717000 0x40c62000 0x3f000000 0x3f800000 0x41000000 0xff909090 0x410b0000 0x40324000 0x3f000000 0x3f800000 0x41140000 0xffd6d6d6
 d9rt
@@ -1660,6 +1967,7 @@ case point-random-11
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 4 0x414dd000 0x40424000 0x3f000000 0x3f800000 0x3fc00000 0xffb8b8b8 0x4160a000 0xbf8c0000 0x3f000000 0x3f800000 0x41000000 0xfffefefe 0x414eb000 0x3fe28000 0x3f000000 0x3f800000 0x411c0000 0xff444444 0xbfe20000 0x40eea000 0x3f000000 0x3f800000 0x40880000 0xff8a8a8a
 d9rt
@@ -1668,6 +1976,7 @@ case point-random-12
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0xbf938000 0x411b5000 0x3f000000 0x3f800000 0x40b00000 0xffe0e0e0
 d9rt
@@ -1676,6 +1985,7 @@ case point-random-13
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0xbe400000 0x414cf000 0x3f000000 0x3f800000 0x40a00000 0xff080808
 d9rt
@@ -1684,6 +1994,7 @@ case point-random-14
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 2 0x3f740000 0xbeb60000 0x3f000000 0x3f800000 0x40d80000 0xff303030 0x41149000 0xbec20000 0x3f000000 0x3f800000 0x3fe00000 0xff767676
 d9rt
@@ -1692,6 +2003,7 @@ case point-random-15
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0x3e6c0000 0xbfc88000 0x3f000000 0x3f800000 0x40c80000 0xff585858
 d9rt
@@ -1700,6 +2012,7 @@ case point-random-16
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 4 0x403f0000 0x415d6000 0x3f000000 0x3f800000 0x40800000 0xff808080 0x3f820000 0x3fc80000 0x3f000000 0x3f800000 0x40f00000 0xffc6c6c6 0x413fc000 0x401fc000 0x3f000000 0x3f800000 0x41100000 0xff0c0c0c 0x3faf0000 0x40460000 0x3f000000 0x3f800000 0x41080000 0xff525252
 d9rt
@@ -1708,6 +2021,7 @@ case point-random-17
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 3 0x40588000 0x40be4000 0x3f000000 0x3f800000 0x41080000 0xffa8a8a8 0x40e62000 0x4186c800 0x3f000000 0x3f800000 0x41140000 0xffeeeeee 0x41387000 0x40faa000 0x3f000000 0x3f800000 0x41140000 0xff343434
 d9rt
@@ -1716,6 +2030,7 @@ case point-random-18
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 3 0x40f10000 0xbfa70000 0x3f000000 0x3f800000 0x3f800000 0xffd0d0d0 0x40e4e000 0x414ca000 0x3f000000 0x3f800000 0x40c00000 0xff161616 0x3faa0000 0x41710000 0x3f000000 0x3f800000 0x40400000 0xff5c5c5c
 d9rt
@@ -1724,6 +2039,7 @@ case point-random-19
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 4 0x40a1e000 0x41151000 0x3f000000 0x3f800000 0x40d80000 0xfff8f8f8 0x40fee000 0x3e680000 0x3f000000 0x3f800000 0x40a80000 0xff3e3e3e 0xbb800000 0x40eb8000 0x3f000000 0x3f800000 0x40200000 0xff848484 0xbf130000 0x4181c000 0x3f000000 0x3f800000 0x41180000 0xffcacaca
 d9rt
@@ -1732,6 +2048,7 @@ case point-random-20
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 3 0x41241000 0x41062000 0x3f000000 0x3f800000 0x40a00000 0xff202020 0x413f9000 0x4097e000 0x3f000000 0x3f800000 0x40200000 0xff666666 0x40270000 0x3fd20000 0x3f000000 0x3f800000 0x40400000 0xffacacac
 d9rt
@@ -1740,6 +2057,7 @@ case point-random-21
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 4 0x40484000 0x4186f800 0x3f000000 0x3f800000 0x3f000000 0xff484848 0x41304000 0x410e2000 0x3f000000 0x3f800000 0x40b00000 0xff8e8e8e 0x4146f000 0x415dc000 0x3f000000 0x3f800000 0x40200000 0xffd4d4d4 0x4117e000 0x41036000 0x3f000000 0x3f800000 0x40b00000 0xff1a1a1a
 d9rt
@@ -1748,6 +2066,7 @@ case point-random-22
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 3 0x40c90000 0x40c82000 0x3f000000 0x3f800000 0x40000000 0xff707070 0x41855800 0x417b9000 0x3f000000 0x3f800000 0x40d00000 0xffb6b6b6 0x401a8000 0x41895000 0x3f000000 0x3f800000 0x41000000 0xfffcfcfc
 d9rt
@@ -1756,6 +2075,7 @@ case point-random-23
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
+rs set 7 0
 d9fvf 0x64
 d9draw 1 3 0x41651000 0x3ef20000 0x3f000000 0x3f800000 0x41100000 0xff989898 0x40aaa000 0x4170f000 0x3f000000 0x3f800000 0x3f000000 0xffdedede 0x41082000 0x4183a800 0x3f000000 0x3f800000 0x40800000 0xff242424
 d9rt
@@ -1768,6 +2088,7 @@ d9xform 256 0x3f800000 0 0 0 0 0x3f800000 0 0 0 0 0x3f800000 0 0 0 0 0x3f800000
 d9xform 2 0x3f800000 0 0 0 0 0x3f800000 0 0 0 0 0x3f800000 0 0 0 0 0x3f800000
 d9xform 3 0x3f800000 0 0 0 0 0x3f800000 0 0 0 0 0x3f800000 0 0 0 0 0x3f800000
 d9viewport 0 0 16 16 0 0x3f800000
+rs set 7 0
 rs set 137 0
 rs set 154 0x40000000
 rs set 157 1
@@ -1786,6 +2107,7 @@ d9xform 256 0x3f800000 0 0 0 0 0x3f800000 0 0 0 0 0x3f800000 0 0 0 0 0x3f800000
 d9xform 2 0x3f800000 0 0 0 0 0x3f800000 0 0 0 0 0x3f800000 0 0 0 0 0x3f800000
 d9xform 3 0x3f800000 0 0 0 0 0x3f800000 0 0 0 0 0x3f800000 0 0 0 0 0x3f800000
 d9viewport 0 0 16 16 0 0x3f800000
+rs set 7 0
 rs set 137 0
 rs set 154 0x3e800000
 rs set 157 1
@@ -1804,6 +2126,7 @@ d9xform 256 0x3f800000 0 0 0 0 0x3f800000 0 0 0 0 0x3f800000 0 0 0 0 0x3f800000
 d9xform 2 0x3f800000 0 0 0 0 0x3f800000 0 0 0 0 0x3f800000 0 0 0 0 0x3f800000
 d9xform 3 0x3f800000 0 0 0 0 0x3f800000 0 0 0 0 0x3f800000 0 0 0 0 0x3f800000
 d9viewport 0 0 16 16 0 0x3f800000
+rs set 7 0
 rs set 137 0
 rs set 154 0x3e800000
 rs set 157 1
@@ -1822,6 +2145,7 @@ d9xform 256 0x3f800000 0 0 0 0 0x3f800000 0 0 0 0 0x3f800000 0 0 0 0 0x3f800000
 d9xform 2 0x3f800000 0 0 0 0 0x3f800000 0 0 0 0 0x3f800000 0 0 0 0 0x3f800000
 d9xform 3 0x3f800000 0 0 0 0 0x3f800000 0 0 0 0 0x3f800000 0 0 0 0 0x3f800000
 d9viewport 0 0 16 16 0 0x3f800000
+rs set 7 0
 rs set 137 0
 rs set 154 0x3e800000
 rs set 157 1
@@ -1840,6 +2164,7 @@ d9xform 256 0x3f800000 0 0 0 0 0x3f800000 0 0 0 0 0x3f800000 0 0 0 0 0x3f800000
 d9xform 2 0x3f800000 0 0 0 0 0x3f800000 0 0 0 0 0x3f800000 0 0 0 0 0x3f800000
 d9xform 3 0x3f800000 0 0 0 0 0x3f800000 0 0 0 0 0x3f800000 0 0 0 0 0x3f800000
 d9viewport 0 0 16 16 0 0x3f800000
+rs set 7 0
 rs set 137 0
 rs set 154 0x3f000000
 rs set 157 1
@@ -1858,6 +2183,7 @@ d9xform 256 0x3f800000 0 0 0 0 0x3f800000 0 0 0 0 0x3f800000 0 0 0 0 0x3f800000
 d9xform 2 0x3f800000 0 0 0 0 0x3f800000 0 0 0 0 0x3f800000 0 0 0 0 0x3f800000
 d9xform 3 0x3f800000 0 0 0 0 0x3f800000 0 0 0 0 0x3f800000 0 0 0 0 0x3f800000
 d9viewport 0 0 16 16 0 0x3f800000
+rs set 7 0
 rs set 137 0
 rs set 154 0x3e000000
 rs set 157 1
@@ -1876,6 +2202,7 @@ d9xform 256 0x3f800000 0 0 0 0 0x3f800000 0 0 0 0 0x3f800000 0 0 0 0 0x3f800000
 d9xform 2 0x3f800000 0 0 0 0 0x3f800000 0 0 0 0 0x3f800000 0 0 0 0 0x3f800000
 d9xform 3 0x3f800000 0 0 0 0 0x3f800000 0 0 0 0 0x3f800000 0 0 0 0 0x3f800000
 d9viewport 0 0 16 16 0 0x3f800000
+rs set 7 0
 rs set 137 0
 rs set 154 0x3f800000
 rs set 157 1
@@ -1894,6 +2221,7 @@ d9xform 256 0x3f800000 0 0 0 0 0x3f800000 0 0 0 0 0x3f800000 0 0 0 0 0x3f800000
 d9xform 2 0x3f800000 0 0 0 0 0x3f800000 0 0 0 0 0x3f800000 0 0 0 0 0x3f800000
 d9xform 3 0x3f800000 0 0 0 0 0x3f800000 0 0 0 0 0x3f800000 0 0 0 0 0x3f800000
 d9viewport 0 0 16 16 0 0x3f800000
+rs set 7 0
 rs set 137 0
 rs set 154 0x3e800000
 rs set 157 1
@@ -1912,6 +2240,7 @@ d9xform 256 0x3f800000 0 0 0 0 0x3f800000 0 0 0 0 0x3f800000 0 0 0 0 0x3f800000
 d9xform 2 0x3f800000 0 0 0 0 0x3f800000 0 0 0 0 0x3f800000 0 0 0 0 0x3f800000
 d9xform 3 0x3f800000 0 0 0 0 0x3f800000 0 0 0 0 0x3f800000 0 0 0 0 0x3f800000
 d9viewport 0 0 16 16 0 0x3f800000
+rs set 7 0
 rs set 137 0
 rs set 154 0x42800000
 rs set 157 1
