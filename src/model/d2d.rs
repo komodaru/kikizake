@@ -914,11 +914,15 @@ fn figure_bounds(figs: &[Fig], tp: impl Fn(P) -> P) -> [f32; 4] {
 
 /// GetBounds, `m` the world transform (None: NULL)
 pub fn bounds(g: &Geom, m: Option<&M>) -> Res<[f32; 4]> {
-    bounds_all(&g.filled(), m)
+    bounds_impl(g, m, false)
 }
 
 /// Bounds of all contours, including hollow figures used to fit scanner workspaces.
 pub(crate) fn bounds_all(g: &Geom, m: Option<&M>) -> Res<[f32; 4]> {
+    bounds_impl(g, m, true)
+}
+
+fn bounds_impl(g: &Geom, m: Option<&M>, include_hollow: bool) -> Res<[f32; 4]> {
     match (g, m) {
         (Geom::Rect([l, t, r, b]) | Geom::RRect([l, t, r, b, ..]), None) => {
             // (MEASURED: the rectangle put in order, a rounded one's radii not mattering)
@@ -937,14 +941,18 @@ pub(crate) fn bounds_all(g: &Geom, m: Option<&M>) -> Res<[f32; 4]> {
             Ok(rectangle_bounds([*l, *t, *r, *b], m))
         }
         (Geom::RRect(_), Some(m)) => curve_bounds(g, m),
-        (Geom::Path { figs, .. }, _) => line_bounds(figs, m),
+        (Geom::Path { figs, .. }, _) => line_bounds(figs, m, include_hollow),
         (Geom::BezierPath { figs, .. }, _) => {
-            if figs.is_empty() {
-                return line_bounds(&[], m);
+            let has_hollow = figs.iter().any(|f| f.hollow);
+            let g = if include_hollow { std::borrow::Cow::Borrowed(g) } else { g.filled() };
+            let (_, _, curves) = shape(&g);
+            if curves.is_empty() {
+                return line_bounds(&[], m, include_hollow);
             }
-            let (_, _, curves) = shape(g);
             let transformed;
-            let curves = if let Some(m) = m {
+            // A path without hollow figures can project its local box through a scale and translation.
+            let box_transform = m.filter(|m| m[1] == 0.0 && m[2] == 0.0 && !has_hollow);
+            let curves = if let Some(m) = m.filter(|m| box_transform.is_none() && **m != IDENTITY) {
                 transformed = curves.iter().map(|fig| fig.transformed(m)).collect::<Vec<_>>();
                 &transformed
             } else {
@@ -955,7 +963,8 @@ pub(crate) fn bounds_all(g: &Geom, m: Option<&M>) -> Res<[f32; 4]> {
                 hit(clause::D2D_BOUNDS_PATHNAN);
                 return Ok(NAN_BOUNDS);
             }
-            Ok(figure_bounds(curves, |p| p))
+            let b = figure_bounds(curves, |p| p);
+            Ok(box_transform.map_or(b, |m| rectangle_bounds(b, m)))
         }
         (Geom::Ell([cx, cy, rx, ry]), _) => {
             if cx.is_nan() || cy.is_nan() || !rx.is_finite() || !ry.is_finite() {
@@ -979,7 +988,7 @@ pub(crate) fn bounds_all(g: &Geom, m: Option<&M>) -> Res<[f32; 4]> {
             hit(clause::D2D_XF);
             // A missing world transform leaves the stored matrix available as-is.
             let combined = m.map(|m| mul(m0, m));
-            bounds_all(inner, Some(combined.as_ref().unwrap_or(m0)))
+            bounds_impl(inner, Some(combined.as_ref().unwrap_or(m0)), include_hollow)
         }
     }
 }
@@ -1014,38 +1023,35 @@ fn rectangle_bounds([l, t, r, b]: [f32; 4], m: &M) -> [f32; 4] {
 }
 
 /// GetBounds of a path: its figures' points through the world transform.
-fn line_bounds(figs: &[Figure], m: Option<&M>) -> Res<[f32; 4]> {
-    if figs.is_empty() {
-        hit(clause::D2D_BOUNDS_PATH);
+fn line_bounds(figs: &[Figure], m: Option<&M>, include_hollow: bool) -> Res<[f32; 4]> {
+    let points = figs.iter().filter(|f| include_hollow || !f.hollow).flat_map(|f| f.pts.iter().copied());
+    hit(clause::D2D_BOUNDS_PATH);
+    if points.clone().next().is_none() {
         return Ok([f32::INFINITY, f32::INFINITY, f32::MAX, f32::MAX]);
     }
-    let m = mul(&IDENTITY, m.unwrap_or(&IDENTITY));
-    // (MEASURED: a path with a NaN anywhere has four NaN bounds, every bit set)
-    if figs.iter().flat_map(|f| f.pts.iter()).any(|p| p.0.is_nan() || p.1.is_nan()) {
-        hit(clause::D2D_BOUNDS_PATHNAN);
-        return Ok(NAN_BOUNDS);
-    }
-    let mut b = [f32::INFINITY, f32::INFINITY, f32::NEG_INFINITY, f32::NEG_INFINITY];
-    hit(clause::D2D_BOUNDS_PATH);
-    let (mut nx, mut ny) = (false, false);
-    for f in figs {
-        for &(x, y) in &f.pts {
-            let (x, y) = apply(&m, x, y);
-            nx |= x.is_nan();
-            ny |= y.is_nan();
-            b = [b[0].min(x), b[1].min(y), b[2].max(x), b[3].max(y)];
+    let box_transform = m.filter(|m| m[1] == 0.0 && m[2] == 0.0 && !figs.iter().any(|f| f.hollow));
+    let transform = m.filter(|m| box_transform.is_none() && **m != IDENTITY);
+    let mut b = [f32::MAX, f32::MAX, -f32::MAX, -f32::MAX];
+    for (x, y) in points {
+        let (x, y) = transform.map_or((x, y), |m| apply(m, x, y));
+        if x.is_nan() || y.is_nan() {
+            hit(clause::D2D_BOUNDS_PATHNAN);
+            return Ok(NAN_BOUNDS);
+        }
+        if x < b[0] {
+            b[0] = x;
+        }
+        if y < b[1] {
+            b[1] = y;
+        }
+        if x > b[2] {
+            b[2] = x;
+        }
+        if y > b[3] {
+            b[3] = y;
         }
     }
-    // (MEASURED: an axis with a NaN corner has both its bounds NaN, every bit set)
-    if nx {
-        hit(clause::D2D_BOUNDS_NAN);
-        (b[0], b[2]) = (NAN_BOUNDS[0], NAN_BOUNDS[0]);
-    }
-    if ny {
-        hit(clause::D2D_BOUNDS_NAN);
-        (b[1], b[3]) = (NAN_BOUNDS[0], NAN_BOUNDS[0]);
-    }
-    Ok(b)
+    Ok(box_transform.map_or(b, |m| rectangle_bounds(b, m)))
 }
 
 fn segs(p: &[(f64, f64)]) -> Vec<((f64, f64), (f64, f64))> {

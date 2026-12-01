@@ -779,6 +779,7 @@ fn models_match_windows() {
                         || name.starts_with("bounds-affine-")
                         || name.starts_with("bounds-ellipse-axis-")
                         || name.starts_with("bounds-attached-nonfinite-")
+                        || name.starts_with("bounds-path-transform-")
                         || name.starts_with("layer-wide-curve-device-shear-bounded-")
                         || name.starts_with("layer-wide-curve-device-shear-x-cut-")
                         || name.starts_with("layer-wide-curve-device-shear-y-no-near-vertex-")
