@@ -1093,6 +1093,9 @@ tests/laws_opengl.rs::wgl_wide_outline_code_units_match_native_feedback exhausti
 tests/laws_opengl.rs::wgl_wide_outline_metrics_round_decimal_ties_away exhaustive WGL.FONT.OUTLINE.WIDE
 tests/laws_opengl.rs::wgl_font_modes_match_native_results exhaustive WGL.FONT.RENDER.MODE
 tests/laws_opengl.rs::wgl_bitmap_primitives_match_native_rejection exhaustive WGL.FONT.BITMAP.RANGE
+tests/laws_opengl.rs::wgl_stalled_outline_stops_the_executor pbt WGL.OTHER
+tests/laws_opengl.rs::wgl_outline_calls_within_primitives_do_not_return exhaustive WGL.OTHER
+tests/laws_opengl.rs::wgl_incomplete_outline_recordings_match_a_stalled_call exhaustive WGL.OTHER
 tests/laws_opengl.rs::wgl_font_compiler_names_match_native_state exhaustive WGL.FONT.LIST.RANGE
 tests/laws_opengl.rs::wgl_large_list_names_match_native_state_before_release exhaustive WGL.FONT.LIST.RANGE
 tests/laws_opengl.rs::wgl_maximum_list_name_lifetime_matches_windows exhaustive WGL.FONT.LIST.RANGE

@@ -2128,8 +2128,32 @@ fn wgl_bitmap_primitives_match_native_rejection() {
     }
 }
 
+proptest! {
+    #[test]
+    fn wgl_stalled_outline_stops_the_executor(
+        phase in 0..3,
+        wide in any::<bool>(),
+        first in any::<i32>(),
+        count in 0..=64,
+        base in any::<i32>(),
+        format in any::<i32>(),
+    ) {
+        let encoding = if wide { "w" } else { "a" };
+        let compile = match phase {
+            0 => "",
+            1 => "gl glNewList 55 0x1300\n",
+            _ => "gl glNewList 55 0x1301\n",
+        };
+        let input = format!(
+            "case stalled-outline\nglctx 32 choose 0x38 0 32 0 0 32 8\n{compile}gl glBegin 0\n             wglx fontoutline {encoding} {first} {count} {base} {format}\ngl glEnd\nend\ncase later\nend\n"
+        );
+        let cases = kikizake::case::parse_cases(&input);
+        prop_assert_eq!(kikizake::model::run("opengl", &cases), "kikizake opengl\ncase stalled-outline\n");
+    }
+}
+
 #[test]
-fn wgl_outline_calls_within_primitives_fail_as_unmodeled() {
+fn wgl_outline_calls_within_primitives_do_not_return() {
     // The watchdog measurements record an incomplete call for both encodings.
     for compile in ["", "gl glNewList 55 0x1300\n", "gl glNewList 55 0x1301\n"] {
         for encoding in ["a", "w"] {
@@ -2137,9 +2161,9 @@ fn wgl_outline_calls_within_primitives_fail_as_unmodeled() {
                 for format in [0, 1, 2] {
                     let input = format!("case outline-primitive\nglctx 32 choose 0x38 0 32 0 0 32 8\n{compile}gl glBegin 0\nwglx fontoutline {encoding} 65 {count} 100 {format}\ngl glEnd\nend\n");
                     let cases = kikizake::case::parse_cases(&input);
-                    let result = kikizake::model::run_case(&cases[0]);
-                    assert!(matches!(&result, Err(kikizake::model::Fail::Unmodeled(id)) if id.as_str() == "WGL.OTHER"),
-                            "{result:?}");
+                    let (result, ended) = kikizake::model::run_case_ended(&cases[0]);
+                    assert_eq!(ended, kikizake::model::Ended::Stalled);
+                    assert!(result.unwrap().is_empty());
                 }
             }
         }
@@ -2147,7 +2171,14 @@ fn wgl_outline_calls_within_primitives_fail_as_unmodeled() {
 }
 
 #[test]
-fn wgl_incomplete_outline_recordings_remain_unmodeled() {
+fn wgl_malformed_outline_is_rejected_before_calling_windows() {
+    let input = "case bad-outline\nglctx 32 choose 0x38 0 32 0 0 32 8\ngl glBegin 0\nwglx fontoutline w 65 1 100 invalid\nend\n";
+    let cases = kikizake::case::parse_cases(input);
+    assert_eq!(kikizake::model::run_case_ended(&cases[0]), (Err(kikizake::model::Fail::Bad), kikizake::model::Ended::Next));
+}
+
+#[test]
+fn wgl_incomplete_outline_recordings_match_a_stalled_call() {
     let recordings = include_str!("fixtures/opengl_outline_watchdog.txt");
     assert_eq!(recordings.lines().count(), 24);
     for row in recordings.lines() {
@@ -2169,9 +2200,9 @@ fn wgl_incomplete_outline_recordings_remain_unmodeled() {
         };
         let input = format!("case outline-watchdog\nglctx 32 choose 0x38 0 32 0 0 32 8\n{compile}gl glBegin 0\nwglx fontoutline {encoding} {first} {count} {base} {format}\nend\n");
         let cases = kikizake::case::parse_cases(&input);
-        let result = kikizake::model::run_case(&cases[0]);
-        assert!(matches!(&result, Err(kikizake::model::Fail::Unmodeled(id)) if id.as_str() == "WGL.OTHER"),
-                "{row}: {result:?}");
+        let (result, ended) = kikizake::model::run_case_ended(&cases[0]);
+        assert_eq!(ended, kikizake::model::Ended::Stalled, "{row}");
+        assert!(result.unwrap().is_empty(), "{row}");
     }
 }
 

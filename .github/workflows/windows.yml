@@ -32,6 +32,7 @@ on:
       - '.gitattributes'
       - 'tests/laws_nt.rs'
       - 'tests/windows.rs'
+      - 'tests/wgl-outline-stall.ps1'
       - '.github/workflows/windows.yml'
   push:
     branches: [main]
@@ -133,6 +134,10 @@ jobs:
             echo $st > "ref/$n/exit"
             echo "$n: exit $(cat "ref/$n/exit"), $(wc -l < "ref/$n/stdout.txt") lines, $((SECONDS - s)) s"
           done
+      - name: Verify nonreturning WGL outline calls
+        if: github.event_name == 'pull_request'
+        shell: pwsh
+        run: tests/wgl-outline-stall.ps1 -ExecutorsPath exe
       - name: Compare fresh measurements with the recorded outputs
         if: github.event_name == 'pull_request'
         shell: bash

@@ -103,6 +103,8 @@ pub enum Fail {
     /// the executor dies on this line (a crash inside Windows' code): the lines before it are
     /// the case's, and no later case runs
     Crash,
+    /// the executor's current call stays in a loop and never reaches the next line
+    Stalled,
     /// the recording compared with lacks an input the model depends on (an answer older than
     /// the case that records it): no clause is open, the answer is stale
     NoInput(Input),
@@ -130,6 +132,8 @@ pub enum Ended {
     Next,
     /// it died on the case's last printed line
     Crash,
+    /// a call remains running and prevents any more output
+    Stalled,
 }
 
 pub type Res<T> = Result<T, Fail>;
@@ -379,9 +383,10 @@ fn run_ops(case: &Case, gl: opengl::Gl) -> (Res<Vec<String>>, Ended) {
                     out.push(format!("bad line {}", op.line));
                     continue 'line;
                 }
-                Err(Fail::Crash) => {
+                Err(stop @ (Fail::Crash | Fail::Stalled)) => {
                     out.truncate(flushed);
-                    return (Ok(out), Ended::Crash);
+                    let ended = if stop == Fail::Crash { Ended::Crash } else { Ended::Stalled };
+                    return (Ok(out), ended);
                 }
                 Err(e @ (Fail::Bad | Fail::Unmodeled(_) | Fail::NoInput(_))) => return (Err(e), Ended::Next),
             }
@@ -391,9 +396,10 @@ fn run_ops(case: &Case, gl: opengl::Gl) -> (Res<Vec<String>>, Ended) {
     for a in apis.iter_mut() {
         match a.end() {
             Ok(()) => {}
-            Err(Fail::Crash) => {
+            Err(stop @ (Fail::Crash | Fail::Stalled)) => {
                 out.truncate(flushed);
-                return (Ok(out), Ended::Crash);
+                let ended = if stop == Fail::Crash { Ended::Crash } else { Ended::Stalled };
+                return (Ok(out), ended);
             }
             Err(e) => return (Err(e), Ended::Next),
         }
@@ -401,14 +407,14 @@ fn run_ops(case: &Case, gl: opengl::Gl) -> (Res<Vec<String>>, Ended) {
     (Ok(out), Ended::Next)
 }
 
-/// Evaluate in executor order. A crash includes the interrupted case.
+/// Evaluate in executor order, including the case that crashes or stalls.
 pub fn evaluate_cases(cases: &[Case]) -> impl Iterator<Item = (&Case, Res<Vec<String>>, Ended)> {
     let output = std::rc::Rc::default();
     let mut stopped = false;
     cases.iter().map_while(move |case| {
         if stopped { return None; }
         let (result, ended) = run_case_with_gl(case, opengl::Gl { ctx: None, output: std::rc::Rc::clone(&output) });
-        stopped = ended == Ended::Crash;
+        stopped = ended != Ended::Next;
         Some((case, result, ended))
     })
 }
@@ -435,12 +441,12 @@ pub fn run_report(suite: &str, cases: &[Case]) -> (String, Vec<String>) {
             }
             Err(Fail::Unmodeled(why)) => s += &format!("unmodeled {why}\n"),
             Err(Fail::NoInput(what)) => s += &format!("unmodeled input {what}\n"),
-            Err(Fail::Crash) => unreachable!("run_ops answers a crash as its lines"),
+            Err(Fail::Crash | Fail::Stalled) => unreachable!("run_ops answers an interrupted case as its printed lines"),
         }
         match ended {
             Ended::Next => {}
             // (the executor's output ends there, without "done")
-            Ended::Crash => return (s, invalid),
+            Ended::Crash | Ended::Stalled => return (s, invalid),
         }
     }
     (s + "done\n", invalid)
