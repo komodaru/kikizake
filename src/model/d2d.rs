@@ -3041,14 +3041,23 @@ impl D2d {
                             }
                             let bounds = bounds(&g, Some(&m))?;
                             let surface = bounds.map(f64::from);
-                            if scan_products_can_overflow(bounds)
-                                && let Some((_, figures, local)) = g.lines()
-                            {
-                                let transform = mul(&local, &m);
-                                let contours = figures.iter()
-                                    .map(|f| f.pts.iter().map(|&(x, y)| apply(&transform, x, y)));
-                                if finite_mask_copies(contours, height) {
-                                    return layer_push(tg, None, o, surface);
+                            if let Some((_, figures, local)) = g.lines() {
+                                if scan_products_can_overflow(bounds) {
+                                    let transform = mul(&local, &m);
+                                    let contours = figures.iter()
+                                        .map(|f| f.pts.iter().map(|&(x, y)| apply(&transform, x, y)));
+                                    if finite_mask_copies(contours, height) {
+                                        return layer_push(tg, None, o, surface);
+                                    }
+                                }
+                            } else if bounds.iter().any(|p| p.abs() >= FIXED_SCAN_LIMIT) {
+                                let (wind, _, figures) = shape(&Geom::Xf(Box::new(g.clone().into_owned()), m));
+                                if curve_points(&figures).all(|(x, y)| x.is_finite() && y.is_finite()) {
+                                    hit(clause::D2D_LAYER_CURVE);
+                                    let inside = clip_flattened_figures_to_guard(&figures, Frame::Antialiased)
+                                        .map(|ps| samples16(tg, &ps, wind));
+                                    // A failed cut leaves the backing surface to be copied.
+                                    return layer_push(tg, inside, o, surface);
                                 }
                             }
                             let (wind, ps) = fixed_polys(tg, &g, Frame::Antialiased, CurveClip::StrokeOrLayer)?;
@@ -4879,8 +4888,8 @@ fn has_wide_diagonal(figs: &[Fig]) -> bool {
     })
 }
 
-/// Clip flattened diagonal contours in device space, Y before X.
-fn clip_diagonal_figures(figs: &[Fig], frame: Frame) -> Option<Vec<Vec<(i64, i64)>>> {
+/// Flatten in device space, then clip to the guard along Y before X.
+fn clip_flattened_figures_to_guard(figs: &[Fig], frame: Frame) -> Option<Vec<Vec<(i64, i64)>>> {
     let last = RECTANGLE_DIAGONAL_GUARD - 1.0;
     flat_figs(figs, 0.25).iter().map(|f| {
         let points: Vec<_> = fig_points(f).collect();
@@ -4922,7 +4931,7 @@ fn fixed_curves(tg: &Target, figs: &[Fig], frame: Frame, mode: CurveClip) -> Res
                 hit(clause::D2D_FILL_CURVE_WIDE);
                 if has_wide_diagonal(figs) {
                     // A nonfinite strip crossing suppresses the whole fill.
-                    return Ok(clip_diagonal_figures(figs, frame).unwrap_or_default());
+                    return Ok(clip_flattened_figures_to_guard(figs, frame).unwrap_or_default());
                 }
                 FIXED_SCAN_LIMIT
             }
