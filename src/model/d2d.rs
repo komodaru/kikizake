@@ -4921,7 +4921,8 @@ fn fixed_curves(tg: &Target, figs: &[Fig], frame: Frame, mode: CurveClip) -> Res
             CurveClip::GeometryFill => {
                 hit(clause::D2D_FILL_CURVE_WIDE);
                 if has_wide_diagonal(figs) {
-                    return clip_diagonal_figures(figs, frame).ok_or(Fail::Unmodeled(open::D2D_RT));
+                    // A nonfinite strip crossing suppresses the whole fill.
+                    return Ok(clip_diagonal_figures(figs, frame).unwrap_or_default());
                 }
                 FIXED_SCAN_LIMIT
             }

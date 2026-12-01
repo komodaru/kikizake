@@ -615,6 +615,14 @@ fn models_match_windows() {
                     assert_eq!(lower, falling_sample("reversed-winding", aa), "{s}-{arch} {aa}");
                     assert_eq!(lower, falling_sample("rounded", aa), "{s}-{arch} {aa}");
                 }
+                for aa in ["aliased", "per"] {
+                    for order in ["first", "last", "hollow"] {
+                        let read = |range| pixels(&format!("fill-wide-diagonal-product-compound-{range}-{order}-{aa}"));
+                        let product = read("product");
+                        assert_eq!(product, read("span"), "{s}-{arch} {order} {aa}");
+                        assert_eq!(product == read("finite"), order == "hollow", "{s}-{arch} {order} {aa}");
+                    }
+                }
                 assert_ne!(falling_sample("lower-edge", "per"), falling_sample("one-eighth-shift", "per"), "{s}-{arch}");
                 for (name, lit) in [("lower-edge", 5), ("upper-edge", 0)] {
                     let white = falling_sample(name, "aliased").iter().flat_map(|row| row.as_bytes().chunks_exact(8))
@@ -756,7 +764,7 @@ fn models_match_windows() {
                     layer_case(name) || large_layer(name) || infinite_layer(name) || finite_layer(name) || cut_layer(name) || incomplete_layer(name) || copy_layer(name) || layer_rounding(name) || solid_layer_brush(name) || view_case(name) || strip_case(name) || name.starts_with("bitmap-src-") || name.starts_with("gradient-") || name.starts_with("workspace-")
                         || name.starts_with("curve-diagonal-")
                         || name.starts_with("fill-wide-diagonal-band-")
-                        || name.starts_with("fill-wide-diagonal-product-finite-")
+                        || name.starts_with("fill-wide-diagonal-product-")
                         || name.starts_with("aliased-grid-tie-")
                         || name.starts_with("tess-number-")
                         || name.starts_with("simp-number-")

@@ -34690,6 +34690,206 @@ d2fillg 1 255 255 255 255
 d2fill 1 1 3 3 255 1 15 255
 d2read
 end
+case fill-wide-diagonal-product-compound-finite-first-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2path 0 alt m 0xdf7fffff 0xdf7fffff 0x5f7fffff 0x5f7fffff c 2 4 4 2 5 1 2 0 z m 1 1 3 1 3 3 1 3 z
+d2fillg 0 255 255 255 255
+d2fill 6 1 8 3 255 1 15 255
+d2read
+end
+case fill-wide-diagonal-product-compound-finite-first-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2path 0 alt m 0xdf7fffff 0xdf7fffff 0x5f7fffff 0x5f7fffff c 2 4 4 2 5 1 2 0 z m 1 1 3 1 3 3 1 3 z
+d2fillg 0 255 255 255 255
+d2fill 6 1 8 3 255 1 15 255
+d2read
+end
+case fill-wide-diagonal-product-compound-finite-last-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2path 0 wind m 1 1 3 1 3 3 1 3 z m 0xdf7fffff 0xdf7fffff 0x5f7fffff 0x5f7fffff c 2 4 4 2 5 1 2 0 z
+d2fillg 0 255 255 255 255
+d2fill 6 1 8 3 255 1 15 255
+d2read
+end
+case fill-wide-diagonal-product-compound-finite-last-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2path 0 wind m 1 1 3 1 3 3 1 3 z m 0xdf7fffff 0xdf7fffff 0x5f7fffff 0x5f7fffff c 2 4 4 2 5 1 2 0 z
+d2fillg 0 255 255 255 255
+d2fill 6 1 8 3 255 1 15 255
+d2read
+end
+case fill-wide-diagonal-product-compound-finite-hollow-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2path 0 alt m 1 1 3 1 3 3 1 3 z h 0xdf7fffff 0xdf7fffff 0x5f7fffff 0x5f7fffff c 2 4 4 2 5 1 2 0 z
+d2fillg 0 255 255 255 255
+d2fill 6 1 8 3 255 1 15 255
+d2read
+end
+case fill-wide-diagonal-product-compound-finite-hollow-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2path 0 alt m 1 1 3 1 3 3 1 3 z h 0xdf7fffff 0xdf7fffff 0x5f7fffff 0x5f7fffff c 2 4 4 2 5 1 2 0 z
+d2fillg 0 255 255 255 255
+d2fill 6 1 8 3 255 1 15 255
+d2read
+end
+case fill-wide-diagonal-product-compound-product-first-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2path 0 alt m 0xdf800000 0xdf800000 0x5f800000 0x5f800000 c 2 4 4 2 5 1 2 0 z m 1 1 3 1 3 3 1 3 z
+d2fillg 0 255 255 255 255
+d2fill 6 1 8 3 255 1 15 255
+d2read
+end
+case fill-wide-diagonal-product-compound-product-first-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2path 0 alt m 0xdf800000 0xdf800000 0x5f800000 0x5f800000 c 2 4 4 2 5 1 2 0 z m 1 1 3 1 3 3 1 3 z
+d2fillg 0 255 255 255 255
+d2fill 6 1 8 3 255 1 15 255
+d2read
+end
+case fill-wide-diagonal-product-compound-product-last-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2path 0 wind m 1 1 3 1 3 3 1 3 z m 0xdf800000 0xdf800000 0x5f800000 0x5f800000 c 2 4 4 2 5 1 2 0 z
+d2fillg 0 255 255 255 255
+d2fill 6 1 8 3 255 1 15 255
+d2read
+end
+case fill-wide-diagonal-product-compound-product-last-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2path 0 wind m 1 1 3 1 3 3 1 3 z m 0xdf800000 0xdf800000 0x5f800000 0x5f800000 c 2 4 4 2 5 1 2 0 z
+d2fillg 0 255 255 255 255
+d2fill 6 1 8 3 255 1 15 255
+d2read
+end
+case fill-wide-diagonal-product-compound-product-hollow-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2path 0 alt m 1 1 3 1 3 3 1 3 z h 0xdf800000 0xdf800000 0x5f800000 0x5f800000 c 2 4 4 2 5 1 2 0 z
+d2fillg 0 255 255 255 255
+d2fill 6 1 8 3 255 1 15 255
+d2read
+end
+case fill-wide-diagonal-product-compound-product-hollow-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2path 0 alt m 1 1 3 1 3 3 1 3 z h 0xdf800000 0xdf800000 0x5f800000 0x5f800000 c 2 4 4 2 5 1 2 0 z
+d2fillg 0 255 255 255 255
+d2fill 6 1 8 3 255 1 15 255
+d2read
+end
+case fill-wide-diagonal-product-compound-span-first-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2path 0 alt m -2e38 -2e38 2e38 2e38 c 2 4 4 2 5 1 2 0 z m 1 1 3 1 3 3 1 3 z
+d2fillg 0 255 255 255 255
+d2fill 6 1 8 3 255 1 15 255
+d2read
+end
+case fill-wide-diagonal-product-compound-span-first-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2path 0 alt m -2e38 -2e38 2e38 2e38 c 2 4 4 2 5 1 2 0 z m 1 1 3 1 3 3 1 3 z
+d2fillg 0 255 255 255 255
+d2fill 6 1 8 3 255 1 15 255
+d2read
+end
+case fill-wide-diagonal-product-compound-span-last-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2path 0 wind m 1 1 3 1 3 3 1 3 z m -2e38 -2e38 2e38 2e38 c 2 4 4 2 5 1 2 0 z
+d2fillg 0 255 255 255 255
+d2fill 6 1 8 3 255 1 15 255
+d2read
+end
+case fill-wide-diagonal-product-compound-span-last-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2path 0 wind m 1 1 3 1 3 3 1 3 z m -2e38 -2e38 2e38 2e38 c 2 4 4 2 5 1 2 0 z
+d2fillg 0 255 255 255 255
+d2fill 6 1 8 3 255 1 15 255
+d2read
+end
+case fill-wide-diagonal-product-compound-span-hollow-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2path 0 alt m 1 1 3 1 3 3 1 3 z h -2e38 -2e38 2e38 2e38 c 2 4 4 2 5 1 2 0 z
+d2fillg 0 255 255 255 255
+d2fill 6 1 8 3 255 1 15 255
+d2read
+end
+case fill-wide-diagonal-product-compound-span-hollow-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2path 0 alt m 1 1 3 1 3 3 1 3 z h -2e38 -2e38 2e38 2e38 c 2 4 4 2 5 1 2 0 z
+d2fillg 0 255 255 255 255
+d2fill 6 1 8 3 255 1 15 255
+d2read
+end
+case layer-wide-curve-mask-horizontal-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 0 3.5 8e36 1.25
+d2xf 1 0 1 0 0 1 0 0
+d2layer 0xff800000 0xff800000 0x7f800000 0x7f800000 1 1
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-wide-curve-mask-horizontal-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 0 3.5 8e36 1.25
+d2xf 1 0 1 0 0 1 0 0
+d2layer 0xff800000 0xff800000 0x7f800000 0x7f800000 1 1
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-wide-curve-mask-diagonal-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 0 3.5 8e36 1.25
+d2xf 1 0 1 1 0 1 0 0
+d2layer 0xff800000 0xff800000 0x7f800000 0x7f800000 1 1
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-wide-curve-mask-diagonal-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 0 3.5 8e36 1.25
+d2xf 1 0 1 1 0 1 0 0
+d2layer 0xff800000 0xff800000 0x7f800000 0x7f800000 1 1
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
 case fill-wide-diagonal-band-falling-ellipse-aliased
 d2target 17 11
 d2aa aliased

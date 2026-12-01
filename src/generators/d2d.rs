@@ -3876,6 +3876,46 @@ d2read
 end");
         }
     }
+    for (range, start, end) in [
+        ("finite", "0xdf7fffff", "0x5f7fffff"),
+        ("product", "0xdf800000", "0x5f800000"),
+        ("span", "-2e38", "2e38"),
+    ] {
+        let wide = format!("{start} {start} {end} {end} c 2 4 4 2 5 1 2 0 z");
+        let local = "m 1 1 3 1 3 3 1 3 z";
+        for (order, rule, path) in [
+            ("first", "alt", format!("m {wide} {local}")),
+            ("last", "wind", format!("{local} m {wide}")),
+            ("hollow", "alt", format!("{local} h {wide}")),
+        ] {
+            for aa in ["aliased", "per"] {
+                writeln!(s, "case fill-wide-diagonal-product-compound-{range}-{order}-{aa}
+d2target 8 8
+d2aa {aa}
+d2clear 19 55 87 201
+d2path 0 {rule} {path}
+d2fillg 0 255 255 255 255
+d2fill 6 1 8 3 255 1 15 255
+d2read
+end");
+            }
+        }
+    }
+    // The same large ellipse can leave different backing and composited pixels
+    // when it is used as the geometric mask of an unconstrained layer.
+    for (axis, slope) in [("horizontal", 0), ("diagonal", 1)] {
+        for (stage, pop) in [("backing", ""), ("composite", "d2poplayer\n")] {
+            writeln!(s, "case layer-wide-curve-mask-{axis}-{stage}
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 0 3.5 8e36 1.25
+d2xf 1 0 1 {slope} 0 1 0 0
+d2layer 0xff800000 0xff800000 0x7f800000 0x7f800000 1 1
+d2fill 0 0 8 8 255 192 33 255
+{pop}d2read
+end");
+        }
+    }
     // The distant diagonal edges have intercepts between sample boundaries.
     for (name, aa, target, clear, figure, transform, fill) in [
         ("falling-ellipse", "aliased", "17 11", "19 55 87 201", "d2ell 0 -0.2 -1.5 5e18 0.3125", "d2xform -1 1 0 1 8.5 -2.0", "0 255 255 255 255"),
