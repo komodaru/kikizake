@@ -320,8 +320,11 @@ pub enum TriCut<const N: usize> {
     Whole,
     /// every vertex outside one side: nothing drawn
     Gone,
-    /// cut: the polygon's vertices in 256ths of a pixel (x + 1/2), drawn as a fan from the first
-    Fan(Vec<TriVertex<N>>),
+    /// Polygon vertices in 256ths of a pixel, drawn as a fan from the first.
+    Fan {
+        vertices: Vec<TriVertex<N>>,
+        rebuild_diffuse: bool,
+    },
 }
 
 /// WARP's ClipTriangle for a pretransformed triangle (rhw 1) on a w × h viewport at the origin,
@@ -381,7 +384,14 @@ pub fn cut_tri<const N: usize>(v: [(i64, i64); 3], attrs: [[f32; N]; 3], w: i64,
     if poly.len() < 3 {
         return Ok(TriCut::Gone);
     }
-    Ok(TriCut::Fan(poly.iter().map(|e| Ok(TriVertex { pos: screen(e, w, h)?, attrs: e.a })).collect::<Res<_>>()?))
+    let skip_right = !any(1) && v.iter().any(|&(x, _)| x > right);
+    let skip_bottom = !any(3) && v.iter().any(|&(_, y)| y > bottom);
+    let clamped = |e: &CutEnd<N>| skip_right && e.x > e.w || skip_bottom && e.y < -e.w;
+    // Diffuse-only shading keeps the original planes when the fan's anchor is clamped.
+    // A clamp at another vertex uses the fan planes (d3d7shade clip-diffuse-*).
+    let rebuild_diffuse = poly.iter().any(clamped) && !poly.first().is_some_and(clamped);
+    let vertices = poly.iter().map(|e| Ok(TriVertex { pos: screen(e, w, h)?, attrs: e.a })).collect::<Res<_>>()?;
+    Ok(TriCut::Fan { vertices, rebuild_diffuse })
 }
 
 /// a TL end (16ths of a pixel, rhw 1) in WARP's clip space on a w × h viewport

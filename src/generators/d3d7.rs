@@ -715,6 +715,51 @@ end");
             }
         }
     }
+    // Include shapes whose clamp affects the fan's anchor and shapes with a clamped side vertex.
+    for (name, triangle) in [
+        ("top-left-control", "0xffff0000/0xff00ff00/0xff0000ff -16 -13 40 106 160 42"),
+        ("top-right-basis", "0xffff0000/0xff00ff00/0xff0000ff 192 -13 136 106 16 42"),
+        ("top-right-mixed", "0xffbe7538/0xff6e729f/0xfffa18bc 192 -13 136 106 16 42"),
+        ("bottom-right-basis", "0xffff0000/0xff00ff00/0xff0000ff 190 196 154 46 37 160"),
+        ("bottom-right-mixed", "0xff959714/0xffa8a4b3/0xff804458 190 196 154 46 37 160"),
+        ("top-right-anchor-basis", "0xffff0000/0xff00ff00/0xff0000ff 192 -10 64 102 112 -2"),
+        ("top-right-anchor-mixed", "0xff1ba47d/0xffcd3392/0xff9e7f7e 192 -10 64 102 112 -2"),
+        ("bottom-left-anchor-basis", "0xffff0000/0xff00ff00/0xff0000ff -17 192 118 42 47 160"),
+        ("bottom-left-anchor-mixed", "0xff120437/0xff8716bf/0xff470a4e -17 192 118 42 47 160"),
+        ("bottom-left-second-anchor", "0xff05a15e/0xffe56ce6/0xffea1b3b -9 187 5 103 116 172"),
+    ] {
+        writeln!(s, "case clip-diffuse-{name}
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri {triangle}
+d3ddump
+end");
+    }
+    for (corner, coords) in [
+        ("top-right", "192 -13 136 106 16 42"),
+        ("bottom-right", "190 196 154 46 37 160"),
+    ] {
+        for device in ["hal", "tnl"] {
+            for format in ["32", "565", "555"] {
+                for (mode, shade, blend) in [("opaque", 2, false), ("blend", 2, true), ("flat-blend", 1, true)] {
+                    writeln!(s, "case clip-diffuse-format-{corner}-{device}-{format}-{mode}
+d3d 7
+d3ddev {device} {format} 12 12
+d3drs set 22 1
+d3drs set 9 {shade}");
+                    if blend {
+                        writeln!(s, "d3drs set 19 5\nd3drs set 20 6\nd3drs set 27 1");
+                    }
+                    writeln!(s, "d3dclear 0xff6d341c
+d3dtri 0xa2bd413d/0xa211d783/0xa23347d9 {coords}
+d3ddump
+end");
+                }
+            }
+        }
+    }
     s
 }
 
