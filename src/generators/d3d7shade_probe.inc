@@ -12824,3 +12824,1155 @@ d3dclear 0xff260e4d
 d3dtri 0x0080c040/0xff2080e0/0x807f625a -24 16 152 60 64 144
 d3ddump
 end
+case clip-viewport-axis-039-4-nominal-hal-32
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 229 140 197 -9 -15 186
+d3ddump
+end
+case clip-viewport-axis-039-4-nominal-hal-565
+d3d 7
+d3ddev hal 565 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 229 140 197 -9 -15 186
+d3ddump
+end
+case clip-viewport-axis-039-4-nominal-hal-555
+d3d 7
+d3ddev hal 555 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 229 140 197 -9 -15 186
+d3ddump
+end
+case clip-viewport-axis-039-4-nominal-tnl-32
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 229 140 197 -9 -15 186
+d3ddump
+end
+case clip-viewport-axis-039-4-nominal-tnl-565
+d3d 7
+d3ddev tnl 565 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 229 140 197 -9 -15 186
+d3ddump
+end
+case clip-viewport-axis-039-4-nominal-tnl-555
+d3d 7
+d3ddev tnl 555 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 229 140 197 -9 -15 186
+d3ddump
+end
+case clip-viewport-axis-039-4-left-hal-32
+d3d 7
+d3ddev hal 32 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 229 204 197 55 -15 250
+d3ddump
+end
+case clip-viewport-axis-039-4-left-hal-565
+d3d 7
+d3ddev hal 565 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 229 204 197 55 -15 250
+d3ddump
+end
+case clip-viewport-axis-039-4-left-hal-555
+d3d 7
+d3ddev hal 555 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 229 204 197 55 -15 250
+d3ddump
+end
+case clip-viewport-axis-039-4-left-tnl-32
+d3d 7
+d3ddev tnl 32 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 229 204 197 55 -15 250
+d3ddump
+end
+case clip-viewport-axis-039-4-left-tnl-565
+d3d 7
+d3ddev tnl 565 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 229 204 197 55 -15 250
+d3ddump
+end
+case clip-viewport-axis-039-4-left-tnl-555
+d3d 7
+d3ddev tnl 555 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 229 204 197 55 -15 250
+d3ddump
+end
+case clip-viewport-axis-039-4-right-hal-32
+d3d 7
+d3ddev hal 32 16 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 293 204 261 55 49 250
+d3ddump
+end
+case clip-viewport-axis-039-4-right-hal-565
+d3d 7
+d3ddev hal 565 16 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 293 204 261 55 49 250
+d3ddump
+end
+case clip-viewport-axis-039-4-right-hal-555
+d3d 7
+d3ddev hal 555 16 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 293 204 261 55 49 250
+d3ddump
+end
+case clip-viewport-axis-039-4-right-tnl-32
+d3d 7
+d3ddev tnl 32 16 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 293 204 261 55 49 250
+d3ddump
+end
+case clip-viewport-axis-039-4-right-tnl-565
+d3d 7
+d3ddev tnl 565 16 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 293 204 261 55 49 250
+d3ddump
+end
+case clip-viewport-axis-039-4-right-tnl-555
+d3d 7
+d3ddev tnl 555 16 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 293 204 261 55 49 250
+d3ddump
+end
+case clip-viewport-axis-039-4-top-hal-32
+d3d 7
+d3ddev hal 32 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 293 140 261 -9 49 186
+d3ddump
+end
+case clip-viewport-axis-039-4-top-hal-565
+d3d 7
+d3ddev hal 565 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 293 140 261 -9 49 186
+d3ddump
+end
+case clip-viewport-axis-039-4-top-hal-555
+d3d 7
+d3ddev hal 555 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 293 140 261 -9 49 186
+d3ddump
+end
+case clip-viewport-axis-039-4-top-tnl-32
+d3d 7
+d3ddev tnl 32 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 293 140 261 -9 49 186
+d3ddump
+end
+case clip-viewport-axis-039-4-top-tnl-565
+d3d 7
+d3ddev tnl 565 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 293 140 261 -9 49 186
+d3ddump
+end
+case clip-viewport-axis-039-4-top-tnl-555
+d3d 7
+d3ddev tnl 555 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 293 140 261 -9 49 186
+d3ddump
+end
+case clip-viewport-axis-039-4-bottom-hal-32
+d3d 7
+d3ddev hal 32 24 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 293 204 261 55 49 250
+d3ddump
+end
+case clip-viewport-axis-039-4-bottom-hal-565
+d3d 7
+d3ddev hal 565 24 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 293 204 261 55 49 250
+d3ddump
+end
+case clip-viewport-axis-039-4-bottom-hal-555
+d3d 7
+d3ddev hal 555 24 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 293 204 261 55 49 250
+d3ddump
+end
+case clip-viewport-axis-039-4-bottom-tnl-32
+d3d 7
+d3ddev tnl 32 24 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 293 204 261 55 49 250
+d3ddump
+end
+case clip-viewport-axis-039-4-bottom-tnl-565
+d3d 7
+d3ddev tnl 565 24 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 293 204 261 55 49 250
+d3ddump
+end
+case clip-viewport-axis-039-4-bottom-tnl-555
+d3d 7
+d3ddev tnl 555 24 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 293 204 261 55 49 250
+d3ddump
+end
+case clip-viewport-axis-039-4-interior-hal-32
+d3d 7
+d3ddev hal 32 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 293 204 261 55 49 250
+d3ddump
+end
+case clip-viewport-axis-039-4-interior-hal-565
+d3d 7
+d3ddev hal 565 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 293 204 261 55 49 250
+d3ddump
+end
+case clip-viewport-axis-039-4-interior-hal-555
+d3d 7
+d3ddev hal 555 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 293 204 261 55 49 250
+d3ddump
+end
+case clip-viewport-axis-039-4-interior-tnl-32
+d3d 7
+d3ddev tnl 32 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 293 204 261 55 49 250
+d3ddump
+end
+case clip-viewport-axis-039-4-interior-tnl-565
+d3d 7
+d3ddev tnl 565 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 293 204 261 55 49 250
+d3ddump
+end
+case clip-viewport-axis-039-4-interior-tnl-555
+d3d 7
+d3ddev tnl 555 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 293 204 261 55 49 250
+d3ddump
+end
+case clip-viewport-axis-055-4-nominal-hal-32
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 190 -14 119 186 -35 186
+d3ddump
+end
+case clip-viewport-axis-055-4-nominal-hal-565
+d3d 7
+d3ddev hal 565 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 190 -14 119 186 -35 186
+d3ddump
+end
+case clip-viewport-axis-055-4-nominal-hal-555
+d3d 7
+d3ddev hal 555 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 190 -14 119 186 -35 186
+d3ddump
+end
+case clip-viewport-axis-055-4-nominal-tnl-32
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 190 -14 119 186 -35 186
+d3ddump
+end
+case clip-viewport-axis-055-4-nominal-tnl-565
+d3d 7
+d3ddev tnl 565 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 190 -14 119 186 -35 186
+d3ddump
+end
+case clip-viewport-axis-055-4-nominal-tnl-555
+d3d 7
+d3ddev tnl 555 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 190 -14 119 186 -35 186
+d3ddump
+end
+case clip-viewport-axis-055-4-left-hal-32
+d3d 7
+d3ddev hal 32 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 190 50 119 250 -35 250
+d3ddump
+end
+case clip-viewport-axis-055-4-left-hal-565
+d3d 7
+d3ddev hal 565 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 190 50 119 250 -35 250
+d3ddump
+end
+case clip-viewport-axis-055-4-left-hal-555
+d3d 7
+d3ddev hal 555 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 190 50 119 250 -35 250
+d3ddump
+end
+case clip-viewport-axis-055-4-left-tnl-32
+d3d 7
+d3ddev tnl 32 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 190 50 119 250 -35 250
+d3ddump
+end
+case clip-viewport-axis-055-4-left-tnl-565
+d3d 7
+d3ddev tnl 565 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 190 50 119 250 -35 250
+d3ddump
+end
+case clip-viewport-axis-055-4-left-tnl-555
+d3d 7
+d3ddev tnl 555 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 190 50 119 250 -35 250
+d3ddump
+end
+case clip-viewport-axis-055-4-right-hal-32
+d3d 7
+d3ddev hal 32 16 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 254 50 183 250 29 250
+d3ddump
+end
+case clip-viewport-axis-055-4-right-hal-565
+d3d 7
+d3ddev hal 565 16 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 254 50 183 250 29 250
+d3ddump
+end
+case clip-viewport-axis-055-4-right-hal-555
+d3d 7
+d3ddev hal 555 16 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 254 50 183 250 29 250
+d3ddump
+end
+case clip-viewport-axis-055-4-right-tnl-32
+d3d 7
+d3ddev tnl 32 16 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 254 50 183 250 29 250
+d3ddump
+end
+case clip-viewport-axis-055-4-right-tnl-565
+d3d 7
+d3ddev tnl 565 16 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 254 50 183 250 29 250
+d3ddump
+end
+case clip-viewport-axis-055-4-right-tnl-555
+d3d 7
+d3ddev tnl 555 16 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 254 50 183 250 29 250
+d3ddump
+end
+case clip-viewport-axis-055-4-top-hal-32
+d3d 7
+d3ddev hal 32 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 254 -14 183 186 29 186
+d3ddump
+end
+case clip-viewport-axis-055-4-top-hal-565
+d3d 7
+d3ddev hal 565 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 254 -14 183 186 29 186
+d3ddump
+end
+case clip-viewport-axis-055-4-top-hal-555
+d3d 7
+d3ddev hal 555 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 254 -14 183 186 29 186
+d3ddump
+end
+case clip-viewport-axis-055-4-top-tnl-32
+d3d 7
+d3ddev tnl 32 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 254 -14 183 186 29 186
+d3ddump
+end
+case clip-viewport-axis-055-4-top-tnl-565
+d3d 7
+d3ddev tnl 565 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 254 -14 183 186 29 186
+d3ddump
+end
+case clip-viewport-axis-055-4-top-tnl-555
+d3d 7
+d3ddev tnl 555 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 254 -14 183 186 29 186
+d3ddump
+end
+case clip-viewport-axis-055-4-bottom-hal-32
+d3d 7
+d3ddev hal 32 24 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 254 50 183 250 29 250
+d3ddump
+end
+case clip-viewport-axis-055-4-bottom-hal-565
+d3d 7
+d3ddev hal 565 24 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 254 50 183 250 29 250
+d3ddump
+end
+case clip-viewport-axis-055-4-bottom-hal-555
+d3d 7
+d3ddev hal 555 24 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 254 50 183 250 29 250
+d3ddump
+end
+case clip-viewport-axis-055-4-bottom-tnl-32
+d3d 7
+d3ddev tnl 32 24 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 254 50 183 250 29 250
+d3ddump
+end
+case clip-viewport-axis-055-4-bottom-tnl-565
+d3d 7
+d3ddev tnl 565 24 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 254 50 183 250 29 250
+d3ddump
+end
+case clip-viewport-axis-055-4-bottom-tnl-555
+d3d 7
+d3ddev tnl 555 24 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 254 50 183 250 29 250
+d3ddump
+end
+case clip-viewport-axis-055-4-interior-hal-32
+d3d 7
+d3ddev hal 32 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 254 50 183 250 29 250
+d3ddump
+end
+case clip-viewport-axis-055-4-interior-hal-565
+d3d 7
+d3ddev hal 565 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 254 50 183 250 29 250
+d3ddump
+end
+case clip-viewport-axis-055-4-interior-hal-555
+d3d 7
+d3ddev hal 555 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 254 50 183 250 29 250
+d3ddump
+end
+case clip-viewport-axis-055-4-interior-tnl-32
+d3d 7
+d3ddev tnl 32 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 254 50 183 250 29 250
+d3ddump
+end
+case clip-viewport-axis-055-4-interior-tnl-565
+d3d 7
+d3ddev tnl 565 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 254 50 183 250 29 250
+d3ddump
+end
+case clip-viewport-axis-055-4-interior-tnl-555
+d3d 7
+d3ddev tnl 555 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 254 50 183 250 29 250
+d3ddump
+end
+case clip-viewport-axis-098-3-nominal-hal-32
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 48 178 -19 90 190 -10
+d3ddump
+end
+case clip-viewport-axis-098-3-nominal-hal-565
+d3d 7
+d3ddev hal 565 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 48 178 -19 90 190 -10
+d3ddump
+end
+case clip-viewport-axis-098-3-nominal-hal-555
+d3d 7
+d3ddev hal 555 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 48 178 -19 90 190 -10
+d3ddump
+end
+case clip-viewport-axis-098-3-nominal-tnl-32
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 48 178 -19 90 190 -10
+d3ddump
+end
+case clip-viewport-axis-098-3-nominal-tnl-565
+d3d 7
+d3ddev tnl 565 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 48 178 -19 90 190 -10
+d3ddump
+end
+case clip-viewport-axis-098-3-nominal-tnl-555
+d3d 7
+d3ddev tnl 555 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 48 178 -19 90 190 -10
+d3ddump
+end
+case clip-viewport-axis-098-3-left-hal-32
+d3d 7
+d3ddev hal 32 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 48 242 -19 154 190 54
+d3ddump
+end
+case clip-viewport-axis-098-3-left-hal-565
+d3d 7
+d3ddev hal 565 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 48 242 -19 154 190 54
+d3ddump
+end
+case clip-viewport-axis-098-3-left-hal-555
+d3d 7
+d3ddev hal 555 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 48 242 -19 154 190 54
+d3ddump
+end
+case clip-viewport-axis-098-3-left-tnl-32
+d3d 7
+d3ddev tnl 32 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 48 242 -19 154 190 54
+d3ddump
+end
+case clip-viewport-axis-098-3-left-tnl-565
+d3d 7
+d3ddev tnl 565 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 48 242 -19 154 190 54
+d3ddump
+end
+case clip-viewport-axis-098-3-left-tnl-555
+d3d 7
+d3ddev tnl 555 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 48 242 -19 154 190 54
+d3ddump
+end
+case clip-viewport-axis-098-3-right-hal-32
+d3d 7
+d3ddev hal 32 16 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 112 242 45 154 254 54
+d3ddump
+end
+case clip-viewport-axis-098-3-right-hal-565
+d3d 7
+d3ddev hal 565 16 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 112 242 45 154 254 54
+d3ddump
+end
+case clip-viewport-axis-098-3-right-hal-555
+d3d 7
+d3ddev hal 555 16 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 112 242 45 154 254 54
+d3ddump
+end
+case clip-viewport-axis-098-3-right-tnl-32
+d3d 7
+d3ddev tnl 32 16 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 112 242 45 154 254 54
+d3ddump
+end
+case clip-viewport-axis-098-3-right-tnl-565
+d3d 7
+d3ddev tnl 565 16 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 112 242 45 154 254 54
+d3ddump
+end
+case clip-viewport-axis-098-3-right-tnl-555
+d3d 7
+d3ddev tnl 555 16 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 112 242 45 154 254 54
+d3ddump
+end
+case clip-viewport-axis-098-3-top-hal-32
+d3d 7
+d3ddev hal 32 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 112 178 45 90 254 -10
+d3ddump
+end
+case clip-viewport-axis-098-3-top-hal-565
+d3d 7
+d3ddev hal 565 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 112 178 45 90 254 -10
+d3ddump
+end
+case clip-viewport-axis-098-3-top-hal-555
+d3d 7
+d3ddev hal 555 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 112 178 45 90 254 -10
+d3ddump
+end
+case clip-viewport-axis-098-3-top-tnl-32
+d3d 7
+d3ddev tnl 32 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 112 178 45 90 254 -10
+d3ddump
+end
+case clip-viewport-axis-098-3-top-tnl-565
+d3d 7
+d3ddev tnl 565 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 112 178 45 90 254 -10
+d3ddump
+end
+case clip-viewport-axis-098-3-top-tnl-555
+d3d 7
+d3ddev tnl 555 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 112 178 45 90 254 -10
+d3ddump
+end
+case clip-viewport-axis-098-3-bottom-hal-32
+d3d 7
+d3ddev hal 32 24 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 112 242 45 154 254 54
+d3ddump
+end
+case clip-viewport-axis-098-3-bottom-hal-565
+d3d 7
+d3ddev hal 565 24 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 112 242 45 154 254 54
+d3ddump
+end
+case clip-viewport-axis-098-3-bottom-hal-555
+d3d 7
+d3ddev hal 555 24 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 112 242 45 154 254 54
+d3ddump
+end
+case clip-viewport-axis-098-3-bottom-tnl-32
+d3d 7
+d3ddev tnl 32 24 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 112 242 45 154 254 54
+d3ddump
+end
+case clip-viewport-axis-098-3-bottom-tnl-565
+d3d 7
+d3ddev tnl 565 24 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 112 242 45 154 254 54
+d3ddump
+end
+case clip-viewport-axis-098-3-bottom-tnl-555
+d3d 7
+d3ddev tnl 555 24 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 112 242 45 154 254 54
+d3ddump
+end
+case clip-viewport-axis-098-3-interior-hal-32
+d3d 7
+d3ddev hal 32 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 112 242 45 154 254 54
+d3ddump
+end
+case clip-viewport-axis-098-3-interior-hal-565
+d3d 7
+d3ddev hal 565 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 112 242 45 154 254 54
+d3ddump
+end
+case clip-viewport-axis-098-3-interior-hal-555
+d3d 7
+d3ddev hal 555 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 112 242 45 154 254 54
+d3ddump
+end
+case clip-viewport-axis-098-3-interior-tnl-32
+d3d 7
+d3ddev tnl 32 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 112 242 45 154 254 54
+d3ddump
+end
+case clip-viewport-axis-098-3-interior-tnl-565
+d3d 7
+d3ddev tnl 565 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 112 242 45 154 254 54
+d3ddump
+end
+case clip-viewport-axis-098-3-interior-tnl-555
+d3d 7
+d3ddev tnl 555 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 112 242 45 154 254 54
+d3ddump
+end
+case clip-viewport-axis-223-4-nominal-hal-32
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 192 228 150 -29 -45 9
+d3ddump
+end
+case clip-viewport-axis-223-4-nominal-hal-565
+d3d 7
+d3ddev hal 565 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 192 228 150 -29 -45 9
+d3ddump
+end
+case clip-viewport-axis-223-4-nominal-hal-555
+d3d 7
+d3ddev hal 555 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 192 228 150 -29 -45 9
+d3ddump
+end
+case clip-viewport-axis-223-4-nominal-tnl-32
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 192 228 150 -29 -45 9
+d3ddump
+end
+case clip-viewport-axis-223-4-nominal-tnl-565
+d3d 7
+d3ddev tnl 565 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 192 228 150 -29 -45 9
+d3ddump
+end
+case clip-viewport-axis-223-4-nominal-tnl-555
+d3d 7
+d3ddev tnl 555 12 12
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 192 228 150 -29 -45 9
+d3ddump
+end
+case clip-viewport-axis-223-4-left-hal-32
+d3d 7
+d3ddev hal 32 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 192 292 150 35 -45 73
+d3ddump
+end
+case clip-viewport-axis-223-4-left-hal-565
+d3d 7
+d3ddev hal 565 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 192 292 150 35 -45 73
+d3ddump
+end
+case clip-viewport-axis-223-4-left-hal-555
+d3d 7
+d3ddev hal 555 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 192 292 150 35 -45 73
+d3ddump
+end
+case clip-viewport-axis-223-4-left-tnl-32
+d3d 7
+d3ddev tnl 32 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 192 292 150 35 -45 73
+d3ddump
+end
+case clip-viewport-axis-223-4-left-tnl-565
+d3d 7
+d3ddev tnl 565 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 192 292 150 35 -45 73
+d3ddump
+end
+case clip-viewport-axis-223-4-left-tnl-555
+d3d 7
+d3ddev tnl 555 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 192 292 150 35 -45 73
+d3ddump
+end
+case clip-viewport-axis-223-4-right-hal-32
+d3d 7
+d3ddev hal 32 16 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 256 292 214 35 19 73
+d3ddump
+end
+case clip-viewport-axis-223-4-right-hal-565
+d3d 7
+d3ddev hal 565 16 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 256 292 214 35 19 73
+d3ddump
+end
+case clip-viewport-axis-223-4-right-hal-555
+d3d 7
+d3ddev hal 555 16 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 256 292 214 35 19 73
+d3ddump
+end
+case clip-viewport-axis-223-4-right-tnl-32
+d3d 7
+d3ddev tnl 32 16 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 256 292 214 35 19 73
+d3ddump
+end
+case clip-viewport-axis-223-4-right-tnl-565
+d3d 7
+d3ddev tnl 565 16 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 256 292 214 35 19 73
+d3ddump
+end
+case clip-viewport-axis-223-4-right-tnl-555
+d3d 7
+d3ddev tnl 555 16 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 256 292 214 35 19 73
+d3ddump
+end
+case clip-viewport-axis-223-4-top-hal-32
+d3d 7
+d3ddev hal 32 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 256 228 214 -29 19 9
+d3ddump
+end
+case clip-viewport-axis-223-4-top-hal-565
+d3d 7
+d3ddev hal 565 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 256 228 214 -29 19 9
+d3ddump
+end
+case clip-viewport-axis-223-4-top-hal-555
+d3d 7
+d3ddev hal 555 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 256 228 214 -29 19 9
+d3ddump
+end
+case clip-viewport-axis-223-4-top-tnl-32
+d3d 7
+d3ddev tnl 32 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 256 228 214 -29 19 9
+d3ddump
+end
+case clip-viewport-axis-223-4-top-tnl-565
+d3d 7
+d3ddev tnl 565 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 256 228 214 -29 19 9
+d3ddump
+end
+case clip-viewport-axis-223-4-top-tnl-555
+d3d 7
+d3ddev tnl 555 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 256 228 214 -29 19 9
+d3ddump
+end
+case clip-viewport-axis-223-4-bottom-hal-32
+d3d 7
+d3ddev hal 32 24 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 256 292 214 35 19 73
+d3ddump
+end
+case clip-viewport-axis-223-4-bottom-hal-565
+d3d 7
+d3ddev hal 565 24 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 256 292 214 35 19 73
+d3ddump
+end
+case clip-viewport-axis-223-4-bottom-hal-555
+d3d 7
+d3ddev hal 555 24 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 256 292 214 35 19 73
+d3ddump
+end
+case clip-viewport-axis-223-4-bottom-tnl-32
+d3d 7
+d3ddev tnl 32 24 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 256 292 214 35 19 73
+d3ddump
+end
+case clip-viewport-axis-223-4-bottom-tnl-565
+d3d 7
+d3ddev tnl 565 24 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 256 292 214 35 19 73
+d3ddump
+end
+case clip-viewport-axis-223-4-bottom-tnl-555
+d3d 7
+d3ddev tnl 555 24 16
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 256 292 214 35 19 73
+d3ddump
+end
+case clip-viewport-axis-223-4-interior-hal-32
+d3d 7
+d3ddev hal 32 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 256 292 214 35 19 73
+d3ddump
+end
+case clip-viewport-axis-223-4-interior-hal-565
+d3d 7
+d3ddev hal 565 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 256 292 214 35 19 73
+d3ddump
+end
+case clip-viewport-axis-223-4-interior-hal-555
+d3d 7
+d3ddev hal 555 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 256 292 214 35 19 73
+d3ddump
+end
+case clip-viewport-axis-223-4-interior-tnl-32
+d3d 7
+d3ddev tnl 32 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 256 292 214 35 19 73
+d3ddump
+end
+case clip-viewport-axis-223-4-interior-tnl-565
+d3d 7
+d3ddev tnl 565 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 256 292 214 35 19 73
+d3ddump
+end
+case clip-viewport-axis-223-4-interior-tnl-555
+d3d 7
+d3ddev tnl 555 24 24
+d3drs set 22 1
+d3dclear 0
+d3dtri 0xffffffff 256 292 214 35 19 73
+d3ddump
+end
