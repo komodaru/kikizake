@@ -102,6 +102,14 @@ fn models_match_windows() {
             {
                 bad.push(format!("{s}-{arch}: expected a successful recording and exact output for every operation"));
             }
+            if *s == "d3d7shade" {
+                let effects = |name: &str| name.starts_with("gouraud-effects-");
+                let expected = recorded.cases.iter().filter(|(name, _)| effects(name));
+                let actual = modeled.cases.iter().filter(|(name, _)| effects(name));
+                if expected.clone().count() != 20 || !actual.eq(expected) {
+                    bad.push(format!("{s}-{arch}: expected exact output for all 20 HAL triangle effect cases"));
+                }
+            }
             if *s == "d2dgradientmap" {
                 let pixels = |name: &str, size: usize| {
                     let (_, lines) = recorded.cases.iter().find(|(n, _)| n == name).unwrap_or_else(|| panic!("missing {name} on {arch}"));

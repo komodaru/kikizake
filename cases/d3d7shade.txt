@@ -40466,3 +40466,267 @@ d3dclear 0
 d3dtri 0x359dc0ae/0x3c808b2a/0x915e66d8 858 89 236 195 284 172
 d3ddump
 end
+case gouraud-effects-hal-32-gouraud-specular
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 0
+d3drs set 29 1
+d3drs set 34 0xff4080c0
+d3dclear 0
+d3dtri 0xff83c7df/0xff58d0ed/0xff902cb0 32 24 136 48 93 142 spec 0xff108040/0x80407f11/0x0101052f
+d3ddump
+end
+case gouraud-effects-hal-32-gouraud-fog
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 1
+d3drs set 29 0
+d3drs set 34 0xff4080c0
+d3dclear 0
+d3dtri 0xffa3c2dd/0xffd2e5af/0xff298e7d 17 21 145 26 39 149 spec 0xff108040/0x80407f11/0x0101052f
+d3ddump
+end
+case gouraud-effects-hal-32-gouraud-both
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 1
+d3drs set 29 1
+d3drs set 34 0xff4080c0
+d3dclear 0
+d3dtri 0xffdb615b/0xffb1c0e3/0xffb66cb0 16 16 160 16 16 160 spec 0xff108040/0x80407f11/0x0101052f
+d3ddump
+end
+case gouraud-effects-tnl-565-gouraud-specular
+d3d 7
+d3ddev tnl 565 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 0
+d3drs set 29 1
+d3drs set 34 0xff4080c0
+d3dclear 0
+d3dtri 0xff3fdda5/0xff3d3a08/0xffadd46e 17 21 145 26 39 149 spec 0xff108040/0x80407f11/0x0101052f
+d3ddump
+end
+case gouraud-effects-tnl-565-gouraud-fog
+d3d 7
+d3ddev tnl 565 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 1
+d3drs set 29 0
+d3drs set 34 0xff4080c0
+d3dclear 0
+d3dtri 0xffd52126/0xffc38b37/0xff8f3018 17 21 145 26 39 149 spec 0xff108040/0x80407f11/0x0101052f
+d3ddump
+end
+case gouraud-effects-tnl-565-gouraud-both
+d3d 7
+d3ddev tnl 565 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 1
+d3drs set 29 1
+d3drs set 34 0xff4080c0
+d3dclear 0
+d3dtri 0xff51606b/0xffbacaba/0xffa43d67 16 16 160 16 16 160 spec 0xff108040/0x80407f11/0x0101052f
+d3ddump
+end
+case gouraud-effects-hal-565-flat-specular
+d3d 7
+d3ddev hal 565 12 12
+d3drs set 22 1
+d3drs set 9 1
+d3drs set 28 0
+d3drs set 29 1
+d3drs set 34 0xff4080c0
+d3dclear 0
+d3dtri 0xffb8bf9d/0xff9c9e77/0xffac09c6 16 16 160 16 16 160 spec 0xff108040/0x80407f11/0x0101052f
+d3ddump
+end
+case gouraud-effects-hal-565-flat-fog
+d3d 7
+d3ddev hal 565 12 12
+d3drs set 22 1
+d3drs set 9 1
+d3drs set 28 1
+d3drs set 29 0
+d3drs set 34 0xff4080c0
+d3dclear 0
+d3dtri 0xffdaa4ea/0xff84f8f5/0xff77e56f 17 21 145 26 39 149 spec 0xff108040/0x80407f11/0x0101052f
+d3ddump
+end
+case gouraud-effects-hal-565-flat-both
+d3d 7
+d3ddev hal 565 12 12
+d3drs set 22 1
+d3drs set 9 1
+d3drs set 28 1
+d3drs set 29 1
+d3drs set 34 0xff4080c0
+d3dclear 0
+d3dtri 0xff4d25a4/0xffbaf3a0/0xff3c1a34 32 24 136 48 93 142 spec 0xff108040/0x80407f11/0x0101052f
+d3ddump
+end
+case gouraud-effects-tnl-32-flat-specular
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 1
+d3drs set 28 0
+d3drs set 29 1
+d3drs set 34 0xff4080c0
+d3dclear 0
+d3dtri 0xff799004/0xffcdfbd4/0xffa19797 32 24 136 48 93 142 spec 0xff108040/0x80407f11/0x0101052f
+d3ddump
+end
+case gouraud-effects-tnl-32-flat-fog
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 1
+d3drs set 28 1
+d3drs set 29 0
+d3drs set 34 0xff4080c0
+d3dclear 0
+d3dtri 0xffa71745/0xff578335/0xff7796c6 32 24 136 48 93 142 spec 0xff108040/0x80407f11/0x0101052f
+d3ddump
+end
+case gouraud-effects-tnl-32-flat-both
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 1
+d3drs set 28 1
+d3drs set 29 1
+d3drs set 34 0xff4080c0
+d3dclear 0
+d3dtri 0xff805371/0xffa422da/0xff2fbbaa 32 24 136 48 93 142 spec 0xff108040/0x80407f11/0x0101052f
+d3ddump
+end
+case gouraud-effects-hal-32-left-specular-blend
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 0
+d3drs set 29 1
+d3drs set 34 0xffa06183
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff70402a
+d3dtri 0xa3362827/0xa3b9d70b/0xa34fe93c -19 28 153 57 -24 183 spec 0x826baeb2/0xe5f8d796/0xaeec1349
+d3ddump
+end
+case gouraud-effects-hal-32-corner-fog-blend
+d3d 7
+d3ddev hal 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 1
+d3drs set 29 0
+d3drs set 34 0xff173f76
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff70402a
+d3dtri 0xa37df178/0xa3dc4eaa/0xa387d00f -20 -18 220 104 73 215 spec 0xa891cf57/0xdaca8a8c/0xcf3771d
+d3ddump
+end
+case gouraud-effects-hal-565-top-both-blend
+d3d 7
+d3ddev hal 565 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 1
+d3drs set 29 1
+d3drs set 34 0xffa06183
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff70402a
+d3dtri 0xa3607283/0xa334b35f/0xa372a805 32 -41 158 50 45 154 spec 0xcbe2ae/0xeed90402/0x2928ccad
+d3ddump
+end
+case gouraud-effects-hal-565-corner-specular-blend
+d3d 7
+d3ddev hal 565 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 0
+d3drs set 29 1
+d3drs set 34 0xff4080c0
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff70402a
+d3dtri 0xa34d1ddd/0xa3c64e02/0xa33f56b2 -20 -18 220 104 73 215 spec 0x9f9635bb/0x3658d7e3/0x71507432
+d3ddump
+end
+case gouraud-effects-hal-555-top-both-blend
+d3d 7
+d3ddev hal 555 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 1
+d3drs set 29 1
+d3drs set 34 0xff4080c0
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff70402a
+d3dtri 0xa3465bce/0xa397bdbe/0xa344efb0 32 -41 158 50 45 154 spec 0x637802e8/0xa65516b2/0x9628a150
+d3ddump
+end
+case gouraud-effects-tnl-32-left-specular-blend
+d3d 7
+d3ddev tnl 32 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 0
+d3drs set 29 1
+d3drs set 34 0xff4080c0
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff70402a
+d3dtri 0xa3dfb275/0xa359a72d/0xa3dcd446 -19 28 153 57 -24 183 spec 0x5a84cd48/0x177df6aa/0xc00652a0
+d3ddump
+end
+case gouraud-effects-tnl-565-left-both-blend
+d3d 7
+d3ddev tnl 565 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 1
+d3drs set 29 1
+d3drs set 34 0xffa06183
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff70402a
+d3dtri 0xa37ae4d7/0xa33a7561/0xa324ed22 -19 28 153 57 -24 183 spec 0x23332f88/0x10e6c3eb/0xc548f87e
+d3ddump
+end
+case gouraud-effects-tnl-555-corner-both-blend
+d3d 7
+d3ddev tnl 555 12 12
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 28 1
+d3drs set 29 1
+d3drs set 34 0xff4080c0
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 27 1
+d3dclear 0xff70402a
+d3dtri 0xa36adbe3/0xa354ebf7/0xa3c1d5c4 -20 -18 220 104 73 215 spec 0xccb71e6f/0xb483fd2e/0x916d20c
+d3ddump
+end
