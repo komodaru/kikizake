@@ -45188,6 +45188,39 @@ case bounds-attached-nonfinite-identity
 rect 00000000
 xf 00000000
 bounds 00000000 ffffffff ffffffff ffffffff ffffffff
+case bounds-path-transform-line-infinite-scale
+path 00000000 00000000
+bounds 00000000 7f800000 40000000 7f800000 40800000
+case bounds-path-transform-line-infinite-swap
+path 00000000 00000000
+bounds 00000000 40000000 ff800000 40800000 ff7fffff
+case bounds-path-transform-line-affine-overflow
+path 00000000 00000000
+bounds 00000000 ffffffff ffffffff ffffffff ffffffff
+case bounds-path-transform-line-infinite-vertex
+path 00000000 00000000
+bounds 00000000 3f800000 ff800000 40800000 40a00000
+case bounds-path-transform-line-infinite-vertex-identity
+path 00000000 00000000
+bounds 00000000 ffffffff ff800000 ffffffff 40a00000
+case bounds-path-transform-two-filled
+path 00000000 00000000
+bounds 00000000 7f800000 40000000 7f800000 40a00000
+case bounds-path-transform-filled-and-hollow
+path 00000000 00000000
+bounds 00000000 7f7fffff 40000000 7f800000 40a00000
+case bounds-path-transform-only-hollow
+path 00000000 00000000
+bounds 00000000 7f800000 7f800000 7f7fffff 7f7fffff
+case bounds-path-transform-hollow-with-identity
+path 00000000 00000000
+bounds 00000000 7f7fffff 3f800000 7f800000 40800000
+case bounds-path-transform-cubic-infinite-scale
+path 00000000 00000000
+bounds 00000000 7f800000 40000000 7f800000 40a00000
+case bounds-path-transform-cubic-infinite-shear
+path 00000000 00000000
+bounds 00000000 ffffffff ffffffff ffffffff ffffffff
 case layer-wide-curve-bounded-cap-below
 target 00000000
 rrect 00000000

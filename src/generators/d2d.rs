@@ -4116,6 +4116,24 @@ d2xf 1 0 1 0 0 1 0 0xffffffff
 d2bounds 1{world}
 end");
     }
+    for (name, path, transform) in [
+        ("line-infinite-scale", "m 1 2 2 3 5 4 z", " 0x7f800000 0 0 1 0 0"),
+        ("line-infinite-swap", "m 1 2 2 3 5 4 z", " 0 0xff800000 1 0 0 0"),
+        ("line-affine-overflow", "m 1 2 2 3 5 4 z", " 1e38 -1e38 1e38 1e38 0 0"),
+        ("line-infinite-vertex", "m 1 2 3 0xff800000 4 5 z", ""),
+        ("line-infinite-vertex-identity", "m 1 2 3 0xff800000 4 5 z", " 1 0 0 1 0 0"),
+        ("two-filled", "m 1 2 6 3 4 5 z m 1 2 6 3 4 5 z", " 0x7f800000 0 0 1 0 0"),
+        ("filled-and-hollow", "m 1 2 6 3 4 5 z h 2 2.5 3 3 4 3.5 z", " 0x7f800000 0 0 1 0 0"),
+        ("only-hollow", "h 1 2 6 3 4 5 z", " 0 0xff800000 1 0 0 0"),
+        ("hollow-with-identity", "m 0x7f800000 1 0x7f800000 2 0x7f800000 4 z h 1 1 2 1 2 2 z", " 1 0 0 1 0 0"),
+        ("cubic-infinite-scale", "m 1 2 c 6 3 4 5 4 5 z", " 0x7f800000 0 0 1 0 0"),
+        ("cubic-infinite-shear", "m 1 2 c 6 3 4 5 4 5 z", " 1 0 0x7f800000 1 0 0"),
+    ] {
+        writeln!(s, "case bounds-path-transform-{name}
+d2path 0 alt {path}
+d2bounds 0{transform}
+end");
+    }
     for (position, bound) in [("below", "0x5a7fffff"), ("on", "0x5a800000"), ("above", "0x5a800001")] {
         writeln!(s, "case layer-wide-curve-bounded-cap-{position}
 d2target 8 8
