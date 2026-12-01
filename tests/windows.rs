@@ -754,20 +754,10 @@ fn models_match_windows() {
                 }
                 for (name, lines) in expected.cases.iter().filter(|(name, _)| {
                     layer_case(name) || large_layer(name) || infinite_layer(name) || finite_layer(name) || cut_layer(name) || incomplete_layer(name) || copy_layer(name) || layer_rounding(name) || solid_layer_brush(name) || view_case(name) || strip_case(name) || name.starts_with("bitmap-src-") || name.starts_with("gradient-") || name.starts_with("workspace-")
-                        || name.starts_with("curve-diagonal-sink-") || name.starts_with("curve-diagonal-fill-")
-                        || name.starts_with("curve-diagonal-winding-")
-                            && (name.ends_with("-sink") || name.ends_with("-lines")
-                                || name.ends_with("-aliased") && !name.starts_with("curve-diagonal-winding-rise-half-"))
-                        || matches!(name.as_str(), "curve-diagonal-precision-quarter-aliased"
-                            | "curve-diagonal-precision-three-quarters-aliased")
+                        || name.starts_with("curve-diagonal-")
                         || name.starts_with("fill-wide-diagonal-band-")
-                        || name.starts_with("curve-diagonal-anchor-aliased-clear-")
-                        || matches!(name.as_str(), "curve-diagonal-line-replay-above-forward"
-                            | "curve-diagonal-line-replay-above-reverse" | "curve-diagonal-line-replay-inside-reverse"
-                            | "curve-diagonal-line-replay-entering" | "curve-diagonal-line-replay-below"
-                            | "curve-diagonal-line-replay-below-proportional" | "curve-diagonal-line-replay-below-equal-short")
-                        || name.starts_with("curve-diagonal-replay-") || name.starts_with("aliased-grid-tie-")
-                        || name.starts_with("curve-diagonal-crossing-") && name.ends_with("-chords")
+                        || name.starts_with("fill-wide-diagonal-product-finite-")
+                        || name.starts_with("aliased-grid-tie-")
                         || name.starts_with("tess-number-")
                         || name.starts_with("simp-number-")
                         || name.starts_with("outline-number-") || name.starts_with("outline-shared-trim-")

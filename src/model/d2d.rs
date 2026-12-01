@@ -4869,10 +4869,9 @@ fn fig_points(f: &Fig) -> impl Iterator<Item = P> + Clone + '_ {
     std::iter::once(f.start).chain(segments.flatten())
 }
 
-/// At this magnitude a far control point's f32 spacing spans the scan limit.
-/// The clipping precision of a curve whose far points coincide on a diagonal is open.
-fn unresolved_diagonal_clip(figs: &[Fig]) -> bool {
-    let mut far = curve_points(figs).filter(|(x, y)| x.abs().max(y.abs()) >= FIXED_SCAN_LIMIT * FIXED_SCAN_LIMIT);
+/// Beyond the scan range, check whether the far control points share a diagonal.
+fn has_wide_diagonal(figs: &[Fig]) -> bool {
+    let mut far = curve_points(figs).filter(|(x, y)| x.abs().max(y.abs()) >= FIXED_SCAN_LIMIT);
     let Some((x, y)) = far.next() else { return false };
     let same_sign = x.is_sign_negative() == y.is_sign_negative();
     x.abs().to_bits() == y.abs().to_bits() && far.all(|(x, y)| {
@@ -4880,77 +4879,17 @@ fn unresolved_diagonal_clip(figs: &[Fig]) -> bool {
     })
 }
 
-// On a single flattened contour, two near vertices can join distant rays
-// with slope +1 or -1. Use their snapped intercepts away from ties on
-// visible samples. A falling edge also has a measured tie range.
-fn diagonal_band_polys(tg: &Target, figs: &[Fig], frame: Frame) -> Option<Vec<Vec<(i64, i64)>>> {
-    if figs.len() != 1 {
-        return None;
-    }
-    let flat = flat_figs(figs, 0.25);
-    let mut points: Vec<_> = curve_points(&flat).collect();
-    points.dedup();
-    if points.first() == points.last() {
-        points.pop();
-    }
-    let far = |(x, y): P| {
-        y.abs() >= 2.0 * FIXED_SCAN_LIMIT
-            && x.abs().to_bits() == y.abs().to_bits()
-            && (x * y).abs() < f32::MAX * 0.5
-    };
-    let mut offsets = Vec::with_capacity(2);
-    let mut slope = None;
-    let spacing = if frame == Frame::Antialiased { 2 } else { 16 };
-    let width = i64::try_from(tg.w).ok()?.checked_mul(16)?;
-    let height = i64::try_from(tg.h).ok()?.checked_mul(16)?;
-    let max_x = width.checked_sub(spacing)?;
-    let max_y = height.checked_sub(spacing)?;
-    let before = points.last().into_iter().chain(&points);
-    let after = points.iter().skip(1).chain(points.first());
-    for ((&before, &(x, y)), &after) in before.zip(&points).zip(after) {
-        if far((x, y)) {
-            if far(after) && y.is_sign_negative() != after.1.is_sign_negative() {
-                return None;
-            }
-            continue;
-        }
-        if !(x.abs() < 64.0 && y.abs() < 64.0 && far(before) && far(after))
-            || before.1.is_sign_negative() == after.1.is_sign_negative()
-            || before.0.is_sign_negative() == after.0.is_sign_negative()
-        {
-            return None;
-        }
-        let positive = if before.1 > 0.0 { before } else { after };
-        let sign: i64 = if positive.0 > 0.0 { 1 } else { -1 };
-        let snapped_y = sign.checked_mul(frame.snap(f64::from(y)))?;
-        let offset = frame.snap(f64::from(x)).checked_sub(snapped_y)?;
-        let visible_offsets = if sign == 1 { max_y.checked_neg()?..=max_x } else { 0..=max_x.checked_add(max_y)? };
-        if slope.is_some_and(|s| s != sign) {
-            return None;
-        }
-        if offset.rem_euclid(spacing) == 0 && visible_offsets.contains(&offset) {
-            // For a falling edge, x + y is constant. Compare the
-            // intercept in the scan frame: subtract eight fixed units
-            // per coordinate for aliased fills and one for antialiasing.
-            let origin = match frame {
-                Frame::Aliased => 16.0,
-                Frame::Antialiased => 2.0,
-                Frame::AliasedWarp => return None,
-            };
-            let x_fixed = 16.0 * f64::from(x);
-            let intercept = x_fixed + 16.0 * f64::from(y) - origin;
-            if sign != -1 || x_fixed.fract() != 0.0 || intercept >= offset as f64 - 0.5
-            {
-                return None;
-            }
-        }
-        slope = Some(sign);
-        offsets.push(offset);
-    }
-    let [a, b] = offsets[..] else { return None };
-    let rise = height.checked_add(16)?;
-    let run = slope?.checked_mul(rise)?;
-    Some(vec![vec![(a, 0), (b, 0), (b.checked_add(run)?, rise), (a.checked_add(run)?, rise)]])
+/// Clip flattened diagonal contours in device space, Y before X.
+fn clip_diagonal_figures(figs: &[Fig], frame: Frame) -> Option<Vec<Vec<(i64, i64)>>> {
+    let last = RECTANGLE_DIAGONAL_GUARD - 1.0;
+    flat_figs(figs, 0.25).iter().map(|f| {
+        let points: Vec<_> = fig_points(f).collect();
+        let cut_y = clip_guard_axis(&points, last, GuardAxis::Y)?;
+        let cut_xy = clip_guard_axis(&cut_y, last, GuardAxis::X)?;
+        Some(cut_xy.into_iter()
+            .map(|(x, y)| (frame.snap(f64::from(x)), frame.snap(f64::from(y))))
+            .collect())
+    }).collect()
 }
 
 /// figures with cubics, in device space, in fixed point: the cubics cut up by WPF's Bezier32
@@ -4980,12 +4919,10 @@ fn fixed_curves(tg: &Target, figs: &[Fig], frame: Frame, mode: CurveClip) -> Res
         hit(clause::D2D_FILL_HUGE);
         let limit = match mode {
             CurveClip::GeometryFill => {
-                if unresolved_diagonal_clip(figs) {
-                    let polys = diagonal_band_polys(tg, figs, frame).ok_or(Fail::Unmodeled(open::D2D_RT))?;
-                    hit(clause::D2D_FILL_CURVE_WIDE);
-                    return Ok(polys);
-                }
                 hit(clause::D2D_FILL_CURVE_WIDE);
+                if has_wide_diagonal(figs) {
+                    return clip_diagonal_figures(figs, frame).ok_or(Fail::Unmodeled(open::D2D_RT));
+                }
                 FIXED_SCAN_LIMIT
             }
             CurveClip::StrokeOrLayer => SCAN_GUARD,
