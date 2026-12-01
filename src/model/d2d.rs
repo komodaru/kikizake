@@ -4047,9 +4047,13 @@ fn fill_transformed_stroke_tiles(tg: &mut Target, figs: &[Figure], paint: &Paint
     };
     let ((sx, ox), (sy, oy)) = (viewport(width), viewport(height));
     let device = polys(figs, &world);
-    let limit = f64::from(SCAN_GUARD);
-    if !device.iter().flatten().all(|(x, y)| x.abs() <= limit && y.abs() <= limit) {
+    if !device.iter().flatten().all(|(x, y)| x.is_finite() && y.is_finite()) {
         return Ok(false);
+    }
+    let last = RECTANGLE_DIAGONAL_GUARD - 1.0;
+    if device.iter().flatten().any(|(x, y)| x.abs() > f64::from(last) || y.abs() > f64::from(last)) {
+        fill_wide_stroke_tiles(tg, &device, last, paint);
+        return Ok(true);
     }
     // WARP projects each of the eight tiles through the viewport in f32.
     // Store 1/256-pixel coordinates with the pixel centers on integer pixels.
@@ -4087,6 +4091,25 @@ fn fill_transformed_stroke_tiles(tg: &mut Target, figs: &[Figure], paint: &Paint
         fill_aliased(tg, true, &[triangle], 256, false, paint, Blend::Shader);
     }
     Ok(true)
+}
+
+/// Beyond the viewport path's guard, cut each tile at the Y and X strips in
+/// single precision, then rasterize and blend it as a separate aliased fill.
+fn fill_wide_stroke_tiles(tg: &mut Target, device: &[Vec<(f64, f64)>], last: f32, paint: &Paint) {
+    for tile in device {
+        let &[a, b, c, d] = tile.as_slice() else { continue };
+        // A segment created by rounding the vertices must not gain area in the cut.
+        let Some(second) = [b, c, d].into_iter().find(|&point| point != a) else { continue };
+        if [b, c, d].into_iter().all(|point| point == a || point == second) {
+            continue;
+        }
+        let corners = [a, b, c, d].map(|(x, y)| (x as f32, y as f32));
+        let Some(clipped) = clip_finite_quadrilateral(corners, last) else { continue };
+        // The half-pixel offset rounds to f32 before converting to 28.4.
+        let frame = Frame::AliasedWarp;
+        let fixed = clipped.into_iter().map(|(x, y)| (frame.snap(x), frame.snap(y))).collect();
+        fill_fixed(tg, true, &[fixed], frame, false, paint, Blend::Shader);
+    }
 }
 
 /// how a fill's pixels are blended: through d2d1's shaders (rounded / 255), or by WARP's own
