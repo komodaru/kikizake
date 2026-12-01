@@ -1388,7 +1388,8 @@ fn point_writes(family: Family, ver: Ver, st: &States, tri: &Tri, w: i64, h: i64
                 let sp = bgra(*tri.spec.get(i).ok_or(Fail::Bad)?);
                 let u = |b: u8| f32::from(b) / 255.0;
                 let ([b, g, r, _], [sb, sg, sr, sa]) = (c.map(u), sp.map(u));
-                Col::Unit { rgb: hal_mix(st, [r, g, b], [sr, sg, sb], sa), alpha: None }
+                let [_, _, _, alpha] = c;
+                Col::Unit { rgb: hal_mix(st, [r, g, b], [sr, sg, sb], sa), alpha: Some(Alpha::Vertex(alpha)) }
             }
         };
         out.push(Write { k, x: px, y: py, c: col, offset: 0 });
@@ -1513,7 +1514,7 @@ fn hal_triangle_writes(family: Family, st: &States, tri: &Tri, w: i64, h: i64) -
             let (x, y) = (write.x, write.y);
             let diffuse = [r.at(x, y)?, g.at(x, y)?, b.at(x, y)?];
             let specular = [sr.at(x, y)?, sg.at(x, y)?, sb.at(x, y)?];
-            let alpha = if interpolate_alpha { Some(alpha.at(x, y)?.clamp(0.0, 1.0)) } else { None };
+            let alpha = if interpolate_alpha { Some(Alpha::Interpolated(alpha.at(x, y)?.clamp(0.0, 1.0))) } else { None };
             write.c = Col::Unit { rgb: hal_mix(st, diffuse, specular, fog.at(x, y)?), alpha };
             out.push(write);
         }
@@ -1581,11 +1582,18 @@ fn line_writes(family: Family, st: &States, ends: [((i64, i64), [u8; 4], [u8; 4]
             };
             let (r, g, b) = (plane(2)?, plane(1)?, plane(0)?);
             let (sr, sg, sbl, sf) = (plane(6)?, plane(5)?, plane(4)?, plane(7)?);
+            let [_, _, _, aa] = ca;
+            let [_, _, _, ab] = cb;
+            let av = if aa != ab { Some(plane(3)?) } else { None };
             let wu = usize::try_from(w).ok().ok_or(Fail::Bad)?.max(1);
             for (k, _) in cover.iter().enumerate().filter(|&(_, &c)| c) {
                 let (x, y) = (i64::try_from(k % wu).ok().ok_or(Fail::Bad)?, i64::try_from(k / wu).ok().ok_or(Fail::Bad)?);
                 let mix = hal_mix(st, [r.at(x, y)?, g.at(x, y)?, b.at(x, y)?], [sr.at(x, y)?, sg.at(x, y)?, sbl.at(x, y)?], sf.at(x, y)?);
-                out.push(Write { k, x, y, c: Col::Unit { rgb: mix, alpha: None }, offset: 0 });
+                let alpha = match av {
+                    Some(p) => Alpha::Interpolated(p.at(x, y)?.clamp(0.0, 1.0)),
+                    None => Alpha::Vertex(aa),
+                };
+                out.push(Write { k, x, y, c: Col::Unit { rgb: mix, alpha: Some(alpha) }, offset: 0 });
             }
         }
     }
@@ -1659,8 +1667,8 @@ pub fn factors_soft(f: (Factor, Factor), s: u32, d: u32, a: u32) -> (u32, u32) {
 }
 
 /// the HAL's blend factors in [0, 1] (the destination's alpha reads as 1)
-pub fn factors_hw(f: (Factor, Factor), s: f64, d: f64, a: f64) -> (f64, f64) {
-    let one = |x: Factor| -> f64 {
+pub fn factors_hw(f: (Factor, Factor), s: f32, d: f32, a: f32) -> (f32, f32) {
+    let one = |x: Factor| -> f32 {
         match x {
             Factor::Zero => 0.0,
             Factor::One => 1.0,
@@ -1950,7 +1958,14 @@ enum Col {
     /// the software rasterizer's span words R, G, B in 8.8
     Words([Fix88; 3]),
     /// the HAL's own float R, G, B (crate::model::warp)
-    Unit { rgb: [f32; 3], alpha: Option<f32> },
+    Unit { rgb: [f32; 3], alpha: Option<Alpha> },
+}
+
+/// The diffuse alpha carried by a HAL fragment.
+#[derive(Clone, Copy, Debug)]
+enum Alpha {
+    Vertex(u8),
+    Interpolated(f32),
 }
 
 /// a solid triangle of the RGB or MMX rasterizer (crate::model::d3dim: the setup, edge
@@ -2037,16 +2052,17 @@ fn paint(dev: &mut Device, st: &States, tri: &Tri, writes: &[Write]) -> Res<()> 
         {
             let (k, px, py) = (wr.k, wr.x, wr.y);
             let pixel = rt.px.get_mut(k).ok_or(Fail::Bad)?;
-            let interpolated_alpha = match wr.c {
+            let fragment_alpha = match wr.c {
                 Col::Unit { alpha, .. } => alpha,
                 Col::Tri | Col::Words(_) => None,
             };
-            // HAL Gouraud triangles compare the interpolated alpha against the
-            // normalized reference. The other draws compare the byte values.
+            // HAL Gouraud spans with interpolated alpha compare it against the
+            // normalized reference. Vertex alpha compares as two bytes.
             if let Some((f, aref)) = st.alphatest {
                 hit(clause::D3D7_ALPHATEST);
-                let passed = match interpolated_alpha {
-                    Some(alpha) => f.passes(alpha, f32::from(u8::try_from(aref).ok().ok_or(Fail::Bad)?) / 255.0),
+                let passed = match fragment_alpha {
+                    Some(Alpha::Interpolated(alpha)) => f.passes(alpha, f32::from(u8::try_from(aref).ok().ok_or(Fail::Bad)?) / 255.0),
+                    Some(Alpha::Vertex(alpha)) => f.passes(u32::from(alpha), aref),
                     None => f.passes(a, aref),
                 };
                 if !passed {
@@ -2212,21 +2228,33 @@ fn paint(dev: &mut Device, st: &States, tri: &Tri, writes: &[Write]) -> Res<()> 
                     }
                     q
                 }
-                // MEASURED (all 169 pairs on 32 bits; 565 and 555): floor(max · clamp(s·Fs +
-                // d·Fd) + 0.5) in floats, the destination its exact fraction q / max
-                (Family::Hw { .. }, Some(f)) => [0, 1, 2].map(|i| {
-                    let max = f64::from((1u32 << bits[i]) - 1);
-                    let dq = stored >> fmt.shifts()[i] & ((1 << bits[i]) - 1);
-                    let s = match (wr.c, warp.get(i).copied().flatten()) {
-                        (Col::Unit { rgb: u, .. }, _) => f64::from(u.get(i).copied().unwrap_or(0.0).clamp(0.0, 1.0)),
-                        (Col::Tri, Some(pl)) => pl.at(px, py).map(|v| f64::from(v.clamp(0.0, 1.0))).unwrap_or(0.0),
-                        (Col::Tri | Col::Words(_), None) | (Col::Words(_), Some(_)) => f64::from(src[i]) / 255.0,
+                // HAL blends in f32 and packs the result through WARP's UNORM conversion.
+                (Family::Hw { .. }, Some(f)) => {
+                    let byte_unit = |val: u32, limit: u32| -> Res<f32> {
+                        let val = u8::try_from(val).ok().ok_or(Fail::Bad)?;
+                        let limit = u8::try_from(limit).ok().ok_or(Fail::Bad)?;
+                        Ok(f32::from(val) / f32::from(limit))
                     };
-                    let d = f64::from(dq) / max;
-                    let al = interpolated_alpha.map_or(f64::from(a) / 255.0, f64::from);
-                    let (fs, fd) = factors_hw(f, s, d, al);
-                    (max * (s * fs + d * fd).clamp(0.0, 1.0) + 0.5).floor() as u32
-                }),
+                    let al = match fragment_alpha {
+                        Some(Alpha::Interpolated(alpha)) => alpha,
+                        Some(Alpha::Vertex(alpha)) => f32::from(alpha) / 255.0,
+                        None => byte_unit(a, 255)?,
+                    };
+                    let mut q = [0; 3];
+                    for (i, ((((qi, &b), sh), wp), &sc)) in q.iter_mut().zip(&bits).zip(fmt.shifts()).zip(warp).zip(&src).enumerate() {
+                        let max = (1u32 << b).wrapping_sub(1);
+                        let dq = stored >> sh & max;
+                        let s = match (wr.c, wp) {
+                            (Col::Unit { rgb, .. }, _) => rgb.get(i).copied().ok_or(Fail::Bad)?,
+                            (Col::Tri, Some(pl)) => pl.at(px, py)?,
+                            (Col::Tri | Col::Words(_), None) | (Col::Words(_), Some(_)) => byte_unit(sc, 255)?,
+                        }.clamp(0.0, 1.0);
+                        let d = byte_unit(dq, max)?;
+                        let (fs, fd) = factors_hw(f, s, d, al);
+                        *qi = crate::model::warp::unorm(s * fs + d * fd, b)?;
+                    }
+                    q
+                }
                 // MEASURED (d3d7dev color-*): the HAL rounds
                 (Family::Hw { .. }, None) => {
                     hit(clause::D3D7_HW_COLOR);

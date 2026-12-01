@@ -868,16 +868,16 @@ proptest! {
     /// blend factors: ZERO/ONE pick a side exactly (software ONE is 256ths, the HAL's 1), the BOTH
     /// factors as the source sum to one whole, and every software factor stays in 0..=256
     #[test]
-    fn blend_factors_bound(sf in 1u32..=13, df in 1u32..=13, s in 0u32..256, d in 0u32..256, a in 0u32..256) {
+    fn blend_factors_bound(sf in 1u32..=13, df in 1u32..=13, s in any::<u8>(), d in any::<u8>(), a in any::<u8>()) {
         use kikizake::model::d3d7::{factors_hw, factors_soft, Factor};
         let f = (Factor::parse(sf).unwrap(), Factor::parse(df).unwrap());
-        let (fs, fd) = factors_soft(f, s, d, a);
+        let (fs, fd) = factors_soft(f, u32::from(s), u32::from(d), u32::from(a));
         prop_assert!(fs <= 256 && fd <= 256);
         if matches!(f.0, Factor::BothSrcAlpha | Factor::BothInvSrcAlpha) {
             prop_assert_eq!(fs + fd, 255);
         }
-        prop_assert_eq!(factors_soft((Factor::One, Factor::Zero), s, d, a), (256, 0));
-        let (hs, hd) = factors_hw(f, f64::from(s) / 255.0, f64::from(d) / 255.0, f64::from(a) / 255.0);
+        prop_assert_eq!(factors_soft((Factor::One, Factor::Zero), u32::from(s), u32::from(d), u32::from(a)), (256, 0));
+        let (hs, hd) = factors_hw(f, f32::from(s) / 255.0, f32::from(d) / 255.0, f32::from(a) / 255.0);
         prop_assert!((0.0..=1.0).contains(&hs) && (0.0..=1.0).contains(&hd));
     }
 }

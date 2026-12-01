@@ -103,7 +103,7 @@ fn models_match_windows() {
                 bad.push(format!("{s}-{arch}: expected a successful recording and exact output for every operation"));
             }
             if *s == "d3d7shade" {
-                for (prefix, count) in [("gouraud-effects-", 20), ("interpolated-alpha-", 28)] {
+                for (prefix, count) in [("gouraud-effects-", 20), ("interpolated-alpha-", 28), ("interpolated-edge-alpha-", 36)] {
                     let matches = |name: &str| name.starts_with(prefix);
                     let expected = recorded.cases.iter().filter(|(name, _)| matches(name));
                     let actual = modeled.cases.iter().filter(|(name, _)| matches(name));

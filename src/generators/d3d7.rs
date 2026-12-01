@@ -600,6 +600,41 @@ d3ddump
 end");
         }
     }
+    for device in ["hal", "tnl"] {
+        for (primitive, fill, command, inside, clip) in [
+            ("line", "", "d3dline 0x0080c040/0xff2080e0", "16 20 155 124", "-19 20 155 124"),
+            ("point", "d3drs set 8 1\n", "d3dtri 0x0080c040/0xff2080e0/0x807f625a", "16 16 152 60 64 144", "-24 16 152 60 64 144"),
+            ("wire", "d3drs set 8 2\n", "d3dtri 0x0080c040/0xff2080e0/0x807f625a", "16 16 152 60 64 144", "-24 16 152 60 64 144"),
+        ] {
+            for (shade, mode, position) in [
+                ("gouraud", "blend", "inside"),
+                ("gouraud", "blend", "clip"),
+                ("gouraud", "less", "inside"),
+                ("gouraud", "equal", "clip"),
+                ("gouraud", "greater", "clip"),
+                ("flat", "less", "inside"),
+            ] {
+                let coords = if position == "clip" { clip } else { inside };
+                let shade_state = if shade == "flat" { 1 } else { 2 };
+                let state = match mode {
+                    "blend" => "d3drs set 19 5\nd3drs set 20 6\nd3drs set 27 1",
+                    "less" => "d3drs set 15 1\nd3drs set 24 128\nd3drs set 25 2",
+                    "equal" => "d3drs set 15 1\nd3drs set 24 128\nd3drs set 25 3",
+                    _ => "d3drs set 15 1\nd3drs set 24 128\nd3drs set 25 5",
+                };
+                writeln!(s, "case interpolated-edge-alpha-{device}-{primitive}-{shade}-{mode}-{position}
+d3d 7
+d3ddev {device} 32 12 12
+d3drs set 22 1
+d3drs set 9 {shade_state}
+{fill}{state}
+d3dclear 0xff260e4d
+{command} {coords}
+d3ddump
+end");
+            }
+        }
+    }
     s
 }
 
