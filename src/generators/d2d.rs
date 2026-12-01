@@ -3636,70 +3636,6 @@ d2combine 0 1 xor"),
 {commands}
 end");
     }
-    s
-}
-
-pub fn d2dhugecurve() -> String {
-    let mut s = String::from("# kikizake suite d2dhugecurve: curve controls outside the fixed scan frame.
-");
-    for aa in ["aliased", "aa"] {
-        for (i, (slot, geom)) in [
-            (0, "d2ell 0 8388608 2 8388608 2"),
-            (0, "d2ell 0 8388608 2 8388610 2"),
-            (0, "d2ell 0 -8388608 2 8388612 2"),
-            (0, "d2ell 0 2 8388608 2 8388610"),
-            (0, "d2ell 0 2 -8388608 2 8388612"),
-            (0, "d2ell 0 2 2 33554432 33554432"),
-            (0, "d2ell 0 2 2 33554432 2"),
-            (0, "d2ell 0 2 2 2 33554432"),
-            (0, "d2ell 0 12000000 12000000 11999998 11999998"),
-            (1, "d2ell 0 2 2 4 3
-d2xf 1 0 4000000 4000000 -4000000 4000000 -2000000 -2000000"),
-        ].iter().enumerate() {
-            writeln!(s, "case huge-curve-{aa}-{i}
-d2target 8 6");
-            if aa == "aliased" {
-                writeln!(s, "d2aa aliased");
-            }
-            writeln!(s, "d2clear 39 70 111 255
-{geom}
-d2fillg {slot} 255 255 255 255
-d2read
-end");
-        }
-    }
-    for (i, v) in ["1e20", "1e22", "9e36", "3e37", "1e38", "3e38"].into_iter().enumerate() {
-        for (name, setup) in [
-            ("wide", format!("d2ell 0 3 3 {v} 2")),
-            ("tall", format!("d2ell 0 3 3 2 {v}")),
-            ("both", format!("d2ell 0 3 3 {v} {v}")),
-            ("touching", format!("d2ell 0 {v} 3 {v} 2")),
-            ("transformed", format!("d2ell 0 0 3 2 2\nd2xform {v} 0 0 1 3 0")),
-            ("skewed", format!("d2ell 0 3 3 {v} 2\nd2xform 1 0.25 0 1 0 0")),
-            ("rounded", format!("d2rrect 0 -{v} 1 {v} 5 2 1")),
-            ("half-width-radius", format!("d2rrect 0 -{v} 1 {v} 5 {v} 2")),
-        ] {
-            for aa in ["aliased", "per"] {
-                writeln!(s, "case extreme-curve-{i}-{name}-{aa}
-d2target 8 8
-d2aa {aa}
-d2clear 19 55 87 201
-{setup}
-d2fillg 0 255 255 255 255
-d2xform 1 0 0 1 0 0
-d2fill 0 7 1 8 255 0 0 255
-d2read
-end");
-            }
-        }
-    }
-    writeln!(s, "case extreme-curve-outside-control-hull
-d2target 8 8
-d2clear 19 55 87 201
-d2rrect 0 -3e38 0 3e38 0.23 1.5e38 0.115
-d2fillg 0 255 255 255 255
-d2read
-end");
     s.push_str(r#"case shared-tip-cascade-alt-solid-outline
 d2path 0 alt m 0 0 1 6 7 0 z m 0 0 2 8 6 1 z m 0 0 3 7 8 2 z m 0 0 4 8 7 3 z
 d2outline 0
@@ -4516,6 +4452,70 @@ d2path 1 wind m 0 0 -2 -7 5 -4 z h 0 0 -8 -1 8 0 z
 d2combine 0 1 exclude
 end
 "#);
+    s
+}
+
+pub fn d2dhugecurve() -> String {
+    let mut s = String::from("# kikizake suite d2dhugecurve: curve controls outside the fixed scan frame.
+");
+    for aa in ["aliased", "aa"] {
+        for (i, (slot, geom)) in [
+            (0, "d2ell 0 8388608 2 8388608 2"),
+            (0, "d2ell 0 8388608 2 8388610 2"),
+            (0, "d2ell 0 -8388608 2 8388612 2"),
+            (0, "d2ell 0 2 8388608 2 8388610"),
+            (0, "d2ell 0 2 -8388608 2 8388612"),
+            (0, "d2ell 0 2 2 33554432 33554432"),
+            (0, "d2ell 0 2 2 33554432 2"),
+            (0, "d2ell 0 2 2 2 33554432"),
+            (0, "d2ell 0 12000000 12000000 11999998 11999998"),
+            (1, "d2ell 0 2 2 4 3
+d2xf 1 0 4000000 4000000 -4000000 4000000 -2000000 -2000000"),
+        ].iter().enumerate() {
+            writeln!(s, "case huge-curve-{aa}-{i}
+d2target 8 6");
+            if aa == "aliased" {
+                writeln!(s, "d2aa aliased");
+            }
+            writeln!(s, "d2clear 39 70 111 255
+{geom}
+d2fillg {slot} 255 255 255 255
+d2read
+end");
+        }
+    }
+    for (i, v) in ["1e20", "1e22", "9e36", "3e37", "1e38", "3e38"].into_iter().enumerate() {
+        for (name, setup) in [
+            ("wide", format!("d2ell 0 3 3 {v} 2")),
+            ("tall", format!("d2ell 0 3 3 2 {v}")),
+            ("both", format!("d2ell 0 3 3 {v} {v}")),
+            ("touching", format!("d2ell 0 {v} 3 {v} 2")),
+            ("transformed", format!("d2ell 0 0 3 2 2\nd2xform {v} 0 0 1 3 0")),
+            ("skewed", format!("d2ell 0 3 3 {v} 2\nd2xform 1 0.25 0 1 0 0")),
+            ("rounded", format!("d2rrect 0 -{v} 1 {v} 5 2 1")),
+            ("half-width-radius", format!("d2rrect 0 -{v} 1 {v} 5 {v} 2")),
+        ] {
+            for aa in ["aliased", "per"] {
+                writeln!(s, "case extreme-curve-{i}-{name}-{aa}
+d2target 8 8
+d2aa {aa}
+d2clear 19 55 87 201
+{setup}
+d2fillg 0 255 255 255 255
+d2xform 1 0 0 1 0 0
+d2fill 0 7 1 8 255 0 0 255
+d2read
+end");
+            }
+        }
+    }
+    writeln!(s, "case extreme-curve-outside-control-hull
+d2target 8 8
+d2clear 19 55 87 201
+d2rrect 0 -3e38 0 3e38 0.23 1.5e38 0.115
+d2fillg 0 255 255 255 255
+d2read
+end");
     s
 }
 
