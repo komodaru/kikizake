@@ -5480,6 +5480,21 @@ end");
             }
         }
     }
+    for (name, points, tolerance) in [
+        ("horizontal", ["-182.5 0", "-54.5 0", "73.5 0", "521.5 0"], "8"),
+        ("vertical", ["0 -49", "0 -49", "0 399", "0 399"], "16"),
+        ("diagonal", ["-182.5 -365", "-54.5 -109", "73.5 147", "521.5 1043"], "8"),
+        ("stationary-midpoint", ["-224 0", "224 0", "-224 0", "224 0"], "16"),
+    ] {
+        let [p0, p1, p2, p3] = points;
+        for (direction, [p0, p1, p2, p3]) in [("forward", points), ("reverse", [p3, p2, p1, p0])] {
+            writeln!(s, "case collinear-cubic-retraced-combine-rounding-{name}-{direction}
+d2path 0 alt m {p0} c {p1} {p2} {p3} c {p2} {p1} {p0} z
+d2combine 0 0 union {tolerance}
+d2combine 0 0 intersect {tolerance}
+end");
+        }
+    }
     s
 }
 

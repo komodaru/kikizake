@@ -566,9 +566,12 @@ fn hollow_path_run(first: HollowEnd, edges: &[HollowEdge], joins: &[[Option<Holl
     let mut segs = Vec::new();
     let mut step = 0usize;
     let mut pending: Option<(Part, bool, (f32, f32))> = None;
-    let cubic = |part: Part, reverse, end| -> Res<Seg> {
-        let curve = curves.get(part.curve).ok_or_else(bad)?;
-        Ok(outline_cubic(*curve, part, reverse, end, &out))
+    let cubic = |part: Part, reverse, end, group: usize| -> Res<Seg> {
+        let curve = *curves.get(part.curve).ok_or_else(bad)?;
+        // The retraced groups alternate between the second and first source cubics.
+        let flip = retraced && part.curve % 2 == group % 2;
+        let (curve, part) = orient_cubic(curve, part, flip);
+        Ok(outline_cubic(curve, part, reverse != flip, end, &out))
     };
     let last = loop {
         let edge = edges.get(at.edge).ok_or_else(bad)?;
@@ -588,10 +591,10 @@ fn hollow_path_run(first: HollowEnd, edges: &[HollowEdge], joins: &[[Option<Holl
             pending = Some((part, reverse, point));
         } else {
             if let Some((part, reverse, end)) = previous {
-                segs.push(cubic(part, reverse, end)?);
+                segs.push(cubic(part, reverse, end, segs.len())?);
             }
             match part {
-                Some((part, reverse)) if edge.shared_curve => segs.push(cubic(part, reverse, point)?),
+                Some((part, reverse)) if edge.shared_curve => segs.push(cubic(part, reverse, point, segs.len())?),
                 Some((part, reverse)) => pending = Some((part, reverse, point)),
                 None => segs.push(Seg::L(point)),
             }
@@ -603,7 +606,7 @@ fn hollow_path_run(first: HollowEnd, edges: &[HollowEdge], joins: &[[Option<Holl
         at = next;
     };
     if let Some((part, reverse, end)) = pending {
-        segs.push(cubic(part, reverse, end)?);
+        segs.push(cubic(part, reverse, end, segs.len())?);
     }
     Ok((last, segs))
 }
