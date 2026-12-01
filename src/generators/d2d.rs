@@ -2926,7 +2926,7 @@ end");
         for (position, shift) in [("above", -2), ("entering", 2), ("inside", 3), ("below", 11)] {
             for (winding, y_scale, center_offset) in [("forward", 1, 0), ("reverse", -1, -3)] {
                 let x = f64::from(shift) + 0.25;
-                let y = f64::from(shift + center_offset) + if aa == "aliased" { 0.5 } else { 0.0 };
+                let y = f64::from(shift) + f64::from(center_offset) + if aa == "aliased" { 0.5 } else { 0.0 };
                 writeln!(s, "case curve-diagonal-anchor-{band}-{position}-{winding}
 d2target 8 8
 d2aa {aa}
