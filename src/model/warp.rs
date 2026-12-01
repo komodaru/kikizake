@@ -396,7 +396,10 @@ pub fn cut_tri<const N: usize>(v: [(i64, i64); 3], attrs: [[f32; N]; 3], w: i64,
     let clamped = |e: &CutEnd<N>| skip_right && e.x > e.w || skip_bottom && e.y < -e.w;
     // A clamped anchor moves the diffuse fan origin forward by one vertex.
     // The next vertex may also lie beyond the viewport (d3d7shade clip-diffuse-next-anchor-*).
-    let diffuse = if poly.first().is_some_and(clamped) {
+    // A lone left cut also advances the anchor when screen conversion clamps
+    // a bottom vertex. A polygon with additional cuts follows the usual rule.
+    let lower_left = any(0) && !any(1) && !any(2) && skip_bottom && poly.iter().any(|e| e.y < -e.w);
+    let diffuse = if lower_left || poly.first().is_some_and(clamped) {
         FanDiffuse::NextVertex
     } else if poly.iter().any(clamped) {
         FanDiffuse::Clipped
