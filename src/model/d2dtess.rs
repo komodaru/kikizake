@@ -508,7 +508,7 @@ fn intersection_point(
     edges: &[Edge],
     tails: &[Chain],
     heads: &[Chain],
-    peak_contours: &[Option<usize>],
+    peaks: &[bool],
 ) -> Res<(f64, f64)> {
     let mut incoming = None;
     for &entry in pair {
@@ -529,14 +529,13 @@ fn intersection_point(
             && sweep(right.a, left.a) == Ordering::Less
         {
             let right_exchange = !tl.usable && hr.usable && edges.get(hr.edge).ok_or_else(bad)?.line == k;
-            let same_peak_contour = peak_contours.get(k).copied().flatten()
-                .is_some_and(|contour| peak_contours.get(o) == Some(&Some(contour)));
+            let both_peaks = peaks.get(k) == Some(&true) && peaks.get(o) == Some(&true);
             // When two bands merge, the right span can supply the crossing if
-            // it contains the entire left span in sweep order. Both spans
-            // must begin at peaks of the same contour and be on their first pieces.
+            // it contains the entire left span in sweep order. Both spans must
+            // begin at peaks and be on their first pieces.
             let merge = tl.usable && !tl.left && tr.left && !hr.usable
                 && left.a == Q::int(left_line.s)
-                && same_peak_contour
+                && both_peaks
                 && sweep(Q::int(right_line.e), Q::int(left_line.e)) != Ordering::Less;
             if right_exchange || merge {
                 std::mem::swap(&mut k, &mut o);
@@ -570,8 +569,8 @@ fn scan_in(wind: bool, figs: &[Vec<(i128, i128)>]) -> Res<Scan> {
         }
         out
     }).filter(|f| f.len() > 1).collect();
-    let mut peak_contours = Vec::new();
-    for (contour, f) in figs.iter().enumerate() {
+    let mut peaks = Vec::new();
+    for f in &figs {
         let first = lines.len();
         let mut heads_at = HashMap::new();
         let next = f.iter().skip(1).chain(f.first());
@@ -582,7 +581,7 @@ fn scan_in(wind: bool, figs: &[Vec<(i128, i128)>]) -> Res<Scan> {
             *heads = heads.saturating_add(1);
         }
         let added = lines.get(first..).ok_or_else(bad)?;
-        peak_contours.extend(added.iter().map(|line| heads_at.get(&line.s).filter(|&&n| n > 1).map(|_| contour)));
+        peaks.extend(added.iter().map(|line| heads_at.get(&line.s).is_some_and(|&n| n > 1)));
     }
     let (mut on, inner) = cuts(&lines);
     // A crossing gets one f64 copy during its sweep event, when its incoming
@@ -650,7 +649,7 @@ fn scan_in(wind: bool, figs: &[Vec<(i128, i128)>]) -> Res<Scan> {
         let ut: Vec<usize> = (0..tails.len()).filter(|&k| tails[k].usable).collect();
         let uh: Vec<usize> = (0..hs.len()).filter(|&k| hs[k].usable).collect();
         let p = if let Some(crossing) = inner.get(&v) {
-            let point = intersection_point(crossing, &lines, &edges, &tails, &hs, &peak_contours)?;
+            let point = intersection_point(crossing, &lines, &edges, &tails, &hs, &peaks)?;
             at.insert(v, point);
             point
         } else {

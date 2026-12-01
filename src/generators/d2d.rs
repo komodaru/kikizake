@@ -3636,6 +3636,34 @@ d2combine 0 1 xor"),
 {commands}
 end");
     }
+    for (name, commands) in [
+        ("shared-tip-cascade-wind-hollow-tess", "d2path 0 wind m 0 0 1 6 7 0 z h 0 0 2 8 6 1 z m 0 0 3 7 8 2 z h 0 0 4 8 7 3 z\nd2tess 0"),
+        ("shared-tip-through-wind-solid-tess", "d2path 0 wind m 0 0 -4 7 3 6 z m 0 0 -3 5 4 7 z m 0 0 -2 -7 5 -4 z m 0 0 -8 -1 8 0 z\nd2tess 0"),
+        ("shared-tip-cascade-alt-solid-tess", "d2path 0 alt m 0 0 1 6 7 0 z m 0 0 2 8 6 1 z m 0 0 3 7 8 2 z m 0 0 4 8 7 3 z\nd2tess 0"),
+        ("shared-tip-through-alt-solid-tess", "d2path 0 alt m 0 0 -4 7 3 6 z m 0 0 -3 5 4 7 z m 0 0 -2 -7 5 -4 z m 0 0 -8 -1 8 0 z\nd2tess 0"),
+        ("shared-tip-same-ray-wind-hollow-outline", "d2path 0 wind m 0 0 0 4 5 0 z h 0 0 0 7 6 3 z m 0 0 0 9 6 -2 z h 0 0 0 5 -4 2 z\nd2outline 0"),
+        ("shared-tip-fork-alt-flip-outline", "d2path 0 alt m 0 0 -3 7 2 7 z m 0 0 5 3 -1 8 z m 0 0 0 -6 -6 3 z m 0 0 6 3 6 -3 z\nd2outline 0"),
+        ("shared-tip-fork-wind-solid-union", "d2path 0 wind m 0 0 -3 7 2 7 z m 0 0 -1 8 5 3 z\nd2path 1 wind m 0 0 0 -6 -6 3 z m 0 0 6 -3 6 3 z\nd2combine 0 1 union"),
+        ("shared-tip-cascade-alt-hollow-union", "d2path 0 alt m 0 0 1 6 7 0 z h 0 0 2 8 6 1 z\nd2path 1 alt m 0 0 3 7 8 2 z h 0 0 4 8 7 3 z\nd2combine 0 1 union"),
+        ("shared-tip-same-ray-alt-hollow-intersect", "d2path 0 alt m 0 0 0 4 5 0 z h 0 0 0 7 6 3 z\nd2path 1 alt m 0 0 0 9 6 -2 z h 0 0 0 5 -4 2 z\nd2combine 0 1 intersect"),
+        ("shared-tip-through-wind-flip-intersect", "d2path 0 wind m 0 0 -4 7 3 6 z m 0 0 4 7 -3 5 z\nd2path 1 wind m 0 0 -2 -7 5 -4 z m 0 0 8 0 -8 -1 z\nd2combine 0 1 intersect"),
+        ("shared-tip-through-alt-solid-xor", "d2path 0 alt m 0 0 -4 7 3 6 z m 0 0 -3 5 4 7 z\nd2path 1 alt m 0 0 -2 -7 5 -4 z m 0 0 -8 -1 8 0 z\nd2combine 0 1 xor"),
+        ("shared-tip-cascade-wind-hollow-xor", "d2path 0 wind m 0 0 1 6 7 0 z h 0 0 2 8 6 1 z\nd2path 1 wind m 0 0 3 7 8 2 z h 0 0 4 8 7 3 z\nd2combine 0 1 xor"),
+        ("shared-tip-fork-wind-hollow-exclude", "d2path 0 wind m 0 0 -3 7 2 7 z h 0 0 -1 8 5 3 z\nd2path 1 wind m 0 0 0 -6 -6 3 z h 0 0 6 -3 6 3 z\nd2combine 0 1 exclude"),
+        ("shared-tip-same-ray-alt-solid-exclude", "d2path 0 alt m 0 0 0 4 5 0 z m 0 0 0 7 6 3 z\nd2path 1 alt m 0 0 0 9 6 -2 z m 0 0 0 5 -4 2 z\nd2combine 0 1 exclude"),
+        ("shared-tip-merge-005", "d2path 0 wind m 0 -3 1 2 6 -3 z m 0 -3 3 5 10 -1 z\nd2tess 0"),
+        ("shared-tip-merge-007", "d2path 0 wind m 0 -3 3 5 10 -1 z m 0 -3 1 2 6 -3 z\nd2tess 0"),
+        ("shared-tip-merge-017", "d2path 0 wind m 0 -3 1 2 6 -3 z m 0 -3 3 8 13 -1 z\nd2tess 0"),
+        ("shared-tip-merge-019", "d2path 0 wind m 0 -3 3 8 13 -1 z m 0 -3 1 2 6 -3 z\nd2tess 0"),
+        ("shared-tip-merge-037", "d2path 0 wind m -13 -3 -12 4 -5 -3 z m -13 -3 -10 8 0 -1 z\nd2tess 0"),
+        ("shared-tip-merge-039", "d2path 0 wind m -13 -3 -10 8 0 -1 z m -13 -3 -12 4 -5 -3 z\nd2tess 0"),
+        ("shared-tip-merge-085", "d2path 0 wind m 23 4 18 10 27 9 z m 23 4 19 8 28 10 z m 23 4 18 -1 30 0 z\nd2tess 0"),
+        ("shared-tip-merge-101", "d2path 0 wind m 23 4 18 13 27 12 z m 23 4 19 11 28 13 z m 23 4 18 -4 30 -3 z\nd2tess 0"),
+    ] {
+        writeln!(s, "case {name}
+{commands}
+end");
+    }
     s
 }
 
