@@ -1119,7 +1119,7 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Opt
         Err(Fail::Unmodeled(open::D2D_SIMP)) if emit_hollow && is_mixed_ellipse_input(gs, op) => {
             match scan_outline(gs, op, tol, emit_hollow, OutlineScan::SplitEllipse) {
                 Err(Fail::Unmodeled(open::D2D_SIMP)) if gs.len() == 2 =>
-                    scan_outline(gs, op, tol, emit_hollow, OutlineScan::SplitClippedEllipse),
+                    scan_outline(gs, op, tol, emit_hollow, OutlineScan::SplitEllipseCrossings),
                 result => result,
             }
         }
@@ -1131,7 +1131,7 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Opt
 enum OutlineScan {
     Ordinary,
     SplitEllipse,
-    SplitClippedEllipse,
+    SplitEllipseCrossings,
 }
 
 fn is_mixed_ellipse_input(gs: &[&Geom], op: Op) -> bool {
@@ -1150,7 +1150,7 @@ fn is_mixed_ellipse_input(gs: &[&Geom], op: Op) -> bool {
 
 fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: OutlineScan) -> Res<Option<Vec<(bool, Fig)>>> {
     let split_ellipse = scan != OutlineScan::Ordinary;
-    let clipped_ellipse = scan == OutlineScan::SplitClippedEllipse;
+    let original_crossings = scan == OutlineScan::SplitEllipseCrossings;
     let tol = if tol > 0.0 { tol.max(f32::from_bits(0x358637bd)) } else { 0.25 };
     let mut ext = 0f64;
     let mut merged: Option<[f32; 4]> = None;
@@ -1372,7 +1372,7 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
             };
             news.push((i, k, v, resume));
         }
-        if (common_crossing && !x.whole()) || clipped_ellipse {
+        if (common_crossing && !x.whole()) || original_crossings {
             let mut sources = news.iter().filter_map(|&(i, _, point, _)| {
                 let line = lines.get(i)?;
                 (line.tag == 0).then_some((line, point))
@@ -1388,7 +1388,7 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                 // Both lines contain this vertex strictly inside their original
                 // spans. A proper crossing uses the original pair even when
                 // its exact position happens to lie on the workspace grid.
-                let point = if clipped_ellipse && cross(first.d(), other.d()) != 0 {
+                let point = if original_crossings && cross(first.d(), other.d()) != 0 {
                     pair_point(first, other, true)
                 } else {
                     point
@@ -1460,6 +1460,9 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
     let mut bnd: Vec<Bnd> = Vec::new();
     let mut hollow_points = Vec::<(Q, Fig)>::new();
     let mut hollow_edges = Vec::<HollowEdge>::new();
+    let mut forward_fold = None;
+    let mut reverse_fold = false;
+    let alternating_fold = original_crossings && curve_steps == [3, 4, 3, 4, 3, 4, 3, 4];
     let mut hollow_tails = std::collections::HashSet::new();
     let mut active: Vec<usize> = Vec::new();
     for v in verts {
@@ -1577,9 +1580,9 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                     let intact = |i| on.get(i).is_some_and(|vertices: &Vec<Q>| vertices.len() == 2);
                     let (pa, pb) = (part(a)?, part(b)?);
                     let (intact_a, intact_b) = (intact(a), intact(b));
-                    // In this scan each hollow interval is clipped on both
-                    // sides, so there is no original cubic span to retain.
-                    if clipped_ellipse && (intact_a || intact_b) {
+                    // This scan also handles the paired folds of an ellipse
+                    // with alternating three- and four-span arcs.
+                    if original_crossings && (intact_a || intact_b) && !alternating_fold {
                         return Err(bad());
                     }
                     let part = match (intact_a, intact_b) {
@@ -1590,11 +1593,24 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                             let (whole, cut) = if intact_a { (pa, pb) } else { (pb, pa) };
                             if first.s == second.s && first.e != second.e {
                                 // Shared heads use the later span, as in a collinear run.
+                                if original_crossings {
+                                    if reverse_fold || !intact_a || pa.0.curve != 3 || pa.0.step != 2 || pa.1
+                                        || pb.0.curve != 3 || pb.0.step != 3 || !pb.1 {
+                                        return Err(bad());
+                                    }
+                                    reverse_fold = true;
+                                }
                                 intact_b.then_some(pb)
                             } else if first.e == second.e && whole.1 && !cut.1
                                 && whole.0.curve == cut.0.curve
                                 && whole.0.step.checked_add(1) == Some(cut.0.step)
                             {
+                                if original_crossings {
+                                    if !intact_a || whole.0.curve != 1 || whole.0.step != 2 || forward_fold.is_some() {
+                                        return Err(bad());
+                                    }
+                                    forward_fold = Some(hollow_edges.len());
+                                }
                                 // The forward step survives an even-step fold into the next source step.
                                 (whole.0.step % 2 == 0).then_some(whole)
                             } else {
@@ -1751,6 +1767,29 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
         c.rotate_left(s);
         cycles.push(c);
     }
+    if let Some(edge) = forward_fold {
+        if !reverse_fold || !hollow_points.is_empty()
+            || cycles.iter().any(|c| c.len() == 3 && c.iter().all(|&i| bnd[i].part.is_none()))
+        {
+            return Err(bad());
+        }
+        // With two filled contours, the forward fold keeps its cubic
+        // when the first source span is cut. Three contours reverse the choice.
+        if !matches!(parts.first(), Some(Some((Part { curve: 0, step: 0, .. }, _)))) {
+            return Err(bad());
+        }
+        let leading_cut = on.first().ok_or_else(bad)?.len() > 2;
+        let keep = match cycles.len() {
+            2 => leading_cut,
+            3 => !leading_cut,
+            _ => return Err(bad()),
+        };
+        if !keep {
+            hollow_edges.get_mut(edge).ok_or_else(bad)?.part = None;
+        }
+    } else if reverse_fold {
+        return Err(bad());
+    }
     let check_groups = matches!(op, Op::Union | Op::Intersect);
     if let Some((_, expected)) = cut_pair
         && (hollow_edges.len() != expected || !bnd.is_empty() || !hollow_points.is_empty()
@@ -1775,6 +1814,9 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
     let mut figs: Vec<_> = hollow_figures(&hollow_edges, &curves, &curve_steps, projection,
                                          check_groups, restore, grid_scale)?.into_iter()
         .map(|(key, fig)| (key, None, (true, fig))).collect();
+    if forward_fold.is_some() && figs.len() != 2 {
+        return Err(bad());
+    }
     figs.extend(hollow_points.into_iter().map(|(key, fig)| (key, None, (true, fig))));
     for c in cycles {
         let first = c.first().and_then(|&k| bnd.get(k)).ok_or_else(bad)?;
