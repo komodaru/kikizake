@@ -751,6 +751,18 @@ fn models_match_windows() {
                     50, "{s}-{arch}: projected trapezoid and right guard crossings");
                 assert_eq!(expected.cases.iter().filter(|(name, _)| name.starts_with("fill-wide-quadrilateral-projected-")).count(),
                     54, "{s}-{arch}: projected quadrilaterals with sloping ends or far edges");
+                for (projection, exponents) in [("shallow", &[38, 42, 46][..]), ("steep", &[38, 46][..])] {
+                    for exponent in exponents {
+                        let stream = |operation, marker| {
+                            let name = format!("centered-ellipse-scale-{projection}-{exponent}-{operation}");
+                            let (_, lines) = expected.cases.iter().find(|(n, _)| n == &name).expect("missing scale recording");
+                            lines.iter().find_map(|line| line.strip_prefix(marker)).expect("missing sink stream")
+                        };
+                        let outline = stream("outline", "outline ");
+                        assert_eq!(outline, stream("union", "combine "), "{s}-{arch}: {projection}-{exponent} union");
+                        assert_eq!(outline, stream("intersect", "combine "), "{s}-{arch}: {projection}-{exponent} intersection");
+                    }
+                }
                 let y_guard_cases = expected.cases.iter().filter(|(name, _)| name.starts_with("fill-wide-contour-y-guard-"));
                 assert_eq!(y_guard_cases.clone().count(), 91, "{s}-{arch}: Y guard contour recordings");
                 for (name, lines) in y_guard_cases {
@@ -792,6 +804,7 @@ fn models_match_windows() {
                         || name == "outline-ellipse-oblique-reversed-tie"
                         || name.starts_with("outline-tied-projection-")
                         || name.starts_with("outline-centered-whole-")
+                        || name.starts_with("centered-ellipse-scale-")
                         || name.starts_with("outline-centered-cut-")
                         || name.starts_with("combine-centered-whole-")
                         || name.starts_with("combine-centered-cut-")
