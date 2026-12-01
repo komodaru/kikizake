@@ -403,6 +403,18 @@ fn models_match_windows() {
                         }
                     }
                 }
+                for texels in [4, 32, 1024] {
+                    for ext in ["clamp", "wrap", "mirror"] {
+                        for axis in ["x-radius", "y-brush"] {
+                            let name = format!("radial-inverse-reciprocal-{texels}-{ext}-{axis}");
+                            let read = |phase| pixels(&format!("{name}-{phase}"), 5);
+                            let collapsed = read("zero");
+                            assert_eq!(read("below"), collapsed, "{s}-{arch} {name}");
+                            assert_eq!(read("edge"), collapsed, "{s}-{arch} {name}");
+                            assert_eq!(read("above") == collapsed, ext == "clamp", "{s}-{arch} {name}");
+                        }
+                    }
+                }
                 for texels in [4, 16, 256, 1024] {
                     for ext in ["clamp", "wrap", "mirror"] {
                         let name = format!("radial-sample-range-{texels}-{ext}");

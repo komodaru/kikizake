@@ -1892,12 +1892,11 @@ impl Ramp {
         let m31 = (((tlbl * x1) + (brtl * x0)) + (tlrt * x2)) * inv;
         let m32 = (((tlbl * y1) + (brtl * y0)) + (tlrt * y2)) * inv;
         let det = m11 * m22 - m12 * m21;
-        // Finite ellipse points can overflow while building the inverse.
-        // A NaN determinant uses the same constant ramp as a collapsed mapping.
-        if det == 0.0 || det.is_nan() {
+        let i = 1.0 / det;
+        // A collapsed ellipse and any nonfinite reciprocal use the constant ramp.
+        if !i.is_finite() {
             return Some(Self::one_texel(stops, gamma, ext, true));
         }
-        let i = 1.0 / det;
         let k = 1.0 / tn as f32;
         let m: M = [i * m22, -m12 * i, -m21 * i, i * m11, (m21 * m32 - m22 * m31) * i, (m12 * m31 - m11 * m32) * i].map(|v| v * k);
         let h = 0.5 / tn as f32;

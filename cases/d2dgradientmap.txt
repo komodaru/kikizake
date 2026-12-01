@@ -7152,6 +7152,510 @@ d2clear 17 55 97 201
 d2grad -4 -4 5 5 rad 22 mirror 664614000000000000000000000000000000 332307000000000000000000000000000000 0 0 664614000000000000000000000000000000 664614000000000000000000000000000000 3 0 101 23 45 167 0.5 134 234 83 255 1 81 115 179 233 0.625 1 0 0 1 0 0
 d2read
 end
+case radial-inverse-reciprocal-4-clamp-x-radius-zero
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 0 0 0 0 0x00000000 0x40400000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 1 0 0
+d2read
+end
+case radial-inverse-reciprocal-4-clamp-y-brush-zero
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 0 0 0 0 0x40400000 0x3f800000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 0x80000000 0 0
+d2read
+end
+case radial-inverse-reciprocal-4-clamp-x-radius-below
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 0 0 0 0 0x005fffa0 0x40400000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 1 0 0
+d2read
+end
+case radial-inverse-reciprocal-4-clamp-y-brush-below
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 0 0 0 0 0x40400000 0x3f800000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 0x805fffa0 0 0
+d2read
+end
+case radial-inverse-reciprocal-4-clamp-x-radius-edge
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 0 0 0 0 0x00600000 0x40400000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 1 0 0
+d2read
+end
+case radial-inverse-reciprocal-4-clamp-y-brush-edge
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 0 0 0 0 0x40400000 0x3f800000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 0x80600000 0 0
+d2read
+end
+case radial-inverse-reciprocal-4-clamp-x-radius-above
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 0 0 0 0 0x00600060 0x40400000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 1 0 0
+d2read
+end
+case radial-inverse-reciprocal-4-clamp-y-brush-above
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 0 0 0 0 0x40400000 0x3f800000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 0x80600060 0 0
+d2read
+end
+case radial-inverse-reciprocal-4-wrap-x-radius-zero
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 0 0 0 0 0x00000000 0x40800000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 1 0 0
+d2read
+end
+case radial-inverse-reciprocal-4-wrap-y-brush-zero
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 0 0 0 0 0x40800000 0x3f800000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 0x80000000 0 0
+d2read
+end
+case radial-inverse-reciprocal-4-wrap-x-radius-below
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 0 0 0 0 0x007fff80 0x40800000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 1 0 0
+d2read
+end
+case radial-inverse-reciprocal-4-wrap-y-brush-below
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 0 0 0 0 0x40800000 0x3f800000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 0x807fff80 0 0
+d2read
+end
+case radial-inverse-reciprocal-4-wrap-x-radius-edge
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 0 0 0 0 0x00800000 0x40800000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 1 0 0
+d2read
+end
+case radial-inverse-reciprocal-4-wrap-y-brush-edge
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 0 0 0 0 0x40800000 0x3f800000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 0x80800000 0 0
+d2read
+end
+case radial-inverse-reciprocal-4-wrap-x-radius-above
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 0 0 0 0 0x00800080 0x40800000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 1 0 0
+d2read
+end
+case radial-inverse-reciprocal-4-wrap-y-brush-above
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 0 0 0 0 0x40800000 0x3f800000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 0x80800080 0 0
+d2read
+end
+case radial-inverse-reciprocal-4-mirror-x-radius-zero
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 0 0 0 0 0x00000000 0x40800000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 1 0 0
+d2read
+end
+case radial-inverse-reciprocal-4-mirror-y-brush-zero
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 0 0 0 0 0x40800000 0x3f800000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 0x80000000 0 0
+d2read
+end
+case radial-inverse-reciprocal-4-mirror-x-radius-below
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 0 0 0 0 0x007fff80 0x40800000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 1 0 0
+d2read
+end
+case radial-inverse-reciprocal-4-mirror-y-brush-below
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 0 0 0 0 0x40800000 0x3f800000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 0x807fff80 0 0
+d2read
+end
+case radial-inverse-reciprocal-4-mirror-x-radius-edge
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 0 0 0 0 0x00800000 0x40800000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 1 0 0
+d2read
+end
+case radial-inverse-reciprocal-4-mirror-y-brush-edge
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 0 0 0 0 0x40800000 0x3f800000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 0x80800000 0 0
+d2read
+end
+case radial-inverse-reciprocal-4-mirror-x-radius-above
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 0 0 0 0 0x00800080 0x40800000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 1 0 0
+d2read
+end
+case radial-inverse-reciprocal-4-mirror-y-brush-above
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 0 0 0 0 0x40800000 0x3f800000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 0x80800080 0 0
+d2read
+end
+case radial-inverse-reciprocal-32-clamp-x-radius-zero
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 0 0 0 0 0x00000000 0x41f80000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 1 0 0
+d2read
+end
+case radial-inverse-reciprocal-32-clamp-y-brush-zero
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 0 0 0 0 0x41f80000 0x3f800000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 0x80000000 0 0
+d2read
+end
+case radial-inverse-reciprocal-32-clamp-x-radius-below
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 0 0 0 0 0x01f7ff08 0x41f80000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 1 0 0
+d2read
+end
+case radial-inverse-reciprocal-32-clamp-y-brush-below
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 0 0 0 0 0x41f80000 0x3f800000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 0x81f7ff08 0 0
+d2read
+end
+case radial-inverse-reciprocal-32-clamp-x-radius-edge
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 0 0 0 0 0x01f80000 0x41f80000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 1 0 0
+d2read
+end
+case radial-inverse-reciprocal-32-clamp-y-brush-edge
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 0 0 0 0 0x41f80000 0x3f800000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 0x81f80000 0 0
+d2read
+end
+case radial-inverse-reciprocal-32-clamp-x-radius-above
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 0 0 0 0 0x01f800f8 0x41f80000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 1 0 0
+d2read
+end
+case radial-inverse-reciprocal-32-clamp-y-brush-above
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 0 0 0 0 0x41f80000 0x3f800000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 0x81f800f8 0 0
+d2read
+end
+case radial-inverse-reciprocal-32-wrap-x-radius-zero
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 0 0 0 0 0x00000000 0x42000000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 1 0 0
+d2read
+end
+case radial-inverse-reciprocal-32-wrap-y-brush-zero
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 0 0 0 0 0x42000000 0x3f800000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 0x80000000 0 0
+d2read
+end
+case radial-inverse-reciprocal-32-wrap-x-radius-below
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 0 0 0 0 0x01ffff00 0x42000000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 1 0 0
+d2read
+end
+case radial-inverse-reciprocal-32-wrap-y-brush-below
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 0 0 0 0 0x42000000 0x3f800000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 0x81ffff00 0 0
+d2read
+end
+case radial-inverse-reciprocal-32-wrap-x-radius-edge
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 0 0 0 0 0x02000000 0x42000000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 1 0 0
+d2read
+end
+case radial-inverse-reciprocal-32-wrap-y-brush-edge
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 0 0 0 0 0x42000000 0x3f800000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 0x82000000 0 0
+d2read
+end
+case radial-inverse-reciprocal-32-wrap-x-radius-above
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 0 0 0 0 0x02000080 0x42000000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 1 0 0
+d2read
+end
+case radial-inverse-reciprocal-32-wrap-y-brush-above
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 0 0 0 0 0x42000000 0x3f800000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 0x82000080 0 0
+d2read
+end
+case radial-inverse-reciprocal-32-mirror-x-radius-zero
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 0 0 0 0 0x00000000 0x42000000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 1 0 0
+d2read
+end
+case radial-inverse-reciprocal-32-mirror-y-brush-zero
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 0 0 0 0 0x42000000 0x3f800000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 0x80000000 0 0
+d2read
+end
+case radial-inverse-reciprocal-32-mirror-x-radius-below
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 0 0 0 0 0x01ffff00 0x42000000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 1 0 0
+d2read
+end
+case radial-inverse-reciprocal-32-mirror-y-brush-below
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 0 0 0 0 0x42000000 0x3f800000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 0x81ffff00 0 0
+d2read
+end
+case radial-inverse-reciprocal-32-mirror-x-radius-edge
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 0 0 0 0 0x02000000 0x42000000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 1 0 0
+d2read
+end
+case radial-inverse-reciprocal-32-mirror-y-brush-edge
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 0 0 0 0 0x42000000 0x3f800000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 0x82000000 0 0
+d2read
+end
+case radial-inverse-reciprocal-32-mirror-x-radius-above
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 0 0 0 0 0x02000080 0x42000000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 1 0 0
+d2read
+end
+case radial-inverse-reciprocal-32-mirror-y-brush-above
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 0 0 0 0 0x42000000 0x3f800000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 0x82000080 0 0
+d2read
+end
+case radial-inverse-reciprocal-1024-clamp-x-radius-zero
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 0 0 0 0 0x00000000 0x447fc000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 1 0 0
+d2read
+end
+case radial-inverse-reciprocal-1024-clamp-y-brush-zero
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 0 0 0 0 0x447fc000 0x3f800000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 0x80000000 0 0
+d2read
+end
+case radial-inverse-reciprocal-1024-clamp-x-radius-below
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 0 0 0 0 0x047fbf00 0x447fc000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 1 0 0
+d2read
+end
+case radial-inverse-reciprocal-1024-clamp-y-brush-below
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 0 0 0 0 0x447fc000 0x3f800000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 0x847fbf00 0 0
+d2read
+end
+case radial-inverse-reciprocal-1024-clamp-x-radius-edge
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 0 0 0 0 0x047fc000 0x447fc000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 1 0 0
+d2read
+end
+case radial-inverse-reciprocal-1024-clamp-y-brush-edge
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 0 0 0 0 0x447fc000 0x3f800000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 0x847fc000 0 0
+d2read
+end
+case radial-inverse-reciprocal-1024-clamp-x-radius-above
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 0 0 0 0 0x047fc100 0x447fc000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 1 0 0
+d2read
+end
+case radial-inverse-reciprocal-1024-clamp-y-brush-above
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 clamp 0 0 0 0 0x447fc000 0x3f800000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 0x847fc100 0 0
+d2read
+end
+case radial-inverse-reciprocal-1024-wrap-x-radius-zero
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 0 0 0 0 0x00000000 0x44800000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 1 0 0
+d2read
+end
+case radial-inverse-reciprocal-1024-wrap-y-brush-zero
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 0 0 0 0 0x44800000 0x3f800000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 0x80000000 0 0
+d2read
+end
+case radial-inverse-reciprocal-1024-wrap-x-radius-below
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 0 0 0 0 0x047fff00 0x44800000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 1 0 0
+d2read
+end
+case radial-inverse-reciprocal-1024-wrap-y-brush-below
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 0 0 0 0 0x44800000 0x3f800000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 0x847fff00 0 0
+d2read
+end
+case radial-inverse-reciprocal-1024-wrap-x-radius-edge
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 0 0 0 0 0x04800000 0x44800000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 1 0 0
+d2read
+end
+case radial-inverse-reciprocal-1024-wrap-y-brush-edge
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 0 0 0 0 0x44800000 0x3f800000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 0x84800000 0 0
+d2read
+end
+case radial-inverse-reciprocal-1024-wrap-x-radius-above
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 0 0 0 0 0x04800080 0x44800000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 1 0 0
+d2read
+end
+case radial-inverse-reciprocal-1024-wrap-y-brush-above
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 wrap 0 0 0 0 0x44800000 0x3f800000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 0x84800080 0 0
+d2read
+end
+case radial-inverse-reciprocal-1024-mirror-x-radius-zero
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 0 0 0 0 0x00000000 0x44800000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 1 0 0
+d2read
+end
+case radial-inverse-reciprocal-1024-mirror-y-brush-zero
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 0 0 0 0 0x44800000 0x3f800000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 0x80000000 0 0
+d2read
+end
+case radial-inverse-reciprocal-1024-mirror-x-radius-below
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 0 0 0 0 0x047fff00 0x44800000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 1 0 0
+d2read
+end
+case radial-inverse-reciprocal-1024-mirror-y-brush-below
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 0 0 0 0 0x44800000 0x3f800000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 0x847fff00 0 0
+d2read
+end
+case radial-inverse-reciprocal-1024-mirror-x-radius-edge
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 0 0 0 0 0x04800000 0x44800000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 1 0 0
+d2read
+end
+case radial-inverse-reciprocal-1024-mirror-y-brush-edge
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 0 0 0 0 0x44800000 0x3f800000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 0x84800000 0 0
+d2read
+end
+case radial-inverse-reciprocal-1024-mirror-x-radius-above
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 0 0 0 0 0x04800080 0x44800000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 1 0 0
+d2read
+end
+case radial-inverse-reciprocal-1024-mirror-y-brush-above
+d2target 5 5
+d2clear 3 7 23 47
+d2aa aliased
+d2grad -1 -1 6 6 rad 22 mirror 0 0 0 0 0x44800000 0x3f800000 3 0 15 155 237 255 0.375 205 45 9 159 1 253 123 21 245 1 1 0 0 0x84800080 0 0
+d2read
+end
 case gradient-constant-opacity-rect-aliased-quarter-clear-lin-one
 d2target 6 6
 d2clear 0 0 0 0
