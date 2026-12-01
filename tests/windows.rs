@@ -110,6 +110,26 @@ fn models_match_windows() {
                         .unwrap_or_else(|| panic!("missing {size}x{size} radial pixels for {name} on {arch}")) + 1;
                     &lines[first_row..first_row + size]
                 };
+                for extend in ["clamp", "wrap", "mirror"] {
+                    for (name, changes) in [
+                        ("inside", [false, false]),
+                        ("rim", [false, true]),
+                        ("outside-left", [true, false]),
+                        ("outside-up", [true, true]),
+                        ("outside-diagonal", [false, true]),
+                        ("outside-diagonal-reverse", [true, false]),
+                    ] {
+                        let focus = |phase| {
+                            let rows = pixels(&format!("radial-focus-pixel-{extend}-{name}-{phase}"), 5);
+                            &rows[2].as_bytes()[16..24]
+                        };
+                        assert_eq!([focus("plus") != focus("center"), focus("minus") != focus("center")],
+                            changes, "{s}-{arch} {extend} {name}");
+                        if name == "outside-up" {
+                            assert_eq!(focus("plus"), focus("minus"), "{s}-{arch} {extend} {name}");
+                        }
+                    }
+                }
                 for (family, mirror_changes) in [("positive-axis", false), ("negative-axis", true)] {
                     for (extend, changes) in [("clamp", false), ("wrap", true), ("mirror", mirror_changes)] {
                         let name = format!("radial-tangent-{family}-{extend}");
