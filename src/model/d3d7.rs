@@ -1478,21 +1478,8 @@ fn hal_triangle_writes(family: Family, st: &States, tri: &Tri, w: i64, h: i64) -
     let [d0, d1, d2] = tri.c;
     let interpolate_alpha = !st.flat && (st.blend.is_some() || st.alphatest.is_some())
         && (d0 >> 24 != d1 >> 24 || d0 >> 24 != d2 >> 24);
-    if !interpolate_alpha && !st.specular && st.fog.is_none() {
-        let cover = match cut_tri(tri.v, [[]; 3], w, h)? {
-            TriCut::Whole => coverage(family, tri.v, w, h)?,
-            TriCut::Gone => {
-                hit(clause::D3D7_TRI_HW);
-                return Ok(Vec::new());
-            }
-            TriCut::Fan(poly) => {
-                hit(clause::D3D7_TRI_HW);
-                let positions: Vec<_> = poly.iter().map(|v| v.pos).collect();
-                fan_coverage(&positions, w, h)?
-            }
-        };
-        return Ok(cover_writes(&cover, w));
-    }
+    let effects = interpolate_alpha || st.specular || st.fog.is_some();
+    let varying_diffuse = !st.flat && (d0 & 0x00ff_ffff != d1 & 0x00ff_ffff || d0 & 0x00ff_ffff != d2 & 0x00ff_ffff);
 
     let unit = |v, shift| f32::from(u8::try_from((v >> shift) & 255_u32).unwrap_or_default()) / 255.0;
     let [s0, s1, s2] = tri.spec;
@@ -1522,10 +1509,20 @@ fn hal_triangle_writes(family: Family, st: &States, tri: &Tri, w: i64, h: i64) -
     };
 
     match cut_tri(tri.v, attrs, w, h)? {
-        TriCut::Whole => shade(&coverage(family, tri.v, w, h)?, tri.v.map(fixed_point), attrs)?,
+        TriCut::Whole => {
+            let cover = coverage(family, tri.v, w, h)?;
+            if !effects {
+                return Ok(cover_writes(&cover, w));
+            }
+            shade(&cover, tri.v.map(fixed_point), attrs)?;
+        }
         TriCut::Gone => hit(clause::D3D7_TRI_HW),
-        TriCut::Fan(poly) => {
+        TriCut::Fan { vertices: poly, rebuild_diffuse } => {
             hit(clause::D3D7_TRI_HW);
+            if !(effects || varying_diffuse && rebuild_diffuse) {
+                let positions: Vec<_> = poly.iter().map(|v| v.pos).collect();
+                return Ok(cover_writes(&fan_coverage(&positions, w, h)?, w));
+            }
             if let [first, rest @ ..] = poly.as_slice() {
                 for pair in rest.windows(2) {
                     let [left, right] = pair else { continue };
