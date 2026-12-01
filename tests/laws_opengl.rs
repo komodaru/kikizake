@@ -2351,7 +2351,7 @@ fn wgl_upper_font_batches_match_windows() {
         assert_eq!(model.end(), expected_end, "{name}");
         count += 1;
     }
-    assert_eq!(count, 23);
+    assert_eq!(count, 25);
 }
 
 #[test]
