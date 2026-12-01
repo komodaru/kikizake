@@ -756,6 +756,7 @@ fn models_match_windows() {
                     layer_case(name) || large_layer(name) || infinite_layer(name) || finite_layer(name) || cut_layer(name) || incomplete_layer(name) || copy_layer(name) || layer_rounding(name) || solid_layer_brush(name) || view_case(name) || strip_case(name) || name.starts_with("bitmap-src-") || name.starts_with("gradient-") || name.starts_with("workspace-")
                         || name.starts_with("curve-diagonal-")
                         || name.starts_with("fill-wide-diagonal-band-")
+                        || name.starts_with("fill-wide-diagonal-product-finite-")
                         || name.starts_with("aliased-grid-tie-")
                         || name.starts_with("tess-number-")
                         || name.starts_with("simp-number-")

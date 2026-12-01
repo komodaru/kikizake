@@ -3860,6 +3860,22 @@ d2read
 end");
         }
     }
+    // A crossing from one far endpoint to the other can overflow the strip
+    // determinant even when the endpoints themselves are finite.
+    for (range, far) in [("finite", "1e19"), ("overflow", "1e20")] {
+        for aa in ["aliased", "per"] {
+            writeln!(s, "case fill-wide-diagonal-product-{range}-{aa}
+d2target 8 8
+d2aa {aa}
+d2clear 19 55 87 201
+d2path 0 alt m -{far} -{far} {far} {far} c 2 4 4 2 5 1 2 0 z
+d2xf 1 0 1 0 0 1 0 0
+d2fillg 1 255 255 255 255
+d2fill 1 1 3 3 255 1 15 255
+d2read
+end");
+        }
+    }
     // The distant diagonal edges have intercepts between sample boundaries.
     for (name, aa, target, clear, figure, transform, fill) in [
         ("falling-ellipse", "aliased", "17 11", "19 55 87 201", "d2ell 0 -0.2 -1.5 5e18 0.3125", "d2xform -1 1 0 1 8.5 -2.0", "0 255 255 255 255"),

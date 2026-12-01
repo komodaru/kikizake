@@ -34650,6 +34650,46 @@ d2xf 1 0 -2 0 1 -1 -5.625 1.3125
 d2fillg 1 231 107 19 177
 d2read
 end
+case fill-wide-diagonal-product-finite-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2path 0 alt m -1e19 -1e19 1e19 1e19 c 2 4 4 2 5 1 2 0 z
+d2xf 1 0 1 0 0 1 0 0
+d2fillg 1 255 255 255 255
+d2fill 1 1 3 3 255 1 15 255
+d2read
+end
+case fill-wide-diagonal-product-finite-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2path 0 alt m -1e19 -1e19 1e19 1e19 c 2 4 4 2 5 1 2 0 z
+d2xf 1 0 1 0 0 1 0 0
+d2fillg 1 255 255 255 255
+d2fill 1 1 3 3 255 1 15 255
+d2read
+end
+case fill-wide-diagonal-product-overflow-aliased
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2path 0 alt m -1e20 -1e20 1e20 1e20 c 2 4 4 2 5 1 2 0 z
+d2xf 1 0 1 0 0 1 0 0
+d2fillg 1 255 255 255 255
+d2fill 1 1 3 3 255 1 15 255
+d2read
+end
+case fill-wide-diagonal-product-overflow-per
+d2target 8 8
+d2aa per
+d2clear 19 55 87 201
+d2path 0 alt m -1e20 -1e20 1e20 1e20 c 2 4 4 2 5 1 2 0 z
+d2xf 1 0 1 0 0 1 0 0
+d2fillg 1 255 255 255 255
+d2fill 1 1 3 3 255 1 15 255
+d2read
+end
 case fill-wide-diagonal-band-falling-ellipse-aliased
 d2target 17 11
 d2aa aliased
