@@ -5493,6 +5493,50 @@ d2path 0 alt m {p0} c {p1} {p2} {p3} c {p2} {p1} {p0} z
 d2combine 0 0 union {tolerance}
 d2combine 0 0 intersect {tolerance}
 end");
+            writeln!(s, "case retraced-outline-rounding-{name}-{direction}
+d2path 0 alt m {p0} c {p1} {p2} {p3} c {p2} {p1} {p0} z
+d2outline 0 {tolerance}
+end");
+        }
+    }
+    for (name, begin, points) in [
+        ("alternate", "alt m", ["-3 -6", "7 3", "-19 4", "-4 6"]),
+        ("winding", "wind m", ["-10 18", "-14 18", "17 6", "3 0"]),
+        ("hollow", "alt h", ["-7 16", "-7 11", "14 14", "6 7"]),
+        ("rounding", "wind m", ["-17 2", "3 8", "5 8", "-3 9"]),
+        ("near-horizontal", "alt h", ["8 8.00183105469", "-1.5 8.00036621094", "0.5 8.00024414062", "3 8"]),
+    ] {
+        let [p0, p1, p2, p3] = points;
+        for (direction, [p0, p1, p2, p3]) in [("forward", points), ("reverse", [p3, p2, p1, p0])] {
+            for tolerance in ["0.0625", "0.25", "1"] {
+                writeln!(s, "case retraced-curve-{name}-{direction}-{tolerance}
+d2path 0 {begin} {p0} c {p1} {p2} {p3} c {p2} {p1} {p0} z
+d2path 1 {begin} {p0} c {p1} {p2} {p3} c {p2} {p1} {p0} z
+d2outline 0 {tolerance}
+d2combine 0 0 union {tolerance}
+d2combine 1 0 intersect {tolerance}
+end");
+            }
+        }
+    }
+    for (name, path, transform, tolerances) in [
+        ("shear", "alt m 0 0 c 8 8 12 25 12 25 c 12 25 8 8 0 0",
+            "2 0 -1.5 1 12 -8", ["0.3125", "1.5", "4"]),
+        ("shear-anchor", "alt m -1 7 c -1 7 15 3 0 0 0 0 c 15 3 -1 7 -1 7",
+            "1 0.5 0.25 2 3 -2", ["0.3125", "1.5", "4"]),
+        ("rotation", "alt h 0 0 c 3 19 -5 26 16 30 c -5 26 3 19 0 0",
+            "1 1 -1 1 12 16", ["0.15625", "0.75", "2"]),
+        ("large", "wind m 0 0 c -8 14 -17 18 -17 18 c -17 18 -8 14 0 0",
+            "8796093022208 0 0 8796093022208 -128 256", ["1374389534720", "6597069766656", "17592186044416"]),
+    ] {
+        for tolerance in tolerances {
+            writeln!(s, "case retraced-curve-transform-{name}-{tolerance}
+d2path 0 {path} z
+d2xf 1 0 {transform}
+d2outline 1 {tolerance}
+d2combine 1 1 union {tolerance}
+d2combine 1 1 intersect {tolerance}
+end");
         }
     }
     s
