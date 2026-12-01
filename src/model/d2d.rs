@@ -2271,6 +2271,16 @@ impl Layer {
 }
 
 impl Target {
+    /// Apply DIP-to-pixel scaling after the caller's drawing-state transform.
+    fn device_matrix(&self) -> M {
+        let m = self.st.m;
+        if self.dpi == (96.0, 96.0) {
+            return m;
+        }
+        let (x, y) = (self.dpi.0 / 96.0, self.dpi.1 / 96.0);
+        [m[0] * x, m[1] * y, m[2] * x, m[3] * y, m[4] * x, m[5] * y]
+    }
+
     /// With a layer still pushed, the backing rectangle contains its raw pixels.
     fn view(&self) -> Vec<[u8; 4]> {
         let mut px = self.px.clone();
@@ -2892,7 +2902,7 @@ impl D2d {
                 let Some(tg) = &mut self.t else { out.push("nort".into()); return Ok(()) };
                 // (MEASURED, D2D.CLIP.XF: through the transform the clip is the bounds of the
                 // rectangle's corners)
-                let m = tg.st.m;
+                let m = tg.device_matrix();
                 if m != IDENTITY {
                     hit(clause::D2D_CLIP_XF);
                 }
@@ -2953,14 +2963,15 @@ impl D2d {
                 let same_infinity = |a: f32, b: f32| a.is_infinite() && a.to_bits() == b.to_bits();
                 let empty_content = r.into_iter().any(f32::is_nan)
                     || (!unbounded && (same_infinity(r[0], r[2]) || same_infinity(r[1], r[3])));
-                let [a, b, c, d, _, _] = tg.st.m;
+                let world = tg.device_matrix();
+                let [a, b, c, d, _, _] = world;
                 let axis_aligned = (b == 0.0 && c == 0.0) || (a == 0.0 && d == 0.0);
                 let height = tg.h as f32;
                 let (inside, surface) = match mask {
                     None if empty_content => (vec![0; tg.px.len()], [0.0; 4]),
                     None if unbounded => device_layer_bounds(tg, r),
                     None if r.into_iter().any(f32::is_infinite) => {
-                        let corners = transformed_corners(&tg.st.m, r);
+                        let corners = transformed_corners(&world, r);
                         let bounds = if corners.iter().any(|&(x, y)| x.is_nan() || y.is_nan()) {
                             [0.0; 4]
                         } else {
@@ -2968,7 +2979,7 @@ impl D2d {
                         };
                         // A nonfinite transform normally leaves the saved background at PopLayer.
                         // The right side at infinity still copies if the left side has finite Y.
-                        let copy = tg.st.m.iter().all(|v| v.is_finite())
+                        let copy = world.iter().all(|v| v.is_finite())
                             || corners.iter().all(|&(x, y)| {
                                 x.is_infinite() && if x.is_sign_negative() { y.is_finite() } else { y.is_infinite() }
                             });
@@ -2976,7 +2987,7 @@ impl D2d {
                         return layer_push(tg, inside, o, bounds);
                     }
                     None => {
-                        let corners = transformed_corners(&tg.st.m, r);
+                        let corners = transformed_corners(&world, r);
                         let bounds = corner_bounds(corners);
                         if corners.iter().all(|&(x, y)| x.is_finite() && y.is_finite())
                             && (axis_aligned && layer_edge_overflow(bounds)
@@ -2990,7 +3001,7 @@ impl D2d {
                     Some(g) => {
                         hit(clause::D2D_LAYER_MASK);
                         let g = g.filled();
-                        let m = tg.st.m;
+                        let m = world;
                         let local = bounds(&g, None)?;
                         let [left, top, right, bottom] = local;
                         let collapsed = local.into_iter().all(f32::is_finite)
@@ -3410,12 +3421,13 @@ impl D2d {
                     out.push("grad 80070057".into());
                     return Ok(());
                 }
-                if tg.st.m.iter().any(|v| !v.is_finite()) {
+                let world = tg.device_matrix();
+                if world.iter().any(|v| !v.is_finite()) {
                     hit(clause::D2D_GRAD);
                     if !lin { hit(clause::D2D_GRAD_RADIAL); }
                     return Ok(());
                 }
-                let [a, b, c, d, x, y] = tg.st.m.map(f64::from);
+                let [a, b, c, d, x, y] = world.map(f64::from);
                 if a * d - b * c == 0.0 && x.is_finite() && y.is_finite()
                     && args.iter().all(|v| v.is_finite()) {
                     // A rank-deficient world transform leaves no area to fill.
@@ -3424,13 +3436,13 @@ impl D2d {
                     return Ok(());
                 }
                 let mut ramp = match args.as_slice() {
-                    &[sx, sy, ex, ey] => Ramp::linear(&tg.st.m, (sx, sy), (ex, ey), &stops, gamma, ext),
+                    &[sx, sy, ex, ey] => Ramp::linear(&world, (sx, sy), (ex, ey), &stops, gamma, ext),
                     &[cx, cy, ox, oy, rx, ry] => {
                         hit(clause::D2D_GRAD_RADIAL);
                         if brush.is_some_and(|m| m.into_iter().any(|v| !v.is_finite())) {
                             Some(Ramp::one_texel(&stops, gamma, ext, true))
                         } else {
-                            Ramp::radial(&tg.st.m, brush.as_ref(), (cx, cy), (ox, oy), rx, ry, &stops, gamma, ext)
+                            Ramp::radial(&world, brush.as_ref(), (cx, cy), (ox, oy), rx, ry, &stops, gamma, ext)
                         }
                     }
                     _ => return Err(Fail::Bad),
@@ -3482,7 +3494,7 @@ impl D2d {
                 if tg.fault.is_some() {
                     return Ok(());
                 }
-                if t[0] == "d2fillg" && (tg.st.m.iter().any(|v| !v.is_finite()) || g.rejects_nonfinite_fill()) {
+                if t[0] == "d2fillg" && (tg.device_matrix().iter().any(|v| !v.is_finite()) || g.rejects_nonfinite_fill()) {
                     hit(clause::D2D_FILL_GEOMETRY_NONFINITE);
                     return Ok(());
                 }
@@ -3509,7 +3521,8 @@ impl D2d {
                 if tg.fault.is_some() {
                     return Ok(());
                 }
-                if !w.is_finite() || tg.st.m.iter().any(|v| !v.is_finite()) || g.rejects_nonfinite_fill() {
+                let world = tg.device_matrix();
+                if !w.is_finite() || world.iter().any(|v| !v.is_finite()) || g.rejects_nonfinite_fill() {
                     hit(clause::D2D_STROKE_INF);
                     return Ok(());
                 }
@@ -3524,7 +3537,7 @@ impl D2d {
                     // a circle's special case (D2D.WIDEN.ROUND) transformed and filled ALTERNATE)
                     let (wind, polys) = match round_widen(&g, w) {
                         Some(figs) => {
-                            let m = tg.st.m;
+                            let m = world;
                             let a = |p: P| ((p.0 * m[0] + p.1 * m[2]) + m[4], (p.1 * m[3] + p.0 * m[1]) + m[5]);
                             (false, figs.into_iter().map(|(_, f)| Fig {
                                 start: a(f.start),
@@ -3536,7 +3549,7 @@ impl D2d {
                             }).collect())
                         }
                         None => {
-                            (true, super::d2dwiden::widen(&figs, round, &tg.st.m, w, 0.25)?)
+                            (true, super::d2dwiden::widen(&figs, round, &world, w, 0.25)?)
                         }
                     };
                     hit(clause::D2D_STROKE_POLY);
@@ -3605,6 +3618,7 @@ impl D2d {
                 if tg.fault.is_some() {
                     return Ok(());
                 }
+                let world = tg.device_matrix();
                 let full = [0.0, 0.0, bmp.w as f32, bmp.h as f32];
                 let (r, place, opacity) = if draw {
                     hit(match interp {
@@ -3634,18 +3648,18 @@ impl D2d {
                         return Ok(());
                     }
                     let opacity = if o.is_nan() { 0.0 } else { o.clamp(0.0, 1.0) };
-                    let place = if tg.st.m == IDENTITY {
+                    let place = if world == IDENTITY {
                         Place::Rect { dst: r, src }
                     } else {
                         let (sx, sy) = ((r[2] - r[0]) / (src[2] - src[0]), (r[3] - r[1]) / (src[3] - src[1]));
                         let bm = [sx, 0.0, 0.0, sy, r[0] - src[0] * sx, r[1] - src[1] * sy];
-                        Place::Brush { m: mul(&bm, &tg.st.m), world: tg.st.m }
+                        Place::Brush { m: mul(&bm, &world), world }
                     };
                     (r, place, opacity)
                 } else {
                     hit(clause::D2D_BBRUSH);
                     let m = extra.as_deref().map_or(IDENTITY, |e| [e[0], e[1], e[2], e[3], e[4], e[5]]);
-                    (destination.ok_or(Fail::Bad)?, Place::Brush { m: mul(&m, &tg.st.m), world: tg.st.m }, 1.0)
+                    (destination.ok_or(Fail::Bad)?, Place::Brush { m: mul(&m, &world), world }, 1.0)
                 };
                 let paint = Paint::Bitmap { bmp: &bmp, place, ext, interp, opacity };
                 let before = tg.px.clone();
@@ -3956,9 +3970,10 @@ fn fill(tg: &mut Target, g: &Geom, paint: &Paint) -> Res<()> {
 }
 
 fn fill_with(tg: &mut Target, g: &Geom, paint: &Paint, blend: Blend) -> Res<()> {
+    let world = tg.device_matrix();
     if let Geom::Rect(rect) = g
         && (rect.iter().any(|v| !v.is_finite())
-            || matches!(paint, Paint::Solid(_)) && tg.st.m.iter().any(|v| !v.is_finite()))
+            || matches!(paint, Paint::Solid(_)) && world.iter().any(|v| !v.is_finite()))
     {
         hit(clause::D2D_FILL_RECT);
         return Ok(());
@@ -3969,9 +3984,9 @@ fn fill_with(tg: &mut Target, g: &Geom, paint: &Paint, blend: Blend) -> Res<()> 
         Antialias::PerPrimitive => Frame::Antialiased,
     };
     let (wind, ps) = fixed_polys(tg, g, frame, CurveClip::GeometryFill)?;
-    let axis = matches!(g, Geom::Rect(_)) && tg.st.m[1] == 0.0 && tg.st.m[2] == 0.0;
+    let axis = matches!(g, Geom::Rect(_)) && world[1] == 0.0 && world[2] == 0.0;
     let blend = if frame == Frame::Antialiased && blend == Blend::Shader {
-        let [a, b, c, d, _, _] = tg.st.m;
+        let [a, b, c, d, _, _] = world;
         let rectangle = ((b == 0.0 && c == 0.0) || (a == 0.0 && d == 0.0)) && g.is_axis_aligned_rectangle();
         let warp_coverage = match paint {
             Paint::Solid(_) => !rectangle,
@@ -4547,10 +4562,11 @@ fn clip_wide_device_contour(points: &[P], target_width: usize, target_height: us
 /// polygons in 1/16 pixel of the frame: straight figures' points snapped, a curve's four points
 /// snapped and flattened in that fixed point by WPF's Bezier32
 fn fixed_polys(tg: &Target, g: &Geom, frame: Frame, mode: CurveClip) -> Res<(bool, Vec<Vec<(i64, i64)>>)> {
+    let world = tg.device_matrix();
     hit(clause::D2D_FILL_FIXED);
     if let Some((wind, mut figs, m0)) = g.lines() {
         figs.retain(|f| !f.hollow);
-        let transform = mul(&m0, &tg.st.m);
+        let transform = mul(&m0, &world);
         let mut ps = polys(&figs, &transform);
         if ps.iter().flatten().any(|p| !(p.0.is_finite() && p.1.is_finite())) {
             return Err(Fail::Unmodeled(open::D2D_RT));
@@ -4591,7 +4607,7 @@ fn fixed_polys(tg: &Target, g: &Geom, frame: Frame, mode: CurveClip) -> Res<(boo
         // half-pixel shift. Clipped polygons already have vertices in device space.
         let shifted = !needs_clip && frame == Frame::Aliased;
         if shifted {
-            let mut m = tg.st.m;
+            let mut m = world;
             m[4] -= 0.5;
             m[5] -= 0.5;
             for (points, fig) in ps.iter_mut().zip(&figs) {
@@ -4608,7 +4624,7 @@ fn fixed_polys(tg: &Target, g: &Geom, frame: Frame, mode: CurveClip) -> Res<(boo
         let sn = |v: f64| if shifted { (16.0 * v).ceil() as i64 } else { frame.snap(v) };
         return Ok((wind, ps.iter().map(|p| p.iter().map(|&(x, y)| (sn(x), sn(y))).collect()).collect()));
     }
-    let (wind, _, figs) = shape(&Geom::Xf(Box::new(g.filled().into_owned()), tg.st.m));
+    let (wind, _, figs) = shape(&Geom::Xf(Box::new(g.filled().into_owned()), world));
     Ok((wind, fixed_curves(tg, &figs, frame, mode)?))
 }
 
