@@ -4015,6 +4015,24 @@ d2fill 0 0 8 8 255 192 33 255
 end");
         }
     }
+    for (name, mask, matrix, content) in [
+        ("shear-x-cut", "d2rrect 0 -1e36 -0.25 1e36 9.25 1e36 4.75", "1 0 8e37 1 0 0", "0.75 -2.125 3.875 12.375"),
+        ("shear-y-no-near-vertex", "d2ell 0 0 -2.5 1e28 3.625", "1 -1.25e38 0 1 0 0", "-5.375 -4.5 7.125 -1.625"),
+        ("shear-x-full", "d2ell 0 0 3.5 1e19 1.25", "1 0 1e38 1 0 0", "0xff800000 0xff800000 0x7f800000 0x7f800000"),
+    ] {
+        for (stage, pop) in [("backing", ""), ("composite", "d2poplayer\n")] {
+            writeln!(s, "case layer-wide-curve-device-{name}-{stage}
+d2target 8 8
+d2clear 19 55 87 201
+{mask}
+d2xform {matrix}
+d2layer {content} 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+{pop}d2read
+end");
+        }
+    }
     for (position, bound) in [("below", "0x5a7fffff"), ("on", "0x5a800000"), ("above", "0x5a800001")] {
         writeln!(s, "case layer-wide-curve-bounded-cap-{position}
 d2target 8 8

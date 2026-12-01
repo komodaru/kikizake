@@ -35162,6 +35162,69 @@ d2fill 0 0 8 8 255 192 33 255
 d2poplayer
 d2read
 end
+case layer-wide-curve-device-shear-x-cut-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2rrect 0 -1e36 -0.25 1e36 9.25 1e36 4.75
+d2xform 1 0 8e37 1 0 0
+d2layer 0.75 -2.125 3.875 12.375 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-wide-curve-device-shear-x-cut-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2rrect 0 -1e36 -0.25 1e36 9.25 1e36 4.75
+d2xform 1 0 8e37 1 0 0
+d2layer 0.75 -2.125 3.875 12.375 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-wide-curve-device-shear-y-no-near-vertex-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 0 -2.5 1e28 3.625
+d2xform 1 -1.25e38 0 1 0 0
+d2layer -5.375 -4.5 7.125 -1.625 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-wide-curve-device-shear-y-no-near-vertex-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 0 -2.5 1e28 3.625
+d2xform 1 -1.25e38 0 1 0 0
+d2layer -5.375 -4.5 7.125 -1.625 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-wide-curve-device-shear-x-full-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 0 3.5 1e19 1.25
+d2xform 1 0 1e38 1 0 0
+d2layer 0xff800000 0xff800000 0x7f800000 0x7f800000 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-wide-curve-device-shear-x-full-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 0 3.5 1e19 1.25
+d2xform 1 0 1e38 1 0 0
+d2layer 0xff800000 0xff800000 0x7f800000 0x7f800000 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
 case layer-wide-curve-bounded-cap-below
 d2target 8 8
 d2clear 19 55 87 201

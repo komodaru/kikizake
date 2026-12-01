@@ -3103,6 +3103,13 @@ impl D2d {
                                     if let Some(device) = cut_wide_layer_curves(&figures, [l, t, r, b], &m) {
                                         hit(clause::D2D_LAYER_CUT);
                                         let surface = figure_bounds(&device, |p| p).map(f64::from);
+                                        let mut points = curve_points(&device);
+                                        if points.clone().any(|(x, y)| x.is_infinite() || y.is_infinite()) {
+                                            let y_overflow = points.clone().any(|(_, y)| y.is_infinite());
+                                            let near = points.any(|(x, y)| x.abs().max(y.abs()) < RECTANGLE_DIAGONAL_GUARD);
+                                            let inside = (y_overflow && !near).then(|| vec![0; tg.px.len()]);
+                                            return layer_push(tg, inside, o, surface);
+                                        }
                                         let inside = clip_flattened_figures_to_guard(&device, frame)
                                             .map(|ps| samples16(tg, &ps, wind));
                                         return layer_push(tg, inside, o, surface);
@@ -4471,12 +4478,17 @@ fn cut_wide_layer_curves(figs: &[Fig], [l, t, r, b]: [f32; 4], world: &M) -> Opt
         for (x, y) in &mut cut_xy {
             (*x, *y) = apply(world, *x, *y);
         }
-        if cut_xy.iter().any(|(x, y)| !x.is_finite() || !y.is_finite()) {
+        if cut_xy.iter().any(|(x, y)| x.is_nan() || y.is_nan()) {
             return None;
         }
         let mut edges = cut_xy.into_iter();
         let start = edges.next()?;
         device.push(Fig { start, segs: edges.map(Seg::L).collect(), closed: true });
+    }
+    let x_overflow = curve_points(&device).any(|(x, _)| x.is_infinite());
+    let y_overflow = curve_points(&device).any(|(_, y)| y.is_infinite());
+    if (x_overflow && y_overflow) || ((x_overflow || y_overflow) && world.iter().any(|v| !v.is_finite())) {
+        return None;
     }
     Some(device)
 }
