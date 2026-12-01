@@ -89,6 +89,29 @@ fn check_tess_workspace(arch: u32, recorded: &case::Output, modeled: &case::Outp
     }
 }
 
+fn check_tess_hollow_workspace(arch: u32, recorded: &case::Output, modeled: &case::Output) {
+    for (family, [fine, coarse]) in [
+        ("fixed", [[9, 9], [5, 5]]),
+        ("distant", [[9, 2], [5, 2]]),
+        ("large-negative", [[11, 17], [7, 9]]),
+        ("large-positive", [[11, 17], [7, 9]]),
+    ] {
+        for axis in ["x", "y"] {
+            for (precision, [plain, hollow]) in [("fine", fine), ("coarse", coarse)] {
+                let check = |phase, triangles| {
+                    let name = format!("tess-hollow-workspace-{family}-{axis}-{precision}-{phase}");
+                    let reference = recorded.cases.iter().find(|(n, _)| n == &name).expect("missing Tessellate recording");
+                    assert_eq!(modeled.cases.iter().find(|(n, _)| n == &name), Some(reference), "{name} on Windows x{arch}");
+                    let sink = reference.1.iter().find(|line| line.starts_with("tess ")).unwrap();
+                    assert_eq!(sink.split_whitespace().filter(|&token| token == "T").count(), triangles, "{name} on Windows x{arch}");
+                    reference.1.iter().find(|line| line.starts_with("bounds ")).unwrap()
+                };
+                assert_eq!(check("plain", plain), check("hollow", hollow), "{family} {axis} {precision} on Windows x{arch}");
+            }
+        }
+    }
+}
+
 #[test]
 fn models_match_windows() {
     let mut bad = Vec::new();
@@ -244,6 +267,7 @@ fn models_match_windows() {
                 let expected = case::parse_output(&g);
                 let actual = case::parse_output(&want);
                 check_tess_workspace(arch, &expected, &actual);
+                check_tess_hollow_workspace(arch, &expected, &actual);
                 let cubic_paths = expected.cases.iter().filter(|(name, _)| name.starts_with("cubic-path-"));
                 assert_eq!(cubic_paths.clone().count(), 43, "{s}-{arch}: cubic path recordings");
                 for reference in cubic_paths {
