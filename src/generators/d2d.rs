@@ -5354,6 +5354,13 @@ end");
 d2path 0 {begin} 5 -11 c {path} 5 -11 z
 d2outline 0 {tolerance}
 end");
+                    writeln!(s, "case collinear-cubic-retraced-combine-{axis}-{direction}-{figure}-{tolerance}
+d2path 0 {begin} 5 -11 c {path} 5 -11 z
+d2path 1 {begin} 5 -11 c {path} 5 -11 z
+d2combine 0 0 union {tolerance}
+d2combine 0 1 union {tolerance}
+d2combine 1 0 intersect {tolerance}
+end");
                 }
             }
         }
@@ -5457,6 +5464,22 @@ case collinear-cubic-straight-predecessor-intact-head
 d2path 0 alt m 9 3 c -2 -8 9 3 9 3 14 8 9 3 z
 d2outline 0 0.0625
 end");
+    for (axis, transform, tolerance) in [
+        ("diagonal", "2 1 1 0.5 3 -2", "0.125"),
+        ("diagonal", "2 1 1 0.5 3 -2", "1"),
+        ("reflected", "-1 2 0.5 -1 -9 8", "1"),
+    ] {
+        for (figure, begin) in [("filled", "m"), ("hollow", "h")] {
+            for (join, anchor) in [("plain", ""), ("anchor", "15 5 ")] {
+                writeln!(s, "case collinear-cubic-retraced-combine-transform-{axis}-{figure}-{join}-{tolerance}
+d2path 0 alt {begin} 0 0 c 4 7 12 -4 15 5 {anchor}c 12 -4 4 7 0 0 z
+d2xf 1 0 {transform}
+d2combine 1 1 union {tolerance}
+d2combine 1 1 intersect {tolerance}
+end");
+            }
+        }
+    }
     s
 }
 
