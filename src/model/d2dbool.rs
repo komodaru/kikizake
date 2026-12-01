@@ -1531,15 +1531,31 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, split_ellipse
                     if spans.next().is_some() {
                         return Err(bad());
                     }
-                    // Both spans must have been clipped before the sink can
-                    // choose a line without resolving a surviving cubic.
-                    if [a, b].iter().any(|&line| {
-                        parts.get(line).is_none_or(Option::is_none)
-                            || on.get(line).is_none_or(|vertices| vertices.len() <= 2)
-                    }) {
-                        return Err(bad());
-                    }
-                    (None, false)
+                    let part = |i| parts.get(i).copied().flatten().ok_or_else(bad);
+                    let intact = |i| on.get(i).is_some_and(|vertices: &Vec<Q>| vertices.len() == 2);
+                    let (pa, pb) = (part(a)?, part(b)?);
+                    let part = match (intact(a), intact(b)) {
+                        (false, false) => None,
+                        (true, false) | (false, true) if centered_pair => {
+                            let first = lines.get(a).ok_or_else(bad)?;
+                            let second = lines.get(b).ok_or_else(bad)?;
+                            let (whole, cut) = if intact(a) { (pa, pb) } else { (pb, pa) };
+                            if first.s == second.s && first.e != second.e {
+                                // Shared heads use the later span, as in a collinear run.
+                                intact(b).then_some(pb)
+                            } else if first.e == second.e && whole.1 && !cut.1
+                                && whole.0.curve == cut.0.curve
+                                && whole.0.step.checked_add(1) == Some(cut.0.step)
+                            {
+                                // The forward step survives an even-step fold into the next source step.
+                                (whole.0.step % 2 == 0).then_some(whole)
+                            } else {
+                                return Err(bad());
+                            }
+                        }
+                        _ => return Err(bad()),
+                    };
+                    (part, false)
                 } else if cut_outline {
                     let &[first, second] = coincident else { return Err(bad()) };
                     let line = |edge| pieces.get(edge).map(|p: &Piece| p.line).ok_or_else(bad);

@@ -3682,6 +3682,26 @@ end");
 {commands}
 end");
     }
+    for (name, commands) in [
+        ("combine-split-fold-shallow-100-union", "d2ell 0 0 0 5 3\nd2xf 1 0 4398046511104 -2199023255552 2199023255552 -1099511627776 0 0\nd2combine 1 1 union 3.43597e+10"),
+        ("combine-split-fold-shallow-101-intersect", "d2ell 0 0 0 5 3\nd2xf 1 0 4398046511104 -2199023255552 2199023255552 -1099511627776 0 0\nd2combine 1 1 intersect 3.43597e+10"),
+        ("combine-split-fold-shallow-208-union", "d2ell 0 0 0 4 4\nd2xf 1 0 4398046511104 -2199023255552 -2199023255552 1099511627776 0 0\nd2combine 1 1 union 2.74878e+11"),
+        ("combine-split-fold-shallow-209-intersect", "d2ell 0 0 0 4 4\nd2xf 1 0 4398046511104 -2199023255552 -2199023255552 1099511627776 0 0\nd2combine 1 1 intersect 2.74878e+11"),
+        ("combine-split-fold-shallow-000-union", "d2ell 0 0 0 3 5\nd2xf 1 0 4398046511104 -2199023255552 2199023255552 -1099511627776 0 0\nd2combine 1 1 union 2.74878e+11"),
+        ("combine-split-fold-shallow-001-intersect", "d2ell 0 0 0 3 5\nd2xf 1 0 4398046511104 -2199023255552 2199023255552 -1099511627776 0 0\nd2combine 1 1 intersect 2.74878e+11"),
+        ("combine-split-fold-rescaled-092-union", "d2ell 0 0 0 3 5\nd2xf 1 0 8796093022208 17592186044416 4398046511104 8796093022208 0 0\nd2combine 1 1 union 446676598784"),
+        ("combine-split-fold-rescaled-093-intersect", "d2ell 0 0 0 3 5\nd2xf 1 0 8796093022208 17592186044416 4398046511104 8796093022208 0 0\nd2combine 1 1 intersect 446676598784"),
+        ("combine-split-fold-rescaled-098-union", "d2ell 0 0 0 3 5\nd2xf 1 0 8796093022208 17592186044416 4398046511104 8796093022208 0 0\nd2combine 1 1 union 549755813888"),
+        ("combine-split-fold-rescaled-099-intersect", "d2ell 0 0 0 3 5\nd2xf 1 0 8796093022208 17592186044416 4398046511104 8796093022208 0 0\nd2combine 1 1 intersect 549755813888"),
+        ("combine-split-fold-rescaled-104-union", "d2ell 0 0 0 3 5\nd2xf 1 0 8796093022208 17592186044416 4398046511104 8796093022208 0 0\nd2combine 1 1 union 652835028992"),
+        ("combine-split-fold-rescaled-105-intersect", "d2ell 0 0 0 3 5\nd2xf 1 0 8796093022208 17592186044416 4398046511104 8796093022208 0 0\nd2combine 1 1 intersect 652835028992"),
+        ("combine-split-fold-rescaled-074-union", "d2ell 0 0 0 3 5\nd2xf 1 0 2199023255552 4398046511104 1099511627776 2199023255552 0 0\nd2combine 1 1 union 111669149696"),
+        ("combine-split-fold-rescaled-075-intersect", "d2ell 0 0 0 3 5\nd2xf 1 0 2199023255552 4398046511104 1099511627776 2199023255552 0 0\nd2combine 1 1 intersect 111669149696"),
+    ] {
+        writeln!(s, "case {name}
+{commands}
+end");
+    }
     s
 }
 
