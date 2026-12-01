@@ -207,6 +207,31 @@ fn check_bitmap_default_destination(arch: u32, recorded: &case::Output, modeled:
     }
 }
 
+fn check_target_dpi_drawing(arch: u32, recorded: &case::Output, modeled: &case::Output) {
+    let check = |name: &str| {
+        let reference = recorded.cases.iter().find(|(n, _)| n == name).expect("missing render target DPI recording");
+        assert_eq!(modeled.cases.iter().find(|(n, _)| n == name), Some(reference), "{name} on Windows x{arch}");
+        &reference.1
+    };
+    for sample in ["double", "anisotropic", "quarter-turn", "shear"] {
+        for api in [
+            "rect", "ellipse", "curve", "line", "stroke", "rounded", "gradient", "radial",
+            "bitmap-null", "bitmap-linear", "bitmap-nearest", "brush", "clip", "clip-state",
+            "layer", "layer-mask", "layer-state",
+        ] {
+            let name = format!("target-dpi-draw-{sample}-{api}");
+            assert_eq!(check(&format!("{name}-dpi")), check(&format!("{name}-matrix")), "{name} on Windows x{arch}");
+        }
+    }
+    for label in [
+        "reset", "one-zero-x", "one-zero-y", "negative-x", "negative-y", "nan",
+        "infinite-x", "infinite-y", "denormal", "fraction", "changed",
+    ] {
+        let name = format!("target-dpi-state-{label}");
+        assert_eq!(check(&format!("{name}-direct")), check(&format!("{name}-restore")), "{name} on Windows x{arch}");
+    }
+}
+
 #[test]
 fn models_match_windows() {
     let mut bad = Vec::new();
@@ -367,6 +392,7 @@ fn models_match_windows() {
                 check_bitmap_affine_opacity(arch, &expected, &actual);
                 check_bitmap_weight_rounding(arch, &expected, &actual);
                 check_bitmap_default_destination(arch, &expected, &actual);
+                check_target_dpi_drawing(arch, &expected, &actual);
                 let cubic_paths = expected.cases.iter().filter(|(name, _)| name.starts_with("cubic-path-"));
                 assert_eq!(cubic_paths.clone().count(), 43, "{s}-{arch}: cubic path recordings");
                 for reference in cubic_paths {

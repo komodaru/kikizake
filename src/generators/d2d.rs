@@ -1120,6 +1120,72 @@ end");
     }
 }
 
+fn target_dpi_drawing(s: &mut String) {
+    let operations = [
+        ("rect", "d2fill 0.25 0.5 5.5 4.75 255 100 0 150"),
+        ("ellipse", "d2ell 0 3 2.5 2.25 1.75\nd2fillg 0 255 100 0 150"),
+        ("curve", "d2path 0 alt m 1 1 c 1.25 4 5.25 4.5 4.5 1.75 4 1 z\nd2fillg 0 255 100 0 150"),
+        ("line", "d2line 0.25 0.75 5.25 4.5 1 255 100 0 150"),
+        ("stroke", "d2ell 0 3 2.5 2.25 1.75\nd2drawg 0 1 255 100 0 150"),
+        ("rounded", "d2rrect 0 0.75 0.5 5.25 4.5 0.75 1.375\nd2drawg 0 0.875 255 100 0 150"),
+        ("gradient", "d2grad 0.25 0.5 5.5 4.75 lin 10 clamp 0.25 0.5 6.75 5.25 2 0 255 0 60 150 1 100 100 220 220"),
+        ("radial", "d2grad 0.25 0.5 5.5 4.75 rad 10 clamp 3 2.5 0.125 0.25 2.5 1.5 2 0 255 0 60 150 1 100 100 220 220"),
+        ("bitmap-null", "d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff\nd2drawbmp 0 null 0.75 linear 0.125 0 3 2"),
+        ("bitmap-linear", "d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff\nd2drawbmp 0 0.25 0.5 5.5 4.75 0.75 linear"),
+        ("bitmap-nearest", "d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff\nd2drawbmp 0 0.25 0.5 5.5 4.75 0.75 nearest"),
+        ("brush", "d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff\nd2bbrush 0 0.25 0.5 5.5 4.75 wrap mirror linear 0.5 0 -0.25 0.75 0.5 0.125"),
+        ("clip", "d2clip 0.25 0.75 4.5 5 {aa}\nd2fill 0 -1 8 6 255 100 0 150\nd2unclip"),
+        ("clip-state", "d2clip 0.25 0.75 4.5 5 {aa}\nd2dpi 96 96\nd2xform 1 0 0 1 0 0\nd2fill 0 -1 8 6 255 100 0 150\nd2unclip"),
+        ("layer", "d2layer 0.25 0.75 4.5 5 0.625\nd2fill 0 -1 8 6 255 100 0 150\nd2poplayer"),
+        ("layer-mask", "d2ell 0 3 2.5 2.25 1.75\nd2layer 0.25 0.75 4.5 5 0.625 0\nd2fill 0 -1 8 6 255 100 0 150\nd2poplayer"),
+        ("layer-state", "d2layer 0.25 0.75 4.5 5 0.625\nd2dpi 96 96\nd2xform 1 0 0 1 0 0\nd2fill 0 -1 8 6 255 100 0 150\nd2poplayer"),
+    ];
+    for (sample, dpi, aa, world, scaled) in [
+        ("double", "192 192", "per", "1 0 0 1 0 0", "2 0 0 2 0 0"),
+        ("anisotropic", "120 72", "aliased", "1 0 0 1 0.875 1.25", "1.25 0 0 0.75 1.09375 0.9375"),
+        ("quarter-turn", "72 48", "per", "0 1 -1 0 7 0", "0 0.5 -0.75 0 5.25 0"),
+        ("shear", "144 120", "aliased", "0.75 0.25 -0.25 1.25 1 0", "1.125 0.3125 -0.375 1.5625 1.5 0"),
+    ] {
+        for (api, commands) in operations {
+            let commands = commands.replace("{aa}", aa);
+            for (phase, dpi, transform) in [("dpi", dpi, world), ("matrix", "96 96", scaled)] {
+                writeln!(s, "case target-dpi-draw-{sample}-{api}-{phase}
+d2target 10 9
+d2aa {aa}
+d2clear 17 38 52 255
+d2dpi {dpi}
+d2xform {transform}
+{commands}
+d2read
+end");
+            }
+        }
+    }
+    for (label, dpi) in [
+        ("reset", "0 0"), ("one-zero-x", "0 144"), ("one-zero-y", "120 0"),
+        ("negative-x", "-1 120"), ("negative-y", "120 -1"), ("nan", "NaN 96"),
+        ("infinite-x", "inf 96"), ("infinite-y", "96 inf"), ("denormal", "0x00000001 96"),
+        ("fraction", "0.5 0.75"), ("changed", "120 144"),
+    ] {
+        for (phase, before, after) in [
+            ("direct", "", ""),
+            ("restore", "d2state save\nd2xform 0 1 -1 0 7 0\n", "d2state restore\n"),
+        ] {
+            writeln!(s, "case target-dpi-state-{label}-{phase}
+d2target 10 9
+d2aa aliased
+d2dpi 192 144
+d2xform 1 0 0 1 1.125 0.75
+{before}d2dpi {dpi}
+{after}d2info
+d2clear 23 42 90 255
+d2fill 0.25 0.5 5.5 4.75 110 70 90 255
+d2read
+end");
+        }
+    }
+}
+
 /// Focused native measurements for render-target and geometry boundary contracts.
 pub fn d2dlimits() -> String {
     let mut s = String::from("# kikizake suite d2dlimits: Direct2D render-target boundary cases.\n");
@@ -1219,6 +1285,7 @@ end");
     }
     bitmap_weight_rounding(&mut s);
     bitmap_default_destination(&mut s);
+    target_dpi_drawing(&mut s);
     let arch = "m 1 6 c 2 0 6 0 7 6 7 7 1 7 z";
     let hollow_arch = "h 1 6 c 2 0 6 0 7 6 7 7 1 7 z";
     let mixed = "m 1 6 c 2 0 6 0 7 6 7 7 1 7 z h 0 1 c 2 2 4 3 8 1 8 7 0 7 z m 2 6 6 6 6 7 z";

@@ -2186,6 +2186,1689 @@ d2xform 0 1 -1 0 7 0
 d2drawbmp 0 0 0 0 2 0.75 linear
 d2read
 end
+case target-dpi-draw-double-rect-dpi
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 192 192
+d2xform 1 0 0 1 0 0
+d2fill 0.25 0.5 5.5 4.75 255 100 0 150
+d2read
+end
+case target-dpi-draw-double-rect-matrix
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 2 0 0 2 0 0
+d2fill 0.25 0.5 5.5 4.75 255 100 0 150
+d2read
+end
+case target-dpi-draw-double-ellipse-dpi
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 192 192
+d2xform 1 0 0 1 0 0
+d2ell 0 3 2.5 2.25 1.75
+d2fillg 0 255 100 0 150
+d2read
+end
+case target-dpi-draw-double-ellipse-matrix
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 2 0 0 2 0 0
+d2ell 0 3 2.5 2.25 1.75
+d2fillg 0 255 100 0 150
+d2read
+end
+case target-dpi-draw-double-curve-dpi
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 192 192
+d2xform 1 0 0 1 0 0
+d2path 0 alt m 1 1 c 1.25 4 5.25 4.5 4.5 1.75 4 1 z
+d2fillg 0 255 100 0 150
+d2read
+end
+case target-dpi-draw-double-curve-matrix
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 2 0 0 2 0 0
+d2path 0 alt m 1 1 c 1.25 4 5.25 4.5 4.5 1.75 4 1 z
+d2fillg 0 255 100 0 150
+d2read
+end
+case target-dpi-draw-double-line-dpi
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 192 192
+d2xform 1 0 0 1 0 0
+d2line 0.25 0.75 5.25 4.5 1 255 100 0 150
+d2read
+end
+case target-dpi-draw-double-line-matrix
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 2 0 0 2 0 0
+d2line 0.25 0.75 5.25 4.5 1 255 100 0 150
+d2read
+end
+case target-dpi-draw-double-stroke-dpi
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 192 192
+d2xform 1 0 0 1 0 0
+d2ell 0 3 2.5 2.25 1.75
+d2drawg 0 1 255 100 0 150
+d2read
+end
+case target-dpi-draw-double-stroke-matrix
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 2 0 0 2 0 0
+d2ell 0 3 2.5 2.25 1.75
+d2drawg 0 1 255 100 0 150
+d2read
+end
+case target-dpi-draw-double-rounded-dpi
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 192 192
+d2xform 1 0 0 1 0 0
+d2rrect 0 0.75 0.5 5.25 4.5 0.75 1.375
+d2drawg 0 0.875 255 100 0 150
+d2read
+end
+case target-dpi-draw-double-rounded-matrix
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 2 0 0 2 0 0
+d2rrect 0 0.75 0.5 5.25 4.5 0.75 1.375
+d2drawg 0 0.875 255 100 0 150
+d2read
+end
+case target-dpi-draw-double-gradient-dpi
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 192 192
+d2xform 1 0 0 1 0 0
+d2grad 0.25 0.5 5.5 4.75 lin 10 clamp 0.25 0.5 6.75 5.25 2 0 255 0 60 150 1 100 100 220 220
+d2read
+end
+case target-dpi-draw-double-gradient-matrix
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 2 0 0 2 0 0
+d2grad 0.25 0.5 5.5 4.75 lin 10 clamp 0.25 0.5 6.75 5.25 2 0 255 0 60 150 1 100 100 220 220
+d2read
+end
+case target-dpi-draw-double-radial-dpi
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 192 192
+d2xform 1 0 0 1 0 0
+d2grad 0.25 0.5 5.5 4.75 rad 10 clamp 3 2.5 0.125 0.25 2.5 1.5 2 0 255 0 60 150 1 100 100 220 220
+d2read
+end
+case target-dpi-draw-double-radial-matrix
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 2 0 0 2 0 0
+d2grad 0.25 0.5 5.5 4.75 rad 10 clamp 3 2.5 0.125 0.25 2.5 1.5 2 0 255 0 60 150 1 100 100 220 220
+d2read
+end
+case target-dpi-draw-double-bitmap-null-dpi
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 192 192
+d2xform 1 0 0 1 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2drawbmp 0 null 0.75 linear 0.125 0 3 2
+d2read
+end
+case target-dpi-draw-double-bitmap-null-matrix
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 2 0 0 2 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2drawbmp 0 null 0.75 linear 0.125 0 3 2
+d2read
+end
+case target-dpi-draw-double-bitmap-linear-dpi
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 192 192
+d2xform 1 0 0 1 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2drawbmp 0 0.25 0.5 5.5 4.75 0.75 linear
+d2read
+end
+case target-dpi-draw-double-bitmap-linear-matrix
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 2 0 0 2 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2drawbmp 0 0.25 0.5 5.5 4.75 0.75 linear
+d2read
+end
+case target-dpi-draw-double-bitmap-nearest-dpi
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 192 192
+d2xform 1 0 0 1 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2drawbmp 0 0.25 0.5 5.5 4.75 0.75 nearest
+d2read
+end
+case target-dpi-draw-double-bitmap-nearest-matrix
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 2 0 0 2 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2drawbmp 0 0.25 0.5 5.5 4.75 0.75 nearest
+d2read
+end
+case target-dpi-draw-double-brush-dpi
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 192 192
+d2xform 1 0 0 1 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2bbrush 0 0.25 0.5 5.5 4.75 wrap mirror linear 0.5 0 -0.25 0.75 0.5 0.125
+d2read
+end
+case target-dpi-draw-double-brush-matrix
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 2 0 0 2 0 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2bbrush 0 0.25 0.5 5.5 4.75 wrap mirror linear 0.5 0 -0.25 0.75 0.5 0.125
+d2read
+end
+case target-dpi-draw-double-clip-dpi
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 192 192
+d2xform 1 0 0 1 0 0
+d2clip 0.25 0.75 4.5 5 per
+d2fill 0 -1 8 6 255 100 0 150
+d2unclip
+d2read
+end
+case target-dpi-draw-double-clip-matrix
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 2 0 0 2 0 0
+d2clip 0.25 0.75 4.5 5 per
+d2fill 0 -1 8 6 255 100 0 150
+d2unclip
+d2read
+end
+case target-dpi-draw-double-clip-state-dpi
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 192 192
+d2xform 1 0 0 1 0 0
+d2clip 0.25 0.75 4.5 5 per
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 -1 8 6 255 100 0 150
+d2unclip
+d2read
+end
+case target-dpi-draw-double-clip-state-matrix
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 2 0 0 2 0 0
+d2clip 0.25 0.75 4.5 5 per
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 -1 8 6 255 100 0 150
+d2unclip
+d2read
+end
+case target-dpi-draw-double-layer-dpi
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 192 192
+d2xform 1 0 0 1 0 0
+d2layer 0.25 0.75 4.5 5 0.625
+d2fill 0 -1 8 6 255 100 0 150
+d2poplayer
+d2read
+end
+case target-dpi-draw-double-layer-matrix
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 2 0 0 2 0 0
+d2layer 0.25 0.75 4.5 5 0.625
+d2fill 0 -1 8 6 255 100 0 150
+d2poplayer
+d2read
+end
+case target-dpi-draw-double-layer-mask-dpi
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 192 192
+d2xform 1 0 0 1 0 0
+d2ell 0 3 2.5 2.25 1.75
+d2layer 0.25 0.75 4.5 5 0.625 0
+d2fill 0 -1 8 6 255 100 0 150
+d2poplayer
+d2read
+end
+case target-dpi-draw-double-layer-mask-matrix
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 2 0 0 2 0 0
+d2ell 0 3 2.5 2.25 1.75
+d2layer 0.25 0.75 4.5 5 0.625 0
+d2fill 0 -1 8 6 255 100 0 150
+d2poplayer
+d2read
+end
+case target-dpi-draw-double-layer-state-dpi
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 192 192
+d2xform 1 0 0 1 0 0
+d2layer 0.25 0.75 4.5 5 0.625
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 -1 8 6 255 100 0 150
+d2poplayer
+d2read
+end
+case target-dpi-draw-double-layer-state-matrix
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 2 0 0 2 0 0
+d2layer 0.25 0.75 4.5 5 0.625
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 -1 8 6 255 100 0 150
+d2poplayer
+d2read
+end
+case target-dpi-draw-anisotropic-rect-dpi
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 120 72
+d2xform 1 0 0 1 0.875 1.25
+d2fill 0.25 0.5 5.5 4.75 255 100 0 150
+d2read
+end
+case target-dpi-draw-anisotropic-rect-matrix
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 1.25 0 0 0.75 1.09375 0.9375
+d2fill 0.25 0.5 5.5 4.75 255 100 0 150
+d2read
+end
+case target-dpi-draw-anisotropic-ellipse-dpi
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 120 72
+d2xform 1 0 0 1 0.875 1.25
+d2ell 0 3 2.5 2.25 1.75
+d2fillg 0 255 100 0 150
+d2read
+end
+case target-dpi-draw-anisotropic-ellipse-matrix
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 1.25 0 0 0.75 1.09375 0.9375
+d2ell 0 3 2.5 2.25 1.75
+d2fillg 0 255 100 0 150
+d2read
+end
+case target-dpi-draw-anisotropic-curve-dpi
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 120 72
+d2xform 1 0 0 1 0.875 1.25
+d2path 0 alt m 1 1 c 1.25 4 5.25 4.5 4.5 1.75 4 1 z
+d2fillg 0 255 100 0 150
+d2read
+end
+case target-dpi-draw-anisotropic-curve-matrix
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 1.25 0 0 0.75 1.09375 0.9375
+d2path 0 alt m 1 1 c 1.25 4 5.25 4.5 4.5 1.75 4 1 z
+d2fillg 0 255 100 0 150
+d2read
+end
+case target-dpi-draw-anisotropic-line-dpi
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 120 72
+d2xform 1 0 0 1 0.875 1.25
+d2line 0.25 0.75 5.25 4.5 1 255 100 0 150
+d2read
+end
+case target-dpi-draw-anisotropic-line-matrix
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 1.25 0 0 0.75 1.09375 0.9375
+d2line 0.25 0.75 5.25 4.5 1 255 100 0 150
+d2read
+end
+case target-dpi-draw-anisotropic-stroke-dpi
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 120 72
+d2xform 1 0 0 1 0.875 1.25
+d2ell 0 3 2.5 2.25 1.75
+d2drawg 0 1 255 100 0 150
+d2read
+end
+case target-dpi-draw-anisotropic-stroke-matrix
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 1.25 0 0 0.75 1.09375 0.9375
+d2ell 0 3 2.5 2.25 1.75
+d2drawg 0 1 255 100 0 150
+d2read
+end
+case target-dpi-draw-anisotropic-rounded-dpi
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 120 72
+d2xform 1 0 0 1 0.875 1.25
+d2rrect 0 0.75 0.5 5.25 4.5 0.75 1.375
+d2drawg 0 0.875 255 100 0 150
+d2read
+end
+case target-dpi-draw-anisotropic-rounded-matrix
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 1.25 0 0 0.75 1.09375 0.9375
+d2rrect 0 0.75 0.5 5.25 4.5 0.75 1.375
+d2drawg 0 0.875 255 100 0 150
+d2read
+end
+case target-dpi-draw-anisotropic-gradient-dpi
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 120 72
+d2xform 1 0 0 1 0.875 1.25
+d2grad 0.25 0.5 5.5 4.75 lin 10 clamp 0.25 0.5 6.75 5.25 2 0 255 0 60 150 1 100 100 220 220
+d2read
+end
+case target-dpi-draw-anisotropic-gradient-matrix
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 1.25 0 0 0.75 1.09375 0.9375
+d2grad 0.25 0.5 5.5 4.75 lin 10 clamp 0.25 0.5 6.75 5.25 2 0 255 0 60 150 1 100 100 220 220
+d2read
+end
+case target-dpi-draw-anisotropic-radial-dpi
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 120 72
+d2xform 1 0 0 1 0.875 1.25
+d2grad 0.25 0.5 5.5 4.75 rad 10 clamp 3 2.5 0.125 0.25 2.5 1.5 2 0 255 0 60 150 1 100 100 220 220
+d2read
+end
+case target-dpi-draw-anisotropic-radial-matrix
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 1.25 0 0 0.75 1.09375 0.9375
+d2grad 0.25 0.5 5.5 4.75 rad 10 clamp 3 2.5 0.125 0.25 2.5 1.5 2 0 255 0 60 150 1 100 100 220 220
+d2read
+end
+case target-dpi-draw-anisotropic-bitmap-null-dpi
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 120 72
+d2xform 1 0 0 1 0.875 1.25
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2drawbmp 0 null 0.75 linear 0.125 0 3 2
+d2read
+end
+case target-dpi-draw-anisotropic-bitmap-null-matrix
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 1.25 0 0 0.75 1.09375 0.9375
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2drawbmp 0 null 0.75 linear 0.125 0 3 2
+d2read
+end
+case target-dpi-draw-anisotropic-bitmap-linear-dpi
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 120 72
+d2xform 1 0 0 1 0.875 1.25
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2drawbmp 0 0.25 0.5 5.5 4.75 0.75 linear
+d2read
+end
+case target-dpi-draw-anisotropic-bitmap-linear-matrix
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 1.25 0 0 0.75 1.09375 0.9375
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2drawbmp 0 0.25 0.5 5.5 4.75 0.75 linear
+d2read
+end
+case target-dpi-draw-anisotropic-bitmap-nearest-dpi
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 120 72
+d2xform 1 0 0 1 0.875 1.25
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2drawbmp 0 0.25 0.5 5.5 4.75 0.75 nearest
+d2read
+end
+case target-dpi-draw-anisotropic-bitmap-nearest-matrix
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 1.25 0 0 0.75 1.09375 0.9375
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2drawbmp 0 0.25 0.5 5.5 4.75 0.75 nearest
+d2read
+end
+case target-dpi-draw-anisotropic-brush-dpi
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 120 72
+d2xform 1 0 0 1 0.875 1.25
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2bbrush 0 0.25 0.5 5.5 4.75 wrap mirror linear 0.5 0 -0.25 0.75 0.5 0.125
+d2read
+end
+case target-dpi-draw-anisotropic-brush-matrix
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 1.25 0 0 0.75 1.09375 0.9375
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2bbrush 0 0.25 0.5 5.5 4.75 wrap mirror linear 0.5 0 -0.25 0.75 0.5 0.125
+d2read
+end
+case target-dpi-draw-anisotropic-clip-dpi
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 120 72
+d2xform 1 0 0 1 0.875 1.25
+d2clip 0.25 0.75 4.5 5 aliased
+d2fill 0 -1 8 6 255 100 0 150
+d2unclip
+d2read
+end
+case target-dpi-draw-anisotropic-clip-matrix
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 1.25 0 0 0.75 1.09375 0.9375
+d2clip 0.25 0.75 4.5 5 aliased
+d2fill 0 -1 8 6 255 100 0 150
+d2unclip
+d2read
+end
+case target-dpi-draw-anisotropic-clip-state-dpi
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 120 72
+d2xform 1 0 0 1 0.875 1.25
+d2clip 0.25 0.75 4.5 5 aliased
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 -1 8 6 255 100 0 150
+d2unclip
+d2read
+end
+case target-dpi-draw-anisotropic-clip-state-matrix
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 1.25 0 0 0.75 1.09375 0.9375
+d2clip 0.25 0.75 4.5 5 aliased
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 -1 8 6 255 100 0 150
+d2unclip
+d2read
+end
+case target-dpi-draw-anisotropic-layer-dpi
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 120 72
+d2xform 1 0 0 1 0.875 1.25
+d2layer 0.25 0.75 4.5 5 0.625
+d2fill 0 -1 8 6 255 100 0 150
+d2poplayer
+d2read
+end
+case target-dpi-draw-anisotropic-layer-matrix
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 1.25 0 0 0.75 1.09375 0.9375
+d2layer 0.25 0.75 4.5 5 0.625
+d2fill 0 -1 8 6 255 100 0 150
+d2poplayer
+d2read
+end
+case target-dpi-draw-anisotropic-layer-mask-dpi
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 120 72
+d2xform 1 0 0 1 0.875 1.25
+d2ell 0 3 2.5 2.25 1.75
+d2layer 0.25 0.75 4.5 5 0.625 0
+d2fill 0 -1 8 6 255 100 0 150
+d2poplayer
+d2read
+end
+case target-dpi-draw-anisotropic-layer-mask-matrix
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 1.25 0 0 0.75 1.09375 0.9375
+d2ell 0 3 2.5 2.25 1.75
+d2layer 0.25 0.75 4.5 5 0.625 0
+d2fill 0 -1 8 6 255 100 0 150
+d2poplayer
+d2read
+end
+case target-dpi-draw-anisotropic-layer-state-dpi
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 120 72
+d2xform 1 0 0 1 0.875 1.25
+d2layer 0.25 0.75 4.5 5 0.625
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 -1 8 6 255 100 0 150
+d2poplayer
+d2read
+end
+case target-dpi-draw-anisotropic-layer-state-matrix
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 1.25 0 0 0.75 1.09375 0.9375
+d2layer 0.25 0.75 4.5 5 0.625
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 -1 8 6 255 100 0 150
+d2poplayer
+d2read
+end
+case target-dpi-draw-quarter-turn-rect-dpi
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 72 48
+d2xform 0 1 -1 0 7 0
+d2fill 0.25 0.5 5.5 4.75 255 100 0 150
+d2read
+end
+case target-dpi-draw-quarter-turn-rect-matrix
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 0 0.5 -0.75 0 5.25 0
+d2fill 0.25 0.5 5.5 4.75 255 100 0 150
+d2read
+end
+case target-dpi-draw-quarter-turn-ellipse-dpi
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 72 48
+d2xform 0 1 -1 0 7 0
+d2ell 0 3 2.5 2.25 1.75
+d2fillg 0 255 100 0 150
+d2read
+end
+case target-dpi-draw-quarter-turn-ellipse-matrix
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 0 0.5 -0.75 0 5.25 0
+d2ell 0 3 2.5 2.25 1.75
+d2fillg 0 255 100 0 150
+d2read
+end
+case target-dpi-draw-quarter-turn-curve-dpi
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 72 48
+d2xform 0 1 -1 0 7 0
+d2path 0 alt m 1 1 c 1.25 4 5.25 4.5 4.5 1.75 4 1 z
+d2fillg 0 255 100 0 150
+d2read
+end
+case target-dpi-draw-quarter-turn-curve-matrix
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 0 0.5 -0.75 0 5.25 0
+d2path 0 alt m 1 1 c 1.25 4 5.25 4.5 4.5 1.75 4 1 z
+d2fillg 0 255 100 0 150
+d2read
+end
+case target-dpi-draw-quarter-turn-line-dpi
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 72 48
+d2xform 0 1 -1 0 7 0
+d2line 0.25 0.75 5.25 4.5 1 255 100 0 150
+d2read
+end
+case target-dpi-draw-quarter-turn-line-matrix
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 0 0.5 -0.75 0 5.25 0
+d2line 0.25 0.75 5.25 4.5 1 255 100 0 150
+d2read
+end
+case target-dpi-draw-quarter-turn-stroke-dpi
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 72 48
+d2xform 0 1 -1 0 7 0
+d2ell 0 3 2.5 2.25 1.75
+d2drawg 0 1 255 100 0 150
+d2read
+end
+case target-dpi-draw-quarter-turn-stroke-matrix
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 0 0.5 -0.75 0 5.25 0
+d2ell 0 3 2.5 2.25 1.75
+d2drawg 0 1 255 100 0 150
+d2read
+end
+case target-dpi-draw-quarter-turn-rounded-dpi
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 72 48
+d2xform 0 1 -1 0 7 0
+d2rrect 0 0.75 0.5 5.25 4.5 0.75 1.375
+d2drawg 0 0.875 255 100 0 150
+d2read
+end
+case target-dpi-draw-quarter-turn-rounded-matrix
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 0 0.5 -0.75 0 5.25 0
+d2rrect 0 0.75 0.5 5.25 4.5 0.75 1.375
+d2drawg 0 0.875 255 100 0 150
+d2read
+end
+case target-dpi-draw-quarter-turn-gradient-dpi
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 72 48
+d2xform 0 1 -1 0 7 0
+d2grad 0.25 0.5 5.5 4.75 lin 10 clamp 0.25 0.5 6.75 5.25 2 0 255 0 60 150 1 100 100 220 220
+d2read
+end
+case target-dpi-draw-quarter-turn-gradient-matrix
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 0 0.5 -0.75 0 5.25 0
+d2grad 0.25 0.5 5.5 4.75 lin 10 clamp 0.25 0.5 6.75 5.25 2 0 255 0 60 150 1 100 100 220 220
+d2read
+end
+case target-dpi-draw-quarter-turn-radial-dpi
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 72 48
+d2xform 0 1 -1 0 7 0
+d2grad 0.25 0.5 5.5 4.75 rad 10 clamp 3 2.5 0.125 0.25 2.5 1.5 2 0 255 0 60 150 1 100 100 220 220
+d2read
+end
+case target-dpi-draw-quarter-turn-radial-matrix
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 0 0.5 -0.75 0 5.25 0
+d2grad 0.25 0.5 5.5 4.75 rad 10 clamp 3 2.5 0.125 0.25 2.5 1.5 2 0 255 0 60 150 1 100 100 220 220
+d2read
+end
+case target-dpi-draw-quarter-turn-bitmap-null-dpi
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 72 48
+d2xform 0 1 -1 0 7 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2drawbmp 0 null 0.75 linear 0.125 0 3 2
+d2read
+end
+case target-dpi-draw-quarter-turn-bitmap-null-matrix
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 0 0.5 -0.75 0 5.25 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2drawbmp 0 null 0.75 linear 0.125 0 3 2
+d2read
+end
+case target-dpi-draw-quarter-turn-bitmap-linear-dpi
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 72 48
+d2xform 0 1 -1 0 7 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2drawbmp 0 0.25 0.5 5.5 4.75 0.75 linear
+d2read
+end
+case target-dpi-draw-quarter-turn-bitmap-linear-matrix
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 0 0.5 -0.75 0 5.25 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2drawbmp 0 0.25 0.5 5.5 4.75 0.75 linear
+d2read
+end
+case target-dpi-draw-quarter-turn-bitmap-nearest-dpi
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 72 48
+d2xform 0 1 -1 0 7 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2drawbmp 0 0.25 0.5 5.5 4.75 0.75 nearest
+d2read
+end
+case target-dpi-draw-quarter-turn-bitmap-nearest-matrix
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 0 0.5 -0.75 0 5.25 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2drawbmp 0 0.25 0.5 5.5 4.75 0.75 nearest
+d2read
+end
+case target-dpi-draw-quarter-turn-brush-dpi
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 72 48
+d2xform 0 1 -1 0 7 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2bbrush 0 0.25 0.5 5.5 4.75 wrap mirror linear 0.5 0 -0.25 0.75 0.5 0.125
+d2read
+end
+case target-dpi-draw-quarter-turn-brush-matrix
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 0 0.5 -0.75 0 5.25 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2bbrush 0 0.25 0.5 5.5 4.75 wrap mirror linear 0.5 0 -0.25 0.75 0.5 0.125
+d2read
+end
+case target-dpi-draw-quarter-turn-clip-dpi
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 72 48
+d2xform 0 1 -1 0 7 0
+d2clip 0.25 0.75 4.5 5 per
+d2fill 0 -1 8 6 255 100 0 150
+d2unclip
+d2read
+end
+case target-dpi-draw-quarter-turn-clip-matrix
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 0 0.5 -0.75 0 5.25 0
+d2clip 0.25 0.75 4.5 5 per
+d2fill 0 -1 8 6 255 100 0 150
+d2unclip
+d2read
+end
+case target-dpi-draw-quarter-turn-clip-state-dpi
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 72 48
+d2xform 0 1 -1 0 7 0
+d2clip 0.25 0.75 4.5 5 per
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 -1 8 6 255 100 0 150
+d2unclip
+d2read
+end
+case target-dpi-draw-quarter-turn-clip-state-matrix
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 0 0.5 -0.75 0 5.25 0
+d2clip 0.25 0.75 4.5 5 per
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 -1 8 6 255 100 0 150
+d2unclip
+d2read
+end
+case target-dpi-draw-quarter-turn-layer-dpi
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 72 48
+d2xform 0 1 -1 0 7 0
+d2layer 0.25 0.75 4.5 5 0.625
+d2fill 0 -1 8 6 255 100 0 150
+d2poplayer
+d2read
+end
+case target-dpi-draw-quarter-turn-layer-matrix
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 0 0.5 -0.75 0 5.25 0
+d2layer 0.25 0.75 4.5 5 0.625
+d2fill 0 -1 8 6 255 100 0 150
+d2poplayer
+d2read
+end
+case target-dpi-draw-quarter-turn-layer-mask-dpi
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 72 48
+d2xform 0 1 -1 0 7 0
+d2ell 0 3 2.5 2.25 1.75
+d2layer 0.25 0.75 4.5 5 0.625 0
+d2fill 0 -1 8 6 255 100 0 150
+d2poplayer
+d2read
+end
+case target-dpi-draw-quarter-turn-layer-mask-matrix
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 0 0.5 -0.75 0 5.25 0
+d2ell 0 3 2.5 2.25 1.75
+d2layer 0.25 0.75 4.5 5 0.625 0
+d2fill 0 -1 8 6 255 100 0 150
+d2poplayer
+d2read
+end
+case target-dpi-draw-quarter-turn-layer-state-dpi
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 72 48
+d2xform 0 1 -1 0 7 0
+d2layer 0.25 0.75 4.5 5 0.625
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 -1 8 6 255 100 0 150
+d2poplayer
+d2read
+end
+case target-dpi-draw-quarter-turn-layer-state-matrix
+d2target 10 9
+d2aa per
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 0 0.5 -0.75 0 5.25 0
+d2layer 0.25 0.75 4.5 5 0.625
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 -1 8 6 255 100 0 150
+d2poplayer
+d2read
+end
+case target-dpi-draw-shear-rect-dpi
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 144 120
+d2xform 0.75 0.25 -0.25 1.25 1 0
+d2fill 0.25 0.5 5.5 4.75 255 100 0 150
+d2read
+end
+case target-dpi-draw-shear-rect-matrix
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 1.125 0.3125 -0.375 1.5625 1.5 0
+d2fill 0.25 0.5 5.5 4.75 255 100 0 150
+d2read
+end
+case target-dpi-draw-shear-ellipse-dpi
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 144 120
+d2xform 0.75 0.25 -0.25 1.25 1 0
+d2ell 0 3 2.5 2.25 1.75
+d2fillg 0 255 100 0 150
+d2read
+end
+case target-dpi-draw-shear-ellipse-matrix
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 1.125 0.3125 -0.375 1.5625 1.5 0
+d2ell 0 3 2.5 2.25 1.75
+d2fillg 0 255 100 0 150
+d2read
+end
+case target-dpi-draw-shear-curve-dpi
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 144 120
+d2xform 0.75 0.25 -0.25 1.25 1 0
+d2path 0 alt m 1 1 c 1.25 4 5.25 4.5 4.5 1.75 4 1 z
+d2fillg 0 255 100 0 150
+d2read
+end
+case target-dpi-draw-shear-curve-matrix
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 1.125 0.3125 -0.375 1.5625 1.5 0
+d2path 0 alt m 1 1 c 1.25 4 5.25 4.5 4.5 1.75 4 1 z
+d2fillg 0 255 100 0 150
+d2read
+end
+case target-dpi-draw-shear-line-dpi
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 144 120
+d2xform 0.75 0.25 -0.25 1.25 1 0
+d2line 0.25 0.75 5.25 4.5 1 255 100 0 150
+d2read
+end
+case target-dpi-draw-shear-line-matrix
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 1.125 0.3125 -0.375 1.5625 1.5 0
+d2line 0.25 0.75 5.25 4.5 1 255 100 0 150
+d2read
+end
+case target-dpi-draw-shear-stroke-dpi
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 144 120
+d2xform 0.75 0.25 -0.25 1.25 1 0
+d2ell 0 3 2.5 2.25 1.75
+d2drawg 0 1 255 100 0 150
+d2read
+end
+case target-dpi-draw-shear-stroke-matrix
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 1.125 0.3125 -0.375 1.5625 1.5 0
+d2ell 0 3 2.5 2.25 1.75
+d2drawg 0 1 255 100 0 150
+d2read
+end
+case target-dpi-draw-shear-rounded-dpi
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 144 120
+d2xform 0.75 0.25 -0.25 1.25 1 0
+d2rrect 0 0.75 0.5 5.25 4.5 0.75 1.375
+d2drawg 0 0.875 255 100 0 150
+d2read
+end
+case target-dpi-draw-shear-rounded-matrix
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 1.125 0.3125 -0.375 1.5625 1.5 0
+d2rrect 0 0.75 0.5 5.25 4.5 0.75 1.375
+d2drawg 0 0.875 255 100 0 150
+d2read
+end
+case target-dpi-draw-shear-gradient-dpi
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 144 120
+d2xform 0.75 0.25 -0.25 1.25 1 0
+d2grad 0.25 0.5 5.5 4.75 lin 10 clamp 0.25 0.5 6.75 5.25 2 0 255 0 60 150 1 100 100 220 220
+d2read
+end
+case target-dpi-draw-shear-gradient-matrix
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 1.125 0.3125 -0.375 1.5625 1.5 0
+d2grad 0.25 0.5 5.5 4.75 lin 10 clamp 0.25 0.5 6.75 5.25 2 0 255 0 60 150 1 100 100 220 220
+d2read
+end
+case target-dpi-draw-shear-radial-dpi
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 144 120
+d2xform 0.75 0.25 -0.25 1.25 1 0
+d2grad 0.25 0.5 5.5 4.75 rad 10 clamp 3 2.5 0.125 0.25 2.5 1.5 2 0 255 0 60 150 1 100 100 220 220
+d2read
+end
+case target-dpi-draw-shear-radial-matrix
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 1.125 0.3125 -0.375 1.5625 1.5 0
+d2grad 0.25 0.5 5.5 4.75 rad 10 clamp 3 2.5 0.125 0.25 2.5 1.5 2 0 255 0 60 150 1 100 100 220 220
+d2read
+end
+case target-dpi-draw-shear-bitmap-null-dpi
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 144 120
+d2xform 0.75 0.25 -0.25 1.25 1 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2drawbmp 0 null 0.75 linear 0.125 0 3 2
+d2read
+end
+case target-dpi-draw-shear-bitmap-null-matrix
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 1.125 0.3125 -0.375 1.5625 1.5 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2drawbmp 0 null 0.75 linear 0.125 0 3 2
+d2read
+end
+case target-dpi-draw-shear-bitmap-linear-dpi
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 144 120
+d2xform 0.75 0.25 -0.25 1.25 1 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2drawbmp 0 0.25 0.5 5.5 4.75 0.75 linear
+d2read
+end
+case target-dpi-draw-shear-bitmap-linear-matrix
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 1.125 0.3125 -0.375 1.5625 1.5 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2drawbmp 0 0.25 0.5 5.5 4.75 0.75 linear
+d2read
+end
+case target-dpi-draw-shear-bitmap-nearest-dpi
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 144 120
+d2xform 0.75 0.25 -0.25 1.25 1 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2drawbmp 0 0.25 0.5 5.5 4.75 0.75 nearest
+d2read
+end
+case target-dpi-draw-shear-bitmap-nearest-matrix
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 1.125 0.3125 -0.375 1.5625 1.5 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2drawbmp 0 0.25 0.5 5.5 4.75 0.75 nearest
+d2read
+end
+case target-dpi-draw-shear-brush-dpi
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 144 120
+d2xform 0.75 0.25 -0.25 1.25 1 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2bbrush 0 0.25 0.5 5.5 4.75 wrap mirror linear 0.5 0 -0.25 0.75 0.5 0.125
+d2read
+end
+case target-dpi-draw-shear-brush-matrix
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 1.125 0.3125 -0.375 1.5625 1.5 0
+d2bmp 0 3 2 102030ff384858ff667686fffe0f01ffabcdefff020af0ff
+d2bbrush 0 0.25 0.5 5.5 4.75 wrap mirror linear 0.5 0 -0.25 0.75 0.5 0.125
+d2read
+end
+case target-dpi-draw-shear-clip-dpi
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 144 120
+d2xform 0.75 0.25 -0.25 1.25 1 0
+d2clip 0.25 0.75 4.5 5 aliased
+d2fill 0 -1 8 6 255 100 0 150
+d2unclip
+d2read
+end
+case target-dpi-draw-shear-clip-matrix
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 1.125 0.3125 -0.375 1.5625 1.5 0
+d2clip 0.25 0.75 4.5 5 aliased
+d2fill 0 -1 8 6 255 100 0 150
+d2unclip
+d2read
+end
+case target-dpi-draw-shear-clip-state-dpi
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 144 120
+d2xform 0.75 0.25 -0.25 1.25 1 0
+d2clip 0.25 0.75 4.5 5 aliased
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 -1 8 6 255 100 0 150
+d2unclip
+d2read
+end
+case target-dpi-draw-shear-clip-state-matrix
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 1.125 0.3125 -0.375 1.5625 1.5 0
+d2clip 0.25 0.75 4.5 5 aliased
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 -1 8 6 255 100 0 150
+d2unclip
+d2read
+end
+case target-dpi-draw-shear-layer-dpi
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 144 120
+d2xform 0.75 0.25 -0.25 1.25 1 0
+d2layer 0.25 0.75 4.5 5 0.625
+d2fill 0 -1 8 6 255 100 0 150
+d2poplayer
+d2read
+end
+case target-dpi-draw-shear-layer-matrix
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 1.125 0.3125 -0.375 1.5625 1.5 0
+d2layer 0.25 0.75 4.5 5 0.625
+d2fill 0 -1 8 6 255 100 0 150
+d2poplayer
+d2read
+end
+case target-dpi-draw-shear-layer-mask-dpi
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 144 120
+d2xform 0.75 0.25 -0.25 1.25 1 0
+d2ell 0 3 2.5 2.25 1.75
+d2layer 0.25 0.75 4.5 5 0.625 0
+d2fill 0 -1 8 6 255 100 0 150
+d2poplayer
+d2read
+end
+case target-dpi-draw-shear-layer-mask-matrix
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 1.125 0.3125 -0.375 1.5625 1.5 0
+d2ell 0 3 2.5 2.25 1.75
+d2layer 0.25 0.75 4.5 5 0.625 0
+d2fill 0 -1 8 6 255 100 0 150
+d2poplayer
+d2read
+end
+case target-dpi-draw-shear-layer-state-dpi
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 144 120
+d2xform 0.75 0.25 -0.25 1.25 1 0
+d2layer 0.25 0.75 4.5 5 0.625
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 -1 8 6 255 100 0 150
+d2poplayer
+d2read
+end
+case target-dpi-draw-shear-layer-state-matrix
+d2target 10 9
+d2aa aliased
+d2clear 17 38 52 255
+d2dpi 96 96
+d2xform 1.125 0.3125 -0.375 1.5625 1.5 0
+d2layer 0.25 0.75 4.5 5 0.625
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 -1 8 6 255 100 0 150
+d2poplayer
+d2read
+end
+case target-dpi-state-reset-direct
+d2target 10 9
+d2aa aliased
+d2dpi 192 144
+d2xform 1 0 0 1 1.125 0.75
+d2dpi 0 0
+d2info
+d2clear 23 42 90 255
+d2fill 0.25 0.5 5.5 4.75 110 70 90 255
+d2read
+end
+case target-dpi-state-reset-restore
+d2target 10 9
+d2aa aliased
+d2dpi 192 144
+d2xform 1 0 0 1 1.125 0.75
+d2state save
+d2xform 0 1 -1 0 7 0
+d2dpi 0 0
+d2state restore
+d2info
+d2clear 23 42 90 255
+d2fill 0.25 0.5 5.5 4.75 110 70 90 255
+d2read
+end
+case target-dpi-state-one-zero-x-direct
+d2target 10 9
+d2aa aliased
+d2dpi 192 144
+d2xform 1 0 0 1 1.125 0.75
+d2dpi 0 144
+d2info
+d2clear 23 42 90 255
+d2fill 0.25 0.5 5.5 4.75 110 70 90 255
+d2read
+end
+case target-dpi-state-one-zero-x-restore
+d2target 10 9
+d2aa aliased
+d2dpi 192 144
+d2xform 1 0 0 1 1.125 0.75
+d2state save
+d2xform 0 1 -1 0 7 0
+d2dpi 0 144
+d2state restore
+d2info
+d2clear 23 42 90 255
+d2fill 0.25 0.5 5.5 4.75 110 70 90 255
+d2read
+end
+case target-dpi-state-one-zero-y-direct
+d2target 10 9
+d2aa aliased
+d2dpi 192 144
+d2xform 1 0 0 1 1.125 0.75
+d2dpi 120 0
+d2info
+d2clear 23 42 90 255
+d2fill 0.25 0.5 5.5 4.75 110 70 90 255
+d2read
+end
+case target-dpi-state-one-zero-y-restore
+d2target 10 9
+d2aa aliased
+d2dpi 192 144
+d2xform 1 0 0 1 1.125 0.75
+d2state save
+d2xform 0 1 -1 0 7 0
+d2dpi 120 0
+d2state restore
+d2info
+d2clear 23 42 90 255
+d2fill 0.25 0.5 5.5 4.75 110 70 90 255
+d2read
+end
+case target-dpi-state-negative-x-direct
+d2target 10 9
+d2aa aliased
+d2dpi 192 144
+d2xform 1 0 0 1 1.125 0.75
+d2dpi -1 120
+d2info
+d2clear 23 42 90 255
+d2fill 0.25 0.5 5.5 4.75 110 70 90 255
+d2read
+end
+case target-dpi-state-negative-x-restore
+d2target 10 9
+d2aa aliased
+d2dpi 192 144
+d2xform 1 0 0 1 1.125 0.75
+d2state save
+d2xform 0 1 -1 0 7 0
+d2dpi -1 120
+d2state restore
+d2info
+d2clear 23 42 90 255
+d2fill 0.25 0.5 5.5 4.75 110 70 90 255
+d2read
+end
+case target-dpi-state-negative-y-direct
+d2target 10 9
+d2aa aliased
+d2dpi 192 144
+d2xform 1 0 0 1 1.125 0.75
+d2dpi 120 -1
+d2info
+d2clear 23 42 90 255
+d2fill 0.25 0.5 5.5 4.75 110 70 90 255
+d2read
+end
+case target-dpi-state-negative-y-restore
+d2target 10 9
+d2aa aliased
+d2dpi 192 144
+d2xform 1 0 0 1 1.125 0.75
+d2state save
+d2xform 0 1 -1 0 7 0
+d2dpi 120 -1
+d2state restore
+d2info
+d2clear 23 42 90 255
+d2fill 0.25 0.5 5.5 4.75 110 70 90 255
+d2read
+end
+case target-dpi-state-nan-direct
+d2target 10 9
+d2aa aliased
+d2dpi 192 144
+d2xform 1 0 0 1 1.125 0.75
+d2dpi NaN 96
+d2info
+d2clear 23 42 90 255
+d2fill 0.25 0.5 5.5 4.75 110 70 90 255
+d2read
+end
+case target-dpi-state-nan-restore
+d2target 10 9
+d2aa aliased
+d2dpi 192 144
+d2xform 1 0 0 1 1.125 0.75
+d2state save
+d2xform 0 1 -1 0 7 0
+d2dpi NaN 96
+d2state restore
+d2info
+d2clear 23 42 90 255
+d2fill 0.25 0.5 5.5 4.75 110 70 90 255
+d2read
+end
+case target-dpi-state-infinite-x-direct
+d2target 10 9
+d2aa aliased
+d2dpi 192 144
+d2xform 1 0 0 1 1.125 0.75
+d2dpi inf 96
+d2info
+d2clear 23 42 90 255
+d2fill 0.25 0.5 5.5 4.75 110 70 90 255
+d2read
+end
+case target-dpi-state-infinite-x-restore
+d2target 10 9
+d2aa aliased
+d2dpi 192 144
+d2xform 1 0 0 1 1.125 0.75
+d2state save
+d2xform 0 1 -1 0 7 0
+d2dpi inf 96
+d2state restore
+d2info
+d2clear 23 42 90 255
+d2fill 0.25 0.5 5.5 4.75 110 70 90 255
+d2read
+end
+case target-dpi-state-infinite-y-direct
+d2target 10 9
+d2aa aliased
+d2dpi 192 144
+d2xform 1 0 0 1 1.125 0.75
+d2dpi 96 inf
+d2info
+d2clear 23 42 90 255
+d2fill 0.25 0.5 5.5 4.75 110 70 90 255
+d2read
+end
+case target-dpi-state-infinite-y-restore
+d2target 10 9
+d2aa aliased
+d2dpi 192 144
+d2xform 1 0 0 1 1.125 0.75
+d2state save
+d2xform 0 1 -1 0 7 0
+d2dpi 96 inf
+d2state restore
+d2info
+d2clear 23 42 90 255
+d2fill 0.25 0.5 5.5 4.75 110 70 90 255
+d2read
+end
+case target-dpi-state-denormal-direct
+d2target 10 9
+d2aa aliased
+d2dpi 192 144
+d2xform 1 0 0 1 1.125 0.75
+d2dpi 0x00000001 96
+d2info
+d2clear 23 42 90 255
+d2fill 0.25 0.5 5.5 4.75 110 70 90 255
+d2read
+end
+case target-dpi-state-denormal-restore
+d2target 10 9
+d2aa aliased
+d2dpi 192 144
+d2xform 1 0 0 1 1.125 0.75
+d2state save
+d2xform 0 1 -1 0 7 0
+d2dpi 0x00000001 96
+d2state restore
+d2info
+d2clear 23 42 90 255
+d2fill 0.25 0.5 5.5 4.75 110 70 90 255
+d2read
+end
+case target-dpi-state-fraction-direct
+d2target 10 9
+d2aa aliased
+d2dpi 192 144
+d2xform 1 0 0 1 1.125 0.75
+d2dpi 0.5 0.75
+d2info
+d2clear 23 42 90 255
+d2fill 0.25 0.5 5.5 4.75 110 70 90 255
+d2read
+end
+case target-dpi-state-fraction-restore
+d2target 10 9
+d2aa aliased
+d2dpi 192 144
+d2xform 1 0 0 1 1.125 0.75
+d2state save
+d2xform 0 1 -1 0 7 0
+d2dpi 0.5 0.75
+d2state restore
+d2info
+d2clear 23 42 90 255
+d2fill 0.25 0.5 5.5 4.75 110 70 90 255
+d2read
+end
+case target-dpi-state-changed-direct
+d2target 10 9
+d2aa aliased
+d2dpi 192 144
+d2xform 1 0 0 1 1.125 0.75
+d2dpi 120 144
+d2info
+d2clear 23 42 90 255
+d2fill 0.25 0.5 5.5 4.75 110 70 90 255
+d2read
+end
+case target-dpi-state-changed-restore
+d2target 10 9
+d2aa aliased
+d2dpi 192 144
+d2xform 1 0 0 1 1.125 0.75
+d2state save
+d2xform 0 1 -1 0 7 0
+d2dpi 120 144
+d2state restore
+d2info
+d2clear 23 42 90 255
+d2fill 0.25 0.5 5.5 4.75 110 70 90 255
+d2read
+end
 case cubic-path-arch-local
 d2path 0 alt m 1 6 c 2 0 6 0 7 6 7 7 1 7 z
 d2count 0
