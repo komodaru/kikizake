@@ -1861,6 +1861,15 @@ fn wgl_outline_lists_draw_native_lines_and_faces() {
     assert!(masks.next().is_none());
 }
 
+// The older geometry recordings printed metrics with a different decimal tie
+// rule. Compare their exact float values and check runner text in the batch fixtures.
+fn outline_metric_bits(line: &str) -> [u32; 6] {
+    let mut fields = line.strip_prefix("glyph ").unwrap().split_whitespace();
+    let bits = std::array::from_fn(|_| fields.next().unwrap().parse::<f32>().unwrap().to_bits());
+    assert!(fields.next().is_none(), "{line}");
+    bits
+}
+
 #[test]
 fn wgl_outline_feedback_matches_the_native_vertices() {
     for fixture in include_str!("fixtures/opengl_outline_feedback.txt").lines() {
@@ -1884,9 +1893,10 @@ end
 ");
         let cases = kikizake::case::parse_cases(&input);
         let output = kikizake::model::run_case(&cases[0]).unwrap();
-        assert_eq!(&output[1..], [
-            "wglx fontoutline 1 0".into(), metrics.into(), "ret 0".into(),
-            format!("ret {written}"), expected.into(), "glerr 0".into(),
+        assert_eq!(output[1], "wglx fontoutline 1 0");
+        assert_eq!(outline_metric_bits(&output[2]), outline_metric_bits(metrics), "glyph {code}");
+        assert_eq!(&output[3..], [
+            "ret 0".into(), format!("ret {written}"), expected.into(), "glerr 0".into(),
         ], "glyph {code} format {format} viewport {size}");
     }
 }
@@ -1926,7 +1936,9 @@ fn wgl_byte_range_outlines_match_native_drawing_and_feedback() {
             let alias = code | offset;
             let input = format!("{}gl glTranslatef -0.75 -0.75 0\ngl glScalef 2 2 1\ngl glCallList 100\nglread 0 0 16 16 0x1908 0x1401 1024\nglerr\nend\n", start(alias));
             let rendered = kikizake::model::run_case(&kikizake::case::parse_cases(&input)[0]).unwrap();
-            assert_eq!(&rendered[..3], ["glctx ok 1", "wglx fontoutline 1 0", expected_metrics]);
+            assert_eq!(&rendered[..2], ["glctx ok 1", "wglx fontoutline 1 0"]);
+            assert_eq!(outline_metric_bits(&rendered[2]), outline_metric_bits(expected_metrics),
+                "{encoding} {alias:#x} {format}");
             assert_eq!(rendered[4], "glerr 0");
             let view = rendered[3].strip_prefix("read ").unwrap();
             assert_eq!(view.len(), 2048);
