@@ -330,7 +330,7 @@ fn models_match_windows() {
                     let (_, lines) = recorded.cases.iter().find(|(n, _)| n == name).unwrap_or_else(|| panic!("missing {name} on {arch}"));
                     let header = format!("px 0 {size} {size} 32");
                     let first_row = lines.iter().position(|line| *line == header)
-                        .unwrap_or_else(|| panic!("missing {size}x{size} radial pixels for {name} on {arch}")) + 1;
+                        .unwrap_or_else(|| panic!("missing {size}x{size} gradient pixels for {name} on {arch}")) + 1;
                     &lines[first_row..first_row + size]
                 };
                 assert_eq!(recorded.cases.iter().filter(|(name, _)| name.starts_with("linear-brush-")).count(), 279,
@@ -386,6 +386,33 @@ fn models_match_windows() {
                             }
                         }
                         assert_eq!(count, differences, "{s}-{arch} {extend} {side}");
+                    }
+                }
+                for shape in ["rect", "ellipse"] {
+                    for aa in ["aliased", "per"] {
+                        for phase in ["quarter", "three-quarters"] {
+                            for background in ["clear", "color"] {
+                                let name = format!("gradient-constant-opacity-{shape}-{aa}-{phase}-{background}");
+                                let read = |kind, count| pixels(&format!("{name}-{kind}-{count}"), 6);
+                                let linear = read("lin", "one");
+                                let radial = read("rad", "one");
+                                assert_eq!(linear, read("lin", "two"), "{s}-{arch} {name} linear");
+                                assert_eq!(radial, read("rad", "two"), "{s}-{arch} {name} radial");
+                                assert_eq!(linear == radial, shape == "ellipse", "{s}-{arch} {name}");
+                            }
+                        }
+                    }
+                }
+                for radii in ["wide", "tall"] {
+                    for (axis, first, second) in [("x", (1, 4), (4, 1)), ("y", (4, 1), (1, 4))] {
+                        for (phase, low, high) in [("before", "ced429ff", "cfd529ff"), ("after", "cfd529ff", "ced429ff")] {
+                            let name = format!("radial-center-step-{radii}-{axis}-{phase}");
+                            let center = pixels(&format!("{name}-center"), 6);
+                            assert_eq!(pixels(&format!("{name}-brush"), 6), center, "{s}-{arch} {name}");
+                            let at = |x: usize, y: usize| &center[y][x * 8..(x + 1) * 8];
+                            assert_eq!([at(1, 1), at(first.0, first.1), at(second.0, second.1), at(4, 4)],
+                                [low, low, high, high], "{s}-{arch} {name}");
+                        }
                     }
                 }
                 for extend in ["clamp", "wrap", "mirror"] {

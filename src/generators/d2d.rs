@@ -6122,6 +6122,51 @@ end");
             }
         }
     }
+    for (shape, geometry) in [("rect", "d2rect 0 0.1875 0.625 4.625 4.125"), ("ellipse", "d2ell 0 3 3 2.625 2.25")] {
+        for aa in ["aliased", "per"] {
+            for (phase, opacity) in [("quarter", 0.25), ("three-quarters", 0.75)] {
+                for (background, clear) in [("clear", "0 0 0 0"), ("color", "19 55 87 201")] {
+                    for (kind, coords) in [("lin", "0.5 0.5 4 3.5"), ("rad", "3 3 0 0 3 2.25")] {
+                        for (count, stops) in [("one", "1 0 227 31 67 211"), ("two", "2 0 227 31 67 211 1 227 31 67 211")] {
+                            writeln!(s, "case gradient-constant-opacity-{shape}-{aa}-{phase}-{background}-{kind}-{count}
+d2target 6 6
+d2clear {clear}
+{geometry}
+d2aa {aa}
+d2gradg 0 {kind} 22 clamp {coords} {stops} {opacity} {identity}
+d2read
+end");
+                        }
+                    }
+                }
+            }
+        }
+    }
+    // The four samples 1.5 pixels away on each axis straddle a texel center
+    // when either component of the brush center moves eight f32 steps.
+    let center = 3.0_f32;
+    for (radii, rx, ry) in [("wide", 3.0, 2.25), ("tall", 2.25, 3.0)] {
+        for (phase, steps) in [("before", -8), ("after", 8)] {
+            let shifted = f32::from_bits(center.to_bits().wrapping_add_signed(steps));
+            let shift = shifted - center;
+            for (axis, cx, cy, dx, dy) in [
+                ("x", shifted, center, shift, 0.0),
+                ("y", center, shifted, 0.0, shift),
+            ] {
+                let translated = format!("1 0 0 1 {dx} {dy}");
+                for (source, cx, cy, brush) in [("center", cx, cy, identity), ("brush", center, center, &translated)] {
+                    writeln!(s, "case radial-center-step-{radii}-{axis}-{phase}-{source}
+d2target 6 6
+d2clear 0 0 0 0
+d2aa aliased
+d2rect 0 -1 -1 7 7
+d2gradg 0 rad 22 clamp {cx} {cy} 0 0 {rx} {ry} 2 0 249 0 87 255 1 0 255 231 255 1 {brush}
+d2read
+end");
+                }
+            }
+        }
+    }
     let rotation = "0.75 0.5 -0.5 0.75 0 0";
     let shear = "1 0.375 0.5 1 0 0";
     let double = "2 0 0 2 0 0";
