@@ -1611,19 +1611,9 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
     }
     if collinear_pair {
         let [first, second] = curves.as_slice() else { return Err(bad()) };
-        let middle = lines.partition_point(|line| line.tag == 0);
-        let (left, right) = lines.split_at(middle);
-        let (left_parts, right_parts) = parts.split_at(middle);
-        // Zero-length segments were filtered while flattening. Require both
-        // inputs to supply the same remaining spans and cubic parameters.
-        if !single_figure || first != second || left.len() != right.len()
-            || !spans_are_collinear(&lines, &curves)
-            || left.iter().zip(right).any(|(a, b)| (a.s, a.e, a.dir) != (b.s, b.e, b.dir))
-            || left_parts.iter().zip(right_parts).any(|(a, b)| {
-                a.map(|(part, fwd)| (part.step, part.ta, part.tb, fwd))
-                    != b.map(|(part, fwd)| (part.step, part.ta, part.tb, fwd))
-            })
-        {
+        // Equal cubics can share the same run even when the straight
+        // segments use different vertices. The sweep checks each overlap.
+        if !single_figure || first != second || !spans_are_collinear(&lines, &curves) {
             return Err(bad());
         }
     }
@@ -1959,21 +1949,27 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                 let head = *hs.get(k).ok_or_else(bad)?;
                 let pc = pieces.get(head).ok_or_else(bad)?;
                 let (part, shared_curve) = if collinear_pair {
-                    let &[a, b, _, _] = coincident else { return Err(bad()) };
+                    let &[a, b, c, d] = coincident else { return Err(bad()) };
                     let source = |edge| {
                         let i = pieces.get(edge).map(|p: &Piece| p.line)?;
                         Some((lines.get(i)?, *parts.get(i)?, on.get(i)?.len() == 2))
                     };
-                    let (a, ap, a_whole) = source(a).ok_or_else(bad)?;
-                    let (b, bp, b_whole) = source(b).ok_or_else(bad)?;
-                    if a.tag != 0 || b.tag != 0 {
+                    let (a, ap, aw) = source(a).ok_or_else(bad)?;
+                    let (b, bp, bw) = source(b).ok_or_else(bad)?;
+                    let (c, cp, cw) = source(c).ok_or_else(bad)?;
+                    let (d, dp, dw) = source(d).ok_or_else(bad)?;
+                    if [a.tag, b.tag, c.tag, d.tag] != [0, 0, 1, 1] {
                         return Err(bad());
                     }
-                    // A run begins on the later head when that span is intact.
-                    let part = match (ap, bp) {
-                        (Some(_), Some(p)) if !a_whole && b_whole
-                            && hollow_edges.is_empty() && a.s == b.s => Some(p),
-                        (pa, pb) if !(a_whole && pa.is_some() || b_whole && pb.is_some()) => None,
+                    let same_interval = |(a, af): (Part, bool), (b, bf): (Part, bool)| {
+                        (a.step, a.ta, a.tb, af) == (b.step, b.ta, b.tb, bf)
+                    };
+                    let part = match (ap, bp, cp, dp) {
+                        (Some(ap), Some(bp), Some(cp), Some(dp))
+                            if !aw && bw && !cw && dw && hollow_edges.is_empty()
+                                && a.s == b.s && c.s == d.s && same_interval(ap, cp) && same_interval(bp, dp) => Some(bp),
+                        (ap, bp, cp, dp) if !(aw && ap.is_some() || bw && bp.is_some()
+                            || cw && cp.is_some() || dw && dp.is_some()) => None,
                         _ => return Err(bad()),
                     };
                     (part, false)
