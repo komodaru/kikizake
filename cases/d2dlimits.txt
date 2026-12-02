@@ -35699,6 +35699,90 @@ d2fill 0 0 8 8 255 192 33 255
 d2poplayer
 d2read
 end
+case layer-wide-curve-device-shear-device-opposed-overflow-rounded-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2rrect 0 -735 -51 726 37 475 37.5
+d2xform -9e37 -1e38 7.5e37 5.5e37 4.75 -0.5
+d2layer 5.5 3 15.5 9.5 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-wide-curve-device-shear-device-opposed-overflow-rounded-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2rrect 0 -735 -51 726 37 475 37.5
+d2xform -9e37 -1e38 7.5e37 5.5e37 4.75 -0.5
+d2layer 5.5 3 15.5 9.5 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-wide-curve-device-shear-device-opposed-overflow-path-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m 4 -0.75 c 4 -5 7.5 -5 7.5 -0.75 c 7.5 3.75 4 3.75 4 -0.75 z
+d2xform 1.2e38 1.25e38 -1.5e38 -1e38 -0.625 7.25
+d2layer 2.75 -4 16.75 5.125 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-wide-curve-device-shear-device-opposed-overflow-path-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m 4 -0.75 c 4 -5 7.5 -5 7.5 -0.75 c 7.5 3.75 4 3.75 4 -0.75 z
+d2xform 1.2e38 1.25e38 -1.5e38 -1e38 -0.625 7.25
+d2layer 2.75 -4 16.75 5.125 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-wide-curve-device-shear-device-opposed-overflow-compound-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 wind m 0 0 c 0 1e-38 1e-38 1e-38 1e-38 0 0 0 z m 4 4 c 4 2 8 2 8 4 c 8 8 4 8 4 4 z
+d2xform 1.2e38 1.25e38 -1.5e38 -1e38 4 4
+d2layer -9 -9 9 9 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-wide-curve-device-shear-device-opposed-overflow-compound-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 wind m 0 0 c 0 1e-38 1e-38 1e-38 1e-38 0 0 0 z m 4 4 c 4 2 8 2 8 4 c 8 8 4 8 4 4 z
+d2xform 1.2e38 1.25e38 -1.5e38 -1e38 4 4
+d2layer -9 -9 9 9 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-wide-curve-device-nonfinite-world-x-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 0 3.5 2 1.25
+d2xform 0x7f800000 0 0 1 0 0
+d2layer -2 1 7 7 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-wide-curve-device-nonfinite-world-x-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 0 3.5 2 1.25
+d2xform 0x7f800000 0 0 1 0 0
+d2layer -2 1 7 7 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
 case bounds-curve-transform-limit-ellipse-x-shear
 d2ell 0 5.375 -4.375 3.35 1.1
 d2bounds 0 1 0 1e38 1 0.125 -0.25

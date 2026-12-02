@@ -799,6 +799,7 @@ fn models_match_windows() {
                         || name.starts_with("layer-wide-curve-device-shear-biaxial-overflow-")
                         || name.starts_with("layer-wide-curve-device-shear-biaxial-finite-local-")
                         || name.starts_with("layer-wide-curve-device-shear-device-overflow-")
+                        || name.starts_with("layer-wide-curve-device-shear-device-opposed-overflow-")
                         || name.starts_with("aliased-grid-tie-")
                         || name.starts_with("tess-number-")
                         || name.starts_with("simp-number-")
