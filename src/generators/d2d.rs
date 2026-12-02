@@ -4851,6 +4851,22 @@ end");
         }
     }
     for (name, figures) in [
+        ("rightward", concat!("m 0 0 1 -16 -4 -4 z m 1 1 -6 -4 -11 15 z ",
+            "m 2 3 -13 11 18 -10 z m -4 4 6 8 3 -12 z")),
+        ("leftward", concat!("m 2 -2 12 10 -6 -8 z m 4 2 -9 -6 3 -11 z m -4 -1 -10 7 7 1 z ",
+            "m -3 1 0 2 5 11 z m -4 -1 7 -16 -9 -5 z m -4 -4 -7 -6 -13 -20 z")),
+        ("common-vertex", "m 0 0 -4 13 15 -3 z m 0 0 13 -12 -2 9 z m 0 0 5 -1 10 3 z m 0 0 8 -1 0 2 z"),
+        ("converging", concat!("m 5 -5 -10 -4 12 -9 z m -2 0 1 -4 -12 -6 z m 2 2 18 6 -6 -4 z ",
+            "m 1 2 3 5 0 3 z m 4 -2 8 14 7 -14 z m 2 0 16 16 15 -3 z")),
+    ] {
+        for fill in ["alt", "wind"] {
+            writeln!(s, "case tess-recut-right-{name}-{fill}
+d2path 0 {fill} {figures}
+d2tess 0
+end");
+        }
+    }
+    for (name, figures) in [
         ("unequal-tips", "m 0 0 4 0 -1 3 z m 0 0 1 5 -4 0 z"),
         ("unequal-tips-reflected", "m 0 0 -4 0 1 5 z m 0 0 -1 3 4 0 z"),
         ("unequal-widths", "m 1 0 3 0 -1 2 z m 0 0 1 4 -4 0 z"),

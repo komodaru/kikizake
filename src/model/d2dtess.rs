@@ -557,7 +557,12 @@ fn intersection_point(
             let same_start_row = left_line.s.1 == right_line.s.1;
             let right_starts_earlier = sweep(right.a, left.a) == Ordering::Less;
             let right_ends_later = sweep(Q::int(right_line.e), Q::int(left_line.e)) != Ordering::Less;
-            let right_exchange = right_first && right_starts_earlier && tr.usable
+            // At an exchange of the right boundary, an earlier incoming right
+            // piece can also supply the point after both spans have been cut.
+            // This applies when the scans do not move horizontally toward one another.
+            let converging = left_line.e.0 > left_line.s.0 && right_line.e.0 < right_line.s.0;
+            let right_exchange = (right_first || (!left_first && !converging))
+                && right_starts_earlier && tr.usable
                 && !tl.usable && !hl.usable && hr.usable
                 && edges.get(hr.edge).ok_or_else(bad)?.line == k;
             let left_exchange = separate_contours && left_first && !right_first && tl.usable && tl.left
