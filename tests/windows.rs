@@ -833,6 +833,7 @@ fn models_match_windows() {
                         || name.starts_with("widen-number-")
                         || name.starts_with("draw-number-") || name.starts_with("draw-target-")
                         || name.starts_with("shared-vertex-")
+                        || name.starts_with("tess-recut-merge-")
                         || matches!(name.as_str(), "outline-coincident-inputs" | "outline-joined-hollow-inputs"
                             | "outline-collapsed-ellipse" | "outline-collapsed-shared-adaptive" | "outline-collapsed-shared-vertical"
                             | "outline-collapsed-shared-midpoint" | "outline-rrect-shared-midpoint")
