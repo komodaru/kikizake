@@ -292,7 +292,7 @@ pub fn trace(dir: &Path) -> std::io::Result<BTreeMap<String, Evidence>> {
                             e.cases.push(format!("{s}-{arch}:{}", c.name));
                         }
                     }
-                    if ended == crate::model::Ended::Crash { break; }
+                    if ended != crate::model::Ended::Next { break; }
                 }
             });
         }

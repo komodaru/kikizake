@@ -1791,7 +1791,6 @@ fn wgl_dc(ctx: &mut Ctx, tokens: &[String], out: &mut Vec<String>) -> Res<()> {
         },
         ("choose", args) => choose_pfd(args)?.to_string(),
         ("fontbmp" | "fontoutline", [encoding, first, count, base, rest @ ..]) => {
-            hit(crate::spec::open::WGL_OTHER.into());
             hit(clause::WGL_FONT_RENDER_MODE);
             if !matches!(encoding.as_str(), "a" | "w") { return Err(Fail::Bad); }
             let first = integer(first)?.cast_unsigned();
@@ -1802,10 +1801,18 @@ fn wgl_dc(ctx: &mut Ctx, tokens: &[String], out: &mut Vec<String>) -> Res<()> {
                 .filter_map(|line| line.tok.get(1)).find(|n| matches!(n.as_str(), "glBegin" | "glEnd"))
                 .is_some_and(|n| n == "glBegin"));
             let in_primitive = ctx.in_begin.is_some() || compiling_primitive;
-            if name == "fontoutline" && rest.len() == 1 {
-                // The ANSI and wide probes reached the pre-call marker without returning,
-                // including with zero count or invalid format.
-                if in_primitive { return Err(Fail::Unmodeled(crate::spec::open::WGL_OTHER)); }
+            let outline_format = match (name.as_str(), rest) {
+                ("fontoutline", [format]) => Some(integer(format)?),
+                ("fontbmp", []) => None,
+                _ => return Err(Fail::Bad),
+            };
+            if outline_format.is_some() {
+                hit(clause::WGL_OTHER);
+                if in_primitive {
+                    // The outline entry point drains glGetError until it returns
+                    // zero, which cannot happen while a primitive remains open.
+                    return Err(Fail::Stalled);
+                }
                 // The outline call consumes the pending error even for zero glyphs or an invalid format.
                 ctx.err = 0;
             }
@@ -1864,12 +1871,12 @@ fn wgl_dc(ctx: &mut Ctx, tokens: &[String], out: &mut Vec<String>) -> Res<()> {
                     }
                     "1 0".into()
                 }
-                ("fontoutline", [fmt]) if !matches!(integer(fmt)?, 0 | 1) => "0 8".into(),
+                ("fontoutline", [_]) if !matches!(outline_format, Some(0 | 1)) => "0 8".into(),
                 ("fontoutline", [_]) if count == 0 => "1 0".into(),
-                ("fontoutline", [fmt]) => {
+                ("fontoutline", [_]) => {
                     let mut lists = Vec::new();
                     let mut metrics = Vec::new();
-                    let format = integer(fmt)?;
+                    let format = outline_format.ok_or(Fail::Bad)?;
                     for offset in 0..count {
                         let code = wgl_outline_code(first, offset.cast_unsigned(), wide);
                         let (glyph, lines) = wgl_outline(code, wide, format)?;

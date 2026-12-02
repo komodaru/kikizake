@@ -2805,7 +2805,7 @@ impl D2d {
                     let figs = super::d2dwiden::widen_dashed(&figs, round, world.as_ref().unwrap_or(&IDENTITY), width, tolerance, style, pattern)
                         .map_err(|failure| match failure {
                             Fail::Unmodeled(_) => Fail::Unmodeled(open::D2D_SIMP),
-                            other @ (Fail::Bad | Fail::Empty | Fail::Crash | Fail::NoInput(_)) => other,
+                            other @ (Fail::Bad | Fail::Empty | Fail::Crash | Fail::Stalled | Fail::NoInput(_)) => other,
                         })?;
                     (sink_text(true, false, &figs), 0)
                 };

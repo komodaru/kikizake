@@ -202,6 +202,7 @@ fn suites_stay_modeled() {
                 Err(Fail::Unmodeled(id)) => Some(format!("{}: {id}", c.name)),
                 Err(Fail::Bad) => Some(format!("{}: bad", c.name)),
                 Err(Fail::NoInput(what)) => Some(format!("{}: no {what}", c.name)),
+                Err(Fail::Stalled) => Some(format!("{}: the executor stops responding", c.name)),
                 Ok(_) | Err(Fail::Empty | Fail::Crash) => None,
             }).collect();
             assert!(un.is_empty(), "{s}-{arch}: {un:?}");
