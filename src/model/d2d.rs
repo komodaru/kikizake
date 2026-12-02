@@ -211,7 +211,7 @@ impl Geom {
         }
     }
 
-    fn is_ellipse(&self) -> bool {
+    pub(super) fn is_ellipse(&self) -> bool {
         match self {
             Geom::Ell(_) => true,
             Geom::Xf(g, _) => g.is_ellipse(),

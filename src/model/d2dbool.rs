@@ -1477,15 +1477,13 @@ enum OutlineScan {
 }
 
 fn is_mixed_ellipse_input(gs: &[&Geom], op: Op) -> bool {
-    let mixed_ellipse = |g: &Geom| {
-        matches!(g, Geom::Xf(source, _) if matches!(source.as_ref(), Geom::Ell(_)))
-            && mixes_collapsed_axes(g)
-    };
+    let mixed_ellipse = |g: &Geom| g.is_ellipse() && mixes_collapsed_axes(g);
+    // Compare the curves after all attached transforms. Equal matrix
+    // products alone can hide different intermediate f32 rounding.
     match gs {
         [g] => mixed_ellipse(g),
         [first, second] => matches!(op, Op::Union | Op::Intersect) && mixed_ellipse(first)
-            && matches!((first, second), (Geom::Xf(a, x), Geom::Xf(b, y))
-                if x == y && matches!((a.as_ref(), b.as_ref()), (Geom::Ell(a), Geom::Ell(b)) if a == b)),
+            && mixed_ellipse(second) && (first == second || shape(first).2 == shape(second).2),
         _ => false,
     }
 }
