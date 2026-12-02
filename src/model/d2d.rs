@@ -4296,18 +4296,23 @@ fn exchanged_cubic_composition(
     if inverse[4].is_infinite() || inverse[5].is_infinite() {
         return LayerComposition::Mask(vec![0; tg.px.len()]);
     }
-    if !(top == f32::NEG_INFINITY && bottom == f32::INFINITY
-        && (inverse[4].is_nan() || inverse[5].is_nan()))
-    {
+    if !(inverse[4].is_nan() || inverse[5].is_nan()) {
         return LayerComposition::Unmodeled;
     }
 
     let [figure] = figures else { return LayerComposition::Unmodeled };
-    let [Seg::C(_, _, curve_end), lines @ ..] = figure.curve.segs.as_slice() else { return LayerComposition::Unmodeled };
+    let segments = figure.curve.segs.as_slice();
+    let first_line = segments.iter().position(|seg| matches!(seg, Seg::L(_))).unwrap_or(segments.len());
+    let (curves, lines) = segments.split_at(first_line);
+    let Some(Seg::C(_, _, curve_end)) = curves.last() else { return LayerComposition::Unmodeled };
     let vertical = |(x, _): P| x * attached[1] + attached[5];
     let start = vertical(figure.curve.start);
     let end = vertical(*curve_end);
-    if !(start.is_infinite() && end.is_infinite() && start.is_sign_negative() != end.is_sign_negative()) {
+    let opposite_ends = curves.len() == 1 && top == f32::NEG_INFINITY && bottom == f32::INFINITY
+        && start.is_infinite() && end.is_infinite() && start.is_sign_negative() != end.is_sign_negative();
+    let finite_curves = start.is_finite() && curves.iter().all(|seg| matches!(seg, Seg::C(a, b, p)
+        if [*a, *b, *p].into_iter().all(|p| vertical(p).is_finite())));
+    if !(opposite_ends || finite_curves) {
         return LayerComposition::Unmodeled;
     }
 
@@ -4337,6 +4342,9 @@ fn exchanged_cubic_composition(
         }
     }
 
+    if !opposite_ends {
+        return LayerComposition::Unmodeled;
+    }
     // The remaining consecutive finite vertices form closed polygons for the mask.
     let mut polygons = Vec::new();
     for run in vertices.split(|p| p.1.is_infinite()).filter(|run| run.len() >= 3) {

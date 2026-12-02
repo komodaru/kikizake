@@ -5017,7 +5017,7 @@ d2fill 0 0 {width} {height} 255 192 33 255");
             "0 0x7f000000 1 0 0 0", "0 0.75 2 0 -0.75 2.5"),
         ("hollow", "composite", "alt m -2 -2 c -2 -4 4 -4 4 -2 c 4 0 -2 0 -2 -2 z h 0 2 c 0 1 1 2 1 3 z",
             "0 0x7f000000 -1 0 2 0", "0 0.75 -2 0 -0.75 0.8125"),
-        ("nan-inverse", "open", "alt m -0.5 2 c -0.5 0 0.5 0 0.5 2 8 2 8 3 -0.5 3 z",
+        ("nan-inverse", "composite", "alt m -0.5 2 c -0.5 0 0.5 0 0.5 2 8 2 8 3 -0.5 3 z",
             "0 0x7f000000 -2 0 2 0", "0 0.375 2 0 -0.75 3.25"),
         ("nan-infinite-ends", "composite", "alt m -2.5 1 c -0.25 -1 0.25 3 3.5 2 z",
             "0 0x7f000000 -2 0 2 0", "0 0.5 -2 0 1 2.5"),
@@ -5062,6 +5062,21 @@ d2fill 0 0 {width} {height} 255 192 33 255");
             "0 0x7f000000 -2 0 2 0", "0 .5 0.625 0 0 2.5"),
         ("runs-split-wind", "composite", "wind m -3.5 3 c -.25 4 .25 -4 3.5 -3 0x09cccd80 2.5 0x00e66666 2.5 0x00e66666 -2.5 0x09cccd80 -2.5 -5 0 0x09cccd80 2.5 0x00e66666 2.5 0x00e66666 -2.5 0x09cccd80 -2.5 z",
             "0 0x7f000000 -2 0 2 0", "0 .5 0.625 0 0 2.5"),
+        // A finite cubic can reach the guard at either junction with a line at infinity.
+        ("finite-guard-below", "composite", "alt m 0x09ccccb4 1 c 0x00e66666 0 0x00e66666 1.25 0x00e66666 2 c 0x00e66666 2.75 0x09cccd9a 3.75 0x09ccccb2 3.5 6 2.5 z",
+            "0 0x7f000000 -2 0 2 0", "0 -0.375 0.625 0 0 4"),
+        ("finite-guard-at", "composite", "alt m 0x09ccccb4 1 c 0x00e66666 0 0x00e66666 1.25 0x00e66666 2 c 0x00e66666 2.75 0x09cccd9a 3.75 0x09ccccb3 3.5 6 2.5 z",
+            "0 0x7f000000 -2 0 2 0", "0 -0.375 0.625 0 0 4"),
+        ("finite-guard-above", "open", "alt m 0x09ccccb4 1 c 0x00e66666 0 0x00e66666 1.25 0x00e66666 2 c 0x00e66666 2.75 0x09cccd9a 3.75 0x09ccccb4 3.5 6 2.5 z",
+            "0 0x7f000000 -2 0 2 0", "0 -0.375 0.625 0 0 4"),
+        ("finite-guard-close-at", "composite", "alt m 0x09ccccb3 1 c 0x00e66666 0 0x00e66666 1.25 0x00e66666 2 c 0x00e66666 2.75 0x09cccd9a 3.75 0x09ccccb4 3.5 6 2.5 z",
+            "0 0x7f000000 -2 0 2 0", "0 -0.375 0.625 0 0 4"),
+        ("finite-guard-open-at", "composite", "alt m 0x89ccccb4 1 c 0x80e66666 0 0x80e66666 1.25 0x89ccccb3 3.5 6 2.5 o",
+            "0 0x7f000000 -2 0 2 0", "0 -0.375 -0.625 0 0 4"),
+        ("finite-guard-negative", "composite", "alt m 0x89ccccb4 1 c 0x80e66666 0 0x80e66666 1.25 0x09cccccd 3.5 6 2.5 o",
+            "0 0x7f000000 -2 0 2 0", "0 -0.375 -0.625 0 0 4"),
+        ("finite-right-raster", "open", "alt m -0.25 1 c -0.25 -1 0.25 3 0.25 2 6 2.5 0.25 3 z",
+            "0 0x7f000000 -2 0 2 0", "0 -0.375 0.625 0 -0.75 4"),
     ] {
         for (stage, pop) in [("backing", false), (after, true)] {
             writeln!(s, "case layer-swapped-cubic-{name}-{stage}
