@@ -3290,7 +3290,7 @@ impl D2d {
                                             LayerComposition::Unmodeled
                                         }
                                     } else if let Geom::Xf(inner, attached) = g.as_ref()
-                                        && let Geom::BezierPath { figs, .. } = inner.as_ref()
+                                        && let Geom::BezierPath { figs, wind } = inner.as_ref()
                                         && attached[0] == 0.0 && attached[3] == 0.0
                                         && m[0] == 0.0 && m[3] == 0.0
                                         && attached.iter().all(|v| v.is_finite())
@@ -3305,7 +3305,7 @@ impl D2d {
                                             // The failed attached cut still copies the composed backing.
                                             LayerComposition::CopyBacking
                                         } else {
-                                            exchanged_cubic_composition(figs, attached, &m, local, tg.px.len())
+                                            exchanged_cubic_composition(figs, *wind, attached, &m, local, tg)
                                         }
                                     } else if let Geom::Xf(inner, attached) = g.as_ref()
                                         && let Geom::RRect([l, _, r, _, rx, _]) = inner.as_ref()
@@ -4278,14 +4278,14 @@ fn layer_edge_overflow([l, t, r, b]: [f32; 4]) -> bool {
     ((b - t) * l.abs().max(r.abs())).is_infinite()
 }
 
-/// The content first limits the mask in layer coordinates. For an axis transform,
-/// overflow along the layer's Y axis loses the backing, while X overflow copies it.
+/// Compose an axis-exchanged cubic mask with finite attached X and overflowing Y.
 fn exchanged_cubic_composition(
     figures: &[PathFigure],
+    wind: bool,
     attached: &M,
     world: &M,
     [left, top, right, bottom]: [f32; 4],
-    pixels: usize,
+    tg: &Target,
 ) -> LayerComposition {
     if !(left.is_finite() && right.is_finite() && (top.is_infinite() || bottom.is_infinite())
         && !(top.is_nan() || bottom.is_nan()))
@@ -4294,7 +4294,7 @@ fn exchanged_cubic_composition(
     }
     let Some(inverse) = inverse_matrix(attached) else { return LayerComposition::Unmodeled };
     if inverse[4].is_infinite() || inverse[5].is_infinite() {
-        return LayerComposition::Mask(vec![0; pixels]);
+        return LayerComposition::Mask(vec![0; tg.px.len()]);
     }
     if !(top == f32::NEG_INFINITY && bottom == f32::INFINITY
         && (inverse[4].is_nan() || inverse[5].is_nan()))
@@ -4303,28 +4303,51 @@ fn exchanged_cubic_composition(
     }
 
     let [figure] = figures else { return LayerComposition::Unmodeled };
-    let [Seg::C(_, _, end), lines @ ..] = figure.curve.segs.as_slice() else { return LayerComposition::Unmodeled };
+    let [Seg::C(_, _, curve_end), lines @ ..] = figure.curve.segs.as_slice() else { return LayerComposition::Unmodeled };
     let vertical = |(x, _): P| x * attached[1] + attached[5];
     let start = vertical(figure.curve.start);
-    let end = vertical(*end);
+    let end = vertical(*curve_end);
     if !(start.is_infinite() && end.is_infinite() && start.is_sign_negative() != end.is_sign_negative()) {
         return LayerComposition::Unmodeled;
     }
 
-    let mut junction = None;
+    // The figure is filled as closed. The straight part includes its implicit closing edge.
+    let attached_point = |p: P| (p.1 * attached[2] + attached[4], vertical(p));
+    let mut vertices = Vec::with_capacity(lines.len().saturating_add(2));
+    vertices.push(attached_point(*curve_end));
     for seg in lines {
         let Seg::L(p) = *seg else { return LayerComposition::Unmodeled };
-        let v = vertical(p);
-        if !v.is_infinite() && (v.is_nan() || junction.replace(v).is_some()) {
+        let p = attached_point(p);
+        if p.1.is_nan() {
             return LayerComposition::Unmodeled;
         }
+        vertices.push(p);
     }
-    // Project the sole finite junction through the target transform in f32.
-    if junction.is_some_and(|v| v * world[2] + world[4] <= RECTANGLE_DIAGONAL_GUARD - 1.0) {
-        LayerComposition::CopyBacking
-    } else {
-        LayerComposition::Mask(vec![0; pixels])
+    vertices.push(attached_point(figure.curve.start));
+
+    let guard = RECTANGLE_DIAGONAL_GUARD - 1.0;
+    let device_x = |y: f32| y * world[2] + world[4];
+    for &[(_, a), (_, b)] in vertices.array_windows::<2>() {
+        // Only the finite end of a line reaching infinity can select a full backing copy.
+        if a.is_finite() != b.is_finite() {
+            let finite = if a.is_finite() { a } else { b };
+            if device_x(finite) <= guard {
+                return LayerComposition::CopyBacking;
+            }
+        }
     }
+
+    // The remaining consecutive finite vertices form closed polygons for the mask.
+    let mut polygons = Vec::new();
+    for run in vertices.split(|p| p.1.is_infinite()).filter(|run| run.len() >= 3) {
+        let points: Vec<_> = run.iter().map(|&(x, y)| (device_x(y), x * world[1] + world[5])).collect();
+        if !points.iter().all(|(x, y)| x.is_finite() && y.is_finite()) {
+            return LayerComposition::Unmodeled;
+        }
+        let Some(polygon) = guard_polygon(&points, Frame::Antialiased) else { return LayerComposition::Unmodeled };
+        polygons.push(polygon);
+    }
+    layer_mask(samples16(tg, &polygons, wind))
 }
 
 fn layer_axis_overflow(
@@ -4381,12 +4404,14 @@ fn device_layer_bounds(tg: &Target, r: [f32; 4]) -> (Vec<u64>, [f64; 4]) {
     (inside, bounds)
 }
 
+fn layer_mask(samples: Vec<u64>) -> LayerComposition {
+    LayerComposition::Mask(samples.into_iter().map(|s| Samples::Mask.byte(s.count_ones())).collect())
+}
+
 /// PushLayer after its coverage: the error of a layer pushed again, else the layer put on the
 /// stack over a transparent surface
 fn layer_push(tg: &mut Target, inside: Option<Vec<u64>>, o: f32, bounds: [f64; 4]) -> Res<()> {
-    let composition = inside.map_or(LayerComposition::CopyBacking, |samples| {
-        LayerComposition::Mask(samples.into_iter().map(|s| Samples::Mask.byte(s.count_ones())).collect())
-    });
+    let composition = inside.map_or(LayerComposition::CopyBacking, layer_mask);
     push_layer(tg, composition, o, bounds)
 }
 
@@ -5381,15 +5406,20 @@ fn has_wide_diagonal(figs: &[Fig]) -> bool {
 
 /// Flatten in device space, then clip to the guard along Y before X.
 fn clip_flattened_figures_to_guard(figs: &[Fig], frame: Frame) -> Option<Vec<Vec<(i64, i64)>>> {
-    let last = RECTANGLE_DIAGONAL_GUARD - 1.0;
     flat_figs(figs, 0.25).iter().map(|f| {
         let points: Vec<_> = fig_points(f).collect();
-        let cut_y = clip_guard_axis(&points, last, GuardAxis::Y)?;
-        let cut_xy = clip_guard_axis(&cut_y, last, GuardAxis::X)?;
-        Some(cut_xy.into_iter()
-            .map(|(x, y)| (frame.snap(f64::from(x)), frame.snap(f64::from(y))))
-            .collect())
+        guard_polygon(&points, frame)
     }).collect()
+}
+
+/// Clip a closed polygon to the device guard before snapping its vertices.
+fn guard_polygon(points: &[P], frame: Frame) -> Option<Vec<(i64, i64)>> {
+    let last = RECTANGLE_DIAGONAL_GUARD - 1.0;
+    let cut_y = clip_guard_axis(points, last, GuardAxis::Y)?;
+    let cut_xy = clip_guard_axis(&cut_y, last, GuardAxis::X)?;
+    Some(cut_xy.into_iter()
+        .map(|(x, y)| (frame.snap(f64::from(x)), frame.snap(f64::from(y))))
+        .collect())
 }
 
 /// figures with cubics, in device space, in fixed point: the cubics cut up by WPF's Bezier32
