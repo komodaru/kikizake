@@ -59,6 +59,9 @@ def main():
                 continue
             extra = ([f"/I{overlay}", f"/FI{HERE / 'bindings.h'}"]
                      if source.stem in {"d2d", "dwrite", "d3d8draw"} else [])
+            if source.stem == "d3dsync":
+                # Instantiate the Direct3D 11 interface IDs missing from uuid.lib.
+                extra.append("/DINITGUID")
             if args.warp and source.stem in {"d3d11", "d3dres"}:
                 extra.append(f"/FI{warp}")
             obj = work / (source.stem + ".obj")
