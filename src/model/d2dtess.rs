@@ -562,7 +562,8 @@ fn intersection_point(
             // At an exchange of the right boundary, an earlier incoming right
             // piece can also supply the point after both spans have been cut.
             // For converging spans, use the right piece if the preceding
-            // cuts were with distinct edges from the same peak of a third contour.
+            // cuts were with edges from the same peak of a third contour.
+            // One edge can supply both cuts if it starts at or before the left span.
             let converging = left_line.e.0 > left_line.s.0 && right_line.e.0 < right_line.s.0;
             let partner_before_crossing = |edge: &Edge| {
                 let record = crossings.get(&edge.a)?;
@@ -572,16 +573,17 @@ fn intersection_point(
                 let entry = record.iter().find(|e| e.0 == edge.line)?;
                 lines.get(entry.3)
             };
-            let same_peak = if converging && separate_contours && !left_first && !right_first {
+            let shared_predecessor = if converging && separate_contours && !left_first && !right_first {
                 match (partner_before_crossing(left), partner_before_crossing(right)) {
                     (Some(a), Some(b)) => a.tag == b.tag && a.tag != left_line.tag
-                        && a.tag != right_line.tag && a.s == b.s && a.e != b.e,
+                        && a.tag != right_line.tag && a.s == b.s
+                        && (a.e != b.e || sweep(Q::int(a.s), Q::int(left_line.s)) != Ordering::Greater),
                     _ => false,
                 }
             } else {
                 false
             };
-            let right_exchange = (right_first || (!left_first && (!converging || same_peak)))
+            let right_exchange = (right_first || (!left_first && (!converging || shared_predecessor)))
                 && right_starts_earlier && tr.usable
                 && !tl.usable && !hl.usable && hr.usable
                 && edges.get(hr.edge).ok_or_else(bad)?.line == k;
