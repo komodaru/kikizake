@@ -4610,7 +4610,8 @@ fn cut_wide_layer_curves(figs: &[Fig], [l, t, r, b]: [f32; 4], world: &M) -> Opt
             (*x, *y) = apply(world, *x, *y);
         }
         if cut_xy.iter().any(|(x, y)| x.is_nan() || y.is_nan()) {
-            return None;
+            // Opposite infinite products from a finite transform discard the mask.
+            return world.iter().all(|v| v.is_finite()).then(Vec::new);
         }
         let mut edges = cut_xy.into_iter();
         let start = edges.next()?;
