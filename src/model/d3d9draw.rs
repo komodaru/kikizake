@@ -636,6 +636,8 @@ struct Vtx {
     uv: [[f64; 3]; NSET],
     /// an untransformed vertex's clip position (D3D9.DRAW.XYZ); None: pretransformed
     clip: Option<[f32; 4]>,
+    /// the vertex's point size (D3D9.DRAW.POINTSIZE)
+    size: PointSize,
 }
 
 /// a D3DCOLOR's channels (r, g, b, a) as f32 c / 255 (MEASURED: so the pipeline reads them)
@@ -955,10 +957,63 @@ pub fn vertex_words(words: &[u32], nv: usize, size: usize) -> Option<Vec<&[u32]>
     words.chunks(stride).map(|c| c.get(..size)).collect()
 }
 
-/// D3D9.DRAW.POINTS: the pixel a point lights, x and y each to the nearest pixel center, halves
-/// down: ceil(x - 0.5) in f32
+/// D3D9.DRAW.POINTS: the pixel a point of size 1 lights, x and y each to the nearest pixel
+/// center, halves down: ceil(x - 0.5) in f32 (point_covers at size 1)
 pub fn point_pixel(x: f32, y: f32) -> (i64, i64) {
     ((x - 0.5).ceil() as i64, (y - 0.5).ceil() as i64)
+}
+
+/// D3D9.DRAW.POINTS, DRAW.POINTSIZE: whether a point of size `size` at c lights the pixel
+/// center k along one axis: c - size / 2 <= k < c + size / 2 (a square of the size, its left and
+/// top edges in, its right and bottom out: size 1 the nearest center, halves down), in f32
+pub fn point_covers(c: f32, size: f32, k: i16) -> bool {
+    let (half, k) = (size / 2.0, f32::from(k));
+    c - half <= k && k < c + half
+}
+
+/// D3D9.DRAW.POINTSIZE: a point's size, the vertex's PSIZE when it has one, else POINTSIZE,
+/// scaled under POINTSCALEENABLE by the viewport's height over sqrt(A + B d + C d^2) of the
+/// eye distance d, then clamped to POINTSIZE_MIN .. POINTSIZE_MAX (max first, then min)
+pub fn point_size(size: f32, scale: Option<PointScale>, min: f32, max: f32) -> PointSize {
+    let raw = match scale {
+        Some(PointScale { height, a, b, c, d }) => height * size * (1.0 / (a + b * d + c * d * d)).sqrt(),
+        None => size,
+    };
+    PointSize { raw, drawn: raw.min(max).max(min) }
+}
+
+/// a point's size before the clamps (what the point is culled by) and after (what it lights)
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct PointSize {
+    pub raw: f32,
+    pub drawn: f32,
+}
+
+impl PointSize {
+    /// a point of size 1 (a vertex the clipper made, never drawn as a point)
+    pub const ONE: PointSize = PointSize { raw: 1.0, drawn: 1.0 };
+}
+
+/// D3D9.DRAW.POINTCULL: whether a point is culled along one axis of extent n pixels, by its size
+/// before the clamps taken as a half-width: c + raw < 0 or c - raw >= n, the target's edges 0 and
+/// n (MEASURED point-cull-*: size 0 under POINTSIZE_MIN 4 at x -0.4 lights nothing and at 15.5
+/// lights 14 and 15; size 1 at -1.0 lights 0; size -1 at 14.75 lights 15 and at 15.0 nothing), in
+/// f32
+pub fn point_culled(c: f32, raw: f32, n: i16) -> bool {
+    c + raw < 0.0 || c - raw >= f32::from(n)
+}
+
+/// D3DFVF_PSIZE: the vertex carries its point size after its position and normal
+pub const FVF_PSIZE: u32 = 0x20;
+
+/// POINTSCALEENABLE's terms: the viewport's height, POINTSCALE_A, _B, _C and the eye distance
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct PointScale {
+    pub height: f32,
+    pub a: f32,
+    pub b: f32,
+    pub c: f32,
+    pub d: f32,
 }
 
 /// D3D9.SHADE.FLAT, SHADE.GOURAUD: the colors a pixel takes, the first vertex's with flat
@@ -1982,6 +2037,15 @@ impl D3d9 {
     fn rs(&self, i: u32) -> u32 {
         self.state.get(&Key::Rs(i)).copied().unwrap_or(0)
     }
+    /// a float render state, `default` while it was never set
+    fn rs_f(&self, i: u32, default: f32) -> f32 {
+        self.state.get(&Key::Rs(i)).map_or(default, |&b| f32::from_bits(b))
+    }
+    /// D3D9.DRAW.POINTSIZE: the vertex's PSIZE or POINTSIZE (1.0 by default), scaled, clamped to
+    /// POINTSIZE_MIN (1.0) .. POINTSIZE_MAX (64.0)
+    fn point_size(&self, psize: Option<f32>, scale: Option<PointScale>) -> PointSize {
+        point_size(psize.unwrap_or(self.rs_f(154, 1.0)), scale, self.rs_f(155, 1.0), self.rs_f(166, 64.0))
+    }
     fn tss(&self, s: u32, t: u32) -> u32 {
         self.state.get(&Key::Tss(s, t)).copied().unwrap_or(0)
     }
@@ -2005,7 +2069,7 @@ impl D3d9 {
 
     pub(super) fn draw_op(&mut self, op: &Op, out: &mut Vec<String>) -> Res<bool> {
         let t = op.tok.as_slice();
-        let v8_only_9 = matches!(t[0].as_str(), "d9decl" | "d9getdecl" | "d9scissor");
+        let v8_only_9 = matches!(t.first().map(String::as_str), Some("d9decl" | "d9getdecl" | "d9scissor" | "d9vol" | "d9caps" | "d9yuv"));
         if self.v8 && v8_only_9 {
             return Err(Fail::Bad);
         }
@@ -2088,6 +2152,50 @@ impl D3d9 {
                                 self.draw.stencil[k] = st as u8;
                             }
                         }
+                    }
+                }
+            }
+            "d9vol" => {
+                if t.len() != 8 {
+                    return Err(Fail::Bad);
+                }
+                let v: Vec<u32> = (1..8).map(|i| n(op, i).and_then(|x| u32::try_from(x).or(Err(Fail::Bad)))).collect::<Res<_>>()?;
+                let &[w, h, d, levels, usage, f, pool] = v.as_slice() else { return Err(Fail::Bad) };
+                match volume_levels(w, h, d, levels, usage, f, pool) {
+                    Ok(levels) => out.push(format!("vol hr 00000000 levels {levels}")),
+                    Err(hr) => out.push(format!("vol hr {hr:08x}")),
+                }
+            }
+            "d9caps" => {
+                if t.len() != 1 {
+                    return Err(Fail::Bad);
+                }
+                // (MEASURED: caps; D3DCAPS9 of WARP's Direct3D 9 device: MaxVolumeExtent,
+                // MaxTextureWidth and Height 16384, MaxPointSize 8192.0, FVFCaps 8 texture
+                // coordinates and PSIZE, PrimitiveMiscCaps, one adapter in its group)
+                hit(clause::D3D9_CAPS);
+                out.push(format!("caps {MAX_EXTENT:x} {MAX_EXTENT:x} {MAX_EXTENT:x} {:x} 100008 2fcef2 1 0 0", MAX_POINT_SIZE.to_bits()));
+            }
+            "d9yuv" => {
+                if t.len() != 6 && t.len() != 14 {
+                    return Err(Fail::Bad);
+                }
+                let f = u32::try_from(n(op, 1)?).or(Err(Fail::Bad))?;
+                (2..t.len()).filter(|&i| i != 4).try_for_each(|i| n(op, i).map(|_| ()))?;
+                if t.get(4).map(String::as_str) != Some("ramp") {
+                    n(op, 4)?;
+                }
+                if self.draw.rt.is_none() {
+                    out.push("rt none".into());
+                    return Ok(true);
+                }
+                match yuv_surface(f)? {
+                    Err(hr) => out.push(format!("yuv hr {hr:08x}")),
+                    Ok(()) => {
+                        // (MEASURED: yuv-*; WARP's StretchRect converts no video format to
+                        // the target's: the target stays as it was)
+                        hit(clause::D3D9_YUV_STRETCH);
+                        out.push(format!("yuv stretch hr {INVALIDCALL:08x}"));
                     }
                 }
             }
@@ -2617,6 +2725,9 @@ impl D3d9 {
             .ok_or(Fail::Bad)?
             .into_iter()
             .map(|w| -> Res<Vtx> {
+                // (the vertex's PSIZE after its position and normal, D3D9.DRAW.POINTSIZE)
+                let at_psize = pos.checked_add(if fvf & 0x10 != 0 { 3 } else { 0 }).ok_or(Fail::Bad)?;
+                let psize = if fvf & FVF_PSIZE != 0 { Some(f32::from_bits(*w.get(at_psize).ok_or(Fail::Bad)?)) } else { None };
                 let mut i = pos + (fvf >> 4 & 1) as usize * 3 + (fvf >> 5 & 1) as usize;
                 let mut take = |on: bool| {
                     let v = if on { Some(w[i]) } else { None };
@@ -2660,10 +2771,21 @@ impl D3d9 {
                     let [u0, u1, u2] = uv;
                     let uv = [u0?, u1?, u2?];
                     let (x, y, z, rhw, clip) = self.transform(p);
-                    return Ok(Vtx { x, y, z: z as f64, rhw: rhw as f64, diffuse, specular, uv, clip: Some(clip) });
+                    let scale = if self.rs(157) != 0 {
+                        let [ex, ey, ez, _] = self.camera_space(p);
+                        let (.., vh, _, _) = self.viewport();
+                        let height = f32::from(i16::try_from(vh).or(Err(Fail::Bad))?);
+                        Some(PointScale { height, a: self.rs_f(158, 1.0), b: self.rs_f(159, 0.0), c: self.rs_f(160, 0.0), d: (ex * ex + ey * ey + ez * ez).sqrt() })
+                    } else {
+                        None
+                    };
+                    let size = self.point_size(psize, scale);
+                    return Ok(Vtx { x, y, z: f64::from(z), rhw: f64::from(rhw), diffuse, specular, uv, clip: Some(clip), size });
                 }
                 let uv = passed.map(|v| [v[0] as f64, v[1] as f64, 1.0]);
-                Ok(Vtx { x: f32::from_bits(w[0]), y: f32::from_bits(w[1]), z: fl(w[2]), rhw: fl(w[3]), diffuse, specular, uv, clip: None })
+                let size = self.point_size(psize, None);
+                let &[x, y, z, rhw, ..] = w else { return Err(Fail::Bad) };
+                Ok(Vtx { x: f32::from_bits(x), y: f32::from_bits(y), z: fl(z), rhw: fl(rhw), diffuse, specular, uv, clip: None, size })
             })
             .collect::<Res<_>>()?;
         if ty == 1 {
@@ -2769,20 +2891,28 @@ impl D3d9 {
         Ok(())
     }
 
-    /// a point list: each point the one pixel whose area holds it, (x, y) taken to the pixel
-    /// whose center is nearest, halves down (MEASURED points-lines-0, -3)
+    /// a point list: each point the square of its size about (x, y), the pixel centers in it
+    /// (point_covers; size 1 the one pixel whose center is nearest, halves down, MEASURED
+    /// points-lines-0, -3, point-psize-*), in its vertex's attributes
     fn points(&mut self, vs: &[Vtx]) -> Res<()> {
         let Some(rt) = &self.draw.rt else {
             hit(clause::D3D9_CLEAR_BACKBUFFER);
             return Ok(());
         };
-        let (w, h) = (rt.w, rt.h);
+        // (a target's extent fits i16: MaxTextureWidth and Height are 16384, D3D9.CAPS)
+        let (w, h) = (i16::try_from(rt.w).or(Err(Fail::Bad))?, i16::try_from(rt.h).or(Err(Fail::Bad))?);
         hit(clause::D3D9_DRAW_POINTS);
         for v in vs {
+            hit(clause::D3D9_DRAW_POINTSIZE);
+            if point_culled(v.x, v.size.raw, w) || point_culled(v.y, v.size.raw, h) {
+                hit(clause::D3D9_DRAW_POINTCULL);
+                continue;
+            }
             // (a point's attributes are its vertex's: nothing to divide by rhw)
-            let (x, y) = point_pixel(v.x, v.y);
-            if (0..w as i64).contains(&x) && (0..h as i64).contains(&y) {
-                self.pixel(x as i32, y as i32, v.z, v.diffuse, v.specular, v.uv.map(|t| [t[0] / t[2], t[1] / t[2]]))?;
+            for y in (0..h).filter(|&y| point_covers(v.y, v.size.drawn, y)) {
+                for x in (0..w).filter(|&x| point_covers(v.x, v.size.drawn, x)) {
+                    self.pixel(i32::from(x), i32::from(y), v.z, v.diffuse, v.specular, v.uv.map(|t| [t[0] / t[2], t[1] / t[2]]))?;
+                }
             }
         }
         Ok(())
@@ -2829,6 +2959,7 @@ impl D3d9 {
                         specular: std::array::from_fn(|k| at[5 + k] as f64),
                         uv: std::array::from_fn(|i| [at[UV_AT[i]] as f64, at[UV_AT[i] + 1] as f64, at[Q_AT[i]] as f64]),
                         clip: Some(clip),
+                        size: PointSize::ONE,
                     }
                 };
                 let flat = (a.diffuse, a.specular);
@@ -3244,4 +3375,48 @@ pub fn color_write<T: Copy>(mask: u32, new: [T; 4], old: [T; 4]) -> [T; 4] {
         }
     }
     out
+}
+
+/// D3DCAPS9 MaxVolumeExtent, MaxTextureWidth and MaxTextureHeight of WARP's Direct3D 9 device
+pub const MAX_EXTENT: u32 = 0x4000;
+/// D3DCAPS9 MaxPointSize of WARP's Direct3D 9 device
+pub const MAX_POINT_SIZE: f32 = 8192.0;
+
+/// CreateVolumeTexture of a size, levels, usage, format and pool: the level count made, or the
+/// HRESULT (D3D9.VOLUME; "IDirect3DDevice9::CreateVolumeTexture": Levels 0 makes every level down
+/// to 1x1x1; MEASURED vol-*: sizes up to MaxVolumeExtent, pools DEFAULT to SCRATCH, the usages
+/// a volume takes (not RENDERTARGET, DEPTHSTENCIL, AUTOGENMIPMAP, nor DYNAMIC in MANAGED),
+/// the formats CheckDeviceFormat gives for volumes, DXT levels of whole blocks)
+pub fn volume_levels(w: u32, h: u32, d: u32, levels: u32, usage: u32, f: u32, pool: u32) -> Result<u32, u32> {
+    hit(clause::D3D9_VOLUME);
+    let size_ok = [w, h, d].iter().all(|&x| (1..=MAX_EXTENT).contains(&x));
+    let pool_ok = pool <= 3;
+    let usage_ok = usage & !0x200 == 0 && !(usage & 0x200 != 0 && pool == 1);
+    let dxt = format(f).is_some_and(|m| matches!(m.kind, Kind::Dxt(_)));
+    let format_ok = check_hr(f, 0, 4, false).is_ok_and(|hr| hr == 0) && !(dxt && (w % 4 != 0 || h % 4 != 0));
+    if !(size_ok && pool_ok && usage_ok && format_ok) {
+        return Err(INVALIDCALL);
+    }
+    let full = w.max(h).max(d).bit_width();
+    match levels {
+        0 => Ok(full),
+        l if l <= full => Ok(l),
+        _ => Err(INVALIDCALL),
+    }
+}
+
+/// CreateOffscreenPlainSurface (D3DPOOL_DEFAULT) of a video format (D3D9.YUV.SURFACE; MEASURED
+/// yuv-other-*: WARP makes YUY2 and AYUV surfaces, not UYVY, NV12, YV12, I420, G8R8_G8B8 nor
+/// R8G8_B8G8); the suites ask no other format of it
+pub fn yuv_surface(f: u32) -> Res<Result<(), u32>> {
+    hit(clause::D3D9_YUV_SURFACE);
+    const MADE: [u32; 2] = [fourcc(b"YUY2"), fourcc(b"AYUV")];
+    const REFUSED: [u32; 6] = [fourcc(b"UYVY"), fourcc(b"NV12"), fourcc(b"YV12"), fourcc(b"I420"), fourcc(b"GRGB"), fourcc(b"RGBG")];
+    if MADE.contains(&f) {
+        Ok(Ok(()))
+    } else if REFUSED.contains(&f) {
+        Ok(Err(INVALIDCALL))
+    } else {
+        Err(Fail::Bad)
+    }
 }

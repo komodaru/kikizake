@@ -68,6 +68,18 @@ fn unchecked_waits_are_found() {
 }
 
 #[test]
+fn unchecked_dxgi_answers_are_found() {
+    // (each call is a question the case asks: a statement that drops its HRESULT answers nothing)
+    let old = "static void op_km(void) {\n    IDXGIKeyedMutex_AcquireSync(k, 0, 0);\n    IDXGISurface1_ReleaseDC(s, NULL);\n    IDXGISwapChain1_Present(chain, 0, 0);\n    IDXGISwapChain3_Present1(c, 0, 0, &pp);\n    ID3D11DeviceContext_Map(c, r, 0, 4, 0, &m);\n    ID3D11DeviceContext_FinishCommandList(d, 0, &l);\n}\n";
+    let r = c("runner/d3dsync.c", old);
+    assert_eq!(r.len(), 6, "{r:?}");
+    assert!(r[0].starts_with("runner/d3dsync.c:2: dxgi-unchecked: the result of IDXGIKeyedMutex_AcquireSync"));
+    assert!(r[3].contains("IDXGISwapChain3_Present1"));
+    let fine = "    HRESULT hr = IDXGIKeyedMutex_AcquireSync(k, 0, 0);\n    out(\"present hr %08lx\", IDXGISwapChain1_Present(chain, 0, 0));\n    if (FAILED(ID3D11DeviceContext_Map(c, r, 0, 4, 0, &m))) return;\n    ID3D11DeviceContext_Unmap(c, r, 0);\n";
+    assert!(c("runner/d3dsync.c", fine).is_empty());
+}
+
+#[test]
 fn the_repository_passes() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     if let Err(e) = check(&root) {
@@ -109,6 +121,13 @@ fn unconfined_uses_are_found() {
     // (a point's pixel only in point_pixel, a pixel's packing only in pack)
     let r = rust("src/model/d3d9draw.rs", "fn point_pixel(x: f32) -> i64 { (x - 0.5).ceil() as i64 }\nfn points(&self) { let px = (x - 0.5).ceil() as i64; }\n");
     assert!(r.len() == 1 && r[0].contains("in points"), "{r:?}");
+    // (a point's pixels only through point_covers and point_culled: point_pixel's one pixel back
+    // in the drawing is found)
+    let r = rust("src/model/d3d9draw.rs", "fn points(&mut self) { for v in vs { let (x, y) = point_pixel(v.x, v.y); } }\n");
+    assert!(r.len() == 1 && r[0].contains("in points"), "{r:?}");
+    assert!(rust("src/model/d3d9draw.rs", "fn points(&mut self) { for v in vs { let lit = point_covers(v.x, v.size.drawn, x); } }\n").is_empty());
+    let r = rust("src/model/d3d9draw.rs", "pub fn point_covers(c: f32, s: f32, k: i16) -> bool { c - half <= k && k < c + half }\nfn line(&mut self) { let a = (c - half).ceil(); }\n");
+    assert!(r.len() == 1 && r[0].contains("in line"), "{r:?}");
     assert!(!rust("src/model/d3d9draw.rs", "fn encode_x(&self) { ch.iter().filter(|c| c.c != b'x' || x_alpha); }").is_empty());
     // (the perspective weights only in rhw_attrs, rhw_value; the divide by w only in transform_xyz,
     // xyz_vertex)

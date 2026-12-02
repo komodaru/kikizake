@@ -65,6 +65,57 @@ impl<T> Slot<T> {
     pub fn number(self) -> usize {
         self.0
     }
+    /// every slot, first to last
+    pub fn all() -> impl Iterator<Item = Slot<T>> {
+        (0..SLOTS).map(|i| Slot(i, PhantomData))
+    }
+}
+
+/// one value for each slot of the objects of kind T: a resource slot's value is never read
+/// through a view slot
+pub struct PerSlot<T, V>([V; SLOTS], PhantomData<fn() -> T>);
+
+impl<T, V: Clone> Clone for PerSlot<T, V> {
+    fn clone(&self) -> Self {
+        PerSlot(self.0.clone(), PhantomData)
+    }
+}
+impl<T, V: std::fmt::Debug> std::fmt::Debug for PerSlot<T, V> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+impl<T, V: Default> Default for PerSlot<T, V> {
+    fn default() -> Self {
+        PerSlot(std::array::from_fn(|_| V::default()), PhantomData)
+    }
+}
+
+impl<T, V: Copy> PerSlot<T, V> {
+    /// slot `s`'s value
+    pub fn get(&self, s: Slot<T>) -> Res<V> {
+        self.0.get(s.0).copied().ok_or(Fail::Bad)
+    }
+    /// slot `s` takes `v`
+    pub fn set(&mut self, s: Slot<T>, v: V) -> Res<()> {
+        *self.0.get_mut(s.0).ok_or(Fail::Bad)? = v;
+        Ok(())
+    }
+}
+
+/// which object each slot holds, at one moment
+pub struct Table<T>([Option<Id<T>>; SLOTS]);
+
+impl<T> Clone for Table<T> {
+    fn clone(&self) -> Self {
+        *self
+    }
+}
+impl<T> Copy for Table<T> {}
+impl<T> std::fmt::Debug for Table<T> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_list().entries(self.0.iter()).finish()
+    }
 }
 
 /// the slots of one kind and every object put in them during a case (an object a slot let go
@@ -109,6 +160,31 @@ impl<T> Objects<T> {
             *x = Some(id);
         }
         id
+    }
+    /// a new object in no slot (a swap chain's buffer until GetBuffer puts it in one)
+    pub fn put_unslotted(&mut self, v: T) -> Id<T> {
+        let id = Id(self.made.len(), PhantomData);
+        self.made.push(v);
+        id
+    }
+    /// slot `s` takes an object already made (a second interface on one object: an opened shared
+    /// resource, a swap chain's buffer)
+    pub fn alias(&mut self, s: Slot<T>, id: Id<T>) {
+        if let Some(x) = self.slots.get_mut(s.0) {
+            *x = Some(id);
+        }
+    }
+    /// which object each slot holds (a deferred command list keeps the objects its lines named)
+    pub fn table(&self) -> Table<T> {
+        Table(self.slots)
+    }
+    /// the slots as `table` gave them, back
+    pub fn set_table(&mut self, t: Table<T>) {
+        self.slots = t.0;
+    }
+    /// the slots that hold object `id`
+    pub fn slots_of(&self, id: Id<T>) -> Vec<Slot<T>> {
+        self.slots.iter().enumerate().filter(|(_, x)| **x == Some(id)).map(|(i, _)| Slot(i, PhantomData)).collect()
     }
     /// slot `s` lets go of its object
     pub fn empty(&mut self, s: Slot<T>) {

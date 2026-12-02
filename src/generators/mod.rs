@@ -10,6 +10,7 @@ mod d3d11;
 pub mod d3d12;
 pub mod d3ddraw;
 mod d3dres;
+mod d3dsync;
 pub mod d3d7;
 pub use crate::dxbc;
 mod d3d9;
@@ -178,6 +179,8 @@ pub const GENERATORS: &[(&str, fn() -> String)] = &[
     ("d3d7bad45", d3d7::d3d7bad::<45>),
     ("d3d10draw", d3ddraw::d3d10draw),
     ("d3d11draw", d3ddraw::d3d11draw),
+    ("d3d11dxgi", d3dsync::d3d11dxgi),
+    ("d3d9video", d3d9draw::d3d9video),
 ];
 
 pub const SUITES: &[&str] = &{

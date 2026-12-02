@@ -48,6 +48,8 @@ pub struct Draw {
     srv: Option<Id<View>>,
     /// filter, the three address modes, the comparison function
     sampler: Option<[u32; 5]>,
+    /// D3D11_RASTERIZER_DESC1's ForcedSampleCount (0 from CreateRasterizerState)
+    forced: u32,
 }
 
 impl Default for Draw {
@@ -67,6 +69,26 @@ impl Default for Draw {
             depthst: [1, 1, 2],
             srv: None,
             sampler: None,
+            forced: 0,
+        }
+    }
+}
+
+impl Draw {
+    /// RSSetState of a CreateRasterizerState1 state: its ten words and forced sample count
+    pub fn set_raster(&mut self, words: [u32; 10], forced: u32) {
+        self.rast = words;
+        self.forced = forced;
+    }
+    /// the samples target-independent rasterization covers a single-sampled target's pixel with
+    /// (D3DSYNC.TIR): the standard pattern of a forced count above 1
+    fn tir(&self) -> Res<Option<&'static [(i64, i64)]>> {
+        match self.forced {
+            0 | 1 => Ok(None),
+            n => {
+                hit(clause::D3DSYNC_TIR);
+                sample_pattern(n).map(Some).ok_or(Fail::Bad)
+            }
         }
     }
 }
@@ -273,7 +295,10 @@ pub fn op(m: &mut D3dres, dev: Dev, cmd: DrawOp, op: &Op, out: &mut Vec<String>)
             }
             let w: Vec<u32> = (1..11).map(|i| n(t, i)).collect::<Res<_>>()?;
             match normalize(Kind::Raster, &w) {
-                Some(v) => d.rast.copy_from_slice(&v),
+                Some(v) => {
+                    d.rast.copy_from_slice(&v);
+                    d.forced = 0;
+                }
                 None => out.push(format!("rast hr {E_INVALIDARG:08x}")),
             }
         }
@@ -651,6 +676,12 @@ fn draw(m: &mut D3dres, dev: Dev, top: u32, count: u32, stride: u32, inst: u32, 
     // (a depth view of another sample count is never bound, D3DRASTER.MS.DEPTHCOUNT; one whose
     // slot was emptied: guarded above)
     let dsv = d.depth.map(|v| m.views.get(v).cloned()).transpose()?;
+    // ("D3D11_RASTERIZER_DESC1": a forced sample count draws filled triangles to targets of one
+    // sample with no depth view; what WARP does with others the suites do not ask)
+    let filled = matches!(topo, Topo::Tris | Topo::TriStrip | Topo::TrisAdj | Topo::TriStripAdj) && d.rast[0] == 3;
+    if d.tir()?.is_some() && (samples.is_some() || dsv.is_some() || !filled) {
+        return Err(Fail::Bad);
+    }
     // the vertices through the vertex shader
     let fetch = |v: u32, i: u32| -> Res<Vert> {
         // (MEASURED: past the buffer the vertex reads zeros, probe-vb-past)
@@ -1678,7 +1709,11 @@ fn triangle(m: &mut D3dres, dev: Dev, d: &Draw, vp: [f32; 6], ps: &str, tri: &[V
                 let c = (sample_sub(px, 0), sample_sub(py, 0));
                 let at = (index(px), index(py), index(rw));
                 let Some(pattern) = samples else {
-                    if let Some((_, p, cw)) = covering(c) {
+                    let hit_piece = match d.tir()? {
+                        Some(forced) => forced.iter().find_map(|&(ox, oy)| covering((sample_sub(px, ox), sample_sub(py, oy)))),
+                        None => covering(c),
+                    };
+                    if let Some((_, p, cw)) = hit_piece {
                         let z = clamp_range(minz, maxz, p.plane(p.zs, cx, cy));
                         let out = shade(m, ps, tri, Some(p), lead, prim, rules::front_face(d.rast[2] != 0, *cw), (px, py), Some(z), d)?;
                         output(m, dev, d, view, rt_fmt, rt_sub, dsv, at, Some(z), out)?;
@@ -1805,19 +1840,28 @@ fn triangle(m: &mut D3dres, dev: Dev, d: &Draw, vp: [f32; 6], ps: &str, tri: &[V
             let here = |c: (i64, i64)| planes.as_ref().or_else(|| covering(c).and_then(|(_, p)| p.as_ref()));
             let at = (index(px), index(py), index(rw));
             let Some(pattern) = samples else {
-                if !inside((sample_sub(px, 0), sample_sub(py, 0))) {
+                // (MEASURED: tir-*; a forced sample count lights a pixel one of the pattern's
+                // samples covers, shaded at the center as ever)
+                let lit = match d.tir()? {
+                    Some(forced) => forced.iter().any(|&(ox, oy)| inside((sample_sub(px, ox), sample_sub(py, oy)))),
+                    None => inside((sample_sub(px, 0), sample_sub(py, 0))),
+                };
+                if !lit {
                     continue;
                 }
                 hit(clause::D3DRASTER_TOPLEFT);
                 // (a depth that varies over an unclipped triangle: its plane at the pixel
                 // center, as the attributes' (D3DRASTER.INTERP.DEPTH))
                 let c = (sample_sub(px, 0), sample_sub(py, 0));
+                // (the planes of the piece the center is in, else of one a forced sample is in)
+                let tir = d.tir()?;
+                let at_center = here(c).or_else(|| tir.and_then(|f| f.iter().find_map(|&(ox, oy)| here((sample_sub(px, ox), sample_sub(py, oy))))));
                 let z = z.or_else(|| {
-                    let p = planes.as_ref().or(zplanes.as_ref()).or_else(|| here(c))?;
+                    let p = planes.as_ref().or(zplanes.as_ref()).or(at_center)?;
                     hit(clause::D3DRASTER_INTERP_DEPTH);
                     Some(p.depth((minz, maxz), (cx, cy)))
                 });
-                let out = shade(m, ps, tri, here(c), lead, prim, front, (px, py), z, d)?;
+                let out = shade(m, ps, tri, at_center, lead, prim, front, (px, py), z, d)?;
                 output(m, dev, d, view, rt_fmt, rt_sub, dsv, at, z, out)?;
                 continue;
             };

@@ -280,8 +280,25 @@ pub fn check_with(dev: Dev, d: &Desc, init: bool, fx: &Facts) -> Result<Desc, u3
     hit(clause::D3DRES_DESC_MISC);
     // (MEASURED: Direct3D 10 has GENERATE_MIPS, SHARED and TEXTURECUBE only, d3d10res
     // tex2-*-misc-*)
-    let known = if dev.d3d11() { 1 | 2 | 4 | 0x80 | 0x100 | 0x200 | 0x1000 } else { 1 | 2 | 4 };
+    let known = if dev.d3d11() { 1 | 2 | 4 | 0x80 | 0x100 | 0x200 | 0x800 | 0x1000 } else { 1 | 2 | 4 };
     if d.misc & !known != 0 {
+        return bad;
+    }
+    // (MEASURED: sharetex-*; D3D11_RESOURCE_MISC_FLAG: SHARED and SHARED_KEYEDMUTEX exclude each
+    // other, SHARED_NTHANDLE goes with one of them on a single-sampled color texture of default
+    // usage)
+    if d.misc & (2 | 0x100) == 2 | 0x100 {
+        hit(clause::D3DRES_DESC_SHARED);
+        return bad;
+    }
+    if d.misc & 0x800 != 0 && (d.misc & (2 | 0x100) == 0 || d.usage != 0 || d.count > 1 || d.bind & BIND_DSV != 0) {
+        hit(clause::D3DRES_DESC_SHARED);
+        return bad;
+    }
+    // (MEASURED: gditex-*; GDI_COMPATIBLE: a render target of one level and one sample, not
+    // staging)
+    if d.misc & 0x200 != 0 && (d.bind & BIND_RTV == 0 || g.mips != 1 || d.count > 1 || d.usage == 3) {
+        hit(clause::D3DRES_DESC_SHARED);
         return bad;
     }
     // (MEASURED: RESTRICTED_CONTENT only on 2D textures)
@@ -379,6 +396,11 @@ pub fn check_buf(dev: Dev, d: &Desc) -> Result<Desc, u32> {
         return bad;
     }
     if d.usage == 3 && d.misc & !(2 | 0x100 | cube) != 0 {
+        return bad;
+    }
+    // (MEASURED: sharebuf-102: SHARED and SHARED_KEYEDMUTEX exclude each other)
+    if d.misc & (2 | 0x100) == 2 | 0x100 {
+        hit(clause::D3DRES_DESC_SHARED);
         return bad;
     }
     // (raw: bound as a shader resource or UAV, maybe a vertex, index buffer or target, not streamed out or a constant buffer;
