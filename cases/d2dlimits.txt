@@ -35573,6 +35573,132 @@ d2fill 0 0 8 8 255 192 33 255
 d2poplayer
 d2read
 end
+case layer-wide-curve-device-shear-device-overflow-y-strip-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 0 3.5 2 1.25
+d2xform 1 8e37 0 1 0 0
+d2layer -0.5 -0.5 0.5 7 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-wide-curve-device-shear-device-overflow-y-strip-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 0 3.5 2 1.25
+d2xform 1 8e37 0 1 0 0
+d2layer -0.5 -0.5 0.5 7 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-wide-curve-device-shear-device-overflow-x-contained-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 0 3.5 1.25 7.5
+d2xform 1 0 8e37 1 0 0
+d2layer -7 -7 7 7 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-wide-curve-device-shear-device-overflow-x-contained-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 0 3.5 1.25 7.5
+d2xform 1 0 8e37 1 0 0
+d2layer -7 -7 7 7 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-wide-curve-device-shear-device-overflow-rounded-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2rrect 0 -1.25 -4 1.25 11 0.625 5.625
+d2xform 1 8e37 8e37 1 3.125 -1.5
+d2layer -8 0 0 8 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-wide-curve-device-shear-device-overflow-rounded-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2rrect 0 -1.25 -4 1.25 11 0.625 5.625
+d2xform 1 8e37 8e37 1 3.125 -1.5
+d2layer -8 0 0 8 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-wide-curve-device-shear-device-overflow-path-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -7.5 3.5 c -7.5 -4 7.5 -4 7.5 3.5 c 7.5 11 -7.5 11 -7.5 3.5 z
+d2xform 1 8e37 -8e37 1 0 0
+d2layer -7 -7 7 7 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-wide-curve-device-shear-device-overflow-path-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -7.5 3.5 c -7.5 -4 7.5 -4 7.5 3.5 c 7.5 11 -7.5 11 -7.5 3.5 z
+d2xform 1 8e37 -8e37 1 0 0
+d2layer -7 -7 7 7 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-wide-curve-device-shear-device-overflow-reflected-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 0 3.5 7.5 7.5
+d2xform 1 8e37 -8e37 1 0 0
+d2layer -7 -7 7 7 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-wide-curve-device-shear-device-overflow-reflected-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 0 3.5 7.5 7.5
+d2xform 1 8e37 -8e37 1 0 0
+d2layer -7 -7 7 7 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-wide-curve-device-shear-device-opposed-overflow-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 0 0 7.5 7.5
+d2xform 8e37 8e37 -8e37 -8e37 0 0
+d2layer -2 1 7 7 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-wide-curve-device-shear-device-opposed-overflow-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 0 0 7.5 7.5
+d2xform 8e37 8e37 -8e37 -8e37 0 0
+d2layer -2 1 7 7 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
 case bounds-curve-transform-limit-ellipse-x-shear
 d2ell 0 5.375 -4.375 3.35 1.1
 d2bounds 0 1 0 1e38 1 0.125 -0.25
