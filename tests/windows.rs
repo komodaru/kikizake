@@ -796,6 +796,7 @@ fn models_match_windows() {
                         || name.starts_with("layer-wide-curve-device-shear-bounded-")
                         || name.starts_with("layer-wide-curve-device-shear-x-cut-")
                         || name.starts_with("layer-wide-curve-device-shear-y-no-near-vertex-")
+                        || name.starts_with("layer-wide-curve-device-shear-biaxial-overflow-")
                         || name.starts_with("aliased-grid-tie-")
                         || name.starts_with("tess-number-")
                         || name.starts_with("simp-number-")
