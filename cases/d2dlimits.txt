@@ -35888,6 +35888,27 @@ d2fill 0 0 8 8 255 192 33 255
 d2poplayer
 d2read
 end
+case layer-wide-curve-device-nonfinite-local-ellipse-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 1e38 3.5 3e38 1.25
+d2xform 0x7f800000 0 0 1 0 0
+d2layer -2 1 7 7 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-wide-curve-device-nonfinite-local-ellipse-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 1e38 3.5 3e38 1.25
+d2xform 0x7f800000 0 0 1 0 0
+d2layer -2 1 7 7 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
 case layer-unmasked-nonfinite-world-x-backing
 d2target 8 8
 d2clear 19 55 87 201
@@ -35902,6 +35923,139 @@ d2target 8 8
 d2clear 19 55 87 201
 d2xform 0x7f800000 0 0 1 0 0
 d2layer -2 1 7 7 0.625
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-unmasked-nonfinite-world-y-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 0 0x7f800000 1 0 0 0
+d2layer -2 1 7 7 0.625
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-unmasked-nonfinite-world-y-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 0 0x7f800000 1 0 0 0
+d2layer -2 1 7 7 0.625
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-unmasked-nonfinite-world-indeterminate-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 0x7f800000 0 0 1 0 0
+d2layer 0 1 7 7 0.625
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-unmasked-nonfinite-world-indeterminate-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 0x7f800000 0 0 1 0 0
+d2layer 0 1 7 7 0.625
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-unmasked-nonfinite-world-flat-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0x7f800000 1 0 0
+d2layer 4 -3 4 5 0.625
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-unmasked-nonfinite-world-flat-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 1 0 0x7f800000 1 0 0
+d2layer 4 -3 4 5 0.625
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-unmasked-nonfinite-world-y-span-overflow-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 0 2 0x7f800000 0 0 0
+d2layer -1e38 -4 1e38 4 0.625
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-unmasked-nonfinite-world-y-span-overflow-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 0 2 0x7f800000 0 0 0
+d2layer -1e38 -4 1e38 4 0.625
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-unmasked-nonfinite-world-guard-edge-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 0x7f800000 1 1 0 0 0
+d2layer -524287 -7 524287 7 0.625
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-unmasked-nonfinite-world-guard-edge-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 0x7f800000 1 1 0 0 0
+d2layer -524287 -7 524287 7 0.625
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-unmasked-nonfinite-world-guard-outside-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 0x7f800000 1 1 0 0 0
+d2layer -524287.03125 -7 524287 7 0.625
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-unmasked-nonfinite-world-guard-outside-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 0x7f800000 1 1 0 0 0
+d2layer -524287.03125 -7 524287 7 0.625
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-unmasked-nonfinite-world-guard-reflected-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 0x7f800000 -1 1 0 0 0
+d2layer -524287.03125 -7 524287 7 0.625
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-unmasked-nonfinite-world-guard-reflected-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 0x7f800000 -1 1 0 0 0
+d2layer -524287.03125 -7 524287 7 0.625
 d2xform 1 0 0 1 0 0
 d2fill 0 0 8 8 255 192 33 255
 d2poplayer
