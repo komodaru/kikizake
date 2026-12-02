@@ -14,6 +14,7 @@ use super::{Fail, Res};
 use crate::spec::{clause, hit, open};
 
 pub(crate) type I = i128;
+type Crossings = HashMap<Q, Vec<(usize, I, I, usize)>>;
 
 /// a point of the workspace as an exact fraction (x / d, y / d), d > 0, in lowest terms
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
@@ -236,9 +237,9 @@ impl Bands {
 /// the vertices on every line, in no order: its ends, crossings, touching points, overlaps'
 /// ends; and for every crossing off the grid the lines it is inside, each with its fraction
 /// along the line from its earlier end (numerator, denominator)
-pub(crate) fn cuts(lines: &[Line]) -> (Vec<Vec<Q>>, HashMap<Q, Vec<(usize, I, I, usize)>>) {
+pub(crate) fn cuts(lines: &[Line]) -> (Vec<Vec<Q>>, Crossings) {
     let mut on: Vec<Vec<Q>> = lines.iter().map(|l| vec![Q::int(l.s), Q::int(l.e)]).collect();
-    let mut inner: HashMap<Q, Vec<(usize, I, I, usize)>> = HashMap::new();
+    let mut inner = Crossings::new();
     let within = |p: Pt, l: &Line| p.0 >= l.s.0.min(l.e.0) && p.0 <= l.s.0.max(l.e.0) && p.1 >= l.s.1.min(l.e.1) && p.1 <= l.s.1.max(l.e.1);
     for i in 0..lines.len() {
         for j in i + 1..lines.len() {
@@ -531,6 +532,7 @@ pub fn scan(wind: bool, figs: &[Vec<(i128, i128)>]) -> Res<Scan> {
 // The resulting doubles determine whether a near-collinear band emits an ear.
 fn intersection_point(
     pair: &[(usize, I, I, usize)],
+    crossings: &Crossings,
     lines: &[Line],
     edges: &[Edge],
     tails: &[Chain],
@@ -559,9 +561,27 @@ fn intersection_point(
             let right_ends_later = sweep(Q::int(right_line.e), Q::int(left_line.e)) != Ordering::Less;
             // At an exchange of the right boundary, an earlier incoming right
             // piece can also supply the point after both spans have been cut.
-            // This applies when the scans do not move horizontally toward one another.
+            // For converging spans, use the right piece if the preceding
+            // cuts were with distinct edges from the same peak of a third contour.
             let converging = left_line.e.0 > left_line.s.0 && right_line.e.0 < right_line.s.0;
-            let right_exchange = (right_first || (!left_first && !converging))
+            let partner_before_crossing = |edge: &Edge| {
+                let record = crossings.get(&edge.a)?;
+                if record.len() != 2 {
+                    return None;
+                }
+                let entry = record.iter().find(|e| e.0 == edge.line)?;
+                lines.get(entry.3)
+            };
+            let same_peak = if converging && separate_contours && !left_first && !right_first {
+                match (partner_before_crossing(left), partner_before_crossing(right)) {
+                    (Some(a), Some(b)) => a.tag == b.tag && a.tag != left_line.tag
+                        && a.tag != right_line.tag && a.s == b.s && a.e != b.e,
+                    _ => false,
+                }
+            } else {
+                false
+            };
+            let right_exchange = (right_first || (!left_first && (!converging || same_peak)))
                 && right_starts_earlier && tr.usable
                 && !tl.usable && !hl.usable && hr.usable
                 && edges.get(hr.edge).ok_or_else(bad)?.line == k;
@@ -701,7 +721,7 @@ fn scan_in(wind: bool, figs: &[Vec<(i128, i128)>]) -> Res<Scan> {
         let ut: Vec<usize> = (0..tails.len()).filter(|&k| tails[k].usable).collect();
         let uh: Vec<usize> = (0..hs.len()).filter(|&k| hs[k].usable).collect();
         let p = if let Some(crossing) = inner.get(&v) {
-            let point = intersection_point(crossing, &lines, &edges, &tails, &hs, &peaks)?;
+            let point = intersection_point(crossing, &inner, &lines, &edges, &tails, &hs, &peaks)?;
             at.insert(v, point);
             point
         } else {

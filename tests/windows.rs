@@ -836,6 +836,7 @@ fn models_match_windows() {
                         || name.starts_with("tess-recut-merge-")
                         || name.starts_with("tess-recut-pair-")
                         || name.starts_with("tess-recut-right-")
+                        || name.starts_with("tess-recut-exchange-")
                         || matches!(name.as_str(), "outline-coincident-inputs" | "outline-joined-hollow-inputs"
                             | "outline-collapsed-ellipse" | "outline-collapsed-shared-adaptive" | "outline-collapsed-shared-vertical"
                             | "outline-collapsed-shared-midpoint" | "outline-rrect-shared-midpoint")

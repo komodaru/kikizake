@@ -4867,6 +4867,25 @@ end");
         }
     }
     for (name, figures) in [
+        ("shared-peak", concat!("m 2 -3 10 3 9 -7 z m 2 -3 3 -3 -1 5 z ",
+            "m 2 -3 8 -8 5 3 z m 2 -3 -1 5 1 -11 z")),
+        ("vertical-predecessor", concat!("m 2 -3 -2 -9 -1 0 z m 2 -3 10 2 -3 -7 z ",
+            "m 2 -3 6 -10 2 -4 z m 2 -3 -4 -2 8 -5 z")),
+        ("shared-endpoint", concat!("m 2 -3 2 -6 -6 -11 z m 2 -3 6 5 -2 -8 z ",
+            "m 2 -3 0 2 -4 -7 z m 2 -3 -2 -8 7 5 z")),
+        ("separate-starts", concat!("m 5 -2 -2 0 22 5 z m -2 4 -5 -6 4 -6 z m 1 -6 -10 1 17 -1 z ",
+            "m -1 -6 -5 1 5 0 z m 4 0 -11 -8 8 -5 z m 0 -4 -14 3 16 -6 z")),
+        ("same-predecessor-edge", concat!("m 3 -3 12 -10 3 5 z m 1 -4 14 12 0 -2 z ",
+            "m 3 -4 -8 3 16 -3 z m -4 -3 -5 9 7 3 z")),
+    ] {
+        for fill in ["alt", "wind"] {
+            writeln!(s, "case tess-recut-right-peak-{name}-{fill}
+d2path 0 {fill} {figures}
+d2tess 0
+end");
+        }
+    }
+    for (name, figures) in [
         ("unequal-tips", "m 0 0 4 0 -1 3 z m 0 0 1 5 -4 0 z"),
         ("unequal-tips-reflected", "m 0 0 -4 0 1 5 z m 0 0 -1 3 4 0 z"),
         ("unequal-widths", "m 1 0 3 0 -1 2 z m 0 0 1 4 -4 0 z"),
