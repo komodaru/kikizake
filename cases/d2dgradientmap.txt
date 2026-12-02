@@ -9822,6 +9822,48 @@ d2xform -1 0 0 1 24 0
 d2grad -100 -100 100 100 rad 22 clamp 16.500004 2.5 0 0 -0.0000038146973 3.5 5 0 20 75 205 255 0.25 255 100 30 255 0.5 0 240 50 255 0.75 240 10 180 255 1 10 10 10 255 0.75 1 0 0 1 0 0
 d2read
 end
+case radial-diagonal-inverse-turn-right-offset
+d2target 12 12
+d2aa aliased
+d2xform 0 1 -1 0 13 0
+d2grad -100 -100 100 100 rad 22 clamp 7.499997 2.5 0 0 0.000061035156 3.5 5 0 20 75 205 255 0.25 255 100 30 255 0.5 0 240 50 255 0.75 240 10 180 255 1 10 10 10 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-diagonal-inverse-turn-right-signed
+d2target 12 12
+d2aa aliased
+d2xform 0 1 -1 0 13 0
+d2grad -100 -100 100 100 rad 10 clamp 7.5 2.5 0 0 -0.000030517578 3.5 5 0 20 75 205 255 0.25 255 100 30 255 0.5 0 240 50 255 0.75 240 10 180 255 1 10 10 10 255 0.75 1 0 0 1 0 0
+d2read
+end
+case radial-diagonal-inverse-turn-right-narrow
+d2target 12 12
+d2aa aliased
+d2xform 0 1 -1 0 13 0
+d2grad -100 -100 100 100 rad 22 clamp 7.500004 2.5 0 0 0.0000038146973 3.5 5 0 20 75 205 255 0.25 255 100 30 255 0.5 0 240 50 255 0.75 240 10 180 255 1 10 10 10 255 0.75 1 0 0 1 0 0
+d2read
+end
+case radial-diagonal-inverse-turn-left-offset
+d2target 12 12
+d2aa aliased
+d2xform 0 -1 1 0 0 13
+d2grad -100 -100 100 100 rad 22 clamp 7.499997 2.5 0 0 0.000061035156 3.5 5 0 20 75 205 255 0.25 255 100 30 255 0.5 0 240 50 255 0.75 240 10 180 255 1 10 10 10 255 1 1 0 0 1 0 0
+d2read
+end
+case radial-diagonal-inverse-turn-left-signed
+d2target 12 12
+d2aa aliased
+d2xform 0 -1 1 0 0 13
+d2grad -100 -100 100 100 rad 10 clamp 7.5 2.5 0 0 -0.000030517578 3.5 5 0 20 75 205 255 0.25 255 100 30 255 0.5 0 240 50 255 0.75 240 10 180 255 1 10 10 10 255 0.75 1 0 0 1 0 0
+d2read
+end
+case radial-diagonal-inverse-turn-left-narrow
+d2target 12 12
+d2aa aliased
+d2xform 0 -1 1 0 0 13
+d2grad -100 -100 100 100 rad 22 clamp 7.500004 2.5 0 0 0.0000038146973 3.5 5 0 20 75 205 255 0.25 255 100 30 255 0.5 0 240 50 255 0.75 240 10 180 255 1 10 10 10 255 0.75 1 0 0 1 0 0
+d2read
+end
 case linear-projection-range-long-horizontal-62-identity-clamp
 d2target 4 4
 d2clear 17 55 97 201
