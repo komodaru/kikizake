@@ -362,10 +362,10 @@ mod tests {
     use crate::model::d3dim::Trap;
 
     #[test]
-    fn ramp_span_reuse_preserves_zero_fog_steps() {
+    fn ramp_span_reuse_preserves_positions_and_zero_fog_steps() {
         let mut spans = Spans::default();
-        let rows = 96;
-        let points: Vec<_> = (0..rows).map(|y| (4, y)).collect();
+        let (w, rows) = (16, 96);
+        let points: Vec<_> = (0..rows).map(|y| (y % w, y)).collect();
         // This many spans force a partial flush. Each new primitive changes
         // the alignment of a following span relative to the previous batch.
         assert!(HEADER + points.len() * SPAN > SIZE);
@@ -387,31 +387,41 @@ mod tests {
                         }
                     };
                     let mut batch = Batch::begin(&mut spans, sh);
-                    batch.pixels(&points[..1], 16, rows, Kind::Point).unwrap();
+                    let mut expected = points[..1].to_vec();
+                    batch.pixels(&points[..1], w, rows, Kind::Point).unwrap();
                     check_steps(batch.sp);
                     for (walker, width, alpha_step) in [
                         (Walker::NoClip, 3, 2048.0),
                         // At this step the rasterizer leaves the header steps in place.
                         (Walker::Clip, 1, 4_194_304.0),
                     ] {
+                        let dir = if reversed { -1 } else { 1 };
+                        let row = (0..rows).map(|y| {
+                            // Alternate between the two span boundaries. NoClip also
+                            // exercises the signed neighbor columns used by the store.
+                            let left = if walker == Walker::NoClip && y > 0 { -1 } else { 0 };
+                            let right = if walker == Walker::NoClip { w } else { w - 1 };
+                            let first = if y % 2 == 0 { left } else { right - width + 1 };
+                            let x = if reversed { first + width - 1 } else { first };
+                            expected.extend((0..width).map(|j| (x + dir * j, y)));
+                            vec![(x, width, [0.0, 0.0, 0.0, 32000.0])]
+                        }).collect();
                         let raster = Raster {
                             walker,
                             px: Vec::new(),
                             reversed,
-                            traps: vec![Trap {
-                                rows,
-                                row: points.iter().map(|_| vec![(4, width, [0.0, 0.0, 0.0, 32000.0])]).collect(),
-                                ..Trap::default()
-                            }],
+                            traps: vec![Trap { rows, row, ..Trap::default() }],
                             step: [0.0, 0.0, 0.0, alpha_step],
                             whole_bottom: false,
                         };
                         batch.tri(Some(&raster)).unwrap();
                         check_steps(batch.sp);
                     }
-                    batch.pixels(&points, 16, rows, Kind::Tri).unwrap();
+                    batch.pixels(&points, w, rows, Kind::Tri).unwrap();
+                    expected.extend_from_slice(&points);
                     batch.end().unwrap();
-                    assert_eq!(batch.out.len(), 1 + points.len() * 5);
+                    let positions: Vec<_> = batch.out.iter().map(|p| (p.x, p.y)).collect();
+                    assert_eq!(positions, expected, "{sh:?} reversed={reversed}");
                     check_steps(batch.sp);
                 }
             }
