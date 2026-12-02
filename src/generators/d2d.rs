@@ -4837,6 +4837,20 @@ end");
         }
     }
     for (name, figures) in [
+        ("level-wide", "m 0 0 7 7 -7 2 z m 0 0 4 2 -8 7 z"),
+        ("level-steep", "m 2 -3 -3 2 3 5 z m 2 -3 0 -6 -4 5 z"),
+        ("lower-left-start", "m 2 -3 9 2 -3 -5 z m 2 -3 5 0 5 2 z"),
+        ("lower-left-start-translated", "m -6 2 1 7 -11 0 z m -6 2 -3 5 -3 7 z"),
+        ("cut-right-of-left-start", "m 2 -3 9 2 -3 -5 z m 2 -3 6 0 5 2 z"),
+    ] {
+        for fill in ["alt", "wind"] {
+            writeln!(s, "case tess-recut-pair-{name}-{fill}
+d2path 0 {fill} {figures}
+d2tess 0
+end");
+        }
+    }
+    for (name, figures) in [
         ("unequal-tips", "m 0 0 4 0 -1 3 z m 0 0 1 5 -4 0 z"),
         ("unequal-tips-reflected", "m 0 0 -4 0 1 5 z m 0 0 -1 3 4 0 z"),
         ("unequal-widths", "m 1 0 3 0 -1 2 z m 0 0 1 4 -4 0 z"),
