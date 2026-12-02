@@ -215,11 +215,11 @@ pub fn present1_verdict(effect: Effect, presents: u32, (w, h): (u32, u32), dirty
     }
     // (MEASURED: sc11-dirty-5, -7: the DISCARD effects take no dirty rectangles; sc11-dirty-3:
     // a flip chain's first present shows the whole buffer)
-    if !dirty.is_empty() && effect.discards() || partial && effect.flip() && presents == 0 {
+    // (MEASURED sc11-dirty-14: a bitblt SEQUENTIAL chain's first present refuses them too;
+    // sc11-dirty-13: a bitblt chain takes no scroll, sc11-dirty-8..12: a flip chain does)
+    if !dirty.is_empty() && effect.discards() || partial && presents == 0 || scroll.is_some() && !effect.flip() {
         return Ok(Err(INVALID_CALL));
     }
-    // (MEASURED sc11-dirty-14: a bitblt SEQUENTIAL chain's first present takes its dirty
-    // rectangles, the whole buffer presented as any bitblt present's)
     // (MEASURED: sc11-dirty-4: the scrolled rectangle's source, the rectangle less the offset,
     // inside the buffer)
     if let Some((r, [dx, dy])) = scroll {

@@ -995,11 +995,12 @@ impl PointSize {
 }
 
 /// D3D9.DRAW.POINTCULL: whether a point is culled along one axis of extent n pixels, by its size
-/// before the clamps: its square's far edge c + raw / 2 at or before the extent's start -0.5, or
-/// its near edge c - raw / 2 at or past the end n - 0.5 (a negative size's edges crossed), in f32
+/// before the clamps taken as a half-width: c + raw < 0 or c - raw >= n, the target's edges 0 and
+/// n (MEASURED point-cull-*: size 0 under POINTSIZE_MIN 4 at x -0.4 lights nothing and at 15.5
+/// lights 14 and 15; size 1 at -1.0 lights 0; size -1 at 14.75 lights 15 and at 15.0 nothing), in
+/// f32
 pub fn point_culled(c: f32, raw: f32, n: i16) -> bool {
-    let half = raw / 2.0;
-    c + half <= -0.5 || c - half >= f32::from(n) - 0.5
+    c + raw < 0.0 || c - raw >= f32::from(n)
 }
 
 /// D3DFVF_PSIZE: the vertex carries its point size after its position and normal

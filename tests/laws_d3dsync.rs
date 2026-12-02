@@ -687,8 +687,9 @@ fn rects4() -> Vec<Rect> {
 
 /// D3DSYNC.PRESENT1 over each model, first present or later, no dirty rectangle or any one
 /// inside a 4x4 buffer, and no scroll or any scroll of an inside rectangle by -2 .. 2: DISCARD
-/// models take no dirty rectangle, a flip chain's first present no partial one, a scroll none
-/// whose source leaves the buffer; the rest is taken
+/// models take no dirty rectangle, no chain's first present a partial one, the bit-block
+/// transfer model no scroll, the flip model none whose source leaves the buffer; the rest is
+/// taken
 #[test]
 fn present1_parameters_keep_to_the_buffer() {
     let rects = rects4();
@@ -702,7 +703,7 @@ fn present1_parameters_keep_to_the_buffer() {
                     let Ok(v) = present1_verdict(e, presents, (4, 4), dirty, scroll) else { continue };
                     let partial = !dirty.is_empty() || scroll.is_some();
                     let src_out = scroll.is_some_and(|(r, [dx, dy])| !inside(&[r[0] - dx, r[1] - dy, r[2] - dx, r[3] - dy]));
-                    let refused = !dirty.is_empty() && e.discards() || partial && e.flip() && presents == 0 || src_out;
+                    let refused = !dirty.is_empty() && e.discards() || partial && presents == 0 || scroll.is_some() && !e.flip() || src_out;
                     assert_eq!(v, if refused { Err(INVALID_CALL) } else { Ok(()) }, "{e:?} {presents} {dirty:?} {scroll:?}");
                 }
             }
@@ -926,7 +927,7 @@ fn points_light_their_square() {
                 assert_eq!(point_covers(c, s, k), lit, "c {c} size {s} k {k}");
             }
             // (a square of size s covers floor(s) or ceil(s) centers)
-            let n = (-12..=48i16).filter(|&k| point_covers(c, s, k)).count() as f32;
+            let n = (-40..=80i16).filter(|&k| point_covers(c, s, k)).count() as f32;
             assert!(n == s.floor() || n == s.ceil(), "c {c} size {s}: {n}");
         }
         // (size 1: the nearest center alone, halves down)
@@ -951,9 +952,9 @@ fn points_light_their_square() {
 }
 
 /// D3D9.DRAW.POINTCULL over positions -4 .. 20 in eighths, sizes -8 .. 40 in quarters and
-/// extents 1 .. 17: a point is culled exactly when its square's far edge is at or before -0.5 or
-/// its near edge at or past the extent less 0.5; a culled point of a positive size has no pixel
-/// center of the extent in its square
+/// extents 1 .. 17: a point is culled exactly when its size, as a half-width about it, leaves the
+/// target's edges 0 .. n; a culled point of a positive size has no pixel center of the extent in
+/// its square
 #[test]
 fn culled_points_leave_the_target() {
     for n in 1..=17i16 {
@@ -962,7 +963,7 @@ fn culled_points_leave_the_target() {
             for si in -32..=160i32 {
                 let s = si as f32 / 4.0;
                 let culled = point_culled(c, s, n);
-                assert_eq!(culled, c + s / 2.0 <= -0.5 || c - s / 2.0 >= f32::from(n) - 0.5, "c {c} size {s} n {n}");
+                assert_eq!(culled, c + s < 0.0 || c - s >= f32::from(n), "c {c} size {s} n {n}");
                 if culled && s > 0.0 {
                     assert!(!(0..n).any(|k| point_covers(c, s, k)), "c {c} size {s} n {n}");
                 }
