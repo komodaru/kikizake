@@ -1549,15 +1549,21 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
     };
     // A centered near-singular ellipse can cut the same span repeatedly. Emit
     // the original crossing and keep each span's own point for the next cut.
+    let is_near_singular_ellipse = |g: &Geom| g.is_ellipse()
+        && matches!(g, Geom::Xf(_, [a, b, c, d, _, _]) if {
+            let ad = f64::from(*a) * f64::from(*d);
+            let bc = f64::from(*b) * f64::from(*c);
+            let error = (ad - bc).abs();
+            error > 0.0 && error <= 4.0 * f64::from(f32::EPSILON) * ad.abs().max(bc.abs())
+        });
     let original_near_ellipse_crossings = workspace.centered
-        && matches!(op, Op::Union | Op::Intersect)
-        && matches!(gs, [first, second] if first == second && first.is_ellipse()
-            && matches!(first, Geom::Xf(_, [a, b, c, d, _, _]) if {
-                let ad = f64::from(*a) * f64::from(*d);
-                let bc = f64::from(*b) * f64::from(*c);
-                let error = (ad - bc).abs();
-                error > 0.0 && error <= 4.0 * f64::from(f32::EPSILON) * ad.abs().max(bc.abs())
-            }));
+        && match gs {
+            [g] if op == Op::Outline => is_near_singular_ellipse(g),
+            [first, second] if matches!(op, Op::Union | Op::Intersect) => {
+                first == second && is_near_singular_ellipse(first)
+            }
+            _ => false,
+        };
     let original_points = original_crossings
         || (centered_ellipse || centered_path) && !split_ellipse
         || original_near_ellipse_crossings;
