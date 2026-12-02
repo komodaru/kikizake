@@ -21785,6 +21785,80 @@ d2ell 0 0 0 3 5
 d2xf 1 0 8796093022208 -4398046511104 4398046511104 -2199023255552.0 0 0
 d2combine 1 1 intersect 274877906944.0
 end
+case combine-centered-ellipse-near-crossing-wide-one-ulp-union
+d2ell 0 0 0 8 1
+d2xf 1 0 549755813888.0 -274877906944.0 137438953472.0 0xd17fffff 824633720832.0 -137438953472.0
+d2bounds 1
+d2combine 1 1 union 34359738368.0
+end
+case combine-centered-ellipse-near-crossing-wide-one-ulp-intersect
+d2ell 0 0 0 8 1
+d2xf 1 0 549755813888.0 -274877906944.0 137438953472.0 0xd17fffff 824633720832.0 -137438953472.0
+d2bounds 1
+d2combine 1 1 intersect 34359738368.0
+end
+case combine-centered-ellipse-near-crossing-tall-one-ulp-union
+d2ell 0 0 0 1 8
+d2xf 1 0 4398046511104.0 8796093022208.0 1099511627776.0 0x53ffffff 6597069766656.0 -1099511627776.0
+d2bounds 1
+d2combine 1 1 union 68719476736.0
+end
+case combine-centered-ellipse-near-crossing-tall-one-ulp-intersect
+d2ell 0 0 0 1 8
+d2xf 1 0 4398046511104.0 8796093022208.0 1099511627776.0 0x53ffffff 6597069766656.0 -1099511627776.0
+d2bounds 1
+d2combine 1 1 intersect 68719476736.0
+end
+case combine-centered-ellipse-near-crossing-circle-two-ulps-union
+d2ell 0 0 0 4 4
+d2xf 1 0 211106232532992.0 105553116266496.0 -52776558133248.0 0xd5c00002 -316659348799488.0 211106232532992.0
+d2bounds 1
+d2combine 1 1 union 2199023255552.0
+end
+case combine-centered-ellipse-near-crossing-circle-two-ulps-intersect
+d2ell 0 0 0 4 4
+d2xf 1 0 211106232532992.0 105553116266496.0 -52776558133248.0 0xd5c00002 -316659348799488.0 211106232532992.0
+d2bounds 1
+d2combine 1 1 intersect 2199023255552.0
+end
+case combine-centered-ellipse-near-crossing-wide-two-ulps-union
+d2ell 0 0 0 8 1
+d2xf 1 0 549755813888.0 -274877906944.0 137438953472.0 0xd17ffffe -824633720832.0 549755813888.0
+d2bounds 1
+d2combine 1 1 union 8589934592.0
+end
+case combine-centered-ellipse-near-crossing-wide-two-ulps-intersect
+d2ell 0 0 0 8 1
+d2xf 1 0 549755813888.0 -274877906944.0 137438953472.0 0xd17ffffe -824633720832.0 549755813888.0
+d2bounds 1
+d2combine 1 1 intersect 8589934592.0
+end
+case combine-centered-ellipse-near-crossing-reflected-two-ulps-union
+d2ell 0 0 0 8 1
+d2xf 1 0 3298534883328.0 1649267441664.0 -824633720832.0 0xd2bffffe -4947802324992.0 3298534883328.0
+d2bounds 1
+d2combine 1 1 union 274877906944.0
+end
+case combine-centered-ellipse-near-crossing-reflected-two-ulps-intersect
+d2ell 0 0 0 8 1
+d2xf 1 0 3298534883328.0 1649267441664.0 -824633720832.0 0xd2bffffe -4947802324992.0 3298534883328.0
+d2bounds 1
+d2combine 1 1 intersect 274877906944.0
+end
+case combine-centered-ellipse-near-crossing-distinct-slots-union
+d2ell 0 0.0 0.0 8 1
+d2xf 1 0 1843779469312.0 2580227031040.0 -3888174333952.0 0xd49e5c1a -499255632549.6378 0.0
+d2xf 2 0 1843779469312.0 2580227031040.0 -3888174333952.0 0xd49e5c1a -499255632549.6378 0.0
+d2bounds 1
+d2combine 1 2 union 230472440621.30637
+end
+case combine-centered-ellipse-near-crossing-distinct-slots-intersect
+d2ell 0 0.0 0.0 8 1
+d2xf 1 0 1843779469312.0 2580227031040.0 -3888174333952.0 0xd49e5c1a -499255632549.6378 0.0
+d2xf 2 0 1843779469312.0 2580227031040.0 -3888174333952.0 0xd49e5c1a -499255632549.6378 0.0
+d2bounds 1
+d2combine 1 2 intersect 230472440621.30637
+end
 case outline-open-reversed-x-six-terminal-first-x
 d2ell 0 4.5 -4 8.25 3
 d2xf 1 0 0.75 -1.0909090909090909e-07 0 0 2.3125 3.375

@@ -1547,7 +1547,20 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
     } else {
         0
     };
-    let original_points = original_crossings || (centered_ellipse || centered_path) && !split_ellipse;
+    // A centered near-singular ellipse can cut the same span repeatedly. Emit
+    // the original crossing and keep each span's own point for the next cut.
+    let original_near_ellipse_crossings = workspace.centered
+        && matches!(op, Op::Union | Op::Intersect)
+        && matches!(gs, [first, second] if first == second && first.is_ellipse()
+            && matches!(first, Geom::Xf(_, [a, b, c, d, _, _]) if {
+                let ad = f64::from(*a) * f64::from(*d);
+                let bc = f64::from(*b) * f64::from(*c);
+                let error = (ad - bc).abs();
+                error > 0.0 && error <= 4.0 * f64::from(f32::EPSILON) * ad.abs().max(bc.abs())
+            }));
+    let original_points = original_crossings
+        || (centered_ellipse || centered_path) && !split_ellipse
+        || original_near_ellipse_crossings;
     let tol = workspace.scale() * f64::from(tol).max(ext * 3e-12);
     let ws = |p| workspace.snap(p);
     let mut curves: Vec<[[f64; 2]; 4]> = Vec::new();
