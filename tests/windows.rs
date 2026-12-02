@@ -810,6 +810,8 @@ fn models_match_windows() {
                         || name.starts_with("layer-path-inverse-")
                         || name.starts_with("layer-local-curve-attached-x-")
                         || name == "layer-local-curve-attached-rotated-backing"
+                        || name == "layer-local-curve-attached-rotated-composite"
+                        || name.starts_with("layer-rounded-exchanged-x-")
                         || name == "layer-local-curve-attached-path-backing"
                         || name == "layer-local-curve-attached-path-composite"
                         || name.starts_with("aliased-grid-tie-")

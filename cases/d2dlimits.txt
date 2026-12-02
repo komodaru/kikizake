@@ -40129,6 +40129,168 @@ d2poplayer
 d2unclip
 d2read
 end
+case layer-rounded-exchanged-x-below-back
+d2target 8 8
+d2clear 19 55 87 201
+d2rrect 0 -5.5 0.25 5.5 2.5 0x405fffff 0.75
+d2xf 1 0 0 0x7f000000 1.75 0 0 0.875
+d2bounds 1
+d2bounds 1 0 -1 1 0 -1.625 3.5
+d2xform 0 -1 1 0 -1.625 3.5
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-rounded-exchanged-x-below-pop
+d2target 8 8
+d2clear 19 55 87 201
+d2rrect 0 -5.5 0.25 5.5 2.5 0x405fffff 0.75
+d2xf 1 0 0 0x7f000000 1.75 0 0 0.875
+d2bounds 1
+d2bounds 1 0 -1 1 0 -1.625 3.5
+d2xform 0 -1 1 0 -1.625 3.5
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-rounded-exchanged-x-limit-back
+d2target 8 8
+d2clear 19 55 87 201
+d2rrect 0 -5.5 0.25 5.5 2.5 3.5 0.75
+d2xf 1 0 0 0x7f000000 1.75 0 0 0.875
+d2bounds 1
+d2bounds 1 0 -1 1 0 -1.625 3.5
+d2xform 0 -1 1 0 -1.625 3.5
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-rounded-exchanged-x-limit-pop
+d2target 8 8
+d2clear 19 55 87 201
+d2rrect 0 -5.5 0.25 5.5 2.5 3.5 0.75
+d2xf 1 0 0 0x7f000000 1.75 0 0 0.875
+d2bounds 1
+d2bounds 1 0 -1 1 0 -1.625 3.5
+d2xform 0 -1 1 0 -1.625 3.5
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-rounded-exchanged-x-above-back
+d2target 8 8
+d2clear 19 55 87 201
+d2rrect 0 -5.5 0.25 5.5 2.5 0x40600001 0.75
+d2xf 1 0 0 0x7f000000 1.75 0 0 0.875
+d2bounds 1
+d2bounds 1 0 -1 1 0 -1.625 3.5
+d2xform 0 -1 1 0 -1.625 3.5
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-rounded-exchanged-x-above-pop
+d2target 8 8
+d2clear 19 55 87 201
+d2rrect 0 -5.5 0.25 5.5 2.5 0x40600001 0.75
+d2xf 1 0 0 0x7f000000 1.75 0 0 0.875
+d2bounds 1
+d2bounds 1 0 -1 1 0 -1.625 3.5
+d2xform 0 -1 1 0 -1.625 3.5
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-rounded-exchanged-x-above-reflected-back
+d2target 8 8
+d2clear 19 55 87 201
+d2rrect 0 -5.5 0.25 5.5 2.5 0x40600001 0.75
+d2xf 1 0 0 0xff000000 1.75 0 0 0.875
+d2bounds 1
+d2bounds 1 0 -1 -1 0 -1.625 3.5
+d2xform 0 -1 -1 0 -1.625 3.5
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-rounded-exchanged-x-above-reflected-pop
+d2target 8 8
+d2clear 19 55 87 201
+d2rrect 0 -5.5 0.25 5.5 2.5 0x40600001 0.75
+d2xf 1 0 0 0xff000000 1.75 0 0 0.875
+d2bounds 1
+d2bounds 1 0 -1 -1 0 -1.625 3.5
+d2xform 0 -1 -1 0 -1.625 3.5
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-rounded-exchanged-x-small-reflected-back
+d2target 8 8
+d2clear 19 55 87 201
+d2rrect 0 -5.5 0.25 5.5 2.5 2.5 0.75
+d2xf 1 0 0 0xff000000 1.75 0 0 0.875
+d2bounds 1
+d2bounds 1 0 -1 -1 0 -1.625 3.5
+d2xform 0 -1 -1 0 -1.625 3.5
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-rounded-exchanged-x-small-reflected-pop
+d2target 8 8
+d2clear 19 55 87 201
+d2rrect 0 -5.5 0.25 5.5 2.5 2.5 0.75
+d2xf 1 0 0 0xff000000 1.75 0 0 0.875
+d2bounds 1
+d2bounds 1 0 -1 -1 0 -1.625 3.5
+d2xform 0 -1 -1 0 -1.625 3.5
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-rounded-exchanged-x-clamped-reflected-back
+d2target 8 8
+d2clear 19 55 87 201
+d2rrect 0 -5.5 0.25 5.5 2.5 20 0.75
+d2xf 1 0 0 0xff000000 1.75 0 0 0.875
+d2bounds 1
+d2bounds 1 0 -1 -1 0 -1.625 3.5
+d2xform 0 -1 -1 0 -1.625 3.5
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-rounded-exchanged-x-clamped-reflected-pop
+d2target 8 8
+d2clear 19 55 87 201
+d2rrect 0 -5.5 0.25 5.5 2.5 20 0.75
+d2xf 1 0 0 0xff000000 1.75 0 0 0.875
+d2bounds 1
+d2bounds 1 0 -1 -1 0 -1.625 3.5
+d2xform 0 -1 -1 0 -1.625 3.5
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
 case layer-frame-clip-pop-clip
 d2target 8 8
 d2clear 19 55 87 201

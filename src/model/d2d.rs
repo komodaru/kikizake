@@ -3289,6 +3289,23 @@ impl D2d {
                                         } else {
                                             LayerComposition::Unmodeled
                                         }
+                                    } else if let Geom::Xf(inner, attached) = g.as_ref()
+                                        && let Geom::RRect([l, _, r, _, rx, _]) = inner.as_ref()
+                                        && attached[0] == 0.0 && attached[3] == 0.0
+                                        && m[0] == 0.0 && m[3] == 0.0
+                                        && top == f32::NEG_INFINITY && bottom == f32::INFINITY
+                                    {
+                                        let (l, r) = (lo(*l, *r), hi(*l, *r));
+                                        let radius = rx.abs().min((r - l) * 0.5);
+                                        // Test the ends of the straight edges in the attached frame.
+                                        let edge_y = [l + radius, r - radius].map(|x| x * attached[1] + attached[5]);
+                                        if edge_y.into_iter().all(f32::is_finite) {
+                                            LayerComposition::CopyBacking
+                                        } else if edge_y.into_iter().all(f32::is_infinite) {
+                                            LayerComposition::Mask(vec![0; tg.px.len()])
+                                        } else {
+                                            LayerComposition::Unmodeled
+                                        }
                                     } else {
                                         LayerComposition::Unmodeled
                                     };
