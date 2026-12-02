@@ -4125,6 +4125,80 @@ end");
     }
     // Adjacent radii can change the flattened neighbor enough to overflow,
     // then return to a finite cut at a larger radius.
+    writeln!(s, "case layer-wide-cubic-guard-retry-scaled-finite-control
+d2target 5 5
+d2clear 19 55 87 201
+d2path 0 alt m 0x7c508a50 -25.73775863647461 c 0xfb5c296e 34.73951721191406 0xfcc14335 -4.557525634765625 0xfd3772b3 -5.2857513427734375 0x7d07e3f2 11.95089340209961 z
+d2layer 0xff800000 0xff800000 0x7f800000 0x7f800000 0.25 0
+d2fill 0 0 5 5 255 192 33 255
+d2poplayer
+d2read
+end");
+    writeln!(s, "case layer-wide-cubic-guard-retry-line-overflow
+d2target 5 5
+d2clear 19 55 87 201
+d2path 0 alt m 0x7cd08a50 -25.73775863647461 c 0xfbdc296e 34.73951721191406 0xfd414335 -4.557525634765625 0xfdb772b3 -5.2857513427734375 0x7d87e3f2 11.95089340209961 z
+d2layer 0xff800000 0xff800000 0x7f800000 0x7f800000 0.25 0
+d2fill 0 0 5 5 255 192 33 255
+d2poplayer
+d2read
+end");
+    writeln!(s, "case layer-wide-cubic-guard-retry-wide-line-overflow
+d2target 5 5
+d2clear 19 55 87 201
+d2path 0 alt m 0x7d508a50 -25.73775863647461 c 0xfc5c296e 34.73951721191406 0xfdc14335 -4.557525634765625 0xfe3772b3 -5.2857513427734375 0x7e07e3f2 11.95089340209961 z
+d2layer 0xff800000 0xff800000 0x7f800000 0x7f800000 0.25 0
+d2fill 0 0 5 5 255 192 33 255
+d2poplayer
+d2read
+end");
+    writeln!(s, "case layer-wide-cubic-guard-retry-backing-top
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m 0x7da00000 8.5 0xfda00000 6.25 c 0xfda00000 4.0 0x7da00000 8.5 0x7da00000 7.375 z
+d2layer 0xff800000 0xff800000 0x7f800000 0x7f800000 0.625 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end");
+    writeln!(s, "case layer-wide-cubic-guard-retry-nan-line-copy
+d2target 8 7
+d2clear 19 55 87 201
+d2path 0 alt m 0xfccba8de 0x42a6f169 c 0xfc77c9c8 0xbf69bc8d 0xfd64a0a5 0xc1a8a61b 0xfd839428 0xc207d883 c 0x7c65f1b5 0x423597d7 0x7ba7cf2d 0xc1481b2b 0x7cb37ab9 0xc29e95fe 0xfd77b738 0x42bc8404 z
+d2layer 0xff800000 0xff800000 0x7f800000 0x7f800000 1.0 0
+d2fill 0 0 8 7 255 192 33 255
+d2poplayer
+d2read
+end");
+    writeln!(s, "case layer-wide-cubic-guard-retry-nonfinite-flattened-curve
+d2target 8 9
+d2clear 19 55 87 201
+d2path 0 alt m 0x7df2797d -64.56581115722656 c 0x7d4c1e99 39.21678924560547 0xfd479f30 43.076805114746094 0xfbb4d01b 34.637481689453125 c 0x7d24a141 -45.45276641845703 0xfd866a4f 59.423614501953125 0xfc9dbca8 -27.572586059570312 0x7dee89ae 30.456573486328125 z
+d2layer 0xff800000 0xff800000 0x7f800000 0x7f800000 1.0 0
+d2fill 0 0 8 9 255 192 33 255
+d2poplayer
+d2read
+end");
+    writeln!(s, "case layer-wide-cubic-guard-retry-winding
+d2target 9 10
+d2clear 19 55 87 201
+d2path 0 wind m 0x7cc37835 0x41d6bca7 0xfcd56888 0xc254cad4 c 0x7c280b78 0xc15f040d 0x7d183d16 0x4262349a 0x7d1a4ead 0xc1abc527 0xfaf8f480 0x409e01e4 z
+d2layer 0xff800000 0xff800000 0x7f800000 0x7f800000 0.75 0
+d2fill 0 0 9 10 255 192 33 255
+d2poplayer
+d2read
+end");
+    writeln!(s, "case layer-wide-cubic-guard-retry-world-reflected
+d2target 9 9
+d2clear 19 55 87 201
+d2path 0 alt m 0x7d415f4b 0x41109f8e c 0x7d4c8b62 0xc18fe65b 0x7d64989f 0x40d2f872 0x7d6054f0 0x41ce3f5d c 0xfbc097c9 0xc1a8ba4b 0xfd8bcc44 0xc12dbeff 0xfd201ae5 0x4208132b 0x7d6d6c43 0xc1222017 z
+d2xform 1.5 0 0 -1.0 -1.73659 1.39053
+d2layer 0xff800000 0xff800000 0x7f800000 0x7f800000 0.75 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 9 9 255 192 33 255
+d2poplayer
+d2read
+end");
     for (name, radius) in [("finite", "0x7a99e8f4"), ("overflow", "0x7a99e8f5"), ("finite-again", "0x7a99e8f7")] {
         writeln!(s, "case layer-wide-curve-crossing-{name}
 d2target 8 8

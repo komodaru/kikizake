@@ -3257,7 +3257,12 @@ impl D2d {
                                 if curve_points(&figures).all(|(x, y)| x.is_finite() && y.is_finite()) {
                                     hit(clause::D2D_LAYER_CURVE);
                                     let inside = clip_flattened_figures_to_guard(&figures, Frame::Antialiased)
-                                        .map(|ps| samples16(tg, &ps, wind));
+                                        .map(|ps| samples16(tg, &ps, wind))
+                                        .or_else(|| if matches!(g.as_ref(), Geom::BezierPath { .. }) {
+                                            wide_cubic_layer_coverage(tg, &figures, wind, bounds)
+                                        } else {
+                                            None
+                                        });
                                     // A failed cut leaves the backing surface to be copied.
                                     return layer_push(tg, inside, o, surface);
                                 }
@@ -4786,6 +4791,10 @@ enum GuardAxis {
     YWithProductRetry,
 }
 
+fn guard_crossing((a, u): P, (b, v): P, bound: f32) -> f32 {
+    (u * (bound - b) - v * (bound - a)) / (a - b)
+}
+
 /// Both cuts on an edge use its endpoints at the start of the strip.
 fn clip_guard_axis(points: &[P], last: f32, axis: GuardAxis) -> Option<Vec<P>> {
     clip_axis_range(points, -last, last, axis, true)
@@ -4804,7 +4813,7 @@ fn clip_axis_range(points: &[P], low: f32, high: f32, axis: GuardAxis, finite_on
                 if finite_only && !delta.is_finite() {
                     return None;
                 }
-                let mut other = (u * (bound - b) - v * (bound - a)) / delta;
+                let mut other = guard_crossing((a, u), (b, v), bound);
                 if !other.is_finite() && matches!(axis, GuardAxis::YWithProductRetry) {
                     other = u * ((bound - b) / delta) - v * ((bound - a) / delta);
                 }
@@ -5431,6 +5440,49 @@ fn clip_flattened_figures_to_guard(figs: &[Fig], frame: Frame) -> Option<Vec<Vec
         let points: Vec<_> = fig_points(f).collect();
         guard_polygon(&points, frame)
     }).collect()
+}
+
+/// Retry a failed horizontal mask cut with the curve fill rasterizer.
+fn wide_cubic_layer_coverage(tg: &Target, figs: &[Fig], wind: bool, bounds: [f32; 4]) -> Option<Vec<u64>> {
+    let guard = RECTANGLE_DIAGONAL_GUARD - 1.0;
+    if bounds[0] > -FIXED_SCAN_LIMIT || bounds[2] < FIXED_SCAN_LIMIT
+        || curve_points(figs).any(|(_, y)| y.abs() > guard)
+    {
+        return None;
+    }
+    for fig in figs {
+        let mut start = fig.start;
+        for segment in fig.segs.iter().copied().chain([Seg::L(fig.start)]) {
+            match segment {
+                Seg::L(end) => {
+                    if [-guard, guard].into_iter().any(|x| {
+                        start.0.min(end.0) < x && x < start.0.max(end.0)
+                            && guard_crossing(start, end, x).is_nan()
+                    }) {
+                        // An indeterminate intersection on an authored line
+                        // leaves the backing copy in place.
+                        return None;
+                    }
+                    start = end;
+                }
+                Seg::C(_, _, end) => start = end,
+            }
+        }
+    }
+    let polys = fixed_curves(tg, figs, Frame::Antialiased, CurveClip::GeometryFill).ok()?;
+    let mut coverage = samples16(tg, &polys, wind);
+    let [left, top, right, bottom] = pixel_bounds(bounds.map(f64::from));
+    let mut covered = false;
+    let mut uncovered = false;
+    for (i, sample) in coverage.iter_mut().enumerate() {
+        if (left..right).contains(&(i % tg.w)) && (top..bottom).contains(&(i / tg.w)) {
+            covered |= *sample != 0;
+            uncovered |= *sample != u64::MAX;
+        } else {
+            *sample = 0;
+        }
+    }
+    (covered && uncovered).then_some(coverage)
 }
 
 /// Clip a closed polygon to the device guard before snapping its vertices.
