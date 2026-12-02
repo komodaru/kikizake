@@ -557,10 +557,13 @@ fn intersection_point(
             let left_exchange = separate_contours && left_first && !right_first && tl.usable && tl.left
                 && !tr.usable && hl.usable && hl.left && !hr.usable
                 && edges.get(hl.edge).ok_or_else(bad)?.line == o;
-            // A band merge uses the earlier right span when both incoming
-            // boundaries are still on their first pieces from contour peaks.
-            // For a single contour the earlier right span must also end last.
-            let merge = left_first && right_first && right_starts_earlier
+            // A band merge uses the earlier right span on its first piece
+            // from a contour peak. The left span may already be cut if the
+            // peaks belong to separate contours and start on the same row.
+            // Within one contour the right span must also end last.
+            let level_peaks = left_line.s.1 == right_line.s.1;
+            let merge = (left_first || (separate_contours && level_peaks))
+                && right_first && right_starts_earlier
                 && tl.usable && !tl.left && tr.usable && tr.left && !hl.usable && !hr.usable
                 && peaks.get(k) == Some(&true) && peaks.get(o) == Some(&true)
                 && (separate_contours || sweep(Q::int(right_line.e), Q::int(left_line.e)) != Ordering::Less);

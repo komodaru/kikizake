@@ -4825,6 +4825,18 @@ d2tess 0
 end");
     }
     for (name, figures) in [
+        ("three-contours", "m 0 0 8 2 -8 4 z m 0 0 0 -8 -8 8 z m 0 0 -2 -8 8 4 z"),
+        ("reversed-translated", "m -3 4 -11 8 5 6 z m -3 4 -11 12 -3 -4 z m -3 4 5 8 -5 -4 z"),
+        ("four-contours", "m 2 -3 -5 -5 0 -3 z m 2 -3 10 -11 10 0 z m 2 -3 10 2 7 5 z m 2 -3 6 -11 2 0 z"),
+    ] {
+        for fill in ["alt", "wind"] {
+            writeln!(s, "case tess-recut-merge-{name}-{fill}
+d2path 0 {fill} {figures}
+d2tess 0
+end");
+        }
+    }
+    for (name, figures) in [
         ("unequal-tips", "m 0 0 4 0 -1 3 z m 0 0 1 5 -4 0 z"),
         ("unequal-tips-reflected", "m 0 0 -4 0 1 5 z m 0 0 -1 3 4 0 z"),
         ("unequal-widths", "m 1 0 3 0 -1 2 z m 0 0 1 4 -4 0 z"),
