@@ -1562,10 +1562,11 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                 // suffices under the same agreement rule.
                 // Subsequent cuts still start from this edge's rounded result.
                 let exact = x.f64();
-                // The straight edge supplies its fixed coordinate to the sink.
-                if bezier_paths && !workspace.centered
-                    && parts.get(i).is_some_and(Option::is_some) && parts.get(j).is_some_and(Option::is_none)
-                {
+                let first_straight = parts.get(i).is_some_and(Option::is_none);
+                let other_straight = parts.get(j).is_some_and(Option::is_none);
+                // An axis-aligned straight edge supplies its fixed coordinate
+                // to the sink. Resuming the sweep still uses the interpolation.
+                if !workspace.centered && other_straight && (first_straight || bezier_paths) {
                     if other.s.0 == other.e.0 {
                         point.0 = exact.0;
                     }
@@ -1577,8 +1578,7 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                 let other_cut = c != Q::int(other.s).f64();
                 let recut_hollow_axis = (first.dir == 0 || other.dir == 0)
                     && (first_cut || other_cut) && (exact.0 == 0.0 || exact.1 == 0.0);
-                if !workspace.centered && parts.get(i).is_some_and(Option::is_none)
-                    && parts.get(j).is_some_and(Option::is_none)
+                if !workspace.centered && first_straight && other_straight
                     && ((first_cut && other_cut) || recut_hollow_axis)
                 {
                     let expected = output_bits(exact);

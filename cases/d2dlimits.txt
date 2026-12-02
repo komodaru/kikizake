@@ -39073,6 +39073,42 @@ d2path 0 wind m 0 0 -1 4 4 0 z m 0 0 1 -4 -4 0 z
 d2path 1 wind m 0 0 1 4 -4 0 z m 0 0 -1 -4 4 0 z
 d2combine 0 1 xor
 end
+case shared-vertex-axis-crossing-vertical-alt
+d2path 0 alt m 0 0 8 0 -2 8 z m 0 0 0 8 -8 -2 z m 0 0 -8 0 2 -8 z m 0 0 0 -8 8 2 z
+d2outline 0
+d2combine 0 0 union
+d2tess 0
+end
+case shared-vertex-axis-crossing-vertical-wind
+d2path 0 wind m 0 0 8 0 -2 8 z m 0 0 0 8 -8 -2 z m 0 0 -8 0 2 -8 z m 0 0 0 -8 8 2 z
+d2outline 0
+d2combine 0 0 union
+d2tess 0
+end
+case shared-vertex-axis-crossing-horizontal-alt
+d2path 0 alt m 0 0 0 8 8 -2 z m 0 0 8 0 -2 -8 z m 0 0 0 -8 -8 2 z m 0 0 -8 0 2 8 z
+d2outline 0
+d2combine 0 0 union
+d2tess 0
+end
+case shared-vertex-axis-crossing-horizontal-wind
+d2path 0 wind m 0 0 0 8 8 -2 z m 0 0 8 0 -2 -8 z m 0 0 0 -8 -8 2 z m 0 0 -8 0 2 8 z
+d2outline 0
+d2combine 0 0 union
+d2tess 0
+end
+case shared-vertex-axis-crossing-translated-alt
+d2path 0 alt m 1 -2 9 -2 -1 6 z m 1 -2 1 6 -7 -4 z m 1 -2 -7 -2 3 -10 z m 1 -2 1 -10 9 0 z
+d2outline 0
+d2combine 0 0 union
+d2tess 0
+end
+case shared-vertex-axis-crossing-translated-wind
+d2path 0 wind m 1 -2 9 -2 -1 6 z m 1 -2 1 6 -7 -4 z m 1 -2 -7 -2 3 -10 z m 1 -2 1 -10 9 0 z
+d2outline 0
+d2combine 0 0 union
+d2tess 0
+end
 case tess-boundary-exchange-overlap
 d2path 0 wind m 0 0 4 0 -1 4 z m 0 0 1 4 -4 0 z
 d2tess 0

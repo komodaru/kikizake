@@ -4776,6 +4776,20 @@ d2combine 0 1 {op}
 end");
     }
     for (name, figures) in [
+        ("vertical", "m 0 0 8 0 -2 8 z m 0 0 0 8 -8 -2 z m 0 0 -8 0 2 -8 z m 0 0 0 -8 8 2 z"),
+        ("horizontal", "m 0 0 0 8 8 -2 z m 0 0 8 0 -2 -8 z m 0 0 0 -8 -8 2 z m 0 0 -8 0 2 8 z"),
+        ("translated", "m 1 -2 9 -2 -1 6 z m 1 -2 1 6 -7 -4 z m 1 -2 -7 -2 3 -10 z m 1 -2 1 -10 9 0 z"),
+    ] {
+        for fill in ["alt", "wind"] {
+            writeln!(s, "case shared-vertex-axis-crossing-{name}-{fill}
+d2path 0 {fill} {figures}
+d2outline 0
+d2combine 0 0 union
+d2tess 0
+end");
+        }
+    }
+    for (name, figures) in [
         ("overlap", "m 0 0 4 0 -1 4 z m 0 0 1 4 -4 0 z"),
         ("translated", "m 0 1024 4 1024 -1 1028 z m 0 1024 1 1028 -4 1024 z"),
         ("distinct-starts", "m 1 0 4 0 -1 3 z m -1 0 1 3 -4 0 z"),
