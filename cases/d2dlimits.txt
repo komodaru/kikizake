@@ -35783,6 +35783,130 @@ d2fill 0 0 8 8 255 192 33 255
 d2poplayer
 d2read
 end
+case layer-wide-curve-device-nonfinite-world-x-cut-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 0 3.5 1 1.25
+d2xform 0x7f800000 0 0 1 0 0
+d2layer -0.5 1 0.5 7 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-wide-curve-device-nonfinite-world-x-cut-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 0 3.5 1 1.25
+d2xform 0x7f800000 0 0 1 0 0
+d2layer -0.5 1 0.5 7 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-wide-curve-device-nonfinite-world-reflected-x-cut-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 0 3.5 1 1.25
+d2xform 0xff800000 0 0 1 0 0
+d2layer -7 3.125 7 4.125 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-wide-curve-device-nonfinite-world-reflected-x-cut-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 0 3.5 1 1.25
+d2xform 0xff800000 0 0 1 0 0
+d2layer -7 3.125 7 4.125 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-wide-curve-device-nonfinite-world-swapped-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 0 3.5 2 1.25
+d2xform 0 0x7f800000 1 0 0 0
+d2layer -7 3.125 7 4.125 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-wide-curve-device-nonfinite-world-swapped-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 0 3.5 2 1.25
+d2xform 0 0x7f800000 1 0 0 0
+d2layer -7 3.125 7 4.125 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-wide-curve-device-nonfinite-world-shear-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 0 3.5 1 1.25
+d2xform 1 0x7f800000 0 1 0 0
+d2layer -7 3.125 7 4.125 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-wide-curve-device-nonfinite-world-shear-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 0 3.5 1 1.25
+d2xform 1 0x7f800000 0 1 0 0
+d2layer -7 3.125 7 4.125 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-wide-curve-device-nonfinite-world-offset-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 0 3.5 1 1.25
+d2xform 1 0 0 1 0x7fc00000 0
+d2layer -0.5 1 0.5 7 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-wide-curve-device-nonfinite-world-offset-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 0 3.5 1 1.25
+d2xform 1 0 0 1 0x7fc00000 0
+d2layer -0.5 1 0.5 7 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-unmasked-nonfinite-world-x-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 0x7f800000 0 0 1 0 0
+d2layer -2 1 7 7 0.625
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-unmasked-nonfinite-world-x-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 0x7f800000 0 0 1 0 0
+d2layer -2 1 7 7 0.625
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
 case bounds-curve-transform-limit-ellipse-x-shear
 d2ell 0 5.375 -4.375 3.35 1.1
 d2bounds 0 1 0 1e38 1 0.125 -0.25

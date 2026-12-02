@@ -4062,6 +4062,11 @@ end");
         ("shear-device-opposed-overflow-path", "d2path 0 alt m 4 -0.75 c 4 -5 7.5 -5 7.5 -0.75 c 7.5 3.75 4 3.75 4 -0.75 z", "1.2e38 1.25e38 -1.5e38 -1e38 -0.625 7.25", "2.75 -4 16.75 5.125"),
         ("shear-device-opposed-overflow-compound", "d2path 0 wind m 0 0 c 0 1e-38 1e-38 1e-38 1e-38 0 0 0 z m 4 4 c 4 2 8 2 8 4 c 8 8 4 8 4 4 z", "1.2e38 1.25e38 -1.5e38 -1e38 4 4", "-9 -9 9 9"),
         ("nonfinite-world-x", "d2ell 0 0 3.5 2 1.25", "0x7f800000 0 0 1 0 0", "-2 1 7 7"),
+        ("nonfinite-world-x-cut", "d2ell 0 0 3.5 1 1.25", "0x7f800000 0 0 1 0 0", "-0.5 1 0.5 7"),
+        ("nonfinite-world-reflected-x-cut", "d2ell 0 0 3.5 1 1.25", "0xff800000 0 0 1 0 0", "-7 3.125 7 4.125"),
+        ("nonfinite-world-swapped", "d2ell 0 0 3.5 2 1.25", "0 0x7f800000 1 0 0 0", "-7 3.125 7 4.125"),
+        ("nonfinite-world-shear", "d2ell 0 0 3.5 1 1.25", "1 0x7f800000 0 1 0 0", "-7 3.125 7 4.125"),
+        ("nonfinite-world-offset", "d2ell 0 0 3.5 1 1.25", "1 0 0 1 0x7fc00000 0", "-0.5 1 0.5 7"),
     ] {
         for (stage, pop) in [("backing", ""), ("composite", "d2poplayer\n")] {
             writeln!(s, "case layer-wide-curve-device-{name}-{stage}
@@ -4075,6 +4080,17 @@ d2fill 0 0 8 8 255 192 33 255
 {pop}d2read
 end");
         }
+    }
+    for (stage, pop) in [("backing", ""), ("composite", "d2poplayer\n")] {
+        writeln!(s, "case layer-unmasked-nonfinite-world-x-{stage}
+d2target 8 8
+d2clear 19 55 87 201
+d2xform 0x7f800000 0 0 1 0 0
+d2layer -2 1 7 7 0.625
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+{pop}d2read
+end");
     }
     for (name, figure, matrix) in [
         ("ellipse-x-shear", "d2ell 0 5.375 -4.375 3.35 1.1", "1 0 1e38 1 0.125 -0.25"),

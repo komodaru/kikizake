@@ -3210,15 +3210,22 @@ impl D2d {
                             let axis = m[1] == 0.0 && m[2] == 0.0;
                             hit(clause::D2D_LAYER_CURVE);
                             let wide_local = local.into_iter().any(|v| v.abs() >= FIXED_SCAN_LIMIT);
+                            let finite_world = m.into_iter().all(f32::is_finite);
+                            let nonfinite_world = !unbounded && !finite_world;
                             // A finite transform can exceed the curve rasterizer's
                             // range even when the mask fits in layer coordinates.
                             let device_overflow = !wide_local
                                 && mb.into_iter().any(|v| !v.is_finite() || v.abs() > f32::MAX / 64.0)
-                                && m.into_iter().all(f32::is_finite) && !g.rejects_nonfinite_fill();
-                            if local.into_iter().all(f32::is_finite) && (wide_local || device_overflow) {
+                                && finite_world && !g.rejects_nonfinite_fill();
+                            if nonfinite_world || (local.into_iter().all(f32::is_finite) && (wide_local || device_overflow)) {
                                 let [l, t, r, b] = [lo(r[0], r[2]), lo(r[1], r[3]), hi(r[0], r[2]), hi(r[1], r[3])];
                                 let frame = Frame::Antialiased;
                                 let contains_mask = l <= left && t <= top && right <= r && bottom <= b;
+                                let overlaps_mask = right >= l && bottom >= t && left <= r && top <= b;
+                                // An explicitly nonfinite transform retains backing only through a local cut.
+                                if nonfinite_world && (contains_mask || !overlaps_mask) {
+                                    return layer_push(tg, Some(vec![0; tg.px.len()]), o, [0.0; 4]);
+                                }
                                 if contains_mask {
                                     let (wind, _, figures) = shape(&Geom::Xf(Box::new(g.clone().into_owned()), m));
                                     if curve_points(&figures).all(|(x, y)| x.is_finite() && y.is_finite()) {
@@ -3227,11 +3234,9 @@ impl D2d {
                                         return layer_push(tg, inside, o, mb.map(f64::from));
                                     }
                                 }
-                                if (device_overflow || !contains_mask)
-                                    && right >= l && bottom >= t && left <= r && top <= b
-                                {
+                                if (device_overflow || !contains_mask) && overlaps_mask {
                                     let (wind, _, figures) = shape(&g);
-                                    if let Some(device) = cut_wide_layer_curves(&figures, [l, t, r, b], &m) {
+                                    if let Some(device) = cut_wide_layer_curves(&figures, [l, t, r, b], &m, nonfinite_world) {
                                         hit(clause::D2D_LAYER_CUT);
                                         let surface = figure_bounds(&device, |p| p).map(f64::from);
                                         let mut points = curve_points(&device);
@@ -4566,7 +4571,14 @@ fn clip_axis_range(points: &[P], low: f32, high: f32, axis: GuardAxis, finite_on
 }
 
 /// Cut the flattened mask in layer coordinates before the target transform.
-fn cut_wide_layer_curves(figs: &[Fig], [l, t, r, b]: [f32; 4], world: &M) -> Option<Vec<Fig>> {
+fn cut_wide_layer_curves(
+    figs: &[Fig], [l, t, r, b]: [f32; 4], world: &M, nonfinite_world: bool,
+) -> Option<Vec<Fig>> {
+    let finite_world = world.iter().all(|v| v.is_finite());
+    // With an infinite X scale, zero local X produces a NaN X. Those vertices
+    // still contribute their finite Y to the backing bounds.
+    let ignore_nan_x = nonfinite_world && world[0].is_infinite() && world[1] == 0.0 && world[2] == 0.0
+        && world[3..].iter().all(|v| v.is_finite());
     let mut device = Vec::new();
     for (fig, flat) in figs.iter().zip(flat_figs(figs, 0.25)) {
         let mut start = fig.start;
@@ -4609,19 +4621,16 @@ fn cut_wide_layer_curves(figs: &[Fig], [l, t, r, b]: [f32; 4], world: &M) -> Opt
         for (x, y) in &mut cut_xy {
             (*x, *y) = apply(world, *x, *y);
         }
-        if cut_xy.iter().any(|(x, y)| x.is_nan() || y.is_nan()) {
-            // Opposite infinite products from a finite transform discard the mask.
-            return world.iter().all(|v| v.is_finite()).then(Vec::new);
+        if cut_xy.iter().any(|(x, y)| (!ignore_nan_x && x.is_nan()) || y.is_nan()) {
+            return (finite_world || nonfinite_world).then(Vec::new);
         }
         let mut edges = cut_xy.into_iter();
         let start = edges.next()?;
         device.push(Fig { start, segs: edges.map(Seg::L).collect(), closed: true });
     }
-    let x_overflow = curve_points(&device).any(|(x, _)| x.is_infinite());
-    let y_overflow = curve_points(&device).any(|(_, y)| y.is_infinite());
-    // With a finite transform the infinite vertices still bound the backing
-    // surface, including when both device axes overflow.
-    if (x_overflow || y_overflow) && world.iter().any(|v| !v.is_finite()) {
+    if !finite_world && !nonfinite_world
+        && curve_points(&device).any(|(x, y)| x.is_infinite() || y.is_infinite())
+    {
         return None;
     }
     Some(device)
