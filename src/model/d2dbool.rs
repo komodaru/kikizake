@@ -1535,6 +1535,18 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
     let duplicate_path = centered_path && same_path;
     let combine_path = emit_hollow && matches!(op, Op::Union | Op::Intersect) && !centered_path && bezier_paths;
     let single_figure = inputs.iter().all(|(_, figs)| figs.len() == 1);
+    let cubics_per_operand = if collinear_pair {
+        let [(_, left), (_, right)] = inputs.as_slice() else { return Err(bad()) };
+        let ([left], [right]) = (left.as_slice(), right.as_slice()) else { return Err(bad()) };
+        let cubic_count = |fig: &Fig| fig.segs.iter().filter(|seg| matches!(seg, Seg::C(..))).count();
+        let count = cubic_count(left);
+        if count == 0 || count != cubic_count(right) {
+            return Err(bad());
+        }
+        count
+    } else {
+        0
+    };
     let original_points = original_crossings || (centered_ellipse || centered_path) && !split_ellipse;
     let tol = workspace.scale() * f64::from(tol).max(ext * 3e-12);
     let ws = |p| workspace.snap(p);
@@ -1610,10 +1622,10 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
         }
     }
     if collinear_pair {
-        let [first, second] = curves.as_slice() else { return Err(bad()) };
+        let (first, second) = curves.split_at_checked(cubics_per_operand).ok_or_else(bad)?;
         // Equal cubics can share the same run even when the straight
         // segments use different vertices. The sweep checks each overlap.
-        if !single_figure || first != second || !spans_are_collinear(&lines, &curves) {
+        if first != second || !spans_are_collinear(&lines, &curves) {
             return Err(bad());
         }
     }
@@ -1962,7 +1974,8 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                         return Err(bad());
                     }
                     let same_interval = |(a, af): (Part, bool), (b, bf): (Part, bool)| {
-                        (a.step, a.ta, a.tb, af) == (b.step, b.ta, b.tb, bf)
+                        a.curve.checked_add(cubics_per_operand) == Some(b.curve)
+                            && (a.step, a.ta, a.tb, af) == (b.step, b.ta, b.tb, bf)
                     };
                     let part = match (ap, bp, cp, dp) {
                         (Some(ap), Some(bp), Some(cp), Some(dp))
