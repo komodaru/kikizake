@@ -212,6 +212,82 @@ fn set_hollow_tips(tips: &mut HashMap<HollowEnd, HollowTip>, first: (HollowEnd, 
     tips.insert(last.0, HollowTip { other: first.0, first: false, stopped: last.1 });
 }
 
+/// Two complete reverse arcs in a forward-X projection can be separated
+/// by a surviving straight side. Its sweep direction sets the grouping.
+fn forward_ellipse_groups(first: HollowEnd, edges: &[HollowEdge], joins: &[[Option<HollowEnd>; 2]], steps: &[usize]) -> Option<Vec<u8>> {
+    let first_edge = edges.get(first.edge)?;
+    let (x, y) = *first_edge.points.get(first.index())?;
+    let mut curve = first_edge.part?.0.curve;
+    let count = *steps.get(curve)?;
+    if count < 2 {
+        return None;
+    }
+    let mut at = first;
+    let mut connector_reversed = false;
+    let last_span = count.checked_mul(2)?;
+    for position in 0..=last_span {
+        let end = at.other();
+        let edge = edges.get(at.edge)?;
+        if position == count {
+            if edge.part.is_some() {
+                return None;
+            }
+            connector_reversed = sweep(*edge.vertices.get(at.index())?, *edge.vertices.get(end.index())?) == Ordering::Greater;
+        } else {
+            let (part, forward) = edge.part?;
+            let (arc, offset) = if position < count { (1, position) } else { (0, position.checked_sub(count)?.checked_sub(1)?) };
+            if offset == 0 {
+                curve = part.curve;
+            }
+            if !edge.shared_curve || at.tail != forward || part.curve != curve || curve % 4 != arc
+                || *steps.get(curve)? != count || part.emitted_step(count, true) != offset
+            {
+                return None;
+            }
+        }
+        let next = joins.get(at.edge)?.get(end.index()).copied().flatten();
+        if position == last_span {
+            let (end_x, end_y) = *edge.points.get(end.index())?;
+            if next.is_some() || !(x > end_x && y > end_y) {
+                return None;
+            }
+        } else {
+            at = next?;
+        }
+    }
+    let mut groups = Vec::new();
+    let mut append = |mut remaining: usize, prefix: &[u8], cycle: [u8; 2], last_pair: bool| {
+        for size in prefix.iter().copied().chain(cycle.into_iter().cycle()) {
+            if remaining == 0 {
+                break;
+            }
+            let size = if last_pair && remaining == 2 { 2 } else { size };
+            let length = remaining.min(usize::from(size));
+            groups.push(u8::try_from(length).unwrap_or(size));
+            remaining = remaining.saturating_sub(length);
+        }
+    };
+    // The first arc alternates group lengths. The second arc starts and
+    // ends at different phases according to its subdivision count.
+    if connector_reversed {
+        append(count, &[], [2, 1], false);
+        match count % 4 {
+            0 => append(count, &[1, 1], [3, 1], true),
+            2 => append(count, &[2], [1, 3], false),
+            _ => append(count, &[1], [2, 2], false),
+        }
+    } else {
+        append(count, &[], [1, 3], false);
+        match count % 4 {
+            0 => append(count, &[], [3, 1], false),
+            1 => append(count, &[2], [1, 3], true),
+            2 => append(count, &[1, 1], [3, 1], false),
+            _ => append(count, &[], [1, 3], true),
+        }
+    }
+    Some(groups)
+}
+
 /// Measured group lengths for two complete arcs of a reversed ellipse projection.
 /// Reverse Y emits the first arc backward and the second forward. Its groups
 /// depend on the signed displacement in the original grid along each edge.
@@ -788,7 +864,10 @@ fn hollow_figures(edges: &[HollowEdge], curves: &[[[f64; 2]; 4]], steps: &[usize
                 ProjectionAxis::ReverseY => reversed_ellipse_groups(first, edges, &joins, steps, Some(grid_scale?)),
                 ProjectionAxis::ForwardX | ProjectionAxis::ForwardY => None,
             });
-        let mut group_lengths = grouping.unwrap_or(&[]).iter().copied();
+        let connector_groups = projection.filter(|p| matches!((p.shape, p.axis), (SharedShape::Ellipse, ProjectionAxis::ForwardX)))
+            .and_then(|_| forward_ellipse_groups(first, edges, &joins, steps));
+        let group_pattern = grouping.or(connector_groups.as_deref());
+        let mut group_lengths = group_pattern.unwrap_or(&[]).iter().copied();
         let start = point(first)?;
         let mut segs = Vec::new();
         let mut at = first;
@@ -860,7 +939,7 @@ fn hollow_figures(edges: &[HollowEdge], curves: &[[[f64; 2]; 4]], steps: &[usize
                         let ([x, y], [u, v]) = if rev { (p0, p1) } else { (p2, p3) };
                         let flat_end = x - u == 0.0 && y - v == 0.0;
                         let index = next.emitted_step(count, rev);
-                        let group = if grouping.is_some() {
+                        let group = if group_pattern.is_some() {
                             group_lengths.next().ok_or_else(bad)?
                         } else {
                             projection.group_len(count, index, flat_end)
