@@ -5077,6 +5077,19 @@ d2fill 0 0 {width} {height} 255 192 33 255");
             "0 0x7f000000 -2 0 2 0", "0 -0.375 -0.625 0 0 4"),
         ("finite-right-raster", "open", "alt m -0.25 1 c -0.25 -1 0.25 3 0.25 2 6 2.5 0.25 3 z",
             "0 0x7f000000 -2 0 2 0", "0 -0.375 0.625 0 -0.75 4"),
+        // The finite cubic controls and endpoints are all strictly beyond the guard.
+        ("finite-right-closed", "composite", "alt m 0x09ccccb4 1 c 0x09ccccb4 1 0x09cccd80 4 0x09ccccb4 4 -6 2.75 0x09cccd80 3.5 z",
+            "0 0x7f000000 -2 0 2 0", "0 -.375 0.625 0 0 4"),
+        ("finite-right-open-figure", "composite", "alt m 0x09ccccb4 1 c 0x09ccccb4 1 0x09cccd80 4 0x09ccccb4 4 -6 2.75 0x09cccd80 3.5 o",
+            "0 0x7f000000 -2 0 2 0", "0 -.375 0.625 0 0 4"),
+        ("finite-right-reflected", "composite", "alt m 0x89ccccb4 1 c 0x89ccccb4 1 0x89cccd80 4 0x89ccccb4 4 6 2.75 0x89cccd80 3.5 z",
+            "0 0x7f000000 -2 0 2 0", "0 -.375 -0.625 0 0 4"),
+        ("finite-right-translated", "composite", "alt m 0x09ccccb4 1 c 0x09ccccb3 1 0x09cccd80 4 0x09ccccb4 4 -6 2.75 0x09cccd80 3.5 z",
+            "0 0x7f000000 -2 0 2 0", "0 -.375 0.625 0 1 4"),
+        ("finite-right-two-cubics", "composite", "wind m 0x09ccccb4 1 c 0x09ccccb4 1 0x09cccd80 4 0x09ccccb4 4 c 0x09cccd80 3 0x09cccd80 2 0x09ccccb4 2 -6 2.75 0x09cccd80 3.5 z",
+            "0 0x7f000000 -2 0 2 0", "0 -.375 0.625 0 0 4"),
+        ("finite-right-reflected-two-cubics", "composite", "wind m 0x89ccccb4 1 c 0x89ccccb2 1 0x89cccd80 4 0x89ccccb4 4 c 0x89cccd80 3 0x89cccd80 2 0x89ccccb4 2 6 2.75 0x89cccd80 3.5 o",
+            "0 0x7f000000 -2 0 2 0", "0 -.375 -0.625 0 1 4"),
     ] {
         for (stage, pop) in [("backing", false), (after, true)] {
             writeln!(s, "case layer-swapped-cubic-{name}-{stage}

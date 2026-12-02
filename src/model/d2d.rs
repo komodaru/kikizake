@@ -4343,6 +4343,19 @@ fn exchanged_cubic_composition(
     }
 
     if !opposite_ends {
+        let past_guard = |p: P| {
+            let (x, y) = attached_point(p);
+            let x_device = device_x(y);
+            x_device.is_finite() && x_device > guard && (x * world[1] + world[5]).is_finite()
+        };
+        if vertices.iter().any(|p| p.1.is_infinite())
+            && vertices.iter().all(|&(_, y)| y.is_infinite() || device_x(y) > guard)
+            && past_guard(figure.curve.start)
+            && curves.iter().all(|seg| matches!(seg, Seg::C(a, b, end) if [*a, *b, *end].into_iter().all(past_guard)))
+        {
+            // The finite cubic and line vertices are entirely beyond the guard.
+            return LayerComposition::Mask(vec![0; tg.px.len()]);
+        }
         return LayerComposition::Unmodeled;
     }
     // The remaining consecutive finite vertices form closed polygons for the mask.
