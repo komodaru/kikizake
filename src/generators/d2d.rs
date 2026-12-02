@@ -4925,6 +4925,32 @@ d2fill 0 0 8 8 255 192 33 255");
             writeln!(s, "d2read\nend");
         }
     }
+    for (name, radius, scale, world_x) in [
+        ("below", "0x405fffff", "0x7f000000", "1"),
+        ("limit", "3.5", "0x7f000000", "1"),
+        ("above", "0x40600001", "0x7f000000", "1"),
+        ("above-reflected", "0x40600001", "0xff000000", "-1"),
+        ("small-reflected", "2.5", "0xff000000", "-1"),
+        ("clamped-reflected", "20", "0xff000000", "-1"),
+    ] {
+        for (stage, pop) in [("back", false), ("pop", true)] {
+            writeln!(s, "case layer-rounded-exchanged-x-{name}-{stage}
+d2target 8 8
+d2clear 19 55 87 201
+d2rrect 0 -5.5 0.25 5.5 2.5 {radius} 0.75
+d2xf 1 0 0 {scale} 1.75 0 0 0.875
+d2bounds 1
+d2bounds 1 0 -1 {world_x} 0 -1.625 3.5
+d2xform 0 -1 {world_x} 0 -1.625 3.5
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255");
+            if pop {
+                writeln!(s, "d2poplayer");
+            }
+            writeln!(s, "d2read\nend");
+        }
+    }
     for (name, push) in [("clip", "d2clip 1 1 7 7 per"), ("layer", "d2layer 1 1 7 7 0.625")] {
         for (pop_name, pop) in [("clip", "d2unclip"), ("layer", "d2poplayer")] {
             writeln!(s, "case layer-frame-{name}-pop-{pop_name}
