@@ -113,6 +113,7 @@ D3D11_DEPTH_WRITE_MASK | https://learn.microsoft.com/en-us/windows/win32/api/d3d
 D3D11_FILL_MODE | https://learn.microsoft.com/en-us/windows/win32/api/d3d11/ne-d3d11-d3d11_fill_mode
 D3D11_FILTER | https://learn.microsoft.com/en-us/windows/win32/api/d3d11/ne-d3d11-d3d11_filter
 D3D11_FORMAT_SUPPORT | https://learn.microsoft.com/en-us/windows/win32/api/d3d11/ne-d3d11-d3d11_format_support
+D3D11_MAP | https://learn.microsoft.com/en-us/windows/win32/api/d3d11/ne-d3d11-d3d11_map
 D3D11_MIP_LOD_BIAS_MAX | https://learn.microsoft.com/en-us/windows/win32/api/d3d11/ns-d3d11-d3d11_sampler_desc
 D3D11_MIP_LOD_BIAS_MIN / MAX | https://learn.microsoft.com/en-us/windows/win32/api/d3d11/ns-d3d11-d3d11_sampler_desc
 D3D11_RASTERIZER_DESC | https://learn.microsoft.com/en-us/windows/win32/api/d3d11/ns-d3d11-d3d11_rasterizer_desc
@@ -327,6 +328,7 @@ ID2D1SolidColorBrush::GetColor | https://learn.microsoft.com/en-us/windows/win32
 ID2D1StrokeStyle::GetDashes | https://learn.microsoft.com/en-us/windows/win32/api/d2d1/nf-d2d1-id2d1strokestyle-getdashes
 ID2D1StrokeStyle::GetStartCap and the other getters | https://learn.microsoft.com/en-us/windows/win32/api/d2d1/nf-d2d1-id2d1strokestyle-getstartcap
 ID3D11Device::CreateBlendState | https://learn.microsoft.com/en-us/windows/win32/api/d3d11/nf-d3d11-id3d11device-createblendstate
+ID3D11Device::CreateDeferredContext | https://learn.microsoft.com/en-us/windows/win32/api/d3d11/nf-d3d11-id3d11device-createdeferredcontext
 ID3D11Device::CreateInputLayout | https://learn.microsoft.com/en-us/windows/win32/api/d3d11/nf-d3d11-id3d11device-createinputlayout
 ID3D11Device::CreatePixelShader | https://learn.microsoft.com/en-us/windows/win32/api/d3d11/nf-d3d11-id3d11device-createpixelshader
 ID3D11Device::CreateRenderTargetView | https://learn.microsoft.com/en-us/windows/win32/api/d3d11/nf-d3d11-id3d11device-createrendertargetview
@@ -338,6 +340,7 @@ ID3D11DeviceContext::CopyResource | https://learn.microsoft.com/en-us/windows/wi
 ID3D11DeviceContext::CopySubresourceRegion | https://learn.microsoft.com/en-us/windows/win32/api/d3d11/nf-d3d11-id3d11devicecontext-copysubresourceregion
 ID3D11DeviceContext::Draw | https://learn.microsoft.com/en-us/windows/win32/api/d3d11/nf-d3d11-id3d11devicecontext-draw
 ID3D11DeviceContext::DrawInstanced | https://learn.microsoft.com/en-us/windows/win32/api/d3d11/nf-d3d11-id3d11devicecontext-drawinstanced
+ID3D11DeviceContext::FinishCommandList | https://learn.microsoft.com/en-us/windows/win32/api/d3d11/nf-d3d11-id3d11devicecontext-finishcommandlist
 ID3D11DeviceContext::OMSetRenderTargets | https://learn.microsoft.com/en-us/windows/win32/api/d3d11/nf-d3d11-id3d11devicecontext-omsetrendertargets
 ID3D11DeviceContext::RSSetScissorRects | https://learn.microsoft.com/en-us/windows/win32/api/d3d11/nf-d3d11-id3d11devicecontext-rssetscissorrects
 ID3D11DeviceContext::ResolveSubresource | https://learn.microsoft.com/en-us/windows/win32/api/d3d11/nf-d3d11-id3d11devicecontext-resolvesubresource
