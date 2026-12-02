@@ -3144,8 +3144,9 @@ impl D2d {
                                 && (left.clone().all(|y| y < -last) || left.clone().all(|y| y > last));
                             // The backing remains visible while pushed even if the cut
                             // has no coverage at PopLayer.
-                            let empty = r[0] == r[2] || r[1] == r[3] || beyond_guard
-                                || (bounds[3] - bounds[1]).is_infinite()
+                            let collapsed = r[0].partial_cmp(&r[2]) == Some(std::cmp::Ordering::Equal)
+                                || r[1].partial_cmp(&r[3]) == Some(std::cmp::Ordering::Equal);
+                            let empty = collapsed || beyond_guard || (bounds[3] - bounds[1]).is_infinite()
                                 || corners.iter().any(|&(_, y)| y.is_infinite());
                             return layer_push(tg, empty.then(|| vec![0; tg.px.len()]), o, bounds.map(f64::from));
                         }
