@@ -1234,22 +1234,39 @@ fn cut_combine_part([a, b]: [usize; 2], lines: &[Line], parts: &[Option<(Part, b
     Ok(keep.then_some(whole))
 }
 
-fn ellipse_projection_matrix([cx, cy, rx, ry]: [f32; 4], mut matrix: [f32; 6]) -> [f32; 6] {
+fn ellipse_projection_matrix([cx, cy, rx, ry]: [f32; 4], mut matrix: [f32; 6], grid: [bool; 2]) -> [f32; 6] {
     // Ellipse construction clamps its radii to half the rounded local box.
     // An axis of zero extent contributes no direction to the projection.
     let bits = |v: f32| normalized_zero_bits(f64::from(v));
-    if bits(cx - rx.abs()) == bits(cx + rx.abs()) {
+    let local_x = bits(cx - rx.abs()) == bits(cx + rx.abs());
+    let local_y = bits(cy - ry.abs()) == bits(cy + ry.abs());
+    let [x, y, u, v, _, _] = matrix;
+    let [drop_x, drop_y] = if !local_x && !local_y && (x != 0.0 || y != 0.0) && (u != 0.0 || v != 0.0) {
+        grid
+    } else {
+        [local_x, local_y]
+    };
+    if drop_x {
         matrix[0] = 0.0;
         matrix[1] = 0.0;
     }
-    if bits(cy - ry.abs()) == bits(cy + ry.abs()) {
+    if drop_y {
         matrix[2] = 0.0;
         matrix[3] = 0.0;
     }
     matrix
 }
 
-fn shared_projection(gs: &[&Geom], lines: &[Line], curves: &[[[f64; 2]; 4]]) -> Option<SharedProjection> {
+fn ellipse_grid_collapse(lines: &[Line], curves: &[[[f64; 2]; 4]]) -> [bool; 2] {
+    let [first, second, third, _, ..] = curves else { return [false; 2] };
+    let same = |a: [f64; 2], b: [f64; 2]| a.map(normalized_zero_bits) == b.map(normalized_zero_bits);
+    // Ellipse arcs go clockwise from left to top, right, and bottom.
+    let x = same(first[0], second[3]);
+    let y = same(first[3], third[3]);
+    if x != y && spans_are_collinear(lines, curves) { [x, y] } else { [false; 2] }
+}
+
+fn shared_projection(gs: &[&Geom], lines: &[Line], curves: &[[[f64; 2]; 4]], centered: bool) -> Option<SharedProjection> {
     fn input(g: &Geom) -> (&Geom, [f32; 6]) {
         if let Geom::Xf(source, matrix) = g {
             (source, *matrix)
@@ -1263,9 +1280,10 @@ fn shared_projection(gs: &[&Geom], lines: &[Line], curves: &[[[f64; 2]; 4]]) -> 
     let key = |v: f32| if v == 0.0 { 0 } else { v.to_bits() };
     let same_transform = matrix.map(key) == other.map(key);
     if let (Geom::Ell(a), Geom::Ell(b)) = (a, b) {
-        matrix = ellipse_projection_matrix(*a, matrix);
+        let grid = if centered { [false; 2] } else { ellipse_grid_collapse(lines, curves) };
+        matrix = ellipse_projection_matrix(*a, matrix, grid);
         if !(same_transform && a.map(key) == b.map(key)) {
-            let other = ellipse_projection_matrix(*b, other);
+            let other = ellipse_projection_matrix(*b, other, grid);
             // The source boxes and transforms can differ. Share the grouping only
             // when the surviving axes and all four snapped cubics agree.
             let same_ray = |a: [f32; 2], b: [f32; 2]| {
@@ -1473,7 +1491,7 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
             }
         }
     }
-    let shared_projection = shared_projection(gs, &lines, &curves);
+    let shared_projection = shared_projection(gs, &lines, &curves, workspace.centered);
     let collinear_path = outline_path && spans_are_collinear(&lines, &curves);
     let spans = |curve| lines.iter().zip(&parts).filter_map(move |(line, part)| {
         part.filter(|(part, _)| part.curve == curve).map(|_| (line.s, line.e))
