@@ -3304,10 +3304,8 @@ impl D2d {
                                         if local.into_iter().all(f32::is_nan) {
                                             // The failed attached cut still copies the composed backing.
                                             LayerComposition::CopyBacking
-                                        } else if exchanged_cubic_keeps_background(figs, attached, local) {
-                                            LayerComposition::Mask(vec![0; tg.px.len()])
                                         } else {
-                                            LayerComposition::Unmodeled
+                                            exchanged_cubic_composition(figs, attached, &m, local, tg.px.len())
                                         }
                                     } else if let Geom::Xf(inner, attached) = g.as_ref()
                                         && let Geom::RRect([l, _, r, _, rx, _]) = inner.as_ref()
@@ -4282,35 +4280,51 @@ fn layer_edge_overflow([l, t, r, b]: [f32; 4]) -> bool {
 
 /// The content first limits the mask in layer coordinates. For an axis transform,
 /// overflow along the layer's Y axis loses the backing, while X overflow copies it.
-fn exchanged_cubic_keeps_background(
+fn exchanged_cubic_composition(
     figures: &[PathFigure],
     attached: &M,
+    world: &M,
     [left, top, right, bottom]: [f32; 4],
-) -> bool {
+    pixels: usize,
+) -> LayerComposition {
     if !(left.is_finite() && right.is_finite() && (top.is_infinite() || bottom.is_infinite())
         && !(top.is_nan() || bottom.is_nan()))
     {
-        return false;
+        return LayerComposition::Unmodeled;
     }
-    let Some(inverse) = inverse_matrix(attached) else { return false };
+    let Some(inverse) = inverse_matrix(attached) else { return LayerComposition::Unmodeled };
     if inverse[4].is_infinite() || inverse[5].is_infinite() {
-        return true;
+        return LayerComposition::Mask(vec![0; pixels]);
     }
     if !(top == f32::NEG_INFINITY && bottom == f32::INFINITY
         && (inverse[4].is_nan() || inverse[5].is_nan()))
     {
-        return false;
+        return LayerComposition::Unmodeled;
     }
 
-    let [figure] = figures else { return false };
-    let [Seg::C(_, _, end), lines @ ..] = figure.curve.segs.as_slice() else { return false };
+    let [figure] = figures else { return LayerComposition::Unmodeled };
+    let [Seg::C(_, _, end), lines @ ..] = figure.curve.segs.as_slice() else { return LayerComposition::Unmodeled };
     let vertical = |(x, _): P| x * attached[1] + attached[5];
     let start = vertical(figure.curve.start);
     let end = vertical(*end);
-    // A finite vertex on the closing line can change the result even when
-    // the attached and composed bounds are identical.
-    start.is_infinite() && end.is_infinite() && start.is_sign_negative() != end.is_sign_negative()
-        && lines.iter().all(|seg| matches!(seg, Seg::L(p) if vertical(*p).is_infinite()))
+    if !(start.is_infinite() && end.is_infinite() && start.is_sign_negative() != end.is_sign_negative()) {
+        return LayerComposition::Unmodeled;
+    }
+
+    let mut junction = None;
+    for seg in lines {
+        let Seg::L(p) = *seg else { return LayerComposition::Unmodeled };
+        let v = vertical(p);
+        if !v.is_infinite() && (v.is_nan() || junction.replace(v).is_some()) {
+            return LayerComposition::Unmodeled;
+        }
+    }
+    // Project the sole finite junction through the target transform in f32.
+    if junction.is_some_and(|v| v * world[2] + world[4] <= RECTANGLE_DIAGONAL_GUARD - 1.0) {
+        LayerComposition::CopyBacking
+    } else {
+        LayerComposition::Mask(vec![0; pixels])
+    }
 }
 
 fn layer_axis_overflow(

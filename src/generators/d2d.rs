@@ -5025,12 +5025,26 @@ d2fill 0 0 {width} {height} 255 192 33 255");
             "0 0x7f000000 -2 0 2 0", "0 0.5 -2 0 1 2.5"),
         ("nan-infinite-ends-explicit-close", "composite", "m -2.5 1 c -0.25 -1 0.25 3 3.5 2 -2.5 1 z",
             "0 0x7f000000 -2 0 2 0", "0 0.5 -2 0 1 2.5"),
-        ("nan-infinite-ends-finite-junction", "open", "m -2.5 1 c -0.25 -1 0.25 3 3.5 2 0.5 1.5 -2.5 1 z",
+        ("nan-infinite-ends-finite-junction", "composite", "m -2.5 1 c -0.25 -1 0.25 3 3.5 2 0.5 1.5 -2.5 1 z",
             "0 0x7f000000 -2 0 2 0", "0 0.5 -2 0 1 2.5"),
         ("nan-infinite-ends-shifted-lines", "composite", "m -2.5 1 c -0.25 -1 0.25 3 3.5 2 4 2.5 -5 3 z",
             "0 0x7f000000 -2 0 2 0x7e000000", "0 0.5 2 0 -0.75 3"),
         ("nan-infinite-ends-one-device-bound", "composite", "m -2.5 1 c -0.25 -1 0.25 3 3.5 2 z",
             "0 0xff000000 -2 0 2 0xfe000000", "0 -0.375 0.625 0 -0.75 4"),
+        // Adjacent f32 source coordinates project to adjacent device coordinates
+        // around 524287 when the exchanged X scale is -2 and X is untranslated.
+        ("junction-below-guard", "composite", "m -2.5 1 c -0.25 -1 0.25 3 3.5 2 0x88ffffdf 1.4166666 -2.5 1 z",
+            "0 0x7f000000 -2 0 2 0", "0 0.5 -2 0 0 2.5"),
+        ("junction-at-guard", "composite", "m -2.5 1 c -0.25 -1 0.25 3 3.5 2 0x88ffffe0 1.4166666 -2.5 1 z",
+            "0 0x7f000000 -2 0 2 0", "0 0.5 -2 0 0 2.5"),
+        ("junction-above-guard", "composite", "m -2.5 1 c -0.25 -1 0.25 3 3.5 2 0x88ffffe1 1.4166666 -2.5 1 z",
+            "0 0x7f000000 -2 0 2 0", "0 0.5 -2 0 0 2.5"),
+        ("junction-translated", "composite", "m -2.5 1 c -0.25 -1 0.25 3 3.5 2 0x88ffffe0 1.4166666 -2.5 1 z",
+            "0 0x7f000000 -2 0 2 0", "0 0.5 -2 0 1 2.5"),
+        ("junction-reflected", "composite", "m -2.5 1 c -0.25 -1 0.25 3 3.5 2 0x08ffffe0 1.4166666 o",
+            "0 0x7f000000 -2 0 2 0", "0 0.5 2 0 0 2.5"),
+        ("junction-negative-guard", "composite", "m -2.5 1 c -0.25 -1 0.25 3 3.5 2 0x09000000 1.4166666 -2.5 1 z",
+            "0 0x7f000000 -2 0 2 0", "0 0.5 -2 0 0 2.5"),
     ] {
         for (stage, pop) in [("backing", false), (after, true)] {
             writeln!(s, "case layer-swapped-cubic-{name}-{stage}

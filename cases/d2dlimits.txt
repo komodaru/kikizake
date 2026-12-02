@@ -40782,7 +40782,7 @@ d2xform 1 0 0 1 0 0
 d2fill 0 0 8 8 255 192 33 255
 d2read
 end
-case layer-swapped-cubic-nan-infinite-ends-finite-junction-open
+case layer-swapped-cubic-nan-infinite-ends-finite-junction-composite
 d2target 8 8
 d2clear 19 55 87 201
 d2path 0 alt m -2.5 1 c -0.25 -1 0.25 3 3.5 2 0.5 1.5 -2.5 1 z
@@ -40849,6 +40849,180 @@ d2inv 0 0xff000000 -2 0 2 0xfe000000
 d2bounds 1
 d2bounds 1 0 -0.375 0.625 0 -0.75 4
 d2xform 0 -0.375 0.625 0 -0.75 4
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-swapped-cubic-junction-below-guard-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -2.5 1 c -0.25 -1 0.25 3 3.5 2 0x88ffffdf 1.4166666 -2.5 1 z
+d2xf 1 0 0 0x7f000000 -2 0 2 0
+d2inv 0 0x7f000000 -2 0 2 0
+d2bounds 1
+d2bounds 1 0 0.5 -2 0 0 2.5
+d2xform 0 0.5 -2 0 0 2.5
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-swapped-cubic-junction-below-guard-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -2.5 1 c -0.25 -1 0.25 3 3.5 2 0x88ffffdf 1.4166666 -2.5 1 z
+d2xf 1 0 0 0x7f000000 -2 0 2 0
+d2inv 0 0x7f000000 -2 0 2 0
+d2bounds 1
+d2bounds 1 0 0.5 -2 0 0 2.5
+d2xform 0 0.5 -2 0 0 2.5
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-swapped-cubic-junction-at-guard-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -2.5 1 c -0.25 -1 0.25 3 3.5 2 0x88ffffe0 1.4166666 -2.5 1 z
+d2xf 1 0 0 0x7f000000 -2 0 2 0
+d2inv 0 0x7f000000 -2 0 2 0
+d2bounds 1
+d2bounds 1 0 0.5 -2 0 0 2.5
+d2xform 0 0.5 -2 0 0 2.5
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-swapped-cubic-junction-at-guard-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -2.5 1 c -0.25 -1 0.25 3 3.5 2 0x88ffffe0 1.4166666 -2.5 1 z
+d2xf 1 0 0 0x7f000000 -2 0 2 0
+d2inv 0 0x7f000000 -2 0 2 0
+d2bounds 1
+d2bounds 1 0 0.5 -2 0 0 2.5
+d2xform 0 0.5 -2 0 0 2.5
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-swapped-cubic-junction-above-guard-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -2.5 1 c -0.25 -1 0.25 3 3.5 2 0x88ffffe1 1.4166666 -2.5 1 z
+d2xf 1 0 0 0x7f000000 -2 0 2 0
+d2inv 0 0x7f000000 -2 0 2 0
+d2bounds 1
+d2bounds 1 0 0.5 -2 0 0 2.5
+d2xform 0 0.5 -2 0 0 2.5
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-swapped-cubic-junction-above-guard-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -2.5 1 c -0.25 -1 0.25 3 3.5 2 0x88ffffe1 1.4166666 -2.5 1 z
+d2xf 1 0 0 0x7f000000 -2 0 2 0
+d2inv 0 0x7f000000 -2 0 2 0
+d2bounds 1
+d2bounds 1 0 0.5 -2 0 0 2.5
+d2xform 0 0.5 -2 0 0 2.5
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-swapped-cubic-junction-translated-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -2.5 1 c -0.25 -1 0.25 3 3.5 2 0x88ffffe0 1.4166666 -2.5 1 z
+d2xf 1 0 0 0x7f000000 -2 0 2 0
+d2inv 0 0x7f000000 -2 0 2 0
+d2bounds 1
+d2bounds 1 0 0.5 -2 0 1 2.5
+d2xform 0 0.5 -2 0 1 2.5
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-swapped-cubic-junction-translated-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -2.5 1 c -0.25 -1 0.25 3 3.5 2 0x88ffffe0 1.4166666 -2.5 1 z
+d2xf 1 0 0 0x7f000000 -2 0 2 0
+d2inv 0 0x7f000000 -2 0 2 0
+d2bounds 1
+d2bounds 1 0 0.5 -2 0 1 2.5
+d2xform 0 0.5 -2 0 1 2.5
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-swapped-cubic-junction-reflected-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -2.5 1 c -0.25 -1 0.25 3 3.5 2 0x08ffffe0 1.4166666 o
+d2xf 1 0 0 0x7f000000 -2 0 2 0
+d2inv 0 0x7f000000 -2 0 2 0
+d2bounds 1
+d2bounds 1 0 0.5 2 0 0 2.5
+d2xform 0 0.5 2 0 0 2.5
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-swapped-cubic-junction-reflected-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -2.5 1 c -0.25 -1 0.25 3 3.5 2 0x08ffffe0 1.4166666 o
+d2xf 1 0 0 0x7f000000 -2 0 2 0
+d2inv 0 0x7f000000 -2 0 2 0
+d2bounds 1
+d2bounds 1 0 0.5 2 0 0 2.5
+d2xform 0 0.5 2 0 0 2.5
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-swapped-cubic-junction-negative-guard-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -2.5 1 c -0.25 -1 0.25 3 3.5 2 0x09000000 1.4166666 -2.5 1 z
+d2xf 1 0 0 0x7f000000 -2 0 2 0
+d2inv 0 0x7f000000 -2 0 2 0
+d2bounds 1
+d2bounds 1 0 0.5 -2 0 0 2.5
+d2xform 0 0.5 -2 0 0 2.5
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-swapped-cubic-junction-negative-guard-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -2.5 1 c -0.25 -1 0.25 3 3.5 2 0x09000000 1.4166666 -2.5 1 z
+d2xf 1 0 0 0x7f000000 -2 0 2 0
+d2inv 0 0x7f000000 -2 0 2 0
+d2bounds 1
+d2bounds 1 0 0.5 -2 0 0 2.5
+d2xform 0 0.5 -2 0 0 2.5
 d2layer 0xff800000 1 0x7f800000 7 0.625 1
 d2xform 1 0 0 1 0 0
 d2fill 0 0 8 8 255 192 33 255
