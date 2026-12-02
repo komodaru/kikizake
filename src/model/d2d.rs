@@ -3268,15 +3268,27 @@ impl D2d {
                                     let diagonal = m[1] == 0.0 && m[2] == 0.0;
                                     let composition = if g.is_ellipse() && diagonal {
                                         LayerComposition::CopyBacking
-                                    } else if diagonal && let Geom::Xf(inner, local) = g.as_ref()
+                                    } else if diagonal && let Geom::Xf(inner, attached) = g.as_ref()
                                         && matches!(inner.as_ref(), Geom::BezierPath { .. })
-                                        && local[1] == 0.0 && local[2] == 0.0
-                                        && local.iter().all(|v| v.is_finite())
-                                        && let Some(inverse) = inverse_matrix(local)
-                                        && (inverse[4].is_infinite() || inverse[5].is_infinite())
+                                        && attached[1] == 0.0 && attached[2] == 0.0
+                                        && attached.iter().all(|v| v.is_finite())
+                                        && let Some(inverse) = inverse_matrix(attached)
                                     {
-                                        // The inverse mask transform loses coverage but keeps the backing.
-                                        LayerComposition::Mask(vec![0; tg.px.len()])
+                                        let infinite_translation = inverse[4].is_infinite() || inverse[5].is_infinite();
+                                        let misses_origin = inverse.iter().all(|&v| v == 0.0) && {
+                                            // An all-zero inverse maps the clip to the source origin.
+                                            let (_, _, source) = shape(inner);
+                                            let points = curve_points(&source);
+                                            points.clone().all(|(x, _)| x < 0.0)
+                                                || points.clone().all(|(x, _)| x > 0.0)
+                                                || points.clone().all(|(_, y)| y < 0.0)
+                                                || points.clone().all(|(_, y)| y > 0.0)
+                                        };
+                                        if infinite_translation || misses_origin {
+                                            LayerComposition::Mask(vec![0; tg.px.len()])
+                                        } else {
+                                            LayerComposition::Unmodeled
+                                        }
                                     } else {
                                         LayerComposition::Unmodeled
                                     };
