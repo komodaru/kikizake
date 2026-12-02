@@ -33,6 +33,8 @@ on:
       - 'tests/laws_nt.rs'
       - 'tests/windows.rs'
       - 'tests/wgl-outline-stall.ps1'
+      - 'tests/d2d-radial-phase.ps1'
+      - 'tests/fixtures/d2d_radial_phase.txt'
       - '.github/workflows/windows.yml'
   push:
     branches: [main]
@@ -138,6 +140,10 @@ jobs:
         if: github.event_name == 'pull_request'
         shell: pwsh
         run: tests/wgl-outline-stall.ps1 -ExecutorsPath exe
+      - name: Verify Direct2D radial gradient sample boundaries
+        if: github.event_name == 'pull_request'
+        shell: pwsh
+        run: tests/d2d-radial-phase.ps1 -ExecutorsPath exe
       - name: Compare fresh measurements with the recorded outputs
         if: github.event_name == 'pull_request'
         shell: bash
