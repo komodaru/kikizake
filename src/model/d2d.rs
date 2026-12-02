@@ -3265,8 +3265,18 @@ impl D2d {
                                     hit(clause::D2D_LAYER_CURVE);
                                     // The bounds retain the backing even when the stencil
                                     // cannot be prepared from the overflowing coordinates.
-                                    let composition = if g.is_ellipse() && m[1] == 0.0 && m[2] == 0.0 {
+                                    let diagonal = m[1] == 0.0 && m[2] == 0.0;
+                                    let composition = if g.is_ellipse() && diagonal {
                                         LayerComposition::CopyBacking
+                                    } else if diagonal && let Geom::Xf(inner, local) = g.as_ref()
+                                        && matches!(inner.as_ref(), Geom::BezierPath { .. })
+                                        && local[1] == 0.0 && local[2] == 0.0
+                                        && local.iter().all(|v| v.is_finite())
+                                        && let Some(inverse) = inverse_matrix(local)
+                                        && (inverse[4].is_infinite() || inverse[5].is_infinite())
+                                    {
+                                        // The inverse mask transform loses coverage but keeps the backing.
+                                        LayerComposition::Mask(vec![0; tg.px.len()])
                                     } else {
                                         LayerComposition::Unmodeled
                                     };

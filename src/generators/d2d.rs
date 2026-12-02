@@ -4852,6 +4852,44 @@ d2fill 0 0 5 7 255 192 33 255");
             writeln!(s, "d2read\nend");
         }
     }
+    for (name, path, attached, world, opacity, clip) in [
+        ("y-limit", "m -2 -2 c -2 -4 4 -4 4 -2 c 4 0 -2 0 -2 -2 z",
+            "0x7f000000 0 0 -1 0 2", "-2 0 0 0.75 -0.75 0.8125", ".625", false),
+        ("y-negative", "m -2 -2 c -2 -4 4 -4 4 -2 c 4 0 -2 0 -2 -2 z",
+            "0x7f000000 0 0 -1 0 -2", "-2 0 0 -0.75 0.5 5.5", ".625", false),
+        ("x", "m -8 -2 c -8 -4 16 -4 16 -2 c 16 0 -8 0 -8 -2 z",
+            "0x7d800000 0 0 4 0x7e800000 0", "2 0 0 0.25 0 6", ".625", false),
+        ("both-reflected", "m -8 -2 c -8 -4 16 -4 16 -2 c 16 0 -8 0 -8 -2 z",
+            "0xfe800000 0 0 -2 0x7f000000 -4", "1 0 0 0.5 0 2", ".625", true),
+        ("y-zero-opacity", "m -2 -2 c -2 -4 4 -4 4 -2 c 4 0 -2 0 -2 -2 z",
+            "0x7f000000 0 0 -1 0 2", "-2 0 0 0.75 -0.75 0.8125", "0", true),
+        ("y-single-cubic", "m -16 -2 c -16 -4 4 -4 4 -2 -16 0 z",
+            "0xfe800000 0 0 1 0 4", "4 0 0 -1 0 5", "1", false),
+    ] {
+        for (stage, pop) in [("back", false), ("pop", true)] {
+            writeln!(s, "case layer-path-inverse-{name}-{stage}
+d2target 6 7
+d2clear 19 55 87 201");
+            if clip {
+                writeln!(s, "d2clip 0.5 1.25 4.25 5.5 per");
+            }
+            writeln!(s, "d2path 0 alt {path}
+d2xf 1 0 {attached}
+d2inv {attached}
+d2bounds 1 {world}
+d2xform {world}
+d2layer 0xff800000 0xff800000 0x7f800000 0x7f800000 {opacity} 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 6 7 255 192 33 255");
+            if pop {
+                writeln!(s, "d2poplayer");
+                if clip {
+                    writeln!(s, "d2unclip");
+                }
+            }
+            writeln!(s, "d2read\nend");
+        }
+    }
     for (name, push) in [("clip", "d2clip 1 1 7 7 per"), ("layer", "d2layer 1 1 7 7 0.625")] {
         for (pop_name, pop) in [("clip", "d2unclip"), ("layer", "d2poplayer")] {
             writeln!(s, "case layer-frame-{name}-pop-{pop_name}
