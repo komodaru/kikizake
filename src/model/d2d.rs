@@ -3222,6 +3222,16 @@ impl D2d {
                             && !g.rejects_nonfinite_fill() && g.lines().is_none()
                         {
                             hit(clause::D2D_LAYER_CURVE);
+                            let guard = f64::from(RECTANGLE_DIAGONAL_GUARD);
+                            if let Some([left, top, right, bottom]) = path_bounds
+                                && left == f32::NEG_INFINITY && right == f32::INFINITY
+                                && top.is_finite() && bottom.is_finite()
+                                && (surface[0] > guard || surface[2] < -guard)
+                            {
+                                // Composed bounds retain the backing when the staged mask misses the scan strip.
+                                let backing = [left, top, right, bottom].map(f64::from);
+                                return layer_push(tg, Some(vec![0; tg.px.len()]), o, backing);
+                            }
                             return layer_push(tg, None, o, surface);
                         }
                         if unbounded && !g.rejects_nonfinite_fill() {

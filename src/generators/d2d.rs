@@ -4820,6 +4820,38 @@ d2fill 0 0 6 5 255 192 33 255");
             writeln!(s, "d2read\nend");
         }
     }
+    for (name, left, right, scale, offset, world_x, world_y, clip) in [
+        ("positive", "-0.125", "4", "0x7d000000", "0x7c000000", "32", "0", false),
+        ("negative", "-4", "0.125", "0x7d000000", "0xfc000000", "32", "0", false),
+        ("reflected-clipped", "-0.125", "4", "0x7d000000", "0x7c000000", "-32", "-2", true),
+        ("reflected-source", "-4", "0.125", "0xfd000000", "0x7c000000", "32", "-4", false),
+        ("spans-control", "-0.125", "4", "0x7d000000", "0", "32", "0", false),
+        ("finite-scale-control", "-0.125", "4", "0x7d000000", "0x7c000000", "16", "0", false),
+    ] {
+        for (stage, pop) in [("back", false), ("pop", true)] {
+            writeln!(s, "case layer-path-staged-x-{name}-{stage}
+d2target 5 7
+d2clear 19 55 87 201");
+            if clip {
+                writeln!(s, "d2clip 1.25 1.5 4.5 5.25 per");
+            }
+            writeln!(s, "d2path 0 alt m {left} 3 c {left} -3 {right} -3 {right} 3 c {right} 9 {left} 9 {left} 3 z
+d2xf 1 0 {scale} 0 0 1 {offset} 0
+d2bounds 1
+d2bounds 1 {world_x} 0 0 1 0 {world_y}
+d2xform {world_x} 0 0 1 0 {world_y}
+d2layer 0xff800000 0xff800000 0x7f800000 0x7f800000 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 5 7 255 192 33 255");
+            if pop {
+                writeln!(s, "d2poplayer");
+                if clip {
+                    writeln!(s, "d2unclip");
+                }
+            }
+            writeln!(s, "d2read\nend");
+        }
+    }
     for (name, push) in [("clip", "d2clip 1 1 7 7 per"), ("layer", "d2layer 1 1 7 7 0.625")] {
         for (pop_name, pop) in [("clip", "d2unclip"), ("layer", "d2poplayer")] {
             writeln!(s, "case layer-frame-{name}-pop-{pop_name}
