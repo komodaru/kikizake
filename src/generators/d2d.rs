@@ -4890,6 +4890,41 @@ d2fill 0 0 6 7 255 192 33 255");
             writeln!(s, "d2read\nend");
         }
     }
+    for (name, path, attached, world, clip) in [
+        ("above", "m -2 -2 c -2 -4 4 -4 4 -2 c 4 -1 -2 -1 -2 -2 z",
+            "0x7f000000 0 0 -2 0 0", "-2 0 0 0.375 -0.75 3.5", false),
+        ("below", "m -3 2 c -3 0.125 4 0.125 4 2 c 4 4 -3 4 -3 2 z",
+            "0xff000000 0 0 -2 0 0", "-2 0 0 -0.375 0.5 1", true),
+        ("right", "m 0.125 2 c 0.125 -1 8 -1 8 2 c 8 5 0.125 5 0.125 2 z",
+            "0x7e800000 0 0 4 0xfe000000 0", "1.5 0 0 0.25 0 1", false),
+        ("left-reflected", "m -8 2 c -8 -1 -0.125 -1 -0.125 2 c -0.125 5 -8 5 -8 2 z",
+            "0xfe800000 0 0 -4 0xfe000000 0", "-1.5 0 0 -0.25 0 1", true),
+    ] {
+        for (stage, pop) in [("back", false), ("pop", true)] {
+            writeln!(s, "case layer-path-inverse-zero-{name}-{stage}
+d2target 8 8
+d2clear 19 55 87 201");
+            if clip {
+                writeln!(s, "d2clip 0.5 1.25 6.25 5.5 per");
+            }
+            writeln!(s, "d2path 0 alt {path}
+d2bounds 0
+d2xf 1 0 {attached}
+d2inv {attached}
+d2bounds 1 {world}
+d2xform {world}
+d2layer 0xff800000 0xff800000 0x7f800000 0x7f800000 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255");
+            if pop {
+                writeln!(s, "d2poplayer");
+                if clip {
+                    writeln!(s, "d2unclip");
+                }
+            }
+            writeln!(s, "d2read\nend");
+        }
+    }
     for (name, push) in [("clip", "d2clip 1 1 7 7 per"), ("layer", "d2layer 1 1 7 7 0.625")] {
         for (pop_name, pop) in [("clip", "d2unclip"), ("layer", "d2poplayer")] {
             writeln!(s, "case layer-frame-{name}-pop-{pop_name}
