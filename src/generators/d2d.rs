@@ -3241,6 +3241,27 @@ d2combine 1 1 {op} {tol}
 end");
         }
     }
+    for (name, [rx, ry], [sx, sy], [a, b, c, d, x, y], tol, equivalent) in [
+        ("nonuniform", [1.125, 2.0], [0.25, 4.0], [2_164_663_517_184i64, 2_164_663_517_184, -75_161_927_680, -75_161_927_680, 240_518_168_576, 240_518_168_576], 34_359_738_368i64, false),
+        ("balanced", [4.25, 4.25], [0.5, 0.5], [-309_237_645_312, -309_237_645_312, 309_237_645_312, 309_237_645_312, 962_072_674_304, 687_194_767_360], 446_676_598_784, false),
+        ("equivalent", [1.75, 4.125], [8.0, 2.0], [77_309_411_328, -42_949_672_960, 2_164_663_517_184, -1_202_590_842_880, 2_748_779_069_440, -549_755_813_888], 240_518_168_576, true),
+        ("reflected-equivalent", [2.0, 1.375], [4.0, 8.0], [1_202_590_842_880, -721_554_505_728, 944_892_805_120, -566_935_683_072, -1_099_511_627_776, 7_696_581_394_432], 2_370_821_947_392, true),
+    ] {
+        let input = format!("d2ell 0 0 0 {rx} {ry}
+d2xf 2 0 {sx} 0 0 {sy} 0 0
+d2xf 1 2 {a} {b} {c} {d} {x} {y}");
+        writeln!(s, "case outline-centered-nested-{name}
+{input}
+d2outline 1 {tol}
+end");
+        for op in ["union", "intersect", "xor", "exclude"] {
+            writeln!(s, "case combine-centered-nested-{name}-{op}\n{input}");
+            if equivalent {
+                writeln!(s, "d2ell 2 0 0 {} {}\nd2xf 3 2 {a} {b} {c} {d} {x} {y}", rx * sx, ry * sy);
+            }
+            writeln!(s, "d2combine 1 {} {op} {tol}\nend", if equivalent { 3 } else { 1 });
+        }
+    }
     writeln!(s, "case combine-open-centered-mixed-axes
 d2ell 0 0 0 3 5
 d2xf 1 0 8796093022208 -4398046511104 4398046511104 -2199023255552.0 0 0
