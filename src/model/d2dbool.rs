@@ -1465,6 +1465,9 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Opt
                 result => result,
             }
         }
+        Err(Fail::Unmodeled(open::D2D_SIMP)) if emit_hollow && matches!(op, Op::Union | Op::Intersect)
+            && gs.len() == 2 && gs.iter().all(|g| g.is_bezier_path()) =>
+                scan_outline(gs, op, tol, emit_hollow, OutlineScan::CollinearCubicPair),
         result => result,
     }
 }
@@ -1474,6 +1477,7 @@ enum OutlineScan {
     Ordinary,
     SplitEllipse,
     SplitEllipseCrossings,
+    CollinearCubicPair,
 }
 
 fn is_mixed_ellipse_input(gs: &[&Geom], op: Op) -> bool {
@@ -1489,7 +1493,8 @@ fn is_mixed_ellipse_input(gs: &[&Geom], op: Op) -> bool {
 }
 
 fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: OutlineScan) -> Res<Option<Vec<(bool, Fig)>>> {
-    let split_ellipse = scan != OutlineScan::Ordinary;
+    let split_ellipse = matches!(scan, OutlineScan::SplitEllipse | OutlineScan::SplitEllipseCrossings);
+    let collinear_pair = scan == OutlineScan::CollinearCubicPair;
     let original_crossings = scan == OutlineScan::SplitEllipseCrossings;
     let outline_crossings = original_crossings && gs.len() == 1;
     let tol = if tol > 0.0 { tol.max(f32::from_bits(0x358637bd)) } else { 0.25 };
@@ -1602,6 +1607,24 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                 // (whether the curve runs from the line's earlier end)
                 parts.push(part.map(|pt| (pt, fwd)));
             }
+        }
+    }
+    if collinear_pair {
+        let [first, second] = curves.as_slice() else { return Err(bad()) };
+        let middle = lines.partition_point(|line| line.tag == 0);
+        let (left, right) = lines.split_at(middle);
+        let (left_parts, right_parts) = parts.split_at(middle);
+        // Zero-length segments were filtered while flattening. Require both
+        // inputs to supply the same remaining spans and cubic parameters.
+        if !single_figure || first != second || left.len() != right.len()
+            || !spans_are_collinear(&lines, &curves)
+            || left.iter().zip(right).any(|(a, b)| (a.s, a.e, a.dir) != (b.s, b.e, b.dir))
+            || left_parts.iter().zip(right_parts).any(|(a, b)| {
+                a.map(|(part, fwd)| (part.step, part.ta, part.tb, fwd))
+                    != b.map(|(part, fwd)| (part.step, part.ta, part.tb, fwd))
+            })
+        {
+            return Err(bad());
         }
     }
     let shared_projection = shared_projection(gs, &lines, &curves, workspace.centered);
@@ -1935,7 +1958,26 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
             if emit_hollow && !left && !right && inside(covered) {
                 let head = *hs.get(k).ok_or_else(bad)?;
                 let pc = pieces.get(head).ok_or_else(bad)?;
-                let (part, shared_curve) = if let Some((subdivisions, _)) = cut_pair {
+                let (part, shared_curve) = if collinear_pair {
+                    let &[a, b, _, _] = coincident else { return Err(bad()) };
+                    let source = |edge| {
+                        let i = pieces.get(edge).map(|p: &Piece| p.line)?;
+                        Some((lines.get(i)?, *parts.get(i)?, on.get(i)?.len() == 2))
+                    };
+                    let (a, ap, a_whole) = source(a).ok_or_else(bad)?;
+                    let (b, bp, b_whole) = source(b).ok_or_else(bad)?;
+                    if a.tag != 0 || b.tag != 0 {
+                        return Err(bad());
+                    }
+                    // A run begins on the later head when that span is intact.
+                    let part = match (ap, bp) {
+                        (Some(_), Some(p)) if !a_whole && b_whole
+                            && hollow_edges.is_empty() && a.s == b.s => Some(p),
+                        (pa, pb) if !(a_whole && pa.is_some() || b_whole && pb.is_some()) => None,
+                        _ => return Err(bad()),
+                    };
+                    (part, false)
+                } else if let Some((subdivisions, _)) = cut_pair {
                     if coincident.len() != 4 {
                         return Err(bad());
                     }
@@ -2263,6 +2305,12 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
             hollow_edges.get_mut(edge).ok_or_else(bad)?.part = None;
         }
     } else if reverse_fold {
+        return Err(bad());
+    }
+    if collinear_pair && (!bnd.is_empty() || !hollow_points.is_empty()
+        || hollow_edges.windows(2).any(|pair| !matches!(pair, [a, b]
+            if a.vertices[1] == b.vertices[0])))
+    {
         return Err(bad());
     }
     let check_groups = matches!(op, Op::Union | Op::Intersect);
