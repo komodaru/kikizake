@@ -4052,6 +4052,12 @@ end");
         ("shear-biaxial-overflow-partial", "d2ell 0 0 0 1e19 1e19", "1 -8e37 8e37 1 3.125 0", "-7 -7 0 0"),
         ("shear-biaxial-overflow-reflected", "d2ell 0 0 0 1e19 1e19", "1 -8e37 -8e37 1 0 0", "-7 -7 0 0"),
         ("shear-biaxial-finite-local", "d2ell 0 0 3.5 2 1.25", "1 8e37 8e37 1 0 0", "-2 1 7 7"),
+        ("shear-device-overflow-y-strip", "d2ell 0 0 3.5 2 1.25", "1 8e37 0 1 0 0", "-0.5 -0.5 0.5 7"),
+        ("shear-device-overflow-x-contained", "d2ell 0 0 3.5 1.25 7.5", "1 0 8e37 1 0 0", "-7 -7 7 7"),
+        ("shear-device-overflow-rounded", "d2rrect 0 -1.25 -4 1.25 11 0.625 5.625", "1 8e37 8e37 1 3.125 -1.5", "-8 0 0 8"),
+        ("shear-device-overflow-path", "d2path 0 alt m -7.5 3.5 c -7.5 -4 7.5 -4 7.5 3.5 c 7.5 11 -7.5 11 -7.5 3.5 z", "1 8e37 -8e37 1 0 0", "-7 -7 7 7"),
+        ("shear-device-overflow-reflected", "d2ell 0 0 3.5 7.5 7.5", "1 8e37 -8e37 1 0 0", "-7 -7 7 7"),
+        ("shear-device-opposed-overflow", "d2ell 0 0 0 7.5 7.5", "8e37 8e37 -8e37 -8e37 0 0", "-2 1 7 7"),
     ] {
         for (stage, pop) in [("backing", ""), ("composite", "d2poplayer\n")] {
             writeln!(s, "case layer-wide-curve-device-{name}-{stage}

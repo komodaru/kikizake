@@ -3209,19 +3209,27 @@ impl D2d {
                             let (qr, qb) = q.iter().fold((f32::NEG_INFINITY, f32::NEG_INFINITY), |a, p| (hi(a.0, p.0), hi(a.1, p.1)));
                             let axis = m[1] == 0.0 && m[2] == 0.0;
                             hit(clause::D2D_LAYER_CURVE);
-                            if local.into_iter().all(f32::is_finite)
-                                && local.into_iter().any(|v| v.abs() >= FIXED_SCAN_LIMIT)
-                            {
+                            let wide_local = local.into_iter().any(|v| v.abs() >= FIXED_SCAN_LIMIT);
+                            // A finite transform can exceed the curve rasterizer's
+                            // range even when the mask fits in layer coordinates.
+                            let device_overflow = !wide_local
+                                && mb.into_iter().any(|v| !v.is_finite() || v.abs() > f32::MAX / 64.0)
+                                && m.into_iter().all(f32::is_finite) && !g.rejects_nonfinite_fill();
+                            if local.into_iter().all(f32::is_finite) && (wide_local || device_overflow) {
                                 let [l, t, r, b] = [lo(r[0], r[2]), lo(r[1], r[3]), hi(r[0], r[2]), hi(r[1], r[3])];
                                 let frame = Frame::Antialiased;
-                                if l <= left && t <= top && right <= r && bottom <= b {
+                                let contains_mask = l <= left && t <= top && right <= r && bottom <= b;
+                                if contains_mask {
                                     let (wind, _, figures) = shape(&Geom::Xf(Box::new(g.clone().into_owned()), m));
                                     if curve_points(&figures).all(|(x, y)| x.is_finite() && y.is_finite()) {
                                         let inside = clip_flattened_figures_to_guard(&figures, frame)
                                             .map(|ps| samples16(tg, &ps, wind));
                                         return layer_push(tg, inside, o, mb.map(f64::from));
                                     }
-                                } else if right >= l && bottom >= t && left <= r && top <= b {
+                                }
+                                if (device_overflow || !contains_mask)
+                                    && right >= l && bottom >= t && left <= r && top <= b
+                                {
                                     let (wind, _, figures) = shape(&g);
                                     if let Some(device) = cut_wide_layer_curves(&figures, [l, t, r, b], &m) {
                                         hit(clause::D2D_LAYER_CUT);
