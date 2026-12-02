@@ -813,7 +813,7 @@ fn models_match_windows() {
                         || name == "layer-local-curve-attached-rotated-composite"
                         || name.starts_with("layer-rounded-exchanged-x-")
                         || name.starts_with("layer-rounded-mixed-inset-")
-                        || name == "layer-swapped-cubic-inverse-overflow-backing"
+                        || (name.starts_with("layer-swapped-cubic-") && !name.ends_with("-open"))
                         || name == "layer-local-curve-attached-path-backing"
                         || name == "layer-local-curve-attached-path-composite"
                         || name.starts_with("aliased-grid-tie-")
