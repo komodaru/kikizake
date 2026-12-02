@@ -83,6 +83,158 @@ case combine-local-ellipse-collapse-horizontal-exclude
 d2ell 0 -1.375 2.625 6.375 0
 d2combine 0 0 exclude 0.17578125
 end
+case combine-equivalent-ellipse-collapse-x-unit-local-first-union
+d2ell 0 3.25 -0.75 0 1.875
+d2ell 1 3.25 -0.75 1.75 1.875
+d2xf 2 1 0 0 0 1 3.25 0
+d2combine 0 2 union 0.03515625
+end
+case combine-equivalent-ellipse-collapse-x-unit-local-first-intersect
+d2ell 0 3.25 -0.75 0 1.875
+d2ell 1 3.25 -0.75 1.75 1.875
+d2xf 2 1 0 0 0 1 3.25 0
+d2combine 0 2 intersect 0.03515625
+end
+case combine-equivalent-ellipse-collapse-x-unit-projected-first-union
+d2ell 0 3.25 -0.75 0 1.875
+d2ell 1 3.25 -0.75 1.75 1.875
+d2xf 2 1 0 0 0 1 3.25 0
+d2combine 2 0 union 0.03515625
+end
+case combine-equivalent-ellipse-collapse-x-unit-projected-first-intersect
+d2ell 0 3.25 -0.75 0 1.875
+d2ell 1 3.25 -0.75 1.75 1.875
+d2xf 2 1 0 0 0 1 3.25 0
+d2combine 2 0 intersect 0.03515625
+end
+case combine-equivalent-ellipse-collapse-y-unit-local-first-union
+d2ell 0 -12.5 2.625 -13.5 0
+d2ell 1 -12.5 2.625 -13.5 1.75
+d2xf 2 1 1 0 0 0 0 2.625
+d2combine 0 2 union 0.8125
+end
+case combine-equivalent-ellipse-collapse-y-unit-local-first-intersect
+d2ell 0 -12.5 2.625 -13.5 0
+d2ell 1 -12.5 2.625 -13.5 1.75
+d2xf 2 1 1 0 0 0 0 2.625
+d2combine 0 2 intersect 0.8125
+end
+case combine-equivalent-ellipse-collapse-y-unit-projected-first-union
+d2ell 0 -12.5 2.625 -13.5 0
+d2ell 1 -12.5 2.625 -13.5 1.75
+d2xf 2 1 1 0 0 0 0 2.625
+d2combine 2 0 union 0.8125
+end
+case combine-equivalent-ellipse-collapse-y-unit-projected-first-intersect
+d2ell 0 -12.5 2.625 -13.5 0
+d2ell 1 -12.5 2.625 -13.5 1.75
+d2xf 2 1 1 0 0 0 0 2.625
+d2combine 2 0 intersect 0.8125
+end
+case combine-equivalent-ellipse-collapse-x-scaled-local-first-union
+d2ell 0 2.25 -4.5 0 6.375
+d2ell 1 2.25 -9 1.75 12.75
+d2xf 2 1 0 0 0 0.5 2.25 0
+d2combine 0 2 union 0.17578125
+end
+case combine-equivalent-ellipse-collapse-x-scaled-local-first-intersect
+d2ell 0 2.25 -4.5 0 6.375
+d2ell 1 2.25 -9 1.75 12.75
+d2xf 2 1 0 0 0 0.5 2.25 0
+d2combine 0 2 intersect 0.17578125
+end
+case combine-equivalent-ellipse-collapse-x-scaled-projected-first-union
+d2ell 0 2.25 -4.5 0 6.375
+d2ell 1 2.25 -9 1.75 12.75
+d2xf 2 1 0 0 0 0.5 2.25 0
+d2combine 2 0 union 0.17578125
+end
+case combine-equivalent-ellipse-collapse-x-scaled-projected-first-intersect
+d2ell 0 2.25 -4.5 0 6.375
+d2ell 1 2.25 -9 1.75 12.75
+d2xf 2 1 0 0 0 0.5 2.25 0
+d2combine 2 0 intersect 0.17578125
+end
+case combine-equivalent-ellipse-collapse-y-scaled-local-first-union
+d2ell 0 2.25 -4.5 6.375 0
+d2ell 1 4.5 -4.5 12.75 1.75
+d2xf 2 1 0.5 0 0 0 0 -4.5
+d2combine 0 2 union 0.17578125
+end
+case combine-equivalent-ellipse-collapse-y-scaled-local-first-intersect
+d2ell 0 2.25 -4.5 6.375 0
+d2ell 1 4.5 -4.5 12.75 1.75
+d2xf 2 1 0.5 0 0 0 0 -4.5
+d2combine 0 2 intersect 0.17578125
+end
+case combine-equivalent-ellipse-collapse-y-scaled-projected-first-union
+d2ell 0 2.25 -4.5 6.375 0
+d2ell 1 4.5 -4.5 12.75 1.75
+d2xf 2 1 0.5 0 0 0 0 -4.5
+d2combine 2 0 union 0.17578125
+end
+case combine-equivalent-ellipse-collapse-y-scaled-projected-first-intersect
+d2ell 0 2.25 -4.5 6.375 0
+d2ell 1 4.5 -4.5 12.75 1.75
+d2xf 2 1 0.5 0 0 0 0 -4.5
+d2combine 2 0 intersect 0.17578125
+end
+case combine-equivalent-ellipse-collapse-x-oblique-local-first-union
+d2ell 0 0 -4.5 0 6.375
+d2ell 1 0 -9 1.75 12.75
+d2xf 3 0 1 0.125 -0.375 1 -4.25 2.5
+d2xf 2 1 0 0 -0.1875 0.5 -4.25 2.5
+d2combine 3 2 union 0.17578125
+end
+case combine-equivalent-ellipse-collapse-x-oblique-local-first-intersect
+d2ell 0 0 -4.5 0 6.375
+d2ell 1 0 -9 1.75 12.75
+d2xf 3 0 1 0.125 -0.375 1 -4.25 2.5
+d2xf 2 1 0 0 -0.1875 0.5 -4.25 2.5
+d2combine 3 2 intersect 0.17578125
+end
+case combine-equivalent-ellipse-collapse-x-oblique-projected-first-union
+d2ell 0 0 -4.5 0 6.375
+d2ell 1 0 -9 1.75 12.75
+d2xf 3 0 1 0.125 -0.375 1 -4.25 2.5
+d2xf 2 1 0 0 -0.1875 0.5 -4.25 2.5
+d2combine 2 3 union 0.17578125
+end
+case combine-equivalent-ellipse-collapse-x-oblique-projected-first-intersect
+d2ell 0 0 -4.5 0 6.375
+d2ell 1 0 -9 1.75 12.75
+d2xf 3 0 1 0.125 -0.375 1 -4.25 2.5
+d2xf 2 1 0 0 -0.1875 0.5 -4.25 2.5
+d2combine 2 3 intersect 0.17578125
+end
+case combine-equivalent-ellipse-collapse-y-oblique-local-first-union
+d2ell 0 0.75 0 -1.875 0
+d2ell 1 1.5 0 -3.75 1.75
+d2xf 3 0 1 -0.5 2 -1 -2.25 4.5
+d2xf 2 1 0.5 -0.25 0 0 -2.25 4.5
+d2combine 3 2 union 0.8125
+end
+case combine-equivalent-ellipse-collapse-y-oblique-local-first-intersect
+d2ell 0 0.75 0 -1.875 0
+d2ell 1 1.5 0 -3.75 1.75
+d2xf 3 0 1 -0.5 2 -1 -2.25 4.5
+d2xf 2 1 0.5 -0.25 0 0 -2.25 4.5
+d2combine 3 2 intersect 0.8125
+end
+case combine-equivalent-ellipse-collapse-y-oblique-projected-first-union
+d2ell 0 0.75 0 -1.875 0
+d2ell 1 1.5 0 -3.75 1.75
+d2xf 3 0 1 -0.5 2 -1 -2.25 4.5
+d2xf 2 1 0.5 -0.25 0 0 -2.25 4.5
+d2combine 2 3 union 0.8125
+end
+case combine-equivalent-ellipse-collapse-y-oblique-projected-first-intersect
+d2ell 0 0.75 0 -1.875 0
+d2ell 1 1.5 0 -3.75 1.75
+d2xf 3 0 1 -0.5 2 -1 -2.25 4.5
+d2xf 2 1 0.5 -0.25 0 0 -2.25 4.5
+d2combine 2 3 intersect 0.8125
+end
 case hollow-0-alt-outline
 d2path 0 alt m -1125899906842624 -1125899906842624 1125899906842624 1125899906842624 0 0.03125 -1 1125899906842624 z
 d2outline 0

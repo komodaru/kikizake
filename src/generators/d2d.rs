@@ -5296,6 +5296,26 @@ d2ell 0 -1.375 2.625 6.375 0
 d2combine 0 0 {op} 0.17578125
 end");
     }
+    for (name, collapsed, left, source, right, tolerance) in [
+        ("x-unit", "3.25 -0.75 0 1.875", "", "3.25 -0.75 1.75 1.875", "0 0 0 1 3.25 0", "0.03515625"),
+        ("y-unit", "-12.5 2.625 -13.5 0", "", "-12.5 2.625 -13.5 1.75", "1 0 0 0 0 2.625", "0.8125"),
+        ("x-scaled", "2.25 -4.5 0 6.375", "", "2.25 -9 1.75 12.75", "0 0 0 0.5 2.25 0", "0.17578125"),
+        ("y-scaled", "2.25 -4.5 6.375 0", "", "4.5 -4.5 12.75 1.75", "0.5 0 0 0 0 -4.5", "0.17578125"),
+        ("x-oblique", "0 -4.5 0 6.375", "1 0.125 -0.375 1 -4.25 2.5", "0 -9 1.75 12.75", "0 0 -0.1875 0.5 -4.25 2.5", "0.17578125"),
+        ("y-oblique", "0.75 0 -1.875 0", "1 -0.5 2 -1 -2.25 4.5", "1.5 0 -3.75 1.75", "0.5 -0.25 0 0 -2.25 4.5", "0.8125"),
+    ] {
+        let (local, left) = if left.is_empty() { (0, String::new()) } else { (3, format!("d2xf 3 0 {left}\n")) };
+        for (order, first, second) in [("local-first", local, 2), ("projected-first", 2, local)] {
+            for op in ["union", "intersect"] {
+                writeln!(s, "case combine-equivalent-ellipse-collapse-{name}-{order}-{op}
+d2ell 0 {collapsed}
+d2ell 1 {source}
+{left}d2xf 2 1 {right}
+d2combine {first} {second} {op} {tolerance}
+end");
+            }
+        }
+    }
     const LIMIT: i64 = 1 << 50;
     const EXTENTS: (i64, i64, i64, i64) = (-LIMIT, LIMIT / 2, LIMIT / 4, -LIMIT / 2);
     let l = LIMIT;

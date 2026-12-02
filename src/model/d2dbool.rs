@@ -1234,32 +1234,60 @@ fn cut_combine_part([a, b]: [usize; 2], lines: &[Line], parts: &[Option<(Part, b
     Ok(keep.then_some(whole))
 }
 
-fn shared_projection(gs: &[&Geom], lines: &[Line]) -> Option<SharedProjection> {
-    let key = |v: f32| if v == 0.0 { 0 } else { v.to_bits() };
-    let (a, b, mut matrix) = match gs {
-        [Geom::Xf(a, first), Geom::Xf(b, second)] if first.map(key) == second.map(key) =>
-            (a.as_ref(), b.as_ref(), *first),
-        [a @ Geom::Ell(_), b @ Geom::Ell(_)] => (*a, *b, [1.0, 0.0, 0.0, 1.0, 0.0, 0.0]),
-        _ => return None,
-    };
+fn ellipse_projection_matrix([cx, cy, rx, ry]: [f32; 4], mut matrix: [f32; 6]) -> [f32; 6] {
     // Ellipse construction clamps its radii to half the rounded local box.
     // An axis of zero extent contributes no direction to the projection.
-    if let (Geom::Ell([cx, cy, rx, ry]), Geom::Ell(_)) = (a, b) {
-        if key(cx - rx.abs()) == key(cx + rx.abs()) {
-            matrix[0] = 0.0;
-            matrix[1] = 0.0;
+    let bits = |v: f32| normalized_zero_bits(f64::from(v));
+    if bits(cx - rx.abs()) == bits(cx + rx.abs()) {
+        matrix[0] = 0.0;
+        matrix[1] = 0.0;
+    }
+    if bits(cy - ry.abs()) == bits(cy + ry.abs()) {
+        matrix[2] = 0.0;
+        matrix[3] = 0.0;
+    }
+    matrix
+}
+
+fn shared_projection(gs: &[&Geom], lines: &[Line], curves: &[[[f64; 2]; 4]]) -> Option<SharedProjection> {
+    fn input(g: &Geom) -> (&Geom, [f32; 6]) {
+        if let Geom::Xf(source, matrix) = g {
+            (source, *matrix)
+        } else {
+            (g, [1.0, 0.0, 0.0, 1.0, 0.0, 0.0])
         }
-        if key(cy - ry.abs()) == key(cy + ry.abs()) {
-            matrix[2] = 0.0;
-            matrix[3] = 0.0;
+    }
+    let [first, second] = gs else { return None };
+    let (a, mut matrix) = input(first);
+    let (b, other) = input(second);
+    let key = |v: f32| if v == 0.0 { 0 } else { v.to_bits() };
+    let same_transform = matrix.map(key) == other.map(key);
+    if let (Geom::Ell(a), Geom::Ell(b)) = (a, b) {
+        matrix = ellipse_projection_matrix(*a, matrix);
+        if !(same_transform && a.map(key) == b.map(key)) {
+            let other = ellipse_projection_matrix(*b, other);
+            // The source boxes and transforms can differ. Share the grouping only
+            // when the surviving axes and all four snapped cubics agree.
+            let same_ray = |a: [f32; 2], b: [f32; 2]| {
+                let [x, y] = a.map(f64::from);
+                let [u, v] = b.map(f64::from);
+                [x, y].map(normalized_zero_bits) == [u, v].map(normalized_zero_bits)
+                    || normalized_zero_bits(x * v) == normalized_zero_bits(y * u) && x * u + y * v > 0.0
+            };
+            let [x, y, u, v, _, _] = matrix;
+            let [ox, oy, ou, ov, _, _] = other;
+            let (left, right) = curves.split_at_checked(4)?;
+            if !same_ray([x, y], [ox, oy]) || !same_ray([u, v], [ou, ov]) || left != right {
+                return None;
+            }
         }
     }
     let [x, y, u, v, _, _] = matrix;
     let horizontal = lines.first().is_none_or(|first| lines.iter().all(|line| line.s.1 == first.s.1 && line.e.1 == first.s.1));
     let axis = ProjectionAxis::from_matrix(matrix, horizontal)?;
     let shape = match (a, b) {
-        (Geom::Ell(a), Geom::Ell(b)) if a.map(key) == b.map(key) => SharedShape::Ellipse,
-        (Geom::RRect(a), Geom::RRect(b)) if a.map(key) == b.map(key) => {
+        (Geom::Ell(_), Geom::Ell(_)) => SharedShape::Ellipse,
+        (Geom::RRect(a), Geom::RRect(b)) if same_transform && a.map(key) == b.map(key) => {
             let [l, t, r, b, rx, ry] = *a;
             let (radius, span) = match axis {
                 ProjectionAxis::ForwardX | ProjectionAxis::ReverseX => (rx, r - l),
@@ -1445,7 +1473,7 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
             }
         }
     }
-    let shared_projection = shared_projection(gs, &lines);
+    let shared_projection = shared_projection(gs, &lines, &curves);
     let collinear_path = outline_path && spans_are_collinear(&lines, &curves);
     let spans = |curve| lines.iter().zip(&parts).filter_map(move |(line, part)| {
         part.filter(|(part, _)| part.curve == curve).map(|_| (line.s, line.e))
