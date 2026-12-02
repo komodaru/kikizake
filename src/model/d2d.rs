@@ -211,6 +211,14 @@ impl Geom {
         }
     }
 
+    fn is_ellipse(&self) -> bool {
+        match self {
+            Geom::Ell(_) => true,
+            Geom::Xf(g, _) => g.is_ellipse(),
+            Geom::Rect(_) | Geom::RRect(_) | Geom::Path { .. } | Geom::BezierPath { .. } => false,
+        }
+    }
+
     pub(super) fn is_bezier_path(&self) -> bool {
         match self {
             Geom::BezierPath { .. } => true,
@@ -2336,16 +2344,21 @@ pub enum Drawn {
     Dropped,
 }
 
-/// a pushed layer: the pixels under it (drawing goes into a new transparent surface), its
-/// content bounds in pixels, its opacity byte, and optional coverage per pixel
+#[derive(Clone, PartialEq, Debug)]
+enum LayerComposition {
+    Mask(Vec<u32>),
+    CopyBacking,
+    Unmodeled,
+}
+
+/// a pushed layer: the pixels under it, its backing bounds, and the PopLayer operation
 #[derive(Clone, PartialEq, Debug)]
 pub struct Layer {
     pub below: Vec<[u8; 4]>,
     pub opacity: u32,
     /// Device pixels backed by the layer while it is pushed.
     pub surface: [usize; 4],
-    /// Coverage for source-over. None copies the layer surface directly.
-    pub cover: Option<Vec<u32>>,
+    composition: LayerComposition,
 }
 
 /// what PushAxisAlignedClip and PushLayer push; each pop takes its own kind off the top
@@ -2408,24 +2421,28 @@ impl Clip {
 
 impl Layer {
     /// MEASURED (D2D.LAYER): combine the layer with the surface saved at the push.
-    fn composite(&self, top: &[[u8; 4]], w: usize) -> Vec<[u8; 4]> {
+    fn composite(&self, top: &[[u8; 4]], w: usize) -> Res<Vec<[u8; 4]>> {
         let mut px = self.below.clone();
-        if let Some(cover) = &self.cover {
-            for ((pixel, &source), &k) in px.iter_mut().zip(top).zip(cover) {
-                if k != 0 {
-                    let source = mul8(source, self.opacity);
-                    *pixel = over(mul8(source, k), *pixel);
+        match &self.composition {
+            LayerComposition::Mask(cover) => {
+                for ((pixel, &source), &k) in px.iter_mut().zip(top).zip(cover) {
+                    if k != 0 {
+                        let source = mul8(source, self.opacity);
+                        *pixel = over(mul8(source, k), *pixel);
+                    }
                 }
             }
-        } else {
-            let [l, t, r, b] = self.surface;
-            for (x, y, pixel, source) in paired_pixels(&mut px, top, w) {
-                if (l..r).contains(&x) && (t..b).contains(&y) {
-                    *pixel = mul8(source, self.opacity);
+            LayerComposition::CopyBacking => {
+                let [l, t, r, b] = self.surface;
+                for (x, y, pixel, source) in paired_pixels(&mut px, top, w) {
+                    if (l..r).contains(&x) && (t..b).contains(&y) {
+                        *pixel = mul8(source, self.opacity);
+                    }
                 }
             }
+            LayerComposition::Unmodeled => return Err(Fail::Unmodeled(open::D2D_RT)),
         }
-        px
+        Ok(px)
     }
 }
 
@@ -3226,6 +3243,17 @@ impl D2d {
                                     // A failed cut leaves the backing surface to be copied.
                                     return layer_push(tg, inside, o, surface);
                                 }
+                                if bounds[0].is_infinite() || bounds[2].is_infinite() {
+                                    hit(clause::D2D_LAYER_CURVE);
+                                    // The bounds retain the backing even when the stencil
+                                    // cannot be prepared from the overflowing coordinates.
+                                    let composition = if g.is_ellipse() && m[1] == 0.0 && m[2] == 0.0 {
+                                        LayerComposition::CopyBacking
+                                    } else {
+                                        LayerComposition::Unmodeled
+                                    };
+                                    return push_layer(tg, composition, o, surface);
+                                }
                             }
                             let (wind, ps) = fixed_polys(tg, &g, Frame::Antialiased, CurveClip::StrokeOrLayer)?;
                             let inside = samples16(tg, &ps, wind);
@@ -3403,8 +3431,8 @@ impl D2d {
                 match (t[0].as_str(), tg.stack.last()) {
                     ("d2poplayer", Some(Pushed::Layer(l))) => {
                         let l = l.clone();
+                        tg.px = l.composite(&tg.px, tg.w)?;
                         tg.stack.pop();
-                        tg.px = l.composite(&tg.px, tg.w);
                         tg.keep_clipped(&l.below);
                     }
                     ("d2unclip", Some(Pushed::Clip { .. })) => {
@@ -4226,7 +4254,13 @@ fn device_layer_bounds(tg: &Target, r: [f32; 4]) -> (Vec<u64>, [f64; 4]) {
 /// PushLayer after its coverage: the error of a layer pushed again, else the layer put on the
 /// stack over a transparent surface
 fn layer_push(tg: &mut Target, inside: Option<Vec<u64>>, o: f32, bounds: [f64; 4]) -> Res<()> {
-    let cover = inside.map(|samples| samples.into_iter().map(|s| Samples::Mask.byte(s.count_ones())).collect());
+    let composition = inside.map_or(LayerComposition::CopyBacking, |samples| {
+        LayerComposition::Mask(samples.into_iter().map(|s| Samples::Mask.byte(s.count_ones())).collect())
+    });
+    push_layer(tg, composition, o, bounds)
+}
+
+fn push_layer(tg: &mut Target, composition: LayerComposition, o: f32, bounds: [f64; 4]) -> Res<()> {
     // (MEASURED, D2D.LAYER.INUSE: the one ID2D1Layer pushed again while pushed is
     // D2DERR_LAYER_ALREADY_IN_USE)
     if tg.stack.iter().any(|p| matches!(p, Pushed::Layer(_))) {
@@ -4242,9 +4276,15 @@ fn layer_push(tg: &mut Target, inside: Option<Vec<u64>>, o: f32, bounds: [f64; 4
             surface = intersect_bounds(surface, clip.surface());
         }
     }
+    let [left, top, right, bottom] = surface;
+    let composition = if matches!(composition, LayerComposition::Unmodeled) && (left >= right || top >= bottom) {
+        LayerComposition::CopyBacking
+    } else {
+        composition
+    };
     let opacity = (o * 255.0).round_ties_even().clamp(0.0, 255.0) as u32;
     let below = std::mem::replace(&mut tg.px, vec![[0; 4]; tg.w * tg.h]);
-    tg.stack.push(Pushed::Layer(Layer { below, opacity, surface, cover }));
+    tg.stack.push(Pushed::Layer(Layer { below, opacity, surface, composition }));
     tg.depth += 1;
     Ok(())
 }

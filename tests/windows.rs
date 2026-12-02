@@ -805,6 +805,9 @@ fn models_match_windows() {
                         || name.starts_with("layer-wide-curve-device-nonfinite-local-ellipse-")
                         || name.starts_with("layer-local-curve-ellipse-")
                         || name.starts_with("layer-local-curve-rounded-")
+                        || name.starts_with("layer-local-curve-attached-x-")
+                        || name == "layer-local-curve-attached-rotated-backing"
+                        || name == "layer-local-curve-attached-path-backing"
                         || name.starts_with("aliased-grid-tie-")
                         || name.starts_with("tess-number-")
                         || name.starts_with("simp-number-")

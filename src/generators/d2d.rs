@@ -4110,7 +4110,10 @@ end");
         ("ellipse-radius", "d2ell 0 3.5 3.5 0xff800000 1.25", "1 0 0 1 0 0", "-2 1 7 7", 0),
         ("rounded-nan-radius", "d2rrect 0 0.25 0.25 6.25 5.25 0x7fc00000 1.25", "1 0 0 1 0 0", "-2 1 7 7", 0),
         ("rounded-infinite-radius", "d2rrect 0 0.25 0.25 6.25 5.25 0x7f800000 1.25", "1 0 0 1 0 0", "-2 1 7 7", 0),
-        ("open-attached-overflow", "d2ell 0 0.5 3.5 2.5 2.75\nd2xf 1 0 2e38 0 0 1 0 0", "1 0 0 1 0 0", "0xff800000 0xff800000 0x7f800000 0x7f800000", 1),
+        ("attached-x-overflow", "d2ell 0 0.5 3.5 2.5 2.75\nd2xf 1 0 2e38 0 0 1 0 0", "1 0 0 1 0 0", "0xff800000 0xff800000 0x7f800000 0x7f800000", 1),
+        ("attached-x-reflected", "d2ell 0 0.5 3.5 2.5 2.75\nd2xf 1 0 2e38 0 0 1 0 0", "-1 0 0 -1 3 7", "0xff800000 0xff800000 0x7f800000 0x7f800000", 1),
+        ("attached-rotated", "d2rrect 0 -5.5 0.25 5.5 2.5 2.5 0.75\nd2xf 1 0 0 2.5e38 1.75 0 0 0.875", "0 -1 1 0 -1.625 0.75", "0xff800000 1 0x7f800000 7", 1),
+        ("attached-path", "d2path 0 alt m -0.125 5.25 c -0.125 2 13.5 2 13.5 5.25 c 13.5 8.625 -0.125 8.625 -0.125 5.25 z\nd2xf 1 0 2.375e38 0 0 2.25 0 -0.375", "2 0 0 0.75 2.5 -1.5", "0xff800000 0xff800000 0x7f800000 0x7f800000", 1),
     ] {
         for (stage, pop) in [("backing", ""), ("composite", "d2poplayer\n")] {
             writeln!(s, "case layer-local-curve-{name}-{stage}
