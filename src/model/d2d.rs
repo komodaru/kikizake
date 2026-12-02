@@ -4610,7 +4610,9 @@ fn cut_wide_layer_curves(figs: &[Fig], [l, t, r, b]: [f32; 4], world: &M) -> Opt
     }
     let x_overflow = curve_points(&device).any(|(x, _)| x.is_infinite());
     let y_overflow = curve_points(&device).any(|(_, y)| y.is_infinite());
-    if (x_overflow && y_overflow) || ((x_overflow || y_overflow) && world.iter().any(|v| !v.is_finite())) {
+    // With a finite transform the infinite vertices still bound the backing
+    // surface, including when both device axes overflow.
+    if (x_overflow || y_overflow) && world.iter().any(|v| !v.is_finite()) {
         return None;
     }
     Some(device)

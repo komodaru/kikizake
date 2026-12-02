@@ -4045,6 +4045,12 @@ end");
         ("shear-y-touching-outside", "d2ell 0 0 7.5 1e19 0.375", "1 -2.75e37 0 1 0 0", "-1.125 0 2.625 0x40e3ffff"),
         ("shear-x-touching-coverage", "d2rrect 0 -1e33 2.6875 1e33 2.8125 5e32 0.03125", "1 0 -0.375 1 4 -0.25", "-2 2.8125 8 6.4375"),
         ("shear-biaxial-overflow", "d2ell 0 0 3.5 1e19 1.25", "1 8e37 8e37 1 0 0", "-2 1 7 7"),
+        ("shear-biaxial-overflow-transposed", "d2ell 0 3.5 0 1.25 1e19", "1 8e37 8e37 1 0 0", "-2 1 7 7"),
+        ("shear-biaxial-overflow-rounded", "d2rrect 0 -1e19 2.25 1e19 4.75 0.5 1", "1 8e37 8e37 1 0 0", "-2 1 7 7"),
+        ("shear-biaxial-overflow-path", "d2path 0 alt m -1e19 3 c -1e19 2 1e19 2 1e19 3 c 1e19 5 -1e19 5 -1e19 3 z", "1 8e37 -8e37 1 0 0", "-2 1 7 7"),
+        ("shear-biaxial-overflow-enclosing", "d2ell 0 0 0 1e19 1e19", "1 8e37 8e37 1 0 0", "-7 -7 7 7"),
+        ("shear-biaxial-overflow-partial", "d2ell 0 0 0 1e19 1e19", "1 -8e37 8e37 1 3.125 0", "-7 -7 0 0"),
+        ("shear-biaxial-overflow-reflected", "d2ell 0 0 0 1e19 1e19", "1 -8e37 -8e37 1 0 0", "-7 -7 0 0"),
     ] {
         for (stage, pop) in [("backing", ""), ("composite", "d2poplayer\n")] {
             writeln!(s, "case layer-wide-curve-device-{name}-{stage}
