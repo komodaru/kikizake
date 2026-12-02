@@ -1801,10 +1801,10 @@ fn walked(x: i64, y: i64, w: i64, h: i64, fmt: Fmt) -> Res<Walked> {
 
 #[cfg(kani)]
 mod span_address_proofs {
-    use super::{walked, Fmt, Walked};
+    use super::{walked, Fail, Fmt, Walked};
 
-    // Cover the measured right edge and Ramp's preceding-row pixel. Its first-row
-    // case would address before the surface and is outside this proof.
+    // Cover every target column and its immediate neighbors, including the
+    // explicit out-of-surface result on the first row.
     #[kani::proof]
     fn neighboring_span_addresses_preserve_store_position() {
         let fmt = match kani::any::<u8>() & 3 {
@@ -1819,11 +1819,30 @@ mod span_address_proofs {
         let h = 1 + i64::from(kani::any::<u8>());
         let x = i64::from(kani::any::<i16>());
         let y = i64::from(kani::any::<u8>());
-        kani::assume((-1..=w).contains(&x) && y < h && (x >= 0 || y > 0));
+        kani::assume((-1..=w).contains(&x) && y < h);
+        let answer = walked(x, y, w, h, fmt);
+        if x == -1 && y == 0 {
+            assert!(matches!(answer, Err(Fail::Unmodeled(_))));
+            return;
+        }
         let bytes = i64::try_from(fmt.bytes()).unwrap();
         let pitch = crate::model::ddraw::pitch(w, u32::try_from(bytes * 8).unwrap());
         let pad = pitch - w * bytes;
-        let answer = walked(x, y, w, h, fmt).unwrap();
+        let answer = answer.unwrap();
+        if let Walked::In { k, offset } = &answer {
+            let (column, row_delta) = if x == -1 {
+                (w - 1, -1)
+            } else if x == w {
+                (0, 1)
+            } else {
+                (x, 0)
+            };
+            let row = y + row_delta;
+            assert!((0..w).contains(&column) && (0..h).contains(&row));
+            assert_eq!(i64::try_from(*k).unwrap(), row * w + column);
+            // Both addresses are relative to the requested row's pitch.
+            assert_eq!(x * bytes, row_delta * pitch + column * bytes + i64::from(*offset));
+        }
         if (0..w).contains(&x) {
             assert!(matches!(answer, Walked::In { k, offset: 0 } if i64::try_from(k).unwrap() == y * w + x));
         } else if pad >= bytes {
