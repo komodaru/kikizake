@@ -6759,6 +6759,31 @@ end");
             }
         }
     }
+    // A very short axis makes a one-bit difference in the inverse slope visible.
+    let inverse_stops = "5 0 20 75 205 255 0.25 255 100 30 255 0.5 0 240 50 255 0.75 240 10 180 255 1 10 10 10 255";
+    for (mapping, world, center, other_center, scale, other_radius) in [
+        ("horizontal", identity, 7.5, 2.5, 1.0, 3.5),
+        ("vertical", identity, 7.5, 2.5, 1.0, 3.5),
+        ("scaled", "2 0 0 0.5 1 -0.5", 3.25, 6.0, 2.0, 7.0),
+        ("reflected", "-1 0 0 1 24 0", 16.5, 2.5, -1.0, 3.5),
+    ] {
+        for (profile, exp, sign, steps, gamma, opacity) in [
+            ("offset", -14, 1.0, -3.0, 22, 1.0),
+            ("signed", -15, -1.0, 0.0, 10, 0.75),
+            ("narrow", -18, 1.0, 4.0, 22, 0.75),
+        ] {
+            let c = center + steps * binary_magnitude(-20);
+            let radius = sign * binary_magnitude(exp) / scale;
+            let (cx, cy, rx, ry) = if mapping == "vertical" { (other_center, c, other_radius, radius) } else { (c, other_center, radius, other_radius) };
+            writeln!(s, "case radial-diagonal-inverse-{mapping}-{profile}
+d2target 12 12
+d2aa aliased
+d2xform {world}
+d2grad -100 -100 100 100 rad {gamma} clamp {cx} {cy} 0 0 {rx} {ry} {inverse_stops} {opacity} {identity}
+d2read
+end");
+        }
+    }
     let rotation = "0.75 0.5 -0.5 0.75 0 0";
     let shear = "1 0.375 0.5 1 0 0";
     let double = "2 0 0 2 0 0";

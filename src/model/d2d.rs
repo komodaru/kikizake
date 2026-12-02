@@ -2008,7 +2008,15 @@ impl Ramp {
             return Some(Self::one_texel(stops, gamma, ext, true));
         }
         let k = 1.0 / tn as f32;
-        let m: M = [i * m22, -m12 * i, -m21 * i, i * m11, (m21 * m32 - m22 * m31) * i, (m12 * m31 - m11 * m32) * i].map(|v| v * k);
+        // A centered clamped ellipse with a diagonal mapping uses separate reciprocals
+        // for the sampling slopes. Translation still uses the determinant reciprocal.
+        let diagonal_clamp = ext == Extend::Clamp && o.0 == 0.0 && o.1 == 0.0 && m12 == 0.0 && m21 == 0.0 && det.is_finite();
+        let (sx, sy) = if diagonal_clamp {
+            (1.0 / m11, 1.0 / m22)
+        } else {
+            (i * m22, i * m11)
+        };
+        let m: M = [sx, -m12 * i, -m21 * i, sy, (m21 * m32 - m22 * m31) * i, (m12 * m31 - m11 * m32) * i].map(|v| v * k);
         let h = 0.5 / tn as f32;
         let rr = s1 / tn as f32;
         let focal = (o.0 != 0.0 || o.1 != 0.0).then(|| {
