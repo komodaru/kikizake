@@ -4051,6 +4051,7 @@ end");
         ("shear-biaxial-overflow-enclosing", "d2ell 0 0 0 1e19 1e19", "1 8e37 8e37 1 0 0", "-7 -7 7 7"),
         ("shear-biaxial-overflow-partial", "d2ell 0 0 0 1e19 1e19", "1 -8e37 8e37 1 3.125 0", "-7 -7 0 0"),
         ("shear-biaxial-overflow-reflected", "d2ell 0 0 0 1e19 1e19", "1 -8e37 -8e37 1 0 0", "-7 -7 0 0"),
+        ("shear-biaxial-finite-local", "d2ell 0 0 3.5 2 1.25", "1 8e37 8e37 1 0 0", "-2 1 7 7"),
     ] {
         for (stage, pop) in [("backing", ""), ("composite", "d2poplayer\n")] {
             writeln!(s, "case layer-wide-curve-device-{name}-{stage}
