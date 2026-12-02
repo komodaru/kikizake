@@ -40681,6 +40681,180 @@ d2fill 0 0 8 8 255 192 33 255
 d2poplayer
 d2read
 end
+case layer-swapped-cubic-nan-infinite-ends-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -2.5 1 c -0.25 -1 0.25 3 3.5 2 z
+d2xf 1 0 0 0x7f000000 -2 0 2 0
+d2inv 0 0x7f000000 -2 0 2 0
+d2bounds 1
+d2bounds 1 0 0.5 -2 0 1 2.5
+d2xform 0 0.5 -2 0 1 2.5
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-swapped-cubic-nan-infinite-ends-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -2.5 1 c -0.25 -1 0.25 3 3.5 2 z
+d2xf 1 0 0 0x7f000000 -2 0 2 0
+d2inv 0 0x7f000000 -2 0 2 0
+d2bounds 1
+d2bounds 1 0 0.5 -2 0 1 2.5
+d2xform 0 0.5 -2 0 1 2.5
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-swapped-cubic-nan-infinite-ends-open-figure-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -2.5 1 c -0.25 -1 0.25 3 3.5 2 o
+d2xf 1 0 0 0x7f000000 -2 0 2 0
+d2inv 0 0x7f000000 -2 0 2 0
+d2bounds 1
+d2bounds 1 0 0.5 -2 0 1 2.5
+d2xform 0 0.5 -2 0 1 2.5
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-swapped-cubic-nan-infinite-ends-open-figure-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -2.5 1 c -0.25 -1 0.25 3 3.5 2 o
+d2xf 1 0 0 0x7f000000 -2 0 2 0
+d2inv 0 0x7f000000 -2 0 2 0
+d2bounds 1
+d2bounds 1 0 0.5 -2 0 1 2.5
+d2xform 0 0.5 -2 0 1 2.5
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-swapped-cubic-nan-infinite-ends-explicit-close-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -2.5 1 c -0.25 -1 0.25 3 3.5 2 -2.5 1 z
+d2xf 1 0 0 0x7f000000 -2 0 2 0
+d2inv 0 0x7f000000 -2 0 2 0
+d2bounds 1
+d2bounds 1 0 0.5 -2 0 1 2.5
+d2xform 0 0.5 -2 0 1 2.5
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-swapped-cubic-nan-infinite-ends-explicit-close-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -2.5 1 c -0.25 -1 0.25 3 3.5 2 -2.5 1 z
+d2xf 1 0 0 0x7f000000 -2 0 2 0
+d2inv 0 0x7f000000 -2 0 2 0
+d2bounds 1
+d2bounds 1 0 0.5 -2 0 1 2.5
+d2xform 0 0.5 -2 0 1 2.5
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-swapped-cubic-nan-infinite-ends-finite-junction-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -2.5 1 c -0.25 -1 0.25 3 3.5 2 0.5 1.5 -2.5 1 z
+d2xf 1 0 0 0x7f000000 -2 0 2 0
+d2inv 0 0x7f000000 -2 0 2 0
+d2bounds 1
+d2bounds 1 0 0.5 -2 0 1 2.5
+d2xform 0 0.5 -2 0 1 2.5
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-swapped-cubic-nan-infinite-ends-finite-junction-open
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -2.5 1 c -0.25 -1 0.25 3 3.5 2 0.5 1.5 -2.5 1 z
+d2xf 1 0 0 0x7f000000 -2 0 2 0
+d2inv 0 0x7f000000 -2 0 2 0
+d2bounds 1
+d2bounds 1 0 0.5 -2 0 1 2.5
+d2xform 0 0.5 -2 0 1 2.5
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-swapped-cubic-nan-infinite-ends-shifted-lines-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -2.5 1 c -0.25 -1 0.25 3 3.5 2 4 2.5 -5 3 z
+d2xf 1 0 0 0x7f000000 -2 0 2 0x7e000000
+d2inv 0 0x7f000000 -2 0 2 0x7e000000
+d2bounds 1
+d2bounds 1 0 0.5 2 0 -0.75 3
+d2xform 0 0.5 2 0 -0.75 3
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-swapped-cubic-nan-infinite-ends-shifted-lines-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -2.5 1 c -0.25 -1 0.25 3 3.5 2 4 2.5 -5 3 z
+d2xf 1 0 0 0x7f000000 -2 0 2 0x7e000000
+d2inv 0 0x7f000000 -2 0 2 0x7e000000
+d2bounds 1
+d2bounds 1 0 0.5 2 0 -0.75 3
+d2xform 0 0.5 2 0 -0.75 3
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-swapped-cubic-nan-infinite-ends-one-device-bound-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -2.5 1 c -0.25 -1 0.25 3 3.5 2 z
+d2xf 1 0 0 0xff000000 -2 0 2 0xfe000000
+d2inv 0 0xff000000 -2 0 2 0xfe000000
+d2bounds 1
+d2bounds 1 0 -0.375 0.625 0 -0.75 4
+d2xform 0 -0.375 0.625 0 -0.75 4
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-swapped-cubic-nan-infinite-ends-one-device-bound-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -2.5 1 c -0.25 -1 0.25 3 3.5 2 z
+d2xf 1 0 0 0xff000000 -2 0 2 0xfe000000
+d2inv 0 0xff000000 -2 0 2 0xfe000000
+d2bounds 1
+d2bounds 1 0 -0.375 0.625 0 -0.75 4
+d2xform 0 -0.375 0.625 0 -0.75 4
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
 case layer-frame-clip-pop-clip
 d2target 8 8
 d2clear 19 55 87 201
