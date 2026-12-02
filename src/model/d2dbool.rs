@@ -1245,11 +1245,11 @@ fn shared_projection(gs: &[&Geom], lines: &[Line]) -> Option<SharedProjection> {
     // Ellipse construction clamps its radii to half the rounded local box.
     // An axis of zero extent contributes no direction to the projection.
     if let (Geom::Ell([cx, cy, rx, ry]), Geom::Ell(_)) = (a, b) {
-        if cx - rx.abs() == cx + rx.abs() {
+        if key(cx - rx.abs()) == key(cx + rx.abs()) {
             matrix[0] = 0.0;
             matrix[1] = 0.0;
         }
-        if cy - ry.abs() == cy + ry.abs() {
+        if key(cy - ry.abs()) == key(cy + ry.abs()) {
             matrix[2] = 0.0;
             matrix[3] = 0.0;
         }
