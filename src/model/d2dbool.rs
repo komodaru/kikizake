@@ -8,7 +8,7 @@
 use std::cmp::Ordering;
 use std::collections::HashMap;
 
-use super::d2d::{bounds_all, curve_points, flatten_t, shape, Fig, Geom, Seg};
+use super::d2d::{bounds_all, curve_points, flatten_t, mul, shape, Fig, Geom, M, Seg, IDENTITY};
 use super::d2dtess::{cross, cuts, head_direction_order, head_order, output_coordinate, pair_point, snap_workspace, sweep, tail_direction_order, workspace_coordinate, workspace_point, Line, Pt, Q, Workspace, I};
 use super::{Fail, Res};
 use crate::spec::{clause, hit, open};
@@ -1267,18 +1267,35 @@ fn ellipse_grid_collapse(lines: &[Line], curves: &[[[f64; 2]; 4]]) -> [bool; 2] 
 }
 
 fn shared_projection(gs: &[&Geom], lines: &[Line], curves: &[[[f64; 2]; 4]], centered: bool) -> Option<SharedProjection> {
-    fn input(g: &Geom) -> (&Geom, [f32; 6]) {
-        if let Geom::Xf(source, matrix) = g {
-            (source, *matrix)
-        } else {
-            (g, [1.0, 0.0, 0.0, 1.0, 0.0, 0.0])
+    fn input(mut g: &Geom) -> (&Geom, M, bool) {
+        let mut combined = None;
+        let mut nested = false;
+        while let Geom::Xf(source, matrix) = g {
+            nested |= combined.is_some();
+            combined = Some(combined.map_or(*matrix, |outer| mul(matrix, &outer)));
+            g = source;
         }
+        (g, combined.unwrap_or(IDENTITY), nested)
     }
     let [first, second] = gs else { return None };
-    let (a, mut matrix) = input(first);
-    let (b, other) = input(second);
+    let (a, mut matrix, left_nested) = input(first);
+    let (b, other, right_nested) = input(second);
     let key = |v: f32| if v == 0.0 { 0 } else { v.to_bits() };
-    let same_transform = matrix.map(key) == other.map(key);
+    // Composition identifies the source direction. The actual curve points
+    // still visit each transform, so different chains need a coincidence check.
+    let same_matrix = matrix.map(key) == other.map(key);
+    let same_curves = || curves.split_at_checked(4).is_some_and(|(left, right)| left == right);
+    let same_lines = || lines.iter().position(|line| line.tag == 1)
+        .and_then(|split| lines.split_at_checked(split))
+        .is_some_and(|(left, right)| {
+            let geometry = |line: &Line| (line.s, line.e, line.dir);
+            left.iter().map(geometry).eq(right.iter().map(geometry))
+        });
+    let same_transform = if left_nested || right_nested {
+        first == second
+    } else {
+        same_matrix
+    };
     if let (Geom::Ell(a), Geom::Ell(b)) = (a, b) {
         let grid = if centered { [false; 2] } else { ellipse_grid_collapse(lines, curves) };
         matrix = ellipse_projection_matrix(*a, matrix, grid);
@@ -1294,8 +1311,7 @@ fn shared_projection(gs: &[&Geom], lines: &[Line], curves: &[[[f64; 2]; 4]], cen
             };
             let [x, y, u, v, _, _] = matrix;
             let [ox, oy, ou, ov, _, _] = other;
-            let (left, right) = curves.split_at_checked(4)?;
-            if !same_ray([x, y], [ox, oy]) || !same_ray([u, v], [ou, ov]) || left != right {
+            if !same_ray([x, y], [ox, oy]) || !same_ray([u, v], [ou, ov]) || !same_curves() {
                 return None;
             }
         }
@@ -1305,7 +1321,9 @@ fn shared_projection(gs: &[&Geom], lines: &[Line], curves: &[[[f64; 2]; 4]], cen
     let axis = ProjectionAxis::from_matrix(matrix, horizontal)?;
     let shape = match (a, b) {
         (Geom::Ell(_), Geom::Ell(_)) => SharedShape::Ellipse,
-        (Geom::RRect(a), Geom::RRect(b)) if same_transform && a.map(key) == b.map(key) => {
+        (Geom::RRect(a), Geom::RRect(b)) if a.map(key) == b.map(key)
+            && (same_transform || same_matrix && same_curves() && same_lines()) =>
+        {
             let [l, t, r, b, rx, ry] = *a;
             let (radius, span) = match axis {
                 ProjectionAxis::ForwardX | ProjectionAxis::ReverseX => (rx, r - l),

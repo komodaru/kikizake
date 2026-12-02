@@ -5341,6 +5341,32 @@ d2combine 1 1 {op} 0.0234375
 end");
         }
     }
+    for (name, commands, nested, tolerance) in [
+        ("oblique", "d2ell 0 3.25 -4.625 1.875 12.5\nd2xf 1 0 0 0 -0.5 0.625 4.125 -2.375\nd2xf 2 0 0 0 -0.25 1 1.25 -3.5\nd2xf 3 2 1 1.5 -0.25 1 2 -0.75", 3, "0.8125"),
+        ("three-transforms", "d2ell 0 0 0 3 5\nd2xf 1 0 -2 0 0 0 2 -3\nd2xf 2 0 0 2 -1 0 0 0\nd2xf 3 2 0 0 -0.5 0.25 0 0\nd2xf 4 3 2 0.125 0 0.25 2 -3", 4, "0.17578125"),
+        ("rounded", "d2rrect 0 -3 -1 11 14 2 3\nd2xf 1 0 0 0 0.25 0.5 -2.125 1\nd2xf 2 0 0 0 2 1 7 2\nd2xf 3 2 0.125 0 0 0.5 -3 0", 3, "0.17578125"),
+        ("rounded-clamped", "d2rrect 0 -4 -5 4 5 4 5\nd2xf 1 0 1 0.5 0 0 -2 -2.5\nd2xf 2 0 0 2 -0.5 0 1 -4\nd2xf 3 2 0 0 0.5 0.25 0 -1.5", 3, "0.8125"),
+    ] {
+        for (order, first, second) in [("nested", nested, nested), ("flat-first", 1, nested), ("nested-first", nested, 1)] {
+            for op in ["union", "intersect"] {
+                writeln!(s, "case combine-nested-collapse-{name}-{order}-{op}
+{commands}
+d2combine {first} {second} {op} {tolerance}
+end");
+            }
+        }
+    }
+    // Composing these matrices changes a rounded coordinate of the curve.
+    let fractional = "d2xf 1 0 0 0 0.853972852230072 0.038782961666584015 1.5701498985290527 -4.5971293449401855\nd2xf 2 0 0.25 0 0 3.1415927 -3.1415927 1.234567\nd2xf 3 2 0 0 0.271828 0.012345 1.23456 -4.61237";
+    for (shape, source) in [("ellipse", "d2ell 0 3.25 -4.625 1.875 12.5"), ("rounded", "d2rrect 0 -3 -1 11 14 2 3")] {
+        for (mapping, slot) in [("flat", 1), ("nested", 3)] {
+            writeln!(s, "case combine-nested-collapse-fractional-{shape}-{mapping}
+{source}
+{fractional}
+d2combine {slot} {slot} union 0.8125
+end");
+        }
+    }
     const LIMIT: i64 = 1 << 50;
     const EXTENTS: (i64, i64, i64, i64) = (-LIMIT, LIMIT / 2, LIMIT / 4, -LIMIT / 2);
     let l = LIMIT;
