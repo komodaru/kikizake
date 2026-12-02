@@ -890,13 +890,22 @@ fn hollow_figures(edges: &[HollowEdge], curves: &[[[f64; 2]; 4]], steps: &[usize
             figures.push((v, Fig { start, segs, closed }));
             continue;
         }
-        let cubic = |part: Part, reverse: bool, point, shared| -> Res<Seg> {
+        let cubic = |part: Part, reverse: bool, point, shared, pair| -> Res<Seg> {
             let curve = curves.get(part.curve).ok_or_else(bad)?;
             if shared {
                 let projection = projection.ok_or_else(bad)?;
                 let count = steps.get(part.curve).copied().ok_or_else(bad)?;
                 let step = part.emitted_step(count, reverse);
-                shared_outline_cubic(*curve, part, reverse, point, projection, (count, step, grouping), &restore)
+                let connector_flip = if pair && connector_groups.is_some() {
+                    match part.curve % 4 {
+                        1 if part.ta >= 0.5 => Some(true),
+                        0 if step % 2 == 1 => Some(step % 4 == 1),
+                        _ => None,
+                    }
+                } else {
+                    None
+                };
+                shared_outline_cubic(*curve, part, reverse, point, projection, (count, step, grouping, connector_flip), &restore)
             } else {
                 Ok(outline_cubic(*curve, part, reverse, point, &out))
             }
@@ -920,18 +929,21 @@ fn hollow_figures(edges: &[HollowEdge], curves: &[[[f64; 2]; 4]], steps: &[usize
             let previous = pending.take();
             let joined = match (previous, part) {
                 (Some((first, rev, _, remaining)), Some((next, dir))) if edge.shared_curve && rev == dir =>
-                    first.then(next, rev).map(|both| (both, rev, remaining.saturating_sub(1))),
+                    first.then(next, rev).map(|both| {
+                        let pair = first.step.checked_sub(next.step) == Some(1);
+                        (both, rev, remaining.saturating_sub(1), pair)
+                    }),
                 _ => None,
             };
-            if let Some((both, rev, remaining)) = joined {
+            if let Some((both, rev, remaining, pair)) = joined {
                 if remaining == 0 {
-                    segs.push(cubic(both, rev, p, true)?);
+                    segs.push(cubic(both, rev, p, true, pair)?);
                 } else {
                     pending = Some((both, rev, p, remaining));
                 }
             } else {
                 if let Some((old, rev, point, _)) = previous {
-                    segs.push(cubic(old, rev, point, true)?);
+                    segs.push(cubic(old, rev, point, true, false)?);
                 }
                 match (part, projection.filter(|_| edge.shared_curve)) {
                     (Some((next, rev)), Some(projection)) => {
@@ -947,12 +959,12 @@ fn hollow_figures(edges: &[HollowEdge], curves: &[[[f64; 2]; 4]], steps: &[usize
                         };
                         let remaining = group.saturating_sub(1);
                         if remaining == 0 {
-                            segs.push(cubic(next, rev, p, true)?);
+                            segs.push(cubic(next, rev, p, true, false)?);
                         } else {
                             pending = Some((next, rev, p, remaining));
                         }
                     }
-                    (Some((next, rev)), None) => segs.push(cubic(next, rev, p, false)?),
+                    (Some((next, rev)), None) => segs.push(cubic(next, rev, p, false, false)?),
                     (None, _) => segs.push(Seg::L(p)),
                 }
             }
@@ -963,7 +975,7 @@ fn hollow_figures(edges: &[HollowEdge], curves: &[[[f64; 2]; 4]], steps: &[usize
             at = next;
         };
         if let Some((part, rev, point, _)) = pending {
-            segs.push(cubic(part, rev, point, true)?);
+            segs.push(cubic(part, rev, point, true, false)?);
         }
         figures.push((v, Fig { start, segs, closed: start == last }));
     }
@@ -1034,7 +1046,7 @@ fn orient_cubic(mut curve: [[f64; 2]; 4], mut part: Part, reverse: bool) -> ([[f
 }
 
 fn shared_outline_cubic(curve: [[f64; 2]; 4], part: Part, reverse: bool, end: (f32, f32), projection: SharedProjection,
-                        (count, step, grouping): (usize, usize, Option<&[u8]>),
+                        (count, step, grouping, connector_flip): (usize, usize, Option<&[u8]>, Option<bool>),
                         restore: &impl Fn((f64, f64)) -> (f64, f64)) -> Res<Seg> {
     let reversed_group = grouping.is_some();
     let [Some(y0), Some(y1), Some(y2), Some(y3)] = curve.map(|[_, y]| workspace_coordinate(y)) else {
@@ -1049,6 +1061,11 @@ fn shared_outline_cubic(curve: [[f64; 2]; 4], part: Part, reverse: bool, end: (f
             [x, y]
         })
     };
+    // Connector groups can use either trim direction at a control midpoint.
+    if let Some(flip) = connector_flip {
+        let [a, b] = controls(flip).map(|[x, y]| (output_coordinate(x), output_coordinate(y)));
+        return Ok(Seg::C(a, b, end));
+    }
     // Split the shared fragment using the direction with the larger
     // denominator for the relative cut. Preserve the emitted direction.
     let flip = part.tb < 1.0 - part.ta;

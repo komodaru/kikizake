@@ -5435,6 +5435,32 @@ d2combine {a} {b} {op} 0.03515625
 end");
         }
     }
+    let steep_pair = "d2ell 0 2.3 4.8 4.1 8.3";
+    let tall_pair = "d2ell 0 2.6 -1.7 8.2 11.7";
+    let steep_pair_transform = "d2xf 1 0 1 2 0 0 -2 -2.5";
+    let tall_pair_transform = "d2xf 1 0 0.375 4 0 0 -3.1 2.35";
+    for (name, source, transform, tolerance) in [
+        ("steep-pair", steep_pair, steep_pair_transform, "0.0234375"),
+        ("steep-single", steep_pair, steep_pair_transform, "0.09375"),
+        ("tall-pair", tall_pair, tall_pair_transform, "0.41"),
+        ("tall-single", tall_pair, tall_pair_transform, "1.315"),
+        ("reflected", tall_pair, "d2xf 1 0 -0.375 4 0 0 3.1 2.35", "0.41"),
+        ("forward-phase", tall_pair, "d2xf 1 0 1.3 1.125 0 0 4.1 -0.7", "0.024803141437003122"),
+        ("oblique", "d2ell 0 4.857142857142857 -2 9.205882352941176 6.776315789473684", "d2xf 1 0 1.25 2.125 0 0 0 0.5384615384615384", "0.056"),
+        ("rounded", "d2rrect 0 -4.508403361344539 -3.4700956937799043 17.07983193277311 6.924641148325359 21.58823529411765 10.394736842105264", "d2xf 1 0 -0.875 2.125 0 0 -2.272727272727273 -3.769230769230769", "0.056"),
+        ("shallow", "d2ell 0 5.571428571428571 -1.6363636363636365 8.617647058823529 2.6710526315789473", "d2xf 1 0 0.875 0.75 0 0 1 1.3846153846153846", "0.2025"),
+        ("first-arc", "d2ell 0 -5.6 4.8 11.7 8.3", "d2xf 1 0 1 0.5 0 0 -2 -2.5", "0.055"),
+        ("first-arc-shifted", "d2ell 0 -5.6 4.8 11.7 8.3", "d2xf 1 0 1 0.5 0 0 2 -2.5", "0.055"),
+        ("first-arc-reflected", "d2ell 0 -2.857142857142857 2.272727272727273 9.088235294117647 8.776315789473685", "d2xf 1 0 -1.3 1.125 0 0 0.09090909090909091 -3.1538461538461537", "0.056"),
+    ] {
+        for op in ["union", "intersect"] {
+            writeln!(s, "case combine-ellipse-connector-pair-trim-{name}-{op}
+{source}
+{transform}
+d2combine 1 1 {op} {tolerance}
+end");
+        }
+    }
     const LIMIT: i64 = 1 << 50;
     const EXTENTS: (i64, i64, i64, i64) = (-LIMIT, LIMIT / 2, LIMIT / 4, -LIMIT / 2);
     let l = LIMIT;
