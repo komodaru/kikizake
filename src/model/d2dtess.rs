@@ -550,23 +550,36 @@ fn intersection_point(
             let left_first = left.a == Q::int(left_line.s);
             let right_first = right.a == Q::int(right_line.s);
             let separate_contours = left_line.tag != right_line.tag;
+            let same_start_row = left_line.s.1 == right_line.s.1;
             let right_starts_earlier = sweep(right.a, left.a) == Ordering::Less;
+            let right_ends_later = sweep(Q::int(right_line.e), Q::int(left_line.e)) != Ordering::Less;
             let right_exchange = right_first && right_starts_earlier && tr.usable
                 && !tl.usable && !hl.usable && hr.usable
                 && edges.get(hr.edge).ok_or_else(bad)?.line == k;
             let left_exchange = separate_contours && left_first && !right_first && tl.usable && tl.left
                 && !tr.usable && hl.usable && hl.left && !hr.usable
                 && edges.get(hl.edge).ok_or_else(bad)?.line == o;
-            // A band merge uses the earlier right span on its first piece
-            // from a contour peak. The left span may already be cut if the
-            // peaks belong to separate contours and start on the same row.
-            // Within one contour the right span must also end last.
-            let level_peaks = left_line.s.1 == right_line.s.1;
-            let merge = (left_first || (separate_contours && level_peaks))
+            if left_exchange && same_start_row
+                && (!right_ends_later || left_line.s.0 == left_line.e.0
+                    || right.a.x < W::from(left_line.s.0) * right.a.d)
+            {
+                // The exchange keeps the right span's horizontal coordinate.
+                // Its height comes from the first piece of the left span.
+                let x = pair_point(right_line, left_line, o < k).0;
+                let y = pair_point(left_line, right_line, k < o).1;
+                return Ok((x, y));
+            }
+            // At a band merge the earlier right span is on its first piece
+            // from a peak. A left span from a separate contour can already
+            // be cut if the starts were level, or start below its own peak
+            // if both spans are uncut and the right ends last.
+            let left_peak = peaks.get(k) == Some(&true);
+            let merge = (left_first || (separate_contours && same_start_row))
                 && right_first && right_starts_earlier
                 && tl.usable && !tl.left && tr.usable && tr.left && !hl.usable && !hr.usable
-                && peaks.get(k) == Some(&true) && peaks.get(o) == Some(&true)
-                && (separate_contours || sweep(Q::int(right_line.e), Q::int(left_line.e)) != Ordering::Less);
+                && (left_peak || (separate_contours && left_first && right_ends_later))
+                && peaks.get(o) == Some(&true)
+                && (separate_contours || right_ends_later);
             if right_exchange || left_exchange || merge {
                 std::mem::swap(&mut k, &mut o);
             }
