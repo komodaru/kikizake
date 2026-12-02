@@ -4762,6 +4762,64 @@ d2fill 0 0 8 8 251 129 73 217
 end");
         }
     }
+    for (name, setup, clip) in [
+        ("positive", "d2path 0 alt m -2 2 c -2 0 2 0 2 2 c 2 4 -2 4 -2 2 z
+d2xf 1 0 0x7e800000 0 0 1 0x7e800000 0
+d2bounds 1 4 0 0 1 0 0
+d2xform 4 0 0 1 0 0
+d2layer 0xff800000 0xff800000 0x7f800000 0x7f800000 0.625 1", false),
+        ("negative", "d2path 0 alt m -2 2 c -2 0 2 0 2 2 c 2 4 -2 4 -2 2 z
+d2xf 1 0 0x7e800000 0 0 1 0xfe800000 0
+d2bounds 1 4 0 0 1 1 0
+d2xform 4 0 0 1 1 0
+d2layer 0xff800000 0 0x7f800000 3.5 0.625 1", false),
+        ("reflected", "d2path 0 alt m -2 2 c -2 0 2 0 2 2 c 2 4 -2 4 -2 2 z
+d2xf 1 0 0xfe800000 0 0 1 0x7e800000 0
+d2bounds 1 -4 0 0 -1 0 4
+d2xform -4 0 0 -1 0 4
+d2layer -1 0xff800000 4.5 0x7f800000 0.625 1", true),
+        ("nested", "d2path 0 alt m -2 2 c -2 0 2 0 2 2 c 2 4 -2 4 -2 2 z
+d2xf 1 0 0x7e800000 0 0 1 0x7e800000 0
+d2xf 2 1 2 0 0 1 0 0
+d2bounds 2 2 0 0 1 0 0
+d2xform 2 0 0 1 0 0
+d2layer 0xff800000 0 0x7f800000 3.5 0.625 2", true),
+        ("hollow", "d2path 0 alt m -2 2 c -2 0 2 0 2 2 c 2 4 -2 4 -2 2 z h -5 -5 c 9 -8 6 -8 -1 -3 z
+d2xf 1 0 0x7e800000 0 0 1 0x7e800000 0
+d2bounds 1 -4 0 0 1 0 1
+d2xform -4 0 0 1 0 1
+d2layer 0xff800000 0xff800000 0x7f800000 0x7f800000 0.625 1", true),
+        ("split-figures", "d2path 0 alt m -2 2 c -2 0 2 0 2 2 c 2 4 -2 4 -2 2 z m -1 1 c -1 0 2 0 2 1 -1 1 z
+d2xf 1 0 0x7e800000 0 0 1 0xfe800000 0
+d2bounds 1 -4 0 0 1 3 0
+d2xform -4 0 0 1 3 0
+d2layer 0xff800000 0xff800000 0x7f800000 0x7f800000 0.625 1", false),
+        ("finite-translate-control", "d2path 0 alt m -2 2 c -2 0 2 0 2 2 c 2 4 -2 4 -2 2 z
+d2xf 1 0 0x7e800000 0 0 1 7 0
+d2bounds 1 4 0 0 1 0 0
+d2xform 4 0 0 1 0 0
+d2layer 0xff800000 0xff800000 0x7f800000 0x7f800000 0.625 1", false),
+    ] {
+        for (stage, pop) in [("back", false), ("pop", true)] {
+            writeln!(s, "case layer-path-nan-x-{name}-{stage}
+d2target 6 5
+d2clear 19 55 87 201");
+            if clip {
+                writeln!(s, "d2clip 0.25 0.5 4.5 3.75 per");
+            }
+            writeln!(s, "{setup}
+d2xform 1 0 0 1 0 0
+d2fill 0 0 6 5 255 192 33 255");
+            if pop {
+                writeln!(s, "d2poplayer");
+                if clip {
+                    writeln!(s, "d2unclip");
+                }
+                writeln!(s, "d2fill 0 0 1 1 233 101 59 255");
+            }
+            writeln!(s, "d2read\nend");
+        }
+    }
     for (name, push) in [("clip", "d2clip 1 1 7 7 per"), ("layer", "d2layer 1 1 7 7 0.625")] {
         for (pop_name, pop) in [("clip", "d2unclip"), ("layer", "d2poplayer")] {
             writeln!(s, "case layer-frame-{name}-pop-{pop_name}

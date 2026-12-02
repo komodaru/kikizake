@@ -3210,6 +3210,14 @@ impl D2d {
                             let surface = if collapsed { bounds(&g, Some(&m))?.map(f64::from) } else { [0.0; 4] };
                             return layer_push(tg, Some(vec![0; tg.px.len()]), o, surface);
                         }
+                        let path_bounds = (unbounded && g.is_bezier_path()
+                            && m.iter().all(|v| v.is_finite()) && !g.rejects_nonfinite_fill())
+                            .then(|| bounds(&g, Some(&m))).transpose()?;
+                        if path_bounds.is_some_and(|b| b[0].is_nan() && b[2].is_nan()) {
+                            // A cubic path with undefined horizontal bounds has no layer surface.
+                            hit(clause::D2D_LAYER_CURVE);
+                            return layer_push(tg, None, o, [0.0; 4]);
+                        }
                         if let Some(surface) = layer_axis_overflow(local, (!unbounded).then_some(r), &m)
                             && !g.rejects_nonfinite_fill() && g.lines().is_none()
                         {
@@ -3220,7 +3228,7 @@ impl D2d {
                             if m.iter().any(|v| !v.is_finite()) {
                                 return layer_push(tg, Some(vec![0; tg.px.len()]), o, [0.0; 4]);
                             }
-                            let bounds = bounds(&g, Some(&m))?;
+                            let bounds = if let Some(bounds) = path_bounds { bounds } else { bounds(&g, Some(&m))? };
                             let surface = bounds.map(f64::from);
                             if let Some((_, figures, local)) = g.lines() {
                                 if scan_products_can_overflow(bounds) {
