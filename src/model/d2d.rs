@@ -277,6 +277,20 @@ impl Geom {
         }
     }
 
+    fn rejects_layer_curve(&self) -> bool {
+        // Shape construction can overflow the ellipse box before any transform.
+        // An infinite rounded corner radius still clamps to half the box.
+        match self {
+            Geom::Ell([cx, cy, rx, ry]) => {
+                let (rx, ry) = (rx.abs(), ry.abs());
+                [cx - rx, cx + rx, cy - ry, cy + ry].into_iter().any(|v| !v.is_finite())
+            }
+            Geom::RRect([_, _, _, _, rx, ry]) => rx.is_nan() || ry.is_nan(),
+            Geom::Xf(g, _) => g.rejects_layer_curve(),
+            Geom::Rect(_) | Geom::Path { .. } | Geom::BezierPath { .. } => false,
+        }
+    }
+
     /// the geometry as a set of figures and a transform, when it is made of straight lines
     fn lines(&self) -> Option<(bool, Vec<Figure>, M)> {
         match self {
@@ -3163,6 +3177,10 @@ impl D2d {
                     Some(g) => {
                         hit(clause::D2D_LAYER_MASK);
                         let g = g.filled();
+                        if g.rejects_layer_curve() {
+                            hit(clause::D2D_LAYER_CURVE);
+                            return layer_push(tg, Some(vec![0; tg.px.len()]), o, [0.0; 4]);
+                        }
                         let m = world;
                         let local = bounds(&g, None)?;
                         let [left, top, right, bottom] = local;

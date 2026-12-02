@@ -4104,6 +4104,27 @@ d2fill 0 0 8 8 255 192 33 255
 end");
         }
     }
+    for (name, mask, matrix, content, id) in [
+        ("ellipse-y", "d2ell 0 3.5 -1e38 1.25 3e38", "0 -1 1 0 0 5.25", "-2 1 7 7", 0),
+        ("ellipse-attached", "d2ell 0 1e38 3.5 3e38 1.25\nd2xf 1 0 0.5 0 0 1 0 0", "1 0 0 1 0 0", "-2 1 7 7", 1),
+        ("ellipse-radius", "d2ell 0 3.5 3.5 0xff800000 1.25", "1 0 0 1 0 0", "-2 1 7 7", 0),
+        ("rounded-nan-radius", "d2rrect 0 0.25 0.25 6.25 5.25 0x7fc00000 1.25", "1 0 0 1 0 0", "-2 1 7 7", 0),
+        ("rounded-infinite-radius", "d2rrect 0 0.25 0.25 6.25 5.25 0x7f800000 1.25", "1 0 0 1 0 0", "-2 1 7 7", 0),
+        ("open-attached-overflow", "d2ell 0 0.5 3.5 2.5 2.75\nd2xf 1 0 2e38 0 0 1 0 0", "1 0 0 1 0 0", "0xff800000 0xff800000 0x7f800000 0x7f800000", 1),
+    ] {
+        for (stage, pop) in [("backing", ""), ("composite", "d2poplayer\n")] {
+            writeln!(s, "case layer-local-curve-{name}-{stage}
+d2target 8 8
+d2clear 19 55 87 201
+{mask}
+d2xform {matrix}
+d2layer {content} 0.625 {id}
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+{pop}d2read
+end");
+        }
+    }
     for (name, figure, matrix) in [
         ("ellipse-x-shear", "d2ell 0 5.375 -4.375 3.35 1.1", "1 0 1e38 1 0.125 -0.25"),
         ("rounded-y-shear", "d2rrect 0 2.025 -5.475 8.725 -3.275 3.35 1.1", "1 1e38 0 1 0.125 -0.25"),

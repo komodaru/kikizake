@@ -36061,6 +36061,136 @@ d2fill 0 0 8 8 255 192 33 255
 d2poplayer
 d2read
 end
+case layer-local-curve-ellipse-y-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 3.5 -1e38 1.25 3e38
+d2xform 0 -1 1 0 0 5.25
+d2layer -2 1 7 7 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-local-curve-ellipse-y-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 3.5 -1e38 1.25 3e38
+d2xform 0 -1 1 0 0 5.25
+d2layer -2 1 7 7 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-local-curve-ellipse-attached-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 1e38 3.5 3e38 1.25
+d2xf 1 0 0.5 0 0 1 0 0
+d2xform 1 0 0 1 0 0
+d2layer -2 1 7 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-local-curve-ellipse-attached-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 1e38 3.5 3e38 1.25
+d2xf 1 0 0.5 0 0 1 0 0
+d2xform 1 0 0 1 0 0
+d2layer -2 1 7 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-local-curve-ellipse-radius-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 3.5 3.5 0xff800000 1.25
+d2xform 1 0 0 1 0 0
+d2layer -2 1 7 7 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-local-curve-ellipse-radius-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 3.5 3.5 0xff800000 1.25
+d2xform 1 0 0 1 0 0
+d2layer -2 1 7 7 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-local-curve-rounded-nan-radius-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2rrect 0 0.25 0.25 6.25 5.25 0x7fc00000 1.25
+d2xform 1 0 0 1 0 0
+d2layer -2 1 7 7 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-local-curve-rounded-nan-radius-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2rrect 0 0.25 0.25 6.25 5.25 0x7fc00000 1.25
+d2xform 1 0 0 1 0 0
+d2layer -2 1 7 7 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-local-curve-rounded-infinite-radius-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2rrect 0 0.25 0.25 6.25 5.25 0x7f800000 1.25
+d2xform 1 0 0 1 0 0
+d2layer -2 1 7 7 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-local-curve-rounded-infinite-radius-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2rrect 0 0.25 0.25 6.25 5.25 0x7f800000 1.25
+d2xform 1 0 0 1 0 0
+d2layer -2 1 7 7 0.625 0
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-local-curve-open-attached-overflow-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 0.5 3.5 2.5 2.75
+d2xf 1 0 2e38 0 0 1 0 0
+d2xform 1 0 0 1 0 0
+d2layer 0xff800000 0xff800000 0x7f800000 0x7f800000 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-local-curve-open-attached-overflow-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2ell 0 0.5 3.5 2.5 2.75
+d2xf 1 0 2e38 0 0 1 0 0
+d2xform 1 0 0 1 0 0
+d2layer 0xff800000 0xff800000 0x7f800000 0x7f800000 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
 case bounds-curve-transform-limit-ellipse-x-shear
 d2ell 0 5.375 -4.375 3.35 1.1
 d2bounds 0 1 0 1e38 1 0.125 -0.25
