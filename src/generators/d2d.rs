@@ -5007,50 +5007,67 @@ d2fill 0 0 {width} {height} 255 192 33 255");
         }
     }
     for (name, after, shape, attached, world) in [
-        ("positive-overflow", "composite", "m -0.5 2 c -0.5 0 0.5 0 0.5 2 8 2 8 3 -0.5 3 z",
+        ("positive-overflow", "composite", "alt m -0.5 2 c -0.5 0 0.5 0 0.5 2 8 2 8 3 -0.5 3 z",
             "0 0x7f000000 1 0 2 0", "0 0.75 2 0 -0.75 2.5"),
-        ("reflected-overflow", "composite", "m -0.5 2 c -0.5 0 0.5 0 0.5 2 0.5 3 -8 3 -8 2 z",
+        ("reflected-overflow", "composite", "alt m -0.5 2 c -0.5 0 0.5 0 0.5 2 0.5 3 -8 3 -8 2 z",
             "0 0xff000000 1 0 2 0", "0 0.75 -2 0 -0.75 2.5"),
-        ("both-infinite", "composite", "m -0.5 2 c -0.5 0 0.5 0 0.5 2 8 2 8 3 -8 3 -8 2 z",
+        ("both-infinite", "composite", "alt m -0.5 2 c -0.5 0 0.5 0 0.5 2 8 2 8 3 -8 3 -8 2 z",
             "0 0x7f000000 1 0 2 0", "0 0.75 2 0 -0.75 2.5"),
-        ("finite-inverse", "composite", "m -2 -2 c -2 -4 4 -4 4 -2 c 4 0 -2 0 -2 -2 z",
+        ("finite-inverse", "composite", "alt m -2 -2 c -2 -4 4 -4 4 -2 c 4 0 -2 0 -2 -2 z",
             "0 0x7f000000 1 0 0 0", "0 0.75 2 0 -0.75 2.5"),
-        ("hollow", "composite", "m -2 -2 c -2 -4 4 -4 4 -2 c 4 0 -2 0 -2 -2 z h 0 2 c 0 1 1 2 1 3 z",
+        ("hollow", "composite", "alt m -2 -2 c -2 -4 4 -4 4 -2 c 4 0 -2 0 -2 -2 z h 0 2 c 0 1 1 2 1 3 z",
             "0 0x7f000000 -1 0 2 0", "0 0.75 -2 0 -0.75 0.8125"),
-        ("nan-inverse", "open", "m -0.5 2 c -0.5 0 0.5 0 0.5 2 8 2 8 3 -0.5 3 z",
+        ("nan-inverse", "open", "alt m -0.5 2 c -0.5 0 0.5 0 0.5 2 8 2 8 3 -0.5 3 z",
             "0 0x7f000000 -2 0 2 0", "0 0.375 2 0 -0.75 3.25"),
-        ("nan-infinite-ends", "composite", "m -2.5 1 c -0.25 -1 0.25 3 3.5 2 z",
+        ("nan-infinite-ends", "composite", "alt m -2.5 1 c -0.25 -1 0.25 3 3.5 2 z",
             "0 0x7f000000 -2 0 2 0", "0 0.5 -2 0 1 2.5"),
-        ("nan-infinite-ends-open-figure", "composite", "m -2.5 1 c -0.25 -1 0.25 3 3.5 2 o",
+        ("nan-infinite-ends-open-figure", "composite", "alt m -2.5 1 c -0.25 -1 0.25 3 3.5 2 o",
             "0 0x7f000000 -2 0 2 0", "0 0.5 -2 0 1 2.5"),
-        ("nan-infinite-ends-explicit-close", "composite", "m -2.5 1 c -0.25 -1 0.25 3 3.5 2 -2.5 1 z",
+        ("nan-infinite-ends-explicit-close", "composite", "alt m -2.5 1 c -0.25 -1 0.25 3 3.5 2 -2.5 1 z",
             "0 0x7f000000 -2 0 2 0", "0 0.5 -2 0 1 2.5"),
-        ("nan-infinite-ends-finite-junction", "composite", "m -2.5 1 c -0.25 -1 0.25 3 3.5 2 0.5 1.5 -2.5 1 z",
+        ("nan-infinite-ends-finite-junction", "composite", "alt m -2.5 1 c -0.25 -1 0.25 3 3.5 2 0.5 1.5 -2.5 1 z",
             "0 0x7f000000 -2 0 2 0", "0 0.5 -2 0 1 2.5"),
-        ("nan-infinite-ends-shifted-lines", "composite", "m -2.5 1 c -0.25 -1 0.25 3 3.5 2 4 2.5 -5 3 z",
+        ("nan-infinite-ends-shifted-lines", "composite", "alt m -2.5 1 c -0.25 -1 0.25 3 3.5 2 4 2.5 -5 3 z",
             "0 0x7f000000 -2 0 2 0x7e000000", "0 0.5 2 0 -0.75 3"),
-        ("nan-infinite-ends-one-device-bound", "composite", "m -2.5 1 c -0.25 -1 0.25 3 3.5 2 z",
+        ("nan-infinite-ends-one-device-bound", "composite", "alt m -2.5 1 c -0.25 -1 0.25 3 3.5 2 z",
             "0 0xff000000 -2 0 2 0xfe000000", "0 -0.375 0.625 0 -0.75 4"),
         // Adjacent f32 source coordinates project to adjacent device coordinates
         // around 524287 when the exchanged X scale is -2 and X is untranslated.
-        ("junction-below-guard", "composite", "m -2.5 1 c -0.25 -1 0.25 3 3.5 2 0x88ffffdf 1.4166666 -2.5 1 z",
+        ("junction-below-guard", "composite", "alt m -2.5 1 c -0.25 -1 0.25 3 3.5 2 0x88ffffdf 1.4166666 -2.5 1 z",
             "0 0x7f000000 -2 0 2 0", "0 0.5 -2 0 0 2.5"),
-        ("junction-at-guard", "composite", "m -2.5 1 c -0.25 -1 0.25 3 3.5 2 0x88ffffe0 1.4166666 -2.5 1 z",
+        ("junction-at-guard", "composite", "alt m -2.5 1 c -0.25 -1 0.25 3 3.5 2 0x88ffffe0 1.4166666 -2.5 1 z",
             "0 0x7f000000 -2 0 2 0", "0 0.5 -2 0 0 2.5"),
-        ("junction-above-guard", "composite", "m -2.5 1 c -0.25 -1 0.25 3 3.5 2 0x88ffffe1 1.4166666 -2.5 1 z",
+        ("junction-above-guard", "composite", "alt m -2.5 1 c -0.25 -1 0.25 3 3.5 2 0x88ffffe1 1.4166666 -2.5 1 z",
             "0 0x7f000000 -2 0 2 0", "0 0.5 -2 0 0 2.5"),
-        ("junction-translated", "composite", "m -2.5 1 c -0.25 -1 0.25 3 3.5 2 0x88ffffe0 1.4166666 -2.5 1 z",
+        ("junction-translated", "composite", "alt m -2.5 1 c -0.25 -1 0.25 3 3.5 2 0x88ffffe0 1.4166666 -2.5 1 z",
             "0 0x7f000000 -2 0 2 0", "0 0.5 -2 0 1 2.5"),
-        ("junction-reflected", "composite", "m -2.5 1 c -0.25 -1 0.25 3 3.5 2 0x08ffffe0 1.4166666 o",
+        ("junction-reflected", "composite", "alt m -2.5 1 c -0.25 -1 0.25 3 3.5 2 0x08ffffe0 1.4166666 o",
             "0 0x7f000000 -2 0 2 0", "0 0.5 2 0 0 2.5"),
-        ("junction-negative-guard", "composite", "m -2.5 1 c -0.25 -1 0.25 3 3.5 2 0x09000000 1.4166666 -2.5 1 z",
+        ("junction-negative-guard", "composite", "alt m -2.5 1 c -0.25 -1 0.25 3 3.5 2 0x09000000 1.4166666 -2.5 1 z",
             "0 0x7f000000 -2 0 2 0", "0 0.5 -2 0 0 2.5"),
+        // The endpoints touching infinity straddle the guard by one f32 step.
+        ("runs-partial", "composite", "alt m -3.5 3 c -.25 4 .25 -4 3.5 -3 0x09ccccb4 2.5 0x00e66666 2.5 0x00e66666 -2.5 0x09ccccb4 -2.5 z",
+            "0 0x7f000000 -2 0 2 0", "0 .5 0.625 0 0 2.5"),
+        ("runs-touching", "composite", "alt m -3.5 3 c -.25 4 .25 -4 3.5 -3 0x09ccccb3 2.5 0x00e66666 2.5 0x00e66666 -2.5 0x09ccccb4 -2.5 z",
+            "0 0x7f000000 -2 0 2 0", "0 .5 0.625 0 0 2.5"),
+        ("runs-copy-right", "composite", "alt m -3.5 3 c -.25 4 .25 -4 3.5 -3 0x09ccccb4 2.5 0x00e66666 2.5 0x00e66666 -2.5 0x09ccccb3 -2.5 z",
+            "0 0x7f000000 -2 0 2 0", "0 .5 0.625 0 0 2.5"),
+        ("runs-blank", "composite", "alt m -3.5 3 c -.25 4 .25 -4 3.5 -3 0x09ccccb4 2.5 0x09cccce6 0.5 0x09ccccb4 -2.5 z",
+            "0 0x7f000000 -2 0 2 0", "0 .5 0.625 0 0 2.5"),
+        ("runs-partial-open", "composite", "wind m -3.5 3 c -.25 4 .25 -4 3.5 -3 0x89ccccb4 2.5 0x80733333 2.5 0x80733333 -2.5 0x89ccccb4 -2.5 o",
+            "0 0x7f000000 -2 0 2 0", "0 .5 -0.625 0 0 2.5"),
+        ("runs-partial-translate", "composite", "alt m -3.5 3 c -.25 4 .25 -4 3.5 -3 0x89ccccb3 2.5 0x01933333 2.5 0x01933333 -2.5 0x89ccccb3 -2.5 z",
+            "0 0x7f000000 -2 0 2 0", "0 .5 -0.625 0 8 2.5"),
+        ("runs-split", "composite", "alt m -3.5 3 c -.25 4 .25 -4 3.5 -3 0x09cccd80 2.5 0x00e66666 2.5 0x00e66666 -2.5 0x09cccd80 -2.5 -5 0 0x09cccd80 2.5 0x00e66666 2.5 0x00e66666 -2.5 0x09cccd80 -2.5 z",
+            "0 0x7f000000 -2 0 2 0", "0 .5 0.625 0 0 2.5"),
+        ("runs-split-wind", "composite", "wind m -3.5 3 c -.25 4 .25 -4 3.5 -3 0x09cccd80 2.5 0x00e66666 2.5 0x00e66666 -2.5 0x09cccd80 -2.5 -5 0 0x09cccd80 2.5 0x00e66666 2.5 0x00e66666 -2.5 0x09cccd80 -2.5 z",
+            "0 0x7f000000 -2 0 2 0", "0 .5 0.625 0 0 2.5"),
     ] {
         for (stage, pop) in [("backing", false), (after, true)] {
             writeln!(s, "case layer-swapped-cubic-{name}-{stage}
 d2target 8 8
 d2clear 19 55 87 201
-d2path 0 alt {shape}
+d2path 0 {shape}
 d2xf 1 0 {attached}
 d2inv {attached}
 d2bounds 1
