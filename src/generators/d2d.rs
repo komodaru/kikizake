@@ -5272,6 +5272,30 @@ end");
 pub fn d2doutlinehollow() -> String {
     let mut s = String::from("# kikizake suite d2doutlinehollow: hollow runs in the geometry sink.
 ");
+    for (name, ellipse, transform, tolerance) in [
+        ("vertical", "3.25 -0.75 0 1.875", "", "0.03515625"),
+        ("horizontal", "-1.375 2.625 6.375 0", "", "0.17578125"),
+        ("rounded-quarter-turn", "3.25 -0.75 0.0000000298023223876953125 6.375", "0 1 -1 0 0 0", "0.17578125"),
+        ("reflected", "-1.375 2.625 13.5 0", "-1 0 0 -1 3 -2", "0.8125"),
+        ("skew", "3.25 -0.75 0 6.375", "1 0.125 -0.375 1 -4.25 2.5", "0.17578125"),
+        ("oblique", "-1.375 2.625 6.375 0", "1 -0.5 2 -1 -2.25 4.5", "0.17578125"),
+        ("rounded-axis-swap", "-1.375 2.625 6.375 0.0000000298023223876953125", "0 -2 0.5 0 5.5 -4.75", "0.17578125"),
+        ("signed-radius", "0 0 -3 0", "1 0.5 -0.5 1 0 0", "0.125"),
+    ] {
+        let (slot, transform) = if transform.is_empty() { (0, String::new()) } else { (1, format!("d2xf 1 0 {transform}\n")) };
+        for op in ["union", "intersect"] {
+            writeln!(s, "case combine-local-ellipse-collapse-{name}-{op}
+d2ell 0 {ellipse}
+{transform}d2combine {slot} {slot} {op} {tolerance}
+end");
+        }
+    }
+    for op in ["xor", "exclude"] {
+        writeln!(s, "case combine-local-ellipse-collapse-horizontal-{op}
+d2ell 0 -1.375 2.625 6.375 0
+d2combine 0 0 {op} 0.17578125
+end");
+    }
     const LIMIT: i64 = 1 << 50;
     const EXTENTS: (i64, i64, i64, i64) = (-LIMIT, LIMIT / 2, LIMIT / 4, -LIMIT / 2);
     let l = LIMIT;
