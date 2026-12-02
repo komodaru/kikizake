@@ -531,6 +531,108 @@ d2xf 2 0 0.25 0 0 3.1415927 -3.1415927 1.234567
 d2xf 3 2 0 0 0.271828 0.012345 1.23456 -4.61237
 d2combine 3 3 union 0.8125
 end
+case combine-ellipse-connector-reverse-ten-union
+d2ell 0 -2.3 4.8 4.1 8.3
+d2xf 1 0 1 0.5 0 0 -2 -2.5
+d2combine 1 1 union 0.0234375
+end
+case combine-ellipse-connector-reverse-ten-intersect
+d2ell 0 -2.3 4.8 4.1 8.3
+d2xf 1 0 1 0.5 0 0 -2 -2.5
+d2combine 1 1 intersect 0.0234375
+end
+case combine-ellipse-connector-reverse-eight-union
+d2ell 0 -2.3 4.8 4.1 8.3
+d2xf 1 0 1 0.5 0 0 -2 -2.5
+d2combine 1 1 union 0.03515625
+end
+case combine-ellipse-connector-reverse-eight-intersect
+d2ell 0 -2.3 4.8 4.1 8.3
+d2xf 1 0 1 0.5 0 0 -2 -2.5
+d2combine 1 1 intersect 0.03515625
+end
+case combine-ellipse-connector-reverse-five-union
+d2ell 0 -2.3 4.8 4.1 8.3
+d2xf 1 0 1 0.5 0 0 -2 -2.5
+d2combine 1 1 union 0.09375
+end
+case combine-ellipse-connector-reverse-five-intersect
+d2ell 0 -2.3 4.8 4.1 8.3
+d2xf 1 0 1 0.5 0 0 -2 -2.5
+d2combine 1 1 intersect 0.09375
+end
+case combine-ellipse-connector-reverse-four-union
+d2ell 0 -2.3 4.8 4.1 8.3
+d2xf 1 0 1 0.5 0 0 -2 -2.5
+d2combine 1 1 union 0.17578125
+end
+case combine-ellipse-connector-reverse-four-intersect
+d2ell 0 -2.3 4.8 4.1 8.3
+d2xf 1 0 1 0.5 0 0 -2 -2.5
+d2combine 1 1 intersect 0.17578125
+end
+case combine-ellipse-connector-forward-eight-union
+d2ell 0 -2.3 4.8 4.125 8.3
+d2xf 1 0 1 0.5 0 0 0 0
+d2combine 1 1 union 0.03515625
+end
+case combine-ellipse-connector-forward-eight-intersect
+d2ell 0 -2.3 4.8 4.125 8.3
+d2xf 1 0 1 0.5 0 0 0 0
+d2combine 1 1 intersect 0.03515625
+end
+case combine-ellipse-connector-forward-four-union
+d2ell 0 -2.3 4.8 4.125 8.3
+d2xf 1 0 1 0.5 0 0 0 0
+d2combine 1 1 union 0.13671875
+end
+case combine-ellipse-connector-forward-four-intersect
+d2ell 0 -2.3 4.8 4.125 8.3
+d2xf 1 0 1 0.5 0 0 0 0
+d2combine 1 1 intersect 0.13671875
+end
+case combine-ellipse-connector-steep-union
+d2ell 0 2.6 -1.7 8.2 11.7
+d2xf 1 0 0.375 4 0 0 -3.1 2.35
+d2combine 1 1 union 0.105
+end
+case combine-ellipse-connector-steep-intersect
+d2ell 0 2.6 -1.7 8.2 11.7
+d2xf 1 0 0.375 4 0 0 -3.1 2.35
+d2combine 1 1 intersect 0.105
+end
+case combine-ellipse-connector-no-connector-union
+d2ell 0 -2.3 4.8 4.1 8.3
+d2xf 1 0 1 0.5 0 0 0 0
+d2combine 1 1 union 0.03515625
+end
+case combine-ellipse-connector-no-connector-intersect
+d2ell 0 -2.3 4.8 4.1 8.3
+d2xf 1 0 1 0.5 0 0 0 0
+d2combine 1 1 intersect 0.03515625
+end
+case combine-ellipse-connector-coarse-union
+d2ell 0 -2.3 4.8 4.1 8.3
+d2xf 1 0 1 0.5 0 0 -2 -2.5
+d2combine 1 1 union 0.8125
+end
+case combine-ellipse-connector-coarse-intersect
+d2ell 0 -2.3 4.8 4.1 8.3
+d2xf 1 0 1 0.5 0 0 -2 -2.5
+d2combine 1 1 intersect 0.8125
+end
+case combine-ellipse-connector-nested-union
+d2ell 0 -2.3 4.8 4.1 8.3
+d2xf 1 0 0 2 -0.5 0 1 -4
+d2xf 2 1 0 0 0.5 0.25 0 -1.5
+d2combine 2 2 union 0.03515625
+end
+case combine-ellipse-connector-nested-intersect
+d2ell 0 -2.3 4.8 4.1 8.3
+d2xf 1 0 0 2 -0.5 0 1 -4
+d2xf 2 1 0 0 0.5 0.25 0 -1.5
+d2combine 2 2 intersect 0.03515625
+end
 case hollow-0-alt-outline
 d2path 0 alt m -1125899906842624 -1125899906842624 1125899906842624 1125899906842624 0 0.03125 -1 1125899906842624 z
 d2outline 0

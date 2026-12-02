@@ -5367,6 +5367,36 @@ d2combine {slot} {slot} union 0.8125
 end");
         }
     }
+    let fractional_ellipse = "d2ell 0 -2.3 4.8 4.1 8.3";
+    let reversed_connector = "d2xf 1 0 1 0.5 0 0 -2 -2.5";
+    let forward_connector = "d2xf 1 0 1 0.5 0 0 0 0";
+    for (name, source, transform, tolerance) in [
+        ("reverse-ten", fractional_ellipse, reversed_connector, "0.0234375"),
+        ("reverse-eight", fractional_ellipse, reversed_connector, "0.03515625"),
+        ("reverse-five", fractional_ellipse, reversed_connector, "0.09375"),
+        ("reverse-four", fractional_ellipse, reversed_connector, "0.17578125"),
+        ("forward-eight", "d2ell 0 -2.3 4.8 4.125 8.3", forward_connector, "0.03515625"),
+        ("forward-four", "d2ell 0 -2.3 4.8 4.125 8.3", forward_connector, "0.13671875"),
+        ("steep", "d2ell 0 2.6 -1.7 8.2 11.7", "d2xf 1 0 0.375 4 0 0 -3.1 2.35", "0.105"),
+        ("no-connector", fractional_ellipse, forward_connector, "0.03515625"),
+        ("coarse", fractional_ellipse, reversed_connector, "0.8125"),
+    ] {
+        for op in ["union", "intersect"] {
+            writeln!(s, "case combine-ellipse-connector-{name}-{op}
+{source}
+{transform}
+d2combine 1 1 {op} {tolerance}
+end");
+        }
+    }
+    for op in ["union", "intersect"] {
+        writeln!(s, "case combine-ellipse-connector-nested-{op}
+{fractional_ellipse}
+d2xf 1 0 0 2 -0.5 0 1 -4
+d2xf 2 1 0 0 0.5 0.25 0 -1.5
+d2combine 2 2 {op} 0.03515625
+end");
+    }
     const LIMIT: i64 = 1 << 50;
     const EXTENTS: (i64, i64, i64, i64) = (-LIMIT, LIMIT / 2, LIMIT / 4, -LIMIT / 2);
     let l = LIMIT;
