@@ -1235,15 +1235,29 @@ fn cut_combine_part([a, b]: [usize; 2], lines: &[Line], parts: &[Option<(Part, b
 }
 
 fn shared_projection(gs: &[&Geom], lines: &[Line]) -> Option<SharedProjection> {
-    let [Geom::Xf(a, first), Geom::Xf(b, second)] = gs else { return None };
-    let [x, y, u, v, _, _] = *first;
     let key = |v: f32| if v == 0.0 { 0 } else { v.to_bits() };
-    if first.map(key) != second.map(key) {
-        return None;
+    let (a, b, mut matrix) = match gs {
+        [Geom::Xf(a, first), Geom::Xf(b, second)] if first.map(key) == second.map(key) =>
+            (a.as_ref(), b.as_ref(), *first),
+        [a @ Geom::Ell(_), b @ Geom::Ell(_)] => (*a, *b, [1.0, 0.0, 0.0, 1.0, 0.0, 0.0]),
+        _ => return None,
+    };
+    // Ellipse construction clamps its radii to half the rounded local box.
+    // An axis of zero extent contributes no direction to the projection.
+    if let (Geom::Ell([cx, cy, rx, ry]), Geom::Ell(_)) = (a, b) {
+        if cx - rx.abs() == cx + rx.abs() {
+            matrix[0] = 0.0;
+            matrix[1] = 0.0;
+        }
+        if cy - ry.abs() == cy + ry.abs() {
+            matrix[2] = 0.0;
+            matrix[3] = 0.0;
+        }
     }
+    let [x, y, u, v, _, _] = matrix;
     let horizontal = lines.first().is_none_or(|first| lines.iter().all(|line| line.s.1 == first.s.1 && line.e.1 == first.s.1));
-    let axis = ProjectionAxis::from_matrix(*first, horizontal)?;
-    let shape = match (a.as_ref(), b.as_ref()) {
+    let axis = ProjectionAxis::from_matrix(matrix, horizontal)?;
+    let shape = match (a, b) {
         (Geom::Ell(a), Geom::Ell(b)) if a.map(key) == b.map(key) => SharedShape::Ellipse,
         (Geom::RRect(a), Geom::RRect(b)) if a.map(key) == b.map(key) => {
             let [l, t, r, b, rx, ry] = *a;
