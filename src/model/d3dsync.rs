@@ -263,7 +263,7 @@ impl Sync {
     }
 }
 
-fn n(t: &[String], i: usize) -> Res<u32> {
+pub(super) fn n(t: &[String], i: usize) -> Res<u32> {
     t.get(i).and_then(|s| num(s)).and_then(|v| u32::try_from(v).ok()).ok_or(Fail::Bad)
 }
 
@@ -282,7 +282,7 @@ pub(super) fn opname(t: &[String]) -> Res<&str> {
     t.first().map(String::as_str).ok_or(Fail::Bad)
 }
 
-fn count(t: &[String], len: usize) -> Res<()> {
+pub(super) fn count(t: &[String], len: usize) -> Res<()> {
     (t.len() == len).ok_or(Fail::Bad)
 }
 

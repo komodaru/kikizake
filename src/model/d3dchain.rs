@@ -10,7 +10,7 @@
 //! at 1024x768.
 
 use super::d3dres::{desc_words, D3dres, Desc, Resource};
-use super::d3dsync::{ix, Side, SyncOp, E_INVALIDARG, INVALID_CALL};
+use super::d3dsync::{count, ix, n, Side, SyncOp, E_INVALIDARG, INVALID_CALL};
 use super::objects::{Id, Slot};
 use super::{Fail, Res};
 use crate::case::{num, Op};
@@ -236,14 +236,8 @@ pub fn present1_verdict(effect: Effect, presents: u32, (w, h): (u32, u32), dirty
     Ok(Ok(()))
 }
 
-fn n(t: &[String], i: usize) -> Res<u32> {
-    t.get(i).and_then(|s| num(s)).and_then(|v| u32::try_from(v).ok()).ok_or(Fail::Bad)
-}
 fn sn(t: &[String], i: usize) -> Res<i64> {
     t.get(i).and_then(|s| num(s)).ok_or(Fail::Bad)
-}
-fn count(t: &[String], len: usize) -> Res<()> {
-    (t.len() == len).ok_or(Fail::Bad)
 }
 fn words(w: &[u32]) -> String {
     w.iter().map(|x| format!("{x:x}")).collect::<Vec<_>>().join(" ")
