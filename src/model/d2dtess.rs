@@ -45,10 +45,14 @@ impl Q {
     }
 }
 
+fn compare_x(a: Q, b: Q) -> Ordering {
+    (a.x * b.d).cmp(&(b.x * a.d))
+}
+
 /// the sweep order: Less when `a` comes first (larger y, then larger x); the products (about
 /// 2^246 at most) fit
 pub(crate) fn sweep(a: Q, b: Q) -> Ordering {
-    (b.y * a.d).cmp(&(a.y * b.d)).then((b.x * a.d).cmp(&(a.x * b.d)))
+    (b.y * a.d).cmp(&(a.y * b.d)).then_with(|| compare_x(b, a))
 }
 
 /// CLineSegmentIntersection's fraction along `l` of its crossing with `o`, in f64 as Windows
@@ -561,7 +565,7 @@ fn intersection_point(
                 && edges.get(hl.edge).ok_or_else(bad)?.line == o;
             if left_exchange && same_start_row
                 && (!right_ends_later || left_line.s.0 == left_line.e.0
-                    || right.a.x < W::from(left_line.s.0) * right.a.d)
+                    || compare_x(right.a, Q::int(left_line.s)).is_lt())
             {
                 // The exchange keeps the right span's horizontal coordinate.
                 // Its height comes from the first piece of the left span.
