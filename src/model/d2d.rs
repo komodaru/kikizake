@@ -3299,12 +3299,20 @@ impl D2d {
                                         let radius = rx.abs().min((r - l) * 0.5);
                                         // Test the ends of the straight edges in the attached frame.
                                         let edge_y = [l + radius, r - radius].map(|x| x * attached[1] + attached[5]);
-                                        if edge_y.into_iter().all(f32::is_finite) {
-                                            LayerComposition::CopyBacking
-                                        } else if edge_y.into_iter().all(f32::is_infinite) {
+                                        let [first, second] = edge_y;
+                                        let beyond_right_guard = |infinite: f32, finite: f32| {
+                                            infinite.is_infinite() && infinite * m[2] < 0.0
+                                                && finite.is_finite()
+                                                && finite * m[2] + m[4] > RECTANGLE_DIAGONAL_GUARD - 1.0
+                                        };
+                                        if edge_y.into_iter().any(f32::is_nan) {
+                                            LayerComposition::Unmodeled
+                                        } else if edge_y.into_iter().all(f32::is_infinite)
+                                            || beyond_right_guard(first, second) || beyond_right_guard(second, first)
+                                        {
                                             LayerComposition::Mask(vec![0; tg.px.len()])
                                         } else {
-                                            LayerComposition::Unmodeled
+                                            LayerComposition::CopyBacking
                                         }
                                     } else {
                                         LayerComposition::Unmodeled

@@ -4951,15 +4951,41 @@ d2fill 0 0 8 8 255 192 33 255");
             writeln!(s, "d2read\nend");
         }
     }
-    for (name, width, height, setup) in [
-        ("layer-rounded-mixed-inset-near", 8, 8,
+    for (name, l, r, scale, offset, world_x, dx) in [
+        ("below", "-7.5", "3.5", "0x7f000000", "524286.96875", "1", "0"),
+        ("limit", "-7.5", "3.5", "0x7f000000", "524287", "1", "0"),
+        ("above", "-7.5", "3.5", "0x7f000000", "524287.03125", "1", "0"),
+        ("above-reflected", "-7.5", "3.5", "0xff000000", "-524287.03125", "-1", "0"),
+        ("translated-above", "-7.5", "3.5", "0x7f000000", "524286.28125", "1", "0.75"),
+        ("right-infinity", "-3.5", "7.5", "0x7f000000", "-524287.03125", "1", "0"),
+    ] {
+        for (stage, pop) in [("back", false), ("pop", true)] {
+            writeln!(s, "case layer-rounded-mixed-inset-{name}-{stage}
+d2target 8 8
+d2clear 19 55 87 201
+d2rrect 0 {l} 0.25 {r} 2.5 3.5 0.75
+d2xf 1 0 0 {scale} 1.75 0 0 {offset}
+d2bounds 1
+d2bounds 1 0 -1 {world_x} 0 {dx} 5.25
+d2xform 0 -1 {world_x} 0 {dx} 5.25
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255");
+            if pop {
+                writeln!(s, "d2poplayer");
+            }
+            writeln!(s, "d2read\nend");
+        }
+    }
+    for (name, after, width, height, setup) in [
+        ("layer-rounded-mixed-inset-near", "composite", 8, 8,
             "d2rrect 0 -7.5 0.25 3.5 2.5 3.5 0.75
 d2xf 1 0 0 0x7f000000 1.75 0 0 0.875
 d2bounds 1
 d2bounds 1 0 -1 1 0 -1.625 3.5
 d2xform 0 -1 1 0 -1.625 3.5
 d2layer 0xff800000 1 0x7f800000 7 0.625 1"),
-        ("layer-swapped-cubic-inverse-overflow", 6, 7,
+        ("layer-swapped-cubic-inverse-overflow", "open", 6, 7,
             "d2path 0 alt m -2 -2 c -2 -4 4 -4 4 -2 c 4 0 -2 0 -2 -2 z
 d2xf 1 0 0 0x7f000000 -1 0 2 0
 d2inv 0 0x7f000000 -1 0 2 0
@@ -4967,7 +4993,7 @@ d2bounds 1 0 0.75 -2 0 -0.75 0.8125
 d2xform 0 0.75 -2 0 -0.75 0.8125
 d2layer 0xff800000 0xff800000 0x7f800000 0x7f800000 0.625 1"),
     ] {
-        for (stage, pop) in [("backing", false), ("open", true)] {
+        for (stage, pop) in [("backing", false), (after, true)] {
             writeln!(s, "case {name}-{stage}
 d2target {width} {height}
 d2clear 19 55 87 201

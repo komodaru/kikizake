@@ -40291,6 +40291,168 @@ d2fill 0 0 8 8 255 192 33 255
 d2poplayer
 d2read
 end
+case layer-rounded-mixed-inset-below-back
+d2target 8 8
+d2clear 19 55 87 201
+d2rrect 0 -7.5 0.25 3.5 2.5 3.5 0.75
+d2xf 1 0 0 0x7f000000 1.75 0 0 524286.96875
+d2bounds 1
+d2bounds 1 0 -1 1 0 0 5.25
+d2xform 0 -1 1 0 0 5.25
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-rounded-mixed-inset-below-pop
+d2target 8 8
+d2clear 19 55 87 201
+d2rrect 0 -7.5 0.25 3.5 2.5 3.5 0.75
+d2xf 1 0 0 0x7f000000 1.75 0 0 524286.96875
+d2bounds 1
+d2bounds 1 0 -1 1 0 0 5.25
+d2xform 0 -1 1 0 0 5.25
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-rounded-mixed-inset-limit-back
+d2target 8 8
+d2clear 19 55 87 201
+d2rrect 0 -7.5 0.25 3.5 2.5 3.5 0.75
+d2xf 1 0 0 0x7f000000 1.75 0 0 524287
+d2bounds 1
+d2bounds 1 0 -1 1 0 0 5.25
+d2xform 0 -1 1 0 0 5.25
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-rounded-mixed-inset-limit-pop
+d2target 8 8
+d2clear 19 55 87 201
+d2rrect 0 -7.5 0.25 3.5 2.5 3.5 0.75
+d2xf 1 0 0 0x7f000000 1.75 0 0 524287
+d2bounds 1
+d2bounds 1 0 -1 1 0 0 5.25
+d2xform 0 -1 1 0 0 5.25
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-rounded-mixed-inset-above-back
+d2target 8 8
+d2clear 19 55 87 201
+d2rrect 0 -7.5 0.25 3.5 2.5 3.5 0.75
+d2xf 1 0 0 0x7f000000 1.75 0 0 524287.03125
+d2bounds 1
+d2bounds 1 0 -1 1 0 0 5.25
+d2xform 0 -1 1 0 0 5.25
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-rounded-mixed-inset-above-pop
+d2target 8 8
+d2clear 19 55 87 201
+d2rrect 0 -7.5 0.25 3.5 2.5 3.5 0.75
+d2xf 1 0 0 0x7f000000 1.75 0 0 524287.03125
+d2bounds 1
+d2bounds 1 0 -1 1 0 0 5.25
+d2xform 0 -1 1 0 0 5.25
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-rounded-mixed-inset-above-reflected-back
+d2target 8 8
+d2clear 19 55 87 201
+d2rrect 0 -7.5 0.25 3.5 2.5 3.5 0.75
+d2xf 1 0 0 0xff000000 1.75 0 0 -524287.03125
+d2bounds 1
+d2bounds 1 0 -1 -1 0 0 5.25
+d2xform 0 -1 -1 0 0 5.25
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-rounded-mixed-inset-above-reflected-pop
+d2target 8 8
+d2clear 19 55 87 201
+d2rrect 0 -7.5 0.25 3.5 2.5 3.5 0.75
+d2xf 1 0 0 0xff000000 1.75 0 0 -524287.03125
+d2bounds 1
+d2bounds 1 0 -1 -1 0 0 5.25
+d2xform 0 -1 -1 0 0 5.25
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-rounded-mixed-inset-translated-above-back
+d2target 8 8
+d2clear 19 55 87 201
+d2rrect 0 -7.5 0.25 3.5 2.5 3.5 0.75
+d2xf 1 0 0 0x7f000000 1.75 0 0 524286.28125
+d2bounds 1
+d2bounds 1 0 -1 1 0 0.75 5.25
+d2xform 0 -1 1 0 0.75 5.25
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-rounded-mixed-inset-translated-above-pop
+d2target 8 8
+d2clear 19 55 87 201
+d2rrect 0 -7.5 0.25 3.5 2.5 3.5 0.75
+d2xf 1 0 0 0x7f000000 1.75 0 0 524286.28125
+d2bounds 1
+d2bounds 1 0 -1 1 0 0.75 5.25
+d2xform 0 -1 1 0 0.75 5.25
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-rounded-mixed-inset-right-infinity-back
+d2target 8 8
+d2clear 19 55 87 201
+d2rrect 0 -3.5 0.25 7.5 2.5 3.5 0.75
+d2xf 1 0 0 0x7f000000 1.75 0 0 -524287.03125
+d2bounds 1
+d2bounds 1 0 -1 1 0 0 5.25
+d2xform 0 -1 1 0 0 5.25
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-rounded-mixed-inset-right-infinity-pop
+d2target 8 8
+d2clear 19 55 87 201
+d2rrect 0 -3.5 0.25 7.5 2.5 3.5 0.75
+d2xf 1 0 0 0x7f000000 1.75 0 0 -524287.03125
+d2bounds 1
+d2bounds 1 0 -1 1 0 0 5.25
+d2xform 0 -1 1 0 0 5.25
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
 case layer-rounded-mixed-inset-near-backing
 d2target 8 8
 d2clear 19 55 87 201
@@ -40304,7 +40466,7 @@ d2xform 1 0 0 1 0 0
 d2fill 0 0 8 8 255 192 33 255
 d2read
 end
-case layer-rounded-mixed-inset-near-open
+case layer-rounded-mixed-inset-near-composite
 d2target 8 8
 d2clear 19 55 87 201
 d2rrect 0 -7.5 0.25 3.5 2.5 3.5 0.75
