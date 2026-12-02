@@ -235,6 +235,100 @@ d2xf 3 0 1 -0.5 2 -1 -2.25 4.5
 d2xf 2 1 0.5 -0.25 0 0 -2.25 4.5
 d2combine 2 3 intersect 0.8125
 end
+case combine-grid-ellipse-collapse-identity-x-below
+d2ell 0 0 0 0x34ffffff 6.375
+d2combine 0 0 union 0.8125
+end
+case combine-grid-ellipse-collapse-identity-y-below
+d2ell 0 0 0 6.375 0x34ffffff
+d2combine 0 0 union 0.8125
+end
+case combine-grid-ellipse-collapse-identity-x-tie
+d2ell 0 0 0 0x35000000 6.375
+d2combine 0 0 union 0.8125
+end
+case combine-grid-ellipse-collapse-identity-y-tie
+d2ell 0 0 0 6.375 0x35000000
+d2combine 0 0 union 0.8125
+end
+case combine-grid-ellipse-collapse-identity-x-above
+d2ell 0 0 0 0x35000001 6.375
+d2combine 0 0 union 0.8125
+end
+case combine-grid-ellipse-collapse-identity-y-above
+d2ell 0 0 0 6.375 0x35000001
+d2combine 0 0 union 0.8125
+end
+case combine-grid-ellipse-collapse-quarter-turn-x-below
+d2ell 0 0 0 0x34ffffff 6.375
+d2xf 1 0 0 1 -1 0 0 0
+d2combine 1 1 union 0.8125
+end
+case combine-grid-ellipse-collapse-quarter-turn-y-below
+d2ell 0 0 0 6.375 0x34ffffff
+d2xf 1 0 0 1 -1 0 0 0
+d2combine 1 1 union 0.8125
+end
+case combine-grid-ellipse-collapse-quarter-turn-x-tie
+d2ell 0 0 0 0x35000000 6.375
+d2xf 1 0 0 1 -1 0 0 0
+d2combine 1 1 union 0.8125
+end
+case combine-grid-ellipse-collapse-quarter-turn-y-tie
+d2ell 0 0 0 6.375 0x35000000
+d2xf 1 0 0 1 -1 0 0 0
+d2combine 1 1 union 0.8125
+end
+case combine-grid-ellipse-collapse-quarter-turn-x-above
+d2ell 0 0 0 0x35000001 6.375
+d2xf 1 0 0 1 -1 0 0 0
+d2combine 1 1 union 0.8125
+end
+case combine-grid-ellipse-collapse-quarter-turn-y-above
+d2ell 0 0 0 6.375 0x35000001
+d2xf 1 0 0 1 -1 0 0 0
+d2combine 1 1 union 0.8125
+end
+case combine-grid-ellipse-collapse-scaled-y-union
+d2ell 0 1.25 0x33800000 3.75 0x33800000
+d2xf 1 0 0.25 0 0 2 0 0
+d2combine 1 1 union 0.0234375
+end
+case combine-grid-ellipse-collapse-scaled-y-intersect
+d2ell 0 1.25 0x33800000 3.75 0x33800000
+d2xf 1 0 0.25 0 0 2 0 0
+d2combine 1 1 intersect 0.0234375
+end
+case combine-grid-ellipse-collapse-reflected-x-union
+d2ell 0 0x33800000 1.25 0x33800000 3.75
+d2xf 1 0 -1 0 0 -1 0 0
+d2combine 1 1 union 0.0234375
+end
+case combine-grid-ellipse-collapse-reflected-x-intersect
+d2ell 0 0x33800000 1.25 0x33800000 3.75
+d2xf 1 0 -1 0 0 -1 0 0
+d2combine 1 1 intersect 0.0234375
+end
+case combine-grid-ellipse-collapse-oblique-y-union
+d2ell 0 1.25 0x33800000 3.75 0x33800000
+d2xf 1 0 1 1 0.5 -0.5 0 0
+d2combine 1 1 union 0.0234375
+end
+case combine-grid-ellipse-collapse-oblique-y-intersect
+d2ell 0 1.25 0x33800000 3.75 0x33800000
+d2xf 1 0 1 1 0.5 -0.5 0 0
+d2combine 1 1 intersect 0.0234375
+end
+case combine-grid-ellipse-collapse-shifted-turn-x-union
+d2ell 0 0x33800000 1.25 0x33800000 3.75
+d2xf 1 0 0 -1.5 0.5 0 0.0000002384185791015625 0
+d2combine 1 1 union 0.0234375
+end
+case combine-grid-ellipse-collapse-shifted-turn-x-intersect
+d2ell 0 0x33800000 1.25 0x33800000 3.75
+d2xf 1 0 0 -1.5 0.5 0 0.0000002384185791015625 0
+d2combine 1 1 intersect 0.0234375
+end
 case hollow-0-alt-outline
 d2path 0 alt m -1125899906842624 -1125899906842624 1125899906842624 1125899906842624 0 0.03125 -1 1125899906842624 z
 d2outline 0

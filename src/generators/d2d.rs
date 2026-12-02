@@ -5316,6 +5316,31 @@ end");
             }
         }
     }
+    for (transform, world) in [("identity", ""), ("quarter-turn", "0 1 -1 0 0 0")] {
+        let (slot, world) = if world.is_empty() { (0, String::new()) } else { (1, format!("d2xf 1 0 {world}\n")) };
+        for (phase, radius) in [("below", "0x34ffffff"), ("tie", "0x35000000"), ("above", "0x35000001")] {
+            for (axis, radii) in [("x", format!("{radius} 6.375")), ("y", format!("6.375 {radius}"))] {
+                writeln!(s, "case combine-grid-ellipse-collapse-{transform}-{axis}-{phase}
+d2ell 0 0 0 {radii}
+{world}d2combine {slot} {slot} union 0.8125
+end");
+            }
+        }
+    }
+    for (name, ellipse, transform) in [
+        ("scaled-y", "1.25 0x33800000 3.75 0x33800000", "0.25 0 0 2 0 0"),
+        ("reflected-x", "0x33800000 1.25 0x33800000 3.75", "-1 0 0 -1 0 0"),
+        ("oblique-y", "1.25 0x33800000 3.75 0x33800000", "1 1 0.5 -0.5 0 0"),
+        ("shifted-turn-x", "0x33800000 1.25 0x33800000 3.75", "0 -1.5 0.5 0 0.0000002384185791015625 0"),
+    ] {
+        for op in ["union", "intersect"] {
+            writeln!(s, "case combine-grid-ellipse-collapse-{name}-{op}
+d2ell 0 {ellipse}
+d2xf 1 0 {transform}
+d2combine 1 1 {op} 0.0234375
+end");
+        }
+    }
     const LIMIT: i64 = 1 << 50;
     const EXTENTS: (i64, i64, i64, i64) = (-LIMIT, LIMIT / 2, LIMIT / 4, -LIMIT / 2);
     let l = LIMIT;
