@@ -5397,6 +5397,44 @@ d2xf 2 1 0 0 0.5 0.25 0 -1.5
 d2combine 2 2 {op} 0.03515625
 end");
     }
+    let reflected_ellipse = "d2ell 0 -2.3 4.8 4.1 8.3";
+    let reflected_transform = "d2xf 1 0 -1 0.5 0 0 -2 -2.5";
+    for (name, source, transform, tolerance) in [
+        ("reverse-side", reflected_ellipse, reflected_transform, "0.03515625"),
+        ("equal-slope", "d2ell 0 5.7 0.73 2.4 19.3", "d2xf 1 0 -2 2 0 0 -0.25 -1.25", "0.041"),
+        ("steep", "d2ell 0 2.6 -1.7 8.2 11.7", "d2xf 1 0 -0.375 4 0 0 3.1 2.35", "0.105"),
+        ("horizontal-step", "d2ell 0 -5.6 4.8 11.7 8.3", reflected_transform, "0.03515625"),
+        ("offset-horizontal", reflected_ellipse, "d2xf 1 0 -1 0.5 0 0 -4.05 -3.2", "0.13671875"),
+        ("small-slope", "d2ell 0 -2.2 1.3 4.8 2.6", "d2xf 1 0 -0.875 0.25 0 0 -2.3125 -4.1", "0.081"),
+        ("rounded-clamped", "d2rrect 0 -6.4 -3.5 10.1 8.75 12 9", "d2xf 1 0 -0.5 2.1 0 0 0 -4.25", "0.041"),
+        ("coarse", reflected_ellipse, reflected_transform, "0.8125"),
+    ] {
+        for op in ["union", "intersect"] {
+            writeln!(s, "case combine-reflected-ellipse-side-{name}-{op}
+{source}
+{transform}
+d2combine 1 1 {op} {tolerance}
+end");
+        }
+    }
+    for op in ["xor", "exclude"] {
+        writeln!(s, "case combine-reflected-ellipse-side-cancel-{op}
+{reflected_ellipse}
+{reflected_transform}
+d2combine 1 1 {op} 0.03515625
+end");
+    }
+    for (order, a, b) in [("flat-first", 1, 3), ("nested-first", 3, 1)] {
+        for op in ["union", "intersect"] {
+            writeln!(s, "case combine-reflected-ellipse-side-{order}-{op}
+{reflected_ellipse}
+{reflected_transform}
+d2xf 2 0 1 0.5 0 0 2 -2.5
+d2xf 3 2 -1 0 0 1 0 0
+d2combine {a} {b} {op} 0.03515625
+end");
+        }
+    }
     const LIMIT: i64 = 1 << 50;
     const EXTENTS: (i64, i64, i64, i64) = (-LIMIT, LIMIT / 2, LIMIT / 4, -LIMIT / 2);
     let l = LIMIT;

@@ -248,7 +248,8 @@ fn forward_ellipse_groups(first: HollowEnd, edges: &[HollowEdge], joins: &[[Opti
         let next = joins.get(at.edge)?.get(end.index()).copied().flatten();
         if position == last_span {
             let (end_x, end_y) = *edge.points.get(end.index())?;
-            if next.is_some() || !(x > end_x && y > end_y) {
+            // An oblique run descends in the sweep even if X is reflected.
+            if next.is_some() || y <= end_y || normalized_zero_bits(f64::from(x)) == normalized_zero_bits(f64::from(end_x)) {
                 return None;
             }
         } else {
@@ -905,7 +906,7 @@ fn hollow_figures(edges: &[HollowEdge], curves: &[[[f64; 2]; 4]], steps: &[usize
             let p = point(end)?;
             let edge = edges.get(at.edge).ok_or_else(bad)?;
             let part = edge.part.map(|(part, forward)| (part, at.tail == forward));
-            if reversed_ties && grouping.is_none() {
+            if reversed_ties && group_pattern.is_none() {
                 // The tied steps have an observed run order. The remaining
                 // ambiguity is which adjacent fragments the sink groups.
                 let shared = part.filter(|_| edge.shared_curve);
