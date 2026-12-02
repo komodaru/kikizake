@@ -3133,6 +3133,23 @@ impl D2d {
                     }
                     None => {
                         let corners = transformed_corners(&world, r);
+                        if world.iter().any(|v| !v.is_finite()) {
+                            if corners.iter().any(|&(x, y)| x.is_nan() || y.is_nan()) {
+                                return layer_push(tg, Some(vec![0; tg.px.len()]), o, [0.0; 4]);
+                            }
+                            let bounds = corner_bounds(corners);
+                            let left = corners.iter().filter_map(|&(x, y)| (x == f32::NEG_INFINITY).then_some(y));
+                            let last = RECTANGLE_DIAGONAL_GUARD - 1.0;
+                            let beyond_guard = bounds[0] == f32::NEG_INFINITY
+                                && (left.clone().all(|y| y < -last) || left.clone().all(|y| y > last));
+                            // The backing remains visible while pushed even if the cut
+                            // has no coverage at PopLayer.
+                            let collapsed = r[0].partial_cmp(&r[2]) == Some(std::cmp::Ordering::Equal)
+                                || r[1].partial_cmp(&r[3]) == Some(std::cmp::Ordering::Equal);
+                            let empty = collapsed || beyond_guard || (bounds[3] - bounds[1]).is_infinite()
+                                || corners.iter().any(|&(_, y)| y.is_infinite());
+                            return layer_push(tg, empty.then(|| vec![0; tg.px.len()]), o, bounds.map(f64::from));
+                        }
                         let bounds = corner_bounds(corners);
                         if corners.iter().all(|&(x, y)| x.is_finite() && y.is_finite())
                             && (axis_aligned && layer_edge_overflow(bounds)

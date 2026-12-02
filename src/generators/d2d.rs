@@ -4067,6 +4067,7 @@ end");
         ("nonfinite-world-swapped", "d2ell 0 0 3.5 2 1.25", "0 0x7f800000 1 0 0 0", "-7 3.125 7 4.125"),
         ("nonfinite-world-shear", "d2ell 0 0 3.5 1 1.25", "1 0x7f800000 0 1 0 0", "-7 3.125 7 4.125"),
         ("nonfinite-world-offset", "d2ell 0 0 3.5 1 1.25", "1 0 0 1 0x7fc00000 0", "-0.5 1 0.5 7"),
+        ("nonfinite-local-ellipse", "d2ell 0 1e38 3.5 3e38 1.25", "0x7f800000 0 0 1 0 0", "-2 1 7 7"),
     ] {
         for (stage, pop) in [("backing", ""), ("composite", "d2poplayer\n")] {
             writeln!(s, "case layer-wide-curve-device-{name}-{stage}
@@ -4081,16 +4082,27 @@ d2fill 0 0 8 8 255 192 33 255
 end");
         }
     }
-    for (stage, pop) in [("backing", ""), ("composite", "d2poplayer\n")] {
-        writeln!(s, "case layer-unmasked-nonfinite-world-x-{stage}
+    for (name, matrix, content) in [
+        ("x", "0x7f800000 0 0 1 0 0", "-2 1 7 7"),
+        ("y", "0 0x7f800000 1 0 0 0", "-2 1 7 7"),
+        ("indeterminate", "0x7f800000 0 0 1 0 0", "0 1 7 7"),
+        ("flat", "1 0 0x7f800000 1 0 0", "4 -3 4 5"),
+        ("y-span-overflow", "0 2 0x7f800000 0 0 0", "-1e38 -4 1e38 4"),
+        ("guard-edge", "0x7f800000 1 1 0 0 0", "-524287 -7 524287 7"),
+        ("guard-outside", "0x7f800000 1 1 0 0 0", "-524287.03125 -7 524287 7"),
+        ("guard-reflected", "0x7f800000 -1 1 0 0 0", "-524287.03125 -7 524287 7"),
+    ] {
+        for (stage, pop) in [("backing", ""), ("composite", "d2poplayer\n")] {
+            writeln!(s, "case layer-unmasked-nonfinite-world-{name}-{stage}
 d2target 8 8
 d2clear 19 55 87 201
-d2xform 0x7f800000 0 0 1 0 0
-d2layer -2 1 7 7 0.625
+d2xform {matrix}
+d2layer {content} 0.625
 d2xform 1 0 0 1 0 0
 d2fill 0 0 8 8 255 192 33 255
 {pop}d2read
 end");
+        }
     }
     for (name, figure, matrix) in [
         ("ellipse-x-shear", "d2ell 0 5.375 -4.375 3.35 1.1", "1 0 1e38 1 0.125 -0.25"),
