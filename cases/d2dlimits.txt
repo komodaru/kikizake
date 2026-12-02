@@ -39297,6 +39297,30 @@ case tess-recut-right-peak-same-predecessor-edge-wind
 d2path 0 wind m 3 -3 12 -10 3 5 z m 1 -4 14 12 0 -2 z m 3 -4 -8 3 16 -3 z m -4 -3 -5 9 7 3 z
 d2tess 0
 end
+case tess-recut-right-edge-three-contours-alt
+d2path 0 alt m 2 -3 2 4 8 1 z m 2 -3 6 -2 9 5 z m 2 -3 9 -2 -6 0 z
+d2tess 0
+end
+case tess-recut-right-edge-three-contours-wind
+d2path 0 wind m 2 -3 2 4 8 1 z m 2 -3 6 -2 9 5 z m 2 -3 9 -2 -6 0 z
+d2tess 0
+end
+case tess-recut-right-edge-four-contours-alt
+d2path 0 alt m 0 5 -9 9 12 7 z m -2 1 -8 8 15 10 z m -4 4 -19 7 -5 13 z m 1 5 -3 -2 9 14 z
+d2tess 0
+end
+case tess-recut-right-edge-four-contours-wind
+d2path 0 wind m 0 5 -9 9 12 7 z m -2 1 -8 8 15 10 z m -4 4 -19 7 -5 13 z m 1 5 -3 -2 9 14 z
+d2tess 0
+end
+case tess-recut-right-edge-six-contours-alt
+d2path 0 alt m -1 6 -18 4 6 5 z m 4 -6 0 -7 4 -13 z m 1 4 -7 -4 11 7 z m 5 3 6 13 10 10 z m 3 -3 1 -5 5 -11 z m 3 7 -12 12 15 2 z
+d2tess 0
+end
+case tess-recut-right-edge-six-contours-wind
+d2path 0 wind m -1 6 -18 4 6 5 z m 4 -6 0 -7 4 -13 z m 1 4 -7 -4 11 7 z m 5 3 6 13 10 10 z m 3 -3 1 -5 5 -11 z m 3 7 -12 12 15 2 z
+d2tess 0
+end
 case tess-first-piece-unequal-tips
 d2path 0 wind m 0 0 4 0 -1 3 z m 0 0 1 5 -4 0 z
 d2tess 0

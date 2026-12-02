@@ -4886,6 +4886,19 @@ end");
         }
     }
     for (name, figures) in [
+        ("three-contours", "m 2 -3 2 4 8 1 z m 2 -3 6 -2 9 5 z m 2 -3 9 -2 -6 0 z"),
+        ("four-contours", "m 0 5 -9 9 12 7 z m -2 1 -8 8 15 10 z m -4 4 -19 7 -5 13 z m 1 5 -3 -2 9 14 z"),
+        ("six-contours", concat!("m -1 6 -18 4 6 5 z m 4 -6 0 -7 4 -13 z m 1 4 -7 -4 11 7 z ",
+            "m 5 3 6 13 10 10 z m 3 -3 1 -5 5 -11 z m 3 7 -12 12 15 2 z")),
+    ] {
+        for fill in ["alt", "wind"] {
+            writeln!(s, "case tess-recut-right-edge-{name}-{fill}
+d2path 0 {fill} {figures}
+d2tess 0
+end");
+        }
+    }
+    for (name, figures) in [
         ("unequal-tips", "m 0 0 4 0 -1 3 z m 0 0 1 5 -4 0 z"),
         ("unequal-tips-reflected", "m 0 0 -4 0 1 5 z m 0 0 -1 3 4 0 z"),
         ("unequal-widths", "m 1 0 3 0 -1 2 z m 0 0 1 4 -4 0 z"),
