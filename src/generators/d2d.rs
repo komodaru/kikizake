@@ -4985,7 +4985,7 @@ d2bounds 1
 d2bounds 1 0 -1 1 0 -1.625 3.5
 d2xform 0 -1 1 0 -1.625 3.5
 d2layer 0xff800000 1 0x7f800000 7 0.625 1"),
-        ("layer-swapped-cubic-inverse-overflow", "open", 6, 7,
+        ("layer-swapped-cubic-inverse-overflow", "composite", 6, 7,
             "d2path 0 alt m -2 -2 c -2 -4 4 -4 4 -2 c 4 0 -2 0 -2 -2 z
 d2xf 1 0 0 0x7f000000 -1 0 2 0
 d2inv 0 0x7f000000 -1 0 2 0
@@ -5000,6 +5000,39 @@ d2clear 19 55 87 201
 {setup}
 d2xform 1 0 0 1 0 0
 d2fill 0 0 {width} {height} 255 192 33 255");
+            if pop {
+                writeln!(s, "d2poplayer");
+            }
+            writeln!(s, "d2read\nend");
+        }
+    }
+    for (name, after, shape, attached, world) in [
+        ("positive-overflow", "composite", "m -0.5 2 c -0.5 0 0.5 0 0.5 2 8 2 8 3 -0.5 3 z",
+            "0 0x7f000000 1 0 2 0", "0 0.75 2 0 -0.75 2.5"),
+        ("reflected-overflow", "composite", "m -0.5 2 c -0.5 0 0.5 0 0.5 2 0.5 3 -8 3 -8 2 z",
+            "0 0xff000000 1 0 2 0", "0 0.75 -2 0 -0.75 2.5"),
+        ("both-infinite", "composite", "m -0.5 2 c -0.5 0 0.5 0 0.5 2 8 2 8 3 -8 3 -8 2 z",
+            "0 0x7f000000 1 0 2 0", "0 0.75 2 0 -0.75 2.5"),
+        ("finite-inverse", "composite", "m -2 -2 c -2 -4 4 -4 4 -2 c 4 0 -2 0 -2 -2 z",
+            "0 0x7f000000 1 0 0 0", "0 0.75 2 0 -0.75 2.5"),
+        ("hollow", "composite", "m -2 -2 c -2 -4 4 -4 4 -2 c 4 0 -2 0 -2 -2 z h 0 2 c 0 1 1 2 1 3 z",
+            "0 0x7f000000 -1 0 2 0", "0 0.75 -2 0 -0.75 0.8125"),
+        ("nan-inverse", "open", "m -0.5 2 c -0.5 0 0.5 0 0.5 2 8 2 8 3 -0.5 3 z",
+            "0 0x7f000000 -2 0 2 0", "0 0.375 2 0 -0.75 3.25"),
+    ] {
+        for (stage, pop) in [("backing", false), (after, true)] {
+            writeln!(s, "case layer-swapped-cubic-{name}-{stage}
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt {shape}
+d2xf 1 0 {attached}
+d2inv {attached}
+d2bounds 1
+d2bounds 1 {world}
+d2xform {world}
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255");
             if pop {
                 writeln!(s, "d2poplayer");
             }

@@ -3191,9 +3191,9 @@ impl D2d {
                         let (wind, ps) = fixed_polys(tg, &Geom::Rect(r), Frame::Antialiased, CurveClip::StrokeOrLayer)?;
                         (samples16(tg, &ps, wind), bounds.map(f64::from))
                     }
-                    Some(g) => {
+                    Some(authored) => {
                         hit(clause::D2D_LAYER_MASK);
-                        let g = g.filled();
+                        let g = authored.filled();
                         if g.rejects_layer_curve() {
                             hit(clause::D2D_LAYER_CURVE);
                             return layer_push(tg, Some(vec![0; tg.px.len()]), o, [0.0; 4]);
@@ -3285,6 +3285,30 @@ impl D2d {
                                                 || points.clone().all(|(_, y)| y > 0.0)
                                         };
                                         if infinite_translation || misses_origin {
+                                            LayerComposition::Mask(vec![0; tg.px.len()])
+                                        } else {
+                                            LayerComposition::Unmodeled
+                                        }
+                                    } else if let Geom::Xf(inner, attached) = g.as_ref()
+                                        && matches!(inner.as_ref(), Geom::BezierPath { .. })
+                                        && attached[0] == 0.0 && attached[3] == 0.0
+                                        && m[0] == 0.0 && m[3] == 0.0
+                                        && attached.iter().all(|v| v.is_finite())
+                                    {
+                                        // Undefined composed bounds from a hollow contour prevent allocation.
+                                        if matches!(g, std::borrow::Cow::Owned(_))
+                                            && self::bounds(&authored, Some(&m))?.into_iter().all(f32::is_nan)
+                                        {
+                                            return layer_push(tg, None, o, [0.0; 4]);
+                                        }
+                                        if local.into_iter().all(f32::is_nan) {
+                                            // The failed attached cut still copies the composed backing.
+                                            LayerComposition::CopyBacking
+                                        } else if local[0].is_finite() && local[2].is_finite()
+                                            && inverse_matrix(attached).is_some_and(|inv| inv[4].is_infinite() || inv[5].is_infinite())
+                                            && (top.is_infinite() || bottom.is_infinite())
+                                            && !(top.is_nan() || bottom.is_nan())
+                                        {
                                             LayerComposition::Mask(vec![0; tg.px.len()])
                                         } else {
                                             LayerComposition::Unmodeled
