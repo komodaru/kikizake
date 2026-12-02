@@ -31,6 +31,7 @@ pub const FILES: &[(&str, &str)] = &[
     ("d3d12", include_str!("../spec/d3d12.txt")),
     ("dxgi", include_str!("../spec/dxgi.txt")),
     ("d3dres", include_str!("../spec/d3dres.txt")),
+    ("d3dsync", include_str!("../spec/d3dsync.txt")),
     ("gdiline", include_str!("../spec/gdiline.txt")),
     ("gdirgn", include_str!("../spec/gdirgn.txt")),
     ("gdixform", include_str!("../spec/gdixform.txt")),

@@ -177,6 +177,8 @@ pub struct D3dres {
     pub draw: super::d3draster::Draw,
     /// (an update or copy past a subresource removed the device)
     pub removed: bool,
+    /// deferred contexts, shared resources, keyed mutexes, DCs, swap chains (src/model/d3dsync.rs)
+    pub sync: super::d3dsync::Sync,
 }
 
 crate::model::words! {
@@ -264,6 +266,10 @@ impl D3dres {
             }
             _ => {}
         }
+        if let Some(w) = super::d3dsync::SyncOp::parse(name) {
+            super::d3dsync::op(self, w, op, out)?;
+            return Ok(true);
+        }
         let route = match (super::d3draster::DrawOp::parse(name), ResOp::parse(name)) {
             (Some(d), _) => Route::Draw(d),
             (None, Some(r)) => Route::Res(r),
@@ -318,6 +324,13 @@ impl D3dres {
                 _ => {}
             }
         }
+        // (a deferred context records its lines; a held DC or a keyed mutex drops them)
+        if super::d3dsync::record(self, op, out)? {
+            return Ok(true);
+        }
+        if super::d3dsync::guard(self, op, out)?.is_some() {
+            return Ok(true);
+        }
         let cmd = match route {
             Route::Draw(d) => {
                 super::d3draster::op(self, dev, d, op, out)?;
@@ -363,7 +376,11 @@ impl D3dres {
                     out.push("update nores".into());
                     return Ok(true);
                 };
-                self.removed |= update(res, sub, &init_data(seed), rp, dp, bx.as_deref())?;
+                let data = init_data(seed);
+                // (D3DSYNC.DEFERRED.UPDATE: a command list's update with a box reads its source
+                // from the box's offset)
+                let skip = if self.sync.replaying { super::d3dsync::deferred_offset(res, rp, dp, bx.as_deref())? } else { 0 };
+                self.removed |= update(res, sub, data.get(skip..).ok_or(Fail::Unmodeled(open::D3DRES_INIT_PAST))?, rp, dp, bx.as_deref())?;
             }
             ResOp::Copy => {
                 if t.len() != 3 {
@@ -554,6 +571,8 @@ impl D3dres {
             }
         }
         self.res.put(s, r);
+        self.sync.res_side.set(s, super::d3dsync::Side::A)?;
+        self.sync.handles.set(s, None)?;
         Ok(())
     }
 
@@ -598,6 +617,7 @@ impl D3dres {
             Ok(w) => {
                 out.push(format!("{} = {}", t[0], w.iter().map(|x| format!("{x:x}")).collect::<Vec<_>>().join(" ")));
                 self.views.put(v, View { kind, res: rid, words: w });
+                self.sync.view_side.set(v, self.sync.res_side.get(r)?)?;
             }
         }
         Ok(())

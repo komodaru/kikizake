@@ -42,6 +42,8 @@ pub mod d3drules;
 pub mod d3dres;
 pub mod bptc;
 pub mod d3dres_check;
+pub mod d3dsync;
+pub mod d3dchain;
 pub mod d3dfmt_table;
 pub mod dxgiconv;
 pub mod dxgifmt;

@@ -31,6 +31,10 @@ impl XorShift32 {
         };
         span.at(lo, draw)
     }
+    /// range(lo, hi) of a small span, as i16 (the same draw: lossless into f32 and i32)
+    pub fn small(&mut self, lo: i16, hi: i16) -> i16 {
+        i16::try_from(self.range(i64::from(lo), i64::from(hi))).unwrap_or(lo)
+    }
     /// a byte: u8 cannot hold the 256 that range(0, 256) can give
     pub fn byte(&mut self) -> u8 {
         u8::try_from(self.range(0, 255)).unwrap_or(u8::MAX)

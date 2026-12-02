@@ -121,6 +121,13 @@ fn unconfined_uses_are_found() {
     // (a point's pixel only in point_pixel, a pixel's packing only in pack)
     let r = rust("src/model/d3d9draw.rs", "fn point_pixel(x: f32) -> i64 { (x - 0.5).ceil() as i64 }\nfn points(&self) { let px = (x - 0.5).ceil() as i64; }\n");
     assert!(r.len() == 1 && r[0].contains("in points"), "{r:?}");
+    // (a point's pixels only through point_covers and point_culled: point_pixel's one pixel back
+    // in the drawing is found)
+    let r = rust("src/model/d3d9draw.rs", "fn points(&mut self) { for v in vs { let (x, y) = point_pixel(v.x, v.y); } }\n");
+    assert!(r.len() == 1 && r[0].contains("in points"), "{r:?}");
+    assert!(rust("src/model/d3d9draw.rs", "fn points(&mut self) { for v in vs { let lit = point_covers(v.x, v.size.drawn, x); } }\n").is_empty());
+    let r = rust("src/model/d3d9draw.rs", "pub fn point_covers(c: f32, s: f32, k: i16) -> bool { c - half <= k && k < c + half }\nfn line(&mut self) { let a = (c - half).ceil(); }\n");
+    assert!(r.len() == 1 && r[0].contains("in line"), "{r:?}");
     assert!(!rust("src/model/d3d9draw.rs", "fn encode_x(&self) { ch.iter().filter(|c| c.c != b'x' || x_alpha); }").is_empty());
     // (the perspective weights only in rhw_attrs, rhw_value; the divide by w only in transform_xyz,
     // xyz_vertex)

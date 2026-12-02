@@ -50,6 +50,7 @@ fn buf(s: &mut String, slot: u32, bytes: u32, usage: u32, bind: u32, cpu: u32) {
 
 fn maps(s: &mut String, dev: &str) {
     // every map type on each usage of a buffer, with and without DO_NOT_WAIT, then what it holds
+    // (a DISCARD gives a buffer of undefined bytes: each map writes all 64)
     let kinds: [(&str, u32, u32, u32); 5] = [
         ("default", 0, 1, 0),
         ("dynamic", 2, 1, 0x10000),
@@ -62,7 +63,7 @@ fn maps(s: &mut String, dev: &str) {
             for flags in [0, DO_NOT_WAIT, 1] {
                 writeln!(s, "case map-{name}-{t}-{flags:x}\n{dev}");
                 buf(s, 0, 64, usage, bind, cpu);
-                writeln!(s, "map 0 0 {t} {flags:#x} 7 8 16");
+                writeln!(s, "map 0 0 {t} {flags:#x} 7 0 64");
                 if usage != 3 || cpu & 0x20000 != 0 {
                     writeln!(s, "map 0 0 1 0 0 0 32");
                 }
@@ -74,7 +75,7 @@ fn maps(s: &mut String, dev: &str) {
     writeln!(s, "case map-sub-1\n{dev}");
     buf(s, 0, 64, 2, 1, 0x10000);
     writeln!(s, "map 0 1 4 0 7 0 16\nend");
-    writeln!(s, "case map-tex-dynamic\n{dev}\ntex 0 2 4 4 1 1 28 2 8 0x10000 0 1 0\nmap 0 0 4 0 9 0 16\nread 0 0 16 4 1\nend");
+    writeln!(s, "case map-tex-dynamic\n{dev}\ntex 0 2 4 1 1 1 28 2 8 0x10000 0 1 0\nmap 0 0 4 0 9 0 16\nread 0 0 16 1 1\nend");
     writeln!(s, "case map-tex-dynamic-nooverwrite\n{dev}\ntex 0 2 4 4 1 1 28 2 8 0x10000 0 1 0\nmap 0 0 5 0 9 0 16\nend");
     writeln!(s, "case map-tex-staging-mip1\n{dev}\ntex 0 2 4 4 1 2 28 3 0 0x30000 0 1 0\nmap 0 1 3 0 9 0 8\nmap 0 1 1 0 0 0 8\nread 0 1 8 2 1\nend");
     // the order of discards, no-overwrite writes, updates and copies into one buffer
@@ -90,16 +91,18 @@ fn maps(s: &mut String, dev: &str) {
     }
 }
 
-/// sequences on a dynamic buffer 0 and default buffers 1 and 2 (64 bytes each)
+/// sequences on a dynamic buffer 0 and default buffers 1 and 2 (64 bytes each); each DISCARD
+/// writes the whole buffer (what it gives is undefined) and no NO_OVERWRITE write touches bytes a
+/// copy before it reads ("D3D11_MAP": the application promises not to)
 const ORDER: &[&[&str]] = &[
-    &["map 0 0 4 0 1 0 64", "copy 1 0", "map 0 0 5 0 2 16 16", "copy 2 0"],
-    &["map 0 0 4 0 1 0 64", "map 0 0 5 0 2 0 8", "copy 1 0", "map 0 0 4 0 3 32 8", "copy 2 0"],
+    &["map 0 0 4 0 1 0 64", "copysub 1 0 0 0 0 0 0 0 0 0 16 1 1", "map 0 0 5 0 2 16 16", "copy 2 0"],
+    &["map 0 0 4 0 1 0 64", "map 0 0 5 0 2 0 8", "copy 1 0", "map 0 0 4 0 3 0 64", "copy 2 0"],
     &["map 0 0 5 0 2 0 8", "copy 1 0"],
-    &["map 0 0 4 0 1 0 64", "copy 1 0", "map 0 0 4 0 2 0 8", "copy 2 0"],
+    &["map 0 0 4 0 1 0 64", "copy 1 0", "map 0 0 4 0 2 0 64", "copy 2 0"],
     &["update 1 0 5 0 0", "copy 2 1", "update 1 0 6 0 0 8 0 0 24 1 1", "copysub 2 0 32 0 0 1 0 0 0 0 16 1 1"],
     &["update 1 0 5 0 0", "copysub 1 0 8 0 0 1 0 0 0 0 32 1 1", "copy 2 1"],
     &["update 1 0 5 0 0", "update 2 0 6 0 0", "copy 1 2", "update 2 0 7 0 0 0 0 0 16 1 1"],
-    &["map 0 0 4 0 1 0 64", "copysub 1 0 0 0 0 0 0 0 0 0 32 1 1", "map 0 0 5 0 4 0 32", "copysub 1 0 32 0 0 0 0 0 0 0 32 1 1", "copy 2 0"],
+    &["map 0 0 4 0 1 0 64", "copysub 1 0 0 0 0 0 0 0 0 0 32 1 1", "map 0 0 5 0 4 32 32", "copysub 1 0 32 0 0 0 0 32 0 0 64 1 1", "copy 2 0"],
 ];
 
 fn deferred(s: &mut String, dev: &str) {
@@ -108,7 +111,7 @@ fn deferred(s: &mut String, dev: &str) {
         for t in MAPS {
             writeln!(s, "case deferred-map-{name}-{t}\n{dev}");
             buf(s, 0, 64, usage, bind, cpu);
-            writeln!(s, "deferred begin\nmap 0 0 {t} 0 7 0 16\nmap 0 0 5 0 8 16 16\ndeferred finish 0 0\ndeferred exec 0 0\nread 0 0 64 1 1\nend");
+            writeln!(s, "deferred begin\nmap 0 0 {t} 0 7 0 64\nmap 0 0 5 0 8 16 16\ndeferred finish 0 0\ndeferred exec 0 0\nread 0 0 64 1 1\nend");
         }
     }
     // a read on the deferred context; finishing twice; executing a list twice; a list that was
@@ -307,27 +310,27 @@ fn forced(s: &mut String, dev: &str) {
     // triangles on a single-sampled target with each forced count: which pixels the coverage of
     // the forced pattern lights
     let mut r = XorShift32::new(0xd11d_7150);
-    let coord = |r: &mut XorShift32| r.range(-2, 18) as f32 + r.range(0, 255) as f32 / 256.0;
-    for i in 0..24 {
+    let coord = |r: &mut XorShift32| f32::from(r.small(-2, 18)) + f32::from(r.small(0, 255)) / 256.0;
+    for i in 0..24u32 {
         let tris: Vec<[(f32, f32); 3]> = (0..r.range(1, 3)).map(|_| [(coord(&mut r), coord(&mut r)), (coord(&mut r), coord(&mut r)), (coord(&mut r), coord(&mut r))]).collect();
         for n in [0, 1, 2, 4, 8, 16] {
             begin(s, dev, &format!("tir-{i}-{n}"), 16, 16, 28, Prog::Ps);
             writeln!(s, "rast1 3 1 0 0 0 0 1 0 0 0 {n}");
-            for (t, tri) in tris.iter().enumerate() {
+            for (t, tri) in (0u32..).zip(&tris) {
                 for &(x, y) in tri {
-                    vertex(s, x, y, 0.5, color(i as u32 * 5 + t as u32), 16.0, 16.0);
+                    vertex(s, x, y, 0.5, color(i.wrapping_mul(5).wrapping_add(t)), 16.0, 16.0);
                 }
             }
-            writeln!(s, "draw 4 {} 32\nread 0 0 64 16 1\nend", tris.len() * 3);
+            writeln!(s, "draw 4 {} 32\nread 0 0 64 16 1\nend", tris.iter().flatten().count());
         }
     }
     // thin slivers between sample positions: lit by some patterns and not others
-    for (i, tri) in [[(2.1, 1.0), (2.4, 15.0), (2.15, 15.0)], [(1.0, 7.3), (15.0, 7.6), (15.0, 7.35)], [(0.0, 0.0), (16.0, 1.0), (16.0, 1.2)], [(8.0, 8.0), (8.3, 8.0), (8.0, 8.3)]].iter().enumerate() {
+    for ((i, c), tri) in (0..).zip(90u32..).zip([[(2.1, 1.0), (2.4, 15.0), (2.15, 15.0)], [(1.0, 7.3), (15.0, 7.6), (15.0, 7.35)], [(0.0, 0.0), (16.0, 1.0), (16.0, 1.2)], [(8.0, 8.0), (8.3, 8.0), (8.0, 8.3)]]) {
         for n in [0, 1, 2, 4, 8, 16] {
             begin(s, dev, &format!("tir-sliver-{i}-{n}"), 16, 16, 28, Prog::Ps);
             writeln!(s, "rast1 3 1 0 0 0 0 1 0 0 0 {n}");
-            for &(x, y) in tri {
-                vertex(s, x, y, 0.5, color(90 + i as u32), 16.0, 16.0);
+            for (x, y) in tri {
+                vertex(s, x, y, 0.5, color(c), 16.0, 16.0);
             }
             writeln!(s, "draw 4 3 32\nread 0 0 64 16 1\nend");
         }
@@ -411,17 +414,25 @@ fn chains(s: &mut String, dev: &str) {
         writeln!(s, "case sc11-dirty-{i}\n{dev}");
         chain(s, 8, 8, 87, 1, *buffers, 0, *effect, 0, 0);
         writeln!(s, "sc11buf 0 0\nrtv 0 0 nodesc");
-        for (k, f) in frames.iter().enumerate() {
+        // (each frame's rects take seeds from 40 + 8k on)
+        for (base, f) in (40usize..).step_by(8).zip(frames.iter()) {
             match f {
                 Frame::Full(c) => writeln!(s, "clear 0 {}\nsc11present1 0 0 0 0 0 0 0 0 0 0", fcolor(*c)),
                 Frame::Rects(rects) => {
-                    for (j, r) in rects.iter().enumerate() {
-                        writeln!(s, "update 0 0 {} 32 0 {} {} 0 {} {} 1", 40 + k * 8 + j, r[0], r[1], r[2], r[3]);
+                    for (seed, r) in (base..).zip(rects.iter()) {
+                        writeln!(s, "update 0 0 {seed} 32 0 {} {} 0 {} {} 1", r[0], r[1], r[2], r[3]);
                     }
                     let list: Vec<String> = rects.iter().map(|r| format!("{} {} {} {}", r[0], r[1], r[2], r[3])).collect();
                     writeln!(s, "sc11present1 0 0 0 0 0 0 0 0 0 {} {}", rects.len(), list.join(" "));
                 }
-                Frame::Scroll(src, dx, dy) => writeln!(s, "sc11present1 0 0 1 {} {} {} {} {dx} {dy} 1 {} {} {} {}", src[0], src[1], src[2], src[3], src[0], src[1], src[2], src[3]),
+                Frame::Scroll(r, dx, dy, rects) => {
+                    // (the dirty rects written first, as a Rects frame's)
+                    for (seed, d) in (base..).zip(rects.iter()) {
+                        writeln!(s, "update 0 0 {seed} 32 0 {} {} 0 {} {} 1", d[0], d[1], d[2], d[3]);
+                    }
+                    let list: Vec<String> = rects.iter().map(|d| format!(" {} {} {} {}", d[0], d[1], d[2], d[3])).collect();
+                    writeln!(s, "sc11present1 0 0 1 {} {} {} {} {dx} {dy} {}{}", r[0], r[1], r[2], r[3], rects.len(), list.concat())
+                }
             }
             writeln!(s, "read 0 0 32 8 1");
         }
@@ -448,8 +459,8 @@ enum Frame {
     Full([f32; 4]),
     /// write xorshift32 bytes into each rect (left top right bottom), present them as dirty rects
     Rects(&'static [[u32; 4]]),
-    /// Present1 with the scroll rect and offset, the rect also dirty
-    Scroll([u32; 4], i32, i32),
+    /// Present1 with the scroll rect and offset, and dirty rects written as a Rects frame's
+    Scroll([u32; 4], i32, i32, &'static [[u32; 4]]),
 }
 
 const DIRTY: &[(u32, u32, &[Frame])] = &[
@@ -457,10 +468,21 @@ const DIRTY: &[(u32, u32, &[Frame])] = &[
     (3, 3, &[Frame::Full(RED), Frame::Rects(&[[0, 0, 2, 8]]), Frame::Rects(&[[6, 0, 8, 8]]), Frame::Rects(&[[0, 0, 8, 1], [0, 7, 8, 8]]), Frame::Rects(&[[3, 3, 5, 5]])]),
     (3, 2, &[Frame::Full(GREEN), Frame::Full(BLUE), Frame::Rects(&[[1, 1, 3, 3]]), Frame::Full(RED), Frame::Rects(&[[5, 5, 7, 7]])]),
     (3, 2, &[Frame::Rects(&[[0, 0, 4, 4]])]),
-    (3, 2, &[Frame::Full(RED), Frame::Scroll([0, 0, 8, 4], 0, 4), Frame::Rects(&[[0, 0, 8, 2]])]),
+    (3, 2, &[Frame::Full(RED), Frame::Scroll([0, 0, 8, 4], 0, 4, &[[0, 0, 8, 4]]), Frame::Rects(&[[0, 0, 8, 2]])]),
     (4, 2, &[Frame::Full(RED), Frame::Rects(&[[0, 0, 4, 4]])]),
     (1, 2, &[Frame::Full(RED), Frame::Rects(&[[0, 0, 4, 4]]), Frame::Rects(&[[4, 4, 8, 8]])]),
     (0, 1, &[Frame::Full(GREEN), Frame::Rects(&[[2, 2, 4, 4]])]),
+    // scrolls whose source is inside the buffer (D3DSYNC.PRESENT1.SCROLL): without dirty rects,
+    // new rows above a downward scroll, sideways on three buffers, upward over its own source,
+    // a dirty rect inside the scrolled one, and on a bitblt SEQUENTIAL chain
+    (3, 2, &[Frame::Full(RED), Frame::Rects(&[[0, 0, 8, 8]]), Frame::Scroll([0, 4, 8, 8], 0, 4, &[])]),
+    (3, 2, &[Frame::Full(RED), Frame::Rects(&[[0, 0, 8, 8]]), Frame::Scroll([0, 4, 8, 8], 0, 4, &[[0, 0, 8, 4]])]),
+    (3, 3, &[Frame::Full(GREEN), Frame::Rects(&[[0, 0, 8, 8]]), Frame::Scroll([2, 0, 8, 8], 2, 0, &[[0, 0, 2, 8]]), Frame::Rects(&[[3, 3, 5, 5]])]),
+    (3, 2, &[Frame::Full(RED), Frame::Rects(&[[0, 0, 8, 8]]), Frame::Scroll([0, 0, 8, 6], 0, -2, &[[0, 6, 8, 8]])]),
+    (3, 2, &[Frame::Full(BLUE), Frame::Rects(&[[0, 0, 8, 8]]), Frame::Scroll([0, 2, 8, 8], 0, 2, &[[0, 4, 8, 6]])]),
+    (1, 2, &[Frame::Full(RED), Frame::Rects(&[[0, 0, 8, 8]]), Frame::Scroll([0, 4, 8, 8], 0, 4, &[[0, 0, 8, 4]])]),
+    // a bitblt SEQUENTIAL chain's first present partial
+    (1, 2, &[Frame::Rects(&[[0, 0, 4, 4]])]),
 ];
 
 fn modes(s: &mut String, dev: &str) {

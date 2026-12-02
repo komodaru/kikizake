@@ -1165,3 +1165,39 @@ src/model/d3dim.rs::advancing_scan_edges_have_a_positive_height kani D3D7.TRI.CL
 src/model/d3dim.rs::advancing_scan_edge_steps_fit_long kani D3D7.TRI.CLIP
 src/model/d3dim.rs::crossing_the_clip_side_keeps_the_plane_offset_in_long kani D3D7.TRI.CLIP
 src/model/d3d7.rs::neighboring_span_addresses_preserve_store_position kani D3D7.TRI.CLIP
+tests/laws_d3dsync.rs::maps_keep_to_usage_and_access exhaustive D3DSYNC.MAP D3DSYNC.MAP.FLAGS D3DSYNC.MAP.USAGE D3DSYNC.MAP.DEFERRED
+tests/laws_d3dsync.rs::mapped_bytes_land_where_written exhaustive D3DSYNC.MAP.DISCARD D3DSYNC.MAP.READ
+tests/laws_d3dsync.rs::keyed_mutex_has_one_holder exhaustive D3DSYNC.KEYED
+tests/laws_d3dsync.rs::keyed_lines_land_only_for_the_holder exhaustive D3DSYNC.KEYED.DROP D3DSYNC.KEYED
+tests/laws_d3dsync.rs::deferred_work_lands_at_execute exhaustive D3DSYNC.DEFERRED D3DSYNC.DEFERRED.EXEC
+tests/laws_d3dsync.rs::lists_never_made_do_nothing exhaustive D3DSYNC.DEFERRED.NONE
+tests/laws_d3dsync.rs::deferred_contexts_read_nothing exhaustive D3DSYNC.DEFERRED.READ
+tests/laws_d3dsync.rs::deferred_box_updates_move_the_source exhaustive D3DSYNC.DEFERRED.UPDATE
+tests/laws_d3dsync.rs::threading_is_concurrent_creates_and_runtime_lists exhaustive D3DSYNC.THREADING
+tests/laws_d3dsync.rs::share_handles_follow_the_misc_flags exhaustive D3DSYNC.SHARE
+tests/laws_d3dsync.rs::opens_give_the_shared_texture exhaustive D3DSYNC.SHARE.OPEN
+tests/laws_d3dsync.rs::shared_clears_show_through_both_views exhaustive D3DSYNC.SHARE.ORDER
+tests/laws_d3dsync.rs::gdi_fills_write_their_rectangle_alpha_zero exhaustive D3DSYNC.GDI D3DSYNC.GDI.FILL
+tests/laws_d3dsync.rs::a_held_dc_drops_clears exhaustive D3DSYNC.GDI.HELD
+tests/laws_d3dsync.rs::forced_counts_are_the_patterns exhaustive D3DSYNC.RAST1
+tests/laws_d3dsync.rs::forced_coverage_stays_in_the_triangle exhaustive D3DSYNC.TIR
+tests/laws_d3dsync.rs::chains_keep_to_their_model exhaustive D3DSYNC.CHAIN D3DSYNC.CHAIN.FORMAT
+tests/laws_d3dsync.rs::resizes_keep_what_zero_keeps exhaustive D3DSYNC.CHAIN.RESIZE
+tests/laws_d3dsync.rs::getbuffer_gives_the_chain_buffers exhaustive D3DSYNC.CHAIN.BUFFER
+tests/laws_d3dsync.rs::presents_keep_to_their_flags exhaustive D3DSYNC.PRESENT
+tests/laws_d3dsync.rs::present_count_counts_presents exhaustive D3DSYNC.PRESENT.COUNT
+tests/laws_d3dsync.rs::flip_index_is_always_zero exhaustive D3DSYNC.PRESENT.INDEX
+tests/laws_d3dsync.rs::buffers_rotate_one_per_present exhaustive D3DSYNC.PRESENT.ROTATE D3DSYNC.PRESENT.KEEP
+tests/laws_d3dsync.rs::present1_parameters_keep_to_the_buffer exhaustive D3DSYNC.PRESENT1
+tests/laws_d3dsync.rs::flip_presents_carry_the_frame_before exhaustive D3DSYNC.PRESENT1.COPY
+tests/laws_d3dsync.rs::scrolls_move_the_frame_before exhaustive D3DSYNC.PRESENT1.SCROLL
+tests/laws_d3dsync.rs::frame_statistics_answer_by_model exhaustive D3DSYNC.STATS
+tests/laws_d3dsync.rs::full_screen_switches_are_taken exhaustive D3DSYNC.SCREEN
+tests/laws_d3dsync.rs::mode_lists_are_the_scanout_formats exhaustive D3DSYNC.MODES
+tests/laws_d3dsync.rs::closest_mode_is_the_nearest exhaustive D3DSYNC.MODES.CLOSEST
+tests/laws_d3dsync.rs::volumes_keep_to_the_extent exhaustive D3D9.VOLUME
+tests/laws_d3dsync.rs::video_surfaces_never_stretch exhaustive D3D9.YUV.SURFACE D3D9.YUV.STRETCH
+tests/laws_d3dsync.rs::caps_hold_the_limits exhaustive D3D9.CAPS
+tests/laws_d3dsync.rs::points_light_their_square exhaustive D3D9.DRAW.POINTSIZE D3D9.DRAW.POINTS
+tests/laws_d3dsync.rs::culled_points_leave_the_target exhaustive D3D9.DRAW.POINTCULL
+tests/laws_d3dsync.rs::shared_descriptions_keep_to_the_rules exhaustive D3DRES.DESC.SHARED

@@ -1330,7 +1330,7 @@ pub fn d3d9video() -> String {
             writeln!(s, "d9rt\nend");
         }
     }
-    for (name, f) in [("nv12", u32::from_le_bytes(*b"NV12")), ("yv12", u32::from_le_bytes(*b"YV12")), ("ayuv", u32::from_le_bytes(*b"AYUV")), ("g8r8g8b8", 0x4247_5247), ("r8g8b8g8", 0x4247_4752), ("i420", u32::from_le_bytes(*b"I420"))] {
+    for (name, f) in [("nv12", u32::from_le_bytes(*b"NV12")), ("yv12", u32::from_le_bytes(*b"YV12")), ("ayuv", u32::from_le_bytes(*b"AYUV")), ("g8r8g8b8", u32::from_le_bytes(*b"GRGB")), ("r8g8b8g8", u32::from_le_bytes(*b"RGBG")), ("i420", u32::from_le_bytes(*b"I420"))] {
         open(&mut s, &format!("yuv-other-{name}"), 22);
         writeln!(s, "d9yuv {f:#x} 16 16 15 0\nd9rt\nend");
     }
@@ -1344,6 +1344,17 @@ pub fn d3d9video() -> String {
             writeln!(s, "rs set 7 0\nd9fvf {FVF_TL_PSIZE:#x}\nd9draw 1 1 {}\nd9rt\nend", tl_point(*x, *y, *size, 0xff20c040));
         }
     }
+    // culling by the size before the clamps (D3D9.DRAW.POINTCULL): sizes under POINTSIZE_MIN 4
+    // and negative ones, their square's edges about the target's -0.5 and 15.5
+    for (i, (min, size, x, y)) in [
+        (4.0f32, 0.0f32, -1.0f32, 8.0f32), (4.0, 0.0, 16.5, 8.0), (4.0, 0.0, 8.0, -1.0), (4.0, 0.0, 8.0, 16.5), (4.0, 0.0, -0.4, 8.0), (4.0, 0.0, -0.5, 8.0),
+        (4.0, 0.0, 15.4, 8.0), (4.0, 0.0, 15.5, 8.0), (4.0, 1.0, -0.9, 8.0), (4.0, 1.0, -1.0, 8.0), (4.0, 2.0, 16.4, 8.0), (4.0, 2.0, 16.5, 8.0),
+        (1.0, -1.0, 0.25, 8.0), (1.0, -1.0, 0.5, 8.0), (1.0, -1.0, 15.0, 8.0), (1.0, -1.0, 14.75, 8.0), (1.0, -2.0, 0.5, 8.0), (1.0, -2.0, 0.75, 8.0),
+        (1.0, -0.5, 0.0, 8.0), (1.0, -0.5, -0.25, 8.0), (1.0, -1.0, 8.0, 0.0), (1.0, -1.0, 8.0, 15.0), (1.0, -1.0, 8.0, 0.25), (1.0, -4.0, 1.5, 1.5),
+    ].iter().enumerate() {
+        open(&mut s, &format!("point-cull-{i}"), 22);
+        writeln!(s, "rs set 7 0\nrs set 155 {}\nd9fvf {FVF_TL_PSIZE:#x}\nd9draw 1 1 {}\nd9rt\nend", fb(*min), tl_point(*x, *y, *size, 0xff20c040));
+    }
     for (i, rs) in [
         "rs set 154 0x40400000", "rs set 154 0x40a00000\nrs set 155 0x40e00000", "rs set 154 0x41000000\nrs set 166 0x40400000",
         "rs set 154 0x40800000\nrs set 156 1", "rs set 154 0x3f000000", "rs set 154 0x42800000\nrs set 166 0x41800000",
@@ -1355,13 +1366,15 @@ pub fn d3d9video() -> String {
         open(&mut s, &format!("point-rs-psize-{i}"), 22);
         writeln!(s, "rs set 7 0\n{rs}\nd9fvf {FVF_TL_PSIZE:#x}\nd9draw 1 1 {}\nd9rt\nend", tl_point(8.0, 8.0, 2.0, 0xff80ff80));
     }
-    for i in 0..24 {
-        let n = r.range(1, 4) as usize;
+    for i in 0..24u32 {
+        let n = u32::from(r.small(1, 4).unsigned_abs());
         let pts: Vec<String> = (0..n).map(|k| {
-            let x = r.range(-2, 17) as f32 + r.range(0, 255) as f32 / 256.0;
-            let y = r.range(-2, 17) as f32 + r.range(0, 255) as f32 / 256.0;
-            let size = r.range(0, 40) as f32 / 4.0;
-            tl_point(x, y, size, 0xff00_0000 | (i * 40 + k as u32 * 70) % 256 * 0x10101)
+            let x = f32::from(r.small(-2, 17)) + f32::from(r.small(0, 255)) / 256.0;
+            let y = f32::from(r.small(-2, 17)) + f32::from(r.small(0, 255)) / 256.0;
+            let size = f32::from(r.small(0, 40)) / 4.0;
+            // (a gray of the case and the point: i < 24, k < 4)
+            let gray = i.wrapping_mul(40).wrapping_add(k.wrapping_mul(70)) % 256;
+            tl_point(x, y, size, 0xff00_0000 | gray.wrapping_mul(0x10101))
         }).collect();
         open(&mut s, &format!("point-random-{i}"), 22);
         writeln!(s, "rs set 7 0\nd9fvf {FVF_TL_PSIZE:#x}\nd9draw 1 {n} {}\nd9rt\nend", pts.join(" "));

@@ -802,7 +802,7 @@ case yuv-other-r8g8b8g8
 device swvp
 d9target 16 16 22
 d9clear 1 0xff00ff 0 0
-d9yuv 0x42474752 16 16 15 0
+d9yuv 0x47424752 16 16 15 0
 d9rt
 end
 case yuv-other-i420
@@ -1674,6 +1674,246 @@ d9clear 1 0xff00ff 0 0
 rs set 7 0
 d9fvf 0x64
 d9draw 1 1 0xbf800000 0x41000000 0x3f000000 0x3f800000 0xbf800000 0xff20c040
+d9rt
+end
+case point-cull-0
+device swvp
+d9target 16 16 22
+d9clear 1 0xff00ff 0 0
+rs set 7 0
+rs set 155 0x40800000
+d9fvf 0x64
+d9draw 1 1 0xbf800000 0x41000000 0x3f000000 0x3f800000 0x0 0xff20c040
+d9rt
+end
+case point-cull-1
+device swvp
+d9target 16 16 22
+d9clear 1 0xff00ff 0 0
+rs set 7 0
+rs set 155 0x40800000
+d9fvf 0x64
+d9draw 1 1 0x41840000 0x41000000 0x3f000000 0x3f800000 0x0 0xff20c040
+d9rt
+end
+case point-cull-2
+device swvp
+d9target 16 16 22
+d9clear 1 0xff00ff 0 0
+rs set 7 0
+rs set 155 0x40800000
+d9fvf 0x64
+d9draw 1 1 0x41000000 0xbf800000 0x3f000000 0x3f800000 0x0 0xff20c040
+d9rt
+end
+case point-cull-3
+device swvp
+d9target 16 16 22
+d9clear 1 0xff00ff 0 0
+rs set 7 0
+rs set 155 0x40800000
+d9fvf 0x64
+d9draw 1 1 0x41000000 0x41840000 0x3f000000 0x3f800000 0x0 0xff20c040
+d9rt
+end
+case point-cull-4
+device swvp
+d9target 16 16 22
+d9clear 1 0xff00ff 0 0
+rs set 7 0
+rs set 155 0x40800000
+d9fvf 0x64
+d9draw 1 1 0xbecccccd 0x41000000 0x3f000000 0x3f800000 0x0 0xff20c040
+d9rt
+end
+case point-cull-5
+device swvp
+d9target 16 16 22
+d9clear 1 0xff00ff 0 0
+rs set 7 0
+rs set 155 0x40800000
+d9fvf 0x64
+d9draw 1 1 0xbf000000 0x41000000 0x3f000000 0x3f800000 0x0 0xff20c040
+d9rt
+end
+case point-cull-6
+device swvp
+d9target 16 16 22
+d9clear 1 0xff00ff 0 0
+rs set 7 0
+rs set 155 0x40800000
+d9fvf 0x64
+d9draw 1 1 0x41766666 0x41000000 0x3f000000 0x3f800000 0x0 0xff20c040
+d9rt
+end
+case point-cull-7
+device swvp
+d9target 16 16 22
+d9clear 1 0xff00ff 0 0
+rs set 7 0
+rs set 155 0x40800000
+d9fvf 0x64
+d9draw 1 1 0x41780000 0x41000000 0x3f000000 0x3f800000 0x0 0xff20c040
+d9rt
+end
+case point-cull-8
+device swvp
+d9target 16 16 22
+d9clear 1 0xff00ff 0 0
+rs set 7 0
+rs set 155 0x40800000
+d9fvf 0x64
+d9draw 1 1 0xbf666666 0x41000000 0x3f000000 0x3f800000 0x3f800000 0xff20c040
+d9rt
+end
+case point-cull-9
+device swvp
+d9target 16 16 22
+d9clear 1 0xff00ff 0 0
+rs set 7 0
+rs set 155 0x40800000
+d9fvf 0x64
+d9draw 1 1 0xbf800000 0x41000000 0x3f000000 0x3f800000 0x3f800000 0xff20c040
+d9rt
+end
+case point-cull-10
+device swvp
+d9target 16 16 22
+d9clear 1 0xff00ff 0 0
+rs set 7 0
+rs set 155 0x40800000
+d9fvf 0x64
+d9draw 1 1 0x41833333 0x41000000 0x3f000000 0x3f800000 0x40000000 0xff20c040
+d9rt
+end
+case point-cull-11
+device swvp
+d9target 16 16 22
+d9clear 1 0xff00ff 0 0
+rs set 7 0
+rs set 155 0x40800000
+d9fvf 0x64
+d9draw 1 1 0x41840000 0x41000000 0x3f000000 0x3f800000 0x40000000 0xff20c040
+d9rt
+end
+case point-cull-12
+device swvp
+d9target 16 16 22
+d9clear 1 0xff00ff 0 0
+rs set 7 0
+rs set 155 0x3f800000
+d9fvf 0x64
+d9draw 1 1 0x3e800000 0x41000000 0x3f000000 0x3f800000 0xbf800000 0xff20c040
+d9rt
+end
+case point-cull-13
+device swvp
+d9target 16 16 22
+d9clear 1 0xff00ff 0 0
+rs set 7 0
+rs set 155 0x3f800000
+d9fvf 0x64
+d9draw 1 1 0x3f000000 0x41000000 0x3f000000 0x3f800000 0xbf800000 0xff20c040
+d9rt
+end
+case point-cull-14
+device swvp
+d9target 16 16 22
+d9clear 1 0xff00ff 0 0
+rs set 7 0
+rs set 155 0x3f800000
+d9fvf 0x64
+d9draw 1 1 0x41700000 0x41000000 0x3f000000 0x3f800000 0xbf800000 0xff20c040
+d9rt
+end
+case point-cull-15
+device swvp
+d9target 16 16 22
+d9clear 1 0xff00ff 0 0
+rs set 7 0
+rs set 155 0x3f800000
+d9fvf 0x64
+d9draw 1 1 0x416c0000 0x41000000 0x3f000000 0x3f800000 0xbf800000 0xff20c040
+d9rt
+end
+case point-cull-16
+device swvp
+d9target 16 16 22
+d9clear 1 0xff00ff 0 0
+rs set 7 0
+rs set 155 0x3f800000
+d9fvf 0x64
+d9draw 1 1 0x3f000000 0x41000000 0x3f000000 0x3f800000 0xc0000000 0xff20c040
+d9rt
+end
+case point-cull-17
+device swvp
+d9target 16 16 22
+d9clear 1 0xff00ff 0 0
+rs set 7 0
+rs set 155 0x3f800000
+d9fvf 0x64
+d9draw 1 1 0x3f400000 0x41000000 0x3f000000 0x3f800000 0xc0000000 0xff20c040
+d9rt
+end
+case point-cull-18
+device swvp
+d9target 16 16 22
+d9clear 1 0xff00ff 0 0
+rs set 7 0
+rs set 155 0x3f800000
+d9fvf 0x64
+d9draw 1 1 0x0 0x41000000 0x3f000000 0x3f800000 0xbf000000 0xff20c040
+d9rt
+end
+case point-cull-19
+device swvp
+d9target 16 16 22
+d9clear 1 0xff00ff 0 0
+rs set 7 0
+rs set 155 0x3f800000
+d9fvf 0x64
+d9draw 1 1 0xbe800000 0x41000000 0x3f000000 0x3f800000 0xbf000000 0xff20c040
+d9rt
+end
+case point-cull-20
+device swvp
+d9target 16 16 22
+d9clear 1 0xff00ff 0 0
+rs set 7 0
+rs set 155 0x3f800000
+d9fvf 0x64
+d9draw 1 1 0x41000000 0x0 0x3f000000 0x3f800000 0xbf800000 0xff20c040
+d9rt
+end
+case point-cull-21
+device swvp
+d9target 16 16 22
+d9clear 1 0xff00ff 0 0
+rs set 7 0
+rs set 155 0x3f800000
+d9fvf 0x64
+d9draw 1 1 0x41000000 0x41700000 0x3f000000 0x3f800000 0xbf800000 0xff20c040
+d9rt
+end
+case point-cull-22
+device swvp
+d9target 16 16 22
+d9clear 1 0xff00ff 0 0
+rs set 7 0
+rs set 155 0x3f800000
+d9fvf 0x64
+d9draw 1 1 0x41000000 0x3e800000 0x3f000000 0x3f800000 0xbf800000 0xff20c040
+d9rt
+end
+case point-cull-23
+device swvp
+d9target 16 16 22
+d9clear 1 0xff00ff 0 0
+rs set 7 0
+rs set 155 0x3f800000
+d9fvf 0x64
+d9draw 1 1 0x3fc00000 0x3fc00000 0x3f000000 0x3f800000 0xc0800000 0xff20c040
 d9rt
 end
 case point-rs-0
