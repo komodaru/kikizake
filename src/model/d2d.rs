@@ -5474,12 +5474,14 @@ fn wide_cubic_layer_coverage(tg: &Target, figs: &[Fig], wind: bool, bounds: [f32
     let [left, top, right, bottom] = pixel_bounds(bounds.map(f64::from));
     let mut covered = false;
     let mut uncovered = false;
-    for (i, sample) in coverage.iter_mut().enumerate() {
-        if (left..right).contains(&(i % tg.w)) && (top..bottom).contains(&(i / tg.w)) {
-            covered |= *sample != 0;
-            uncovered |= *sample != u64::MAX;
-        } else {
-            *sample = 0;
+    for (y, row) in coverage.chunks_mut(tg.w.max(1)).enumerate() {
+        for (x, sample) in row.iter_mut().enumerate() {
+            if (left..right).contains(&x) && (top..bottom).contains(&y) {
+                covered |= *sample != 0;
+                uncovered |= *sample != u64::MAX;
+            } else {
+                *sample = 0;
+            }
         }
     }
     (covered && uncovered).then_some(coverage)
