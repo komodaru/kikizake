@@ -780,6 +780,14 @@ static void op_grad(void) {
     ID2D1Brush_Release(b);
 }
 static int hexval(char c) { return c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : -1; }
+static int bitmap_bytes(unsigned char *px, const char *hex, size_t len) {
+    for (size_t k = 0; k < len; k++) {
+        int a = hexval(hex[2 * k]), b = hexval(hex[2 * k + 1]);
+        if (a < 0 || b < 0) return 0;
+        px[k] = (unsigned char)(a * 16 + b);
+    }
+    return 1;
+}
 /* d2bmp <slot> <w> <h> [a8] <hex>: CreateBitmap at 96 dpi with premultiplied alpha.
  * The input is BGRA by default, or one alpha byte per pixel with a8. -> "bmp <hr>" */
 static void op_bmp(void) {
@@ -790,11 +798,7 @@ static void op_bmp(void) {
     if (bad || ntok != data + 1 || i < 0 || i >= BMPS || w < 1 || h < 1 || w > 16 || h > 16
             || (long)strlen(tok[data]) != 2 * w * h * bytes_per_pixel) { bad = 1; return; }
     unsigned char px[16 * 16 * 4];
-    for (long k = 0; k < w * h * bytes_per_pixel; k++) {
-        int a = hexval(tok[data][2 * k]), b = hexval(tok[data][2 * k + 1]);
-        if (a < 0 || b < 0) { bad = 1; return; }
-        px[k] = (unsigned char)(a * 16 + b);
-    }
+    if (!bitmap_bytes(px, tok[data], w * h * bytes_per_pixel)) { bad = 1; return; }
     if (!have_rt()) return;
     if (bm[i]) { ID2D1Bitmap_Release(bm[i]); bm[i] = NULL; }
     D2D1_SIZE_U sz = { (UINT32)w, (UINT32)h };
@@ -832,6 +836,42 @@ static void op_bmpcopy(void) {
     if (!have_rt()) return;
     if (!bm[dst] || !bm[src]) { out("nobmp\n"); return; }
     out("bmpcopy %08lx\n", ID2D1Bitmap_CopyFromBitmap(bm[dst], d, bm[src], s));
+}
+/* d2bmpmem <slot> <l t r b|null> <pitch> <hex> -> "bmpmem <hr>" */
+static void op_bmpmem(void) {
+    long slot = num(1);
+    int whole = is(2, "null"), at = whole ? 3 : 6;
+    D2D1_RECT_U rect;
+    if (!whole) {
+        rect.left = (UINT32)num(2);
+        rect.top = (UINT32)num(3);
+        rect.right = (UINT32)num(4);
+        rect.bottom = (UINT32)num(5);
+    }
+    UINT32 pitch = (UINT32)num(at);
+    if (bad || ntok != at + 2 || slot < 0 || slot >= BMPS) { bad = 1; return; }
+    const char *hex = tok[at + 1];
+    size_t n = strlen(hex);
+    if (n & 1) { bad = 1; return; }
+    if (!have_rt()) return;
+    if (!bm[slot]) { out("nobmp\n"); return; }
+    ID2D1Bitmap *bitmap = bm[slot];
+    D2D1_SIZE_U size;
+    D2D1_PIXEL_FORMAT format;
+    ((D2D1_SIZE_U *(WINAPI *)(ID2D1Bitmap *, D2D1_SIZE_U *))bitmap->lpVtbl->GetPixelSize)(bitmap, &size);
+    ((D2D1_PIXEL_FORMAT *(WINAPI *)(ID2D1Bitmap *, D2D1_PIXEL_FORMAT *))bitmap->lpVtbl->GetPixelFormat)(bitmap, &format);
+    if (whole) rect = (D2D1_RECT_U){ 0, 0, size.width, size.height };
+    if (rect.left >= rect.right || rect.top >= rect.bottom || rect.right > size.width || rect.bottom > size.height) {
+        bad = 1; return;
+    }
+    UINT32 row_bytes = (rect.right - rect.left) * (format.format == DXGI_FORMAT_A8_UNORM ? 1 : 4);
+    UINT64 need = (UINT64)(rect.bottom - rect.top - 1) * pitch + row_bytes;
+    if (need > n / 2) { bad = 1; return; }
+    unsigned char *px = malloc(n / 2);
+    if (!px) { bad = 1; return; }
+    if (!bitmap_bytes(px, hex, n / 2)) { free(px); bad = 1; return; }
+    out("bmpmem %08lx\n", ID2D1Bitmap_CopyFromMemory(bitmap, whole ? NULL : &rect, px, pitch));
+    free(px);
 }
 static int interp(int i) {
     if (is(i, "nearest")) return D2D1_BITMAP_INTERPOLATION_MODE_NEAREST_NEIGHBOR;
@@ -961,7 +1001,7 @@ static const struct kz_op d2d_ops[] = {
     { "d2info", op_info }, { "d2dpi", op_dpi }, { "d2tags", op_tags }, { "d2flush", op_flush },
     { "d2clip", op_clip }, { "d2unclip", op_clip }, { "d2layer", op_layer }, { "d2poplayer", op_layer },
     { "d2state", op_state }, { "d2fillo", op_fillo }, { "d2grad", op_grad }, { "d2gradg", op_grad }, { "d2bmp", op_bmp },
-    { "d2opacitymask", op_opacitymask }, { "d2bmpcopy", op_bmpcopy },
+    { "d2opacitymask", op_opacitymask }, { "d2bmpcopy", op_bmpcopy }, { "d2bmpmem", op_bmpmem },
     { "d2drawbmp", op_drawbmp }, { "d2bbrush", op_bbrush }, { "d2line", op_draw }, { "d2drawrect", op_draw },
     { "d2drawg", op_draw }, { "d2drawgstyle", op_draw },
     { 0 },

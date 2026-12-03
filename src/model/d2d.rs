@@ -2674,6 +2674,13 @@ pub struct D2d {
     t: Option<Target>,
 }
 
+fn bitmap_bytes(hex: &str) -> Res<Vec<u8>> {
+    (0..hex.len() / 2)
+        .map(|i| hex.get(2 * i..2 * i + 2).and_then(|byte| u8::from_str_radix(byte, 16).ok()))
+        .collect::<Option<_>>()
+        .ok_or(Fail::Bad)
+}
+
 fn f(op: &Op, i: usize) -> Res<f32> {
     op.tok.get(i).and_then(|t| fl(t)).ok_or(Fail::Bad)
 }
@@ -3079,7 +3086,7 @@ impl D2d {
                 hit(clause::D2D_COUNT);
                 out.push(format!("count 00000000 {figures} 00000000 {segments}"));
             }
-            "d2target" | "d2aa" | "d2xform" | "d2clear" | "d2fill" | "d2fillg" | "d2fillo" | "d2brush" | "d2read" | "d2bmp" | "d2bmpcopy" | "d2drawbmp" | "d2bbrush" | "d2opacitymask" | "d2line" | "d2drawrect" => self.draw(op, out)?,
+            "d2target" | "d2aa" | "d2xform" | "d2clear" | "d2fill" | "d2fillg" | "d2fillo" | "d2brush" | "d2read" | "d2bmp" | "d2bmpcopy" | "d2bmpmem" | "d2drawbmp" | "d2bbrush" | "d2opacitymask" | "d2line" | "d2drawrect" => self.draw(op, out)?,
             "d2info" | "d2dpi" | "d2tags" | "d2flush" | "d2state" | "d2clip" | "d2unclip" | "d2layer" | "d2poplayer" => self.state(op, out)?,
             // (gradients, geometry strokes: D2D.GRAD, D2D.GRAD.RADIAL, D2D.STROKE.POLY)
             "d2drawg" | "d2drawgstyle" => self.draw(op, out)?,
@@ -4051,7 +4058,7 @@ impl D2d {
                 {
                     return Err(Fail::Bad);
                 }
-                let bytes: Vec<u8> = (0..hexs.len() / 2).map(|k| hexs.get(2 * k..2 * k + 2).and_then(|b| u8::from_str_radix(b, 16).ok())).collect::<Option<_>>().ok_or(Fail::Bad)?;
+                let bytes = bitmap_bytes(hexs)?;
                 let Some(tg) = &mut self.t else {
                     out.push("nort".into());
                     return Ok(());
@@ -4119,6 +4126,56 @@ impl D2d {
                     }
                 }
                 out.push("bmpcopy 00000000".into());
+                return Ok(());
+            }
+            "d2bmpmem" => {
+                let slot = n(op, 1)?;
+                if !(0..4).contains(&slot) {
+                    return Err(Fail::Bad);
+                }
+                let coord = |i: usize| -> Res<usize> {
+                    t.get(i).and_then(|s| crate::case::windows_long(s))
+                        .map(|n| n as u32 as usize).ok_or(Fail::Bad)
+                };
+                let whole = t.get(2).is_some_and(|s| s == "null");
+                let at = if whole { 3 } else { 6 };
+                let rect = if whole { None } else { Some([coord(2)?, coord(3)?, coord(4)?, coord(5)?]) };
+                let pitch = coord(at)?;
+                let hex = t.get(at + 1).ok_or(Fail::Bad)?;
+                if len != at + 2 || hex.len() % 2 != 0 {
+                    return Err(Fail::Bad);
+                }
+                let Some(tg) = &mut self.t else {
+                    out.push("nort".into());
+                    return Ok(());
+                };
+                let Some(bmp) = &mut tg.bitmaps[slot as usize] else {
+                    out.push("nobmp".into());
+                    return Ok(());
+                };
+                let [l, t, r, b] = rect.unwrap_or([0, 0, bmp.w, bmp.h]);
+                if l >= r || t >= b || r > bmp.w || b > bmp.h {
+                    return Err(Fail::Bad);
+                }
+                let pixel_size = if bmp.alpha_only { 1 } else { 4 };
+                let row_bytes = (r - l) * pixel_size;
+                let required = (b - t - 1) as u64 * pitch as u64 + row_bytes as u64;
+                if required > (hex.len() / 2) as u64
+                    || !hex.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+                {
+                    return Err(Fail::Bad);
+                }
+                let bytes = bitmap_bytes(hex)?;
+                hit(clause::D2D_BITMAP);
+                for row in 0..b - t {
+                    let start = row * pitch;
+                    let source = &bytes[start..start + row_bytes];
+                    let dst = (t + row) * bmp.w + l;
+                    for (pixel, input) in bmp.px[dst..dst + r - l].iter_mut().zip(source.chunks_exact(pixel_size)) {
+                        *pixel = if bmp.alpha_only { [0, 0, 0, input[0]] } else { [input[0], input[1], input[2], input[3]] };
+                    }
+                }
+                out.push("bmpmem 00000000".into());
                 return Ok(());
             }
             "d2opacitymask" => {
