@@ -2573,6 +2573,9 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
         let start = out(start);
         figs.push((first.from, Some(tail.d), (false, Fig { start, segs, closed: out(last) == start })));
     }
+    if multiple_reverse_overlaps {
+        hit(clause::D2D_SIMP);
+    }
     hit(clause::D2D_OUTLINE);
     if workspace.centered { hit(clause::D2D_SIMP_SCALE); }
     // The sink emits each figure at the tail that completes it. At one
