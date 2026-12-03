@@ -4527,7 +4527,10 @@ fn wide_overflowing_trailing_cubic(figures: &mut [Fig]) -> Option<(&mut Seg, P, 
     let [_, d2, d3, _] = wide_cubic_x_differences(join.0, c.0, d.0, end.0);
     // The backing is also copied when the first cubic cannot be flattened.
     let first_fits = wide_cubic_x_differences_fit(start.0, a.0, b.0, join.0);
-    let chord = first_fits && join.0 > guard && d2 == f32::NEG_INFINITY;
+    // The chord still needs the initial straight edge to cross the guard.
+    // Indeterminate intersection products leave the original backing in use.
+    let chord = first_fits && join.0 > guard && d2 == f32::NEG_INFINITY
+        && [-guard, guard].into_iter().all(|x| !guard_crossing(figure.start, *start, x).is_nan());
     (start.0 < -guard && c.0 < -guard && d.0 > guard
         && end.0 > guard && figure.start.0 > guard
         && tail.iter().all(|seg| matches!(seg, Seg::L(p) if p.0.is_finite() && p.0 > guard))
