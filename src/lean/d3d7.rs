@@ -1,4 +1,4 @@
-//! Mirrors for the software Ramp rasterizer's x87 division.
+//! Mirrors for the software Ramp rasterizer's slope and displacement arithmetic.
 use super::{one, sampled, Domain, Mirror};
 use crate::model::d3dim::x87_div;
 
@@ -51,6 +51,28 @@ pub const MIRRORS: &[Mirror] = &[
                 return None;
             }
             one(x87_div(normal(*n, *ne)?, normal(*d, *de)?).to_bits())
+        },
+    },
+    Mirror {
+        name: "d3d7.ramp_widened_product",
+        lean: "spec/lean/Kikizake/D3d7/RampSlope.lean",
+        domain: Domain::Sampled("positive normal binary32 operands with exponent fields totaling at most 300, endpoint combinations and 100,000 fixed random inputs before filtering"),
+        inputs: |each| {
+            sampled(&[SIGNIFICANDS, SIGNIFICANDS, NORMAL_EXPONENTS, NORMAL_EXPONENTS],
+                100_000, 0xd3d7_7220, &mut |args| {
+                    if let [_, _, em, en] = args && em + en <= 300 {
+                        each(args);
+                    }
+                });
+        },
+        model: |args| {
+            let [m, n, em, en] = args else { return None };
+            if em.checked_add(*en)? > 300 {
+                return None;
+            }
+            let a = f64::from(normal(*m, *em)?);
+            let b = f64::from(normal(*n, *en)?);
+            one(i64::try_from((a * b).to_bits()).ok()?)
         },
     },
 ];
