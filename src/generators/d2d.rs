@@ -3446,7 +3446,7 @@ d2combine 1 0 union 8.0
 d2combine 0 1 intersect 8.0
 d2combine 1 0 intersect 8.0
 end");
-    writeln!(s, "case combine-collinear-cubic-asymmetric-marker-multiple-reverse-overlaps-open
+    writeln!(s, "case combine-collinear-cubic-asymmetric-marker-multiple-reverse-overlaps-even
 d2path 0 alt m 512 1120 -1920 -3744 c -2176 -4256 -1696 -3296 -928 -1760 1664 3424 512 1120 z
 d2path 1 alt m 512 1120 -1920 -3744 c -2176 -4256 -1696 -3296 -928 -1760 -928 -1760 1664 3424 512 1120 z
 d2outline 0 64.0
@@ -3455,6 +3455,36 @@ d2combine 0 1 union 64.0
 d2combine 1 0 union 64.0
 d2combine 0 1 intersect 64.0
 d2combine 1 0 intersect 64.0
+end");
+    writeln!(s, "case combine-collinear-cubic-asymmetric-marker-multiple-reverse-overlaps-odd
+d2path 0 alt m 480 1056 -1920 -3744 c -2176 -4256 -1696 -3296 -928 -1760 1664 3424 480 1056 z
+d2path 1 alt m 480 1056 -1920 -3744 c -2176 -4256 -1696 -3296 -928 -1760 -928 -1760 1664 3424 480 1056 z
+d2outline 0 63
+d2outline 1 63
+d2combine 0 1 union 63
+d2combine 1 0 union 63
+d2combine 0 1 intersect 63
+d2combine 1 0 intersect 63
+end");
+    writeln!(s, "case combine-collinear-cubic-asymmetric-marker-multiple-reverse-overlaps-even-holdout
+d2path 0 alt m 488 413 -752 -1912 c -880 -2152 -640 -1702 -257.5 -984.8125 1085.5 1533.3125 488 413 z
+d2path 1 alt m 488 413 -752 -1912 c -880 -2152 -640 -1702 -257.5 -984.8125 -257.5 -984.8125 1085.5 1533.3125 488 413 z
+d2outline 0 32.5
+d2outline 1 32.5
+d2combine 0 1 union 32.5
+d2combine 1 0 union 32.5
+d2combine 0 1 intersect 32.5
+d2combine 1 0 intersect 32.5
+end");
+    writeln!(s, "case combine-collinear-cubic-asymmetric-marker-multiple-reverse-overlaps-odd-swapped-holdout
+d2path 0 alt m 1152 3520 -8576 -15936 c -9600 -17984 -7708 -14200 -4608 -8000 -4608 -8000 5760 12736 1152 3520 z
+d2path 1 alt m 1152 3520 -8576 -15936 c -9600 -17984 -7708 -14200 -4608 -8000 5760 12736 1152 3520 z
+d2outline 0 248
+d2outline 1 248
+d2combine 0 1 union 248
+d2combine 1 0 union 248
+d2combine 0 1 intersect 248
+d2combine 1 0 intersect 248
 end");
     writeln!(s, "case combine-centered-split-two-short-runs-holdout
 d2ell 0 0 0 3.125 5.25
