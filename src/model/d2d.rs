@@ -4399,18 +4399,18 @@ fn wide_tail_misses_guard([a, b, c]: [P; 3], guard: f32) -> bool {
     if [a, b, c].into_iter().all(|p| p.1 > guard) || [a, b, c].into_iter().all(|p| p.1 < -guard) {
         return true;
     }
-    if b.0 < -guard || a.1.abs() <= guard || c.1.abs() <= guard || (b.1.abs() <= guard && b.0 <= guard) {
+    if a.1.abs() <= guard || (c.1.abs() <= guard && c.0 <= guard) || (b.1.abs() <= guard && b.0 <= guard) {
         return false;
     }
-    // The first and last vertices are discarded. The retained middle vertex
-    // and every finite Y cut must be strictly right of the X guard.
+    // The first vertex is discarded. Any retained vertices and all Y cuts
+    // must be strictly right of the X guard, including positive overflow.
     [(a, b), (b, c)].into_iter().all(|(from, to)| {
         [-guard, guard].into_iter().all(|y| {
             if y < from.1.min(to.1) || y > from.1.max(to.1) {
                 return true;
             }
             let x = guard_crossing((from.1, from.0), (to.1, to.0), y);
-            x.is_finite() && x > guard
+            x > guard
         })
     })
 }
@@ -4447,6 +4447,7 @@ fn bounded_exchanged_cubic_mask(
     }
     let frame = Frame::Antialiased;
     let surface = layer_surface(tg, bounds);
+    let mut copy_if_clipping_fails = false;
     if curve_points(&figures).any(|(x, y)| !(x.abs() <= FIXED_SCAN_LIMIT && y.abs() <= FIXED_SCAN_LIMIT)) {
         if wide_curve_copies_backing(&figures) {
             return LayerComposition::CopyBacking;
@@ -4572,7 +4573,7 @@ fn bounded_exchanged_cubic_mask(
                     })
                 });
                 cuts.try_fold(b.1.abs() > guard || b.0 > guard, |all_right, x| {
-                    x.is_finite().then_some(all_right && x > guard)
+                    (x.is_finite() || x == f32::INFINITY).then_some(all_right && x > guard)
                 })
             } else {
                 None
@@ -4588,6 +4589,8 @@ fn bounded_exchanged_cubic_mask(
                 .is_some_and(|xs| xs.into_iter().all(|x| x > guard)) || tail_cuts_past_right == Some(true);
             let discarded_tail = matches!(tail, [Seg::L(a), Seg::L(b), Seg::L(c)]
                 if wide_tail_misses_guard([*a, *b, *c], guard));
+            copy_if_clipping_fails = usable_first_cubic && matches!(tail, [Seg::L(a), Seg::L(b), Seg::L(c)]
+                if a.0 <= guard && c.0 > guard && (a.0 < -guard || b.0 < -guard));
             if (overflows_to_right || beyond_right_at_both_y_cuts || discarded_tail)
                 && join.0 > guard && usable_first_cubic
             {
@@ -4638,7 +4641,10 @@ fn bounded_exchanged_cubic_mask(
         }
         let polygons = clip_wide_exchanged_curves(&figures, frame)
             .or_else(|| symmetric_exchanged_cubic_band(&figures, frame).map(|band| vec![band]));
-        let Some(polygons) = polygons else { return no };
+        let Some(polygons) = polygons else {
+            // An unrenderable tail spanning both X guards copies the full backing.
+            return if copy_if_clipping_fails { LayerComposition::CopyBacking } else { no };
+        };
         return mask_inside_backing(tg, samples16(tg, &polygons, wind), surface);
     }
     let Some(polygons) = clip_flattened_figures_to_guard(&figures, frame, GuardAxis::X) else { return no };
