@@ -4581,6 +4581,26 @@ fn bounded_exchanged_cubic_mask(
             let tail_starts_inside = matches!(tail, [Seg::L(a), Seg::L(b), Seg::L(c)]
                 if a.0.abs() <= guard && a.1.abs() <= guard && b.0 >= -guard && c.0 > guard);
             let copy_remaining_y_cuts = tail_cuts_past_right.is_some_and(|all_right| !all_right || join.0 <= guard);
+            if usable_first_cubic && join.0 > guard
+                && let [Seg::L(a), Seg::L(b), Seg::L(c)] = tail
+                && a.0 == guard && c.0 > guard && b.0 < guard && b.1.abs() < guard
+                && let Some(y) = if a.1 < -guard && c.1 < -guard {
+                    Some(-guard)
+                } else if a.1 > guard && c.1 > guard {
+                    Some(guard)
+                } else {
+                    None
+                }
+                && [x_at_y_cut(*a, *b, y), x_at_y_cut(*b, *c, y)].into_iter().all(|x| x.is_finite() && x > guard)
+            {
+                // The Y cuts keep a mask from the target top to the cubic join.
+                let origin = frame.snap(0.0);
+                let right = frame.snap(tg.w as f64);
+                let bottom = frame.snap(f64::from(join.1));
+                let strip = vec![(origin, origin), (right, origin), (right, bottom), (origin, bottom)];
+                let samples = samples16(tg, &[strip], wind);
+                return mask_inside_backing(tg, samples, surface);
+            }
             if usable_first_cubic && (backing_at_guard || first_edge_enters_guard || copy_remaining_y_cuts || tail_starts_inside) {
                 hit(clause::D2D_RT);
                 return LayerComposition::CopyBacking;
