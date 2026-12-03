@@ -824,6 +824,37 @@ static void op_drawbmp(void) {
     if (!have_rt() || !bm[i]) return;
     ID2D1RenderTarget_DrawBitmap(rt, bm[i], default_dest ? NULL : &d, o, m, ntok == source + 4 ? &sr : NULL);
 }
+/* d2opacitymask <slot> graphics|natural|gdi <color> <l t r b|null> <sl st sr sb|null> */
+static void op_opacitymask(void) {
+    long i = num(1);
+    int content;
+    if (is(2, "graphics")) content = D2D1_OPACITY_MASK_CONTENT_GRAPHICS;
+    else if (is(2, "natural")) content = D2D1_OPACITY_MASK_CONTENT_TEXT_NATURAL;
+    else if (is(2, "gdi")) content = D2D1_OPACITY_MASK_CONTENT_TEXT_GDI_COMPATIBLE;
+    else { bad = 1; return; }
+    D2D1_COLOR_F color = color4(3);
+    int at = 7;
+    D2D1_RECT_F dest, src;
+    const D2D1_RECT_F *d = NULL, *s = NULL;
+    if (is(at, "null")) at++;
+    else {
+        dest = (D2D1_RECT_F){ fl(at), fl(at + 1), fl(at + 2), fl(at + 3) };
+        d = &dest;
+        at += 4;
+    }
+    if (is(at, "null")) at++;
+    else {
+        src = (D2D1_RECT_F){ fl(at), fl(at + 1), fl(at + 2), fl(at + 3) };
+        s = &src;
+        at += 4;
+    }
+    if (bad || ntok != at || i < 0 || i >= BMPS) { bad = 1; return; }
+    if (!have_rt() || !bm[i]) return;
+    ID2D1SolidColorBrush *brush = solid(color, 1);
+    if (!brush) return;
+    ID2D1RenderTarget_FillOpacityMask(rt, bm[i], (ID2D1Brush *)brush, content, d, s);
+    ID2D1SolidColorBrush_Release(brush);
+}
 /* d2bbrush <slot> l t r b clamp|wrap|mirror clamp|wrap|mirror nearest|linear [<matrix>]: a bitmap
  * brush (that brush transform) filling the rectangle */
 static void op_bbrush(void) {
@@ -896,6 +927,7 @@ static const struct kz_op d2d_ops[] = {
     { "d2info", op_info }, { "d2dpi", op_dpi }, { "d2tags", op_tags }, { "d2flush", op_flush },
     { "d2clip", op_clip }, { "d2unclip", op_clip }, { "d2layer", op_layer }, { "d2poplayer", op_layer },
     { "d2state", op_state }, { "d2fillo", op_fillo }, { "d2grad", op_grad }, { "d2gradg", op_grad }, { "d2bmp", op_bmp },
+    { "d2opacitymask", op_opacitymask },
     { "d2drawbmp", op_drawbmp }, { "d2bbrush", op_bbrush }, { "d2line", op_draw }, { "d2drawrect", op_draw },
     { "d2drawg", op_draw }, { "d2drawgstyle", op_draw },
     { 0 },

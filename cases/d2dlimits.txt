@@ -47415,3 +47415,186 @@ case widen-closed-seam-dash-point-internal
 d2path 0 alt m -1.625 2.75 0.5 -4.875 c 0.5 -4.875 0.5 -4.875 0.5 -4.875 2.75 -1.375 z
 d2widenstyle 0 0.125 0.25 1 1 2 0 2.25 2 0 1 -.0625 2.25 1 .1 -.05
 end
+case opacity-mask-graphics-defaults
+d2target 6 6
+d2aa aliased
+d2clear 29 103 51 191
+d2bmp 0 2 2 0000000010203040203050804070c0ff
+d2opacitymask 0 graphics 231 47 157 173 null null
+d2read
+end
+case opacity-mask-graphics-crop
+d2target 6 6
+d2aa aliased
+d2clear 29 103 51 191
+d2bmp 0 2 2 0000000010203040203050804070c0ff
+d2opacitymask 0 graphics 231 47 157 173 1 0 2 2 1 0 2 2
+d2read
+end
+case opacity-mask-graphics-clip
+d2target 6 6
+d2aa aliased
+d2clear 29 103 51 191
+d2bmp 0 2 2 0000000010203040203050804070c0ff
+d2clip 0.75 0 2 2 aliased
+d2opacitymask 0 graphics 231 47 157 173 null null
+d2unclip
+d2read
+end
+case opacity-mask-graphics-quarter-turn
+d2target 6 6
+d2aa aliased
+d2clear 29 103 51 191
+d2bmp 0 2 2 0000000010203040203050804070c0ff
+d2xform 0 1 -1 0 5 0
+d2opacitymask 0 graphics 231 47 157 173 null null
+d2read
+end
+case opacity-mask-graphics-constant-dpi
+d2target 6 6
+d2aa aliased
+d2clear 29 103 51 191
+d2bmp 0 1 1 10203080
+d2dpi 192 144
+d2opacitymask 0 graphics 231 47 157 173 0.25 0 2.75 4 null
+d2read
+end
+case opacity-mask-natural-defaults
+d2target 6 6
+d2aa aliased
+d2clear 29 103 51 191
+d2bmp 0 2 2 0000000010203040203050804070c0ff
+d2opacitymask 0 natural 231 47 157 173 null null
+d2read
+end
+case opacity-mask-natural-crop
+d2target 6 6
+d2aa aliased
+d2clear 29 103 51 191
+d2bmp 0 2 2 0000000010203040203050804070c0ff
+d2opacitymask 0 natural 231 47 157 173 1 0 2 2 1 0 2 2
+d2read
+end
+case opacity-mask-natural-clip
+d2target 6 6
+d2aa aliased
+d2clear 29 103 51 191
+d2bmp 0 2 2 0000000010203040203050804070c0ff
+d2clip 0.75 0 2 2 aliased
+d2opacitymask 0 natural 231 47 157 173 null null
+d2unclip
+d2read
+end
+case opacity-mask-natural-quarter-turn
+d2target 6 6
+d2aa aliased
+d2clear 29 103 51 191
+d2bmp 0 2 2 0000000010203040203050804070c0ff
+d2xform 0 1 -1 0 5 0
+d2opacitymask 0 natural 231 47 157 173 null null
+d2read
+end
+case opacity-mask-natural-constant-dpi
+d2target 6 6
+d2aa aliased
+d2clear 29 103 51 191
+d2bmp 0 1 1 10203080
+d2dpi 192 144
+d2opacitymask 0 natural 231 47 157 173 0.25 0 2.75 4 null
+d2read
+end
+case opacity-mask-gdi-defaults
+d2target 6 6
+d2aa aliased
+d2clear 29 103 51 191
+d2bmp 0 2 2 0000000010203040203050804070c0ff
+d2opacitymask 0 gdi 231 47 157 173 null null
+d2read
+end
+case opacity-mask-gdi-crop
+d2target 6 6
+d2aa aliased
+d2clear 29 103 51 191
+d2bmp 0 2 2 0000000010203040203050804070c0ff
+d2opacitymask 0 gdi 231 47 157 173 1 0 2 2 1 0 2 2
+d2read
+end
+case opacity-mask-gdi-clip
+d2target 6 6
+d2aa aliased
+d2clear 29 103 51 191
+d2bmp 0 2 2 0000000010203040203050804070c0ff
+d2clip 0.75 0 2 2 aliased
+d2opacitymask 0 gdi 231 47 157 173 null null
+d2unclip
+d2read
+end
+case opacity-mask-gdi-quarter-turn
+d2target 6 6
+d2aa aliased
+d2clear 29 103 51 191
+d2bmp 0 2 2 0000000010203040203050804070c0ff
+d2xform 0 1 -1 0 5 0
+d2opacitymask 0 gdi 231 47 157 173 null null
+d2read
+end
+case opacity-mask-gdi-constant-dpi
+d2target 6 6
+d2aa aliased
+d2clear 29 103 51 191
+d2bmp 0 1 1 10203080
+d2dpi 192 144
+d2opacitymask 0 gdi 231 47 157 173 0.25 0 2.75 4 null
+d2read
+end
+case opacity-mask-end-error
+d2target 3 2
+d2clear 10 60 81 215
+d2bmp 0 1 1 08102080
+d2tags 11 17
+d2opacitymask 0 graphics 231 71 5 161 null null
+d2read
+d2aa aliased
+d2opacitymask 0 graphics 231 71 5 161 null null
+d2read
+end
+case opacity-mask-flush-error
+d2target 3 2
+d2clear 10 60 81 215
+d2bmp 0 1 1 08102080
+d2tags 11 17
+d2opacitymask 0 natural 231 71 5 161 null null
+d2tags 13 29
+d2opacitymask 0 gdi 255 255 255 255 null null
+d2aa aliased
+d2fill 0 0 3 2 255 0 0 255
+d2flush
+d2flush
+d2opacitymask 0 graphics 231 71 5 161 null null
+d2read
+end
+case opacity-mask-filtered-stretched
+d2target 6 6
+d2aa aliased
+d2clear 29 103 51 191
+d2bmp 0 2 2 0000000010203040203050804070c0ff
+d2opacitymask 0 graphics 231 47 157 173 0 0 4 4 null
+d2read
+end
+case opacity-mask-filtered-quarter-tie
+d2target 6 6
+d2aa aliased
+d2clear 29 103 51 191
+d2bmp 0 2 2 0000000010203040203050804070c0ff
+d2xform 0 1 -1 0 5 0
+d2opacitymask 0 graphics 231 47 157 173 0.125 0.375 4.625 3.875 null
+d2read
+end
+case opacity-mask-filtered-non-power-of-two
+d2target 6 6
+d2aa aliased
+d2clear 29 103 51 191
+d2bmp 0 3 2 0000000010203040203050804070c0ff0f10185401020313
+d2opacitymask 0 graphics 231 47 157 173 0.125 -0.25 5.625 4.5 null
+d2read
+end
