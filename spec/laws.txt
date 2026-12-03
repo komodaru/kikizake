@@ -1154,6 +1154,8 @@ src/model/d3dim.rs::bounded_scan_anchors_fit_edge_setup kani D3D7.TRI.CLIP
 src/model/d3dim.rs::first_rgb_scan_row_is_between_the_edge_ends kani D3D7.TRI.CLIP
 src/model/d3dim.rs::active_rgb_edge_has_a_bounded_first_column kani D3D7.TRI.CLIP
 src/model/d3dim.rs::first_ramp_scan_row_has_a_bounded_offset kani D3D7.TRI.CLIP
+src/model/d3dim.rs::first_ramp_row_extrapolates_only_from_one_grid_step kani D3D7.TRI.CLIP
+src/model/d3dim.rs::first_ramp_row_extrapolated_columns_fit_the_surface_width_bound kani D3D7.TRI.CLIP
 src/model/d3dim.rs::active_ramp_edge_has_a_bounded_first_column kani D3D7.TRI.CLIP
 src/model/d3dim.rs::long_edge_slope_fits_its_fraction_accumulator kani D3D7.TRI.CLIP
 src/model/d3dim.rs::advancing_edge_columns_stay_in_the_walk_range kani D3D7.TRI.CLIP

@@ -678,6 +678,46 @@ mod proofs {
     }
 
     #[kani::proof]
+    fn first_ramp_row_extrapolates_only_from_one_grid_step() {
+        let w = 1 + i64::from(kani::any::<u8>());
+        let h = 1 + i64::from(kani::any::<u8>());
+        let y = f32::from_bits(kani::any());
+        let x = f32::from_bits(kani::any());
+        let slope = f32::from_bits(kani::any());
+        kani::assume((0.0..=h as f32).contains(&y) && (0.0..=w as f32).contains(&x));
+        kani::assume(slope.is_finite());
+
+        // The clip projection produces coordinates on this grid.
+        let grid = y * 16_777_216.0;
+        kani::assume(f64::from(grid) == trunc(grid).unwrap() as f64);
+        let row = iceil(y).unwrap();
+        kani::assume(row == 0);
+        if y > 0.0 {
+            assert_eq!(grid, 1.0);
+        } else {
+            let offset = raster_long(row).unwrap() - y;
+            let (column, _) = Edge::anchor(offset * slope + x).unwrap();
+            assert!((0..=w + 1).contains(&column));
+        }
+    }
+
+    #[kani::proof]
+    fn first_ramp_row_extrapolated_columns_fit_the_surface_width_bound() {
+        let width = 1 + i64::from(kani::any::<u8>());
+        let width_f = raster_long(width).unwrap();
+        let x = f32::from_bits(kani::any());
+        let dx = f32::from_bits(kani::any());
+        let dy = f32::from_bits(kani::any());
+        let grid_step = 1.0 / 16_777_216.0;
+        kani::assume((0.0..=width_f).contains(&x) && dx.abs() <= width_f);
+        kani::assume((grid_step..=256.0).contains(&dy));
+
+        let slope = if kani::any::<bool>() { x87_div(dx, dy) } else { dx / dy };
+        let (column, _) = Edge::anchor(-grid_step * slope + x).unwrap();
+        assert!((-width..=2 * width + 1).contains(&column));
+    }
+
+    #[kani::proof]
     fn active_ramp_edge_has_a_bounded_first_column() {
         let x = f32::from_bits(kani::any());
         let dx = f32::from_bits(kani::any());
