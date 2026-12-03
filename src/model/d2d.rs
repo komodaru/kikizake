@@ -4441,7 +4441,24 @@ fn bounded_exchanged_cubic_mask(
                         && guard_crossing((a.1, a.0), (b.1, b.0), y).is_nan()
                 })
             };
-            if !compact_tail && !omit_wide_tail && finite_tail && tail.windows(2).any(indeterminate_y_cut) {
+            // A two-vertex continuation can enter through the negative Y side of
+            // the guard and leave to its right with the same overflowing
+            // intersection at both Y cuts. Only the first cubic remains.
+            let overflows_to_right = if let [Seg::L(a), Seg::L(b)] = tail
+                && a.0.abs() <= guard && a.1 < -guard
+                && b.0 > guard && b.1 > guard
+            {
+                let low = guard_crossing((a.1, a.0), (b.1, b.0), -guard);
+                let high = guard_crossing((a.1, a.0), (b.1, b.0), guard);
+                low == f32::INFINITY && high == f32::INFINITY
+            } else {
+                false
+            };
+            if overflows_to_right && finite_tail && join.0 > guard && initial_crossings_defined
+                && wide_cubic_x_differences_fit(start.0, a.0, b.0, join.0)
+            {
+                figure.segs.truncate(2);
+            } else if !compact_tail && !omit_wide_tail && finite_tail && tail.windows(2).any(indeterminate_y_cut) {
                 if join.0 <= guard || !initial_crossings_defined {
                     return LayerComposition::CopyBacking;
                 }

@@ -817,7 +817,7 @@ fn models_match_windows() {
                         || name == "layer-local-curve-attached-path-backing"
                         || name == "layer-local-curve-attached-path-composite"
                         || matches!(name.strip_prefix("layer-swapped-cubic-finite-right-raster-mixed-forward-wide-mask-infinite-end-tail-"),
-                            Some("y-wide" | "y-at-guard" | "y-past-guard" | "y-cut-clipped" | "y-cut-clipped-backing" | "indeterminate-y-crossing" | "offscreen-empty" | "offscreen-partial" | "offscreen-left-bridge-clipped" | "offscreen-left-bridge-opacity"))
+                            Some("y-wide" | "y-at-guard" | "y-past-guard" | "y-cut-clipped" | "y-cut-clipped-backing" | "indeterminate-y-crossing" | "offscreen-empty" | "offscreen-partial" | "offscreen-left-bridge-clipped" | "offscreen-left-bridge-opacity" | "x-guard-interior-positive-overflow-clipped" | "x-guard-interior-positive-overflow-partial"))
                         || name.starts_with("aliased-grid-tie-")
                         || name.starts_with("tess-number-")
                         || name.starts_with("simp-number-")
