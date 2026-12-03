@@ -5327,7 +5327,30 @@ d2fill 0 0 8 8 255 192 33 255");
             writeln!(s, "d2read\nend");
         }
     }
-    writeln!(s, "case layer-swapped-cubic-finite-right-raster-mixed-forward-overflow-open
+    for (name, start, first, second, controls, last, tail, scale, shift) in [
+        ("chord", ".3125", ".25", ".125", ".625 .75 -.625 3.25", "-.125", "-6 2.5 -.25 5.375", "0x7f000000", "-131072"),
+        ("join-at-guard", ".3125", ".25", ".125", ".625 .75 -.625 3.25", "-.125", "-6 2.5 -.25 5.375", "0x7f000000", "-131073"),
+        ("reflected-control-overflow", "-.3125", "-.25", "-.125", "-.6875 .75 .6875 3.25", ".125", "6 2.5 .25 5.375", "0xff000000", "-131072"),
+    ] {
+        let attached = format!("0 {scale} -2 0 2 -1048576");
+        let world = format!("0 -.5 -.625 0 {shift} 1");
+        writeln!(s, "case layer-swapped-cubic-finite-right-raster-mixed-forward-{name}
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m {start} 0 c {first} .125 {second} 2.875 0 .25 c {controls} {last} 4.25 {tail} o
+d2xf 1 0 {attached}
+d2inv {attached}
+d2bounds 1
+d2bounds 1 {world}
+d2xform {world}
+d2layer 0xff800000 0xff800000 0x7f800000 0x7f800000 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end");
+    }
+    writeln!(s, "case layer-swapped-cubic-finite-right-raster-mixed-forward-overflow-dpi
 d2target 7 8
 d2clear 19 55 87 201
 d2path 0 wind m 0.3348590135574341 -1.4340053796768188 c 0.32034316658973694 -2.1078033447265625 0.08883459866046906 -1.3968234062194824 -2.4873625767292688e-33 -1.2910321950912476 c 0.2885603904724121 -0.7219677567481995 -0.11759606003761292 -3.594209671020508 -0.06352635473012924 0.35298240184783936 -3.3858914375305176 -2.177710771560669 -0.10948352515697479 -1.7726564407348633 o
@@ -5341,6 +5364,23 @@ d2layer 0xff800000 0xff800000 0x7f800000 0x7f800000 0.625 1
 d2dpi 96 96
 d2xform 1 0 0 1 0 0
 d2fill 0 0 7 8 255 192 33 255
+d2poplayer
+d2read
+end");
+    writeln!(s, "case layer-swapped-cubic-finite-right-raster-mixed-forward-end-difference-open
+d2target 11 11
+d2clear 19 55 87 201
+d2path 0 wind m -0.2500166277344682 -11.152609825134277 c -0.3655156673807895 4.086416721343994 -0.153759902427655 -11.701589584350586 0 2.420444965362549 c -0.1657734687012185 0.8635190725326538 0.3750554675594702 -2.2794559001922607 0.18546765368870943 -5.862262725830078 -6.0 -11.996649742126465 0.03891269137240812 3.8437917232513428 z
+d2xf 1 0 0 2.0986929242439313e+38 2.0 0 3.0 -1048576.0
+d2inv 0 2.0986929242439313e+38 2.0 0 3.0 -1048576.0
+d2bounds 1
+d2bounds 1 0 -0.625 0.375 0 917503.0625 -2.0
+d2dpi 48 192
+d2xform 0 -0.3125 0.75 0 1835006.125 -1.0
+d2layer 0xff800000 0xff800000 0x7f800000 0x7f800000 1.0 1
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 11 11 255 192 33 255
 d2poplayer
 d2read
 end");

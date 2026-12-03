@@ -4414,6 +4414,18 @@ fn bounded_exchanged_cubic_mask(
         if wide_curve_copies_backing(&figures) {
             return LayerComposition::CopyBacking;
         }
+        if let (Some((last, end, chord)), [_, Seg::C(a, b, _)]) =
+            (wide_overflowing_trailing_cubic(&mut figures), curves)
+        {
+            // In the attached mask space, two overflowing inner control
+            // coefficients keep the backing copy even beyond the guard.
+            let controls_overflow =
+                (attached(*a).1 * 3.0).is_infinite() && (attached(*b).1 * 3.0).is_infinite();
+            if !chord || controls_overflow {
+                return LayerComposition::CopyBacking;
+            }
+            *last = Seg::L(end);
+        }
         let polygons = clip_wide_exchanged_curves(&figures, frame)
             .or_else(|| symmetric_exchanged_cubic_band(&figures, frame).map(|band| vec![band]));
         let Some(polygons) = polygons else { return no };
@@ -4478,11 +4490,38 @@ fn wide_curve_copies_backing(figures: &[Fig]) -> bool {
         && !wide_cubic_x_differences_fit(start.0, a.0, b.0, end.0)
 }
 
-fn wide_cubic_x_differences_fit(start: f32, a: f32, b: f32, end: f32) -> bool {
+// Two cubics follow a straight crossing. With positive-infinite initial
+// curvature at the second cubic's start, the geometry either copies the
+// backing or uses a straight chord wholly beyond the right guard.
+fn wide_overflowing_trailing_cubic(figures: &mut [Fig]) -> Option<(&mut Seg, P, bool)> {
+    if !curve_points(figures).all(|(x, y)| x.is_finite() && y.abs() <= 64.0) {
+        return None;
+    }
+    let [figure] = figures else { return None };
+    let [Seg::L(start), Seg::C(a, b, join), last, tail @ ..] = figure.segs.as_mut_slice() else {
+        return None;
+    };
+    let Seg::C(c, d, end) = *last else { return None };
+    let guard = RECTANGLE_DIAGONAL_GUARD - 1.0;
+    let [_, d2, d3, _] = wide_cubic_x_differences(join.0, c.0, d.0, end.0);
+    let chord = join.0 > guard && d2 == f32::NEG_INFINITY;
+    (start.0 < -guard && c.0 < -guard && d.0 > guard
+        && end.0 > guard && figure.start.0 > guard
+        && tail.iter().all(|seg| matches!(seg, Seg::L(p) if p.0 > guard))
+        && wide_cubic_x_differences_fit(start.0, a.0, b.0, join.0)
+        && d3 == f32::INFINITY)
+        .then_some((last, end, chord))
+}
+
+fn wide_cubic_x_differences(start: f32, a: f32, b: f32, end: f32) -> [f32; 4] {
     let dx = end - start;
     let d2 = (a - b * 2.0 + end) * 6.0;
     let d3 = (start - a * 2.0 + b) * 6.0;
-    [dx, d2, d3, d2 + d3].into_iter().all(f32::is_finite)
+    [dx, d2, d3, d2 + d3]
+}
+
+fn wide_cubic_x_differences_fit(start: f32, a: f32, b: f32, end: f32) -> bool {
+    wide_cubic_x_differences(start, a, b, end).into_iter().all(f32::is_finite)
 }
 
 /// Flatten in device-space f32 before the two guard cuts. Check the
