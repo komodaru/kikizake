@@ -4494,7 +4494,16 @@ fn bounded_exchanged_cubic_mask(
             } else {
                 false
             };
-            if overflows_to_right && finite_tail && join.0 > guard && initial_crossings_defined
+            let beyond_right_at_both_y_cuts = if let [Seg::L(a), Seg::L(b), Seg::L(c)] = tail
+                && a.0.abs() <= guard && b.0 > guard && c.0 > guard
+                && a.1 < -guard && b.1 > -guard && b.1 < guard && c.1 > guard
+            {
+                x_at_y_cut(*a, *b, -guard) > guard && x_at_y_cut(*b, *c, guard) > guard
+            } else {
+                false
+            };
+            if (overflows_to_right || beyond_right_at_both_y_cuts)
+                && finite_tail && join.0 > guard && initial_crossings_defined
                 && wide_cubic_x_differences_fit(start.0, a.0, b.0, join.0)
             {
                 figure.segs.truncate(2);
