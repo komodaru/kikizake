@@ -4399,19 +4399,26 @@ fn exchanged_cubic_composition(
     layer_mask(samples16(tg, &polygons, wind))
 }
 
+fn common_outer_y_guard(a: P, c: P, guard: f32) -> Option<f32> {
+    if a.1 < -guard && c.1 < -guard {
+        Some(-guard)
+    } else if a.1 > guard && c.1 > guard {
+        Some(guard)
+    } else {
+        None
+    }
+}
+
 fn rounded_right_y_guard([a, b, c]: [P; 3], guard: f32) -> Option<f32> {
     if !(a.0 == guard && c.0 >= guard && b.0 <= guard && b.1.abs() < guard)
         || ![a, b, c].into_iter().all(|(x, y)| x.is_finite() && y.is_finite())
     {
         return None;
     }
-    let y = if a.1 < -guard && c.1 < -guard {
-        -guard
-    } else if c.0 > guard && a.1 > guard && c.1 > guard {
-        guard
-    } else {
+    let y = common_outer_y_guard(a, c, guard)?;
+    if c.0 == guard && y > 0.0 {
         return None;
-    };
+    }
     [(a, b), (b, c)].into_iter().all(|(a, b)| {
         let x = guard_crossing((a.1, a.0), (b.1, b.0), y);
         x.is_finite() && x > guard
@@ -4607,9 +4614,22 @@ fn bounded_exchanged_cubic_mask(
             let tail_starts_inside = matches!(tail, [Seg::L(a), Seg::L(b), Seg::L(c)]
                 if a.0.abs() <= guard && a.1.abs() <= guard && b.0 >= -guard && c.0 > guard);
             let copy_remaining_y_cuts = tail_cuts_past_right.is_some_and(|all_right| !all_right || join.0 <= guard);
+            let outside_y_cuts = if usable_first_cubic
+                && let [Seg::L(a), Seg::L(b), Seg::L(c)] = tail
+                && a.0 > guard && c.0 > guard && b.0.abs() <= guard && b.1.abs() < guard
+                && let Some(y) = common_outer_y_guard(*a, *c, guard)
+            {
+                let cuts = [x_at_y_cut(*a, *b, y), x_at_y_cut(*b, *c, y)];
+                cuts.into_iter().all(f32::is_finite).then(|| (y, cuts.into_iter().all(|x| x > guard)))
+            } else {
+                None
+            };
+            if outside_y_cuts.is_some_and(|(_, all_right)| join.0 <= guard || !all_right) {
+                return LayerComposition::CopyBacking;
+            }
             if usable_first_cubic && join.0 > guard
                 && let [Seg::L(a), Seg::L(b), Seg::L(c)] = tail
-                && let Some(y) = rounded_right_y_guard([*a, *b, *c], guard)
+                && let Some(y) = outside_y_cuts.map(|(y, _)| y).or_else(|| rounded_right_y_guard([*a, *b, *c], guard))
             {
                 let origin = frame.snap(0.0);
                 let right = frame.snap(tg.w as f64);
@@ -4622,7 +4642,8 @@ fn bounded_exchanged_cubic_mask(
                     } else {
                         (f64::from(guard) - f64::from(b.0)) / (f64::from(c.0) - f64::from(b.0))
                     };
-                    let offset = (f64::from(guard) - f64::from(b.1) + (f64::from(b.1) - f64::from(c.1)) * t) * 0.5;
+                    let intersection = b.1 - ((f64::from(b.1) - f64::from(c.1)) * t) as f32;
+                    let offset = (f64::from(guard) - f64::from(intersection)) * 0.5;
                     if offset < tg.w as f64 {
                         let bottom = frame.snap(tg.h as f64);
                         let join_y = join_y.clamp(origin, bottom);
@@ -4634,7 +4655,7 @@ fn bounded_exchanged_cubic_mask(
                         return mask_inside_backing(tg, samples, surface);
                     }
                 }
-                if b.0 < guard {
+                if b.0 < guard || outside_y_cuts.is_some() {
                     // Otherwise the Y cuts keep the horizontal strip.
                     let strip = vec![(origin, origin), (right, origin), (right, join_y), (origin, join_y)];
                     let samples = samples16(tg, &[strip], wind);
