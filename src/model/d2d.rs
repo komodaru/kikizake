@@ -2249,8 +2249,9 @@ fn opacity_mask_sample(bmp: &Bitmap, inverse: M, normalized: bool, x: usize, y: 
         u32::from(bmp.px[y * bmp.w + x][3])
     };
     let col = |x| alpha(x, j) * (256 - fy) + alpha(x, j.saturating_add(1)) * fy;
-    // Keep the filtered alpha fractional until it multiplies the brush alpha.
-    (col(i) * (256 - fx) + col(i.saturating_add(1)) * fx) as f32 / (65536.0 * 255.0)
+    let filtered = col(i) * (256 - fx) + col(i.saturating_add(1)) * fx;
+    // WARP keeps seven fractional bits in the sampled byte before applying the brush.
+    (filtered >> 9) as f32 / (128.0 * 255.0)
 }
 
 fn texel_at(bmp: &Bitmap, place: Place, ext: (Extend, Extend), interp: Interp, opacity: f32, x: usize, y: usize) -> [u8; 4] {

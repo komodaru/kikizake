@@ -8531,6 +8531,7 @@ end");
     alpha_bitmap_cases(&mut s);
     bitmap_copy_cases(&mut s);
     aligned_opacity_mask_cases(&mut s);
+    opacity_mask_fraction_cases(&mut s);
     s
 }
 
@@ -8749,6 +8750,41 @@ d2opacitymask 0 graphics 255 255 255 255 {x} {y} {r} {b} null
 d2read
 end");
         }
+    }
+}
+
+fn opacity_mask_fraction_cases(s: &mut String) {
+    let rows = "000000af00000054".repeat(7);
+    let columns = "cd".repeat(7) + &"2a".repeat(7);
+    writeln!(s, "case opacity-mask-fraction-aligned-bgra
+d2target 8 8
+d2aa aliased
+d2clear 195 237 78 146
+d2bmp 0 2 7 {rows}
+d2opacitymask 0 graphics 132 100 202 166 3 0 5 7 null
+d2read
+end
+case opacity-mask-fraction-aligned-a8
+d2target 8 8
+d2aa aliased
+d2clear 192 94 8 137
+d2bmp 0 7 2 a8 {columns}
+d2opacitymask 0 graphics 238 56 52 157 0 3 7 5 null
+d2read
+end");
+    for (name, mask, args) in [
+        ("linear-bgra", "2 1 000000930000009e", "graphics 161 229 0 232 -0.17578125 0 1.82421875 1"),
+        ("linear-a8", "2 1 a8 1de8", "gdi 79 141 10 103 -0.36328125 0 1.63671875 1"),
+        ("bilinear-bgra", "2 2 0000008f00000031000000c400000049", "graphics 96 73 95 45 -0.96875 -0.53125 1.03125 1.46875"),
+        ("bilinear-a8", "2 2 a8 c951ae09", "gdi 1 142 49 110 -0.15625 -0.5234375 1.84375 1.4765625"),
+    ] {
+        writeln!(s, "case opacity-mask-filtered-fraction-{name}
+d2target 1 1
+d2aa aliased
+d2bmp 0 {mask}
+d2opacitymask 0 {args} null
+d2read
+end");
     }
 }
 

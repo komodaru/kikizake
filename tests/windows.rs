@@ -531,7 +531,7 @@ fn models_match_windows() {
                 let opacity_masks = expected.cases.iter().filter(|(name, _)| {
                     (name.starts_with("opacity-mask-") && !name.starts_with("opacity-mask-filtered-")) || name.starts_with("a8-mask-")
                 });
-                assert_eq!(opacity_masks.clone().count(), 31, "d2dlimits-{arch}: opacity mask recordings");
+                assert_eq!(opacity_masks.clone().count(), 33, "d2dlimits-{arch}: opacity mask recordings");
                 for reference in opacity_masks {
                     let name = &reference.0;
                     assert_eq!(actual.cases.iter().find(|(n, _)| n == name), Some(reference), "{s}-{arch} {name}");
@@ -542,9 +542,11 @@ fn models_match_windows() {
                 let mut context = model::ModelContext::recorded(arch, &g);
                 context.fitted = model::Fitted::Answered;
                 let fitted_masks = cases.iter().filter(|c| {
-                    c.name.starts_with("opacity-mask-filtered-other-extent-") || c.name.starts_with("opacity-mask-filtered-a8-row-width-")
+                    c.name.starts_with("opacity-mask-filtered-other-extent-")
+                        || c.name.starts_with("opacity-mask-filtered-a8-row-width-")
+                        || c.name.starts_with("opacity-mask-filtered-fraction-")
                 });
-                assert_eq!(fitted_masks.clone().count(), 8, "d2dlimits-{arch}: opacity sampling recordings");
+                assert_eq!(fitted_masks.clone().count(), 12, "d2dlimits-{arch}: opacity sampling recordings");
                 for probe in fitted_masks {
                     let reference = expected.cases.iter().find(|(name, _)| *name == probe.name).unwrap();
                     let actual = context.evaluate(|| model::run_case(probe)).unwrap();
