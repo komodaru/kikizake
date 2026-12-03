@@ -5367,6 +5367,23 @@ d2fill 0 0 7 8 255 192 33 255
 d2poplayer
 d2read
 end");
+    writeln!(s, "case layer-swapped-cubic-finite-right-raster-mixed-forward-end-difference-open
+d2target 11 11
+d2clear 19 55 87 201
+d2path 0 wind m -0.2500166277344682 -11.152609825134277 c -0.3655156673807895 4.086416721343994 -0.153759902427655 -11.701589584350586 0 2.420444965362549 c -0.1657734687012185 0.8635190725326538 0.3750554675594702 -2.2794559001922607 0.18546765368870943 -5.862262725830078 -6.0 -11.996649742126465 0.03891269137240812 3.8437917232513428 z
+d2xf 1 0 0 2.0986929242439313e+38 2.0 0 3.0 -1048576.0
+d2inv 0 2.0986929242439313e+38 2.0 0 3.0 -1048576.0
+d2bounds 1
+d2bounds 1 0 -0.625 0.375 0 917503.0625 -2.0
+d2dpi 48 192
+d2xform 0 -0.3125 0.75 0 1835006.125 -1.0
+d2layer 0xff800000 0xff800000 0x7f800000 0x7f800000 1.0 1
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 11 11 255 192 33 255
+d2poplayer
+d2read
+end");
     for (name, push) in [("clip", "d2clip 1 1 7 7 per"), ("layer", "d2layer 1 1 7 7 0.625")] {
         for (pop_name, pop) in [("clip", "d2unclip"), ("layer", "d2poplayer")] {
             writeln!(s, "case layer-frame-{name}-pop-{pop_name}
