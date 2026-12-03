@@ -4495,7 +4495,7 @@ fn wide_curve_copies_backing(figures: &[Fig]) -> bool {
 // initial X second difference or a negative-infinite final one can use
 // the offscreen chord or keep the backing copy.
 fn wide_overflowing_trailing_cubic(figures: &mut [Fig]) -> Option<(&mut Seg, P, bool)> {
-    if !curve_points(figures).all(|(x, y)| x.is_finite() && y.abs() <= 64.0) {
+    if !curve_points(figures).all(|(_, y)| y.abs() <= 64.0) {
         return None;
     }
     let [figure] = figures else { return None };
@@ -4503,6 +4503,11 @@ fn wide_overflowing_trailing_cubic(figures: &mut [Fig]) -> Option<(&mut Seg, P, 
         return None;
     };
     let Seg::C(c, d, end) = *last else { return None };
+    // The trailing inner controls can project to infinities. The chord
+    // endpoints, first cubic and enclosing straight edges remain finite.
+    if ![figure.start.0, start.0, a.0, b.0, join.0, end.0].into_iter().all(f32::is_finite) {
+        return None;
+    }
     let guard = RECTANGLE_DIAGONAL_GUARD - 1.0;
     let [_, d2, d3, _] = wide_cubic_x_differences(join.0, c.0, d.0, end.0);
     // The backing is also copied when the first cubic cannot be flattened.
@@ -4510,7 +4515,7 @@ fn wide_overflowing_trailing_cubic(figures: &mut [Fig]) -> Option<(&mut Seg, P, 
     let chord = first_fits && join.0 > guard && d2 == f32::NEG_INFINITY;
     (start.0 < -guard && c.0 < -guard && d.0 > guard
         && end.0 > guard && figure.start.0 > guard
-        && tail.iter().all(|seg| matches!(seg, Seg::L(p) if p.0 > guard))
+        && tail.iter().all(|seg| matches!(seg, Seg::L(p) if p.0.is_finite() && p.0 > guard))
         && (!first_fits || d2 == f32::NEG_INFINITY || d3 == f32::INFINITY))
         .then_some((last, end, chord))
 }
