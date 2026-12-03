@@ -8842,6 +8842,36 @@ d2clear 0 0 0 0
 d2opacitymask 0 graphics 255 255 255 255 null null
 d2read
 end
+case bitmap-target-layer-reuse-flush
+d2target 4 3
+d2aa aliased
+d2bmp 0 1 1 756443ff
+d2clear 120 180 70 255
+d2layer 0 0 4 3 1
+d2layer 0 0 4 3 1
+d2bmprt 0 null 0 0 1 1
+d2poplayer
+d2bmprt 0 null 0 0 1 1
+d2poplayer
+d2bmprt 0 null 0 0 1 1
+d2flush
+d2bmprt 0 null 0 0 1 1
+d2read
+d2drawbmp 0 null 1 nearest
+d2read
+end
+case bitmap-target-inherited-layer
+d2target 4 3
+d2aa aliased
+d2bmp 0 1 1 756443ff
+d2clear 120 180 70 255
+d2layer 0 0 2 2 1
+d2fill 0 0 2 2 20 40 50 255
+d2read
+d2bmprt 0 null 2 0 3 1
+d2drawbmp 0 1 0 2 1 1 nearest
+d2read
+end
 case bitmap-target-missing
 d2bmprt 0 null null
 d2target 3 3

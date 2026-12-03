@@ -3140,10 +3140,16 @@ impl D2d {
                     return Ok(());
                 };
                 hit(clause::D2D_RT_FLUSH);
-                if let Some(Fault {
-                    hr: hr @ (D2DERR_WRONG_STATE | WINCODEC_ERR_UNSUPPORTEDPIXELFORMAT), tags: (a, b), ..
-                }) = tg.fault {
-                    tg.fault = None;
+                if let Some(Fault { hr, drawn, tags: (a, b) }) = tg.fault.take() {
+                    if drawn == Drawn::Dropped {
+                        (tg.px, tg.stack) = tg.begin.clone();
+                    }
+                    if !tg.stack.is_empty() {
+                        tg.px = tg.view();
+                        tg.stack.clear();
+                    }
+                    tg.depth = 0;
+                    tg.begin = (tg.px.clone(), Vec::new());
                     out.push(format!("flush {hr:08x} {a} {b}"));
                 } else {
                     out.push("flush 00000000 0 0".into());
@@ -3601,6 +3607,8 @@ impl D2d {
                 want(1)?;
                 let Some(tg) = &mut self.t else { out.push("nort".into()); return Ok(()) };
                 if tg.fault.is_some() {
+                    // A rejected layer push still pairs with a pop before a target copy.
+                    tg.depth = (tg.depth - 1).max(0);
                     return Ok(());
                 }
                 // The previous frame's stack still affects drawing, but only pushes
@@ -4114,12 +4122,13 @@ impl D2d {
                         return Ok(());
                     };
                     (src == dst || source.alpha_only != destination.alpha_only).then_some(E_INVALIDARG)
-                } else if let Some(fault) = tg.fault {
-                    Some(fault.hr)
-                } else if !tg.stack.is_empty() {
-                    Some(D2DERR_RENDER_TARGET_HAS_LAYER_OR_CLIPRECT)
                 } else {
-                    destination.alpha_only.then_some(E_INVALIDARG)
+                    match tg.fault {
+                        Some(fault) if fault.hr != D2DERR_LAYER_ALREADY_IN_USE => Some(fault.hr),
+                        _ if tg.depth != 0 => Some(D2DERR_RENDER_TARGET_HAS_LAYER_OR_CLIPRECT),
+                        Some(fault) => Some(fault.hr),
+                        None => destination.alpha_only.then_some(E_INVALIDARG),
+                    }
                 };
                 hit(clause::D2D_BITMAP);
                 let verb = if from_target { "bmprt" } else { "bmpcopy" };
@@ -4129,12 +4138,14 @@ impl D2d {
                 }
 
                 // Snapshot a bitmap source before borrowing its destination slot.
-                let bitmap_source;
-                let (source_w, source_h, pixels) = if let Some(src) = src {
-                    bitmap_source = tg.bitmaps[src].as_ref().ok_or(Fail::Bad)?.clone();
-                    (bitmap_source.w, bitmap_source.h, bitmap_source.px.as_slice())
+                let pixels;
+                let (source_w, source_h) = if let Some(src) = src {
+                    let bitmap = tg.bitmaps[src].as_ref().ok_or(Fail::Bad)?;
+                    pixels = bitmap.px.clone();
+                    (bitmap.w, bitmap.h)
                 } else {
-                    (tg.w, tg.h, tg.px.as_slice())
+                    pixels = tg.view();
+                    (tg.w, tg.h)
                 };
                 let [x, y] = point.as_deref().map_or([0, 0], |p| [p[0], p[1]]);
                 let [l, t, r, b] = rect.as_deref().map_or([0, 0, source_w, source_h], |r| [r[0], r[1], r[2], r[3]]);
@@ -5393,8 +5404,9 @@ fn layer_surface(tg: &Target, bounds: [f64; 4]) -> [usize; 4] {
 fn push_layer(tg: &mut Target, composition: LayerComposition, o: f32, bounds: [f64; 4]) -> Res<()> {
     // (MEASURED, D2D.LAYER.INUSE: the one ID2D1Layer pushed again while pushed is
     // D2DERR_LAYER_ALREADY_IN_USE)
-    if tg.stack.iter().any(|p| matches!(p, Pushed::Layer(_))) {
+    if tg.stack.iter().rev().take(tg.depth as usize).any(|p| matches!(p, Pushed::Layer(_))) {
         hit(clause::D2D_LAYER_INUSE);
+        tg.depth += 1;
         tg.fail(D2DERR_LAYER_ALREADY_IN_USE, Drawn::Dropped);
         return Ok(());
     }
