@@ -472,3 +472,427 @@ d3dclear 0
 d3dline 0xffff0000/0xff0000ff 8 8 -2147483649 170
 d3ddump
 end
+case line-guard-rgb-565
+d3d 7
+d3ddev rgb 565 10 8
+d3drs set 22 1
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 49 61 -65536 45
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 -65536 45 49 61
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 49 61 -65537 45
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 -65537 45 49 61
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 50 61 65520 125
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 65520 125 50 61
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 50 61 65521 125
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 65521 125 50 61
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 33 25 111 -65537
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 111 -65537 33 25
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 109 75 38 65521
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 38 65521 109 75
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 111 68 -2147483648 18
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 -2147483648 18 111 68
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 30 34 92 2147483647
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 92 2147483647 30 34
+d3ddump
+end
+case line-guard-rgb-555
+d3d 7
+d3ddev rgb 555 10 8
+d3drs set 22 1
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 49 61 -65536 45
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 -65536 45 49 61
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 49 61 -65537 45
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 -65537 45 49 61
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 50 61 65520 125
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 65520 125 50 61
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 50 61 65521 125
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 65521 125 50 61
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 33 25 111 -65537
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 111 -65537 33 25
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 109 75 38 65521
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 38 65521 109 75
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 111 68 -2147483648 18
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 -2147483648 18 111 68
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 30 34 92 2147483647
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 92 2147483647 30 34
+d3ddump
+end
+case line-guard-rgb-24
+d3d 7
+d3ddev rgb 24 10 8
+d3drs set 22 1
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 49 61 -65536 45
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 -65536 45 49 61
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 49 61 -65537 45
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 -65537 45 49 61
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 50 61 65520 125
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 65520 125 50 61
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 50 61 65521 125
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 65521 125 50 61
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 33 25 111 -65537
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 111 -65537 33 25
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 109 75 38 65521
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 38 65521 109 75
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 111 68 -2147483648 18
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 -2147483648 18 111 68
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 30 34 92 2147483647
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 92 2147483647 30 34
+d3ddump
+end
+case line-guard-rgb-32
+d3d 7
+d3ddev rgb 32 10 8
+d3drs set 22 1
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 49 61 -65536 45
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 -65536 45 49 61
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 49 61 -65537 45
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 -65537 45 49 61
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 50 61 65520 125
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 65520 125 50 61
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 50 61 65521 125
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 65521 125 50 61
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 33 25 111 -65537
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 111 -65537 33 25
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 109 75 38 65521
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 38 65521 109 75
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 111 68 -2147483648 18
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 -2147483648 18 111 68
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 30 34 92 2147483647
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 92 2147483647 30 34
+d3ddump
+end
+case line-guard-mmx-565
+d3d 7
+d3ddev mmx 565 10 8
+d3drs set 22 1
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 49 61 -65536 45
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 -65536 45 49 61
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 49 61 -65537 45
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 -65537 45 49 61
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 50 61 65520 125
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 65520 125 50 61
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 50 61 65521 125
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 65521 125 50 61
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 33 25 111 -65537
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 111 -65537 33 25
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 109 75 38 65521
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 38 65521 109 75
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 111 68 -2147483648 18
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 -2147483648 18 111 68
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 30 34 92 2147483647
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 92 2147483647 30 34
+d3ddump
+end
+case line-guard-mmx-555
+d3d 7
+d3ddev mmx 555 10 8
+d3drs set 22 1
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 49 61 -65536 45
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 -65536 45 49 61
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 49 61 -65537 45
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 -65537 45 49 61
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 50 61 65520 125
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 65520 125 50 61
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 50 61 65521 125
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 65521 125 50 61
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 33 25 111 -65537
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 111 -65537 33 25
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 109 75 38 65521
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 38 65521 109 75
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 111 68 -2147483648 18
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 -2147483648 18 111 68
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 30 34 92 2147483647
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 92 2147483647 30 34
+d3ddump
+end
+case line-guard-mmx-24
+d3d 7
+d3ddev mmx 24 10 8
+d3drs set 22 1
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 49 61 -65536 45
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 -65536 45 49 61
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 49 61 -65537 45
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 -65537 45 49 61
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 50 61 65520 125
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 65520 125 50 61
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 50 61 65521 125
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 65521 125 50 61
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 33 25 111 -65537
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 111 -65537 33 25
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 109 75 38 65521
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 38 65521 109 75
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 111 68 -2147483648 18
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 -2147483648 18 111 68
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 30 34 92 2147483647
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 92 2147483647 30 34
+d3ddump
+end
+case line-guard-mmx-32
+d3d 7
+d3ddev mmx 32 10 8
+d3drs set 22 1
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 49 61 -65536 45
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 -65536 45 49 61
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 49 61 -65537 45
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 -65537 45 49 61
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 50 61 65520 125
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 65520 125 50 61
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 50 61 65521 125
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 65521 125 50 61
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 33 25 111 -65537
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 111 -65537 33 25
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 109 75 38 65521
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 38 65521 109 75
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 111 68 -2147483648 18
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 -2147483648 18 111 68
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 30 34 92 2147483647
+d3ddump
+d3dclear 0xff0b331b
+d3dline 0xff20a5cc/0xffec4219 92 2147483647 30 34
+d3ddump
+end
