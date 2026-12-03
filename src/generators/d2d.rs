@@ -7971,6 +7971,24 @@ end");
 d2path 0 wind m 10.546875 -4.359375 -2.34375 0.328125 0 9.3125 2.34375 10.09375 -2.34375 -2.40625 0 11.265625 11.71875 7.75 -3.90625 4.625 z
 d2tess 0
 end");
+    writeln!(s, "case tess-recut-left-exchange-shared-end-recut-matrix
+d2path 0 wind m -18.625 4.875 -17.5 8.5 -16.375 3.5 -13.625 7.75 -14.75 3.75 -17.875 4.5 -17.875 5.375 -14.5 4 z
+d2tess 0
+end");
+    writeln!(s, "case tess-recut-left-exchange-shared-end-seeded-contour-area
+d2path 0 wind m 51 -77 67 -17 75 -91 129 -19 101 -89 47 -73 55 -67 117 -89 z
+d2tess 0
+d2area 0 0.25
+end");
+    writeln!(s, "case tess-recut-left-exchange-shared-end-independent-contour-area
+d2path 0 wind m 48 148 -32 98 -58 -80 12 38 46 -134 -90 174 -132 -88 108 60 -132 -176 z
+d2tess 0
+d2area 0 0.25
+end");
+    writeln!(s, "case tess-recut-left-exchange-shared-end-multiple-figures
+d2path 0 wind m -12 -4.5 -15.25 -13.75 -4.75 13.5 5 12.25 15 -15.5 -2.75 -16.5 -13.75 -10.25 z m -8.75 5.5 -4.75 -0.5 -13.75 5 -12.75 9.5 -14.25 -12.25 -7.5 -2.5 12.25 6.25 -8 -11.25 -3.5 2.25 10 16.25 -17 0.5 -9.25 9.75 z m 8 5.5 -0.75 10.25 10.5 6.25 7 -12.25 9.25 -5.75 6.75 10 10.75 -17.75 5.5 4 -1 10.75 z
+d2tess 0
+end");
     writeln!(s, "case tess-recut-converging-band-merge-predecessor-matrix
 d2path 0 wind m 155 36 75 -142 -22 129 -342 -366 -325 129 -116 -237 57 66 29 -171 -292 69 z
 d2tess 0
