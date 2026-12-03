@@ -287,18 +287,19 @@ impl Rails {
                 return Ok(());
             }
             hit(clause::D2D_WIDEN_TURN);
+            // The reversal exchanges the recorded endpoints. The next segment uses its own radius.
             if let Join::Miter(lim) = join {
-                // A miter reversal pushes both rails out along the incoming direction.
-                let u = scale(pen.vec(pen.rad(vin)), lim.max(1.0));
-                let (cl, cr) = (end(&self.l)?, end(&self.r)?);
-                self.l.extend([add(cl, u), add(next_l, u), next_l].map(DSeg::L));
-                self.r.extend([add(cr, u), add(next_r, u), next_r].map(DSeg::L));
+                let (left, right) = (end(&self.l)?, end(&self.r)?);
+                let extension = scale(pen.vec(pen.rad(vin)), lim.max(1.0));
+                self.l.extend([add(left, extension), add(right, extension), right].map(DSeg::L));
+                self.r.extend([add(right, extension), add(left, extension), left].map(DSeg::L));
                 self.rad = rad_out;
                 return Ok(());
             }
             if matches!(join, Join::Bevel | Join::MiterOrBevel(_)) {
-                self.l.push(DSeg::L(next_l));
-                self.r.push(DSeg::L(next_r));
+                let (left, right) = (end(&self.l)?, end(&self.r)?);
+                self.l.push(DSeg::L(right));
+                self.r.push(DSeg::L(left));
                 self.rad = rad_out;
                 return Ok(());
             }
@@ -634,7 +635,8 @@ pub(super) fn widen_with_style(figs: &[Fig], round: bool, m: &M, w: f32, tol: f3
         let finish = if f.closed || end_cap == Cap::Flat {
             vec![DSeg::L(opposite)]
         } else {
-            let outward = pen.vec(pen.rad(last_t));
+            // The rails may retain the pen direction of a preceding, nearly parallel segment.
+            let outward = pen.vec(rs.rad);
             end_cap.segments(p, end(&rs.l)?, opposite, outward)
         };
         out.push(rs.polygon(None, &finish)?);

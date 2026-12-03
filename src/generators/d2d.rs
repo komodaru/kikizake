@@ -8462,6 +8462,21 @@ end");
 {commands}
 end");
     }
+    for (name, commands) in [
+        ("triangle-cap", "d2path 0 alt m -4.75 -5.75 -7.375 0.875 4.5 -0.375 o\nd2widenstyle 0 3.75 0.125 3 3 0 2 2.25 0 0 1.000001 1 1 .999998 0 0"),
+        ("round-cap", "d2path 0 alt m 2.375 -3.625 3.625 -5.125 1.875 -3.5 o\nd2widenstyle 0 2.25 0.125 2 2 0 0 2.25 0 0 1.000001 1 1 .999998 0 0"),
+        ("square-cap", "d2path 0 alt m 4.5 -0.5 8 2.75 11.47460938 6.02734375 o\nd2widenstyle 0 0.125 0.03125 3 1 2 2 2.25 0 0 -.3 .3 .8 -.803 2 1"),
+        ("curve-to-line-cap", "d2path 0 alt m 1.5 4.25 c -0.25 -0.75 3 7.25 3 7.25 7.5 16.25 o\nd2widenstyle 0 2.625 0.25 0 2 2 1 2.25 0 0 -.3 .3 .8 -.8001 2 1"),
+        ("reflected-miter", "d2path 0 alt m -1 -0.75 1.25 -0.5 -5.500000477 -1.249995708 o\nd2widenstyle 0 1.75 0.625 2 0 2 3 2.25 1 0.25 0 1 -1 0 0 0"),
+        ("bevel", "d2path 0 alt m 7.5 -1.25 4.0 0.25 3.375 5.125 o\nd2widenstyle 0 2.25 0.125 3 3 0 1 2.25 0 0 1.000001 1 1 .999998 0 0"),
+        ("closed-bevel", "d2path 0 alt m -3.75 3.25 -0.75 5.25 8.249999523 11.25000072 z\nd2widenstyle 0 2.625 0.25 2 1 2 1 2.25 0 0 1 1 -.75 -.745 0 0"),
+        ("miter-or-bevel", "d2path 0 alt m 6.625 -2.5 -5.75 7.0 4.0 -4.375 o\nd2widenstyle 0 1.125 0.25 2 2 0 3 2.25 0 0 .00097656 0 0 1024 0 0"),
+        ("draw", "d2target 16 12\nd2clear 21 61 93 201\nd2aa per\nd2path 0 alt m -1 2.25 c 0.75 2 2.25 3 2.25 5.5 11.99960327 15.25039673 z\nd2xform 1 1 -.75 -.75001 8.0 6.0\nd2drawgstyle 0 2.625 227 31 67 211 2 1 2 0 2.25 0 0\nd2read"),
+    ] {
+        writeln!(s, "case widen-retained-pen-{name}
+{commands}
+end");
+    }
     s
 }
 
