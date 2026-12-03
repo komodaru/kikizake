@@ -678,6 +678,20 @@ mod proofs {
     }
 
     #[kani::proof]
+    fn later_ramp_first_row_is_bracketed_by_the_edge() {
+        let first = f32::from_bits(kani::any());
+        let last = f32::from_bits(kani::any());
+        let bottom = 1 + i64::from(kani::any::<u8>());
+        kani::assume((0.0..=256.0).contains(&first) && (0.0..=256.0).contains(&last));
+        kani::assume(last - first >= 1.0 / 16_777_216.0);
+        let row = iceil(first).unwrap();
+        if row > 0 && row < iceil(last).unwrap().min(bottom) {
+            let scan_y = raster_long(row).unwrap();
+            assert!((first..=last).contains(&scan_y));
+        }
+    }
+
+    #[kani::proof]
     fn first_ramp_row_extrapolates_only_from_one_grid_step() {
         let w = 1 + i64::from(kani::any::<u8>());
         let h = 1 + i64::from(kani::any::<u8>());
