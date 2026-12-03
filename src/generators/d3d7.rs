@@ -1460,6 +1460,26 @@ pub fn d3d7wide() -> String {
         }
         writeln!(s, "end");
     }
+    for device in ["rgb", "mmx"] {
+        for format in ["565", "555", "24", "32"] {
+            writeln!(s, "case line-guard-{device}-{format}\nd3d 7\nd3ddev {device} {format} 10 8\nd3drs set 22 1");
+            for [x0, y0, x1, y1] in [
+                [49, 61, -65536, 45],
+                [49, 61, -65537, 45],
+                [50, 61, 65520, 125],
+                [50, 61, 65521, 125],
+                [33, 25, 111, -65537],
+                [109, 75, 38, 65521],
+                [111, 68, i32::MIN, 18],
+                [30, 34, 92, i32::MAX],
+            ] {
+                for [a, b, c, d] in [[x0, y0, x1, y1], [x1, y1, x0, y0]] {
+                    writeln!(s, "d3dclear 0xff0b331b\nd3dline 0xff20a5cc/0xffec4219 {a} {b} {c} {d}\nd3ddump");
+                }
+            }
+            writeln!(s, "end");
+        }
+    }
     s
 }
 
