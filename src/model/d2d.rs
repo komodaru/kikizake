@@ -4408,19 +4408,20 @@ fn bounded_exchanged_cubic_mask(
             figures.push(Fig { start: device(*first), segs, closed: true });
         }
     }
-    if curve_points(&figures).any(|(x, y)| !(x.abs() <= FIXED_SCAN_LIMIT && y.abs() <= FIXED_SCAN_LIMIT)) {
-        return no;
-    }
     let frame = Frame::Antialiased;
+    let surface = layer_surface(tg, bounds);
+    if curve_points(&figures).any(|(x, y)| !(x.abs() <= FIXED_SCAN_LIMIT && y.abs() <= FIXED_SCAN_LIMIT)) {
+        let Some(band) = symmetric_exchanged_cubic_band(&figures, frame) else { return no };
+        return mask_inside_backing(tg, samples16(tg, &[band], wind), surface);
+    }
     let Some(polygons) = clip_flattened_figures_to_guard(&figures, frame) else { return no };
-    let mut samples = samples16(tg, &polygons, wind);
+    let samples = samples16(tg, &polygons, wind);
     let ordered = |p: f32, a: f32, b: f32, q: f32| {
         (p <= a && a <= b && b <= q) || (p >= a && a >= b && b >= q)
     };
     let same = |p: f32, a, b, q| {
         [a, b, q].iter().all(|v| p.partial_cmp(v) == Some(std::cmp::Ordering::Equal))
     };
-    let surface = layer_surface(tg, bounds);
     let [Some(left), Some(top), Some(right), Some(bottom)] =
         surface.map(|v| u8::try_from(v).ok().map(f32::from)) else { return no };
     let straight_or_outside = figures.iter().all(|figure| {
@@ -4446,15 +4447,7 @@ fn bounded_exchanged_cubic_mask(
     if straight_or_outside {
         // A cubic with all of its controls beyond one side contributes no
         // curved boundary inside the backing. The straight edges still rasterize.
-        let [left, top, right, bottom] = surface;
-        for (y, row) in samples.chunks_mut(tg.w.max(1)).enumerate() {
-            for (x, pixel) in row.iter_mut().enumerate() {
-                if !(left..right).contains(&x) || !(top..bottom).contains(&y) {
-                    *pixel = 0;
-                }
-            }
-        }
-        return layer_mask(samples);
+        return mask_inside_backing(tg, samples, surface);
     }
     // A curved run can preserve the destination when both the guard cut
     // and the fixed-point curve scan find no covered samples.
@@ -4466,6 +4459,57 @@ fn bounded_exchanged_cubic_mask(
         return layer_mask(samples);
     }
     no
+}
+
+/// The symmetric wide cubic and the straight return cross the target near
+/// their halfway points. The two crossings bound a horizontal strip.
+fn symmetric_exchanged_cubic_band(figures: &[Fig], frame: Frame) -> Option<Vec<(i64, i64)>> {
+    let [figure] = figures else { return None };
+    let [Seg::L(start), Seg::C(a, b, end)] = figure.segs.as_slice() else { return None };
+    let x = figure.start.0;
+    // The guard is small compared with the horizontal span. Check that the
+    // guard cut's products and sums remain finite before taking its crossings.
+    let minimum_x = f32::from_bits(0x4f80_0000); // 2^32
+    if !(x >= minimum_x && x.is_finite())
+        || [end.0, b.0, -start.0, -a.0].map(f32::to_bits) != [x.to_bits(); 4]
+    {
+        return None;
+    }
+    let ys = [start.1, a.1, b.1, end.1, figure.start.1];
+    if !ys.iter().all(|y| y.abs() <= 64.0) {
+        return None;
+    }
+    let max_y = ys.into_iter().map(f32::abs).fold(0.0, f32::max);
+    let width = f64::from(x) * 2.0;
+    if width * f64::from(max_y) > f64::from(f32::MAX) * (1.0 - 4.0 * f64::from(f32::EPSILON)) {
+        return None;
+    }
+    let [start, a, b, end, tail] = ys.map(f64::from);
+    let curve = (start + 3.0 * a + 3.0 * b + end) / 8.0;
+    let line = (start + tail) / 2.0;
+    // The measured strip reconstruction applies between antialias sample
+    // rows, where small changes in the guard crossing do not move a sample.
+    if [curve, line].into_iter().any(|y| {
+        let sample_row = y * 8.0 - 0.5;
+        (sample_row - sample_row.round()).abs() <= 1.0 / 256.0
+    }) {
+        return None;
+    }
+    let [top, bottom] = [curve.min(line), curve.max(line)].map(|y| frame.snap(y));
+    let right = frame.snap(f64::from(RECTANGLE_DIAGONAL_GUARD - 1.0));
+    let left = right.checked_neg()?;
+    Some(vec![(left, top), (right, top), (right, bottom), (left, bottom)])
+}
+
+fn mask_inside_backing(tg: &Target, mut samples: Vec<u64>, [left, top, right, bottom]: [usize; 4]) -> LayerComposition {
+    for (y, row) in samples.chunks_mut(tg.w.max(1)).enumerate() {
+        for (x, pixel) in row.iter_mut().enumerate() {
+            if !(left..right).contains(&x) || !(top..bottom).contains(&y) {
+                *pixel = 0;
+            }
+        }
+    }
+    layer_mask(samples)
 }
 
 fn layer_axis_overflow(
