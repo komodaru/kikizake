@@ -5064,7 +5064,9 @@ fn clip_axis_range(points: &[P], low: f32, high: f32, axis: GuardAxis, finite_on
         for (bound, opposite) in [(first, second), (second, first)] {
             if a.min(b) < bound && bound < a.max(b) {
                 let delta = a - b;
-                if finite_only && !delta.is_finite() {
+                // A wide layer can keep a finite intersection even when
+                // the X difference overflows. Validate the quotient below.
+                if finite_only && !delta.is_finite() && !matches!(axis, GuardAxis::XWideLayer) {
                     return None;
                 }
                 let mut other = guard_crossing((a, u), (b, v), bound);
