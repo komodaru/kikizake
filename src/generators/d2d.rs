@@ -8530,6 +8530,7 @@ end");
     opacity_mask_cases(&mut s);
     alpha_bitmap_cases(&mut s);
     bitmap_copy_cases(&mut s);
+    bitmap_memory_cases(&mut s);
     aligned_opacity_mask_cases(&mut s);
     opacity_mask_fraction_cases(&mut s);
     s
@@ -8724,6 +8725,56 @@ d2target 3 3
 d2bmp 0 1 1 102030ff
 d2bmpcopy 0 1 null null
 d2bmpcopy 1 0 null null
+d2read
+end");
+}
+
+fn bitmap_memory_cases(s: &mut String) {
+    for (name, bitmap, update, draw) in [
+        ("bgra-padded", "0 2 2 000000ff000000ff000000ff000000ff", "null 9 173951ff825331ffc773ca04ffb6111bff", "d2drawbmp 0 null 1 nearest"),
+        ("a8-padded", "0 2 2 a8 00000000", "null 5 1122ffccdd7fee", "d2opacitymask 0 graphics 255 255 255 255 null null"),
+        ("bgra-region", "0 3 3 102030ff203040ff304050ff405060ff506070ff607080ff708090ff8090a0ff90a0b0ff",
+            "1 1 3 3 11 173951ff825331ff11223373ca04ffb6111bff", "d2drawbmp 0 null 1 nearest"),
+        ("a8-region", "0 3 3 a8 1030507090b0d0f0ff", "1 1 3 3 5 1122ffccdd7fee", "d2opacitymask 0 graphics 255 255 255 255 null null"),
+        ("bgra-overlapping-rows", "0 2 3 000000ff000000ff000000ff000000ff000000ff000000ff",
+            "null 4 173951ff825331ff73ca04ffb6111bff", "d2drawbmp 0 null 1 nearest"),
+        ("a8-zero-pitch", "0 2 3 a8 000000000000", "null 0 01fe", "d2opacitymask 0 graphics 255 255 255 255 null null"),
+    ] {
+        writeln!(s, "case bitmap-memory-{name}
+d2target 4 4
+d2aa aliased
+d2bmp {bitmap}
+d2bmpmem 0 {update}
+{draw}
+d2read
+end");
+    }
+    writeln!(s, "case bitmap-memory-pending-draw
+d2target 4 3
+d2aa aliased
+d2bmp 0 2 1 a8 2144
+d2opacitymask 0 graphics 255 255 255 255 0 0 2 1 null
+d2bmpmem 0 null 2 fed4
+d2opacitymask 0 graphics 255 255 255 255 2 0 4 1 null
+d2read
+end
+case bitmap-memory-pending-error
+d2target 4 3
+d2aa aliased
+d2bmp 0 1 1 102030ff
+d2bmp 1 1 1 a8 80
+d2drawbmp 0 null 1 nearest
+d2tags 19 37
+d2drawbmp 1 null 1 nearest
+d2bmpmem 0 null 4 7394a8ff
+d2flush
+d2drawbmp 0 1 0 2 1 1 nearest
+d2read
+end
+case bitmap-memory-missing
+d2bmpmem 0 null 1 ff
+d2target 3 3
+d2bmpmem 0 null 1 ff
 d2read
 end");
 }
