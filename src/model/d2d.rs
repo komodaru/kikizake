@@ -4533,14 +4533,10 @@ fn bounded_exchanged_cubic_mask(
                     [-guard, guard].into_iter().filter_map(move |y| {
                         (from.1.min(to.1) < y && y < from.1.max(to.1)).then(|| x_at_y_cut(from, to, y))
                     })
-                }).peekable();
-                if cuts.peek().is_some() {
-                    cuts.try_fold(b.1.abs() > guard || b.0 > guard, |all_right, x| {
-                        x.is_finite().then_some(all_right && x > guard)
-                    })
-                } else {
-                    None
-                }
+                });
+                cuts.try_fold(b.1.abs() > guard || b.0 > guard, |all_right, x| {
+                    x.is_finite().then_some(all_right && x > guard)
+                })
             } else {
                 None
             };
