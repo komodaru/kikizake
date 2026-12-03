@@ -4469,7 +4469,8 @@ fn symmetric_exchanged_cubic_band(figures: &[Fig], frame: Frame) -> Option<Vec<(
     let x = figure.start.0;
     // The guard is small compared with the horizontal span. Check that the
     // guard cut's products and sums remain finite before taking its crossings.
-    if !(x >= 4_294_967_296.0 && x.is_finite())
+    let minimum_x = f32::from_bits(0x4f80_0000); // 2^32
+    if !(x >= minimum_x && x.is_finite())
         || [end.0, b.0, -start.0, -a.0].map(f32::to_bits) != [x.to_bits(); 4]
     {
         return None;
@@ -4495,8 +4496,9 @@ fn symmetric_exchanged_cubic_band(figures: &[Fig], frame: Frame) -> Option<Vec<(
         return None;
     }
     let [top, bottom] = [curve.min(line), curve.max(line)].map(|y| frame.snap(y));
-    let guard = frame.snap(f64::from(RECTANGLE_DIAGONAL_GUARD - 1.0));
-    Some(vec![(-guard, top), (guard, top), (guard, bottom), (-guard, bottom)])
+    let right = frame.snap(f64::from(RECTANGLE_DIAGONAL_GUARD - 1.0));
+    let left = right.checked_neg()?;
+    Some(vec![(left, top), (right, top), (right, bottom), (left, bottom)])
 }
 
 fn mask_inside_backing(tg: &Target, mut samples: Vec<u64>, [left, top, right, bottom]: [usize; 4]) -> LayerComposition {
