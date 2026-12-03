@@ -1158,6 +1158,7 @@ src/model/d3dim.rs::positive_ramp_scan_rows_have_a_bounded_edge_offset kani D3D7
 src/model/d3dim.rs::bounded_ramp_displacement_preserves_neighboring_anchor kani D3D7.TRI.CLIP
 spec/lean/Kikizake/D3d7/RampSlope.lean::normalized_x87_division_truncates lean D3D7.TRI.CLIP
 spec/lean/Kikizake/D3d7/RampSlope.lean::normalized_x87_product_interval lean D3D7.TRI.CLIP
+spec/lean/Kikizake/D3d7/RampSlope.lean::scaled_x87_division_truncates lean D3D7.TRI.CLIP
 src/model/d3dim.rs::first_ramp_row_extrapolates_only_from_one_grid_step kani D3D7.TRI.CLIP
 src/model/d3dim.rs::first_ramp_row_extrapolated_columns_fit_the_surface_width_bound kani D3D7.TRI.CLIP
 src/model/d3dim.rs::active_ramp_edge_has_a_bounded_first_column kani D3D7.TRI.CLIP

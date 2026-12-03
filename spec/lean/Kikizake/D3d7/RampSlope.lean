@@ -234,6 +234,303 @@ theorem normalized_x87_product_interval (numerator denominator : Nat)
     Nat.sub_add_cancel qRange.1]
   exact choppedQuotientProductInterval _ _ (by omega)
 
+private theorem log2_mul_power_of_two (n shift : Nat) (positive : 0 < n) :
+    (n * 2 ^ shift).log2 = n.log2 + shift := by
+  have nonzero : n ≠ 0 := by omega
+  have h := (Nat.log2_eq_iff nonzero).1 (rfl : n.log2 = n.log2)
+  have productNonzero : n * 2 ^ shift ≠ 0 := Nat.ne_of_gt (Nat.mul_pos positive (Nat.pow_pos (by decide : 0 < 2)))
+  apply (Nat.log2_eq_iff productNonzero).2
+  constructor
+  · rw [Nat.pow_add]
+    exact Nat.mul_le_mul_right _ h.1
+  · rw [show n.log2 + shift + 1 = n.log2 + 1 + shift by omega, Nat.pow_add]
+    exact Nat.mul_lt_mul_of_pos_right h.2 (Nat.pow_pos (by decide : 0 < 2))
+
+private theorem grid_round_even_common_factor (n d factor : Nat) (positive : 0 < factor) :
+    gridRoundEven (factor * n) (factor * d) = gridRoundEven n d := by
+  unfold gridRoundEven
+  simp only [Nat.mul_div_mul_left _ _ positive, Nat.mul_mod_mul_left,
+    Nat.mul_left_comm 2 factor, Nat.mul_lt_mul_left positive, Nat.mul_left_cancel_iff positive]
+
+/-- The quotient's first candidate exponent after scaling both operands.
+The normalization comparison depends only on the original significands. -/
+private theorem scaled_ratio_normalization_comparison
+    (n d ns ds : Nat) :
+    let delta : Int := (ns : Int) - (ds : Int)
+    (n * 2 ^ ns) * (Kikizake.Float.pow2 delta).2 <
+      (d * 2 ^ ds) * (Kikizake.Float.pow2 delta).1 ↔ n < d := by
+  dsimp
+  by_cases order : ds ≤ ns
+  · have nonnegative : 0 ≤ (ns : Int) - (ds : Int) := by omega
+    simp only [Kikizake.Float.pow2, nonnegative, ite_true, Int.toNat_sub, Nat.mul_one]
+    have powers : 2 ^ ds * 2 ^ (ns - ds) = 2 ^ ns := by
+      rw [← Nat.pow_add]
+      congr 1
+      omega
+    rw [Nat.mul_assoc, powers]
+    exact Nat.mul_lt_mul_right (Nat.pow_pos (by decide : 0 < 2))
+  · have negative : ¬ 0 ≤ (ns : Int) - (ds : Int) := by omega
+    have reverse : -((ns : Int) - (ds : Int)) = (ds : Int) - (ns : Int) := by omega
+    simp only [Kikizake.Float.pow2, negative, ite_false, reverse, Int.toNat_sub, Nat.mul_one]
+    have powers : 2 ^ ns * 2 ^ (ds - ns) = 2 ^ ds := by
+      rw [← Nat.pow_add]
+      congr 1
+      omega
+    rw [Nat.mul_assoc, powers]
+    exact Nat.mul_lt_mul_right (Nat.pow_pos (by decide : 0 < 2))
+
+private theorem grid_round_on_scaled_ratio (n d ns ds precision : Nat) :
+    let exponent : Int := (ns : Int) - (ds : Int) - (precision : Int)
+    let a := n * 2 ^ ns
+    let b := d * 2 ^ ds
+    let pair := if 0 ≤ exponent then (a, b * 2 ^ exponent.toNat) else (a * 2 ^ (-exponent).toNat, b)
+    gridRoundEven pair.1 pair.2 = gridRoundEven (n * 2 ^ precision) d := by
+  dsimp
+  let e : Int := (ns : Int) - (ds : Int) - (precision : Int)
+  change gridRoundEven (if 0 ≤ e then (n * 2 ^ ns, d * 2 ^ ds * 2 ^ e.toNat)
+    else (n * 2 ^ ns * 2 ^ (-e).toNat, d * 2 ^ ds)).1
+    (if 0 ≤ e then (n * 2 ^ ns, d * 2 ^ ds * 2 ^ e.toNat)
+    else (n * 2 ^ ns * 2 ^ (-e).toNat, d * 2 ^ ds)).2 = _
+  by_cases positive : 0 ≤ e
+  · have cast := Int.toNat_of_nonneg positive
+    have hn : ns = precision + (ds + e.toNat) := by dsimp [e] at cast; omega
+    simp only [positive, ite_true]
+    have numerator : n * 2 ^ ns = 2 ^ (ds + e.toNat) * (n * 2 ^ precision) := by
+      rw [hn, Nat.pow_add]
+      ac_rfl
+    have denominator : d * 2 ^ ds * 2 ^ e.toNat = 2 ^ (ds + e.toNat) * d := by
+      rw [Nat.pow_add]
+      ac_rfl
+    rw [numerator, denominator, grid_round_even_common_factor _ _ _ (Nat.pow_pos (by decide : 0 < 2))]
+  · have neg : 0 ≤ -e := by omega
+    have cast := Int.toNat_of_nonneg neg
+    have hn : ns + (-e).toNat = ds + precision := by dsimp [e] at cast; omega
+    simp only [positive, ite_false]
+    have numerator : n * 2 ^ ns * 2 ^ (-e).toNat = 2 ^ ds * (n * 2 ^ precision) := by
+      rw [Nat.mul_assoc, ← Nat.pow_add, hn, Nat.pow_add]
+      ac_rfl
+    rw [numerator, Nat.mul_comm d, grid_round_even_common_factor _ _ _ (Nat.pow_pos (by decide : 0 < 2))]
+
+/-- For a positive normal result, scaling either significand by a power of
+two changes the exponent field alone in the binary64 rounding mirror. -/
+private theorem scaled_ratio_rounded_binary64
+    (n d ns ds : Nat)
+    (nNormal : 8388608 ≤ n ∧ n < 16777216)
+    (dNormal : 8388608 ≤ d ∧ d < 16777216)
+    (normalResult : 897 ≤ (ns : Int) - (ds : Int) + (if d ≤ n then 1023 else 1022) ∧
+      (ns : Int) - (ds : Int) + (if d ≤ n then 1023 else 1022) < 1151) :
+    let field := ((ns : Int) - (ds : Int) + (if d ≤ n then 1023 else 1022)).toNat
+    let rounded := gridRoundEven (coarseRatioNumerator n d * 536870912) d
+    Kikizake.Float.round ⟨52,11⟩ false (n * 2 ^ ns) (d * 2 ^ ds) =
+      field * 4503599627370496 + (rounded - 4503599627370496) := by
+  let a := n * 2 ^ ns
+  let b := d * 2 ^ ds
+  let delta : Int := (ns : Int) - (ds : Int)
+  let k : Nat := if d ≤ n then 52 else 53
+  let e : Int := delta - (k : Int)
+  let significand := gridRoundEven (coarseRatioNumerator n d * 536870912) d
+  have ae : 0 < a := Nat.mul_pos (by omega) (Nat.pow_pos (by decide : 0 < 2))
+  have de : 0 < d := by omega
+  have logN : n.log2 = 23 := (Nat.log2_eq_iff (by omega : n ≠ 0)).2 nNormal
+  have logD : d.log2 = 23 := (Nat.log2_eq_iff (by omega : d ≠ 0)).2 dNormal
+  have logs : (a.log2 : Int) - (b.log2 : Int) = delta := by
+    dsimp [a,b,delta]
+    rw [log2_mul_power_of_two _ _ (by omega), log2_mul_power_of_two _ _ de, logN, logD]
+    omega
+  have normalized :
+      (if a * (Kikizake.Float.pow2 delta).2 < b * (Kikizake.Float.pow2 delta).1
+        then delta - 1 else delta) - 52 = e := by
+    have comparison : a * (Kikizake.Float.pow2 delta).2 < b * (Kikizake.Float.pow2 delta).1 ↔ n < d :=
+      scaled_ratio_normalization_comparison n d ns ds
+    simp only [comparison]
+    dsimp [e,k]
+    by_cases h : d ≤ n
+    · simp [h, show ¬ n < d by omega]
+    · simp [h, show n < d by omega]
+      omega
+  have field : e + 1023 + 52 = delta + (if d ≤ n then 1023 else 1022) := by
+    dsimp [e,k]
+    split <;> omega
+  have bounded : 897 ≤ e + 1023 + 52 ∧ e + 1023 + 52 < 1151 := by
+    rw [field]
+    exact normalResult
+  have exponentMin : max e (Kikizake.Float.emin ⟨52,11⟩) = e := by
+    apply Int.max_eq_left
+    change -1074 ≤ e
+    omega
+  have fineScale : coarseRatioNumerator n d * 536870912 = n * 2 ^ k := by
+    dsimp [coarseRatioNumerator,k]
+    split <;> omega
+  have scale := grid_round_on_scaled_ratio n d ns ds k
+  have range : 4503599627370496 ≤ significand ∧ significand < 9007199254740992 :=
+    fineRatioSignificandRange _ _ nNormal dNormal
+  change Kikizake.Float.round ⟨52, 11⟩ false a b =
+    (delta + (if d ≤ n then 1023 else 1022)).toNat * 4503599627370496 + (significand - 4503599627370496)
+  unfold Kikizake.Float.round
+  simp only [Bool.false_eq_true, ite_false, Nat.zero_add, Nat.ne_of_gt ae, logs]
+  simp only [show ((52 : Nat) : Int) = 52 by rfl, normalized, exponentMin]
+  change (let inputs := if 0 ≤ e then (a, b * 2 ^ e.toNat) else (a * 2 ^ (-e).toNat, b)
+    let raw := gridRoundEven inputs.1 inputs.2
+    let (m, exponent) := if raw = 9007199254740992 then (4503599627370496, e + 1) else (raw,e)
+    if exponent + 52 > 1023 then Kikizake.Float.inf ⟨52, 11⟩
+    else if m < 4503599627370496 then m
+    else (exponent + 1023 + 52).toNat * 4503599627370496 + (m - 4503599627370496)) = _
+  have grid :
+      let inputs := if 0 ≤ e then (a, b * 2 ^ e.toNat) else (a * 2 ^ (-e).toNat, b)
+      gridRoundEven inputs.1 inputs.2 = significand := by
+    dsimp [e,delta,a,b,significand]
+    rw [fineScale]
+    exact scale
+  simp only [grid, Nat.ne_of_lt range.2, ite_false, Nat.not_lt.mpr range.1,
+    show ¬ e + 52 > 1023 by omega, field]
+
+private theorem scaled_ratio_chopped_binary32
+    (n d ns ds : Nat)
+    (nNormal : 8388608 ≤ n ∧ n < 16777216)
+    (dNormal : 8388608 ≤ d ∧ d < 16777216)
+    (normalResult : 897 ≤ (ns : Int) - (ds : Int) + (if d ≤ n then 1023 else 1022) ∧
+      (ns : Int) - (ds : Int) + (if d ≤ n then 1023 else 1022) < 1151) :
+    let field := ((ns : Int) - (ds : Int) + (if d ≤ n then 1023 else 1022)).toNat
+    chopPositiveNormalWord (Kikizake.Float.round ⟨52,11⟩ false (n * 2 ^ ns) (d * 2 ^ ds)) =
+      (field - 896) * 8388608 + (coarseRatioNumerator n d / d - 8388608) := by
+  dsimp
+  rw [scaled_ratio_rounded_binary64 _ _ _ _ nNormal dNormal normalResult]
+  have expRange : 897 ≤ ((ns : Int) - (ds : Int) + (if d ≤ n then 1023 else 1022)).toNat ∧
+      ((ns : Int) - (ds : Int) + (if d ≤ n then 1023 else 1022)).toNat < 1151 := by omega
+  rw [chopPositiveNormalEncoding _ _ expRange (fineRatioSignificandRange _ _ nNormal dNormal),
+    normalizedF64NearestEvenThenF32Chop _ _ (by omega) dNormal.2]
+
+/-- Widen a positive normal binary32 value to its exact binary64 word. -/
+private def widenNormalToBinary64 (significand exponent : Nat) : Nat :=
+  (exponent + 896) * 4503599627370496 + (significand - 8388608) * 536870912
+
+private theorem widened_normal_significand_and_exponent
+    (m e : Nat) (normal : 8388608 ≤ m ∧ m < 16777216)
+    (expRange : 1 ≤ e ∧ e ≤ 254) :
+    Kikizake.Float.sign ⟨52,11⟩ (widenNormalToBinary64 m e) = false ∧
+    Kikizake.Float.isNaN ⟨52,11⟩ (widenNormalToBinary64 m e) = false ∧
+    Kikizake.Float.isInf ⟨52,11⟩ (widenNormalToBinary64 m e) = false ∧
+    Kikizake.Float.sig ⟨52,11⟩ (widenNormalToBinary64 m e) = m * 536870912 ∧
+    Kikizake.Float.ex ⟨52,11⟩ (widenNormalToBinary64 m e) = (e : Int) - 179 := by
+  let bits := widenNormalToBinary64 m e
+  have fraction : (m - 8388608) * 536870912 < 4503599627370496 := by omega
+  have expField : Kikizake.Float.expField ⟨52,11⟩ bits = e + 896 := by
+    unfold Kikizake.Float.expField
+    rw [Nat.shiftRight_eq_div_pow]
+    change ((e + 896) * 4503599627370496 + (m - 8388608) * 536870912) /
+        4503599627370496 % 2048 = _
+    rw [Nat.mul_comm (e + 896), Nat.mul_add_div (by decide : 0 < 4503599627370496),
+      Nat.div_eq_of_lt fraction, Nat.add_zero, Nat.mod_eq_of_lt (by omega : e + 896 < 2048)]
+  have frac : Kikizake.Float.frac ⟨52,11⟩ bits = (m - 8388608) * 536870912 := by
+    change ((e + 896) * 4503599627370496 + (m - 8388608) * 536870912) % 4503599627370496 = _
+    rw [Nat.mul_add_mod_self_right, Nat.mod_eq_of_lt fraction]
+  have sign : Kikizake.Float.sign ⟨52,11⟩ bits = false := by
+    unfold Kikizake.Float.sign
+    rw [Nat.shiftRight_eq_div_pow]
+    have top : bits < 9223372036854775808 := by
+      calc
+        bits < (e + 896) * 4503599627370496 + 4503599627370496 := Nat.add_lt_add_left fraction _
+        _ = (e + 897) * 4503599627370496 := by
+          change _ = ((e + 896) + 1) * 4503599627370496
+          simp only [Nat.add_mul, Nat.one_mul]
+        _ ≤ 1151 * 4503599627370496 := Nat.mul_le_mul_right _ (by omega)
+        _ < 9223372036854775808 := by decide
+    change (bits / 9223372036854775808 % 2 == 1) = false
+    rw [Nat.div_eq_of_lt top]
+    rfl
+  change Kikizake.Float.sign ⟨52,11⟩ bits = false ∧
+    Kikizake.Float.isNaN ⟨52,11⟩ bits = false ∧
+    Kikizake.Float.isInf ⟨52,11⟩ bits = false ∧
+    Kikizake.Float.sig ⟨52,11⟩ bits = m * 536870912 ∧
+    Kikizake.Float.ex ⟨52,11⟩ bits = (e : Int) - 179
+  simp [Kikizake.Float.sig, Kikizake.Float.ex, Kikizake.Float.isNaN, Kikizake.Float.isInf,
+    Kikizake.Float.bias, sign, expField, frac]
+  omega
+
+
+private theorem finite_nonzero_div_uses_exact_ratio (F : Kikizake.Float.Fmt) (x y : Nat)
+    (notNanX : Kikizake.Float.isNaN F x = false)
+    (notNanY : Kikizake.Float.isNaN F y = false)
+    (notInfX : Kikizake.Float.isInf F x = false)
+    (notInfY : Kikizake.Float.isInf F y = false)
+    (denNonzero : Kikizake.Float.sig F y ≠ 0) :
+    let difference := Kikizake.Float.ex F x - Kikizake.Float.ex F y
+    Kikizake.Float.div F x y =
+      Kikizake.Float.round F (Kikizake.Float.sign F x != Kikizake.Float.sign F y)
+        (Kikizake.Float.sig F x * (Kikizake.Float.pow2 difference).1)
+        (Kikizake.Float.sig F y * (Kikizake.Float.pow2 difference).2) := by
+  simp only [Kikizake.Float.div, notNanX, notNanY, notInfX, notInfY, Bool.or_self,
+    Bool.false_eq_true, ite_false, denNonzero]
+
+/-- Recover the exact rational submitted to binary64 rounding after both
+normal binary32 inputs have been widened. -/
+private theorem widened_division_rounds_the_scaled_ratio
+    (n d ne de : Nat)
+    (nNormal : 8388608 ≤ n ∧ n < 16777216)
+    (dNormal : 8388608 ≤ d ∧ d < 16777216)
+    (nRange : 1 ≤ ne ∧ ne ≤ 254)
+    (dRange : 1 ≤ de ∧ de ≤ 254) :
+    Kikizake.Float.div ⟨52,11⟩ (widenNormalToBinary64 n ne) (widenNormalToBinary64 d de) =
+      Kikizake.Float.round ⟨52,11⟩ false
+        (n * 536870912 * (Kikizake.Float.pow2 ((ne : Int) - (de : Int))).1)
+        (d * 536870912 * (Kikizake.Float.pow2 ((ne : Int) - (de : Int))).2) := by
+  obtain ⟨nSign, nNaN, nInf, nSig, nExp⟩ := widened_normal_significand_and_exponent _ _ nNormal nRange
+  obtain ⟨dSign, dNaN, dInf, dSig, dExp⟩ := widened_normal_significand_and_exponent _ _ dNormal dRange
+  have nz : ¬ d * 536870912 = 0 := by omega
+  have exDiff : (ne : Int) - 179 - ((de : Int) - 179) = (ne : Int) - (de : Int) := by omega
+  rw [finite_nonzero_div_uses_exact_ratio _ _ _ nNaN dNaN nInf dInf (by rw [dSig]; exact nz)]
+  rw [nSign, dSign, nSig, dSig, nExp, dExp, exDiff]
+  rw [show (false != false) = false by decide]
+
+
+/-- The normal result of binary64 division followed by the x87 chop,
+starting from two widened positive normal binary32 operands. -/
+def scaledX87Division (n d ne de : Nat) : Nat :=
+  chopPositiveNormalWord
+    (Kikizake.Float.div ⟨52,11⟩ (widenNormalToBinary64 n ne) (widenNormalToBinary64 d de))
+
+/-- The exact binary64 model division of two widened normal binary32
+operands, followed by the model's exponent adjustment and chop. -/
+theorem scaled_x87_division_truncates (n d ne de : Nat)
+    (nNormal : 8388608 ≤ n ∧ n < 16777216)
+    (dNormal : 8388608 ≤ d ∧ d < 16777216)
+    (nRange : 1 ≤ ne ∧ ne ≤ 254)
+    (dRange : 1 ≤ de ∧ de ≤ 254)
+    (normalResult : 897 ≤ (ne : Int) - (de : Int) + (if d ≤ n then 1023 else 1022) ∧
+      (ne : Int) - (de : Int) + (if d ≤ n then 1023 else 1022) < 1151) :
+    let field := ((ne : Int) - (de : Int) + (if d ≤ n then 1023 else 1022)).toNat
+    scaledX87Division n d ne de =
+      (field - 896) * 8388608 + (coarseRatioNumerator n d / d - 8388608) := by
+  rw [scaledX87Division, widened_division_rounds_the_scaled_ratio _ _ _ _ nNormal dNormal nRange dRange]
+  by_cases order : de ≤ ne
+  · have nonnegative : 0 ≤ (ne : Int) - (de : Int) := by omega
+    have shift : ((29 + (ne - de) : Nat) : Int) - ((29 : Nat) : Int) = (ne : Int) - (de : Int) := by omega
+    simp only [Kikizake.Float.pow2, nonnegative, ite_true, Int.toNat_sub, Nat.mul_one]
+    have scale : n * 536870912 * 2 ^ (ne-de) = n * 2 ^ (29 + (ne-de)) := by
+      rw [Nat.mul_assoc, Nat.pow_add]
+    rw [scale, show d * 536870912 = d * 2 ^ 29 from rfl]
+    have fit : 897 ≤ ((29 + (ne - de) : Nat) : Int) - ((29 : Nat) : Int) + (if d ≤ n then 1023 else 1022) ∧
+        ((29 + (ne - de) : Nat) : Int) - ((29 : Nat) : Int) + (if d ≤ n then 1023 else 1022) < 1151 := by
+      rw [shift]; exact normalResult
+    have outcome := scaled_ratio_chopped_binary32 n d (29 + (ne-de)) 29 nNormal dNormal fit
+    dsimp only at outcome
+    rw [shift] at outcome
+    exact outcome
+  · have negative : ¬ 0 ≤ (ne : Int) - (de : Int) := by omega
+    have rev : -((ne : Int) - (de : Int)) = (de : Int) - (ne : Int) := by omega
+    have shift : ((29 : Nat) : Int) - ((29 + (de - ne) : Nat) : Int) = (ne : Int) - (de : Int) := by omega
+    simp only [Kikizake.Float.pow2, negative, ite_false, rev, Int.toNat_sub, Nat.mul_one]
+    have scale : d * 536870912 * 2 ^ (de-ne) = d * 2 ^ (29 + (de-ne)) := by
+      rw [Nat.mul_assoc, Nat.pow_add]
+    rw [scale, show n * 536870912 = n * 2 ^ 29 from rfl]
+    have fit : 897 ≤ ((29 : Nat) : Int) - ((29 + (de - ne) : Nat) : Int) + (if d ≤ n then 1023 else 1022) ∧
+        ((29 : Nat) : Int) - ((29 + (de - ne) : Nat) : Int) + (if d ≤ n then 1023 else 1022) < 1151 := by
+      rw [shift]; exact normalResult
+    have outcome := scaled_ratio_chopped_binary32 n d 29 (29 + (de-ne)) nNormal dNormal fit
+    dsimp only at outcome
+    rw [shift] at outcome
+    exact outcome
+
 def mirrors : List Mirror := [
   ⟨"d3d7.ramp_normalized_x87_division", fun
     | [a, b] => do
@@ -242,6 +539,20 @@ def mirrors : List Mirror := [
       if 8388608 ≤ numerator ∧ numerator < 16777216 ∧
           8388608 ≤ denominator ∧ denominator < 16777216 then
         pure [Int.ofNat (normalizedX87Division numerator denominator)]
+      else none
+    | _ => none⟩,
+  ⟨"d3d7.ramp_scaled_x87_division", fun
+    | [a, b, ax, bx] => do
+      let numerator ← nat a
+      let denominator ← nat b
+      let ne ← nat ax
+      let de ← nat bx
+      let exponent := ax - bx + (if denominator ≤ numerator then 127 else 126)
+      if 8388608 ≤ numerator ∧ numerator < 16777216 ∧
+          8388608 ≤ denominator ∧ denominator < 16777216 ∧
+          1 ≤ ne ∧ ne ≤ 254 ∧ 1 ≤ de ∧ de ≤ 254 ∧
+          1 ≤ exponent ∧ exponent ≤ 254 then
+        pure [Int.ofNat (scaledX87Division numerator denominator ne de)]
       else none
     | _ => none⟩
 ]

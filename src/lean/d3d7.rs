@@ -1,15 +1,25 @@
-//! Mirrors for the software Ramp rasterizer's normalized x87 division.
+//! Mirrors for the software Ramp rasterizer's x87 division.
 use super::{one, sampled, Domain, Mirror};
 use crate::model::d3dim::x87_div;
 
 const MIN_SIGNIFICAND: u32 = 1 << 23;
 const MAX_SIGNIFICAND: u32 = (1 << 24) - 1;
+const SIGNIFICANDS: (i64, i64) = (1 << 23, (1 << 24) - 1);
+const NORMAL_EXPONENTS: (i64, i64) = (1, 254);
 
-fn normalized(significand: u32) -> Option<f32> {
-    if !(MIN_SIGNIFICAND..=MAX_SIGNIFICAND).contains(&significand) {
+fn normal(significand: i64, exponent: i64) -> Option<f32> {
+    let significand = u32::try_from(significand).ok()?;
+    if !(MIN_SIGNIFICAND..=MAX_SIGNIFICAND).contains(&significand) || !(1..=254).contains(&exponent) {
         return None;
     }
-    Some(f32::from_bits(1.0_f32.to_bits() | significand.checked_sub(MIN_SIGNIFICAND)?))
+    let exponent = u32::try_from(exponent).ok()?;
+    Some(f32::from_bits(exponent << 23 | significand.checked_sub(MIN_SIGNIFICAND)?))
+}
+
+fn normal_quotient(numerator: i64, denominator: i64, ne: i64, de: i64) -> bool {
+    let bias = if denominator <= numerator { 127 } else { 126 };
+    ne.checked_sub(de).and_then(|delta| delta.checked_add(bias))
+        .is_some_and(|exponent| (1..=254).contains(&exponent))
 }
 
 pub const MIRRORS: &[Mirror] = &[
@@ -17,15 +27,30 @@ pub const MIRRORS: &[Mirror] = &[
         name: "d3d7.ramp_normalized_x87_division",
         lean: "spec/lean/Kikizake/D3d7/RampSlope.lean",
         domain: Domain::Sampled("positive binary32 operands in [1, 2), their significand endpoints and 100,000 fixed random pairs"),
+        inputs: |each| sampled(&[SIGNIFICANDS; 2], 100_000, 0xd3d7_5230, each),
+        model: |args| {
+            let [n, d] = args else { return None };
+            one(x87_div(normal(*n, 127)?, normal(*d, 127)?).to_bits())
+        },
+    },
+    Mirror {
+        name: "d3d7.ramp_scaled_x87_division",
+        lean: "spec/lean/Kikizake/D3d7/RampSlope.lean",
+        domain: Domain::Sampled("positive normal binary32 operands with a normal quotient, endpoint combinations and 200,000 fixed random inputs before filtering"),
         inputs: |each| {
-            let range = (i64::from(MIN_SIGNIFICAND), i64::from(MAX_SIGNIFICAND));
-            sampled(&[range, range], 100_000, 0xd3d7_5230, each);
+            sampled(&[SIGNIFICANDS, SIGNIFICANDS, NORMAL_EXPONENTS, NORMAL_EXPONENTS],
+                200_000, 0xd3d7_6230, &mut |args| {
+                    if let [n, d, ne, de] = args && normal_quotient(*n, *d, *ne, *de) {
+                        each(args);
+                    }
+                });
         },
         model: |args| {
-            let [numerator, denominator] = args else { return None };
-            let numerator = normalized(u32::try_from(*numerator).ok()?)?;
-            let denominator = normalized(u32::try_from(*denominator).ok()?)?;
-            one(x87_div(numerator, denominator).to_bits())
+            let [n, d, ne, de] = args else { return None };
+            if !normal_quotient(*n, *d, *ne, *de) {
+                return None;
+            }
+            one(x87_div(normal(*n, *ne)?, normal(*d, *de)?).to_bits())
         },
     },
 ];
