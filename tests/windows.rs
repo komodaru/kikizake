@@ -548,13 +548,22 @@ fn models_match_windows() {
                     let base = union.strip_suffix("-union").unwrap();
                     assert_eq!(output, &mixed_combine(&format!("{base}-intersect")).1, "{s}-{arch} {base}");
                 }
-                assert_eq!(mixed_combine("combine-open-centered-mixed-axes").1,
-                    mixed_combine("combine-open-centered-mixed-axes-intersect").1, "{s}-{arch}");
+                assert_eq!(mixed_combine("combine-centered-split-exchanged-axis").1,
+                    mixed_combine("combine-centered-split-exchanged-axis-intersect").1, "{s}-{arch}");
                 // Reversing the steep projection changes how many cubic spans survive.
                 for (direction, cubics) in [("rising", 10), ("falling", 9)] {
-                    let name = format!("combine-centered-mixed-open-steep-{direction}-union");
+                    let name = format!("combine-centered-mixed-split-steep-{direction}-union");
                     let sink = mixed_combine(&name).1.iter().find(|line| line.starts_with("combine ")).unwrap();
                     assert_eq!(sink.split_whitespace().filter(|&token| token == "C").count(), cubics, "{s}-{arch} {name}");
+                }
+                let split_combines = expected.cases.iter().filter(|(name, _)| {
+                    name.starts_with("combine-centered-mixed-split-steep-")
+                        || name.starts_with("combine-centered-split-")
+                });
+                assert_eq!(split_combines.clone().count(), 7, "{s}-{arch}: strict split Combine recordings");
+                for reference in split_combines {
+                    let name = &reference.0;
+                    assert_eq!(actual.cases.iter().find(|(n, _)| n == name), Some(reference), "{s}-{arch} {name}");
                 }
                 let layer_case = |name: &str| name.starts_with("layer-content-") || name.starts_with("layer-frame-");
                 assert_eq!(expected.cases.iter().filter(|(name, _)| layer_case(name)).count(),
