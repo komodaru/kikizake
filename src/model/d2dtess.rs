@@ -627,7 +627,12 @@ fn intersection_point(
                     && sweep(edges[hl.edge].b, edges[hr.edge].b).is_lt())
                     || (!left_first && !right_first && left_line.e.0 > left_line.s.0
                         && right_line.e.0 > right_line.s.0 && edges[hl.edge].b == Q::int(right_line.e)));
-            if right_exchange || left_exchange || merge || single_contour_merge {
+            // When both boundaries continue, an earlier uncut right span can
+            // supply the crossing of the two spans.
+            let two_boundary_exchange = !separate_contours && right_first && !left_first && right_starts_earlier
+                && tl.usable && tl.left && tr.usable && !tr.left
+                && hl.usable && hl.left && hr.usable && !hr.left;
+            if right_exchange || left_exchange || merge || single_contour_merge || two_boundary_exchange {
                 std::mem::swap(&mut k, &mut o);
             }
         }

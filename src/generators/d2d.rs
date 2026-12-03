@@ -6965,6 +6965,14 @@ end");
 d2path 0 wind m 99 212 -509 -140 227 -556 -765 -588 227 52 -317 244 35 404 99 -492 -381 148 z
 d2tess 0
 end");
+    writeln!(s, "case tess-recut-exchange-single-contour-two-boundary-right-first
+d2path 0 wind m -323 138 -116 -232 59 72 27 -166 -292 75 156 40 77 -133 -20 139 -340 -357 z
+d2tess 0
+end");
+    writeln!(s, "case tess-recut-exchange-single-contour-two-boundary-held
+d2path 0 wind m 104 52.75 111.5 51.75 104 41.75 105 55.75 110.5 53.25 102 50.25 117.5 40.25 102 40.75 113.5 47.25 z
+d2tess 0
+end");
     for (name, figures) in [
         ("three-contours", "m 0 0 8 2 -8 4 z m 0 0 0 -8 -8 8 z m 0 0 -2 -8 8 4 z"),
         ("reversed-translated", "m -3 4 -11 8 5 6 z m -3 4 -11 12 -3 -4 z m -3 4 5 8 -5 -4 z"),
