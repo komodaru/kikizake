@@ -4441,6 +4441,22 @@ fn bounded_exchanged_cubic_mask(
                         && guard_crossing((a.1, a.0), (b.1, b.0), y).is_nan()
                 })
             };
+            let y_cuts_overflow_to = |a: P, b: P, side: f32| {
+                [-guard, guard].into_iter().all(|y| {
+                    guard_crossing((a.1, a.0), (b.1, b.0), y).to_bits() == side.to_bits()
+                })
+            };
+            if finite_tail && join.0 > guard && initial_crossings_defined
+                && wide_cubic_x_differences_fit(start.0, a.0, b.0, join.0)
+                && let [Seg::L(left), Seg::L(center), Seg::L(right)] = tail
+                && left.0 < -guard && center.0.abs() <= guard && right.0 > guard
+                && left.1 < -guard && center.1 > guard && right.1 < -guard
+                && y_cuts_overflow_to(*left, *center, f32::NEG_INFINITY)
+                && y_cuts_overflow_to(*center, *right, f32::INFINITY)
+            {
+                // The two edges overflow to opposite sides at both cuts.
+                return LayerComposition::CopyBacking;
+            }
             // Both Y cuts can overflow to the right. Later vertices
             // beyond the same X guard still leave just the first cubic.
             let overflows_to_right = if let [Seg::L(a), Seg::L(b), remaining @ ..] = tail
@@ -4448,9 +4464,7 @@ fn bounded_exchanged_cubic_mask(
                 && b.0 > guard && b.1 > guard
                 && remaining.iter().all(|seg| matches!(seg, Seg::L(p) if p.0 > guard))
             {
-                let low = guard_crossing((a.1, a.0), (b.1, b.0), -guard);
-                let high = guard_crossing((a.1, a.0), (b.1, b.0), guard);
-                low == f32::INFINITY && high == f32::INFINITY
+                y_cuts_overflow_to(*a, *b, f32::INFINITY)
             } else {
                 false
             };
