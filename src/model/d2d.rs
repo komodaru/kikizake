@@ -4445,15 +4445,16 @@ fn bounded_exchanged_cubic_mask(
                 if join.0 <= guard || !initial_crossings_defined {
                     return LayerComposition::CopyBacking;
                 }
-                // A tail edge beyond the left guard spanning both Y
-                // guards can still affect the clipped contour.
-                let crosses_y_on_left = tail.windows(2).any(|pair| matches!(pair,
-                    [Seg::L(a), Seg::L(b)] if a.0 < -guard && b.0 < -guard
-                        && a.1.min(b.1) < -guard && a.1.max(b.1) > guard));
                 let offscreen_tail = tail.iter().all(|seg| matches!(seg, Seg::L(p) if p.0.abs() > guard));
-                if offscreen_tail && !crosses_y_on_left
-                    && wide_cubic_x_differences_fit(start.0, a.0, b.0, join.0)
-                {
+                if offscreen_tail && wide_cubic_x_differences_fit(start.0, a.0, b.0, join.0) {
+                    // A tail edge beyond the left guard spanning both Y
+                    // guards makes the layer copy its original backing.
+                    if tail.windows(2).any(|pair| matches!(pair,
+                        [Seg::L(a), Seg::L(b)] if a.0 < -guard && b.0 < -guard
+                            && a.1.min(b.1) < -guard && a.1.max(b.1) > guard))
+                    {
+                        return LayerComposition::CopyBacking;
+                    }
                     figure.segs.truncate(2);
                 }
             } else if compact_tail || omit_wide_tail {
