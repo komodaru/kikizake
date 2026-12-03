@@ -1556,7 +1556,7 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
     };
     // A closing straight edge can be authored explicitly or supplied by the
     // scanner. Skip exact repeats at the start, at the cubic's entry,
-    // and at the return vertex. Markers after the cubic must still agree.
+    // and at the return vertex. Track markers after the cubic for the overlap rule.
     let straight_return = |figure: &Fig| {
         let entry_markers = figure.segs.iter()
             .take_while(|seg| matches!(seg, Seg::L(p) if *p == figure.start))
@@ -1583,10 +1583,18 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                 if workspace.snap(*last) == workspace.snap(figure.start))))
             .then_some((figure.start, [*line, *cubic, *tail], markers != 0))
     };
-    let straight_return_pair = collinear_pair && cubics_per_operand == 1
-        && matches!(inputs.as_slice(), [(false, left), (false, right)]
-            if matches!((left.as_slice(), right.as_slice()), ([a], [b])
-                if straight_return(a).is_some_and(|path| straight_return(b) == Some(path))));
+    let matched_markers = if collinear_pair && cubics_per_operand == 1
+        && let [(false, left), (false, right)] = inputs.as_slice()
+        && let ([a], [b]) = (left.as_slice(), right.as_slice())
+        && let (Some((start, path, a)), Some((other_start, other_path, b))) =
+            (straight_return(a), straight_return(b))
+        && start == other_start && path == other_path
+    {
+        Some((a, b))
+    } else {
+        None
+    };
+    let asymmetric_markers = matched_markers.is_some_and(|(left, right)| left != right);
     // A centered near-singular ellipse can cut the same span repeatedly. Emit
     // the original crossing and keep each span's own point for the next cut.
     let is_near_singular_ellipse = |g: &Geom| g.is_ellipse()
@@ -2045,15 +2053,14 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                         (Some(ap), Some(bp), Some(cp), Some(dp))
                             if !aw && bw && !cw && dw && hollow_edges.is_empty()
                                 && a.s == b.s && c.s == d.s && same_interval(ap, cp) && same_interval(bp, dp) => Some(bp),
-                        (None, Some(bp), None, Some(dp)) if straight_return_pair
+                        (None, Some(bp), None, Some(dp)) if matched_markers.is_some()
                             && bw && dw && !bp.1 && same_interval(bp, dp)
                             && a.s != b.s && a.e != b.e && c.s != d.s && c.e != d.e =>
                         {
-                            // Keep only the first whole reverse fragment
-                            // whose overlap lies inside the straight span.
+                            // Only matched end markers keep the first whole reverse fragment.
                             let first = !started_straight_overlap;
                             started_straight_overlap = true;
-                            first.then_some(bp)
+                            (first && !asymmetric_markers).then_some(bp)
                         }
                         // At the terminal fold a forward fragment sharing
                         // its end with the next reverse step survives at index
@@ -2063,7 +2070,18 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                             && a.e == b.e && c.e == d.e && ap.1 && !bp.1 && ap.0.step <= 1
                             && ap.0.step.checked_add(1) == Some(bp.0.step)
                             && same_interval(ap, cp) && same_interval(bp, dp) =>
-                            (ap.0.step == 0).then_some(ap),
+                        {
+                            let first_step = ap.0.step == 0;
+                            let first_marked = matched_markers.is_some_and(|(left, _)| left);
+                            let retain = if asymmetric_markers {
+                                // The second forward fragment survives only with an
+                                // even number of emitted spans including this one.
+                                first_step == first_marked && (first_step || hollow_edges.len() % 2 == 1)
+                            } else {
+                                first_step
+                            };
+                            retain.then_some(ap)
+                        }
                         (ap, bp, cp, dp) if !(aw && ap.is_some() || bw && bp.is_some()
                             || cw && cp.is_some() || dw && dp.is_some()) => None,
                         _ => return Err(bad()),

@@ -3424,7 +3424,7 @@ end");
     let folded_paths = "d2path 0 alt m 1.5 1.5 -8 -8 c -9.5 -9.5 -7.5 -7.5 -3.5 -3.5 6 6 1.5 1.5 z
 d2path 1 alt m 1.5 1.5 -8 -8 c -9.5 -9.5 -7.5 -7.5 -3.5 -3.5 -3.5 -3.5 6 6 1.5 1.5 z";
     for (i, tol) in ["0.0625", "0.25"].into_iter().enumerate() {
-        writeln!(s, "case combine-collinear-cubic-open-order-{i}
+        writeln!(s, "case combine-collinear-cubic-asymmetric-marker-order-{i}
 {folded_paths}
 d2bounds 0
 d2bounds 1
@@ -3436,6 +3436,16 @@ d2combine 0 1 intersect {tol}
 d2combine 1 0 intersect {tol}
 end");
     }
+    writeln!(s, "case combine-collinear-cubic-asymmetric-marker-multiple-parts-open
+d2path 0 alt m 304 208 -912 -400 c -1120 -504 -880 -384 -400 -144 880 496 304 208 z
+d2path 1 alt m 304 208 -912 -400 c -1120 -504 -880 -384 -400 -144 -400 -144 880 496 304 208 z
+d2outline 0 8.0
+d2outline 1 8.0
+d2combine 0 1 union 8.0
+d2combine 1 0 union 8.0
+d2combine 0 1 intersect 8.0
+d2combine 1 0 intersect 8.0
+end");
     writeln!(s, "case combine-centered-split-two-short-runs-holdout
 d2ell 0 0 0 3.125 5.25
 d2xf 1 0 17592186044416.0 8796093022208.0 8796093022208.0 4398046511104.0 0.0 0.0

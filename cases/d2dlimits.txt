@@ -21835,7 +21835,7 @@ d2combine 1 0 union 0.0078125
 d2combine 0 1 intersect 0.0078125
 d2combine 1 0 intersect 0.0078125
 end
-case combine-collinear-cubic-open-order-0
+case combine-collinear-cubic-asymmetric-marker-order-0
 d2path 0 alt m 1.5 1.5 -8 -8 c -9.5 -9.5 -7.5 -7.5 -3.5 -3.5 6 6 1.5 1.5 z
 d2path 1 alt m 1.5 1.5 -8 -8 c -9.5 -9.5 -7.5 -7.5 -3.5 -3.5 -3.5 -3.5 6 6 1.5 1.5 z
 d2bounds 0
@@ -21847,7 +21847,7 @@ d2combine 1 0 union 0.0625
 d2combine 0 1 intersect 0.0625
 d2combine 1 0 intersect 0.0625
 end
-case combine-collinear-cubic-open-order-1
+case combine-collinear-cubic-asymmetric-marker-order-1
 d2path 0 alt m 1.5 1.5 -8 -8 c -9.5 -9.5 -7.5 -7.5 -3.5 -3.5 6 6 1.5 1.5 z
 d2path 1 alt m 1.5 1.5 -8 -8 c -9.5 -9.5 -7.5 -7.5 -3.5 -3.5 -3.5 -3.5 6 6 1.5 1.5 z
 d2bounds 0
@@ -21858,6 +21858,16 @@ d2combine 0 1 union 0.25
 d2combine 1 0 union 0.25
 d2combine 0 1 intersect 0.25
 d2combine 1 0 intersect 0.25
+end
+case combine-collinear-cubic-asymmetric-marker-multiple-parts-open
+d2path 0 alt m 304 208 -912 -400 c -1120 -504 -880 -384 -400 -144 880 496 304 208 z
+d2path 1 alt m 304 208 -912 -400 c -1120 -504 -880 -384 -400 -144 -400 -144 880 496 304 208 z
+d2outline 0 8.0
+d2outline 1 8.0
+d2combine 0 1 union 8.0
+d2combine 1 0 union 8.0
+d2combine 0 1 intersect 8.0
+d2combine 1 0 intersect 8.0
 end
 case combine-centered-split-two-short-runs-holdout
 d2ell 0 0 0 3.125 5.25
