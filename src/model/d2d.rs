@@ -3073,7 +3073,7 @@ impl D2d {
                 hit(clause::D2D_COUNT);
                 out.push(format!("count 00000000 {figures} 00000000 {segments}"));
             }
-            "d2target" | "d2aa" | "d2xform" | "d2clear" | "d2fill" | "d2fillg" | "d2fillo" | "d2brush" | "d2read" | "d2bmp" | "d2drawbmp" | "d2bbrush" | "d2opacitymask" | "d2line" | "d2drawrect" => self.draw(op, out)?,
+            "d2target" | "d2aa" | "d2xform" | "d2clear" | "d2fill" | "d2fillg" | "d2fillo" | "d2brush" | "d2read" | "d2bmp" | "d2bmpcopy" | "d2drawbmp" | "d2bbrush" | "d2opacitymask" | "d2line" | "d2drawrect" => self.draw(op, out)?,
             "d2info" | "d2dpi" | "d2tags" | "d2flush" | "d2state" | "d2clip" | "d2unclip" | "d2layer" | "d2poplayer" => self.state(op, out)?,
             // (gradients, geometry strokes: D2D.GRAD, D2D.GRAD.RADIAL, D2D.STROKE.POLY)
             "d2drawg" | "d2drawgstyle" => self.draw(op, out)?,
@@ -4058,6 +4058,61 @@ impl D2d {
                 };
                 tg.bitmaps[i as usize] = Some(Bitmap { alpha_only, w: w as usize, h: h as usize, px });
                 out.push("bmp 00000000".into());
+                return Ok(());
+            }
+            "d2bmpcopy" => {
+                let dst = n(op, 1)?;
+                let src = n(op, 2)?;
+                if !(0..4).contains(&dst) || !(0..4).contains(&src) {
+                    return Err(Fail::Bad);
+                }
+                let mut at = 3;
+                let mut coords = |count: usize| -> Res<Option<Vec<usize>>> {
+                    if t.get(at).is_some_and(|word| word == "null") {
+                        at += 1;
+                        return Ok(None);
+                    }
+                    let values = t.get(at..at + count).ok_or(Fail::Bad)?.iter().map(|word| {
+                        crate::case::windows_long(word).map(|value| value as u32 as usize).ok_or(Fail::Bad)
+                    }).collect::<Res<Vec<_>>>()?;
+                    at += count;
+                    Ok(Some(values))
+                };
+                let point = coords(2)?;
+                let rect = coords(4)?;
+                if at != len {
+                    return Err(Fail::Bad);
+                }
+                let Some(tg) = &mut self.t else {
+                    out.push("nort".into());
+                    return Ok(());
+                };
+                let (dst, src) = (dst as usize, src as usize);
+                let (Some(source), Some(destination)) = (&tg.bitmaps[src], &tg.bitmaps[dst]) else {
+                    out.push("nobmp".into());
+                    return Ok(());
+                };
+                hit(clause::D2D_BITMAP);
+                if dst == src || source.alpha_only != destination.alpha_only {
+                    out.push(format!("bmpcopy {E_INVALIDARG:08x}"));
+                    return Ok(());
+                }
+                let [x, y] = point.as_deref().map_or([0, 0], |p| [p[0], p[1]]);
+                let [l, t, r, b] = rect.as_deref().map_or([0, 0, source.w, source.h], |r| [r[0], r[1], r[2], r[3]]);
+                let width = r.min(source.w).saturating_sub(l).min(destination.w.saturating_sub(x));
+                let height = b.min(source.h).saturating_sub(t).min(destination.h.saturating_sub(y));
+                // The WIC target clips the copy to both bitmaps. Snapshot the source
+                // before borrowing the destination slot mutably.
+                if width != 0 && height != 0 {
+                    let source = source.clone();
+                    let destination = tg.bitmaps[dst].as_mut().ok_or(Fail::Bad)?;
+                    for row in 0..height {
+                        let from = (t + row) * source.w + l;
+                        let to = (y + row) * destination.w + x;
+                        destination.px[to..to + width].copy_from_slice(&source.px[from..from + width]);
+                    }
+                }
+                out.push("bmpcopy 00000000".into());
                 return Ok(());
             }
             "d2opacitymask" => {

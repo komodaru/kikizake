@@ -8529,6 +8529,7 @@ end");
     }
     opacity_mask_cases(&mut s);
     alpha_bitmap_cases(&mut s);
+    bitmap_copy_cases(&mut s);
     s
 }
 
@@ -8652,6 +8653,77 @@ d2opacitymask 0 graphics 255 255 255 255 0 0.0625 1 3.1875 0 0 1 2
 d2read
 end");
     }
+}
+
+fn bitmap_copy_cases(s: &mut String) {
+    for (format, destination, source, draw) in [
+        ("bgra", "102030ff203040ff304050ff405060ff506070ff607080ff708090ff8090a0ff90a0b0ff",
+            "07af31ff21a2a9ffcf7821ff08b7dfff", "d2drawbmp 0 null 1 nearest"),
+        ("a8", "a8 1030507090b0d0f0ff", "a8 01ff4080", "d2opacitymask 0 graphics 255 255 255 255 null null"),
+    ] {
+        for (name, args) in [
+            ("full", "0 1 null null"),
+            ("region", "0 1 2 1 1 0 2 2"),
+            ("clip-destination", "0 1 2 2 null"),
+            ("clip-source", "0 1 1 1 1 1 3 3"),
+            ("reversed", "0 1 null 2 1 0 0"),
+            ("outside", "0 1 3 2 null"),
+            ("self", "0 0 1 1 0 0 2 2"),
+        ] {
+            writeln!(s, "case bitmap-copy-{format}-{name}
+d2target 4 4
+d2aa aliased
+d2bmp 0 3 3 {destination}
+d2bmp 1 2 2 {source}
+d2bmpcopy {args}
+{draw}
+d2read
+end");
+        }
+    }
+    writeln!(s, "case bitmap-copy-format
+d2target 3 3
+d2aa aliased
+d2bmp 0 1 1 482429ff
+d2bmp 1 1 1 a8 ff
+d2bmpcopy 0 1 null null
+d2bmpcopy 1 0 null null
+d2drawbmp 0 null 1 nearest
+d2opacitymask 1 graphics 255 255 255 255 1 0 2 1 null
+d2read
+end
+case bitmap-copy-pending-draw
+d2target 4 3
+d2aa aliased
+d2bmp 0 1 1 a8 21
+d2bmp 1 1 1 a8 ee
+d2opacitymask 0 graphics 255 255 255 255 0 0 1 1 null
+d2bmpcopy 0 1 null null
+d2opacitymask 0 graphics 255 255 255 255 1 0 2 1 null
+d2read
+end
+case bitmap-copy-pending-error
+d2target 4 3
+d2aa aliased
+d2bmp 0 1 1 102030ff
+d2bmp 1 1 1 203040ff
+d2bmp 2 1 1 a8 80
+d2drawbmp 0 null 1 nearest
+d2tags 19 31
+d2drawbmp 2 null 1 nearest
+d2bmpcopy 0 1 null null
+d2flush
+d2drawbmp 0 1 0 2 1 1 nearest
+d2read
+end
+case bitmap-copy-missing
+d2bmpcopy 0 1 null null
+d2target 3 3
+d2bmp 0 1 1 102030ff
+d2bmpcopy 0 1 null null
+d2bmpcopy 1 0 null null
+d2read
+end");
 }
 
 pub fn d2dhugecurve() -> String {

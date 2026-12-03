@@ -804,6 +804,35 @@ static void op_bmp(void) {
     if (FAILED(hr)) bm[i] = NULL;
     out("bmp %08lx\n", hr);
 }
+/* d2bmpcopy <dst> <src> <x y|null> <l t r b|null> -> "bmpcopy <hr>" */
+static void op_bmpcopy(void) {
+    long dst = num(1), src = num(2);
+    D2D1_POINT_2U point;
+    D2D1_RECT_U rect;
+    const D2D1_POINT_2U *d = NULL;
+    const D2D1_RECT_U *s = NULL;
+    int at = 3;
+    if (is(at, "null")) at++;
+    else {
+        point.x = (UINT32)num(at);
+        point.y = (UINT32)num(at + 1);
+        d = &point;
+        at += 2;
+    }
+    if (is(at, "null")) at++;
+    else {
+        rect.left = (UINT32)num(at);
+        rect.top = (UINT32)num(at + 1);
+        rect.right = (UINT32)num(at + 2);
+        rect.bottom = (UINT32)num(at + 3);
+        s = &rect;
+        at += 4;
+    }
+    if (bad || ntok != at || dst < 0 || dst >= BMPS || src < 0 || src >= BMPS) { bad = 1; return; }
+    if (!have_rt()) return;
+    if (!bm[dst] || !bm[src]) { out("nobmp\n"); return; }
+    out("bmpcopy %08lx\n", ID2D1Bitmap_CopyFromBitmap(bm[dst], d, bm[src], s));
+}
 static int interp(int i) {
     if (is(i, "nearest")) return D2D1_BITMAP_INTERPOLATION_MODE_NEAREST_NEIGHBOR;
     if (is(i, "linear")) return D2D1_BITMAP_INTERPOLATION_MODE_LINEAR;
@@ -932,7 +961,7 @@ static const struct kz_op d2d_ops[] = {
     { "d2info", op_info }, { "d2dpi", op_dpi }, { "d2tags", op_tags }, { "d2flush", op_flush },
     { "d2clip", op_clip }, { "d2unclip", op_clip }, { "d2layer", op_layer }, { "d2poplayer", op_layer },
     { "d2state", op_state }, { "d2fillo", op_fillo }, { "d2grad", op_grad }, { "d2gradg", op_grad }, { "d2bmp", op_bmp },
-    { "d2opacitymask", op_opacitymask },
+    { "d2opacitymask", op_opacitymask }, { "d2bmpcopy", op_bmpcopy },
     { "d2drawbmp", op_drawbmp }, { "d2bbrush", op_bbrush }, { "d2line", op_draw }, { "d2drawrect", op_draw },
     { "d2drawg", op_draw }, { "d2drawgstyle", op_draw },
     { 0 },
