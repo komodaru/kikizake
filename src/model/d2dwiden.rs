@@ -1111,6 +1111,10 @@ fn dash_polygon(pen: &Pen, edges: &[DashEdge], span: DashSpan, join: Join, caps:
             let point = dot.map_or_else(|| edge.point(span.to, span.cut_distances[1]),
                 |([_, to], _)| edge.point_at_distance(to));
             if let Some(curve) = edge.curve {
+                if curve.first {
+                    // Begin the cubic with the pen direction retained by the join or dash cap.
+                    incoming = pen.vec(rails.rad);
+                }
                 incoming = rails.curve_point(pen, point, direction, curve.last || i == last_edge, [previous, incoming])?;
             } else {
                 rails.to(pen, point, rails.rad);
