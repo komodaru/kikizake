@@ -4664,9 +4664,9 @@ fn bounded_exchanged_cubic_mask(
             };
             let outer_y_cuts = if usable_first_cubic
                 && let [Seg::L(a), Seg::L(b), Seg::L(c)] = tail
-                && a.0 >= guard && c.0 > guard && b.0.abs() <= guard && b.1.abs() < guard
+                && a.0 >= guard && c.0 > guard && b.0 <= guard && b.1.abs() < guard
             {
-                if c.1.abs() < guard && a.1.abs() > guard {
+                let cuts = if c.1.abs() < guard && a.1.abs() > guard {
                     let y = guard.copysign(a.1);
                     let cut = x_at_y_cut(*a, *b, y);
                     cut.is_finite().then_some((y, cut > guard))
@@ -4675,7 +4675,9 @@ fn bounded_exchanged_cubic_mask(
                     cuts.into_iter().all(f32::is_finite).then(|| (y, cuts.into_iter().all(|x| x > guard)))
                 } else {
                     None
-                }
+                };
+                // A middle vertex beyond the left guard uses this path for backing copies.
+                cuts.filter(|&(_, all_right)| b.0 >= -guard || !all_right || join.0 <= guard)
             } else {
                 None
             };
