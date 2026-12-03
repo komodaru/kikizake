@@ -150,6 +150,25 @@ fn pitches_hold_a_row() {
     model::set_arch(32);
 }
 
+fn ramp_clip_triangles() -> impl Strategy<Value = (i64, i64, [i32; 6])> {
+    let side = prop_oneof![2 => Just(1i64), 2 => Just(2), 4 => 3i64..=20, 1 => 21i64..=256];
+    (side.clone(), side).prop_flat_map(|(w, h)| {
+        let anywhere = prop::array::uniform6(prop_oneof![
+            12 => -4096i32..=8192,
+            4 => -32i32..=48,
+            3 => any::<i32>(),
+            1 => Just(i32::MIN),
+            1 => Just(i32::MAX),
+        ]);
+        let near_sides = (any::<[bool; 6]>(), prop::array::uniform6(-16i32..=16))
+            .prop_map(move |(far_side, delta)| {
+                let sides = [(w * 16) as i32, (h * 16) as i32];
+                std::array::from_fn(|i| if far_side[i] { sides[i % 2] + delta[i] } else { delta[i] })
+            });
+        (Just(w), Just(h), prop_oneof![anywhere, near_sides])
+    })
+}
+
 proptest! {
     #![proptest_config(ProptestConfig { cases: 128, ..ProptestConfig::default() })]
 
@@ -350,17 +369,9 @@ proptest! {
     /// columns, with room for row-zero extrapolation on a one-row target.
     #[test]
     fn ramp_triangle_clip_bounds_the_raster(
-        v in prop::array::uniform6(prop_oneof![
-            12 => -4096i32..=8192,
-            4 => -32i32..=48,
-            3 => any::<i32>(),
-            1 => Just(i32::MIN),
-            1 => Just(i32::MAX),
-        ]),
+        (w, h, v) in ramp_clip_triangles(),
         alpha in any::<[u8; 3]>(),
         gouraud in any::<bool>(),
-        w in prop_oneof![4 => 1i64..=20, 1 => 21i64..=256],
-        h in prop_oneof![4 => 1i64..=20, 1 => 21i64..=256],
     ) {
         use kikizake::model::d3dim::{raster_as, Attrs, Clip, Vert};
         use kikizake::model::ramp::{clip, Batch, Fill, Shading, Spans, Tl};
@@ -382,6 +393,11 @@ proptest! {
                 for t in triangle {
                     prop_assert!((0.0..=w as f32).contains(&t.sx) && (0.0..=h as f32).contains(&t.sy),
                         "{v:?} {w}x{h} {order:?}: {t:?}");
+                    let grid = f64::from(t.sy) * 16_777_216.0;
+                    prop_assert!(grid.fract() == 0.0,
+                        "{v:?} {w}x{h} {order:?}: projected y {} lies off the grid", t.sy);
+                    prop_assert!(h == 1 || grid == 0.0 || grid >= 2.0,
+                        "{v:?} {w}x{h} {order:?}: projected y {} can extrapolate from row zero", t.sy);
                 }
                 let fail = |err| TestCaseError::fail(format!("{v:?} {w}x{h} {order:?}: {triangle:?}: {err:?}"));
                 let raster = raster_as(triangle.map(vert), viewport, gouraud, Attrs::Ramp).map_err(fail)?;
