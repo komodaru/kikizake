@@ -461,6 +461,11 @@ fn short_line(from: V, to: V, tol: f64) -> bool {
     dot(d, d) <= tol * 1e-4
 }
 
+fn point_cubic_below_tolerance(line_start: V, cubic_end: V, tol: f64) -> bool {
+    let delta = sub(cubic_end, line_start);
+    dot(delta, delta) <= tol * tol * 1e-4
+}
+
 fn curve_transform(m: &M, (x, y): P) -> V {
     let p = ((m[0] * x + m[2] * y) + m[4], (m[1] * x + m[3] * y) + m[5]);
     (f64::from(p.0), f64::from(p.1))
@@ -542,29 +547,35 @@ pub(super) fn widen_with_style(figs: &[Fig], round: bool, m: &M, w: f32, tol: f3
         // Discard the compact arc figure's zero-length sides before the
         // line and cubic transforms can round their common points differently.
         let mut source = f.start;
-        let mut segs: Vec<DSeg> = f.segs.iter().filter_map(|s| match *s {
+        let mut final_zero_cubic = false;
+        let mut segs: Vec<_> = f.segs.iter().filter_map(|s| match *s {
             Seg::L(p) if round && source == p => None,
             Seg::L(p) => {
                 source = p;
-                Some(DSeg::L(lf(p)))
+                final_zero_cubic = false;
+                Some((DSeg::L(lf(p)), false))
             }
             Seg::C(a, b, c) => {
+                let end = cf(c);
+                // A zero-length source cubic can still have a device extent due to rounding.
+                final_zero_cubic = source == a && a == b && b == c;
+                let empty = final_zero_cubic && point_cubic_below_tolerance(lf(source), end, tol);
                 source = c;
-                Some(DSeg::C(cf(a), cf(b), cf(c)))
+                Some((DSeg::C(cf(a), cf(b), end), empty))
             }
         }).collect();
-        let last_pt = segs.last().map(|s| match *s {
-            DSeg::L(p) | DSeg::C(_, _, p) => p,
-        });
-        if f.closed && (!round || source != f.start) && last_pt.is_some_and(|e| e != start) {
-            segs.push(DSeg::L(start));
+        let last_pt = segs.iter().rfind(|(_, empty)| !empty).map(|(segment, _)| segment.end());
+        let linear_or_empty = segs.iter().all(|(segment, empty)| *empty || matches!(segment, DSeg::L(_)));
+        if f.closed && (!(round || final_zero_cubic) || source != f.start) && last_pt.is_some_and(|e| e != start) {
+            segs.push((DSeg::L(start), false));
         }
         let mut rails: Option<Rails> = None;
         let mut first = (0.0, 0.0);
         let mut last_t = (0.0, 0.0);
         let mut p = start;
         let mut skipped = false;
-        for sg in segs {
+        let mut skipped_at_start = false;
+        for (sg, empty) in segs {
             let (t0, t1) = match sg {
                 DSeg::L(q) => (sub(q, p), sub(q, p)),
                 DSeg::C(a, b, c) => tangents(p, a, b, c, tol),
@@ -572,12 +583,13 @@ pub(super) fn widen_with_style(figs: &[Fig], round: bool, m: &M, w: f32, tol: f3
             let q = match sg {
                 DSeg::L(q) | DSeg::C(_, _, q) => q,
             };
-            let degenerate = match sg {
+            let degenerate = empty || match sg {
                 DSeg::L(q) => short_line(p, q, tol),
                 DSeg::C(a, b, c) => a == p && b == p && c == p,
             };
             if degenerate {
                 skipped = true;
+                skipped_at_start |= rails.is_none();
                 continue;
             }
             let join = corner(skipped);
@@ -621,7 +633,7 @@ pub(super) fn widen_with_style(figs: &[Fig], round: bool, m: &M, w: f32, tol: f3
             p = q;
         }
         let Some(mut rs) = rails else {
-            if !f.segs.is_empty() && f.segs.iter().all(|seg| matches!(seg, Seg::L(_))) {
+            if !f.segs.is_empty() && linear_or_empty {
                 let caps = if f.closed { [Cap::Round; 2] } else { style.caps };
                 let tangent = (f64::from(m[0]), f64::from(m[1]));
                 out.push(cap_pair(&pen, start, tangent, caps));
@@ -630,7 +642,8 @@ pub(super) fn widen_with_style(figs: &[Fig], round: bool, m: &M, w: f32, tol: f3
         };
         if f.closed {
             rs.at = start;
-            rs.corner(&pen, last_t, first, corner(skipped))?;
+            // The seam includes the skipped segments on either side of the starting point.
+            rs.corner(&pen, last_t, first, corner(skipped || skipped_at_start))?;
         }
         let opposite = end(&rs.r)?;
         let finish = if f.closed || end_cap == Cap::Flat {
@@ -764,8 +777,11 @@ fn dash_chords(fig: &Fig, round: bool, m: &M, tol: f64) -> Vec<DashChord> {
                 start = finish;
             }
             Seg::C(a, b, c) => {
+                let point_cubic = source == a && a == b && b == c;
                 let [a, b, finish] = [a, b, c].map(|p| curve_transform(m, p));
-                if a == start && b == start && finish == start {
+                if a == start && b == start && finish == start
+                    || point_cubic && point_cubic_below_tolerance(start, finish, tol)
+                {
                     skipped |= !round;
                     source = c;
                     continue;
