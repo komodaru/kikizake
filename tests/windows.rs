@@ -816,6 +816,8 @@ fn models_match_windows() {
                         || (name.starts_with("layer-swapped-cubic-") && !name.ends_with("-open"))
                         || name == "layer-local-curve-attached-path-backing"
                         || name == "layer-local-curve-attached-path-composite"
+                        || matches!(name.strip_prefix("layer-swapped-cubic-finite-right-raster-mixed-forward-wide-mask-infinite-end-tail-"),
+                            Some("y-wide" | "y-at-guard"))
                         || name.starts_with("aliased-grid-tie-")
                         || name.starts_with("tess-number-")
                         || name.starts_with("simp-number-")
