@@ -6973,6 +6973,26 @@ end");
 d2path 0 wind m 104 52.75 111.5 51.75 104 41.75 105 55.75 110.5 53.25 102 50.25 117.5 40.25 102 40.75 113.5 47.25 z
 d2tess 0
 end");
+    writeln!(s, "case tess-recut-exchange-single-contour-sole-left-ear-order
+d2path 0 wind m -5.25 6.890625 -1 8.40625 -8.78125 13.375 -1 13.15625 -6.734375 9.890625 -2.03125 7.140625 -5.734375 7.609375 -2.015625 12.59375 -2.53125 5.59375 z
+d2tess 0
+end");
+    writeln!(s, "case tess-recut-exchange-single-contour-sole-left-ear-order-held
+d2path 0 wind m 4.5 -92.25 13 -89.25 -2.5 -79.25 13 -79.75 1.5 -86.25 11 -91.75 3.5 -90.75 11 -80.75 10 -94.75 z
+d2tess 0
+end");
+    writeln!(s, "case tess-recut-exchange-single-contour-sole-left-five-vertices
+d2path 0 wind m 352 128 240 -408 -400 -216 208 -184 -360 -312 z
+d2tess 0
+end");
+    writeln!(s, "case tess-recut-exchange-single-contour-sole-left-zero-height
+d2path 0 wind m 38.625 -15.515625 -12.875 0.578125 1.609375 42.421875 6.4375 40.8125 -11.265625 -1.03125 0 47.25 43.453125 32.765625 -17.703125 26.328125 z
+d2tess 0
+end");
+    writeln!(s, "case tess-recut-exchange-single-contour-split-band-zero-height
+d2path 0 wind m 10.546875 -4.359375 -2.34375 0.328125 0 9.3125 2.34375 10.09375 -2.34375 -2.40625 0 11.265625 11.71875 7.75 -3.90625 4.625 z
+d2tess 0
+end");
     for (name, figures) in [
         ("three-contours", "m 0 0 8 2 -8 4 z m 0 0 0 -8 -8 8 z m 0 0 -2 -8 8 4 z"),
         ("reversed-translated", "m -3 4 -11 8 5 6 z m -3 4 -11 12 -3 -4 z m -3 4 5 8 -5 -4 z"),

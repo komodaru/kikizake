@@ -592,10 +592,10 @@ fn intersection_point(
                 && right_starts_earlier && tr.usable
                 && !tl.usable && !hl.usable && hr.usable
                 && edges.get(hr.edge).ok_or_else(bad)?.line == k;
-            let left_exchange = separate_contours && left_first && !right_first && tl.usable && tl.left
+            let left_exchange = left_first && !right_first && tl.usable && tl.left
                 && !tr.usable && hl.usable && hl.left && !hr.usable
                 && edges.get(hl.edge).ok_or_else(bad)?.line == o;
-            if left_exchange && same_start_row
+            if left_exchange && separate_contours && same_start_row
                 && (!right_ends_later || left_line.s.0 == left_line.e.0
                     || compare_x(right.a, Q::int(left_line.s)).is_lt())
             {
@@ -632,7 +632,15 @@ fn intersection_point(
             let two_boundary_exchange = !separate_contours && right_first && !left_first && right_starts_earlier
                 && tl.usable && tl.left && tr.usable && !tr.left
                 && hl.usable && hl.left && hr.usable && !hr.left;
-            if right_exchange || left_exchange || merge || single_contour_merge || two_boundary_exchange {
+            // When one contour exchanges its left boundary, the previously
+            // cut right piece supplies the crossing if it started first.
+            let left_boundary_anchor = left_exchange && (separate_contours || right_starts_earlier);
+            // At a split with two recut incoming pieces and no further cuts
+            // on either outgoing piece, keep the earlier right piece.
+            let split_band = !separate_contours && !left_first && !right_first && right_starts_earlier
+                && !tl.usable && !tr.usable && hl.usable && !hl.left && hr.usable && hr.left
+                && edges[hl.edge].b == Q::int(right_line.e) && edges[hr.edge].b == Q::int(left_line.e);
+            if right_exchange || left_boundary_anchor || merge || single_contour_merge || two_boundary_exchange || split_band {
                 std::mem::swap(&mut k, &mut o);
             }
         }
