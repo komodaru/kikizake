@@ -635,6 +635,14 @@ fn intersection_point(
             // When one contour exchanges its left boundary, the previously
             // cut right piece supplies the crossing if it started first.
             let left_boundary_anchor = left_exchange && (separate_contours || right_starts_earlier);
+            // On a converging exchange of two recut spans, the right span can
+            // supply the crossing when its preceding cut shares the left
+            // span's endpoint and the right continuation ends first.
+            let recut_left_boundary_anchor = !separate_contours && !left_first && !right_first && converging && right_starts_earlier
+                && tl.usable && tl.left && !tr.usable && hl.usable && hl.left && !hr.usable
+                && edges[hl.edge].line == o && edges[hr.edge].line == k
+                && sweep(edges[hl.edge].b, edges[hr.edge].b).is_lt()
+                && partner_before_crossing(right).is_some_and(|prior| prior.tag == left_line.tag && prior.e == left_line.e);
             // At a band split, the earlier recut right piece supplies the
             // crossing even when the outgoing pieces are cut further along.
             let split_band = !separate_contours && !left_first && !right_first && right_starts_earlier
@@ -656,7 +664,7 @@ fn intersection_point(
                     let (left_out, right_out) = if a.line == k { (a, b) } else { (b, a) };
                     left_out.line == k && right_out.line == o && sweep(left_out.b, right_out.b).is_lt()
                 };
-            if right_exchange || left_boundary_anchor || merge || single_contour_merge || two_boundary_exchange || split_band || recut_band_merge {
+            if right_exchange || left_boundary_anchor || recut_left_boundary_anchor || merge || single_contour_merge || two_boundary_exchange || split_band || recut_band_merge {
                 std::mem::swap(&mut k, &mut o);
             }
         }
