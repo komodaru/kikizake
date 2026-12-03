@@ -4490,9 +4490,9 @@ fn wide_curve_copies_backing(figures: &[Fig]) -> bool {
         && !wide_cubic_x_differences_fit(start.0, a.0, b.0, end.0)
 }
 
-// Two cubics follow a straight crossing. With positive-infinite initial
-// curvature at the second cubic's start, the geometry either copies the
-// backing or uses a straight chord wholly beyond the right guard.
+// Two cubics follow a straight crossing. A positive-infinite initial X
+// second difference or a negative-infinite final X second difference on
+// the trailing curve can reduce it to a chord or keep the backing copy.
 fn wide_overflowing_trailing_cubic(figures: &mut [Fig]) -> Option<(&mut Seg, P, bool)> {
     if !curve_points(figures).all(|(x, y)| x.is_finite() && y.abs() <= 64.0) {
         return None;
@@ -4504,12 +4504,13 @@ fn wide_overflowing_trailing_cubic(figures: &mut [Fig]) -> Option<(&mut Seg, P, 
     let Seg::C(c, d, end) = *last else { return None };
     let guard = RECTANGLE_DIAGONAL_GUARD - 1.0;
     let [_, d2, d3, _] = wide_cubic_x_differences(join.0, c.0, d.0, end.0);
-    let chord = join.0 > guard && d2 == f32::NEG_INFINITY;
+    // The backing is also copied when the first cubic cannot be flattened.
+    let first_fits = wide_cubic_x_differences_fit(start.0, a.0, b.0, join.0);
+    let chord = first_fits && join.0 > guard && d2 == f32::NEG_INFINITY;
     (start.0 < -guard && c.0 < -guard && d.0 > guard
         && end.0 > guard && figure.start.0 > guard
         && tail.iter().all(|seg| matches!(seg, Seg::L(p) if p.0 > guard))
-        && wide_cubic_x_differences_fit(start.0, a.0, b.0, join.0)
-        && d3 == f32::INFINITY)
+        && (d2 == f32::NEG_INFINITY || d3 == f32::INFINITY))
         .then_some((last, end, chord))
 }
 
