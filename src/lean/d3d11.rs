@@ -584,14 +584,18 @@ const MIPS: [i64; 8] = [0, 1, 2, 3, 5, 12, 15, 16];
 const USAGES: [i64; 6] = [0, 1, 2, 3, 4, U32];
 const BINDS: [i64; 18] = [0, 1, 2, 4, 8, 0x10, 0x20, 0x28, 0x40, 0x48, 0x80, 0x88, 0xa8, 0xc0, 0x400, 0x100, 0x89, 0x2b];
 const CPUS: [i64; 6] = [0, 0x10000, 0x20000, 0x30000, 1, 0x40000];
-const MISCS: [i64; 18] = [0, 1, 2, 4, 5, 6, 0x10, 0x20, 0x40, 0x60, 0x80, 0x100, 0x200, 0x1000, 0x800, 7, 0x1387, 0x24];
+const MISCS: [i64; 22] = [
+    0, 1, 2, 4, 5, 6, 0x10, 0x20, 0x40, 0x60, 0x80, 0x100, 0x200, 0x1000, 0x800, 7, 0x1387, 0x24,
+    0x102, 0x802, 0x900, 0x902,
+];
 const COUNTS: [i64; 8] = [0, 1, 2, 3, 4, 8, 16, 32];
 const QS: [i64; 14] = [0, 1, 2, 4, 16, 12, 2048, 2049, 2052, 4096, 0xffff_fffe, U32, 3, 8];
 
 /// descriptions that are taken (dim, w, h, da, mips, fmt, usage, bind, cpu, misc, count, q,
 /// init): a 2D shader resource and target, a cube, a GDI-compatible target, a staging texture,
-/// a 3D one, a 1D array, a multisampled target, a structured, a raw and a constant buffer
-const NEAR: [[i64; 13]; 11] = [
+/// a 3D one, a 1D array, a multisampled target, several buffer kinds, a block-compressed
+/// texture and shared textures with NT handles
+const NEAR: [[i64; 13]; 13] = [
     [2, 4, 4, 1, 1, 28, 0, 0x28, 0, 0, 1, 0, 0],
     [2, 4, 4, 6, 1, 28, 0, 8, 0, 4, 1, 0, 0],
     [2, 4, 4, 1, 1, 87, 0, 0x28, 0, 0x200, 1, 0, 0],
@@ -603,6 +607,8 @@ const NEAR: [[i64; 13]; 11] = [
     [4, 64, 1, 1, 1, 0, 0, 8, 0, 0x20, 1, 0, 0],
     [4, 64, 1, 1, 1, 0, 0, 4, 0, 0, 1, 0, 0],
     [2, 8, 8, 1, 4, 71, 1, 8, 0, 0, 1, 0, 1],
+    [2, 4, 4, 1, 1, 28, 0, 0x28, 0, 0x802, 1, 0, 0],
+    [2, 4, 4, 1, 1, 28, 0, 0x28, 0, 0x900, 1, 0, 0],
 ];
 /// formats near the rules: RGBA8, its sRGB, BGRA8 and its sRGB and typeless, R10G10B10_XR, R32
 /// float, BC1, D24S8, R8G8_B8G8, YUY2, an unknown one
