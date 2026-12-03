@@ -880,6 +880,168 @@ theorem ramp_product_rounds_once (m n em en : Nat)
     simp only [show (false != false) = false by decide, Kikizake.Float.pow2, neg, ite_false,
       exponent, Nat.mul_one]
 
+/-- The sign is attached independently of the rounded magnitude. -/
+private theorem round_attach_sign (F : Kikizake.Float.Fmt) (sign : Bool) (a b : Nat) :
+    Kikizake.Float.round F sign a b =
+      (if sign then Kikizake.Float.sbit F else 0) + Kikizake.Float.round F false a b := by
+  let d : Int := (a.log2 : Int) - (b.log2 : Int)
+  let l := if a * (Kikizake.Float.pow2 d).2 < b * (Kikizake.Float.pow2 d).1 then d-1 else d
+  let q : Int := max (l-F.m) (Kikizake.Float.emin F)
+  let inputs := if q ≥ 0 then (a,b * 2 ^ q.toNat) else (a * 2 ^ (-q).toNat,b)
+  let raw := gridRoundEven inputs.1 inputs.2
+  let rounded := if raw = 2 ^ (F.m + 1) then (2 ^ F.m, q + 1) else (raw,q)
+  let sb := if sign then Kikizake.Float.sbit F else 0
+  unfold Kikizake.Float.round
+  simp only [Bool.false_eq_true, ite_false, Nat.zero_add]
+  change (if a = 0 then sb else
+      if rounded.2 + F.m > (Kikizake.Float.bias F : Int) then sb + Kikizake.Float.inf F
+      else if rounded.1 < 2 ^ F.m then sb + rounded.1
+      else sb + (rounded.2 + Kikizake.Float.bias F + F.m).toNat * 2 ^ F.m + (rounded.1 - 2 ^ F.m)) =
+    sb + (if a = 0 then 0 else
+      if rounded.2 + F.m > (Kikizake.Float.bias F : Int) then Kikizake.Float.inf F
+      else if rounded.1 < 2 ^ F.m then rounded.1
+      else (rounded.2 + Kikizake.Float.bias F + F.m).toNat * 2 ^ F.m + (rounded.1 - 2 ^ F.m))
+  split
+  · simp
+  · split
+    · rfl
+    · split
+      · rfl
+      · exact Nat.add_assoc _ _ _
+
+
+private def attachFloatSign (F : Kikizake.Float.Fmt) (sign : Bool) (x : Nat) : Nat :=
+  (if sign then Kikizake.Float.sbit F else 0) + x
+
+private theorem attach_float_sign_fields (F : Kikizake.Float.Fmt) (x : Nat) (s : Bool)
+    (fit : x < Kikizake.Float.sbit F) :
+    let y := attachFloatSign F s x
+    Kikizake.Float.sign F y = s ∧ Kikizake.Float.expField F y = Kikizake.Float.expField F x ∧
+      Kikizake.Float.frac F y = Kikizake.Float.frac F x := by
+  let high := Kikizake.Float.sbit F
+  have highPos : 0 < high := Nat.pow_pos (by decide)
+  have divHigh : x / high = 0 := Nat.div_eq_of_lt fit
+  have top : (high + x) / high = 1 := by
+    calc
+      (high + x) / high = (high * 1 + x) / high := by rw [Nat.mul_one]
+      _ = 1 := by rw [Nat.mul_add_div highPos, divHigh, Nat.add_zero]
+  cases s
+  · simp [attachFloatSign, Kikizake.Float.sign, Nat.shiftRight_eq_div_pow, divHigh, ← show high = 2 ^ (F.w+F.m) by rfl]
+  · have splitHigh : high = 2 ^ F.m * 2 ^ F.w := by
+      unfold high Kikizake.Float.sbit
+      rw [Nat.add_comm, Nat.pow_add]
+    have positive : 0 < 2 ^ F.m := Nat.pow_pos (by decide)
+    have exponent : (high + x) / 2 ^ F.m % 2 ^ F.w = x / 2 ^ F.m % 2 ^ F.w := by
+      rw [splitHigh, Nat.mul_add_div positive, Nat.add_comm, Nat.add_mod_right]
+    have fraction : (high + x) % 2 ^ F.m = x % 2 ^ F.m := by
+      rw [splitHigh, Nat.mul_comm (2 ^ F.m), Nat.mul_add_mod_self_right]
+    simp only [attachFloatSign, ite_true, Kikizake.Float.sign,
+      Kikizake.Float.expField, Kikizake.Float.frac, Nat.shiftRight_eq_div_pow]
+    change ((high + x) / high % 2 == 1) = true ∧
+      (high + x) / 2 ^ F.m % 2 ^ F.w = x / 2 ^ F.m % 2 ^ F.w ∧
+      (high + x) % 2 ^ F.m = x % 2 ^ F.m
+    rw [top, exponent, fraction]
+    simp
+
+private theorem finite_multiply_with_signs (F : Kikizake.Float.Fmt) (x y : Nat) (sx sy : Bool)
+    (xFits : x < Kikizake.Float.sbit F) (yFits : y < Kikizake.Float.sbit F)
+    (xNaN : Kikizake.Float.isNaN F x = false) (yNaN : Kikizake.Float.isNaN F y = false)
+    (xInf : Kikizake.Float.isInf F x = false) (yInf : Kikizake.Float.isInf F y = false) :
+    Kikizake.Float.mul F (attachFloatSign F sx x) (attachFloatSign F sy y) =
+      attachFloatSign F (sx != sy) (Kikizake.Float.mul F x y) := by
+  obtain ⟨xSign,xField,xFrac⟩ := attach_float_sign_fields F x sx xFits
+  obtain ⟨ySign,yField,yFrac⟩ := attach_float_sign_fields F y sy yFits
+  obtain ⟨xPositive,_,_⟩ := attach_float_sign_fields F x false xFits
+  obtain ⟨yPositive,_,_⟩ := attach_float_sign_fields F y false yFits
+  have posX : Kikizake.Float.sign F x = false := by simpa [attachFloatSign] using xPositive
+  have posY : Kikizake.Float.sign F y = false := by simpa [attachFloatSign] using yPositive
+  have sxNaN : Kikizake.Float.isNaN F (attachFloatSign F sx x) = false := by
+    simpa only [Kikizake.Float.isNaN, xField, xFrac] using xNaN
+  have syNaN : Kikizake.Float.isNaN F (attachFloatSign F sy y) = false := by
+    simpa only [Kikizake.Float.isNaN, yField, yFrac] using yNaN
+  have sxInf : Kikizake.Float.isInf F (attachFloatSign F sx x) = false := by
+    simpa only [Kikizake.Float.isInf, xField, xFrac] using xInf
+  have syInf : Kikizake.Float.isInf F (attachFloatSign F sy y) = false := by
+    simpa only [Kikizake.Float.isInf, yField, yFrac] using yInf
+  rw [finite_mul_uses_exact_product _ _ _ sxNaN syNaN sxInf syInf,
+    finite_mul_uses_exact_product _ _ _ xNaN yNaN xInf yInf, xSign, ySign, posX, posY]
+  simp only [Kikizake.Float.sig, Kikizake.Float.ex, xField, yField, xFrac, yFrac,
+    show (false != false) = false by decide, round_attach_sign _ (sx != sy)]
+  rfl
+
+
+private def narrowFiniteBinary64 (x : Nat) : Nat :=
+  let F : Kikizake.Float.Fmt := ⟨52,11⟩
+  let s := Kikizake.Float.pow2 (Kikizake.Float.ex F x)
+  Kikizake.Float.round ⟨23,8⟩ (Kikizake.Float.sign F x) (Kikizake.Float.sig F x * s.1) s.2
+
+private theorem narrowing_attaches_sign (x : Nat) (s : Bool)
+    (fit : x < Kikizake.Float.sbit ⟨52,11⟩) :
+    narrowFiniteBinary64 (attachFloatSign ⟨52,11⟩ s x) =
+      attachFloatSign ⟨23,8⟩ s (narrowPositiveBinary64 x) := by
+  obtain ⟨sign,field,frac⟩ := attach_float_sign_fields _ _ _ fit
+  unfold narrowFiniteBinary64 narrowPositiveBinary64
+  dsimp only
+  rw [sign]
+  simp only [Kikizake.Float.ex, Kikizake.Float.sig, field, frac, round_attach_sign _ s]
+  rfl
+
+private def signedWidenedRampProduct (m n em en : Nat) (sm sn : Bool) : Nat :=
+  Kikizake.Float.mul ⟨52,11⟩
+    (attachFloatSign ⟨52,11⟩ sm (widenNormalToBinary64 m em))
+    (attachFloatSign ⟨52,11⟩ sn (widenNormalToBinary64 n en))
+
+/-- For either sign of each normal binary32 operand, one binary32 rounding
+of the exact widened product agrees with computing the product in binary32. -/
+theorem signed_ramp_product_rounds_once (m n em en : Nat) (sm sn : Bool)
+    (mNormal : 8388608 ≤ m ∧ m < 16777216)
+    (nNormal : 8388608 ≤ n ∧ n < 16777216)
+    (mRange : 1 ≤ em ∧ em ≤ 254)
+    (nRange : 1 ≤ en ∧ en ≤ 254)
+    (exponentBound : em + en ≤ 300) :
+    narrowFiniteBinary64 (signedWidenedRampProduct m n em en sm sn) =
+      Kikizake.Float.mul ⟨23,8⟩
+        (attachFloatSign ⟨23,8⟩ sm (normalBinary32 m em))
+        (attachFloatSign ⟨23,8⟩ sn (normalBinary32 n en)) := by
+  obtain ⟨_,mNaN,mInf,_,_⟩ := widened_normal_significand_and_exponent _ _ mNormal mRange
+  obtain ⟨_,nNaN,nInf,_,_⟩ := widened_normal_significand_and_exponent _ _ nNormal nRange
+  have mFit : widenNormalToBinary64 m em < Kikizake.Float.sbit ⟨52,11⟩ := by
+    change (em + 896) * 4503599627370496 + (m - 8388608) * 536870912 < 9223372036854775808
+    omega
+  have nFit : widenNormalToBinary64 n en < Kikizake.Float.sbit ⟨52,11⟩ := by
+    change (en + 896) * 4503599627370496 + (n - 8388608) * 536870912 < 9223372036854775808
+    omega
+  have mBitsFit : normalBinary32 m em < Kikizake.Float.sbit ⟨23,8⟩ := by
+    change em * 8388608 + (m - 8388608) < 2147483648
+    omega
+  have nBitsFit : normalBinary32 n en < Kikizake.Float.sbit ⟨23,8⟩ := by
+    change en * 8388608 + (n - 8388608) < 2147483648
+    omega
+  let p := m * n
+  have pFit : p < 2 ^ 53 := by
+    calc
+      p ≤ 16777216 * 16777216 := Nat.mul_le_mul (by omega) (by omega)
+      _ < 2 ^ 53 := by decide
+  obtain ⟨pLog, _, pNorm⟩ := normalized_dyadic_significand p (Nat.mul_pos (by omega) (by omega)) pFit
+  let e := ((p.log2 : Int) - (300 - (em + en) : Nat) + 1023).toNat
+  have eFit : e ≤ 1075 := by dsimp [e]; omega
+  have productFit : widenedRampProduct m n em en < Kikizake.Float.sbit ⟨52,11⟩ := by
+    have exactWord :
+        widenedRampProduct m n em en = e * 4503599627370496 + (p * 2 ^ (52 - p.log2) - 4503599627370496) :=
+      widened_ramp_product_is_exact _ _ _ _ mNormal nNormal mRange nRange exponentBound
+    rw [exactWord]
+    change e * 4503599627370496 + (p * 2 ^ (52 - p.log2) - 4503599627370496) < 9223372036854775808
+    change p * 2 ^ (52 - p.log2) < 9007199254740992 at pNorm
+    omega
+  obtain ⟨_,m32NaN,m32Inf,_,_⟩ := binary32_positive_normal_parts _ _ mNormal mRange
+  obtain ⟨_,n32NaN,n32Inf,_,_⟩ := binary32_positive_normal_parts _ _ nNormal nRange
+  unfold signedWidenedRampProduct
+  rw [finite_multiply_with_signs _ _ _ _ _ mFit nFit mNaN nNaN mInf nInf,
+    finite_multiply_with_signs _ _ _ _ _ mBitsFit nBitsFit m32NaN n32NaN m32Inf n32Inf]
+  change narrowFiniteBinary64 (attachFloatSign ⟨52,11⟩ (sm != sn) (widenedRampProduct m n em en)) = _
+  rw [narrowing_attaches_sign _ _ productFit,
+    ramp_product_rounds_once _ _ _ _ mNormal nNormal mRange nRange exponentBound]
+
 def mirrors : List Mirror := [
   ⟨"d3d7.ramp_normalized_x87_division", fun
     | [a, b] => do
@@ -906,14 +1068,15 @@ def mirrors : List Mirror := [
     | _ => none⟩,
   ⟨"d3d7.ramp_widened_product", fun
     | [a, b, ax, bx] => do
-      let m ← nat a
-      let n ← nat b
+      let m := a.natAbs
+      let n := b.natAbs
       let em ← nat ax
       let en ← nat bx
       if 8388608 ≤ m ∧ m < 16777216 ∧ 8388608 ≤ n ∧ n < 16777216 ∧
           1 ≤ em ∧ em ≤ 254 ∧ 1 ≤ en ∧ en ≤ 254 ∧ em + en ≤ 300 then
-        let product := widenedRampProduct m n em en
-        pure [Int.ofNat product, Int.ofNat (narrowPositiveBinary64 product)]
+        let product := signedWidenedRampProduct m n em en (decide (a < 0)) (decide (b < 0))
+        pure [Int.ofNat (product / 4294967296), Int.ofNat (product % 4294967296),
+          Int.ofNat (narrowFiniteBinary64 product)]
       else none
     | _ => none⟩
 ]
