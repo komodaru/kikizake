@@ -1629,6 +1629,7 @@ pub enum Place {
 pub enum Paint<'a> {
     Solid([u8; 4]),
     Bitmap { bmp: &'a Bitmap, place: Place, ext: (Extend, Extend), interp: Interp, opacity: f32 },
+    OpacityMask { bmp: &'a Bitmap, inverse: M, color: [i64; 4] },
     /// A gradient ramp and the brush opacity.
     Ramp(&'a Ramp, f32),
 }
@@ -2201,9 +2202,37 @@ impl Paint<'_> {
         match *self {
             Paint::Solid(c) => c,
             Paint::Bitmap { bmp, place, ext, interp, opacity } => texel_at(bmp, place, ext, interp, opacity, x, y),
+            Paint::OpacityMask { bmp, inverse, color } => {
+                premultiply_o(color, opacity_mask_sample(bmp, inverse, x, y))
+            }
             Paint::Ramp(r, opacity) => r.at(x, y, opacity),
         }
     }
+}
+
+fn opacity_mask_sample(bmp: &Bitmap, inverse: M, x: usize, y: usize) -> f32 {
+    let [a, b, c, d, tx, ty] = inverse.map(f64::from);
+    let (x, y) = (x as f64, y as f64);
+    let u = (a * x + c * y + tx - 0.5) as f32;
+    let v = (b * x + d * y + ty - 0.5) as f32;
+    // The sampler uses eight fractional bits per axis. The tested non-power-of-two
+    // extents round to the nearest step, while power-of-two extents truncate it.
+    let position = |coord: f32, extent: usize| {
+        let texel = coord.floor();
+        let weight = (coord - texel) * 256.0;
+        let weight = if extent.is_power_of_two() { weight.floor() } else { weight.round_ties_even() };
+        (texel as i64, weight as u32)
+    };
+    let (i, fx) = position(u, bmp.w);
+    let (j, fy) = position(v, bmp.h);
+    let alpha = |x, y| {
+        let x = Extend::Clamp.index(x, bmp.w);
+        let y = Extend::Clamp.index(y, bmp.h);
+        u32::from(bmp.px[y * bmp.w + x][3])
+    };
+    let col = |x| alpha(x, j) * (256 - fy) + alpha(x, j.saturating_add(1)) * fy;
+    // Keep the filtered alpha fractional until it multiplies the brush alpha.
+    (col(i) * (256 - fx) + col(i.saturating_add(1)) * fx) as f32 / (65536.0 * 255.0)
 }
 
 fn texel_at(bmp: &Bitmap, place: Place, ext: (Extend, Extend), interp: Interp, opacity: f32, x: usize, y: usize) -> [u8; 4] {
@@ -2358,6 +2387,7 @@ pub struct Clip {
 pub struct Fault {
     pub hr: u32,
     pub drawn: Drawn,
+    pub tags: (u64, u64),
 }
 
 /// what an error state does to what the frame drew before it
@@ -2499,7 +2529,7 @@ impl Target {
     /// MEASURED (D2D.RT.FAULT): the error state; the first error stays
     fn fail(&mut self, hr: u32, drawn: Drawn) {
         hit(clause::D2D_RT_FAULT);
-        self.fault.get_or_insert(Fault { hr, drawn });
+        self.fault.get_or_insert(Fault { hr, drawn, tags: self.st.tags });
     }
 
     pub fn new(w: usize, h: usize) -> Self {
@@ -3029,7 +3059,7 @@ impl D2d {
                 hit(clause::D2D_COUNT);
                 out.push(format!("count 00000000 {figures} 00000000 {segments}"));
             }
-            "d2target" | "d2aa" | "d2xform" | "d2clear" | "d2fill" | "d2fillg" | "d2fillo" | "d2brush" | "d2read" | "d2bmp" | "d2drawbmp" | "d2bbrush" | "d2line" | "d2drawrect" => self.draw(op, out)?,
+            "d2target" | "d2aa" | "d2xform" | "d2clear" | "d2fill" | "d2fillg" | "d2fillo" | "d2brush" | "d2read" | "d2bmp" | "d2drawbmp" | "d2bbrush" | "d2opacitymask" | "d2line" | "d2drawrect" => self.draw(op, out)?,
             "d2info" | "d2dpi" | "d2tags" | "d2flush" | "d2state" | "d2clip" | "d2unclip" | "d2layer" | "d2poplayer" => self.state(op, out)?,
             // (gradients, geometry strokes: D2D.GRAD, D2D.GRAD.RADIAL, D2D.STROKE.POLY)
             "d2drawg" | "d2drawgstyle" => self.draw(op, out)?,
@@ -3077,12 +3107,17 @@ impl D2d {
             }
             "d2flush" => {
                 want(1)?;
-                if self.t.is_none() {
+                let Some(tg) = &mut self.t else {
                     out.push("nort".into());
                     return Ok(());
-                }
+                };
                 hit(clause::D2D_RT_FLUSH);
-                out.push("flush 00000000 0 0".into());
+                if let Some(Fault { hr: D2DERR_WRONG_STATE, tags: (a, b), .. }) = tg.fault {
+                    tg.fault = None;
+                    out.push(format!("flush {D2DERR_WRONG_STATE:08x} {a} {b}"));
+                } else {
+                    out.push("flush 00000000 0 0".into());
+                }
             }
             "d2state" => {
                 let save = match t.get(1).map(String::as_str) {
@@ -3998,6 +4033,78 @@ impl D2d {
                 let px = bytes.chunks_exact(4).map(|c| [c[0], c[1], c[2], c[3]]).collect();
                 tg.bitmaps[i as usize] = Some(Bitmap { w: w as usize, h: h as usize, px });
                 out.push("bmp 00000000".into());
+                return Ok(());
+            }
+            "d2opacitymask" => {
+                let slot = n(op, 1)?;
+                if !(0..4).contains(&slot)
+                    || !matches!(t.get(2).map(String::as_str), Some("graphics" | "natural" | "gdi"))
+                {
+                    return Err(Fail::Bad);
+                }
+                let color = color(3)?;
+                let mut at = 7;
+                let mut rect = || -> Res<Option<[f32; 4]>> {
+                    if t.get(at).is_some_and(|word| word == "null") {
+                        at += 1;
+                        return Ok(None);
+                    }
+                    let r = [f(op, at)?, f(op, at + 1)?, f(op, at + 2)?, f(op, at + 3)?];
+                    at += 4;
+                    Ok(Some(r))
+                };
+                let (destination, source) = (rect()?, rect()?);
+                if at != len {
+                    return Err(Fail::Bad);
+                }
+                let Some(tg) = &mut self.t else {
+                    out.push("nort".into());
+                    return Ok(());
+                };
+                if tg.fault.is_some() {
+                    return Ok(());
+                }
+                let Some(bmp) = tg.bitmaps[slot as usize].clone() else { return Ok(()) };
+                if tg.st.aa != Antialias::Aliased {
+                    tg.fail(D2DERR_WRONG_STATE, Drawn::Kept);
+                    return Ok(());
+                }
+                hit(clause::D2D_OPACITY);
+                let full = [0.0, 0.0, bmp.w as f32, bmp.h as f32];
+                let order = |[l, t, r, b]: [f32; 4]| [lo(l, r), lo(t, b), hi(l, r), hi(t, b)];
+                let src = if let Some([l, t, r, b]) = source {
+                    let Some([l, r]) = bitmap_source_axis(l, r, full[2]) else { return Ok(()) };
+                    let Some([t, b]) = bitmap_source_axis(t, b, full[3]) else { return Ok(()) };
+                    [l, t, r, b]
+                } else {
+                    full
+                };
+                let dst = destination.map_or([0.0, 0.0, src[2] - src[0], src[3] - src[1]], order);
+                let world = tg.device_matrix();
+                if dst.into_iter().chain(world).any(|v| !v.is_finite())
+                    || dst[2] <= dst[0] || dst[3] <= dst[1]
+                {
+                    return Ok(());
+                }
+                let sx = (dst[2] - dst[0]) / (src[2] - src[0]);
+                let sy = (dst[3] - dst[1]) / (src[3] - src[1]);
+                let map = [sx, 0.0, 0.0, sy, dst[0] - src[0] * sx, dst[1] - src[1] * sy];
+                // Evaluate the inverse at device pixel centers.
+                let mut to_device = mul(&map, &world);
+                to_device[4] -= 0.5;
+                to_device[5] -= 0.5;
+                let Some(inverse) = inverse_matrix(&to_device) else { return Ok(()) };
+                let [a, b, c, d, x, y] = inverse;
+                let axis_aligned = (b == 0.0 && c == 0.0 && a.abs() == 1.0 && d.abs() == 1.0)
+                    || (a == 0.0 && d == 0.0 && b.abs() == 1.0 && c.abs() == 1.0);
+                let texel_centers = axis_aligned && (x - 0.5).fract() == 0.0 && (y - 0.5).fract() == 0.0;
+                let constant_alpha = bmp.px.iter().all(|pixel| pixel[3] == bmp.px[0][3]);
+                if !texel_centers && !constant_alpha {
+                    super::approx(open::D2D_RT)?;
+                }
+                let before = tg.px.clone();
+                fill_with(tg, &Geom::Rect(dst), &Paint::OpacityMask { bmp: &bmp, inverse, color }, Blend::Warp)?;
+                tg.keep_clipped(&before);
                 return Ok(());
             }
             "d2drawbmp" | "d2bbrush" => {
@@ -5352,7 +5459,7 @@ fn fill_with(tg: &mut Target, g: &Geom, paint: &Paint, blend: Blend) -> Res<()> 
         let warp_coverage = match paint {
             Paint::Solid(_) => !rectangle,
             Paint::Ramp(ramp, _) => !rectangle || ramp.radial,
-            Paint::Bitmap { .. } => false,
+            Paint::Bitmap { .. } | Paint::OpacityMask { .. } => false,
         };
         if warp_coverage { Blend::ShaderWithWarpCoverage } else { blend }
     } else {
