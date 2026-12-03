@@ -41836,7 +41836,7 @@ d2xform 1 0 0 1 0 0
 d2fill 0 0 8 8 255 192 33 255
 d2read
 end
-case layer-swapped-cubic-finite-right-raster-open
+case layer-swapped-cubic-finite-right-raster-composite
 d2target 8 8
 d2clear 19 55 87 201
 d2path 0 alt m -0.25 1 c -0.25 -1 0.25 3 0.25 2 6 2.5 0.25 3 z
@@ -41845,6 +41845,93 @@ d2inv 0 0x7f000000 -2 0 2 0
 d2bounds 1
 d2bounds 1 0 -0.375 0.625 0 -0.75 4
 d2xform 0 -0.375 0.625 0 -0.75 4
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-swapped-cubic-finite-right-raster-shallow-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -2.6469779601696886e-23 -2.5859375 c -2.6469779601696886e-23 -1.765625 2.6469779601696886e-23 -1.84375 2.6469779601696886e-23 4.8046875 6 2.5 2.6469779601696886e-23 -1.0234375 o
+d2xf 1 0 0 0x7f000000 3 0 2 0
+d2inv 0 0x7f000000 3 0 2 0
+d2bounds 1
+d2bounds 1 0 -.625 .625 0 -.75 2.8125
+d2xform 0 -.625 .625 0 -.75 2.8125
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-swapped-cubic-finite-right-raster-shallow-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -2.6469779601696886e-23 -2.5859375 c -2.6469779601696886e-23 -1.765625 2.6469779601696886e-23 -1.84375 2.6469779601696886e-23 4.8046875 6 2.5 2.6469779601696886e-23 -1.0234375 o
+d2xf 1 0 0 0x7f000000 3 0 2 0
+d2inv 0 0x7f000000 3 0 2 0
+d2bounds 1
+d2bounds 1 0 -.625 .625 0 -.75 2.8125
+d2xform 0 -.625 .625 0 -.75 2.8125
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-swapped-cubic-finite-right-raster-shifted-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -3.552713678800501e-15 -2.4609375 c -3.552713678800501e-15 -2.6484375 3.552713678800501e-15 5.3515625 3.552713678800501e-15 .4921875 6 2.5 3.552713678800501e-15 .6328125 z
+d2xf 1 0 0 0x7f000000 3 0 -2.5 0
+d2inv 0 0x7f000000 3 0 -2.5 0
+d2bounds 1
+d2bounds 1 0 -.625 .625 0 -.75 .5
+d2xform 0 -.625 .625 0 -.75 .5
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-swapped-cubic-finite-right-raster-shifted-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -3.552713678800501e-15 -2.4609375 c -3.552713678800501e-15 -2.6484375 3.552713678800501e-15 5.3515625 3.552713678800501e-15 .4921875 6 2.5 3.552713678800501e-15 .6328125 z
+d2xf 1 0 0 0x7f000000 3 0 -2.5 0
+d2inv 0 0x7f000000 3 0 -2.5 0
+d2bounds 1
+d2bounds 1 0 -.625 .625 0 -.75 .5
+d2xform 0 -.625 .625 0 -.75 .5
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-swapped-cubic-finite-right-raster-reflected-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 wind m -.03125 1.46875 c -.03125 1.375 .03125 -3.578125 .03125 2.40625 6 2.5 .03125 1.046875 z
+d2xf 1 0 0 0x7f000000 3 0 2 0
+d2inv 0 0x7f000000 3 0 2 0
+d2bounds 1
+d2bounds 1 0 .625 .625 0 -.75 -.4375
+d2xform 0 .625 .625 0 -.75 -.4375
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-swapped-cubic-finite-right-raster-reflected-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 wind m -.03125 1.46875 c -.03125 1.375 .03125 -3.578125 .03125 2.40625 6 2.5 .03125 1.046875 z
+d2xf 1 0 0 0x7f000000 3 0 2 0
+d2inv 0 0x7f000000 3 0 2 0
+d2bounds 1
+d2bounds 1 0 .625 .625 0 -.75 -.4375
+d2xform 0 .625 .625 0 -.75 -.4375
 d2layer 0xff800000 1 0x7f800000 7 0.625 1
 d2xform 1 0 0 1 0 0
 d2fill 0 0 8 8 255 192 33 255
