@@ -81,21 +81,24 @@ pub const MIRRORS: &[Mirror] = &[
     Mirror {
         name: "d3d7.ramp_sse_division",
         lean: "spec/lean/Kikizake/D3d7/RampSlope.lean",
-        domain: Domain::Sampled("positive normal binary32 operands with a quotient exponent field of 1 through 253 before rounding, endpoint combinations and 200,000 fixed random inputs before filtering"),
+        domain: Domain::Sampled("signed normal binary32 numerators and positive normal denominators with a quotient exponent field of 1 through 253 before rounding, endpoint combinations and 200,000 fixed random inputs before filtering"),
         inputs: |each| {
             sampled(&[SIGNIFICANDS, SIGNIFICANDS, NORMAL_EXPONENTS, NORMAL_EXPONENTS],
                 200_000, 0xd3d7_6332, &mut |args| {
                     if let [n, d, ne, de] = args && quotient_exponent(*n, *d, *ne, *de).is_some_and(|e| (1..=253).contains(&e)) {
                         each(args);
+                        each(&[-n, *d, *ne, *de]);
                     }
                 });
         },
         model: |args| {
             let [n, d, ne, de] = args else { return None };
-            if !(1..=253).contains(&quotient_exponent(*n, *d, *ne, *de)?) {
+            let magnitude = n.checked_abs()?;
+            if !(1..=253).contains(&quotient_exponent(magnitude, *d, *ne, *de)?) {
                 return None;
             }
-            one((normal(*n, *ne)? / normal(*d, *de)?).to_bits())
+            let numerator = normal(magnitude, *ne)?.copysign(if *n < 0 { -1.0 } else { 1.0 });
+            one((numerator / normal(*d, *de)?).to_bits())
         },
     },
 ];
