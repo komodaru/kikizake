@@ -1823,6 +1823,29 @@ mod span_address_proofs {
         }
     }
 
+    // This includes signed columns several rows away from their logical row.
+    #[kani::proof]
+    fn aligned_pitch_classifies_every_span_destination() {
+        let fmt = match kani::any::<u8>() & 3 {
+            0 => Fmt::R565,
+            1 => Fmt::R555,
+            2 => Fmt::R24,
+            _ => Fmt::X32,
+        };
+        crate::model::set_arch(if kani::any() { 32 } else { 64 });
+        let w = 1 + i64::from(kani::any::<u8>());
+        let h = 1 + i64::from(kani::any::<u8>());
+        let x = i64::from(kani::any::<i16>());
+        let y = i64::from(kani::any::<u8>());
+        let b = i64::try_from(fmt.bytes()).unwrap();
+        let pitch = crate::model::ddraw::pitch(w, u32::try_from(b * 8).unwrap());
+        kani::assume(y < h && pitch % b == 0 && x * b + y * pitch >= 0);
+        let result = walked(x, y, w, h, fmt).unwrap();
+        if let Walked::In { offset, .. } = result {
+            assert_eq!(offset, 0);
+        }
+    }
+
     // Cover every target column and its immediate neighbors, including the
     // explicit out-of-surface result on the first row.
     #[kani::proof]
