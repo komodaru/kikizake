@@ -4510,10 +4510,25 @@ fn bounded_exchanged_cubic_mask(
                     || (lower.is_finite() && upper.is_finite()
                         && (join.0 <= guard || xs.into_iter().any(|x| x <= guard)))
             });
-            if usable_first_cubic && backing_at_guard {
+            let first_edge_finite_y_cuts = if let [Seg::L(a), Seg::L(b), Seg::L(c)] = tail
+                && a.0.abs() <= guard && b.0 >= -guard && c.0 > guard
+                && a.1 < -guard && b.1 > guard && c.1 > guard
+            {
+                let lower = x_at_y_cut(*a, *b, -guard);
+                let upper = x_at_y_cut(*a, *b, guard);
+                (lower.is_finite() && upper.is_finite()).then_some([b.0, lower, upper])
+            } else {
+                None
+            };
+            let first_edge_enters_guard = first_edge_finite_y_cuts.is_some_and(|[_, lower, upper]| {
+                join.0 <= guard || lower <= guard || upper <= guard
+            });
+            if usable_first_cubic && (backing_at_guard || first_edge_enters_guard) {
+                hit(clause::D2D_RT);
                 return LayerComposition::CopyBacking;
             }
-            let beyond_right_at_both_y_cuts = right_y_cuts.is_some_and(|xs| xs.into_iter().all(|x| x > guard));
+            let beyond_right_at_both_y_cuts = right_y_cuts.or(first_edge_finite_y_cuts)
+                .is_some_and(|xs| xs.into_iter().all(|x| x > guard));
             if (overflows_to_right || beyond_right_at_both_y_cuts) && join.0 > guard && usable_first_cubic {
                 figure.segs.truncate(2);
             } else if !compact_tail && !omit_wide_tail && finite_tail && tail.windows(2).any(indeterminate_y_cut) {
