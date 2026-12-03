@@ -4417,6 +4417,9 @@ fn bounded_exchanged_cubic_mask(
     let ordered = |p: f32, a: f32, b: f32, q: f32| {
         (p <= a && a <= b && b <= q) || (p >= a && a >= b && b >= q)
     };
+    let same = |p: f32, a, b, q| {
+        [a, b, q].iter().all(|v| p.partial_cmp(v) == Some(std::cmp::Ordering::Equal))
+    };
     let axis_straight = figures.iter().all(|figure| {
         let mut start = figure.start;
         figure.segs.iter().all(|seg| match *seg {
@@ -4427,8 +4430,8 @@ fn bounded_exchanged_cubic_mask(
             Seg::C(a, b, end) => {
                 let (x, y) = start;
                 start = end;
-                (y == a.1 && y == b.1 && y == end.1 && ordered(x, a.0, b.0, end.0))
-                    || (x == a.0 && x == b.0 && x == end.0 && ordered(y, a.1, b.1, end.1))
+                (same(y, a.1, b.1, end.1) && ordered(x, a.0, b.0, end.0))
+                    || (same(x, a.0, b.0, end.0) && ordered(y, a.1, b.1, end.1))
             }
         })
     });
