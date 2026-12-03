@@ -546,7 +546,7 @@ fn models_match_windows() {
                         || c.name.starts_with("opacity-mask-filtered-a8-row-width-")
                         || c.name.starts_with("opacity-mask-filtered-fraction-")
                 });
-                assert_eq!(fitted_masks.clone().count(), 12, "d2dlimits-{arch}: opacity sampling recordings");
+                assert_eq!(fitted_masks.clone().count(), 14, "d2dlimits-{arch}: opacity sampling recordings");
                 for probe in fitted_masks {
                     let reference = expected.cases.iter().find(|(name, _)| *name == probe.name).unwrap();
                     let actual = context.evaluate(|| model::run_case(probe)).unwrap();

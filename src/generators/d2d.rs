@@ -8777,6 +8777,8 @@ end");
         ("linear-a8", "2 1 a8 1de8", "gdi 79 141 10 103 -0.36328125 0 1.63671875 1"),
         ("bilinear-bgra", "2 2 0000008f00000031000000c400000049", "graphics 96 73 95 45 -0.96875 -0.53125 1.03125 1.46875"),
         ("bilinear-a8", "2 2 a8 c951ae09", "gdi 1 142 49 110 -0.15625 -0.5234375 1.84375 1.4765625"),
+        ("bilinear-alpha-half", "2 2 a8 c6ceaf26", "gdi 47 230 85 240 -0.171875 -0.40234375 1.828125 1.59765625"),
+        ("bilinear-green-half", "2 2 a8 bbe2d87f", "graphics 114 130 72 245 -0.44140625 -0.55859375 1.55859375 1.44140625"),
     ] {
         writeln!(s, "case opacity-mask-filtered-fraction-{name}
 d2target 1 1

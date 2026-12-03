@@ -47995,3 +47995,17 @@ d2bmp 0 2 2 a8 c951ae09
 d2opacitymask 0 gdi 1 142 49 110 -0.15625 -0.5234375 1.84375 1.4765625 null
 d2read
 end
+case opacity-mask-filtered-fraction-bilinear-alpha-half
+d2target 1 1
+d2aa aliased
+d2bmp 0 2 2 a8 c6ceaf26
+d2opacitymask 0 gdi 47 230 85 240 -0.171875 -0.40234375 1.828125 1.59765625 null
+d2read
+end
+case opacity-mask-filtered-fraction-bilinear-green-half
+d2target 1 1
+d2aa aliased
+d2bmp 0 2 2 a8 bbe2d87f
+d2opacitymask 0 graphics 114 130 72 245 -0.44140625 -0.55859375 1.55859375 1.44140625 null
+d2read
+end
