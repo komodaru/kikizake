@@ -207,6 +207,83 @@ fn check_bitmap_default_destination(arch: u32, recorded: &case::Output, modeled:
     }
 }
 
+// Decode the eight-bit weight using complementary black and opaque stripes.
+fn stripe_alpha(position: i32, size: i32, parity: i32) -> u8 {
+    let texel = position.div_euclid(256);
+    let weight = position.rem_euclid(256);
+    let value = |i: i32| (i.clamp(0, size - 1) + parity) % 2;
+    let alpha = (value(texel) * (256 - weight) + value(texel + 1) * weight) * 255 / 2;
+    (f64::from(alpha) / 128.0).round_ties_even() as u8
+}
+
+fn stripe_pixels(lines: &[String]) -> Vec<u8> {
+    let frame = lines.iter().position(|line| line == "px 0 12 6 32").expect("missing stripe frame");
+    assert_eq!(lines.len() - frame - 1, 6);
+    lines[frame + 1..].iter().flat_map(|row| {
+        assert_eq!(row.len(), 12 * 8);
+        (0..12).map(move |x| {
+            let start = 8 * x;
+            let alpha = &row[start + 6..start + 8];
+            for channel in 0..3 {
+                assert_eq!(&row[start + 2 * channel..start + 2 * channel + 2], alpha);
+            }
+            u8::from_str_radix(alpha, 16).unwrap()
+        })
+    }).collect()
+}
+
+fn check_opacity_mask_dpi_crop(cases: &[case::Case], recorded: &case::Output, context: &model::ModelContext) {
+    for (w, h) in [(2_i32, 5_i32), (2, 8), (3, 5), (8, 11)] {
+        for dpi in [96, 144] {
+            for axis in ["x", "y"] {
+                let sample = |parity| {
+                    let name = format!("opacity-mask-filtered-dpi-crop-{w}x{h}-{dpi}-{axis}-{parity}");
+                    let reference = recorded.cases.iter().find(|(n, _)| n == &name).expect("missing stripe recording");
+                    let probe = cases.iter().find(|case| case.name == name).expect("missing stripe case");
+                    let fitted = context.evaluate(|| model::run_case(probe)).unwrap();
+                    [stripe_pixels(&reference.1), stripe_pixels(&fitted)]
+                };
+                let [native_0, fitted_0] = sample(0);
+                let [native_1, fitted_1] = sample(1);
+                for y in 0..6 {
+                    for x in 0..12 {
+                        let pixel = (y * 12 + x) as usize;
+                        let native = [native_0[pixel], native_1[pixel]];
+                        let fitted = [fitted_0[pixel], fitted_1[pixel]];
+                        let center_y = (2 * y + 1) * 48;
+                        let diagnostic = format!("{w}x{h} at 192x{dpi} DPI, {axis} phase at ({x},{y}), x{}", context.arch);
+                        if !(dpi..4 * dpi).contains(&center_y) {
+                            assert_eq!([native, fitted], [[0; 2]; 2], "{diagnostic}");
+                            continue;
+                        }
+
+                        // Express the cropped source sample at the device pixel center exactly.
+                        // Source edges are in sixteenths, with half a texel subtracted here.
+                        let (numerator, denominator, size, round) = if axis == "x" {
+                            (-2 * 24 + (2 * x + 1) * ((16 * w).min(50) - 6), 16 * 24, w, w.count_ones() != 1)
+                        } else {
+                            (-6 * 3 * dpi + (center_y - dpi) * 31, 16 * 3 * dpi, h, w.count_ones() != 1 || h.count_ones() != 1)
+                        };
+                        let floor = (256 * numerator).div_euclid(denominator);
+                        let remainder = (256 * numerator).rem_euclid(denominator);
+                        let (first, last) = match (round, 2 * remainder) {
+                            (false, 0) => (floor - 1, floor),
+                            (true, midpoint) if midpoint == denominator => (floor, floor + 1),
+                            (true, midpoint) if midpoint > denominator => (floor + 1, floor + 1),
+                            _ => (floor, floor),
+                        };
+                        let allows = |observed| (first..=last).any(|phase| {
+                            observed == [stripe_alpha(phase, size, 0), stripe_alpha(phase, size, 1)]
+                        });
+                        assert!(allows(native), "Windows phase {native:?}, {diagnostic}");
+                        assert!(allows(fitted), "fitted phase {fitted:?}, {diagnostic}");
+                    }
+                }
+            }
+        }
+    }
+}
+
 fn check_target_dpi_drawing(arch: u32, recorded: &case::Output, modeled: &case::Output) {
     let check = |name: &str| {
         let reference = recorded.cases.iter().find(|(n, _)| n == name).expect("missing render target DPI recording");
@@ -549,6 +626,7 @@ fn models_match_windows() {
                 }
                 let mut context = model::ModelContext::recorded(arch, &g);
                 context.fitted = model::Fitted::Answered;
+                check_opacity_mask_dpi_crop(&cases, &expected, &context);
                 let fitted_masks = cases.iter().filter(|c| {
                     c.name.starts_with("opacity-mask-filtered-other-extent-")
                         || c.name.starts_with("opacity-mask-filtered-a8-row-width-")
