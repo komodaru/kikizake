@@ -1555,14 +1555,20 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
         (end < start && start < next) || (next < start && start < end)
     };
     // A closing straight edge can be authored explicitly or supplied by the
-    // scanner. Use the three preceding segments to match the two paths.
-    let straight_return = |figure: &Fig| match figure.segs.as_slice() {
-        [line @ Seg::L(_), cubic @ Seg::C(_, _, end), tail @ Seg::L(next), closing @ ..]
-            if figure.closed && returns_through_start(figure, *end, *next)
-                && (closing.is_empty() || matches!(closing, [Seg::L(last)]
-                    if workspace.snap(*last) == workspace.snap(figure.start))) =>
-            Some((figure.start, [*line, *cubic, *tail])),
-        _ => None,
+    // scanner. Match the path and the presence of a marker after the cubic.
+    let straight_return = |figure: &Fig| {
+        let [line @ Seg::L(_), cubic @ Seg::C(_, _, end), remaining @ ..] = figure.segs.as_slice()
+            else { return None };
+        let snapped_end = workspace.snap(*end);
+        let markers = remaining.iter()
+            .take_while(|seg| matches!(seg, Seg::L(p) if workspace.snap(*p) == snapped_end))
+            .count();
+        let [tail @ Seg::L(next), closing @ ..] = remaining.get(markers..)?
+            else { return None };
+        (figure.closed && returns_through_start(figure, *end, *next)
+            && (closing.is_empty() || matches!(closing, [Seg::L(last)]
+                if workspace.snap(*last) == workspace.snap(figure.start))))
+            .then_some((figure.start, [*line, *cubic, *tail], markers != 0))
     };
     let straight_return_pair = collinear_pair && cubics_per_operand == 1
         && matches!(inputs.as_slice(), [(false, left), (false, right)]

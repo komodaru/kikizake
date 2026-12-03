@@ -831,6 +831,7 @@ fn models_match_windows() {
                         || name.starts_with("combine-collinear-segmented-")
                         || name.starts_with("combine-collinear-cubic-sequence-")
                         || name.starts_with("combine-collinear-cubic-leading-")
+                        || name.starts_with("combine-collinear-straight-overlap-marker-")
                         || name.starts_with("combine-centered-terminal-")
                         || name.starts_with("centered-ellipse-scale-")
                         || name.starts_with("outline-centered-cut-")
