@@ -4540,10 +4540,10 @@ fn bounded_exchanged_cubic_mask(
             } else {
                 None
             };
-            let wide_tail_starts_inside = !compact_tail && matches!(tail, [Seg::L(a), Seg::L(b), Seg::L(c)]
+            let tail_starts_inside = matches!(tail, [Seg::L(a), Seg::L(b), Seg::L(c)]
                 if a.0.abs() <= guard && a.1.abs() <= guard && b.0 >= -guard && c.0 > guard);
             let copy_remaining_y_cuts = tail_cuts_past_right.is_some_and(|all_right| !all_right || join.0 <= guard);
-            if usable_first_cubic && (backing_at_guard || first_edge_enters_guard || copy_remaining_y_cuts || wide_tail_starts_inside) {
+            if usable_first_cubic && (backing_at_guard || first_edge_enters_guard || copy_remaining_y_cuts || tail_starts_inside) {
                 hit(clause::D2D_RT);
                 return LayerComposition::CopyBacking;
             }
