@@ -639,7 +639,16 @@ fn intersection_point(
             // crossing even when the outgoing pieces are cut further along.
             let split_band = !separate_contours && !left_first && !right_first && right_starts_earlier
                 && !tl.usable && !tr.usable && hl.usable && !hl.left && hr.usable && hr.left;
-            if right_exchange || left_boundary_anchor || merge || single_contour_merge || two_boundary_exchange || split_band {
+            // A recut left span can also merge into an earlier, longer right
+            // span when the next piece of the left span ends first.
+            let recut_band_merge = !separate_contours && !left_first && right_first && converging
+                && right_starts_earlier && right_ends_later && closes_bands
+                && sweep(Q::int(right_line.s), Q::int(left_line.s)).is_lt() && {
+                    let (a, b) = (&edges[hl.edge], &edges[hr.edge]);
+                    let (left_out, right_out) = if a.line == k { (a, b) } else { (b, a) };
+                    left_out.line == k && right_out.line == o && sweep(left_out.b, right_out.b).is_lt()
+                };
+            if right_exchange || left_boundary_anchor || merge || single_contour_merge || two_boundary_exchange || split_band || recut_band_merge {
                 std::mem::swap(&mut k, &mut o);
             }
         }
