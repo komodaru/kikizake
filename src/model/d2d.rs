@@ -4533,19 +4533,17 @@ fn bounded_exchanged_cubic_mask(
                     [-guard, guard].into_iter().filter_map(move |y| {
                         (from.1.min(to.1) < y && y < from.1.max(to.1)).then(|| x_at_y_cut(from, to, y))
                     })
-                }).peekable();
-                if cuts.peek().is_some() {
-                    cuts.try_fold(b.1.abs() > guard || b.0 > guard, |all_right, x| {
-                        x.is_finite().then_some(all_right && x > guard)
-                    })
-                } else {
-                    None
-                }
+                });
+                cuts.try_fold(b.1.abs() > guard || b.0 > guard, |all_right, x| {
+                    x.is_finite().then_some(all_right && x > guard)
+                })
             } else {
                 None
             };
+            let tail_starts_inside = matches!(tail, [Seg::L(a), Seg::L(b), Seg::L(c)]
+                if a.0.abs() <= guard && a.1.abs() <= guard && b.0 >= -guard && c.0 > guard);
             let copy_remaining_y_cuts = tail_cuts_past_right.is_some_and(|all_right| !all_right || join.0 <= guard);
-            if usable_first_cubic && (backing_at_guard || first_edge_enters_guard || copy_remaining_y_cuts) {
+            if usable_first_cubic && (backing_at_guard || first_edge_enters_guard || copy_remaining_y_cuts || tail_starts_inside) {
                 hit(clause::D2D_RT);
                 return LayerComposition::CopyBacking;
             }
