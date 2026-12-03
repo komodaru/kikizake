@@ -53341,7 +53341,7 @@ px 0 9 10 32
 0c4860600c4860600c4860600c4860600c4860600c4860600c4860600c4860600c486060
 452b0fc9452b0fc9452b0fc9452b0fc9452b0fc9452b0fc9452b0fc9452b0fc9452b0fc9
 452b0fc9452b0fc9452b0fc9452b0fc9452b0fc9452b0fc9452b0fc9452b0fc9452b0fc9
-case layer-swapped-cubic-finite-right-raster-mixed-forward-wide-first-open
+case layer-swapped-cubic-finite-right-raster-mixed-forward-wide-first-dpi
 target 00000000
 path 00000000 00000000
 xf 00000000
@@ -53356,6 +53356,25 @@ px 0 4 6 32
 2f88a5eb2f88a5eb2f88a5eb2f88a5eb
 2f88a5eb2f88a5eb2f88a5eb2f88a5eb
 2f88a5eb2f88a5eb2f88a5eb2f88a5eb
+case layer-swapped-cubic-finite-right-raster-mixed-forward-infinite-control-open
+target 00000000
+path 00000000 00000000
+xf 00000000
+inv 1 1 00000000 80000000 00000000 00000000 80000000 ffc00000
+bounds 00000000 c188bed8 ff800000 41425bea 7f800000
+bounds 00000000 ff800000 c0f2f2e4 7f800000 412aee8f
+end 00000000
+px 0 8 10 32
+21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff
+21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff
+21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff
+21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff
+21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff
+21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff
+21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff
+21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff
+21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff
+21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff
 case layer-frame-clip-pop-clip
 target 00000000
 end 88990016

@@ -4529,7 +4529,7 @@ fn wide_cubic_x_differences_fit(start: f32, a: f32, b: f32, end: f32) -> bool {
 /// Flatten in device-space f32 before the two guard cuts. Check the
 /// initial forward differences before the flattener can lose a cubic.
 fn clip_wide_exchanged_curves(figures: &[Fig], frame: Frame) -> Option<Vec<Vec<(i64, i64)>>> {
-    if !curve_points(figures).all(|(x, y)| x.abs() <= f32::MAX / 4.0 && y.abs() <= 64.0) {
+    if !curve_points(figures).all(|(x, y)| x.is_finite() && y.abs() <= 64.0) {
         return None;
     }
     for figure in figures {
@@ -5677,6 +5677,9 @@ fn has_wide_diagonal(figs: &[Fig]) -> bool {
 fn clip_flattened_figures_to_guard(figs: &[Fig], frame: Frame, x_axis: GuardAxis) -> Option<Vec<Vec<(i64, i64)>>> {
     flat_figs(figs, 0.25).iter().map(|f| {
         let points: Vec<_> = fig_points(f).collect();
+        if matches!(x_axis, GuardAxis::XWideLayer) && points.iter().any(|(x, y)| !x.is_finite() || !y.is_finite()) {
+            return None;
+        }
         guard_polygon(&points, frame, x_axis)
     }).collect()
 }
