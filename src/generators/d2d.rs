@@ -8438,6 +8438,30 @@ d2drawg 0 1 251 96 31 173
 d2read
 end");
     }
+    for (name, commands) in [
+        ("round-reversal-aa", "d2target 16 12\nd2aa per\nd2clear 21 61 93 201\nd2path 0 alt m 2.5 5.25 11 5.25 5 5.25 o\nd2xform 1 0 0 1 0 0\nd2drawgstyle 0 2.5 227 31 67 211 2 2 2 2 10 0 0\nd2read"),
+        ("round-reversal-aliased", "d2target 16 12\nd2aa aliased\nd2clear 21 61 93 201\nd2path 0 alt m 2.5 5.25 11 5.25 5 5.25 o\nd2xform 0 1 -1 0 14 0\nd2drawgstyle 0 2.5 227 31 67 211 2 2 2 2 10 0 0\nd2read"),
+        ("mixed-caps", "d2target 16 12\nd2aa per\nd2clear 21 61 93 201\nd2path 0 alt m 2.5 3.25 11 8.25 o\nd2xform 1 .25 -.25 1 1 -1\nd2drawgstyle 0 2.5 227 31 67 211 1 3 0 1 10 0 0\nd2read"),
+        ("miter-limit", "d2target 16 12\nd2aa per\nd2clear 21 61 93 201\nd2path 0 alt m 2.5 9.25 8.5 2.25 7.25 10.25 o\nd2xform 1 0 0 1 0 0\nd2drawgstyle 0 2.5 227 31 67 211 0 0 0 0 1.125 0 0\nd2read"),
+        ("miter-bevel", "d2target 16 12\nd2aa per\nd2clear 21 61 93 201\nd2path 0 alt m 2.5 9.25 8.5 2.25 7.25 10.25 o\nd2xform 1 0 0 1 0 0\nd2drawgstyle 0 2.5 227 31 67 211 0 0 0 3 1.125 0 0\nd2read"),
+        ("predefined-dash", "d2target 16 12\nd2aa per\nd2clear 21 61 93 201\nd2path 0 alt m 2.5 9.25 6.5 2.25 12 8.25 o\nd2xform 1 .25 -.25 1 1 -1\nd2drawgstyle 0 2.5 227 31 67 211 1 2 2 2 10 1 0.5\nd2read"),
+        ("dotted-curve", "d2target 16 12\nd2aa aliased\nd2clear 21 61 93 201\nd2path 0 alt m 2.5 3.25 c 10.5 1.5 1.5 10.5 11 8.25 o\nd2xform 1 0 0 1 0 0\nd2drawgstyle 0 2.5 227 31 67 211 0 0 2 2 10 2 0.25\nd2read"),
+        ("custom-dash", "d2target 16 12\nd2aa per\nd2clear 21 61 93 201\nd2rrect 0 2.5 3.25 11 8.25 2.25 1.25\nd2xform 1 .25 -.25 1 1 -1\nd2drawgstyle 0 2.5 227 31 67 211 2 1 1 3 1.5 5 -0.75 dashes 1 2 0.5 1.5\nd2read"),
+        ("round-rectangle", "d2target 16 12\nd2aa per\nd2clear 21 61 93 201\nd2rect 0 2.5 3.25 11 8.25\nd2xform 1 .25 -.25 1 1 -1\nd2drawgstyle 0 0.75 227 31 67 211 2 2 2 2 10 0 0\nd2read"),
+        ("beveled-rectangle", "d2target 16 12\nd2aa aliased\nd2clear 21 61 93 201\nd2rect 0 2.5 3.25 11 8.25\nd2xform 1 .25 -.25 1 1 -1\nd2drawgstyle 0 0.75 227 31 67 211 1 3 0 1 10 0 0\nd2read"),
+        ("wide-round-circle", "d2target 16 12\nd2aa per\nd2clear 21 61 93 201\nd2ell 0 7 6 3.125 3.125\nd2xform 1.25 0 0 .75 0 1\nd2drawgstyle 0 2.5 227 31 67 211 2 2 2 2 10 0 0\nd2read"),
+        ("dashed-circle", "d2target 16 12\nd2aa per\nd2clear 21 61 93 201\nd2ell 0 7 6 3.125 3.125\nd2xform 1.25 0 0 .75 0 1\nd2drawgstyle 0 2.5 227 31 67 211 1 2 2 2 10 1 0.5\nd2read"),
+        ("hollow-figure", "d2target 16 12\nd2aa per\nd2clear 21 61 93 201\nd2path 0 wind h 2.5 3.25 11 3.25 10 10.25 z\nd2xform 1 0 0 1 0 0\nd2drawgstyle 0 2.5 227 31 67 211 2 2 2 2 10 0 0\nd2read"),
+        ("invalid-style", "d2target 16 12\nd2clear 21 61 93 201\nd2path 0 alt m 2.5 9.25 6.5 2.25 12 8.25 o\nd2drawgstyle 0 2 227 31 67 211 4 0 0 0 10 0 0\nd2read"),
+        ("missing-dashes", "d2target 16 12\nd2clear 21 61 93 201\nd2path 0 alt m 2.5 9.25 6.5 2.25 12 8.25 o\nd2drawgstyle 0 2 227 31 67 211 0 0 0 0 10 5 0\nd2read"),
+        ("zero-dashes", "d2target 16 12\nd2clear 21 61 93 201\nd2path 0 alt m 2.5 9.25 6.5 2.25 12 8.25 o\nd2drawgstyle 0 2 227 31 67 211 1 2 1 2 10 5 0 dashes 0 0\nd2read"),
+        ("no-draw-target", "d2drawgstyle 0 2 227 31 67 211 2 2 2 2 10 0 0\nd2path 0 alt m 2.5 3.25 11 8.25 o\nd2drawgstyle 0 2 227 31 67 211 2 2 2 2 10 0 0"),
+        ("invalid-after-fault", "d2target 5 5\nd2path 0 alt m 1 1 4 4 o\nd2unclip\nd2drawgstyle 0 2 227 31 67 211 4 0 0 0 10 0 0\nd2read"),
+    ] {
+        writeln!(s, "case drawgstyle-{name}
+{commands}
+end");
+    }
     s
 }
 
