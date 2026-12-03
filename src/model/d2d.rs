@@ -4472,6 +4472,17 @@ fn bounded_exchanged_cubic_mask(
                 // select the original backing even if the center is outside X.
                 return LayerComposition::CopyBacking;
             }
+            if finite_tail && initial_crossings_defined
+                && wide_cubic_x_differences_fit(start.0, a.0, b.0, join.0)
+                && let [Seg::L(left), Seg::L(center), Seg::L(right)] = tail
+                && left.0 < -guard && center.0.abs() <= guard && right.0 > guard
+                && left.1 < -guard && center.1 > -guard && center.1 <= guard
+                && (-guard..=guard).contains(&right.1)
+                && x_at_y_cut(*left, *center, -guard) == f32::NEG_INFINITY
+            {
+                // Only the left edge crosses a Y guard, and that cut overflows.
+                return LayerComposition::CopyBacking;
+            }
             // Both Y cuts can overflow to the right. Later vertices
             // beyond the same X guard still leave just the first cubic.
             let overflows_to_right = if let [Seg::L(a), Seg::L(b), remaining @ ..] = tail
