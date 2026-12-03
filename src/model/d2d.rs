@@ -4339,11 +4339,18 @@ fn exchanged_cubic_composition(
     let guard = RECTANGLE_DIAGONAL_GUARD - 1.0;
     let device_x = |y: f32| y * world[2] + world[4];
     let device = |(x, y): P| (device_x(y), x * world[1] + world[5]);
-    let discarded_tail = !opposite_ends
+    let discarded_tail = if !opposite_ends
         && matches!(curves, [Seg::C(_, _, join), Seg::C(..)] if device(attached_point(*join)).0 > guard)
-        && matches!(vertices.as_slice(), [start, a, b, c, end, ..]
-            if [start, a, b, c].iter().all(|p| p.1.is_finite()) && end.1.is_infinite()
-                && device_x(c.1) <= guard && wide_tail_misses_guard([*a, *b, *c].map(device), guard));
+        && let [start, a, b, c, end, ..] = vertices.as_slice()
+        && [start, a, b, c].iter().all(|p| p.1.is_finite()) && end.1.is_infinite()
+        && device_x(c.1) <= guard
+    {
+        // A terminal at the X guard can be discarded when both Y cuts round past it.
+        let tail = [*a, *b, *c].map(device);
+        wide_tail_misses_guard(tail, guard) || rounded_right_y_guard(tail, guard).is_some()
+    } else {
+        false
+    };
     for (index, &[(_, a), (_, b)]) in vertices.array_windows::<2>().enumerate() {
         // A terminal point discarded by the Y strip cannot select a backing copy.
         if discarded_tail && index == 3 {
@@ -4390,6 +4397,25 @@ fn exchanged_cubic_composition(
         polygons.push(polygon);
     }
     layer_mask(samples16(tg, &polygons, wind))
+}
+
+fn rounded_right_y_guard([a, b, c]: [P; 3], guard: f32) -> Option<f32> {
+    if !(a.0 == guard && c.0 >= guard && b.0 <= guard && b.1.abs() < guard)
+        || ![a, b, c].into_iter().all(|(x, y)| x.is_finite() && y.is_finite())
+    {
+        return None;
+    }
+    let y = if a.1 < -guard && c.1 < -guard {
+        -guard
+    } else if c.0 > guard && a.1 > guard && c.1 > guard {
+        guard
+    } else {
+        return None;
+    };
+    [(a, b), (b, c)].into_iter().all(|(a, b)| {
+        let x = guard_crossing((a.1, a.0), (b.1, b.0), y);
+        x.is_finite() && x > guard
+    }).then_some(y)
 }
 
 fn wide_tail_misses_guard([a, b, c]: [P; 3], guard: f32) -> bool {
@@ -4583,15 +4609,7 @@ fn bounded_exchanged_cubic_mask(
             let copy_remaining_y_cuts = tail_cuts_past_right.is_some_and(|all_right| !all_right || join.0 <= guard);
             if usable_first_cubic && join.0 > guard
                 && let [Seg::L(a), Seg::L(b), Seg::L(c)] = tail
-                && a.0 == guard && c.0 > guard && b.0 <= guard && b.1.abs() < guard
-                && let Some(y) = if a.1 < -guard && c.1 < -guard {
-                    Some(-guard)
-                } else if a.1 > guard && c.1 > guard {
-                    Some(guard)
-                } else {
-                    None
-                }
-                && [x_at_y_cut(*a, *b, y), x_at_y_cut(*b, *c, y)].into_iter().all(|x| x.is_finite() && x > guard)
+                && let Some(y) = rounded_right_y_guard([*a, *b, *c], guard)
             {
                 let origin = frame.snap(0.0);
                 let right = frame.snap(tg.w as f64);
@@ -4599,7 +4617,11 @@ fn bounded_exchanged_cubic_mask(
                 // The lower Y cuts can leave a diagonal from the B-C edge.
                 // It reverses the sample coverage on both sides of the join.
                 if y < 0.0 && b.1 > 0.0 {
-                    let t = (f64::from(guard) - f64::from(b.0)) / (f64::from(c.0) - f64::from(b.0));
+                    let t = if b.0 == guard {
+                        0.0
+                    } else {
+                        (f64::from(guard) - f64::from(b.0)) / (f64::from(c.0) - f64::from(b.0))
+                    };
                     let offset = (f64::from(guard) - f64::from(b.1) + (f64::from(b.1) - f64::from(c.1)) * t) * 0.5;
                     if offset < tg.w as f64 {
                         let bottom = frame.snap(tg.h as f64);
