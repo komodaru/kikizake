@@ -1154,6 +1154,8 @@ src/model/d3dim.rs::bounded_scan_anchors_fit_edge_setup kani D3D7.TRI.CLIP
 src/model/d3dim.rs::first_rgb_scan_row_is_between_the_edge_ends kani D3D7.TRI.CLIP
 src/model/d3dim.rs::active_rgb_edge_has_a_bounded_first_column kani D3D7.TRI.CLIP
 src/model/d3dim.rs::first_ramp_scan_row_has_a_bounded_offset kani D3D7.TRI.CLIP
+src/model/d3dim.rs::first_ramp_row_extrapolates_only_from_one_grid_step kani D3D7.TRI.CLIP
+src/model/d3dim.rs::first_ramp_row_extrapolated_columns_fit_the_surface_width_bound kani D3D7.TRI.CLIP
 src/model/d3dim.rs::active_ramp_edge_has_a_bounded_first_column kani D3D7.TRI.CLIP
 src/model/d3dim.rs::long_edge_slope_fits_its_fraction_accumulator kani D3D7.TRI.CLIP
 src/model/d3dim.rs::advancing_edge_columns_stay_in_the_walk_range kani D3D7.TRI.CLIP
@@ -1165,12 +1167,14 @@ src/model/d3dim.rs::small_scan_steps_preserve_the_slope_to_one_fractional_unit k
 src/model/d3dim.rs::unclipped_neighbor_columns_bound_emitted_pixels kani D3D7.TRI.CLIP
 src/model/d3dim.rs::clipped_triangle_chunks_stay_in_the_target kani D3D7.TRI.CLIP
 src/model/ramp.rs::projected_ramp_rows_use_a_binary_grid kani D3D7.TRI.CLIP
+src/model/ramp.rs::first_ramp_row_with_positive_projected_y_requires_one_pixel_height kani D3D7.TRI.CLIP
 src/model/d3dim.rs::advancing_scan_edges_have_a_positive_height kani D3D7.TRI.CLIP
 src/model/d3dim.rs::advancing_scan_edge_steps_fit_long kani D3D7.TRI.CLIP
 src/model/d3dim.rs::crossing_the_clip_side_keeps_the_plane_offset_in_long kani D3D7.TRI.CLIP
 src/model/d3d7.rs::neighboring_span_addresses_preserve_store_position kani D3D7.TRI.CLIP
 src/model/d3d7.rs::single_pixel_ramp_second_neighbor_respects_pitch kani D3D7.TRI.CLIP
 src/model/d3d7.rs::aligned_pitch_classifies_every_span_destination kani D3D7.TRI.CLIP
+src/model/d3d7.rs::first_ramp_row_nonnegative_columns_classify_for_every_single_row_pitch kani D3D7.TRI.CLIP
 tests/laws_d3dsync.rs::maps_keep_to_usage_and_access exhaustive D3DSYNC.MAP D3DSYNC.MAP.FLAGS D3DSYNC.MAP.USAGE D3DSYNC.MAP.DEFERRED
 tests/laws_d3dsync.rs::mapped_bytes_land_where_written exhaustive D3DSYNC.MAP.DISCARD D3DSYNC.MAP.READ
 tests/laws_d3dsync.rs::keyed_mutex_has_one_holder exhaustive D3DSYNC.KEYED
