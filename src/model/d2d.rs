@@ -4424,16 +4424,29 @@ fn bounded_exchanged_cubic_mask(
             && c.0 < -guard && d.0 > guard && start.0 < -guard
             && tail.iter().all(|seg| matches!(seg, Seg::L(p) if p.0.is_finite()))
             && [start.0, a.0, b.0, join.0].into_iter().all(f32::is_finite)
-            && curve_points(std::slice::from_ref(figure)).all(|(_, y)| y.abs() <= 64.0)
+            && [figure.start, *start, *a, *b, *join, *c, *d, *end].into_iter().all(|(_, y)| y.abs() <= 64.0)
         {
-            if !wide_mask_crossings_are_defined(figure.start, *start, guard) {
-                return LayerComposition::CopyBacking;
-            }
-            if tail.iter().all(|seg| matches!(seg, Seg::L(p) if p.0 > guard)) {
-                if join.0 <= guard || !wide_cubic_x_differences_fit(start.0, a.0, b.0, join.0) {
+            let tail_beyond_guard = tail.iter().all(|seg| matches!(seg, Seg::L(p) if p.0 > guard));
+            let compact_tail = tail.iter().all(|seg| matches!(seg, Seg::L(p) if p.1.abs() <= 64.0));
+            // These vertices can stay in the original backing bounds
+            // while being omitted from the mask: their entire contour
+            // continuation lies beyond the X cut and needs no Y cut.
+            let omit_wide_tail = tail_beyond_guard
+                && tail.iter().all(|seg| matches!(seg, Seg::L(p) if p.1.abs() <= guard));
+            if compact_tail || omit_wide_tail {
+                if !wide_mask_crossings_are_defined(figure.start, *start, guard) {
                     return LayerComposition::CopyBacking;
                 }
-                figure.segs.remove(2);
+                if tail_beyond_guard {
+                    if join.0 <= guard || !wide_cubic_x_differences_fit(start.0, a.0, b.0, join.0) {
+                        return LayerComposition::CopyBacking;
+                    }
+                    if compact_tail {
+                        figure.segs.remove(2);
+                    } else {
+                        figure.segs.truncate(2);
+                    }
+                }
             }
         }
         if let (Some((last, end, chord)), [_, Seg::C(a, b, _)]) =
