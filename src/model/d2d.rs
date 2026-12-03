@@ -3256,7 +3256,7 @@ impl D2d {
                                 let (wind, _, figures) = shape(&Geom::Xf(Box::new(g.clone().into_owned()), m));
                                 if curve_points(&figures).all(|(x, y)| x.is_finite() && y.is_finite()) {
                                     hit(clause::D2D_LAYER_CURVE);
-                                    let inside = clip_flattened_figures_to_guard(&figures, Frame::Antialiased)
+                                    let inside = clip_flattened_figures_to_guard(&figures, Frame::Antialiased, GuardAxis::X)
                                         .map(|ps| samples16(tg, &ps, wind))
                                         .or_else(|| if matches!(g.as_ref(), Geom::BezierPath { .. }) {
                                             wide_cubic_layer_coverage(tg, &figures, wind, bounds)
@@ -3380,7 +3380,7 @@ impl D2d {
                                 if contains_mask {
                                     let (wind, _, figures) = shape(&Geom::Xf(Box::new(g.clone().into_owned()), m));
                                     if curve_points(&figures).all(|(x, y)| x.is_finite() && y.is_finite()) {
-                                        let inside = clip_flattened_figures_to_guard(&figures, frame)
+                                        let inside = clip_flattened_figures_to_guard(&figures, frame, GuardAxis::X)
                                             .map(|ps| samples16(tg, &ps, wind));
                                         return layer_push(tg, inside, o, mb.map(f64::from));
                                     }
@@ -3397,7 +3397,7 @@ impl D2d {
                                             let inside = (y_overflow && !near).then(|| vec![0; tg.px.len()]);
                                             return layer_push(tg, inside, o, surface);
                                         }
-                                        let inside = clip_flattened_figures_to_guard(&device, frame)
+                                        let inside = clip_flattened_figures_to_guard(&device, frame, GuardAxis::X)
                                             .map(|ps| samples16(tg, &ps, wind));
                                         return layer_push(tg, inside, o, surface);
                                     }
@@ -4372,7 +4372,7 @@ fn exchanged_cubic_composition(
         if !points.iter().all(|(x, y)| x.is_finite() && y.is_finite()) {
             return LayerComposition::Unmodeled;
         }
-        let Some(polygon) = guard_polygon(&points, Frame::Antialiased) else { return LayerComposition::Unmodeled };
+        let Some(polygon) = guard_polygon(&points, Frame::Antialiased, GuardAxis::X) else { return LayerComposition::Unmodeled };
         polygons.push(polygon);
     }
     layer_mask(samples16(tg, &polygons, wind))
@@ -4416,7 +4416,7 @@ fn bounded_exchanged_cubic_mask(
         let Some(polygons) = polygons else { return no };
         return mask_inside_backing(tg, samples16(tg, &polygons, wind), surface);
     }
-    let Some(polygons) = clip_flattened_figures_to_guard(&figures, frame) else { return no };
+    let Some(polygons) = clip_flattened_figures_to_guard(&figures, frame, GuardAxis::X) else { return no };
     let samples = samples16(tg, &polygons, wind);
     let ordered = |p: f32, a: f32, b: f32, q: f32| {
         (p <= a && a <= b && b <= q) || (p >= a && a >= b && b >= q)
@@ -4463,22 +4463,10 @@ fn bounded_exchanged_cubic_mask(
     no
 }
 
-/// Flatten in device-space f32 before the two guard cuts. The forward
-/// differences and the guard intersections must fit the single-precision path.
+/// Flatten in device-space f32 before the two guard cuts. Check the
+/// initial forward differences before the flattener can lose a cubic.
 fn clip_wide_exchanged_curves(figures: &[Fig], frame: Frame) -> Option<Vec<Vec<(i64, i64)>>> {
-    let mut left = f32::INFINITY;
-    let mut right = f32::NEG_INFINITY;
-    let mut max_y = 0.0f32;
-    for (x, y) in curve_points(figures) {
-        if !(x.abs() <= f32::MAX / 4.0 && y.abs() <= 64.0) {
-            return None;
-        }
-        left = left.min(x);
-        right = right.max(x);
-        max_y = max_y.max(y.abs());
-    }
-    let width = f64::from(right) - f64::from(left);
-    if width * f64::from(max_y) > f64::from(f32::MAX) * (1.0 - 4.0 * f64::from(f32::EPSILON)) {
+    if !curve_points(figures).all(|(x, y)| x.abs() <= f32::MAX / 4.0 && y.abs() <= 64.0) {
         return None;
     }
     for figure in figures {
@@ -4499,7 +4487,7 @@ fn clip_wide_exchanged_curves(figures: &[Fig], frame: Frame) -> Option<Vec<Vec<(
             }
         }
     }
-    clip_flattened_figures_to_guard(figures, frame)
+    clip_flattened_figures_to_guard(figures, frame, GuardAxis::XWideLayer)
 }
 
 /// The symmetric wide cubic and the straight return cross the target near
@@ -4969,6 +4957,7 @@ enum GuardClip {
 #[derive(Clone, Copy)]
 enum GuardAxis {
     X,
+    XWideLayer,
     Y,
     YWithProductRetry,
 }
@@ -4983,13 +4972,13 @@ fn clip_guard_axis(points: &[P], last: f32, axis: GuardAxis) -> Option<Vec<P>> {
 }
 
 fn clip_axis_range(points: &[P], low: f32, high: f32, axis: GuardAxis, finite_only: bool) -> Option<Vec<P>> {
-    let axes = |(x, y)| if matches!(axis, GuardAxis::X) { (x, y) } else { (y, x) };
+    let axes = |(x, y)| if matches!(axis, GuardAxis::X | GuardAxis::XWideLayer) { (x, y) } else { (y, x) };
     let mut clipped = Vec::new();
     for (start, end) in points.iter().zip(points.iter().cycle().skip(1)) {
         let (a, u) = axes(*start);
         let (b, v) = axes(*end);
-        let cuts = if a < b { [low, high] } else { [high, low] };
-        for bound in cuts {
+        let [first, second] = if a < b { [low, high] } else { [high, low] };
+        for (bound, opposite) in [(first, second), (second, first)] {
             if a.min(b) < bound && bound < a.max(b) {
                 let delta = a - b;
                 if finite_only && !delta.is_finite() {
@@ -4998,6 +4987,14 @@ fn clip_axis_range(points: &[P], low: f32, high: f32, axis: GuardAxis, finite_on
                 let mut other = guard_crossing((a, u), (b, v), bound);
                 if !other.is_finite() && matches!(axis, GuardAxis::YWithProductRetry) {
                     other = u * ((bound - b) / delta) - v * ((bound - a) / delta);
+                }
+                if matches!(axis, GuardAxis::XWideLayer) && other.is_infinite()
+                    && a.min(b) < opposite && opposite < a.max(b)
+                    && guard_crossing((a, u), (b, v), opposite).to_bits() == other.to_bits()
+                {
+                    // A horizontal guard edge with two identical overflowed
+                    // heights lands above the first row of the destination.
+                    other = low;
                 }
                 if finite_only && !other.is_finite() {
                     return None;
@@ -5617,10 +5614,10 @@ fn has_wide_diagonal(figs: &[Fig]) -> bool {
 }
 
 /// Flatten in device space, then clip to the guard along Y before X.
-fn clip_flattened_figures_to_guard(figs: &[Fig], frame: Frame) -> Option<Vec<Vec<(i64, i64)>>> {
+fn clip_flattened_figures_to_guard(figs: &[Fig], frame: Frame, x_axis: GuardAxis) -> Option<Vec<Vec<(i64, i64)>>> {
     flat_figs(figs, 0.25).iter().map(|f| {
         let points: Vec<_> = fig_points(f).collect();
-        guard_polygon(&points, frame)
+        guard_polygon(&points, frame, x_axis)
     }).collect()
 }
 
@@ -5670,10 +5667,10 @@ fn wide_cubic_layer_coverage(tg: &Target, figs: &[Fig], wind: bool, bounds: [f32
 }
 
 /// Clip a closed polygon to the device guard before snapping its vertices.
-fn guard_polygon(points: &[P], frame: Frame) -> Option<Vec<(i64, i64)>> {
+fn guard_polygon(points: &[P], frame: Frame, x_axis: GuardAxis) -> Option<Vec<(i64, i64)>> {
     let last = RECTANGLE_DIAGONAL_GUARD - 1.0;
     let cut_y = clip_guard_axis(points, last, GuardAxis::Y)?;
-    let cut_xy = clip_guard_axis(&cut_y, last, GuardAxis::X)?;
+    let cut_xy = clip_guard_axis(&cut_y, last, x_axis)?;
     Some(cut_xy.into_iter()
         .map(|(x, y)| (frame.snap(f64::from(x)), frame.snap(f64::from(y))))
         .collect())
@@ -5709,7 +5706,7 @@ fn fixed_curves(tg: &Target, figs: &[Fig], frame: Frame, mode: CurveClip) -> Res
                 hit(clause::D2D_FILL_CURVE_WIDE);
                 if has_wide_diagonal(figs) {
                     // A nonfinite strip crossing suppresses the whole fill.
-                    return Ok(clip_flattened_figures_to_guard(figs, frame).unwrap_or_default());
+                    return Ok(clip_flattened_figures_to_guard(figs, frame, GuardAxis::X).unwrap_or_default());
                 }
                 FIXED_SCAN_LIMIT
             }
