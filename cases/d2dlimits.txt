@@ -41735,6 +41735,93 @@ d2fill 0 0 8 8 255 192 33 255
 d2poplayer
 d2read
 end
+case layer-swapped-cubic-finite-backing-curve-above-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m 0x09cd7800 -8 c 0x09cd7800 -9 0x00400000 -12 0x00400000 -8 0x00400000 2 0x09cd7800 2 6 2 z
+d2xf 1 0 0 0x7f000000 -2 0 2 0
+d2inv 0 0x7f000000 -2 0 2 0
+d2bounds 1
+d2bounds 1 0 -0.375 0.625 0 0 4
+d2xform 0 -0.375 0.625 0 0 4
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-swapped-cubic-finite-backing-curve-above-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m 0x09cd7800 -8 c 0x09cd7800 -9 0x00400000 -12 0x00400000 -8 0x00400000 2 0x09cd7800 2 6 2 z
+d2xf 1 0 0 0x7f000000 -2 0 2 0
+d2inv 0 0x7f000000 -2 0 2 0
+d2bounds 1
+d2bounds 1 0 -0.375 0.625 0 0 4
+d2xform 0 -0.375 0.625 0 0 4
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-swapped-cubic-finite-backing-curve-left-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 wind m 0x8119999a 0 c 0x81800000 1 0x8199999a 2 0x8119999a 4 0x09cd7800 4 6 2 0x09cd7800 0 o
+d2xf 1 0 0 0x7f000000 -2 0 2 0
+d2inv 0 0x7f000000 -2 0 2 0
+d2bounds 1
+d2bounds 1 0 -0.375 0.625 0 0 4
+d2xform 0 -0.375 0.625 0 0 4
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-swapped-cubic-finite-backing-curve-left-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 wind m 0x8119999a 0 c 0x81800000 1 0x8199999a 2 0x8119999a 4 0x09cd7800 4 6 2 0x09cd7800 0 o
+d2xf 1 0 0 0x7f000000 -2 0 2 0
+d2inv 0 0x7f000000 -2 0 2 0
+d2bounds 1
+d2bounds 1 0 -0.375 0.625 0 0 4
+d2xform 0 -0.375 0.625 0 0 4
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-swapped-cubic-finite-backing-curve-right-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m 0x09cd7800 0 c 0x09e1c800 1 0x09e67800 2 0x09cd7800 4 0x00400000 4 0x00400000 0 0x09cd7800 0 -6 2 z
+d2xf 1 0 0 0x7f000000 -2 0 2 0
+d2inv 0 0x7f000000 -2 0 2 0
+d2bounds 1
+d2bounds 1 0 -0.375 0.625 0 0 4
+d2xform 0 -0.375 0.625 0 0 4
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-swapped-cubic-finite-backing-curve-right-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m 0x09cd7800 0 c 0x09e1c800 1 0x09e67800 2 0x09cd7800 4 0x00400000 4 0x00400000 0 0x09cd7800 0 -6 2 z
+d2xf 1 0 0 0x7f000000 -2 0 2 0
+d2inv 0 0x7f000000 -2 0 2 0
+d2bounds 1
+d2bounds 1 0 -0.375 0.625 0 0 4
+d2xform 0 -0.375 0.625 0 0 4
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
 case layer-swapped-cubic-finite-right-raster-backing
 d2target 8 8
 d2clear 19 55 87 201

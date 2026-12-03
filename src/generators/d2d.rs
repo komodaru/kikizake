@@ -5258,6 +5258,12 @@ d2fill 0 0 {width} {height} 255 192 33 255");
             "0 0x7f000000 -2 0 2 0", "0 -0.375 0.625 0 0 4"),
         ("finite-axis-disjoint", "composite", "wind m 0x09cccd9a 0 c 0x09800000 0 0x07000000 0 0x00e66666 0 c 0x00e66666 .25 0x00e66666 .75 0x00e66666 1 c 0x07000000 1 0x09800000 1 0x09cccd9a 1 -6 1 0x09cccd9a 2 0x80e66666 3 0x09cccd9a 4 6 4 z",
             "0 0x7f000000 -2 0 2 0", "0 -0.375 0.625 0 0 4"),
+        ("finite-backing-curve-above", "composite", "alt m 0x09cd7800 -8 c 0x09cd7800 -9 0x00400000 -12 0x00400000 -8 0x00400000 2 0x09cd7800 2 6 2 z",
+            "0 0x7f000000 -2 0 2 0", "0 -0.375 0.625 0 0 4"),
+        ("finite-backing-curve-left", "composite", "wind m 0x8119999a 0 c 0x81800000 1 0x8199999a 2 0x8119999a 4 0x09cd7800 4 6 2 0x09cd7800 0 o",
+            "0 0x7f000000 -2 0 2 0", "0 -0.375 0.625 0 0 4"),
+        ("finite-backing-curve-right", "composite", "alt m 0x09cd7800 0 c 0x09e1c800 1 0x09e67800 2 0x09cd7800 4 0x00400000 4 0x00400000 0 0x09cd7800 0 -6 2 z",
+            "0 0x7f000000 -2 0 2 0", "0 -0.375 0.625 0 0 4"),
         ("finite-right-raster", "open", "alt m -0.25 1 c -0.25 -1 0.25 3 0.25 2 6 2.5 0.25 3 z",
             "0 0x7f000000 -2 0 2 0", "0 -0.375 0.625 0 -0.75 4"),
         // The finite cubic controls and endpoints are all strictly beyond the guard.
