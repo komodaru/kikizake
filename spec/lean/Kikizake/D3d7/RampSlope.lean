@@ -1690,6 +1690,110 @@ theorem normal_sse_projected_product_rounds_exact_ratio (n d o ne de oe : Nat)
   obtain ⟨offsetSign,offsetNaN,offsetInf,_,_⟩ := binary32_positive_normal_parts o oe ho hoe
   exact finite_positive_product_rounds_ratio slope offset parts ⟨offsetSign,offsetNaN,offsetInf⟩
 
+private theorem normal_binary32_fits_magnitude (m e : Nat)
+    (hm : 8388608 ≤ m ∧ m < 16777216) (he : 1 ≤ e ∧ e ≤ 254) :
+    normalBinary32 m e < Kikizake.Float.sbit ⟨23,8⟩ := by
+  change e * 8388608 + (m - 8388608) < 2147483648
+  omega
+private theorem divide_finite_by_positive_with_sign (F : Kikizake.Float.Fmt) (x y : Nat) (s : Bool)
+    (xFits : x < Kikizake.Float.sbit F) (ySign : Kikizake.Float.sign F y = false)
+    (xNaN : Kikizake.Float.isNaN F x = false) (yNaN : Kikizake.Float.isNaN F y = false)
+    (xInf : Kikizake.Float.isInf F x = false) (yInf : Kikizake.Float.isInf F y = false)
+    (yNz : Kikizake.Float.sig F y ≠ 0) :
+    Kikizake.Float.div F (attachFloatSign F s x) y =
+      attachFloatSign F s (Kikizake.Float.div F x y) := by
+  obtain ⟨xSign,xField,xFrac⟩ := attach_float_sign_fields F x s xFits
+  obtain ⟨xPositive,_,_⟩ := attach_float_sign_fields F x false xFits
+  have posX : Kikizake.Float.sign F x = false := by simpa [attachFloatSign] using xPositive
+  have sxNaN : Kikizake.Float.isNaN F (attachFloatSign F s x) = false := by
+    simpa only [Kikizake.Float.isNaN, xField, xFrac] using xNaN
+  have sxInf : Kikizake.Float.isInf F (attachFloatSign F s x) = false := by
+    simpa only [Kikizake.Float.isInf, xField, xFrac] using xInf
+  have sameSign : (s != false) = s := by cases s <;> decide
+  rw [finite_nonzero_div_uses_exact_ratio _ _ _ sxNaN yNaN sxInf yInf yNz,
+    finite_nonzero_div_uses_exact_ratio _ _ _ xNaN yNaN xInf yInf yNz, xSign, ySign, posX]
+  simp only [Kikizake.Float.sig, Kikizake.Float.ex, xField, xFrac, sameSign,
+    show (false != false) = false by decide, round_attach_sign _ s]
+  rfl
+
+private def signedNormalSseQuotient (n d ne de : Nat) (negative : Bool) : Nat :=
+  let F : Kikizake.Float.Fmt := ⟨23,8⟩
+  Kikizake.Float.div F (attachFloatSign F negative (normalBinary32 n ne)) (normalBinary32 d de)
+
+/-- With a positive normal edge height, the sign of a normal horizontal
+delta changes only the sign of the SSE quotient. -/
+theorem normal_sse_quotient_sign_is_numerator_sign (n d ne de : Nat) (negative : Bool)
+    (hn : 8388608 ≤ n ∧ n < 16777216)
+    (hd : 8388608 ≤ d ∧ d < 16777216)
+    (hne : 1 ≤ ne ∧ ne ≤ 254)
+    (hde : 1 ≤ de ∧ de ≤ 254) :
+    signedNormalSseQuotient n d ne de negative =
+      attachFloatSign ⟨23,8⟩ negative (normalSseQuotient n d ne de) := by
+  obtain ⟨_,nNaN,nInf,_,_⟩ := binary32_positive_normal_parts n ne hn hne
+  obtain ⟨dSign,dNaN,dInf,dSig,_⟩ := binary32_positive_normal_parts d de hd hde
+  have fit := normal_binary32_fits_magnitude n ne hn hne
+  have nonzero : Kikizake.Float.sig ⟨23,8⟩ (normalBinary32 d de) ≠ 0 := by
+    rw [dSig]
+    omega
+  exact divide_finite_by_positive_with_sign _ _ _ negative fit dSign nNaN dNaN nInf dInf nonzero
+
+private theorem packed_normal_quotient_fits_magnitude (raw : Nat) (field : Int)
+    (h : 1 ≤ field ∧ field ≤ 253) (hr : 8388608 ≤ raw ∧ raw ≤ 16777216) :
+    packNormalQuotient raw field < Kikizake.Float.sbit ⟨23,8⟩ := by
+  change packNormalQuotient raw field < 2147483648
+  unfold packNormalQuotient
+  split
+  · change (field + 1).toNat * 8388608 + (8388608 - 8388608) < 2147483648
+    omega
+  · change field.toNat * 8388608 + (raw - 8388608) < 2147483648
+    omega
+
+/-- Both signs of a normal horizontal delta give the same exact
+partial-product magnitude, with the delta's sign at binary32 rounding. -/
+theorem signed_sse_projected_product_rounds_exact_ratio (n d o ne de oe : Nat) (negative : Bool)
+    (hn : 8388608 ≤ n ∧ n < 16777216)
+    (hd : 8388608 ≤ d ∧ d < 16777216)
+    (ho : 8388608 ≤ o ∧ o < 16777216)
+    (hne : 1 ≤ ne ∧ ne ≤ 254)
+    (hde : 1 ≤ de ∧ de ≤ 254)
+    (hoe : 1 ≤ oe ∧ oe ≤ 254)
+    (fieldRange : 1 ≤ (ne : Int) - (de : Int) + (if d ≤ n then 127 else 126) ∧
+      (ne : Int) - (de : Int) + (if d ≤ n then 127 else 126) ≤ 253) :
+    let F : Kikizake.Float.Fmt := ⟨23,8⟩
+    let ratio := normalSsePartialExact n d o ne de oe
+    Kikizake.Float.mul F (signedNormalSseQuotient n d ne de negative) (normalBinary32 o oe) =
+      Kikizake.Float.round F negative ratio.1 ratio.2 := by
+  let F : Kikizake.Float.Fmt := ⟨23,8⟩
+  let slope := normalSseQuotient n d ne de
+  let offset := normalBinary32 o oe
+  let ratio := normalSsePartialExact n d o ne de oe
+  let raw := gridRoundEven (coarseRatioNumerator n d) d
+  let field : Int := (ne : Int) - (de : Int) + (if d ≤ n then 127 else 126)
+  have word : slope = packNormalQuotient raw field :=
+    normal_sse_quotient_matches_displacement_grid _ _ _ _ hn hd hne hde fieldRange
+  have rawRange := normal_ratio_rounded_grid_range _ _ hn hd
+  have slopeFits : slope < Kikizake.Float.sbit F :=
+    (congrArg (fun w => w < Kikizake.Float.sbit F) word).mpr
+      (packed_normal_quotient_fits_magnitude _ _ fieldRange rawRange)
+  have slopeFinite : Kikizake.Float.isNaN F slope = false ∧ Kikizake.Float.isInf F slope = false :=
+    (congrArg (fun bits => Kikizake.Float.isNaN F bits = false ∧ Kikizake.Float.isInf F bits = false) word).mpr
+      (packed_normal_quotient_finite _ _ fieldRange rawRange).2
+  obtain ⟨_,offsetNaN,offsetInf,_,_⟩ := binary32_positive_normal_parts o oe ho hoe
+  have offsetFits := normal_binary32_fits_magnitude o oe ho hoe
+  have quotient := normal_sse_quotient_sign_is_numerator_sign n d ne de negative hn hd hne hde
+  have mul := finite_multiply_with_signs F slope offset negative false slopeFits offsetFits
+    slopeFinite.1 offsetNaN slopeFinite.2 offsetInf
+  have offsetUnchanged : attachFloatSign F false offset = offset := by simp [attachFloatSign]
+  have signEq : (negative != false) = negative := by cases negative <;> decide
+  have mulSigned : Kikizake.Float.mul F (attachFloatSign F negative slope) offset =
+      attachFloatSign F negative (Kikizake.Float.mul F slope offset) :=
+    ((congrArg (Kikizake.Float.mul F (attachFloatSign F negative slope)) offsetUnchanged).symm.trans mul).trans
+      (congrArg (fun sign => attachFloatSign F sign (Kikizake.Float.mul F slope offset)) signEq)
+  have pos := normal_sse_projected_product_rounds_exact_ratio n d o ne de oe hn hd ho hne hde hoe fieldRange
+  exact (congrArg (fun w => Kikizake.Float.mul F w offset) quotient).trans
+    (mulSigned.trans ((congrArg (attachFloatSign F negative) pos).trans
+      (round_attach_sign F negative ratio.1 ratio.2).symm))
+
 def mirrors : List Mirror := [
   ⟨"d3d7.ramp_normalized_x87_division", fun
     | [a, b] => do
@@ -1729,14 +1833,14 @@ def mirrors : List Mirror := [
     | _ => none⟩,
   ⟨"d3d7.ramp_sse_division", fun
     | [a, b, ax, bx] => do
-      let n ← nat a
+      let n := a.natAbs
       let d ← nat b
       let ne ← nat ax
       let de ← nat bx
       let field := ax - bx + (if d ≤ n then 127 else 126)
       if 8388608 ≤ n ∧ n < 16777216 ∧ 8388608 ≤ d ∧ d < 16777216 ∧
           1 ≤ ne ∧ ne ≤ 254 ∧ 1 ≤ de ∧ de ≤ 254 ∧ 1 ≤ field ∧ field ≤ 253 then
-        pure [Int.ofNat (normalSseQuotient n d ne de)]
+        pure [Int.ofNat (signedNormalSseQuotient n d ne de (decide (a < 0)))]
       else none
     | _ => none⟩
 ]

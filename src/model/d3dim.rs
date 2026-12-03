@@ -783,6 +783,23 @@ mod proofs {
     }
 
     #[kani::proof]
+    fn bounded_exact_ramp_displacement_preserves_initial_column() {
+        let width = 1 + i64::from(kani::any::<u8>());
+        let max_x = raster_long(width).unwrap();
+        let start_x: f32 = kani::any();
+        let end_x: f32 = kani::any();
+        let exact: f64 = kani::any();
+        let slack = 1.0f64 / 8192.0;
+        kani::assume((0.0..=max_x).contains(&start_x) && (0.0..=max_x).contains(&end_x));
+
+        let dx = end_x - start_x;
+        kani::assume(exact.abs() <= f64::from(dx.abs()) + slack);
+        kani::assume(exact == 0.0 || dx.is_sign_negative() == exact.is_sign_negative());
+        let (column, _) = Edge::anchor(start_x + exact as f32).unwrap();
+        assert!((0..=width + 1).contains(&column));
+    }
+
+    #[kani::proof]
     fn bounded_ramp_displacement_preserves_neighboring_anchor() {
         let width = 1 + i64::from(kani::any::<u8>());
         let max_x = raster_long(width).unwrap();
