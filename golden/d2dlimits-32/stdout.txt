@@ -53615,7 +53615,7 @@ px 0 5 4 32
 2f88a5eb2f88a5eb2f88a5eb2f88a5eb2f88a5eb
 2f88a5eb2f88a5eb2f88a5eb2f88a5eb2f88a5eb
 2f88a5eb2f88a5eb2f88a5eb2f88a5eb2f88a5eb
-case layer-swapped-cubic-finite-right-raster-mixed-forward-wide-mask-infinite-end-tail-open
+case layer-swapped-cubic-finite-right-raster-mixed-forward-wide-mask-infinite-end-tail-join-at-guard
 target 00000000
 path 00000000 00000000
 xf 00000000
@@ -53633,6 +53633,20 @@ px 0 4 9 32
 21c0ffff21c0ffff21c0ffff21c0ffff
 21c0ffff21c0ffff21c0ffff21c0ffff
 21c0ffff21c0ffff21c0ffff21c0ffff
+case layer-swapped-cubic-finite-right-raster-mixed-forward-wide-mask-infinite-end-tail-further-open
+target 00000000
+path 00000000 00000000
+xf 00000000
+inv 1 1 00000000 00000000 80000000 00000000 00000000 ffc00000
+bounds 00000000 c1a3d35b ff800000 429baddd 7ecc42e8
+bounds 00000000 ff800000 c2923821 7f800000 414eb1de
+end 00000000
+px 0 9 5 32
+21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff
+21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff
+21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff
+21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff
+21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff
 case layer-frame-clip-pop-clip
 target 00000000
 end 88990016
