@@ -3436,7 +3436,7 @@ d2combine 0 1 intersect {tol}
 d2combine 1 0 intersect {tol}
 end");
     }
-    writeln!(s, "case combine-collinear-cubic-asymmetric-marker-multiple-parts-open
+    writeln!(s, "case combine-collinear-cubic-asymmetric-marker-order-multiple-parts
 d2path 0 alt m 304 208 -912 -400 c -1120 -504 -880 -384 -400 -144 880 496 304 208 z
 d2path 1 alt m 304 208 -912 -400 c -1120 -504 -880 -384 -400 -144 -400 -144 880 496 304 208 z
 d2outline 0 8.0
@@ -3445,6 +3445,16 @@ d2combine 0 1 union 8.0
 d2combine 1 0 union 8.0
 d2combine 0 1 intersect 8.0
 d2combine 1 0 intersect 8.0
+end");
+    writeln!(s, "case combine-collinear-cubic-asymmetric-marker-multiple-reverse-overlaps-open
+d2path 0 alt m 512 1120 -1920 -3744 c -2176 -4256 -1696 -3296 -928 -1760 1664 3424 512 1120 z
+d2path 1 alt m 512 1120 -1920 -3744 c -2176 -4256 -1696 -3296 -928 -1760 -928 -1760 1664 3424 512 1120 z
+d2outline 0 64.0
+d2outline 1 64.0
+d2combine 0 1 union 64.0
+d2combine 1 0 union 64.0
+d2combine 0 1 intersect 64.0
+d2combine 1 0 intersect 64.0
 end");
     writeln!(s, "case combine-centered-split-two-short-runs-holdout
 d2ell 0 0 0 3.125 5.25
@@ -6157,7 +6167,7 @@ d2fill 0 0 7 5 84 212 219 61
 d2poplayer
 d2read
 end");
-    writeln!(s, "case layer-swapped-cubic-finite-right-raster-mixed-forward-wide-mask-infinite-end-tail-x-guard-interior-center-inside-y-open
+    writeln!(s, "case layer-swapped-cubic-finite-right-raster-mixed-forward-wide-mask-infinite-end-tail-x-guard-interior-center-inside-y-single-left-overflow
 d2target 5 4
 d2clear 25 19 119 108
 d2clip .25 1.5 7.75 9.25 per
@@ -6174,6 +6184,40 @@ d2xform 1 0 0 1 0 0
 d2fill 0 0 5 4 36 37 136 156
 d2poplayer
 d2unclip
+d2read
+end");
+    writeln!(s, "case layer-swapped-cubic-finite-right-raster-mixed-forward-wide-mask-infinite-end-tail-x-guard-interior-center-inside-y-single-left-overflow-holdout
+d2target 4 5
+d2clear 193 36 14 149
+d2path 0 wind m 0.3596057891845703 -0.4209810495376587 c 0.24499008059501648 9.182002067565918 0.1295497566461563 -1.8539832830429077 0 1.452736735343933 c 0.2779199182987213 -1.644829273223877 -0.29082268476486206 4.862305641174316 -0.7770189046859741 4.746074199676514 0.19827984461295195 -3.4190662168507436e+27 1.836737803873215e-33 2.7857142857142856 -0.04252639794566816 5.5 6 8.528687477111816 -0.08588682115077972 10.295122146606445 z
+d2xf 1 0 0 2.5372931359036334e+38 -2.0 0 3.0 -2097152.0
+d2inv 0 2.5372931359036334e+38 -2.0 0 3.0 -2097152.0
+d2bounds 1
+d2bounds 1 0 -0.875 -2.25 0 -3670016.0 -2.0
+d2dpi 48 48
+d2xform 0 -1.75 -4.5 0 -7340032.0 -4.0
+d2layer 0xff800000 0xff800000 0x7f800000 0x7f800000 1.0 1
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 4 5 183 1 151 49
+d2poplayer
+d2read
+end");
+    writeln!(s, "case layer-swapped-cubic-finite-right-raster-mixed-forward-wide-mask-infinite-end-tail-x-guard-interior-other-lower-y-continuation-open
+d2target 6 9
+d2clear 48 176 83 153
+d2path 0 alt m -0.4000382125377655 -9.243244171142578 c -0.2628999352455139 -2.4274275302886963 -0.1477687656879425 3.128547430038452 0 -7.165225028991699 c -0.33977067470550537 -4.604950904846191 0.3094099462032318 -2.89669132232666 0.8821287751197815 -9.390992164611816 -0.31852485303738653 -50070340177.63237 -1.089355585736503e-33 -524287.9375 0.14597952502182626 4.0 6 -8.335770606994629 0.0667421743273735 8.507006645202637 z
+d2xf 1 0 0 1.750115579137749e+38 2.0 0 -2.0 2097152.0
+d2inv 0 1.750115579137749e+38 2.0 0 -2.0 2097152.0
+d2bounds 1
+d2bounds 1 0 0.5 2.75 0 -5767168.0 2.0
+d2dpi 192 192
+d2xform 0 0.25 1.375 0 -2883584.0 1.0
+d2layer 0xff800000 0xff800000 0x7f800000 0x7f800000 0.375 1
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 6 9 117 219 231 111
+d2poplayer
 d2read
 end");
     for (name, push) in [("clip", "d2clip 1 1 7 7 per"), ("layer", "d2layer 1 1 7 7 0.625")] {

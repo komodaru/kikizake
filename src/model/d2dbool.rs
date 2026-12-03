@@ -1951,6 +1951,7 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
     let mut continuing_forward_fold = None;
     let mut hollow_tails = std::collections::HashSet::new();
     let mut started_straight_overlap = false;
+    let mut folded_reverse_overlap = None;
     let mut active: Vec<usize> = Vec::new();
     for v in verts {
         let ends: Vec<usize> = (0..active.len()).filter(|&i| pieces[active[i]].b == v).collect();
@@ -2062,6 +2063,17 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                             started_straight_overlap = true;
                             (first && !asymmetric_markers).then_some(bp)
                         }
+                        (Some(ap), Some(bp), Some(cp), Some(dp)) if asymmetric_markers && started_straight_overlap
+                            && !aw && bw && !cw && dw && ap.1 && !bp.1
+                            && a.s != b.s && c.s != d.s && ap.0.step == 0
+                            && same_interval(ap, cp) && same_interval(bp, dp) =>
+                        {
+                            // This route contains one whole reverse overlap without a shared head.
+                            if folded_reverse_overlap.replace(hollow_edges.len()).is_some() {
+                                return Err(bad());
+                            }
+                            (!matched_markers.is_some_and(|(first, _)| first)).then_some(bp)
+                        }
                         // At the terminal fold a forward fragment sharing
                         // its end with the next reverse step survives at index
                         // zero and uses a line at index one.
@@ -2074,9 +2086,10 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                             let first_step = ap.0.step == 0;
                             let first_marked = matched_markers.is_some_and(|(left, _)| left);
                             let retain = if asymmetric_markers {
-                                // The second forward fragment survives only with an
-                                // even number of emitted spans including this one.
-                                first_step == first_marked && (first_step || hollow_edges.len() % 2 == 1)
+                                // An earlier whole reverse overlap also keeps the
+                                // second forward fragment when the second operand is marked.
+                                first_step == first_marked
+                                    && (first_step || hollow_edges.len() % 2 == 1 || folded_reverse_overlap.is_some())
                             } else {
                                 first_step
                             };
@@ -2441,6 +2454,9 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
         }
     } else if reverse_fold {
         return Err(bad());
+    }
+    if hollow_edges.len() % 2 != 0 && let Some(edge) = folded_reverse_overlap {
+        hollow_edges.get_mut(edge).ok_or_else(bad)?.part = None;
     }
     if collinear_pair && (!bnd.is_empty() || !hollow_points.is_empty()
         || hollow_edges.windows(2).any(|pair| !matches!(pair, [a, b]
