@@ -47951,3 +47951,61 @@ d2bmp 0 7 2 a8 00ff00ff00ff00ff00ff00ff00ff
 d2opacitymask 0 graphics 255 255 255 255 0 6 7 8 null
 d2read
 end
+case opacity-mask-fraction-aligned-bgra
+d2target 8 8
+d2aa aliased
+d2clear 195 237 78 146
+d2bmp 0 2 7 000000af00000054000000af00000054000000af00000054000000af00000054000000af00000054000000af00000054000000af00000054
+d2opacitymask 0 graphics 132 100 202 166 3 0 5 7 null
+d2read
+end
+case opacity-mask-fraction-aligned-a8
+d2target 8 8
+d2aa aliased
+d2clear 192 94 8 137
+d2bmp 0 7 2 a8 cdcdcdcdcdcdcd2a2a2a2a2a2a2a
+d2opacitymask 0 graphics 238 56 52 157 0 3 7 5 null
+d2read
+end
+case opacity-mask-filtered-fraction-linear-bgra
+d2target 1 1
+d2aa aliased
+d2bmp 0 2 1 000000930000009e
+d2opacitymask 0 graphics 161 229 0 232 -0.17578125 0 1.82421875 1 null
+d2read
+end
+case opacity-mask-filtered-fraction-linear-a8
+d2target 1 1
+d2aa aliased
+d2bmp 0 2 1 a8 1de8
+d2opacitymask 0 gdi 79 141 10 103 -0.36328125 0 1.63671875 1 null
+d2read
+end
+case opacity-mask-filtered-fraction-bilinear-bgra
+d2target 1 1
+d2aa aliased
+d2bmp 0 2 2 0000008f00000031000000c400000049
+d2opacitymask 0 graphics 96 73 95 45 -0.96875 -0.53125 1.03125 1.46875 null
+d2read
+end
+case opacity-mask-filtered-fraction-bilinear-a8
+d2target 1 1
+d2aa aliased
+d2bmp 0 2 2 a8 c951ae09
+d2opacitymask 0 gdi 1 142 49 110 -0.15625 -0.5234375 1.84375 1.4765625 null
+d2read
+end
+case opacity-mask-filtered-fraction-bilinear-alpha-half
+d2target 1 1
+d2aa aliased
+d2bmp 0 2 2 a8 c6ceaf26
+d2opacitymask 0 gdi 47 230 85 240 -0.171875 -0.40234375 1.828125 1.59765625 null
+d2read
+end
+case opacity-mask-filtered-fraction-bilinear-green-half
+d2target 1 1
+d2aa aliased
+d2bmp 0 2 2 a8 bbe2d87f
+d2opacitymask 0 graphics 114 130 72 245 -0.44140625 -0.55859375 1.55859375 1.44140625 null
+d2read
+end
