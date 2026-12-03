@@ -4338,7 +4338,17 @@ fn exchanged_cubic_composition(
 
     let guard = RECTANGLE_DIAGONAL_GUARD - 1.0;
     let device_x = |y: f32| y * world[2] + world[4];
-    for &[(_, a), (_, b)] in vertices.array_windows::<2>() {
+    let device = |(x, y): P| (device_x(y), x * world[1] + world[5]);
+    let terminal_outside_y = !opposite_ends
+        && matches!(curves, [Seg::C(_, _, join), Seg::C(..)] if device(attached_point(*join)).0 > guard)
+        && matches!(vertices.as_slice(), [start, a, b, c, end, ..]
+            if [start, a, b, c].iter().all(|p| p.1.is_finite()) && end.1.is_infinite()
+                && tail_before_infinity_outside_y([*a, *b, *c].map(device), guard));
+    for (index, &[(_, a), (_, b)]) in vertices.array_windows::<2>().enumerate() {
+        // A terminal point discarded by the Y strip cannot select a backing copy.
+        if terminal_outside_y && index == 3 {
+            continue;
+        }
         // Only the finite end of a line reaching infinity can select a full backing copy.
         if a.is_finite() != b.is_finite() {
             let finite = if a.is_finite() { a } else { b };
@@ -4362,8 +4372,12 @@ fn exchanged_cubic_composition(
             // The finite cubic and line vertices are entirely beyond the guard.
             return LayerComposition::Mask(vec![0; tg.px.len()]);
         }
-        return bounded_exchanged_cubic_mask(tg, wind, curves, &vertices, attached_point,
-            |(x, y)| (device_x(y), x * world[1] + world[5]), bounds);
+        let composition = bounded_exchanged_cubic_mask(tg, wind, curves, &vertices, attached_point, device, bounds);
+        return if terminal_outside_y && matches!(composition, LayerComposition::Unmodeled) {
+            LayerComposition::CopyBacking
+        } else {
+            composition
+        };
     }
     // The remaining consecutive finite vertices form closed polygons for the mask.
     let mut polygons = Vec::new();
@@ -4376,6 +4390,12 @@ fn exchanged_cubic_composition(
         polygons.push(polygon);
     }
     layer_mask(samples16(tg, &polygons, wind))
+}
+
+fn tail_before_infinity_outside_y([a, b, c]: [P; 3], guard: f32) -> bool {
+    a.0.abs() <= guard && b.0.is_finite() && b.0 >= -guard && c.0.is_finite() && c.0 <= guard
+        && [a, b, c].into_iter().all(|p| p.1.is_finite())
+        && ([a, b, c].into_iter().all(|p| p.1 > guard) || [a, b, c].into_iter().all(|p| p.1 < -guard))
 }
 
 /// Join the finite ends of each run around the discarded infinite vertices.
@@ -4549,7 +4569,11 @@ fn bounded_exchanged_cubic_mask(
             }
             let beyond_right_at_both_y_cuts = right_y_cuts.or(first_edge_finite_y_cuts)
                 .is_some_and(|xs| xs.into_iter().all(|x| x > guard)) || tail_cuts_past_right == Some(true);
-            if (overflows_to_right || beyond_right_at_both_y_cuts) && join.0 > guard && usable_first_cubic {
+            let terminal_outside_y = matches!(tail, [Seg::L(a), Seg::L(b), Seg::L(c)]
+                if tail_before_infinity_outside_y([*a, *b, *c], guard));
+            if (overflows_to_right || beyond_right_at_both_y_cuts || terminal_outside_y)
+                && join.0 > guard && usable_first_cubic
+            {
                 figure.segs.truncate(2);
             } else if !compact_tail && !omit_wide_tail && finite_tail && tail.windows(2).any(indeterminate_y_cut) {
                 if join.0 <= guard || !initial_crossings_defined {
