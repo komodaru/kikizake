@@ -736,6 +736,24 @@ mod proofs {
     }
 
     #[kani::proof]
+    fn bounded_ramp_displacement_preserves_neighboring_anchor() {
+        let width = 1 + i64::from(kani::any::<u8>());
+        let max_x = raster_long(width).unwrap();
+        let start_x = f32::from_bits(kani::any());
+        let end_x = f32::from_bits(kani::any());
+        let displacement = f32::from_bits(kani::any());
+        kani::assume((0.0..=max_x).contains(&start_x) && (0.0..=max_x).contains(&end_x));
+
+        let dx = end_x - start_x;
+        // Treat the interpolation error as a premise. This checks the
+        // rounding and column conversion performed by the actual anchor.
+        let error = 1.0 / 4096.0;
+        kani::assume((dx.min(0.0) - error..=dx.max(0.0) + error).contains(&displacement));
+        let (column, _) = Edge::anchor(start_x + displacement).unwrap();
+        assert!((0..=width + 1).contains(&column));
+    }
+
+    #[kani::proof]
     fn active_ramp_edge_has_a_bounded_first_column() {
         let x = f32::from_bits(kani::any());
         let dx = f32::from_bits(kani::any());
