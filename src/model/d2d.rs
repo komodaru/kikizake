@@ -4478,9 +4478,9 @@ fn bounded_exchanged_cubic_mask(
                 && left.0 < -guard && center.0.abs() <= guard && right.0 > guard
                 && left.1 < -guard && center.1 > -guard && center.1 <= guard
                 && (-guard..=guard).contains(&right.1)
-                && x_at_y_cut(*left, *center, -guard) == f32::NEG_INFINITY
+                && x_at_y_cut(*left, *center, -guard) < -guard
             {
-                // Only the left edge crosses a Y guard, and that cut overflows.
+                // The only Y cut stays beyond the left X guard.
                 return LayerComposition::CopyBacking;
             }
             // Both Y cuts can overflow to the right. Later vertices
