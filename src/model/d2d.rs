@@ -4411,8 +4411,10 @@ fn bounded_exchanged_cubic_mask(
     let frame = Frame::Antialiased;
     let surface = layer_surface(tg, bounds);
     if curve_points(&figures).any(|(x, y)| !(x.abs() <= FIXED_SCAN_LIMIT && y.abs() <= FIXED_SCAN_LIMIT)) {
-        let Some(band) = symmetric_exchanged_cubic_band(&figures, frame) else { return no };
-        return mask_inside_backing(tg, samples16(tg, &[band], wind), surface);
+        let polygons = clip_wide_exchanged_curves(&figures, frame)
+            .or_else(|| symmetric_exchanged_cubic_band(&figures, frame).map(|band| vec![band]));
+        let Some(polygons) = polygons else { return no };
+        return mask_inside_backing(tg, samples16(tg, &polygons, wind), surface);
     }
     let Some(polygons) = clip_flattened_figures_to_guard(&figures, frame) else { return no };
     let samples = samples16(tg, &polygons, wind);
@@ -4459,6 +4461,45 @@ fn bounded_exchanged_cubic_mask(
         return layer_mask(samples);
     }
     no
+}
+
+/// Flatten in device-space f32 before the two guard cuts. The forward
+/// differences and the guard intersections must fit the single-precision path.
+fn clip_wide_exchanged_curves(figures: &[Fig], frame: Frame) -> Option<Vec<Vec<(i64, i64)>>> {
+    let mut left = f32::INFINITY;
+    let mut right = f32::NEG_INFINITY;
+    let mut max_y = 0.0f32;
+    for (x, y) in curve_points(figures) {
+        if !(x.abs() <= f32::MAX / 4.0 && y.abs() <= 64.0) {
+            return None;
+        }
+        left = left.min(x);
+        right = right.max(x);
+        max_y = max_y.max(y.abs());
+    }
+    let width = f64::from(right) - f64::from(left);
+    if width * f64::from(max_y) > f64::from(f32::MAX) * (1.0 - 4.0 * f64::from(f32::EPSILON)) {
+        return None;
+    }
+    for figure in figures {
+        let mut x = figure.start.0;
+        for segment in &figure.segs {
+            match *segment {
+                Seg::L(end) => x = end.0,
+                Seg::C(a, b, end) => {
+                    // Check the initial X differences and the sum used by the first halving.
+                    let dx = end.0 - x;
+                    let d2 = (a.0 - b.0 * 2.0 + end.0) * 6.0;
+                    let d3 = (x - a.0 * 2.0 + b.0) * 6.0;
+                    if ![dx, d2, d3, d2 + d3].into_iter().all(f32::is_finite) {
+                        return None;
+                    }
+                    x = end.0;
+                }
+            }
+        }
+    }
+    clip_flattened_figures_to_guard(figures, frame)
 }
 
 /// The symmetric wide cubic and the straight return cross the target near
