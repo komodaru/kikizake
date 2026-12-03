@@ -4490,9 +4490,10 @@ fn wide_curve_copies_backing(figures: &[Fig]) -> bool {
         && !wide_cubic_x_differences_fit(start.0, a.0, b.0, end.0)
 }
 
-// Two cubics follow a straight crossing. A positive-infinite initial X
-// second difference or a negative-infinite final X second difference on
-// the trailing curve can reduce it to a chord or keep the backing copy.
+// Two cubics follow a straight crossing. The first cubic's overflow
+// keeps the backing copy. On the trailing curve, a positive-infinite
+// initial X second difference or a negative-infinite final one can use
+// the offscreen chord or keep the backing copy.
 fn wide_overflowing_trailing_cubic(figures: &mut [Fig]) -> Option<(&mut Seg, P, bool)> {
     if !curve_points(figures).all(|(x, y)| x.is_finite() && y.abs() <= 64.0) {
         return None;
@@ -4510,7 +4511,7 @@ fn wide_overflowing_trailing_cubic(figures: &mut [Fig]) -> Option<(&mut Seg, P, 
     (start.0 < -guard && c.0 < -guard && d.0 > guard
         && end.0 > guard && figure.start.0 > guard
         && tail.iter().all(|seg| matches!(seg, Seg::L(p) if p.0 > guard))
-        && (d2 == f32::NEG_INFINITY || d3 == f32::INFINITY))
+        && (!first_fits || d2 == f32::NEG_INFINITY || d3 == f32::INFINITY))
         .then_some((last, end, chord))
 }
 
@@ -4528,7 +4529,7 @@ fn wide_cubic_x_differences_fit(start: f32, a: f32, b: f32, end: f32) -> bool {
 /// Flatten in device-space f32 before the two guard cuts. Check the
 /// initial forward differences before the flattener can lose a cubic.
 fn clip_wide_exchanged_curves(figures: &[Fig], frame: Frame) -> Option<Vec<Vec<(i64, i64)>>> {
-    if !curve_points(figures).all(|(x, y)| x.abs() <= f32::MAX / 4.0 && y.abs() <= 64.0) {
+    if !curve_points(figures).all(|(x, y)| x.is_finite() && y.abs() <= 64.0) {
         return None;
     }
     for figure in figures {
@@ -5676,6 +5677,9 @@ fn has_wide_diagonal(figs: &[Fig]) -> bool {
 fn clip_flattened_figures_to_guard(figs: &[Fig], frame: Frame, x_axis: GuardAxis) -> Option<Vec<Vec<(i64, i64)>>> {
     flat_figs(figs, 0.25).iter().map(|f| {
         let points: Vec<_> = fig_points(f).collect();
+        if matches!(x_axis, GuardAxis::XWideLayer) && points.iter().any(|(x, y)| !x.is_finite() || !y.is_finite()) {
+            return None;
+        }
         guard_polygon(&points, frame, x_axis)
     }).collect()
 }
