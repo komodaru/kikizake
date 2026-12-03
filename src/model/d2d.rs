@@ -4494,18 +4494,24 @@ fn bounded_exchanged_cubic_mask(
             } else {
                 false
             };
-            let beyond_right_at_both_y_cuts = if let [Seg::L(a), Seg::L(b), Seg::L(c)] = tail
-                && a.0.abs() <= guard && b.0 > guard && c.0 > guard
+            let right_y_cuts = if let [Seg::L(a), Seg::L(b), Seg::L(c)] = tail
+                && a.0.abs() <= guard && b.0 >= guard && c.0 > guard
                 && a.1 < -guard && b.1 > -guard && b.1 < guard && c.1 > guard
             {
-                x_at_y_cut(*a, *b, -guard) > guard && x_at_y_cut(*b, *c, guard) > guard
+                Some([b.0, x_at_y_cut(*a, *b, -guard), x_at_y_cut(*b, *c, guard)])
             } else {
-                false
+                None
             };
-            if (overflows_to_right || beyond_right_at_both_y_cuts)
-                && finite_tail && join.0 > guard && initial_crossings_defined
-                && wide_cubic_x_differences_fit(start.0, a.0, b.0, join.0)
+            let usable_first_cubic = finite_tail && initial_crossings_defined
+                && wide_cubic_x_differences_fit(start.0, a.0, b.0, join.0);
+            // A join on the guard keeps the backing when the two Y cuts stay on the right.
+            if usable_first_cubic && join.0.to_bits() == guard.to_bits()
+                && right_y_cuts.is_some_and(|xs| xs.into_iter().all(|x| x >= guard))
             {
+                return LayerComposition::CopyBacking;
+            }
+            let beyond_right_at_both_y_cuts = right_y_cuts.is_some_and(|xs| xs.into_iter().all(|x| x > guard));
+            if (overflows_to_right || beyond_right_at_both_y_cuts) && join.0 > guard && usable_first_cubic {
                 figure.segs.truncate(2);
             } else if !compact_tail && !omit_wide_tail && finite_tail && tail.windows(2).any(indeterminate_y_cut) {
                 if join.0 <= guard || !initial_crossings_defined {
