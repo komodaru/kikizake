@@ -85,6 +85,9 @@ def usageOk (d : Desc) (init : Bool) : Bool :=
   | 0xffffffff => d.bind == 0 && d.cpu != 0
   | _ => false
 
+/-- D3DRES.DESC.SHARED: SHARED and SHARED_KEYEDMUTEX exclude each other. -/
+def sharedFlagsOk (d : Desc) : Bool := d.misc &&& 0x102 != 0x102
+
 /-- D3DRES.DESC.BUF: a buffer's description -/
 def bufOk (dev : Dev) (d : Desc) : Bool :=
   let d11 := dev.d3d11
@@ -100,7 +103,8 @@ def bufOk (dev : Dev) (d : Desc) : Bool :=
   !(d.usage == 1 && has d.bind 0x80) &&
   !(d.usage == 3 && has d.misc (notU (0x102 ||| cube))) &&
   !(raw && (st || !has d.bind 0x88 || has d.bind (notU 0xab))) &&
-  !(st && (has d.bind (notU 0x488) || d.q == 0 || d.q % 4 != 0 || d.q > 2048 || d.w % d.q != 0))
+  !(st && (has d.bind (notU 0x488) || d.q == 0 || d.q % 4 != 0 || d.q > 2048 || d.w % d.q != 0)) &&
+  sharedFlagsOk d
 
 /-- the buffer's description GetDesc gives: the stride 0 unless structured -/
 def bufOut (dev : Dev) (d : Desc) : Desc :=
@@ -113,6 +117,12 @@ def height (d : Desc) : Nat := if d.dim = 1 then 1 else d.h
 /-- the levels it ends up with -/
 def levels (d : Desc) : Nat :=
   if d.mips = 0 then fullChain d.dim d.w (height d) d.da else d.mips
+
+/-- D3DRES.DESC.SHARED: the shared-handle and GDI-compatible texture restrictions. -/
+def sharedTexOk (d : Desc) : Bool :=
+  sharedFlagsOk d &&
+  !(has d.misc 0x800 && (!has d.misc 0x102 || d.usage != 0 || d.count > 1 || has d.bind 0x40)) &&
+  !(has d.misc 0x200 && (!has d.bind 0x20 || levels d != 1 || d.count > 1 || d.usage == 3))
 
 /-- the misc flags it ends up with (Direct3D 10 drops TEXTURECUBE from 1D and 3D) -/
 def miscOut (dev : Dev) (d : Desc) : Nat :=
@@ -133,7 +143,7 @@ def sizeOk (dev : Dev) (d : Desc) : Bool :=
 /-- what a texture's checks ask of its usage and misc flags: default, immutable, dynamic,
 staging (or 0xffffffff); GENERATE_MIPS, TEXTURECUBE (as kept), GDI_COMPATIBLE,
 RESTRICTED_CONTENT, a flag staging refuses, a flag the API does not know, a flag other than
-TEXTURECUBE -/
+TEXTURECUBE, and the sharing and GDI compatibility checks -/
 structure Flags where
   u0 : Bool
   u1 : Bool
@@ -146,11 +156,12 @@ structure Flags where
   noStaging : Bool
   unknown : Bool
   notCube : Bool
+  sharing : Bool
 
 def flags (dev : Dev) (d : Desc) : Flags :=
   ⟨d.usage == 0, d.usage == 1, d.usage == 2, d.usage == 3 || d.usage == 0xffffffff,
    has d.misc 1, has (miscOut dev d) 4, has d.misc 0x200, has d.misc 0x1000, has d.misc 0x1081,
-   has d.misc (notU (if dev.d3d11 then 0x1387 else 7)), has d.misc (notU 4)⟩
+   has d.misc (notU (if dev.d3d11 then 0x1b87 else 7)), has d.misc (notU 4), sharedTexOk d⟩
 
 /-- D3DRES.DESC.MISC: the misc flags -/
 def miscOk (dev : Dev) (d : Desc) (f : Flags) : Bool :=
@@ -160,7 +171,8 @@ def miscOk (dev : Dev) (d : Desc) (f : Flags) : Bool :=
   !(f.gen && d.bind &&& 0x28 != 0x28) &&
   !(f.gdi && !(d.fmt == 87 || d.fmt == 90 || d.fmt == 91)) &&
   !(f.u3 && f.noStaging) &&
-  !(f.u1 && f.restricted)
+  !(f.u1 && f.restricted) &&
+  f.sharing
 
 /-- the multisampling of a 2D texture -/
 def msOk (dev : Dev) (d : Desc) (f : Flags) (init : Bool) (fx : Facts) : Bool :=
@@ -257,7 +269,7 @@ checked as a staging one (GetDesc giving its usage back) -/
 theorem usage_ff (dev : Dev) (d : Desc) (init : Bool) (fx : Facts) (hd : d.dim ≠ 4) (hb : d.bind = 0) :
     check dev { d with usage := 0xffffffff } init fx = (check dev { d with usage := 3 } init fx).map ({ · with usage := 0xffffffff }) := by
   have ht : texOk dev { d with usage := 0xffffffff } init fx = texOk dev { d with usage := 3 } init fx := by
-    simp [texOk, flags, miscOut]
+    simp [texOk, flags, miscOut, sharedTexOk, sharedFlagsOk, has, hb]
   have hu : usageOk { d with usage := 0xffffffff } init = usageOk { d with usage := 3 } init := by
     simp [usageOk, hb]
   unfold check
@@ -281,7 +293,7 @@ theorem cube10 (dev : Dev) (d : Desc) (init : Bool) (fx : Facts) (hv : dev.d3d11
   have mo : miscOut dev { d with misc := d.misc &&& notU 4 } = miscOut dev d := by
     simp [miscOut, hv, h2, hm]
   have hf : flags dev { d with misc := d.misc &&& notU 4 } = flags dev d := by
-    simp only [flags, mo, ha, hv]
+    simp only [flags, mo, ha, hv, sharedTexOk, sharedFlagsOk, Nat.and_assoc]
     rfl
   have ht : texOk dev { d with misc := d.misc &&& notU 4 } init fx = texOk dev d init fx := by
     simp only [texOk, hf]
@@ -305,12 +317,13 @@ private theorem tex_holds (dev : Dev) (d : Desc) (init : Bool) (fx : Facts) (hd 
   · rfl
 
 /-- D3DRES.DESC.MISC: a texture takes only the flags its API knows (11: GENERATE_MIPS, SHARED,
-TEXTURECUBE, RESOURCE_CLAMP, SHARED_KEYEDMUTEX, GDI_COMPATIBLE, RESTRICTED_CONTENT; 10: the
+TEXTURECUBE, RESOURCE_CLAMP, SHARED_KEYEDMUTEX, GDI_COMPATIBLE, SHARED_NTHANDLE,
+RESTRICTED_CONTENT; 10: the
 first three); RESTRICTED_CONTENT only on 2D textures, not immutable or staging; GDI_COMPATIBLE
 only of the B8G8R8A8 formats; GENERATE_MIPS only bound as shader resource and target; a cube is
 2D, square, of 6n slices (one cube on Direct3D 10.0) -/
 theorem misc_flags (dev : Dev) (d : Desc) (init : Bool) (fx : Facts) (hd : d.dim ≠ 4) (hok : check dev d init fx ≠ none) :
-    has d.misc (notU (if dev.d3d11 then 0x1387 else 7)) = false ∧
+    has d.misc (notU (if dev.d3d11 then 0x1b87 else 7)) = false ∧
     (has d.misc 0x1000 = true → d.dim = 2 ∧ d.usage ≠ 1 ∧ d.usage ≠ 3) ∧
     (has d.misc 0x200 = true → d.fmt = 87 ∨ d.fmt = 90 ∨ d.fmt = 91) ∧
     (has d.misc 1 = true → d.bind &&& 0x28 = 0x28) ∧
@@ -319,7 +332,7 @@ theorem misc_flags (dev : Dev) (d : Desc) (init : Bool) (fx : Facts) (hd : d.dim
   simp only [texOk, texCore, miscOk, flags, Bool.and_eq_true] at t
   obtain ⟨⟨⟨⟨⟨_, m⟩, _⟩, _⟩, _⟩, _⟩ := t
   simp only [Bool.not_eq_eq_eq_not, Bool.not_true, Bool.and_eq_false_imp] at m
-  obtain ⟨⟨⟨⟨⟨⟨m1, m2⟩, m3⟩, m4⟩, m5⟩, m6⟩, m7⟩ := m
+  obtain ⟨⟨⟨⟨⟨⟨⟨m1, m2⟩, m3⟩, m4⟩, m5⟩, m6⟩, m7⟩, _⟩ := m
   have sub : has d.misc 4096 = true → has d.misc 4225 = true := by
     simp only [has, bne_iff_ne, ne_eq]
     intro h1 h2
@@ -349,6 +362,28 @@ private theorem buf_holds (dev : Dev) (d g : Desc) (init : Bool) (fx : Facts) (h
     (h : check dev d init fx = some g) : bufOk dev d = true ∧ g = bufOut dev d := by
   cases hb : bufOk dev d <;> cases hc : (has d.cpu (notU 0x30000) || !usageOk d init) <;> simp_all [check]
 
+/-- Every accepted resource satisfies the sharing restrictions for its kind. -/
+theorem shared_flags (dev : Dev) (d : Desc) (init : Bool) (fx : Facts)
+    (hok : check dev d init fx ≠ none) :
+    sharedFlagsOk d = true ∧ (d.dim ≠ 4 → sharedTexOk d = true) := by
+  have texture : d.dim ≠ 4 → sharedTexOk d = true := by
+    intro hd
+    have h := tex_holds dev d init fx hd hok
+    simp only [texOk, texCore, miscOk, flags, Bool.and_eq_true] at h
+    obtain ⟨⟨⟨⟨⟨_, m⟩, _⟩, _⟩, _⟩, _⟩ := h
+    exact m.2
+  refine ⟨?_, texture⟩
+  by_cases hd : d.dim = 4
+  · cases h : check dev d init fx with
+    | none => exact (hok h).elim
+    | some g =>
+      have hb := (buf_holds dev d g init fx hd h).1
+      simp only [bufOk, Bool.and_eq_true] at hb
+      exact hb.2
+  · have h := texture hd
+    simp only [sharedTexOk, Bool.and_eq_true] at h
+    exact h.1.1
+
 /-- D3DRES.DESC.BUF: a constant buffer is bound as nothing else and of 16-byte multiples; a
 structured buffer's stride is a multiple of 4 up to 2048 that divides the size; the stride reads
 back 0 unless the buffer is structured -/
@@ -358,7 +393,7 @@ theorem buffers (dev : Dev) (d g : Desc) (init : Bool) (fx : Facts) (hd : d.dim 
     g.q = (if has d.misc 0x40 && dev.d3d11 then d.q else 0) ∧ d.w ≠ 0 := by
   obtain ⟨hb, rfl⟩ := buf_holds dev d g init fx hd h
   simp only [bufOk, Bool.and_eq_true, Bool.not_eq_eq_eq_not, Bool.not_true, Bool.and_eq_false_imp] at hb
-  obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨b1, _⟩, _⟩, b2⟩, _⟩, _⟩, _⟩, _⟩, _⟩, b8⟩ := hb
+  obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨b1, _⟩, _⟩, b2⟩, _⟩, _⟩, _⟩, _⟩, _⟩, b8⟩, _⟩ := hb
   refine ⟨fun hc => ?_, fun hs hv => ?_, by simp [bufOut], by simpa using b1⟩
   · have := b2 hc
     simp only [Bool.or_eq_false_iff, bne_eq_false_iff_eq] at this
