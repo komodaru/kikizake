@@ -539,11 +539,13 @@ fn models_match_windows() {
                 check_target_dpi_drawing(arch, &expected, &actual);
                 check_draw_line_boundaries(arch, &expected, &actual);
                 check_target_rectangle_boundaries(arch, &expected, &actual);
-                let bitmap_updates = expected.cases.iter().filter(|(name, _)| name.starts_with("bitmap-memory-"));
-                assert_eq!(bitmap_updates.clone().count(), 9, "d2dlimits-{arch}: bitmap memory recordings");
-                for reference in bitmap_updates {
-                    let name = &reference.0;
-                    assert_eq!(actual.cases.iter().find(|(n, _)| n == name), Some(reference), "{s}-{arch} {name}");
+                for (prefix, count) in [("bitmap-memory-", 9), ("bitmap-target-", 12)] {
+                    let bitmap_updates = expected.cases.iter().filter(|(name, _)| name.starts_with(prefix));
+                    assert_eq!(bitmap_updates.clone().count(), count, "d2dlimits-{arch}: {prefix} recordings");
+                    for reference in bitmap_updates {
+                        let name = &reference.0;
+                        assert_eq!(actual.cases.iter().find(|(n, _)| n == name), Some(reference), "{s}-{arch} {name}");
+                    }
                 }
                 let mut context = model::ModelContext::recorded(arch, &g);
                 context.fitted = model::Fitted::Answered;

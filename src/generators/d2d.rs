@@ -8531,6 +8531,7 @@ end");
     alpha_bitmap_cases(&mut s);
     bitmap_copy_cases(&mut s);
     bitmap_memory_cases(&mut s);
+    bitmap_render_target_cases(&mut s);
     aligned_opacity_mask_cases(&mut s);
     opacity_mask_fraction_cases(&mut s);
     s
@@ -8775,6 +8776,76 @@ case bitmap-memory-missing
 d2bmpmem 0 null 1 ff
 d2target 3 3
 d2bmpmem 0 null 1 ff
+d2read
+end");
+}
+
+fn bitmap_render_target_cases(s: &mut String) {
+    let initial = "746352ff".repeat(6);
+    for (name, commands) in [
+        ("whole-destination-clipped", "d2bmprt 0 null null"),
+        ("partial-destination-offset", "d2bmprt 0 1 0 1 0 3 2"),
+        ("source-clipped", "d2bmprt 0 null 2 1 7 5"),
+        ("source-reversed", "d2bmprt 0 null 2 2 1 1"),
+        ("destination-empty", "d2bmprt 0 3 2 null"),
+        ("target-dpi-transform", "d2xform 2 0 0 0.5 1 2\nd2dpi 192 48\nd2bmprt 0 null 1 0 3 2\nd2xform 1 0 0 1 0 0\nd2dpi 96 96"),
+        ("active-clip", "d2clip 0 0 2 2 aliased\nd2bmprt 0 null 1 0 3 2\nd2unclip\nd2flush"),
+        ("active-layer", "d2layer 0 0 4 3 1\nd2bmprt 0 null 1 0 3 2\nd2poplayer\nd2flush"),
+    ] {
+        writeln!(s, "case bitmap-target-{name}
+d2target 4 3
+d2aa aliased
+d2bmp 0 3 2 {initial}
+d2clear 180 150 120 255
+d2fill 1 0 2 1 110 90 40 127
+d2fill 2 1 3 2 82 24 71 213
+{commands}
+d2clear 0 0 0 0
+d2drawbmp 0 null 1 nearest
+d2read
+end");
+    }
+    writeln!(s, "case bitmap-target-pending-alpha
+d2target 4 2
+d2aa aliased
+d2bmp 0 2 1 102030ff203040ff
+d2fill 0 0 1 1 210 122 47 149
+d2fill 1 0 2 1 15 132 180 61
+d2bmprt 0 null 0 0 2 1
+d2clear 0 0 0 0
+d2drawbmp 0 2 0 4 1 1 nearest
+d2read
+end
+case bitmap-target-format
+d2target 3 2
+d2aa aliased
+d2clear 60 140 190 255
+d2bmp 0 2 1 a8 50e0
+d2bmprt 0 null 0 0 2 1
+d2flush
+d2clear 0 0 0 0
+d2opacitymask 0 graphics 255 255 255 255 null null
+d2read
+end
+case bitmap-target-fault-before-clip-and-format
+d2target 4 3
+d2aa aliased
+d2clear 72 128 173 255
+d2bmp 0 2 1 a8 4090
+d2tags 19 37
+d2drawbmp 0 null 1 nearest
+d2clip 0 0 2 2 aliased
+d2bmprt 0 null 0 0 2 1
+d2unclip
+d2flush
+d2clear 0 0 0 0
+d2opacitymask 0 graphics 255 255 255 255 null null
+d2read
+end
+case bitmap-target-missing
+d2bmprt 0 null null
+d2target 3 3
+d2bmprt 0 null null
 d2read
 end");
 }
