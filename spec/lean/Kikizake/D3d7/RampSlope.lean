@@ -531,6 +531,28 @@ theorem scaled_x87_division_truncates (n d ne de : Nat)
     rw [shift] at outcome
     exact outcome
 
+private theorem normalized_dyadic_significand (m : Nat) (pos : 0 < m) (small : m < 2 ^ 53) :
+    let shift := 52 - m.log2
+    m.log2 ≤ 52 ∧ 2 ^ 52 ≤ m * 2 ^ shift ∧ m * 2 ^ shift < 2 ^ 53 := by
+  let l := m.log2
+  let shift := 52 - l
+  have logBounds := (Nat.log2_eq_iff (Nat.ne_of_gt pos)).1 (rfl : m.log2 = m.log2)
+  have logRange : l ≤ 52 := by
+    by_cases inRange : l ≤ 52
+    · exact inRange
+    · have big := Nat.pow_le_pow_right (by decide : 0 < 2) (show 53 ≤ l by omega)
+      change 2 ^ l ≤ m ∧ _ at logBounds
+      omega
+  have shiftSum : l + shift = 52 := by dsimp [shift]; omega
+  have shiftNext : l + 1 + shift = 53 := by omega
+  have lower : 2 ^ 52 ≤ m * 2 ^ shift := by
+    rw [← shiftSum, Nat.pow_add]
+    exact Nat.mul_le_mul_right _ logBounds.1
+  have upper : m * 2 ^ shift < 2 ^ 53 := by
+    rw [← shiftNext, Nat.pow_add]
+    exact Nat.mul_lt_mul_of_pos_right logBounds.2 (Nat.pow_pos (by decide))
+  exact ⟨logRange, lower, upper⟩
+
 /-- Binary64 represents this positive dyadic exactly. Both the significand
 and the scale bounds include the exact product of finite binary32 values
 whose individual binary32 significands have at most 24 bits. -/
@@ -545,20 +567,10 @@ private theorem dyadic_round_binary64_exact (m k : Nat)
   let delta : Int := (l : Int) - k
   let q : Int := delta - 52
   have logBounds := (Nat.log2_eq_iff (Nat.ne_of_gt pos)).1 (rfl : m.log2 = m.log2)
-  have logRange : l ≤ 52 := by
-    by_cases inRange : l ≤ 52
-    · exact inRange
-    · have big := Nat.pow_le_pow_right (by decide : 0 < 2) (show 53 ≤ l by omega)
-      change 2 ^ l ≤ m ∧ _ at logBounds
-      omega
-  have shiftSum : l + shift = 52 := by dsimp [shift]; omega
-  have shiftNext : l + 1 + shift = 53 := by omega
-  have normalizedLower : 2 ^ 52 ≤ m * 2 ^ shift := by
-    rw [← shiftSum, Nat.pow_add]
-    exact Nat.mul_le_mul_right _ logBounds.1
-  have normalizedUpper : m * 2 ^ shift < 2 ^ 53 := by
-    rw [← shiftNext, Nat.pow_add]
-    exact Nat.mul_lt_mul_of_pos_right logBounds.2 (Nat.pow_pos (by decide))
+  obtain ⟨logRange, normalizedLower, normalizedUpper⟩ := normalized_dyadic_significand m pos small
+  change l ≤ 52 at logRange
+  change 2 ^ 52 ≤ m * 2 ^ shift at normalizedLower
+  change m * 2 ^ shift < 2 ^ 53 at normalizedUpper
   have denLog : (2 ^ k).log2 = k := by
     simp
   have logs : (m.log2 : Int) - ((2 ^ k).log2 : Int) = delta := by
@@ -723,6 +735,151 @@ theorem widened_ramp_product_is_exact (m n em en : Nat)
   rw [round_common_power_of_two _ _ _ _ pos (Nat.pow_pos (by decide))]
   exact dyadic_round_binary64_exact _ _ pos fit (by dsimp [k]; omega)
 
+/-- Decode an already normalized positive binary64 word. -/
+private theorem binary64_positive_normal_sig_ex (m e : Nat)
+    (normal : 4503599627370496 ≤ m ∧ m < 9007199254740992)
+    (expRange : 1 ≤ e ∧ e < 2047) :
+    let bits := e * 4503599627370496 + (m - 4503599627370496)
+    Kikizake.Float.sig ⟨52,11⟩ bits = m ∧ Kikizake.Float.ex ⟨52,11⟩ bits = (e : Int) - 1075 := by
+  let bits := e * 4503599627370496 + (m - 4503599627370496)
+  have fraction : m - 4503599627370496 < 4503599627370496 := by omega
+  have expField : Kikizake.Float.expField ⟨52,11⟩ bits = e := by
+    unfold Kikizake.Float.expField
+    rw [Nat.shiftRight_eq_div_pow]
+    change (e * 4503599627370496 + (m - 4503599627370496)) / 4503599627370496 % 2048 = _
+    rw [Nat.mul_comm e, Nat.mul_add_div (by decide : 0 < 4503599627370496),
+      Nat.div_eq_of_lt fraction, Nat.add_zero, Nat.mod_eq_of_lt (by omega : e < 2048)]
+  have frac : Kikizake.Float.frac ⟨52,11⟩ bits = m - 4503599627370496 := by
+    change (e * 4503599627370496 + (m - 4503599627370496)) % 4503599627370496 = _
+    rw [Nat.mul_add_mod_self_right, Nat.mod_eq_of_lt fraction]
+  change Kikizake.Float.sig ⟨52,11⟩ bits = m ∧ Kikizake.Float.ex ⟨52,11⟩ bits = (e : Int) - 1075
+  simp only [Kikizake.Float.sig, Kikizake.Float.ex, expField, frac, Nat.ne_of_gt expRange.1, ite_false]
+  change m - 4503599627370496 + 4503599627370496 = m ∧ (e : Int) - 1023 - 52 = (e : Int) - 1075
+  omega
+
+/-- Round a positive, finite binary64 value to binary32. -/
+private def narrowPositiveBinary64 (x : Nat) : Nat :=
+  let F : Kikizake.Float.Fmt := ⟨52,11⟩
+  let s := Kikizake.Float.pow2 (Kikizake.Float.ex F x)
+  Kikizake.Float.round ⟨23,8⟩ false (Kikizake.Float.sig F x * s.1) s.2
+
+/-- Exact widening and multiplication before a binary32 cast preserve the
+same exact dyadic passed to final rounding. -/
+private theorem narrow_rounded_dyadic_binary64 (m k : Nat)
+    (pos : 0 < m) (small : m < 2 ^ 53) (scale : k ≤ 1022) :
+    narrowPositiveBinary64 (Kikizake.Float.round ⟨52,11⟩ false m (2 ^ k)) =
+      Kikizake.Float.round ⟨23,8⟩ false m (2 ^ k) := by
+  let l := m.log2
+  let shift := 52 - l
+  let e : Int := (l : Int) - k + 1023
+  let n := m * 2 ^ shift
+  obtain ⟨logRange, normalizedLower, normalizedUpper⟩ := normalized_dyadic_significand m pos small
+  change l ≤ 52 at logRange
+  change 2 ^ 52 ≤ n at normalizedLower
+  change n < 2 ^ 53 at normalizedUpper
+  have eRange : 1 ≤ e.toNat ∧ e.toNat < 2047 := by dsimp [e]; omega
+  obtain ⟨outSig, outExp⟩ := binary64_positive_normal_sig_ex n e.toNat
+    ⟨normalizedLower, normalizedUpper⟩ eRange
+  have castExp : (e.toNat : Int) - 1075 = -((k + shift : Nat) : Int) := by dsimp [e,shift]; omega
+  have normalized : Kikizake.Float.round ⟨52,11⟩ false m (2 ^ k) =
+      e.toNat * 4503599627370496 + (n - 4503599627370496) :=
+    dyadic_round_binary64_exact m k pos small scale
+  rw [normalized]
+  unfold narrowPositiveBinary64
+  dsimp only
+  rw [outSig, outExp, castExp]
+  by_cases s : k + shift = 0
+  · have kZero : k = 0 := by omega
+    have shiftZero : shift = 0 := by omega
+    simp [kZero, n, shiftZero, Kikizake.Float.pow2]
+  · have neg : ¬ 0 ≤ -((k + shift : Nat) : Int) := by omega
+    have shifted : (-(-((k + shift : Nat) : Int))).toNat = k + shift := by omega
+    simp only [Kikizake.Float.pow2, neg, ite_false, shifted, Nat.mul_one, n, Nat.pow_add]
+    exact round_common_power_of_two _ _ _ _ pos (Nat.pow_pos (by decide : 0 < 2)) false
+
+
+private def normalBinary32 (m e : Nat) : Nat :=
+  e * 8388608 + (m - 8388608)
+
+private theorem binary32_positive_normal_parts (m e : Nat)
+    (normal : 8388608 ≤ m ∧ m < 16777216)
+    (expRange : 1 ≤ e ∧ e ≤ 254) :
+    let x := normalBinary32 m e
+    Kikizake.Float.sign ⟨23,8⟩ x = false ∧ Kikizake.Float.isNaN ⟨23,8⟩ x = false ∧
+      Kikizake.Float.isInf ⟨23,8⟩ x = false ∧ Kikizake.Float.sig ⟨23,8⟩ x = m ∧
+      Kikizake.Float.ex ⟨23,8⟩ x = (e : Int) - 150 := by
+  let x := normalBinary32 m e
+  have small : m - 8388608 < 8388608 := by omega
+  have expField : Kikizake.Float.expField ⟨23,8⟩ x = e := by
+    unfold Kikizake.Float.expField
+    rw [Nat.shiftRight_eq_div_pow]
+    change (e * 8388608 + (m - 8388608)) / 8388608 % 256 = _
+    rw [Nat.mul_comm e, Nat.mul_add_div (by decide : 0 < 8388608), Nat.div_eq_of_lt small,
+      Nat.add_zero, Nat.mod_eq_of_lt (by omega : e < 256)]
+  have fraction : Kikizake.Float.frac ⟨23,8⟩ x = m - 8388608 := by
+    change (e * 8388608 + (m - 8388608)) % 8388608 = _
+    rw [Nat.mul_add_mod_self_right, Nat.mod_eq_of_lt small]
+  have sign : Kikizake.Float.sign ⟨23,8⟩ x = false := by
+    unfold Kikizake.Float.sign
+    rw [Nat.shiftRight_eq_div_pow]
+    have top : x < 2147483648 := by dsimp [x, normalBinary32]; omega
+    change (x / 2147483648 % 2 == 1) = false
+    rw [Nat.div_eq_of_lt top]
+    rfl
+  change Kikizake.Float.sign ⟨23,8⟩ x = false ∧ Kikizake.Float.isNaN ⟨23,8⟩ x = false ∧
+    Kikizake.Float.isInf ⟨23,8⟩ x = false ∧ Kikizake.Float.sig ⟨23,8⟩ x = m ∧
+    Kikizake.Float.ex ⟨23,8⟩ x = (e : Int) - 150
+  simp [sign, Kikizake.Float.isNaN, Kikizake.Float.isInf, Kikizake.Float.sig, Kikizake.Float.ex,
+    Kikizake.Float.bias, expField, fraction, show e ≠ 0 by omega]
+  omega
+
+/-- The binary32 row displacement agrees with widening the inputs, computing
+the exact binary64 product, and rounding that product once to binary32. -/
+theorem ramp_product_rounds_once (m n em en : Nat)
+    (mNormal : 8388608 ≤ m ∧ m < 16777216)
+    (nNormal : 8388608 ≤ n ∧ n < 16777216)
+    (mRange : 1 ≤ em ∧ em ≤ 254)
+    (nRange : 1 ≤ en ∧ en ≤ 254)
+    (exponentBound : em + en ≤ 300) :
+    narrowPositiveBinary64 (widenedRampProduct m n em en) =
+      Kikizake.Float.mul ⟨23,8⟩ (normalBinary32 m em) (normalBinary32 n en) := by
+  let k := 300 - (em + en)
+  have pos : 0 < m * n := Nat.mul_pos (by omega) (by omega)
+  have fit : m * n < 2 ^ 53 := by
+    calc
+      m * n ≤ 16777216 * 16777216 := Nat.mul_le_mul (by omega) (by omega)
+      _ < 2 ^ 53 := by decide
+  have scale : k ≤ 1022 := by dsimp [k]; omega
+  have exactWord : widenedRampProduct m n em en =
+      Kikizake.Float.round ⟨52,11⟩ false (m * n) (2 ^ k) := by
+    let product := m * n
+    let field := ((product.log2 : Int) - k + 1023).toNat
+    have wide : widenedRampProduct m n em en =
+        field * 4503599627370496 + (product * 2 ^ (52 - product.log2) - 4503599627370496) :=
+      widened_ramp_product_is_exact _ _ _ _ mNormal nNormal mRange nRange exponentBound
+    have dyadic : Kikizake.Float.round ⟨52,11⟩ false product (2 ^ k) =
+        field * 4503599627370496 + (product * 2 ^ (52 - product.log2) - 4503599627370496) :=
+      dyadic_round_binary64_exact _ _ pos fit scale
+    exact wide.trans dyadic.symm
+  calc
+    narrowPositiveBinary64 (widenedRampProduct m n em en) =
+        narrowPositiveBinary64 (Kikizake.Float.round ⟨52,11⟩ false (m * n) (2 ^ k)) :=
+      congrArg narrowPositiveBinary64 exactWord
+    _ = Kikizake.Float.round ⟨23,8⟩ false (m * n) (2 ^ k) :=
+      narrow_rounded_dyadic_binary64 _ _ pos fit scale
+    _ = _ := ?_
+  clear exactWord
+  obtain ⟨mSign, mNaN, mInf, mSig, mExp⟩ := binary32_positive_normal_parts _ _ mNormal mRange
+  obtain ⟨nSign, nNaN, nInf, nSig, nExp⟩ := binary32_positive_normal_parts _ _ nNormal nRange
+  have shift : (em : Int) - 150 + ((en : Int) - 150) = -(k : Int) := by dsimp [k]; omega
+  rw [finite_mul_uses_exact_product _ _ _ mNaN nNaN mInf nInf, mSign, nSign, mSig, nSig, mExp, nExp, shift]
+  by_cases zero : k = 0
+  · simp [Kikizake.Float.pow2, zero]
+  · have neg : ¬ 0 ≤ -(k : Int) := by omega
+    have exponent : (-(-(k : Int))).toNat = k := by omega
+    simp only [show (false != false) = false by decide, Kikizake.Float.pow2, neg, ite_false,
+      exponent, Nat.mul_one]
+
 def mirrors : List Mirror := [
   ⟨"d3d7.ramp_normalized_x87_division", fun
     | [a, b] => do
@@ -755,7 +912,8 @@ def mirrors : List Mirror := [
       let en ← nat bx
       if 8388608 ≤ m ∧ m < 16777216 ∧ 8388608 ≤ n ∧ n < 16777216 ∧
           1 ≤ em ∧ em ≤ 254 ∧ 1 ≤ en ∧ en ≤ 254 ∧ em + en ≤ 300 then
-        pure [Int.ofNat (widenedRampProduct m n em en)]
+        let product := widenedRampProduct m n em en
+        pure [Int.ofNat product, Int.ofNat (narrowPositiveBinary64 product)]
       else none
     | _ => none⟩
 ]
