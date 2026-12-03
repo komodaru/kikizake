@@ -539,6 +539,15 @@ fn models_match_windows() {
                 check_target_dpi_drawing(arch, &expected, &actual);
                 check_draw_line_boundaries(arch, &expected, &actual);
                 check_target_rectangle_boundaries(arch, &expected, &actual);
+                let mut context = model::ModelContext::recorded(arch, &g);
+                context.fitted = model::Fitted::Answered;
+                let fitted_masks = cases.iter().filter(|c| c.name.starts_with("opacity-mask-filtered-other-extent-"));
+                assert_eq!(fitted_masks.clone().count(), 4, "d2dlimits-{arch}: opacity sampling recordings");
+                for probe in fitted_masks {
+                    let reference = expected.cases.iter().find(|(name, _)| *name == probe.name).unwrap();
+                    let actual = context.evaluate(|| model::run_case(probe)).unwrap();
+                    assert_eq!(actual, reference.1, "{s}-{arch} {}", probe.name);
+                }
                 let cubic_paths = expected.cases.iter().filter(|(name, _)| name.starts_with("cubic-path-"));
                 assert_eq!(cubic_paths.clone().count(), 43, "{s}-{arch}: cubic path recordings");
                 for reference in cubic_paths {

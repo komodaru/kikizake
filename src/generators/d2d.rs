@@ -8584,6 +8584,21 @@ d2opacitymask 0 graphics 231 47 157 173 {rects}
 d2read
 end");
     }
+    for (axis, bounds, texels) in [
+        ("x", "0.0625 0 3.1875 1 0 0 2 1", ["00000000000000ff00000000000000ff", "00000000000000ff00000000000000ff00000000000000ff"]),
+        ("y", "0 0.0625 1 3.1875 0 0 1 2", ["0000000000000000000000ff000000ff", "000000000000000000000000000000ff000000ff000000ff"]),
+    ] {
+        for (other_extent, texels) in (2..=3).zip(texels) {
+            let (w, h) = if axis == "x" { (2, other_extent) } else { (other_extent, 2) };
+            writeln!(s, "case opacity-mask-filtered-other-extent-{axis}-{other_extent}
+d2target 8 8
+d2aa aliased
+d2bmp 0 {w} {h} {texels}
+d2opacitymask 0 graphics 255 255 255 255 {bounds}
+d2read
+end");
+        }
+    }
 }
 
 pub fn d2dhugecurve() -> String {

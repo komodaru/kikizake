@@ -47598,3 +47598,31 @@ d2bmp 0 3 2 0000000010203040203050804070c0ff0f10185401020313
 d2opacitymask 0 graphics 231 47 157 173 0.125 -0.25 5.625 4.5 null
 d2read
 end
+case opacity-mask-filtered-other-extent-x-2
+d2target 8 8
+d2aa aliased
+d2bmp 0 2 2 00000000000000ff00000000000000ff
+d2opacitymask 0 graphics 255 255 255 255 0.0625 0 3.1875 1 0 0 2 1
+d2read
+end
+case opacity-mask-filtered-other-extent-x-3
+d2target 8 8
+d2aa aliased
+d2bmp 0 2 3 00000000000000ff00000000000000ff00000000000000ff
+d2opacitymask 0 graphics 255 255 255 255 0.0625 0 3.1875 1 0 0 2 1
+d2read
+end
+case opacity-mask-filtered-other-extent-y-2
+d2target 8 8
+d2aa aliased
+d2bmp 0 2 2 0000000000000000000000ff000000ff
+d2opacitymask 0 graphics 255 255 255 255 0 0.0625 1 3.1875 0 0 1 2
+d2read
+end
+case opacity-mask-filtered-other-extent-y-3
+d2target 8 8
+d2aa aliased
+d2bmp 0 3 2 000000000000000000000000000000ff000000ff000000ff
+d2opacitymask 0 graphics 255 255 255 255 0 0.0625 1 3.1875 0 0 1 2
+d2read
+end
