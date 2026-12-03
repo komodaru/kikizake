@@ -28,7 +28,7 @@ fn x87(x: f64) -> f32 {
     }
 }
 
-fn x87_div(a: f32, b: f32) -> f32 {
+pub(crate) fn x87_div(a: f32, b: f32) -> f32 {
     x87(f64::from(a) / f64::from(b))
 }
 

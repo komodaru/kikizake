@@ -10,6 +10,7 @@ use std::process::{Command, Stdio};
 
 mod d3d11;
 mod d3d12;
+mod d3d7;
 mod d3d9;
 mod d3d9tex;
 mod d3dx9;
@@ -54,6 +55,7 @@ pub fn mirrors() -> Vec<&'static Mirror> {
         gdiplus::MIRRORS,
         d3d12::MIRRORS,
         dxgi::MIRRORS,
+        d3d7::MIRRORS,
         d3d9::MIRRORS,
         d3d9tex::MIRRORS,
         d3d11::MIRRORS,
