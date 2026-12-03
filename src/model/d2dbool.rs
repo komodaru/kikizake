@@ -1547,14 +1547,27 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
     } else {
         0
     };
-    // Two copies of a closed line-cubic-line-line figure. The cubic endpoint
-    // and following line endpoint must snap to distinct vertices.
+    let returns_through_start = |figure: &Fig, end, next| {
+        let along = |(x, y)| (y, x);
+        let start = along(workspace.snap(figure.start));
+        let end = along(workspace.snap(end));
+        let next = along(workspace.snap(next));
+        (end < start && start < next) || (next < start && start < end)
+    };
+    // A closing straight edge can be authored explicitly or supplied by the
+    // scanner. Use the three preceding segments to match the two paths.
+    let straight_return = |figure: &Fig| match figure.segs.as_slice() {
+        [line @ Seg::L(_), cubic @ Seg::C(_, _, end), tail @ Seg::L(next), closing @ ..]
+            if figure.closed && returns_through_start(figure, *end, *next)
+                && (closing.is_empty() || matches!(closing, [Seg::L(last)]
+                    if workspace.snap(*last) == workspace.snap(figure.start))) =>
+            Some((figure.start, [*line, *cubic, *tail])),
+        _ => None,
+    };
     let straight_return_pair = collinear_pair && cubics_per_operand == 1
-        && matches!(inputs.as_slice(), [(false, left), (false, right)] if left == right
-            && matches!(left.as_slice(), [figure] if figure.closed
-                && matches!(figure.segs.as_slice(), [Seg::L(_), Seg::C(_, _, end), Seg::L(next), Seg::L(last)]
-                    if workspace.snap(*end) != workspace.snap(*next)
-                        && workspace.snap(*last) == workspace.snap(figure.start))));
+        && matches!(inputs.as_slice(), [(false, left), (false, right)]
+            if matches!((left.as_slice(), right.as_slice()), ([a], [b])
+                if straight_return(a).is_some_and(|path| straight_return(b) == Some(path))));
     // A centered near-singular ellipse can cut the same span repeatedly. Emit
     // the original crossing and keep each span's own point for the next cut.
     let is_near_singular_ellipse = |g: &Geom| g.is_ellipse()
