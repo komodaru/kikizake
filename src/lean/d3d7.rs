@@ -70,9 +70,10 @@ pub const MIRRORS: &[Mirror] = &[
             if em.checked_add(*en)? > 300 {
                 return None;
             }
-            let a = f64::from(normal(*m, *em)?);
-            let b = f64::from(normal(*n, *en)?);
-            one(i64::try_from((a * b).to_bits()).ok()?)
+            let a = normal(*m, *em)?;
+            let b = normal(*n, *en)?;
+            let wide = f64::from(a) * f64::from(b);
+            Some(vec![i64::try_from(wide.to_bits()).ok()?, i64::from((a * b).to_bits())])
         },
     },
 ];
