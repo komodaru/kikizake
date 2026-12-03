@@ -3310,7 +3310,7 @@ impl D2d {
                                             // The failed attached cut still copies the composed backing.
                                             LayerComposition::CopyBacking
                                         } else {
-                                            exchanged_cubic_composition(figs, *wind, attached, &m, local, tg)
+                                            exchanged_cubic_composition(figs, *wind, attached, &m, local, tg, surface)
                                         }
                                     } else if let Geom::Xf(inner, attached) = g.as_ref()
                                         && let Geom::RRect([l, _, r, _, rx, _]) = inner.as_ref()
@@ -4291,6 +4291,7 @@ fn exchanged_cubic_composition(
     world: &M,
     [left, top, right, bottom]: [f32; 4],
     tg: &Target,
+    bounds: [f64; 4],
 ) -> LayerComposition {
     if !(left.is_finite() && right.is_finite() && (top.is_infinite() || bottom.is_infinite())
         && !(top.is_nan() || bottom.is_nan()))
@@ -4361,7 +4362,8 @@ fn exchanged_cubic_composition(
             // The finite cubic and line vertices are entirely beyond the guard.
             return LayerComposition::Mask(vec![0; tg.px.len()]);
         }
-        return LayerComposition::Unmodeled;
+        return bounded_exchanged_cubic_mask(tg, wind, curves, &vertices, attached_point,
+            |(x, y)| (device_x(y), x * world[1] + world[5]), bounds);
     }
     // The remaining consecutive finite vertices form closed polygons for the mask.
     let mut polygons = Vec::new();
@@ -4374,6 +4376,84 @@ fn exchanged_cubic_composition(
         polygons.push(polygon);
     }
     layer_mask(samples16(tg, &polygons, wind))
+}
+
+/// Join the finite ends of each run around the discarded infinite vertices.
+fn bounded_exchanged_cubic_mask(
+    tg: &Target,
+    wind: bool,
+    curves: &[Seg],
+    vertices: &[P],
+    attached: impl Fn(P) -> P,
+    device: impl Fn(P) -> P,
+    bounds: [f64; 4],
+) -> LayerComposition {
+    let no = LayerComposition::Unmodeled;
+    let Some(first_cut) = vertices.iter().position(|p| p.1.is_infinite()) else { return no };
+    let Some(last_cut) = vertices.iter().rposition(|p| p.1.is_infinite()) else { return no };
+    let Some((start, suffix)) = vertices.get(last_cut.saturating_add(1)..).and_then(<[P]>::split_first) else { return no };
+    let Some(prefix) = vertices.get(1..first_cut) else { return no };
+    let Some(middle) = vertices.get(first_cut..=last_cut) else { return no };
+    let mut segs = Vec::new();
+    segs.extend(suffix.iter().copied().map(|p| Seg::L(device(p))));
+    for &segment in curves {
+        let Seg::C(a, b, c) = segment else { return no };
+        segs.push(Seg::C(device(attached(a)), device(attached(b)), device(attached(c))));
+    }
+    segs.extend(prefix.iter().copied().map(|p| Seg::L(device(p))));
+    let mut figures = vec![Fig { start: device(*start), segs, closed: true }];
+    for run in middle.split(|p| p.1.is_infinite()).filter(|run| run.len() >= 3) {
+        if let Some((first, rest)) = run.split_first() {
+            let segs = rest.iter().copied().map(|p| Seg::L(device(p))).collect();
+            figures.push(Fig { start: device(*first), segs, closed: true });
+        }
+    }
+    if curve_points(&figures).any(|(x, y)| !(x.abs() <= FIXED_SCAN_LIMIT && y.abs() <= FIXED_SCAN_LIMIT)) {
+        return no;
+    }
+    let frame = Frame::Antialiased;
+    let Some(polygons) = clip_flattened_figures_to_guard(&figures, frame) else { return no };
+    let mut samples = samples16(tg, &polygons, wind);
+    let ordered = |p: f32, a: f32, b: f32, q: f32| {
+        (p <= a && a <= b && b <= q) || (p >= a && a >= b && b >= q)
+    };
+    let axis_straight = figures.iter().all(|figure| {
+        let mut start = figure.start;
+        figure.segs.iter().all(|seg| match *seg {
+            Seg::L(end) => {
+                start = end;
+                true
+            }
+            Seg::C(a, b, end) => {
+                let (x, y) = start;
+                start = end;
+                (y == a.1 && y == b.1 && y == end.1 && ordered(x, a.0, b.0, end.0))
+                    || (x == a.0 && x == b.0 && x == end.0 && ordered(y, a.1, b.1, end.1))
+            }
+        })
+    });
+    if axis_straight {
+        // Straight cubic runs and lines make the measured mask inside backing.
+        let [left, top, right, bottom] = layer_surface(tg, bounds);
+        for (y, row) in samples.chunks_mut(tg.w.max(1)).enumerate() {
+            for (x, pixel) in row.iter_mut().enumerate() {
+                if !(left..right).contains(&x) || !(top..bottom).contains(&y) {
+                    *pixel = 0;
+                }
+            }
+        }
+        return layer_mask(samples);
+    }
+    // A curved run can preserve the destination when both the guard cut
+    // and the fixed-point curve scan find no covered samples.
+    if samples.iter().all(|&p| p == 0)
+        && fixed_curves(tg, &figures, frame, CurveClip::StrokeOrLayer).is_ok_and(|ps| {
+            samples16(tg, &ps, wind).iter().all(|&p| p == 0)
+        })
+    {
+        return layer_mask(samples);
+    }
+    no
 }
 
 fn layer_axis_overflow(
@@ -4441,14 +4521,7 @@ fn layer_push(tg: &mut Target, inside: Option<Vec<u64>>, o: f32, bounds: [f64; 4
     push_layer(tg, composition, o, bounds)
 }
 
-fn push_layer(tg: &mut Target, composition: LayerComposition, o: f32, bounds: [f64; 4]) -> Res<()> {
-    // (MEASURED, D2D.LAYER.INUSE: the one ID2D1Layer pushed again while pushed is
-    // D2DERR_LAYER_ALREADY_IN_USE)
-    if tg.stack.iter().any(|p| matches!(p, Pushed::Layer(_))) {
-        hit(clause::D2D_LAYER_INUSE);
-        tg.fail(D2DERR_LAYER_ALREADY_IN_USE, Drawn::Dropped);
-        return Ok(());
-    }
+fn layer_surface(tg: &Target, bounds: [f64; 4]) -> [usize; 4] {
     let [l, t, r, b] = bounds;
     let bounds = if l < r && t < b { pixel_bounds(bounds) } else { [0; 4] };
     let mut surface = intersect_bounds([0, 0, tg.w, tg.h], bounds);
@@ -4457,6 +4530,18 @@ fn push_layer(tg: &mut Target, composition: LayerComposition, o: f32, bounds: [f
             surface = intersect_bounds(surface, clip.surface());
         }
     }
+    surface
+}
+
+fn push_layer(tg: &mut Target, composition: LayerComposition, o: f32, bounds: [f64; 4]) -> Res<()> {
+    // (MEASURED, D2D.LAYER.INUSE: the one ID2D1Layer pushed again while pushed is
+    // D2DERR_LAYER_ALREADY_IN_USE)
+    if tg.stack.iter().any(|p| matches!(p, Pushed::Layer(_))) {
+        hit(clause::D2D_LAYER_INUSE);
+        tg.fail(D2DERR_LAYER_ALREADY_IN_USE, Drawn::Dropped);
+        return Ok(());
+    }
+    let surface = layer_surface(tg, bounds);
     let [left, top, right, bottom] = surface;
     let composition = if matches!(composition, LayerComposition::Unmodeled) && (left >= right || top >= bottom) {
         LayerComposition::CopyBacking

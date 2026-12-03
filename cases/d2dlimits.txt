@@ -41517,7 +41517,7 @@ d2xform 1 0 0 1 0 0
 d2fill 0 0 8 8 255 192 33 255
 d2read
 end
-case layer-swapped-cubic-finite-guard-above-open
+case layer-swapped-cubic-finite-guard-above-preserve
 d2target 8 8
 d2clear 19 55 87 201
 d2path 0 alt m 0x09ccccb4 1 c 0x00e66666 0 0x00e66666 1.25 0x00e66666 2 c 0x00e66666 2.75 0x09cccd9a 3.75 0x09ccccb4 3.5 6 2.5 z
@@ -41613,6 +41613,122 @@ d2inv 0 0x7f000000 -2 0 2 0
 d2bounds 1
 d2bounds 1 0 -0.375 -0.625 0 0 4
 d2xform 0 -0.375 -0.625 0 0 4
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-swapped-cubic-finite-axis-rectangle-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m 0x09cccd9a 0 c 0x09800000 0 0x07000000 0 0x00e66666 0 c 0x00e66666 1 0x00e66666 2 0x00e66666 3 c 0x07000000 3 0x09800000 3 0x09cccd9a 3 6 2.5 z
+d2xf 1 0 0 0x7f000000 -2 0 2 0
+d2inv 0 0x7f000000 -2 0 2 0
+d2bounds 1
+d2bounds 1 0 -0.375 0.625 0 0 4
+d2xform 0 -0.375 0.625 0 0 4
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-swapped-cubic-finite-axis-rectangle-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m 0x09cccd9a 0 c 0x09800000 0 0x07000000 0 0x00e66666 0 c 0x00e66666 1 0x00e66666 2 0x00e66666 3 c 0x07000000 3 0x09800000 3 0x09cccd9a 3 6 2.5 z
+d2xf 1 0 0 0x7f000000 -2 0 2 0
+d2inv 0 0x7f000000 -2 0 2 0
+d2bounds 1
+d2bounds 1 0 -0.375 0.625 0 0 4
+d2xform 0 -0.375 0.625 0 0 4
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-swapped-cubic-finite-axis-reflected-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 wind m 0x89cccd9a 0 c 0x89800000 0 0x87000000 0 0x80e66666 0 c 0x80e66666 1 0x80e66666 2 0x80e66666 3 c 0x87000000 3 0x89800000 3 0x89cccd9a 3 6 2.5 o
+d2xf 1 0 0 0x7f000000 -2 0 2 0
+d2inv 0 0x7f000000 -2 0 2 0
+d2bounds 1
+d2bounds 1 0 -0.375 -0.625 0 -.25 4
+d2xform 0 -0.375 -0.625 0 -.25 4
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-swapped-cubic-finite-axis-reflected-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 wind m 0x89cccd9a 0 c 0x89800000 0 0x87000000 0 0x80e66666 0 c 0x80e66666 1 0x80e66666 2 0x80e66666 3 c 0x87000000 3 0x89800000 3 0x89cccd9a 3 6 2.5 o
+d2xf 1 0 0 0x7f000000 -2 0 2 0
+d2inv 0 0x7f000000 -2 0 2 0
+d2bounds 1
+d2bounds 1 0 -0.375 -0.625 0 -.25 4
+d2xform 0 -0.375 -0.625 0 -.25 4
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-swapped-cubic-finite-axis-offscreen-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m 0x09cccd9a 0 c 0x09800000 0 0x07000000 0 0x03000000 0 c 0x03000000 1 0x03000000 2 0x03000000 3 c 0x07000000 3 0x09800000 3 0x09cccd9a 3 -6 2.5 z
+d2xf 1 0 0 0x7f000000 -2 0 2 0
+d2inv 0 0x7f000000 -2 0 2 0
+d2bounds 1
+d2bounds 1 0 -0.375 0.625 0 0 4
+d2xform 0 -0.375 0.625 0 0 4
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-swapped-cubic-finite-axis-offscreen-preserve
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m 0x09cccd9a 0 c 0x09800000 0 0x07000000 0 0x03000000 0 c 0x03000000 1 0x03000000 2 0x03000000 3 c 0x07000000 3 0x09800000 3 0x09cccd9a 3 -6 2.5 z
+d2xf 1 0 0 0x7f000000 -2 0 2 0
+d2inv 0 0x7f000000 -2 0 2 0
+d2bounds 1
+d2bounds 1 0 -0.375 0.625 0 0 4
+d2xform 0 -0.375 0.625 0 0 4
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-swapped-cubic-finite-axis-disjoint-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 wind m 0x09cccd9a 0 c 0x09800000 0 0x07000000 0 0x00e66666 0 c 0x00e66666 .25 0x00e66666 .75 0x00e66666 1 c 0x07000000 1 0x09800000 1 0x09cccd9a 1 -6 1 0x09cccd9a 2 0x80e66666 3 0x09cccd9a 4 6 4 z
+d2xf 1 0 0 0x7f000000 -2 0 2 0
+d2inv 0 0x7f000000 -2 0 2 0
+d2bounds 1
+d2bounds 1 0 -0.375 0.625 0 0 4
+d2xform 0 -0.375 0.625 0 0 4
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-swapped-cubic-finite-axis-disjoint-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 wind m 0x09cccd9a 0 c 0x09800000 0 0x07000000 0 0x00e66666 0 c 0x00e66666 .25 0x00e66666 .75 0x00e66666 1 c 0x07000000 1 0x09800000 1 0x09cccd9a 1 -6 1 0x09cccd9a 2 0x80e66666 3 0x09cccd9a 4 6 4 z
+d2xf 1 0 0 0x7f000000 -2 0 2 0
+d2inv 0 0x7f000000 -2 0 2 0
+d2bounds 1
+d2bounds 1 0 -0.375 0.625 0 0 4
+d2xform 0 -0.375 0.625 0 0 4
 d2layer 0xff800000 1 0x7f800000 7 0.625 1
 d2xform 1 0 0 1 0 0
 d2fill 0 0 8 8 255 192 33 255
