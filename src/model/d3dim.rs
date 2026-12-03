@@ -678,16 +678,20 @@ mod proofs {
     }
 
     #[kani::proof]
-    fn later_ramp_first_row_is_bracketed_by_the_edge() {
+    fn positive_ramp_scan_rows_have_a_bounded_edge_offset() {
         let first = f32::from_bits(kani::any());
         let last = f32::from_bits(kani::any());
         let bottom = 1 + i64::from(kani::any::<u8>());
+        let row = i64::from(kani::any::<u8>());
         kani::assume((0.0..=256.0).contains(&first) && (0.0..=256.0).contains(&last));
         kani::assume(last - first >= 1.0 / 16_777_216.0);
-        let row = iceil(first).unwrap();
-        if row > 0 && row < iceil(last).unwrap().min(bottom) {
+        let begin = iceil(first).unwrap();
+        let end = iceil(last).unwrap().min(bottom);
+        if row > 0 && (begin..end).contains(&row) {
             let scan_y = raster_long(row).unwrap();
+            let offset = scan_y - first;
             assert!((first..=last).contains(&scan_y));
+            assert!((0.0..=last - first).contains(&offset));
         }
     }
 
