@@ -290,7 +290,7 @@ impl Rails {
             // The reversal exchanges the recorded endpoints. The next segment uses its own radius.
             if let Join::Miter(lim) = join {
                 let (left, right) = (end(&self.l)?, end(&self.r)?);
-                let extension = scale(pen.vec(pen.rad(vin)), lim.max(1.0));
+                let extension = scale(pen.vec(self.rad), lim.max(1.0));
                 self.l.extend([add(left, extension), add(right, extension), right].map(DSeg::L));
                 self.r.extend([add(right, extension), add(left, extension), left].map(DSeg::L));
                 self.rad = rad_out;
@@ -609,7 +609,8 @@ pub(super) fn widen_with_style(figs: &[Fig], round: bool, m: &M, w: f32, tol: f3
                     pts.push((c, t1, true));
                     // AcceptCurvePoint: each point offset along its tangent, unless the turn
                     // from the last is past the refinement or a rail would run backwards
-                    let (mut prev_p, mut prev_t) = (p, t0);
+                    // The first refinement starts from the pen direction retained at the join.
+                    let (mut prev_p, mut prev_t) = (p, pen.vec(rs.rad));
                     for (pt, tg, last) in pts {
                         prev_t = rs.curve_point(&pen, pt, tg, last, [prev_p, prev_t])?;
                         prev_p = pt;

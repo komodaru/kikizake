@@ -8477,6 +8477,28 @@ end");
 {commands}
 end");
     }
+    for (name, commands) in [
+        ("closed-triangle", "d2path 0 alt m -2.25 -3.75 -2 -1 -1.750000656 1.75000006 z\nd2widen 0 0.125 0.25 1e-3 0 0 8 0 0"),
+        ("nonsingular-shear", "d2path 0 alt m -3.75 4.5 -2.75 5.25 0.2499985695 7.500001907 z\nd2widen 0 2.625 0.625 1.5 .0625 .3125 .75 2 -1"),
+        ("reflected-matrix", "d2path 0 alt m 1 -1 2.75 -3.25 4.75 -0.5 3.812496185 -0.6249713898 -0.8749961853 -1.25002861 z\nd2widenstyle 0 3.5 0.03125 1 1 2 0 1 0 0 -1 0 .2 1 2 -1"),
+        ("clamped-limit", "d2path 0 alt m -2.75 2 -1.75 3.5 -2.000091553 3.125061035 -1.687591553 3.593811035 -1.249908447 4.249938965 z\nd2widenstyle 0 6.5 0.125 3 3 2 0 0.5 0 0 .5 0 0 2 0 0"),
+        ("open-reversals", "d2path 0 alt m 3 0.5 5 2.25 4.499999583 1.812500477 1.999999583 -0.3749995232 4.249999583 1.593750477 o\nd2widen 0 0.125 0.625 1.5 .0625 .3125 .75 2 -1"),
+        ("cubic-and-lines", "d2path 0 alt m -1 -0.75 c 3.5 -2 -0.75 2.25 0 1.25 0.2499389648 1.750030518 z\nd2widen 0 2.625 0.25 0 1 1e-5 0 -2 1"),
+        ("dashed-closure", "d2path 0 alt m -2.25 2.75 -2 4.25 -1.750045776 5.750007629 z\nd2widenstyle 0 2.625 0.25 2 2 2 0 2.25 1 0.25 1.5 .0625 .3125 .75 2 -1"),
+    ] {
+        writeln!(s, "case widen-miter-retained-direction-{name}
+{commands}
+end");
+    }
+    for (name, commands) in [
+        ("successive-cubics", "d2path 0 alt m 2.5 -6 c 5.75 -2 2.75 5.75 0.75 5.5 c 5.953094482 -1.749975204 4.531219482 -3.499975204 1.75 3.75 o\nd2widenstyle 0 3.5 0.125 0 1 2 1 3.5 0 0 1e-6 0 0 1 0 0"),
+        ("line-to-curve", "d2path 0 alt m -1.5 4.5 -1 5 -1.250003815 4.750003815 c 5.5 0 1 1 -1.312503815 4.687503815 -1.312496185 4.687496185 z\nd2widenstyle 0 3.5 0.625 1 3 2 3 10 0 0 1e-5 0 0 8 0 0"),
+        ("curve-line-curve", "d2path 0 alt m 1.75 0 c 1.5 4.75 2.75 0.5 2.75 0.5 2.49987793 0.3752441406 c 2.37487793 0.3127441406 0.75 -2.25 2.81262207 0.5310058594 z\nd2widen 0 0.625 0.03125 1e-6 0 0 1 0 0"),
+    ] {
+        writeln!(s, "case widen-curve-retained-direction-{name}
+{commands}
+end");
+    }
     s
 }
 
