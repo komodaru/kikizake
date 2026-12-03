@@ -1,5 +1,5 @@
 //! Mirrors for the software Ramp rasterizer's slope and displacement arithmetic.
-use super::{one, sampled, Domain, Mirror};
+use super::{f64_halves, one, sampled, Domain, Mirror};
 use crate::model::d3dim::x87_div;
 
 const MIN_SIGNIFICAND: u32 = 1 << 23;
@@ -56,12 +56,14 @@ pub const MIRRORS: &[Mirror] = &[
     Mirror {
         name: "d3d7.ramp_widened_product",
         lean: "spec/lean/Kikizake/D3d7/RampSlope.lean",
-        domain: Domain::Sampled("positive normal binary32 operands with exponent fields totaling at most 300, endpoint combinations and 100,000 fixed random inputs before filtering"),
+        domain: Domain::Sampled("all sign combinations of normal binary32 operands with exponent fields totaling at most 300, endpoint combinations and 100,000 fixed random magnitudes before filtering"),
         inputs: |each| {
             sampled(&[SIGNIFICANDS, SIGNIFICANDS, NORMAL_EXPONENTS, NORMAL_EXPONENTS],
                 100_000, 0xd3d7_7220, &mut |args| {
-                    if let [_, _, em, en] = args && em + en <= 300 {
-                        each(args);
+                    if let [m, n, em, en] = args && em + en <= 300 {
+                        for (m, n) in [(*m, *n), (-m, *n), (*m, -n), (-m, -n)] {
+                            each(&[m, n, *em, *en]);
+                        }
                     }
                 });
         },
@@ -70,10 +72,11 @@ pub const MIRRORS: &[Mirror] = &[
             if em.checked_add(*en)? > 300 {
                 return None;
             }
-            let a = normal(*m, *em)?;
-            let b = normal(*n, *en)?;
-            let wide = f64::from(a) * f64::from(b);
-            Some(vec![i64::try_from(wide.to_bits()).ok()?, i64::from((a * b).to_bits())])
+            let a = normal(m.checked_abs()?, *em)?.copysign(if *m < 0 { -1.0 } else { 1.0 });
+            let b = normal(n.checked_abs()?, *en)?.copysign(if *n < 0 { -1.0 } else { 1.0 });
+            let mut words = f64_halves(f64::from(a) * f64::from(b));
+            words.push(i64::from((a * b).to_bits()));
+            Some(words)
         },
     },
 ];
