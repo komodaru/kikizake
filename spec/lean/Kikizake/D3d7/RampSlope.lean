@@ -1376,6 +1376,116 @@ theorem normal_x87_partial_displacement_does_not_overshoot (n d ne de off offDen
   exact (congrArg (fun value => off * value ≤ coarseRatioNumerator n d * offDen) grid.2.2).mpr
     (chopped_ramp_partial_product_bound _ _ _ _ hd withinEdge)
 
+/-- Map a normal offset no larger than its height to the integral units
+of the height significand. Field order is checked on actual f32 words. -/
+private theorem normal_offset_in_height_units (o d oe de : Nat)
+    (ho : 8388608 ≤ o ∧ o < 16777216)
+    (hd : 8388608 ≤ d ∧ d < 16777216)
+    (exponentOrder : oe ≤ de)
+    (sameExponent : oe = de → o ≤ d) :
+    o ≤ d * 2 ^ (de - oe) := by
+  by_cases same : oe = de
+  · rw [same, Nat.sub_self, Nat.pow_zero, Nat.mul_one]
+    exact sameExponent same
+  · have powLower : 2 ≤ 2 ^ (de - oe) := by
+      change 2 ^ 1 ≤ 2 ^ (de - oe)
+      apply Nat.pow_le_pow_right (by decide)
+      omega
+    calc
+      o ≤ d * 2 := by omega
+      _ ≤ d * 2 ^ (de - oe) := Nat.mul_le_mul_left _ powLower
+
+private theorem viewport_delta_in_significand_units (n ne : Nat)
+    (hn : 8388608 ≤ n ∧ n < 16777216)
+    (fieldBound : ne ≤ 135)
+    (atLimit : ne = 135 → n = 8388608) :
+    n ≤ 256 * 2 ^ (150 - ne) := by
+  by_cases boundary : ne = 135
+  · rw [atLimit boundary, boundary]
+    decide
+  · have base : 2 ^ 16 ≤ 2 ^ (150 - ne) := by
+      apply Nat.pow_le_pow_right (by decide)
+      omega
+    calc
+      n ≤ 256 * 2 ^ 16 := by omega
+      _ ≤ 256 * 2 ^ (150 - ne) := Nat.mul_le_mul_left _ base
+
+private def displacementPrecision (n d : Nat) : Nat := if d ≤ n then 23 else 24
+
+private theorem viewport_delta_in_coarse_units (n d ne : Nat)
+    (hn : 8388608 ≤ n ∧ n < 16777216)
+    (fieldBound : ne ≤ 135)
+    (atLimit : ne = 135 → n = 8388608) :
+    coarseRatioNumerator n d ≤ 256 * 2 ^ ((150 - ne) + displacementPrecision n d) := by
+  let p := displacementPrecision n d
+  have scaling : coarseRatioNumerator n d = n * 2 ^ p := by
+    dsimp [coarseRatioNumerator, p, displacementPrecision]
+    split <;> rfl
+  rw [scaling, Nat.pow_add, ← Nat.mul_assoc]
+  exact Nat.mul_le_mul_right _ (viewport_delta_in_significand_units _ _ hn fieldBound atLimit)
+
+/-- Connect the actual positive normal SSE quotient and offset fields to the
+normalized fractional displacement bound for a viewport up to 256 pixels. -/
+theorem normal_ramp_sse_projected_offset_bound (n d o ne de oe : Nat)
+    (hn : 8388608 ≤ n ∧ n < 16777216)
+    (hd : 8388608 ≤ d ∧ d < 16777216)
+    (ho : 8388608 ≤ o ∧ o < 16777216)
+    (hne : 1 ≤ ne ∧ ne ≤ 135)
+    (hde : 1 ≤ de ∧ de ≤ 254)
+    (atLimit : ne = 135 → n = 8388608)
+    (exponentOrder : oe ≤ de)
+    (sameExponent : oe = de → o ≤ d)
+    (fieldRange : 1 ≤ (ne : Int) - (de : Int) + (if d ≤ n then 127 else 126) ∧
+      (ne : Int) - (de : Int) + (if d ≤ n then 127 else 126) ≤ 253) :
+    let F : Kikizake.Float.Fmt := ⟨23,8⟩
+    let slope := normalSseQuotient n d ne de
+    let base := (ne : Int) - (de : Int) - (displacementPrecision n d : Int)
+    let offsetUnits := 2 ^ (de - oe)
+    let pixelUnits := 2 ^ ((150 - ne) + displacementPrecision n d)
+    o * (Kikizake.Float.sig F slope * 2 ^ (Kikizake.Float.ex F slope - base).toNat) * 65536 ≤
+      (coarseRatioNumerator n d * 65536 + pixelUnits) * offsetUnits := by
+  have base : (ne : Int) - (de : Int) - (displacementPrecision n d : Int) =
+      (ne : Int) - (de : Int) + (if d ≤ n then 127 else 126) - 150 := by
+    unfold displacementPrecision
+    split <;> omega
+  have bound := normal_sse_partial_displacement_within_pixel_slack n d ne de o
+    (2 ^ (de - oe)) (2 ^ ((150 - ne) + displacementPrecision n d))
+    hn hd ⟨hne.1, by omega⟩ hde fieldRange
+    (normal_offset_in_height_units _ _ _ _ ho hd exponentOrder sameExponent)
+    (viewport_delta_in_coarse_units _ _ _ hn hne.2 atLimit)
+  dsimp only
+  rw [base]
+  exact bound
+
+
+/-- Apply the chopped quotient bound to the actual normal binary32 offset
+fields for an active positive Ramp row. -/
+theorem normal_ramp_x87_projected_offset_bound (n d o ne de oe : Nat)
+    (hn : 8388608 ≤ n ∧ n < 16777216)
+    (hd : 8388608 ≤ d ∧ d < 16777216)
+    (ho : 8388608 ≤ o ∧ o < 16777216)
+    (hne : 1 ≤ ne ∧ ne ≤ 254)
+    (hde : 1 ≤ de ∧ de ≤ 254)
+    (exponentOrder : oe ≤ de)
+    (sameExponent : oe = de → o ≤ d)
+    (fieldRange : 1 ≤ (ne : Int) - (de : Int) + (if d ≤ n then 127 else 126) ∧
+      (ne : Int) - (de : Int) + (if d ≤ n then 127 else 126) ≤ 253) :
+    let F : Kikizake.Float.Fmt := ⟨23,8⟩
+    let slope := scaledX87Division n d ne de
+    let base := (ne : Int) - (de : Int) - (displacementPrecision n d : Int)
+    o * (Kikizake.Float.sig F slope * 2 ^ (Kikizake.Float.ex F slope - base).toNat) ≤
+      coarseRatioNumerator n d * 2 ^ (de - oe) := by
+  have base : (ne : Int) - (de : Int) - (displacementPrecision n d : Int) =
+      (ne : Int) - (de : Int) + (if d ≤ n then 127 else 126) - 150 := by
+    unfold displacementPrecision
+    split <;> omega
+  have bound := normal_x87_partial_displacement_does_not_overshoot n d ne de o
+    (2 ^ (de - oe)) hn hd hne hde fieldRange
+    (normal_offset_in_height_units _ _ _ _ ho hd exponentOrder sameExponent)
+  dsimp only
+  rw [base]
+  exact bound
+
 def mirrors : List Mirror := [
   ⟨"d3d7.ramp_normalized_x87_division", fun
     | [a, b] => do
