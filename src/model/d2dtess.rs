@@ -635,11 +635,10 @@ fn intersection_point(
             // When one contour exchanges its left boundary, the previously
             // cut right piece supplies the crossing if it started first.
             let left_boundary_anchor = left_exchange && (separate_contours || right_starts_earlier);
-            // At a split with two recut incoming pieces and no further cuts
-            // on either outgoing piece, keep the earlier right piece.
+            // At a band split, the earlier recut right piece supplies the
+            // crossing even when the outgoing pieces are cut further along.
             let split_band = !separate_contours && !left_first && !right_first && right_starts_earlier
-                && !tl.usable && !tr.usable && hl.usable && !hl.left && hr.usable && hr.left
-                && edges[hl.edge].b == Q::int(right_line.e) && edges[hr.edge].b == Q::int(left_line.e);
+                && !tl.usable && !tr.usable && hl.usable && !hl.left && hr.usable && hr.left;
             if right_exchange || left_boundary_anchor || merge || single_contour_merge || two_boundary_exchange || split_band {
                 std::mem::swap(&mut k, &mut o);
             }
