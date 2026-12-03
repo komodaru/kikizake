@@ -4420,7 +4420,10 @@ fn bounded_exchanged_cubic_mask(
     let same = |p: f32, a, b, q| {
         [a, b, q].iter().all(|v| p.partial_cmp(v) == Some(std::cmp::Ordering::Equal))
     };
-    let axis_straight = figures.iter().all(|figure| {
+    let surface = layer_surface(tg, bounds);
+    let [Some(left), Some(top), Some(right), Some(bottom)] =
+        surface.map(|v| u8::try_from(v).ok().map(f32::from)) else { return no };
+    let straight_or_outside = figures.iter().all(|figure| {
         let mut start = figure.start;
         figure.segs.iter().all(|seg| match *seg {
             Seg::L(end) => {
@@ -4430,14 +4433,20 @@ fn bounded_exchanged_cubic_mask(
             Seg::C(a, b, end) => {
                 let (x, y) = start;
                 start = end;
+                let controls = [(x, y), a, b, end];
                 (same(y, a.1, b.1, end.1) && ordered(x, a.0, b.0, end.0))
                     || (same(x, a.0, b.0, end.0) && ordered(y, a.1, b.1, end.1))
+                    || controls.iter().all(|p| p.0 <= left - 1.0)
+                    || controls.iter().all(|p| p.0 >= right + 1.0)
+                    || controls.iter().all(|p| p.1 <= top - 1.0)
+                    || controls.iter().all(|p| p.1 >= bottom + 1.0)
             }
         })
     });
-    if axis_straight {
-        // Straight cubic runs and lines make the measured mask inside backing.
-        let [left, top, right, bottom] = layer_surface(tg, bounds);
+    if straight_or_outside {
+        // A cubic with all of its controls beyond one side contributes no
+        // curved boundary inside the backing. The straight edges still rasterize.
+        let [left, top, right, bottom] = surface;
         for (y, row) in samples.chunks_mut(tg.w.max(1)).enumerate() {
             for (x, pixel) in row.iter_mut().enumerate() {
                 if !(left..right).contains(&x) || !(top..bottom).contains(&y) {
