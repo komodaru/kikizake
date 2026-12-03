@@ -10532,6 +10532,18 @@ end");
 end");
     }
     linear_brush_properties(&mut s);
+    for (name, commands) in [
+        ("vertical-polygon", "d2target 12 12\nd2clear 0 0 0 0\nd2path 0 alt m -3 -3 13 -3 16 14 -3 16 z\nd2xform 1 0 0 1 0 0\nd2aa aliased\nd2gradg 0 lin 22 clamp 3.625 3.5078125 3.625 3.6171875 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245\nd2read"),
+        ("rotated-polygon", "d2target 12 12\nd2clear 21 61 93 201\nd2path 0 alt m -3 -3 13 -3 16 14 -3 16 z\nd2xform 0 1 -1 0 12 0\nd2aa per\nd2gradg 0 lin 10 clamp 6.44140625 -1.0 6.67578125 -1.0 2 0 0 255 0 255 1 255 0 255 255\nd2read"),
+        ("reflected-hole", "d2target 12 12\nd2clear 0 0 0 0\nd2path 0 alt m -3 -3 13 -3 16 14 -3 16 z m 3.25 3.25 5.75 3.5 6 8 3 7.25 z\nd2xform -1 0 0 1 12 0\nd2aa per\nd2gradg 0 lin 10 clamp -0.75 1.9765625 -0.75 2.3828125 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245\nd2read"),
+        ("scaled-ellipse", "d2target 12 12\nd2clear 21 61 93 201\nd2ell 0 6 6 5.25 5.5\nd2xform 1.25 0 0 1.5 0.25 -0.125\nd2aa aliased\nd2gradg 0 lin 10 clamp 3.5625 0.0 3.9609375 0.0 2 0 0 255 0 255 1 255 0 255 255\nd2read"),
+        ("scaled-rectangle", "d2target 12 12\nd2clear 0 0 0 0\nd2rect 0 -3 -3 16 16\nd2xform 1.25 0 0 1.5 0.25 -0.125\nd2aa aliased\nd2gradg 0 lin 10 clamp 2.0 1.18359375 2.0 1.3984375 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245\nd2read"),
+        ("translated-brush", "d2target 12 12\nd2clear 0 0 0 0\nd2rect 0 -3 -3 16 16\nd2xform 1 0 .25 1 0 0\nd2aa per\nd2grad -3 -3 16 16 lin 22 clamp 1.75 3.7109375 1.75 4.16796875 2 0 240 50 10 221 1 65 239 205 179 1 1 0 0 1 .125 .125\nd2read"),
+    ] {
+        writeln!(s, "case linear-two-texel-{name}
+{commands}
+end");
+    }
     s
 }
 

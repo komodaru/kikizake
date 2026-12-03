@@ -1954,7 +1954,13 @@ impl Ramp {
         } else {
             (s1 - s0) / l2
         };
-        let (m11, m21, m31) = (dx * k, dy * k, s0 - (dy * p0.1 + dx * p0.0) * k);
+        let (m11, m21) = (dx * k, dy * k);
+        let m31 = if ext == Extend::Clamp && tn == 2 && (dx == 0.0 || dy == 0.0) {
+            // With a single device axis, use the realized unit step to place the first texel.
+            s0 - (m21 * p0.1 + m11 * p0.0)
+        } else {
+            s0 - (dy * p0.1 + dx * p0.0) * k
+        };
         let r = 1.0 / tn as f32;
         let u = Along::Linear { u: [m11 * r, m21 * r, m31 * r], round: false };
         let (st, first, last) = ramp_stops(stops, gamma);
