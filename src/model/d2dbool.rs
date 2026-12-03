@@ -1547,6 +1547,14 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
     } else {
         0
     };
+    // Two copies of a closed line-cubic-line-line figure. The cubic endpoint
+    // and following line endpoint must snap to distinct vertices.
+    let straight_return_pair = collinear_pair && cubics_per_operand == 1
+        && matches!(inputs.as_slice(), [(false, left), (false, right)] if left == right
+            && matches!(left.as_slice(), [figure] if figure.closed
+                && matches!(figure.segs.as_slice(), [Seg::L(_), Seg::C(_, _, end), Seg::L(next), Seg::L(last)]
+                    if workspace.snap(*end) != workspace.snap(*next)
+                        && workspace.snap(*last) == workspace.snap(figure.start))));
     // A centered near-singular ellipse can cut the same span repeatedly. Emit
     // the original crossing and keep each span's own point for the next cut.
     let is_near_singular_ellipse = |g: &Geom| g.is_ellipse()
@@ -1872,6 +1880,7 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
     }
     verts.sort_by(|a, b| sweep(*a, *b));
     verts.dedup();
+    let last_vertex = verts.last().copied();
     let mut starts: HashMap<Q, Vec<usize>> = HashMap::new();
     for (k, p) in pieces.iter().enumerate() {
         starts.entry(p.a).or_default().push(k);
@@ -1898,6 +1907,7 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
     let mut reverse_fold_tail = None;
     let mut continuing_forward_fold = None;
     let mut hollow_tails = std::collections::HashSet::new();
+    let mut started_straight_overlap = false;
     let mut active: Vec<usize> = Vec::new();
     for v in verts {
         let ends: Vec<usize> = (0..active.len()).filter(|&i| pieces[active[i]].b == v).collect();
@@ -2000,6 +2010,24 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                         (Some(ap), Some(bp), Some(cp), Some(dp))
                             if !aw && bw && !cw && dw && hollow_edges.is_empty()
                                 && a.s == b.s && c.s == d.s && same_interval(ap, cp) && same_interval(bp, dp) => Some(bp),
+                        (None, Some(bp), None, Some(dp)) if straight_return_pair
+                            && bw && dw && !bp.1 && same_interval(bp, dp)
+                            && a.s != b.s && a.e != b.e && c.s != d.s && c.e != d.e =>
+                        {
+                            // Keep only the first whole reverse fragment
+                            // whose overlap lies inside the straight span.
+                            let first = !started_straight_overlap;
+                            started_straight_overlap = true;
+                            first.then_some(bp)
+                        }
+                        // At the terminal fold a forward fragment sharing
+                        // its end with the next reverse step survives at index
+                        // zero and uses a line at index one.
+                        (Some(ap), Some(bp), Some(cp), Some(dp)) if started_straight_overlap
+                            && last_vertex == Some(pc.b) && aw && !bw && cw && !dw
+                            && a.e == b.e && c.e == d.e && ap.1 && !bp.1 && ap.0.step <= 1
+                            && ap.0.step + 1 == bp.0.step && same_interval(ap, cp) && same_interval(bp, dp) =>
+                            (ap.0.step == 0).then_some(ap),
                         (ap, bp, cp, dp) if !(aw && ap.is_some() || bw && bp.is_some()
                             || cw && cp.is_some() || dw && dp.is_some()) => None,
                         _ => return Err(bad()),

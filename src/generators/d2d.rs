@@ -3356,6 +3356,25 @@ d2combine {left} {right} {op} {tol}
 end");
         }
     }
+    let straight_overlap_path = "1.5 1.5 -8 -8 c -9.5 -9.5 -7.5 -7.5 -3.5 -3.5 6 6 1.5 1.5";
+    for (name, path, tol) in [
+        ("line-tail", straight_overlap_path, "0.0625"),
+        ("cubic-tail", straight_overlap_path, "0.25"),
+        (
+            "centered",
+            "-39845888 -375390208 -2214592512 -2550136832 c -2852126720 -3187671040 -1862270976 -2197815296 -805306368 -1140850688 1644167168 1308622848 -39845888 -375390208",
+            "268435456",
+        ),
+    ] {
+        writeln!(s, "case combine-collinear-straight-overlap-{name}
+d2path 0 alt m {path} z
+d2path 1 alt m {path} z
+d2combine 0 1 union {tol}
+d2combine 1 0 union {tol}
+d2combine 0 1 intersect {tol}
+d2combine 1 0 intersect {tol}
+end");
+    }
     // The two paths differ by a zero-length line just after the cubic.
     let folded_paths = "d2path 0 alt m 1.5 1.5 -8 -8 c -9.5 -9.5 -7.5 -7.5 -3.5 -3.5 6 6 1.5 1.5 z
 d2path 1 alt m 1.5 1.5 -8 -8 c -9.5 -9.5 -7.5 -7.5 -3.5 -3.5 -3.5 -3.5 6 6 1.5 1.5 z";
