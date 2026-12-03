@@ -45838,6 +45838,24 @@ case tess-recut-exchange-single-contour-split-band-zero-height
 d2path 0 wind m 10.546875 -4.359375 -2.34375 0.328125 0 9.3125 2.34375 10.09375 -2.34375 -2.40625 0 11.265625 11.71875 7.75 -3.90625 4.625 z
 d2tess 0
 end
+case tess-recut-converging-band-merge-predecessor-matrix
+d2path 0 wind m 155 36 75 -142 -22 129 -342 -366 -325 129 -116 -237 57 66 29 -171 -292 69 z
+d2tess 0
+end
+case tess-recut-converging-band-merge-predecessor-seeded-contour
+d2path 0 wind m -53.5 -173.5 -155 8 -163.5 -239 -3.5 8.5 44.5 -128.5 85.5 -38 -139 -23 20 -144.5 35 -23.5 z
+d2tess 0
+end
+case tess-recut-converging-band-merge-predecessor-triangles-and-area
+d2path 0 wind m 75 156 -277 -446 -683 292 -725 -696 -81 286 113 -258 267 96 -619 158 19 -322 z
+d2tess 0
+d2area 0 0.25
+end
+case tess-recut-converging-band-merge-predecessor-independent-triangles-and-area
+d2path 0 wind m -158.25 -152 -155.25 -27.75 -103.5 -119.25 -58.25 -44.5 -67.5 -104 -146.5 -43.75 -35.25 -52 -55.25 -95.75 -78.5 -28 z
+d2tess 0
+d2area 0 0.25
+end
 case tess-recut-converging-band-merge-recut-matrix
 d2path 0 wind m -37 13 19.25 8.75 9.25 -13.125 -3 21 -43.25 -40.875 -41.25 21 -14.875 -25.125 7.125 13.25 2.75 -17 z
 d2tess 0
