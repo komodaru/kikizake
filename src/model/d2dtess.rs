@@ -641,9 +641,17 @@ fn intersection_point(
                 && !tl.usable && !tr.usable && hl.usable && !hl.left && hr.usable && hr.left;
             // A recut left span can also merge into an earlier, longer right
             // span when the next piece of the left span ends first.
+            // An earlier rightward crossing can also bring that left piece
+            // into the right span before the merge.
             let recut_band_merge = !separate_contours && !left_first && right_first && converging
                 && right_starts_earlier && right_ends_later && closes_bands
-                && sweep(Q::int(right_line.s), Q::int(left_line.s)).is_lt() && {
+                && (sweep(Q::int(right_line.s), Q::int(left_line.s)).is_lt()
+                    || partner_before_crossing(left).is_some_and(|prior| {
+                        prior.tag == left_line.tag && prior.e.0 > prior.s.0
+                            && sweep(Q::int(prior.s), Q::int(left_line.s)).is_lt()
+                            && sweep(Q::int(prior.e), Q::int(right_line.e)).is_lt()
+                            && prior.e.0 > right_line.s.0
+                    })) && {
                     let (a, b) = (&edges[hl.edge], &edges[hr.edge]);
                     let (left_out, right_out) = if a.line == k { (a, b) } else { (b, a) };
                     left_out.line == k && right_out.line == o && sweep(left_out.b, right_out.b).is_lt()
