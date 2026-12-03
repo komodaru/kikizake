@@ -21,6 +21,7 @@ use crate::spec::hit;
 
 pub const E_INVALIDARG: u32 = 0x8007_0057;
 pub const D2DERR_WRONG_STATE: u32 = 0x8899_0001;
+const WINCODEC_ERR_UNSUPPORTEDPIXELFORMAT: u32 = 0x8898_2f80;
 pub const E_NOINTERFACE: u32 = 0x8000_4002;
 
 /// a float token: a decimal, or 0x<bits> (as the executor reads it)
@@ -1544,6 +1545,7 @@ pub struct Target {
 /// a premultiplied B8G8R8A8 bitmap
 #[derive(Clone, PartialEq, Debug)]
 pub struct Bitmap {
+    alpha_only: bool,
     pub w: usize,
     pub h: usize,
     pub px: Vec<[u8; 4]>,
@@ -2215,9 +2217,8 @@ fn opacity_mask_sample(bmp: &Bitmap, inverse: M, x: usize, y: usize) -> f32 {
     let (x, y) = (x as f64, y as f64);
     let u = (a * x + c * y + tx - 0.5) as f32;
     let v = (b * x + d * y + ty - 0.5) as f32;
-    // The sampler uses eight fractional bits. In the measured cases a non-power-of-two
-    // width rounds both weights to the nearest step. A non-power-of-two height on its own
-    // rounds only the vertical weight.
+    // The sampler uses eight fractional bits. It selects vertical rounding from
+    // the height and the row width in bytes, rounded up to a multiple of four.
     let position = |coord: f32, round: bool| {
         let texel = coord.floor();
         let weight = (coord - texel) * 256.0;
@@ -2225,7 +2226,8 @@ fn opacity_mask_sample(bmp: &Bitmap, inverse: M, x: usize, y: usize) -> f32 {
         (texel as i64, weight as u32)
     };
     let round_x = !bmp.w.is_power_of_two();
-    let round_y = round_x || !bmp.h.is_power_of_two();
+    let row_dwords = if bmp.alpha_only { bmp.w.div_ceil(4) } else { bmp.w };
+    let round_y = !row_dwords.is_power_of_two() || !bmp.h.is_power_of_two();
     let (i, fx) = position(u, round_x);
     let (j, fy) = position(v, round_y);
     let alpha = |x, y| {
@@ -3115,9 +3117,11 @@ impl D2d {
                     return Ok(());
                 };
                 hit(clause::D2D_RT_FLUSH);
-                if let Some(Fault { hr: D2DERR_WRONG_STATE, tags: (a, b), .. }) = tg.fault {
+                if let Some(Fault {
+                    hr: hr @ (D2DERR_WRONG_STATE | WINCODEC_ERR_UNSUPPORTEDPIXELFORMAT), tags: (a, b), ..
+                }) = tg.fault {
                     tg.fault = None;
-                    out.push(format!("flush {D2DERR_WRONG_STATE:08x} {a} {b}"));
+                    out.push(format!("flush {hr:08x} {a} {b}"));
                 } else {
                     out.push("flush 00000000 0 0".into());
                 }
@@ -4023,8 +4027,13 @@ impl D2d {
             "d2bmp" => {
                 let i = n(op, 1)?;
                 let (w, h) = (n(op, 2)?, n(op, 3)?);
-                let hexs = t.get(4).ok_or(Fail::Bad)?;
-                if len != 5 || !(0..4).contains(&i) || !(1..=16).contains(&w) || !(1..=16).contains(&h) || hexs.len() as i64 != w * h * 8 {
+                let alpha_only = t.get(4).is_some_and(|format| format == "a8");
+                let data = 4 + usize::from(alpha_only);
+                let bytes_per_pixel = if alpha_only { 1 } else { 4 };
+                let hexs = t.get(data).ok_or(Fail::Bad)?;
+                if len != data + 1 || !(0..4).contains(&i) || !(1..=16).contains(&w) || !(1..=16).contains(&h)
+                    || hexs.len() as i64 != 2 * w * h * bytes_per_pixel as i64
+                {
                     return Err(Fail::Bad);
                 }
                 let bytes: Vec<u8> = (0..hexs.len() / 2).map(|k| hexs.get(2 * k..2 * k + 2).and_then(|b| u8::from_str_radix(b, 16).ok())).collect::<Option<_>>().ok_or(Fail::Bad)?;
@@ -4033,8 +4042,12 @@ impl D2d {
                     return Ok(());
                 };
                 hit(clause::D2D_BITMAP);
-                let px = bytes.chunks_exact(4).map(|c| [c[0], c[1], c[2], c[3]]).collect();
-                tg.bitmaps[i as usize] = Some(Bitmap { w: w as usize, h: h as usize, px });
+                let px = if alpha_only {
+                    bytes.into_iter().map(|alpha| [0, 0, 0, alpha]).collect()
+                } else {
+                    bytes.chunks_exact(4).map(|c| [c[0], c[1], c[2], c[3]]).collect()
+                };
+                tg.bitmaps[i as usize] = Some(Bitmap { alpha_only, w: w as usize, h: h as usize, px });
                 out.push("bmp 00000000".into());
                 return Ok(());
             }
@@ -4138,10 +4151,15 @@ impl D2d {
                     out.push("nort".into());
                     return Ok(());
                 };
-                let Some(bmp) = tg.bitmaps[i as usize].clone() else { return Ok(()) };
+                let Some(bmp) = tg.bitmaps[i as usize].as_ref() else { return Ok(()) };
                 if tg.fault.is_some() {
                     return Ok(());
                 }
+                if bmp.alpha_only {
+                    tg.fail(WINCODEC_ERR_UNSUPPORTEDPIXELFORMAT, Drawn::Kept);
+                    return Ok(());
+                }
+                let bmp = bmp.clone();
                 let world = tg.device_matrix();
                 let full = [0.0, 0.0, bmp.w as f32, bmp.h as f32];
                 let (r, place, opacity) = if draw {
