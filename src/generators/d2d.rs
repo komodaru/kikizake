@@ -8530,6 +8530,7 @@ end");
     opacity_mask_cases(&mut s);
     alpha_bitmap_cases(&mut s);
     bitmap_copy_cases(&mut s);
+    aligned_opacity_mask_cases(&mut s);
     s
 }
 
@@ -8724,6 +8725,31 @@ d2bmpcopy 0 1 null null
 d2bmpcopy 1 0 null null
 d2read
 end");
+}
+
+fn aligned_opacity_mask_cases(s: &mut String) {
+    for (name, w, h, a8) in [("bgra", 2, 7, false), ("a8", 7, 2, true)] {
+        let mut texels = String::new();
+        for j in 0..h {
+            for i in 0..w {
+                let alpha = if (i + j) % 2 == 0 { "00" } else { "ff" };
+                if !a8 { texels.push_str("000000"); }
+                texels.push_str(alpha);
+            }
+        }
+        let format = if a8 { "a8 " } else { "" };
+        for shift in [3, 4, 6] {
+            let (x, y) = if a8 { (0, shift) } else { (shift, 0) };
+            let (r, b) = (x + w, y + h);
+            writeln!(s, "case opacity-mask-aligned-{name}-{shift}
+d2target 8 8
+d2aa aliased
+d2bmp 0 {w} {h} {format}{texels}
+d2opacitymask 0 graphics 255 255 255 255 {x} {y} {r} {b} null
+d2read
+end");
+        }
+    }
 }
 
 pub fn d2dhugecurve() -> String {

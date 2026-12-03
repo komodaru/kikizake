@@ -1631,7 +1631,7 @@ pub enum Place {
 pub enum Paint<'a> {
     Solid([u8; 4]),
     Bitmap { bmp: &'a Bitmap, place: Place, ext: (Extend, Extend), interp: Interp, opacity: f32 },
-    OpacityMask { bmp: &'a Bitmap, inverse: M, color: [i64; 4] },
+    OpacityMask { bmp: &'a Bitmap, inverse: M, color: [i64; 4], normalized: bool },
     /// A gradient ramp and the brush opacity.
     Ramp(&'a Ramp, f32),
 }
@@ -2213,19 +2213,23 @@ impl Paint<'_> {
         match *self {
             Paint::Solid(c) => c,
             Paint::Bitmap { bmp, place, ext, interp, opacity } => texel_at(bmp, place, ext, interp, opacity, x, y),
-            Paint::OpacityMask { bmp, inverse, color } => {
-                premultiply_o(color, opacity_mask_sample(bmp, inverse, x, y))
+            Paint::OpacityMask { bmp, inverse, color, normalized } => {
+                premultiply_o(color, opacity_mask_sample(bmp, inverse, normalized, x, y))
             }
             Paint::Ramp(r, opacity) => r.at(x, y, opacity),
         }
     }
 }
 
-fn opacity_mask_sample(bmp: &Bitmap, inverse: M, x: usize, y: usize) -> f32 {
-    let [a, b, c, d, tx, ty] = inverse.map(f64::from);
-    let (x, y) = (x as f64, y as f64);
-    let u = (a * x + c * y + tx - 0.5) as f32;
-    let v = (b * x + d * y + ty - 0.5) as f32;
+fn opacity_mask_sample(bmp: &Bitmap, inverse: M, normalized: bool, x: usize, y: usize) -> f32 {
+    let (u, v) = if normalized {
+        let (u, v) = apply(&inverse, x as f32 + 0.5, y as f32 + 0.5);
+        ((f64::from(u) * bmp.w as f64 - 0.5) as f32, (f64::from(v) * bmp.h as f64 - 0.5) as f32)
+    } else {
+        let [a, b, c, d, tx, ty] = inverse.map(f64::from);
+        let (x, y) = (x as f64, y as f64);
+        ((a * x + c * y + tx - 0.5) as f32, (b * x + d * y + ty - 0.5) as f32)
+    };
     // The sampler uses eight fractional bits. It selects vertical rounding from
     // the height and the row width in bytes, rounded up to a multiple of four.
     let position = |coord: f32, round: bool| {
@@ -4182,8 +4186,20 @@ impl D2d {
                 if !texel_centers && !constant_alpha {
                     super::approx(open::D2D_RT)?;
                 }
+                // For aligned samples WARP transforms the pixel center in normalized
+                // texture space first. Inverting after shifting by half a pixel changes
+                // which side of a texel center the f32 sample lands on.
+                let normalized = texel_centers.then(|| {
+                    let mut map = map;
+                    map[0] *= full[2];
+                    map[3] *= full[3];
+                    inverse_matrix(&mul(&map, &world))
+                }).flatten();
+                let paint = Paint::OpacityMask {
+                    bmp: &bmp, inverse: normalized.unwrap_or(inverse), color, normalized: normalized.is_some(),
+                };
                 let before = tg.px.clone();
-                fill_with(tg, &Geom::Rect(dst), &Paint::OpacityMask { bmp: &bmp, inverse, color }, Blend::Warp)?;
+                fill_with(tg, &Geom::Rect(dst), &paint, Blend::Warp)?;
                 tg.keep_clipped(&before);
                 return Ok(());
             }
