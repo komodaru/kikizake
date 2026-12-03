@@ -1,4 +1,4 @@
-kikizake calls blend-64 cases 45f5fd372e60bace src 4f1f0ce514e97e877fedad3571a977a1e2c626b5c403bf8760607fbf4c3b31dc shirusu ee0452b4e404443ad956f9cafd9f4f5be1912b2b stdout truncated events 52882 other 0
+kikizake calls blend-64 cases 45f5fd372e60bace src 160ccdb29fe7ccb8eb33ff6ee67f7c3cba04cfa074aa010a7e91f4e6f495aee9 shirusu ee0452b4e404443ad956f9cafd9f4f5be1912b2b stdout truncated events 52882 other 0
 case constant-0
 CreateCompatibleDC(h0) = h1
 CreateDIBSection(h1,p,0,p,h0,0) = h2
