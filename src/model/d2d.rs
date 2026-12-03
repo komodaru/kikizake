@@ -4411,6 +4411,9 @@ fn bounded_exchanged_cubic_mask(
     let frame = Frame::Antialiased;
     let surface = layer_surface(tg, bounds);
     if curve_points(&figures).any(|(x, y)| !(x.abs() <= FIXED_SCAN_LIMIT && y.abs() <= FIXED_SCAN_LIMIT)) {
+        if wide_curve_copies_backing(&figures) {
+            return LayerComposition::CopyBacking;
+        }
         let polygons = clip_wide_exchanged_curves(&figures, frame)
             .or_else(|| symmetric_exchanged_cubic_band(&figures, frame).map(|band| vec![band]));
         let Some(polygons) = polygons else { return no };
@@ -4463,6 +4466,23 @@ fn bounded_exchanged_cubic_mask(
     no
 }
 
+fn wide_curve_copies_backing(figures: &[Fig]) -> bool {
+    let [figure] = figures else { return false };
+    let [Seg::L(start), Seg::C(a, b, end)] = figure.segs.as_slice() else { return false };
+    // This contour has a cubic and a straight return crossing the guard.
+    // When the cubic's initial X differences overflow, native copies the backing.
+    start.0 < -FIXED_SCAN_LIMIT && end.0 > FIXED_SCAN_LIMIT && figure.start.0 > FIXED_SCAN_LIMIT
+        && curve_points(figures).all(|(x, y)| x.abs() <= f32::MAX / 4.0 && y.abs() <= 64.0)
+        && !wide_cubic_x_differences_fit(start.0, a.0, b.0, end.0)
+}
+
+fn wide_cubic_x_differences_fit(start: f32, a: f32, b: f32, end: f32) -> bool {
+    let dx = end - start;
+    let d2 = (a - b * 2.0 + end) * 6.0;
+    let d3 = (start - a * 2.0 + b) * 6.0;
+    [dx, d2, d3, d2 + d3].into_iter().all(f32::is_finite)
+}
+
 /// Flatten in device-space f32 before the two guard cuts. Check the
 /// initial forward differences before the flattener can lose a cubic.
 fn clip_wide_exchanged_curves(figures: &[Fig], frame: Frame) -> Option<Vec<Vec<(i64, i64)>>> {
@@ -4476,10 +4496,7 @@ fn clip_wide_exchanged_curves(figures: &[Fig], frame: Frame) -> Option<Vec<Vec<(
                 Seg::L(end) => x = end.0,
                 Seg::C(a, b, end) => {
                     // Check the initial X differences and the sum used by the first halving.
-                    let dx = end.0 - x;
-                    let d2 = (a.0 - b.0 * 2.0 + end.0) * 6.0;
-                    let d3 = (x - a.0 * 2.0 + b.0) * 6.0;
-                    if ![dx, d2, d3, d2 + d3].into_iter().all(f32::is_finite) {
+                    if !wide_cubic_x_differences_fit(x, a.0, b.0, end.0) {
                         return None;
                     }
                     x = end.0;

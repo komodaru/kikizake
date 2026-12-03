@@ -5286,8 +5286,10 @@ d2fill 0 0 {width} {height} 255 192 33 255");
             "0 0x7f000000 5 0 -2.5 0", "0 -.625 -.625 0 -.75 1.8125"),
         ("finite-right-raster-guard-finite", "composite", "alt m -.25 -2.6875 c -.25 -1.5625 .25 5.6875 .25 .3125 6 2.5 .25 4.5625 z",
             "0 0x7f000000 -2 0 2 0", "0 -.375 .625 0 -.75 4"),
-        ("finite-right-raster-forward-overflow", "open", "alt m -.3125 0 c -.3125 1.6953125 .3125 1.9453125 .3125 .078125 6 2.5 .3125 4.375 z",
+        ("finite-right-raster-forward-overflow", "composite", "alt m -.3125 0 c -.3125 1.6953125 .3125 1.9453125 .3125 .078125 6 2.5 .3125 4.375 z",
             "0 0x7f000000 -2 0 2 0", "0 -.5 .625 0 -.75 1"),
+        ("finite-right-raster-forward-reflected", "composite", "alt m .296875 1.4666666666666668 c .23828125 .08333333333333333 -.42431640625 .48333333333333334 -.5 3.2 -6 2.5 -.4609375 .35 z",
+            "0 0x7f000000 3 0 -2 0", "0 .625 -.625 0 -.75 -.375"),
         // The finite cubic controls and endpoints are all strictly beyond the guard.
         ("finite-right-closed", "composite", "alt m 0x09ccccb4 1 c 0x09ccccb4 1 0x09cccd80 4 0x09ccccb4 4 -6 2.75 0x09cccd80 3.5 z",
             "0 0x7f000000 -2 0 2 0", "0 -.375 0.625 0 0 4"),
@@ -5321,6 +5323,23 @@ d2fill 0 0 8 8 255 192 33 255");
             writeln!(s, "d2read\nend");
         }
     }
+    writeln!(s, "case layer-swapped-cubic-finite-right-raster-mixed-forward-overflow-open
+d2target 7 8
+d2clear 19 55 87 201
+d2path 0 wind m 0.3348590135574341 -1.4340053796768188 c 0.32034316658973694 -2.1078033447265625 0.08883459866046906 -1.3968234062194824 -2.4873625767292688e-33 -1.2910321950912476 c 0.2885603904724121 -0.7219677567481995 -0.11759606003761292 -3.594209671020508 -0.06352635473012924 0.35298240184783936 -3.3858914375305176 -2.177710771560669 -0.10948352515697479 -1.7726564407348633 o
+d2xf 1 0 0.0 2.5293619024522215e+38 -3.734426498413086 0.0 5.82357120513916 -1048576.0
+d2inv 0.0 2.5293619024522215e+38 -3.734426498413086 0.0 5.82357120513916 -1048576.0
+d2bounds 1
+d2bounds 1 0.0 1.4424811601638794 -0.625 0.0 -524287.0 -11.427151679992676
+d2dpi 192 48
+d2xform 0.0 2.884962320327759 -0.3125 0.0 -262143.5 -22.85430335998535
+d2layer 0xff800000 0xff800000 0x7f800000 0x7f800000 0.625 1
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 7 8 255 192 33 255
+d2poplayer
+d2read
+end");
     for (name, push) in [("clip", "d2clip 1 1 7 7 per"), ("layer", "d2layer 1 1 7 7 0.625")] {
         for (pop_name, pop) in [("clip", "d2unclip"), ("layer", "d2poplayer")] {
             writeln!(s, "case layer-frame-{name}-pop-{pop_name}
