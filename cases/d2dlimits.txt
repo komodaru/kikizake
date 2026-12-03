@@ -45838,6 +45838,22 @@ case tess-recut-exchange-single-contour-split-band-zero-height
 d2path 0 wind m 10.546875 -4.359375 -2.34375 0.328125 0 9.3125 2.34375 10.09375 -2.34375 -2.40625 0 11.265625 11.71875 7.75 -3.90625 4.625 z
 d2tess 0
 end
+case tess-recut-converging-band-merge-recut-matrix
+d2path 0 wind m -37 13 19.25 8.75 9.25 -13.125 -3 21 -43.25 -40.875 -41.25 21 -14.875 -25.125 7.125 13.25 2.75 -17 z
+d2tess 0
+end
+case tess-recut-converging-band-merge-recut-held
+d2path 0 wind m -85.5 7 -105.5 -24 -104.5 7 -91.5 -16 -80.5 3 -82.5 -12 -102.5 3 -74.5 1 -79.5 -10 z
+d2tess 0
+end
+case tess-recut-converging-band-merge-random-contour
+d2path 0 wind m -416 144 432 32 336 -392 -432 -448 288 -280 -520 392 304 -72 -176 -304 -376 -608 488 368 416 -160 -320 -608 z
+d2tess 0
+end
+case tess-recut-converging-band-merge-same-contour-in-multiple-figures
+d2path 0 wind m 56 184 16 56 -280 408 -208 632 -104 -72 -80 24 104 -264 -64 248 416 600 576 192 496 608 496 176 z m -176 200 -96 -80 -376 -136 152 -128 432 208 256 584 -448 -128 -264 -304 392 48 224 304 -224 584 z m -248 16 -72 -560 -440 176 496 -16 -112 -376 z
+d2tess 0
+end
 case tess-recut-exchange-single-contour-split-band-recut-heads-zero-x
 d2path 0 wind m -3.5 667.3125 -2005.4375 5838.984375 2721.359375 5227.28125 7114.5 -1612.671875 -1894.21875 1279.015625 4055.984375 500.484375 274.546875 -2168.765625 5335 6283.859375 z
 d2tess 0
