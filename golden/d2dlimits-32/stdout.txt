@@ -53739,7 +53739,7 @@ px 0 8 6 32
 21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff
 21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff
 21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff
-case layer-swapped-cubic-finite-right-raster-mixed-forward-wide-mask-infinite-end-tail-indeterminate-y-crossing-open
+case layer-swapped-cubic-finite-right-raster-mixed-forward-wide-mask-infinite-end-tail-offscreen-empty
 target 00000000
 path 00000000 00000000
 xf 00000000
@@ -53756,6 +53756,36 @@ px 0 4 8 32
 452b0fc9452b0fc9452b0fc9452b0fc9
 452b0fc9452b0fc9452b0fc9452b0fc9
 452b0fc9452b0fc9452b0fc9452b0fc9
+case layer-swapped-cubic-finite-right-raster-mixed-forward-wide-mask-infinite-end-tail-offscreen-partial
+target 00000000
+path 00000000 00000000
+xf 00000000
+inv 1 1 00000000 00000000 80000000 00000000 80000000 ffc00000
+bounds 00000000 fc124925 ff800000 7c124925 7f36bc87
+bounds 00000000 ff800000 fc000000 7f800000 7c000000
+end 00000000
+px 0 8 8 32
+2f88a5eb2f88a5eb2f88a5eb2f88a5eb2f88a5eb2f88a5eb2f88a5eb2f88a5eb
+2f88a5eb2f88a5eb2f88a5eb2f88a5eb2f88a5eb2f88a5eb2f88a5eb2f88a5eb
+2f88a5eb2f88a5eb2f88a5eb2f88a5eb2f88a5eb2f88a5eb2f88a5eb2f88a5eb
+2f88a5eb2f88a5eb2f88a5eb2f88a5eb2f88a5eb2f88a5eb2f88a5eb2f88a5eb
+2f88a5eb2f88a5eb2f88a5eb2f88a5eb2f88a5eb2f88a5eb2f88a5eb2f88a5eb
+2f88a5eb2f88a5eb2f88a5eb2f88a5eb2f88a5eb2f88a5eb2f88a5eb2f88a5eb
+37656cde37656cde37656cde37656cde37656cde37656cde37656cde37656cde
+452b0fc9452b0fc9452b0fc9452b0fc9452b0fc9452b0fc9452b0fc9452b0fc9
+case layer-swapped-cubic-finite-right-raster-mixed-forward-wide-mask-infinite-end-tail-offscreen-left-bridge-open
+target 00000000
+path 00000000 00000000
+xf 00000000
+inv 1 1 80000000 00000000 00000000 80000000 80000000 ffc00000
+bounds 00000000 c9804000 ff1cd2f2 49804000 7f800000
+bounds 00000000 ff800000 c9004000 7f800000 49004000
+end 00000000
+px 0 6 4 32
+21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff
+21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff
+21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff21c0ffff
+2a9bc3f12a9bc3f12a9bc3f12a9bc3f12a9bc3f12a9bc3f1
 case layer-frame-clip-pop-clip
 target 00000000
 end 88990016
