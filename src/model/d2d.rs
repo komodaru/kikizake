@@ -4424,7 +4424,9 @@ fn bounded_exchanged_cubic_mask(
             && [start.0, a.0, b.0, join.0].into_iter().all(f32::is_finite)
             && curve_points(std::slice::from_ref(figure)).all(|(_, y)| y.abs() <= 64.0)
         {
-            if join.0 <= guard || !wide_cubic_x_differences_fit(start.0, a.0, b.0, join.0) {
+            if join.0 <= guard || !wide_cubic_x_differences_fit(start.0, a.0, b.0, join.0)
+                || !wide_mask_crossings_are_defined(figure.start, *start, guard)
+            {
                 return LayerComposition::CopyBacking;
             }
             figure.segs.pop();
@@ -4530,12 +4532,16 @@ fn wide_overflowing_trailing_cubic(figures: &mut [Fig]) -> Option<(&mut Seg, P, 
     // The chord still needs the initial straight edge to cross the guard.
     // Indeterminate intersection products leave the original backing in use.
     let chord = first_fits && join.0 > guard && d2 == f32::NEG_INFINITY
-        && [-guard, guard].into_iter().all(|x| !guard_crossing(figure.start, *start, x).is_nan());
+        && wide_mask_crossings_are_defined(figure.start, *start, guard);
     (start.0 < -guard && c.0 < -guard && d.0 > guard
         && end.0 > guard && figure.start.0 > guard
         && tail.iter().all(|seg| matches!(seg, Seg::L(p) if p.0.is_finite() && p.0 > guard))
         && (!first_fits || d2 == f32::NEG_INFINITY || d3 == f32::INFINITY))
         .then_some((last, end, chord))
+}
+
+fn wide_mask_crossings_are_defined(start: P, end: P, guard: f32) -> bool {
+    [-guard, guard].into_iter().all(|x| !guard_crossing(start, end, x).is_nan())
 }
 
 fn wide_cubic_x_differences(start: f32, a: f32, b: f32, end: f32) -> [f32; 4] {
