@@ -1555,13 +1555,18 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
         (end < start && start < next) || (next < start && start < end)
     };
     // A closing straight edge can be authored explicitly or supplied by the
-    // scanner. Skip exact repeats at the start and the return vertex. Markers
-    // after the cubic still need to agree between the paths.
+    // scanner. Skip exact repeats at the start, at the cubic's entry,
+    // and at the return vertex. Markers after the cubic must still agree.
     let straight_return = |figure: &Fig| {
         let entry_markers = figure.segs.iter()
             .take_while(|seg| matches!(seg, Seg::L(p) if *p == figure.start))
             .count();
-        let [line @ Seg::L(_), cubic @ Seg::C(_, _, end), remaining @ ..] = figure.segs.get(entry_markers..)?
+        let [line @ Seg::L(entry), after_line @ ..] = figure.segs.get(entry_markers..)?
+            else { return None };
+        let entry_repeats = after_line.iter()
+            .take_while(|seg| matches!(seg, Seg::L(p) if *p == *entry))
+            .count();
+        let [cubic @ Seg::C(_, _, end), remaining @ ..] = after_line.get(entry_repeats..)?
             else { return None };
         let snapped_end = workspace.snap(*end);
         let markers = remaining.iter()

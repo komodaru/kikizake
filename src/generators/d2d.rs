@@ -3404,6 +3404,22 @@ d2combine 1 0 union 0.00390625
 d2combine 0 1 intersect 0.00390625
 d2combine 1 0 intersect 0.00390625
 end");
+    writeln!(s, "case combine-collinear-straight-overlap-cubic-entry-repeat-line-tail
+d2path 0 alt m 1.5 1.5 -8 -8 c -9.5 -9.5 -7.5 -7.5 -3.5 -3.5 6 6 1.5 1.5 z
+d2path 1 alt m 1.5 1.5 -8 -8 -8 -8 c -9.5 -9.5 -7.5 -7.5 -3.5 -3.5 6 6 1.5 1.5 z
+d2combine 0 1 union 0.0625
+d2combine 1 0 union 0.0625
+d2combine 0 1 intersect 0.0625
+d2combine 1 0 intersect 0.0625
+end");
+    writeln!(s, "case combine-collinear-straight-overlap-cubic-entry-repeat-matched-end-markers
+d2path 0 alt m 0.04296875 0.03125 -0.25390625 -0.265625 -0.25390625 -0.265625 -0.25390625 -0.265625 -0.25390625 -0.265625 c -0.2890625 -0.30078125 -0.2578125 -0.26953125 -0.12109375 -0.1328125 -0.12109375 -0.1328125 0.18359375 0.171875 0.04296875 0.03125 z
+d2path 1 alt m 0.04296875 0.03125 -0.25390625 -0.265625 -0.25390625 -0.265625 -0.25390625 -0.265625 -0.25390625 -0.265625 c -0.2890625 -0.30078125 -0.2578125 -0.26953125 -0.12109375 -0.1328125 -0.12109375 -0.1328125 0.18359375 0.171875 0.04296875 0.03125 z
+d2combine 0 1 union 0.0078125
+d2combine 1 0 union 0.0078125
+d2combine 0 1 intersect 0.0078125
+d2combine 1 0 intersect 0.0078125
+end");
     // The two paths differ by a zero-length line just after the cubic.
     let folded_paths = "d2path 0 alt m 1.5 1.5 -8 -8 c -9.5 -9.5 -7.5 -7.5 -3.5 -3.5 6 6 1.5 1.5 z
 d2path 1 alt m 1.5 1.5 -8 -8 c -9.5 -9.5 -7.5 -7.5 -3.5 -3.5 -3.5 -3.5 6 6 1.5 1.5 z";
