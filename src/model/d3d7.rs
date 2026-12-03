@@ -1803,6 +1803,26 @@ fn walked(x: i64, y: i64, w: i64, h: i64, fmt: Fmt) -> Res<Walked> {
 mod span_address_proofs {
     use super::{walked, Fail, Fmt, Walked};
 
+    #[kani::proof]
+    fn single_pixel_ramp_second_neighbor_respects_pitch() {
+        let fmt = match kani::any::<u8>() & 3 {
+            0 => Fmt::R565,
+            1 => Fmt::R555,
+            2 => Fmt::R24,
+            _ => Fmt::X32,
+        };
+        let arch = if kani::any() { 32 } else { 64 };
+        crate::model::set_arch(arch);
+
+        // A model Ramp span can reach the second right neighbor of a 1 × 1 target.
+        let destination = walked(2, 0, 1, 1, fmt);
+        if arch == 32 && matches!(fmt, Fmt::R565 | Fmt::R555) {
+            assert!(matches!(destination, Ok(Walked::Padding)));
+        } else {
+            assert!(matches!(destination, Ok(Walked::PastEnd)));
+        }
+    }
+
     // Cover every target column and its immediate neighbors, including the
     // explicit out-of-surface result on the first row.
     #[kani::proof]

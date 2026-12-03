@@ -1168,6 +1168,7 @@ src/model/d3dim.rs::advancing_scan_edges_have_a_positive_height kani D3D7.TRI.CL
 src/model/d3dim.rs::advancing_scan_edge_steps_fit_long kani D3D7.TRI.CLIP
 src/model/d3dim.rs::crossing_the_clip_side_keeps_the_plane_offset_in_long kani D3D7.TRI.CLIP
 src/model/d3d7.rs::neighboring_span_addresses_preserve_store_position kani D3D7.TRI.CLIP
+src/model/d3d7.rs::single_pixel_ramp_second_neighbor_respects_pitch kani D3D7.TRI.CLIP
 tests/laws_d3dsync.rs::maps_keep_to_usage_and_access exhaustive D3DSYNC.MAP D3DSYNC.MAP.FLAGS D3DSYNC.MAP.USAGE D3DSYNC.MAP.DEFERRED
 tests/laws_d3dsync.rs::mapped_bytes_land_where_written exhaustive D3DSYNC.MAP.DISCARD D3DSYNC.MAP.READ
 tests/laws_d3dsync.rs::keyed_mutex_has_one_holder exhaustive D3DSYNC.KEYED
