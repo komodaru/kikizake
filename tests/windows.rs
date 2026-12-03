@@ -528,6 +528,14 @@ fn models_match_windows() {
                 check_bitmap_affine_opacity(arch, &expected, &actual);
                 check_bitmap_weight_rounding(arch, &expected, &actual);
                 check_bitmap_default_destination(arch, &expected, &actual);
+                let opacity_masks = expected.cases.iter().filter(|(name, _)| {
+                    name.starts_with("opacity-mask-") && !name.starts_with("opacity-mask-filtered-")
+                });
+                assert_eq!(opacity_masks.clone().count(), 17, "d2dlimits-{arch}: opacity mask recordings");
+                for reference in opacity_masks {
+                    let name = &reference.0;
+                    assert_eq!(actual.cases.iter().find(|(n, _)| n == name), Some(reference), "{s}-{arch} {name}");
+                }
                 check_target_dpi_drawing(arch, &expected, &actual);
                 check_draw_line_boundaries(arch, &expected, &actual);
                 check_target_rectangle_boundaries(arch, &expected, &actual);

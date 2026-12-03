@@ -8516,7 +8516,63 @@ end");
 {commands}
 end");
     }
+    opacity_mask_cases(&mut s);
     s
+}
+
+fn opacity_mask_cases(s: &mut String) {
+    let target = "d2target 6 6\nd2aa aliased\nd2clear 29 103 51 191";
+    let mask = "d2bmp 0 2 2 0000000010203040203050804070c0ff";
+    for content in ["graphics", "natural", "gdi"] {
+        for (name, setup, rects) in [
+            ("defaults", mask, "null null"),
+            ("crop", mask, "1 0 2 2 1 0 2 2"),
+            ("clip", &format!("{mask}\nd2clip 0.75 0 2 2 aliased"), "null null"),
+            ("quarter-turn", &format!("{mask}\nd2xform 0 1 -1 0 5 0"), "null null"),
+            ("constant-dpi", "d2bmp 0 1 1 10203080\nd2dpi 192 144", "0.25 0 2.75 4 null"),
+        ] {
+            let pop = if name == "clip" { "d2unclip\n" } else { "" };
+            writeln!(s, "case opacity-mask-{content}-{name}
+{target}
+{setup}
+d2opacitymask 0 {content} 231 47 157 173 {rects}
+{pop}d2read
+end");
+        }
+    }
+    let fault = "d2target 3 2\nd2clear 10 60 81 215\nd2bmp 0 1 1 08102080\nd2tags 11 17";
+    writeln!(s, "case opacity-mask-end-error
+{fault}
+d2opacitymask 0 graphics 231 71 5 161 null null
+d2read
+d2aa aliased
+d2opacitymask 0 graphics 231 71 5 161 null null
+d2read
+end
+case opacity-mask-flush-error
+{fault}
+d2opacitymask 0 natural 231 71 5 161 null null
+d2tags 13 29
+d2opacitymask 0 gdi 255 255 255 255 null null
+d2aa aliased
+d2fill 0 0 3 2 255 0 0 255
+d2flush
+d2flush
+d2opacitymask 0 graphics 231 71 5 161 null null
+d2read
+end");
+    for (name, setup, rects) in [
+        ("stretched", mask, "0 0 4 4 null"),
+        ("quarter-tie", &format!("{mask}\nd2xform 0 1 -1 0 5 0"), "0.125 0.375 4.625 3.875 null"),
+        ("non-power-of-two", "d2bmp 0 3 2 0000000010203040203050804070c0ff0f10185401020313", "0.125 -0.25 5.625 4.5 null"),
+    ] {
+        writeln!(s, "case opacity-mask-filtered-{name}
+{target}
+{setup}
+d2opacitymask 0 graphics 231 47 157 173 {rects}
+d2read
+end");
+    }
 }
 
 pub fn d2dhugecurve() -> String {
