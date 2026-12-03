@@ -35,6 +35,19 @@ fn final_scan_row_does_not_advance_a_long_slope() {
     }
 }
 
+#[test]
+fn ramp_row_zero_can_extrapolate_past_the_left_edge() {
+    use kikizake::model::d3dim::{raster_as, Attrs, Clip, Vert};
+
+    let step = 1.0 / 16_777_216.0;
+    let clipped = [(1.0, step), (1.0, 2.0 * step), (0.0, step)]
+        .map(|(x, y)| Vert { x, y, c: [0; 4] });
+    let viewport = Clip { l: 0, t: 0, r: 1, b: 1 };
+    let raster = raster_as(clipped, viewport, false, Attrs::Ramp).unwrap().unwrap();
+    let positions: Vec<_> = raster.px.iter().map(|p| (p.x, p.y)).collect();
+    assert_eq!(positions, [(0, 0), (-1, 0)]);
+}
+
 const FMTS: [&str; 4] = ["565", "555", "24", "32"];
 
 /// every z in millis into 16 and 32 bits: 0 at 0, never decreasing; a triangle's z below
@@ -333,8 +346,8 @@ proptest! {
         }
     }
 
-    /// The Ramp triangle fan fits the viewport, and its spans stay within the
-    /// domain of neighboring columns covered by the pitched-store model.
+    /// The Ramp triangle fan fits the viewport. Its spans keep the neighboring
+    /// columns, with room for row-zero extrapolation on a one-row target.
     #[test]
     fn ramp_triangle_clip_bounds_the_raster(
         v in prop::array::uniform6(prop_oneof![
@@ -375,8 +388,15 @@ proptest! {
                 batch.tri(raster.as_ref()).map_err(fail)?;
                 if let Some(raster) = raster {
                     for pixel in raster.px {
-                        let left = if pixel.y == 0 { 0 } else { -1 };
-                        prop_assert!((left..=w).contains(&pixel.x) && (0..h).contains(&pixel.y),
+                        let columns = if h == 1 {
+                            // The unbiased edge is in [-w, 2w + 1]. Reverse walks subtract one.
+                            (-w - 1)..=(2 * w + 1)
+                        } else if pixel.y == 0 {
+                            0..=w
+                        } else {
+                            -1..=w
+                        };
+                        prop_assert!(columns.contains(&pixel.x) && (0..h).contains(&pixel.y),
                             "{v:?} {w}x{h} {order:?}: ({}, {})", pixel.x, pixel.y);
                         positions.push((pixel.x, pixel.y));
                     }
