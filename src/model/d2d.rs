@@ -2090,7 +2090,19 @@ impl Ramp {
         let (cx, cy) = (x as f32 + 0.5, y as f32 + 0.5);
         let n = self.tex.len();
         let (u, round) = match &self.u {
-            Along::Linear { u, round } => ((u[0] * cx + u[1] * cy) + u[2], *round),
+            Along::Linear { u, round } => {
+                let [a, b, c] = *u;
+                // The general sampler contracts the negative single-axis step with the offset.
+                let short_clamp = !round && self.ext == Extend::Clamp && n == 2;
+                let sample = if short_clamp && a < 0.0 && b == 0.0 {
+                    a.mul_add(cx, c)
+                } else if short_clamp && b < 0.0 && a == 0.0 {
+                    b.mul_add(cy, c)
+                } else {
+                    (a * cx + b * cy) + c
+                };
+                (sample, *round)
+            }
             Along::Radial { m, h, r, focal } => {
                 let [a, b, c, d, tx, ty] = *m;
                 let (px, py) = if focal.is_none() {
