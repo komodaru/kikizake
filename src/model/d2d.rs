@@ -4429,14 +4429,10 @@ fn bounded_exchanged_cubic_mask(
             if !wide_mask_crossings_are_defined(figure.start, *start, guard) {
                 return LayerComposition::CopyBacking;
             }
-            if tail.is_empty() {
+            if tail.iter().all(|seg| matches!(seg, Seg::L(p) if p.0 > guard)) {
                 if join.0 <= guard || !wide_cubic_x_differences_fit(start.0, a.0, b.0, join.0) {
                     return LayerComposition::CopyBacking;
                 }
-                figure.segs.pop();
-            } else if join.0 > guard && wide_cubic_x_differences_fit(start.0, a.0, b.0, join.0)
-                && tail.iter().all(|seg| matches!(seg, Seg::L(p) if p.0 > guard))
-            {
                 figure.segs.remove(2);
             }
         }
