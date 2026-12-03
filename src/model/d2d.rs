@@ -4431,10 +4431,23 @@ fn bounded_exchanged_cubic_mask(
             // These vertices can stay in the original backing bounds
             // while being omitted from the mask: their entire contour
             // continuation lies beyond the X guard, even across a Y cut.
-            let omit_wide_tail = tail_beyond_guard
-                && tail.iter().all(|seg| matches!(seg, Seg::L(p) if p.1.is_finite()));
+            let finite_tail = tail.iter().all(|seg| matches!(seg, Seg::L(p) if p.1.is_finite()));
+            let omit_wide_tail = tail_beyond_guard && finite_tail;
+            let initial_crossings_defined = wide_mask_crossings_are_defined(figure.start, *start, guard);
+            let indeterminate_y_cut = |pair: &[Seg]| {
+                let [Seg::L(a), Seg::L(b)] = pair else { return false };
+                [-guard, guard].into_iter().any(|y| {
+                    a.1.min(b.1) < y && y < a.1.max(b.1)
+                        && guard_crossing((a.1, a.0), (b.1, b.0), y).is_nan()
+                })
+            };
+            if !compact_tail && finite_tail && (join.0 <= guard || !initial_crossings_defined)
+                && tail.windows(2).any(indeterminate_y_cut)
+            {
+                return LayerComposition::CopyBacking;
+            }
             if compact_tail || omit_wide_tail {
-                if !wide_mask_crossings_are_defined(figure.start, *start, guard) {
+                if !initial_crossings_defined {
                     return LayerComposition::CopyBacking;
                 }
                 if tail_beyond_guard {
