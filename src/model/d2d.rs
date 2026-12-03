@@ -4343,7 +4343,7 @@ fn exchanged_cubic_composition(
         && matches!(curves, [Seg::C(_, _, join), Seg::C(..)] if device(attached_point(*join)).0 > guard)
         && matches!(vertices.as_slice(), [start, a, b, c, end, ..]
             if [start, a, b, c].iter().all(|p| p.1.is_finite()) && end.1.is_infinite()
-                && tail_before_infinity_outside_y([*a, *b, *c].map(device), guard));
+                && device_x(c.1) <= guard && wide_tail_stays_outside_y([*a, *b, *c].map(device), guard));
     for (index, &[(_, a), (_, b)]) in vertices.array_windows::<2>().enumerate() {
         // A terminal point discarded by the Y strip cannot select a backing copy.
         if terminal_outside_y && index == 3 {
@@ -4392,9 +4392,9 @@ fn exchanged_cubic_composition(
     layer_mask(samples16(tg, &polygons, wind))
 }
 
-fn tail_before_infinity_outside_y([a, b, c]: [P; 3], guard: f32) -> bool {
-    a.0.abs() <= guard && b.0.is_finite() && b.0 >= -guard && c.0.is_finite() && c.0 <= guard
-        && [a, b, c].into_iter().all(|p| p.1.is_finite())
+fn wide_tail_stays_outside_y([a, b, c]: [P; 3], guard: f32) -> bool {
+    a.0 <= guard && b.0 >= -guard
+        && [a, b, c].into_iter().all(|(x, y)| x.is_finite() && y.is_finite())
         && ([a, b, c].into_iter().all(|p| p.1 > guard) || [a, b, c].into_iter().all(|p| p.1 < -guard))
 }
 
@@ -4570,7 +4570,7 @@ fn bounded_exchanged_cubic_mask(
             let beyond_right_at_both_y_cuts = right_y_cuts.or(first_edge_finite_y_cuts)
                 .is_some_and(|xs| xs.into_iter().all(|x| x > guard)) || tail_cuts_past_right == Some(true);
             let terminal_outside_y = matches!(tail, [Seg::L(a), Seg::L(b), Seg::L(c)]
-                if tail_before_infinity_outside_y([*a, *b, *c], guard));
+                if wide_tail_stays_outside_y([*a, *b, *c], guard));
             if (overflows_to_right || beyond_right_at_both_y_cuts || terminal_outside_y)
                 && join.0 > guard && usable_first_cubic
             {
