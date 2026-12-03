@@ -5272,6 +5272,8 @@ d2fill 0 0 {width} {height} 255 192 33 255");
             "0 0x7f000000 3 0 -2.5 0", "0 -.625 .625 0 -.75 .5"),
         ("finite-right-raster-reflected", "composite", "wind m -.03125 1.46875 c -.03125 1.375 .03125 -3.578125 .03125 2.40625 6 2.5 .03125 1.046875 z",
             "0 0x7f000000 3 0 2 0", "0 .625 .625 0 -.75 -.4375"),
+        ("finite-right-raster-sample-boundary", "open", "alt m -.25 -2.375 c -.25 1.0625 .25 2.5 .25 -2.3125 6 2.5 .25 -2.875 z",
+            "0 0x7f000000 -2 0 2 0", "0 -.375 .625 0 -.75 5.125"),
         // The finite cubic controls and endpoints are all strictly beyond the guard.
         ("finite-right-closed", "composite", "alt m 0x09ccccb4 1 c 0x09ccccb4 1 0x09cccd80 4 0x09ccccb4 4 -6 2.75 0x09cccd80 3.5 z",
             "0 0x7f000000 -2 0 2 0", "0 -.375 0.625 0 0 4"),
