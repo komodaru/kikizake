@@ -1166,6 +1166,10 @@ spec/lean/Kikizake/D3d7/RampSlope.lean::ramp_product_rounds_once lean D3D7.TRI.C
 spec/lean/Kikizake/D3d7/RampSlope.lean::signed_ramp_product_rounds_once lean D3D7.TRI.CLIP
 spec/lean/Kikizake/D3d7/RampSlope.lean::chopped_ramp_partial_product_bound lean D3D7.TRI.CLIP
 spec/lean/Kikizake/D3d7/RampSlope.lean::nearest_partial_displacement_pixel_slack lean D3D7.TRI.CLIP
+spec/lean/Kikizake/D3d7/RampSlope.lean::normal_sse_quotient_matches_displacement_grid lean D3D7.TRI.CLIP
+spec/lean/Kikizake/D3d7/RampSlope.lean::normal_sse_quotient_has_exact_grid_value lean D3D7.TRI.CLIP
+spec/lean/Kikizake/D3d7/RampSlope.lean::normal_sse_partial_displacement_within_pixel_slack lean D3D7.TRI.CLIP
+spec/lean/Kikizake/D3d7/RampSlope.lean::normal_x87_partial_displacement_does_not_overshoot lean D3D7.TRI.CLIP
 src/model/d3dim.rs::first_ramp_row_extrapolates_only_from_one_grid_step kani D3D7.TRI.CLIP
 src/model/d3dim.rs::first_ramp_row_extrapolated_columns_fit_the_surface_width_bound kani D3D7.TRI.CLIP
 src/model/d3dim.rs::active_ramp_edge_has_a_bounded_first_column kani D3D7.TRI.CLIP

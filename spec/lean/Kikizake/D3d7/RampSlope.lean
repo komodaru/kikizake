@@ -1115,6 +1115,267 @@ theorem nearest_partial_displacement_pixel_slack (n d off offDen unitsPerPixel :
     _ = ((a + d / 2) * 65536) * offDen := by rw [Nat.mul_right_comm]
     _ ≤ (a * 65536 + unitsPerPixel) * offDen := Nat.mul_le_mul_right _ wholeBound
 
+/-- Encode a rounded positive significand on the binary32 grid. Carry into
+the next exponent when the significand rounds to exactly twice its base. -/
+private def packNormalQuotient (raw : Nat) (field : Int) : Nat :=
+  if raw = 16777216 then normalBinary32 8388608 (field + 1).toNat
+  else normalBinary32 raw field.toNat
+
+private theorem normal_ratio_rounded_grid_range (n d : Nat)
+    (hn : 8388608 ≤ n ∧ n < 16777216)
+    (hd : 8388608 ≤ d ∧ d < 16777216) :
+    8388608 ≤ gridRoundEven (coarseRatioNumerator n d) d ∧
+      gridRoundEven (coarseRatioNumerator n d) d ≤ 16777216 := by
+  have q := coarseRatioSignificandRange _ _ hn hd
+  unfold gridRoundEven
+  dsimp
+  split <;> omega
+
+/-- Rounding a scaled positive ratio of binary32 significands uses the
+derived integer grid, with no subnormal result or exponent overflow. -/
+private theorem scaled_ratio_rounded_binary32 (n d ns ds : Nat)
+    (hn : 8388608 ≤ n ∧ n < 16777216)
+    (hd : 8388608 ≤ d ∧ d < 16777216)
+    (fieldRange : 1 ≤ (ns : Int) - (ds : Int) + (if d ≤ n then 127 else 126) ∧
+      (ns : Int) - (ds : Int) + (if d ≤ n then 127 else 126) ≤ 253) :
+    Kikizake.Float.round ⟨23,8⟩ false (n * 2 ^ ns) (d * 2 ^ ds) =
+      packNormalQuotient (gridRoundEven (coarseRatioNumerator n d) d)
+        ((ns : Int) - (ds : Int) + (if d ≤ n then 127 else 126)) := by
+  let a := n * 2 ^ ns
+  let b := d * 2 ^ ds
+  let delta : Int := (ns : Int) - (ds : Int)
+  let k : Nat := if d ≤ n then 23 else 24
+  let e : Int := delta - (k : Int)
+  let raw := gridRoundEven (coarseRatioNumerator n d) d
+  have aPos : 0 < a := Nat.mul_pos (by omega) (Nat.pow_pos (by decide))
+  have dPos : 0 < d := by omega
+  have logN : n.log2 = 23 := (Nat.log2_eq_iff (by omega : n ≠ 0)).2 hn
+  have logD : d.log2 = 23 := (Nat.log2_eq_iff (by omega : d ≠ 0)).2 hd
+  have logs : (a.log2 : Int) - (b.log2 : Int) = delta := by
+    dsimp [a,b,delta]
+    rw [log2_mul_power_of_two _ _ (by omega), log2_mul_power_of_two _ _ dPos, logN, logD]
+    omega
+  have normalized :
+      (if a * (Kikizake.Float.pow2 delta).2 < b * (Kikizake.Float.pow2 delta).1
+        then delta - 1 else delta) - 23 = e := by
+    have cmp : a * (Kikizake.Float.pow2 delta).2 < b * (Kikizake.Float.pow2 delta).1 ↔ n < d :=
+      scaled_ratio_normalization_comparison n d ns ds
+    simp only [cmp]
+    dsimp [e,k]
+    by_cases h : d ≤ n
+    · simp [h, show ¬ n < d by omega]
+    · simp [h, show n < d by omega]
+      omega
+  have field : e + 127 + 23 = delta + (if d ≤ n then 127 else 126) := by
+    dsimp [e,k]
+    split <;> omega
+  have range : 1 ≤ e + 127 + 23 ∧ e + 127 + 23 ≤ 253 := by
+    rw [field]
+    exact fieldRange
+  have emin : max e (Kikizake.Float.emin ⟨23,8⟩) = e := by
+    apply Int.max_eq_left
+    change -149 ≤ e
+    omega
+  have coarse : coarseRatioNumerator n d = n * 2 ^ k := by
+    dsimp [coarseRatioNumerator,k]
+    split <;> rfl
+  have grid : (let pair := if 0 ≤ e then (a,b * 2 ^ e.toNat) else (a * 2 ^ (-e).toNat,b)
+      gridRoundEven pair.1 pair.2) = raw := by
+    dsimp [e,a,b,delta,raw]
+    rw [coarse]
+    exact grid_round_on_scaled_ratio n d ns ds k
+  have rawRange : 8388608 ≤ raw ∧ raw ≤ 16777216 := normal_ratio_rounded_grid_range _ _ hn hd
+  change Kikizake.Float.round ⟨23,8⟩ false a b = packNormalQuotient raw _
+  unfold Kikizake.Float.round
+  simp only [Bool.false_eq_true, ite_false, Nat.zero_add, Nat.ne_of_gt aPos, logs,
+    show ((23 : Nat) : Int) = 23 by rfl, normalized, emin]
+  let encode (quotient : Nat) :=
+    let (m,exp) := if quotient = 16777216 then (8388608,e+1) else (quotient,e)
+    if exp + 23 > 127 then Kikizake.Float.inf ⟨23,8⟩
+    else if m < 8388608 then m
+    else (exp + 127 + 23).toNat * 8388608 + (m - 8388608)
+  calc
+    _ = encode raw := congrArg encode grid
+    _ = packNormalQuotient raw (delta + (if d ≤ n then 127 else 126)) := ?_
+  rw [← field]
+  unfold encode
+  unfold packNormalQuotient normalBinary32
+  by_cases carry : raw = 16777216
+  · simp only [carry, ite_true, show ¬ (e + 1) + 23 > 127 by omega, show ¬ (8388608 : Nat) < 8388608 by decide,
+      ite_false, show e + 1 + 127 + 23 = e + 127 + 23 + 1 by omega]
+  · simp only [carry, ite_false, show ¬ e + 23 > 127 by omega, Nat.not_lt.mpr rawRange.1]
+
+
+private def normalSseQuotient (n d ne de : Nat) : Nat :=
+  Kikizake.Float.div ⟨23,8⟩ (normalBinary32 n ne) (normalBinary32 d de)
+
+/-- The positive normal SSE quotient encodes the same rounded significand
+used in the exact partial-displacement bound. -/
+theorem normal_sse_quotient_matches_displacement_grid (n d ne de : Nat)
+    (hn : 8388608 ≤ n ∧ n < 16777216)
+    (hd : 8388608 ≤ d ∧ d < 16777216)
+    (hne : 1 ≤ ne ∧ ne ≤ 254)
+    (hde : 1 ≤ de ∧ de ≤ 254)
+    (fieldRange : 1 ≤ (ne : Int) - (de : Int) + (if d ≤ n then 127 else 126) ∧
+      (ne : Int) - (de : Int) + (if d ≤ n then 127 else 126) ≤ 253) :
+    normalSseQuotient n d ne de =
+      packNormalQuotient (gridRoundEven (coarseRatioNumerator n d) d)
+        ((ne : Int) - (de : Int) + (if d ≤ n then 127 else 126)) := by
+  obtain ⟨nSign,nNaN,nInf,nSig,nExp⟩ := binary32_positive_normal_parts n ne hn hne
+  obtain ⟨dSign,dNaN,dInf,dSig,dExp⟩ := binary32_positive_normal_parts d de hd hde
+  have nonzero : Kikizake.Float.sig ⟨23,8⟩ (normalBinary32 d de) ≠ 0 := by
+    rw [dSig]
+    omega
+  have delta : (ne : Int) - 150 - ((de : Int) - 150) = (ne : Int) - (de : Int) := by omega
+  unfold normalSseQuotient
+  rw [finite_nonzero_div_uses_exact_ratio _ _ _ nNaN dNaN nInf dInf nonzero,
+    nSign,dSign,nSig,dSig,nExp,dExp,delta]
+  by_cases h : de ≤ ne
+  · have pos : 0 ≤ (ne : Int) - de := by omega
+    have shift : ((ne - de : Nat) : Int) - (0 : Int) = (ne : Int) - de := by omega
+    simp only [show (false != false) = false by decide, Kikizake.Float.pow2, pos, ite_true,
+      Int.toNat_sub, Nat.mul_one]
+    have fit : 1 ≤ ((ne-de : Nat) : Int) - (0 : Int) + (if d ≤ n then 127 else 126) ∧
+        ((ne-de : Nat) : Int) - (0 : Int) + (if d ≤ n then 127 else 126) ≤ 253 := by
+      rw [shift]; exact fieldRange
+    have outcome := scaled_ratio_rounded_binary32 n d (ne-de) 0 hn hd fit
+    simpa only [Int.natCast_zero, shift, Nat.pow_zero, Nat.mul_one] using outcome
+  · have neg : ¬ 0 ≤ (ne : Int) - de := by omega
+    have rev : -((ne : Int) - de) = (de : Int) - ne := by omega
+    have shift : (0 : Int) - ((de - ne : Nat) : Int) = (ne : Int) - de := by omega
+    simp only [show (false != false) = false by decide, Kikizake.Float.pow2, neg, ite_false,
+      rev, Int.toNat_sub, Nat.mul_one]
+    have fit : 1 ≤ (0 : Int) - ((de-ne : Nat) : Int) + (if d ≤ n then 127 else 126) ∧
+        (0 : Int) - ((de-ne : Nat) : Int) + (if d ≤ n then 127 else 126) ≤ 253 := by
+      rw [shift]; exact fieldRange
+    have outcome := scaled_ratio_rounded_binary32 n d 0 (de-ne) hn hd fit
+    simpa only [Int.natCast_zero, shift, Nat.pow_zero, Nat.mul_one] using outcome
+
+
+private def hasCoarseBinary32Value (bits : Nat) (base : Int) (raw : Nat) : Prop :=
+  let F : Kikizake.Float.Fmt := ⟨23,8⟩
+  Kikizake.Float.sign F bits = false ∧ base ≤ Kikizake.Float.ex F bits ∧
+    Kikizake.Float.sig F bits * 2 ^ (Kikizake.Float.ex F bits - base).toNat = raw
+
+private theorem packed_normal_quotient_exact_grid (raw : Nat) (field : Int)
+    (fitField : 1 ≤ field ∧ field ≤ 253)
+    (fitRaw : 8388608 ≤ raw ∧ raw ≤ 16777216) :
+    hasCoarseBinary32Value (packNormalQuotient raw field) (field - 150) raw := by
+  unfold hasCoarseBinary32Value
+  dsimp only
+  by_cases carry : raw = 16777216
+  · let next := (field + 1).toNat
+    have nextRange : 1 ≤ next ∧ next ≤ 254 := by dsimp [next]; omega
+    have word : packNormalQuotient raw field = normalBinary32 8388608 next := by
+      unfold packNormalQuotient
+      rw [ite_eq_left carry]
+    obtain ⟨sign,_,_,sig,ex⟩ := binary32_positive_normal_parts 8388608 next (by decide) nextRange
+    rw [word, sign, sig, ex]
+    have step : (next : Int) - 150 - (field - 150) = 1 := by dsimp [next]; omega
+    rw [step, carry]
+    constructor
+    · rfl
+    · exact ⟨by dsimp [next]; omega, rfl⟩
+  · have fieldRange : 1 ≤ field.toNat ∧ field.toNat ≤ 254 := by omega
+    have word : packNormalQuotient raw field = normalBinary32 raw field.toNat := by
+      unfold packNormalQuotient
+      rw [ite_eq_right carry]
+    obtain ⟨sign,_,_,sig,ex⟩ := binary32_positive_normal_parts raw field.toNat
+      ⟨fitRaw.1, by omega⟩ fieldRange
+    rw [word,sign,sig,ex,Int.toNat_of_nonneg (by omega : 0 ≤ field),Int.sub_self]
+    exact ⟨rfl, Int.le_refl _, by simp⟩
+
+/-- Decode the computed SSE slope in units of the coarse quotient grid.
+An exponent carry still represents the same rounded integer grid point. -/
+theorem normal_sse_quotient_has_exact_grid_value (n d ne de : Nat)
+    (hn : 8388608 ≤ n ∧ n < 16777216)
+    (hd : 8388608 ≤ d ∧ d < 16777216)
+    (hne : 1 ≤ ne ∧ ne ≤ 254)
+    (hde : 1 ≤ de ∧ de ≤ 254)
+    (fieldRange : 1 ≤ (ne : Int) - (de : Int) + (if d ≤ n then 127 else 126) ∧
+      (ne : Int) - (de : Int) + (if d ≤ n then 127 else 126) ≤ 253) :
+    let field : Int := (ne : Int) - (de : Int) + (if d ≤ n then 127 else 126)
+    let raw := gridRoundEven (coarseRatioNumerator n d) d
+    hasCoarseBinary32Value (normalSseQuotient n d ne de) (field - 150) raw := by
+  let field : Int := (ne : Int) - (de : Int) + (if d ≤ n then 127 else 126)
+  let raw := gridRoundEven (coarseRatioNumerator n d) d
+  have bits : normalSseQuotient n d ne de = packNormalQuotient raw field :=
+    normal_sse_quotient_matches_displacement_grid _ _ _ _ hn hd hne hde fieldRange
+  exact (congrArg (fun word => hasCoarseBinary32Value word (field - 150) raw) bits).mpr
+    (packed_normal_quotient_exact_grid _ _ fieldRange (normal_ratio_rounded_grid_range _ _ hn hd))
+
+/-- The actual normal SSE quotient obeys the positive-row displacement bound
+after decoding its significand in the normalized quotient units. -/
+theorem normal_sse_partial_displacement_within_pixel_slack (n d ne de off offDen unitsPerPixel : Nat)
+    (hn : 8388608 ≤ n ∧ n < 16777216)
+    (hd : 8388608 ≤ d ∧ d < 16777216)
+    (hne : 1 ≤ ne ∧ ne ≤ 254)
+    (hde : 1 ≤ de ∧ de ≤ 254)
+    (fieldRange : 1 ≤ (ne : Int) - (de : Int) + (if d ≤ n then 127 else 126) ∧
+      (ne : Int) - (de : Int) + (if d ≤ n then 127 else 126) ≤ 253)
+    (withinEdge : off ≤ d * offDen)
+    (withinViewport : coarseRatioNumerator n d ≤ 256 * unitsPerPixel) :
+    let F : Kikizake.Float.Fmt := ⟨23,8⟩
+    let bits := normalSseQuotient n d ne de
+    let base := (ne : Int) - (de : Int) + (if d ≤ n then 127 else 126) - 150
+    off * (Kikizake.Float.sig F bits * 2 ^ (Kikizake.Float.ex F bits - base).toNat) * 65536 ≤
+      (coarseRatioNumerator n d * 65536 + unitsPerPixel) * offDen := by
+  have grid := normal_sse_quotient_has_exact_grid_value n d ne de hn hd hne hde fieldRange
+  exact (congrArg (fun value =>
+    off * value * 65536 ≤ (coarseRatioNumerator n d * 65536 + unitsPerPixel) * offDen) grid.2.2).mpr
+      (nearest_partial_displacement_pixel_slack _ _ _ _ _ hn hd withinEdge withinViewport)
+
+/-- The normal chopped quotient represents its integer significand exactly
+in the same coarse quotient units used for nearest-even division. -/
+private theorem normal_x87_quotient_has_exact_grid_value (n d ne de : Nat)
+    (hn : 8388608 ≤ n ∧ n < 16777216)
+    (hd : 8388608 ≤ d ∧ d < 16777216)
+    (hne : 1 ≤ ne ∧ ne ≤ 254)
+    (hde : 1 ≤ de ∧ de ≤ 254)
+    (fieldRange : 1 ≤ (ne : Int) - (de : Int) + (if d ≤ n then 127 else 126) ∧
+      (ne : Int) - (de : Int) + (if d ≤ n then 127 else 126) ≤ 253) :
+    let field : Int := (ne : Int) - (de : Int) + (if d ≤ n then 127 else 126)
+    hasCoarseBinary32Value (scaledX87Division n d ne de) (field - 150)
+      (coarseRatioNumerator n d / d) := by
+  let field : Int := (ne : Int) - (de : Int) + (if d ≤ n then 127 else 126)
+  let raw := coarseRatioNumerator n d / d
+  have fitField : 1 ≤ field ∧ field ≤ 253 := fieldRange
+  have bias : (ne : Int) - (de : Int) + (if d ≤ n then 1023 else 1022) = field + 896 := by
+    dsimp [field]
+    split <;> omega
+  have normalResult : 897 ≤ (ne : Int) - (de : Int) + (if d ≤ n then 1023 else 1022) ∧
+      (ne : Int) - (de : Int) + (if d ≤ n then 1023 else 1022) < 1151 := by rw [bias]; omega
+  have fitRaw : 8388608 ≤ raw ∧ raw < 16777216 := coarseRatioSignificandRange _ _ hn hd
+  have scaled := scaled_x87_division_truncates _ _ _ _ hn hd hne hde normalResult
+  have biased : (field + 896).toNat - 896 = field.toNat := by omega
+  dsimp only at scaled
+  rw [bias,biased] at scaled
+  have word : normalBinary32 raw field.toNat = packNormalQuotient raw field := by
+    unfold packNormalQuotient
+    rw [ite_eq_right (by omega : raw ≠ 16777216)]
+  exact (congrArg (fun bits => hasCoarseBinary32Value bits (field - 150) raw)
+    ((show scaledX87Division n d ne de = normalBinary32 raw field.toNat from scaled).trans word)).mpr
+      (packed_normal_quotient_exact_grid _ _ fieldRange ⟨fitRaw.1, Nat.le_of_lt fitRaw.2⟩)
+
+/-- The normal x87 quotient in the actual model cannot overshoot the full
+displacement, before the binary32 multiplication rounds the partial result. -/
+theorem normal_x87_partial_displacement_does_not_overshoot (n d ne de off offDen : Nat)
+    (hn : 8388608 ≤ n ∧ n < 16777216)
+    (hd : 8388608 ≤ d ∧ d < 16777216)
+    (hne : 1 ≤ ne ∧ ne ≤ 254)
+    (hde : 1 ≤ de ∧ de ≤ 254)
+    (fieldRange : 1 ≤ (ne : Int) - (de : Int) + (if d ≤ n then 127 else 126) ∧
+      (ne : Int) - (de : Int) + (if d ≤ n then 127 else 126) ≤ 253)
+    (withinEdge : off ≤ d * offDen) :
+    let F : Kikizake.Float.Fmt := ⟨23,8⟩
+    let bits := scaledX87Division n d ne de
+    let base := (ne : Int) - (de : Int) + (if d ≤ n then 127 else 126) - 150
+    off * (Kikizake.Float.sig F bits * 2 ^ (Kikizake.Float.ex F bits - base).toNat) ≤
+      coarseRatioNumerator n d * offDen := by
+  have grid := normal_x87_quotient_has_exact_grid_value n d ne de hn hd hne hde fieldRange
+  exact (congrArg (fun value => off * value ≤ coarseRatioNumerator n d * offDen) grid.2.2).mpr
+    (chopped_ramp_partial_product_bound _ _ _ _ hd withinEdge)
+
 def mirrors : List Mirror := [
   ⟨"d3d7.ramp_normalized_x87_division", fun
     | [a, b] => do
@@ -1150,6 +1411,18 @@ def mirrors : List Mirror := [
         let product := signedWidenedRampProduct m n em en (decide (a < 0)) (decide (b < 0))
         pure [Int.ofNat (product / 4294967296), Int.ofNat (product % 4294967296),
           Int.ofNat (narrowFiniteBinary64 product)]
+      else none
+    | _ => none⟩,
+  ⟨"d3d7.ramp_sse_division", fun
+    | [a, b, ax, bx] => do
+      let n ← nat a
+      let d ← nat b
+      let ne ← nat ax
+      let de ← nat bx
+      let field := ax - bx + (if d ≤ n then 127 else 126)
+      if 8388608 ≤ n ∧ n < 16777216 ∧ 8388608 ≤ d ∧ d < 16777216 ∧
+          1 ≤ ne ∧ ne ≤ 254 ∧ 1 ≤ de ∧ de ≤ 254 ∧ 1 ≤ field ∧ field ≤ 253 then
+        pure [Int.ofNat (normalSseQuotient n d ne de)]
       else none
     | _ => none⟩
 ]
