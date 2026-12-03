@@ -780,22 +780,27 @@ static void op_grad(void) {
     ID2D1Brush_Release(b);
 }
 static int hexval(char c) { return c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : -1; }
-/* d2bmp <slot> <w> <h> <hex>: CreateBitmap B8G8R8A8 premultiplied, 96 dpi, from those bytes
- * (B G R A, rows of w 4 bytes) -> "bmp <hr>" */
+/* d2bmp <slot> <w> <h> [a8] <hex>: CreateBitmap at 96 dpi with premultiplied alpha.
+ * The input is BGRA by default, or one alpha byte per pixel with a8. -> "bmp <hr>" */
 static void op_bmp(void) {
     long i = num(1), w = num(2), h = num(3);
-    if (bad || ntok != 5 || i < 0 || i >= BMPS || w < 1 || h < 1 || w > 16 || h > 16 || (long)strlen(tok[4]) != w * h * 8) { bad = 1; return; }
+    int alpha_only = is(4, "a8");
+    int data = 4 + alpha_only;
+    long bytes_per_pixel = alpha_only ? 1 : 4;
+    if (bad || ntok != data + 1 || i < 0 || i >= BMPS || w < 1 || h < 1 || w > 16 || h > 16
+            || (long)strlen(tok[data]) != 2 * w * h * bytes_per_pixel) { bad = 1; return; }
     unsigned char px[16 * 16 * 4];
-    for (long k = 0; k < w * h * 4; k++) {
-        int a = hexval(tok[4][2 * k]), b = hexval(tok[4][2 * k + 1]);
+    for (long k = 0; k < w * h * bytes_per_pixel; k++) {
+        int a = hexval(tok[data][2 * k]), b = hexval(tok[data][2 * k + 1]);
         if (a < 0 || b < 0) { bad = 1; return; }
         px[k] = (unsigned char)(a * 16 + b);
     }
     if (!have_rt()) return;
     if (bm[i]) { ID2D1Bitmap_Release(bm[i]); bm[i] = NULL; }
     D2D1_SIZE_U sz = { (UINT32)w, (UINT32)h };
-    D2D1_BITMAP_PROPERTIES bp = { { DXGI_FORMAT_B8G8R8A8_UNORM, D2D1_ALPHA_MODE_PREMULTIPLIED }, 96, 96 };
-    HRESULT hr = ID2D1RenderTarget_CreateBitmap(rt, sz, px, w * 4, &bp, &bm[i]);
+    DXGI_FORMAT format = alpha_only ? DXGI_FORMAT_A8_UNORM : DXGI_FORMAT_B8G8R8A8_UNORM;
+    D2D1_BITMAP_PROPERTIES bp = { { format, D2D1_ALPHA_MODE_PREMULTIPLIED }, 96, 96 };
+    HRESULT hr = ID2D1RenderTarget_CreateBitmap(rt, sz, px, w * bytes_per_pixel, &bp, &bm[i]);
     if (FAILED(hr)) bm[i] = NULL;
     out("bmp %08lx\n", hr);
 }

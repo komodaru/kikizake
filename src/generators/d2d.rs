@@ -8528,6 +8528,7 @@ end");
 end");
     }
     opacity_mask_cases(&mut s);
+    alpha_bitmap_cases(&mut s);
     s
 }
 
@@ -8598,6 +8599,58 @@ d2opacitymask 0 graphics 255 255 255 255 {bounds}
 d2read
 end");
         }
+    }
+}
+
+fn alpha_bitmap_cases(s: &mut String) {
+    let setup = "d2target 4 3\nd2aa aliased\nd2clear 0 18 43 215\nd2bmp 0 2 2 a8 007fc0ff";
+    for content in ["graphics", "natural", "gdi"] {
+        writeln!(s, "case a8-mask-{content}
+{setup}
+d2opacitymask 0 {content} 231 71 5 161 null null
+d2read
+end");
+    }
+    for (name, draw) in [
+        ("draw-bitmap", "d2drawbmp 0 null 1 nearest"),
+        ("bitmap-brush", "d2bbrush 0 0 0 2 2 clamp clamp linear"),
+        ("empty-destination", "d2drawbmp 0 0 0 0 0 1 nearest"),
+    ] {
+        writeln!(s, "case a8-mask-{name}
+{setup}
+d2tags 11 17
+{draw}
+d2tags 13 29
+d2opacitymask 0 graphics 0 0 255 255 null null
+d2flush
+d2flush
+d2opacitymask 0 graphics 255 0 0 255 null null
+d2read
+end");
+    }
+    writeln!(s, "case a8-mask-error-end
+{setup}
+d2drawbmp 0 null 1 nearest
+d2read
+d2opacitymask 0 graphics 255 0 0 255 null null
+d2read
+end
+case a8-mask-slot-replaced
+{setup}
+d2bmp 0 2 2 000000000000007f000000c0000000ff
+d2drawbmp 0 null 1 nearest
+d2flush
+d2read
+end");
+    for width in [8, 9, 12, 13] {
+        let texels = "00".repeat(width) + &"ff".repeat(width);
+        writeln!(s, "case opacity-mask-filtered-a8-row-width-{width}
+d2target 8 8
+d2aa aliased
+d2bmp 0 {width} 2 a8 {texels}
+d2opacitymask 0 graphics 255 255 255 255 0 0.0625 1 3.1875 0 0 1 2
+d2read
+end");
     }
 }
 
