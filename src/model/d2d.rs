@@ -4523,12 +4523,34 @@ fn bounded_exchanged_cubic_mask(
             let first_edge_enters_guard = first_edge_finite_y_cuts.is_some_and(|[_, lower, upper]| {
                 join.0 <= guard || lower <= guard || upper <= guard
             });
-            if usable_first_cubic && (backing_at_guard || first_edge_enters_guard) {
+            let tail_cuts_past_right = if usable_first_cubic && right_y_cuts.is_none() && first_edge_finite_y_cuts.is_none()
+                && let [Seg::L(a), Seg::L(b), Seg::L(c)] = tail
+                && a.0.abs() <= guard && b.0 >= -guard && c.0 > guard && a.1.abs() > guard
+                && [a, b, c].into_iter().all(|p| p.1.abs().to_bits() != guard.to_bits())
+            {
+                // A vertex discarded by the Y strip only contributes through its cuts.
+                let mut cuts = [(*a, *b), (*b, *c)].into_iter().flat_map(|(from, to)| {
+                    [-guard, guard].into_iter().filter_map(move |y| {
+                        (from.1.min(to.1) < y && y < from.1.max(to.1)).then(|| x_at_y_cut(from, to, y))
+                    })
+                }).peekable();
+                if cuts.peek().is_some() {
+                    cuts.try_fold(b.1.abs() > guard || b.0 > guard, |all_right, x| {
+                        x.is_finite().then_some(all_right && x > guard)
+                    })
+                } else {
+                    None
+                }
+            } else {
+                None
+            };
+            let copy_remaining_y_cuts = tail_cuts_past_right.is_some_and(|all_right| !all_right || join.0 <= guard);
+            if usable_first_cubic && (backing_at_guard || first_edge_enters_guard || copy_remaining_y_cuts) {
                 hit(clause::D2D_RT);
                 return LayerComposition::CopyBacking;
             }
             let beyond_right_at_both_y_cuts = right_y_cuts.or(first_edge_finite_y_cuts)
-                .is_some_and(|xs| xs.into_iter().all(|x| x > guard));
+                .is_some_and(|xs| xs.into_iter().all(|x| x > guard)) || tail_cuts_past_right == Some(true);
             if (overflows_to_right || beyond_right_at_both_y_cuts) && join.0 > guard && usable_first_cubic {
                 figure.segs.truncate(2);
             } else if !compact_tail && !omit_wide_tail && finite_tail && tail.windows(2).any(indeterminate_y_cut) {
