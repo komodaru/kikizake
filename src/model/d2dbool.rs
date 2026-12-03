@@ -1952,6 +1952,7 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
     let mut hollow_tails = std::collections::HashSet::new();
     let mut started_straight_overlap = false;
     let mut folded_reverse_overlap = None;
+    let mut multiple_reverse_overlaps = false;
     let mut active: Vec<usize> = Vec::new();
     for v in verts {
         let ends: Vec<usize> = (0..active.len()).filter(|&i| pieces[active[i]].b == v).collect();
@@ -2068,10 +2069,7 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                             && a.s != b.s && c.s != d.s && ap.0.step == 0
                             && same_interval(ap, cp) && same_interval(bp, dp) =>
                         {
-                            // This route contains one whole reverse overlap without a shared head.
-                            if folded_reverse_overlap.replace(hollow_edges.len()).is_some() {
-                                return Err(bad());
-                            }
+                            multiple_reverse_overlaps |= folded_reverse_overlap.replace(hollow_edges.len()).is_some();
                             (!matched_markers.is_some_and(|(first, _)| first)).then_some(bp)
                         }
                         // At the terminal fold a forward fragment sharing
@@ -2455,7 +2453,12 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
     } else if reverse_fold {
         return Err(bad());
     }
-    if hollow_edges.len() % 2 != 0 && let Some(edge) = folded_reverse_overlap {
+    // Multiple folded reverse overlaps leave only lines on an even-length chain.
+    if multiple_reverse_overlaps && hollow_edges.len() % 2 == 0 {
+        for edge in &mut hollow_edges {
+            edge.part = None;
+        }
+    } else if hollow_edges.len() % 2 != 0 && let Some(edge) = folded_reverse_overlap {
         hollow_edges.get_mut(edge).ok_or_else(bad)?.part = None;
     }
     if collinear_pair && (!bnd.is_empty() || !hollow_points.is_empty()
