@@ -1547,6 +1547,27 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
     } else {
         0
     };
+    let returns_through_start = |figure: &Fig, end, next| {
+        let along = |(x, y)| (y, x);
+        let start = along(workspace.snap(figure.start));
+        let end = along(workspace.snap(end));
+        let next = along(workspace.snap(next));
+        (end < start && start < next) || (next < start && start < end)
+    };
+    // A closing straight edge can be authored explicitly or supplied by the
+    // scanner. Use the three preceding segments to match the two paths.
+    let straight_return = |figure: &Fig| match figure.segs.as_slice() {
+        [line @ Seg::L(_), cubic @ Seg::C(_, _, end), tail @ Seg::L(next), closing @ ..]
+            if figure.closed && returns_through_start(figure, *end, *next)
+                && (closing.is_empty() || matches!(closing, [Seg::L(last)]
+                    if workspace.snap(*last) == workspace.snap(figure.start))) =>
+            Some((figure.start, [*line, *cubic, *tail])),
+        _ => None,
+    };
+    let straight_return_pair = collinear_pair && cubics_per_operand == 1
+        && matches!(inputs.as_slice(), [(false, left), (false, right)]
+            if matches!((left.as_slice(), right.as_slice()), ([a], [b])
+                if straight_return(a).is_some_and(|path| straight_return(b) == Some(path))));
     // A centered near-singular ellipse can cut the same span repeatedly. Emit
     // the original crossing and keep each span's own point for the next cut.
     let is_near_singular_ellipse = |g: &Geom| g.is_ellipse()
@@ -1872,6 +1893,7 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
     }
     verts.sort_by(|a, b| sweep(*a, *b));
     verts.dedup();
+    let last_vertex = verts.last().copied();
     let mut starts: HashMap<Q, Vec<usize>> = HashMap::new();
     for (k, p) in pieces.iter().enumerate() {
         starts.entry(p.a).or_default().push(k);
@@ -1898,6 +1920,7 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
     let mut reverse_fold_tail = None;
     let mut continuing_forward_fold = None;
     let mut hollow_tails = std::collections::HashSet::new();
+    let mut started_straight_overlap = false;
     let mut active: Vec<usize> = Vec::new();
     for v in verts {
         let ends: Vec<usize> = (0..active.len()).filter(|&i| pieces[active[i]].b == v).collect();
@@ -2000,6 +2023,25 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                         (Some(ap), Some(bp), Some(cp), Some(dp))
                             if !aw && bw && !cw && dw && hollow_edges.is_empty()
                                 && a.s == b.s && c.s == d.s && same_interval(ap, cp) && same_interval(bp, dp) => Some(bp),
+                        (None, Some(bp), None, Some(dp)) if straight_return_pair
+                            && bw && dw && !bp.1 && same_interval(bp, dp)
+                            && a.s != b.s && a.e != b.e && c.s != d.s && c.e != d.e =>
+                        {
+                            // Keep only the first whole reverse fragment
+                            // whose overlap lies inside the straight span.
+                            let first = !started_straight_overlap;
+                            started_straight_overlap = true;
+                            first.then_some(bp)
+                        }
+                        // At the terminal fold a forward fragment sharing
+                        // its end with the next reverse step survives at index
+                        // zero and uses a line at index one.
+                        (Some(ap), Some(bp), Some(cp), Some(dp)) if started_straight_overlap
+                            && last_vertex == Some(pc.b) && aw && !bw && cw && !dw
+                            && a.e == b.e && c.e == d.e && ap.1 && !bp.1 && ap.0.step <= 1
+                            && ap.0.step.checked_add(1) == Some(bp.0.step)
+                            && same_interval(ap, cp) && same_interval(bp, dp) =>
+                            (ap.0.step == 0).then_some(ap),
                         (ap, bp, cp, dp) if !(aw && ap.is_some() || bw && bp.is_some()
                             || cw && cp.is_some() || dw && dp.is_some()) => None,
                         _ => return Err(bad()),
