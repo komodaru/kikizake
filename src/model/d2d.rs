@@ -2215,16 +2215,19 @@ fn opacity_mask_sample(bmp: &Bitmap, inverse: M, x: usize, y: usize) -> f32 {
     let (x, y) = (x as f64, y as f64);
     let u = (a * x + c * y + tx - 0.5) as f32;
     let v = (b * x + d * y + ty - 0.5) as f32;
-    // The sampler uses eight fractional bits per axis. The tested non-power-of-two
-    // extents round to the nearest step, while power-of-two extents truncate it.
-    let position = |coord: f32, extent: usize| {
+    // The sampler uses eight fractional bits. In the measured cases a non-power-of-two
+    // width rounds both weights to the nearest step. A non-power-of-two height on its own
+    // rounds only the vertical weight.
+    let position = |coord: f32, round: bool| {
         let texel = coord.floor();
         let weight = (coord - texel) * 256.0;
-        let weight = if extent.is_power_of_two() { weight.floor() } else { weight.round_ties_even() };
+        let weight = if round { weight.round_ties_even() } else { weight.floor() };
         (texel as i64, weight as u32)
     };
-    let (i, fx) = position(u, bmp.w);
-    let (j, fy) = position(v, bmp.h);
+    let round_x = !bmp.w.is_power_of_two();
+    let round_y = round_x || !bmp.h.is_power_of_two();
+    let (i, fx) = position(u, round_x);
+    let (j, fy) = position(v, round_y);
     let alpha = |x, y| {
         let x = Extend::Clamp.index(x, bmp.w);
         let y = Extend::Clamp.index(y, bmp.h);
