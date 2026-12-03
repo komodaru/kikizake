@@ -1486,6 +1486,210 @@ theorem normal_ramp_x87_projected_offset_bound (n d o ne de oe : Nat)
   rw [base]
   exact bound
 
+private def positiveBinary32ProductRatio (x y : Nat) : Nat × Nat :=
+  let F : Kikizake.Float.Fmt := ⟨23,8⟩
+  let scale := Kikizake.Float.pow2 (Kikizake.Float.ex F x + Kikizake.Float.ex F y)
+  (Kikizake.Float.sig F x * Kikizake.Float.sig F y * scale.1, scale.2)
+
+private def normalSsePartialExact (n d o ne de oe : Nat) : Nat × Nat :=
+  positiveBinary32ProductRatio (normalSseQuotient n d ne de) (normalBinary32 o oe)
+
+private theorem product_rational_bound_from_coarse_grid (slope offset n dxPower p offsetPower carry : Nat)
+    (allowedCarry : carry ≤ dxPower + p + offsetPower)
+    (bound : offset * (slope * 2 ^ carry) * 65536 ≤
+      (n * 2 ^ p * 65536 + 2 ^ (dxPower + p)) * 2 ^ offsetPower) :
+    slope * offset * 65536 * 2 ^ dxPower ≤
+      (n * 65536 + 2 ^ dxPower) * 2 ^ (dxPower + p + offsetPower - carry) := by
+  have unitScale : (n * 2 ^ p * 65536 + 2 ^ (dxPower + p)) * 2 ^ offsetPower =
+      (n * 65536 + 2 ^ dxPower) * (2 ^ p * 2 ^ offsetPower) := by
+    rw [Nat.pow_add, Nat.add_mul, Nat.add_mul]
+    ac_rfl
+  rw [unitScale] at bound
+  have multiplied := Nat.mul_le_mul_right (2 ^ dxPower) bound
+  have numeratorFactor :
+      offset * (slope * 2 ^ carry) * 65536 * 2 ^ dxPower =
+        (slope * offset * 65536 * 2 ^ dxPower) * 2 ^ carry := by ac_rfl
+  have denominatorFactor :
+      (n * 65536 + 2 ^ dxPower) * (2 ^ p * 2 ^ offsetPower) * 2 ^ dxPower =
+      ((n * 65536 + 2 ^ dxPower) * 2 ^ (dxPower + p + offsetPower - carry)) * 2 ^ carry := by
+    have factor : 2 ^ (dxPower + p + offsetPower - carry) * 2 ^ carry =
+        2 ^ dxPower * (2 ^ p * 2 ^ offsetPower) := by
+      rw [← Nat.pow_add, Nat.sub_add_cancel allowedCarry, Nat.pow_add, Nat.pow_add]
+      ac_rfl
+    rw [Nat.mul_assoc _ (2 ^ (dxPower + p + offsetPower - carry)), factor]
+    ac_rfl
+  rw [numeratorFactor, denominatorFactor] at multiplied
+  exact Nat.le_of_mul_le_mul_right multiplied (Nat.pow_pos (by decide : 0 < 2))
+
+
+private theorem packed_quotient_exponent_eq (raw : Nat) (field : Int)
+    (h : 1 ≤ field ∧ field ≤ 253) (hr : 8388608 ≤ raw ∧ raw ≤ 16777216) :
+    Kikizake.Float.ex ⟨23,8⟩ (packNormalQuotient raw field) =
+      field - 150 + (if raw = 16777216 then 1 else 0) := by
+  by_cases carry : raw = 16777216
+  · have range : 1 ≤ (field + 1).toNat ∧ (field + 1).toNat ≤ 254 := by omega
+    have parts := binary32_positive_normal_parts 8388608 (field + 1).toNat (by decide) range
+    unfold packNormalQuotient
+    rw [ite_eq_left carry, parts.2.2.2.2]
+    simp only [carry, ite_true]
+    omega
+  · have range : 1 ≤ field.toNat ∧ field.toNat ≤ 254 := by omega
+    have parts := binary32_positive_normal_parts raw field.toNat ⟨hr.1, by omega⟩ range
+    unfold packNormalQuotient
+    rw [ite_eq_right carry, parts.2.2.2.2]
+    simp only [carry, ite_false]
+    omega
+
+
+/-- A positive normal Ramp edge's actual SSE product is submitted to
+binary32 rounding with an upper bound of the full horizontal displacement
+plus 2^-16 pixels. -/
+theorem normal_sse_projected_exact_product_bound (n d o ne de oe : Nat)
+    (hn : 8388608 ≤ n ∧ n < 16777216)
+    (hd : 8388608 ≤ d ∧ d < 16777216)
+    (ho : 8388608 ≤ o ∧ o < 16777216)
+    (hne : 1 ≤ ne ∧ ne ≤ 135)
+    (hde : 1 ≤ de ∧ de ≤ 254)
+    (hoe : 1 ≤ oe ∧ oe ≤ 254)
+    (atLimit : ne = 135 → n = 8388608)
+    (exponentOrder : oe ≤ de)
+    (sameExponent : oe = de → o ≤ d)
+    (fieldRange : 1 ≤ (ne : Int) - (de : Int) + (if d ≤ n then 127 else 126) ∧
+      (ne : Int) - (de : Int) + (if d ≤ n then 127 else 126) ≤ 253) :
+    let ratio := normalSsePartialExact n d o ne de oe
+    let dxDen := 2 ^ (150 - ne)
+    ratio.1 * 65536 * dxDen ≤ (n * 65536 + dxDen) * ratio.2 := by
+  let F : Kikizake.Float.Fmt := ⟨23,8⟩
+  let slope := normalSseQuotient n d ne de
+  let p := displacementPrecision n d
+  let field : Int := (ne : Int) - (de : Int) + (if d ≤ n then 127 else 126)
+  let dxPower := 150 - ne
+  let offsetPower := de - oe
+  let sharedPower := dxPower + p + offsetPower
+  let raw := gridRoundEven (coarseRatioNumerator n d) d
+  let carry : Nat := if raw = 16777216 then 1 else 0
+  have nRange : 1 ≤ ne ∧ ne ≤ 254 := ⟨hne.1, by omega⟩
+  have eqBits : slope = packNormalQuotient raw field :=
+    normal_sse_quotient_matches_displacement_grid n d ne de hn hd nRange hde fieldRange
+  have actualExp : Kikizake.Float.ex F slope = field - 150 + (carry : Int) := by
+    have step : (carry : Int) = if raw = 16777216 then 1 else 0 := by
+      dsimp only [carry]
+      split <;> rfl
+    have packed := packed_quotient_exponent_eq raw field fieldRange (normal_ratio_rounded_grid_range _ _ hn hd)
+    exact ((congrArg (Kikizake.Float.ex F) eqBits).trans packed).trans
+      (congrArg (fun exp : Int => field - 150 + exp) step.symm)
+  have carrySmall : carry ≤ 1 := by dsimp only [carry]; split <;> decide
+  have pMin : 23 ≤ p := by dsimp only [p,displacementPrecision]; split <;> decide
+  have powerLarge : 23 ≤ sharedPower := by dsimp only [sharedPower]; omega
+  have powerCast : (sharedPower : Int) = 150 - (ne : Int) + p + ((de : Int) - oe) := by
+    dsimp only [sharedPower,dxPower,offsetPower]
+    omega
+  have exponent : field - 150 + (carry : Int) + ((oe : Int) - 150) =
+      -((sharedPower - carry : Nat) : Int) := by
+    have base : field - 150 = (ne : Int) - (de : Int) - p := by
+      dsimp only [field,p,displacementPrecision]
+      split <;> omega
+    omega
+  have neg : ¬ 0 ≤ -((sharedPower - carry : Nat) : Int) := by omega
+  have exponentNat : (-(-((sharedPower - carry : Nat) : Int))).toNat = sharedPower - carry := by omega
+  have coarse : coarseRatioNumerator n d = n * 2 ^ p := by
+    dsimp only [coarseRatioNumerator,p,displacementPrecision]
+    split <;> rfl
+  have upper := normal_ramp_sse_projected_offset_bound n d o ne de oe hn hd ho hne hde
+    atLimit exponentOrder sameExponent fieldRange
+  change o * (Kikizake.Float.sig F slope * 2 ^ (Kikizake.Float.ex F slope -
+    ((ne : Int) - (de : Int) - p)).toNat) * 65536 ≤
+    (coarseRatioNumerator n d * 65536 + 2 ^ (dxPower + p)) * 2 ^ offsetPower at upper
+  have base : (ne : Int) - (de : Int) - p = field - 150 := by
+    dsimp only [field,p,displacementPrecision]
+    split <;> omega
+  have difference : field - 150 + (carry : Int) - (field - 150) = carry := by omega
+  rw [base, actualExp, difference, Int.toNat_natCast, coarse] at upper
+  have bound := product_rational_bound_from_coarse_grid _ _ _ _ _ _ _ (by omega : carry ≤ sharedPower) upper
+  obtain ⟨_,_,_,offsetSig,offsetExp⟩ := binary32_positive_normal_parts o oe ho hoe
+  have actualScale : Kikizake.Float.ex F slope + Kikizake.Float.ex F (normalBinary32 o oe) =
+      -((sharedPower - carry : Nat) : Int) :=
+    (congrArg (fun q : Int => q + Kikizake.Float.ex F (normalBinary32 o oe)) actualExp).trans
+      ((congrArg (fun q : Int => field - 150 + (carry : Int) + q) offsetExp).trans exponent)
+  have powers : Kikizake.Float.pow2 (Kikizake.Float.ex F slope + Kikizake.Float.ex F (normalBinary32 o oe)) =
+      (1, 2 ^ (sharedPower - carry)) := by
+    refine (congrArg Kikizake.Float.pow2 actualScale).trans ?_
+    simp only [Kikizake.Float.pow2, neg, ite_false, exponentNat]
+  have scaled : normalSsePartialExact n d o ne de oe =
+      (Kikizake.Float.sig F slope * o, 2 ^ (sharedPower - carry)) := by
+    let sig := Kikizake.Float.sig F slope
+    calc
+      _ = (sig * Kikizake.Float.sig F (normalBinary32 o oe) * 1, 2 ^ (sharedPower - carry)) :=
+        congrArg (fun pow : Nat × Nat =>
+          (sig * Kikizake.Float.sig F (normalBinary32 o oe) * pow.1, pow.2)) powers
+      _ = (sig * o, 2 ^ (sharedPower - carry)) :=
+        (congrArg (fun head => (head, 2 ^ (sharedPower - carry))) (Nat.mul_one _)).trans
+          (congrArg (fun off => (sig * off, 2 ^ (sharedPower - carry))) offsetSig)
+  exact (congrArg (fun ratio : Nat × Nat => ratio.1 * 65536 * 2 ^ dxPower ≤
+    (n * 65536 + 2 ^ dxPower) * ratio.2) scaled).mpr bound
+
+
+private theorem packed_normal_quotient_finite (raw : Nat) (field : Int)
+    (h : 1 ≤ field ∧ field ≤ 253) (hr : 8388608 ≤ raw ∧ raw ≤ 16777216) :
+    Kikizake.Float.sign ⟨23,8⟩ (packNormalQuotient raw field) = false ∧
+      Kikizake.Float.isNaN ⟨23,8⟩ (packNormalQuotient raw field) = false ∧
+      Kikizake.Float.isInf ⟨23,8⟩ (packNormalQuotient raw field) = false := by
+  by_cases carry : raw = 16777216
+  · have fit : 1 ≤ (field + 1).toNat ∧ (field + 1).toNat ≤ 254 := by omega
+    obtain ⟨sign,nan,inf,_,_⟩ := binary32_positive_normal_parts 8388608 (field + 1).toNat (by decide) fit
+    unfold packNormalQuotient
+    rw [ite_eq_left carry]
+    exact ⟨sign,nan,inf⟩
+  · have fit : 1 ≤ field.toNat ∧ field.toNat ≤ 254 := by omega
+    obtain ⟨sign,nan,inf,_,_⟩ := binary32_positive_normal_parts raw field.toNat ⟨hr.1, by omega⟩ fit
+    unfold packNormalQuotient
+    rw [ite_eq_right carry]
+    exact ⟨sign,nan,inf⟩
+
+private theorem finite_positive_product_rounds_ratio (x y : Nat)
+    (hx : Kikizake.Float.sign ⟨23,8⟩ x = false ∧ Kikizake.Float.isNaN ⟨23,8⟩ x = false ∧
+      Kikizake.Float.isInf ⟨23,8⟩ x = false)
+    (hy : Kikizake.Float.sign ⟨23,8⟩ y = false ∧ Kikizake.Float.isNaN ⟨23,8⟩ y = false ∧
+      Kikizake.Float.isInf ⟨23,8⟩ y = false) :
+    let ratio := positiveBinary32ProductRatio x y
+    Kikizake.Float.mul ⟨23,8⟩ x y = Kikizake.Float.round ⟨23,8⟩ false ratio.1 ratio.2 := by
+  have sign : (Kikizake.Float.sign ⟨23,8⟩ x != Kikizake.Float.sign ⟨23,8⟩ y) = false := by
+    rw [hx.1,hy.1]
+    rfl
+  let ratio := positiveBinary32ProductRatio x y
+  exact (finite_mul_uses_exact_product _ x y hx.2.1 hy.2.1 hx.2.2 hy.2.2).trans
+    (congrArg (fun sign => Kikizake.Float.round ⟨23,8⟩ sign ratio.1 ratio.2) sign)
+
+/-- The binary32 partial product rounds the same rational as the
+positive-row displacement bound. -/
+theorem normal_sse_projected_product_rounds_exact_ratio (n d o ne de oe : Nat)
+    (hn : 8388608 ≤ n ∧ n < 16777216)
+    (hd : 8388608 ≤ d ∧ d < 16777216)
+    (ho : 8388608 ≤ o ∧ o < 16777216)
+    (hne : 1 ≤ ne ∧ ne ≤ 254)
+    (hde : 1 ≤ de ∧ de ≤ 254)
+    (hoe : 1 ≤ oe ∧ oe ≤ 254)
+    (fieldRange : 1 ≤ (ne : Int) - (de : Int) + (if d ≤ n then 127 else 126) ∧
+      (ne : Int) - (de : Int) + (if d ≤ n then 127 else 126) ≤ 253) :
+    let F : Kikizake.Float.Fmt := ⟨23,8⟩
+    let ratio := normalSsePartialExact n d o ne de oe
+    Kikizake.Float.mul F (normalSseQuotient n d ne de) (normalBinary32 o oe) =
+      Kikizake.Float.round F false ratio.1 ratio.2 := by
+  let F : Kikizake.Float.Fmt := ⟨23,8⟩
+  let slope := normalSseQuotient n d ne de
+  let offset := normalBinary32 o oe
+  let raw := gridRoundEven (coarseRatioNumerator n d) d
+  let field : Int := (ne : Int) - (de : Int) + (if d ≤ n then 127 else 126)
+  have word : slope = packNormalQuotient raw field :=
+    normal_sse_quotient_matches_displacement_grid _ _ _ _ hn hd hne hde fieldRange
+  have parts : Kikizake.Float.sign F slope = false ∧ Kikizake.Float.isNaN F slope = false ∧
+    Kikizake.Float.isInf F slope = false :=
+    (congrArg (fun bits => Kikizake.Float.sign F bits = false ∧ Kikizake.Float.isNaN F bits = false ∧
+      Kikizake.Float.isInf F bits = false) word).mpr
+      (packed_normal_quotient_finite _ _ fieldRange (normal_ratio_rounded_grid_range _ _ hn hd))
+  obtain ⟨offsetSign,offsetNaN,offsetInf,_,_⟩ := binary32_positive_normal_parts o oe ho hoe
+  exact finite_positive_product_rounds_ratio slope offset parts ⟨offsetSign,offsetNaN,offsetInf⟩
+
 def mirrors : List Mirror := [
   ⟨"d3d7.ramp_normalized_x87_division", fun
     | [a, b] => do
