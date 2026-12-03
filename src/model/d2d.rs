@@ -4468,10 +4468,12 @@ fn bounded_exchanged_cubic_mask(
 
 fn wide_curve_copies_backing(figures: &[Fig]) -> bool {
     let [figure] = figures else { return false };
-    let [Seg::L(start), Seg::C(a, b, end)] = figure.segs.as_slice() else { return false };
+    let [Seg::L(start), Seg::C(a, b, end), tail @ ..] = figure.segs.as_slice() else { return false };
     // This contour has a cubic and a straight return crossing the guard.
+    // Any straight edges after the cubic close on the far side of the guard.
     // When the cubic's initial X differences overflow, native copies the backing.
     start.0 < -FIXED_SCAN_LIMIT && end.0 > FIXED_SCAN_LIMIT && figure.start.0 > FIXED_SCAN_LIMIT
+        && tail.iter().all(|seg| matches!(seg, Seg::L(end) if end.0 > FIXED_SCAN_LIMIT))
         && curve_points(figures).all(|(x, y)| x.abs() <= f32::MAX / 4.0 && y.abs() <= 64.0)
         && !wide_cubic_x_differences_fit(start.0, a.0, b.0, end.0)
 }
