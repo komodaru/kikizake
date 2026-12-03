@@ -47068,3 +47068,54 @@ d2ell 0 0 0 5 4
 d2xf 1 0 8796093022208 -2199023255552 -6597069766656 1649267441664 412316860416 -1099511627776
 d2combine 1 1 union 549755813888
 end
+case aa28-vertex-x-zero
+d2target 16 16
+d2clear 29 149 73 155
+d2path 0 alt m 1.11758708954e-08 3.5625 2.4375 10.125 -2.25 -2.5 z
+d2fillg 0 251 96 31 173
+d2read
+end
+case aa28-vertex-x-above-tie
+d2target 16 16
+d2clear 29 149 73 155
+d2path 0 alt m 2.23517417908e-08 3.5625 2.4375 10.125 -2.25 -2.5 z
+d2fillg 0 251 96 31 173
+d2read
+end
+case aa28-vertex-y-zero
+d2target 16 16
+d2clear 29 149 73 155
+d2path 0 alt m 2.8125 2.32830643654e-09 5.5625 7 9.75 14.125 z
+d2fillg 0 251 96 31 173
+d2read
+end
+case aa28-vertex-x-eighth
+d2target 16 16
+d2clear 29 149 73 155
+d2path 0 alt m 0.125000014901 7.375 1.3125 0.375 11.125 6.4375 z
+d2fillg 0 251 96 31 173
+d2read
+end
+case aa28-vertex-y-eighth
+d2target 16 16
+d2clear 29 149 73 155
+d2path 0 alt m 2.0625 0.125000018626 8.3125 -4 0.25 14 z
+d2fillg 0 251 96 31 173
+d2read
+end
+case aa28-vertex-stroke-0.5
+d2target 16 12
+d2clear 29 149 73 155
+d2path 0 alt m 0 2.5 c -1 5 -3.5 3.5 10.5 11 0 7.5 z
+d2xform 1 0 0 1 0.5 0.25
+d2drawg 0 1 251 96 31 173
+d2read
+end
+case aa28-vertex-stroke-2.5
+d2target 16 12
+d2clear 29 149 73 155
+d2path 0 alt m 0 2.5 c -1 5 -3.5 3.5 10.5 11 0 7.5 z
+d2xform 1 0 0 1 2.5 0.25
+d2drawg 0 1 251 96 31 173
+d2read
+end

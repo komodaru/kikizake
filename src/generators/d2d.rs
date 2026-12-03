@@ -8413,6 +8413,31 @@ end");
 {commands}
 end");
     }
+    for (name, path) in [
+        ("x-zero", "m 1.11758708954e-08 3.5625 2.4375 10.125 -2.25 -2.5 z"),
+        ("x-above-tie", "m 2.23517417908e-08 3.5625 2.4375 10.125 -2.25 -2.5 z"),
+        ("y-zero", "m 2.8125 2.32830643654e-09 5.5625 7 9.75 14.125 z"),
+        ("x-eighth", "m 0.125000014901 7.375 1.3125 0.375 11.125 6.4375 z"),
+        ("y-eighth", "m 2.0625 0.125000018626 8.3125 -4 0.25 14 z"),
+    ] {
+        writeln!(s, "case aa28-vertex-{name}
+d2target 16 16
+d2clear 29 149 73 155
+d2path 0 alt {path}
+d2fillg 0 251 96 31 173
+d2read
+end");
+    }
+    for x in ["0.5", "2.5"] {
+        writeln!(s, "case aa28-vertex-stroke-{x}
+d2target 16 12
+d2clear 29 149 73 155
+d2path 0 alt m 0 2.5 c -1 5 -3.5 3.5 10.5 11 0 7.5 z
+d2xform 1 0 0 1 {x} 0.25
+d2drawg 0 1 251 96 31 173
+d2read
+end");
+    }
     s
 }
 

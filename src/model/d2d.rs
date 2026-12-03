@@ -5356,6 +5356,17 @@ pub enum Frame {
 }
 
 impl Frame {
+    fn snap_vertex(self, v: f64) -> i64 {
+        if self == Frame::Antialiased {
+            hit(clause::D2D_FILL_AA28);
+            // The rasterizer shifts the device vertex by half a pixel in
+            // single precision before converting it to the 28.4 grid.
+            ((16.0 * v as f32) - 8.0).ceil() as i64 + 7
+        } else {
+            self.snap(v)
+        }
+    }
+
     fn snap(self, v: f64) -> i64 {
         match self {
             Frame::Aliased => (16.0 * v - 8.0).ceil() as i64,
@@ -6012,8 +6023,16 @@ fn fixed_polys(tg: &Target, g: &Geom, frame: Frame, mode: CurveClip) -> Res<(boo
                 }
             }
         }
-        let sn = |v: f64| if shifted { (16.0 * v).ceil() as i64 } else { frame.snap(v) };
-        return Ok((wind, ps.iter().map(|p| p.iter().map(|&(x, y)| (sn(x), sn(y))).collect()).collect()));
+        let snap = |v: f64| {
+            if shifted {
+                (16.0 * v).ceil() as i64
+            } else if needs_clip {
+                frame.snap(v)
+            } else {
+                frame.snap_vertex(v)
+            }
+        };
+        return Ok((wind, ps.iter().map(|p| p.iter().map(|&(x, y)| (snap(x), snap(y))).collect()).collect()));
     }
     let (wind, _, figs) = shape(&Geom::Xf(Box::new(g.filled().into_owned()), world));
     Ok((wind, fixed_curves(tg, &figs, frame, mode)?))
@@ -6112,8 +6131,6 @@ fn guard_polygon(points: &[P], frame: Frame, x_axis: GuardAxis) -> Option<Vec<(i
 fn fixed_curves(tg: &Target, figs: &[Fig], frame: Frame, mode: CurveClip) -> Res<Vec<Vec<(i64, i64)>>> {
     hit(clause::D2D_FILL_CURVE);
     hit(clause::D2D_FILL_AACURVE);
-    let sn = |v: f64| frame.snap(v);
-    let s = |p: P| (sn(f64::from(p.0)), sn(f64::from(p.1)));
     let mut needs_clip = false;
     for (x, y) in curve_points(figs) {
         let extent = x.abs().max(y.abs());
@@ -6156,6 +6173,10 @@ fn fixed_curves(tg: &Target, figs: &[Fig], frame: Frame, mode: CurveClip) -> Res
     } else {
         figs
     };
+    let snap = |v| {
+        if needs_clip { frame.snap(v) } else { frame.snap_vertex(v) }
+    };
+    let s = |p: P| (snap(f64::from(p.0)), snap(f64::from(p.1)));
     // (the target in 28.4: in the antialiased frame WPF's 28.4 point plus 8)
     let clip = match frame {
         Frame::Aliased | Frame::AliasedWarp => [0, 0, 16 * tg.w as i64, 16 * tg.h as i64],
