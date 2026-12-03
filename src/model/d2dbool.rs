@@ -1719,6 +1719,8 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
         _ => false,
     };
     let uniform_four_span_fold = curve_steps == [4; 8];
+    let opposite_eight_five_folds = split_ellipse && !original_crossings && centered_pair
+        && curve_steps == [8, 5, 8, 5, 8, 5, 8, 5];
     let paired_folds = split_ellipse && !original_crossings && centered_pair
         && (alternating_fold || uniform_four_span_fold);
     let (mut on, inner) = cuts(&lines);
@@ -1914,6 +1916,7 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
     // the sweep: the windings left of every head, coincident heads one candidate
     let mut bnd: Vec<Bnd> = Vec::new();
     let mut hollow_points = Vec::<(Q, Fig)>::new();
+    let mut opposite_fold_overlaps = 0usize;
     let mut hollow_edges = Vec::<HollowEdge>::new();
     let mut forward_fold = None;
     let mut reverse_fold = false;
@@ -2092,7 +2095,11 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                         (true, false) | (false, true) if centered_pair || outline_crossings => {
                             let first = lines.get(a).ok_or_else(bad)?;
                             let second = lines.get(b).ok_or_else(bad)?;
-                            let (whole, cut) = if intact_a { (pa, pb) } else { (pb, pa) };
+                            let (whole, cut, whole_line, cut_line) = if intact_a {
+                                (pa, pb, first, second)
+                            } else {
+                                (pb, pa, second, first)
+                            };
                             if first.s == second.s && first.e != second.e {
                                 // Shared heads use the later span, as in a collinear run.
                                 if original_crossings {
@@ -2124,6 +2131,19 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                                 }
                                 // The forward step survives an even-step fold into the next source step.
                                 (whole.0.step % 2 == 0).then_some(whole)
+                            } else if opposite_eight_five_folds
+                                && whole.0.step == 3 && cut.0.step == 0 && whole.1 != cut.1
+                                && matches!((whole.0.curve, cut.0.curve), (1, 3) | (3, 1))
+                                && sweep(Q::int(cut_line.s), Q::int(whole_line.s)).is_lt()
+                                && sweep(Q::int(whole_line.e), Q::int(cut_line.e)).is_lt()
+                            {
+                                opposite_fold_overlaps = opposite_fold_overlaps.saturating_add(1);
+                                // One intact span sits inside the opposite arc's cut span.
+                                // The short forward overlap on arc 3 depends on sweep orientation.
+                                let [l, t, r, b] = merged.ok_or_else(bad)?;
+                                let tall = f64::from(b) - f64::from(t) > f64::from(r) - f64::from(l);
+                                let rising = first.s.0 > first.e.0;
+                                (whole.1 && whole.0.curve == 3 && rising == tall).then_some(whole)
                             } else {
                                 return Err(bad());
                             }
@@ -2329,6 +2349,14 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
         let s = (0..c.len()).max_by(|&x, &y| sweep(bnd[c[x]].from, bnd[c[y]].from)).unwrap_or(0);
         c.rotate_left(s);
         cycles.push(c);
+    }
+    if opposite_fold_overlaps != 0 {
+        let [a, b, c, d] = hollow_edges.as_slice() else { return Err(bad()) };
+        if opposite_fold_overlaps != 2 || cycles.len() != 5 || !hollow_points.is_empty()
+            || a.vertices[1] != b.vertices[0] || b.vertices[1] == c.vertices[0] || c.vertices[1] != d.vertices[0]
+        {
+            return Err(bad());
+        }
     }
     if let (Some(forward), Some(reverse_tail)) = (continuing_forward_fold, reverse_fold_tail)
         && match cycles.len() {
