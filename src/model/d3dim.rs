@@ -696,6 +696,30 @@ mod proofs {
     }
 
     #[kani::proof]
+    fn ramp_normal_offset_within_height_has_ordered_fields() {
+        let height: f32 = kani::any();
+        let offset: f32 = kani::any();
+        kani::assume(height.is_normal() && offset.is_normal());
+        kani::assume((0.0..=height).contains(&offset));
+        let height_bits = height.to_bits();
+        let offset_bits = offset.to_bits();
+        let he = (height_bits >> 23) & 255;
+        let oe = (offset_bits >> 23) & 255;
+        assert!(oe <= he);
+        assert!(oe != he || (offset_bits & 0x7f_ffff) <= (height_bits & 0x7f_ffff));
+    }
+
+    #[kani::proof]
+    fn ramp_normal_horizontal_delta_has_bounded_fields() {
+        let delta: f32 = kani::any();
+        kani::assume(delta.is_normal() && delta.abs() <= 256.0);
+        let bits = delta.abs().to_bits();
+        let exponent = bits >> 23;
+        assert!(exponent <= 135);
+        assert!(exponent != 135 || bits & 0x7f_ffff == 0);
+    }
+
+    #[kani::proof]
     fn first_ramp_row_extrapolates_only_from_one_grid_step() {
         let w = 1 + i64::from(kani::any::<u8>());
         let h = 1 + i64::from(kani::any::<u8>());
