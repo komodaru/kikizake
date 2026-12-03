@@ -47350,6 +47350,22 @@ case widen-curve-retained-direction-curve-line-curve
 d2path 0 alt m 1.75 0 c 1.5 4.75 2.75 0.5 2.75 0.5 2.49987793 0.3752441406 c 2.37487793 0.3127441406 0.75 -2.25 2.81262207 0.5310058594 z
 d2widen 0 0.625 0.03125 1e-6 0 0 1 0 0
 end
+case widen-dash-curve-entry-compressed-closed
+d2path 0 alt m -5.5 0.25 -3 1.75 -1.124908447 2.874847412 c 0.75 4.75 5.5 6 -7.999908447 -1.250152588 -1.750091553 2.500152588 z
+d2widenstyle 0 6.5 0.03125 3 1 2 2 3.5 3 1.125 1e-3 0 0 8 0 0
+end
+case widen-dash-curve-entry-skewed-closed
+d2path 0 alt m 1 -5 1.5 -1.5 1.375 -2.375 c 2.75 -2.5 4.75 -5.25 1.1875 -3.6875 1.1875 -3.6875 z
+d2widenstyle 0 1.75 0.625 0 0 2 2 0.5 1 -0.75 1 1 -.75 -.75001 0 0
+end
+case widen-dash-curve-entry-two-open-cubics
+d2path 0 alt m 3.5 0.75 c 4.5 1 1.5 -3.25 0.25 -1.25 c 3.875 0.84375 3.625 0.78125 1.5 2 o
+d2widenstyle 0 3.5 0.25 0 0 0 0 10 1 0 1e-6 0 0 1 0 0
+end
+case widen-dash-curve-entry-custom-dashes
+d2path 0 alt m 2.5 -6 c 5.75 -2 2.75 5.75 0.75 5.5 c 5.953094482 -1.749975204 4.531219482 -3.499975204 1.75 3.75 o
+d2widenstyle 0 3.5 0.125 0 1 2 1 3.5 5 -0.75 1e-6 0 0 1 0 0 dashes 0 1.5 2 1.25
+end
 case widen-closed-seam-repeat-start
 d2path 0 alt m -4.5 -2 -4.5 -2 -3.5 -1 -2.250244141 0.2502441406 -3.437255859 -0.9377441406 z
 d2widenstyle 0 0.625 0.125 3 0 2 0 10 0 0 1e-5 0 0 8 0 0
