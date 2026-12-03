@@ -16,10 +16,9 @@ fn normal(significand: i64, exponent: i64) -> Option<f32> {
     Some(f32::from_bits(exponent << 23 | significand.checked_sub(MIN_SIGNIFICAND)?))
 }
 
-fn normal_quotient(numerator: i64, denominator: i64, ne: i64, de: i64) -> bool {
+fn quotient_exponent(numerator: i64, denominator: i64, ne: i64, de: i64) -> Option<i64> {
     let bias = if denominator <= numerator { 127 } else { 126 };
-    ne.checked_sub(de).and_then(|delta| delta.checked_add(bias))
-        .is_some_and(|exponent| (1..=254).contains(&exponent))
+    ne.checked_sub(de)?.checked_add(bias)
 }
 
 pub const MIRRORS: &[Mirror] = &[
@@ -40,14 +39,14 @@ pub const MIRRORS: &[Mirror] = &[
         inputs: |each| {
             sampled(&[SIGNIFICANDS, SIGNIFICANDS, NORMAL_EXPONENTS, NORMAL_EXPONENTS],
                 200_000, 0xd3d7_6230, &mut |args| {
-                    if let [n, d, ne, de] = args && normal_quotient(*n, *d, *ne, *de) {
+                    if let [n, d, ne, de] = args && quotient_exponent(*n, *d, *ne, *de).is_some_and(|e| (1..=254).contains(&e)) {
                         each(args);
                     }
                 });
         },
         model: |args| {
             let [n, d, ne, de] = args else { return None };
-            if !normal_quotient(*n, *d, *ne, *de) {
+            if !quotient_exponent(*n, *d, *ne, *de).is_some_and(|e| (1..=254).contains(&e)) {
                 return None;
             }
             one(x87_div(normal(*n, *ne)?, normal(*d, *de)?).to_bits())
@@ -77,6 +76,26 @@ pub const MIRRORS: &[Mirror] = &[
             let mut words = f64_halves(f64::from(a) * f64::from(b));
             words.push(i64::from((a * b).to_bits()));
             Some(words)
+        },
+    },
+    Mirror {
+        name: "d3d7.ramp_sse_division",
+        lean: "spec/lean/Kikizake/D3d7/RampSlope.lean",
+        domain: Domain::Sampled("positive normal binary32 operands with a quotient exponent field of 1 through 253 before rounding, endpoint combinations and 200,000 fixed random inputs before filtering"),
+        inputs: |each| {
+            sampled(&[SIGNIFICANDS, SIGNIFICANDS, NORMAL_EXPONENTS, NORMAL_EXPONENTS],
+                200_000, 0xd3d7_6332, &mut |args| {
+                    if let [n, d, ne, de] = args && quotient_exponent(*n, *d, *ne, *de).is_some_and(|e| (1..=253).contains(&e)) {
+                        each(args);
+                    }
+                });
+        },
+        model: |args| {
+            let [n, d, ne, de] = args else { return None };
+            if !(1..=253).contains(&quotient_exponent(*n, *d, *ne, *de)?) {
+                return None;
+            }
+            one((normal(*n, *ne)? / normal(*d, *de)?).to_bits())
         },
     },
 ];
