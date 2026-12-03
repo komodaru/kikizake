@@ -573,8 +573,13 @@ fn intersection_point(
                 let entry = record.iter().find(|e| e.0 == edge.line)?;
                 lines.get(entry.3)
             };
-            let shared_predecessor = if converging && separate_contours && !left_first && !right_first {
+            let shared_predecessor = if converging && !left_first && !right_first {
                 match (partner_before_crossing(left), partner_before_crossing(right)) {
+                    // Recut pieces of one contour can have crossed the same edge.
+                    (Some(a), Some(b)) if !separate_contours => {
+                        std::ptr::eq(a, b) && right_ends_later
+                            && sweep(Q::int(left_line.s), Q::int(right_line.s)).is_lt()
+                    }
                     (Some(a), Some(b)) => a.tag == b.tag && a.tag != left_line.tag
                         && a.tag != right_line.tag && a.s == b.s
                         && (a.e != b.e || sweep(Q::int(a.s), Q::int(left_line.s)) != Ordering::Greater),
@@ -605,13 +610,24 @@ fn intersection_point(
             // be cut if the starts were level, or start below its own peak
             // if both spans are uncut and the right ends last.
             let left_peak = peaks.get(k) == Some(&true);
+            let closes_bands = tl.usable && !tl.left && tr.usable && tr.left && !hl.usable && !hr.usable;
             let merge = (left_first || (separate_contours && same_start_row))
                 && right_first && right_starts_earlier
-                && tl.usable && !tl.left && tr.usable && tr.left && !hl.usable && !hr.usable
+                && closes_bands
                 && (left_peak || (separate_contours && left_first && right_ends_later))
                 && peaks.get(o) == Some(&true)
                 && (separate_contours || right_ends_later);
-            if right_exchange || left_exchange || merge {
+            // For these single-contour merges the right span ends first. It keeps
+            // the crossing when the outgoing right piece is cut first, or when
+            // both spans have been cut and the right one has no further cuts.
+            let single_contour_merge = !separate_contours && right_starts_earlier && !right_ends_later
+                && sweep(Q::int(right_line.s), Q::int(left_line.s)).is_lt()
+                && closes_bands
+                && ((left_first && right_first && converging
+                    && sweep(edges[hl.edge].b, edges[hr.edge].b).is_lt())
+                    || (!left_first && !right_first && left_line.e.0 > left_line.s.0
+                        && right_line.e.0 > right_line.s.0 && edges[hl.edge].b == Q::int(right_line.e)));
+            if right_exchange || left_exchange || merge || single_contour_merge {
                 std::mem::swap(&mut k, &mut o);
             }
         }
