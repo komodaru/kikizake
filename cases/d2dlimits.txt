@@ -47909,3 +47909,45 @@ d2bmpcopy 0 1 null null
 d2bmpcopy 1 0 null null
 d2read
 end
+case opacity-mask-aligned-bgra-3
+d2target 8 8
+d2aa aliased
+d2bmp 0 2 7 00000000000000ff000000ff0000000000000000000000ff000000ff0000000000000000000000ff000000ff0000000000000000000000ff
+d2opacitymask 0 graphics 255 255 255 255 3 0 5 7 null
+d2read
+end
+case opacity-mask-aligned-bgra-4
+d2target 8 8
+d2aa aliased
+d2bmp 0 2 7 00000000000000ff000000ff0000000000000000000000ff000000ff0000000000000000000000ff000000ff0000000000000000000000ff
+d2opacitymask 0 graphics 255 255 255 255 4 0 6 7 null
+d2read
+end
+case opacity-mask-aligned-bgra-6
+d2target 8 8
+d2aa aliased
+d2bmp 0 2 7 00000000000000ff000000ff0000000000000000000000ff000000ff0000000000000000000000ff000000ff0000000000000000000000ff
+d2opacitymask 0 graphics 255 255 255 255 6 0 8 7 null
+d2read
+end
+case opacity-mask-aligned-a8-3
+d2target 8 8
+d2aa aliased
+d2bmp 0 7 2 a8 00ff00ff00ff00ff00ff00ff00ff
+d2opacitymask 0 graphics 255 255 255 255 0 3 7 5 null
+d2read
+end
+case opacity-mask-aligned-a8-4
+d2target 8 8
+d2aa aliased
+d2bmp 0 7 2 a8 00ff00ff00ff00ff00ff00ff00ff
+d2opacitymask 0 graphics 255 255 255 255 0 4 7 6 null
+d2read
+end
+case opacity-mask-aligned-a8-6
+d2target 8 8
+d2aa aliased
+d2bmp 0 7 2 a8 00ff00ff00ff00ff00ff00ff00ff
+d2opacitymask 0 graphics 255 255 255 255 0 6 7 8 null
+d2read
+end
