@@ -608,6 +608,17 @@ pub fn clip(v: [Tl; 3], w: f32, h: f32) -> Vec<[Tl; 3]> {
 
 #[cfg(kani)]
 #[kani::proof]
+fn first_ramp_row_with_positive_projected_y_requires_one_pixel_height() {
+    let height = f32::from(2 + u16::from(kani::any::<u8>()));
+    let scaled = f32::from_bits(kani::any());
+    kani::assume(height <= 256.0 && !scaled.is_nan());
+    let y = project_y(scaled, height);
+    // A positive result is at least two of the projection's grid steps.
+    assert!(y <= 0.0 || y >= 1.0 / 8_388_608.0);
+}
+
+#[cfg(kani)]
+#[kani::proof]
 fn projected_ramp_rows_use_a_binary_grid() {
     let height = f32::from(1 + u16::from(kani::any::<u8>()));
     let scaled = f32::from_bits(kani::any());

@@ -1823,6 +1823,27 @@ mod span_address_proofs {
         }
     }
 
+    #[kani::proof]
+    fn first_ramp_row_nonnegative_columns_classify_for_every_single_row_pitch() {
+        let fmt = match kani::any::<u8>() & 3 {
+            0 => Fmt::R565,
+            1 => Fmt::R555,
+            2 => Fmt::R24,
+            _ => Fmt::X32,
+        };
+        crate::model::set_arch(if kani::any() { 32 } else { 64 });
+        let w = 1 + i64::from(kani::any::<u8>());
+        let x = i64::from(kani::any::<u16>());
+        match walked(x, 0, w, 1, fmt).unwrap() {
+            Walked::In { k, offset } => {
+                assert!(x < w);
+                assert_eq!(k, usize::try_from(x).unwrap());
+                assert_eq!(offset, 0);
+            }
+            Walked::Padding | Walked::PastEnd => assert!(x >= w),
+        }
+    }
+
     // This includes signed columns several rows away from their logical row.
     #[kani::proof]
     fn aligned_pitch_classifies_every_span_destination() {
