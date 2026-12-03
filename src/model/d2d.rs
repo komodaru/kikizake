@@ -4414,6 +4414,21 @@ fn bounded_exchanged_cubic_mask(
         if wide_curve_copies_backing(&figures) {
             return LayerComposition::CopyBacking;
         }
+        // A trailing endpoint at positive infinity keeps the original
+        // backing bounds. Only the first cubic participates in the guard cut.
+        let guard = RECTANGLE_DIAGONAL_GUARD - 1.0;
+        if let [figure] = figures.as_mut_slice()
+            && let [Seg::L(start), Seg::C(a, b, join), Seg::C(c, d, end)] = figure.segs.as_slice()
+            && end.0 == f32::INFINITY && figure.start.0.is_finite() && figure.start.0 > guard
+            && c.0 < -guard && d.0 > guard && start.0 < -guard
+            && [start.0, a.0, b.0, join.0].into_iter().all(f32::is_finite)
+            && curve_points(std::slice::from_ref(figure)).all(|(_, y)| y.abs() <= 64.0)
+        {
+            if join.0 <= guard || !wide_cubic_x_differences_fit(start.0, a.0, b.0, join.0) {
+                return LayerComposition::CopyBacking;
+            }
+            figure.segs.pop();
+        }
         if let (Some((last, end, chord)), [_, Seg::C(a, b, _)]) =
             (wide_overflowing_trailing_cubic(&mut figures), curves)
         {
