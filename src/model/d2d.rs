@@ -4441,12 +4441,12 @@ fn bounded_exchanged_cubic_mask(
                         && guard_crossing((a.1, a.0), (b.1, b.0), y).is_nan()
                 })
             };
-            // A two-vertex continuation can enter through the negative Y side of
-            // the guard and leave to its right with the same overflowing
-            // intersection at both Y cuts. Only the first cubic remains.
-            let overflows_to_right = if let [Seg::L(a), Seg::L(b)] = tail
+            // Both Y cuts can overflow to the right. Later vertices
+            // beyond the same X guard still leave just the first cubic.
+            let overflows_to_right = if let [Seg::L(a), Seg::L(b), remaining @ ..] = tail
                 && a.0.abs() <= guard && a.1 < -guard
                 && b.0 > guard && b.1 > guard
+                && remaining.iter().all(|seg| matches!(seg, Seg::L(p) if p.0 > guard))
             {
                 let low = guard_crossing((a.1, a.0), (b.1, b.0), -guard);
                 let high = guard_crossing((a.1, a.0), (b.1, b.0), guard);
