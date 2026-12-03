@@ -17286,3 +17286,52 @@ d2aa aliased
 d2grad -5 -5 19 19 lin 22 clamp 8.8359375 -0.125 8.578125 -0.125 2 0 0 255 0 255 1 255 0 255 255
 d2read
 end
+case radial-steep-focus-identity
+d2target 6 6
+d2aa aliased
+d2clear 21 44 81 162
+d2xform 1 0 0 1 0 0
+d2grad 0 0 5 5 rad 10 clamp 2 2 1 -.75 3 2 3 0 209 28 15 207 .375 22 130 230 91 1 177 225 65 243 1 1 1 2 1.99999881 0 0
+d2read
+end
+case radial-steep-focus-reflection
+d2target 6 6
+d2aa aliased
+d2clear 21 44 81 162
+d2xform -1 0 0 -1 6 6
+d2grad 0 0 5 5 rad 10 clamp 2 2 1 -.75 3 2 3 0 209 28 15 207 .375 22 130 230 91 1 177 225 65 243 1 1 1 2 1.99999881 0 0
+d2read
+end
+case radial-steep-focus-wrap-translated
+d2target 8 8
+d2aa aliased
+d2clear 21 44 81 162
+d2xform 1 0 0 1 0 0
+d2grad 0 0 6 6 rad 10 wrap 2.0 -0.375 0.25 -0.125 2.875 3.25 3 0 209 28 15 207 .375 22 130 230 91 1 177 225 65 243 1 0.5 1.0 1.0 1.99998474 0.75 -0.375
+d2read
+end
+case radial-steep-focus-positive-determinant
+d2target 6 6
+d2aa aliased
+d2clear 21 44 81 162
+d2xform 1 0 0 1 0 0
+d2grad 0 0 5 5 rad 10 clamp 2 2 1 -.75 3 2 3 0 209 28 15 207 .375 22 130 230 91 1 177 225 65 243 0.625 1 1 2 2.0000002 0 0
+d2flush
+d2read
+end
+case radial-steep-focus-wrap-skew
+d2target 8 8
+d2aa aliased
+d2clear 21 44 81 162
+d2xform 1 .25 -.5 1 0 0
+d2grad 0 0 6 6 rad 10 wrap 1.125 1.875 -1.5 1.0 2.375 1.75 3 0 209 28 15 207 .375 22 130 230 91 1 177 225 65 243 0.625 1.0 0.5 1.0 0.499996185 -0.75 -0.625
+d2read
+end
+case radial-steep-focus-mirror-opacity
+d2target 8 8
+d2aa aliased
+d2clear 21 44 81 162
+d2xform 1 0 0 1 0 0
+d2grad 0 0 6 6 rad 22 mirror 1.625 1.125 -1.5 1.0 3.125 0.875 3 0 209 28 15 207 .375 22 130 230 91 1 177 225 65 243 0.625 1.0 0.5 -1.0 -0.49999994 -0.75 0.375
+d2read
+end

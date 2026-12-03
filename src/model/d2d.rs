@@ -1671,7 +1671,7 @@ enum Along {
     Linear { u: [f32; 3], round: bool },
     /// a radial gradient (D2D.GRAD.RADIAL): the mapping into the unit circle, the half texel,
     /// the ellipse's radius there, the focal point when the origin is offset
-    Radial { m: M, h: f32, r: f32, focal: Option<Focal> },
+    Radial { m: M, h: f32, r: f32, focal: Option<Focal>, offset_first: bool },
 }
 
 /// a radial gradient's focal point mapped (ou, ov), times k, and whether it is inside
@@ -1681,6 +1681,8 @@ struct Focal {
     ok: P,
     inside: bool,
 }
+
+const RADIAL_FOCAL_LIMIT: f32 = 32768.0;
 
 /// the stop epsilon of CreateWellFormedGradientArray
 const STOP_EPS: f32 = f32::from_bits(0x35a00000);
@@ -2075,7 +2077,14 @@ impl Ramp {
         } else {
             m
         };
-        Some(Ramp { tex, u: Along::Radial { m, h, r: rr, focal }, ext, radial: true })
+        let [a, b, c, d, _, _] = m;
+        // With opposing slopes, the additions can cancel at large intermediate
+        // coordinates. At 2^15 the f32 spacing reaches the sampler's 1/256 step.
+        let steep_cancellation = a * c < 0.0 && b * d < 0.0
+            && a.abs().max(c.abs()) >= RADIAL_FOCAL_LIMIT
+            && b.abs().max(d.abs()) >= RADIAL_FOCAL_LIMIT;
+        let offset_first = focal.is_none() || steep_cancellation;
+        Some(Ramp { tex, u: Along::Radial { m, h, r: rr, focal, offset_first }, ext, radial: true })
     }
 
     /// the color at pixel (x, y): u at its center; linear: texel position u n - 1/2, the
@@ -2106,9 +2115,9 @@ impl Ramp {
                 };
                 (sample, *round)
             }
-            Along::Radial { m, h, r, focal } => {
+            Along::Radial { m, h, r, focal, offset_first } => {
                 let [a, b, c, d, tx, ty] = *m;
-                let (px, py) = if focal.is_none() {
+                let (px, py) = if *offset_first {
                     (a * cx + (c * cy + tx), b * cx + (d * cy + ty))
                 } else {
                     ((a * cx + c * cy) + tx, (b * cx + d * cy) + ty)
@@ -2128,7 +2137,7 @@ impl Ramp {
                         let u = num / den;
                         let (ex, ey) = (px - f.ok.0, py - f.ok.1);
                         let near = ex * ex + ey * ey < h * h;
-                        let w = if u > 32768.0 { 1.0 } else { u };
+                        let w = if u > RADIAL_FOCAL_LIMIT { 1.0 } else { u };
                         let alt = if u < 0.0 && !f.inside { 1.0 - h } else { h };
                         let mut u = if u < h { alt } else { w };
                         if disc < 0.0 {
