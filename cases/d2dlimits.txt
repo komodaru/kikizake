@@ -41952,7 +41952,7 @@ d2xform 1 0 0 1 0 0
 d2fill 0 0 8 8 255 192 33 255
 d2read
 end
-case layer-swapped-cubic-finite-right-raster-sample-boundary-open
+case layer-swapped-cubic-finite-right-raster-sample-boundary-composite
 d2target 8 8
 d2clear 19 55 87 201
 d2path 0 alt m -.25 -2.375 c -.25 1.0625 .25 2.5 .25 -2.3125 6 2.5 .25 -2.875 z
@@ -41961,6 +41961,122 @@ d2inv 0 0x7f000000 -2 0 2 0
 d2bounds 1
 d2bounds 1 0 -.375 .625 0 -.75 5.125
 d2xform 0 -.375 .625 0 -.75 5.125
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-swapped-cubic-finite-right-raster-asymmetric-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m 0x9a000000 0.203125 c 0x99c00000 -0.0625 0x1a400000 -3.21875 0x1a980000 1.8046875 6 2.5 0x1ab80000 10.798828125 z
+d2xf 1 0 0 0x7f000000 -2 0 2 0
+d2inv 0 0x7f000000 -2 0 2 0
+d2bounds 1
+d2bounds 1 0 -.5 .625 0 -.75 1
+d2xform 0 -.5 .625 0 -.75 1
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-swapped-cubic-finite-right-raster-asymmetric-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m 0x9a000000 0.203125 c 0x99c00000 -0.0625 0x1a400000 -3.21875 0x1a980000 1.8046875 6 2.5 0x1ab80000 10.798828125 z
+d2xf 1 0 0 0x7f000000 -2 0 2 0
+d2inv 0 0x7f000000 -2 0 2 0
+d2bounds 1
+d2bounds 1 0 -.5 .625 0 -.75 1
+d2xform 0 -.5 .625 0 -.75 1
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-swapped-cubic-finite-right-raster-two-curves-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m 0xa8800000 -2.25 c 0xa8800000 -4.0 0x28e00000 2.0 0x28e00000 -2.25 c 0xa9400000 3.4375 0xa9000000 -0.875 0x28e00000 1.3125 6 2.5 0x28e00000 -0.0625 z
+d2xf 1 0 0 0x7f000000 -2 0 2 0
+d2inv 0 0x7f000000 -2 0 2 0
+d2bounds 1
+d2bounds 1 0 -.5 .625 0 -.75 1
+d2xform 0 -.5 .625 0 -.75 1
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-swapped-cubic-finite-right-raster-two-curves-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m 0xa8800000 -2.25 c 0xa8800000 -4.0 0x28e00000 2.0 0x28e00000 -2.25 c 0xa9400000 3.4375 0xa9000000 -0.875 0x28e00000 1.3125 6 2.5 0x28e00000 -0.0625 z
+d2xf 1 0 0 0x7f000000 -2 0 2 0
+d2inv 0 0x7f000000 -2 0 2 0
+d2bounds 1
+d2bounds 1 0 -.5 .625 0 -.75 1
+d2xform 0 -.5 .625 0 -.75 1
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-swapped-cubic-finite-right-raster-separated-runs-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m 0xa1a00000 -0.875 c 0xa1a00000 0.5625 0x21600000 5.875 0x21600000 -3.0 6 2.5 0x21600000 -2.6875 0xa1a00000 5.625 0xa1a00000 3.0625 0x21600000 0.75 -6 3.5 0x21600000 3.5 z
+d2xf 1 0 0 0x7f000000 -2 0 2 0
+d2inv 0 0x7f000000 -2 0 2 0
+d2bounds 1
+d2bounds 1 0 -.5 .625 0 -.75 1
+d2xform 0 -.5 .625 0 -.75 1
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-swapped-cubic-finite-right-raster-separated-runs-composite
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m 0xa1a00000 -0.875 c 0xa1a00000 0.5625 0x21600000 5.875 0x21600000 -3.0 6 2.5 0x21600000 -2.6875 0xa1a00000 5.625 0xa1a00000 3.0625 0x21600000 0.75 -6 3.5 0x21600000 3.5 z
+d2xf 1 0 0 0x7f000000 -2 0 2 0
+d2inv 0 0x7f000000 -2 0 2 0
+d2bounds 1
+d2bounds 1 0 -.5 .625 0 -.75 1
+d2xform 0 -.5 .625 0 -.75 1
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2poplayer
+d2read
+end
+case layer-swapped-cubic-finite-right-raster-guard-overflow-backing
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -.25 4.125 c -.25 -2.75 .25 -1.375 .25 -2.0625 6 2.5 .25 2.4375 z
+d2xf 1 0 0 0x7f000000 -2 0 2 0
+d2inv 0 0x7f000000 -2 0 2 0
+d2bounds 1
+d2bounds 1 0 -.375 .625 0 -.75 7.75
+d2xform 0 -.375 .625 0 -.75 7.75
+d2layer 0xff800000 1 0x7f800000 7 0.625 1
+d2xform 1 0 0 1 0 0
+d2fill 0 0 8 8 255 192 33 255
+d2read
+end
+case layer-swapped-cubic-finite-right-raster-guard-overflow-open
+d2target 8 8
+d2clear 19 55 87 201
+d2path 0 alt m -.25 4.125 c -.25 -2.75 .25 -1.375 .25 -2.0625 6 2.5 .25 2.4375 z
+d2xf 1 0 0 0x7f000000 -2 0 2 0
+d2inv 0 0x7f000000 -2 0 2 0
+d2bounds 1
+d2bounds 1 0 -.375 .625 0 -.75 7.75
+d2xform 0 -.375 .625 0 -.75 7.75
 d2layer 0xff800000 1 0x7f800000 7 0.625 1
 d2xform 1 0 0 1 0 0
 d2fill 0 0 8 8 255 192 33 255
