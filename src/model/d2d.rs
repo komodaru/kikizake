@@ -622,6 +622,37 @@ impl Simplification {
     }
 }
 
+fn widen_rect([l, t, r, b]: [f32; 4], w: f32, join: super::d2dwiden::Join) -> Vec<(bool, Fig)> {
+    use super::d2dwiden::Join;
+    let (l, t, r, b) = (lo(l, r), lo(t, b), hi(l, r), hi(t, b));
+    let hw = w.abs() * 0.5;
+    let rect = |l: f32, t: f32, r: f32, b: f32| Fig { start: (l, t), segs: vec![Seg::L((r, t)), Seg::L((r, b)), Seg::L((l, b))], closed: true };
+    let outer = |offset| {
+        let p = [
+            (l - hw, t - offset), (l - offset, t - hw), (r + offset, t - hw), (r + hw, t - offset),
+            (r + hw, b + offset), (r + offset, b + hw), (l - offset, b + hw), (l - hw, b + offset),
+        ];
+        let [start, rest @ ..] = p;
+        Fig { start, segs: rest.into_iter().map(Seg::L).collect(), closed: true }
+    };
+    let corner_limit = std::f64::consts::SQRT_2;
+    let outer = match join {
+        Join::Round => rrect_fig(rrect_points(l - hw, t - hw, r + hw, b + hw, hw, hw)),
+        Join::Bevel => outer(0.0),
+        Join::MiterOrBevel(limit) if limit.is_nan() || limit < corner_limit => outer(0.0),
+        Join::Miter(limit) if limit < corner_limit => {
+            let cut = (super::d2dtess::output_coordinate(limit) * std::f32::consts::SQRT_2 - 1.0).max(0.0) * hw;
+            outer(cut)
+        }
+        Join::Miter(_) | Join::MiterOrBevel(_) => rect(l - hw, t - hw, r + hw, b + hw),
+    };
+    let mut figs = vec![(join == Join::Round, outer)];
+    if r - l > w.abs() && b - t > w.abs() {
+        figs.push((false, rect(l + hw, t + hw, r - hw, b - hw)));
+    }
+    figs
+}
+
 /// what a sink is told for a shape, as the executor prints it
 /// what Widen gives the sink (D2D.WIDEN): an axis-aligned rectangle its outer rectangle and,
 /// when wider and taller than the stroke, its inner one (ALTERNATE); anything else (WINDING)
@@ -629,34 +660,8 @@ impl Simplification {
 fn widen_text(g: &Geom, w: f32, tol: f32, world: Option<&M>, style: Option<super::d2dwiden::Stroke>) -> Res<(String, u32)> {
     use super::d2dwiden::Join;
     if let Geom::Rect(r) = g {
-        let [l, t, r, b] = *r;
-        let (l, t, r, b) = (lo(l, r), lo(t, b), hi(l, r), hi(t, b));
-        let hw = w.abs() * 0.5;
-        let rect = |l: f32, t: f32, r: f32, b: f32| Fig { start: (l, t), segs: vec![Seg::L((r, t)), Seg::L((r, b)), Seg::L((l, b))], closed: true };
-        let outer = |offset| {
-            let p = [
-                (l - hw, t - offset), (l - offset, t - hw), (r + offset, t - hw), (r + hw, t - offset),
-                (r + hw, b + offset), (r + offset, b + hw), (l - offset, b + hw), (l - hw, b + offset),
-            ];
-            let [start, rest @ ..] = p;
-            Fig { start, segs: rest.into_iter().map(Seg::L).collect(), closed: true }
-        };
         let join = style.map_or(Join::Miter(10.0), |s| s.join);
-        let corner_limit = std::f64::consts::SQRT_2;
-        let outer = match join {
-            Join::Round => rrect_fig(rrect_points(l - hw, t - hw, r + hw, b + hw, hw, hw)),
-            Join::Bevel => outer(0.0),
-            Join::MiterOrBevel(limit) if limit.is_nan() || limit < corner_limit => outer(0.0),
-            Join::Miter(limit) if limit < corner_limit => {
-                let cut = (super::d2dtess::output_coordinate(limit) * std::f32::consts::SQRT_2 - 1.0).max(0.0) * hw;
-                outer(cut)
-            }
-            Join::Miter(_) | Join::MiterOrBevel(_) => rect(l - hw, t - hw, r + hw, b + hw),
-        };
-        let mut figs = vec![(join == Join::Round, outer)];
-        if r - l > w.abs() && b - t > w.abs() {
-            figs.push((false, rect(l + hw, t + hw, r - hw, b - hw)));
-        }
+        let mut figs = widen_rect(*r, w, join);
         if let Some(m) = world && *m != IDENTITY {
             figs = figs.iter().map(|(rounded, f)| (*rounded, f.transformed(m))).collect();
         }
@@ -2653,6 +2658,15 @@ impl StrokeInput {
         (self.dash_style == 5) != self.dashes.is_empty()
     }
 
+    fn style(&self) -> Res<super::d2dwiden::Stroke> {
+        use super::d2dwiden::{Cap, Join, Stroke};
+        let [start, end, _] = self.caps;
+        Ok(Stroke {
+            caps: [Cap::parse(start).ok_or(Fail::Bad)?, Cap::parse(end).ok_or(Fail::Bad)?],
+            join: Join::parse(self.join, self.miter).ok_or(Fail::Bad)?,
+        })
+    }
+
     fn pattern(&self) -> &[f32] {
         match self.dash_style {
             1 => &[2.0, 2.0],
@@ -2832,11 +2846,8 @@ impl D2d {
                     out.push(format!("widenstyle stroke hr {E_INVALIDARG:08x}"));
                     return Ok(true);
                 }
-                let [start, end, dash] = input.caps;
-                let start = super::d2dwiden::Cap::parse(start).ok_or(Fail::Bad)?;
-                let end = super::d2dwiden::Cap::parse(end).ok_or(Fail::Bad)?;
-                let join = super::d2dwiden::Join::parse(input.join, input.miter).ok_or(Fail::Bad)?;
-                let style = super::d2dwiden::Stroke { caps: [start, end], join };
+                let dash = input.caps[2];
+                let style = input.style()?;
                 let lengths = input.pattern();
                 let (figures, hr) = if input.dash_style == 0 {
                     widen_text(&geometry, width, tolerance, world.as_ref(), Some(style))?
@@ -3003,7 +3014,7 @@ impl D2d {
             "d2target" | "d2aa" | "d2xform" | "d2clear" | "d2fill" | "d2fillg" | "d2fillo" | "d2brush" | "d2read" | "d2bmp" | "d2drawbmp" | "d2bbrush" | "d2line" | "d2drawrect" => self.draw(op, out)?,
             "d2info" | "d2dpi" | "d2tags" | "d2flush" | "d2state" | "d2clip" | "d2unclip" | "d2layer" | "d2poplayer" => self.state(op, out)?,
             // (gradients, geometry strokes: D2D.GRAD, D2D.GRAD.RADIAL, D2D.STROKE.POLY)
-            "d2drawg" => self.draw(op, out)?,
+            "d2drawg" | "d2drawgstyle" => self.draw(op, out)?,
             "d2grad" | "d2gradg" => self.draw(op, out)?,
             _ => return Ok(false),
         }
@@ -3867,14 +3878,27 @@ impl D2d {
                 tg.keep_clipped(&before);
                 return Ok(());
             }
-            "d2drawg" => {
+            "d2drawg" | "d2drawgstyle" => {
                 let g = Self::slot(op, 1)?;
                 let w = f(op, 2)?;
                 let c = color(3)?;
-                if len != 7 {
-                    return Err(Fail::Bad);
-                }
+                let input = if t[0] == "d2drawgstyle" {
+                    let dash_at = match t.get(14).map(String::as_str) {
+                        None => 14,
+                        Some("dashes") if len > 15 => 15,
+                        _ => return Err(Fail::Bad),
+                    };
+                    Some(StrokeInput::parse(op, 7, dash_at)?)
+                } else {
+                    if len != 7 {
+                        return Err(Fail::Bad);
+                    }
+                    None
+                };
                 let Some(tg) = &mut self.t else {
+                    if input.is_some() && self.g[g].is_none() {
+                        out.push("nogeom".into());
+                    }
                     out.push("nort".into());
                     return Ok(());
                 };
@@ -3882,6 +3906,10 @@ impl D2d {
                     out.push("nogeom".into());
                     return Ok(());
                 };
+                if input.as_ref().is_some_and(|s| !s.valid_enums() || !s.valid_pattern()) {
+                    out.push(format!("drawgstyle stroke hr {E_INVALIDARG:08x}"));
+                    return Ok(());
+                }
                 if tg.fault.is_some() {
                     return Ok(());
                 }
@@ -3890,41 +3918,51 @@ impl D2d {
                     hit(clause::D2D_STROKE_INF);
                     return Ok(());
                 }
-                if let Geom::Path { .. } | Geom::BezierPath { .. } | Geom::Ell(_) | Geom::RRect(_) | Geom::Xf(..) = g {
+                use super::d2dwiden::{Cap, DashPattern, Join, widen_dashed, widen_with_style};
+                let style = input.as_ref().map(StrokeInput::style).transpose()?;
+                let dashed = input.as_ref().filter(|style| style.dash_style != 0);
+                let special = if dashed.is_none() {
+                    if let Geom::Rect(rect) = g {
+                        let join = style.map_or(Join::Miter(10.0), |stroke| stroke.join);
+                        if matches!(join, Join::Miter(limit) | Join::MiterOrBevel(limit) if limit >= std::f64::consts::SQRT_2) {
+                            return draw_rect_stroke(tg, rect, w, c, false);
+                        }
+                        Some(widen_rect(rect, w, join))
+                    } else {
+                        round_widen(&g, w)
+                    }
+                } else {
+                    None
+                };
+                let (wind, polys) = if let Some(figs) = special {
+                    (false, figs.into_iter().map(|(_, f)| f.transformed(&world)).collect())
+                } else {
                     let (_, round, figs) = shape(&g);
                     if curve_points(&figs).any(|(x, y)| !x.is_finite() || !y.is_finite()) {
                         hit(clause::D2D_STROKE_INF);
                         return Ok(());
                     }
-                    // (MEASURED, D2D.STROKE.POLY: the widener's polygon of every figure, filled
-                    // together by nonzero winding in device space, its arcs cut by the curve rasterizer;
-                    // a circle's special case (D2D.WIDEN.ROUND) transformed and filled ALTERNATE)
-                    let (wind, polys) = match round_widen(&g, w) {
-                        Some(figs) => {
-                            let m = world;
-                            let a = |p: P| ((p.0 * m[0] + p.1 * m[2]) + m[4], (p.1 * m[3] + p.0 * m[1]) + m[5]);
-                            (false, figs.into_iter().map(|(_, f)| Fig {
-                                start: a(f.start),
-                                segs: f.segs.iter().map(|s| match *s {
-                                    Seg::L(p) => Seg::L(a(p)),
-                                    Seg::C(p, q, r) => Seg::C(a(p), a(q), a(r)),
-                                }).collect(),
-                                closed: true,
-                            }).collect())
+                    let polys = if let Some((input, style)) = dashed.zip(style) {
+                        let lengths = input.pattern();
+                        if lengths.iter().all(|x| *x == 0.0) || lengths.iter().any(|x| x.is_nan()) {
+                            widen_with_style(&figs, round, &world, w, 0.25, style)?
+                        } else {
+                            let cap = Cap::parse(input.caps[2]).ok_or(Fail::Bad)?;
+                            let pattern = DashPattern { cap, lengths, offset: input.offset };
+                            widen_dashed(&figs, round, &world, w, 0.25, style, pattern)?
                         }
-                        None => {
-                            (true, super::d2dwiden::widen(&figs, round, &world, w, 0.25)?)
-                        }
+                    } else if let Some(style) = style {
+                        widen_with_style(&figs, round, &world, w, 0.25, style)?
+                    } else {
+                        super::d2dwiden::widen(&figs, round, &world, w, 0.25)?
                     };
-                    hit(clause::D2D_STROKE_POLY);
-                    let before = tg.px.clone();
-                    let r = fill_figs(tg, wind, &polys, &Paint::Solid(premultiply(c)), Blend::Warp);
-                    r?;
-                    tg.keep_clipped(&before);
-                    return Ok(());
-                }
-                let Geom::Rect(r) = g else { return Err(Fail::Unmodeled(open::D2D_RT)) };
-                return draw_rect_stroke(tg, r, w, c, false);
+                    (true, polys)
+                };
+                hit(clause::D2D_STROKE_POLY);
+                let before = tg.px.clone();
+                fill_figs(tg, wind, &polys, &Paint::Solid(premultiply(c)), Blend::Warp)?;
+                tg.keep_clipped(&before);
+                return Ok(());
             }
             "d2bmp" => {
                 let i = n(op, 1)?;

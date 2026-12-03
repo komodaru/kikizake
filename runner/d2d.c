@@ -843,21 +843,43 @@ static void op_bbrush(void) {
     ID2D1BitmapBrush_Release(br);
 }
 /* d2line x0 y0 x1 y1 <width> <color>: DrawLine; d2drawrect l t r b <width> <color>:
- * DrawRectangle; d2drawg <g> <width> <color>: DrawGeometry (no stroke style) */
+ * DrawRectangle; d2drawg <g> <width> <color>: DrawGeometry.
+ * d2drawgstyle adds d2stroke's seven properties and optional dashes <length>... */
 static void op_draw(void) {
-    int line = is(0, "d2line"), g = is(0, "d2drawg");
+    int styled = is(0, "d2drawgstyle");
+    int line = is(0, "d2line"), g = styled || is(0, "d2drawg");
+    int dash_at = 14;
+    ID2D1StrokeStyle *style = NULL;
     ID2D1Geometry *ge = NULL;
     D2D1_COLOR_F c;
     float v[5];
-    if (g) { ge = get(1); v[4] = fl(2); c = color4(3); if (ntok != 7) bad = 1; }
+    if (g) {
+        ge = get(1); v[4] = fl(2); c = color4(3);
+        if (styled) {
+            if (ntok < dash_at) bad = 1;
+            if (ntok > dash_at) {
+                if (!is(dash_at, "dashes") || ntok == dash_at + 1) bad = 1;
+                dash_at++;
+            }
+        } else if (ntok != 7) bad = 1;
+    }
     else { for (int k = 0; k < 5; k++) v[k] = fl(1 + k); c = color4(6); if (ntok != 10) bad = 1; }
     if (bad || !have_rt() || (g && !ge)) return;
+    if (styled) {
+        HRESULT hr = create_stroke_style(7, dash_at, &style);
+        if (bad) return;
+        if (FAILED(hr) || !style) { out("drawgstyle stroke hr %08lx\n", hr); return; }
+    }
     ID2D1SolidColorBrush *b = solid(c, 1);
-    if (!b) return;
+    if (!b) {
+        if (style) ID2D1StrokeStyle_Release(style);
+        return;
+    }
     if (line) { D2D1_POINT_2F p0 = { v[0], v[1] }, p1 = { v[2], v[3] }; ID2D1RenderTarget_DrawLine(rt, p0, p1, (ID2D1Brush *)b, v[4], NULL); }
-    else if (g) ID2D1RenderTarget_DrawGeometry(rt, ge, (ID2D1Brush *)b, v[4], NULL);
+    else if (g) ID2D1RenderTarget_DrawGeometry(rt, ge, (ID2D1Brush *)b, v[4], style);
     else { D2D1_RECT_F r = { v[0], v[1], v[2], v[3] }; ID2D1RenderTarget_DrawRectangle(rt, &r, (ID2D1Brush *)b, v[4], NULL); }
     ID2D1SolidColorBrush_Release(b);
+    if (style) ID2D1StrokeStyle_Release(style);
 }
 
 static const struct kz_op d2d_ops[] = {
@@ -875,7 +897,7 @@ static const struct kz_op d2d_ops[] = {
     { "d2clip", op_clip }, { "d2unclip", op_clip }, { "d2layer", op_layer }, { "d2poplayer", op_layer },
     { "d2state", op_state }, { "d2fillo", op_fillo }, { "d2grad", op_grad }, { "d2gradg", op_grad }, { "d2bmp", op_bmp },
     { "d2drawbmp", op_drawbmp }, { "d2bbrush", op_bbrush }, { "d2line", op_draw }, { "d2drawrect", op_draw },
-    { "d2drawg", op_draw },
+    { "d2drawg", op_draw }, { "d2drawgstyle", op_draw },
     { 0 },
 };
 const struct kz_api d2d_api = { "d2d", d2d_ops, d2d_reset };
