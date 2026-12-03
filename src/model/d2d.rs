@@ -4614,37 +4614,46 @@ fn bounded_exchanged_cubic_mask(
             let tail_starts_inside = matches!(tail, [Seg::L(a), Seg::L(b), Seg::L(c)]
                 if a.0.abs() <= guard && a.1.abs() <= guard && b.0 >= -guard && c.0 > guard);
             let copy_remaining_y_cuts = tail_cuts_past_right.is_some_and(|all_right| !all_right || join.0 <= guard);
-            let outside_y_cuts = if usable_first_cubic
+            let outer_y_cuts = if usable_first_cubic
                 && let [Seg::L(a), Seg::L(b), Seg::L(c)] = tail
-                && a.0 > guard && c.0 > guard && b.0.abs() <= guard && b.1.abs() < guard
-                && let Some(y) = common_outer_y_guard(*a, *c, guard)
+                && a.0 >= guard && c.0 > guard && b.0.abs() <= guard && b.1.abs() < guard
             {
-                let cuts = [x_at_y_cut(*a, *b, y), x_at_y_cut(*b, *c, y)];
-                cuts.into_iter().all(f32::is_finite).then(|| (y, cuts.into_iter().all(|x| x > guard)))
+                if c.1.abs() < guard && a.1.abs() > guard {
+                    let y = guard.copysign(a.1);
+                    let cut = x_at_y_cut(*a, *b, y);
+                    cut.is_finite().then_some((y, cut > guard))
+                } else if a.0 > guard && let Some(y) = common_outer_y_guard(*a, *c, guard) {
+                    let cuts = [x_at_y_cut(*a, *b, y), x_at_y_cut(*b, *c, y)];
+                    cuts.into_iter().all(f32::is_finite).then(|| (y, cuts.into_iter().all(|x| x > guard)))
+                } else {
+                    None
+                }
             } else {
                 None
             };
-            if outside_y_cuts.is_some_and(|(_, all_right)| join.0 <= guard || !all_right) {
+            if outer_y_cuts.is_some_and(|(_, all_right)| join.0 <= guard || !all_right) {
                 return LayerComposition::CopyBacking;
             }
             if usable_first_cubic && join.0 > guard
                 && let [Seg::L(a), Seg::L(b), Seg::L(c)] = tail
-                && let Some(y) = outside_y_cuts.map(|(y, _)| y).or_else(|| rounded_right_y_guard([*a, *b, *c], guard))
+                && let Some(y) = outer_y_cuts.map(|(y, _)| y).or_else(|| rounded_right_y_guard([*a, *b, *c], guard))
             {
                 let origin = frame.snap(0.0);
                 let right = frame.snap(tg.w as f64);
                 let join_y = frame.snap(f64::from(join.1));
-                // The lower Y cuts can leave a diagonal from the B-C edge.
+                // The Y cuts can leave a diagonal from the B-C edge.
                 // It reverses the sample coverage on both sides of the join.
-                if y < 0.0 && b.1 > 0.0 {
-                    let t = if b.0 == guard {
-                        0.0
+                if (y < 0.0 || c.1.abs() < guard) && b.1 > 0.0 {
+                    let intersection = if c.1.abs() < guard {
+                        guard_crossing(*b, *c, guard)
+                    } else if b.0 == guard {
+                        b.1
                     } else {
-                        (f64::from(guard) - f64::from(b.0)) / (f64::from(c.0) - f64::from(b.0))
+                        let t = (f64::from(guard) - f64::from(b.0)) / (f64::from(c.0) - f64::from(b.0));
+                        b.1 - ((f64::from(b.1) - f64::from(c.1)) * t) as f32
                     };
-                    let intersection = b.1 - ((f64::from(b.1) - f64::from(c.1)) * t) as f32;
                     let offset = (f64::from(guard) - f64::from(intersection)) * 0.5;
-                    if offset < tg.w as f64 {
+                    if (0.0..tg.w as f64).contains(&offset) {
                         let bottom = frame.snap(tg.h as f64);
                         let join_y = join_y.clamp(origin, bottom);
                         // The diagonal includes samples exactly on the edge.
@@ -4655,7 +4664,7 @@ fn bounded_exchanged_cubic_mask(
                         return mask_inside_backing(tg, samples, surface);
                     }
                 }
-                if b.0 < guard || outside_y_cuts.is_some() {
+                if b.0 < guard || outer_y_cuts.is_some() {
                     // Otherwise the Y cuts keep the horizontal strip.
                     let strip = vec![(origin, origin), (right, origin), (right, join_y), (origin, join_y)];
                     let samples = samples16(tg, &[strip], wind);
