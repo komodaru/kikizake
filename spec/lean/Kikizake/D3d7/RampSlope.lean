@@ -1325,6 +1325,31 @@ theorem normal_sse_partial_displacement_within_pixel_slack (n d ne de off offDen
     off * value * 65536 ≤ (coarseRatioNumerator n d * 65536 + unitsPerPixel) * offDen) grid.2.2).mpr
       (nearest_partial_displacement_pixel_slack _ _ _ _ _ hn hd withinEdge withinViewport)
 
+/-- The normal x87 quotient has the chopped significand at the unchanged
+coarse exponent. Express it as the corresponding normal binary32 word. -/
+private theorem normal_x87_word_on_coarse_grid (n d ne de : Nat)
+    (hn : 8388608 ≤ n ∧ n < 16777216)
+    (hd : 8388608 ≤ d ∧ d < 16777216)
+    (hne : 1 ≤ ne ∧ ne ≤ 254)
+    (hde : 1 ≤ de ∧ de ≤ 254)
+    (fieldRange : 1 ≤ (ne : Int) - (de : Int) + (if d ≤ n then 127 else 126) ∧
+      (ne : Int) - (de : Int) + (if d ≤ n then 127 else 126) ≤ 253) :
+    let field : Int := (ne : Int) - (de : Int) + (if d ≤ n then 127 else 126)
+    scaledX87Division n d ne de = normalBinary32 (coarseRatioNumerator n d / d) field.toNat := by
+  let field : Int := (ne : Int) - (de : Int) + (if d ≤ n then 127 else 126)
+  have fitField : 1 ≤ field ∧ field ≤ 253 := fieldRange
+  have bias : (ne : Int) - (de : Int) + (if d ≤ n then 1023 else 1022) = field + 896 := by
+    dsimp only [field]
+    split <;> omega
+  have limit : 897 ≤ (ne : Int) - (de : Int) + (if d ≤ n then 1023 else 1022) ∧
+      (ne : Int) - (de : Int) + (if d ≤ n then 1023 else 1022) < 1151 := by rw [bias]; omega
+  have packed := scaled_x87_division_truncates _ _ _ _ hn hd hne hde limit
+  have biased : (field + 896).toNat - 896 = field.toNat := by omega
+  have decodeField :=
+    (congrArg (fun e : Int => e.toNat - 896) bias).trans biased
+  exact packed.trans
+    (congrArg (fun e : Nat => e * 8388608 + (coarseRatioNumerator n d / d - 8388608)) decodeField)
+
 /-- The normal chopped quotient represents its integer significand exactly
 in the same coarse quotient units used for nearest-even division. -/
 private theorem normal_x87_quotient_has_exact_grid_value (n d ne de : Nat)
@@ -1340,21 +1365,14 @@ private theorem normal_x87_quotient_has_exact_grid_value (n d ne de : Nat)
   let field : Int := (ne : Int) - (de : Int) + (if d ≤ n then 127 else 126)
   let raw := coarseRatioNumerator n d / d
   have fitField : 1 ≤ field ∧ field ≤ 253 := fieldRange
-  have bias : (ne : Int) - (de : Int) + (if d ≤ n then 1023 else 1022) = field + 896 := by
-    dsimp [field]
-    split <;> omega
-  have normalResult : 897 ≤ (ne : Int) - (de : Int) + (if d ≤ n then 1023 else 1022) ∧
-      (ne : Int) - (de : Int) + (if d ≤ n then 1023 else 1022) < 1151 := by rw [bias]; omega
   have fitRaw : 8388608 ≤ raw ∧ raw < 16777216 := coarseRatioSignificandRange _ _ hn hd
-  have scaled := scaled_x87_division_truncates _ _ _ _ hn hd hne hde normalResult
-  have biased : (field + 896).toNat - 896 = field.toNat := by omega
-  dsimp only at scaled
-  rw [bias,biased] at scaled
+  have scaled : scaledX87Division n d ne de = normalBinary32 raw field.toNat :=
+    normal_x87_word_on_coarse_grid n d ne de hn hd hne hde fieldRange
   have word : normalBinary32 raw field.toNat = packNormalQuotient raw field := by
     unfold packNormalQuotient
     rw [ite_eq_right (by omega : raw ≠ 16777216)]
   exact (congrArg (fun bits => hasCoarseBinary32Value bits (field - 150) raw)
-    ((show scaledX87Division n d ne de = normalBinary32 raw field.toNat from scaled).trans word)).mpr
+    (scaled.trans word)).mpr
       (packed_normal_quotient_exact_grid _ _ fieldRange ⟨fitRaw.1, Nat.le_of_lt fitRaw.2⟩)
 
 /-- The normal x87 quotient in the actual model cannot overshoot the full
@@ -1793,6 +1811,130 @@ theorem signed_sse_projected_product_rounds_exact_ratio (n d o ne de oe : Nat) (
   exact (congrArg (fun w => Kikizake.Float.mul F w offset) quotient).trans
     (mulSigned.trans ((congrArg (attachFloatSign F negative) pos).trans
       (round_attach_sign F negative ratio.1 ratio.2).symm))
+
+private theorem positive_product_ratio_has_decoded_values (x y sx sy denPower : Nat)
+    (hx : Kikizake.Float.sig ⟨23,8⟩ x = sx)
+    (hy : Kikizake.Float.sig ⟨23,8⟩ y = sy)
+    (exponent : Kikizake.Float.ex ⟨23,8⟩ x + Kikizake.Float.ex ⟨23,8⟩ y = -(denPower : Int))
+    (powerPositive : 0 < denPower) :
+    positiveBinary32ProductRatio x y = (sx * sy, 2 ^ denPower) := by
+  have neg : ¬ 0 ≤ -(denPower : Int) := by omega
+  have shift : (-(-(denPower : Int))).toNat = denPower := by omega
+  unfold positiveBinary32ProductRatio
+  dsimp only
+  rw [hx, hy, exponent]
+  simp only [Kikizake.Float.pow2, neg, ite_false, shift, Nat.mul_one]
+
+private theorem x87_shared_power_int (ne de oe p : Nat)
+    (dxExponent : ne ≤ 150) (heightOrder : oe ≤ de) :
+    ((150 - ne + p + (de - oe) : Nat) : Int) =
+      150 - (ne : Int) + p + ((de : Int) - oe) := by omega
+
+private theorem x87_product_exponent (field power p ne de oe : Int)
+    (fieldEq : field - 150 = ne - de - p)
+    (powerEq : power = 150 - ne + p + (de - oe)) :
+    field - 150 + (oe - 150) = -power := by omega
+
+/-- The exact normal x87 partial product in pixel units lies within the
+full horizontal displacement. The proof applies before binary32 rounding. -/
+theorem normal_x87_projected_exact_product_does_not_overshoot (n d o ne de oe : Nat)
+    (hn : 8388608 ≤ n ∧ n < 16777216)
+    (hd : 8388608 ≤ d ∧ d < 16777216)
+    (ho : 8388608 ≤ o ∧ o < 16777216)
+    (hne : 1 ≤ ne ∧ ne ≤ 135)
+    (hde : 1 ≤ de ∧ de ≤ 254)
+    (hoe : 1 ≤ oe ∧ oe ≤ 254)
+    (offsetOrder : oe ≤ de)
+    (sameExponent : oe = de → o ≤ d)
+    (fieldRange : 1 ≤ (ne : Int) - (de : Int) + (if d ≤ n then 127 else 126) ∧
+      (ne : Int) - (de : Int) + (if d ≤ n then 127 else 126) ≤ 253) :
+    let ratio := positiveBinary32ProductRatio (scaledX87Division n d ne de) (normalBinary32 o oe)
+    ratio.1 * 2 ^ (150 - ne) ≤ n * ratio.2 := by
+  let F : Kikizake.Float.Fmt := ⟨23,8⟩
+  let slope := scaledX87Division n d ne de
+  let offset := normalBinary32 o oe
+  let field : Int := (ne : Int) - (de : Int) + (if d ≤ n then 127 else 126)
+  let q := coarseRatioNumerator n d / d
+  let p := displacementPrecision n d
+  let dxPower := 150 - ne
+  let offsetPower := de - oe
+  let sharedPower := dxPower + p + offsetPower
+  have hField : 1 ≤ field ∧ field ≤ 253 := fieldRange
+  have fieldFit : 1 ≤ field.toNat ∧ field.toNat ≤ 254 := by omega
+  have qFit : 8388608 ≤ q ∧ q < 16777216 := coarseRatioSignificandRange _ _ hn hd
+  have actualWord : slope = normalBinary32 q field.toNat :=
+    normal_x87_word_on_coarse_grid n d ne de hn hd ⟨hne.1,by omega⟩ hde fieldRange
+  obtain ⟨_,_,_,wordSig,wordExp⟩ := binary32_positive_normal_parts q field.toNat qFit fieldFit
+  obtain ⟨_,_,_,offsetSig,offsetExp⟩ := binary32_positive_normal_parts o oe ho hoe
+  have pMin : 23 ≤ p := by dsimp only [p,displacementPrecision]; split <;> decide
+  have powerPositive : 0 < sharedPower := by dsimp only [sharedPower]; omega
+  have powerCast : (sharedPower : Int) = 150 - (ne : Int) + p + ((de : Int) - oe) := by
+    exact x87_shared_power_int ne de oe p (Nat.le_trans hne.2 (by decide)) offsetOrder
+  have fieldNat : (field.toNat : Int) = field := Int.toNat_of_nonneg (Int.le_trans (by decide) hField.1)
+  have relation : field - 150 = (ne : Int) - (de : Int) - p := by
+    dsimp only [field,p,displacementPrecision]
+    split <;> omega
+  have exponent : (field.toNat : Int) - 150 + ((oe : Int) - 150) = -(sharedPower : Int) := by
+    rw [fieldNat]
+    exact x87_product_exponent field sharedPower p ne de oe relation powerCast
+  have slopeExp : Kikizake.Float.ex F slope = (field.toNat : Int) - 150 :=
+    (congrArg (Kikizake.Float.ex F) actualWord).trans wordExp
+  have actualExp : Kikizake.Float.ex F slope + Kikizake.Float.ex F offset = -(sharedPower : Int) :=
+    (congrArg (fun e : Int => e + Kikizake.Float.ex F offset) slopeExp).trans
+      ((congrArg (fun e : Int => (field.toNat : Int) - 150 + e) offsetExp).trans exponent)
+  have ratio : positiveBinary32ProductRatio slope offset = (q * o, 2 ^ sharedPower) :=
+    positive_product_ratio_has_decoded_values slope offset q o sharedPower
+      ((congrArg (Kikizake.Float.sig F) actualWord).trans wordSig) offsetSig actualExp powerPositive
+  have coarse : coarseRatioNumerator n d = n * 2 ^ p := by
+    dsimp only [coarseRatioNumerator,p,displacementPrecision]
+    split <;> rfl
+  have bound := chopped_ramp_partial_product_bound n d o (2 ^ offsetPower) hd
+    (normal_offset_in_height_units _ _ _ _ ho hd offsetOrder sameExponent)
+  change o * q ≤ coarseRatioNumerator n d * 2 ^ offsetPower at bound
+  rw [coarse] at bound
+  have final : q * o * 2 ^ dxPower ≤ n * 2 ^ sharedPower := by
+    calc
+      _ = o * q * 2 ^ dxPower := by ac_rfl
+      _ ≤ (n * 2 ^ p * 2 ^ offsetPower) * 2 ^ dxPower := Nat.mul_le_mul_right _ bound
+      _ = n * 2 ^ sharedPower := by
+        dsimp only [sharedPower]
+        rw [Nat.pow_add, Nat.pow_add]
+        ac_rfl
+  exact (congrArg (fun pair : Nat × Nat => pair.1 * 2 ^ dxPower ≤ n * pair.2) ratio).mpr final
+
+/-- The x87 normal slope is multiplied by the offset in binary32, rounding
+the exact rational covered by the no-overshoot theorem. -/
+theorem normal_x87_projected_product_rounds_exact_ratio (n d o ne de oe : Nat)
+    (hn : 8388608 ≤ n ∧ n < 16777216)
+    (hd : 8388608 ≤ d ∧ d < 16777216)
+    (ho : 8388608 ≤ o ∧ o < 16777216)
+    (hne : 1 ≤ ne ∧ ne ≤ 254)
+    (hde : 1 ≤ de ∧ de ≤ 254)
+    (hoe : 1 ≤ oe ∧ oe ≤ 254)
+    (fieldRange : 1 ≤ (ne : Int) - (de : Int) + (if d ≤ n then 127 else 126) ∧
+      (ne : Int) - (de : Int) + (if d ≤ n then 127 else 126) ≤ 253) :
+    let F : Kikizake.Float.Fmt := ⟨23,8⟩
+    let slope := scaledX87Division n d ne de
+    let offset := normalBinary32 o oe
+    let ratio := positiveBinary32ProductRatio slope offset
+    Kikizake.Float.mul F slope offset = Kikizake.Float.round F false ratio.1 ratio.2 := by
+  let F : Kikizake.Float.Fmt := ⟨23,8⟩
+  let slope := scaledX87Division n d ne de
+  let offset := normalBinary32 o oe
+  let field : Int := (ne : Int) - (de : Int) + (if d ≤ n then 127 else 126)
+  let q := coarseRatioNumerator n d / d
+  have hField : 1 ≤ field ∧ field ≤ 253 := fieldRange
+  have fieldFit : 1 ≤ field.toNat ∧ field.toNat ≤ 254 := by omega
+  have qFit : 8388608 ≤ q ∧ q < 16777216 := coarseRatioSignificandRange _ _ hn hd
+  have actualWord : slope = normalBinary32 q field.toNat :=
+    normal_x87_word_on_coarse_grid n d ne de hn hd hne hde fieldRange
+  obtain ⟨wordSign,wordNaN,wordInf,_,_⟩ := binary32_positive_normal_parts q field.toNat qFit fieldFit
+  obtain ⟨offSign,offNaN,offInf,_,_⟩ := binary32_positive_normal_parts o oe ho hoe
+  have slopeParts : Kikizake.Float.sign F slope = false ∧ Kikizake.Float.isNaN F slope = false ∧
+    Kikizake.Float.isInf F slope = false :=
+    (congrArg (fun bits => Kikizake.Float.sign F bits = false ∧ Kikizake.Float.isNaN F bits = false ∧
+      Kikizake.Float.isInf F bits = false) actualWord).mpr ⟨wordSign,wordNaN,wordInf⟩
+  exact finite_positive_product_rounds_ratio slope offset slopeParts ⟨offSign,offNaN,offInf⟩
 
 def mirrors : List Mirror := [
   ⟨"d3d7.ramp_normalized_x87_division", fun

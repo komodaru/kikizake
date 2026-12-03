@@ -1179,6 +1179,8 @@ spec/lean/Kikizake/D3d7/RampSlope.lean::normal_sse_projected_exact_product_bound
 spec/lean/Kikizake/D3d7/RampSlope.lean::normal_sse_projected_product_rounds_exact_ratio lean D3D7.TRI.CLIP
 spec/lean/Kikizake/D3d7/RampSlope.lean::normal_sse_quotient_sign_is_numerator_sign lean D3D7.TRI.CLIP
 spec/lean/Kikizake/D3d7/RampSlope.lean::signed_sse_projected_product_rounds_exact_ratio lean D3D7.TRI.CLIP
+spec/lean/Kikizake/D3d7/RampSlope.lean::normal_x87_projected_exact_product_does_not_overshoot lean D3D7.TRI.CLIP
+spec/lean/Kikizake/D3d7/RampSlope.lean::normal_x87_projected_product_rounds_exact_ratio lean D3D7.TRI.CLIP
 src/model/d3dim.rs::first_ramp_row_extrapolates_only_from_one_grid_step kani D3D7.TRI.CLIP
 src/model/d3dim.rs::first_ramp_row_extrapolated_columns_fit_the_surface_width_bound kani D3D7.TRI.CLIP
 src/model/d3dim.rs::active_ramp_edge_has_a_bounded_first_column kani D3D7.TRI.CLIP
