@@ -736,6 +736,29 @@ mod proofs {
     }
 
     #[kani::proof]
+    fn ramp_tiny_operands_keep_displacement_within_anchor_error() {
+        let slope: f32 = kani::any();
+        let offset: f32 = kani::any();
+        kani::assume(slope.abs() <= 4_294_967_296.0);
+        kani::assume((0.0..=256.0).contains(&offset));
+        kani::assume(slope.abs() < f32::MIN_POSITIVE || offset < f32::MIN_POSITIVE);
+        let displacement = offset * slope;
+        assert!(displacement.abs() <= 1.0 / 4096.0);
+    }
+
+    #[kani::proof]
+    fn ramp_product_rounding_preserves_anchor_slack() {
+        let dx: f32 = kani::any();
+        let exact: f64 = kani::any();
+        let epsilon = 1.0f32 / 4096.0;
+        kani::assume(dx.abs() <= 256.0);
+        kani::assume(exact.abs() <= f64::from(dx.abs()) + f64::from(epsilon / 2.0));
+        kani::assume(exact == 0.0 || dx.is_sign_negative() == exact.is_sign_negative());
+        let partial = exact as f32;
+        assert!((dx.min(0.0) - epsilon..=dx.max(0.0) + epsilon).contains(&partial));
+    }
+
+    #[kani::proof]
     fn bounded_ramp_displacement_preserves_neighboring_anchor() {
         let width = 1 + i64::from(kani::any::<u8>());
         let max_x = raster_long(width).unwrap();
@@ -764,6 +787,7 @@ mod proofs {
         kani::assume((1.0 / 16_777_216.0..=256.0).contains(&dy));
         kani::assume(offset.abs() <= dy * 2.0);
         let slope = if kani::any::<bool>() { x87_div(dx, dy) } else { dx / dy };
+        assert!(slope.abs() <= 4_294_967_296.0);
         assert!(trunc(slope).is_some());
         let column = offset * slope + x;
         assert!(column.abs() <= 1_073_741_824.0);

@@ -1042,6 +1042,79 @@ theorem signed_ramp_product_rounds_once (m n em en : Nat) (sm sn : Bool)
   rw [narrowing_attaches_sign _ _ productFit,
     ramp_product_rounds_once _ _ _ _ mNormal nNormal mRange nRange exponentBound]
 
+/-- Multiplying by an offset between zero and the full positive height
+respects any upper bound already proved on the full displacement. -/
+private theorem partial_displacement_bound (slope off offDen height upper : Nat)
+    (withinEdge : off ≤ height * offDen)
+    (fullBound : height * slope ≤ upper) :
+    off * slope ≤ upper * offDen := by
+  calc
+    off * slope ≤ (height * offDen) * slope := Nat.mul_le_mul_right _ withinEdge
+    _ = (height * slope) * offDen := by rw [Nat.mul_right_comm]
+    _ ≤ upper * offDen := Nat.mul_le_mul_right _ fullBound
+
+/-- In coarse numerator units, a chopped positive quotient times any
+nonnegative partial row offset stays below the original displacement. -/
+theorem chopped_ramp_partial_product_bound (n d off offDen : Nat)
+    (dNormal : 8388608 ≤ d ∧ d < 16777216)
+    (withinEdge : off ≤ d * offDen) :
+    off * (coarseRatioNumerator n d / d) ≤ coarseRatioNumerator n d * offDen :=
+  partial_displacement_bound _ _ _ _ _ withinEdge
+    (choppedQuotientProductInterval _ _ (by omega)).1
+
+/-- Round-to-nearest division admits at most half a divisor of extra
+displacement, in the same exact units, before the final product rounds. -/
+private theorem nearest_ramp_partial_product_bound (n d off offDen : Nat)
+    (dNormal : 8388608 ≤ d ∧ d < 16777216)
+    (withinEdge : off ≤ d * offDen) :
+    off * gridRoundEven (coarseRatioNumerator n d) d ≤
+      (coarseRatioNumerator n d + d / 2) * offDen := by
+  let numerator := coarseRatioNumerator n d
+  have dPos : 0 < d := by omega
+  have fullBound : d * gridRoundEven numerator d ≤ numerator + d / 2 := by
+    have quotient := Nat.mod_add_div numerator d
+    have remainder := Nat.mod_lt numerator dPos
+    unfold gridRoundEven
+    dsimp
+    split
+    · simp only [Nat.mul_add, Nat.mul_one]
+      omega
+    · omega
+  exact partial_displacement_bound _ _ _ _ _ withinEdge fullBound
+
+
+/-- When the original displacement is at most 256 pixels, the extra
+positive displacement in exact units is at most 2^-16 pixels. -/
+theorem nearest_partial_displacement_pixel_slack (n d off offDen unitsPerPixel : Nat)
+    (nNormal : 8388608 ≤ n ∧ n < 16777216)
+    (dNormal : 8388608 ≤ d ∧ d < 16777216)
+    (withinEdge : off ≤ d * offDen)
+    (withinViewport : coarseRatioNumerator n d ≤ 256 * unitsPerPixel) :
+    off * gridRoundEven (coarseRatioNumerator n d) d * 65536 ≤
+      (coarseRatioNumerator n d * 65536 + unitsPerPixel) * offDen := by
+  let a := coarseRatioNumerator n d
+  have dPos : 0 < d := by omega
+  have qLower := (coarseRatioSignificandRange _ _ nNormal dNormal).1
+  have numeratorLower : d * 8388608 ≤ a := by
+    rw [Nat.mul_comm]
+    exact (Nat.le_div_iff_mul_le dPos).1 qLower
+  have halfBound : d / 2 * 65536 ≤ unitsPerPixel := by
+    apply (Nat.mul_le_mul_right_iff (by decide : 0 < 256)).1
+    calc
+      d / 2 * 65536 * 256 = (d / 2 * 2) * 8388608 := by simp only [Nat.mul_assoc]
+      _ ≤ d * 8388608 := Nat.mul_le_mul_right _ (by omega)
+      _ ≤ a := numeratorLower
+      _ ≤ unitsPerPixel * 256 := by rw [Nat.mul_comm]; exact withinViewport
+  have wholeBound : (a + d / 2) * 65536 ≤ a * 65536 + unitsPerPixel := by
+    rw [Nat.add_mul]
+    exact Nat.add_le_add_left halfBound _
+  calc
+    off * gridRoundEven (coarseRatioNumerator n d) d * 65536
+        ≤ ((a + d / 2) * offDen) * 65536 :=
+      Nat.mul_le_mul_right _ (nearest_ramp_partial_product_bound _ _ _ _ dNormal withinEdge)
+    _ = ((a + d / 2) * 65536) * offDen := by rw [Nat.mul_right_comm]
+    _ ≤ (a * 65536 + unitsPerPixel) * offDen := Nat.mul_le_mul_right _ wholeBound
+
 def mirrors : List Mirror := [
   ⟨"d3d7.ramp_normalized_x87_division", fun
     | [a, b] => do
