@@ -10745,6 +10745,18 @@ end");
 {commands}
 end");
     }
+    for (name, ops) in [
+        ("identity", "d2target 6 6\nd2aa aliased\nd2clear 21 44 81 162\nd2xform 1 0 0 1 0 0\nd2grad 0 0 5 5 rad 10 clamp 2 2 1 -.75 3 2 3 0 209 28 15 207 .375 22 130 230 91 1 177 225 65 243 1 1 1 2 1.99999881 0 0\nd2read"),
+        ("reflection", "d2target 6 6\nd2aa aliased\nd2clear 21 44 81 162\nd2xform -1 0 0 -1 6 6\nd2grad 0 0 5 5 rad 10 clamp 2 2 1 -.75 3 2 3 0 209 28 15 207 .375 22 130 230 91 1 177 225 65 243 1 1 1 2 1.99999881 0 0\nd2read"),
+        ("wrap-translated", "d2target 8 8\nd2aa aliased\nd2clear 21 44 81 162\nd2xform 1 0 0 1 0 0\nd2grad 0 0 6 6 rad 10 wrap 2.0 -0.375 0.25 -0.125 2.875 3.25 3 0 209 28 15 207 .375 22 130 230 91 1 177 225 65 243 1 0.5 1.0 1.0 1.99998474 0.75 -0.375\nd2read"),
+        ("positive-determinant", "d2target 6 6\nd2aa aliased\nd2clear 21 44 81 162\nd2xform 1 0 0 1 0 0\nd2grad 0 0 5 5 rad 10 clamp 2 2 1 -.75 3 2 3 0 209 28 15 207 .375 22 130 230 91 1 177 225 65 243 0.625 1 1 2 2.0000002 0 0\nd2flush\nd2read"),
+        ("wrap-skew", "d2target 8 8\nd2aa aliased\nd2clear 21 44 81 162\nd2xform 1 .25 -.5 1 0 0\nd2grad 0 0 6 6 rad 10 wrap 1.125 1.875 -1.5 1.0 2.375 1.75 3 0 209 28 15 207 .375 22 130 230 91 1 177 225 65 243 0.625 1.0 0.5 1.0 0.499996185 -0.75 -0.625\nd2read"),
+        ("mirror-opacity", "d2target 8 8\nd2aa aliased\nd2clear 21 44 81 162\nd2xform 1 0 0 1 0 0\nd2grad 0 0 6 6 rad 22 mirror 1.625 1.125 -1.5 1.0 3.125 0.875 3 0 209 28 15 207 .375 22 130 230 91 1 177 225 65 243 0.625 1.0 0.5 -1.0 -0.49999994 -0.75 0.375\nd2read"),
+    ] {
+        writeln!(s, "case radial-steep-focus-{name}
+{ops}
+end");
+    }
     s
 }
 
