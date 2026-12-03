@@ -4524,6 +4524,7 @@ fn bounded_exchanged_cubic_mask(
                 join.0 <= guard || lower <= guard || upper <= guard
             });
             if usable_first_cubic && (backing_at_guard || first_edge_enters_guard) {
+                hit(clause::D2D_RT);
                 return LayerComposition::CopyBacking;
             }
             let beyond_right_at_both_y_cuts = right_y_cuts.or(first_edge_finite_y_cuts)
