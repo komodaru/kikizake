@@ -2026,7 +2026,8 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                         (Some(ap), Some(bp), Some(cp), Some(dp)) if started_straight_overlap
                             && last_vertex == Some(pc.b) && aw && !bw && cw && !dw
                             && a.e == b.e && c.e == d.e && ap.1 && !bp.1 && ap.0.step <= 1
-                            && ap.0.step + 1 == bp.0.step && same_interval(ap, cp) && same_interval(bp, dp) =>
+                            && ap.0.step.checked_add(1) == Some(bp.0.step)
+                            && same_interval(ap, cp) && same_interval(bp, dp) =>
                             (ap.0.step == 0).then_some(ap),
                         (ap, bp, cp, dp) if !(aw && ap.is_some() || bw && bp.is_some()
                             || cw && cp.is_some() || dw && dp.is_some()) => None,
