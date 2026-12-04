@@ -1518,9 +1518,13 @@ struct Sink {
     open_segs: u32,
 }
 
-/// a 32bppPBGRA picture
+/// A WIC or compatible render target and its drawing state.
 #[derive(Clone)]
 pub struct Target {
+    alpha_only: bool,
+    alpha: BitmapAlpha,
+    /// The backing bitmap of a compatible target keeps its creation DPI.
+    bitmap_dpi: Option<(f32, f32)>,
     pub w: usize,
     pub h: usize,
     /// B G R A each
@@ -2474,6 +2478,8 @@ pub struct DrawState {
 pub const FRESH: DrawState = DrawState { m: IDENTITY, aa: Antialias::PerPrimitive, tags: (0, 0) };
 
 const MAX_BITMAP_SIZE: u32 = 8_388_608;
+// The rasterizer materializes the full surface and snapshots it for clips and layers.
+const MAX_MODELED_COMPATIBLE_PIXELS: usize = 1_048_576;
 
 fn render_target_info([w, h]: [u32; 2], [dpi_x, dpi_y]: [f32; 2], format: u32, alpha: BitmapAlpha, state: DrawState) -> String {
     let (width, height) = (w as f32 * 96.0 / dpi_x, h as f32 * 96.0 / dpi_y);
@@ -2670,8 +2676,19 @@ impl Target {
         self.fault.get_or_insert(Fault { hr, drawn, tags: self.st.tags });
     }
 
+    fn bitmap_pixels(&self) -> Vec<[u8; 4]> {
+        let mut pixels = self.view();
+        if self.alpha_only {
+            for pixel in &mut pixels {
+                pixel[..3].fill(0);
+            }
+        }
+        pixels
+    }
+
     pub fn new(w: usize, h: usize) -> Self {
-        Target { w, h, px: vec![[0; 4]; w * h], st: FRESH, dpi: (96.0, 96.0), block: None, stack: Vec::new(), fault: None, begin: (vec![[0; 4]; w * h], Vec::new()), depth: 0, bitmaps: [None, None, None, None] }
+        Target { alpha_only: false, alpha: BitmapAlpha::Premultiplied, bitmap_dpi: None,
+            w, h, px: vec![[0; 4]; w * h], st: FRESH, dpi: (96.0, 96.0), block: None, stack: Vec::new(), fault: None, begin: (vec![[0; 4]; w * h], Vec::new()), depth: 0, bitmaps: [None, None, None, None] }
     }
 
     /// Rasterize into the integer backing rectangle of active clips.
@@ -2790,6 +2807,8 @@ pub struct D2d {
     g: [Option<Geom>; 8],
     sink: Sink,
     t: Option<Target>,
+    /// Parents suspended by BeginDraw on compatible targets, outermost first.
+    parents: Vec<Target>,
 }
 
 fn bitmap_bytes(hex: &str) -> Res<Vec<u8>> {
@@ -3205,7 +3224,7 @@ impl D2d {
                 out.push(format!("count 00000000 {figures} 00000000 {segments}"));
             }
             "d2target" | "d2aa" | "d2xform" | "d2clear" | "d2fill" | "d2fillg" | "d2fillo" | "d2brush" | "d2read" | "d2bmp" | "d2bmpwic" | "d2bmpinfo" | "d2bmpcopy" | "d2bmprt" | "d2bmpmem" | "d2drawbmp" | "d2bbrush" | "d2opacitymask" | "d2line" | "d2drawrect" => self.draw(op, out)?,
-            "d2info" | "d2compatible" | "d2dpi" | "d2tags" | "d2flush" | "d2state" | "d2clip" | "d2unclip" | "d2layer" | "d2poplayer" => self.state(op, out)?,
+            "d2info" | "d2compatible" | "d2compatbegin" | "d2compatend" | "d2dpi" | "d2tags" | "d2flush" | "d2state" | "d2clip" | "d2unclip" | "d2layer" | "d2poplayer" => self.state(op, out)?,
             // (gradients, geometry strokes: D2D.GRAD, D2D.GRAD.RADIAL, D2D.STROKE.POLY)
             "d2drawg" | "d2drawgstyle" => self.draw(op, out)?,
             "d2grad" | "d2gradg" => self.draw(op, out)?,
@@ -3223,12 +3242,12 @@ impl D2d {
             "d2info" => {
                 want(1)?;
                 let Some(tg) = &self.t else { out.push("nort".into()); return Ok(()) };
-                // (MEASURED, D2D.RT.INFO: GetSize is the pixel size times 96 / dpi in f32,
-                // GetMaximumBitmapSize 8388608, the format B8G8R8A8 premultiplied)
+                // GetSize computes pixel size times 96 / dpi in f32.
                 hit(clause::D2D_RT_INFO);
-                out.push(render_target_info([tg.w as u32, tg.h as u32], [tg.dpi.0, tg.dpi.1], 87, BitmapAlpha::Premultiplied, tg.st));
+                out.push(render_target_info([tg.w as u32, tg.h as u32], [tg.dpi.0, tg.dpi.1],
+                    if tg.alpha_only { 65 } else { 87 }, tg.alpha, tg.st));
             }
-            "d2compatible" => {
+            "d2compatible" | "d2compatbegin" => {
                 let (dips, at) = if t.get(1).is_some_and(|word| word == "null") {
                     (None, 2)
                 } else {
@@ -3242,10 +3261,11 @@ impl D2d {
                     (Some([coord(at)?, coord(at + 1)?]), at + 2)
                 };
                 want(at + 3)?;
-                let (alpha_only, default_format) = match t[at].as_str() {
-                    "a8" => (true, false),
-                    "bgra" | "unknown" => (false, false),
-                    "null" => (false, true),
+                let (explicit_alpha_only, default_format) = match t[at].as_str() {
+                    "a8" => (Some(true), false),
+                    "bgra" => (Some(false), false),
+                    "unknown" => (None, false),
+                    "null" => (None, true),
                     _ => return Err(Fail::Bad),
                 };
                 let alpha = BitmapAlpha::parse(&t[at + 1]).ok_or(Fail::Bad)?;
@@ -3256,7 +3276,9 @@ impl D2d {
                     _ => return Err(Fail::Bad),
                 };
                 let Some(parent) = &self.t else { out.push("nort".into()); return Ok(()) };
-                hit(clause::D2D_RT_COMPATIBLE);
+                let begin = t[0] == "d2compatbegin";
+                hit(if begin { clause::D2D_RT_COMPATIBLE_SESSION } else { clause::D2D_RT_COMPATIBLE });
+                let alpha_only = explicit_alpha_only.unwrap_or(parent.alpha_only);
                 if (alpha_only && (gdi || alpha == BitmapAlpha::Ignore)) || (!alpha_only && alpha == BitmapAlpha::Straight) {
                     out.push(format!("compatible {WINCODEC_ERR_UNSUPPORTEDPIXELFORMAT:08x}"));
                     return Ok(());
@@ -3264,10 +3286,56 @@ impl D2d {
                 match compatible_target_size(parent, dips, pixels) {
                     Ok((pixels, dpi)) => {
                         out.push("compatible 00000000".into());
+                        if begin {
+                            let [w, h] = pixels.map(|v| v as usize);
+                            if w.saturating_mul(h) > MAX_MODELED_COMPATIBLE_PIXELS {
+                                return Err(Fail::Unmodeled(open::D2D_RT));
+                            }
+                            let mut child = Target::new(w, h);
+                            child.alpha_only = alpha_only;
+                            child.alpha = alpha;
+                            child.dpi = (dpi[0], dpi[1]);
+                            child.bitmap_dpi = Some(child.dpi);
+                            if alpha == BitmapAlpha::Ignore {
+                                child.px.fill([0, 0, 0, 255]);
+                                child.begin.0.fill([0, 0, 0, 255]);
+                            }
+                            self.parents.push(self.t.replace(child).ok_or(Fail::Bad)?);
+                            return Ok(());
+                        }
                         out.push(render_target_info(pixels, dpi, if alpha_only { 65 } else { 87 }, alpha, FRESH));
                         out.push(format!("compatbmp 00000000 {} {}", hex(dpi[0]), hex(dpi[1])));
                     }
                     Err(hr) => out.push(format!("compatible {hr:08x}")),
+                }
+            }
+            "d2compatend" => {
+                want(2)?;
+                let slot = if t[1] == "null" {
+                    None
+                } else {
+                    let slot = crate::case::windows_long(&t[1]).ok_or(Fail::Bad)?;
+                    if !(0..4).contains(&slot) { return Err(Fail::Bad); }
+                    Some(slot as usize)
+                };
+                let Some(parent) = self.parents.pop() else { out.push("nocompat".into()); return Ok(()) };
+                let child = self.t.replace(parent).ok_or(Fail::Bad)?;
+                hit(clause::D2D_RT_COMPATIBLE_SESSION);
+                let (hr, (tag1, tag2)) = if let Some(fault) = child.fault {
+                    (fault.hr, fault.tags)
+                } else if child.depth != 0 {
+                    (D2DERR_PUSH_POP_UNBALANCED, child.st.tags)
+                } else {
+                    (0, (0, 0))
+                };
+                out.push(format!("compatend {hr:08x} {tag1} {tag2}"));
+                if hr == 0 && let Some(slot) = slot {
+                    let bitmap = Bitmap {
+                        alpha_only: child.alpha_only, alpha: child.alpha, w: child.w, h: child.h,
+                        dpi: child.bitmap_dpi.ok_or(Fail::Bad)?, px: child.bitmap_pixels(),
+                    };
+                    self.t.as_mut().ok_or(Fail::Bad)?.bitmaps[slot] = Some(bitmap);
+                    out.push("compatexport 00000000".into());
                 }
             }
             "d2dpi" => {
@@ -3931,11 +3999,13 @@ impl D2d {
     }
 
     fn draw(&mut self, op: &Op, out: &mut Vec<String>) -> Res<()> {
+        if !self.parents.is_empty() && op.tok[0] == "d2read" { return Err(Fail::Bad); }
         let t = &op.tok;
         let len = t.len();
         let color = |at: usize| -> Res<[i64; 4]> { Ok([n(op, at)?, n(op, at + 1)?, n(op, at + 2)?, n(op, at + 3)?]) };
         match t[0].as_str() {
             "d2target" => {
+                if !self.parents.is_empty() { return Err(Fail::Bad); }
                 let (w, h) = (n(op, 1)?, n(op, 2)?);
                 if len != 3 || !(1..=64).contains(&w) || !(1..=64).contains(&h) {
                     return Err(Fail::Bad);
@@ -3968,7 +4038,7 @@ impl D2d {
                 }
             }
             "d2clear" => {
-                let c = color(1)?;
+                let mut c = color(1)?;
                 if len != 5 {
                     return Err(Fail::Bad);
                 }
@@ -3978,6 +4048,9 @@ impl D2d {
                         return Ok(());
                     }
                     let before = tg.px.clone();
+                    if tg.alpha == BitmapAlpha::Ignore {
+                        c[3] = 255;
+                    }
                     let p = premultiply(c);
                     tg.px.iter_mut().for_each(|q| *q = p);
                     tg.keep_clipped(&before);
@@ -4381,8 +4454,8 @@ impl D2d {
                         Some(fault) if fault.hr != D2DERR_LAYER_ALREADY_IN_USE => Some(fault.hr),
                         _ if tg.depth != 0 => Some(D2DERR_RENDER_TARGET_HAS_LAYER_OR_CLIPRECT),
                         Some(fault) => Some(fault.hr),
-                        None => (destination.alpha_only || destination.alpha != BitmapAlpha::Premultiplied)
-                            .then_some(E_INVALIDARG),
+                        None => (destination.alpha_only != tg.alpha_only
+                            || (!tg.alpha_only && destination.alpha != tg.alpha)).then_some(E_INVALIDARG),
                     }
                 };
                 hit(clause::D2D_BITMAP);
@@ -4399,7 +4472,7 @@ impl D2d {
                     pixels = bitmap.px.clone();
                     (bitmap.w, bitmap.h)
                 } else {
-                    pixels = tg.view();
+                    pixels = tg.bitmap_pixels();
                     (tg.w, tg.h)
                 };
                 let [x, y] = point.as_deref().map_or([0, 0], |p| [p[0], p[1]]);
@@ -5958,6 +6031,15 @@ fn fill_aliased(tg: &mut Target, wind: bool, ps: &[Vec<(i64, i64)>], pixel: i64,
     for (i, inside) in cover_aliased(tg, ps, wind, pixel).into_iter().enumerate() {
         if inside {
             hit(if axis { clause::D2D_FILL_RECT } else { clause::D2D_FILL_POLY });
+            if tg.alpha_only && let Paint::OpacityMask { bmp, map, color } = *paint {
+                // A8 combines the sampled mask and brush alpha with the destination
+                // before rounding the result to a byte.
+                let alpha = (color[3] as f32 / 255.0) * opacity_mask_sample(bmp, map, i % tg.w, i / tg.w);
+                let background = f32::from(tg.px[i][3]) / 255.0;
+                let result = rounded_byte((alpha + background * (1.0 - alpha)) * 255.0);
+                tg.px[i] = [0, 0, 0, result];
+                continue;
+            }
             let src = paint.at(i % tg.w, i / tg.w);
             tg.px[i] = match blend {
                 Blend::Warp => over_warp(src, tg.px[i]),

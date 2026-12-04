@@ -25,11 +25,35 @@ static int tw, th;
 static ID2D1Bitmap *bm[BMPS];
 static ID2D1DrawingStateBlock *state;
 static ID2D1Layer *layer;
+
+/* Resources attached to the suspended render target. Geometry belongs to the factory. */
+struct compatible_scope {
+    ID2D1RenderTarget *parent;
+    ID2D1BitmapRenderTarget *child;
+    ID2D1Bitmap *bitmaps[BMPS];
+    ID2D1DrawingStateBlock *state;
+    ID2D1Layer *layer;
+    struct compatible_scope *outer;
+};
+static struct compatible_scope *scope;
+
 static void drop_target_things(void) {
     for (int i = 0; i < BMPS; i++)
         if (bm[i]) { ID2D1Bitmap_Release(bm[i]); bm[i] = NULL; }
     if (state) { ID2D1DrawingStateBlock_Release(state); state = NULL; }
     if (layer) { ID2D1Layer_Release(layer); layer = NULL; }
+}
+
+static void restore_parent(void) {
+    struct compatible_scope *finished = scope;
+    drop_target_things();
+    ID2D1BitmapRenderTarget_Release(finished->child);
+    rt = finished->parent;
+    memcpy(bm, finished->bitmaps, sizeof bm);
+    state = finished->state;
+    layer = finished->layer;
+    scope = finished->outer;
+    free(finished);
 }
 
 static void *d2fn(const char *n) {
@@ -47,6 +71,10 @@ static ID2D1Factory *factory(void) {
 }
 
 static void d2d_reset(void) {
+    while (scope) {
+        ID2D1RenderTarget_EndDraw(rt, NULL, NULL);
+        restore_parent();
+    }
     drop_target_things();
     if (rt) { ID2D1RenderTarget_EndDraw(rt, NULL, NULL); ID2D1RenderTarget_Release(rt); rt = NULL; }
     if (bmp) { IWICBitmap_Release(bmp); bmp = NULL; }
@@ -503,9 +531,10 @@ static void op_widenstyle(void) {
 /* ---------------------------------------------------------------------------------------- */
 /* drawing: a WIC bitmap render target */
 
-/* d2target <w> <h>: a w x h 32bppPBGRA WIC bitmap (zeroed), CreateWicBitmapRenderTarget with
- * the default properties, BeginDraw -> "target <hr>" */
+/* d2target <w> <h>: start a root target on a zeroed 32bppPBGRA WIC bitmap.
+ * CreateWicBitmapRenderTarget with the default properties, then BeginDraw -> "target <hr>". */
 static void op_target(void) {
+    if (scope) { bad = 1; return; }
     long w = num(1), h = num(2);
     if (bad || ntok != 3 || w < 1 || h < 1 || w > 64 || h > 64) { bad = 1; return; }
     drop_target_things();
@@ -579,9 +608,11 @@ static void op_brush(void) {
     out("brush"); outf(g.r); outf(g.g); outf(g.b); outf(g.a); outf(ID2D1SolidColorBrush_GetOpacity(b)); out("\n");
     ID2D1SolidColorBrush_Release(b);
 }
-/* d2read: EndDraw, the bitmap's pixels, BeginDraw again -> "end <hr>", "px 0 <w> <h> 32" and
+/* d2read on the root WIC target: EndDraw, read the bitmap's pixels, and BeginDraw again.
+ * Reports "end <hr>", "px 0 <w> <h> 32" and
  * each row's bytes (B G R A) */
 static void op_read(void) {
+    if (scope) { bad = 1; return; }
     if (ntok != 1) { bad = 1; return; }
     if (!have_rt()) return;
     out("end %08lx\n", ID2D1RenderTarget_EndDraw(rt, NULL, NULL));
@@ -890,7 +921,8 @@ static void op_bmpinfo(void) {
 }
 /* d2compatible <DIP width height|null> <pixel width height|null>
  *              <bgra|a8|unknown|null> <premul|straight|ignore|unknown> <none|gdi>
- * Creates a compatible target, reports its settings and queries its backing bitmap's DPI. */
+ * Creates a compatible target, reports its settings and queries its backing bitmap's DPI.
+ * d2compatbegin takes the same arguments, then switches drawing to the child target. */
 static void op_compatible(void) {
     int at = 1;
     D2D1_SIZE_F dip, *desired_dip = NULL;
@@ -928,6 +960,27 @@ static void op_compatible(void) {
         &target);
     out("compatible %08lx\n", hr);
     if (SUCCEEDED(hr)) {
+        if (is(0, "d2compatbegin")) {
+            struct compatible_scope *started = malloc(sizeof *started);
+            if (!started) {
+                ID2D1BitmapRenderTarget_Release(target);
+                bad = 1;
+                return;
+            }
+            started->parent = rt;
+            started->child = target;
+            memcpy(started->bitmaps, bm, sizeof bm);
+            started->state = state;
+            started->layer = layer;
+            started->outer = scope;
+            scope = started;
+            rt = (ID2D1RenderTarget *)target;
+            memset(bm, 0, sizeof bm);
+            state = NULL;
+            layer = NULL;
+            ID2D1RenderTarget_BeginDraw(rt);
+            return;
+        }
         out_target_info((ID2D1RenderTarget *)target);
         ID2D1Bitmap *bitmap = NULL;
         HRESULT b = ID2D1BitmapRenderTarget_GetBitmap(target, &bitmap);
@@ -942,8 +995,29 @@ static void op_compatible(void) {
         ID2D1BitmapRenderTarget_Release(target);
     }
 }
+/* d2compatend <slot|null>: EndDraw and return to the parent. On success, GetBitmap can
+ * replace a parent slot. A null slot discards the child without querying the bitmap. */
+static void op_compatible_end(void) {
+    long slot = is(1, "null") ? -1 : num(1);
+    if (bad || ntok != 2 || slot >= BMPS || (slot < 0 && !is(1, "null"))) { bad = 1; return; }
+    if (!scope) { out("nocompat\n"); return; }
+    D2D1_TAG tag1 = 0, tag2 = 0;
+    HRESULT hr = ID2D1RenderTarget_EndDraw(rt, &tag1, &tag2);
+    out("compatend %08lx %llu %llu\n", hr, (unsigned long long)tag1, (unsigned long long)tag2);
+    ID2D1Bitmap *image = NULL;
+    if (SUCCEEDED(hr) && slot >= 0) {
+        hr = ID2D1BitmapRenderTarget_GetBitmap(scope->child, &image);
+        out("compatexport %08lx\n", hr);
+    }
+    restore_parent();
+    if (SUCCEEDED(hr) && image) {
+        if (bm[slot]) ID2D1Bitmap_Release(bm[slot]);
+        bm[slot] = image;
+    }
+}
+
 /* d2bmpcopy <dst> <src> <x y|null> <l t r b|null> -> "bmpcopy <hr>" */
-/* d2bmprt <slot> <x y|null> <l t r b|null>: copy pixels from the current WIC target. */
+/* d2bmprt <slot> <x y|null> <l t r b|null>: copy pixels from the current render target. */
 static void op_bmpcopy(void) {
     int from_target = is(0, "d2bmprt");
     long dst = num(1), src = from_target ? 0 : num(2);
@@ -1137,7 +1211,7 @@ static const struct kz_op d2d_ops[] = {
     { "d2fill", op_fill }, { "d2fillg", op_fill }, { "d2brush", op_brush }, { "d2read", op_read },
     { "d2info", op_info }, { "d2dpi", op_dpi }, { "d2tags", op_tags }, { "d2flush", op_flush },
     { "d2clip", op_clip }, { "d2unclip", op_clip }, { "d2layer", op_layer }, { "d2poplayer", op_layer },
-    { "d2state", op_state }, { "d2fillo", op_fillo }, { "d2grad", op_grad }, { "d2gradg", op_grad }, { "d2bmp", op_bmp }, { "d2bmpwic", op_bmp }, { "d2bmpinfo", op_bmpinfo }, { "d2compatible", op_compatible },
+    { "d2state", op_state }, { "d2fillo", op_fillo }, { "d2grad", op_grad }, { "d2gradg", op_grad }, { "d2bmp", op_bmp }, { "d2bmpwic", op_bmp }, { "d2bmpinfo", op_bmpinfo }, { "d2compatible", op_compatible }, { "d2compatbegin", op_compatible }, { "d2compatend", op_compatible_end },
     { "d2opacitymask", op_opacitymask }, { "d2bmpcopy", op_bmpcopy }, { "d2bmprt", op_bmpcopy }, { "d2bmpmem", op_bmpmem },
     { "d2drawbmp", op_drawbmp }, { "d2bbrush", op_bbrush }, { "d2line", op_draw }, { "d2drawrect", op_draw },
     { "d2drawg", op_draw }, { "d2drawgstyle", op_draw },
