@@ -7981,6 +7981,21 @@ d2area 0
 end");
         }
     }
+    for (name, contours) in [
+        ("level-peaks", "m 64 -64 59 -55 68 -55 z m 64 -64 60 -57 69 -55 z m 64 -64 59 -72 71 -71 z"),
+        ("higher-previous-peak", "m 64 -64 59 -55 68 -54 z m 64 -64 60 -57 69 -55 z m 64 -64 59 -72 71 -71 z"),
+        ("lower-previous-peak", "m 64 -64 59 -55 68 -56 z m 64 -64 60 -57 69 -55 z"),
+        ("two-contours", "m -92 39 -102 89 -66 104 z m -92 39 -104 104 -84 104 z"),
+        ("centered-reversed", "m 69 150994880 60 117440448 64 -64 z m 68 150994880 59 150994880 64 -64 z"),
+    ] {
+        for fill in ["wind", "alt"] {
+            writeln!(s, "case tess-shared-end-left-anchor-{name}-{fill}
+d2path 0 {fill} {contours}
+d2tess 0
+d2area 0
+end");
+        }
+    }
     writeln!(s, "case tess-recut-exchange-single-contour-shared-predecessor
 d2path 0 wind m 6 -22 15 -19 6 -6 12 -21 19 -9 21 -11 z
 d2tess 0

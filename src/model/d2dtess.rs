@@ -769,10 +769,14 @@ fn intersection_point(
             {
                 let left_point = pair_point(left_line, right_line, k < o);
                 // The previous cut can keep both coordinates on the left span
-                // when the two spans converge and that cut's edge from the
-                // left peak ends at or below the incoming right span's original end.
+                // when it comes from the left peak and ends low enough, or
+                // when it starts above or level with that peak, to its right,
+                // and rejoins the left span at the shared end.
                 if converging && partner_before_crossing(right).is_some_and(|prior| {
-                    prior.tag == left_line.tag && prior.s == left_line.s && prior.e.1 <= right_line.e.1
+                    let same_peak = prior.s == left_line.s && prior.e.1 <= right_line.e.1;
+                    let shared_end = prior.e == left_line.e
+                        && prior.s.0 > left_line.s.0 && prior.s.1 >= left_line.s.1;
+                    prior.tag == left_line.tag && (same_peak || shared_end)
                 }) {
                     return Ok(left_point);
                 }
