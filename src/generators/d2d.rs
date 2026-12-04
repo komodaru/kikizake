@@ -15845,6 +15845,11 @@ end");
         ("wrap-overflow-path", "d2target 63 6\nd2aa aliased\nd2path 0 alt m 0.3125 0 32 0 32 6 0.3125 6 z\nd2gradg 0 lin 22 wrap 10354688.3125 2 10354683.375 2 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245\nd2read"),
         ("wrap-overflow-quarter-turn", "d2target 63 6\nd2aa aliased\nd2xform 0 1 -1 0 63 0\nd2grad 0 19.875 6 44.6875 lin 22 wrap 1 7143443.875 1 7143450.6875 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245\nd2read"),
         ("mirror-overflow-clipped", "d2target 48 6\nd2aa aliased\nd2clip 0.3125 0 43.625 6 aliased\nd2grad 0 0 48 6 lin 22 mirror -8847305.6171875 2 -8847297.1796875 2 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245\nd2unclip\nd2read"),
+        ("per-aligned-rectangle", "d2target 48 6\nd2aa per\nd2grad 5 0 41 6 lin 22 mirror -3391483 2 -3391495.9375 2 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245\nd2read"),
+        ("per-aligned-clip", "d2target 63 6\nd2aa per\nd2clip 21 0 56 6 per\nd2grad 0 0 63 6 lin 22 mirror 159253 2 159233.5625 2 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245\nd2unclip\nd2read"),
+        ("per-aligned-quarter-turn", "d2target 19 6\nd2aa per\nd2xform 0 1 -1 0 19 0\nd2grad 0 6 6 12 lin 22 mirror 1 331782 1 331784.53125 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245\nd2read"),
+        ("per-aligned-dpi-path", "d2target 27 6\nd2aa per\nd2dpi 192 96\nd2path 0 alt m 4 0 16 0 16 6 4 6 z\nd2gradg 0 lin 10 mirror 8847376 2 8847384.4375 2 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245\nd2read"),
+        ("per-fractional-layer-control", "d2target 32 6\nd2aa per\nd2layer 5.625 0 18 6 1\nd2grad 0 0 32 6 lin 22 wrap -159226.375 2 -159206.9375 2 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245\nd2poplayer\nd2read"),
         ("wrap-fixed-boundary-control", "d2target 19 6\nd2aa aliased\nd2clip 5.3125 0 12 6 aliased\nd2grad 0 0 19 6 lin 22 wrap -34548.1318359375 2 -34556.5693359375 2 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245\nd2unclip\nd2read"),
     ] {
         writeln!(s, "case linear-rectangle-wide-{name}
