@@ -507,10 +507,17 @@ pub fn flatten_in<T: Flt>(b: [[T; 2]; 4], tol: T) -> Vec<[T; 2]> {
 /// flatten_in with each point's parameter on the curve (the sum of the steps taken to it) and
 /// the widener's tangent there, 6 E1 - E2 - 2 E3 of the differences (twice the derivative)
 pub fn flatten_t<T: Flt>(b: [[T; 2]; 4], tol: T) -> Vec<([T; 2], f64, [T; 2])> {
-    flatten_t_scaled(b, tol, [T::k(1.0), T::k(1.0)])
+    let mut points = Vec::new();
+    for_each_flattened_point(b, tol, [T::k(1.0), T::k(1.0)], |point, parameter, tangent, _| {
+        points.push((point, parameter, tangent));
+    });
+    points
 }
 
-pub(super) fn flatten_t_scaled<T: Flt>(b: [[T; 2]; 4], tol: T, scale: [T; 2]) -> Vec<([T; 2], f64, [T; 2])> {
+// The increment lets Tessellate accumulate the same steps from a second origin.
+pub(super) fn for_each_flattened_point<T: Flt>(
+    b: [[T; 2]; 4], tol: T, scale: [T; 2], mut emit: impl FnMut([T; 2], f64, [T; 2], [T; 2]),
+) {
     type V<T> = [T; 2];
     let sub = |a: V<T>, b: V<T>| [a[0] - b[0], a[1] - b[1]];
     let add = |a: V<T>, b: V<T>| [a[0] + b[0], a[1] + b[1]];
@@ -539,16 +546,16 @@ pub(super) fn flatten_t_scaled<T: Flt>(b: [[T; 2]; 4], tol: T, scale: [T; 2]) ->
     while (norm(e2) > tol || norm(e3) > tol) && size > MIN {
         halve(&mut e1, &mut e2, &mut e3, &mut steps, &mut size);
     }
-    let mut out = Vec::new();
     let mut t = 0f64;
     while steps > 1 {
-        e0 = add(e0, e1);
+        let increment = e1;
+        e0 = add(e0, increment);
         let pt = e2;
         e1 = add(e1, pt);
         e2 = sub(add(e2, pt), e3);
         e3 = pt;
         t += size;
-        out.push((e0, t, sub(sub(sc(e1, 6.0), e2), sc(e3, 2.0))));
+        emit(e0, t, sub(sub(sc(e1, 6.0), e2), sc(e3, 2.0)), increment);
         steps -= 1;
         if norm(e2) > tol && size > MIN {
             halve(&mut e1, &mut e2, &mut e3, &mut steps, &mut size);
@@ -566,7 +573,6 @@ pub(super) fn flatten_t_scaled<T: Flt>(b: [[T; 2]; 4], tol: T, scale: [T; 2]) ->
             }
         }
     }
-    out
 }
 
 /// the figures with every cubic flattened (Simplify's LINES option)
