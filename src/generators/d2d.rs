@@ -9512,6 +9512,7 @@ end");
     tess_centered_hollow_cubic_vertex_cases(&mut s);
     tess_joined_peak_return_cases(&mut s);
     tess_exact_band_split_cases(&mut s);
+    tess_tied_band_split_cases(&mut s);
     tess_outer_boundary_exchange_cases(&mut s);
     opacity_mask_finer_axis_cases(&mut s);
     opacity_mask_constant_axis_cases(&mut s);
@@ -13420,6 +13421,21 @@ fn tess_exact_band_split_cases(s: &mut String) {
     ] {
         writeln!(s, "case tess-exact-band-split-{name}
 {geometry}
+d2tess 0 .25
+end");
+    }
+}
+
+fn tess_tied_band_split_cases(s: &mut String) {
+    for (name, points) in [
+        ("fixed", "-360 -800 -232 128 -104 -800 -440 160 -24 160"),
+        ("reversed", "-24 160 -440 160 -104 -800 -232 128 -360 -800"),
+        ("lower-tip", "-360 -800 -232 124 -104 -800 -440 160 -24 160"),
+        ("centered", "3.4587645138205409e+18 0.0010986328125 8.0704505322479288e+18 -0.0013427734375 -3.7469948899722527e+18 0.001220703125 1.0664523917613335e+19 0.001220703125 -1.152921504606847e+18 -0.0013427734375"),
+        ("recut-control", "80 -35184372088832 32 -263882790666240 208 -193514046488576 -48 -140737488355328 128 -263882790666240 z m 128 -52776558133248 80 -334251534843904 256 -158329674399744 0 -158329674399744 176 -334251534843904"),
+    ] {
+        writeln!(s, "case tess-band-split-tied-height-{name}
+d2path 0 wind m {points} z
 d2tess 0 .25
 end");
     }
