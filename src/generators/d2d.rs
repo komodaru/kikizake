@@ -12837,7 +12837,7 @@ fn opacity_mask_stripes(w: i32, h: i32, axis: &str, parity: i32) -> String {
     for y in 0..h {
         for x in 0..w {
             let sample = if axis == "x" { x } else { y };
-            texels.push_str(if (sample + parity) % 2 == 0 { "00000000" } else { "000000ff" });
+            texels.push_str(if (sample & 1) == (parity & 1) { "00000000" } else { "000000ff" });
         }
     }
     texels
@@ -12864,14 +12864,15 @@ end");
 }
 
 fn opacity_mask_quarter_stripes(s: &mut String, shift: i32) {
-    let target = 6 + shift;
+    let target = shift.saturating_add(6);
+    let far_edge = shift.saturating_add(5);
     let suffix = if shift == 0 { "" } else { "-translated" };
     for (w, h) in [(2, 2), (2, 5), (3, 5)] {
         for (crop, width, right) in [("binary", 2, "1.75"), ("fractional", 3, "1.625")] {
             for (turn, matrix, tx, ty) in [
                 ("identity", "1 0 0 1", shift, shift),
-                ("clockwise", "0 1 -1 0", 5 + shift, shift),
-                ("counterclockwise", "0 -1 1 0", shift, 5 + shift),
+                ("clockwise", "0 1 -1 0", far_edge, shift),
+                ("counterclockwise", "0 -1 1 0", shift, far_edge),
                 ("swap", "0 1 1 0", shift, shift),
             ] {
                 for axis in ["x", "y"] {
@@ -12897,15 +12898,15 @@ fn aligned_opacity_mask_cases(s: &mut String) {
         let mut texels = String::new();
         for j in 0..h {
             for i in 0..w {
-                let alpha = if (i + j) % 2 == 0 { "00" } else { "ff" };
+                let alpha = if (i & 1) == (j & 1) { "00" } else { "ff" };
                 if !a8 { texels.push_str("000000"); }
                 texels.push_str(alpha);
             }
         }
         let format = if a8 { "a8 " } else { "" };
-        for shift in [3, 4, 6] {
+        for shift in [3i32, 4, 6] {
             let (x, y) = if a8 { (0, shift) } else { (shift, 0) };
-            let (r, b) = (x + w, y + h);
+            let (r, b) = (x.saturating_add(w), y.saturating_add(h));
             writeln!(s, "case opacity-mask-aligned-{name}-{shift}
 d2target 8 8
 d2aa aliased
