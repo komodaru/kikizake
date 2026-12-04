@@ -90,8 +90,15 @@ impl DashContour {
             Geom::Rect([l, t, r, b]) if l.is_finite() && t.is_finite() && l == r && t == b =>
                 Self::PointRectangle,
             Geom::Rect(_) => Self::Rectangle,
-            Geom::Xf(source, [a, b, c, d, _, _]) if *a > 0.0 && *d > 0.0 && *b == 0.0 && *c == 0.0 =>
-                Self::for_geometry(source, round),
+            Geom::Xf(source, [a, b, c, d, _, _]) => {
+                let source_contour = Self::for_geometry(source, false);
+                let diagonal = *b == 0.0 && *c == 0.0;
+                let positive_scale = diagonal && *a > 0.0 && *d > 0.0;
+                let preserves_point = source_contour == Self::PointRectangle
+                    && [a, b, c, d].into_iter().all(|v| v.is_finite())
+                    && (diagonal || *a == 0.0 && *d == 0.0);
+                if positive_scale || preserves_point { source_contour } else { Self::Path }
+            }
             _ => Self::Path,
         }
     }
@@ -470,8 +477,10 @@ fn tangents(p0: V, c1: V, c2: V, c3: V, tol: f64) -> (V, V) {
     (pick([sub(c1, p0), sub(c2, p0), sub(c3, p0)], fuzz), pick([sub(c3, c2), sub(c3, c1), sub(c3, p0)], fuzz / 8.0))
 }
 
+const MIN_FLATTENING_TOLERANCE: f32 = f32::from_bits(0x358637bd);
+
 fn flattening_tolerance(tol: f32) -> f64 {
-    f64::from(if tol > 0.0 { tol.max(f32::from_bits(0x358637bd)) } else { 0.25 })
+    f64::from(if tol > 0.0 { tol.max(MIN_FLATTENING_TOLERANCE) } else { 0.25 })
 }
 
 fn line_transform(m: &M, (x, y): P) -> V {
@@ -1256,6 +1265,12 @@ fn dash_polygon(pen: &Pen, edges: &[DashEdge], span: DashSpan, join: Join, caps:
 }
 
 pub(super) fn widen_dashed(figs: &[Fig], contour: DashContour, m: &M, w: f32, tol: f32, stroke: Stroke, dash: DashPattern<'_>) -> Res<Vec<Fig>> {
+    // The point's corner walk uses the minimum tolerance for NaN.
+    let tol = if contour == DashContour::PointRectangle && tol.is_nan() {
+        MIN_FLATTENING_TOLERANCE
+    } else {
+        tol
+    };
     let tol = flattening_tolerance(tol);
     let Some(pen) = make_pen(m, w, tol)? else { return Ok(Vec::new()); };
     let join = if contour == DashContour::Round { Join::Round } else { stroke.join };
