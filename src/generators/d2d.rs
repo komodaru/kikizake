@@ -15780,6 +15780,25 @@ end");
 {commands}
 end");
     }
+    // Compare corresponding interior pixels after moving the fill and brush together.
+    for (motion, transform, endpoints) in [
+        ("translated", "1 0 0 1 2 -1", "0.25 1.5 12.25 -7.5"),
+        ("quarter-turn", "0 1 -1 0 12 0", "4.375 1.875 7.375 -1.125"),
+        ("half-turn", "-1 0 0 -1 13 12", "4.125 0.375 19.125 9.375"),
+        ("reflected", "-1 0 0 1 12 0", "3.5 3.125 9.125 6.5"),
+    ] {
+        for (placement, matrix) in [("identity", "1 0 0 1 0 0"), ("transformed", transform)] {
+            writeln!(s, "case linear-geometry-sampling-device-{motion}-{placement}
+d2target 16 16
+d2clear 0 0 0 0
+d2path 0 alt m -4 -3 12 -2 13 12 -4 11 z
+d2aa aliased
+d2xform {matrix}
+d2gradg 0 lin 22 clamp {endpoints} 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245
+d2read
+end");
+        }
+    }
     linear_brush_properties(&mut s);
     for (name, commands) in [
         ("vertical-polygon", "d2target 12 12\nd2clear 0 0 0 0\nd2path 0 alt m -3 -3 13 -3 16 14 -3 16 z\nd2xform 1 0 0 1 0 0\nd2aa aliased\nd2gradg 0 lin 22 clamp 3.625 3.5078125 3.625 3.6171875 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245\nd2read"),
