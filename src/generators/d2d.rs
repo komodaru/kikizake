@@ -8937,6 +8937,18 @@ end");
     }
     // Short cubics are tested against the previous accepted device point.
     for (name, geometry, widen) in [
+        ("dash-station-leading",
+         "d2path 0 alt m 0 0 c .0003 0 .0007 0 .001 0 3 0 o",
+         "d2widenstyle 0 1 .25 0 0 0 0 4 5 0 1 0 0 1 0 0 dashes .5 .5"),
+        ("dash-station-leading-turned",
+         "d2path 0 alt m 0 0 c .0003 0 .0007 0 .001 0 3 0 o",
+         "d2widenstyle 0 1 .25 0 0 0 0 4 5 0 0 1 -1 0 3 4 dashes .5 .5"),
+        ("dash-station-between",
+         "d2path 0 alt m 0 0 1.5 0 c 1.5003 0 1.5007 0 1.501 0 3 0 o",
+         "d2widenstyle 0 1 .25 0 0 0 0 4 5 0 1 0 0 1 0 0 dashes .5 .5"),
+        ("dash-station-between-scaled",
+         "d2path 0 alt m 0 0 1.5 0 c 1.5003 0 1.5007 0 1.501 0 3 0 o",
+         "d2widenstyle 0 1 .25 0 0 0 0 4 5 0 2 0 0 .5 1 -.5 dashes .5 .5"),
         ("below-threshold",
          "d2path 0 alt m 0 0 c 0.00249 0 0.00249 0 0.00249 0 o",
          "d2widenstyle 0 1 0.25 1 3 1 0 10 0 0"),

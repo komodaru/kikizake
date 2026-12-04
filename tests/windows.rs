@@ -728,7 +728,7 @@ fn models_match_windows() {
                 assert_eq!(expected.cases.iter().filter(|(name, _)| name.starts_with("draw-wide-stroke-overflow-")).count(),
                     24, "{s}-{arch}: wide stroke overflow and contracted transform recordings");
                 assert_eq!(expected.cases.iter().filter(|(name, _)| name.starts_with("widen-short-cubic-")).count(),
-                    17, "{s}-{arch}: short cubic sink recordings");
+                    21, "{s}-{arch}: short cubic sink recordings");
                 assert_eq!(expected.cases.iter().filter(|(name, _)| name.starts_with("draw-short-cubic-")).count(),
                     10, "{s}-{arch}: short cubic stroke recordings");
                 let pixels = |name: &str| {

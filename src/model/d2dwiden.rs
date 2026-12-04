@@ -800,7 +800,6 @@ fn dash_chords(fig: &Fig, round: bool, m: &M, tol: f64) -> Vec<DashChord> {
                 let [a, b, finish] = [a, b, c].map(|p| curve_transform(m, p));
                 if short_cubic(start, [a, b, finish], tol) {
                     skipped |= !round;
-                    source = c;
                     continue;
                 }
                 let (mut entry, end) = tangents(start, a, b, finish, tol);
