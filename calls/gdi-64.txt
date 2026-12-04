@@ -1,4 +1,4 @@
-kikizake calls gdi-64 cases 31090005528c81f0 src 9551c92c48329d58b731cd0cc8fd225de7b4884596f8142db9177542bdf539f9 shirusu ee0452b4e404443ad956f9cafd9f4f5be1912b2b stdout repeated events 55402 other 0
+kikizake calls gdi-64 cases 31090005528c81f0 src 64a2f519d9f79567d2fae4b99d0975e3e540c45c8b73f8252ad8e968b39d38fe shirusu ee0452b4e404443ad956f9cafd9f4f5be1912b2b stdout repeated events 55402 other 0
 case draw-then-poke
 CreateCompatibleDC(h0) = h1
 CreateDIBSection(h1,p,0,p,h0,0) = h2

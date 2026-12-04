@@ -1,4 +1,4 @@
-kikizake calls text-32 cases 862691160b29a2e8 src 89b8240f13667aef3851d4b80debd1f860124b9f2ca2139e19cf5b2245122652 shirusu ee0452b4e404443ad956f9cafd9f4f5be1912b2b stdout truncated events 1749700 other 0
+kikizake calls text-32 cases 862691160b29a2e8 src 4f1a4daf7ec1d3da0a8fc36180ae681ccf56798e704955a123036745d214d25d shirusu ee0452b4e404443ad956f9cafd9f4f5be1912b2b stdout truncated events 1749700 other 0
 case state
 CreateCompatibleDC(h0) = h1
 CreateDIBSection(h1,p,0,p,h0,0) = h2
