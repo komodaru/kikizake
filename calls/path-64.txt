@@ -1,4 +1,4 @@
-kikizake calls path-64 cases f976ad774f113035 src 35bc828741cfd394759b4ec0a2019a5d8745594a243b42b45a9b273ae2e10612 shirusu ee0452b4e404443ad956f9cafd9f4f5be1912b2b stdout same events 54268 other 0
+kikizake calls path-64 cases f976ad774f113035 src 9f0bb66ce76fb9c1815c027fe30ba78d48dad87a79daf8d69dd3ee8c51ed3b06 shirusu ee0452b4e404443ad956f9cafd9f4f5be1912b2b stdout same events 54268 other 0
 case shape-0-2
 CreateCompatibleDC(h0) = h1
 CreateDIBSection(h1,p,0,p,h0,0) = h2

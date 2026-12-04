@@ -410,10 +410,23 @@ static void op_d3dlock(void) {
     if (!fill) oflush();
 }
 
+/* d3dviewport <x> <y> <w> <h>: a Direct3D 7 viewport wholly inside the target, with depth 0..1. */
+static void op_d3dviewport(void) {
+    long x = num(1), y = num(2), w = num(3), h = num(4);
+    if (bad || ntok != 5 || x < 0 || y < 0 || w < 1 || h < 1) { bad = 1; return; }
+    if (!dev7) { out("nodev\n"); return; }
+    if (x > devw || y > devh || w > devw - x || h > devh - y) { bad = 1; return; }
+    D3DVIEWPORT7 viewport = { x, y, w, h, 0.0f, 1.0f };
+    HRESULT hr = IDirect3DDevice7_SetViewport(dev7, &viewport);
+    if (hr) out("d3dviewport hr %08lx\n", hr);
+    else out("d3dviewport ok\n");
+}
+
 static const struct kz_op d3d7_ops[] = {
     { "d3d", op_d3d },
     { "d3denum", op_d3denum },
     { "d3ddev", op_d3ddev },
+    { "d3dviewport", op_d3dviewport },
     { "d3drs", op_d3drs },
     { "d3dclear", op_d3dclear },
     { "d3dtri", op_d3dtri },
