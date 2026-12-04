@@ -1565,5 +1565,30 @@ d3dtri 0xffffffff {coords}
 d3ddump
 end");
     }
+    // These inputs produce a clipped Y of 2^-24 on a one-row target.
+    // Each triangle draws inside the viewport, across all four color formats.
+    for (w, coords) in [
+        (1, "-1 0 16777216 1 0 15"),
+        (2, "-17 0 33554432 1 0 15"),
+        (3, "1 0 -33554432 17 0 15"),
+    ] {
+        for fmt in ["565", "555", "24", "32"] {
+            for (mode, (depth, colors)) in [
+                (1, "0xffffffff"),
+                (0, "0xffffffff"),
+                (0, "0x10ff0022/0x90aabbcc/0xff001122"),
+            ].into_iter().enumerate() {
+                writeln!(s, "case ramp-projected-row-{w}-{fmt}-{mode}
+d3d 2
+d3ddev ramp {fmt} {w} 1
+d3drs set 22 1
+d3drs set 14 {depth}
+d3dclear 0
+d3dtri {colors} {coords}
+d3ddump
+end");
+            }
+        }
+    }
     s
 }
