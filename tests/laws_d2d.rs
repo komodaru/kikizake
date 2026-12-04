@@ -17,6 +17,37 @@ fn run(text: &str) -> Vec<String> {
     run_case(&parse_cases(&format!("case p\n{text}end\n"))[0]).unwrap()
 }
 
+/// Each primitive fill entry point has the geometry fill's output and session state in both AA modes.
+#[test]
+fn primitive_fill_entry_points_agree() {
+    let primitives = [
+        ("d2fillell", "d2ell", "4.25 3.75 3.25 2.5"),
+        ("d2fillell", "d2ell", "4.25 3.75 0 2.5"),
+        ("d2fillell", "d2ell", "4.25 3.75 -3.25 2.5"),
+        ("d2fillrrect", "d2rrect", ".75 1.25 8 6.5 2.5 1.25"),
+        ("d2fillrrect", "d2rrect", "8 6.5 .75 1.25 0 1.25"),
+        ("d2fillrrect", "d2rrect", ".75 1.25 8 6.5 9 -7"),
+    ];
+    let contexts = [
+        "d2dpi 96 96\nd2xform 1 0 0 1 0 0\n",
+        "d2dpi 72 144\nd2xform -1 0 0 1 9 0\n",
+        "d2dpi 120 96\nd2xform .75 .25 -.125 1 1 0\nd2clip 1 1 8 6 aliased\n",
+    ];
+    for aa in ["aliased", "per"] {
+        for (primitive, geometry, args) in primitives {
+            for context in contexts {
+                let target = format!("d2target 11 8\nd2aa {aa}\nd2clear 32 41 77 151\n{context}");
+                let suffix = "d2flush\nd2read\n";
+                let direct = run(&format!("{target}{primitive} {args} 51 26 113 192\n{suffix}"));
+                // Geometry creation reports an extra line before the target and drawing output.
+                let via_geometry = run(&format!("{geometry} 0 {args}\n{target}d2fillg 0 51 26 113 192\n{suffix}"));
+                let (_, drawing) = via_geometry.split_first().expect("geometry creation result");
+                assert_eq!(direct.as_slice(), drawing, "{primitive} {args} {aa} {context}");
+            }
+        }
+    }
+}
+
 #[test]
 fn oversized_curve_overflow_preserves_the_draw_session() {
     for aa in ["aliased", "per"] {
