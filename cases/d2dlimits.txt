@@ -45950,6 +45950,56 @@ d2path 0 alt m 201326537 218103662 -134217783 150994798 -55 -146 z m -134217783 
 d2tess 0
 d2area 0
 end
+case tess-shared-end-left-anchor-level-peaks-wind
+d2path 0 wind m 64 -64 59 -55 68 -55 z m 64 -64 60 -57 69 -55 z m 64 -64 59 -72 71 -71 z
+d2tess 0
+d2area 0
+end
+case tess-shared-end-left-anchor-level-peaks-alt
+d2path 0 alt m 64 -64 59 -55 68 -55 z m 64 -64 60 -57 69 -55 z m 64 -64 59 -72 71 -71 z
+d2tess 0
+d2area 0
+end
+case tess-shared-end-left-anchor-higher-previous-peak-wind
+d2path 0 wind m 64 -64 59 -55 68 -54 z m 64 -64 60 -57 69 -55 z m 64 -64 59 -72 71 -71 z
+d2tess 0
+d2area 0
+end
+case tess-shared-end-left-anchor-higher-previous-peak-alt
+d2path 0 alt m 64 -64 59 -55 68 -54 z m 64 -64 60 -57 69 -55 z m 64 -64 59 -72 71 -71 z
+d2tess 0
+d2area 0
+end
+case tess-shared-end-left-anchor-lower-previous-peak-wind
+d2path 0 wind m 64 -64 59 -55 68 -56 z m 64 -64 60 -57 69 -55 z
+d2tess 0
+d2area 0
+end
+case tess-shared-end-left-anchor-lower-previous-peak-alt
+d2path 0 alt m 64 -64 59 -55 68 -56 z m 64 -64 60 -57 69 -55 z
+d2tess 0
+d2area 0
+end
+case tess-shared-end-left-anchor-two-contours-wind
+d2path 0 wind m -92 39 -102 89 -66 104 z m -92 39 -104 104 -84 104 z
+d2tess 0
+d2area 0
+end
+case tess-shared-end-left-anchor-two-contours-alt
+d2path 0 alt m -92 39 -102 89 -66 104 z m -92 39 -104 104 -84 104 z
+d2tess 0
+d2area 0
+end
+case tess-shared-end-left-anchor-centered-reversed-wind
+d2path 0 wind m 69 150994880 60 117440448 64 -64 z m 68 150994880 59 150994880 64 -64 z
+d2tess 0
+d2area 0
+end
+case tess-shared-end-left-anchor-centered-reversed-alt
+d2path 0 alt m 69 150994880 60 117440448 64 -64 z m 68 150994880 59 150994880 64 -64 z
+d2tess 0
+d2area 0
+end
 case tess-recut-exchange-single-contour-shared-predecessor
 d2path 0 wind m 6 -22 15 -19 6 -6 12 -21 19 -9 21 -11 z
 d2tess 0
