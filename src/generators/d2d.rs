@@ -9500,6 +9500,7 @@ end");
     opacity_mask_affine_dyadic_cases(&mut s);
     opacity_mask_affine_phase_cases(&mut s);
     opacity_mask_axis_weight_phase_cases(&mut s);
+    opacity_mask_affine_weight_phase_cases(&mut s);
     s
 }
 
@@ -13250,6 +13251,29 @@ fn opacity_mask_axis_weight_phase_cases(s: &mut String) {
         ("opacity-mask-axis-weight-phase-bgra-floor-numerator-lattice", "8 8", "96 96", "22 111 73 126", "2 2 00000022000000b300000077000000ec", "1 0 0 1 .25 .125", "graphics 147 59 206 197 0.00390625 0.00048828125 12.00390625 6.50048828125 null"),
         ("opacity-mask-axis-weight-phase-a8-cancelled-origins", "8 8", "96 96", "22 111 73 126", "13 2 a8 10223446586a7c8e90a2b4c6d8f4e2d0beac9a88766452402e1c", "2 0 0 .5 -444 413", "natural 147 59 206 197 222.0 -825.99951171875 231.75 -820.99951171875 null"),
         ("opacity-mask-filtered-axis-nearest-boundary-control", "10 10", "192 96", "207 159 237 46", "3 4 a8 dpi 48 48 3a5d6951ad875f31583a1f51", "-1 0 0 0.25 3.71875 1.3125", "natural 70 126 40 181 -2.656005859375 10.0009765625 0.609619140625 42.3759765625 0.5 1.25 5.25 5.875"),
+    ] {
+        writeln!(s, "case {name}
+d2target {size}
+d2aa aliased
+d2dpi {dpi}
+d2clear {clear}
+d2bmp 0 {bitmap}
+d2xform {matrix}
+d2opacitymask 0 {brush_rect}
+d2read
+end");
+    }
+}
+
+fn opacity_mask_affine_weight_phase_cases(s: &mut String) {
+    for (name, size, dpi, clear, bitmap, matrix, brush_rect) in [
+        ("opacity-mask-affine-weight-phase-bgra-diagonal-nearest", "8 8", "96 96", "22 111 73 126", "3 3 0000004f00000050000000b30000008100000025000000fc00000007000000fc00000036", ".5 .5 -.5 .5 4 .25", "graphics 147 59 206 197 0.0 0.0 6.0 6.0 null"),
+        ("opacity-mask-affine-weight-phase-a8-diagonal-mixed-rounding", "8 8", "96 96", "22 111 73 126", "7 2 a8 10223446586a7cf4e2d0beac9a88", ".5 .5 -.5 .5 3 .25", "gdi 147 59 206 197 0.0 0.000244140625 14.0 4.000244140625 null"),
+        ("opacity-mask-affine-weight-phase-a8-reflected-row-words", "8 8", "96 96", "22 111 73 126", "12 2 a8 10223446586a7c8e90a2b4c6f4e2d0beac9a88766452402e", ".5 .5 .5 -.5 0 4", "natural 147 59 206 197 0.0 0.0 24.0 4.0 null"),
+        ("opacity-mask-affine-weight-phase-bgra-clipped-dpi", "8 8", "48 192", "22 111 73 126", "3 2 dpi 192 48 0000004f00000050000000b30000008100000025000000fc", "1 .25 -1 .25 7 .125", "gdi 147 59 206 197 0.0 0.0 6.0 4.0 -.25 -.125 1.5 inf"),
+        ("opacity-mask-affine-weight-phase-bgra-nondyadic-inverse", "8 8", "96 96", "22 111 73 126", "3 3 0000004f00000050000000b30000008100000025000000fc00000007000000fc00000036", ".75 .5 -.5 .75 4 .25", "graphics 147 59 206 197 0.0 0.0 6.0 6.0 null"),
+        ("opacity-mask-affine-weight-phase-a8-cancelled-origins", "8 8", "96 96", "22 111 73 126", "6 2 a8 1022344658f435b4c60d94d4", ".5 .5 -.5 .5 -6.25 -2", "natural 147 59 206 197 12.0 -7.999755859375 24.0 -3.999755859375 null"),
+        ("opacity-mask-filtered-affine-nearest-boundary-control", "10 10", "48 192", "203 108 248 173", "3 2 dpi 384 96 000000480000008c000000cc0000002f00000080000000af", "16 4 -16 4 14.75 0.59375", "natural 189 123 124 94 0.40625 0.03125 4.53125 0.5 0.21875 0.3125 0.734375 1.25"),
     ] {
         writeln!(s, "case {name}
 d2target {size}
