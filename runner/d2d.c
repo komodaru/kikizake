@@ -1208,38 +1208,43 @@ static void op_bbrush(void) {
 }
 /* d2line x0 y0 x1 y1 <width> <color>: DrawLine; d2drawrect l t r b <width> <color>:
  * DrawRectangle; d2drawg <g> <width> <color>: DrawGeometry.
- * d2drawgstyle adds d2stroke's seven properties and optional dashes <length>... */
+ * d2drawgstyle adds d2stroke's seven properties and optional dashes <length>...
+ * d2drawell and d2drawrrect accept the same properties after a style marker. */
 static void op_draw(void) {
-    int styled = is(0, "d2drawgstyle");
-    int line = is(0, "d2line"), g = styled || is(0, "d2drawg");
+    int style_at = is(0, "d2drawgstyle") ? 7 : 0;
+    int line = is(0, "d2line"), g = style_at || is(0, "d2drawg");
     int ellipse = is(0, "d2drawell"), rounded = is(0, "d2drawrrect");
-    int dash_at = 14;
     ID2D1StrokeStyle *style = NULL;
     ID2D1Geometry *ge = NULL;
     D2D1_COLOR_F c;
     float v[6], width;
     if (g) {
         ge = get(1); width = fl(2); c = color4(3);
-        if (styled) {
-            if (ntok < dash_at) bad = 1;
-            if (ntok > dash_at) {
-                if (!is(dash_at, "dashes") || ntok == dash_at + 1) bad = 1;
-                dash_at++;
-            }
-        } else if (ntok != 7) bad = 1;
+        if (!style_at && ntok != 7) bad = 1;
     }
     else {
         int count = rounded ? 6 : 4;
         for (int k = 0; k < count; k++) v[k] = fl(1 + k);
         width = fl(1 + count);
         c = color4(2 + count);
-        if (ntok != 6 + count) bad = 1;
+        if (ntok != 6 + count) {
+            if ((ellipse || rounded) && is(6 + count, "style")) style_at = 7 + count;
+            else bad = 1;
+        }
+    }
+    int dash_at = style_at + 7;
+    if (style_at) {
+        if (ntok < dash_at) bad = 1;
+        if (ntok > dash_at) {
+            if (!is(dash_at, "dashes") || ntok == dash_at + 1) bad = 1;
+            dash_at++;
+        }
     }
     if (bad || !have_rt() || (g && !ge)) return;
-    if (styled) {
-        HRESULT hr = create_stroke_style(7, dash_at, &style);
+    if (style_at) {
+        HRESULT hr = create_stroke_style(style_at, dash_at, &style);
         if (bad) return;
-        if (FAILED(hr) || !style) { out("drawgstyle stroke hr %08lx\n", hr); return; }
+        if (FAILED(hr) || !style) { out("%s stroke hr %08lx\n", tok[0] + 2, hr); return; }
     }
     ID2D1SolidColorBrush *b = solid(c, 1);
     if (!b) {
@@ -1250,10 +1255,10 @@ static void op_draw(void) {
     else if (g) ID2D1RenderTarget_DrawGeometry(rt, ge, (ID2D1Brush *)b, width, style);
     else if (ellipse) {
         D2D1_ELLIPSE e = { { v[0], v[1] }, v[2], v[3] };
-        ID2D1RenderTarget_DrawEllipse(rt, &e, (ID2D1Brush *)b, width, NULL);
+        ID2D1RenderTarget_DrawEllipse(rt, &e, (ID2D1Brush *)b, width, style);
     } else if (rounded) {
         D2D1_ROUNDED_RECT r = { { v[0], v[1], v[2], v[3] }, v[4], v[5] };
-        ID2D1RenderTarget_DrawRoundedRectangle(rt, &r, (ID2D1Brush *)b, width, NULL);
+        ID2D1RenderTarget_DrawRoundedRectangle(rt, &r, (ID2D1Brush *)b, width, style);
     }
     else { D2D1_RECT_F r = { v[0], v[1], v[2], v[3] }; ID2D1RenderTarget_DrawRectangle(rt, &r, (ID2D1Brush *)b, width, NULL); }
     ID2D1SolidColorBrush_Release(b);

@@ -4247,17 +4247,24 @@ impl D2d {
                 };
                 let w = f(op, width_at)?;
                 let c = color(width_at + 1)?;
-                let input = if t[0] == "d2drawgstyle" {
-                    let dash_at = match t.get(14).map(String::as_str) {
-                        None => 14,
-                        Some("dashes") if len > 15 => 15,
+                let color_end = width_at + 5;
+                let style_at = match t[0].as_str() {
+                    "d2drawgstyle" => Some(color_end),
+                    "d2drawell" | "d2drawrrect" if t.get(color_end).is_some_and(|word| word == "style") => {
+                        Some(color_end + 1)
+                    }
+                    _ if len == color_end => None,
+                    _ => return Err(Fail::Bad),
+                };
+                let input = if let Some(at) = style_at {
+                    let dash_at = at + 7;
+                    let dash_at = match t.get(dash_at).map(String::as_str) {
+                        None => dash_at,
+                        Some("dashes") if len > dash_at + 1 => dash_at + 1,
                         _ => return Err(Fail::Bad),
                     };
-                    Some(StrokeInput::parse(op, 7, dash_at)?)
+                    Some(StrokeInput::parse(op, at, dash_at)?)
                 } else {
-                    if len != width_at + 5 {
-                        return Err(Fail::Bad);
-                    }
                     None
                 };
                 let Some(tg) = &mut self.t else {
@@ -4272,7 +4279,7 @@ impl D2d {
                     return Ok(());
                 };
                 if input.as_ref().is_some_and(|s| !s.valid_enums() || !s.valid_pattern()) {
-                    out.push(format!("drawgstyle stroke hr {E_INVALIDARG:08x}"));
+                    out.push(format!("{} stroke hr {E_INVALIDARG:08x}", &t[0][2..]));
                     return Ok(());
                 }
                 if tg.fault.is_some() {
