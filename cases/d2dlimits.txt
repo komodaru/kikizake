@@ -45902,6 +45902,36 @@ case tess-recut-exchange-single-contour-split-band-recut-heads-multiple-figures
 d2path 0 wind m -66 -64 -72 44 6 -2 38 30 -94 -50 -102 26 10 6 -56 -54 74 96 68 100 z m 48 -114 108 60 62 76 -46 38 88 84 -20 48 108 0 126 -48 -52 74 z
 d2tess 0
 end
+case tess-recut-exchange-left-peak-origin-rotated
+d2path 0 wind m -53 53 17 47 -28 -11 6 61 34 30 z
+d2tess 0
+d2area 0 0.5
+end
+case tess-recut-exchange-left-peak-origin-alternate
+d2path 0 alt m -53 53 17 47 -28 -11 6 61 34 30 z
+d2tess 0
+d2area 0 0.5
+end
+case tess-recut-exchange-left-peak-origin-vertical-return
+d2path 0 wind m 34 12 -9 51 26 21 26 3 24 44 z
+d2tess 0
+d2area 0 0.5
+end
+case tess-recut-exchange-left-peak-origin-short-right-span
+d2path 0 wind m -54 -52 22 -43 -28 10 11 -61 38 -38 z
+d2tess 0
+d2area 0 0.5
+end
+case tess-recut-exchange-left-peak-origin-active-predecessor
+d2path 0 wind m 49 -57 -25 -39 22 12 -8 -65 -30 -28 z
+d2tess 0
+d2area 0 0.5
+end
+case tess-recut-exchange-left-peak-origin-longer-contour
+d2path 0 wind m 8 -46 58 -44 -46 154 40 58 -88 -72 118 146 z
+d2tess 0
+d2area 0 0.5
+end
 case tess-peak-merge-shared-return
 d2path 0 wind m 53 -53 -17 -47 28 11 -6 -61 -34 -30 z
 d2tess 0
