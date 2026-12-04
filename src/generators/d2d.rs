@@ -8850,6 +8850,58 @@ d2fill 0 0 1 1 197 31 173 255");
         }
         writeln!(s, "d2read\nend");
     }
+    // A cancelled stroke leaves later draws on its target visible.
+    for (name, size, aa, clear, dpi, transform, geometry, draw, follow) in [
+        ("circle-aliased", "4 17", "aliased", "19 43 97 167", "96 96", "2 0 0 2 0 0",
+         "", "d2drawell 3.5 4.25 3.125 3.125 0x78e02fef 215 67 121 231", false),
+        ("rounded-per", "4 17", "per", "19 43 97 167", "120 144", "2 0 0 2 0 0",
+         "", "d2drawrrect -2.5 2.125 14.75 8.25 3 3 0x78e22c73 215 67 121 231", false),
+        ("circle-per", "10 9", "per", "19 43 97 167", "96 96", "-1 0 0 -1 8 9",
+         "", "d2drawell 3.5 4.25 3.125 3.125 0x6483d66c 215 67 121 231", false),
+        ("closed-path-aliased", "4 17", "aliased", "19 43 97 167", "144 96", "16 0 0 0.001953125 4 3",
+         "d2path 0 wind m 8.25 9.5 4.5 4.5 -1 3.25 8.25 9.5 z", "d2drawg 0 0x6ca50157 215 67 121 231", false),
+        ("styled-ellipse-per", "7 7", "per", "43 97 19 173", "96 96", "2.0 0.75 0.0 2.0 1.875 5.375",
+         "d2ell 0 4.75 1.5 1.625 1.625", "d2drawgstyle 0 0x624b3d92 211 67 133 191 1 2 0 2 4 0 0", true),
+        ("styled-ellipse-aliased", "4 7", "aliased", "43 97 19 173", "120 120", "-2.9103830456733704e-11 0.125 -0.125 -2.9103830456733704e-11 2.125 5.75",
+         "d2ell 0 2.5 4.75 1.875 1.875", "d2drawgstyle 0 0x64ae3bba 211 67 133 191 1 2 0 2 4 0 0", true),
+        ("styled-rounded-per", "7 7", "per", "43 97 19 173", "72 144", "2.0 0.75 0.03125 -2.0 2.625 1.75",
+         "d2rrect 0 -2 -1 3.25 5.625 2.0 2.0", "d2drawgstyle 0 0x644f40de 211 67 133 191 3 1 0 3 4 0 0", true),
+        ("styled-rounded-aliased", "7 7", "aliased", "43 97 19 173", "120 120", "-0.25 -0.25 -0.125 1.4210854715202004e-14 0.125 5.125",
+         "d2rrect 0 -2 -1 3.5 3.375 2.125 2.125", "d2drawgstyle 0 0xf7b9eec8 211 67 133 191 1 2 0 2 4 0 0", true),
+        ("control-compound", "4 7", "per", "43 97 19 173", "144 96", "-16.0 0.75 0.0 -8.881784197001252e-16 3.875 2.25",
+         "d2path 0 wind m 4.125 0.125 2.625 0.375 3.875 2.75 z m 2.625 3.75 5.875 5.875 o", "d2drawg 0 0x639e0550 211 67 133 191", true),
+        ("open-path", "16 7", "per", "27 53 113 184", "96 96", "0.0 1.4551915228366852e-11 -0.75 0.0 2.5 1.875",
+         "d2path 0 alt m 0.75 2.75 2.125 3.375 5.5 1.5 3.25 6.125 o", "d2drawg 0 0x69829119 153 217 173 203", true),
+        ("rounded-geometry-per", "16 7", "per", "27 53 113 184", "96 96", "0.5 7.275957614183426e-12 -0.5 -1.8189894035458565e-12 1.5 -1.25",
+         "d2rrect 0 -2.125 -1.5 6.125 2.75 0.875 0.875", "d2drawg 0 0x6c5d8035 153 217 173 203", true),
+        ("closed-path-later-draw", "3 2", "aliased", "27 53 113 184", "192 96", "1.4551915228366852e-11 0.125 4.547473508864641e-13 2 3.0 -0.75",
+         "d2path 0 wind m -2.125 -0.875 4.625 5.75 3.125 3.125 4.75 3.375 z", "d2drawg 0 0x7685ea38 153 217 173 203", true),
+        ("cubic", "16 7", "aliased", "27 53 113 184", "192 96", "0.0 -8 -2 0.0 0.625 1.25",
+         "d2path 0 alt m -2.0 4.125 c 5.375 6.25 3.625 2.5 2.5 1.25 c -2.0 2.0 3.875 2.0 3.0 3.5 o", "d2drawg 0 0x7ddab101 153 217 173 203", true),
+        ("control-finite-intercepts", "5 15", "per", "27 53 113 184", "120 144", "2 0 3.0 -7.152557373046875e-07 2.625 -2.25",
+         "d2rrect 0 -2.625 -3.375 4.0 -0.125 0.375 1.75", "d2drawg 0 0x69df627f 153 217 173 203", true),
+        ("control-finite-styled", "3 2", "aliased", "27 53 113 184", "72 120", "2 7.275957614183426e-12 3.0 -7.152448233682662e-07 4.75 1.5",
+         "d2rrect 0 -2.5 -1.75 4.125 0.625 2.25 0.75", "d2drawgstyle 0 0x67cc6048 153 217 173 203 2 2 0 3 7 0 0", true),
+        ("control-finite-path", "5 15", "per", "27 53 113 184", "144 88", "-2 0.125 0.25 0.25 2.25 -1.75",
+         "d2path 0 wind m 5.875 2.75 2.5 5.625 6.0 5.0 2.5 1.375 z", "d2drawg 0 0x5f296fea 153 217 173 203", true),
+    ] {
+        writeln!(s, "case draw-wide-stroke-overflow-{name}
+d2target {size}
+d2aa {aa}
+d2clear {clear}
+d2dpi {dpi}
+d2xform {transform}");
+        if !geometry.is_empty() {
+            writeln!(s, "{geometry}");
+        }
+        writeln!(s, "{draw}");
+        if follow {
+            writeln!(s, "d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 197 31 173 255");
+        }
+        writeln!(s, "d2read\nend");
+    }
     s
 }
 

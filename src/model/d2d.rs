@@ -6015,7 +6015,7 @@ fn fill_figs(tg: &mut Target, wind: bool, figs: &[Fig], paint: &Paint, blend: Bl
         Antialias::Aliased => Frame::Aliased,
         Antialias::PerPrimitive => Frame::Antialiased,
     };
-    let ps = match clip_wide_stroke_outline(figs, frame) {
+    let ps = match clip_wide_stroke_outline(figs, frame, tg.h as f32) {
         Some(clipped) => clipped,
         None => fixed_curves(tg, figs, frame, CurveClip::StrokeOrLayer)?,
     };
@@ -6814,24 +6814,27 @@ fn has_wide_diagonal(figs: &[Fig]) -> bool {
 
 /// Flatten in device space, then clip to the guard along Y before X.
 fn clip_flattened_figures_to_guard(figs: &[Fig], frame: Frame, x_axis: GuardAxis) -> Option<Vec<Vec<(i64, i64)>>> {
-    guard_flattened_figures(figs, frame, x_axis, matches!(x_axis, GuardAxis::XWideLayer))
+    guard_flattened_figures(figs, matches!(x_axis, GuardAxis::XWideLayer), |points| {
+        guard_polygon(points, frame, x_axis)
+    })
 }
 
 fn guard_flattened_figures(
-    figs: &[Fig], frame: Frame, x_axis: GuardAxis, require_finite: bool,
+    figs: &[Fig], require_finite: bool,
+    clip: impl Fn(&[P]) -> Option<Vec<(i64, i64)>>,
 ) -> Option<Vec<Vec<(i64, i64)>>> {
     flat_figs(figs, 0.25).iter().map(|f| {
         let points: Vec<_> = fig_points(f).collect();
         if require_finite && points.iter().any(|(x, y)| !x.is_finite() || !y.is_finite()) {
             return None;
         }
-        guard_polygon(&points, frame, x_axis)
+        clip(&points)
     }).collect()
 }
 
 /// Measured wide outlines are flattened before their scan cut. A contour
 /// collapsed to three points or a single wide axis can use the stroke scan.
-fn clip_wide_stroke_outline(figs: &[Fig], frame: Frame) -> Option<Vec<Vec<(i64, i64)>>> {
+fn clip_wide_stroke_outline(figs: &[Fig], frame: Frame, height: f32) -> Option<Vec<Vec<(i64, i64)>>> {
     let (mut x_extent, mut y_extent) = (0.0_f32, 0.0_f32);
     for (x, y) in curve_points(figs) {
         if !x.is_finite() || !y.is_finite() {
@@ -6851,9 +6854,30 @@ fn clip_wide_stroke_outline(figs: &[Fig], frame: Frame) -> Option<Vec<Vec<(i64, 
     }) {
         return None;
     }
-    let clipped = guard_flattened_figures(figs, frame, GuardAxis::X, true)?;
+    let may_cancel = figs.len() == 1 && (x_extent * y_extent).is_infinite();
+    let clipped = guard_flattened_figures(figs, true, |points| {
+        let last = RECTANGLE_DIAGONAL_GUARD - 1.0;
+        match clip_guard_axis(points, last, GuardAxis::Y) {
+            Some(cut_y) => clip_guard_polygon_x(&cut_y, last, frame, GuardAxis::X),
+            None if may_cancel && opposed_scan_overflow(points, height) => Some(Vec::new()),
+            None => None,
+        }
+    })?;
     hit(clause::D2D_FILL_HUGE);
     Some(clipped)
+}
+
+fn opposed_scan_overflow(points: &[P], height: f32) -> bool {
+    let mut positive = false;
+    let mut negative = false;
+    for numerator in scan_intercepts(points.iter().copied(), height) {
+        if numerator.is_finite() {
+            return false;
+        }
+        positive |= numerator == f32::INFINITY;
+        negative |= numerator == f32::NEG_INFINITY;
+    }
+    positive && negative
 }
 
 /// Retry a failed horizontal mask cut with the curve fill rasterizer.
@@ -6905,7 +6929,11 @@ fn wide_cubic_layer_coverage(tg: &Target, figs: &[Fig], wind: bool, bounds: [f32
 fn guard_polygon(points: &[P], frame: Frame, x_axis: GuardAxis) -> Option<Vec<(i64, i64)>> {
     let last = RECTANGLE_DIAGONAL_GUARD - 1.0;
     let cut_y = clip_guard_axis(points, last, GuardAxis::Y)?;
-    let cut_xy = clip_guard_axis(&cut_y, last, x_axis)?;
+    clip_guard_polygon_x(&cut_y, last, frame, x_axis)
+}
+
+fn clip_guard_polygon_x(points: &[P], last: f32, frame: Frame, x_axis: GuardAxis) -> Option<Vec<(i64, i64)>> {
+    let cut_xy = clip_guard_axis(points, last, x_axis)?;
     Some(cut_xy.into_iter()
         .map(|(x, y)| (frame.snap(f64::from(x)), frame.snap(f64::from(y))))
         .collect())
