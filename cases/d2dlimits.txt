@@ -45932,6 +45932,62 @@ d2path 0 wind m 227 -814 1035 -150 -1285 50 z m 115 554 227 -814 z
 d2tess 0
 d2area 0 0.5
 end
+case tess-recut-exchange-retraced-partial-split-outward
+d2path 0 wind m 34 44 25.5 -4 0 -148 -63 -27 162 -65 0 -148 z
+d2tess 0
+end
+case tess-recut-exchange-retraced-partial-split-return
+d2path 0 wind m 34 44 0 -148 -63 -27 162 -65 0 -148 25.5 -4 z
+d2tess 0
+end
+case tess-recut-exchange-retraced-partial-split-both
+d2path 0 wind m 34 44 25.5 -4 0 -148 -63 -27 162 -65 0 -148 8.5 -100 z
+d2tess 0
+end
+case tess-recut-exchange-retraced-partial-split-both-swapped
+d2path 0 wind m 34 44 8.5 -100 0 -148 -63 -27 162 -65 0 -148 25.5 -4 z
+d2tess 0
+end
+case tess-recut-exchange-retraced-partial-origin
+d2path 0 wind m -6.25 5.5 11 -125 112 -93 -71 1 11 -125 5.25 -81.5 -12 49 z
+d2tess 0
+end
+case tess-recut-exchange-retraced-partial-origin-rotated
+d2path 0 wind m 11 -125 112 -93 -71 1 11 -125 5.25 -81.5 -12 49 -6.25 5.5 z
+d2tess 0
+end
+case tess-recut-exchange-retraced-partial-translated
+d2path 0 wind m 121.75 5.5 139 -125 240 -93 57 1 139 -125 133.25 -81.5 116 49 z
+d2tess 0
+end
+case tess-recut-exchange-retraced-partial-alternate-shorter-end
+d2path 0 alt m 8 144 -24 -336 -232 64 400 -64 -24 -336 4 84 z
+d2tess 0
+end
+case tess-recut-exchange-retraced-partial-winding-shorter-end
+d2path 0 wind m 8 144 -24 -336 -232 64 400 -64 -24 -336 4 84 z
+d2tess 0
+end
+case tess-recut-exchange-retraced-partial-large-coordinates
+d2path 0 alt m -1.261646643e+10 1.58376919e+10 -2.899102925e+10 -4.724464026e+10 -1610612736 -1.181116006e+10 -6.093484851e+10 -268435456 -2.899102925e+10 -4.724464026e+10 -1.671010714e+10 67108864 z
+d2tess 0
+end
+case tess-recut-exchange-retraced-partial-separate-sweep-rows
+d2path 0 alt m 236 -1017 351 -1517 374 -1617 -482 -1137 1062 -1345 374 -1617 305 -1317 144 -617 98 -417 6 -17 29 -117 z m -487 -4 -477 -4 -485 0 z
+d2tess 0
+end
+case tess-recut-exchange-retraced-partial-affine-stem
+d2path 0 alt m 1156 -2693 -1131.5 -870.5 -1284 -749 88.5 -1842.5 1156 -2693 -1388 -1069 1516 -2325 z
+d2tess 0
+end
+case tess-recut-exchange-retraced-partial-separate-contour-same-rows
+d2path 0 alt m -1311 -45 305 -509 201 -933 -383 211 -273.5 -3.5 201 -933 z m 307 -361 312 -360 310 -355 z
+d2tess 0
+end
+case tess-recut-exchange-retraced-partial-second-lobe-control
+d2path 0 wind m 136.5 28 128 -20 65 101 44 100 43 106 48 105 42 99 44 100 65 101 290 63 128 -20 153.5 124 162 172 z
+d2tess 0
+end
 case tess-recut-exchange-left-peak-origin-rotated
 d2path 0 wind m -53 53 17 47 -28 -11 6 61 34 30 z
 d2tess 0

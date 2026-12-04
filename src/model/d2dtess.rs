@@ -554,6 +554,44 @@ fn joined_peak_returns(lines: &[Line], left: usize, right: usize) -> bool {
     lines.iter().any(|edge| edge.tag == lines[left].tag && edge.s == first && edge.e == last)
 }
 
+// The stem of a triangle is retraced in two monotone runs. The runs may be
+// split at different vertices, but the three noncollinear sides stay together.
+fn retraced_triangle_stem(lines: &[Line], stem: &Line) -> bool {
+    let start = lines.partition_point(|line| line.tag < stem.tag);
+    let end = lines.partition_point(|line| line.tag <= stem.tag);
+    let contour = &lines[start..end];
+    let on_stem = |line: &Line| {
+        cross(line.d(), stem.d()) == 0
+            && cross((line.s.0 - stem.s.0, line.s.1 - stem.s.1), stem.d()) == 0
+    };
+    let Some(side_start) = (0..contour.len()).find(|&i| {
+        !on_stem(&contour[i]) && on_stem(&contour[(i + contour.len() - 1) % contour.len()])
+    }) else { return false };
+    let mut path = contour[side_start..].iter().chain(&contour[..side_start]);
+    let [Some(first), Some(second), Some(third)] = [path.next(), path.next(), path.next()] else { return false };
+    if [first, second, third].into_iter().any(on_stem) {
+        return false;
+    }
+    let attach = if first.dir > 0 { first.s } else { first.e };
+    let return_point = if third.dir > 0 { third.e } else { third.s };
+    let Some(first_stem) = path.next() else { return false };
+    if attach != return_point || !on_stem(first_stem) {
+        return false;
+    }
+    let mut direction = first_stem.dir;
+    let mut turns = 0;
+    for line in path {
+        if !on_stem(line) {
+            return false;
+        }
+        if line.dir != direction {
+            turns += 1;
+            direction = line.dir;
+        }
+    }
+    turns == 1
+}
+
 // Some crossings evaluate the incoming right span instead of the left span.
 // The resulting doubles determine whether a near-collinear band emits an ear.
 fn intersection_point(
@@ -564,6 +602,7 @@ fn intersection_point(
     tails: &[Chain],
     heads: &[Chain],
     peaks: &[bool],
+    separate_sweep_rows: &[bool],
 ) -> Res<(f64, f64)> {
     let mut incoming = None;
     for &entry in pair {
@@ -582,6 +621,27 @@ fn intersection_point(
                 && sweep(Q::int(out.s), Q::int(across.s)).is_lt()
             {
                 return Ok(pair_point(out, across, first < crossing));
+            }
+            let (early, later, anchor) = if sweep(Q::int(out.s), Q::int(back.s)).is_lt() {
+                (out, back, first)
+            } else {
+                (back, out, second)
+            };
+            // When the crossing passes rightward through a triangle's
+            // retraced stem, the first edge supplies the floating-point point
+            // if both stem edges enter before the crossing edge and the first
+            // stem edge also ends first.
+            if early.dir != later.dir && early.s != later.s
+                && early.tag == later.tag && early.tag == across.tag
+                && separate_sweep_rows[early.tag]
+                && sweep(Q::int(later.s), Q::int(across.s)).is_lt()
+                && sweep(Q::int(early.e), Q::int(later.e)).is_le()
+                && cross(early.d(), later.d()) == 0
+                && cross((later.s.0 - early.s.0, later.s.1 - early.s.1), early.d()) == 0
+                && cross(early.d(), across.d()) > 0
+                && retraced_triangle_stem(lines, early)
+            {
+                return Ok(pair_point(early, across, anchor < crossing));
             }
         }
     }
@@ -743,6 +803,17 @@ fn scan_in(wind: bool, figs: &[Vec<(i128, i128)>]) -> Res<Scan> {
         }
         out
     }).filter(|f| f.len() > 1).collect();
+    let sweep_rows: Vec<[I; 2]> = figs.iter().map(|f| {
+        let y = f[0].1;
+        f.iter().fold([y, y], |[low, high], &(_, y)| [low.min(y), high.max(y)])
+    }).collect();
+    // Other contours in the same sweep rows can change the crossing
+    // anchor, even when they are disjoint from the triangle.
+    let separate_sweep_rows: Vec<bool> = sweep_rows.iter().enumerate().map(|(i, &[low, high])| {
+        sweep_rows.iter().enumerate().all(|(j, &[other_low, other_high])| {
+            i == j || high < other_low || other_high < low
+        })
+    }).collect();
     let mut peaks = Vec::new();
     for (contour, f) in figs.iter().enumerate() {
         let first = lines.len();
@@ -823,7 +894,7 @@ fn scan_in(wind: bool, figs: &[Vec<(i128, i128)>]) -> Res<Scan> {
         let ut: Vec<usize> = (0..tails.len()).filter(|&k| tails[k].usable).collect();
         let uh: Vec<usize> = (0..hs.len()).filter(|&k| hs[k].usable).collect();
         let p = if let Some(crossing) = inner.get(&v) {
-            let point = intersection_point(crossing, &inner, &lines, &edges, &tails, &hs, &peaks)?;
+            let point = intersection_point(crossing, &inner, &lines, &edges, &tails, &hs, &peaks, &separate_sweep_rows)?;
             at.insert(v, point);
             point
         } else {
