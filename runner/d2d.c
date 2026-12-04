@@ -594,6 +594,36 @@ static void op_fill(void) {
     else ID2D1RenderTarget_FillRectangle(rt, &r, (ID2D1Brush *)b);
     ID2D1SolidColorBrush_Release(b);
 }
+/* d2fillmesh <r g b a> [x0 y0 x1 y1 x2 y2]...: build and fill a triangle mesh. */
+static void op_fillmesh(void) {
+    D2D1_COLOR_F color = color4(1);
+    int count = (ntok - 5) / 6;
+    if (bad || ntok < 5 || (ntok - 5) % 6) { bad = 1; return; }
+    D2D1_TRIANGLE *triangles = count ? malloc(count * sizeof(*triangles)) : NULL;
+    if (count && !triangles) { bad = 1; return; }
+    for (int i = 0; i < count; i++) {
+        int at = 5 + 6 * i;
+        triangles[i] = (D2D1_TRIANGLE){{fl(at), fl(at + 1)}, {fl(at + 2), fl(at + 3)}, {fl(at + 4), fl(at + 5)}};
+    }
+    if (bad || !have_rt()) { free(triangles); return; }
+    ID2D1Mesh *mesh = NULL;
+    ID2D1TessellationSink *sink = NULL;
+    ID2D1SolidColorBrush *brush = NULL;
+    HRESULT hr = ID2D1RenderTarget_CreateMesh(rt, &mesh);
+    if (SUCCEEDED(hr)) hr = ID2D1Mesh_Open(mesh, &sink);
+    if (SUCCEEDED(hr)) {
+        if (count) ID2D1TessellationSink_AddTriangles(sink, triangles, count);
+        hr = ID2D1TessellationSink_Close(sink);
+    }
+    if (SUCCEEDED(hr)) hr = ID2D1RenderTarget_CreateSolidColorBrush(rt, &color, NULL, &brush);
+    out("mesh %08lx\n", hr);
+    if (SUCCEEDED(hr)) ID2D1RenderTarget_FillMesh(rt, mesh, (ID2D1Brush *)brush);
+    if (brush) ID2D1SolidColorBrush_Release(brush);
+    if (sink) ID2D1TessellationSink_Release(sink);
+    if (mesh) ID2D1Mesh_Release(mesh);
+    free(triangles);
+}
+
 /* d2brush <r g b a as floats>: CreateSolidColorBrush -> "brush <GetColor> <GetOpacity>" */
 static void op_brush(void) {
     D2D1_COLOR_F c = { fl(1), fl(2), fl(3), fl(4) }, g;
@@ -1226,7 +1256,7 @@ static const struct kz_op d2d_ops[] = {
     { "d2info", op_info }, { "d2dpi", op_dpi }, { "d2tags", op_tags }, { "d2flush", op_flush },
     { "d2clip", op_clip }, { "d2unclip", op_clip }, { "d2layer", op_layer }, { "d2poplayer", op_layer },
     { "d2state", op_state }, { "d2fillo", op_fillo }, { "d2grad", op_grad }, { "d2gradg", op_grad }, { "d2bmp", op_bmp }, { "d2bmpwic", op_bmp }, { "d2bmpinfo", op_bmpinfo }, { "d2compatible", op_compatible }, { "d2compatbegin", op_compatible }, { "d2compatend", op_compatible_end },
-    { "d2opacitymask", op_opacitymask }, { "d2bmpcopy", op_bmpcopy }, { "d2bmprt", op_bmpcopy }, { "d2bmpmem", op_bmpmem },
+    { "d2fillmesh", op_fillmesh }, { "d2opacitymask", op_opacitymask }, { "d2bmpcopy", op_bmpcopy }, { "d2bmprt", op_bmpcopy }, { "d2bmpmem", op_bmpmem },
     { "d2drawbmp", op_drawbmp }, { "d2bbrush", op_bbrush }, { "d2line", op_draw }, { "d2drawrect", op_draw },
     { "d2drawg", op_draw }, { "d2drawgstyle", op_draw },
     { "d2drawell", op_draw }, { "d2drawrrect", op_draw },

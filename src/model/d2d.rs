@@ -3223,7 +3223,7 @@ impl D2d {
                 hit(clause::D2D_COUNT);
                 out.push(format!("count 00000000 {figures} 00000000 {segments}"));
             }
-            "d2target" | "d2aa" | "d2xform" | "d2clear" | "d2fill" | "d2fillg" | "d2fillo" | "d2brush" | "d2read" | "d2bmp" | "d2bmpwic" | "d2bmpinfo" | "d2bmpcopy" | "d2bmprt" | "d2bmpmem" | "d2drawbmp" | "d2bbrush" | "d2opacitymask" | "d2line" | "d2drawrect" => self.draw(op, out)?,
+            "d2target" | "d2aa" | "d2xform" | "d2clear" | "d2fill" | "d2fillg" | "d2fillo" | "d2fillmesh" | "d2brush" | "d2read" | "d2bmp" | "d2bmpwic" | "d2bmpinfo" | "d2bmpcopy" | "d2bmprt" | "d2bmpmem" | "d2drawbmp" | "d2bbrush" | "d2opacitymask" | "d2line" | "d2drawrect" => self.draw(op, out)?,
             "d2info" | "d2compatible" | "d2compatbegin" | "d2compatend" | "d2dpi" | "d2tags" | "d2flush" | "d2state" | "d2clip" | "d2unclip" | "d2layer" | "d2poplayer" => self.state(op, out)?,
             // (gradients, geometry strokes: D2D.GRAD, D2D.GRAD.RADIAL, D2D.STROKE.POLY)
             "d2drawg" | "d2drawgstyle" | "d2drawell" | "d2drawrrect" => self.draw(op, out)?,
@@ -4157,6 +4157,28 @@ impl D2d {
                 let before = tg.px.clone();
                 fill(tg, &shape, &Paint::Ramp(&ramp, opacity))?;
                 tg.keep_clipped(&before);
+                return Ok(());
+            }
+            "d2fillmesh" => {
+                if len < 5 || !(len - 5).is_multiple_of(6) {
+                    return Err(Fail::Bad);
+                }
+                let color = premultiply(color(1)?);
+                let triangles = (5..len).step_by(6).map(|i| {
+                    Ok([(f(op, i)?, f(op, i + 1)?), (f(op, i + 2)?, f(op, i + 3)?),
+                        (f(op, i + 4)?, f(op, i + 5)?)])
+                }).collect::<Res<Vec<_>>>()?;
+                let Some(tg) = &mut self.t else {
+                    out.push("nort".into());
+                    return Ok(());
+                };
+                hit(clause::D2D_RT_MESH);
+                out.push("mesh 00000000".into());
+                if tg.st.aa != Antialias::Aliased {
+                    tg.fail(D2DERR_WRONG_STATE, Drawn::Kept);
+                } else if tg.fault.is_none() {
+                    fill_mesh(tg, &triangles, color)?;
+                }
                 return Ok(());
             }
             "d2fill" | "d2fillg" | "d2fillo" => {
@@ -7108,6 +7130,81 @@ fn cover_aliased(tg: &Target, ps: &[Vec<(i64, i64)>], wind: bool, pixel: i64) ->
         }
     }
     out
+}
+
+fn fill_mesh(tg: &mut Target, triangles: &[[P; 3]], color: [u8; 4]) -> Res<()> {
+    let before = tg.px.clone();
+    let transform = tg.device_matrix();
+    let (width, height) = (tg.w as f32, tg.h as f32);
+    let (sx, sy) = (2.0 / width, 2.0 / height);
+    let (ox, oy) = (width * 0.5, height * 0.5);
+    let snap = |value: f32, offset: f32| ((value * offset + offset) * 256.0).round_ties_even() as i64;
+    let mut covered = vec![false; tg.px.len()];
+    for triangle in triangles {
+        let triangle = triangle.map(|(x, y)| {
+            let (x, y) = apply(&transform, x, y);
+            (x * sx - 1.0, y * sy - 1.0)
+        });
+        if triangle.iter().any(|(x, y)| !x.is_finite() || !y.is_finite()) {
+            continue;
+        }
+        let clipped = if triangle.iter().any(|(x, y)| x.abs() > 1.0 || y.abs() > 1.0) {
+            super::warp::clip_viewport_polygon(&triangle)?
+        } else {
+            triangle.into()
+        };
+        let points: Vec<_> = clipped.into_iter().map(|(x, y)| [snap(x, ox), snap(y, oy)]).collect();
+        let Some((&head, rest)) = points.split_first() else { continue; };
+        if rest.len() < 2 {
+            continue;
+        }
+        // A clipped source triangle is one coverage region. Input triangles blend in order.
+        covered.fill(false);
+        for pair in rest.windows(2) {
+            mesh_triangle(&mut covered, tg.w, tg.h, [head, pair[0], pair[1]]);
+        }
+        for (pixel, &hit) in tg.px.iter_mut().zip(&covered) {
+            if hit {
+                *pixel = over_warp(color, *pixel);
+            }
+        }
+    }
+    tg.keep_clipped(&before);
+    Ok(())
+}
+
+fn mesh_triangle(covered: &mut [bool], width: usize, height: usize, mut triangle: [[i64; 2]; 3]) {
+    let [[ax, ay], [bx, by], [cx, cy]] = triangle;
+    let area = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+    if area == 0 {
+        return;
+    }
+    if area < 0 {
+        triangle.swap(1, 2);
+    }
+    let edges = std::array::from_fn::<_, 3, _>(|i| {
+        let [ax, ay] = triangle[i];
+        let [bx, by] = triangle[(i + 1) % 3];
+        let (dx, dy) = (bx - ax, by - ay);
+        (ax, ay, dx, dy, dy < 0 || dy == 0 && dx > 0)
+    });
+    let first_pixel = |axis: usize| {
+        let fixed = triangle.iter().map(|p| p[axis]).min().unwrap_or(0);
+        ((fixed - 128).div_euclid(256).max(0)) as usize
+    };
+    let last_pixel = |axis: usize| {
+        let fixed = triangle.iter().map(|p| p[axis]).max().unwrap_or(0);
+        ((fixed - 128).div_euclid(256).max(0)) as usize + 1
+    };
+    for y in first_pixel(1)..last_pixel(1).min(height) {
+        for x in first_pixel(0)..last_pixel(0).min(width) {
+            let (px, py) = (x as i64 * 256 + 128, y as i64 * 256 + 128);
+            covered[y * width + x] |= edges.iter().all(|&(ax, ay, dx, dy, top_left)| {
+                let distance = dx * (py - ay) - dy * (px - ax);
+                distance > 0 || distance == 0 && top_left
+            });
+        }
+    }
 }
 
 fn put_coverage(tg: &mut Target, cov: Vec<u32>, paint: &Paint, blend: Blend) {
