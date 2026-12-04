@@ -136,6 +136,26 @@ fn check_tess_joined_peak_returns(arch: u32, recorded: &case::Output, modeled: &
     assert_eq!(reference("tess-joined-peak-return-reversed"), original, "Windows x{arch}");
 }
 
+fn check_tess_exact_band_splits(arch: u32, recorded: &case::Output, modeled: &case::Output) {
+    let reference = |name: &str| {
+        &recorded.cases.iter().find(|(n, _)| n == name).expect("missing band split recording").1
+    };
+    for (suffix, triangles) in [
+        ("centered", 8), ("rotated", 8), ("reversed", 8), ("fixed", 8),
+        ("authored-on-row", 6), ("distinct-rows", 5), ("multi-contour", 25),
+    ] {
+        let name = format!("tess-exact-band-split-{suffix}");
+        let recorded = reference(&name);
+        let actual = modeled.cases.iter().find(|(n, _)| n == &name).map(|(_, rows)| rows);
+        assert_eq!(actual, Some(recorded), "Windows x{arch} {name}");
+        let sink = recorded.iter().find(|line| line.starts_with("tess ")).expect("missing Tessellate output");
+        assert_eq!(sink.split_whitespace().filter(|&token| token == "T").count(), triangles, "Windows x{arch} {name}");
+    }
+    let original = reference("tess-exact-band-split-centered");
+    assert_eq!(reference("tess-exact-band-split-rotated"), original, "Windows x{arch}");
+    assert_eq!(reference("tess-exact-band-split-reversed"), original, "Windows x{arch}");
+}
+
 fn check_tess_centered_vertex_bits(arch: u32, recorded: &case::Output, modeled: &case::Output) {
     let cancellation_cases = [
         ("positive", 21, ["00000000", "3c3ffffe"]),
@@ -819,6 +839,7 @@ fn models_match_windows() {
                 check_tess_centered_curvature_bounds(arch, &expected, &actual);
                 check_tess_centered_vertices(arch, &expected, &actual);
                 check_tess_joined_peak_returns(arch, &expected, &actual);
+                check_tess_exact_band_splits(arch, &expected, &actual);
                 check_tess_centered_vertex_bits(arch, &expected, &actual);
                 check_tess_hollow_workspace(arch, &expected, &actual);
                 check_tess_hollow_lines(arch, &expected, &actual);
