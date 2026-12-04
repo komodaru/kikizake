@@ -3152,7 +3152,7 @@ impl D2d {
                 hit(clause::D2D_COUNT);
                 out.push(format!("count 00000000 {figures} 00000000 {segments}"));
             }
-            "d2target" | "d2aa" | "d2xform" | "d2clear" | "d2fill" | "d2fillg" | "d2fillo" | "d2brush" | "d2read" | "d2bmp" | "d2bmpinfo" | "d2bmpcopy" | "d2bmprt" | "d2bmpmem" | "d2drawbmp" | "d2bbrush" | "d2opacitymask" | "d2line" | "d2drawrect" => self.draw(op, out)?,
+            "d2target" | "d2aa" | "d2xform" | "d2clear" | "d2fill" | "d2fillg" | "d2fillo" | "d2brush" | "d2read" | "d2bmp" | "d2bmpwic" | "d2bmpinfo" | "d2bmpcopy" | "d2bmprt" | "d2bmpmem" | "d2drawbmp" | "d2bbrush" | "d2opacitymask" | "d2line" | "d2drawrect" => self.draw(op, out)?,
             "d2info" | "d2dpi" | "d2tags" | "d2flush" | "d2state" | "d2clip" | "d2unclip" | "d2layer" | "d2poplayer" => self.state(op, out)?,
             // (gradients, geometry strokes: D2D.GRAD, D2D.GRAD.RADIAL, D2D.STROKE.POLY)
             "d2drawg" | "d2drawgstyle" => self.draw(op, out)?,
@@ -4120,12 +4120,29 @@ impl D2d {
                 tg.keep_clipped(&before);
                 return Ok(());
             }
-            "d2bmp" => {
+            "d2bmp" | "d2bmpwic" => {
+                let from_wic = t[0] == "d2bmpwic";
                 let i = n(op, 1)?;
                 let (w, h) = (n(op, 2)?, n(op, 3)?);
-                let alpha_only = t.get(4).is_some_and(|format| format == "a8");
-                let mut data = 4 + usize::from(alpha_only);
-                let alpha = if t.get(data).is_some_and(|word| word == "alpha") {
+                let source = t.get(4).map(String::as_str);
+                let alpha_only = source == Some("a8");
+                let bgr = from_wic && source == Some("bgr");
+                let straight_bgra = from_wic && source == Some("straight-bgra");
+                let mut data = 4 + usize::from(alpha_only || bgr || straight_bgra);
+                let null_properties = from_wic && t.get(data).is_some_and(|word| word == "nullprops");
+                let mut format_matches = true;
+                if null_properties {
+                    data += 1;
+                } else if from_wic && t.get(data).is_some_and(|word| word == "format") {
+                    format_matches = match t.get(data + 1).map(String::as_str) {
+                        Some("unknown") => true,
+                        Some("a8") => alpha_only,
+                        Some("bgra") => !alpha_only,
+                        _ => return Err(Fail::Bad),
+                    };
+                    data += 2;
+                }
+                let mut alpha = if !null_properties && t.get(data).is_some_and(|word| word == "alpha") {
                     data += 2;
                     match t.get(data - 1).map(String::as_str) {
                         Some("premul") => BitmapAlpha::Premultiplied,
@@ -4134,13 +4151,23 @@ impl D2d {
                         Some("unknown") => BitmapAlpha::Unknown,
                         _ => return Err(Fail::Bad),
                     }
+                } else if from_wic {
+                    BitmapAlpha::Unknown
                 } else {
                     BitmapAlpha::Premultiplied
                 };
-                let dpi = if t.get(data).is_some_and(|word| word == "dpi") {
+                if from_wic && t.get(data).is_some_and(|word| word == "wicdpi") {
+                    // The imported bitmap's DPI comes from its Direct2D properties.
+                    f(op, data + 1)?;
+                    f(op, data + 2)?;
+                    data += 3;
+                }
+                let dpi = if !null_properties && t.get(data).is_some_and(|word| word == "dpi") {
                     let dpi = (f(op, data + 1)?, f(op, data + 2)?);
                     data += 3;
                     dpi
+                } else if from_wic {
+                    (0.0, 0.0)
                 } else {
                     (96.0, 96.0)
                 };
@@ -4156,22 +4183,39 @@ impl D2d {
                     out.push("nort".into());
                     return Ok(());
                 };
-                hit(clause::D2D_BITMAP);
-                let dpi = if dpi == (0.0, 0.0) { tg.dpi } else { dpi };
-                if !(dpi.0 > 0.0 && dpi.1 > 0.0) {
-                    tg.bitmaps[i as usize] = None;
-                    out.push(format!("bmp {E_INVALIDARG:08x}"));
-                    return Ok(());
+                hit(if from_wic { clause::D2D_BITMAP_WIC } else { clause::D2D_BITMAP });
+                tg.bitmaps[i as usize] = None;
+                let dpi = if null_properties {
+                    (96.0, 96.0)
+                } else if dpi == (0.0, 0.0) {
+                    tg.dpi
+                } else {
+                    dpi
+                };
+                if from_wic && alpha == BitmapAlpha::Unknown {
+                    alpha = if alpha_only || straight_bgra {
+                        BitmapAlpha::Straight
+                    } else if bgr {
+                        BitmapAlpha::Ignore
+                    } else {
+                        BitmapAlpha::Premultiplied
+                    };
                 }
                 let supported_alpha = match alpha {
-                    BitmapAlpha::Premultiplied => true,
+                    BitmapAlpha::Premultiplied => !bgr,
                     BitmapAlpha::Straight => alpha_only,
                     BitmapAlpha::Ignore => !alpha_only,
                     BitmapAlpha::Unknown => false,
                 };
-                if !supported_alpha {
-                    tg.bitmaps[i as usize] = None;
-                    out.push(format!("bmp {WINCODEC_ERR_UNSUPPORTEDPIXELFORMAT:08x}"));
+                let failure = if !(dpi.0 > 0.0 && dpi.1 > 0.0) {
+                    Some(E_INVALIDARG)
+                } else if !supported_alpha {
+                    Some(WINCODEC_ERR_UNSUPPORTEDPIXELFORMAT)
+                } else {
+                    (!format_matches).then_some(E_INVALIDARG)
+                };
+                if let Some(hr) = failure {
+                    out.push(format!("bmp {hr:08x}"));
                     return Ok(());
                 }
                 let px = if alpha_only {

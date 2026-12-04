@@ -8584,6 +8584,7 @@ end");
     bitmap_render_target_cases(&mut s);
     bitmap_dpi_cases(&mut s);
     bitmap_alpha_mode_cases(&mut s);
+    wic_bitmap_cases(&mut s);
     aligned_opacity_mask_cases(&mut s);
     opacity_mask_fraction_cases(&mut s);
     opacity_mask_dpi_phase_cases(&mut s);
@@ -9194,6 +9195,172 @@ d2bmp 1 2 1 alpha premul 0000000000000000
 d2bmpcopy 1 0 null null
 d2drawbmp 0 0 0 2 1 1 nearest
 d2drawbmp 1 0 1 2 2 1 nearest
+d2read
+end");
+}
+
+fn wic_bitmap_cases(s: &mut String) {
+    let color = "0040204009081c1e";
+    writeln!(s, "case bitmap-wic-null-properties
+d2target 6 4
+d2aa aliased
+d2dpi 120 150
+d2bmpwic 0 2 1 nullprops wicdpi 200 300 {color}
+d2bmpinfo 0
+d2drawbmp 0 0 0 2 1 1 nearest
+d2read
+end
+case bitmap-wic-zero-object-dpi
+d2target 6 4
+d2aa aliased
+d2dpi 120 150
+d2bmpwic 0 2 1 format unknown alpha unknown wicdpi 200 300 dpi 0 0 {color}
+d2bmpinfo 0
+d2drawbmp 0 0 0 2 1 1 nearest
+d2read
+end
+case bitmap-wic-explicit-dpi
+d2target 6 4
+d2aa aliased
+d2dpi 120 150
+d2bmpwic 0 2 1 alpha premul wicdpi 200 300 dpi 144 192 {color}
+d2bmpinfo 0
+d2drawbmp 0 0 0 2 1 1 nearest
+d2read
+end
+case bitmap-wic-a8-source
+d2target 6 4
+d2aa aliased
+d2dpi 96 96
+d2bmpwic 0 2 1 a8 nullprops wicdpi 200 300 401e
+d2bmpinfo 0
+d2opacitymask 0 graphics 255 255 255 255 null null
+d2read
+end
+case bitmap-wic-a8-premultiplied
+d2target 6 4
+d2aa aliased
+d2dpi 96 96
+d2bmpwic 0 2 1 a8 alpha premul wicdpi 200 300 dpi 96 96 401e
+d2bmpinfo 0
+d2opacitymask 0 graphics 255 255 255 255 null null
+d2read
+end
+case bitmap-wic-bgr-source
+d2target 6 4
+d2aa aliased
+d2dpi 96 96
+d2bmpwic 0 2 1 bgr nullprops wicdpi 200 300 {color}
+d2bmpinfo 0
+d2drawbmp 0 0 0 2 1 1 nearest
+d2read
+end
+case bitmap-wic-bgr-reject-premultiplied
+d2target 6 4
+d2aa aliased
+d2dpi 96 96
+d2bmpwic 0 2 1 bgr alpha premul wicdpi 200 300 {color}
+d2bmpinfo 0
+d2drawbmp 0 0 0 2 1 1 nearest
+d2read
+end
+case bitmap-wic-straight-bgra-default-error
+d2target 6 4
+d2aa aliased
+d2dpi 96 96
+d2bmpwic 0 2 1 straight-bgra nullprops wicdpi 200 300 {color}
+d2bmpinfo 0
+d2drawbmp 0 0 0 2 1 1 nearest
+d2read
+end
+case bitmap-wic-straight-bgra-raw-premultiplied
+d2target 6 4
+d2aa aliased
+d2dpi 96 96
+d2bmpwic 0 2 1 straight-bgra format unknown alpha premul wicdpi 200 300 {color}
+d2bmpinfo 0
+d2drawbmp 0 0 0 2 1 1 nearest
+d2read
+end
+case bitmap-wic-straight-bgra-force-opaque
+d2target 6 4
+d2aa aliased
+d2dpi 96 96
+d2bmpwic 0 2 1 straight-bgra alpha ignore wicdpi 200 300 {color}
+d2bmpinfo 0
+d2drawbmp 0 0 0 2 1 1 nearest
+d2read
+end
+case bitmap-wic-explicit-pbgra-ignore
+d2target 6 4
+d2aa aliased
+d2dpi 96 96
+d2bmpwic 0 2 1 alpha ignore wicdpi 200 300 dpi 96 96 {color}
+d2bmpinfo 0
+d2drawbmp 0 0 0 2 1 1 nearest
+d2read
+end
+case bitmap-wic-replace-then-reject
+d2target 6 4
+d2aa aliased
+d2bmp 0 1 1 04080c10
+d2bmpwic 0 2 1 straight-bgra alpha straight dpi 0 96 {color}
+d2bmpinfo 0
+d2drawbmp 0 0 0 2 1 1 nearest
+d2read
+end
+case bitmap-wic-copy-from-memory
+d2target 6 4
+d2aa aliased
+d2bmpwic 0 2 1 bgr nullprops {color}
+d2bmpmem 0 null 8 15191f018191a100
+d2drawbmp 0 0 0 2 1 1 nearest
+d2read
+end
+case bitmap-wic-copy-from-import
+d2target 6 4
+d2aa aliased
+d2bmpwic 0 2 1 straight-bgra alpha premul dpi 96 96 {color}
+d2bmp 1 2 1 0000000000000000
+d2bmpcopy 1 0 null null
+d2drawbmp 1 0 1 2 2 1 nearest
+d2read
+end
+case bitmap-wic-pbgra-format-mismatch
+d2target 6 4
+d2bmp 0 1 1 45231196
+d2bmpwic 0 2 1 format a8 alpha premul {color}
+d2bmpinfo 0
+end
+case bitmap-wic-a8-format-mismatch
+d2target 6 4
+d2bmpwic 0 2 1 a8 format bgra alpha straight 401e
+d2bmpinfo 0
+end
+case bitmap-wic-alpha-before-format
+d2target 6 4
+d2bmpwic 0 2 1 a8 format bgra alpha ignore 401e
+d2bmpinfo 0
+end
+case bitmap-wic-dpi-before-alpha
+d2target 6 4
+d2bmpwic 0 2 1 a8 format bgra alpha ignore dpi 96 0 401e
+d2bmpinfo 0
+end
+case bitmap-wic-default-alpha
+d2target 6 4
+d2aa aliased
+d2bmpwic 0 2 1 bgr format bgra {color}
+d2bmpinfo 0
+d2drawbmp 0 0 0 2 1 1 nearest
+d2read
+end
+case bitmap-wic-explicit-a8-format
+d2target 6 4
+d2aa aliased
+d2bmpwic 0 2 1 a8 format a8 401e
+d2bmpinfo 0
+d2opacitymask 0 graphics 255 255 255 255 null null
 d2read
 end");
 }
