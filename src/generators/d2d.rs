@@ -9492,6 +9492,38 @@ d2widenstyle 0 1 .25 3 3 3 1 2.5 5 0.0 dashes 0.125 0.025"),
 d2widenstyle 0 1 .25 3 3 3 1 2.5 5 0.1375 dashes 0.125 0.025"),
         ("implicit-v-ink-success", "d2rect 0 0 0 0 0.293749625
 d2widenstyle 0 1 .25 3 3 3 1 2.5 5 0.1375 dashes 0.125 0.025"),
+        ("rectangle-gap-near-end", "d2rect 0 2 0 3.000000475 0.25
+d2widenstyle 0 1 .25 0 0 3 1 10 5 0.125 1 0 0 1 0 0 dashes 0.625 0.25"),
+        ("rectangle-dash-near-end", "d2rect 0 0 2 0.25 3.000000475
+d2widenstyle 0 1 .25 0 0 3 1 10 5 0.25 1 .375 -.25 .75 2 1 dashes 0.25 1"),
+        ("rectangle-dash-near-end-starting-in-gap", "d2rect 0 0 2 0.25 3.000000475
+d2widenstyle 0 1 .25 0 0 3 1 10 5 0.5 1 .375 -.25 .75 2 1 dashes 0.25 1.125"),
+        ("rectangle-dash-exactly-at-end", "d2rect 0 2 0 3 0.25
+d2widenstyle 0 1 .25 0 0 3 1 10 5 0.25 1 0 0 1 0 0 dashes 0.25 1"),
+        ("rectangle-dash-outside-tolerance", "d2rect 0 0 2 0.25 3.000002
+d2widenstyle 0 1 .25 0 0 3 1 10 5 0.25 1 0 0 1 0 0 dashes 0.25 1"),
+        ("path-gap-near-end", "d2path 0 alt m 2 0 3.000000475 0 3.000000475 0.25 2 0.25 z
+d2widenstyle 0 1 .25 0 0 3 1 10 5 0.125 1 0 0 1 0 0 dashes 0.625 0.25"),
+        ("path-dash-near-end", "d2path 0 alt m 0 2 0.25 2 0.25 3.000000475 0 3.000000475 z
+d2widenstyle 0 1 .25 0 0 3 1 10 5 0.25 1 .375 -.25 .75 2 1 dashes 0.25 1"),
+        ("path-dash-near-end-starting-in-gap", "d2path 0 alt m 0 2 0.25 2 0.25 3.000000475 0 3.000000475 z
+d2widenstyle 0 1 .25 0 0 3 1 10 5 0.5 1 .375 -.25 .75 2 1 dashes 0.25 1.125"),
+        ("path-dash-exactly-at-end", "d2path 0 alt m 2 0 3 0 3 0.25 2 0.25 z
+d2widenstyle 0 1 .25 0 0 3 1 10 5 0.25 1 0 0 1 0 0 dashes 0.25 1"),
+        ("path-dash-outside-tolerance", "d2path 0 alt m 0 2 0.25 2 0.25 3.000002 0 3.000002 z
+d2widenstyle 0 1 .25 0 0 3 1 10 5 0.25 1 0 0 1 0 0 dashes 0.25 1"),
+        ("open-path-dash-near-end", "d2path 0 alt m 0 2 0.25 2 0.25 3.000000475 0 3.000000475 0 2 o
+d2widenstyle 0 1 .25 0 0 3 1 10 5 0.25 1 .375 -.25 .75 2 1 dashes 0.25 1"),
+        ("open-path-gap-near-end", "d2path 0 alt m 2 0 3.000000475 0 3.000000475 0.25 2 0.25 2 0 o
+d2widenstyle 0 1 .25 0 0 3 1 10 5 0.125 1 0 0 1 0 0 dashes 0.625 0.25"),
+        ("triangle", "d2path 0 alt m 0 0 3 0 0 4 z
+d2widenstyle 0 1 .25 1 0 2 0 2.5 5 0.1249985 1 0 0 1 0 0 dashes 0.125 0.25"),
+        ("oblique-quadrilateral", "d2path 0 alt m 2 1 5 5 1 8 -2 4 z
+d2widenstyle 0 0.75 .25 1 0 0 1 2.5 5 0.333334333333336 1.5 0 0 1.25 1 -1 dashes 0.125 0.25"),
+        ("concave-polygon", "d2path 0 alt m 1 1 3 1 3 3 4 3 4 4 1 4 z
+d2widenstyle 0 0.75 .25 1 0 1 2 2.5 5 1.250001 1 0 0 1 0 0 dashes 0.75 0.75"),
+        ("retraced-polygon", "d2path 0 alt m 2 2 3 2 2 2 2 -1 0 -1 0 2 z
+d2widenstyle 0 0.75 .25 1 0 2 3 2.5 5 1.249999 1 0 0 1 0 0 dashes 0.75 0.75"),
     ] {
         writeln!(s, "case line-dash-seam-{name}\n{commands}\nend");
     }

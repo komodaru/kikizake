@@ -811,7 +811,7 @@ fn models_match_windows() {
                 assert_eq!(expected.cases.iter().filter(|(name, _)| name.starts_with("reflected-rectangle-dash-")).count(),
                     20, "{s}-{arch}: reflected collapsed rectangle dash recordings");
                 assert_eq!(expected.cases.iter().filter(|(name, _)| name.starts_with("line-dash-seam-")).count(),
-                    23, "{s}-{arch}: collapsed rectangle dash seam recordings");
+                    39, "{s}-{arch}: linear contour dash seam recordings");
                 assert_eq!(expected.cases.iter().filter(|(name, _)| name.starts_with("fill-wide-triangle-")).count(),
                     18, "{s}-{arch}: wide triangle strip recordings");
                 assert_eq!(expected.cases.iter().filter(|(name, _)| name.starts_with("draw-wide-stroke-guard-")).count(),
