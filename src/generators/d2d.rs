@@ -8042,6 +8042,11 @@ end");
         ("level-return-left", "wind", "m 53 -53 -17 -47 28 11 -11 -57 -25 -57 -34 -30 z"),
         ("level-return-right", "wind", "m 53 -53 -17 -47 28 11 19 -72 5 -72 -34 -30 z"),
         ("staggered-return", "wind", "m 53 -53 -17 -47 28 11 3 -33 -6 -61 -34 -30 z"),
+        ("tilted-return-left", "wind", "m 53 -53 -17 -47 28 11 -11 -69 -25 -73 -34 -30 z"),
+        ("tilted-return-right", "wind", "m 53 -53 -17 -47 28 11 -11 -69 -25 -65 -34 -30 z"),
+        ("tilted-return-own-end", "wind", "m 56 -54 -14 -44 31 13 -9 -49 11 -60 -37 -29 z"),
+        ("tilted-return-reversed", "wind", "m -33 -33 -6 -72 -4 -54 30 10 -20 -45 51 -56 z"),
+        ("tilted-return-early-end", "wind", "m -17.875 14.75 -21.875 -15.125 -0.25 22.875 26 -23.25 28.25 39.25 -12 -22.75 -24 10.75 -33.875 -11.125 22.25 -14.75 z"),
         ("longer-contour", "wind", "m 94 -56 -152 86 -100 -42 -16 110 -158 16 28 72 32 -112 -76 70 z"),
     ] {
         writeln!(s, "case tess-peak-merge-{name}
