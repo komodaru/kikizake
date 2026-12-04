@@ -712,7 +712,7 @@ fn intersection_point(
             // left span's peak can cut the right span before it takes over the
             // left boundary. That first cut leaves the crossing anchored
             // on the incoming left span if that span entered before the cut.
-            if left_exchange && separate_contours && sweep(left.a, right.a).is_lt()
+            if left_exchange && separate_contours && !same_start_row && sweep(left.a, right.a).is_lt()
                 && partner_before_crossing(right).is_some_and(|prior| {
                     prior.tag == left_line.tag && prior.s == left_line.s
                 })
