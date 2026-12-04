@@ -9514,6 +9514,7 @@ end");
     tess_exact_band_split_cases(&mut s);
     opacity_mask_finer_axis_cases(&mut s);
     opacity_mask_constant_axis_cases(&mut s);
+    opacity_mask_visible_affine_cases(&mut s);
     s
 }
 
@@ -13594,6 +13595,42 @@ d2opacitymask 0 graphics 104 105 52 50 0.37890625 -2.01220703125 11.50390625 3.7
 d2read"),
     ] {
         writeln!(s, "case opacity-mask-filtered-constant-axis-{suffix}
+{commands}
+end");
+    }
+}
+
+fn opacity_mask_visible_affine_cases(s: &mut String) {
+    let mixed_bgra = "d2aa aliased
+d2clear 144 174 27 73
+d2bmp 0 2 6 dpi 96 192 00000013000000b60000002800000061000000550000001b000000b6000000e600000093000000c00000002f0000005b
+d2xform 2 0.125 0.125 1 15.421875 -1.734375
+d2opacitymask 0 graphics 177 42 122 222 -0.0625 0.3125 3.1875 4.9375 0.0 0.0625 1.625 2.375
+d2read";
+    for (suffix, target, commands) in [
+        ("bgra-mixed", "19 9", mixed_bgra),
+        ("bgra-wider-control", "27 9", mixed_bgra),
+        ("bgra-reflected", "17 15", "d2aa aliased
+d2clear 70 149 189 200
+d2bmp 0 4 7 dpi 384 48 000000ec000000fb000000fa000000190000000f000000090000005f000000000000005c0000001300000080000000060000009e000000960000004f000000640000000f00000090000000a3000000520000008b000000e6000000c1000000d500000099000000120000005d00000021
+d2xform -1 -0.5 -0.25 2 14.078125 13.90625
+d2opacitymask 0 gdi 90 1 234 104 0.5 0.3125 3.4375 6.1875 0.25 4.5 0.984375 10.375
+d2read"),
+        ("a8-mixed", "13 11", "d2aa aliased
+d2clear 41 253 85 152
+d2bmp 0 3 2 a8 dpi 192 96 6790c41b1f17
+d2xform 2 0.125 -0.25 1 12.890625 3.140625
+d2opacitymask 0 gdi 113 139 2 147 -0.4375 0.1875 1.875 2.6875 0.03125 0.5625 1.1875 1.8125
+d2read"),
+        ("a8-shear", "15 17", "d2aa aliased
+d2clear 219 164 181 224
+d2bmp 0 4 5 a8 dpi 96 192 3fe71b4554d74364ebaa2c89901fe0ebd9045421
+d2xform 0.75 0 -0.375 1 16.0625 -1.40625
+d2opacitymask 0 natural 31 135 152 231 -0.4375 0.4375 -0.0625 4.0 1.6875 0.1875 3.1875 1.96875
+d2read"),
+    ] {
+        writeln!(s, "case opacity-mask-filtered-visible-affine-{suffix}
+d2target {target}
 {commands}
 end");
     }
