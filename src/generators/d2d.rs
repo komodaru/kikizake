@@ -15830,6 +15830,19 @@ end");
 {commands}
 end");
     }
+    // Periodic horizontal sampling outside the signed 16.16 interval.
+    for (name, commands) in [
+        ("mirror-short-tail", "d2target 19 3\nd2aa aliased\nd2grad 2 0 19 3 lin 22 mirror 65535.875 1 65550.1875 1 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245\nd2read"),
+        ("mirror-clipped-band", "d2target 34 3\nd2aa aliased\nd2clip 11 0 33 3 aliased\nd2grad 0 0 34 3 lin 22 mirror 65535.875 1 65540.8125 1 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245\nd2unclip\nd2read"),
+        ("wrap-negative-clip", "d2target 28 3\nd2aa aliased\nd2clip 11 0 27 3 aliased\nd2grad 0 0 28 3 lin 22 wrap -4194304 1 -4194310.8125 1 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245\nd2unclip\nd2read"),
+        ("mirror-quarter-turn", "d2target 19 6\nd2aa aliased\nd2xform 0 1 -1 0 19 0\nd2grad 0 9.875 6 17 lin 22 mirror 1 -223222.125 1 -223228.9375 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245\nd2read"),
+        ("wrap-path", "d2target 48 6\nd2aa aliased\nd2path 0 alt m 14 0 33 0 33 6 14 6 z\nd2gradg 0 lin 22 wrap 2850849 2 2850859.875 2 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245\nd2read"),
+        ("wrap-fixed-boundary-control", "d2target 19 6\nd2aa aliased\nd2clip 5.3125 0 12 6 aliased\nd2grad 0 0 19 6 lin 22 wrap -34548.1318359375 2 -34556.5693359375 2 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245\nd2unclip\nd2read"),
+    ] {
+        writeln!(s, "case linear-rectangle-wide-{name}
+{commands}
+end");
+    }
     // The vertical sampler anchors at the covered backing and advances in eight-row bands.
     for (name, commands) in [
         ("band-boundary", "d2target 3 56\nd2aa aliased\nd2grad 0 13 3 19 lin 22 clamp 1 18.3074951171875 1 17.1824951171875 4 0 255 0 0 255 .5 255 0 0 255 .5 0 255 0 255 1 0 255 0 255\nd2read"),
