@@ -2927,17 +2927,19 @@ impl D2d {
     /// the geometry in slot token i; None when there is none ("nogeom" printed)
     fn geom(&self, op: &Op, i: usize, out: &mut Vec<String>) -> Res<Option<Geom>> {
         let g = Self::slot(op, i)?;
-        if self.g[g].is_none() {
+        let geometry = self.g.get(g).ok_or(Fail::Bad)?;
+        if geometry.is_none() {
             out.push("nogeom".into());
         }
-        Ok(self.g[g].clone())
+        Ok(geometry.clone())
     }
 
     pub fn op(&mut self, op: &Op, out: &mut Vec<String>) -> Res<bool> {
         let t = &op.tok;
+        let command = t.first().ok_or(Fail::Bad)?.as_str();
         let len = t.len();
         let want = |k: usize| (len == k).ok_or(Fail::Bad);
-        match t[0].as_str() {
+        match command {
             "d2rot" => {
                 let (a, cx, cy) = (f(op, 1)?, f(op, 2)?, f(op, 3)?);
                 want(4)?;
@@ -2958,7 +2960,7 @@ impl D2d {
                 let a = f(op, 1)?;
                 want(2)?;
                 hit(clause::D2D_TRIG);
-                out.push(if t[0] == "d2tan" {
+                out.push(if command == "d2tan" {
                     format!("tan {}", hex(via_f64(a, f64::tan)))
                 } else {
                     format!("sincos {} {}", hex(via_f64(a, f64::sin)), hex(via_f64(a, f64::cos)))
@@ -2980,17 +2982,17 @@ impl D2d {
             "d2stroke" => self.stroke(op, out)?,
             "d2rect" | "d2ell" | "d2rrect" => {
                 let g = Self::slot(op, 1)?;
-                let k = if t[0] == "d2rrect" { 6 } else { 4 };
+                let k = if command == "d2rrect" { 6 } else { 4 };
                 want(2 + k)?;
                 let v: Vec<f32> = (0..k).map(|i| f(op, 2 + i)).collect::<Res<_>>()?;
                 hit(clause::D2D_CREATE);
-                self.g[g] = Some(match (t[0].as_str(), v.as_slice()) {
+                *self.g.get_mut(g).ok_or(Fail::Bad)? = Some(match (command, v.as_slice()) {
                     ("d2rect", &[l, top, r, b]) => Geom::Rect([l, top, r, b]),
                     ("d2ell", &[l, top, r, b]) => Geom::Ell([l, top, r, b]),
                     (_, &[l, top, r, b, rx, ry]) => Geom::RRect([l, top, r, b, rx, ry]),
                     _ => return Err(Fail::Bad),
                 });
-                out.push(format!("{} 00000000", &t[0][2..]));
+                out.push(format!("{} 00000000", command.strip_prefix("d2").ok_or(Fail::Bad)?));
             }
             "d2xf" => {
                 let g = Self::slot(op, 1)?;
@@ -2999,7 +3001,7 @@ impl D2d {
                 want(9)?;
                 let Some(src) = src else { return Ok(true) };
                 hit(clause::D2D_XF);
-                self.g[g] = Some(Geom::Xf(Box::new(src), m));
+                *self.g.get_mut(g).ok_or(Fail::Bad)? = Some(Geom::Xf(Box::new(src), m));
                 out.push("xf 00000000".into());
             }
             "d2path" => {
@@ -3055,7 +3057,7 @@ impl D2d {
                     return Err(Fail::Bad);
                 }
                 hit(clause::D2D_PATH);
-                self.g[g] = Some(if curved {
+                *self.g.get_mut(g).ok_or(Fail::Bad)? = Some(if curved {
                     Geom::BezierPath { wind, figs }
                 } else {
                     Geom::Path { wind, figs: figs.into_iter().map(|f| line_figure(f.curve, f.hollow)).collect() }
@@ -3121,7 +3123,7 @@ impl D2d {
                 let mut simp = None;
                 let mut other = None;
                 let mut width = 0.0;
-                match t[0].as_str() {
+                match command {
                     "d2simp" => {
                         simp = Some(Simplification::parse(t.get(2).map(String::as_str))?);
                         at = 3;
@@ -3140,7 +3142,7 @@ impl D2d {
                     _ => {}
                 }
                 let optional = len.saturating_sub(at);
-                let world = if t[0] == "d2widen" && matches!(optional, 6 | 7) {
+                let world = if command == "d2widen" && matches!(optional, 6 | 7) {
                     Some(mat(op, len.saturating_sub(6))?)
                 } else {
                     None
@@ -3153,7 +3155,7 @@ impl D2d {
                     return Err(Fail::Bad);
                 }
                 let Some(g) = g else { return Ok(true) };
-                if t[0] == "d2tess" {
+                if command == "d2tess" {
                     let tol = if len > at { f(op, at)? } else { 0.25 };
                     if let Some(ts) = super::d2dtess::tessellate_sink(&g, tol)? {
                         let body: String = ts.iter().map(|t| format!(" T {} {} {} {} {} {}", hex(t[0].0), hex(t[0].1), hex(t[1].0), hex(t[1].1), hex(t[2].0), hex(t[2].1))).collect();
@@ -3163,13 +3165,13 @@ impl D2d {
                     }
                     return Ok(true);
                 }
-                if t[0] == "d2widen" {
+                if command == "d2widen" {
                     let tol = if explicit_tol { f(op, at)? } else { 0.25 };
                     let (figures, hr) = widen_text(&g, width, tol, world.as_ref(), None)?;
                     out.push(format!("widen{figures} hr {hr:08x}"));
                     return Ok(true);
                 }
-                if t[0] == "d2outline" || t[0] == "d2combine" {
+                if command == "d2outline" || command == "d2combine" {
                     let tol = if len > at { f(op, at)? } else { 0.25 };
                     let figs = match &other {
                         None => super::d2dbool::outline_with_hollow(&[&g], super::d2dbool::Op::Outline, tol)?,
@@ -3178,7 +3180,7 @@ impl D2d {
                             super::d2dbool::outline_with_hollow(&[&g, b], mode, tol)?
                         }
                     };
-                    let name = &t[0][2..];
+                    let name = command.strip_prefix("d2").ok_or(Fail::Bad)?;
                     if let Some(figs) = figs {
                         let body = sink_figures(false, false, figs.iter().map(|(hollow, fig)| (*hollow, fig)));
                         out.push(format!("{name}{body} hr 00000000"));
@@ -3229,10 +3231,11 @@ impl D2d {
                     return Err(Fail::Bad);
                 }
                 let Some(g) = g else { return Ok(true) };
-                let v = if t[0] == "d2area" { area(&g, tol)? } else { Measure::Value(length(&g, tol)?) };
+                let v = if command == "d2area" { area(&g, tol)? } else { Measure::Value(length(&g, tol)?) };
+                let name = command.strip_prefix("d2").ok_or(Fail::Bad)?;
                 match v {
-                    Measure::Value(v) => out.push(format!("{} 00000000 {}", &t[0][2..], hex(v))),
-                    Measure::BadNumber => out.push(format!("{} 88990011 {}", &t[0][2..], hex(-1.0))),
+                    Measure::Value(v) => out.push(format!("{name} 00000000 {}", hex(v))),
+                    Measure::BadNumber => out.push(format!("{name} 88990011 {}", hex(-1.0))),
                 }
             }
             "d2cmp" => {
@@ -3273,9 +3276,10 @@ impl D2d {
     /// the target's state ops: d2info, d2dpi, d2tags, d2flush, d2state, d2clip, d2unclip
     fn state(&mut self, op: &Op, out: &mut Vec<String>) -> Res<()> {
         let t = &op.tok;
+        let command = t.first().ok_or(Fail::Bad)?.as_str();
         let len = t.len();
         let want = |n: usize| (len == n).ok_or(Fail::Bad);
-        match t[0].as_str() {
+        match command {
             "d2info" => {
                 want(1)?;
                 let Some(tg) = &self.t else { out.push("nort".into()); return Ok(()) };
@@ -3313,7 +3317,7 @@ impl D2d {
                     _ => return Err(Fail::Bad),
                 };
                 let Some(parent) = &self.t else { out.push("nort".into()); return Ok(()) };
-                let begin = t[0] == "d2compatbegin";
+                let begin = command == "d2compatbegin";
                 hit(if begin { clause::D2D_RT_COMPATIBLE_SESSION } else { clause::D2D_RT_COMPATIBLE });
                 let alpha_only = explicit_alpha_only.unwrap_or(parent.alpha_only);
                 if (alpha_only && (gdi || alpha == BitmapAlpha::Ignore)) || (!alpha_only && alpha == BitmapAlpha::Straight) {
@@ -3476,7 +3480,7 @@ impl D2d {
                 };
                 let mask = if end == 7 { Some(Self::slot(op, 6)?) } else { None };
                 let mask = match mask {
-                    Some(i) => match &self.g[i] {
+                    Some(i) => match self.g.get(i).ok_or(Fail::Bad)? {
                         Some(g) => Some(g.clone()),
                         None => return Err(Fail::Bad),
                     },
@@ -3879,7 +3883,7 @@ impl D2d {
                     tg.fail(D2DERR_PUSH_POP_UNBALANCED, Drawn::Kept);
                     return Ok(());
                 }
-                match (t[0].as_str(), tg.stack.last()) {
+                match (command, tg.stack.last()) {
                     ("d2poplayer", Some(Pushed::Layer(l))) => {
                         let l = l.clone();
                         tg.px = l.composite(&tg.px, tg.w)?;
@@ -4035,11 +4039,12 @@ impl D2d {
     }
 
     fn draw(&mut self, op: &Op, out: &mut Vec<String>) -> Res<()> {
-        if !self.parents.is_empty() && op.tok[0] == "d2read" { return Err(Fail::Bad); }
         let t = &op.tok;
+        let command = t.first().ok_or(Fail::Bad)?.as_str();
+        if !self.parents.is_empty() && command == "d2read" { return Err(Fail::Bad); }
         let len = t.len();
         let color = |at: usize| -> Res<[i64; 4]> { Ok([n(op, at)?, n(op, at + 1)?, n(op, at + 2)?, n(op, at + 3)?]) };
-        match t[0].as_str() {
+        match command {
             "d2target" => {
                 if !self.parents.is_empty() { return Err(Fail::Bad); }
                 let (w, h) = (n(op, 1)?, n(op, 2)?);
@@ -4094,9 +4099,9 @@ impl D2d {
                 }
             }
             "d2grad" | "d2gradg" => {
-                let geometry = t[0] == "d2gradg";
+                let geometry = command == "d2gradg";
                 let (first, shape) = if geometry {
-                    (2, self.g[Self::slot(op, 1)?].clone())
+                    (2, self.g.get(Self::slot(op, 1)?).ok_or(Fail::Bad)?.clone())
                 } else {
                     (5, Some(Geom::Rect([f(op, 1)?, f(op, 2)?, f(op, 3)?, f(op, 4)?])))
                 };
@@ -4218,29 +4223,29 @@ impl D2d {
                 return Ok(());
             }
             "d2fill" | "d2fillg" | "d2fillo" | "d2fillell" | "d2fillrrect" => {
-                let (g, c, o) = if t[0] == "d2fillell" {
+                let (g, c, o) = if command == "d2fillell" {
                     if len != 9 {
                         return Err(Fail::Bad);
                     }
                     (Some(Geom::Ell([f(op, 1)?, f(op, 2)?, f(op, 3)?, f(op, 4)?])), color(5)?, 1.0)
-                } else if t[0] == "d2fillrrect" {
+                } else if command == "d2fillrrect" {
                     if len != 11 {
                         return Err(Fail::Bad);
                     }
                     let shape = [f(op, 1)?, f(op, 2)?, f(op, 3)?, f(op, 4)?, f(op, 5)?, f(op, 6)?];
                     (Some(Geom::RRect(shape)), color(7)?, 1.0)
-                } else if t[0] == "d2fillg" {
+                } else if command == "d2fillg" {
                     let g = Self::slot(op, 1)?;
                     let c = color(2)?;
                     if len != 6 {
                         return Err(Fail::Bad);
                     }
-                    (self.g[g].clone(), c, 1.0)
+                    (self.g.get(g).ok_or(Fail::Bad)?.clone(), c, 1.0)
                 } else {
                     let r = [f(op, 1)?, f(op, 2)?, f(op, 3)?, f(op, 4)?];
                     let c = color(5)?;
-                    let o = if t[0] == "d2fillo" { f(op, 9)? } else { 1.0 };
-                    if len != if t[0] == "d2fillo" { 10 } else { 9 } {
+                    let o = if command == "d2fillo" { f(op, 9)? } else { 1.0 };
+                    if len != if command == "d2fillo" { 10 } else { 9 } {
                         return Err(Fail::Bad);
                     }
                     (Some(Geom::Rect(r)), c, o)
@@ -4253,7 +4258,7 @@ impl D2d {
                     out.push("nogeom".into());
                     return Ok(());
                 };
-                if matches!(t[0].as_str(), "d2fillell" | "d2fillrrect") {
+                if matches!(command, "d2fillell" | "d2fillrrect") {
                     hit(clause::D2D_RT_FILL_PRIMITIVE);
                 }
                 if o != 1.0 {
@@ -4262,7 +4267,7 @@ impl D2d {
                 if tg.fault.is_some() {
                     return Ok(());
                 }
-                if matches!(t[0].as_str(), "d2fillg" | "d2fillell" | "d2fillrrect")
+                if matches!(command, "d2fillg" | "d2fillell" | "d2fillrrect")
                     && (tg.device_matrix().iter().any(|v| !v.is_finite()) || g.rejects_nonfinite_fill())
                 {
                     hit(clause::D2D_FILL_GEOMETRY_NONFINITE);
@@ -4274,18 +4279,18 @@ impl D2d {
                 return Ok(());
             }
             "d2drawg" | "d2drawgstyle" | "d2drawrect" | "d2drawell" | "d2drawrrect" => {
-                let (g, width_at) = match t[0].as_str() {
+                let (g, width_at) = match command {
                     "d2drawrect" => (Some(Geom::Rect([f(op, 1)?, f(op, 2)?, f(op, 3)?, f(op, 4)?])), 5),
                     "d2drawell" => (Some(Geom::Ell([f(op, 1)?, f(op, 2)?, f(op, 3)?, f(op, 4)?])), 5),
                     "d2drawrrect" => (Some(Geom::RRect([
                         f(op, 1)?, f(op, 2)?, f(op, 3)?, f(op, 4)?, f(op, 5)?, f(op, 6)?,
                     ])), 7),
-                    _ => (self.g[Self::slot(op, 1)?].clone(), 2),
+                    _ => (self.g.get(Self::slot(op, 1)?).ok_or(Fail::Bad)?.clone(), 2),
                 };
                 let w = f(op, width_at)?;
                 let c = color(width_at + 1)?;
                 let color_end = width_at + 5;
-                let style_at = match t[0].as_str() {
+                let style_at = match command {
                     "d2drawgstyle" => Some(color_end),
                     "d2drawrect" | "d2drawell" | "d2drawrrect" if t.get(color_end).is_some_and(|word| word == "style") => {
                         Some(color_end + 1)
@@ -4316,7 +4321,7 @@ impl D2d {
                     return Ok(());
                 };
                 if input.as_ref().is_some_and(|s| !s.valid_enums() || !s.valid_pattern()) {
-                    let name = t.first().and_then(|word| word.strip_prefix("d2")).ok_or(Fail::Bad)?;
+                    let name = command.strip_prefix("d2").ok_or(Fail::Bad)?;
                     out.push(format!("{name} stroke hr {E_INVALIDARG:08x}"));
                     return Ok(());
                 }
@@ -4324,7 +4329,7 @@ impl D2d {
                     return Ok(());
                 }
                 let world = tg.device_matrix();
-                if t[0] == "d2drawrect" && input.is_none() {
+                if command == "d2drawrect" && input.is_none() {
                     let Geom::Rect(rect) = g else { return Err(Fail::Bad) };
                     if !w.is_finite() || rect.into_iter().chain(world).any(|v| !v.is_finite()) {
                         hit(clause::D2D_STROKE_RECT);
@@ -4386,7 +4391,7 @@ impl D2d {
                 return Ok(());
             }
             "d2bmp" | "d2bmpwic" => {
-                let from_wic = t[0] == "d2bmpwic";
+                let from_wic = command == "d2bmpwic";
                 let i = n(op, 1)?;
                 let (w, h) = (n(op, 2)?, n(op, 3)?);
                 let source = t.get(4).map(String::as_str);
@@ -4512,7 +4517,7 @@ impl D2d {
                 return Ok(());
             }
             "d2bmpcopy" | "d2bmprt" => {
-                let from_target = t[0] == "d2bmprt";
+                let from_target = command == "d2bmprt";
                 let dst = Self::bitmap_slot(n(op, 1)?)?;
                 let src = if from_target { None } else { Some(Self::bitmap_slot(n(op, 2)?)?) };
                 let mut at = if from_target { 2usize } else { 3usize };
@@ -4740,7 +4745,7 @@ impl D2d {
             }
             "d2drawbmp" | "d2bbrush" => {
                 let i = n(op, 1)?;
-                let draw = t[0] == "d2drawbmp";
+                let draw = command == "d2drawbmp";
                 let word = |k: usize| t.get(k).map(String::as_str).unwrap_or("");
                 let destination = if draw && word(2) == "null" {
                     None
