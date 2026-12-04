@@ -1094,3 +1094,93 @@ d3dclear 0xff020509
 d3dline 0xff5694bf/0xff9e455c 129 -137 -194 186
 d3ddump
 end
+case line-outside-target-left-rgb7
+d3d 7
+d3ddev rgb 32 9 7
+d3drs set 22 1
+d3dclear 0xff020509
+d3dline 0xffd835a2/0xff398d23 -18 32 -1 96
+d3ddump
+end
+case line-outside-target-top-mmx7
+d3d 7
+d3ddev mmx 565 9 7
+d3drs set 22 1
+d3dclear 0xff020509
+d3dline 0xffd835a2 82 -1 67 -16
+d3ddump
+end
+case line-outside-target-left-guard-mmx7
+d3d 7
+d3ddev mmx 24 9 7
+d3drs set 22 1
+d3dclear 0xff020509
+d3dline 0xffd835a2/0xff398d23 -1 87 -1 65600
+d3ddump
+end
+case line-outside-target-top-rgb3
+d3d 3
+d3ddev rgb 555 9 7
+d3drs set 22 1
+d3dclear 0xff020509
+d3dline 0xffd835a2/0xff398d23 95 -6 16 -1
+d3ddump
+end
+case line-outside-target-left-mmx2
+d3d 2
+d3ddev mmx 32 9 7
+d3drs set 22 1
+d3dclear 0xff020509
+d3dline 0xffd835a2/0xff398d23 -4 95 -1 16
+d3ddump
+end
+case line-outside-target-left-zero-control
+d3d 7
+d3ddev rgb 32 9 7
+d3drs set 22 1
+d3dclear 0xff020509
+d3dline 0xffd835a2/0xff398d23 -18 32 0 96
+d3ddump
+end
+case line-outside-target-top-zero-control
+d3d 3
+d3ddev rgb 555 9 7
+d3drs set 22 1
+d3dclear 0xff020509
+d3dline 0xffd835a2 95 -6 16 0
+d3ddump
+end
+case line-outside-target-right-boundary
+d3d 7
+d3ddev mmx 24 9 7
+d3drs set 22 1
+d3dclear 0xff020509
+d3dline 0xffd835a2 144 16 146 96
+d3ddump
+end
+case line-outside-target-bottom-boundary
+d3d 2
+d3ddev rgb 565 9 7
+d3drs set 22 1
+d3dclear 0xff020509
+d3dline 0xffd835a2 16 112 112 114
+d3ddump
+end
+case line-outside-target-wire-top
+d3d 7
+d3ddev rgb 565 9 7
+d3drs set 22 1
+d3drs set 8 2
+d3dclear 0xff020509
+d3dtri 0xffd835a2 59 -8 16 -6 34 78
+d3ddump
+end
+case line-outside-target-wire-left
+d3d 7
+d3ddev rgb 565 9 7
+d3drs set 22 1
+d3drs set 8 2
+d3dclear 0xff020509
+d3dtri 0xffd835a2 -1 88 -6 25 119 53
+d3ddump
+end
