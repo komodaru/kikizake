@@ -9512,6 +9512,7 @@ end");
     tess_centered_hollow_cubic_vertex_cases(&mut s);
     tess_joined_peak_return_cases(&mut s);
     tess_exact_band_split_cases(&mut s);
+    opacity_mask_finer_axis_cases(&mut s);
     s
 }
 
@@ -13488,6 +13489,51 @@ fn tess_centered_pentagon_cases(s: &mut String) {
                 writeln!(s, " z\nd2tess 0 .25\nend");
             }
         }
+    }
+}
+
+fn opacity_mask_finer_axis_cases(s: &mut String) {
+    for (suffix, commands) in [
+        ("clipped", "d2target 6 2
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 8 2 a8 00ff00ff00ff00ff00ff00ff00ff00ff
+d2opacitymask 0 graphics 255 255 255 255 3.01953125 .03173828125 13.14453125 2.03173828125 0 0 8 2
+d2read"),
+        ("boundary-control", "d2target 7 2
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 8 2 a8 00ff00ff00ff00ff00ff00ff00ff00ff
+d2opacitymask 0 graphics 255 255 255 255 3.01953125 .03173828125 13.14453125 2.03173828125 0 0 8 2
+d2read"),
+        ("a8-exchanged", "d2target 1 2
+d2aa aliased
+d2dpi 168 192
+d2clear 166 32 179 174
+d2bmp 0 5 3 a8 dpi 192 96 c62b419b2ac66a021b5b1517f63162
+d2xform 0.0 0.5 1 0 0.0 0.0
+d2opacitymask 0 graphics 190 254 163 145 0.9990234375 -2.85602678571429 19.0458984375 2.90290178571429 0 0 2.5 3
+d2read"),
+        ("bgra-reflected", "d2target 4 1
+d2aa aliased
+d2dpi 48 120
+d2clear 50 37 16 110
+d2bmp 0 3 5 dpi 144 120 0000005b000000170000008d000000b300000078000000a8000000e90000000a0000004d000000430000006a0000006500000098000000c5000000e6
+d2xform -1 0 0 2 8.0 0.0
+d2opacitymask 0 natural 2 99 110 228 -8.00390625 -0.399609375 1.65234375 20.131640625 0 0 2 4
+d2read"),
+        ("bgra-scaled", "d2target 3 1
+d2aa aliased
+d2dpi 48 120
+d2clear 65 210 196 208
+d2bmp 0 5 3 dpi 96 96 000000ed0000001c000000fb000000470000003f000000ae000000650000003f000000800000004c00000038000000c2000000cc00000096000000a7
+d2xform 0.5 0.0 0 1 0.0 0.0
+d2opacitymask 0 natural 144 101 153 153 -0.005859375 -0.001171875 51.556640625 19.386328125 0 0 5 3
+d2read"),
+    ] {
+        writeln!(s, "case opacity-mask-filtered-finer-axis-{suffix}
+{commands}
+end");
     }
 }
 

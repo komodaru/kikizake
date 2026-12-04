@@ -4850,16 +4850,18 @@ impl D2d {
                     let power_of_two_extents = bmp.w.is_power_of_two() && bmp.h.is_power_of_two();
                     let translation_grid = if power_of_two_extents { 2048.0 } else { 4096.0 };
                     let between_weights = |scale: f32, offset: f32, round, visible: Option<(f64, i32, i32)>| {
-                        let ticks = scale * 16.0;
+                        let fractional_bits = if visible.is_some() { 6 } else { 4 };
+                        let unit = 1_u8.wrapping_shl(fractional_bits);
+                        let ticks = scale * f32::from(unit);
                         if !(0.25..=16.0).contains(&scale) || ticks.fract() != 0.0
                             || offset.abs() > 512.0 || (offset * translation_grid).fract() != 0.0
                         {
                             return false;
                         }
-                        // Reduce the sixteenth-unit scale to its smallest denominator.
+                        // Reduce the scale to its smallest dyadic denominator.
                         let ticks = ticks as i32;
-                        let shift = ticks.trailing_zeros().min(4);
-                        let denominator = 16_u8.wrapping_shr(shift);
+                        let shift = ticks.trailing_zeros().min(fractional_bits);
+                        let denominator = unit.wrapping_shr(shift);
                         if denominator > 4 && visible.is_none() {
                             return false;
                         }
