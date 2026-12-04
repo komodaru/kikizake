@@ -606,6 +606,40 @@ fn retraced_triangle_stem(lines: &[Line], stem: &Line) -> bool {
     turns == 1
 }
 
+// In Alternate fill, two opposite spans that end at the same vertex can
+// cross a boundary without contributing a boundary of their own. Once the
+// overlapping spans have been cut together, a crossing from the right that
+// continues through their common end uses the boundary and the second span.
+fn crossing_past_shared_end(
+    pair: &[(usize, I, I, usize)],
+    crossings: &Crossings,
+    lines: &[Line],
+    edges: &[Edge],
+    tails: &[Chain],
+    heads: &[Chain],
+) -> Option<(f64, f64)> {
+    let ([_, _, _], [tl, tm, tr], [hl, hm, hr]) = (pair, tails, heads) else { return None };
+    let (a, b, incoming) = (&edges[tl.edge], &edges[tm.edge], &edges[tr.edge]);
+    let outgoing = &edges[hl.edge];
+    if tl.usable || tm.usable || !tr.usable || !hl.usable || hm.usable || hr.usable
+        || tr.left != hl.left || outgoing.line != incoming.line
+    {
+        return None;
+    }
+    let (first, second, boundary) = (&lines[a.line], &lines[b.line], &lines[incoming.line]);
+    if first.tag == second.tag || first.dir == second.dir || first.s == second.s
+        || first.e != second.e || cross(first.d(), second.d()) != 0
+        || a.a != b.a || !crossings.contains_key(&a.a)
+        || !sweep(Q::int(boundary.s), Q::int(first.s)).is_lt()
+        || !sweep(Q::int(boundary.s), Q::int(second.s)).is_lt()
+        || !sweep(Q::int(first.e), Q::int(boundary.e)).is_lt()
+        || sweep(outgoing.b, Q::int(first.e)).is_lt()
+    {
+        return None;
+    }
+    Some(pair_point(boundary, second, incoming.line < b.line))
+}
+
 // Some crossings evaluate the incoming right span instead of the left span.
 // The resulting doubles determine whether a near-collinear band emits an ear.
 fn intersection_point(
@@ -922,9 +956,15 @@ fn scan_in(wind: bool, figs: &[Vec<(i128, i128)>]) -> Res<Scan> {
         let ut: Vec<usize> = (0..tails.len()).filter(|&k| tails[k].usable).collect();
         let uh: Vec<usize> = (0..hs.len()).filter(|&k| hs[k].usable).collect();
         let p = if let Some(crossing) = inner.get(&v) {
-            let point = intersection_point(
-                crossing, &inner, &lines, &edges, &tails, &hs, &peaks, &separate_sweep_rows, &figs,
-            )?;
+            let shared_end = if wind { None } else {
+                crossing_past_shared_end(crossing, &inner, &lines, &edges, &tails, &hs)
+            };
+            let point = match shared_end {
+                Some(point) => point,
+                None => intersection_point(
+                    crossing, &inner, &lines, &edges, &tails, &hs, &peaks, &separate_sweep_rows, &figs,
+                )?,
+            };
             at.insert(v, point);
             point
         } else {
