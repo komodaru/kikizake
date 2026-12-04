@@ -1783,8 +1783,8 @@ impl HorizontalRamp {
     fn sample(&self, x: usize, n: usize) -> Option<(i64, u32)> {
         match *self {
             Self::Fixed { left, start, step } if x >= left => {
-                let fixed = (start + step * (x - left) as i64 + 128) >> 8;
-                Some((fixed >> 8, (fixed & 255) as u32))
+                let distance = i64::try_from(x - left).ok()?;
+                Some(fixed_ramp_sample((start + step * distance + 128) >> 8))
             }
             Self::Wide { left, right, start, step } if (left..right).contains(&x) => {
                 const BAND_COLUMNS: usize = 16;
@@ -1794,22 +1794,19 @@ impl HorizontalRamp {
                 let end = right.min(tile + BAND_COLUMNS);
                 let offset = x - band;
                 let lane = offset % LANES;
-                let mut u = start + step * (band - left) as f32;
+                let mut u = start + step * device_coord(band - left);
                 for _ in 0..offset / LANES {
-                    u += step * LANES as f32;
+                    u += step * device_coord(LANES);
                 }
                 if x - lane + LANES <= end {
-                    u += step * lane as f32;
+                    u += step * device_coord(lane);
                 } else {
                     // A short group finishes with scalar additions.
                     for _ in 0..lane {
                         u += step;
                     }
                 }
-                let p = u * n as f32 - 0.5;
-                let i = p.floor();
-                let weight = ((p - i) * 256.0 + 0.5).floor() as u32;
-                Some((i as i64, weight))
+                Some(ramp_texel(u * device_coord(n) - 0.5, 0.5))
             }
             _ => None,
         }
@@ -1828,12 +1825,12 @@ impl VerticalRamp {
     fn sample(&self, y: usize, n: usize) -> (i64, u32) {
         const BAND_ROWS: usize = 8;
         let band = (y - y % BAND_ROWS).max(self.top);
-        let mut u = self.start + self.step * (band - self.top) as f32;
+        let mut u = self.start + self.step * device_coord(band - self.top);
         for _ in band..y {
             u += self.step;
         }
-        let fixed = ((u * n as f32 - 0.5) * 256.0).round_ties_even() as i64;
-        (fixed >> 8, (fixed & 255) as u32)
+        let fixed = ramp_index(((u * device_coord(n) - 0.5) * 256.0).round_ties_even());
+        fixed_ramp_sample(fixed)
     }
 }
 
@@ -2269,10 +2266,10 @@ impl Ramp {
         if !left.is_finite() || !top.is_finite() || !right.is_finite() {
             return;
         }
-        let first_pixel = match target.st.aa {
-            Antialias::Aliased => |v: f32| (v - 0.5).ceil() as usize,
-            Antialias::PerPrimitive => |v: f32| v.floor() as usize,
-        };
+        let first_pixel = |v: f32| pixel_index(f64::from(match target.st.aa {
+            Antialias::Aliased => (v - 0.5).ceil(),
+            Antialias::PerPrimitive => v.floor(),
+        }));
         let right = first_pixel(right);
         // The covered part of the backing raster determines the texture span.
         let (left, top, right) = target.stack.iter().fold(
@@ -2286,7 +2283,7 @@ impl Ramp {
             },
         );
         if a == 0.0 {
-            let start = b * (top as f32 + 0.5) + c;
+            let start = b * (device_coord(top) + 0.5) + c;
             if top < target.h && start.is_finite() && b.is_finite() {
                 self.vertical_span = Some(VerticalRamp { top, start, step: b });
             }
@@ -2295,15 +2292,16 @@ impl Ramp {
         if left >= target.w {
             return;
         }
-        let n = self.tex.len() as f32;
+        let n = device_coord(self.tex.len());
         let step = a * n;
-        let start = step * (left as f32 + 0.5) + (c * n - 0.5);
+        let start = step * (device_coord(left) + 0.5) + (c * n - 0.5);
         let to_fixed = |v: f32| -> Option<i64> {
             let rounded = f64::from(v * 65536.0).round_ties_even();
             (f64::from(i32::MIN)..=f64::from(i32::MAX)).contains(&rounded).then_some(rounded as i64)
         };
         if let (Some(start), Some(step)) = (to_fixed(start), to_fixed(step)) {
-            let last = start + step * (target.w - 1 - left) as i64;
+            let Ok(distance) = i64::try_from(target.w - 1 - left) else { return };
+            let last = start + step * distance;
             if i32::try_from(last).is_ok() {
                 self.horizontal_span = Some(HorizontalRamp::Fixed { left, start, step });
                 return;
@@ -2312,12 +2310,12 @@ impl Ramp {
         if target.st.aa != Antialias::Aliased || self.ext == Extend::Clamp || left >= right {
             return;
         }
-        let last = step * (right as f32 - 0.5) + (c * n - 0.5);
+        let last = step * (device_coord(right) - 0.5) + (c * n - 0.5);
         // A span wholly outside the fixed-point interval uses periodic floating-point sampling.
         let beyond_fixed = (start >= 32768.0 && last >= 32768.0)
             || (start < -32768.0 && last < -32768.0);
         if beyond_fixed && start.is_finite() && last.is_finite() {
-            let start = a * (left as f32 + 0.5) + c;
+            let start = a * (device_coord(left) + 0.5) + c;
             self.horizontal_span = Some(HorizontalRamp::Wide { left, right, start, step: a });
         }
     }
@@ -2389,8 +2387,8 @@ impl Ramp {
                 // A signed 24.8 coordinate at or above 2^31 addresses texel zero
                 // for both periodic modes. Clamp addresses the endpoint.
                 let periodic_limit = f32::from_bits(0x4f00_0000);
-                let q = if self.ext != Extend::Clamp && fixed >= periodic_limit { 0 } else { fixed as i64 };
-                let (i, w) = (q >> 8, (q & 255) as u32);
+                let q = if self.ext != Extend::Clamp && fixed >= periodic_limit { 0 } else { ramp_index(fixed) };
+                let (i, w) = fixed_ramp_sample(q);
                 let (c0, c1) = (self.tex[self.ext.index(i, n)], self.tex[self.ext.index(i + 1, n)]);
                 let ([b0, g0, r0, a0], [b1, g1, r1, a1]) = (c0, c1);
                 return [(b0, b1), (g0, g1), (r0, r1), (a0, a1)].map(|(lo, hi)| {
@@ -2406,7 +2404,6 @@ impl Ramp {
             }
         };
         let p = u * n as f32 - 0.5;
-        let i = p.floor();
         let (fraction_bias, channel_bias) = if round { (0.5, 128) } else { (0.0, 0) };
         let sample = self.horizontal_span.as_ref().and_then(|span| span.sample(x, n));
         let (i, w) = if let Some(sample) = sample {
@@ -2414,7 +2411,7 @@ impl Ramp {
         } else if let Some(span) = self.vertical_span.as_ref().filter(|span| y >= span.top) {
             span.sample(y, n)
         } else {
-            (i as i64, ((p - i) * 256.0 + fraction_bias).floor() as u32)
+            ramp_texel(p, fraction_bias)
         };
         let (c0, c1) = (self.tex[self.ext.index(i, n)], self.tex[self.ext.index(i.saturating_add(1), n)]);
         let pixel = [0, 1, 2, 3].map(|k| {
@@ -2466,9 +2463,28 @@ impl Paint<'_> {
     }
 }
 
+// Backing dimensions are at most 2^23 and ramp tables are smaller still.
+fn device_coord(index: usize) -> f32 {
+    single(f64::from(u32::try_from(index).unwrap_or(u32::MAX)))
+}
+
+fn ramp_index(position: f32) -> i64 {
+    position as i64
+}
+
+fn fixed_ramp_sample(position: i64) -> (i64, u32) {
+    let [fraction, ..] = position.to_le_bytes();
+    (position >> 8, u32::from(fraction))
+}
+
+fn ramp_texel(position: f32, fraction_bias: f32) -> (i64, u32) {
+    let whole = position.floor();
+    (ramp_index(whole), ((position - whole) * 256.0 + fraction_bias).floor() as u32)
+}
+
 /// Device pixels are sampled at their centers in the single-precision transform.
 fn device_pixel_center(x: usize, y: usize) -> P {
-    (x as f32 + 0.5, y as f32 + 0.5)
+    (device_coord(x) + 0.5, device_coord(y) + 0.5)
 }
 
 // Interpolating equal alpha at both taps is independent of the weight.
@@ -2882,9 +2898,13 @@ fn paired_pixels<'a>(
     })
 }
 
+fn pixel_index(position: f64) -> usize {
+    position as usize
+}
+
 fn pixel_bounds(b: [f64; 4]) -> [usize; 4] {
     let [l, t, r, b] = b;
-    [l.floor(), t.floor(), r.ceil(), b.ceil()].map(|v| v as usize)
+    [l.floor(), t.floor(), r.ceil(), b.ceil()].map(pixel_index)
 }
 
 fn intersect_bounds([l, t, r, b]: [usize; 4], [ml, mt, mr, mb]: [usize; 4]) -> [usize; 4] {
