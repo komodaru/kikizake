@@ -9410,7 +9410,108 @@ end");
     transformed_point_rectangle_dash_cases(&mut s);
     line_rectangle_dash_cases(&mut s);
     sheared_line_rectangle_dash_cases(&mut s);
+    implicit_rectangle_widen_cases(&mut s);
     s
+}
+
+fn implicit_rectangle_widen_cases(s: &mut String) {
+    for (name, commands) in [
+        ("vertical-crosses-corner", "d2rect 0 -0.625 0.625 -0.625 1.625
+d2widenstyle 0 1 0.125 3 1 3 0 1.375 4 8"),
+        ("vertical-crosses-corner-identity", "d2rect 0 -0.625 0.625 -0.625 1.625
+d2widenstyle 0 1 0.125 3 1 3 0 1.375 4 8 1 0 0 1 0 0"),
+        ("horizontal-crosses-corner", "d2rect 0 0.5 0.4375 0.8125 0.4375
+d2widenstyle 0 0.75 0.5 3 0 0 3 1 4 1.5"),
+        ("horizontal-crosses-corner-identity", "d2rect 0 0.5 0.4375 0.8125 0.4375
+d2widenstyle 0 0.75 0.5 3 0 0 3 1 4 1.5 1 0 0 1 0 0"),
+        ("vertical-negative-phase", "d2rect 0 3.6875 -1.0 3.6875 7.0
+d2widenstyle 0 0.125 0.5 0 0 0 3 1 2 -12"),
+        ("vertical-leading-zero-dash", "d2rect 0 1.625 4.25 1.625 4.125
+d2widenstyle 0 -0.75 0.125 2 1 2 0 1.375 5 0 dashes 0 1 .5 .5"),
+        ("horizontal-short-period", "d2rect 0 -0.875 2.875 7.125 2.875
+d2widenstyle 0 0.25 0.25 2 2 1 3 0.75 5 1 dashes 0.125 .025"),
+        ("horizontal-gap-at-corner", "d2rect 0 1.4375 4.0625 3.4375 4.0625
+d2widenstyle 0 2 0.25 1 0 3 2 0.75 2 2"),
+        ("horizontal-gap-at-corner-identity", "d2rect 0 1.4375 4.0625 3.4375 4.0625
+d2widenstyle 0 2 0.25 1 0 3 2 0.75 2 2 1 0 0 1 0 0"),
+        ("vertical-gap-at-corner", "d2rect 0 5.9375 5.625 5.9375 7.625
+d2widenstyle 0 0.125 0.5 0 2 0 1 0.75 2 1"),
+        ("horizontal-custom-gap", "d2rect 0 3.375 0.625 5.375 0.625
+d2widenstyle 0 6.25 0.5 1 0 3 2 0.75 5 4 dashes 0 1 .5 .5"),
+        ("dash-ends-at-corner", "d2rect 0 1 3 4 3
+d2widenstyle 0 1 .25 0 0 0 0 10 1 0"),
+        ("dash-crosses-corner", "d2rect 0 1 3 3.875 3
+d2widenstyle 0 1 .25 0 0 0 0 10 1 0"),
+        ("dash-starts-at-corner", "d2rect 0 1 3 3 3
+d2widenstyle 0 1 .25 0 0 0 0 10 1 3"),
+        ("seam-crosses-zero-side", "d2rect 0 1 3 3 3
+d2widenstyle 0 1 .25 0 0 0 0 10 1 1"),
+        ("zero-pattern-horizontal", "d2rect 0 1 4 6 4
+d2widenstyle 0 2 .25 0 0 2 0 10 5 -3 dashes 0 -0 0"),
+        ("zero-pattern-horizontal-identity", "d2rect 0 1 4 6 4
+d2widenstyle 0 2 .25 0 0 2 0 10 5 -3 1 0 0 1 0 0 dashes 0 -0 0"),
+        ("zero-pattern-vertical", "d2rect 0 4 1 4 7
+d2widenstyle 0 3 .25 0 0 2 2 10 5 -3 dashes 0 -0 0"),
+        ("zero-pattern-vertical-identity", "d2rect 0 4 1 4 7
+d2widenstyle 0 3 .25 0 0 2 2 10 5 -3 1 0 0 1 0 0 dashes 0 -0 0"),
+        ("zero-pattern-oblique", "d2rect 0 4 1 4 7
+d2widenstyle 0 1.5 .25 0 0 2 1 10 5 -3 1 .375 -.25 .75 2 1 dashes 0 -0 0"),
+        ("zero-pattern-width-zero", "d2rect 0 4 1 4 7
+d2widenstyle 0 0 .25 0 0 2 2 10 5 -3 dashes 0 -0 0"),
+        ("zero-pattern-small-pen", "d2rect 0 4 1 4 7
+d2widenstyle 0 0.001 .25 0 0 2 2 10 5 -3 1 0 0 1 0 0 dashes 0 -0 0"),
+        ("attached-translation", "d2rect 0 1.4375 4.0625 3.4375 4.0625
+d2xf 1 0 1 0 0 1 .25 .75
+d2widenstyle 1 2 0.25 1 0 3 2 0.75 2 2"),
+        ("attached-scale", "d2rect 0 1.4375 4.0625 3.4375 4.0625
+d2xf 1 0 2 0 0 .5 .75 1
+d2widenstyle 1 2 0.25 1 0 3 2 0.75 2 2"),
+        ("attached-rotation-crosses-corner", "d2rect 0 1.4375 4.0625 3.4375 4.0625
+d2xf 1 0 0 1 -1 0 11 2
+d2widenstyle 1 2 0.25 1 0 3 2 0.75 2 2"),
+        ("attached-shear", "d2rect 0 1.4375 4.0625 3.4375 4.0625
+d2xf 1 0 1 .25 -.125 1 .25 .75
+d2widenstyle 1 2 0.25 1 0 3 2 0.75 2 2"),
+        ("attached-rotation-gap-at-corner", "d2rect 0 0.8125 0.125 1.8125 0.125
+d2xf 1 0 0 1 -1 0 11 2
+d2widenstyle 1 0.125 0.25 2 0 2 2 0.75 4 -0.5"),
+        ("attached-rotation-explicit-world", "d2rect 0 1.4375 4.0625 3.4375 4.0625
+d2xf 1 0 0 1 -1 0 11 2
+d2widenstyle 1 2 0.25 1 0 3 2 0.75 2 2 1 .375 -.25 .75 2 1"),
+        ("attached-reflection", "d2rect 0 1.4375 4.0625 3.4375 4.0625
+d2xf 1 0 -1 0 0 1 11 2
+d2widenstyle 1 2 0.25 1 0 3 2 0.75 2 2"),
+        ("zero-pattern-draw-h", "d2rect 0 2.8125 1.25 3.0625 1.25
+d2target 18 16
+d2aa per
+d2clear 21 61 93 201
+d2dpi 72 144
+d2xform 1.25 0 0 .75 1 2
+d2drawgstyle 0 0.375 227 31 67 211 2 0 2 2 1.5 5 -1.25 dashes 0 -0
+d2flush
+d2read"),
+        ("zero-pattern-draw-attached-rotation", "d2rect 0 2.8125 1.25 3.0625 1.25
+d2xf 1 0 0 1 -1 0 11 2
+d2target 18 16
+d2aa per
+d2clear 21 61 93 201
+d2dpi 72 144
+d2xform 1.25 0 0 .75 1 2
+d2drawgstyle 1 0.375 227 31 67 211 2 0 2 2 1.5 5 -1.25 dashes 0 -0
+d2flush
+d2read"),
+        ("zero-pattern-draw-v", "d2rect 0 0.84375 0.75 0.84375 3.875
+d2target 18 16
+d2aa per
+d2clear 21 61 93 201
+d2dpi 96 96
+d2xform 0 1 -1 0 12 1
+d2drawgstyle 0 2.625 227 31 67 211 2 2 2 1 10 5 0.75 dashes 0 0 0
+d2flush
+d2read"),
+    ] {
+        writeln!(s, "case implicit-rectangle-widen-{name}\n{commands}\nend");
+    }
 }
 
 fn sheared_line_rectangle_dash_cases(s: &mut String) {
