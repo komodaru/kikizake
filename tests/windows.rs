@@ -156,6 +156,18 @@ fn check_tess_exact_band_splits(arch: u32, recorded: &case::Output, modeled: &ca
     assert_eq!(reference("tess-exact-band-split-reversed"), original, "Windows x{arch}");
 }
 
+fn check_tess_tied_band_splits(arch: u32, recorded: &case::Output, modeled: &case::Output) {
+    let reference = |name: &str| {
+        &recorded.cases.iter().find(|(n, _)| n == name).expect("missing tied band height recording").1
+    };
+    for suffix in ["fixed", "reversed", "lower-tip", "centered", "recut-control"] {
+        let name = format!("tess-band-split-tied-height-{suffix}");
+        let actual = modeled.cases.iter().find(|(n, _)| n == &name).map(|(_, rows)| rows);
+        assert_eq!(actual, Some(reference(&name)), "Windows x{arch} {name}");
+    }
+    assert_eq!(reference("tess-band-split-tied-height-fixed"), reference("tess-band-split-tied-height-reversed"), "Windows x{arch}");
+}
+
 fn check_tess_outer_boundary_exchanges(arch: u32, recorded: &case::Output, modeled: &case::Output) {
     let reference = |name: &str| {
         &recorded.cases.iter().find(|(n, _)| n == name).expect("missing outside boundary exchange recording").1
@@ -852,6 +864,7 @@ fn models_match_windows() {
                 check_tess_centered_vertices(arch, &expected, &actual);
                 check_tess_joined_peak_returns(arch, &expected, &actual);
                 check_tess_exact_band_splits(arch, &expected, &actual);
+                check_tess_tied_band_splits(arch, &expected, &actual);
                 check_tess_outer_boundary_exchanges(arch, &expected, &actual);
                 check_tess_centered_vertex_bits(arch, &expected, &actual);
                 check_tess_hollow_workspace(arch, &expected, &actual);

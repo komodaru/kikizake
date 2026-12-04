@@ -162,6 +162,7 @@ struct Chain {
 struct BandPosition {
     event: usize,
     crossing_row: Option<usize>,
+    right_intersection_y: Option<f64>,
 }
 
 /// a vertex of a band's list
@@ -1064,7 +1065,20 @@ fn scan_in(wind: bool, figs: &[Vec<(i128, i128)>]) -> Res<Scan> {
             previous_crossing = Some((v, row));
             row
         });
-        let position = BandPosition { event, crossing_row };
+        let right_intersection_y = match (crossing, tails.as_slice()) {
+            (Some(pair), [left, right]) if pair.len() == 2 => {
+                let (a, b) = (edge(left.edge)?, edge(right.edge)?);
+                let (l, r) = (line(left.edge)?, line(right.edge)?);
+                if a.a == Q::int(l.s) && b.a == Q::int(r.s) {
+                    let y = pair_point(r, l, b.line < a.line).1;
+                    y.is_finite().then_some(y)
+                } else {
+                    None
+                }
+            }
+            _ => None,
+        };
+        let position = BandPosition { event, crossing_row, right_intersection_y };
         let p = if let Some(crossing) = crossing {
             let shared_end = if wind { None } else {
                 crossing_past_shared_end(crossing, &inner, &lines, &edges, &tails, &hs)
@@ -1135,7 +1149,12 @@ fn scan_in(wind: bool, figs: &[Vec<(i128, i128)>]) -> Res<Scan> {
                             let before = if a.position.crossing_row.is_some()
                                 && a.position.crossing_row == b.position.crossing_row
                             {
-                                a.position.event < b.position.event
+                                // Tied output heights of uncut crossings can
+                                // still differ when evaluated on the right spans.
+                                match (a.position.right_intersection_y, b.position.right_intersection_y) {
+                                    (Some(y), Some(z)) if a.v.1 == b.v.1 && y != z => y > z,
+                                    _ => a.position.event < b.position.event,
+                                }
                             } else {
                                 a.v.1 > b.v.1 || (a.v.1 == b.v.1 && a.v.0 > b.v.0)
                             };
