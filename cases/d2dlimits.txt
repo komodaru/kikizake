@@ -56818,3 +56818,73 @@ d2xform 1 0 0 1 6 .25
 d2opacitymask 0 gdi 147 59 206 197 .5 .25 8.5 1.25 null
 d2read
 end
+case opacity-mask-affine-dyadic-bgra-horizontal-shear
+d2target 8 8
+d2aa aliased
+d2dpi 96 96
+d2clear 22 111 73 126
+d2bmp 0 2 2 00000022000000b300000077000000ec
+d2xform 1 0 .5 1 .25 .125
+d2opacitymask 0 graphics 147 59 206 197 .125 .25 4.125 4.25 null
+d2read
+end
+case opacity-mask-affine-dyadic-a8-reflected-vertical-shear
+d2target 8 8
+d2aa aliased
+d2dpi 96 96
+d2clear 22 111 73 126
+d2bmp 0 4 2 a8 dpi 192 48 ae66192cfba4da16
+d2xform -2 1.5 0 .25 7.125 .25
+d2opacitymask 0 natural 147 59 206 197 .125 .25 2.125 4.25 null
+d2read
+end
+case opacity-mask-affine-dyadic-a8-clipped-shear
+d2target 8 8
+d2aa aliased
+d2dpi 48 192
+d2clear 22 111 73 126
+d2bmp 0 4 4 a8 dpi 192 48 d82c4fa644e219770bca995a38b65ee7
+d2xform 2 0 2.25 .5 .5 .125
+d2opacitymask 0 gdi 147 59 206 197 .125 .125 4.125 4.125 -.5 0 2 inf
+d2read
+end
+case opacity-mask-affine-dyadic-a8-shear-cancelled-origin
+d2target 8 8
+d2aa aliased
+d2dpi 96 96
+d2clear 22 111 73 126
+d2bmp 0 2 2 a8 a711f14c
+d2xform 1 0 .375 1 -93.25 83.125
+d2opacitymask 0 natural 147 59 206 197 124.375 -83.125 128.375 -79.125 null
+d2read
+end
+case opacity-mask-affine-dyadic-bgra-rotated
+d2target 8 8
+d2aa aliased
+d2dpi 96 96
+d2clear 22 111 73 126
+d2bmp 0 2 2 0000004f00000050000000b300000081
+d2xform .5 .5 -.5 .5 4.125 .125
+d2opacitymask 0 graphics 147 59 206 197 .125 .25 4.125 8.25 null
+d2read
+end
+case opacity-mask-affine-dyadic-a8-diagonal-reflected
+d2target 8 8
+d2aa aliased
+d2dpi 96 96
+d2clear 22 111 73 126
+d2bmp 0 4 2 a8 dpi 192 48 ae66192cfba4da16
+d2xform -1 -1 -1 1 7.125 4.125
+d2opacitymask 0 gdi 147 59 206 197 .125 .0625 4.125 4.0625 null
+d2read
+end
+case opacity-mask-affine-dyadic-a8-diagonal-target-dpi
+d2target 8 8
+d2aa aliased
+d2dpi 48 192
+d2clear 22 111 73 126
+d2bmp 0 4 2 a8 ae66192cfba4da16
+d2xform 2 .5 -2 .5 8.25 .125
+d2opacitymask 0 natural 147 59 206 197 .25 .125 4.25 2.125 null
+d2read
+end

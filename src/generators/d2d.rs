@@ -9482,6 +9482,7 @@ end");
     opacity_mask_integer_filter_cases(&mut s);
     opacity_mask_fractional_filter_cases(&mut s);
     opacity_mask_world_scale_cases(&mut s);
+    opacity_mask_affine_dyadic_cases(&mut s);
     s
 }
 
@@ -13163,6 +13164,29 @@ fn opacity_mask_world_scale_cases(s: &mut String) {
         ("a8-dyadic-dpi", "48 192", "2 4 a8 dpi 384 48 ae66192cfba4da16", "1 0 0 1 6 .25", "gdi", ".5 .25 8.5 1.25 null"),
     ] {
         writeln!(s, "case opacity-mask-world-scale-{name}
+d2target 8 8
+d2aa aliased
+d2dpi {dpi}
+d2clear 22 111 73 126
+d2bmp 0 {bitmap}
+d2xform {matrix}
+d2opacitymask 0 {content} 147 59 206 197 {rect}
+d2read
+end");
+    }
+}
+
+fn opacity_mask_affine_dyadic_cases(s: &mut String) {
+    for (name, dpi, bitmap, matrix, content, rect) in [
+        ("bgra-horizontal-shear", "96 96", "2 2 00000022000000b300000077000000ec", "1 0 .5 1 .25 .125", "graphics", ".125 .25 4.125 4.25 null"),
+        ("a8-reflected-vertical-shear", "96 96", "4 2 a8 dpi 192 48 ae66192cfba4da16", "-2 1.5 0 .25 7.125 .25", "natural", ".125 .25 2.125 4.25 null"),
+        ("a8-clipped-shear", "48 192", "4 4 a8 dpi 192 48 d82c4fa644e219770bca995a38b65ee7", "2 0 2.25 .5 .5 .125", "gdi", ".125 .125 4.125 4.125 -.5 0 2 inf"),
+        ("a8-shear-cancelled-origin", "96 96", "2 2 a8 a711f14c", "1 0 .375 1 -93.25 83.125", "natural", "124.375 -83.125 128.375 -79.125 null"),
+        ("bgra-rotated", "96 96", "2 2 0000004f00000050000000b300000081", ".5 .5 -.5 .5 4.125 .125", "graphics", ".125 .25 4.125 8.25 null"),
+        ("a8-diagonal-reflected", "96 96", "4 2 a8 dpi 192 48 ae66192cfba4da16", "-1 -1 -1 1 7.125 4.125", "gdi", ".125 .0625 4.125 4.0625 null"),
+        ("a8-diagonal-target-dpi", "48 192", "4 2 a8 ae66192cfba4da16", "2 .5 -2 .5 8.25 .125", "natural", ".25 .125 4.25 2.125 null"),
+    ] {
+        writeln!(s, "case opacity-mask-affine-dyadic-{name}
 d2target 8 8
 d2aa aliased
 d2dpi {dpi}
