@@ -172,8 +172,23 @@ fn bad() -> Fail {
 
 impl Bands {
     fn node(&mut self, v: (f64, f64)) -> usize {
+        let id = self.nodes.len();
         self.nodes.push(Node { v, prev: None, next: None });
-        self.nodes.len() - 1
+        id
+    }
+
+    fn get(&self, id: usize) -> Res<&Node> {
+        self.nodes.get(id).ok_or_else(bad)
+    }
+
+    fn get_mut(&mut self, id: usize) -> Res<&mut Node> {
+        self.nodes.get_mut(id).ok_or_else(bad)
+    }
+
+    fn link(&mut self, before: usize, after: usize) -> Res<()> {
+        self.get_mut(before)?.next = Some(after);
+        self.get_mut(after)?.prev = Some(before);
+        Ok(())
     }
 
     /// AddLeft / AddRight: the vertex at the chain's end of its band, ears cut while the
@@ -182,30 +197,26 @@ impl Bands {
         let end = c.r.ok_or_else(bad)?;
         let r = self.node(p);
         if c.left {
-            self.nodes[r].next = Some(end);
-            self.nodes[end].prev = Some(r);
-            while let Some(a) = self.nodes[r].next && let Some(b) = self.nodes[a].next {
-                let (aa, bb) = (self.nodes[a].v, self.nodes[b].v);
+            self.link(r, end)?;
+            while let Some(a) = self.get(r)?.next && let Some(b) = self.get(a)?.next {
+                let (aa, bb) = (self.get(a)?.v, self.get(b)?.v);
                 let cr = (bb.1 - aa.1) * (aa.0 - p.0) - (aa.1 - p.1) * (bb.0 - aa.0);
                 if !(cr < 0.0) {
                     break;
                 }
                 self.out.push([aa, p, bb]);
-                self.nodes[r].next = Some(b);
-                self.nodes[b].prev = Some(r);
+                self.link(r, b)?;
             }
         } else {
-            self.nodes[end].next = Some(r);
-            self.nodes[r].prev = Some(end);
-            while let Some(a) = self.nodes[r].prev && let Some(b) = self.nodes[a].prev {
-                let (aa, bb) = (self.nodes[a].v, self.nodes[b].v);
+            self.link(end, r)?;
+            while let Some(a) = self.get(r)?.prev && let Some(b) = self.get(a)?.prev {
+                let (aa, bb) = (self.get(a)?.v, self.get(b)?.v);
                 let cr = (aa.0 - bb.0) * (p.1 - aa.1) - (aa.1 - bb.1) * (p.0 - aa.0);
                 if !(cr < 0.0) {
                     break;
                 }
                 self.out.push([p, aa, bb]);
-                self.nodes[b].next = Some(r);
-                self.nodes[r].prev = Some(b);
+                self.link(b, r)?;
             }
         }
         c.r = Some(r);
@@ -215,20 +226,17 @@ impl Bands {
     /// CreateBands: heads paired left and right into new bands of the one vertex; an
     /// unpaired last one carries on the band of the last tail
     fn create(&mut self, hs: &mut [Chain], list: &[usize], tr: Option<&Chain>, v: (f64, f64)) -> Res<()> {
-        let mut k = 0;
-        while k < list.len() {
-            if k + 1 == list.len() {
-                hs[list[k]].r = Some(tr.and_then(|t| t.r).ok_or_else(bad)?);
-                return Ok(());
-            }
-            let (l, r) = (list[k], list[k + 1]);
-            if !hs[l].left || hs[r].left {
+        let (pairs, remainder) = list.as_chunks::<2>();
+        for &[left, right] in pairs {
+            if !hs.get(left).ok_or_else(bad)?.left || hs.get(right).ok_or_else(bad)?.left {
                 return Err(bad());
             }
             let n = self.node(v);
-            hs[l].r = Some(n);
-            hs[r].r = Some(n);
-            k += 2;
+            hs.get_mut(left).ok_or_else(bad)?.r = Some(n);
+            hs.get_mut(right).ok_or_else(bad)?.r = Some(n);
+        }
+        if let &[last] = remainder {
+            hs.get_mut(last).ok_or_else(bad)?.r = Some(tr.and_then(|tail| tail.r).ok_or_else(bad)?);
         }
         Ok(())
     }
@@ -898,8 +906,8 @@ fn scan_in(wind: bool, figs: &[Vec<(i128, i128)>]) -> Res<Scan> {
     for (k, vs) in on.iter_mut().enumerate() {
         vs.sort_by(|a, b| sweep(*a, *b));
         vs.dedup();
-        for w in vs.windows(2) {
-            edges.push(Edge { a: w[0], b: w[1], line: k });
+        for (&a, &b) in vs.iter().zip(vs.iter().skip(1)) {
+            edges.push(Edge { a, b, line: k });
         }
         for &v in vs.iter() {
             if v.whole() {
@@ -916,45 +924,58 @@ fn scan_in(wind: bool, figs: &[Vec<(i128, i128)>]) -> Res<Scan> {
 
     let mut bands = Bands { nodes: Vec::new(), out: Vec::new() };
     let mut active: Vec<Chain> = Vec::new();
+    let edge = |id: usize| edges.get(id).ok_or_else(bad);
+    let line = |id| lines.get(edge(id)?.line).ok_or_else(bad);
     for v in verts {
-        let ends: Vec<usize> = (0..active.len()).filter(|&i| edges[active[i].edge].b == v).collect();
+        let mut ends = Vec::new();
+        for (index, chain) in active.iter().enumerate() {
+            if edge(chain.edge)?.b == v {
+                ends.push(index);
+            }
+        }
         let pos = match ends.first() {
             Some(&f) => {
-                if ends.iter().enumerate().any(|(k, &i)| i != f + k) {
+                if ends.iter().copied().ne((f..).take(ends.len())) {
                     return Err(bad());
                 }
                 f
             }
-            None => active.iter().filter(|c| lines[edges[c.edge].line].left_of(v)).count(),
+            None => active.iter().try_fold(0usize, |count, chain| {
+                count.checked_add(usize::from(line(chain.edge)?.left_of(v))).ok_or_else(bad)
+            })?,
         };
-        let mut tails: Vec<Chain> = active.drain(pos..pos + ends.len()).collect();
-        let mut hl: Vec<usize> = starts.get(&v).cloned().unwrap_or_default();
-        hl.sort_by(|a, b| head_order(&lines[edges[*a].line], &lines[edges[*b].line]));
-        // classification: the winding left of each head, a pass from the left
-        let mut w: i32 = active[..pos].iter().map(|c| lines[edges[c.edge].line].dir).sum();
-        let mut hs: Vec<Chain> = Vec::new();
-        let mut sig = Vec::new();
-        for &e in &hl {
-            let wl = w;
-            w += lines[edges[e].line].dir;
-            let (fl, fr) = (filled(wl), filled(w));
-            sig.push(fl != fr);
-            hs.push(Chain { edge: e, usable: fl != fr, left: fr, r: None });
+        let end = pos.checked_add(ends.len()).filter(|&end| end <= active.len()).ok_or_else(bad)?;
+        let mut tails: Vec<Chain> = active.drain(pos..end).collect();
+        let mut heads = starts.get(&v).into_iter().flatten()
+            .map(|&id| Ok((id, line(id)?))).collect::<Res<Vec<_>>>()?;
+        heads.sort_by(|(_, a), (_, b)| head_order(a, b));
+        // Classification: the winding left of each head, a pass from the left.
+        let mut winding = active.get(..pos).ok_or_else(bad)?.iter().try_fold(0i32, |winding, chain| {
+            winding.checked_add(line(chain.edge)?.dir).ok_or_else(bad)
+        })?;
+        let mut hs = Vec::new();
+        for (id, line) in heads {
+            let left_filled = filled(winding);
+            winding = winding.checked_add(line.dir).ok_or_else(bad)?;
+            let right_filled = filled(winding);
+            hs.push(Chain { edge: id, usable: left_filled != right_filled, left: right_filled, r: None });
         }
-        // coincident heads: consecutive significant ones to the same vertex, both left out
-        let sl: Vec<usize> = (0..hs.len()).filter(|&k| sig[k]).collect();
-        let mut k = 0;
-        while k + 1 < sl.len() {
-            if edges[hs[sl[k]].edge].b == edges[hs[sl[k + 1]].edge].b {
-                hs[sl[k]].usable = false;
-                hs[sl[k + 1]].usable = false;
-                k += 2;
-            } else {
-                k += 1;
+        // Coincident heads: consecutive significant ones to the same vertex, both left out.
+        let usable = |chains: &[Chain]| chains.iter().enumerate()
+            .filter_map(|(id, chain)| chain.usable.then_some(id)).collect::<Vec<_>>();
+        let mut significant = usable(&hs).into_iter().peekable();
+        while let Some(left) = significant.next() {
+            let Some(&right) = significant.peek() else { break };
+            let left_end = edge(hs.get(left).ok_or_else(bad)?.edge)?.b;
+            let right_end = edge(hs.get(right).ok_or_else(bad)?.edge)?.b;
+            if left_end == right_end {
+                hs.get_mut(left).ok_or_else(bad)?.usable = false;
+                hs.get_mut(right).ok_or_else(bad)?.usable = false;
+                significant.next();
             }
         }
-        let ut: Vec<usize> = (0..tails.len()).filter(|&k| tails[k].usable).collect();
-        let uh: Vec<usize> = (0..hs.len()).filter(|&k| hs[k].usable).collect();
+        let ut = usable(&tails);
+        let uh = usable(&hs);
         let p = if let Some(crossing) = inner.get(&v) {
             let shared_end = if wind { None } else {
                 crossing_past_shared_end(crossing, &inner, &lines, &edges, &tails, &hs)
@@ -973,17 +994,18 @@ fn scan_in(wind: bool, figs: &[Vec<(i128, i128)>]) -> Res<Scan> {
         // 1. the tails, left to right, each adds the vertex
         for &t in &ut {
             // (CArea: the edge's x0 y1 - x1 y0, added for a left boundary, taken away for a right)
-            let a = at[&edges[tails[t].edge].a];
+            let tail = tails.get_mut(t).ok_or_else(bad)?;
+            let a = at.get(&edge(tail.edge)?.a).ok_or_else(bad)?;
             let c = a.0 * p.1 - p.0 * a.1;
-            if tails[t].left {
+            if tail.left {
                 acc += c;
             } else {
                 acc -= c;
             }
-            bands.add(&mut tails[t], p)?;
+            bands.add(tail, p)?;
         }
-        let tl = ut.first().map(|&t| tails[t]);
-        let tr = ut.last().map(|&t| tails[t]);
+        let tl = ut.first().and_then(|&id| tails.get(id)).copied();
+        let tr = ut.last().and_then(|&id| tails.get(id)).copied();
         match (uh.first(), tl) {
             (None, None) => {}
             (None, Some(tl)) => {
@@ -993,59 +1015,54 @@ fn scan_in(wind: bool, figs: &[Vec<(i128, i128)>]) -> Res<Scan> {
                     if ut.len() < 2 {
                         return Err(bad());
                     }
-                    if let Some(pr) = bands.nodes[a].prev {
-                        bands.nodes[pr].next = Some(b);
-                        bands.nodes[b].prev = Some(pr);
+                    if let Some(pr) = bands.get(a)?.prev {
+                        bands.link(pr, b)?;
                     } else {
-                        let l = active[..pos].iter().rposition(|c| c.usable).ok_or_else(bad)?;
-                        active[l].r = Some(b);
-                        bands.nodes[b].prev = None;
+                        let left = active.get_mut(..pos).ok_or_else(bad)?.iter_mut().rfind(|chain| chain.usable).ok_or_else(bad)?;
+                        left.r = Some(b);
+                        bands.get_mut(b)?.prev = None;
                     }
                 }
             }
             (Some(&h0), _) => {
                 // 3. heads
                 let mut rest: &[usize] = &uh;
-                if !hs[h0].left {
+                if !hs.get(h0).ok_or_else(bad)?.left {
                     if let Some(tl) = tl {
-                        hs[h0].r = tl.r;
-                        rest = &uh[1..];
+                        hs.get_mut(h0).ok_or_else(bad)?.r = tl.r;
+                        rest = uh.split_first().ok_or_else(bad)?.1;
                     } else {
                         // a vertex inside a band: split it at its latest vertex
-                        let &hr = uh.last().ok_or_else(bad)?;
-                        if hr == h0 || !hs[hr].left {
+                        let &[_, ref inner @ .., right_head] = uh.as_slice() else { return Err(bad()) };
+                        if right_head == h0 || !hs.get(right_head).ok_or_else(bad)?.left {
                             return Err(bad());
                         }
-                        let l = active[..pos].iter().rposition(|c| c.usable).ok_or_else(bad)?;
-                        let mut s = active[l].r.ok_or_else(bad)?;
-                        while let Some(nx) = bands.nodes[s].next {
-                            let (a, b) = (bands.nodes[s].v, bands.nodes[nx].v);
+                        let left = active.get(..pos).ok_or_else(bad)?.iter().rfind(|chain| chain.usable).ok_or_else(bad)?;
+                        let mut split = left.r.ok_or_else(bad)?;
+                        while let Some(next) = bands.get(split)?.next {
+                            let (a, b) = (bands.get(split)?.v, bands.get(next)?.v);
                             if !(a.1 > b.1 || (a.1 == b.1 && a.0 > b.0)) {
                                 break;
                             }
-                            s = nx;
+                            split = next;
                         }
-                        let t = bands.node(bands.nodes[s].v);
-                        let nx = bands.nodes[s].next;
-                        bands.nodes[t].next = nx;
-                        if let Some(nx) = nx {
-                            bands.nodes[nx].prev = Some(t);
+                        let root = bands.get(split)?;
+                        let (point, next) = (root.v, root.next);
+                        let duplicate = bands.node(point);
+                        if let Some(next) = next {
+                            bands.link(duplicate, next)?;
+                        } else {
+                            let right = active.get_mut(pos..).ok_or_else(bad)?.iter_mut().find(|chain| chain.usable).ok_or_else(bad)?;
+                            right.r = Some(duplicate);
                         }
-                        bands.nodes[s].next = None;
-                        if nx.is_none() {
-                            let r = active[pos..].iter().position(|c| c.usable).ok_or_else(bad)? + pos;
-                            active[r].r = Some(t);
-                        }
-                        hs[h0].r = Some(s);
-                        let mut c = hs[h0];
-                        bands.add(&mut c, p)?;
-                        hs[h0] = c;
-                        hs[hr].r = Some(t);
-                        let mut c = hs[hr];
-                        bands.add(&mut c, p)?;
-                        hs[hr] = c;
-                        let inner: Vec<usize> = uh[1..uh.len() - 1].to_vec();
-                        bands.create(&mut hs, &inner, None, p)?;
+                        bands.get_mut(split)?.next = None;
+                        let left = hs.get_mut(h0).ok_or_else(bad)?;
+                        left.r = Some(split);
+                        bands.add(left, p)?;
+                        let right = hs.get_mut(right_head).ok_or_else(bad)?;
+                        right.r = Some(duplicate);
+                        bands.add(right, p)?;
+                        bands.create(&mut hs, inner, None, p)?;
                         rest = &[];
                     }
                 }
