@@ -2268,7 +2268,8 @@ impl Ramp {
         if (a == 0.0) == (b == 0.0) || self.tex.len() <= 1 {
             return;
         }
-        let Some(bounds @ [left, top, right, _]) = shape.rectangle_device_bounds(world) else { return };
+        let Some([left, top, right, bottom]) = shape.rectangle_device_bounds(world) else { return };
+        let entry_edges = [left, top, bottom];
         if !left.is_finite() || !top.is_finite() || !right.is_finite() {
             return;
         }
@@ -2317,14 +2318,14 @@ impl Ramp {
             return;
         }
         if target.st.aa == Antialias::PerPrimitive {
-            // Fractional coverage at rectangle, clip, or layer edges can change
-            // how the scan converter breaks the covered run into spans.
-            let on_pixels = |bounds: [f32; 4]| bounds.into_iter().all(|v| v.fract() == 0.0);
+            // An aligned entry phase also applies when the right edge is
+            // fractional. The span ends before that partially covered pixel.
+            let on_pixels = |bounds: &[f32]| bounds.iter().all(|v| v.fract() == 0.0);
             let aligned_clips = target.stack.iter().all(|item| match item {
-                Pushed::Clip { clip, .. } => clip.aa == Antialias::Aliased || on_pixels(clip.r),
+                Pushed::Clip { clip, .. } => clip.aa == Antialias::Aliased || on_pixels(&clip.r),
                 Pushed::Layer(_) => false,
             });
-            if !on_pixels(bounds) || !aligned_clips {
+            if !on_pixels(&entry_edges) || !aligned_clips {
                 return;
             }
         }
