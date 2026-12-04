@@ -8582,6 +8582,7 @@ end");
     bitmap_copy_cases(&mut s);
     bitmap_memory_cases(&mut s);
     bitmap_render_target_cases(&mut s);
+    bitmap_dpi_cases(&mut s);
     aligned_opacity_mask_cases(&mut s);
     opacity_mask_fraction_cases(&mut s);
     opacity_mask_dpi_crop_cases(&mut s);
@@ -8927,6 +8928,105 @@ case bitmap-target-missing
 d2bmprt 0 null null
 d2target 3 3
 d2bmprt 0 null null
+d2read
+end");
+}
+
+fn bitmap_dpi_cases(s: &mut String) {
+    let image = "102030ff416243ffb74178ffc89224ff67321fff6b728affb232d1ff1d2e8fff";
+    let a8 = "4070a0ff204080c0";
+    let clear = "000000000000000000000000000000000000000000000000";
+    writeln!(s, "case bitmap-dpi-get-size
+d2target 8 6
+d2bmp 0 13 7 a8 dpi 137 211 {}
+d2bmpinfo 0
+end
+case bitmap-dpi-inherit
+d2bmpinfo 0
+d2target 8 6
+d2bmpinfo 0
+d2dpi 150 210
+d2bmp 0 4 2 dpi 0 0 {image}
+d2bmpinfo 0
+d2bmp 1 4 2 {image}
+d2bmpinfo 1
+d2dpi 192 48
+d2bmpinfo 0
+end
+case bitmap-dpi-invalid
+d2target 8 6
+d2bmp 0 4 2 {image}
+d2bmp 0 4 2 dpi 0 96 {image}
+d2bmpinfo 0
+d2bmp 1 4 2 a8 dpi -96 48 {a8}
+d2bmpinfo 1
+d2bmp 1 4 2 a8 dpi NaN 96 {a8}
+d2bmpinfo 1
+d2bmp 0 4 2 a8 dpi 96 48 {a8}
+d2bmpinfo 0
+end
+case bitmap-dpi-infinite
+d2target 8 6
+d2aa aliased
+d2bmp 0 4 2 dpi inf 96 {image}
+d2bmpinfo 0
+d2drawbmp 0 0 0 6 4 1 nearest
+d2read
+end", "00".repeat(91));
+    for (name, commands) in [
+        ("default-destination", "d2drawbmp 0 null 1 nearest"),
+        ("target-dpi", "d2dpi 144 72\nd2drawbmp 0 null 1 nearest"),
+        ("source-and-default-destination", "d2drawbmp 0 null 1 nearest 0.5 0 1.5 4"),
+        ("source-with-stretch", "d2drawbmp 0 0 0 7 4 1 linear 0.125 0 1.75 3"),
+        ("brush-transform", "d2bbrush 0 0 0 8 6 wrap mirror nearest 2 0 0 0.5 1 -1"),
+    ] {
+        writeln!(s, "case bitmap-dpi-{name}
+d2target 8 6
+d2aa aliased
+d2bmp 0 4 2 dpi 192 48 {image}
+{commands}
+d2read
+end");
+    }
+    writeln!(s, "case bitmap-dpi-aligned-mask
+d2target 8 6
+d2dpi 192 48
+d2aa aliased
+d2bmp 0 4 2 a8 dpi 192 48 {a8}
+d2opacitymask 0 graphics 255 255 255 255 null 0.5 0 1.5 4
+d2read
+end
+case bitmap-dpi-bitmap-copy
+d2target 8 6
+d2aa aliased
+d2bmp 0 3 2 dpi 72 144 {clear}
+d2bmp 1 4 2 dpi 192 48 {image}
+d2bmpcopy 0 1 1 0 2 0 4 2
+d2bmpinfo 0
+d2drawbmp 0 0 0 3 2 1 nearest
+d2read
+end
+case bitmap-dpi-memory-copy
+d2target 8 6
+d2aa aliased
+d2bmp 0 3 2 dpi 192 48 {clear}
+d2bmpmem 0 1 0 3 2 8 102030ff416243ffb74178ffc89224ff
+d2bmpinfo 0
+d2drawbmp 0 0 0 3 2 1 nearest
+d2read
+end
+case bitmap-dpi-render-target-copy
+d2target 8 6
+d2aa aliased
+d2dpi 192 48
+d2fill 0 0 1 4 65 97 120 255
+d2fill 1 0 2 4 180 80 40 255
+d2bmp 0 3 2 dpi 72 144 {clear}
+d2bmprt 0 1 0 1 0 3 2
+d2bmpinfo 0
+d2dpi 96 96
+d2clear 0 0 0 0
+d2drawbmp 0 0 0 3 2 1 nearest
 d2read
 end");
 }
