@@ -2322,9 +2322,20 @@ fn device_pixel_center(x: usize, y: usize) -> P {
     (x as f32 + 0.5, y as f32 + 0.5)
 }
 
+// Interpolating equal alpha at both taps is independent of the weight.
+fn opacity_mask_ignores_x(bmp: &Bitmap) -> bool {
+    bmp.px.chunks_exact(bmp.w).all(|row| row.iter().all(|pixel| pixel[3] == row[0][3]))
+}
+
+fn opacity_mask_ignores_y(bmp: &Bitmap) -> bool {
+    let mut rows = bmp.px.chunks_exact(bmp.w);
+    let first = rows.next().unwrap_or_default();
+    rows.all(|row| row.iter().zip(first).all(|(a, b)| a[3] == b[3]))
+}
+
 /// Distance of the affine pixel-center samples from the interpolation weight boundaries.
 fn opacity_mask_phase_clear(
-    matrix: M, origin_bound: [f64; 2], target: [usize; 2], rounding: [bool; 2],
+    matrix: M, origin_bound: [f64; 2], target: [usize; 2], rounding: [bool; 2], bmp: &Bitmap,
 ) -> bool {
     let fixed = |v: f32, scale: f32, bound: f32| {
         let scaled = v * scale;
@@ -2379,7 +2390,8 @@ fn opacity_mask_phase_clear(
         margin > 32.0 * f64::from(f32::EPSILON) * (1.0 + extent * condition)
     };
     let [round_x, round_y] = rounding;
-    between(d, c.wrapping_neg(), round_x) && between(b.wrapping_neg(), a, round_y)
+    (between(d, c.wrapping_neg(), round_x) || opacity_mask_ignores_x(bmp))
+        && (between(b.wrapping_neg(), a, round_y) || opacity_mask_ignores_y(bmp))
 }
 
 /// Whether each sampler axis rounds the quantized weight to nearest.
@@ -4856,14 +4868,14 @@ impl D2d {
                         if !(0.25..=16.0).contains(&scale) || ticks.fract() != 0.0
                             || offset.abs() > 512.0 || (offset * translation_grid).fract() != 0.0
                         {
-                            return false;
+                            return None;
                         }
                         // Reduce the scale to its smallest dyadic denominator.
                         let ticks = ticks as i32;
                         let shift = ticks.trailing_zeros().min(fractional_bits);
                         let denominator = unit.wrapping_shr(shift);
                         if denominator > 4 && visible.is_none() {
-                            return false;
+                            return None;
                         }
                         let numerator = ticks.wrapping_shr(shift);
                         let denominator = f64::from(denominator);
@@ -4882,26 +4894,27 @@ impl D2d {
                         let spacing = f64::from(1_i32.wrapping_shl(period.trailing_zeros()));
                         let residue = (origin + f64::from(boundary)).rem_euclid(spacing);
                         let clearance = residue.min(spacing - residue) / (steps * denominator);
-                        let Some((margin, first, end)) = visible else { return clearance > 0.0 };
+                        let Some((margin, first, end)) = visible else { return Some(clearance > 0.0) };
                         if clearance > margin {
-                            return true;
+                            return Some(true);
                         }
                         // For a finite draw only the centers in its visible interval
                         // can reach a boundary. Visit at most one full weight period.
                         let period = f64::from(period);
                         let step = steps * denominator;
                         let count = end.saturating_sub(first).min((period / spacing) as i32);
-                        (0..count).all(|i| {
+                        Some((0..count).all(|i| {
                             let center = f64::from(first.saturating_add(i)) + 0.5;
                             let residue = (center * step - origin - f64::from(boundary)).rem_euclid(period);
                             residue.min(period - residue) > margin * step
-                        })
+                        }))
                     };
                     let rounding = opacity_mask_weight_rounding(&bmp);
                     let exact_phase = |sx, sy, x, y, [round_x, round_y]: [bool; 2]| {
                         (power_of_two_extents && dyadic_scale(sx) && dyadic_scale(sy)
                             && within_grid(x) && within_grid(y))
-                            || (between_weights(sx, x, round_x, None) && between_weights(sy, y, round_y, None))
+                            || (between_weights(sx, x, round_x, None) == Some(true)
+                                && between_weights(sy, y, round_y, None) == Some(true))
                     };
                     let [a, b, c, d, tx, ty] = source_to_device;
                     let (device_sx, device_sy, device_rounding) = if b == 0.0 && c == 0.0 {
@@ -4967,8 +4980,13 @@ impl D2d {
                             let end = (high.ceil() + 1.0).clamp(0.0, limit) as i32;
                             (error(extent, origin), first, end)
                         };
-                        between_weights(device_sx, tx, rx, Some(visible(left, right, w, x)))
-                            && between_weights(device_sy, ty, ry, Some(visible(top, bottom, h, y)))
+                        let Some(clear_x) = between_weights(device_sx, tx, rx, Some(visible(left, right, w, x))) else { return false };
+                        let Some(clear_y) = between_weights(device_sy, ty, ry, Some(visible(top, bottom, h, y))) else { return false };
+                        if b == 0.0 && c == 0.0 {
+                            (clear_x || opacity_mask_ignores_x(&bmp)) && (clear_y || opacity_mask_ignores_y(&bmp))
+                        } else {
+                            (clear_x || opacity_mask_ignores_y(&bmp)) && (clear_y || opacity_mask_ignores_x(&bmp))
+                        }
                     };
                     let axis_phase = src.into_iter().chain(world[4..].iter().copied()).all(within_grid)
                         // Retain the established bound on the local origin for unit transforms.
@@ -4986,7 +5004,7 @@ impl D2d {
                             && scale(sx, dst[0], dst[2], src[0], src[2])
                             && scale(sy, dst[1], dst[3], src[1], src[3])
                             && world[..4].iter().all(|v| v.abs() <= 8.0 && (v * 32.0).fract() == 0.0)
-                            && opacity_mask_phase_clear(source_to_device, origin_bound(), [tg.w, tg.h], rounding)
+                            && opacity_mask_phase_clear(source_to_device, origin_bound(), [tg.w, tg.h], rounding, &bmp)
                     };
                     let exact_filter = (dyadic_dpi(bmp.dpi.0) && dyadic_dpi(bmp.dpi.1)
                         && (axis_phase || affine_phase || separated_phase())) || bounded_axis_phase();
