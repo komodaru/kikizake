@@ -2333,9 +2333,20 @@ fn opacity_mask_ignores_y(bmp: &Bitmap) -> bool {
     rows.all(|row| row.iter().zip(first).all(|(a, b)| a[3] == b[3]))
 }
 
-/// Distance of the affine pixel-center samples from the interpolation weight boundaries.
+/// Include a pixel beyond each rounded edge for aliased rasterization.
+fn opacity_mask_visible_axis(low: f32, high: f32, extent: u16) -> std::ops::Range<i32> {
+    if !low.is_finite() || !high.is_finite() {
+        return 0..i32::from(extent);
+    }
+    let limit = f32::from(extent);
+    let first = (low.floor() - 1.0).clamp(0.0, limit) as i32;
+    let end = (high.ceil() + 1.0).clamp(0.0, limit) as i32;
+    first..end
+}
+
+/// Distance of the visible affine pixel-center samples from the interpolation weight boundaries.
 fn opacity_mask_phase_clear(
-    matrix: M, origin_bound: [f64; 2], target: [usize; 2], rounding: [bool; 2], bmp: &Bitmap,
+    matrix: M, origin_bound: [f64; 2], target: [usize; 2], bounds: [f32; 4], rounding: [bool; 2], bmp: &Bitmap,
 ) -> bool {
     let fixed = |v: f32, scale: f32, bound: f32| {
         let scaled = v * scale;
@@ -2362,6 +2373,9 @@ fn opacity_mask_phase_clear(
         }
         a
     };
+    let [left, top, right, bottom] = bounds;
+    let visible_x = opacity_mask_visible_axis(left, right, w);
+    let visible_y = opacity_mask_visible_axis(top, bottom, h);
     let [x, y] = origin_bound;
     let denominator = f64::from(determinant);
     let condition = (f64::from(ad.abs()) + f64::from(bc.abs())) / denominator;
@@ -2379,15 +2393,29 @@ fn opacity_mask_phase_clear(
         // Moving one pixel adds step*dx or step*dy to the numerator. All pixel
         // centers therefore share this residue up to a multiple of the lattice spacing.
         // For nearest rounding only odd half-weights are boundaries.
-        let spacing = gcd(gcd(period, step.wrapping_mul(dx).abs()), step.wrapping_mul(dy).abs());
-        let residue = i32::try_from(numerator.wrapping_sub(i64::from(boundary)).rem_euclid(i64::from(spacing)));
-        let Ok(residue) = residue else { return false };
-        let margin = f64::from(residue.min(spacing.wrapping_sub(residue))) / (denominator * f64::from(weight_steps));
+        let step_x = step.wrapping_mul(dx);
+        let step_y = step.wrapping_mul(dy);
+        let spacing = gcd(gcd(period, step_x.abs()), step_y.abs());
         // Allow for binary32 inversion, translation composition and shader evaluation.
         // Use magnitudes before cancellation, including the terms in the determinant.
         let extent = 128.0 * (f64::from(dx.abs()) * (f64::from(w) + x) + f64::from(dy.abs()) * (f64::from(h) + y))
             / denominator;
-        margin > 32.0 * f64::from(f32::EPSILON) * (1.0 + extent * condition)
+        let error = 32.0 * f64::from(f32::EPSILON) * (1.0 + extent * condition);
+        let origin = numerator.wrapping_sub(i64::from(boundary));
+        let clear = |value: i64, modulus: i32| {
+            let residue = value.rem_euclid(i64::from(modulus));
+            let margin = residue.min(i64::from(modulus).wrapping_sub(residue)) as f64 / (denominator * f64::from(weight_steps));
+            margin > error
+        };
+        // If the full lattice can approach a boundary, check only the bounded set of
+        // pixels the destination could cover. Row and column numbers fit in u16.
+        clear(origin, spacing) || visible_y.clone().all(|y| {
+            let row = origin.wrapping_add(i64::from(y).wrapping_mul(i64::from(step_y)));
+            visible_x.clone().all(|x| {
+                let value = row.wrapping_add(i64::from(x).wrapping_mul(i64::from(step_x)));
+                clear(value, period)
+            })
+        })
     };
     let [round_x, round_y] = rounding;
     (between(d, c.wrapping_neg(), round_x) || opacity_mask_ignores_x(bmp))
@@ -4972,13 +5000,9 @@ impl D2d {
                         };
                         let [rx, ry] = device_rounding;
                         let [left, top, right, bottom] = rectangle_bounds(dst, &world);
-                        // Include a pixel beyond each rounded edge for aliased
-                        // rasterization. The surface still bounds the readback.
-                        let visible = |low: f32, high: f32, extent: u16, origin| {
-                            let limit = f32::from(extent);
-                            let first = (low.floor() - 1.0).clamp(0.0, limit) as i32;
-                            let end = (high.ceil() + 1.0).clamp(0.0, limit) as i32;
-                            (error(extent, origin), first, end)
+                        let visible = |low, high, extent, origin| {
+                            let range = opacity_mask_visible_axis(low, high, extent);
+                            (error(extent, origin), range.start, range.end)
                         };
                         let Some(clear_x) = between_weights(device_sx, tx, rx, Some(visible(left, right, w, x))) else { return false };
                         let Some(clear_y) = between_weights(device_sy, ty, ry, Some(visible(top, bottom, h, y))) else { return false };
@@ -5004,7 +5028,9 @@ impl D2d {
                             && scale(sx, dst[0], dst[2], src[0], src[2])
                             && scale(sy, dst[1], dst[3], src[1], src[3])
                             && world[..4].iter().all(|v| v.abs() <= 8.0 && (v * 32.0).fract() == 0.0)
-                            && opacity_mask_phase_clear(source_to_device, origin_bound(), [tg.w, tg.h], rounding, &bmp)
+                            && opacity_mask_phase_clear(
+                                source_to_device, origin_bound(), [tg.w, tg.h], rectangle_bounds(dst, &world), rounding, &bmp,
+                            )
                     };
                     let exact_filter = (dyadic_dpi(bmp.dpi.0) && dyadic_dpi(bmp.dpi.1)
                         && (axis_phase || affine_phase || separated_phase())) || bounded_axis_phase();
