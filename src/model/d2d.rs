@@ -4845,7 +4845,7 @@ impl D2d {
                     let within_grid = |v: f32| v.abs() <= 512.0 && (v * 16.0).fract() == 0.0;
                     let power_of_two_extents = bmp.w.is_power_of_two() && bmp.h.is_power_of_two();
                     let translation_grid = if power_of_two_extents { 2048.0 } else { 4096.0 };
-                    let between_weights = |scale: f32, offset: f32, round, margin: Option<f64>| {
+                    let between_weights = |scale: f32, offset: f32, round, visible: Option<(f64, u16, u16)>| {
                         let ticks = scale * 16.0;
                         if !(0.25..=16.0).contains(&scale) || ticks.fract() != 0.0
                             || offset.abs() > 512.0 || (offset * translation_grid).fract() != 0.0
@@ -4856,7 +4856,7 @@ impl D2d {
                         let ticks = ticks as i32;
                         let shift = ticks.trailing_zeros().min(4);
                         let denominator = 16_u8.wrapping_shr(shift);
-                        if denominator > 4 && margin.is_none() {
+                        if denominator > 4 && visible.is_none() {
                             return false;
                         }
                         let numerator = ticks.wrapping_shr(shift);
@@ -4876,7 +4876,20 @@ impl D2d {
                         let spacing = f64::from(1_i32.wrapping_shl(period.trailing_zeros()));
                         let residue = (origin + f64::from(boundary)).rem_euclid(spacing);
                         let clearance = residue.min(spacing - residue) / (steps * denominator);
-                        clearance > margin.unwrap_or(0.0)
+                        let Some((margin, first, end)) = visible else { return clearance > 0.0 };
+                        if clearance > margin {
+                            return true;
+                        }
+                        // For a finite draw only the centers in its visible interval
+                        // can reach a boundary. Visit at most one full weight period.
+                        let period = f64::from(period);
+                        let step = steps * denominator;
+                        let count = end.saturating_sub(first).min((period / spacing) as u16);
+                        (0..count).all(|i| {
+                            let center = f64::from(first.saturating_add(i)) + 0.5;
+                            let residue = (center * step - origin - f64::from(boundary)).rem_euclid(period);
+                            residue.min(period - residue) > margin * step
+                        })
                     };
                     let rounding = opacity_mask_weight_rounding(&bmp);
                     let exact_phase = |sx, sy, x, y, [round_x, round_y]: [bool; 2]| {
@@ -4939,8 +4952,17 @@ impl D2d {
                             32.0 * f64::from(f32::EPSILON) * (1.0 + f64::from(extent) + origin)
                         };
                         let [rx, ry] = device_rounding;
-                        between_weights(device_sx, tx, rx, Some(error(w, x)))
-                            && between_weights(device_sy, ty, ry, Some(error(h, y)))
+                        let [left, top, right, bottom] = rectangle_bounds(dst, &world);
+                        // Include a pixel beyond each rounded edge for aliased
+                        // rasterization. The surface still bounds the readback.
+                        let visible = |low: f32, high: f32, extent: u16, origin| {
+                            let limit = f32::from(extent);
+                            let first = (low.floor() - 1.0).clamp(0.0, limit) as u16;
+                            let end = (high.ceil() + 1.0).clamp(0.0, limit) as u16;
+                            (error(extent, origin), first, end)
+                        };
+                        between_weights(device_sx, tx, rx, Some(visible(left, right, w, x)))
+                            && between_weights(device_sy, ty, ry, Some(visible(top, bottom, h, y)))
                     };
                     let axis_phase = src.into_iter().chain(world[4..].iter().copied()).all(within_grid)
                         // Retain the established bound on the local origin for unit transforms.
