@@ -38,6 +38,8 @@ on:
       - 'tests/windows.rs'
       - 'tests/wgl-outline-stall.ps1'
       - 'tests/d2d-radial-phase.ps1'
+      - 'tests/d3d7-line-guard-phase.ps1'
+      - 'tests/fixtures/d3d7_line_guard_phase.txt'
       - 'tests/fixtures/d2d_radial_phase.txt'
       - 'tests/fixtures/d2d_radial_wrap.txt'
       - '.github/workflows/windows.yml'
@@ -151,6 +153,10 @@ jobs:
         run: |
           tests/d2d-radial-phase.ps1 -ExecutorsPath exe
           tests/d2d-radial-phase.ps1 -ExecutorsPath exe -WrapSeam
+      - name: Verify Direct3D 7 guard-band line coverage across viewport sizes
+        if: github.event_name == 'pull_request'
+        shell: pwsh
+        run: tests/d3d7-line-guard-phase.ps1 -ExecutorsPath exe
       - name: Compare fresh measurements with the recorded outputs
         if: github.event_name == 'pull_request'
         shell: bash
