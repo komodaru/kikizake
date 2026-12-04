@@ -1551,6 +1551,18 @@ enum BitmapAlpha {
     Ignore = 3,
 }
 
+impl BitmapAlpha {
+    fn parse(word: &str) -> Option<Self> {
+        match word {
+            "unknown" => Some(Self::Unknown),
+            "premul" => Some(Self::Premultiplied),
+            "straight" => Some(Self::Straight),
+            "ignore" => Some(Self::Ignore),
+            _ => None,
+        }
+    }
+}
+
 /// A B8G8R8A8 or A8 bitmap. Pixel copies use the stored bytes.
 #[derive(Clone, PartialEq, Debug)]
 pub struct Bitmap {
@@ -2423,6 +2435,7 @@ fn texel_at(bmp: &Bitmap, place: Place, ext: (Extend, Extend), interp: Interp, o
 pub const D2DERR_POP_CALL_DID_NOT_MATCH_PUSH: u32 = 0x8899_0014;
 pub const D2DERR_PUSH_POP_UNBALANCED: u32 = 0x8899_0016;
 const D2DERR_RENDER_TARGET_HAS_LAYER_OR_CLIPRECT: u32 = 0x8899_0017;
+const D2DERR_EXCEEDS_MAX_BITMAP_SIZE: u32 = 0x8899_001d;
 pub const D2DERR_LAYER_ALREADY_IN_USE: u32 = 0x8899_0013;
 
 /// D2D1_ANTIALIAS_MODE
@@ -2459,6 +2472,45 @@ pub struct DrawState {
 
 /// a new target's state, and a never saved block's
 pub const FRESH: DrawState = DrawState { m: IDENTITY, aa: Antialias::PerPrimitive, tags: (0, 0) };
+
+const MAX_BITMAP_SIZE: u32 = 8_388_608;
+
+fn render_target_info([w, h]: [u32; 2], [dpi_x, dpi_y]: [f32; 2], format: u32, alpha: BitmapAlpha, state: DrawState) -> String {
+    let (width, height) = (w as f32 * 96.0 / dpi_x, h as f32 * 96.0 / dpi_y);
+    format!("info size {} {} px {w} {h} dpi {} {} max {MAX_BITMAP_SIZE} fmt {format} {} aa {} xform {} tags {} {}",
+        hex(width), hex(height), hex(dpi_x), hex(dpi_y), alpha as u32,
+        state.aa.code(), mhex(&state.m), state.tags.0, state.tags.1)
+}
+
+fn compatible_target_size(
+    parent: &Target, desired_dips: Option<[f32; 2]>, desired_pixels: Option<[u32; 2]>,
+) -> Result<([u32; 2], [f32; 2]), u32> {
+    let parent_dpi = [parent.dpi.0, parent.dpi.1];
+    let pixels = if let Some(pixels) = desired_pixels {
+        pixels
+    } else if let Some([width, height]) = desired_dips {
+        // Round the f32 product before dividing and rounding up to whole pixels.
+        let rounded = [(width * parent_dpi[0] / 96.0).ceil(), (height * parent_dpi[1] / 96.0).ceil()];
+        if rounded.iter().any(|value| !(0.0..=MAX_BITMAP_SIZE as f32).contains(value)) {
+            return Err(D2DERR_EXCEEDS_MAX_BITMAP_SIZE);
+        }
+        rounded.map(|value| value as u32)
+    } else {
+        [parent.w as u32, parent.h as u32]
+    };
+    if pixels.iter().any(|&value| value > MAX_BITMAP_SIZE) {
+        return Err(D2DERR_EXCEEDS_MAX_BITMAP_SIZE);
+    }
+    let Some(dips) = desired_dips else { return Ok((pixels, parent_dpi)) };
+    if !dips.iter().all(|&value| value >= 0.0) {
+        return Err(E_INVALIDARG);
+    }
+    let dpi = std::array::from_fn(|i| if pixels[i] == 0 { parent_dpi[i] } else { pixels[i] as f32 / dips[i] * 96.0 });
+    if !dpi.iter().all(|&value| value > 0.0) {
+        return Err(E_INVALIDARG);
+    }
+    Ok((pixels, dpi))
+}
 
 /// a pushed axis-aligned clip: the rectangle in pixels (the bounds of the given one through the
 /// transform when pushed), its antialias mode
@@ -3153,7 +3205,7 @@ impl D2d {
                 out.push(format!("count 00000000 {figures} 00000000 {segments}"));
             }
             "d2target" | "d2aa" | "d2xform" | "d2clear" | "d2fill" | "d2fillg" | "d2fillo" | "d2brush" | "d2read" | "d2bmp" | "d2bmpwic" | "d2bmpinfo" | "d2bmpcopy" | "d2bmprt" | "d2bmpmem" | "d2drawbmp" | "d2bbrush" | "d2opacitymask" | "d2line" | "d2drawrect" => self.draw(op, out)?,
-            "d2info" | "d2dpi" | "d2tags" | "d2flush" | "d2state" | "d2clip" | "d2unclip" | "d2layer" | "d2poplayer" => self.state(op, out)?,
+            "d2info" | "d2compatible" | "d2dpi" | "d2tags" | "d2flush" | "d2state" | "d2clip" | "d2unclip" | "d2layer" | "d2poplayer" => self.state(op, out)?,
             // (gradients, geometry strokes: D2D.GRAD, D2D.GRAD.RADIAL, D2D.STROKE.POLY)
             "d2drawg" | "d2drawgstyle" => self.draw(op, out)?,
             "d2grad" | "d2gradg" => self.draw(op, out)?,
@@ -3174,9 +3226,49 @@ impl D2d {
                 // (MEASURED, D2D.RT.INFO: GetSize is the pixel size times 96 / dpi in f32,
                 // GetMaximumBitmapSize 8388608, the format B8G8R8A8 premultiplied)
                 hit(clause::D2D_RT_INFO);
-                let (w, h) = (tg.w as f32 * 96.0 / tg.dpi.0, tg.h as f32 * 96.0 / tg.dpi.1);
-                let m: Vec<String> = tg.st.m.iter().map(|&v| hex(v)).collect();
-                out.push(format!("info size {} {} px {} {} dpi {} {} max 8388608 fmt 87 1 aa {} xform {} tags {} {}", hex(w), hex(h), tg.w, tg.h, hex(tg.dpi.0), hex(tg.dpi.1), tg.st.aa.code(), m.join(" "), tg.st.tags.0, tg.st.tags.1));
+                out.push(render_target_info([tg.w as u32, tg.h as u32], [tg.dpi.0, tg.dpi.1], 87, BitmapAlpha::Premultiplied, tg.st));
+            }
+            "d2compatible" => {
+                let (dips, at) = if t.get(1).is_some_and(|word| word == "null") {
+                    (None, 2)
+                } else {
+                    (Some([f(op, 1)?, f(op, 2)?]), 3)
+                };
+                let (pixels, at) = if t.get(at).is_some_and(|word| word == "null") {
+                    (None, at + 1)
+                } else {
+                    let coord = |i: usize| t.get(i).and_then(|word| crate::case::windows_long(word))
+                        .map(|value| value as u32).ok_or(Fail::Bad);
+                    (Some([coord(at)?, coord(at + 1)?]), at + 2)
+                };
+                want(at + 3)?;
+                let (alpha_only, default_format) = match t[at].as_str() {
+                    "a8" => (true, false),
+                    "bgra" | "unknown" => (false, false),
+                    "null" => (false, true),
+                    _ => return Err(Fail::Bad),
+                };
+                let alpha = BitmapAlpha::parse(&t[at + 1]).ok_or(Fail::Bad)?;
+                let alpha = if default_format || alpha == BitmapAlpha::Unknown { BitmapAlpha::Premultiplied } else { alpha };
+                let gdi = match t[at + 2].as_str() {
+                    "none" => false,
+                    "gdi" => true,
+                    _ => return Err(Fail::Bad),
+                };
+                let Some(parent) = &self.t else { out.push("nort".into()); return Ok(()) };
+                hit(clause::D2D_RT_COMPATIBLE);
+                if (alpha_only && (gdi || alpha == BitmapAlpha::Ignore)) || (!alpha_only && alpha == BitmapAlpha::Straight) {
+                    out.push(format!("compatible {WINCODEC_ERR_UNSUPPORTEDPIXELFORMAT:08x}"));
+                    return Ok(());
+                }
+                match compatible_target_size(parent, dips, pixels) {
+                    Ok((pixels, dpi)) => {
+                        out.push("compatible 00000000".into());
+                        out.push(render_target_info(pixels, dpi, if alpha_only { 65 } else { 87 }, alpha, FRESH));
+                        out.push(format!("compatbmp 00000000 {} {}", hex(dpi[0]), hex(dpi[1])));
+                    }
+                    Err(hr) => out.push(format!("compatible {hr:08x}")),
+                }
             }
             "d2dpi" => {
                 let (x, y) = (f(op, 1)?, f(op, 2)?);
@@ -4144,13 +4236,7 @@ impl D2d {
                 }
                 let mut alpha = if !null_properties && t.get(data).is_some_and(|word| word == "alpha") {
                     data += 2;
-                    match t.get(data - 1).map(String::as_str) {
-                        Some("premul") => BitmapAlpha::Premultiplied,
-                        Some("straight") => BitmapAlpha::Straight,
-                        Some("ignore") => BitmapAlpha::Ignore,
-                        Some("unknown") => BitmapAlpha::Unknown,
-                        _ => return Err(Fail::Bad),
-                    }
+                    t.get(data - 1).and_then(|word| BitmapAlpha::parse(word)).ok_or(Fail::Bad)?
                 } else if from_wic {
                     BitmapAlpha::Unknown
                 } else {

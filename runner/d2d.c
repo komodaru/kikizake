@@ -596,25 +596,28 @@ static void op_read(void) {
     ID2D1RenderTarget_BeginDraw(rt);
 }
 
+static void out_target_info(ID2D1RenderTarget *target) {
+    /* (struct returns: the hidden pointer of the Microsoft ABI, explicitly) */
+    D2D1_SIZE_F sz; D2D1_SIZE_U pz; D2D1_PIXEL_FORMAT pf; D2D1_MATRIX_3X2_F m; FLOAT dx, dy; D2D1_TAG t1 = 7, t2 = 7;
+    ((D2D1_SIZE_F *(WINAPI *)(ID2D1RenderTarget *, D2D1_SIZE_F *))target->lpVtbl->GetSize)(target, &sz);
+    ((D2D1_SIZE_U *(WINAPI *)(ID2D1RenderTarget *, D2D1_SIZE_U *))target->lpVtbl->GetPixelSize)(target, &pz);
+    ((D2D1_PIXEL_FORMAT *(WINAPI *)(ID2D1RenderTarget *, D2D1_PIXEL_FORMAT *))target->lpVtbl->GetPixelFormat)(target, &pf);
+    ID2D1RenderTarget_GetDpi(target, &dx, &dy);
+    ID2D1RenderTarget_GetTransform(target, &m);
+    ID2D1RenderTarget_GetTags(target, &t1, &t2);
+    out("info size"); outf(sz.width); outf(sz.height);
+    out(" px %u %u dpi", pz.width, pz.height); outf(dx); outf(dy);
+    out(" max %u fmt %d %d aa %d xform", ID2D1RenderTarget_GetMaximumBitmapSize(target), pf.format, pf.alphaMode, ID2D1RenderTarget_GetAntialiasMode(target));
+    outm(&m);
+    out(" tags %llu %llu\n", (unsigned long long)t1, (unsigned long long)t2);
+}
 /* d2info: the target's GetSize, GetPixelSize, GetDpi, GetMaximumBitmapSize, GetPixelFormat,
  * GetAntialiasMode, GetTransform, GetTags -> "info size w h px pw ph dpi x y max m fmt f a aa
  * <mode> xform m6 tags t1 t2" (floats as bits) */
 static void op_info(void) {
     if (ntok != 1) { bad = 1; return; }
     if (!have_rt()) return;
-    /* (struct returns: the hidden pointer of the Microsoft ABI, explicitly) */
-    D2D1_SIZE_F sz; D2D1_SIZE_U pz; D2D1_PIXEL_FORMAT pf; D2D1_MATRIX_3X2_F m; FLOAT dx, dy; D2D1_TAG t1 = 7, t2 = 7;
-    ((D2D1_SIZE_F *(WINAPI *)(ID2D1RenderTarget *, D2D1_SIZE_F *))rt->lpVtbl->GetSize)(rt, &sz);
-    ((D2D1_SIZE_U *(WINAPI *)(ID2D1RenderTarget *, D2D1_SIZE_U *))rt->lpVtbl->GetPixelSize)(rt, &pz);
-    ((D2D1_PIXEL_FORMAT *(WINAPI *)(ID2D1RenderTarget *, D2D1_PIXEL_FORMAT *))rt->lpVtbl->GetPixelFormat)(rt, &pf);
-    ID2D1RenderTarget_GetDpi(rt, &dx, &dy);
-    ID2D1RenderTarget_GetTransform(rt, &m);
-    ID2D1RenderTarget_GetTags(rt, &t1, &t2);
-    out("info size"); outf(sz.width); outf(sz.height);
-    out(" px %u %u dpi", pz.width, pz.height); outf(dx); outf(dy);
-    out(" max %u fmt %d %d aa %d xform", ID2D1RenderTarget_GetMaximumBitmapSize(rt), pf.format, pf.alphaMode, ID2D1RenderTarget_GetAntialiasMode(rt));
-    outm(&m);
-    out(" tags %llu %llu\n", (unsigned long long)t1, (unsigned long long)t2);
+    out_target_info(rt);
 }
 /* d2dpi x y: SetDpi */
 static void op_dpi(void) {
@@ -885,6 +888,60 @@ static void op_bmpinfo(void) {
     out(" px %u %u dpi", pixels.width, pixels.height); outf(x); outf(y);
     out(" fmt %d %d\n", format.format, format.alphaMode);
 }
+/* d2compatible <DIP width height|null> <pixel width height|null>
+ *              <bgra|a8|unknown|null> <premul|straight|ignore|unknown> <none|gdi>
+ * Creates a compatible target, reports its settings and queries its backing bitmap's DPI. */
+static void op_compatible(void) {
+    int at = 1;
+    D2D1_SIZE_F dip, *desired_dip = NULL;
+    D2D1_SIZE_U px, *desired_px = NULL;
+    if (is(at, "null")) at++;
+    else {
+        dip.width = fl(at++);
+        dip.height = fl(at++);
+        desired_dip = &dip;
+    }
+    if (is(at, "null")) at++;
+    else {
+        px.width = (UINT32)num(at++);
+        px.height = (UINT32)num(at++);
+        desired_px = &px;
+    }
+    D2D1_PIXEL_FORMAT format = { DXGI_FORMAT_UNKNOWN, D2D1_ALPHA_MODE_UNKNOWN };
+    const D2D1_PIXEL_FORMAT *desired_format = &format;
+    if (is(at, "null")) desired_format = NULL;
+    else if (is(at, "bgra")) format.format = DXGI_FORMAT_B8G8R8A8_UNORM;
+    else if (is(at, "a8")) format.format = DXGI_FORMAT_A8_UNORM;
+    else if (!is(at, "unknown")) bad = 1;
+    at++;
+    if (is(at, "premul")) format.alphaMode = D2D1_ALPHA_MODE_PREMULTIPLIED;
+    else if (is(at, "straight")) format.alphaMode = D2D1_ALPHA_MODE_STRAIGHT;
+    else if (is(at, "ignore")) format.alphaMode = D2D1_ALPHA_MODE_IGNORE;
+    else if (!is(at, "unknown")) bad = 1;
+    at++;
+    int gdi = is(at, "gdi");
+    if ((!gdi && !is(at, "none")) || ntok != at + 1 || bad) { bad = 1; return; }
+    if (!have_rt()) return;
+    ID2D1BitmapRenderTarget *target = NULL;
+    HRESULT hr = ID2D1RenderTarget_CreateCompatibleRenderTarget(rt, desired_dip, desired_px, desired_format,
+        gdi ? D2D1_COMPATIBLE_RENDER_TARGET_OPTIONS_GDI_COMPATIBLE : D2D1_COMPATIBLE_RENDER_TARGET_OPTIONS_NONE,
+        &target);
+    out("compatible %08lx\n", hr);
+    if (SUCCEEDED(hr)) {
+        out_target_info((ID2D1RenderTarget *)target);
+        ID2D1Bitmap *bitmap = NULL;
+        HRESULT b = ID2D1BitmapRenderTarget_GetBitmap(target, &bitmap);
+        out("compatbmp %08lx", b);
+        if (SUCCEEDED(b)) {
+            FLOAT x, y;
+            ID2D1Bitmap_GetDpi(bitmap, &x, &y);
+            outf(x); outf(y);
+            ID2D1Bitmap_Release(bitmap);
+        }
+        out("\n");
+        ID2D1BitmapRenderTarget_Release(target);
+    }
+}
 /* d2bmpcopy <dst> <src> <x y|null> <l t r b|null> -> "bmpcopy <hr>" */
 /* d2bmprt <slot> <x y|null> <l t r b|null>: copy pixels from the current WIC target. */
 static void op_bmpcopy(void) {
@@ -1080,7 +1137,7 @@ static const struct kz_op d2d_ops[] = {
     { "d2fill", op_fill }, { "d2fillg", op_fill }, { "d2brush", op_brush }, { "d2read", op_read },
     { "d2info", op_info }, { "d2dpi", op_dpi }, { "d2tags", op_tags }, { "d2flush", op_flush },
     { "d2clip", op_clip }, { "d2unclip", op_clip }, { "d2layer", op_layer }, { "d2poplayer", op_layer },
-    { "d2state", op_state }, { "d2fillo", op_fillo }, { "d2grad", op_grad }, { "d2gradg", op_grad }, { "d2bmp", op_bmp }, { "d2bmpwic", op_bmp }, { "d2bmpinfo", op_bmpinfo },
+    { "d2state", op_state }, { "d2fillo", op_fillo }, { "d2grad", op_grad }, { "d2gradg", op_grad }, { "d2bmp", op_bmp }, { "d2bmpwic", op_bmp }, { "d2bmpinfo", op_bmpinfo }, { "d2compatible", op_compatible },
     { "d2opacitymask", op_opacitymask }, { "d2bmpcopy", op_bmpcopy }, { "d2bmprt", op_bmpcopy }, { "d2bmpmem", op_bmpmem },
     { "d2drawbmp", op_drawbmp }, { "d2bbrush", op_bbrush }, { "d2line", op_draw }, { "d2drawrect", op_draw },
     { "d2drawg", op_draw }, { "d2drawgstyle", op_draw },
