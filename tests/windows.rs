@@ -729,6 +729,14 @@ fn models_match_windows() {
                     assert_eq!(lines.get(i.wrapping_sub(1)).map(String::as_str), Some("end 00000000"));
                     &lines[i + 1..]
                 };
+                let nan_guard_cases = expected.cases.iter().filter(|(name, _)| name.starts_with("fill-triangle-nan-guard-"));
+                assert_eq!(nan_guard_cases.clone().count(), 16, "{s}-{arch}: triangle NaN guard recordings");
+                for (name, _) in nan_guard_cases {
+                    let rows = pixels(name);
+                    assert!(rows[0].starts_with("c58117ff"), "{s}-{arch} {name}: later draw survives");
+                    let empty = rows[0][8..].bytes().chain(rows[1..].iter().flat_map(|row| row.bytes())).all(|byte| byte == b'0');
+                    assert_eq!(empty, !name.starts_with("fill-triangle-nan-guard-control-"), "{s}-{arch} {name}: fill coverage");
+                }
                 let falling_sample = |name, aa| pixels(&format!("fill-wide-diagonal-band-falling-sample-{name}-{aa}"));
                 for aa in ["aliased", "per"] {
                     let lower = falling_sample("lower-edge", aa);
@@ -898,6 +906,7 @@ fn models_match_windows() {
                         || name.starts_with("fill-wide-diagonal-band-")
                         || name.starts_with("fill-wide-diagonal-product-")
                         || name.starts_with("fill-wide-triangle-")
+                        || name.starts_with("fill-triangle-nan-guard-")
                         || name.starts_with("layer-wide-curve-mask-") || name.starts_with("layer-wide-curve-crossing-")
                         || name.starts_with("layer-wide-curve-bounded-")
                         || name.starts_with("layer-wide-curve-content-")

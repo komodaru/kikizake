@@ -8742,6 +8742,56 @@ d2fillg 0 255 255 255 255
 d2read
 end");
     }
+    // A failed fill must preserve subsequent draws on the same target.
+    for (name, aa, dpi, transform, path) in [
+        ("per-single", "per", "96 96",
+         "1 0 0 1 0 0", "wind m -1e23 -1e19 1e24 1e21 2.25 5.5 z"),
+        ("per-first", "per", "96 96",
+         "1 0 0 1 0 0", "wind m -1e23 -1e19 1e24 1e21 2.25 5.5 z m 1 1 7 1 7 7 1 7 z"),
+        ("per-last", "per", "96 96",
+         "1 0 0 1 0 0", "wind m 1 1 7 1 7 7 1 7 z m -1e23 -1e19 1e24 1e21 2.25 5.5 z"),
+        ("per-middle", "per", "96 96",
+         "1 0 0 1 0 0", "wind m 1 1 7 1 7 7 1 7 z m -1e23 -1e19 1e24 1e21 2.25 5.5 z m 0 3 5 3 2 8 z"),
+        ("aliased-alternate", "aliased", "96 96",
+         "1 0 0 1 0 0", "alt m 2.25 5.5 -1e24 1e21 1e23 -1e19 z"),
+        ("aliased-middle", "aliased", "96 96",
+         "1 0 0 1 0 0", "alt m 1 1 7 1 7 7 1 7 z m -1e23 -1e19 1e24 1e21 2.25 5.5 z m 0 3 5 3 2 8 z"),
+        ("aliased-anisotropic-dpi", "aliased", "144 120",
+         "1 0 0 1 0 0", "alt m -1e23 -1e19 1e24 1e21 2.25 5.5 z"),
+        ("per-shear", "per", "96 96",
+         "1 0 .25 1 1.25 -.5", "wind m -1e23 -1e19 1e24 1e21 2.25 5.5 z"),
+        ("aliased-half-turn", "aliased", "96 96",
+         "-1 0 0 -1 7 8", "alt m 1 1 7 1 7 7 1 7 z m 2.25 5.5 -1e24 1e21 1e23 -1e19 z"),
+        ("steep-edge", "per", "96 96",
+         "1 0 0 1 0 0", "wind m 1 1 7 1 7 7 1 7 z m -1e33 -1e9 1e32 1e7 2.25 5.5 z m 0 3 5 3 2 8 z"),
+        ("symmetric-edge", "per", "96 96",
+         "1 0 0 1 0 0", "wind m -1e14 -1e26 1e14 1e26 100 3.25 z m 1 1 7 1 7 7 1 7 z"),
+        ("different-guard-crossings", "per", "96 96",
+         "1 0 0 1 0 0", "wind m 100 3.25 -1e20 1e20 1e20 -1e20 z m 1 1 7 1 7 7 1 7 z"),
+        ("control-outside-x", "per", "96 96",
+         "1 0 0 1 0 0", "wind m 1 1 7 1 7 7 1 7 z m -1e22 -1e25 1e21 1e18 600000 1.5 z"),
+        ("control-ordinary", "per", "96 96",
+         "1 0 0 1 0 0", "wind m 1.25 2.5 7.5 5.25 2.75 7.125 z"),
+        ("control-finite-products", "aliased", "96 96",
+         "1 0 0 1 0 0", "alt m -1e12 -1e12 2e12 1e12 4.5 1.5 z m 1 1 7 1 7 7 1 7 z"),
+        ("control-outside-y", "per", "96 96",
+         "1 0 0 1 0 0", "wind m 1e33 1e16 2e33 1e16 2e33 2e16 z m 1 1 7 1 7 7 1 7 z"),
+    ] {
+        writeln!(s, "case fill-triangle-nan-guard-{name}
+d2target 8 8
+d2aa {aa}
+d2clear 0 0 0 0
+d2dpi {dpi}
+d2xform {transform}
+d2path 0 {path}
+d2fillg 0 255 255 255 255
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2rect 1 0 0 1 1
+d2fillg 1 23 129 197 255
+d2read
+end");
+    }
     s
 }
 
