@@ -866,6 +866,14 @@ fn intersection_point(
             let two_boundary_exchange = !separate_contours && right_first && !left_first && right_starts_earlier
                 && tl.usable && tl.left && tr.usable && !tr.left
                 && hl.usable && hl.left && hr.usable && !hr.left;
+            // When the steep side starts at a peak and its other edge reaches the
+            // start of the opposing span, use the vertical side at the exchange.
+            let vertical_peak_exchange = !separate_contours && left_first && right_first && right_starts_earlier
+                && !left_peak && peaks.get(o) == Some(&true) && right_line.s.0 == right_line.e.0
+                && tl.usable && tl.left && tr.usable && !tr.left
+                && hl.usable && hl.left && hr.usable && !hr.left
+                && lines.iter().any(|line| line.tag == left_line.tag
+                    && line.s == right_line.s && line.e == left_line.s);
             // Both outside fill boundaries can continue from cuts made on the
             // same row by edges from a common lower peak. The earlier right
             // piece then supplies the floating-point crossing.
@@ -937,7 +945,7 @@ fn intersection_point(
                 } else {
                     false
                 };
-            if right_exchange || left_boundary_anchor || recut_left_boundary_anchor || merge || single_contour_merge || two_boundary_exchange || outer_boundary_exchange || split_band || recut_band_merge || separate_contour_recut_merge {
+            if right_exchange || left_boundary_anchor || recut_left_boundary_anchor || merge || single_contour_merge || two_boundary_exchange || vertical_peak_exchange || outer_boundary_exchange || split_band || recut_band_merge || separate_contour_recut_merge {
                 std::mem::swap(&mut k, &mut o);
             }
         }
