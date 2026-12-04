@@ -1162,6 +1162,8 @@ fn dash_polygon(pen: &Pen, edges: &[DashEdge], span: DashSpan, join: Join, caps:
     let mut last_edge = edges.partition_point(|edge| edge.to < span.to).min(edges.len().saturating_sub(1));
     if covers_stationary_seam {
         last_edge = edges.len() - 1;
+    } else if span.starts_figure && span.from == 0.0 && span.to == 0.0 && first.length == 0.0 {
+        last_edge = edges.partition_point(|edge| edge.to == 0.0).min(edges.len() - 1);
     } else if span.to == last.to && span.from < span.to && !span.terminal_boundary {
         while edges.get(last_edge + 1).is_some_and(|edge| edge.length == 0.0 && edge.to == span.to) {
             last_edge += 1;
