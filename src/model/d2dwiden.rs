@@ -5,7 +5,7 @@
 //! the spine point on the inner one, flat caps. ID2D1Geometry::Widen hands the rails on as one
 //! open figure each; DrawGeometry fills them as one WINDING polygon per figure.
 
-use super::d2d::{flatten_t, Fig, Seg, M, P};
+use super::d2d::{flatten_t, Fig, Geom, Seg, M, P};
 use super::{Fail, Res};
 use crate::spec::{clause, hit, open};
 
@@ -71,6 +71,27 @@ pub(super) struct DashPattern<'a> {
     pub(super) cap: Cap,
     pub(super) lengths: &'a [f32],
     pub(super) offset: f32,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum DashContour {
+    Path,
+    Round,
+    Rectangle,
+}
+
+impl DashContour {
+    pub(super) fn for_geometry(geometry: &Geom, round: bool) -> Self {
+        if round {
+            return Self::Round;
+        }
+        match geometry {
+            Geom::Rect(_) => Self::Rectangle,
+            Geom::Xf(source, [a, b, c, d, _, _]) if *a > 0.0 && *d > 0.0 && *b == 0.0 && *c == 0.0 =>
+                Self::for_geometry(source, round),
+            _ => Self::Path,
+        }
+    }
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -771,7 +792,8 @@ impl DashEdge {
     }
 }
 
-fn dash_chords(fig: &Fig, round: bool, m: &M, tol: f64) -> Vec<DashChord> {
+fn dash_chords(fig: &Fig, contour: DashContour, m: &M, tol: f64) -> Vec<DashChord> {
+    let round = contour == DashContour::Round;
     let mut chords = Vec::new();
     let mut source = fig.start;
     let mut start = line_transform(m, source);
@@ -786,7 +808,13 @@ fn dash_chords(fig: &Fig, round: bool, m: &M, tol: f64) -> Vec<DashChord> {
                     continue;
                 }
                 let finish = line_transform(m, p);
-                if short_line(start, finish, tol) {
+                // A rectangle contributes its authored, nonzero sides even
+                // when a path line of that length would be dropped.
+                let too_short = match contour {
+                    DashContour::Rectangle => start == finish,
+                    _ => short_line(start, finish, tol),
+                };
+                if too_short {
                     skipped |= !round;
                     continue;
                 }
@@ -853,7 +881,7 @@ fn advance_dash_phase(phase: f64, distance: f64, period: f64, cycle_end: f64) ->
     }
 }
 
-fn dash_edges(fig: &Fig, round: bool, m: &M, tol: f64, raw_phase: f64, raw_period: f64, base_scale: f64) -> Res<Vec<DashEdge>> {
+fn dash_edges(fig: &Fig, contour: DashContour, m: &M, tol: f64, raw_phase: f64, raw_period: f64, base_scale: f64) -> Res<Vec<DashEdge>> {
     let [a, b, c, d, _, _] = m.map(f64::from);
     let inv = 1.0 / (d * a - b * c);
     let [a, b, c, d] = [d * inv, -b * inv, -c * inv, a * inv];
@@ -872,7 +900,7 @@ fn dash_edges(fig: &Fig, round: bool, m: &M, tol: f64, raw_phase: f64, raw_perio
     let pattern_end = raw_period - raw_phase;
     let mut actual_cycles = 0.0;
     let (mut actual_phase, mut source_phase) = (0.0f64, 0.0f64);
-    for DashChord { start, finish, source_length, curve, skipped } in dash_chords(fig, round, m, tol) {
+    for DashChord { start, finish, source_length, curve, skipped } in dash_chords(fig, contour, m, tol) {
         let tangent = sub(finish, start);
         if start == finish && let Some(curve) = curve {
             edges.push(DashEdge {
@@ -1208,10 +1236,10 @@ fn dash_polygon(pen: &Pen, edges: &[DashEdge], span: DashSpan, join: Join, caps:
     rails.polygon(Some(cap), &finish)
 }
 
-pub(super) fn widen_dashed(figs: &[Fig], round: bool, m: &M, w: f32, tol: f32, stroke: Stroke, dash: DashPattern<'_>) -> Res<Vec<Fig>> {
+pub(super) fn widen_dashed(figs: &[Fig], contour: DashContour, m: &M, w: f32, tol: f32, stroke: Stroke, dash: DashPattern<'_>) -> Res<Vec<Fig>> {
     let tol = flattening_tolerance(tol);
     let Some(pen) = make_pen(m, w, tol)? else { return Ok(Vec::new()); };
-    let join = if round { Join::Round } else { stroke.join };
+    let join = if contour == DashContour::Round { Join::Round } else { stroke.join };
     let w = w.abs();
     let mut lengths: Vec<_> = dash.lengths.iter().map(|&x| f64::from(x.abs()) * f64::from(w)).collect();
     if lengths.len() % 2 == 1 {
@@ -1222,7 +1250,7 @@ pub(super) fn widen_dashed(figs: &[Fig], round: bool, m: &M, w: f32, tol: f32, s
     let scale = (MIN_DASH_PERIOD / period).max(1.0);
     let mut out = Vec::new();
     for fig in figs {
-        let edges = dash_edges(fig, round, m, tol, phase, period, scale)?;
+        let edges = dash_edges(fig, contour, m, tol, phase, period, scale)?;
         let (Some(first), Some(last)) = (edges.first(), edges.last()) else {
             if !fig.segs.is_empty()
                 && dash_spans(&lengths, phase, period, scale, &[], false)?.first().is_some_and(|s| s.starts_figure)
