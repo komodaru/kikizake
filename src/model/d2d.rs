@@ -4770,11 +4770,15 @@ impl D2d {
                     // magnitude to keep the inverse math exact in binary32.
                     let dyadic_scale = |scale| matches!(scale, 0.5 | 1.0 | 2.0 | 4.0 | 8.0 | 16.0);
                     let within_grid = |v: f32| v.abs() <= 512.0 && (v * 16.0).fract() == 0.0;
+                    let source_in_bounds = source.is_none_or(|[l, t, r, b]| {
+                        let x = 0.0..=full[2];
+                        let y = 0.0..=full[3];
+                        x.contains(&l) && x.contains(&r) && y.contains(&t) && y.contains(&b)
+                    });
                     let exact_filter = bmp.dpi == (96.0, 96.0)
                         && bmp.w.is_power_of_two() && bmp.h.is_power_of_two()
                         && unit_axis_transform(&world)
-                        && dyadic_scale(sx) && dyadic_scale(sy)
-                        && src[0] >= 0.0 && src[1] >= 0.0 && src[2] <= full[2] && src[3] <= full[3]
+                        && dyadic_scale(sx) && dyadic_scale(sy) && source_in_bounds
                         && src.into_iter().chain(map[4..].iter().copied())
                             .chain(world[4..].iter().copied()).all(within_grid);
                     if !exact_filter {
