@@ -727,6 +727,10 @@ fn models_match_windows() {
                     19, "{s}-{arch}: finite strip recordings for wide strokes");
                 assert_eq!(expected.cases.iter().filter(|(name, _)| name.starts_with("draw-wide-stroke-overflow-")).count(),
                     24, "{s}-{arch}: wide stroke overflow and contracted transform recordings");
+                assert_eq!(expected.cases.iter().filter(|(name, _)| name.starts_with("widen-short-cubic-")).count(),
+                    21, "{s}-{arch}: short cubic sink recordings");
+                assert_eq!(expected.cases.iter().filter(|(name, _)| name.starts_with("draw-short-cubic-")).count(),
+                    10, "{s}-{arch}: short cubic stroke recordings");
                 let pixels = |name: &str| {
                     let (_, lines) = expected.cases.iter().find(|(n, _)| n == name).expect("missing diagonal recording");
                     let i = lines.iter().position(|line| line == "px 0 8 8 32").expect("missing diagonal pixels");
@@ -913,6 +917,8 @@ fn models_match_windows() {
                         || name.starts_with("fill-triangle-nan-guard-")
                         || name.starts_with("draw-wide-stroke-guard-")
                         || name.starts_with("draw-wide-stroke-overflow-")
+                        || name.starts_with("widen-short-cubic-")
+                        || name.starts_with("draw-short-cubic-")
                         || name.starts_with("layer-wide-curve-mask-") || name.starts_with("layer-wide-curve-crossing-")
                         || name.starts_with("layer-wide-curve-bounded-")
                         || name.starts_with("layer-wide-curve-content-")

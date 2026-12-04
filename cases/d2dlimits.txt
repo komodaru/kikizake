@@ -50855,3 +50855,209 @@ d2xform 1 0 0 1 0 0
 d2fill 0 0 1 1 19 215 127 255
 d2read
 end
+case widen-short-cubic-dash-station-leading
+d2path 0 alt m 0 0 c .0003 0 .0007 0 .001 0 3 0 o
+d2widenstyle 0 1 .25 0 0 0 0 4 5 0 1 0 0 1 0 0 dashes .5 .5
+end
+case widen-short-cubic-dash-station-leading-turned
+d2path 0 alt m 0 0 c .0003 0 .0007 0 .001 0 3 0 o
+d2widenstyle 0 1 .25 0 0 0 0 4 5 0 0 1 -1 0 3 4 dashes .5 .5
+end
+case widen-short-cubic-dash-station-between
+d2path 0 alt m 0 0 1.5 0 c 1.5003 0 1.5007 0 1.501 0 3 0 o
+d2widenstyle 0 1 .25 0 0 0 0 4 5 0 1 0 0 1 0 0 dashes .5 .5
+end
+case widen-short-cubic-dash-station-between-scaled
+d2path 0 alt m 0 0 1.5 0 c 1.5003 0 1.5007 0 1.501 0 3 0 o
+d2widenstyle 0 1 .25 0 0 0 0 4 5 0 2 0 0 .5 1 -.5 dashes .5 .5
+end
+case widen-short-cubic-below-threshold
+d2path 0 alt m 0 0 c 0.00249 0 0.00249 0 0.00249 0 o
+d2widenstyle 0 1 0.25 1 3 1 0 10 0 0
+end
+case widen-short-cubic-at-threshold
+d2path 0 alt m 0 0 c 0.0025 0 0.0025 0 0.0025 0 o
+d2widenstyle 0 1 0.25 1 3 1 0 10 0 0
+end
+case widen-short-cubic-closed-pen-impression
+d2path 0 alt m 0 0 c 0.0025 0 0.0025 0 0.0025 0 z
+d2widenstyle 0 1 0.25 1 3 1 0 10 0 0
+end
+case widen-short-cubic-control-above-threshold
+d2path 0 alt m 0 0 c 0.00251 0 0.00251 0 0.00251 0 o
+d2widenstyle 0 1 0.25 1 3 1 0 10 0 0
+end
+case widen-short-cubic-control-distant-control-point
+d2path 0 alt m 0 0 c 0.002 0.002 0 0 0.00025 0 o
+d2widenstyle 0 1 0.25 1 3 1 0 10 0 0
+end
+case widen-short-cubic-diagonal
+d2path 0 alt m 0 0 c 0.00125 0.00125 0.00125 0.00125 0.00125 0.00125 o
+d2widenstyle 0 1 0.25 1 3 1 0 10 0 0
+end
+case widen-short-cubic-ellipse-device-transform
+d2ell 0 3.25 2.75 2.5 1.75
+d2widen 0 1e22 .25 0.000244140625 0 0 0.000244140625 4 3
+end
+case widen-short-cubic-rounded-axis-exchange
+d2rrect 0 -1.5 .75 7.75 6.25 2.5 1.75
+d2widen 0 1e22 .25 0 0.000244140625 5.960464477539062e-08 0 4 3
+end
+case widen-short-cubic-open-flat-caps
+d2path 0 alt m 1.25 2.75 c 5.125 2.375 5.75 4.375 1.25 6.25 o
+d2widen 0 1e22 .25 0.000244140625 0 0 0.000244140625 4 3
+end
+case widen-short-cubic-closed-tiny-curve
+d2path 0 alt m 1.25 2.75 c 5.125 2.375 5.75 4.375 1.25 6.25 z
+d2widen 0 1e22 .25 9.5367431640625e-07 0 0 9.5367431640625e-07 4 3
+end
+case widen-short-cubic-open-mixed-caps
+d2path 0 alt m 0 0 c 4.55924162922e-05 -0.000139675781915 -4.58056828585e-05 1.02610248598e-06 -5.40511082846e-05 6.4403629748e-07 c -6.01933965268e-05 0.000152697437445 4.42911060874e-05 -0.000141532342533 -0.000118770081272 -2.61307757052e-05 o
+d2widenstyle 0 16 0.015625 1 3 1 0 4 0 0 1.0 0.25 -0.125 1.0 0.0 0.0
+end
+case widen-short-cubic-closed-retained-vertex
+d2path 0 alt m 0 0 c 0.0291975065533 0.00151451022915 -0.0270606193868 -0.00381745969137 0.017415081511 0.000772924867732 c 0.0292097760615 0.00588433671207 0.0764087602579 0.0124607207336 0.0836537703929 -0.0117054331721 c 0.0932368124253 -0.0101895307813 0.0950436783037 -0.0140582246123 0.083951556879 -0.00973001214521 .75 -2 z
+d2widenstyle 0 1 2.0 0 0 0 0 4 0 0 0.0 0.5 -2.0 0.0 3.25 -2.625
+end
+case widen-short-cubic-closed-dashes
+d2path 0 alt m 0 0 c 0.0770035401939 0.0195733057996 0.0674998496027 -0.0467317673885 -0.0407037447776 -0.0343282400595 z
+d2widenstyle 0 1 2.0 1 3 1 0 4 1 0 0.125 0.03125 -0.015625 0.125 0.0 0.0
+end
+case widen-short-cubic-open-retained-vertex
+d2path 0 alt m 0 0 2 .75 c 1.99920763962 0.742372753092 1.99540244144 0.742290806833 2.00957670413 0.734104014693 c 2.00317200614 0.745015383735 2.00469365225 0.727822615811 2.02051409395 0.720069107647 c 2.02656927929 0.717763533448 2.01198340298 0.722702289176 2.02955165389 0.713415441493 o
+d2widen 0 4 0.25 0.125 0.03125 -0.015625 0.125 1024.0 2048.0
+end
+case widen-short-cubic-custom-dashes-following-line
+d2path 0 alt m 0 0 c 0.000177695947381 0.00037065701604 0.000290835164093 0.000408224041734 -0.000377212494791 0.000486643271496 .75 -2 z
+d2widenstyle 0 4 0.07 0 0 0 0 4 5 .15 1.0 0.0 0.0 1.0 0.0 0.0 dashes .5 1 .125 .25
+end
+case widen-short-cubic-control-rounded-anchor
+d2path 0 alt m 0 0 c -1.00563146486e-05 -4.37966976863e-05 1.57253857738e-05 -9.99820023331e-05 2.7376714855e-05 -0.000116704515059 c 6.02330641815e-05 -0.000213862853245 4.80670167217e-05 -6.83871848645e-05 3.88778939289e-05 -0.000199662775335 z
+d2widenstyle 0 4 0.015625 3 2 0 3 4 0 0 2.0 0.0 0.0 0.5 1024.0 2048.0
+end
+case widen-short-cubic-control-accepted-vertex
+d2path 0 alt m 0 0 2 .75 c 2.00064486469 0.749864693056 2.00083300725 0.750272118112 1.99946071223 0.749648082562 c 1.99845714505 0.749724763697 1.99810969048 0.749763968473 1.99915773713 0.74972499072 o
+d2widenstyle 0 16 0.07 2 2 2 2 4 0 0 0.5 0.125 -0.25 2.0 1024.0 2048.0
+end
+case draw-short-cubic-control-triangle-cap-cover
+d2target 7 3
+d2aa aliased
+d2clear 19 87 127 183
+d2dpi 96 96
+d2xform 7.62939453125e-06 0.000244140625 1.9073486328125e-06 0.0009765625 0.0 0.0
+d2path 0 alt m 3.125 4.5 c 3.68268163415 4.68400382751 3.18482343582 3.72437593065 3.53498147552 5.06253375534 o
+d2drawgstyle 0 5.862494300792e+19 173 79 139 217 0 3 1 1 5 0 0
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 29 151 191 255
+d2read
+end
+case draw-short-cubic-control-mixed-cap-overflow
+d2target 8 7
+d2aa per
+d2clear 19 87 127 183
+d2dpi 96 96
+d2xform -1.9073486328125e-06 4.76837158203125e-07 -2.384185791015625e-07 0.000244140625 1024.0 -2048.0
+d2path 0 alt m 4.625 2.625 c 4.62452017907 2.62352539668 4.62431083526 2.62677215017 4.62495247965 2.62550428978 o
+d2drawgstyle 0 1.9341101812138e+27 173 79 139 217 2 0 1 0 5 0 0
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 29 151 191 255
+d2read
+end
+case draw-short-cubic-control-compound-cap-overflow
+d2target 8 7
+d2aa aliased
+d2clear 19 87 127 183
+d2dpi 96 96
+d2xform 0.0009765625 0 0 0.0009765625 1024.0 -2048.0
+d2path 0 alt m 3.125 2.625 c 3.1264057866 2.62308112269 3.12654975398 2.623798323 3.12685025378 2.623103037 o m 2.5 3.75 1.875 6.25 z
+d2drawg 0 3.8673235573585e+37 173 79 139 217
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 29 151 191 255
+d2read
+end
+case draw-short-cubic-ellipse
+d2target 10 9
+d2aa per
+d2clear 0 0 0 0
+d2dpi 96 96
+d2xform 1e-15 0 0 1e-15 4 3
+d2drawell 5.25 4.75 3.5 2.75 0x57800000 255 255 255 255
+d2read
+end
+case draw-short-cubic-rounded-aliased
+d2target 10 9
+d2aa aliased
+d2clear 0 0 0 0
+d2dpi 96 96
+d2xform 1e-15 0 0 1e-15 4 3
+d2drawrrect .75 1.25 10.25 8.75 3.25 2.5 0x59800000 255 255 255 255
+d2read
+end
+case draw-short-cubic-styled-contracting-transform
+d2target 3 2
+d2aa aliased
+d2clear 27 53 113 184
+d2dpi 96 96
+d2xform 5.684341886080802e-14 0.0 0.0 -3.725290298461914e-09 3.625 5.5
+d2rrect 0 -3.0 0.25 0.375 -0.75 2.375 3.125
+d2drawgstyle 0 0x5ef71f59 153 217 173 203 2 2 0 3 7 0 0
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 19 215 127 255
+d2read
+end
+case draw-short-cubic-control-retraced-flat-caps
+d2target 3 2
+d2aa aliased
+d2clear 27 53 113 184
+d2dpi 72 120
+d2xform 0.0 -9.094947017729282e-13 -3.725290298461914e-09 -1.3642420526593924e-12 0.0 0.75
+d2path 0 alt m 4.0 1.5 c 0.5 5.875 -0.75 1.875 0.875 -2.125 c 2.0 -1.125 -1.5 3.5 2.75 2.75 o
+d2drawg 0 0xe8ae5a3d 153 217 173 203
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 19 215 127 255
+d2read
+end
+case draw-short-cubic-control-square-cap-overflow
+d2target 5 15
+d2aa aliased
+d2clear 27 53 113 184
+d2dpi 192 96
+d2xform 5.820766091346741e-11 -7.275957614183426e-12 -8.731149137020111e-11 -3.814697265625e-06 -1.0 3.375
+d2path 0 wind m 0.75 0.375 c 6.0 5.375 0.625 3.5 -0.5 1.25 -0.125 -1.25 -0.375 0.5 o
+d2drawgstyle 0 0x7da21193 153 217 173 203 1 1 0 1 7 0 0
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 19 215 127 255
+d2read
+end
+case draw-short-cubic-control-round-cap-overflow
+d2target 3 2
+d2aa per
+d2clear 27 53 113 184
+d2dpi 144 88
+d2xform 1.4551915228366852e-11 -0.25 0 1.8189894035458565e-12 0.25 -2.125
+d2rrect 0 1.0 1.0 1.0 -0.125 0.625 0.625
+d2drawg 0 0x7db50ae6 153 217 173 203
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 19 215 127 255
+d2read
+end
+case draw-short-cubic-control-compound-with-retraced-line
+d2target 7 8
+d2aa aliased
+d2clear 27 53 113 184
+d2dpi 72 120
+d2xform 8 0.125 12.0 0.1874992847442627 3.375 1.125
+d2path 0 wind m -0.375 2.25 0.375 3.625 0.875 -0.125 z m 3.5 2.875 -0.625 5.625 o
+d2drawg 0 0x611cbf20 153 217 173 203
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 19 215 127 255
+d2read
+end
