@@ -45927,6 +45927,31 @@ d2path 0 wind m 53 -53 -17 -47 28 11 3 -33 -6 -61 -34 -30 z
 d2tess 0
 d2area 0 0.5
 end
+case tess-peak-merge-tilted-return-left
+d2path 0 wind m 53 -53 -17 -47 28 11 -11 -69 -25 -73 -34 -30 z
+d2tess 0
+d2area 0 0.5
+end
+case tess-peak-merge-tilted-return-right
+d2path 0 wind m 53 -53 -17 -47 28 11 -11 -69 -25 -65 -34 -30 z
+d2tess 0
+d2area 0 0.5
+end
+case tess-peak-merge-tilted-return-own-end
+d2path 0 wind m 56 -54 -14 -44 31 13 -9 -49 11 -60 -37 -29 z
+d2tess 0
+d2area 0 0.5
+end
+case tess-peak-merge-tilted-return-reversed
+d2path 0 wind m -33 -33 -6 -72 -4 -54 30 10 -20 -45 51 -56 z
+d2tess 0
+d2area 0 0.5
+end
+case tess-peak-merge-tilted-return-early-end
+d2path 0 wind m -17.875 14.75 -21.875 -15.125 -0.25 22.875 26 -23.25 28.25 39.25 -12 -22.75 -24 10.75 -33.875 -11.125 22.25 -14.75 z
+d2tess 0
+d2area 0 0.5
+end
 case tess-peak-merge-longer-contour
 d2path 0 wind m 94 -56 -152 86 -100 -42 -16 110 -158 16 28 72 32 -112 -76 70 z
 d2tess 0
