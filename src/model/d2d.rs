@@ -1089,6 +1089,19 @@ fn rectangle_bounds([l, t, r, b]: [f32; 4], m: &M) -> [f32; 4] {
     [l, t, r, b]
 }
 
+/// An attached axis-aligned transform reorders a collapsed rectangle before dashing.
+fn folded_dash_rectangle(g: &Geom) -> Option<Geom> {
+    let Geom::Xf(source, m) = g else { return None; };
+    let Geom::Rect(rect @ [l, t, r, b]) = source.as_ref() else { return None; };
+    if (l != r && t != b) || (l == r && t == b)
+        || !axis_preserving(m) || rect.iter().chain(m).any(|v| !v.is_finite())
+    {
+        return None;
+    }
+    let folded = rectangle_bounds(*rect, m);
+    folded.iter().all(|v| v.is_finite()).then_some(Geom::Rect(folded))
+}
+
 /// GetBounds of a path: its figures' points through the world transform.
 fn line_bounds(figs: &[Figure], m: Option<&M>, include_hollow: bool) -> Res<[f32; 4]> {
     let points = figs.iter().filter(|f| include_hollow || !f.hollow).flat_map(|f| f.pts.iter().copied().enumerate());
@@ -3065,24 +3078,26 @@ impl D2d {
                     widen_text(&geometry, width, tolerance, world.as_ref(), Some(style))?
                 } else {
                     use super::d2dwiden::{Cap, DashContour, DashPattern, widen_dashed};
-                    let (_, round, source_figs) = shape(&geometry);
-                    let contour = DashContour::for_geometry(&geometry, round);
+                    let folded = folded_dash_rectangle(&geometry);
+                    let dashed_geometry = folded.as_ref().unwrap_or(&geometry);
+                    let (_, round, source_figs) = shape(dashed_geometry);
+                    let contour = DashContour::for_geometry(dashed_geometry, round);
                     if lengths.iter().any(|x| x.is_nan())
-                        || contour != DashContour::PointRectangle && lengths.iter().all(|x| *x == 0.0)
+                        || !contour.is_collapsed_rectangle() && lengths.iter().all(|x| *x == 0.0)
                     {
                         widen_path_text(&geometry, width, tolerance, world.as_ref(), Some(style))?
                     } else {
                         let cap = Cap::parse(dash).ok_or(Fail::Bad)?;
                         let pattern = DashPattern { cap, lengths, offset: input.offset };
-                        let figs = widen_dashed(&source_figs, contour, world.as_ref().unwrap_or(&IDENTITY), width, tolerance, style, pattern)
+                        let outline = widen_dashed(&source_figs, contour, world.as_ref().unwrap_or(&IDENTITY), width, tolerance, style, pattern)
                             .map_err(|failure| match failure {
                                 Fail::Unmodeled(_) => Fail::Unmodeled(open::D2D_SIMP),
                                 other @ (Fail::Bad | Fail::Empty | Fail::Crash | Fail::Stalled | Fail::NoInput(_)) => other,
                             })?;
-                        if contour == DashContour::PointRectangle && world.is_none() && !figs.is_empty() {
+                        if world.is_none() && outline.used_collapsed_side {
                             (String::new(), 0x88990011)
                         } else {
-                            (sink_text(true, false, &figs), 0)
+                            (sink_text(true, false, &outline.figures), 0)
                         }
                     }
                 };
@@ -4328,22 +4343,24 @@ impl D2d {
                 let (wind, polys, skipped_short_cubic) = if let Some(figs) = special {
                     (false, figs.into_iter().map(|(_, f)| f.transformed(&world)).collect(), false)
                 } else {
-                    let (_, round, figs) = shape(&g);
+                    let folded = dashed.and_then(|_| folded_dash_rectangle(&g));
+                    let dashed_geometry = folded.as_ref().unwrap_or(&g);
+                    let (_, round, figs) = shape(dashed_geometry);
                     if curve_points(&figs).any(|(x, y)| !x.is_finite() || !y.is_finite()) {
                         hit(clause::D2D_STROKE_INF);
                         return Ok(());
                     }
                     let (polys, skipped) = if let Some((input, style)) = dashed.zip(style) {
                         let lengths = input.pattern();
-                        let contour = DashContour::for_geometry(&g, round);
+                        let contour = DashContour::for_geometry(dashed_geometry, round);
                         if lengths.iter().any(|x| x.is_nan())
-                            || contour != DashContour::PointRectangle && lengths.iter().all(|x| *x == 0.0)
+                            || !contour.is_collapsed_rectangle() && lengths.iter().all(|x| *x == 0.0)
                         {
                             widen_for_draw(&figs, round, &world, w, Some(style))?
                         } else {
                             let cap = Cap::parse(input.caps[2]).ok_or(Fail::Bad)?;
                             let pattern = DashPattern { cap, lengths, offset: input.offset };
-                            (widen_dashed(&figs, contour, &world, w, 0.25, style, pattern)?, false)
+                            (widen_dashed(&figs, contour, &world, w, 0.25, style, pattern)?.figures, false)
                         }
                     } else {
                         widen_for_draw(&figs, round, &world, w, style)?
