@@ -45770,7 +45770,7 @@ case shared-vertex-left-exchange-translated
 d2path 0 wind m 21 -44 33 -42 113 -2 z m 33 -14 33 -42 141 -6 z
 d2tess 0
 end
-case shared-vertex-left-exchange-large
+case shared-vertex-left-exchange-fractional
 d2path 0 wind m -541.625 -10.8125 -121.625 9.1875 -649.625 153.1875 z m -788.625 78.1875 -121.625 9.1875 -345.625 89.1875 z
 d2tess 0
 end

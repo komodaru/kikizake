@@ -710,7 +710,7 @@ fn intersection_point(
                 && edges.get(hl.edge).ok_or_else(bad)?.line == o;
             // When two contours share a vertex, the other edge out of the
             // left span's peak can cut the right span before it takes over the
-            // left boundary. The first such cut leaves the crossing anchored
+            // left boundary. That first cut leaves the crossing anchored
             // on the incoming left span if that span entered before the cut.
             if left_exchange && separate_contours && sweep(left.a, right.a).is_lt()
                 && partner_before_crossing(right).is_some_and(|prior| {
