@@ -9045,6 +9045,91 @@ d2xform 1 0 0 1 0 0
         }
         writeln!(s, "d2read\nend");
     }
+    // Returning curves can turn the pen without advancing the dash phase.
+    for (name, geometry, widen) in [
+        ("trailing",
+         "d2path 0 wind m 0 0 2 .75 c 2.02 0.78 1.984 0.762 2.0 0.75 o",
+         "d2widenstyle 0 2 .25 0 0 0 0 4 5 .375 1 0 0 1 0 0 dashes .5 0"),
+        ("closing-seam",
+         "d2path 0 wind m 0 0 2 .75 c 2.02 0.78 1.984 0.762 2.0 0.75 z",
+         "d2widenstyle 0 2 .25 0 0 0 0 4 5 .375 1 0 0 1 0 0 dashes .5 0"),
+        ("leading",
+         "d2path 0 wind m 0 0 c 0.02 0.03 -0.016 0.012 0.0 0.0 4.25 -1.25 o",
+         "d2widenstyle 0 2 .25 0 0 0 0 4 5 0 1 0 0 1 0 0 dashes .75 .5"),
+        ("closed-leading",
+         "d2path 0 wind m 0 0 c 0.02 0.03 -0.016 0.012 0.0 0.0 4.25 -1.25 z",
+         "d2widenstyle 0 2 .25 0 0 0 0 4 5 0 1 0 0 1 0 0 dashes .75 .5"),
+        ("between-lines",
+         "d2path 0 wind m 0 0 2 .75 c 2.02 0.78 1.984 0.762 2.0 0.75 4.25 -1.25 o",
+         "d2widenstyle 0 2 .25 0 0 0 0 4 5 .375 1 0 0 1 0 0 dashes .5 0"),
+        ("repeated-trailing",
+         "d2path 0 wind m 0 0 2 .75 c 2.02 0.78 1.984 0.762 2.0 0.75 c 2.02 0.78 1.984 0.762 2.0 0.75 o",
+         "d2widenstyle 0 2 .25 0 0 0 0 4 5 .375 1 0 0 1 0 0 dashes .5 0"),
+        ("closed-repeated",
+         "d2path 0 wind m 0 0 2 .75 c 2.02 0.78 1.984 0.762 2.0 0.75 c 2.02 0.78 1.984 0.762 2.0 0.75 4.25 -1.25 z",
+         "d2widenstyle 0 2 .25 0 0 0 0 4 5 .375 1 0 0 1 0 0 dashes .5 0"),
+        ("standalone",
+         "d2path 0 wind m 0 0 c 0.02 0.03 -0.016 0.012 0.0 0.0 o",
+         "d2widenstyle 0 2 .25 0 0 0 0 4 5 0 1 0 0 1 0 0 dashes .75 .5"),
+        ("standalone-round",
+         "d2path 0 wind m 0 0 c 0.02 0.03 -0.016 0.012 0.0 0.0 o",
+         "d2widenstyle 0 2 .25 2 2 2 2 4 5 0 1 0 0 1 0 0 dashes .75 .5"),
+        ("between-cubics",
+         "d2path 0 wind m 0 0 c .75 .25 1.25 .5 2 .75 c 2.02 0.78 1.984 0.762 2.0 0.75 c 2.75 1.25 3.5 -1 4.5 0 o",
+         "d2widenstyle 0 2 .25 0 0 0 0 4 5 .375 1 0 0 1 0 0 dashes .5 0"),
+        ("closing-after-cubic",
+         "d2path 0 wind m 0 0 c .5 .125 1.5 .5 2 .75 c 2.02 0.78 1.984 0.762 2.0 0.75 z",
+         "d2widenstyle 0 2 .25 0 0 0 0 4 5 .375 1 0 0 1 0 0 dashes .5 0"),
+        ("control-short-curve",
+         "d2path 0 wind m 0 0 2 .75 c 2.001 0.751 1.999 0.751 2.0 0.75 o",
+         "d2widenstyle 0 2 .25 0 0 0 0 4 5 0 1 0 0 1 0 0 dashes .75 .5"),
+        ("contracted",
+         "d2path 0 wind m 0 0 0.5 0 c 0.45 0.075 0.55 0.05 0.5 0 1.5 1 o",
+         "d2widenstyle 0 2 .25 0 3 1 0 4 5 0 0.5 0 0 0.5 3 1 dashes .5 .5"),
+        ("contracted-trailing",
+         "d2path 0 wind m 0 0 c -0.0289805384172 -0.0312131887393 0.0312964693672 0.0202506032455 0.0 0 0.5 0 c 0.492247223076 0.0381822878581 0.467268715405 -0.0387337011177 0.5 0 z",
+         "d2widenstyle 0 4 .5 3 1 0 1 4 5 0 2 0 0 2 3 1 dashes .5 .5"),
+        ("closing-phase",
+         "d2path 0 wind m 0 0 0.25 0 .25 1 0 0 c 0.015 0 0.02 0 0.0 0 z",
+         "d2widenstyle 0 1 .25 3 1 0 1 4 5 -.25 2 0 0 2 3 1 dashes .5 0"),
+    ] {
+        writeln!(s, "case widen-returning-dash-{name}
+{geometry}
+{widen}
+end");
+    }
+    for (name, size, aa, clear, matrix, geometry, draw) in [
+        ("trailing", "9 5", "per", "31 79 113 177", "1 0 0 1 0 0",
+         "d2path 0 wind m 0 0 2 .75 c 2.02 0.78 1.984 0.762 2.0 0.75 o", "d2drawgstyle 0 2 182 79 143 211 0 0 0 0 4 5 .375 dashes .5 0"),
+        ("interior", "14 7", "aliased", "31 79 113 177", "1 0 0 1 0 0",
+         "d2path 0 wind m 0 0 2 .75 c 2.02 0.78 1.984 0.762 2.0 0.75 4.25 -1.25 o", "d2drawgstyle 0 2 182 79 143 211 0 0 0 0 4 5 .375 dashes .5 0"),
+        ("contracted", "9 5", "aliased", "31 79 113 177", "-1 0 0 1 0 0",
+         "d2path 0 wind m 0 0 0.25 0 c 0.2 0.075 0.3 0.05 0.25 0 o", "d2drawgstyle 0 4 182 79 143 211 3 1 0 1 4 5 0 dashes .25 0 .5 .25"),
+        ("repeated", "14 7", "aliased", "31 79 113 177", "-1 0 0 1 0 0",
+         "d2path 0 wind m 0 0 c -0.0406146559954 -0.0119350743569 0.0366027725332 0.0595972882137 0.0 0 2.0 0 z", "d2drawgstyle 0 4 182 79 143 211 0 3 1 0 4 5 0 dashes .5 .5"),
+        ("control-terminal-dot", "14 7", "aliased", "31 79 113 177", "1 0 0 1 0 0",
+         "d2path 0 wind m 0 0 0.5 0 c 0.519960250796 0.0406316037906 0.466864734543 -0.0159316185092 0.5 0 o", "d2drawgstyle 0 2 182 79 143 211 3 1 0 1 4 5 -.25 dashes .25 .75"),
+        ("control-terminal-dash", "7 7", "per", "31 79 113 177", "0.5 0 0 0.5 3 1",
+         "d2path 0 wind m 0 0 1.0 0 c 0.95 0.075 1.05 0.05 1.0 0 o", "d2drawgstyle 0 2 182 79 143 211 2 2 2 2 4 5 0 dashes .5 0"),
+        ("control-rotated-boundary", "7 7", "per", "31 79 113 177", "0 1 -1 0 1 3",
+         "d2path 0 wind m 0 0 1.0 0 c 0.943237524053 0.0316309058894 0.949827428159 -0.00582587390225 1.0 0 o", "d2drawgstyle 0 1 182 79 143 211 1 2 3 2 4 5 0 dashes 1 1"),
+        ("control-shifted-boundary", "9 5", "per", "31 79 113 177", "1 0 0 1 0 0",
+         "d2path 0 wind m 0 0 1.0 0 c 1.0035 0.0045 0.9995 0.006 1.0 0 o", "d2drawgstyle 0 1 182 79 143 211 2 2 2 2 4 5 -.25 dashes .25 0 .5 .25"),
+    ] {
+        writeln!(s, "case draw-returning-dash-{name}
+d2target {size}
+d2aa {aa}
+d2clear {clear}
+d2dpi 96 96
+d2xform {matrix}
+{geometry}
+{draw}
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 23 191 97 255
+d2read
+end");
+    }
     s
 }
 
