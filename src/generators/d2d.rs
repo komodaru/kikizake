@@ -9221,6 +9221,98 @@ end");
 {widen}
 end");
     }
+    // A dash can terminate before a returning cubic at the same station.
+    for (name, geometry, widen) in [
+        ("gap",
+         "d2path 0 wind m 0 0 2 0 c 2.02 .03 1.984 .012 2 0 o",
+         "d2widenstyle 0 1 .25 0 2 1 1 4 5 0 1 0 0 1 3 1 dashes 1 1"),
+        ("repeated-tail-gap",
+         "d2path 0 wind m 0 0 2 0 c 2.02 .03 1.984 .012 2 0 c 2.02 -.03 1.984 -.012 2 0 o",
+         "d2widenstyle 0 1 .25 0 2 1 1 4 5 0 1 0 0 1 3 1 dashes 1 1"),
+        ("control-line-gap",
+         "d2path 0 wind m 0 0 2 0 o",
+         "d2widenstyle 0 1 .25 0 2 1 1 4 5 0 1 0 0 1 3 1 dashes 1 1"),
+        ("control-skipped-tail-gap",
+         "d2path 0 wind m 0 0 2 0 c 2.0002 .0003 1.99984 .00012 2 0 o",
+         "d2widenstyle 0 1 .25 0 2 1 1 4 5 0 1 0 0 1 3 1 dashes 1 1"),
+        ("dash-cap",
+         "d2path 0 wind m 0 0 1 0 c 1.02 .03 0.984 .012 1 0 o",
+         "d2widenstyle 0 1 .25 0 2 1 1 4 5 0 1 0 0 1 3 1 dashes 1 1"),
+        ("offset-dash-cap",
+         "d2path 0 wind m 0 0 2 0 c 2.02 .03 1.984 .012 2 0 o",
+         "d2widenstyle 0 1 .25 0 2 1 1 4 5 -1 1 0 0 1 3 1 dashes 1 1"),
+        ("control-outside-boundary",
+         "d2path 0 wind m 0 0 2.000008 0 c 2.020008 .03 1.9840079999999998 .012 2.000008 0 o",
+         "d2widenstyle 0 1 .25 0 2 1 1 4 5 0 1 0 0 1 3 1 dashes 1 1"),
+        ("sheared-head-and-tail",
+         "d2path 0 wind m 0 0 c 0.0373568325005 0.055676721605 -0.00457126070376 0.0441654942558 0.0 0 1.0 0 c 0.941902601055 -0.0384547687734 0.949251810926 0.0466078055324 1.0 0 o",
+         "d2widenstyle 0 0.5 .125 3 1 0 1 4 5 0 1 .25 .125 .875 4 -1 dashes 1 1"),
+        ("rotated-gap",
+         "d2path 0 wind m 0 0 2.0 0 c 2.015 0 2.02 0 2.0 0 o",
+         "d2widenstyle 0 1 .125 0 0 0 0 4 5 0 0 1 -1 0 1 3 dashes .125 .125"),
+        ("reflected-gap",
+         "d2path 0 wind m 0 0 0.25 0 c 0.21890146512 0.0159426656654 0.248287078958 0.0417448597093 0.25 0 o",
+         "d2widenstyle 0 1 .5 0 3 1 0 4 5 -.25 -1 0 0 1 0 0 dashes .125 .125"),
+        ("sheared-zero-gap",
+         "d2path 0 wind m 0 0 c 0.015 0 0.02 0 0.0 0 4.0 0 c 4.015 0 4.02 0 4.0 0 o",
+         "d2widenstyle 0 0.5 .5 3 1 0 1 4 5 0 1 .25 .125 .875 4 -1 dashes .5 0"),
+        ("contracted-gap",
+         "d2path 0 wind m 0 0 c 0.0160419474336 0.00663993027172 -0.00533060396809 0.0562806414254 0.0 0 1.0 0 c 0.972747965092 0.0106431623543 1.00025051876 -0.00469805634331 1.0 0 o",
+         "d2widenstyle 0 2 .125 0 3 1 0 4 5 .5 0.5 0 0 0.5 3 1 dashes .125 .125"),
+        ("initial-gap",
+         "d2path 0 wind m 0 0 0.5 0 c 0.519960250796 0.0406316037906 0.466864734543 -0.0159316185092 0.5 0 o",
+         "d2widenstyle 0 2 .5 3 1 0 1 4 5 -.25 1 0 0 1 0 0 dashes .25 .75"),
+        ("shifted-initial-gap",
+         "d2path 0 wind m 0 0 c -0.0487408204711 -0.0125670969687 -0.0222371681146 0.00768516740039 0.0 0 0.5 0 c 0.551936370171 0.0514713849816 0.448812253811 0.0141147569328 0.5 0 o",
+         "d2widenstyle 0 2 .25 3 1 0 1 4 5 -.25 0.5 0 0 0.5 3 1 dashes .5 .5"),
+        ("contracted-repeated-tail",
+         "d2path 0 wind m 0 0 0.5 0 c 0.485945366979 0.0251829264577 0.465581416946 0.0267014359155 0.5 0 c 0.525248349979 0.0681096083823 0.467641518188 0.0383562107323 0.5 0 o",
+         "d2widenstyle 0 4 0.5 2 3 0 1 4 5 -0.25 .5 0 0 .5 1 1 dashes 0.03125 0.03125"),
+        ("near-boundary-dash-cap",
+         "d2path 0 wind m 0 0 0.250000238419 0 c 0.22339437925 0.0137737575048 0.226660470207 0.0183428192848 0.250000238419 0 o",
+         "d2widenstyle 0 0.5 0.125 1 1 1 2 4 5 1 2 0 0 2 0 0 dashes 0.5 0"),
+        ("dot-pattern",
+         "d2path 0 wind m 0 0 0.375 0 c 0.37686750988 0.0138308518535 0.392761264992 0.0117193614548 0.375 0 c 0.367805898329 0.0112280459751 0.401274224069 0.0130123272597 0.375 0 c 0.411253758016 0.0088125848607 0.366687100187 0.0182259696262 0.375 0 o",
+         "d2widenstyle 0 0.5 0.125 3 0 3 0 4 5 0.25 1 0 0 1 0 0 dashes 0 0.25"),
+        ("initial-gap-four-intervals",
+         "d2path 0 wind m 0 0 0.0625 0 c 0.0661883439385 0.00319423173981 0.0573139548601 0.00475633446439 0.0625 0 o",
+         "d2widenstyle 0 0.5 0.125 1 1 0 1 4 5 1 2 0 0 2 0 0 dashes 0.5 0.25 0.125 0.25"),
+    ] {
+        writeln!(s, "case widen-returning-terminal-{name}
+{geometry}
+{widen}
+end");
+    }
+    for (name, size, aa, clear, matrix, geometry, draw) in [
+        ("dash-cap", "14 7", "per", "31 79 113 177", "1 .25 .125 .875 4 -1",
+         "d2path 0 wind m 0 0 c 0.015 0 0.02 0 0.0 0 4.0 0 c 4.015 0 4.02 0 4.0 0 o", "d2drawgstyle 0 0.5 182 79 143 211 3 1 0 1 4 5 0 dashes .5 0"),
+        ("gap", "14 7", "per", "31 79 113 177", "0 1 -1 0 1 3",
+         "d2path 0 wind m 0 0 4.0 0 c 3.99433206714 0.0462111965804 4.05276178371 -0.00915461063226 4.0 0 o", "d2drawgstyle 0 2 182 79 143 211 1 2 3 2 4 5 0 dashes .5 .5"),
+        ("offset-gap", "9 5", "per", "31 79 113 177", "0 1 -1 0 1 3",
+         "d2path 0 wind m 0 0 1.0 0 c 1.0035 0.0045 0.9995 0.006 1.0 0 o", "d2drawgstyle 0 4 182 79 143 211 2 2 2 2 4 5 -.25 dashes .25 0 .5 .25"),
+        ("shifted-dash-cap", "14 7", "per", "31 79 113 177", "1 0 0 1 0 0",
+         "d2path 0 wind m 0 0 4.0 0 c 4.015 0 4.02 0 4.0 0 o", "d2drawgstyle 0 0.5 182 79 143 211 0 3 1 0 4 5 .5 dashes .5 0"),
+        ("control-initial-gap-pixels", "14 7", "aliased", "31 79 113 177", "1 0 0 1 0 0",
+         "d2path 0 wind m 0 0 0.5 0 c 0.519960250796 0.0406316037906 0.466864734543 -0.0159316185092 0.5 0 o", "d2drawgstyle 0 2 182 79 143 211 3 1 0 1 4 5 -.25 dashes .25 .75"),
+        ("initial-gap", "9 5", "per", "31 79 113 177", "2 0 0 2 3 1",
+         "d2path 0 wind m 0 0 0.5 0 c 0.5035 0.0045 0.4995 0.006 0.5 0 o", "d2drawgstyle 0 1 182 79 143 211 2 2 2 2 4 5 .5 dashes .25 .75"),
+        ("initial-gap-offset", "9 5", "per", "31 79 113 177", "0 1 -1 0 1 3",
+         "d2path 0 wind m 0 0 0.5 0 c 0.45 0.075 0.55 0.05 0.5 0 o", "d2drawgstyle 0 2 182 79 143 211 3 1 0 1 4 5 -.25 dashes .25 .75"),
+    ] {
+        writeln!(s, "case draw-returning-terminal-{name}
+d2target {size}
+d2aa {aa}
+d2clear {clear}
+d2dpi 96 96
+d2xform {matrix}
+{geometry}
+{draw}
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 23 191 97 255
+d2read
+end");
+    }
     s
 }
 

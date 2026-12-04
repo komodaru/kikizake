@@ -939,6 +939,7 @@ struct DashSpan {
     starts_figure: bool,
     joins_seam: bool,
     terminal_boundary: bool,
+    cuts_before_tail: bool,
     dot_boundary: Option<DotBoundary>,
 }
 
@@ -1018,6 +1019,7 @@ fn dash_spans(lengths: &[f64], raw_phase: f64, raw_period: f64, scale: f64, edge
     let phase = raw_phase * scale;
     let period = raw_period.max(MIN_DASH_PERIOD);
     let length = edges.last().map_or(0.0, |edge| edge.to);
+    let has_stationary_tail = edges.last().is_some_and(|edge| edge.length == 0.0);
     let last_station_scale = edges.iter().rfind(|edge| edge.length > 0.0).map_or(1.0, |edge| edge.station_to_source);
     let join_margin = edges.iter().map(|edge| 1e-6 / edge.station_to_source).fold(1e-6, f64::max);
     let local_line_cuts = scale > 1.0 || edges.iter().any(|edge| edge.station_to_source.to_bits() != 1.0f64.to_bits());
@@ -1072,10 +1074,12 @@ fn dash_spans(lengths: &[f64], raw_phase: f64, raw_period: f64, scale: f64, edge
         if !closed && length > 0.0 && (to - length).abs() * last_station_scale < 1e-6 {
             if index % 2 == 0 {
                 spans.push(DashSpan { from: from.max(0.0).min(length), to: length, cut_distances: [from_distance, None],
-                    starts_figure: from < 0.0 || index == 0, joins_seam: false, terminal_boundary: true, dot_boundary: None });
-            } else if spans.last().is_none_or(|s| s.to < length) {
+                    starts_figure: from < 0.0 || index == 0, joins_seam: false, terminal_boundary: true,
+                    cuts_before_tail: has_stationary_tail && from < length, dot_boundary: None });
+            } else if !has_stationary_tail && spans.last().is_none_or(|s| s.to < length) {
+                // A gap ending before a returning cubic does not create a terminal dot.
                 spans.push(DashSpan { from: length, to: length, cut_distances: [None; 2], starts_figure: false,
-                    joins_seam: false, terminal_boundary: true, dot_boundary: None });
+                    joins_seam: false, terminal_boundary: true, cuts_before_tail: false, dot_boundary: None });
             }
             return Ok(spans);
         }
@@ -1091,6 +1095,7 @@ fn dash_spans(lengths: &[f64], raw_phase: f64, raw_period: f64, scale: f64, edge
                 starts_figure: from < 0.0 || index == 0,
                 joins_seam: closed && to > length,
                 terminal_boundary: false,
+                cuts_before_tail: false,
                 dot_boundary,
             });
         }
@@ -1185,7 +1190,7 @@ fn dash_polygon(pen: &Pen, edges: &[DashEdge], span: DashSpan, join: Join, caps:
             }
             previous = point;
         }
-        if (span.to < last.to || closed && !span.joins_seam)
+        if (span.to < last.to || closed && !span.joins_seam || span.cuts_before_tail)
             && span.to > span.from && edges.get(last_edge).is_some_and(|e| e.curve.is_none() && e.to.to_bits() == span.to.to_bits())
         {
             rails.to(pen, rails.at, rails.rad);
@@ -1239,7 +1244,7 @@ pub(super) fn widen_dashed(figs: &[Fig], round: bool, m: &M, w: f32, tol: f32, s
         for &span in &spans {
             let start = if span.starts_figure { Cap::Flat } else { dash.cap };
             let finish = if span.joins_seam && at_start { Cap::Flat }
-                else if !fig.closed && span.to.to_bits() == last.to.to_bits() { stroke.caps[1] } else { dash.cap };
+                else if !fig.closed && span.to.to_bits() == last.to.to_bits() && !span.cuts_before_tail { stroke.caps[1] } else { dash.cap };
             out.push(dash_polygon(&pen, &edges, span, join, [start, finish], fig.closed)?);
         }
         let [start, finish] = if fig.closed {
