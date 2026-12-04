@@ -616,7 +616,13 @@ fn models_match_windows() {
                 check_target_dpi_drawing(arch, &expected, &actual);
                 check_draw_line_boundaries(arch, &expected, &actual);
                 check_target_rectangle_boundaries(arch, &expected, &actual);
-                for (prefix, count) in [("bitmap-memory-", 9), ("bitmap-target-", 14), ("bitmap-dpi-", 13), ("bitmap-alpha-", 21)] {
+                for (prefix, count) in [
+                    ("bitmap-memory-", 9),
+                    ("bitmap-target-", 14),
+                    ("bitmap-dpi-", 13),
+                    ("bitmap-alpha-", 21),
+                    ("bitmap-wic-", 20),
+                ] {
                     let bitmap_updates = expected.cases.iter().filter(|(name, _)| name.starts_with(prefix));
                     assert_eq!(bitmap_updates.clone().count(), count, "d2dlimits-{arch}: {prefix} recordings");
                     for reference in bitmap_updates {

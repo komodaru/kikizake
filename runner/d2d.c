@@ -791,12 +791,35 @@ static int bitmap_bytes(unsigned char *px, const char *hex, size_t len) {
 /* d2bmp <slot> <w> <h> [a8] [alpha mode] [dpi x y] <hex>: CreateBitmap.
  * BGRA, premultiplied alpha and 96 DPI are the defaults.
  * A pair of zero DPI values passes the render target's current DPI through CreateBitmap. */
+/* d2bmpwic <slot> <w> <h> [a8|bgr|straight-bgra] [nullprops|[format mode] [alpha mode]]
+ *          [wicdpi x y] [dpi x y] <hex>: CreateBitmapFromWicBitmap.
+ * The default WIC source is 32bpp PBGRA. Format modes are bgra, a8 and unknown.
+ * With properties, the default DXGI format matches the source, alpha defaults to unknown,
+ * and the two DPI values default to zero. nullprops omits the entire properties structure. */
 static void op_bmp(void) {
+    int from_wic = is(0, "d2bmpwic");
     long i = num(1), w = num(2), h = num(3);
     int alpha_only = is(4, "a8");
     int data = 4 + alpha_only;
-    D2D1_ALPHA_MODE alpha = D2D1_ALPHA_MODE_PREMULTIPLIED;
-    if (is(data, "alpha")) {
+    const GUID *wic_format = NULL;
+    if (from_wic) {
+        if (alpha_only) wic_format = &GUID_WICPixelFormat8bppAlpha;
+        else if (is(data, "bgr")) { wic_format = &GUID_WICPixelFormat32bppBGR; data++; }
+        else if (is(data, "straight-bgra")) { wic_format = &GUID_WICPixelFormat32bppBGRA; data++; }
+        else wic_format = &GUID_WICPixelFormat32bppPBGRA;
+    }
+    DXGI_FORMAT format = alpha_only ? DXGI_FORMAT_A8_UNORM : DXGI_FORMAT_B8G8R8A8_UNORM;
+    int no_props = from_wic && is(data, "nullprops");
+    if (no_props) data++;
+    else if (from_wic && is(data, "format")) {
+        if (is(data + 1, "bgra")) format = DXGI_FORMAT_B8G8R8A8_UNORM;
+        else if (is(data + 1, "a8")) format = DXGI_FORMAT_A8_UNORM;
+        else if (is(data + 1, "unknown")) format = DXGI_FORMAT_UNKNOWN;
+        else { bad = 1; return; }
+        data += 2;
+    }
+    D2D1_ALPHA_MODE alpha = from_wic ? D2D1_ALPHA_MODE_UNKNOWN : D2D1_ALPHA_MODE_PREMULTIPLIED;
+    if (!no_props && is(data, "alpha")) {
         if (is(data + 1, "premul")) alpha = D2D1_ALPHA_MODE_PREMULTIPLIED;
         else if (is(data + 1, "straight")) alpha = D2D1_ALPHA_MODE_STRAIGHT;
         else if (is(data + 1, "ignore")) alpha = D2D1_ALPHA_MODE_IGNORE;
@@ -804,8 +827,15 @@ static void op_bmp(void) {
         else { bad = 1; return; }
         data += 2;
     }
-    FLOAT dpi_x = 96, dpi_y = 96;
-    if (is(data, "dpi")) {
+    double source_x = 96, source_y = 96;
+    int set_source_dpi = from_wic && is(data, "wicdpi");
+    if (set_source_dpi) {
+        source_x = fl(data + 1);
+        source_y = fl(data + 2);
+        data += 3;
+    }
+    FLOAT dpi_x = from_wic ? 0 : 96, dpi_y = dpi_x;
+    if (!no_props && is(data, "dpi")) {
         dpi_x = fl(data + 1);
         dpi_y = fl(data + 2);
         data += 3;
@@ -818,9 +848,21 @@ static void op_bmp(void) {
     if (!have_rt()) return;
     if (bm[i]) { ID2D1Bitmap_Release(bm[i]); bm[i] = NULL; }
     D2D1_SIZE_U sz = { (UINT32)w, (UINT32)h };
-    DXGI_FORMAT format = alpha_only ? DXGI_FORMAT_A8_UNORM : DXGI_FORMAT_B8G8R8A8_UNORM;
     D2D1_BITMAP_PROPERTIES bp = { { format, alpha }, dpi_x, dpi_y };
-    HRESULT hr = ID2D1RenderTarget_CreateBitmap(rt, sz, px, w * bytes_per_pixel, &bp, &bm[i]);
+    HRESULT hr;
+    if (from_wic) {
+        IWICBitmap *source = NULL;
+        hr = IWICImagingFactory_CreateBitmapFromMemory(wicf, w, h, wic_format,
+            w * bytes_per_pixel, w * h * bytes_per_pixel, px, &source);
+        if (SUCCEEDED(hr)) {
+            if (set_source_dpi) IWICBitmap_SetResolution(source, source_x, source_y);
+            hr = ID2D1RenderTarget_CreateBitmapFromWicBitmap(rt, (IWICBitmapSource *)source,
+                no_props ? NULL : &bp, &bm[i]);
+            IWICBitmap_Release(source);
+        }
+    } else {
+        hr = ID2D1RenderTarget_CreateBitmap(rt, sz, px, w * bytes_per_pixel, &bp, &bm[i]);
+    }
     if (FAILED(hr)) bm[i] = NULL;
     out("bmp %08lx\n", hr);
 }
@@ -1038,7 +1080,7 @@ static const struct kz_op d2d_ops[] = {
     { "d2fill", op_fill }, { "d2fillg", op_fill }, { "d2brush", op_brush }, { "d2read", op_read },
     { "d2info", op_info }, { "d2dpi", op_dpi }, { "d2tags", op_tags }, { "d2flush", op_flush },
     { "d2clip", op_clip }, { "d2unclip", op_clip }, { "d2layer", op_layer }, { "d2poplayer", op_layer },
-    { "d2state", op_state }, { "d2fillo", op_fillo }, { "d2grad", op_grad }, { "d2gradg", op_grad }, { "d2bmp", op_bmp }, { "d2bmpinfo", op_bmpinfo },
+    { "d2state", op_state }, { "d2fillo", op_fillo }, { "d2grad", op_grad }, { "d2gradg", op_grad }, { "d2bmp", op_bmp }, { "d2bmpwic", op_bmp }, { "d2bmpinfo", op_bmpinfo },
     { "d2opacitymask", op_opacitymask }, { "d2bmpcopy", op_bmpcopy }, { "d2bmprt", op_bmpcopy }, { "d2bmpmem", op_bmpmem },
     { "d2drawbmp", op_drawbmp }, { "d2bbrush", op_bbrush }, { "d2line", op_draw }, { "d2drawrect", op_draw },
     { "d2drawg", op_draw }, { "d2drawgstyle", op_draw },
