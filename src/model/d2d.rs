@@ -3223,7 +3223,7 @@ impl D2d {
                 hit(clause::D2D_COUNT);
                 out.push(format!("count 00000000 {figures} 00000000 {segments}"));
             }
-            "d2target" | "d2aa" | "d2xform" | "d2clear" | "d2fill" | "d2fillg" | "d2fillo" | "d2fillmesh" | "d2brush" | "d2read" | "d2bmp" | "d2bmpwic" | "d2bmpinfo" | "d2bmpcopy" | "d2bmprt" | "d2bmpmem" | "d2drawbmp" | "d2bbrush" | "d2opacitymask" | "d2line" | "d2drawrect" => self.draw(op, out)?,
+            "d2target" | "d2aa" | "d2xform" | "d2clear" | "d2fill" | "d2fillg" | "d2fillo" | "d2fillell" | "d2fillrrect" | "d2fillmesh" | "d2brush" | "d2read" | "d2bmp" | "d2bmpwic" | "d2bmpinfo" | "d2bmpcopy" | "d2bmprt" | "d2bmpmem" | "d2drawbmp" | "d2bbrush" | "d2opacitymask" | "d2line" | "d2drawrect" => self.draw(op, out)?,
             "d2info" | "d2compatible" | "d2compatbegin" | "d2compatend" | "d2dpi" | "d2tags" | "d2flush" | "d2state" | "d2clip" | "d2unclip" | "d2layer" | "d2poplayer" => self.state(op, out)?,
             // (gradients, geometry strokes: D2D.GRAD, D2D.GRAD.RADIAL, D2D.STROKE.POLY)
             "d2drawg" | "d2drawgstyle" | "d2drawell" | "d2drawrrect" => self.draw(op, out)?,
@@ -4181,8 +4181,19 @@ impl D2d {
                 }
                 return Ok(());
             }
-            "d2fill" | "d2fillg" | "d2fillo" => {
-                let (g, c, o) = if t[0] == "d2fillg" {
+            "d2fill" | "d2fillg" | "d2fillo" | "d2fillell" | "d2fillrrect" => {
+                let (g, c, o) = if t[0] == "d2fillell" {
+                    if len != 9 {
+                        return Err(Fail::Bad);
+                    }
+                    (Some(Geom::Ell([f(op, 1)?, f(op, 2)?, f(op, 3)?, f(op, 4)?])), color(5)?, 1.0)
+                } else if t[0] == "d2fillrrect" {
+                    if len != 11 {
+                        return Err(Fail::Bad);
+                    }
+                    let shape = [f(op, 1)?, f(op, 2)?, f(op, 3)?, f(op, 4)?, f(op, 5)?, f(op, 6)?];
+                    (Some(Geom::RRect(shape)), color(7)?, 1.0)
+                } else if t[0] == "d2fillg" {
                     let g = Self::slot(op, 1)?;
                     let c = color(2)?;
                     if len != 6 {
@@ -4206,13 +4217,18 @@ impl D2d {
                     out.push("nogeom".into());
                     return Ok(());
                 };
+                if matches!(t[0].as_str(), "d2fillell" | "d2fillrrect") {
+                    hit(clause::D2D_RT_FILL_PRIMITIVE);
+                }
                 if o != 1.0 {
                     hit(clause::D2D_OPACITY);
                 }
                 if tg.fault.is_some() {
                     return Ok(());
                 }
-                if t[0] == "d2fillg" && (tg.device_matrix().iter().any(|v| !v.is_finite()) || g.rejects_nonfinite_fill()) {
+                if matches!(t[0].as_str(), "d2fillg" | "d2fillell" | "d2fillrrect")
+                    && (tg.device_matrix().iter().any(|v| !v.is_finite()) || g.rejects_nonfinite_fill())
+                {
                     hit(clause::D2D_FILL_GEOMETRY_NONFINITE);
                     return Ok(());
                 }

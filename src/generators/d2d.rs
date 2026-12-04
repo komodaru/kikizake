@@ -9401,7 +9401,271 @@ end");
     }
     opacity_mask_quarter_stripes(&mut s);
     fill_mesh_cases(&mut s);
+    fill_primitive_cases(&mut s);
     s
+}
+
+fn fill_primitive_cases(s: &mut String) {
+    for (name, commands) in [
+        ("ellipse-aliased", "d2target 11 7
+d2aa aliased
+d2clear 32 41 77 151
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fillell -0.875 0.375 7.00000190735 7 51 26 113 192
+d2flush
+d2read"),
+        ("ellipse-per", "d2target 7 7
+d2aa per
+d2clear 32 41 77 151
+d2dpi 96 96
+d2xform -1 0 0 1 3 0
+d2fillell 5.375 7.5 1.125 1.125 255 31 77 128
+d2flush
+d2read"),
+        ("ellipse-zero-radius", "d2target 11 7
+d2aa aliased
+d2clear 32 41 77 151
+d2dpi 96 144
+d2xform -1 0 0 1 3 0
+d2clip .25 .5 5 6 aliased
+d2fillell 0.875 1.125 0 3.125 251 51 183 251
+d2unclip
+d2flush
+d2read"),
+        ("ellipse-negative-radius", "d2target 13 11
+d2aa aliased
+d2clear 32 41 77 151
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2clip .5 -.5 4.25 5.5 per
+d2fillell 0.625 -2.875 7 -1.5 51 26 113 192
+d2unclip
+d2flush
+d2read"),
+        ("ellipse-per-negative", "d2target 7 7
+d2aa per
+d2clear 32 41 77 151
+d2dpi 96 96
+d2xform .25 0 0 .5 1 .5
+d2clip .5 -.5 4.25 5.5 per
+d2fillell 7.875 5.125 -1.5 -1.5 255 31 77 128
+d2unclip
+d2flush
+d2read"),
+        ("rounded-aliased", "d2target 13 11
+d2aa aliased
+d2clear 32 41 77 151
+d2dpi 96 96
+d2xform 1 .25 -.5 1 2 -.5
+d2fillrrect 5.875 0.375 6.875 9.75 9 7 251 51 183 251
+d2flush
+d2read"),
+        ("rounded-per", "d2target 7 7
+d2aa per
+d2clear 32 41 77 151
+d2dpi 96 96
+d2xform 1 .25 -.5 1 2 -.5
+d2clip .25 .5 5 6 aliased
+d2fillrrect 3 -1 6.25 6.625 2.25 3.75 251 51 183 251
+d2unclip
+d2flush
+d2read"),
+        ("rounded-zero-negative", "d2target 11 7
+d2aa aliased
+d2clear 32 41 77 151
+d2dpi 192 96
+d2xform .8 .8 .8 .800012 1 1
+d2fillrrect 0.625 6.25 2.125 8 0 -1.5 255 31 77 128
+d2flush
+d2read"),
+        ("rounded-negative-radius", "d2target 13 11
+d2aa aliased
+d2clear 32 41 77 151
+d2dpi 96 144
+d2xform 2 0 0 2 -1 -3
+d2fillrrect 2.125 4 7.25 7.875 0.5 -1.5 51 26 113 192
+d2flush
+d2read"),
+        ("ellipse-quarter-turn", "d2target 6 9
+d2aa aliased
+d2clear 32 41 77 151
+d2dpi 96 96
+d2xform 0 1 -1 0 7 .5
+d2fillell 0.75 -0.375 2.25 1.125 255 31 77 128
+d2flush
+d2read"),
+        ("ellipse-reflected-dpi", "d2target 11 7
+d2aa aliased
+d2clear 32 41 77 151
+d2dpi 96 144
+d2xform -1 0 0 1 3 0
+d2clip .25 .5 5 6 aliased
+d2fillell 0.875 1.125 0 3.125 251 51 183 251
+d2unclip
+d2flush
+d2read"),
+        ("ellipse-sheared-per-clip", "d2target 13 11
+d2aa per
+d2clear 32 41 77 151
+d2dpi 96 96
+d2xform 1 .25 -.5 1 2 -.5
+d2clip .5 -.5 4.25 5.5 per
+d2fillell -2.625 0.5 1.125 0.5 255 31 77 128
+d2unclip
+d2flush
+d2read"),
+        ("rounded-reversed-bounds", "d2target 11 7
+d2aa aliased
+d2clear 32 41 77 151
+d2dpi 96 144
+d2xform .25 0 0 .5 1 .5
+d2fillrrect 2 4.375 -0.375 3.25 0.0625 1 255 31 77 128
+d2flush
+d2read"),
+        ("rounded-anisotropic-dpi", "d2target 13 11
+d2aa per
+d2clear 32 41 77 151
+d2dpi 120 72
+d2xform -1 0 0 1 3 0
+d2fillrrect 0.5 0.625 4.125 9.25 2.625 1.125 35 119 242 255
+d2flush
+d2read"),
+        ("rounded-oversize-corners", "d2target 6 9
+d2aa per
+d2clear 32 41 77 151
+d2dpi 96 96
+d2xform .25 0 0 .5 1 .5
+d2clip .25 .5 5 6 aliased
+d2fillrrect 2.75 -2.875 9.375 -2.25 9 9 251 51 183 251
+d2unclip
+d2flush
+d2read"),
+        ("ellipse-nan-center", "d2target 7 7
+d2aa aliased
+d2clear 32 41 77 151
+d2tags 19 37
+d2xform 1 0 0 1 0 0
+d2fillell nan 3 2 2 255 31 77 128
+d2fill 0 0 1 1 51 173 119 255
+d2flush
+d2read"),
+        ("ellipse-infinite-radius", "d2target 7 7
+d2aa per
+d2clear 32 41 77 151
+d2tags 19 37
+d2xform 1 0 0 1 0 0
+d2fillell 3 3 inf 2 255 31 77 128
+d2fill 0 0 1 1 51 173 119 255
+d2flush
+d2read"),
+        ("ellipse-finite-large-radius", "d2target 7 7
+d2aa aliased
+d2clear 32 41 77 151
+d2tags 19 37
+d2xform 1 0 0 1 0 0
+d2fillell 3 3 1e35 2 255 31 77 128
+d2fill 0 0 1 1 51 173 119 255
+d2flush
+d2read"),
+        ("rounded-negative-infinite-radius", "d2target 7 7
+d2aa aliased
+d2clear 32 41 77 151
+d2tags 19 37
+d2xform 1 0 0 1 0 0
+d2fillrrect 1 1 5 5 -inf 1 255 31 77 128
+d2fill 0 0 1 1 51 173 119 255
+d2flush
+d2read"),
+        ("rounded-nan-bound", "d2target 7 7
+d2aa per
+d2clear 32 41 77 151
+d2tags 19 37
+d2xform 1 0 0 1 0 0
+d2fillrrect nan 1 5 5 1 1 255 31 77 128
+d2fill 0 0 1 1 51 173 119 255
+d2flush
+d2read"),
+        ("rounded-finite-large-radius", "d2target 7 7
+d2aa per
+d2clear 32 41 77 151
+d2tags 19 37
+d2xform 1 0 0 1 0 0
+d2fillrrect 1 1 5 5 1 1e35 255 31 77 128
+d2fill 0 0 1 1 51 173 119 255
+d2flush
+d2read"),
+        ("ellipse-nan-transform", "d2target 7 7
+d2aa aliased
+d2clear 32 41 77 151
+d2tags 19 37
+d2xform nan 0 0 1 0 0
+d2fillell 3 3 2 2 255 31 77 128
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 51 173 119 255
+d2flush
+d2read"),
+        ("rounded-singular-transform", "d2target 7 7
+d2aa aliased
+d2clear 32 41 77 151
+d2tags 19 37
+d2xform 1 0 0 0 0 0
+d2fillrrect 1 1 5 5 1 1 255 31 77 128
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 51 173 119 255
+d2flush
+d2read"),
+        ("ellipse-no-target", "d2fillell 2 2 2 1 251 23 53 199
+d2read"),
+        ("rounded-no-target", "d2fillrrect 0 1 4 4 1 2 251 23 53 199
+d2read"),
+        ("ellipse-layer", "d2target 7 7
+d2aa per
+d2clear 32 41 77 151
+d2tags 19 37
+d2xform 1 0 0 1 0 0
+d2layer .25 .125 5.75 5.25 .5
+d2fillell 2 2 2 1 251 23 53 199
+d2poplayer
+d2flush
+d2read"),
+        ("rounded-layer", "d2target 7 7
+d2aa per
+d2clear 32 41 77 151
+d2tags 19 37
+d2xform 1 0 0 1 0 0
+d2layer .25 .125 5.75 5.25 .5
+d2fillrrect 0 1 4 4 1 2 251 23 53 199
+d2poplayer
+d2flush
+d2read"),
+        ("ellipse-compatible-a8", "d2target 7 7
+d2aa aliased
+d2clear 32 41 77 151
+d2tags 19 37
+d2xform 1 0 0 1 0 0
+d2compatbegin null 4 4 a8 premul none
+d2aa aliased
+d2fillell 2 2 2 1 251 23 53 199
+d2compatend 1
+d2drawbmp 1 0 0 4 4 1 nearest
+d2flush
+d2read"),
+        ("rounded-compatible-a8", "d2target 7 7
+d2aa aliased
+d2clear 32 41 77 151
+d2tags 19 37
+d2xform 1 0 0 1 0 0
+d2compatbegin null 4 4 a8 premul none
+d2aa aliased
+d2fillrrect 0 1 4 4 1 2 251 23 53 199
+d2compatend 1
+d2drawbmp 1 0 0 4 4 1 nearest
+d2flush
+d2read"),
+    ] {
+        writeln!(s, "case fill-primitive-{name}\n{commands}\nend");
+    }
 }
 
 fn fill_mesh_cases(s: &mut String) {
