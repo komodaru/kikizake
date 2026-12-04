@@ -4845,7 +4845,7 @@ impl D2d {
                     let within_grid = |v: f32| v.abs() <= 512.0 && (v * 16.0).fract() == 0.0;
                     let power_of_two_extents = bmp.w.is_power_of_two() && bmp.h.is_power_of_two();
                     let translation_grid = if power_of_two_extents { 2048.0 } else { 4096.0 };
-                    let between_weights = |scale: f32, offset: f32, round, visible: Option<(f64, u16, u16)>| {
+                    let between_weights = |scale: f32, offset: f32, round, visible: Option<(f64, i32, i32)>| {
                         let ticks = scale * 16.0;
                         if !(0.25..=16.0).contains(&scale) || ticks.fract() != 0.0
                             || offset.abs() > 512.0 || (offset * translation_grid).fract() != 0.0
@@ -4884,7 +4884,7 @@ impl D2d {
                         // can reach a boundary. Visit at most one full weight period.
                         let period = f64::from(period);
                         let step = steps * denominator;
-                        let count = end.saturating_sub(first).min((period / spacing) as u16);
+                        let count = end.saturating_sub(first).min((period / spacing) as i32);
                         (0..count).all(|i| {
                             let center = f64::from(first.saturating_add(i)) + 0.5;
                             let residue = (center * step - origin - f64::from(boundary)).rem_euclid(period);
@@ -4957,8 +4957,8 @@ impl D2d {
                         // rasterization. The surface still bounds the readback.
                         let visible = |low: f32, high: f32, extent: u16, origin| {
                             let limit = f32::from(extent);
-                            let first = (low.floor() - 1.0).clamp(0.0, limit) as u16;
-                            let end = (high.ceil() + 1.0).clamp(0.0, limit) as u16;
+                            let first = (low.floor() - 1.0).clamp(0.0, limit) as i32;
+                            let end = (high.ceil() + 1.0).clamp(0.0, limit) as i32;
                             (error(extent, origin), first, end)
                         };
                         between_weights(device_sx, tx, rx, Some(visible(left, right, w, x)))
