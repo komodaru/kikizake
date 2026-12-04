@@ -9512,6 +9512,7 @@ end");
     tess_centered_hollow_cubic_vertex_cases(&mut s);
     tess_joined_peak_return_cases(&mut s);
     tess_exact_band_split_cases(&mut s);
+    tess_outer_boundary_exchange_cases(&mut s);
     opacity_mask_finer_axis_cases(&mut s);
     opacity_mask_constant_axis_cases(&mut s);
     opacity_mask_visible_affine_cases(&mut s);
@@ -13419,6 +13420,20 @@ fn tess_exact_band_split_cases(s: &mut String) {
     ] {
         writeln!(s, "case tess-exact-band-split-{name}
 {geometry}
+d2tess 0 .25
+end");
+    }
+}
+
+fn tess_outer_boundary_exchange_cases(s: &mut String) {
+    for (name, fill, points) in [
+        ("fixed", "alt", "-352 -6144 0 1280 352 -6144 -480 1536 480 1536"),
+        ("reversed", "alt", "480 1536 -480 1536 352 -6144 0 1280 -352 -6144"),
+        ("centered", "alt", "18014398509481984 -0.390625 -76561193665298432 0.10546875 76561193665298432 0.10546875 -18014398509481984 -0.390625 0 0.0625"),
+        ("winding-control", "wind", "-352 -6144 0 1280 352 -6144 -480 1536 480 1536"),
+    ] {
+        writeln!(s, "case tess-outer-boundary-exchange-{name}
+d2path 0 {fill} m {points} z
 d2tess 0 .25
 end");
     }

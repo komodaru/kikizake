@@ -57676,6 +57676,22 @@ case tess-exact-band-split-multi-contour
 d2path 0 wind m 1.0330176681277349e+21 56 5.9029581035870565e+20 -8 2.2136092888451462e+21 36 -1.4757395258967641e+20 28 1.4757395258967641e+21 -4 z m 2.9514790517935283e+20 64 -1.4757395258967641e+20 -8 1.4757395258967641e+21 36 -8.8544371553805848e+20 36 7.3786976294838206e+20 -8 z
 d2tess 0 .25
 end
+case tess-outer-boundary-exchange-fixed
+d2path 0 alt m -352 -6144 0 1280 352 -6144 -480 1536 480 1536 z
+d2tess 0 .25
+end
+case tess-outer-boundary-exchange-reversed
+d2path 0 alt m 480 1536 -480 1536 352 -6144 0 1280 -352 -6144 z
+d2tess 0 .25
+end
+case tess-outer-boundary-exchange-centered
+d2path 0 alt m 18014398509481984 -0.390625 -76561193665298432 0.10546875 76561193665298432 0.10546875 -18014398509481984 -0.390625 0 0.0625 z
+d2tess 0 .25
+end
+case tess-outer-boundary-exchange-winding-control
+d2path 0 wind m -352 -6144 0 1280 352 -6144 -480 1536 480 1536 z
+d2tess 0 .25
+end
 case opacity-mask-filtered-finer-axis-clipped
 d2target 6 2
 d2aa aliased

@@ -855,6 +855,16 @@ fn intersection_point(
             let two_boundary_exchange = !separate_contours && right_first && !left_first && right_starts_earlier
                 && tl.usable && tl.left && tr.usable && !tr.left
                 && hl.usable && hl.left && hr.usable && !hr.left;
+            // Both outside fill boundaries can continue from cuts made on the
+            // same row by edges from a common lower peak. The earlier right
+            // piece then supplies the floating-point crossing.
+            let outer_boundary_exchange = !separate_contours && !left_first && !right_first
+                && converging && same_start_row && right_starts_earlier && sweep_row(left.a, right.a).is_eq()
+                && tl.usable && !tl.left && tr.usable && tr.left
+                && hl.usable && !hl.left && hr.usable && hr.left
+                && partner_before_crossing(left).zip(partner_before_crossing(right))
+                    .is_some_and(|(a, b)| a.s == b.s && a.tag == left_line.tag
+                        && b.tag == left_line.tag && a.s.1 < left_line.s.1);
             // When one contour exchanges its left boundary, the previously
             // cut right piece supplies the crossing if it started first.
             // A prior cut with the other edge from the left peak can also
@@ -910,7 +920,7 @@ fn intersection_point(
                 } else {
                     false
                 };
-            if right_exchange || left_boundary_anchor || recut_left_boundary_anchor || merge || single_contour_merge || two_boundary_exchange || split_band || recut_band_merge || separate_contour_recut_merge {
+            if right_exchange || left_boundary_anchor || recut_left_boundary_anchor || merge || single_contour_merge || two_boundary_exchange || outer_boundary_exchange || split_band || recut_band_merge || separate_contour_recut_merge {
                 std::mem::swap(&mut k, &mut o);
             }
         }
