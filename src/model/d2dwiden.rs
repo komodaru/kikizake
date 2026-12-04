@@ -777,11 +777,12 @@ fn dash_chords(fig: &Fig, round: bool, m: &M, tol: f64) -> Vec<DashChord> {
     let mut start = line_transform(m, source);
     let mut skipped = false;
     let close = fig.closed.then_some(Seg::L(fig.start));
-    for seg in fig.segs.iter().copied().chain(close) {
+    for (index, seg) in fig.segs.iter().copied().chain(close).enumerate() {
         match seg {
             Seg::L(p) => {
                 if source == p {
-                    skipped |= !round;
+                    // Closing an already coincident figure does not add an authored segment.
+                    skipped |= !round && index < fig.segs.len();
                     continue;
                 }
                 let finish = line_transform(m, p);
@@ -832,6 +833,12 @@ fn dash_chords(fig: &Fig, round: bool, m: &M, tol: f64) -> Vec<DashChord> {
             }
         }
         skipped = false;
+    }
+    // A skipped authored tail contributes to the join across a stationary seam.
+    if fig.closed && skipped && chords.iter().all(|chord| chord.start == chord.finish) {
+        if let Some(head) = chords.first_mut() {
+            head.skipped = true;
+        }
     }
     chords
 }
