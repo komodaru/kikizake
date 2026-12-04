@@ -4778,20 +4778,29 @@ impl D2d {
                     let dyadic_scale = |scale| matches!(scale, 0.5 | 1.0 | 2.0 | 4.0 | 8.0 | 16.0);
                     let dyadic_dpi = |dpi| matches!(dpi, 48.0 | 96.0 | 192.0 | 384.0);
                     let within_grid = |v: f32| v.abs() <= 512.0 && (v * 16.0).fract() == 0.0;
-                    let is_integer_scale = |v: f32| (1.0..=16.0).contains(&v) && v.fract() == 0.0;
-                    // An odd quarter-step in the device translation
-                    // keeps both axes away from the 1/256-texel boundaries,
-                    // even with a non-dyadic determinant in the inverse.
-                    let quarter_phase = |v: f32| {
-                        v.abs() <= 512.0 && matches!((v * 256.0).fract(), -0.75 | -0.25 | 0.25 | 0.75)
+                    let power_of_two_extents = bmp.w.is_power_of_two() && bmp.h.is_power_of_two();
+                    // Keep samples away from both whole and half weight steps if
+                    // the bitmap's dimensions can select rounding to nearest.
+                    let phase_units = if power_of_two_extents { 256.0 } else { 512.0 };
+                    // At scale N/D, a device pixel center contributes an integer
+                    // in these numerator units. A fractional offset puts
+                    // the quotient by N between the boundaries.
+                    let between_weights = |scale: f32, offset: f32| {
+                        let denominator = if scale.fract() == 0.0 {
+                            1.0
+                        } else if (scale * 2.0).fract() == 0.0 {
+                            2.0
+                        } else {
+                            4.0
+                        };
+                        (0.25..=16.0).contains(&scale) && (scale * denominator).fract() == 0.0
+                            && offset.abs() <= 512.0 && (offset * (8.0 * phase_units)).fract() == 0.0
+                            && (offset * (phase_units * denominator)).fract() != 0.0
                     };
-                    let exact_phase = (dyadic_scale(sx) && dyadic_scale(sy)
+                    let exact_phase = (power_of_two_extents && dyadic_scale(sx) && dyadic_scale(sy)
                         && map[4..].iter().copied().all(within_grid))
-                        || ((dyadic_scale(sx) || is_integer_scale(sx))
-                            && (dyadic_scale(sy) || is_integer_scale(sy))
-                            && map[4..].iter().copied().all(quarter_phase));
+                        || (between_weights(sx, map[4]) && between_weights(sy, map[5]));
                     let exact_filter = dyadic_dpi(bmp.dpi.0) && dyadic_dpi(bmp.dpi.1)
-                        && bmp.w.is_power_of_two() && bmp.h.is_power_of_two()
                         && unit_axis_transform(&world) && exact_phase
                         && src.into_iter().chain(world[4..].iter().copied()).all(within_grid);
                     if !exact_filter {
