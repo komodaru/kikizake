@@ -192,3 +192,327 @@ d3dclear 0xff010203
 d3dtri 0xffffffff 16 81 0 81 1 -1937463075
 d3ddump
 end
+case ramp-projected-row-1-565-0
+d3d 2
+d3ddev ramp 565 1 1
+d3drs set 22 1
+d3drs set 14 1
+d3dclear 0
+d3dtri 0xffffffff -1 0 16777216 1 0 15
+d3ddump
+end
+case ramp-projected-row-1-565-1
+d3d 2
+d3ddev ramp 565 1 1
+d3drs set 22 1
+d3drs set 14 0
+d3dclear 0
+d3dtri 0xffffffff -1 0 16777216 1 0 15
+d3ddump
+end
+case ramp-projected-row-1-565-2
+d3d 2
+d3ddev ramp 565 1 1
+d3drs set 22 1
+d3drs set 14 0
+d3dclear 0
+d3dtri 0x10ff0022/0x90aabbcc/0xff001122 -1 0 16777216 1 0 15
+d3ddump
+end
+case ramp-projected-row-1-555-0
+d3d 2
+d3ddev ramp 555 1 1
+d3drs set 22 1
+d3drs set 14 1
+d3dclear 0
+d3dtri 0xffffffff -1 0 16777216 1 0 15
+d3ddump
+end
+case ramp-projected-row-1-555-1
+d3d 2
+d3ddev ramp 555 1 1
+d3drs set 22 1
+d3drs set 14 0
+d3dclear 0
+d3dtri 0xffffffff -1 0 16777216 1 0 15
+d3ddump
+end
+case ramp-projected-row-1-555-2
+d3d 2
+d3ddev ramp 555 1 1
+d3drs set 22 1
+d3drs set 14 0
+d3dclear 0
+d3dtri 0x10ff0022/0x90aabbcc/0xff001122 -1 0 16777216 1 0 15
+d3ddump
+end
+case ramp-projected-row-1-24-0
+d3d 2
+d3ddev ramp 24 1 1
+d3drs set 22 1
+d3drs set 14 1
+d3dclear 0
+d3dtri 0xffffffff -1 0 16777216 1 0 15
+d3ddump
+end
+case ramp-projected-row-1-24-1
+d3d 2
+d3ddev ramp 24 1 1
+d3drs set 22 1
+d3drs set 14 0
+d3dclear 0
+d3dtri 0xffffffff -1 0 16777216 1 0 15
+d3ddump
+end
+case ramp-projected-row-1-24-2
+d3d 2
+d3ddev ramp 24 1 1
+d3drs set 22 1
+d3drs set 14 0
+d3dclear 0
+d3dtri 0x10ff0022/0x90aabbcc/0xff001122 -1 0 16777216 1 0 15
+d3ddump
+end
+case ramp-projected-row-1-32-0
+d3d 2
+d3ddev ramp 32 1 1
+d3drs set 22 1
+d3drs set 14 1
+d3dclear 0
+d3dtri 0xffffffff -1 0 16777216 1 0 15
+d3ddump
+end
+case ramp-projected-row-1-32-1
+d3d 2
+d3ddev ramp 32 1 1
+d3drs set 22 1
+d3drs set 14 0
+d3dclear 0
+d3dtri 0xffffffff -1 0 16777216 1 0 15
+d3ddump
+end
+case ramp-projected-row-1-32-2
+d3d 2
+d3ddev ramp 32 1 1
+d3drs set 22 1
+d3drs set 14 0
+d3dclear 0
+d3dtri 0x10ff0022/0x90aabbcc/0xff001122 -1 0 16777216 1 0 15
+d3ddump
+end
+case ramp-projected-row-2-565-0
+d3d 2
+d3ddev ramp 565 2 1
+d3drs set 22 1
+d3drs set 14 1
+d3dclear 0
+d3dtri 0xffffffff -17 0 33554432 1 0 15
+d3ddump
+end
+case ramp-projected-row-2-565-1
+d3d 2
+d3ddev ramp 565 2 1
+d3drs set 22 1
+d3drs set 14 0
+d3dclear 0
+d3dtri 0xffffffff -17 0 33554432 1 0 15
+d3ddump
+end
+case ramp-projected-row-2-565-2
+d3d 2
+d3ddev ramp 565 2 1
+d3drs set 22 1
+d3drs set 14 0
+d3dclear 0
+d3dtri 0x10ff0022/0x90aabbcc/0xff001122 -17 0 33554432 1 0 15
+d3ddump
+end
+case ramp-projected-row-2-555-0
+d3d 2
+d3ddev ramp 555 2 1
+d3drs set 22 1
+d3drs set 14 1
+d3dclear 0
+d3dtri 0xffffffff -17 0 33554432 1 0 15
+d3ddump
+end
+case ramp-projected-row-2-555-1
+d3d 2
+d3ddev ramp 555 2 1
+d3drs set 22 1
+d3drs set 14 0
+d3dclear 0
+d3dtri 0xffffffff -17 0 33554432 1 0 15
+d3ddump
+end
+case ramp-projected-row-2-555-2
+d3d 2
+d3ddev ramp 555 2 1
+d3drs set 22 1
+d3drs set 14 0
+d3dclear 0
+d3dtri 0x10ff0022/0x90aabbcc/0xff001122 -17 0 33554432 1 0 15
+d3ddump
+end
+case ramp-projected-row-2-24-0
+d3d 2
+d3ddev ramp 24 2 1
+d3drs set 22 1
+d3drs set 14 1
+d3dclear 0
+d3dtri 0xffffffff -17 0 33554432 1 0 15
+d3ddump
+end
+case ramp-projected-row-2-24-1
+d3d 2
+d3ddev ramp 24 2 1
+d3drs set 22 1
+d3drs set 14 0
+d3dclear 0
+d3dtri 0xffffffff -17 0 33554432 1 0 15
+d3ddump
+end
+case ramp-projected-row-2-24-2
+d3d 2
+d3ddev ramp 24 2 1
+d3drs set 22 1
+d3drs set 14 0
+d3dclear 0
+d3dtri 0x10ff0022/0x90aabbcc/0xff001122 -17 0 33554432 1 0 15
+d3ddump
+end
+case ramp-projected-row-2-32-0
+d3d 2
+d3ddev ramp 32 2 1
+d3drs set 22 1
+d3drs set 14 1
+d3dclear 0
+d3dtri 0xffffffff -17 0 33554432 1 0 15
+d3ddump
+end
+case ramp-projected-row-2-32-1
+d3d 2
+d3ddev ramp 32 2 1
+d3drs set 22 1
+d3drs set 14 0
+d3dclear 0
+d3dtri 0xffffffff -17 0 33554432 1 0 15
+d3ddump
+end
+case ramp-projected-row-2-32-2
+d3d 2
+d3ddev ramp 32 2 1
+d3drs set 22 1
+d3drs set 14 0
+d3dclear 0
+d3dtri 0x10ff0022/0x90aabbcc/0xff001122 -17 0 33554432 1 0 15
+d3ddump
+end
+case ramp-projected-row-3-565-0
+d3d 2
+d3ddev ramp 565 3 1
+d3drs set 22 1
+d3drs set 14 1
+d3dclear 0
+d3dtri 0xffffffff 1 0 -33554432 17 0 15
+d3ddump
+end
+case ramp-projected-row-3-565-1
+d3d 2
+d3ddev ramp 565 3 1
+d3drs set 22 1
+d3drs set 14 0
+d3dclear 0
+d3dtri 0xffffffff 1 0 -33554432 17 0 15
+d3ddump
+end
+case ramp-projected-row-3-565-2
+d3d 2
+d3ddev ramp 565 3 1
+d3drs set 22 1
+d3drs set 14 0
+d3dclear 0
+d3dtri 0x10ff0022/0x90aabbcc/0xff001122 1 0 -33554432 17 0 15
+d3ddump
+end
+case ramp-projected-row-3-555-0
+d3d 2
+d3ddev ramp 555 3 1
+d3drs set 22 1
+d3drs set 14 1
+d3dclear 0
+d3dtri 0xffffffff 1 0 -33554432 17 0 15
+d3ddump
+end
+case ramp-projected-row-3-555-1
+d3d 2
+d3ddev ramp 555 3 1
+d3drs set 22 1
+d3drs set 14 0
+d3dclear 0
+d3dtri 0xffffffff 1 0 -33554432 17 0 15
+d3ddump
+end
+case ramp-projected-row-3-555-2
+d3d 2
+d3ddev ramp 555 3 1
+d3drs set 22 1
+d3drs set 14 0
+d3dclear 0
+d3dtri 0x10ff0022/0x90aabbcc/0xff001122 1 0 -33554432 17 0 15
+d3ddump
+end
+case ramp-projected-row-3-24-0
+d3d 2
+d3ddev ramp 24 3 1
+d3drs set 22 1
+d3drs set 14 1
+d3dclear 0
+d3dtri 0xffffffff 1 0 -33554432 17 0 15
+d3ddump
+end
+case ramp-projected-row-3-24-1
+d3d 2
+d3ddev ramp 24 3 1
+d3drs set 22 1
+d3drs set 14 0
+d3dclear 0
+d3dtri 0xffffffff 1 0 -33554432 17 0 15
+d3ddump
+end
+case ramp-projected-row-3-24-2
+d3d 2
+d3ddev ramp 24 3 1
+d3drs set 22 1
+d3drs set 14 0
+d3dclear 0
+d3dtri 0x10ff0022/0x90aabbcc/0xff001122 1 0 -33554432 17 0 15
+d3ddump
+end
+case ramp-projected-row-3-32-0
+d3d 2
+d3ddev ramp 32 3 1
+d3drs set 22 1
+d3drs set 14 1
+d3dclear 0
+d3dtri 0xffffffff 1 0 -33554432 17 0 15
+d3ddump
+end
+case ramp-projected-row-3-32-1
+d3d 2
+d3ddev ramp 32 3 1
+d3drs set 22 1
+d3drs set 14 0
+d3dclear 0
+d3dtri 0xffffffff 1 0 -33554432 17 0 15
+d3ddump
+end
+case ramp-projected-row-3-32-2
+d3d 2
+d3ddev ramp 32 3 1
+d3drs set 22 1
+d3drs set 14 0
+d3dclear 0
+d3dtri 0x10ff0022/0x90aabbcc/0xff001122 1 0 -33554432 17 0 15
+d3ddump
+end

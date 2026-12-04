@@ -36,6 +36,17 @@ fn final_scan_row_does_not_advance_a_long_slope() {
 }
 
 #[test]
+fn ramp_clips_to_the_first_positive_projection_phase() {
+    use kikizake::model::ramp::{clip, Tl};
+
+    // Public vertex coordinates are in sixteenths of a pixel.
+    let vertices = [(-1.0, 0.0), (16_777_216.0, 1.0), (0.0, 15.0)]
+        .map(|(x, y)| Tl { sx: x / 16.0, sy: y / 16.0, sz: 0.5, rhw: 1.0, c: 0xff00_0000 });
+    let fan = clip(vertices, 1.0, 1.0);
+    assert!(fan.iter().flatten().any(|vertex| (vertex.sx, vertex.sy) == (1.0, 1.0 / 16_777_216.0)));
+}
+
+#[test]
 fn ramp_row_zero_can_extrapolate_past_the_left_edge() {
     use kikizake::model::d3dim::{raster_as, Attrs, Clip, Vert};
 

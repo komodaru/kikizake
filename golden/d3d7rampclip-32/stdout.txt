@@ -270,4 +270,184 @@ dd rt 4 7 24
 800080000000000000000000
 800080000000000000000000
 000000000000000000000000
+case ramp-projected-row-1-565-0
+d3d ok
+d3ddev ok
+dd rt 1 1 16
+1080
+case ramp-projected-row-1-565-1
+d3d ok
+d3ddev ok
+dd rt 1 1 16
+1000
+case ramp-projected-row-1-565-2
+d3d ok
+d3ddev ok
+dd rt 1 1 16
+1000
+case ramp-projected-row-1-555-0
+d3d ok
+d3ddev ok
+dd rt 1 1 16
+1040
+case ramp-projected-row-1-555-1
+d3d ok
+d3ddev ok
+dd rt 1 1 16
+1000
+case ramp-projected-row-1-555-2
+d3d ok
+d3ddev ok
+dd rt 1 1 16
+1000
+case ramp-projected-row-1-24-0
+d3d ok
+d3ddev ok
+dd rt 1 1 24
+800080
+case ramp-projected-row-1-24-1
+d3d ok
+d3ddev ok
+dd rt 1 1 24
+800000
+case ramp-projected-row-1-24-2
+d3d ok
+d3ddev ok
+dd rt 1 1 24
+800000
+case ramp-projected-row-1-32-0
+d3d ok
+d3ddev ok
+dd rt 1 1 32
+80008000
+case ramp-projected-row-1-32-1
+d3d ok
+d3ddev ok
+dd rt 1 1 32
+80000000
+case ramp-projected-row-1-32-2
+d3d ok
+d3ddev ok
+dd rt 1 1 32
+80000000
+case ramp-projected-row-2-565-0
+d3d ok
+d3ddev ok
+dd rt 2 1 16
+10801080
+case ramp-projected-row-2-565-1
+d3d ok
+d3ddev ok
+dd rt 2 1 16
+10001000
+case ramp-projected-row-2-565-2
+d3d ok
+d3ddev ok
+dd rt 2 1 16
+10001000
+case ramp-projected-row-2-555-0
+d3d ok
+d3ddev ok
+dd rt 2 1 16
+10401040
+case ramp-projected-row-2-555-1
+d3d ok
+d3ddev ok
+dd rt 2 1 16
+10001000
+case ramp-projected-row-2-555-2
+d3d ok
+d3ddev ok
+dd rt 2 1 16
+10001000
+case ramp-projected-row-2-24-0
+d3d ok
+d3ddev ok
+dd rt 2 1 24
+800080800080
+case ramp-projected-row-2-24-1
+d3d ok
+d3ddev ok
+dd rt 2 1 24
+800000800000
+case ramp-projected-row-2-24-2
+d3d ok
+d3ddev ok
+dd rt 2 1 24
+800000800000
+case ramp-projected-row-2-32-0
+d3d ok
+d3ddev ok
+dd rt 2 1 32
+8000800080008000
+case ramp-projected-row-2-32-1
+d3d ok
+d3ddev ok
+dd rt 2 1 32
+8000000080000000
+case ramp-projected-row-2-32-2
+d3d ok
+d3ddev ok
+dd rt 2 1 32
+8000000080000000
+case ramp-projected-row-3-565-0
+d3d ok
+d3ddev ok
+dd rt 3 1 16
+108000000000
+case ramp-projected-row-3-565-1
+d3d ok
+d3ddev ok
+dd rt 3 1 16
+100000000000
+case ramp-projected-row-3-565-2
+d3d ok
+d3ddev ok
+dd rt 3 1 16
+10f800000000
+case ramp-projected-row-3-555-0
+d3d ok
+d3ddev ok
+dd rt 3 1 16
+104000000000
+case ramp-projected-row-3-555-1
+d3d ok
+d3ddev ok
+dd rt 3 1 16
+100000000000
+case ramp-projected-row-3-555-2
+d3d ok
+d3ddev ok
+dd rt 3 1 16
+107c00000000
+case ramp-projected-row-3-24-0
+d3d ok
+d3ddev ok
+dd rt 3 1 24
+800080000000000000
+case ramp-projected-row-3-24-1
+d3d ok
+d3ddev ok
+dd rt 3 1 24
+800000000000000000
+case ramp-projected-row-3-24-2
+d3d ok
+d3ddev ok
+dd rt 3 1 24
+8000ff000000000000
+case ramp-projected-row-3-32-0
+d3d ok
+d3ddev ok
+dd rt 3 1 32
+800080000000000000000000
+case ramp-projected-row-3-32-1
+d3d ok
+d3ddev ok
+dd rt 3 1 32
+800000000000000000000000
+case ramp-projected-row-3-32-2
+d3d ok
+d3ddev ok
+dd rt 3 1 32
+8000ff000000000000000000
 done
