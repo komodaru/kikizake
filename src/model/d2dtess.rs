@@ -872,8 +872,12 @@ fn intersection_point(
             // supply the crossing once that other edge is out of the sweep.
             let left_boundary_anchor = left_exchange && (separate_contours || right_starts_earlier
                 || partner_before_crossing(right).is_some_and(|prior| {
+                    let prior_end = Q::int(prior.e);
+                    // An endpoint beyond the right span's start keeps the left
+                    // anchor when it lies on the exchange row.
+                    let ends_past_start_on_row = prior.e.0 > right_line.s.0 && sweep_row(prior_end, right.b).is_eq();
                     prior.tag == left_line.tag && prior.s == left_line.s
-                        && sweep(Q::int(prior.e), right.b).is_lt()
+                        && sweep(prior_end, right.b).is_lt() && !ends_past_start_on_row
                 }));
             // On a converging exchange of two recut spans, the right span can
             // supply the crossing when its preceding cut shares the left

@@ -9513,7 +9513,7 @@ end");
     tess_joined_peak_return_cases(&mut s);
     tess_exact_band_split_cases(&mut s);
     tess_tied_band_split_cases(&mut s);
-    tess_outer_boundary_exchange_cases(&mut s);
+    tess_boundary_exchange_cases(&mut s);
     opacity_mask_finer_axis_cases(&mut s);
     opacity_mask_constant_axis_cases(&mut s);
     opacity_mask_visible_affine_cases(&mut s);
@@ -13441,7 +13441,7 @@ end");
     }
 }
 
-fn tess_outer_boundary_exchange_cases(s: &mut String) {
+fn tess_boundary_exchange_cases(s: &mut String) {
     for (name, fill, points) in [
         ("fixed", "alt", "-352 -6144 0 1280 352 -6144 -480 1536 480 1536"),
         ("reversed", "alt", "480 1536 -480 1536 352 -6144 0 1280 -352 -6144"),
@@ -13450,6 +13450,16 @@ fn tess_outer_boundary_exchange_cases(s: &mut String) {
     ] {
         writeln!(s, "case tess-outer-boundary-exchange-{name}
 d2path 0 {fill} m {points} z
+d2tess 0 .25
+end");
+    }
+    for (name, points) in [
+        ("fixed", "832 0 -592 -0.78125 544 0.90625 544 -0.90625 -592 0.78125"),
+        ("centered-zero", "0.000396728515625 149533581377536 0.000396728515625 -149533581377536 -0.00067138671875 105553116266496 0.0006103515625 0 -0.00067138671875 -105553116266496"),
+        ("centered-nonzero", "-336 3848290697216 320 0 -336 -3848290697216 112 6047313952768 112 -6047313952768"),
+    ] {
+        writeln!(s, "case tess-left-boundary-exchange-same-row-{name}
+d2path 0 wind m {points} z
 d2tess 0 .25
 end");
     }

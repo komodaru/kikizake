@@ -57712,6 +57712,18 @@ case tess-outer-boundary-exchange-winding-control
 d2path 0 wind m -352 -6144 0 1280 352 -6144 -480 1536 480 1536 z
 d2tess 0 .25
 end
+case tess-left-boundary-exchange-same-row-fixed
+d2path 0 wind m 832 0 -592 -0.78125 544 0.90625 544 -0.90625 -592 0.78125 z
+d2tess 0 .25
+end
+case tess-left-boundary-exchange-same-row-centered-zero
+d2path 0 wind m 0.000396728515625 149533581377536 0.000396728515625 -149533581377536 -0.00067138671875 105553116266496 0.0006103515625 0 -0.00067138671875 -105553116266496 z
+d2tess 0 .25
+end
+case tess-left-boundary-exchange-same-row-centered-nonzero
+d2path 0 wind m -336 3848290697216 320 0 -336 -3848290697216 112 6047313952768 112 -6047313952768 z
+d2tess 0 .25
+end
 case opacity-mask-filtered-finer-axis-clipped
 d2target 6 2
 d2aa aliased
