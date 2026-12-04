@@ -9407,7 +9407,126 @@ end");
     styled_rectangle_cases(&mut s);
     short_rectangle_dash_cases(&mut s);
     point_rectangle_dash_cases(&mut s);
+    transformed_point_rectangle_dash_cases(&mut s);
     s
+}
+
+fn transformed_point_rectangle_dash_cases(s: &mut String) {
+    for (name, commands) in [
+        ("quarter-turn-draw", "d2target 16 13
+d2aa per
+d2clear 21 61 93 201
+d2xform 1 0 0 1 .125 .25
+d2rect 0 4.48 -3.72 4.48 -3.72
+d2xf 1 0 0 1 -1 0 12 0
+d2drawgstyle 1 1.5 227 31 67 211 2 0 2 2 1.25 1 4
+d2flush
+d2read"),
+        ("quarter-turn-widen", "d2rect 0 -4.2 -3.8 -4.2 -3.8
+d2xf 1 0 0 1 -1 0 12 0
+d2widenstyle 1 2.625 0.5 0 0 0 3 1.25 4 2"),
+        ("swap-axes-draw", "d2target 16 13
+d2aa per
+d2clear 21 61 93 201
+d2xform 1 0 0 1 0 0
+d2rect 0 -0.64 -0.44 -0.64 -0.44
+d2xf 1 0 0 1 1 0 1 1
+d2drawgstyle 1 -3 227 31 67 211 2 1 0 0 1.5 2 2
+d2flush
+d2read"),
+        ("swap-axes-widen", "d2rect 0 1.92 2.96 1.92 2.96
+d2xf 1 0 0 1 1 0 1 1
+d2widenstyle 1 1.5 0.125 3 0 2 2 1.25 5 0 dashes 0 0"),
+        ("reflect-x-draw", "d2target 16 13
+d2aa per
+d2clear 21 61 93 201
+d2xform 1 0 0 1 0 0
+d2rect 0 2.72 4.72 2.72 4.72
+d2xf 1 0 -1 0 0 1 12 0
+d2drawgstyle 1 1.5 227 31 67 211 1 0 3 3 1.25 5 3.875 dashes 0 0
+d2flush
+d2read"),
+        ("reflect-x-widen", "d2rect 0 0.52 7.12 0.52 7.12
+d2xf 1 0 -1 0 0 1 12 0
+d2widenstyle 1 -3 0.25 0 0 2 1 0.75 5 4 1 .25 -.125 .75 1 1 dashes 1 2"),
+        ("reflect-both-draw", "d2target 16 13
+d2aa aliased
+d2clear 21 61 93 201
+d2xform 0 1 -1 0 12 0
+d2rect 0 5.56 7.04 5.56 7.04
+d2xf 1 0 -1.25 0 0 -.75 12 8
+d2xf 2 1 1 0 0 1 .125 .25
+d2drawgstyle 2 -3 227 31 67 211 3 3 1 0 10 4 1
+d2flush
+d2read"),
+        ("reflect-both-widen", "d2rect 0 1.48 -4.8 1.48 -4.8
+d2xf 1 0 -1.25 0 0 -.75 12 8
+d2widenstyle 1 -3 0.125 2 3 2 3 1.5 4 2"),
+        ("zero-axis-draw", "d2target 16 13
+d2aa per
+d2clear 21 61 93 201
+d2xform 1 0 0 1 .125 .25
+d2rect 0 4.88 5.44 4.88 5.44
+d2xf 1 0 0 0 0 .75 6 0
+d2drawgstyle 1 2.625 227 31 67 211 0 2 1 3 1.25 3 2
+d2flush
+d2read"),
+        ("zero-axis-widen", "d2rect 0 5.92 4.76 5.92 4.76
+d2xf 1 0 0 0 0 .75 6 0
+d2widenstyle 1 0.125 0.5 2 1 1 3 1.25 1 1"),
+        ("shear-control-draw", "d2target 16 13
+d2aa aliased
+d2clear 21 61 93 201
+d2xform 1 0 0 1 0 0
+d2rect 0 -4.88 -1.44 -4.88 -1.44
+d2xf 1 0 1 .125 -.25 1 .625 1.25
+d2drawgstyle 1 0.875 227 31 67 211 3 2 0 3 10 2 1
+d2flush
+d2read"),
+        ("shear-control-widen", "d2rect 0 -4.12 6.6 -4.12 6.6
+d2xf 1 0 1 .125 -.25 1 .625 1.25
+d2widenstyle 1 0.875 0.125 2 2 0 2 0.75 3 1 1 0 0 1 0 0"),
+        ("zero-linear-draw", "d2target 16 13
+d2aa per
+d2xform 1 0 0 1 0 0
+d2rect 0 2.25 4.125 2.25 4.125
+d2xf 1 0 0 0 0 0 6 7
+d2drawgstyle 1 1.5 255 255 255 255 0 0 2 0 10 5 0 dashes 1 2
+d2read"),
+        ("zero-linear-widen", "d2rect 0 2.25 4.125 2.25 4.125
+d2xf 1 0 0 0 0 0 6 7
+d2widenstyle 1 1.5 .25 0 0 2 0 10 5 0 1 0 0 1 0 0 dashes 1 2"),
+        ("zero-swapped-axis-draw", "d2target 16 13
+d2aa per
+d2xform 1 0 0 1 0 0
+d2rect 0 2.25 4.125 2.25 4.125
+d2xf 1 0 0 .75 0 0 6 7
+d2drawgstyle 1 1.5 255 255 255 255 0 0 2 0 10 5 0 dashes 1 2
+d2read"),
+        ("zero-swapped-axis-widen", "d2rect 0 2.25 4.125 2.25 4.125
+d2xf 1 0 0 .75 0 0 6 7
+d2widenstyle 1 1.5 .25 0 0 2 0 10 5 0 1 0 0 1 0 0 dashes 1 2"),
+        ("normal-round-nan", "d2rect 0 4.0 4 4.0 4
+d2widenstyle 0 0.25 0x7fc00000 0 0 2 2 10 5 0 1 0 0 1 0 0 dashes 1 2"),
+        ("normal-round-minimum", "d2rect 0 4.0 4 4.0 4
+d2widenstyle 0 0.25 0x358637bd 0 0 2 2 10 5 0 1 0 0 1 0 0 dashes 1 2"),
+        ("small-pen-round-nan", "d2rect 0 4.0 4 4.0 4
+d2widenstyle 0 7.9e-09 0x7fc00000 0 0 2 2 10 5 0 2 0 0 .75 0 0 dashes 1 2"),
+        ("small-pen-round-minimum", "d2rect 0 4.0 4 4.0 4
+d2widenstyle 0 7.9e-09 0x358637bd 0 0 2 2 10 5 0 2 0 0 .75 0 0 dashes 1 2"),
+        ("small-pen-bevel-nan", "d2rect 0 4.0 4 4.0 4
+d2widenstyle 0 7.9e-09 0x7fc00000 0 0 2 1 10 5 0 2 0 0 .75 0 0 dashes 1 2"),
+        ("small-pen-bevel-minimum", "d2rect 0 4.0 4 4.0 4
+d2widenstyle 0 7.9e-09 0x358637bd 0 0 2 1 10 5 0 2 0 0 .75 0 0 dashes 1 2"),
+        ("zero-pattern-round-nan", "d2rect 0 4.0 4 4.0 4
+d2widenstyle 0 0.25 0x7fc00000 0 0 2 2 10 5 0 1 0 0 1 0 0 dashes 0 0"),
+        ("zero-pattern-round-minimum", "d2rect 0 4.0 4 4.0 4
+d2widenstyle 0 0.25 0x358637bd 0 0 2 2 10 5 0 1 0 0 1 0 0 dashes 0 0"),
+    ] {
+        writeln!(s, "case transformed-point-dash-{name}
+{commands}
+end");
+    }
 }
 
 fn point_rectangle_dash_cases(s: &mut String) {
