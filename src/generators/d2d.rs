@@ -8585,6 +8585,7 @@ end");
     bitmap_dpi_cases(&mut s);
     bitmap_alpha_mode_cases(&mut s);
     compatible_target_cases(&mut s);
+    compatible_session_cases(&mut s);
     wic_bitmap_cases(&mut s);
     aligned_opacity_mask_cases(&mut s);
     opacity_mask_fraction_cases(&mut s);
@@ -9255,6 +9256,286 @@ d2flush
 end
 case compatible-target-parent-none
 d2compatible 3 4 null null unknown none
+end");
+}
+
+fn compatible_session_cases(s: &mut String) {
+    writeln!(s, "case compatible-session-parent-slot
+d2target 8 7
+d2bmp 0 1 1 192042ff
+d2tags 23 29
+d2compatbegin 4 2 8 4 bgra premul none
+d2bmpinfo 0
+d2clear 30 140 220 101
+d2aa aliased
+d2fill 1 0 3 2 100 40 90 199
+d2compatend 1
+d2bmpinfo 0
+d2bmpinfo 1
+d2info
+d2drawbmp 1 0 0 8 4 1 nearest
+d2drawbmp 0 0 4 1 5 1 nearest
+d2read
+end
+case compatible-session-failed-end-keeps-slot
+d2target 8 7
+d2bmp 1 1 1 192042ff
+d2compatbegin null 4 4 bgra premul none
+d2tags 7 11
+d2clip 0 0 3 4 aliased
+d2compatend 1
+d2bmpinfo 1
+d2info
+d2read
+end
+case compatible-session-discard
+d2target 8 7
+d2bmp 0 1 1 192042ff
+d2compatbegin null 4 4 bgra premul none
+d2clear 200 33 71 255
+d2compatend null
+d2bmpinfo 0
+d2drawbmp 0 null 1 nearest
+d2read
+end
+case compatible-session-parent-pending-error
+d2target 8 7
+d2tags 102 103
+d2bmp 0 1 1 a8 ff
+d2aa per
+d2opacitymask 0 graphics 255 255 255 255 null null
+d2compatbegin null 2 2 bgra premul none
+d2clear 168 52 34 222
+d2compatend 1
+d2bmpinfo 1
+d2flush
+end
+case compatible-session-nested-a8
+d2target 8 7
+d2compatbegin 4 2 8 4 a8 straight none
+d2info
+d2clear 90 80 70 113
+d2compatbegin 3 1 6 2 null unknown none
+d2info
+d2clear 11 22 44 50
+d2compatend 2
+d2bmpinfo 2
+d2aa aliased
+d2opacitymask 2 graphics 255 255 255 255 0 0 3 1 null
+d2compatend 1
+d2bmpinfo 1
+d2aa aliased
+d2opacitymask 1 graphics 255 255 255 255 0 0 8 4 null
+d2read
+end
+case compatible-session-nested-create-error
+d2target 8 7
+d2compatbegin null 4 3 bgra ignore none
+d2clear 12 24 48 128
+d2compatbegin null 3 2 a8 ignore gdi
+d2info
+d2compatend 1
+d2bmpinfo 1
+d2drawbmp 1 null 1 nearest
+d2read
+end
+case compatible-session-bitmap-retains-dpi
+d2target 8 7
+d2compatbegin 2 3 4 6 bgra premul none
+d2dpi 0 0
+d2info
+d2clear 150 85 210 255
+d2aa aliased
+d2fill 0 0 2 3 0 160 128 150
+d2compatend 1
+d2bmpinfo 1
+d2drawbmp 1 0 0 4 6 1 nearest
+d2read
+end
+case compatible-session-missing-child
+d2target 8 7
+d2compatend 0
+end
+case compatible-session-bgra-opacity-mask
+d2target 8 7
+d2compatbegin null 3 3 bgra premul none
+d2aa aliased
+d2clear 90 120 200 60
+d2bmp 0 2 1 a8 401e
+d2opacitymask 0 graphics 100 200 55 210 0 0 2 1 null
+d2compatend 3
+d2aa aliased
+d2drawbmp 3 0 0 3 3 1 nearest
+d2read
+end
+case compatible-session-ignored-alpha-copy-rejected
+d2target 8 7
+d2compatbegin null 3 3 bgra ignore none
+d2aa aliased
+d2clear 90 120 200 60
+d2bmp 0 2 1  102030ff807040b0
+d2bmprt 0 null 0 0 2 2
+d2compatend 3
+d2aa aliased
+d2drawbmp 3 0 0 3 3 1 nearest
+d2read
+end
+case compatible-session-ignored-alpha-brush
+d2target 8 7
+d2compatbegin null 3 3 bgra ignore none
+d2aa aliased
+d2clear 90 120 200 60
+d2bmp 0 2 1  102030ff807040b0
+d2bbrush 0 0 0 3 3 wrap clamp nearest
+d2compatend 3
+d2aa aliased
+d2drawbmp 3 0 0 3 3 1 nearest
+d2read
+end
+case compatible-session-a8-premultiplied-mask
+d2target 8 7
+d2compatbegin null 3 3 a8 premul none
+d2aa aliased
+d2clear 90 120 200 60
+d2bmp 0 2 1 a8 401e
+d2opacitymask 0 graphics 100 200 55 210 0 0 2 1 null
+d2compatend 3
+d2aa aliased
+d2opacitymask 3 graphics 255 255 255 255 0 0 3 3 null
+d2read
+end
+case compatible-session-a8-straight-mask
+d2target 8 7
+d2compatbegin null 3 3 a8 straight none
+d2aa aliased
+d2clear 90 120 200 60
+d2bmp 0 2 1 a8 401e
+d2opacitymask 0 graphics 100 200 55 210 0 0 2 1 null
+d2compatend 3
+d2aa aliased
+d2opacitymask 3 graphics 255 255 255 255 0 0 3 3 null
+d2read
+end
+case compatible-session-a8-unrounded-over
+d2target 1 1
+d2aa aliased
+d2compatbegin null 1 1 a8 premul none
+d2aa aliased
+d2clear 0 0 0 60
+d2bmp 0 1 1 a8 40
+d2opacitymask 0 graphics 255 255 255 210 null null
+d2compatend 0
+d2opacitymask 0 graphics 255 255 255 255 null null
+d2read
+end
+case compatible-session-a8-second-rounding-example
+d2target 1 1
+d2aa aliased
+d2compatbegin null 1 1 a8 premul none
+d2aa aliased
+d2clear 0 0 0 48
+d2bmp 0 1 1 a8 0e
+d2opacitymask 0 graphics 255 255 255 110 null null
+d2compatend 0
+d2opacitymask 0 graphics 255 255 255 255 null null
+d2read
+end
+case compatible-session-nested-failed-inner
+d2target 8 7
+d2aa aliased
+d2compatbegin null 6 3 a8 premul none
+d2aa aliased
+d2clear 212 177 193 74
+d2compatbegin null 2 3 bgra premul none
+d2dpi 96 144
+d2aa aliased
+d2clear 15 20 77 10
+d2fill 0.125 0.25 2.75 2.25 227 183 119 220
+d2tags 13 21
+d2poplayer
+d2compatend 0
+d2bmpinfo 0
+d2drawbmp 0 0 0 4 3 1 nearest
+d2compatend 3
+d2bmpinfo 3
+d2opacitymask 3 graphics 165 223 84 211 0 0 6 3 null
+d2read
+end
+case compatible-session-nested-a8-layer
+d2target 8 7
+d2aa aliased
+d2compatbegin null 5 2 a8 premul none
+d2aa aliased
+d2clear 65 183 64 47
+d2compatbegin null 1 1 a8 straight none
+d2dpi 96 96
+d2aa aliased
+d2clear 22 105 215 240
+d2layer 0 0 2.25 2.125 1
+d2fill 0.125 0.25 2.75 2.25 4 77 205 171
+d2poplayer
+d2compatend 0
+d2bmpinfo 0
+d2opacitymask 0 graphics 165 223 84 211 0 0 4 3 null
+d2compatend 3
+d2bmpinfo 3
+d2opacitymask 3 graphics 165 223 84 211 0 0 5 2 null
+d2read
+end
+case compatible-session-nested-clipped-color
+d2target 8 7
+d2aa aliased
+d2compatbegin null 5 4 bgra premul none
+d2aa aliased
+d2clear 139 149 127 19
+d2compatbegin null 3 2 bgra premul none
+d2dpi 192 72
+d2aa aliased
+d2clear 221 11 139 93
+d2clip 0 0 1.875 2.25 aliased
+d2fill 0.125 0.25 2.75 2.25 246 162 14 222
+d2unclip
+d2compatend 0
+d2bmpinfo 0
+d2drawbmp 0 0 0 4 3 1 nearest
+d2compatend 3
+d2bmpinfo 3
+d2drawbmp 3 0 0 5 4 1 nearest
+d2read
+end
+case compatible-session-copy-a8-across-alpha-modes
+d2target 4 4
+d2compatbegin null 2 2 a8 premul none
+d2clear 15 25 100 140
+d2bmp 0 2 2 a8 alpha straight 01020304
+d2bmprt 0 null null
+d2aa aliased
+d2opacitymask 0 graphics 255 255 255 255 null null
+d2compatend 1
+d2bmpinfo 1
+d2aa aliased
+d2opacitymask 1 graphics 255 255 255 255 null null
+d2read
+end
+case compatible-session-zero-width
+d2target 4 4
+d2compatbegin null 0 3 a8 straight none
+d2clear 20 40 60 128
+d2compatend 1
+d2bmpinfo 1
+d2read
+end
+case compatible-session-reset-open-children
+d2target 6 4
+d2compatbegin null 5 3 bgra ignore none
+d2compatbegin null 4 2 a8 premul none
+d2clear 20 40 60 128
+end
+case compatible-session-reset-fresh-root
+d2target 6 4
+d2compatend 0
+d2bmpinfo 0
+d2read
 end");
 }
 
