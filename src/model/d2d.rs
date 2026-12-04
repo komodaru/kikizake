@@ -1571,12 +1571,12 @@ impl Bitmap {
         self.dip_size().into_iter().all(|v| v.is_finite() && v > 0.0)
     }
 
-    /// Clip the source in bitmap DIPs, then return texel coordinates and the DIP extent.
-    fn sampling_rect(&self, source: Option<[f32; 4]>) -> Option<([f32; 4], [f32; 2])> {
+    /// Clip in bitmap DIPs, then return the source rectangle in texels and in DIPs.
+    fn sampling_rect(&self, source: Option<[f32; 4]>) -> Option<([f32; 4], [f32; 4])> {
         let [width, height] = self.dip_size();
         let (w, h) = (self.w as f32, self.h as f32);
         let Some([l, t, r, b]) = source else {
-            return Some(([0.0, 0.0, w, h], [width, height]));
+            return Some(([0.0, 0.0, w, h], [0.0, 0.0, width, height]));
         };
         let [l, r] = bitmap_source_axis(l, r, width)?;
         let [t, b] = bitmap_source_axis(t, b, height)?;
@@ -1586,7 +1586,7 @@ impl Bitmap {
         Some(([
             pixel(l, width, w, self.dpi.0), pixel(t, height, h, self.dpi.1),
             pixel(r, width, w, self.dpi.0), pixel(b, height, h, self.dpi.1),
-        ], [r - l, b - t]))
+        ], [l, t, r, b]))
     }
 }
 
@@ -1665,12 +1665,20 @@ pub enum Place {
     Brush { m: M, world: M },
 }
 
+/// The inverse device-to-bitmap transform used by an opacity mask.
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum MaskMap {
+    Texels(M),
+    NormalizedAligned(M),
+    NormalizedFiltered(M),
+}
+
 /// what a fill puts down at each pixel (premultiplied B G R A)
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Paint<'a> {
     Solid([u8; 4]),
     Bitmap { bmp: &'a Bitmap, place: Place, ext: (Extend, Extend), interp: Interp, opacity: f32 },
-    OpacityMask { bmp: &'a Bitmap, inverse: M, color: [i64; 4], normalized: bool },
+    OpacityMask { bmp: &'a Bitmap, map: MaskMap, color: [i64; 4] },
     /// A gradient ramp and the brush opacity.
     Ramp(&'a Ramp, f32),
 }
@@ -2252,25 +2260,34 @@ impl Paint<'_> {
         match *self {
             Paint::Solid(c) => c,
             Paint::Bitmap { bmp, place, ext, interp, opacity } => texel_at(bmp, place, ext, interp, opacity, x, y),
-            Paint::OpacityMask { bmp, inverse, color, normalized } => {
-                premultiply_o(color, opacity_mask_sample(bmp, inverse, normalized, x, y))
+            Paint::OpacityMask { bmp, map, color } => {
+                premultiply_o(color, opacity_mask_sample(bmp, map, x, y))
             }
             Paint::Ramp(r, opacity) => r.at(x, y, opacity),
         }
     }
 }
 
-fn opacity_mask_sample(bmp: &Bitmap, inverse: M, normalized: bool, x: usize, y: usize) -> f32 {
+fn opacity_mask_sample(bmp: &Bitmap, map: MaskMap, x: usize, y: usize) -> f32 {
     if bmp.alpha == BitmapAlpha::Ignore {
         return 1.0;
     }
-    let (u, v) = if normalized {
-        let (u, v) = apply(&inverse, x as f32 + 0.5, y as f32 + 0.5);
-        ((f64::from(u) * bmp.w as f64 - 0.5) as f32, (f64::from(v) * bmp.h as f64 - 0.5) as f32)
-    } else {
-        let [a, b, c, d, tx, ty] = inverse.map(f64::from);
-        let (x, y) = (x as f64, y as f64);
-        ((a * x + c * y + tx - 0.5) as f32, (b * x + d * y + ty - 0.5) as f32)
+    let (u, v) = match map {
+        MaskMap::Texels(inverse) => {
+            let [a, b, c, d, tx, ty] = inverse.map(f64::from);
+            let (x, y) = (x as f64, y as f64);
+            ((a * x + c * y + tx - 0.5) as f32, (b * x + d * y + ty - 0.5) as f32)
+        }
+        MaskMap::NormalizedAligned(inverse) => {
+            let (u, v) = apply(&inverse, x as f32 + 0.5, y as f32 + 0.5);
+            ((f64::from(u) * bmp.w as f64 - 0.5) as f32, (f64::from(v) * bmp.h as f64 - 0.5) as f32)
+        }
+        MaskMap::NormalizedFiltered([a, b, c, d, tx, ty]) => {
+            let (x, y) = (x as f32 + 0.5, y as f32 + 0.5);
+            let u = a.mul_add(x, y * c + tx);
+            let v = b.mul_add(x, y * d + ty);
+            (u.mul_add(bmp.w as f32, -0.5), v.mul_add(bmp.h as f32, -0.5))
+        }
     };
     // The sampler uses eight fractional bits. It selects vertical rounding from
     // the height and the row width in bytes, rounded up to a multiple of four.
@@ -4360,7 +4377,8 @@ impl D2d {
                 if !bmp.has_drawable_size() {
                     return Ok(());
                 }
-                let Some((src, [w, h])) = bmp.sampling_rect(source) else { return Ok(()) };
+                let Some((src, [left, top, right, bottom])) = bmp.sampling_rect(source) else { return Ok(()) };
+                let (w, h) = (right - left, bottom - top);
                 let dst = destination.map_or([0.0, 0.0, w, h], order);
                 let world = tg.device_matrix();
                 if dst.into_iter().chain(world).any(|v| !v.is_finite())
@@ -4388,15 +4406,23 @@ impl D2d {
                 // For aligned samples WARP transforms the pixel center in normalized
                 // texture space first. Inverting after shifting by half a pixel changes
                 // which side of a texel center the f32 sample lands on.
-                let normalized = texel_centers.then(|| {
-                    let mut map = map;
-                    map[0] *= full[2];
-                    map[3] *= full[3];
-                    inverse_matrix(&mul(&map, &world))
-                }).flatten();
-                let paint = Paint::OpacityMask {
-                    bmp: &bmp, inverse: normalized.unwrap_or(inverse), color, normalized: normalized.is_some(),
+                let normalized = if texel_centers {
+                    let mut aligned = map;
+                    aligned[0] *= full[2];
+                    aligned[3] *= full[3];
+                    inverse_matrix(&mul(&aligned, &world)).map(MaskMap::NormalizedAligned)
+                } else if !constant_alpha && bmp.dpi != (96.0, 96.0) {
+                    // Fit the filtered path in normalized texture space. Build the local
+                    // transform in DIPs, then apply the full bitmap's logical extent.
+                    let sx = (dst[2] - dst[0]) / w;
+                    let sy = (dst[3] - dst[1]) / h;
+                    let [width, height] = bmp.dip_size();
+                    let filtered = [sx * width, 0.0, 0.0, sy * height, dst[0] - left * sx, dst[1] - top * sy];
+                    inverse_matrix(&mul(&filtered, &world)).map(MaskMap::NormalizedFiltered)
+                } else {
+                    None
                 };
+                let paint = Paint::OpacityMask { bmp: &bmp, map: normalized.unwrap_or(MaskMap::Texels(inverse)), color };
                 let before = tg.px.clone();
                 fill_with(tg, &Geom::Rect(dst), &paint, Blend::Warp)?;
                 tg.keep_clipped(&before);
@@ -4455,12 +4481,12 @@ impl D2d {
                     // clamp repeats, either interpolation; one of no width or height draws nothing)
                     hit(clause::D2D_BITMAP_SRC);
                     let source = extra.as_deref().map(|e| [e[0], e[1], e[2], e[3]]);
-                    let Some((src, [w, h])) = bmp.sampling_rect(source) else { return Ok(()) };
+                    let Some((src, [left, top, right, bottom])) = bmp.sampling_rect(source) else { return Ok(()) };
                     let r = match destination {
                         Some([l, t, r, b]) if [l, t, r, b].into_iter().all(f32::is_finite) =>
                             [lo(l, r), lo(t, b), hi(l, r), hi(t, b)],
                         Some(_) => return Ok(()),
-                        None => [0.0, 0.0, w, h],
+                        None => [0.0, 0.0, right - left, bottom - top],
                     };
                     if r[2] <= r[0] || r[3] <= r[1] {
                         return Ok(());
