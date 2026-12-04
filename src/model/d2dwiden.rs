@@ -733,6 +733,7 @@ struct DashChord {
     finish: V,
     source_length: Option<f64>,
     curve: Option<CurveChord>,
+    zero_side: Option<V>,
     skipped: bool,
 }
 
@@ -815,6 +816,21 @@ fn dash_chords(fig: &Fig, contour: DashContour, m: &M, tol: f64) -> Vec<DashChor
         match seg {
             Seg::L(p) => {
                 if source == p {
+                    if contour == DashContour::Rectangle {
+                        let [a, b, c, d, _, _] = m.map(f64::from);
+                        let orientation = (a * d - b * c).signum();
+                        let perpendicular = [(d, -c), (-b, a), (-d, c), (b, -a)][index % 4];
+                        let tangent = scale(perpendicular, orientation);
+                        // A collapsed side contributes a perpendicular to the
+                        // transformed line at the same dash station.
+                        if tangent != (0.0, 0.0) {
+                            chords.push(DashChord {
+                                start, finish: start, source_length: Some(0.0),
+                                curve: None, zero_side: Some(tangent), skipped: false,
+                            });
+                        }
+                        continue;
+                    }
                     // Closing an already coincident figure does not add an authored segment.
                     skipped |= !round && index < fig.segs.len();
                     continue;
@@ -832,7 +848,7 @@ fn dash_chords(fig: &Fig, contour: DashContour, m: &M, tol: f64) -> Vec<DashChor
                 }
                 let delta = (f64::from(p.0) - f64::from(source.0), f64::from(p.1) - f64::from(source.1));
                 chords.push(DashChord {
-                    start, finish, source_length: Some(dot(delta, delta).sqrt()), curve: None, skipped,
+                    start, finish, source_length: Some(dot(delta, delta).sqrt()), curve: None, zero_side: None, skipped,
                 });
                 source = p;
                 start = finish;
@@ -853,7 +869,7 @@ fn dash_chords(fig: &Fig, contour: DashContour, m: &M, tol: f64) -> Vec<DashChor
                         if first && last {
                             // A returning cubic can keep both tangents without advancing the dash.
                             let curve = Some(CurveChord { entry, exit, first, last });
-                            chords.push(DashChord { start, finish: point, source_length: None, curve, skipped });
+                            chords.push(DashChord { start, finish: point, source_length: None, curve, zero_side: None, skipped });
                         }
                         if last && !first {
                             if let Some(curve) = chords.last_mut().and_then(|chord| chord.curve.as_mut()) {
@@ -864,7 +880,7 @@ fn dash_chords(fig: &Fig, contour: DashContour, m: &M, tol: f64) -> Vec<DashChor
                         continue;
                     }
                     let curve = Some(CurveChord { entry, exit, first, last });
-                    chords.push(DashChord { start, finish: point, source_length: None, curve, skipped: first && skipped });
+                    chords.push(DashChord { start, finish: point, source_length: None, curve, zero_side: None, skipped: first && skipped });
                     start = point;
                     entry = exit;
                     first = false;
@@ -912,12 +928,12 @@ fn dash_edges(fig: &Fig, contour: DashContour, m: &M, tol: f64, raw_phase: f64, 
     let pattern_end = raw_period - raw_phase;
     let mut actual_cycles = 0.0;
     let (mut actual_phase, mut source_phase) = (0.0f64, 0.0f64);
-    for DashChord { start, finish, source_length, curve, skipped } in dash_chords(fig, contour, m, tol) {
+    for DashChord { start, finish, source_length, curve, zero_side, skipped } in dash_chords(fig, contour, m, tol) {
         let tangent = sub(finish, start);
-        if start == finish && let Some(curve) = curve {
+        if start == finish && let Some(tangent) = zero_side.or_else(|| curve.map(|curve| curve.entry)) {
             edges.push(DashEdge {
-                start, finish, tangent: curve.entry, from: at, to: at, from_error: 0.0,
-                station_to_source: 1.0, direction: curve.entry, length: 0.0, curve: Some(curve), skipped,
+                start, finish, tangent, from: at, to: at, from_error: 0.0,
+                station_to_source: 1.0, direction: tangent, length: 0.0, curve, skipped,
                 pattern_to_source: 1.0, pattern_phase, pattern_cycles,
                 group_start: curve_source_length, group_station: curve_length, group_phase: actual_phase, group_cycles: actual_cycles,
             });
@@ -1222,7 +1238,10 @@ fn dash_polygon(pen: &Pen, edges: &[DashEdge], span: DashSpan, join: Join, caps:
     } else if span.starts_figure && span.from == 0.0 && span.to == 0.0 && first.length == 0.0 {
         last_edge = edges.partition_point(|edge| edge.to == 0.0).min(edges.len() - 1);
     } else if span.to == last.to && span.from < span.to && !span.terminal_boundary {
-        while edges.get(last_edge + 1).is_some_and(|edge| edge.length == 0.0 && edge.to == span.to) {
+        // A collapsed closing side contributes its join across the dash seam.
+        while edges.get(last_edge + 1).is_some_and(|edge| {
+            edge.length == 0.0 && edge.to == span.to && (edge.curve.is_some() || span.joins_seam)
+        }) {
             last_edge += 1;
         }
     }
@@ -1244,7 +1263,9 @@ fn dash_polygon(pen: &Pen, edges: &[DashEdge], span: DashSpan, join: Join, caps:
                 }
                 incoming = rails.curve_point(pen, point, direction, curve.last || i == last_edge, [previous, incoming])?;
             } else {
-                rails.to(pen, point, rails.rad);
+                if edge.length > 0.0 {
+                    rails.to(pen, point, rails.rad);
+                }
                 incoming = edge.tangent;
             }
             previous = point;
