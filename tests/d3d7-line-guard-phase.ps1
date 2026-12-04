@@ -36,18 +36,31 @@ foreach ($line in Get-Content -LiteralPath (Join-Path $PSScriptRoot 'fixtures/d3
             }
         }
     }
-    $cases.Add(@{ Name = $name; Width = $width; Height = $height; Masks = $masks })
-    $inputLines.AddRange([string[]]@(
-        "case $name", 'd3d 7', "d3ddev rgb 32 $width $height", 'd3drs set 22 1', 'd3drs set 9 1'
-    ))
-    foreach ($segment in $segments) {
-        $inputLines.AddRange([string[]]@(
-            'd3dclear 0xff020509', "d3dline 0xff74d116/0xffe910fa $($segment.Endpoints)", 'd3ddump'
-        ))
+    $targets = @(@{ Name = $name; Width = $width; Height = $height; ExplicitViewport = $false })
+    if (!$ModelPath) {
+        # Hold the viewport fixed while changing the render target on both axes.
+        $targets += @{ Name = "$name-larger-target"; Width = $width + 4; Height = $height + 3; ExplicitViewport = $true }
     }
-    $inputLines.Add('end')
+    foreach ($target in $targets) {
+        $cases.Add(@{ Target = $target; Width = $width; Height = $height; Masks = $masks })
+        $inputLines.AddRange([string[]]@(
+            "case $($target.Name)", 'd3d 7', "d3ddev rgb 32 $($target.Width) $($target.Height)", 'd3drs set 22 1', 'd3drs set 9 1'
+        ))
+        foreach ($segment in $segments) {
+            if ($target.ExplicitViewport) {
+                $inputLines.Add("d3dviewport 0 0 $($target.Width) $($target.Height)")
+            }
+            $inputLines.Add('d3dclear 0xff020509')
+            if ($target.ExplicitViewport) {
+                $inputLines.Add("d3dviewport 0 0 $width $height")
+            }
+            $inputLines.Add("d3dline 0xff74d116/0xffe910fa $($segment.Endpoints)")
+            $inputLines.Add('d3ddump')
+        }
+        $inputLines.Add('end')
+    }
 }
-if ($cases.Count -ne 169) { throw "Expected 169 viewport dimensions, found $($cases.Count)" }
+if ($dimensions.Count -ne 169) { throw "Expected 169 viewport dimensions, found $($dimensions.Count)" }
 
 $caseFile = [IO.Path]::GetTempFileName()
 $oldArch = $env:KIKIZAKE_ARCH
@@ -76,24 +89,33 @@ if ($output.Count -lt 2 -or $output[0] -cnotmatch '^kikizake \S+$') {
 $cursor = 1
 $differences = [Collections.Generic.List[string]]::new()
 foreach ($case in $cases) {
-    $name, $width, $height = $case.Name, $case.Width, $case.Height
+    $target = $case.Target
+    $name, $width, $height = $target.Name, $case.Width, $case.Height
     foreach ($header in "case $name", 'd3d ok', 'd3ddev ok') {
         if ($output[$cursor++] -cne $header) { throw "Missing $header in the line guard output" }
     }
     for ($i = 0; $i -lt $segments.Count; $i++) {
         $label = "$name $($segments[$i].Name)"
-        if ($output[$cursor++] -cne "dd rt $width $height 32") { throw "Missing pixel dump for $label" }
-        $actual = [Text.StringBuilder]::new()
-        for ($y = 0; $y -lt $height; $y++) {
-            $row = $output[$cursor++]
-            if ($null -eq $row -or $row.Length -ne 8 * $width) { throw "Invalid pixel row $y for $label" }
-            $bits = 0
-            for ($x = 0; $x -lt $width; $x++) {
-                $pixel = $row.Substring(8 * $x, 8)
-                if ($pixel -ceq '16d17400') { $bits = $bits -bor (1 -shl $x) }
-                elseif ($pixel -cne '09050200') { throw "Unexpected pixel $pixel at $x,$y in $label" }
+        if ($target.ExplicitViewport) {
+            foreach ($step in 'reset', 'set') {
+                if ($output[$cursor++] -cne 'd3dviewport ok') { throw "Viewport $step failed for $label" }
             }
-            [void]$actual.Append($bits.ToString('x4'))
+        }
+        if ($output[$cursor++] -cne "dd rt $($target.Width) $($target.Height) 32") { throw "Missing pixel dump for $label" }
+        $actual = [Text.StringBuilder]::new()
+        for ($y = 0; $y -lt $target.Height; $y++) {
+            $row = $output[$cursor++]
+            if ($null -eq $row -or $row.Length -ne 8 * $target.Width) { throw "Invalid pixel row $y for $label" }
+            $bits = 0
+            for ($x = 0; $x -lt $target.Width; $x++) {
+                $pixel = $row.Substring(8 * $x, 8)
+                if ($pixel -ceq '16d17400' -and $x -lt $width -and $y -lt $height) {
+                    $bits = $bits -bor (1 -shl $x)
+                } elseif ($pixel -cne '09050200') {
+                    throw "Unexpected pixel $pixel at $x,$y in $label"
+                }
+            }
+            if ($y -lt $height) { [void]$actual.Append($bits.ToString('x4')) }
         }
         $actual = $actual.ToString()
         if ($actual -cne $case.Masks[$i]) {
@@ -109,4 +131,4 @@ if ($differences.Count) {
     $differences | Select-Object -First 8 | Write-Output
     throw "$($differences.Count) of $total line guard masks differ from the Windows recordings"
 }
-Write-Output "Verified $total Direct3D 7 line guard masks across $($cases.Count) viewport dimensions."
+Write-Output "Verified $total Direct3D 7 line guard masks across $($dimensions.Count) viewport dimensions."
