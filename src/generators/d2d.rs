@@ -9503,6 +9503,7 @@ end");
     opacity_mask_affine_weight_phase_cases(&mut s);
     opacity_mask_fine_axis_scale_cases(&mut s);
     opacity_mask_bounded_axis_cases(&mut s);
+    tess_centered_pentagon_cases(&mut s);
     s
 }
 
@@ -13312,6 +13313,35 @@ d2xform {matrix}
 d2opacitymask 0 {brush_rect}
 d2read
 end");
+    }
+}
+
+fn tess_centered_pentagon_cases(s: &mut String) {
+    let star = [(0, 18), (-11, -15), (18, 5), (-18, 5), (11, -15)];
+    let asymmetric = [(7, 9), (-11, -6), (10, 0), (-9, 14), (4, -8)];
+    for (name, vertices, scale_x, scale_y) in [
+        ("wide-x", asymmetric, 2.0_f64.powi(45), 1.0 / 256.0),
+        ("wide-y", star, 1.0 / 256.0, 2.0_f64.powi(48)),
+        ("wide-xy", star, 2.0_f64.powi(48), 2.0_f64.powi(48)),
+    ] {
+        let points = vertices.map(|(x, y)| {
+            ((f64::from(x) + 12.0) * scale_x, (f64::from(y) - 9.0) * scale_y)
+        });
+        let [a, b, c, d, e] = points;
+        for fill in ["alt", "wind"] {
+            for (order, pts) in [
+                ("forward", [a, b, c, d, e]),
+                ("rotated", [c, d, e, a, b]),
+                ("reversed", [e, d, c, b, a]),
+            ] {
+                writeln!(s, "case tess-centered-pentagon-{name}-{fill}-{order}");
+                write!(s, "d2path 0 {fill} m");
+                for (x, y) in pts {
+                    write!(s, " {x} {y}");
+                }
+                writeln!(s, " z\nd2tess 0 .25\nend");
+            }
+        }
     }
 }
 
