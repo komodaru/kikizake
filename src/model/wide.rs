@@ -54,7 +54,7 @@ impl W {
         (0..k).fold(self, |a, _| a.shr1())
     }
 
-    fn shl(self, k: u32) -> W {
+    pub(super) fn shl(self, k: u32) -> W {
         (0..k).fold(self, |a, _| a.shl1())
     }
 

@@ -558,11 +558,11 @@ pub fn scan(wind: bool, figs: &[Vec<(i128, i128)>]) -> Res<Scan> {
     // points share one are swept that much smaller and the answers scaled back exactly)
     let k = figs.iter().flatten().flat_map(|p| [p.0, p.1]).filter(|v| *v != 0).map(i128::trailing_zeros).min().unwrap_or(0);
     if k == 0 {
-        return scan_in(wind, figs);
+        return scan_in(wind, figs, W::ONE);
     }
     hit(clause::D2D_AREA_SHIFT);
     let small: Vec<Vec<(i128, i128)>> = figs.iter().map(|f| f.iter().map(|p| (p.0 >> k, p.1 >> k)).collect()).collect();
-    let sc = scan_in(wind, &small)?;
+    let sc = scan_in(wind, &small, W::ONE.shl(k))?;
     let f = (0..k).fold(1f64, |a, _| a * 2.0);
     Ok(Scan { tris: sc.tris.into_iter().map(|t| t.map(|v| (v.0 * f, v.1 * f))).collect(), acc: sc.acc * f * f })
 }
@@ -691,6 +691,7 @@ fn intersection_point(
     peaks: &[bool],
     separate_sweep_rows: &[bool],
     figs: &[Vec<Pt>],
+    workspace_factor: W,
 ) -> Res<(f64, f64)> {
     let mut incoming = None;
     for &entry in pair {
@@ -873,9 +874,11 @@ fn intersection_point(
             let left_boundary_anchor = left_exchange && (separate_contours || right_starts_earlier
                 || partner_before_crossing(right).is_some_and(|prior| {
                     let prior_end = Q::int(prior.e);
-                    // An endpoint beyond the right span's start keeps the left
-                    // anchor when it lies on the exchange row.
-                    let ends_past_start_on_row = prior.e.0 > right_line.s.0 && sweep_row(prior_end, right.b).is_eq();
+                    // Count the distance in the original workspace units so
+                    // reducing coordinates cannot widen the one-row comparison.
+                    let row_delta = prior_end.y * right.b.d - right.b.y;
+                    let ends_past_start_on_row = prior.e.0 > right_line.s.0 && row_delta >= W::ZERO
+                        && row_delta * workspace_factor < right.b.d;
                     prior.tag == left_line.tag && prior.s == left_line.s
                         && sweep(prior_end, right.b).is_lt() && !ends_past_start_on_row
                 }));
@@ -935,7 +938,7 @@ fn intersection_point(
     Ok(pair_point(l, other, k < o))
 }
 
-fn scan_in(wind: bool, figs: &[Vec<(i128, i128)>]) -> Res<Scan> {
+fn scan_in(wind: bool, figs: &[Vec<(i128, i128)>], workspace_factor: W) -> Res<Scan> {
     // (the workspace holds integers to 2^48: the exact fractions in 256 bits reach that far)
     if figs.iter().flatten().any(|p| !(p.0.abs() <= 1 << 48 && p.1.abs() <= 1 << 48)) {
         return Err(bad());
@@ -1090,7 +1093,7 @@ fn scan_in(wind: bool, figs: &[Vec<(i128, i128)>]) -> Res<Scan> {
             let point = match shared_end {
                 Some(point) => point,
                 None => intersection_point(
-                    crossing, &inner, &lines, &edges, &tails, &hs, &peaks, &separate_sweep_rows, &figs,
+                    crossing, &inner, &lines, &edges, &tails, &hs, &peaks, &separate_sweep_rows, &figs, workspace_factor,
                 )?,
             };
             at.insert(v, point);
