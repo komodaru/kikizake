@@ -4812,11 +4812,31 @@ impl D2d {
                     let scaled_axes = axis_preserving(&world) && world[..4].iter().all(|v| {
                         matches!(v.abs(), 0.0 | 0.25 | 0.5 | 1.0 | 2.0 | 4.0)
                     });
-                    let exact_filter = dyadic_dpi(bmp.dpi.0) && dyadic_dpi(bmp.dpi.1)
-                        && src.into_iter().chain(world[4..].iter().copied()).all(within_grid)
+                    // A single shear with dyadic diagonal factors has a dyadic inverse.
+                    let shear = |off_axis: f32, diagonal: f32| {
+                        let ratio = (off_axis / diagonal).abs();
+                        ratio > 0.0 && ratio <= 2.0 && (ratio * 8.0).fract() == 0.0
+                    };
+                    let dyadic_shear = dyadic_scale(a.abs()) && dyadic_scale(d.abs())
+                        && ((b == 0.0 && shear(c, d)) || (c == 0.0 && shear(b, a)));
+                    // Equal-magnitude diagonals with orthogonal columns have a
+                    // power-of-two determinant after removing the two axis scales.
+                    let diagonal_scale = |v: f32| {
+                        matches!(v.abs(), 0.125 | 0.25 | 0.5 | 1.0 | 2.0 | 4.0 | 8.0 | 16.0 | 32.0)
+                    };
+                    let diagonal_axes = diagonal_scale(a) && diagonal_scale(c)
+                        && a.abs().to_bits() == b.abs().to_bits()
+                        && c.abs().to_bits() == d.abs().to_bits();
+                    let fine_grid = |v: f32| v.abs() <= 512.0 && (v * 128.0).fract() == 0.0;
+                    let affine_phase = power_of_two_extents && (dyadic_shear || diagonal_axes)
+                        && src.into_iter().all(within_grid)
+                        && [tx, ty, world[4], world[5]].into_iter().all(fine_grid);
+                    let axis_phase = src.into_iter().chain(world[4..].iter().copied()).all(within_grid)
                         // Retain the established bound on the local origin for unit transforms.
                         && ((unit_axis_transform(&world) && exact_phase(sx, sy, map[4], map[5]))
                             || (scaled_axes && exact_phase(device_sx, device_sy, tx, ty)));
+                    let exact_filter = dyadic_dpi(bmp.dpi.0) && dyadic_dpi(bmp.dpi.1)
+                        && (axis_phase || affine_phase);
                     if !exact_filter {
                         super::approx(open::D2D_RT)?;
                     }
