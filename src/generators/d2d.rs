@@ -15830,6 +15830,19 @@ end");
 {commands}
 end");
     }
+    // The vertical sampler anchors at the covered backing and advances in eight-row bands.
+    for (name, commands) in [
+        ("band-boundary", "d2target 3 56\nd2aa aliased\nd2grad 0 13 3 19 lin 22 clamp 1 18.3074951171875 1 17.1824951171875 4 0 255 0 0 255 .5 255 0 0 255 .5 0 255 0 255 1 0 255 0 255\nd2read"),
+        ("clip-wrap-aliased", "d2target 6 29\nd2aa aliased\nd2clip 0 21.5625 6 29 aliased\nd2grad 0 0 6 29 lin 22 wrap 2 21.279190063476562 2 29.716690063476562 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245\nd2unclip\nd2read"),
+        ("path-mirror-per", "d2target 3 45\nd2aa per\nd2path 0 alt m 0 39.5625 3 39.5625 3 45 0 45 z\nd2gradg 0 lin 22 mirror 2 42.97161865234375 2 40.03411865234375 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245\nd2read"),
+        ("layer-clamp-per", "d2target 3 28\nd2aa per\nd2layer 0 16 3 28 1\nd2grad 0 0 3 28 lin 22 clamp 2 25.6663818359375 2 24.0413818359375 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245\nd2poplayer\nd2read"),
+        ("quarter-turn-wrap", "d2target 64 21\nd2aa aliased\nd2xform 0 1 -1 0 64 0\nd2grad 17 0 21 64 lin 22 wrap 22.009201049804688 2 13.571701049804688 2 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245\nd2read"),
+        ("reflected-mirror", "d2target 32 20\nd2aa aliased\nd2xform 1 0 0 -1 0 20\nd2grad 0 0 32 6.6875 lin 22 mirror 2 2.68817138671875 2 5.62567138671875 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245\nd2read"),
+    ] {
+        writeln!(s, "case linear-rectangle-vertical-{name}
+{commands}
+end");
+    }
     linear_brush_properties(&mut s);
     for (name, commands) in [
         ("vertical-polygon", "d2target 12 12\nd2clear 0 0 0 0\nd2path 0 alt m -3 -3 13 -3 16 14 -3 16 z\nd2xform 1 0 0 1 0 0\nd2aa aliased\nd2gradg 0 lin 22 clamp 3.625 3.5078125 3.625 3.6171875 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245\nd2read"),
