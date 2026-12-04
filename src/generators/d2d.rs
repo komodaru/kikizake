@@ -7965,6 +7965,22 @@ d2path 0 wind m {points} z
 d2tess 0
 end");
     }
+    for (name, contours) in [
+        ("level-ends", "m -17 17 -10 24 -22 19 z m -17 17 -13 19 -25 24 z"),
+        ("lower-prior-end", "m 2 -3 -4 2 3 5 z m 2 -3 0 -6 -4 5 z"),
+        ("higher-prior-end", "m 64 -64 59 -55 68 -56 z m 64 -64 60 -57 69 -55 z"),
+        ("centered-y", "m 55 95 135 5.03317e+07 -89 1.17441e+08 z m 55 95 231 1.17441e+08 -41 5.03317e+07 z"),
+        ("centered-x", "m -88 25 3.35543e+07 73 -1.17441e+08 137 z m -88 25 1.50995e+08 137 -1.17441e+08 73 z"),
+        ("centered-two-axes", "m 201326537 218103662 -134217783 150994798 -55 -146 z m -134217783 218103662 -55 -146 100663241 50331502 z"),
+    ] {
+        for fill in ["wind", "alt"] {
+            writeln!(s, "case tess-same-row-left-anchor-{name}-{fill}
+d2path 0 {fill} {contours}
+d2tess 0
+d2area 0
+end");
+        }
+    }
     writeln!(s, "case tess-recut-exchange-single-contour-shared-predecessor
 d2path 0 wind m 6 -22 15 -19 6 -6 12 -21 19 -9 21 -11 z
 d2tess 0
