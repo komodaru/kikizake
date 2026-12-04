@@ -164,6 +164,7 @@ struct BandPosition {
     crossing_row: Option<usize>,
     right_intersection_y: Option<f64>,
     horizontal_ear_y: Option<f64>,
+    horizontal_span: Option<usize>,
 }
 
 /// a vertex of a band's list
@@ -1154,8 +1155,12 @@ fn scan_in(wind: bool, figs: &[Vec<(i128, i128)>], workspace_factor: W) -> Res<S
             p
         };
         let following_ear_y = horizontal_ear_heights.remove(&v);
+        let horizontal_span = crossing.and_then(|pair| pair.iter().find_map(|entry| {
+            let line = lines.get(entry.0)?;
+            (line.s.1 == line.e.1).then_some(entry.0)
+        }));
         let position = BandPosition {
-            event, crossing_row, right_intersection_y, horizontal_ear_y: horizontal_ear_y.or(following_ear_y),
+            event, crossing_row, right_intersection_y, horizontal_ear_y: horizontal_ear_y.or(following_ear_y), horizontal_span,
         };
         // 1. the tails, left to right, each adds the vertex
         for &t in &ut {
@@ -1208,7 +1213,8 @@ fn scan_in(wind: bool, figs: &[Vec<(i128, i128)>], workspace_factor: W) -> Res<S
                         while let Some(next) = bands.get(split)?.next {
                             let (a, b) = (bands.get(split)?, bands.get(next)?);
                             // Interpolation can perturb the height of crossings on the same row.
-                            // Use their exact sweep order to choose the split between them.
+                            // Prefer their exact sweep order. Crossings of the same horizontal
+                            // span can keep the computed height when choosing the split.
                             let before = if a.position.crossing_row.is_some()
                                 && a.position.crossing_row == b.position.crossing_row
                             {
@@ -1216,6 +1222,8 @@ fn scan_in(wind: bool, figs: &[Vec<(i128, i128)>], workspace_factor: W) -> Res<S
                                 // still differ when evaluated on the right spans.
                                 match (a.position.right_intersection_y, b.position.right_intersection_y) {
                                     (Some(y), Some(z)) if a.v.1 == b.v.1 && y != z => y > z,
+                                    _ if a.v.1 > b.v.1 && a.position.horizontal_span.is_some()
+                                        && a.position.horizontal_span == b.position.horizontal_span => true,
                                     _ => a.position.event < b.position.event,
                                 }
                             } else {
