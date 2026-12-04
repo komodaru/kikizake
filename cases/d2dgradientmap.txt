@@ -15193,6 +15193,49 @@ d2aa aliased
 d2grad 11.625 0 32 3 lin 22 mirror 524288.3125 1 524290.84375 1 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245
 d2read
 end
+case linear-rectangle-vertical-band-boundary
+d2target 3 56
+d2aa aliased
+d2grad 0 13 3 19 lin 22 clamp 1 18.3074951171875 1 17.1824951171875 4 0 255 0 0 255 .5 255 0 0 255 .5 0 255 0 255 1 0 255 0 255
+d2read
+end
+case linear-rectangle-vertical-clip-wrap-aliased
+d2target 6 29
+d2aa aliased
+d2clip 0 21.5625 6 29 aliased
+d2grad 0 0 6 29 lin 22 wrap 2 21.279190063476562 2 29.716690063476562 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245
+d2unclip
+d2read
+end
+case linear-rectangle-vertical-path-mirror-per
+d2target 3 45
+d2aa per
+d2path 0 alt m 0 39.5625 3 39.5625 3 45 0 45 z
+d2gradg 0 lin 22 mirror 2 42.97161865234375 2 40.03411865234375 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245
+d2read
+end
+case linear-rectangle-vertical-layer-clamp-per
+d2target 3 28
+d2aa per
+d2layer 0 16 3 28 1
+d2grad 0 0 3 28 lin 22 clamp 2 25.6663818359375 2 24.0413818359375 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245
+d2poplayer
+d2read
+end
+case linear-rectangle-vertical-quarter-turn-wrap
+d2target 64 21
+d2aa aliased
+d2xform 0 1 -1 0 64 0
+d2grad 17 0 21 64 lin 22 wrap 22.009201049804688 2 13.571701049804688 2 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245
+d2read
+end
+case linear-rectangle-vertical-reflected-mirror
+d2target 32 20
+d2aa aliased
+d2xform 1 0 0 -1 0 20
+d2grad 0 0 32 6.6875 lin 22 mirror 2 2.68817138671875 2 5.62567138671875 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245
+d2read
+end
 case linear-brush-identity-rectangle-aliased-clamp-full
 d2target 8 7
 d2aa aliased
