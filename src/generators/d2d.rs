@@ -9483,6 +9483,7 @@ end");
     opacity_mask_fractional_filter_cases(&mut s);
     opacity_mask_world_scale_cases(&mut s);
     opacity_mask_affine_dyadic_cases(&mut s);
+    opacity_mask_affine_phase_cases(&mut s);
     s
 }
 
@@ -13194,6 +13195,30 @@ d2clear 22 111 73 126
 d2bmp 0 {bitmap}
 d2xform {matrix}
 d2opacitymask 0 {content} 147 59 206 197 {rect}
+d2read
+end");
+    }
+}
+
+fn opacity_mask_affine_phase_cases(s: &mut String) {
+    for (name, side, dpi, clear, bitmap, matrix, brush_rect) in [
+        ("opacity-mask-affine-phase-bgra-rotation", 8, "96 96", "22 111 73 126", "2 2 00000022000000b300000077000000ec", ".75 .5 -.5 .75 3 .5", "graphics 147 59 206 197 0.000244140625 0.000244140625 4.000244140625 4.000244140625 null"),
+        ("opacity-mask-affine-phase-a8-padded-reflection", 8, "96 96", "22 111 73 126", "7 2 a8 10223446586a7cf4e2d0beac9a88", ".625 .375 .375 -.625 .25 4", "natural 147 59 206 197 0.001708984375 0.001708984375 14.001708984375 4.001708984375 null"),
+        ("opacity-mask-affine-phase-bgra-cropped-dpi", 8, "48 192", "22 111 73 126", "3 2 dpi 192 48 0000004f00000050000000b30000008100000025000000fc", "1.5 .25 -.5 .375 5 .25", "gdi 147 59 206 197 0.000244140625 0.000244140625 6.000244140625 4.000244140625 -.5 -.125 1.5 inf"),
+        ("opacity-mask-affine-phase-a8-dyadic-rotated-npot", 8, "96 96", "22 111 73 126", "3 3 a8 10223446586ac8f4e2", ".5 .5 -.5 .5 3 .25", "natural 147 59 206 197 0.000244140625 0.000244140625 6.000244140625 6.000244140625 null"),
+        ("opacity-mask-affine-phase-bgra-mixed-affine", 10, "48 192", "0 235 138 65", "1 2 dpi 96 384 00000050000000ea", "-0.25 -0.09375 -3 0.75 14.125 3.5", "natural 165 29 71 223 -13.2451171875 -1.45245361328125 50.7548828125 0.54754638671875 0 0 1 0.5"),
+        ("opacity-mask-affine-phase-a8-near-parallel", 10, "48 192", "30 251 133 132", "7 5 a8 dpi 48 48 8f40e06e58012ed597b4e75e091038f4b34c155bfca09a98e006e7ad8a80cca0fe0e9f", "-0.25 -0.15625 -3 0.125 14.75 3.65625", "natural 106 10 52 71 -0.498046875 1.750244140625 3.626953125 13.250244140625 5.875 1.75 10 7.5"),
+        ("opacity-mask-affine-phase-a8-cancelled-origins", 10, "96 96", "191 81 231 68", "1 2 a8 dpi 48 48 acf5", "0.1875 0.0625 0.125 -0.375 -28.5625 -66.40625", "graphics 77 255 132 144 281.521484375 -147.8720703125 313.521484375 -139.8720703125 0.25 1.25 1.25 3.25"),
+        ("opacity-mask-filtered-affine-boundary-control", 10, "48 192", "114 204 201 83", "1 4 dpi 48 48 0000003f0000005c0000004100000044", "0.375 0.03125 0.25 -0.1875 2.5 3.5", "natural 3 157 207 82 -13.5 -0.25 18.5 31.75 0 0 2 8"),
+    ] {
+        writeln!(s, "case {name}
+d2target {side} {side}
+d2aa aliased
+d2dpi {dpi}
+d2clear {clear}
+d2bmp 0 {bitmap}
+d2xform {matrix}
+d2opacitymask 0 {brush_rect}
 d2read
 end");
     }
