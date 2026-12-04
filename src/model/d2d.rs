@@ -1542,10 +1542,20 @@ pub struct Target {
     pub bitmaps: [Option<Bitmap>; 4],
 }
 
-/// a premultiplied B8G8R8A8 bitmap
+/// D2D1_ALPHA_MODE
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum BitmapAlpha {
+    Unknown = 0,
+    Premultiplied = 1,
+    Straight = 2,
+    Ignore = 3,
+}
+
+/// A B8G8R8A8 or A8 bitmap. Pixel copies use the stored bytes.
 #[derive(Clone, PartialEq, Debug)]
 pub struct Bitmap {
     alpha_only: bool,
+    alpha: BitmapAlpha,
     pub w: usize,
     pub h: usize,
     dpi: (f32, f32),
@@ -2251,6 +2261,9 @@ impl Paint<'_> {
 }
 
 fn opacity_mask_sample(bmp: &Bitmap, inverse: M, normalized: bool, x: usize, y: usize) -> f32 {
+    if bmp.alpha == BitmapAlpha::Ignore {
+        return 1.0;
+    }
     let (u, v) = if normalized {
         let (u, v) = apply(&inverse, x as f32 + 0.5, y as f32 + 0.5);
         ((f64::from(u) * bmp.w as f64 - 0.5) as f32, (f64::from(v) * bmp.h as f64 - 0.5) as f32)
@@ -2321,7 +2334,13 @@ fn texel_at(bmp: &Bitmap, place: Place, ext: (Extend, Extend), interp: Interp, o
                 })
             }
         };
-        let texel = |i: i64, j: i64| bmp.px[ext.1.index(j, bmp.h) * bmp.w + ext.0.index(i, bmp.w)];
+        let texel = |i: i64, j: i64| {
+            let mut pixel = bmp.px[ext.1.index(j, bmp.h) * bmp.w + ext.0.index(i, bmp.w)];
+            if bmp.alpha == BitmapAlpha::Ignore {
+                pixel[3] = 255;
+            }
+            pixel
+        };
         // Mixed-axis draws scale the normalized sample before conversion to bytes.
         let weighed_opacity = order == Lerp::Weighed && opacity < 1.0;
         let apply_opacity = |sample| rounded_byte((sample * opacity) * 255.0);
@@ -4089,6 +4108,18 @@ impl D2d {
                 let (w, h) = (n(op, 2)?, n(op, 3)?);
                 let alpha_only = t.get(4).is_some_and(|format| format == "a8");
                 let mut data = 4 + usize::from(alpha_only);
+                let alpha = if t.get(data).is_some_and(|word| word == "alpha") {
+                    data += 2;
+                    match t.get(data - 1).map(String::as_str) {
+                        Some("premul") => BitmapAlpha::Premultiplied,
+                        Some("straight") => BitmapAlpha::Straight,
+                        Some("ignore") => BitmapAlpha::Ignore,
+                        Some("unknown") => BitmapAlpha::Unknown,
+                        _ => return Err(Fail::Bad),
+                    }
+                } else {
+                    BitmapAlpha::Premultiplied
+                };
                 let dpi = if t.get(data).is_some_and(|word| word == "dpi") {
                     let dpi = (f(op, data + 1)?, f(op, data + 2)?);
                     data += 3;
@@ -4115,12 +4146,23 @@ impl D2d {
                     out.push(format!("bmp {E_INVALIDARG:08x}"));
                     return Ok(());
                 }
+                let supported_alpha = match alpha {
+                    BitmapAlpha::Premultiplied => true,
+                    BitmapAlpha::Straight => alpha_only,
+                    BitmapAlpha::Ignore => !alpha_only,
+                    BitmapAlpha::Unknown => false,
+                };
+                if !supported_alpha {
+                    tg.bitmaps[i as usize] = None;
+                    out.push(format!("bmp {WINCODEC_ERR_UNSUPPORTEDPIXELFORMAT:08x}"));
+                    return Ok(());
+                }
                 let px = if alpha_only {
                     bytes.into_iter().map(|alpha| [0, 0, 0, alpha]).collect()
                 } else {
                     bytes.chunks_exact(4).map(|c| [c[0], c[1], c[2], c[3]]).collect()
                 };
-                tg.bitmaps[i as usize] = Some(Bitmap { alpha_only, w: w as usize, h: h as usize, dpi, px });
+                tg.bitmaps[i as usize] = Some(Bitmap { alpha_only, alpha, w: w as usize, h: h as usize, dpi, px });
                 out.push("bmp 00000000".into());
                 return Ok(());
             }
@@ -4141,8 +4183,8 @@ impl D2d {
                 let [width, height] = bmp.dip_size();
                 let (x, y) = bmp.dpi;
                 let format = if bmp.alpha_only { 65 } else { 87 };
-                out.push(format!("bmpinfo size {} {} px {} {} dpi {} {} fmt {format} 1",
-                    hex(width), hex(height), bmp.w, bmp.h, hex(x), hex(y)));
+                out.push(format!("bmpinfo size {} {} px {} {} dpi {} {} fmt {format} {}",
+                    hex(width), hex(height), bmp.w, bmp.h, hex(x), hex(y), bmp.alpha as u32));
                 return Ok(());
             }
             "d2bmpcopy" | "d2bmprt" => {
@@ -4184,13 +4226,16 @@ impl D2d {
                         out.push("nobmp".into());
                         return Ok(());
                     };
-                    (src == dst || source.alpha_only != destination.alpha_only).then_some(E_INVALIDARG)
+                    let same_format = source.alpha_only == destination.alpha_only
+                        && (source.alpha_only || source.alpha == destination.alpha);
+                    (src == dst || !same_format).then_some(E_INVALIDARG)
                 } else {
                     match tg.fault {
                         Some(fault) if fault.hr != D2DERR_LAYER_ALREADY_IN_USE => Some(fault.hr),
                         _ if tg.depth != 0 => Some(D2DERR_RENDER_TARGET_HAS_LAYER_OR_CLIPRECT),
                         Some(fault) => Some(fault.hr),
-                        None => destination.alpha_only.then_some(E_INVALIDARG),
+                        None => (destination.alpha_only || destination.alpha != BitmapAlpha::Premultiplied)
+                            .then_some(E_INVALIDARG),
                     }
                 };
                 hit(clause::D2D_BITMAP);
@@ -4335,7 +4380,8 @@ impl D2d {
                 let axis_aligned = (b == 0.0 && c == 0.0 && a.abs() == 1.0 && d.abs() == 1.0)
                     || (a == 0.0 && d == 0.0 && b.abs() == 1.0 && c.abs() == 1.0);
                 let texel_centers = axis_aligned && (x - 0.5).fract() == 0.0 && (y - 0.5).fract() == 0.0;
-                let constant_alpha = bmp.px.iter().all(|pixel| pixel[3] == bmp.px[0][3]);
+                let constant_alpha = bmp.alpha == BitmapAlpha::Ignore
+                    || bmp.px.iter().all(|pixel| pixel[3] == bmp.px[0][3]);
                 if !texel_centers && !constant_alpha {
                     super::approx(open::D2D_RT)?;
                 }

@@ -8583,6 +8583,7 @@ end");
     bitmap_memory_cases(&mut s);
     bitmap_render_target_cases(&mut s);
     bitmap_dpi_cases(&mut s);
+    bitmap_alpha_mode_cases(&mut s);
     aligned_opacity_mask_cases(&mut s);
     opacity_mask_fraction_cases(&mut s);
     opacity_mask_dpi_crop_cases(&mut s);
@@ -9027,6 +9028,171 @@ d2bmpinfo 0
 d2dpi 96 96
 d2clear 0 0 0 0
 d2drawbmp 0 0 0 3 2 1 nearest
+d2read
+end");
+}
+
+fn bitmap_alpha_mode_cases(s: &mut String) {
+    let color = "0320470024517040";
+    writeln!(s, "case bitmap-alpha-props-bgra-ignore
+d2target 5 3
+d2aa aliased
+d2bmp 0 2 1 alpha ignore dpi 192 72 {color}
+d2bmpinfo 0
+end
+case bitmap-alpha-props-a8-straight
+d2target 5 3
+d2aa aliased
+d2bmp 0 2 1 a8 alpha straight dpi 192 72 0040
+d2bmpinfo 0
+end
+case bitmap-alpha-props-bgra-unknown
+d2target 5 3
+d2aa aliased
+d2bmp 0 2 1 alpha unknown dpi 192 72 {color}
+d2bmpinfo 0
+end
+case bitmap-alpha-props-a8-unknown
+d2target 5 3
+d2aa aliased
+d2bmp 0 2 1 a8 alpha unknown dpi 192 72 0040
+d2bmpinfo 0
+end
+case bitmap-alpha-props-a8-ignore
+d2target 5 3
+d2aa aliased
+d2bmp 0 2 1 a8 alpha ignore dpi 192 72 0040
+d2bmpinfo 0
+end
+case bitmap-alpha-precedence-bgra-straight
+d2target 5 3
+d2aa aliased
+d2bmp 0 1 1 00000000
+d2bmp 0 2 1 alpha straight dpi 0 96 {color}
+d2bmpinfo 0
+d2read
+end
+case bitmap-alpha-ignore-replacement
+d2target 5 3
+d2aa aliased
+d2bmp 0 2 1 alpha ignore {color}
+d2bmp 0 2 1 alpha straight {color}
+d2bmpinfo 0
+d2drawbmp 0 0 0 2 1 1 nearest
+d2read
+end
+case bitmap-alpha-draw-bgra-ignore
+d2target 5 3
+d2aa aliased
+d2bmp 0 2 1 alpha ignore {color}
+d2drawbmp 0 0 0 2 1 1 nearest
+d2read
+end
+case bitmap-alpha-draw-linear-bgra-ignore
+d2target 5 3
+d2aa aliased
+d2bmp 0 2 1 alpha ignore {color}
+d2drawbmp 0 0 0 4 2 0.5 linear
+d2read
+end
+case bitmap-alpha-brush-bgra-ignore
+d2target 5 3
+d2aa aliased
+d2bmp 0 2 1 alpha ignore {color}
+d2bbrush 0 0 0 5 2 wrap mirror nearest
+d2read
+end
+case bitmap-alpha-mask-filtered-bgra-ignore
+d2target 5 3
+d2aa aliased
+d2bmp 0 2 1 alpha ignore {color}
+d2opacitymask 0 graphics 255 255 255 255 0 0 4 2 null
+d2read
+end
+case bitmap-alpha-draw-a8-straight
+d2target 5 3
+d2aa aliased
+d2bmp 0 2 1 a8 alpha straight 0040
+d2drawbmp 0 0 0 2 1 1 nearest
+d2read
+end
+case bitmap-alpha-brush-a8-straight
+d2target 5 3
+d2aa aliased
+d2bmp 0 2 1 a8 alpha straight 0040
+d2bbrush 0 0 0 5 2 wrap mirror nearest
+d2read
+end
+case bitmap-alpha-mask-a8-straight
+d2target 5 3
+d2aa aliased
+d2bmp 0 2 1 a8 alpha straight 0040
+d2opacitymask 0 graphics 255 255 255 255 null null
+d2read
+end
+case bitmap-alpha-copy-bgra-premul-ignore
+d2target 5 3
+d2aa aliased
+d2bmp 0 2 1 alpha premul 0000000000000000
+d2bmp 1 2 1 alpha ignore {color}
+d2bmpcopy 0 1 null null
+d2drawbmp 0 0 0 2 1 1 nearest
+d2read
+end
+case bitmap-alpha-copy-bgra-ignore-premul
+d2target 5 3
+d2aa aliased
+d2bmp 0 2 1 alpha ignore 0000000000000000
+d2bmp 1 2 1 alpha premul {color}
+d2bmpcopy 0 1 null null
+d2drawbmp 0 0 0 2 1 1 nearest
+d2read
+end
+case bitmap-alpha-copy-bgra-ignore-ignore
+d2target 5 3
+d2aa aliased
+d2bmp 0 2 1 alpha ignore 0000000000000000
+d2bmp 1 2 1 alpha ignore {color}
+d2bmpcopy 0 1 null null
+d2drawbmp 0 0 0 2 1 1 nearest
+d2read
+end
+case bitmap-alpha-copy-a8-premul-straight
+d2target 5 3
+d2aa aliased
+d2bmp 0 2 1 a8 alpha premul 0000
+d2bmp 1 2 1 a8 alpha straight 0040
+d2bmpcopy 0 1 null null
+d2opacitymask 0 graphics 255 255 255 255 null null
+d2read
+end
+case bitmap-alpha-copy-a8-straight-premul
+d2target 5 3
+d2aa aliased
+d2bmp 0 2 1 a8 alpha straight 0000
+d2bmp 1 2 1 a8 alpha premul 0040
+d2bmpcopy 0 1 null null
+d2opacitymask 0 graphics 255 255 255 255 null null
+d2read
+end
+case bitmap-alpha-rt-ignore
+d2target 5 3
+d2aa aliased
+d2fill 0 0 1 1 80 140 220 128
+d2bmp 0 2 1 alpha ignore {color}
+d2bmprt 0 null 0 0 2 1
+d2drawbmp 0 0 1 2 2 1 nearest
+d2read
+end
+case bitmap-alpha-memory-bgra
+d2target 5 3
+d2aa aliased
+d2bmp 0 2 1 alpha ignore 0000000000000000
+d2bmpmem 0 null 8 {color}
+d2bmp 1 2 1 alpha premul 0000000000000000
+d2bmpcopy 1 0 null null
+d2drawbmp 0 0 0 2 1 1 nearest
+d2drawbmp 1 0 1 2 2 1 nearest
 d2read
 end");
 }

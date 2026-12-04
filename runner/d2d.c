@@ -788,13 +788,22 @@ static int bitmap_bytes(unsigned char *px, const char *hex, size_t len) {
     }
     return 1;
 }
-/* d2bmp <slot> <w> <h> [a8] [dpi x y] <hex>: CreateBitmap with premultiplied alpha.
- * The input is BGRA unless a8 is specified. The default DPI is 96 on each axis.
+/* d2bmp <slot> <w> <h> [a8] [alpha mode] [dpi x y] <hex>: CreateBitmap.
+ * BGRA, premultiplied alpha and 96 DPI are the defaults.
  * A pair of zero DPI values passes the render target's current DPI through CreateBitmap. */
 static void op_bmp(void) {
     long i = num(1), w = num(2), h = num(3);
     int alpha_only = is(4, "a8");
     int data = 4 + alpha_only;
+    D2D1_ALPHA_MODE alpha = D2D1_ALPHA_MODE_PREMULTIPLIED;
+    if (is(data, "alpha")) {
+        if (is(data + 1, "premul")) alpha = D2D1_ALPHA_MODE_PREMULTIPLIED;
+        else if (is(data + 1, "straight")) alpha = D2D1_ALPHA_MODE_STRAIGHT;
+        else if (is(data + 1, "ignore")) alpha = D2D1_ALPHA_MODE_IGNORE;
+        else if (is(data + 1, "unknown")) alpha = D2D1_ALPHA_MODE_UNKNOWN;
+        else { bad = 1; return; }
+        data += 2;
+    }
     FLOAT dpi_x = 96, dpi_y = 96;
     if (is(data, "dpi")) {
         dpi_x = fl(data + 1);
@@ -810,7 +819,7 @@ static void op_bmp(void) {
     if (bm[i]) { ID2D1Bitmap_Release(bm[i]); bm[i] = NULL; }
     D2D1_SIZE_U sz = { (UINT32)w, (UINT32)h };
     DXGI_FORMAT format = alpha_only ? DXGI_FORMAT_A8_UNORM : DXGI_FORMAT_B8G8R8A8_UNORM;
-    D2D1_BITMAP_PROPERTIES bp = { { format, D2D1_ALPHA_MODE_PREMULTIPLIED }, dpi_x, dpi_y };
+    D2D1_BITMAP_PROPERTIES bp = { { format, alpha }, dpi_x, dpi_y };
     HRESULT hr = ID2D1RenderTarget_CreateBitmap(rt, sz, px, w * bytes_per_pixel, &bp, &bm[i]);
     if (FAILED(hr)) bm[i] = NULL;
     out("bmp %08lx\n", hr);
