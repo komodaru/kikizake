@@ -1164,13 +1164,14 @@ static void op_bbrush(void) {
 static void op_draw(void) {
     int styled = is(0, "d2drawgstyle");
     int line = is(0, "d2line"), g = styled || is(0, "d2drawg");
+    int ellipse = is(0, "d2drawell"), rounded = is(0, "d2drawrrect");
     int dash_at = 14;
     ID2D1StrokeStyle *style = NULL;
     ID2D1Geometry *ge = NULL;
     D2D1_COLOR_F c;
-    float v[5];
+    float v[6], width;
     if (g) {
-        ge = get(1); v[4] = fl(2); c = color4(3);
+        ge = get(1); width = fl(2); c = color4(3);
         if (styled) {
             if (ntok < dash_at) bad = 1;
             if (ntok > dash_at) {
@@ -1179,7 +1180,13 @@ static void op_draw(void) {
             }
         } else if (ntok != 7) bad = 1;
     }
-    else { for (int k = 0; k < 5; k++) v[k] = fl(1 + k); c = color4(6); if (ntok != 10) bad = 1; }
+    else {
+        int count = rounded ? 6 : 4;
+        for (int k = 0; k < count; k++) v[k] = fl(1 + k);
+        width = fl(1 + count);
+        c = color4(2 + count);
+        if (ntok != 6 + count) bad = 1;
+    }
     if (bad || !have_rt() || (g && !ge)) return;
     if (styled) {
         HRESULT hr = create_stroke_style(7, dash_at, &style);
@@ -1191,9 +1198,16 @@ static void op_draw(void) {
         if (style) ID2D1StrokeStyle_Release(style);
         return;
     }
-    if (line) { D2D1_POINT_2F p0 = { v[0], v[1] }, p1 = { v[2], v[3] }; ID2D1RenderTarget_DrawLine(rt, p0, p1, (ID2D1Brush *)b, v[4], NULL); }
-    else if (g) ID2D1RenderTarget_DrawGeometry(rt, ge, (ID2D1Brush *)b, v[4], style);
-    else { D2D1_RECT_F r = { v[0], v[1], v[2], v[3] }; ID2D1RenderTarget_DrawRectangle(rt, &r, (ID2D1Brush *)b, v[4], NULL); }
+    if (line) { D2D1_POINT_2F p0 = { v[0], v[1] }, p1 = { v[2], v[3] }; ID2D1RenderTarget_DrawLine(rt, p0, p1, (ID2D1Brush *)b, width, NULL); }
+    else if (g) ID2D1RenderTarget_DrawGeometry(rt, ge, (ID2D1Brush *)b, width, style);
+    else if (ellipse) {
+        D2D1_ELLIPSE e = { { v[0], v[1] }, v[2], v[3] };
+        ID2D1RenderTarget_DrawEllipse(rt, &e, (ID2D1Brush *)b, width, NULL);
+    } else if (rounded) {
+        D2D1_ROUNDED_RECT r = { { v[0], v[1], v[2], v[3] }, v[4], v[5] };
+        ID2D1RenderTarget_DrawRoundedRectangle(rt, &r, (ID2D1Brush *)b, width, NULL);
+    }
+    else { D2D1_RECT_F r = { v[0], v[1], v[2], v[3] }; ID2D1RenderTarget_DrawRectangle(rt, &r, (ID2D1Brush *)b, width, NULL); }
     ID2D1SolidColorBrush_Release(b);
     if (style) ID2D1StrokeStyle_Release(style);
 }
@@ -1215,6 +1229,7 @@ static const struct kz_op d2d_ops[] = {
     { "d2opacitymask", op_opacitymask }, { "d2bmpcopy", op_bmpcopy }, { "d2bmprt", op_bmpcopy }, { "d2bmpmem", op_bmpmem },
     { "d2drawbmp", op_drawbmp }, { "d2bbrush", op_bbrush }, { "d2line", op_draw }, { "d2drawrect", op_draw },
     { "d2drawg", op_draw }, { "d2drawgstyle", op_draw },
+    { "d2drawell", op_draw }, { "d2drawrrect", op_draw },
     { 0 },
 };
 const struct kz_api d2d_api = { "d2d", d2d_ops, d2d_reset };
