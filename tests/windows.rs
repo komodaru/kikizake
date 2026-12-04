@@ -679,11 +679,17 @@ fn models_match_windows() {
                 let opacity_masks = expected.cases.iter().filter(|(name, _)| {
                     (name.starts_with("opacity-mask-") && !name.starts_with("opacity-mask-filtered-")) || name.starts_with("a8-mask-")
                 });
-                assert_eq!(opacity_masks.clone().count(), 99, "d2dlimits-{arch}: opacity mask recordings");
+                assert_eq!(opacity_masks.clone().count(), 106, "d2dlimits-{arch}: opacity mask recordings");
                 for reference in opacity_masks {
                     let name = &reference.0;
                     assert_eq!(actual.cases.iter().find(|(n, _)| n == name), Some(reference), "{s}-{arch} {name}");
                 }
+                let boundary = "opacity-mask-filtered-affine-boundary-control";
+                let reference = expected.cases.iter().find(|(name, _)| name == boundary)
+                    .expect("missing Windows recording at the opacity-mask weight boundary");
+                let model = actual.cases.iter().find(|(name, _)| name == boundary)
+                    .expect("missing model output at the opacity-mask weight boundary");
+                assert!(model == reference || model.1 == ["unmodeled D2D.RT"], "{s}-{arch} {boundary}");
                 check_target_dpi_drawing(arch, &expected, &actual);
                 check_draw_line_boundaries(arch, &expected, &actual);
                 check_target_rectangle_boundaries(arch, &expected, &actual);

@@ -2318,6 +2318,60 @@ fn device_pixel_center(x: usize, y: usize) -> P {
     (x as f32 + 0.5, y as f32 + 0.5)
 }
 
+/// Distance of the affine pixel-center samples from the interpolation weight boundaries.
+fn opacity_mask_phase_clear(
+    matrix: M, origin_bound: [f64; 2], target: [usize; 2], power_of_two_extents: bool,
+) -> bool {
+    let fixed = |v: f32, scale: f32, bound: f32| {
+        let scaled = v * scale;
+        (v.abs() <= bound && scaled.fract() == 0.0).then_some(scaled as i32)
+    };
+    let [a, b, c, d, tx, ty] = matrix;
+    let [Some(a), Some(b), Some(c), Some(d), Some(tx), Some(ty)] = [
+        fixed(a, 128.0, 32.0), fixed(b, 128.0, 32.0),
+        fixed(c, 128.0, 32.0), fixed(d, 128.0, 32.0),
+        fixed(tx, 32768.0, 512.0), fixed(ty, 32768.0, 512.0),
+    ] else { return false };
+    // The bounded coefficients fit in 13 signed bits plus the positive endpoint.
+    // Their pairwise products and the determinant all fit in i32.
+    let ad = a.wrapping_mul(d);
+    let bc = b.wrapping_mul(c);
+    let determinant = ad.wrapping_sub(bc).abs();
+    let [Ok(w), Ok(h)] = target.map(u16::try_from) else { return false };
+    if determinant == 0 {
+        return false;
+    }
+    let gcd = |mut a: i32, mut b: i32| {
+        while b != 0 {
+            (a, b) = (b, a.rem_euclid(b));
+        }
+        a
+    };
+    let (weight_steps, lattice_multiplier) = if power_of_two_extents { (256, 1) } else { (512, 2) };
+    let step = 128_i32.wrapping_mul(weight_steps);
+    let [x, y] = origin_bound;
+    let denominator = f64::from(determinant);
+    let condition = (f64::from(ad.abs()) + f64::from(bc.abs())) / denominator;
+    let between = |dx: i32, dy: i32| {
+        // Evaluate the inverse at (1/2, 1/2), using the translation's fixed-point units.
+        // The half-texel shift is a whole number of weight steps and leaves the residue unchanged.
+        let origin_term = |s: i32, t: i32| i64::from(s).wrapping_mul(i64::from(16384_i32.wrapping_sub(t)));
+        let numerator = origin_term(dx, tx).wrapping_add(origin_term(dy, ty)).wrapping_mul(lattice_multiplier);
+        // Moving one pixel adds step*dx or step*dy to the numerator. All pixel
+        // centers therefore share this residue up to a multiple of the lattice spacing.
+        let spacing = gcd(gcd(determinant, step.wrapping_mul(dx).abs()), step.wrapping_mul(dy).abs());
+        let residue = i32::try_from(numerator.rem_euclid(i64::from(spacing)));
+        let Ok(residue) = residue else { return false };
+        let margin = f64::from(residue.min(spacing.wrapping_sub(residue))) / (denominator * f64::from(weight_steps));
+        // Allow for binary32 inversion, translation composition and shader evaluation.
+        // Use magnitudes before cancellation, including the terms in the determinant.
+        let extent = 128.0 * (f64::from(dx.abs()) * (f64::from(w) + x) + f64::from(dy.abs()) * (f64::from(h) + y))
+            / denominator;
+        margin > 32.0 * f64::from(f32::EPSILON) * (1.0 + extent * condition)
+    };
+    between(d, c.wrapping_neg()) && between(b.wrapping_neg(), a)
+}
+
 fn opacity_mask_sample(bmp: &Bitmap, map: MaskMap, x: usize, y: usize) -> f32 {
     if bmp.alpha == BitmapAlpha::Ignore {
         return 1.0;
@@ -4835,8 +4889,29 @@ impl D2d {
                         // Retain the established bound on the local origin for unit transforms.
                         && ((unit_axis_transform(&world) && exact_phase(sx, sy, map[4], map[5]))
                             || (scaled_axes && exact_phase(device_sx, device_sy, tx, ty)));
+                    let separated_phase = || {
+                        let [wx, wy, vx, vy, ox, oy] = world.map(f64::from);
+                        let origin_x = f64::from(dst[0].abs()) + f64::from(src[0] * sx);
+                        let origin_y = f64::from(dst[1].abs()) + f64::from(src[1] * sy);
+                        let origin_bound = [
+                            wx.abs() * origin_x + vx.abs() * origin_y + ox.abs(),
+                            wy.abs() * origin_x + vy.abs() * origin_y + oy.abs(),
+                        ];
+                        let scale = |value, start, end, first, last| {
+                            matches!(value, 0.125 | 0.25 | 0.5 | 1.0 | 2.0 | 4.0 | 8.0 | 16.0 | 32.0 | 64.0)
+                                && (f64::from(end) - f64::from(start)).to_bits()
+                                    == (f64::from(value) * (f64::from(last) - f64::from(first))).to_bits()
+                        };
+                        !axis_preserving(&world) && tg.w <= 64 && tg.h <= 64
+                            && dyadic_dpi(tg.dpi.0) && dyadic_dpi(tg.dpi.1)
+                            && src.into_iter().all(within_grid)
+                            && scale(sx, dst[0], dst[2], src[0], src[2])
+                            && scale(sy, dst[1], dst[3], src[1], src[3])
+                            && world[..4].iter().all(|v| v.abs() <= 8.0 && (v * 32.0).fract() == 0.0)
+                            && opacity_mask_phase_clear(source_to_device, origin_bound, [tg.w, tg.h], power_of_two_extents)
+                    };
                     let exact_filter = dyadic_dpi(bmp.dpi.0) && dyadic_dpi(bmp.dpi.1)
-                        && (axis_phase || affine_phase);
+                        && (axis_phase || affine_phase || separated_phase());
                     if !exact_filter {
                         super::approx(open::D2D_RT)?;
                     }
