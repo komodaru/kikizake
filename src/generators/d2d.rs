@@ -8682,7 +8682,7 @@ end");
         ("rounded-infinite-radius", "d2drawrrect .75 1.25 10.25 8.75 0x7f800000 2.5 1.25 77 157 223 192", "per", "96 96", "1 0 0 1 0 0"),
         ("rounded-negative-width", "d2drawrrect .75 1.25 10.25 8.75 3.25 2.5 -1 77 157 223 192", "aliased", "96 96", "1 0 0 1 0 0"),
     ] {
-        writeln!(s, "case draw-target-primitive-{name}
+        writeln!(s, "case draw-primitive-{name}
 d2target 12 11
 d2clear 31 73 111 209
 d2aa {aa}
