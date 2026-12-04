@@ -9499,6 +9499,7 @@ end");
     opacity_mask_world_scale_cases(&mut s);
     opacity_mask_affine_dyadic_cases(&mut s);
     opacity_mask_affine_phase_cases(&mut s);
+    opacity_mask_axis_weight_phase_cases(&mut s);
     s
 }
 
@@ -13228,6 +13229,30 @@ fn opacity_mask_affine_phase_cases(s: &mut String) {
     ] {
         writeln!(s, "case {name}
 d2target {side} {side}
+d2aa aliased
+d2dpi {dpi}
+d2clear {clear}
+d2bmp 0 {bitmap}
+d2xform {matrix}
+d2opacitymask 0 {brush_rect}
+d2read
+end");
+    }
+}
+
+fn opacity_mask_axis_weight_phase_cases(s: &mut String) {
+    for (name, size, dpi, clear, bitmap, matrix, brush_rect) in [
+        ("opacity-mask-axis-weight-phase-bgra-nearest-width", "8 8", "96 96", "22 111 73 126", "3 2 0000004f00000050000000b30000008100000025000000fc", "1 0 0 1 0 0", "graphics 147 59 206 197 0.0 0.0 6.0 2.5 null"),
+        ("opacity-mask-axis-weight-phase-bgra-nearest-height", "8 8", "96 96", "22 111 73 126", "2 3 0000004f00000050000000b30000008100000025000000fc", "-1 0 0 1 7 .125", "gdi 147 59 206 197 0.000244140625 0.0 3.500244140625 7.5 null"),
+        ("opacity-mask-axis-weight-phase-a8-nearest-from-row-width", "8 8", "96 96", "22 111 73 126", "12 2 a8 10223446586a7c8e90a2b4c6f4e2d0beac9a88766452402e", "1 0 0 1 0 .125", "natural 147 59 206 197 0.0 0.0 39.0 3.0 null"),
+        ("opacity-mask-axis-weight-phase-a8-quarter-turn-padded-width", "8 8", "96 96", "22 111 73 126", "7 2 a8 10223446586a7cf4e2d0beac9a88", "0 1 -1 0 7.125 .25", "graphics 147 59 206 197 0.0 0.000244140625 10.5 6.500244140625 null"),
+        ("opacity-mask-axis-weight-phase-a8-target-and-bitmap-dpi", "8 8", "48 192", "22 111 73 126", "3 2 a8 dpi 192 48 8c61f73ad201", "0 -.25 4 0 1 3.5625", "gdi 147 59 206 197 0.0 0.000244140625 12.0 2.500244140625 -.25 -.125 1.5 inf"),
+        ("opacity-mask-axis-weight-phase-bgra-floor-numerator-lattice", "8 8", "96 96", "22 111 73 126", "2 2 00000022000000b300000077000000ec", "1 0 0 1 .25 .125", "graphics 147 59 206 197 0.00390625 0.00048828125 12.00390625 6.50048828125 null"),
+        ("opacity-mask-axis-weight-phase-a8-cancelled-origins", "8 8", "96 96", "22 111 73 126", "13 2 a8 10223446586a7c8e90a2b4c6d8f4e2d0beac9a88766452402e1c", "2 0 0 .5 -444 413", "natural 147 59 206 197 222.0 -825.99951171875 231.75 -820.99951171875 null"),
+        ("opacity-mask-filtered-axis-nearest-boundary-control", "10 10", "192 96", "207 159 237 46", "3 4 a8 dpi 48 48 3a5d6951ad875f31583a1f51", "-1 0 0 0.25 3.71875 1.3125", "natural 70 126 40 181 -2.656005859375 10.0009765625 0.609619140625 42.3759765625 0.5 1.25 5.25 5.875"),
+    ] {
+        writeln!(s, "case {name}
+d2target {size}
 d2aa aliased
 d2dpi {dpi}
 d2clear {clear}
