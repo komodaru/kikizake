@@ -9406,7 +9406,161 @@ end");
     opacity_mask_quarter_stripes(&mut s, 4);
     styled_rectangle_cases(&mut s);
     short_rectangle_dash_cases(&mut s);
+    point_rectangle_dash_cases(&mut s);
     s
+}
+
+fn point_rectangle_dash_cases(s: &mut String) {
+    for (name, commands) in [
+        ("null-active-1", "d2rect 0 5.75 1.375 5.75 1.375
+d2widenstyle 0 1.25 1 0 2 2 2 1.375 5 4 dashes 0 2"),
+        ("null-active-2", "d2rect 0 0.5 5.25 0.5 5.25
+d2widenstyle 0 2 0.25 3 0 2 1 1.375 5 -3.25 dashes 0.03125 .046875"),
+        ("null-gap-1", "d2rect 0 5.875 1.125 5.875 1.125
+d2xf 1 0 1 0 0 1 .375 .625
+d2widenstyle 1 2 0.0625 2 3 0 0 10 5 1 dashes 0 2"),
+        ("null-gap-2", "d2rect 0 -1.0 5.125 -1.0 5.125
+d2widenstyle 0 1.25 0.5 0 0 0 2 1.375 3 4.5"),
+        ("world-miter", "d2rect 0 3.875 5.875 3.875 5.875
+d2widenstyle 0 0.75 0.125 3 3 3 0 10 3 -1024 1 .015625 -.25 .75 .625 1.625"),
+        ("world-bevel", "d2rect 0 1.75 5.375 1.75 5.375
+d2widenstyle 0 -1.625 0.125 2 2 0 1 1 1 0 1 .015625 -.25 .75 .625 1.625"),
+        ("world-round", "d2rect 0 -0.875 4.75 -0.875 4.75
+d2widenstyle 0 0.75 0.5 2 1 0 2 1 1 1 -1 0 0 .75 12 1"),
+        ("world-miter-or-bevel", "d2rect 0 3.125 0.25 3.125 0.25
+d2widenstyle 0 -1.625 0.0625 1 1 2 3 0.75 2 1024 1 .015625 -.25 .75 .625 1.625"),
+        ("world-singular", "d2rect 0 3.25 3.125 3.25 3.125
+d2widenstyle 0 -0.375 0.5 1 3 3 2 1 1 4.5 .5 .5 .5 .5 1 1"),
+        ("direct-per-1", "d2target 16 13
+d2aa per
+d2clear 21 61 93 201
+d2dpi 72 144
+d2xform 1 .375 -.125 .75 2 0
+d2drawrect 2.75 -0.25 2.75 -0.25 3.625 227 31 67 211 style 0 1 3 2 0.75 3 1
+d2flush
+d2read"),
+        ("direct-per-2", "d2target 16 13
+d2aa per
+d2clear 21 61 93 201
+d2dpi 72 144
+d2xform 1 .125 -.125 1 0 0
+d2drawrect 4.5 1.75 4.5 1.75 2 227 31 67 211 style 0 2 2 0 1.375 4 1024
+d2flush
+d2read"),
+        ("geometry-per-1", "d2target 16 13
+d2aa per
+d2clear 21 61 93 201
+d2dpi 96 96
+d2xform 1 .015625 -.25 .75 .625 1.625
+d2rect 0 4.75 1.0 4.75 1.0
+d2drawgstyle 0 -0.375 227 31 67 211 3 3 3 3 0.75 5 1024 dashes 1 -1
+d2flush
+d2read"),
+        ("geometry-per-2", "d2target 16 13
+d2aa per
+d2clear 21 61 93 201
+d2dpi 120 144
+d2xform 1 .015625 -.25 .75 .625 1.625
+d2rect 0 5.75 0.625 5.75 0.625
+d2drawgstyle 0 2 227 31 67 211 3 3 1 1 1 2 -1024
+d2flush
+d2read"),
+        ("direct-aliased-1", "d2target 16 13
+d2aa aliased
+d2clear 21 61 93 201
+d2dpi 120 144
+d2xform 1 .125 -.125 1 0 0
+d2drawrect 2.25 5.0 2.25 5.0 3.625 227 31 67 211 style 3 3 3 0 1.375 2 0
+d2flush
+d2read"),
+        ("direct-aliased-2", "d2target 16 13
+d2aa aliased
+d2clear 21 61 93 201
+d2dpi 120 144
+d2xform 1 .015625 -.25 .75 .625 1.625
+d2drawrect 3.875 1.125 3.875 1.125 3.625 227 31 67 211 style 1 2 3 0 10 4 1.5
+d2flush
+d2read"),
+        ("geometry-aliased-1", "d2target 16 13
+d2aa aliased
+d2clear 21 61 93 201
+d2dpi 96 96
+d2xform 1 .375 -.125 .75 2 0
+d2rect 0 3.5 0.875 3.5 0.875
+d2drawgstyle 0 3.625 227 31 67 211 0 3 0 0 1.375 5 4.5 dashes 1 -1
+d2flush
+d2read"),
+        ("geometry-aliased-2", "d2target 16 13
+d2aa aliased
+d2clear 21 61 93 201
+d2dpi 72 144
+d2xform 1 .125 -.125 1 0 0
+d2rect 0 4.0 6.0 4.0 6.0
+d2drawgstyle 0 3.625 227 31 67 211 1 3 0 1 2.5 3 2
+d2flush
+d2read"),
+        ("attached-geometry-1", "d2target 16 13
+d2aa per
+d2clear 21 61 93 201
+d2dpi 120 144
+d2xform 2 0 0 .5 .25 .25
+d2rect 0 5.25 1.125 5.25 1.125
+d2xf 1 0 1 0 0 1 .375 .625
+d2drawgstyle 1 -1.625 227 31 67 211 0 2 0 0 0.75 5 -1024 dashes 0 2
+d2flush
+d2read"),
+        ("attached-geometry-2", "d2target 16 13
+d2aa per
+d2clear 21 61 93 201
+d2dpi 120 144
+d2xform 1 .125 -.125 1 0 0
+d2rect 0 1.0 3.0 1.0 3.0
+d2xf 1 0 .5 0 0 2 .75 .25
+d2drawgstyle 1 0.75 227 31 67 211 3 0 3 0 0.75 2 -1024
+d2flush
+d2read"),
+        ("zero-pattern-widen-null-1", "d2rect 0 5.125 3.75 5.125 3.75
+d2widenstyle 0 1.25 0.5 0 2 1 1 1 5 1.5 dashes 0 0"),
+        ("zero-pattern-widen-null-2", "d2rect 0 5.5 5.625 5.5 5.625
+d2widenstyle 0 0.125 1 2 2 3 3 1.375 5 4.5 dashes 0 0"),
+        ("zero-pattern-widen-world-1", "d2rect 0 5.5 4.625 5.5 4.625
+d2widenstyle 0 -1.625 1 3 1 0 3 1 5 4.5 1 .125 -.125 1 0 0 dashes 0 0"),
+        ("zero-pattern-widen-world-2", "d2rect 0 -1.0 5.75 -1.0 5.75
+d2widenstyle 0 1.25 0.125 1 2 2 0 1 5 4.5 0 1 -1 0 11 0 dashes 0 0"),
+        ("zero-pattern-draw-world-1", "d2target 16 13
+d2aa aliased
+d2clear 21 61 93 201
+d2dpi 96 96
+d2xform 1 .375 -.125 .75 2 0
+d2drawrect -0.625 5.0 -0.625 5.0 2 227 31 67 211 style 0 0 0 3 1 5 1 dashes 0 0
+d2flush
+d2read"),
+        ("zero-pattern-draw-world-2", "d2target 16 13
+d2aa per
+d2clear 21 61 93 201
+d2dpi 96 96
+d2xform 1 .015625 -.25 .75 .625 1.625
+d2rect 0 2.875 -0.125 2.875 -0.125
+d2drawgstyle 0 0.75 227 31 67 211 2 2 2 1 2.5 5 4 dashes 0 0
+d2flush
+d2read"),
+        ("phase-dash-2_0", "d2rect 0 6 6 6 6
+d2widenstyle 0 2 .25 0 0 0 0 10 1 2.0 1 0 0 1 0 0"),
+        ("phase-dash-2_015625", "d2rect 0 6 6 6 6
+d2widenstyle 0 2 .25 0 0 0 0 10 1 2.015625 1 0 0 1 0 0"),
+        ("phase-dot-2_0", "d2rect 0 6 6 6 6
+d2widenstyle 0 2 .25 0 0 0 0 10 2 2.0 1 0 0 1 0 0"),
+        ("phase-dot-2_015625", "d2rect 0 6 6 6 6
+d2widenstyle 0 2 .25 0 0 0 0 10 2 2.015625 1 0 0 1 0 0"),
+        ("phase-custom-odd-3_0", "d2rect 0 6 6 6 6
+d2widenstyle 0 2 .25 0 0 0 0 10 5 3.0 1 0 0 1 0 0 dashes 1 2 0.5"),
+        ("phase-custom-odd-3_015625", "d2rect 0 6 6 6 6
+d2widenstyle 0 2 .25 0 0 0 0 10 5 3.015625 1 0 0 1 0 0 dashes 1 2 0.5"),
+    ] {
+        writeln!(s, "case point-rectangle-dash-{name}
+{commands}
+end");
+    }
 }
 
 fn short_rectangle_dash_cases(s: &mut String) {

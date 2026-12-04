@@ -800,6 +800,8 @@ fn models_match_windows() {
                     29, "{s}-{arch}: styled DrawRectangle recordings");
                 assert_eq!(expected.cases.iter().filter(|(name, _)| name.starts_with("short-rectangle-dash-")).count(),
                     22, "{s}-{arch}: short rectangle dash recordings");
+                assert_eq!(expected.cases.iter().filter(|(name, _)| name.starts_with("point-rectangle-dash-")).count(),
+                    31, "{s}-{arch}: point rectangle dash recordings");
                 assert_eq!(expected.cases.iter().filter(|(name, _)| name.starts_with("fill-wide-triangle-")).count(),
                     18, "{s}-{arch}: wide triangle strip recordings");
                 assert_eq!(expected.cases.iter().filter(|(name, _)| name.starts_with("draw-wide-stroke-guard-")).count(),
@@ -1122,6 +1124,7 @@ fn models_match_windows() {
                         || name.starts_with("draw-primitive-")
                         || name.starts_with("draw-rect-style-")
                         || name.starts_with("short-rectangle-dash-")
+                        || name.starts_with("point-rectangle-dash-")
                         || name.starts_with("shared-vertex-")
                         || name.starts_with("tess-peak-merge-")
                         || name.starts_with("tess-recut-merge-")

@@ -78,6 +78,7 @@ pub(super) enum DashContour {
     Path,
     Round,
     Rectangle,
+    PointRectangle,
 }
 
 impl DashContour {
@@ -86,6 +87,8 @@ impl DashContour {
             return Self::Round;
         }
         match geometry {
+            Geom::Rect([l, t, r, b]) if l.is_finite() && t.is_finite() && l == r && t == b =>
+                Self::PointRectangle,
             Geom::Rect(_) => Self::Rectangle,
             Geom::Xf(source, [a, b, c, d, _, _]) if *a > 0.0 && *d > 0.0 && *b == 0.0 && *c == 0.0 =>
                 Self::for_geometry(source, round),
@@ -811,7 +814,7 @@ fn dash_chords(fig: &Fig, contour: DashContour, m: &M, tol: f64) -> Vec<DashChor
                 // A rectangle contributes its authored, nonzero sides even
                 // when a path line of that length would be dropped.
                 let too_short = match contour {
-                    DashContour::Rectangle => start == finish,
+                    DashContour::Rectangle | DashContour::PointRectangle => start == finish,
                     _ => short_line(start, finish, tol),
                 };
                 if too_short {
@@ -1144,6 +1147,22 @@ fn cap_pair(pen: &Pen, p: V, t: V, [start, finish]: [Cap; 2]) -> Fig {
     Fig { start: sink_point(r), segs: segs.iter().map(DSeg::sink).collect(), closed: false }
 }
 
+fn widen_rectangle_point(pen: &Pen, p: V, join: Join, zero_pattern: bool) -> Res<Fig> {
+    // The four sides have zero length but retain their device-axis directions.
+    let tangents = [(1.0, 0.0), (0.0, 1.0), (-1.0, 0.0), (0.0, -1.0), (1.0, 0.0)];
+    let rad = pen.rad(tangents[0]);
+    let off = pen.off(rad);
+    let (left, right) = (DSeg::L(sub(p, off)), DSeg::L(add(p, off)));
+    let mut rails = Rails { l: vec![left], r: vec![right], rad, at: p };
+    for pair in tangents.windows(2) {
+        if zero_pattern {
+            rails.to(pen, p, rails.rad);
+        }
+        rails.corner(pen, pair[0], pair[1], join)?;
+    }
+    rails.polygon(Some(vec![left]), &[right])
+}
+
 fn dash_join_near(edges: &[DashEdge], at: f64, margin: f64) -> Option<f64> {
     let pos = edges.partition_point(|edge| edge.to <= at - margin);
     let length = edges.last()?.to;
@@ -1246,7 +1265,29 @@ pub(super) fn widen_dashed(figs: &[Fig], contour: DashContour, m: &M, w: f32, to
         lengths.extend_from_within(..);
     }
     let period: f64 = lengths.iter().sum();
-    let phase = dash_phase(period, f64::from(dash.offset) * f64::from(w))?;
+    let zero_pattern = period == 0.0;
+    let phase = if contour == DashContour::PointRectangle && zero_pattern {
+        0.0
+    } else {
+        dash_phase(period, f64::from(dash.offset) * f64::from(w))?
+    };
+    if contour == DashContour::PointRectangle {
+        let mut start = 0.0;
+        let in_dash = phase == 0.0 || lengths.iter().enumerate().any(|(i, length)| {
+            let end = start + length;
+            let active = i % 2 == 0 && start < phase && phase <= end;
+            start = end;
+            active
+        });
+        hit(clause::D2D_WIDEN);
+        hit(clause::D2D_WIDEN_DASH);
+        if !in_dash {
+            return Ok(Vec::new());
+        }
+        return figs.iter()
+            .map(|fig| widen_rectangle_point(&pen, line_transform(m, fig.start), join, zero_pattern))
+            .collect();
+    }
     let scale = (MIN_DASH_PERIOD / period).max(1.0);
     let mut out = Vec::new();
     for fig in figs {
