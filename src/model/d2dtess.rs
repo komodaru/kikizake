@@ -390,13 +390,15 @@ impl Workspace {
     }
 
     // Tessellate measures curvature on the axes scaled to include the
-    // origin. Keep the generated vertices on the centered scanner grid.
+    // origin and given the same minimum span as the centered scanner grid.
+    // Keep the generated vertices on the centered scanner grid.
     fn tessellation_error_scales(&self, bounds: [f32; 4]) -> (f64, [f64; 2]) {
         if !self.centered {
             return (self.scale(), [1.0; 2]);
         }
         let [l, t, r, b] = bounds.map(f64::from);
-        let scale = |lo: f64, hi: f64| WorkspaceAxis::scale_for_extent(hi.max(0.0) - lo.min(0.0));
+        let minimum_extent = 2.0 * f64::from(TESS_BOUNDS_LIMIT);
+        let scale = |lo: f64, hi: f64| WorkspaceAxis::scale_for_extent((hi.max(0.0) - lo.min(0.0)).max(minimum_extent));
         let (sx, sy) = (scale(l, r), scale(t, b));
         (sx.max(sy), [sx / self.x.scale, sy / self.y.scale])
     }
@@ -515,7 +517,9 @@ pub(super) fn tessellate_sink(g: &Geom, tol: f32) -> Res<Option<Vec<[P; 3]>>> {
     let minimum_extent = 2.0 * f64::from(TESS_BOUNDS_LIMIT);
     let ws = Workspace::with_minimum_extent(b, 64.0, minimum_extent);
     let c = |v: f32| f64::from(v.clamp(-TESS_BOUNDS_LIMIT, TESS_BOUNDS_LIMIT));
-    let [l, t, r, bottom] = if has_hollow && cubic { b.map(f64::from) } else { b.map(c) };
+    // In the centered workspace the minimum flattening tolerance follows
+    // the full geometry span, including for ellipses and filled-only paths.
+    let [l, t, r, bottom] = if ws.centered || (has_hollow && cubic) { b.map(f64::from) } else { b.map(c) };
     let ext = (r - l).max(bottom - t);
     let figs = workspace(&figs, tol, ext, &ws, b)?;
     let sc = scan(wind, &figs)?;

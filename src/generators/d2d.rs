@@ -9504,6 +9504,7 @@ end");
     opacity_mask_fine_axis_scale_cases(&mut s);
     opacity_mask_bounded_axis_cases(&mut s);
     tess_centered_pentagon_cases(&mut s);
+    tess_centered_tolerance_floor_cases(&mut s);
     s
 }
 
@@ -13312,6 +13313,29 @@ d2bmp 0 {bitmap}
 d2xform {matrix}
 d2opacitymask 0 {brush_rect}
 d2read
+end");
+    }
+}
+
+fn tess_centered_tolerance_floor_cases(s: &mut String) {
+    for (name, geometry, tolerance) in [
+        ("ellipse-zero", "d2ell 0 0 0 1e20 1e10", "0"),
+        ("ellipse-below", "d2ell 0 0 0 1e20 1e10", "1e8"),
+        ("ellipse-above", "d2ell 0 0 0 1e20 1e10", "2e9"),
+        ("ellipse-offset", "d2ell 0 -3.5417748621522339e+21 -549755813888 4.7223664828696452e+21 2199023255552", "4722366482.8696451"),
+        ("rounded-rectangle", "d2rrect 0 -131072 36028797018963968 393216 3.2425917317067571e+17 65536 72057594037927936", "0"),
+        ("cubic-zero", "d2path 0 alt m 3.5048813740048148e+20 1048576 c 0 0 3.6893488147419103e+19 1376256 7.3786976294838206e+19 1441792 4.9806208999015789e+20 458752 z", "0"),
+        ("cubic-below", "d2path 0 alt m 1.4411518807585587e+18 2621440 c 1.9455550390240543e+18 2490368 2.8823037615171174e+17 1572864 2.5220157913274778e+18 4587520 1.080863910568919e+18 1310720 z", "1.1529215046068471"),
+        ("minimum-short-y", "d2ell 0 0 0 4503599627370496 16384", "0"),
+        ("minimum-short-x", "d2ell 0 0 0 16384 4503599627370496", "0"),
+        ("minimum-offset", "d2ell 0 1688849860263936 0 4503599627370496 131072", "0"),
+        ("minimum-edge", "d2ell 0 0 0 4503599627370496 524288", "0"),
+        ("minimum-above", "d2ell 0 0 0 4503599627370496 2097152", "0"),
+        ("minimum-rounded", "d2rrect 0 -492581209243648 -22528 633318697598976 10240 140737488355328 8192", "0"),
+    ] {
+        writeln!(s, "case tess-centered-tolerance-floor-{name}
+{geometry}
+d2tess 0 {tolerance}
 end");
     }
 }
