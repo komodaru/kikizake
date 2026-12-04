@@ -8584,6 +8584,7 @@ end");
     bitmap_render_target_cases(&mut s);
     bitmap_dpi_cases(&mut s);
     bitmap_alpha_mode_cases(&mut s);
+    compatible_target_cases(&mut s);
     wic_bitmap_cases(&mut s);
     aligned_opacity_mask_cases(&mut s);
     opacity_mask_fraction_cases(&mut s);
@@ -9196,6 +9197,64 @@ d2bmpcopy 1 0 null null
 d2drawbmp 0 0 0 2 1 1 nearest
 d2drawbmp 1 0 1 2 2 1 nearest
 d2read
+end");
+}
+
+fn compatible_target_cases(s: &mut String) {
+    let parent_state = "d2aa aliased
+d2xform 2 0.25 -0.5 1 2 3
+d2tags 15 31";
+    for (name, dpi, request) in [
+        ("inherit", "101 167", "null null null unknown none"),
+        ("pixel-size", "72 120", "null 11 5 unknown unknown none"),
+        ("dip-size", "72 120", "3.25 1.125 null null unknown none"),
+        ("pixel-and-dip-size", "110 136", "3.75 2.5 7 9 null unknown none"),
+        ("round-f32-product", "235.112442 224.835938", "3.67483759 5.97769213 null null unknown none"),
+        ("round-before-ceil", "196.703064 229.341888", "1.46413589 4.60448027 null null unknown none"),
+        ("zero-width", "72 120", "3.25 1.125 0 5 null unknown none"),
+        ("zero-dips", "72 120", "0 0 null null unknown none"),
+        ("zero-dips-positive-pixels", "72 120", "0 0 11 5 null unknown none"),
+        ("negative-dip-ceils-to-zero", "72 120", "-1.25 2.5 null null unknown none"),
+        ("negative-dip-ceils-negative", "96 120", "-1.25 2.5 null null unknown none"),
+        ("negative-dip-explicit-pixels", "96 120", "-1.25 2.5 11 5 null unknown none"),
+        ("max-width", "72 120", "null 8388608 0 null unknown none"),
+        ("exceeds-max-width", "72 120", "null 8388609 0 null unknown none"),
+        ("infinite-derived-pixels", "96 120", "inf 0 null null unknown none"),
+        ("nan-dip-explicit-pixels", "72 120", "nan 2 0 4 null unknown none"),
+        ("negative-zero-with-pixels", "72 120", "-0 2 3 4 null unknown none"),
+        ("a8-default-alpha", "110 136", "3.75 2.5 7 9 a8 unknown none"),
+        ("a8-straight", "110 136", "3.75 2.5 7 9 a8 straight none"),
+        ("a8-gdi-rejected", "110 136", "3.75 2.5 7 9 a8 premul gdi"),
+        ("bgra-ignore-gdi", "110 136", "3.75 2.5 7 9 bgra ignore gdi"),
+        ("bgra-straight-rejected", "110 136", "3.75 2.5 7 9 bgra straight none"),
+        ("format-before-size-error", "110 136", "null 8388609 0 a8 ignore none"),
+    ] {
+        writeln!(s, "case compatible-target-{name}
+d2target 7 9
+d2dpi {dpi}
+{parent_state}
+d2compatible {request}
+end");
+    }
+    writeln!(s, "case compatible-target-parent-clip
+d2target 7 9
+d2aa aliased
+d2clip 0 0 3 4 aliased
+d2compatible 3 4 null bgra ignore none
+d2fill 0 0 5 5 110 65 200 255
+d2unclip
+d2read
+end
+case compatible-target-parent-fault
+d2target 7 9
+d2tags 17 19
+d2bmp 0 1 1 a8 ff
+d2opacitymask 0 graphics 255 255 255 255 null null
+d2compatible null 3 4 a8 straight none
+d2flush
+end
+case compatible-target-parent-none
+d2compatible 3 4 null null unknown none
 end");
 }
 

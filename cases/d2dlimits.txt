@@ -48554,6 +48554,210 @@ d2drawbmp 0 0 0 2 1 1 nearest
 d2drawbmp 1 0 1 2 2 1 nearest
 d2read
 end
+case compatible-target-inherit
+d2target 7 9
+d2dpi 101 167
+d2aa aliased
+d2xform 2 0.25 -0.5 1 2 3
+d2tags 15 31
+d2compatible null null null unknown none
+end
+case compatible-target-pixel-size
+d2target 7 9
+d2dpi 72 120
+d2aa aliased
+d2xform 2 0.25 -0.5 1 2 3
+d2tags 15 31
+d2compatible null 11 5 unknown unknown none
+end
+case compatible-target-dip-size
+d2target 7 9
+d2dpi 72 120
+d2aa aliased
+d2xform 2 0.25 -0.5 1 2 3
+d2tags 15 31
+d2compatible 3.25 1.125 null null unknown none
+end
+case compatible-target-pixel-and-dip-size
+d2target 7 9
+d2dpi 110 136
+d2aa aliased
+d2xform 2 0.25 -0.5 1 2 3
+d2tags 15 31
+d2compatible 3.75 2.5 7 9 null unknown none
+end
+case compatible-target-round-f32-product
+d2target 7 9
+d2dpi 235.112442 224.835938
+d2aa aliased
+d2xform 2 0.25 -0.5 1 2 3
+d2tags 15 31
+d2compatible 3.67483759 5.97769213 null null unknown none
+end
+case compatible-target-round-before-ceil
+d2target 7 9
+d2dpi 196.703064 229.341888
+d2aa aliased
+d2xform 2 0.25 -0.5 1 2 3
+d2tags 15 31
+d2compatible 1.46413589 4.60448027 null null unknown none
+end
+case compatible-target-zero-width
+d2target 7 9
+d2dpi 72 120
+d2aa aliased
+d2xform 2 0.25 -0.5 1 2 3
+d2tags 15 31
+d2compatible 3.25 1.125 0 5 null unknown none
+end
+case compatible-target-zero-dips
+d2target 7 9
+d2dpi 72 120
+d2aa aliased
+d2xform 2 0.25 -0.5 1 2 3
+d2tags 15 31
+d2compatible 0 0 null null unknown none
+end
+case compatible-target-zero-dips-positive-pixels
+d2target 7 9
+d2dpi 72 120
+d2aa aliased
+d2xform 2 0.25 -0.5 1 2 3
+d2tags 15 31
+d2compatible 0 0 11 5 null unknown none
+end
+case compatible-target-negative-dip-ceils-to-zero
+d2target 7 9
+d2dpi 72 120
+d2aa aliased
+d2xform 2 0.25 -0.5 1 2 3
+d2tags 15 31
+d2compatible -1.25 2.5 null null unknown none
+end
+case compatible-target-negative-dip-ceils-negative
+d2target 7 9
+d2dpi 96 120
+d2aa aliased
+d2xform 2 0.25 -0.5 1 2 3
+d2tags 15 31
+d2compatible -1.25 2.5 null null unknown none
+end
+case compatible-target-negative-dip-explicit-pixels
+d2target 7 9
+d2dpi 96 120
+d2aa aliased
+d2xform 2 0.25 -0.5 1 2 3
+d2tags 15 31
+d2compatible -1.25 2.5 11 5 null unknown none
+end
+case compatible-target-max-width
+d2target 7 9
+d2dpi 72 120
+d2aa aliased
+d2xform 2 0.25 -0.5 1 2 3
+d2tags 15 31
+d2compatible null 8388608 0 null unknown none
+end
+case compatible-target-exceeds-max-width
+d2target 7 9
+d2dpi 72 120
+d2aa aliased
+d2xform 2 0.25 -0.5 1 2 3
+d2tags 15 31
+d2compatible null 8388609 0 null unknown none
+end
+case compatible-target-infinite-derived-pixels
+d2target 7 9
+d2dpi 96 120
+d2aa aliased
+d2xform 2 0.25 -0.5 1 2 3
+d2tags 15 31
+d2compatible inf 0 null null unknown none
+end
+case compatible-target-nan-dip-explicit-pixels
+d2target 7 9
+d2dpi 72 120
+d2aa aliased
+d2xform 2 0.25 -0.5 1 2 3
+d2tags 15 31
+d2compatible nan 2 0 4 null unknown none
+end
+case compatible-target-negative-zero-with-pixels
+d2target 7 9
+d2dpi 72 120
+d2aa aliased
+d2xform 2 0.25 -0.5 1 2 3
+d2tags 15 31
+d2compatible -0 2 3 4 null unknown none
+end
+case compatible-target-a8-default-alpha
+d2target 7 9
+d2dpi 110 136
+d2aa aliased
+d2xform 2 0.25 -0.5 1 2 3
+d2tags 15 31
+d2compatible 3.75 2.5 7 9 a8 unknown none
+end
+case compatible-target-a8-straight
+d2target 7 9
+d2dpi 110 136
+d2aa aliased
+d2xform 2 0.25 -0.5 1 2 3
+d2tags 15 31
+d2compatible 3.75 2.5 7 9 a8 straight none
+end
+case compatible-target-a8-gdi-rejected
+d2target 7 9
+d2dpi 110 136
+d2aa aliased
+d2xform 2 0.25 -0.5 1 2 3
+d2tags 15 31
+d2compatible 3.75 2.5 7 9 a8 premul gdi
+end
+case compatible-target-bgra-ignore-gdi
+d2target 7 9
+d2dpi 110 136
+d2aa aliased
+d2xform 2 0.25 -0.5 1 2 3
+d2tags 15 31
+d2compatible 3.75 2.5 7 9 bgra ignore gdi
+end
+case compatible-target-bgra-straight-rejected
+d2target 7 9
+d2dpi 110 136
+d2aa aliased
+d2xform 2 0.25 -0.5 1 2 3
+d2tags 15 31
+d2compatible 3.75 2.5 7 9 bgra straight none
+end
+case compatible-target-format-before-size-error
+d2target 7 9
+d2dpi 110 136
+d2aa aliased
+d2xform 2 0.25 -0.5 1 2 3
+d2tags 15 31
+d2compatible null 8388609 0 a8 ignore none
+end
+case compatible-target-parent-clip
+d2target 7 9
+d2aa aliased
+d2clip 0 0 3 4 aliased
+d2compatible 3 4 null bgra ignore none
+d2fill 0 0 5 5 110 65 200 255
+d2unclip
+d2read
+end
+case compatible-target-parent-fault
+d2target 7 9
+d2tags 17 19
+d2bmp 0 1 1 a8 ff
+d2opacitymask 0 graphics 255 255 255 255 null null
+d2compatible null 3 4 a8 straight none
+d2flush
+end
+case compatible-target-parent-none
+d2compatible 3 4 null null unknown none
+end
 case bitmap-wic-null-properties
 d2target 6 4
 d2aa aliased

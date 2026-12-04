@@ -622,6 +622,7 @@ fn models_match_windows() {
                     ("bitmap-dpi-", 13),
                     ("bitmap-alpha-", 21),
                     ("bitmap-wic-", 20),
+                    ("compatible-target-", 26),
                 ] {
                     let bitmap_updates = expected.cases.iter().filter(|(name, _)| name.starts_with(prefix));
                     assert_eq!(bitmap_updates.clone().count(), count, "d2dlimits-{arch}: {prefix} recordings");
