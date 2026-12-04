@@ -865,11 +865,7 @@ fn dash_edges(fig: &Fig, round: bool, m: &M, tol: f64, raw_phase: f64, raw_perio
     let pattern_end = raw_period - raw_phase;
     let mut actual_cycles = 0.0;
     let (mut actual_phase, mut source_phase) = (0.0f64, 0.0f64);
-    let chords = dash_chords(fig, round, m, tol);
-    if fig.closed && chords.iter().all(|chord| chord.start == chord.finish) {
-        return Ok(edges);
-    }
-    for DashChord { start, finish, source_length, curve, skipped } in chords {
+    for DashChord { start, finish, source_length, curve, skipped } in dash_chords(fig, round, m, tol) {
         let tangent = sub(finish, start);
         if start == finish && let Some(curve) = curve {
             edges.push(DashEdge {
@@ -1150,13 +1146,16 @@ fn dash_polygon(pen: &Pen, edges: &[DashEdge], span: DashSpan, join: Join, caps:
     let first_right = rails.r.first().ok_or_else(unmodeled)?.end();
     let first_left = rails.l.first().ok_or_else(unmodeled)?.end();
     let cap = caps[0].segments(start, first_right, first_left, scale(pen.vec(pen.rad(direction)), -1.0));
+    let covers_stationary_seam = closed && last.to == 0.0 && span.joins_seam;
     let mut last_edge = edges.partition_point(|edge| edge.to < span.to).min(edges.len().saturating_sub(1));
-    if span.to == last.to && span.from < span.to && !span.terminal_boundary {
+    if covers_stationary_seam {
+        last_edge = edges.len() - 1;
+    } else if span.to == last.to && span.from < span.to && !span.terminal_boundary {
         while edges.get(last_edge + 1).is_some_and(|edge| edge.length == 0.0 && edge.to == span.to) {
             last_edge += 1;
         }
     }
-    if span.from < last.to {
+    if span.from < last.to || covers_stationary_seam {
         for (i, edge) in edges.iter().enumerate().skip(first_index).take(last_edge.saturating_sub(first_index).saturating_add(1)) {
             if i != first_index && edge.curve.is_none_or(|curve| curve.first) {
                 let join = if edge.skipped && join != Join::Round { Join::Miter(1.0) } else { join };
@@ -1219,7 +1218,16 @@ pub(super) fn widen_dashed(figs: &[Fig], round: bool, m: &M, w: f32, tol: f32, s
             }
             continue;
         };
-        let spans = dash_spans(&lengths, phase, period, scale, &edges, fig.closed)?;
+        // Test the phase at station zero before closing a loop with no advancing chord.
+        let stationary_loop = fig.closed && last.to == 0.0;
+        let mut spans = dash_spans(&lengths, phase, period, scale, &edges, fig.closed && !stationary_loop)?;
+        if stationary_loop {
+            // A gap ending here does not start a new dash on the closed loop.
+            spans.retain(|span| span.starts_figure);
+            if let Some(span) = spans.first_mut() {
+                span.joins_seam = true;
+            }
+        }
         let at_start = spans.first().is_some_and(|s| s.starts_figure);
         for &span in &spans {
             let start = if span.starts_figure { Cap::Flat } else { dash.cap };
