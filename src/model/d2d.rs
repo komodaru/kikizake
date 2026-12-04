@@ -29,7 +29,12 @@ pub fn fl(t: &str) -> Option<f32> {
     if let Some(h) = t.strip_prefix("0x") {
         return u32::from_str_radix(h, 16).ok().map(f32::from_bits);
     }
-    t.parse::<f64>().ok().map(|v| v as f32)
+    t.parse::<f64>().ok().map(single)
+}
+
+/// Round a double-precision intermediate at a boundary where Direct2D stores it as f32.
+pub(super) fn single(value: f64) -> f32 {
+    value as f32
 }
 
 pub fn hex(v: f32) -> String {
@@ -90,7 +95,7 @@ pub fn via_f64(a: f32, f: fn(f64) -> f64) -> f32 {
     if a.is_infinite() {
         return f32::from_bits(INDEFINITE);
     }
-    f(a as f64) as f32
+    single(f(f64::from(a)))
 }
 
 /// pi / 180 as f32
@@ -117,8 +122,8 @@ pub fn rotate(angle: f32, cx: f32, cy: f32) -> M {
         [(0.0, 1.0), (1.0, 0.0), (0.0, -1.0), (-1.0, 0.0)][(r / 90.0) as usize]
     } else {
         hit(clause::D2D_ROT);
-        let t = (r * DEG) as f64;
-        (t.sin() as f32, t.cos() as f32)
+        let t = f64::from(r * DEG);
+        (single(t.sin()), single(t.cos()))
     };
     let (m11, m12, m21, m22) = (c, s, -s, c);
     [m11, m12, m21, m22, cx * (1.0 - m11) - cy * m21, cy * (1.0 - m22) - cx * m12]
@@ -169,7 +174,7 @@ pub fn convert_space(from: i64, to: i64, c: &[f32]) -> Res<Vec<f32>> {
 /// rounded
 pub fn srgb_to_linear(v: f32) -> f32 {
     if v > 0.04045 {
-        (f64::from((v + 0.055) / 1.055).powf(f64::from(2.4f32))) as f32
+        single(f64::from((v + 0.055) / 1.055).powf(f64::from(2.4f32)))
     } else {
         v / 12.92
     }
@@ -181,7 +186,7 @@ pub fn linear_to_srgb(v: f32) -> f32 {
     if v < 0.0031308 {
         v * 12.92
     } else {
-        1.055 * (f64::from(v).powf(f64::from(1.0f32 / 2.4)) as f32) - 0.055
+        1.055 * single(f64::from(v).powf(f64::from(1.0f32 / 2.4))) - 0.055
     }
 }
 
@@ -834,7 +839,7 @@ pub fn sink_text(wind: bool, round: bool, figs: &[Fig]) -> String {
 }
 
 fn sink_figures<'a>(wind: bool, round: bool, figs: impl Iterator<Item = (bool, &'a Fig)>) -> String {
-    let mut o = format!(" F {}", wind as u32);
+    let mut o = format!(" F {}", u32::from(wind));
     if round {
         o += " S 2";
     }
@@ -846,7 +851,7 @@ fn sink_figures<'a>(wind: bool, round: bool, figs: impl Iterator<Item = (bool, &
                 Seg::C(a, b, c) => o += &format!(" C {} {} {} {} {} {}", hex(a.0), hex(a.1), hex(b.0), hex(b.1), hex(c.0), hex(c.1)),
             }
         }
-        o += &format!(" E {}", f.closed as u32);
+        o += &format!(" E {}", u32::from(f.closed));
     }
     o
 }
@@ -891,7 +896,7 @@ fn curve_zeros(a: f32, b: f32, c: f32, d: f32) -> Vec<f32> {
             return vec![];
         }
         let d = d.sqrt();
-        [(-b - d) / a, (-b + d) / a].into_iter().map(|r| r as f32).filter(|&r| r > 0.0).collect()
+        [(-b - d) / a, (-b + d) / a].into_iter().map(single).filter(|&r| r > 0.0).collect()
     };
     if a.abs() > c.abs() {
         roots(a, b, c).into_iter().map(|r| 1.0 / (1.0 + r)).collect()
@@ -1153,7 +1158,7 @@ fn cross(a: (f64, f64), b: (f64, f64), c: (f64, f64)) -> f64 {
 fn polys(figs: &[Figure], m: &M) -> Vec<Vec<(f64, f64)>> {
     figs.iter().filter(|f| !f.hollow).map(|f| f.pts.iter().map(|&(x, y)| {
         let (x, y) = apply(m, x, y);
-        (x as f64, y as f64)
+        (f64::from(x), f64::from(y))
     }).collect()).collect()
 }
 
@@ -1181,7 +1186,7 @@ fn dist_seg(p: (f64, f64), a: (f64, f64), b: (f64, f64)) -> f64 {
 
 /// FillContainsPoint
 pub fn contains(g: &Geom, x: f32, y: f32, tol: f32) -> Res<bool> {
-    let p = (x as f64, y as f64);
+    let p = (f64::from(x), f64::from(y));
     let ftol = if tol == 0.0 { 0.25 } else { tol };
     let (wind, figs, m) = flat_lines(g, ftol);
     let curved = g.lines().is_none();
@@ -1191,7 +1196,7 @@ pub fn contains(g: &Geom, x: f32, y: f32, tol: f32) -> Res<bool> {
     let ps = polys(&figs, &m);
     let d = ps.iter().flat_map(|q| segs(q)).map(|(a, b)| dist_seg(p, a, b)).fold(f64::INFINITY, f64::min);
     // (MEASURED: a tolerance of 0 is the default 0.25; inside when strictly nearer than it)
-    let tol = if tol == 0.0 { hit(clause::D2D_IN_TOL0); 0.25 } else { tol as f64 };
+    let tol = if tol == 0.0 { hit(clause::D2D_IN_TOL0); 0.25 } else { f64::from(tol) };
     hit(clause::D2D_IN_TOL);
     if curved && d < tol * 2.0 {
         hit(clause::D2D_IN_ELLNEAR);
@@ -1295,8 +1300,8 @@ fn rrect_points(l: f32, t: f32, r: f32, b: f32, rx: f32, ry: f32) -> [P; 16] {
     let half_y = 0.5 * (b - t);
     let rx = if half_x < rx { half_x } else { rx };
     let ry = if half_y < ry { half_y } else { ry };
-    let kx = (f64::from(rx) * IN) as f32;
-    let ky = (f64::from(ry) * IN) as f32;
+    let kx = single(f64::from(rx) * IN);
+    let ky = single(f64::from(ry) * IN);
     [
         (l, t + ry), (l, t + ky), (l + kx, t), (l + rx, t),
         (r - rx, t), (r - kx, t), (r, t + ky), (r, t + ry),
@@ -1400,7 +1405,7 @@ fn scanner_area(g: &Geom, tol: f32) -> Res<Measure> {
         if acc < 0.0 { 0.0 } else { acc * 0.5 }
     };
     hit(clause::D2D_AREA_POLY);
-    Ok(Measure::Value((inv2 * a) as f32))
+    Ok(Measure::Value(single(inv2 * a)))
 }
 
 /// what ComputeArea / ComputeLength answer
@@ -1421,7 +1426,7 @@ pub fn area(g: &Geom, tol: f32) -> Res<Measure> {
     if let Geom::Xf(..) = g && let Some((wind, figs, m)) = g.lines() {
         // (MEASURED, xbounds-*: a rectangle through a transform, exact)
         hit(clause::D2D_AREA_POLY);
-        return Ok(Measure::Value(region_area(&polys(&figs, &m), wind) as f32));
+        return Ok(Measure::Value(single(region_area(&polys(&figs, &m), wind))));
     }
     scanner_area(g, tol)
 }
@@ -1593,8 +1598,13 @@ pub struct Bitmap {
 }
 
 impl Bitmap {
+    fn pixel_size(&self) -> [f32; 2] {
+        [self.w as f32, self.h as f32]
+    }
+
     fn dip_size(&self) -> [f32; 2] {
-        [self.w as f32 * 96.0 / self.dpi.0, self.h as f32 * 96.0 / self.dpi.1]
+        let [w, h] = self.pixel_size();
+        [w * 96.0 / self.dpi.0, h * 96.0 / self.dpi.1]
     }
 
     fn has_drawable_size(&self) -> bool {
@@ -1604,7 +1614,7 @@ impl Bitmap {
     /// Clip in bitmap DIPs, then return the source rectangle in texels and in DIPs.
     fn sampling_rect(&self, source: Option<[f32; 4]>) -> Option<([f32; 4], [f32; 4])> {
         let [width, height] = self.dip_size();
-        let (w, h) = (self.w as f32, self.h as f32);
+        let [w, h] = self.pixel_size();
         let Some([l, t, r, b]) = source else {
             return Some(([0.0, 0.0, w, h], [0.0, 0.0, width, height]));
         };
@@ -1922,25 +1932,25 @@ fn rnd_up_wide(x: f32) -> u32 {
 
 /// FillGradientSpan: m texels, each the color at its center, or where a stop falls inside it
 /// the colors of its pieces weighed by their widths
-fn fill_span(st: &[Stop], m: usize, gamma: Gamma) -> Vec<[u8; 4]> {
-    let mf = m as f32;
+fn fill_span(st: &[Stop], m: u16, gamma: Gamma) -> Vec<[u8; 4]> {
+    let mf = f32::from(m);
     let dt = 1.0 / mf;
     let half = dt * 0.5;
-    let mut out = Vec::with_capacity(m);
+    let mut out = Vec::with_capacity(usize::from(m));
     let mut k = 0;
     let mut i = 0;
     while i < m {
         let (prev, next) = (st[k], st[k + 1]);
-        let e = (next.pos * mf).floor().clamp(0.0, mf) as usize;
+        let e = (next.pos * mf).floor().clamp(0.0, mf) as u16;
         while i < e {
-            let t = ((i as f32 * dt + half) - prev.pos) / (next.pos - prev.pos);
+            let t = ((f32::from(i) * dt + half) - prev.pos) / (next.pos - prev.pos);
             out.push(post(mix(prev.c, next.c, t), gamma));
             i += 1;
         }
         if i >= m {
             break;
         }
-        let (lo, hi) = (i as f32 * dt, (i + 1) as f32 * dt);
+        let (lo, hi) = (f32::from(i) * dt, f32::from(i.saturating_add(1)) * dt);
         i += 1;
         let mut acc = [0f32; 4];
         loop {
@@ -2014,16 +2024,16 @@ impl Ramp {
         let cnt = if len.is_nan() {
             1
         } else {
-            let fl = len.max(0.0).min(1024.0).floor() as usize;
+            let fl = len.max(0.0).min(1024.0).floor() as u16;
             match ext {
-                Extend::Clamp => fl + 2,
+                Extend::Clamp => fl.saturating_add(2),
                 Extend::Wrap | Extend::Mirror => fl.max(1),
             }
         };
         let tn = if cnt >= 1024 { 1024 } else { cnt.next_power_of_two() };
         let (s0, s1) = match ext {
-            Extend::Clamp if tn != 1 => (1.0f32, (tn - 1) as f32),
-            Extend::Clamp | Extend::Wrap | Extend::Mirror => (0.0, tn as f32),
+            Extend::Clamp if tn != 1 => (1.0f32, f32::from(tn.saturating_sub(1))),
+            Extend::Clamp | Extend::Wrap | Extend::Mirror => (0.0, f32::from(tn)),
         };
         let (dx, dy) = (p1.0 - p0.0, p1.1 - p0.1);
         let l2 = dy * dy + dx * dx;
@@ -2044,14 +2054,14 @@ impl Ramp {
         } else {
             s0 - (dy * p0.1 + dx * p0.0) * k
         };
-        let r = 1.0 / tn as f32;
+        let r = 1.0 / f32::from(tn);
         let u = Along::Linear { u: [m11 * r, m21 * r, m31 * r], round: false };
         let (st, first, last) = ramp_stops(stops, gamma);
         let tex = match ext {
             Extend::Clamp if tn == 1 => vec![post(mix(first, last, 0.5), gamma)],
             Extend::Clamp => {
                 let mut t = vec![post(first, gamma)];
-                t.extend(fill_span(&st, tn - 2, gamma));
+                t.extend(fill_span(&st, tn.saturating_sub(2), gamma));
                 t.push(post(last, gamma));
                 t
             }
@@ -2085,9 +2095,9 @@ impl Ramp {
         let mx = |a: f32, b: f32| if a > b { a } else { b };
         let len = mx(mx(dist(c0, px), dist(c0, py)), dist(c0, po));
         let sz = if len.is_nan() { 1024.0 } else { len.clamp(0.0, 1024.0) };
-        let fl = sz.floor() as usize;
+        let fl = sz.floor() as u16;
         let cnt = match ext {
-            Extend::Clamp => fl + 1,
+            Extend::Clamp => fl.saturating_add(1),
             Extend::Wrap | Extend::Mirror => fl.max(1),
         };
         let tn = cnt.next_power_of_two().min(1024);
@@ -2097,11 +2107,11 @@ impl Ramp {
         let (st, _, last) = ramp_stops(stops, gamma);
         let (tex, s1) = match ext {
             Extend::Clamp => {
-                let mut t = fill_span(&st, tn - 1, gamma);
+                let mut t = fill_span(&st, tn.saturating_sub(1), gamma);
                 t.push(post(last, gamma));
-                (t, (tn - 1) as f32)
+                (t, f32::from(tn.saturating_sub(1)))
             }
-            Extend::Wrap | Extend::Mirror => (fill_span(&st, tn, gamma), tn as f32),
+            Extend::Wrap | Extend::Mirror => (fill_span(&st, tn, gamma), f32::from(tn)),
         };
         // the rectangle (s0, s0)-(s1, s1) onto the parallelogram at c0, px, py, inverted, over n
         let (l, t, r, b) = (0f32, 0f32, s1, s1);
@@ -2123,7 +2133,7 @@ impl Ramp {
         if !i.is_finite() {
             return Some(Self::one_texel(stops, gamma, ext, true));
         }
-        let k = 1.0 / tn as f32;
+        let k = 1.0 / f32::from(tn);
         let mut m: M = [i * m22, -m12 * i, -m21 * i, i * m11, (m21 * m32 - m22 * m31) * i, (m12 * m31 - m11 * m32) * i];
         // A centered clamped ellipse whose mapped axes follow the device axes
         // uses separate reciprocals for the slopes. Translation still uses the
@@ -2138,8 +2148,8 @@ impl Ramp {
             }
         }
         let m = m.map(|v| v * k);
-        let h = 0.5 / tn as f32;
-        let rr = s1 / tn as f32;
+        let h = 0.5 / f32::from(tn);
+        let rr = s1 / f32::from(tn);
         let focal = (o.0 != 0.0 || o.1 != 0.0).then(|| {
             // Realize the focus in brush-transformed coordinates. The target
             // transform is part of the matrix that normalizes that point.
@@ -2177,7 +2187,7 @@ impl Ramp {
             }
             return pixel.map(|c| rounded_byte((f32::from(c) / 255.0) * opacity * 255.0));
         }
-        let (cx, cy) = (x as f32 + 0.5, y as f32 + 0.5);
+        let (cx, cy) = device_pixel_center(x, y);
         let n = self.tex.len();
         let (u, round) = match &self.u {
             Along::Linear { u, round } => {
@@ -2299,6 +2309,11 @@ impl Paint<'_> {
     }
 }
 
+/// Device pixels are sampled at their centers in the single-precision transform.
+fn device_pixel_center(x: usize, y: usize) -> P {
+    (x as f32 + 0.5, y as f32 + 0.5)
+}
+
 fn opacity_mask_sample(bmp: &Bitmap, map: MaskMap, x: usize, y: usize) -> f32 {
     if bmp.alpha == BitmapAlpha::Ignore {
         return 1.0;
@@ -2307,17 +2322,19 @@ fn opacity_mask_sample(bmp: &Bitmap, map: MaskMap, x: usize, y: usize) -> f32 {
         MaskMap::Texels(inverse) => {
             let [a, b, c, d, tx, ty] = inverse.map(f64::from);
             let (x, y) = (x as f64, y as f64);
-            ((a * x + c * y + tx - 0.5) as f32, (b * x + d * y + ty - 0.5) as f32)
+            (single(a * x + c * y + tx - 0.5), single(b * x + d * y + ty - 0.5))
         }
         MaskMap::NormalizedAligned(inverse) => {
-            let (u, v) = apply(&inverse, x as f32 + 0.5, y as f32 + 0.5);
-            ((f64::from(u) * bmp.w as f64 - 0.5) as f32, (f64::from(v) * bmp.h as f64 - 0.5) as f32)
+            let (cx, cy) = device_pixel_center(x, y);
+            let (u, v) = apply(&inverse, cx, cy);
+            (single(f64::from(u) * bmp.w as f64 - 0.5), single(f64::from(v) * bmp.h as f64 - 0.5))
         }
         MaskMap::NormalizedFiltered([a, b, c, d, tx, ty]) => {
-            let (x, y) = (x as f32 + 0.5, y as f32 + 0.5);
+            let (x, y) = device_pixel_center(x, y);
             let u = a.mul_add(x, y * c + tx);
             let v = b.mul_add(x, y * d + ty);
-            (u.mul_add(bmp.w as f32, -0.5), v.mul_add(bmp.h as f32, -0.5))
+            let [w, h] = bmp.pixel_size();
+            (u.mul_add(w, -0.5), v.mul_add(h, -0.5))
         }
     };
     // The sampler uses eight fractional bits. It selects vertical rounding from
@@ -2369,7 +2386,7 @@ fn texel_at(bmp: &Bitmap, place: Place, ext: (Extend, Extend), interp: Interp, o
             Place::Brush { m, .. } => {
                 // The power-of-two width selects the f32 inverse setup for weighted linear sampling.
                 let uv = if interp == Interp::Linear && floor_u {
-                    inverse_matrix(&m).map(|inverse| apply(&inverse, cx as f32, cy as f32))
+                    inverse_matrix(&m).map(|inverse| apply(&inverse, single(cx), single(cy)))
                         .filter(|(u, v)| u.is_finite() && v.is_finite())
                 } else {
                     None
@@ -2706,6 +2723,10 @@ impl Target {
             w, h, px: vec![[0; 4]; w * h], st: FRESH, dpi: (96.0, 96.0), block: None, stack: Vec::new(), fault: None, begin: (vec![[0; 4]; w * h], Vec::new()), depth: 0, bitmaps: [None, None, None, None] }
     }
 
+    fn pixel_size(&self) -> [f32; 2] {
+        [self.w as f32, self.h as f32]
+    }
+
     /// Rasterize into the integer backing rectangle of active clips.
     fn keep_clipped(&mut self, before: &[[u8; 4]]) {
         if !matches!(self.stack.last(), Some(Pushed::Clip { .. })) {
@@ -2733,8 +2754,9 @@ impl Target {
         let [left, top, right, bottom] = c.r;
         let l = left.max(0.0);
         let t = top.max(0.0);
-        let r = right.min(self.w as f32);
-        let b = bottom.min(self.h as f32);
+        let [w, h] = self.pixel_size();
+        let r = right.min(w);
+        let b = bottom.min(h);
         let [x0, y0, x1, y1] = c.surface();
         for (x, y, pixel, destination) in paired_pixels(&mut self.px, below, self.w) {
             if x < x0 || x >= x1 || y < y0 || y >= y1 || *pixel == destination {
@@ -2797,10 +2819,10 @@ pub fn premultiply_o(c: [i64; 4], o: f32) -> [u8; 4] {
 
 /// source over: a premultiplied source over a premultiplied destination
 pub fn over(s: [u8; 4], d: [u8; 4]) -> [u8; 4] {
-    let inv = 255 - s[3] as u32;
+    let inv = 255 - u32::from(s[3]);
     let mut o = [0u8; 4];
     for i in 0..4 {
-        o[i] = (s[i] as u32 + (d[i] as u32 * inv + 127) / 255).min(255) as u8;
+        o[i] = (u32::from(s[i]) + (u32::from(d[i]) * inv + 127) / 255).min(255) as u8;
     }
     o
 }
@@ -2808,11 +2830,11 @@ pub fn over(s: [u8; 4], d: [u8; 4]) -> [u8; 4] {
 /// source over as WARP's own rasterizer blends (warp-blend notes, D2D.STROKE.POLY): in
 /// integers, ((s << 8) + Mul8(d, 255 - sa) + 128) >> 8 with Mul8(x, f) = t + (t >> 8), t = x f
 pub fn over_warp(s: [u8; 4], d: [u8; 4]) -> [u8; 4] {
-    let inv = 255 - s[3] as u32;
+    let inv = 255 - u32::from(s[3]);
     let mut o = [0u8; 4];
     for i in 0..4 {
-        let t = d[i] as u32 * inv;
-        o[i] = ((((s[i] as u32) << 8) + t + (t >> 8) + 128) >> 8).min(255) as u8;
+        let t = u32::from(d[i]) * inv;
+        o[i] = ((((u32::from(s[i])) << 8) + t + (t >> 8) + 128) >> 8).min(255) as u8;
     }
     o
 }
@@ -2954,7 +2976,7 @@ impl D2d {
                 let m = mat(op, 1)?;
                 want(7)?;
                 let (ok, r) = invert(&m);
-                out.push(format!("inv {} {} {}", ok as u32, ok as u32, mhex(&r)));
+                out.push(format!("inv {} {} {}", u32::from(ok), u32::from(ok), mhex(&r)));
             }
             "d2sincos" | "d2tan" => {
                 let a = f(op, 1)?;
@@ -3222,7 +3244,7 @@ impl D2d {
                     return Err(Fail::Bad);
                 }
                 let Some(g) = g else { return Ok(true) };
-                out.push(format!("in 00000000 {}", contains(&g, x, y, tol)? as u32));
+                out.push(format!("in 00000000 {}", u32::from(contains(&g, x, y, tol)?)));
             }
             "d2area" | "d2len" => {
                 let g = self.geom(op, 1, out)?;
@@ -3507,7 +3529,7 @@ impl D2d {
                 let world = tg.device_matrix();
                 let [a, b, c, d, _, _] = world;
                 let axis_aligned = (b == 0.0 && c == 0.0) || (a == 0.0 && d == 0.0);
-                let height = tg.h as f32;
+                let [_, height] = tg.pixel_size();
                 let (inside, surface) = match mask {
                     None if empty_content => (vec![0; tg.px.len()], [0.0; 4]),
                     None if unbounded => device_layer_bounds(tg, r),
@@ -4687,7 +4709,8 @@ impl D2d {
                     return Ok(());
                 }
                 hit(clause::D2D_OPACITY);
-                let full = [0.0, 0.0, bmp.w as f32, bmp.h as f32];
+                let [w, h] = bmp.pixel_size();
+                let full = [0.0, 0.0, w, h];
                 let order = |[l, t, r, b]: [f32; 4]| [lo(l, r), lo(t, b), hi(l, r), hi(t, b)];
                 if !bmp.has_drawable_size() {
                     return Ok(());
@@ -5202,7 +5225,7 @@ fn layer_terminal_intersection(b: P, c: P, guard: f32) -> f32 {
         return b.1;
     }
     let t = (f64::from(guard) - f64::from(b.0)) / (f64::from(c.0) - f64::from(b.0));
-    b.1 - ((f64::from(b.1) - f64::from(c.1)) * t) as f32
+    b.1 - single((f64::from(b.1) - f64::from(c.1)) * t)
 }
 
 fn layer_diagonal_intercept(intersection: f32, guard: f32, width: usize) -> Option<i64> {
@@ -6200,7 +6223,7 @@ impl Frame {
             hit(clause::D2D_FILL_AA28);
             // The rasterizer shifts the device vertex by half a pixel in
             // single precision before converting it to the 28.4 grid.
-            ((16.0 * v as f32) - 8.0).ceil() as i64 + 7
+            ((16.0 * single(v)) - 8.0).ceil() as i64 + 7
         } else {
             self.snap(v)
         }
@@ -6209,7 +6232,7 @@ impl Frame {
     fn snap(self, v: f64) -> i64 {
         match self {
             Frame::Aliased => (16.0 * v - 8.0).ceil() as i64,
-            Frame::AliasedWarp => ((v as f32 * 16.0) - 8.0).ceil() as i64,
+            Frame::AliasedWarp => ((single(v) * 16.0) - 8.0).ceil() as i64,
             Frame::Antialiased => snap16(v),
         }
     }
@@ -6402,7 +6425,7 @@ fn projected_quad_edges(corners: [P; 4]) -> Option<(P, P, P, P, bool)> {
 /// Clip a wide straight contour. An overflowing product at the far side can
 /// move a visible edge during projection into the fixed-point scan range.
 fn clip_wide_contour(points: &[(f64, f64)], target_width: usize, target_height: usize, frame: Frame) -> Option<GuardClip> {
-    let to_device = |(x, y): (f64, f64)| (x as f32, y as f32);
+    let to_device = |(x, y): (f64, f64)| (single(x), single(y));
     let clipped = match points {
         &[a, b, c] => clip_wide_device_contour(&[a, b, c].map(to_device), target_width, target_height, frame),
         &[a, b, c, d] => clip_wide_device_contour(&[a, b, c, d].map(to_device), target_width, target_height, frame),
@@ -6873,7 +6896,7 @@ fn fixed_polys(tg: &Target, g: &Geom, frame: Frame, mode: CurveClip) -> Res<(boo
                         clipped.push(guarded);
                     }
                 } else if negative_scan_overflow(
-                    figure.pts.iter().map(|&(x, y)| apply(&transform, x, y)), tg.h as f32,
+                    figure.pts.iter().map(|&(x, y)| apply(&transform, x, y)), tg.pixel_size()[1],
                 ) {
                     // A failed left edge cancels the fill, including other contours.
                     clipped.clear();
@@ -6990,7 +7013,7 @@ fn clip_wide_stroke_outline(tg: &Target, figs: &[Fig], frame: Frame) -> Option<V
         let last = RECTANGLE_DIAGONAL_GUARD - 1.0;
         match clip_guard_axis(points, last, GuardAxis::Y) {
             Some(cut_y) if project => clip_guard_polygon_x(&cut_y, last, frame, GuardAxis::X),
-            None if may_cancel && opposed_scan_overflow(points, tg.h as f32) => Some(Vec::new()),
+            None if may_cancel && opposed_scan_overflow(points, tg.pixel_size()[1]) => Some(Vec::new()),
             _ => None,
         }
     })?;
@@ -7212,7 +7235,7 @@ fn cover_aliased(tg: &Target, ps: &[Vec<(i64, i64)>], wind: bool, pixel: i64) ->
 fn fill_mesh(tg: &mut Target, triangles: &[[P; 3]], color: [u8; 4]) -> Res<()> {
     let before = tg.px.clone();
     let transform = tg.device_matrix();
-    let (width, height) = (tg.w as f32, tg.h as f32);
+    let [width, height] = tg.pixel_size();
     let (sx, sy) = (2.0 / width, 2.0 / height);
     let (ox, oy) = (width * 0.5, height * 0.5);
     let snap = |value: f32, offset: f32| ((value * offset + offset) * 256.0).round_ties_even() as i64;
