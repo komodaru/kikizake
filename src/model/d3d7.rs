@@ -1237,8 +1237,9 @@ const GB_PLANES: [(fn(&ClipEnd) -> f32, fn(&mut ClipEnd)); 4] = [
 /// d3dim700's cut of a software line at the guard band (clean-room notes D.1, ClipSingleLine
 /// with the guard band): MEASURED (d3d7dev farcolour-7-*: 24 of 24 lines of two colours,
 /// farline-7-*) for each plane an end outside replaced by the crossing, t = dout / (dout − din)
-/// and every value (pi − po) · t + po in f32 from the outside end, the cut coordinate set onto
-/// the side, the colour's bytes truncated; the ends then snapped as any line's, trunc(16·x + 1/2)
+/// and every value (pi − po) · t + po in f32 from the outside end. Each crossing sets the cut
+/// coordinate onto the side and truncates the colour channels before the next plane is processed.
+/// The ends are then snapped as any line's, trunc(16·x + 1/2)
 /// (in 28.4); None when the line lies wholly outside one side
 pub fn guard_clip(ends: [((i64, i64), [u8; 4]); 2]) -> Res<Option<([(i64, i64); 2], [[u8; 4]; 2])>> {
     let bad = || Fail::Bad;
@@ -1260,7 +1261,7 @@ pub fn guard_clip(ends: [((i64, i64), [u8; 4]); 2]) -> Res<Option<([(i64, i64); 
         let l = |pi: f32, po: f32| (pi - po) * t + po;
         let mut c = [0f32; 4];
         for ((o, &ci), &co) in c.iter_mut().zip(&inside.c).zip(&outside.c) {
-            *o = l(ci, co);
+            *o = l(ci, co).trunc();
         }
         let mut cut = ClipEnd { x: l(inside.x, outside.x), y: l(inside.y, outside.y), c };
         onto(&mut cut);

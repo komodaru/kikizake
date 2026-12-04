@@ -1480,6 +1480,28 @@ pub fn d3d7wide() -> String {
             writeln!(s, "end");
         }
     }
+    for (ends, device, fmt, line) in [
+        ("two", "rgb", "565", "0xff2ed25c/0xffc33a2c 67974 -67898 -67482 67558"),
+        ("two", "rgb", "555", "0xff54a472/0xffa047e8 65904 -65772 -69184 69316"),
+        ("two", "rgb", "24", "0xff5532c0/0xff995548 -66222 -66304 68738 68656"),
+        ("two", "rgb", "32", "0xff49fcb0/0xff3473e9 -65816 -65810 66360 66366"),
+        ("two", "mmx", "565", "0xff50a082/0xffc01afe -66646 66716 65722 -65652"),
+        ("two", "mmx", "555", "0xffc9785a/0xff3049d9 -68056 -68057 67400 67399"),
+        ("two", "mmx", "24", "0xff089c2f/0xffcef114 -66296 -66291 68712 68717"),
+        ("two", "mmx", "32", "0xff38ac62/0xff0ea001 69586 69638 -68878 -68826"),
+        ("one", "rgb", "24", "0xff3c0544/0xff24842c 68954 68968 10 24"),
+        ("one", "mmx", "32", "0xffbed56f/0xff551a81 -67699 67771 61 11"),
+    ] {
+        writeln!(s, "case line-guard-corner-color-{ends}-{device}-{fmt}
+d3d 7
+d3ddev {device} {fmt} 9 7
+d3drs set 22 1
+d3drs set 9 2
+d3dclear 0xff020509
+d3dline {line}
+d3ddump
+end");
+    }
     s
 }
 

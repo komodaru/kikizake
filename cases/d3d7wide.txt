@@ -896,3 +896,93 @@ d3dclear 0xff0b331b
 d3dline 0xff20a5cc/0xffec4219 92 2147483647 30 34
 d3ddump
 end
+case line-guard-corner-color-two-rgb-565
+d3d 7
+d3ddev rgb 565 9 7
+d3drs set 22 1
+d3drs set 9 2
+d3dclear 0xff020509
+d3dline 0xff2ed25c/0xffc33a2c 67974 -67898 -67482 67558
+d3ddump
+end
+case line-guard-corner-color-two-rgb-555
+d3d 7
+d3ddev rgb 555 9 7
+d3drs set 22 1
+d3drs set 9 2
+d3dclear 0xff020509
+d3dline 0xff54a472/0xffa047e8 65904 -65772 -69184 69316
+d3ddump
+end
+case line-guard-corner-color-two-rgb-24
+d3d 7
+d3ddev rgb 24 9 7
+d3drs set 22 1
+d3drs set 9 2
+d3dclear 0xff020509
+d3dline 0xff5532c0/0xff995548 -66222 -66304 68738 68656
+d3ddump
+end
+case line-guard-corner-color-two-rgb-32
+d3d 7
+d3ddev rgb 32 9 7
+d3drs set 22 1
+d3drs set 9 2
+d3dclear 0xff020509
+d3dline 0xff49fcb0/0xff3473e9 -65816 -65810 66360 66366
+d3ddump
+end
+case line-guard-corner-color-two-mmx-565
+d3d 7
+d3ddev mmx 565 9 7
+d3drs set 22 1
+d3drs set 9 2
+d3dclear 0xff020509
+d3dline 0xff50a082/0xffc01afe -66646 66716 65722 -65652
+d3ddump
+end
+case line-guard-corner-color-two-mmx-555
+d3d 7
+d3ddev mmx 555 9 7
+d3drs set 22 1
+d3drs set 9 2
+d3dclear 0xff020509
+d3dline 0xffc9785a/0xff3049d9 -68056 -68057 67400 67399
+d3ddump
+end
+case line-guard-corner-color-two-mmx-24
+d3d 7
+d3ddev mmx 24 9 7
+d3drs set 22 1
+d3drs set 9 2
+d3dclear 0xff020509
+d3dline 0xff089c2f/0xffcef114 -66296 -66291 68712 68717
+d3ddump
+end
+case line-guard-corner-color-two-mmx-32
+d3d 7
+d3ddev mmx 32 9 7
+d3drs set 22 1
+d3drs set 9 2
+d3dclear 0xff020509
+d3dline 0xff38ac62/0xff0ea001 69586 69638 -68878 -68826
+d3ddump
+end
+case line-guard-corner-color-one-rgb-24
+d3d 7
+d3ddev rgb 24 9 7
+d3drs set 22 1
+d3drs set 9 2
+d3dclear 0xff020509
+d3dline 0xff3c0544/0xff24842c 68954 68968 10 24
+d3ddump
+end
+case line-guard-corner-color-one-mmx-32
+d3d 7
+d3ddev mmx 32 9 7
+d3drs set 22 1
+d3drs set 9 2
+d3dclear 0xff020509
+d3dline 0xffbed56f/0xff551a81 -67699 67771 61 11
+d3ddump
+end
