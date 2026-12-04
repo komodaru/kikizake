@@ -15816,6 +15816,20 @@ end");
 {commands}
 end");
     }
+    // Vertical rounding ties and large periodic origins in the axis-aligned rectangle sampler.
+    for (name, commands) in [
+        ("vertical-first-row-negative", "d2target 3 56\nd2aa aliased\nd2grad 0 17 3 19 lin 22 clamp 1 17.8109130859375 1 16.6859130859375 4 0 255 0 0 255 .5 255 0 0 255 .5 0 255 0 255 1 0 255 0 255\nd2read"),
+        ("vertical-later-row-positive", "d2target 3 56\nd2aa aliased\nd2grad 0 34 3 39 lin 22 clamp 1 36.800445556640625 1 39.331695556640625 4 0 255 0 0 255 .5 255 0 0 255 .5 0 255 0 255 1 0 255 0 255\nd2read"),
+        ("vertical-later-row-negative", "d2target 3 56\nd2aa aliased\nd2grad 0 33 3 39 lin 22 clamp 1 38.6663818359375 1 37.0413818359375 4 0 255 0 0 255 .5 255 0 0 255 .5 0 255 0 255 1 0 255 0 255\nd2read"),
+        ("periodic-large-wrap-clip", "d2target 32 3\nd2aa aliased\nd2clip 0.625 0 27 3 aliased\nd2grad 0 0 27 3 lin 22 wrap -32769 1 -32766.46875 1 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245\nd2unclip\nd2read"),
+        ("periodic-large-mirror-clip", "d2target 32 3\nd2aa aliased\nd2clip 0.625 0 27 3 aliased\nd2grad 0 0 27 3 lin 22 mirror 32769 1 32766.46875 1 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245\nd2unclip\nd2read"),
+        ("periodic-large-wrap-rectangle", "d2target 32 3\nd2aa aliased\nd2grad 11.625 0 32 3 lin 22 wrap -524288.3125 1 -524290.84375 1 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245\nd2read"),
+        ("periodic-large-mirror-rectangle", "d2target 32 3\nd2aa aliased\nd2grad 11.625 0 32 3 lin 22 mirror 524288.3125 1 524290.84375 1 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245\nd2read"),
+    ] {
+        writeln!(s, "case linear-rectangle-precision-{name}
+{commands}
+end");
+    }
     linear_brush_properties(&mut s);
     for (name, commands) in [
         ("vertical-polygon", "d2target 12 12\nd2clear 0 0 0 0\nd2path 0 alt m -3 -3 13 -3 16 14 -3 16 z\nd2xform 1 0 0 1 0 0\nd2aa aliased\nd2gradg 0 lin 22 clamp 3.625 3.5078125 3.625 3.6171875 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245\nd2read"),
