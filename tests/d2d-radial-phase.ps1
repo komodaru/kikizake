@@ -1,6 +1,7 @@
 param(
     [string]$ExecutorsPath = 'exe',
-    [string]$ModelPath
+    [string]$ModelPath,
+    [switch]$WrapSeam
 )
 
 $ErrorActionPreference = 'Stop'
@@ -40,9 +41,48 @@ $palettes = @(
 $cases = [Collections.Generic.List[object]]::new()
 $inputLines = [Collections.Generic.List[string]]::new()
 $phases = [Collections.Generic.HashSet[string]]::new()
-$recordings = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'fixtures/d2d_radial_phase.txt') |
+$fixture = if ($WrapSeam) { 'fixtures/d2d_radial_wrap.txt' } else { 'fixtures/d2d_radial_phase.txt' }
+$recordings = Get-Content -LiteralPath (Join-Path $PSScriptRoot $fixture) |
     Where-Object { $_ -and !$_.StartsWith('#') }
 foreach ($line in $recordings) {
+    if ($WrapSeam) {
+        $orientation, $radius, $focusX, $focusY, $weights = $line -split '\s+'
+        if ($radius -cnotmatch '^\d+(\.\d+)?$' -or $focusX -cnotin '-0.125', '0.125' -or
+            $focusY -cnotin '-0.25', '0.25' -or $weights.Count -ne 6 -or
+            ($weights | Where-Object { $_ -cnotmatch '^\d{1,3}$' -or [int]$_ -lt 1 -or [int]$_ -gt 255 })) {
+            throw "Invalid radial wrap recording $line"
+        }
+        $axis = 'x'
+        # The focus reaches two periods on each side at local y = 0.5 or 3.5.
+        # Each transform places that line on a device row or column.
+        $across = if ($focusY -eq '-0.25') { 0 } else { 3 }
+        $transform = switch -CaseSensitive ($orientation) {
+            'identity' { '1 0 0 1 0 0' }
+            'quarter-turn' {
+                $axis = 'y'
+                $across = 7 - $across
+                '0 1 -1 0 8 0'
+            }
+            'reflect-y' {
+                $across = 7 - $across
+                '1 0 0 -1 0 8'
+            }
+            default { throw "Invalid radial wrap transform $orientation" }
+        }
+        $name = "wrap-seam-$orientation-$radius-$focusX-$focusY"
+        if (!$phases.Add($name)) { throw "Duplicate radial wrap recording $line" }
+        # Red and green plateaus keep the last and first texels fixed as the ramp size changes.
+        $stops = '4 0 0 255 0 255 0.25 0 255 0 255 0.75 255 0 0 255 1 255 0 0 255'
+        $inputLines.AddRange([string[]]@("case $name", 'd2target 20 20', 'd2clear 0 0 0 0', 'd2aa aliased',
+            "d2xform $transform", "d2grad -20 -20 30 30 rad 10 wrap 3 2 $focusX $focusY $radius 0.875 $stops",
+            'd2read', 'end'))
+        $expected = foreach ($weight in $weights) {
+            # Interpolation floors each channel. In the open interval this palette encodes the weight.
+            '00{0:x2}{1:x2}ff' -f ([int]$weight - 1), (255 - [int]$weight)
+        }
+        $cases.Add(@{ Name = $name; Axis = $axis; Along = 0; Across = $across; Pixels = $expected -join ' ' })
+        continue
+    }
     $parameter, $shift, $steps, $positions = $line -split '\s+'
     $translation = [int]$shift
     $delta = [int]$steps
@@ -70,7 +110,7 @@ foreach ($line in $recordings) {
                 "d2xform $transform", "d2grad -20 -20 30 30 rad 22 clamp $ellipse $($palette.Stops)",
                 'd2read', 'end'))
             $expected = foreach ($position in $positions) { Format-RadialSample $palette.Colors $position }
-            $cases.Add(@{ Name = $name; Axis = $axis; Translation = $translation; Pixels = $expected -join ' ' })
+            $cases.Add(@{ Name = $name; Axis = $axis; Along = $translation; Across = 2; Pixels = $expected -join ' ' })
         }
     }
 }
@@ -105,8 +145,8 @@ try {
             }
             $pixels = $index + 4
             $actual = foreach ($offset in 0..5) {
-                $along = $case.Translation + $offset
-                if ($case.Axis -eq 'x') { $x, $y = $along, 2 } else { $x, $y = 2, $along }
+                $along = $case.Along + $offset
+                if ($case.Axis -eq 'x') { $x, $y = $along, $case.Across } else { $x, $y = $case.Across, $along }
                 $output[$pixels + $y].Substring(8 * $x, 8)
             }
             if (($actual -join ' ') -cne $case.Pixels) {
