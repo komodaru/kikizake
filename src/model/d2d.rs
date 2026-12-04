@@ -1639,7 +1639,8 @@ impl Extend {
     }
     /// texel i of a row or column of n (n > 0) by this mode
     fn index(self, i: i64, n: usize) -> usize {
-        let n = n as i64;
+        // All texture lengths come from modeled bitmaps or gradient lookup tables.
+        let Ok(n) = i64::try_from(n) else { return 0; };
         let k = match self {
             Self::Clamp => i.clamp(0, n - 1),
             Self::Wrap => i.rem_euclid(n),
@@ -1648,7 +1649,7 @@ impl Extend {
                 if p < n { p } else { 2 * n - 1 - p }
             }
         };
-        k as usize
+        usize::try_from(k).unwrap_or_default()
     }
 }
 
@@ -2910,7 +2911,7 @@ impl D2d {
         if !(0..8).contains(&g) {
             return Err(Fail::Bad);
         }
-        usize::try_from(g).map_err(|_| Fail::Bad)
+        usize::try_from(g).ok().ok_or(Fail::Bad)
     }
 
     fn bitmap_slot(value: i64) -> Res<usize> {
@@ -2920,7 +2921,7 @@ impl D2d {
     // Bitmap copy coordinates are UINT fields read from Windows LONG tokens.
     fn bitmap_coord(word: &str) -> Res<usize> {
         let value = crate::case::windows_long(word).ok_or(Fail::Bad)?;
-        usize::try_from(value.cast_unsigned()).map_err(|_| Fail::Bad)
+        usize::try_from(value.cast_unsigned()).ok().ok_or(Fail::Bad)
     }
 
     /// the geometry in slot token i; None when there is none ("nogeom" printed)
