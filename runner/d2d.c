@@ -1209,7 +1209,7 @@ static void op_bbrush(void) {
 /* d2line x0 y0 x1 y1 <width> <color>: DrawLine; d2drawrect l t r b <width> <color>:
  * DrawRectangle; d2drawg <g> <width> <color>: DrawGeometry.
  * d2drawgstyle adds d2stroke's seven properties and optional dashes <length>...
- * d2drawell and d2drawrrect accept the same properties after a style marker. */
+ * d2drawrect, d2drawell and d2drawrrect accept the same properties after a style marker. */
 static void op_draw(void) {
     int style_at = is(0, "d2drawgstyle") ? 7 : 0;
     int line = is(0, "d2line"), g = style_at || is(0, "d2drawg");
@@ -1228,7 +1228,7 @@ static void op_draw(void) {
         width = fl(1 + count);
         c = color4(2 + count);
         if (ntok != 6 + count) {
-            if ((ellipse || rounded) && is(6 + count, "style")) style_at = 7 + count;
+            if (!line && is(6 + count, "style")) style_at = 7 + count;
             else bad = 1;
         }
     }
@@ -1260,7 +1260,7 @@ static void op_draw(void) {
         D2D1_ROUNDED_RECT r = { { v[0], v[1], v[2], v[3] }, v[4], v[5] };
         ID2D1RenderTarget_DrawRoundedRectangle(rt, &r, (ID2D1Brush *)b, width, style);
     }
-    else { D2D1_RECT_F r = { v[0], v[1], v[2], v[3] }; ID2D1RenderTarget_DrawRectangle(rt, &r, (ID2D1Brush *)b, width, NULL); }
+    else { D2D1_RECT_F r = { v[0], v[1], v[2], v[3] }; ID2D1RenderTarget_DrawRectangle(rt, &r, (ID2D1Brush *)b, width, style); }
     ID2D1SolidColorBrush_Release(b);
     if (style) ID2D1StrokeStyle_Release(style);
 }
