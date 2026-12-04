@@ -2268,7 +2268,7 @@ impl Ramp {
         if (a == 0.0) == (b == 0.0) || self.tex.len() <= 1 {
             return;
         }
-        let Some([left, top, right, _]) = shape.rectangle_device_bounds(world) else { return };
+        let Some(bounds @ [left, top, right, _]) = shape.rectangle_device_bounds(world) else { return };
         if !left.is_finite() || !top.is_finite() || !right.is_finite() {
             return;
         }
@@ -2313,8 +2313,20 @@ impl Ramp {
                 return;
             }
         }
-        if target.st.aa != Antialias::Aliased || self.ext == Extend::Clamp || left >= right {
+        if self.ext == Extend::Clamp || left >= right {
             return;
+        }
+        if target.st.aa == Antialias::PerPrimitive {
+            // Fractional coverage at rectangle, clip, or layer edges can change
+            // how the scan converter breaks the covered run into spans.
+            let on_pixels = |bounds: [f32; 4]| bounds.into_iter().all(|v| v.fract() == 0.0);
+            let aligned_clips = target.stack.iter().all(|item| match item {
+                Pushed::Clip { clip, .. } => clip.aa == Antialias::Aliased || on_pixels(clip.r),
+                Pushed::Layer(_) => false,
+            });
+            if !on_pixels(bounds) || !aligned_clips {
+                return;
+            }
         }
         let last = step * (device_coord(right) - 0.5) + (c * n - 0.5);
         // A span wholly outside the fixed-point interval uses periodic floating-point sampling.
