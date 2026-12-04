@@ -4245,7 +4245,7 @@ impl D2d {
                     hit(clause::D2D_STROKE_INF);
                     return Ok(());
                 }
-                use super::d2dwiden::{Cap, DashPattern, Join, widen_dashed, widen_with_style};
+                use super::d2dwiden::{Cap, DashPattern, Join, widen_dashed, widen_for_draw};
                 let style = input.as_ref().map(StrokeInput::style).transpose()?;
                 let dashed = input.as_ref().filter(|style| style.dash_style != 0);
                 let special = if dashed.is_none() {
@@ -4261,33 +4261,31 @@ impl D2d {
                 } else {
                     None
                 };
-                let (wind, polys) = if let Some(figs) = special {
-                    (false, figs.into_iter().map(|(_, f)| f.transformed(&world)).collect())
+                let (wind, polys, skipped_short_cubic) = if let Some(figs) = special {
+                    (false, figs.into_iter().map(|(_, f)| f.transformed(&world)).collect(), false)
                 } else {
                     let (_, round, figs) = shape(&g);
                     if curve_points(&figs).any(|(x, y)| !x.is_finite() || !y.is_finite()) {
                         hit(clause::D2D_STROKE_INF);
                         return Ok(());
                     }
-                    let polys = if let Some((input, style)) = dashed.zip(style) {
+                    let (polys, skipped) = if let Some((input, style)) = dashed.zip(style) {
                         let lengths = input.pattern();
                         if lengths.iter().all(|x| *x == 0.0) || lengths.iter().any(|x| x.is_nan()) {
-                            widen_with_style(&figs, round, &world, w, 0.25, style)?
+                            widen_for_draw(&figs, round, &world, w, Some(style))?
                         } else {
                             let cap = Cap::parse(input.caps[2]).ok_or(Fail::Bad)?;
                             let pattern = DashPattern { cap, lengths, offset: input.offset };
-                            widen_dashed(&figs, round, &world, w, 0.25, style, pattern)?
+                            (widen_dashed(&figs, round, &world, w, 0.25, style, pattern)?, false)
                         }
-                    } else if let Some(style) = style {
-                        widen_with_style(&figs, round, &world, w, 0.25, style)?
                     } else {
-                        super::d2dwiden::widen(&figs, round, &world, w, 0.25)?
+                        widen_for_draw(&figs, round, &world, w, style)?
                     };
-                    (true, polys)
+                    (true, polys, skipped)
                 };
                 hit(clause::D2D_STROKE_POLY);
                 let before = tg.px.clone();
-                fill_figs(tg, wind, &polys, &Paint::Solid(premultiply(c)), Blend::Warp)?;
+                fill_figs(tg, wind, &polys, &Paint::Solid(premultiply(c)), Blend::Warp, skipped_short_cubic)?;
                 tg.keep_clipped(&before);
                 return Ok(());
             }
@@ -6009,18 +6007,46 @@ fn fill_with(tg: &mut Target, g: &Geom, paint: &Paint, blend: Blend) -> Res<()> 
 }
 
 /// fill_with of figures (with cubics) already in device space
-fn fill_figs(tg: &mut Target, wind: bool, figs: &[Fig], paint: &Paint, blend: Blend) -> Res<()> {
+fn fill_figs(tg: &mut Target, wind: bool, figs: &[Fig], paint: &Paint, blend: Blend, skipped_short_cubic: bool) -> Res<()> {
     let frame = match tg.st.aa {
         Antialias::Aliased if blend == Blend::Warp => Frame::AliasedWarp,
         Antialias::Aliased => Frame::Aliased,
         Antialias::PerPrimitive => Frame::Antialiased,
     };
-    let ps = match clip_wide_stroke_outline(tg, figs, frame) {
-        Some(clipped) => clipped,
-        None => fixed_curves(tg, figs, frame, CurveClip::StrokeOrLayer)?,
+    // Entirely collapsed flat caps retrace their lines and cover no area.
+    if figs.iter().all(stroke_retraces_line) {
+        return Ok(());
+    }
+    let ps = if skipped_short_cubic && wide_cap_outlines(figs) {
+        clip_flattened_figures_to_guard(figs, frame, GuardAxis::X).unwrap_or_default()
+    } else {
+        match clip_wide_stroke_outline(tg, figs, frame) {
+            Some(clipped) => clipped,
+            None => fixed_curves(tg, figs, frame, CurveClip::StrokeOrLayer)?,
+        }
     };
     fill_fixed(tg, wind, &ps, frame, false, paint, blend);
     Ok(())
+}
+
+fn stroke_retraces_line(figure: &Fig) -> bool {
+    let [Seg::L(point), Seg::L(end)] = figure.segs.as_slice() else { return false };
+    *end == figure.start && [point, end].into_iter().all(|(x, y)| x.is_finite() && y.is_finite())
+}
+
+/// A widened figure reduced to caps fits the device strip cut.
+fn wide_cap_outlines(figs: &[Fig]) -> bool {
+    if figs.iter().any(|fig| fig.closed || fig.segs.len() > 6) {
+        return false;
+    }
+    let mut wide = false;
+    for (x, y) in curve_points(figs) {
+        if !x.is_finite() || !y.is_finite() {
+            return false;
+        }
+        wide |= x.abs().max(y.abs()) > FIXED_SCAN_LIMIT;
+    }
+    wide
 }
 
 /// the pixels of fixed-point polygons, filled by the fill mode and blended

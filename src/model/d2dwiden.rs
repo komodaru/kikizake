@@ -461,9 +461,12 @@ fn short_line(from: V, to: V, tol: f64) -> bool {
     dot(d, d) <= tol * 1e-4
 }
 
-fn point_cubic_below_tolerance(line_start: V, cubic_end: V, tol: f64) -> bool {
-    let delta = sub(cubic_end, line_start);
-    dot(delta, delta) <= tol * tol * 1e-4
+fn short_cubic(start: V, controls: [V; 3], tol: f64) -> bool {
+    let fuzz = tol * tol * 1e-4;
+    controls.into_iter().all(|point| {
+        let delta = sub(point, start);
+        dot(delta, delta) <= fuzz
+    })
 }
 
 fn curve_transform(m: &M, (x, y): P) -> V {
@@ -535,13 +538,27 @@ pub fn widen(figs: &[Fig], round: bool, m: &M, w: f32, tol: f32) -> Res<Vec<Fig>
 }
 
 pub(super) fn widen_with_style(figs: &[Fig], round: bool, m: &M, w: f32, tol: f32, style: Stroke) -> Res<Vec<Fig>> {
+    Ok(widen_stroke(figs, round, m, w, tol, style)?.0)
+}
+
+pub(super) fn widen_for_draw(
+    figs: &[Fig], round: bool, m: &M, w: f32, style: Option<Stroke>,
+) -> Res<(Vec<Fig>, bool)> {
+    let style = style.unwrap_or(Stroke { caps: [Cap::Flat; 2], join: Join::Miter(10.0) });
+    widen_stroke(figs, round, m, w, 0.25, style)
+}
+
+fn widen_stroke(
+    figs: &[Fig], round: bool, m: &M, w: f32, tol: f32, style: Stroke,
+) -> Res<(Vec<Fig>, bool)> {
     let [start_cap, end_cap] = style.caps;
     let corner = |skipped| if round || style.join == Join::Round { Join::Round } else if skipped { Join::Miter(1.0) } else { style.join };
     let tol = flattening_tolerance(tol);
-    let Some(pen) = make_pen(m, w, tol)? else { return Ok(Vec::new()); };
+    let Some(pen) = make_pen(m, w, tol)? else { return Ok((Vec::new(), false)); };
     let lf = |p: P| line_transform(m, p);
     let cf = |p| curve_transform(m, p);
     let mut out = Vec::new();
+    let mut skipped_short_cubic = false;
     for f in figs {
         let start = lf(f.start);
         // Discard the compact arc figure's zero-length sides before the
@@ -559,13 +576,12 @@ pub(super) fn widen_with_style(figs: &[Fig], round: bool, m: &M, w: f32, tol: f3
                 let end = cf(c);
                 // A zero-length source cubic can still have a device extent due to rounding.
                 final_zero_cubic = source == a && a == b && b == c;
-                let empty = final_zero_cubic && point_cubic_below_tolerance(lf(source), end, tol);
+                let empty = final_zero_cubic && short_cubic(lf(source), [end; 3], tol);
                 source = c;
                 Some((DSeg::C(cf(a), cf(b), end), empty))
             }
         }).collect();
         let last_pt = segs.iter().rfind(|(_, empty)| !empty).map(|(segment, _)| segment.end());
-        let linear_or_empty = segs.iter().all(|(segment, empty)| *empty || matches!(segment, DSeg::L(_)));
         if f.closed && (!(round || final_zero_cubic) || source != f.start) && last_pt.is_some_and(|e| e != start) {
             segs.push((DSeg::L(start), false));
         }
@@ -585,7 +601,11 @@ pub(super) fn widen_with_style(figs: &[Fig], round: bool, m: &M, w: f32, tol: f3
             };
             let degenerate = empty || match sg {
                 DSeg::L(q) => short_line(p, q, tol),
-                DSeg::C(a, b, c) => a == p && b == p && c == p,
+                DSeg::C(a, b, c) => {
+                    let short = short_cubic(p, [a, b, c], tol);
+                    skipped_short_cubic |= short;
+                    short
+                },
             };
             if degenerate {
                 skipped = true;
@@ -633,7 +653,7 @@ pub(super) fn widen_with_style(figs: &[Fig], round: bool, m: &M, w: f32, tol: f3
             p = q;
         }
         let Some(mut rs) = rails else {
-            if !f.segs.is_empty() && linear_or_empty {
+            if !f.segs.is_empty() {
                 let caps = if f.closed { [Cap::Round; 2] } else { style.caps };
                 let tangent = (f64::from(m[0]), f64::from(m[1]));
                 out.push(cap_pair(&pen, start, tangent, caps));
@@ -664,7 +684,7 @@ pub(super) fn widen_with_style(figs: &[Fig], round: bool, m: &M, w: f32, tol: f3
         }
     }
     hit(clause::D2D_WIDEN);
-    Ok(out)
+    Ok((out, skipped_short_cubic))
 }
 
 #[derive(Clone, Copy)]
@@ -777,11 +797,8 @@ fn dash_chords(fig: &Fig, round: bool, m: &M, tol: f64) -> Vec<DashChord> {
                 start = finish;
             }
             Seg::C(a, b, c) => {
-                let point_cubic = source == a && a == b && b == c;
                 let [a, b, finish] = [a, b, c].map(|p| curve_transform(m, p));
-                if a == start && b == start && finish == start
-                    || point_cubic && point_cubic_below_tolerance(start, finish, tol)
-                {
+                if short_cubic(start, [a, b, finish], tol) {
                     skipped |= !round;
                     source = c;
                     continue;
