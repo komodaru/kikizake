@@ -767,11 +767,17 @@ fn intersection_point(
                 && (!right_ends_later || left_line.s.0 == left_line.e.0
                     || compare_x(right.a, Q::int(left_line.s)).is_lt())
             {
-                // The exchange keeps the right span's horizontal coordinate.
-                // Its height comes from the first piece of the left span.
+                let left_point = pair_point(left_line, right_line, k < o);
+                // The previous cut can keep both coordinates on the left span
+                // when the two spans converge and that cut's edge from the
+                // left peak ends at or below the incoming right span's original end.
+                if converging && partner_before_crossing(right).is_some_and(|prior| {
+                    prior.tag == left_line.tag && prior.s == left_line.s && prior.e.1 <= right_line.e.1
+                }) {
+                    return Ok(left_point);
+                }
                 let x = pair_point(right_line, left_line, o < k).0;
-                let y = pair_point(left_line, right_line, k < o).1;
-                return Ok((x, y));
+                return Ok((x, left_point.1));
             }
             // At a band merge the earlier right span is on its first piece
             // from a peak. A left span from a separate contour can already
