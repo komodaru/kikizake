@@ -9409,7 +9409,99 @@ end");
     point_rectangle_dash_cases(&mut s);
     transformed_point_rectangle_dash_cases(&mut s);
     line_rectangle_dash_cases(&mut s);
+    sheared_line_rectangle_dash_cases(&mut s);
     s
+}
+
+fn sheared_line_rectangle_dash_cases(s: &mut String) {
+    for (name, commands) in [
+        ("shear-contour-1", "d2target 18 16
+d2aa per
+d2xform 1 .125 -.25 1 4 4
+d2rect 0 0 0 0.125 0
+d2widenstyle 0 0.25 .25 1 2 2 0 10 1 -0.5 1 .125 -.25 1 4 4
+d2drawgstyle 0 0.25 255 255 255 255 1 2 2 0 10 1 -0.5
+d2read"),
+        ("shear-contour-121", "d2target 18 16
+d2aa per
+d2xform 1 .125 -.25 1 4 4
+d2rect 0 0 0 0.125 0
+d2widenstyle 0 0.25 .25 1 2 2 0 10 3 -0.5 1 .125 -.25 1 4 4
+d2drawgstyle 0 0.25 255 255 255 255 1 2 2 0 10 3 -0.5
+d2read"),
+        ("shear-contour-181", "d2target 18 16
+d2aa per
+d2xform 1 .125 -.25 1 4 4
+d2rect 0 0 0 0.125 0
+d2widenstyle 0 0.25 .25 1 2 2 0 10 4 -0.5 1 .125 -.25 1 4 4
+d2drawgstyle 0 0.25 255 255 255 255 1 2 2 0 10 4 -0.5
+d2read"),
+        ("shear-contour-3601", "d2target 18 16
+d2aa per
+d2xform 1 .125 -.25 1 4 4
+d2rect 0 0 0 0 0.125
+d2widenstyle 0 0.25 .25 1 2 2 0 10 1 -0.5 1 .125 -.25 1 4 4
+d2drawgstyle 0 0.25 255 255 255 255 1 2 2 0 10 1 -0.5
+d2read"),
+        ("shear-contour-3673", "d2target 18 16
+d2aa per
+d2xform 1 .125 -.25 1 4 4
+d2rect 0 0 0 0 0.125
+d2widenstyle 0 0.25 .25 1 2 2 0 10 2 0 1 .125 -.25 1 4 4
+d2drawgstyle 0 0.25 255 255 255 255 1 2 2 0 10 2 0
+d2read"),
+        ("shear-contour-3721", "d2target 18 16
+d2aa per
+d2xform 1 .125 -.25 1 4 4
+d2rect 0 0 0 0 0.125
+d2widenstyle 0 0.25 .25 1 2 2 0 10 3 -0.5 1 .125 -.25 1 4 4
+d2drawgstyle 0 0.25 255 255 255 255 1 2 2 0 10 3 -0.5
+d2read"),
+        ("shear-horizontal-draw-1", "d2rect 0 5.9375 0.375 13.9375 0.375
+d2target 18 16
+d2aa per
+d2clear 21 61 93 201
+d2dpi 120 144
+d2xform 1 .375 -.25 .75 2 1
+d2drawrect 5.9375 0.375 13.9375 0.375 3.375 227 31 67 211 style 1 2 3 3 2.5 3 8
+d2flush
+d2read"),
+        ("shear-horizontal-draw-2", "d2rect 0 1.25 -1.0625 9.25 -1.0625
+d2target 18 16
+d2aa per
+d2clear 21 61 93 201
+d2dpi 96 96
+d2xform 1 .375 -.25 .75 2 1
+d2drawgstyle 0 6.25 227 31 67 211 1 2 1 0 1 4 8
+d2flush
+d2read"),
+        ("shear-horizontal-widen-1", "d2rect 0 1.875 0.0 1.96875 0.0
+d2widenstyle 0 6.25 0.25 3 1 3 3 1.375 4 1.5 1 .375 -.25 .75 2 1"),
+        ("shear-vertical-draw-1", "d2rect 0 5.9375 -1.375 5.9375 -1.0625
+d2target 18 16
+d2aa aliased
+d2clear 21 61 93 201
+d2dpi 72 144
+d2xform 1 .375 -.25 .75 2 1
+d2drawgstyle 0 2 227 31 67 211 3 1 3 1 1.375 3 1
+d2flush
+d2read"),
+        ("shear-vertical-draw-2", "d2rect 0 1.875 4.53125 1.875 4.5
+d2target 18 16
+d2aa aliased
+d2clear 21 61 93 201
+d2dpi 96 96
+d2xform .75 -.125 .5 .625 1 4
+d2drawgstyle 0 6.25 227 31 67 211 3 1 2 1 1 5 8 dashes 0 2
+d2flush
+d2read"),
+        ("shear-vertical-widen-1", "d2rect 0 -0.625 0.625 -0.625 1.625
+d2widenstyle 0 1 0.125 3 1 3 0 1.375 4 8 .75 -.125 .5 .625 1 4"),
+    ] {
+        writeln!(s, "case line-rectangle-dash-{name}
+{commands}
+end");
+    }
 }
 
 fn line_rectangle_dash_cases(s: &mut String) {

@@ -818,9 +818,11 @@ fn dash_chords(fig: &Fig, contour: DashContour, m: &M, tol: f64) -> Vec<DashChor
                 if source == p {
                     if contour == DashContour::Rectangle {
                         let [a, b, c, d, _, _] = m.map(f64::from);
-                        let tangent = [(a, b), (c, d), (-a, -b), (-c, -d)][index % 4];
-                        // A collapsed side keeps its transformed direction at
-                        // the same station on the dash pattern.
+                        let orientation = (a * d - b * c).signum();
+                        let perpendicular = [(d, -c), (-b, a), (-d, c), (b, -a)][index % 4];
+                        let tangent = scale(perpendicular, orientation);
+                        // A collapsed side contributes a perpendicular to the
+                        // transformed line at the same dash station.
                         if tangent != (0.0, 0.0) {
                             chords.push(DashChord {
                                 start, finish: start, source_length: Some(0.0),

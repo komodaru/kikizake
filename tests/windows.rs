@@ -805,7 +805,7 @@ fn models_match_windows() {
                 assert_eq!(expected.cases.iter().filter(|(name, _)| name.starts_with("transformed-point-dash-")).count(),
                     24, "{s}-{arch}: transformed point rectangle dash recordings");
                 assert_eq!(expected.cases.iter().filter(|(name, _)| name.starts_with("line-rectangle-dash-")).count(),
-                    22, "{s}-{arch}: collapsed rectangle dash recordings");
+                    34, "{s}-{arch}: collapsed rectangle dash recordings");
                 assert_eq!(expected.cases.iter().filter(|(name, _)| name.starts_with("fill-wide-triangle-")).count(),
                     18, "{s}-{arch}: wide triangle strip recordings");
                 assert_eq!(expected.cases.iter().filter(|(name, _)| name.starts_with("draw-wide-stroke-guard-")).count(),
