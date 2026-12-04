@@ -1639,7 +1639,8 @@ impl Extend {
     }
     /// texel i of a row or column of n (n > 0) by this mode
     fn index(self, i: i64, n: usize) -> usize {
-        let n = n as i64;
+        // All texture lengths come from modeled bitmaps or gradient lookup tables.
+        let Ok(n) = i64::try_from(n) else { return 0; };
         let k = match self {
             Self::Clamp => i.clamp(0, n - 1),
             Self::Wrap => i.rem_euclid(n),
@@ -1648,7 +1649,7 @@ impl Extend {
                 if p < n { p } else { 2 * n - 1 - p }
             }
         };
-        k as usize
+        usize::try_from(k).unwrap_or_default()
     }
 }
 
@@ -2910,7 +2911,17 @@ impl D2d {
         if !(0..8).contains(&g) {
             return Err(Fail::Bad);
         }
-        Ok(g as usize)
+        usize::try_from(g).ok().ok_or(Fail::Bad)
+    }
+
+    fn bitmap_slot(value: i64) -> Res<usize> {
+        usize::try_from(value).ok().filter(|&index| index < 4).ok_or(Fail::Bad)
+    }
+
+    // Bitmap copy coordinates are UINT fields read from Windows LONG tokens.
+    fn bitmap_coord(word: &str) -> Res<usize> {
+        let value = crate::case::windows_long(word).ok_or(Fail::Bad)?;
+        usize::try_from(value.cast_unsigned()).ok().ok_or(Fail::Bad)
     }
 
     /// the geometry in slot token i; None when there is none ("nogeom" printed)
@@ -3283,7 +3294,7 @@ impl D2d {
                     (None, at + 1)
                 } else {
                     let coord = |i: usize| t.get(i).and_then(|word| crate::case::windows_long(word))
-                        .map(|value| value as u32).ok_or(Fail::Bad);
+                        .map(i32::cast_unsigned).ok_or(Fail::Bad);
                     (Some([coord(at)?, coord(at + 1)?]), at + 2)
                 };
                 want(at + 3)?;
@@ -3341,8 +3352,7 @@ impl D2d {
                     None
                 } else {
                     let slot = crate::case::windows_long(&t[1]).ok_or(Fail::Bad)?;
-                    if !(0..4).contains(&slot) { return Err(Fail::Bad); }
-                    Some(slot as usize)
+                    Some(Self::bitmap_slot(i64::from(slot))?)
                 };
                 let Some(parent) = self.parents.pop() else { out.push("nocompat".into()); return Ok(()) };
                 let child = self.t.replace(parent).ok_or(Fail::Bad)?;
@@ -4306,7 +4316,8 @@ impl D2d {
                     return Ok(());
                 };
                 if input.as_ref().is_some_and(|s| !s.valid_enums() || !s.valid_pattern()) {
-                    out.push(format!("{} stroke hr {E_INVALIDARG:08x}", &t[0][2..]));
+                    let name = t.first().and_then(|word| word.strip_prefix("d2")).ok_or(Fail::Bad)?;
+                    out.push(format!("{name} stroke hr {E_INVALIDARG:08x}"));
                     return Ok(());
                 }
                 if tg.fault.is_some() {
@@ -4420,10 +4431,13 @@ impl D2d {
                     (96.0, 96.0)
                 };
                 let bytes_per_pixel = if alpha_only { 1 } else { 4 };
-                let hexs = t.get(data).ok_or(Fail::Bad)?;
-                if len != data + 1 || !(0..4).contains(&i) || !(1..=16).contains(&w) || !(1..=16).contains(&h)
-                    || hexs.len() as i64 != 2 * w * h * bytes_per_pixel as i64
-                {
+                let [hexs] = t.get(data..).ok_or(Fail::Bad)? else { return Err(Fail::Bad); };
+                let slot = Self::bitmap_slot(i)?;
+                let dimension = |value| usize::try_from(value).ok().filter(|size| (1..=16).contains(size)).ok_or(Fail::Bad);
+                let (w, h) = (dimension(w)?, dimension(h)?);
+                let hex_len = w.checked_mul(h).and_then(|count| count.checked_mul(bytes_per_pixel))
+                    .and_then(|bytes| bytes.checked_mul(2)).ok_or(Fail::Bad)?;
+                if hexs.len() != hex_len {
                     return Err(Fail::Bad);
                 }
                 let bytes = bitmap_bytes(hexs)?;
@@ -4432,7 +4446,8 @@ impl D2d {
                     return Ok(());
                 };
                 hit(if from_wic { clause::D2D_BITMAP_WIC } else { clause::D2D_BITMAP });
-                tg.bitmaps[i as usize] = None;
+                let destination = tg.bitmaps.get_mut(slot).ok_or(Fail::Bad)?;
+                *destination = None;
                 let dpi = if null_properties {
                     (96.0, 96.0)
                 } else if dpi == (0.0, 0.0) {
@@ -4469,22 +4484,22 @@ impl D2d {
                 let px = if alpha_only {
                     bytes.into_iter().map(|alpha| [0, 0, 0, alpha]).collect()
                 } else {
-                    bytes.chunks_exact(4).map(|c| [c[0], c[1], c[2], c[3]]).collect()
+                    bytes.as_chunks::<4>().0.to_vec()
                 };
-                tg.bitmaps[i as usize] = Some(Bitmap { alpha_only, alpha, w: w as usize, h: h as usize, dpi, px });
+                *destination = Some(Bitmap { alpha_only, alpha, w, h, dpi, px });
                 out.push("bmp 00000000".into());
                 return Ok(());
             }
             "d2bmpinfo" => {
-                let slot = n(op, 1)?;
-                if len != 2 || !(0..4).contains(&slot) {
+                let slot = Self::bitmap_slot(n(op, 1)?)?;
+                if len != 2 {
                     return Err(Fail::Bad);
                 }
                 let Some(tg) = &self.t else {
                     out.push("nort".into());
                     return Ok(());
                 };
-                let Some(bmp) = &tg.bitmaps[slot as usize] else {
+                let Some(bmp) = tg.bitmaps.get(slot).ok_or(Fail::Bad)? else {
                     out.push("nobmp".into());
                     return Ok(());
                 };
@@ -4498,21 +4513,18 @@ impl D2d {
             }
             "d2bmpcopy" | "d2bmprt" => {
                 let from_target = t[0] == "d2bmprt";
-                let dst = n(op, 1)?;
-                let src = if from_target { None } else { Some(n(op, 2)?) };
-                if !(0..4).contains(&dst) || src.is_some_and(|slot| !(0..4).contains(&slot)) {
-                    return Err(Fail::Bad);
-                }
-                let mut at = if from_target { 2 } else { 3 };
+                let dst = Self::bitmap_slot(n(op, 1)?)?;
+                let src = if from_target { None } else { Some(Self::bitmap_slot(n(op, 2)?)?) };
+                let mut at = if from_target { 2usize } else { 3usize };
                 let mut coords = |count: usize| -> Res<Option<Vec<usize>>> {
                     if t.get(at).is_some_and(|word| word == "null") {
                         at += 1;
                         return Ok(None);
                     }
-                    let values = t.get(at..at + count).ok_or(Fail::Bad)?.iter().map(|word| {
-                        crate::case::windows_long(word).map(|value| value as u32 as usize).ok_or(Fail::Bad)
-                    }).collect::<Res<Vec<_>>>()?;
-                    at += count;
+                    let end = at.checked_add(count).ok_or(Fail::Bad)?;
+                    let values = t.get(at..end).ok_or(Fail::Bad)?.iter().map(|word| Self::bitmap_coord(word))
+                        .collect::<Res<Vec<_>>>()?;
+                    at = end;
                     Ok(Some(values))
                 };
                 let point = coords(2)?;
@@ -4524,14 +4536,12 @@ impl D2d {
                     out.push("nort".into());
                     return Ok(());
                 };
-                let dst = dst as usize;
-                let src = src.map(|slot| slot as usize);
-                let Some(destination) = &tg.bitmaps[dst] else {
+                let Some(destination) = tg.bitmaps.get(dst).ok_or(Fail::Bad)? else {
                     out.push("nobmp".into());
                     return Ok(());
                 };
                 let output = if let Some(src) = src {
-                    let Some(source) = &tg.bitmaps[src] else {
+                    let Some(source) = tg.bitmaps.get(src).ok_or(Fail::Bad)? else {
                         out.push("nobmp".into());
                         return Ok(());
                     };
@@ -4557,36 +4567,46 @@ impl D2d {
                 // Snapshot a bitmap source before borrowing its destination slot.
                 let pixels;
                 let (source_w, source_h) = if let Some(src) = src {
-                    let bitmap = tg.bitmaps[src].as_ref().ok_or(Fail::Bad)?;
+                    let bitmap = tg.bitmaps.get(src).and_then(Option::as_ref).ok_or(Fail::Bad)?;
                     pixels = bitmap.px.clone();
                     (bitmap.w, bitmap.h)
                 } else {
                     pixels = tg.bitmap_pixels();
                     (tg.w, tg.h)
                 };
-                let [x, y] = point.as_deref().map_or([0, 0], |p| [p[0], p[1]]);
-                let [l, t, r, b] = rect.as_deref().map_or([0, 0, source_w, source_h], |r| [r[0], r[1], r[2], r[3]]);
+                let [x, y] = match point.as_deref() {
+                    Some(&[x, y]) => [x, y],
+                    None => [0, 0],
+                    Some(_) => return Err(Fail::Bad),
+                };
+                let [l, t, r, b] = match rect.as_deref() {
+                    Some(&[l, t, r, b]) => [l, t, r, b],
+                    None => [0, 0, source_w, source_h],
+                    Some(_) => return Err(Fail::Bad),
+                };
                 let width = r.min(source_w).saturating_sub(l).min(destination.w.saturating_sub(x));
                 let height = b.min(source_h).saturating_sub(t).min(destination.h.saturating_sub(y));
                 if width != 0 && height != 0 {
-                    let destination = tg.bitmaps[dst].as_mut().ok_or(Fail::Bad)?;
-                    for row in 0..height {
-                        let from = (t + row) * source_w + l;
-                        let to = (y + row) * destination.w + x;
-                        destination.px[to..to + width].copy_from_slice(&pixels[from..from + width]);
+                    let destination = tg.bitmaps.get_mut(dst).and_then(Option::as_mut).ok_or(Fail::Bad)?;
+                    let source_rows = pixels.chunks_exact(source_w).skip(t).take(height);
+                    let destination_rows = destination.px.chunks_exact_mut(destination.w).skip(y).take(height);
+                    if source_rows.len() != height || destination_rows.len() != height {
+                        return Err(Fail::Bad);
+                    }
+                    let source_end = l.checked_add(width).ok_or(Fail::Bad)?;
+                    let destination_end = x.checked_add(width).ok_or(Fail::Bad)?;
+                    for (source, dest) in source_rows.zip(destination_rows) {
+                        let source = source.get(l..source_end).ok_or(Fail::Bad)?;
+                        dest.get_mut(x..destination_end).ok_or(Fail::Bad)?.copy_from_slice(source);
                     }
                 }
                 out.push(format!("{verb} 00000000"));
                 return Ok(());
             }
             "d2bmpmem" => {
-                let slot = n(op, 1)?;
-                if !(0..4).contains(&slot) {
-                    return Err(Fail::Bad);
-                }
+                let slot = Self::bitmap_slot(n(op, 1)?)?;
                 let coord = |i: usize| -> Res<usize> {
-                    t.get(i).and_then(|s| crate::case::windows_long(s))
-                        .map(|n| n as u32 as usize).ok_or(Fail::Bad)
+                    Self::bitmap_coord(t.get(i).ok_or(Fail::Bad)?)
                 };
                 let whole = t.get(2).is_some_and(|s| s == "null");
                 let at = if whole { 3 } else { 6 };
@@ -4600,7 +4620,7 @@ impl D2d {
                     out.push("nort".into());
                     return Ok(());
                 };
-                let Some(bmp) = &mut tg.bitmaps[slot as usize] else {
+                let Some(bmp) = tg.bitmaps.get_mut(slot).ok_or(Fail::Bad)? else {
                     out.push("nobmp".into());
                     return Ok(());
                 };
@@ -4630,10 +4650,8 @@ impl D2d {
                 return Ok(());
             }
             "d2opacitymask" => {
-                let slot = n(op, 1)?;
-                if !(0..4).contains(&slot)
-                    || !matches!(t.get(2).map(String::as_str), Some("graphics" | "natural" | "gdi"))
-                {
+                let slot = Self::bitmap_slot(n(op, 1)?)?;
+                if !matches!(t.get(2).map(String::as_str), Some("graphics" | "natural" | "gdi")) {
                     return Err(Fail::Bad);
                 }
                 let color = color(3)?;
@@ -4658,7 +4676,7 @@ impl D2d {
                 if tg.fault.is_some() {
                     return Ok(());
                 }
-                let Some(bmp) = tg.bitmaps[slot as usize].clone() else { return Ok(()) };
+                let Some(bmp) = tg.bitmaps.get(slot).ok_or(Fail::Bad)?.clone() else { return Ok(()) };
                 if tg.st.aa != Antialias::Aliased {
                     tg.fail(D2DERR_WRONG_STATE, Drawn::Kept);
                     return Ok(());
@@ -4741,14 +4759,12 @@ impl D2d {
                 } else {
                     return Err(Fail::Bad);
                 };
-                if !(0..4).contains(&i) {
-                    return Err(Fail::Bad);
-                }
+                let slot = Self::bitmap_slot(i)?;
                 let Some(tg) = &mut self.t else {
                     out.push("nort".into());
                     return Ok(());
                 };
-                let Some(bmp) = tg.bitmaps[i as usize].as_ref() else { return Ok(()) };
+                let Some(bmp) = tg.bitmaps.get(slot).ok_or(Fail::Bad)? else { return Ok(()) };
                 if tg.fault.is_some() {
                     return Ok(());
                 }
