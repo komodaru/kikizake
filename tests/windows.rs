@@ -177,6 +177,9 @@ fn check_tess_boundary_exchanges(arch: u32, recorded: &case::Output, modeled: &c
         "tess-outer-boundary-exchange-centered", "tess-outer-boundary-exchange-winding-control",
         "tess-left-boundary-exchange-same-row-fixed", "tess-left-boundary-exchange-same-row-centered-zero",
         "tess-left-boundary-exchange-same-row-centered-nonzero",
+        "tess-left-boundary-exchange-same-row-centered-near-row",
+        "tess-left-boundary-exchange-same-row-centered-near-row-scaled",
+        "tess-recut-exchange-left-peak-origin-vertical-return",
     ] {
         let actual = modeled.cases.iter().find(|(n, _)| n == name).map(|(_, rows)| rows);
         assert_eq!(actual, Some(reference(name)), "Windows x{arch} {name}");
