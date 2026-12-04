@@ -15024,6 +15024,78 @@ d2xform 1 0 0 1 0 0
 d2gradg 0 lin 10 clamp 2.5 3.5 4.0 2.0 2 0 231 0 47 255 1 17 255 250 255
 d2read
 end
+case linear-geometry-sampling-device-translated-identity
+d2target 16 16
+d2clear 0 0 0 0
+d2path 0 alt m -4 -3 12 -2 13 12 -4 11 z
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2gradg 0 lin 22 clamp 0.25 1.5 12.25 -7.5 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245
+d2read
+end
+case linear-geometry-sampling-device-translated-transformed
+d2target 16 16
+d2clear 0 0 0 0
+d2path 0 alt m -4 -3 12 -2 13 12 -4 11 z
+d2aa aliased
+d2xform 1 0 0 1 2 -1
+d2gradg 0 lin 22 clamp 0.25 1.5 12.25 -7.5 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245
+d2read
+end
+case linear-geometry-sampling-device-quarter-turn-identity
+d2target 16 16
+d2clear 0 0 0 0
+d2path 0 alt m -4 -3 12 -2 13 12 -4 11 z
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2gradg 0 lin 22 clamp 4.375 1.875 7.375 -1.125 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245
+d2read
+end
+case linear-geometry-sampling-device-quarter-turn-transformed
+d2target 16 16
+d2clear 0 0 0 0
+d2path 0 alt m -4 -3 12 -2 13 12 -4 11 z
+d2aa aliased
+d2xform 0 1 -1 0 12 0
+d2gradg 0 lin 22 clamp 4.375 1.875 7.375 -1.125 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245
+d2read
+end
+case linear-geometry-sampling-device-half-turn-identity
+d2target 16 16
+d2clear 0 0 0 0
+d2path 0 alt m -4 -3 12 -2 13 12 -4 11 z
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2gradg 0 lin 22 clamp 4.125 0.375 19.125 9.375 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245
+d2read
+end
+case linear-geometry-sampling-device-half-turn-transformed
+d2target 16 16
+d2clear 0 0 0 0
+d2path 0 alt m -4 -3 12 -2 13 12 -4 11 z
+d2aa aliased
+d2xform -1 0 0 -1 13 12
+d2gradg 0 lin 22 clamp 4.125 0.375 19.125 9.375 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245
+d2read
+end
+case linear-geometry-sampling-device-reflected-identity
+d2target 16 16
+d2clear 0 0 0 0
+d2path 0 alt m -4 -3 12 -2 13 12 -4 11 z
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2gradg 0 lin 22 clamp 3.5 3.125 9.125 6.5 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245
+d2read
+end
+case linear-geometry-sampling-device-reflected-transformed
+d2target 16 16
+d2clear 0 0 0 0
+d2path 0 alt m -4 -3 12 -2 13 12 -4 11 z
+d2aa aliased
+d2xform -1 0 0 1 12 0
+d2gradg 0 lin 22 clamp 3.5 3.125 9.125 6.5 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245
+d2read
+end
 case linear-brush-identity-rectangle-aliased-clamp-full
 d2target 8 7
 d2aa aliased
