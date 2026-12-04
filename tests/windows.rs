@@ -806,7 +806,7 @@ fn models_match_windows() {
                 assert_eq!(expected.cases.iter().filter(|(name, _)| name.starts_with("draw-leading-dash-boundary-")).count(),
                     4, "{s}-{arch}: leading stationary dash pixels");
                 assert_eq!(expected.cases.iter().filter(|(name, _)| name.starts_with("fill-mesh-")).count(),
-                    48, "{s}-{arch}: mesh recordings");
+                    58, "{s}-{arch}: mesh recordings");
                 let pixels = |name: &str| {
                     let (_, lines) = expected.cases.iter().find(|(n, _)| n == name).expect("missing diagonal recording");
                     let i = lines.iter().position(|line| line == "px 0 8 8 32").expect("missing diagonal pixels");
