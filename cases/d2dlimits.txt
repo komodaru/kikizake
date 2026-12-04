@@ -45790,6 +45790,54 @@ case shared-vertex-left-exchange-third-contour-shared-start
 d2path 0 wind m -121.625 9.1875 -569.625 121.1875 -913.625 -674.8125 z m -1507.625 -158.8125 -373.625 -956.8125 -121.625 9.1875 z m -13.625 -290.8125 -121.625 9.1875 -569.625 121.1875 z m -7.625 845.1875 -889.625 -302.8125 -121.625 9.1875 z
 d2tess 0
 end
+case shared-vertex-coincident-crossing-axis
+d2path 0 alt m 96 -4 75 17 -114 6 z m 138 -144 -72 76 54 -77 z m 96 -4 -93 5 96 29 z
+d2tess 0
+end
+case shared-vertex-coincident-crossing-steep
+d2path 0 alt m 17 20 -18 8 42 -16 z m 17 -42 42 -16 -38 16 z m -13 19 32 -44 -3 -21 z
+d2tess 0
+end
+case shared-vertex-coincident-crossing-reversed
+d2path 0 alt m 56 156 4 20 -48 -132 z m -100 24 56 -12 -22 -36 z m -22 -19 56 -12 -74 18 z
+d2tess 0
+end
+case shared-vertex-coincident-crossing-crossing-rational
+d2path 0 alt m 208 -79 -44 52 -44 17 z m 61 -206 -23 78 40 -168 z m -170 65 -44 44 208 -79 z
+d2tess 0
+end
+case shared-vertex-coincident-crossing-fractional
+d2path 0 alt m -41.75 2.5 30.5 -1.75 26.25 8.75 z m 13.5 -11.5 30.5 -1.75 -33.25 2.0 z m 0.75 6.5 -24.75 -23.25 30.5 28.75 z
+d2tess 0
+end
+case shared-vertex-coincident-crossing-sheared
+d2path 0 alt m -7.0 -19.0 1.5 -13.75 9.0 23.0 z m 3.0 2.0 -82.5 -34.75 80.0 33.5 z m 11.0 28.25 22.5 28.25 -7.0 -19.0 z
+d2tess 0
+end
+case shared-vertex-coincident-crossing-scaled
+d2path 0 alt m 1904 4736 -2848 -7056 608 1744 z m -3712 1936 3200 -1648 3200 -1200 z m 3200 -1648 -4576 2384 3200 -1072 z
+d2tess 0
+end
+case shared-vertex-coincident-crossing-small
+d2path 0 alt m 1.6875 1.4375 -0.9375 -0.75 0.9375 2.4375 z m 1.3125 -0.1875 -2.4375 0.4375 -1.6875 -0.6875 z m 1.3125 -0.1875 -1.6875 -1.4375 -2.8125 0.5 z
+d2tess 0
+end
+case shared-vertex-coincident-crossing-distinct-ends
+d2path 0 alt m -44 9 21 -15 41 -8 z m -34 23 -39 8 11 -2 z m 36 101 -34 -95 6 -13 z
+d2tess 0
+end
+case shared-vertex-coincident-crossing-earlier-boundary-cut
+d2path 0 alt m -74 58 62 -43 -74 53 z m -91 65 62 -43 -57 17 z m 79 182 28 85 -74 -169 z
+d2tess 0
+end
+case shared-vertex-coincident-crossing-additional-contour
+d2path 0 alt m 4.8125 -2.1875 -1.6875 0.8125 1.5625 1.25 z m -5.75 2.6875 4.8125 -2.1875 -4.125 3.3125 z m -1.6875 -2.5625 6.4375 9.9375 -0.0625 2.5 z m 0.6875 4.25 -2.5 -1.25 4.0625 0.6875 z
+d2tess 0
+end
+case shared-vertex-coincident-crossing-shared-peak
+d2path 0 alt m -576 1960 160 -912 1264 -4280 z m 1448 -800 -944 376 1632 -632 z m -208 88 528 -160 1632 -632 z
+d2tess 0
+end
 case tess-boundary-exchange-overlap
 d2path 0 wind m 0 0 4 0 -1 4 z m 0 0 1 4 -4 0 z
 d2tess 0
