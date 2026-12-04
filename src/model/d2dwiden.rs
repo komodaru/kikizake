@@ -1092,7 +1092,7 @@ impl ScaledDashCursor {
     }
 }
 
-fn dash_spans(lengths: &[f64], raw_phase: f64, raw_period: f64, scale: f64, edges: &[DashEdge], closed: bool) -> Res<Vec<DashSpan>> {
+fn dash_spans(lengths: &[f64], raw_phase: f64, raw_period: f64, scale: f64, edges: &[DashEdge], closed: bool, contour: DashContour) -> Res<Vec<DashSpan>> {
     let phase = raw_phase * scale;
     let period = raw_period.max(MIN_DASH_PERIOD);
     let length = edges.last().map_or(0.0, |edge| edge.to);
@@ -1148,12 +1148,15 @@ fn dash_spans(lengths: &[f64], raw_phase: f64, raw_period: f64, scale: f64, edge
             };
             (to, to_distance)
         };
-        if !closed && length > 0.0 && (to - length).abs() * last_station_scale < 1e-6 {
+        // A cut slightly before or after the line rectangle seam consumes the endpoint.
+        // An exact cut follows the usual closed-contour handling.
+        let near_line_seam = closed && contour == DashContour::LineRectangle && to != length;
+        if (!closed || near_line_seam) && length > 0.0 && (to - length).abs() * last_station_scale < 1e-6 {
             if index % 2 == 0 {
                 spans.push(DashSpan { from: from.max(0.0).min(length), to: length, cut_distances: [from_distance, None],
                     starts_figure: from < 0.0 || index == 0, joins_seam: false, terminal_boundary: true,
                     cuts_before_tail: has_stationary_tail && from < length, dot_boundary: None });
-            } else if !has_stationary_tail && spans.last().is_none_or(|s| s.to < length) {
+            } else if !closed && !has_stationary_tail && spans.last().is_none_or(|s| s.to < length) {
                 // A gap ending before a returning cubic does not create a terminal dot.
                 spans.push(DashSpan { from: length, to: length, cut_distances: [None; 2], starts_figure: false,
                     joins_seam: false, terminal_boundary: true, cuts_before_tail: false, dot_boundary: None });
@@ -1381,7 +1384,7 @@ pub(super) fn widen_dashed(figs: &[Fig], contour: DashContour, m: &M, w: f32, to
         let edges = dash_edges(fig, contour, m, tol, phase, period, scale)?;
         let (Some(first), Some(last)) = (edges.first(), edges.last()) else {
             if !fig.segs.is_empty()
-                && dash_spans(&lengths, phase, period, scale, &[], false)?.first().is_some_and(|s| s.starts_figure)
+                && dash_spans(&lengths, phase, period, scale, &[], false, contour)?.first().is_some_and(|s| s.starts_figure)
             {
                 let caps = if fig.closed { [Cap::Round; 2] } else { stroke.caps };
                 let tangent = (f64::from(m[0]), f64::from(m[1]));
@@ -1391,7 +1394,7 @@ pub(super) fn widen_dashed(figs: &[Fig], contour: DashContour, m: &M, w: f32, to
         };
         // Test the phase at station zero before closing a loop with no advancing chord.
         let stationary_loop = fig.closed && last.to == 0.0;
-        let mut spans = dash_spans(&lengths, phase, period, scale, &edges, fig.closed && !stationary_loop)?;
+        let mut spans = dash_spans(&lengths, phase, period, scale, &edges, fig.closed && !stationary_loop, contour)?;
         if stationary_loop {
             // A gap ending here does not start a new dash on the closed loop.
             spans.retain(|span| span.starts_figure);
