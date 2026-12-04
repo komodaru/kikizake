@@ -87,6 +87,12 @@ fn check_tess_workspace(arch: u32, recorded: &case::Output, modeled: &case::Outp
             }
         }
     }
+    let minimum_extent = recorded.cases.iter().filter(|(name, _)| name.starts_with("tess-workspace-minimum-extent-"));
+    assert_eq!(minimum_extent.clone().count(), 8, "Windows x{arch}: minimum tessellation extent recordings");
+    for reference in minimum_extent {
+        let name = &reference.0;
+        assert_eq!(modeled.cases.iter().find(|(n, _)| n == name), Some(reference), "{name} on Windows x{arch}");
+    }
 }
 
 fn check_tess_hollow_workspace(arch: u32, recorded: &case::Output, modeled: &case::Output) {
