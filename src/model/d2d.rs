@@ -1783,22 +1783,22 @@ impl HorizontalRamp {
     fn sample(&self, x: usize, n: usize) -> Option<(i64, u32)> {
         match *self {
             Self::Fixed { left, start, step } if x >= left => {
-                let distance = i64::try_from(x - left).ok()?;
+                let distance = i64::try_from(x.checked_sub(left)?).ok()?;
                 Some(fixed_ramp_sample((start + step * distance + 128) >> 8))
             }
             Self::Wide { left, right, start, step } if (left..right).contains(&x) => {
                 const BAND_COLUMNS: usize = 16;
                 const LANES: usize = 4;
-                let tile = x - x % BAND_COLUMNS;
+                let tile = x.saturating_sub(x % BAND_COLUMNS);
                 let band = tile.max(left);
-                let end = right.min(tile + BAND_COLUMNS);
-                let offset = x - band;
+                let end = right.min(tile.saturating_add(BAND_COLUMNS));
+                let offset = x.saturating_sub(band);
                 let lane = offset % LANES;
-                let mut u = start + step * device_coord(band - left);
+                let mut u = start + step * device_coord(band.saturating_sub(left));
                 for _ in 0..offset / LANES {
                     u += step * device_coord(LANES);
                 }
-                if x - lane + LANES <= end {
+                if end.saturating_sub(x.saturating_sub(lane)) >= LANES {
                     u += step * device_coord(lane);
                 } else {
                     // A short group finishes with scalar additions.
@@ -1806,9 +1806,15 @@ impl HorizontalRamp {
                         u += step;
                     }
                 }
-                Some(ramp_texel(u * device_coord(n) - 0.5, 0.5))
+                let position = u * device_coord(n) - 0.5;
+                // A signed 24.8 overflow has zero phase in these periodic ramps.
+                if position.abs() >= 8_388_608.0 {
+                    Some((0, 0))
+                } else {
+                    Some(ramp_texel(position, 0.5))
+                }
             }
-            _ => None,
+            Self::Fixed { .. } | Self::Wide { .. } => None,
         }
     }
 }
