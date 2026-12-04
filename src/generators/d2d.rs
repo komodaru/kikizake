@@ -9476,6 +9476,7 @@ end");
     reflected_rectangle_dash_cases(&mut s);
     line_dash_seam_cases(&mut s);
     curve_dash_seam_cases(&mut s);
+    opacity_mask_dyadic_cases(&mut s);
     s
 }
 
@@ -13012,6 +13013,33 @@ d2target 1 1
 d2aa aliased
 d2bmp 0 {mask}
 d2opacitymask 0 {args} null
+d2read
+end");
+    }
+}
+
+fn opacity_mask_dyadic_cases(s: &mut String) {
+    for (name, mask, transform, content, rectangles) in [
+        ("bgra-double", "2 2 00000022000000b300000077000000ec", "1 0 0 1 0 0", "graphics", ".25 .125 4.25 4.125 null"),
+        ("bgra-half-quarter-turn", "4 2 00000000000000f100000055000000d9000000fd00000033000000af00000074", "0 1 -1 0 7.0625 .1875", "natural", ".0625 .5 2.0625 8.5 null"),
+        ("bgra-crop-reflected-x", "2 2 00000011000000aa000000ed00000040", "-1 0 0 1 7.125 .0625", "gdi", ".1875 .3125 5.1875 3.3125 .25 .125 1.5 1.625"),
+        ("bgra-crop-reversed-axis-exchange", "2 2 000000a200000012000000eb0000007c", "0 -1 -1 0 7.1875 7.125", "graphics", ".09375 .25 .9375 6.25 .0625 .125 1.75 1.625"),
+        ("bgra-one-by-four-sixteen", "1 4 000000ff0000001b000000e00000003d", "1 0 0 1 .0625 .125", "natural", "0 -10.0625 3 53.9375 0 0 .75 4"),
+        ("a8-padded-row-fractional-shift", "2 4 a8 336612f5a18b97ff", "1 0 0 1 .0625 -.1875", "graphics", "null null"),
+        ("a8-four-by-two-crop", "4 2 a8 ae66192cfba4da16", "1 0 0 -1 .3125 6.5", "gdi", ".25 .5 6.75 2 .125 .25 3.375 1.75"),
+        ("a8-eight-by-two-sixteen", "8 2 a8 12f43ae76ad89cc4f218ae24529c0b7a", "0 -1 1 0 .5 7.5", "natural", "-9.75 .25 2.25 7.25 1 .125 1.75 1.875"),
+        ("a8-one-by-two-translated", "1 2 a8 23dd", "0 1 1 0 .1875 1.125", "graphics", ".0625 .25 1.0625 4.25 null"),
+        ("a8-sixteen-byte-row", "16 1 a8 10f12bd437c643b84faa5b9c678e7380", "1 0 0 1 4.0625 .25", "graphics", "-8.25 0 -.25 4 null"),
+        ("bgra-mixed-scale-cancelled-translation", "2 2 0000000c000000ea0000007300000091", "1 0 0 1 511.9375 -511.9375", "gdi", "-511.875 512 -495.875 513 null"),
+        ("bgra-cropped-default-destination", "2 4 00000042000000ab000000a0000000120000008d0000004b000000df00000077", "0 1 1 0 1.0625 .1875", "natural", "null .125 .25 1.75 3.75"),
+    ] {
+        writeln!(s, "case opacity-mask-dyadic-{name}
+d2target 8 8
+d2aa aliased
+d2clear 22 111 73 126
+d2bmp 0 {mask}
+d2xform {transform}
+d2opacitymask 0 {content} 147 59 206 197 {rectangles}
 d2read
 end");
     }
