@@ -812,11 +812,15 @@ impl DashEdge {
     }
 }
 
+fn rectangle_perpendicular(m: &M, side: usize) -> V {
+    let [a, b, c, d, _, _] = m.map(f64::from);
+    [(d, -c), (-b, a), (-d, c), (b, -a)][side % 4]
+}
+
 fn rectangle_zero_tangent(m: &M, side: usize) -> V {
     let [a, b, c, d, _, _] = m.map(f64::from);
     let orientation = (a * d - b * c).signum();
-    let perpendicular = [(d, -c), (-b, a), (-d, c), (b, -a)][side % 4];
-    scale(perpendicular, orientation)
+    scale(rectangle_perpendicular(m, side), orientation)
 }
 
 fn dash_chords(fig: &Fig, contour: DashContour, m: &M, tol: f64) -> Vec<DashChord> {
@@ -1192,9 +1196,10 @@ fn widen_rectangle_point(pen: &Pen, p: V, join: Join, zero_pattern: bool) -> Res
 fn widen_line_rectangle(pen: &Pen, fig: &Fig, m: &M, join: Join) -> Res<Fig> {
     let [Seg::L(a), Seg::L(b), Seg::L(c)] = fig.segs.as_slice() else { return Err(Fail::Bad); };
     let points = [fig.start, *a, *b, *c].map(|p| line_transform(m, p));
+    // The all-zero dash walk retains the perpendicular before the orientation correction.
     let tangents = std::array::from_fn(|i| {
         let tangent = sub(points[(i + 1) % 4], points[i]);
-        if tangent == (0.0, 0.0) { rectangle_zero_tangent(m, i) } else { tangent }
+        if tangent == (0.0, 0.0) { rectangle_perpendicular(m, i) } else { tangent }
     });
     widen_rectangle_sides(pen, points, tangents, join, true)
 }

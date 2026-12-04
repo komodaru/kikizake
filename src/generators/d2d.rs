@@ -9509,6 +9509,10 @@ d2xform 0 1 -1 0 12 1
 d2drawgstyle 0 2.625 227 31 67 211 2 2 2 1 10 5 0.75 dashes 0 0 0
 d2flush
 d2read"),
+        ("zero-pattern-reflected-world-horizontal", "d2rect 0 1.90625 1.25 9.15625 1.25
+d2widenstyle 0 0.375 0.5 3 1 3 1 10 5 2.0 -1 0 0 1 10 2 dashes 0"),
+        ("zero-pattern-reflected-world-vertical", "d2rect 0 2.84375 -0.25 2.84375 0.5
+d2widenstyle 0 0.125 0.25 2 2 1 2 1.25 5 -1.875 -1 0 0 1 10 2 dashes 0"),
     ] {
         writeln!(s, "case implicit-rectangle-widen-{name}\n{commands}\nend");
     }
