@@ -15802,6 +15802,20 @@ d2read
 end");
         }
     }
+    // The first covered pixel and the horizontal step are rounded independently.
+    for (name, commands) in [
+        ("direct-clamp-aliased", "d2target 10 7\nd2aa aliased\nd2grad 0.625 -1 12 9 lin 22 clamp 5.7406005859375 3 6.8656005859375 3 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245\nd2read"),
+        ("clip-clamp-per", "d2target 10 7\nd2aa per\nd2clip 0.625 0 10 7 per\nd2grad -2 -1 12 9 lin 22 clamp 5.7406005859375 3 6.8656005859375 3 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245\nd2unclip\nd2read"),
+        ("transform-clamp-per-negative", "d2target 10 7\nd2aa per\nd2xform 0 1 -1 0 10 0\nd2grad -1 -2 9 9.375 lin 22 clamp 3 4.7406091690063477 3 5.8656091690063477 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245\nd2read"),
+        ("path-mirror-aliased-negative", "d2target 10 7\nd2aa aliased\nd2path 0 alt m 0.625 -1 12 -1 12 9 0.625 9 z\nd2gradg 0 lin 10 mirror 6.4912607669830322 3 3.9600107669830322 3 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245\nd2read"),
+        ("path-wrap-per", "d2target 10 7\nd2aa per\nd2path 0 alt m 0.625 -1 12 -1 12 9 0.625 9 z\nd2gradg 0 lin 10 wrap 4.5087778568267822 3 7.0400278568267822 3 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245\nd2read"),
+        ("clip-wrap-aliased-negative", "d2target 10 7\nd2aa aliased\nd2clip 0.625 0 10 7 aliased\nd2grad -2 -1 12 9 lin 10 wrap 6.4912607669830322 3 3.9600107669830322 3 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245\nd2unclip\nd2read"),
+        ("layer-clamp-aliased", "d2target 16 16\nd2aa aliased\nd2layer 3 -2 18 18 1\nd2grad -4 -2 18 18 lin 22 clamp 5.7406005859375 3 6.8656005859375 3 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245\nd2poplayer\nd2read"),
+    ] {
+        writeln!(s, "case linear-rectangle-span-{name}
+{commands}
+end");
+    }
     linear_brush_properties(&mut s);
     for (name, commands) in [
         ("vertical-polygon", "d2target 12 12\nd2clear 0 0 0 0\nd2path 0 alt m -3 -3 13 -3 16 14 -3 16 z\nd2xform 1 0 0 1 0 0\nd2aa aliased\nd2gradg 0 lin 22 clamp 3.625 3.5078125 3.625 3.6171875 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245\nd2read"),
