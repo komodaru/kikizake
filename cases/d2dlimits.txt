@@ -51225,3 +51225,123 @@ d2xform 1 0 0 1 0 0
 d2fill 0 0 1 1 23 191 97 255
 d2read
 end
+case widen-stationary-seam-flat
+d2path 0 wind m 0 0 c 0.02 0.03 -0.016 0.012 0.0 0.0 z
+d2widenstyle 0 2 .25 0 0 0 0 4 5 0 1 0 0 1 0 0 dashes .75 .5
+end
+case widen-stationary-seam-control-gap
+d2path 0 wind m 0 0 c 0.02 0.03 -0.016 0.012 0.0 0.0 z
+d2widenstyle 0 2 .25 0 0 0 0 4 5 -.25 1 0 0 1 0 0 dashes .4 .7
+end
+case widen-stationary-seam-zero-gap
+d2path 0 wind m 0 0 c 0.02 0.03 -0.016 0.012 0.0 0.0 z
+d2widenstyle 0 2 .25 0 0 0 0 4 5 .375 1 0 0 1 0 0 dashes .5 0
+end
+case widen-stationary-seam-round-caps
+d2path 0 wind m 0 0 c 0.02 0.03 -0.016 0.012 0.0 0.0 z
+d2widenstyle 0 2 .25 2 2 2 2 4 5 0 1 0 0 1 0 0 dashes .75 .5
+end
+case widen-stationary-seam-rotation
+d2path 0 wind m 0 0 c 0.02 0.03 -0.016 0.012 0.0 0.0 z
+d2widenstyle 0 2 .25 0 0 0 0 4 5 0 0 1 -1 0 3 1 dashes .75 .5
+end
+case widen-stationary-seam-collinear
+d2path 0 wind m 0 0 c 0 0.03 0 -0.02 0.0 0.0 z
+d2widenstyle 0 2 .25 0 0 0 0 4 5 .375 1 0 0 1 0 0 dashes .5 0
+end
+case widen-stationary-seam-small-controls
+d2path 0 wind m 0 0 c 0.0035 0.0045 -0.0005 0.006 0.0 0 z
+d2widenstyle 0 4 .5 0 3 1 0 4 5 .25 0 1 -1 0 1 3 dashes .125 .125
+end
+case widen-stationary-seam-two-cubics
+d2path 0 wind m 0 0 c -0.0721051995 0.0474306986 0.0362769991 -0.00170285667 0 0 c 0.0561571935 -0.0618705578 -0.0798436663 -0.0811819912 0 0 z
+d2widenstyle 0 1 1 1 0 0 3 4 5 1 1 .25 -.5 1 0 0 dashes .18 .01 .04
+end
+case widen-stationary-seam-three-with-line
+d2path 0 wind m -6 2 c -5.98370692 1.9967946 -6.00998044 2.00536765 -6 2 c -6.00720378 2.01541267 -6.00303888 2.00254512 -6 2 c -5.99813127 2.01660492 -5.9970912 1.99467655 -6 2 -6 2 z
+d2widenstyle 0 2 0.125 1 2 2 2 4 5 0 0 1 -1 0 2 3 dashes .18 .01 .04
+end
+case widen-stationary-seam-contracted-four-cubics
+d2path 0 wind m -6 2 c -6.25366042 2.16350783 -5.7705621 1.84021685 -6 2 c -5.88797726 1.91491918 -5.94057572 1.96466694 -6 2 c -6.12795522 1.92820986 -5.91185177 1.93206286 -6 2 -6 2 c -5.79151381 1.76827503 -6.15830929 2.27161499 -6 2 -6 2 z
+d2widenstyle 0 1 1 3 1 1 2 4 5 -0.25 0.5 0 0 0.25 .5 .25 dashes .5 .25 .125 .25
+end
+case widen-stationary-seam-control-gap-end
+d2path 0 wind m 0 0 c -0.05333123 0.0665997314 -0.0361531313 -0.0203576674 0 0 c 0.0398178091 0.0380851248 0.0110405647 0.0513569688 0 0 c 0.0259719775 -0.00752265202 -0.0181495722 0.00273613631 0 0 z
+d2widenstyle 0 3.5 0.5 3 1 1 3 4 5 0.75 0 1 -1 0 2 3 dashes .5 .25 .125 .25
+end
+case widen-stationary-seam-control-reflected-gap-end
+d2path 0 wind m 3 1 c 3.02366069 1.03532214 3.03634405 0.986808482 3 1 3 1 z
+d2widenstyle 0 9 0.5 2 2 3 2 4 5 0.75 -1 0 0 1 7 0 dashes .5 .25 .125 .25
+end
+case draw-stationary-seam-aliased
+d2target 14 7
+d2aa aliased
+d2clear 31 79 113 177
+d2dpi 96 96
+d2xform 0 1 -1 0 3 1
+d2path 0 wind m 0 0 c 0.02 0.03 -0.016 0.012 0.0 0.0 z
+d2drawgstyle 0 2 182 79 143 211 0 0 0 0 4 5 0 dashes .75 .5
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 23 191 97 255
+d2read
+end
+case draw-stationary-seam-antialiased
+d2target 14 7
+d2aa per
+d2clear 31 79 113 177
+d2dpi 96 96
+d2xform 0 1 -1 0 3 1
+d2path 0 wind m 0 0 c 0.02 0.03 -0.016 0.012 0.0 0.0 z
+d2drawgstyle 0 2 182 79 143 211 2 2 2 2 4 5 0 dashes .75 .5
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 23 191 97 255
+d2read
+end
+case draw-stationary-seam-control-gap
+d2target 14 7
+d2aa per
+d2clear 31 79 113 177
+d2dpi 96 96
+d2xform 0 1 -1 0 3 1
+d2path 0 wind m 0 0 c 0.02 0.03 -0.016 0.012 0.0 0.0 z
+d2drawgstyle 0 2 182 79 143 211 0 0 0 0 4 5 -.25 dashes .4 .7
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 23 191 97 255
+d2read
+end
+case draw-stationary-seam-rotated-small-controls
+d2target 14 7
+d2aa per
+d2clear 31 79 113 177
+d2dpi 96 96
+d2xform 0 1 -1 0 1 3
+d2path 0 wind m 0 0 c 0.0035 0.0045 -0.0005 0.006 0.0 0 z
+d2drawgstyle 0 4 182 79 143 211 0 3 1 0 4 5 .25 dashes .125 .125
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 23 191 97 255
+d2read
+end
+case widen-stationary-tail-rotated-repeated-lines
+d2path 0 wind m 0 0 c 0.00862389351 -0.0059388076 0.000995798902 -0.00953338406 0 0 c 0.0102972167 0.0046262217 -0.000993298007 -0.000747790343 0 0 0 0 c 0.0179323615 0.0110303178 0.0180665696 0.0027093238 0 0 c 0.0301113344 0.0112019128 0.0141850207 -0.0224602172 0 0 0 0 z
+d2widenstyle 0 9 0.125 1 0 2 3 4 5 0.5 0 1 -1 0 2 3 dashes 1 1
+end
+case widen-stationary-tail-sheared-final-line
+d2path 0 wind m 0.25 0.5 c 0.242580415 0.45791333 0.2441129 0.505660061 0.25 0.5 c 0.178273578 0.562310523 0.319718148 0.496437625 0.25 0.5 c 0.209511629 0.536489258 0.295901177 0.511139321 0.25 0.5 c 0.275779024 0.498669409 0.309412313 0.53782046 0.25 0.5 0.25 0.5 z
+d2widenstyle 0 0.25 0.5 2 2 1 1 4 5 1 1 .25 -.5 1 0 0 dashes 0 .25
+end
+case widen-stationary-tail-miter-limit
+d2path 0 wind m 0 0 c -0.0142063142 0.0181322162 0.0108394008 -0.00929578191 0 0 c 0.0332502293 -0.0279810934 -0.0148786846 -0.013234613 0 0 c 0.0124375891 0.00339871758 -0.00555708212 -0.0116943211 0 0 c 0.0171891182 -0.0257636801 -0.0223083016 0.00506189511 0 0 0 0 z
+d2widenstyle 0 2 0.125 1 1 2 0 4 5 0.18 1 .25 -.5 1 0 0 dashes .5 .25 .125 .25
+end
+case widen-stationary-tail-reflected-final-line
+d2path 0 wind m -6 2 c -6.11523833 1.97724252 -5.88260844 1.94947874 -6 2 -6 2 z
+d2widenstyle 0 0.25 0.5 0 3 0 1 4 5 0.375 -1 0 0 1 7 0 dashes .5 .25 .125 .25
+end
+case widen-stationary-tail-contracted-short-cubic
+d2path 0 wind m 3 1 c 3.02638231 0.987849905 3.00125251 1.00515057 3 1 c 2.99560593 0.993519573 2.99405476 0.998358057 3 1 c 2.9976663 1.00024762 2.99820851 1.00201812 3 1 z
+d2widenstyle 0 1 0.125 3 1 1 1 4 5 1 0.5 0 0 0.25 .5 .25 dashes 0 .25
+end

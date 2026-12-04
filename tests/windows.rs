@@ -735,6 +735,12 @@ fn models_match_windows() {
                     15, "{s}-{arch}: returning cubic dash outlines");
                 assert_eq!(expected.cases.iter().filter(|(name, _)| name.starts_with("draw-returning-dash-")).count(),
                     8, "{s}-{arch}: returning cubic dash pixels");
+                assert_eq!(expected.cases.iter().filter(|(name, _)| name.starts_with("widen-stationary-seam-")).count(),
+                    12, "{s}-{arch}: stationary seam dash outlines");
+                assert_eq!(expected.cases.iter().filter(|(name, _)| name.starts_with("draw-stationary-seam-")).count(),
+                    4, "{s}-{arch}: stationary seam dash pixels");
+                assert_eq!(expected.cases.iter().filter(|(name, _)| name.starts_with("widen-stationary-tail-")).count(),
+                    5, "{s}-{arch}: stationary seam joins after skipped segments");
                 let pixels = |name: &str| {
                     let (_, lines) = expected.cases.iter().find(|(n, _)| n == name).expect("missing diagonal recording");
                     let i = lines.iter().position(|line| line == "px 0 8 8 32").expect("missing diagonal pixels");
@@ -921,6 +927,9 @@ fn models_match_windows() {
                         || name.starts_with("fill-triangle-nan-guard-")
                         || name.starts_with("draw-wide-stroke-guard-")
                         || name.starts_with("draw-wide-stroke-overflow-")
+                        || name.starts_with("widen-stationary-tail-")
+                        || name.starts_with("widen-stationary-seam-")
+                        || name.starts_with("draw-stationary-seam-")
                         || name.starts_with("widen-returning-dash-")
                         || name.starts_with("draw-returning-dash-")
                         || name.starts_with("widen-short-cubic-")
