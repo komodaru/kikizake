@@ -4922,8 +4922,13 @@ impl D2d {
                             wy.abs() * origin_x + vy.abs() * origin_y + oy.abs(),
                         ]
                     };
-                    let fine_axis_phase = || {
-                        if !dyadic_dpi(tg.dpi.0) || !dyadic_dpi(tg.dpi.1) {
+                    let bounded_axis_phase = || {
+                        let measured_dpi = |v: f32| (48.0..=384.0).contains(&v) && (v / 24.0).fract() == 0.0;
+                        if ![bmp.dpi.0, bmp.dpi.1, tg.dpi.0, tg.dpi.1].into_iter().all(measured_dpi)
+                            || !axis_preserving(&world)
+                            || !world[..4].iter().all(|value| value.abs() <= 4.0 && (value * 4.0).fract() == 0.0)
+                            || !src.into_iter().chain(world[4..].iter().copied()).all(within_grid)
+                        {
                             return false;
                         }
                         let [Ok(w), Ok(h)] = [tg.w, tg.h].map(u16::try_from) else { return false };
@@ -4940,8 +4945,7 @@ impl D2d {
                     let axis_phase = src.into_iter().chain(world[4..].iter().copied()).all(within_grid)
                         // Retain the established bound on the local origin for unit transforms.
                         && ((unit_axis_transform(&world) && exact_phase(sx, sy, map[4], map[5], rounding))
-                            || (scaled_axes && (exact_phase(device_sx, device_sy, tx, ty, device_rounding)
-                                || fine_axis_phase())));
+                            || (scaled_axes && exact_phase(device_sx, device_sy, tx, ty, device_rounding)));
                     let separated_phase = || {
                         let scale = |value, start, end, first, last| {
                             matches!(value, 0.125 | 0.25 | 0.5 | 1.0 | 2.0 | 4.0 | 8.0 | 16.0 | 32.0 | 64.0)
@@ -4956,8 +4960,8 @@ impl D2d {
                             && world[..4].iter().all(|v| v.abs() <= 8.0 && (v * 32.0).fract() == 0.0)
                             && opacity_mask_phase_clear(source_to_device, origin_bound(), [tg.w, tg.h], rounding)
                     };
-                    let exact_filter = dyadic_dpi(bmp.dpi.0) && dyadic_dpi(bmp.dpi.1)
-                        && (axis_phase || affine_phase || separated_phase());
+                    let exact_filter = (dyadic_dpi(bmp.dpi.0) && dyadic_dpi(bmp.dpi.1)
+                        && (axis_phase || affine_phase || separated_phase())) || bounded_axis_phase();
                     if !exact_filter {
                         super::approx(open::D2D_RT)?;
                     }
