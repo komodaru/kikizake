@@ -9505,6 +9505,7 @@ end");
     opacity_mask_bounded_axis_cases(&mut s);
     tess_centered_pentagon_cases(&mut s);
     tess_centered_tolerance_floor_cases(&mut s);
+    tess_centered_curvature_bounds_cases(&mut s);
     s
 }
 
@@ -13313,6 +13314,24 @@ d2bmp 0 {bitmap}
 d2xform {matrix}
 d2opacitymask 0 {brush_rect}
 d2read
+end");
+    }
+}
+
+fn tess_centered_curvature_bounds_cases(s: &mut String) {
+    for (name, geometry, tolerance) in [
+        ("origin", "d2ell 0 0 0 562949953421312 524287", "0"),
+        ("positive-short-axis", "d2ell 0 0 393215.25 562949953421312 524287", "0"),
+        ("negative-short-axis", "d2ell 0 0 -393215.25 562949953421312 524287", "0"),
+        ("exchanged-axes", "d2ell 0 393215.25 0 524287 562949953421312", "3940.649673949184"),
+        ("off-origin-ellipse", "d2ell 0 36028797018963968 -61440 18014398509481984 98304", "0"),
+        ("off-origin-rounded-rectangle", "d2rrect 0 131071.75 -76561193665298432 1179645.75 -40532396646334464 196607.625 11258999068426240", "54043.195528445955"),
+        ("off-origin-cubic", "d2path 0 alt m -2040693581152256 -22937.46875 c -1829587348619264 -13107.125 -2251799813685248 -19660.6875 -2181431069507584 -9830.34375 -1266637395197952 -22937.46875 z", "4503.5996273704959"),
+        ("off-origin-hollow-cubic", "d2path 0 alt m -29184 -11258999068426240 c -7680 -13510798882111488 -15360 -18014398509481984 -6144 -16325548649218048 -7680 -12947848928690176 z h -27648 -23643898043695104 -9216 -5629499534213120 -27648 -5629499534213120 z", "27021.597764222977"),
+    ] {
+        writeln!(s, "case tess-centered-curvature-bounds-{name}
+{geometry}
+d2tess 0 {tolerance}
 end");
     }
 }
