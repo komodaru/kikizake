@@ -9411,7 +9411,125 @@ end");
     line_rectangle_dash_cases(&mut s);
     sheared_line_rectangle_dash_cases(&mut s);
     implicit_rectangle_widen_cases(&mut s);
+    reflected_rectangle_dash_cases(&mut s);
     s
+}
+
+fn reflected_rectangle_dash_cases(s: &mut String) {
+    for (name, commands) in [
+        ("widen-reflect-x-horizontal", "d2rect 0 1.9375 1.0625 0.9375 1.0625
+d2widenstyle 0 0.25 0.125 0 3 0 0 1.375 1 1.5 -1 0 0 1 10 2"),
+        ("widen-reflect-x-vertical", "d2rect 0 -0.0625 4.4375 -0.0625 14.4375
+d2widenstyle 0 1 0.25 0 0 2 2 1.375 3 0 -1 0 0 1 10 2"),
+        ("widen-reflect-y-horizontal", "d2rect 0 1.9375 1.0625 0.9375 1.0625
+d2widenstyle 0 0.25 0.125 0 3 0 0 1.375 1 1.5 1 0 0 -1 10 2"),
+        ("widen-reflect-y-vertical", "d2rect 0 -0.0625 4.4375 -0.0625 14.4375
+d2widenstyle 0 1 0.25 0 0 2 2 1.375 3 0 1 0 0 -1 10 2"),
+        ("widen-oblique-reflect-horizontal", "d2rect 0 1.9375 1.0625 0.9375 1.0625
+d2widenstyle 0 0.25 0.125 0 3 0 0 1.375 1 1.5 -1 .25 .125 1 10 2"),
+        ("widen-oblique-reflect-vertical", "d2rect 0 -0.0625 4.4375 -0.0625 14.4375
+d2widenstyle 0 1 0.25 0 0 2 2 1.375 3 0 -1 .25 .125 1 10 2"),
+        ("widen-swap-axes-horizontal", "d2rect 0 2.875 -0.3125 3.0 -0.3125
+d2widenstyle 0 0.25 0.5 1 3 3 0 1 1 0.125 0 .75 1 0 10 2"),
+        ("widen-swap-axes-vertical", "d2rect 0 -0.0625 4.4375 -0.0625 14.4375
+d2widenstyle 0 1 0.25 0 0 2 2 1.375 3 0 0 .75 1 0 10 2"),
+        ("widen-positive-shear-horizontal", "d2rect 0 5.6875 0.0 5.71875 0.0
+d2widenstyle 0 0.125 0.25 3 0 0 2 2.5 5 2 1 .375 -.25 .75 2 1 dashes 0 1 .5 .5"),
+        ("widen-positive-shear-vertical", "d2rect 0 2.5 5.875 2.5 6.875
+d2widenstyle 0 6.25 0.5 3 0 0 2 1 4 4 1 .375 -.25 .75 2 1"),
+        ("draw-reflect-x-horizontal", "d2rect 0 1.8125 -0.1875 2.125 -0.1875
+d2target 18 16
+d2aa aliased
+d2clear 21 61 93 201
+d2dpi 72 144
+d2xform -1 0 0 1 10 2
+d2drawgstyle 0 2 227 31 67 211 2 0 1 1 10 4 -0.5
+d2flush
+d2read"),
+        ("draw-reflect-x-vertical", "d2rect 0 4.9375 -1.4375 4.9375 -1.34375
+d2target 18 16
+d2aa per
+d2clear 21 61 93 201
+d2dpi 72 144
+d2xform -1 0 0 1 10 2
+d2drawgstyle 0 0.125 227 31 67 211 1 0 0 3 1.375 4 -0.5
+d2flush
+d2read"),
+        ("draw-reflect-y-horizontal", "d2rect 0 3.4375 4.5625 3.46875 4.5625
+d2target 18 16
+d2aa per
+d2clear 21 61 93 201
+d2dpi 120 144
+d2xform 1 0 0 -1 1 10
+d2drawgstyle 0 0.25 227 31 67 211 3 1 0 0 2.5 2 -0.5
+d2flush
+d2read"),
+        ("draw-reflect-y-vertical", "d2rect 0 4.1875 6.5625 4.1875 3.1875
+d2target 18 16
+d2aa per
+d2clear 21 61 93 201
+d2dpi 72 144
+d2xform 1 0 0 -1 1 10
+d2drawgstyle 0 0.25 227 31 67 211 1 2 1 1 1 3 0.125
+d2flush
+d2read"),
+        ("draw-oblique-reflect-horizontal", "d2rect 0 1.8125 -0.1875 2.125 -0.1875
+d2target 18 16
+d2aa aliased
+d2clear 21 61 93 201
+d2dpi 72 144
+d2xform -1 .25 .125 1 10 2
+d2drawgstyle 0 2 227 31 67 211 2 0 1 1 10 4 -0.5
+d2flush
+d2read"),
+        ("draw-oblique-reflect-vertical", "d2rect 0 5.375 1.4375 5.375 3.4375
+d2target 18 16
+d2aa per
+d2clear 21 61 93 201
+d2dpi 72 144
+d2xform -1 .25 .125 1 10 2
+d2drawgstyle 0 0.25 227 31 67 211 1 3 0 3 2.5 2 8
+d2flush
+d2read"),
+        ("draw-swap-axes-horizontal", "d2rect 0 3.4375 4.5625 3.46875 4.5625
+d2target 18 16
+d2aa per
+d2clear 21 61 93 201
+d2dpi 120 144
+d2xform 0 .75 1 0 1 2
+d2drawgstyle 0 0.25 227 31 67 211 3 1 0 0 2.5 2 -0.5
+d2flush
+d2read"),
+        ("draw-swap-axes-vertical", "d2rect 0 1.875 5.21875 1.875 5.125
+d2target 18 16
+d2aa aliased
+d2clear 21 61 93 201
+d2dpi 96 96
+d2xform 0 .75 1 0 1 2
+d2drawgstyle 0 3.375 227 31 67 211 2 0 1 1 2.5 3 2
+d2flush
+d2read"),
+        ("draw-positive-shear-horizontal", "d2rect 0 1.8125 -0.1875 2.125 -0.1875
+d2target 18 16
+d2aa aliased
+d2clear 21 61 93 201
+d2dpi 72 144
+d2xform 1 .375 -.25 .75 2 1
+d2drawgstyle 0 2 227 31 67 211 2 0 1 1 10 4 -0.5
+d2flush
+d2read"),
+        ("draw-positive-shear-vertical", "d2rect 0 0.375 -0.5625 0.375 -0.25
+d2target 18 16
+d2aa per
+d2clear 21 61 93 201
+d2dpi 120 144
+d2xform 1 .375 -.25 .75 2 1
+d2drawrect 0.375 -0.5625 0.375 -0.25 6.25 227 31 67 211 style 2 2 2 3 0.75 1 -0.5
+d2flush
+d2read"),
+    ] {
+        writeln!(s, "case reflected-rectangle-dash-{name}\n{commands}\nend");
+    }
 }
 
 fn implicit_rectangle_widen_cases(s: &mut String) {

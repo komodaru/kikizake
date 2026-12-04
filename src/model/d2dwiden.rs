@@ -835,7 +835,12 @@ fn dash_chords(fig: &Fig, contour: DashContour, m: &M, tol: f64) -> Vec<DashChor
             Seg::L(p) => {
                 if source == p {
                     if matches!(contour, DashContour::Rectangle | DashContour::LineRectangle) {
-                        let tangent = rectangle_zero_tangent(m, index);
+                        // A line rectangle keeps this perpendicular under reflection.
+                        let tangent = if contour == DashContour::LineRectangle {
+                            rectangle_perpendicular(m, index)
+                        } else {
+                            rectangle_zero_tangent(m, index)
+                        };
                         // A collapsed side contributes a perpendicular to the
                         // transformed line at the same dash station.
                         if tangent != (0.0, 0.0) {
