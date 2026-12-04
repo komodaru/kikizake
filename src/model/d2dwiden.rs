@@ -5,7 +5,7 @@
 //! the spine point on the inner one, flat caps. ID2D1Geometry::Widen hands the rails on as one
 //! open figure each; DrawGeometry fills them as one WINDING polygon per figure.
 
-use super::d2d::{flatten_t, Fig, Geom, Seg, M, P};
+use super::d2d::{flatten_t, single, Fig, Geom, Seg, M, P};
 use super::{Fail, Res};
 use crate::spec::{clause, hit, open};
 
@@ -290,10 +290,6 @@ impl DSeg {
             Self::C(a, b, c) => Seg::C(sink_point(a), sink_point(b), sink_point(c)),
         }
     }
-}
-
-fn single(value: f64) -> f32 {
-    value as f32
 }
 
 fn sink_point((x, y): V) -> P {
