@@ -1,4 +1,4 @@
-kikizake calls lines-64 cases f7e93a6b6ce99794 src c3d80122ac8fb24dfbc67c76a00ca1a960574f17c04be233ce07cfbcb7caf58f shirusu ee0452b4e404443ad956f9cafd9f4f5be1912b2b stdout truncated events 65328 other 0
+kikizake calls lines-64 cases f7e93a6b6ce99794 src eded1f5f638f37796a44af0d5ed023b9343acf0fb0dce2966e69aae3f7d900f8 shirusu ee0452b4e404443ad956f9cafd9f4f5be1912b2b stdout truncated events 65328 other 0
 case line-out-0
 out truncated
 CreateCompatibleDC(h0) = h1
