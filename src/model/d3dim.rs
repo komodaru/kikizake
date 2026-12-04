@@ -582,7 +582,7 @@ pub fn walk_line(v: [(i64, i64); 2], lastpixel: bool) -> Res<LineWalk> {
     // positive minor step is exactly one, the resulting 2^31 error starts
     // the walk at LONG_MIN.
     let fraction = trunc((m0 - f(i0)?) * two31).ok_or_else(bad)?;
-    let frac = i128::from(if slope == 1.0 && fraction == 1 << 31 {
+    let frac = i128::from(if slope.to_bits() == 1.0_f32.to_bits() && fraction == 1 << 31 {
         i64::from(i32::MIN)
     } else {
         fraction

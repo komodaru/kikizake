@@ -1526,6 +1526,29 @@ d3dline {line}
 d3ddump
 end");
     }
+    for (name, version, device, fmt, wire, command) in [
+        ("left-rgb7", 7, "rgb", "32", false, "d3dline 0xffd835a2/0xff398d23 -18 32 -1 96"),
+        ("top-mmx7", 7, "mmx", "565", false, "d3dline 0xffd835a2 82 -1 67 -16"),
+        ("left-guard-mmx7", 7, "mmx", "24", false, "d3dline 0xffd835a2/0xff398d23 -1 87 -1 65600"),
+        ("top-rgb3", 3, "rgb", "555", false, "d3dline 0xffd835a2/0xff398d23 95 -6 16 -1"),
+        ("left-mmx2", 2, "mmx", "32", false, "d3dline 0xffd835a2/0xff398d23 -4 95 -1 16"),
+        ("left-zero-control", 7, "rgb", "32", false, "d3dline 0xffd835a2/0xff398d23 -18 32 0 96"),
+        ("top-zero-control", 3, "rgb", "555", false, "d3dline 0xffd835a2 95 -6 16 0"),
+        ("right-boundary", 7, "mmx", "24", false, "d3dline 0xffd835a2 144 16 146 96"),
+        ("bottom-boundary", 2, "rgb", "565", false, "d3dline 0xffd835a2 16 112 112 114"),
+        ("wire-top", 7, "rgb", "565", true, "d3dtri 0xffd835a2 59 -8 16 -6 34 78"),
+        ("wire-left", 7, "rgb", "565", true, "d3dtri 0xffd835a2 -1 88 -6 25 119 53"),
+    ] {
+        let fill = if wire { "d3drs set 8 2\n" } else { "" };
+        writeln!(s, "case line-outside-target-{name}
+d3d {version}
+d3ddev {device} {fmt} 9 7
+d3drs set 22 1
+{fill}d3dclear 0xff020509
+{command}
+d3ddump
+end");
+    }
     s
 }
 

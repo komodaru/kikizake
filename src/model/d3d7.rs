@@ -783,6 +783,10 @@ impl D3d7 {
                         let fmt = d.rt.fmt;
                         ramp_writes(&mut d.spans, &mut d.heap, &st, &tri, Prim::Line, d.rt.w, d.rt.h, fmt)?
                     }
+                    Family::Soft { .. } if line_outside_target(v, d.rt.w, d.rt.h) => {
+                        hit(clause::D3D7_LINE);
+                        Vec::new()
+                    },
                     // MEASURED (d3d7dev farcolour-7-*, farline-7-*): d3dim700's front end cuts a
                     // line with an end past the guard band at the band (clean-room notes D.1)
                     Family::Soft { .. } if d.ver == Ver::V7 && !in_guard(&v) => match guard_clip([(v[0], col(c)), (v[1], col(c1))])? {
@@ -1275,6 +1279,13 @@ pub fn guard_clip(ends: [((i64, i64), [u8; 4]); 2]) -> Res<Option<([(i64, i64); 
         Ok([byte(c0)?, byte(c1)?, byte(c2)?, byte(c3)?])
     };
     Ok(Some(([(snap(a.x)?, snap(a.y)?), (snap(b.x)?, snap(b.y)?)], [bytes(&a)?, bytes(&b)?])))
+}
+
+/// A software line-list primitive past one side is rejected before snapping.
+/// Wireframe triangle edges are rasterized according to the triangle path.
+fn line_outside_target([(ax, ay), (bx, by)]: [(i64, i64); 2], w: i64, h: i64) -> bool {
+    ax.max(bx) < 0 || ay.max(by) < 0
+        || ax.min(bx) >= w.wrapping_mul(16) || ay.min(by) >= h.wrapping_mul(16)
 }
 
 /// whether every vertex (in 16ths) lies in the software guard band −4096..4095
