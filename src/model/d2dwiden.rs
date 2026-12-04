@@ -1076,8 +1076,8 @@ fn dash_spans(lengths: &[f64], raw_phase: f64, raw_period: f64, scale: f64, edge
                 spans.push(DashSpan { from: from.max(0.0).min(length), to: length, cut_distances: [from_distance, None],
                     starts_figure: from < 0.0 || index == 0, joins_seam: false, terminal_boundary: true,
                     cuts_before_tail: has_stationary_tail && from < length, dot_boundary: None });
-            } else if spans.last().is_none_or(|s| s.to < length) && (!has_stationary_tail || spans.is_empty()) {
-                // A later dash at the end of the gap does not reach the tail's station.
+            } else if !has_stationary_tail && spans.last().is_none_or(|s| s.to < length) {
+                // A gap ending before a returning cubic does not create a terminal dot.
                 spans.push(DashSpan { from: length, to: length, cut_distances: [None; 2], starts_figure: false,
                     joins_seam: false, terminal_boundary: true, cuts_before_tail: false, dot_boundary: None });
             }

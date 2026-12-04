@@ -51393,6 +51393,14 @@ case widen-returning-terminal-contracted-gap
 d2path 0 wind m 0 0 c 0.0160419474336 0.00663993027172 -0.00533060396809 0.0562806414254 0.0 0 1.0 0 c 0.972747965092 0.0106431623543 1.00025051876 -0.00469805634331 1.0 0 o
 d2widenstyle 0 2 .125 0 3 1 0 4 5 .5 0.5 0 0 0.5 3 1 dashes .125 .125
 end
+case widen-returning-terminal-initial-gap
+d2path 0 wind m 0 0 0.5 0 c 0.519960250796 0.0406316037906 0.466864734543 -0.0159316185092 0.5 0 o
+d2widenstyle 0 2 .5 3 1 0 1 4 5 -.25 1 0 0 1 0 0 dashes .25 .75
+end
+case widen-returning-terminal-shifted-initial-gap
+d2path 0 wind m 0 0 c -0.0487408204711 -0.0125670969687 -0.0222371681146 0.00768516740039 0.0 0 0.5 0 c 0.551936370171 0.0514713849816 0.448812253811 0.0141147569328 0.5 0 o
+d2widenstyle 0 2 .25 3 1 0 1 4 5 -.25 0.5 0 0 0.5 3 1 dashes .5 .5
+end
 case widen-returning-terminal-contracted-repeated-tail
 d2path 0 wind m 0 0 0.5 0 c 0.485945366979 0.0251829264577 0.465581416946 0.0267014359155 0.5 0 c 0.525248349979 0.0681096083823 0.467641518188 0.0383562107323 0.5 0 o
 d2widenstyle 0 4 0.5 2 3 0 1 4 5 -0.25 .5 0 0 .5 1 1 dashes 0.03125 0.03125
@@ -51404,6 +51412,10 @@ end
 case widen-returning-terminal-dot-pattern
 d2path 0 wind m 0 0 0.375 0 c 0.37686750988 0.0138308518535 0.392761264992 0.0117193614548 0.375 0 c 0.367805898329 0.0112280459751 0.401274224069 0.0130123272597 0.375 0 c 0.411253758016 0.0088125848607 0.366687100187 0.0182259696262 0.375 0 o
 d2widenstyle 0 0.5 0.125 3 0 3 0 4 5 0.25 1 0 0 1 0 0 dashes 0 0.25
+end
+case widen-returning-terminal-initial-gap-four-intervals
+d2path 0 wind m 0 0 0.0625 0 c 0.0661883439385 0.00319423173981 0.0573139548601 0.00475633446439 0.0625 0 o
+d2widenstyle 0 0.5 0.125 1 1 0 1 4 5 1 2 0 0 2 0 0 dashes 0.5 0.25 0.125 0.25
 end
 case draw-returning-terminal-dash-cap
 d2target 14 7
@@ -51457,13 +51469,39 @@ d2xform 1 0 0 1 0 0
 d2fill 0 0 1 1 23 191 97 255
 d2read
 end
-case draw-returning-terminal-control-initial-gap
+case draw-returning-terminal-control-initial-gap-pixels
 d2target 14 7
 d2aa aliased
 d2clear 31 79 113 177
 d2dpi 96 96
 d2xform 1 0 0 1 0 0
 d2path 0 wind m 0 0 0.5 0 c 0.519960250796 0.0406316037906 0.466864734543 -0.0159316185092 0.5 0 o
+d2drawgstyle 0 2 182 79 143 211 3 1 0 1 4 5 -.25 dashes .25 .75
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 23 191 97 255
+d2read
+end
+case draw-returning-terminal-initial-gap
+d2target 9 5
+d2aa per
+d2clear 31 79 113 177
+d2dpi 96 96
+d2xform 2 0 0 2 3 1
+d2path 0 wind m 0 0 0.5 0 c 0.5035 0.0045 0.4995 0.006 0.5 0 o
+d2drawgstyle 0 1 182 79 143 211 2 2 2 2 4 5 .5 dashes .25 .75
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 23 191 97 255
+d2read
+end
+case draw-returning-terminal-initial-gap-offset
+d2target 9 5
+d2aa per
+d2clear 31 79 113 177
+d2dpi 96 96
+d2xform 0 1 -1 0 1 3
+d2path 0 wind m 0 0 0.5 0 c 0.45 0.075 0.55 0.05 0.5 0 o
 d2drawgstyle 0 2 182 79 143 211 3 1 0 1 4 5 -.25 dashes .25 .75
 d2dpi 96 96
 d2xform 1 0 0 1 0 0

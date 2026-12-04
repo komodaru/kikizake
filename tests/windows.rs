@@ -742,9 +742,9 @@ fn models_match_windows() {
                 assert_eq!(expected.cases.iter().filter(|(name, _)| name.starts_with("widen-stationary-tail-")).count(),
                     5, "{s}-{arch}: stationary seam joins after skipped segments");
                 assert_eq!(expected.cases.iter().filter(|(name, _)| name.starts_with("widen-returning-terminal-")).count(),
-                    15, "{s}-{arch}: returning cubic terminal dash outlines");
+                    18, "{s}-{arch}: returning cubic terminal dash outlines");
                 assert_eq!(expected.cases.iter().filter(|(name, _)| name.starts_with("draw-returning-terminal-")).count(),
-                    5, "{s}-{arch}: returning cubic terminal dash pixels");
+                    7, "{s}-{arch}: returning cubic terminal dash pixels");
                 let pixels = |name: &str| {
                     let (_, lines) = expected.cases.iter().find(|(n, _)| n == name).expect("missing diagonal recording");
                     let i = lines.iter().position(|line| line == "px 0 8 8 32").expect("missing diagonal pixels");
