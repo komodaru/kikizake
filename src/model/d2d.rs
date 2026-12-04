@@ -6291,6 +6291,30 @@ fn clip_wide_contour(points: &[(f64, f64)], target_width: usize, target_height: 
     Some(clipped)
 }
 
+fn wide_triangle_cancels_fill(points: &[P], last: f32, height: f32) -> bool {
+    let vertices = points.iter().copied();
+    if !vertices.clone().any(|(x, y)| x.abs() <= last && y.abs() <= last) {
+        return false;
+    }
+    let mut finite = false;
+    let mut nan = false;
+    for numerator in scan_intercepts(vertices.clone(), height) {
+        if numerator.is_infinite() {
+            return false;
+        }
+        finite |= numerator.is_finite();
+        nan |= numerator.is_nan();
+    }
+    if !finite || !nan {
+        return false;
+    }
+    scan_edges(vertices).any(|((x0, y0), (x1, y1))| {
+        y0 < -last && y1 > last && (x0 < 0.0) != (x1 < 0.0)
+            && guard_crossing((y0, x0), (y1, x1), -last).is_nan()
+            && guard_crossing((y0, x0), (y1, x1), last).is_nan()
+    })
+}
+
 fn clip_wide_device_contour(points: &[P], target_width: usize, target_height: usize, frame: Frame) -> Option<GuardClip> {
     let last = RECTANGLE_DIAGONAL_GUARD - 1.0;
     if let &[a, b, c] = points {
@@ -6300,8 +6324,11 @@ fn clip_wide_device_contour(points: &[P], target_width: usize, target_height: us
         }
         // The wide triangle enters the X cut after the Y cut has reduced
         // its endpoints to the guard band.
-        let clipped = clip_finite_contour(points, last)?;
-        return Some(GuardClip::Contours(vec![clipped]));
+        if let Some(clipped) = clip_finite_contour(points, last) {
+            return Some(GuardClip::Contours(vec![clipped]));
+        }
+        return wide_triangle_cancels_fill(points, last, target_height as f32)
+            .then_some(GuardClip::CancelFill);
     }
     if let Some(collapsed) = projected_y_cap(points, last) {
         if let Some(projected) = clip_wide_device_contour(&collapsed, target_width, target_height, frame) {
