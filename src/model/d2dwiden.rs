@@ -9,6 +9,8 @@ use super::d2d::{flatten_t, Fig, Geom, Seg, M, P};
 use super::{Fail, Res};
 use crate::spec::{clause, hit, open};
 
+use std::cmp::Ordering;
+
 type V = (f64, f64);
 
 fn sub(a: V, b: V) -> V {
@@ -83,16 +85,23 @@ pub(super) enum DashContour {
 }
 
 impl DashContour {
+    pub(super) fn for_rectangle(rect @ [l, t, r, b]: [f32; 4]) -> Self {
+        if rect.into_iter().any(|value| !value.is_finite()) {
+            return Self::Rectangle;
+        }
+        match (l.partial_cmp(&r), t.partial_cmp(&b)) {
+            (Some(Ordering::Equal), Some(Ordering::Equal)) => Self::PointRectangle,
+            (Some(Ordering::Equal), _) | (_, Some(Ordering::Equal)) => Self::LineRectangle,
+            _ => Self::Rectangle,
+        }
+    }
+
     pub(super) fn for_geometry(geometry: &Geom, round: bool) -> Self {
         if round {
             return Self::Round;
         }
         match geometry {
-            Geom::Rect([l, t, r, b]) if l.is_finite() && t.is_finite() && l == r && t == b =>
-                Self::PointRectangle,
-            Geom::Rect([l, t, r, b]) if [l, t, r, b].into_iter().all(|v| v.is_finite()) && (l == r || t == b) =>
-                Self::LineRectangle,
-            Geom::Rect(_) => Self::Rectangle,
+            Geom::Rect(rect) => Self::for_rectangle(*rect),
             Geom::Xf(source, [a, b, c, d, _, _]) => {
                 let source_contour = Self::for_geometry(source, false);
                 let diagonal = *b == 0.0 && *c == 0.0;
@@ -102,7 +111,7 @@ impl DashContour {
                     && (diagonal || *a == 0.0 && *d == 0.0);
                 if positive_scale || preserves_point { source_contour } else { Self::Path }
             }
-            _ => Self::Path,
+            Geom::Ell(_) | Geom::RRect(_) | Geom::Path { .. } | Geom::BezierPath { .. } => Self::Path,
         }
     }
 
@@ -814,7 +823,12 @@ impl DashEdge {
 
 fn rectangle_perpendicular(m: &M, side: usize) -> V {
     let [a, b, c, d, _, _] = m.map(f64::from);
-    [(d, -c), (-b, a), (-d, c), (b, -a)][side % 4]
+    match side % 4 {
+        0 => (d, -c),
+        1 => (-b, a),
+        2 => (-d, c),
+        _ => (b, -a),
+    }
 }
 
 fn rectangle_zero_tangent(m: &M, side: usize) -> V {
@@ -860,7 +874,7 @@ fn dash_chords(fig: &Fig, contour: DashContour, m: &M, tol: f64) -> Vec<DashChor
                 // when a path line of that length would be dropped.
                 let too_short = match contour {
                     DashContour::Rectangle | DashContour::LineRectangle | DashContour::PointRectangle => start == finish,
-                    _ => short_line(start, finish, tol),
+                    DashContour::Path | DashContour::Round => short_line(start, finish, tol),
                 };
                 if too_short {
                     skipped |= !round;
@@ -1058,7 +1072,7 @@ impl ScaledDashCursor {
     fn cut(&mut self, edges: &[DashEdge], prefix: f64, cycle: f64, offset: f64, period: f64) -> (f64, Option<f64>) {
         while let Some(edge) = edges.get(self.edge) {
             if edge.length == 0.0 {
-                self.edge += 1;
+                self.edge = self.edge.saturating_add(1);
                 continue;
             }
             let phase = prefix - offset - self.phase;
@@ -1150,7 +1164,7 @@ fn dash_spans(lengths: &[f64], raw_phase: f64, raw_period: f64, scale: f64, edge
         };
         // A cut slightly before or after the closing station consumes the endpoint.
         // An exact cut follows the usual closed-contour handling.
-        let near_closed_seam = closed && to != length;
+        let near_closed_seam = closed && to.partial_cmp(&length) != Some(Ordering::Equal);
         if (!closed || near_closed_seam) && length > 0.0 && (to - length).abs() * last_station_scale < 1e-6 {
             if index % 2 == 0 {
                 spans.push(DashSpan { from: from.max(0.0).min(length), to: length, cut_distances: [from_distance, None],
@@ -1203,27 +1217,27 @@ fn widen_rectangle_point(pen: &Pen, p: V, join: Join, zero_pattern: bool) -> Res
 
 fn widen_line_rectangle(pen: &Pen, fig: &Fig, m: &M, join: Join) -> Res<Fig> {
     let [Seg::L(a), Seg::L(b), Seg::L(c)] = fig.segs.as_slice() else { return Err(Fail::Bad); };
-    let points = [fig.start, *a, *b, *c].map(|p| line_transform(m, p));
+    let [p, q, r, s] = [fig.start, *a, *b, *c].map(|point| line_transform(m, point));
     // The all-zero dash walk retains the perpendicular before the orientation correction.
-    let tangents = std::array::from_fn(|i| {
-        let tangent = sub(points[(i + 1) % 4], points[i]);
-        if tangent == (0.0, 0.0) { rectangle_perpendicular(m, i) } else { tangent }
+    let tangents = [(p, q, 0), (q, r, 1), (r, s, 2), (s, p, 3)].map(|(from, to, side)| {
+        let tangent = sub(to, from);
+        if tangent == (0.0, 0.0) { rectangle_perpendicular(m, side) } else { tangent }
     });
-    widen_rectangle_sides(pen, points, tangents, join, true)
+    widen_rectangle_sides(pen, [p, q, r, s], tangents, join, true)
 }
 
 fn widen_rectangle_sides(pen: &Pen, points: [V; 4], tangents: [V; 4], join: Join, emit_sides: bool) -> Res<Fig> {
-    let p = points[0];
-    let rad = pen.rad(tangents[0]);
+    let [p, q, r, s] = points;
+    let [first, second, third, fourth] = tangents;
+    let rad = pen.rad(first);
     let off = pen.off(rad);
     let (left, right) = (DSeg::L(sub(p, off)), DSeg::L(add(p, off)));
     let mut rails = Rails { l: vec![left], r: vec![right], rad, at: p };
-    for i in 0..4 {
-        let next = (i + 1) % 4;
+    for (point, tangent, next) in [(q, first, second), (r, second, third), (s, third, fourth), (p, fourth, first)] {
         if emit_sides {
-            rails.to(pen, points[next], rails.rad);
+            rails.to(pen, point, rails.rad);
         }
-        rails.corner(pen, tangents[i], tangents[next], join)?;
+        rails.corner(pen, tangent, next, join)?;
     }
     rails.polygon(Some(vec![left]), &[right])
 }
@@ -1243,7 +1257,7 @@ fn dash_polygon(pen: &Pen, edges: &[DashEdge], span: DashSpan, join: Join, caps:
     let mut first_index = edges.partition_point(|edge| edge.to <= span.from).min(edges.len().saturating_sub(1));
     if span.starts_figure && span.from == 0.0 {
         first_index = 0;
-    } else if span.terminal_boundary && span.from == last.to {
+    } else if span.terminal_boundary && span.from.partial_cmp(&last.to) == Some(Ordering::Equal) {
         // A terminal dot at a pattern boundary uses the advancing edge's cap.
         if let Some(i) = edges.iter().rposition(|edge| edge.length > 0.0) {
             first_index = i;
@@ -1272,18 +1286,19 @@ fn dash_polygon(pen: &Pen, edges: &[DashEdge], span: DashSpan, join: Join, caps:
     let first_left = rails.l.first().ok_or_else(unmodeled)?.end();
     let cap = caps[0].segments(start, first_right, first_left, scale(pen.vec(pen.rad(direction)), -1.0));
     let covers_stationary_seam = closed && last.to == 0.0 && span.joins_seam;
-    let mut last_edge = edges.partition_point(|edge| edge.to < span.to).min(edges.len().saturating_sub(1));
+    let last_index = edges.len().saturating_sub(1);
+    let mut last_edge = edges.partition_point(|edge| edge.to < span.to).min(last_index);
     if covers_stationary_seam {
-        last_edge = edges.len() - 1;
+        last_edge = last_index;
     } else if span.starts_figure && span.from == 0.0 && span.to == 0.0 && first.length == 0.0 {
-        last_edge = edges.partition_point(|edge| edge.to == 0.0).min(edges.len() - 1);
-    } else if span.to == last.to && span.from < span.to && !span.terminal_boundary {
+        last_edge = edges.partition_point(|edge| edge.to == 0.0).min(last_index);
+    } else if span.to.partial_cmp(&last.to) == Some(Ordering::Equal) && span.from < span.to && !span.terminal_boundary {
         // A collapsed closing side contributes its join across the dash seam.
-        while edges.get(last_edge + 1).is_some_and(|edge| {
-            edge.length == 0.0 && edge.to == span.to && (edge.curve.is_some() || span.joins_seam)
-        }) {
-            last_edge += 1;
-        }
+        let closing_sides = edges.iter().skip(last_edge.saturating_add(1)).take_while(|edge| {
+            edge.length == 0.0 && edge.to.partial_cmp(&span.to) == Some(Ordering::Equal)
+                && (edge.curve.is_some() || span.joins_seam)
+        });
+        last_edge = last_edge.saturating_add(closing_sides.count());
     }
     if span.from < last.to || covers_stationary_seam {
         for (i, edge) in edges.iter().enumerate().skip(first_index).take(last_edge.saturating_sub(first_index).saturating_add(1)) {
@@ -1409,7 +1424,7 @@ pub(super) fn widen_dashed(figs: &[Fig], contour: DashContour, m: &M, w: f32, to
                 spans.iter().any(|span| {
                     span.from < at && at < span.to
                         || at == 0.0 && span.starts_figure
-                        || (at == 0.0 || at == last.to) && span.joins_seam
+                        || (at == 0.0 || at.partial_cmp(&last.to) == Some(Ordering::Equal)) && span.joins_seam
                 })
             });
         }

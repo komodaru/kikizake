@@ -742,7 +742,7 @@ fn round_widen(g: &Geom, w: f32) -> Option<Vec<(bool, Fig)>> {
         Geom::Rect(_) | Geom::Path { .. } | Geom::BezierPath { .. } | Geom::Xf(..) => return None,
     };
     // (the radii as stored, compared as f32)
-    if rx != ry {
+    if rx.partial_cmp(&ry) != Some(std::cmp::Ordering::Equal) {
         return None;
     }
     let [l, t, r, b] = if [l, t, r, b].into_iter().any(f32::is_nan) || rx.is_infinite() {
@@ -1046,8 +1046,8 @@ fn bounds_impl(g: &Geom, m: Option<&M>, include_hollow: bool) -> Res<[f32; 4]> {
             let (l, mut t, mut r, b) = (cx - rx, cy - ry, cx + rx, cy + ry);
             // A zero-width ellipse retains its left bound's sign. A zero-height
             // ellipse retains its bottom bound's sign.
-            if r == l { r = l; }
-            if t == b { t = b; }
+            if r.partial_cmp(&l) == Some(std::cmp::Ordering::Equal) { r = l; }
+            if t.partial_cmp(&b) == Some(std::cmp::Ordering::Equal) { t = b; }
             let local = [l, t, r, b];
             Ok(m.map_or(local, |m| rectangle_bounds(local, m)))
         }
@@ -1092,9 +1092,10 @@ fn rectangle_bounds([l, t, r, b]: [f32; 4], m: &M) -> [f32; 4] {
 /// An attached axis-aligned transform reorders a collapsed rectangle before dashing.
 fn folded_dash_rectangle(g: &Geom) -> Option<Geom> {
     let Geom::Xf(source, m) = g else { return None; };
-    let Geom::Rect(rect @ [l, t, r, b]) = source.as_ref() else { return None; };
-    if (l != r && t != b) || (l == r && t == b)
-        || !axis_preserving(m) || rect.iter().chain(m).any(|v| !v.is_finite())
+    let Geom::Rect(rect) = source.as_ref() else { return None; };
+    use super::d2dwiden::DashContour;
+    if !axis_preserving(m) || m.iter().any(|v| !v.is_finite())
+        || DashContour::for_rectangle(*rect) != DashContour::LineRectangle
     {
         return None;
     }
@@ -1217,7 +1218,7 @@ type Edge = ((f64, f64), (f64, f64));
 
 /// the area where `keep(in a, in b)` holds, a and b each by its own fill mode (as region_area)
 pub fn region_area2(a: &[Vec<(f64, f64)>], wa: bool, b: &[Vec<(f64, f64)>], wb: bool, keep: impl Fn(bool, bool) -> bool) -> f64 {
-    let tagged = |ps: &[Vec<(f64, f64)>], tag: bool| -> Vec<(Edge, bool)> { ps.iter().flat_map(|p| segs(p)).filter(|(p, q)| p.1 != q.1).map(|e| (e, tag)).collect() };
+    let tagged = |ps: &[Vec<(f64, f64)>], tag: bool| -> Vec<(Edge, bool)> { ps.iter().flat_map(|p| segs(p)).filter(|(p, q)| p.1.partial_cmp(&q.1) != Some(std::cmp::Ordering::Equal)).map(|e| (e, tag)).collect() };
     let mut edges = tagged(a, false);
     edges.extend(tagged(b, true));
     let mut ys: Vec<f64> = a.iter().chain(b.iter()).flatten().map(|p| p.1).collect();
@@ -1482,9 +1483,9 @@ fn shape_relation(a: &Geom, b: &Geom) -> Res<u32> {
         1
     } else if both == 0.0 {
         4
-    } else if both == aa {
+    } else if both.partial_cmp(&aa) == Some(std::cmp::Ordering::Equal) {
         2
-    } else if both == ab {
+    } else if both.partial_cmp(&ab) == Some(std::cmp::Ordering::Equal) {
         3
     } else {
         4
@@ -1609,8 +1610,8 @@ impl Bitmap {
         };
         let [l, r] = bitmap_source_axis(l, r, width)?;
         let [t, b] = bitmap_source_axis(t, b, height)?;
-        let pixel = |v, dips, pixels, dpi| {
-            if v == dips { pixels } else { v * (dpi / 96.0) }
+        let pixel = |v: f32, dips, pixels, dpi| {
+            if v.partial_cmp(&dips) == Some(std::cmp::Ordering::Equal) { pixels } else { v * (dpi / 96.0) }
         };
         Some(([
             pixel(l, width, w, self.dpi.0), pixel(t, height, h, self.dpi.1),
@@ -1682,7 +1683,7 @@ pub(crate) fn bitmap_source_axis(a: f32, b: f32, extent: f32) -> Option<[f32; 2]
     if a.is_nan() || b.is_nan() { return None; }
     let start = lo(a, b).max(0.0);
     let end = hi(a, b).min(extent);
-    (start.is_finite() && end.is_finite() && start != end).then_some([start, end])
+    (start.is_finite() && end.is_finite() && start.partial_cmp(&end) != Some(std::cmp::Ordering::Equal)).then_some([start, end])
 }
 
 /// where a pixel center falls in a bitmap: DrawBitmap's destination rectangle onto its source
@@ -1766,7 +1767,7 @@ const STOP_EPS: f32 = f32::from_bits(0x35a00000);
 /// a float to a byte: nearest, ties up, clamped
 fn rnd_up(x: f32) -> u8 {
     let r = x.round_ties_even();
-    let r = if r - x == -0.5 { r + 1.0 } else { r };
+    let r = if (r - x).partial_cmp(&-0.5) == Some(std::cmp::Ordering::Equal) { r + 1.0 } else { r };
     r.clamp(0.0, 255.0) as u8
 }
 
@@ -1914,7 +1915,7 @@ fn post(c: [f32; 4], gamma: Gamma) -> [u8; 4] {
 /// rnd_up without the byte clamp
 fn rnd_up_wide(x: f32) -> u32 {
     let r = x.round_ties_even();
-    let r = if r - x == -0.5 { r + 1.0 } else { r };
+    let r = if (r - x).partial_cmp(&-0.5) == Some(std::cmp::Ordering::Equal) { r + 1.0 } else { r };
     r.max(0.0) as u32
 }
 
