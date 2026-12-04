@@ -275,14 +275,15 @@ impl Geom {
         }
     }
 
-    /// Device left edge of a geometry already classified as an axis-aligned rectangle.
-    fn rectangle_left(&self, world: &M) -> Option<f32> {
+    /// Device upper-left corner of a geometry classified as an axis-aligned rectangle.
+    fn rectangle_origin(&self, world: &M) -> Option<P> {
+        let min_corner = |a: P, b: P| (lo(a.0, b.0), lo(a.1, b.1));
         match self {
-            Geom::Rect([l, t, r, b]) => Some(lo(apply(world, *l, *t).0, apply(world, *r, *b).0)),
+            Geom::Rect([l, t, r, b]) => Some(min_corner(apply(world, *l, *t), apply(world, *r, *b))),
             Geom::Path { figs, .. } => figs.first().and_then(|fig| {
-                fig.pts.iter().map(|&(x, y)| apply(world, x, y).0).reduce(lo)
+                fig.pts.iter().map(|&(x, y)| apply(world, x, y)).reduce(min_corner)
             }),
-            Geom::Xf(inner, matrix) => inner.rectangle_left(&mul(matrix, world)),
+            Geom::Xf(inner, matrix) => inner.rectangle_origin(&mul(matrix, world)),
             Geom::Ell(_) | Geom::RRect(_) | Geom::BezierPath { .. } => None,
         }
     }
@@ -1767,6 +1768,7 @@ pub struct Ramp {
     ext: Extend,
     radial: bool,
     horizontal_span: Option<HorizontalRamp>,
+    vertical_span: Option<VerticalRamp>,
 }
 
 /// The horizontal rectangle sampler advances a signed 16.16 texel position.
@@ -1775,6 +1777,27 @@ struct HorizontalRamp {
     left: i64,
     start: i64,
     step: i64,
+}
+
+/// A vertical rectangle advances its floating-point texture position within each eight-row band.
+#[derive(Debug, PartialEq)]
+struct VerticalRamp {
+    top: usize,
+    start: f32,
+    step: f32,
+}
+
+impl VerticalRamp {
+    fn sample(&self, y: usize, n: usize) -> (i64, u32) {
+        const BAND_ROWS: usize = 8;
+        let band = (y - y % BAND_ROWS).max(self.top);
+        let mut u = self.start + self.step * (band - self.top) as f32;
+        for _ in band..y {
+            u += self.step;
+        }
+        let fixed = ((u * n as f32 - 0.5) * 256.0).round_ties_even() as i64;
+        (fixed >> 8, (fixed & 255) as u32)
+    }
 }
 
 /// how a pixel finds its place u on a ramp
@@ -2018,7 +2041,7 @@ impl Ramp {
             Extend::Clamp => vec![post(mix(first, last, 0.5), gamma)],
             Extend::Wrap | Extend::Mirror => fill_span(&stops, 1, gamma),
         };
-        Ramp { horizontal_span: None, tex, u: Along::Linear { u: [0.0; 3], round: true }, ext, radial }
+        Ramp { horizontal_span: None, vertical_span: None, tex, u: Along::Linear { u: [0.0; 3], round: true }, ext, radial }
     }
 
     /// A linear gradient from s to e in brush space under the world transform w.
@@ -2092,7 +2115,7 @@ impl Ramp {
             }
             Extend::Wrap | Extend::Mirror => fill_span(&st, tn, gamma),
         };
-        Some(Ramp { horizontal_span: None, tex, u, ext, radial: false })
+        Some(Ramp { horizontal_span: None, vertical_span: None, tex, u, ext, radial: false })
     }
 
     /// MEASURED (D2D.GRAD.RADIAL, from the clean-room notes; golden d2d-32/-64: grad-* radial,
@@ -2197,30 +2220,41 @@ impl Ramp {
             && a.abs().max(c.abs()) >= RADIAL_FOCAL_LIMIT
             && b.abs().max(d.abs()) >= RADIAL_FOCAL_LIMIT;
         let offset_first = focal.is_none() || steep_cancellation;
-        Some(Ramp { horizontal_span: None, tex, u: Along::Radial { m, h, r: rr, focal, offset_first }, ext, radial: true })
+        Some(Ramp { horizontal_span: None, vertical_span: None, tex, u: Along::Radial { m, h, r: rr, focal, offset_first }, ext, radial: true })
     }
 
-    fn set_horizontal_span(&mut self, shape: &Geom, world: &M, target: &Target) {
+    fn set_rectangle_span(&mut self, shape: &Geom, world: &M, target: &Target) {
         let Along::Linear { u: [a, b, c], round: true } = self.u else { return };
-        if a == 0.0 || b != 0.0 || self.tex.len() <= 1 {
+        if (a == 0.0) == (b == 0.0) || self.tex.len() <= 1 {
             return;
         }
-        let Some(left) = shape.rectangle_left(world).filter(|x| x.is_finite()) else { return };
-        let first = match target.st.aa {
-            Antialias::Aliased => (left - 0.5).ceil(),
-            Antialias::PerPrimitive => left.floor(),
+        let Some((left, top)) = shape.rectangle_origin(world) else { return };
+        if !left.is_finite() || !top.is_finite() {
+            return;
+        }
+        let first_pixel = match target.st.aa {
+            Antialias::Aliased => |v: f32| (v - 0.5).ceil() as usize,
+            Antialias::PerPrimitive => |v: f32| v.floor() as usize,
         };
         // The first covered pixel of the backing raster sets the texture phase.
-        let left = target.stack.iter().fold((first as i64).max(0), |left, item| {
+        let (left, top) = target.stack.iter().fold((first_pixel(left), first_pixel(top)), |(left, top), item| {
             let surface = match item {
                 Pushed::Clip { clip, .. } => clip.surface(),
                 Pushed::Layer(layer) => layer.surface,
             };
-            left.max(surface[0] as i64)
+            (left.max(surface[0]), top.max(surface[1]))
         });
-        if left >= target.w as i64 {
+        if a == 0.0 {
+            let start = b * (top as f32 + 0.5) + c;
+            if top < target.h && start.is_finite() && b.is_finite() {
+                self.vertical_span = Some(VerticalRamp { top, start, step: b });
+            }
             return;
         }
+        if left >= target.w {
+            return;
+        }
+        let left = left as i64;
         let n = self.tex.len() as f32;
         let step = a * n;
         let start = step * (left as f32 + 0.5) + (c * n - 0.5);
@@ -2321,13 +2355,14 @@ impl Ramp {
         let p = u * n as f32 - 0.5;
         let i = p.floor();
         let (fraction_bias, channel_bias) = if round { (0.5, 128) } else { (0.0, 0) };
-        let (i, w) = self.horizontal_span.as_ref().filter(|span| x as i64 >= span.left).map_or_else(
-            || (i as i64, ((p - i) * 256.0 + fraction_bias).floor() as u32),
-            |span| {
-                let fixed = (span.start + span.step * (x as i64 - span.left) + 128) >> 8;
-                (fixed >> 8, (fixed & 255) as u32)
-            },
-        );
+        let (i, w) = if let Some(span) = self.horizontal_span.as_ref().filter(|span| x as i64 >= span.left) {
+            let fixed = (span.start + span.step * (x as i64 - span.left) + 128) >> 8;
+            (fixed >> 8, (fixed & 255) as u32)
+        } else if let Some(span) = self.vertical_span.as_ref().filter(|span| y >= span.top) {
+            span.sample(y, n)
+        } else {
+            (i as i64, ((p - i) * 256.0 + fraction_bias).floor() as u32)
+        };
         let (c0, c1) = (self.tex[self.ext.index(i, n)], self.tex[self.ext.index(i.saturating_add(1), n)]);
         let pixel = [0, 1, 2, 3].map(|k| {
             let sample = u32::from(c0[k]) * (256 - w) + u32::from(c1[k]) * w;
@@ -4412,7 +4447,7 @@ impl D2d {
                 if let Along::Linear { round, .. } = &mut ramp.u {
                     *round = axis_preserving(&world) && shape.is_axis_aligned_rectangle();
                 }
-                ramp.set_horizontal_span(&shape, &world, tg);
+                ramp.set_rectangle_span(&shape, &world, tg);
                 let before = tg.px.clone();
                 fill(tg, &shape, &Paint::Ramp(&ramp, opacity))?;
                 tg.keep_clipped(&before);
