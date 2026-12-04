@@ -829,12 +829,13 @@ fn intersection_point(
             // the crossing when the outgoing right piece is cut first, or when
             // both spans have been cut and the right one has no further cuts.
             // For uncut spans from two peaks, the same choice applies when
-            // their other edges meet at a vertex or join via a connecting edge.
+            // their other edges meet at a vertex or join via a connecting edge,
+            // including when both crossing spans run leftward.
             let single_contour_merge = !separate_contours && right_starts_earlier && !right_ends_later
                 && sweep(Q::int(right_line.s), Q::int(left_line.s)).is_lt()
                 && closes_bands
-                && ((left_first && right_first && converging
-                    && (sweep(edges[hl.edge].b, edges[hr.edge].b).is_lt()
+                && ((left_first && right_first
+                    && ((converging && sweep(edges[hl.edge].b, edges[hr.edge].b).is_lt())
                         || joined_peak_returns(lines, k, o)))
                     || (!left_first && !right_first && left_line.e.0 > left_line.s.0
                         && right_line.e.0 > right_line.s.0 && edges[hl.edge].b == Q::int(right_line.e)));
