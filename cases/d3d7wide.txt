@@ -986,3 +986,111 @@ d3dclear 0xff020509
 d3dline 0xffbed56f/0xff551a81 -67699 67771 61 11
 d3ddump
 end
+case line-walk-negative-error-contained-rising
+d3d 7
+d3ddev rgb 32 8 8
+d3drs set 22 1
+d3drs set 9 1
+d3dclear 0xff020509
+d3dline 0xffda7ba1 -64 -71 144 137
+d3ddump
+end
+case line-walk-negative-error-reverse-control
+d3d 7
+d3ddev rgb 32 8 8
+d3drs set 22 1
+d3drs set 9 1
+d3dclear 0xff020509
+d3dline 0xffda7ba1 144 137 -64 -71
+d3ddump
+end
+case line-walk-negative-error-contained-falling
+d3d 7
+d3ddev rgb 32 8 8
+d3drs set 22 1
+d3drs set 9 1
+d3dclear 0xff020509
+d3dline 0xffda7ba1 144 -120 -64 88
+d3ddump
+end
+case line-walk-negative-error-rounded-slope-control
+d3d 7
+d3ddev rgb 32 8 8
+d3drs set 22 1
+d3drs set 9 1
+d3dclear 0xff020509
+d3dline 0xffda7ba1 -1616 -1623 1696 1689
+d3ddump
+end
+case line-walk-negative-error-guard-rising
+d3d 7
+d3ddev rgb 555 9 7
+d3drs set 22 1
+d3drs set 9 1
+d3dclear 0xff020509
+d3dline 0xfffff58e/0xff75bc7d -66771 -66714 68829 68886
+d3ddump
+end
+case line-walk-negative-error-guard-falling
+d3d 7
+d3ddev rgb 565 9 7
+d3drs set 22 1
+d3drs set 9 2
+d3dclear 0xff020509
+d3dline 0xffad8a62/0xff40b4ba 66648 -66512 -66968 67104
+d3ddump
+end
+case line-walk-negative-error-rgb3-24
+d3d 3
+d3ddev rgb 24 11 9
+d3drs set 22 1
+d3drs set 9 2
+d3dclear 0xff020509
+d3dline 0xff8de266/0xff914b6b -483 -490 277 270
+d3ddump
+end
+case line-walk-negative-error-mmx3-565
+d3d 3
+d3ddev mmx 565 11 9
+d3drs set 22 1
+d3drs set 9 2
+d3dclear 0xff020509
+d3dline 0xff2bdec7/0xff0bfdb4 -224 -231 401 394
+d3ddump
+end
+case line-walk-negative-error-rgb2-555
+d3d 2
+d3ddev rgb 555 11 9
+d3drs set 22 1
+d3drs set 9 2
+d3dclear 0xff020509
+d3dline 0xff6b53b1/0xff35de0a -436 -347 517 606
+d3ddump
+end
+case line-walk-negative-error-mmx2-32
+d3d 2
+d3ddev mmx 32 11 9
+d3drs set 22 1
+d3drs set 9 2
+d3dclear 0xff020509
+d3dline 0xff0b1760/0xff892893 568 -384 -272 456
+d3ddump
+end
+case line-walk-negative-error-mmx7-24
+d3d 7
+d3ddev mmx 24 11 9
+d3drs set 22 1
+d3drs set 9 2
+d3dclear 0xff020509
+d3dline 0xffe60439/0xff2bfaeb 504 -496 -475 483
+d3ddump
+end
+case line-walk-negative-error-rgb7-32
+d3d 7
+d3ddev rgb 32 11 9
+d3drs set 22 1
+d3drs set 9 2
+d3dclear 0xff020509
+d3dline 0xff5694bf/0xff9e455c 129 -137 -194 186
+d3ddump
+end
