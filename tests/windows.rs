@@ -113,6 +113,29 @@ fn check_tess_centered_curve_vertices(arch: u32, recorded: &case::Output, modele
     }
 }
 
+fn check_tess_centered_cancellation(arch: u32, recorded: &case::Output, modeled: &case::Output) {
+    for (suffix, triangles, midpoint) in [
+        ("positive", 21, ["00000000", "3c3ffffe"]),
+        ("negative", 21, ["00000000", "bc3ffffe"]),
+        ("transposed", 21, ["3c3ffffe", "00000000"]),
+        ("zero", 21, ["00000000", "00000000"]),
+        ("wide", 9, ["00000000", "3c3ffffe"]),
+        ("coarse-minor", 25, ["00000000", "3c400000"]),
+    ] {
+        let name = format!("tess-centered-cancellation-{suffix}");
+        let reference = recorded.cases.iter().find(|(n, _)| n == &name)
+            .expect("missing centered cubic cancellation recording");
+        assert_eq!(modeled.cases.iter().find(|(n, _)| n == &name), Some(reference), "Windows x{arch} {name}");
+        let sink = reference.1.iter().find(|line| line.starts_with("tess ")).expect("missing Tessellate output");
+        let points: Vec<_> = sink.split_whitespace().skip(1).take_while(|&token| token != "hr").collect();
+        assert_eq!(points.len(), 7 * triangles, "Windows x{arch} {name}");
+        assert!(
+            points.chunks_exact(7).flat_map(|triangle| triangle[1..].chunks_exact(2)).any(|p| p == midpoint),
+            "Windows x{arch} {name} is missing the measured midpoint {midpoint:?}",
+        );
+    }
+}
+
 fn check_tess_centered_curvature_bounds(arch: u32, recorded: &case::Output, modeled: &case::Output) {
     for (suffix, triangles) in [
         ("origin", 38),
@@ -761,6 +784,7 @@ fn models_match_windows() {
                 check_tess_centered_tolerance_floor(arch, &expected, &actual);
                 check_tess_centered_curvature_bounds(arch, &expected, &actual);
                 check_tess_centered_curve_vertices(arch, &expected, &actual);
+                check_tess_centered_cancellation(arch, &expected, &actual);
                 check_tess_hollow_workspace(arch, &expected, &actual);
                 check_tess_hollow_lines(arch, &expected, &actual);
                 check_bitmap_affine_opacity(arch, &expected, &actual);

@@ -9507,6 +9507,7 @@ end");
     tess_centered_tolerance_floor_cases(&mut s);
     tess_centered_curvature_bounds_cases(&mut s);
     tess_centered_curve_vertex_cases(&mut s);
+    tess_centered_cancellation_cases(&mut s);
     s
 }
 
@@ -13331,6 +13332,22 @@ fn tess_centered_curve_vertex_cases(s: &mut String) {
         writeln!(s, "case tess-centered-curve-vertices-{name}
 {geometry}
 d2tess 0 {tolerance}
+end");
+    }
+}
+
+fn tess_centered_cancellation_cases(s: &mut String) {
+    for (name, geometry) in [
+        ("positive", "d2path 0 wind m -562949953421312 0 c -562949953421312 32768 562949953421312 -32767.96875 562949953421312 0 562949953421312 -65536 -562949953421312 -65536 z"),
+        ("negative", "d2path 0 wind m -562949953421312 0 c -562949953421312 -32768 562949953421312 32767.96875 562949953421312 0 562949953421312 65536 -562949953421312 65536 z"),
+        ("transposed", "d2path 0 wind m 0 -562949953421312 c 32768 -562949953421312 -32767.96875 562949953421312 0 562949953421312 -65536 562949953421312 -65536 -562949953421312 z"),
+        ("zero", "d2path 0 wind m -562949953421312 0 c -562949953421312 32768 562949953421312 -32768 562949953421312 0 562949953421312 -65536 -562949953421312 -65536 z"),
+        ("wide", "d2path 0 wind m -4503599627370496 0 c -4503599627370496 262144 4503599627370496 -262143.96875 4503599627370496 0 4503599627370496 -327680 -4503599627370496 -327680 z"),
+        ("coarse-minor", "d2path 0 wind m -562949953421312 0 c -562949953421312 524288 562949953421312 -524287.96875 562949953421312 0 562949953421312 -1048576 -562949953421312 -1048576 z"),
+    ] {
+        writeln!(s, "case tess-centered-cancellation-{name}
+{geometry}
+d2tess 0 0
 end");
     }
 }
