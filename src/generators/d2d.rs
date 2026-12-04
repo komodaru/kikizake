@@ -9400,7 +9400,350 @@ d2read
 end");
     }
     opacity_mask_quarter_stripes(&mut s);
+    fill_mesh_cases(&mut s);
     s
+}
+
+fn fill_mesh_cases(s: &mut String) {
+    for (name, commands) in [
+        ("empty", "d2target 7 7
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2tags 19 37
+d2fillmesh 255 31 77 128
+d2flush
+d2read"),
+        ("single", "d2target 7 7
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2tags 19 37
+d2fillmesh 255 31 77 128 1 1 5 1 1 5
+d2flush
+d2read"),
+        ("reverse", "d2target 7 7
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2tags 19 37
+d2fillmesh 255 31 77 128 1 1 1 5 5 1
+d2flush
+d2read"),
+        ("tile", "d2target 7 7
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2tags 19 37
+d2fillmesh 255 31 77 128 1 1 5 1 1 5 5 1 5 5 1 5
+d2flush
+d2read"),
+        ("repeat", "d2target 7 7
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2tags 19 37
+d2fillmesh 255 31 77 128 1 1 5 1 1 5 1 1 5 1 1 5
+d2flush
+d2read"),
+        ("repeat-reversed", "d2target 7 7
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2tags 19 37
+d2fillmesh 255 31 77 128 1 1 5 1 1 5 1 1 1 5 5 1
+d2flush
+d2read"),
+        ("overlap", "d2target 7 7
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2tags 19 37
+d2fillmesh 255 31 77 128 1 1 5 1 1 5 2 1 5 1 5 4
+d2flush
+d2read"),
+        ("per", "d2target 7 7
+d2aa per
+d2xform 1 0 0 1 0 0
+d2tags 19 37
+d2fillmesh 255 31 77 128 1 1 5 1 1 5
+d2flush
+d2read"),
+        ("per-empty", "d2target 7 7
+d2aa per
+d2xform 1 0 0 1 0 0
+d2tags 19 37
+d2fillmesh 255 31 77 128
+d2flush
+d2read"),
+        ("fractional", "d2target 7 7
+d2aa aliased
+d2xform 1 0 0 1 .5 .5
+d2tags 19 37
+d2fillmesh 255 31 77 128 1 1 5 1 1 5
+d2flush
+d2read"),
+        ("sheared", "d2target 7 7
+d2aa aliased
+d2xform 1 .25 -.25 1 2 0
+d2tags 19 37
+d2fillmesh 255 31 77 128 1 1 5 1 1 5
+d2flush
+d2read"),
+        ("degenerate", "d2target 7 7
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2tags 19 37
+d2fillmesh 255 31 77 128 0 0 1 1 2 2
+d2flush
+d2read"),
+        ("state-no-target", "d2fillmesh 255 31 77 128 1 1 5 1 1 5
+d2read"),
+        ("state-layer", "d2target 7 7
+d2aa aliased
+d2clear 32 41 77 151
+d2tags 19 37
+d2layer .25 .5 6 6 .5
+d2fillmesh 255 31 77 128 1 1 5 1 1 5
+d2fillmesh 255 31 77 128 4 1 6 3 2 6
+d2poplayer
+d2read"),
+        ("state-per-clip", "d2target 7 7
+d2aa aliased
+d2clear 32 41 77 151
+d2tags 19 37
+d2clip 2.125 1.75 5.125 5.25 per
+d2fillmesh 255 31 77 128 1 1 5 1 1 5
+d2fillmesh 255 31 77 128 4 1 6 3 2 6
+d2unclip
+d2read"),
+        ("state-layer-clip", "d2target 7 7
+d2aa aliased
+d2clear 32 41 77 151
+d2tags 19 37
+d2layer 0 0 7 7 .875
+d2clip .5 .75 5 6 per
+d2fillmesh 255 31 77 128 1 1 5 1 1 5
+d2fillmesh 255 31 77 128 4 1 6 3 2 6
+d2unclip
+d2poplayer
+d2read"),
+        ("state-keep-earlier-draw", "d2target 7 7
+d2aa aliased
+d2clear 32 41 77 151
+d2tags 19 37
+d2fillmesh 255 31 77 128 1 1 5 1 1 5
+d2aa per
+d2fillmesh 255 31 77 128 4 1 6 3 2 6
+d2flush
+d2read"),
+        ("state-recover-after-error", "d2target 7 7
+d2aa aliased
+d2clear 32 41 77 151
+d2tags 19 37
+d2aa per
+d2fillmesh 255 31 77 128 1 1 5 1 1 5
+d2flush
+d2aa aliased
+d2fillmesh 255 31 77 128 4 1 6 3 2 6
+d2read"),
+        ("state-pending-error", "d2target 7 7
+d2aa aliased
+d2clear 32 41 77 151
+d2tags 19 37
+d2aa per
+d2fillmesh 255 31 77 128 1 1 5 1 1 5
+d2tags 77 91
+d2aa aliased
+d2fillmesh 255 31 77 128 4 1 6 3 2 6
+d2flush
+d2read"),
+        ("state-a8-target", "d2target 7 7
+d2aa aliased
+d2clear 32 41 77 151
+d2tags 19 37
+d2compatbegin null 4 4 a8 premul none
+d2aa aliased
+d2fillmesh 255 31 77 128 1 1 5 1 1 5
+d2compatend 1
+d2drawbmp 1 0 0 4 4 1 nearest
+d2read"),
+        ("state-ignore-target", "d2target 7 7
+d2aa aliased
+d2clear 32 41 77 151
+d2tags 19 37
+d2compatbegin null 4 4 bgra ignore none
+d2aa aliased
+d2fillmesh 255 31 77 128 1 1 5 1 1 5
+d2compatend 1
+d2drawbmp 1 0 0 4 4 1 nearest
+d2read"),
+        ("state-huge-finite", "d2target 7 7
+d2aa aliased
+d2clear 32 41 77 151
+d2tags 19 37
+d2fillmesh 255 31 77 128 -1e36 0 1e36 2 3 5
+d2read"),
+        ("state-huge-finite-diamond", "d2target 7 7
+d2aa aliased
+d2clear 32 41 77 151
+d2tags 19 37
+d2fillmesh 255 31 77 128 -1e38 0 0 1e38 1e38 0
+d2read"),
+        ("state-nan-triangle", "d2target 7 7
+d2aa aliased
+d2clear 32 41 77 151
+d2tags 19 37
+d2fillmesh 255 31 77 128 nan 1 5 1 1 5
+d2read"),
+        ("state-infinite-triangle", "d2target 7 7
+d2aa aliased
+d2clear 32 41 77 151
+d2tags 19 37
+d2fillmesh 255 31 77 128 1 1 inf 1 1 5
+d2read"),
+        ("state-nan-then-finite", "d2target 7 7
+d2aa aliased
+d2clear 32 41 77 151
+d2tags 19 37
+d2fillmesh 255 31 77 128 nan 1 5 1 1 5 1 1 5 1 1 5
+d2read"),
+        ("state-finite-then-nan", "d2target 7 7
+d2aa aliased
+d2clear 32 41 77 151
+d2tags 19 37
+d2fillmesh 255 31 77 128 1 1 5 1 1 5 nan 1 5 1 1 5
+d2read"),
+        ("state-nonfinite-transform", "d2target 7 7
+d2aa aliased
+d2clear 32 41 77 151
+d2tags 19 37
+d2xform nan 0 0 1 0 0
+d2fillmesh 255 31 77 128 1 1 5 1 1 5
+d2xform 1 0 0 1 0 0
+d2fillmesh 255 31 77 128 4 1 6 3 2 6
+d2read"),
+        ("state-singular-transform", "d2target 7 7
+d2aa aliased
+d2clear 32 41 77 151
+d2tags 19 37
+d2xform 1 0 0 0 0 0
+d2fillmesh 255 31 77 128 1 1 5 1 1 5
+d2xform 1 0 0 1 0 0
+d2fillmesh 255 31 77 128 4 1 6 3 2 6
+d2read"),
+        ("wide-before-viewport-rounding", "d2target 7 7
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2fillmesh 255 31 77 128 -33554432 0 33554432 2 3 5
+d2read"),
+        ("wide-opposed-x", "d2target 7 7
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2fillmesh 255 31 77 128 -134217728 0 134217728 2 3 5
+d2read"),
+        ("wide-scaled", "d2target 7 7
+d2aa aliased
+d2xform .25 0 0 .25 0 0
+d2fillmesh 255 31 77 128 -268435456 0 268435456 2 3 5
+d2read"),
+        ("wide-collapsed", "d2target 7 7
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2fillmesh 255 31 77 128 -134217728 0 0 134217728 134217728 0
+d2read"),
+        ("wide-bottom-vertex", "d2target 7 7
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2fillmesh 255 31 77 128 -1.84467440737e+19 -1.84467440737e+19 1.84467440737e+19 -1.84467440737e+19 4 5
+d2read"),
+        ("wide-one-left", "d2target 7 7
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2fillmesh 255 31 77 128 -1.7014118346e+38 1 4 1 4 5
+d2read"),
+        ("wide-one-right", "d2target 7 7
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2fillmesh 255 31 77 128 1 1 1.7014118346e+38 2 1 5
+d2read"),
+        ("wide-and-small", "d2target 7 7
+d2aa aliased
+d2xform 1 0 0 1 0 0
+d2fillmesh 255 31 77 128 -1.7014118346e+38 1 1.7014118346e+38 2 3 5 1 1 4 1 1 4
+d2read"),
+        ("grid-top-left", "d2target 7 7
+d2aa aliased
+d2clear 32 41 77 151
+d2xform .5 0 0 .75 .5 .5
+d2fillmesh 19 49 255 22 1.3359375 4.75390625 8.515625 2.84765625 7.16015625 8.27734375
+d2read"),
+        ("transformed-clip", "d2target 7 7
+d2aa aliased
+d2clear 32 41 77 151
+d2xform .5 0 0 .75 .5 .5
+d2fillmesh 131 183 208 193 -1.625 4.4375 1.3125 4.4375 4.5 3.625 -1.375 1.4375 3.875 -1.375 4.875 -1.875
+d2read"),
+        ("viewport-edge", "d2target 7 7
+d2aa aliased
+d2clear 32 41 77 151
+d2xform 1 0 0 1 0 0
+d2clip .25 .75 5 5.25 aliased
+d2fillmesh 131 183 208 193 3.7734375 5.93359375 -1.78515625 5.0439453125 6.2158203125 1.0166015625 5.294921875 5.125 -1.97265625 0.09765625 7.462890625 3.4931640625
+d2unclip
+d2read"),
+        ("subpixel", "d2target 7 7
+d2aa aliased
+d2clear 32 41 77 151
+d2xform 0 1 -1 0 6 0
+d2fillmesh 255 31 77 128 6.3740234375 1.46484375 7.1982421875 -1.158203125 -0.7294921875 4.8369140625 6.7490234375 8.3134765625 3.34375 -1.02734375 7.728515625 0.98828125 8.6337890625 2.8837890625 7.828125 6.142578125 1.87890625 4.173828125
+d2read"),
+        ("crossing", "d2target 7 7
+d2aa aliased
+d2clear 32 41 77 151
+d2xform .5 0 0 .75 .5 .5
+d2fillmesh 29 203 111 255 -1.0625 -1.875 2.0 7.375 7.5625 3.625 5.0625 7.1875 5.3125 6.0625 -0.125 -0.75
+d2read"),
+        ("translucent-overlap", "d2target 7 7
+d2aa aliased
+d2clear 32 41 77 151
+d2xform .5 0 0 .75 .5 .5
+d2fillmesh 29 203 111 255 0.2001953125 1.4287109375 4.6806640625 8.9345703125 8.732421875 2.0546875 4.8115234375 1.6865234375 2.5693359375 -1.1708984375 8.0869140625 5.3037109375 1.9091796875 -0.9453125 0.044921875 -0.8212890625 6.51171875 4.189453125 1.013671875 5.294921875 8.9111328125 0.9892578125 7.6630859375 7.5439453125 7.72265625 -0.2666015625 1.939453125 7.533203125 5.7685546875 1.439453125
+d2read"),
+        ("non-dyadic-world", "d2target 7 7
+d2aa aliased
+d2clear 32 41 77 151
+d2xform .3 .13 .21 -.98 .25 6.25
+d2fillmesh 29 203 111 255 1.73046875 -1.279296875 1.15625 6.275390625 1.171875 5.33984375 -1.646484375 8.2578125 1.451171875 2.333984375 6.12890625 4.236328125
+d2read"),
+        ("non-dyadic-per-clip", "d2target 7 7
+d2aa aliased
+d2clear 32 41 77 151
+d2xform .3 .13 .21 -.98 .25 6.25
+d2clip .5 .5 4.5 6.5 per
+d2fillmesh 131 183 208 193 8.3125 6.203125 8.140625 7.546875 5.53125 8.484375
+d2unclip
+d2read"),
+        ("singular-world", "d2target 7 7
+d2aa aliased
+d2clear 32 41 77 151
+d2xform 1 0 0 0 0 0
+d2clip .5 .5 4.5 6.5 per
+d2fillmesh 131 183 208 193 -0.484375 4.515625 8.40625 0.4375 1.03125 7.65625 3.46875 7.125 7.921875 8.53125 4.28125 0.0
+d2unclip
+d2read"),
+        ("refined-fan-and-overlap", "d2target 7 7
+d2aa aliased
+d2clear 32 41 77 151
+d2xform .625 -.375 .875 1.125 -2.75 .875
+d2clip .5 .5 4.5 6.5 per
+d2fillmesh 29 203 111 255 3.5625 1.515625 5.890625 2.15625 -1.609375 6.09375 2.515625 1.296875 2.9375 -0.25 7.8125 5.421875 2.796875 2.453125 5.859375 -0.84375 6.765625 2.71875 8.359375 1.5 8.0 7.125 1.84375 1.203125 7.703125 -1.421875 0.484375 7.203125 -0.75 4.546875
+d2unclip
+d2read"),
+        ("fine-fractional-clip", "d2target 7 7
+d2aa aliased
+d2clear 32 41 77 151
+d2xform .5 0 0 .75 .5 .5
+d2clip .5 .5 4.5 6.5 per
+d2fillmesh 29 203 111 255 1.67919921875 5.94775390625 2.15673828125 0.8349609375 -0.98388671875 7.0380859375 4.25537109375 4.3056640625 8.775390625 4.48291015625 8.375 0.4013671875
+d2unclip
+d2read"),
+    ] {
+        writeln!(s, "case fill-mesh-{name}\n{commands}\nend");
+    }
 }
 
 fn opacity_mask_cases(s: &mut String) {
