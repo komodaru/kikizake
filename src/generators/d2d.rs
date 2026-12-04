@@ -8664,6 +8664,34 @@ end");
     opacity_mask_fraction_cases(&mut s);
     opacity_mask_dpi_phase_cases(&mut s);
     opacity_mask_dpi_crop_cases(&mut s);
+    for (name, command, aa, dpi, transform) in [
+        ("ellipse-aliased", "d2drawell 5.25 4.75 3.5 2.75 1.25 255 245 105 255", "aliased", "96 96", "1 0 0 1 0 0"),
+        ("ellipse-antialias", "d2drawell 4.75 3.625 3.25 2.125 .5 77 157 223 192", "per", "96 96", "1 0 0 1 0 0"),
+        ("ellipse-sheared", "d2drawell 4.75 3.625 3.25 2.125 1.75 77 157 223 192", "per", "96 96", "1.125 .25 -.125 .875 .75 -.5"),
+        ("ellipse-quarter-turn", "d2drawell 4.75 3.625 3.25 2.125 1.25 77 157 223 192", "aliased", "144 120", "0 1 -1 0 10 0"),
+        ("ellipse-reflected", "d2drawell 5.25 4.75 -3.5 2.75 1.25 77 157 223 192", "per", "96 96", "-1 0 0 1 11 0"),
+        ("ellipse-degenerate", "d2drawell 5.25 4.75 0 2.75 1.25 77 157 223 192", "per", "144 96", "1 0 0 1 0 0"),
+        ("ellipse-nonfinite", "d2drawell 5.25 4.75 0x7fc00000 2.75 1.25 77 157 223 192", "per", "96 96", "1 0 0 1 0 0"),
+        ("ellipse-infinite-width", "d2drawell 5.25 4.75 3.5 2.75 0x7f800000 77 157 223 192", "aliased", "96 96", "1 0 0 1 0 0"),
+        ("rounded-aliased", "d2drawrrect .75 1.25 10.25 8.75 3.25 2.5 1 225 75 126 220", "aliased", "96 96", "1 0 0 1 0 0"),
+        ("rounded-antialias", "d2drawrrect 1.375 .625 9.6875 7.875 2.1875 4.25 1.25 77 157 223 192", "per", "96 96", "1 0 0 1 0 0"),
+        ("rounded-sheared", "d2drawrrect 1.375 .625 9.6875 7.875 2.1875 4.25 .875 77 157 223 192", "per", "96 96", "1 0 .8 1 -1.5 0"),
+        ("rounded-scaled", "d2drawrrect 1.375 .625 9.6875 7.875 2.1875 4.25 1.625 77 157 223 192", "aliased", "192 96", ".75 0 0 1.25 1.125 -.875"),
+        ("rounded-reversed", "d2drawrrect 10.25 8.75 .75 1.25 3.25 2.5 1 255 245 105 255", "per", "96 96", "1 0 0 1 0 0"),
+        ("rounded-zero-radius", "d2drawrrect .75 1.25 10.25 8.75 0 2.5 1.25 77 157 223 192", "per", "96 96", "1 0 0 1 0 0"),
+        ("rounded-infinite-radius", "d2drawrrect .75 1.25 10.25 8.75 0x7f800000 2.5 1.25 77 157 223 192", "per", "96 96", "1 0 0 1 0 0"),
+        ("rounded-negative-width", "d2drawrrect .75 1.25 10.25 8.75 3.25 2.5 -1 77 157 223 192", "aliased", "96 96", "1 0 0 1 0 0"),
+    ] {
+        writeln!(s, "case draw-primitive-{name}
+d2target 12 11
+d2clear 31 73 111 209
+d2aa {aa}
+d2dpi {dpi}
+d2xform {transform}
+{command}
+d2read
+end");
+    }
     s
 }
 

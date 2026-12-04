@@ -3226,7 +3226,7 @@ impl D2d {
             "d2target" | "d2aa" | "d2xform" | "d2clear" | "d2fill" | "d2fillg" | "d2fillo" | "d2brush" | "d2read" | "d2bmp" | "d2bmpwic" | "d2bmpinfo" | "d2bmpcopy" | "d2bmprt" | "d2bmpmem" | "d2drawbmp" | "d2bbrush" | "d2opacitymask" | "d2line" | "d2drawrect" => self.draw(op, out)?,
             "d2info" | "d2compatible" | "d2compatbegin" | "d2compatend" | "d2dpi" | "d2tags" | "d2flush" | "d2state" | "d2clip" | "d2unclip" | "d2layer" | "d2poplayer" => self.state(op, out)?,
             // (gradients, geometry strokes: D2D.GRAD, D2D.GRAD.RADIAL, D2D.STROKE.POLY)
-            "d2drawg" | "d2drawgstyle" => self.draw(op, out)?,
+            "d2drawg" | "d2drawgstyle" | "d2drawell" | "d2drawrrect" => self.draw(op, out)?,
             "d2grad" | "d2gradg" => self.draw(op, out)?,
             _ => return Ok(false),
         }
@@ -4199,10 +4199,16 @@ impl D2d {
                 tg.keep_clipped(&before);
                 return Ok(());
             }
-            "d2drawg" | "d2drawgstyle" => {
-                let g = Self::slot(op, 1)?;
-                let w = f(op, 2)?;
-                let c = color(3)?;
+            "d2drawg" | "d2drawgstyle" | "d2drawell" | "d2drawrrect" => {
+                let (g, width_at) = match t[0].as_str() {
+                    "d2drawell" => (Some(Geom::Ell([f(op, 1)?, f(op, 2)?, f(op, 3)?, f(op, 4)?])), 5),
+                    "d2drawrrect" => (Some(Geom::RRect([
+                        f(op, 1)?, f(op, 2)?, f(op, 3)?, f(op, 4)?, f(op, 5)?, f(op, 6)?,
+                    ])), 7),
+                    _ => (self.g[Self::slot(op, 1)?].clone(), 2),
+                };
+                let w = f(op, width_at)?;
+                let c = color(width_at + 1)?;
                 let input = if t[0] == "d2drawgstyle" {
                     let dash_at = match t.get(14).map(String::as_str) {
                         None => 14,
@@ -4211,19 +4217,19 @@ impl D2d {
                     };
                     Some(StrokeInput::parse(op, 7, dash_at)?)
                 } else {
-                    if len != 7 {
+                    if len != width_at + 5 {
                         return Err(Fail::Bad);
                     }
                     None
                 };
                 let Some(tg) = &mut self.t else {
-                    if input.is_some() && self.g[g].is_none() {
+                    if input.is_some() && g.is_none() {
                         out.push("nogeom".into());
                     }
                     out.push("nort".into());
                     return Ok(());
                 };
-                let Some(g) = self.g[g].clone() else {
+                let Some(g) = g else {
                     out.push("nogeom".into());
                     return Ok(());
                 };
