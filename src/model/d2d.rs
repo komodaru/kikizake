@@ -6015,7 +6015,10 @@ fn fill_figs(tg: &mut Target, wind: bool, figs: &[Fig], paint: &Paint, blend: Bl
         Antialias::Aliased => Frame::Aliased,
         Antialias::PerPrimitive => Frame::Antialiased,
     };
-    let ps = fixed_curves(tg, figs, frame, CurveClip::StrokeOrLayer)?;
+    let ps = match clip_wide_stroke_outline(figs, frame) {
+        Some(clipped) => clipped,
+        None => fixed_curves(tg, figs, frame, CurveClip::StrokeOrLayer)?,
+    };
     fill_fixed(tg, wind, &ps, frame, false, paint, blend);
     Ok(())
 }
@@ -6811,13 +6814,46 @@ fn has_wide_diagonal(figs: &[Fig]) -> bool {
 
 /// Flatten in device space, then clip to the guard along Y before X.
 fn clip_flattened_figures_to_guard(figs: &[Fig], frame: Frame, x_axis: GuardAxis) -> Option<Vec<Vec<(i64, i64)>>> {
+    guard_flattened_figures(figs, frame, x_axis, matches!(x_axis, GuardAxis::XWideLayer))
+}
+
+fn guard_flattened_figures(
+    figs: &[Fig], frame: Frame, x_axis: GuardAxis, require_finite: bool,
+) -> Option<Vec<Vec<(i64, i64)>>> {
     flat_figs(figs, 0.25).iter().map(|f| {
         let points: Vec<_> = fig_points(f).collect();
-        if matches!(x_axis, GuardAxis::XWideLayer) && points.iter().any(|(x, y)| !x.is_finite() || !y.is_finite()) {
+        if require_finite && points.iter().any(|(x, y)| !x.is_finite() || !y.is_finite()) {
             return None;
         }
         guard_polygon(&points, frame, x_axis)
     }).collect()
+}
+
+/// Measured wide outlines are flattened before their scan cut. A contour
+/// collapsed to three points or a single wide axis can use the stroke scan.
+fn clip_wide_stroke_outline(figs: &[Fig], frame: Frame) -> Option<Vec<Vec<(i64, i64)>>> {
+    let (mut x_extent, mut y_extent) = (0.0_f32, 0.0_f32);
+    for (x, y) in curve_points(figs) {
+        if !x.is_finite() || !y.is_finite() {
+            return None;
+        }
+        x_extent = x_extent.max(x.abs());
+        y_extent = y_extent.max(y.abs());
+    }
+    if x_extent.min(y_extent) <= FIXED_SCAN_LIMIT || !figs.iter().any(|fig| {
+        let mut distinct = Vec::with_capacity(4);
+        fig_points(fig).any(|p| {
+            if !distinct.contains(&p) {
+                distinct.push(p);
+            }
+            distinct.len() == 4
+        })
+    }) {
+        return None;
+    }
+    let clipped = guard_flattened_figures(figs, frame, GuardAxis::X, true)?;
+    hit(clause::D2D_FILL_HUGE);
+    Some(clipped)
 }
 
 /// Retry a failed horizontal mask cut with the curve fill rasterizer.
