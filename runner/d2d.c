@@ -594,6 +594,24 @@ static void op_fill(void) {
     else ID2D1RenderTarget_FillRectangle(rt, &r, (ID2D1Brush *)b);
     ID2D1SolidColorBrush_Release(b);
 }
+/* d2fillell <cx cy rx ry> <color>; d2fillrrect <l t r b rx ry> <color>. */
+static void op_fillprimitive(void) {
+    int ellipse = is(0, "d2fillell");
+    D2D1_ELLIPSE e;
+    D2D1_ROUNDED_RECT r;
+    if (ellipse) e = (D2D1_ELLIPSE){{fl(1), fl(2)}, fl(3), fl(4)};
+    else r = (D2D1_ROUNDED_RECT){{fl(1), fl(2), fl(3), fl(4)}, fl(5), fl(6)};
+    D2D1_COLOR_F color = color4(ellipse ? 5 : 7);
+    if (bad || ntok != (ellipse ? 9 : 11)) { bad = 1; return; }
+    if (!have_rt()) return;
+    ID2D1SolidColorBrush *brush = NULL;
+    HRESULT hr = ID2D1RenderTarget_CreateSolidColorBrush(rt, &color, NULL, &brush);
+    if (FAILED(hr)) { out("brush %08lx\n", hr); return; }
+    if (ellipse) ID2D1RenderTarget_FillEllipse(rt, &e, (ID2D1Brush *)brush);
+    else ID2D1RenderTarget_FillRoundedRectangle(rt, &r, (ID2D1Brush *)brush);
+    ID2D1SolidColorBrush_Release(brush);
+}
+
 /* d2fillmesh <r g b a> [x0 y0 x1 y1 x2 y2]...: build and fill a triangle mesh. */
 static void op_fillmesh(void) {
     D2D1_COLOR_F color = color4(1);
@@ -1256,6 +1274,7 @@ static const struct kz_op d2d_ops[] = {
     { "d2info", op_info }, { "d2dpi", op_dpi }, { "d2tags", op_tags }, { "d2flush", op_flush },
     { "d2clip", op_clip }, { "d2unclip", op_clip }, { "d2layer", op_layer }, { "d2poplayer", op_layer },
     { "d2state", op_state }, { "d2fillo", op_fillo }, { "d2grad", op_grad }, { "d2gradg", op_grad }, { "d2bmp", op_bmp }, { "d2bmpwic", op_bmp }, { "d2bmpinfo", op_bmpinfo }, { "d2compatible", op_compatible }, { "d2compatbegin", op_compatible }, { "d2compatend", op_compatible_end },
+    { "d2fillell", op_fillprimitive }, { "d2fillrrect", op_fillprimitive },
     { "d2fillmesh", op_fillmesh }, { "d2opacitymask", op_opacitymask }, { "d2bmpcopy", op_bmpcopy }, { "d2bmprt", op_bmpcopy }, { "d2bmpmem", op_bmpmem },
     { "d2drawbmp", op_drawbmp }, { "d2bbrush", op_bbrush }, { "d2line", op_draw }, { "d2drawrect", op_draw },
     { "d2drawg", op_draw }, { "d2drawgstyle", op_draw },
