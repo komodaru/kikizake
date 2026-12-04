@@ -862,7 +862,24 @@ fn intersection_point(
                     let (left_out, right_out) = if a.line == k { (a, b) } else { (b, a) };
                     left_out.line == k && right_out.line == o && sweep(left_out.b, right_out.b).is_lt()
                 };
-            if right_exchange || left_boundary_anchor || recut_left_boundary_anchor || merge || single_contour_merge || two_boundary_exchange || split_band || recut_band_merge {
+            let separate_contour_recut_merge = separate_contours && closes_bands && !left_first && right_starts_earlier
+                && if right_first {
+                    left_line.e.1 == right_line.e.1
+                } else if converging {
+                    // The prior right cut can lead into the original left
+                    // start. The two cuts can also come from a third
+                    // contour's common peak between two peak-started spans.
+                    let right_prior = partner_before_crossing(right);
+                    let joins_left_start = right_prior.is_some_and(|edge| edge.tag == left_line.tag && edge.e == left_line.s);
+                    let shared_peak = left_peak && peaks.get(o) == Some(&true)
+                        && partner_before_crossing(left).zip(right_prior).is_some_and(|(a, b)| {
+                            a.tag == b.tag && a.s == b.s && a.tag != left_line.tag && a.tag != right_line.tag
+                        });
+                    joins_left_start || shared_peak
+                } else {
+                    false
+                };
+            if right_exchange || left_boundary_anchor || recut_left_boundary_anchor || merge || single_contour_merge || two_boundary_exchange || split_band || recut_band_merge || separate_contour_recut_merge {
                 std::mem::swap(&mut k, &mut o);
             }
         }
