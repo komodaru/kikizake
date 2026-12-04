@@ -95,16 +95,19 @@ fn check_tess_workspace(arch: u32, recorded: &case::Output, modeled: &case::Outp
     }
 }
 
-fn check_tess_centered_curve_vertices(arch: u32, recorded: &case::Output, modeled: &case::Output) {
-    for (suffix, triangles) in [
-        ("short-y", 34),
-        ("short-x", 34),
-        ("filled-cubic", 23),
-        ("rounded-control", 14),
-        ("sweep-control", 62),
-        ("step-control", 62),
-    ] {
-        let name = format!("tess-centered-curve-vertices-{suffix}");
+fn check_tess_centered_vertices(arch: u32, recorded: &case::Output, modeled: &case::Output) {
+    let vertex_cases = [
+        ("short-y", 34), ("short-x", 34), ("filled-cubic", 23),
+        ("rounded-control", 14), ("sweep-control", 62), ("step-control", 62),
+    ];
+    let grid_cases = [
+        ("straight-grid-y", 4), ("straight-grid-x", 4), ("cancellation", 29),
+        ("ellipse", 46), ("ellipse-offset", 38), ("triangle", 1),
+        ("triangle-rotated", 1), ("pentagon", 8), ("subdivision", 12),
+    ];
+    for (name, triangles) in vertex_cases.map(|(suffix, n)| (format!("tess-centered-curve-vertices-{suffix}"), n))
+        .into_iter().chain(grid_cases.map(|(suffix, n)| (format!("tess-centered-grid-bounds-{suffix}"), n)))
+    {
         let reference = recorded.cases.iter().find(|(n, _)| n == &name)
             .expect("missing centered curve vertex recording");
         assert_eq!(modeled.cases.iter().find(|(n, _)| n == &name), Some(reference), "Windows x{arch} {name}");
@@ -783,7 +786,7 @@ fn models_match_windows() {
                 check_tess_centered_pentagons(arch, &expected, &actual);
                 check_tess_centered_tolerance_floor(arch, &expected, &actual);
                 check_tess_centered_curvature_bounds(arch, &expected, &actual);
-                check_tess_centered_curve_vertices(arch, &expected, &actual);
+                check_tess_centered_vertices(arch, &expected, &actual);
                 check_tess_centered_cancellation(arch, &expected, &actual);
                 check_tess_hollow_workspace(arch, &expected, &actual);
                 check_tess_hollow_lines(arch, &expected, &actual);

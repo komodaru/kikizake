@@ -312,9 +312,9 @@ impl WorkspaceAxis {
         WORKSPACE_LIMIT / (extent * 1.5 + 2.0)
     }
 
-    fn centered(lo: f64, hi: f64, minimum_extent: f64) -> Self {
+    fn centered(lo: f64, hi: f64) -> Self {
         let center = 0.5 * hi + 0.5 * lo;
-        let scale = Self::scale_for_extent((hi - lo).max(minimum_extent));
+        let scale = Self::scale_for_extent(hi - lo);
         let inverse = 1.0 / scale;
         let grid_origin = (scale * center + 0.5).floor();
         Self { center: grid_origin * inverse, grid_origin, scale, inverse }
@@ -338,22 +338,26 @@ pub(crate) struct Workspace {
 
 impl Workspace {
     pub(crate) fn new(bounds: [f32; 4], scale: f64) -> Self {
-        Self::with_minimum_extent(bounds, scale, 0.0)
+        let bounds = bounds.map(f64::from);
+        Self::fixed(bounds, scale).unwrap_or_else(|| Self::centered(bounds))
     }
 
-    fn with_minimum_extent(bounds: [f32; 4], scale: f64, minimum_extent: f64) -> Self {
-        let [l, t, r, b] = bounds.map(f64::from);
+    fn fixed([l, t, r, b]: [f64; 4], scale: f64) -> Option<Self> {
         let lower_fits = |v| (v - 1.0) * scale * 1.5 > -WORKSPACE_LIMIT;
         let upper_fits = |v| (v + 1.0) * scale * 1.5 < WORKSPACE_LIMIT;
         if lower_fits(l) && lower_fits(t) && upper_fits(r) && upper_fits(b) {
             let axis = WorkspaceAxis { center: 0.0, grid_origin: 0.0, scale, inverse: 1.0 / scale };
-            Self { x: axis, y: axis, centered: false }
+            Some(Self { x: axis, y: axis, centered: false })
         } else {
-            Self {
-                x: WorkspaceAxis::centered(l, r, minimum_extent),
-                y: WorkspaceAxis::centered(t, b, minimum_extent),
-                centered: true,
-            }
+            None
+        }
+    }
+
+    fn centered([l, t, r, b]: [f64; 4]) -> Self {
+        Self {
+            x: WorkspaceAxis::centered(l, r),
+            y: WorkspaceAxis::centered(t, b),
+            centered: true,
         }
     }
 
@@ -389,14 +393,6 @@ impl Workspace {
         self.x.scale.max(self.y.scale)
     }
 
-    fn tessellation_error_scales(&self, extent: [f64; 2]) -> (f64, [f64; 2]) {
-        if !self.centered {
-            return (self.scale(), [1.0; 2]);
-        }
-        let [sx, sy] = extent.map(WorkspaceAxis::scale_for_extent);
-        (sx.max(sy), [sx / self.x.scale, sy / self.y.scale])
-    }
-
     pub(crate) fn inverse_area_scale(&self) -> f64 {
         self.x.inverse * self.y.inverse
     }
@@ -423,69 +419,29 @@ pub(crate) fn workspace_point((x, y): (f64, f64)) -> Res<Pt> {
     Ok((workspace_coordinate(x).ok_or_else(bad)?, workspace_coordinate(y).ok_or_else(bad)?))
 }
 
-type CurveVertexPositions = HashMap<[u64; 2], Option<[u64; 2]>>;
-
-// Parameters are integer multiples of 1/1024 and the controls are exact
-// workspace integers. The Bernstein numerator therefore fits in i128.
-fn rounded_curve_coordinate(controls: [f64; 4], parameter: f64) -> Option<I> {
-    let [Some(a), Some(b), Some(c), Some(d)] = controls.map(workspace_coordinate) else { return None };
-    let t = workspace_coordinate(parameter * 1024.0)?;
-    let u = 1024_i128.wrapping_sub(t);
-    let tt = t.wrapping_mul(t);
-    let uu = u.wrapping_mul(u);
-    let weights = [
-        uu.wrapping_mul(u),
-        uu.wrapping_mul(t).wrapping_mul(3),
-        tt.wrapping_mul(u).wrapping_mul(3),
-        tt.wrapping_mul(t),
-    ];
-    let numerator = [a, b, c, d].into_iter().zip(weights).fold(0_i128, |sum, (control, weight)| {
-        sum.wrapping_add(control.wrapping_mul(weight))
-    });
-    const DIVISOR: i128 = 1 << 30;
-    const HALF: i128 = DIVISOR >> 1;
-    let bias = if numerator < 0 { -HALF } else { HALF };
-    Some(numerator.wrapping_add(bias).wrapping_div(DIVISOR))
+/// Fit the tessellation grid and tolerance floor to the same expanded bounds
+/// once the geometry no longer fits the fixed scanner.
+fn tessellation_workspace(bounds: [f32; 4], has_hollow_cubic: bool) -> (Workspace, f64) {
+    let bounds = bounds.map(f64::from);
+    let limit = f64::from(TESS_BOUNDS_LIMIT);
+    let [l, t, r, b] = bounds;
+    let (ws, [l, t, r, b]) = if let Some(ws) = Workspace::fixed(bounds, 64.0) {
+        let tolerance_bounds = if has_hollow_cubic { bounds } else { bounds.map(|v| v.clamp(-limit, limit)) };
+        (ws, tolerance_bounds)
+    } else {
+        let expanded = [l.min(-limit), t.min(-limit), r.max(limit), b.max(limit)];
+        (Workspace::centered(expanded), expanded)
+    };
+    (ws, (r - l).max(b - t))
 }
 
-
-/// The scanner uses centered points. For axes held at the minimum span,
-/// the sink can use curve points accumulated from the unshifted grid origin.
-fn workspace(
-    figs: &[Fig], tol: f32, extent: [f64; 2], ws: &Workspace, emitted: &mut CurveVertexPositions,
-) -> Res<Vec<Vec<Pt>>> {
+/// The figures snapped to the scanner's grid.
+fn workspace(figs: &[Fig], tol: f32, extent: f64, ws: &Workspace) -> Res<Vec<Vec<Pt>>> {
     let point = |p| ws.snap(p);
-    let (scale, weight) = ws.tessellation_error_scales(extent);
-    let [width, height] = extent;
-    let tol = scale * f64::from(tol).max(width.max(height) * 3e-12);
-    let min_scale = WorkspaceAxis::scale_for_extent(2.0 * f64::from(TESS_BOUNDS_LIMIT));
-    let uses_minimum = |axis: WorkspaceAxis| {
-        ws.centered && axis.scale.to_bits() == min_scale.to_bits() && axis.grid_origin != 0.0
-    };
-    let track = uses_minimum(ws.x) || uses_minimum(ws.y);
-    let translation = |axis: WorkspaceAxis, controls: [f64; 4]| {
-        if uses_minimum(axis) && controls.into_iter().all(|v| (v + axis.grid_origin).abs() <= WORKSPACE_LIMIT) {
-            axis.grid_origin
-        } else {
-            0.0
-        }
-    };
-    let mut record = |scan: (f64, f64), sink: (f64, f64)| {
-        if track {
-            let sink = Some([sink.0.to_bits(), sink.1.to_bits()]);
-            // A shared scanner vertex can represent more than one sample.
-            emitted.entry([scan.0.to_bits(), scan.1.to_bits()]).and_modify(|prior| {
-                if *prior != sink {
-                    *prior = None;
-                }
-            }).or_insert(sink);
-        }
-    };
+    let tol = ws.scale() * f64::from(tol).max(extent * 3e-12);
     let mut all = Vec::new();
     for f in figs {
-        let start = point(f.start);
-        record(start, start);
-        let mut pts = vec![start];
+        let mut pts = vec![point(f.start)];
         for sg in &f.segs {
             let end = match *sg {
                 Seg::L(p) => point(p),
@@ -493,33 +449,12 @@ fn workspace(
                     let p0 = pts[pts.len() - 1];
                     let end = point(p3);
                     let b = [p0, point(p1), point(p2), end].map(|(x, y)| [x, y]);
-                    let bx = b.map(|[x, _]| x);
-                    let by = b.map(|[_, y]| y);
-                    let tx = translation(ws.x, bx);
-                    let ty = translation(ws.y, by);
-                    let (mut ax, mut ay) = (p0.0 + tx, p0.1 + ty);
-                    for_each_flattened_point(b, tol, weight, |[x, y], parameter, _, [dx, dy]| {
-                        let scan = (snap_workspace(x), snap_workspace(y));
-                        ax += dx;
-                        ay += dy;
-                        let sink = |controls, scan: f64, absolute: f64, offset: f64| {
-                            let rounded = snap_workspace(absolute) - offset;
-                            if rounded.to_bits() != scan.to_bits()
-                                && workspace_coordinate(rounded)
-                                    .is_some_and(|q| rounded_curve_coordinate(controls, parameter) == Some(q))
-                            {
-                                rounded
-                            } else {
-                                scan
-                            }
-                        };
-                        record(scan, (sink(bx, scan.0, ax, tx), sink(by, scan.1, ay, ty)));
-                        pts.push(scan);
+                    for_each_flattened_point(b, tol, |[x, y], _, _| {
+                        pts.push((snap_workspace(x), snap_workspace(y)));
                     });
                     end
                 }
             };
-            record(end, end);
             pts.push(end);
         }
         all.push(pts.into_iter().map(workspace_point).collect::<Res<Vec<_>>>()?);
@@ -586,33 +521,12 @@ pub(super) fn tessellate_sink(g: &Geom, tol: f32) -> Res<Option<Vec<[P; 3]>>> {
         hit(clause::D2D_TESS);
         return Ok(None);
     }
-    // The centered tessellator keeps at least the full bounded tessellation span
-    // on each axis, even if all points on one axis are close together.
-    let minimum_extent = 2.0 * f64::from(TESS_BOUNDS_LIMIT);
-    let ws = Workspace::with_minimum_extent(b, 64.0, minimum_extent);
-    let c = |v: f32| f64::from(v.clamp(-TESS_BOUNDS_LIMIT, TESS_BOUNDS_LIMIT));
-    // Curvature and its tolerance floor use the union of the fixed workspace
-    // and the geometry bounds. The centered grid still supplies the vertices.
-    let [l, t, r, bottom] = if ws.centered {
-        let limit = f64::from(TESS_BOUNDS_LIMIT);
-        let [l, t, r, bottom] = b.map(f64::from);
-        [l.min(-limit), t.min(-limit), r.max(limit), bottom.max(limit)]
-    } else if has_hollow && cubic {
-        b.map(f64::from)
-    } else {
-        b.map(c)
-    };
-    let mut emitted = CurveVertexPositions::new();
-    let figs = workspace(&figs, tol, [r - l, bottom - t], &ws, &mut emitted)?;
+    let (ws, extent) = tessellation_workspace(b, has_hollow && cubic);
+    let figs = workspace(&figs, tol, extent, &ws)?;
     let sc = scan(wind, &figs)?;
     hit(clause::D2D_TESS);
     if ws.centered { hit(clause::D2D_SIMP_SCALE); }
-    let restore = |p: (f64, f64)| {
-        let p = emitted.get(&[p.0.to_bits(), p.1.to_bits()])
-            .and_then(|entry| *entry)
-            .map_or(p, |[x, y]| (f64::from_bits(x), f64::from_bits(y)));
-        if has_hollow && ws.centered { ws.restore_hollow_path(p, cubic) } else { ws.restore(p) }
-    };
+    let restore = |p| if has_hollow && ws.centered { ws.restore_hollow_path(p, cubic) } else { ws.restore(p) };
     Ok(Some(sc.tris.into_iter().map(|t| t.map(restore)).collect()))
 }
 
