@@ -750,18 +750,29 @@ fn intersection_point(
             let left_exchange = left_first && !right_first && tl.usable && tl.left
                 && !tr.usable && hl.usable && hl.left && !hr.usable
                 && edges.get(hl.edge).ok_or_else(bad)?.line == o;
-            // When two contours share a vertex, the other edge out of the
-            // left span's peak can cut the right span before it takes over the
-            // left boundary. That first cut leaves the crossing anchored
-            // on the incoming left span if that span entered before the cut.
+            // The other edge from the left peak can cut the incoming right
+            // span before it takes over the left boundary at a shared vertex.
             if left_exchange && separate_contours && !same_start_row && sweep(left.a, right.a).is_lt()
-                && partner_before_crossing(right).is_some_and(|prior| {
-                    prior.tag == left_line.tag && prior.s == left_line.s
-                })
                 && edges[edges.partition_point(|edge| edge.line < o)].b == right.a
-                && figs[left_line.tag].iter().any(|p| figs[right_line.tag].contains(p))
+                && let Some(prior) = partner_before_crossing(right)
+                && prior.tag == left_line.tag
             {
-                return Ok(pair_point(left_line, right_line, k < o));
+                let from_left_peak = prior.s == left_line.s;
+                let ends_before_exchange = sweep(Q::int(prior.e), right.b).is_lt();
+                // For a shared lower endpoint, use the span with the earlier
+                // start row when the prior edge reaches that endpoint too,
+                // or has already ended on a leftward run from the left peak.
+                let by_start_row = figs[right_line.tag].contains(&left_line.e)
+                    && (prior.e == left_line.e
+                        || (from_left_peak && left_line.e.0 < left_line.s.0 && ends_before_exchange));
+                let keep_left = if by_start_row {
+                    left_line.s.1 > right_line.s.1
+                } else {
+                    from_left_peak && figs[left_line.tag].iter().any(|p| figs[right_line.tag].contains(p))
+                };
+                if keep_left {
+                    return Ok(pair_point(left_line, right_line, k < o));
+                }
             }
             if left_exchange && separate_contours && same_start_row
                 && (!right_ends_later || left_line.s.0 == left_line.e.0

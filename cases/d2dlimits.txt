@@ -46000,6 +46000,56 @@ d2path 0 alt m 69 150994880 60 117440448 64 -64 z m 68 150994880 59 150994880 64
 d2tess 0
 d2area 0
 end
+case tess-different-row-anchor-shared-end-left-first-wind
+d2path 0 wind m 2 -3 9 0 -3 -5 z m 2 -3 5 0 5 2 z
+d2tess 0
+d2area 0
+end
+case tess-different-row-anchor-shared-end-left-first-alt
+d2path 0 alt m 2 -3 9 0 -3 -5 z m 2 -3 5 0 5 2 z
+d2tess 0
+d2area 0
+end
+case tess-different-row-anchor-prior-ended-right-first-wind
+d2path 0 wind m 2 -3 9 3 -3 -5 z m 2 -3 5 0 5 2 z
+d2tess 0
+d2area 0
+end
+case tess-different-row-anchor-prior-ended-right-first-alt
+d2path 0 alt m 2 -3 9 3 -3 -5 z m 2 -3 5 0 5 2 z
+d2tess 0
+d2area 0
+end
+case tess-different-row-anchor-prior-active-wind
+d2path 0 wind m -25 20 199 24596 -121 -4076 z m -25 20 55 8212 55 12308 z
+d2tess 0
+d2area 0
+end
+case tess-different-row-anchor-prior-active-alt
+d2path 0 alt m -25 20 199 24596 -121 -4076 z m -25 20 55 8212 55 12308 z
+d2tess 0
+d2area 0
+end
+case tess-different-row-anchor-fractional-wind
+d2path 0 wind m 0 43 1 49 1.5 57 z m 0 43 2.75 59 -2 33 z
+d2tess 0
+d2area 0
+end
+case tess-different-row-anchor-fractional-alt
+d2path 0 alt m 0 43 1 49 1.5 57 z m 0 43 2.75 59 -2 33 z
+d2tess 0
+d2area 0
+end
+case tess-different-row-anchor-centered-wind
+d2path 0 wind m 75 -7 218103883 32761 -134217653 -16391 z m 75 -7 50331723 8185 50331723 20473 z
+d2tess 0
+d2area 0
+end
+case tess-different-row-anchor-centered-alt
+d2path 0 alt m 75 -7 218103883 32761 -134217653 -16391 z m 75 -7 50331723 8185 50331723 20473 z
+d2tess 0
+d2area 0
+end
 case tess-recut-exchange-single-contour-shared-predecessor
 d2path 0 wind m 6 -22 15 -19 6 -6 12 -21 19 -9 21 -11 z
 d2tess 0

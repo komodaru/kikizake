@@ -7996,6 +7996,21 @@ d2area 0
 end");
         }
     }
+    for (name, contours) in [
+        ("shared-end-left-first", "m 2 -3 9 0 -3 -5 z m 2 -3 5 0 5 2 z"),
+        ("prior-ended-right-first", "m 2 -3 9 3 -3 -5 z m 2 -3 5 0 5 2 z"),
+        ("prior-active", "m -25 20 199 24596 -121 -4076 z m -25 20 55 8212 55 12308 z"),
+        ("fractional", "m 0 43 1 49 1.5 57 z m 0 43 2.75 59 -2 33 z"),
+        ("centered", "m 75 -7 218103883 32761 -134217653 -16391 z m 75 -7 50331723 8185 50331723 20473 z"),
+    ] {
+        for fill in ["wind", "alt"] {
+            writeln!(s, "case tess-different-row-anchor-{name}-{fill}
+d2path 0 {fill} {contours}
+d2tess 0
+d2area 0
+end");
+        }
+    }
     writeln!(s, "case tess-recut-exchange-single-contour-shared-predecessor
 d2path 0 wind m 6 -22 15 -19 6 -6 12 -21 19 -9 21 -11 z
 d2tess 0
