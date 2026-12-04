@@ -95,6 +95,25 @@ fn check_tess_workspace(arch: u32, recorded: &case::Output, modeled: &case::Outp
     }
 }
 
+fn check_tess_centered_pentagons(arch: u32, recorded: &case::Output, modeled: &case::Output) {
+    for axis in ["wide-x", "wide-y", "wide-xy"] {
+        for (fill, triangles) in [("alt", 5), ("wind", 8)] {
+            let recording = |order| {
+                let name = format!("tess-centered-pentagon-{axis}-{fill}-{order}");
+                let reference = recorded.cases.iter().find(|(n, _)| n == &name)
+                    .expect("missing centered pentagon recording");
+                assert_eq!(modeled.cases.iter().find(|(n, _)| n == &name), Some(reference), "Windows x{arch} {name}");
+                &reference.1
+            };
+            let forward = recording("forward");
+            let sink = forward.iter().find(|line| line.starts_with("tess ")).expect("missing output from Tessellate");
+            assert_eq!(sink.split_whitespace().filter(|&token| token == "T").count(), triangles, "Windows x{arch} {axis} {fill}");
+            assert_eq!(recording("rotated"), forward, "Windows x{arch} {axis} {fill} rotated start");
+            assert_eq!(recording("reversed"), forward, "Windows x{arch} {axis} {fill} reversed contour");
+        }
+    }
+}
+
 fn check_tess_hollow_workspace(arch: u32, recorded: &case::Output, modeled: &case::Output) {
     for (family, [fine, coarse]) in [
         ("fixed", [[9, 9], [5, 5]]),
@@ -677,6 +696,7 @@ fn models_match_windows() {
                 let expected = case::parse_output(&g);
                 let actual = case::parse_output(&want);
                 check_tess_workspace(arch, &expected, &actual);
+                check_tess_centered_pentagons(arch, &expected, &actual);
                 check_tess_hollow_workspace(arch, &expected, &actual);
                 check_tess_hollow_lines(arch, &expected, &actual);
                 check_bitmap_affine_opacity(arch, &expected, &actual);
