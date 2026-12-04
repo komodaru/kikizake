@@ -4845,44 +4845,44 @@ impl D2d {
                     let within_grid = |v: f32| v.abs() <= 512.0 && (v * 16.0).fract() == 0.0;
                     let power_of_two_extents = bmp.w.is_power_of_two() && bmp.h.is_power_of_two();
                     let translation_grid = if power_of_two_extents { 2048.0 } else { 4096.0 };
-                    let between_weights = |scale: f32, offset: f32, round| {
-                        let denominator = if scale.fract() == 0.0 {
-                            1.0
-                        } else if (scale * 2.0).fract() == 0.0 {
-                            2.0
-                        } else {
-                            4.0
-                        };
-                        let numerator = scale * denominator;
-                        if !(0.25..=16.0).contains(&scale) || numerator.fract() != 0.0
+                    let between_weights = |scale: f32, offset: f32, round, margin: Option<f64>| {
+                        let ticks = scale * 16.0;
+                        if !(0.25..=16.0).contains(&scale) || ticks.fract() != 0.0
                             || offset.abs() > 512.0 || (offset * translation_grid).fract() != 0.0
                         {
                             return false;
                         }
-                        let steps = if round { 512.0 } else { 256.0 };
-                        let origin = offset * (steps * denominator);
-                        if origin.fract() != 0.0 {
-                            return true;
+                        // Reduce the sixteenth-unit scale to its smallest denominator.
+                        let ticks = ticks as i32;
+                        let shift = ticks.trailing_zeros().min(4);
+                        let denominator = 16_u8.wrapping_shr(shift);
+                        if denominator > 4 && margin.is_none() {
+                            return false;
                         }
+                        let numerator = ticks.wrapping_shr(shift);
+                        let denominator = f64::from(denominator);
+                        let steps = if round { 512.0 } else { 256.0 };
+                        let origin = f64::from(offset) * (steps * denominator);
                         // For scale N/D, pixel centers advance by steps*D/N.
                         // The floor changes at integer weights and nearest at odd
                         // half-weights. The pixel center and half-texel offsets
                         // vanish modulo the power of two shared by the step and N
                         // (2N for nearest), so only the translation contributes.
-                        let numerator = numerator as i32;
                         let (period, boundary) = if round {
                             (numerator.wrapping_mul(2), numerator)
                         } else {
                             (numerator, 0)
                         };
-                        let spacing = 1_i32.wrapping_shl(period.trailing_zeros());
-                        (origin as i32).wrapping_add(boundary).rem_euclid(spacing) != 0
+                        let spacing = f64::from(1_i32.wrapping_shl(period.trailing_zeros()));
+                        let residue = (origin + f64::from(boundary)).rem_euclid(spacing);
+                        let clearance = residue.min(spacing - residue) / (steps * denominator);
+                        clearance > margin.unwrap_or(0.0)
                     };
                     let rounding = opacity_mask_weight_rounding(&bmp);
                     let exact_phase = |sx, sy, x, y, [round_x, round_y]: [bool; 2]| {
                         (power_of_two_extents && dyadic_scale(sx) && dyadic_scale(sy)
                             && within_grid(x) && within_grid(y))
-                            || (between_weights(sx, x, round_x) && between_weights(sy, y, round_y))
+                            || (between_weights(sx, x, round_x, None) && between_weights(sy, y, round_y, None))
                     };
                     let [a, b, c, d, tx, ty] = source_to_device;
                     let (device_sx, device_sy, device_rounding) = if b == 0.0 && c == 0.0 {
@@ -4913,18 +4913,36 @@ impl D2d {
                     let affine_phase = power_of_two_extents && (dyadic_shear || diagonal_axes)
                         && src.into_iter().all(within_grid)
                         && [tx, ty, world[4], world[5]].into_iter().all(fine_grid);
-                    let axis_phase = src.into_iter().chain(world[4..].iter().copied()).all(within_grid)
-                        // Retain the established bound on the local origin for unit transforms.
-                        && ((unit_axis_transform(&world) && exact_phase(sx, sy, map[4], map[5], rounding))
-                            || (scaled_axes && exact_phase(device_sx, device_sy, tx, ty, device_rounding)));
-                    let separated_phase = || {
+                    let origin_bound = || {
                         let [wx, wy, vx, vy, ox, oy] = world.map(f64::from);
                         let origin_x = f64::from(dst[0].abs()) + f64::from(src[0] * sx);
                         let origin_y = f64::from(dst[1].abs()) + f64::from(src[1] * sy);
-                        let origin_bound = [
+                        [
                             wx.abs() * origin_x + vx.abs() * origin_y + ox.abs(),
                             wy.abs() * origin_x + vy.abs() * origin_y + oy.abs(),
-                        ];
+                        ]
+                    };
+                    let fine_axis_phase = || {
+                        if !dyadic_dpi(tg.dpi.0) || !dyadic_dpi(tg.dpi.1) {
+                            return false;
+                        }
+                        let [Ok(w), Ok(h)] = [tg.w, tg.h].map(u16::try_from) else { return false };
+                        let [x, y] = origin_bound();
+                        // Bound the device-space effect of binary32 operations
+                        // using the inputs before cancellation and the target span.
+                        let error = |extent, origin| {
+                            32.0 * f64::from(f32::EPSILON) * (1.0 + f64::from(extent) + origin)
+                        };
+                        let [rx, ry] = device_rounding;
+                        between_weights(device_sx, tx, rx, Some(error(w, x)))
+                            && between_weights(device_sy, ty, ry, Some(error(h, y)))
+                    };
+                    let axis_phase = src.into_iter().chain(world[4..].iter().copied()).all(within_grid)
+                        // Retain the established bound on the local origin for unit transforms.
+                        && ((unit_axis_transform(&world) && exact_phase(sx, sy, map[4], map[5], rounding))
+                            || (scaled_axes && (exact_phase(device_sx, device_sy, tx, ty, device_rounding)
+                                || fine_axis_phase())));
+                    let separated_phase = || {
                         let scale = |value, start, end, first, last| {
                             matches!(value, 0.125 | 0.25 | 0.5 | 1.0 | 2.0 | 4.0 | 8.0 | 16.0 | 32.0 | 64.0)
                                 && (f64::from(end) - f64::from(start)).to_bits()
@@ -4936,7 +4954,7 @@ impl D2d {
                             && scale(sx, dst[0], dst[2], src[0], src[2])
                             && scale(sy, dst[1], dst[3], src[1], src[3])
                             && world[..4].iter().all(|v| v.abs() <= 8.0 && (v * 32.0).fract() == 0.0)
-                            && opacity_mask_phase_clear(source_to_device, origin_bound, [tg.w, tg.h], rounding)
+                            && opacity_mask_phase_clear(source_to_device, origin_bound(), [tg.w, tg.h], rounding)
                     };
                     let exact_filter = dyadic_dpi(bmp.dpi.0) && dyadic_dpi(bmp.dpi.1)
                         && (axis_phase || affine_phase || separated_phase());

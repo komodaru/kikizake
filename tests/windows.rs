@@ -685,15 +685,26 @@ fn models_match_windows() {
                 let opacity_masks = expected.cases.iter().filter(|(name, _)| {
                     (name.starts_with("opacity-mask-") && !name.starts_with("opacity-mask-filtered-")) || name.starts_with("a8-mask-")
                 });
-                assert_eq!(opacity_masks.clone().count(), 119, "d2dlimits-{arch}: opacity mask recordings");
+                assert_eq!(opacity_masks.clone().count(), 126, "d2dlimits-{arch}: opacity mask recordings");
                 for reference in opacity_masks {
                     let name = &reference.0;
+                    assert_eq!(actual.cases.iter().find(|(n, _)| n == name), Some(reference), "{s}-{arch} {name}");
+                }
+                for name in [
+                    "opacity-mask-filtered-other-extent-y-3",
+                    "opacity-mask-filtered-a8-row-width-9",
+                    "opacity-mask-filtered-a8-row-width-12",
+                ] {
+                    let reference = expected.cases.iter().find(|(n, _)| n == name)
+                        .expect("missing Windows recording of a fine opacity-mask scale");
                     assert_eq!(actual.cases.iter().find(|(n, _)| n == name), Some(reference), "{s}-{arch} {name}");
                 }
                 for boundary in [
                     "opacity-mask-filtered-affine-boundary-control",
                     "opacity-mask-filtered-axis-nearest-boundary-control",
                     "opacity-mask-filtered-affine-nearest-boundary-control",
+                    "opacity-mask-filtered-fine-scale-near-boundary-8",
+                    "opacity-mask-filtered-fine-scale-near-boundary-16",
                 ] {
                     let reference = expected.cases.iter().find(|(name, _)| name == boundary)
                         .expect("missing Windows recording at the opacity-mask weight boundary");
