@@ -1126,7 +1126,7 @@ fn scan_in(wind: bool, figs: &[Vec<(i128, i128)>], workspace_factor: W) -> Res<S
             {
                 let (le, re) = (edge(l.edge)?, edge(r.edge)?);
                 let (left, right) = (line(l.edge)?, line(r.edge)?);
-                let y = right.s.1 as f64;
+                let y = W::from(right.s.1).to_f64();
                 if left.tag == right.tag && right.s.1 == right.e.1 && p.1 < y
                     && le.a == Q::int(left.s) && re.a == Q::int(right.s)
                     && let Some(next) = [hl, hr].into_iter().map(|head| &edges[head.edge])
@@ -1229,13 +1229,18 @@ fn scan_in(wind: bool, figs: &[Vec<(i128, i128)>], workspace_factor: W) -> Res<S
                                 // Tied output heights of uncut crossings can
                                 // still differ when evaluated on the right spans.
                                 match (a.position.right_intersection_y, b.position.right_intersection_y) {
-                                    (Some(y), Some(z)) if a.v.1 == b.v.1 && y != z => y > z,
+                                    (Some(y), Some(z)) if a.v.1.partial_cmp(&b.v.1) == Some(Ordering::Equal)
+                                        && y.partial_cmp(&z) != Some(Ordering::Equal) => y > z,
                                     _ if a.v.1 > b.v.1 && a.position.horizontal_span.is_some()
                                         && a.position.horizontal_span == b.position.horizontal_span => true,
                                     _ => a.position.event < b.position.event,
                                 }
                             } else {
-                                a.v.1 > b.v.1 || (a.v.1 == b.v.1 && a.v.0 > b.v.0)
+                                match a.v.1.partial_cmp(&b.v.1) {
+                                    Some(Ordering::Greater) => true,
+                                    Some(Ordering::Equal) => a.v.0 > b.v.0,
+                                    Some(Ordering::Less) | None => false,
+                                }
                             };
                             if !before {
                                 break;
