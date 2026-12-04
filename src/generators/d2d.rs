@@ -8035,6 +8035,21 @@ end");
 d2path 0 wind m -66 -64 -72 44 6 -2 38 30 -94 -50 -102 26 10 6 -56 -54 74 96 68 100 z m 48 -114 108 60 62 76 -46 38 88 84 -20 48 108 0 126 -48 -52 74 z
 d2tess 0
 end");
+    let rotated = "m -53 53 17 47 -28 -11 6 61 34 30 z";
+    for (name, fill, figure) in [
+        ("rotated", "wind", rotated),
+        ("alternate", "alt", rotated),
+        ("vertical-return", "wind", "m 34 12 -9 51 26 21 26 3 24 44 z"),
+        ("short-right-span", "wind", "m -54 -52 22 -43 -28 10 11 -61 38 -38 z"),
+        ("active-predecessor", "wind", "m 49 -57 -25 -39 22 12 -8 -65 -30 -28 z"),
+        ("longer-contour", "wind", "m 8 -46 58 -44 -46 154 40 58 -88 -72 118 146 z"),
+    ] {
+        writeln!(s, "case tess-recut-exchange-left-peak-origin-{name}
+d2path 0 {fill} {figure}
+d2tess 0
+d2area 0 0.5
+end");
+    }
     let shared_return = "m 53 -53 -17 -47 28 11 -6 -61 -34 -30 z";
     for (name, fill, figure) in [
         ("shared-return", "wind", shared_return),

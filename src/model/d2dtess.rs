@@ -663,7 +663,13 @@ fn intersection_point(
                 && hl.usable && hl.left && hr.usable && !hr.left;
             // When one contour exchanges its left boundary, the previously
             // cut right piece supplies the crossing if it started first.
-            let left_boundary_anchor = left_exchange && (separate_contours || right_starts_earlier);
+            // A prior cut with the other edge from the left peak can also
+            // supply the crossing once that other edge is out of the sweep.
+            let left_boundary_anchor = left_exchange && (separate_contours || right_starts_earlier
+                || partner_before_crossing(right).is_some_and(|prior| {
+                    prior.tag == left_line.tag && prior.s == left_line.s
+                        && sweep(Q::int(prior.e), right.b).is_lt()
+                }));
             // On a converging exchange of two recut spans, the right span can
             // supply the crossing when its preceding cut shares the left
             // span's endpoint and the right continuation ends first.
