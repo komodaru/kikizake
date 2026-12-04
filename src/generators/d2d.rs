@@ -8586,6 +8586,7 @@ end");
     bitmap_alpha_mode_cases(&mut s);
     aligned_opacity_mask_cases(&mut s);
     opacity_mask_fraction_cases(&mut s);
+    opacity_mask_dpi_phase_cases(&mut s);
     opacity_mask_dpi_crop_cases(&mut s);
     s
 }
@@ -9193,6 +9194,83 @@ d2bmp 1 2 1 alpha premul 0000000000000000
 d2bmpcopy 1 0 null null
 d2drawbmp 0 0 0 2 1 1 nearest
 d2drawbmp 1 0 1 2 2 1 nearest
+d2read
+end");
+}
+
+fn opacity_mask_dpi_phase_cases(s: &mut String) {
+    writeln!(s, "case opacity-mask-filtered-dpi-phase-quarter-turn-horizontal
+d2target 9 7
+d2aa aliased
+d2xform 0 1 -1 0 7 1
+d2bmp 0 4 2 a8 dpi 144 96 00ff00ff00ff00ff
+d2opacitymask 0 graphics 255 255 255 255 0 0 6 4 -1.125 0.25 2.25 2.75
+d2read
+end
+case opacity-mask-filtered-dpi-phase-reflection-horizontal
+d2target 9 7
+d2aa aliased
+d2xform -1 0 0 1 6 0
+d2bmp 0 4 2 a8 dpi 96 144 00ff00ff00ff00ff
+d2opacitymask 0 graphics 255 255 255 255 0 0 6 4 -1.125 0.25 2.25 2.75
+d2read
+end
+case opacity-mask-filtered-dpi-phase-reflection-vertical
+d2target 9 7
+d2aa aliased
+d2xform -1 0 0 1 6 0
+d2bmp 0 4 2 a8 dpi 96 144 00000000ffffffff
+d2opacitymask 0 graphics 255 255 255 255 0 0 6 4 -1.125 0.25 2.25 2.75
+d2read
+end
+case opacity-mask-filtered-dpi-phase-default-destination
+d2target 9 7
+d2aa aliased
+d2xform 1 0 0 -1 0 7
+d2bmp 0 5 2 a8 dpi 110 120 03fb03fb03fb03fb03fb
+d2opacitymask 0 graphics 111 164 221 173 null 0.25 0.5 3.75 2
+d2read
+end
+case opacity-mask-filtered-dpi-phase-anisotropic-target
+d2target 9 7
+d2aa aliased
+d2dpi 72 192
+d2xform -1 0 0 1 7 0
+d2bmp 0 3 5 a8 dpi 165 240 03fb03fb03fb03fb03fb03fb03fb03
+d2opacitymask 0 graphics 255 255 255 255 0.125 0 5.125 3.375 0.125 -0.5 1.625 1.25
+d2read
+end
+case opacity-mask-filtered-dpi-phase-bgra-default-rectangles
+d2target 9 7
+d2aa aliased
+d2dpi 72 192
+d2bmp 0 8 3 dpi 240 144 000000ca0000005c00000079000000ea000000af000000640000005c000000ea000000b6000000a3000000e0000000d3000000cd000000230000006c000000c400000043000000bb0000005d0000004a0000001400000077000000f000000030
+d2opacitymask 0 graphics 255 255 255 255 null null
+d2read
+end
+case opacity-mask-filtered-dpi-phase-shear-default-destination
+d2target 9 7
+d2aa aliased
+d2xform -0.875 0.25 0.375 1 6 0
+d2bmp 0 8 9 a8 dpi 72 168 fb03fb03fb03fb03fb03fb03fb03fb03fb03fb03fb03fb03fb03fb03fb03fb03fb03fb03fb03fb03fb03fb03fb03fb03fb03fb03fb03fb03fb03fb03fb03fb03fb03fb03fb03fb03
+d2opacitymask 0 graphics 111 164 221 173 null -0.875 2.25 6.75 5.375
+d2read
+end
+case opacity-mask-filtered-dpi-phase-bgra-quarter-turn
+d2target 9 7
+d2aa aliased
+d2dpi 72 192
+d2xform 0 1 -1 0 7 0
+d2bmp 0 2 5 dpi 64 184 00000051000000a30000006e00000083000000b10000002e000000bf000000b1000000d8000000de
+d2opacitymask 0 graphics 90 60 20 255 -0.75 -0.25 6.25 3.75 -0.25 0 3.375 2.625
+d2read
+end
+case opacity-mask-filtered-dpi-phase-reflected-crop
+d2target 9 7
+d2aa aliased
+d2bmp 0 4 2 a8 dpi 144 96 82916e1c5e17a999
+d2xform -1 0 0 1 6 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 6 4 -1.125 0.25 2.25 2.75
 d2read
 end");
 }
