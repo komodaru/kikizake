@@ -617,6 +617,7 @@ fn intersection_point(
     heads: &[Chain],
     peaks: &[bool],
     separate_sweep_rows: &[bool],
+    figs: &[Vec<Pt>],
 ) -> Res<(f64, f64)> {
     let mut incoming = None;
     for &entry in pair {
@@ -707,6 +708,19 @@ fn intersection_point(
             let left_exchange = left_first && !right_first && tl.usable && tl.left
                 && !tr.usable && hl.usable && hl.left && !hr.usable
                 && edges.get(hl.edge).ok_or_else(bad)?.line == o;
+            // When two contours share a vertex, the other edge out of the
+            // left span's peak can cut the right span before it takes over the
+            // left boundary. The first such cut leaves the crossing anchored
+            // on the incoming left span if that span entered before the cut.
+            if left_exchange && separate_contours && sweep(left.a, right.a).is_lt()
+                && partner_before_crossing(right).is_some_and(|prior| {
+                    prior.tag == left_line.tag && prior.s == left_line.s
+                })
+                && edges[edges.partition_point(|edge| edge.line < o)].b == right.a
+                && figs[left_line.tag].iter().any(|p| figs[right_line.tag].contains(p))
+            {
+                return Ok(pair_point(left_line, right_line, k < o));
+            }
             if left_exchange && separate_contours && same_start_row
                 && (!right_ends_later || left_line.s.0 == left_line.e.0
                     || compare_x(right.a, Q::int(left_line.s)).is_lt())
@@ -908,7 +922,9 @@ fn scan_in(wind: bool, figs: &[Vec<(i128, i128)>]) -> Res<Scan> {
         let ut: Vec<usize> = (0..tails.len()).filter(|&k| tails[k].usable).collect();
         let uh: Vec<usize> = (0..hs.len()).filter(|&k| hs[k].usable).collect();
         let p = if let Some(crossing) = inner.get(&v) {
-            let point = intersection_point(crossing, &inner, &lines, &edges, &tails, &hs, &peaks, &separate_sweep_rows)?;
+            let point = intersection_point(
+                crossing, &inner, &lines, &edges, &tails, &hs, &peaks, &separate_sweep_rows, &figs,
+            )?;
             at.insert(v, point);
             point
         } else {
