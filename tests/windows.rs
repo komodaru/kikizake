@@ -143,6 +143,8 @@ fn check_tess_exact_band_splits(arch: u32, recorded: &case::Output, modeled: &ca
     for (suffix, triangles) in [
         ("centered", 8), ("rotated", 8), ("reversed", 8), ("fixed", 8),
         ("authored-on-row", 6), ("distinct-rows", 5), ("multi-contour", 25),
+        ("horizontal-integer-centered", 8), ("horizontal-integer-negative-row", 8),
+        ("horizontal-integer-recut", 8), ("horizontal-integer-fixed-origin", 8),
     ] {
         let name = format!("tess-exact-band-split-{suffix}");
         let recorded = reference(&name);

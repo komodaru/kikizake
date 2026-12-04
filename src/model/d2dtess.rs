@@ -163,6 +163,7 @@ struct BandPosition {
     event: usize,
     crossing_row: Option<usize>,
     right_intersection_y: Option<f64>,
+    horizontal_ear_y: Option<f64>,
 }
 
 /// a vertex of a band's list
@@ -208,11 +209,15 @@ impl Bands {
     fn add(&mut self, c: &mut Chain, p: (f64, f64), position: BandPosition) -> Res<()> {
         let end = c.r.ok_or_else(bad)?;
         let r = self.node(p, position);
+        let py = position.horizontal_ear_y.unwrap_or(p.1);
         if c.left {
             self.link(r, end)?;
             while let Some(a) = self.get(r)?.next && let Some(b) = self.get(a)?.next {
-                let (aa, bb) = (self.get(a)?.v, self.get(b)?.v);
-                let cr = (bb.1 - aa.1) * (aa.0 - p.0) - (aa.1 - p.1) * (bb.0 - aa.0);
+                let (av, bv) = (self.get(a)?, self.get(b)?);
+                let (aa, bb) = (av.v, bv.v);
+                let ay = av.position.horizontal_ear_y.unwrap_or(aa.1);
+                let by = bv.position.horizontal_ear_y.unwrap_or(bb.1);
+                let cr = (by - ay) * (aa.0 - p.0) - (ay - py) * (bb.0 - aa.0);
                 if !(cr < 0.0) {
                     break;
                 }
@@ -222,8 +227,11 @@ impl Bands {
         } else {
             self.link(end, r)?;
             while let Some(a) = self.get(r)?.prev && let Some(b) = self.get(a)?.prev {
-                let (aa, bb) = (self.get(a)?.v, self.get(b)?.v);
-                let cr = (aa.0 - bb.0) * (p.1 - aa.1) - (aa.1 - bb.1) * (p.0 - aa.0);
+                let (av, bv) = (self.get(a)?, self.get(b)?);
+                let (aa, bb) = (av.v, bv.v);
+                let ay = av.position.horizontal_ear_y.unwrap_or(aa.1);
+                let by = bv.position.horizontal_ear_y.unwrap_or(bb.1);
+                let cr = (aa.0 - bb.0) * (py - ay) - (ay - by) * (p.0 - aa.0);
                 if !(cr < 0.0) {
                     break;
                 }
@@ -1014,6 +1022,7 @@ fn scan_in(wind: bool, figs: &[Vec<(i128, i128)>], workspace_factor: W) -> Res<S
     let edge = |id: usize| edges.get(id).ok_or_else(bad);
     let line = |id| lines.get(edge(id)?.line).ok_or_else(bad);
     let mut previous_crossing = None;
+    let mut horizontal_ear_heights = HashMap::new();
     for (event, v) in verts.into_iter().enumerate() {
         let mut ends = Vec::new();
         for (index, chain) in active.iter().enumerate() {
@@ -1085,7 +1094,6 @@ fn scan_in(wind: bool, figs: &[Vec<(i128, i128)>], workspace_factor: W) -> Res<S
             }
             _ => None,
         };
-        let position = BandPosition { event, crossing_row, right_intersection_y };
         let p = if let Some(crossing) = crossing {
             let shared_end = if wind { None } else {
                 crossing_past_shared_end(crossing, &inner, &lines, &edges, &tails, &hs)
@@ -1100,6 +1108,54 @@ fn scan_in(wind: bool, figs: &[Vec<(i128, i128)>], workspace_factor: W) -> Res<S
             point
         } else {
             *at.get(&v).ok_or_else(bad)?
+        };
+        // A horizontal span can remain level for ear tests through its next
+        // grid crossing even when the vertices retain their computed heights.
+        let horizontal_ear_y = match (crossing, tails.as_slice(), hs.as_slice()) {
+            (Some(pair), [l, r], [hl, hr]) if pair.len() == 2
+                && l.usable && !l.left && r.usable && r.left && !hl.usable && !hr.usable =>
+            {
+                let (le, re) = (edge(l.edge)?, edge(r.edge)?);
+                let (left, right) = (line(l.edge)?, line(r.edge)?);
+                let y = right.s.1 as f64;
+                if left.tag == right.tag && right.s.1 == right.e.1 && p.1 < y
+                    && le.a == Q::int(left.s) && re.a == Q::int(right.s)
+                    && let Some(next) = [hl, hr].into_iter().map(|head| &edges[head.edge])
+                        .find(|edge| edge.line == re.line && edge.b.whole() && edge.b != Q::int(right.e))
+                    && lines.iter().any(|other| other.tag == left.tag && other.s == left.s
+                        && other.e != left.e && other.e.1 == left.e.1)
+                {
+                    horizontal_ear_heights.insert(next.b, y);
+                    Some(y)
+                } else {
+                    None
+                }
+            }
+            _ => None,
+        };
+        // A crossing on the grid still takes its floating-point coordinates
+        // from the sloped span when both spans cross in their interiors.
+        let p = if crossing.is_none() && v.whole() && let [l, r] = tails.as_slice() {
+            let (a, b) = (edge(l.edge)?, edge(r.edge)?);
+            let (la, lb) = (line(l.edge)?, line(r.edge)?);
+            let interior = |l: &Line| v != Q::int(l.s) && v != Q::int(l.e);
+            if interior(la) && interior(lb) && (la.s.1 == la.e.1) != (lb.s.1 == lb.e.1) {
+                let point = if la.s.1 == la.e.1 {
+                    pair_point(lb, la, b.line < a.line)
+                } else {
+                    pair_point(la, lb, a.line < b.line)
+                };
+                at.insert(v, point);
+                point
+            } else {
+                p
+            }
+        } else {
+            p
+        };
+        let following_ear_y = horizontal_ear_heights.remove(&v);
+        let position = BandPosition {
+            event, crossing_row, right_intersection_y, horizontal_ear_y: horizontal_ear_y.or(following_ear_y),
         };
         // 1. the tails, left to right, each adds the vertex
         for &t in &ut {
