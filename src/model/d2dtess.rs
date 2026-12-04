@@ -568,14 +568,28 @@ fn retraced_triangle_stem(lines: &[Line], stem: &Line) -> bool {
         !on_stem(&contour[i]) && on_stem(&contour[(i + contour.len() - 1) % contour.len()])
     }) else { return false };
     let mut path = contour[side_start..].iter().chain(&contour[..side_start]);
-    let [Some(first), Some(second), Some(third)] = [path.next(), path.next(), path.next()] else { return false };
-    if [first, second, third].into_iter().any(on_stem) {
-        return false;
-    }
+    let first = &contour[side_start];
     let attach = if first.dir > 0 { first.s } else { first.e };
-    let return_point = if third.dir > 0 { third.e } else { third.s };
-    let Some(first_stem) = path.next() else { return false };
-    if attach != return_point || !on_stem(first_stem) {
+    let mut previous_direction = (0, 0);
+    let mut sides = 0;
+    let mut return_point = attach;
+    let first_stem = loop {
+        let Some(line) = path.next() else { return false };
+        if on_stem(line) {
+            break line;
+        }
+        let (dx, dy) = line.d();
+        let dir = I::from(line.dir);
+        let direction = (dx * dir, dy * dir);
+        let dot = previous_direction.0 * direction.0 + previous_direction.1 * direction.1;
+        // Forward collinear pieces belong to the same triangle side.
+        if cross(previous_direction, direction) != 0 || dot <= 0 {
+            sides += 1;
+        }
+        previous_direction = direction;
+        return_point = if line.dir > 0 { line.e } else { line.s };
+    };
+    if sides != 3 || attach != return_point {
         return false;
     }
     let mut direction = first_stem.dir;

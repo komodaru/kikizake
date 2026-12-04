@@ -45988,6 +45988,34 @@ case tess-recut-exchange-retraced-partial-second-lobe-control
 d2path 0 wind m 136.5 28 128 -20 65 101 44 100 43 106 48 105 42 99 44 100 65 101 290 63 128 -20 153.5 124 162 172 z
 d2tess 0
 end
+case tess-recut-exchange-retraced-partial-side-one
+d2path 0 wind m 0 -148 162 -65 -63 -27 -31.5 -87.5 0 -148 25.5 -4 34 44 z
+d2tess 0
+end
+case tess-recut-exchange-retraced-partial-side-two
+d2path 0 wind m 34 44 25.5 -4 0 -148 -63 -27 49.5 -46 162 -65 0 -148 z
+d2tess 0
+end
+case tess-recut-exchange-retraced-partial-side-three
+d2path 0 wind m 0 -148 34 44 25.5 -4 0 -148 -63 -27 162 -65 81 -106.5 z
+d2tess 0
+end
+case tess-recut-exchange-retraced-partial-side-pair
+d2path 0 wind m 0 -148 25.5 -4 34 44 0 -148 81 -106.5 162 -65 -63 -27 -31.5 -87.5 z
+d2tess 0
+end
+case tess-recut-exchange-retraced-partial-side-all
+d2path 0 wind m 162 -65 81 -106.5 0 -148 34 44 25.5 -4 0 -148 -31.5 -87.5 -63 -27 49.5 -46 z
+d2tess 0
+end
+case tess-recut-exchange-retraced-partial-side-held-1
+d2path 0 wind m 111 1125 271.5 786 432 447 485.5 334 539 221 616 338 693 455 847 689 574 720.5 119 773 276.5 566 329 497 434 359 539 221 485.5 334 432 447 325 673 z
+d2tess 0
+end
+case tess-recut-exchange-retraced-partial-side-held-2
+d2path 0 alt m -341 624 256 375 1251 -40 691 -595 579 -706 467 -817 355 -928 445 -708 535 -488 715 -48 1075 832 985 612 535 -488 445 -708 355 -928 268 -734 7 -152 z
+d2tess 0
+end
 case tess-recut-exchange-left-peak-origin-rotated
 d2path 0 wind m -53 53 17 47 -28 -11 6 61 34 30 z
 d2tess 0
