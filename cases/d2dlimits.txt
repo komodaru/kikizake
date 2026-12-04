@@ -51632,3 +51632,771 @@ d2xform 1 0 0 1 0 0
 d2fill 0 0 1 1 23 191 97 255
 d2read
 end
+case opacity-mask-filtered-quarter-stripe-2x2-binary-identity-x-0
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 2 00000000000000ff00000000000000ff
+d2xform 1 0 0 1 0 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 2 2 .25 .25 1.75 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x2-binary-identity-x-1
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 2 000000ff00000000000000ff00000000
+d2xform 1 0 0 1 0 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 2 2 .25 .25 1.75 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x2-binary-identity-y-0
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 2 0000000000000000000000ff000000ff
+d2xform 1 0 0 1 0 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 2 2 .25 .25 1.75 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x2-binary-identity-y-1
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 2 000000ff000000ff0000000000000000
+d2xform 1 0 0 1 0 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 2 2 .25 .25 1.75 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x2-binary-clockwise-x-0
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 2 00000000000000ff00000000000000ff
+d2xform 0 1 -1 0 5 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 2 2 .25 .25 1.75 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x2-binary-clockwise-x-1
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 2 000000ff00000000000000ff00000000
+d2xform 0 1 -1 0 5 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 2 2 .25 .25 1.75 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x2-binary-clockwise-y-0
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 2 0000000000000000000000ff000000ff
+d2xform 0 1 -1 0 5 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 2 2 .25 .25 1.75 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x2-binary-clockwise-y-1
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 2 000000ff000000ff0000000000000000
+d2xform 0 1 -1 0 5 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 2 2 .25 .25 1.75 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x2-binary-counterclockwise-x-0
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 2 00000000000000ff00000000000000ff
+d2xform 0 -1 1 0 0 5
+d2opacitymask 0 graphics 255 255 255 255 0 0 2 2 .25 .25 1.75 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x2-binary-counterclockwise-x-1
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 2 000000ff00000000000000ff00000000
+d2xform 0 -1 1 0 0 5
+d2opacitymask 0 graphics 255 255 255 255 0 0 2 2 .25 .25 1.75 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x2-binary-counterclockwise-y-0
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 2 0000000000000000000000ff000000ff
+d2xform 0 -1 1 0 0 5
+d2opacitymask 0 graphics 255 255 255 255 0 0 2 2 .25 .25 1.75 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x2-binary-counterclockwise-y-1
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 2 000000ff000000ff0000000000000000
+d2xform 0 -1 1 0 0 5
+d2opacitymask 0 graphics 255 255 255 255 0 0 2 2 .25 .25 1.75 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x2-binary-swap-x-0
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 2 00000000000000ff00000000000000ff
+d2xform 0 1 1 0 0 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 2 2 .25 .25 1.75 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x2-binary-swap-x-1
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 2 000000ff00000000000000ff00000000
+d2xform 0 1 1 0 0 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 2 2 .25 .25 1.75 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x2-binary-swap-y-0
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 2 0000000000000000000000ff000000ff
+d2xform 0 1 1 0 0 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 2 2 .25 .25 1.75 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x2-binary-swap-y-1
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 2 000000ff000000ff0000000000000000
+d2xform 0 1 1 0 0 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 2 2 .25 .25 1.75 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x2-fractional-identity-x-0
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 2 00000000000000ff00000000000000ff
+d2xform 1 0 0 1 0 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 3 2 .25 .25 1.625 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x2-fractional-identity-x-1
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 2 000000ff00000000000000ff00000000
+d2xform 1 0 0 1 0 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 3 2 .25 .25 1.625 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x2-fractional-identity-y-0
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 2 0000000000000000000000ff000000ff
+d2xform 1 0 0 1 0 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 3 2 .25 .25 1.625 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x2-fractional-identity-y-1
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 2 000000ff000000ff0000000000000000
+d2xform 1 0 0 1 0 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 3 2 .25 .25 1.625 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x2-fractional-clockwise-x-0
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 2 00000000000000ff00000000000000ff
+d2xform 0 1 -1 0 5 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 3 2 .25 .25 1.625 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x2-fractional-clockwise-x-1
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 2 000000ff00000000000000ff00000000
+d2xform 0 1 -1 0 5 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 3 2 .25 .25 1.625 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x2-fractional-clockwise-y-0
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 2 0000000000000000000000ff000000ff
+d2xform 0 1 -1 0 5 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 3 2 .25 .25 1.625 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x2-fractional-clockwise-y-1
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 2 000000ff000000ff0000000000000000
+d2xform 0 1 -1 0 5 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 3 2 .25 .25 1.625 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x2-fractional-counterclockwise-x-0
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 2 00000000000000ff00000000000000ff
+d2xform 0 -1 1 0 0 5
+d2opacitymask 0 graphics 255 255 255 255 0 0 3 2 .25 .25 1.625 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x2-fractional-counterclockwise-x-1
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 2 000000ff00000000000000ff00000000
+d2xform 0 -1 1 0 0 5
+d2opacitymask 0 graphics 255 255 255 255 0 0 3 2 .25 .25 1.625 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x2-fractional-counterclockwise-y-0
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 2 0000000000000000000000ff000000ff
+d2xform 0 -1 1 0 0 5
+d2opacitymask 0 graphics 255 255 255 255 0 0 3 2 .25 .25 1.625 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x2-fractional-counterclockwise-y-1
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 2 000000ff000000ff0000000000000000
+d2xform 0 -1 1 0 0 5
+d2opacitymask 0 graphics 255 255 255 255 0 0 3 2 .25 .25 1.625 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x2-fractional-swap-x-0
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 2 00000000000000ff00000000000000ff
+d2xform 0 1 1 0 0 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 3 2 .25 .25 1.625 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x2-fractional-swap-x-1
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 2 000000ff00000000000000ff00000000
+d2xform 0 1 1 0 0 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 3 2 .25 .25 1.625 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x2-fractional-swap-y-0
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 2 0000000000000000000000ff000000ff
+d2xform 0 1 1 0 0 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 3 2 .25 .25 1.625 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x2-fractional-swap-y-1
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 2 000000ff000000ff0000000000000000
+d2xform 0 1 1 0 0 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 3 2 .25 .25 1.625 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x5-binary-identity-x-0
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 5 00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff
+d2xform 1 0 0 1 0 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 2 2 .25 .25 1.75 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x5-binary-identity-x-1
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 5 000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000
+d2xform 1 0 0 1 0 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 2 2 .25 .25 1.75 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x5-binary-identity-y-0
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 5 0000000000000000000000ff000000ff0000000000000000000000ff000000ff0000000000000000
+d2xform 1 0 0 1 0 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 2 2 .25 .25 1.75 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x5-binary-identity-y-1
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 5 000000ff000000ff0000000000000000000000ff000000ff0000000000000000000000ff000000ff
+d2xform 1 0 0 1 0 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 2 2 .25 .25 1.75 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x5-binary-clockwise-x-0
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 5 00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff
+d2xform 0 1 -1 0 5 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 2 2 .25 .25 1.75 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x5-binary-clockwise-x-1
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 5 000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000
+d2xform 0 1 -1 0 5 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 2 2 .25 .25 1.75 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x5-binary-clockwise-y-0
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 5 0000000000000000000000ff000000ff0000000000000000000000ff000000ff0000000000000000
+d2xform 0 1 -1 0 5 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 2 2 .25 .25 1.75 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x5-binary-clockwise-y-1
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 5 000000ff000000ff0000000000000000000000ff000000ff0000000000000000000000ff000000ff
+d2xform 0 1 -1 0 5 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 2 2 .25 .25 1.75 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x5-binary-counterclockwise-x-0
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 5 00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff
+d2xform 0 -1 1 0 0 5
+d2opacitymask 0 graphics 255 255 255 255 0 0 2 2 .25 .25 1.75 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x5-binary-counterclockwise-x-1
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 5 000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000
+d2xform 0 -1 1 0 0 5
+d2opacitymask 0 graphics 255 255 255 255 0 0 2 2 .25 .25 1.75 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x5-binary-counterclockwise-y-0
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 5 0000000000000000000000ff000000ff0000000000000000000000ff000000ff0000000000000000
+d2xform 0 -1 1 0 0 5
+d2opacitymask 0 graphics 255 255 255 255 0 0 2 2 .25 .25 1.75 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x5-binary-counterclockwise-y-1
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 5 000000ff000000ff0000000000000000000000ff000000ff0000000000000000000000ff000000ff
+d2xform 0 -1 1 0 0 5
+d2opacitymask 0 graphics 255 255 255 255 0 0 2 2 .25 .25 1.75 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x5-binary-swap-x-0
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 5 00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff
+d2xform 0 1 1 0 0 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 2 2 .25 .25 1.75 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x5-binary-swap-x-1
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 5 000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000
+d2xform 0 1 1 0 0 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 2 2 .25 .25 1.75 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x5-binary-swap-y-0
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 5 0000000000000000000000ff000000ff0000000000000000000000ff000000ff0000000000000000
+d2xform 0 1 1 0 0 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 2 2 .25 .25 1.75 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x5-binary-swap-y-1
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 5 000000ff000000ff0000000000000000000000ff000000ff0000000000000000000000ff000000ff
+d2xform 0 1 1 0 0 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 2 2 .25 .25 1.75 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x5-fractional-identity-x-0
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 5 00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff
+d2xform 1 0 0 1 0 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 3 2 .25 .25 1.625 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x5-fractional-identity-x-1
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 5 000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000
+d2xform 1 0 0 1 0 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 3 2 .25 .25 1.625 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x5-fractional-identity-y-0
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 5 0000000000000000000000ff000000ff0000000000000000000000ff000000ff0000000000000000
+d2xform 1 0 0 1 0 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 3 2 .25 .25 1.625 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x5-fractional-identity-y-1
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 5 000000ff000000ff0000000000000000000000ff000000ff0000000000000000000000ff000000ff
+d2xform 1 0 0 1 0 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 3 2 .25 .25 1.625 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x5-fractional-clockwise-x-0
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 5 00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff
+d2xform 0 1 -1 0 5 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 3 2 .25 .25 1.625 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x5-fractional-clockwise-x-1
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 5 000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000
+d2xform 0 1 -1 0 5 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 3 2 .25 .25 1.625 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x5-fractional-clockwise-y-0
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 5 0000000000000000000000ff000000ff0000000000000000000000ff000000ff0000000000000000
+d2xform 0 1 -1 0 5 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 3 2 .25 .25 1.625 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x5-fractional-clockwise-y-1
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 5 000000ff000000ff0000000000000000000000ff000000ff0000000000000000000000ff000000ff
+d2xform 0 1 -1 0 5 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 3 2 .25 .25 1.625 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x5-fractional-counterclockwise-x-0
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 5 00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff
+d2xform 0 -1 1 0 0 5
+d2opacitymask 0 graphics 255 255 255 255 0 0 3 2 .25 .25 1.625 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x5-fractional-counterclockwise-x-1
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 5 000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000
+d2xform 0 -1 1 0 0 5
+d2opacitymask 0 graphics 255 255 255 255 0 0 3 2 .25 .25 1.625 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x5-fractional-counterclockwise-y-0
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 5 0000000000000000000000ff000000ff0000000000000000000000ff000000ff0000000000000000
+d2xform 0 -1 1 0 0 5
+d2opacitymask 0 graphics 255 255 255 255 0 0 3 2 .25 .25 1.625 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x5-fractional-counterclockwise-y-1
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 5 000000ff000000ff0000000000000000000000ff000000ff0000000000000000000000ff000000ff
+d2xform 0 -1 1 0 0 5
+d2opacitymask 0 graphics 255 255 255 255 0 0 3 2 .25 .25 1.625 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x5-fractional-swap-x-0
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 5 00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff
+d2xform 0 1 1 0 0 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 3 2 .25 .25 1.625 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x5-fractional-swap-x-1
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 5 000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000
+d2xform 0 1 1 0 0 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 3 2 .25 .25 1.625 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x5-fractional-swap-y-0
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 5 0000000000000000000000ff000000ff0000000000000000000000ff000000ff0000000000000000
+d2xform 0 1 1 0 0 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 3 2 .25 .25 1.625 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-2x5-fractional-swap-y-1
+d2target 6 6
+d2aa aliased
+d2bmp 0 2 5 000000ff000000ff0000000000000000000000ff000000ff0000000000000000000000ff000000ff
+d2xform 0 1 1 0 0 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 3 2 .25 .25 1.625 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-3x5-binary-identity-x-0
+d2target 6 6
+d2aa aliased
+d2bmp 0 3 5 00000000000000ff0000000000000000000000ff0000000000000000000000ff0000000000000000000000ff0000000000000000000000ff00000000
+d2xform 1 0 0 1 0 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 2 2 .25 .25 1.75 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-3x5-binary-identity-x-1
+d2target 6 6
+d2aa aliased
+d2bmp 0 3 5 000000ff00000000000000ff000000ff00000000000000ff000000ff00000000000000ff000000ff00000000000000ff000000ff00000000000000ff
+d2xform 1 0 0 1 0 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 2 2 .25 .25 1.75 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-3x5-binary-identity-y-0
+d2target 6 6
+d2aa aliased
+d2bmp 0 3 5 000000000000000000000000000000ff000000ff000000ff000000000000000000000000000000ff000000ff000000ff000000000000000000000000
+d2xform 1 0 0 1 0 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 2 2 .25 .25 1.75 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-3x5-binary-identity-y-1
+d2target 6 6
+d2aa aliased
+d2bmp 0 3 5 000000ff000000ff000000ff000000000000000000000000000000ff000000ff000000ff000000000000000000000000000000ff000000ff000000ff
+d2xform 1 0 0 1 0 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 2 2 .25 .25 1.75 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-3x5-binary-clockwise-x-0
+d2target 6 6
+d2aa aliased
+d2bmp 0 3 5 00000000000000ff0000000000000000000000ff0000000000000000000000ff0000000000000000000000ff0000000000000000000000ff00000000
+d2xform 0 1 -1 0 5 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 2 2 .25 .25 1.75 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-3x5-binary-clockwise-x-1
+d2target 6 6
+d2aa aliased
+d2bmp 0 3 5 000000ff00000000000000ff000000ff00000000000000ff000000ff00000000000000ff000000ff00000000000000ff000000ff00000000000000ff
+d2xform 0 1 -1 0 5 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 2 2 .25 .25 1.75 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-3x5-binary-clockwise-y-0
+d2target 6 6
+d2aa aliased
+d2bmp 0 3 5 000000000000000000000000000000ff000000ff000000ff000000000000000000000000000000ff000000ff000000ff000000000000000000000000
+d2xform 0 1 -1 0 5 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 2 2 .25 .25 1.75 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-3x5-binary-clockwise-y-1
+d2target 6 6
+d2aa aliased
+d2bmp 0 3 5 000000ff000000ff000000ff000000000000000000000000000000ff000000ff000000ff000000000000000000000000000000ff000000ff000000ff
+d2xform 0 1 -1 0 5 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 2 2 .25 .25 1.75 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-3x5-binary-counterclockwise-x-0
+d2target 6 6
+d2aa aliased
+d2bmp 0 3 5 00000000000000ff0000000000000000000000ff0000000000000000000000ff0000000000000000000000ff0000000000000000000000ff00000000
+d2xform 0 -1 1 0 0 5
+d2opacitymask 0 graphics 255 255 255 255 0 0 2 2 .25 .25 1.75 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-3x5-binary-counterclockwise-x-1
+d2target 6 6
+d2aa aliased
+d2bmp 0 3 5 000000ff00000000000000ff000000ff00000000000000ff000000ff00000000000000ff000000ff00000000000000ff000000ff00000000000000ff
+d2xform 0 -1 1 0 0 5
+d2opacitymask 0 graphics 255 255 255 255 0 0 2 2 .25 .25 1.75 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-3x5-binary-counterclockwise-y-0
+d2target 6 6
+d2aa aliased
+d2bmp 0 3 5 000000000000000000000000000000ff000000ff000000ff000000000000000000000000000000ff000000ff000000ff000000000000000000000000
+d2xform 0 -1 1 0 0 5
+d2opacitymask 0 graphics 255 255 255 255 0 0 2 2 .25 .25 1.75 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-3x5-binary-counterclockwise-y-1
+d2target 6 6
+d2aa aliased
+d2bmp 0 3 5 000000ff000000ff000000ff000000000000000000000000000000ff000000ff000000ff000000000000000000000000000000ff000000ff000000ff
+d2xform 0 -1 1 0 0 5
+d2opacitymask 0 graphics 255 255 255 255 0 0 2 2 .25 .25 1.75 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-3x5-binary-swap-x-0
+d2target 6 6
+d2aa aliased
+d2bmp 0 3 5 00000000000000ff0000000000000000000000ff0000000000000000000000ff0000000000000000000000ff0000000000000000000000ff00000000
+d2xform 0 1 1 0 0 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 2 2 .25 .25 1.75 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-3x5-binary-swap-x-1
+d2target 6 6
+d2aa aliased
+d2bmp 0 3 5 000000ff00000000000000ff000000ff00000000000000ff000000ff00000000000000ff000000ff00000000000000ff000000ff00000000000000ff
+d2xform 0 1 1 0 0 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 2 2 .25 .25 1.75 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-3x5-binary-swap-y-0
+d2target 6 6
+d2aa aliased
+d2bmp 0 3 5 000000000000000000000000000000ff000000ff000000ff000000000000000000000000000000ff000000ff000000ff000000000000000000000000
+d2xform 0 1 1 0 0 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 2 2 .25 .25 1.75 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-3x5-binary-swap-y-1
+d2target 6 6
+d2aa aliased
+d2bmp 0 3 5 000000ff000000ff000000ff000000000000000000000000000000ff000000ff000000ff000000000000000000000000000000ff000000ff000000ff
+d2xform 0 1 1 0 0 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 2 2 .25 .25 1.75 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-3x5-fractional-identity-x-0
+d2target 6 6
+d2aa aliased
+d2bmp 0 3 5 00000000000000ff0000000000000000000000ff0000000000000000000000ff0000000000000000000000ff0000000000000000000000ff00000000
+d2xform 1 0 0 1 0 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 3 2 .25 .25 1.625 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-3x5-fractional-identity-x-1
+d2target 6 6
+d2aa aliased
+d2bmp 0 3 5 000000ff00000000000000ff000000ff00000000000000ff000000ff00000000000000ff000000ff00000000000000ff000000ff00000000000000ff
+d2xform 1 0 0 1 0 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 3 2 .25 .25 1.625 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-3x5-fractional-identity-y-0
+d2target 6 6
+d2aa aliased
+d2bmp 0 3 5 000000000000000000000000000000ff000000ff000000ff000000000000000000000000000000ff000000ff000000ff000000000000000000000000
+d2xform 1 0 0 1 0 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 3 2 .25 .25 1.625 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-3x5-fractional-identity-y-1
+d2target 6 6
+d2aa aliased
+d2bmp 0 3 5 000000ff000000ff000000ff000000000000000000000000000000ff000000ff000000ff000000000000000000000000000000ff000000ff000000ff
+d2xform 1 0 0 1 0 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 3 2 .25 .25 1.625 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-3x5-fractional-clockwise-x-0
+d2target 6 6
+d2aa aliased
+d2bmp 0 3 5 00000000000000ff0000000000000000000000ff0000000000000000000000ff0000000000000000000000ff0000000000000000000000ff00000000
+d2xform 0 1 -1 0 5 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 3 2 .25 .25 1.625 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-3x5-fractional-clockwise-x-1
+d2target 6 6
+d2aa aliased
+d2bmp 0 3 5 000000ff00000000000000ff000000ff00000000000000ff000000ff00000000000000ff000000ff00000000000000ff000000ff00000000000000ff
+d2xform 0 1 -1 0 5 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 3 2 .25 .25 1.625 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-3x5-fractional-clockwise-y-0
+d2target 6 6
+d2aa aliased
+d2bmp 0 3 5 000000000000000000000000000000ff000000ff000000ff000000000000000000000000000000ff000000ff000000ff000000000000000000000000
+d2xform 0 1 -1 0 5 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 3 2 .25 .25 1.625 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-3x5-fractional-clockwise-y-1
+d2target 6 6
+d2aa aliased
+d2bmp 0 3 5 000000ff000000ff000000ff000000000000000000000000000000ff000000ff000000ff000000000000000000000000000000ff000000ff000000ff
+d2xform 0 1 -1 0 5 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 3 2 .25 .25 1.625 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-3x5-fractional-counterclockwise-x-0
+d2target 6 6
+d2aa aliased
+d2bmp 0 3 5 00000000000000ff0000000000000000000000ff0000000000000000000000ff0000000000000000000000ff0000000000000000000000ff00000000
+d2xform 0 -1 1 0 0 5
+d2opacitymask 0 graphics 255 255 255 255 0 0 3 2 .25 .25 1.625 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-3x5-fractional-counterclockwise-x-1
+d2target 6 6
+d2aa aliased
+d2bmp 0 3 5 000000ff00000000000000ff000000ff00000000000000ff000000ff00000000000000ff000000ff00000000000000ff000000ff00000000000000ff
+d2xform 0 -1 1 0 0 5
+d2opacitymask 0 graphics 255 255 255 255 0 0 3 2 .25 .25 1.625 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-3x5-fractional-counterclockwise-y-0
+d2target 6 6
+d2aa aliased
+d2bmp 0 3 5 000000000000000000000000000000ff000000ff000000ff000000000000000000000000000000ff000000ff000000ff000000000000000000000000
+d2xform 0 -1 1 0 0 5
+d2opacitymask 0 graphics 255 255 255 255 0 0 3 2 .25 .25 1.625 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-3x5-fractional-counterclockwise-y-1
+d2target 6 6
+d2aa aliased
+d2bmp 0 3 5 000000ff000000ff000000ff000000000000000000000000000000ff000000ff000000ff000000000000000000000000000000ff000000ff000000ff
+d2xform 0 -1 1 0 0 5
+d2opacitymask 0 graphics 255 255 255 255 0 0 3 2 .25 .25 1.625 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-3x5-fractional-swap-x-0
+d2target 6 6
+d2aa aliased
+d2bmp 0 3 5 00000000000000ff0000000000000000000000ff0000000000000000000000ff0000000000000000000000ff0000000000000000000000ff00000000
+d2xform 0 1 1 0 0 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 3 2 .25 .25 1.625 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-3x5-fractional-swap-x-1
+d2target 6 6
+d2aa aliased
+d2bmp 0 3 5 000000ff00000000000000ff000000ff00000000000000ff000000ff00000000000000ff000000ff00000000000000ff000000ff00000000000000ff
+d2xform 0 1 1 0 0 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 3 2 .25 .25 1.625 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-3x5-fractional-swap-y-0
+d2target 6 6
+d2aa aliased
+d2bmp 0 3 5 000000000000000000000000000000ff000000ff000000ff000000000000000000000000000000ff000000ff000000ff000000000000000000000000
+d2xform 0 1 1 0 0 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 3 2 .25 .25 1.625 1.75
+d2read
+end
+case opacity-mask-filtered-quarter-stripe-3x5-fractional-swap-y-1
+d2target 6 6
+d2aa aliased
+d2bmp 0 3 5 000000ff000000ff000000ff000000000000000000000000000000ff000000ff000000ff000000000000000000000000000000ff000000ff000000ff
+d2xform 0 1 1 0 0 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 3 2 .25 .25 1.625 1.75
+d2read
+end

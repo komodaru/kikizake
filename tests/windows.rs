@@ -216,12 +216,25 @@ fn stripe_alpha(position: i32, size: i32, parity: i32) -> u8 {
     (f64::from(alpha) / 128.0).round_ties_even() as u8
 }
 
-fn stripe_pixels(lines: &[String]) -> Vec<u8> {
-    let frame = lines.iter().position(|line| line == "px 0 12 6 32").expect("missing stripe frame");
+fn opacity_mask_phase_matches(observed: [u8; 2], numerator: i32, denominator: i32, size: i32, round: bool) -> bool {
+    let floor = (256 * numerator).div_euclid(denominator);
+    let remainder = (256 * numerator).rem_euclid(denominator);
+    // An exact weight boundary can land on either side after coordinate rounding.
+    let (first, last) = match (round, 2 * remainder) {
+        (false, 0) => (floor - 1, floor),
+        (true, midpoint) if midpoint == denominator => (floor, floor + 1),
+        (true, midpoint) if midpoint > denominator => (floor + 1, floor + 1),
+        _ => (floor, floor),
+    };
+    (first..=last).any(|phase| observed == [stripe_alpha(phase, size, 0), stripe_alpha(phase, size, 1)])
+}
+
+fn stripe_pixels(lines: &[String], width: usize) -> Vec<u8> {
+    let frame = lines.iter().position(|line| line == &format!("px 0 {width} 6 32")).expect("missing stripe frame");
     assert_eq!(lines.len() - frame - 1, 6);
     lines[frame + 1..].iter().flat_map(|row| {
-        assert_eq!(row.len(), 12 * 8);
-        (0..12).map(move |x| {
+        assert_eq!(row.len(), width * 8);
+        (0..width).map(move |x| {
             let start = 8 * x;
             let alpha = &row[start + 6..start + 8];
             for channel in 0..3 {
@@ -241,7 +254,7 @@ fn check_opacity_mask_dpi_crop(cases: &[case::Case], recorded: &case::Output, co
                     let reference = recorded.cases.iter().find(|(n, _)| n == &name).expect("missing stripe recording");
                     let probe = cases.iter().find(|case| case.name == name).expect("missing stripe case");
                     let fitted = context.evaluate(|| model::run_case(probe)).unwrap();
-                    [stripe_pixels(&reference.1), stripe_pixels(&fitted)]
+                    [stripe_pixels(&reference.1, 12), stripe_pixels(&fitted, 12)]
                 };
                 let [native_0, fitted_0] = sample(0);
                 let [native_1, fitted_1] = sample(1);
@@ -264,19 +277,61 @@ fn check_opacity_mask_dpi_crop(cases: &[case::Case], recorded: &case::Output, co
                         } else {
                             (-6 * 3 * dpi + (center_y - dpi) * 31, 16 * 3 * dpi, h, w.count_ones() != 1 || h.count_ones() != 1)
                         };
-                        let floor = (256 * numerator).div_euclid(denominator);
-                        let remainder = (256 * numerator).rem_euclid(denominator);
-                        let (first, last) = match (round, 2 * remainder) {
-                            (false, 0) => (floor - 1, floor),
-                            (true, midpoint) if midpoint == denominator => (floor, floor + 1),
-                            (true, midpoint) if midpoint > denominator => (floor + 1, floor + 1),
-                            _ => (floor, floor),
-                        };
-                        let allows = |observed| (first..=last).any(|phase| {
-                            observed == [stripe_alpha(phase, size, 0), stripe_alpha(phase, size, 1)]
-                        });
+                        let allows = |observed| opacity_mask_phase_matches(observed, numerator, denominator, size, round);
                         assert!(allows(native), "Windows phase {native:?}, {diagnostic}");
                         assert!(allows(fitted), "fitted phase {fitted:?}, {diagnostic}");
+                    }
+                }
+            }
+        }
+    }
+}
+
+fn check_opacity_mask_quarter_stripes(cases: &[case::Case], recorded: &case::Output, context: &model::ModelContext) {
+    for (w, h) in [(2_i32, 2_i32), (2, 5), (3, 5)] {
+        for (crop, width, source_span) in [("binary", 2, 24), ("fractional", 3, 22)] {
+            for turn in ["identity", "clockwise", "counterclockwise", "swap"] {
+                for axis in ["x", "y"] {
+                    let sample = |parity| {
+                        let name = format!("opacity-mask-filtered-quarter-stripe-{w}x{h}-{crop}-{turn}-{axis}-{parity}");
+                        let reference = recorded.cases.iter().find(|(n, _)| n == &name).expect("missing rotated stripe recording");
+                        let probe = cases.iter().find(|case| case.name == name).expect("missing rotated stripe case");
+                        let fitted = context.evaluate(|| model::run_case(probe)).unwrap();
+                        [stripe_pixels(&reference.1, 6), stripe_pixels(&fitted, 6)]
+                    };
+                    let [native_even, fitted_even] = sample(0);
+                    let [native_odd, fitted_odd] = sample(1);
+                    for y in 0..6 {
+                        for x in 0..6 {
+                            let (u, v) = match turn {
+                                "identity" => (x, y),
+                                "clockwise" => (y, 4 - x),
+                                "counterclockwise" => (4 - y, x),
+                                "swap" => (y, x),
+                                _ => unreachable!(),
+                            };
+                            let index = (y * 6 + x) as usize;
+                            let native = [native_even[index], native_odd[index]];
+                            let fitted = [fitted_even[index], fitted_odd[index]];
+                            let diagnostic = format!("{w}x{h} {crop} {turn} {axis} at ({x},{y}), x{}", context.arch);
+                            if !(0..width).contains(&u) || !(0..2).contains(&v) {
+                                assert_eq!([native, fitted], [[0; 2]; 2], "{diagnostic}");
+                                continue;
+                            }
+
+                            // The source starts at 4/16. Subtract half a texel before quantizing.
+                            let (at, extent, span, size, round) = if axis == "x" {
+                                (u, width, source_span, w, w.count_ones() != 1)
+                            } else {
+                                (v, 2, 24, h, w.count_ones() != 1 || h.count_ones() != 1)
+                            };
+                            let numerator = -8 * extent + (2 * at + 1) * span;
+                            let denominator = 32 * extent;
+                            for (source, observed) in [("Windows", native), ("fitted", fitted)] {
+                                assert!(opacity_mask_phase_matches(observed, numerator, denominator, size, round),
+                                    "{source} phase {observed:?}, {diagnostic}");
+                            }
+                        }
                     }
                 }
             }
@@ -635,6 +690,7 @@ fn models_match_windows() {
                 let mut context = model::ModelContext::recorded(arch, &g);
                 context.fitted = model::Fitted::Answered;
                 check_opacity_mask_dpi_crop(&cases, &expected, &context);
+                check_opacity_mask_quarter_stripes(&cases, &expected, &context);
                 let fitted_masks = cases.iter().filter(|c| {
                     c.name.starts_with("opacity-mask-filtered-other-extent-")
                         || c.name.starts_with("opacity-mask-filtered-a8-row-width-")

@@ -9399,6 +9399,7 @@ d2fill 0 0 1 1 23 191 97 255
 d2read
 end");
     }
+    opacity_mask_quarter_stripes(&mut s);
     s
 }
 
@@ -10590,18 +10591,23 @@ d2read
 end");
 }
 
+fn opacity_mask_stripes(w: i32, h: i32, axis: &str, parity: i32) -> String {
+    let mut texels = String::new();
+    for y in 0..h {
+        for x in 0..w {
+            let sample = if axis == "x" { x } else { y };
+            texels.push_str(if (sample + parity) % 2 == 0 { "00000000" } else { "000000ff" });
+        }
+    }
+    texels
+}
+
 fn opacity_mask_dpi_crop_cases(s: &mut String) {
     for (w, h) in [(2, 5), (2, 8), (3, 5), (8, 11)] {
         for dpi in [96, 144] {
             for axis in ["x", "y"] {
                 for parity in 0..2 {
-                    let mut texels = String::new();
-                    for y in 0..h {
-                        for x in 0..w {
-                            let sample = if axis == "x" { x } else { y };
-                            texels.push_str(if (sample + parity) % 2 == 0 { "00000000" } else { "000000ff" });
-                        }
-                    }
+                    let texels = opacity_mask_stripes(w, h, axis, parity);
                     writeln!(s, "case opacity-mask-filtered-dpi-crop-{w}x{h}-{dpi}-{axis}-{parity}
 d2target 12 6
 d2aa aliased
@@ -10610,6 +10616,33 @@ d2dpi 192 {dpi}
 d2opacitymask 0 graphics 255 255 255 255 0 1 6 4 .375 .125 3.125 2.0625
 d2read
 end");
+                }
+            }
+        }
+    }
+}
+
+fn opacity_mask_quarter_stripes(s: &mut String) {
+    for (w, h) in [(2, 2), (2, 5), (3, 5)] {
+        for (crop, width, right) in [("binary", 2, "1.75"), ("fractional", 3, "1.625")] {
+            for (turn, matrix) in [
+                ("identity", "1 0 0 1 0 0"),
+                ("clockwise", "0 1 -1 0 5 0"),
+                ("counterclockwise", "0 -1 1 0 0 5"),
+                ("swap", "0 1 1 0 0 0"),
+            ] {
+                for axis in ["x", "y"] {
+                    for parity in 0..2 {
+                        let texels = opacity_mask_stripes(w, h, axis, parity);
+                        writeln!(s, "case opacity-mask-filtered-quarter-stripe-{w}x{h}-{crop}-{turn}-{axis}-{parity}
+d2target 6 6
+d2aa aliased
+d2bmp 0 {w} {h} {texels}
+d2xform {matrix}
+d2opacitymask 0 graphics 255 255 255 255 0 0 {width} 2 .25 .25 {right} 1.75
+d2read
+end");
+                    }
                 }
             }
         }
