@@ -7153,15 +7153,18 @@ fn fill_mesh(tg: &mut Target, triangles: &[[P; 3]], color: [u8; 4]) -> Res<()> {
         } else {
             triangle.into()
         };
-        let points: Vec<_> = clipped.into_iter().map(|(x, y)| [snap(x, ox), snap(y, oy)]).collect();
-        let Some((&head, rest)) = points.split_first() else { continue; };
+        let Some((&head, rest)) = clipped.split_first() else { continue; };
         if rest.len() < 2 {
             continue;
         }
         // A clipped source triangle is one coverage region. Input triangles blend in order.
         covered.fill(false);
         for pair in rest.windows(2) {
-            mesh_triangle(&mut covered, tg.w, tg.h, [head, pair[0], pair[1]]);
+            let fragment = [head, pair[0], pair[1]];
+            let [(ax, ay), (bx, by), (cx, cy)] = fragment.map(|(x, y)| (f64::from(x), f64::from(y)));
+            let winding = ax * (by - cy) + bx * (cy - ay) + cx * (ay - by);
+            let fixed = fragment.map(|(x, y)| [snap(x, ox), snap(y, oy)]);
+            mesh_triangle(&mut covered, tg.w, tg.h, fixed, winding);
         }
         for (pixel, &hit) in tg.px.iter_mut().zip(&covered) {
             if hit {
@@ -7173,10 +7176,11 @@ fn fill_mesh(tg: &mut Target, triangles: &[[P; 3]], color: [u8; 4]) -> Res<()> {
     Ok(())
 }
 
-fn mesh_triangle(covered: &mut [bool], width: usize, height: usize, mut triangle: [[i64; 2]; 3]) {
+fn mesh_triangle(covered: &mut [bool], width: usize, height: usize, mut triangle: [[i64; 2]; 3], winding: f64) {
     let [[ax, ay], [bx, by], [cx, cy]] = triangle;
     let area = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
-    if area == 0 {
+    // Snapping can reverse a thin clipped fragment. It then contributes no coverage.
+    if area == 0 || winding == 0.0 || (area > 0) != (winding > 0.0) {
         return;
     }
     if area < 0 {
