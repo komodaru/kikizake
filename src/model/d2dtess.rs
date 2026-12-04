@@ -377,9 +377,9 @@ impl Workspace {
     /// A distant hollow figure can put the grid origin far from the fill.
     /// The measured straight paths with a positive origin restore the vertex
     /// and origin separately, which can round differently near zero.
-    fn restore_hollow_path(&self, (x, y): (f64, f64), cubic: bool) -> P {
+    fn restore_hollow_lines(&self, (x, y): (f64, f64)) -> P {
         let restore = |axis: WorkspaceAxis, v: f64| {
-            let coordinate = if !cubic && axis.grid_origin.is_sign_positive() {
+            let coordinate = if axis.grid_origin.is_sign_positive() {
                 v / axis.scale + axis.grid_origin / axis.scale
             } else {
                 (v + axis.grid_origin) * axis.inverse
@@ -526,7 +526,9 @@ pub(super) fn tessellate_sink(g: &Geom, tol: f32) -> Res<Option<Vec<[P; 3]>>> {
     let sc = scan(wind, &figs)?;
     hit(clause::D2D_TESS);
     if ws.centered { hit(clause::D2D_SIMP_SCALE); }
-    let restore = |p| if has_hollow && ws.centered { ws.restore_hollow_path(p, cubic) } else { ws.restore(p) };
+    let restore = |p| {
+        if has_hollow && ws.centered && !cubic { ws.restore_hollow_lines(p) } else { ws.restore(p) }
+    };
     Ok(Some(sc.tris.into_iter().map(|t| t.map(restore)).collect()))
 }
 
