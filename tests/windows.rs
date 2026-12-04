@@ -796,6 +796,8 @@ fn models_match_windows() {
                 assert_eq!(styled_count, 26, "{s}-{arch}: styled DrawEllipse and DrawRoundedRectangle recordings");
                 assert_eq!(primitive_strokes.count() - styled_count, 16,
                     "{s}-{arch}: default DrawEllipse and DrawRoundedRectangle recordings");
+                assert_eq!(expected.cases.iter().filter(|(name, _)| name.starts_with("draw-rect-style-")).count(),
+                    29, "{s}-{arch}: styled DrawRectangle recordings");
                 assert_eq!(expected.cases.iter().filter(|(name, _)| name.starts_with("fill-wide-triangle-")).count(),
                     18, "{s}-{arch}: wide triangle strip recordings");
                 assert_eq!(expected.cases.iter().filter(|(name, _)| name.starts_with("draw-wide-stroke-guard-")).count(),
@@ -1116,6 +1118,7 @@ fn models_match_windows() {
                         || name.starts_with("widen-number-")
                         || name.starts_with("draw-number-") || name.starts_with("draw-target-")
                         || name.starts_with("draw-primitive-")
+                        || name.starts_with("draw-rect-style-")
                         || name.starts_with("shared-vertex-")
                         || name.starts_with("tess-peak-merge-")
                         || name.starts_with("tess-recut-merge-")

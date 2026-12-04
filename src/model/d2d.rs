@@ -3223,10 +3223,10 @@ impl D2d {
                 hit(clause::D2D_COUNT);
                 out.push(format!("count 00000000 {figures} 00000000 {segments}"));
             }
-            "d2target" | "d2aa" | "d2xform" | "d2clear" | "d2fill" | "d2fillg" | "d2fillo" | "d2fillell" | "d2fillrrect" | "d2fillmesh" | "d2brush" | "d2read" | "d2bmp" | "d2bmpwic" | "d2bmpinfo" | "d2bmpcopy" | "d2bmprt" | "d2bmpmem" | "d2drawbmp" | "d2bbrush" | "d2opacitymask" | "d2line" | "d2drawrect" => self.draw(op, out)?,
+            "d2target" | "d2aa" | "d2xform" | "d2clear" | "d2fill" | "d2fillg" | "d2fillo" | "d2fillell" | "d2fillrrect" | "d2fillmesh" | "d2brush" | "d2read" | "d2bmp" | "d2bmpwic" | "d2bmpinfo" | "d2bmpcopy" | "d2bmprt" | "d2bmpmem" | "d2drawbmp" | "d2bbrush" | "d2opacitymask" | "d2line" => self.draw(op, out)?,
             "d2info" | "d2compatible" | "d2compatbegin" | "d2compatend" | "d2dpi" | "d2tags" | "d2flush" | "d2state" | "d2clip" | "d2unclip" | "d2layer" | "d2poplayer" => self.state(op, out)?,
             // (gradients, geometry strokes: D2D.GRAD, D2D.GRAD.RADIAL, D2D.STROKE.POLY)
-            "d2drawg" | "d2drawgstyle" | "d2drawell" | "d2drawrrect" => self.draw(op, out)?,
+            "d2drawg" | "d2drawgstyle" | "d2drawrect" | "d2drawell" | "d2drawrrect" => self.draw(op, out)?,
             "d2grad" | "d2gradg" => self.draw(op, out)?,
             _ => return Ok(false),
         }
@@ -4237,8 +4237,9 @@ impl D2d {
                 tg.keep_clipped(&before);
                 return Ok(());
             }
-            "d2drawg" | "d2drawgstyle" | "d2drawell" | "d2drawrrect" => {
+            "d2drawg" | "d2drawgstyle" | "d2drawrect" | "d2drawell" | "d2drawrrect" => {
                 let (g, width_at) = match t[0].as_str() {
+                    "d2drawrect" => (Some(Geom::Rect([f(op, 1)?, f(op, 2)?, f(op, 3)?, f(op, 4)?])), 5),
                     "d2drawell" => (Some(Geom::Ell([f(op, 1)?, f(op, 2)?, f(op, 3)?, f(op, 4)?])), 5),
                     "d2drawrrect" => (Some(Geom::RRect([
                         f(op, 1)?, f(op, 2)?, f(op, 3)?, f(op, 4)?, f(op, 5)?, f(op, 6)?,
@@ -4250,7 +4251,7 @@ impl D2d {
                 let color_end = width_at + 5;
                 let style_at = match t[0].as_str() {
                     "d2drawgstyle" => Some(color_end),
-                    "d2drawell" | "d2drawrrect" if t.get(color_end).is_some_and(|word| word == "style") => {
+                    "d2drawrect" | "d2drawell" | "d2drawrrect" if t.get(color_end).is_some_and(|word| word == "style") => {
                         Some(color_end + 1)
                     }
                     _ if len == color_end => None,
@@ -4286,6 +4287,14 @@ impl D2d {
                     return Ok(());
                 }
                 let world = tg.device_matrix();
+                if t[0] == "d2drawrect" && input.is_none() {
+                    let Geom::Rect(rect) = g else { return Err(Fail::Bad) };
+                    if !w.is_finite() || rect.into_iter().chain(world).any(|v| !v.is_finite()) {
+                        hit(clause::D2D_STROKE_RECT);
+                        return Ok(());
+                    }
+                    return draw_rect_stroke(tg, rect, w, c, true);
+                }
                 if !w.is_finite() || world.iter().any(|v| !v.is_finite()) || g.rejects_nonfinite_fill() {
                     hit(clause::D2D_STROKE_INF);
                     return Ok(());
@@ -4769,7 +4778,7 @@ impl D2d {
                 tg.keep_clipped(&before);
                 return Ok(());
             }
-            "d2line" | "d2drawrect" => {
+            "d2line" => {
                 let v = [f(op, 1)?, f(op, 2)?, f(op, 3)?, f(op, 4)?, f(op, 5)?];
                 let c = color(6)?;
                 if len != 10 {
@@ -4783,13 +4792,6 @@ impl D2d {
                     return Ok(());
                 }
                 let world = tg.device_matrix();
-                if t[0] == "d2drawrect" {
-                    if v.into_iter().chain(world).any(|value| !value.is_finite()) {
-                        hit(clause::D2D_STROKE_RECT);
-                        return Ok(());
-                    }
-                    return draw_rect_stroke(tg, [v[0], v[1], v[2], v[3]], v[4], c, true);
-                }
                 let h = v[4] * 0.5;
                 // (MEASURED, D2D.STROKE.LINE: a line with flat caps is the rectangle of its
                 // length and the width about it)
