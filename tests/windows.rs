@@ -775,8 +775,11 @@ fn models_match_windows() {
                     204, "{s}-{arch}: DrawGeometry number validation and recovery recordings");
                 assert_eq!(expected.cases.iter().filter(|(name, _)| name.starts_with("draw-target-")).count(),
                     72, "{s}-{arch}: DrawGeometry nonfinite target transform recordings");
-                assert_eq!(expected.cases.iter().filter(|(name, _)| name.starts_with("draw-primitive-")).count(),
-                    16, "{s}-{arch}: DrawEllipse and DrawRoundedRectangle recordings");
+                let primitive_strokes = expected.cases.iter().filter(|(name, _)| name.starts_with("draw-primitive-"));
+                let styled_count = primitive_strokes.clone().filter(|(name, _)| name.starts_with("draw-primitive-style-")).count();
+                assert_eq!(styled_count, 26, "{s}-{arch}: styled DrawEllipse and DrawRoundedRectangle recordings");
+                assert_eq!(primitive_strokes.count() - styled_count, 16,
+                    "{s}-{arch}: default DrawEllipse and DrawRoundedRectangle recordings");
                 assert_eq!(expected.cases.iter().filter(|(name, _)| name.starts_with("fill-wide-triangle-")).count(),
                     18, "{s}-{arch}: wide triangle strip recordings");
                 assert_eq!(expected.cases.iter().filter(|(name, _)| name.starts_with("draw-wide-stroke-guard-")).count(),

@@ -9402,7 +9402,221 @@ end");
     opacity_mask_quarter_stripes(&mut s);
     fill_mesh_cases(&mut s);
     fill_primitive_cases(&mut s);
+    styled_primitive_cases(&mut s);
     s
+}
+
+fn styled_primitive_cases(s: &mut String) {
+    for (name, commands) in [
+        ("ellipse-explicit-default", "d2target 14 12
+d2aa per
+d2clear 21 61 93 201
+d2dpi 144 72
+d2xform 1 0 0 1 0 0
+d2drawell 6 5 3.125 3.125 .25 255 255 255 255 style 0 0 0 0 10 0 0
+d2flush
+d2read"),
+        ("ellipse-solid-round", "d2target 14 12
+d2aa per
+d2clear 21 61 93 201
+d2dpi 96 96
+d2xform 1 .25 -.25 1 1 -1
+d2drawell 6 5 3.125 3.125 .75 255 255 255 255 style 2 2 2 2 10 0 0
+d2flush
+d2read"),
+        ("ellipse-dash-round-cap", "d2target 14 12
+d2aa per
+d2clear 21 61 93 201
+d2dpi 120 144
+d2xform 0 1 -1 0 11 .25
+d2drawell 5 5 0 0 3 54 96 246 255 style 1 2 2 2 10 1 .5
+d2flush
+d2read"),
+        ("ellipse-dot-flat-cap", "d2target 14 12
+d2aa aliased
+d2clear 21 61 93 201
+d2dpi 120 144
+d2xform 1 0 0 1 0 0
+d2drawell 5 5 0 0 .25 54 96 246 255 style 3 1 0 3 1.5 2 -1.25
+d2flush
+d2read"),
+        ("ellipse-custom-dashes", "d2target 14 12
+d2aa per
+d2clear 21 61 93 201
+d2dpi 120 144
+d2xform 1 .25 -.25 1 1 -1
+d2clip .25 .5 10.75 10.5 per
+d2drawell 4 4 -2 2 3 255 255 255 255 style 2 1 1 3 1.5 5 -.75 dashes 1 2 .5 1.5
+d2unclip
+d2flush
+d2read"),
+        ("ellipse-dash-dot-dot-triangle-cap", "d2target 14 12
+d2aa aliased
+d2clear 21 61 93 201
+d2dpi 96 96
+d2xform -1 .125 .5 1.25 10 0
+d2clip .25 .5 10.75 10.5 per
+d2drawell -1.5 4 6 2 3 227 31 67 211 style 1 2 3 1 2 4 .25
+d2unclip
+d2flush
+d2read"),
+        ("ellipse-all-zero-dashes", "d2target 14 12
+d2aa per
+d2clear 21 61 93 201
+d2dpi 144 72
+d2xform 1.25 0 0 .75 0 1
+d2clip .25 .5 10.75 10.5 per
+d2drawell 4 4 -2 2 .75 255 255 255 255 style 2 2 2 2 10 5 1 dashes 0 0
+d2unclip
+d2flush
+d2read"),
+        ("ellipse-dash-dot", "d2target 14 12
+d2aa aliased
+d2clear 21 61 93 201
+d2dpi 120 144
+d2xform 1.25 0 0 .75 0 1
+d2clip .25 .5 10.75 10.5 per
+d2drawell 6 5 3.125 3.125 3 227 31 67 211 style 0 1 2 0 10 3 .5
+d2unclip
+d2flush
+d2read"),
+        ("ellipse-zero-radius", "d2target 14 12
+d2aa per
+d2clear 21 61 93 201
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2drawell 6 5 0 3 3 54 96 246 255 style 1 2 2 2 10 1 .5
+d2flush
+d2read"),
+        ("ellipse-bad-cap", "d2target 12 10
+d2clear 21 61 93 201
+d2drawell 6 5 3.125 3.125 2 255 0 0 255 style 4 0 0 0 10 0 0
+d2fill 2 2 3 3 255 255 255 255
+d2flush
+d2read"),
+        ("ellipse-bad-join", "d2target 12 10
+d2clear 21 61 93 201
+d2drawell 6 5 3.125 3.125 2 255 0 0 255 style 0 0 0 4 10 0 0
+d2fill 2 2 3 3 255 255 255 255
+d2flush
+d2read"),
+        ("ellipse-missing-dashes", "d2target 12 10
+d2clear 21 61 93 201
+d2drawell 6 5 3.125 3.125 2 255 0 0 255 style 0 0 0 0 10 5 0
+d2fill 2 2 3 3 255 255 255 255
+d2flush
+d2read"),
+        ("ellipse-negative-dash", "d2target 12 10
+d2clear 21 61 93 201
+d2drawell 6 5 3.125 3.125 2 255 0 0 255 style 0 0 0 0 10 5 0 dashes -1 2
+d2fill 2 2 3 3 255 255 255 255
+d2flush
+d2read"),
+        ("rounded-explicit-default", "d2target 14 12
+d2aa per
+d2clear 21 61 93 201
+d2dpi 144 72
+d2xform 1 0 0 1 0 0
+d2clip .25 .5 10.75 10.5 per
+d2drawrrect 3 3 3 3 3 3 4.625 227 31 67 211 style 0 0 0 0 10 0 0
+d2unclip
+d2flush
+d2read"),
+        ("rounded-solid-round", "d2target 14 12
+d2aa aliased
+d2clear 21 61 93 201
+d2dpi 96 96
+d2xform 1 .25 -.25 1 1 -1
+d2drawrrect 2 3 10 9 3 0 1 54 96 246 255 style 2 2 2 2 10 0 0
+d2flush
+d2read"),
+        ("rounded-dash-round-cap", "d2target 14 12
+d2aa aliased
+d2clear 21 61 93 201
+d2dpi 120 144
+d2xform 0 1 -1 0 11 .25
+d2drawrrect 2 3 10 9 0 2 4.625 54 96 246 255 style 1 2 2 2 10 1 .5
+d2flush
+d2read"),
+        ("rounded-dot-flat-cap", "d2target 14 12
+d2aa aliased
+d2clear 21 61 93 201
+d2dpi 120 144
+d2xform 1 0 0 1 0 0
+d2drawrrect 2 3 10 9 0 2 2.5 255 255 255 255 style 3 1 0 3 1.5 2 -1.25
+d2flush
+d2read"),
+        ("rounded-custom-dashes", "d2target 14 12
+d2aa per
+d2clear 21 61 93 201
+d2dpi 120 144
+d2xform 0 1 -1 0 11 .25
+d2clip .25 .5 10.75 10.5 per
+d2drawrrect 1 2 9 6 -3 1 2.5 54 96 246 255 style 2 1 1 3 1.5 5 -.75 dashes 1 2 .5 1.5
+d2unclip
+d2flush
+d2read"),
+        ("rounded-dash-dot-dot-triangle-cap", "d2target 14 12
+d2aa per
+d2clear 21 61 93 201
+d2dpi 144 72
+d2xform -1 .125 .5 1.25 10 0
+d2drawrrect 2.5 3.25 11 8.25 2.25 1.25 1 255 255 255 255 style 1 2 3 1 2 4 .25
+d2flush
+d2read"),
+        ("rounded-all-zero-dashes", "d2target 14 12
+d2aa per
+d2clear 21 61 93 201
+d2dpi 144 72
+d2xform 1 0 0 1 0 0
+d2drawrrect 1 2 9 6 -3 1 1 227 31 67 211 style 2 2 2 2 10 5 1 dashes 0 0
+d2flush
+d2read"),
+        ("rounded-dash-dot", "d2target 14 12
+d2aa aliased
+d2clear 21 61 93 201
+d2dpi 96 96
+d2xform 1 0 0 1 0 0
+d2drawrrect 2 3 10 9 3 0 2.5 255 255 255 255 style 0 1 2 0 10 3 .5
+d2flush
+d2read"),
+        ("rounded-reversed-bounds", "d2target 14 12
+d2aa aliased
+d2clear 21 61 93 201
+d2dpi 96 96
+d2xform 1 .25 -.25 1 1 -1
+d2drawrrect 11 8 1 2 2 3 3 255 255 255 255 style 2 1 1 3 1.5 5 -.75 dashes 1 2 .5 1.5
+d2flush
+d2read"),
+        ("rounded-bad-cap", "d2target 12 10
+d2clear 21 61 93 201
+d2drawrrect 2.5 3.25 11 8.25 2.25 1.25 2 255 0 0 255 style 4 0 0 0 10 0 0
+d2fill 2 2 3 3 255 255 255 255
+d2flush
+d2read"),
+        ("rounded-bad-join", "d2target 12 10
+d2clear 21 61 93 201
+d2drawrrect 2.5 3.25 11 8.25 2.25 1.25 2 255 0 0 255 style 0 0 0 4 10 0 0
+d2fill 2 2 3 3 255 255 255 255
+d2flush
+d2read"),
+        ("rounded-missing-dashes", "d2target 12 10
+d2clear 21 61 93 201
+d2drawrrect 2.5 3.25 11 8.25 2.25 1.25 2 255 0 0 255 style 0 0 0 0 10 5 0
+d2fill 2 2 3 3 255 255 255 255
+d2flush
+d2read"),
+        ("rounded-negative-dash", "d2target 12 10
+d2clear 21 61 93 201
+d2drawrrect 2.5 3.25 11 8.25 2.25 1.25 2 255 0 0 255 style 0 0 0 0 10 5 0 dashes -1 2
+d2fill 2 2 3 3 255 255 255 255
+d2flush
+d2read"),
+    ] {
+        writeln!(s, "case draw-primitive-style-{name}
+{commands}
+end");
+    }
 }
 
 fn fill_primitive_cases(s: &mut String) {
