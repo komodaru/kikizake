@@ -9478,6 +9478,7 @@ end");
     curve_dash_seam_cases(&mut s);
     opacity_mask_dyadic_cases(&mut s);
     opacity_mask_dyadic_dpi_cases(&mut s);
+    opacity_mask_dyadic_clipped_cases(&mut s);
     s
 }
 
@@ -13056,6 +13057,27 @@ fn opacity_mask_dyadic_dpi_cases(s: &mut String) {
         ("a8-anisotropic-target", "2 4 a8 dpi 192 384 2cc9668f994ade12", "d2dpi 192 48\n", "0 2 -.5 0 3.53125 .375", "gdi", ".125 .1875 4.125 4.1875 null"),
     ] {
         writeln!(s, "case opacity-mask-dyadic-dpi-{name}
+d2target 8 8
+d2aa aliased
+{target_dpi}d2clear 22 111 73 126
+d2bmp 0 {mask}
+d2xform {transform}
+d2opacitymask 0 {content} 147 59 206 197 {rectangles}
+d2read
+end");
+    }
+}
+
+fn opacity_mask_dyadic_clipped_cases(s: &mut String) {
+    for (name, mask, target_dpi, transform, content, rectangles) in [
+        ("bgra-top-left", "2 2 00000022000000b300000077000000ec", "", "1 0 0 1 0 0", "graphics", ".25 .125 4.25 4.125 -.75 -.25 2 2"),
+        ("a8-bottom-right", "4 2 a8 dpi 384 48 ae66192cfba4da16", "", "1 0 0 -1 .3125 6.5", "gdi", ".25 .5 8 2.25 .03125 .5 1.25 4.25"),
+        ("bgra-unbounded-source", "4 2 dpi 48 192 00000000000000f100000055000000d9000000fd00000033000000af00000074", "", "0 1 -1 0 7.75 .1875", "natural", "null -inf 0 inf inf"),
+        ("a8-default-destination", "4 4 a8 dpi 48 192 d82c4fa644e219770bca995a38b65ee7", "", "-1 0 0 1 7.1875 .3125", "graphics", "null .5 .125 12 inf"),
+        ("bgra-reversed-source", "2 4 dpi 192 48 00000042000000ab000000a0000000120000008d0000004b000000df00000077", "", "0 1 1 0 1.0625 .1875", "natural", ".125 .125 4.125 5.125 1.25 2.5 -.125 -.25"),
+        ("a8-anisotropic-target", "2 4 a8 dpi 192 384 2cc9668f994ade12", "d2dpi 192 48\n", "0 2 -.5 0 3.53125 .375", "gdi", ".125 .1875 4.125 3.6875 -.25 -inf inf .875"),
+    ] {
+        writeln!(s, "case opacity-mask-dyadic-clipped-{name}
 d2target 8 8
 d2aa aliased
 {target_dpi}d2clear 22 111 73 126

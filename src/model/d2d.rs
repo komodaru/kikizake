@@ -4765,22 +4765,16 @@ impl D2d {
                 let constant_alpha = bmp.alpha == BitmapAlpha::Ignore
                     || bmp.px.iter().all(|pixel| pixel[3] == bmp.px[0][3]);
                 if !texel_centers && !constant_alpha {
-                    // With power-of-two extents and scales, texture normalization
-                    // and the DIP conversion preserve the dyadic sample positions.
-                    // Limit the coordinates to keep the inverse exact in binary32.
+                    // The scale uses the source rectangle after clipping to the bitmap.
+                    // Power-of-two extents and ratios preserve dyadic sample positions
+                    // through the inverse, within the bounded binary32 coordinate grid.
                     let dyadic_scale = |scale| matches!(scale, 0.5 | 1.0 | 2.0 | 4.0 | 8.0 | 16.0);
                     let dyadic_dpi = |dpi| matches!(dpi, 48.0 | 96.0 | 192.0 | 384.0);
                     let within_grid = |v: f32| v.abs() <= 512.0 && (v * 16.0).fract() == 0.0;
-                    let source_in_bounds = source.is_none_or(|[l, t, r, b]| {
-                        let [width, height] = bmp.dip_size();
-                        let x = 0.0..=width;
-                        let y = 0.0..=height;
-                        x.contains(&l) && x.contains(&r) && y.contains(&t) && y.contains(&b)
-                    });
                     let exact_filter = dyadic_dpi(bmp.dpi.0) && dyadic_dpi(bmp.dpi.1)
                         && bmp.w.is_power_of_two() && bmp.h.is_power_of_two()
                         && unit_axis_transform(&world)
-                        && dyadic_scale(sx) && dyadic_scale(sy) && source_in_bounds
+                        && dyadic_scale(sx) && dyadic_scale(sy)
                         && src.into_iter().chain(map[4..].iter().copied())
                             .chain(world[4..].iter().copied()).all(within_grid);
                     if !exact_filter {
