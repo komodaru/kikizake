@@ -528,6 +528,27 @@ pub fn scan(wind: bool, figs: &[Vec<(i128, i128)>]) -> Res<Scan> {
     Ok(Scan { tris: sc.tris.into_iter().map(|t| t.map(|v| (v.0 * f, v.1 * f))).collect(), acc: sc.acc * f * f })
 }
 
+/// Do the other edges from the two peaks meet at a vertex or along a level edge?
+fn joined_peak_returns(lines: &[Line], left: usize, right: usize) -> bool {
+    let return_end = |index| {
+        let edge: &Line = &lines[index];
+        let mut others = lines.iter().enumerate().filter(|&(i, line)| {
+            i != index && line.tag == edge.tag && line.s == edge.s
+        });
+        let (_, other) = others.next()?;
+        others.next().is_none().then_some(other.e)
+    };
+    let Some((a, b)) = return_end(left).zip(return_end(right)) else { return false };
+    if a == b {
+        return true;
+    }
+    if a.1 != b.1 {
+        return false;
+    }
+    let (first, last) = if a.0 > b.0 { (a, b) } else { (b, a) };
+    lines.iter().any(|edge| edge.tag == lines[left].tag && edge.s == first && edge.e == last)
+}
+
 // Some crossings evaluate the incoming right span instead of the left span.
 // The resulting doubles determine whether a near-collinear band emits an ear.
 fn intersection_point(
@@ -620,11 +641,14 @@ fn intersection_point(
             // For these single-contour merges the right span ends first. It keeps
             // the crossing when the outgoing right piece is cut first, or when
             // both spans have been cut and the right one has no further cuts.
+            // For uncut spans from two peaks, the same choice applies when
+            // their other edges meet at a vertex or are joined by a level edge.
             let single_contour_merge = !separate_contours && right_starts_earlier && !right_ends_later
                 && sweep(Q::int(right_line.s), Q::int(left_line.s)).is_lt()
                 && closes_bands
                 && ((left_first && right_first && converging
-                    && sweep(edges[hl.edge].b, edges[hr.edge].b).is_lt())
+                    && (sweep(edges[hl.edge].b, edges[hr.edge].b).is_lt()
+                        || joined_peak_returns(lines, k, o)))
                     || (!left_first && !right_first && left_line.e.0 > left_line.s.0
                         && right_line.e.0 > right_line.s.0 && edges[hl.edge].b == Q::int(right_line.e)));
             // When both boundaries continue, an earlier uncut right span can

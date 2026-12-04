@@ -8035,6 +8035,21 @@ end");
 d2path 0 wind m -66 -64 -72 44 6 -2 38 30 -94 -50 -102 26 10 6 -56 -54 74 96 68 100 z m 48 -114 108 60 62 76 -46 38 88 84 -20 48 108 0 126 -48 -52 74 z
 d2tess 0
 end");
+    let shared_return = "m 53 -53 -17 -47 28 11 -6 -61 -34 -30 z";
+    for (name, fill, figure) in [
+        ("shared-return", "wind", shared_return),
+        ("shared-return-alternate", "alt", shared_return),
+        ("level-return-left", "wind", "m 53 -53 -17 -47 28 11 -11 -57 -25 -57 -34 -30 z"),
+        ("level-return-right", "wind", "m 53 -53 -17 -47 28 11 19 -72 5 -72 -34 -30 z"),
+        ("staggered-return", "wind", "m 53 -53 -17 -47 28 11 3 -33 -6 -61 -34 -30 z"),
+        ("longer-contour", "wind", "m 94 -56 -152 86 -100 -42 -16 110 -158 16 28 72 32 -112 -76 70 z"),
+    ] {
+        writeln!(s, "case tess-peak-merge-{name}
+d2path 0 {fill} {figure}
+d2tess 0
+d2area 0 0.5
+end");
+    }
     for (name, figures) in [
         ("three-contours", "m 0 0 8 2 -8 4 z m 0 0 0 -8 -8 8 z m 0 0 -2 -8 8 4 z"),
         ("reversed-translated", "m -3 4 -11 8 5 6 z m -3 4 -11 12 -3 -4 z m -3 4 5 8 -5 -4 z"),

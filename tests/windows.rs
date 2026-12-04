@@ -973,6 +973,7 @@ fn models_match_windows() {
                         || name.starts_with("widen-number-")
                         || name.starts_with("draw-number-") || name.starts_with("draw-target-")
                         || name.starts_with("shared-vertex-")
+                        || name.starts_with("tess-peak-merge-")
                         || name.starts_with("tess-recut-merge-")
                         || name.starts_with("tess-recut-pair-")
                         || name.starts_with("tess-recut-right-")
