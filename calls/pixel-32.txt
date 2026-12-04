@@ -1,4 +1,4 @@
-kikizake calls pixel-32 cases 95956f70cf3c4a0f src a2701810c3c09f88df763067df462a60e0b550ae5e4e4b4e57a722fcda2a863e shirusu ee0452b4e404443ad956f9cafd9f4f5be1912b2b stdout same events 27182 other 0
+kikizake calls pixel-32 cases 95956f70cf3c4a0f src ed6970958d0bf2519d2c3125ba9face57fcc0abf9febaaf9aeb87f5b24d25866 shirusu ee0452b4e404443ad956f9cafd9f4f5be1912b2b stdout same events 27182 other 0
 case pixel-1
 CreateCompatibleDC(h0) = h1
 CreateDIBSection(h1,p,0,p,h0,0) = h2
