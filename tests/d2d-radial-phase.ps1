@@ -1,6 +1,11 @@
-param([string]$ExecutorsPath = 'exe')
+param(
+    [string]$ExecutorsPath = 'exe',
+    [string]$ModelPath
+)
 
 $ErrorActionPreference = 'Stop'
+$model = if ($ModelPath) { (Resolve-Path -LiteralPath $ModelPath).Path }
+$runner = if ($model) { 'model' } else { 'Windows' }
 
 function Get-StepStops($colors) {
     # Duplicate internal stops so each of the four texels has a known color.
@@ -34,12 +39,19 @@ $palettes = @(
 
 $cases = [Collections.Generic.List[object]]::new()
 $inputLines = [Collections.Generic.List[string]]::new()
+$phases = [Collections.Generic.HashSet[string]]::new()
 $recordings = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'fixtures/d2d_radial_phase.txt') |
     Where-Object { $_ -and !$_.StartsWith('#') }
 foreach ($line in $recordings) {
-    $parameter, $shift, $steps, $positions = $line -split ' '
+    $parameter, $shift, $steps, $positions = $line -split '\s+'
     $translation = [int]$shift
-    $value = [BitConverter]::Int32BitsToSingle(0x40400000 + [int]$steps)
+    $delta = [int]$steps
+    if ($parameter -cnotin 'center', 'radius' -or $translation -lt 0 -or $translation -gt 14 -or
+        $positions.Count -ne 6 -or ($positions | Where-Object { [int]$_ -lt 0 -or [int]$_ -gt 768 })) {
+        throw "Invalid radial phase recording $line"
+    }
+    if (!$phases.Add("$parameter/$translation/$delta")) { throw "Duplicate radial phase recording $line" }
+    $value = [BitConverter]::Int32BitsToSingle(0x40400000 + $delta)
     $decimal = $value.ToString('R', [Globalization.CultureInfo]::InvariantCulture)
     $center = '3'
     $radius = '3'
@@ -65,20 +77,31 @@ foreach ($line in $recordings) {
 if ($cases.Count -eq 0) { throw 'No Direct2D radial inputs' }
 
 $inputFile = New-TemporaryFile
+$previousArch = $env:KIKIZAKE_ARCH
+$previousFitted = $env:KIKIZAKE_FITTED
+$totalDifferences = 0
 try {
     [IO.File]::WriteAllLines($inputFile.FullName, $inputLines)
     foreach ($arch in 32, 64) {
-        $executor = (Resolve-Path -LiteralPath (Join-Path $ExecutorsPath "kikizake_d2dgradientmap-$arch.exe")).Path
-        $output = & $executor $inputFile.FullName
+        if ($model) {
+            $env:KIKIZAKE_ARCH = [string]$arch
+            $env:KIKIZAKE_FITTED = '0'
+            $output = & $model model d2dgradientmap $inputFile.FullName
+        } else {
+            $executor = (Resolve-Path -LiteralPath (Join-Path $ExecutorsPath "kikizake_d2dgradientmap-$arch.exe")).Path
+            $output = & $executor $inputFile.FullName
+        }
         if ($LASTEXITCODE -ne 0 -or $output[0] -cne 'kikizake d2dgradientmap' -or
             $output.Count -ne (2 + 24 * $cases.Count) -or $output[-1] -cne 'done') {
-            throw "Direct2D x$arch did not return every case"
+            throw "Direct2D $runner x$arch did not return every case"
         }
         $index = 1
+        $differences = 0
+        $firstDifference = $null
         foreach ($case in $cases) {
             if ($output[$index] -cne "case $($case.Name)" -or $output[$index + 1] -cne 'target 00000000' -or
                 $output[$index + 2] -cne 'end 00000000' -or $output[$index + 3] -cne 'px 0 20 20 32') {
-                throw "Direct2D x$arch returned an invalid frame for $($case.Name)"
+                throw "Direct2D $runner x$arch returned an invalid frame for $($case.Name)"
             }
             $pixels = $index + 4
             $actual = foreach ($offset in 0..5) {
@@ -87,12 +110,26 @@ try {
                 $output[$pixels + $y].Substring(8 * $x, 8)
             }
             if (($actual -join ' ') -cne $case.Pixels) {
-                throw "Direct2D x$arch $($case.Name) expected $($case.Pixels), got $actual"
+                $detail = "Direct2D $runner x$arch $($case.Name) expected $($case.Pixels), got $actual"
+                if (!$model) { throw $detail }
+                $differences++
+                if (!$firstDifference) { $firstDifference = $detail }
             }
             $index += 24
         }
-        Write-Output "Direct2D x$arch matched radial sampling in all $($cases.Count) cases"
+        if ($differences) {
+            Write-Output "Direct2D $runner x$arch differs in $differences of $($cases.Count) radial cases"
+            Write-Output $firstDifference
+            $totalDifferences += $differences
+        } else {
+            Write-Output "Direct2D $runner x$arch matched radial sampling in all $($cases.Count) cases"
+        }
     }
+    if ($totalDifferences) { throw "Direct2D model differs in $totalDifferences radial cases across x86 and x64" }
 } finally {
+    if ($model) {
+        $env:KIKIZAKE_ARCH = $previousArch
+        $env:KIKIZAKE_FITTED = $previousFitted
+    }
     Remove-Item -LiteralPath $inputFile.FullName
 }
