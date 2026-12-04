@@ -9481,6 +9481,7 @@ end");
     opacity_mask_dyadic_clipped_cases(&mut s);
     opacity_mask_integer_filter_cases(&mut s);
     opacity_mask_fractional_filter_cases(&mut s);
+    opacity_mask_world_scale_cases(&mut s);
     s
 }
 
@@ -13138,6 +13139,31 @@ fn opacity_mask_fractional_filter_cases(s: &mut String) {
     ] {
         writeln!(s, "case opacity-mask-fractional-filter-{name}
 d2target {side} {side}
+d2aa aliased
+d2dpi {dpi}
+d2clear 22 111 73 126
+d2bmp 0 {bitmap}
+d2xform {matrix}
+d2opacitymask 0 {content} 147 59 206 197 {rect}
+d2read
+end");
+    }
+}
+
+fn opacity_mask_world_scale_cases(s: &mut String) {
+    for (name, dpi, bitmap, matrix, content, rect) in [
+        ("bgra-dyadic", "96 96", "2 2 00000022000000b300000077000000ec", "2 0 0 .5 .25 .125", "graphics", ".125 .25 2.125 8.25 null"),
+        ("a8-quarter-turn", "96 96", "4 2 a8 dpi 192 48 ae66192cfba4da16", "0 2 -.5 0 7.125 .25", "natural", ".000244140625 .0009765625 2.500244140625 9.0009765625 null"),
+        ("a8-quarter-scale", "96 96", "4 4 a8 d82c4fa644e219770bca995a38b65ee7", ".25 0 0 4 0 0", "gdi", ".001953125 .000244140625 4.001953125 3.500244140625 null"),
+        ("bgra-target-dpi", "48 192", "2 2 0000000c000000ea0000007300000091", "1 0 0 1 1 .25", "graphics", ".0009765625 .00048828125 12.0009765625 3.00048828125 null"),
+        ("a8-reflected-npot", "96 96", "7 3 a8 10223446586a7cf4e2d0beac9a8813204f8564bfde", "-.5 0 0 2 7.125 .25", "natural", ".00048828125 .0003662109375 10.50048828125 3.3753662109375 null"),
+        ("a8-padded-cancelled", "96 96", "13 2 a8 dpi 192 48 10223446586a7c8e90a2b4c6d8f4e2d0beac9a88766452402e1c", "2 0 0 .25 -444 413", "gdi", "222.0001220703125 -1651.9970703125 226.8751220703125 -1623.9970703125 null"),
+        ("bgra-clipped-exchanged", "48 192", "3 2 dpi 192 96 0000004f00000050000000b30000008100000025000000fc", "0 -.25 8 0 2 3.5625", "natural", ".00048828125 .00018310546875 30.00048828125 1.62518310546875 -.25 0 1.5 inf"),
+        ("bgra-dyadic-exchanged", "96 96", "2 2 0000004f00000050000000b300000081", "0 -4 .25 0 1 7.125", "graphics", ".015625 .5 1.015625 16.5 null"),
+        ("a8-dyadic-dpi", "48 192", "2 4 a8 dpi 384 48 ae66192cfba4da16", "1 0 0 1 6 .25", "gdi", ".5 .25 8.5 1.25 null"),
+    ] {
+        writeln!(s, "case opacity-mask-world-scale-{name}
+d2target 8 8
 d2aa aliased
 d2dpi {dpi}
 d2clear 22 111 73 126

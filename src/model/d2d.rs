@@ -4762,7 +4762,8 @@ impl D2d {
                 let sy = (dst[3] - dst[1]) / (src[3] - src[1]);
                 let map = [sx, 0.0, 0.0, sy, dst[0] - src[0] * sx, dst[1] - src[1] * sy];
                 // Evaluate the inverse at device pixel centers.
-                let mut to_device = mul(&map, &world);
+                let source_to_device = mul(&map, &world);
+                let mut to_device = source_to_device;
                 to_device[4] -= 0.5;
                 to_device[5] -= 0.5;
                 let Some(inverse) = inverse_matrix(&to_device) else { return Ok(()) };
@@ -4797,12 +4798,25 @@ impl D2d {
                             && offset.abs() <= 512.0 && (offset * (8.0 * phase_units)).fract() == 0.0
                             && (offset * (phase_units * denominator)).fract() != 0.0
                     };
-                    let exact_phase = (power_of_two_extents && dyadic_scale(sx) && dyadic_scale(sy)
-                        && map[4..].iter().copied().all(within_grid))
-                        || (between_weights(sx, map[4]) && between_weights(sy, map[5]));
+                    let exact_phase = |sx, sy, x, y| {
+                        (power_of_two_extents && dyadic_scale(sx) && dyadic_scale(sy)
+                            && within_grid(x) && within_grid(y))
+                            || (between_weights(sx, x) && between_weights(sy, y))
+                    };
+                    let [a, b, c, d, tx, ty] = source_to_device;
+                    let (device_sx, device_sy) = if b == 0.0 && c == 0.0 {
+                        (a.abs(), d.abs())
+                    } else {
+                        (c.abs(), b.abs())
+                    };
+                    let scaled_axes = axis_preserving(&world) && world[..4].iter().all(|v| {
+                        matches!(v.abs(), 0.0 | 0.25 | 0.5 | 1.0 | 2.0 | 4.0)
+                    });
                     let exact_filter = dyadic_dpi(bmp.dpi.0) && dyadic_dpi(bmp.dpi.1)
-                        && unit_axis_transform(&world) && exact_phase
-                        && src.into_iter().chain(world[4..].iter().copied()).all(within_grid);
+                        && src.into_iter().chain(world[4..].iter().copied()).all(within_grid)
+                        // Retain the established bound on the local origin for unit transforms.
+                        && ((unit_axis_transform(&world) && exact_phase(sx, sy, map[4], map[5]))
+                            || (scaled_axes && exact_phase(device_sx, device_sy, tx, ty)));
                     if !exact_filter {
                         super::approx(open::D2D_RT)?;
                     }
