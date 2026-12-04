@@ -9413,7 +9413,63 @@ end");
     implicit_rectangle_widen_cases(&mut s);
     reflected_rectangle_dash_cases(&mut s);
     line_dash_seam_cases(&mut s);
+    curve_dash_seam_cases(&mut s);
     s
+}
+
+fn curve_dash_seam_cases(s: &mut String) {
+    for (name, commands) in [
+        ("collinear-head-cut-before", "d2path 0 alt m 0 2 c 0.0625 2 0.1875 2 0.25 2 0.25 3.0000002 0 3.0000002 z
+d2widenstyle 0 1 .25 0 0 0 1 10 5 0.125 0.25 0 0 0.5 5 5 dashes 0.625 0.25"),
+        ("collinear-head-cut-after", "d2path 0 alt m 0 2 c 0.0625 2 0.1875 2 0.25 2 0.25 2.999999475 0 2.999999475 z
+d2widenstyle 0 1 .25 0 0 0 1 10 5 0.5 0.25 0 0 0.5 5 5 dashes 0.25 1.125"),
+        ("collinear-head-exact", "d2path 0 alt m 2 0 c 2.25 0 2.75 0 3 0 3 0.25 2 0.25 z
+d2widenstyle 0 1 .25 0 0 3 1 10 5 0.125 1 0 0 1 0 0 dashes 0.625 0.25"),
+        ("collinear-head-outside", "d2path 0 alt m 2 0 c 2.2500005 0 2.7500015 0 3.000002 0 3.000002 0.25 2 0.25 z
+d2widenstyle 0 1 .25 0 0 3 1 10 5 0.125 1 0 0 1 0 0 dashes 0.625 0.25"),
+        ("collinear-tail-cut-before", "d2path 0 alt m 0 2 0.25 2 0.25 3.000000525 0 3.000000525 c 0 2.75000039375 0 2.25000013125 0 2 z
+d2widenstyle 0 1 .25 0 0 2 1 10 5 0.5 1 .375 -.25 .75 2 1 dashes 0.25 1.125"),
+        ("collinear-tail-cut-after", "d2path 0 alt m 0 2 0.25 2 0.25 3.000000525 0 3.000000525 c 0 2.75000039375 0 2.25000013125 0 2 z
+d2widenstyle 0 1 .25 0 0 2 1 10 5 0.5 1 .375 -.25 .75 2 1 dashes 0.25 1.125"),
+        ("collinear-tail-exact", "d2path 0 alt m 2 0 3 0 3 0.25 2 0.25 c 2 0.1875 2 0.0625 2 0 z
+d2widenstyle 0 1 .25 0 0 3 1 10 5 0.125 1 0 0 1 0 0 dashes 0.625 0.25"),
+        ("collinear-tail-outside", "d2path 0 alt m 2 0 3.000002 0 3.000002 0.25 2 0.25 c 2 0.1875 2 0.0625 2 0 z
+d2widenstyle 0 1 .25 0 0 3 1 10 5 0.125 1 0 0 1 0 0 dashes 0.625 0.25"),
+        ("cubic-tail-dash-near-seam", "d2path 0 alt m 0 0 4 0 4 3 0 3 c -2 2 -2 1 0 0 z
+d2widenstyle 0 1 0.25 0 0 2 1 10 5 0.618785560277166 1 0 0 1 0 0 dashes 0.25 0.5"),
+        ("cubic-tail-gap-near-seam", "d2path 0 alt m 0 0 4 0 4 3 0 3 c -2 2 -2 1 0 0 z
+d2widenstyle 0 1 0.25 0 0 2 1 10 5 0.368786410277165 1 0 0 1 0 0 dashes 0.25 0.5"),
+        ("cubic-tail-before-range", "d2path 0 alt m 0 0 4 0 4 3 0 3 c -2 2 -2 1 0 0 z
+d2widenstyle 0 1 0.25 0 0 0 1 10 5 0.368783560277166 1 0 0 1 0 0 dashes 0.25 0.5"),
+        ("cubic-tail-after-range", "d2path 0 alt m 0 0 4 0 4 3 0 3 c -2 2 -2 1 0 0 z
+d2widenstyle 0 1 0.25 0 0 0 1 10 5 0.368787560277166 1 0 0 1 0 0 dashes 0.25 0.5"),
+        ("circle-dash-near-seam", "d2ell 0 1 2 3 3
+d2widenstyle 0 1 0.25 0 0 0 1 10 5 0.269017883743633 1 0 0 1 0 0 dashes 0.25 0.5"),
+        ("circle-gap-near-seam", "d2ell 0 1 2 3 3
+d2widenstyle 0 1 0.25 0 0 0 1 10 5 0.0190180087436325 1 0 0 1 0 0 dashes 0.25 0.5"),
+        ("circle-before-range", "d2ell 0 1 2 3 3
+d2widenstyle 0 1 0.25 0 0 0 1 10 5 0.0190158837436343 1 0 0 1 0 0 dashes 0.25 0.5"),
+        ("circle-after-range", "d2ell 0 1 2 3 3
+d2widenstyle 0 1 0.25 0 0 0 1 10 5 0.0190198837436313 1 0 0 1 0 0 dashes 0.25 0.5"),
+        ("ellipse-dash-near-seam", "d2ell 0 3 1 3 2
+d2widenstyle 0 1 0.25 0 0 2 1 10 5 0.326901201723304 1 0 0 1 0 0 dashes 0.25 0.5"),
+        ("ellipse-gap-near-seam", "d2ell 0 3 1 3 2
+d2widenstyle 0 1 0.25 0 0 2 1 10 5 0.0769010767233045 1 0 0 1 0 0 dashes 0.25 0.5"),
+        ("ellipse-before-range", "d2ell 0 3 1 3 2
+d2widenstyle 0 1 0.25 0 0 0 1 10 5 0.0768990767233042 1 0 0 1 0 0 dashes 0.25 0.5"),
+        ("ellipse-after-range", "d2ell 0 3 1 3 2
+d2widenstyle 0 1 0.25 0 0 0 1 10 5 0.0769030767233048 1 0 0 1 0 0 dashes 0.25 0.5"),
+        ("rounded-rectangle-dash-near-seam", "d2rrect 0 -3 -2 4 3 .75 1.5
+d2widenstyle 0 1 0.25 0 0 2 1 10 5 0.662635191083414 1 0 0 1 0 0 dashes 0.25 0.5"),
+        ("rounded-rectangle-gap-near-seam", "d2rrect 0 -3 -2 4 3 .75 1.5
+d2widenstyle 0 1 0.25 0 0 3 1 10 5 0.0376355660834129 1 0 0 1 0 0 dashes 0.125 0.25"),
+        ("rounded-rectangle-before-range", "d2rrect 0 -3 -2 4 3 .75 1.5
+d2widenstyle 0 1 0.25 0 0 3 1 10 5 0.162633191083415 1 0 0 1 0 0 dashes 0.125 0.25"),
+        ("rounded-rectangle-after-range", "d2rrect 0 -3 -2 4 3 .75 1.5
+d2widenstyle 0 1 0.25 0 0 0 1 10 5 0.412637191083412 1 0 0 1 0 0 dashes 0.25 0.5"),
+    ] {
+        writeln!(s, "case curve-dash-seam-{name}\n{commands}\nend");
+    }
 }
 
 fn line_dash_seam_cases(s: &mut String) {
