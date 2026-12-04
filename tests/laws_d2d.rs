@@ -17,6 +17,145 @@ fn run(text: &str) -> Vec<String> {
     run_case(&parse_cases(&format!("case p\n{text}end\n"))[0]).unwrap()
 }
 
+/// Each primitive fill entry point has the geometry fill's output and session state in both AA modes.
+#[test]
+fn primitive_fill_entry_points_agree() {
+    let primitives = [
+        ("d2fillell", "d2ell", "4.25 3.75 3.25 2.5"),
+        ("d2fillell", "d2ell", "4.25 3.75 0 2.5"),
+        ("d2fillell", "d2ell", "4.25 3.75 -3.25 2.5"),
+        ("d2fillrrect", "d2rrect", ".75 1.25 8 6.5 2.5 1.25"),
+        ("d2fillrrect", "d2rrect", "8 6.5 .75 1.25 0 1.25"),
+        ("d2fillrrect", "d2rrect", ".75 1.25 8 6.5 9 -7"),
+    ];
+    let contexts = [
+        "d2dpi 96 96\nd2xform 1 0 0 1 0 0\n",
+        "d2dpi 72 144\nd2xform -1 0 0 1 9 0\n",
+        "d2dpi 120 96\nd2xform .75 .25 -.125 1 1 0\nd2clip 1 1 8 6 aliased\n",
+    ];
+    for aa in ["aliased", "per"] {
+        for (primitive, geometry, args) in primitives {
+            for context in contexts {
+                let target = format!("d2target 11 8\nd2aa {aa}\nd2clear 32 41 77 151\n{context}");
+                let suffix = "d2flush\nd2read\n";
+                let direct = run(&format!("{target}{primitive} {args} 51 26 113 192\n{suffix}"));
+                // Geometry creation reports an extra line before the target and drawing output.
+                let via_geometry = run(&format!("{geometry} 0 {args}\n{target}d2fillg 0 51 26 113 192\n{suffix}"));
+                let (_, drawing) = via_geometry.split_first().expect("geometry creation result");
+                assert_eq!(direct.as_slice(), drawing, "{primitive} {args} {aa} {context}");
+            }
+        }
+    }
+}
+
+/// Probing a compatible target and beginning a compatible session agree on creation and initial state.
+#[test]
+fn compatible_creation_and_begin_agree() {
+    let parent = concat!(
+        "d2target 7 9\nd2dpi 120 144\nd2aa aliased\n",
+        "d2xform 2 .25 -.5 1 2 3\nd2tags 15 31\n",
+    );
+    for dimensions in ["null null", "null 5 4", "2.5 3.75 null", "2.5 3.75 5 4"] {
+        for format in ["null", "unknown", "a8", "bgra"] {
+            for alpha in ["unknown", "premul", "straight", "ignore"] {
+                for options in ["none", "gdi"] {
+                    let parameters = format!("{dimensions} {format} {alpha} {options}");
+                    let query = run(&format!("{parent}d2compatible {parameters}\n"));
+                    let session = run(&format!("{parent}d2compatbegin {parameters}\nd2info\n"));
+                    assert_eq!(query[1], session[1], "{parameters}");
+                    if query[1] == "compatible 00000000" {
+                        assert_eq!(query[2], session[2], "{parameters}");
+                    } else {
+                        assert_eq!(run(&format!("{parent}d2info\n"))[1], session[2], "{parameters}");
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// The compatible child restores its parent's state and exports only a successful requested bitmap.
+#[test]
+fn compatible_child_restores_parent() {
+    let parent = concat!(
+        "d2target 7 9\nd2dpi 120 144\nd2aa aliased\nd2tags 15 31\n",
+        "d2clear 32 41 77 151\nd2bmp 0 1 1 192042ff\nd2bmp 1 1 1 192042ff\n",
+        "d2bmp 2 1 1 192042ff\nd2bmp 3 1 1 192042ff\n",
+    );
+    let queries = "d2info\nd2bmpinfo 0\nd2bmpinfo 1\nd2bmpinfo 2\nd2bmpinfo 3\nd2read\n";
+    let root = run(&format!("{parent}{queries}"));
+    let root_info = root.iter().position(|line| line.starts_with("info ")).unwrap();
+    for slot in ["null", "0", "1", "2", "3"] {
+        for child_context in ["", "d2clip 0 0 3 4 aliased\n"] {
+            let child = concat!(
+                "d2compatbegin null 4 4 bgra premul none\n",
+                "d2clear 200 33 71 255\nd2tags 7 11\n",
+            );
+            let trial = run(&format!("{parent}{child}{child_context}d2compatend {slot}\n{queries}"));
+            let info = trial.iter().position(|line| line.starts_with("info ")).unwrap();
+            assert_eq!(root[root_info], trial[info]);
+            assert_eq!(root[root_info + 5..], trial[info + 5..]);
+            let end = trial.iter().find(|line| line.starts_with("compatend ")).unwrap();
+            let successful = child_context.is_empty();
+            assert_eq!(end == "compatend 00000000 0 0", successful);
+            for (i, name) in ["0", "1", "2", "3"].iter().enumerate() {
+                let (before, after) = (&root[root_info + 1 + i], &trial[info + 1 + i]);
+                if successful && slot == *name {
+                    assert!(after.contains(" px 4 4 dpi 42f00000 43100000 "), "{after}");
+                    assert_ne!(before, after);
+                } else {
+                    assert_eq!(before, after);
+                }
+            }
+        }
+    }
+}
+
+/// Source WIC DPI does not enter bitmap creation, even when the target supplies the output DPI.
+#[test]
+fn wic_source_dpi_is_ignored_for_all_import_formats() {
+    for (source, bytes) in [
+        ("", "0040204009081c1e"),
+        ("a8 ", "401e"),
+        ("bgr ", "0040204009081c1e"),
+        ("straight-bgra ", "0040204009081c1e"),
+    ] {
+        for (properties, output_dpi) in [("nullprops", ""), ("alpha premul", " dpi 0 0"), ("alpha ignore", " dpi 144 192")] {
+            let import = |wicdpi| run(&format!(
+                "d2target 6 4\nd2aa aliased\nd2dpi 120 150\nd2bmpwic 0 2 1 {source}{properties} wicdpi {wicdpi}{output_dpi} {bytes}\n\
+                 d2bmpinfo 0\nd2drawbmp 0 0 0 2 1 1 nearest\nd2read\n",
+            ));
+            assert_eq!(import("96 96"), import("200 300"), "{source} {properties}");
+        }
+    }
+}
+
+/// Each ordering of one triangle yields the same mesh coverage and draw result.
+#[test]
+fn mesh_coverage_is_independent_of_vertex_order() {
+    let permutations = [[0, 1, 2], [1, 2, 0], [2, 0, 1], [0, 2, 1], [2, 1, 0], [1, 0, 2]];
+    for aa in ["aliased", "per"] {
+        for transform in ["1 0 0 1 0 0", "-1 0 0 1 7 0"] {
+            for points in [
+                ["1 1", "5 1", "1 5"],
+                ["1.5 .5", "5.5 1.5", "2.5 5.5"],
+                ["-2 1", "5 1", "1 5"],
+                ["1 1", "3 3", "5 5"],
+            ] {
+                let draw = |[a, b, c]: [usize; 3]| run(&format!(
+                    "d2target 7 7\nd2aa {aa}\nd2xform {transform}\nd2tags 19 37\n\
+                     d2fillmesh 255 31 77 128 {} {} {}\nd2flush\nd2read\n",
+                    points[a], points[b], points[c],
+                ));
+                let expected = draw([0, 1, 2]);
+                for order in permutations.into_iter().skip(1) {
+                    assert_eq!(expected, draw(order), "{aa} {transform} {points:?} {order:?}");
+                }
+            }
+        }
+    }
+}
+
 #[test]
 fn oversized_curve_overflow_preserves_the_draw_session() {
     for aa in ["aliased", "per"] {

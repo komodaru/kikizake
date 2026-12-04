@@ -122,6 +122,11 @@ tests/laws_d2d.rs::relations_are_converse pbt D2D.CMP
 tests/laws_d2d.rs::aliased_fills_tile pbt D2D.FILL.RECT D2D.FILL.EDGE
 tests/laws_d2d.rs::nonfinite_path_vertex_suppresses_the_fill_without_faulting exhaustive D2D.FILL.GEOMETRY.NONFINITE
 tests/laws_d2d.rs::oversized_curve_overflow_preserves_the_draw_session exhaustive D2D.FILL.CURVE.WIDE
+tests/laws_d2d.rs::primitive_fill_entry_points_agree exhaustive D2D.RT.FILL.PRIMITIVE
+tests/laws_d2d.rs::compatible_creation_and_begin_agree exhaustive D2D.RT.COMPATIBLE
+tests/laws_d2d.rs::compatible_child_restores_parent exhaustive D2D.RT.COMPATIBLE.SESSION
+tests/laws_d2d.rs::wic_source_dpi_is_ignored_for_all_import_formats exhaustive D2D.BITMAP.WIC
+tests/laws_d2d.rs::mesh_coverage_is_independent_of_vertex_order exhaustive D2D.RT.MESH
 tests/laws_d2d.rs::bitmap_null_destination_matches_clipped_extent pbt D2D.BITMAP.SRC
 tests/laws_d2d.rs::source_over pbt D2D.FILL.OVER
 tests/laws_d2d.rs::premultiply_exhaustive exhaustive D2D.FILL.OVER D2D.CLEAR
