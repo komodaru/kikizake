@@ -57472,3 +57472,27 @@ case tess-centered-tolerance-floor-cubic-below
 d2path 0 alt m 1.4411518807585587e+18 2621440 c 1.9455550390240543e+18 2490368 2.8823037615171174e+17 1572864 2.5220157913274778e+18 4587520 1.080863910568919e+18 1310720 z
 d2tess 0 1.1529215046068471
 end
+case tess-centered-tolerance-floor-minimum-short-y
+d2ell 0 0 0 4503599627370496 16384
+d2tess 0 0
+end
+case tess-centered-tolerance-floor-minimum-short-x
+d2ell 0 0 0 16384 4503599627370496
+d2tess 0 0
+end
+case tess-centered-tolerance-floor-minimum-offset
+d2ell 0 1688849860263936 0 4503599627370496 131072
+d2tess 0 0
+end
+case tess-centered-tolerance-floor-minimum-edge
+d2ell 0 0 0 4503599627370496 524288
+d2tess 0 0
+end
+case tess-centered-tolerance-floor-minimum-above
+d2ell 0 0 0 4503599627370496 2097152
+d2tess 0 0
+end
+case tess-centered-tolerance-floor-minimum-rounded
+d2rrect 0 -492581209243648 -22528 633318697598976 10240 140737488355328 8192
+d2tess 0 0
+end

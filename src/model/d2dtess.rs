@@ -390,13 +390,15 @@ impl Workspace {
     }
 
     // Tessellate measures curvature on the axes scaled to include the
-    // origin. Keep the generated vertices on the centered scanner grid.
+    // origin and given the same minimum span as the centered scanner grid.
+    // Keep the generated vertices on the centered scanner grid.
     fn tessellation_error_scales(&self, bounds: [f32; 4]) -> (f64, [f64; 2]) {
         if !self.centered {
             return (self.scale(), [1.0; 2]);
         }
         let [l, t, r, b] = bounds.map(f64::from);
-        let scale = |lo: f64, hi: f64| WorkspaceAxis::scale_for_extent(hi.max(0.0) - lo.min(0.0));
+        let minimum_extent = 2.0 * f64::from(TESS_BOUNDS_LIMIT);
+        let scale = |lo: f64, hi: f64| WorkspaceAxis::scale_for_extent((hi.max(0.0) - lo.min(0.0)).max(minimum_extent));
         let (sx, sy) = (scale(l, r), scale(t, b));
         (sx.max(sy), [sx / self.x.scale, sy / self.y.scale])
     }

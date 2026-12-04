@@ -111,6 +111,11 @@ fn check_tess_centered_tolerance_floor(arch: u32, recorded: &case::Output, model
     check("rounded-rectangle", 6);
     check("cubic-zero", 1);
     check("cubic-below", 2);
+    for axis in ["minimum-short-y", "minimum-short-x", "minimum-offset", "minimum-edge"] {
+        check(axis, 14);
+    }
+    check("minimum-above", 30);
+    check("minimum-rounded", 22);
 }
 
 fn check_tess_centered_pentagons(arch: u32, recorded: &case::Output, modeled: &case::Output) {
