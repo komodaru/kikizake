@@ -721,6 +721,8 @@ fn models_match_windows() {
                     72, "{s}-{arch}: DrawGeometry nonfinite target transform recordings");
                 assert_eq!(expected.cases.iter().filter(|(name, _)| name.starts_with("draw-primitive-")).count(),
                     16, "{s}-{arch}: DrawEllipse and DrawRoundedRectangle recordings");
+                assert_eq!(expected.cases.iter().filter(|(name, _)| name.starts_with("fill-wide-triangle-")).count(),
+                    18, "{s}-{arch}: wide triangle strip recordings");
                 let pixels = |name: &str| {
                     let (_, lines) = expected.cases.iter().find(|(n, _)| n == name).expect("missing diagonal recording");
                     let i = lines.iter().position(|line| line == "px 0 8 8 32").expect("missing diagonal pixels");
@@ -895,6 +897,7 @@ fn models_match_windows() {
                         || name.starts_with("curve-diagonal-")
                         || name.starts_with("fill-wide-diagonal-band-")
                         || name.starts_with("fill-wide-diagonal-product-")
+                        || name.starts_with("fill-wide-triangle-")
                         || name.starts_with("layer-wide-curve-mask-") || name.starts_with("layer-wide-curve-crossing-")
                         || name.starts_with("layer-wide-curve-bounded-")
                         || name.starts_with("layer-wide-curve-content-")

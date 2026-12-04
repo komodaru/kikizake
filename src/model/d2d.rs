@@ -5839,7 +5839,7 @@ fn fill_device_rectangles(tg: &mut Target, figs: &[Figure], wind: bool, paint: &
     if device.iter().flatten().any(|(x, y)| x.abs() > last || y.abs() > last) {
         let clipped: Option<Vec<_>> = device.iter().map(|tile| {
             let &[a, b, c, d] = tile.as_slice() else { return None };
-            clip_finite_quadrilateral([a, b, c, d], last)
+            clip_finite_contour(&[a, b, c, d], last)
         }).collect();
         let Some(clipped) = clipped else { return false };
         // Keep the half-pixel shift in f32 in the aliased strip path.
@@ -5944,7 +5944,7 @@ fn fill_wide_stroke_tiles(tg: &mut Target, device: &[Vec<P>], last: f32, paint: 
         if [b, c, d].into_iter().all(|point| point == a || point == second) {
             continue;
         }
-        let Some(clipped) = clip_finite_quadrilateral([a, b, c, d], last) else { continue };
+        let Some(clipped) = clip_finite_contour(&[a, b, c, d], last) else { continue };
         polygons.push(clipped.into_iter().map(|(x, y)| (frame.snap(x), frame.snap(y))).collect());
     }
     if frame == Frame::Antialiased {
@@ -6229,8 +6229,8 @@ fn device_points(points: impl IntoIterator<Item = P>) -> Vec<(f64, f64)> {
     points.into_iter().map(|(x, y)| (f64::from(x), f64::from(y))).collect()
 }
 
-fn clip_finite_quadrilateral(corners: [P; 4], last: f32) -> Option<Vec<(f64, f64)>> {
-    let points = clip_guard_axis(&corners, last, GuardAxis::Y)?;
+fn clip_finite_contour(points: &[P], last: f32) -> Option<Vec<(f64, f64)>> {
+    let points = clip_guard_axis(points, last, GuardAxis::Y)?;
     clip_guard_axis(&points, last, GuardAxis::X).map(device_points)
 }
 
@@ -6271,11 +6271,12 @@ fn projected_quad_edges(corners: [P; 4]) -> Option<(P, P, P, P, bool)> {
     None
 }
 
-/// Clip a wide quadrilateral. An overflowing product at the far side can project
-/// a diagonal into the target.
+/// Clip a wide straight contour. An overflowing product at the far side can
+/// move a visible edge during projection into the fixed-point scan range.
 fn clip_wide_contour(points: &[(f64, f64)], target_width: usize, target_height: usize, frame: Frame) -> Option<GuardClip> {
     let to_device = |(x, y): (f64, f64)| (x as f32, y as f32);
     let clipped = match points {
+        &[a, b, c] => clip_wide_device_contour(&[a, b, c].map(to_device), target_width, target_height, frame),
         &[a, b, c, d] => clip_wide_device_contour(&[a, b, c, d].map(to_device), target_width, target_height, frame),
         &[a, b, c, d, e] => clip_wide_device_contour(&[a, b, c, d, e].map(to_device), target_width, target_height, frame),
         _ => None,
@@ -6292,6 +6293,16 @@ fn clip_wide_contour(points: &[(f64, f64)], target_width: usize, target_height: 
 
 fn clip_wide_device_contour(points: &[P], target_width: usize, target_height: usize, frame: Frame) -> Option<GuardClip> {
     let last = RECTANGLE_DIAGONAL_GUARD - 1.0;
+    if let &[a, b, c] = points {
+        let [l, t, r, b] = corner_bounds([a, b, c, a]);
+        if !(l.abs().max(r.abs()) * t.abs().max(b.abs())).is_infinite() {
+            return None;
+        }
+        // The wide triangle enters the X cut after the Y cut has reduced
+        // its endpoints to the guard band.
+        let clipped = clip_finite_contour(points, last)?;
+        return Some(GuardClip::Contours(vec![clipped]));
+    }
     if let Some(collapsed) = projected_y_cap(points, last) {
         if let Some(projected) = clip_wide_device_contour(&collapsed, target_width, target_height, frame) {
             return Some(projected);
@@ -6314,7 +6325,7 @@ fn clip_wide_device_contour(points: &[P], target_width: usize, target_height: us
         if !rect {
             return None;
         }
-        if let Some(clipped) = clip_finite_quadrilateral(corners, last) {
+        if let Some(clipped) = clip_finite_contour(&corners, last) {
             return Some(GuardClip::Contours(vec![clipped]));
         }
         if frame == Frame::Aliased && (l < -last || r > last) && (l - r).is_finite() {
@@ -6389,7 +6400,7 @@ fn clip_wide_device_contour(points: &[P], target_width: usize, target_height: us
     if finite_bottom_product && (far * far_bottom.1).is_infinite() {
         // Keep the original endpoints for the ordinary strip cut. A crossing
         // can leave a finite edge even when the original far endpoint overflows.
-        return clip_finite_quadrilateral(corners, last).map(|p| GuardClip::Contours(vec![p]));
+        return clip_finite_contour(&corners, last).map(|p| GuardClip::Contours(vec![p]));
     }
     // The diagonal can reach the target even if its finite edge lies past the guard.
     if b <= 0.0 || finite_bottom_product {
@@ -6473,7 +6484,7 @@ fn clip_wide_device_contour(points: &[P], target_width: usize, target_height: us
         far
     };
     if b > last && sloped_far && far_numerator.is_finite() && (far_clip_x * last).is_finite() {
-        return clip_finite_quadrilateral(corners, last).map(|p| GuardClip::Contours(vec![p]));
+        return clip_finite_contour(&corners, last).map(|p| GuardClip::Contours(vec![p]));
     }
     if !rect && f64::from(t) >= depth && near_top >= -last && near >= -last {
         // The finite edge starts below all output rows. Its Y cut decides
