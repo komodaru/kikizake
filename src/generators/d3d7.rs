@@ -1502,6 +1502,30 @@ d3dline {line}
 d3ddump
 end");
     }
+    for (name, version, device, fmt, w, h, shade, line) in [
+        ("contained-rising", 7, "rgb", "32", 8, 8, 1, "0xffda7ba1 -64 -71 144 137"),
+        ("reverse-control", 7, "rgb", "32", 8, 8, 1, "0xffda7ba1 144 137 -64 -71"),
+        ("contained-falling", 7, "rgb", "32", 8, 8, 1, "0xffda7ba1 144 -120 -64 88"),
+        ("rounded-slope-control", 7, "rgb", "32", 8, 8, 1, "0xffda7ba1 -1616 -1623 1696 1689"),
+        ("guard-rising", 7, "rgb", "555", 9, 7, 1, "0xfffff58e/0xff75bc7d -66771 -66714 68829 68886"),
+        ("guard-falling", 7, "rgb", "565", 9, 7, 2, "0xffad8a62/0xff40b4ba 66648 -66512 -66968 67104"),
+        ("rgb3-24", 3, "rgb", "24", 11, 9, 2, "0xff8de266/0xff914b6b -483 -490 277 270"),
+        ("mmx3-565", 3, "mmx", "565", 11, 9, 2, "0xff2bdec7/0xff0bfdb4 -224 -231 401 394"),
+        ("rgb2-555", 2, "rgb", "555", 11, 9, 2, "0xff6b53b1/0xff35de0a -436 -347 517 606"),
+        ("mmx2-32", 2, "mmx", "32", 11, 9, 2, "0xff0b1760/0xff892893 568 -384 -272 456"),
+        ("mmx7-24", 7, "mmx", "24", 11, 9, 2, "0xffe60439/0xff2bfaeb 504 -496 -475 483"),
+        ("rgb7-32", 7, "rgb", "32", 11, 9, 2, "0xff5694bf/0xff9e455c 129 -137 -194 186"),
+    ] {
+        writeln!(s, "case line-walk-negative-error-{name}
+d3d {version}
+d3ddev {device} {fmt} {w} {h}
+d3drs set 22 1
+d3drs set 9 {shade}
+d3dclear 0xff020509
+d3dline {line}
+d3ddump
+end");
+    }
     s
 }
 

@@ -1163,8 +1163,9 @@ fn models_match_windows() {
                 let edge_cases = expected.cases.iter().filter(|(name, _)| {
                     name.starts_with("long-") || name.starts_with("steep-")
                         || name.starts_with("line-guard-corner-color-")
+                        || name.starts_with("line-walk-negative-error-")
                 });
-                assert_eq!(edge_cases.clone().count(), 52, "{s}-{arch} edge recordings");
+                assert_eq!(edge_cases.clone().count(), 64, "{s}-{arch} edge recordings");
                 for reference in edge_cases {
                     let name = &reference.0;
                     let modeled = actual.cases.iter().find(|(n, _)| n == name);

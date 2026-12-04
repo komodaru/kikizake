@@ -578,7 +578,15 @@ pub fn walk_line(v: [(i64, i64); 2], lastpixel: bool) -> Res<LineWalk> {
     let m0 = ((f(off)? * sixteenth) * slope) + f(m16.wrapping_add(7))? * sixteenth;
     let i0 = ifloor(m0).ok_or_else(bad)?;
     let two31 = f32::from_bits(0x4f00_0000);
-    let frac = i128::from(trunc((m0 - f(i0)?) * two31).ok_or_else(bad)?);
+    // IFLOOR can move an exact negative integer down by one. When the
+    // positive minor step is exactly one, the resulting 2^31 error starts
+    // the walk at LONG_MIN.
+    let fraction = trunc((m0 - f(i0)?) * two31).ok_or_else(bad)?;
+    let frac = i128::from(if slope == 1.0 && fraction == 1 << 31 {
+        i64::from(i32::MIN)
+    } else {
+        fraction
+    });
     let s31 = i128::from(trunc(slope * two31).ok_or_else(bad)?);
     let mut out = Vec::new();
     for k in 0..count {
