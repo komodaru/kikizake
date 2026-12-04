@@ -866,6 +866,14 @@ fn intersection_point(
             let two_boundary_exchange = !separate_contours && right_first && !left_first && right_starts_earlier
                 && tl.usable && tl.left && tr.usable && !tr.left
                 && hl.usable && hl.left && hr.usable && !hr.left;
+            // When the steep side starts at a peak and its other edge reaches the
+            // start of the opposing span, use the vertical side at the exchange.
+            let vertical_peak_exchange = !separate_contours && left_first && right_first && right_starts_earlier
+                && !left_peak && peaks.get(o) == Some(&true) && right_line.s.0 == right_line.e.0
+                && tl.usable && tl.left && tr.usable && !tr.left
+                && hl.usable && hl.left && hr.usable && !hr.left
+                && lines.iter().any(|line| line.tag == left_line.tag
+                    && line.s == right_line.s && line.e == left_line.s);
             // Both outside fill boundaries can continue from cuts made on the
             // same row by edges from a common lower peak. The earlier right
             // piece then supplies the floating-point crossing.
@@ -937,7 +945,7 @@ fn intersection_point(
                 } else {
                     false
                 };
-            if right_exchange || left_boundary_anchor || recut_left_boundary_anchor || merge || single_contour_merge || two_boundary_exchange || outer_boundary_exchange || split_band || recut_band_merge || separate_contour_recut_merge {
+            if right_exchange || left_boundary_anchor || recut_left_boundary_anchor || merge || single_contour_merge || two_boundary_exchange || vertical_peak_exchange || outer_boundary_exchange || split_band || recut_band_merge || separate_contour_recut_merge {
                 std::mem::swap(&mut k, &mut o);
             }
         }
@@ -1118,7 +1126,7 @@ fn scan_in(wind: bool, figs: &[Vec<(i128, i128)>], workspace_factor: W) -> Res<S
             {
                 let (le, re) = (edge(l.edge)?, edge(r.edge)?);
                 let (left, right) = (line(l.edge)?, line(r.edge)?);
-                let y = right.s.1 as f64;
+                let y = W::from(right.s.1).to_f64();
                 if left.tag == right.tag && right.s.1 == right.e.1 && p.1 < y
                     && le.a == Q::int(left.s) && re.a == Q::int(right.s)
                     && let Some(next) = [hl, hr].into_iter().map(|head| &edges[head.edge])
@@ -1221,13 +1229,18 @@ fn scan_in(wind: bool, figs: &[Vec<(i128, i128)>], workspace_factor: W) -> Res<S
                                 // Tied output heights of uncut crossings can
                                 // still differ when evaluated on the right spans.
                                 match (a.position.right_intersection_y, b.position.right_intersection_y) {
-                                    (Some(y), Some(z)) if a.v.1 == b.v.1 && y != z => y > z,
+                                    (Some(y), Some(z)) if a.v.1.partial_cmp(&b.v.1) == Some(Ordering::Equal)
+                                        && y.partial_cmp(&z) != Some(Ordering::Equal) => y > z,
                                     _ if a.v.1 > b.v.1 && a.position.horizontal_span.is_some()
                                         && a.position.horizontal_span == b.position.horizontal_span => true,
                                     _ => a.position.event < b.position.event,
                                 }
                             } else {
-                                a.v.1 > b.v.1 || (a.v.1 == b.v.1 && a.v.0 > b.v.0)
+                                match a.v.1.partial_cmp(&b.v.1) {
+                                    Some(Ordering::Greater) => true,
+                                    Some(Ordering::Equal) => a.v.0 > b.v.0,
+                                    Some(Ordering::Less) | None => false,
+                                }
                             };
                             if !before {
                                 break;
