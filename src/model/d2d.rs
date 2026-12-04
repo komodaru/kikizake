@@ -3069,7 +3069,8 @@ impl D2d {
                     let cap = super::d2dwiden::Cap::parse(dash).ok_or(Fail::Bad)?;
                     let pattern = super::d2dwiden::DashPattern { cap, lengths, offset: input.offset };
                     let (_, round, figs) = shape(&geometry);
-                    let figs = super::d2dwiden::widen_dashed(&figs, round, world.as_ref().unwrap_or(&IDENTITY), width, tolerance, style, pattern)
+                    let contour = super::d2dwiden::DashContour::for_geometry(&geometry, round);
+                    let figs = super::d2dwiden::widen_dashed(&figs, contour, world.as_ref().unwrap_or(&IDENTITY), width, tolerance, style, pattern)
                         .map_err(|failure| match failure {
                             Fail::Unmodeled(_) => Fail::Unmodeled(open::D2D_SIMP),
                             other @ (Fail::Bad | Fail::Empty | Fail::Crash | Fail::Stalled | Fail::NoInput(_)) => other,
@@ -4299,7 +4300,7 @@ impl D2d {
                     hit(clause::D2D_STROKE_INF);
                     return Ok(());
                 }
-                use super::d2dwiden::{Cap, DashPattern, Join, widen_dashed, widen_for_draw};
+                use super::d2dwiden::{Cap, DashContour, DashPattern, Join, widen_dashed, widen_for_draw};
                 let style = input.as_ref().map(StrokeInput::style).transpose()?;
                 let dashed = input.as_ref().filter(|style| style.dash_style != 0);
                 let special = if dashed.is_none() {
@@ -4330,7 +4331,8 @@ impl D2d {
                         } else {
                             let cap = Cap::parse(input.caps[2]).ok_or(Fail::Bad)?;
                             let pattern = DashPattern { cap, lengths, offset: input.offset };
-                            (widen_dashed(&figs, round, &world, w, 0.25, style, pattern)?, false)
+                            let contour = DashContour::for_geometry(&g, round);
+                            (widen_dashed(&figs, contour, &world, w, 0.25, style, pattern)?, false)
                         }
                     } else {
                         widen_for_draw(&figs, round, &world, w, style)?

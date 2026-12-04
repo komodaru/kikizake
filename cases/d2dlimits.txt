@@ -54565,3 +54565,211 @@ d2fill 2 2 3 3 255 255 255 255
 d2flush
 d2read
 end
+case short-rectangle-dash-widenstyle-horizontal-1
+d2target 20 18
+d2aa per
+d2clear 21 61 93 201
+d2xform 0 1 -1 0 8 3
+d2rect 0 0 1.625 0.015625 1.62890625
+d2widenstyle 0 6 0.25 1 2 3 1 2 4 .25 0 1 -1 0 8 3
+end
+case short-rectangle-dash-widenstyle-horizontal-2
+d2target 20 18
+d2aa per
+d2clear 21 61 93 201
+d2xform 0 1 -1 0 8 3
+d2rect 0 4.125 1.625 6.5 1.626953125
+d2widenstyle 0 0.25 0.25 1 2 2 2 10 1 .5 0 1 -1 0 8 3
+end
+case short-rectangle-dash-drawgstyle-horizontal-1
+d2target 20 18
+d2aa aliased
+d2clear 21 61 93 201
+d2xform -1 .125 .5 1.25 9 4
+d2rect 0 0 4.875 6.5 4.8750152587890625
+d2drawgstyle 0 0.5 227 31 67 211 2 1 1 3 1.5 5 -.75 dashes 0 2
+d2flush
+d2read
+end
+case short-rectangle-dash-drawgstyle-horizontal-2
+d2target 20 18
+d2aa per
+d2clear 21 61 93 201
+d2xform 0 1 -1 0 8 3
+d2rect 0 0 4.875 0.375 4.87890625
+d2drawgstyle 0 1 227 31 67 211 1 2 3 1 2 4 .25
+d2flush
+d2read
+end
+case short-rectangle-dash-widenstyle-vertical-1
+d2target 20 18
+d2aa per
+d2clear 21 61 93 201
+d2xform 0.9375 .4375 -.078125 -.5 4 6
+d2rect 0 0 1.625 0.001953125 2.625
+d2widenstyle 0 0.0625 0.125 0 1 2 0 10 3 .5 0.9375 .4375 -.078125 -.5 4 6
+end
+case short-rectangle-dash-widenstyle-vertical-2
+d2target 20 18
+d2aa aliased
+d2clear 21 61 93 201
+d2xform 1 .25 -.25 1 4 3
+d2rect 0 0 0.375 0.001953125 2.75
+d2widenstyle 0 0.25 0.125 2 1 1 3 1.5 5 -.75 1 .25 -.25 1 4 3 dashes 1 2 .5 1.5
+end
+case short-rectangle-dash-drawgstyle-vertical-1
+d2target 20 18
+d2aa aliased
+d2clear 21 61 93 201
+d2xform -1 .125 .5 1.25 9 4
+d2rect 0 0 1.625 0.00390625 1.640625
+d2drawgstyle 0 1 227 31 67 211 2 1 1 3 1.5 5 -.75 dashes .015625 .02
+d2flush
+d2read
+end
+case short-rectangle-dash-drawgstyle-vertical-2
+d2target 20 18
+d2aa per
+d2clear 21 61 93 201
+d2xform 1 .25 -.25 1 4 3
+d2rect 0 2.625 4.875 2.62890625 4.890625
+d2drawgstyle 0 6 227 31 67 211 2 2 2 2 10 5 1 dashes 1 2 .5 1.5
+d2flush
+d2read
+end
+case short-rectangle-dash-direct-1
+d2target 26 20
+d2aa per
+d2clear 21 61 93 201
+d2dpi 120 96
+d2xform 1.25 -0.4375 -0.4375 0.625 5.2 4.3125
+d2drawrect 12.0 4.8125 4.25 4.812500953674316 1.5 102 147 46 115 style 3 2 1 1 1.25 3 3.0
+d2flush
+d2read
+end
+case short-rectangle-dash-direct-2
+d2target 26 20
+d2aa per
+d2clear 21 61 93 201
+d2dpi 120 96
+d2xform 1.25 -0.4375 -0.4375 0.625 5.2 4.3125
+d2drawrect 12.0 4.8125 4.25 4.8125152587890625 1.5 102 147 46 115 style 3 2 1 1 1.25 3 3.0
+d2flush
+d2read
+end
+case short-rectangle-dash-widenstyle-move-1
+d2target 20 18
+d2aa per
+d2clear 21 61 93 201
+d2xform 0.9375 .4375 -.078125 -.5 4 6
+d2rect 0 0 1.625 0.001953125 2.625
+d2xf 1 0 1 0 0 1 .25 .125
+d2widenstyle 1 0.0625 0.125 0 1 2 0 10 3 .5 0.9375 .4375 -.078125 -.5 4 6
+end
+case short-rectangle-dash-widenstyle-move-2
+d2target 20 18
+d2aa per
+d2clear 21 61 93 201
+d2xform 0 1 -1 0 8 3
+d2rect 0 0 1.625 0.015625 1.62890625
+d2xf 1 0 1 0 0 1 .25 .125
+d2widenstyle 1 6 0.25 1 2 3 1 2 4 .25 0 1 -1 0 8 3
+end
+case short-rectangle-dash-drawgstyle-move-1
+d2target 20 18
+d2aa per
+d2clear 21 61 93 201
+d2xform 1 .25 -.25 1 4 3
+d2rect 0 2.625 4.875 2.62890625 4.890625
+d2xf 1 0 1 0 0 1 .25 .125
+d2drawgstyle 1 6 227 31 67 211 2 2 2 2 10 5 1 dashes 1 2 .5 1.5
+d2flush
+d2read
+end
+case short-rectangle-dash-drawgstyle-move-2
+d2target 20 18
+d2aa per
+d2clear 21 61 93 201
+d2xform -1 .125 .5 1.25 9 4
+d2rect 0 2.625 4.875 2.626953125 11.375
+d2xf 1 0 1 0 0 1 .25 .125
+d2drawgstyle 1 0.125 227 31 67 211 1 2 3 1 2 4 .25
+d2flush
+d2read
+end
+case short-rectangle-dash-widenstyle-scale-1
+d2target 20 18
+d2aa per
+d2clear 21 61 93 201
+d2xform 0 1 -1 0 8 3
+d2rect 0 0 1.625 0.015625 1.62890625
+d2xf 1 0 2 0 0 .5 0 0
+d2widenstyle 1 6 0.25 1 2 3 1 2 4 .25 0 1 -1 0 8 3
+end
+case short-rectangle-dash-widenstyle-scale-2
+d2target 20 18
+d2aa aliased
+d2clear 21 61 93 201
+d2xform 0.9375 .4375 -.078125 -.5 4 6
+d2rect 0 2.625 0.375 2.6875 0.390625
+d2xf 1 0 2 0 0 .5 0 0
+d2widenstyle 1 0.25 0.25 1 2 3 1 2 4 .25 0.9375 .4375 -.078125 -.5 4 6
+end
+case short-rectangle-dash-drawgstyle-scale-1
+d2target 20 18
+d2aa per
+d2clear 21 61 93 201
+d2xform -1 .125 .5 1.25 9 4
+d2rect 0 2.625 4.875 2.626953125 11.375
+d2xf 1 0 2 0 0 .5 0 0
+d2drawgstyle 1 0.125 227 31 67 211 1 2 3 1 2 4 .25
+d2flush
+d2read
+end
+case short-rectangle-dash-drawgstyle-scale-2
+d2target 20 18
+d2aa per
+d2clear 21 61 93 201
+d2xform 1 0 0 1 4 3
+d2rect 0 1.5 1.625 1.501953125 2.0
+d2xf 1 0 2 0 0 .5 0 0
+d2drawgstyle 1 0.125 227 31 67 211 2 1 1 3 1.5 5 -.75 dashes .015625 .02
+d2flush
+d2read
+end
+case short-rectangle-dash-path-threshold-1
+d2target 20 18
+d2aa aliased
+d2clear 21 61 93 201
+d2xform .25 0 0 4 4 2
+d2path 0 alt m 0 4.875 0.000244140625 4.875 0.000244140625 11.375 0 11.375 z
+d2widenstyle 0 3.375 0.125 0 1 2 0 10 3 .5 .25 0 0 4 4 2
+end
+case short-rectangle-dash-rrect-threshold-1
+d2target 20 18
+d2aa per
+d2clear 21 61 93 201
+d2xform 1 0 0 1 4 3
+d2rrect 0 4.125 4.875 4.12890625 5.875 0 0
+d2widenstyle 0 1.5 0.25 2 2 2 2 10 5 1 1 0 0 1 4 3 dashes 1 2 .5 1.5
+end
+case short-rectangle-dash-widenstyle-skew-threshold-1
+d2target 20 18
+d2aa per
+d2clear 21 61 93 201
+d2xform 0.9375 .4375 -.078125 -.5 4 6
+d2rect 0 0 1.625 0.001953125 2.625
+d2xf 1 0 1 .125 -.25 1 0 0
+d2widenstyle 1 0.0625 0.125 0 1 2 0 10 3 .5 0.9375 .4375 -.078125 -.5 4 6
+end
+case short-rectangle-dash-drawgstyle-skew-threshold-1
+d2target 20 18
+d2aa aliased
+d2clear 21 61 93 201
+d2xform -1 .125 .5 1.25 9 4
+d2rect 0 0 1.625 0.00390625 1.640625
+d2xf 1 0 1 .125 -.25 1 0 0
+d2drawgstyle 1 1 227 31 67 211 2 1 1 3 1.5 5 -.75 dashes .015625 .02
+d2flush
+d2read
+end
