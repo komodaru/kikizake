@@ -2320,7 +2320,7 @@ fn device_pixel_center(x: usize, y: usize) -> P {
 
 /// Distance of the affine pixel-center samples from the interpolation weight boundaries.
 fn opacity_mask_phase_clear(
-    matrix: M, origin_bound: [f64; 2], target: [usize; 2], power_of_two_extents: bool,
+    matrix: M, origin_bound: [f64; 2], target: [usize; 2], rounding: [bool; 2],
 ) -> bool {
     let fixed = |v: f32, scale: f32, bound: f32| {
         let scaled = v * scale;
@@ -2347,20 +2347,25 @@ fn opacity_mask_phase_clear(
         }
         a
     };
-    let (weight_steps, lattice_multiplier) = if power_of_two_extents { (256, 1) } else { (512, 2) };
-    let step = 128_i32.wrapping_mul(weight_steps);
     let [x, y] = origin_bound;
     let denominator = f64::from(determinant);
     let condition = (f64::from(ad.abs()) + f64::from(bc.abs())) / denominator;
-    let between = |dx: i32, dy: i32| {
+    let between = |dx: i32, dy: i32, round| {
+        let (weight_steps, lattice_multiplier, period, boundary) = if round {
+            (512, 2, determinant.wrapping_mul(2), determinant)
+        } else {
+            (256, 1, determinant, 0)
+        };
+        let step = 128_i32.wrapping_mul(weight_steps);
         // Evaluate the inverse at (1/2, 1/2), using the translation's fixed-point units.
         // The half-texel shift is a whole number of weight steps and leaves the residue unchanged.
         let origin_term = |s: i32, t: i32| i64::from(s).wrapping_mul(i64::from(16384_i32.wrapping_sub(t)));
         let numerator = origin_term(dx, tx).wrapping_add(origin_term(dy, ty)).wrapping_mul(lattice_multiplier);
         // Moving one pixel adds step*dx or step*dy to the numerator. All pixel
         // centers therefore share this residue up to a multiple of the lattice spacing.
-        let spacing = gcd(gcd(determinant, step.wrapping_mul(dx).abs()), step.wrapping_mul(dy).abs());
-        let residue = i32::try_from(numerator.rem_euclid(i64::from(spacing)));
+        // For nearest rounding only odd half-weights are boundaries.
+        let spacing = gcd(gcd(period, step.wrapping_mul(dx).abs()), step.wrapping_mul(dy).abs());
+        let residue = i32::try_from(numerator.wrapping_sub(i64::from(boundary)).rem_euclid(i64::from(spacing)));
         let Ok(residue) = residue else { return false };
         let margin = f64::from(residue.min(spacing.wrapping_sub(residue))) / (denominator * f64::from(weight_steps));
         // Allow for binary32 inversion, translation composition and shader evaluation.
@@ -2369,7 +2374,8 @@ fn opacity_mask_phase_clear(
             / denominator;
         margin > 32.0 * f64::from(f32::EPSILON) * (1.0 + extent * condition)
     };
-    between(d, c.wrapping_neg()) && between(b.wrapping_neg(), a)
+    let [round_x, round_y] = rounding;
+    between(d, c.wrapping_neg(), round_x) && between(b.wrapping_neg(), a, round_y)
 }
 
 /// Whether each sampler axis rounds the quantized weight to nearest.
@@ -4930,7 +4936,7 @@ impl D2d {
                             && scale(sx, dst[0], dst[2], src[0], src[2])
                             && scale(sy, dst[1], dst[3], src[1], src[3])
                             && world[..4].iter().all(|v| v.abs() <= 8.0 && (v * 32.0).fract() == 0.0)
-                            && opacity_mask_phase_clear(source_to_device, origin_bound, [tg.w, tg.h], power_of_two_extents)
+                            && opacity_mask_phase_clear(source_to_device, origin_bound, [tg.w, tg.h], rounding)
                     };
                     let exact_filter = dyadic_dpi(bmp.dpi.0) && dyadic_dpi(bmp.dpi.1)
                         && (axis_phase || affine_phase || separated_phase());
