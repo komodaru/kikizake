@@ -53,7 +53,11 @@ fn compare_x(a: Q, b: Q) -> Ordering {
 /// the sweep order: Less when `a` comes first (larger y, then larger x); the products (about
 /// 2^246 at most) fit
 pub(crate) fn sweep(a: Q, b: Q) -> Ordering {
-    (b.y * a.d).cmp(&(a.y * b.d)).then_with(|| compare_x(b, a))
+    sweep_row(a, b).then_with(|| compare_x(b, a))
+}
+
+fn sweep_row(a: Q, b: Q) -> Ordering {
+    (b.y * a.d).cmp(&(a.y * b.d))
 }
 
 /// CLineSegmentIntersection's fraction along `l` of its crossing with `o`, in f64 as Windows
@@ -154,9 +158,16 @@ struct Chain {
     r: Option<usize>,
 }
 
+#[derive(Clone, Copy)]
+struct BandPosition {
+    event: usize,
+    crossing_row: Option<usize>,
+}
+
 /// a vertex of a band's list
 struct Node {
     v: (f64, f64),
+    position: BandPosition,
     prev: Option<usize>,
     next: Option<usize>,
 }
@@ -171,9 +182,9 @@ fn bad() -> Fail {
 }
 
 impl Bands {
-    fn node(&mut self, v: (f64, f64)) -> usize {
+    fn node(&mut self, v: (f64, f64), position: BandPosition) -> usize {
         let id = self.nodes.len();
-        self.nodes.push(Node { v, prev: None, next: None });
+        self.nodes.push(Node { v, position, prev: None, next: None });
         id
     }
 
@@ -193,9 +204,9 @@ impl Bands {
 
     /// AddLeft / AddRight: the vertex at the chain's end of its band, ears cut while the
     /// cross product is below zero (f64, strict; empty triangles of rounded crossings too)
-    fn add(&mut self, c: &mut Chain, p: (f64, f64)) -> Res<()> {
+    fn add(&mut self, c: &mut Chain, p: (f64, f64), position: BandPosition) -> Res<()> {
         let end = c.r.ok_or_else(bad)?;
-        let r = self.node(p);
+        let r = self.node(p, position);
         if c.left {
             self.link(r, end)?;
             while let Some(a) = self.get(r)?.next && let Some(b) = self.get(a)?.next {
@@ -225,13 +236,13 @@ impl Bands {
 
     /// CreateBands: heads paired left and right into new bands of the one vertex; an
     /// unpaired last one carries on the band of the last tail
-    fn create(&mut self, hs: &mut [Chain], list: &[usize], tr: Option<&Chain>, v: (f64, f64)) -> Res<()> {
+    fn create(&mut self, hs: &mut [Chain], list: &[usize], tr: Option<&Chain>, v: (f64, f64), position: BandPosition) -> Res<()> {
         let (pairs, remainder) = list.as_chunks::<2>();
         for &[left, right] in pairs {
             if !hs.get(left).ok_or_else(bad)?.left || hs.get(right).ok_or_else(bad)?.left {
                 return Err(bad());
             }
-            let n = self.node(v);
+            let n = self.node(v, position);
             hs.get_mut(left).ok_or_else(bad)?.r = Some(n);
             hs.get_mut(right).ok_or_else(bad)?.r = Some(n);
         }
@@ -984,7 +995,8 @@ fn scan_in(wind: bool, figs: &[Vec<(i128, i128)>]) -> Res<Scan> {
     let mut active: Vec<Chain> = Vec::new();
     let edge = |id: usize| edges.get(id).ok_or_else(bad);
     let line = |id| lines.get(edge(id)?.line).ok_or_else(bad);
-    for v in verts {
+    let mut previous_crossing = None;
+    for (event, v) in verts.into_iter().enumerate() {
         let mut ends = Vec::new();
         for (index, chain) in active.iter().enumerate() {
             if edge(chain.edge)?.b == v {
@@ -1034,7 +1046,16 @@ fn scan_in(wind: bool, figs: &[Vec<(i128, i128)>]) -> Res<Scan> {
         }
         let ut = usable(&tails);
         let uh = usable(&hs);
-        let p = if let Some(crossing) = inner.get(&v) {
+        let crossing = inner.get(&v);
+        let crossing_row = crossing.map(|_| {
+            let row = previous_crossing
+                .filter(|&(previous, _)| sweep_row(previous, v).is_eq())
+                .map_or(event, |(_, row)| row);
+            previous_crossing = Some((v, row));
+            row
+        });
+        let position = BandPosition { event, crossing_row };
+        let p = if let Some(crossing) = crossing {
             let shared_end = if wind { None } else {
                 crossing_past_shared_end(crossing, &inner, &lines, &edges, &tails, &hs)
             };
@@ -1060,7 +1081,7 @@ fn scan_in(wind: bool, figs: &[Vec<(i128, i128)>]) -> Res<Scan> {
             } else {
                 acc -= c;
             }
-            bands.add(tail, p)?;
+            bands.add(tail, p, position)?;
         }
         let tl = ut.first().and_then(|&id| tails.get(id)).copied();
         let tr = ut.last().and_then(|&id| tails.get(id)).copied();
@@ -1098,15 +1119,24 @@ fn scan_in(wind: bool, figs: &[Vec<(i128, i128)>]) -> Res<Scan> {
                         let left = active.get(..pos).ok_or_else(bad)?.iter().rfind(|chain| chain.usable).ok_or_else(bad)?;
                         let mut split = left.r.ok_or_else(bad)?;
                         while let Some(next) = bands.get(split)?.next {
-                            let (a, b) = (bands.get(split)?.v, bands.get(next)?.v);
-                            if !(a.1 > b.1 || (a.1 == b.1 && a.0 > b.0)) {
+                            let (a, b) = (bands.get(split)?, bands.get(next)?);
+                            // Interpolation can perturb the height of crossings on the same row.
+                            // Use their exact sweep order to choose the split between them.
+                            let before = if a.position.crossing_row.is_some()
+                                && a.position.crossing_row == b.position.crossing_row
+                            {
+                                a.position.event < b.position.event
+                            } else {
+                                a.v.1 > b.v.1 || (a.v.1 == b.v.1 && a.v.0 > b.v.0)
+                            };
+                            if !before {
                                 break;
                             }
                             split = next;
                         }
                         let root = bands.get(split)?;
-                        let (point, next) = (root.v, root.next);
-                        let duplicate = bands.node(point);
+                        let next = root.next;
+                        let duplicate = bands.node(root.v, root.position);
                         if let Some(next) = next {
                             bands.link(duplicate, next)?;
                         } else {
@@ -1116,16 +1146,16 @@ fn scan_in(wind: bool, figs: &[Vec<(i128, i128)>]) -> Res<Scan> {
                         bands.get_mut(split)?.next = None;
                         let left = hs.get_mut(h0).ok_or_else(bad)?;
                         left.r = Some(split);
-                        bands.add(left, p)?;
+                        bands.add(left, p, position)?;
                         let right = hs.get_mut(right_head).ok_or_else(bad)?;
                         right.r = Some(duplicate);
-                        bands.add(right, p)?;
-                        bands.create(&mut hs, inner, None, p)?;
+                        bands.add(right, p, position)?;
+                        bands.create(&mut hs, inner, None, p, position)?;
                         rest = &[];
                     }
                 }
                 let rest = rest.to_vec();
-                bands.create(&mut hs, &rest, tr.as_ref(), p)?;
+                bands.create(&mut hs, &rest, tr.as_ref(), p, position)?;
             }
         }
         active.splice(pos..pos, hs);
