@@ -685,15 +685,17 @@ fn models_match_windows() {
                 let opacity_masks = expected.cases.iter().filter(|(name, _)| {
                     (name.starts_with("opacity-mask-") && !name.starts_with("opacity-mask-filtered-")) || name.starts_with("a8-mask-")
                 });
-                assert_eq!(opacity_masks.clone().count(), 132, "d2dlimits-{arch}: opacity mask recordings");
+                assert_eq!(opacity_masks.clone().count(), 137, "d2dlimits-{arch}: opacity mask recordings");
                 for reference in opacity_masks {
                     let name = &reference.0;
                     assert_eq!(actual.cases.iter().find(|(n, _)| n == name), Some(reference), "{s}-{arch} {name}");
                 }
                 for name in [
+                    "opacity-mask-filtered-other-extent-x-3",
                     "opacity-mask-filtered-other-extent-y-3",
                     "opacity-mask-filtered-a8-row-width-9",
                     "opacity-mask-filtered-a8-row-width-12",
+                    "opacity-mask-filtered-a8-row-width-13",
                 ] {
                     let reference = expected.cases.iter().find(|(n, _)| n == name)
                         .expect("missing Windows recording of a fine opacity-mask scale");
@@ -713,6 +715,11 @@ fn models_match_windows() {
                         .expect("missing model output at the opacity-mask weight boundary");
                     assert!(model == reference || model.1 == ["unmodeled D2D.RT"], "{s}-{arch} {boundary}");
                 }
+                let boundary = "opacity-mask-filtered-visible-axis-boundary-control";
+                assert!(expected.cases.iter().any(|(name, _)| name == boundary), "{s}-{arch} {boundary}");
+                let model = actual.cases.iter().find(|(name, _)| name == boundary)
+                    .expect("missing model output for the expanded opacity-mask target");
+                assert_eq!(model.1, ["unmodeled D2D.RT"], "{s}-{arch} {boundary}");
                 check_target_dpi_drawing(arch, &expected, &actual);
                 check_draw_line_boundaries(arch, &expected, &actual);
                 check_target_rectangle_boundaries(arch, &expected, &actual);
