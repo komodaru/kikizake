@@ -4759,14 +4759,31 @@ impl D2d {
                 to_device[4] -= 0.5;
                 to_device[5] -= 0.5;
                 let Some(inverse) = inverse_matrix(&to_device) else { return Ok(()) };
-                let [a, b, c, d, x, y] = inverse;
-                let axis_aligned = (b == 0.0 && c == 0.0 && a.abs() == 1.0 && d.abs() == 1.0)
-                    || (a == 0.0 && d == 0.0 && b.abs() == 1.0 && c.abs() == 1.0);
-                let texel_centers = axis_aligned && (x - 0.5).fract() == 0.0 && (y - 0.5).fract() == 0.0;
+                let [_, _, _, _, x, y] = inverse;
+                let texel_centers = unit_axis_transform(&inverse)
+                    && (x - 0.5).fract() == 0.0 && (y - 0.5).fract() == 0.0;
                 let constant_alpha = bmp.alpha == BitmapAlpha::Ignore
                     || bmp.px.iter().all(|pixel| pixel[3] == bmp.px[0][3]);
                 if !texel_centers && !constant_alpha {
-                    super::approx(open::D2D_RT)?;
+                    // With power-of-two extents and scales, texture normalization
+                    // preserves the dyadic sample positions. Limit the coordinate
+                    // magnitude to keep the inverse math exact in binary32.
+                    let dyadic_scale = |scale| matches!(scale, 0.5 | 1.0 | 2.0 | 4.0 | 8.0 | 16.0);
+                    let within_grid = |v: f32| v.abs() <= 512.0 && (v * 16.0).fract() == 0.0;
+                    let source_in_bounds = source.is_none_or(|[l, t, r, b]| {
+                        let x = 0.0..=full[2];
+                        let y = 0.0..=full[3];
+                        x.contains(&l) && x.contains(&r) && y.contains(&t) && y.contains(&b)
+                    });
+                    let exact_filter = bmp.dpi == (96.0, 96.0)
+                        && bmp.w.is_power_of_two() && bmp.h.is_power_of_two()
+                        && unit_axis_transform(&world)
+                        && dyadic_scale(sx) && dyadic_scale(sy) && source_in_bounds
+                        && src.into_iter().chain(map[4..].iter().copied())
+                            .chain(world[4..].iter().copied()).all(within_grid);
+                    if !exact_filter {
+                        super::approx(open::D2D_RT)?;
+                    }
                 }
                 // For aligned samples WARP transforms the pixel center in normalized
                 // texture space first. Inverting after shifting by half a pixel changes
@@ -5958,6 +5975,11 @@ fn draw_rect_stroke(tg: &mut Target, rect: [f32; 4], width: f32, color: [i64; 4]
     }
     tg.keep_clipped(&before);
     Ok(())
+}
+
+fn unit_axis_transform(&[a, b, c, d, _, _]: &M) -> bool {
+    (b == 0.0 && c == 0.0 && a.abs() == 1.0 && d.abs() == 1.0)
+        || (a == 0.0 && d == 0.0 && b.abs() == 1.0 && c.abs() == 1.0)
 }
 
 fn axis_preserving(&[xx, xy, yx, yy, _, _]: &M) -> bool {
