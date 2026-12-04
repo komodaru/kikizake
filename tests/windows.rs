@@ -95,6 +95,24 @@ fn check_tess_workspace(arch: u32, recorded: &case::Output, modeled: &case::Outp
     }
 }
 
+fn check_tess_centered_tolerance_floor(arch: u32, recorded: &case::Output, modeled: &case::Output) {
+    let check = |suffix, triangles| {
+        let name = format!("tess-centered-tolerance-floor-{suffix}");
+        let reference = recorded.cases.iter().find(|(n, _)| n == &name)
+            .expect("missing centered tolerance floor recording");
+        assert_eq!(modeled.cases.iter().find(|(n, _)| n == &name), Some(reference), "Windows x{arch} {name}");
+        let sink = reference.1.iter().find(|line| line.starts_with("tess ")).expect("missing Tessellate output");
+        assert_eq!(sink.split_whitespace().filter(|&token| token == "T").count(), triangles, "Windows x{arch} {name}");
+        &reference.1
+    };
+    assert_eq!(check("ellipse-zero", 14), check("ellipse-below", 14), "Windows x{arch} minimum tolerance");
+    check("ellipse-above", 6);
+    check("ellipse-offset", 30);
+    check("rounded-rectangle", 6);
+    check("cubic-zero", 1);
+    check("cubic-below", 2);
+}
+
 fn check_tess_centered_pentagons(arch: u32, recorded: &case::Output, modeled: &case::Output) {
     for axis in ["wide-x", "wide-y", "wide-xy"] {
         for (fill, triangles) in [("alt", 5), ("wind", 8)] {
@@ -697,6 +715,7 @@ fn models_match_windows() {
                 let actual = case::parse_output(&want);
                 check_tess_workspace(arch, &expected, &actual);
                 check_tess_centered_pentagons(arch, &expected, &actual);
+                check_tess_centered_tolerance_floor(arch, &expected, &actual);
                 check_tess_hollow_workspace(arch, &expected, &actual);
                 check_tess_hollow_lines(arch, &expected, &actual);
                 check_bitmap_affine_opacity(arch, &expected, &actual);

@@ -515,7 +515,9 @@ pub(super) fn tessellate_sink(g: &Geom, tol: f32) -> Res<Option<Vec<[P; 3]>>> {
     let minimum_extent = 2.0 * f64::from(TESS_BOUNDS_LIMIT);
     let ws = Workspace::with_minimum_extent(b, 64.0, minimum_extent);
     let c = |v: f32| f64::from(v.clamp(-TESS_BOUNDS_LIMIT, TESS_BOUNDS_LIMIT));
-    let [l, t, r, bottom] = if has_hollow && cubic { b.map(f64::from) } else { b.map(c) };
+    // In the centered workspace the minimum flattening tolerance follows
+    // the full geometry span, including for ellipses and filled-only paths.
+    let [l, t, r, bottom] = if ws.centered || (has_hollow && cubic) { b.map(f64::from) } else { b.map(c) };
     let ext = (r - l).max(bottom - t);
     let figs = workspace(&figs, tol, ext, &ws, b)?;
     let sc = scan(wind, &figs)?;
