@@ -9399,10 +9399,11 @@ d2fill 0 0 1 1 23 191 97 255
 d2read
 end");
     }
-    opacity_mask_quarter_stripes(&mut s);
+    opacity_mask_quarter_stripes(&mut s, 0);
     fill_mesh_cases(&mut s);
     fill_primitive_cases(&mut s);
     styled_primitive_cases(&mut s);
+    opacity_mask_quarter_stripes(&mut s, 4);
     s
 }
 
@@ -11525,23 +11526,25 @@ end");
     }
 }
 
-fn opacity_mask_quarter_stripes(s: &mut String) {
+fn opacity_mask_quarter_stripes(s: &mut String, shift: i32) {
+    let target = 6 + shift;
+    let suffix = if shift == 0 { "" } else { "-translated" };
     for (w, h) in [(2, 2), (2, 5), (3, 5)] {
         for (crop, width, right) in [("binary", 2, "1.75"), ("fractional", 3, "1.625")] {
-            for (turn, matrix) in [
-                ("identity", "1 0 0 1 0 0"),
-                ("clockwise", "0 1 -1 0 5 0"),
-                ("counterclockwise", "0 -1 1 0 0 5"),
-                ("swap", "0 1 1 0 0 0"),
+            for (turn, matrix, tx, ty) in [
+                ("identity", "1 0 0 1", shift, shift),
+                ("clockwise", "0 1 -1 0", 5 + shift, shift),
+                ("counterclockwise", "0 -1 1 0", shift, 5 + shift),
+                ("swap", "0 1 1 0", shift, shift),
             ] {
                 for axis in ["x", "y"] {
                     for parity in 0..2 {
                         let texels = opacity_mask_stripes(w, h, axis, parity);
-                        writeln!(s, "case opacity-mask-filtered-quarter-stripe-{w}x{h}-{crop}-{turn}-{axis}-{parity}
-d2target 6 6
+                        writeln!(s, "case opacity-mask-filtered-quarter-stripe-{w}x{h}-{crop}-{turn}-{axis}-{parity}{suffix}
+d2target {target} {target}
 d2aa aliased
 d2bmp 0 {w} {h} {texels}
-d2xform {matrix}
+d2xform {matrix} {tx} {ty}
 d2opacitymask 0 graphics 255 255 255 255 0 0 {width} 2 .25 .25 {right} 1.75
 d2read
 end");
