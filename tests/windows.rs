@@ -95,6 +95,24 @@ fn check_tess_workspace(arch: u32, recorded: &case::Output, modeled: &case::Outp
     }
 }
 
+fn check_tess_centered_curve_vertices(arch: u32, recorded: &case::Output, modeled: &case::Output) {
+    for (suffix, triangles) in [
+        ("short-y", 34),
+        ("short-x", 34),
+        ("filled-cubic", 23),
+        ("rounded-control", 14),
+        ("sweep-control", 62),
+        ("step-control", 62),
+    ] {
+        let name = format!("tess-centered-curve-vertices-{suffix}");
+        let reference = recorded.cases.iter().find(|(n, _)| n == &name)
+            .expect("missing centered curve vertex recording");
+        assert_eq!(modeled.cases.iter().find(|(n, _)| n == &name), Some(reference), "Windows x{arch} {name}");
+        let sink = reference.1.iter().find(|line| line.starts_with("tess ")).expect("missing Tessellate output");
+        assert_eq!(sink.split_whitespace().filter(|&token| token == "T").count(), triangles, "Windows x{arch} {name}");
+    }
+}
+
 fn check_tess_centered_curvature_bounds(arch: u32, recorded: &case::Output, modeled: &case::Output) {
     for (suffix, triangles) in [
         ("origin", 38),
@@ -742,6 +760,7 @@ fn models_match_windows() {
                 check_tess_centered_pentagons(arch, &expected, &actual);
                 check_tess_centered_tolerance_floor(arch, &expected, &actual);
                 check_tess_centered_curvature_bounds(arch, &expected, &actual);
+                check_tess_centered_curve_vertices(arch, &expected, &actual);
                 check_tess_hollow_workspace(arch, &expected, &actual);
                 check_tess_hollow_lines(arch, &expected, &actual);
                 check_bitmap_affine_opacity(arch, &expected, &actual);

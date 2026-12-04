@@ -9506,6 +9506,7 @@ end");
     tess_centered_pentagon_cases(&mut s);
     tess_centered_tolerance_floor_cases(&mut s);
     tess_centered_curvature_bounds_cases(&mut s);
+    tess_centered_curve_vertex_cases(&mut s);
     s
 }
 
@@ -13314,6 +13315,22 @@ d2bmp 0 {bitmap}
 d2xform {matrix}
 d2opacitymask 0 {brush_rect}
 d2read
+end");
+    }
+}
+
+fn tess_centered_curve_vertex_cases(s: &mut String) {
+    for (name, geometry, tolerance) in [
+        ("short-y", "d2ell 0 0 98304 562949953421312 262144", "0"),
+        ("short-x", "d2ell 0 98304 0 262144 562949953421312", "0"),
+        ("filled-cubic", "d2path 0 alt m 196608.0625 -562949953421312 c -49152.015625 -914793674309632 -49152.015625 -281474976710656 -688128.21875 -211106232532992 -294912.09375 -351843720888320 z", "3377.6997205278722"),
+        ("rounded-control", "d2rrect 0 -4503599627370496 -786432 4503599627370496 0 3377699720527872 245760", "45035.996273704957"),
+        ("sweep-control", "d2ell 0 35184372088832 65536 70368744177664 262144", "985.16241848729601"),
+        ("step-control", "d2ell 0 131072 26388279066624 262144 70368744177664", "1407.3748835532799"),
+    ] {
+        writeln!(s, "case tess-centered-curve-vertices-{name}
+{geometry}
+d2tess 0 {tolerance}
 end");
     }
 }
