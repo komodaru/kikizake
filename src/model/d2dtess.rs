@@ -573,6 +573,18 @@ fn intersection_point(
         }
     }
     let ((mut k, _, _, mut o), _) = incoming.ok_or_else(bad)?;
+    // At a three-edge crossing, a retraced span that starts first supplies
+    // the intersection even though its two directions cancel for filling.
+    if let &[(a, _, _, _), (b, _, _, _), (c, _, _, _)] = pair {
+        for (first, second, crossing) in [(a, b, c), (a, c, b), (b, c, a)] {
+            let (out, back, across) = (&lines[first], &lines[second], &lines[crossing]);
+            if out.s == back.s && out.e == back.e && out.dir != back.dir
+                && sweep(Q::int(out.s), Q::int(across.s)).is_lt()
+            {
+                return Ok(pair_point(out, across, first < crossing));
+            }
+        }
+    }
     if let ([_, _], [tl, tr], [hl, hr]) = (pair, tails, heads) {
         let left = edges.get(tl.edge).ok_or_else(bad)?;
         let right = edges.get(tr.edge).ok_or_else(bad)?;

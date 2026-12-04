@@ -8035,6 +8035,21 @@ end");
 d2path 0 wind m -66 -64 -72 44 6 -2 38 30 -94 -50 -102 26 10 6 -56 -54 74 96 68 100 z m 48 -114 108 60 62 76 -46 38 88 84 -20 48 108 0 126 -48 -52 74 z
 d2tess 0
 end");
+    let retraced = "m 8 144 -24 -336 -232 64 400 -64 -24 -336 z";
+    for (name, fill, figure) in [
+        ("winding", "wind", retraced),
+        ("alternate", "alt", retraced),
+        ("split-figure", "wind", "m -24 -336 -232 64 400 -64 z m 8 144 -24 -336 z"),
+        ("late-span", "alt", "m -276 96 424 -29 -78 -373 49 88 -78 -373 z"),
+        ("other-direction", "alt", "m 63 4 -127 53 -12 -133 123 174 -12 -133 z"),
+        ("separate-retrace", "wind", "m 227 -814 1035 -150 -1285 50 z m 115 554 227 -814 z"),
+    ] {
+        writeln!(s, "case tess-recut-exchange-retraced-crossing-{name}
+d2path 0 {fill} {figure}
+d2tess 0
+d2area 0 0.5
+end");
+    }
     let rotated = "m -53 53 17 47 -28 -11 6 61 34 30 z";
     for (name, fill, figure) in [
         ("rotated", "wind", rotated),
