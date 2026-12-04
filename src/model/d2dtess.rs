@@ -297,6 +297,7 @@ pub(crate) fn cuts(lines: &[Line]) -> (Vec<Vec<Q>>, Crossings) {
 }
 
 const WORKSPACE_LIMIT: f64 = 281474976710656.0;
+const TESS_BOUNDS_LIMIT: f32 = 524_287.0;
 
 #[derive(Clone, Copy)]
 struct WorkspaceAxis {
@@ -311,9 +312,9 @@ impl WorkspaceAxis {
         WORKSPACE_LIMIT / (extent * 1.5 + 2.0)
     }
 
-    fn centered(lo: f64, hi: f64) -> Self {
+    fn centered(lo: f64, hi: f64, minimum_extent: f64) -> Self {
         let center = 0.5 * hi + 0.5 * lo;
-        let scale = Self::scale_for_extent(hi - lo);
+        let scale = Self::scale_for_extent((hi - lo).max(minimum_extent));
         let inverse = 1.0 / scale;
         let grid_origin = (scale * center + 0.5).floor();
         Self { center: grid_origin * inverse, grid_origin, scale, inverse }
@@ -337,6 +338,10 @@ pub(crate) struct Workspace {
 
 impl Workspace {
     pub(crate) fn new(bounds: [f32; 4], scale: f64) -> Self {
+        Self::with_minimum_extent(bounds, scale, 0.0)
+    }
+
+    fn with_minimum_extent(bounds: [f32; 4], scale: f64, minimum_extent: f64) -> Self {
         let [l, t, r, b] = bounds.map(f64::from);
         let lower_fits = |v| (v - 1.0) * scale * 1.5 > -WORKSPACE_LIMIT;
         let upper_fits = |v| (v + 1.0) * scale * 1.5 < WORKSPACE_LIMIT;
@@ -344,7 +349,11 @@ impl Workspace {
             let axis = WorkspaceAxis { center: 0.0, grid_origin: 0.0, scale, inverse: 1.0 / scale };
             Self { x: axis, y: axis, centered: false }
         } else {
-            Self { x: WorkspaceAxis::centered(l, r), y: WorkspaceAxis::centered(t, b), centered: true }
+            Self {
+                x: WorkspaceAxis::centered(l, r, minimum_extent),
+                y: WorkspaceAxis::centered(t, b, minimum_extent),
+                centered: true,
+            }
         }
     }
 
@@ -501,8 +510,11 @@ pub(super) fn tessellate_sink(g: &Geom, tol: f32) -> Res<Option<Vec<[P; 3]>>> {
         hit(clause::D2D_TESS);
         return Ok(None);
     }
-    let ws = Workspace::new(b, 64.0);
-    let c = |v: f32| f64::from(v.clamp(-524287.0, 524287.0));
+    // The centered tessellator keeps at least the full bounded tessellation span
+    // on each axis, even if all points on one axis are close together.
+    let minimum_extent = 2.0 * f64::from(TESS_BOUNDS_LIMIT);
+    let ws = Workspace::with_minimum_extent(b, 64.0, minimum_extent);
+    let c = |v: f32| f64::from(v.clamp(-TESS_BOUNDS_LIMIT, TESS_BOUNDS_LIMIT));
     let [l, t, r, bottom] = if has_hollow && cubic { b.map(f64::from) } else { b.map(c) };
     let ext = (r - l).max(bottom - t);
     let figs = workspace(&figs, tol, ext, &ws, b)?;
