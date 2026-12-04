@@ -6015,7 +6015,7 @@ fn fill_figs(tg: &mut Target, wind: bool, figs: &[Fig], paint: &Paint, blend: Bl
         Antialias::Aliased => Frame::Aliased,
         Antialias::PerPrimitive => Frame::Antialiased,
     };
-    let ps = match clip_wide_stroke_outline(figs, frame, tg.h as f32) {
+    let ps = match clip_wide_stroke_outline(tg, figs, frame) {
         Some(clipped) => clipped,
         None => fixed_curves(tg, figs, frame, CurveClip::StrokeOrLayer)?,
     };
@@ -6834,7 +6834,7 @@ fn guard_flattened_figures(
 
 /// Measured wide outlines are flattened before their scan cut. A contour
 /// collapsed to three points or a single wide axis can use the stroke scan.
-fn clip_wide_stroke_outline(figs: &[Fig], frame: Frame, height: f32) -> Option<Vec<Vec<(i64, i64)>>> {
+fn clip_wide_stroke_outline(tg: &Target, figs: &[Fig], frame: Frame) -> Option<Vec<Vec<(i64, i64)>>> {
     let (mut x_extent, mut y_extent) = (0.0_f32, 0.0_f32);
     for (x, y) in curve_points(figs) {
         if !x.is_finite() || !y.is_finite() {
@@ -6855,12 +6855,18 @@ fn clip_wide_stroke_outline(figs: &[Fig], frame: Frame, height: f32) -> Option<V
         return None;
     }
     let may_cancel = figs.len() == 1 && (x_extent * y_extent).is_infinite();
+    // Strongly contracted device transforms can still use the stroke scan
+    // even when the resulting outline extends beyond both fixed axes.
+    let project = tg.device_matrix()[..4].iter().any(|value| value.abs() >= 1.0 / 1024.0);
+    if !project && !may_cancel {
+        return None;
+    }
     let clipped = guard_flattened_figures(figs, true, |points| {
         let last = RECTANGLE_DIAGONAL_GUARD - 1.0;
         match clip_guard_axis(points, last, GuardAxis::Y) {
-            Some(cut_y) => clip_guard_polygon_x(&cut_y, last, frame, GuardAxis::X),
-            None if may_cancel && opposed_scan_overflow(points, height) => Some(Vec::new()),
-            None => None,
+            Some(cut_y) if project => clip_guard_polygon_x(&cut_y, last, frame, GuardAxis::X),
+            None if may_cancel && opposed_scan_overflow(points, tg.h as f32) => Some(Vec::new()),
+            _ => None,
         }
     })?;
     hit(clause::D2D_FILL_HUGE);
