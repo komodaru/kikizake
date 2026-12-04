@@ -2302,7 +2302,11 @@ impl Paint<'_> {
             Paint::Solid(c) => c,
             Paint::Bitmap { bmp, place, ext, interp, opacity } => texel_at(bmp, place, ext, interp, opacity, x, y),
             Paint::OpacityMask { bmp, map, color } => {
-                premultiply_o(color, opacity_mask_sample(bmp, map, x, y))
+                let mask = opacity_mask_sample(bmp, map, x, y);
+                let [r, g, b, a] = color.map(normalized_brush_byte);
+                // WARP modulates the premultiplied brush before converting to bytes.
+                let channel = |value| rounded_byte(((value * a) * mask) * 255.0);
+                [channel(b), channel(g), channel(r), rounded_byte((a * mask) * 255.0)]
             }
             Paint::Ramp(r, opacity) => r.at(x, y, opacity),
         }
@@ -2807,12 +2811,15 @@ fn rounded_byte(v: f32) -> u8 {
     v.round_ties_even() as u8
 }
 
+fn normalized_brush_byte(value: i64) -> f32 {
+    value as f32 / 255.0
+}
+
 /// MEASURED (D2D.OPACITY): a brush's opacity multiplies the alpha in f32 before premultiplying
 pub fn premultiply_o(c: [i64; 4], o: f32) -> [u8; 4] {
-    let f = |v: i64| v as f32 / 255.0;
     // brush opacity is clamped to 0..1 before it scales the alpha (D2D.OPACITY)
-    let a = f(c[3]) * o.clamp(0.0, 1.0);
-    let ch = |v: i64| rounded_byte(f(v) * a * 255.0);
+    let a = normalized_brush_byte(c[3]) * o.clamp(0.0, 1.0);
+    let ch = |v| rounded_byte(normalized_brush_byte(v) * a * 255.0);
     [ch(c[2]), ch(c[1]), ch(c[0]), rounded_byte(a * 255.0)]
 }
 
@@ -4771,12 +4778,22 @@ impl D2d {
                     let dyadic_scale = |scale| matches!(scale, 0.5 | 1.0 | 2.0 | 4.0 | 8.0 | 16.0);
                     let dyadic_dpi = |dpi| matches!(dpi, 48.0 | 96.0 | 192.0 | 384.0);
                     let within_grid = |v: f32| v.abs() <= 512.0 && (v * 16.0).fract() == 0.0;
+                    let is_integer_scale = |v: f32| (1.0..=16.0).contains(&v) && v.fract() == 0.0;
+                    // An odd quarter-step in the device translation
+                    // keeps both axes away from the 1/256-texel boundaries,
+                    // even with a non-dyadic determinant in the inverse.
+                    let quarter_phase = |v: f32| {
+                        v.abs() <= 512.0 && matches!((v * 256.0).fract(), -0.75 | -0.25 | 0.25 | 0.75)
+                    };
+                    let exact_phase = (dyadic_scale(sx) && dyadic_scale(sy)
+                        && map[4..].iter().copied().all(within_grid))
+                        || ((dyadic_scale(sx) || is_integer_scale(sx))
+                            && (dyadic_scale(sy) || is_integer_scale(sy))
+                            && map[4..].iter().copied().all(quarter_phase));
                     let exact_filter = dyadic_dpi(bmp.dpi.0) && dyadic_dpi(bmp.dpi.1)
                         && bmp.w.is_power_of_two() && bmp.h.is_power_of_two()
-                        && unit_axis_transform(&world)
-                        && dyadic_scale(sx) && dyadic_scale(sy)
-                        && src.into_iter().chain(map[4..].iter().copied())
-                            .chain(world[4..].iter().copied()).all(within_grid);
+                        && unit_axis_transform(&world) && exact_phase
+                        && src.into_iter().chain(world[4..].iter().copied()).all(within_grid);
                     if !exact_filter {
                         super::approx(open::D2D_RT)?;
                     }
