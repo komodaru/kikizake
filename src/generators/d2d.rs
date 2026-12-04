@@ -9501,6 +9501,7 @@ end");
     opacity_mask_affine_phase_cases(&mut s);
     opacity_mask_axis_weight_phase_cases(&mut s);
     opacity_mask_affine_weight_phase_cases(&mut s);
+    opacity_mask_fine_axis_scale_cases(&mut s);
     s
 }
 
@@ -13274,6 +13275,31 @@ fn opacity_mask_affine_weight_phase_cases(s: &mut String) {
         ("opacity-mask-affine-weight-phase-bgra-nondyadic-inverse", "8 8", "96 96", "22 111 73 126", "3 3 0000004f00000050000000b30000008100000025000000fc00000007000000fc00000036", ".75 .5 -.5 .75 4 .25", "graphics 147 59 206 197 0.0 0.0 6.0 6.0 null"),
         ("opacity-mask-affine-weight-phase-a8-cancelled-origins", "8 8", "96 96", "22 111 73 126", "6 2 a8 1022344658f435b4c60d94d4", ".5 .5 -.5 .5 -6.25 -2", "natural 147 59 206 197 12.0 -7.999755859375 24.0 -3.999755859375 null"),
         ("opacity-mask-filtered-affine-nearest-boundary-control", "10 10", "48 192", "203 108 248 173", "3 2 dpi 384 96 000000480000008c000000cc0000002f00000080000000af", "16 4 -16 4 14.75 0.59375", "natural 189 123 124 94 0.40625 0.03125 4.53125 0.5 0.21875 0.3125 0.734375 1.25"),
+    ] {
+        writeln!(s, "case {name}
+d2target {size}
+d2aa aliased
+d2dpi {dpi}
+d2clear {clear}
+d2bmp 0 {bitmap}
+d2xform {matrix}
+d2opacitymask 0 {brush_rect}
+d2read
+end");
+    }
+}
+
+fn opacity_mask_fine_axis_scale_cases(s: &mut String) {
+    for (name, size, dpi, clear, bitmap, matrix, brush_rect) in [
+        ("opacity-mask-fine-axis-scale-bgra-nearest-eighth", "8 8", "96 96", "22 111 73 126", "3 3 0000004f00000050000000b30000008100000025000000fc00000007000000fc00000036", "1 0 0 1 0 0", "graphics 147 59 206 197 0.0 0.0 1.125 3.375 null"),
+        ("opacity-mask-fine-axis-scale-a8-sixteenth-nearest", "8 8", "96 96", "22 111 73 126", "3 5 a8 10223446586a7c8e90a2f4e2d0beac", "1 0 0 1 .125 0", "gdi 147 59 206 197 0.0 0.0 3.1875 10.9375 null"),
+        ("opacity-mask-fine-axis-scale-a8-quarter-turn", "8 8", "96 96", "22 111 73 126", "7 2 a8 10223446586a7cf4e2d0beac9a88", "0 1 -1 0 5.125 .25", "natural 147 59 206 197 0.0 0.000244140625 7.4375 2.750244140625 null"),
+        ("opacity-mask-fine-axis-scale-bgra-reflected-eighth", "8 8", "96 96", "22 111 73 126", "2 3 0000004f00000050000000b30000008100000025000000fc", "-1 0 0 1 3 .25", "gdi 147 59 206 197 0.000244140625 0.0 1.250244140625 4.875 null"),
+        ("opacity-mask-fine-axis-scale-a8-clipped-dpi", "8 8", "48 192", "22 111 73 126", "3 2 a8 dpi 192 48 8c61f73ad201", "0 -.5 4 0 1 3.5625", "graphics 147 59 206 197 0.0 0.000244140625 3.9375 3.250244140625 -.25 -.125 1.5 inf"),
+        ("opacity-mask-fine-axis-scale-bgra-sixteenth-scaled-device", "8 8", "96 96", "22 111 73 126", "3 3 0000004f00000050000000b30000008100000025000000fc00000007000000fc00000036", "2 0 0 .5 .25 .125", "graphics 147 59 206 197 0.0 0.0 1.59375 9.375 null"),
+        ("opacity-mask-fine-axis-scale-a8-sixteenth-near-maximum", "8 8", "96 96", "22 111 73 126", "3 3 a8 10223446586ac8f4e2", "-1 0 0 1 12 .25", "natural 147 59 206 197 0.0 0.0 47.8125 23.8125 null"),
+        ("opacity-mask-filtered-fine-scale-near-boundary-8", "24 1", "48 192", "0 0 0 0", "8 8 a8 dpi 48 192 0000000000000000ffffffffffffffff0000000000000000ffffffffffffffff0000000000000000ffffffffffffffff0000000000000000ffffffffffffffff", "0 0.125 8 0 0 0", "graphics 255 255 255 255 0.001953125 -10.6917724609375 64.001953125 17.0582275390625 0 0 16 4"),
+        ("opacity-mask-filtered-fine-scale-near-boundary-16", "16 1", "384 48", "0 0 0 0", "8 8 dpi 48 192 00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff", "0.0625 0 0 -8 0 32", "graphics 255 255 255 255 -184.509765625 0.0001220703125 101.490234375 4.0001220703125 0 0 16 4"),
     ] {
         writeln!(s, "case {name}
 d2target {size}
