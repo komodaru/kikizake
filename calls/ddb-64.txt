@@ -1,4 +1,4 @@
-kikizake calls ddb-64 cases bc31e0e3adf83766 src 46e2d14f0ce2c97af82307feb1ac756028a8ac29d544db3111358ca7c0115c48 shirusu ee0452b4e404443ad956f9cafd9f4f5be1912b2b stdout same events 3508 other 0
+kikizake calls ddb-64 cases bc31e0e3adf83766 src b1d80c068b0ff1d64f98f8b001950cec0cb6bf98005e39afcc24a237e9226326 shirusu ee0452b4e404443ad956f9cafd9f4f5be1912b2b stdout same events 3508 other 0
 case kind-0
 CreateBitmap(9,5,1,1,h0) = h1
 CreateCompatibleDC(h0) = h2
