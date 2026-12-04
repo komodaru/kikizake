@@ -4825,7 +4825,8 @@ impl D2d {
                         matches!(v.abs(), 0.125 | 0.25 | 0.5 | 1.0 | 2.0 | 4.0 | 8.0 | 16.0 | 32.0)
                     };
                     let diagonal_axes = diagonal_scale(a) && diagonal_scale(c)
-                        && a.abs() == b.abs() && c.abs() == d.abs();
+                        && a.abs().to_bits() == b.abs().to_bits()
+                        && c.abs().to_bits() == d.abs().to_bits();
                     let fine_grid = |v: f32| v.abs() <= 512.0 && (v * 128.0).fract() == 0.0;
                     let affine_phase = power_of_two_extents && (dyadic_shear || diagonal_axes)
                         && src.into_iter().all(within_grid)
