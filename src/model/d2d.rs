@@ -275,15 +275,16 @@ impl Geom {
         }
     }
 
-    /// Device upper-left corner of a geometry classified as an axis-aligned rectangle.
-    fn rectangle_origin(&self, world: &M) -> Option<P> {
-        let min_corner = |a: P, b: P| (lo(a.0, b.0), lo(a.1, b.1));
+    /// Device bounds of a geometry classified as an axis-aligned rectangle.
+    fn rectangle_device_bounds(&self, world: &M) -> Option<[f32; 4]> {
+        let point = |(x, y)| [x, y, x, y];
+        let union = |[l, t, r, b]: [f32; 4], [x, y, u, v]: [f32; 4]| [lo(l, x), lo(t, y), hi(r, u), hi(b, v)];
         match self {
-            Geom::Rect([l, t, r, b]) => Some(min_corner(apply(world, *l, *t), apply(world, *r, *b))),
+            Geom::Rect([l, t, r, b]) => Some(union(point(apply(world, *l, *t)), point(apply(world, *r, *b)))),
             Geom::Path { figs, .. } => figs.first().and_then(|fig| {
-                fig.pts.iter().map(|&(x, y)| apply(world, x, y)).reduce(min_corner)
+                fig.pts.iter().map(|&(x, y)| point(apply(world, x, y))).reduce(union)
             }),
-            Geom::Xf(inner, matrix) => inner.rectangle_origin(&mul(matrix, world)),
+            Geom::Xf(inner, matrix) => inner.rectangle_device_bounds(&mul(matrix, world)),
             Geom::Ell(_) | Geom::RRect(_) | Geom::BezierPath { .. } => None,
         }
     }
@@ -1771,12 +1772,51 @@ pub struct Ramp {
     vertical_span: Option<VerticalRamp>,
 }
 
-/// The horizontal rectangle sampler advances a signed 16.16 texel position.
+/// Horizontal sampling uses signed 16.16 when the span fits, and floating point otherwise.
 #[derive(Debug, PartialEq)]
-struct HorizontalRamp {
-    left: usize,
-    start: i64,
-    step: i64,
+enum HorizontalRamp {
+    Fixed { left: usize, start: i64, step: i64 },
+    Wide { left: usize, right: usize, start: f32, step: f32 },
+}
+
+impl HorizontalRamp {
+    fn sample(&self, x: usize, n: usize) -> Option<(i64, u32)> {
+        match *self {
+            Self::Fixed { left, start, step } if x >= left => {
+                let distance = i64::try_from(x.checked_sub(left)?).ok()?;
+                Some(fixed_ramp_sample((start + step * distance + 128) >> 8))
+            }
+            Self::Wide { left, right, start, step } if (left..right).contains(&x) => {
+                const BAND_COLUMNS: usize = 16;
+                const LANES: usize = 4;
+                let tile = x.saturating_sub(x % BAND_COLUMNS);
+                let band = tile.max(left);
+                let end = right.min(tile.saturating_add(BAND_COLUMNS));
+                let offset = x.saturating_sub(band);
+                let lane = offset % LANES;
+                let mut u = start + step * device_coord(band.saturating_sub(left));
+                for _ in 0..offset / LANES {
+                    u += step * device_coord(LANES);
+                }
+                if end.saturating_sub(x.saturating_sub(lane)) >= LANES {
+                    u += step * device_coord(lane);
+                } else {
+                    // A short group finishes with scalar additions.
+                    for _ in 0..lane {
+                        u += step;
+                    }
+                }
+                let position = u * device_coord(n) - 0.5;
+                // A signed 24.8 overflow has zero phase in these periodic ramps.
+                if position.abs() >= 8_388_608.0 {
+                    Some((0, 0))
+                } else {
+                    Some(ramp_texel(position, 0.5))
+                }
+            }
+            Self::Fixed { .. } | Self::Wide { .. } => None,
+        }
+    }
 }
 
 /// A vertical rectangle advances its floating-point texture position within each eight-row band.
@@ -2228,22 +2268,26 @@ impl Ramp {
         if (a == 0.0) == (b == 0.0) || self.tex.len() <= 1 {
             return;
         }
-        let Some((left, top)) = shape.rectangle_origin(world) else { return };
-        if !left.is_finite() || !top.is_finite() {
+        let Some([left, top, right, _]) = shape.rectangle_device_bounds(world) else { return };
+        if !left.is_finite() || !top.is_finite() || !right.is_finite() {
             return;
         }
         let first_pixel = |v: f32| pixel_index(f64::from(match target.st.aa {
             Antialias::Aliased => (v - 0.5).ceil(),
             Antialias::PerPrimitive => v.floor(),
         }));
-        // The first covered pixel of the backing raster sets the texture phase.
-        let (left, top) = target.stack.iter().fold((first_pixel(left), first_pixel(top)), |(left, top), item| {
-            let surface = match item {
-                Pushed::Clip { clip, .. } => clip.surface(),
-                Pushed::Layer(layer) => layer.surface,
-            };
-            (left.max(surface[0]), top.max(surface[1]))
-        });
+        let right = first_pixel(right);
+        // The covered part of the backing raster determines the texture span.
+        let (left, top, right) = target.stack.iter().fold(
+            (first_pixel(left), first_pixel(top), right.min(target.w)),
+            |(left, top, right), item| {
+                let surface = match item {
+                    Pushed::Clip { clip, .. } => clip.surface(),
+                    Pushed::Layer(layer) => layer.surface,
+                };
+                (left.max(surface[0]), top.max(surface[1]), right.min(surface[2]))
+            },
+        );
         if a == 0.0 {
             let start = b * (device_coord(top) + 0.5) + c;
             if top < target.h && start.is_finite() && b.is_finite() {
@@ -2261,11 +2305,24 @@ impl Ramp {
             let rounded = f64::from(v * 65536.0).round_ties_even();
             (f64::from(i32::MIN)..=f64::from(i32::MAX)).contains(&rounded).then_some(rounded as i64)
         };
-        let (Some(start), Some(step)) = (to_fixed(start), to_fixed(step)) else { return };
-        let Ok(distance) = i64::try_from(target.w - 1 - left) else { return };
-        let last = start + step * distance;
-        if i32::try_from(last).is_ok() {
-            self.horizontal_span = Some(HorizontalRamp { left, start, step });
+        if let (Some(start), Some(step)) = (to_fixed(start), to_fixed(step)) {
+            let Ok(distance) = i64::try_from(target.w - 1 - left) else { return };
+            let last = start + step * distance;
+            if i32::try_from(last).is_ok() {
+                self.horizontal_span = Some(HorizontalRamp::Fixed { left, start, step });
+                return;
+            }
+        }
+        if target.st.aa != Antialias::Aliased || self.ext == Extend::Clamp || left >= right {
+            return;
+        }
+        let last = step * (device_coord(right) - 0.5) + (c * n - 0.5);
+        // A span wholly outside the fixed-point interval uses periodic floating-point sampling.
+        let beyond_fixed = (start >= 32768.0 && last >= 32768.0)
+            || (start < -32768.0 && last < -32768.0);
+        if beyond_fixed && start.is_finite() && last.is_finite() {
+            let start = a * (device_coord(left) + 0.5) + c;
+            self.horizontal_span = Some(HorizontalRamp::Wide { left, right, start, step: a });
         }
     }
 
@@ -2353,18 +2410,14 @@ impl Ramp {
             }
         };
         let p = u * n as f32 - 0.5;
-        let i = p.floor();
         let (fraction_bias, channel_bias) = if round { (0.5, 128) } else { (0.0, 0) };
-        let fixed_sample = self.horizontal_span.as_ref().and_then(|span| {
-            let distance = i64::try_from(x.checked_sub(span.left)?).ok()?;
-            Some(fixed_ramp_sample((span.start + span.step * distance + 128) >> 8))
-        });
-        let (i, w) = if let Some(sample) = fixed_sample {
+        let sample = self.horizontal_span.as_ref().and_then(|span| span.sample(x, n));
+        let (i, w) = if let Some(sample) = sample {
             sample
         } else if let Some(span) = self.vertical_span.as_ref().filter(|span| y >= span.top) {
             span.sample(y, n)
         } else {
-            (ramp_index(i), ((p - i) * 256.0 + fraction_bias).floor() as u32)
+            ramp_texel(p, fraction_bias)
         };
         let (c0, c1) = (self.tex[self.ext.index(i, n)], self.tex[self.ext.index(i.saturating_add(1), n)]);
         let pixel = [0, 1, 2, 3].map(|k| {
@@ -2428,6 +2481,11 @@ fn ramp_index(position: f32) -> i64 {
 fn fixed_ramp_sample(position: i64) -> (i64, u32) {
     let [fraction, ..] = position.to_le_bytes();
     (position >> 8, u32::from(fraction))
+}
+
+fn ramp_texel(position: f32, fraction_bias: f32) -> (i64, u32) {
+    let whole = position.floor();
+    (ramp_index(whole), ((position - whole) * 256.0 + fraction_bias).floor() as u32)
 }
 
 /// Device pixels are sampled at their centers in the single-precision transform.

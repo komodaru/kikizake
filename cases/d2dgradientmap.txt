@@ -15193,6 +15193,78 @@ d2aa aliased
 d2grad 11.625 0 32 3 lin 22 mirror 524288.3125 1 524290.84375 1 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245
 d2read
 end
+case linear-rectangle-wide-mirror-short-tail
+d2target 19 3
+d2aa aliased
+d2grad 2 0 19 3 lin 22 mirror 65535.875 1 65550.1875 1 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245
+d2read
+end
+case linear-rectangle-wide-mirror-clipped-band
+d2target 34 3
+d2aa aliased
+d2clip 11 0 33 3 aliased
+d2grad 0 0 34 3 lin 22 mirror 65535.875 1 65540.8125 1 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245
+d2unclip
+d2read
+end
+case linear-rectangle-wide-wrap-negative-clip
+d2target 28 3
+d2aa aliased
+d2clip 11 0 27 3 aliased
+d2grad 0 0 28 3 lin 22 wrap -4194304 1 -4194310.8125 1 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245
+d2unclip
+d2read
+end
+case linear-rectangle-wide-mirror-quarter-turn
+d2target 19 6
+d2aa aliased
+d2xform 0 1 -1 0 19 0
+d2grad 0 9.875 6 17 lin 22 mirror 1 -223222.125 1 -223228.9375 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245
+d2read
+end
+case linear-rectangle-wide-wrap-path
+d2target 48 6
+d2aa aliased
+d2path 0 alt m 14 0 33 0 33 6 14 6 z
+d2gradg 0 lin 22 wrap 2850849 2 2850859.875 2 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245
+d2read
+end
+case linear-rectangle-wide-mirror-overflow-negative
+d2target 19 6
+d2aa aliased
+d2grad 7.625 0 13.625 6 lin 22 mirror -10616858.875 2 -10616861.40625 2 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245
+d2read
+end
+case linear-rectangle-wide-wrap-overflow-path
+d2target 63 6
+d2aa aliased
+d2path 0 alt m 0.3125 0 32 0 32 6 0.3125 6 z
+d2gradg 0 lin 22 wrap 10354688.3125 2 10354683.375 2 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245
+d2read
+end
+case linear-rectangle-wide-wrap-overflow-quarter-turn
+d2target 63 6
+d2aa aliased
+d2xform 0 1 -1 0 63 0
+d2grad 0 19.875 6 44.6875 lin 22 wrap 1 7143443.875 1 7143450.6875 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245
+d2read
+end
+case linear-rectangle-wide-mirror-overflow-clipped
+d2target 48 6
+d2aa aliased
+d2clip 0.3125 0 43.625 6 aliased
+d2grad 0 0 48 6 lin 22 mirror -8847305.6171875 2 -8847297.1796875 2 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245
+d2unclip
+d2read
+end
+case linear-rectangle-wide-wrap-fixed-boundary-control
+d2target 19 6
+d2aa aliased
+d2clip 5.3125 0 12 6 aliased
+d2grad 0 0 19 6 lin 22 wrap -34548.1318359375 2 -34556.5693359375 2 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245
+d2unclip
+d2read
+end
 case linear-rectangle-vertical-band-boundary
 d2target 3 56
 d2aa aliased
