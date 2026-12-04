@@ -2861,12 +2861,32 @@ fn f(op: &Op, i: usize) -> Res<f32> {
 fn n(op: &Op, i: usize) -> Res<i64> {
     op.tok.get(i).and_then(|t| num(t)).ok_or(Fail::Bad)
 }
-fn mat(op: &Op, at: usize) -> Res<M> {
-    let mut m = [0f32; 6];
-    for (k, v) in m.iter_mut().enumerate() {
-        *v = f(op, at + k)?;
+fn floats<const N: usize>(words: &[String; N]) -> Res<[f32; N]> {
+    let mut values = [0.0; N];
+    for (value, word) in values.iter_mut().zip(words) {
+        *value = fl(word).ok_or(Fail::Bad)?;
     }
-    Ok(m)
+    Ok(values)
+}
+
+fn color_words([r, g, b, a]: &[String; 4]) -> Res<[i64; 4]> {
+    Ok([num(r).ok_or(Fail::Bad)?, num(g).ok_or(Fail::Bad)?,
+        num(b).ok_or(Fail::Bad)?, num(a).ok_or(Fail::Bad)?])
+}
+
+fn optional_floats<const N: usize>(words: &mut &[String]) -> Res<Option<[f32; N]>> {
+    if let [first, rest @ ..] = *words && first == "null" {
+        *words = rest;
+        return Ok(None);
+    }
+    let (fields, rest) = words.split_first_chunk::<N>().ok_or(Fail::Bad)?;
+    let values = floats(fields)?;
+    *words = rest;
+    Ok(Some(values))
+}
+
+fn mat(op: &Op, at: usize) -> Res<M> {
+    floats(op.tok.get(at..).and_then(|words| words.first_chunk()).ok_or(Fail::Bad)?)
 }
 fn mhex(m: &M) -> String {
     m.iter().map(|v| hex(*v)).collect::<Vec<_>>().join(" ")
@@ -3311,29 +3331,28 @@ impl D2d {
                     if tg.alpha_only { 65 } else { 87 }, tg.alpha, tg.st));
             }
             "d2compatible" | "d2compatbegin" => {
-                let (dips, at) = if t.get(1).is_some_and(|word| word == "null") {
-                    (None, 2)
-                } else {
-                    (Some([f(op, 1)?, f(op, 2)?]), 3)
+                let mut words = t.get(1..).ok_or(Fail::Bad)?;
+                let dips = optional_floats::<2>(&mut words)?;
+                let (pixels, fields) = match words {
+                    [first, rest @ ..] if first == "null" => (None, rest),
+                    [w, h, rest @ ..] => {
+                        let coord = |word: &str| crate::case::windows_long(word)
+                            .map(i32::cast_unsigned).ok_or(Fail::Bad);
+                        (Some([coord(w)?, coord(h)?]), rest)
+                    }
+                    _ => return Err(Fail::Bad),
                 };
-                let (pixels, at) = if t.get(at).is_some_and(|word| word == "null") {
-                    (None, at + 1)
-                } else {
-                    let coord = |i: usize| t.get(i).and_then(|word| crate::case::windows_long(word))
-                        .map(i32::cast_unsigned).ok_or(Fail::Bad);
-                    (Some([coord(at)?, coord(at + 1)?]), at + 2)
-                };
-                want(at + 3)?;
-                let (explicit_alpha_only, default_format) = match t[at].as_str() {
+                let [format, alpha, options] = fields else { return Err(Fail::Bad); };
+                let (explicit_alpha_only, default_format) = match format.as_str() {
                     "a8" => (Some(true), false),
                     "bgra" => (Some(false), false),
                     "unknown" => (None, false),
                     "null" => (None, true),
                     _ => return Err(Fail::Bad),
                 };
-                let alpha = BitmapAlpha::parse(&t[at + 1]).ok_or(Fail::Bad)?;
+                let alpha = BitmapAlpha::parse(alpha).ok_or(Fail::Bad)?;
                 let alpha = if default_format || alpha == BitmapAlpha::Unknown { BitmapAlpha::Premultiplied } else { alpha };
-                let gdi = match t[at + 2].as_str() {
+                let gdi = match options.as_str() {
                     "none" => false,
                     "gdi" => true,
                     _ => return Err(Fail::Bad),
@@ -3479,7 +3498,7 @@ impl D2d {
                 let before = (aa == Antialias::PerPrimitive).then(|| tg.px.clone());
                 let clip = Clip { r: corner_bounds(transformed_corners(&m, r)), aa };
                 tg.stack.push(Pushed::Clip { clip, before });
-                tg.depth += 1;
+                tg.depth = tg.depth.checked_add(1).ok_or(Fail::Bad)?;
             }
             "d2layer" => {
                 let r = [f(op, 1)?, f(op, 2)?, f(op, 3)?, f(op, 4)?];
@@ -3895,7 +3914,7 @@ impl D2d {
                 let Some(tg) = &mut self.t else { out.push("nort".into()); return Ok(()) };
                 if tg.fault.is_some() {
                     // A rejected layer push still pairs with a pop before a target copy.
-                    tg.depth = (tg.depth - 1).max(0);
+                    tg.depth = tg.depth.saturating_sub(1).max(0);
                     return Ok(());
                 }
                 // The previous frame's stack still affects drawing, but only pushes
@@ -3926,7 +3945,7 @@ impl D2d {
                         return Ok(());
                     }
                 }
-                tg.depth -= 1;
+                tg.depth = tg.depth.checked_sub(1).ok_or(Fail::Bad)?;
             }
             _ => return Err(Fail::Bad),
         }
@@ -3968,10 +3987,9 @@ impl D2d {
         let k = &mut self.sink;
         k.made = true;
         let mut s = String::from("sink");
-        let t = &op.tok;
-        let mut i = 1;
-        while i < t.len() {
-            match t[i].as_str() {
+        let mut words = op.tok.iter().skip(1);
+        while let Some(command) = words.next() {
+            match command.as_str() {
                 "open" => {
                     hit(clause::D2D_SINK_OPEN);
                     if k.state == SinkState::New {
@@ -4009,13 +4027,14 @@ impl D2d {
                     }
                 }
                 "begin" | "line" => {
-                    f(op, i + 1)?;
-                    f(op, i + 2)?;
+                    for _ in 0..2 {
+                        words.next().and_then(|word| fl(word)).ok_or(Fail::Bad)?;
+                    }
                     if k.sink {
                         if k.state != SinkState::Open {
                             // (MEASURED: ignored once closed)
                             hit(clause::D2D_SINK_AFTER);
-                        } else if t[i] == "begin" {
+                        } else if command == "begin" {
                             if k.infig {
                                 k.error = true;
                             }
@@ -4024,10 +4043,9 @@ impl D2d {
                         } else if !k.infig {
                             k.error = true;
                         } else {
-                            k.open_segs += 1;
+                            k.open_segs = k.open_segs.checked_add(1).ok_or(Fail::Bad)?;
                         }
                     }
-                    i += 2;
                 }
                 "end" => {
                     if k.sink {
@@ -4036,25 +4054,23 @@ impl D2d {
                         } else if !k.infig {
                             k.error = true;
                         } else {
-                            k.figs += 1;
-                            k.segs += k.open_segs + 1;
+                            k.figs = k.figs.checked_add(1).ok_or(Fail::Bad)?;
+                            k.segs = k.segs.checked_add(k.open_segs).and_then(|segs| segs.checked_add(1)).ok_or(Fail::Bad)?;
                         }
                         k.infig = false;
                     }
                 }
                 "fill" => {
-                    if !matches!(t.get(i + 1).map(String::as_str), Some("alt" | "wind")) {
+                    if !matches!(words.next().map(String::as_str), Some("alt" | "wind")) {
                         return Err(Fail::Bad);
                     }
                     if k.infig || k.figs > 0 {
                         // (MEASURED: accepted after a figure; the counts are not changed)
                         hit(clause::D2D_SINK_FILL);
                     }
-                    i += 1;
                 }
                 _ => return Err(Fail::Bad),
             }
-            i += 1;
         }
         out.push(s);
         Ok(())
@@ -4065,7 +4081,7 @@ impl D2d {
         let command = t.first().ok_or(Fail::Bad)?.as_str();
         if !self.parents.is_empty() && command == "d2read" { return Err(Fail::Bad); }
         let len = t.len();
-        let color = |at: usize| -> Res<[i64; 4]> { Ok([n(op, at)?, n(op, at + 1)?, n(op, at + 2)?, n(op, at + 3)?]) };
+        let color = |at| color_words(t.get(at..).and_then(|words| words.first_chunk()).ok_or(Fail::Bad)?);
         match command {
             "d2target" => {
                 if !self.parents.is_empty() { return Err(Fail::Bad); }
@@ -4127,39 +4143,42 @@ impl D2d {
                 } else {
                     (5, Some(Geom::Rect([f(op, 1)?, f(op, 2)?, f(op, 3)?, f(op, 4)?])))
                 };
-                let lin = match t.get(first).map(String::as_str) {
-                    Some("lin") => true,
-                    Some("rad") => false,
-                    _ => return Err(Fail::Bad),
-                };
-                let gamma = match t.get(first + 1).map(String::as_str) {
-                    Some("22") => Gamma::Srgb,
-                    Some("10") => Gamma::Linear,
-                    _ => return Err(Fail::Bad),
-                };
-                let ext = t.get(first + 2).and_then(|t| Extend::parse(t)).ok_or(Fail::Bad)?;
-                let at = first + if lin { 7 } else { 9 };
-                let k = n(op, at)?;
-                if !(0..=12).contains(&k) {
-                    return Err(Fail::Bad);
-                }
-                let stop_count = usize::try_from(k).ok().ok_or(Fail::Bad)?;
-                let end = at + 1 + 5 * stop_count;
-                let (opacity, brush) = if len == end {
-                    (1.0, None)
-                } else if len == end.wrapping_add(7) {
-                    hit(if lin { clause::D2D_GRAD_LINEAR_BRUSH } else { clause::D2D_GRAD_RADIAL_BRUSH });
-                    let opacity = f(op, end)?;
-                    (if opacity.is_nan() { 0.0 } else { opacity.clamp(0.0, 1.0) }, Some(mat(op, end.wrapping_add(1))?))
-                } else {
+                let [kind, gamma, extend, rest @ ..] = t.get(first..).ok_or(Fail::Bad)? else {
                     return Err(Fail::Bad);
                 };
-                let mut stops = Vec::new();
-                for i in 0..stop_count {
-                    let c = color(at + 2 + 5 * i)?;
-                    stops.push(Stop { pos: f(op, at + 1 + 5 * i)?, c: c.map(|v| v as f32 / 255.0) });
-                }
-                let args = (first + 3..at).map(|k| f(op, k)).collect::<Res<Vec<_>>>()?;
+                let lin = match kind.as_str() {
+                    "lin" => true,
+                    "rad" => false,
+                    _ => return Err(Fail::Bad),
+                };
+                let gamma = match gamma.as_str() {
+                    "22" => Gamma::Srgb,
+                    "10" => Gamma::Linear,
+                    _ => return Err(Fail::Bad),
+                };
+                let ext = Extend::parse(extend).ok_or(Fail::Bad)?;
+                let (args, rest) = rest.split_at_checked(if lin { 4 } else { 6 }).ok_or(Fail::Bad)?;
+                let (count, rest) = rest.split_first().ok_or(Fail::Bad)?;
+                let stop_count = num(count).and_then(|n| usize::try_from(n).ok())
+                    .filter(|&n| n <= 12).ok_or(Fail::Bad)?;
+                let stop_fields = stop_count.checked_mul(5).ok_or(Fail::Bad)?;
+                let (stops, brush) = rest.split_at_checked(stop_fields).ok_or(Fail::Bad)?;
+                let (opacity, brush) = match brush {
+                    [] => (1.0, None),
+                    [opacity, matrix @ ..] if matrix.len() == 6 => {
+                        hit(if lin { clause::D2D_GRAD_LINEAR_BRUSH } else { clause::D2D_GRAD_RADIAL_BRUSH });
+                        let opacity = fl(opacity).ok_or(Fail::Bad)?;
+                        (if opacity.is_nan() { 0.0 } else { opacity.clamp(0.0, 1.0) },
+                            Some(floats(matrix.first_chunk().ok_or(Fail::Bad)?)?))
+                    }
+                    _ => return Err(Fail::Bad),
+                };
+                let stops = stops.as_chunks::<5>().0.iter().map(|[pos, r, g, b, a]| {
+                    let c = [r, g, b, a].map(|v| num(v).map(|v| v as f32 / 255.0));
+                    let [Some(r), Some(g), Some(b), Some(a)] = c else { return Err(Fail::Bad); };
+                    Ok(Stop { pos: fl(pos).ok_or(Fail::Bad)?, c: [r, g, b, a] })
+                }).collect::<Res<Vec<_>>>()?;
+                let args = args.iter().map(|word| fl(word).ok_or(Fail::Bad)).collect::<Res<Vec<_>>>()?;
                 let Some(tg) = &mut self.t else {
                     out.push("nort".into());
                     return Ok(());
@@ -4223,13 +4242,15 @@ impl D2d {
                 return Ok(());
             }
             "d2fillmesh" => {
-                if len < 5 || !(len - 5).is_multiple_of(6) {
+                let words = t.get(5..).ok_or(Fail::Bad)?;
+                let (triangles, remainder) = words.as_chunks::<6>();
+                if !remainder.is_empty() {
                     return Err(Fail::Bad);
                 }
                 let color = premultiply(color(1)?);
-                let triangles = (5..len).step_by(6).map(|i| {
-                    Ok([(f(op, i)?, f(op, i + 1)?), (f(op, i + 2)?, f(op, i + 3)?),
-                        (f(op, i + 4)?, f(op, i + 5)?)])
+                let triangles = triangles.iter().map(|words| {
+                    let [ax, ay, bx, by, cx, cy] = floats(words)?;
+                    Ok([(ax, ay), (bx, by), (cx, cy)])
                 }).collect::<Res<Vec<_>>>()?;
                 let Some(tg) = &mut self.t else {
                     out.push("nort".into());
@@ -4416,49 +4437,51 @@ impl D2d {
                 let from_wic = command == "d2bmpwic";
                 let i = n(op, 1)?;
                 let (w, h) = (n(op, 2)?, n(op, 3)?);
-                let source = t.get(4).map(String::as_str);
+                let mut words = t.get(4..).ok_or(Fail::Bad)?;
+                let source = words.first().map(String::as_str);
                 let alpha_only = source == Some("a8");
                 let bgr = from_wic && source == Some("bgr");
                 let straight_bgra = from_wic && source == Some("straight-bgra");
-                let mut data = 4 + usize::from(alpha_only || bgr || straight_bgra);
-                let null_properties = from_wic && t.get(data).is_some_and(|word| word == "nullprops");
+                if alpha_only || bgr || straight_bgra {
+                    words = words.split_first().ok_or(Fail::Bad)?.1;
+                }
+                let null_properties = from_wic && words.first().is_some_and(|word| word == "nullprops");
                 let mut format_matches = true;
                 if null_properties {
-                    data += 1;
-                } else if from_wic && t.get(data).is_some_and(|word| word == "format") {
-                    format_matches = match t.get(data + 1).map(String::as_str) {
-                        Some("unknown") => true,
-                        Some("a8") => alpha_only,
-                        Some("bgra") => !alpha_only,
+                    words = words.split_first().ok_or(Fail::Bad)?.1;
+                } else if let [flag, format, rest @ ..] = words && from_wic && flag == "format" {
+                    format_matches = match format.as_str() {
+                        "unknown" => true,
+                        "a8" => alpha_only,
+                        "bgra" => !alpha_only,
                         _ => return Err(Fail::Bad),
                     };
-                    data += 2;
+                    words = rest;
                 }
-                let mut alpha = if !null_properties && t.get(data).is_some_and(|word| word == "alpha") {
-                    data += 2;
-                    t.get(data - 1).and_then(|word| BitmapAlpha::parse(word)).ok_or(Fail::Bad)?
+                let mut alpha = if let [flag, alpha, rest @ ..] = words && !null_properties && flag == "alpha" {
+                    words = rest;
+                    BitmapAlpha::parse(alpha).ok_or(Fail::Bad)?
                 } else if from_wic {
                     BitmapAlpha::Unknown
                 } else {
                     BitmapAlpha::Premultiplied
                 };
-                if from_wic && t.get(data).is_some_and(|word| word == "wicdpi") {
+                if let [flag, x, y, rest @ ..] = words && from_wic && flag == "wicdpi" {
                     // The imported bitmap's DPI comes from its Direct2D properties.
-                    f(op, data + 1)?;
-                    f(op, data + 2)?;
-                    data += 3;
+                    fl(x).ok_or(Fail::Bad)?;
+                    fl(y).ok_or(Fail::Bad)?;
+                    words = rest;
                 }
-                let dpi = if !null_properties && t.get(data).is_some_and(|word| word == "dpi") {
-                    let dpi = (f(op, data + 1)?, f(op, data + 2)?);
-                    data += 3;
-                    dpi
+                let dpi = if let [flag, x, y, rest @ ..] = words && !null_properties && flag == "dpi" {
+                    words = rest;
+                    (fl(x).ok_or(Fail::Bad)?, fl(y).ok_or(Fail::Bad)?)
                 } else if from_wic {
                     (0.0, 0.0)
                 } else {
                     (96.0, 96.0)
                 };
                 let bytes_per_pixel = if alpha_only { 1 } else { 4 };
-                let [hexs] = t.get(data..).ok_or(Fail::Bad)? else { return Err(Fail::Bad); };
+                let [hexs] = words else { return Err(Fail::Bad); };
                 let slot = Self::bitmap_slot(i)?;
                 let dimension = |value| usize::try_from(value).ok().filter(|size| (1..=16).contains(size)).ok_or(Fail::Bad);
                 let (w, h) = (dimension(w)?, dimension(h)?);
@@ -4545,7 +4568,7 @@ impl D2d {
                 let mut at = if from_target { 2usize } else { 3usize };
                 let mut coords = |count: usize| -> Res<Option<Vec<usize>>> {
                     if t.get(at).is_some_and(|word| word == "null") {
-                        at += 1;
+                        at = at.saturating_add(1);
                         return Ok(None);
                     }
                     let end = at.checked_add(count).ok_or(Fail::Bad)?;
@@ -4632,15 +4655,16 @@ impl D2d {
             }
             "d2bmpmem" => {
                 let slot = Self::bitmap_slot(n(op, 1)?)?;
-                let coord = |i: usize| -> Res<usize> {
-                    Self::bitmap_coord(t.get(i).ok_or(Fail::Bad)?)
+                let (rect, pitch, hex) = match t.get(2..).ok_or(Fail::Bad)? {
+                    [whole, pitch, hex] if whole == "null" => (None, pitch, hex),
+                    [l, t, r, b, pitch, hex] => (Some([
+                        Self::bitmap_coord(l)?, Self::bitmap_coord(t)?,
+                        Self::bitmap_coord(r)?, Self::bitmap_coord(b)?,
+                    ]), pitch, hex),
+                    _ => return Err(Fail::Bad),
                 };
-                let whole = t.get(2).is_some_and(|s| s == "null");
-                let at = if whole { 3 } else { 6 };
-                let rect = if whole { None } else { Some([coord(2)?, coord(3)?, coord(4)?, coord(5)?]) };
-                let pitch = coord(at)?;
-                let hex = t.get(at + 1).ok_or(Fail::Bad)?;
-                if len != at + 2 || hex.len() % 2 != 0 {
+                let pitch = Self::bitmap_coord(pitch)?;
+                if hex.len() % 2 != 0 {
                     return Err(Fail::Bad);
                 }
                 let Some(tg) = &mut self.t else {
@@ -4655,22 +4679,33 @@ impl D2d {
                 if l >= r || t >= b || r > bmp.w || b > bmp.h {
                     return Err(Fail::Bad);
                 }
+                let rows = b.checked_sub(t).ok_or(Fail::Bad)?;
                 let pixel_size = if bmp.alpha_only { 1 } else { 4 };
-                let row_bytes = (r - l) * pixel_size;
-                let required = (b - t - 1) as u64 * pitch as u64 + row_bytes as u64;
-                if required > (hex.len() / 2) as u64
+                let row_bytes = r.checked_sub(l).and_then(|width| width.checked_mul(pixel_size)).ok_or(Fail::Bad)?;
+                let required = rows.saturating_sub(1).checked_mul(pitch)
+                    .and_then(|start| start.checked_add(row_bytes)).ok_or(Fail::Bad)?;
+                if required > hex.len() / 2
                     || !hex.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
                 {
                     return Err(Fail::Bad);
                 }
                 let bytes = bitmap_bytes(hex)?;
                 hit(clause::D2D_BITMAP);
-                for row in 0..b - t {
-                    let start = row * pitch;
-                    let source = &bytes[start..start + row_bytes];
-                    let dst = (t + row) * bmp.w + l;
-                    for (pixel, input) in bmp.px[dst..dst + r - l].iter_mut().zip(source.chunks_exact(pixel_size)) {
-                        *pixel = if bmp.alpha_only { [0, 0, 0, input[0]] } else { [input[0], input[1], input[2], input[3]] };
+                let destination = bmp.px.chunks_exact_mut(bmp.w).skip(t).take(rows);
+                if destination.len() != rows {
+                    return Err(Fail::Bad);
+                }
+                for (row, dest) in destination.enumerate() {
+                    let start = row.checked_mul(pitch).ok_or(Fail::Bad)?;
+                    let end = start.checked_add(row_bytes).ok_or(Fail::Bad)?;
+                    let source = bytes.get(start..end).ok_or(Fail::Bad)?;
+                    let dest = dest.get_mut(l..r).ok_or(Fail::Bad)?;
+                    if bmp.alpha_only {
+                        for (pixel, &alpha) in dest.iter_mut().zip(source) {
+                            *pixel = [0, 0, 0, alpha];
+                        }
+                    } else {
+                        dest.copy_from_slice(source.as_chunks::<4>().0);
                     }
                 }
                 out.push("bmpmem 00000000".into());
@@ -4682,18 +4717,10 @@ impl D2d {
                     return Err(Fail::Bad);
                 }
                 let color = color(3)?;
-                let mut at = 7;
-                let mut rect = || -> Res<Option<[f32; 4]>> {
-                    if t.get(at).is_some_and(|word| word == "null") {
-                        at += 1;
-                        return Ok(None);
-                    }
-                    let r = [f(op, at)?, f(op, at + 1)?, f(op, at + 2)?, f(op, at + 3)?];
-                    at += 4;
-                    Ok(Some(r))
-                };
-                let (destination, source) = (rect()?, rect()?);
-                if at != len {
+                let mut words = t.get(7..).ok_or(Fail::Bad)?;
+                let destination = optional_floats::<4>(&mut words)?;
+                let source = optional_floats::<4>(&mut words)?;
+                if !words.is_empty() {
                     return Err(Fail::Bad);
                 }
                 let Some(tg) = &mut self.t else {
@@ -4782,8 +4809,9 @@ impl D2d {
                     let ext = (Extend::parse(word(6)).ok_or(Fail::Bad)?, Extend::parse(word(7)).ok_or(Fail::Bad)?);
                     (1.0, Interp::parse(word(8)).ok_or(Fail::Bad)?, ext, 9)
                 };
-                let extra = if len == rest { None } else if len == rest + if draw { 4 } else { 6 } {
-                    Some((rest..len).map(|k| f(op, k)).collect::<Res<Vec<f32>>>()?)
+                let fields = t.get(rest..).ok_or(Fail::Bad)?;
+                let extra = if fields.is_empty() { None } else if fields.len() == if draw { 4 } else { 6 } {
+                    Some(fields.iter().map(|word| fl(word).ok_or(Fail::Bad)).collect::<Res<Vec<f32>>>()?)
                 } else {
                     return Err(Fail::Bad);
                 };
@@ -5870,7 +5898,7 @@ fn push_layer(tg: &mut Target, composition: LayerComposition, o: f32, bounds: [f
     // D2DERR_LAYER_ALREADY_IN_USE)
     if tg.stack.iter().rev().take(tg.depth as usize).any(|p| matches!(p, Pushed::Layer(_))) {
         hit(clause::D2D_LAYER_INUSE);
-        tg.depth += 1;
+        tg.depth = tg.depth.checked_add(1).ok_or(Fail::Bad)?;
         tg.fail(D2DERR_LAYER_ALREADY_IN_USE, Drawn::Dropped);
         return Ok(());
     }
@@ -5884,7 +5912,7 @@ fn push_layer(tg: &mut Target, composition: LayerComposition, o: f32, bounds: [f
     let opacity = (o * 255.0).round_ties_even().clamp(0.0, 255.0) as u32;
     let below = std::mem::replace(&mut tg.px, vec![[0; 4]; tg.w * tg.h]);
     tg.stack.push(Pushed::Layer(Layer { below, opacity, surface, composition }));
-    tg.depth += 1;
+    tg.depth = tg.depth.checked_add(1).ok_or(Fail::Bad)?;
     Ok(())
 }
 
