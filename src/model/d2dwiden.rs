@@ -996,7 +996,8 @@ impl ScaledDashCursor {
                 return (edge.to, None);
             }
             if distance <= edge.length {
-                if self.edge == 0 && distance < 0.0 {
+                // Stationary cubics can precede the first advancing edge at station zero.
+                if edge.from == 0.0 && distance < 0.0 {
                     return (distance / edge.station_to_source, None);
                 }
                 let distance = distance.max(0.0);

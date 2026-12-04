@@ -746,7 +746,7 @@ fn models_match_windows() {
                 assert_eq!(expected.cases.iter().filter(|(name, _)| name.starts_with("draw-returning-terminal-")).count(),
                     7, "{s}-{arch}: returning cubic terminal dash pixels");
                 assert_eq!(expected.cases.iter().filter(|(name, _)| name.starts_with("widen-leading-dash-boundary-")).count(),
-                    13, "{s}-{arch}: leading stationary dash outlines");
+                    18, "{s}-{arch}: leading stationary dash outlines");
                 assert_eq!(expected.cases.iter().filter(|(name, _)| name.starts_with("draw-leading-dash-boundary-")).count(),
                     4, "{s}-{arch}: leading stationary dash pixels");
                 let pixels = |name: &str| {
