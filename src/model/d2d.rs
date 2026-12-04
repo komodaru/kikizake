@@ -3063,19 +3063,28 @@ impl D2d {
                 let lengths = input.pattern();
                 let (figures, hr) = if input.dash_style == 0 {
                     widen_text(&geometry, width, tolerance, world.as_ref(), Some(style))?
-                } else if lengths.iter().all(|x| *x == 0.0) || lengths.iter().any(|x| x.is_nan()) {
-                    widen_path_text(&geometry, width, tolerance, world.as_ref(), Some(style))?
                 } else {
-                    let cap = super::d2dwiden::Cap::parse(dash).ok_or(Fail::Bad)?;
-                    let pattern = super::d2dwiden::DashPattern { cap, lengths, offset: input.offset };
-                    let (_, round, figs) = shape(&geometry);
-                    let contour = super::d2dwiden::DashContour::for_geometry(&geometry, round);
-                    let figs = super::d2dwiden::widen_dashed(&figs, contour, world.as_ref().unwrap_or(&IDENTITY), width, tolerance, style, pattern)
-                        .map_err(|failure| match failure {
-                            Fail::Unmodeled(_) => Fail::Unmodeled(open::D2D_SIMP),
-                            other @ (Fail::Bad | Fail::Empty | Fail::Crash | Fail::Stalled | Fail::NoInput(_)) => other,
-                        })?;
-                    (sink_text(true, false, &figs), 0)
+                    use super::d2dwiden::{Cap, DashContour, DashPattern, widen_dashed};
+                    let (_, round, source_figs) = shape(&geometry);
+                    let contour = DashContour::for_geometry(&geometry, round);
+                    if lengths.iter().any(|x| x.is_nan())
+                        || contour != DashContour::PointRectangle && lengths.iter().all(|x| *x == 0.0)
+                    {
+                        widen_path_text(&geometry, width, tolerance, world.as_ref(), Some(style))?
+                    } else {
+                        let cap = Cap::parse(dash).ok_or(Fail::Bad)?;
+                        let pattern = DashPattern { cap, lengths, offset: input.offset };
+                        let figs = widen_dashed(&source_figs, contour, world.as_ref().unwrap_or(&IDENTITY), width, tolerance, style, pattern)
+                            .map_err(|failure| match failure {
+                                Fail::Unmodeled(_) => Fail::Unmodeled(open::D2D_SIMP),
+                                other @ (Fail::Bad | Fail::Empty | Fail::Crash | Fail::Stalled | Fail::NoInput(_)) => other,
+                            })?;
+                        if contour == DashContour::PointRectangle && world.is_none() && !figs.is_empty() {
+                            (String::new(), 0x88990011)
+                        } else {
+                            (sink_text(true, false, &figs), 0)
+                        }
+                    }
                 };
                 out.push(format!("widenstyle{figures} hr {hr:08x}"));
             }
@@ -4326,12 +4335,14 @@ impl D2d {
                     }
                     let (polys, skipped) = if let Some((input, style)) = dashed.zip(style) {
                         let lengths = input.pattern();
-                        if lengths.iter().all(|x| *x == 0.0) || lengths.iter().any(|x| x.is_nan()) {
+                        let contour = DashContour::for_geometry(&g, round);
+                        if lengths.iter().any(|x| x.is_nan())
+                            || contour != DashContour::PointRectangle && lengths.iter().all(|x| *x == 0.0)
+                        {
                             widen_for_draw(&figs, round, &world, w, Some(style))?
                         } else {
                             let cap = Cap::parse(input.caps[2]).ok_or(Fail::Bad)?;
                             let pattern = DashPattern { cap, lengths, offset: input.offset };
-                            let contour = DashContour::for_geometry(&g, round);
                             (widen_dashed(&figs, contour, &world, w, 0.25, style, pattern)?, false)
                         }
                     } else {
