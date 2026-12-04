@@ -48279,6 +48279,120 @@ d2target 3 3
 d2bmprt 0 null null
 d2read
 end
+case bitmap-dpi-get-size
+d2target 8 6
+d2bmp 0 13 7 a8 dpi 137 211 00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+d2bmpinfo 0
+end
+case bitmap-dpi-inherit
+d2bmpinfo 0
+d2target 8 6
+d2bmpinfo 0
+d2dpi 150 210
+d2bmp 0 4 2 dpi 0 0 102030ff416243ffb74178ffc89224ff67321fff6b728affb232d1ff1d2e8fff
+d2bmpinfo 0
+d2bmp 1 4 2 102030ff416243ffb74178ffc89224ff67321fff6b728affb232d1ff1d2e8fff
+d2bmpinfo 1
+d2dpi 192 48
+d2bmpinfo 0
+end
+case bitmap-dpi-invalid
+d2target 8 6
+d2bmp 0 4 2 102030ff416243ffb74178ffc89224ff67321fff6b728affb232d1ff1d2e8fff
+d2bmp 0 4 2 dpi 0 96 102030ff416243ffb74178ffc89224ff67321fff6b728affb232d1ff1d2e8fff
+d2bmpinfo 0
+d2bmp 1 4 2 a8 dpi -96 48 4070a0ff204080c0
+d2bmpinfo 1
+d2bmp 1 4 2 a8 dpi NaN 96 4070a0ff204080c0
+d2bmpinfo 1
+d2bmp 0 4 2 a8 dpi 96 48 4070a0ff204080c0
+d2bmpinfo 0
+end
+case bitmap-dpi-infinite
+d2target 8 6
+d2aa aliased
+d2bmp 0 4 2 dpi inf 96 102030ff416243ffb74178ffc89224ff67321fff6b728affb232d1ff1d2e8fff
+d2bmpinfo 0
+d2drawbmp 0 0 0 6 4 1 nearest
+d2read
+end
+case bitmap-dpi-default-destination
+d2target 8 6
+d2aa aliased
+d2bmp 0 4 2 dpi 192 48 102030ff416243ffb74178ffc89224ff67321fff6b728affb232d1ff1d2e8fff
+d2drawbmp 0 null 1 nearest
+d2read
+end
+case bitmap-dpi-target-dpi
+d2target 8 6
+d2aa aliased
+d2bmp 0 4 2 dpi 192 48 102030ff416243ffb74178ffc89224ff67321fff6b728affb232d1ff1d2e8fff
+d2dpi 144 72
+d2drawbmp 0 null 1 nearest
+d2read
+end
+case bitmap-dpi-source-and-default-destination
+d2target 8 6
+d2aa aliased
+d2bmp 0 4 2 dpi 192 48 102030ff416243ffb74178ffc89224ff67321fff6b728affb232d1ff1d2e8fff
+d2drawbmp 0 null 1 nearest 0.5 0 1.5 4
+d2read
+end
+case bitmap-dpi-source-with-stretch
+d2target 8 6
+d2aa aliased
+d2bmp 0 4 2 dpi 192 48 102030ff416243ffb74178ffc89224ff67321fff6b728affb232d1ff1d2e8fff
+d2drawbmp 0 0 0 7 4 1 linear 0.125 0 1.75 3
+d2read
+end
+case bitmap-dpi-brush-transform
+d2target 8 6
+d2aa aliased
+d2bmp 0 4 2 dpi 192 48 102030ff416243ffb74178ffc89224ff67321fff6b728affb232d1ff1d2e8fff
+d2bbrush 0 0 0 8 6 wrap mirror nearest 2 0 0 0.5 1 -1
+d2read
+end
+case bitmap-dpi-aligned-mask
+d2target 8 6
+d2dpi 192 48
+d2aa aliased
+d2bmp 0 4 2 a8 dpi 192 48 4070a0ff204080c0
+d2opacitymask 0 graphics 255 255 255 255 null 0.5 0 1.5 4
+d2read
+end
+case bitmap-dpi-bitmap-copy
+d2target 8 6
+d2aa aliased
+d2bmp 0 3 2 dpi 72 144 000000000000000000000000000000000000000000000000
+d2bmp 1 4 2 dpi 192 48 102030ff416243ffb74178ffc89224ff67321fff6b728affb232d1ff1d2e8fff
+d2bmpcopy 0 1 1 0 2 0 4 2
+d2bmpinfo 0
+d2drawbmp 0 0 0 3 2 1 nearest
+d2read
+end
+case bitmap-dpi-memory-copy
+d2target 8 6
+d2aa aliased
+d2bmp 0 3 2 dpi 192 48 000000000000000000000000000000000000000000000000
+d2bmpmem 0 1 0 3 2 8 102030ff416243ffb74178ffc89224ff
+d2bmpinfo 0
+d2drawbmp 0 0 0 3 2 1 nearest
+d2read
+end
+case bitmap-dpi-render-target-copy
+d2target 8 6
+d2aa aliased
+d2dpi 192 48
+d2fill 0 0 1 4 65 97 120 255
+d2fill 1 0 2 4 180 80 40 255
+d2bmp 0 3 2 dpi 72 144 000000000000000000000000000000000000000000000000
+d2bmprt 0 1 0 1 0 3 2
+d2bmpinfo 0
+d2dpi 96 96
+d2clear 0 0 0 0
+d2drawbmp 0 0 0 3 2 1 nearest
+d2read
+end
 case opacity-mask-aligned-bgra-3
 d2target 8 8
 d2aa aliased

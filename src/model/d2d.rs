@@ -1548,7 +1548,36 @@ pub struct Bitmap {
     alpha_only: bool,
     pub w: usize,
     pub h: usize,
+    dpi: (f32, f32),
     pub px: Vec<[u8; 4]>,
+}
+
+impl Bitmap {
+    fn dip_size(&self) -> [f32; 2] {
+        [self.w as f32 * 96.0 / self.dpi.0, self.h as f32 * 96.0 / self.dpi.1]
+    }
+
+    fn has_drawable_size(&self) -> bool {
+        self.dip_size().into_iter().all(|v| v.is_finite() && v > 0.0)
+    }
+
+    /// Clip the source in bitmap DIPs, then return texel coordinates and the DIP extent.
+    fn sampling_rect(&self, source: Option<[f32; 4]>) -> Option<([f32; 4], [f32; 2])> {
+        let [width, height] = self.dip_size();
+        let (w, h) = (self.w as f32, self.h as f32);
+        let Some([l, t, r, b]) = source else {
+            return Some(([0.0, 0.0, w, h], [width, height]));
+        };
+        let [l, r] = bitmap_source_axis(l, r, width)?;
+        let [t, b] = bitmap_source_axis(t, b, height)?;
+        let pixel = |v, dips, pixels, dpi| {
+            if v == dips { pixels } else { v * (dpi / 96.0) }
+        };
+        Some(([
+            pixel(l, width, w, self.dpi.0), pixel(t, height, h, self.dpi.1),
+            pixel(r, width, w, self.dpi.0), pixel(b, height, h, self.dpi.1),
+        ], [r - l, b - t]))
+    }
 }
 
 /// D2D1_EXTEND_MODE
@@ -3087,7 +3116,7 @@ impl D2d {
                 hit(clause::D2D_COUNT);
                 out.push(format!("count 00000000 {figures} 00000000 {segments}"));
             }
-            "d2target" | "d2aa" | "d2xform" | "d2clear" | "d2fill" | "d2fillg" | "d2fillo" | "d2brush" | "d2read" | "d2bmp" | "d2bmpcopy" | "d2bmprt" | "d2bmpmem" | "d2drawbmp" | "d2bbrush" | "d2opacitymask" | "d2line" | "d2drawrect" => self.draw(op, out)?,
+            "d2target" | "d2aa" | "d2xform" | "d2clear" | "d2fill" | "d2fillg" | "d2fillo" | "d2brush" | "d2read" | "d2bmp" | "d2bmpinfo" | "d2bmpcopy" | "d2bmprt" | "d2bmpmem" | "d2drawbmp" | "d2bbrush" | "d2opacitymask" | "d2line" | "d2drawrect" => self.draw(op, out)?,
             "d2info" | "d2dpi" | "d2tags" | "d2flush" | "d2state" | "d2clip" | "d2unclip" | "d2layer" | "d2poplayer" => self.state(op, out)?,
             // (gradients, geometry strokes: D2D.GRAD, D2D.GRAD.RADIAL, D2D.STROKE.POLY)
             "d2drawg" | "d2drawgstyle" => self.draw(op, out)?,
@@ -4059,7 +4088,14 @@ impl D2d {
                 let i = n(op, 1)?;
                 let (w, h) = (n(op, 2)?, n(op, 3)?);
                 let alpha_only = t.get(4).is_some_and(|format| format == "a8");
-                let data = 4 + usize::from(alpha_only);
+                let mut data = 4 + usize::from(alpha_only);
+                let dpi = if t.get(data).is_some_and(|word| word == "dpi") {
+                    let dpi = (f(op, data + 1)?, f(op, data + 2)?);
+                    data += 3;
+                    dpi
+                } else {
+                    (96.0, 96.0)
+                };
                 let bytes_per_pixel = if alpha_only { 1 } else { 4 };
                 let hexs = t.get(data).ok_or(Fail::Bad)?;
                 if len != data + 1 || !(0..4).contains(&i) || !(1..=16).contains(&w) || !(1..=16).contains(&h)
@@ -4073,13 +4109,40 @@ impl D2d {
                     return Ok(());
                 };
                 hit(clause::D2D_BITMAP);
+                let dpi = if dpi == (0.0, 0.0) { tg.dpi } else { dpi };
+                if !(dpi.0 > 0.0 && dpi.1 > 0.0) {
+                    tg.bitmaps[i as usize] = None;
+                    out.push(format!("bmp {E_INVALIDARG:08x}"));
+                    return Ok(());
+                }
                 let px = if alpha_only {
                     bytes.into_iter().map(|alpha| [0, 0, 0, alpha]).collect()
                 } else {
                     bytes.chunks_exact(4).map(|c| [c[0], c[1], c[2], c[3]]).collect()
                 };
-                tg.bitmaps[i as usize] = Some(Bitmap { alpha_only, w: w as usize, h: h as usize, px });
+                tg.bitmaps[i as usize] = Some(Bitmap { alpha_only, w: w as usize, h: h as usize, dpi, px });
                 out.push("bmp 00000000".into());
+                return Ok(());
+            }
+            "d2bmpinfo" => {
+                let slot = n(op, 1)?;
+                if len != 2 || !(0..4).contains(&slot) {
+                    return Err(Fail::Bad);
+                }
+                let Some(tg) = &self.t else {
+                    out.push("nort".into());
+                    return Ok(());
+                };
+                let Some(bmp) = &tg.bitmaps[slot as usize] else {
+                    out.push("nobmp".into());
+                    return Ok(());
+                };
+                hit(clause::D2D_BITMAP);
+                let [width, height] = bmp.dip_size();
+                let (x, y) = bmp.dpi;
+                let format = if bmp.alpha_only { 65 } else { 87 };
+                out.push(format!("bmpinfo size {} {} px {} {} dpi {} {} fmt {format} 1",
+                    hex(width), hex(height), bmp.w, bmp.h, hex(x), hex(y)));
                 return Ok(());
             }
             "d2bmpcopy" | "d2bmprt" => {
@@ -4249,14 +4312,11 @@ impl D2d {
                 hit(clause::D2D_OPACITY);
                 let full = [0.0, 0.0, bmp.w as f32, bmp.h as f32];
                 let order = |[l, t, r, b]: [f32; 4]| [lo(l, r), lo(t, b), hi(l, r), hi(t, b)];
-                let src = if let Some([l, t, r, b]) = source {
-                    let Some([l, r]) = bitmap_source_axis(l, r, full[2]) else { return Ok(()) };
-                    let Some([t, b]) = bitmap_source_axis(t, b, full[3]) else { return Ok(()) };
-                    [l, t, r, b]
-                } else {
-                    full
-                };
-                let dst = destination.map_or([0.0, 0.0, src[2] - src[0], src[3] - src[1]], order);
+                if !bmp.has_drawable_size() {
+                    return Ok(());
+                }
+                let Some((src, [w, h])) = bmp.sampling_rect(source) else { return Ok(()) };
+                let dst = destination.map_or([0.0, 0.0, w, h], order);
                 let world = tg.device_matrix();
                 if dst.into_iter().chain(world).any(|v| !v.is_finite())
                     || dst[2] <= dst[0] || dst[3] <= dst[1]
@@ -4332,9 +4392,11 @@ impl D2d {
                     tg.fail(WINCODEC_ERR_UNSUPPORTEDPIXELFORMAT, Drawn::Kept);
                     return Ok(());
                 }
+                if !bmp.has_drawable_size() {
+                    return Ok(());
+                }
                 let bmp = bmp.clone();
                 let world = tg.device_matrix();
-                let full = [0.0, 0.0, bmp.w as f32, bmp.h as f32];
                 let (r, place, opacity) = if draw {
                     hit(match interp {
                         Interp::Nearest => clause::D2D_BITMAP_NEAREST,
@@ -4346,18 +4408,13 @@ impl D2d {
                     // other turns the rectangle round onto the texels beyond that edge, which the
                     // clamp repeats, either interpolation; one of no width or height draws nothing)
                     hit(clause::D2D_BITMAP_SRC);
-                    let src = if let Some([l, t, r, b]) = extra.as_deref() {
-                        let Some([l, r]) = bitmap_source_axis(*l, *r, full[2]) else { return Ok(()) };
-                        let Some([t, b]) = bitmap_source_axis(*t, *b, full[3]) else { return Ok(()) };
-                        [l, t, r, b]
-                    } else {
-                        full
-                    };
+                    let source = extra.as_deref().map(|e| [e[0], e[1], e[2], e[3]]);
+                    let Some((src, [w, h])) = bmp.sampling_rect(source) else { return Ok(()) };
                     let r = match destination {
                         Some([l, t, r, b]) if [l, t, r, b].into_iter().all(f32::is_finite) =>
                             [lo(l, r), lo(t, b), hi(l, r), hi(t, b)],
                         Some(_) => return Ok(()),
-                        None => [0.0, 0.0, src[2] - src[0], src[3] - src[1]],
+                        None => [0.0, 0.0, w, h],
                     };
                     if r[2] <= r[0] || r[3] <= r[1] {
                         return Ok(());
@@ -4373,7 +4430,13 @@ impl D2d {
                     (r, place, opacity)
                 } else {
                     hit(clause::D2D_BBRUSH);
-                    let m = extra.as_deref().map_or(IDENTITY, |e| [e[0], e[1], e[2], e[3], e[4], e[5]]);
+                    let mut m = extra.as_deref().map_or(IDENTITY, |e| [e[0], e[1], e[2], e[3], e[4], e[5]]);
+                    let sx = 96.0 / bmp.dpi.0;
+                    let sy = 96.0 / bmp.dpi.1;
+                    m[0] *= sx;
+                    m[1] *= sx;
+                    m[2] *= sy;
+                    m[3] *= sy;
                     (destination.ok_or(Fail::Bad)?, Place::Brush { m: mul(&m, &world), world }, 1.0)
                 };
                 let paint = Paint::Bitmap { bmp: &bmp, place, ext, interp, opacity };

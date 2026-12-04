@@ -788,12 +788,19 @@ static int bitmap_bytes(unsigned char *px, const char *hex, size_t len) {
     }
     return 1;
 }
-/* d2bmp <slot> <w> <h> [a8] <hex>: CreateBitmap at 96 dpi with premultiplied alpha.
- * The input is BGRA by default, or one alpha byte per pixel with a8. -> "bmp <hr>" */
+/* d2bmp <slot> <w> <h> [a8] [dpi x y] <hex>: CreateBitmap with premultiplied alpha.
+ * The input is BGRA unless a8 is specified. The default DPI is 96 on each axis.
+ * A pair of zero DPI values passes the render target's current DPI through CreateBitmap. */
 static void op_bmp(void) {
     long i = num(1), w = num(2), h = num(3);
     int alpha_only = is(4, "a8");
     int data = 4 + alpha_only;
+    FLOAT dpi_x = 96, dpi_y = 96;
+    if (is(data, "dpi")) {
+        dpi_x = fl(data + 1);
+        dpi_y = fl(data + 2);
+        data += 3;
+    }
     long bytes_per_pixel = alpha_only ? 1 : 4;
     if (bad || ntok != data + 1 || i < 0 || i >= BMPS || w < 1 || h < 1 || w > 16 || h > 16
             || (long)strlen(tok[data]) != 2 * w * h * bytes_per_pixel) { bad = 1; return; }
@@ -803,10 +810,29 @@ static void op_bmp(void) {
     if (bm[i]) { ID2D1Bitmap_Release(bm[i]); bm[i] = NULL; }
     D2D1_SIZE_U sz = { (UINT32)w, (UINT32)h };
     DXGI_FORMAT format = alpha_only ? DXGI_FORMAT_A8_UNORM : DXGI_FORMAT_B8G8R8A8_UNORM;
-    D2D1_BITMAP_PROPERTIES bp = { { format, D2D1_ALPHA_MODE_PREMULTIPLIED }, 96, 96 };
+    D2D1_BITMAP_PROPERTIES bp = { { format, D2D1_ALPHA_MODE_PREMULTIPLIED }, dpi_x, dpi_y };
     HRESULT hr = ID2D1RenderTarget_CreateBitmap(rt, sz, px, w * bytes_per_pixel, &bp, &bm[i]);
     if (FAILED(hr)) bm[i] = NULL;
     out("bmp %08lx\n", hr);
+}
+/* d2bmpinfo <slot>: query the stored DPI, DIP size, pixel size and pixel format. */
+static void op_bmpinfo(void) {
+    long slot = num(1);
+    if (bad || ntok != 2 || slot < 0 || slot >= BMPS) { bad = 1; return; }
+    if (!have_rt()) return;
+    ID2D1Bitmap *bitmap = bm[slot];
+    if (!bitmap) { out("nobmp\n"); return; }
+    D2D1_SIZE_F size;
+    D2D1_SIZE_U pixels;
+    D2D1_PIXEL_FORMAT format;
+    FLOAT x, y;
+    ((D2D1_SIZE_F *(WINAPI *)(ID2D1Bitmap *, D2D1_SIZE_F *))bitmap->lpVtbl->GetSize)(bitmap, &size);
+    ((D2D1_SIZE_U *(WINAPI *)(ID2D1Bitmap *, D2D1_SIZE_U *))bitmap->lpVtbl->GetPixelSize)(bitmap, &pixels);
+    ((D2D1_PIXEL_FORMAT *(WINAPI *)(ID2D1Bitmap *, D2D1_PIXEL_FORMAT *))bitmap->lpVtbl->GetPixelFormat)(bitmap, &format);
+    ID2D1Bitmap_GetDpi(bitmap, &x, &y);
+    out("bmpinfo size"); outf(size.width); outf(size.height);
+    out(" px %u %u dpi", pixels.width, pixels.height); outf(x); outf(y);
+    out(" fmt %d %d\n", format.format, format.alphaMode);
 }
 /* d2bmpcopy <dst> <src> <x y|null> <l t r b|null> -> "bmpcopy <hr>" */
 /* d2bmprt <slot> <x y|null> <l t r b|null>: copy pixels from the current WIC target. */
@@ -1003,7 +1029,7 @@ static const struct kz_op d2d_ops[] = {
     { "d2fill", op_fill }, { "d2fillg", op_fill }, { "d2brush", op_brush }, { "d2read", op_read },
     { "d2info", op_info }, { "d2dpi", op_dpi }, { "d2tags", op_tags }, { "d2flush", op_flush },
     { "d2clip", op_clip }, { "d2unclip", op_clip }, { "d2layer", op_layer }, { "d2poplayer", op_layer },
-    { "d2state", op_state }, { "d2fillo", op_fillo }, { "d2grad", op_grad }, { "d2gradg", op_grad }, { "d2bmp", op_bmp },
+    { "d2state", op_state }, { "d2fillo", op_fillo }, { "d2grad", op_grad }, { "d2gradg", op_grad }, { "d2bmp", op_bmp }, { "d2bmpinfo", op_bmpinfo },
     { "d2opacitymask", op_opacitymask }, { "d2bmpcopy", op_bmpcopy }, { "d2bmprt", op_bmpcopy }, { "d2bmpmem", op_bmpmem },
     { "d2drawbmp", op_drawbmp }, { "d2bbrush", op_bbrush }, { "d2line", op_draw }, { "d2drawrect", op_draw },
     { "d2drawg", op_draw }, { "d2drawgstyle", op_draw },
