@@ -2660,6 +2660,12 @@ fn opacity_mask_phase_clear(
 // The sampler keeps seven fractional bits in its filtered alpha.
 const OPACITY_MASK_FILTER_MAX: f32 = 128.0 * 255.0;
 
+// Both weights are in 0..=256 and sum to 256.
+fn interpolate_mask_weights(first: u32, second: u32, weight: u32) -> u32 {
+    first.wrapping_mul(256_u32.wrapping_sub(weight))
+        .wrapping_add(second.wrapping_mul(weight))
+}
+
 fn opacity_mask_color(color: [i64; 4], mask: f32) -> [u8; 4] {
     let [r, g, b, a] = color.map(normalized_brush_byte);
     // WARP modulates the premultiplied brush before converting to bytes.
@@ -2694,7 +2700,7 @@ fn opacity_mask_color_clear(bmp: &Bitmap, color: [i64; 4], sample: [f64; 2], mar
             let top = q >> 8;
             let fy = (q & 255) as u32;
             let bottom = top.saturating_add(1).min(last_y);
-            (alpha(x, top) * (256 - fy) + alpha(x, bottom) * fy) >> 1
+            interpolate_mask_weights(alpha(x, top), alpha(x, bottom), fy) >> 1
         }).fold((u32::MAX, 0), |(low, high), value| (low.min(value), high.max(value)))
     };
     // Bound each column independently. Horizontal interpolation has
@@ -2704,8 +2710,8 @@ fn opacity_mask_color_clear(bmp: &Bitmap, color: [i64; 4], sample: [f64; 2], mar
         let fx = (q & 255) as u32;
         let (left_low, left_high) = column_bounds(left);
         let (right_low, right_high) = column_bounds(left.saturating_add(1).min(last_x));
-        (low.min((left_low * (256 - fx) + right_low * fx) >> 8),
-            high.max((left_high * (256 - fx) + right_high * fx) >> 8))
+        (low.min(interpolate_mask_weights(left_low, right_low, fx) >> 8),
+            high.max(interpolate_mask_weights(left_high, right_high, fx) >> 8))
     });
     opacity_mask_color(color, low as f32 / OPACITY_MASK_FILTER_MAX)
         == opacity_mask_color(color, high as f32 / OPACITY_MASK_FILTER_MAX)
@@ -2833,8 +2839,8 @@ fn opacity_mask_sample(bmp: &Bitmap, map: MaskMap, x: usize, y: usize) -> f32 {
     };
     // The vertical pass keeps seven fractional bits. The horizontal pass
     // truncates back to that precision before the sample modulates the brush.
-    let col = |x| (alpha(x, j) * (256 - fy) + alpha(x, j.saturating_add(1)) * fy) >> 1;
-    let filtered = (col(i) * (256 - fx) + col(i.saturating_add(1)) * fx) >> 8;
+    let col = |x| interpolate_mask_weights(alpha(x, j), alpha(x, j.saturating_add(1)), fy) >> 1;
+    let filtered = interpolate_mask_weights(col(i), col(i.saturating_add(1)), fx) >> 8;
     filtered as f32 / OPACITY_MASK_FILTER_MAX
 }
 
