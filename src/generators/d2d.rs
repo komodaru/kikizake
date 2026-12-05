@@ -16213,6 +16213,20 @@ end");
 {ops}
 end");
     }
+    for (name, commands) in [
+        ("clamp-x", "d2target 2 2\nd2grad 0 0 2 2 lin 22 clamp 1 2 4 3 2 0 255 0 0 255 1 0 0 255 255 1 1e-12 0 0 1e-35 0 0\nd2read"),
+        ("clamp-y", "d2target 2 2\nd2grad 0 0 2 2 lin 22 clamp 1 2 4 3 2 0 255 0 0 255 1 0 0 255 255 1 1e-35 0 0 1e-12 0 0\nd2read"),
+        ("clamp-reversed", "d2target 2 2\nd2grad 0 0 2 2 lin 22 clamp 0 0 -4 4 2 0 255 0 0 255 1 0 0 255 255 1 1e-12 0 0 1e-35 0 0\nd2read"),
+        ("clamp-collapsed-endpoint", "d2target 2 2\nd2grad 0 0 2 2 lin 22 clamp 0 0 4 0 2 0 255 0 0 255 1 0 0 255 255 1 1e-35 0 0 1e-12 0 0\nd2read"),
+        ("wrap-axis", "d2target 2 2\nd2grad 0 0 2 2 lin 22 wrap 1 2 4 3 2 0 255 0 0 255 1 0 0 255 255 1 1.0 0 0 1e-35 0 0\nd2read"),
+        ("mirror-polygon", "d2target 4 4\nd2clear 12 40 90 200\nd2path 0 alt m -2 1 3 -1 7 3 4 7 1 5 z\nd2gradg 0 lin 10 mirror -2 1 -7 2 3 0 255 0 0 255 .375 0 220 100 140 1 0 0 255 255 .75 1.0 0 0 -2.407412430484045e-35 1e-21 -1e-27\nd2read"),
+        ("wrap-turned-brush", "d2target 4 4\nd2clear 12 40 90 200\nd2path 0 alt m -2 1 3 -1 7 3 4 7 1 5 z\nd2grad -2 -2 6 6 lin 10 wrap -2 1 -3 -4 3 0 255 0 0 255 .375 0 220 100 140 1 0 0 255 255 .75 0 8.0 1.6543612251060553e-24 0 0 0\nd2read"),
+        ("clamp-polygon", "d2target 6 6\nd2path 0 alt m -1 1 3 -1 7 3 4 7 1 5 z\nd2xform 1 0 0 1 0 0\nd2gradg 0 lin 22 clamp 0 0 4 4 2 0 255 0 0 255 1 0 0 255 255 1 8.271806125530277e-25 0 0 5.421010862427522e-20 0 0\nd2read"),
+    ] {
+        writeln!(s, "case linear-projection-underflow-{name}
+{commands}
+end");
+    }
     s
 }
 

@@ -1904,3 +1904,163 @@ d3dviewport 1 2 8 7
 d3dtri 0xffafe04b 447892 343158 447892 -358210 -428818 343158
 d3ddump
 end
+case line-guard-rational-phase-margin-mmx-24
+d3d 7
+d3ddev mmx 24 15 13
+d3drs set 22 1
+d3dclear 0
+d3dviewport 2 0 11 8
+d3dline 0xffafe04b 481526 80306 -354886 -59096
+d3ddump
+end
+case wire-guard-rational-phase-margin-mmx-24
+d3d 7
+d3ddev mmx 24 15 13
+d3drs set 22 1
+d3drs set 8 2
+d3drs set 9 2
+d3dclear 0
+d3dviewport 3 2 8 9
+d3dtri 0xffafe04b 379583 -426808 -141129 158993 379583 158993
+d3ddump
+end
+case line-guard-rational-phase-margin-mmx-32
+d3d 7
+d3ddev mmx 32 15 13
+d3drs set 22 1
+d3dclear 0
+d3dviewport 1 2 10 8
+d3dline 0xffafe04b -801649 -1048370 800172 1046319
+d3ddump
+end
+case wire-guard-rational-phase-margin-mmx-32
+d3d 7
+d3ddev mmx 32 15 13
+d3drs set 22 1
+d3drs set 8 2
+d3drs set 9 2
+d3dclear 0
+d3dviewport 1 2 8 7
+d3dtri 0xffafe04b 79773 -170557 -211609 453833 -211609 -170557
+d3ddump
+end
+case line-guard-rational-phase-margin-mmx-555
+d3d 7
+d3ddev mmx 555 15 13
+d3drs set 22 1
+d3dclear 0
+d3dviewport 3 2 8 7
+d3dline 0xffafe04b -508892 392696 504904 -389278
+d3ddump
+end
+case wire-guard-rational-phase-margin-mmx-555
+d3d 7
+d3ddev mmx 555 15 13
+d3drs set 22 1
+d3drs set 8 2
+d3drs set 9 2
+d3dclear 0
+d3dviewport 1 2 12 7
+d3dtri 0xffafe04b -346177 -452653 369694 483486 -346177 483486
+d3ddump
+end
+case line-guard-rational-phase-margin-mmx-565
+d3d 7
+d3ddev mmx 565 15 13
+d3drs set 22 1
+d3dclear 0
+d3dviewport 2 1 11 6
+d3dline 0xffafe04b 349358 271780 -488731 -380067
+d3ddump
+end
+case wire-guard-rational-phase-margin-mmx-565
+d3d 7
+d3ddev mmx 565 15 13
+d3drs set 22 1
+d3drs set 8 2
+d3drs set 9 2
+d3dclear 0
+d3dviewport 0 2 8 8
+d3dtri 0xffafe04b 377668 480705 -199073 -253329 -199073 480705
+d3ddump
+end
+case line-guard-rational-phase-margin-rgb-24
+d3d 7
+d3ddev rgb 24 15 13
+d3drs set 22 1
+d3dclear 0
+d3dviewport 3 2 7 7
+d3dline 0xffafe04b -211320 176303 288240 -239997
+d3ddump
+end
+case wire-guard-rational-phase-margin-rgb-24
+d3d 7
+d3ddev rgb 24 15 13
+d3drs set 22 1
+d3drs set 8 2
+d3drs set 9 2
+d3dclear 0
+d3dviewport 1 0 12 7
+d3dtri 0xffafe04b -434752 -521834 277763 333184 277763 -521834
+d3ddump
+end
+case line-guard-rational-phase-margin-rgb-32
+d3d 7
+d3ddev rgb 32 15 13
+d3drs set 22 1
+d3dclear 0
+d3dviewport 3 1 11 10
+d3dline 0xffafe04b -996938 1042905 997334 -1043123
+d3ddump
+end
+case wire-guard-rational-phase-margin-rgb-32
+d3d 7
+d3ddev rgb 32 15 13
+d3drs set 22 1
+d3drs set 8 2
+d3drs set 9 2
+d3dclear 0
+d3dviewport 2 0 7 8
+d3dtri 0xffafe04b 1045605 -990333 -1045475 990337 -1045475 -990333
+d3ddump
+end
+case line-guard-rational-phase-margin-rgb-555
+d3d 7
+d3ddev rgb 555 15 13
+d3drs set 22 1
+d3dclear 0
+d3dviewport 3 2 8 8
+d3dline 0xffafe04b 172342 254524 -454624 -672039
+d3ddump
+end
+case wire-guard-rational-phase-margin-rgb-555
+d3d 7
+d3ddev rgb 555 15 13
+d3drs set 22 1
+d3drs set 8 2
+d3drs set 9 2
+d3dclear 0
+d3dviewport 2 1 10 11
+d3dtri 0xffafe04b -1041016 744275 1047609 -748623 1047609 744275
+d3ddump
+end
+case line-guard-rational-phase-margin-rgb-565
+d3d 7
+d3ddev rgb 565 15 13
+d3drs set 22 1
+d3dclear 0
+d3dviewport 0 2 10 10
+d3dline 0xffafe04b 4765 215765 -7955 -370415
+d3ddump
+end
+case wire-guard-rational-phase-margin-rgb-565
+d3d 7
+d3ddev rgb 565 15 13
+d3drs set 22 1
+d3drs set 8 2
+d3drs set 9 2
+d3dclear 0
+d3dviewport 1 0 11 8
+d3dtri 0xffafe04b -106042 29014 115520 -31412 115520 29014
+d3ddump
+end

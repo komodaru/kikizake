@@ -2129,8 +2129,9 @@ impl Ramp {
             let k = 1.0 / ln;
             let n = (n.0 * k, n.1 * k);
             let d = (p1.1 - p0.1) * n.0 + (p1.0 - p0.0) * n.1;
-            // A zero projection keeps the transformed endpoint.
-            if d != 0.0 {
+            // Keep the transformed endpoint when the squared projection
+            // underflows. This preserves the mapped brush direction.
+            if d * d != 0.0 {
                 p1 = (d * n.1 + p0.0, d * n.0 + p0.1);
             }
         }
