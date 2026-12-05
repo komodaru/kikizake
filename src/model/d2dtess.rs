@@ -1173,12 +1173,21 @@ fn scan_in(wind: bool, figs: &[Vec<Pt>], workspace_factor: W, centered_cubic: bo
                 // the grid center, and its original intersection supplies
                 // the crossing for both chains.
                 let right_rows = W::from(right_span.s.1.wrapping_add(right_span.e.1));
-                (left_tail.line == edge(second.edge)?.line && right_tail.line == edge(first.edge)?.line
-                    && left_span.tag == right_span.tag && left_span.dir != right_span.dir
-                    && left_tail.a != Q::int(left_span.s) && right_tail.a == Q::int(right_span.s)
+                let left_first = left_tail.a == Q::int(left_span.s);
+                let right_first = right_tail.a == Q::int(right_span.s);
+                let uncut_right_anchor = !left_first && right_first
                     && right_span.s.1 > 0 && right_span.e.1 > left_span.e.1
                     && (right_span.e.1 < 0 || right_span.e.1 == 0 && left_span.e.0 > left_span.s.0)
-                    && v.y.shl(1) < right_rows * v.d)
+                    && v.y.shl(1) < right_rows * v.d;
+                // A recut right span that surrounds the uncut left span
+                // can keep its original intersection at this exchange.
+                let left_rows = W::from(left_span.s.1.wrapping_add(left_span.e.1));
+                let recut_right_anchor = left_first && !right_first
+                    && right_span.s.1 > left_span.s.1 && right_span.e.1 < left_span.e.1
+                    && (right_span.e.0 > right_span.s.0 || left_span.e.1 > 0 || v.y.shl(1) > left_rows * v.d);
+                (left_tail.line == edge(second.edge)?.line && right_tail.line == edge(first.edge)?.line
+                    && left_span.tag == right_span.tag && left_span.dir != right_span.dir
+                    && (uncut_right_anchor || recut_right_anchor))
                     .then(|| pair_point(right_span, left_span, right_tail.line < left_tail.line))
             } else {
                 None
