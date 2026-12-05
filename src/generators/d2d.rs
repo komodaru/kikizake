@@ -1007,6 +1007,33 @@ fn probes(s: &mut String, r: &mut XorShift32) {
     writeln!(s, "case tesshuge-0\nd2path 0 alt m -300000 -300000 300000 -300000 0 300000 z\nd2tess 0\nend");
     writeln!(s, "case strkinf-0\nd2target 16 12\nd2path 0 alt m 2 2 12 4 4 10 z\nd2drawg 0 inf 255 255 255 255\nd2read\nend");
     writeln!(s, "case pareahuge-4\nd2ell 0 200000000 100000000 300000000 150000000\nd2area 0\nend");
+    writeln!(s, "case workspace-cubic-self-crossing-outline-curve-anchor
+d2path 0 alt m -3e+13 -2e+13 c -1e+13 6e+13 1e+13 -6e+13 3e+13 2e+13 3e+13 -2e+13 -3e+13 2e+13 z
+d2outline 0 19531250000
+end
+case workspace-cubic-self-crossing-outline-straight-on-center-row
+d2path 0 alt m 2e+13 2.75e+13 c -6e+13 1.75e+13 6e+13 -1.75e+13 -2e+13 -2.75e+13 2e+13 -3.25e+13 -2e+13 3.25e+13 z
+d2outline 0 9765625000
+end
+case workspace-cubic-self-crossing-outline-shifted-straight-anchor
+d2path 0 alt m -2.99999904633e+13 -2.00000047684e+13 c -9.99999046326e+12 5.99999952316e+13 1.00000095367e+13 -6.00000047684e+13 3.00000095367e+13 1.99999952316e+13 3.00000095367e+13 -2.00000047684e+13 -2.99999904633e+13 1.99999952316e+13 z
+d2outline 0 19531250000
+end
+case workspace-cubic-self-crossing-intersect-straight-anchor
+d2path 0 alt m -3e+13 -2e+13 c -1e+13 6e+13 1e+13 -6e+13 3e+13 2e+13 3e+13 -2e+13 -3e+13 2e+13 z
+d2path 1 wind m -2e+13 -1e+13 2e+13 -1e+13 2e+13 1e+13 -2e+13 1e+13 z
+d2combine 0 1 intersect 19531250000
+end
+case workspace-cubic-self-crossing-intersect-mirrored-contour
+d2path 0 alt m -1.05553082712e+14 -8.35629004882e+13 c 2.11106266087e+14 -4.39804818883e+13 -2.11106198979e+14 4.39804483338e+13 1.05553149821e+14 8.35628669338e+13 -7.03687106232e+13 6.15726343782e+13 7.03687777321e+13 -6.15726679327e+13 z
+d2path 1 wind m -3.51843385344e+13 -7.4766807466e+13 -3.51843385344e+13 6.59706808893e+13 3.51844056433e+13 7.47667739116e+13 3.51844056433e+13 -6.59707144438e+13 z
+d2combine 0 1 intersect 137438953472
+end
+case workspace-cubic-self-crossing-xor-straight-anchor
+d2path 0 alt m -2.41892558111e+13 -1.75921860444e+13 c -1.53931627889e+13 5.27765581332e+13 1.53931627889e+13 -5.27765581332e+13 2.41892558111e+13 1.75921860444e+13 2.85873023222e+13 -1.75921860444e+13 -2.85873023222e+13 1.75921860444e+13 z
+d2path 1 wind m -1.64926744166e+13 -8.79609302221e+12 1.86916976722e+13 -8.79609302221e+12 1.64926744166e+13 8.79609302221e+12 -1.86916976722e+13 8.79609302221e+12 z
+d2combine 0 1 xor 17179869184
+end");
     writeln!(s, "case tesshuge-1\nd2path 0 alt m -1e13 -1e13 1e13 -1e13 0 1e13 z\nd2tess 0\nend");
     writeln!(s, "case strknan-0\nd2target 16 12\nd2path 0 alt m 2 2 12 4 4 10 z\nd2drawg 0 NaN 255 255 255 255\nd2read\nend");
 }
