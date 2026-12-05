@@ -141,13 +141,17 @@ pub fn pieces(p: &Parsed, cps: &[u32]) -> Res<Vec<Piece>> {
     for &c in cps {
         let g = glyph_of(p, c);
         let (pick, range, glyph) = if g != 0 {
-            (Pick::Own, None, (g, p.hmtx[g as usize].0))
+            let &(advance, _) = p.hmtx.get(usize::from(g)).ok_or(Fail::Bad)?;
+            (Pick::Own, None, (g, advance))
         } else {
             hit(clause::DW_FALLBACK_FONTS);
             // (a character outside the table: the generators never write one)
             match sys(c).ok_or(Fail::Bad)? {
                 (b, Some((s, g, a))) => (Pick::Sys(s), Some(b), (g, a)),
-                (b, None) => (Pick::None, Some(b), (0, p.hmtx[0].0)),
+                (b, None) => {
+                    let &(advance, _) = p.hmtx.first().ok_or(Fail::Bad)?;
+                    (Pick::None, Some(b), (0, advance))
+                }
             }
         };
         match v.last_mut() {
