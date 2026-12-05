@@ -549,6 +549,15 @@ impl LineWalk {
 
 /// d3dim700's LineSetup and WalkLinePattern (line)
 pub fn walk_line(v: [(i64, i64); 2], lastpixel: bool) -> Res<LineWalk> {
+    walk_line_with_clip(v, lastpixel, None)
+}
+
+/// Pixels inside the clip, sampled at the same phase as the whole walk.
+pub(crate) fn line_pixels_in(v: [(i64, i64); 2], lastpixel: bool, clip: Clip) -> Res<Vec<(i64, i64)>> {
+    Ok(walk_line_with_clip(v, lastpixel, Some(clip))?.px)
+}
+
+fn walk_line_with_clip(v: [(i64, i64); 2], lastpixel: bool, clip: Option<Clip>) -> Res<LineWalk> {
     let bad = || Fail::Bad;
     let none = LineWalk { px: Vec::new(), off: 0, inv: 0.0 };
     let [(x0, y0), (x1, y1)] = v;
@@ -598,14 +607,57 @@ pub fn walk_line(v: [(i64, i64); 2], lastpixel: bool) -> Res<LineWalk> {
         fraction
     });
     let s31 = i128::from(trunc(slope * two31).ok_or_else(bad)?);
+    let (first, end) = if let Some(clip) = clip {
+        let (lo, hi) = if xmajor { (clip.l, clip.r) } else { (clip.t, clip.b) };
+        let (first, end) = if st > 0 {
+            (lo.saturating_sub(c0), hi.saturating_sub(c0))
+        } else {
+            (c0.saturating_sub(hi).saturating_add(1), c0.saturating_sub(lo).saturating_add(1))
+        };
+        (first.max(0), end.min(count))
+    } else {
+        (0, count)
+    };
     let mut out = Vec::new();
-    for k in 0..count {
+    for k in first..end {
         let minor = i128::from(i0).wrapping_add(frac.wrapping_add(i128::from(k).wrapping_mul(s31)).div_euclid(1 << 31));
         let minor = i64::try_from(minor).ok().ok_or_else(bad)?;
         let major = c0.wrapping_add(k.wrapping_mul(st));
-        out.push(if xmajor { (major, minor) } else { (minor, major) });
+        let (x, y) = if xmajor { (major, minor) } else { (minor, major) };
+        if clip.is_none_or(|clip| clip.contains(x, y)) {
+            out.push((x, y));
+        }
     }
     Ok(LineWalk { px: out, off, inv })
+}
+
+#[cfg(test)]
+#[test]
+fn viewport_line_walk_matches_filtering_the_whole_walk() {
+    let clips = [
+        Clip { l: -3, t: -1, r: 5, b: 4 },
+        Clip { l: 2, t: 3, r: 3, b: 8 },
+        Clip { l: 20, t: 20, r: 25, b: 25 },
+    ];
+    for endpoints in [
+        [(-65_535, -34_137), (65_520, 34_256)],
+        [(-65_535, 940), (65_520, -819)],
+        [(-32_888, -65_535), (33_001, 65_520)],
+        [(1_138, -65_535), (-1_008, 65_520)],
+        [(-8, 8), (63, -40)],
+        [(15, 9), (56, 56)],
+        [(16, 32), (16, 32)],
+    ] {
+        for vertices in [endpoints, [endpoints[1], endpoints[0]]] {
+            for lastpixel in [false, true] {
+                let whole = walk_line(vertices, lastpixel).unwrap();
+                for clip in clips {
+                    let expected: Vec<_> = whole.px.iter().copied().filter(|&(x, y)| clip.contains(x, y)).collect();
+                    assert_eq!(line_pixels_in(vertices, lastpixel, clip).unwrap(), expected);
+                }
+            }
+        }
+    }
 }
 
 #[cfg(test)]
