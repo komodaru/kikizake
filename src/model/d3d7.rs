@@ -804,7 +804,7 @@ impl D3d7 {
                         let fmt = d.rt.fmt;
                         ramp_writes(&mut d.spans, &mut d.heap, &st, &tri, Prim::Line, d.rt.w, d.rt.h, fmt)?
                     }
-                    Family::Soft { .. } if line_outside_clip(v, clip) => {
+                    Family::Soft { .. } if outside_clip(v, clip) => {
                         hit(clause::D3D7_LINE);
                         Vec::new()
                     },
@@ -821,7 +821,7 @@ impl D3d7 {
                         let measured_phase = if axial {
                             a == b || one_end_inside || keep_exit_color
                         } else {
-                            a == b && plain_color && (guard_diagonal_phase(v)
+                            plain_color && (a == b && guard_diagonal_phase(v)
                                 || st.lastpixel && !st.specular && st.fog.is_none()
                                     && d.rt.depth.is_none() && guard_line_phase(v))
                         };
@@ -1356,8 +1356,8 @@ fn guard_diagonal_phase([(ax, ay), (bx, by)]: [(i64, i64); 2]) -> bool {
         && [ax, ay, bx, by].into_iter().all(|v| v.unsigned_abs() <= 1 << 22)
 }
 
-/// Phase-stable solid lines crossing opposite planes of the dominant axis.
-/// For larger reduced denominators, require both intersections to stay away
+/// Phase-stable solid lines crossing a guard plane of the dominant axis.
+/// For larger reduced denominators, require every crossing to stay away
 /// from the half-subpixel boundary. Larger coordinates require more margin.
 fn guard_line_phase([(ax, ay), (bx, by)]: [(i64, i64); 2]) -> bool {
     let extent = [ax, ay, bx, by].into_iter().map(i64::unsigned_abs).max().unwrap_or_default();
@@ -1372,7 +1372,11 @@ fn guard_line_phase([(ax, ay), (bx, by)]: [(i64, i64); 2]) -> bool {
     let ((u, v), (end_u, end_v)) = if a.0 <= b.0 { (a, b) } else { (b, a) };
     let lo = -65_536_i64;
     let hi = 65_520_i64;
-    if u >= lo || end_u <= hi {
+    let cuts_lo = u < lo;
+    let cuts_hi = end_u > hi;
+    if !(cuts_lo || cuts_hi) || u >= hi || end_u <= lo
+        || (!cuts_lo && !(lo..=hi).contains(&v)) || (!cuts_hi && !(lo..=hi).contains(&end_v))
+    {
         return false;
     }
     let run = end_u.wrapping_sub(u);
@@ -1381,7 +1385,7 @@ fn guard_line_phase([(ax, ay), (bx, by)]: [(i64, i64); 2]) -> bool {
     let minor = rise.unsigned_abs();
     let short_period = (2..=5).any(|d| minor.wrapping_mul(d) % major == 0);
     let margin_scale = if extent <= 1 << 19 { 4 } else { 2 };
-    [lo, hi].into_iter().all(|plane| {
+    [(lo, cuts_lo), (hi, cuts_hi)].into_iter().filter(|&(_, cut)| cut).all(|(plane, _)| {
         let crossing = v.wrapping_mul(run).wrapping_add(plane.wrapping_sub(u).wrapping_mul(rise));
         if crossing <= lo.wrapping_mul(run) || crossing >= hi.wrapping_mul(run) {
             return false;
@@ -1393,11 +1397,12 @@ fn guard_line_phase([(ax, ay), (bx, by)]: [(i64, i64); 2]) -> bool {
     })
 }
 
-/// A software line-list primitive past a viewport side is rejected before snapping.
-/// Wireframe triangle edges are rasterized according to the triangle path.
-fn line_outside_clip([(ax, ay), (bx, by)]: [(i64, i64); 2], clip: Clip) -> bool {
-    ax.max(bx) < clip.l.wrapping_mul(16) || ay.max(by) < clip.t.wrapping_mul(16)
-        || ax.min(bx) >= clip.r.wrapping_mul(16) || ay.min(by) >= clip.b.wrapping_mul(16)
+/// Software lines and guarded wireframes wholly outside a viewport side are rejected before snapping.
+fn outside_clip<const N: usize>(vertices: [(i64, i64); N], clip: Clip) -> bool {
+    vertices.iter().all(|(x, _)| *x < clip.l.wrapping_mul(16))
+        || vertices.iter().all(|(_, y)| *y < clip.t.wrapping_mul(16))
+        || vertices.iter().all(|(x, _)| *x >= clip.r.wrapping_mul(16))
+        || vertices.iter().all(|(_, y)| *y >= clip.b.wrapping_mul(16))
 }
 
 /// Whether a vertex in sixteenths lies in the software guard band −4096..4095.
@@ -1875,6 +1880,10 @@ fn draw_tri(dev: &mut Device, st: &States, tri: &Tri) -> Res<()> {
         (Fill::Point, Family::Soft { .. } | Family::Hw { .. }) => point_writes(family, dev.ver, st, tri, w, h)?,
         (Fill::Wireframe, Family::Soft { .. } | Family::Hw { .. }) => {
             if matches!(family, Family::Soft { .. }) && dev.ver == Ver::V7 && dev.viewport.is_some() && !in_guard(&v) {
+                if dev.viewport.is_some_and(|clip| outside_clip(v, clip)) {
+                    hit(clause::D3D7_WIREFRAME);
+                    return Ok(());
+                }
                 let [a, b, c] = v;
                 let measured_edges = [a, b, c].into_iter().all(|(x, y)| {
                     x.unsigned_abs() <= 1 << 22 && y.unsigned_abs() <= 1 << 22

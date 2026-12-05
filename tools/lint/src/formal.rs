@@ -109,7 +109,12 @@ pub fn lakefile(rel: &str, text: &str) -> Vec<String> {
 pub const FORMAL_RAN: &[(&str, &str)] = &[
     ("\n  pull_request:", "it runs on pull requests too"),
     ("successfully verified harnesses, 0 failures\" kani.log ||", "the Kani job fails when no harness was verified"),
-    ("grep -qE \"mirrors\" lean.log ||", "the Lean job fails when no mirror was compared"),
+    (r#"[ "$workers" -gt 0 ] || exit 1"#, "the Lean job requires at least one shard"),
+    (r#"--shard "$shard" "$workers""#, "the Lean command receives its shard and the total shard count"),
+    (r#"wait "$pid" || failed=1"#, "the Lean job checks every shard's exit status"),
+    (r#"grep -qE '^[1-9][0-9]* mirrors, 0 differ from the model$' "lean-$shard.log" || failed=1"#,
+        "the Lean job requires a nonempty successful comparison in each shard"),
+    (r#"exit "$failed""#, "any missing or failing Lean shard fails the job"),
     ("[ \"$n\" -gt 0 ] ||", "the TLA+ job fails when it ran no configuration"),
 ];
 
