@@ -9541,6 +9541,7 @@ end");
     }
     opacity_mask_affine_fractional_scale_cases(&mut s);
     opacity_mask_visible_ratio_cases(&mut s);
+    opacity_mask_visible_affine_ratio_cases(&mut s);
     s
 }
 
@@ -13974,6 +13975,47 @@ d2opacitymask 0 graphics 147 59 206 197 -0.5 -0.1875 0.75 1.5 null
 d2read"),
     ] {
         writeln!(s, "case opacity-mask-filtered-visible-ratio-{name}
+{commands}
+end");
+    }
+}
+
+fn opacity_mask_visible_affine_ratio_cases(s: &mut String) {
+    for (name, commands) in [
+        ("a8-shear", "d2target 12 12
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 7 3 a8 dpi 96 96 cbaed3cef425932785e6b39e8a99c756b5bc0103c9
+d2dpi 96 96
+d2xform 2 1.0 0 0.5 6.75 3
+d2opacitymask 0 graphics 255 255 255 255 0.375 -0.0625 3.375 3.9375 0.0625 0.0625 1.0625 3.9375
+d2read"),
+        ("bgra-reflected-shear", "d2target 8 12
+d2aa aliased
+d2clear 22 111 73 126
+d2bmp 0 2 9 dpi 96 96 00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff
+d2dpi 96 96
+d2xform -2 0.25 0.5 2 10.5 5.5
+d2opacitymask 0 graphics 255 255 255 255 0.4375 0.375 5.6875 1.625 0.25 -0.0625 1.1875 2.1875
+d2read"),
+        ("bgra-target-dpi", "d2target 6 6
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 4 16 dpi 96 96 00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff
+d2dpi 168 312
+d2xform -2 -2 1.0 -0.25 7 4.25
+d2opacitymask 0 graphics 255 255 255 255 1.0625 -1.25 5.0625 3.5625 -0.0625 0.125 4.0625 7.3125
+d2read"),
+        ("a8-bitmap-dpi-reflected", "d2target 12 8
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 8 a8 dpi 192 96 14ed945f92aca84126fcb920ee38976a4b1ab2fe2f858583
+d2dpi 288 96
+d2xform 1.25 -1.125 -0.4375 -0.5 4 5.75
+d2opacitymask 0 natural 147 59 206 197 0.6875 -0.5 2.25 5.5 0.0 0.0625 1.3125 1.3125
+d2read"),
+    ] {
+        writeln!(s, "case opacity-mask-filtered-visible-affine-ratio-{name}
 {commands}
 end");
     }
