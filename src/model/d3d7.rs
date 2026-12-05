@@ -1372,13 +1372,11 @@ fn guard_rational_line_phase([(ax, ay), (bx, by)]: [(i64, i64); 2]) -> bool {
     if minor == 0 {
         return false;
     }
-    let (rise, run): (i64, i64) = if minor.wrapping_mul(2) == major {
-        (1, 2)
-    } else if minor.wrapping_mul(3) == major {
-        (1, 3)
-    } else if minor.wrapping_mul(3) == major.wrapping_mul(2) {
-        (2, 3)
-    } else {
+    let Some((rise, run)) = (2_i64..=5).find_map(|run| {
+        let scaled_minor = minor.wrapping_mul(run.unsigned_abs());
+        (1_i64..run).find(|rise| scaled_minor == major.wrapping_mul(rise.unsigned_abs()))
+            .map(|rise| (rise, run))
+    }) else {
         return false;
     };
     let ((u, v), (end_u, end_v)) = if a.0 <= b.0 { (a, b) } else { (b, a) };
@@ -1391,7 +1389,7 @@ fn guard_rational_line_phase([(ax, ay), (bx, by)]: [(i64, i64); 2]) -> bool {
     [lo, hi].into_iter().all(|plane| {
         let crossing = v.wrapping_mul(run).wrapping_add(plane.wrapping_sub(u).wrapping_mul(slope));
         crossing > lo.wrapping_mul(run) && crossing < hi.wrapping_mul(run)
-            && (run == 3 || crossing & 1 == 0)
+            && (run & 1 != 0 || crossing.rem_euclid(run) != run / 2)
     })
 }
 
