@@ -180,6 +180,9 @@ fn viewport_cases(s: &mut String) {
         ("mmx-line-before-snap", "d3d 7\nd3ddev mmx 32 11 9\nd3drs set 22 1\nd3drs set 9 2\nd3dclear 0x00020509\nd3dviewport 2 2 6 4\nd3dline 0x0074d116 16 31 147 31\nd3ddump\nd3dline 0x0074d116 31 17 31 127\nd3ddump\nd3dline 0x0074d116/0x001020b0 -70001 26 145 31\nd3ddump\nd3dline 0x0074d116 16 32 147 32\nd3ddump"),
         ("rgb-axial-guard", "d3d 7\nd3ddev rgb 32 11 9\nd3drs set 22 1\nd3drs set 9 2\nd3dclear 0x00020509\nd3dviewport 2 2 6 4\nd3drs set 16 0\nd3dline 0x0074d116 -70001 45 70123 45\nd3ddump\nd3drs set 9 1\nd3dline 0x00cb6213/0x001020b0 72 70139 72 -70027\nd3ddump"),
         ("mmx-axial-guard", "d3d 7\nd3ddev mmx 32 11 9\nd3drs set 22 1\nd3drs set 9 2\nd3dclear 0x00020509\nd3dviewport 2 2 6 4\nd3drs set 16 0\nd3dline 0x0074d116 -70001 45 70123 45\nd3ddump\nd3drs set 9 1\nd3dline 0x00cb6213/0x001020b0 72 70139 72 -70027\nd3ddump"),
+        ("rgb-guard-exit-color", "d3d 7\nd3ddev rgb 32 19 8\nd3drs set 22 1\nd3drs set 9 2\nd3dclear 0xff01070d\nd3dviewport 0 1 16 6\nd3dline 0xff03090b/0xfff29172 16777207 68 -65537 68\nd3ddump"),
+        ("mmx-guard-exit-color", "d3d 7\nd3ddev mmx 32 9 35\nd3drs set 22 1\nd3drs set 9 2\nd3dclear 0xff01070d\nd3dviewport 1 3 6 32\nd3dline 0xff03090b/0xfff29172 68 16777207 68 -65537\nd3ddump"),
+        ("rgb-guard-exit-color-default", "d3d 7\nd3ddev rgb 32 16 8\nd3drs set 22 1\nd3drs set 9 2\nd3dclear 0xff01070d\nd3dline 0xff03090b/0xfff29172 16777207 68 -65537 68\nd3ddump"),
     ] {
         writeln!(s, "case viewport-{name}
 {commands}
