@@ -823,7 +823,7 @@ impl D3d7 {
                         } else {
                             plain_color && (a == b && guard_diagonal_phase(v)
                                 || st.lastpixel && !st.specular && st.fog.is_none()
-                                    && d.rt.depth.is_none() && guard_line_phase(v))
+                                    && d.rt.depth.is_none() && (guard_line_phase(v) || guard_corner_phase(v)))
                         };
                         if d.viewport.is_some() && !measured_phase {
                             super::approx(open::D3D7_TRI_CLIP)?;
@@ -1395,6 +1395,49 @@ fn guard_line_phase([(ax, ay), (bx, by)]: [(i64, i64); 2]) -> bool {
         let gap = remainder.wrapping_mul(2).abs_diff(run);
         gap != 0 && (short_period || gap.wrapping_mul(margin_scale) > major)
     })
+}
+
+/// A line near a guard corner can exit through a plane of its minor axis.
+/// Check the true intersections on both axes before accepting the rounded walk.
+fn guard_corner_phase([(ax, ay), (bx, by)]: [(i64, i64); 2]) -> bool {
+    let extent = [ax, ay, bx, by].into_iter().map(i64::unsigned_abs).max().unwrap_or_default();
+    if extent > 1 << 20 {
+        return false;
+    }
+    let lo = -65_536_i64;
+    let hi = 65_520_i64;
+    let margin_scale = if extent <= 1 << 19 { 4 } else { 2 };
+    let x_major = bx.abs_diff(ax) >= by.abs_diff(ay);
+    let mut minor_cut = false;
+    for (x_axis, a, b) in [(true, (ax, ay), (bx, by)), (false, (ay, ax), (by, bx))] {
+        let ((u, v), (end_u, end_v)) = if a.0 <= b.0 { (a, b) } else { (b, a) };
+        if u >= hi || end_u <= lo {
+            return false;
+        }
+        let run = end_u.wrapping_sub(u);
+        let rise = end_v.wrapping_sub(v);
+        let lower = lo.wrapping_mul(run);
+        let upper = hi.wrapping_mul(run);
+        for (plane, cut) in [(lo, u < lo), (hi, end_u > hi)] {
+            if !cut {
+                continue;
+            }
+            let crossing = v.wrapping_mul(run).wrapping_add(plane.wrapping_sub(u).wrapping_mul(rise));
+            // Leave intersections within one subpixel of the corner open.
+            if crossing.abs_diff(lower) <= run.unsigned_abs() || crossing.abs_diff(upper) <= run.unsigned_abs() {
+                return false;
+            }
+            if crossing < lower || crossing > upper {
+                continue;
+            }
+            let gap = crossing.rem_euclid(run).wrapping_mul(2).abs_diff(run);
+            if gap.wrapping_mul(margin_scale) <= run.unsigned_abs() {
+                return false;
+            }
+            minor_cut |= x_axis != x_major;
+        }
+    }
+    minor_cut
 }
 
 /// Software lines and guarded wireframes wholly outside a viewport side are rejected before snapping.
