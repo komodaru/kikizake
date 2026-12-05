@@ -187,6 +187,16 @@ pub struct Clip {
     pub b: i64,
 }
 
+impl Clip {
+    pub(crate) fn contains(self, x: i64, y: i64) -> bool {
+        (self.l..self.r).contains(&x) && (self.t..self.b).contains(&y)
+    }
+
+    pub(crate) fn intersect(self, other: Self) -> Self {
+        Self { l: self.l.max(other.l), t: self.t.max(other.t), r: self.r.min(other.r), b: self.b.min(other.b) }
+    }
+}
+
 fn row_span_len(start: i64, end: i64, reversed: bool) -> i64 {
     if reversed { start.wrapping_sub(end) } else { end.wrapping_sub(start) }
 }
@@ -596,6 +606,34 @@ pub fn walk_line(v: [(i64, i64); 2], lastpixel: bool) -> Res<LineWalk> {
         out.push(if xmajor { (major, minor) } else { (minor, major) });
     }
     Ok(LineWalk { px: out, off, inv })
+}
+
+#[cfg(test)]
+#[test]
+fn viewport_pixels_are_the_intersection_in_target_coordinates() {
+    // On each axis membership depends only on the order of the four edges
+    // and the sampled coordinate. Five ranks cover every order, with ties.
+    let bounds: Vec<_> = (0..5).flat_map(|lo| (0..5).map(move |hi| (lo, hi))).collect();
+    for &(lo, hi) in &bounds {
+        for &(left, right) in &bounds {
+            let view_x = Clip { l: lo, t: 0, r: hi, b: 1 };
+            let view_y = Clip { l: 0, t: lo, r: 1, b: hi };
+            let rect_x = Clip { l: left, t: 0, r: right, b: 1 };
+            let rect_y = Clip { l: 0, t: left, r: 1, b: right };
+            let clipped_x = view_x.intersect(rect_x);
+            let clipped_y = view_y.intersect(rect_y);
+            for at in 0..5 {
+                let in_view = lo <= at && at < hi;
+                let in_clear = left <= at && at < right;
+                assert_eq!(view_x.contains(at, 0), in_view);
+                assert_eq!(view_y.contains(0, at), in_view);
+                assert_eq!((clipped_x.l..clipped_x.r).contains(&at), in_view && in_clear);
+                assert_eq!((clipped_y.t..clipped_y.b).contains(&at), in_view && in_clear);
+                // Each inactive axis must still reject a point outside it.
+                assert!(!view_x.contains(at, 1) && !view_y.contains(1, at));
+            }
+        }
+    }
 }
 
 #[cfg(kani)]

@@ -12,7 +12,7 @@
 //! depths, render states, compare functions, blend factors), so that each rule is a match over
 //! all of a type's values.
 
-use super::{Fail, Res};
+use super::{Fail, Res, d3dim::Clip};
 use crate::case::{num, Op};
 use crate::spec::{clause, hit, open};
 
@@ -370,7 +370,7 @@ struct Device {
     /// the interface version that made it: 1 to 3 run d3dim.dll, 7 d3dim700.dll
     ver: Ver,
     rt: Target,
-    viewport: Option<crate::model::d3dim::Clip>,
+    viewport: Option<Clip>,
     /// the ramp device's span buffer (crate::model::ramp)
     spans: crate::model::ramp::Spans,
 }
@@ -723,7 +723,7 @@ impl D3d7 {
                     return Err(Fail::Bad);
                 }
                 let inset = x != 0 || y != 0 || r != dev.rt.w || b != dev.rt.h;
-                dev.viewport = inset.then_some(crate::model::d3dim::Clip { l: x, t: y, r, b });
+                dev.viewport = inset.then_some(Clip { l: x, t: y, r, b });
                 hit(clause::D3D7_VIEWPORT);
                 out.push("d3dviewport ok".into());
             }
@@ -944,10 +944,11 @@ fn clear(ver: DrawVer, d: &mut Device, c: u32, z: Option<f32>, r: Option<(i64, i
             0
         }
     };
-    let (x0, y0, x1, y1) = r.unwrap_or((0, 0, rt.w, rt.h));
-    let (l, t, r, b) = d.viewport.as_ref().map_or((0, 0, rt.w, rt.h), |v| (v.l, v.t, v.r, v.b));
-    for y in y0.max(t)..y1.min(b) {
-        for x in x0.max(l)..x1.min(r) {
+    let full = Clip { l: 0, t: 0, r: rt.w, b: rt.h };
+    let rect = r.map_or(full, |(l, t, r, b)| Clip { l, t, r, b });
+    let clipped = d.viewport.unwrap_or(full).intersect(rect);
+    for y in clipped.t..clipped.b {
+        for x in clipped.l..clipped.r {
             let k = usize::try_from(y * rt.w + x).map_err(|_| Fail::Bad)?;
             rt.px[k] = v;
             if let Some(zv) = zv {
@@ -2178,7 +2179,7 @@ fn paint(dev: &mut Device, st: &States, tri: &Tri, writes: &[Write]) -> Res<()> 
     };
     let viewport = dev.viewport.as_ref();
     for wr in writes {
-        if viewport.is_some_and(|v| !(v.l..v.r).contains(&wr.x) || !(v.t..v.b).contains(&wr.y)) {
+        if viewport.is_some_and(|v| !v.contains(wr.x, wr.y)) {
             continue;
         }
         {

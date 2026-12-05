@@ -80,6 +80,7 @@ tests/laws_dd.rs::pixels_keep_the_top_bits exhaustive D3D7.CLEAR
 tests/laws_dd.rs::render_state_defaults_read_back exhaustive D3D7.RS
 tests/laws_dd.rs::pitches_hold_a_row exhaustive DDRAW.PITCH DDRAW.LOCK
 tests/laws_dd.rs::clear_fills_the_target pbt D3D7.CLEAR D3D7.LOCK
+src/model/d3dim.rs::viewport_pixels_are_the_intersection_in_target_coordinates exhaustive D3D7.VIEWPORT
 tests/laws_dd.rs::vertex_order_and_redraw pbt D3D7.TRI D3D7.CULL D3D7.FLAT
 tests/laws_dd.rs::walk_stays_by_the_edges pbt D3D7.TRI.WALK D3D7.TRI D3D7.TRI.GUARD
 tests/laws_dd.rs::gouraud_spans_follow_the_plane pbt D3D7.GOURAUD D3D7.TRI.GUARD
