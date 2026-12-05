@@ -2510,3 +2510,43 @@ d3dviewport 1 1 13 14
 d3dtri 0xffb19a85 654298 -653672 -946790 946486 -946790 -653672
 d3ddump
 end
+case line-guard-stable-flat-same-two-ends-rgb-24
+d3d 7
+d3ddev rgb 24 17 15
+d3drs set 22 1
+d3drs set 9 2
+d3dclear 0
+d3dviewport 3 1 12 14
+d3dline 0xff861a12/0xff861a12 -990411 993279 823149 -825041
+d3ddump
+end
+case line-guard-stable-flat-same-one-end-mmx-565
+d3d 7
+d3ddev mmx 565 17 15
+d3drs set 22 1
+d3drs set 9 2
+d3dclear 0
+d3dviewport 3 0 13 15
+d3dline 0xff295d7b/0xff295d7b -808855 805880 24689 -24264
+d3ddump
+end
+case line-guard-stable-flat-flat-one-end-rgb-555
+d3d 7
+d3ddev rgb 555 37 35
+d3drs set 22 1
+d3drs set 9 1
+d3dclear 0
+d3dviewport 5 3 30 22
+d3dline 0xff1989a3/0xff120809 -1860 -4373 366289 834743
+d3ddump
+end
+case line-guard-stable-flat-flat-two-ends-mmx-32
+d3d 7
+d3ddev mmx 32 37 35
+d3drs set 22 1
+d3drs set 9 1
+d3dclear 0
+d3dviewport 1 1 36 22
+d3dline 0xff9d905d/0xffea6d33 825275 414324 -652483 -327652
+d3ddump
+end
