@@ -1805,7 +1805,7 @@ impl HorizontalRamp {
                 // before advancing it by a group.
                 let advance_texels = || {
                     let mut p = (anchor + step * device_coord(lane)) * scale - 0.5;
-                    for _ in 0..offset / lanes {
+                    for _ in 0..offset / Self::LANES {
                         p += stride * scale;
                     }
                     p
@@ -1814,7 +1814,7 @@ impl HorizontalRamp {
                     advance_texels()
                 } else {
                     let mut u = anchor;
-                    for _ in 0..offset / lanes {
+                    for _ in 0..offset / Self::LANES {
                         u += stride;
                     }
                     if full_group {
@@ -5225,9 +5225,10 @@ impl D2d {
                             wy.abs() * origin_x + vy.abs() * origin_y + oy.abs(),
                         ]
                     };
+                    let measured_dpi = |v: f32| (48.0..=384.0).contains(&v) && (v / 24.0).fract() == 0.0;
+                    let measured_dpis = [bmp.dpi.0, bmp.dpi.1, tg.dpi.0, tg.dpi.1].into_iter().all(measured_dpi);
                     let bounded_axis_phase = || {
-                        let measured_dpi = |v: f32| (48.0..=384.0).contains(&v) && (v / 24.0).fract() == 0.0;
-                        if ![bmp.dpi.0, bmp.dpi.1, tg.dpi.0, tg.dpi.1].into_iter().all(measured_dpi)
+                        if !measured_dpis
                             || !axis_preserving(&world)
                             || !world[..4].iter().all(|value| value.abs() <= 4.0 && (value * 4.0).fract() == 0.0)
                             || !src.into_iter().chain(world[4..].iter().copied()).all(within_grid)
@@ -5266,7 +5267,7 @@ impl D2d {
                                     == (f64::from(value) * (f64::from(last) - f64::from(first))).to_bits()
                         };
                         !axis_preserving(&world) && tg.w <= 64 && tg.h <= 64
-                            && dyadic_dpi(tg.dpi.0) && dyadic_dpi(tg.dpi.1)
+                            && measured_dpis
                             && src.into_iter().all(within_grid)
                             && scale(sx, dst[0], dst[2], src[0], src[2])
                             && scale(sy, dst[1], dst[3], src[1], src[3])
@@ -5276,7 +5277,7 @@ impl D2d {
                             )
                     };
                     let exact_filter = (dyadic_dpi(bmp.dpi.0) && dyadic_dpi(bmp.dpi.1)
-                        && (axis_phase || affine_phase || separated_phase())) || bounded_axis_phase();
+                        && (axis_phase || affine_phase)) || separated_phase() || bounded_axis_phase();
                     if !exact_filter {
                         super::approx(open::D2D_RT)?;
                     }

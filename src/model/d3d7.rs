@@ -1334,31 +1334,31 @@ fn guard_clip_with_exit_color(ends: [((i64, i64), [u8; 4]); 2], keep_exit_color:
 /// to the entry's distance, leaving the exit color at the intersection.
 fn guard_exit_color([(ax, ay), (bx, by)]: [(i64, i64); 2], viewport: Clip) -> Res<bool> {
     let (start, end, extent) = if ay == by {
-        (ax, bx, viewport.r - viewport.l)
+        (ax, bx, viewport.r.abs_diff(viewport.l))
     } else {
-        (ay, by, viewport.b - viewport.t)
+        (ay, by, viewport.b.abs_diff(viewport.t))
     };
-    if !extent.unsigned_abs().is_power_of_two() {
+    if !extent.is_power_of_two() {
         return Ok(false);
     }
     let (start, end) = (px16(start)?, px16(end)?);
     let inside = start - GB_LO;
     let outside = end - GB_LO;
-    Ok(start > GB_HI && end < GB_LO && inside - outside == inside)
+    Ok(start > GB_HI && end < GB_LO && (inside - outside).to_bits() == inside.to_bits())
 }
 
 /// The measured phase for solid 45-degree lines whose endpoints stay
 /// within +/-2^22 in sixteenths.
 fn guard_diagonal_phase([(ax, ay), (bx, by)]: [(i64, i64); 2]) -> bool {
-    (bx - ax).unsigned_abs() == (by - ay).unsigned_abs()
+    bx.abs_diff(ax) == by.abs_diff(ay)
         && [ax, ay, bx, by].into_iter().all(|v| v.unsigned_abs() <= 1 << 22)
 }
 
 /// A software line-list primitive past a viewport side is rejected before snapping.
 /// Wireframe triangle edges are rasterized according to the triangle path.
 fn line_outside_clip([(ax, ay), (bx, by)]: [(i64, i64); 2], clip: Clip) -> bool {
-    ax.max(bx) < clip.l * 16 || ay.max(by) < clip.t * 16
-        || ax.min(bx) >= clip.r * 16 || ay.min(by) >= clip.b * 16
+    ax.max(bx) < clip.l.wrapping_mul(16) || ay.max(by) < clip.t.wrapping_mul(16)
+        || ax.min(bx) >= clip.r.wrapping_mul(16) || ay.min(by) >= clip.b.wrapping_mul(16)
 }
 
 /// Whether a vertex in sixteenths lies in the software guard band −4096..4095.
