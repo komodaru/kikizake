@@ -1,0 +1,72 @@
+case diagonal-before-collapse
+d2target 8 8
+d2aa aliased
+d2clear 0 0 0 0
+d2xform 1 0 0 1 0 0
+d2fillmesh 229 27 97 147 -134217728.0 -134217728.0 134217728.0 134217728.0 2.25 6.5
+d2read
+end
+case diagonal-after-collapse
+d2target 8 8
+d2aa aliased
+d2clear 0 0 0 0
+d2xform 1 0 0 1 0 0
+d2fillmesh 229 27 97 147 -268435456.0 -268435456.0 268435456.0 268435456.0 2.25 6.5
+d2read
+end
+case diagonal-after-collapse-reversed
+d2target 8 8
+d2aa aliased
+d2clear 0 0 0 0
+d2xform 1 0 0 1 0 0
+d2fillmesh 229 27 97 147 2.25 6.5 268435456.0 268435456.0 -268435456.0 -268435456.0
+d2read
+end
+case diagonal-before-collapse-cyclic
+d2target 8 8
+d2aa aliased
+d2clear 0 0 0 0
+d2xform 1 0 0 1 0 0
+d2fillmesh 229 27 97 147 2.25 6.5 -134217728.0 -134217728.0 134217728.0 134217728.0
+d2read
+end
+case diagonal-clipped-nonsquare
+d2target 7 9
+d2aa aliased
+d2clear 0 0 0 0
+d2xform 1 0 0 1 0 0
+d2fillmesh 229 27 97 147 -268435456.0 -268435456.0 268435456.0 268435456.0 2.25 6.5
+d2read
+end
+case diagonal-clipped-nonsquare-reversed
+d2target 7 9
+d2aa aliased
+d2clear 0 0 0 0
+d2xform 1 0 0 1 0 0
+d2fillmesh 229 27 97 147 2.25 6.5 268435456.0 268435456.0 -268435456.0 -268435456.0
+d2read
+end
+case diagonal-skewed
+d2target 8 8
+d2aa aliased
+d2clear 0 0 0 0
+d2xform 1 0.25 0.5 1 -1 0.5
+d2fillmesh 229 27 97 147 -268435456.0 -268435456.0 268435456.0 268435456.0 2.25 6.5
+d2read
+end
+case diagonal-skewed-reversed
+d2target 8 8
+d2aa aliased
+d2clear 0 0 0 0
+d2xform 1 0.25 0.5 1 -1 0.5
+d2fillmesh 229 27 97 147 2.25 6.5 268435456.0 268435456.0 -268435456.0 -268435456.0
+d2read
+end
+case diagonal-steep-cyclic
+d2target 8 8
+d2aa aliased
+d2clear 0 0 0 0
+d2xform 1 0 0 1 0 0
+d2fillmesh 229 27 97 147 2.25 6.5 -33554432.0 -67108864.0 33554432.0 67108864.0
+d2read
+end
