@@ -2585,7 +2585,8 @@ fn opacity_mask_visible_axis(low: f32, high: f32, extent: u16) -> std::ops::Rang
 
 /// Distance of the visible affine pixel-center samples from the interpolation weight boundaries.
 fn opacity_mask_phase_clear(
-    matrix: M, origin_bound: [f64; 2], target: [usize; 2], bounds: [f32; 4], rounding: [bool; 2], bmp: &Bitmap,
+    matrix: M, origin_bound: [f64; 2], target: [usize; 2], visible: &[std::ops::Range<i32>; 2],
+    rounding: [bool; 2], bmp: &Bitmap,
 ) -> bool {
     let fixed = |v: f32, scale: f32, bound: f32| {
         let scaled = v * scale;
@@ -2612,9 +2613,7 @@ fn opacity_mask_phase_clear(
         }
         a
     };
-    let [left, top, right, bottom] = bounds;
-    let visible_x = opacity_mask_visible_axis(left, right, w);
-    let visible_y = opacity_mask_visible_axis(top, bottom, h);
+    let [visible_x, visible_y] = visible;
     let [x, y] = origin_bound;
     let denominator = f64::from(determinant);
     let condition = (f64::from(ad.abs()) + f64::from(bc.abs())) / denominator;
@@ -2659,6 +2658,51 @@ fn opacity_mask_phase_clear(
     let [round_x, round_y] = rounding;
     (between(d, c.wrapping_neg(), round_x) || opacity_mask_ignores_x(bmp))
         && (between(b.wrapping_neg(), a, round_y) || opacity_mask_ignores_y(bmp))
+}
+
+/// Check the weight boundaries directly when the composed matrix is off the fixed-point grid.
+fn opacity_mask_affine_ratio_clear(
+    matrix: M, origin_bound: [f64; 2], target: [usize; 2], visible: &[std::ops::Range<i32>; 2],
+    rounding: [bool; 2], bmp: &Bitmap,
+) -> bool {
+    let [a, b, c, d, tx, ty] = matrix.map(f64::from);
+    if ![a, b, c, d].into_iter().all(|v| (-32.0..=32.0).contains(&v))
+        || ![tx, ty].into_iter().all(|v| (-512.0..=512.0).contains(&v))
+    {
+        return false;
+    }
+    let [Ok(w), Ok(h)] = target.map(u16::try_from) else { return false };
+    let det = a * d - b * c;
+    let condition = ((a * d).abs() + (b * c).abs()) / det.abs();
+    if !condition.is_finite() || condition > 8.0 {
+        return false;
+    }
+    let [xs, ys] = visible;
+    let clear = |dx: f64, dy: f64, size: f32, round| {
+        let extent = (dx.abs() * (f64::from(w) + origin_bound[0])
+            + dy.abs() * (f64::from(h) + origin_bound[1])) / det.abs();
+        let margin = 64.0 * f64::from(f32::EPSILON) * (1.0 + extent * condition);
+        // The half-texel shift is a whole number of weight steps.
+        let boundary = if round { 0.5 } else { 0.0 };
+        // Just inside an edge, quantization can still give the edge texel
+        // the entire weight: 0 at the first texel or 256 at the last.
+        let first_edge = 0.5 + (1.0 - boundary) / 256.0;
+        let last_edge = f64::from(size) - 0.5 - boundary / 256.0;
+        ys.clone().all(|y| xs.clone().all(|x| {
+            let cx = f64::from(x) + 0.5 - tx;
+            let cy = f64::from(y) + 0.5 - ty;
+            let sample = (dx * cx + dy * cy) / det;
+            if sample + margin < first_edge || sample - margin > last_edge {
+                return true;
+            }
+            let weight = sample * 256.0 - boundary;
+            (weight - weight.round()).abs() > 256.0 * margin
+        }))
+    };
+    let [round_x, round_y] = rounding;
+    let [width, height] = bmp.pixel_size();
+    (opacity_mask_ignores_x(bmp) || clear(d, -c, width, round_x))
+        && (opacity_mask_ignores_y(bmp) || clear(-b, a, height, round_y))
 }
 
 /// Whether each sampler axis rounds the quantized weight to nearest.
@@ -3082,17 +3126,21 @@ impl Target {
         [self.w as f32, self.h as f32]
     }
 
-    /// Rasterize into the integer backing rectangle of active clips.
-    fn keep_clipped(&mut self, before: &[[u8; 4]]) {
-        if !matches!(self.stack.last(), Some(Pushed::Clip { .. })) {
-            return;
-        }
+    fn clipped_surface(&self) -> [usize; 4] {
         let mut rect = [0, 0, self.w, self.h];
         for p in self.stack.iter().rev() {
             let Pushed::Clip { clip, .. } = p else { break };
             rect = intersect_bounds(rect, clip.surface());
         }
-        let [left, top, right, bottom] = rect;
+        rect
+    }
+
+    /// Rasterize into the integer backing rectangle of active clips.
+    fn keep_clipped(&mut self, before: &[[u8; 4]]) {
+        if !matches!(self.stack.last(), Some(Pushed::Clip { .. })) {
+            return;
+        }
+        let [left, top, right, bottom] = self.clipped_surface();
         for (x, y, pixel, previous) in paired_pixels(&mut self.px, before, self.w) {
             if x < left || x >= right || y < top || y >= bottom {
                 *pixel = previous;
@@ -5239,6 +5287,15 @@ impl D2d {
                     };
                     let measured_dpi = |v: f32| (48.0..=384.0).contains(&v) && (v / 24.0).fract() == 0.0;
                     let measured_dpis = [bmp.dpi.0, bmp.dpi.1, tg.dpi.0, tg.dpi.1].into_iter().all(measured_dpi);
+                    let visible_samples = || {
+                        let [Ok(w), Ok(h)] = [tg.w, tg.h].map(u16::try_from) else { return None };
+                        let [cl, ct, cr, cb] = tg.clipped_surface();
+                        let [Ok(cl), Ok(ct), Ok(cr), Ok(cb)] = [cl, ct, cr, cb].map(i32::try_from) else { return None };
+                        let [left, top, right, bottom] = rectangle_bounds(dst, &world);
+                        let x = opacity_mask_visible_axis(left, right, w);
+                        let y = opacity_mask_visible_axis(top, bottom, h);
+                        Some([x.start.max(cl)..x.end.min(cr), y.start.max(ct)..y.end.min(cb)])
+                    };
                     let bounded_axis_phase = || {
                         if !measured_dpis
                             || !axis_preserving(&world)
@@ -5255,39 +5312,56 @@ impl D2d {
                             32.0 * f64::from(f32::EPSILON) * (1.0 + f64::from(extent) + origin)
                         };
                         let [rx, ry] = device_rounding;
-                        let [left, top, right, bottom] = rectangle_bounds(dst, &world);
-                        let visible = |low, high, extent, origin| {
-                            let range = opacity_mask_visible_axis(low, high, extent);
-                            (error(extent, origin), range.start, range.end)
-                        };
-                        let Some(clear_x) = between_weights(device_sx, tx, rx, Some(visible(left, right, w, x))) else { return false };
-                        let Some(clear_y) = between_weights(device_sy, ty, ry, Some(visible(top, bottom, h, y))) else { return false };
-                        if b == 0.0 && c == 0.0 {
-                            (clear_x || opacity_mask_ignores_x(&bmp)) && (clear_y || opacity_mask_ignores_y(&bmp))
-                        } else {
-                            (clear_x || opacity_mask_ignores_y(&bmp)) && (clear_y || opacity_mask_ignores_x(&bmp))
+                        let Some(visible) = visible_samples() else { return false };
+                        let [xs, ys] = &visible;
+                        if let (Some(clear_x), Some(clear_y)) = (
+                            between_weights(device_sx, tx, rx, Some((error(w, x), xs.start, xs.end))),
+                            between_weights(device_sy, ty, ry, Some((error(h, y), ys.start, ys.end))),
+                        ) {
+                            let (ignores_x, ignores_y) = if b == 0.0 && c == 0.0 {
+                                (opacity_mask_ignores_x(&bmp), opacity_mask_ignores_y(&bmp))
+                            } else {
+                                (opacity_mask_ignores_y(&bmp), opacity_mask_ignores_x(&bmp))
+                            };
+                            if (clear_x || ignores_x) && (clear_y || ignores_y) {
+                                return true;
+                            }
                         }
+                        dst.into_iter().all(within_grid)
+                            && (0.25..=16.0).contains(&device_sx)
+                            && (0.25..=16.0).contains(&device_sy)
+                            && opacity_mask_affine_ratio_clear(
+                                source_to_device, [x, y], [tg.w, tg.h], &visible, rounding, &bmp,
+                            )
                     };
                     let axis_phase = src.into_iter().chain(world[4..].iter().copied()).all(within_grid)
                         // Retain the established bound on the local origin for unit transforms.
                         && ((unit_axis_transform(&world) && exact_phase(sx, sy, map[4], map[5], rounding))
                             || (scaled_axes && exact_phase(device_sx, device_sy, tx, ty, device_rounding)));
                     let separated_phase = || {
-                        let scale = |value: f32, start, end, first, last| {
-                            // The local scale must be exact before the affine phase check.
-                            (0.125..=64.0).contains(&value) && (value * 8.0).fract() == 0.0
+                        if axis_preserving(&world) || tg.w > 64 || tg.h > 64 || !measured_dpis
+                            || !src.into_iter().all(within_grid)
+                            || !(0.125..=64.0).contains(&sx) || !(0.125..=64.0).contains(&sy)
+                            || !world[..4].iter().all(|v| v.abs() <= 8.0 && (v * 32.0).fract() == 0.0)
+                        {
+                            return false;
+                        }
+                        let exact_scale = |value: f32, start, end, first, last| {
+                            (value * 8.0).fract() == 0.0
                                 && (f64::from(end) - f64::from(start)).to_bits()
                                     == (f64::from(value) * (f64::from(last) - f64::from(first))).to_bits()
                         };
-                        !axis_preserving(&world) && tg.w <= 64 && tg.h <= 64
-                            && measured_dpis
-                            && src.into_iter().all(within_grid)
-                            && scale(sx, dst[0], dst[2], src[0], src[2])
-                            && scale(sy, dst[1], dst[3], src[1], src[3])
-                            && world[..4].iter().all(|v| v.abs() <= 8.0 && (v * 32.0).fract() == 0.0)
-                            && opacity_mask_phase_clear(
-                                source_to_device, origin_bound(), [tg.w, tg.h], rectangle_bounds(dst, &world), rounding, &bmp,
-                            )
+                        let origin = origin_bound();
+                        let target = [tg.w, tg.h];
+                        let Some(visible) = visible_samples() else { return false };
+                        if exact_scale(sx, dst[0], dst[2], src[0], src[2])
+                            && exact_scale(sy, dst[1], dst[3], src[1], src[3])
+                            && opacity_mask_phase_clear(source_to_device, origin, target, &visible, rounding, &bmp)
+                        {
+                            return true;
+                        }
+                        dst.into_iter().chain(world[4..].iter().copied()).all(within_grid)
+                            && opacity_mask_affine_ratio_clear(source_to_device, origin, target, &visible, rounding, &bmp)
                     };
                     let exact_filter = (dyadic_dpi(bmp.dpi.0) && dyadic_dpi(bmp.dpi.1)
                         && (axis_phase || affine_phase)) || separated_phase() || bounded_axis_phase();
