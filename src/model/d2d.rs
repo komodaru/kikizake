@@ -7431,8 +7431,17 @@ fn fixed_polys(tg: &Target, g: &Geom, frame: Frame, mode: CurveClip) -> Res<(boo
             }
             let edge = f64::from(RECTANGLE_DIAGONAL_GUARD);
             let guard = f64::from(RECTANGLE_DIAGONAL_GUARD - 1.0);
+            let mut stages = Vec::new();
+            if world != IDENTITY {
+                stages.push(&world);
+            }
+            let mut geom = g;
+            while let Geom::Xf(inner, matrix) = geom {
+                stages.push(matrix);
+                geom = inner;
+            }
             let mut cancel = false;
-            for points in ps.iter().filter(|points| !finite(points)) {
+            for (points, figure) in ps.iter().zip(&figs).filter(|(points, _)| !finite(points)) {
                 let outside = |swap| {
                     let axes = points.iter().map(|&(x, y)| if swap { (y, x) } else { (x, y) });
                     axes.clone().any(|(along, _)| along.is_infinite())
@@ -7460,8 +7469,33 @@ fn fixed_polys(tg: &Target, g: &Geom, frame: Frame, mode: CurveClip) -> Res<(boo
                     && points.iter().all(|&(x, y)| {
                         (x == f64::INFINITY || x <= -edge) && y.abs() < guard
                     });
+                let crosses_left = points.iter().any(|&(x, _)| x == f64::NEG_INFINITY)
+                    && points.iter().any(|&(x, _)| x.is_finite())
+                    && points.iter().all(|&(x, y)| {
+                        (x == f64::NEG_INFINITY || x >= edge) && y.abs() < guard
+                    });
+                let final_stage_cancels = crosses_left && stages.split_first().is_some_and(|(&last, preceding)| {
+                    let mut infinite = false;
+                    let mut beyond = false;
+                    for &start in &figure.pts {
+                        let mut point = start;
+                        for matrix in preceding.iter().rev() {
+                            point = apply(matrix, point.0, point.1);
+                            if !point.0.is_finite() || !point.1.is_finite() {
+                                return false;
+                            }
+                        }
+                        let (x, y) = apply(last, point.0, point.1);
+                        if !(f64::from(y).abs() < guard && (x == f32::NEG_INFINITY || f64::from(x) >= edge)) {
+                            return false;
+                        }
+                        infinite |= x == f32::NEG_INFINITY;
+                        beyond |= x.is_finite();
+                    }
+                    infinite && beyond
+                });
                 let reaches_guard = points.iter().any(|&(x, y)| x.abs() < guard && y.abs() < guard);
-                if !crosses_x && !reaches_guard {
+                if !crosses_x && !final_stage_cancels && !reaches_guard {
                     return Err(unsupported());
                 }
                 cancel = true;
