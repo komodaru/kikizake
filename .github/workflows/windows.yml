@@ -50,6 +50,7 @@ on:
       - 'tests/fixtures/d2d_radial_wrap.txt'
       - 'tests/fixtures/d2d_radial_mirror_focus.txt'
       - 'tests/d2d_mesh_extreme.py'
+      - 'tests/d2d_bitmap_source_bounds.py'
       - 'tests/fixtures/d2d_mesh_*.txt'
       - '.github/workflows/windows.yml'
   push:
@@ -187,6 +188,9 @@ jobs:
       - name: Verify Direct2D FillMesh at extreme coordinates
         if: github.event_name == 'pull_request'
         run: python tests/d2d_mesh_extreme.py exe
+      - name: Verify Direct2D DrawBitmap source bounds
+        if: github.event_name == 'pull_request'
+        run: python tests/d2d_bitmap_source_bounds.py exe
       - name: Compare fresh measurements with the recorded outputs
         if: github.event_name == 'pull_request'
         shell: bash
