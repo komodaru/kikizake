@@ -1148,18 +1148,18 @@ fn scan_in(wind: bool, figs: &[Vec<Pt>], workspace_factor: W, centered_cubic: bo
             let cubic_crossing = if centered_cubic && crossing.len() == 2
                 && let ([left, right], [first, second]) = (tails.as_slice(), hs.as_slice())
             {
-                let (a, b) = (edge(left.edge)?, edge(right.edge)?);
-                let (c, d) = (edge(first.edge)?, edge(second.edge)?);
-                let (l, r) = (line(left.edge)?, line(right.edge)?);
+                let (left_tail, right_tail) = (edge(left.edge)?, edge(right.edge)?);
+                let (left_span, right_span) = (line(left.edge)?, line(right.edge)?);
                 // At this exchange the uncut right span finishes near
                 // the grid center, and its original intersection supplies
                 // the crossing for both chains.
-                let near_right_end = v.f64().1 * 2.0 < r.s.1.wrapping_add(r.e.1) as f64;
-                (a.line == d.line && b.line == c.line
-                    && l.tag == r.tag && l.dir != r.dir
-                    && a.a != Q::int(l.s) && b.a == Q::int(r.s)
-                    && r.s.1 > 0 && r.e.1 < 0 && r.e.1 > l.e.1 && near_right_end)
-                    .then(|| pair_point(r, l, b.line < a.line))
+                let right_rows = W::from(right_span.s.1.wrapping_add(right_span.e.1));
+                (left_tail.line == edge(second.edge)?.line && right_tail.line == edge(first.edge)?.line
+                    && left_span.tag == right_span.tag && left_span.dir != right_span.dir
+                    && left_tail.a != Q::int(left_span.s) && right_tail.a == Q::int(right_span.s)
+                    && right_span.s.1 > 0 && right_span.e.1 < 0 && right_span.e.1 > left_span.e.1
+                    && v.y.shl(1) < right_rows * v.d)
+                    .then(|| pair_point(right_span, left_span, right_tail.line < left_tail.line))
             } else {
                 None
             };
