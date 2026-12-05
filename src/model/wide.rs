@@ -13,6 +13,25 @@ impl W {
     pub const ZERO: W = W([0; 4]);
     pub const ONE: W = W([1, 0, 0, 0]);
 
+    /// The difference modulo 2^256 (exact while it fits).
+    pub(super) fn wrapping_sub(self, o: W) -> W {
+        self + -o
+    }
+
+    /// the product modulo 2^256 (exact while it fits)
+    pub(super) fn wrapping_mul(self, o: W) -> W {
+        let mut r = [0u64; 4];
+        for i in 0..4 {
+            let mut c: u128 = 0;
+            for j in 0..4 - i {
+                let t = u128::from(self.0[i]) * u128::from(o.0[j]) + u128::from(r[i + j]) + c;
+                r[i + j] = t as u64;
+                c = t >> 64;
+            }
+        }
+        W(r)
+    }
+
     pub fn is_neg(self) -> bool {
         self.0[3] >> 63 == 1
     }
@@ -156,24 +175,14 @@ impl Neg for W {
 impl Sub for W {
     type Output = W;
     fn sub(self, o: W) -> W {
-        self + -o
+        self.wrapping_sub(o)
     }
 }
 
 impl Mul for W {
     type Output = W;
-    /// the product modulo 2^256 (exact while it fits)
     fn mul(self, o: W) -> W {
-        let mut r = [0u64; 4];
-        for i in 0..4 {
-            let mut c: u128 = 0;
-            for j in 0..4 - i {
-                let t = u128::from(self.0[i]) * u128::from(o.0[j]) + u128::from(r[i + j]) + c;
-                r[i + j] = t as u64;
-                c = t >> 64;
-            }
-        }
-        W(r)
+        self.wrapping_mul(o)
     }
 }
 

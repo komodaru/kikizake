@@ -918,8 +918,13 @@ fn intersection_point(
                     edge.tag == right_line.tag && edge.e == right_line.e && edge.s != right_line.s
                 })
                 && {
-                    let row_gap = left.a.y * right.b.d - right.b.y * left.a.d;
-                    row_gap > W::ZERO && row_gap * workspace_factor < left.a.d * right.b.d
+                    // These products fit in W: the cross-multiplied heights
+                    // use at most about 246 bits before grid reduction, which
+                    // removes at least as many bits as workspace_factor restores.
+                    let row_gap = left.a.y.wrapping_mul(right.b.d)
+                        .wrapping_sub(right.b.y.wrapping_mul(left.a.d));
+                    row_gap > W::ZERO
+                        && row_gap.wrapping_mul(workspace_factor) < left.a.d.wrapping_mul(right.b.d)
                         && left.a.f64().1 > right.b.f64().1
                         && points.get(&left.a).is_some_and(|&(_, y)| {
                             pair_point(left_line, right_line, k < o).1 > y
