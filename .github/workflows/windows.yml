@@ -38,13 +38,20 @@ on:
       - 'tests/windows.rs'
       - 'tests/wgl-outline-stall.ps1'
       - 'tests/d2d-radial-phase.ps1'
+      - 'tests/d2d_bitmap_nearest_phase.py'
+      - 'tests/d2d-linear-clamp-phase.ps1'
+      - 'tests/d2d_linear_span_phase.py'
       - 'tests/d3d7-line-guard-phase.ps1'
       - 'tests/d3d7_triangle_viewport.py'
       - 'tests/d3d7_line_viewport.py'
       - 'tests/fixtures/d3d7_line_guard_phase.txt'
       - 'tests/fixtures/d2d_radial_phase.txt'
+      - 'tests/fixtures/d2d_linear_clamp_phase.txt'
       - 'tests/fixtures/d2d_radial_wrap.txt'
       - 'tests/fixtures/d2d_radial_mirror_focus.txt'
+      - 'tests/d2d_mesh_extreme.py'
+      - 'tests/d2d_bitmap_source_bounds.py'
+      - 'tests/fixtures/d2d_mesh_*.txt'
       - '.github/workflows/windows.yml'
   push:
     branches: [main]
@@ -146,6 +153,10 @@ jobs:
             echo $st > "ref/$n/exit"
             echo "$n: exit $(cat "ref/$n/exit"), $(wc -l < "ref/$n/stdout.txt") lines, $((SECONDS - s)) s"
           done
+      - name: Verify Direct2D nearest-neighbor bitmap sample boundaries
+        if: github.event_name == 'pull_request'
+        shell: pwsh
+        run: python tests/d2d_bitmap_nearest_phase.py exe
       - name: Verify nonreturning WGL outline calls
         if: github.event_name == 'pull_request'
         shell: pwsh
@@ -157,6 +168,13 @@ jobs:
           tests/d2d-radial-phase.ps1 -ExecutorsPath exe
           tests/d2d-radial-phase.ps1 -ExecutorsPath exe -WrapSeam
           tests/d2d-radial-phase.ps1 -ExecutorsPath exe -MirrorFocus
+      - name: Verify Direct2D linear clamp gradient sample boundaries
+        if: github.event_name == 'pull_request'
+        shell: pwsh
+        run: tests/d2d-linear-clamp-phase.ps1 -ExecutorsPath exe
+      - name: Verify Direct2D linear sampling under clipping and translation
+        if: github.event_name == 'pull_request'
+        run: python tests/d2d_linear_span_phase.py exe
       - name: Verify Direct3D 7 guard-band line coverage across viewport sizes
         if: github.event_name == 'pull_request'
         shell: pwsh
@@ -167,6 +185,12 @@ jobs:
       - name: Verify Direct3D 7 guard-band rounding in inset viewports
         if: github.event_name == 'pull_request'
         run: python tests/d3d7_line_viewport.py exe
+      - name: Verify Direct2D FillMesh at extreme coordinates
+        if: github.event_name == 'pull_request'
+        run: python tests/d2d_mesh_extreme.py exe
+      - name: Verify Direct2D DrawBitmap source bounds
+        if: github.event_name == 'pull_request'
+        run: python tests/d2d_bitmap_source_bounds.py exe
       - name: Compare fresh measurements with the recorded outputs
         if: github.event_name == 'pull_request'
         shell: bash

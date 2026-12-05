@@ -9526,6 +9526,20 @@ end");
     shared_vertex_geometry_cases(&mut s);
     opacity_mask_affine_mixed_dpi_cases(&mut s);
     tess_recut_right_boundary_cases(&mut s);
+    for (name, commands) in [
+        ("target-x", "d2target 6 6\nd2clear 19 55 87 201\nd2aa aliased\nd2path 0 alt m 0 0 3 0 3 2 0 2 z\nd2xform 2e38 0 0 1 0 0\nd2fillg 0 255 255 255 255\nd2xform 1 0 0 1 0 0\nd2fill 0 5 1 6 255 0 0 255\nd2read"),
+        ("geometry-y-radial", "d2target 6 6\nd2clear 19 55 87 201\nd2aa per\nd2path 0 alt m 0 0 3 0 3 2 0 2 z\nd2xf 0 0 1 0 0 2e38 0 0\nd2gradg 0 rad 22 mirror 1 1 0 0 2 1 2 0 255 0 0 255 1 0 255 0 255\nd2xform 1 0 0 1 0 0\nd2fill 0 5 1 6 255 0 0 255\nd2read"),
+        ("nested-cancels-companions", "d2target 6 6\nd2clear 19 55 87 201\nd2aa per\nd2path 0 alt m -9.999999999999999e-26 0 1.9999999999999998e-25 0 1.9999999999999998e-25 3 -9.999999999999999e-26 3 z m 2.7623867863632e+14 1 -1e-25 1 2e-25 3 z m 0.0 1 3e-25 1 3e-25 4 0.0 4 z\nd2xf 0 0 1e+25 0 0 1 1.5 0.25\nd2xf 0 0 0 1 1 0 0 0\nd2gradg 0 rad 22 clamp 1 1 0 0 2 2 2 0 255 0 0 255 1 0 255 0 255\nd2xform 1 0 0 1 0 0\nd2fill 5 5 6 6 255 0 0 255\nd2read"),
+        ("outside-keeps-companion", "d2target 6 6\nd2clear 19 55 87 201\nd2aa per\nd2path 0 wind m 4.9999999999999996e-26 -1 1.9999999999999998e-25 -1 1.9999999999999998e-25 1 4.9999999999999996e-26 1 z m 1.4728254537045e+14 -4 73641272685226 -1 36820636342613 1 z\nd2xform 1e+25 0 0 1 0.25 0\nd2gradg 0 rad 22 clamp 1 1 0 0 2 2 2 0 255 0 0 255 1 0 255 0 255\nd2xform 1 0 0 1 0 0\nd2fill 5 5 6 6 255 0 0 255\nd2read"),
+        ("negative-outside-keeps-companion", "d2target 6 6\nd2clear 19 55 87 201\nd2aa per\nd2path 0 wind m -1.821394182028e+21 -4 -9.1069709101398e+20 -1 -4.5534854550699e+20 1 z m 5e-19 -1 2e-18 -1 2e-18 1 5e-19 1 z\nd2xform 1e+18 0 0 1 0.25 0.25\nd2fillg 0 255 255 255 255\nd2xform 1 0 0 1 0 0\nd2fill 5 5 6 6 255 0 0 255\nd2read"),
+        ("inside-guard", "d2target 6 6\nd2aa per\nd2clear 19 55 87 201\nd2path 0 alt m 5.24286e-15 0 4e+19 1 5.24287e-15 3 z m 1e-20 1 3e-20 1 3e-20 3 1e-20 3 z\nd2xform 1e20 0 0 1 0 0\nd2fillg 0 255 255 255 255\nd2read"),
+        ("outside-guard", "d2target 6 6\nd2aa per\nd2clear 19 55 87 201\nd2path 0 alt m 5.24288e-15 0 4e+19 1 5.24289e-15 3 z m 1e-20 1 3e-20 1 3e-20 3 1e-20 3 z\nd2xform 1e20 0 0 1 0 0\nd2fillg 0 255 255 255 255\nd2read"),
+    ] {
+        writeln!(s, "case fill-device-overflow-{name}
+{commands}
+end");
+    }
+    opacity_mask_affine_fractional_scale_cases(&mut s);
     s
 }
 
@@ -13874,6 +13888,55 @@ end");
     }
 }
 
+fn opacity_mask_affine_fractional_scale_cases(s: &mut String) {
+    for (suffix, commands) in [
+        ("a8-cropped-shear", "d2target 6 6
+d2aa aliased
+d2dpi 168 312
+d2clear 22 111 73 126
+d2bmp 0 8 4 a8 dpi 192 72 fa7ff71c688347cea37d7305077a608207baed648c078eec7e95e85928a976d7
+d2xform 1 0 0.25 1 -7.69140625 -1.703125
+d2opacitymask 0 gdi 147 59 206 197 0.0 0.375 17.5 4.875 0.5 1.3333333333333333 inf inf
+d2read"),
+        ("a8-full-mixed", "d2target 6 6
+d2aa aliased
+d2dpi 312 144
+d2clear 22 111 73 126
+d2bmp 0 4 5 a8 dpi 336 384 26af9b6e24de60af1134db075cc9baf684954023
+d2xform 0.375 -0.5 0.5 0.375 -1.0390625 4.00390625
+d2opacitymask 0 natural 147 59 206 197 -0.25 0.25 4.75 20.25 null
+d2read"),
+        ("bgra-cropped-mixed", "d2target 6 6
+d2aa aliased
+d2dpi 360 360
+d2clear 22 111 73 126
+d2bmp 0 7 2 dpi 96 72 000000bf0000002f000000ca000000bd000000ea000000a5000000e10000002d000000040000002600000056000000a8000000f50000003c
+d2xform 0.25 0.75 -2 0.5 1.046875 0.984375
+d2opacitymask 0 graphics 147 59 206 197 -0.375 -0.25 1.875 0.875 1.0 1.3333333333333333 inf inf
+d2read"),
+        ("bgra-full-reflected", "d2target 12 6
+d2aa aliased
+d2dpi 384 192
+d2clear 22 111 73 126
+d2bmp 0 2 2 dpi 216 312 00000067000000f5000000780000004b
+d2xform -0.75 -1 -1 1 1.96484375 1.984375
+d2opacitymask 0 natural 147 59 206 197 -0.25 -0.375 1.0 13.625 null
+d2read"),
+        ("off-grid-control", "d2target 6 6
+d2aa aliased
+d2dpi 168 312
+d2clear 22 111 73 126
+d2bmp 0 8 4 a8 dpi 192 72 fa7ff71c688347cea37d7305077a608207baed648c078eec7e95e85928a976d7
+d2xform 1 0 0.25 1 -7.69140625 -1.703125
+d2opacitymask 0 gdi 147 59 206 197 0.0 0.375 17.45 4.875 0.5 1.3333333333333333 inf inf
+d2read"),
+    ] {
+        writeln!(s, "case opacity-mask-filtered-affine-fractional-scale-{suffix}
+{commands}
+end");
+    }
+}
+
 fn opacity_mask_bounded_axis_cases(s: &mut String) {
     let reflected_bitmap = "8 4 dpi 96 96 000000e20000004d0000003d0000009c0000004a000000030000002200000048000000cd000000c0000000c500000066000000ff000000d400000001000000b90000004a000000d6000000ca000000c30000002d000000b5000000ab000000230000009f00000048000000e8000000820000002c000000d60000003c00000085";
     let reflected_mask = "natural 136 204 198 239 -0.99853515625 -0.001953125 26.00146484375 17.498046875 0 0 8 4";
@@ -16249,6 +16312,20 @@ end");
     ] {
         writeln!(s, "case radial-steep-focus-{name}
 {ops}
+end");
+    }
+    for (name, commands) in [
+        ("clamp-x", "d2target 2 2\nd2grad 0 0 2 2 lin 22 clamp 1 2 4 3 2 0 255 0 0 255 1 0 0 255 255 1 1e-12 0 0 1e-35 0 0\nd2read"),
+        ("clamp-y", "d2target 2 2\nd2grad 0 0 2 2 lin 22 clamp 1 2 4 3 2 0 255 0 0 255 1 0 0 255 255 1 1e-35 0 0 1e-12 0 0\nd2read"),
+        ("clamp-reversed", "d2target 2 2\nd2grad 0 0 2 2 lin 22 clamp 0 0 -4 4 2 0 255 0 0 255 1 0 0 255 255 1 1e-12 0 0 1e-35 0 0\nd2read"),
+        ("clamp-collapsed-endpoint", "d2target 2 2\nd2grad 0 0 2 2 lin 22 clamp 0 0 4 0 2 0 255 0 0 255 1 0 0 255 255 1 1e-35 0 0 1e-12 0 0\nd2read"),
+        ("wrap-axis", "d2target 2 2\nd2grad 0 0 2 2 lin 22 wrap 1 2 4 3 2 0 255 0 0 255 1 0 0 255 255 1 1.0 0 0 1e-35 0 0\nd2read"),
+        ("mirror-polygon", "d2target 4 4\nd2clear 12 40 90 200\nd2path 0 alt m -2 1 3 -1 7 3 4 7 1 5 z\nd2gradg 0 lin 10 mirror -2 1 -7 2 3 0 255 0 0 255 .375 0 220 100 140 1 0 0 255 255 .75 1.0 0 0 -2.407412430484045e-35 1e-21 -1e-27\nd2read"),
+        ("wrap-turned-brush", "d2target 4 4\nd2clear 12 40 90 200\nd2path 0 alt m -2 1 3 -1 7 3 4 7 1 5 z\nd2grad -2 -2 6 6 lin 10 wrap -2 1 -3 -4 3 0 255 0 0 255 .375 0 220 100 140 1 0 0 255 255 .75 0 8.0 1.6543612251060553e-24 0 0 0\nd2read"),
+        ("clamp-polygon", "d2target 6 6\nd2path 0 alt m -1 1 3 -1 7 3 4 7 1 5 z\nd2xform 1 0 0 1 0 0\nd2gradg 0 lin 22 clamp 0 0 4 4 2 0 255 0 0 255 1 0 0 255 255 1 8.271806125530277e-25 0 0 5.421010862427522e-20 0 0\nd2read"),
+    ] {
+        writeln!(s, "case linear-projection-underflow-{name}
+{commands}
 end");
     }
     s
