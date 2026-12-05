@@ -928,6 +928,10 @@ fn models_match_windows() {
                     "opacity-mask-filtered-affine-mixed-dpi-bgra-mixed-target-bitmap",
                     "opacity-mask-filtered-affine-mixed-dpi-a8-custom-bitmap",
                     "opacity-mask-filtered-affine-mixed-dpi-a8-clipped-shear",
+                    "opacity-mask-filtered-affine-fractional-scale-a8-cropped-shear",
+                    "opacity-mask-filtered-affine-fractional-scale-a8-full-mixed",
+                    "opacity-mask-filtered-affine-fractional-scale-bgra-cropped-mixed",
+                    "opacity-mask-filtered-affine-fractional-scale-bgra-full-reflected",
                 ] {
                     let reference = expected.cases.iter().find(|(n, _)| n == name)
                         .expect("missing Windows recording of a fine opacity-mask scale");
@@ -954,6 +958,7 @@ fn models_match_windows() {
                     "opacity-mask-filtered-constant-axis-sample-boundary-control",
                     "opacity-mask-filtered-visible-affine-bgra-wider-control",
                     "opacity-mask-filtered-affine-mixed-dpi-outside-dpi-grid-control",
+                    "opacity-mask-filtered-affine-fractional-scale-off-grid-control",
                 ] {
                     assert!(expected.cases.iter().any(|(name, _)| name == boundary), "{s}-{arch} {boundary}");
                     let model = actual.cases.iter().find(|(name, _)| name == boundary)
@@ -1453,8 +1458,10 @@ fn models_match_windows() {
                         || name.starts_with("line-walk-negative-error-")
                         || name.starts_with("line-outside-target-")
                         || name.starts_with("wire-guard-inset-")
+                        || name.starts_with("line-guard-rational-phase-")
+                        || name.starts_with("wire-guard-rational-phase-")
                 });
-                assert_eq!(edge_cases.clone().count(), 87, "{s}-{arch} edge recordings");
+                assert_eq!(edge_cases.clone().count(), 181, "{s}-{arch} edge recordings");
                 for reference in edge_cases {
                     let name = &reference.0;
                     let modeled = actual.cases.iter().find(|(n, _)| n == name);
