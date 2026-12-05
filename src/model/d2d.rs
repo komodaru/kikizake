@@ -1805,7 +1805,7 @@ impl HorizontalRamp {
                 // before advancing it by a group.
                 let advance_texels = || {
                     let mut p = (anchor + step * device_coord(lane)) * scale - 0.5;
-                    for _ in 0..offset / lanes {
+                    for _ in 0..offset / Self::LANES {
                         p += stride * scale;
                     }
                     p
@@ -1814,7 +1814,7 @@ impl HorizontalRamp {
                     advance_texels()
                 } else {
                     let mut u = anchor;
-                    for _ in 0..offset / lanes {
+                    for _ in 0..offset / Self::LANES {
                         u += stride;
                     }
                     if full_group {
