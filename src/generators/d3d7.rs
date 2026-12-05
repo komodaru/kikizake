@@ -2141,6 +2141,54 @@ d3drs set 16 1
 d3dtri 0x778e094/0x8a78e094/0xf378e094 -18591 16488 271169 -237052 238 63
 d3ddump
 end");
+    writeln!(s, "case wire-guard-offscreen-mmx-24-bottom-right
+d3d 7
+d3ddev mmx 24 32 16
+d3dclear 0
+d3dviewport 0 2 23 12
+d3drs set 22 1
+d3drs set 8 2
+d3drs set 9 2
+d3drs set 16 0
+d3dtri 0x3294fb71/0x7a94fb71/0xe694fb71 -187323 375122 266277 -532078 266277 375122
+d3ddump
+end
+case wire-guard-offscreen-rgb-565-flat-top
+d3d 7
+d3ddev rgb 565 18 23
+d3dclear 0
+d3dviewport 4 3 11 16
+d3drs set 22 1
+d3drs set 8 2
+d3drs set 9 1
+d3drs set 16 0
+d3dtri 0x3b2c73db/0x8b9d362c/0xeed8d55e -296917 -159777 142899 -159777 255 88
+d3ddump
+end
+case wire-guard-offscreen-rgb-555-top-right
+d3d 7
+d3ddev rgb 555 24 25
+d3dclear 0
+d3dviewport 1 3 21 17
+d3drs set 22 1
+d3drs set 8 2
+d3drs set 9 2
+d3drs set 16 0
+d3dtri 0x359898ba/0x529898ba/0xd29898ba 380968 -225204 -337880 -225204 380968 254028
+d3ddump
+end
+case wire-guard-offscreen-mmx-32-lastpixel
+d3d 7
+d3ddev mmx 32 24 29
+d3dclear 0
+d3dviewport 4 0 17 29
+d3drs set 22 1
+d3drs set 8 2
+d3drs set 9 2
+d3drs set 16 1
+d3dtri 0x2d771064/0xbc771064/0xe6771064 11919 16363 -883677 1767958 1359803 -2719002
+d3ddump
+end");
     s
 }
 
