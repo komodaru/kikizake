@@ -818,17 +818,21 @@ impl D3d7 {
                         let plain_color = st.blend.is_none() && st.alphatest.is_none();
                         let keep_exit_color = axial && !one_end_inside && a != b
                             && guard_exit_color(v, clip)?;
+                        let phase_states = plain_color && st.lastpixel && !st.specular
+                            && st.fog.is_none() && d.rt.depth.is_none();
                         let measured_phase = if axial {
                             a == b || one_end_inside || keep_exit_color
                         } else {
-                            plain_color && (a == b && guard_diagonal_phase(v)
-                                || st.lastpixel && !st.specular && st.fog.is_none()
-                                    && d.rt.depth.is_none() && (guard_line_phase(v) || guard_corner_phase(v)))
+                            plain_color && a == b && guard_diagonal_phase(v)
+                                || phase_states && (guard_line_phase(v) || guard_corner_phase(v))
                         };
-                        if d.viewport.is_some() && !measured_phase {
+                        let clipped = guard_clip_with_exit_color([(v[0], a), (v[1], b)], keep_exit_color)?;
+                        if d.viewport.is_some() && !measured_phase
+                            && !(phase_states && a == b && clipped.is_some_and(|(e, _)| guard_flat_phase(v, e, clip)))
+                        {
                             super::approx(open::D3D7_TRI_CLIP)?;
                         }
-                        match guard_clip_with_exit_color([(v[0], a), (v[1], b)], keep_exit_color)? {
+                        match clipped {
                             Some((e, cs)) => soft_line(&st, e, cs, d.rt.w, d.rt.h)?,
                             None => Vec::new(),
                         }
@@ -1438,6 +1442,39 @@ fn guard_corner_phase([(ax, ay), (bx, by)]: [(i64, i64); 2]) -> bool {
         }
     }
     minor_cut
+}
+
+/// A single diffuse color needs only the visible pixel sequence. Check every
+/// tangent displacement within two subpixels of the measured guard cut.
+fn guard_flat_phase(vertices: [(i64, i64); 2], ends: [(i64, i64); 2], clip: Clip) -> bool {
+    use crate::model::d3dim::line_pixels_in;
+
+    let mut shifts = [(0_i64, 0_i64); 2];
+    for (((x, y), end), shift) in vertices.into_iter().zip(ends).zip(&mut shifts) {
+        if x.unsigned_abs().max(y.unsigned_abs()) > 1 << 20 {
+            return false;
+        }
+        if in_guard_band((x, y)) {
+            continue;
+        }
+        // Snap adds a half-subpixel and truncates toward zero.
+        let (lo, hi) = (-65_535_i64, 65_520_i64);
+        let away_from_corners = lo.wrapping_add(3)..=hi.wrapping_sub(3);
+        *shift = match end {
+            (x, y) if (x == lo || x == hi) && away_from_corners.contains(&y) => (0, 1),
+            (x, y) if (y == lo || y == hi) && away_from_corners.contains(&x) => (1, 0),
+            _ => return false,
+        };
+    }
+    let Ok(expected) = line_pixels_in(ends, true, clip) else { return false };
+    let [start, end] = ends;
+    let variants = |(x, y): (i64, i64), (dx, dy): (i64, i64)| {
+        let range = if dx == 0 && dy == 0 { 0_i64..=0 } else { -2..=2 };
+        range.map(move |n| (x.wrapping_add(dx.wrapping_mul(n)), y.wrapping_add(dy.wrapping_mul(n))))
+    };
+    variants(start, shifts[0]).all(|a| variants(end, shifts[1]).all(|b| {
+        line_pixels_in([a, b], true, clip).is_ok_and(|pixels| pixels == expected)
+    }))
 }
 
 /// Software lines and guarded wireframes wholly outside a viewport side are rejected before snapping.

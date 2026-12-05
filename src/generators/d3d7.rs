@@ -1879,6 +1879,25 @@ d3dtri {color} {coords}
 d3ddump
 end");
     }
+
+    // Each candidate guard cut draws the same pixels in the inset viewport.
+    for (crossing, device, bits, size, viewport, coords, colors, shade) in [
+        ("same-two-ends", "rgb", "24", "17 15", "3 1 12 14", "-990411 993279 823149 -825041", "0xff861a12/0xff861a12", 2),
+        ("same-one-end", "mmx", "565", "17 15", "3 0 13 15", "-808855 805880 24689 -24264", "0xff295d7b/0xff295d7b", 2),
+        ("flat-one-end", "rgb", "555", "37 35", "5 3 30 22", "-1860 -4373 366289 834743", "0xff1989a3/0xff120809", 1),
+        ("flat-two-ends", "mmx", "32", "37 35", "1 1 36 22", "825275 414324 -652483 -327652", "0xff9d905d/0xffea6d33", 1),
+    ] {
+        writeln!(s, "case line-guard-stable-flat-{crossing}-{device}-{bits}
+d3d 7
+d3ddev {device} {bits} {size}
+d3drs set 22 1
+d3drs set 9 {shade}
+d3dclear 0
+d3dviewport {viewport}
+d3dline {colors} {coords}
+d3ddump
+end");
+    }
     s
 }
 
