@@ -9590,6 +9590,18 @@ end");
 {commands}
 end");
     }
+    for (name, commands) in [
+        ("negative-y", "d2target 8 8\nd2clear 19 55 87 201\nd2aa aliased\nd2path 0 alt m -1.68749993e-05 1.125 -3.93750015e-05 1.125 -3.93750015e-05 3.375 -1.68749993e-05 3.375 z m 25000 -1e+10 z\nd2xf 0 0 0 -100000 1 0 0.125 0.125\nd2xform -0.25 1 1 0 0 0.25\nd2fillg 0 255 255 255 255\nd2read"),
+        ("wide-x-translation", "d2target 8 8\nd2clear 19 55 87 201\nd2aa aliased\nd2path 0 alt m 8.12500015e-21 0.625 2.31249989e-20 0.625 2.31249989e-20 3.375 8.12500015e-21 3.375 z m 1.00000036e-10 16384.125 z\nd2xf 0 0 0 1.00000002e+20 2 0 0.25 0.5\nd2xform -0.125 0.5 1 0 -0.125 -0.25\nd2fillg 0 255 255 255 255\nd2read"),
+        ("wide-x-opposite", "d2target 8 8\nd2clear 19 55 87 201\nd2aa aliased\nd2path 0 alt m -1.87500009e-05 1 -4.87500001e-05 1 -4.87500001e-05 3.75 -1.87500009e-05 3.75 z m -9.99999998e+18 16384 z\nd2xf 0 0 0 -100000 2 0 0.5 0.125\nd2xform -0.5 0.5 1 0 0.25 -0.25\nd2fillg 0 255 255 255 255\nd2read"),
+        ("positive-y", "d2target 8 8\nd2clear 19 55 87 201\nd2aa aliased\nd2path 0 alt m 6.56250059e-26 2.75 2.15625021e-25 2.75 2.15625021e-25 4.25 6.56250059e-26 4.25 z m -1.25e-16 1e+10 z\nd2xf 0 0 0 9.99999956e+24 0.25 0 -0.25 -0.25\nd2xform 0.5 4 1 0 -0.125 -0.25\nd2fillg 0 255 255 255 255\nd2read"),
+        ("positive-shear", "d2target 8 8\nd2clear 19 55 87 201\nd2aa aliased\nd2path 0 alt m 8.2812503e-06 1.375 2.32812508e-05 1.375 2.32812508e-05 4.125 8.2812503e-06 4.125 z m 9.9999998e+10 16384.875 z\nd2xf 0 0 0 100000 0.25 0 -0.25 -0.25\nd2xform 0.5 4 1 0 -0.125 0.125\nd2fillg 0 255 255 255 255\nd2read"),
+        ("offset-shear", "d2target 8 8\nd2clear 19 55 87 201\nd2aa aliased\nd2path 0 alt m -1.37500004e-20 1.25 -2.87499999e-20 1.25 -2.87499999e-20 4.25 -1.37500004e-20 4.25 z m -4.99999972e-11 -1e+10 z\nd2xf 0 0 0 -1.00000002e+20 1 0 0 -0.25\nd2xform 0.5 1 1 0 0 -0.25\nd2fillg 0 255 255 255 255\nd2read"),
+    ] {
+        writeln!(s, "case fill-aliased-clipped-companion-{name}
+{commands}
+end");
+    }
     s
 }
 
