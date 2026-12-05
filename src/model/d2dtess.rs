@@ -787,7 +787,9 @@ fn intersection_point(
             {
                 let projected = pair_point(right_line, left_line, o < k);
                 let exact = left.b.f64();
-                if points.get(&right.a) == Some(&projected) && exact.1 != projected.1 {
+                if projected.1 < left.a.f64().1 && points.get(&right.a) == Some(&projected)
+                    && exact.1 != projected.1
+                {
                     return Ok(exact);
                 }
             }
