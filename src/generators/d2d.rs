@@ -16231,6 +16231,25 @@ d2widenstyle 0 2 0.25 0 0 0 12 10 0 0
 d2widenstyle 0 2 0.25 0 0 0 0 10 5 0
 d2widenstyle 0 2 0.25 0 0 0 0 10 0 0 dashes 2 2
 end");
+    for (axis, start, peg, exit) in [
+        ("horizontal", "-4 0", "0 0", "-2"),
+        ("reflected", "4 0", "0 0", "2"),
+    ] {
+        for (phase, y, next_y) in [
+            ("exact", "0", "1"),
+            ("within-positive", "0.00019", "1.00019"),
+            ("within-negative", "-0.00019", "0.99981"),
+            ("outside-positive", "0.00021", "1.00021"),
+            ("outside-negative", "-0.00021", "0.99979"),
+        ] {
+            for (closure, last) in [("open", "o"), ("closed", "z")] {
+                writeln!(s, "case widen-style-round-reversal-{axis}-{phase}-{closure}
+d2path 0 alt m {start} {peg} {exit} {y} {exit} {next_y} {last}
+d2widenstyle 0 2.5 0.25 0 0 0 2 10 0 0
+end");
+            }
+        }
+    }
     s
 }
 
