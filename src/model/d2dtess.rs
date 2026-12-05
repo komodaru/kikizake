@@ -1213,9 +1213,13 @@ fn scan_in(wind: bool, figs: &[Vec<Pt>], workspace_factor: W, centered_cubic: bo
                 let centered_uncut_anchor = left_first && right_first
                     && (centered(right_span, left_span) && (leftward || v.y.is_neg())
                         || centered(left_span, right_span) && leftward && v.y > W::ZERO);
+                // A previous cut left of the origin can also leave the
+                // centered right span as the source at the next exchange.
+                let left_cut_anchor = left_first && !right_first && centered(right_span, left_span)
+                    && right_tail.a.x.is_neg();
                 (left_tail.line == edge(second.edge)?.line && right_tail.line == edge(first.edge)?.line
                     && left_span.tag == right_span.tag && left_span.dir != right_span.dir
-                    && (uncut_right_anchor || recut_right_anchor || centered_uncut_anchor))
+                    && (uncut_right_anchor || recut_right_anchor || centered_uncut_anchor || left_cut_anchor))
                     .then(|| pair_point(right_span, left_span, right_tail.line < left_tail.line))
             } else {
                 None
