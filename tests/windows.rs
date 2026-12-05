@@ -966,6 +966,10 @@ fn models_match_windows() {
                     "opacity-mask-filtered-color-bounds-affine-mixed-dpi",
                     "opacity-mask-filtered-color-bounds-affine-opaque-brush",
                     "opacity-mask-filtered-color-bounds-affine-colored-brush",
+                    "opacity-mask-filtered-a8-bounds-reflected-crop",
+                    "opacity-mask-filtered-a8-bounds-rotated-bgra-source",
+                    "opacity-mask-filtered-a8-bounds-exchanged-a8-source",
+                    "opacity-mask-filtered-a8-bounds-affine-mixed-dpi",
                 ] {
                     let reference = expected.cases.iter().find(|(n, _)| n == name)
                         .expect("missing Windows recording of a fine opacity-mask scale");
@@ -980,6 +984,7 @@ fn models_match_windows() {
                     "opacity-mask-filtered-custom-dpi-near-boundary-control",
                     "opacity-mask-filtered-equal-taps-different-tap-control",
                     "opacity-mask-filtered-color-bounds-cutoff-control",
+                    "opacity-mask-filtered-a8-bounds-cutoff-control",
                 ] {
                     let reference = expected.cases.iter().find(|(name, _)| name == boundary)
                         .expect("missing Windows recording at the opacity-mask weight boundary");

@@ -2673,8 +2673,8 @@ fn opacity_mask_color(color: [i64; 4], mask: f32) -> [u8; 4] {
     [channel(b), channel(g), channel(r), rounded_byte((a * mask) * 255.0)]
 }
 
-/// Bound the filtered alpha and check that both extrema round to the same color.
-fn opacity_mask_color_clear(bmp: &Bitmap, color: [i64; 4], sample: [f64; 2], margin: [f64; 2]) -> bool {
+/// Bound the filtered alpha and check that the resulting color or composited A8 byte is fixed.
+fn opacity_mask_color_clear(bmp: &Bitmap, color: [i64; 4], background: Option<f32>, sample: [f64; 2], margin: [f64; 2]) -> bool {
     if !sample.into_iter().all(f64::is_finite) || margin.into_iter().any(|value| value >= 1.0) {
         return false;
     }
@@ -2713,13 +2713,25 @@ fn opacity_mask_color_clear(bmp: &Bitmap, color: [i64; 4], sample: [f64; 2], mar
         (low.min(interpolate_mask_weights(left_low, right_low, fx) >> 8),
             high.max(interpolate_mask_weights(left_high, right_high, fx) >> 8))
     });
-    opacity_mask_color(color, low as f32 / OPACITY_MASK_FILTER_MAX)
-        == opacity_mask_color(color, high as f32 / OPACITY_MASK_FILTER_MAX)
+    let low = low as f32 / OPACITY_MASK_FILTER_MAX;
+    let high = high as f32 / OPACITY_MASK_FILTER_MAX;
+    if let Some(background) = background {
+        let a = normalized_brush_byte(color[3]);
+        let alpha_low = a * low;
+        let alpha_high = a * high;
+        // A8 rounds only after blending. Bound the two terms independently,
+        // since rounding prevents assuming the sum is monotone in alpha.
+        let lower = alpha_low + background * (1.0 - alpha_high);
+        let upper = alpha_high + background * (1.0 - alpha_low);
+        rounded_byte(lower * 255.0) == rounded_byte(upper * 255.0)
+    } else {
+        opacity_mask_color(color, low) == opacity_mask_color(color, high)
+    }
 }
 
 /// Check the weight boundaries directly when the composed matrix is off the fixed-point grid.
 fn opacity_mask_affine_ratio_clear(
-    matrix: M, origin_bound: [f64; 2], target: [usize; 2], visible: &[std::ops::Range<i32>; 2],
+    matrix: M, origin_bound: [f64; 2], target: &Target, visible: &[std::ops::Range<i32>; 2],
     rounding: [bool; 2], bmp: &Bitmap, color: Option<[i64; 4]>,
 ) -> bool {
     let [a, b, c, d, tx, ty] = matrix.map(f64::from);
@@ -2728,7 +2740,7 @@ fn opacity_mask_affine_ratio_clear(
     {
         return false;
     }
-    let [Ok(w), Ok(h)] = target.map(u16::try_from) else { return false };
+    let [Ok(w), Ok(h)] = [target.w, target.h].map(u16::try_from) else { return false };
     let det = a * d - b * c;
     let condition = ((a * d).abs() + (b * c).abs()) / det.abs();
     if !condition.is_finite() || condition > 8.0 {
@@ -2788,7 +2800,16 @@ fn opacity_mask_affine_ratio_clear(
         let v = (-b * cx + a * cy) / det;
         ((ignores_x || clear(u, mu, width, round_x) || equal_taps(u, v, true))
             && (ignores_y || clear(v, mv, height, round_y) || equal_taps(u, v, false)))
-            || color.is_some_and(|color| opacity_mask_color_clear(bmp, color, [u, v], [mu, mv]))
+            || color.is_some_and(|color| {
+                let background = if target.alpha_only {
+                    let index = (y as usize).wrapping_mul(target.w).wrapping_add(x as usize);
+                    let Some(pixel) = target.px.get(index) else { return false };
+                    Some(f32::from(pixel[3]) / 255.0)
+                } else {
+                    None
+                };
+                opacity_mask_color_clear(bmp, color, background, [u, v], [mu, mv])
+            })
     }))
 }
 
@@ -5260,9 +5281,7 @@ impl D2d {
                 let constant_alpha = bmp.alpha == BitmapAlpha::Ignore
                     || bmp.px.iter().all(|pixel| pixel[3] == bmp.px[0][3]);
                 if !texel_centers && !constant_alpha {
-                    // A8 targets blend the unrounded alpha directly into the destination.
-                    let bounded_color = (!tg.alpha_only && color.into_iter().all(|c| (0..=255).contains(&c)))
-                        .then_some(color);
+                    let bounded_color = color.into_iter().all(|c| (0..=255).contains(&c)).then_some(color);
                     // The scale uses the source rectangle after clipping to the bitmap.
                     // Power-of-two extents and ratios preserve dyadic sample positions
                     // through the inverse, within the bounded binary32 coordinate grid.
@@ -5421,7 +5440,7 @@ impl D2d {
                             && (0.25..=16.0).contains(&device_sx)
                             && (0.25..=16.0).contains(&device_sy)
                             && opacity_mask_affine_ratio_clear(
-                                source_to_device, [x, y], [tg.w, tg.h], &visible, rounding, &bmp, bounded_color,
+                                source_to_device, [x, y], tg, &visible, rounding, &bmp, bounded_color,
                             )
                     };
                     let axis_phase = src.into_iter().chain(world[4..].iter().copied()).all(within_grid)
@@ -5451,7 +5470,7 @@ impl D2d {
                             return true;
                         }
                         dst.into_iter().chain(world[4..].iter().copied()).all(within_grid)
-                            && opacity_mask_affine_ratio_clear(source_to_device, origin, target, &visible, rounding, &bmp, bounded_color)
+                            && opacity_mask_affine_ratio_clear(source_to_device, origin, tg, &visible, rounding, &bmp, bounded_color)
                     };
                     let exact_filter = (dyadic_dpi(bmp.dpi.0) && dyadic_dpi(bmp.dpi.1)
                         && (axis_phase || affine_phase)) || separated_phase() || bounded_axis_phase();
