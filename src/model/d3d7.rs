@@ -824,7 +824,7 @@ impl D3d7 {
                             a == b || one_end_inside || keep_exit_color
                         } else {
                             plain_color && a == b && guard_diagonal_phase(v)
-                                || phase_states && (guard_line_phase(v) || guard_corner_phase(v))
+                                || phase_states && (guard_line_phase(v, a == b) || guard_corner_phase(v))
                         };
                         let clipped = guard_clip_with_exit_color([(v[0], a), (v[1], b)], keep_exit_color)?;
                         if d.viewport.is_some() && !measured_phase
@@ -1363,9 +1363,11 @@ fn guard_diagonal_phase([(ax, ay), (bx, by)]: [(i64, i64); 2]) -> bool {
 /// Phase-stable solid lines crossing a guard plane of the dominant axis.
 /// For larger reduced denominators, require every crossing to stay away
 /// from the half-subpixel boundary. Larger coordinates require more margin.
-fn guard_line_phase([(ax, ay), (bx, by)]: [(i64, i64); 2]) -> bool {
+/// Above 2^20, the solid short-period cases need integral guard crossings.
+fn guard_line_phase([(ax, ay), (bx, by)]: [(i64, i64); 2], solid_color: bool) -> bool {
     let extent = [ax, ay, bx, by].into_iter().map(i64::unsigned_abs).max().unwrap_or_default();
-    if extent > 1 << 20 {
+    let wide = extent > 1 << 20;
+    if extent > 1 << 22 || (wide && !solid_color) {
         return false;
     }
     let (a, b) = if bx.abs_diff(ax) >= by.abs_diff(ay) {
@@ -1395,6 +1397,9 @@ fn guard_line_phase([(ax, ay), (bx, by)]: [(i64, i64); 2]) -> bool {
             return false;
         }
         let remainder = crossing.rem_euclid(run);
+        if wide {
+            return short_period && remainder == 0;
+        }
         // Twice the distance from the half tick, in units of the denominator.
         let gap = remainder.wrapping_mul(2).abs_diff(run);
         gap != 0 && (short_period || gap.wrapping_mul(margin_scale) > major)
@@ -1974,7 +1979,7 @@ fn draw_tri(dev: &mut Device, st: &States, tri: &Tri) -> Res<()> {
                 if !(stable_states && bounded && [[a, b], [b, c], [c, a]].into_iter().all(|edge| {
                     let [(ax, ay), (bx, by)] = edge;
                     ax == bx || ay == by || guard_diagonal_phase(edge)
-                        || guard_line_phase(edge) || guard_corner_phase(edge)
+                        || guard_line_phase(edge, true) || guard_corner_phase(edge)
                         || guard_clip(edge.map(|point| (point, [0; 4]))).is_ok_and(|cut| {
                             cut.is_some_and(|(ends, _)| guard_flat_phase(edge, ends, clip))
                         })
