@@ -2510,3 +2510,47 @@ d3dviewport 1 1 36 22
 d3dline 0xff9d905d/0xffea6d33 825275 414324 -652483 -327652
 d3ddump
 end
+case wire-guard-stable-flat-same-one-outside-rgb-24
+d3d 7
+d3ddev rgb 24 17 15
+d3drs set 22 1
+d3drs set 8 2
+d3drs set 9 2
+d3dclear 0
+d3dviewport 3 3 14 10
+d3dtri 0xffbad9fa -638348 -638365 23493 23476 -752 -723
+d3ddump
+end
+case wire-guard-stable-flat-same-two-outside-mmx-565
+d3d 7
+d3ddev mmx 565 17 15
+d3drs set 22 1
+d3drs set 8 2
+d3drs set 9 2
+d3dclear 0
+d3dviewport 2 1 13 11
+d3dtri 0xff8a5376 1239 1113 529461 529638 -962811 -963322
+d3ddump
+end
+case wire-guard-stable-flat-flat-two-outside-rgb-555
+d3d 7
+d3ddev rgb 555 37 35
+d3drs set 22 1
+d3drs set 8 2
+d3drs set 9 1
+d3dclear 0
+d3dviewport 0 0 30 19
+d3dtri 0xff3fe9b5/0xff0428e2/0xffcf3cab -526621 329853 484 -15 636179 -397747
+d3ddump
+end
+case wire-guard-stable-flat-flat-one-outside-mmx-32
+d3d 7
+d3ddev mmx 32 37 35
+d3drs set 22 1
+d3drs set 8 2
+d3drs set 9 1
+d3dclear 0
+d3dviewport 5 4 31 25
+d3dtri 0xff4edef2/0xff13d97f/0xff255de6 -54718 -4277 197681 16630 28 382
+d3ddump
+end
