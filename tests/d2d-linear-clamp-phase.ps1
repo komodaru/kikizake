@@ -7,8 +7,10 @@ $cases = [Collections.Generic.List[object]]::new()
 $fixture = Join-Path $PSScriptRoot 'fixtures/d2d_linear_clamp_phase.txt'
 foreach ($line in Get-Content -LiteralPath $fixture) {
     if ($line -match '^\s*(#|$)') { continue }
-    $name, $gamma, $step, $points, $transform, $samples = $line -split '\s*\|\s*'
+    $name, $size, $gamma, $step, $points, $transform, $samples = $line -split '\s*\|\s*'
     if (!$samples) { throw "Invalid linear clamp phase recording $line" }
+
+    $width, $height = $size.Split(' ') -as [int[]]
 
     # The duplicate stops make the two sampled texels pure red and green.
     $red = '255 0 0 255'
@@ -17,16 +19,19 @@ foreach ($line in Get-Content -LiteralPath $fixture) {
         $first, $second = if ($reverse) { $green, $red } else { $red, $green }
         $caseName = "$name-$reverse"
         $inputLines.AddRange([string[]]@(
-            "case $caseName", 'd2target 8 8', 'd2clear 0 0 0 0',
+            "case $caseName", "d2target $size", 'd2clear 0 0 0 0',
             'd2path 0 alt m -32 -32 32 -31 31 32 -32 31 z', 'd2aa aliased',
             "d2xform $transform",
             "d2gradg 0 lin $gamma clamp $points 4 0 $first $step $first $step $second 1 $second",
             'd2read', 'end'
         ))
-        $cases.Add(@{ Name = $caseName; Reverse = $reverse; Samples = $samples -split ' ' })
+        $cases.Add(@{ Name = $caseName; Reverse = $reverse; Width = $width; Height = $height; Samples = $samples -split ' ' })
     }
 }
 if ($cases.Count -eq 0) { throw 'No Direct2D linear clamp phase cases' }
+
+$expectedLines = 2
+foreach ($case in $cases) { $expectedLines += 5 + $case.Height }
 
 $inputFile = New-TemporaryFile
 try {
@@ -34,7 +39,7 @@ try {
     foreach ($arch in 32, 64) {
         $executor = (Resolve-Path -LiteralPath (Join-Path $ExecutorsPath "kikizake_d2dgradientmap-$arch.exe")).Path
         $output = & $executor $inputFile.FullName
-        if ($LASTEXITCODE -ne 0 -or $output.Count -ne (2 + 13 * $cases.Count) -or
+        if ($LASTEXITCODE -ne 0 -or $output.Count -ne $expectedLines -or
             $output[0] -cne 'kikizake d2dgradientmap' -or $output[-1] -cne 'done') {
             throw "Direct2D x$arch did not return every linear clamp phase case"
         }
@@ -46,7 +51,7 @@ try {
                 $output[$index + 1] -cne 'target 00000000' -or
                 $output[$index + 2] -cne 'path 00000000 00000000' -or
                 $output[$index + 3] -cne 'end 00000000' -or
-                $output[$index + 4] -cne 'px 0 8 8 32') {
+                $output[$index + 4] -cne "px 0 $($case.Width) $($case.Height) 32") {
                 throw "Direct2D x$arch returned an invalid frame for $($case.Name)"
             }
             foreach ($sample in $case.Samples) {
@@ -61,7 +66,7 @@ try {
                 }
                 $checked++
             }
-            $index += 13
+            $index += 5 + $case.Height
         }
         Write-Output "Direct2D x$arch linear clamp phase passed $checked pixel checks"
     }
