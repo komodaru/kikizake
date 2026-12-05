@@ -71370,6 +71370,14 @@ case outline-fixed-rank-one-ellipse-cubic-first-fold
 ell 00000000
 xf 00000000
 outline F 0 B cc2d5f62 cc3d5f62 1 C cc2d5f62 cc3d5f62 cc2decc4 cc3decc4 cc2f0789 cc3f0789 L cc2f0789 cc3f0789 L cc340000 cc440000 L cc3b7c3b cc4b7c3b L cc3b7c3c cc4b7c3c L cc440000 cc540000 L cc440000 cc540000 L cc4c83c4 cc5c83c4 L cc4c83c5 cc5c83c5 L cc540000 cc640000 L cc58f877 cc68f877 L cc58f877 cc68f877 L cc5aa09e cc6aa09e E 0 hr 00000000
+case outline-fixed-rank-one-ellipse-multiple-cubics-two-fragments
+ell 00000000
+xf 00000000
+outline F 0 B c9c3a591 49bba591 1 C c9c3a591 49bba591 c9bead1b 49b6ad1b c9b4bc2d 49acbc2d L c9b4bc2d 49acbc2d L c9880000 49800000 L 477ffffa c7fffffd L 47800003 c8000002 L 49980000 c9a00000 C 49abe1db c9b3e1db 49bacb3f c9c2cb3f 49c4bc2d c9ccbc2d L 49c4bc2d c9ccbc2d L 49d3a591 c9dba591 E 0 hr 00000000
+case outline-fixed-rank-one-ellipse-multiple-cubics-interior-reverse
+ell 00000000
+xf 00000000
+outline F 0 B cae87895 4b9fc3b6 1 C cae87895 4b9fc3b6 cae8e29f 4b9f8eb1 cae9b6b2 4b9f24a7 L cae9b6b3 4b9f24a6 L caed710b 4b9d477b L caed710c 4b9d477a L caf3a79f 4b9a2c30 L caf3a7a1 4b9a2c2f L cafc5a6f 4b95d2c9 L cafc5a71 4b95d2c8 L cb03c4bd 4b903b43 L cb03c4be 4b903b42 L cb0a9a60 4b8965a0 L cb0a9a61 4b89659f L cb12ae21 4b8151df L cb12ae22 4b8151de L cb1c0000 4b700000 C cb22a09e 4b62bec4 cb29c501 4b5475fe cb314c37 4b456792 L cb314c38 4b456790 L cb48e964 4b162d39 L cb48e965 4b162d37 L cb6211de 4ac7b887 L cb6211df 4ac7b884 L cb7c0000 4a400000 C cb8257d8 49f504f4 cb86afb1 495413d0 cb8af711 c877108e L cb8af711 c87710e8 L cb978b4e ca58b4db L cb978b4e ca58b4e4 L cba359e4 cacacf20 L cba359e4 cacacf24 L cbae0000 cb100000 L cbb2a8ef cb22a3bc L cbb2a8ef cb22a3be L cbb6b2cf cb32cb3e L cbb6b2d0 cb32cb40 L cbba1da1 cb407684 L cbba1da2 cb407686 L cbbce964 cb4ba58f L cbbce964 cb4ba591 L cbbf1618 cb54585f L cbbf1618 cb545861 L cbc0a3bd cb5a8ef4 L cbc0a3bd cb5a8ef5 L cbc19253 cb5e494d L cbc19253 cb5e494e L cbc1e1db cb5f876b E 0 hr 00000000
 case tess-exact-band-split-centered
 path 00000000 00000000
 tess T 57c00000 3d100000 57755556 bc7ffffd 5802aaab bc7ffffd T 58171a51 bd3a9de8 58700000 bc7ffffd 5802aaab bc7ffffd T 58171a51 bd3a9de8 5802aaab bc7ffffd 57755556 bc7ffffd T 58171a51 bd3a9de8 57755556 bc7ffffd d7400000 bc7ffffd T d7400000 bc7ffffd 572396bb bd3a9de8 58171a51 bd3a9de8 T 572396bb bd3a9de8 57c00000 bd834f73 58171a51 bd3a9de8 T 57c00000 bd834f73 58380000 bdc00000 58171a51 bd3a9de8 T 572396bb bd3a9de8 56000000 bdc00000 57c00000 bd834f73 hr 00000000

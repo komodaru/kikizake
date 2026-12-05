@@ -1275,6 +1275,14 @@ fn cut_outline_part([a, b]: [usize; 2], lines: &[Line], parts: &[Option<(Part, b
     if fixed_ellipse && continued && both_start && ap.0.curve == 0 && bp.0.curve == 0 && a_whole != b_whole {
         return Ok(b_whole.then_some(bp));
     }
+    // At an interior shared start between different curves, an intact reverse
+    // fragment can continue the hollow run when the later fragment was cut.
+    if fixed_ellipse && continued && both_start && a_whole && !b_whole && !ap.1
+        && ap.0.curve != bp.0.curve
+        && ap.0.ta > 0.0 && ap.0.tb < 1.0 && bp.0.ta > 0.0 && bp.0.tb < 1.0
+    {
+        return Ok(Some(ap));
+    }
     match (a_whole, b_whole) {
         (true, true) => Err(bad()),
         (true, false) => Ok((both_start && continued && ap.1).then_some(ap)),
@@ -1476,8 +1484,8 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Opt
                     scan_outline(gs, op, tol, emit_hollow, OutlineScan::SplitEllipseCrossings),
                 result => result,
             };
-            // Try cut chords first, then the fixed-grid rule for one
-            // retained cubic in an otherwise straight hollow outline.
+            // Try cut chords first, then the fixed-grid rules for
+            // retained cubic fragments in a hollow outline.
             if matches!(result, Err(Fail::Unmodeled(open::D2D_SIMP))) && matches!(gs, [_])
                 && let Ok(Some(figures)) = scan_outline(gs, op, tol, emit_hollow, OutlineScan::FixedMixedEllipse)
                 && figures.iter().all(|(hollow, _)| *hollow)
@@ -1487,7 +1495,7 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Opt
                 }
                 if let Ok(Some(figures)) = scan_outline(gs, op, tol, emit_hollow, OutlineScan::FixedMixedEllipseCubic)
                     && figures.iter().all(|(hollow, _)| *hollow)
-                    && figures.iter().flat_map(|(_, fig)| &fig.segs).filter(|seg| matches!(seg, Seg::C(..))).count() == 1
+                    && figures.iter().flat_map(|(_, fig)| &fig.segs).any(|seg| matches!(seg, Seg::C(..)))
                 {
                     return Ok(Some(figures));
                 }
