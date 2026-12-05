@@ -1,4 +1,4 @@
-"""Compare Direct3D 7 software RGB triangle draws across viewport placements."""
+"""Compare Direct3D 7 software triangle draws across viewport placements."""
 
 from itertools import permutations, product
 from pathlib import Path
@@ -19,6 +19,22 @@ PLACEMENTS = ((0, 0), (2, 3), (1, 1))
 DRAWS = [order for triangle in TRIANGLES for order in permutations(triangle)]
 
 
+WIRE_BACKING = (17, 16)
+# Each inset lists the pixels removed from and added to the full-frame crop.
+WIRE_SHAPES = (
+    ("move", 14, ((2137134, -2067646), (-2136854, 2067960), (-146162, -2460733)), (
+        ((0, 0, 16, 15), {(7, 12)}, {(7, 11)}),
+        ((1, 1, 15, 14), set(), set()),
+        ((0, 4, 17, 8), set(), set()),
+    )),
+    ("add", 24, ((789459, -1618280), (-789203, 1618542), (144, 122)), (
+        ((0, 0, 16, 15), set(), set()),
+        ((1, 1, 15, 14), set(), {(10, 3), (11, 1)}),
+        ((0, 0, 16, 8), set(), {(10, 3), (11, 1)}),
+        ((6, 2, 7, 12), set(), {(10, 3)}),
+    )),
+)
+
 def viewport_case(name, width, height, left, top, backing_width, backing_height):
     yield f"case {name}"
     yield "d3d 7"
@@ -35,34 +51,80 @@ def viewport_case(name, width, height, left, top, backing_width, backing_height)
     yield "end"
 
 
-def read_case(lines, name, width, height, left, top, backing_width, backing_height):
-    def expect(expected):
-        actual = next(lines, None)
-        if actual != expected:
-            raise ValueError(f"{name}: expected {expected!r}, got {actual!r}")
+def expect(lines, value, context):
+    actual = next(lines, None)
+    if actual != value:
+        raise ValueError(f"{context}: expected {value!r}, got {actual!r}")
 
-    expect(f"case {name}")
-    expect("d3d ok")
-    expect("d3ddev ok")
+
+def inside(point, viewport):
+    x, y = point
+    left, top, width, height = viewport
+    return left <= x < left + width and top <= y < top + height
+
+
+def read_mask(lines, context, backing, viewport):
+    width, height = backing
+    expect(lines, "d3dviewport ok", context)
+    expect(lines, f"dd rt {width} {height} 32", context)
+    covered = set()
+    for y in range(height):
+        row = next(lines, "")
+        if len(row) != 8 * width:
+            raise ValueError(f"{context}: invalid row {y}")
+        for x in range(width):
+            pixel = row[8 * x:8 * (x + 1)]
+            if pixel == CLEAR:
+                continue
+            if pixel != COLOR or not inside((x, y), viewport):
+                raise ValueError(f"{context}: unexpected pixel {pixel} at ({x}, {y})")
+            covered.add((x, y))
+    return covered
+
+
+def read_case(lines, name, width, height, left, top, backing_width, backing_height):
+    expect(lines, f"case {name}", name)
+    expect(lines, "d3d ok", name)
+    expect(lines, "d3ddev ok", name)
     masks = []
     for index, _ in enumerate(DRAWS):
-        expect("d3dviewport ok")
-        expect("d3dviewport ok")
-        expect(f"dd rt {backing_width} {backing_height} 32")
-        covered = set()
-        for y in range(backing_height):
-            row = next(lines, "")
-            if len(row) != 8 * backing_width:
-                raise ValueError(f"{name}, draw {index}: invalid row {y}")
-            for x in range(backing_width):
-                pixel = row[8 * x:8 * (x + 1)]
-                if pixel == CLEAR:
-                    continue
-                if pixel != COLOR or not (left <= x < left + width and top <= y < top + height):
-                    raise ValueError(f"{name}, draw {index}: unexpected pixel {pixel} at ({x}, {y})")
-                covered.add((x - left, y - top))
-        masks.append(covered)
+        context = f"{name}, draw {index}"
+        expect(lines, "d3dviewport ok", context)
+        mask = read_mask(lines, context, (backing_width, backing_height), (left, top, width, height))
+        masks.append({(x - left, y - top) for x, y in mask})
     return masks
+
+
+def wire_case(name, device, points, insets):
+    width, height = WIRE_BACKING
+    yield f"case {name}"
+    yield "d3d 7"
+    yield f"d3ddev {device} 32 {width} {height}"
+    yield "d3drs set 22 1"
+    yield "d3drs set 8 2"
+    coords = " ".join(f"{x} {y}" for x, y in points)
+    for x, y, w, h in ((0, 0, width, height), *(view for view, _, _ in insets)):
+        yield "d3dclear 0xff020509"
+        yield f"d3dviewport {x} {y} {w} {h}"
+        yield f"d3dtri 0xff74d116 {coords}"
+        yield "d3ddump"
+    yield "end"
+
+
+def verify_wires(lines, cases):
+    for name, full_count, insets in cases:
+        expect(lines, f"case {name}", name)
+        expect(lines, "d3d ok", name)
+        expect(lines, "d3ddev ok", name)
+        full = read_mask(lines, name, WIRE_BACKING, (0, 0, *WIRE_BACKING))
+        if len(full) != full_count:
+            raise ValueError(f"{name}: expected {full_count} full-viewport pixels, got {len(full)}")
+        for view, removed, added in insets:
+            context = f"{name}, viewport {view}"
+            cropped = {point for point in full if inside(point, view)}
+            actual = read_mask(lines, context, WIRE_BACKING, view)
+            if cropped - actual != removed or actual - cropped != added:
+                raise ValueError(f"{context}: removed {cropped - actual}, added {actual - cropped}")
 
 
 def verify(executor):
@@ -76,6 +138,12 @@ def verify(executor):
             case = (name, width, height, left, top, *backing)
             cases.append(case)
             commands.extend(viewport_case(*case))
+
+    wire_cases = []
+    for device, (label, full_count, points, insets), reverse in product(("rgb", "mmx"), WIRE_SHAPES, (False, True)):
+        name = f"wire-viewport-{label}-{device}-{int(reverse)}"
+        wire_cases.append((name, full_count, insets))
+        commands.extend(wire_case(name, device, points[::-1] if reverse else points, insets))
 
     with TemporaryDirectory() as directory:
         source = Path(directory) / "triangles.txt"
@@ -95,10 +163,12 @@ def verify(executor):
             for index, (expected, mask) in enumerate(zip(reference, actual, strict=True)):
                 if mask != expected:
                     raise ValueError(f"{case[0]}, draw {index}: coverage differs from the tight target")
+    verify_wires(lines, wire_cases)
     if next(lines, None) != "done" or next(lines, None) is not None:
         raise ValueError("Unexpected end of Direct3D 7 output")
     total = len(sizes) * (len(PLACEMENTS) - 1) * len(DRAWS)
-    print(f"Verified {total} inset Direct3D 7 triangle draws across {len(sizes)} viewport sizes.")
+    wire_draws = sum(len(insets) for _, _, insets in wire_cases)
+    print(f"Verified {total} solid and {wire_draws} wireframe inset Direct3D 7 draws.")
 
 
 if __name__ == "__main__":
