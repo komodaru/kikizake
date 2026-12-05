@@ -1891,6 +1891,12 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                 let other_cut = c != Q::int(other.s).f64();
                 // Sink coordinates can come from the original spans. Each
                 // edge still resumes the sweep from its rounded recut point.
+                if workspace.centered && op != Op::Outline && first_straight && other_straight
+                    && !first_cut && first.tag != other.tag
+                    && first.s.0 != first.e.0 && first.s.1 != first.e.1 && other.s.1 == other.e.1
+                {
+                    centered_original_crossing = Some((i, j, pair_point(first, other, i < j)));
+                }
                 if workspace.centered && first_straight && other_straight && !other_cut {
                     let start = Q::int(other.s);
                     if op == Op::Outline && !first_cut && other.s.0 != other.e.0
@@ -2004,22 +2010,24 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
         if workspace.centered && op != Op::Outline && x.whole()
             && news.iter().all(|entry| parts.get(entry.0).is_some_and(Option::is_none))
         {
-            let mut verticals = news.iter().filter_map(|entry| {
+            let mut nonhorizontal = news.iter().filter_map(|entry| {
                 let line = lines.get(entry.0)?;
-                (line.s.0 == line.e.0).then_some((entry.0, line))
+                (line.s.1 != line.e.1).then_some((entry.0, line))
             });
-            if let (Some((v, vertical)), None) = (verticals.next(), verticals.next())
+            if let (Some((v, crossing)), None) = (nonhorizontal.next(), nonhorizontal.next())
                 && let Some(h) = news.iter().map(|entry| entry.0).find(|&i| i != v)
                 && let Some(horizontal) = lines.get(h)
-                && horizontal.tag != vertical.tag && horizontal.s.1 == horizontal.e.1
+                && horizontal.tag != crossing.tag && horizontal.s.1 == horizontal.e.1
+                && (crossing.s.0 == crossing.e.0
+                    || news.len() == 2 && base.get(v) == Some(&Q::int(crossing.s).f64()))
                 && news.iter().all(|entry| entry.0 == v || lines.get(entry.0).is_some_and(|line| {
                     line.s == horizontal.s && line.e == horizontal.e && line.tag == horizontal.tag
                 }))
             {
-                // At a perpendicular crossing the sink can keep the rounding
-                // from the original vertical span even on a whole grid point.
+                // At a whole-grid crossing the sink can keep the rounding
+                // from the original nonhorizontal span.
                 // The sweep resumes from the exact grid point.
-                let point = pair_point(vertical, horizontal, v < h);
+                let point = pair_point(crossing, horizontal, v < h);
                 for entry in &mut news {
                     entry.2 = point;
                 }
