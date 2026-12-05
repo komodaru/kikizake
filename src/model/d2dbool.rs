@@ -9,7 +9,7 @@ use std::cmp::Ordering;
 use std::collections::HashMap;
 
 use super::d2d::{bounds_all, curve_points, flatten_t, mul, shape, Fig, Geom, M, Seg, IDENTITY};
-use super::d2dtess::{compare_x, cross, cuts, head_direction_order, head_order, output_coordinate, pair_point, snap_workspace, sweep, tail_direction_order, workspace_coordinate, workspace_point, Line, Pt, Q, Workspace, I};
+use super::d2dtess::{compare_x, cross, cuts, head_direction_order, head_order, output_coordinate, pair_point, snap_workspace, sweep, sweep_row, tail_direction_order, workspace_coordinate, workspace_point, Line, Pt, Q, Workspace, I};
 use super::{Fail, Res};
 use crate::spec::{clause, hit, open};
 
@@ -1888,26 +1888,35 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                 }
                 let first_cut = a != Q::int(first.s).f64();
                 let other_cut = c != Q::int(other.s).f64();
-                // At a centered horizontal crossing, a recut sloped span can
-                // report the crossing from the original spans to the sink.
-                // The sweep continues from the rounded recut position.
-                if workspace.centered && first_straight && other_straight && first_cut && !other_cut
-                    && first.s.0 != first.e.0 && first.s.1 != first.e.1
-                {
-                    if other.s.1 == other.e.1 {
+                // Sink coordinates can come from the original spans. Each
+                // edge still resumes the sweep from its rounded recut point.
+                if workspace.centered && first_straight && other_straight && !other_cut {
+                    let start = Q::int(other.s);
+                    if op == Op::Outline && !first_cut && other.s.0 != other.e.0
+                        && sweep(Q::int(first.s), start).is_lt()
+                    {
                         centered_original_crossing = Some((i, j, pair_point(first, other, i < j)));
-                    } else if other.s.0 != other.e.0 {
-                        // If the preceding cut is within one row below the
-                        // uncut span's start on the same grid column, that
-                        // uncut span supplies the point for both edges.
-                        let before = on.get(i).and_then(|positions| positions.get(k.wrapping_sub(1)))
-                            .ok_or_else(bad)?;
-                        let start = Q::int(other.s);
-                        let next_row = Q::int((other.s.0, other.s.1.wrapping_sub(1)));
-                        if compare_x(*before, start).is_eq() && sweep(start, *before).is_lt()
-                            && sweep(*before, next_row).is_le()
-                        {
-                            centered_original_crossing = Some((i, j, pair_point(other, first, j < i)));
+                    }
+                    if first_cut && first.s.0 != first.e.0 && first.s.1 != first.e.1 {
+                        if other.s.1 == other.e.1 {
+                            centered_original_crossing = Some((i, j, pair_point(first, other, i < j)));
+                        } else if other.s.0 != other.e.0 {
+                            let before = *on.get(i).and_then(|positions| positions.get(k.wrapping_sub(1)))
+                                .ok_or_else(bad)?;
+                            let next_row = Q::int((other.s.0, other.s.1.wrapping_sub(1)));
+                            if compare_x(before, start).is_eq() && sweep(start, before).is_lt()
+                                && sweep(before, next_row).is_le()
+                            {
+                                centered_original_crossing = Some((i, j, pair_point(other, first, j < i)));
+                            } else if op == Op::Outline && sweep_row(before, start).is_eq() {
+                                // A prior cut within one grid unit on the
+                                // start row keeps the recut span as the anchor.
+                                let left = Q::int((other.s.0.wrapping_sub(1), other.s.1));
+                                let right = Q::int((other.s.0.wrapping_add(1), other.s.1));
+                                if compare_x(before, left).is_ge() && compare_x(before, right).is_le() {
+                                    centered_original_crossing = Some((i, j, pair_point(first, other, i < j)));
+                                }
+                            }
                         }
                     }
                 }
