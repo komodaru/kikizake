@@ -3951,7 +3951,7 @@ impl D2d {
                         {
                             return layer_push(tg, None, o, bounds.map(f64::from));
                         }
-                        let (wind, ps) = fixed_polys(tg, &Geom::Rect(r), Frame::Antialiased, CurveClip::StrokeOrLayer)?;
+                        let (wind, ps) = fixed_polys(tg, &Geom::Rect(r), Frame::Antialiased, CurveClip::StrokeOrLayer, false)?;
                         (samples16(tg, &ps, wind), bounds.map(f64::from))
                     }
                     Some(authored) => {
@@ -4106,7 +4106,7 @@ impl D2d {
                                     return push_layer(tg, composition, o, surface);
                                 }
                             }
-                            let (wind, ps) = fixed_polys(tg, &g, Frame::Antialiased, CurveClip::StrokeOrLayer)?;
+                            let (wind, ps) = fixed_polys(tg, &g, Frame::Antialiased, CurveClip::StrokeOrLayer, false)?;
                             let inside = samples16(tg, &ps, wind);
                             return layer_push(tg, Some(inside), o, surface);
                         }
@@ -4188,7 +4188,7 @@ impl D2d {
                                 let inside = samples16(tg, &ps, wind);
                                 return layer_push(tg, Some(inside), o, figure_bounds(&figs, |p| p).map(f64::from));
                             }
-                            let (wind, ps) = fixed_polys(tg, &g, Frame::Antialiased, CurveClip::StrokeOrLayer)?;
+                            let (wind, ps) = fixed_polys(tg, &g, Frame::Antialiased, CurveClip::StrokeOrLayer, false)?;
                             let inside = samples16(tg, &ps, wind);
                             return layer_push(tg, Some(inside), o, mb.map(f64::from));
                         };
@@ -6657,7 +6657,8 @@ fn fill_with(tg: &mut Target, g: &Geom, paint: &Paint, blend: Blend) -> Res<()> 
     {
         return Ok(());
     }
-    let (wind, ps) = fixed_polys(tg, g, frame, CurveClip::GeometryFill)?;
+    let discard_vertical_overflow = matches!(paint, Paint::Solid(_));
+    let (wind, ps) = fixed_polys(tg, g, frame, CurveClip::GeometryFill, discard_vertical_overflow)?;
     let axis = matches!(g, Geom::Rect(_)) && world[1] == 0.0 && world[2] == 0.0;
     let blend = if frame == Frame::Antialiased && blend == Blend::Shader {
         let [a, b, c, d, _, _] = world;
@@ -7410,7 +7411,7 @@ fn clip_wide_device_contour(points: &[P], target_width: usize, target_height: us
 /// MEASURED (D2D.FILL.FIXED, D2D.FILL.AACURVE): a geometry through the transform as closed
 /// polygons in 1/16 pixel of the frame: straight figures' points snapped, a curve's four points
 /// snapped and flattened in that fixed point by WPF's Bezier32
-fn fixed_polys(tg: &Target, g: &Geom, frame: Frame, mode: CurveClip) -> Res<(bool, Vec<Vec<(i64, i64)>>)> {
+fn fixed_polys(tg: &Target, g: &Geom, frame: Frame, mode: CurveClip, discard_vertical_overflow: bool) -> Res<(bool, Vec<Vec<(i64, i64)>>)> {
     let world = tg.device_matrix();
     hit(clause::D2D_FILL_FIXED);
     if let Some((wind, mut figs, m0)) = g.lines() {
@@ -7474,26 +7475,45 @@ fn fixed_polys(tg: &Target, g: &Geom, frame: Frame, mode: CurveClip) -> Res<(boo
                     && points.iter().all(|&(x, y)| {
                         (x == f64::NEG_INFINITY || x >= edge) && y.abs() < guard
                     });
-                let final_stage_cancels = crosses_left && stages.split_first().is_some_and(|(&last, preceding)| {
-                    let mut infinite = false;
-                    let mut beyond = false;
-                    for &start in &figure.pts {
-                        let mut point = start;
-                        for matrix in preceding.iter().rev() {
-                            point = apply(matrix, point.0, point.1);
-                            if !point.0.is_finite() || !point.1.is_finite() {
-                                return false;
-                            }
+                let mut final_stage_cancels = false;
+                let mut discard_early_y = false;
+                if crosses_left {
+                    let mut mapped = figure.pts.clone();
+                    for (index, matrix) in stages.iter().enumerate().rev() {
+                        for (x, y) in &mut mapped {
+                            (*x, *y) = apply(matrix, *x, *y);
                         }
-                        let (x, y) = apply(last, point.0, point.1);
-                        if !(f64::from(y).abs() < guard && (x == f32::NEG_INFINITY || f64::from(x) >= edge)) {
-                            return false;
+                        if index == 0 {
+                            final_stage_cancels = mapped.iter().any(|&(x, _)| x == f32::NEG_INFINITY)
+                                && mapped.iter().any(|&(x, _)| x.is_finite())
+                                && mapped.iter().all(|&(x, y)| {
+                                    (x == f32::NEG_INFINITY || f64::from(x) >= edge)
+                                        && f64::from(y).abs() < guard
+                                });
+                            break;
                         }
-                        infinite |= x == f32::NEG_INFINITY;
-                        beyond |= x.is_finite();
+                        if mapped.iter().all(|&(x, y)| x.is_finite() && y.is_finite()) {
+                            continue;
+                        }
+                        // An infinite height can be discarded before the later
+                        // transforms move that axis into the leftward X direction.
+                        let remaining = stages[..index].iter().rev().fold(IDENTITY, |m, n| mul(&m, n));
+                        discard_early_y = discard_vertical_overflow
+                            && remaining.iter().all(|v| v.is_finite())
+                            && remaining[0] == 0.0 && remaining[3] == 0.0
+                            && remaining[1] != 0.0 && remaining[2] != 0.0
+                            && mapped.iter().any(|&(_, y)| y.is_infinite())
+                            && mapped.iter().any(|&(_, y)| y.is_finite())
+                            && mapped.iter().all(|&(x, y)| {
+                                f64::from(x).abs() < guard
+                                    && (y.is_finite() || y * remaining[2] == f32::NEG_INFINITY)
+                            });
+                        break;
                     }
-                    infinite && beyond
-                });
+                }
+                if discard_early_y {
+                    continue;
+                }
                 let reaches_guard = points.iter().any(|&(x, y)| x.abs() < guard && y.abs() < guard);
                 if !crosses_x && !final_stage_cancels && !reaches_guard {
                     return Err(unsupported());
