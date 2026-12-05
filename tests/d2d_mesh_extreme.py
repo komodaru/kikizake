@@ -6,7 +6,7 @@ import sys
 
 
 # These cases draw the infinite mesh directly into an 8x8 target.
-X86_VARIABLE_COVERAGE = {
+VARIABLE_MESH_COVERAGE = {
     "mesh-before-draw",
     "mesh-before-target-recreation",
     "mesh-before-empty-operations",
@@ -16,8 +16,8 @@ X86_VARIABLE_COVERAGE = {
 MESH_PIXEL = "38108493"
 
 
-def x86_nonfinite_trace(trace: str) -> str:
-    """Compare the deferred failure and persistence of the x86 mesh."""
+def nonfinite_trace(trace: str) -> str:
+    """Compare the deferred failure and persistence of the infinite mesh."""
     lines = trace.splitlines(keepends=True)
     name = ""
     previous = None
@@ -25,7 +25,7 @@ def x86_nonfinite_trace(trace: str) -> str:
         if line.startswith("case "):
             name = line.removeprefix("case ").strip()
             previous = None
-        if name not in X86_VARIABLE_COVERAGE or line != "px 0 8 8 32\n":
+        if name not in VARIABLE_MESH_COVERAGE or line != "px 0 8 8 32\n":
             continue
         mask = []
         for j in range(i + 1, i + 9):
@@ -53,12 +53,12 @@ def main() -> None:
             executor = executors / f"kikizake_d2dlimits-{arch}.exe"
             actual = subprocess.check_output([executor, inputs], encoding="ascii", timeout=30)
             reference = expected
-            if kind == "nonfinite" and arch == 32:
+            if kind == "nonfinite":
                 try:
-                    reference = x86_nonfinite_trace(expected)
-                    actual = x86_nonfinite_trace(actual)
+                    reference = nonfinite_trace(expected)
+                    actual = nonfinite_trace(actual)
                 except ValueError as error:
-                    print(f"Windows x86 nonfinite mesh: {error}", file=sys.stderr)
+                    print(f"Windows x{arch} nonfinite mesh: {error}", file=sys.stderr)
                     failed = True
                     continue
             if actual == reference:
