@@ -1115,7 +1115,7 @@ fn dash_spans(lengths: &[f64], raw_phase: f64, raw_period: f64, scale: f64, edge
     let mut from = -phase;
     let mut from_distance = None;
     let mut adjustment = 0.0;
-    let mut dash_end_line = None;
+    let mut phase_reset_line = None;
     let mut spans: Vec<DashSpan> = Vec::new();
     let mut cycle = 0.0;
     let mut raw_prefix = 0.0;
@@ -1135,9 +1135,10 @@ fn dash_spans(lengths: &[f64], raw_phase: f64, raw_period: f64, scale: f64, edge
             let to = dash_join_near(edges, nominal, join_margin).map_or(nominal, |join| {
                 // Consuming a boundary at the vertex resets the phase for subsequent intervals.
                 adjustment += join - nominal;
-                if index.is_multiple_of(2) {
+                // A closed contour also resets when a gap ends exactly at the join.
+                if index.is_multiple_of(2) || (closed && join.to_bits() == nominal.to_bits()) {
                     let next = edges.partition_point(|edge| edge.to <= join);
-                    dash_end_line = edges.get(next).filter(|edge| {
+                    phase_reset_line = edges.get(next).filter(|edge| {
                         edge.curve.is_none() && edge.from.to_bits() == join.to_bits()
                     });
                 }
@@ -1164,9 +1165,9 @@ fn dash_spans(lengths: &[f64], raw_phase: f64, raw_period: f64, scale: f64, edge
                 None
             };
             let to_distance = to_distance.or_else(|| {
-                // A dash consumed at a join starts the next straight chord at its vertex.
+                // A reset at the join starts the next straight chord at its vertex.
                 // Subsequent chords retain their accumulated stations.
-                let edge = dash_end_line?;
+                let edge = phase_reset_line?;
                 (edge.from < to && to < edge.to).then(|| (to - edge.from) * edge.station_to_source)
             });
             (to, to_distance)
