@@ -185,6 +185,22 @@ fn viewport_cases(s: &mut String) {
 {commands}
 end");
     }
+    for dev in ["rgb", "mmx"] {
+        writeln!(s, "case viewport-{dev}-one-end-gouraud
+d3d 7
+d3ddev {dev} 32 11 9
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 16 1
+d3dviewport 2 2 4 4
+d3dclear 0xff01070d
+d3dline 0xff03090b/0xfff29172 16777207 70 48 70
+d3ddump
+d3dclear 0xff01070d
+d3dline 0xfff29172/0xff03090b 64 -65537 64 77
+d3ddump
+end");
+    }
 }
 
 /// the devices that draw: (version, device) pairs, the RGB device first
