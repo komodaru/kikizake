@@ -18,6 +18,15 @@ GOURAUD_COLOR = "776f7700"
 COLOR_WIDTHS = (1, 2, 3, 4, 5, 6, 7, 8, 9, 15, 16, 17, 31, 32, 33, 63, 64, 65)
 COLOR_PROBE_FULL = "708eef00"
 COLOR_PROBE_POWER_OF_TWO = "718ff000"
+DIAGONAL_LINE = (-68537, -68537, 83596, 83596)
+DIAGONAL_COLORS = ("0x3fd13c21", "0x56e3f5a1")
+DIAGONAL_BACKING = (40, 40)
+DIAGONAL_VIEWPORTS = ((0, 0, 17, 15), (0, 0, 17, 17), (0, 0, 19, 24),
+                      (0, 0, 31, 24), (0, 0, 15, 9), (3, 3, 17, 15),
+                      (3, 3, 19, 24), (3, 3, 15, 9), (2, 4, 19, 24),
+                      (4, 2, 19, 24))
+DIAGONAL_COLOR_SHIFTS = {(0, 0, 17, 15), (0, 0, 19, 24), (0, 0, 15, 9),
+                         (3, 3, 19, 24), (4, 2, 19, 24)}
 VERTICAL_PHASE_VIEWS = {(0, 0, 6, 6), (1, 0, 6, 6), (2, 0, 5, 6),
                         (2, 0, 7, 6), (4, 0, 6, 6)}
 
@@ -125,6 +134,19 @@ def verify(executor):
         color_cases.append((name, viewports, near_offset == -1 and not reverse, backing))
         commands.extend(case(name, device, (*endpoints[0], *endpoints[1]), viewports, "/".join(colors), backing))
 
+    diagonal_cases = []
+    for device, reverse in product(("rgb", "mmx"), (False, True)):
+        name = f"guard-viewport-diagonal-color-{device}-{int(reverse)}"
+        line = DIAGONAL_LINE
+        colors = DIAGONAL_COLORS
+        views = DIAGONAL_VIEWPORTS
+        if reverse:
+            line = (*line[2:], *line[:2])
+            colors = colors[::-1]
+            views = views[::-1]
+        diagonal_cases.append((name, reverse, views))
+        commands.extend(case(name, device, line, views, "/".join(colors), DIAGONAL_BACKING))
+
     with TemporaryDirectory() as directory:
         source = Path(directory) / "lines.txt"
         source.write_text("\n".join(commands) + "\n", encoding="ascii")
@@ -164,9 +186,30 @@ def verify(executor):
             if color_shift and (width & (width - 1)) == 0:
                 expected = dict.fromkeys(expected, COLOR_PROBE_POWER_OF_TWO)
             compare_frame(actual, expected, context)
+    for name, reverse, viewports in diagonal_cases:
+        expect(lines, f"case {name}", name)
+        expect(lines, "d3d ok", name)
+        expect(lines, "d3ddev ok", name)
+        full = read_frame(lines, name, DIAGONAL_BACKING)
+        probe = (6, 6)
+        if full.get(probe) != "5a8ed800":
+            raise ValueError(f"{name}: unexpected full-target diagonal color {full.get(probe)!r}")
+        for viewport in viewports:
+            context = f"{name}, viewport {viewport}"
+            actual = read_frame(lines, context, DIAGONAL_BACKING)
+            expected_pixels = {point for point in full if inside(viewport, point)}
+            if actual.keys() != expected_pixels:
+                raise ValueError(f"{context}: unexpected diagonal coverage")
+            # Probe one shared pixel so viewport changes are not confused with
+            # a different position along the gradient.
+            color = "598ed800" if not reverse and viewport in DIAGONAL_COLOR_SHIFTS else "5a8ed800"
+            if actual.get(probe) != color:
+                raise ValueError(f"{context}: expected {color}, got {actual.get(probe)!r}")
+
     expect(lines, "done", "end")
     expect(lines, None, "end")
-    count = len(cases) * len(VIEWPORTS) + len(color_cases) * len(COLOR_WIDTHS)
+    count = (len(cases) * len(VIEWPORTS) + len(color_cases) * len(COLOR_WIDTHS)
+             + len(diagonal_cases) * len(DIAGONAL_VIEWPORTS))
     print(f"Verified {count} inset Direct3D 7 guard-band line draws.")
 
 
