@@ -17650,6 +17650,57 @@ nodev
 nodev
 nodev
 nodev
+case line-interpolated-alpha-rgb-blend
+d3d qi 80004002
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+case line-interpolated-alpha-mmx-alpha-test
+d3d qi 80004002
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+case line-interpolated-alpha-rgb-v3-diagonal
+d3d qi 80004002
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+case line-interpolated-alpha-rgb-guard-blend-and-test
+d3d qi 80004002
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
 case rs-high-2
 d3d qi 80004002
 nodev

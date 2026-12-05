@@ -158,6 +158,7 @@ pub fn d3d7() -> String {
     // version 1 has no render states, Clear or DrawPrimitive here
     writeln!(s, "case v1\nd3d 1\nd3ddev rgb 32 8 4\nd3drs get 7\nd3dclear 0\nd3ddump\nend");
     viewport_cases(&mut s);
+    line_alpha_cases(&mut s);
     // states past the documented ones last (Windows may not check them)
     for v in [2, 3, 7] {
         writeln!(s, "case rs-high-{v}\nd3d {v}\nd3ddev rgb 565 8 4");
@@ -167,6 +168,19 @@ pub fn d3d7() -> String {
         writeln!(s, "end");
     }
     s
+}
+
+fn line_alpha_cases(s: &mut String) {
+    for (name, commands) in [
+        ("rgb-blend", "d3d 7\nd3ddev rgb 32 17 17\nd3drs set 22 1\nd3drs set 9 2\nd3drs set 16 1\nd3drs set 27 1\nd3drs set 19 5\nd3drs set 20 6\nd3dclear 0xff000000\nd3dline 0x00ff0000/0xffff0000 16 64 240 64\nd3ddump"),
+        ("mmx-alpha-test", "d3d 7\nd3ddev mmx 32 17 17\nd3drs set 22 1\nd3drs set 9 2\nd3drs set 16 1\nd3drs set 15 1\nd3drs set 24 18\nd3drs set 25 5\nd3dclear 0xff000000\nd3dline 0x00ff0000/0xffff0000 16 64 240 64\nd3ddump"),
+        ("rgb-v3-diagonal", "d3d 3\nd3ddev rgb 32 17 17\nd3drs set 22 1\nd3drs set 9 2\nd3drs set 16 1\nd3drs set 27 1\nd3drs set 19 5\nd3drs set 20 6\nd3dclear 0xff000000\nd3dline 0x00ff0000/0xffff0000 16 16 240 240\nd3ddump"),
+        ("rgb-guard-blend-and-test", "d3d 7\nd3ddev rgb 32 19 8\nd3drs set 22 1\nd3drs set 9 2\nd3drs set 27 1\nd3drs set 19 5\nd3drs set 20 6\nd3drs set 15 1\nd3drs set 24 252\nd3drs set 25 5\nd3dclear 0xff000000\nd3dviewport 0 1 16 6\nd3dline 0x00ff0000/0xffff0000 16777207 68 -65537 68\nd3ddump"),
+    ] {
+        writeln!(s, "case line-interpolated-alpha-{name}
+{commands}
+end");
+    }
 }
 
 fn viewport_cases(s: &mut String) {
