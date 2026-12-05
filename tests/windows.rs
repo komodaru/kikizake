@@ -207,6 +207,12 @@ fn check_tess_boundary_exchanges(arch: u32, recorded: &case::Output, modeled: &c
         "tess-leftward-first-crossing-shared-tip-alternate",
         "tess-leftward-first-crossing-anisotropic-alternate",
         "tess-leftward-first-crossing-negative-y-winding",
+        "tess-shared-row-crossing-winding",
+        "tess-shared-row-crossing-reordered-winding",
+        "tess-shared-row-crossing-left-edge-below",
+        "tess-shared-row-crossing-left-edge-above",
+        "tess-shared-row-crossing-level-projection-winding",
+        "tess-shared-row-crossing-level-projection-alternate",
     ] {
         let actual = modeled.cases.iter().find(|(n, _)| n == name).map(|(_, rows)| rows);
         assert_eq!(actual, Some(reference(name)), "Windows x{arch} {name}");
