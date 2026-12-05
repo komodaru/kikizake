@@ -15882,6 +15882,12 @@ end");
         ("per-partial-rows-four-columns", "d2target 32 3\nd2aa per\nd2dpi 192 48.0\nd2grad 2.5 1.875 4.5 4.5 lin 22 wrap 20251.2265625 1 20248.7578125 1 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245\nd2read"),
         ("per-partial-rows-multiple-groups-control", "d2target 32 6\nd2aa per\nd2grad 0 1.5 16 5 lin 22 mirror 323590 2 323594.9375 2 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245\nd2read"),
         ("per-partial-rows-horizontal-fringe-control", "d2target 32 6\nd2aa per\nd2dpi 96 144\nd2grad 6 1.5 21.125 5.0 lin 22 mirror 323590 2 323594.9375 2 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245\nd2read"),
+        ("wrap-texel-phase-aliased-rectangle", "d2target 16 4\nd2aa aliased\nd2dpi 192 192\nd2grad -0.25 0 9.25 2.0 lin 22 wrap 876551.0 1 876537.625 1 4 0 15 235 172 203 .25 223 2 14 211 .6875 87 192 225 244 1 248 137 2 255\nd2read"),
+        ("wrap-texel-phase-per-path", "d2target 33 4\nd2aa per\nd2dpi 48.0 192\nd2path 0 alt m 31.75 0 48.0 0 48.0 2.0 31.75 2.0 z\nd2gradg 0 lin 22 wrap 219180.0 1 219233.5 1 4 0 15 235 172 203 .25 223 2 14 211 .6875 87 192 225 244 1 248 137 2 255\nd2read"),
+        ("wrap-texel-phase-aliased-clip", "d2target 31 3\nd2aa aliased\nd2dpi 192 192\nd2clip 3.2353158959372426 0 15.5 1.5 aliased\nd2grad -1.0 0 16.375 1.5 lin 22 wrap 430093.5 1 430067.25 1 4 0 15 235 172 203 .25 223 2 14 211 .6875 87 192 225 244 1 248 137 2 255\nd2unclip\nd2read"),
+        ("wrap-texel-phase-per-quarter-turn", "d2target 19 3\nd2aa per\nd2dpi 96 192\nd2xform 0 1 -1 0 19.0 0\nd2grad 0 4.0 1.5 21.9375 lin 22 wrap 1 50194.0 1 50200.125 4 0 15 235 172 203 .25 223 2 14 211 .6875 87 192 225 244 1 248 137 2 255\nd2read"),
+        ("wrap-texel-phase-partial-band-control", "d2target 41 6\nd2aa aliased\nd2dpi 192 96\nd2clip 2.342940723774811 0 20.5 6.0 aliased\nd2grad 0.0 0 8.0 6.0 lin 22 wrap 68612.30859375 1 68608.12109375 1 4 0 250 3 150 254 .25 2 255 13 252 .8 97 11 221 234 1 207 74 231 249\nd2unclip\nd2read"),
+        ("wrap-texel-phase-mirror-control", "d2target 63 4\nd2aa per\nd2grad 18 0 63 4 lin 22 mirror 55857.734375 2 55830.484375 2 3 0 250 3 150 254 .45 2 255 13 252 1 207 74 231 249\nd2read"),
         ("wrap-fixed-boundary-control", "d2target 19 6\nd2aa aliased\nd2clip 5.3125 0 12 6 aliased\nd2grad 0 0 19 6 lin 22 wrap -34548.1318359375 2 -34556.5693359375 2 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245\nd2unclip\nd2read"),
     ] {
         writeln!(s, "case linear-rectangle-wide-{name}

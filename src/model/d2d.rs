@@ -1776,7 +1776,7 @@ pub struct Ramp {
 #[derive(Debug, PartialEq)]
 enum HorizontalRamp {
     Fixed { left: usize, start: i64, step: i64 },
-    Wide { left: usize, right: usize, origin: usize, start: f32, step: f32 },
+    Wide { left: usize, right: usize, origin: usize, start: f32, step: f32, wrap: bool },
 }
 
 impl HorizontalRamp {
@@ -1789,26 +1789,40 @@ impl HorizontalRamp {
                 let distance = i64::try_from(x.checked_sub(left)?).ok()?;
                 Some(fixed_ramp_sample((start + step * distance + 128) >> 8))
             }
-            Self::Wide { left, right, origin, start, step } if (left..right).contains(&x) => {
+            Self::Wide { left, right, origin, start, step, wrap } if (left..right).contains(&x) => {
                 let (band_columns, lanes) = (Self::BAND_COLUMNS, Self::LANES);
                 let tile = x.saturating_sub(x % band_columns);
                 let band = tile.max(left);
                 let end = right.min(tile.saturating_add(band_columns));
                 let offset = x.saturating_sub(band);
                 let lane = offset % lanes;
-                let mut u = start + step * device_coord(band.saturating_sub(origin));
-                for _ in 0..offset / lanes {
-                    u += step * device_coord(lanes);
-                }
-                if end.saturating_sub(x.saturating_sub(lane)) >= lanes {
-                    u += step * device_coord(lane);
-                } else {
-                    // A short group finishes with scalar additions.
-                    for _ in 0..lane {
-                        u += step;
+                let anchor = start + step * device_coord(band.saturating_sub(origin));
+                let stride = step * device_coord(lanes);
+                let scale = device_coord(n);
+                let full_group = end.saturating_sub(x.saturating_sub(lane)) >= lanes;
+                let position = if wrap && band == tile && full_group {
+                    // A band-aligned wrap run offsets each lane in texel space
+                    // before advancing it by a group.
+                    let mut p = (anchor + step * device_coord(lane)) * scale - 0.5;
+                    for _ in 0..offset / lanes {
+                        p += stride * scale;
                     }
-                }
-                let position = u * device_coord(n) - 0.5;
+                    p
+                } else {
+                    let mut u = anchor;
+                    for _ in 0..offset / lanes {
+                        u += stride;
+                    }
+                    if full_group {
+                        u += step * device_coord(lane);
+                    } else {
+                        // A short group finishes with scalar additions.
+                        for _ in 0..lane {
+                            u += step;
+                        }
+                    }
+                    u * scale - 0.5
+                };
                 // A signed 24.8 overflow has zero phase in these periodic ramps.
                 if position.abs() >= 8_388_608.0 {
                     Some((0, 0))
@@ -2364,7 +2378,7 @@ impl Ramp {
         if start.is_finite() && last.is_finite() && outside_fixed(start, last)
             && (!fractional || outside_fixed(u * n, last_full * n))
         {
-            self.horizontal_span = Some(HorizontalRamp::Wide { left, right, origin, start: u, step: a });
+            self.horizontal_span = Some(HorizontalRamp::Wide { left, right, origin, start: u, step: a, wrap: self.ext == Extend::Wrap });
         }
     }
 
