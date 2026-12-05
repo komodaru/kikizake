@@ -16766,6 +16766,34 @@ end
 case widen-dash-world-close-mixed-periods
 d2path 0 alt m 0 0 0.016666666667 0 0.016666666667 .33 0 .33 z
 d2widenstyle 0 1 .25 0 3 1 0 3 5 0 3 0 0 0.25 0 0 dashes 0.015625 0.015625
+end
+case widen-dash-terminal-metric-open-round-cap
+d2path 0 alt m 19.5 9.75 3.5 -2.25 11.497 3.754 o
+d2widenstyle 0 2.5 0.25 2 2 2 2 10 1 0 1 1 .75 .7505 0 0
+end
+case widen-dash-terminal-metric-short-stroke
+d2path 0 alt m 19.5 9.75 3.5 -2.25 11.497 3.754 o
+d2widenstyle 0 1 0.25 2 2 2 2 10 1 0 1 1 .75 .7501 0 0
+end
+case widen-dash-terminal-metric-translated-round-cap
+d2path 0 alt m 19.5 9.75 3.5 -2.25 11.49724 3.75368 o
+d2widenstyle 0 1 .25 2 2 2 2 10 1 0 1 1 .75 .7501 12 -7
+end
+case widen-dash-terminal-metric-closed-round-cap
+d2path 0 alt m 19.5 9.75 3.5 -2.25 11.50264 3.74648 z
+d2widenstyle 0 2.5 .25 2 2 2 2 10 1 0 1 1 .75 .7501 12 -7
+end
+case widen-dash-terminal-metric-reflected-round-cap
+d2path 0 alt m 11.5 3.75 3.5 -2.25 7.501838520493171 0.7475486393424389 4.501838520493171 4.747548639342439 o
+d2widenstyle 0 1.25 .25 2 2 2 2 10 1 0 -1 -1 .8125 .8127 5.25 -4.5
+end
+case widen-dash-terminal-metric-open-flat-cap
+d2path 0 alt m 11.5 -8.25 3.5 -2.25 7.502082077868385 -5.247223896175487 o
+d2widenstyle 0 1.25 .25 0 0 0 2 10 1 0 1 1 .625 .62513 3.125 -1.75
+end
+case widen-dash-terminal-metric-nominal-control
+d2path 0 alt m 24 10 0 0 12.002387209164748 4.994270698004602 7.002387209164748 16.994270698004602 o
+d2widenstyle 0 3.25 .25 2 2 2 2 10 1 0 -1 -1 .8125 .8127 5.25 -4.5
 end");
     s
 }

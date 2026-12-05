@@ -1161,7 +1161,19 @@ fn dash_spans(lengths: &[f64], raw_phase: f64, raw_period: f64, scale: f64, edge
         // A cut slightly before or after the closing station consumes the endpoint.
         // An exact cut follows the usual closed-contour handling.
         let near_closed_seam = closed && to.partial_cmp(&length) != Some(Ordering::Equal);
-        if (!closed || near_closed_seam) && length > 0.0 && (to - length).abs() * last_station_scale < 1e-6 {
+        let terminal_delta = (to - length) * last_station_scale;
+        if (!closed || near_closed_seam) && length > 0.0
+            && (terminal_delta.abs() < 1e-6 || (terminal_delta < 0.0 && to_distance.is_none()
+                && edges.last().is_some_and(|edge| {
+                    if edge.curve.is_some() || edge.length == 0.0 {
+                        return false;
+                    }
+                    // A cut before a straight tail can reach its endpoint in the local metric.
+                    let authored_length = (edge.to - edge.from) * last_station_scale;
+                    let local_shortfall = edge.length - (terminal_delta + authored_length);
+                    (0.0..1e-6).contains(&local_shortfall)
+                })))
+        {
             if index % 2 == 0 {
                 spans.push(DashSpan { from: from.max(0.0).min(length), to: length, cut_distances: [from_distance, None],
                     starts_figure: from < 0.0 || index == 0, joins_seam: false, terminal_boundary: true,
