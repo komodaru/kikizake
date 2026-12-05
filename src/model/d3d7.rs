@@ -1426,6 +1426,8 @@ fn guard_corner_phase([(ax, ay), (bx, by)]: [(i64, i64); 2], solid_color: bool, 
     let margin_scale = if extent <= 1 << 19 { 4 } else { 2 };
     let x_major = bx.abs_diff(ax) >= by.abs_diff(ay);
     let mut minor_cut = false;
+    let mut exact_corner = false;
+    let mut integral_crossings = true;
     for (x_axis, a, b) in [(true, (ax, ay), (bx, by)), (false, (ay, ax), (by, bx))] {
         let ((u, v), (end_u, end_v)) = if a.0 <= b.0 { (a, b) } else { (b, a) };
         if u >= hi || end_u <= lo {
@@ -1440,14 +1442,16 @@ fn guard_corner_phase([(ax, ay), (bx, by)]: [(i64, i64); 2], solid_color: bool, 
                 continue;
             }
             let crossing = v.wrapping_mul(run).wrapping_add(plane.wrapping_sub(u).wrapping_mul(rise));
-            // Leave intersections within one subpixel of the corner open.
-            if crossing.abs_diff(lower) <= run.unsigned_abs() || crossing.abs_diff(upper) <= run.unsigned_abs() {
+            if crossing == lower || crossing == upper {
+                exact_corner = true;
+            } else if crossing.abs_diff(lower) <= run.unsigned_abs() || crossing.abs_diff(upper) <= run.unsigned_abs() {
                 return false;
             }
             if crossing < lower || crossing > upper {
                 continue;
             }
             let remainder = crossing.rem_euclid(run);
+            integral_crossings &= remainder == 0;
             let stable = if integral_only {
                 remainder == 0
             } else {
@@ -1460,7 +1464,7 @@ fn guard_corner_phase([(ax, ay), (bx, by)]: [(i64, i64); 2], solid_color: bool, 
             minor_cut |= x_axis != x_major;
         }
     }
-    minor_cut
+    minor_cut && (!exact_corner || solid_color && integral_crossings)
 }
 
 /// A single diffuse color needs only the visible pixel sequence. Check every

@@ -2462,6 +2462,75 @@ d3drs set 8 2
 d3dtri 0x2843f4d1/0x9643f4d1/0x6943f4d1 3206976 3210264 -981632 -982760 -981632 3210264
 d3ddump
 end");
+    writeln!(s, "case guard-exact-corner-line-low-low
+d3d 7
+d3ddev mmx 24 36 25
+d3dclear 0
+d3dviewport 3 3 31 20
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 16 0
+d3dline 0x20c3fe54/0xc1c3fe54 68 98 -2788102 -2789347
+d3ddump
+end
+case guard-exact-corner-line-low-high
+d3d 7
+d3ddev rgb 24 38 24
+d3dclear 0
+d3dviewport 4 4 32 18
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 16 1
+d3dline 0x20b4383e/0xc1b4383e 505 309 -3565709 3521703
+d3ddump
+end
+case guard-exact-corner-line-high-low-two-cuts
+d3d 7
+d3ddev mmx 565 37 40
+d3dclear 0
+d3dviewport 3 4 32 34
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 16 1
+d3dline 0x20fa41db/0xc1fa41db 3989070 -3997216 -3465675 3472976
+d3ddump
+end
+case guard-exact-corner-wire-high-low
+d3d 7
+d3ddev mmx 555 40 40
+d3dclear 0
+d3dviewport 3 2 35 36
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 16 0
+d3drs set 8 2
+d3dtri 0x200fab72/0xc10fab72/0x7c0fab72 179 516 2875183 -2905772 2875183 516
+d3ddump
+end
+case guard-exact-corner-wire-high-high-two-cuts
+d3d 7
+d3ddev rgb 555 36 26
+d3dclear 0
+d3dviewport 1 4 33 20
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 16 0
+d3drs set 8 2
+d3dtri 0x20b5aff2/0xc1b5aff2/0x7cb5aff2 2553817 2555584 -2029888 -2031376 -2029888 2555584
+d3ddump
+end
+case guard-exact-corner-wire-low-low-two-cuts
+d3d 7
+d3ddev mmx 565 23 27
+d3dclear 0
+d3dviewport 3 3 18 22
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 16 1
+d3drs set 8 2
+d3dtri 0x2047f86b/0xc147f86b/0x7c47f86b -2158352 -2162432 3466091 3472976 3466091 -2162432
+d3ddump
+end");
     s
 }
 
