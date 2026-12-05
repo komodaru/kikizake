@@ -16589,6 +16589,30 @@ end");
 {commands}
 end");
     }
+    // Axis reflections preserve the ellipse but can change rounded device endpoints.
+    let stops = "4 0 90 15 240 0 .125 100 63 80 165 .625 220 101 81 188 1 222 190 12 249";
+    for (name, extend, dy) in [
+        ("ordinary", "clamp", "1.75"),
+        ("clamp", "clamp", ".7500152587890625"),
+        ("wrap", "wrap", ".7500001192092896"),
+        ("mirror", "mirror", ".7500000596046448"),
+    ] {
+        for (axes, radii, basis) in [
+            ("original", "3.625 5.125", format!("1 1 .75 {dy}")),
+            ("reflect-x", "3.625 5.125", format!("-1 -1 .75 {dy}")),
+            ("reflect-y", "3.625 5.125", format!("1 1 -.75 -{dy}")),
+            ("reflect-both", "3.625 5.125", format!("-1 -1 -.75 -{dy}")),
+            ("swap", "5.125 3.625", format!(".75 {dy} 1 1")),
+        ] {
+            writeln!(s, "case radial-brush-axis-reflection-{name}-{axes}
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2grad 0 0 8 8 rad 10 {extend} 0 0 0 0 {radii} {stops} .875 {basis} 1.5 1.5
+d2read
+end");
+        }
+    }
     s
 }
 
