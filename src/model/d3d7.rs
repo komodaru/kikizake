@@ -1560,6 +1560,26 @@ fn edge_writes(family: Family, ver: Ver, st: &States, tri: &Tri, w: i64, h: i64)
     Ok(out)
 }
 
+/// A very large triangle can enclose the complete target even when a binary32
+/// clip intersection loses several pixels. Require clearance on every edge.
+fn encloses_viewport_with_margin(v: [(i64, i64); 3], w: i64, h: i64) -> bool {
+    // The viewport bounds and vertices are in sixteenths of a pixel.
+    let margin = 4096_i128;
+    let low = margin.wrapping_neg();
+    let right = i128::from(w).wrapping_mul(16).wrapping_add(margin);
+    let bottom = i128::from(h).wrapping_mul(16).wrapping_add(margin);
+    let corners = [(low, low), (right, low), (low, bottom), (right, bottom)];
+    let [a, b, c] = v.map(|(x, y)| (i128::from(x), i128::from(y)));
+    let cross = |(ax, ay): (i128, i128), (bx, by): (i128, i128), (x, y): (i128, i128)| {
+        bx.wrapping_sub(ax).wrapping_mul(y.wrapping_sub(ay))
+            .wrapping_sub(by.wrapping_sub(ay).wrapping_mul(x.wrapping_sub(ax)))
+    };
+    let winding = cross(a, b, c).signum();
+    winding != 0 && [(a, b), (b, c), (c, a)].into_iter().all(|(from, to)| {
+        corners.into_iter().all(|point| cross(from, to, point).signum() == winding)
+    })
+}
+
 /// WARP clips vertex attributes with the positions and sets up planes for each fan triangle.
 fn hal_triangle_writes(family: Family, st: &States, tri: &Tri, w: i64, h: i64) -> Res<Vec<Write>> {
     use crate::model::warp::{FanDiffuse, Plane, TriCut, cut_tri, fixed_point};
@@ -1569,6 +1589,15 @@ fn hal_triangle_writes(family: Family, st: &States, tri: &Tri, w: i64, h: i64) -
         && (d0 >> 24 != d1 >> 24 || d0 >> 24 != d2 >> 24);
     let effects = interpolate_alpha || st.specular || st.fog.is_some();
     let varying_diffuse = !st.flat && (d0 & 0x00ff_ffff != d1 & 0x00ff_ffff || d0 & 0x00ff_ffff != d2 & 0x00ff_ffff);
+
+    let wide = tri.v.into_iter().any(|(x, y)| x.unsigned_abs().max(y.unsigned_abs()) >= 1 << 27);
+    if wide && !effects && !varying_diffuse && st.blend.is_none() && st.alphatest.is_none()
+        && encloses_viewport_with_margin(tri.v, w, h)
+    {
+        hit(clause::D3D7_TRI_HW);
+        let count = usize::try_from(w.wrapping_mul(h)).ok().ok_or(Fail::Bad)?;
+        return Ok(cover_writes(&vec![true; count], w));
+    }
 
     let unit = |v, shift| f32::from(u8::try_from((v >> shift) & 255_u32).unwrap_or_default()) / 255.0;
     let [s0, s1, s2] = tri.spec;
