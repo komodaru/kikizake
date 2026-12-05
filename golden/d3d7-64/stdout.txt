@@ -17580,6 +17580,32 @@ nodev
 nodev
 nodev
 nodev
+case viewport-rgb-one-end-gouraud
+d3d qi 80004002
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+case viewport-mmx-one-end-gouraud
+d3d qi 80004002
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
 case rs-high-2
 d3d qi 80004002
 nodev

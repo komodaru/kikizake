@@ -814,7 +814,8 @@ impl D3d7 {
                         let axial = v[0].0 == v[1].0 || v[0].1 == v[1].1;
                         let a = col(c);
                         let b = col(c1);
-                        if d.viewport.is_some() && (!axial || a != b) {
+                        let one_end_inside = v.into_iter().any(in_guard_band);
+                        if d.viewport.is_some() && (!axial || a != b && !one_end_inside) {
                             super::approx(open::D3D7_TRI_CLIP)?;
                         }
                         match guard_clip([(v[0], a), (v[1], b)])? {
@@ -1319,10 +1320,14 @@ fn line_outside_clip([(ax, ay), (bx, by)]: [(i64, i64); 2], clip: Clip) -> bool 
         || ax.min(bx) >= clip.r * 16 || ay.min(by) >= clip.b * 16
 }
 
-/// whether every vertex (in 16ths) lies in the software guard band −4096..4095
-fn in_guard(v: &[(i64, i64)]) -> bool {
+/// Whether a vertex in sixteenths lies in the software guard band −4096..4095.
+fn in_guard_band((x, y): (i64, i64)) -> bool {
     let band = -4096 * 16..=4095 * 16;
-    v.iter().all(|(x, y)| band.contains(x) && band.contains(y))
+    band.contains(&x) && band.contains(&y)
+}
+
+fn in_guard(v: &[(i64, i64)]) -> bool {
+    v.iter().copied().all(in_guard_band)
 }
 
 /// the pixels a fan of WARP's (vertices in 256ths of a pixel, x + 1/2) covers: each triangle
