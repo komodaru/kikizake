@@ -1625,6 +1625,25 @@ d3drs set 22 1
 d3ddump
 end");
     }
+    for (family, bits) in [("rgb", "24"), ("mmx", "32"), ("rgb", "555"), ("mmx", "565")] {
+        for (shape, vertices) in [
+            ("orthogonal", "51 83 -70001 83 51 70135"),
+            ("diagonal", "69 71 81 83 2026410 2026412"),
+            ("mixed", "79 88 -131000 -130991 -131000 131167"),
+        ] {
+            writeln!(s, "case wire-guard-inset-{family}-{bits}-{shape}
+d3d 7
+d3ddev {family} {bits} 10 9
+d3drs set 22 1
+d3drs set 8 2
+d3drs set 9 2
+d3dclear 0xff01070d
+d3dviewport 2 3 5 4
+d3dtri 0xff74d116 {vertices}
+d3ddump
+end");
+        }
+    }
     s
 }
 
