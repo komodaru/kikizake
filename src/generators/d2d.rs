@@ -9513,6 +9513,7 @@ end");
     tess_joined_peak_return_cases(&mut s);
     tess_exact_band_split_cases(&mut s);
     tess_recut_vertical_predecessor_cases(&mut s);
+    combine_authored_cubic_split_cases(&mut s);
     tess_tied_band_split_cases(&mut s);
     tess_boundary_exchange_cases(&mut s);
     opacity_mask_finer_axis_cases(&mut s);
@@ -13446,6 +13447,20 @@ fn tess_recut_vertical_predecessor_cases(s: &mut String) {
         ("distinct-predecessor-control", "d2path 0 wind m 0 -1.5852670688344146e+18 c -45097156608 -4.467570830351532e+18 103079215104 -8.2145657203237847e+18 -10737418240 -3.6028797018963968e+18 c -62277025792 -5.1881467707308114e+18 34359738368 -2.7381885734412616e+18 0 -4.7558012065032438e+18  0 -1.5852670688344146e+18 z\nd2tess 0 1610612736"),
     ] {
         writeln!(s, "case tess-recut-vertical-predecessor-{name}
+{commands}
+end");
+    }
+}
+
+fn combine_authored_cubic_split_cases(s: &mut String) {
+    for (name, commands) in [
+        ("midpoint-union", "d2path 0 alt m 0 0 c 64 192 192 192 256 0 256 -128 0 -128 z\nd2path 1 alt m 0 0 c 32 96 80 144 128 144 c 176 144 224 96 256 0 256 -128 0 -128 z\nd2combine 0 1 union 4"),
+        ("midpoint-intersect", "d2path 0 alt m 0 0 c 64 192 192 192 256 0 256 -128 0 -128 z\nd2path 1 alt m 0 0 c 32 96 80 144 128 144 c 176 144 224 96 256 0 256 -128 0 -128 z\nd2combine 0 1 intersect 4"),
+        ("midpoint-xor", "d2path 0 alt m 0 0 c 64 192 192 192 256 0 256 -128 0 -128 z\nd2path 1 alt m 0 0 c 32 96 80 144 128 144 c 176 144 224 96 256 0 256 -128 0 -128 z\nd2combine 0 1 xor 4"),
+        ("quarter-xor", "d2path 0 alt m 0 0 c 64 192 192 192 256 0 256 -128 0 -128 z\nd2path 1 alt m 0 0 c 16 48 36 84 58 108 c 124 180 208 144 256 0 256 -128 0 -128 z\nd2combine 0 1 xor 4"),
+        ("shifted-midpoint-xor", "d2path 0 alt m 0 0 c 64 192 192 192 256 0 256 -128 0 -128 z\nd2path 1 alt m 0 0 c 32 96 80 144 128 143.96875 c 176 144 224 96 256 0 256 -128 0 -128 z\nd2combine 0 1 xor 4"),
+    ] {
+        writeln!(s, "case combine-authored-cubic-split-{name}
 {commands}
 end");
     }

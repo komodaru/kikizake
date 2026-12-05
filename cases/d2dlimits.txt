@@ -57736,6 +57736,31 @@ case tess-recut-vertical-predecessor-distinct-predecessor-control
 d2path 0 wind m 0 -1.5852670688344146e+18 c -45097156608 -4.467570830351532e+18 103079215104 -8.2145657203237847e+18 -10737418240 -3.6028797018963968e+18 c -62277025792 -5.1881467707308114e+18 34359738368 -2.7381885734412616e+18 0 -4.7558012065032438e+18  0 -1.5852670688344146e+18 z
 d2tess 0 1610612736
 end
+case combine-authored-cubic-split-midpoint-union
+d2path 0 alt m 0 0 c 64 192 192 192 256 0 256 -128 0 -128 z
+d2path 1 alt m 0 0 c 32 96 80 144 128 144 c 176 144 224 96 256 0 256 -128 0 -128 z
+d2combine 0 1 union 4
+end
+case combine-authored-cubic-split-midpoint-intersect
+d2path 0 alt m 0 0 c 64 192 192 192 256 0 256 -128 0 -128 z
+d2path 1 alt m 0 0 c 32 96 80 144 128 144 c 176 144 224 96 256 0 256 -128 0 -128 z
+d2combine 0 1 intersect 4
+end
+case combine-authored-cubic-split-midpoint-xor
+d2path 0 alt m 0 0 c 64 192 192 192 256 0 256 -128 0 -128 z
+d2path 1 alt m 0 0 c 32 96 80 144 128 144 c 176 144 224 96 256 0 256 -128 0 -128 z
+d2combine 0 1 xor 4
+end
+case combine-authored-cubic-split-quarter-xor
+d2path 0 alt m 0 0 c 64 192 192 192 256 0 256 -128 0 -128 z
+d2path 1 alt m 0 0 c 16 48 36 84 58 108 c 124 180 208 144 256 0 256 -128 0 -128 z
+d2combine 0 1 xor 4
+end
+case combine-authored-cubic-split-shifted-midpoint-xor
+d2path 0 alt m 0 0 c 64 192 192 192 256 0 256 -128 0 -128 z
+d2path 1 alt m 0 0 c 32 96 80 144 128 143.96875 c 176 144 224 96 256 0 256 -128 0 -128 z
+d2combine 0 1 xor 4
+end
 case tess-band-split-tied-height-fixed
 d2path 0 wind m -360 -800 -232 128 -104 -800 -440 160 -24 160 z
 d2tess 0 .25
