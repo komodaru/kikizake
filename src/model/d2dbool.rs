@@ -9,8 +9,7 @@ use std::cmp::Ordering;
 use std::collections::HashMap;
 
 use super::d2d::{bounds_all, curve_points, flatten_t, mul, shape, Fig, Geom, M, Seg, IDENTITY};
-use super::d2dtess::{cross, cuts, head_direction_order, head_order, output_coordinate, pair_point, snap_workspace, sweep, tail_direction_order, workspace_coordinate, workspace_point, Line, Pt, Q, Workspace, I};
-use super::wide::W;
+use super::d2dtess::{compare_x, cross, cuts, head_direction_order, head_order, output_coordinate, pair_point, snap_workspace, sweep, tail_direction_order, workspace_coordinate, workspace_point, Line, Pt, Q, Workspace, I};
 use super::{Fail, Res};
 use crate::spec::{clause, hit, open};
 
@@ -1903,8 +1902,11 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                         // uncut span supplies the point for both edges.
                         let before = on.get(i).and_then(|positions| positions.get(k.wrapping_sub(1)))
                             .ok_or_else(bad)?;
-                        let dy = W::from(other.s.1) * before.d - before.y;
-                        if before.x == W::from(other.s.0) * before.d && dy > W::ZERO && dy <= before.d {
+                        let start = Q::int(other.s);
+                        let next_row = Q::int((other.s.0, other.s.1.wrapping_sub(1)));
+                        if compare_x(*before, start).is_eq() && sweep(start, *before).is_lt()
+                            && sweep(*before, next_row).is_le()
+                        {
                             centered_original_crossing = Some((i, j, pair_point(other, first, j < i)));
                         }
                     }
