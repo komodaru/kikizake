@@ -1763,6 +1763,28 @@ d3ddump
 end");
     }
 
+    for (primitive, device, bits, viewport, coords) in [
+        ("d3dline", "mmx", "32", "1 1 13 11", "-4194304 -2097045 4010000 2005107"),
+        ("d3dtri", "rgb", "565", "2 1 12 11", "-4000000 -999904 4100000 1025096 -4000000 1025096"),
+        ("d3dline", "rgb", "24", "2 0 12 13", "-4194301 -1397993 200 174"),
+        ("d3dtri", "mmx", "555", "1 2 13 10", "107 -5 -1599895 4000000 107 4000000"),
+    ] {
+        let shape = if primitive == "d3dtri" { "wire" } else { "line" };
+        writeln!(s, "case {shape}-guard-integral-crossings-{device}-{bits}
+d3d 7
+d3ddev {device} {bits} 15 13
+d3drs set 22 1");
+        if primitive == "d3dtri" {
+            writeln!(s, "d3drs set 8 2
+d3drs set 9 2");
+        }
+        writeln!(s, "d3dclear 0
+d3dviewport {viewport}
+{primitive} 0xffafe04b {coords}
+d3ddump
+end");
+    }
+
     for (shape, device, bits, viewport, coords) in [
         ("line", "mmx", "24", "2 2 7 7", "24413 -25438 -384534 404753"),
         ("line", "mmx", "32", "2 1 11 11", "19502 20267 -459746 -476229"),
@@ -1818,6 +1840,64 @@ d3drs set 9 2
 d3dclear 0
 d3dviewport {viewport}
 d3dline {colors} {coords}
+d3ddump
+end");
+    }
+
+    for (direction, device, bits, size, viewport, coords, colors) in [
+        ("x-increasing", "rgb", "24", "41 39", "0 5 4 19", "-136924 34336 441756 -110334", "0x11adb8f8/0x608782d7"),
+        ("y-increasing", "rgb", "32", "29 27", "3 0 24 26", "-40599 -162920 221475 885376", "0xc35cf8c1/0x1569cdf6"),
+        ("y-increasing", "mmx", "565", "41 39", "3 0 17 25", "-106617 -331992 161163 499663", "0x2d4e7dc6/0xd4ab3750"),
+        ("x-decreasing", "mmx", "24", "29 27", "3 5 24 21", "68818 654 -70414 -106", "0x5ebd4012/0x8894e4b1"),
+    ] {
+        writeln!(s, "case line-guard-gouraud-opposite-{direction}-{device}-{bits}
+d3d 7
+d3ddev {device} {bits} {size}
+d3drs set 22 1
+d3drs set 9 2
+d3dclear 0
+d3dviewport {viewport}
+d3dline {colors} {coords}
+d3ddump
+end");
+    }
+    // Lines that cross a guard plane on their minor axis near a corner.
+    for (direction, device, bits, viewport, coords, colors) in [
+        ("x-decreasing-two-ends", "rgb", "24", "0 1 13 11", "390401 -390615 -323634 324225", "0xff0b5b4d/0xff63931d"),
+        ("y-decreasing-two-ends", "mmx", "32", "2 2 15 13", "-130779 130929 483857 -482853", "0xfff6bb86/0xffbea4d2"),
+        ("y-decreasing-one-end", "rgb", "555", "3 1 12 14", "64340 64238 -573098 -573200", "0xff0479f7/0xfffda41b"),
+        ("y-increasing-one-end", "mmx", "565", "3 1 10 13", "41236 -40924 -81920 82160", "0xfff279df/0xff2d8c6a"),
+        ("x-increasing-flat-two-ends", "mmx", "32", "2 1 12 7", "-552799 -552912 734669 734712", "0xffe6bddd"),
+        ("y-increasing-flat-one-end", "mmx", "565", "0 1 13 13", "8191 -7812 -561442 559691", "0xffe73122"),
+    ] {
+        writeln!(s, "case line-guard-corner-{direction}-{device}-{bits}
+d3d 7
+d3ddev {device} {bits} 17 15
+d3drs set 22 1
+d3drs set 9 2
+d3dclear 0
+d3dviewport {viewport}
+d3dline {colors} {coords}
+d3ddump
+end");
+    }
+
+    // The sloped edge cuts a minor-axis guard plane. The other two are axial.
+    for (crossing, device, bits, viewport, coords, color) in [
+        ("x-two-ends", "rgb", "24", "1 0 16 15", "-171393 172166 141717 -141910 -171393 -141910", "0xff0ad34d"),
+        ("y-one-end", "mmx", "32", "1 1 14 14", "227 792088 227 24 -792357 792088", "0xffbb54e9"),
+        ("x-one-end", "rgb", "555", "2 1 15 14", "732194 732465 -26998 -27063 -26998 732465", "0xff87f641"),
+        ("y-two-ends", "mmx", "565", "1 1 13 14", "654298 -653672 -946790 946486 -946790 -653672", "0xffb19a85"),
+    ] {
+        writeln!(s, "case wire-guard-corner-{crossing}-{device}-{bits}
+d3d 7
+d3ddev {device} {bits} 17 15
+d3drs set 22 1
+d3drs set 8 2
+d3drs set 9 2
+d3dclear 0
+d3dviewport {viewport}
+d3dtri {color} {coords}
 d3ddump
 end");
     }
