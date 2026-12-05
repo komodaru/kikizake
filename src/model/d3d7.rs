@@ -1369,7 +1369,7 @@ fn guard_diagonal_phase([(ax, ay), (bx, by)]: [(i64, i64); 2]) -> bool {
 /// Phase-stable solid lines crossing a guard plane of the dominant axis.
 /// For larger reduced denominators, require every crossing to stay away
 /// from the half-subpixel boundary. Larger coordinates require more margin.
-/// Above 2^20, the solid short-period cases need integral guard crossings.
+/// Above 2^20, solid coverage requires integral guard crossings.
 fn guard_line_phase([(ax, ay), (bx, by)]: [(i64, i64); 2], solid_color: bool) -> bool {
     let extent = [ax, ay, bx, by].into_iter().map(i64::unsigned_abs).max().unwrap_or_default();
     let wide = extent > 1 << 20;
@@ -1404,7 +1404,7 @@ fn guard_line_phase([(ax, ay), (bx, by)]: [(i64, i64); 2], solid_color: bool) ->
         }
         let remainder = crossing.rem_euclid(run);
         if wide {
-            return short_period && remainder == 0;
+            return remainder == 0;
         }
         // Twice the distance from the half tick, in units of the denominator.
         let gap = remainder.wrapping_mul(2).abs_diff(run);
