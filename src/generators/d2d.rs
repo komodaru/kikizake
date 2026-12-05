@@ -1028,6 +1028,45 @@ end");
     writeln!(s, "case strkinf-0\nd2target 16 12\nd2path 0 alt m 2 2 12 4 4 10 z\nd2drawg 0 inf 255 255 255 255\nd2read\nend");
     writeln!(s, "case pareahuge-4\nd2ell 0 200000000 100000000 300000000 150000000\nd2area 0\nend");
     writeln!(s, "case tesshuge-1\nd2path 0 alt m -1e13 -1e13 1e13 -1e13 0 1e13 z\nd2tess 0\nend");
+    writeln!(s, "case workspace-huge-linear-tess-translated-triangle
+d2path 0 alt m 1.2e+14 -3.2e+14 1.4e+14 -3.2e+14 1.3e+14 -3e+14 z
+d2tess 0
+end
+case workspace-huge-linear-tess-distant-crossing
+d2path 0 alt m 9.9981e+30 -2.0001e+31 1.00018e+31 -1.99991e+31 1.00013e+31 -2.00015e+31 9.9979e+30 -1.99983e+31 z
+d2tess 0
+end
+case workspace-huge-linear-tess-translated-concave
+d2path 0 alt m 9e+35 -3.4e+36 2e+36 -3.4e+36 2e+36 -2.6e+36 1.3e+36 -2.6e+36 1.3e+36 -3.2e+36 9e+35 -2.6e+36 z
+d2tess 0
+end
+case workspace-huge-linear-outline-distant-crossing
+d2path 0 alt m 9.9997e+17 -2.00002e+18 1.00003e+18 -1.99998e+18 1.00003e+18 -2.00002e+18 9.9997e+17 -1.99998e+18 z
+d2outline 0
+end
+case workspace-huge-linear-outline-origin-crossing
+d2path 0 alt m -1.9e+27 -1e+27 1.8e+27 9e+26 1.3e+27 -1.5e+27 -2.1e+27 1.7e+27 z
+d2outline 0
+end
+case workspace-huge-linear-outline-translated-concave
+d2path 0 alt m 9e+35 -3.4e+36 2e+36 -3.4e+36 2e+36 -2.6e+36 1.3e+36 -2.6e+36 1.3e+36 -3.2e+36 9e+35 -2.6e+36 z
+d2outline 0
+end
+case workspace-huge-linear-combine-origin-concave
+d2path 0 alt m -4e+13 -3e+13 7e+13 -3e+13 7e+13 5e+13 0 5e+13 0 -1e+13 -4e+13 5e+13 z
+d2path 1 wind m -2e+13 -7.5e+12 2e+13 -7.5e+12 2e+13 7.5e+12 -2e+13 7.5e+12 z
+d2combine 0 1 intersect
+end
+case workspace-huge-linear-combine-distant-crossing
+d2path 0 alt m 9.9997e+30 -2.00002e+31 1.00003e+31 -1.99998e+31 1.00003e+31 -2.00002e+31 9.9997e+30 -1.99998e+31 z
+d2path 1 wind m 9.9998e+30 -2.0000075e+31 1.00002e+31 -2.0000075e+31 1.00002e+31 -1.9999925e+31 9.9998e+30 -1.9999925e+31 z
+d2combine 0 1 intersect
+end
+case workspace-huge-linear-combine-translated-crossing
+d2path 0 alt m -6e+35 -4.1e+36 3.1e+36 -2.2e+36 2.6e+36 -4.6e+36 -8e+35 -1.4e+36 z
+d2path 1 wind m 1.1e+36 -3.175e+36 1.5e+36 -3.175e+36 1.5e+36 -3.025e+36 1.1e+36 -3.025e+36 z
+d2combine 0 1 intersect
+end");
     writeln!(s, "case strknan-0\nd2target 16 12\nd2path 0 alt m 2 2 12 4 4 10 z\nd2drawg 0 NaN 255 255 255 255\nd2read\nend");
 }
 

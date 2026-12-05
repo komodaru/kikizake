@@ -21499,6 +21499,36 @@ area 00000000 5bfb325f
 case tesshuge-1
 path 00000000 00000000
 tess T 00000000 551184e7 d51184e7 d51184e7 551184e7 d51184e7 hr 00000000
+case workspace-huge-linear-tess-translated-triangle
+path 00000000 00000000
+tess T 56ec77f8 d7886c99 56da475b d79184e7 56fea895 d79184e7 hr 00000000
+case workspace-huge-linear-tess-distant-crossing
+path 00000000 00000000
+tess T 72fc61ea f37c69fe 72fc6335 f37c72b7 72fc6e5d f37c6fda T 72fc6e5d f37c6fda 72fc77e3 f37c7455 72fc7b1e f37c6c94 hr 00000000
+case workspace-huge-linear-tess-translated-concave
+path 00000000 00000000
+tess T 7b7a5ef3 fbfa5ef3 7b7a5ef3 fc1a130c 7bc097ce fbfa5ef3 T 7bc097ce fc23b43c 7bc097ce fbfa5ef3 7b7a5ef3 fc1a130c T 7b2d556d fbfa5ef3 7b2d556d fc23b43c 7b7a5ef3 fc1a130c T 7b7a5ef3 fc1a130c 7b2d556d fc23b43c 7bc097ce fc23b43c hr 00000000
+case workspace-huge-linear-outline-distant-crossing
+path 00000000 00000000
+outline F 0 B 5d5e0d20 ddde0bfd 0 L 5d5e0d20 ddde0ada L 5d5e0b6c ddde0b6c L 5d5e0d20 ddde0bfd E 1 B 5d5e09b7 ddde0bfd 0 L 5d5e0b6c ddde0b6c L 5d5e09b7 ddde0ada L 5d5e09b7 ddde0bfd E 1 hr 00000000
+case workspace-huge-linear-outline-origin-crossing
+path 00000000 00000000
+outline F 0 B ecc47495 ec4ecb8f 0 L eb0f60c2 eabb7e87 L ecd9228a 6cafc6a0 L ecc47495 ec4ecb8f E 1 B 6c866ab7 ec9b18ab 0 L 6cba1d9a 6c3a1d9a L eb0f60c2 eabb7e87 L 6c866ab7 ec9b18ab E 1 hr 00000000
+case workspace-huge-linear-outline-translated-concave
+path 00000000 00000000
+outline F 0 B 7b2d556d fc23b43c 0 L 7bc097ce fc23b43c L 7bc097ce fbfa5ef3 L 7b7a5ef3 fbfa5ef3 L 7b7a5ef3 fc1a130c L 7b2d556d fbfa5ef3 L 7b2d556d fc23b43c E 1 hr 00000000
+case workspace-huge-linear-combine-origin-concave
+path 00000000 00000000
+path 00000000 00000000
+combine F 0 B 00000000 d4da475b 0 L 559184e7 d4da475b L 559184e7 54da475b L 00000000 54da475b L 00000000 d4da475b E 1 B d59184e7 d4da475b 0 L d3c20688 d4da475b L d529c5b8 54da475b L d59184e7 54da475b L d59184e7 d4da475b E 1 hr 00000000
+case workspace-huge-linear-combine-distant-crossing
+path 00000000 00000000
+path 00000000 00000000
+combine F 0 B 72fc7035 f37c6fba 0 L 72fc70c7 f37c6fba L 72fc70c7 f37c6f3e L 72fc7038 f37c6f3e L 72fc6f7c f37c6f7c L 72fc7035 f37c6fba E 1 B 72fc6e31 f37c6fba 0 L 72fc6ec4 f37c6fba L 72fc6f7c f37c6f7c L 72fc6ec1 f37c6f3e L 72fc6e31 f37c6f3e L 72fc6e31 f37c6fba E 1 hr 00000000
+case workspace-huge-linear-combine-translated-crossing
+path 00000000 00000000
+path 00000000 00000000
+combine F 0 B 7b675d75 fc18dee5 0 L 7b9071db fc18dee5 L 7b9071db fc11a601 L 7b8fcfac fc11a601 L 7b675d75 fc18dee5 E 1 hr 00000000
 case strknan-0
 target 00000000
 path 00000000 00000000
