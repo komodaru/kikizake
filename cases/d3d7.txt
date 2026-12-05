@@ -18031,6 +18031,66 @@ d3drs set 8 2
 d3dtri 0x0074d116/0x001020b0/0x00cb6213 10 32 155 61 77 129
 d3ddump
 end
+case viewport-rgb-line-before-snap
+d3d 7
+d3ddev rgb 32 11 9
+d3drs set 22 1
+d3drs set 9 2
+d3dclear 0x00020509
+d3dviewport 2 2 6 4
+d3dline 0x0074d116 16 31 147 31
+d3ddump
+d3dline 0x0074d116 31 17 31 127
+d3ddump
+d3dline 0x0074d116/0x001020b0 -70001 26 145 31
+d3ddump
+d3dline 0x0074d116 16 32 147 32
+d3ddump
+end
+case viewport-mmx-line-before-snap
+d3d 7
+d3ddev mmx 32 11 9
+d3drs set 22 1
+d3drs set 9 2
+d3dclear 0x00020509
+d3dviewport 2 2 6 4
+d3dline 0x0074d116 16 31 147 31
+d3ddump
+d3dline 0x0074d116 31 17 31 127
+d3ddump
+d3dline 0x0074d116/0x001020b0 -70001 26 145 31
+d3ddump
+d3dline 0x0074d116 16 32 147 32
+d3ddump
+end
+case viewport-rgb-axial-guard
+d3d 7
+d3ddev rgb 32 11 9
+d3drs set 22 1
+d3drs set 9 2
+d3dclear 0x00020509
+d3dviewport 2 2 6 4
+d3drs set 16 0
+d3dline 0x0074d116 -70001 45 70123 45
+d3ddump
+d3drs set 9 1
+d3dline 0x00cb6213/0x001020b0 72 70139 72 -70027
+d3ddump
+end
+case viewport-mmx-axial-guard
+d3d 7
+d3ddev mmx 32 11 9
+d3drs set 22 1
+d3drs set 9 2
+d3dclear 0x00020509
+d3dviewport 2 2 6 4
+d3drs set 16 0
+d3dline 0x0074d116 -70001 45 70123 45
+d3ddump
+d3drs set 9 1
+d3dline 0x00cb6213/0x001020b0 72 70139 72 -70027
+d3ddump
+end
 case rs-high-2
 d3d 2
 d3ddev rgb 565 8 4

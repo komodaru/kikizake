@@ -175,6 +175,16 @@ fn viewport_cases(s: &mut String) {
     }
     writeln!(s, "case viewport-version-two\nd3d 2\nd3ddev rgb 32 8 6\nd3dviewport 2 1 4 3\nd3dclear 0x00405060\nd3ddump\nend");
     writeln!(s, "case viewport-rgb-strokes\nd3d 7\nd3ddev rgb 32 11 9\nd3drs set 22 1\nd3drs set 9 2\nd3dclear 0x00020509\nd3dviewport 2 2 6 4\nd3dline 0x0074d116/0x001020b0 12 38 145 87\nd3ddump\nd3drs set 8 1\nd3dtri 0x0074d116/0x001020b0/0x00cb6213 41 42 164 17 142 127\nd3ddump\nd3drs set 8 2\nd3dtri 0x0074d116/0x001020b0/0x00cb6213 10 32 155 61 77 129\nd3ddump\nend");
+    for (name, commands) in [
+        ("rgb-line-before-snap", "d3d 7\nd3ddev rgb 32 11 9\nd3drs set 22 1\nd3drs set 9 2\nd3dclear 0x00020509\nd3dviewport 2 2 6 4\nd3dline 0x0074d116 16 31 147 31\nd3ddump\nd3dline 0x0074d116 31 17 31 127\nd3ddump\nd3dline 0x0074d116/0x001020b0 -70001 26 145 31\nd3ddump\nd3dline 0x0074d116 16 32 147 32\nd3ddump"),
+        ("mmx-line-before-snap", "d3d 7\nd3ddev mmx 32 11 9\nd3drs set 22 1\nd3drs set 9 2\nd3dclear 0x00020509\nd3dviewport 2 2 6 4\nd3dline 0x0074d116 16 31 147 31\nd3ddump\nd3dline 0x0074d116 31 17 31 127\nd3ddump\nd3dline 0x0074d116/0x001020b0 -70001 26 145 31\nd3ddump\nd3dline 0x0074d116 16 32 147 32\nd3ddump"),
+        ("rgb-axial-guard", "d3d 7\nd3ddev rgb 32 11 9\nd3drs set 22 1\nd3drs set 9 2\nd3dclear 0x00020509\nd3dviewport 2 2 6 4\nd3drs set 16 0\nd3dline 0x0074d116 -70001 45 70123 45\nd3ddump\nd3drs set 9 1\nd3dline 0x00cb6213/0x001020b0 72 70139 72 -70027\nd3ddump"),
+        ("mmx-axial-guard", "d3d 7\nd3ddev mmx 32 11 9\nd3drs set 22 1\nd3drs set 9 2\nd3dclear 0x00020509\nd3dviewport 2 2 6 4\nd3drs set 16 0\nd3dline 0x0074d116 -70001 45 70123 45\nd3ddump\nd3drs set 9 1\nd3dline 0x00cb6213/0x001020b0 72 70139 72 -70027\nd3ddump"),
+    ] {
+        writeln!(s, "case viewport-{name}
+{commands}
+end");
+    }
 }
 
 /// the devices that draw: (version, device) pairs, the RGB device first

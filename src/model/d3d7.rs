@@ -798,22 +798,26 @@ impl D3d7 {
                 let d = self.dev.as_mut().ok_or(Fail::Bad)?;
                 let tri = Tri { v: [v[0], v[1], v[1]], c: [c, c1, c1], spec: [0; 3], z: 0.5 };
                 let col = |x: u32| bgra(if st.flat { c } else { x });
+                let clip = d.viewport.unwrap_or(Clip { l: 0, t: 0, r: d.rt.w, b: d.rt.h });
                 let writes = match d.family {
                     Family::Ramp => {
                         let fmt = d.rt.fmt;
                         ramp_writes(&mut d.spans, &mut d.heap, &st, &tri, Prim::Line, d.rt.w, d.rt.h, fmt)?
                     }
-                    Family::Soft { .. } if line_outside_target(v, d.rt.w, d.rt.h) => {
+                    Family::Soft { .. } if line_outside_clip(v, clip) => {
                         hit(clause::D3D7_LINE);
                         Vec::new()
                     },
                     // MEASURED (d3d7dev farcolour-7-*, farline-7-*): d3dim700's front end cuts a
                     // line with an end past the guard band at the band (clean-room notes D.1)
                     Family::Soft { .. } if d.ver == Ver::V7 && !in_guard(&v) => {
-                        if d.viewport.is_some() {
+                        let axial = v[0].0 == v[1].0 || v[0].1 == v[1].1;
+                        let a = col(c);
+                        let b = col(c1);
+                        if d.viewport.is_some() && (!axial || a != b) {
                             super::approx(open::D3D7_TRI_CLIP)?;
                         }
-                        match guard_clip([(v[0], col(c)), (v[1], col(c1))])? {
+                        match guard_clip([(v[0], a), (v[1], b)])? {
                             Some((e, cs)) => soft_line(&st, e, cs, d.rt.w, d.rt.h)?,
                             None => Vec::new(),
                         }
@@ -1308,11 +1312,11 @@ pub fn guard_clip(ends: [((i64, i64), [u8; 4]); 2]) -> Res<Option<([(i64, i64); 
     Ok(Some(([(snap(a.x)?, snap(a.y)?), (snap(b.x)?, snap(b.y)?)], [bytes(&a)?, bytes(&b)?])))
 }
 
-/// A software line-list primitive past one side is rejected before snapping.
+/// A software line-list primitive past a viewport side is rejected before snapping.
 /// Wireframe triangle edges are rasterized according to the triangle path.
-fn line_outside_target([(ax, ay), (bx, by)]: [(i64, i64); 2], w: i64, h: i64) -> bool {
-    ax.max(bx) < 0 || ay.max(by) < 0
-        || ax.min(bx) >= w.wrapping_mul(16) || ay.min(by) >= h.wrapping_mul(16)
+fn line_outside_clip([(ax, ay), (bx, by)]: [(i64, i64); 2], clip: Clip) -> bool {
+    ax.max(bx) < clip.l * 16 || ay.max(by) < clip.t * 16
+        || ax.min(bx) >= clip.r * 16 || ay.min(by) >= clip.b * 16
 }
 
 /// whether every vertex (in 16ths) lies in the software guard band −4096..4095
