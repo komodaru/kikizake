@@ -24727,4 +24727,63 @@ px 0 8 8 32
 4b7952d34b7952d34b7952d34b7952d34b7952d34b7952d3331c0da2331c0da2
 331c0da2331c0da2331c0da2331c0da2331c0da2331c0da2331c0da2331c0da2
 331c0da2331c0da2331c0da2331c0da2331c0da2331c0da2331c0da2331c0da2
+case linear-projection-underflow-clamp-x
+target 00000000
+end 00000000
+px 0 2 2 32
+ff0000ffff0000ff
+ff0000ffff0000ff
+case linear-projection-underflow-clamp-y
+target 00000000
+end 00000000
+px 0 2 2 32
+ff0000ffff0000ff
+ff0000ffff0000ff
+case linear-projection-underflow-clamp-reversed
+target 00000000
+end 00000000
+px 0 2 2 32
+0000ffff0000ffff
+0000ffff0000ffff
+case linear-projection-underflow-clamp-collapsed-endpoint
+target 00000000
+end 00000000
+px 0 2 2 32
+800080ff800080ff
+800080ff800080ff
+case linear-projection-underflow-wrap-axis
+target 00000000
+end 00000000
+px 0 2 2 32
+d4002bff2b00d4ff
+d4002bff2b00d4ff
+case linear-projection-underflow-mirror-polygon
+target 00000000
+path 00000000 00000000
+end 00000000
+px 0 4 4 32
+6b6c05e1936a04e8bb4803eebb4803ee
+6d6f05e3936a04e8bb4803eebb4803ee
+6d6f05e3936a04e8bb4803eebb4803ee
+6b6c05e1936a04e8bb4803eebb4803ee
+case linear-projection-underflow-wrap-turned-brush
+target 00000000
+path 00000000 00000000
+end 00000000
+px 0 4 4 32
+c34003efc34003efc34003efc34003ef
+aa5e03ecaa5e03ecaa5e03ecaa5e03ec
+916b04e8916b04e8916b04e8916b04e8
+797004e4797004e4797004e4797004e4
+case linear-projection-underflow-clamp-polygon
+target 00000000
+path 00000000 00000000
+end 00000000
+px 0 6 6 32
+bf0000bfff0000ffff0000ffff0000ff7000007000000000
+ff0000ffff0000ffff0000ffff0000ffff0000ff70000070
+ff0000ffff0000ffff0000ffff0000ffff0000ffff0000ff
+bf0000bfff0000ffff0000ffff0000ffff0000ffff0000ff
+40000040ff0000ffff0000ffff0000ffff0000ffd30000d3
+0000000054000054eb0000ebff0000fff30000f32c00002c
 done

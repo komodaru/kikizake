@@ -9526,6 +9526,21 @@ end");
     shared_vertex_geometry_cases(&mut s);
     opacity_mask_affine_mixed_dpi_cases(&mut s);
     tess_recut_right_boundary_cases(&mut s);
+    for (name, commands) in [
+        ("target-x", "d2target 6 6\nd2clear 19 55 87 201\nd2aa aliased\nd2path 0 alt m 0 0 3 0 3 2 0 2 z\nd2xform 2e38 0 0 1 0 0\nd2fillg 0 255 255 255 255\nd2xform 1 0 0 1 0 0\nd2fill 0 5 1 6 255 0 0 255\nd2read"),
+        ("geometry-y-radial", "d2target 6 6\nd2clear 19 55 87 201\nd2aa per\nd2path 0 alt m 0 0 3 0 3 2 0 2 z\nd2xf 0 0 1 0 0 2e38 0 0\nd2gradg 0 rad 22 mirror 1 1 0 0 2 1 2 0 255 0 0 255 1 0 255 0 255\nd2xform 1 0 0 1 0 0\nd2fill 0 5 1 6 255 0 0 255\nd2read"),
+        ("nested-cancels-companions", "d2target 6 6\nd2clear 19 55 87 201\nd2aa per\nd2path 0 alt m -9.999999999999999e-26 0 1.9999999999999998e-25 0 1.9999999999999998e-25 3 -9.999999999999999e-26 3 z m 2.7623867863632e+14 1 -1e-25 1 2e-25 3 z m 0.0 1 3e-25 1 3e-25 4 0.0 4 z\nd2xf 0 0 1e+25 0 0 1 1.5 0.25\nd2xf 0 0 0 1 1 0 0 0\nd2gradg 0 rad 22 clamp 1 1 0 0 2 2 2 0 255 0 0 255 1 0 255 0 255\nd2xform 1 0 0 1 0 0\nd2fill 5 5 6 6 255 0 0 255\nd2read"),
+        ("outside-keeps-companion", "d2target 6 6\nd2clear 19 55 87 201\nd2aa per\nd2path 0 wind m 4.9999999999999996e-26 -1 1.9999999999999998e-25 -1 1.9999999999999998e-25 1 4.9999999999999996e-26 1 z m 1.4728254537045e+14 -4 73641272685226 -1 36820636342613 1 z\nd2xform 1e+25 0 0 1 0.25 0\nd2gradg 0 rad 22 clamp 1 1 0 0 2 2 2 0 255 0 0 255 1 0 255 0 255\nd2xform 1 0 0 1 0 0\nd2fill 5 5 6 6 255 0 0 255\nd2read"),
+        ("negative-outside-keeps-companion", "d2target 6 6\nd2clear 19 55 87 201\nd2aa per\nd2path 0 wind m -1.821394182028e+21 -4 -9.1069709101398e+20 -1 -4.5534854550699e+20 1 z m 5e-19 -1 2e-18 -1 2e-18 1 5e-19 1 z\nd2xform 1e+18 0 0 1 0.25 0.25\nd2fillg 0 255 255 255 255\nd2xform 1 0 0 1 0 0\nd2fill 5 5 6 6 255 0 0 255\nd2read"),
+        ("inside-guard", "d2target 6 6\nd2aa per\nd2clear 19 55 87 201\nd2path 0 alt m 5.24286e-15 0 4e+19 1 5.24287e-15 3 z m 1e-20 1 3e-20 1 3e-20 3 1e-20 3 z\nd2xform 1e20 0 0 1 0 0\nd2fillg 0 255 255 255 255\nd2read"),
+        ("outside-guard", "d2target 6 6\nd2aa per\nd2clear 19 55 87 201\nd2path 0 alt m 5.24288e-15 0 4e+19 1 5.24289e-15 3 z m 1e-20 1 3e-20 1 3e-20 3 1e-20 3 z\nd2xform 1e20 0 0 1 0 0\nd2fillg 0 255 255 255 255\nd2read"),
+    ] {
+        writeln!(s, "case fill-device-overflow-{name}
+{commands}
+end");
+    }
+    opacity_mask_affine_fractional_scale_cases(&mut s);
+    opacity_mask_visible_ratio_cases(&mut s);
     s
 }
 
@@ -13874,6 +13889,96 @@ end");
     }
 }
 
+fn opacity_mask_affine_fractional_scale_cases(s: &mut String) {
+    for (suffix, commands) in [
+        ("a8-cropped-shear", "d2target 6 6
+d2aa aliased
+d2dpi 168 312
+d2clear 22 111 73 126
+d2bmp 0 8 4 a8 dpi 192 72 fa7ff71c688347cea37d7305077a608207baed648c078eec7e95e85928a976d7
+d2xform 1 0 0.25 1 -7.69140625 -1.703125
+d2opacitymask 0 gdi 147 59 206 197 0.0 0.375 17.5 4.875 0.5 1.3333333333333333 inf inf
+d2read"),
+        ("a8-full-mixed", "d2target 6 6
+d2aa aliased
+d2dpi 312 144
+d2clear 22 111 73 126
+d2bmp 0 4 5 a8 dpi 336 384 26af9b6e24de60af1134db075cc9baf684954023
+d2xform 0.375 -0.5 0.5 0.375 -1.0390625 4.00390625
+d2opacitymask 0 natural 147 59 206 197 -0.25 0.25 4.75 20.25 null
+d2read"),
+        ("bgra-cropped-mixed", "d2target 6 6
+d2aa aliased
+d2dpi 360 360
+d2clear 22 111 73 126
+d2bmp 0 7 2 dpi 96 72 000000bf0000002f000000ca000000bd000000ea000000a5000000e10000002d000000040000002600000056000000a8000000f50000003c
+d2xform 0.25 0.75 -2 0.5 1.046875 0.984375
+d2opacitymask 0 graphics 147 59 206 197 -0.375 -0.25 1.875 0.875 1.0 1.3333333333333333 inf inf
+d2read"),
+        ("bgra-full-reflected", "d2target 12 6
+d2aa aliased
+d2dpi 384 192
+d2clear 22 111 73 126
+d2bmp 0 2 2 dpi 216 312 00000067000000f5000000780000004b
+d2xform -0.75 -1 -1 1 1.96484375 1.984375
+d2opacitymask 0 natural 147 59 206 197 -0.25 -0.375 1.0 13.625 null
+d2read"),
+        ("off-grid-control", "d2target 6 6
+d2aa aliased
+d2dpi 168 312
+d2clear 22 111 73 126
+d2bmp 0 8 4 a8 dpi 192 72 fa7ff71c688347cea37d7305077a608207baed648c078eec7e95e85928a976d7
+d2xform 1 0 0.25 1 -7.69140625 -1.703125
+d2opacitymask 0 gdi 147 59 206 197 0.0 0.375 17.45 4.875 0.5 1.3333333333333333 inf inf
+d2read"),
+    ] {
+        writeln!(s, "case opacity-mask-filtered-affine-fractional-scale-{suffix}
+{commands}
+end");
+    }
+}
+
+fn opacity_mask_visible_ratio_cases(s: &mut String) {
+    for (name, commands) in [
+        ("a8-reflected-anisotropic-dpi", "d2target 24 6
+d2aa aliased
+d2clear 22 111 73 126
+d2bmp 0 3 8 a8 dpi 96 96 c7222a6f46d491bf7ce11c8ac7efa32a5728aa33a6f3ac42
+d2dpi 288 240
+d2xform -1 0 0 -1 2 7
+d2opacitymask 0 gdi 255 255 255 255 -0.5 0.0625 0.75 8.0 0.0625 0.375 5.0625 3.9375
+d2read"),
+        ("bgra-scaled-axes", "d2target 16 8
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 2 8 dpi 96 96 00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff
+d2dpi 96 96
+d2xform 2 0 0 2 2 2.25
+d2opacitymask 0 graphics 255 255 255 255 -0.375 -0.25 7.5625 5.75 0.0625 0.25 3.3125 1.625
+d2read"),
+        ("a8-quarter-turn-anisotropic-dpi", "d2target 8 12
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 16 8 a8 dpi 96 96 b20e7a8619313ac570468cf64af45c66862ef00d550ba5e1769aec5c9c820193cd4658feb9a2661ad72b051bc0bc8c390099532de6e9a8a3bcd9191108bf0c00a68e6de0b6381e8740a193b42ecce0e4f1740bfd153c87e7f8ac1828e2943aa7d8ec525fe51110a49849bfa2fd3bea34d0a200172d407cb912943936c4e2ebd7
+d2dpi 288 240
+d2xform 0 -1 1 0 2.25 4.5
+d2opacitymask 0 natural 255 255 255 255 0.1875 0.0625 8.125 5.3125 0.375 -0.0625 1.6875 1.625
+d2read"),
+        ("bgra-quarter-turn-scaled", "d2target 6 24
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 9 dpi 96 96 00000039000000a2000000d9000000340000001a0000006b000000b60000007e000000a80000002e0000007b000000d20000000b00000075000000cc000000a8000000c10000004e000000410000007f000000e2000000b800000076000000a5000000260000000100000095
+d2dpi 96 96
+d2xform 0.0 1 -2 0.0 5 10
+d2opacitymask 0 graphics 147 59 206 197 -0.5 -0.1875 0.75 1.5 null
+d2read"),
+    ] {
+        writeln!(s, "case opacity-mask-filtered-visible-ratio-{name}
+{commands}
+end");
+    }
+}
+
 fn opacity_mask_bounded_axis_cases(s: &mut String) {
     let reflected_bitmap = "8 4 dpi 96 96 000000e20000004d0000003d0000009c0000004a000000030000002200000048000000cd000000c0000000c500000066000000ff000000d400000001000000b90000004a000000d6000000ca000000c30000002d000000b5000000ab000000230000009f00000048000000e8000000820000002c000000d60000003c00000085";
     let reflected_mask = "natural 136 204 198 239 -0.99853515625 -0.001953125 26.00146484375 17.498046875 0 0 8 4";
@@ -16273,6 +16378,20 @@ end");
 {ops}
 end");
     }
+    for (name, commands) in [
+        ("clamp-x", "d2target 2 2\nd2grad 0 0 2 2 lin 22 clamp 1 2 4 3 2 0 255 0 0 255 1 0 0 255 255 1 1e-12 0 0 1e-35 0 0\nd2read"),
+        ("clamp-y", "d2target 2 2\nd2grad 0 0 2 2 lin 22 clamp 1 2 4 3 2 0 255 0 0 255 1 0 0 255 255 1 1e-35 0 0 1e-12 0 0\nd2read"),
+        ("clamp-reversed", "d2target 2 2\nd2grad 0 0 2 2 lin 22 clamp 0 0 -4 4 2 0 255 0 0 255 1 0 0 255 255 1 1e-12 0 0 1e-35 0 0\nd2read"),
+        ("clamp-collapsed-endpoint", "d2target 2 2\nd2grad 0 0 2 2 lin 22 clamp 0 0 4 0 2 0 255 0 0 255 1 0 0 255 255 1 1e-35 0 0 1e-12 0 0\nd2read"),
+        ("wrap-axis", "d2target 2 2\nd2grad 0 0 2 2 lin 22 wrap 1 2 4 3 2 0 255 0 0 255 1 0 0 255 255 1 1.0 0 0 1e-35 0 0\nd2read"),
+        ("mirror-polygon", "d2target 4 4\nd2clear 12 40 90 200\nd2path 0 alt m -2 1 3 -1 7 3 4 7 1 5 z\nd2gradg 0 lin 10 mirror -2 1 -7 2 3 0 255 0 0 255 .375 0 220 100 140 1 0 0 255 255 .75 1.0 0 0 -2.407412430484045e-35 1e-21 -1e-27\nd2read"),
+        ("wrap-turned-brush", "d2target 4 4\nd2clear 12 40 90 200\nd2path 0 alt m -2 1 3 -1 7 3 4 7 1 5 z\nd2grad -2 -2 6 6 lin 10 wrap -2 1 -3 -4 3 0 255 0 0 255 .375 0 220 100 140 1 0 0 255 255 .75 0 8.0 1.6543612251060553e-24 0 0 0\nd2read"),
+        ("clamp-polygon", "d2target 6 6\nd2path 0 alt m -1 1 3 -1 7 3 4 7 1 5 z\nd2xform 1 0 0 1 0 0\nd2gradg 0 lin 22 clamp 0 0 4 4 2 0 255 0 0 255 1 0 0 255 255 1 8.271806125530277e-25 0 0 5.421010862427522e-20 0 0\nd2read"),
+    ] {
+        writeln!(s, "case linear-projection-underflow-{name}
+{commands}
+end");
+    }
     s
 }
 
@@ -16455,6 +16574,27 @@ end");
                 writeln!(s, "case widen-style-round-reversal-{axis}-{phase}-{closure}
 d2path 0 alt m {start} {peg} {exit} {y} {exit} {next_y} {last}
 d2widenstyle 0 2.5 0.25 0 0 0 2 10 0 0
+end");
+            }
+        }
+    }
+    for (transform, matrix) in [
+        ("sheared", "1.25 .375 -.5 .875 .3 -.45"),
+        ("reflected", "-1 .125 .5 .75 -2 3"),
+        ("anisotropic", "8 0 0 .015625 1.125 -2.75"),
+        ("near-singular", "1 1 .75 .7505 12 -7"),
+    ] {
+        for (phase, y, next_y) in [
+            ("exact", "0", "1"),
+            ("positive-small", "0.00019", "1.00019"),
+            ("negative-small", "-0.00019", "0.99981"),
+            ("positive-large", "0.001", "1.001"),
+            ("negative-large", "-0.001", "0.999"),
+        ] {
+            for (closure, last) in [("open", "o"), ("closed", "z")] {
+                writeln!(s, "case widen-style-affine-round-reversal-{transform}-{phase}-{closure}
+d2path 0 alt m -.5 0 3.5 0 1.5 {y} 1.5 {next_y} {last}
+d2widenstyle 0 2.5 .25 0 0 0 2 10 0 0 {matrix}
 end");
             }
         }
@@ -16711,6 +16851,62 @@ end
 case widen-dash-world-close-mixed-periods
 d2path 0 alt m 0 0 0.016666666667 0 0.016666666667 .33 0 .33 z
 d2widenstyle 0 1 .25 0 3 1 0 3 5 0 3 0 0 0.25 0 0 dashes 0.015625 0.015625
+end
+case widen-dash-terminal-metric-open-round-cap
+d2path 0 alt m 19.5 9.75 3.5 -2.25 11.497 3.754 o
+d2widenstyle 0 2.5 0.25 2 2 2 2 10 1 0 1 1 .75 .7505 0 0
+end
+case widen-dash-terminal-metric-short-stroke
+d2path 0 alt m 19.5 9.75 3.5 -2.25 11.497 3.754 o
+d2widenstyle 0 1 0.25 2 2 2 2 10 1 0 1 1 .75 .7501 0 0
+end
+case widen-dash-terminal-metric-translated-round-cap
+d2path 0 alt m 19.5 9.75 3.5 -2.25 11.49724 3.75368 o
+d2widenstyle 0 1 .25 2 2 2 2 10 1 0 1 1 .75 .7501 12 -7
+end
+case widen-dash-terminal-metric-closed-round-cap
+d2path 0 alt m 19.5 9.75 3.5 -2.25 11.50264 3.74648 z
+d2widenstyle 0 2.5 .25 2 2 2 2 10 1 0 1 1 .75 .7501 12 -7
+end
+case widen-dash-terminal-metric-reflected-round-cap
+d2path 0 alt m 11.5 3.75 3.5 -2.25 7.501838520493171 0.7475486393424389 4.501838520493171 4.747548639342439 o
+d2widenstyle 0 1.25 .25 2 2 2 2 10 1 0 -1 -1 .8125 .8127 5.25 -4.5
+end
+case widen-dash-terminal-metric-open-flat-cap
+d2path 0 alt m 11.5 -8.25 3.5 -2.25 7.502082077868385 -5.247223896175487 o
+d2widenstyle 0 1.25 .25 0 0 0 2 10 1 0 1 1 .625 .62513 3.125 -1.75
+end
+case widen-dash-terminal-metric-nominal-control
+d2path 0 alt m 24 10 0 0 12.002387209164748 4.994270698004602 7.002387209164748 16.994270698004602 o
+d2widenstyle 0 3.25 .25 2 2 2 2 10 1 0 -1 -1 .8125 .8127 5.25 -4.5
+end
+case widen-dash-snap-next-line-collinear-flat
+d2path 0 alt m 3.5 -2.25 7.4985 0.752 11.497 3.754 o
+d2widenstyle 0 0.5 .25 0 0 0 2 10 1 0 1 1 .75 .7501 12 -7
+end
+case widen-dash-snap-next-line-collinear-round
+d2path 0 alt m 3.5 -2.25 7.4985 0.752 11.497 3.754 o
+d2widenstyle 0 0.5 .25 2 2 2 2 10 1 0 1 1 .75 .7501 12 -7
+end
+case widen-dash-snap-next-line-closed-fold
+d2path 0 alt m 19.5 9.75 3.5 -2.25 11.4976 3.7532 z
+d2widenstyle 0 1 .25 2 2 2 2 10 1 0 1 1 .75 .7501 12 -7
+end
+case widen-dash-snap-next-line-closed-custom
+d2path 0 alt m 3.5 -2.25 9.5 5.75 3.5 1.75 -0.5 4.75 z
+d2widenstyle 0 5 .25 0 0 0 2 10 5 0 1 1 .625 .62513 3.125 -1.75 dashes 2 1 1.5 0.5
+end
+case widen-dash-snap-next-line-open-custom
+d2path 0 alt m -0.25 1.5 5.747013201705474 9.502240098720895 11.747013201705474 1.502240098720895 o
+d2widenstyle 0 5 .25 0 0 0 2 10 5 0 1 1 .625 .62513 3.125 -1.75 dashes 2 1 1.5 0.5
+end
+case widen-dash-snap-next-line-round-custom
+d2path 0 alt m 0 0 6.003137955530879 7.997646533351841 12.003137955530878 3.9976465333518414 15.003137955530878 7.997646533351841 o
+d2widenstyle 0 5 .25 2 2 2 2 10 5 0 1 1 .625 .62513 3.125 -1.75 dashes 2 1 1.5 0.5
+end
+case widen-dash-snap-next-line-later-chord-control
+d2path 0 alt m -0.25 1.5 -0.2489371503418613 11.5 -0.2489371503418613 1.5 -5.248937150341861 1.5 o
+d2widenstyle 0 5 .25 2 2 2 2 10 5 0 1 .125 .05 1.5 2.5 -.375 dashes 2 1 1.5 0.5
 end");
     s
 }
