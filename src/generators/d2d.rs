@@ -15069,7 +15069,37 @@ end");
 d2path 0 alt m -6597069766656 0 28587302322176 0 -6597069766656 35184372088832 z m -6597069766656 0 2199023255552 -26388279066624 28587302322176 35184372088832 z m -6597069766656 0 -41781441855488 -17592186044416 -15393162788864 17592186044416 z
 d2outline 0 273
 end");
+    centered_outline_recut_column_cases(&mut s);
     s
+}
+
+fn centered_outline_recut_column_cases(s: &mut String) {
+    let contours = [
+        [(-7_i64, 1_i64), (-11, 5), (-3, -3)],
+        [(-7, -15), (9, 1), (-7, 1)],
+        [(-7, 1), (-7, 17), (5, -11)],
+        [(-11, 13), (-23, 1), (-7, 1)],
+    ];
+    for (name, fill, scale, (dx, dy), reverse_first) in [
+        ("alternate", "alt", 1_i64 << 36, (0, 0), false),
+        ("winding", "wind", 1_i64 << 36, (0, 0), false),
+        ("reversed", "alt", 1_i64 << 36, (0, 0), true),
+        ("translated", "alt", 1_i64 << 36, (-9, -9), false),
+        ("horizontal-control", "alt", 1_i64 << 35, (0, 0), false),
+    ] {
+        write!(s, "case centered-recut-column-{name}\nd2path 0 {fill}");
+        for (index, mut points) in contours.into_iter().enumerate() {
+            if reverse_first && index == 0 {
+                points.reverse();
+            }
+            write!(s, " m");
+            for (x, y) in points {
+                write!(s, " {} {}", x.wrapping_add(dx).wrapping_mul(scale), y.wrapping_add(dy).wrapping_mul(scale));
+            }
+            write!(s, " z");
+        }
+        writeln!(s, "\nd2outline 0 273\nend");
+    }
 }
 
 pub fn d2dgradientmap() -> String {
