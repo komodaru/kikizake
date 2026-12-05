@@ -13371,28 +13371,25 @@ end");
 }
 
 fn tess_recut_right_boundary_cases(s: &mut String) {
-    let contours = [
-        [(1, 3), (-7, 3), (-1, 9)],
-        [(1, 3), (1, 11), (7, -3)],
-        [(1, 3), (9, 3), (1, -5)],
-        [(1, 3), (-1, 5), (3, 1)],
-    ];
-    for (name, fill, scale, order, reverse_first) in [
-        ("alternate", "alt", 1_i64 << 42, [0, 1, 2, 3], false),
-        ("reordered", "alt", 1_i64 << 42, [3, 0, 1, 2], false),
-        ("reversed", "alt", 1_i64 << 42, [0, 1, 2, 3], true),
-        ("winding", "wind", 1_i64 << 42, [0, 1, 2, 3], false),
-        ("fixed-grid", "alt", 1_i64 << 20, [0, 1, 2, 3], false),
+    let left = [(1_i64, 3_i64), (-7, 3), (-1, 9)];
+    let upright = [(1, 3), (1, 11), (7, -3)];
+    let horizontal = [(1, 3), (9, 3), (1, -5)];
+    let retraced = [(1, 3), (-1, 5), (3, 1)];
+    let contours = [left, upright, horizontal, retraced];
+    let mut reversed_left = left;
+    reversed_left.reverse();
+    for (name, fill, scale, ordered) in [
+        ("alternate", "alt", 1_i64 << 42, contours),
+        ("reordered", "alt", 1_i64 << 42, [retraced, left, upright, horizontal]),
+        ("reversed", "alt", 1_i64 << 42, [reversed_left, upright, horizontal, retraced]),
+        ("winding", "wind", 1_i64 << 42, contours),
+        ("fixed-grid", "alt", 1_i64 << 20, contours),
     ] {
         write!(s, "case tess-recut-right-boundary-{name}\nd2path 0 {fill}");
-        for index in order {
-            let mut points = contours[index];
-            if reverse_first && index == 0 {
-                points.reverse();
-            }
+        for points in ordered {
             write!(s, " m");
             for (x, y) in points {
-                write!(s, " {} {}", x * scale, y * scale);
+                write!(s, " {} {}", x.wrapping_mul(scale), y.wrapping_mul(scale));
             }
             write!(s, " z");
         }
