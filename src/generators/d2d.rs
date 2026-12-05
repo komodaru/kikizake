@@ -15861,6 +15861,13 @@ end");
         ("per-sample-grid-uncovered-left", "d2target 32 6\nd2aa per\nd2xform 0 1 -1 0 32 0\nd2grad 0 12.5625 6 24.03125 lin 10 mirror 1 -276455.96875 1 -276464.40625 4 0 255 0 0 255 .5 255 0 0 255 .5 0 255 0 255 1 0 255 0 255\nd2read"),
         ("per-sample-grid-dpi-rotation", "d2target 39 6\nd2aa per\nd2dpi 144 96\nd2xform 0 1 -1 0 39 0\nd2grad 0 9.375 6 21.6875 lin 10 mirror 1 27926.5390625 1 27919.7265625 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245\nd2read"),
         ("per-sample-fixed-limit-control", "d2target 27 6\nd2aa per\nd2grad 3.3125 0 27 6 lin 22 wrap 26522.10107421875 2 26535.03857421875 2 4 0 255 0 0 255 .5 255 0 0 255 .5 0 255 0 255 1 0 255 0 255\nd2read"),
+        ("per-partial-rows-one-column-overflow", "d2target 32 3\nd2aa per\nd2dpi 96 48.0\nd2grad 18.0 3.625 19.0 7.625 lin 22 wrap 45613078.3984375 1 45613089.2734375 1 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245\nd2read"),
+        ("per-partial-rows-clipped", "d2target 32 3\nd2aa per\nd2dpi 96 144.0\nd2clip 15.0 1.3333333333333333 32.0 2.0 per\nd2grad 14.0 1.375 16.0 2.1666666666666665 lin 22 mirror 40763423.075927734 1 40763403.638427734 1 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245\nd2unclip\nd2read"),
+        ("per-partial-rows-path", "d2target 32 3\nd2aa per\nd2dpi 96 192\nd2path 0 alt m 4.0 -0.03125 7.0 -0.03125 7.0 1.25 4.0 1.25 z\nd2gradg 0 lin 22 mirror 11403295.6796875 1 11403284.8046875 1 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245\nd2read"),
+        ("per-partial-rows-quarter-turn", "d2target 32 3\nd2aa per\nd2dpi 96 144.0\nd2xform 0 1 -1 0 32.0 0\nd2grad 1.4166666666666667 8.0 2.6666666666666665 12.0 lin 22 wrap 1 331794.328125 1 331791.796875 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245\nd2read"),
+        ("per-partial-rows-four-columns", "d2target 32 3\nd2aa per\nd2dpi 192 48.0\nd2grad 2.5 1.875 4.5 4.5 lin 22 wrap 20251.2265625 1 20248.7578125 1 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245\nd2read"),
+        ("per-partial-rows-multiple-groups-control", "d2target 32 6\nd2aa per\nd2grad 0 1.5 16 5 lin 22 mirror 323590 2 323594.9375 2 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245\nd2read"),
+        ("per-partial-rows-horizontal-fringe-control", "d2target 32 6\nd2aa per\nd2dpi 96 144\nd2grad 6 1.5 21.125 5.0 lin 22 mirror 323590 2 323594.9375 2 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245\nd2read"),
         ("wrap-fixed-boundary-control", "d2target 19 6\nd2aa aliased\nd2clip 5.3125 0 12 6 aliased\nd2grad 0 0 19 6 lin 22 wrap -34548.1318359375 2 -34556.5693359375 2 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245\nd2unclip\nd2read"),
     ] {
         writeln!(s, "case linear-rectangle-wide-{name}

@@ -1780,6 +1780,9 @@ enum HorizontalRamp {
 }
 
 impl HorizontalRamp {
+    const BAND_COLUMNS: usize = 16;
+    const LANES: usize = 4;
+
     fn sample(&self, x: usize, n: usize) -> Option<(i64, u32)> {
         match *self {
             Self::Fixed { left, start, step } if x >= left => {
@@ -1787,18 +1790,17 @@ impl HorizontalRamp {
                 Some(fixed_ramp_sample((start + step * distance + 128) >> 8))
             }
             Self::Wide { left, right, origin, start, step } if (left..right).contains(&x) => {
-                const BAND_COLUMNS: usize = 16;
-                const LANES: usize = 4;
-                let tile = x.saturating_sub(x % BAND_COLUMNS);
+                let (band_columns, lanes) = (Self::BAND_COLUMNS, Self::LANES);
+                let tile = x.saturating_sub(x % band_columns);
                 let band = tile.max(left);
-                let end = right.min(tile.saturating_add(BAND_COLUMNS));
+                let end = right.min(tile.saturating_add(band_columns));
                 let offset = x.saturating_sub(band);
-                let lane = offset % LANES;
+                let lane = offset % lanes;
                 let mut u = start + step * device_coord(band.saturating_sub(origin));
-                for _ in 0..offset / LANES {
-                    u += step * device_coord(LANES);
+                for _ in 0..offset / lanes {
+                    u += step * device_coord(lanes);
                 }
-                if end.saturating_sub(x.saturating_sub(lane)) >= LANES {
+                if end.saturating_sub(x.saturating_sub(lane)) >= lanes {
                     u += step * device_coord(lane);
                 } else {
                     // A short group finishes with scalar additions.
@@ -2324,7 +2326,14 @@ impl Ramp {
                 Pushed::Clip { clip, .. } => clip.aa == Antialias::Aliased || on_pixels(&clip.r),
                 Pushed::Layer(_) => false,
             });
-            if !on_pixels(&[shape_top, shape_bottom]) || !aligned_clips {
+            let fractional = !on_pixels(&[shape_left, shape_right]);
+            // In a single group, fractional row coverage scales the color from the
+            // same horizontal samples as a fully covered row.
+            let single_group = right - left <= HorizontalRamp::LANES
+                && left / HorizontalRamp::BAND_COLUMNS == (right - 1) / HorizontalRamp::BAND_COLUMNS;
+            if !shape_bottom.is_finite() || !aligned_clips
+                || (!on_pixels(&[shape_top, shape_bottom]) && (fractional || !single_group))
+            {
                 return;
             }
             // Eight horizontal samples per pixel, using the same edge tie as
@@ -2336,7 +2345,6 @@ impl Ramp {
             let first_full = pixel_index(f64::from(sample_left.ceil())).max(backing_left);
             let past_full = pixel_index(f64::from(sample_right.floor())).min(backing_right);
             let origin = pixel_index(f64::from(sample_left.floor())).max(backing_left);
-            let fractional = shape_left.fract() != 0.0 || shape_right.fract() != 0.0;
             (first_full, past_full, origin, fractional)
         } else {
             (left, right, left, false)
