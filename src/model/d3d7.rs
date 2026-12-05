@@ -1982,7 +1982,17 @@ fn draw_tri(dev: &mut Device, st: &States, tri: &Tri) -> Res<()> {
                     && st.blend.is_none() && st.alphatest.is_none() && st.fog.is_none() && !st.specular;
                 let [a, b, c] = v;
                 let bounded = v.into_iter().all(|(x, y)| x.unsigned_abs().max(y.unsigned_abs()) <= 1 << 22);
+                // Reserve two pixels for guard-cut rounding and line snapping.
+                let padded_clip = Clip {
+                    l: clip.l.wrapping_sub(2),
+                    t: clip.t.wrapping_sub(2),
+                    r: clip.r.wrapping_add(2),
+                    b: clip.b.wrapping_add(2),
+                };
                 if !(stable_states && bounded && [[a, b], [b, c], [c, a]].into_iter().all(|edge| {
+                    if outside_clip(edge, padded_clip) {
+                        return true;
+                    }
                     let [(ax, ay), (bx, by)] = edge;
                     st.lastpixel && (ax == bx || ay == by || guard_diagonal_phase(edge)
                         || guard_line_phase(edge, true) || guard_corner_phase(edge))
