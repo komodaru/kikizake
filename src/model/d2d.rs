@@ -7421,6 +7421,7 @@ fn fixed_polys(tg: &Target, g: &Geom, frame: Frame, mode: CurveClip, discard_ver
         let finite = |points: &[(f64, f64)]| {
             points.iter().all(|&(x, y)| x.is_finite() && y.is_finite())
         };
+        let mut sheared_overflow_stages = None;
         if ps.iter().any(|points| !finite(points)) {
             let [xx, xy, yx, yy, _, _] = transform.map(f64::from);
             let determinant = xx * yy - xy * yx;
@@ -7442,6 +7443,7 @@ fn fixed_polys(tg: &Target, g: &Geom, frame: Frame, mode: CurveClip, discard_ver
                 geom = inner;
             }
             let mut cancel = false;
+            let mut discarded_sheared_overflow = false;
             for (points, figure) in ps.iter().zip(&figs).filter(|(points, _)| !finite(points)) {
                 let outside = |swap| {
                     let axes = points.iter().map(|&(x, y)| if swap { (y, x) } else { (x, y) });
@@ -7500,7 +7502,8 @@ fn fixed_polys(tg: &Target, g: &Geom, frame: Frame, mode: CurveClip, discard_ver
                         let remaining = stages[..index].iter().rev().fold(IDENTITY, |m, n| mul(&m, n));
                         discard_early_y = discard_vertical_overflow
                             && remaining.iter().all(|v| v.is_finite())
-                            && remaining[0] == 0.0 && remaining[3] == 0.0
+                            && (remaining[0] == 0.0 || frame == Frame::Aliased)
+                            && remaining[3] == 0.0
                             && remaining[1] != 0.0 && remaining[2] != 0.0
                             && mapped.iter().any(|&(_, y)| y.is_infinite())
                             && mapped.iter().any(|&(_, y)| y.is_finite())
@@ -7508,6 +7511,7 @@ fn fixed_polys(tg: &Target, g: &Geom, frame: Frame, mode: CurveClip, discard_ver
                                 f64::from(x).abs() < guard
                                     && (y.is_finite() || y * remaining[2] == f32::NEG_INFINITY)
                             });
+                        discarded_sheared_overflow |= discard_early_y && remaining[0] != 0.0;
                         break;
                     }
                 }
@@ -7523,6 +7527,11 @@ fn fixed_polys(tg: &Target, g: &Geom, frame: Frame, mode: CurveClip, discard_ver
             if cancel {
                 hit(clause::D2D_FILL_GEOMETRY_NONFINITE);
                 return Ok((wind, Vec::new()));
+            }
+            if discarded_sheared_overflow {
+                // The finite figures still use the individual transforms on
+                // this raster path, including the remaining nested stages.
+                sheared_overflow_stages = Some(stages);
             }
             let limit = f64::from(FIXED_SCAN_LIMIT);
             if ps.iter().filter(|points| finite(points)).flatten()
@@ -7588,10 +7597,11 @@ fn fixed_polys(tg: &Target, g: &Geom, frame: Frame, mode: CurveClip, discard_ver
         // Wide geometry bounds move the half-pixel shift to the snap, even
         // when the only filled figure exceeding the bound is offscreen.
         let aliased_path = !needs_clip && frame == Frame::Aliased;
-        let shifted = aliased_path && (mode != CurveClip::GeometryFill
-            || !line_bounds(&figs, Some(&m0), false).is_ok_and(|bounds| {
-                rectangle_bounds(bounds, &world).iter().any(|v| v.abs() > RECTANGLE_DIAGONAL_GUARD - 1.0)
-            }));
+        let shifted = aliased_path && sheared_overflow_stages.is_none()
+            && (mode != CurveClip::GeometryFill
+                || !line_bounds(&figs, Some(&m0), false).is_ok_and(|bounds| {
+                    rectangle_bounds(bounds, &world).iter().any(|v| v.abs() > RECTANGLE_DIAGONAL_GUARD - 1.0)
+                }));
         if aliased_path {
             let mut m = world;
             if shifted {
@@ -7600,8 +7610,12 @@ fn fixed_polys(tg: &Target, g: &Geom, frame: Frame, mode: CurveClip, discard_ver
             }
             for (points, fig) in ps.iter_mut().zip(&figs) {
                 for (p, &(x, y)) in points.iter_mut().zip(&fig.pts) {
-                    let (x, y) = if m0 == IDENTITY { (x, y) } else { apply(&m0, x, y) };
-                    let (x, y) = apply(&m, x, y);
+                    let (x, y) = if let Some(stages) = &sheared_overflow_stages {
+                        stages.iter().rev().fold((x, y), |(x, y), stage| apply(stage, x, y))
+                    } else {
+                        let (x, y) = if m0 == IDENTITY { (x, y) } else { apply(&m0, x, y) };
+                        apply(&m, x, y)
+                    };
                     if !(x.abs() <= 2.0 * FIXED_SCAN_LIMIT && y.abs() <= 2.0 * FIXED_SCAN_LIMIT) {
                         return Err(Fail::Unmodeled(open::D2D_RT));
                     }
