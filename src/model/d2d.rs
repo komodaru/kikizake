@@ -7544,6 +7544,21 @@ fn fixed_polys(tg: &Target, g: &Geom, frame: Frame, mode: CurveClip, discard_ver
             hit(clause::D2D_FILL_HUGE);
             let mut clipped = Vec::new();
             for (p, figure) in ps.iter().zip(&figs) {
+                // A companion wholly inside the guard keeps its original
+                // vertices. Preserve their attached-transform rounding.
+                if mode == CurveClip::GeometryFill && frame == Frame::Aliased && p.len() >= 3
+                    && p.iter().all(|&(x, y)| x.abs().max(y.abs()) < f64::from(SCAN_GUARD))
+                {
+                    let staged: Vec<_> = figure.pts.iter().map(|&(x, y)| {
+                        let (x, y) = if m0 == IDENTITY { (x, y) } else { apply(&m0, x, y) };
+                        let (x, y) = apply(&world, x, y);
+                        (f64::from(x), f64::from(y))
+                    }).collect();
+                    if staged.iter().all(|&(x, y)| x.abs().max(y.abs()) < f64::from(SCAN_GUARD)) {
+                        clipped.push(staged);
+                        continue;
+                    }
+                }
                 if mode == CurveClip::GeometryFill && let Some(rectangle) = clip_wide_contour(p, tg.w, tg.h, frame) {
                     match rectangle {
                         GuardClip::Contours(polygons) => clipped.extend(polygons),
