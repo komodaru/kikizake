@@ -27,6 +27,27 @@ PROBES = (
 )
 
 
+# The opacity can expose the phase difference in another channel or round it away.
+OPACITY_CONTROLS = (
+    ("clamp", "1", ((1, 1, "bf53b5ff", "bf53b5ff", "bf53b5ff"),)),
+    ("clamp", ".9375", ((1, 1, "b44eabef", "b44eaaef", "b44eaaef"),)),
+    ("wrap", "1", ((1, 6, "978772ff", "978772ff", "978772ff"),)),
+    ("wrap", ".9375", ((1, 6, "8e7f6bef", "8e7f6bef", "8e7f6cef"),)),
+    ("mirror", "1", ((9, 2, "c057c9ff", "c057c9ff", "c057c9ff"),)),
+    ("mirror", ".9375", ((9, 2, "b552bdef", "b552bdef", "b552bdef"),)),
+)
+
+
+def probes_with_opacity_controls():
+    yield from PROBES
+    gradients = {name: (matrix, gradient) for name, matrix, gradient, _ in PROBES}
+    for name, opacity, samples in OPACITY_CONTROLS:
+        matrix, gradient = gradients[name]
+        fields = gradient.split()
+        fields[7 + 5 * int(fields[6])] = opacity
+        yield f"{name}-opacity-{opacity}", matrix, " ".join(fields), samples
+
+
 def frame(name, aa, matrix, gradient, origin, mode):
     a, b, c, d, tx, ty = matrix
     dx, dy = origin
@@ -69,7 +90,7 @@ def frame(name, aa, matrix, gradient, origin, mode):
     yield "end"
 
 
-def check(output, expected, arch):
+def check(output, expected, probes, arch):
     lines = iter(output.splitlines())
     if next(lines, None) != "kikizake d2dgradientmap":
         raise ValueError(f"x{arch}: missing linear gradient header")
@@ -94,7 +115,7 @@ def check(output, expected, arch):
         raise ValueError(f"x{arch}: incomplete or unexpected output")
 
     l, t, r, b = CLIP
-    for probe, _, _, samples in PROBES:
+    for probe, _, _, samples in probes:
         for aa in ("aliased", "per"):
             stem = f"{probe}-{aa}"
             base = frames[f"{stem}-origin-0"]
@@ -119,7 +140,8 @@ def main():
     executors = Path(sys.argv[1])
     inputs = []
     expected = []
-    for probe, matrix, gradient, _ in PROBES:
+    probes = tuple(probes_with_opacity_controls())
+    for probe, matrix, gradient, _ in probes:
         for aa in ("aliased", "per"):
             stem = f"{probe}-{aa}"
             for i, origin in enumerate(ORIGINS):
@@ -141,7 +163,7 @@ def main():
         for arch in (32, 64):
             exe = executors / f"kikizake_d2dgradientmap-{arch}.exe"
             result = subprocess.check_output([exe, source], encoding="ascii", timeout=30)
-            check(result, expected, arch)
+            check(result, expected, probes, arch)
             print(f"Direct2D Windows x{arch}: {len(expected)} linear gradient phase draws passed")
 
 
