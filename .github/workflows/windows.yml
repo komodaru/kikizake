@@ -45,8 +45,8 @@ on:
       - 'tests/fixtures/d2d_radial_phase.txt'
       - 'tests/fixtures/d2d_radial_wrap.txt'
       - 'tests/fixtures/d2d_radial_mirror_focus.txt'
-      - 'tests/d2d_mesh_nonfinite.py'
-      - 'tests/fixtures/d2d_mesh_nonfinite_*.txt'
+      - 'tests/d2d_mesh_extreme.py'
+      - 'tests/fixtures/d2d_mesh_*.txt'
       - '.github/workflows/windows.yml'
   push:
     branches: [main]
@@ -169,9 +169,9 @@ jobs:
       - name: Verify Direct3D 7 guard-band rounding in inset viewports
         if: github.event_name == 'pull_request'
         run: python tests/d3d7_line_viewport.py exe
-      - name: Verify Direct2D FillMesh deferred errors
+      - name: Verify Direct2D FillMesh at extreme coordinates
         if: github.event_name == 'pull_request'
-        run: python tests/d2d_mesh_nonfinite.py exe
+        run: python tests/d2d_mesh_extreme.py exe
       - name: Compare fresh measurements with the recorded outputs
         if: github.event_name == 'pull_request'
         shell: bash
