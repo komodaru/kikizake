@@ -46,7 +46,7 @@ impl Q {
     }
 }
 
-fn compare_x(a: Q, b: Q) -> Ordering {
+pub(crate) fn compare_x(a: Q, b: Q) -> Ordering {
     (a.x * b.d).cmp(&(b.x * a.d))
 }
 
