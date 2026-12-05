@@ -18091,6 +18091,26 @@ d3drs set 9 1
 d3dline 0x00cb6213/0x001020b0 72 70139 72 -70027
 d3ddump
 end
+case viewport-rgb-guard-diagonal-positive
+d3d 7
+d3ddev rgb 32 11 9
+d3drs set 22 1
+d3drs set 9 2
+d3dclear 0xff01070d
+d3dviewport 2 2 6 4
+d3dline 0xff74d116 4194256 4194296 -4194200 -4194160
+d3ddump
+end
+case viewport-mmx-guard-diagonal-negative
+d3d 7
+d3ddev mmx 32 11 9
+d3drs set 22 1
+d3drs set 9 2
+d3dclear 0xff01070d
+d3dviewport 2 2 6 4
+d3dline 0xff74d116 -4194000 4194144 4194000 -4193856
+d3ddump
+end
 case viewport-rgb-guard-exit-color
 d3d 7
 d3ddev rgb 32 19 8

@@ -815,10 +815,15 @@ impl D3d7 {
                         let a = col(c);
                         let b = col(c1);
                         let one_end_inside = v.into_iter().any(in_guard_band);
+                        let plain_color = st.blend.is_none() && st.alphatest.is_none();
                         let keep_exit_color = axial && !one_end_inside && a != b
-                            && st.blend.is_none() && st.alphatest.is_none()
-                            && guard_exit_color(v, clip)?;
-                        if d.viewport.is_some() && (!axial || a != b && !one_end_inside && !keep_exit_color) {
+                            && plain_color && guard_exit_color(v, clip)?;
+                        let measured_phase = if axial {
+                            a == b || one_end_inside || keep_exit_color
+                        } else {
+                            a == b && plain_color && guard_diagonal_phase(v)
+                        };
+                        if d.viewport.is_some() && !measured_phase {
                             super::approx(open::D3D7_TRI_CLIP)?;
                         }
                         match guard_clip_with_exit_color([(v[0], a), (v[1], b)], keep_exit_color)? {
@@ -1340,6 +1345,13 @@ fn guard_exit_color([(ax, ay), (bx, by)]: [(i64, i64); 2], viewport: Clip) -> Re
     let inside = start - GB_LO;
     let outside = end - GB_LO;
     Ok(start > GB_HI && end < GB_LO && inside - outside == inside)
+}
+
+/// The measured phase for solid 45-degree lines whose endpoints stay
+/// within +/-2^22 in sixteenths.
+fn guard_diagonal_phase([(ax, ay), (bx, by)]: [(i64, i64); 2]) -> bool {
+    (bx - ax).unsigned_abs() == (by - ay).unsigned_abs()
+        && [ax, ay, bx, by].into_iter().all(|v| v.unsigned_abs() <= 1 << 22)
 }
 
 /// A software line-list primitive past a viewport side is rejected before snapping.
