@@ -821,7 +821,9 @@ impl D3d7 {
                         let measured_phase = if axial {
                             a == b || one_end_inside || keep_exit_color
                         } else {
-                            a == b && plain_color && guard_diagonal_phase(v)
+                            a == b && plain_color && (guard_diagonal_phase(v)
+                                || st.lastpixel && !st.specular && st.fog.is_none()
+                                    && d.rt.depth.is_none() && guard_rational_line_phase(v))
                         };
                         if d.viewport.is_some() && !measured_phase {
                             super::approx(open::D3D7_TRI_CLIP)?;
@@ -1352,6 +1354,45 @@ fn guard_exit_color([(ax, ay), (bx, by)]: [(i64, i64); 2], viewport: Clip) -> Re
 fn guard_diagonal_phase([(ax, ay), (bx, by)]: [(i64, i64); 2]) -> bool {
     bx.abs_diff(ax) == by.abs_diff(ay)
         && [ax, ay, bx, by].into_iter().all(|v| v.unsigned_abs() <= 1 << 22)
+}
+
+/// Solid lines across opposite guard planes can keep their coverage for
+/// small rational slopes away from a half-subpixel clip intersection.
+fn guard_rational_line_phase([(ax, ay), (bx, by)]: [(i64, i64); 2]) -> bool {
+    if [ax, ay, bx, by].into_iter().any(|v| v.unsigned_abs() > 1 << 20) {
+        return false;
+    }
+    let dx = bx.abs_diff(ax);
+    let dy = by.abs_diff(ay);
+    let (minor, major, a, b) = if dx >= dy {
+        (dy, dx, (ax, ay), (bx, by))
+    } else {
+        (dx, dy, (ay, ax), (by, bx))
+    };
+    if minor == 0 {
+        return false;
+    }
+    let (rise, run): (i64, i64) = if minor.wrapping_mul(2) == major {
+        (1, 2)
+    } else if minor.wrapping_mul(3) == major {
+        (1, 3)
+    } else if minor.wrapping_mul(3) == major.wrapping_mul(2) {
+        (2, 3)
+    } else {
+        return false;
+    };
+    let ((u, v), (end_u, end_v)) = if a.0 <= b.0 { (a, b) } else { (b, a) };
+    let lo = -65_536_i64;
+    let hi = 65_520_i64;
+    if u >= lo || end_u <= hi {
+        return false;
+    }
+    let slope = if end_v < v { rise.wrapping_neg() } else { rise };
+    [lo, hi].into_iter().all(|plane| {
+        let crossing = v.wrapping_mul(run).wrapping_add(plane.wrapping_sub(u).wrapping_mul(slope));
+        crossing > lo.wrapping_mul(run) && crossing < hi.wrapping_mul(run)
+            && (run == 3 || crossing & 1 == 0)
+    })
 }
 
 /// A software line-list primitive past a viewport side is rejected before snapping.
