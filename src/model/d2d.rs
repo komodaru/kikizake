@@ -1776,7 +1776,7 @@ pub struct Ramp {
 #[derive(Debug, PartialEq)]
 enum HorizontalRamp {
     Fixed { left: usize, start: i64, step: i64 },
-    Wide { left: usize, right: usize, start: f32, step: f32 },
+    Wide { left: usize, right: usize, origin: usize, start: f32, step: f32 },
 }
 
 impl HorizontalRamp {
@@ -1786,7 +1786,7 @@ impl HorizontalRamp {
                 let distance = i64::try_from(x.checked_sub(left)?).ok()?;
                 Some(fixed_ramp_sample((start + step * distance + 128) >> 8))
             }
-            Self::Wide { left, right, start, step } if (left..right).contains(&x) => {
+            Self::Wide { left, right, origin, start, step } if (left..right).contains(&x) => {
                 const BAND_COLUMNS: usize = 16;
                 const LANES: usize = 4;
                 let tile = x.saturating_sub(x % BAND_COLUMNS);
@@ -1794,7 +1794,7 @@ impl HorizontalRamp {
                 let end = right.min(tile.saturating_add(BAND_COLUMNS));
                 let offset = x.saturating_sub(band);
                 let lane = offset % LANES;
-                let mut u = start + step * device_coord(band.saturating_sub(left));
+                let mut u = start + step * device_coord(band.saturating_sub(origin));
                 for _ in 0..offset / LANES {
                     u += step * device_coord(LANES);
                 }
@@ -2268,18 +2268,17 @@ impl Ramp {
         if (a == 0.0) == (b == 0.0) || self.tex.len() <= 1 {
             return;
         }
-        let Some(bounds @ [left, top, right, _]) = shape.rectangle_device_bounds(world) else { return };
-        if !left.is_finite() || !top.is_finite() || !right.is_finite() {
+        let Some([shape_left, shape_top, shape_right, shape_bottom]) = shape.rectangle_device_bounds(world) else { return };
+        if !shape_left.is_finite() || !shape_top.is_finite() || !shape_right.is_finite() {
             return;
         }
         let first_pixel = |v: f32| pixel_index(f64::from(match target.st.aa {
             Antialias::Aliased => (v - 0.5).ceil(),
             Antialias::PerPrimitive => v.floor(),
         }));
-        let right = first_pixel(right);
         // The covered part of the backing raster determines the texture span.
-        let (left, top, right) = target.stack.iter().fold(
-            (first_pixel(left), first_pixel(top), right.min(target.w)),
+        let (backing_left, backing_top, backing_right) = target.stack.iter().fold(
+            (0, 0, target.w),
             |(left, top, right), item| {
                 let surface = match item {
                     Pushed::Clip { clip, .. } => clip.surface(),
@@ -2288,6 +2287,9 @@ impl Ramp {
                 (left.max(surface[0]), top.max(surface[1]), right.min(surface[2]))
             },
         );
+        let left = first_pixel(shape_left).max(backing_left);
+        let top = first_pixel(shape_top).max(backing_top);
+        let right = first_pixel(shape_right).min(backing_right);
         if a == 0.0 {
             let start = b * (device_coord(top) + 0.5) + c;
             if top < target.h && start.is_finite() && b.is_finite() {
@@ -2316,25 +2318,45 @@ impl Ramp {
         if self.ext == Extend::Clamp || left >= right {
             return;
         }
-        if target.st.aa == Antialias::PerPrimitive {
-            // Fractional coverage at rectangle, clip, or layer edges can change
-            // how the scan converter breaks the covered run into spans.
-            let on_pixels = |bounds: [f32; 4]| bounds.into_iter().all(|v| v.fract() == 0.0);
+        let (left, right, origin, fractional) = if target.st.aa == Antialias::PerPrimitive {
+            let on_pixels = |bounds: &[f32]| bounds.iter().all(|v| v.fract() == 0.0);
             let aligned_clips = target.stack.iter().all(|item| match item {
-                Pushed::Clip { clip, .. } => clip.aa == Antialias::Aliased || on_pixels(clip.r),
+                Pushed::Clip { clip, .. } => clip.aa == Antialias::Aliased || on_pixels(&clip.r),
                 Pushed::Layer(_) => false,
             });
-            if !on_pixels(bounds) || !aligned_clips {
+            if !on_pixels(&[shape_top, shape_bottom]) || !aligned_clips {
                 return;
             }
+            // Eight horizontal samples per pixel, using the same edge tie as
+            // the antialiased scan converter. The visible fringe sets the phase
+            // and only fully covered pixels form the wide sampling run.
+            let sample_edge = |v: f32| (v * 8.0 - 0.5).ceil() * 0.125;
+            let sample_left = sample_edge(shape_left);
+            let sample_right = sample_edge(shape_right);
+            let first_full = pixel_index(f64::from(sample_left.ceil())).max(backing_left);
+            let past_full = pixel_index(f64::from(sample_right.floor())).min(backing_right);
+            let origin = pixel_index(f64::from(sample_left.floor())).max(backing_left);
+            let fractional = shape_left.fract() != 0.0 || shape_right.fract() != 0.0;
+            (first_full, past_full, origin, fractional)
+        } else {
+            (left, right, left, false)
+        };
+        if left >= right {
+            return;
         }
-        let last = step * (device_coord(right) - 0.5) + (c * n - 0.5);
-        // A span wholly outside the fixed-point interval uses periodic floating-point sampling.
-        let beyond_fixed = (start >= 32768.0 && last >= 32768.0)
-            || (start < -32768.0 && last < -32768.0);
-        if beyond_fixed && start.is_finite() && last.is_finite() {
-            let start = a * (device_coord(left) + 0.5) + c;
-            self.horizontal_span = Some(HorizontalRamp::Wide { left, right, start, step: a });
+        let texel_bias = c * n - 0.5;
+        let start = step * (device_coord(left) + 0.5) + texel_bias;
+        let last = step * (device_coord(right) - 0.5) + texel_bias;
+        let outside_fixed = |first: f32, last: f32| (first >= 32768.0 && last >= 32768.0)
+            || (first < -32768.0 && last < -32768.0);
+        let u = a * (device_coord(origin) + 0.5) + c;
+        // The fractional run also tests the unshifted texture positions at
+        // its phase origin and its last fully covered pixel.
+        let last_full = a * (device_coord(right.saturating_sub(1)) + 0.5) + c;
+        if start.is_finite() && last.is_finite() && outside_fixed(start, last)
+            && (!fractional || outside_fixed(u * n, last_full * n))
+        {
+            self.horizontal_span = Some(HorizontalRamp::Wide { left, right, origin, start: u, step: a });
         }
     }
 
