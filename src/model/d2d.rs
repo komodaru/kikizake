@@ -5262,8 +5262,9 @@ impl D2d {
                         && ((unit_axis_transform(&world) && exact_phase(sx, sy, map[4], map[5], rounding))
                             || (scaled_axes && exact_phase(device_sx, device_sy, tx, ty, device_rounding)));
                     let separated_phase = || {
-                        let scale = |value, start, end, first, last| {
-                            matches!(value, 0.125 | 0.25 | 0.5 | 1.0 | 2.0 | 4.0 | 8.0 | 16.0 | 32.0 | 64.0)
+                        let scale = |value: f32, start, end, first, last| {
+                            // The local scale must be exact before the affine phase check.
+                            (0.125..=64.0).contains(&value) && (value * 8.0).fract() == 0.0
                                 && (f64::from(end) - f64::from(start)).to_bits()
                                     == (f64::from(value) * (f64::from(last) - f64::from(first))).to_bits()
                         };

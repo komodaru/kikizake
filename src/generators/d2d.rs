@@ -9526,6 +9526,7 @@ end");
     shared_vertex_geometry_cases(&mut s);
     opacity_mask_affine_mixed_dpi_cases(&mut s);
     tess_recut_right_boundary_cases(&mut s);
+    opacity_mask_affine_fractional_scale_cases(&mut s);
     s
 }
 
@@ -13869,6 +13870,55 @@ d2opacitymask 0 graphics 147 59 206 197 -0.125 0.0 5.875 2.0 0.3076923076923077 
 d2read"),
     ] {
         writeln!(s, "case opacity-mask-filtered-affine-mixed-dpi-{suffix}
+{commands}
+end");
+    }
+}
+
+fn opacity_mask_affine_fractional_scale_cases(s: &mut String) {
+    for (suffix, commands) in [
+        ("a8-cropped-shear", "d2target 6 6
+d2aa aliased
+d2dpi 168 312
+d2clear 22 111 73 126
+d2bmp 0 8 4 a8 dpi 192 72 fa7ff71c688347cea37d7305077a608207baed648c078eec7e95e85928a976d7
+d2xform 1 0 0.25 1 -7.69140625 -1.703125
+d2opacitymask 0 gdi 147 59 206 197 0.0 0.375 17.5 4.875 0.5 1.3333333333333333 inf inf
+d2read"),
+        ("a8-full-mixed", "d2target 6 6
+d2aa aliased
+d2dpi 312 144
+d2clear 22 111 73 126
+d2bmp 0 4 5 a8 dpi 336 384 26af9b6e24de60af1134db075cc9baf684954023
+d2xform 0.375 -0.5 0.5 0.375 -1.0390625 4.00390625
+d2opacitymask 0 natural 147 59 206 197 -0.25 0.25 4.75 20.25 null
+d2read"),
+        ("bgra-cropped-mixed", "d2target 6 6
+d2aa aliased
+d2dpi 360 360
+d2clear 22 111 73 126
+d2bmp 0 7 2 dpi 96 72 000000bf0000002f000000ca000000bd000000ea000000a5000000e10000002d000000040000002600000056000000a8000000f50000003c
+d2xform 0.25 0.75 -2 0.5 1.046875 0.984375
+d2opacitymask 0 graphics 147 59 206 197 -0.375 -0.25 1.875 0.875 1.0 1.3333333333333333 inf inf
+d2read"),
+        ("bgra-full-reflected", "d2target 12 6
+d2aa aliased
+d2dpi 384 192
+d2clear 22 111 73 126
+d2bmp 0 2 2 dpi 216 312 00000067000000f5000000780000004b
+d2xform -0.75 -1 -1 1 1.96484375 1.984375
+d2opacitymask 0 natural 147 59 206 197 -0.25 -0.375 1.0 13.625 null
+d2read"),
+        ("off-grid-control", "d2target 6 6
+d2aa aliased
+d2dpi 168 312
+d2clear 22 111 73 126
+d2bmp 0 8 4 a8 dpi 192 72 fa7ff71c688347cea37d7305077a608207baed648c078eec7e95e85928a976d7
+d2xform 1 0 0.25 1 -7.69140625 -1.703125
+d2opacitymask 0 gdi 147 59 206 197 0.0 0.375 17.45 4.875 0.5 1.3333333333333333 inf inf
+d2read"),
+    ] {
+        writeln!(s, "case opacity-mask-filtered-affine-fractional-scale-{suffix}
 {commands}
 end");
     }
