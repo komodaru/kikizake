@@ -1261,7 +1261,7 @@ fn spans_are_collinear(lines: &[Line], curves: &[[[f64; 2]; 4]]) -> bool {
 // supplies the cubic if uncut. At a shared start inside an existing run,
 // an uncut fragment can continue the run in its source direction.
 fn cut_outline_part([a, b]: [usize; 2], lines: &[Line], parts: &[Option<(Part, bool)>],
-                    vertices: &[Vec<Q>], continued: bool) -> Res<Option<(Part, bool)>> {
+                    vertices: &[Vec<Q>], continued: bool, fixed_ellipse: bool) -> Res<Option<(Part, bool)>> {
     let get_part = |i| parts.get(i).copied().flatten().ok_or_else(bad);
     let first = lines.get(a).ok_or_else(bad)?;
     let second = lines.get(b).ok_or_else(bad)?;
@@ -1270,6 +1270,11 @@ fn cut_outline_part([a, b]: [usize; 2], lines: &[Line], parts: &[Option<(Part, b
     let b_whole = vertices.get(b).ok_or_else(bad)?.len() == 2;
     let ap = get_part(a)?;
     let bp = get_part(b)?;
+    // At the first cubic's shared fold on the fixed grid, the later span
+    // supplies the continuation when it is whole, in either direction.
+    if fixed_ellipse && continued && both_start && ap.0.curve == 0 && bp.0.curve == 0 && a_whole != b_whole {
+        return Ok(b_whole.then_some(bp));
+    }
     match (a_whole, b_whole) {
         (true, true) => Err(bad()),
         (true, false) => Ok((both_start && continued && ap.1).then_some(ap)),
@@ -1471,13 +1476,21 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Opt
                     scan_outline(gs, op, tol, emit_hollow, OutlineScan::SplitEllipseCrossings),
                 result => result,
             };
-            // On the fixed grid a rank-one Outline can emit hollow runs of
-            // cut chords. Selection of surviving cubics still needs a model.
+            // Try cut chords first, then the fixed-grid rule for one
+            // retained cubic in an otherwise straight hollow outline.
             if matches!(result, Err(Fail::Unmodeled(open::D2D_SIMP))) && matches!(gs, [_])
                 && let Ok(Some(figures)) = scan_outline(gs, op, tol, emit_hollow, OutlineScan::FixedMixedEllipse)
-                && figures.iter().all(|(hollow, fig)| *hollow && fig.segs.iter().all(|seg| matches!(seg, Seg::L(..))))
+                && figures.iter().all(|(hollow, _)| *hollow)
             {
-                return Ok(Some(figures));
+                if figures.iter().flat_map(|(_, fig)| &fig.segs).all(|seg| matches!(seg, Seg::L(..))) {
+                    return Ok(Some(figures));
+                }
+                if let Ok(Some(figures)) = scan_outline(gs, op, tol, emit_hollow, OutlineScan::FixedMixedEllipseCubic)
+                    && figures.iter().all(|(hollow, _)| *hollow)
+                    && figures.iter().flat_map(|(_, fig)| &fig.segs).filter(|seg| matches!(seg, Seg::C(..))).count() == 1
+                {
+                    return Ok(Some(figures));
+                }
             }
             result
         }
@@ -1494,6 +1507,7 @@ enum OutlineScan {
     SplitEllipse,
     SplitEllipseCrossings,
     FixedMixedEllipse,
+    FixedMixedEllipseCubic,
     CollinearCubicPair,
 }
 
@@ -1542,7 +1556,8 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
         }
     }
     let workspace = Workspace::new(merged.unwrap_or([0.0; 4]), SCALE);
-    let fixed_ellipse = scan == OutlineScan::FixedMixedEllipse;
+    let fixed_outline_cubic = scan == OutlineScan::FixedMixedEllipseCubic;
+    let fixed_ellipse = scan == OutlineScan::FixedMixedEllipse || fixed_outline_cubic;
     if fixed_ellipse && workspace.centered {
         return Err(bad());
     }
@@ -2223,7 +2238,8 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                 } else if cut_outline {
                     let &[first, second] = coincident else { return Err(bad()) };
                     let line = |edge| pieces.get(edge).map(|p: &Piece| p.line).ok_or_else(bad);
-                    (cut_outline_part([line(first)?, line(second)?], &lines, &parts, &on, have_hollow_tail)?, false)
+                    (cut_outline_part([line(first)?, line(second)?], &lines, &parts, &on, have_hollow_tail,
+                        fixed_outline_cubic)?, false)
                 } else {
                     let mut curved = 0usize;
                     let mut original_span = None;
@@ -2326,7 +2342,7 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                                     };
                                     part = parts.get(kept).copied().flatten().filter(|_| intact(kept));
                                 } else {
-                                    part = cut_outline_part([a, b], &lines, &parts, &on, false)?;
+                                    part = cut_outline_part([a, b], &lines, &parts, &on, false, false)?;
                                 }
                             }
                         }
