@@ -874,6 +874,27 @@ fn intersection_point(
                 && hl.usable && hl.left && hr.usable && !hr.left
                 && lines.iter().any(|line| line.tag == left_line.tag
                     && line.s == right_line.s && line.e == left_line.s);
+            // A vertical peak span can keep the crossing after its previous
+            // partner leaves the sweep. With distinct prior cuts the sloped
+            // span ends between the two preceding endpoints in X. With a
+            // shared prior cut the vertical span keeps its partner's direction.
+            let recut_vertical_exchange = !separate_contours && !left_first && !right_first
+                && right_line.s.0 == right_line.e.0 && left_line.s.0 != left_line.e.0
+                && peaks.get(o) == Some(&true)
+                && sweep(Q::int(right_line.s), Q::int(left_line.s)).is_lt()
+                && sweep(Q::int(right_line.e), Q::int(left_line.e)).is_gt()
+                && tl.usable && tr.usable && hl.usable && hr.usable
+                && tl.left != tr.left && hl.left != hr.left
+                && partner_before_crossing(left).zip(partner_before_crossing(right)).is_some_and(|(a, b)| {
+                    let shared = std::ptr::eq(a, b);
+                    let preceding_run_ended = sweep(Q::int(b.e), right.b).is_lt();
+                    preceding_run_ended
+                        && ((right_starts_earlier && !shared && !tl.left && left_peak && left_line.dir == right_line.dir
+                            && a.dir == b.dir && b.dir != right_line.dir
+                            && b.e.0 < left_line.e.0 && left_line.e.0 < a.e.0)
+                            || (!right_starts_earlier && shared && !left_peak && left_line.dir != right_line.dir
+                                && b.dir == right_line.dir))
+                });
             // Both outside fill boundaries can continue from cuts made on the
             // same row by edges from a common lower peak. The earlier right
             // piece then supplies the floating-point crossing.
@@ -945,7 +966,7 @@ fn intersection_point(
                 } else {
                     false
                 };
-            if right_exchange || left_boundary_anchor || recut_left_boundary_anchor || merge || single_contour_merge || two_boundary_exchange || vertical_peak_exchange || outer_boundary_exchange || split_band || recut_band_merge || separate_contour_recut_merge {
+            if right_exchange || left_boundary_anchor || recut_left_boundary_anchor || merge || single_contour_merge || two_boundary_exchange || vertical_peak_exchange || recut_vertical_exchange || outer_boundary_exchange || split_band || recut_band_merge || separate_contour_recut_merge {
                 std::mem::swap(&mut k, &mut o);
             }
         }
