@@ -1844,6 +1844,7 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
         }
         let x = evs[g].0;
         let mut news = Vec::new();
+        let mut centered_horizontal_crossing = None;
         for &(_, i, k) in &evs[g..h] {
             let (v, resume) = if x.whole() {
                 let point = x.f64();
@@ -1887,6 +1888,15 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                 }
                 let first_cut = a != Q::int(first.s).f64();
                 let other_cut = c != Q::int(other.s).f64();
+                // At a centered horizontal crossing, a recut sloped span can
+                // report the crossing from the original spans to the sink.
+                // The sweep continues from the rounded recut position.
+                if workspace.centered && first_straight && other_straight && first_cut && !other_cut
+                    && other.s.1 == other.e.1
+                    && first.s.0 != first.e.0 && first.s.1 != first.e.1
+                {
+                    centered_horizontal_crossing = Some((i, j, pair_point(first, other, i < j)));
+                }
                 let recut_hollow_axis = (first.dir == 0 || other.dir == 0)
                     && (first_cut || other_cut) && (exact.0 == 0.0 || exact.1 == 0.0);
                 if !workspace.centered && first_straight && other_straight
@@ -1902,6 +1912,13 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                 (point, resume)
             };
             news.push((i, k, v, resume));
+        }
+        if let Some((slope, axis, point)) = centered_horizontal_crossing
+            && let [first, second] = news.as_mut_slice()
+            && ((first.0 == slope && second.0 == axis) || (first.0 == axis && second.0 == slope))
+        {
+            first.2 = point;
+            second.2 = point;
         }
         if original_points {
             let mut sources = news.iter().filter_map(|&(i, _, _, _)| {
