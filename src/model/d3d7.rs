@@ -1972,16 +1972,16 @@ fn draw_tri(dev: &mut Device, st: &States, tri: &Tri) -> Res<()> {
                     return Ok(());
                 }
                 let solid_color = st.flat || tri.c.into_iter().all(|color| color == tri.c[0]);
-                let stable_states = solid_color && rt.depth.is_none() && st.lastpixel
+                let stable_states = solid_color && rt.depth.is_none()
                     && st.blend.is_none() && st.alphatest.is_none() && st.fog.is_none() && !st.specular;
                 let [a, b, c] = v;
                 let bounded = v.into_iter().all(|(x, y)| x.unsigned_abs().max(y.unsigned_abs()) <= 1 << 22);
                 if !(stable_states && bounded && [[a, b], [b, c], [c, a]].into_iter().all(|edge| {
                     let [(ax, ay), (bx, by)] = edge;
-                    ax == bx || ay == by || guard_diagonal_phase(edge)
-                        || guard_line_phase(edge, true) || guard_corner_phase(edge)
+                    st.lastpixel && (ax == bx || ay == by || guard_diagonal_phase(edge)
+                        || guard_line_phase(edge, true) || guard_corner_phase(edge))
                         || guard_clip(edge.map(|point| (point, [0; 4]))).is_ok_and(|cut| {
-                            cut.is_some_and(|(ends, _)| guard_flat_phase(edge, ends, clip, true))
+                            cut.is_some_and(|(ends, _)| guard_flat_phase(edge, ends, clip, st.lastpixel))
                         })
                 })) {
                     super::approx(open::D3D7_TRI_CLIP)?;
