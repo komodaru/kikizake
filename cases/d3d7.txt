@@ -18168,6 +18168,61 @@ d3dclear 0xff01070d
 d3dline 0xfff29172/0xff03090b 64 -65537 64 77
 d3ddump
 end
+case line-interpolated-alpha-rgb-blend
+d3d 7
+d3ddev rgb 32 17 17
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 16 1
+d3drs set 27 1
+d3drs set 19 5
+d3drs set 20 6
+d3dclear 0xff000000
+d3dline 0x00ff0000/0xffff0000 16 64 240 64
+d3ddump
+end
+case line-interpolated-alpha-mmx-alpha-test
+d3d 7
+d3ddev mmx 32 17 17
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 16 1
+d3drs set 15 1
+d3drs set 24 18
+d3drs set 25 5
+d3dclear 0xff000000
+d3dline 0x00ff0000/0xffff0000 16 64 240 64
+d3ddump
+end
+case line-interpolated-alpha-rgb-v3-diagonal
+d3d 3
+d3ddev rgb 32 17 17
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 16 1
+d3drs set 27 1
+d3drs set 19 5
+d3drs set 20 6
+d3dclear 0xff000000
+d3dline 0x00ff0000/0xffff0000 16 16 240 240
+d3ddump
+end
+case line-interpolated-alpha-rgb-guard-blend-and-test
+d3d 7
+d3ddev rgb 32 19 8
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 27 1
+d3drs set 19 5
+d3drs set 20 6
+d3drs set 15 1
+d3drs set 24 252
+d3drs set 25 5
+d3dclear 0xff000000
+d3dviewport 0 1 16 6
+d3dline 0x00ff0000/0xffff0000 16777207 68 -65537 68
+d3ddump
+end
 case rs-high-2
 d3d 2
 d3ddev rgb 565 8 4
