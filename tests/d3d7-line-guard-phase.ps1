@@ -15,6 +15,33 @@ $segments = @(
 $cases = [Collections.Generic.List[object]]::new()
 $dimensions = [Collections.Generic.HashSet[string]]::new()
 $inputLines = [Collections.Generic.List[string]]::new()
+
+function Add-GuardCases($name, $width, $height, $device, $draws, $masks) {
+    $targets = @(@{ Name = $name; Width = $width; Height = $height; ExplicitViewport = $false })
+    if (!$ModelPath) {
+        # Hold the viewport fixed while changing the render target on both axes.
+        $targets += @{ Name = "$name-larger-target"; Width = $width + 4; Height = $height + 3; ExplicitViewport = $true }
+    }
+    foreach ($target in $targets) {
+        $cases.Add(@{ Target = $target; Width = $width; Height = $height; Draws = $draws; Masks = $masks })
+        $inputLines.AddRange([string[]]@(
+            "case $($target.Name)", 'd3d 7', "d3ddev $device 32 $($target.Width) $($target.Height)", 'd3drs set 22 1', 'd3drs set 9 1'
+        ))
+        foreach ($segment in $draws) {
+            if ($target.ExplicitViewport) {
+                $inputLines.Add("d3dviewport 0 0 $($target.Width) $($target.Height)")
+            }
+            $inputLines.Add('d3dclear 0xff020509')
+            if ($target.ExplicitViewport) {
+                $inputLines.Add("d3dviewport 0 0 $width $height")
+            }
+            $inputLines.Add("d3dline 0xff74d116/0xffe910fa $($segment.Endpoints)")
+            $inputLines.Add('d3ddump')
+        }
+        $inputLines.Add('end')
+    }
+}
+
 foreach ($line in Get-Content -LiteralPath (Join-Path $PSScriptRoot 'fixtures/d3d7_line_guard_phase.txt')) {
     if ($line -eq '' -or $line.StartsWith('#')) { continue }
     $fields = $line -split '\s+'
@@ -36,31 +63,55 @@ foreach ($line in Get-Content -LiteralPath (Join-Path $PSScriptRoot 'fixtures/d3
             }
         }
     }
-    $targets = @(@{ Name = $name; Width = $width; Height = $height; ExplicitViewport = $false })
-    if (!$ModelPath) {
-        # Hold the viewport fixed while changing the render target on both axes.
-        $targets += @{ Name = "$name-larger-target"; Width = $width + 4; Height = $height + 3; ExplicitViewport = $true }
-    }
-    foreach ($target in $targets) {
-        $cases.Add(@{ Target = $target; Width = $width; Height = $height; Masks = $masks })
-        $inputLines.AddRange([string[]]@(
-            "case $($target.Name)", 'd3d 7', "d3ddev rgb 32 $($target.Width) $($target.Height)", 'd3drs set 22 1', 'd3drs set 9 1'
-        ))
-        foreach ($segment in $segments) {
-            if ($target.ExplicitViewport) {
-                $inputLines.Add("d3dviewport 0 0 $($target.Width) $($target.Height)")
-            }
-            $inputLines.Add('d3dclear 0xff020509')
-            if ($target.ExplicitViewport) {
-                $inputLines.Add("d3dviewport 0 0 $width $height")
-            }
-            $inputLines.Add("d3dline 0xff74d116/0xffe910fa $($segment.Endpoints)")
-            $inputLines.Add('d3ddump')
-        }
-        $inputLines.Add('end')
-    }
+    Add-GuardCases $name $width $height 'rgb' $segments $masks
 }
 if ($dimensions.Count -ne 169) { throw "Expected 169 viewport dimensions, found $($dimensions.Count)" }
+
+$endpointDraws = 0
+if (!$ModelPath) {
+    # Sliding the endpoints along the same line keeps the exact guard intersections.
+    # The 8x8 and 16x16 controls preserve coverage for these endpoint moves.
+    $vertical = @(
+        $segments[0]
+        @{ Name = 'y-positive-end-nearer'; Endpoints = '34142 68187 -33705 -67507' }
+        $segments[1]
+        @{ Name = 'y-reversed-negative-end-nearer'; Endpoints = '-33704 -67505 34143 68189' }
+    )
+    $horizontal = @(
+        $segments[3]
+        @{ Name = 'x-positive-end-farther'; Endpoints = '68364 42782 -67324 -42023' }
+        $segments[4]
+        @{ Name = 'x-reversed-both-ends-farther'; Endpoints = '-71460 -44608 72444 45332' }
+    )
+    $controls = @(
+        @{
+            Width = 4; Height = 7; Draws = $vertical
+            Masks = @('0008000000000000000000000000', '0008000800000000000000000000',
+                      '0008000800000000000000000000', '0008000000000000000000000000')
+        }
+        @{
+            Width = 8; Height = 8; Draws = $vertical
+            Masks = @('00080008001000100020002000400040') * $vertical.Count
+        }
+        @{
+            Width = 15; Height = 8; Draws = $horizontal
+            Masks = @('00000000000000010002000c00300040', '00000000000000010002000c00100060',
+                      '00000000000000010002000c00300040', '00000000000000010002000c00100060')
+        }
+        @{
+            Width = 16; Height = 16; Draws = $horizontal
+            Masks = @('00000000000000010002000c00300040018002000c0030004000800000000000') * $horizontal.Count
+        }
+    )
+    foreach ($device in 'rgb', 'mmx') {
+        foreach ($control in $controls) {
+            $width, $height = $control.Width, $control.Height
+            $name = "guard-endpoints-$device-${width}x${height}"
+            Add-GuardCases $name $width $height $device $control.Draws $control.Masks
+            $endpointDraws += 2 * $control.Draws.Count
+        }
+    }
+}
 
 $caseFile = [IO.Path]::GetTempFileName()
 $oldArch = $env:KIKIZAKE_ARCH
@@ -94,8 +145,8 @@ foreach ($case in $cases) {
     foreach ($header in "case $name", 'd3d ok', 'd3ddev ok') {
         if ($output[$cursor++] -cne $header) { throw "Missing $header in the line guard output" }
     }
-    for ($i = 0; $i -lt $segments.Count; $i++) {
-        $label = "$name $($segments[$i].Name)"
+    for ($i = 0; $i -lt $case.Draws.Count; $i++) {
+        $label = "$name $($case.Draws[$i].Name)"
         if ($target.ExplicitViewport) {
             foreach ($step in 'reset', 'set') {
                 if ($output[$cursor++] -cne 'd3dviewport ok') { throw "Viewport $step failed for $label" }
@@ -126,9 +177,13 @@ foreach ($case in $cases) {
 if ($output[$cursor] -cne 'done' -or $cursor -ne $output.Count - 1) {
     throw 'Unexpected end of line guard output'
 }
-$total = $cases.Count * $segments.Count
+$total = 0
+foreach ($case in $cases) { $total += $case.Draws.Count }
 if ($differences.Count) {
     $differences | Select-Object -First 8 | Write-Output
     throw "$($differences.Count) of $total line guard masks differ from the Windows recordings"
 }
 Write-Output "Verified $total Direct3D 7 line guard masks across $($dimensions.Count) viewport dimensions."
+if ($endpointDraws) {
+    Write-Output "Verified $endpointDraws endpoint-distance controls on the RGB and MMX devices."
+}

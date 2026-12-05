@@ -110,4 +110,3 @@ def verify(executors):
 
 if __name__ == "__main__":
     verify(Path(sys.argv[1]))
-
