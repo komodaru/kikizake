@@ -2748,3 +2748,51 @@ d3drs set 16 0
 d3dline 0x3fd82dfe/0x9cd82dfe -339712 113504 639371 -212857
 d3ddump
 end
+case wire-guard-stable-alpha-mmx-24-two-outside
+d3d 7
+d3ddev mmx 24 21 32
+d3dclear 0
+d3dviewport 3 2 12 16
+d3drs set 22 1
+d3drs set 8 2
+d3drs set 9 2
+d3drs set 16 0
+d3dtri 0x3c9b8f71/0x8c9b8f71/0xc19b8f71 -156660 313761 -12129 -19408 130403 -260365
+d3ddump
+end
+case wire-guard-stable-alpha-rgb-32-one-outside
+d3d 7
+d3ddev rgb 32 16 29
+d3dclear 0
+d3dviewport 2 1 8 15
+d3drs set 22 1
+d3drs set 8 2
+d3drs set 9 2
+d3drs set 16 1
+d3dtri 0x120bd7f/0x5b20bd7f/0xcf20bd7f -15833 -54023 100722 342264 -15004 20669
+d3ddump
+end
+case wire-guard-stable-alpha-rgb-555-two-outside
+d3d 7
+d3ddev rgb 555 32 22
+d3dclear 0
+d3dviewport 4 3 22 16
+d3drs set 22 1
+d3drs set 8 2
+d3drs set 9 2
+d3drs set 16 0
+d3dtri 0x176cdf6d/0x496cdf6d/0xed6cdf6d 130731 87165 -254943 -169951 15988 -5595
+d3ddump
+end
+case wire-guard-stable-alpha-mmx-565-one-outside
+d3d 7
+d3ddev mmx 565 15 21
+d3dclear 0
+d3dviewport 0 3 14 10
+d3drs set 22 1
+d3drs set 8 2
+d3drs set 9 2
+d3drs set 16 1
+d3dtri 0x778e094/0x8a78e094/0xf378e094 -18591 16488 271169 -237052 238 63
+d3ddump
+end

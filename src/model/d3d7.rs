@@ -1976,8 +1976,9 @@ fn draw_tri(dev: &mut Device, st: &States, tri: &Tri) -> Res<()> {
                     hit(clause::D3D7_WIREFRAME);
                     return Ok(());
                 }
-                let solid_color = st.flat || tri.c.into_iter().all(|color| color == tri.c[0]);
-                let stable_states = solid_color && rt.depth.is_none()
+                let rgb = tri.c[0] & 0x00ff_ffff;
+                let same_rgb = tri.c.into_iter().all(|color| color & 0x00ff_ffff == rgb);
+                let stable_states = (st.flat || same_rgb) && rt.depth.is_none()
                     && st.blend.is_none() && st.alphatest.is_none() && st.fog.is_none() && !st.specular;
                 let [a, b, c] = v;
                 let bounded = v.into_iter().all(|(x, y)| x.unsigned_abs().max(y.unsigned_abs()) <= 1 << 22);
