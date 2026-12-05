@@ -1962,11 +1962,16 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                         let earlier_slope = !first_cut && !other_cut && first.dir == other.dir
                             && first.s.1 > other.s.1 && first.s.0 < other.s.0
                             && matches!(figure_starts.as_slice(), [_, second] if (i < *second) != (j < *second));
+                        // A recut vertical spanning the workspace origin can close on
+                        // its own intersection when both spans started on the same row.
+                        let shared_start = !first_cut && other_cut && first.s.1 == other.s.1
+                            && first.s.0 > other.s.0 && first.e.1 > other.e.1
+                            && other.s.1 > 0 && other.e.1 < 0;
                         let same_row = output_bits(axis)[1] == output_bits(resume)[1];
                         if earlier_slope && same_row {
                             vertical_crossings.insert(x, (resume, [false; 2], [false; 2], true));
-                        } else if legacy || first_row && same_row {
-                            vertical_crossings.insert(x, (axis, [false; 2], [false; 2], right_anchor));
+                        } else if legacy || same_row && (first_row || shared_start) {
+                            vertical_crossings.insert(x, (axis, [false; 2], [false; 2], right_anchor || shared_start));
                         }
                     }
                     if first_cut && other_cut && other.s.1 == other.e.1 {
