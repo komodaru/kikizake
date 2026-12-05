@@ -1644,6 +1644,21 @@ d3ddump
 end");
         }
     }
+    for (name, dev, size, triangle) in [
+        ("hal-single-pixel", "hal", "1 1", "-254758403 -184114916 254758387 184114856 -8 268434402"),
+        ("hal-sloped-edge", "hal", "5 7", "792449323 -1158909147 -142 2147479986 -792449607 1158909119"),
+        ("tnl-steep-edge", "tnl", "7 29", "1840790242 -1986274583 -1840791056 1986274753 2147479593 2147480085"),
+    ] {
+        writeln!(s, "case hal-edge-clearance-{name}
+d3d 7
+d3ddev {dev} 32 {size}
+d3drs set 22 1
+d3drs set 9 1
+d3dclear 0
+d3dtri 0xff74d116 {triangle}
+d3ddump
+end");
+    }
     s
 }
 

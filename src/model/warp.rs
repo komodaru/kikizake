@@ -340,7 +340,7 @@ pub enum TriCut<const N: usize> {
 /// crossing is interpolated as for a line. Screen conversion clamps to the viewport before
 /// rounding to subpixels. The right and bottom activation limits at corners are measured in
 /// d3d7shade (viewport-clip-*, clip-corner-fan-*, clip-scaled-viewport-*).
-pub fn cut_tri<const N: usize>(v: [(i64, i64); 3], attrs: [[f32; N]; 3], w: i64, h: i64) -> Res<TriCut<N>> {
+pub fn cut_tri<const N: usize>(v: [(i64, i64); 3], attrs: [[f32; N]; 3], w: i64, h: i64, pin_planes: bool) -> Res<TriCut<N>> {
     let bad = || Fail::Bad;
     let ends: Vec<CutEnd<N>> = v.into_iter().zip(attrs).map(|((x, y), a)| clip_end(x, y, a, w, h)).collect::<Res<_>>()?;
     let out = |e: &CutEnd<N>, k: usize| e.d.get(k).is_some_and(|&d| d < 0.0);
@@ -376,11 +376,24 @@ pub fn cut_tri<const N: usize>(v: [(i64, i64); 3], attrs: [[f32; N]; 3], w: i64,
         for i in 0..poly.len() {
             let (Some(&cur), Some(&prev)) = (poly.get(i), poly.get(i.checked_sub(1).unwrap_or(poly.len().wrapping_sub(1)))) else { return Err(bad()) };
             let (ic, ip) = (!out(&cur, k), !out(&prev, k));
+            let crossing = |inside: &CutEnd<N>, outside: &CutEnd<N>| -> Res<CutEnd<N>> {
+                let mut point = cut(k, inside, outside)?;
+                if pin_planes {
+                    match k {
+                        0 => point.x = -point.w,
+                        1 => point.x = point.w,
+                        2 => point.y = point.w,
+                        _ => point.y = -point.w,
+                    }
+                    point.d = [point.w + point.x, point.w - point.x, point.w - point.y, point.w + point.y];
+                }
+                Ok(point)
+            };
             match (ip, ic) {
                 (true, true) => next.push(cur),
-                (true, false) => next.push(cut(k, &prev, &cur)?),
+                (true, false) => next.push(crossing(&prev, &cur)?),
                 (false, true) => {
-                    next.push(cut(k, &cur, &prev)?);
+                    next.push(crossing(&cur, &prev)?);
                     next.push(cur);
                 }
                 (false, false) => {}
