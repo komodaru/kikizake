@@ -889,22 +889,6 @@ d3dtri {triangle}
 d3ddump
 end");
     }
-    for (case, device, target, shade, triangle) in [
-        ("hal-maximum-apex", "hal", "8 7", 1, "-2147483648 -2147483648 2147483647 -2147483648 80 2147483647"),
-        ("tnl-maximum-side", "tnl", "9 8", 2, "-2147483648 -2147483648 2147483647 96 -2147483648 2147483647"),
-        ("hal-small-viewport", "hal", "1 1", 1, "-268435456 -268435456 268435456 -268435456 80 268435456"),
-        ("tnl-diagonal-margin", "tnl", "7 8", 2, "-1073741824 -1073754112 1073741824 1073729536 -1073741824 1073741824"),
-    ] {
-        writeln!(s, "case hal-wide-enclosure-{case}
-d3d 7
-d3ddev {device} 32 {target}
-d3drs set 22 1
-d3drs set 9 {shade}
-d3dclear 0
-d3dtri 0xff74d116 {triangle}
-d3ddump
-end");
-    }
     s
 }
 

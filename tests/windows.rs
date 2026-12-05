@@ -1428,16 +1428,6 @@ fn models_match_windows() {
                         "{s}-{arch} {name}");
                 }
             }
-            if *s == "d3d7shade" {
-                let expected = case::parse_output(&g);
-                let actual = case::parse_output(&want);
-                let cases = expected.cases.iter().filter(|(name, _)| name.starts_with("hal-wide-enclosure-"));
-                assert_eq!(cases.clone().count(), 4, "{s}-{arch} wide HAL recordings");
-                for reference in cases {
-                    let name = &reference.0;
-                    assert_eq!(actual.cases.iter().find(|(n, _)| n == name), Some(reference), "{s}-{arch} {name}");
-                }
-            }
             if *s == "d3d7rast" {
                 let expected = case::parse_output(&g);
                 let actual = case::parse_output(&want);

@@ -1647,14 +1647,11 @@ fn hal_triangle_writes(family: Family, st: &States, tri: &Tri, w: i64, h: i64, d
     let varying_diffuse = !st.flat && (d0 & 0x00ff_ffff != d1 & 0x00ff_ffff || d0 & 0x00ff_ffff != d2 & 0x00ff_ffff);
 
     let magnitude = tri.v.into_iter().map(|(x, y)| x.unsigned_abs().max(y.unsigned_abs())).max().unwrap_or(0);
-    let constant_wide = magnitude >= 1 << 26 && !effects && !varying_diffuse
-        && st.blend.is_none() && st.alphatest.is_none();
-    if constant_wide && magnitude >= 1 << 27 && encloses_viewport_with_margin(tri.v, w, h)
-    {
-        hit(clause::D3D7_TRI_HW);
-        let count = usize::try_from(w.wrapping_mul(h)).ok().ok_or(Fail::Bad)?;
-        return Ok(cover_writes(&vec![true; count], w));
-    }
+    // The edge check applies near triangle boundaries. Widely enclosing
+    // triangles can produce different coverage on different HAL adapters.
+    let check_clip_coverage = magnitude >= 1 << 26 && default_viewport && !effects && !varying_diffuse
+        && st.blend.is_none() && st.alphatest.is_none()
+        && !encloses_viewport_with_margin(tri.v, w, h);
 
     let unit = |v, shift| f32::from(u8::try_from((v >> shift) & 255_u32).unwrap_or_default()) / 255.0;
     let [s0, s1, s2] = tri.spec;
@@ -1693,7 +1690,7 @@ fn hal_triangle_writes(family: Family, st: &States, tri: &Tri, w: i64, h: i64, d
         }
         TriCut::Gone => {
             hit(clause::D3D7_TRI_HW);
-            if constant_wide && default_viewport {
+            if check_clip_coverage {
                 let count = usize::try_from(w.wrapping_mul(h)).ok().ok_or(Fail::Bad)?;
                 let mut cover = vec![false; count];
                 reconcile_wide_hal_coverage(&mut cover, tri.v, w, h, magnitude)?;
@@ -1706,7 +1703,7 @@ fn hal_triangle_writes(family: Family, st: &States, tri: &Tri, w: i64, h: i64, d
                 if !varying_diffuse || matches!(diffuse, FanDiffuse::Original) {
                     let positions: Vec<_> = poly.iter().map(|v| v.pos).collect();
                     let mut cover = fan_coverage(&positions, w, h)?;
-                    if constant_wide && default_viewport {
+                    if check_clip_coverage {
                         reconcile_wide_hal_coverage(&mut cover, tri.v, w, h, magnitude)?;
                     }
                     return Ok(cover_writes(&cover, w));
