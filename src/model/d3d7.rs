@@ -1964,23 +1964,26 @@ fn draw_tri(dev: &mut Device, st: &States, tri: &Tri) -> Res<()> {
         (Fill::Solid, Family::Soft { .. }) => soft_writes(st, tri, w, h, rt.fmt)?,
         (Fill::Point, Family::Soft { .. } | Family::Hw { .. }) => point_writes(family, dev.ver, st, tri, w, h)?,
         (Fill::Wireframe, Family::Soft { .. } | Family::Hw { .. }) => {
-            if matches!(family, Family::Soft { .. }) && dev.ver == Ver::V7 && dev.viewport.is_some() && !in_guard(&v) {
-                if dev.viewport.is_some_and(|clip| outside_clip(v, clip)) {
+            if matches!(family, Family::Soft { .. }) && dev.ver == Ver::V7
+                && let Some(clip) = dev.viewport && !in_guard(&v)
+            {
+                if outside_clip(v, clip) {
                     hit(clause::D3D7_WIREFRAME);
                     return Ok(());
                 }
-                let [a, b, c] = v;
-                let measured_edges = [a, b, c].into_iter().all(|(x, y)| {
-                    x.unsigned_abs() <= 1 << 22 && y.unsigned_abs() <= 1 << 22
-                }) && [(a, b), (b, c), (c, a)].into_iter().all(|((ax, ay), (bx, by))| {
-                    ax == bx || ay == by || guard_diagonal_phase([(ax, ay), (bx, by)])
-                        || guard_line_phase([(ax, ay), (bx, by)], true)
-                        || guard_corner_phase([(ax, ay), (bx, by)])
-                });
                 let solid_color = st.flat || tri.c.into_iter().all(|color| color == tri.c[0]);
-                if !(measured_edges && solid_color && rt.depth.is_none() && st.lastpixel
-                    && st.blend.is_none() && st.alphatest.is_none() && st.fog.is_none() && !st.specular)
-                {
+                let stable_states = solid_color && rt.depth.is_none() && st.lastpixel
+                    && st.blend.is_none() && st.alphatest.is_none() && st.fog.is_none() && !st.specular;
+                let [a, b, c] = v;
+                let bounded = v.into_iter().all(|(x, y)| x.unsigned_abs().max(y.unsigned_abs()) <= 1 << 22);
+                if !(stable_states && bounded && [[a, b], [b, c], [c, a]].into_iter().all(|edge| {
+                    let [(ax, ay), (bx, by)] = edge;
+                    ax == bx || ay == by || guard_diagonal_phase(edge)
+                        || guard_line_phase(edge, true) || guard_corner_phase(edge)
+                        || guard_clip(edge.map(|point| (point, [0; 4]))).is_ok_and(|cut| {
+                            cut.is_some_and(|(ends, _)| guard_flat_phase(edge, ends, clip))
+                        })
+                })) {
                     super::approx(open::D3D7_TRI_CLIP)?;
                 }
             }
