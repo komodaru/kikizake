@@ -1,6 +1,6 @@
-"""Compare guard-band line draws across Direct3D 7 software viewports."""
+"""Compare guard-band line and wireframe draws across Direct3D 7 software viewports."""
 
-from itertools import product
+from itertools import permutations, product
 from pathlib import Path
 import subprocess
 import sys
@@ -54,6 +54,36 @@ AXIS_PHASE_PROBES = (
 )
 
 
+# Each view lists whether the shifted pixels appear in the wireframe and in
+# the union of the forward and reverse standalone edges, respectively.
+WIRE_PHASE_PROBES = (
+    (
+        "three-outside", (29, 17),
+        ((-490814, -624568), (-490814, 523880), (585856, -624568)),
+        ("0x2316b03b", "0xa916b03b", "0xef16b03b"), "3bb01600",
+        ((15, 5),), ((16, 5),),
+        (
+            ((3, 4, 19, 9), (False, True, False)),
+            ((3, 4, 18, 9), (False, False, True)),
+            ((3, 4, 19, 8), (True, True, False)),
+            ((3, 4, 19, 10), (True, True, True)),
+        ),
+    ),
+    (
+        "two-outside", (25, 24),
+        ((-393222, 295209), (112, 204), (649866, -487107)),
+        ("0x3c63b1f7", "0x4863b1f7", "0xed63b1f7"), "f7b16300",
+        (), ((5, 15), (9, 12), (13, 9), (17, 6)),
+        (
+            ((2, 3, 19, 14), (False, True, False)),
+            ((2, 3, 18, 14), (False, False, False)),
+            ((2, 3, 19, 13), (True, True, False)),
+            ((2, 3, 19, 15), (True, True, False)),
+        ),
+    ),
+)
+
+
 def inside(viewport, point):
     left, top, width, height = viewport
     x, y = point
@@ -78,19 +108,25 @@ def expected_inset(full, viewport, line_index, reversed_line, offset):
     return expected
 
 
-def case(name, device, line, viewports=VIEWPORTS, colors="0xff00a0f0/0xfff04000", backing=BACKING):
+def case(name, device, vertices, viewports=VIEWPORTS, colors="0xff00a0f0/0xfff04000",
+         backing=BACKING, *, wireframe=False, lastpixel=None):
     width, height = backing
     yield f"case {name}"
     yield "d3d 7"
     yield f"d3ddev {device} 32 {width} {height}"
     yield "d3drs set 22 1"
     yield "d3drs set 9 2"
-    coordinates = " ".join(map(str, line))
+    if wireframe:
+        yield "d3drs set 8 2"
+    if lastpixel is not None:
+        yield f"d3drs set 16 {int(lastpixel)}"
+    draw = "d3dtri" if wireframe else "d3dline"
+    coordinates = " ".join(map(str, vertices))
     for viewport in ((0, 0, *backing), *viewports):
         yield f"d3dviewport 0 0 {width} {height}"
         yield "d3dclear 0x00020509"
         yield "d3dviewport " + " ".join(map(str, viewport))
-        yield f"d3dline {colors} {coordinates}"
+        yield f"{draw} {colors} {coordinates}"
         yield "d3ddump"
     yield "end"
 
@@ -262,5 +298,77 @@ def verify(executor):
     print(f"Verified {count} inset Direct3D 7 guard-band line draws.")
 
 
+def verify_wire_phase(executor):
+    wire_orders = list(permutations(range(3)))
+    edge_orders = list(permutations(range(3), 2))
+    forward = ((0, 1), (1, 2), (2, 0))
+    reverse = ((0, 2), (2, 1), (1, 0))
+    draws = 0
+    for device, (probe, backing, vertices, colors, color, removed, added, views) in product(
+        ("rgb", "mmx"), WIRE_PHASE_PROBES,
+    ):
+        viewports = tuple(viewport for viewport, _ in views)
+        commands = []
+        names = {}
+        for order in wire_orders + edge_orders:
+            name = f"guard-viewport-wire-{probe}-{device}-" + "".join(map(str, order))
+            names[order] = name
+            positions = tuple(coord for i in order for coord in vertices[i])
+            diffuse = "/".join(colors[i] for i in order)
+            commands.extend(case(name, device, positions, viewports, diffuse, backing,
+                                 wireframe=len(order) == 3, lastpixel=False))
+        with TemporaryDirectory() as directory:
+            source = Path(directory) / "wireframes.txt"
+            source.write_text("\n".join(commands) + "\n", encoding="ascii")
+            result = subprocess.run([executor, source], check=True, capture_output=True,
+                                    text=True, timeout=120)
+
+        lines = iter(result.stdout.splitlines())
+        expect(lines, "kikizake d3d7", "header")
+        frames = {}
+        for order, name in names.items():
+            expect(lines, f"case {name}", name)
+            expect(lines, "d3d ok", name)
+            expect(lines, "d3ddev ok", name)
+            read_frame(lines, name, backing)
+            frames[order] = []
+            for viewport in viewports:
+                context = f"{name}, viewport {viewport}"
+                frame = read_frame(lines, context, backing)
+                if any(not inside(viewport, point) for point in frame):
+                    raise ValueError(f"{context}: pixels outside the viewport")
+                frames[order].append(frame)
+        expect(lines, "done", "end")
+        expect(lines, None, "end")
+
+        base_view = viewports[0]
+        base = frames[wire_orders[0]][0]
+        if set(base.values()) != {color} or any(p not in base for p in removed) or any(p in base for p in added):
+            raise ValueError(f"{probe} {device}: unexpected reference wireframe")
+        shifted = {point: pixel for point, pixel in base.items() if point not in removed}
+        shifted.update(dict.fromkeys(added, color))
+
+        for index, (viewport, phases) in enumerate(views):
+            context = f"{probe} {device}, viewport {viewport}"
+            wire = frames[wire_orders[0]][index]
+            for order in wire_orders:
+                compare_frame(frames[order][index], wire, f"{context}, order {order}")
+
+            forward_pixels = {point: pixel for order in forward for point, pixel in frames[order][index].items()}
+            reverse_pixels = {point: pixel for order in reverse for point, pixel in frames[order][index].items()}
+            for label, frame, shift in zip(("wire", "forward edges", "reverse edges"),
+                                           (wire, forward_pixels, reverse_pixels), phases, strict=True):
+                # Compare in the common rectangle when a view grows by one pixel.
+                observed = {point: pixel for point, pixel in frame.items() if inside(base_view, point)}
+                expected_frame = shifted if shift else base
+                expected = {point: pixel for point, pixel in expected_frame.items() if inside(viewport, point)}
+                compare_frame(observed, expected, f"{context}, {label}")
+
+        draws += len(names) * len(views)
+    print(f"Verified {draws} inset Direct3D 7 wireframe and standalone edge draws.")
+
+
 if __name__ == "__main__":
-    verify(Path(sys.argv[1]) / "kikizake_d3d7-32.exe")
+    executor = Path(sys.argv[1]) / "kikizake_d3d7-32.exe"
+    verify(executor)
+    verify_wire_phase(executor)
