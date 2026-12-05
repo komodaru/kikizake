@@ -30,6 +30,21 @@ PROBES = (
 def frame(name, aa, matrix, gradient, origin, mode):
     a, b, c, d, tx, ty = matrix
     dx, dy = origin
+    det = a * d - b * c
+    if mode in ("brush", "endpoints"):
+        # Carry the same device translation in the authored gradient instead.
+        sx, sy = (d * dx - c * dy) / det, (-b * dx + a * dy) / det
+        dx, dy = 0, 0
+        fields = gradient.split()
+        if mode == "brush":
+            if len(fields) == 7 + 5 * int(fields[6]):
+                fields.extend("1 1 0 0 1 0 0".split())
+            fields[-2] = f"{float(fields[-2]) + sx:.9g}"
+            fields[-1] = f"{float(fields[-1]) + sy:.9g}"
+        else:
+            for index, delta in ((2, sx), (3, sy), (4, sx), (5, sy)):
+                fields[index] = f"{float(fields[index]) + delta:.9g}"
+        gradient = " ".join(fields)
     yield f"case {name}"
     yield f"d2target {SIZE} {SIZE}"
     yield f"d2aa {aa}"
@@ -40,7 +55,6 @@ def frame(name, aa, matrix, gradient, origin, mode):
     if mode == "geometry":
         def author(px, py):
             x, y = px - tx, py - ty
-            det = a * d - b * c
             return f"{(d * x - c * y) / det:.9g} {(-b * x + a * y) / det:.9g}"
 
         l, t, r, bottom = CLIP
@@ -91,6 +105,10 @@ def check(output, expected, arch):
                         raise ValueError(f"x{arch} {stem}: {mode} changed the sample phase on row {y}")
             for i, (dx, dy) in enumerate(ORIGINS):
                 translated = frames[f"{stem}-origin-{i}"]
+                if i != 0:
+                    for mode in ("brush", "endpoints"):
+                        if translated != frames[f"{stem}-{mode}-{i}"]:
+                            raise ValueError(f"x{arch} {stem}: origin {i} differs for {mode} translation")
                 for x, y, *colors in samples:
                     observed = translated[y + dy][x + dx]
                     if observed != colors[i]:
@@ -108,6 +126,11 @@ def main():
                 name = f"{stem}-origin-{i}"
                 expected.append((name, False))
                 inputs.extend(frame(name, aa, matrix, gradient, origin, "target"))
+                if i != 0:
+                    for mode in ("brush", "endpoints"):
+                        moved = f"{stem}-{mode}-{i}"
+                        expected.append((moved, False))
+                        inputs.extend(frame(moved, aa, matrix, gradient, origin, mode))
             for mode in ("clip", "geometry"):
                 name = f"{stem}-{mode}"
                 expected.append((name, mode == "geometry"))
