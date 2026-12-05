@@ -1,8 +1,8 @@
 //! The Lean proofs (spec/lean/) against the models. Each theorem there is about a Lean
 //! definition written as the model's function computes (its mirror); `kikizake lean <mirror>`
 //! runs the Lean definitions (spec/lean's `mirror` executable) and the Rust functions on the
-//! same arguments and fails on the first that answer differently. So a proof holds of the code
-//! the goldens test: over the whole stated domain when the mirror is `Every`, on the stated
+//! same arguments, reports each completed comparison, and fails if any answers differ. So a proof holds
+//! of the code the goldens test: over the whole stated domain when the mirror is `Every`, on the stated
 //! samples when it is `Sampled` (spec/lean/README.md lists which).
 
 use std::io::{BufRead, BufReader, BufWriter, Write};
@@ -191,6 +191,12 @@ fn answer(m: &Mirror, args: &[i64]) -> String {
 
 /// runs every mirror (or those whose name starts with `only`) through the Lean executable
 pub fn check(exe: &str, only: Option<&str>) -> Result<Vec<Report>, String> {
+    let mut reports = Vec::new();
+    compare(exe, only, |report| reports.push(report))?;
+    Ok(reports)
+}
+
+fn compare(exe: &str, only: Option<&str>, mut report: impl FnMut(Report)) -> Result<(), String> {
     let ms: Vec<&'static Mirror> = mirrors().into_iter().filter(|m| only.is_none_or(|o| m.name.starts_with(o))).collect();
     if ms.is_empty() {
         return Err("no mirror by that name".into());
@@ -213,7 +219,6 @@ pub fn check(exe: &str, only: Option<&str>) -> Result<Vec<Report>, String> {
         w.flush()
     });
     let mut lines = BufReader::with_capacity(1 << 20, stdout).lines();
-    let mut reports = Vec::new();
     let mut lost = None;
     for m in &ms {
         let mut r = Report { name: m.name, calls: 0, differ: Vec::new() };
@@ -241,7 +246,9 @@ pub fn check(exe: &str, only: Option<&str>) -> Result<Vec<Report>, String> {
         if differ > r.differ.len() {
             r.differ.push(format!("({differ} in all)"));
         }
-        reports.push(r);
+        if lost.is_none() {
+            report(r);
+        }
     }
     let fed = writer.join().map_err(|p| format!("the writer panicked: {p:?}"))?;
     let status = child.wait().map_err(|e| e.to_string())?;
@@ -252,7 +259,7 @@ pub fn check(exe: &str, only: Option<&str>) -> Result<Vec<Report>, String> {
     if !status.success() {
         return Err(format!("{exe}: {status}"));
     }
-    Ok(reports)
+    Ok(())
 }
 
 pub fn main(args: &[&str]) -> i32 {
@@ -264,19 +271,21 @@ pub fn main(args: &[&str]) -> i32 {
             return 2;
         }
     };
-    let reports = match check(exe, only) {
-        Ok(r) => r,
-        Err(e) => { eprintln!("{e}"); return 2; }
-    };
+    let mut checked = 0usize;
     let mut bad = 0usize;
-    for r in &reports {
+    let result = compare(exe, only, |r| {
+        checked = checked.saturating_add(1);
         let state = if r.differ.is_empty() { "same" } else { "DIFFER" };
         println!("{} {} calls {state}", r.name, r.calls);
         for d in &r.differ {
             println!("  {d}");
         }
         bad = bad.saturating_add(usize::from(!r.differ.is_empty()));
+    });
+    if let Err(e) = result {
+        eprintln!("{e}");
+        return 2;
     }
-    println!("{} mirrors, {bad} differ from the model", reports.len());
+    println!("{checked} mirrors, {bad} differ from the model");
     i32::from(bad > 0)
 }
