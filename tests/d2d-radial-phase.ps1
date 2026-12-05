@@ -2,7 +2,8 @@ param(
     [string]$ExecutorsPath = 'exe',
     [string]$ModelPath,
     [switch]$WrapSeam,
-    [switch]$MirrorFocus
+    [switch]$MirrorFocus,
+    [switch]$CenteredTransform
 )
 
 $ErrorActionPreference = 'Stop'
@@ -42,7 +43,9 @@ $palettes = @(
 $cases = [Collections.Generic.List[object]]::new()
 $inputLines = [Collections.Generic.List[string]]::new()
 $phases = [Collections.Generic.HashSet[string]]::new()
-$fixture = if ($MirrorFocus) {
+$fixture = if ($CenteredTransform) {
+    'fixtures/d2d_radial_centered_transform.txt'
+} elseif ($MirrorFocus) {
     'fixtures/d2d_radial_mirror_focus.txt'
 } elseif ($WrapSeam) {
     'fixtures/d2d_radial_wrap.txt'
@@ -52,6 +55,30 @@ $fixture = if ($MirrorFocus) {
 $recordings = Get-Content -LiteralPath (Join-Path $PSScriptRoot $fixture) |
     Where-Object { $_ -and !$_.StartsWith('#') }
 foreach ($line in $recordings) {
+    if ($CenteredTransform) {
+        $a, $b, $c, $d, $tx, $ty, $row, $column, $pixels = $line -split '\s+'
+        if ($row -cnotmatch '^([0-9]|1[0-9])$' -or $column -cnotmatch '^([0-9]|1[0-4])$' -or
+            $pixels.Count -ne 6 -or
+            ($pixels | Where-Object { $_ -cnotmatch '^[0-9a-f]{8}$' })) {
+            throw "Invalid centered radial recording $line"
+        }
+        $matrix = "$a $b $c $d $tx $ty"
+        if (!$phases.Add("$matrix/$row/$column")) { throw "Duplicate centered radial recording $line" }
+        $gradient = 'd2grad -128 -128 128 128 rad 22 clamp 1 1 0 0 2 1 2 0 255 0 0 255 1 0 255 0 255'
+        foreach ($placement in 'target', 'brush') {
+            $name = "centered-$($cases.Count)-$placement"
+            $inputLines.AddRange([string[]]@("case $name", 'd2target 20 20', 'd2aa aliased'))
+            if ($placement -ceq 'target') {
+                $inputLines.Add("d2xform $matrix")
+                $inputLines.Add($gradient)
+            } else {
+                $inputLines.Add("$gradient 1 $matrix")
+            }
+            $inputLines.AddRange([string[]]@('d2read', 'end'))
+            $cases.Add(@{ Name = $name; Axis = 'x'; Along = [int]$column; Across = [int]$row; Pixels = $pixels -join ' ' })
+        }
+        continue
+    }
     if ($MirrorFocus) {
         $gamma, $opacity, $pixels = $line -split '\s+'
         if ($gamma -cnotin '10', '22' -or $opacity -cnotin '1', '0.625', '0.84375', '0.91' -or
