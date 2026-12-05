@@ -2129,8 +2129,9 @@ impl Ramp {
             let k = 1.0 / ln;
             let n = (n.0 * k, n.1 * k);
             let d = (p1.1 - p0.1) * n.0 + (p1.0 - p0.0) * n.1;
-            // A zero projection keeps the transformed endpoint.
-            if d != 0.0 {
+            // Keep the transformed endpoint when the squared projection
+            // underflows. This preserves the mapped brush direction.
+            if d * d != 0.0 {
                 p1 = (d * n.1 + p0.0, d * n.0 + p0.1);
             }
         }
@@ -2658,6 +2659,43 @@ fn opacity_mask_phase_clear(
     let [round_x, round_y] = rounding;
     (between(d, c.wrapping_neg(), round_x) || opacity_mask_ignores_x(bmp))
         && (between(b.wrapping_neg(), a, round_y) || opacity_mask_ignores_y(bmp))
+}
+
+/// Check the weight boundaries directly when the composed matrix is off the fixed-point grid.
+fn opacity_mask_affine_ratio_clear(
+    matrix: M, origin_bound: [f64; 2], target: [usize; 2], bounds: [f32; 4], rounding: [bool; 2], bmp: &Bitmap,
+) -> bool {
+    let [a, b, c, d, tx, ty] = matrix.map(f64::from);
+    if ![a, b, c, d].into_iter().all(|v| (-32.0..=32.0).contains(&v))
+        || ![tx, ty].into_iter().all(|v| (-512.0..=512.0).contains(&v))
+    {
+        return false;
+    }
+    let [Ok(w), Ok(h)] = target.map(u16::try_from) else { return false };
+    let det = a * d - b * c;
+    let condition = ((a * d).abs() + (b * c).abs()) / det.abs();
+    if !condition.is_finite() || condition > 8.0 {
+        return false;
+    }
+    let [left, top, right, bottom] = bounds;
+    let xs = opacity_mask_visible_axis(left, right, w);
+    let ys = opacity_mask_visible_axis(top, bottom, h);
+    let clear = |dx: f64, dy: f64, round| {
+        let extent = (dx.abs() * (f64::from(w) + origin_bound[0])
+            + dy.abs() * (f64::from(h) + origin_bound[1])) / det.abs();
+        let margin = 64.0 * f64::from(f32::EPSILON) * (1.0 + extent * condition);
+        // The half-texel shift is a whole number of weight steps.
+        let boundary = if round { 0.5 } else { 0.0 };
+        ys.clone().all(|y| xs.clone().all(|x| {
+            let cx = f64::from(x) + 0.5 - tx;
+            let cy = f64::from(y) + 0.5 - ty;
+            let weight = (dx * cx + dy * cy) * 256.0 / det - boundary;
+            (weight - weight.round()).abs() > 256.0 * margin
+        }))
+    };
+    let [round_x, round_y] = rounding;
+    (opacity_mask_ignores_x(bmp) || clear(d, -c, round_x))
+        && (opacity_mask_ignores_y(bmp) || clear(-b, a, round_y))
 }
 
 /// Whether each sampler axis rounds the quantized weight to nearest.
@@ -5136,10 +5174,21 @@ impl D2d {
                         let fractional_bits = if visible.is_some() { 6 } else { 4 };
                         let unit = 1_u8.wrapping_shl(fractional_bits);
                         let ticks = scale * f32::from(unit);
-                        if !(0.25..=16.0).contains(&scale) || ticks.fract() != 0.0
-                            || offset.abs() > 512.0 || (offset * translation_grid).fract() != 0.0
-                        {
+                        if !(0.25..=16.0).contains(&scale) || !(-512.0..=512.0).contains(&offset) {
                             return None;
+                        }
+                        if ticks.fract() != 0.0 || (offset * translation_grid).fract() != 0.0 {
+                            // A cropped rectangle can have a non-dyadic scale.
+                            // Check its visible pixel centers against the device-space
+                            // distance between consecutive filter weight boundaries.
+                            let (margin, first, end) = visible?;
+                            let period = f64::from(scale) / 256.0;
+                            let half_period = if round { period * 0.5 } else { 0.0 };
+                            return Some((first..end).all(|i| {
+                                let center = f64::from(i) + 0.5;
+                                let residue = (center - f64::from(offset) - half_period).rem_euclid(period);
+                                residue.min(period - residue) > margin
+                            }));
                         }
                         // Reduce the scale to its smallest dyadic denominator.
                         let ticks = ticks as i32;
@@ -5261,20 +5310,29 @@ impl D2d {
                         && ((unit_axis_transform(&world) && exact_phase(sx, sy, map[4], map[5], rounding))
                             || (scaled_axes && exact_phase(device_sx, device_sy, tx, ty, device_rounding)));
                     let separated_phase = || {
-                        let scale = |value, start, end, first, last| {
-                            matches!(value, 0.125 | 0.25 | 0.5 | 1.0 | 2.0 | 4.0 | 8.0 | 16.0 | 32.0 | 64.0)
+                        if axis_preserving(&world) || tg.w > 64 || tg.h > 64 || !measured_dpis
+                            || !src.into_iter().all(within_grid)
+                            || !(0.125..=64.0).contains(&sx) || !(0.125..=64.0).contains(&sy)
+                            || !world[..4].iter().all(|v| v.abs() <= 8.0 && (v * 32.0).fract() == 0.0)
+                        {
+                            return false;
+                        }
+                        let exact_scale = |value: f32, start, end, first, last| {
+                            (value * 8.0).fract() == 0.0
                                 && (f64::from(end) - f64::from(start)).to_bits()
                                     == (f64::from(value) * (f64::from(last) - f64::from(first))).to_bits()
                         };
-                        !axis_preserving(&world) && tg.w <= 64 && tg.h <= 64
-                            && measured_dpis
-                            && src.into_iter().all(within_grid)
-                            && scale(sx, dst[0], dst[2], src[0], src[2])
-                            && scale(sy, dst[1], dst[3], src[1], src[3])
-                            && world[..4].iter().all(|v| v.abs() <= 8.0 && (v * 32.0).fract() == 0.0)
-                            && opacity_mask_phase_clear(
-                                source_to_device, origin_bound(), [tg.w, tg.h], rectangle_bounds(dst, &world), rounding, &bmp,
-                            )
+                        let origin = origin_bound();
+                        let target = [tg.w, tg.h];
+                        let bounds = rectangle_bounds(dst, &world);
+                        if exact_scale(sx, dst[0], dst[2], src[0], src[2])
+                            && exact_scale(sy, dst[1], dst[3], src[1], src[3])
+                            && opacity_mask_phase_clear(source_to_device, origin, target, bounds, rounding, &bmp)
+                        {
+                            return true;
+                        }
+                        dst.into_iter().chain(world[4..].iter().copied()).all(within_grid)
+                            && opacity_mask_affine_ratio_clear(source_to_device, origin, target, bounds, rounding, &bmp)
                     };
                     let exact_filter = (dyadic_dpi(bmp.dpi.0) && dyadic_dpi(bmp.dpi.1)
                         && (axis_phase || affine_phase)) || separated_phase() || bounded_axis_phase();
@@ -7417,8 +7475,51 @@ fn fixed_polys(tg: &Target, g: &Geom, frame: Frame, mode: CurveClip) -> Res<(boo
         figs.retain(|f| !f.hollow);
         let transform = mul(&m0, &world);
         let mut ps = polys(&figs, &transform);
-        if ps.iter().flatten().any(|p| !(p.0.is_finite() && p.1.is_finite())) {
-            return Err(Fail::Unmodeled(open::D2D_RT));
+        let finite = |points: &[(f64, f64)]| {
+            points.iter().all(|&(x, y)| x.is_finite() && y.is_finite())
+        };
+        if ps.iter().any(|points| !finite(points)) {
+            let [xx, xy, yx, yy, _, _] = transform.map(f64::from);
+            let determinant = xx * yy - xy * yx;
+            let unsupported = || Fail::Unmodeled(open::D2D_RT);
+            if mode != CurveClip::GeometryFill || determinant == 0.0
+                || transform.iter().any(|v| !v.is_finite())
+            {
+                return Err(unsupported());
+            }
+            let guard = f64::from(RECTANGLE_DIAGONAL_GUARD - 1.0);
+            let mut cancel = false;
+            for points in ps.iter().filter(|points| !finite(points)) {
+                let outside = |swap| {
+                    let axes = points.iter().map(|&(x, y)| if swap { (y, x) } else { (x, y) });
+                    let edge = f64::from(RECTANGLE_DIAGONAL_GUARD);
+                    axes.clone().any(|(along, _)| along.is_infinite())
+                        && axes.clone().all(|(_, across)| across.abs() < guard)
+                        && (axes.clone().all(|(along, _)| along >= edge)
+                            || axes.clone().all(|(along, _)| along <= -edge))
+                };
+                if !outside(false) && !outside(true) {
+                    if !points.iter().any(|&(x, y)| x.abs() < guard && y.abs() < guard) {
+                        return Err(unsupported());
+                    }
+                    cancel = true;
+                }
+            }
+            if cancel {
+                hit(clause::D2D_FILL_GEOMETRY_NONFINITE);
+                return Ok((wind, Vec::new()));
+            }
+            let limit = f64::from(FIXED_SCAN_LIMIT);
+            if ps.iter().filter(|points| finite(points)).flatten()
+                .any(|&(x, y)| x.abs() > limit || y.abs() > limit)
+            {
+                return Err(unsupported());
+            }
+            // Keep the source figures aligned with the polygons inside the guard.
+            hit(clause::D2D_FILL_GEOMETRY_NONFINITE);
+            let mut keep = ps.iter().map(|points| finite(points));
+            figs.retain(|_| keep.next() == Some(true));
+            ps.retain(|points| finite(points));
         }
         let needs_clip = ps.iter().flatten().any(|p| p.0.abs() > f64::from(FIXED_SCAN_LIMIT) || p.1.abs() > f64::from(FIXED_SCAN_LIMIT));
         if needs_clip {
