@@ -1421,8 +1421,9 @@ fn models_match_windows() {
                         || name.starts_with("line-guard-corner-color-")
                         || name.starts_with("line-walk-negative-error-")
                         || name.starts_with("line-outside-target-")
+                        || name.starts_with("wire-guard-inset-")
                 });
-                assert_eq!(edge_cases.clone().count(), 75, "{s}-{arch} edge recordings");
+                assert_eq!(edge_cases.clone().count(), 87, "{s}-{arch} edge recordings");
                 for reference in edge_cases {
                     let name = &reference.0;
                     let modeled = actual.cases.iter().find(|(n, _)| n == name);
