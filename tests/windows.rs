@@ -1454,8 +1454,9 @@ fn models_match_windows() {
                         || name.starts_with("line-outside-target-")
                         || name.starts_with("wire-guard-inset-")
                         || name.starts_with("line-guard-rational-phase-")
+                        || name.starts_with("wire-guard-rational-phase-")
                 });
-                assert_eq!(edge_cases.clone().count(), 111, "{s}-{arch} edge recordings");
+                assert_eq!(edge_cases.clone().count(), 123, "{s}-{arch} edge recordings");
                 for reference in edge_cases {
                     let name = &reference.0;
                     let modeled = actual.cases.iter().find(|(n, _)| n == name);
