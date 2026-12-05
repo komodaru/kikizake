@@ -932,6 +932,10 @@ fn models_match_windows() {
                     "opacity-mask-filtered-affine-mixed-dpi-bgra-mixed-target-bitmap",
                     "opacity-mask-filtered-affine-mixed-dpi-a8-custom-bitmap",
                     "opacity-mask-filtered-affine-mixed-dpi-a8-clipped-shear",
+                    "opacity-mask-filtered-affine-fractional-scale-a8-cropped-shear",
+                    "opacity-mask-filtered-affine-fractional-scale-a8-full-mixed",
+                    "opacity-mask-filtered-affine-fractional-scale-bgra-cropped-mixed",
+                    "opacity-mask-filtered-affine-fractional-scale-bgra-full-reflected",
                 ] {
                     let reference = expected.cases.iter().find(|(n, _)| n == name)
                         .expect("missing Windows recording of a fine opacity-mask scale");
@@ -958,6 +962,7 @@ fn models_match_windows() {
                     "opacity-mask-filtered-constant-axis-sample-boundary-control",
                     "opacity-mask-filtered-visible-affine-bgra-wider-control",
                     "opacity-mask-filtered-affine-mixed-dpi-outside-dpi-grid-control",
+                    "opacity-mask-filtered-affine-fractional-scale-off-grid-control",
                 ] {
                     assert!(expected.cases.iter().any(|(name, _)| name == boundary), "{s}-{arch} {boundary}");
                     let model = actual.cases.iter().find(|(name, _)| name == boundary)
