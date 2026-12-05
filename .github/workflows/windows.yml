@@ -44,6 +44,7 @@ on:
       - 'tests/d3d7_line_viewport.py'
       - 'tests/fixtures/d3d7_line_guard_phase.txt'
       - 'tests/fixtures/d2d_radial_phase.txt'
+      - 'tests/fixtures/d2d_radial_centered_transform.txt'
       - 'tests/fixtures/d2d_linear_clamp_phase.txt'
       - 'tests/fixtures/d2d_radial_wrap.txt'
       - 'tests/fixtures/d2d_radial_mirror_focus.txt'
@@ -161,6 +162,7 @@ jobs:
           tests/d2d-radial-phase.ps1 -ExecutorsPath exe
           tests/d2d-radial-phase.ps1 -ExecutorsPath exe -WrapSeam
           tests/d2d-radial-phase.ps1 -ExecutorsPath exe -MirrorFocus
+          tests/d2d-radial-phase.ps1 -ExecutorsPath exe -CenteredTransform
       - name: Verify Direct2D linear clamp gradient sample boundaries
         if: github.event_name == 'pull_request'
         shell: pwsh
