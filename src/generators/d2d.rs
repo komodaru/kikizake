@@ -16781,6 +16781,34 @@ end
 case widen-dash-terminal-metric-nominal-control
 d2path 0 alt m 24 10 0 0 12.002387209164748 4.994270698004602 7.002387209164748 16.994270698004602 o
 d2widenstyle 0 3.25 .25 2 2 2 2 10 1 0 -1 -1 .8125 .8127 5.25 -4.5
+end
+case widen-dash-snap-next-line-collinear-flat
+d2path 0 alt m 3.5 -2.25 7.4985 0.752 11.497 3.754 o
+d2widenstyle 0 0.5 .25 0 0 0 2 10 1 0 1 1 .75 .7501 12 -7
+end
+case widen-dash-snap-next-line-collinear-round
+d2path 0 alt m 3.5 -2.25 7.4985 0.752 11.497 3.754 o
+d2widenstyle 0 0.5 .25 2 2 2 2 10 1 0 1 1 .75 .7501 12 -7
+end
+case widen-dash-snap-next-line-closed-fold
+d2path 0 alt m 19.5 9.75 3.5 -2.25 11.4976 3.7532 z
+d2widenstyle 0 1 .25 2 2 2 2 10 1 0 1 1 .75 .7501 12 -7
+end
+case widen-dash-snap-next-line-closed-custom
+d2path 0 alt m 3.5 -2.25 9.5 5.75 3.5 1.75 -0.5 4.75 z
+d2widenstyle 0 5 .25 0 0 0 2 10 5 0 1 1 .625 .62513 3.125 -1.75 dashes 2 1 1.5 0.5
+end
+case widen-dash-snap-next-line-open-custom
+d2path 0 alt m -0.25 1.5 5.747013201705474 9.502240098720895 11.747013201705474 1.502240098720895 o
+d2widenstyle 0 5 .25 0 0 0 2 10 5 0 1 1 .625 .62513 3.125 -1.75 dashes 2 1 1.5 0.5
+end
+case widen-dash-snap-next-line-round-custom
+d2path 0 alt m 0 0 6.003137955530879 7.997646533351841 12.003137955530878 3.9976465333518414 15.003137955530878 7.997646533351841 o
+d2widenstyle 0 5 .25 2 2 2 2 10 5 0 1 1 .625 .62513 3.125 -1.75 dashes 2 1 1.5 0.5
+end
+case widen-dash-snap-next-line-later-chord-control
+d2path 0 alt m -0.25 1.5 -0.2489371503418613 11.5 -0.2489371503418613 1.5 -5.248937150341861 1.5 o
+d2widenstyle 0 5 .25 2 2 2 2 10 5 0 1 .125 .05 1.5 2.5 -.375 dashes 2 1 1.5 0.5
 end");
     s
 }
