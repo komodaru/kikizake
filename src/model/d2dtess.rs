@@ -693,6 +693,7 @@ fn crossing_past_shared_end(
 fn intersection_point(
     pair: &[(usize, I, I, usize)],
     crossings: &Crossings,
+    points: &HashMap<Q, (f64, f64)>,
     lines: &[Line],
     edges: &[Edge],
     tails: &[Chain],
@@ -906,6 +907,30 @@ fn intersection_point(
                     edge.tag != left_line.tag && edge.tag != right_line.tag && edge.s.0 < edge.e.0 && edge.s.1 != edge.e.1
                 })
                 && nearly_parallel();
+            // A thin tip in the right contour can cut the left span twice
+            // within one grid row. Use the right span if it preserves their
+            // descending heights and the left span would reverse them.
+            let thin_tip_exchange = separate_contours && !left_first && !right_first
+                && right_starts_earlier && converging
+                && tl.usable && !tl.left && tr.usable && tr.left
+                && hl.usable && !hl.left && hr.usable && hr.left
+                && partner_before_crossing(left).is_some_and(|edge| {
+                    edge.tag == right_line.tag && edge.e == right_line.e && edge.s != right_line.s
+                })
+                && {
+                    // These products fit in W: the cross-multiplied heights
+                    // use at most about 246 bits before grid reduction, which
+                    // removes at least as many bits as workspace_factor restores.
+                    let row_gap = left.a.y.wrapping_mul(right.b.d)
+                        .wrapping_sub(right.b.y.wrapping_mul(left.a.d));
+                    row_gap > W::ZERO
+                        && row_gap.wrapping_mul(workspace_factor) < left.a.d.wrapping_mul(right.b.d)
+                        && left.a.f64().1 > right.b.f64().1
+                        && points.get(&left.a).is_some_and(|&(_, y)| {
+                            pair_point(left_line, right_line, k < o).1 > y
+                                && pair_point(right_line, left_line, o < k).1 < y
+                        })
+                };
             // When the steep side starts at a peak and its other edge reaches the
             // start of the opposing span, use the vertical side at the exchange.
             let vertical_peak_exchange = !separate_contours && left_first && right_first && right_starts_earlier
@@ -1007,7 +1032,7 @@ fn intersection_point(
                     false
                 };
             if right_exchange || left_boundary_anchor || recut_left_boundary_anchor || merge
-                || single_contour_merge || two_boundary_exchange || recut_right_exchange || rightward_overlap || leftward_overlap
+                || single_contour_merge || two_boundary_exchange || recut_right_exchange || rightward_overlap || leftward_overlap || thin_tip_exchange
                 || vertical_peak_exchange || recut_vertical_exchange || outer_boundary_exchange
                 || split_band || recut_band_merge || separate_contour_recut_merge
             {
@@ -1175,7 +1200,7 @@ fn scan_in(wind: bool, figs: &[Vec<(i128, i128)>], workspace_factor: W) -> Res<S
             let point = match shared_end {
                 Some(point) => point,
                 None => intersection_point(
-                    crossing, &inner, &lines, &edges, &tails, &hs, &peaks, &separate_sweep_rows, &figs, workspace_factor,
+                    crossing, &inner, &at, &lines, &edges, &tails, &hs, &peaks, &separate_sweep_rows, &figs, workspace_factor,
                 )?,
             };
             at.insert(v, point);
