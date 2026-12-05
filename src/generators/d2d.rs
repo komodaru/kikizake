@@ -9523,6 +9523,7 @@ end");
     opacity_mask_finer_axis_cases(&mut s);
     opacity_mask_constant_axis_cases(&mut s);
     opacity_mask_visible_affine_cases(&mut s);
+    shared_vertex_geometry_cases(&mut s);
     opacity_mask_affine_mixed_dpi_cases(&mut s);
     s
 }
@@ -13735,6 +13736,31 @@ end");
     }
 }
 
+fn shared_vertex_geometry_cases(s: &mut String) {
+    let upper = "m 0 0 4 0 3 3 z m 0 0 3 3 0 4 z";
+    let lower = "m 0 0 -4 0 -3 -3 z m 0 0 -3 -3 0 -4 z";
+    for fill in ["alt", "wind"] {
+        writeln!(s, "case shared-vertex-sinks-disjoint-{fill}
+d2path 0 {fill} {upper} {lower}
+d2outline 0
+d2tess 0
+end
+case shared-vertex-sinks-overlap-{fill}
+d2path 0 {fill} m 0 0 4 0 0 4 z m 0 0 1 -3 4 4 z m 0 0 -4 -2 -1 2 z
+d2outline 0
+d2tess 0
+end
+case shared-vertex-sinks-combine-{fill}
+d2path 0 {fill} {upper} {lower}
+d2path 1 {fill} m 0 0 3 1 0 4 z m 0 0 -4 0 -2 -3 z
+d2combine 0 1 union
+d2combine 0 1 intersect
+d2combine 0 1 xor
+d2combine 0 1 exclude
+end");
+    }
+}
+
 fn opacity_mask_visible_affine_cases(s: &mut String) {
     let mixed_bgra = "d2aa aliased
 d2clear 144 174 27 73
@@ -16246,6 +16272,21 @@ end");
                 writeln!(s, "case widen-style-round-reversal-{axis}-{phase}-{closure}
 d2path 0 alt m {start} {peg} {exit} {y} {exit} {next_y} {last}
 d2widenstyle 0 2.5 0.25 0 0 0 2 10 0 0
+end");
+            }
+        }
+    }
+    for (name, first, second, style) in [
+        ("open", "0 0 4 0 5 3 o", "1 2 5 2 6 4 o", "2 .25 2 1 0 2 10 0 0"),
+        ("closed", "0 0 6 1 3 5 z", "1 1 5 2 3 4 z", "1.375 .25 0 0 0 0 2 0 0"),
+        ("dashed-curve", "0 0 c 1 -3 4 -1 5 1 6 4 o", "2 4 3 5 6 6 z",
+         "1.125 .0625 1 3 2 2 10 3 -.5 1 .375 -.25 1 -.5 .125"),
+    ] {
+        for first_begin in ["m", "h"] {
+            for second_begin in ["m", "h"] {
+                writeln!(s, "case widen-hollow-{name}-{first_begin}{second_begin}
+d2path 0 alt {first_begin} {first} {second_begin} {second}
+d2widenstyle 0 {style}
 end");
             }
         }
