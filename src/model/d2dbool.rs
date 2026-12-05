@@ -1951,7 +1951,15 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                             points.iter().rev().find(|&&p| sweep(p, x).is_lt())
                                 .is_some_and(|&p| sweep_row(p, row_after_start).is_le())
                         });
-                        if legacy || first_row && output_bits(axis)[1] == output_bits(resume)[1] {
+                        // At a closure between two uncut contours, the
+                        // earlier sloped edge can supply the shared endpoint.
+                        let earlier_slope = !first_cut && !other_cut && first.dir == other.dir
+                            && first.s.1 > other.s.1 && first.s.0 < other.s.0
+                            && matches!(figure_starts.as_slice(), [_, second] if (i < *second) != (j < *second));
+                        let same_row = output_bits(axis)[1] == output_bits(resume)[1];
+                        if earlier_slope && same_row {
+                            vertical_crossings.insert(x, (resume, [false; 2], [false; 2], true));
+                        } else if legacy || first_row && same_row {
                             vertical_crossings.insert(x, (axis, [false; 2], [false; 2], right_anchor));
                         }
                     }
@@ -2493,10 +2501,10 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
         active.splice(pos..pos, hs);
     }
     // Use the same sink point for both contours at a closing band.
-    // A right vertical anchors a recut when the spans began on distinct rows.
+    // The mirrored closure uses this point for eligible recuts and uncut spans.
     if !vertical_crossings.is_empty() {
-        let anchor = |at| vertical_crossings.get(&at).and_then(|&(axis, vertical, sloped, right_anchor)| {
-            (vertical[1] && sloped[0] || right_anchor && vertical[0] && sloped[1]).then_some(axis)
+        let anchor = |at| vertical_crossings.get(&at).and_then(|&(point, vertical, sloped, mirrored)| {
+            (vertical[1] && sloped[0] || mirrored && vertical[0] && sloped[1]).then_some(point)
         });
         for edge in &mut bnd {
             if let Some(point) = anchor(edge.from) {
