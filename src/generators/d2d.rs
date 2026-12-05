@@ -16501,6 +16501,27 @@ end");
             }
         }
     }
+    for (transform, matrix) in [
+        ("sheared", "1.25 .375 -.5 .875 .3 -.45"),
+        ("reflected", "-1 .125 .5 .75 -2 3"),
+        ("anisotropic", "8 0 0 .015625 1.125 -2.75"),
+        ("near-singular", "1 1 .75 .7505 12 -7"),
+    ] {
+        for (phase, y, next_y) in [
+            ("exact", "0", "1"),
+            ("positive-small", "0.00019", "1.00019"),
+            ("negative-small", "-0.00019", "0.99981"),
+            ("positive-large", "0.001", "1.001"),
+            ("negative-large", "-0.001", "0.999"),
+        ] {
+            for (closure, last) in [("open", "o"), ("closed", "z")] {
+                writeln!(s, "case widen-style-affine-round-reversal-{transform}-{phase}-{closure}
+d2path 0 alt m -.5 0 3.5 0 1.5 {y} 1.5 {next_y} {last}
+d2widenstyle 0 2.5 .25 0 0 0 2 10 0 0 {matrix}
+end");
+            }
+        }
+    }
     for (name, first, second, style) in [
         ("open", "0 0 4 0 5 3 o", "1 2 5 2 6 4 o", "2 .25 2 1 0 2 10 0 0"),
         ("closed", "0 0 6 1 3 5 z", "1 1 5 2 3 4 z", "1.375 .25 0 0 0 0 2 0 0"),
