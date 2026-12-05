@@ -5137,10 +5137,21 @@ impl D2d {
                         let fractional_bits = if visible.is_some() { 6 } else { 4 };
                         let unit = 1_u8.wrapping_shl(fractional_bits);
                         let ticks = scale * f32::from(unit);
-                        if !(0.25..=16.0).contains(&scale) || ticks.fract() != 0.0
-                            || offset.abs() > 512.0 || (offset * translation_grid).fract() != 0.0
-                        {
+                        if !(0.25..=16.0).contains(&scale) || !(-512.0..=512.0).contains(&offset) {
                             return None;
+                        }
+                        if ticks.fract() != 0.0 || (offset * translation_grid).fract() != 0.0 {
+                            // A cropped rectangle can have a non-dyadic scale.
+                            // Check its visible pixel centers against the device-space
+                            // distance between consecutive filter weight boundaries.
+                            let (margin, first, end) = visible?;
+                            let period = f64::from(scale) / 256.0;
+                            let half_period = if round { period * 0.5 } else { 0.0 };
+                            return Some((first..end).all(|i| {
+                                let center = f64::from(i) + 0.5;
+                                let residue = (center - f64::from(offset) - half_period).rem_euclid(period);
+                                residue.min(period - residue) > margin
+                            }));
                         }
                         // Reduce the scale to its smallest dyadic denominator.
                         let ticks = ticks as i32;
