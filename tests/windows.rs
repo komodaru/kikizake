@@ -675,7 +675,7 @@ fn models_match_windows() {
             }
             // These suites have deterministic, fully modeled output on their recorded architectures.
             // A wildcard, missing result or newly unmodeled case must fail this comparison.
-            if matches!(*s, "ntstr" | "ntcase" | "glstipple" | "d2d" | "d2dhugecurve" | "d2dgradientmap" | "d2droundturn" | "d2doutlinehollow" | "d2dwidenworld" | "d2dwidenstyle" | "d2dwidendash" | "d2dwidendashcurve" | "d3d7rowspill" | "d3d7rampclip" | "d3d7shade")
+            if matches!(*s, "ntstr" | "ntcase" | "glstipple" | "d2d" | "d2dhugecurve" | "d2dgradientmap" | "d2droundturn" | "d2doutlinehollow" | "d2dwidenworld" | "d2dwidenstyle" | "d2dwidendash" | "d2dwidendashcurve" | "d3d7" | "d3d7dev" | "d3d7wide" | "d3d7rowspill" | "d3d7rampclip" | "d3d7shade")
                 && (status != 0 || !want.lines().eq(g.lines()))
             {
                 bad.push(format!("{s}-{arch}: expected a successful recording and exact output for every operation"));
