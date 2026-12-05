@@ -1717,7 +1717,7 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                 }
                 continue;
             }
-            if outline_path {
+            if outline_path || workspace.centered && op == Op::Outline {
                 figure_starts.push(lines.len());
             }
             let closed = !hollow || f.closed || repeats_start;
@@ -1900,21 +1900,36 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                     if first_cut && first.s.0 != first.e.0 && first.s.1 != first.e.1 {
                         if other.s.1 == other.e.1 {
                             centered_original_crossing = Some((i, j, pair_point(first, other, i < j)));
-                        } else if other.s.0 != other.e.0 {
+                        } else if other.s.0 != other.e.0 || op == Op::Outline {
                             let before = *on.get(i).and_then(|positions| positions.get(k.wrapping_sub(1)))
                                 .ok_or_else(bad)?;
                             let next_row = Q::int((other.s.0, other.s.1.wrapping_sub(1)));
-                            if compare_x(before, start).is_eq() && sweep(start, before).is_lt()
-                                && sweep(before, next_row).is_le()
+                            if other.s.0 != other.e.0 && compare_x(before, start).is_eq()
+                                && sweep(start, before).is_lt() && sweep(before, next_row).is_le()
                             {
                                 centered_original_crossing = Some((i, j, pair_point(other, first, j < i)));
                             } else if op == Op::Outline && sweep_row(before, start).is_eq() {
-                                // A prior cut within one grid unit on the
-                                // start row keeps the recut span as the anchor.
                                 let left = Q::int((other.s.0.wrapping_sub(1), other.s.1));
                                 let right = Q::int((other.s.0.wrapping_add(1), other.s.1));
                                 if compare_x(before, left).is_ge() && compare_x(before, right).is_le() {
-                                    centered_original_crossing = Some((i, j, pair_point(first, other, i < j)));
+                                    if other.s.0 != other.e.0 {
+                                        // The recut span anchors the crossing
+                                        // when both original spans are sloped.
+                                        centered_original_crossing = Some((i, j, pair_point(first, other, i < j)));
+                                    } else if compare_x(before, start).is_lt() {
+                                        // A vertical span anchors the point
+                                        // when its contour also extends right
+                                        // from the start along that row.
+                                        let next = figure_starts.partition_point(|&index| index <= j);
+                                        let start_line = *figure_starts.get(next.wrapping_sub(1)).ok_or_else(bad)?;
+                                        let end_line = figure_starts.get(next).copied().unwrap_or(lines.len());
+                                        let contour = lines.get(start_line..end_line).ok_or_else(bad)?;
+                                        if contour.iter().any(|line| {
+                                            line.e == other.s && line.s.1 == line.e.1 && line.s.0 > line.e.0
+                                        }) {
+                                            centered_original_crossing = Some((i, j, pair_point(other, first, j < i)));
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -2377,7 +2392,7 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                                     let predecessor = |head: usize| {
                                         let (_, forward) = parts.get(head).copied().flatten()?;
                                         let prev = if forward { head.checked_sub(1) } else { head.checked_add(1) }?;
-                                        (figure_starts.binary_search(&head.max(prev)).is_err()
+                                        ((!outline_path || figure_starts.binary_search(&head.max(prev)).is_err())
                                             && lines.get(prev)?.e == lines.get(head)?.s)
                                             .then_some(prev)
                                     };
