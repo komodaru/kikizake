@@ -1460,17 +1460,26 @@ fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Opt
     match scan_outline(gs, op, tol, emit_hollow, OutlineScan::Ordinary) {
         Err(Fail::Unmodeled(open::D2D_SIMP)) if emit_hollow && is_mixed_ellipse_input(gs, op) => {
             if matches!(gs, [first, second] if first == second) {
-                if let Ok(Some(figures)) = scan_outline(gs, op, tol, emit_hollow, OutlineScan::FixedMixedEllipsePair)
+                if let Ok(Some(figures)) = scan_outline(gs, op, tol, emit_hollow, OutlineScan::FixedMixedEllipse)
                     && figures.iter().all(|(hollow, _)| *hollow)
                 {
                     return Ok(Some(figures));
                 }
             }
-            match scan_outline(gs, op, tol, emit_hollow, OutlineScan::SplitEllipse) {
+            let result = match scan_outline(gs, op, tol, emit_hollow, OutlineScan::SplitEllipse) {
                 Err(Fail::Unmodeled(open::D2D_SIMP)) =>
                     scan_outline(gs, op, tol, emit_hollow, OutlineScan::SplitEllipseCrossings),
                 result => result,
+            };
+            // On the fixed grid a rank-one Outline can emit hollow runs of
+            // cut chords. Selection of surviving cubics still needs a model.
+            if matches!(result, Err(Fail::Unmodeled(open::D2D_SIMP))) && matches!(gs, [_])
+                && let Ok(Some(figures)) = scan_outline(gs, op, tol, emit_hollow, OutlineScan::FixedMixedEllipse)
+                && figures.iter().all(|(hollow, fig)| *hollow && fig.segs.iter().all(|seg| matches!(seg, Seg::L(..))))
+            {
+                return Ok(Some(figures));
             }
+            result
         }
         Err(Fail::Unmodeled(open::D2D_SIMP)) if emit_hollow && matches!(op, Op::Union | Op::Intersect)
             && gs.len() == 2 && gs.iter().all(|g| g.is_bezier_path()) =>
@@ -1484,7 +1493,7 @@ enum OutlineScan {
     Ordinary,
     SplitEllipse,
     SplitEllipseCrossings,
-    FixedMixedEllipsePair,
+    FixedMixedEllipse,
     CollinearCubicPair,
 }
 
@@ -1533,7 +1542,7 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
         }
     }
     let workspace = Workspace::new(merged.unwrap_or([0.0; 4]), SCALE);
-    let fixed_ellipse = scan == OutlineScan::FixedMixedEllipsePair;
+    let fixed_ellipse = scan == OutlineScan::FixedMixedEllipse;
     if fixed_ellipse && workspace.centered {
         return Err(bad());
     }
