@@ -1004,6 +1004,26 @@ fn probes(s: &mut String, r: &mut XorShift32) {
     writeln!(s, "case outlinehuge-0\nd2path 0 alt m -3000 -3000 3000 3000 3000 -3000 -3000 3000 z\nd2outline 0\nend");
     writeln!(s, "case layercurve-1\nd2target 16 12\nd2ell 0 8 6 7 5\nd2layer 2 1 13 10 1 0\nd2fill 0 0 16 12 238 191 70 255\nd2poplayer\nd2read\nend");
     writeln!(s, "case pareahuge-3\nd2path 0 alt m -200000000 -200000000 200000000 200000000 200000000 -200000000 -200000000 200000000 z\nd2area 0\nend");
+    writeln!(s, "case tess-centered-cubic-crossing-vertex-and-ear
+d2path 0 alt m -3e+13 -2e+13 c -1e+13 6e+13 1e+13 -6e+13 3e+13 2e+13 3e+13 -2e+13 -3e+13 2e+13 z
+d2tess 0 19531250000
+end
+case tess-centered-cubic-crossing-vertex
+d2path 0 alt m -3.3e+13 -2.2e+13 c -1.1e+13 6.6e+13 1.1e+13 -6.6e+13 3.3e+13 2.2e+13 3.3e+13 -2.2e+13 -3.3e+13 2.2e+13 z
+d2tess 0 10742187500
+end
+case tess-centered-cubic-crossing-translated-ear
+d2path 0 alt m -1.3194135339e+13 -8.79609511936e+12 c -4.3980423168e+12 2.63882769695e+13 4.39805070541e+12 -2.63882811638e+13 1.31941437276e+13 8.79609092506e+12 1.31941437276e+13 -8.79609511936e+12 -1.3194135339e+13 8.79609092506e+12 z
+d2tess 0 34359738368
+end
+case tess-centered-cubic-crossing-sheared-contour
+d2path 0 alt m -2.41892558111e+13 -1.75921860444e+13 c -1.53931627889e+13 5.27765581332e+13 1.53931627889e+13 -5.27765581332e+13 2.41892558111e+13 1.75921860444e+13 2.85873023222e+13 -1.75921860444e+13 -2.85873023222e+13 1.75921860444e+13 z
+d2tess 0 17179869184
+end
+case tess-centered-cubic-crossing-axis-exchanged-contour
+d2path 0 alt m 2.75e+25 2e+25 c 1.75e+25 -6e+25 -1.75e+25 6e+25 -2.75e+25 -2e+25 -3.25e+25 2e+25 3.25e+25 -2e+25 z
+d2tess 0 9.765625e+21
+end");
     writeln!(s, "case tesshuge-0\nd2path 0 alt m -300000 -300000 300000 -300000 0 300000 z\nd2tess 0\nend");
     writeln!(s, "case strkinf-0\nd2target 16 12\nd2path 0 alt m 2 2 12 4 4 10 z\nd2drawg 0 inf 255 255 255 255\nd2read\nend");
     writeln!(s, "case pareahuge-4\nd2ell 0 200000000 100000000 300000000 150000000\nd2area 0\nend");

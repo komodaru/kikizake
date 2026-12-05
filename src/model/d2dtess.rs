@@ -544,7 +544,7 @@ pub(super) fn tessellate_sink(g: &Geom, tol: f32) -> Res<Option<Vec<[P; 3]>>> {
     }
     let (ws, extent) = tessellation_workspace(b, has_hollow && cubic);
     let figs = workspace(&figs, tol, extent, &ws)?;
-    let sc = scan(wind, &figs)?;
+    let sc = scan_workspace(wind, &figs, ws.centered && cubic)?;
     hit(clause::D2D_TESS);
     if ws.centered { hit(clause::D2D_SIMP_SCALE); }
     let restore = |p| {
@@ -561,17 +561,21 @@ pub struct Scan {
 }
 
 /// the scanner's sweep of integer figures (below 2^31 workspace units, the crossing test exact in 256-bit products) by a fill mode
-pub fn scan(wind: bool, figs: &[Vec<(i128, i128)>]) -> Res<Scan> {
+pub fn scan(wind: bool, figs: &[Vec<Pt>]) -> Res<Scan> {
+    scan_workspace(wind, figs, false)
+}
+
+fn scan_workspace(wind: bool, figs: &[Vec<Pt>], centered_cubic: bool) -> Res<Scan> {
     // (Windows' workspace holds integers to 2^48 in f64; every product and quotient here is
     // the same after a common power of two is taken out of all the points, so figures whose
     // points share one are swept that much smaller and the answers scaled back exactly)
     let k = figs.iter().flatten().flat_map(|p| [p.0, p.1]).filter(|v| *v != 0).map(i128::trailing_zeros).min().unwrap_or(0);
     if k == 0 {
-        return scan_in(wind, figs, W::ONE);
+        return scan_in(wind, figs, W::ONE, centered_cubic);
     }
     hit(clause::D2D_AREA_SHIFT);
     let small: Vec<Vec<(i128, i128)>> = figs.iter().map(|f| f.iter().map(|p| (p.0 >> k, p.1 >> k)).collect()).collect();
-    let sc = scan_in(wind, &small, W::ONE.shl(k))?;
+    let sc = scan_in(wind, &small, W::ONE.shl(k), centered_cubic)?;
     let f = (0..k).fold(1f64, |a, _| a * 2.0);
     Ok(Scan { tris: sc.tris.into_iter().map(|t| t.map(|v| (v.0 * f, v.1 * f))).collect(), acc: sc.acc * f * f })
 }
@@ -1008,7 +1012,7 @@ fn intersection_point(
     Ok(pair_point(l, other, k < o))
 }
 
-fn scan_in(wind: bool, figs: &[Vec<(i128, i128)>], workspace_factor: W) -> Res<Scan> {
+fn scan_in(wind: bool, figs: &[Vec<Pt>], workspace_factor: W, centered_cubic: bool) -> Res<Scan> {
     // (the workspace holds integers to 2^48: the exact fractions in 256 bits reach that far)
     if figs.iter().flatten().any(|p| !(p.0.abs() <= 1 << 48 && p.1.abs() <= 1 << 48)) {
         return Err(bad());
@@ -1160,7 +1164,25 @@ fn scan_in(wind: bool, figs: &[Vec<(i128, i128)>], workspace_factor: W) -> Res<S
             let shared_end = if wind { None } else {
                 crossing_past_shared_end(crossing, &inner, &lines, &edges, &tails, &hs)
             };
-            let point = match shared_end {
+            let cubic_crossing = if centered_cubic && crossing.len() == 2
+                && let ([left, right], [first, second]) = (tails.as_slice(), hs.as_slice())
+            {
+                let (left_tail, right_tail) = (edge(left.edge)?, edge(right.edge)?);
+                let (left_span, right_span) = (line(left.edge)?, line(right.edge)?);
+                // At this exchange the uncut right span finishes near
+                // the grid center, and its original intersection supplies
+                // the crossing for both chains.
+                let right_rows = W::from(right_span.s.1.wrapping_add(right_span.e.1));
+                (left_tail.line == edge(second.edge)?.line && right_tail.line == edge(first.edge)?.line
+                    && left_span.tag == right_span.tag && left_span.dir != right_span.dir
+                    && left_tail.a != Q::int(left_span.s) && right_tail.a == Q::int(right_span.s)
+                    && right_span.s.1 > 0 && right_span.e.1 < 0 && right_span.e.1 > left_span.e.1
+                    && v.y.shl(1) < right_rows * v.d)
+                    .then(|| pair_point(right_span, left_span, right_tail.line < left_tail.line))
+            } else {
+                None
+            };
+            let point = match shared_end.or(cubic_crossing) {
                 Some(point) => point,
                 None => intersection_point(
                     crossing, &inner, &lines, &edges, &tails, &hs, &peaks, &separate_sweep_rows, &figs, workspace_factor,
