@@ -446,13 +446,16 @@ fn stripe_pixels(lines: &[String], width: usize, height: usize) -> Vec<u8> {
     }).collect()
 }
 
-fn check_opacity_mask_dpi_crop(cases: &[case::Case], recorded: &case::Output, context: &model::ModelContext) {
+fn check_opacity_mask_dpi_crop(cases: &[case::Case], recorded: &case::Output, strict: &case::Output, context: &model::ModelContext) {
     for (w, h) in [(2_i32, 5_i32), (2, 8), (3, 5), (8, 11)] {
         for dpi in [96, 144] {
             for axis in ["x", "y"] {
                 let sample = |parity| {
                     let name = format!("opacity-mask-filtered-dpi-crop-{w}x{h}-{dpi}-{axis}-{parity}");
                     let reference = recorded.cases.iter().find(|(n, _)| n == &name).expect("missing stripe recording");
+                    if w == 3 || (axis == "y" && matches!((w, h), (2, 5) | (8, 11))) {
+                        assert_eq!(strict.cases.iter().find(|(n, _)| n == &name), Some(reference), "{name}");
+                    }
                     let probe = cases.iter().find(|case| case.name == name).expect("missing stripe case");
                     let fitted = context.evaluate(|| model::run_case(probe)).unwrap();
                     [stripe_pixels(&reference.1, 12, 6), stripe_pixels(&fitted, 12, 6)]
@@ -488,7 +491,7 @@ fn check_opacity_mask_dpi_crop(cases: &[case::Case], recorded: &case::Output, co
     }
 }
 
-fn check_opacity_mask_quarter_stripes(cases: &[case::Case], recorded: &case::Output, context: &model::ModelContext) {
+fn check_opacity_mask_quarter_stripes(cases: &[case::Case], recorded: &case::Output, strict: &case::Output, context: &model::ModelContext) {
     let mut changed_pairs = 0;
     for (w, h) in [(2_i32, 2_i32), (2, 5), (3, 5)] {
         for (crop, width, source_span) in [("binary", 2, 24), ("fractional", 3, 22)] {
@@ -497,6 +500,9 @@ fn check_opacity_mask_quarter_stripes(cases: &[case::Case], recorded: &case::Out
                     let sample = |parity, suffix, target| {
                         let name = format!("opacity-mask-filtered-quarter-stripe-{w}x{h}-{crop}-{turn}-{axis}-{parity}{suffix}");
                         let reference = recorded.cases.iter().find(|(n, _)| n == &name).expect("missing rotated stripe recording");
+                        if w == 3 || (w == 2 && h == 5 && axis == "y") {
+                            assert_eq!(strict.cases.iter().find(|(n, _)| n == &name), Some(reference), "{name}");
+                        }
                         let probe = cases.iter().find(|case| case.name == name).expect("missing rotated stripe case");
                         let fitted = context.evaluate(|| model::run_case(probe)).unwrap();
                         [stripe_pixels(&reference.1, target, target), stripe_pixels(&fitted, target, target)]
@@ -932,6 +938,11 @@ fn models_match_windows() {
                     "opacity-mask-filtered-affine-fractional-scale-a8-full-mixed",
                     "opacity-mask-filtered-affine-fractional-scale-bgra-cropped-mixed",
                     "opacity-mask-filtered-affine-fractional-scale-bgra-full-reflected",
+                    "opacity-mask-filtered-non-power-of-two",
+                    "opacity-mask-filtered-visible-ratio-a8-reflected-anisotropic-dpi",
+                    "opacity-mask-filtered-visible-ratio-bgra-scaled-axes",
+                    "opacity-mask-filtered-visible-ratio-a8-quarter-turn-anisotropic-dpi",
+                    "opacity-mask-filtered-visible-ratio-bgra-quarter-turn-scaled",
                 ] {
                     let reference = expected.cases.iter().find(|(n, _)| n == name)
                         .expect("missing Windows recording of a fine opacity-mask scale");
@@ -986,8 +997,8 @@ fn models_match_windows() {
                 }
                 let mut context = model::ModelContext::recorded(arch, &g);
                 context.fitted = model::Fitted::Answered;
-                check_opacity_mask_dpi_crop(&cases, &expected, &context);
-                check_opacity_mask_quarter_stripes(&cases, &expected, &context);
+                check_opacity_mask_dpi_crop(&cases, &expected, &actual, &context);
+                check_opacity_mask_quarter_stripes(&cases, &expected, &actual, &context);
                 let fitted_masks = cases.iter().filter(|c| {
                     c.name.starts_with("opacity-mask-filtered-other-extent-")
                         || c.name.starts_with("opacity-mask-filtered-a8-row-width-")
