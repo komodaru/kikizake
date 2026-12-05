@@ -821,9 +821,9 @@ impl D3d7 {
                         let measured_phase = if axial {
                             a == b || one_end_inside || keep_exit_color
                         } else {
-                            a == b && plain_color && (guard_diagonal_phase(v)
-                                || st.lastpixel && !st.specular && st.fog.is_none()
-                                    && d.rt.depth.is_none() && guard_line_phase(v))
+                            plain_color && (a == b && guard_diagonal_phase(v)
+                                || (a == b || one_end_inside) && st.lastpixel && !st.specular
+                                    && st.fog.is_none() && d.rt.depth.is_none() && guard_line_phase(v))
                         };
                         if d.viewport.is_some() && !measured_phase {
                             super::approx(open::D3D7_TRI_CLIP)?;
