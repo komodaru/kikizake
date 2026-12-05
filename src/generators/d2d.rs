@@ -9525,6 +9525,7 @@ end");
     opacity_mask_visible_affine_cases(&mut s);
     shared_vertex_geometry_cases(&mut s);
     opacity_mask_affine_mixed_dpi_cases(&mut s);
+    tess_recut_right_boundary_cases(&mut s);
     s
 }
 
@@ -13366,6 +13367,33 @@ fn tess_centered_cancellation_cases(s: &mut String) {
 {geometry}
 d2tess 0 0
 end");
+    }
+}
+
+fn tess_recut_right_boundary_cases(s: &mut String) {
+    let left = [(1_i64, 3_i64), (-7, 3), (-1, 9)];
+    let upright = [(1, 3), (1, 11), (7, -3)];
+    let horizontal = [(1, 3), (9, 3), (1, -5)];
+    let retraced = [(1, 3), (-1, 5), (3, 1)];
+    let contours = [left, upright, horizontal, retraced];
+    let mut reversed_left = left;
+    reversed_left.reverse();
+    for (name, fill, scale, ordered) in [
+        ("alternate", "alt", 1_i64 << 42, contours),
+        ("reordered", "alt", 1_i64 << 42, [retraced, left, upright, horizontal]),
+        ("reversed", "alt", 1_i64 << 42, [reversed_left, upright, horizontal, retraced]),
+        ("winding", "wind", 1_i64 << 42, contours),
+        ("fixed-grid", "alt", 1_i64 << 20, contours),
+    ] {
+        write!(s, "case tess-recut-right-boundary-{name}\nd2path 0 {fill}");
+        for points in ordered {
+            write!(s, " m");
+            for (x, y) in points {
+                write!(s, " {} {}", x.wrapping_mul(scale), y.wrapping_mul(scale));
+            }
+            write!(s, " z");
+        }
+        writeln!(s, "\nd2tess 0 273\nend");
     }
 }
 

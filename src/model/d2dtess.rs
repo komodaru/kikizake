@@ -861,11 +861,20 @@ fn intersection_point(
                         || joined_peak_returns(lines, k, o)))
                     || (!left_first && !right_first && left_line.e.0 > left_line.s.0
                         && right_line.e.0 > right_line.s.0 && edges[hl.edge].b == Q::int(right_line.e)));
-            // When both boundaries continue, an earlier uncut right span can
-            // supply the crossing of the two spans.
-            let two_boundary_exchange = !separate_contours && right_first && !left_first && right_starts_earlier
-                && tl.usable && tl.left && tr.usable && !tr.left
+            // When both boundaries continue, an earlier uncut right span of
+            // the same contour can supply the crossing.
+            // With separate contours, a cut by a horizontal ending at their
+            // shared vertex can give the right span the earlier start.
+            let both_boundaries_continue = tl.usable && tl.left && tr.usable && !tr.left
                 && hl.usable && hl.left && hr.usable && !hr.left;
+            let two_boundary_exchange = !separate_contours && right_first && !left_first
+                && right_starts_earlier && both_boundaries_continue;
+            let recut_right_exchange = separate_contours && left_first && !right_first
+                && right_starts_earlier && both_boundaries_continue
+                && figs[right_line.tag].contains(&left_line.s)
+                && partner_before_crossing(right).is_some_and(|prior| {
+                    prior.e == left_line.s && prior.s.1 == prior.e.1
+                });
             // When the steep side starts at a peak and its other edge reaches the
             // start of the opposing span, use the vertical side at the exchange.
             let vertical_peak_exchange = !separate_contours && left_first && right_first && right_starts_earlier
@@ -966,7 +975,11 @@ fn intersection_point(
                 } else {
                     false
                 };
-            if right_exchange || left_boundary_anchor || recut_left_boundary_anchor || merge || single_contour_merge || two_boundary_exchange || vertical_peak_exchange || recut_vertical_exchange || outer_boundary_exchange || split_band || recut_band_merge || separate_contour_recut_merge {
+            if right_exchange || left_boundary_anchor || recut_left_boundary_anchor || merge
+                || single_contour_merge || two_boundary_exchange || recut_right_exchange
+                || vertical_peak_exchange || recut_vertical_exchange || outer_boundary_exchange
+                || split_band || recut_band_merge || separate_contour_recut_merge
+            {
                 std::mem::swap(&mut k, &mut o);
             }
         }
