@@ -15315,6 +15315,19 @@ end");
 {commands}
 end");
     }
+    for (name, commands) in [
+        ("left-boundary", "d2path 0 alt m 60129542144 17179869184 60129542144 60129542144 0 60129542144 0 17179869184 z m -42949672960 68719476736 77309411328 25769803776 -51539607552 0 z\nd2outline 0 273"),
+        ("winding-fill", "d2path 0 wind m -8796093022208 15393162788864 13194139533312 -19791209299968 -24189255811072 4398046511104 z m 10995116277760 -13194139533312 10995116277760 6597069766656 0 6597069766656 0 -13194139533312 z\nd2outline 0 273"),
+        ("right-boundary", "d2path 0 alt m 0 21990232555520 21990232555520 21990232555520 21990232555520 0 0 0 z m 17592186044416 -8796093022208 -10995116277760 35184372088832 19791209299968 35184372088832 z\nd2outline 0 273"),
+        ("crossed-rectangle", "d2path 0 alt m 0 68719476736 0 481036337152 412316860416 481036337152 412316860416 68719476736 z m -343597383680 -206158430208 893353197568 -137438953472 -412316860416 618475290624 z\nd2outline 0 273"),
+        ("fresh-alternate", "d2path 0 alt m 0 10995116277760 13194139533312 10995116277760 13194139533312 28587302322176 0 28587302322176 z m -6597069766656 -8796093022208 39582418599936 54975581388800 -28587302322176 43980465111040 30786325577728 -17592186044416 z\nd2outline 0 273"),
+        ("fresh-winding", "d2path 0 wind m 0 -309237645312 343597383680 -309237645312 343597383680 -34359738368 0 -34359738368 z m -515396075520 515396075520 68719476736 -274877906944 -721554505728 -618475290624 z\nd2outline 0 273"),
+        ("third-contour-keeps-axis", "d2path 0 alt m 0 57174604644352 13194139533312 57174604644352 13194139533312 17592186044416 0 17592186044416 z m -24189255811072 17592186044416 32985348833280 57174604644352 -41781441855488 37383395344384 z m -19791209299968 54975581388800 21990232555520 -24189255811072 -13194139533312 92358976733184 z\nd2outline 0 273"),
+    ] {
+        writeln!(s, "case outline-slope-endpoint-{name}
+{commands}
+end");
+    }
     s
 }
 
@@ -16585,6 +16598,27 @@ end");
             }
         }
     }
+    for (transform, matrix) in [
+        ("sheared", "1.25 .375 -.5 .875 .3 -.45"),
+        ("reflected", "-1 .125 .5 .75 -2 3"),
+        ("anisotropic", "8 0 0 .015625 1.125 -2.75"),
+        ("near-singular", "1 1 .75 .7505 12 -7"),
+    ] {
+        for (phase, y, next_y) in [
+            ("exact", "0", "1"),
+            ("positive-small", "0.00019", "1.00019"),
+            ("negative-small", "-0.00019", "0.99981"),
+            ("positive-large", "0.001", "1.001"),
+            ("negative-large", "-0.001", "0.999"),
+        ] {
+            for (closure, last) in [("open", "o"), ("closed", "z")] {
+                writeln!(s, "case widen-style-affine-round-reversal-{transform}-{phase}-{closure}
+d2path 0 alt m -.5 0 3.5 0 1.5 {y} 1.5 {next_y} {last}
+d2widenstyle 0 2.5 .25 0 0 0 2 10 0 0 {matrix}
+end");
+            }
+        }
+    }
     for (name, first, second, style) in [
         ("open", "0 0 4 0 5 3 o", "1 2 5 2 6 4 o", "2 .25 2 1 0 2 10 0 0"),
         ("closed", "0 0 6 1 3 5 z", "1 1 5 2 3 4 z", "1.375 .25 0 0 0 0 2 0 0"),
@@ -16837,6 +16871,34 @@ end
 case widen-dash-world-close-mixed-periods
 d2path 0 alt m 0 0 0.016666666667 0 0.016666666667 .33 0 .33 z
 d2widenstyle 0 1 .25 0 3 1 0 3 5 0 3 0 0 0.25 0 0 dashes 0.015625 0.015625
+end
+case widen-dash-terminal-metric-open-round-cap
+d2path 0 alt m 19.5 9.75 3.5 -2.25 11.497 3.754 o
+d2widenstyle 0 2.5 0.25 2 2 2 2 10 1 0 1 1 .75 .7505 0 0
+end
+case widen-dash-terminal-metric-short-stroke
+d2path 0 alt m 19.5 9.75 3.5 -2.25 11.497 3.754 o
+d2widenstyle 0 1 0.25 2 2 2 2 10 1 0 1 1 .75 .7501 0 0
+end
+case widen-dash-terminal-metric-translated-round-cap
+d2path 0 alt m 19.5 9.75 3.5 -2.25 11.49724 3.75368 o
+d2widenstyle 0 1 .25 2 2 2 2 10 1 0 1 1 .75 .7501 12 -7
+end
+case widen-dash-terminal-metric-closed-round-cap
+d2path 0 alt m 19.5 9.75 3.5 -2.25 11.50264 3.74648 z
+d2widenstyle 0 2.5 .25 2 2 2 2 10 1 0 1 1 .75 .7501 12 -7
+end
+case widen-dash-terminal-metric-reflected-round-cap
+d2path 0 alt m 11.5 3.75 3.5 -2.25 7.501838520493171 0.7475486393424389 4.501838520493171 4.747548639342439 o
+d2widenstyle 0 1.25 .25 2 2 2 2 10 1 0 -1 -1 .8125 .8127 5.25 -4.5
+end
+case widen-dash-terminal-metric-open-flat-cap
+d2path 0 alt m 11.5 -8.25 3.5 -2.25 7.502082077868385 -5.247223896175487 o
+d2widenstyle 0 1.25 .25 0 0 0 2 10 1 0 1 1 .625 .62513 3.125 -1.75
+end
+case widen-dash-terminal-metric-nominal-control
+d2path 0 alt m 24 10 0 0 12.002387209164748 4.994270698004602 7.002387209164748 16.994270698004602 o
+d2widenstyle 0 3.25 .25 2 2 2 2 10 1 0 -1 -1 .8125 .8127 5.25 -4.5
 end");
     s
 }
