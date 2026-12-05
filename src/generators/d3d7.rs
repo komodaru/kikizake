@@ -1861,6 +1861,26 @@ d3dline {colors} {coords}
 d3ddump
 end");
     }
+    // Lines that cross a guard plane on their minor axis near a corner.
+    for (direction, device, bits, viewport, coords, colors) in [
+        ("x-decreasing-two-ends", "rgb", "24", "0 1 13 11", "390401 -390615 -323634 324225", "0xff0b5b4d/0xff63931d"),
+        ("y-decreasing-two-ends", "mmx", "32", "2 2 15 13", "-130779 130929 483857 -482853", "0xfff6bb86/0xffbea4d2"),
+        ("y-decreasing-one-end", "rgb", "555", "3 1 12 14", "64340 64238 -573098 -573200", "0xff0479f7/0xfffda41b"),
+        ("y-increasing-one-end", "mmx", "565", "3 1 10 13", "41236 -40924 -81920 82160", "0xfff279df/0xff2d8c6a"),
+        ("x-increasing-flat-two-ends", "mmx", "32", "2 1 12 7", "-552799 -552912 734669 734712", "0xffe6bddd"),
+        ("y-increasing-flat-one-end", "mmx", "565", "0 1 13 13", "8191 -7812 -561442 559691", "0xffe73122"),
+    ] {
+        writeln!(s, "case line-guard-corner-{direction}-{device}-{bits}
+d3d 7
+d3ddev {device} {bits} 17 15
+d3drs set 22 1
+d3drs set 9 2
+d3dclear 0
+d3dviewport {viewport}
+d3dline {colors} {coords}
+d3ddump
+end");
+    }
     s
 }
 

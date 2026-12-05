@@ -457,7 +457,9 @@ fn check_opacity_mask_dpi_crop(cases: &[case::Case], recorded: &case::Output, st
                 let sample = |parity| {
                     let name = format!("opacity-mask-filtered-dpi-crop-{w}x{h}-{dpi}-{axis}-{parity}");
                     let reference = recorded.cases.iter().find(|(n, _)| n == &name).expect("missing stripe recording");
-                    if w == 3 || (axis == "y" && matches!((w, h), (2, 5) | (8, 11))) {
+                    if w == 3 || (axis == "y" && (matches!((w, h), (2, 5) | (8, 11))
+                        || (w == 2 && h == 8 && dpi == 144)))
+                    {
                         assert_eq!(strict.cases.iter().find(|(n, _)| n == &name), Some(reference), "{name}");
                     }
                     let probe = cases.iter().find(|case| case.name == name).expect("missing stripe case");
@@ -949,6 +951,14 @@ fn models_match_windows() {
                     "opacity-mask-filtered-visible-ratio-bgra-scaled-axes",
                     "opacity-mask-filtered-visible-ratio-a8-quarter-turn-anisotropic-dpi",
                     "opacity-mask-filtered-visible-ratio-bgra-quarter-turn-scaled",
+                    "opacity-mask-filtered-visible-affine-ratio-a8-shear",
+                    "opacity-mask-filtered-visible-affine-ratio-bgra-reflected-shear",
+                    "opacity-mask-filtered-visible-affine-ratio-bgra-target-dpi",
+                    "opacity-mask-filtered-visible-affine-ratio-a8-bitmap-dpi-reflected",
+                    "opacity-mask-filtered-clamped-phase-reflected-a8-first-column",
+                    "opacity-mask-filtered-clamped-phase-reflected-bgra-first-row",
+                    "opacity-mask-filtered-clamped-phase-scaled-bgra-last-column",
+                    "opacity-mask-filtered-clamped-phase-quantized-bgra-first-row",
                 ] {
                     let reference = expected.cases.iter().find(|(n, _)| n == name)
                         .expect("missing Windows recording of a fine opacity-mask scale");
