@@ -274,7 +274,7 @@ pub fn main(args: &[&str]) -> i32 {
     let mut checked = 0usize;
     let mut bad = 0usize;
     let result = compare(exe, only, |r| {
-        checked += 1;
+        checked = checked.saturating_add(1);
         let state = if r.differ.is_empty() { "same" } else { "DIFFER" };
         println!("{} {} calls {state}", r.name, r.calls);
         for d in &r.differ {
