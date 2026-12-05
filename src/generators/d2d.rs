@@ -13402,6 +13402,8 @@ fn tess_recut_right_boundary_cases(s: &mut String) {
         ("reversed", "alt", 1_i64 << 42, [reversed_left, upright, horizontal, retraced]),
         ("winding", "wind", 1_i64 << 42, contours),
         ("fixed-grid", "alt", 1_i64 << 20, contours),
+        ("near-parallel-alternate", "alt", 1_i64 << 39, contours),
+        ("near-parallel-winding", "wind", 1_i64 << 39, contours),
     ] {
         write!(s, "case tess-recut-right-boundary-{name}\nd2path 0 {fill}");
         for points in ordered {
@@ -13412,6 +13414,15 @@ fn tess_recut_right_boundary_cases(s: &mut String) {
             write!(s, " z");
         }
         writeln!(s, "\nd2tess 0 273\nend");
+    }
+    for (name, geometry) in [
+        ("near-parallel-anisotropic-grid", "d2path 0 alt m -39582418599936 20890720927744 -39582418599936 29686813949952 -52776558133248 23089744183296 z m -39582418599936 20890720927744 -57174604644352 20890720927744 -28587302322176 15393162788864 z m -39582418599936 20890720927744 -39582418599936 12094627905536 -21990232555520 20890720927744 z m -39582418599936 20890720927744 -41781441855488 21990232555520 -30786325577728 16492674416640 z"),
+        ("near-parallel-shallow-control", "d2path 0 wind m -67553994410557440 -140737488355328 -81064793292668928 -140737488355328 -81064793292668928 -114349209288704 z m -67553994410557440 -140737488355328 -67553994410557440 -35184372088832 -40532396646334464 -193514046488576 z m -67553994410557440 -140737488355328 -45035996273704960 -140737488355328 -67553994410557440 -219902325555200 z m -67553994410557440 -140737488355328 -76561193665298432 -123145302310912 -58546795155816448 -158329674399744 z"),
+    ] {
+        writeln!(s, "case tess-recut-right-boundary-{name}
+{geometry}
+d2tess 0 273
+end");
     }
 }
 
