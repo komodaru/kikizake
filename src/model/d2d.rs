@@ -5262,8 +5262,9 @@ impl D2d {
                         && ((unit_axis_transform(&world) && exact_phase(sx, sy, map[4], map[5], rounding))
                             || (scaled_axes && exact_phase(device_sx, device_sy, tx, ty, device_rounding)));
                     let separated_phase = || {
-                        let scale = |value, start, end, first, last| {
-                            matches!(value, 0.125 | 0.25 | 0.5 | 1.0 | 2.0 | 4.0 | 8.0 | 16.0 | 32.0 | 64.0)
+                        let scale = |value: f32, start, end, first, last| {
+                            // The local scale must be exact before the affine phase check.
+                            (0.125..=64.0).contains(&value) && (value * 8.0).fract() == 0.0
                                 && (f64::from(end) - f64::from(start)).to_bits()
                                     == (f64::from(value) * (f64::from(last) - f64::from(first))).to_bits()
                         };
@@ -7418,8 +7419,51 @@ fn fixed_polys(tg: &Target, g: &Geom, frame: Frame, mode: CurveClip) -> Res<(boo
         figs.retain(|f| !f.hollow);
         let transform = mul(&m0, &world);
         let mut ps = polys(&figs, &transform);
-        if ps.iter().flatten().any(|p| !(p.0.is_finite() && p.1.is_finite())) {
-            return Err(Fail::Unmodeled(open::D2D_RT));
+        let finite = |points: &[(f64, f64)]| {
+            points.iter().all(|&(x, y)| x.is_finite() && y.is_finite())
+        };
+        if ps.iter().any(|points| !finite(points)) {
+            let [xx, xy, yx, yy, _, _] = transform.map(f64::from);
+            let determinant = xx * yy - xy * yx;
+            let unsupported = || Fail::Unmodeled(open::D2D_RT);
+            if mode != CurveClip::GeometryFill || determinant == 0.0
+                || transform.iter().any(|v| !v.is_finite())
+            {
+                return Err(unsupported());
+            }
+            let guard = f64::from(RECTANGLE_DIAGONAL_GUARD - 1.0);
+            let mut cancel = false;
+            for points in ps.iter().filter(|points| !finite(points)) {
+                let outside = |swap| {
+                    let axes = points.iter().map(|&(x, y)| if swap { (y, x) } else { (x, y) });
+                    let edge = f64::from(RECTANGLE_DIAGONAL_GUARD);
+                    axes.clone().any(|(along, _)| along.is_infinite())
+                        && axes.clone().all(|(_, across)| across.abs() < guard)
+                        && (axes.clone().all(|(along, _)| along >= edge)
+                            || axes.clone().all(|(along, _)| along <= -edge))
+                };
+                if !outside(false) && !outside(true) {
+                    if !points.iter().any(|&(x, y)| x.abs() < guard && y.abs() < guard) {
+                        return Err(unsupported());
+                    }
+                    cancel = true;
+                }
+            }
+            if cancel {
+                hit(clause::D2D_FILL_GEOMETRY_NONFINITE);
+                return Ok((wind, Vec::new()));
+            }
+            let limit = f64::from(FIXED_SCAN_LIMIT);
+            if ps.iter().filter(|points| finite(points)).flatten()
+                .any(|&(x, y)| x.abs() > limit || y.abs() > limit)
+            {
+                return Err(unsupported());
+            }
+            // Keep the source figures aligned with the polygons inside the guard.
+            hit(clause::D2D_FILL_GEOMETRY_NONFINITE);
+            let mut keep = ps.iter().map(|points| finite(points));
+            figs.retain(|_| keep.next() == Some(true));
+            ps.retain(|points| finite(points));
         }
         let needs_clip = ps.iter().flatten().any(|p| p.0.abs() > f64::from(FIXED_SCAN_LIMIT) || p.1.abs() > f64::from(FIXED_SCAN_LIMIT));
         if needs_clip {

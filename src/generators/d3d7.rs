@@ -1762,6 +1762,83 @@ d3dviewport {viewport}
 d3ddump
 end");
     }
+
+    for (shape, device, bits, viewport, coords) in [
+        ("line", "mmx", "24", "2 2 7 7", "24413 -25438 -384534 404753"),
+        ("line", "mmx", "32", "2 1 11 11", "19502 20267 -459746 -476229"),
+        ("line", "mmx", "555", "4 0 7 7", "252 -90 -322442 211356"),
+        ("line", "mmx", "565", "1 2 11 10", "1172 3948 -97146 -378969"),
+        ("line", "rgb", "24", "3 1 11 10", "-1528 -12698 36688 293030"),
+        ("line", "rgb", "32", "4 3 9 9", "-29 -105 52940 149303"),
+        ("line", "rgb", "555", "0 1 10 6", "43753 144074 46 98"),
+        ("line", "rgb", "565", "2 3 8 7", "326438 -220800 -57488 38966"),
+        ("wire", "mmx", "24", "2 2 7 9", "210993 -337334 -112 434 -112 -337334"),
+        ("wire", "mmx", "32", "2 1 7 6", "249078 -155498 30 157 30 -155498"),
+        ("wire", "mmx", "555", "4 2 9 6", "202105 -230794 -195 406 -195 -230794"),
+        ("wire", "mmx", "565", "1 0 9 6", "-78932 87738 26248 -28962 -78932 -28962"),
+        ("wire", "rgb", "24", "3 1 9 7", "-240496 -818497 3836 12509 -240496 12509"),
+        ("wire", "rgb", "32", "1 2 12 9", "-1310 -356 394818 148192 394818 -356"),
+        ("wire", "rgb", "555", "0 2 7 8", "-830306 -577543 293 286 -830306 286"),
+        ("wire", "rgb", "565", "4 2 9 10", "-234488 100815 292 -27 -234488 -27"),
+        ("wire-outside", "rgb", "565", "2 0 12 7", "-624745 -657866 29 202 29 -657866"),
+        ("wire-edge-outside", "mmx", "32", "2 1 7 6", "249078 -155498 30 157 30 -155498"),
+    ] {
+        let wire = shape.starts_with("wire");
+        let (kind, primitive) = if wire { ("wire", "d3dtri") } else { ("line", "d3dline") };
+        writeln!(s, "case {kind}-guard-rational-phase-one-end-{shape}-{device}-{bits}
+d3d 7
+d3ddev {device} {bits} 15 13
+d3drs set 22 1");
+        if wire {
+            writeln!(s, "d3drs set 8 2
+d3drs set 9 2");
+        }
+        writeln!(s, "d3dclear 0
+d3dviewport {viewport}
+{primitive} 0xffafe04b {coords}
+d3ddump
+end");
+    }
+
+    for (plane, device, bits, size, viewport, coords, colors) in [
+        ("x-lower", "rgb", "24", "17 15", "0 0 8 10", "-607690 -511510 72 179", "0x6e7ec3c4/0x9c44e25c"),
+        ("y-lower", "rgb", "32", "17 15", "0 0 9 12", "102317 -306844 -12 143", "0xf587bbc7/0x01505d66"),
+        ("x-upper", "rgb", "555", "17 15", "4 2 10 11", "243030 -48435 175 136", "0xdcf11003/0x7b4d984b"),
+        ("y-upper", "rgb", "565", "17 15", "2 4 14 7", "35030 71331 -496 -1147", "0x8c9b1981/0x4687c9f2"),
+        ("x-lower", "mmx", "24", "17 15", "1 2 15 10", "-167356 -71340 224 88", "0x14d9209f/0xf8b36935"),
+        ("y-lower", "mmx", "32", "17 15", "2 3 14 11", "-296508 -348828 27969 32937", "0x68f2d4a1/0x051d0f1a"),
+        ("x-upper", "mmx", "555", "65 63", "9 17 55 40", "745135 -676204 270 946", "0xdd2ba1b8/0x587070a8"),
+        ("y-upper", "mmx", "565", "65 63", "4 13 52 43", "-20210 -61475 90049 269302", "0x2356870c/0xbf082488"),
+    ] {
+        writeln!(s, "case line-guard-gouraud-one-end-{plane}-{device}-{bits}
+d3d 7
+d3ddev {device} {bits} {size}
+d3drs set 22 1
+d3drs set 9 2
+d3dclear 0
+d3dviewport {viewport}
+d3dline {colors} {coords}
+d3ddump
+end");
+    }
+
+    for (direction, device, bits, size, viewport, coords, colors) in [
+        ("x-increasing", "rgb", "24", "41 39", "0 5 4 19", "-136924 34336 441756 -110334", "0x11adb8f8/0x608782d7"),
+        ("y-increasing", "rgb", "32", "29 27", "3 0 24 26", "-40599 -162920 221475 885376", "0xc35cf8c1/0x1569cdf6"),
+        ("y-increasing", "mmx", "565", "41 39", "3 0 17 25", "-106617 -331992 161163 499663", "0x2d4e7dc6/0xd4ab3750"),
+        ("x-decreasing", "mmx", "24", "29 27", "3 5 24 21", "68818 654 -70414 -106", "0x5ebd4012/0x8894e4b1"),
+    ] {
+        writeln!(s, "case line-guard-gouraud-opposite-{direction}-{device}-{bits}
+d3d 7
+d3ddev {device} {bits} {size}
+d3drs set 22 1
+d3drs set 9 2
+d3dclear 0
+d3dviewport {viewport}
+d3dline {colors} {coords}
+d3ddump
+end");
+    }
     s
 }
 

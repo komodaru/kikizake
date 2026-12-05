@@ -1836,6 +1836,7 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
         }
     }
     evs.sort_by(|a, b| sweep(a.0, b.0));
+    let mut vertical_crossings = HashMap::new();
     let mut g = 0;
     while g < evs.len() {
         let mut h = g;
@@ -1933,6 +1934,15 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                                 }
                             }
                         }
+                    }
+                }
+                if workspace.centered && op == Op::Outline && first_straight && other_straight
+                    && crossings.len() == 2 && first.s.0 != first.e.0 && first.s.1 != first.e.1
+                    && other.s.0 == other.e.0 && !other_cut
+                {
+                    let before_end = Q::int((other.e.0, other.e.1.wrapping_add(1)));
+                    if !first_cut || sweep_row(before_end, x).is_le() {
+                        vertical_crossings.insert(x, (pair_point(other, first, j < i), false, false));
                     }
                 }
                 let recut_hollow_axis = (first.dir == 0 || other.dir == 0)
@@ -2438,6 +2448,10 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                 let d = l.d();
                 // (fill on the right of the way it runs: the right of a head in the sweep)
                 let part = parts[pc.line].filter(|_| whole);
+                if let Some((_, vertical_incoming, sloped_incoming)) = vertical_crossings.get_mut(&pc.b) {
+                    *vertical_incoming |= d.0 == 0 && right;
+                    *sloped_incoming |= d.0 != 0 && d.1 != 0 && !right;
+                }
                 bnd.push(if right {
                     Bnd { from: pc.a, to: pc.b, vf: pc.va, vt: pc.vb, d, part: part.map(|(p, fwd)| (p, !fwd)) }
                 } else {
@@ -2452,6 +2466,18 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
             hollow_points.push((v, Fig { start: out(v.f64()), segs: Vec::new(), closed: false }));
         }
         active.splice(pos..pos, hs);
+    }
+    // When a filled band closes between the incoming vertical left edge
+    // and sloped right edge, both output loops share the vertical point.
+    if !vertical_crossings.is_empty() {
+        for edge in &mut bnd {
+            if let Some(&(point, true, true)) = vertical_crossings.get(&edge.from) {
+                edge.vf = point;
+            }
+            if let Some(&(point, true, true)) = vertical_crossings.get(&edge.to) {
+                edge.vt = point;
+            }
+        }
     }
     // the figures: at each vertex the sharpest right turn
     let mut from: HashMap<Q, Vec<usize>> = HashMap::new();
