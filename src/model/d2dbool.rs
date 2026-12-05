@@ -1905,6 +1905,15 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                 {
                     centered_original_crossing = Some((i, j, pair_point(first, other, i < j)));
                 }
+                if workspace.centered && op != Op::Outline && first_straight && other_straight
+                    && first_cut && !other_cut && first.tag != other.tag
+                    && first.s.0 == first.e.0 && first.s.1 > other.s.1
+                    && other.s.0 < other.e.0 && other.s.1 != other.e.1
+                    && on.get(i).and_then(|points| points.get(k.wrapping_sub(1)))
+                        .is_some_and(|&previous| sweep_row(previous, Q::int(other.s)).is_eq())
+                {
+                    centered_original_crossing = Some((i, j, pair_point(first, other, i < j)));
+                }
                 if workspace.centered && first_straight && other_straight && !other_cut {
                     let start = Q::int(other.s);
                     if op == Op::Outline && !first_cut && other.s.0 != other.e.0
