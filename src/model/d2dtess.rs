@@ -1202,9 +1202,20 @@ fn scan_in(wind: bool, figs: &[Vec<Pt>], workspace_factor: W, centered_cubic: bo
                 let recut_right_anchor = left_first && !right_first
                     && right_span.s.1 > left_span.s.1 && right_span.e.1 < left_span.e.1
                     && (right_span.e.0 > right_span.s.0 || left_span.e.1 > 0 || doubled_row > midpoint(left_span));
+                // A long span centered on the Y grid can exchange places with
+                // a shorter span without either span being cut beforehand.
+                let centered = |outer: &Line, inner: &Line| {
+                    outer.s.1 > inner.s.1 && outer.e.1 < inner.e.1
+                        && outer.s.1 > 0 && outer.e.1 < 0
+                        && outer.s.1.wrapping_add(outer.e.1).unsigned_abs() <= 1
+                };
+                let leftward = left_span.e.0 < left_span.s.0 && right_span.e.0 < right_span.s.0;
+                let centered_uncut_anchor = left_first && right_first
+                    && (centered(right_span, left_span) && (leftward || v.y.is_neg())
+                        || centered(left_span, right_span) && leftward && v.y > W::ZERO);
                 (left_tail.line == edge(second.edge)?.line && right_tail.line == edge(first.edge)?.line
                     && left_span.tag == right_span.tag && left_span.dir != right_span.dir
-                    && (uncut_right_anchor || recut_right_anchor))
+                    && (uncut_right_anchor || recut_right_anchor || centered_uncut_anchor))
                     .then(|| pair_point(right_span, left_span, right_tail.line < left_tail.line))
             } else {
                 None
