@@ -945,6 +945,10 @@ fn models_match_windows() {
                     "opacity-mask-filtered-visible-ratio-bgra-scaled-axes",
                     "opacity-mask-filtered-visible-ratio-a8-quarter-turn-anisotropic-dpi",
                     "opacity-mask-filtered-visible-ratio-bgra-quarter-turn-scaled",
+                    "opacity-mask-filtered-visible-affine-ratio-a8-shear",
+                    "opacity-mask-filtered-visible-affine-ratio-bgra-reflected-shear",
+                    "opacity-mask-filtered-visible-affine-ratio-bgra-target-dpi",
+                    "opacity-mask-filtered-visible-affine-ratio-a8-bitmap-dpi-reflected",
                 ] {
                     let reference = expected.cases.iter().find(|(n, _)| n == name)
                         .expect("missing Windows recording of a fine opacity-mask scale");

@@ -2661,6 +2661,43 @@ fn opacity_mask_phase_clear(
         && (between(b.wrapping_neg(), a, round_y) || opacity_mask_ignores_y(bmp))
 }
 
+/// Check the weight boundaries directly when the composed matrix is off the fixed-point grid.
+fn opacity_mask_affine_ratio_clear(
+    matrix: M, origin_bound: [f64; 2], target: [usize; 2], bounds: [f32; 4], rounding: [bool; 2], bmp: &Bitmap,
+) -> bool {
+    let [a, b, c, d, tx, ty] = matrix.map(f64::from);
+    if ![a, b, c, d].into_iter().all(|v| (-32.0..=32.0).contains(&v))
+        || ![tx, ty].into_iter().all(|v| (-512.0..=512.0).contains(&v))
+    {
+        return false;
+    }
+    let [Ok(w), Ok(h)] = target.map(u16::try_from) else { return false };
+    let det = a * d - b * c;
+    let condition = ((a * d).abs() + (b * c).abs()) / det.abs();
+    if !condition.is_finite() || condition > 8.0 {
+        return false;
+    }
+    let [left, top, right, bottom] = bounds;
+    let xs = opacity_mask_visible_axis(left, right, w);
+    let ys = opacity_mask_visible_axis(top, bottom, h);
+    let clear = |dx: f64, dy: f64, round| {
+        let extent = (dx.abs() * (f64::from(w) + origin_bound[0])
+            + dy.abs() * (f64::from(h) + origin_bound[1])) / det.abs();
+        let margin = 64.0 * f64::from(f32::EPSILON) * (1.0 + extent * condition);
+        // The half-texel shift is a whole number of weight steps.
+        let boundary = if round { 0.5 } else { 0.0 };
+        ys.clone().all(|y| xs.clone().all(|x| {
+            let cx = f64::from(x) + 0.5 - tx;
+            let cy = f64::from(y) + 0.5 - ty;
+            let weight = (dx * cx + dy * cy) * 256.0 / det - boundary;
+            (weight - weight.round()).abs() > 256.0 * margin
+        }))
+    };
+    let [round_x, round_y] = rounding;
+    (opacity_mask_ignores_x(bmp) || clear(d, -c, round_x))
+        && (opacity_mask_ignores_y(bmp) || clear(-b, a, round_y))
+}
+
 /// Whether each sampler axis rounds the quantized weight to nearest.
 fn opacity_mask_weight_rounding(bmp: &Bitmap) -> [bool; 2] {
     let row_dwords = if bmp.alpha_only { bmp.w.div_ceil(4) } else { bmp.w };
@@ -5273,21 +5310,29 @@ impl D2d {
                         && ((unit_axis_transform(&world) && exact_phase(sx, sy, map[4], map[5], rounding))
                             || (scaled_axes && exact_phase(device_sx, device_sy, tx, ty, device_rounding)));
                     let separated_phase = || {
-                        let scale = |value: f32, start, end, first, last| {
-                            // The local scale must be exact before the affine phase check.
-                            (0.125..=64.0).contains(&value) && (value * 8.0).fract() == 0.0
+                        if axis_preserving(&world) || tg.w > 64 || tg.h > 64 || !measured_dpis
+                            || !src.into_iter().all(within_grid)
+                            || !(0.125..=64.0).contains(&sx) || !(0.125..=64.0).contains(&sy)
+                            || !world[..4].iter().all(|v| v.abs() <= 8.0 && (v * 32.0).fract() == 0.0)
+                        {
+                            return false;
+                        }
+                        let exact_scale = |value: f32, start, end, first, last| {
+                            (value * 8.0).fract() == 0.0
                                 && (f64::from(end) - f64::from(start)).to_bits()
                                     == (f64::from(value) * (f64::from(last) - f64::from(first))).to_bits()
                         };
-                        !axis_preserving(&world) && tg.w <= 64 && tg.h <= 64
-                            && measured_dpis
-                            && src.into_iter().all(within_grid)
-                            && scale(sx, dst[0], dst[2], src[0], src[2])
-                            && scale(sy, dst[1], dst[3], src[1], src[3])
-                            && world[..4].iter().all(|v| v.abs() <= 8.0 && (v * 32.0).fract() == 0.0)
-                            && opacity_mask_phase_clear(
-                                source_to_device, origin_bound(), [tg.w, tg.h], rectangle_bounds(dst, &world), rounding, &bmp,
-                            )
+                        let origin = origin_bound();
+                        let target = [tg.w, tg.h];
+                        let bounds = rectangle_bounds(dst, &world);
+                        if exact_scale(sx, dst[0], dst[2], src[0], src[2])
+                            && exact_scale(sy, dst[1], dst[3], src[1], src[3])
+                            && opacity_mask_phase_clear(source_to_device, origin, target, bounds, rounding, &bmp)
+                        {
+                            return true;
+                        }
+                        dst.into_iter().chain(world[4..].iter().copied()).all(within_grid)
+                            && opacity_mask_affine_ratio_clear(source_to_device, origin, target, bounds, rounding, &bmp)
                     };
                     let exact_filter = (dyadic_dpi(bmp.dpi.0) && dyadic_dpi(bmp.dpi.1)
                         && (axis_phase || affine_phase)) || separated_phase() || bounded_axis_phase();
