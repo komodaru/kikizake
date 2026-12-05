@@ -9547,6 +9547,7 @@ end");
     opacity_mask_equal_taps_cases(&mut s);
     opacity_mask_color_bounds_cases(&mut s);
     opacity_mask_a8_bounds_cases(&mut s);
+    opacity_mask_transparent_brush_cases(&mut s);
     s
 }
 
@@ -14281,6 +14282,55 @@ d2opacitymask 1 graphics 255 255 255 255 0 0 9 7 null
 d2read"),
     ] {
         writeln!(s, "case opacity-mask-filtered-a8-bounds-{name}
+{commands}
+end");
+    }
+}
+
+fn opacity_mask_transparent_brush_cases(s: &mut String) {
+    for (name, commands) in [
+        ("bgra", "d2target 9 7
+d2clear 235 254 14 89
+d2aa aliased
+d2xform 1 0 0 -1 0 7
+d2bmp 0 5 2 a8 dpi 110 120 03fb03fb03fb03fb03fb
+d2opacitymask 0 graphics 111 164 221 0 null 0.25 0.5 3.75 2
+d2flush
+d2read"),
+        ("a8", "d2target 9 7
+d2compatbegin null 9 7 a8 premul none
+d2clear 0 0 0 63
+d2aa aliased
+d2xform 1 0 0 -1 0 7
+d2bmp 0 5 2 a8 dpi 110 120 03fb03fb03fb03fb03fb
+d2opacitymask 0 graphics 111 164 221 0 null 0.25 0.5 3.75 2
+d2flush
+d2compatend 1
+d2aa aliased
+d2opacitymask 1 graphics 255 255 255 255 0 0 9 7 null
+d2read"),
+        ("bgra-per-primitive", "d2target 9 7
+d2clear 235 254 14 89
+d2aa per
+d2xform 1 0 0 -1 0 7
+d2bmp 0 5 2 a8 dpi 110 120 03fb03fb03fb03fb03fb
+d2opacitymask 0 graphics 111 164 221 0 null 0.25 0.5 3.75 2
+d2flush
+d2read"),
+        ("a8-per-primitive", "d2target 9 7
+d2compatbegin null 9 7 a8 premul none
+d2clear 0 0 0 63
+d2aa per
+d2xform 1 0 0 -1 0 7
+d2bmp 0 5 2 a8 dpi 110 120 03fb03fb03fb03fb03fb
+d2opacitymask 0 graphics 111 164 221 0 null 0.25 0.5 3.75 2
+d2flush
+d2compatend 1
+d2aa aliased
+d2opacitymask 1 graphics 255 255 255 255 0 0 9 7 null
+d2read"),
+    ] {
+        writeln!(s, "case opacity-mask-filtered-transparent-brush-{name}
 {commands}
 end");
     }

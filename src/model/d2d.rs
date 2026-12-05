@@ -5280,7 +5280,8 @@ impl D2d {
                     && (x - 0.5).fract() == 0.0 && (y - 0.5).fract() == 0.0;
                 let constant_alpha = bmp.alpha == BitmapAlpha::Ignore
                     || bmp.px.iter().all(|pixel| pixel[3] == bmp.px[0][3]);
-                if !texel_centers && !constant_alpha {
+                // A zero-alpha brush has the same contribution for every sampled mask.
+                if !texel_centers && !constant_alpha && color[3] != 0 {
                     let bounded_color = color.into_iter().all(|c| (0..=255).contains(&c)).then_some(color);
                     // The scale uses the source rectangle after clipping to the bitmap.
                     // Power-of-two extents and ratios preserve dyadic sample positions

@@ -970,6 +970,10 @@ fn models_match_windows() {
                     "opacity-mask-filtered-a8-bounds-rotated-bgra-source",
                     "opacity-mask-filtered-a8-bounds-exchanged-a8-source",
                     "opacity-mask-filtered-a8-bounds-affine-mixed-dpi",
+                    "opacity-mask-filtered-transparent-brush-bgra",
+                    "opacity-mask-filtered-transparent-brush-a8",
+                    "opacity-mask-filtered-transparent-brush-bgra-per-primitive",
+                    "opacity-mask-filtered-transparent-brush-a8-per-primitive",
                 ] {
                     let reference = expected.cases.iter().find(|(n, _)| n == name)
                         .expect("missing Windows recording of a fine opacity-mask scale");
