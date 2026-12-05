@@ -2049,6 +2049,50 @@ d3drs set 16 1
 d3dtri 0xff5926d5 312574 273517 -13386 -11698 -18145 8540
 d3ddump
 end");
+    writeln!(s, "case line-guard-stable-alpha-rgb-32-two-ends
+d3d 7
+d3ddev rgb 32 19 22
+d3dclear 0
+d3dviewport 2 3 10 18
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 16 0
+d3dline 0x55041bb0/0xd5041bb0 -370835 -247111 420859 280685
+d3ddump
+end
+case line-guard-stable-alpha-mmx-24-lastpixel
+d3d 7
+d3ddev mmx 24 34 28
+d3dclear 0
+d3dviewport 4 3 29 25
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 16 1
+d3dline 0xc6a437e/0xac6a437e 224423 -784246 -6069 22476
+d3ddump
+end
+case line-guard-stable-alpha-rgb-565-one-end
+d3d 7
+d3ddev rgb 565 29 32
+d3dclear 0
+d3dviewport 3 2 23 21
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 16 0
+d3dline 0x47272134/0xf4272134 642716 467461 -1290 -907
+d3ddump
+end
+case line-guard-stable-alpha-mmx-555-two-ends
+d3d 7
+d3ddev mmx 555 36 23
+d3dclear 0
+d3dviewport 4 4 18 16
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 16 0
+d3dline 0x3fd82dfe/0x9cd82dfe -339712 113504 639371 -212857
+d3ddump
+end");
     s
 }
 
