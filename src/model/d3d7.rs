@@ -815,10 +815,13 @@ impl D3d7 {
                         let a = col(c);
                         let b = col(c1);
                         let one_end_inside = v.into_iter().any(in_guard_band);
-                        if d.viewport.is_some() && (!axial || a != b && !one_end_inside) {
+                        let keep_exit_color = axial && !one_end_inside && a != b
+                            && st.blend.is_none() && st.alphatest.is_none()
+                            && guard_exit_color(v, clip)?;
+                        if d.viewport.is_some() && (!axial || a != b && !one_end_inside && !keep_exit_color) {
                             super::approx(open::D3D7_TRI_CLIP)?;
                         }
-                        match guard_clip([(v[0], a), (v[1], b)])? {
+                        match guard_clip_with_exit_color([(v[0], a), (v[1], b)], keep_exit_color)? {
                             Some((e, cs)) => soft_line(&st, e, cs, d.rt.w, d.rt.h)?,
                             None => Vec::new(),
                         }
@@ -1278,12 +1281,18 @@ const GB_PLANES: [(fn(&ClipEnd) -> f32, fn(&mut ClipEnd)); 4] = [
 /// The ends are then snapped as any line's, trunc(16·x + 1/2)
 /// (in 28.4); None when the line lies wholly outside one side
 pub fn guard_clip(ends: [((i64, i64), [u8; 4]); 2]) -> Res<Option<([(i64, i64); 2], [[u8; 4]; 2])>> {
+    guard_clip_with_exit_color(ends, false)
+}
+
+fn guard_clip_with_exit_color(ends: [((i64, i64), [u8; 4]); 2], keep_exit_color: bool)
+    -> Res<Option<([(i64, i64); 2], [[u8; 4]; 2])>>
+{
     let bad = || Fail::Bad;
 
     let end = |((x, y), c): ((i64, i64), [u8; 4])| -> Res<ClipEnd> { Ok(ClipEnd { x: px16(x)?, y: px16(y)?, c: c.map(f32::from) }) };
     let [e0, e1] = ends;
     let mut p = [end(e0)?, end(e1)?];
-    for (dist, onto) in GB_PLANES {
+    for (plane, (dist, onto)) in GB_PLANES.into_iter().enumerate() {
         let [a, b] = p;
         let (da, db) = (dist(&a), dist(&b));
         let (inside, outside, out_first) = match (da >= 0.0, db >= 0.0) {
@@ -1295,9 +1304,11 @@ pub fn guard_clip(ends: [((i64, i64), [u8; 4]); 2]) -> Res<Option<([(i64, i64); 
         let (din, dout) = (dist(&inside), dist(&outside));
         let t = dout / (dout - din);
         let l = |pi: f32, po: f32| (pi - po) * t + po;
-        let mut c = [0f32; 4];
-        for ((o, &ci), &co) in c.iter_mut().zip(&inside.c).zip(&outside.c) {
-            *o = l(ci, co).trunc();
+        let mut c = outside.c;
+        if !keep_exit_color || plane % 2 != 0 || out_first {
+            for ((o, &ci), &co) in c.iter_mut().zip(&inside.c).zip(&outside.c) {
+                *o = l(ci, co).trunc();
+            }
         }
         let mut cut = ClipEnd { x: l(inside.x, outside.x), y: l(inside.y, outside.y), c };
         onto(&mut cut);
@@ -1311,6 +1322,24 @@ pub fn guard_clip(ends: [((i64, i64), [u8; 4]); 2]) -> Res<Option<([(i64, i64); 
         Ok([byte(c0)?, byte(c1)?, byte(c2)?, byte(c3)?])
     };
     Ok(Some(([(snap(a.x)?, snap(a.y)?), (snap(b.x)?, snap(b.y)?)], [bytes(&a)?, bytes(&b)?])))
+}
+
+/// On a power-of-two viewport extent the coordinate scaling is exact.
+/// At the negative plane, adding the exit's outside distance can round back
+/// to the entry's distance, leaving the exit color at the intersection.
+fn guard_exit_color([(ax, ay), (bx, by)]: [(i64, i64); 2], viewport: Clip) -> Res<bool> {
+    let (start, end, extent) = if ay == by {
+        (ax, bx, viewport.r - viewport.l)
+    } else {
+        (ay, by, viewport.b - viewport.t)
+    };
+    if !extent.unsigned_abs().is_power_of_two() {
+        return Ok(false);
+    }
+    let (start, end) = (px16(start)?, px16(end)?);
+    let inside = start - GB_LO;
+    let outside = end - GB_LO;
+    Ok(start > GB_HI && end < GB_LO && inside - outside == inside)
 }
 
 /// A software line-list primitive past a viewport side is rejected before snapping.

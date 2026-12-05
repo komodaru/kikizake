@@ -9,14 +9,13 @@ from tempfile import TemporaryDirectory
 from d3d7_triangle_viewport import CLEAR
 
 BACKING = (19, 13)
-FULL = (0, 0, *BACKING)
 VIEWPORTS = ((0, 0, 6, 6), (1, 0, 6, 6), (2, 0, 5, 6), (2, 0, 6, 6),
              (2, 0, 7, 6), (2, 1, 6, 6), (4, 0, 6, 6))
 # One line crosses the horizontal guard planes at half a 28.4 unit
 # in X. The other crosses the vertical planes at half a unit in Y.
 LINES = ((34143, 68189, -33705, -67507), (68308, 42747, -67324, -42023))
 GOURAUD_COLOR = "776f7700"
-COLOR_WIDTHS = range(1, 10)
+COLOR_WIDTHS = (1, 2, 3, 4, 5, 6, 7, 8, 9, 15, 16, 17, 31, 32, 33, 63, 64, 65)
 COLOR_PROBE_FULL = "708eef00"
 COLOR_PROBE_POWER_OF_TWO = "718ff000"
 VERTICAL_PHASE_VIEWS = {(0, 0, 6, 6), (1, 0, 6, 6), (2, 0, 5, 6),
@@ -47,15 +46,15 @@ def expected_inset(full, viewport, line_index, reversed_line, offset):
     return expected
 
 
-def case(name, device, line, viewports=VIEWPORTS, colors="0xff00a0f0/0xfff04000"):
-    width, height = BACKING
+def case(name, device, line, viewports=VIEWPORTS, colors="0xff00a0f0/0xfff04000", backing=BACKING):
+    width, height = backing
     yield f"case {name}"
     yield "d3d 7"
     yield f"d3ddev {device} 32 {width} {height}"
     yield "d3drs set 22 1"
     yield "d3drs set 9 2"
     coordinates = " ".join(map(str, line))
-    for viewport in (FULL, *viewports):
+    for viewport in ((0, 0, *backing), *viewports):
         yield f"d3dviewport 0 0 {width} {height}"
         yield "d3dclear 0x00020509"
         yield "d3dviewport " + " ".join(map(str, viewport))
@@ -70,8 +69,8 @@ def expect(lines, expected, context):
         raise ValueError(f"{context}: expected {expected!r}, got {actual!r}")
 
 
-def read_frame(lines, context):
-    width, height = BACKING
+def read_frame(lines, context, backing=BACKING):
+    width, height = backing
     expect(lines, "d3dviewport ok", context)
     expect(lines, "d3dviewport ok", context)
     expect(lines, f"dd rt {width} {height} 32", context)
@@ -122,8 +121,9 @@ def verify(executor):
             colors = colors[::-1]
         viewports = tuple((2, 3, 7, w) if vertical else (3, 2, w, 7) for w in COLOR_WIDTHS)
         name = f"guard-viewport-color-{device}-{int(vertical)}-{int(reverse)}-{near_offset}"
-        color_cases.append((name, viewports, near_offset == -1 and not reverse))
-        commands.extend(case(name, device, (*endpoints[0], *endpoints[1]), viewports, "/".join(colors)))
+        backing = (9, 72) if vertical else (72, 9)
+        color_cases.append((name, viewports, near_offset == -1 and not reverse, backing))
+        commands.extend(case(name, device, (*endpoints[0], *endpoints[1]), viewports, "/".join(colors), backing))
 
     with TemporaryDirectory() as directory:
         source = Path(directory) / "lines.txt"
@@ -144,18 +144,18 @@ def verify(executor):
             actual = read_frame(lines, context)
             expected = expected_inset(full, viewport, index, reverse, offset)
             compare_frame(actual, expected, context)
-    for name, viewports, color_shift in color_cases:
+    for name, viewports, color_shift, backing in color_cases:
         expect(lines, f"case {name}", name)
         expect(lines, "d3d ok", name)
         expect(lines, "d3ddev ok", name)
-        full = read_frame(lines, name)
+        full = read_frame(lines, name, backing)
         if not full:
             raise ValueError(f"{name}: expected visible pixels on the full target")
         if color_shift and set(full.values()) != {COLOR_PROBE_FULL}:
             raise ValueError(f"{name}: unexpected full-target color {set(full.values())}")
         for width, viewport in zip(COLOR_WIDTHS, viewports, strict=True):
             context = f"{name}, viewport {viewport}"
-            actual = read_frame(lines, context)
+            actual = read_frame(lines, context, backing)
             expected = {point: color for point, color in full.items() if inside(viewport, point)}
             if len(expected) != width:
                 raise ValueError(f"{context}: expected a pixel at all {width} positions")
