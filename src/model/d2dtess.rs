@@ -77,7 +77,10 @@ fn pair_lambda(l: &Line, o: &Line, first: bool) -> f64 {
 
 /// Evaluate the crossing from one line's original endpoints.
 pub(crate) fn pair_point(l: &Line, other: &Line, first: bool) -> (f64, f64) {
-    let lambda = pair_lambda(l, other, first);
+    span_point(l, pair_lambda(l, other, first))
+}
+
+fn span_point(l: &Line, lambda: f64) -> (f64, f64) {
     let (sx, sy, ex, ey) = (l.s.0 as f64, l.s.1 as f64, l.e.0 as f64, l.e.1 as f64);
     ((ex - sx) * lambda + sx, (ey - sy) * lambda + sy)
 }
@@ -1075,7 +1078,15 @@ fn intersection_point(
     }
     let l = lines.get(k).ok_or_else(bad)?;
     let other = lines.get(o).ok_or_else(bad)?;
-    Ok(pair_point(l, other, k < o))
+    let point = pair_point(l, other, k < o);
+    // If the binary64 determinants cancel, retain the interpolation
+    // from the same endpoints using the fraction measured by the sweep.
+    if (point.0.is_nan() || point.1.is_nan())
+        && let Some(&(_, numerator, denominator, _)) = pair.iter().find(|&&(line, _, _, partner)| line == k && partner == o)
+    {
+        return Ok(span_point(l, W::from(numerator).to_f64() / W::from(denominator).to_f64()));
+    }
+    Ok(point)
 }
 
 fn scan_in(wind: bool, figs: &[Vec<(i128, i128)>], workspace_factor: W) -> Res<Scan> {
