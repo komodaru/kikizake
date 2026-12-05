@@ -1184,3 +1184,135 @@ d3dclear 0xff020509
 d3dtri 0xffd835a2 -1 88 -6 25 119 53
 d3ddump
 end
+case wire-guard-inset-rgb-24-orthogonal
+d3d 7
+d3ddev rgb 24 10 9
+d3drs set 22 1
+d3drs set 8 2
+d3drs set 9 2
+d3dclear 0xff01070d
+d3dviewport 2 3 5 4
+d3dtri 0xff74d116 51 83 -70001 83 51 70135
+d3ddump
+end
+case wire-guard-inset-rgb-24-diagonal
+d3d 7
+d3ddev rgb 24 10 9
+d3drs set 22 1
+d3drs set 8 2
+d3drs set 9 2
+d3dclear 0xff01070d
+d3dviewport 2 3 5 4
+d3dtri 0xff74d116 69 71 81 83 2026410 2026412
+d3ddump
+end
+case wire-guard-inset-rgb-24-mixed
+d3d 7
+d3ddev rgb 24 10 9
+d3drs set 22 1
+d3drs set 8 2
+d3drs set 9 2
+d3dclear 0xff01070d
+d3dviewport 2 3 5 4
+d3dtri 0xff74d116 79 88 -131000 -130991 -131000 131167
+d3ddump
+end
+case wire-guard-inset-mmx-32-orthogonal
+d3d 7
+d3ddev mmx 32 10 9
+d3drs set 22 1
+d3drs set 8 2
+d3drs set 9 2
+d3dclear 0xff01070d
+d3dviewport 2 3 5 4
+d3dtri 0xff74d116 51 83 -70001 83 51 70135
+d3ddump
+end
+case wire-guard-inset-mmx-32-diagonal
+d3d 7
+d3ddev mmx 32 10 9
+d3drs set 22 1
+d3drs set 8 2
+d3drs set 9 2
+d3dclear 0xff01070d
+d3dviewport 2 3 5 4
+d3dtri 0xff74d116 69 71 81 83 2026410 2026412
+d3ddump
+end
+case wire-guard-inset-mmx-32-mixed
+d3d 7
+d3ddev mmx 32 10 9
+d3drs set 22 1
+d3drs set 8 2
+d3drs set 9 2
+d3dclear 0xff01070d
+d3dviewport 2 3 5 4
+d3dtri 0xff74d116 79 88 -131000 -130991 -131000 131167
+d3ddump
+end
+case wire-guard-inset-rgb-555-orthogonal
+d3d 7
+d3ddev rgb 555 10 9
+d3drs set 22 1
+d3drs set 8 2
+d3drs set 9 2
+d3dclear 0xff01070d
+d3dviewport 2 3 5 4
+d3dtri 0xff74d116 51 83 -70001 83 51 70135
+d3ddump
+end
+case wire-guard-inset-rgb-555-diagonal
+d3d 7
+d3ddev rgb 555 10 9
+d3drs set 22 1
+d3drs set 8 2
+d3drs set 9 2
+d3dclear 0xff01070d
+d3dviewport 2 3 5 4
+d3dtri 0xff74d116 69 71 81 83 2026410 2026412
+d3ddump
+end
+case wire-guard-inset-rgb-555-mixed
+d3d 7
+d3ddev rgb 555 10 9
+d3drs set 22 1
+d3drs set 8 2
+d3drs set 9 2
+d3dclear 0xff01070d
+d3dviewport 2 3 5 4
+d3dtri 0xff74d116 79 88 -131000 -130991 -131000 131167
+d3ddump
+end
+case wire-guard-inset-mmx-565-orthogonal
+d3d 7
+d3ddev mmx 565 10 9
+d3drs set 22 1
+d3drs set 8 2
+d3drs set 9 2
+d3dclear 0xff01070d
+d3dviewport 2 3 5 4
+d3dtri 0xff74d116 51 83 -70001 83 51 70135
+d3ddump
+end
+case wire-guard-inset-mmx-565-diagonal
+d3d 7
+d3ddev mmx 565 10 9
+d3drs set 22 1
+d3drs set 8 2
+d3drs set 9 2
+d3dclear 0xff01070d
+d3dviewport 2 3 5 4
+d3dtri 0xff74d116 69 71 81 83 2026410 2026412
+d3ddump
+end
+case wire-guard-inset-mmx-565-mixed
+d3d 7
+d3ddev mmx 565 10 9
+d3drs set 22 1
+d3drs set 8 2
+d3drs set 9 2
+d3dclear 0xff01070d
+d3dviewport 2 3 5 4
+d3dtri 0xff74d116 79 88 -131000 -130991 -131000 131167
+d3ddump
+end

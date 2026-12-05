@@ -1830,7 +1830,18 @@ fn draw_tri(dev: &mut Device, st: &States, tri: &Tri) -> Res<()> {
         (Fill::Point, Family::Soft { .. } | Family::Hw { .. }) => point_writes(family, dev.ver, st, tri, w, h)?,
         (Fill::Wireframe, Family::Soft { .. } | Family::Hw { .. }) => {
             if matches!(family, Family::Soft { .. }) && dev.ver == Ver::V7 && dev.viewport.is_some() && !in_guard(&v) {
-                super::approx(open::D3D7_TRI_CLIP)?;
+                let [a, b, c] = v;
+                let measured_edges = [a, b, c].into_iter().all(|(x, y)| {
+                    x.unsigned_abs() <= 1 << 22 && y.unsigned_abs() <= 1 << 22
+                }) && [(a, b), (b, c), (c, a)].into_iter().all(|((ax, ay), (bx, by))| {
+                    ax == bx || ay == by || guard_diagonal_phase([(ax, ay), (bx, by)])
+                });
+                let solid_color = st.flat || tri.c.into_iter().all(|color| color == tri.c[0]);
+                if !(measured_edges && solid_color && rt.depth.is_none() && st.lastpixel
+                    && st.blend.is_none() && st.alphatest.is_none() && st.fog.is_none() && !st.specular)
+                {
+                    super::approx(open::D3D7_TRI_CLIP)?;
+                }
             }
             edge_writes(family, dev.ver, st, tri, w, h)?
         }
