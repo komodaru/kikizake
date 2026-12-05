@@ -42880,3 +42880,39 @@ d3dclear 0xff482241
 d3dtri 0xff467ad3/0xff381eef/0xff930d88 51 -36 -29 240 217 154
 d3ddump
 end
+case hal-wide-enclosure-hal-maximum-apex
+d3d 7
+d3ddev hal 32 8 7
+d3drs set 22 1
+d3drs set 9 1
+d3dclear 0
+d3dtri 0xff74d116 -2147483648 -2147483648 2147483647 -2147483648 80 2147483647
+d3ddump
+end
+case hal-wide-enclosure-tnl-maximum-side
+d3d 7
+d3ddev tnl 32 9 8
+d3drs set 22 1
+d3drs set 9 2
+d3dclear 0
+d3dtri 0xff74d116 -2147483648 -2147483648 2147483647 96 -2147483648 2147483647
+d3ddump
+end
+case hal-wide-enclosure-hal-small-viewport
+d3d 7
+d3ddev hal 32 1 1
+d3drs set 22 1
+d3drs set 9 1
+d3dclear 0
+d3dtri 0xff74d116 -268435456 -268435456 268435456 -268435456 80 268435456
+d3ddump
+end
+case hal-wide-enclosure-tnl-diagonal-margin
+d3d 7
+d3ddev tnl 32 7 8
+d3drs set 22 1
+d3drs set 9 2
+d3dclear 0
+d3dtri 0xff74d116 -1073741824 -1073754112 1073741824 1073729536 -1073741824 1073741824
+d3ddump
+end
