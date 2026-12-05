@@ -454,13 +454,18 @@ fn stripe_pixels(lines: &[String], width: usize, height: usize) -> Vec<u8> {
     }).collect()
 }
 
-fn check_opacity_mask_dpi_crop(cases: &[case::Case], recorded: &case::Output, context: &model::ModelContext) {
+fn check_opacity_mask_dpi_crop(cases: &[case::Case], recorded: &case::Output, strict: &case::Output, context: &model::ModelContext) {
     for (w, h) in [(2_i32, 5_i32), (2, 8), (3, 5), (8, 11)] {
         for dpi in [96, 144] {
             for axis in ["x", "y"] {
                 let sample = |parity| {
                     let name = format!("opacity-mask-filtered-dpi-crop-{w}x{h}-{dpi}-{axis}-{parity}");
                     let reference = recorded.cases.iter().find(|(n, _)| n == &name).expect("missing stripe recording");
+                    if w == 3 || (axis == "y" && (matches!((w, h), (2, 5) | (8, 11))
+                        || (w == 2 && h == 8 && dpi == 144)))
+                    {
+                        assert_eq!(strict.cases.iter().find(|(n, _)| n == &name), Some(reference), "{name}");
+                    }
                     let probe = cases.iter().find(|case| case.name == name).expect("missing stripe case");
                     let fitted = context.evaluate(|| model::run_case(probe)).unwrap();
                     [stripe_pixels(&reference.1, 12, 6), stripe_pixels(&fitted, 12, 6)]
@@ -496,7 +501,7 @@ fn check_opacity_mask_dpi_crop(cases: &[case::Case], recorded: &case::Output, co
     }
 }
 
-fn check_opacity_mask_quarter_stripes(cases: &[case::Case], recorded: &case::Output, context: &model::ModelContext) {
+fn check_opacity_mask_quarter_stripes(cases: &[case::Case], recorded: &case::Output, strict: &case::Output, context: &model::ModelContext) {
     let mut changed_pairs = 0;
     for (w, h) in [(2_i32, 2_i32), (2, 5), (3, 5)] {
         for (crop, width, source_span) in [("binary", 2, 24), ("fractional", 3, 22)] {
@@ -505,6 +510,9 @@ fn check_opacity_mask_quarter_stripes(cases: &[case::Case], recorded: &case::Out
                     let sample = |parity, suffix, target| {
                         let name = format!("opacity-mask-filtered-quarter-stripe-{w}x{h}-{crop}-{turn}-{axis}-{parity}{suffix}");
                         let reference = recorded.cases.iter().find(|(n, _)| n == &name).expect("missing rotated stripe recording");
+                        if w == 3 || (w == 2 && h == 5 && axis == "y") {
+                            assert_eq!(strict.cases.iter().find(|(n, _)| n == &name), Some(reference), "{name}");
+                        }
                         let probe = cases.iter().find(|case| case.name == name).expect("missing rotated stripe case");
                         let fitted = context.evaluate(|| model::run_case(probe)).unwrap();
                         [stripe_pixels(&reference.1, target, target), stripe_pixels(&fitted, target, target)]
@@ -677,7 +685,7 @@ fn models_match_windows() {
             }
             // These suites have deterministic, fully modeled output on their recorded architectures.
             // A wildcard, missing result or newly unmodeled case must fail this comparison.
-            if matches!(*s, "ntstr" | "ntcase" | "glstipple" | "d2dhugecurve" | "d2dgradientmap" | "d2droundturn" | "d2doutlinehollow" | "d2dwidenworld" | "d2dwidenstyle" | "d2dwidendash" | "d2dwidendashcurve" | "d3d7rowspill" | "d3d7rampclip" | "d3d7shade")
+            if matches!(*s, "ntstr" | "ntcase" | "glstipple" | "d2d" | "d2dhugecurve" | "d2dgradientmap" | "d2droundturn" | "d2doutlinehollow" | "d2dwidenworld" | "d2dwidenstyle" | "d2dwidendash" | "d2dwidendashcurve" | "d3d7" | "d3d7dev" | "d3d7wide" | "d3d7rowspill" | "d3d7rampclip" | "d3d7shade")
                 && (status != 0 || !want.lines().eq(g.lines()))
             {
                 bad.push(format!("{s}-{arch}: expected a successful recording and exact output for every operation"));
@@ -877,9 +885,11 @@ fn models_match_windows() {
                 }
             }
             if *s == "d2dlimits" {
-                let native = case::parse_output(&g);
-                let modeled = case::parse_output(&want);
-                let cases = native.cases.iter().filter(|(name, _)| name.starts_with("shared-vertex-sinks-"));
+                let exact = |(name, _): &&(String, Vec<String>)| !name.starts_with("opacity-mask-filtered-");
+                if !modeled.cases.iter().filter(exact).eq(recorded.cases.iter().filter(exact)) {
+                    bad.push(format!("{s}-{arch}: expected exact output outside filtered opacity-mask cases"));
+                }
+                let cases = recorded.cases.iter().filter(|(name, _)| name.starts_with("shared-vertex-sinks-"));
                 assert_eq!(cases.clone().count(), 6, "{s}-{arch} shared vertex recordings");
                 for reference in cases {
                     let name = &reference.0;
@@ -936,6 +946,27 @@ fn models_match_windows() {
                     "opacity-mask-filtered-affine-mixed-dpi-bgra-mixed-target-bitmap",
                     "opacity-mask-filtered-affine-mixed-dpi-a8-custom-bitmap",
                     "opacity-mask-filtered-affine-mixed-dpi-a8-clipped-shear",
+                    "opacity-mask-filtered-affine-fractional-scale-a8-cropped-shear",
+                    "opacity-mask-filtered-affine-fractional-scale-a8-full-mixed",
+                    "opacity-mask-filtered-affine-fractional-scale-bgra-cropped-mixed",
+                    "opacity-mask-filtered-affine-fractional-scale-bgra-full-reflected",
+                    "opacity-mask-filtered-non-power-of-two",
+                    "opacity-mask-filtered-visible-ratio-a8-reflected-anisotropic-dpi",
+                    "opacity-mask-filtered-visible-ratio-bgra-scaled-axes",
+                    "opacity-mask-filtered-visible-ratio-a8-quarter-turn-anisotropic-dpi",
+                    "opacity-mask-filtered-visible-ratio-bgra-quarter-turn-scaled",
+                    "opacity-mask-filtered-visible-affine-ratio-a8-shear",
+                    "opacity-mask-filtered-visible-affine-ratio-bgra-reflected-shear",
+                    "opacity-mask-filtered-visible-affine-ratio-bgra-target-dpi",
+                    "opacity-mask-filtered-visible-affine-ratio-a8-bitmap-dpi-reflected",
+                    "opacity-mask-filtered-clamped-phase-reflected-a8-first-column",
+                    "opacity-mask-filtered-clamped-phase-reflected-bgra-first-row",
+                    "opacity-mask-filtered-clamped-phase-scaled-bgra-last-column",
+                    "opacity-mask-filtered-clamped-phase-quantized-bgra-first-row",
+                    "opacity-mask-filtered-clipped-phase-stripe-aliased",
+                    "opacity-mask-filtered-clipped-phase-affine-aliased",
+                    "opacity-mask-filtered-clipped-phase-affine-antialiased",
+                    "opacity-mask-filtered-clipped-phase-affine-nested",
                 ] {
                     let reference = expected.cases.iter().find(|(n, _)| n == name)
                         .expect("missing Windows recording of a fine opacity-mask scale");
@@ -962,6 +993,7 @@ fn models_match_windows() {
                     "opacity-mask-filtered-constant-axis-sample-boundary-control",
                     "opacity-mask-filtered-visible-affine-bgra-wider-control",
                     "opacity-mask-filtered-affine-mixed-dpi-outside-dpi-grid-control",
+                    "opacity-mask-filtered-affine-fractional-scale-off-grid-control",
                 ] {
                     assert!(expected.cases.iter().any(|(name, _)| name == boundary), "{s}-{arch} {boundary}");
                     let model = actual.cases.iter().find(|(name, _)| name == boundary)
@@ -989,8 +1021,8 @@ fn models_match_windows() {
                 }
                 let mut context = model::ModelContext::recorded(arch, &g);
                 context.fitted = model::Fitted::Answered;
-                check_opacity_mask_dpi_crop(&cases, &expected, &context);
-                check_opacity_mask_quarter_stripes(&cases, &expected, &context);
+                check_opacity_mask_dpi_crop(&cases, &expected, &actual, &context);
+                check_opacity_mask_quarter_stripes(&cases, &expected, &actual, &context);
                 let fitted_masks = cases.iter().filter(|c| {
                     c.name.starts_with("opacity-mask-filtered-other-extent-")
                         || c.name.starts_with("opacity-mask-filtered-a8-row-width-")
@@ -1463,8 +1495,10 @@ fn models_match_windows() {
                         || name.starts_with("wire-guard-inset-")
                         || name.starts_with("line-guard-rational-phase-")
                         || name.starts_with("wire-guard-rational-phase-")
+                        || name.starts_with("line-guard-integral-crossings-")
+                        || name.starts_with("wire-guard-integral-crossings-")
                 });
-                assert_eq!(edge_cases.clone().count(), 181, "{s}-{arch} edge recordings");
+                assert_eq!(edge_cases.clone().count(), 185, "{s}-{arch} edge recordings");
                 for reference in edge_cases {
                     let name = &reference.0;
                     let modeled = actual.cases.iter().find(|(n, _)| n == name);

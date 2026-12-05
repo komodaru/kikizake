@@ -306,6 +306,166 @@ case widen-style-round-reversal-reflected-outside-negative-closed
 d2path 0 alt m 4 0 0 0 2 -0.00021 2 0.99979 z
 d2widenstyle 0 2.5 0.25 0 0 0 2 10 0 0
 end
+case widen-style-affine-round-reversal-sheared-exact-open
+d2path 0 alt m -.5 0 3.5 0 1.5 0 1.5 1 o
+d2widenstyle 0 2.5 .25 0 0 0 2 10 0 0 1.25 .375 -.5 .875 .3 -.45
+end
+case widen-style-affine-round-reversal-sheared-exact-closed
+d2path 0 alt m -.5 0 3.5 0 1.5 0 1.5 1 z
+d2widenstyle 0 2.5 .25 0 0 0 2 10 0 0 1.25 .375 -.5 .875 .3 -.45
+end
+case widen-style-affine-round-reversal-sheared-positive-small-open
+d2path 0 alt m -.5 0 3.5 0 1.5 0.00019 1.5 1.00019 o
+d2widenstyle 0 2.5 .25 0 0 0 2 10 0 0 1.25 .375 -.5 .875 .3 -.45
+end
+case widen-style-affine-round-reversal-sheared-positive-small-closed
+d2path 0 alt m -.5 0 3.5 0 1.5 0.00019 1.5 1.00019 z
+d2widenstyle 0 2.5 .25 0 0 0 2 10 0 0 1.25 .375 -.5 .875 .3 -.45
+end
+case widen-style-affine-round-reversal-sheared-negative-small-open
+d2path 0 alt m -.5 0 3.5 0 1.5 -0.00019 1.5 0.99981 o
+d2widenstyle 0 2.5 .25 0 0 0 2 10 0 0 1.25 .375 -.5 .875 .3 -.45
+end
+case widen-style-affine-round-reversal-sheared-negative-small-closed
+d2path 0 alt m -.5 0 3.5 0 1.5 -0.00019 1.5 0.99981 z
+d2widenstyle 0 2.5 .25 0 0 0 2 10 0 0 1.25 .375 -.5 .875 .3 -.45
+end
+case widen-style-affine-round-reversal-sheared-positive-large-open
+d2path 0 alt m -.5 0 3.5 0 1.5 0.001 1.5 1.001 o
+d2widenstyle 0 2.5 .25 0 0 0 2 10 0 0 1.25 .375 -.5 .875 .3 -.45
+end
+case widen-style-affine-round-reversal-sheared-positive-large-closed
+d2path 0 alt m -.5 0 3.5 0 1.5 0.001 1.5 1.001 z
+d2widenstyle 0 2.5 .25 0 0 0 2 10 0 0 1.25 .375 -.5 .875 .3 -.45
+end
+case widen-style-affine-round-reversal-sheared-negative-large-open
+d2path 0 alt m -.5 0 3.5 0 1.5 -0.001 1.5 0.999 o
+d2widenstyle 0 2.5 .25 0 0 0 2 10 0 0 1.25 .375 -.5 .875 .3 -.45
+end
+case widen-style-affine-round-reversal-sheared-negative-large-closed
+d2path 0 alt m -.5 0 3.5 0 1.5 -0.001 1.5 0.999 z
+d2widenstyle 0 2.5 .25 0 0 0 2 10 0 0 1.25 .375 -.5 .875 .3 -.45
+end
+case widen-style-affine-round-reversal-reflected-exact-open
+d2path 0 alt m -.5 0 3.5 0 1.5 0 1.5 1 o
+d2widenstyle 0 2.5 .25 0 0 0 2 10 0 0 -1 .125 .5 .75 -2 3
+end
+case widen-style-affine-round-reversal-reflected-exact-closed
+d2path 0 alt m -.5 0 3.5 0 1.5 0 1.5 1 z
+d2widenstyle 0 2.5 .25 0 0 0 2 10 0 0 -1 .125 .5 .75 -2 3
+end
+case widen-style-affine-round-reversal-reflected-positive-small-open
+d2path 0 alt m -.5 0 3.5 0 1.5 0.00019 1.5 1.00019 o
+d2widenstyle 0 2.5 .25 0 0 0 2 10 0 0 -1 .125 .5 .75 -2 3
+end
+case widen-style-affine-round-reversal-reflected-positive-small-closed
+d2path 0 alt m -.5 0 3.5 0 1.5 0.00019 1.5 1.00019 z
+d2widenstyle 0 2.5 .25 0 0 0 2 10 0 0 -1 .125 .5 .75 -2 3
+end
+case widen-style-affine-round-reversal-reflected-negative-small-open
+d2path 0 alt m -.5 0 3.5 0 1.5 -0.00019 1.5 0.99981 o
+d2widenstyle 0 2.5 .25 0 0 0 2 10 0 0 -1 .125 .5 .75 -2 3
+end
+case widen-style-affine-round-reversal-reflected-negative-small-closed
+d2path 0 alt m -.5 0 3.5 0 1.5 -0.00019 1.5 0.99981 z
+d2widenstyle 0 2.5 .25 0 0 0 2 10 0 0 -1 .125 .5 .75 -2 3
+end
+case widen-style-affine-round-reversal-reflected-positive-large-open
+d2path 0 alt m -.5 0 3.5 0 1.5 0.001 1.5 1.001 o
+d2widenstyle 0 2.5 .25 0 0 0 2 10 0 0 -1 .125 .5 .75 -2 3
+end
+case widen-style-affine-round-reversal-reflected-positive-large-closed
+d2path 0 alt m -.5 0 3.5 0 1.5 0.001 1.5 1.001 z
+d2widenstyle 0 2.5 .25 0 0 0 2 10 0 0 -1 .125 .5 .75 -2 3
+end
+case widen-style-affine-round-reversal-reflected-negative-large-open
+d2path 0 alt m -.5 0 3.5 0 1.5 -0.001 1.5 0.999 o
+d2widenstyle 0 2.5 .25 0 0 0 2 10 0 0 -1 .125 .5 .75 -2 3
+end
+case widen-style-affine-round-reversal-reflected-negative-large-closed
+d2path 0 alt m -.5 0 3.5 0 1.5 -0.001 1.5 0.999 z
+d2widenstyle 0 2.5 .25 0 0 0 2 10 0 0 -1 .125 .5 .75 -2 3
+end
+case widen-style-affine-round-reversal-anisotropic-exact-open
+d2path 0 alt m -.5 0 3.5 0 1.5 0 1.5 1 o
+d2widenstyle 0 2.5 .25 0 0 0 2 10 0 0 8 0 0 .015625 1.125 -2.75
+end
+case widen-style-affine-round-reversal-anisotropic-exact-closed
+d2path 0 alt m -.5 0 3.5 0 1.5 0 1.5 1 z
+d2widenstyle 0 2.5 .25 0 0 0 2 10 0 0 8 0 0 .015625 1.125 -2.75
+end
+case widen-style-affine-round-reversal-anisotropic-positive-small-open
+d2path 0 alt m -.5 0 3.5 0 1.5 0.00019 1.5 1.00019 o
+d2widenstyle 0 2.5 .25 0 0 0 2 10 0 0 8 0 0 .015625 1.125 -2.75
+end
+case widen-style-affine-round-reversal-anisotropic-positive-small-closed
+d2path 0 alt m -.5 0 3.5 0 1.5 0.00019 1.5 1.00019 z
+d2widenstyle 0 2.5 .25 0 0 0 2 10 0 0 8 0 0 .015625 1.125 -2.75
+end
+case widen-style-affine-round-reversal-anisotropic-negative-small-open
+d2path 0 alt m -.5 0 3.5 0 1.5 -0.00019 1.5 0.99981 o
+d2widenstyle 0 2.5 .25 0 0 0 2 10 0 0 8 0 0 .015625 1.125 -2.75
+end
+case widen-style-affine-round-reversal-anisotropic-negative-small-closed
+d2path 0 alt m -.5 0 3.5 0 1.5 -0.00019 1.5 0.99981 z
+d2widenstyle 0 2.5 .25 0 0 0 2 10 0 0 8 0 0 .015625 1.125 -2.75
+end
+case widen-style-affine-round-reversal-anisotropic-positive-large-open
+d2path 0 alt m -.5 0 3.5 0 1.5 0.001 1.5 1.001 o
+d2widenstyle 0 2.5 .25 0 0 0 2 10 0 0 8 0 0 .015625 1.125 -2.75
+end
+case widen-style-affine-round-reversal-anisotropic-positive-large-closed
+d2path 0 alt m -.5 0 3.5 0 1.5 0.001 1.5 1.001 z
+d2widenstyle 0 2.5 .25 0 0 0 2 10 0 0 8 0 0 .015625 1.125 -2.75
+end
+case widen-style-affine-round-reversal-anisotropic-negative-large-open
+d2path 0 alt m -.5 0 3.5 0 1.5 -0.001 1.5 0.999 o
+d2widenstyle 0 2.5 .25 0 0 0 2 10 0 0 8 0 0 .015625 1.125 -2.75
+end
+case widen-style-affine-round-reversal-anisotropic-negative-large-closed
+d2path 0 alt m -.5 0 3.5 0 1.5 -0.001 1.5 0.999 z
+d2widenstyle 0 2.5 .25 0 0 0 2 10 0 0 8 0 0 .015625 1.125 -2.75
+end
+case widen-style-affine-round-reversal-near-singular-exact-open
+d2path 0 alt m -.5 0 3.5 0 1.5 0 1.5 1 o
+d2widenstyle 0 2.5 .25 0 0 0 2 10 0 0 1 1 .75 .7505 12 -7
+end
+case widen-style-affine-round-reversal-near-singular-exact-closed
+d2path 0 alt m -.5 0 3.5 0 1.5 0 1.5 1 z
+d2widenstyle 0 2.5 .25 0 0 0 2 10 0 0 1 1 .75 .7505 12 -7
+end
+case widen-style-affine-round-reversal-near-singular-positive-small-open
+d2path 0 alt m -.5 0 3.5 0 1.5 0.00019 1.5 1.00019 o
+d2widenstyle 0 2.5 .25 0 0 0 2 10 0 0 1 1 .75 .7505 12 -7
+end
+case widen-style-affine-round-reversal-near-singular-positive-small-closed
+d2path 0 alt m -.5 0 3.5 0 1.5 0.00019 1.5 1.00019 z
+d2widenstyle 0 2.5 .25 0 0 0 2 10 0 0 1 1 .75 .7505 12 -7
+end
+case widen-style-affine-round-reversal-near-singular-negative-small-open
+d2path 0 alt m -.5 0 3.5 0 1.5 -0.00019 1.5 0.99981 o
+d2widenstyle 0 2.5 .25 0 0 0 2 10 0 0 1 1 .75 .7505 12 -7
+end
+case widen-style-affine-round-reversal-near-singular-negative-small-closed
+d2path 0 alt m -.5 0 3.5 0 1.5 -0.00019 1.5 0.99981 z
+d2widenstyle 0 2.5 .25 0 0 0 2 10 0 0 1 1 .75 .7505 12 -7
+end
+case widen-style-affine-round-reversal-near-singular-positive-large-open
+d2path 0 alt m -.5 0 3.5 0 1.5 0.001 1.5 1.001 o
+d2widenstyle 0 2.5 .25 0 0 0 2 10 0 0 1 1 .75 .7505 12 -7
+end
+case widen-style-affine-round-reversal-near-singular-positive-large-closed
+d2path 0 alt m -.5 0 3.5 0 1.5 0.001 1.5 1.001 z
+d2widenstyle 0 2.5 .25 0 0 0 2 10 0 0 1 1 .75 .7505 12 -7
+end
+case widen-style-affine-round-reversal-near-singular-negative-large-open
+d2path 0 alt m -.5 0 3.5 0 1.5 -0.001 1.5 0.999 o
+d2widenstyle 0 2.5 .25 0 0 0 2 10 0 0 1 1 .75 .7505 12 -7
+end
+case widen-style-affine-round-reversal-near-singular-negative-large-closed
+d2path 0 alt m -.5 0 3.5 0 1.5 -0.001 1.5 0.999 z
+d2widenstyle 0 2.5 .25 0 0 0 2 10 0 0 1 1 .75 .7505 12 -7
+end
 case widen-hollow-open-mm
 d2path 0 alt m 0 0 4 0 5 3 o m 1 2 5 2 6 4 o
 d2widenstyle 0 2 .25 2 1 0 2 10 0 0
