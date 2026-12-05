@@ -9,7 +9,7 @@ use std::cmp::Ordering;
 use std::collections::HashMap;
 
 use super::d2d::{bounds_all, curve_points, flatten_t, mul, shape, Fig, Geom, M, Seg, IDENTITY};
-use super::d2dtess::{cross, cuts, head_direction_order, head_order, output_coordinate, pair_point, snap_workspace, sweep, tail_direction_order, workspace_coordinate, workspace_point, Line, Pt, Q, Workspace, I};
+use super::d2dtess::{compare_x, cross, cuts, head_direction_order, head_order, output_coordinate, pair_point, snap_workspace, sweep, sweep_row, tail_direction_order, workspace_coordinate, workspace_point, Line, Pt, Q, Workspace, I};
 use super::{Fail, Res};
 use crate::spec::{clause, hit, open};
 
@@ -1717,7 +1717,7 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                 }
                 continue;
             }
-            if outline_path {
+            if outline_path || workspace.centered && op == Op::Outline {
                 figure_starts.push(lines.len());
             }
             let closed = !hollow || f.closed || repeats_start;
@@ -1844,7 +1844,7 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
         }
         let x = evs[g].0;
         let mut news = Vec::new();
-        let mut centered_horizontal_crossing = None;
+        let mut centered_original_crossing = None;
         for &(_, i, k) in &evs[g..h] {
             let (v, resume) = if x.whole() {
                 let point = x.f64();
@@ -1888,14 +1888,52 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                 }
                 let first_cut = a != Q::int(first.s).f64();
                 let other_cut = c != Q::int(other.s).f64();
-                // At a centered horizontal crossing, a recut sloped span can
-                // report the crossing from the original spans to the sink.
-                // The sweep continues from the rounded recut position.
-                if workspace.centered && first_straight && other_straight && first_cut && !other_cut
-                    && other.s.1 == other.e.1
-                    && first.s.0 != first.e.0 && first.s.1 != first.e.1
-                {
-                    centered_horizontal_crossing = Some((i, j, pair_point(first, other, i < j)));
+                // Sink coordinates can come from the original spans. Each
+                // edge still resumes the sweep from its rounded recut point.
+                if workspace.centered && first_straight && other_straight && !other_cut {
+                    let start = Q::int(other.s);
+                    if op == Op::Outline && !first_cut && other.s.0 != other.e.0
+                        && sweep(Q::int(first.s), start).is_lt()
+                    {
+                        centered_original_crossing = Some((i, j, pair_point(first, other, i < j)));
+                    }
+                    if first_cut && first.s.0 != first.e.0 && first.s.1 != first.e.1 {
+                        if other.s.1 == other.e.1 {
+                            centered_original_crossing = Some((i, j, pair_point(first, other, i < j)));
+                        } else if other.s.0 != other.e.0 || op == Op::Outline {
+                            let before = *on.get(i).and_then(|positions| positions.get(k.wrapping_sub(1)))
+                                .ok_or_else(bad)?;
+                            let next_row = Q::int((other.s.0, other.s.1.wrapping_sub(1)));
+                            if other.s.0 != other.e.0 && compare_x(before, start).is_eq()
+                                && sweep(start, before).is_lt() && sweep(before, next_row).is_le()
+                            {
+                                centered_original_crossing = Some((i, j, pair_point(other, first, j < i)));
+                            } else if op == Op::Outline && sweep_row(before, start).is_eq() {
+                                let left = Q::int((other.s.0.wrapping_sub(1), other.s.1));
+                                let right = Q::int((other.s.0.wrapping_add(1), other.s.1));
+                                if compare_x(before, left).is_ge() && compare_x(before, right).is_le() {
+                                    if other.s.0 != other.e.0 {
+                                        // The recut span anchors the crossing
+                                        // when both original spans are sloped.
+                                        centered_original_crossing = Some((i, j, pair_point(first, other, i < j)));
+                                    } else if compare_x(before, start).is_lt() {
+                                        // A vertical span anchors the point
+                                        // when its contour also extends right
+                                        // from the start along that row.
+                                        let next = figure_starts.partition_point(|&index| index <= j);
+                                        let start_line = *figure_starts.get(next.wrapping_sub(1)).ok_or_else(bad)?;
+                                        let end_line = figure_starts.get(next).copied().unwrap_or(lines.len());
+                                        let contour = lines.get(start_line..end_line).ok_or_else(bad)?;
+                                        if contour.iter().any(|line| {
+                                            line.e == other.s && line.s.1 == line.e.1 && line.s.0 > line.e.0
+                                        }) {
+                                            centered_original_crossing = Some((i, j, pair_point(other, first, j < i)));
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
                 let recut_hollow_axis = (first.dir == 0 || other.dir == 0)
                     && (first_cut || other_cut) && (exact.0 == 0.0 || exact.1 == 0.0);
@@ -1913,9 +1951,9 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
             };
             news.push((i, k, v, resume));
         }
-        if let Some((slope, axis, point)) = centered_horizontal_crossing
+        if let Some((i, j, point)) = centered_original_crossing
             && let [first, second] = news.as_mut_slice()
-            && ((first.0 == slope && second.0 == axis) || (first.0 == axis && second.0 == slope))
+            && ((first.0 == i && second.0 == j) || (first.0 == j && second.0 == i))
         {
             first.2 = point;
             second.2 = point;
@@ -2354,7 +2392,7 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                                     let predecessor = |head: usize| {
                                         let (_, forward) = parts.get(head).copied().flatten()?;
                                         let prev = if forward { head.checked_sub(1) } else { head.checked_add(1) }?;
-                                        (figure_starts.binary_search(&head.max(prev)).is_err()
+                                        ((!outline_path || figure_starts.binary_search(&head.max(prev)).is_err())
                                             && lines.get(prev)?.e == lines.get(head)?.s)
                                             .then_some(prev)
                                     };
