@@ -3186,3 +3186,72 @@ d3drs set 8 2
 d3dtri 0x2047f86b/0xc147f86b/0x7c47f86b -2158352 -2162432 3466091 3472976 3466091 -2162432
 d3ddump
 end
+case guard-near-corner-integral-line-low-low
+d3d 7
+d3ddev mmx 555 31 38
+d3dclear 0
+d3dviewport 3 4 26 32
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 16 0
+d3dline 0x20e2c167/0xc1e2c167 -2959988 -2968875 247 450
+d3ddump
+end
+case guard-near-corner-integral-line-low-high
+d3d 7
+d3ddev rgb 24 28 37
+d3dclear 0
+d3dviewport 3 5 23 30
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 16 1
+d3dline 0x20956319/0xc1956319 -2996573 2970548 388 182
+d3ddump
+end
+case guard-near-corner-integral-line-high-low
+d3d 7
+d3ddev rgb 565 25 40
+d3dclear 0
+d3dviewport 1 3 22 35
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 16 1
+d3dline 0x20d55900/0xc1d55900 302 221 913354 -920363
+d3ddump
+end
+case guard-near-corner-integral-wire-low-low
+d3d 7
+d3ddev mmx 32 34 38
+d3dclear 0
+d3dviewport 1 2 31 34
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 16 0
+d3drs set 8 2
+d3dtri 0x20f9c284/0xc1f9c284/0x7cf9c284 280 169 -2434875 -2430916 280 -2430916
+d3ddump
+end
+case guard-near-corner-integral-wire-high-high-two-cuts
+d3d 7
+d3ddev mmx 24 21 30
+d3dclear 0
+d3dviewport 4 2 15 26
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 16 0
+d3drs set 8 2
+d3dtri 0x20ab3a53/0xc1ab3a53/0x7cab3a53 2974940 2969169 -2581792 -2576539 2974993 -2576578
+d3ddump
+end
+case guard-near-corner-integral-wire-high-high-lastpixel
+d3d 7
+d3ddev rgb 32 24 41
+d3dclear 0
+d3dviewport 3 4 19 35
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 16 1
+d3drs set 8 2
+d3dtri 0x20912328/0xc1912328/0x7c912328 -3691391 -3682102 4084539 4074604 4084539 -3682102
+d3ddump
+end
