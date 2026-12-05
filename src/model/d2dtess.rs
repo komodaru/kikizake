@@ -46,7 +46,7 @@ impl Q {
     }
 }
 
-fn compare_x(a: Q, b: Q) -> Ordering {
+pub(crate) fn compare_x(a: Q, b: Q) -> Ordering {
     (a.x * b.d).cmp(&(b.x * a.d))
 }
 
@@ -56,7 +56,7 @@ pub(crate) fn sweep(a: Q, b: Q) -> Ordering {
     sweep_row(a, b).then_with(|| compare_x(b, a))
 }
 
-fn sweep_row(a: Q, b: Q) -> Ordering {
+pub(crate) fn sweep_row(a: Q, b: Q) -> Ordering {
     (b.y * a.d).cmp(&(a.y * b.d))
 }
 
