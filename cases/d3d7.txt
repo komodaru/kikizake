@@ -17904,6 +17904,133 @@ d3drs get 7
 d3dclear 0
 d3ddump
 end
+case viewport-rgb
+d3d 7
+d3dviewport 0 0 1 1
+d3ddev rgb 32 8 6 z16
+d3drs set 22 1
+d3drs set 9 1
+d3dclear 0x00020509 z 1000
+d3dviewport 2 1 4 3
+d3dclear 0x0072c53b z 501 0 2 4 6
+d3ddump
+d3dzdump
+d3dtri 0x0074d116 10 32 114 25 40 87 z 250
+d3ddump
+d3dzdump
+d3dviewport 3 2 4 3
+d3dclear 0x002060a0 4 0 8 3
+d3ddump
+d3dviewport 0 0 8 6
+d3dclear 0x00102030
+d3ddump
+d3dviewport 2 1 4 3
+d3ddev rgb 32 8 6 z16
+d3dclear 0x00405060 z 750
+d3ddump
+d3dzdump
+end
+case viewport-mmx
+d3d 7
+d3dviewport 0 0 1 1
+d3ddev mmx 32 8 6 z16
+d3drs set 22 1
+d3drs set 9 1
+d3dclear 0x00020509 z 1000
+d3dviewport 2 1 4 3
+d3dclear 0x0072c53b z 501 0 2 4 6
+d3ddump
+d3dzdump
+d3dtri 0x0074d116 10 32 114 25 40 87 z 250
+d3ddump
+d3dzdump
+d3dviewport 3 2 4 3
+d3dclear 0x002060a0 4 0 8 3
+d3ddump
+d3dviewport 0 0 8 6
+d3dclear 0x00102030
+d3ddump
+d3dviewport 2 1 4 3
+d3ddev mmx 32 8 6 z16
+d3dclear 0x00405060 z 750
+d3ddump
+d3dzdump
+end
+case viewport-hal
+d3d 7
+d3dviewport 0 0 1 1
+d3ddev hal 32 8 6 z16
+d3drs set 22 1
+d3drs set 9 1
+d3dclear 0x00020509 z 1000
+d3dviewport 2 1 4 3
+d3dclear 0x0072c53b z 501 0 2 4 6
+d3ddump
+d3dzdump
+d3dtri 0x0074d116 10 32 114 25 40 87 z 250
+d3ddump
+d3dzdump
+d3dviewport 3 2 4 3
+d3dclear 0x002060a0 4 0 8 3
+d3ddump
+d3dviewport 0 0 8 6
+d3dclear 0x00102030
+d3ddump
+d3dviewport 2 1 4 3
+d3ddev hal 32 8 6 z16
+d3dclear 0x00405060 z 750
+d3ddump
+d3dzdump
+end
+case viewport-tnl
+d3d 7
+d3dviewport 0 0 1 1
+d3ddev tnl 32 8 6 z16
+d3drs set 22 1
+d3drs set 9 1
+d3dclear 0x00020509 z 1000
+d3dviewport 2 1 4 3
+d3dclear 0x0072c53b z 501 0 2 4 6
+d3ddump
+d3dzdump
+d3dtri 0x0074d116 10 32 114 25 40 87 z 250
+d3ddump
+d3dzdump
+d3dviewport 3 2 4 3
+d3dclear 0x002060a0 4 0 8 3
+d3ddump
+d3dviewport 0 0 8 6
+d3dclear 0x00102030
+d3ddump
+d3dviewport 2 1 4 3
+d3ddev tnl 32 8 6 z16
+d3dclear 0x00405060 z 750
+d3ddump
+d3dzdump
+end
+case viewport-version-two
+d3d 2
+d3ddev rgb 32 8 6
+d3dviewport 2 1 4 3
+d3dclear 0x00405060
+d3ddump
+end
+case viewport-rgb-strokes
+d3d 7
+d3ddev rgb 32 11 9
+d3drs set 22 1
+d3drs set 9 2
+d3dclear 0x00020509
+d3dviewport 2 2 6 4
+d3dline 0x0074d116/0x001020b0 12 38 145 87
+d3ddump
+d3drs set 8 1
+d3dtri 0x0074d116/0x001020b0/0x00cb6213 41 42 164 17 142 127
+d3ddump
+d3drs set 8 2
+d3dtri 0x0074d116/0x001020b0/0x00cb6213 10 32 155 61 77 129
+d3ddump
+end
 case rs-high-2
 d3d 2
 d3ddev rgb 565 8 4

@@ -370,6 +370,7 @@ struct Device {
     /// the interface version that made it: 1 to 3 run d3dim.dll, 7 d3dim700.dll
     ver: Ver,
     rt: Target,
+    viewport: Option<crate::model::d3dim::Clip>,
     /// the ramp device's span buffer (crate::model::ramp)
     spans: crate::model::ramp::Spans,
 }
@@ -606,7 +607,7 @@ impl D3d7 {
                 }
             }
             "d3ddev" => return self.make_device(op, out),
-            "d3drs" | "d3dclear" | "d3dtri" | "d3dline" | "d3dfill" | "d3ddump" | "d3dzdump" => return self.draw(op, out),
+            "d3dviewport" | "d3drs" | "d3dclear" | "d3dtri" | "d3dline" | "d3dfill" | "d3ddump" | "d3dzdump" => return self.draw(op, out),
             _ => return Ok(false),
         }
         Ok(true)
@@ -689,7 +690,7 @@ impl D3d7 {
             z: vec![0; if depth.is_some() { k } else { 0 }],
             z_pad: vec![[0; 3]; if depth.is_some() { rows } else { 0 }],
         };
-        self.dev = Some(Device { heap: Heap::Intact, family, ver, spans: crate::model::ramp::Spans::default(), rt });
+        self.dev = Some(Device { heap: Heap::Intact, family, ver, spans: crate::model::ramp::Spans::default(), rt, viewport: None });
         if depth.is_some() {
             // MEASURED: ZENABLE is on when the target had a z-buffer
             self.rs.insert(Rs::ZEnable.id(), 1);
@@ -707,6 +708,25 @@ impl D3d7 {
             (Some(Ver::V7), Some(_)) => Some(DrawVer::V7),
         };
         match t[0].as_str() {
+            "d3dviewport" => {
+                let (x, y, w, h) = (vertex_coord(op, 1)?, vertex_coord(op, 2)?, vertex_coord(op, 3)?, vertex_coord(op, 4)?);
+                if t.len() != 5 || x < 0 || y < 0 || w < 1 || h < 1 {
+                    return Err(Fail::Bad);
+                }
+                let (Some(DrawVer::V7), Some(dev)) = (ver, self.dev.as_mut()) else {
+                    out.push("nodev".into());
+                    return Ok(true);
+                };
+                let r = x.checked_add(w).ok_or(Fail::Bad)?;
+                let b = y.checked_add(h).ok_or(Fail::Bad)?;
+                if r > dev.rt.w || b > dev.rt.h {
+                    return Err(Fail::Bad);
+                }
+                let inset = x != 0 || y != 0 || r != dev.rt.w || b != dev.rt.h;
+                dev.viewport = inset.then_some(crate::model::d3dim::Clip { l: x, t: y, r, b });
+                hit(clause::D3D7_VIEWPORT);
+                out.push("d3dviewport ok".into());
+            }
             "d3drs" => {
                 let set = match t.get(1).map(String::as_str) {
                     Some("set") => true,
@@ -789,9 +809,14 @@ impl D3d7 {
                     },
                     // MEASURED (d3d7dev farcolour-7-*, farline-7-*): d3dim700's front end cuts a
                     // line with an end past the guard band at the band (clean-room notes D.1)
-                    Family::Soft { .. } if d.ver == Ver::V7 && !in_guard(&v) => match guard_clip([(v[0], col(c)), (v[1], col(c1))])? {
-                        Some((e, cs)) => soft_line(&st, e, cs, d.rt.w, d.rt.h)?,
-                        None => Vec::new(),
+                    Family::Soft { .. } if d.ver == Ver::V7 && !in_guard(&v) => {
+                        if d.viewport.is_some() {
+                            super::approx(open::D3D7_TRI_CLIP)?;
+                        }
+                        match guard_clip([(v[0], col(c)), (v[1], col(c1))])? {
+                            Some((e, cs)) => soft_line(&st, e, cs, d.rt.w, d.rt.h)?,
+                            None => Vec::new(),
+                        }
                     },
                     // (two colours: each end its own, the walk's or the planes' (D3D7.GOURAUD);
                     // d3dim.dll's lines past the guard band too: the walk whole, MEASURED d3d7dev
@@ -920,8 +945,9 @@ fn clear(ver: DrawVer, d: &mut Device, c: u32, z: Option<f32>, r: Option<(i64, i
         }
     };
     let (x0, y0, x1, y1) = r.unwrap_or((0, 0, rt.w, rt.h));
-    for y in y0.max(0)..y1.min(rt.h) {
-        for x in x0.max(0)..x1.min(rt.w) {
+    let (l, t, r, b) = d.viewport.as_ref().map_or((0, 0, rt.w, rt.h), |v| (v.l, v.t, v.r, v.b));
+    for y in y0.max(t)..y1.min(b) {
+        for x in x0.max(l)..x1.min(r) {
             let k = usize::try_from(y * rt.w + x).map_err(|_| Fail::Bad)?;
             rt.px[k] = v;
             if let Some(zv) = zv {
@@ -1751,7 +1777,12 @@ fn draw_tri(dev: &mut Device, st: &States, tri: &Tri) -> Res<()> {
         }
         (Fill::Solid, Family::Soft { .. }) => soft_writes(st, tri, w, h, rt.fmt)?,
         (Fill::Point, Family::Soft { .. } | Family::Hw { .. }) => point_writes(family, dev.ver, st, tri, w, h)?,
-        (Fill::Wireframe, Family::Soft { .. } | Family::Hw { .. }) => edge_writes(family, dev.ver, st, tri, w, h)?,
+        (Fill::Wireframe, Family::Soft { .. } | Family::Hw { .. }) => {
+            if matches!(family, Family::Soft { .. }) && dev.ver == Ver::V7 && dev.viewport.is_some() && !in_guard(&v) {
+                super::approx(open::D3D7_TRI_CLIP)?;
+            }
+            edge_writes(family, dev.ver, st, tri, w, h)?
+        }
         (Fill::Solid, Family::Hw { .. }) => hal_triangle_writes(family, st, tri, w, h)?,
     };
     paint(dev, st, tri, &writes)
@@ -2145,7 +2176,11 @@ fn paint(dev: &mut Device, st: &States, tri: &Tri, writes: &[Write]) -> Res<()> 
         }
         Family::Hw { .. } | Family::Soft { .. } | Family::Ramp => [None; 3],
     };
+    let viewport = dev.viewport.as_ref();
     for wr in writes {
+        if viewport.is_some_and(|v| !(v.l..v.r).contains(&wr.x) || !(v.t..v.b).contains(&wr.y)) {
+            continue;
+        }
         {
             let (k, px, py) = (wr.k, wr.x, wr.y);
             let pixel = rt.px.get_mut(k).ok_or(Fail::Bad)?;
