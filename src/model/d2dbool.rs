@@ -1892,7 +1892,7 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                 // Sink coordinates can come from the original spans. Each
                 // edge still resumes the sweep from its rounded recut point.
                 if workspace.centered && op != Op::Outline && first_straight && other_straight
-                    && !first_cut && other_cut && first.tag != other.tag
+                    && !first_cut && first.tag != other.tag
                     && first.s.0 != first.e.0 && first.s.1 != first.e.1 && other.s.1 == other.e.1
                 {
                     centered_original_crossing = Some((i, j, pair_point(first, other, i < j)));
