@@ -189,15 +189,22 @@ fn answer(m: &Mirror, args: &[i64]) -> String {
     }
 }
 
+fn selected_mirrors(only: Option<&str>, shard: (usize, usize)) -> Vec<&'static Mirror> {
+    mirrors().into_iter()
+        .filter(|m| only.is_none_or(|prefix| m.name.starts_with(prefix)))
+        .enumerate()
+        .filter_map(|(index, mirror)| (index.checked_rem(shard.1) == Some(shard.0)).then_some(mirror))
+        .collect()
+}
+
 /// runs every mirror (or those whose name starts with `only`) through the Lean executable
 pub fn check(exe: &str, only: Option<&str>) -> Result<Vec<Report>, String> {
     let mut reports = Vec::new();
-    compare(exe, only, |report| reports.push(report))?;
+    compare(exe, selected_mirrors(only, (0, 1)), |report| reports.push(report))?;
     Ok(reports)
 }
 
-fn compare(exe: &str, only: Option<&str>, mut report: impl FnMut(Report)) -> Result<(), String> {
-    let ms: Vec<&'static Mirror> = mirrors().into_iter().filter(|m| only.is_none_or(|o| m.name.starts_with(o))).collect();
+fn compare(exe: &str, ms: Vec<&'static Mirror>, mut report: impl FnMut(Report)) -> Result<(), String> {
     if ms.is_empty() {
         return Err("no mirror by that name".into());
     }
@@ -263,17 +270,28 @@ fn compare(exe: &str, only: Option<&str>, mut report: impl FnMut(Report)) -> Res
 }
 
 pub fn main(args: &[&str]) -> i32 {
-    let (exe, only) = match args {
-        [exe] => (*exe, None),
-        [exe, only] => (*exe, Some(*only)),
+    let (exe, only, shard) = match args {
+        [exe] => (*exe, None, (0, 1)),
+        [exe, only] => (*exe, Some(*only), (0, 1)),
+        [exe, "--shard", index, count, filter @ ..] if filter.len() <= 1 => {
+            let (Ok(index), Ok(count)) = (index.parse::<usize>(), count.parse::<usize>()) else {
+                eprintln!("invalid Lean shard: {index} of {count}");
+                return 2;
+            };
+            if index >= count {
+                eprintln!("invalid Lean shard: {index} of {count}");
+                return 2;
+            }
+            (*exe, filter.first().copied(), (index, count))
+        }
         _ => {
-            eprintln!("usage: kikizake lean <spec/lean/.lake/build/bin/mirror> [mirror name prefix]");
+            eprintln!("usage: kikizake lean <mirror> [--shard <zero-based index> <count>] [mirror name prefix]");
             return 2;
         }
     };
     let mut checked = 0usize;
     let mut bad = 0usize;
-    let result = compare(exe, only, |r| {
+    let result = compare(exe, selected_mirrors(only, shard), |r| {
         checked = checked.saturating_add(1);
         let state = if r.differ.is_empty() { "same" } else { "DIFFER" };
         println!("{} {} calls {state}", r.name, r.calls);
@@ -288,4 +306,23 @@ pub fn main(args: &[&str]) -> i32 {
     }
     println!("{checked} mirrors, {bad} differ from the model");
     i32::from(bad > 0)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn lean_shards_partition_the_selected_mirrors() {
+        for filter in [None, Some("gp."), Some("dxgi.present")] {
+            let mut every = selected_mirrors(filter, (0, 1)).iter().map(|m| m.name).collect::<Vec<_>>();
+            every.sort_unstable();
+            for count in [1, 2, 4, 5] {
+                let mut sharded = (0..count).flat_map(|index| selected_mirrors(filter, (index, count)))
+                    .map(|m| m.name).collect::<Vec<_>>();
+                sharded.sort_unstable();
+                assert_eq!(sharded, every, "filter {filter:?}, {count} shards");
+            }
+        }
+    }
 }
