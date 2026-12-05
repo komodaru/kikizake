@@ -2326,3 +2326,43 @@ d3dviewport 4 13 52 43
 d3dline 0x2356870c/0xbf082488 -20210 -61475 90049 269302
 d3ddump
 end
+case line-guard-gouraud-opposite-x-increasing-rgb-24
+d3d 7
+d3ddev rgb 24 41 39
+d3drs set 22 1
+d3drs set 9 2
+d3dclear 0
+d3dviewport 0 5 4 19
+d3dline 0x11adb8f8/0x608782d7 -136924 34336 441756 -110334
+d3ddump
+end
+case line-guard-gouraud-opposite-y-increasing-rgb-32
+d3d 7
+d3ddev rgb 32 29 27
+d3drs set 22 1
+d3drs set 9 2
+d3dclear 0
+d3dviewport 3 0 24 26
+d3dline 0xc35cf8c1/0x1569cdf6 -40599 -162920 221475 885376
+d3ddump
+end
+case line-guard-gouraud-opposite-y-increasing-mmx-565
+d3d 7
+d3ddev mmx 565 41 39
+d3drs set 22 1
+d3drs set 9 2
+d3dclear 0
+d3dviewport 3 0 17 25
+d3dline 0x2d4e7dc6/0xd4ab3750 -106617 -331992 161163 499663
+d3ddump
+end
+case line-guard-gouraud-opposite-x-decreasing-mmx-24
+d3d 7
+d3ddev mmx 24 29 27
+d3drs set 22 1
+d3drs set 9 2
+d3dclear 0
+d3dviewport 3 5 24 21
+d3dline 0x5ebd4012/0x8894e4b1 68818 654 -70414 -106
+d3ddump
+end
