@@ -1938,6 +1938,7 @@ fn draw_tri(dev: &mut Device, st: &States, tri: &Tri) -> Res<()> {
                 }) && [(a, b), (b, c), (c, a)].into_iter().all(|((ax, ay), (bx, by))| {
                     ax == bx || ay == by || guard_diagonal_phase([(ax, ay), (bx, by)])
                         || guard_line_phase([(ax, ay), (bx, by)], true)
+                        || guard_corner_phase([(ax, ay), (bx, by)])
                 });
                 let solid_color = st.flat || tri.c.into_iter().all(|color| color == tri.c[0]);
                 if !(measured_edges && solid_color && rt.depth.is_none() && st.lastpixel
