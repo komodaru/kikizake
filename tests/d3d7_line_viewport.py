@@ -16,6 +16,9 @@ VIEWPORTS = ((0, 0, 6, 6), (1, 0, 6, 6), (2, 0, 5, 6), (2, 0, 6, 6),
 # in X. The other crosses the vertical planes at half a unit in Y.
 LINES = ((34143, 68189, -33705, -67507), (68308, 42747, -67324, -42023))
 GOURAUD_COLOR = "776f7700"
+COLOR_WIDTHS = range(1, 10)
+COLOR_PROBE_FULL = "708eef00"
+COLOR_PROBE_POWER_OF_TWO = "718ff000"
 VERTICAL_PHASE_VIEWS = {(0, 0, 6, 6), (1, 0, 6, 6), (2, 0, 5, 6),
                         (2, 0, 7, 6), (4, 0, 6, 6)}
 
@@ -44,7 +47,7 @@ def expected_inset(full, viewport, line_index, reversed_line, offset):
     return expected
 
 
-def case(name, device, line):
+def case(name, device, line, viewports=VIEWPORTS, colors="0xff00a0f0/0xfff04000"):
     width, height = BACKING
     yield f"case {name}"
     yield "d3d 7"
@@ -52,11 +55,11 @@ def case(name, device, line):
     yield "d3drs set 22 1"
     yield "d3drs set 9 2"
     coordinates = " ".join(map(str, line))
-    for viewport in (FULL, *VIEWPORTS):
+    for viewport in (FULL, *viewports):
         yield f"d3dviewport 0 0 {width} {height}"
         yield "d3dclear 0x00020509"
         yield "d3dviewport " + " ".join(map(str, viewport))
-        yield f"d3dline 0xff00a0f0/0xfff04000 {coordinates}"
+        yield f"d3dline {colors} {coordinates}"
         yield "d3ddump"
     yield "end"
 
@@ -84,6 +87,13 @@ def read_frame(lines, context):
     return pixels
 
 
+def compare_frame(actual, expected, context):
+    if actual != expected:
+        changed = sorted(point for point in actual.keys() | expected.keys()
+                         if actual.get(point) != expected.get(point))
+        raise ValueError(f"{context}: unexpected pixel changes at {changed}")
+
+
 def verify(executor):
     commands = []
     cases = []
@@ -99,6 +109,21 @@ def verify(executor):
         name = f"guard-viewport-{device}-{index}-{int(reverse)}-{dx0}-{dx1}"
         cases.append((name, index, reverse, offset))
         commands.extend(case(name, device, line))
+
+    color_cases = []
+    for device, vertical, reverse, near_offset in product(
+        ("rgb", "mmx"), (False, True), (False, True), (-2, -1, 0),
+    ):
+        far, near = 16777207, -65536 + near_offset
+        endpoints = ((100, far), (100, near)) if vertical else ((far, 100), (near, 100))
+        colors = ("0xff03090b", "0xfff29172")
+        if reverse:
+            endpoints = endpoints[::-1]
+            colors = colors[::-1]
+        viewports = tuple((2, 3, 7, w) if vertical else (3, 2, w, 7) for w in COLOR_WIDTHS)
+        name = f"guard-viewport-color-{device}-{int(vertical)}-{int(reverse)}-{near_offset}"
+        color_cases.append((name, viewports, near_offset == -1 and not reverse))
+        commands.extend(case(name, device, (*endpoints[0], *endpoints[1]), viewports, "/".join(colors)))
 
     with TemporaryDirectory() as directory:
         source = Path(directory) / "lines.txt"
@@ -118,13 +143,31 @@ def verify(executor):
             context = f"{name}, viewport {viewport}"
             actual = read_frame(lines, context)
             expected = expected_inset(full, viewport, index, reverse, offset)
-            if actual != expected:
-                changed = sorted(point for point in actual.keys() | expected.keys()
-                                 if actual.get(point) != expected.get(point))
-                raise ValueError(f"{context}: unexpected pixel changes at {changed}")
+            compare_frame(actual, expected, context)
+    for name, viewports, color_shift in color_cases:
+        expect(lines, f"case {name}", name)
+        expect(lines, "d3d ok", name)
+        expect(lines, "d3ddev ok", name)
+        full = read_frame(lines, name)
+        if not full:
+            raise ValueError(f"{name}: expected visible pixels on the full target")
+        if color_shift and set(full.values()) != {COLOR_PROBE_FULL}:
+            raise ValueError(f"{name}: unexpected full-target color {set(full.values())}")
+        for width, viewport in zip(COLOR_WIDTHS, viewports, strict=True):
+            context = f"{name}, viewport {viewport}"
+            actual = read_frame(lines, context)
+            expected = {point: color for point, color in full.items() if inside(viewport, point)}
+            if len(expected) != width:
+                raise ValueError(f"{context}: expected a pixel at all {width} positions")
+            # With the negative endpoint one subpixel beyond the guard plane,
+            # a power-of-two viewport extent can change the sampled color.
+            if color_shift and (width & (width - 1)) == 0:
+                expected = dict.fromkeys(expected, COLOR_PROBE_POWER_OF_TWO)
+            compare_frame(actual, expected, context)
     expect(lines, "done", "end")
     expect(lines, None, "end")
-    print(f"Verified {len(cases) * len(VIEWPORTS)} inset Direct3D 7 guard-band line draws.")
+    count = len(cases) * len(VIEWPORTS) + len(color_cases) * len(COLOR_WIDTHS)
+    print(f"Verified {count} inset Direct3D 7 guard-band line draws.")
 
 
 if __name__ == "__main__":
