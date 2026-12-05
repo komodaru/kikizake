@@ -17403,6 +17403,127 @@ nodev
 nodev
 nodev
 nodev
+case viewport-rgb
+d3d qi 80004002
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+case viewport-mmx
+d3d qi 80004002
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+case viewport-hal
+d3d qi 80004002
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+case viewport-tnl
+d3d qi 80004002
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+case viewport-version-two
+d3d qi 80004002
+nodev
+nodev
+nodev
+nodev
+case viewport-rgb-strokes
+d3d qi 80004002
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
 case rs-high-2
 d3d qi 80004002
 nodev

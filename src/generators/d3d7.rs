@@ -157,6 +157,7 @@ pub fn d3d7() -> String {
     writeln!(s, "case nodevice\nd3d 7\nd3drs get 7\nd3dclear 0\nd3dtri 0 0 0 1 1 2 2\nd3ddump\nend");
     // version 1 has no render states, Clear or DrawPrimitive here
     writeln!(s, "case v1\nd3d 1\nd3ddev rgb 32 8 4\nd3drs get 7\nd3dclear 0\nd3ddump\nend");
+    viewport_cases(&mut s);
     // states past the documented ones last (Windows may not check them)
     for v in [2, 3, 7] {
         writeln!(s, "case rs-high-{v}\nd3d {v}\nd3ddev rgb 565 8 4");
@@ -166,6 +167,14 @@ pub fn d3d7() -> String {
         writeln!(s, "end");
     }
     s
+}
+
+fn viewport_cases(s: &mut String) {
+    for dev in ["rgb", "mmx", "hal", "tnl"] {
+        writeln!(s, "case viewport-{dev}\nd3d 7\nd3dviewport 0 0 1 1\nd3ddev {dev} 32 8 6 z16\nd3drs set 22 1\nd3drs set 9 1\nd3dclear 0x00020509 z 1000\nd3dviewport 2 1 4 3\nd3dclear 0x0072c53b z 501 0 2 4 6\nd3ddump\nd3dzdump\nd3dtri 0x0074d116 10 32 114 25 40 87 z 250\nd3ddump\nd3dzdump\nd3dviewport 3 2 4 3\nd3dclear 0x002060a0 4 0 8 3\nd3ddump\nd3dviewport 0 0 8 6\nd3dclear 0x00102030\nd3ddump\nd3dviewport 2 1 4 3\nd3ddev {dev} 32 8 6 z16\nd3dclear 0x00405060 z 750\nd3ddump\nd3dzdump\nend");
+    }
+    writeln!(s, "case viewport-version-two\nd3d 2\nd3ddev rgb 32 8 6\nd3dviewport 2 1 4 3\nd3dclear 0x00405060\nd3ddump\nend");
+    writeln!(s, "case viewport-rgb-strokes\nd3d 7\nd3ddev rgb 32 11 9\nd3drs set 22 1\nd3drs set 9 2\nd3dclear 0x00020509\nd3dviewport 2 2 6 4\nd3dline 0x0074d116/0x001020b0 12 38 145 87\nd3ddump\nd3drs set 8 1\nd3dtri 0x0074d116/0x001020b0/0x00cb6213 41 42 164 17 142 127\nd3ddump\nd3drs set 8 2\nd3dtri 0x0074d116/0x001020b0/0x00cb6213 10 32 155 61 77 129\nd3ddump\nend");
 }
 
 /// the devices that draw: (version, device) pairs, the RGB device first
