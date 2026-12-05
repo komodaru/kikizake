@@ -820,20 +820,21 @@ impl D3d7 {
                             && guard_exit_color(v, clip)?;
                         let phase_states = plain_color && !st.specular
                             && st.fog.is_none() && d.rt.depth.is_none();
-                        let measured_phase = if axial {
-                            a == b || one_end_inside || keep_exit_color
-                        } else {
-                            plain_color && a == b && guard_diagonal_phase(v)
-                                || phase_states && st.lastpixel && (guard_line_phase(v, a == b) || guard_corner_phase(v))
-                        };
-                        let clipped = guard_clip_with_exit_color([(v[0], a), (v[1], b)], keep_exit_color)?;
                         // The software render target stores RGB. With alpha testing and
                         // blending disabled, varying diffuse alpha does not change coverage or color.
                         let [ab, ag, ar, _] = a;
                         let [bb, bg, br, _] = b;
                         let same_rgb = [ab, ag, ar] == [bb, bg, br];
+                        let same_visible_color = phase_states && same_rgb;
+                        let measured_phase = if axial {
+                            a == b || same_visible_color || one_end_inside || keep_exit_color
+                        } else {
+                            (plain_color && a == b || same_visible_color) && guard_diagonal_phase(v)
+                                || phase_states && st.lastpixel && (guard_line_phase(v, same_rgb) || guard_corner_phase(v))
+                        };
+                        let clipped = guard_clip_with_exit_color([(v[0], a), (v[1], b)], keep_exit_color)?;
                         if d.viewport.is_some() && !measured_phase
-                            && !(phase_states && same_rgb && clipped.is_some_and(|(e, _)| guard_flat_phase(v, e, clip, st.lastpixel)))
+                            && !(same_visible_color && clipped.is_some_and(|(e, _)| guard_flat_phase(v, e, clip, st.lastpixel)))
                         {
                             super::approx(open::D3D7_TRI_CLIP)?;
                         }
