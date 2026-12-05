@@ -7570,11 +7570,19 @@ fn fixed_polys(tg: &Target, g: &Geom, frame: Frame, mode: CurveClip, discard_ver
         }
         // An attached geometry transform stores f32 vertices before the target's
         // half-pixel shift. Clipped polygons already have vertices in device space.
-        let shifted = !needs_clip && frame == Frame::Aliased;
-        if shifted {
+        // Wide geometry bounds move the half-pixel shift to the snap, even
+        // when the only filled figure exceeding the bound is offscreen.
+        let aliased_path = !needs_clip && frame == Frame::Aliased;
+        let shifted = aliased_path && (mode != CurveClip::GeometryFill
+            || !line_bounds(&figs, Some(&m0), false).is_ok_and(|bounds| {
+                rectangle_bounds(bounds, &world).iter().any(|v| v.abs() > RECTANGLE_DIAGONAL_GUARD - 1.0)
+            }));
+        if aliased_path {
             let mut m = world;
-            m[4] -= 0.5;
-            m[5] -= 0.5;
+            if shifted {
+                m[4] -= 0.5;
+                m[5] -= 0.5;
+            }
             for (points, fig) in ps.iter_mut().zip(&figs) {
                 for (p, &(x, y)) in points.iter_mut().zip(&fig.pts) {
                     let (x, y) = if m0 == IDENTITY { (x, y) } else { apply(&m0, x, y) };
