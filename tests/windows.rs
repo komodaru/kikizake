@@ -959,6 +959,10 @@ fn models_match_windows() {
                     "opacity-mask-filtered-clamped-phase-reflected-bgra-first-row",
                     "opacity-mask-filtered-clamped-phase-scaled-bgra-last-column",
                     "opacity-mask-filtered-clamped-phase-quantized-bgra-first-row",
+                    "opacity-mask-filtered-clipped-phase-stripe-aliased",
+                    "opacity-mask-filtered-clipped-phase-affine-aliased",
+                    "opacity-mask-filtered-clipped-phase-affine-antialiased",
+                    "opacity-mask-filtered-clipped-phase-affine-nested",
                 ] {
                     let reference = expected.cases.iter().find(|(n, _)| n == name)
                         .expect("missing Windows recording of a fine opacity-mask scale");
