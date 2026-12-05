@@ -8,8 +8,7 @@ on:
   push:
     branches: [main]
     paths: [src/**, spec/**, build.rs, Cargo.toml, Cargo.lock, .github/workflows/formal.yml]
-  # (a pull request runs the same proofs: each job is bounded by its timeout, the slowest, Lean's
-  # FVF enumeration, about 3 minutes)
+  # Pull requests run the same proofs as main.
   pull_request:
     paths: [src/**, spec/**, build.rs, Cargo.toml, Cargo.lock, .github/workflows/formal.yml]
   workflow_dispatch:
@@ -85,9 +84,25 @@ jobs:
       - name: The Lean definitions against the models
         run: |
           set -o pipefail
-          target/release/kikizake lean spec/lean/.lake/build/bin/mirror | tee lean.log
-          grep -E "mirrors|DIFFER" lean.log >> "$GITHUB_STEP_SUMMARY"
-          grep -qE "mirrors" lean.log || { echo "no mirror compared" | tee -a "$GITHUB_STEP_SUMMARY"; exit 1; }
+          workers=$(nproc)
+          [ "$workers" -gt 0 ] || exit 1
+          if (( workers > 4 )); then workers=4; fi
+          pids=()
+          for ((shard = 0; shard < workers; shard++)); do
+            (
+              target/release/kikizake lean spec/lean/.lake/build/bin/mirror --shard "$shard" "$workers" \
+                | tee "lean-$shard.log" | sed -u "s/^/[Lean $shard] /"
+            ) &
+            pids+=("$!")
+          done
+          failed=0
+          for pid in "${pids[@]}"; do wait "$pid" || failed=1; done
+          for ((shard = 0; shard < workers; shard++)); do
+            echo "Lean shard $shard" >> "$GITHUB_STEP_SUMMARY"
+            grep -E "mirrors|DIFFER" "lean-$shard.log" >> "$GITHUB_STEP_SUMMARY" || failed=1
+            grep -qE '^[1-9][0-9]* mirrors, 0 differ from the model$' "lean-$shard.log" || failed=1
+          done
+          exit "$failed"
 
   tla:
     runs-on: ubuntu-24.04
