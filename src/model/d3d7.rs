@@ -1621,14 +1621,14 @@ fn reconcile_wide_hal_coverage(cover: &mut [bool], v: [(i64, i64); 3], w: i64, h
         }
         let x = k.checked_rem(width).ok_or(Fail::Bad)?;
         let y = k.checked_div(width).ok_or(Fail::Bad)?;
-        let point = (i128::try_from(x).map_err(|_| Fail::Bad)?.wrapping_mul(16),
-                     i128::try_from(y).map_err(|_| Fail::Bad)?.wrapping_mul(16));
+        let point = (i128::try_from(x).ok().ok_or(Fail::Bad)?.wrapping_mul(16),
+                     i128::try_from(y).ok().ok_or(Fail::Bad)?.wrapping_mul(16));
         let distances = edges.map(|(from, direction, clearance)| {
             (cross(direction, from, point).wrapping_mul(winding), clearance)
         });
         if pinned && distances.into_iter().all(|(distance, clearance)| distance > clearance) {
             *inside = true;
-        } else if !pinned && distances.into_iter().any(|(distance, clearance)| distance < -clearance) {
+        } else if !pinned && distances.into_iter().any(|(distance, clearance)| distance < clearance.wrapping_neg()) {
             *inside = false;
         }
     }
@@ -1651,7 +1651,7 @@ fn hal_triangle_writes(family: Family, st: &States, tri: &Tri, w: i64, h: i64, d
     if constant_wide && magnitude >= 1 << 27 && encloses_viewport_with_margin(tri.v, w, h)
     {
         hit(clause::D3D7_TRI_HW);
-        let count = usize::try_from(w.wrapping_mul(h)).map_err(|_| Fail::Bad)?;
+        let count = usize::try_from(w.wrapping_mul(h)).ok().ok_or(Fail::Bad)?;
         return Ok(cover_writes(&vec![true; count], w));
     }
 
@@ -1693,7 +1693,7 @@ fn hal_triangle_writes(family: Family, st: &States, tri: &Tri, w: i64, h: i64, d
         TriCut::Gone => {
             hit(clause::D3D7_TRI_HW);
             if constant_wide && default_viewport {
-                let count = usize::try_from(w.wrapping_mul(h)).map_err(|_| Fail::Bad)?;
+                let count = usize::try_from(w.wrapping_mul(h)).ok().ok_or(Fail::Bad)?;
                 let mut cover = vec![false; count];
                 reconcile_wide_hal_coverage(&mut cover, tri.v, w, h, magnitude)?;
                 return Ok(cover_writes(&cover, w));
