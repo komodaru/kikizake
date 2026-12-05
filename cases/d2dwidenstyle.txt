@@ -226,3 +226,83 @@ d2widenstyle 0 2 0.25 0 0 0 12 10 0 0
 d2widenstyle 0 2 0.25 0 0 0 0 10 5 0
 d2widenstyle 0 2 0.25 0 0 0 0 10 0 0 dashes 2 2
 end
+case widen-style-round-reversal-horizontal-exact-open
+d2path 0 alt m -4 0 0 0 -2 0 -2 1 o
+d2widenstyle 0 2.5 0.25 0 0 0 2 10 0 0
+end
+case widen-style-round-reversal-horizontal-exact-closed
+d2path 0 alt m -4 0 0 0 -2 0 -2 1 z
+d2widenstyle 0 2.5 0.25 0 0 0 2 10 0 0
+end
+case widen-style-round-reversal-horizontal-within-positive-open
+d2path 0 alt m -4 0 0 0 -2 0.00019 -2 1.00019 o
+d2widenstyle 0 2.5 0.25 0 0 0 2 10 0 0
+end
+case widen-style-round-reversal-horizontal-within-positive-closed
+d2path 0 alt m -4 0 0 0 -2 0.00019 -2 1.00019 z
+d2widenstyle 0 2.5 0.25 0 0 0 2 10 0 0
+end
+case widen-style-round-reversal-horizontal-within-negative-open
+d2path 0 alt m -4 0 0 0 -2 -0.00019 -2 0.99981 o
+d2widenstyle 0 2.5 0.25 0 0 0 2 10 0 0
+end
+case widen-style-round-reversal-horizontal-within-negative-closed
+d2path 0 alt m -4 0 0 0 -2 -0.00019 -2 0.99981 z
+d2widenstyle 0 2.5 0.25 0 0 0 2 10 0 0
+end
+case widen-style-round-reversal-horizontal-outside-positive-open
+d2path 0 alt m -4 0 0 0 -2 0.00021 -2 1.00021 o
+d2widenstyle 0 2.5 0.25 0 0 0 2 10 0 0
+end
+case widen-style-round-reversal-horizontal-outside-positive-closed
+d2path 0 alt m -4 0 0 0 -2 0.00021 -2 1.00021 z
+d2widenstyle 0 2.5 0.25 0 0 0 2 10 0 0
+end
+case widen-style-round-reversal-horizontal-outside-negative-open
+d2path 0 alt m -4 0 0 0 -2 -0.00021 -2 0.99979 o
+d2widenstyle 0 2.5 0.25 0 0 0 2 10 0 0
+end
+case widen-style-round-reversal-horizontal-outside-negative-closed
+d2path 0 alt m -4 0 0 0 -2 -0.00021 -2 0.99979 z
+d2widenstyle 0 2.5 0.25 0 0 0 2 10 0 0
+end
+case widen-style-round-reversal-reflected-exact-open
+d2path 0 alt m 4 0 0 0 2 0 2 1 o
+d2widenstyle 0 2.5 0.25 0 0 0 2 10 0 0
+end
+case widen-style-round-reversal-reflected-exact-closed
+d2path 0 alt m 4 0 0 0 2 0 2 1 z
+d2widenstyle 0 2.5 0.25 0 0 0 2 10 0 0
+end
+case widen-style-round-reversal-reflected-within-positive-open
+d2path 0 alt m 4 0 0 0 2 0.00019 2 1.00019 o
+d2widenstyle 0 2.5 0.25 0 0 0 2 10 0 0
+end
+case widen-style-round-reversal-reflected-within-positive-closed
+d2path 0 alt m 4 0 0 0 2 0.00019 2 1.00019 z
+d2widenstyle 0 2.5 0.25 0 0 0 2 10 0 0
+end
+case widen-style-round-reversal-reflected-within-negative-open
+d2path 0 alt m 4 0 0 0 2 -0.00019 2 0.99981 o
+d2widenstyle 0 2.5 0.25 0 0 0 2 10 0 0
+end
+case widen-style-round-reversal-reflected-within-negative-closed
+d2path 0 alt m 4 0 0 0 2 -0.00019 2 0.99981 z
+d2widenstyle 0 2.5 0.25 0 0 0 2 10 0 0
+end
+case widen-style-round-reversal-reflected-outside-positive-open
+d2path 0 alt m 4 0 0 0 2 0.00021 2 1.00021 o
+d2widenstyle 0 2.5 0.25 0 0 0 2 10 0 0
+end
+case widen-style-round-reversal-reflected-outside-positive-closed
+d2path 0 alt m 4 0 0 0 2 0.00021 2 1.00021 z
+d2widenstyle 0 2.5 0.25 0 0 0 2 10 0 0
+end
+case widen-style-round-reversal-reflected-outside-negative-open
+d2path 0 alt m 4 0 0 0 2 -0.00021 2 0.99979 o
+d2widenstyle 0 2.5 0.25 0 0 0 2 10 0 0
+end
+case widen-style-round-reversal-reflected-outside-negative-closed
+d2path 0 alt m 4 0 0 0 2 -0.00021 2 0.99979 z
+d2widenstyle 0 2.5 0.25 0 0 0 2 10 0 0
+end
