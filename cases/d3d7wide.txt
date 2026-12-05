@@ -2844,3 +2844,69 @@ d3drs set 16 1
 d3dtri 0x2d771064/0xbc771064/0xe6771064 11919 16363 -883677 1767958 1359803 -2719002
 d3ddump
 end
+case line-guard-wide-alpha-horizontal-long
+d3d 7
+d3ddev rgb 565 16 24
+d3dclear 0
+d3dviewport 1 1 12 20
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 16 1
+d3dline 0x5fe0b020/0xd7e0b020 328831249 171 -957269478 171
+d3ddump
+end
+case line-guard-wide-alpha-vertical-lastpixel-off
+d3d 7
+d3ddev rgb 24 17 19
+d3dclear 0
+d3dviewport 1 2 13 14
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 16 0
+d3dline 0x31b05b0/0xed1b05b0 107 -9985558 107 12672947
+d3ddump
+end
+case line-guard-wide-alpha-diagonal-increasing
+d3d 7
+d3ddev mmx 32 16 19
+d3dclear 0
+d3dviewport 1 1 12 15
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 16 1
+d3dline 0x3dfc40ca/0xdafc40ca 3589375 3589387 -182720 -182708
+d3ddump
+end
+case line-guard-wide-alpha-diagonal-decreasing-one-end
+d3d 7
+d3ddev rgb 555 18 22
+d3dclear 0
+d3dviewport 1 1 14 18
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 16 1
+d3dline 0x36e03f4b/0x9de03f4b -39438 39735 2651622 -2651325
+d3ddump
+end
+case line-guard-wide-alpha-rational-two-ends
+d3d 7
+d3ddev mmx 24 22 17
+d3dclear 0
+d3dviewport 3 1 16 13
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 16 1
+d3dline 0x216a7033/0xdc6a7033 -3352888 -838145 104832 26285
+d3ddump
+end
+case line-guard-wide-alpha-rational-one-end
+d3d 7
+d3ddev rgb 555 22 20
+d3dclear 0
+d3dviewport 2 2 17 15
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 16 1
+d3dline 0x11c28b09/0x9dc28b09 2220864 -555031 -11068 2952
+d3ddump
+end
