@@ -818,17 +818,17 @@ impl D3d7 {
                         let plain_color = st.blend.is_none() && st.alphatest.is_none();
                         let keep_exit_color = axial && !one_end_inside && a != b
                             && guard_exit_color(v, clip)?;
-                        let phase_states = plain_color && st.lastpixel && !st.specular
+                        let phase_states = plain_color && !st.specular
                             && st.fog.is_none() && d.rt.depth.is_none();
                         let measured_phase = if axial {
                             a == b || one_end_inside || keep_exit_color
                         } else {
                             plain_color && a == b && guard_diagonal_phase(v)
-                                || phase_states && (guard_line_phase(v, a == b) || guard_corner_phase(v))
+                                || phase_states && st.lastpixel && (guard_line_phase(v, a == b) || guard_corner_phase(v))
                         };
                         let clipped = guard_clip_with_exit_color([(v[0], a), (v[1], b)], keep_exit_color)?;
                         if d.viewport.is_some() && !measured_phase
-                            && !(phase_states && a == b && clipped.is_some_and(|(e, _)| guard_flat_phase(v, e, clip)))
+                            && !(phase_states && a == b && clipped.is_some_and(|(e, _)| guard_flat_phase(v, e, clip, st.lastpixel)))
                         {
                             super::approx(open::D3D7_TRI_CLIP)?;
                         }
@@ -1451,7 +1451,7 @@ fn guard_corner_phase([(ax, ay), (bx, by)]: [(i64, i64); 2]) -> bool {
 
 /// A single diffuse color needs only the visible pixel sequence. Check every
 /// tangent displacement within two subpixels of the measured guard cut.
-fn guard_flat_phase(vertices: [(i64, i64); 2], ends: [(i64, i64); 2], clip: Clip) -> bool {
+fn guard_flat_phase(vertices: [(i64, i64); 2], ends: [(i64, i64); 2], clip: Clip, lastpixel: bool) -> bool {
     use crate::model::d3dim::line_pixels_in;
 
     let mut shifts = [(0_i64, 0_i64); 2];
@@ -1471,14 +1471,14 @@ fn guard_flat_phase(vertices: [(i64, i64); 2], ends: [(i64, i64); 2], clip: Clip
             _ => return false,
         };
     }
-    let Ok(expected) = line_pixels_in(ends, true, clip) else { return false };
+    let Ok(expected) = line_pixels_in(ends, lastpixel, clip) else { return false };
     let [start, end] = ends;
     let variants = |(x, y): (i64, i64), (dx, dy): (i64, i64)| {
         let range = if dx == 0 && dy == 0 { 0_i64..=0 } else { -2..=2 };
         range.map(move |n| (x.wrapping_add(dx.wrapping_mul(n)), y.wrapping_add(dy.wrapping_mul(n))))
     };
     variants(start, shifts[0]).all(|a| variants(end, shifts[1]).all(|b| {
-        line_pixels_in([a, b], true, clip).is_ok_and(|pixels| pixels == expected)
+        line_pixels_in([a, b], lastpixel, clip).is_ok_and(|pixels| pixels == expected)
     }))
 }
 
@@ -1981,7 +1981,7 @@ fn draw_tri(dev: &mut Device, st: &States, tri: &Tri) -> Res<()> {
                     ax == bx || ay == by || guard_diagonal_phase(edge)
                         || guard_line_phase(edge, true) || guard_corner_phase(edge)
                         || guard_clip(edge.map(|point| (point, [0; 4]))).is_ok_and(|cut| {
-                            cut.is_some_and(|(ends, _)| guard_flat_phase(edge, ends, clip))
+                            cut.is_some_and(|(ends, _)| guard_flat_phase(edge, ends, clip, true))
                         })
                 })) {
                     super::approx(open::D3D7_TRI_CLIP)?;

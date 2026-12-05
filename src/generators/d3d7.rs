@@ -1939,6 +1939,56 @@ d3dtri {colors} {coords}
 d3ddump
 end");
     }
+    writeln!(s, "case line-guard-stable-lastpixel-rgb-24-two-ends
+d3d 7
+d3ddev rgb 24 33 25
+d3dclear 0
+d3dviewport 4 2 18 22
+d3drs set 22 1
+d3drs set 16 0
+d3dline 0xff04d4ea -113952 -228119 238728 477241
+d3ddump
+end
+case line-guard-stable-lastpixel-rgb-32-one-end
+d3d 7
+d3ddev rgb 32 23 20
+d3dclear 0
+d3dviewport 0 2 14 11
+d3drs set 22 1
+d3drs set 16 0
+d3dline 0xffbdc8f4 -22558 -37667 377366 628873
+d3ddump
+end
+case line-guard-stable-lastpixel-mmx-32-negative-slope
+d3d 7
+d3ddev mmx 32 26 15
+d3dclear 0
+d3dviewport 4 1 14 14
+d3drs set 22 1
+d3drs set 16 0
+d3dline 0xff1f3d90 -470786 235614 432172 -215865
+d3ddump
+end
+case line-guard-stable-lastpixel-rgb-565-two-ends
+d3d 7
+d3ddev rgb 565 16 28
+d3dclear 0
+d3dviewport 2 4 8 22
+d3drs set 22 1
+d3drs set 16 0
+d3dline 0xff80aff8 -220310 -660982 190850 572498
+d3ddump
+end
+case line-guard-stable-lastpixel-enabled-control
+d3d 7
+d3ddev rgb 32 23 29
+d3dclear 0
+d3dviewport 3 1 16 21
+d3drs set 22 1
+d3drs set 16 1
+d3dline 0xff942348 745976 319814 -35910 -15280
+d3ddump
+end");
     s
 }
 
