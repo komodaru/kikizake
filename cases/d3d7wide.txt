@@ -2064,6 +2064,46 @@ d3dviewport 1 0 11 8
 d3dtri 0xffafe04b -106042 29014 115520 -31412 115520 29014
 d3ddump
 end
+case line-guard-integral-crossings-mmx-32
+d3d 7
+d3ddev mmx 32 15 13
+d3drs set 22 1
+d3dclear 0
+d3dviewport 1 1 13 11
+d3dline 0xffafe04b -4194304 -2097045 4010000 2005107
+d3ddump
+end
+case wire-guard-integral-crossings-rgb-565
+d3d 7
+d3ddev rgb 565 15 13
+d3drs set 22 1
+d3drs set 8 2
+d3drs set 9 2
+d3dclear 0
+d3dviewport 2 1 12 11
+d3dtri 0xffafe04b -4000000 -999904 4100000 1025096 -4000000 1025096
+d3ddump
+end
+case line-guard-integral-crossings-rgb-24
+d3d 7
+d3ddev rgb 24 15 13
+d3drs set 22 1
+d3dclear 0
+d3dviewport 2 0 12 13
+d3dline 0xffafe04b -4194301 -1397993 200 174
+d3ddump
+end
+case wire-guard-integral-crossings-mmx-555
+d3d 7
+d3ddev mmx 555 15 13
+d3drs set 22 1
+d3drs set 8 2
+d3drs set 9 2
+d3dclear 0
+d3dviewport 1 2 13 10
+d3dtri 0xffafe04b 107 -5 -1599895 4000000 107 4000000
+d3ddump
+end
 case line-guard-rational-phase-one-end-line-mmx-24
 d3d 7
 d3ddev mmx 24 15 13
