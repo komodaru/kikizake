@@ -901,7 +901,7 @@ fn intersection_point(
                 && !right_ends_later && sweep(Q::int(right_line.s), Q::int(left_line.s)).is_lt()
                 && left_line.e.0 < left_line.s.0 && right_line.e.0 < right_line.s.0
                 && tl.usable && !tl.left && tr.usable && tr.left
-                && hl.usable && !hl.left && hr.usable && hr.left
+                && (hl.usable && !hl.left && hr.usable && hr.left || !hl.usable && !hr.usable)
                 && figs[left_line.tag].contains(&right_line.e)
                 && partner_before_crossing(right).is_some_and(|edge| {
                     edge.tag != left_line.tag && edge.tag != right_line.tag && edge.s.0 < edge.e.0 && edge.s.1 != edge.e.1
