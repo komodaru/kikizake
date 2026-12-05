@@ -351,7 +351,10 @@ fn layout(p: &Parsed, em: i64, mw4: i64, wrap: bool, fallback: Fallback, cps: &[
     let m = metrics(p);
     let own = fallback::LineMetrics { upm: m.upm, asc: m.asc, desc: m.desc, gap: m.gap };
     let fonts: Vec<(u16, fallback::LineMetrics)> = match fallback {
-        Fallback::None => cps.iter().map(|&c| (p.hmtx[glyph_of(p, c) as usize].0, own)).collect(),
+        Fallback::None => cps.iter().map(|&c| {
+            let &(advance, _) = p.hmtx.get(usize::from(glyph_of(p, c))).ok_or(Fail::Bad)?;
+            Ok((advance, own))
+        }).collect::<Res<_>>()?,
         Fallback::System => {
             let mut v = Vec::new();
             for pc in fallback::pieces(p, cps)? {
