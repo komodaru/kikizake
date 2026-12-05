@@ -7502,7 +7502,7 @@ fn fixed_polys(tg: &Target, g: &Geom, frame: Frame, mode: CurveClip, discard_ver
                         let remaining = stages[..index].iter().rev().fold(IDENTITY, |m, n| mul(&m, n));
                         discard_early_y = discard_vertical_overflow
                             && remaining.iter().all(|v| v.is_finite())
-                            && (remaining[0] == 0.0 || frame == Frame::Aliased)
+                            && (remaining[0] == 0.0 || matches!(frame, Frame::Aliased | Frame::Antialiased))
                             && remaining[3] == 0.0
                             && remaining[1] != 0.0 && remaining[2] != 0.0
                             && mapped.iter().any(|&(_, y)| y.is_infinite())
@@ -7602,7 +7602,8 @@ fn fixed_polys(tg: &Target, g: &Geom, frame: Frame, mode: CurveClip, discard_ver
                 || !line_bounds(&figs, Some(&m0), false).is_ok_and(|bounds| {
                     rectangle_bounds(bounds, &world).iter().any(|v| v.abs() > RECTANGLE_DIAGONAL_GUARD - 1.0)
                 }));
-        if aliased_path {
+        let staged_aa = frame == Frame::Antialiased && sheared_overflow_stages.is_some();
+        if aliased_path || staged_aa {
             let mut m = world;
             if shifted {
                 m[4] -= 0.5;
