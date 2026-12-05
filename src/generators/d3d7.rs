@@ -1821,6 +1821,24 @@ d3dline {colors} {coords}
 d3ddump
 end");
     }
+
+    for (direction, device, bits, size, viewport, coords, colors) in [
+        ("x-increasing", "rgb", "24", "41 39", "0 5 4 19", "-136924 34336 441756 -110334", "0x11adb8f8/0x608782d7"),
+        ("y-increasing", "rgb", "32", "29 27", "3 0 24 26", "-40599 -162920 221475 885376", "0xc35cf8c1/0x1569cdf6"),
+        ("y-increasing", "mmx", "565", "41 39", "3 0 17 25", "-106617 -331992 161163 499663", "0x2d4e7dc6/0xd4ab3750"),
+        ("x-decreasing", "mmx", "24", "29 27", "3 5 24 21", "68818 654 -70414 -106", "0x5ebd4012/0x8894e4b1"),
+    ] {
+        writeln!(s, "case line-guard-gouraud-opposite-{direction}-{device}-{bits}
+d3d 7
+d3ddev {device} {bits} {size}
+d3drs set 22 1
+d3drs set 9 2
+d3dclear 0
+d3dviewport {viewport}
+d3dline {colors} {coords}
+d3ddump
+end");
+    }
     s
 }
 
