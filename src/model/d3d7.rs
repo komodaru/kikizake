@@ -1565,9 +1565,10 @@ fn edge_writes(family: Family, ver: Ver, st: &States, tri: &Tri, w: i64, h: i64)
 fn encloses_viewport_with_margin(v: [(i64, i64); 3], w: i64, h: i64) -> bool {
     // The viewport bounds and vertices are in sixteenths of a pixel.
     let margin = 4096_i128;
+    let low = margin.wrapping_neg();
     let right = i128::from(w).wrapping_mul(16).wrapping_add(margin);
     let bottom = i128::from(h).wrapping_mul(16).wrapping_add(margin);
-    let corners = [(-margin, -margin), (right, -margin), (-margin, bottom), (right, bottom)];
+    let corners = [(low, low), (right, low), (low, bottom), (right, bottom)];
     let [a, b, c] = v.map(|(x, y)| (i128::from(x), i128::from(y)));
     let cross = |(ax, ay): (i128, i128), (bx, by): (i128, i128), (x, y): (i128, i128)| {
         bx.wrapping_sub(ax).wrapping_mul(y.wrapping_sub(ay))
