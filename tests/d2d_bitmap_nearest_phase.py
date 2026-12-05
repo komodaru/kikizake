@@ -38,6 +38,16 @@ def words(values):
     return " ".join(map(str, values))
 
 
+def factorizations(matrix):
+    a, b, c, d, tx, ty = matrix
+    yield "scaled-axes", (2, 0, 0, .5, 0, 0), (a / 2, b * 2, c / 2, d * 2, tx / 2, ty * 2), False
+    yield "exchanged-axes", (0, 1, -1, 0, 0, 0), (b, -a, d, -c, ty, -tx), False
+    for shear in (.5, 2**-12):
+        label = "x-shear" if shear == .5 else "small-x-shear"
+        yield label, (1, shear, 0, 1, 0, 0), (a, b - a * shear, c, d - c * shear, tx, ty - tx * shear), True
+    yield "y-shear", (1, 0, .5, 1, 0, 0), (a - b * .5, b, c - d * .5, d, tx - ty * .5, ty), True
+
+
 def frame(name, size, bitmap, transform, draw, clip):
     yield f"case {name}"
     yield f"d2target {size} {size}"
@@ -75,6 +85,10 @@ def verify(executors):
                 ("brush", 16, identity, f"d2bbrush 0 -20 -20 30 30 clamp clamp nearest {words(moved)}", None, brush_indices[i]),
                 ("split", 16, (1, 0, 0, 1, dx, dy), f"d2bbrush 0 -20 -20 30 30 clamp clamp nearest {words(matrix)}", None, brush_indices[i]),
             ]
+            for name, world, factor, shear in factorizations(moved):
+                index = target_indices[i] if shear else brush_indices[i]
+                modes.append((name, 16, world, f"d2bbrush 0 -32 -32 32 32 clamp clamp nearest {words(factor)}",
+                              None, index))
             if not i:
                 modes.append(("clip", 16, moved, brush, (x, y, x + 1, y + 1), target_indices[i]))
             for mode, size, transform, draw, clip, index in modes:
