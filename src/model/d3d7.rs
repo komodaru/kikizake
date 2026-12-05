@@ -822,8 +822,8 @@ impl D3d7 {
                             a == b || one_end_inside || keep_exit_color
                         } else {
                             plain_color && (a == b && guard_diagonal_phase(v)
-                                || (a == b || one_end_inside) && st.lastpixel && !st.specular
-                                    && st.fog.is_none() && d.rt.depth.is_none() && guard_line_phase(v))
+                                || st.lastpixel && !st.specular && st.fog.is_none()
+                                    && d.rt.depth.is_none() && guard_line_phase(v, a == b))
                         };
                         if d.viewport.is_some() && !measured_phase {
                             super::approx(open::D3D7_TRI_CLIP)?;
@@ -1359,9 +1359,11 @@ fn guard_diagonal_phase([(ax, ay), (bx, by)]: [(i64, i64); 2]) -> bool {
 /// Phase-stable solid lines crossing a guard plane of the dominant axis.
 /// For larger reduced denominators, require every crossing to stay away
 /// from the half-subpixel boundary. Larger coordinates require more margin.
-fn guard_line_phase([(ax, ay), (bx, by)]: [(i64, i64); 2]) -> bool {
+/// Above 2^20, the solid short-period cases need integral guard crossings.
+fn guard_line_phase([(ax, ay), (bx, by)]: [(i64, i64); 2], solid_color: bool) -> bool {
     let extent = [ax, ay, bx, by].into_iter().map(i64::unsigned_abs).max().unwrap_or_default();
-    if extent > 1 << 20 {
+    let wide = extent > 1 << 20;
+    if extent > 1 << 22 || (wide && !solid_color) {
         return false;
     }
     let (a, b) = if bx.abs_diff(ax) >= by.abs_diff(ay) {
@@ -1391,6 +1393,9 @@ fn guard_line_phase([(ax, ay), (bx, by)]: [(i64, i64); 2]) -> bool {
             return false;
         }
         let remainder = crossing.rem_euclid(run);
+        if wide {
+            return short_period && remainder == 0;
+        }
         // Twice the distance from the half tick, in units of the denominator.
         let gap = remainder.wrapping_mul(2).abs_diff(run);
         gap != 0 && (short_period || gap.wrapping_mul(margin_scale) > major)
@@ -1889,7 +1894,7 @@ fn draw_tri(dev: &mut Device, st: &States, tri: &Tri) -> Res<()> {
                     x.unsigned_abs() <= 1 << 22 && y.unsigned_abs() <= 1 << 22
                 }) && [(a, b), (b, c), (c, a)].into_iter().all(|((ax, ay), (bx, by))| {
                     ax == bx || ay == by || guard_diagonal_phase([(ax, ay), (bx, by)])
-                        || guard_line_phase([(ax, ay), (bx, by)])
+                        || guard_line_phase([(ax, ay), (bx, by)], true)
                 });
                 let solid_color = st.flat || tri.c.into_iter().all(|color| color == tri.c[0]);
                 if !(measured_edges && solid_color && rt.depth.is_none() && st.lastpixel

@@ -1763,6 +1763,28 @@ d3ddump
 end");
     }
 
+    for (primitive, device, bits, viewport, coords) in [
+        ("d3dline", "mmx", "32", "1 1 13 11", "-4194304 -2097045 4010000 2005107"),
+        ("d3dtri", "rgb", "565", "2 1 12 11", "-4000000 -999904 4100000 1025096 -4000000 1025096"),
+        ("d3dline", "rgb", "24", "2 0 12 13", "-4194301 -1397993 200 174"),
+        ("d3dtri", "mmx", "555", "1 2 13 10", "107 -5 -1599895 4000000 107 4000000"),
+    ] {
+        let shape = if primitive == "d3dtri" { "wire" } else { "line" };
+        writeln!(s, "case {shape}-guard-integral-crossings-{device}-{bits}
+d3d 7
+d3ddev {device} {bits} 15 13
+d3drs set 22 1");
+        if primitive == "d3dtri" {
+            writeln!(s, "d3drs set 8 2
+d3drs set 9 2");
+        }
+        writeln!(s, "d3dclear 0
+d3dviewport {viewport}
+{primitive} 0xffafe04b {coords}
+d3ddump
+end");
+    }
+
     for (shape, device, bits, viewport, coords) in [
         ("line", "mmx", "24", "2 2 7 7", "24413 -25438 -384534 404753"),
         ("line", "mmx", "32", "2 1 11 11", "19502 20267 -459746 -476229"),
@@ -1811,6 +1833,24 @@ end");
         ("y-upper", "mmx", "565", "65 63", "4 13 52 43", "-20210 -61475 90049 269302", "0x2356870c/0xbf082488"),
     ] {
         writeln!(s, "case line-guard-gouraud-one-end-{plane}-{device}-{bits}
+d3d 7
+d3ddev {device} {bits} {size}
+d3drs set 22 1
+d3drs set 9 2
+d3dclear 0
+d3dviewport {viewport}
+d3dline {colors} {coords}
+d3ddump
+end");
+    }
+
+    for (direction, device, bits, size, viewport, coords, colors) in [
+        ("x-increasing", "rgb", "24", "41 39", "0 5 4 19", "-136924 34336 441756 -110334", "0x11adb8f8/0x608782d7"),
+        ("y-increasing", "rgb", "32", "29 27", "3 0 24 26", "-40599 -162920 221475 885376", "0xc35cf8c1/0x1569cdf6"),
+        ("y-increasing", "mmx", "565", "41 39", "3 0 17 25", "-106617 -331992 161163 499663", "0x2d4e7dc6/0xd4ab3750"),
+        ("x-decreasing", "mmx", "24", "29 27", "3 5 24 21", "68818 654 -70414 -106", "0x5ebd4012/0x8894e4b1"),
+    ] {
+        writeln!(s, "case line-guard-gouraud-opposite-{direction}-{device}-{bits}
 d3d 7
 d3ddev {device} {bits} {size}
 d3drs set 22 1

@@ -1938,11 +1938,39 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                 }
                 if workspace.centered && op == Op::Outline && first_straight && other_straight
                     && crossings.len() == 2 && first.s.0 != first.e.0 && first.s.1 != first.e.1
-                    && other.s.0 == other.e.0 && !other_cut
                 {
-                    let before_end = Q::int((other.e.0, other.e.1.wrapping_add(1)));
-                    if !first_cut || sweep_row(before_end, x).is_le() {
-                        vertical_crossings.insert(x, (pair_point(other, first, j < i), false, false));
+                    if other.s.0 == other.e.0 {
+                        let before_end = Q::int((other.e.0, other.e.1.wrapping_add(1)));
+                        let legacy = !other_cut && (!first_cut || sweep_row(before_end, x).is_le());
+                        let axis = pair_point(other, first, j < i);
+                        let right_anchor = first.s.1 != other.s.1 && (first_cut || other_cut);
+                        // A recut vertical can supply the sink point while its
+                        // preceding crossing is still on the first grid row.
+                        let row_after_start = Q::int((other.s.0, other.s.1.wrapping_sub(1)));
+                        let first_row = !other_cut || on.get(j).is_some_and(|points| {
+                            points.iter().rev().find(|&&p| sweep(p, x).is_lt())
+                                .is_some_and(|&p| sweep_row(p, row_after_start).is_le())
+                        });
+                        // At a closure between two uncut contours, the
+                        // earlier sloped edge can supply the shared endpoint.
+                        let earlier_slope = !first_cut && !other_cut && first.dir == other.dir
+                            && first.s.1 > other.s.1 && first.s.0 < other.s.0
+                            && matches!(figure_starts.as_slice(), [_, second] if (i < *second) != (j < *second));
+                        let same_row = output_bits(axis)[1] == output_bits(resume)[1];
+                        if earlier_slope && same_row {
+                            vertical_crossings.insert(x, (resume, [false; 2], [false; 2], true));
+                        } else if legacy || first_row && same_row {
+                            vertical_crossings.insert(x, (axis, [false; 2], [false; 2], right_anchor));
+                        }
+                    }
+                    if first_cut && other_cut && other.s.1 == other.e.1 {
+                        let axis = pair_point(other, first, j < i);
+                        if output_bits(axis) == output_bits(exact)
+                            && output_bits(pair_point(first, other, i < j)) == output_bits(exact)
+                            && output_bits(resume)[0] == output_bits(axis)[0]
+                        {
+                            centered_original_crossing = Some((i, j, axis));
+                        }
                     }
                 }
                 let recut_hollow_axis = (first.dir == 0 || other.dir == 0)
@@ -2448,9 +2476,14 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                 let d = l.d();
                 // (fill on the right of the way it runs: the right of a head in the sweep)
                 let part = parts[pc.line].filter(|_| whole);
-                if let Some((_, vertical_incoming, sloped_incoming)) = vertical_crossings.get_mut(&pc.b) {
-                    *vertical_incoming |= d.0 == 0 && right;
-                    *sloped_incoming |= d.0 != 0 && d.1 != 0 && !right;
+                if let Some((_, vertical, sloped, _)) = vertical_crossings.get_mut(&pc.b) {
+                    if d.0 == 0 {
+                        vertical[0] |= !right;
+                        vertical[1] |= right;
+                    } else if d.1 != 0 {
+                        sloped[0] |= !right;
+                        sloped[1] |= right;
+                    }
                 }
                 bnd.push(if right {
                     Bnd { from: pc.a, to: pc.b, vf: pc.va, vt: pc.vb, d, part: part.map(|(p, fwd)| (p, !fwd)) }
@@ -2467,14 +2500,17 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
         }
         active.splice(pos..pos, hs);
     }
-    // When a filled band closes between the incoming vertical left edge
-    // and sloped right edge, both output loops share the vertical point.
+    // Use the same sink point for both contours at a closing band.
+    // The mirrored closure uses this point for eligible recuts and uncut spans.
     if !vertical_crossings.is_empty() {
+        let anchor = |at| vertical_crossings.get(&at).and_then(|&(point, vertical, sloped, mirrored)| {
+            (vertical[1] && sloped[0] || mirrored && vertical[0] && sloped[1]).then_some(point)
+        });
         for edge in &mut bnd {
-            if let Some(&(point, true, true)) = vertical_crossings.get(&edge.from) {
+            if let Some(point) = anchor(edge.from) {
                 edge.vf = point;
             }
-            if let Some(&(point, true, true)) = vertical_crossings.get(&edge.to) {
+            if let Some(point) = anchor(edge.to) {
                 edge.vt = point;
             }
         }
