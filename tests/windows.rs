@@ -677,7 +677,7 @@ fn models_match_windows() {
             }
             // These suites have deterministic, fully modeled output on their recorded architectures.
             // A wildcard, missing result or newly unmodeled case must fail this comparison.
-            if matches!(*s, "ntstr" | "ntcase" | "glstipple" | "d2dhugecurve" | "d2dgradientmap" | "d2droundturn" | "d2doutlinehollow" | "d2dwidenworld" | "d2dwidenstyle" | "d2dwidendash" | "d2dwidendashcurve" | "d3d7rowspill" | "d3d7rampclip" | "d3d7shade")
+            if matches!(*s, "ntstr" | "ntcase" | "glstipple" | "d2d" | "d2dhugecurve" | "d2dgradientmap" | "d2droundturn" | "d2doutlinehollow" | "d2dwidenworld" | "d2dwidenstyle" | "d2dwidendash" | "d2dwidendashcurve" | "d3d7" | "d3d7dev" | "d3d7wide" | "d3d7rowspill" | "d3d7rampclip" | "d3d7shade")
                 && (status != 0 || !want.lines().eq(g.lines()))
             {
                 bad.push(format!("{s}-{arch}: expected a successful recording and exact output for every operation"));
@@ -877,9 +877,11 @@ fn models_match_windows() {
                 }
             }
             if *s == "d2dlimits" {
-                let native = case::parse_output(&g);
-                let modeled = case::parse_output(&want);
-                let cases = native.cases.iter().filter(|(name, _)| name.starts_with("shared-vertex-sinks-"));
+                let exact = |(name, _): &&(String, Vec<String>)| !name.starts_with("opacity-mask-filtered-");
+                if !modeled.cases.iter().filter(exact).eq(recorded.cases.iter().filter(exact)) {
+                    bad.push(format!("{s}-{arch}: expected exact output outside filtered opacity-mask cases"));
+                }
+                let cases = recorded.cases.iter().filter(|(name, _)| name.starts_with("shared-vertex-sinks-"));
                 assert_eq!(cases.clone().count(), 6, "{s}-{arch} shared vertex recordings");
                 for reference in cases {
                     let name = &reference.0;
@@ -1485,8 +1487,10 @@ fn models_match_windows() {
                         || name.starts_with("wire-guard-inset-")
                         || name.starts_with("line-guard-rational-phase-")
                         || name.starts_with("wire-guard-rational-phase-")
+                        || name.starts_with("line-guard-integral-crossings-")
+                        || name.starts_with("wire-guard-integral-crossings-")
                 });
-                assert_eq!(edge_cases.clone().count(), 181, "{s}-{arch} edge recordings");
+                assert_eq!(edge_cases.clone().count(), 185, "{s}-{arch} edge recordings");
                 for reference in edge_cases {
                     let name = &reference.0;
                     let modeled = actual.cases.iter().find(|(n, _)| n == name);

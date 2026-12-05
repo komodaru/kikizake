@@ -30,6 +30,29 @@ DIAGONAL_COLOR_SHIFTS = {(0, 0, 17, 15), (0, 0, 19, 24), (0, 0, 15, 9),
 VERTICAL_PHASE_VIEWS = {(0, 0, 6, 6), (1, 0, 6, 6), (2, 0, 5, 6),
                         (2, 0, 7, 6), (4, 0, 6, 6)}
 
+AXIS_PHASE_BACKING = (32, 32)
+AXIS_PHASE_VIEWPORTS = (
+    (0, 0, 16, 16), (2, 0, 16, 16), (0, 2, 16, 16), (4, 4, 16, 16),
+    (2, 0, 16, 32), (0, 2, 32, 16), (0, 0, 17, 16), (0, 0, 16, 17), (0, 2, 16, 17),
+)
+# Pixel edits relative to the crop of a full 32-by-32 viewport.
+AXIS_PHASE_PROBES = (
+    ("one-end-height", (-12264, -40685, 216711, 722565), "0xbe0002cb/0xdfe439a6", {
+        (0, 0, 16, 17): {(0, 14): "c8040b00", (1, 14): None},
+    }),
+    ("opposite-width", (531115, -385897, -452685, 329503), "0x11828905/0xe32f4581", {
+        (0, 0, 17, 16): {(13, 10): None, (13, 11): "47635400"},
+        (0, 2, 16, 17): {(2, 18): None, (13, 10): None, (13, 11): "47635400"},
+    }),
+    ("opposite-height", (504884, 454135, -712693, -640934), "0x8cbca525/0xd341319c", {
+        (0, 0, 16, 17): {(6, 8): None, (6, 9): "55748800"},
+        (0, 2, 16, 17): {(6, 8): None, (6, 9): "55748800"},
+    }),
+    ("opposite-perpendicular-width", (-787934, -962305, 485191, 592430), "0xd632e942/0x4f4d6cd0", {
+        (0, 0, 17, 16): {(7, 4): "989a4100", (8, 4): None, (16, 15): "989a4100"},
+    }),
+)
+
 
 def inside(viewport, point):
     left, top, width, height = viewport
@@ -147,6 +170,12 @@ def verify(executor):
         diagonal_cases.append((name, reverse, views))
         commands.extend(case(name, device, line, views, "/".join(colors), DIAGONAL_BACKING))
 
+    axis_phase_cases = []
+    for device, (probe, line, colors, changes) in product(("rgb", "mmx"), AXIS_PHASE_PROBES):
+        name = f"guard-viewport-axis-phase-{probe}-{device}"
+        axis_phase_cases.append((name, changes))
+        commands.extend(case(name, device, line, AXIS_PHASE_VIEWPORTS, colors, AXIS_PHASE_BACKING))
+
     with TemporaryDirectory() as directory:
         source = Path(directory) / "lines.txt"
         source.write_text("\n".join(commands) + "\n", encoding="ascii")
@@ -206,10 +235,30 @@ def verify(executor):
             if actual.get(probe) != color:
                 raise ValueError(f"{context}: expected {color}, got {actual.get(probe)!r}")
 
+    for name, changes in axis_phase_cases:
+        expect(lines, f"case {name}", name)
+        expect(lines, "d3d ok", name)
+        expect(lines, "d3ddev ok", name)
+        full = read_frame(lines, name, AXIS_PHASE_BACKING)
+        if not full:
+            raise ValueError(f"{name}: expected visible pixels on the full target")
+        for viewport in AXIS_PHASE_VIEWPORTS:
+            context = f"{name}, viewport {viewport}"
+            actual = read_frame(lines, context, AXIS_PHASE_BACKING)
+            expected = {point: color for point, color in full.items() if inside(viewport, point)}
+            for point, color in changes.get(viewport, {}).items():
+                if color is None:
+                    if expected.pop(point, None) is None:
+                        raise ValueError(f"{context}: expected the full-target pixel at {point}")
+                else:
+                    expected[point] = color
+            compare_frame(actual, expected, context)
+
     expect(lines, "done", "end")
     expect(lines, None, "end")
     count = (len(cases) * len(VIEWPORTS) + len(color_cases) * len(COLOR_WIDTHS)
-             + len(diagonal_cases) * len(DIAGONAL_VIEWPORTS))
+             + len(diagonal_cases) * len(DIAGONAL_VIEWPORTS)
+             + len(axis_phase_cases) * len(AXIS_PHASE_VIEWPORTS))
     print(f"Verified {count} inset Direct3D 7 guard-band line draws.")
 
 
