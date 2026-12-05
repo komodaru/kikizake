@@ -1080,7 +1080,7 @@ fn intersection_point(
     let other = lines.get(o).ok_or_else(bad)?;
     let point = pair_point(l, other, k < o);
     // If the binary64 determinants cancel, retain the interpolation
-    // from the same endpoints using the fraction measured by the sweep.
+    // from the same endpoints using the fraction computed by the sweep.
     if (point.0.is_nan() || point.1.is_nan())
         && let Some(&(_, numerator, denominator, _)) = pair.iter().find(|&&(line, _, _, partner)| line == k && partner == o)
     {

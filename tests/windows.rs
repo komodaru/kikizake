@@ -220,6 +220,7 @@ fn check_tess_boundary_exchanges(arch: u32, recorded: &case::Output, modeled: &c
         "tess-shared-row-crossing-rounded-zero-winding",
         "tess-shared-row-crossing-rounded-zero-reordered-winding",
         "tess-shared-row-crossing-rounded-zero-alternate",
+        "tess-shared-row-crossing-rounded-zero-collinear-ear-control",
     ] {
         let actual = modeled.cases.iter().find(|(n, _)| n == name).map(|(_, rows)| rows);
         assert_eq!(actual, Some(reference(name)), "Windows x{arch} {name}");
