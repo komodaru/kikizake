@@ -9548,6 +9548,7 @@ end");
     opacity_mask_color_bounds_cases(&mut s);
     opacity_mask_a8_bounds_cases(&mut s);
     opacity_mask_transparent_brush_cases(&mut s);
+    opacity_mask_a8_precision_cases(&mut s);
     s
 }
 
@@ -14331,6 +14332,60 @@ d2opacitymask 1 graphics 255 255 255 255 0 0 9 7 null
 d2read"),
     ] {
         writeln!(s, "case opacity-mask-filtered-transparent-brush-{name}
+{commands}
+end");
+    }
+}
+
+fn opacity_mask_a8_precision_cases(s: &mut String) {
+    for (name, commands) in [
+        ("reflected-crop", "d2target 9 7
+d2compatbegin null 9 7 a8 premul none
+d2clear 0 0 0 116
+d2aa aliased
+d2bmp 0 4 2 a8 dpi 144 96 82916e1c5e17a999
+d2xform -1 0 0 1 6 0
+d2opacitymask 0 graphics 255 255 255 121 0 0 6 4 -1.125 0.25 2.25 2.75
+d2compatend 1
+d2aa aliased
+d2opacitymask 1 graphics 255 255 255 255 0 0 9 7 null
+d2read"),
+        ("scaled-stripes", "d2target 12 6
+d2compatbegin null 12 6 a8 premul none
+d2clear 0 0 0 250
+d2aa aliased
+d2bmp 0 2 5 00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff
+d2dpi 192 96
+d2opacitymask 0 graphics 255 255 255 116 0 1 6 4 .375 .125 3.125 2.0625
+d2compatend 1
+d2aa aliased
+d2opacitymask 1 graphics 255 255 255 255 0 0 12 6 null
+d2read"),
+        ("affine-mixed-dpi", "d2target 10 10
+d2compatbegin null 10 10 a8 premul none
+d2clear 0 0 0 128
+d2aa aliased
+d2dpi 48 192
+d2bmp 0 1 4 dpi 48 48 0000003f0000005c0000004100000044
+d2xform 0.375 0.03125 0.25 -0.1875 2.75 3.25
+d2opacitymask 0 natural 255 255 255 44 -13.5 -0.25 18.5 31.75 0 0 2 8
+d2compatend 1
+d2aa aliased
+d2opacitymask 1 graphics 255 255 255 255 0 0 10 10 null
+d2read"),
+        ("cutoff-control", "d2target 9 7
+d2compatbegin null 9 7 a8 premul none
+d2clear 0 0 0 116
+d2aa aliased
+d2bmp 0 4 2 a8 dpi 144 96 82916e1c5e17a999
+d2xform -1 0 0 1 6 0
+d2opacitymask 0 graphics 255 255 255 122 0 0 6 4 -1.125 0.25 2.25 2.75
+d2compatend 1
+d2aa aliased
+d2opacitymask 1 graphics 255 255 255 255 0 0 9 7 null
+d2read"),
+    ] {
+        writeln!(s, "case opacity-mask-filtered-a8-precision-{name}
 {commands}
 end");
     }
