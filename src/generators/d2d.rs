@@ -9523,6 +9523,7 @@ end");
     opacity_mask_finer_axis_cases(&mut s);
     opacity_mask_constant_axis_cases(&mut s);
     opacity_mask_visible_affine_cases(&mut s);
+    opacity_mask_affine_mixed_dpi_cases(&mut s);
     s
 }
 
@@ -13765,6 +13766,55 @@ d2read"),
     ] {
         writeln!(s, "case opacity-mask-filtered-visible-affine-{suffix}
 d2target {target}
+{commands}
+end");
+    }
+}
+
+fn opacity_mask_affine_mixed_dpi_cases(s: &mut String) {
+    for (suffix, commands) in [
+        ("a8-reflected-crop", "d2target 16 16
+d2aa aliased
+d2dpi 96 240
+d2clear 22 111 73 126
+d2bmp 0 4 5 a8 dpi 312 72 0be86c5904099aef922c98743bbd66e1569eb571
+d2xform 0.5 0.5 0.5 -0.5 2.984375 0.95703125
+d2opacitymask 0 graphics 147 59 206 197 -0.125 0.0 5.875 2.0 0.3076923076923077 1.3333333333333333 inf inf
+d2read"),
+        ("bgra-mixed-target-bitmap", "d2target 16 16
+d2aa aliased
+d2dpi 144 336
+d2clear 22 111 73 126
+d2bmp 0 2 2 dpi 168 48 000000c7000000a40000000a00000097
+d2xform 0.5 0.5 0.5 -0.5 5.95703125 2.9609375
+d2opacitymask 0 graphics 147 59 206 197 0.0 0.125 4.0 4.125 null
+d2read"),
+        ("a8-custom-bitmap", "d2target 12 12
+d2aa aliased
+d2dpi 96 96
+d2clear 22 111 73 126
+d2bmp 0 4 5 a8 dpi 48 72 322c3a0ff28da8af1209643dd9d5b6f8bb8f48ec
+d2xform 1 0 0.25 1 -2.01953125 8.0390625
+d2opacitymask 0 natural 147 59 206 197 0.375 -0.375 8.375 4.625 null
+d2read"),
+        ("a8-clipped-shear", "d2target 6 12
+d2aa aliased
+d2dpi 120 360
+d2clear 22 111 73 126
+d2bmp 0 4 5 a8 dpi 264 192 d36590fadad6f2cc3f2544478df05ffeeb74ed41
+d2xform 1 0 0.25 1 -1.953125 -8.01953125
+d2opacitymask 0 gdi 147 59 206 197 0.125 0.375 12.125 16.375 0.36363636363636365 0.5 inf inf
+d2read"),
+        ("outside-dpi-grid-control", "d2target 16 16
+d2aa aliased
+d2dpi 96 241
+d2clear 22 111 73 126
+d2bmp 0 4 5 a8 dpi 312 72 0be86c5904099aef922c98743bbd66e1569eb571
+d2xform 0.5 0.5 0.5 -0.5 2.984375 0.95703125
+d2opacitymask 0 graphics 147 59 206 197 -0.125 0.0 5.875 2.0 0.3076923076923077 1.3333333333333333 inf inf
+d2read"),
+    ] {
+        writeln!(s, "case opacity-mask-filtered-affine-mixed-dpi-{suffix}
 {commands}
 end");
     }
