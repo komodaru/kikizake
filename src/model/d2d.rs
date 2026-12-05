@@ -3951,7 +3951,7 @@ impl D2d {
                         {
                             return layer_push(tg, None, o, bounds.map(f64::from));
                         }
-                        let (wind, ps) = fixed_polys(tg, &Geom::Rect(r), Frame::Antialiased, CurveClip::StrokeOrLayer, false)?;
+                        let (wind, ps) = fixed_polys(tg, &Geom::Rect(r), Frame::Antialiased, CurveClip::StrokeOrLayer, OverflowDiscard::Unsupported)?;
                         (samples16(tg, &ps, wind), bounds.map(f64::from))
                     }
                     Some(authored) => {
@@ -4106,7 +4106,7 @@ impl D2d {
                                     return push_layer(tg, composition, o, surface);
                                 }
                             }
-                            let (wind, ps) = fixed_polys(tg, &g, Frame::Antialiased, CurveClip::StrokeOrLayer, false)?;
+                            let (wind, ps) = fixed_polys(tg, &g, Frame::Antialiased, CurveClip::StrokeOrLayer, OverflowDiscard::Unsupported)?;
                             let inside = samples16(tg, &ps, wind);
                             return layer_push(tg, Some(inside), o, surface);
                         }
@@ -4188,7 +4188,7 @@ impl D2d {
                                 let inside = samples16(tg, &ps, wind);
                                 return layer_push(tg, Some(inside), o, figure_bounds(&figs, |p| p).map(f64::from));
                             }
-                            let (wind, ps) = fixed_polys(tg, &g, Frame::Antialiased, CurveClip::StrokeOrLayer, false)?;
+                            let (wind, ps) = fixed_polys(tg, &g, Frame::Antialiased, CurveClip::StrokeOrLayer, OverflowDiscard::Unsupported)?;
                             let inside = samples16(tg, &ps, wind);
                             return layer_push(tg, Some(inside), o, mb.map(f64::from));
                         };
@@ -4594,8 +4594,16 @@ impl D2d {
                     *round = axis_preserving(&world) && shape.is_axis_aligned_rectangle();
                 }
                 ramp.set_rectangle_span(&shape, &world, tg);
+                // The gradient can still be sensitive to its sampling phase
+                // after the rasterizer discards an overflowing figure.
+                let constant = ramp.tex.first().is_some_and(|first| ramp.tex.iter().all(|pixel| pixel == first));
+                let discard = if constant {
+                    OverflowDiscard::Measured
+                } else {
+                    OverflowDiscard::Fitted
+                };
                 let before = tg.px.clone();
-                fill(tg, &shape, &Paint::Ramp(&ramp, opacity))?;
+                fill_with(tg, &shape, &Paint::Ramp(&ramp, opacity), Blend::Shader, discard)?;
                 tg.keep_clipped(&before);
                 return Ok(());
             }
@@ -5303,7 +5311,7 @@ impl D2d {
                 };
                 let paint = Paint::OpacityMask { bmp: &bmp, map: normalized.unwrap_or(MaskMap::Texels(inverse)), color };
                 let before = tg.px.clone();
-                fill_with(tg, &Geom::Rect(dst), &paint, Blend::Warp)?;
+                fill_with(tg, &Geom::Rect(dst), &paint, Blend::Warp, OverflowDiscard::Unsupported)?;
                 tg.keep_clipped(&before);
                 return Ok(());
             }
@@ -6633,11 +6641,23 @@ enum Blend {
     Warp,
 }
 
-fn fill(tg: &mut Target, g: &Geom, paint: &Paint) -> Res<()> {
-    fill_with(tg, g, paint, Blend::Shader)
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum OverflowDiscard {
+    Unsupported,
+    Measured,
+    Fitted,
 }
 
-fn fill_with(tg: &mut Target, g: &Geom, paint: &Paint, blend: Blend) -> Res<()> {
+fn fill(tg: &mut Target, g: &Geom, paint: &Paint) -> Res<()> {
+    let discard = if matches!(paint, Paint::Solid(_)) {
+        OverflowDiscard::Measured
+    } else {
+        OverflowDiscard::Unsupported
+    };
+    fill_with(tg, g, paint, Blend::Shader, discard)
+}
+
+fn fill_with(tg: &mut Target, g: &Geom, paint: &Paint, blend: Blend, discard: OverflowDiscard) -> Res<()> {
     let world = tg.device_matrix();
     if let Geom::Rect(rect) = g
         && (rect.iter().any(|v| !v.is_finite())
@@ -6657,8 +6677,7 @@ fn fill_with(tg: &mut Target, g: &Geom, paint: &Paint, blend: Blend) -> Res<()> 
     {
         return Ok(());
     }
-    let discard_vertical_overflow = matches!(paint, Paint::Solid(_));
-    let (wind, ps) = fixed_polys(tg, g, frame, CurveClip::GeometryFill, discard_vertical_overflow)?;
+    let (wind, ps) = fixed_polys(tg, g, frame, CurveClip::GeometryFill, discard)?;
     let axis = matches!(g, Geom::Rect(_)) && world[1] == 0.0 && world[2] == 0.0;
     let blend = if frame == Frame::Antialiased && blend == Blend::Shader {
         let [a, b, c, d, _, _] = world;
@@ -7411,7 +7430,7 @@ fn clip_wide_device_contour(points: &[P], target_width: usize, target_height: us
 /// MEASURED (D2D.FILL.FIXED, D2D.FILL.AACURVE): a geometry through the transform as closed
 /// polygons in 1/16 pixel of the frame: straight figures' points snapped, a curve's four points
 /// snapped and flattened in that fixed point by WPF's Bezier32
-fn fixed_polys(tg: &Target, g: &Geom, frame: Frame, mode: CurveClip, discard_vertical_overflow: bool) -> Res<(bool, Vec<Vec<(i64, i64)>>)> {
+fn fixed_polys(tg: &Target, g: &Geom, frame: Frame, mode: CurveClip, discard: OverflowDiscard) -> Res<(bool, Vec<Vec<(i64, i64)>>)> {
     let world = tg.device_matrix();
     hit(clause::D2D_FILL_FIXED);
     if let Some((wind, mut figs, m0)) = g.lines() {
@@ -7500,7 +7519,7 @@ fn fixed_polys(tg: &Target, g: &Geom, frame: Frame, mode: CurveClip, discard_ver
                         // An infinite height can be discarded before the later
                         // transforms move that axis into the leftward X direction.
                         let remaining = stages[..index].iter().rev().fold(IDENTITY, |m, n| mul(&m, n));
-                        discard_early_y = discard_vertical_overflow
+                        discard_early_y = discard != OverflowDiscard::Unsupported
                             && remaining.iter().all(|v| v.is_finite())
                             && (remaining[0] == 0.0 || matches!(frame, Frame::Aliased | Frame::Antialiased))
                             && remaining[3] == 0.0
@@ -7516,6 +7535,9 @@ fn fixed_polys(tg: &Target, g: &Geom, frame: Frame, mode: CurveClip, discard_ver
                     }
                 }
                 if discard_early_y {
+                    if discard == OverflowDiscard::Fitted {
+                        super::approx(open::D2D_RT)?;
+                    }
                     continue;
                 }
                 let reaches_guard = points.iter().any(|&(x, y)| x.abs() < guard && y.abs() < guard);
