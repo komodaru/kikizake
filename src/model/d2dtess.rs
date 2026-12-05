@@ -1217,10 +1217,24 @@ fn scan_in(wind: bool, figs: &[Vec<Pt>], workspace_factor: W, centered_cubic: bo
                 // centered right span as the source at the next exchange.
                 let left_cut_anchor = left_first && !right_first && centered(right_span, left_span)
                     && right_tail.a.x.is_neg();
-                (left_tail.line == edge(second.edge)?.line && right_tail.line == edge(first.edge)?.line
-                    && left_span.tag == right_span.tag && left_span.dir != right_span.dir
-                    && (uncut_right_anchor || recut_right_anchor || centered_uncut_anchor || left_cut_anchor))
-                    .then(|| pair_point(right_span, left_span, right_tail.line < left_tail.line))
+                let same_exchange = left_tail.line == edge(second.edge)?.line && right_tail.line == edge(first.edge)?.line
+                    && left_span.tag == right_span.tag && left_span.dir != right_span.dir;
+                // An earlier cut with an edge ending right of the origin
+                // can retain the centered left span at this exchange.
+                let keep_left_after_cut = same_exchange && uncut_right_anchor
+                    && centered(left_span, right_span) && v.y > W::ZERO
+                    && inner.get(&left_tail.a).is_some_and(|previous| {
+                        previous.len() == 2 && previous.iter().any(|&(index, _, _, _)| {
+                            index != left_tail.line
+                                && lines.get(index).is_some_and(|span| span.tag == left_span.tag && span.e.0 > 0)
+                        })
+                    });
+                if keep_left_after_cut {
+                    Some(pair_point(left_span, right_span, left_tail.line < right_tail.line))
+                } else {
+                    (same_exchange && (uncut_right_anchor || recut_right_anchor || centered_uncut_anchor || left_cut_anchor))
+                        .then(|| pair_point(right_span, left_span, right_tail.line < left_tail.line))
+                }
             } else {
                 None
             };
