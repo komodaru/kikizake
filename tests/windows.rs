@@ -1418,6 +1418,17 @@ fn models_match_windows() {
                         "{s}-{arch} {name}");
                 }
             }
+            if *s == "d3d7rast" {
+                let expected = case::parse_output(&g);
+                let actual = case::parse_output(&want);
+                let cull_cases = expected.cases.iter().filter(|(name, _)| name.starts_with("long-cull-"));
+                assert_eq!(cull_cases.clone().count(), 4, "{s}-{arch} wide cull recordings");
+                for reference in cull_cases {
+                    let name = &reference.0;
+                    let modeled = actual.cases.iter().find(|(n, _)| n == name);
+                    assert_eq!(modeled, Some(reference), "{s}-{arch} {name}");
+                }
+            }
             if *s == "d3d7wide" {
                 let expected = case::parse_output(&g);
                 let actual = case::parse_output(&want);

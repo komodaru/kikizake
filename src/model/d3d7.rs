@@ -1790,7 +1790,10 @@ fn draw_tri(dev: &mut Device, st: &States, tri: &Tri) -> Res<()> {
     let family = dev.family;
     let rt = &mut dev.rt;
     let v = tri.v;
-    let area = (v[1].0 - v[0].0) * (v[2].1 - v[0].1) - (v[2].0 - v[0].0) * (v[1].1 - v[0].1);
+    // Two differences of LONG coordinates can require 64 unsigned bits when multiplied.
+    let [(ax, ay), (bx, by), (cx, cy)] = v.map(|(x, y)| (i128::from(x), i128::from(y)));
+    let area = bx.wrapping_sub(ax).wrapping_mul(cy.wrapping_sub(ay))
+        .wrapping_sub(cx.wrapping_sub(ax).wrapping_mul(by.wrapping_sub(ay)));
     // MEASURED (cull golden): D3DCULL_CCW (the default) drops triangles of negative area in
     // screen coordinates (x right, y down; area of v0 v1 v2), CW positive ones
     hit(clause::D3D7_CULL);

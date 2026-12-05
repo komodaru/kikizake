@@ -334,6 +334,26 @@ pub fn d3d7rast() -> String {
         }
     }
     writeln!(s, "end");
+    for device in ["rgb", "mmx"] {
+        for (name, [a, b, c]) in [
+            ("wide-base", ["-2147483648 -2147483648", "2147483647 -2147483648", "80 2147483647"]),
+            ("wide-side", ["-2147483648 -2147483648", "2147483647 96", "-2147483648 2147483647"]),
+        ] {
+            writeln!(s, "case long-cull-{device}-{name}
+d3d 7
+d3ddev {device} 32 8 7
+d3drs set 9 1");
+            for (b, c) in [(b, c), (c, b)] {
+                for mode in [1, 2, 3] {
+                    writeln!(s, "d3dclear 0
+d3drs set 22 {mode}
+d3dtri 0xff74d116 {a} {b} {c}
+d3ddump");
+                }
+            }
+            writeln!(s, "end");
+        }
+    }
     s
 }
 
