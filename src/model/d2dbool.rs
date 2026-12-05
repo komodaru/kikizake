@@ -2516,9 +2516,9 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
         }
     }
     // the figures: at each vertex the sharpest right turn
-    let mut from: HashMap<Q, Vec<usize>> = HashMap::new();
+    let mut from: HashMap<Q, Vec<(usize, Pt)>> = HashMap::new();
     for (k, e) in bnd.iter().enumerate() {
-        from.entry(e.from).or_default().push(k);
+        from.entry(e.from).or_default().push((k, e.d));
     }
     let mut next = vec![usize::MAX; bnd.len()];
     let mut taken = vec![false; bnd.len()];
@@ -2531,11 +2531,8 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
             Ordering::Equal if e.d.0.signum() != d.0.signum() || e.d.1.signum() != d.1.signum() => 3,
             Ordering::Equal => 1,
         };
-        let turn = |x: usize, y: usize| {
-            let (a, b) = (bnd[x].d, bnd[y].d);
-            sector(a).cmp(&sector(b)).then_with(|| cross(b, a).cmp(&0))
-        };
-        let o = from.get(&e.to).and_then(|os| os.iter().copied().max_by(|&x, &y| turn(x, y)))
+        let turn = |a: Pt, b: Pt| sector(a).cmp(&sector(b)).then_with(|| cross(b, a).cmp(&0));
+        let &(o, _) = from.get(&e.to).and_then(|os| os.iter().max_by(|a, b| turn(a.1, b.1)))
             .ok_or_else(bad)?;
         if taken[o] {
             return Err(bad());
