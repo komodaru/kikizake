@@ -162,7 +162,7 @@ struct Chain {
 struct BandPosition {
     event: usize,
     crossing_row: Option<usize>,
-    right_intersection_y: Option<f64>,
+    right_intersection: Option<(f64, f64)>,
     horizontal_ear_y: Option<f64>,
     horizontal_span: Option<usize>,
 }
@@ -178,6 +178,7 @@ struct Node {
 struct Bands {
     nodes: Vec<Node>,
     out: Vec<[(f64, f64); 3]>,
+    centered_cubic: bool,
 }
 
 fn bad() -> Fail {
@@ -232,8 +233,24 @@ impl Bands {
                 let (aa, bb) = (av.v, bv.v);
                 let ay = av.position.horizontal_ear_y.unwrap_or(aa.1);
                 let by = bv.position.horizontal_ear_y.unwrap_or(bb.1);
-                let cr = (aa.0 - bb.0) * (py - ay) - (ay - by) * (p.0 - aa.0);
+                let (dx, dy) = (p.0 - aa.0, py - ay);
+                let cr = (aa.0 - bb.0) * dy - (ay - by) * dx;
                 if !(cr < 0.0) {
+                    break;
+                }
+                // At the center of a cubic, two successive grid vertices can
+                // follow an uncut crossing on the right boundary. When the
+                // ear is collinear from the incoming vertex, test it with the
+                // intersection on the right span, keeping the emitted vertex.
+                if self.centered_cubic
+                    && position.crossing_row.is_none() && av.position.crossing_row.is_none()
+                    && bv.position.event.checked_add(1) == Some(av.position.event)
+                    && av.position.event.checked_add(1) == Some(position.event)
+                    && bb.0 > aa.0 && aa.0 > p.0 && by > ay && ay > py
+                    && let Some((x, y)) = bv.position.right_intersection
+                    && dy * (bb.0 - p.0) - dx * (by - py) == 0.0
+                    && (aa.0 - x) * dy - (ay - y) * dx >= 0.0
+                {
                     break;
                 }
                 self.out.push([p, aa, bb]);
@@ -1083,7 +1100,7 @@ fn scan_in(wind: bool, figs: &[Vec<Pt>], workspace_factor: W, centered_cubic: bo
         starts.entry(e.a).or_default().push(k);
     }
 
-    let mut bands = Bands { nodes: Vec::new(), out: Vec::new() };
+    let mut bands = Bands { nodes: Vec::new(), out: Vec::new(), centered_cubic };
     let mut active: Vec<Chain> = Vec::new();
     let edge = |id: usize| edges.get(id).ok_or_else(bad);
     let line = |id| lines.get(edge(id)?.line).ok_or_else(bad);
@@ -1147,13 +1164,13 @@ fn scan_in(wind: bool, figs: &[Vec<Pt>], workspace_factor: W, centered_cubic: bo
             previous_crossing = Some((v, row));
             row
         });
-        let right_intersection_y = match (crossing, tails.as_slice()) {
+        let right_intersection = match (crossing, tails.as_slice()) {
             (Some(pair), [left, right]) if pair.len() == 2 => {
                 let (a, b) = (edge(left.edge)?, edge(right.edge)?);
                 let (l, r) = (line(left.edge)?, line(right.edge)?);
                 if a.a == Q::int(l.s) && b.a == Q::int(r.s) {
-                    let y = pair_point(r, l, b.line < a.line).1;
-                    y.is_finite().then_some(y)
+                    let point = pair_point(r, l, b.line < a.line);
+                    point.1.is_finite().then_some(point)
                 } else {
                     None
                 }
@@ -1253,7 +1270,7 @@ fn scan_in(wind: bool, figs: &[Vec<Pt>], workspace_factor: W, centered_cubic: bo
             (line.s.1 == line.e.1).then_some(entry.0)
         }));
         let position = BandPosition {
-            event, crossing_row, right_intersection_y, horizontal_ear_y: horizontal_ear_y.or(following_ear_y), horizontal_span,
+            event, crossing_row, right_intersection, horizontal_ear_y: horizontal_ear_y.or(following_ear_y), horizontal_span,
         };
         // 1. the tails, left to right, each adds the vertex
         for &t in &ut {
@@ -1313,8 +1330,8 @@ fn scan_in(wind: bool, figs: &[Vec<Pt>], workspace_factor: W, centered_cubic: bo
                             {
                                 // Tied output heights of uncut crossings can
                                 // still differ when evaluated on the right spans.
-                                match (a.position.right_intersection_y, b.position.right_intersection_y) {
-                                    (Some(y), Some(z)) if a.v.1.partial_cmp(&b.v.1) == Some(Ordering::Equal)
+                                match (a.position.right_intersection, b.position.right_intersection) {
+                                    (Some((_, y)), Some((_, z))) if a.v.1.partial_cmp(&b.v.1) == Some(Ordering::Equal)
                                         && y.partial_cmp(&z) != Some(Ordering::Equal) => y > z,
                                     _ if a.v.1 > b.v.1 && a.position.horizontal_span.is_some()
                                         && a.position.horizontal_span == b.position.horizontal_span => true,
