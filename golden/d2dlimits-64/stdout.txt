@@ -71362,6 +71362,14 @@ case outline-fixed-rank-one-ellipse-reflected
 ell 00000000
 xf 00000000
 outline F 0 B cc8f9915 4c07322a 1 L cc8ed3c1 4c05a782 L cc8a91df 4bfa477c L cc880000 4bf00000 L cc800000 4bd00000 L cc78496c 4bc092d9 L cc5b5050 4b86a0a1 L cc44afb0 4b32bebe L cc27b694 4a7b6939 L cc200000 4a000000 L cc100000 ca000000 L cc0adc42 ca523be1 L cc02587e caad3c0e L cc00cdd6 cab99154 E 0 hr 00000000
+case outline-fixed-rank-one-ellipse-cubic-run-head
+ell 00000000
+xf 00000000
+outline F 0 B 4c9e6455 4c9e6455 1 C 4ca42eca 4ca42eca 4c9a827a 4c9a827a 4c800000 4c800000 L 4c400000 4c400000 L 4b3504f3 4b3504f3 L cb3504f3 cb3504f3 L cc400000 cc400000 L cc800000 cc800000 L cc9e6455 cc9e6455 E 0 hr 00000000
+case outline-fixed-rank-one-ellipse-cubic-first-fold
+ell 00000000
+xf 00000000
+outline F 0 B cc2d5f62 cc3d5f62 1 C cc2d5f62 cc3d5f62 cc2decc4 cc3decc4 cc2f0789 cc3f0789 L cc2f0789 cc3f0789 L cc340000 cc440000 L cc3b7c3b cc4b7c3b L cc3b7c3c cc4b7c3c L cc440000 cc540000 L cc440000 cc540000 L cc4c83c4 cc5c83c4 L cc4c83c5 cc5c83c5 L cc540000 cc640000 L cc58f877 cc68f877 L cc58f877 cc68f877 L cc5aa09e cc6aa09e E 0 hr 00000000
 case tess-exact-band-split-centered
 path 00000000 00000000
 tess T 57c00000 3d100000 57755556 bc7ffffd 5802aaab bc7ffffd T 58171a51 bd3a9de8 58700000 bc7ffffd 5802aaab bc7ffffd T 58171a51 bd3a9de8 5802aaab bc7ffffd 57755556 bc7ffffd T 58171a51 bd3a9de8 57755556 bc7ffffd d7400000 bc7ffffd T d7400000 bc7ffffd 572396bb bd3a9de8 58171a51 bd3a9de8 T 572396bb bd3a9de8 57c00000 bd834f73 58171a51 bd3a9de8 T 57c00000 bd834f73 58380000 bdc00000 58171a51 bd3a9de8 T 572396bb bd3a9de8 56000000 bdc00000 57c00000 bd834f73 hr 00000000

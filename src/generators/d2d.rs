@@ -9513,6 +9513,7 @@ end");
     tess_joined_peak_return_cases(&mut s);
     combine_fixed_rank_one_ellipse_cases(&mut s);
     outline_fixed_rank_one_ellipse_cases(&mut s);
+    outline_fixed_rank_one_ellipse_cubic_cases(&mut s);
     tess_exact_band_split_cases(&mut s);
     tess_recut_vertical_predecessor_cases(&mut s);
     combine_authored_cubic_split_cases(&mut s);
@@ -13433,6 +13434,17 @@ fn outline_fixed_rank_one_ellipse_cases(s: &mut String) {
         ("reflected", "d2ell 0 6.25 -5.5 0.5 0.375\nd2xf 1 0 -33554432 33554432 -33554432 33554432 -29360128 -10485760\nd2outline 1 1048576"),
     ] {
         writeln!(s, "case outline-fixed-rank-one-ellipse-{name}
+{commands}
+end");
+    }
+}
+
+fn outline_fixed_rank_one_ellipse_cubic_cases(s: &mut String) {
+    for (name, commands) in [
+        ("run-head", "d2ell 0 0 0 4 1\nd2xf 1 0 -16777216 -16777216 50331648 50331648 0 0\nd2outline 1 16777216"),
+        ("first-fold", "d2ell 0 -5.125 -1.5 0.5 0.5\nd2xf 1 0 8388608 8388608 8388608 8388608 4194304 0\nd2outline 1 196608"),
+    ] {
+        writeln!(s, "case outline-fixed-rank-one-ellipse-cubic-{name}
 {commands}
 end");
     }
