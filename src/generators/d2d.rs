@@ -9574,6 +9574,7 @@ end");
     }
     opacity_mask_affine_fractional_scale_cases(&mut s);
     opacity_mask_visible_ratio_cases(&mut s);
+    opacity_mask_visible_affine_ratio_cases(&mut s);
     s
 }
 
@@ -14012,6 +14013,47 @@ end");
     }
 }
 
+fn opacity_mask_visible_affine_ratio_cases(s: &mut String) {
+    for (name, commands) in [
+        ("a8-shear", "d2target 12 12
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 7 3 a8 dpi 96 96 cbaed3cef425932785e6b39e8a99c756b5bc0103c9
+d2dpi 96 96
+d2xform 2 1.0 0 0.5 6.75 3
+d2opacitymask 0 graphics 255 255 255 255 0.375 -0.0625 3.375 3.9375 0.0625 0.0625 1.0625 3.9375
+d2read"),
+        ("bgra-reflected-shear", "d2target 8 12
+d2aa aliased
+d2clear 22 111 73 126
+d2bmp 0 2 9 dpi 96 96 00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff
+d2dpi 96 96
+d2xform -2 0.25 0.5 2 10.5 5.5
+d2opacitymask 0 graphics 255 255 255 255 0.4375 0.375 5.6875 1.625 0.25 -0.0625 1.1875 2.1875
+d2read"),
+        ("bgra-target-dpi", "d2target 6 6
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 4 16 dpi 96 96 00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff
+d2dpi 168 312
+d2xform -2 -2 1.0 -0.25 7 4.25
+d2opacitymask 0 graphics 255 255 255 255 1.0625 -1.25 5.0625 3.5625 -0.0625 0.125 4.0625 7.3125
+d2read"),
+        ("a8-bitmap-dpi-reflected", "d2target 12 8
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 8 a8 dpi 192 96 14ed945f92aca84126fcb920ee38976a4b1ab2fe2f858583
+d2dpi 288 96
+d2xform 1.25 -1.125 -0.4375 -0.5 4 5.75
+d2opacitymask 0 natural 147 59 206 197 0.6875 -0.5 2.25 5.5 0.0 0.0625 1.3125 1.3125
+d2read"),
+    ] {
+        writeln!(s, "case opacity-mask-filtered-visible-affine-ratio-{name}
+{commands}
+end");
+    }
+}
+
 fn opacity_mask_bounded_axis_cases(s: &mut String) {
     let reflected_bitmap = "8 4 dpi 96 96 000000e20000004d0000003d0000009c0000004a000000030000002200000048000000cd000000c0000000c500000066000000ff000000d400000001000000b90000004a000000d6000000ca000000c30000002d000000b5000000ab000000230000009f00000048000000e8000000820000002c000000d60000003c00000085";
     let reflected_mask = "natural 136 204 198 239 -0.99853515625 -0.001953125 26.00146484375 17.498046875 0 0 8 4";
@@ -16929,6 +16971,38 @@ end
 case widen-dash-snap-next-line-later-chord-control
 d2path 0 alt m -0.25 1.5 -0.2489371503418613 11.5 -0.2489371503418613 1.5 -5.248937150341861 1.5 o
 d2widenstyle 0 5 .25 2 2 2 2 10 5 0 1 .125 .05 1.5 2.5 -.375 dashes 2 1 1.5 0.5
+end
+case widen-dash-closed-gap-custom-flat
+d2path 0 alt m -2.5 -0.75 9.5 15.25 6.5 23.25 z
+d2widenstyle 0 5 .25 0 0 0 2 10 5 0 1 1 .375 .37511 -.5 1.25 dashes 1 3 2 1
+end
+case widen-dash-closed-gap-builtin-round
+d2path 0 alt m -1.75 3.125 10.25 19.125 7.25 27.125 z
+d2widenstyle 0 5 .25 2 2 2 2 10 1 0 1 1 .375 .37511 -.5 1.25
+end
+case widen-dash-closed-gap-four-chord-custom
+d2path 0 alt m 2.25 -1.5 14.25 14.5 20.25 22.5 16.25 25.5 z
+d2widenstyle 0 5 .25 0 0 0 2 10 5 0 1 1 .375 .37511 -.5 1.25 dashes 1 3 2 1
+end
+case widen-dash-closed-gap-reflected-fold
+d2path 0 alt m 16 12 0 0 8.0 6.0 11.0 2.0 z
+d2widenstyle 0 1 0.25 2 2 2 2 10 1 0 1 1 .75 .7505 12 -7
+end
+case widen-dash-closed-gap-flat-fold
+d2path 0 alt m 8 6 0 0 4 3 z
+d2widenstyle 0 1.25 .25 0 0 0 2 10 1 0 1 1 .625 .62513 3.125 -1.75
+end
+case widen-dash-closed-gap-near-singular-custom
+d2path 0 alt m 0 0 5.998861240372514 8.000854069720615 2.9988612403725137 12.000854069720615 z
+d2widenstyle 0 5 .25 2 2 2 2 10 5 0 1 1 .625 .62513 3.125 -1.75 dashes 2 1 1.5 0.5
+end
+case widen-dash-closed-gap-open-control
+d2path 0 alt m 19.5 9.75 3.5 -2.25 11.497 3.754 o
+d2widenstyle 0 0.5 .25 0 0 0 2 10 1 0 1 1 .75 .7501 12 -7
+end
+case widen-dash-closed-gap-nearby-join-control
+d2path 0 alt m 19.5 9.75 3.5 -2.25 11.49766 3.75312 z
+d2widenstyle 0 1 .25 2 2 2 2 10 1 0 1 1 .75 .7501 12 -7
 end");
     s
 }
