@@ -2540,26 +2540,24 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
         }
     }
     // the figures: at each vertex the sharpest right turn
-    let mut from: HashMap<Q, Vec<usize>> = HashMap::new();
+    let mut from: HashMap<Q, Vec<(usize, Pt)>> = HashMap::new();
     for (k, e) in bnd.iter().enumerate() {
-        from.entry(e.from).or_default().push(k);
+        from.entry(e.from).or_default().push((k, e.d));
     }
-    let ang = |d: Pt| (d.1 as f64).atan2(d.0 as f64);
     let mut next = vec![usize::MAX; bnd.len()];
     let mut taken = vec![false; bnd.len()];
     for (k, e) in bnd.iter().enumerate() {
-        let a = ang(e.d);
-        let turn = |o: usize| {
-            let mut t = ang(bnd[o].d) - a;
-            while t > std::f64::consts::PI {
-                t -= std::f64::consts::TAU;
-            }
-            while t <= -std::f64::consts::PI {
-                t += std::f64::consts::TAU;
-            }
-            t
+        // Order turns in (-pi, pi], including an exact reversal at +pi.
+        // Distinct workspace directions can round to the same atan2 angle.
+        let sector = |d: Pt| match cross(e.d, d).cmp(&0) {
+            Ordering::Less => 0,
+            Ordering::Greater => 2,
+            Ordering::Equal if e.d.0.signum() != d.0.signum() || e.d.1.signum() != d.1.signum() => 3,
+            Ordering::Equal => 1,
         };
-        let o = from.get(&e.to).and_then(|os| os.iter().copied().max_by(|&x, &y| turn(x).total_cmp(&turn(y)))).ok_or_else(bad)?;
+        let turn = |a: Pt, b: Pt| sector(a).cmp(&sector(b)).then_with(|| cross(b, a).cmp(&0));
+        let &(o, _) = from.get(&e.to).and_then(|os| os.iter().max_by(|a, b| turn(a.1, b.1)))
+            .ok_or_else(bad)?;
         if taken[o] {
             return Err(bad());
         }
