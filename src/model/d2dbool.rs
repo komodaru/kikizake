@@ -2009,6 +2009,32 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
             first.2 = point;
             second.2 = point;
         }
+        if workspace.centered && !x.whole()
+            && let [a, b] = news.as_mut_slice()
+        {
+            let (curve, line) = if parts.get(a.0).ok_or_else(bad)?.is_some() { (a, b) } else { (b, a) };
+            let curve_span = lines.get(curve.0).ok_or_else(bad)?;
+            let straight = lines.get(line.0).ok_or_else(bad)?;
+            let contour = |i| figure_starts.partition_point(|&start| start <= i);
+            if parts.get(curve.0).is_some_and(Option::is_some) && parts.get(line.0).is_some_and(Option::is_none)
+                && curve_span.dir != 0 && straight.dir == curve_span.dir.wrapping_neg()
+                && curve.1 == 1 && line.1 > 1
+                && contour(curve.0) == contour(line.0)
+            {
+                // A recut straight span and a cubic piece from the same contour
+                // share their original intersection in the sink. Keep each recut
+                // position separately for intersections later in the sweep.
+                let near_curve_end = x.f64().1 * 2.0 < curve_span.s.1.wrapping_add(curve_span.e.1) as f64;
+                let curve_spans_center = curve_span.s.1 > 0 && curve_span.e.1 < 0;
+                let point = if op == Op::Outline && near_curve_end && curve_spans_center {
+                    pair_point(curve_span, straight, curve.0 < line.0)
+                } else {
+                    pair_point(straight, curve_span, line.0 < curve.0)
+                };
+                curve.2 = point;
+                line.2 = point;
+            }
+        }
         if original_points {
             let mut sources = news.iter().filter_map(|&(i, _, _, _)| {
                 let line = lines.get(i)?;
