@@ -1996,6 +1996,28 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
             first.2 = point;
             second.2 = point;
         }
+        if workspace.centered && op != Op::Outline && x.whole()
+            && news.iter().all(|entry| parts[entry.0].is_none())
+        {
+            let mut verticals = news.iter().map(|entry| entry.0)
+                .filter(|&i| lines[i].s.0 == lines[i].e.0);
+            if let (Some(v), None) = (verticals.next(), verticals.next())
+                && let Some(h) = news.iter().map(|entry| entry.0).find(|&i| i != v)
+                && lines[h].tag != lines[v].tag && lines[h].s.1 == lines[h].e.1
+                && news.iter().all(|entry| {
+                    let line = &lines[entry.0];
+                    entry.0 == v || (line.s == lines[h].s && line.e == lines[h].e && line.tag == lines[h].tag)
+                })
+            {
+                // At a perpendicular crossing the sink can keep the rounding
+                // from the original vertical span even on a whole grid point.
+                // The sweep resumes from the exact grid point.
+                let point = pair_point(&lines[v], &lines[h], v < h);
+                for entry in &mut news {
+                    entry.2 = point;
+                }
+            }
+        }
         if original_points {
             let mut sources = news.iter().filter_map(|&(i, _, _, _)| {
                 let line = lines.get(i)?;
