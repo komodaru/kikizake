@@ -2678,31 +2678,60 @@ fn opacity_mask_affine_ratio_clear(
         return false;
     }
     let [xs, ys] = visible;
-    let clear = |dx: f64, dy: f64, size: f32, round| {
+    let margin = |dx: f64, dy: f64| {
         let extent = (dx.abs() * (f64::from(w) + origin_bound[0])
             + dy.abs() * (f64::from(h) + origin_bound[1])) / det.abs();
-        let margin = 64.0 * f64::from(f32::EPSILON) * (1.0 + extent * condition);
+        64.0 * f64::from(f32::EPSILON) * (1.0 + extent * condition)
+    };
+    let clear = |sample: f64, margin: f64, size: f32, round| {
         // The half-texel shift is a whole number of weight steps.
         let boundary = if round { 0.5 } else { 0.0 };
-        // Just inside an edge, quantization can still give the edge texel
-        // the entire weight: 0 at the first texel or 256 at the last.
         let first_edge = 0.5 + (1.0 - boundary) / 256.0;
         let last_edge = f64::from(size) - 0.5 - boundary / 256.0;
-        ys.clone().all(|y| xs.clone().all(|x| {
-            let cx = f64::from(x) + 0.5 - tx;
-            let cy = f64::from(y) + 0.5 - ty;
-            let sample = (dx * cx + dy * cy) / det;
-            if sample + margin < first_edge || sample - margin > last_edge {
-                return true;
-            }
-            let weight = sample * 256.0 - boundary;
-            (weight - weight.round()).abs() > 256.0 * margin
-        }))
+        if sample + margin < first_edge || sample - margin > last_edge {
+            return true;
+        }
+        let weight = sample * 256.0 - boundary;
+        (weight - weight.round()).abs() > 256.0 * margin
+    };
+    let mu = margin(d, -c);
+    let mv = margin(-b, a);
+    let equal_taps = |u: f64, v: f64, vary_x| {
+        // A varying weight is immaterial if the two taps have the same
+        // alpha at every reachable row or column of the other axis.
+        if mu >= 1.0 || mv >= 1.0 || !u.is_finite() || !v.is_finite() {
+            return false;
+        }
+        let taps = |sample: f64, margin: f64, limit: usize| {
+            let last = limit.saturating_sub(1);
+            let first = pixel_index((sample - margin - 0.5).floor()).min(last);
+            let end = pixel_index((sample + margin - 0.5).floor() + 1.0).min(last);
+            first..=end
+        };
+        let xx = taps(u, mu, bmp.w);
+        let yy = taps(v, mv, bmp.h);
+        let (along, across) = if vary_x { (xx, yy) } else { (yy, xx) };
+        across.into_iter().all(|j| {
+            let alpha = |i| {
+                let (x, y) = if vary_x { (i, j) } else { (j, i) };
+                bmp.px.get(y.checked_mul(bmp.w)?.checked_add(x)?).map(|p| p[3])
+            };
+            let Some(first) = alpha(*along.start()) else { return false };
+            along.clone().all(|i| alpha(i) == Some(first))
+        })
     };
     let [round_x, round_y] = rounding;
     let [width, height] = bmp.pixel_size();
-    (opacity_mask_ignores_x(bmp) || clear(d, -c, width, round_x))
-        && (opacity_mask_ignores_y(bmp) || clear(-b, a, height, round_y))
+    let ignores_x = opacity_mask_ignores_x(bmp);
+    let ignores_y = opacity_mask_ignores_y(bmp);
+    ys.clone().all(|y| xs.clone().all(|x| {
+        let cx = f64::from(x) + 0.5 - tx;
+        let cy = f64::from(y) + 0.5 - ty;
+        let u = (d * cx - c * cy) / det;
+        let v = (-b * cx + a * cy) / det;
+        (ignores_x || clear(u, mu, width, round_x) || equal_taps(u, v, true))
+            && (ignores_y || clear(v, mv, height, round_y) || equal_taps(u, v, false))
+    }))
 }
 
 /// Whether each sampler axis rounds the quantized weight to nearest.
