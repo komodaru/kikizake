@@ -2644,3 +2644,63 @@ d3drs set 16 1
 d3dline 0xff942348 745976 319814 -35910 -15280
 d3ddump
 end
+case wire-guard-stable-lastpixel-mmx-555-two-outside
+d3d 7
+d3ddev mmx 555 20 20
+d3dclear 0
+d3dviewport 2 2 16 13
+d3drs set 22 1
+d3drs set 8 2
+d3drs set 9 2
+d3drs set 16 0
+d3dtri 0xff5506a2 -375681 188054 180 218 330303 -164938
+d3ddump
+end
+case wire-guard-stable-lastpixel-rgb-555-one-outside
+d3d 7
+d3ddev rgb 555 27 26
+d3dclear 0
+d3dviewport 3 0 22 19
+d3drs set 22 1
+d3drs set 8 2
+d3drs set 9 2
+d3drs set 16 0
+d3dtri 0xff3c44b1 -14525 -24309 -22252 -16714 342420 256790
+d3ddump
+end
+case wire-guard-stable-lastpixel-rgb-32-two-outside
+d3d 7
+d3ddev rgb 32 23 20
+d3dclear 0
+d3dviewport 0 1 20 10
+d3drs set 22 1
+d3drs set 8 2
+d3drs set 9 2
+d3drs set 16 0
+d3dtri 0xff02e25f -50018 -52873 610330 644161 94 183
+d3ddump
+end
+case wire-guard-stable-lastpixel-mmx-32-flat
+d3d 7
+d3ddev mmx 32 17 17
+d3dclear 0
+d3dviewport 4 4 13 11
+d3drs set 22 1
+d3drs set 8 2
+d3drs set 9 1
+d3drs set 16 0
+d3dtri 0xff8ee06d/0xff5a9418/0xffc11492 156 131 -17368 19728 401665 -448603
+d3ddump
+end
+case wire-guard-stable-lastpixel-enabled-control
+d3d 7
+d3ddev rgb 32 19 23
+d3dclear 0
+d3dviewport 3 2 9 11
+d3drs set 22 1
+d3drs set 8 2
+d3drs set 9 2
+d3drs set 16 1
+d3dtri 0xff5926d5 312574 273517 -13386 -11698 -18145 8540
+d3ddump
+end
