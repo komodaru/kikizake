@@ -2680,22 +2680,31 @@ fn opacity_mask_affine_ratio_clear(
     let [left, top, right, bottom] = bounds;
     let xs = opacity_mask_visible_axis(left, right, w);
     let ys = opacity_mask_visible_axis(top, bottom, h);
-    let clear = |dx: f64, dy: f64, round| {
+    let clear = |dx: f64, dy: f64, size: f32, round| {
         let extent = (dx.abs() * (f64::from(w) + origin_bound[0])
             + dy.abs() * (f64::from(h) + origin_bound[1])) / det.abs();
         let margin = 64.0 * f64::from(f32::EPSILON) * (1.0 + extent * condition);
         // The half-texel shift is a whole number of weight steps.
         let boundary = if round { 0.5 } else { 0.0 };
+        // Just inside an edge, quantization can still give the edge texel
+        // the entire weight: 0 at the first texel or 256 at the last.
+        let first_edge = 0.5 + (1.0 - boundary) / 256.0;
+        let last_edge = f64::from(size) - 0.5 - boundary / 256.0;
         ys.clone().all(|y| xs.clone().all(|x| {
             let cx = f64::from(x) + 0.5 - tx;
             let cy = f64::from(y) + 0.5 - ty;
-            let weight = (dx * cx + dy * cy) * 256.0 / det - boundary;
+            let sample = (dx * cx + dy * cy) / det;
+            if sample + margin < first_edge || sample - margin > last_edge {
+                return true;
+            }
+            let weight = sample * 256.0 - boundary;
             (weight - weight.round()).abs() > 256.0 * margin
         }))
     };
     let [round_x, round_y] = rounding;
-    (opacity_mask_ignores_x(bmp) || clear(d, -c, round_x))
-        && (opacity_mask_ignores_y(bmp) || clear(-b, a, round_y))
+    let [width, height] = bmp.pixel_size();
+    (opacity_mask_ignores_x(bmp) || clear(d, -c, width, round_x))
+        && (opacity_mask_ignores_y(bmp) || clear(-b, a, height, round_y))
 }
 
 /// Whether each sampler axis rounds the quantized weight to nearest.
@@ -5297,13 +5306,25 @@ impl D2d {
                             let range = opacity_mask_visible_axis(low, high, extent);
                             (error(extent, origin), range.start, range.end)
                         };
-                        let Some(clear_x) = between_weights(device_sx, tx, rx, Some(visible(left, right, w, x))) else { return false };
-                        let Some(clear_y) = between_weights(device_sy, ty, ry, Some(visible(top, bottom, h, y))) else { return false };
-                        if b == 0.0 && c == 0.0 {
-                            (clear_x || opacity_mask_ignores_x(&bmp)) && (clear_y || opacity_mask_ignores_y(&bmp))
-                        } else {
-                            (clear_x || opacity_mask_ignores_y(&bmp)) && (clear_y || opacity_mask_ignores_x(&bmp))
+                        if let (Some(clear_x), Some(clear_y)) = (
+                            between_weights(device_sx, tx, rx, Some(visible(left, right, w, x))),
+                            between_weights(device_sy, ty, ry, Some(visible(top, bottom, h, y))),
+                        ) {
+                            let (ignores_x, ignores_y) = if b == 0.0 && c == 0.0 {
+                                (opacity_mask_ignores_x(&bmp), opacity_mask_ignores_y(&bmp))
+                            } else {
+                                (opacity_mask_ignores_y(&bmp), opacity_mask_ignores_x(&bmp))
+                            };
+                            if (clear_x || ignores_x) && (clear_y || ignores_y) {
+                                return true;
+                            }
                         }
+                        dst.into_iter().all(within_grid)
+                            && (0.25..=16.0).contains(&device_sx)
+                            && (0.25..=16.0).contains(&device_sy)
+                            && opacity_mask_affine_ratio_clear(
+                                source_to_device, [x, y], [tg.w, tg.h], [left, top, right, bottom], rounding, &bmp,
+                            )
                     };
                     let axis_phase = src.into_iter().chain(world[4..].iter().copied()).all(within_grid)
                         // Retain the established bound on the local origin for unit transforms.
