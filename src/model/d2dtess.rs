@@ -897,15 +897,21 @@ fn intersection_point(
                 && nearly_parallel();
             // The right span can also keep the intersection when adjacent
             // bands exchange leftward or close there, if a third contour
-            // cut the right span first.
-            let leftward_overlap = separate_contours && left_first && !right_first && right_starts_earlier
+            // cut the right span first. An uncut pair that continues on both
+            // sides of one band can also use the right span.
+            let leftward_overlap = separate_contours && left_first && right_starts_earlier
                 && !right_ends_later && sweep(Q::int(right_line.s), Q::int(left_line.s)).is_lt()
                 && left_line.e.0 < left_line.s.0 && right_line.e.0 < right_line.s.0
-                && tl.usable && !tl.left && tr.usable && tr.left
-                && (hl.usable && !hl.left && hr.usable && hr.left || !hl.usable && !hr.usable)
                 && figs[left_line.tag].contains(&right_line.e)
-                && partner_before_crossing(right).is_some_and(|edge| {
-                    edge.tag != left_line.tag && edge.tag != right_line.tag && edge.s.0 < edge.e.0 && edge.s.1 != edge.e.1
+                && (if right_first {
+                    tl.usable && tl.left && tr.usable && !tr.left
+                        && hl.usable && hl.left && hr.usable && !hr.left
+                } else {
+                    tl.usable && !tl.left && tr.usable && tr.left
+                        && (hl.usable && !hl.left && hr.usable && hr.left || !hl.usable && !hr.usable)
+                        && partner_before_crossing(right).is_some_and(|edge| {
+                            edge.tag != left_line.tag && edge.tag != right_line.tag && edge.s.0 < edge.e.0 && edge.s.1 != edge.e.1
+                        })
                 })
                 && nearly_parallel();
             // A thin tip in the right contour can cut the left span twice

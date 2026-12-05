@@ -203,6 +203,10 @@ fn check_tess_boundary_exchanges(arch: u32, recorded: &case::Output, modeled: &c
         "tess-leftward-closure-wide-x-alternate",
         "tess-leftward-closure-negative-y-winding",
         "tess-leftward-closure-negative-y-alternate",
+        "tess-leftward-first-crossing-shared-tip-winding",
+        "tess-leftward-first-crossing-shared-tip-alternate",
+        "tess-leftward-first-crossing-anisotropic-alternate",
+        "tess-leftward-first-crossing-negative-y-winding",
     ] {
         let actual = modeled.cases.iter().find(|(n, _)| n == name).map(|(_, rows)| rows);
         assert_eq!(actual, Some(reference(name)), "Windows x{arch} {name}");
