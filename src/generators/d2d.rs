@@ -9526,6 +9526,19 @@ end");
     shared_vertex_geometry_cases(&mut s);
     opacity_mask_affine_mixed_dpi_cases(&mut s);
     tess_recut_right_boundary_cases(&mut s);
+    for (name, commands) in [
+        ("target-x", "d2target 6 6\nd2clear 19 55 87 201\nd2aa aliased\nd2path 0 alt m 0 0 3 0 3 2 0 2 z\nd2xform 2e38 0 0 1 0 0\nd2fillg 0 255 255 255 255\nd2xform 1 0 0 1 0 0\nd2fill 0 5 1 6 255 0 0 255\nd2read"),
+        ("geometry-y-radial", "d2target 6 6\nd2clear 19 55 87 201\nd2aa per\nd2path 0 alt m 0 0 3 0 3 2 0 2 z\nd2xf 0 0 1 0 0 2e38 0 0\nd2gradg 0 rad 22 mirror 1 1 0 0 2 1 2 0 255 0 0 255 1 0 255 0 255\nd2xform 1 0 0 1 0 0\nd2fill 0 5 1 6 255 0 0 255\nd2read"),
+        ("nested-cancels-companions", "d2target 6 6\nd2clear 19 55 87 201\nd2aa per\nd2path 0 alt m -9.999999999999999e-26 0 1.9999999999999998e-25 0 1.9999999999999998e-25 3 -9.999999999999999e-26 3 z m 2.7623867863632e+14 1 -1e-25 1 2e-25 3 z m 0.0 1 3e-25 1 3e-25 4 0.0 4 z\nd2xf 0 0 1e+25 0 0 1 1.5 0.25\nd2xf 0 0 0 1 1 0 0 0\nd2gradg 0 rad 22 clamp 1 1 0 0 2 2 2 0 255 0 0 255 1 0 255 0 255\nd2xform 1 0 0 1 0 0\nd2fill 5 5 6 6 255 0 0 255\nd2read"),
+        ("outside-keeps-companion", "d2target 6 6\nd2clear 19 55 87 201\nd2aa per\nd2path 0 wind m 4.9999999999999996e-26 -1 1.9999999999999998e-25 -1 1.9999999999999998e-25 1 4.9999999999999996e-26 1 z m 1.4728254537045e+14 -4 73641272685226 -1 36820636342613 1 z\nd2xform 1e+25 0 0 1 0.25 0\nd2gradg 0 rad 22 clamp 1 1 0 0 2 2 2 0 255 0 0 255 1 0 255 0 255\nd2xform 1 0 0 1 0 0\nd2fill 5 5 6 6 255 0 0 255\nd2read"),
+        ("negative-outside-keeps-companion", "d2target 6 6\nd2clear 19 55 87 201\nd2aa per\nd2path 0 wind m -1.821394182028e+21 -4 -9.1069709101398e+20 -1 -4.5534854550699e+20 1 z m 5e-19 -1 2e-18 -1 2e-18 1 5e-19 1 z\nd2xform 1e+18 0 0 1 0.25 0.25\nd2fillg 0 255 255 255 255\nd2xform 1 0 0 1 0 0\nd2fill 5 5 6 6 255 0 0 255\nd2read"),
+        ("inside-guard", "d2target 6 6\nd2aa per\nd2clear 19 55 87 201\nd2path 0 alt m 5.24286e-15 0 4e+19 1 5.24287e-15 3 z m 1e-20 1 3e-20 1 3e-20 3 1e-20 3 z\nd2xform 1e20 0 0 1 0 0\nd2fillg 0 255 255 255 255\nd2read"),
+        ("outside-guard", "d2target 6 6\nd2aa per\nd2clear 19 55 87 201\nd2path 0 alt m 5.24288e-15 0 4e+19 1 5.24289e-15 3 z m 1e-20 1 3e-20 1 3e-20 3 1e-20 3 z\nd2xform 1e20 0 0 1 0 0\nd2fillg 0 255 255 255 255\nd2read"),
+    ] {
+        writeln!(s, "case fill-device-overflow-{name}
+{commands}
+end");
+    }
     opacity_mask_affine_fractional_scale_cases(&mut s);
     s
 }
