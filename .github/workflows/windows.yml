@@ -44,6 +44,7 @@ on:
       - 'tests/fixtures/d3d7_line_guard_phase.txt'
       - 'tests/fixtures/d2d_radial_phase.txt'
       - 'tests/fixtures/d2d_radial_wrap.txt'
+      - 'tests/fixtures/d2d_radial_mirror_focus.txt'
       - '.github/workflows/windows.yml'
   push:
     branches: [main]
@@ -155,6 +156,7 @@ jobs:
         run: |
           tests/d2d-radial-phase.ps1 -ExecutorsPath exe
           tests/d2d-radial-phase.ps1 -ExecutorsPath exe -WrapSeam
+          tests/d2d-radial-phase.ps1 -ExecutorsPath exe -MirrorFocus
       - name: Verify Direct3D 7 guard-band line coverage across viewport sizes
         if: github.event_name == 'pull_request'
         shell: pwsh
