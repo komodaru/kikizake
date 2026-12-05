@@ -58538,3 +58538,69 @@ d2xform 0.375 0.03125 0.25 -0.1875 1.5 4.5
 d2opacitymask 0 natural 120 199 59 14 -13.5 -0.25 18.5 31.75 0 0 2 8
 d2read
 end
+case opacity-mask-filtered-a8-bounds-reflected-crop
+d2target 9 7
+d2compatbegin null 9 7 a8 premul none
+d2clear 0 0 0 116
+d2aa aliased
+d2bmp 0 4 2 a8 dpi 144 96 82916e1c5e17a999
+d2xform -1 0 0 1 6 0
+d2opacitymask 0 graphics 255 255 255 29 0 0 6 4 -1.125 0.25 2.25 2.75
+d2compatend 1
+d2aa aliased
+d2opacitymask 1 graphics 255 255 255 255 0 0 9 7 null
+d2read
+end
+case opacity-mask-filtered-a8-bounds-rotated-bgra-source
+d2target 6 6
+d2compatbegin null 6 6 a8 premul none
+d2clear 0 0 0 55
+d2aa aliased
+d2bmp 0 2 2 0000000010203040203050804070c0ff
+d2xform 0 1 -1 0 5 0
+d2opacitymask 0 graphics 255 255 255 32 0.125 0.375 4.625 3.875 null
+d2compatend 1
+d2aa aliased
+d2opacitymask 1 graphics 255 255 255 255 0 0 6 6 null
+d2read
+end
+case opacity-mask-filtered-a8-bounds-exchanged-a8-source
+d2target 9 7
+d2compatbegin null 9 7 a8 premul none
+d2clear 0 0 0 216
+d2aa aliased
+d2xform 0 1 -1 0 7 1
+d2bmp 0 4 2 a8 dpi 144 96 00ff00ff00ff00ff
+d2opacitymask 0 graphics 255 255 255 14 0 0 6 4 -1.125 0.25 2.25 2.75
+d2compatend 1
+d2aa aliased
+d2opacitymask 1 graphics 255 255 255 255 0 0 9 7 null
+d2read
+end
+case opacity-mask-filtered-a8-bounds-affine-mixed-dpi
+d2target 10 10
+d2compatbegin null 10 10 a8 premul none
+d2clear 0 0 0 186
+d2aa aliased
+d2dpi 48 192
+d2bmp 0 1 4 dpi 48 48 0000003f0000005c0000004100000044
+d2xform 0.375 0.03125 0.25 -0.1875 2.5 3.5
+d2opacitymask 0 natural 255 255 255 254 -13.5 -0.25 18.5 31.75 0 0 2 8
+d2compatend 1
+d2aa aliased
+d2opacitymask 1 graphics 255 255 255 255 0 0 10 10 null
+d2read
+end
+case opacity-mask-filtered-a8-bounds-cutoff-control
+d2target 9 7
+d2compatbegin null 9 7 a8 premul none
+d2clear 0 0 0 116
+d2aa aliased
+d2bmp 0 4 2 a8 dpi 144 96 82916e1c5e17a999
+d2xform -1 0 0 1 6 0
+d2opacitymask 0 graphics 255 255 255 254 0 0 6 4 -1.125 0.25 2.25 2.75
+d2compatend 1
+d2aa aliased
+d2opacitymask 1 graphics 255 255 255 255 0 0 9 7 null
+d2read
+end
