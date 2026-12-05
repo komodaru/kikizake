@@ -1859,6 +1859,26 @@ d3dline {colors} {coords}
 d3ddump
 end");
     }
+
+    // The sloped edge cuts a minor-axis guard plane. The other two are axial.
+    for (crossing, device, bits, viewport, coords, color) in [
+        ("x-two-ends", "rgb", "24", "1 0 16 15", "-171393 172166 141717 -141910 -171393 -141910", "0xff0ad34d"),
+        ("y-one-end", "mmx", "32", "1 1 14 14", "227 792088 227 24 -792357 792088", "0xffbb54e9"),
+        ("x-one-end", "rgb", "555", "2 1 15 14", "732194 732465 -26998 -27063 -26998 732465", "0xff87f641"),
+        ("y-two-ends", "mmx", "565", "1 1 13 14", "654298 -653672 -946790 946486 -946790 -653672", "0xffb19a85"),
+    ] {
+        writeln!(s, "case wire-guard-corner-{crossing}-{device}-{bits}
+d3d 7
+d3ddev {device} {bits} 17 15
+d3drs set 22 1
+d3drs set 8 2
+d3drs set 9 2
+d3dclear 0
+d3dviewport {viewport}
+d3dtri {color} {coords}
+d3ddump
+end");
+    }
     s
 }
 

@@ -2426,3 +2426,47 @@ d3dviewport 0 1 13 13
 d3dline 0xffe73122 8191 -7812 -561442 559691
 d3ddump
 end
+case wire-guard-corner-x-two-ends-rgb-24
+d3d 7
+d3ddev rgb 24 17 15
+d3drs set 22 1
+d3drs set 8 2
+d3drs set 9 2
+d3dclear 0
+d3dviewport 1 0 16 15
+d3dtri 0xff0ad34d -171393 172166 141717 -141910 -171393 -141910
+d3ddump
+end
+case wire-guard-corner-y-one-end-mmx-32
+d3d 7
+d3ddev mmx 32 17 15
+d3drs set 22 1
+d3drs set 8 2
+d3drs set 9 2
+d3dclear 0
+d3dviewport 1 1 14 14
+d3dtri 0xffbb54e9 227 792088 227 24 -792357 792088
+d3ddump
+end
+case wire-guard-corner-x-one-end-rgb-555
+d3d 7
+d3ddev rgb 555 17 15
+d3drs set 22 1
+d3drs set 8 2
+d3drs set 9 2
+d3dclear 0
+d3dviewport 2 1 15 14
+d3dtri 0xff87f641 732194 732465 -26998 -27063 -26998 732465
+d3ddump
+end
+case wire-guard-corner-y-two-ends-mmx-565
+d3d 7
+d3ddev mmx 565 17 15
+d3drs set 22 1
+d3drs set 8 2
+d3drs set 9 2
+d3dclear 0
+d3dviewport 1 1 13 14
+d3dtri 0xffb19a85 654298 -653672 -946790 946486 -946790 -653672
+d3ddump
+end
