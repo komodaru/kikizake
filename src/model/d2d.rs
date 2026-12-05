@@ -2723,6 +2723,20 @@ fn opacity_mask_color_clear(bmp: &Bitmap, color: [i64; 4], background: Option<f3
         // since rounding prevents assuming the sum is monotone in alpha.
         let lower = alpha_low + background * (1.0 - alpha_high);
         let upper = alpha_high + background * (1.0 - alpha_low);
+        if rounded_byte(lower * 255.0) == rounded_byte(upper * 255.0) {
+            return true;
+        }
+        // In real arithmetic the blend is monotone in the incoming alpha.
+        // The subtract, multiply and add in the binary32 blend each round
+        // by at most EPSILON on this range. Keep one further EPSILON for
+        // evaluating the real-arithmetic bound in binary64.
+        let blend = |alpha: f32| {
+            let alpha = f64::from(alpha);
+            alpha + f64::from(background) * (1.0 - alpha)
+        };
+        let error = 4.0 * f64::from(f32::EPSILON);
+        let lower = single(blend(alpha_low) - error);
+        let upper = single(blend(alpha_high) + error);
         rounded_byte(lower * 255.0) == rounded_byte(upper * 255.0)
     } else {
         opacity_mask_color(color, low) == opacity_mask_color(color, high)
