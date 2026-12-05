@@ -789,7 +789,8 @@ fn intersection_point(
                 let exact = left.b.f64();
                 let shared_y = left.a.f64().1;
                 let below_shared_row = projected.1 < shared_y && exact.1 != projected.1;
-                let rounded_to_shared_row = projected.1 == shared_y && exact.0 == projected.0
+                let rounded_to_shared_row = projected.1.partial_cmp(&shared_y) == Some(Ordering::Equal)
+                    && exact.0.partial_cmp(&projected.0) == Some(Ordering::Equal)
                     && exact.1 < projected.1;
                 if (below_shared_row || rounded_to_shared_row) && points.get(&right.a) == Some(&projected) {
                     return Ok(exact);
