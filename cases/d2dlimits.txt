@@ -58031,6 +58031,42 @@ d2xform 0.75 0 -0.375 1 16.0625 -1.40625
 d2opacitymask 0 natural 31 135 152 231 -0.4375 0.4375 -0.0625 4.0 1.6875 0.1875 3.1875 1.96875
 d2read
 end
+case shared-vertex-sinks-disjoint-alt
+d2path 0 alt m 0 0 4 0 3 3 z m 0 0 3 3 0 4 z m 0 0 -4 0 -3 -3 z m 0 0 -3 -3 0 -4 z
+d2outline 0
+d2tess 0
+end
+case shared-vertex-sinks-overlap-alt
+d2path 0 alt m 0 0 4 0 0 4 z m 0 0 1 -3 4 4 z m 0 0 -4 -2 -1 2 z
+d2outline 0
+d2tess 0
+end
+case shared-vertex-sinks-combine-alt
+d2path 0 alt m 0 0 4 0 3 3 z m 0 0 3 3 0 4 z m 0 0 -4 0 -3 -3 z m 0 0 -3 -3 0 -4 z
+d2path 1 alt m 0 0 3 1 0 4 z m 0 0 -4 0 -2 -3 z
+d2combine 0 1 union
+d2combine 0 1 intersect
+d2combine 0 1 xor
+d2combine 0 1 exclude
+end
+case shared-vertex-sinks-disjoint-wind
+d2path 0 wind m 0 0 4 0 3 3 z m 0 0 3 3 0 4 z m 0 0 -4 0 -3 -3 z m 0 0 -3 -3 0 -4 z
+d2outline 0
+d2tess 0
+end
+case shared-vertex-sinks-overlap-wind
+d2path 0 wind m 0 0 4 0 0 4 z m 0 0 1 -3 4 4 z m 0 0 -4 -2 -1 2 z
+d2outline 0
+d2tess 0
+end
+case shared-vertex-sinks-combine-wind
+d2path 0 wind m 0 0 4 0 3 3 z m 0 0 3 3 0 4 z m 0 0 -4 0 -3 -3 z m 0 0 -3 -3 0 -4 z
+d2path 1 wind m 0 0 3 1 0 4 z m 0 0 -4 0 -2 -3 z
+d2combine 0 1 union
+d2combine 0 1 intersect
+d2combine 0 1 xor
+d2combine 0 1 exclude
+end
 case opacity-mask-filtered-affine-mixed-dpi-a8-reflected-crop
 d2target 16 16
 d2aa aliased
