@@ -1459,6 +1459,13 @@ pub(crate) fn outline_with_hollow(gs: &[&Geom], op: Op, tol: f32) -> Res<Option<
 fn outline_figures(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool) -> Res<Option<Vec<(bool, Fig)>>> {
     match scan_outline(gs, op, tol, emit_hollow, OutlineScan::Ordinary) {
         Err(Fail::Unmodeled(open::D2D_SIMP)) if emit_hollow && is_mixed_ellipse_input(gs, op) => {
+            if matches!(gs, [first, second] if first == second) {
+                if let Ok(Some(figures)) = scan_outline(gs, op, tol, emit_hollow, OutlineScan::FixedMixedEllipsePair)
+                    && figures.iter().all(|(hollow, _)| *hollow)
+                {
+                    return Ok(Some(figures));
+                }
+            }
             match scan_outline(gs, op, tol, emit_hollow, OutlineScan::SplitEllipse) {
                 Err(Fail::Unmodeled(open::D2D_SIMP)) =>
                     scan_outline(gs, op, tol, emit_hollow, OutlineScan::SplitEllipseCrossings),
@@ -1477,6 +1484,7 @@ enum OutlineScan {
     Ordinary,
     SplitEllipse,
     SplitEllipseCrossings,
+    FixedMixedEllipsePair,
     CollinearCubicPair,
 }
 
@@ -1525,10 +1533,14 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
         }
     }
     let workspace = Workspace::new(merged.unwrap_or([0.0; 4]), SCALE);
+    let fixed_ellipse = scan == OutlineScan::FixedMixedEllipsePair;
+    if fixed_ellipse && workspace.centered {
+        return Err(bad());
+    }
     let mixed_projection: Vec<_> = gs.iter().map(|g| workspace.centered && mixes_collapsed_axes(g)).collect();
     let bezier_paths = gs.iter().all(|geom| geom.is_bezier_path());
-    let centered_ellipse = workspace.centered && is_mixed_ellipse_input(gs, op);
-    let centered_pair = centered_ellipse && gs.len() == 2;
+    let mixed_ellipse = (workspace.centered || fixed_ellipse) && is_mixed_ellipse_input(gs, op);
+    let centered_pair = mixed_ellipse && gs.len() == 2;
     let centered_path = bezier_paths && mixed_projection.iter().all(|mixed| *mixed);
     let outline_path = emit_hollow && op == Op::Outline && bezier_paths && !centered_path;
     let same_path = bezier_paths && matches!(gs, [first, second] if first == second);
@@ -1613,7 +1625,7 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
             _ => false,
         };
     let original_points = original_crossings
-        || (centered_ellipse || centered_path) && !split_ellipse
+        || (mixed_ellipse || centered_path) && !split_ellipse
         || original_near_ellipse_crossings;
     let tol = workspace.scale() * f64::from(tol).max(ext * 3e-12);
     let ws = |p| workspace.snap(p);
@@ -1755,7 +1767,7 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
         vs.sort_by(|a, b| sweep(*a, *b));
         vs.dedup();
     }
-    let centered_cuts = emit_hollow && centered_ellipse && on.iter().any(|vertices| vertices.len() > 2);
+    let centered_cuts = emit_hollow && mixed_ellipse && on.iter().any(|vertices| vertices.len() > 2);
     let collinear_cuts = centered_cuts && spans_are_collinear(&lines, &[]);
     if split_ellipse && (!centered_cuts || collinear_cuts) {
         return Err(bad());
@@ -2219,7 +2231,7 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                             // join these fragments even when neither span was cut.
                             let whole = on.get(i).is_some_and(|vertices| vertices.len() == 2);
                             if !centered_path && mixed_projection.get(line.tag).copied().ok_or_else(bad)?
-                                && !(centered_ellipse && whole)
+                                && !(mixed_ellipse && whole)
                             {
                                 return Err(bad());
                             }
@@ -2314,7 +2326,7 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                     if retraced_combine && (coincident.len() != 4 || curved != 4 || part.is_none()) {
                         return Err(bad());
                     }
-                    if shared_curves && shared_projection.is_none() && !centered_ellipse && !centered_path && !retraced_combine {
+                    if shared_curves && shared_projection.is_none() && !mixed_ellipse && !centered_path && !retraced_combine {
                         return Err(bad());
                     }
                     let matches_reverse = curved == 2 && coincident.len() == 2 && !overlapping_spans;
@@ -2478,7 +2490,7 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
     if split_ellipse && (bnd.is_empty() || hollow_edges.is_empty()) {
         return Err(bad());
     }
-    if centered_ellipse && !split_ellipse && !cut_outline && cut_pair.is_none()
+    if mixed_ellipse && !split_ellipse && !cut_outline && cut_pair.is_none()
         && hollow_edges.iter().any(|edge| edge.part.is_some())
         && (!bnd.is_empty() || !hollow_points.is_empty()
             || hollow_edges.iter().any(|edge| edge.part.is_none()))

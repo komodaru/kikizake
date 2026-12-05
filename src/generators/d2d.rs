@@ -9511,6 +9511,7 @@ end");
     tess_centered_grid_bounds_cases(&mut s);
     tess_centered_hollow_cubic_vertex_cases(&mut s);
     tess_joined_peak_return_cases(&mut s);
+    combine_fixed_rank_one_ellipse_cases(&mut s);
     tess_exact_band_split_cases(&mut s);
     tess_recut_vertical_predecessor_cases(&mut s);
     combine_authored_cubic_split_cases(&mut s);
@@ -13407,6 +13408,19 @@ fn tess_joined_peak_return_cases(s: &mut String) {
         writeln!(s, "case tess-joined-peak-return-{name}
 {geometry}
 d2tess 0 .25
+end");
+    }
+}
+
+fn combine_fixed_rank_one_ellipse_cases(s: &mut String) {
+    for (name, commands) in [
+        ("hollow-union", "d2ell 0 0 0 4 1\nd2xf 1 0 -16777216 -16777216 50331648 50331648 0 0\nd2combine 1 1 union 16777216"),
+        ("hollow-intersect", "d2ell 0 0 0 2 1\nd2xf 1 0 -65536 131072 -131072 262144 -131072 196608\nd2combine 1 1 intersect 32768"),
+        ("shifted-union", "d2ell 0 -5.125 -5.125 0.125 0.125\nd2xf 1 0 -33554432 -33554432 33554432 33554432 8388608 0\nd2combine 1 1 union 6291456"),
+        ("shifted-intersect", "d2ell 0 0 1.625 0.125 0.125\nd2xf 1 0 33554432 -16777216 33554432 -16777216 67108864 -83886080\nd2combine 1 1 intersect 20971520"),
+    ] {
+        writeln!(s, "case combine-fixed-rank-one-ellipse-{name}
+{commands}
 end");
     }
 }
