@@ -7429,23 +7429,42 @@ fn fixed_polys(tg: &Target, g: &Geom, frame: Frame, mode: CurveClip) -> Res<(boo
             {
                 return Err(unsupported());
             }
+            let edge = f64::from(RECTANGLE_DIAGONAL_GUARD);
             let guard = f64::from(RECTANGLE_DIAGONAL_GUARD - 1.0);
             let mut cancel = false;
             for points in ps.iter().filter(|points| !finite(points)) {
                 let outside = |swap| {
                     let axes = points.iter().map(|&(x, y)| if swap { (y, x) } else { (x, y) });
-                    let edge = f64::from(RECTANGLE_DIAGONAL_GUARD);
                     axes.clone().any(|(along, _)| along.is_infinite())
                         && axes.clone().all(|(_, across)| across.abs() < guard)
                         && (axes.clone().all(|(along, _)| along >= edge)
                             || axes.clone().all(|(along, _)| along <= -edge))
                 };
-                if !outside(false) && !outside(true) {
-                    if !points.iter().any(|&(x, y)| x.abs() < guard && y.abs() < guard) {
-                        return Err(unsupported());
-                    }
-                    cancel = true;
+                if outside(false) || outside(true) {
+                    continue;
                 }
+                // The vertical cut can discard the infinite points when all
+                // finite heights are past the same edge of the guard.
+                let heights = points.iter().map(|&(_, y)| y).filter(|y| y.is_finite());
+                let outside_y = points.iter().any(|&(_, y)| y.is_infinite())
+                    && points.iter().all(|&(x, y)| x.abs() < guard && !y.is_nan())
+                    && heights.clone().next().is_some()
+                    && (heights.clone().all(|y| y >= edge) || heights.clone().all(|y| y <= -edge));
+                if outside_y {
+                    continue;
+                }
+                // The horizontal straddle instead cancels when the finite
+                // points are past the left edge and the other X values are +inf.
+                let crosses_x = points.iter().any(|&(x, _)| x == f64::INFINITY)
+                    && points.iter().any(|&(x, _)| x.is_finite())
+                    && points.iter().all(|&(x, y)| {
+                        (x == f64::INFINITY || x <= -edge) && y.abs() < guard
+                    });
+                let reaches_guard = points.iter().any(|&(x, y)| x.abs() < guard && y.abs() < guard);
+                if !crosses_x && !reaches_guard {
+                    return Err(unsupported());
+                }
+                cancel = true;
             }
             if cancel {
                 hit(clause::D2D_FILL_GEOMETRY_NONFINITE);
