@@ -57693,6 +57693,16 @@ d2ell 0 -5.125 -1.5 0.5 0.5
 d2xf 1 0 8388608 8388608 8388608 8388608 4194304 0
 d2outline 1 196608
 end
+case outline-fixed-rank-one-ellipse-multiple-cubics-two-fragments
+d2ell 0 0 0 3 2
+d2xf 1 0 393216 -393216 589824 -589824 65536 -131072
+d2outline 1 131072
+end
+case outline-fixed-rank-one-ellipse-multiple-cubics-interior-reverse
+d2ell 0 15.375 15.3125 1.5 1.5
+d2xf 1 0 4194304 8388608 -4194304 -8388608 -16777216 2621440
+d2outline 1 98304
+end
 case tess-exact-band-split-centered
 d2path 0 wind m 422212465065984 0.03515625 35184372088832 -0.09375 1055531162664960 -0.015625 -211106232532992 -0.015625 809240558043136 -0.09375 z
 d2tess 0 .25
@@ -58019,5 +58029,55 @@ d2clear 219 164 181 224
 d2bmp 0 4 5 a8 dpi 96 192 3fe71b4554d74364ebaa2c89901fe0ebd9045421
 d2xform 0.75 0 -0.375 1 16.0625 -1.40625
 d2opacitymask 0 natural 31 135 152 231 -0.4375 0.4375 -0.0625 4.0 1.6875 0.1875 3.1875 1.96875
+d2read
+end
+case opacity-mask-filtered-affine-mixed-dpi-a8-reflected-crop
+d2target 16 16
+d2aa aliased
+d2dpi 96 240
+d2clear 22 111 73 126
+d2bmp 0 4 5 a8 dpi 312 72 0be86c5904099aef922c98743bbd66e1569eb571
+d2xform 0.5 0.5 0.5 -0.5 2.984375 0.95703125
+d2opacitymask 0 graphics 147 59 206 197 -0.125 0.0 5.875 2.0 0.3076923076923077 1.3333333333333333 inf inf
+d2read
+end
+case opacity-mask-filtered-affine-mixed-dpi-bgra-mixed-target-bitmap
+d2target 16 16
+d2aa aliased
+d2dpi 144 336
+d2clear 22 111 73 126
+d2bmp 0 2 2 dpi 168 48 000000c7000000a40000000a00000097
+d2xform 0.5 0.5 0.5 -0.5 5.95703125 2.9609375
+d2opacitymask 0 graphics 147 59 206 197 0.0 0.125 4.0 4.125 null
+d2read
+end
+case opacity-mask-filtered-affine-mixed-dpi-a8-custom-bitmap
+d2target 12 12
+d2aa aliased
+d2dpi 96 96
+d2clear 22 111 73 126
+d2bmp 0 4 5 a8 dpi 48 72 322c3a0ff28da8af1209643dd9d5b6f8bb8f48ec
+d2xform 1 0 0.25 1 -2.01953125 8.0390625
+d2opacitymask 0 natural 147 59 206 197 0.375 -0.375 8.375 4.625 null
+d2read
+end
+case opacity-mask-filtered-affine-mixed-dpi-a8-clipped-shear
+d2target 6 12
+d2aa aliased
+d2dpi 120 360
+d2clear 22 111 73 126
+d2bmp 0 4 5 a8 dpi 264 192 d36590fadad6f2cc3f2544478df05ffeeb74ed41
+d2xform 1 0 0.25 1 -1.953125 -8.01953125
+d2opacitymask 0 gdi 147 59 206 197 0.125 0.375 12.125 16.375 0.36363636363636365 0.5 inf inf
+d2read
+end
+case opacity-mask-filtered-affine-mixed-dpi-outside-dpi-grid-control
+d2target 16 16
+d2aa aliased
+d2dpi 96 241
+d2clear 22 111 73 126
+d2bmp 0 4 5 a8 dpi 312 72 0be86c5904099aef922c98743bbd66e1569eb571
+d2xform 0.5 0.5 0.5 -0.5 2.984375 0.95703125
+d2opacitymask 0 graphics 147 59 206 197 -0.125 0.0 5.875 2.0 0.3076923076923077 1.3333333333333333 inf inf
 d2read
 end
