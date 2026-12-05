@@ -1560,8 +1560,84 @@ fn edge_writes(family: Family, ver: Ver, st: &States, tri: &Tri, w: i64, h: i64)
     Ok(out)
 }
 
+/// A very large triangle can enclose the complete target even when a binary32
+/// clip intersection loses several pixels. Require clearance on every edge.
+fn encloses_viewport_with_margin(v: [(i64, i64); 3], w: i64, h: i64) -> bool {
+    // The viewport bounds and vertices are in sixteenths of a pixel.
+    let margin = 4096_i128;
+    let low = margin.wrapping_neg();
+    let right = i128::from(w).wrapping_mul(16).wrapping_add(margin);
+    let bottom = i128::from(h).wrapping_mul(16).wrapping_add(margin);
+    let corners = [(low, low), (right, low), (low, bottom), (right, bottom)];
+    let [a, b, c] = v.map(|(x, y)| (i128::from(x), i128::from(y)));
+    let cross = |(ax, ay): (i128, i128), (bx, by): (i128, i128), (x, y): (i128, i128)| {
+        bx.wrapping_sub(ax).wrapping_mul(y.wrapping_sub(ay))
+            .wrapping_sub(by.wrapping_sub(ay).wrapping_mul(x.wrapping_sub(ax)))
+    };
+    let winding = cross(a, b, c).signum();
+    winding != 0 && [(a, b), (b, c), (c, a)].into_iter().all(|(from, to)| {
+        corners.into_iter().all(|point| cross(from, to, point).signum() == winding)
+    })
+}
+
+/// Confirm coverage changes from the pinned clip planes against the uploaded
+/// FLOAT vertices, allowing half a binary32 step at the largest coordinate.
+fn reconcile_wide_hal_coverage(cover: &mut [bool], v: [(i64, i64); 3], w: i64, h: i64, magnitude: u64) -> Res<()> {
+    use crate::model::warp::{TriCut, cut_tri};
+    use crate::model::d3dim::trunc;
+
+    let convert = |(x, y): (i64, i64)| -> Res<(i128, i128)> {
+        let coordinate = |n| -> Res<i128> { Ok(i128::from(trunc(px16(n)? * 16.0).ok_or(Fail::Bad)?)) };
+        Ok((coordinate(x)?, coordinate(y)?))
+    };
+    let [a, b, c] = v.map(convert);
+    let [a, b, c] = [a?, b?, c?];
+    let cross = |(dx, dy): (i128, i128), (ax, ay): (i128, i128), (x, y): (i128, i128)| {
+        dx.wrapping_mul(y.wrapping_sub(ay)).wrapping_sub(dy.wrapping_mul(x.wrapping_sub(ax)))
+    };
+    let delta = |(ax, ay): (i128, i128), (bx, by): (i128, i128)| (bx.wrapping_sub(ax), by.wrapping_sub(ay));
+    let winding = cross(delta(a, b), a, c).signum();
+    if winding == 0 {
+        return Ok(());
+    }
+    // Half the binary32 spacing at the largest input coordinate, in sixteenths.
+    let margin = 1_i128 << magnitude.ilog2().saturating_sub(24);
+    let edges = [(a, b), (b, c), (c, a)].map(|(from, to)| {
+        let (dx, dy) = delta(from, to);
+        let clearance = dx.abs().wrapping_add(dy.abs()).wrapping_mul(margin);
+        (from, (dx, dy), clearance)
+    });
+    let width = usize::try_from(w).ok().filter(|&width| width != 0).ok_or(Fail::Bad)?;
+    let pinned = match cut_tri(v, [[]; 3], w, h, true)? {
+        TriCut::Gone => vec![false; cover.len()],
+        TriCut::Fan { vertices, .. } => {
+            let positions: Vec<_> = vertices.into_iter().map(|point| point.pos).collect();
+            fan_coverage(&positions, w, h)?
+        }
+        TriCut::Whole => return Ok(()),
+    };
+    for (k, (inside, pinned)) in cover.iter_mut().zip(pinned).enumerate() {
+        if *inside == pinned {
+            continue;
+        }
+        let x = k.checked_rem(width).ok_or(Fail::Bad)?;
+        let y = k.checked_div(width).ok_or(Fail::Bad)?;
+        let point = (i128::try_from(x).ok().ok_or(Fail::Bad)?.wrapping_mul(16),
+                     i128::try_from(y).ok().ok_or(Fail::Bad)?.wrapping_mul(16));
+        let distances = edges.map(|(from, direction, clearance)| {
+            (cross(direction, from, point).wrapping_mul(winding), clearance)
+        });
+        if pinned && distances.into_iter().all(|(distance, clearance)| distance > clearance) {
+            *inside = true;
+        } else if !pinned && distances.into_iter().any(|(distance, clearance)| distance < clearance.wrapping_neg()) {
+            *inside = false;
+        }
+    }
+    Ok(())
+}
+
 /// WARP clips vertex attributes with the positions and sets up planes for each fan triangle.
-fn hal_triangle_writes(family: Family, st: &States, tri: &Tri, w: i64, h: i64) -> Res<Vec<Write>> {
+fn hal_triangle_writes(family: Family, st: &States, tri: &Tri, w: i64, h: i64, default_viewport: bool) -> Res<Vec<Write>> {
     use crate::model::warp::{FanDiffuse, Plane, TriCut, cut_tri, fixed_point};
 
     let [d0, d1, d2] = tri.c;
@@ -1569,6 +1645,13 @@ fn hal_triangle_writes(family: Family, st: &States, tri: &Tri, w: i64, h: i64) -
         && (d0 >> 24 != d1 >> 24 || d0 >> 24 != d2 >> 24);
     let effects = interpolate_alpha || st.specular || st.fog.is_some();
     let varying_diffuse = !st.flat && (d0 & 0x00ff_ffff != d1 & 0x00ff_ffff || d0 & 0x00ff_ffff != d2 & 0x00ff_ffff);
+
+    let magnitude = tri.v.into_iter().map(|(x, y)| x.unsigned_abs().max(y.unsigned_abs())).max().unwrap_or(0);
+    // The edge check applies near triangle boundaries. Widely enclosing
+    // triangles can produce different coverage on different HAL adapters.
+    let check_clip_coverage = magnitude >= 1 << 26 && default_viewport && !effects && !varying_diffuse
+        && st.blend.is_none() && st.alphatest.is_none()
+        && !encloses_viewport_with_margin(tri.v, w, h);
 
     let unit = |v, shift| f32::from(u8::try_from((v >> shift) & 255_u32).unwrap_or_default()) / 255.0;
     let [s0, s1, s2] = tri.spec;
@@ -1597,7 +1680,7 @@ fn hal_triangle_writes(family: Family, st: &States, tri: &Tri, w: i64, h: i64) -
         Ok(())
     };
 
-    match cut_tri(tri.v, attrs, w, h)? {
+    match cut_tri(tri.v, attrs, w, h, false)? {
         TriCut::Whole => {
             let cover = coverage(family, tri.v, w, h)?;
             if !effects {
@@ -1605,13 +1688,25 @@ fn hal_triangle_writes(family: Family, st: &States, tri: &Tri, w: i64, h: i64) -
             }
             shade(&cover, tri.v.map(fixed_point), attrs)?;
         }
-        TriCut::Gone => hit(clause::D3D7_TRI_HW),
+        TriCut::Gone => {
+            hit(clause::D3D7_TRI_HW);
+            if check_clip_coverage {
+                let count = usize::try_from(w.wrapping_mul(h)).ok().ok_or(Fail::Bad)?;
+                let mut cover = vec![false; count];
+                reconcile_wide_hal_coverage(&mut cover, tri.v, w, h, magnitude)?;
+                return Ok(cover_writes(&cover, w));
+            }
+        }
         TriCut::Fan { vertices: mut poly, diffuse } => {
             hit(clause::D3D7_TRI_HW);
             if !effects {
                 if !varying_diffuse || matches!(diffuse, FanDiffuse::Original) {
                     let positions: Vec<_> = poly.iter().map(|v| v.pos).collect();
-                    return Ok(cover_writes(&fan_coverage(&positions, w, h)?, w));
+                    let mut cover = fan_coverage(&positions, w, h)?;
+                    if check_clip_coverage {
+                        reconcile_wide_hal_coverage(&mut cover, tri.v, w, h, magnitude)?;
+                    }
+                    return Ok(cover_writes(&cover, w));
                 }
                 if matches!(diffuse, FanDiffuse::NextVertex) {
                     poly.rotate_left(1);
@@ -1851,7 +1946,7 @@ fn draw_tri(dev: &mut Device, st: &States, tri: &Tri) -> Res<()> {
             }
             edge_writes(family, dev.ver, st, tri, w, h)?
         }
-        (Fill::Solid, Family::Hw { .. }) => hal_triangle_writes(family, st, tri, w, h)?,
+        (Fill::Solid, Family::Hw { .. }) => hal_triangle_writes(family, st, tri, w, h, dev.viewport.is_none())?,
     };
     paint(dev, st, tri, &writes)
 }
