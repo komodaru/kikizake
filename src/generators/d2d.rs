@@ -15856,6 +15856,11 @@ end");
         ("per-fractional-right-tail-control", "d2target 19 6\nd2aa per\nd2grad 1 0 12.125 6 lin 22 mirror -223231 2 -223237.8125 2 4 0 255 0 0 255 .5 255 0 0 255 .5 0 255 0 255 1 0 255 0 255\nd2read"),
         ("per-fractional-left-path-control", "d2target 19 6\nd2aa per\nd2path 0 alt m 1.125 0 17 0 17 6 1.125 6 z\nd2gradg 0 lin 22 mirror 26513 2 26500.0625 2 4 0 255 0 0 255 .5 255 0 0 255 .5 0 255 0 255 1 0 255 0 255\nd2read"),
         ("per-fractional-both-edges-control", "d2target 39 6\nd2aa per\nd2path 0 alt m 14.3125 0 19.375 0 19.375 6 14.3125 6 z\nd2gradg 0 lin 22 wrap -5308401.6875 2 -5308404.21875 2 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245\nd2read"),
+        ("per-sample-origin-path", "d2target 32 6\nd2aa per\nd2path 0 alt m 7.125 0 29.375 0 29.375 6 7.125 6 z\nd2gradg 0 lin 22 mirror -5308408.875 2 -5308411.40625 2 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245\nd2read"),
+        ("per-sample-grid-tie", "d2target 39 6\nd2aa per\nd2xform 0 1 -1 0 39 0\nd2grad 0 10.5625 6 37.9375 lin 10 mirror 1 -323573.4375 1 -323578.375 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245\nd2read"),
+        ("per-sample-grid-uncovered-left", "d2target 32 6\nd2aa per\nd2xform 0 1 -1 0 32 0\nd2grad 0 12.5625 6 24.03125 lin 10 mirror 1 -276455.96875 1 -276464.40625 4 0 255 0 0 255 .5 255 0 0 255 .5 0 255 0 255 1 0 255 0 255\nd2read"),
+        ("per-sample-grid-dpi-rotation", "d2target 39 6\nd2aa per\nd2dpi 144 96\nd2xform 0 1 -1 0 39 0\nd2grad 0 9.375 6 21.6875 lin 10 mirror 1 27926.5390625 1 27919.7265625 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245\nd2read"),
+        ("per-sample-fixed-limit-control", "d2target 27 6\nd2aa per\nd2grad 3.3125 0 27 6 lin 22 wrap 26522.10107421875 2 26535.03857421875 2 4 0 255 0 0 255 .5 255 0 0 255 .5 0 255 0 255 1 0 255 0 255\nd2read"),
         ("wrap-fixed-boundary-control", "d2target 19 6\nd2aa aliased\nd2clip 5.3125 0 12 6 aliased\nd2grad 0 0 19 6 lin 22 wrap -34548.1318359375 2 -34556.5693359375 2 3 0 227 31 67 211 .375 19 157 237 171 1 43 223 29 245\nd2unclip\nd2read"),
     ] {
         writeln!(s, "case linear-rectangle-wide-{name}
