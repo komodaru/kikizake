@@ -172,7 +172,7 @@ fn check_tess_tied_band_splits(arch: u32, recorded: &case::Output, modeled: &cas
 
 fn check_tess_boundary_exchanges(arch: u32, recorded: &case::Output, modeled: &case::Output) {
     let reference = |name: &str| {
-        &recorded.cases.iter().find(|(n, _)| n == name).expect("missing outside boundary exchange recording").1
+        &recorded.cases.iter().find(|(n, _)| n == name).expect("missing tessellation boundary exchange recording").1
     };
     for name in [
         "tess-outer-boundary-exchange-fixed", "tess-outer-boundary-exchange-reversed",
@@ -182,6 +182,11 @@ fn check_tess_boundary_exchanges(arch: u32, recorded: &case::Output, modeled: &c
         "tess-left-boundary-exchange-same-row-centered-near-row",
         "tess-left-boundary-exchange-same-row-centered-near-row-scaled",
         "tess-recut-exchange-left-peak-origin-vertical-return",
+        "tess-recut-right-boundary-alternate",
+        "tess-recut-right-boundary-reordered",
+        "tess-recut-right-boundary-reversed",
+        "tess-recut-right-boundary-winding",
+        "tess-recut-right-boundary-fixed-grid",
     ] {
         let actual = modeled.cases.iter().find(|(n, _)| n == name).map(|(_, rows)| rows);
         assert_eq!(actual, Some(reference(name)), "Windows x{arch} {name}");
