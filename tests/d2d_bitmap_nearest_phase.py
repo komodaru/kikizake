@@ -17,6 +17,23 @@ PROBES = (
 )
 
 
+# Within each sweep only one transform component changes. The steps are
+# expressed in units that keep every authored translation exact in binary32.
+# Each step records the target-shear and brush-shear texel indices.
+SWEEPS = (
+    ("x-sweep", (4, 4), (1, 5), (-1, .25, .5, 1, 2, 4.25), 4, 2**-23,
+     ((-8, 0, 0), (-3, 1, 0), (-2, 0, 0), (-1, 1, 0), (0, 0, 0), (2, 1, 1), (6, 1, 1))),
+    ("y-sweep", (3, 4), (1, 10), (1, .25, .5, 1, 0, 9.25), 5, 2**-20,
+     ((3, 3, 1), (2, 1, 1), (1, 4, 1), (0, 3, 3), (-1, 0, 3), (-2, 3, 3), (-3, 0, 3))),
+)
+
+
+def bitmap_palette(w, h):
+    palette = [f"{(17 + 29*i) % 256:02x}{(69 + 97*i) % 256:02x}{(47 + 37*i) % 256:02x}ff"
+               for i in range(w * h)]
+    return f"d2bmp 0 {w} {h} {''.join(palette)}", palette
+
+
 def words(values):
     return " ".join(map(str, values))
 
@@ -40,9 +57,7 @@ def frame(name, size, bitmap, transform, draw, clip):
 def verify(executors):
     commands, expected = [], []
     for label, (w, h), (x, y), matrix, target_indices, brush_indices in PROBES:
-        palette = [f"{(17 + 29*i) % 256:02x}{(69 + 97*i) % 256:02x}{(47 + 37*i) % 256:02x}ff"
-                   for i in range(w * h)]
-        bitmap = f"d2bmp 0 {w} {h} {''.join(palette)}"
+        bitmap, palette = bitmap_palette(w, h)
         a, b, c, d, tx, ty = matrix
         determinant = a*d - b*c
         px, py = x + .5 - tx, y + .5 - ty
@@ -66,6 +81,23 @@ def verify(executors):
                 name = f"nearest-{label}-{mode}-{i}"
                 commands.extend(frame(name, size, bitmap, transform, draw, clip))
                 expected.append((name, size, x + dx, y + dy, palette[index]))
+
+    for label, (w, h), (x, y), matrix, axis, unit, samples in SWEEPS:
+        bitmap, palette = bitmap_palette(w, h)
+        for step, target_index, brush_index in samples:
+            moved = list(matrix)
+            moved[axis] += step * unit
+            modes = (
+                ("draw", moved, f"d2drawbmp 0 0 0 {w} {h} 1 nearest", None, target_index),
+                ("clip", moved, "d2bbrush 0 -20 -20 30 30 clamp clamp nearest",
+                 (x, y, x + 1, y + 1), target_index),
+                ("brush", (1, 0, 0, 1, 0, 0),
+                 f"d2bbrush 0 0 0 16 16 clamp clamp nearest {words(moved)}", None, brush_index),
+            )
+            for mode, transform, draw, clip, index in modes:
+                name = f"nearest-{label}-{mode}-{step}"
+                commands.extend(frame(name, 14, bitmap, transform, draw, clip))
+                expected.append((name, 14, x, y, palette[index]))
 
     with TemporaryDirectory() as directory:
         source = Path(directory) / "nearest-phase.txt"
