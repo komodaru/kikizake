@@ -2246,3 +2246,83 @@ d3dviewport 2 1 7 6
 d3dtri 0xffafe04b 249078 -155498 30 157 30 -155498
 d3ddump
 end
+case line-guard-gouraud-one-end-x-lower-rgb-24
+d3d 7
+d3ddev rgb 24 17 15
+d3drs set 22 1
+d3drs set 9 2
+d3dclear 0
+d3dviewport 0 0 8 10
+d3dline 0x6e7ec3c4/0x9c44e25c -607690 -511510 72 179
+d3ddump
+end
+case line-guard-gouraud-one-end-y-lower-rgb-32
+d3d 7
+d3ddev rgb 32 17 15
+d3drs set 22 1
+d3drs set 9 2
+d3dclear 0
+d3dviewport 0 0 9 12
+d3dline 0xf587bbc7/0x01505d66 102317 -306844 -12 143
+d3ddump
+end
+case line-guard-gouraud-one-end-x-upper-rgb-555
+d3d 7
+d3ddev rgb 555 17 15
+d3drs set 22 1
+d3drs set 9 2
+d3dclear 0
+d3dviewport 4 2 10 11
+d3dline 0xdcf11003/0x7b4d984b 243030 -48435 175 136
+d3ddump
+end
+case line-guard-gouraud-one-end-y-upper-rgb-565
+d3d 7
+d3ddev rgb 565 17 15
+d3drs set 22 1
+d3drs set 9 2
+d3dclear 0
+d3dviewport 2 4 14 7
+d3dline 0x8c9b1981/0x4687c9f2 35030 71331 -496 -1147
+d3ddump
+end
+case line-guard-gouraud-one-end-x-lower-mmx-24
+d3d 7
+d3ddev mmx 24 17 15
+d3drs set 22 1
+d3drs set 9 2
+d3dclear 0
+d3dviewport 1 2 15 10
+d3dline 0x14d9209f/0xf8b36935 -167356 -71340 224 88
+d3ddump
+end
+case line-guard-gouraud-one-end-y-lower-mmx-32
+d3d 7
+d3ddev mmx 32 17 15
+d3drs set 22 1
+d3drs set 9 2
+d3dclear 0
+d3dviewport 2 3 14 11
+d3dline 0x68f2d4a1/0x051d0f1a -296508 -348828 27969 32937
+d3ddump
+end
+case line-guard-gouraud-one-end-x-upper-mmx-555
+d3d 7
+d3ddev mmx 555 65 63
+d3drs set 22 1
+d3drs set 9 2
+d3dclear 0
+d3dviewport 9 17 55 40
+d3dline 0xdd2ba1b8/0x587070a8 745135 -676204 270 946
+d3ddump
+end
+case line-guard-gouraud-one-end-y-upper-mmx-565
+d3d 7
+d3ddev mmx 565 65 63
+d3drs set 22 1
+d3drs set 9 2
+d3dclear 0
+d3dviewport 4 13 52 43
+d3dline 0x2356870c/0xbf082488 -20210 -61475 90049 269302
+d3ddump
+end

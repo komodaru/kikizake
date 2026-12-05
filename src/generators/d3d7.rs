@@ -1799,6 +1799,28 @@ d3dviewport {viewport}
 d3ddump
 end");
     }
+
+    for (plane, device, bits, size, viewport, coords, colors) in [
+        ("x-lower", "rgb", "24", "17 15", "0 0 8 10", "-607690 -511510 72 179", "0x6e7ec3c4/0x9c44e25c"),
+        ("y-lower", "rgb", "32", "17 15", "0 0 9 12", "102317 -306844 -12 143", "0xf587bbc7/0x01505d66"),
+        ("x-upper", "rgb", "555", "17 15", "4 2 10 11", "243030 -48435 175 136", "0xdcf11003/0x7b4d984b"),
+        ("y-upper", "rgb", "565", "17 15", "2 4 14 7", "35030 71331 -496 -1147", "0x8c9b1981/0x4687c9f2"),
+        ("x-lower", "mmx", "24", "17 15", "1 2 15 10", "-167356 -71340 224 88", "0x14d9209f/0xf8b36935"),
+        ("y-lower", "mmx", "32", "17 15", "2 3 14 11", "-296508 -348828 27969 32937", "0x68f2d4a1/0x051d0f1a"),
+        ("x-upper", "mmx", "555", "65 63", "9 17 55 40", "745135 -676204 270 946", "0xdd2ba1b8/0x587070a8"),
+        ("y-upper", "mmx", "565", "65 63", "4 13 52 43", "-20210 -61475 90049 269302", "0x2356870c/0xbf082488"),
+    ] {
+        writeln!(s, "case line-guard-gouraud-one-end-{plane}-{device}-{bits}
+d3d 7
+d3ddev {device} {bits} {size}
+d3drs set 22 1
+d3drs set 9 2
+d3dclear 0
+d3dviewport {viewport}
+d3dline {colors} {coords}
+d3ddump
+end");
+    }
     s
 }
 
