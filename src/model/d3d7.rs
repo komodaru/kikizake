@@ -830,7 +830,7 @@ impl D3d7 {
                             a == b || same_visible_color || one_end_inside || keep_exit_color
                         } else {
                             (plain_color && a == b || same_visible_color) && guard_diagonal_phase(v)
-                                || phase_states && st.lastpixel && (guard_line_phase(v, same_rgb) || guard_corner_phase(v))
+                                || phase_states && (guard_line_phase(v, same_rgb, st.lastpixel) || st.lastpixel && guard_corner_phase(v))
                         };
                         let clipped = guard_clip_with_exit_color([(v[0], a), (v[1], b)], keep_exit_color)?;
                         if d.viewport.is_some() && !measured_phase
@@ -1369,11 +1369,12 @@ fn guard_diagonal_phase([(ax, ay), (bx, by)]: [(i64, i64); 2]) -> bool {
 /// Phase-stable solid lines crossing a guard plane of the dominant axis.
 /// For larger reduced denominators, require every crossing to stay away
 /// from the half-subpixel boundary. Larger coordinates require more margin.
-/// Above 2^20, solid coverage requires integral guard crossings.
-fn guard_line_phase([(ax, ay), (bx, by)]: [(i64, i64); 2], solid_color: bool) -> bool {
+/// Above 2^20 or with the last pixel disabled, require a single RGB color
+/// and integral guard crossings.
+fn guard_line_phase([(ax, ay), (bx, by)]: [(i64, i64); 2], solid_color: bool, lastpixel: bool) -> bool {
     let extent = [ax, ay, bx, by].into_iter().map(i64::unsigned_abs).max().unwrap_or_default();
-    let wide = extent > 1 << 20;
-    if extent > 1 << 22 || (wide && !solid_color) {
+    let integral_only = extent > 1 << 20 || !lastpixel;
+    if extent > 1 << 22 || integral_only && !solid_color {
         return false;
     }
     let (a, b) = if bx.abs_diff(ax) >= by.abs_diff(ay) {
@@ -1403,7 +1404,7 @@ fn guard_line_phase([(ax, ay), (bx, by)]: [(i64, i64); 2], solid_color: bool) ->
             return false;
         }
         let remainder = crossing.rem_euclid(run);
-        if wide {
+        if integral_only {
             return remainder == 0;
         }
         // Twice the distance from the half tick, in units of the denominator.
@@ -1995,8 +1996,8 @@ fn draw_tri(dev: &mut Device, st: &States, tri: &Tri) -> Res<()> {
                         return true;
                     }
                     let [(ax, ay), (bx, by)] = edge;
-                    st.lastpixel && (ax == bx || ay == by || guard_diagonal_phase(edge)
-                        || guard_line_phase(edge, true) || guard_corner_phase(edge))
+                    guard_line_phase(edge, true, st.lastpixel)
+                        || st.lastpixel && (ax == bx || ay == by || guard_diagonal_phase(edge) || guard_corner_phase(edge))
                         || guard_clip(edge.map(|point| (point, [0; 4]))).is_ok_and(|cut| {
                             cut.is_some_and(|(ends, _)| guard_flat_phase(edge, ends, clip, st.lastpixel))
                         })
