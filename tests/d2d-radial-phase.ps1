@@ -1,7 +1,8 @@
 param(
     [string]$ExecutorsPath = 'exe',
     [string]$ModelPath,
-    [switch]$WrapSeam
+    [switch]$WrapSeam,
+    [switch]$MirrorFocus
 )
 
 $ErrorActionPreference = 'Stop'
@@ -41,10 +42,33 @@ $palettes = @(
 $cases = [Collections.Generic.List[object]]::new()
 $inputLines = [Collections.Generic.List[string]]::new()
 $phases = [Collections.Generic.HashSet[string]]::new()
-$fixture = if ($WrapSeam) { 'fixtures/d2d_radial_wrap.txt' } else { 'fixtures/d2d_radial_phase.txt' }
+$fixture = if ($MirrorFocus) {
+    'fixtures/d2d_radial_mirror_focus.txt'
+} elseif ($WrapSeam) {
+    'fixtures/d2d_radial_wrap.txt'
+} else {
+    'fixtures/d2d_radial_phase.txt'
+}
 $recordings = Get-Content -LiteralPath (Join-Path $PSScriptRoot $fixture) |
     Where-Object { $_ -and !$_.StartsWith('#') }
 foreach ($line in $recordings) {
+    if ($MirrorFocus) {
+        $gamma, $opacity, $pixels = $line -split '\s+'
+        if ($gamma -cnotin '10', '22' -or $opacity -cnotin '1', '0.625', '0.84375', '0.91' -or
+            $pixels.Count -ne 6 -or ($pixels | Where-Object { $_ -cnotmatch '^[0-9a-f]{8}$' })) {
+            throw "Invalid Direct2D mirror focus recording $line"
+        }
+        $name = "mirror-focus-$gamma-$opacity"
+        if (!$phases.Add($name)) { throw "Duplicate radial mirror focus recording $line" }
+        $stops = '4 0 90 15 240 0 0.125 100 63 80 165 0.625 220 101 81 188 1 222 190 12 249'
+        $ellipse = '-4.75 -6.5 1.53125 4.40625 -8.8125 4.5625'
+        $brush = '1.25 .125 -.25 .75 .5 .25'
+        $inputLines.AddRange([string[]]@("case $name", 'd2target 20 20', 'd2aa aliased', 'd2clear 0 0 0 0',
+            'd2xform 1 .25 -.375 1 .125 -.75', "d2grad -64 -64 64 64 rad $gamma mirror $ellipse $stops $opacity $brush",
+            'd2read', 'end'))
+        $cases.Add(@{ Name = $name; Axis = 'x'; Along = 0; Across = 4; Pixels = $pixels -join ' ' })
+        continue
+    }
     if ($WrapSeam) {
         $orientation, $radius, $focusX, $focusY, $weights = $line -split '\s+'
         if ($radius -cnotmatch '^\d+(\.\d+)?$' -or $focusX -cnotin '-0.125', '0.125' -or

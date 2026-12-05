@@ -864,6 +864,16 @@ fn models_match_windows() {
                 }
             }
             if *s == "d2dlimits" {
+                let native = case::parse_output(&g);
+                let modeled = case::parse_output(&want);
+                let cases = native.cases.iter().filter(|(name, _)| name.starts_with("shared-vertex-sinks-"));
+                assert_eq!(cases.clone().count(), 6, "{s}-{arch} shared vertex recordings");
+                for reference in cases {
+                    let name = &reference.0;
+                    assert_eq!(modeled.cases.iter().find(|(n, _)| n == name), Some(reference), "{s}-{arch} {name}");
+                }
+            }
+            if *s == "d2dlimits" {
                 let expected = case::parse_output(&g);
                 let actual = case::parse_output(&want);
                 check_tess_workspace(arch, &expected, &actual);
