@@ -1961,8 +1961,16 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                         let shared_start = !first_cut && other_cut && first.s.1 == other.s.1
                             && first.s.0 > other.s.0 && first.e.1 > other.e.1
                             && other.s.1 > 0 && other.e.1 < 0;
+                        let paired_rows = !first_cut && other_cut && first.s.1 == other.s.1
+                            && first.e.1 == other.e.1 && first.s.0 > other.s.0 && other.s.1 > 0;
                         let same_row = output_bits(axis)[1] == output_bits(resume)[1];
-                        if earlier_slope && same_row {
+                        let original_slope = (paired_rows && same_row).then(|| pair_point(first, other, i < j))
+                            .filter(|&slope| output_bits(slope)[1] == output_bits(axis)[1]);
+                        if let Some(slope) = original_slope {
+                            // Spans starting above the grid origin on the same row
+                            // and ending on a shared row can retain the slope's point.
+                            vertical_crossings.insert(x, (slope, [false; 2], [false; 2], true));
+                        } else if earlier_slope && same_row {
                             vertical_crossings.insert(x, (resume, [false; 2], [false; 2], true));
                         } else if legacy || same_row && (first_row || shared_start) {
                             vertical_crossings.insert(x, (axis, [false; 2], [false; 2], right_anchor || shared_start));
