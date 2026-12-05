@@ -9540,6 +9540,7 @@ end");
 end");
     }
     opacity_mask_affine_fractional_scale_cases(&mut s);
+    opacity_mask_visible_ratio_cases(&mut s);
     s
 }
 
@@ -13948,6 +13949,47 @@ end");
     }
 }
 
+fn opacity_mask_visible_ratio_cases(s: &mut String) {
+    for (name, commands) in [
+        ("a8-reflected-anisotropic-dpi", "d2target 24 6
+d2aa aliased
+d2clear 22 111 73 126
+d2bmp 0 3 8 a8 dpi 96 96 c7222a6f46d491bf7ce11c8ac7efa32a5728aa33a6f3ac42
+d2dpi 288 240
+d2xform -1 0 0 -1 2 7
+d2opacitymask 0 gdi 255 255 255 255 -0.5 0.0625 0.75 8.0 0.0625 0.375 5.0625 3.9375
+d2read"),
+        ("bgra-scaled-axes", "d2target 16 8
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 2 8 dpi 96 96 00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff
+d2dpi 96 96
+d2xform 2 0 0 2 2 2.25
+d2opacitymask 0 graphics 255 255 255 255 -0.375 -0.25 7.5625 5.75 0.0625 0.25 3.3125 1.625
+d2read"),
+        ("a8-quarter-turn-anisotropic-dpi", "d2target 8 12
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 16 8 a8 dpi 96 96 b20e7a8619313ac570468cf64af45c66862ef00d550ba5e1769aec5c9c820193cd4658feb9a2661ad72b051bc0bc8c390099532de6e9a8a3bcd9191108bf0c00a68e6de0b6381e8740a193b42ecce0e4f1740bfd153c87e7f8ac1828e2943aa7d8ec525fe51110a49849bfa2fd3bea34d0a200172d407cb912943936c4e2ebd7
+d2dpi 288 240
+d2xform 0 -1 1 0 2.25 4.5
+d2opacitymask 0 natural 255 255 255 255 0.1875 0.0625 8.125 5.3125 0.375 -0.0625 1.6875 1.625
+d2read"),
+        ("bgra-quarter-turn-scaled", "d2target 6 24
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 3 9 dpi 96 96 00000039000000a2000000d9000000340000001a0000006b000000b60000007e000000a80000002e0000007b000000d20000000b00000075000000cc000000a8000000c10000004e000000410000007f000000e2000000b800000076000000a5000000260000000100000095
+d2dpi 96 96
+d2xform 0.0 1 -2 0.0 5 10
+d2opacitymask 0 graphics 147 59 206 197 -0.5 -0.1875 0.75 1.5 null
+d2read"),
+    ] {
+        writeln!(s, "case opacity-mask-filtered-visible-ratio-{name}
+{commands}
+end");
+    }
+}
+
 fn opacity_mask_bounded_axis_cases(s: &mut String) {
     let reflected_bitmap = "8 4 dpi 96 96 000000e20000004d0000003d0000009c0000004a000000030000002200000048000000cd000000c0000000c500000066000000ff000000d400000001000000b90000004a000000d6000000ca000000c30000002d000000b5000000ab000000230000009f00000048000000e8000000820000002c000000d60000003c00000085";
     let reflected_mask = "natural 136 204 198 239 -0.99853515625 -0.001953125 26.00146484375 17.498046875 0 0 8 4";
@@ -16521,6 +16563,27 @@ end");
                 writeln!(s, "case widen-style-round-reversal-{axis}-{phase}-{closure}
 d2path 0 alt m {start} {peg} {exit} {y} {exit} {next_y} {last}
 d2widenstyle 0 2.5 0.25 0 0 0 2 10 0 0
+end");
+            }
+        }
+    }
+    for (transform, matrix) in [
+        ("sheared", "1.25 .375 -.5 .875 .3 -.45"),
+        ("reflected", "-1 .125 .5 .75 -2 3"),
+        ("anisotropic", "8 0 0 .015625 1.125 -2.75"),
+        ("near-singular", "1 1 .75 .7505 12 -7"),
+    ] {
+        for (phase, y, next_y) in [
+            ("exact", "0", "1"),
+            ("positive-small", "0.00019", "1.00019"),
+            ("negative-small", "-0.00019", "0.99981"),
+            ("positive-large", "0.001", "1.001"),
+            ("negative-large", "-0.001", "0.999"),
+        ] {
+            for (closure, last) in [("open", "o"), ("closed", "z")] {
+                writeln!(s, "case widen-style-affine-round-reversal-{transform}-{phase}-{closure}
+d2path 0 alt m -.5 0 3.5 0 1.5 {y} 1.5 {next_y} {last}
+d2widenstyle 0 2.5 .25 0 0 0 2 10 0 0 {matrix}
 end");
             }
         }
