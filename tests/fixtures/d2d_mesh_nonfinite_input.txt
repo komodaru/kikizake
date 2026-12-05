@@ -7,6 +7,9 @@ d2read
 d2flush
 d2read
 d2fill 0 0 1 1 198 5 19 255
+d2flush
+d2read
+d2fill 0 0 1 1 198 5 19 255
 d2read
 end
 case draw-after-error
@@ -45,6 +48,60 @@ d2xform 0 1 -1 0 8 0
 d2fillmesh 229 27 97 147 inf 1.5 6.75 1.5 2.5 6.75
 d2read
 d2xform 1 0 0 1 0 0
+d2fill 0 0 1 1 198 5 19 255
+d2read
+end
+case mesh-before-empty-operations
+d2target 8 8
+d2aa aliased
+d2clear 0 0 0 0
+d2fillmesh 229 27 97 147 inf 1.5 6.75 1.5 2.5 6.75
+d2read
+d2fill 3 3 3 5 255 0 0 255
+d2fill 3 3 5 5 255 0 0 0
+d2fillmesh 255 0 0 255
+d2read
+d2fill 10 10 12 12 255 0 0 255
+d2flush
+d2read
+end
+case new-target-after-offscreen-draw
+d2target 8 8
+d2aa aliased
+d2clear 0 0 0 0
+d2fill 0 0 1 1 198 5 19 255
+d2read
+end
+case mesh-and-fill-same-draw
+d2target 8 8
+d2aa aliased
+d2clear 0 0 0 0
+d2fillmesh 229 27 97 147 inf 1.5 6.75 1.5 2.5 6.75
+d2fill 0 0 1 1 198 5 19 255
+d2read
+d2fill 4 4 5 5 255 0 0 255
+d2read
+end
+case new-target-after-same-draw
+d2target 8 8
+d2aa aliased
+d2clear 0 0 0 0
+d2fill 0 0 1 1 198 5 19 255
+d2read
+end
+case baked-quarter-turn-mesh
+d2target 8 8
+d2aa aliased
+d2clear 0 0 0 0
+d2fillmesh 229 27 97 147 6.5 inf 6.5 6.75 1.25 2.5
+d2read
+d2fill 0 0 1 1 198 5 19 255
+d2read
+end
+case draw-after-baked-quarter-turn
+d2target 8 8
+d2aa aliased
+d2clear 0 0 0 0
 d2fill 0 0 1 1 198 5 19 255
 d2read
 end
