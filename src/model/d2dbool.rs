@@ -1836,6 +1836,7 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
         }
     }
     evs.sort_by(|a, b| sweep(a.0, b.0));
+    let mut vertical_crossings = HashMap::new();
     let mut g = 0;
     while g < evs.len() {
         let mut h = g;
@@ -1932,6 +1933,43 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                                     }
                                 }
                             }
+                        }
+                    }
+                }
+                if workspace.centered && op == Op::Outline && first_straight && other_straight
+                    && crossings.len() == 2 && first.s.0 != first.e.0 && first.s.1 != first.e.1
+                {
+                    if other.s.0 == other.e.0 {
+                        let before_end = Q::int((other.e.0, other.e.1.wrapping_add(1)));
+                        let legacy = !other_cut && (!first_cut || sweep_row(before_end, x).is_le());
+                        let axis = pair_point(other, first, j < i);
+                        let right_anchor = first.s.1 != other.s.1 && (first_cut || other_cut);
+                        // A recut vertical can supply the sink point while its
+                        // preceding crossing is still on the first grid row.
+                        let row_after_start = Q::int((other.s.0, other.s.1.wrapping_sub(1)));
+                        let first_row = !other_cut || on.get(j).is_some_and(|points| {
+                            points.iter().rev().find(|&&p| sweep(p, x).is_lt())
+                                .is_some_and(|&p| sweep_row(p, row_after_start).is_le())
+                        });
+                        // At a closure between two uncut contours, the
+                        // earlier sloped edge can supply the shared endpoint.
+                        let earlier_slope = !first_cut && !other_cut && first.dir == other.dir
+                            && first.s.1 > other.s.1 && first.s.0 < other.s.0
+                            && matches!(figure_starts.as_slice(), [_, second] if (i < *second) != (j < *second));
+                        let same_row = output_bits(axis)[1] == output_bits(resume)[1];
+                        if earlier_slope && same_row {
+                            vertical_crossings.insert(x, (resume, [false; 2], [false; 2], true));
+                        } else if legacy || first_row && same_row {
+                            vertical_crossings.insert(x, (axis, [false; 2], [false; 2], right_anchor));
+                        }
+                    }
+                    if first_cut && other_cut && other.s.1 == other.e.1 {
+                        let axis = pair_point(other, first, j < i);
+                        if output_bits(axis) == output_bits(exact)
+                            && output_bits(pair_point(first, other, i < j)) == output_bits(exact)
+                            && output_bits(resume)[0] == output_bits(axis)[0]
+                        {
+                            centered_original_crossing = Some((i, j, axis));
                         }
                     }
                 }
@@ -2438,6 +2476,15 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                 let d = l.d();
                 // (fill on the right of the way it runs: the right of a head in the sweep)
                 let part = parts[pc.line].filter(|_| whole);
+                if let Some((_, vertical, sloped, _)) = vertical_crossings.get_mut(&pc.b) {
+                    if d.0 == 0 {
+                        vertical[0] |= !right;
+                        vertical[1] |= right;
+                    } else if d.1 != 0 {
+                        sloped[0] |= !right;
+                        sloped[1] |= right;
+                    }
+                }
                 bnd.push(if right {
                     Bnd { from: pc.a, to: pc.b, vf: pc.va, vt: pc.vb, d, part: part.map(|(p, fwd)| (p, !fwd)) }
                 } else {
@@ -2453,27 +2500,40 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
         }
         active.splice(pos..pos, hs);
     }
-    // the figures: at each vertex the sharpest right turn
-    let mut from: HashMap<Q, Vec<usize>> = HashMap::new();
-    for (k, e) in bnd.iter().enumerate() {
-        from.entry(e.from).or_default().push(k);
+    // Use the same sink point for both contours at a closing band.
+    // The mirrored closure uses this point for eligible recuts and uncut spans.
+    if !vertical_crossings.is_empty() {
+        let anchor = |at| vertical_crossings.get(&at).and_then(|&(point, vertical, sloped, mirrored)| {
+            (vertical[1] && sloped[0] || mirrored && vertical[0] && sloped[1]).then_some(point)
+        });
+        for edge in &mut bnd {
+            if let Some(point) = anchor(edge.from) {
+                edge.vf = point;
+            }
+            if let Some(point) = anchor(edge.to) {
+                edge.vt = point;
+            }
+        }
     }
-    let ang = |d: Pt| (d.1 as f64).atan2(d.0 as f64);
+    // the figures: at each vertex the sharpest right turn
+    let mut from: HashMap<Q, Vec<(usize, Pt)>> = HashMap::new();
+    for (k, e) in bnd.iter().enumerate() {
+        from.entry(e.from).or_default().push((k, e.d));
+    }
     let mut next = vec![usize::MAX; bnd.len()];
     let mut taken = vec![false; bnd.len()];
     for (k, e) in bnd.iter().enumerate() {
-        let a = ang(e.d);
-        let turn = |o: usize| {
-            let mut t = ang(bnd[o].d) - a;
-            while t > std::f64::consts::PI {
-                t -= std::f64::consts::TAU;
-            }
-            while t <= -std::f64::consts::PI {
-                t += std::f64::consts::TAU;
-            }
-            t
+        // Order turns in (-pi, pi], including an exact reversal at +pi.
+        // Distinct workspace directions can round to the same atan2 angle.
+        let sector = |d: Pt| match cross(e.d, d).cmp(&0) {
+            Ordering::Less => 0,
+            Ordering::Greater => 2,
+            Ordering::Equal if e.d.0.signum() != d.0.signum() || e.d.1.signum() != d.1.signum() => 3,
+            Ordering::Equal => 1,
         };
-        let o = from.get(&e.to).and_then(|os| os.iter().copied().max_by(|&x, &y| turn(x).total_cmp(&turn(y)))).ok_or_else(bad)?;
+        let turn = |a: Pt, b: Pt| sector(a).cmp(&sector(b)).then_with(|| cross(b, a).cmp(&0));
+        let &(o, _) = from.get(&e.to).and_then(|os| os.iter().max_by(|a, b| turn(a.1, b.1)))
+            .ok_or_else(bad)?;
         if taken[o] {
             return Err(bad());
         }

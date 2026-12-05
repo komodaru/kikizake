@@ -1763,6 +1763,28 @@ d3ddump
 end");
     }
 
+    for (primitive, device, bits, viewport, coords) in [
+        ("d3dline", "mmx", "32", "1 1 13 11", "-4194304 -2097045 4010000 2005107"),
+        ("d3dtri", "rgb", "565", "2 1 12 11", "-4000000 -999904 4100000 1025096 -4000000 1025096"),
+        ("d3dline", "rgb", "24", "2 0 12 13", "-4194301 -1397993 200 174"),
+        ("d3dtri", "mmx", "555", "1 2 13 10", "107 -5 -1599895 4000000 107 4000000"),
+    ] {
+        let shape = if primitive == "d3dtri" { "wire" } else { "line" };
+        writeln!(s, "case {shape}-guard-integral-crossings-{device}-{bits}
+d3d 7
+d3ddev {device} {bits} 15 13
+d3drs set 22 1");
+        if primitive == "d3dtri" {
+            writeln!(s, "d3drs set 8 2
+d3drs set 9 2");
+        }
+        writeln!(s, "d3dclear 0
+d3dviewport {viewport}
+{primitive} 0xffafe04b {coords}
+d3ddump
+end");
+    }
+
     for (shape, device, bits, viewport, coords) in [
         ("line", "mmx", "24", "2 2 7 7", "24413 -25438 -384534 404753"),
         ("line", "mmx", "32", "2 1 11 11", "19502 20267 -459746 -476229"),
