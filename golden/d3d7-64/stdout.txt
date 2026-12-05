@@ -17524,6 +17524,62 @@ nodev
 nodev
 nodev
 nodev
+case viewport-rgb-line-before-snap
+d3d qi 80004002
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+case viewport-mmx-line-before-snap
+d3d qi 80004002
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+case viewport-rgb-axial-guard
+d3d qi 80004002
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+case viewport-mmx-axial-guard
+d3d qi 80004002
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
+nodev
 case rs-high-2
 d3d qi 80004002
 nodev
