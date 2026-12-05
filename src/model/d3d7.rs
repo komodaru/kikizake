@@ -817,7 +817,7 @@ impl D3d7 {
                         let one_end_inside = v.into_iter().any(in_guard_band);
                         let plain_color = st.blend.is_none() && st.alphatest.is_none();
                         let keep_exit_color = axial && !one_end_inside && a != b
-                            && plain_color && guard_exit_color(v, clip)?;
+                            && guard_exit_color(v, clip)?;
                         let measured_phase = if axial {
                             a == b || one_end_inside || keep_exit_color
                         } else {
@@ -1444,7 +1444,7 @@ fn bgra(c: u32) -> [u8; 4] {
 /// << 8, or as walked), the HAL's floats
 fn words(c: [u16; 4]) -> Col {
     let [b, g, r, _] = c.map(|v| Fix88(u32::from(v)));
-    Col::Words([r, g, b])
+    Col::Words { rgb: [r, g, b], alpha: None }
 }
 
 /// the points of D3DFILL_POINT and their colours (clean-room notes D.3, D.4): MEASURED (d3d7dev
@@ -1639,7 +1639,10 @@ fn soft_line(st: &States, e: [(i64, i64); 2], c: [[u8; 4]; 2], w: i64, h: i64) -
     let mut out = Vec::new();
     for (&(x, y), &c) in walk.px.iter().zip(&walk.colours(ca, cb)?) {
         let Some(k) = at(x, y, w, h)? else { continue };
-        out.push(Write { k, x, y, c: words(c), offset: 0 });
+        let [b, g, r, a] = c;
+        let rgb = [r, g, b].map(|v| Fix88(u32::from(v)));
+        let color = Col::Words { rgb, alpha: Some(a) };
+        out.push(Write { k, x, y, c: color, offset: 0 });
     }
     Ok(out)
 }
@@ -2106,7 +2109,7 @@ fn ramp_writes(spans: &mut crate::model::ramp::Spans, heap: &mut Heap, st: &Stat
             }
         };
         let [cb, cg, cr] = q.c.map(|v| Fix88(u32::from(v)));
-        out.push(Write { k, x: q.x, y: q.y, c: Col::Words([cr, cg, cb]), offset });
+        out.push(Write { k, x: q.x, y: q.y, c: Col::Words { rgb: [cr, cg, cb], alpha: None }, offset });
     }
     Ok(out)
 }
@@ -2135,14 +2138,15 @@ enum Col {
     /// the triangle's: flat, or its Gouraud plane at the pixel
     Tri,
     /// the software rasterizer's span words R, G, B in 8.8
-    Words([Fix88; 3]),
+    Words { rgb: [Fix88; 3], alpha: Option<u16> },
     /// the HAL's own float R, G, B (crate::model::warp)
     Unit { rgb: [f32; 3], alpha: Option<Alpha> },
 }
 
-/// The diffuse alpha carried by a HAL fragment.
+/// The diffuse alpha carried by a rasterized fragment.
 #[derive(Clone, Copy, Debug)]
 enum Alpha {
+    SoftwareWord(u16),
     Vertex(u8),
     Interpolated(f32),
 }
@@ -2189,7 +2193,7 @@ fn soft_writes(st: &States, tri: &Tri, w: i64, h: i64, fmt: Fmt) -> Res<Vec<Writ
             Walked::Padding | Walked::PastEnd => continue,
         };
         let f = |i: usize| Fix88(u32::from(q.c[i]));
-        out.push(Write { k, x: q.x, y: q.y, c: Col::Words([f(2), f(1), f(0)]), offset });
+        out.push(Write { k, x: q.x, y: q.y, c: Col::Words { rgb: [f(2), f(1), f(0)], alpha: None }, offset });
     }
     let all = out.len() == usize::try_from(w * h).unwrap_or(0);
     if walker == crate::model::d3dim::Walker::Clip && all {
@@ -2237,7 +2241,8 @@ fn paint(dev: &mut Device, st: &States, tri: &Tri, writes: &[Write]) -> Res<()> 
             let pixel = rt.px.get_mut(k).ok_or(Fail::Bad)?;
             let fragment_alpha = match wr.c {
                 Col::Unit { alpha, .. } => alpha,
-                Col::Tri | Col::Words(_) => None,
+                Col::Words { alpha, .. } => alpha.map(Alpha::SoftwareWord),
+                Col::Tri => None,
             };
             // HAL Gouraud spans with interpolated alpha compare it against the
             // normalized reference. Vertex alpha compares as two bytes.
@@ -2246,6 +2251,7 @@ fn paint(dev: &mut Device, st: &States, tri: &Tri, writes: &[Write]) -> Res<()> 
                 let passed = match fragment_alpha {
                     Some(Alpha::Interpolated(alpha)) => f.passes(alpha, f32::from(u8::try_from(aref).ok().ok_or(Fail::Bad)?) / 255.0),
                     Some(Alpha::Vertex(alpha)) => f.passes(u32::from(alpha), aref),
+                    Some(Alpha::SoftwareWord(alpha)) => f.passes(u32::from(alpha), aref << 8),
                     None => f.passes(a, aref),
                 };
                 if !passed {
@@ -2294,7 +2300,7 @@ fn paint(dev: &mut Device, st: &States, tri: &Tri, writes: &[Write]) -> Res<()> 
                 Family::Ramp => {
                     hit(clause::D3D7_RAMP);
                     match wr.c {
-                        Col::Words(c) => c.map(Shade::Fix),
+                        Col::Words { rgb, .. } => rgb.map(Shade::Fix),
                         Col::Unit { .. } => return Err(Fail::Bad),
                         Col::Tri => match st.fog {
                             None => [0x80, 0, 0x80],
@@ -2307,7 +2313,7 @@ fn paint(dev: &mut Device, st: &States, tri: &Tri, writes: &[Write]) -> Res<()> 
                     let mut src = [Shade::Int(0); 3];
                     for ((i, sh), wp) in [16u32, 8, 0].into_iter().enumerate().zip(warp) {
                         let sc = match (wr.c, wp) {
-                            (Col::Words(c), _) => Shade::Fix(c[i]),
+                            (Col::Words { rgb, .. }, _) => Shade::Fix(rgb[i]),
                             (Col::Unit { rgb: u, .. }, _) => Shade::Int(crate::model::warp::unorm(u.get(i).copied().ok_or(Fail::Bad)?, 8)?),
                             (Col::Tri, Some(pl)) => {
                                 hit(clause::D3D7_GOURAUD);
@@ -2389,10 +2395,16 @@ fn paint(dev: &mut Device, st: &States, tri: &Tri, writes: &[Write]) -> Res<()> 
                 // versions 2, 3, 7, RGB, MMX and ramp; blendalpha-*: every 3rd alpha):
                 // min(255, (s·Fs + d·Fd) >> 8), on 16 bits with the destination widened by a
                 // shift and the result truncated
-                (Family::Soft { .. } | Family::Ramp, Some(f)) => [0, 1, 2].map(|i| {
-                    let (fs, fd) = factors_soft(f, src[i], dst[i], a);
-                    ((src[i] * fs + dst[i] * fd) >> 8).min(255) >> (8 - bits[i])
-                }),
+                (Family::Soft { .. } | Family::Ramp, Some(f)) => {
+                    let alpha = match fragment_alpha {
+                        Some(Alpha::SoftwareWord(v)) => u32::from(v >> 8),
+                        _ => a,
+                    };
+                    [0, 1, 2].map(|i| {
+                        let (fs, fd) = factors_soft(f, src[i], dst[i], alpha);
+                        ((src[i] * fs + dst[i] * fd) >> 8).min(255) >> (8 - bits[i])
+                    })
+                },
                 // MEASURED: software truncates, or dithers (d3d7shade dither-*, gouraud16-*)
                 (Family::Soft { .. } | Family::Ramp, None) => {
                     let dith = st.dither && bits != [8, 8, 8] && family != Family::Ramp;
@@ -2421,6 +2433,7 @@ fn paint(dev: &mut Device, st: &States, tri: &Tri, writes: &[Write]) -> Res<()> 
                     let al = match fragment_alpha {
                         Some(Alpha::Interpolated(alpha)) => alpha,
                         Some(Alpha::Vertex(alpha)) => f32::from(alpha) / 255.0,
+                        Some(Alpha::SoftwareWord(_)) => return Err(Fail::Bad),
                         None => byte_unit(a, 255)?,
                     };
                     let mut q = [0; 3];
@@ -2430,7 +2443,7 @@ fn paint(dev: &mut Device, st: &States, tri: &Tri, writes: &[Write]) -> Res<()> 
                         let s = match (wr.c, wp) {
                             (Col::Unit { rgb, .. }, _) => rgb.get(i).copied().ok_or(Fail::Bad)?,
                             (Col::Tri, Some(pl)) => pl.at(px, py)?,
-                            (Col::Tri | Col::Words(_), None) | (Col::Words(_), Some(_)) => byte_unit(sc, 255)?,
+                            (Col::Tri | Col::Words { .. }, None) | (Col::Words { .. }, Some(_)) => byte_unit(sc, 255)?,
                         }.clamp(0.0, 1.0);
                         let d = byte_unit(dq, max)?;
                         let (fs, fd) = factors_hw(f, s, d, al);
@@ -2446,7 +2459,7 @@ fn paint(dev: &mut Device, st: &States, tri: &Tri, writes: &[Write]) -> Res<()> 
                         *qi = match (wr.c, wp) {
                             (Col::Unit { rgb: u, .. }, _) => crate::model::warp::unorm(u.get(i).copied().ok_or(Fail::Bad)?, b)?,
                             (Col::Tri, Some(pl)) => crate::model::warp::unorm(pl.at(px, py)?, b)?,
-                            (Col::Tri | Col::Words(_), None) | (Col::Words(_), Some(_)) => round_to(s, b),
+                            (Col::Tri | Col::Words { .. }, None) | (Col::Words { .. }, Some(_)) => round_to(s, b),
                         };
                     }
                     q
