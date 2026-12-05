@@ -830,7 +830,7 @@ impl D3d7 {
                             a == b || same_visible_color || one_end_inside || keep_exit_color
                         } else {
                             (plain_color && a == b || same_visible_color) && guard_diagonal_phase(v)
-                                || phase_states && (guard_line_phase(v, same_rgb, st.lastpixel) || st.lastpixel && guard_corner_phase(v))
+                                || phase_states && (guard_line_phase(v, same_rgb, st.lastpixel) || guard_corner_phase(v, same_rgb, st.lastpixel))
                         };
                         let clipped = guard_clip_with_exit_color([(v[0], a), (v[1], b)], keep_exit_color)?;
                         if d.viewport.is_some() && !measured_phase
@@ -1415,9 +1415,10 @@ fn guard_line_phase([(ax, ay), (bx, by)]: [(i64, i64); 2], solid_color: bool, la
 
 /// A line near a guard corner can exit through a plane of its minor axis.
 /// Check the true intersections on both axes before accepting the rounded walk.
-fn guard_corner_phase([(ax, ay), (bx, by)]: [(i64, i64); 2]) -> bool {
+fn guard_corner_phase([(ax, ay), (bx, by)]: [(i64, i64); 2], solid_color: bool, lastpixel: bool) -> bool {
     let extent = [ax, ay, bx, by].into_iter().map(i64::unsigned_abs).max().unwrap_or_default();
-    if extent > 1 << 20 {
+    let integral_only = extent > 1 << 20 || !lastpixel;
+    if extent > 1 << 22 || integral_only && !solid_color {
         return false;
     }
     let lo = -65_536_i64;
@@ -1446,8 +1447,14 @@ fn guard_corner_phase([(ax, ay), (bx, by)]: [(i64, i64); 2]) -> bool {
             if crossing < lower || crossing > upper {
                 continue;
             }
-            let gap = crossing.rem_euclid(run).wrapping_mul(2).abs_diff(run);
-            if gap.wrapping_mul(margin_scale) <= run.unsigned_abs() {
+            let remainder = crossing.rem_euclid(run);
+            let stable = if integral_only {
+                remainder == 0
+            } else {
+                let gap = remainder.wrapping_mul(2).abs_diff(run);
+                gap.wrapping_mul(margin_scale) > run.unsigned_abs()
+            };
+            if !stable {
                 return false;
             }
             minor_cut |= x_axis != x_major;
@@ -1997,7 +2004,8 @@ fn draw_tri(dev: &mut Device, st: &States, tri: &Tri) -> Res<()> {
                     }
                     let [(ax, ay), (bx, by)] = edge;
                     guard_line_phase(edge, true, st.lastpixel)
-                        || st.lastpixel && (ax == bx || ay == by || guard_diagonal_phase(edge) || guard_corner_phase(edge))
+                        || guard_corner_phase(edge, true, st.lastpixel)
+                        || st.lastpixel && (ax == bx || ay == by || guard_diagonal_phase(edge))
                         || guard_clip(edge.map(|point| (point, [0; 4]))).is_ok_and(|cut| {
                             cut.is_some_and(|(ends, _)| guard_flat_phase(edge, ends, clip, st.lastpixel))
                         })
