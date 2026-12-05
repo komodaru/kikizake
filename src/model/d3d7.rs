@@ -827,8 +827,13 @@ impl D3d7 {
                                 || phase_states && st.lastpixel && (guard_line_phase(v, a == b) || guard_corner_phase(v))
                         };
                         let clipped = guard_clip_with_exit_color([(v[0], a), (v[1], b)], keep_exit_color)?;
+                        // The software render target stores RGB. With alpha testing and
+                        // blending disabled, varying diffuse alpha does not change coverage or color.
+                        let [ab, ag, ar, _] = a;
+                        let [bb, bg, br, _] = b;
+                        let same_rgb = [ab, ag, ar] == [bb, bg, br];
                         if d.viewport.is_some() && !measured_phase
-                            && !(phase_states && a == b && clipped.is_some_and(|(e, _)| guard_flat_phase(v, e, clip, st.lastpixel)))
+                            && !(phase_states && same_rgb && clipped.is_some_and(|(e, _)| guard_flat_phase(v, e, clip, st.lastpixel)))
                         {
                             super::approx(open::D3D7_TRI_CLIP)?;
                         }
