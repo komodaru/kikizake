@@ -199,6 +199,10 @@ fn check_tess_boundary_exchanges(arch: u32, recorded: &case::Output, modeled: &c
         "tess-thin-tip-ear-reordered",
         "tess-thin-tip-ear-equal-binary64-height-alternate",
         "tess-thin-tip-ear-equal-binary64-height-winding",
+        "tess-leftward-closure-wide-x-winding",
+        "tess-leftward-closure-wide-x-alternate",
+        "tess-leftward-closure-negative-y-winding",
+        "tess-leftward-closure-negative-y-alternate",
     ] {
         let actual = modeled.cases.iter().find(|(n, _)| n == name).map(|(_, rows)| rows);
         assert_eq!(actual, Some(reference(name)), "Windows x{arch} {name}");
