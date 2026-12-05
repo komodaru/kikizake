@@ -9514,6 +9514,7 @@ end");
     combine_fixed_rank_one_ellipse_cases(&mut s);
     outline_fixed_rank_one_ellipse_cases(&mut s);
     outline_fixed_rank_one_ellipse_cubic_cases(&mut s);
+    outline_fixed_rank_one_ellipse_multiple_cubics_cases(&mut s);
     tess_exact_band_split_cases(&mut s);
     tess_recut_vertical_predecessor_cases(&mut s);
     combine_authored_cubic_split_cases(&mut s);
@@ -13445,6 +13446,17 @@ fn outline_fixed_rank_one_ellipse_cubic_cases(s: &mut String) {
         ("first-fold", "d2ell 0 -5.125 -1.5 0.5 0.5\nd2xf 1 0 8388608 8388608 8388608 8388608 4194304 0\nd2outline 1 196608"),
     ] {
         writeln!(s, "case outline-fixed-rank-one-ellipse-cubic-{name}
+{commands}
+end");
+    }
+}
+
+fn outline_fixed_rank_one_ellipse_multiple_cubics_cases(s: &mut String) {
+    for (name, commands) in [
+        ("two-fragments", "d2ell 0 0 0 3 2\nd2xf 1 0 393216 -393216 589824 -589824 65536 -131072\nd2outline 1 131072"),
+        ("interior-reverse", "d2ell 0 15.375 15.3125 1.5 1.5\nd2xf 1 0 4194304 8388608 -4194304 -8388608 -16777216 2621440\nd2outline 1 98304"),
+    ] {
+        writeln!(s, "case outline-fixed-rank-one-ellipse-multiple-cubics-{name}
 {commands}
 end");
     }
