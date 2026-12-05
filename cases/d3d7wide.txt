@@ -2910,3 +2910,72 @@ d3drs set 16 1
 d3dline 0x11c28b09/0x9dc28b09 2220864 -555031 -11068 2952
 d3ddump
 end
+case guard-wide-integral-line-two-ends-period-8
+d3d 7
+d3ddev mmx 555 22 17
+d3dclear 0
+d3dviewport 4 0 16 14
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 16 1
+d3dline 0x2b4c88a4/0x8e4c88a4 614388 -1637752 -506205 1350496
+d3ddump
+end
+case guard-wide-integral-line-one-end-period-65001
+d3d 7
+d3ddev mmx 24 20 23
+d3dclear 0
+d3dviewport 3 1 15 19
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 16 1
+d3dline 0x4e8ec783/0xcd8ec783 3770577 1550012 -64482 -26409
+d3ddump
+end
+case guard-wide-integral-line-one-end-period-8191
+d3d 7
+d3ddev rgb 32 21 19
+d3dclear 0
+d3dviewport 0 0 19 16
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 16 1
+d3dline 0x1602e604/0x1602e604 -2016785 3120763 37287 -57345
+d3ddump
+end
+case guard-wide-integral-wire-two-ends-period-131056
+d3d 7
+d3ddev mmx 565 18 20
+d3dclear 0
+d3dviewport 0 0 16 17
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 16 1
+d3drs set 8 2
+d3dtri 0x40346bb6/0xc2346bb6/0x76346bb6 -1245040 418787 3341920 -1123488 -1245040 -1123488
+d3ddump
+end
+case guard-wide-integral-wire-one-end-period-18301
+d3d 7
+d3ddev rgb 565 19 22
+d3dclear 0
+d3dviewport 1 0 16 19
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 16 1
+d3drs set 8 2
+d3dtri 0x2ecd497b/0xa5cd497b/0x71cd497b 1364891 658320 -25985 -12456 -25985 658320
+d3ddump
+end
+case guard-wide-integral-wire-near-corners-period-65528
+d3d 7
+d3ddev rgb 24 36 29
+d3dclear 0
+d3dviewport 4 0 30 26
+d3drs set 22 1
+d3drs set 9 2
+d3drs set 16 1
+d3drs set 8 2
+d3dtri 0x1ed0a4f7/0xbad0a4f7/0x75d0a4f7 -2162432 -2162399 3472976 3472923 3472976 -2162399
+d3ddump
+end
