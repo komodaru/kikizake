@@ -770,6 +770,27 @@ fn intersection_point(
                 let entry = record.iter().find(|e| e.0 == edge.line)?;
                 lines.get(entry.3)
             };
+            // The two horizontals at a shared vertex can leave a tiny ear
+            // between crossings that round to the same interpolated point.
+            if separate_contours && left_first && !right_first
+                && left_line.s.0 == left_line.e.0
+                && tl.usable && tl.left && tr.usable && !tr.left
+                && hl.usable && hl.left && hr.usable && !hr.left
+                && partner_before_crossing(right).is_some_and(|prior| {
+                    prior.tag != left_line.tag && prior.tag != right_line.tag
+                        && prior.s.1 == prior.e.1 && prior.e == left_line.s
+                        && lines.iter().any(|next| {
+                            next.tag != left_line.tag && next.tag != right_line.tag && next.tag != prior.tag
+                                && next.s == left_line.s && next.e.1 == next.s.1 && next.e.0 < next.s.0
+                        })
+                })
+            {
+                let projected = pair_point(right_line, left_line, o < k);
+                let exact = left.b.f64();
+                if points.get(&right.a) == Some(&projected) && exact.1 != projected.1 {
+                    return Ok(exact);
+                }
+            }
             let shared_predecessor = if converging && !left_first && !right_first {
                 match (partner_before_crossing(left), partner_before_crossing(right)) {
                     // Recut pieces of one contour can have crossed the same edge.
