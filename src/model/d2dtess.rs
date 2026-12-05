@@ -1176,7 +1176,8 @@ fn scan_in(wind: bool, figs: &[Vec<Pt>], workspace_factor: W, centered_cubic: bo
                 (left_tail.line == edge(second.edge)?.line && right_tail.line == edge(first.edge)?.line
                     && left_span.tag == right_span.tag && left_span.dir != right_span.dir
                     && left_tail.a != Q::int(left_span.s) && right_tail.a == Q::int(right_span.s)
-                    && right_span.s.1 > 0 && right_span.e.1 < 0 && right_span.e.1 > left_span.e.1
+                    && right_span.s.1 > 0 && right_span.e.1 > left_span.e.1
+                    && (right_span.e.1 < 0 || right_span.e.1 == 0 && left_span.e.0 > left_span.s.0)
                     && v.y.shl(1) < right_rows * v.d)
                     .then(|| pair_point(right_span, left_span, right_tail.line < left_tail.line))
             } else {
