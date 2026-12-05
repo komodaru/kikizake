@@ -823,7 +823,7 @@ impl D3d7 {
                         } else {
                             a == b && plain_color && (guard_diagonal_phase(v)
                                 || st.lastpixel && !st.specular && st.fog.is_none()
-                                    && d.rt.depth.is_none() && guard_rational_line_phase(v))
+                                    && d.rt.depth.is_none() && guard_line_phase(v))
                         };
                         if d.viewport.is_some() && !measured_phase {
                             super::approx(open::D3D7_TRI_CLIP)?;
@@ -1356,28 +1356,18 @@ fn guard_diagonal_phase([(ax, ay), (bx, by)]: [(i64, i64); 2]) -> bool {
         && [ax, ay, bx, by].into_iter().all(|v| v.unsigned_abs() <= 1 << 22)
 }
 
-/// Solid lines across opposite guard planes can keep their coverage for
-/// small rational slopes away from a half-subpixel clip intersection.
-fn guard_rational_line_phase([(ax, ay), (bx, by)]: [(i64, i64); 2]) -> bool {
-    if [ax, ay, bx, by].into_iter().any(|v| v.unsigned_abs() > 1 << 20) {
+/// Phase-stable solid lines crossing opposite planes of the dominant axis.
+/// For larger reduced denominators, require both intersections to stay away
+/// from the half-subpixel boundary. Larger coordinates require more margin.
+fn guard_line_phase([(ax, ay), (bx, by)]: [(i64, i64); 2]) -> bool {
+    let extent = [ax, ay, bx, by].into_iter().map(i64::unsigned_abs).max().unwrap_or_default();
+    if extent > 1 << 20 {
         return false;
     }
-    let dx = bx.abs_diff(ax);
-    let dy = by.abs_diff(ay);
-    let (minor, major, a, b) = if dx >= dy {
-        (dy, dx, (ax, ay), (bx, by))
+    let (a, b) = if bx.abs_diff(ax) >= by.abs_diff(ay) {
+        ((ax, ay), (bx, by))
     } else {
-        (dx, dy, (ay, ax), (by, bx))
-    };
-    if minor == 0 {
-        return false;
-    }
-    let Some((rise, run)) = (2_i64..=5).find_map(|run| {
-        let scaled_minor = minor.wrapping_mul(run.unsigned_abs());
-        (1_i64..run).find(|rise| scaled_minor == major.wrapping_mul(rise.unsigned_abs()))
-            .map(|rise| (rise, run))
-    }) else {
-        return false;
+        ((ay, ax), (by, bx))
     };
     let ((u, v), (end_u, end_v)) = if a.0 <= b.0 { (a, b) } else { (b, a) };
     let lo = -65_536_i64;
@@ -1385,11 +1375,21 @@ fn guard_rational_line_phase([(ax, ay), (bx, by)]: [(i64, i64); 2]) -> bool {
     if u >= lo || end_u <= hi {
         return false;
     }
-    let slope = if end_v < v { rise.wrapping_neg() } else { rise };
+    let run = end_u.wrapping_sub(u);
+    let rise = end_v.wrapping_sub(v);
+    let major = run.unsigned_abs();
+    let minor = rise.unsigned_abs();
+    let short_period = (2..=5).any(|d| minor.wrapping_mul(d) % major == 0);
+    let margin_scale = if extent <= 1 << 19 { 4 } else { 2 };
     [lo, hi].into_iter().all(|plane| {
-        let crossing = v.wrapping_mul(run).wrapping_add(plane.wrapping_sub(u).wrapping_mul(slope));
-        crossing > lo.wrapping_mul(run) && crossing < hi.wrapping_mul(run)
-            && (run & 1 != 0 || crossing.rem_euclid(run) != run / 2)
+        let crossing = v.wrapping_mul(run).wrapping_add(plane.wrapping_sub(u).wrapping_mul(rise));
+        if crossing <= lo.wrapping_mul(run) || crossing >= hi.wrapping_mul(run) {
+            return false;
+        }
+        let remainder = crossing.rem_euclid(run);
+        // Twice the distance from the half tick, in units of the denominator.
+        let gap = remainder.wrapping_mul(2).abs_diff(run);
+        gap != 0 && (short_period || gap.wrapping_mul(margin_scale) > major)
     })
 }
 
@@ -1880,7 +1880,7 @@ fn draw_tri(dev: &mut Device, st: &States, tri: &Tri) -> Res<()> {
                     x.unsigned_abs() <= 1 << 22 && y.unsigned_abs() <= 1 << 22
                 }) && [(a, b), (b, c), (c, a)].into_iter().all(|((ax, ay), (bx, by))| {
                     ax == bx || ay == by || guard_diagonal_phase([(ax, ay), (bx, by)])
-                        || guard_rational_line_phase([(ax, ay), (bx, by)])
+                        || guard_line_phase([(ax, ay), (bx, by)])
                 });
                 let solid_color = st.flat || tri.c.into_iter().all(|color| color == tri.c[0]);
                 if !(measured_edges && solid_color && rt.depth.is_none() && st.lastpixel
