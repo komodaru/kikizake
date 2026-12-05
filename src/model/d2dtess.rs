@@ -896,7 +896,8 @@ fn intersection_point(
                 && (hl.usable || hr.usable || right_line.d().1.abs() >= right_line.d().0)
                 && nearly_parallel();
             // The right span can also keep the intersection when adjacent
-            // bands exchange leftward and a third contour cut that span first.
+            // bands exchange leftward or close there, if a third contour
+            // cut the right span first.
             let leftward_overlap = separate_contours && left_first && !right_first && right_starts_earlier
                 && !right_ends_later && sweep(Q::int(right_line.s), Q::int(left_line.s)).is_lt()
                 && left_line.e.0 < left_line.s.0 && right_line.e.0 < right_line.s.0
