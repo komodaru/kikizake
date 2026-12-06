@@ -46,6 +46,7 @@ on:
       - 'tests/d3d7_line_viewport.py'
       - 'tests/d3d7_hal_clip_profiles.py'
       - 'tests/d2d_winding_intersection.py'
+      - 'tests/d2d_tessellation_ears.py'
       - 'tests/fixtures/d3d7_line_guard_phase.txt'
       - 'tests/fixtures/d2d_radial_phase.txt'
       - 'tests/fixtures/d2d_radial_centered_transform.txt'
@@ -199,6 +200,9 @@ jobs:
       - name: Verify Direct2D winding intersections
         if: github.event_name == 'pull_request'
         run: python tests/d2d_winding_intersection.py exe
+      - name: Verify Direct2D tessellation ear rounding
+        if: github.event_name == 'pull_request'
+        run: python tests/d2d_tessellation_ears.py exe
       - name: Verify Direct2D FillMesh at extreme coordinates
         if: github.event_name == 'pull_request'
         run: python tests/d2d_mesh_extreme.py exe
