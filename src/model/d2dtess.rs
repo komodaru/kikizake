@@ -1272,7 +1272,7 @@ fn scan_in(wind: bool, figs: &[Vec<Pt>], workspace_factor: W, centered_cubic: bo
                 // A previous cut left of the origin can also leave the
                 // centered right span as the source at the next exchange.
                 let left_cut_anchor = left_first && !right_first && centered(right_span, left_span)
-                    && right_tail.a.x.is_neg();
+                    && (right_tail.a.x.is_neg() || left_span.s.0.max(left_span.e.0) < 0);
                 let same_exchange = left_tail.line == edge(second.edge)?.line && right_tail.line == edge(first.edge)?.line
                     && left_span.tag == right_span.tag && left_span.dir != right_span.dir;
                 // An earlier cut with an edge ending right of the origin
