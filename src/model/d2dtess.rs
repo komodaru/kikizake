@@ -182,25 +182,33 @@ fn cubic_ear_vertex(
     left: bool, [p, a, b]: [(f64, f64); 3], [incoming, middle, oldest]: [BandPosition; 3], cross: f64,
 ) -> (f64, f64) {
     let Some(crossing) = oldest.ear_crossing else { return b };
-    if incoming.crossing_row.is_some() || middle.crossing_row.is_some()
-        || middle.event.checked_sub(1) != Some(oldest.event)
-        || !(p.1 < a.1 && a.1 < b.1)
-    {
+    if incoming.crossing_row.is_some() || middle.crossing_row.is_some() || !(p.1 < a.1 && a.1 < b.1) {
         return b;
     }
     let gap = incoming.event.saturating_sub(middle.event);
     let rightward = p.0 < a.0 && a.0 < b.0;
     let leftward = p.0 > a.0 && a.0 > b.0;
+    if middle.event.checked_sub(1) != Some(oldest.event) {
+        // At a later right-side ear, a left-span crossing can still use its
+        // exact coordinates after other vertices were swept between them.
+        let use_exact = !left && cross >= 0.0 && gap >= 5 && rightward
+            && b.0 < 0.0 && a.1 <= 0.0 && a.1.abs() < b.1 && b == crossing.left;
+        return if use_exact { crossing.exact } else { b };
+    }
     if left {
         if gap >= 3 && (rightward && p.0 < 0.0 || leftward && a.0 <= 0.0) {
             return crossing.right;
         }
-        if gap >= 3 && p.0 > 0.0 && a.0 > 0.0 && b.0 > 0.0 && a.1 == 0.0 && cross < 0.0 {
+        if gap >= 3 && p.0 > 0.0 && a.0 > 0.0 && b.0 > 0.0 && a.1 == 0.0
+            && (cross < 0.0 || leftward)
+        {
             return crossing.left;
         }
     } else if cross >= 0.0 {
         if rightward && p.0 < 0.0 && a.0 >= 0.0 {
-            if gap >= 3 && p.1 < 0.0 && a.1 > 0.0 { return crossing.exact; }
+            if gap >= 3 && p.1 < 0.0 && a.1 > 0.0 {
+                return if a.0 == 0.0 { crossing.left } else { crossing.exact };
+            }
             if gap == 1 && a.1 == 0.0 { return crossing.right; }
         }
         if gap >= 3 && rightward && p.0 > 0.0 && p.1 < 0.0 && a.1 == 1.0 {
