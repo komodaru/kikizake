@@ -165,6 +165,49 @@ struct BandPosition {
     right_intersection: Option<(f64, f64)>,
     horizontal_ear_y: Option<f64>,
     horizontal_span: Option<usize>,
+    ear_crossing: Option<EarCrossing>,
+}
+
+#[derive(Clone, Copy)]
+struct EarCrossing {
+    exact: (f64, f64),
+    left: (f64, f64),
+    right: (f64, f64),
+}
+
+/// Two grid vertices can follow a crossing while the band retains the
+/// crossing from its previous boundary. Choose its coordinates for the
+/// determinant only. Emission still uses the stored points.
+fn cubic_ear_vertex(
+    left: bool, [p, a, b]: [(f64, f64); 3], [incoming, middle, oldest]: [BandPosition; 3], cross: f64,
+) -> (f64, f64) {
+    let Some(crossing) = oldest.ear_crossing else { return b };
+    if incoming.crossing_row.is_some() || middle.crossing_row.is_some()
+        || middle.event.checked_sub(1) != Some(oldest.event)
+        || !(p.1 < a.1 && a.1 < b.1)
+    {
+        return b;
+    }
+    let gap = incoming.event.saturating_sub(middle.event);
+    let rightward = p.0 < a.0 && a.0 < b.0;
+    let leftward = p.0 > a.0 && a.0 > b.0;
+    if left {
+        if gap >= 3 && (rightward && p.0 < 0.0 || leftward && a.0 <= 0.0) {
+            return crossing.right;
+        }
+        if gap >= 3 && p.0 > 0.0 && a.0 > 0.0 && b.0 > 0.0 && a.1 == 0.0 && cross < 0.0 {
+            return crossing.left;
+        }
+    } else if cross >= 0.0 {
+        if rightward && p.0 < 0.0 && a.0 >= 0.0 {
+            if gap >= 3 && p.1 < 0.0 && a.1 > 0.0 { return crossing.exact; }
+            if gap == 1 && a.1 == 0.0 { return crossing.right; }
+        }
+        if gap >= 3 && rightward && p.0 > 0.0 && p.1 < 0.0 && a.1 == 1.0 {
+            return crossing.left;
+        }
+    }
+    b
 }
 
 /// a vertex of a band's list
@@ -219,7 +262,10 @@ impl Bands {
                 let (aa, bb) = (av.v, bv.v);
                 let ay = av.position.horizontal_ear_y.unwrap_or(aa.1);
                 let by = bv.position.horizontal_ear_y.unwrap_or(bb.1);
-                let cr = (by - ay) * (aa.0 - p.0) - (ay - py) * (bb.0 - aa.0);
+                let (dx, dy) = (aa.0 - p.0, ay - py);
+                let cr = (by - ay) * dx - dy * (bb.0 - aa.0);
+                let (bx, by) = cubic_ear_vertex(true, [(p.0, py), (aa.0, ay), (bb.0, by)], [position, av.position, bv.position], cr);
+                let cr = (by - ay) * dx - dy * (bx - aa.0);
                 if !(cr < 0.0) {
                     break;
                 }
@@ -235,6 +281,8 @@ impl Bands {
                 let by = bv.position.horizontal_ear_y.unwrap_or(bb.1);
                 let (dx, dy) = (p.0 - aa.0, py - ay);
                 let cr = (aa.0 - bb.0) * dy - (ay - by) * dx;
+                let (bx, ear_y) = cubic_ear_vertex(false, [(p.0, py), (aa.0, ay), (bb.0, by)], [position, av.position, bv.position], cr);
+                let cr = (aa.0 - bx) * dy - (ay - ear_y) * dx;
                 if !(cr < 0.0) {
                     break;
                 }
@@ -1298,8 +1346,20 @@ fn scan_in(wind: bool, figs: &[Vec<Pt>], workspace_factor: W, centered_cubic: bo
             let line = lines.get(entry.0)?;
             (line.s.1 == line.e.1).then_some(entry.0)
         }));
+        let ear_crossing = match (crossing, tails.as_slice()) {
+            (Some(pair), [left, right]) if centered_cubic && pair.len() == 2 => {
+                let (a, b) = (edge(left.edge)?, edge(right.edge)?);
+                let (l, r) = (line(left.edge)?, line(right.edge)?);
+                Some(EarCrossing {
+                    exact: v.f64(),
+                    left: pair_point(l, r, a.line < b.line),
+                    right: right_intersection.unwrap_or_else(|| pair_point(r, l, b.line < a.line)),
+                })
+            }
+            _ => None,
+        };
         let position = BandPosition {
-            event, crossing_row, right_intersection, horizontal_ear_y: horizontal_ear_y.or(following_ear_y), horizontal_span,
+            event, crossing_row, right_intersection, horizontal_ear_y: horizontal_ear_y.or(following_ear_y), horizontal_span, ear_crossing,
         };
         // 1. the tails, left to right, each adds the vertex
         for &t in &ut {
