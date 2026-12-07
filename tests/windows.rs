@@ -1021,6 +1021,14 @@ fn models_match_windows() {
                 }
                 let mut context = model::ModelContext::recorded(arch, &g);
                 context.fitted = model::Fitted::Answered;
+                for name in ["fill-gradient-overflow-fitted-linear", "fill-gradient-overflow-fitted-radial"] {
+                    let probe = cases.iter().find(|c| c.name == name).unwrap();
+                    let reference = expected.cases.iter().find(|(n, _)| n == name).unwrap();
+                    let strict = actual.cases.iter().find(|(n, _)| n == name).unwrap();
+                    assert_eq!(strict.1, ["unmodeled D2D.RT"], "{s}-{arch} {name}");
+                    let fitted = context.evaluate(|| model::run_case(probe)).unwrap();
+                    assert_eq!(fitted, reference.1, "{s}-{arch} {name}");
+                }
                 check_opacity_mask_dpi_crop(&cases, &expected, &actual, &context);
                 check_opacity_mask_quarter_stripes(&cases, &expected, &actual, &context);
                 let fitted_masks = cases.iter().filter(|c| {
