@@ -952,6 +952,13 @@ fn intersection_point(
                 && partner_before_crossing(right).is_some_and(|prior| {
                     prior.e == left_line.s && prior.s.1 == prior.e.1
                 });
+            let nearly_parallel = || {
+                let (a, b) = (left_line.d(), right_line.d());
+                // One grid step of direction error bounds each term by the
+                // other component's magnitude. The sweep may use a reduced grid.
+                let magnitude = [a.0, a.1, b.0, b.1].into_iter().map(i128::abs).sum::<i128>();
+                W::from(cross(a, b).abs()) * workspace_factor <= W::from(magnitude)
+            };
             // Snapping almost parallel spans apart can produce a crossing
             // after their shared vertex. Keep the original right span when the
             // left span was already cut by an edge incident to that vertex.
@@ -961,16 +968,21 @@ fn intersection_point(
                 && figs[left_line.tag].contains(&right_line.s)
                 && (tl.usable && tr.usable || hl.usable && hr.usable)
                 && partner_before_crossing(left).is_some_and(|edge| edge.s == right_line.s || edge.e == right_line.s)
-                && {
-                    let (a, b) = (left_line.d(), right_line.d());
-                    // One grid step of direction error bounds each term by the
-                    // other component's magnitude. The sweep may use a reduced grid.
-                    let magnitude = [a.0, a.1, b.0, b.1].into_iter().map(i128::abs).sum::<i128>();
-                    // When the bands close here, the measured right anchor
-                    // follows the steep span in workspace coordinates.
-                    (hl.usable || hr.usable || b.1.abs() >= b.0)
-                        && W::from(cross(a, b).abs()) * workspace_factor <= W::from(magnitude)
-                };
+                // At a band closure the measured right anchor uses a steep span.
+                && (hl.usable || hr.usable || right_line.d().1.abs() >= right_line.d().0)
+                && nearly_parallel();
+            // The right span can also keep the intersection when adjacent
+            // bands exchange leftward and a third contour cut that span first.
+            let leftward_overlap = separate_contours && left_first && !right_first && right_starts_earlier
+                && !right_ends_later && sweep(Q::int(right_line.s), Q::int(left_line.s)).is_lt()
+                && left_line.e.0 < left_line.s.0 && right_line.e.0 < right_line.s.0
+                && tl.usable && !tl.left && tr.usable && tr.left
+                && hl.usable && !hl.left && hr.usable && hr.left
+                && figs[left_line.tag].contains(&right_line.e)
+                && partner_before_crossing(right).is_some_and(|edge| {
+                    edge.tag != left_line.tag && edge.tag != right_line.tag && edge.s.0 < edge.e.0 && edge.s.1 != edge.e.1
+                })
+                && nearly_parallel();
             // When the steep side starts at a peak and its other edge reaches the
             // start of the opposing span, use the vertical side at the exchange.
             let vertical_peak_exchange = !separate_contours && left_first && right_first && right_starts_earlier
@@ -1072,7 +1084,7 @@ fn intersection_point(
                     false
                 };
             if right_exchange || left_boundary_anchor || recut_left_boundary_anchor || merge
-                || single_contour_merge || two_boundary_exchange || recut_right_exchange || rightward_overlap
+                || single_contour_merge || two_boundary_exchange || recut_right_exchange || rightward_overlap || leftward_overlap
                 || vertical_peak_exchange || recut_vertical_exchange || outer_boundary_exchange
                 || split_band || recut_band_merge || separate_contour_recut_merge
             {

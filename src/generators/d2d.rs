@@ -9749,6 +9749,7 @@ end");
     shared_vertex_geometry_cases(&mut s);
     opacity_mask_affine_mixed_dpi_cases(&mut s);
     tess_recut_right_boundary_cases(&mut s);
+    tess_leftward_overlap_cases(&mut s);
     for (name, commands) in [
         ("target-x", "d2target 6 6\nd2clear 19 55 87 201\nd2aa aliased\nd2path 0 alt m 0 0 3 0 3 2 0 2 z\nd2xform 2e38 0 0 1 0 0\nd2fillg 0 255 255 255 255\nd2xform 1 0 0 1 0 0\nd2fill 0 5 1 6 255 0 0 255\nd2read"),
         ("geometry-y-radial", "d2target 6 6\nd2clear 19 55 87 201\nd2aa per\nd2path 0 alt m 0 0 3 0 3 2 0 2 z\nd2xf 0 0 1 0 0 2e38 0 0\nd2gradg 0 rad 22 mirror 1 1 0 0 2 1 2 0 255 0 0 255 1 0 255 0 255\nd2xform 1 0 0 1 0 0\nd2fill 0 5 1 6 255 0 0 255\nd2read"),
@@ -13649,6 +13650,20 @@ end");
     }
 }
 
+fn tess_leftward_overlap_cases(s: &mut String) {
+    for (name, geometry) in [
+        ("alternate", "d2path 0 alt m 74766790688768 43980465111040 74766790688768 26388279066624 48378511622144 39582418599936 z m 74766790688768 43980465111040 39582418599936 43980465111040 101155069755392 57174604644352 z m 74766790688768 43980465111040 74766790688768 61572651155456 109951162777600 43980465111040 z m 74766790688768 43980465111040 65970697666560 39582418599936 79164837199872 46179488366592 z"),
+        ("anisotropic-grid", "d2path 0 alt m -108086391056891904 -10995116277760 -108086391056891904 -15393162788864 -121597189939003392 -13194139533312 z m -108086391056891904 -10995116277760 -126100789566373888 -10995116277760 -63050394783186944 0 z m -108086391056891904 -10995116277760 -108086391056891904 -1099511627776 -49539595901075456 -10995116277760 z m -108086391056891904 -10995116277760 -117093590311632896 -13194139533312 -94575592174780416 -7696581394432 z"),
+        ("winding-reversed", "d2path 0 wind m -1125899906842624 -201326592 -5629499534213120 -201326592 2251799813685248 -100663296 z m -4503599627370496 -234881024 -1125899906842624 -335544320 -1125899906842624 -201326592 z m 3377699720527872 -201326592 -1125899906842624 -67108864 -1125899906842624 -201326592 z m -562949953421312 -184549376 -1688849860263936 -218103808 -1125899906842624 -201326592 z"),
+        ("other-predecessor-control", "d2path 0 alt m -5497558138880 -37383395344384 -5497558138880 -19791209299968 -12094627905536 -32985348833280 z m -5497558138880 -37383395344384 -14293651161088 -37383395344384 0 -48378511622144 z m -5497558138880 -37383395344384 -5497558138880 -54975581388800 3298534883328 -37383395344384 z m -5497558138880 -37383395344384 -7696581394432 -32985348833280 -2199023255552 -43980465111040 z"),
+    ] {
+        writeln!(s, "case tess-leftward-overlap-{name}
+{geometry}
+d2tess 0 273
+end");
+    }
+}
+
 fn tess_centered_grid_bounds_cases(s: &mut String) {
     for (name, geometry, tolerance) in [
         ("straight-grid-y", "d2path 0 alt m -562949953421312 -2097152 -281474976710656 -2097152 -281474976710656 75674.453125 -562949953421312 75674.453125 z m 281474976710656 -2.2351741790771484e-08 562949953421312 -2.2351741790771484e-08 562949953421312 9.9776482582092293e-06 281474976710656 9.9776482582092293e-06 z", "0"),
@@ -16773,6 +16788,30 @@ end");
 {commands}
 end");
     }
+    // Axis reflections preserve the ellipse but can change rounded device endpoints.
+    let stops = "4 0 90 15 240 0 .125 100 63 80 165 .625 220 101 81 188 1 222 190 12 249";
+    for (name, extend, dy) in [
+        ("ordinary", "clamp", "1.75"),
+        ("clamp", "clamp", ".7500152587890625"),
+        ("wrap", "wrap", ".7500001192092896"),
+        ("mirror", "mirror", ".7500000596046448"),
+    ] {
+        for (axes, radii, basis) in [
+            ("original", "3.625 5.125", format!("1 1 .75 {dy}")),
+            ("reflect-x", "3.625 5.125", format!("-1 -1 .75 {dy}")),
+            ("reflect-y", "3.625 5.125", format!("1 1 -.75 -{dy}")),
+            ("reflect-both", "3.625 5.125", format!("-1 -1 -.75 -{dy}")),
+            ("swap", "5.125 3.625", format!(".75 {dy} 1 1")),
+        ] {
+            writeln!(s, "case radial-brush-axis-reflection-{name}-{axes}
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2grad 0 0 8 8 rad 10 {extend} 0 0 0 0 {radii} {stops} .875 {basis} 1.5 1.5
+d2read
+end");
+        }
+    }
     s
 }
 
@@ -17436,6 +17475,29 @@ d2xf 1 0 1 0 1e-5 0 0 5"),
 d2widen {slot} {width}
 d2target 16 12
 d2drawg {slot} {width} 70 145 220 255
+d2read
+end");
+        }
+    }
+    // Exact retraces and shallow turns on both sides of the reversal threshold.
+    for (name, path, matrix, width) in [
+        ("exact-open", "m -4 0 0 0 -2 0 -2 1 o", "1 0 0 1 7.125 6.25", 0.75),
+        ("exact-closed", "m -4 0 0 0 -2 0 -2 1 z", "1.25 .375 -.5 .875 7.375 6.25", 2.5),
+        ("exact-retrace", "m -4 0 0 0 -4 0 o", "0 1 -1 0 7.125 6.25", 5.0),
+        ("within-positive", "m -4 0 0 0 -2 .00019 -2 1.00019 o", "1 0 0 1 7.125 6.25", 2.5),
+        ("within-negative", "m -4 0 0 0 -2 -.00019 -2 .99981 o", "1 0 0 1 7.125 6.25", 2.5),
+        ("outside-positive", "m -4 0 0 0 -2 .00021 -2 1.00021 o", "1 0 0 1 7.125 6.25", 2.5),
+        ("outside-negative", "m -4 0 0 0 -2 -.00021 -2 .99979 o", "1 0 0 1 7.125 6.25", 2.5),
+        ("reflected-closed", "m 4 0 0 0 2 .00021 2 1.00021 z", "-1 .125 .5 .75 7.125 6.75", 5.0),
+        ("compressed-retrace", "m 4 0 0 0 4 -.00021 o", "1.5 .1875 0 .125 7.125 6.25", 0.75),
+    ] {
+        for aa in ["aliased", "per"] {
+            writeln!(s, "case draw-round-reversal-{name}-{aa}
+d2path 0 alt {path}
+d2target 16 14
+d2aa {aa}
+d2xform {matrix}
+d2drawgstyle 0 {width} 70 145 220 233 0 0 0 2 10 0 0
 d2read
 end");
         }
