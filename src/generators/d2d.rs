@@ -17295,5 +17295,28 @@ d2read
 end");
         }
     }
+    // Exact retraces and shallow turns on both sides of the reversal threshold.
+    for (name, path, matrix, width) in [
+        ("exact-open", "m -4 0 0 0 -2 0 -2 1 o", "1 0 0 1 7.125 6.25", 0.75),
+        ("exact-closed", "m -4 0 0 0 -2 0 -2 1 z", "1.25 .375 -.5 .875 7.375 6.25", 2.5),
+        ("exact-retrace", "m -4 0 0 0 -4 0 o", "0 1 -1 0 7.125 6.25", 5.0),
+        ("within-positive", "m -4 0 0 0 -2 .00019 -2 1.00019 o", "1 0 0 1 7.125 6.25", 2.5),
+        ("within-negative", "m -4 0 0 0 -2 -.00019 -2 .99981 o", "1 0 0 1 7.125 6.25", 2.5),
+        ("outside-positive", "m -4 0 0 0 -2 .00021 -2 1.00021 o", "1 0 0 1 7.125 6.25", 2.5),
+        ("outside-negative", "m -4 0 0 0 -2 -.00021 -2 .99979 o", "1 0 0 1 7.125 6.25", 2.5),
+        ("reflected-closed", "m 4 0 0 0 2 .00021 2 1.00021 z", "-1 .125 .5 .75 7.125 6.75", 5.0),
+        ("compressed-retrace", "m 4 0 0 0 4 -.00021 o", "1.5 .1875 0 .125 7.125 6.25", 0.75),
+    ] {
+        for aa in ["aliased", "per"] {
+            writeln!(s, "case draw-round-reversal-{name}-{aa}
+d2path 0 alt {path}
+d2target 16 14
+d2aa {aa}
+d2xform {matrix}
+d2drawgstyle 0 {width} 70 145 220 233 0 0 0 2 10 0 0
+d2read
+end");
+        }
+    }
     s
 }
