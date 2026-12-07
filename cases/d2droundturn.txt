@@ -185,3 +185,147 @@ d2target 16 12
 d2drawg 1 6 70 145 220 255
 d2read
 end
+case draw-round-reversal-exact-open-aliased
+d2path 0 alt m -4 0 0 0 -2 0 -2 1 o
+d2target 16 14
+d2aa aliased
+d2xform 1 0 0 1 7.125 6.25
+d2drawgstyle 0 0.75 70 145 220 233 0 0 0 2 10 0 0
+d2read
+end
+case draw-round-reversal-exact-open-per
+d2path 0 alt m -4 0 0 0 -2 0 -2 1 o
+d2target 16 14
+d2aa per
+d2xform 1 0 0 1 7.125 6.25
+d2drawgstyle 0 0.75 70 145 220 233 0 0 0 2 10 0 0
+d2read
+end
+case draw-round-reversal-exact-closed-aliased
+d2path 0 alt m -4 0 0 0 -2 0 -2 1 z
+d2target 16 14
+d2aa aliased
+d2xform 1.25 .375 -.5 .875 7.375 6.25
+d2drawgstyle 0 2.5 70 145 220 233 0 0 0 2 10 0 0
+d2read
+end
+case draw-round-reversal-exact-closed-per
+d2path 0 alt m -4 0 0 0 -2 0 -2 1 z
+d2target 16 14
+d2aa per
+d2xform 1.25 .375 -.5 .875 7.375 6.25
+d2drawgstyle 0 2.5 70 145 220 233 0 0 0 2 10 0 0
+d2read
+end
+case draw-round-reversal-exact-retrace-aliased
+d2path 0 alt m -4 0 0 0 -4 0 o
+d2target 16 14
+d2aa aliased
+d2xform 0 1 -1 0 7.125 6.25
+d2drawgstyle 0 5 70 145 220 233 0 0 0 2 10 0 0
+d2read
+end
+case draw-round-reversal-exact-retrace-per
+d2path 0 alt m -4 0 0 0 -4 0 o
+d2target 16 14
+d2aa per
+d2xform 0 1 -1 0 7.125 6.25
+d2drawgstyle 0 5 70 145 220 233 0 0 0 2 10 0 0
+d2read
+end
+case draw-round-reversal-within-positive-aliased
+d2path 0 alt m -4 0 0 0 -2 .00019 -2 1.00019 o
+d2target 16 14
+d2aa aliased
+d2xform 1 0 0 1 7.125 6.25
+d2drawgstyle 0 2.5 70 145 220 233 0 0 0 2 10 0 0
+d2read
+end
+case draw-round-reversal-within-positive-per
+d2path 0 alt m -4 0 0 0 -2 .00019 -2 1.00019 o
+d2target 16 14
+d2aa per
+d2xform 1 0 0 1 7.125 6.25
+d2drawgstyle 0 2.5 70 145 220 233 0 0 0 2 10 0 0
+d2read
+end
+case draw-round-reversal-within-negative-aliased
+d2path 0 alt m -4 0 0 0 -2 -.00019 -2 .99981 o
+d2target 16 14
+d2aa aliased
+d2xform 1 0 0 1 7.125 6.25
+d2drawgstyle 0 2.5 70 145 220 233 0 0 0 2 10 0 0
+d2read
+end
+case draw-round-reversal-within-negative-per
+d2path 0 alt m -4 0 0 0 -2 -.00019 -2 .99981 o
+d2target 16 14
+d2aa per
+d2xform 1 0 0 1 7.125 6.25
+d2drawgstyle 0 2.5 70 145 220 233 0 0 0 2 10 0 0
+d2read
+end
+case draw-round-reversal-outside-positive-aliased
+d2path 0 alt m -4 0 0 0 -2 .00021 -2 1.00021 o
+d2target 16 14
+d2aa aliased
+d2xform 1 0 0 1 7.125 6.25
+d2drawgstyle 0 2.5 70 145 220 233 0 0 0 2 10 0 0
+d2read
+end
+case draw-round-reversal-outside-positive-per
+d2path 0 alt m -4 0 0 0 -2 .00021 -2 1.00021 o
+d2target 16 14
+d2aa per
+d2xform 1 0 0 1 7.125 6.25
+d2drawgstyle 0 2.5 70 145 220 233 0 0 0 2 10 0 0
+d2read
+end
+case draw-round-reversal-outside-negative-aliased
+d2path 0 alt m -4 0 0 0 -2 -.00021 -2 .99979 o
+d2target 16 14
+d2aa aliased
+d2xform 1 0 0 1 7.125 6.25
+d2drawgstyle 0 2.5 70 145 220 233 0 0 0 2 10 0 0
+d2read
+end
+case draw-round-reversal-outside-negative-per
+d2path 0 alt m -4 0 0 0 -2 -.00021 -2 .99979 o
+d2target 16 14
+d2aa per
+d2xform 1 0 0 1 7.125 6.25
+d2drawgstyle 0 2.5 70 145 220 233 0 0 0 2 10 0 0
+d2read
+end
+case draw-round-reversal-reflected-closed-aliased
+d2path 0 alt m 4 0 0 0 2 .00021 2 1.00021 z
+d2target 16 14
+d2aa aliased
+d2xform -1 .125 .5 .75 7.125 6.75
+d2drawgstyle 0 5 70 145 220 233 0 0 0 2 10 0 0
+d2read
+end
+case draw-round-reversal-reflected-closed-per
+d2path 0 alt m 4 0 0 0 2 .00021 2 1.00021 z
+d2target 16 14
+d2aa per
+d2xform -1 .125 .5 .75 7.125 6.75
+d2drawgstyle 0 5 70 145 220 233 0 0 0 2 10 0 0
+d2read
+end
+case draw-round-reversal-compressed-retrace-aliased
+d2path 0 alt m 4 0 0 0 4 -.00021 o
+d2target 16 14
+d2aa aliased
+d2xform 1.5 .1875 0 .125 7.125 6.25
+d2drawgstyle 0 0.75 70 145 220 233 0 0 0 2 10 0 0
+d2read
+end
+case draw-round-reversal-compressed-retrace-per
+d2path 0 alt m 4 0 0 0 4 -.00021 o
+d2target 16 14
+d2aa per
+d2xform 1.5 .1875 0 .125 7.125 6.25
+d2drawgstyle 0 0.75 70 145 220 233 0 0 0 2 10 0 0
+d2read
+end

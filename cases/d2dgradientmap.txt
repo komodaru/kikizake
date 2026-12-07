@@ -17907,3 +17907,143 @@ d2xform 1 0 0 1 0 0
 d2gradg 0 lin 22 clamp 0 0 4 4 2 0 255 0 0 255 1 0 0 255 255 1 8.271806125530277e-25 0 0 5.421010862427522e-20 0 0
 d2read
 end
+case radial-brush-axis-reflection-ordinary-original
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2grad 0 0 8 8 rad 10 clamp 0 0 0 0 3.625 5.125 4 0 90 15 240 0 .125 100 63 80 165 .625 220 101 81 188 1 222 190 12 249 .875 1 1 .75 1.75 1.5 1.5
+d2read
+end
+case radial-brush-axis-reflection-ordinary-reflect-x
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2grad 0 0 8 8 rad 10 clamp 0 0 0 0 3.625 5.125 4 0 90 15 240 0 .125 100 63 80 165 .625 220 101 81 188 1 222 190 12 249 .875 -1 -1 .75 1.75 1.5 1.5
+d2read
+end
+case radial-brush-axis-reflection-ordinary-reflect-y
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2grad 0 0 8 8 rad 10 clamp 0 0 0 0 3.625 5.125 4 0 90 15 240 0 .125 100 63 80 165 .625 220 101 81 188 1 222 190 12 249 .875 1 1 -.75 -1.75 1.5 1.5
+d2read
+end
+case radial-brush-axis-reflection-ordinary-reflect-both
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2grad 0 0 8 8 rad 10 clamp 0 0 0 0 3.625 5.125 4 0 90 15 240 0 .125 100 63 80 165 .625 220 101 81 188 1 222 190 12 249 .875 -1 -1 -.75 -1.75 1.5 1.5
+d2read
+end
+case radial-brush-axis-reflection-ordinary-swap
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2grad 0 0 8 8 rad 10 clamp 0 0 0 0 5.125 3.625 4 0 90 15 240 0 .125 100 63 80 165 .625 220 101 81 188 1 222 190 12 249 .875 .75 1.75 1 1 1.5 1.5
+d2read
+end
+case radial-brush-axis-reflection-clamp-original
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2grad 0 0 8 8 rad 10 clamp 0 0 0 0 3.625 5.125 4 0 90 15 240 0 .125 100 63 80 165 .625 220 101 81 188 1 222 190 12 249 .875 1 1 .75 .7500152587890625 1.5 1.5
+d2read
+end
+case radial-brush-axis-reflection-clamp-reflect-x
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2grad 0 0 8 8 rad 10 clamp 0 0 0 0 3.625 5.125 4 0 90 15 240 0 .125 100 63 80 165 .625 220 101 81 188 1 222 190 12 249 .875 -1 -1 .75 .7500152587890625 1.5 1.5
+d2read
+end
+case radial-brush-axis-reflection-clamp-reflect-y
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2grad 0 0 8 8 rad 10 clamp 0 0 0 0 3.625 5.125 4 0 90 15 240 0 .125 100 63 80 165 .625 220 101 81 188 1 222 190 12 249 .875 1 1 -.75 -.7500152587890625 1.5 1.5
+d2read
+end
+case radial-brush-axis-reflection-clamp-reflect-both
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2grad 0 0 8 8 rad 10 clamp 0 0 0 0 3.625 5.125 4 0 90 15 240 0 .125 100 63 80 165 .625 220 101 81 188 1 222 190 12 249 .875 -1 -1 -.75 -.7500152587890625 1.5 1.5
+d2read
+end
+case radial-brush-axis-reflection-clamp-swap
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2grad 0 0 8 8 rad 10 clamp 0 0 0 0 5.125 3.625 4 0 90 15 240 0 .125 100 63 80 165 .625 220 101 81 188 1 222 190 12 249 .875 .75 .7500152587890625 1 1 1.5 1.5
+d2read
+end
+case radial-brush-axis-reflection-wrap-original
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2grad 0 0 8 8 rad 10 wrap 0 0 0 0 3.625 5.125 4 0 90 15 240 0 .125 100 63 80 165 .625 220 101 81 188 1 222 190 12 249 .875 1 1 .75 .7500001192092896 1.5 1.5
+d2read
+end
+case radial-brush-axis-reflection-wrap-reflect-x
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2grad 0 0 8 8 rad 10 wrap 0 0 0 0 3.625 5.125 4 0 90 15 240 0 .125 100 63 80 165 .625 220 101 81 188 1 222 190 12 249 .875 -1 -1 .75 .7500001192092896 1.5 1.5
+d2read
+end
+case radial-brush-axis-reflection-wrap-reflect-y
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2grad 0 0 8 8 rad 10 wrap 0 0 0 0 3.625 5.125 4 0 90 15 240 0 .125 100 63 80 165 .625 220 101 81 188 1 222 190 12 249 .875 1 1 -.75 -.7500001192092896 1.5 1.5
+d2read
+end
+case radial-brush-axis-reflection-wrap-reflect-both
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2grad 0 0 8 8 rad 10 wrap 0 0 0 0 3.625 5.125 4 0 90 15 240 0 .125 100 63 80 165 .625 220 101 81 188 1 222 190 12 249 .875 -1 -1 -.75 -.7500001192092896 1.5 1.5
+d2read
+end
+case radial-brush-axis-reflection-wrap-swap
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2grad 0 0 8 8 rad 10 wrap 0 0 0 0 5.125 3.625 4 0 90 15 240 0 .125 100 63 80 165 .625 220 101 81 188 1 222 190 12 249 .875 .75 .7500001192092896 1 1 1.5 1.5
+d2read
+end
+case radial-brush-axis-reflection-mirror-original
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2grad 0 0 8 8 rad 10 mirror 0 0 0 0 3.625 5.125 4 0 90 15 240 0 .125 100 63 80 165 .625 220 101 81 188 1 222 190 12 249 .875 1 1 .75 .7500000596046448 1.5 1.5
+d2read
+end
+case radial-brush-axis-reflection-mirror-reflect-x
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2grad 0 0 8 8 rad 10 mirror 0 0 0 0 3.625 5.125 4 0 90 15 240 0 .125 100 63 80 165 .625 220 101 81 188 1 222 190 12 249 .875 -1 -1 .75 .7500000596046448 1.5 1.5
+d2read
+end
+case radial-brush-axis-reflection-mirror-reflect-y
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2grad 0 0 8 8 rad 10 mirror 0 0 0 0 3.625 5.125 4 0 90 15 240 0 .125 100 63 80 165 .625 220 101 81 188 1 222 190 12 249 .875 1 1 -.75 -.7500000596046448 1.5 1.5
+d2read
+end
+case radial-brush-axis-reflection-mirror-reflect-both
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2grad 0 0 8 8 rad 10 mirror 0 0 0 0 3.625 5.125 4 0 90 15 240 0 .125 100 63 80 165 .625 220 101 81 188 1 222 190 12 249 .875 -1 -1 -.75 -.7500000596046448 1.5 1.5
+d2read
+end
+case radial-brush-axis-reflection-mirror-swap
+d2target 8 8
+d2aa aliased
+d2clear 19 55 87 201
+d2grad 0 0 8 8 rad 10 mirror 0 0 0 0 5.125 3.625 4 0 90 15 240 0 .125 100 63 80 165 .625 220 101 81 188 1 222 190 12 249 .875 .75 .7500000596046448 1 1 1.5 1.5
+d2read
+end

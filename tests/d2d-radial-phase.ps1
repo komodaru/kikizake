@@ -56,15 +56,29 @@ $recordings = Get-Content -LiteralPath (Join-Path $PSScriptRoot $fixture) |
     Where-Object { $_ -and !$_.StartsWith('#') }
 foreach ($line in $recordings) {
     if ($CenteredTransform) {
+        $boundary = $null
+        if ($line.StartsWith('step ')) {
+            $null, $boundary, $line = $line -split '\s+', 3
+        }
         $a, $b, $c, $d, $tx, $ty, $row, $column, $pixels = $line -split '\s+'
+        $stops = '2 0 255 0 0 255 1 0 255 0 255'
+        if ($boundary) {
+            if ($boundary -cnotmatch '^(0\.[0-9]+|1)$' -or $pixels.Count -ne 6 -or
+                ($pixels | Where-Object { $_ -cnotmatch '^\d{1,3}$' -or [int]$_ -gt 256 })) {
+                throw "Invalid centered radial step recording $boundary $line"
+            }
+            $stops = "4 0 255 0 0 255 $boundary 255 0 0 255 $boundary 0 255 0 255 1 0 255 0 255"
+            $stepColors = @(@(255, 0, 0), @(0, 255, 0), @(0, 255, 0), @(0, 255, 0))
+            $pixels = foreach ($weight in $pixels) { Format-RadialSample $stepColors $weight }
+        }
         if ($row -cnotmatch '^([0-9]|1[0-9])$' -or $column -cnotmatch '^([0-9]|1[0-4])$' -or
             $pixels.Count -ne 6 -or
             ($pixels | Where-Object { $_ -cnotmatch '^[0-9a-f]{8}$' })) {
             throw "Invalid centered radial recording $line"
         }
         $matrix = "$a $b $c $d $tx $ty"
-        if (!$phases.Add("$matrix/$row/$column")) { throw "Duplicate centered radial recording $line" }
-        $gradient = 'd2grad -128 -128 128 128 rad 22 clamp 1 1 0 0 2 1 2 0 255 0 0 255 1 0 255 0 255'
+        if (!$phases.Add("$boundary/$matrix/$row/$column")) { throw "Duplicate centered radial recording $line" }
+        $gradient = "d2grad -128 -128 128 128 rad 22 clamp 1 1 0 0 2 1 $stops"
         foreach ($placement in 'target', 'brush') {
             $name = "centered-$($cases.Count)-$placement"
             $inputLines.AddRange([string[]]@("case $name", 'd2target 20 20', 'd2aa aliased'))

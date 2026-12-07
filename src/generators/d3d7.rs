@@ -1920,6 +1920,25 @@ d3dline {colors} {coords}
 d3ddump
 end");
     }
+
+    for (crossing, device, bits, size, viewport, coords, colors, shade) in [
+        ("same-one-outside", "rgb", "24", "17 15", "3 3 14 10", "-638348 -638365 23493 23476 -752 -723", "0xffbad9fa", 2),
+        ("same-two-outside", "mmx", "565", "17 15", "2 1 13 11", "1239 1113 529461 529638 -962811 -963322", "0xff8a5376", 2),
+        ("flat-two-outside", "rgb", "555", "37 35", "0 0 30 19", "-526621 329853 484 -15 636179 -397747", "0xff3fe9b5/0xff0428e2/0xffcf3cab", 1),
+        ("flat-one-outside", "mmx", "32", "37 35", "5 4 31 25", "-54718 -4277 197681 16630 28 382", "0xff4edef2/0xff13d97f/0xff255de6", 1),
+    ] {
+        writeln!(s, "case wire-guard-stable-flat-{crossing}-{device}-{bits}
+d3d 7
+d3ddev {device} {bits} {size}
+d3drs set 22 1
+d3drs set 8 2
+d3drs set 9 {shade}
+d3dclear 0
+d3dviewport {viewport}
+d3dtri {colors} {coords}
+d3ddump
+end");
+    }
     s
 }
 
