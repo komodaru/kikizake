@@ -4000,7 +4000,7 @@ impl D2d {
                         {
                             return layer_push(tg, None, o, bounds.map(f64::from));
                         }
-                        let (wind, ps) = fixed_polys(tg, &Geom::Rect(r), Frame::Antialiased, CurveClip::StrokeOrLayer)?;
+                        let (wind, ps) = fixed_polys(tg, &Geom::Rect(r), Frame::Antialiased, CurveClip::StrokeOrLayer, OverflowDiscard::Unsupported)?;
                         (samples16(tg, &ps, wind), bounds.map(f64::from))
                     }
                     Some(authored) => {
@@ -4155,7 +4155,7 @@ impl D2d {
                                     return push_layer(tg, composition, o, surface);
                                 }
                             }
-                            let (wind, ps) = fixed_polys(tg, &g, Frame::Antialiased, CurveClip::StrokeOrLayer)?;
+                            let (wind, ps) = fixed_polys(tg, &g, Frame::Antialiased, CurveClip::StrokeOrLayer, OverflowDiscard::Unsupported)?;
                             let inside = samples16(tg, &ps, wind);
                             return layer_push(tg, Some(inside), o, surface);
                         }
@@ -4237,7 +4237,7 @@ impl D2d {
                                 let inside = samples16(tg, &ps, wind);
                                 return layer_push(tg, Some(inside), o, figure_bounds(&figs, |p| p).map(f64::from));
                             }
-                            let (wind, ps) = fixed_polys(tg, &g, Frame::Antialiased, CurveClip::StrokeOrLayer)?;
+                            let (wind, ps) = fixed_polys(tg, &g, Frame::Antialiased, CurveClip::StrokeOrLayer, OverflowDiscard::Unsupported)?;
                             let inside = samples16(tg, &ps, wind);
                             return layer_push(tg, Some(inside), o, mb.map(f64::from));
                         };
@@ -4643,8 +4643,16 @@ impl D2d {
                     *round = axis_preserving(&world) && shape.is_axis_aligned_rectangle();
                 }
                 ramp.set_rectangle_span(&shape, &world, tg);
+                // The gradient can still be sensitive to its sampling phase
+                // after the rasterizer discards an overflowing figure.
+                let constant = ramp.tex.first().is_some_and(|first| ramp.tex.iter().all(|pixel| pixel == first));
+                let discard = if constant {
+                    OverflowDiscard::Measured
+                } else {
+                    OverflowDiscard::Fitted
+                };
                 let before = tg.px.clone();
-                fill(tg, &shape, &Paint::Ramp(&ramp, opacity))?;
+                fill_with(tg, &shape, &Paint::Ramp(&ramp, opacity), Blend::Shader, discard)?;
                 tg.keep_clipped(&before);
                 return Ok(());
             }
@@ -5390,7 +5398,7 @@ impl D2d {
                 };
                 let paint = Paint::OpacityMask { bmp: &bmp, map: normalized.unwrap_or(MaskMap::Texels(inverse)), color };
                 let before = tg.px.clone();
-                fill_with(tg, &Geom::Rect(dst), &paint, Blend::Warp)?;
+                fill_with(tg, &Geom::Rect(dst), &paint, Blend::Warp, OverflowDiscard::Unsupported)?;
                 tg.keep_clipped(&before);
                 return Ok(());
             }
@@ -6720,11 +6728,23 @@ enum Blend {
     Warp,
 }
 
-fn fill(tg: &mut Target, g: &Geom, paint: &Paint) -> Res<()> {
-    fill_with(tg, g, paint, Blend::Shader)
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum OverflowDiscard {
+    Unsupported,
+    Measured,
+    Fitted,
 }
 
-fn fill_with(tg: &mut Target, g: &Geom, paint: &Paint, blend: Blend) -> Res<()> {
+fn fill(tg: &mut Target, g: &Geom, paint: &Paint) -> Res<()> {
+    let discard = if matches!(paint, Paint::Solid(_)) {
+        OverflowDiscard::Measured
+    } else {
+        OverflowDiscard::Unsupported
+    };
+    fill_with(tg, g, paint, Blend::Shader, discard)
+}
+
+fn fill_with(tg: &mut Target, g: &Geom, paint: &Paint, blend: Blend, discard: OverflowDiscard) -> Res<()> {
     let world = tg.device_matrix();
     if let Geom::Rect(rect) = g
         && (rect.iter().any(|v| !v.is_finite())
@@ -6744,7 +6764,7 @@ fn fill_with(tg: &mut Target, g: &Geom, paint: &Paint, blend: Blend) -> Res<()> 
     {
         return Ok(());
     }
-    let (wind, ps) = fixed_polys(tg, g, frame, CurveClip::GeometryFill)?;
+    let (wind, ps) = fixed_polys(tg, g, frame, CurveClip::GeometryFill, discard)?;
     let axis = matches!(g, Geom::Rect(_)) && world[1] == 0.0 && world[2] == 0.0;
     let blend = if frame == Frame::Antialiased && blend == Blend::Shader {
         let [a, b, c, d, _, _] = world;
@@ -7497,7 +7517,7 @@ fn clip_wide_device_contour(points: &[P], target_width: usize, target_height: us
 /// MEASURED (D2D.FILL.FIXED, D2D.FILL.AACURVE): a geometry through the transform as closed
 /// polygons in 1/16 pixel of the frame: straight figures' points snapped, a curve's four points
 /// snapped and flattened in that fixed point by WPF's Bezier32
-fn fixed_polys(tg: &Target, g: &Geom, frame: Frame, mode: CurveClip) -> Res<(bool, Vec<Vec<(i64, i64)>>)> {
+fn fixed_polys(tg: &Target, g: &Geom, frame: Frame, mode: CurveClip, discard: OverflowDiscard) -> Res<(bool, Vec<Vec<(i64, i64)>>)> {
     let world = tg.device_matrix();
     hit(clause::D2D_FILL_FIXED);
     if let Some((wind, mut figs, m0)) = g.lines() {
@@ -7507,6 +7527,7 @@ fn fixed_polys(tg: &Target, g: &Geom, frame: Frame, mode: CurveClip) -> Res<(boo
         let finite = |points: &[(f64, f64)]| {
             points.iter().all(|&(x, y)| x.is_finite() && y.is_finite())
         };
+        let mut sheared_overflow_stages = None;
         if ps.iter().any(|points| !finite(points)) {
             let [xx, xy, yx, yy, _, _] = transform.map(f64::from);
             let determinant = xx * yy - xy * yx;
@@ -7516,27 +7537,110 @@ fn fixed_polys(tg: &Target, g: &Geom, frame: Frame, mode: CurveClip) -> Res<(boo
             {
                 return Err(unsupported());
             }
+            let edge = f64::from(RECTANGLE_DIAGONAL_GUARD);
             let guard = f64::from(RECTANGLE_DIAGONAL_GUARD - 1.0);
+            let mut stages = Vec::new();
+            if world != IDENTITY {
+                stages.push(&world);
+            }
+            let mut geom = g;
+            while let Geom::Xf(inner, matrix) = geom {
+                stages.push(matrix);
+                geom = inner;
+            }
             let mut cancel = false;
-            for points in ps.iter().filter(|points| !finite(points)) {
+            let mut discarded_sheared_overflow = false;
+            for (points, figure) in ps.iter().zip(&figs).filter(|(points, _)| !finite(points)) {
                 let outside = |swap| {
                     let axes = points.iter().map(|&(x, y)| if swap { (y, x) } else { (x, y) });
-                    let edge = f64::from(RECTANGLE_DIAGONAL_GUARD);
                     axes.clone().any(|(along, _)| along.is_infinite())
                         && axes.clone().all(|(_, across)| across.abs() < guard)
                         && (axes.clone().all(|(along, _)| along >= edge)
                             || axes.clone().all(|(along, _)| along <= -edge))
                 };
-                if !outside(false) && !outside(true) {
-                    if !points.iter().any(|&(x, y)| x.abs() < guard && y.abs() < guard) {
-                        return Err(unsupported());
-                    }
-                    cancel = true;
+                if outside(false) || outside(true) {
+                    continue;
                 }
+                // The vertical cut can discard the infinite points when all
+                // finite heights are past the same edge of the guard.
+                let heights = points.iter().map(|&(_, y)| y).filter(|y| y.is_finite());
+                let outside_y = points.iter().any(|&(_, y)| y.is_infinite())
+                    && points.iter().all(|&(x, y)| x.abs() < guard && !y.is_nan())
+                    && heights.clone().next().is_some()
+                    && (heights.clone().all(|y| y >= edge) || heights.clone().all(|y| y <= -edge));
+                if outside_y {
+                    continue;
+                }
+                // The horizontal straddle instead cancels when the finite
+                // points are past the left edge and the other X values are +inf.
+                let crosses_x = points.iter().any(|&(x, _)| x == f64::INFINITY)
+                    && points.iter().any(|&(x, _)| x.is_finite())
+                    && points.iter().all(|&(x, y)| {
+                        (x == f64::INFINITY || x <= -edge) && y.abs() < guard
+                    });
+                let crosses_left = points.iter().any(|&(x, _)| x == f64::NEG_INFINITY)
+                    && points.iter().any(|&(x, _)| x.is_finite())
+                    && points.iter().all(|&(x, y)| {
+                        (x == f64::NEG_INFINITY || x >= edge) && y.abs() < guard
+                    });
+                let mut final_stage_cancels = false;
+                let mut discard_early_y = false;
+                if crosses_left {
+                    let mut mapped = figure.pts.clone();
+                    for (index, matrix) in stages.iter().enumerate().rev() {
+                        for (x, y) in &mut mapped {
+                            (*x, *y) = apply(matrix, *x, *y);
+                        }
+                        if index == 0 {
+                            final_stage_cancels = mapped.iter().any(|&(x, _)| x == f32::NEG_INFINITY)
+                                && mapped.iter().any(|&(x, _)| x.is_finite())
+                                && mapped.iter().all(|&(x, y)| {
+                                    (x == f32::NEG_INFINITY || f64::from(x) >= edge)
+                                        && f64::from(y).abs() < guard
+                                });
+                            break;
+                        }
+                        if mapped.iter().all(|&(x, y)| x.is_finite() && y.is_finite()) {
+                            continue;
+                        }
+                        // An infinite height can be discarded before the later
+                        // transforms move that axis into the leftward X direction.
+                        let remaining = stages[..index].iter().rev().fold(IDENTITY, |m, n| mul(&m, n));
+                        discard_early_y = discard != OverflowDiscard::Unsupported
+                            && remaining.iter().all(|v| v.is_finite())
+                            && (remaining[0] == 0.0 || matches!(frame, Frame::Aliased | Frame::Antialiased))
+                            && remaining[3] == 0.0
+                            && remaining[1] != 0.0 && remaining[2] != 0.0
+                            && mapped.iter().any(|&(_, y)| y.is_infinite())
+                            && mapped.iter().any(|&(_, y)| y.is_finite())
+                            && mapped.iter().all(|&(x, y)| {
+                                f64::from(x).abs() < guard
+                                    && (y.is_finite() || y * remaining[2] == f32::NEG_INFINITY)
+                            });
+                        discarded_sheared_overflow |= discard_early_y && remaining[0] != 0.0;
+                        break;
+                    }
+                }
+                if discard_early_y {
+                    if discard == OverflowDiscard::Fitted {
+                        super::approx(open::D2D_RT)?;
+                    }
+                    continue;
+                }
+                let reaches_guard = points.iter().any(|&(x, y)| x.abs() < guard && y.abs() < guard);
+                if !crosses_x && !final_stage_cancels && !reaches_guard {
+                    return Err(unsupported());
+                }
+                cancel = true;
             }
             if cancel {
                 hit(clause::D2D_FILL_GEOMETRY_NONFINITE);
                 return Ok((wind, Vec::new()));
+            }
+            if discarded_sheared_overflow {
+                // The finite figures still use the individual transforms on
+                // this raster path, including the remaining nested stages.
+                sheared_overflow_stages = Some(stages);
             }
             let limit = f64::from(FIXED_SCAN_LIMIT);
             if ps.iter().filter(|points| finite(points)).flatten()
@@ -7558,6 +7662,21 @@ fn fixed_polys(tg: &Target, g: &Geom, frame: Frame, mode: CurveClip) -> Res<(boo
             hit(clause::D2D_FILL_HUGE);
             let mut clipped = Vec::new();
             for (p, figure) in ps.iter().zip(&figs) {
+                // A companion wholly inside the guard keeps its original
+                // vertices. Preserve their attached-transform rounding.
+                if mode == CurveClip::GeometryFill && frame == Frame::Aliased && p.len() >= 3
+                    && p.iter().all(|&(x, y)| x.abs().max(y.abs()) < f64::from(SCAN_GUARD))
+                {
+                    let staged: Vec<_> = figure.pts.iter().map(|&(x, y)| {
+                        let (x, y) = if m0 == IDENTITY { (x, y) } else { apply(&m0, x, y) };
+                        let (x, y) = apply(&world, x, y);
+                        (f64::from(x), f64::from(y))
+                    }).collect();
+                    if staged.iter().all(|&(x, y)| x.abs().max(y.abs()) < f64::from(SCAN_GUARD)) {
+                        clipped.push(staged);
+                        continue;
+                    }
+                }
                 if mode == CurveClip::GeometryFill && let Some(rectangle) = clip_wide_contour(p, tg.w, tg.h, frame) {
                     match rectangle {
                         GuardClip::Contours(polygons) => clipped.extend(polygons),
@@ -7584,15 +7703,29 @@ fn fixed_polys(tg: &Target, g: &Geom, frame: Frame, mode: CurveClip) -> Res<(boo
         }
         // An attached geometry transform stores f32 vertices before the target's
         // half-pixel shift. Clipped polygons already have vertices in device space.
-        let shifted = !needs_clip && frame == Frame::Aliased;
-        if shifted {
+        // Wide geometry bounds move the half-pixel shift to the snap, even
+        // when the only filled figure exceeding the bound is offscreen.
+        let aliased_path = !needs_clip && frame == Frame::Aliased;
+        let shifted = aliased_path && sheared_overflow_stages.is_none()
+            && (mode != CurveClip::GeometryFill
+                || !line_bounds(&figs, Some(&m0), false).is_ok_and(|bounds| {
+                    rectangle_bounds(bounds, &world).iter().any(|v| v.abs() > RECTANGLE_DIAGONAL_GUARD - 1.0)
+                }));
+        let staged_aa = frame == Frame::Antialiased && sheared_overflow_stages.is_some();
+        if aliased_path || staged_aa {
             let mut m = world;
-            m[4] -= 0.5;
-            m[5] -= 0.5;
+            if shifted {
+                m[4] -= 0.5;
+                m[5] -= 0.5;
+            }
             for (points, fig) in ps.iter_mut().zip(&figs) {
                 for (p, &(x, y)) in points.iter_mut().zip(&fig.pts) {
-                    let (x, y) = if m0 == IDENTITY { (x, y) } else { apply(&m0, x, y) };
-                    let (x, y) = apply(&m, x, y);
+                    let (x, y) = if let Some(stages) = &sheared_overflow_stages {
+                        stages.iter().rev().fold((x, y), |(x, y), stage| apply(stage, x, y))
+                    } else {
+                        let (x, y) = if m0 == IDENTITY { (x, y) } else { apply(&m0, x, y) };
+                        apply(&m, x, y)
+                    };
                     if !(x.abs() <= 2.0 * FIXED_SCAN_LIMIT && y.abs() <= 2.0 * FIXED_SCAN_LIMIT) {
                         return Err(Fail::Unmodeled(open::D2D_RT));
                     }

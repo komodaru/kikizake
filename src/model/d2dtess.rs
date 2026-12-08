@@ -77,7 +77,10 @@ fn pair_lambda(l: &Line, o: &Line, first: bool) -> f64 {
 
 /// Evaluate the crossing from one line's original endpoints.
 pub(crate) fn pair_point(l: &Line, other: &Line, first: bool) -> (f64, f64) {
-    let lambda = pair_lambda(l, other, first);
+    span_point(l, pair_lambda(l, other, first))
+}
+
+fn span_point(l: &Line, lambda: f64) -> (f64, f64) {
     let (sx, sy, ex, ey) = (l.s.0 as f64, l.s.1 as f64, l.e.0 as f64, l.e.1 as f64);
     ((ex - sx) * lambda + sx, (ey - sy) * lambda + sy)
 }
@@ -693,6 +696,7 @@ fn crossing_past_shared_end(
 fn intersection_point(
     pair: &[(usize, I, I, usize)],
     crossings: &Crossings,
+    points: &HashMap<Q, (f64, f64)>,
     lines: &[Line],
     edges: &[Edge],
     tails: &[Chain],
@@ -769,6 +773,32 @@ fn intersection_point(
                 let entry = record.iter().find(|e| e.0 == edge.line)?;
                 lines.get(entry.3)
             };
+            // The two horizontals at a shared vertex can leave a tiny ear
+            // between crossings that round to the same interpolated point.
+            if separate_contours && left_first && !right_first
+                && left_line.s.0 == left_line.e.0
+                && tl.usable && tl.left && tr.usable && !tr.left
+                && hl.usable && hl.left && hr.usable && !hr.left
+                && partner_before_crossing(right).is_some_and(|prior| {
+                    prior.tag != left_line.tag && prior.tag != right_line.tag
+                        && prior.s.1 == prior.e.1 && prior.e == left_line.s
+                        && lines.iter().any(|next| {
+                            next.tag != left_line.tag && next.tag != right_line.tag && next.tag != prior.tag
+                                && next.s == left_line.s && next.e.1 == next.s.1 && next.e.0 < next.s.0
+                        })
+                })
+            {
+                let projected = pair_point(right_line, left_line, o < k);
+                let exact = left.b.f64();
+                let shared_y = left.a.f64().1;
+                let below_shared_row = projected.1 < shared_y && exact.1 != projected.1;
+                let rounded_to_shared_row = projected.1.partial_cmp(&shared_y) == Some(Ordering::Equal)
+                    && exact.0.partial_cmp(&projected.0) == Some(Ordering::Equal)
+                    && exact.1 < projected.1;
+                if (below_shared_row || rounded_to_shared_row) && points.get(&right.a) == Some(&projected) {
+                    return Ok(exact);
+                }
+            }
             let shared_predecessor = if converging && !left_first && !right_first {
                 match (partner_before_crossing(left), partner_before_crossing(right)) {
                     // Recut pieces of one contour can have crossed the same edge.
@@ -895,17 +925,48 @@ fn intersection_point(
                 && (hl.usable || hr.usable || right_line.d().1.abs() >= right_line.d().0)
                 && nearly_parallel();
             // The right span can also keep the intersection when adjacent
-            // bands exchange leftward and a third contour cut that span first.
-            let leftward_overlap = separate_contours && left_first && !right_first && right_starts_earlier
+            // bands exchange leftward or close there, if a third contour
+            // cut the right span first. An uncut pair that continues on both
+            // sides of one band can also use the right span.
+            let leftward_overlap = separate_contours && left_first && right_starts_earlier
                 && !right_ends_later && sweep(Q::int(right_line.s), Q::int(left_line.s)).is_lt()
                 && left_line.e.0 < left_line.s.0 && right_line.e.0 < right_line.s.0
-                && tl.usable && !tl.left && tr.usable && tr.left
-                && hl.usable && !hl.left && hr.usable && hr.left
                 && figs[left_line.tag].contains(&right_line.e)
-                && partner_before_crossing(right).is_some_and(|edge| {
-                    edge.tag != left_line.tag && edge.tag != right_line.tag && edge.s.0 < edge.e.0 && edge.s.1 != edge.e.1
+                && (if right_first {
+                    tl.usable && tl.left && tr.usable && !tr.left
+                        && hl.usable && hl.left && hr.usable && !hr.left
+                } else {
+                    tl.usable && !tl.left && tr.usable && tr.left
+                        && (hl.usable && !hl.left && hr.usable && hr.left || !hl.usable && !hr.usable)
+                        && partner_before_crossing(right).is_some_and(|edge| {
+                            edge.tag != left_line.tag && edge.tag != right_line.tag && edge.s.0 < edge.e.0 && edge.s.1 != edge.e.1
+                        })
                 })
                 && nearly_parallel();
+            // A thin tip in the right contour can cut the left span twice
+            // within one grid row. Use the right span if it preserves their
+            // descending heights and the left span would reverse them.
+            let thin_tip_exchange = separate_contours && !left_first && !right_first
+                && right_starts_earlier && converging
+                && tl.usable && !tl.left && tr.usable && tr.left
+                && hl.usable && !hl.left && hr.usable && hr.left
+                && partner_before_crossing(left).is_some_and(|edge| {
+                    edge.tag == right_line.tag && edge.e == right_line.e && edge.s != right_line.s
+                })
+                && {
+                    // These products fit in W: the cross-multiplied heights
+                    // use at most about 246 bits before grid reduction, which
+                    // removes at least as many bits as workspace_factor restores.
+                    let row_gap = left.a.y.wrapping_mul(right.b.d)
+                        .wrapping_sub(right.b.y.wrapping_mul(left.a.d));
+                    row_gap > W::ZERO
+                        && row_gap.wrapping_mul(workspace_factor) < left.a.d.wrapping_mul(right.b.d)
+                        && left.a.f64().1 > right.b.f64().1
+                        && points.get(&left.a).is_some_and(|&(_, y)| {
+                            pair_point(left_line, right_line, k < o).1 > y
+                                && pair_point(right_line, left_line, o < k).1 < y
+                        })
+                };
             // When the steep side starts at a peak and its other edge reaches the
             // start of the opposing span, use the vertical side at the exchange.
             let vertical_peak_exchange = !separate_contours && left_first && right_first && right_starts_earlier
@@ -1007,7 +1068,7 @@ fn intersection_point(
                     false
                 };
             if right_exchange || left_boundary_anchor || recut_left_boundary_anchor || merge
-                || single_contour_merge || two_boundary_exchange || recut_right_exchange || rightward_overlap || leftward_overlap
+                || single_contour_merge || two_boundary_exchange || recut_right_exchange || rightward_overlap || leftward_overlap || thin_tip_exchange
                 || vertical_peak_exchange || recut_vertical_exchange || outer_boundary_exchange
                 || split_band || recut_band_merge || separate_contour_recut_merge
             {
@@ -1017,7 +1078,15 @@ fn intersection_point(
     }
     let l = lines.get(k).ok_or_else(bad)?;
     let other = lines.get(o).ok_or_else(bad)?;
-    Ok(pair_point(l, other, k < o))
+    let point = pair_point(l, other, k < o);
+    // If the binary64 determinants cancel, retain the interpolation
+    // from the same endpoints using the fraction computed by the sweep.
+    if (point.0.is_nan() || point.1.is_nan())
+        && let Some(&(_, numerator, denominator, _)) = pair.iter().find(|&&(line, _, _, partner)| line == k && partner == o)
+    {
+        return Ok(span_point(l, W::from(numerator).to_f64() / W::from(denominator).to_f64()));
+    }
+    Ok(point)
 }
 
 fn scan_in(wind: bool, figs: &[Vec<(i128, i128)>], workspace_factor: W) -> Res<Scan> {
@@ -1175,7 +1244,7 @@ fn scan_in(wind: bool, figs: &[Vec<(i128, i128)>], workspace_factor: W) -> Res<S
             let point = match shared_end {
                 Some(point) => point,
                 None => intersection_point(
-                    crossing, &inner, &lines, &edges, &tails, &hs, &peaks, &separate_sweep_rows, &figs, workspace_factor,
+                    crossing, &inner, &at, &lines, &edges, &tails, &hs, &peaks, &separate_sweep_rows, &figs, workspace_factor,
                 )?,
             };
             at.insert(v, point);

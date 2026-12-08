@@ -195,6 +195,32 @@ fn check_tess_boundary_exchanges(arch: u32, recorded: &case::Output, modeled: &c
         "tess-leftward-overlap-anisotropic-grid",
         "tess-leftward-overlap-winding-reversed",
         "tess-leftward-overlap-other-predecessor-control",
+        "tess-thin-tip-ear-alternate",
+        "tess-thin-tip-ear-reordered",
+        "tess-thin-tip-ear-equal-binary64-height-alternate",
+        "tess-thin-tip-ear-equal-binary64-height-winding",
+        "tess-leftward-closure-wide-x-winding",
+        "tess-leftward-closure-wide-x-alternate",
+        "tess-leftward-closure-negative-y-winding",
+        "tess-leftward-closure-negative-y-alternate",
+        "tess-leftward-first-crossing-shared-tip-winding",
+        "tess-leftward-first-crossing-shared-tip-alternate",
+        "tess-leftward-first-crossing-anisotropic-alternate",
+        "tess-leftward-first-crossing-negative-y-winding",
+        "tess-shared-row-crossing-winding",
+        "tess-shared-row-crossing-reordered-winding",
+        "tess-shared-row-crossing-left-edge-below",
+        "tess-shared-row-crossing-left-edge-above",
+        "tess-shared-row-crossing-level-projection-winding",
+        "tess-shared-row-crossing-level-projection-alternate",
+        "tess-shared-row-crossing-level-below-start-tall-alternate",
+        "tess-shared-row-crossing-level-below-start-tall-winding",
+        "tess-shared-row-crossing-level-below-start-wide-winding",
+        "tess-shared-row-crossing-level-below-start-shifted-winding",
+        "tess-shared-row-crossing-rounded-zero-winding",
+        "tess-shared-row-crossing-rounded-zero-reordered-winding",
+        "tess-shared-row-crossing-rounded-zero-alternate",
+        "tess-shared-row-crossing-rounded-zero-collinear-ear-control",
     ] {
         let actual = modeled.cases.iter().find(|(n, _)| n == name).map(|(_, rows)| rows);
         assert_eq!(actual, Some(reference(name)), "Windows x{arch} {name}");
@@ -1021,6 +1047,14 @@ fn models_match_windows() {
                 }
                 let mut context = model::ModelContext::recorded(arch, &g);
                 context.fitted = model::Fitted::Answered;
+                for name in ["fill-gradient-overflow-fitted-linear", "fill-gradient-overflow-fitted-radial"] {
+                    let probe = cases.iter().find(|c| c.name == name).unwrap();
+                    let reference = expected.cases.iter().find(|(n, _)| n == name).unwrap();
+                    let strict = actual.cases.iter().find(|(n, _)| n == name).unwrap();
+                    assert_eq!(strict.1, ["unmodeled D2D.RT"], "{s}-{arch} {name}");
+                    let fitted = context.evaluate(|| model::run_case(probe)).unwrap();
+                    assert_eq!(fitted, reference.1, "{s}-{arch} {name}");
+                }
                 check_opacity_mask_dpi_crop(&cases, &expected, &actual, &context);
                 check_opacity_mask_quarter_stripes(&cases, &expected, &actual, &context);
                 let fitted_masks = cases.iter().filter(|c| {
