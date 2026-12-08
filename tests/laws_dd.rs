@@ -2107,3 +2107,69 @@ fn palette_entries8_move_one_byte_per_entry() {
         assert!(out.iter().any(|l| l == &want), "{flag} set: {out:?}");
     }
 }
+
+/// stretched blits select source indices by the measured DDA for 8/16/32 bpp, by floor for
+/// 24 bpp and mirrors, with the column/row growth offsets distinguished.
+#[test]
+fn stretch_indices_match_the_measured_dda() {
+    let src_index = |bpp: u32, axis_x: bool, mirror: bool, x: i64, s: i64, d: i64| {
+        if s == d {
+            return x;
+        }
+        let floor = bpp == 24 || mirror;
+        let e = if floor {
+            0
+        } else if s < d {
+            if axis_x { (s - 1) / 2 } else { s / 2 }
+        } else {
+            s / d / 2 * d + d / 2
+        };
+        ((e + x * s) / d).min(s - 1)
+    };
+    let byte_hex = |v: i64| format!("{v:02x}");
+    for s in 1..=9i64 {
+        for d in 1..=20i64 {
+            let init: String = (0..s).map(byte_hex).collect();
+            let text = format!("dd\nddsurf 0 {s} 1 8\nddsurf 1 {d} 1 8\nddlock 0 all\nddpoke 0 0 0 {init}\nddunlock 0 none\nddblt 1 0 0 {d} 1 0 0 0 {s} 1\ndddump 1\n");
+            let out = run(&text);
+            let row = rows(&out, "dd 1")[0].clone();
+            let got: Vec<i64> = (0..d as usize).map(|i| i64::from_str_radix(&row[2 * i..2 * i + 2], 16).unwrap()).collect();
+            let want: Vec<i64> = (0..d).map(|x| src_index(8, true, false, x, s, d)).collect();
+            assert_eq!(got, want, "8bpp x {s}->{d}");
+        }
+    }
+    for s in 1..=9i64 {
+        for d in 1..=20i64 {
+            let pokes: String = (0..s).map(|y| format!("ddpoke 0 0 {y} {}\n", byte_hex(y))).collect();
+            let text = format!("dd\nddsurf 0 1 {s} 8\nddsurf 1 1 {d} 8\nddlock 0 all\n{pokes}ddunlock 0 none\nddblt 1 0 0 1 {d} 0 0 0 1 {s}\ndddump 1\n");
+            let out = run(&text);
+            let got: Vec<i64> = rows(&out, "dd 1").iter().map(|r| i64::from_str_radix(r, 16).unwrap()).collect();
+            let want: Vec<i64> = (0..d).map(|y| src_index(8, false, false, y, s, d)).collect();
+            assert_eq!(got, want, "8bpp y {s}->{d}");
+        }
+    }
+    for (bpp, mirror) in [(24, false), (8, true)] {
+        for s in 1..=5i64 {
+            for d in 1..=8i64 {
+                if bpp == 8 {
+                    let init: String = (0..s).map(byte_hex).collect();
+                    let flags = if mirror { " mirrorlr" } else { "" };
+                    let text = format!("dd\nddsurf 0 {s} 1 8\nddsurf 1 {d} 1 8\nddlock 0 all\nddpoke 0 0 0 {init}\nddunlock 0 none\nddblt 1 0 0 {d} 1 0 0 0 {s} 1{flags}\ndddump 1\n");
+                    let out = run(&text);
+                    let row = rows(&out, "dd 1")[0].clone();
+                    let got: Vec<i64> = (0..d as usize).map(|i| i64::from_str_radix(&row[2 * i..2 * i + 2], 16).unwrap()).collect();
+                    let want: Vec<i64> = (0..d).map(|x| src_index(bpp, true, mirror, if mirror { d - 1 - x } else { x }, s, d)).collect();
+                    assert_eq!(got, want, "mirror {s}->{d}");
+                } else {
+                    let init: String = (0..s).flat_map(|v| [v as u8, 0, 0]).map(|v| format!("{v:02x}")).collect();
+                    let text = format!("dd\nddsurf 0 {s} 1 24\nddsurf 1 {d} 1 24\nddlock 0 all\nddpoke 0 0 0 {init}\nddunlock 0 none\nddblt 1 0 0 {d} 1 0 0 0 {s} 1\ndddump 1\n");
+                    let out = run(&text);
+                    let row = rows(&out, "dd 1")[0].clone();
+                    let got: Vec<i64> = (0..d as usize).map(|i| i64::from_str_radix(&row[6 * i..6 * i + 2], 16).unwrap()).collect();
+                    let want: Vec<i64> = (0..d).map(|x| src_index(bpp, true, mirror, x, s, d)).collect();
+                    assert_eq!(got, want, "24bpp {s}->{d}");
+                }
+            }
+        }
+    }
+}
