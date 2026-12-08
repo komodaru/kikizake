@@ -5276,3 +5276,42 @@ fn texture_proxy_level_table_is_exact() {
         "glerr 0", "texq 0", "glerr 500", "texq 0", "texq 0", "glerr 0",
     ]);
 }
+
+/// glGetTexImage reads each base texture format back as RGBA with luminance in red, alpha in
+/// alpha, intensity as red, and byte channels preserved through the round trip.
+#[test]
+fn texture_getimage_base_format_table_is_exact() {
+    for (ifmt, format, bpp, kind) in [
+        (0x1909u32, 0x1909u32, 1usize, "luminance"),
+        (0x8042, 0x1909, 1, "luminance16"),
+        (0x190a, 0x190a, 2, "luminance-alpha"),
+        (0x1906, 0x1906, 1, "alpha"),
+        (0x8049, 0x1909, 1, "intensity"),
+        (0x1907, 0x1907, 3, "rgb"),
+        (0x1908, 0x1908, 4, "rgba"),
+    ] {
+        let seed = 31i64;
+        let n = 4 * bpp;
+        let input = generated_bytes(seed, n);
+        let mut px = String::new();
+        for i in 0..4 {
+            let at = i * bpp;
+            let (r, g, b, a) = match kind {
+                "luminance" | "luminance16" | "intensity" => (input[at], 0, 0, 255),
+                "luminance-alpha" => (input[at], 0, 0, input[at + 1]),
+                "alpha" => (0, 0, 0, input[at]),
+                "rgb" => (input[at], input[at + 1], input[at + 2], 255),
+                _ => (input[at], input[at + 1], input[at + 2], input[at + 3]),
+            };
+            px.push_str(&format!("{r:02x}{g:02x}{b:02x}{a:02x}"));
+        }
+        let text = format!(
+            "gl glPixelStorei 0xcf5 1
+gltex 3553 0 {ifmt} 2 2 0 {format} 5121 {seed} 64
+glteximg 3553 0 0x1908 0x1401 16
+glerr"
+        );
+        let out = gl_law_run(&text);
+        assert_eq!(&out[1..], [format!("read {px}"), "glerr 0".to_string()], "format {kind}");
+    }
+}
