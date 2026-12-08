@@ -219,6 +219,44 @@ fn render_state_defaults_read_back() {
 
 
 
+
+/// WARP/HAL line geometry over the complete small endpoint lattice: lit pixels lie beside the
+/// segment, zero-length lines draw nothing, and LASTPIXEL never changes the rendered target.
+#[test]
+fn warp_line_geometry_is_exhaustive_on_the_endpoint_lattice() {
+    let choices = [-16, 0, 8, 16, 32, 64, 96];
+    let (w, h) = (6i64, 6i64);
+    for &ax in &choices { for &ay in &choices { for &bx in &choices { for &by in &choices {
+        let (a, b) = ((ax, ay), (bx, by));
+        let cover = kikizake::model::warp::line([a, b], w, h).unwrap();
+        if a == b {
+            assert!(cover.iter().all(|&c| !c), "{a:?}");
+            continue;
+        }
+        let (axf, ayf, bxf, byf) = (ax as f64 / 16.0, ay as f64 / 16.0, bx as f64 / 16.0, by as f64 / 16.0);
+        let (dx, dy) = (bxf - axf, byf - ayf);
+        let len2 = dx * dx + dy * dy;
+        let mut lit = 0;
+        for (k, &on) in cover.iter().enumerate() {
+            if !on { continue }
+            lit += 1;
+            let (px, py) = ((k as i64 % w) as f64, (k as i64 / w) as f64);
+            let t = (((px - axf) * dx + (py - ayf) * dy) / len2).clamp(0.0, 1.0);
+            assert!((axf + t * dx - px).abs() <= 1.0 && (ayf + t * dy - py).abs() <= 1.0, "{a:?} {b:?}: pixel ({px}, {py})");
+        }
+        assert!(lit as f64 <= dx.abs().max(dy.abs()).ceil() + 2.0, "{a:?} {b:?}: {lit} pixels");
+    }}}}
+    let inside = [0, 16, 48, 80];
+    for dev in ["hal", "tnl"] {
+        for &ax in &inside { for &ay in &inside { for &bx in &inside { for &by in &inside {
+            let line = format!("d3dline 0xff102030/0xffe0d0c0 {ax} {ay} {bx} {by}\nd3ddump\n");
+            let off = run(&format!("d3d 7\nd3ddev {dev} 32 6 6\nd3drs set 22 1\n{line}"));
+            let on = run(&format!("d3d 7\nd3ddev {dev} 32 6 6\nd3drs set 22 1\nd3drs set 16 1\n{line}"));
+            assert_eq!(rows(&off, "dd rt"), rows(&on, "dd rt"), "{dev} ({ax},{ay})-({bx},{by})");
+        }}}}
+    }
+}
+
 /// software wireframes are exactly the three edge lines in cycle order: exhaustive over a small
 /// coordinate lattice, both software rasterizers and both LASTPIXEL settings, including
 /// degenerate triangles.

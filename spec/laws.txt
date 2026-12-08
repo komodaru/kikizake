@@ -83,6 +83,7 @@ tests/d3d9draw_laws.rs::d3dx_halves pbt D3DX9.F16
 tests/laws_dd.rs::interfaces_devices_and_enums_follow_the_measured_tables exhaustive D3D7.X64 D3D7.CREATE D3D7.ENUM D3D7.DEVICE D3D7.DEVICE.HW24
 tests/laws_dd.rs::z_values_are_monotone exhaustive D3D7.CLEAR.Z D3D7.TRI
 tests/laws_dd.rs::pixels_keep_the_top_bits exhaustive D3D7.CLEAR
+tests/laws_dd.rs::warp_line_geometry_is_exhaustive_on_the_endpoint_lattice exhaustive D3D7.LINE.HW
 tests/laws_dd.rs::software_wireframes_are_the_edge_cycle exhaustive D3D7.WIREFRAME
 tests/laws_dd.rs::hw_triangles_follow_top_left_and_coverall exhaustive D3D7.TRI.HW D3D7.TRI.COVERALL
 tests/laws_dd.rs::states_past_their_enumerations_follow_the_drawer_rules exhaustive D3D7.STATES.OTHER
