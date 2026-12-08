@@ -1307,3 +1307,6 @@ tests/laws_dd.rs::flip_chains_rotate_exchange_and_validate_caps exhaustive DDRAW
 tests/laws_dd.rs::palette_entries8_move_one_byte_per_entry exhaustive DDRAW.PAL.8BITENTRIES
 tests/laws_dd.rs::stretch_indices_match_the_measured_dda exhaustive DDRAW.STRETCH
 tests/laws_dd.rs::overlapping_blits_snapshot_and_exercise_the_8bit_backward_quirk exhaustive DDRAW.OVERLAP DDRAW.OVERLAP8
+tests/laws_d2d.rs::trig_and_vec3_use_the_measured_float_arithmetic exhaustive D2D.TRIG D2D.VEC3
+tests/laws_d2d.rs::geometry_creation_paths_and_counts_follow_the_tables exhaustive D2D.CREATE D2D.PATH D2D.COUNT D2D.COUNT.NOPATH
+tests/laws_d2d.rs::target_brush_info_dpi_tags_and_state_are_the_measured_tables exhaustive D2D.TARGET D2D.BRUSH D2D.RT.INFO D2D.RT.DPI D2D.RT.TAGS D2D.RT.STATE

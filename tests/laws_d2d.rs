@@ -1159,3 +1159,82 @@ fn gradient_brush_properties_leave_rectangle_coverage_unchanged() {
         }
     }
 }
+
+/// The scalar helper APIs use f32 arithmetic exactly: trig goes through f64 and back, Vec3Length
+/// squares and sums in f32 (so overflow/underflow are observable).
+#[test]
+fn trig_and_vec3_use_the_measured_float_arithmetic() {
+    let bits = |v: f32| format!("{:08x}", v.to_bits());
+    let trig_args = [0.0f32, 0.5, 1.0, 1.5707964, 3.1415927, -1.0, 100.0, 0.001];
+    let mut text = String::new();
+    let mut want = Vec::new();
+    for a in trig_args {
+        text.push_str(&format!("d2sincos {a}\nd2tan {a}\n"));
+        want.push(format!("sincos {} {}", bits((a as f64).sin() as f32), bits((a as f64).cos() as f32)));
+        want.push(format!("tan {}", bits((a as f64).tan() as f32)));
+    }
+    for a in [f32::INFINITY, f32::NEG_INFINITY] {
+        text.push_str(&format!("d2sincos {a}\nd2tan {a}\n"));
+        want.push("sincos ffc00000 ffc00000".into());
+        want.push("tan ffc00000".into());
+    }
+    let xs = [0.0f32, 1.0, -1.0, 1e20, 1e-30];
+    for &x in &xs {
+        for &y in &xs {
+            for &z in &xs {
+                text.push_str(&format!("d2vec3 {x} {y} {z}\n"));
+                want.push(format!("vec3 {}", bits((x * x + y * y + z * z).sqrt())));
+            }
+        }
+    }
+    let out = run(&text);
+    assert_eq!(out, want);
+}
+
+/// Simple geometry creation always succeeds, well-formed paths report Open/Close success, counts
+/// include closing segments, and non-path geometries have no path interface.
+#[test]
+fn geometry_creation_paths_and_counts_follow_the_tables() {
+    let out = run(concat!(
+        "d2rect 0 0x7fc00000 -1 2 -3\n",
+        "d2ell 1 0 0 0x7f800000 -2\n",
+        "d2rrect 2 3 2 1 0 -4 5\n",
+        "d2count 0\n",
+        "d2path 3 wind m 0 0 2 0 2 2 z h 5 5 6 5 o\n",
+        "d2count 3\n"
+    ));
+    assert_eq!(out.iter().take(3).map(String::as_str).collect::<Vec<_>>(), ["rect 00000000", "ell 00000000", "rrect 00000000"]);
+    assert!(out.iter().any(|l| l == "count nopath"), "{out:?}");
+    assert!(out.iter().any(|l| l == "path 00000000 00000000"), "{out:?}");
+    assert!(out.iter().any(|l| l == "count 00000000 2 00000000 4"), "{out:?}");
+}
+
+/// A WIC render target starts transparent, brushes report their exact color with opacity 1, and
+/// target info/DPI/tags/drawing-state save-restore follow the measured state machine.
+#[test]
+fn target_brush_info_dpi_tags_and_state_are_the_measured_tables() {
+    let out = run(concat!(
+        "d2target 2 2\nd2read\n",
+        "d2brush 0.5 1 0 1\n",
+        "d2brush -1 2 0x7fc00000 0.5\n",
+        "d2info\n",
+        "d2dpi 192 48\nd2info\n",
+        "d2dpi -1 48\nd2info\n",
+        "d2dpi 0 0\nd2info\n",
+        "d2aa aliased\nd2xform 1 2 3 4 5 6\nd2tags 5 6\nd2info\n",
+        "d2state save\nd2xform 2 0 0 2 1 1\nd2aa per\nd2tags 3 4\nd2state restore\nd2info\n",
+        "d2flush\n"
+    ));
+    let zero = "00".repeat(8);
+    assert!(out.windows(3).any(|w| w[0] == "px 0 2 2 32" && w[1] == zero && w[2] == zero), "initial zeros: {out:?}");
+    assert!(out.iter().any(|l| l == "brush 3f000000 3f800000 00000000 3f800000 3f800000"), "{out:?}");
+    assert!(out.iter().any(|l| l == "brush bf800000 40000000 7fc00000 3f000000 3f800000"), "{out:?}");
+    let infos: Vec<&str> = out.iter().filter(|l| l.starts_with("info ")).map(String::as_str).collect();
+    assert_eq!(infos[0], "info size 40000000 40000000 px 2 2 dpi 42c00000 42c00000 max 8388608 fmt 87 1 aa 0 xform 3f800000 00000000 00000000 3f800000 00000000 00000000 tags 0 0");
+    assert_eq!(infos[1], "info size 3f800000 40800000 px 2 2 dpi 43400000 42400000 max 8388608 fmt 87 1 aa 0 xform 3f800000 00000000 00000000 3f800000 00000000 00000000 tags 0 0");
+    assert_eq!(infos[2], infos[1], "negative dpi leaves dpi unchanged");
+    assert!(infos[3].contains("dpi 42c00000 42c00000"), "0,0 resets to 96: {infos:?}");
+    assert!(infos[4].ends_with("tags 5 6"), "{infos:?}");
+    assert!(infos[5].contains("aa 1 xform 3f800000 40000000 40400000 40800000 40a00000 40c00000 tags 5 6"), "{infos:?}");
+    assert!(out.iter().any(|l| l == "flush 00000000 0 0"), "{out:?}");
+}
