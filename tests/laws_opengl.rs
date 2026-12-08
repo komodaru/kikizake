@@ -4574,3 +4574,26 @@ fn get_kind_conversion_and_error_table_is_exhaustive_on_edge_lattices() {
     let out = gl_law_run("gl glMatrixMode 0x1701\nglget i 0xba0 1\nglget f 0xba0 1\nglget b 0xba0 1\nglerr");
     assert_eq!(&out[1..], ["get ba0 = 5889", "get ba0 = 45b80800", "get ba0 = 1", "glerr 0"]);
 }
+
+/// GL's fixed strings, single-slot error recording, and state-neutral flush/finish calls follow
+/// the measured tables exactly.
+#[test]
+fn strings_error_slot_and_flush_tables_are_exhaustive() {
+    for (p, s) in [
+        (0x1f00u32, "Microsoft Corporation"),
+        (0x1f01u32, "GDI Generic"),
+        (0x1f02u32, "1.1.0"),
+        (0x1f03u32, "GL_WIN_swap_hint GL_EXT_bgra GL_EXT_paletted_texture"),
+    ] {
+        let out = gl_law_run(&format!("glstr {p:#x}\nglerr"));
+        assert_eq!(&out[1..], [format!("str {p:x} = {s}"), "glerr 0".to_string()]);
+    }
+    for bad in [0u32, 0x1eff, 0x1f04] {
+        let out = gl_law_run(&format!("glstr {bad:#x}\nglerr\nglerr"));
+        assert_eq!(&out[1..], [format!("str {bad:x} = (null)"), "glerr 500".to_string(), "glerr 0".to_string()], "bad string {bad:#x}");
+    }
+    let out = gl_law_run("glerr\ngl glLogicOp 0x9999\ngl glShadeModel 0x9999\nglerr\nglerr");
+    assert_eq!(&out[1..], ["glerr 0", "glerr 500", "glerr 0"]);
+    let out = gl_law_run("gl glLineWidth 2\ngl glFlush\ngl glFinish\nglget f 0xb21 1\nglerr");
+    assert_eq!(&out[1..], ["get b21 = 40000000", "glerr 0"]);
+}
