@@ -2043,3 +2043,22 @@ fn lock_writes_pixels_and_padding_by_byte_address() {
     let out = run("dd\nddsurf 0 3 1 8\nddlock 0 all\nddpoke 0 3 0 aa\nddunlock 0 none\ndddump 0\n");
     assert_eq!(rows(&out, "dd 0"), ["000000"]);
 }
+
+/// clipper attachment, list round-trip, no-list/no-clipper errors, BltFast rejection, and a
+/// clipped blit past the destination edge follow the measured rules.
+#[test]
+fn clipper_states_lists_and_blts_follow_the_rules() {
+    let base = "dd\nddsurf 0 3 2 32\nddsurf 1 3 2 32\nddcolor 1 all 0xffffffff\n";
+    let none = run(&format!("{base}ddcliplist 0\n"));
+    assert!(none.iter().any(|l| l == "cliplist clipper hr 88760238"), "{none:?}");
+    let empty = run(&format!("{base}ddclip 0 empty\nddcliplist 0\nddcolor 0 all 1\nddblt 0 0 0 1 1 1 0 0 1 1\nddfast 0 0 0 1 0 0 1 1\n"));
+    assert!(empty.iter().any(|l| l == "cliplist hr 887600cd"), "{empty:?}");
+    assert!(empty.iter().filter(|l| *l == "ret 887600cd").count() >= 1, "{empty:?}");
+    assert!(empty.iter().any(|l| l == "ret 8876023e"), "{empty:?}");
+    let list = run(&format!("{base}ddclip 0 1 1 2 2 0 0 1 1\nddcliplist 0\n"));
+    assert!(list.iter().any(|l| l == "cliplist 2 0 0 2 2 : 1 1 2 2 0 0 1 1"), "{list:?}");
+    let blt = run(&format!("{base}ddclip 0 0 0 1 1\nddblt 0 -1 -1 2 1 1 0 0 3 2\ndddump 0\n"));
+    assert_eq!(rows(&blt, "dd 0"), ["ffffffff0000000000000000", "000000000000000000000000"]);
+    let gone = run(&format!("{base}ddclip 0 0 0 1 1\nddclip 0 none\nddcliplist 0\n"));
+    assert!(gone.iter().any(|l| l == "cliplist clipper hr 88760238"), "{gone:?}");
+}
