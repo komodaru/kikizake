@@ -208,6 +208,28 @@ fn render_state_defaults_read_back() {
 
 
 
+
+/// specular addition and vertex fog over the complete byte cube: all 65,536 specular pairs and
+/// all 16,777,216 color/factor/fog-color triples for each drawer family.
+#[test]
+fn specular_and_fog_are_the_byte_arithmetic() {
+    use kikizake::model::d3d7::{add_specular, fog_channel_hw, fog_channel_soft};
+    for c in 0..=255u32 {
+        for s in 0..=255u32 {
+            assert_eq!(add_specular(c, s), (c + s).min(255));
+        }
+    }
+    for c in 0..=255u32 {
+        for f in 0..=255u32 {
+            for fv in 0..=255u32 {
+                assert_eq!(fog_channel_soft(c, f, fv), (c * f + fv * (255 - f)) >> 8);
+                let hw = ((f64::from(c) * f64::from(f) + f64::from(fv) * f64::from(255 - f)) / 255.0).round() as u32;
+                assert_eq!(fog_channel_hw(c, f, fv), hw);
+            }
+        }
+    }
+}
+
 /// the HAL's channel quantization and Clear's alpha bits: every value of every channel on every
 /// target format, with triangle pixels dropping alpha because the rounded color helper has none.
 #[test]

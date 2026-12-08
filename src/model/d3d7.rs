@@ -455,6 +455,21 @@ pub fn pixel_hw(fmt: Fmt, c: u32) -> u32 {
     fmt.pack([round_to(c >> 16 & 255, b[0]), round_to(c >> 8 & 255, b[1]), round_to(c & 255, b[2])])
 }
 
+/// the specular color added to one channel, saturating
+pub fn add_specular(c: u32, s: u32) -> u32 {
+    (c + s).min(255)
+}
+
+/// software vertex fog of one channel in 256ths
+pub fn fog_channel_soft(c: u32, f: u32, fv: u32) -> u32 {
+    (c * f + fv * (255 - f)) >> 8
+}
+
+/// the HAL's vertex fog of one channel in floats, rounded
+pub fn fog_channel_hw(c: u32, f: u32, fv: u32) -> u32 {
+    ((f64::from(c) * f64::from(f) + f64::from(fv) * f64::from(255 - f)) / 255.0).round() as u32
+}
+
 /// the HAL's Clear pixel: rounded color plus the alpha bits the target keeps
 pub fn clear_pixel_hw(fmt: Fmt, c: u32) -> u32 {
     pixel_hw(fmt, c)
@@ -2518,7 +2533,7 @@ fn paint(dev: &mut Device, st: &States, tri: &Tri, writes: &[Write]) -> Res<()> 
                         // MEASURED (d3d7shade specular-*): the specular color added, saturating
                         if st.specular {
                             hit(clause::D3D7_SPECULAR);
-                            c = (c + (tri.spec[0] >> sh & 255)).min(255);
+                            c = add_specular(c, tri.spec[0] >> sh & 255);
                         }
                         // MEASURED (d3d7shade fog-*: f every 5 of 0..255): vertex fog by the
                         // specular alpha f toward FOGCOLOR, software in 256ths, the HAL in
@@ -2527,8 +2542,8 @@ fn paint(dev: &mut Device, st: &States, tri: &Tri, writes: &[Write]) -> Res<()> 
                             hit(clause::D3D7_FOG);
                             let (f, fv) = (tri.spec[0] >> 24, fc >> sh & 255);
                             c = match family {
-                                Family::Soft { .. } | Family::Ramp => (c * f + fv * (255 - f)) >> 8,
-                                Family::Hw { .. } => ((f64::from(c) * f64::from(f) + f64::from(fv) * f64::from(255 - f)) / 255.0).round() as u32,
+                                Family::Soft { .. } | Family::Ramp => fog_channel_soft(c, f, fv),
+                                Family::Hw { .. } => fog_channel_hw(c, f, fv),
                             };
                         }
                         // (a fraction through specular or fog: not measured; a whole value
