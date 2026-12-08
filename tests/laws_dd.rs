@@ -210,6 +210,28 @@ fn render_state_defaults_read_back() {
 
 
 
+
+/// version 2 clears z to the depth's largest value, and z-clearing without a z-buffer fails
+/// without touching the target in versions 3 and 7 but clears the target alone in version 2.
+#[test]
+fn clear_z2_and_clearnoz_follow_the_version_rules() {
+    for depth in ["z16", "z32"] {
+        let bytes = if depth == "z16" { "ffff" } else { "ffffffff" };
+        let out = run(&format!("d3d 2\nd3ddev rgb 32 2 1 {depth}\nd3dclear 0 z 123\nd3dzdump\n"));
+        assert_eq!(rows(&out, "dd z"), [bytes.repeat(2)]);
+    }
+    for v in [2, 3, 7] {
+        let out = run(&format!("d3d {v}\nd3ddev rgb 32 2 1\nd3dclear 0xff112233 z 500\nd3ddump\n"));
+        if v == 2 {
+            assert!(!out.iter().any(|l| l.starts_with("clear hr")));
+            assert_eq!(rows(&out, "dd rt"), ["3322110033221100"]);
+        } else {
+            assert!(out.iter().any(|l| l == "clear hr 88760816"));
+            assert_eq!(rows(&out, "dd rt"), ["0000000000000000"]);
+        }
+    }
+}
+
 /// culling is exactly the sign of the screen-space area for each mode, and the z range is the
 /// measured half-open boundary rule, including NaN, infinities and the exact endpoints.
 #[test]
