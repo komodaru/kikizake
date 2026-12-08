@@ -1317,3 +1317,5 @@ tests/laws_d2d.rs::color_space_conversion_is_exhaustive_on_the_channel_lattice e
 tests/laws_d2d.rs::rectangle_area_and_path_length_follow_f32_arithmetic exhaustive D2D.AREA.RECT D2D.LEN
 tests/laws_d2d.rs::fill_contains_tolerance_and_fill_modes_on_finite_lattices exhaustive D2D.IN.TOL D2D.IN.TOL0 D2D.IN.EDGE D2D.IN.WIND D2D.IN.ALT
 tests/laws_d2d.rs::curved_and_transformed_bounds_follow_corner_extrema_on_finite_lattices exhaustive D2D.BOUNDS.ELL D2D.BOUNDS.RRECT D2D.BOUNDS.RECTXF D2D.XF
+tests/laws_d2d.rs::stroke_values_dash_validation_and_patterns_are_exhaustive exhaustive D2D.STROKE.VALUES D2D.STROKE.DASHES D2D.STROKE.PATTERN
+tests/laws_d2d.rs::sink_error_and_fill_mode_transitions_follow_the_state_machine exhaustive D2D.SINK.ERROR D2D.SINK.FILL

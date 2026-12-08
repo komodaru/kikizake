@@ -1494,3 +1494,60 @@ fn curved_and_transformed_bounds_follow_corner_extrema_on_finite_lattices() {
     let got: Vec<String> = run(&text).into_iter().filter(|l| l.starts_with("bounds ")).collect();
     assert_eq!(got, want);
 }
+
+/// Stroke-style creation preserves arbitrary numeric values bit for bit, validates custom dash
+/// presence exactly, and expands every predefined dash style to its measured pattern.
+#[test]
+fn stroke_values_dash_validation_and_patterns_are_exhaustive() {
+    let bits = |v: f32| format!("{:08x}", v.to_bits());
+    let nums = [0.0f32, -1.0, 0.5, f32::NAN, f32::INFINITY, f32::NEG_INFINITY];
+    let mut text = String::new();
+    let mut want = Vec::new();
+    for &miter in &nums {
+        for &offset in &nums {
+            text.push_str(&format!("d2stroke 0 0 0 0 0x{} 0 0x{}\n", bits(miter), bits(offset)));
+            want.push(format!("stroke = 0 0 0 0 {} 0 {} 0", bits(miter), bits(offset)));
+        }
+    }
+    for (style, pattern) in [
+        (1, vec![2.0f32, 2.0]),
+        (2, vec![0.0, 2.0]),
+        (3, vec![2.0, 2.0, 0.0, 2.0]),
+        (4, vec![2.0, 2.0, 0.0, 2.0, 0.0, 2.0]),
+    ] {
+        for cap in 0..4 {
+            text.push_str(&format!("d2stroke {cap} {cap} {cap} 0 10 {style} 0\n"));
+            let hexes: Vec<String> = pattern.iter().map(|v| bits(*v)).collect();
+            want.push(format!("stroke = {cap} {cap} {cap} 0 {} {style} {} {} {}", bits(10.0), bits(0.0), pattern.len(), hexes.join(" ")));
+        }
+    }
+    for (style, dashes, ok) in [(0, "", true), (0, " 1", false), (5, "", false), (5, " 1 2", true)] {
+        text.push_str(&format!("d2stroke 0 0 0 0 10 {style} 0{dashes}\n"));
+        if ok {
+            let pattern: Vec<f32> = if style == 5 { vec![1.0, 2.0] } else { vec![] };
+            let hexes: Vec<String> = pattern.iter().map(|v| bits(*v)).collect();
+            want.push(format!("stroke = 0 0 0 0 {} {style} {} {}{}", bits(10.0), bits(0.0), pattern.len(), if pattern.is_empty() { "".into() } else { format!(" {}", hexes.join(" ")) }));
+        } else {
+            want.push("stroke hr 80070057".into());
+        }
+    }
+    assert_eq!(run(&text), want);
+}
+
+/// The geometry sink reports wrong-state errors at Close, keeps a successfully closed geometry
+/// usable after a second Close, and accepts SetFillMode after a figure without changing counts.
+#[test]
+fn sink_error_and_fill_mode_transitions_follow_the_state_machine() {
+    let cases = [
+        ("open close close", "sink open 00000000 close 00000000 close 88990001"),
+        ("open close close count", "sink open 00000000 close 00000000 close 88990001 count 00000000 0 00000000 0"),
+        ("open begin 0 0 begin 1 1 close", "sink open 00000000 close 88990001"),
+        ("open line 0 0 close", "sink open 00000000 close 88990001"),
+        ("open begin 0 0 close", "sink open 00000000 close 88990001"),
+        ("open begin 0 0 line 1 1 end fill alt close count", "sink open 00000000 close 00000000 count 00000000 1 00000000 2"),
+        ("open begin 0 0 line 1 1 end fill wind close count", "sink open 00000000 close 00000000 count 00000000 1 00000000 2"),
+    ];
+    for (seq, want) in cases {
+        assert_eq!(run(&format!("d2sink {seq}\n")), [want], "{seq}");
+    }
+}
