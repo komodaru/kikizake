@@ -2173,3 +2173,77 @@ fn stretch_indices_match_the_measured_dda() {
         }
     }
 }
+
+/// overlapping blits copy from a snapshot of the source; at 8 bpp the aligned backward-copy
+/// quirk also writes dx mod 4 pixels left of the destination from linear memory, unless keyed
+/// or mirrored, while overlapping stretches use floor source indices.
+#[test]
+fn overlapping_blits_snapshot_and_exercise_the_8bit_backward_quirk() {
+    // 32 bpp: even though the rectangles overlap, every copied pixel is the pre-blit source.
+    let init: String = (0..8u8).flat_map(|v| [v, 0, 0, 0]).map(|v| format!("{v:02x}")).collect();
+    let out = run(&format!("dd\nddsurf 0 8 1 32\nddlock 0 all\nddpoke 0 0 0 {init}\nddunlock 0 none\nddblt 0 2 0 6 1 0 0 0 4 1\ndddump 0\n"));
+    let row = rows(&out, "dd 0")[0].clone();
+    let got: Vec<i64> = (0..8).map(|i| i64::from_str_radix(&row[8 * i..8 * i + 2], 16).unwrap()).collect();
+    assert_eq!(got, [0, 1, 0, 1, 2, 3, 6, 7], "32bpp snapshot: {out:?}");
+
+    // 8 bpp, source right edge x=8 on a dword, width 4, dx=2, dy=1: two extra pixels at x=4,5.
+    let make = |op: &str| {
+        let pokes: String = (0..3).map(|y| {
+            let hex: String = (0..12u8).map(|x| format!("{:02x}", y * 16 + x)).collect();
+            format!("ddpoke 0 0 {y} {hex}\n")
+        }).collect();
+        run(&format!("dd\nddsurf 0 12 3 8\nddlock 0 all\n{pokes}ddunlock 0 none\n{op}\ndddump 0\n"))
+    };
+    let bytes = |out: &[String]| -> Vec<Vec<i64>> {
+        rows(out, "dd 0").iter().map(|r| (0..12).map(|i| i64::from_str_radix(&r[2 * i..2 * i + 2], 16).unwrap()).collect()).collect()
+    };
+    let mut want: Vec<Vec<i64>> = (0..3).map(|y| (0..12).map(|x| y * 16 + x).collect()).collect();
+    let before = want.clone();
+    for y in 0..2usize {
+        for x in 0..4usize {
+            want[y][x + 6] = before[y + 1][x + 4];
+        }
+    }
+    for y in 0..2usize {
+        for x in 4..6usize {
+            want[y][x] = (y as i64 + 1) * 16 + x as i64 - 2;
+        }
+    }
+    let blt = bytes(&make("ddblt 0 6 0 10 2 0 4 1 8 3"));
+    assert_eq!(blt, want, "aligned backward Blt");
+    let fast = bytes(&make("ddfast 0 6 0 0 4 1 8 3"));
+    assert_eq!(fast, want, "aligned backward BltFast");
+
+    // The same aligned copy with a source-key override still copies the rectangle but writes no extras.
+    let keyed = bytes(&make("ddblt 0 6 0 10 2 0 4 1 8 3 keysrcov 255"));
+    let mut no_extra: Vec<Vec<i64>> = (0..3).map(|y| (0..12).map(|x| y * 16 + x).collect()).collect();
+    let before_keyed = no_extra.clone();
+    for y in 0..2usize {
+        for x in 0..4usize {
+            no_extra[y][x + 6] = before_keyed[y + 1][x + 4];
+        }
+    }
+    assert_eq!(keyed, no_extra, "keyed copy suppresses extras");
+
+    // An unaligned right edge likewise writes no extras.
+    let unaligned = bytes(&make("ddblt 0 5 0 9 2 0 3 1 7 3"));
+    let mut snap: Vec<Vec<i64>> = (0..3).map(|y| (0..12).map(|x| y * 16 + x).collect()).collect();
+    let before = snap.clone();
+    for y in 0..2usize {
+        for x in 0..4usize {
+            snap[y][x + 5] = before[y + 1][x + 3];
+        }
+    }
+    assert_eq!(unaligned, snap, "unaligned copy is a pure snapshot");
+
+    // An overlapping 32 bpp stretch uses floor(x*s/d), not the ordinary non-overlapping DDA.
+    let init: String = (0..10u8).flat_map(|v| [v, 0, 0, 0]).map(|v| format!("{v:02x}")).collect();
+    let out = run(&format!("dd\nddsurf 0 10 1 32\nddlock 0 all\nddpoke 0 0 0 {init}\nddunlock 0 none\nddblt 0 2 0 8 1 0 0 0 4 1\ndddump 0\n"));
+    let row = rows(&out, "dd 0")[0].clone();
+    let got: Vec<i64> = (0..10).map(|i| i64::from_str_radix(&row[8 * i..8 * i + 2], 16).unwrap()).collect();
+    let mut want: Vec<i64> = (0..10).collect();
+    for x in 0..6i64 {
+        want[(2 + x) as usize] = x * 4 / 6;
+    }
+    assert_eq!(got, want, "overlapping stretch floor: {out:?}");
+}

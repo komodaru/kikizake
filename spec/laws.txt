@@ -1306,3 +1306,4 @@ tests/laws_dd.rs::clipper_states_lists_and_blts_follow_the_rules exhaustive DDRA
 tests/laws_dd.rs::flip_chains_rotate_exchange_and_validate_caps exhaustive DDRAW.CHAIN DDRAW.FLIP DDRAW.FLIP.PRIMARY DDRAW.FLIP.TARGET
 tests/laws_dd.rs::palette_entries8_move_one_byte_per_entry exhaustive DDRAW.PAL.8BITENTRIES
 tests/laws_dd.rs::stretch_indices_match_the_measured_dda exhaustive DDRAW.STRETCH
+tests/laws_dd.rs::overlapping_blits_snapshot_and_exercise_the_8bit_backward_quirk exhaustive DDRAW.OVERLAP DDRAW.OVERLAP8
