@@ -352,6 +352,103 @@ fn state_identity_distinguishes_zero_signs() {
     }
 }
 
+
+
+/// Direct3D 11 rasterizer validation: fill/cull enumeration ranges, Boolean normalization,
+/// NaN clamps, and NaN versus infinite slope-scaled bias.
+#[test]
+fn d3d11_raster_validation_follows_the_float_and_enum_rules() {
+    let base = kikizake::generators::d3d11_base(Kind::Raster);
+    for fill in 0..=5u32 {
+        for cull in 0..=5u32 {
+            let mut d = base.clone();
+            d[0] = fill;
+            d[1] = cull;
+            assert_eq!(normalize(Kind::Raster, &d).is_some(), (2..=3).contains(&fill) && (1..=3).contains(&cull), "fill {fill} cull {cull}");
+        }
+    }
+    for field in [2, 6, 7, 8, 9] {
+        for v in [0, 1, 2, u32::MAX] {
+            let mut d = base.clone();
+            d[field] = v;
+            let n = normalize(Kind::Raster, &d).unwrap();
+            assert_eq!(n[field], u32::from(v != 0), "bool field {field} value {v}");
+        }
+    }
+    for bits in [0, 0x8000_0000, 0x7f80_0000, 0xff80_0000, 0x7f80_0001, 0x7fc0_0000, 0xffc0_0000] {
+        let mut d = base.clone();
+        d[4] = bits;
+        assert_eq!(normalize(Kind::Raster, &d).is_some(), !f32::from_bits(bits).is_nan(), "clamp {bits:08x}");
+    }
+    for bits in [0, 0x8000_0000, 0x7f80_0000, 0xff80_0000, 0x7f80_0001, 0x7fc0_0000, 0xffc0_0000] {
+        let mut d = base.clone();
+        d[5] = bits;
+        let n = normalize(Kind::Raster, &d);
+        assert_eq!(n.is_some(), !f32::from_bits(bits).is_nan(), "slope {bits:08x}");
+        if let Some(n) = n {
+            assert_eq!(n[5], bits);
+        }
+    }
+}
+
+/// Direct3D 11 depth/stencil validation at the enumeration boundaries: Boolean normalization,
+/// the write mask and comparison/stencil-operation ranges, and the exact disabled-state descriptions.
+#[test]
+fn d3d11_depth_validation_follows_the_enumeration_boundaries() {
+    let base = kikizake::generators::d3d11_base(Kind::Depth);
+    for field in [0, 3] {
+        for v in [0, 1, 2, u32::MAX] {
+            let mut d = base.clone();
+            d[3] = 1;
+            d[field] = v;
+            let n = normalize(Kind::Depth, &d).unwrap();
+            assert_eq!(n[field], u32::from(v != 0), "bool field {field} value {v}");
+        }
+    }
+    for v in [0, 1, 2, u32::MAX] {
+        let mut d = base.clone();
+        d[1] = v;
+        assert_eq!(normalize(Kind::Depth, &d).is_some(), v <= 1, "write mask {v}");
+    }
+    for depth in [0, 1] {
+        for func in 0..=9u32 {
+            let mut d = base.clone();
+            d[0] = depth;
+            d[2] = func;
+            let n = normalize(Kind::Depth, &d);
+            assert_eq!(n.is_some(), depth == 0 || (1..=8).contains(&func), "depth {depth} func {func}");
+            if let Some(n) = n {
+                assert_eq!(n[1], 1);
+                assert_eq!(n[2], if depth == 0 { 2 } else { func });
+            }
+        }
+    }
+    for stencil in [0, 1] {
+        for field in 5..13 {
+            for v in 0..=9u32 {
+                let mut d = base.clone();
+                d[3] = stencil;
+                d[field] = v;
+                let n = normalize(Kind::Depth, &d);
+                assert_eq!(n.is_some(), stencil == 0 || (1..=8).contains(&v), "stencil {stencil} field {field} value {v}");
+                if let Some(n) = n {
+                    let off_default = [1, 1, 1, 8][(field - 5) % 4];
+                    assert_eq!(n[field], if stencil == 0 { off_default } else { v });
+                }
+            }
+        }
+    }
+    let mut d = base.clone();
+    d[0] = 0;
+    d[1] = 0;
+    d[2] = u32::MAX;
+    d[3] = 1;
+    d[6] = 8;
+    d[10] = 8;
+    let n = normalize(Kind::Depth, &d).unwrap();
+    assert_eq!((n[1], n[2], n[6], n[10]), (1, 2, 1, 1));
+}
+
 /// a description near the valid ones: the base with some words from the generators' pools, or
 /// any word
 fn arb_desc(k: Kind) -> impl Strategy<Value = Vec<u32>> {
