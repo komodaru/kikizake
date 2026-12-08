@@ -1616,3 +1616,48 @@ fn unbalanced_clips_and_layer_reuse_follow_the_error_state() {
     assert!(out.iter().any(|l| l == "end 88990013"), "{out:?}");
     assert_eq!(pixel_rows(&out), ["00000000".repeat(4)], "{out:?}");
 }
+
+/// Straight-path bounds include every filled point, ignore hollow figures, use the measured
+/// empty sentinel when every figure is hollow, and turn any filled NaN point into four all-ones
+/// NaNs. Ellipse NaN or infinite radii do the same with or without a transform.
+#[test]
+fn path_and_nan_bounds_follow_the_sentinel_rules() {
+    let bits = |v: f32| format!("{:08x}", v.to_bits());
+    let line = |b: [f32; 4]| format!("bounds 00000000 {} {} {} {}", bits(b[0]), bits(b[1]), bits(b[2]), bits(b[3]));
+    let mut text = String::new();
+    let mut want = Vec::new();
+    let pointsets = [
+        vec![(0.0f32, 0.0), (2.0, -1.0), (-3.0, 4.0)],
+        vec![(-2.0, 5.0), (-2.0, -1.0), (7.0, 0.0)],
+    ];
+    for pts in pointsets {
+        let mut cmd = "d2path 0 wind".to_string();
+        for (i, (x, y)) in pts.iter().enumerate() {
+            if i == 0 {
+                cmd.push_str(&format!(" m {x} {y}"));
+            } else {
+                cmd.push_str(&format!(" {x} {y}"));
+            }
+        }
+        cmd.push_str(" z\nd2bounds 0\n");
+        text.push_str(&cmd);
+        let minx = pts.iter().map(|p| p.0).fold(f32::INFINITY, f32::min);
+        let miny = pts.iter().map(|p| p.1).fold(f32::INFINITY, f32::min);
+        let maxx = pts.iter().map(|p| p.0).fold(f32::NEG_INFINITY, f32::max);
+        let maxy = pts.iter().map(|p| p.1).fold(f32::NEG_INFINITY, f32::max);
+        want.push(line([minx, miny, maxx, maxy]));
+    }
+    text.push_str("d2path 0 wind h 100 100 200 200 z\nd2bounds 0\n");
+    want.push(line([f32::INFINITY, f32::INFINITY, f32::MAX, f32::MAX]));
+    text.push_str("d2path 0 wind m 0 0 1 1 z h -50 -60 -40 -30 z\nd2bounds 0\n");
+    want.push(line([0.0, 0.0, 1.0, 1.0]));
+    text.push_str("d2path 0 wind m 0 0 0x7fc00000 1 z\nd2bounds 0\n");
+    want.push(line([f32::from_bits(!0); 4]));
+    for args in ["0 0 0x7fc00000 1", "0 0 1 0x7f800000"] {
+        text.push_str(&format!("d2ell 0 {args}\nd2bounds 0\nd2bounds 0 1 0 0 1 0 0\n"));
+        want.push(line([f32::from_bits(!0); 4]));
+        want.push(line([f32::from_bits(!0); 4]));
+    }
+    let got: Vec<String> = run(&text).into_iter().filter(|l| l.starts_with("bounds ")).collect();
+    assert_eq!(got, want);
+}
