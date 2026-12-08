@@ -61,6 +61,7 @@ on:
     branches: [main]
     paths:
       - 'cases/**'
+      - 'golden/**'
       - 'runner/**'
       - '.github/workflows/windows.yml'
   workflow_dispatch:
@@ -85,6 +86,8 @@ jobs:
       stale: ${{ steps.stale.outputs.list }}
     steps:
       - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
       - name: Lint case inputs before building the Windows executors
         run: cargo run --locked -q -p kikizake-lint -- --cases
       # (mingw-w64's packages from the release ci-bundles: tools/ci/apt.sh)
@@ -104,7 +107,22 @@ jobs:
             done
             l=$(for suite in "${suites[@]}"; do printf 'kikizake_%s-32 kikizake_%s-64 ' "$suite" "$suite"; done; printf 'kikizake_d3d7shade-32 kikizake_d3d7wide-32 kikizake_d3d7rampclip-32 ')
           elif [ "${{ inputs.all }}" = true ]; then l=$(ls exe | sed -n 's/\.exe$//p' | tr '\n' ' ')
-          else l=$(python3 runner/golden.py stale exe | tr '\n' ' '); fi
+          else
+            l=$(python3 runner/golden.py stale exe | tr '\n' ' ')
+            # A hand-edited golden still has the current source hash, so `stale` alone would never
+            # ask Windows whether it is right. Measure every suite whose recorded answer changed in
+            # this push; the import below either confirms it byte for byte or replaces it with
+            # Windows' answer.
+            if [ "${{ github.event_name }}" = push ] && [ "${{ github.event.before }}" != 0000000000000000000000000000000000000000 ]; then
+              changed=$(git diff --name-only "${{ github.event.before }}" "$GITHUB_SHA" -- golden)
+              for x in exe/*.exe; do
+                n=$(basename "$x" .exe)
+                suite=${n#kikizake_}
+                if printf '%s\n' "$changed" | grep -q "^golden/$suite/"; then l="$l $n"; fi
+              done
+            fi
+            l=$(for n in $l; do printf '%s\n' "$n"; done | sort -u | tr '\n' ' ')
+          fi
           echo "stale: $l"
           echo "list=$l" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v7.0.2
