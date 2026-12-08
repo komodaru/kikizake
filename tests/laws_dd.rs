@@ -1813,8 +1813,8 @@ fn color_fills_mask_to_the_surface_format() {
     assert_eq!(rows(&out, "dd 0"), ["0000000000000000", "0000ffffffff0000", "0000000000000000"]);
 }
 
-/// every ordered pair of surfaces with different pixel formats rejects a blit as unsupported
-/// and leaves the destination untouched.
+/// MEASURED (DDRAW.FORMATS, golden ddraw): every ordered pair of surfaces with different
+/// pixel formats rejects a blit as DDERR_UNSUPPORTED and leaves the destination untouched.
 #[test]
 fn blits_between_different_formats_are_unsupported() {
     for a in ["8", "565", "24", "32"] {
@@ -1991,7 +1991,7 @@ fn palette_tables_ranges_and_reserved_entries_follow_the_rules() {
     assert!(out.iter().any(|l| l == "pal 00000000"), "{out:?}");
     assert!(out.iter().any(|l| l == "pal ffffff00"), "{out:?}");
     let want: String = pal_entries(9).iter().take(2).flatten().map(|b| format!("{b:02x}")).collect();
-    let out = run("dd\nddpal 0 7 4bit\nddpalset 0 0 {n} 9\nddpalget 0 1 2\n");
+    let out = run("dd\nddpal 0 7 4bit\nddpalset 0 1 2 9\nddpalget 0 1 2\n");
     assert!(out.iter().any(|l| l == &format!("pal {want}")), "{out:?}");
 }
 
