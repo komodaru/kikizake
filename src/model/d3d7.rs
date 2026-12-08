@@ -332,10 +332,24 @@ impl Factor {
 
 /// D3DCULL
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-enum Cull {
+pub enum Cull {
     None,
     Cw,
     Ccw,
+}
+
+/// whether a triangle of signed screen area is culled
+pub fn culled(cull: Cull, area: i128) -> bool {
+    match cull {
+        Cull::None => false,
+        Cull::Ccw => area < 0,
+        Cull::Cw => area > 0,
+    }
+}
+
+/// whether a triangle z is inside the range a drawer rasterizes
+pub fn z_range_drawn(z: f32, tnl: bool) -> bool {
+    (0.0..=1.0).contains(&z) && (z != 1.0 || tnl)
 }
 
 /// D3DFILLMODE
@@ -1965,11 +1979,7 @@ fn draw_tri(dev: &mut Device, st: &States, tri: &Tri) -> Res<()> {
     // MEASURED (cull golden): D3DCULL_CCW (the default) drops triangles of negative area in
     // screen coordinates (x right, y down; area of v0 v1 v2), CW positive ones
     hit(clause::D3D7_CULL);
-    let culled = match st.cull {
-        Cull::None => false,
-        Cull::Ccw => area < 0,
-        Cull::Cw => area > 0,
-    };
+    let culled = culled(st.cull, area);
     let drawn = match (st.fill, family) {
         (Fill::Solid, _) => !culled,
         // (points or wireframe of a flat triangle, the HAL's of several colors: not measured)
@@ -1988,7 +1998,7 @@ fn draw_tri(dev: &mut Device, st: &States, tri: &Tri) -> Res<()> {
     // above 1 is not drawn, nor one at 1 except by the T&L HAL
     let z = tri.z;
     hit(clause::D3D7_ZRANGE);
-    if !(0.0..=1.0).contains(&z) || (z == 1.0 && family != (Family::Hw { tnl: true })) {
+    if !z_range_drawn(z, family == (Family::Hw { tnl: true })) {
         return Ok(());
     }
     let (w, h) = (rt.w, rt.h);

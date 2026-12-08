@@ -209,6 +209,24 @@ fn render_state_defaults_read_back() {
 
 
 
+
+/// culling is exactly the sign of the screen-space area for each mode, and the z range is the
+/// measured half-open boundary rule, including NaN, infinities and the exact endpoints.
+#[test]
+fn cull_and_zrange_follow_the_sign_and_boundaries() {
+    use kikizake::model::d3d7::{culled, z_range_drawn, Cull};
+    for area in [i128::MIN, -2, -1, 0, 1, 2, i128::MAX] {
+        assert!(!culled(Cull::None, area));
+        assert_eq!(culled(Cull::Cw, area), area > 0);
+        assert_eq!(culled(Cull::Ccw, area), area < 0);
+    }
+    for z in [f32::NAN, f32::NEG_INFINITY, -1.0, -f32::MIN_POSITIVE, -0.0, 0.0, f32::MIN_POSITIVE, 0.5, 1.0 - f32::EPSILON, 1.0, 1.0 + f32::EPSILON, 2.0, f32::INFINITY] {
+        for tnl in [false, true] {
+            assert_eq!(z_range_drawn(z, tnl), (0.0..=1.0).contains(&z) && (z != 1.0 || tnl), "{z:?} {tnl}");
+        }
+    }
+}
+
 /// specular addition and vertex fog over the complete byte cube: all 65,536 specular pairs and
 /// all 16,777,216 color/factor/fog-color triples for each drawer family.
 #[test]
