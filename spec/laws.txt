@@ -1349,3 +1349,4 @@ tests/wicimage_laws.rs::encoder_negotiation_matrix_is_exhaustive exhaustive WICI
 tests/wicimage_laws.rs::predefined_palettes exhaustive WICIMAGE.PALETTE.TYPE WICIMAGE.PALETTE.TRANSPARENT.GRAY
 tests/wicimage_laws.rs::source_metadata_errors_flipbits_and_palettes_are_exhaustive exhaustive WICIMAGE.FLIP.BAD WICIMAGE.INFO WICIMAGE.NOSOURCE WICIMAGE.SRCPAL WICIMAGE.SRCPAL.NONE
 tests/wicimage_laws.rs::frame_selection_and_missing_error_are_exact exhaustive WICIMAGE.FRAME WICIMAGE.FRAME.MISSING
+tests/wicimage_laws.rs::scaler_format_matrix_and_size_errors_are_exhaustive exhaustive WICIMAGE.SCALE.FORMAT WICIMAGE.SCALE.SIZE

@@ -1552,3 +1552,38 @@ fn frame_selection_and_missing_error_are_exact() {
     assert_eq!(out[5], "wframe 88982f62");
     assert_eq!(out[6], out[2]);
 }
+
+/// scaler format selection is a finite 15x5 table, and size validation follows the 32-bit row
+/// and byte arithmetic-overflow rules while preserving the source on failure.
+#[test]
+fn scaler_format_matrix_and_size_errors_are_exhaustive() {
+    fn want(f: &'static str, mode: &str) -> (&'static str, &'static str) {
+        match (f, mode) {
+            ("gray16", "fant") => ("grayfloat", "grayfloat"),
+            ("rgba64", "fant") => ("prgbafloat", "prgbafloat"),
+            ("gray16" | "rgb48" | "rgba64" | "rgba" | "alpha8", "hqcubic") => (f, f),
+            ("bw" | "gray2" | "gray4" | "gray8", _) => ("gray8", "gray8"),
+            ("bgr24", _) => ("bgr24", "bgr24"),
+            ("bgra" | "rgba" | "alpha8", _) => ("pbgra", "bgra"),
+            _ => ("pbgra", "pbgra"),
+        }
+    }
+    for f in FMTS {
+        for mode in ["nn", "linear", "cubic", "fant", "hqcubic"] {
+            assert_eq!(wi::scale_formats(f, mode), want(f, mode), "{f} {mode}");
+        }
+    }
+    for (w, h) in [(0, 1), (1, 0)] {
+        let text = format!("case law\nwbits gray8 3 2 9\nwscale {w} {h} nn\nwinfo\nend");
+        let out = kikizake::model::run_case(&kikizake::case::parse_cases(&text)[0]).unwrap();
+        assert_eq!(&out[1..], ["wscale 80070057", "winfo 00000000 3 2 gray8 0.000 0.000"], "zero {w}x{h}");
+    }
+    // gray8 rows have one byte a pixel: 2^32 pixels wide overflows the row-bit arithmetic even at height 1.
+    let text = "case law\nwbits gray8 3 2 9\nwscale 2147483647 1 nn\nwinfo\nend";
+    let out = kikizake::model::run_case(&kikizake::case::parse_cases(text)[0]).unwrap();
+    assert_eq!(&out[1..], ["wscale 80070216", "winfo 00000000 3 2 gray8 0.000 0.000"]);
+    // A valid small scale replaces the source and reports the negotiated working output format.
+    let text = "case law\nwbits gray8 3 2 9\nwscale 2 2 nn\nwinfo\nend";
+    let out = kikizake::model::run_case(&kikizake::case::parse_cases(&text)[0]).unwrap();
+    assert_eq!(&out[1..], ["wscale 00000000", "winfo 00000000 2 2 gray8 0.000 0.000"]);
+}
