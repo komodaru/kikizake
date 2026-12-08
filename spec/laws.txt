@@ -1372,3 +1372,4 @@ tests/laws_opengl.rs::texture_internal_format_component_table_is_exhaustive exha
 tests/laws_opengl.rs::texture_residency_and_priority_tables_are_exact exhaustive GL.TEX.RESIDENT
 tests/laws_opengl.rs::texture_proxy_level_table_is_exact exhaustive GL.TEX.PROXY
 tests/laws_opengl.rs::texture_getimage_base_format_table_is_exact exhaustive GL.TEX.GETIMAGE
+tests/laws_opengl.rs::attribute_pop_restores_group_state exhaustive GL.ATTRIB.POP

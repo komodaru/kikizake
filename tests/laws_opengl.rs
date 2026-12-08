@@ -5315,3 +5315,45 @@ glerr"
         assert_eq!(&out[1..], [format!("read {px}"), "glerr 0".to_string()], "format {kind}");
     }
 }
+
+/// glPopAttrib restores the state saved under each attribute group and leaves groups outside the
+/// pushed mask changed.
+#[test]
+fn attribute_pop_restores_group_state() {
+    let out = gl_law_run(concat!(
+        "gl glColor4f 0.25 0.5 0.75 1\n",
+        "gl glPointSize 2\ngl glLineWidth 2\ngl glPolygonOffset 0.5 -2\n",
+        "gl glPixelTransferf 0xd14 0.5\n",
+        "gl glShadeModel 0x1d00\n",
+        "gl glFogf 0xb62 0.5\ngl glClearDepth 0.25\ngl glClearAccum 0.25 0.5 0.75 1\ngl glClearStencil 7\n",
+        "gl glViewport 1 2 8 8\ngl glMatrixMode 0x1701\n",
+        "gl glClearColor 0.25 0.5 0.75 1\ngl glHint 0xc50 0x1102\ngl glScissor 1 1 2 2\n",
+        "gl glTexEnvi 0x2300 0x2200 0x1e01\ngl glListBase 5\ngl glEnable 0xbc0\n",
+        "gl glPushAttrib 0xfffff\n",
+        "gl glColor4f 1 1 1 1\ngl glPointSize 5\ngl glLineWidth 5\ngl glPolygonOffset 2 2\n",
+        "gl glPixelTransferf 0xd14 2\ngl glShadeModel 0x1d01\ngl glFogf 0xb62 1\ngl glClearDepth 1\n",
+        "gl glClearAccum 1 1 1 1\ngl glClearStencil 9\ngl glViewport 0 0 16 16\ngl glMatrixMode 0x1700\n",
+        "gl glClearColor 1 1 1 1\ngl glHint 0xc50 0x1100\ngl glScissor 0 0 16 16\n",
+        "gl glTexEnvi 0x2300 0x2200 0x2100\ngl glListBase 9\ngl glDisable 0xbc0\n",
+        "gl glPopAttrib\n",
+        "glget f 0xb00 4\nglget f 0xb11 1\nglget f 0xb21 1\nglget f 0x8038 1\nglget f 0x2a00 1\n",
+        "glget f 0xd14 1\nglget i 0xb54 1\nglget f 0xb62 1\nglget f 0xb73 1\nglget f 0xb80 4\n",
+        "glget i 0xb91 1\nglget i 0xba2 4\nglget i 0xba0 1\nglget f 0xc22 4\nglget i 0xc50 1\n",
+        "glget i 0xc10 4\ngltexq env 0x2300 0x2200 i 1\nglget i 0xb32 1\nglget i 0xbc0 1\nglerr"
+    ));
+    assert_eq!(&out[1..], [
+        "get b00 = 3e800000 3f000000 3f400000 3f800000",
+        "get b11 = 40000000", "get b21 = 40000000", "get 8038 = 3f000000", "get 2a00 = c0000000",
+        "get d14 = 3f000000", "get b54 = 7424", "get b62 = 3f000000", "get b73 = 3e800000",
+        "get b80 = 3e800000 3f000000 3f400000 3f800000", "get b91 = 7", "get ba2 = 1 2 8 8", "get ba0 = 5889",
+        "get c22 = 3e800000 3f000000 3f400000 3f800000", "get c50 = 4354", "get c10 = 1 1 2 2",
+        "texq 7681", "get b32 = 5", "get bc0 = 1", "glerr 0",
+    ]);
+
+    let out = gl_law_run(concat!(
+        "gl glPointSize 2\ngl glPolygonOffset 0.5 -2\ngl glPushAttrib 0x8\n",
+        "gl glPointSize 5\ngl glPolygonOffset 2 2\ngl glPopAttrib\n",
+        "glget f 0xb11 1\nglget f 0x8038 1\nglerr"
+    ));
+    assert_eq!(&out[1..], ["get b11 = 40a00000", "get 8038 = 3f000000", "glerr 0"]);
+}
