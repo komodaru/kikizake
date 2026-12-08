@@ -5837,3 +5837,23 @@ fn pixel_transfer_depth_and_index_shift_are_exact() {
     ));
     assert_eq!(&out[1..], ["read 08", "read 01", "glerr 0"]);
 }
+
+/// a positively zoomed image pixel covers the measured rectangle of window pixels; fractional zoom
+/// selects the source pixel containing each covered center.
+#[test]
+fn draw_pixel_zoom_rectangle_rules_are_exact() {
+    let seed = 23i64;
+    let b = generated_bytes(seed, 8);
+    let one = format!("{:02x}{:02x}{:02x}ff", b[0], b[1], b[2]);
+    let two = format!("{:02x}{:02x}{:02x}ff", b[4], b[5], b[6]);
+    let out = gl_law_run(&format!(
+        "gl glPixelStorei 0xcf5 1\ngl glRasterPos2f -1 -1\ngl glPixelZoom 2 2\ngldraw 1 1 0x1908 0x1401 {seed} 4\nglread 0 0 2 2 0x1908 0x1401 16\nglerr"
+    ));
+    let rep = one.repeat(2);
+    assert_eq!(&out[1..], [format!("read {rep}{rep}"), "glerr 0".to_string()]);
+
+    let out = gl_law_run(&format!(
+        "gl glPixelStorei 0xcf5 1\ngl glRasterPos2f -1 -1\ngl glPixelZoom 0.5 1\ngldraw 2 1 0x1908 0x1401 {seed} 8\nglread 0 0 2 1 0x1908 0x1401 8\nglerr"
+    ));
+    assert_eq!(&out[1..], [format!("read {two}000000ff"), "glerr 0".to_string()]);
+}
