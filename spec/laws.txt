@@ -1283,3 +1283,4 @@ tests/laws_d3dsync.rs::caps_hold_the_limits exhaustive D3D9.CAPS
 tests/laws_d3dsync.rs::points_light_their_square exhaustive D3D9.DRAW.POINTSIZE D3D9.DRAW.POINTS
 tests/laws_d3dsync.rs::culled_points_leave_the_target exhaustive D3D9.DRAW.POINTCULL
 tests/laws_d3dsync.rs::shared_descriptions_keep_to_the_rules exhaustive D3DRES.DESC.SHARED
+tests/laws_wic.rs::cmyk_transforms_are_exhaustive_on_the_channel_lattice exhaustive WIC.TO.CMYK WIC.FROM.CMYK

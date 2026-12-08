@@ -341,3 +341,30 @@ fn low_bit_gray_quantizers_follow_their_integer_rules() {
         assert_eq!(got, (g * 3 + 127) / 255, "gray8 to gray2 gray {g}");
     }
 }
+
+/// CMYK conversion wiring on the complete six-point-per-channel lattice: the converter uses
+/// RSWOP's measured color transform for every lattice color, with opaque BGRA output in the
+/// CMYK-to-RGB direction.
+#[test]
+fn cmyk_transforms_are_exhaustive_on_the_channel_lattice() {
+    use kikizake::model::cmyk::{from_rgb, to_rgb};
+    let vals = [0u8, 1, 127, 128, 254, 255];
+    let mut cmyk = Vec::new();
+    let mut rgb = Vec::new();
+    for &c in &vals { for &m in &vals { for &y in &vals { for &k in &vals {
+        cmyk.extend([c, m, y, k]);
+        rgb.extend([c, m, y, 255 - k]);
+    }}}}
+    let n = vals.len().pow(4);
+    let out = convert("cmyk", "bgra", n as u32, 1, &cmyk);
+    let tr = to_rgb().unwrap();
+    for (i, px) in cmyk.chunks(4).enumerate() {
+        let want = tr.bgr8([px[0], px[1], px[2], px[3]]);
+        assert_eq!(&out[4 * i..4 * i + 4], [want[0], want[1], want[2], 255], "cmyk {px:?}");
+    }
+    let out = convert("bgra", "cmyk", n as u32, 1, &rgb);
+    let tc = from_rgb().unwrap();
+    for (i, px) in rgb.chunks(4).enumerate() {
+        assert_eq!(&out[4 * i..4 * i + 4], tc.cmyk8([px[0], px[1], px[2]]), "bgr {:?}", &px[..3]);
+    }
+}
