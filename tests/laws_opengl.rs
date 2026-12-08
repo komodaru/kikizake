@@ -5650,3 +5650,19 @@ fn clear_accum_fills_accumulation_channels() {
     ));
     assert_eq!(&out[1..], ["read 3f7fbfff", "glerr 0"]);
 }
+
+/// glAccum LOAD, MULT, ADD, ACCUM, and RETURN follow the measured channel recurrence on a
+/// controlled framebuffer, with RETURN truncating into eight-bit channels.
+#[test]
+fn accumulation_operation_recurrence_is_exact() {
+    let init = "gl glClearAccum 0 0 0 0\ngl glClear 0x200\ngl glClearColor 0.5 0.25 0 1\ngl glClear 0x4000\ngl glAccum 0x101 1\ngl glClearColor 0 0 0 1\ngl glClear 0x4000\n";
+    for (ops, px) in [
+        ("gl glAccum 0x102 1\n", "read 7f3f00ff"),
+        ("gl glAccum 0x103 0.5\ngl glAccum 0x102 1\n", "read 3f1f00ff"),
+        ("gl glAccum 0x104 0.25\ngl glAccum 0x102 1\n", "read bf7f3fff"),
+        ("gl glAccum 0x100 1\ngl glAccum 0x102 1\n", "read 7f3f00ff"),
+    ] {
+        let out = gl_law_run(&format!("{init}{ops}glread 0 0 1 1 0x1908 0x1401 4\nglerr"));
+        assert_eq!(&out[1..], [px, "glerr 0"], "{ops}");
+    }
+}
