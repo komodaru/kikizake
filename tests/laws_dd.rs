@@ -220,6 +220,55 @@ fn render_state_defaults_read_back() {
 
 
 
+
+/// the software triangle walker over the complete small vertex lattice: rows are contiguous,
+/// the clipping walker stays inside the target, and coverage follows the exact edge distances up
+/// to the walk's measured quantization band. Guard-band crossing cases are part of the lattice.
+#[test]
+fn software_triangle_walk_is_exhaustive_on_the_vertex_lattice() {
+    use kikizake::model::d3dim::{raster, Clip, Vert, Walker};
+    use std::collections::BTreeMap;
+    let choices = [-16, 0, 8, 16, 48, 96];
+    let clip = Clip { l: 0, t: 0, r: 6, b: 5 };
+    let (mut clipped, mut unclipped) = (0, 0);
+    for &x0 in &choices { for &y0 in &choices { for &x1 in &choices { for &y1 in &choices { for &x2 in &choices { for &y2 in &choices {
+        let raw = [(x0, y0), (x1, y1), (x2, y2)];
+        let vs = raw.map(|(x, y)| Vert { x: x as f32 / 16.0, y: y as f32 / 16.0, c: [255; 4] });
+        let Some(r) = raster(vs, clip, false).unwrap() else { continue };
+        let mut rowsmap: BTreeMap<i64, Vec<i64>> = BTreeMap::new();
+        for p in &r.px {
+            rowsmap.entry(p.y).or_default().push(p.x);
+            if r.walker == Walker::Clip {
+                assert!((clip.l..clip.r).contains(&p.x) && (clip.t..clip.b).contains(&p.y), "{raw:?}: {p:?}");
+            }
+        }
+        for (&y, xs) in &rowsmap {
+            let mut sorted = xs.clone();
+            sorted.sort_unstable();
+            sorted.dedup();
+            assert_eq!(sorted.len(), xs.len(), "{raw:?} row {y}: duplicate pixels");
+            if let (Some(&lo), Some(&hi)) = (sorted.first(), sorted.last()) {
+                assert_eq!(hi - lo + 1, sorted.len() as i64, "{raw:?} row {y}: broken span {sorted:?}");
+            }
+        }
+        match r.walker { Walker::Clip => clipped += 1, Walker::NoClip => unclipped += 1 }
+        let area: i64 = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0);
+        if area == 0 { continue }
+        let sign = area.signum();
+        for py in 0..5i64 { for px in 0..6i64 {
+            let on = r.px.iter().any(|p| p.x == px && p.y == py);
+            let d = (0..3).map(|i| {
+                let (ax, ay) = raw[i];
+                let (bx, by) = raw[(i + 1) % 3];
+                let e = (bx - ax) * (py * 16 - ay) - (by - ay) * (px * 16 - ax);
+                (sign * e) as f64 / (((bx - ax).pow(2) + (by - ay).pow(2)) as f64).sqrt() / 16.0
+            }).fold(f64::INFINITY, f64::min);
+            assert!(!(d > 1.5 && !on) && !(d < -1.5 && on), "{raw:?} ({px},{py}) d {d} on {on}");
+        }}
+    }}}}}}
+    assert!(clipped > 0 && unclipped > 0, "clipped {clipped} unclipped {unclipped}");
+}
+
 /// WARP/HAL line geometry over the complete small endpoint lattice: lit pixels lie beside the
 /// segment, zero-length lines draw nothing, and LASTPIXEL never changes the rendered target.
 #[test]
