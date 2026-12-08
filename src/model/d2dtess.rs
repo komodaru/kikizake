@@ -214,7 +214,7 @@ fn cubic_ear_vertex(
             }
             if gap == 1 && a.1 == 0.0 { return crossing.right; }
         }
-        if gap >= 3 && rightward && p.0 > 0.0 && p.1 < 0.0 && a.1 == 1.0 {
+        if gap >= 3 && rightward && p.0 > 0.0 && p.1 < 0.0 && a.1.partial_cmp(&1.0) == Some(Ordering::Equal) {
             return crossing.left;
         }
     }
