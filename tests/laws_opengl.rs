@@ -5788,3 +5788,21 @@ fn draw_color_index_uses_initial_zero_maps() {
         assert_eq!(&out[1..], ["read 000000ff", "glerr 0"], "type {ty:#x}");
     }
 }
+
+fn gl16_law_run(body: &str) -> Vec<String> {
+    let text = format!("case law\nglctx 16 choose 0x38 0 16 0 0 16 8\n{body}\nend\n");
+    let case = kikizake::case::parse_cases(&text);
+    kikizake::model::run_case(&case[0]).unwrap()
+}
+
+/// a 16-bit depth buffer stores z*0x7fff truncated and then shifts left one bit; UNSIGNED_SHORT
+/// reads expose the raw little-endian stored word.
+#[test]
+fn depth_bits_sixteen_conversion_is_exact() {
+    for (z, hex) in [(0.0, "0000"), (0.5, "fe7f"), (0.25, "fe3f"), (1.0, "feff")] {
+        let out = gl16_law_run(&format!(
+            "gl glClearDepth {z}\ngl glClear 0x100\nglread 0 0 1 1 0x1902 0x1403 2\nglerr"
+        ));
+        assert_eq!(&out[1..], [format!("read {hex}"), "glerr 0".to_string()], "z {z}");
+    }
+}
