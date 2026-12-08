@@ -1949,3 +1949,15 @@ fn dc_lifecycle_and_unlock_conflict_follow_the_error_table() {
     let locked = run("dd\nddsurf 0 1 1 32\nddlock 0 all\nddgetdc 0\nddunlock 0 none\n");
     assert!(locked.iter().any(|l| l == "unlock 88760096"), "{locked:?}");
 }
+
+/// Windows' basic display driver rejects 24 bpp video-memory surfaces and uses the measured
+/// pitches for the enumerated width/byte-size combinations.
+#[test]
+fn video_memory_formats_and_pitches_follow_the_driver_table() {
+    let bad = run("dd\nddsurf 0 2 2 24 vid\n");
+    assert!(bad.iter().any(|l| l == "ddsurf failed 80004001"), "{bad:?}");
+    for (fmt, w, want) in [("8", 17, 20), ("565", 17, 36), ("32", 17, 72), ("32", 8, 32)] {
+        let out = run(&format!("dd\nddsurf 0 {w} 1 {fmt} vid\nddlock 0 all\n"));
+        assert!(out.iter().any(|l| l.starts_with(&format!("lock {want} "))), "{fmt} {w}: {out:?}");
+    }
+}

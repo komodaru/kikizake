@@ -1296,3 +1296,4 @@ tests/laws_dd.rs::locked_surfaces_make_blits_and_fills_busy exhaustive DDRAW.BUS
 tests/laws_dd.rs::device_coop_and_surface_desc_are_the_measured_tables exhaustive DDRAW.DEVICE DDRAW.COOP DDRAW.DESC
 tests/laws_dd.rs::source_key_setting_and_overrides_control_keying exhaustive DDRAW.KEY.SET DDRAW.KEY.OVERRIDE
 tests/laws_dd.rs::dc_lifecycle_and_unlock_conflict_follow_the_error_table exhaustive DDRAW.DC DDRAW.UNLOCK.DC
+tests/laws_dd.rs::video_memory_formats_and_pitches_follow_the_driver_table exhaustive DDRAW.VID
