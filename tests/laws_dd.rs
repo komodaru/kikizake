@@ -206,6 +206,29 @@ fn render_state_defaults_read_back() {
     }
 }
 
+
+/// every render state in the measured default table reads back exactly the word written to it,
+/// over both Boolean words and the high-bit boundary of the 32-bit value domain.
+#[test]
+fn render_states_read_back_as_set() {
+    for v in [2, 3, 7] {
+        let ver = Ver::parse(v).unwrap();
+        let mut text = format!("d3d {v}\nd3ddev rgb 32 4 4\n");
+        let mut want = Vec::new();
+        for st in 0..=160 {
+            if rs_default(ver, st).is_some() {
+                for value in [0, 1, 2, u32::MAX] {
+                    text += &format!("d3drs set {st} {value:#x}\nd3drs get {st}\n");
+                    want.push(format!("rs {st} = {value:08x}"));
+                }
+            }
+        }
+        let out = run(&text);
+        assert_eq!(out.len(), want.len() + 2, "version {v}");
+        assert_eq!(out[2..], want, "version {v}");
+    }
+}
+
 /// surface pitches: at least the row's bytes, aligned, and growing with the width
 #[test]
 fn pitches_hold_a_row() {
