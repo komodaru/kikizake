@@ -355,6 +355,113 @@ fn state_identity_distinguishes_zero_signs() {
 
 
 
+
+/// Direct3D 11 blend-state validation: byte write masks, Boolean normalization, blend/op
+/// enumeration boundaries, alpha factors, dual-source factors by target, disabled-target
+/// normalization, and the shared target copy.
+#[test]
+fn d3d11_blend_validation_follows_the_target_rules() {
+    let base = kikizake::generators::d3d11_base(Kind::Blend);
+    for field in [0, 1, 2] {
+        for v in [0, 1, 2, u32::MAX] {
+            let mut d = base.clone();
+            d[field] = v;
+            let n = normalize(Kind::Blend, &d).unwrap();
+            assert_eq!(n[field], u32::from(v != 0), "bool field {field} value {v}");
+        }
+    }
+    for independent in [0, 1] {
+        let used = if independent == 0 { 1 } else { 8 };
+        for target in 0..used {
+            for mask in 0..=255u32 {
+                let mut d = base.clone();
+                d[1] = independent;
+                d[2 + target * 8 + 7] = mask;
+                assert_eq!(normalize(Kind::Blend, &d).is_some(), mask <= 0xf, "independent {independent} target {target} mask {mask}");
+            }
+        }
+    }
+    let blend = |v: u32| matches!(v, 1..=11 | 14..=19);
+    let alpha_color = |v: u32| matches!(v, 3 | 4 | 9 | 10 | 16 | 17);
+    for field in [1, 2, 4, 5] {
+        for v in 0..=20u32 {
+            let mut d = base.clone();
+            d[2] = 1;
+            d[2 + field] = v;
+            let want = blend(v) && !(field >= 4 && alpha_color(v));
+            assert_eq!(normalize(Kind::Blend, &d).is_some(), want, "blend field {field} value {v}");
+        }
+    }
+    for field in [3, 6] {
+        for v in 0..=6u32 {
+            let mut d = base.clone();
+            d[2] = 1;
+            d[2 + field] = v;
+            assert_eq!(normalize(Kind::Blend, &d).is_some(), (1..=5).contains(&v), "op field {field} value {v}");
+        }
+    }
+    for target in [0, 1] {
+        for field in [1, 2, 4, 5] {
+            for v in 16..=19u32 {
+                let mut d = base.clone();
+                d[1] = 1;
+                d[10..18].copy_from_slice(&base[2..10]);
+                d[2] = 1;
+                d[10] = 1;
+                d[2 + target * 8 + field] = v;
+                let want = target == 0 && !(field >= 4 && alpha_color(v));
+                assert_eq!(normalize(Kind::Blend, &d).is_some(), want, "target {target} field {field} src1 value {v}: {d:02x?}");
+            }
+        }
+    }
+    let mut d = base.clone();
+    d[2] = 0;
+    for v in &mut d[3..9] {
+        *v = u32::MAX;
+    }
+    d[9] = 0xf;
+    let n = normalize(Kind::Blend, &d).unwrap();
+    assert_eq!(&n[3..9], [2, 1, 1, 2, 1, 1], "disabled target normalization");
+    let mut d = base.clone();
+    d[2] = 1;
+    for v in &mut d[10..18] {
+        *v = u32::MAX;
+    }
+    let n = normalize(Kind::Blend, &d).unwrap();
+    for target in 1..8 {
+        assert_eq!(n[2 + target * 8..10 + target * 8], n[2..10], "shared target {target}");
+    }
+}
+
+/// Direct3D 11 device creation, validation-only calls, NULL descriptions and object identity,
+/// enumerated over all four state-object kinds.
+#[test]
+fn d3d11_device_check_nodesc_and_dedup_follow_creation() {
+    for kind in Kind::ALL {
+        let valid = kikizake::generators::d3d11_base(kind);
+        let mut invalid = valid.clone();
+        match kind {
+            Kind::Blend => { invalid[2] = 1; invalid[9] = 0x1f; }
+            Kind::Depth => invalid[1] = 2,
+            Kind::Raster => invalid[0] = 0,
+            Kind::Sampler => invalid[1] = 0,
+        }
+        let words = |d: &[u32]| d.iter().map(|w| format!("{w:#x}")).collect::<Vec<_>>().join(" ");
+        let input = format!(
+            "case p\ndevice11\n{k} nodesc\n{k} check {valid}\n{k} {valid}\n{k} {valid}\n{k} check {invalid}\nend\n",
+            k = kind.name(), valid = words(&valid), invalid = words(&invalid)
+        );
+        let cases = parse_cases(&input);
+        let out = run_case(&cases[0]).unwrap();
+        assert_eq!(out[0], "device11 ok");
+        assert_eq!(out[1], format!("{} hr 80070057", kind.name()));
+        assert_eq!(out[2], format!("{} hr 00000001", kind.name()));
+        assert!(out[3].ends_with(" same -"), "{}: {}", kind.name(), out[3]);
+        assert!(out[4].ends_with(" same 2"), "{}: {}", kind.name(), out[4]);
+        assert_eq!(out[5], format!("{} hr 80070057", kind.name()));
+    }
+}
+
 /// Direct3D 11 sampler validation over the whole 9-bit filter field and the finite enumeration
 /// boundaries: addresses, anisotropy, comparison filters, floating-point bias/LOD and border use.
 #[test]
