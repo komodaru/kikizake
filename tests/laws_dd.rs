@@ -1994,3 +1994,15 @@ fn palette_tables_ranges_and_reserved_entries_follow_the_rules() {
     let out = run("dd\nddpal 0 7 4bit\nddpalset 0 1 2 9\nddpalget 0 1 2\n");
     assert!(out.iter().any(|l| l == &format!("pal {want}")), "{out:?}");
 }
+
+/// only a 256-entry palette attaches to an 8 bpp surface; attach, query and detach follow the
+/// measured error table.
+#[test]
+fn palette_attachment_follows_surface_format_and_lifetime() {
+    let out = run("dd\nddsurf 0 1 1 8\nddpal 0 7 8bit\nddsetpal 0 0\nddgetpal 0\nddsetpal 0 none\nddgetpal 0\nddsetpal 0 none\n");
+    assert!(out.iter().any(|l| l == "getpal 0"), "{out:?}");
+    assert!(out.iter().any(|l| l == "getpal hr 8876023c"), "{out:?}");
+    assert!(out.iter().any(|l| l == "setpal hr 8876023c"), "{out:?}");
+    let wrong = run("dd\nddsurf 0 1 1 32\nddpal 0 7 8bit\nddsetpal 0 0\nddsurf 1 1 1 8\nddpal 1 7 4bit\nddsetpal 1 1\n");
+    assert_eq!(wrong.iter().filter(|l| *l == "setpal hr 88760091").count(), 2, "{wrong:?}");
+}

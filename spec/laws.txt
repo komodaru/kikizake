@@ -1298,3 +1298,4 @@ tests/laws_dd.rs::source_key_setting_and_overrides_control_keying exhaustive DDR
 tests/laws_dd.rs::dc_lifecycle_and_unlock_conflict_follow_the_error_table exhaustive DDRAW.DC DDRAW.UNLOCK.DC
 tests/laws_dd.rs::video_memory_formats_and_pitches_follow_the_driver_table exhaustive DDRAW.VID
 tests/laws_dd.rs::palette_tables_ranges_and_reserved_entries_follow_the_rules exhaustive DDRAW.PAL.CREATE DDRAW.PAL.CAPS DDRAW.PAL.RANGE DDRAW.PAL.RESERVED DDRAW.PAL.GET DDRAW.PAL.SET
+tests/laws_dd.rs::palette_attachment_follows_surface_format_and_lifetime exhaustive DDRAW.PAL.ATTACH
