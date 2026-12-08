@@ -1,0 +1,3 @@
+# Windows' answers and the probes' inputs hash (src) are LF bytes: a CRLF checkout
+# (core.autocrlf) would corrupt both the comparison and the hash.
+* text eol=lf

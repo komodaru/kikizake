@@ -1,0 +1,11 @@
+# golden/probes/<probe>/src identifies the exact bytes compiled into the probe exes: the hash
+# inputs stay LF on every checkout (a CRLF working copy would hash different bytes)
+*.c text eol=lf
+*.h text eol=lf
+*.rc text eol=lf
+*.manifest text eol=lf
+*.sh text eol=lf
+*.py text eol=lf
+build.sh text eol=lf
+run.sh text eol=lf
+*.bmp binary
