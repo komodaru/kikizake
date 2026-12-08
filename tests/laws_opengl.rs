@@ -5638,3 +5638,15 @@ fn pixel_pack_layout_positions_are_exact() {
     ));
     assert_eq!(&out[1..], ["read cccccccccc8080cccc8080cccccccccc", "glerr 0"]);
 }
+
+/// GL_ACCUM_BUFFER_BIT fills every accumulation channel with the clear-accum value, which
+/// glAccum(GL_RETURN, 1) copies back into the color buffer.
+#[test]
+fn clear_accum_fills_accumulation_channels() {
+    let out = gl_law_run(concat!(
+        "gl glClearAccum 0.25 0.5 0.75 1\ngl glClear 0x200\n",
+        "gl glClearColor 0 0 0 1\ngl glClear 0x4000\n",
+        "gl glAccum 0x102 1\nglread 0 0 1 1 0x1908 0x1401 4\nglerr"
+    ));
+    assert_eq!(&out[1..], ["read 3f7fbfff", "glerr 0"]);
+}
