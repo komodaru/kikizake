@@ -198,6 +198,11 @@ tests/laws_dwrite.rs::layout_without_fallback_of_unmapped_is_modeled exhaustive 
 tests/laws_dwrite.rs::bidi_overflow_counts exhaustive DW.BIDI.X
 tests/laws_dwrite.rs::bidi_run_sos_from_neighbour exhaustive DW.BIDI.N
 tests/laws_dwrite.rs::malformed_lines_are_bad_lines exhaustive DW.SHAPE.GLYPHS DW.RUN.ALIASED
+tests/laws_wic.rs::gray16_levels_convert_by_their_measured_table exhaustive WIC.TO.GRAY16
+tests/laws_wic.rs::every_bgra_color_converts_to_gray16_by_linear_luma exhaustive WIC.FROM.GRAY16
+tests/laws_wic.rs::every_bgra_color_converts_to_gray8_by_rec709 exhaustive WIC.GRAY.ROUND WIC.FROM.GRAY
+tests/laws_wic.rs::low_bit_gray_quantizers_follow_their_integer_rules exhaustive WIC.FROM.GRAY WIC.FROM.GRAY2
+tests/laws_wic.rs::conversion_pairs_route_through_bgra_or_wide_ops exhaustive WIC.PAIR
 tests/laws_wic.rs::every_format_pair_converts exhaustive WIC.CAN
 tests/laws_wic.rs::same_format_copies_and_clears_row_tails exhaustive WIC.SAME WIC.LAYOUT
 tests/laws_wic.rs::low_bit_channels_expand_by_repetition exhaustive WIC.TO.EXPAND

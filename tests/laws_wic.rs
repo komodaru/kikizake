@@ -212,3 +212,132 @@ fn channel_width_changes_follow_the_layout_rules() {
         assert_eq!(&rgb32[4 * c..4 * c + 4], [c as u8, c as u8, c as u8, 255], "rgb32 {c}");
     }
 }
+
+
+/// 16bppGray converts to eight bits at the measured thresholds, over the whole 16-bit domain.
+#[test]
+fn gray16_levels_convert_by_their_measured_table() {
+    let mut data = Vec::with_capacity(2 * 65536);
+    for v in 0..=u16::MAX {
+        data.extend(v.to_le_bytes());
+    }
+    let out = convert("gray16", "gray8", 256, 256, &data);
+    for v in 0..=u32::from(u16::MAX) {
+        let want = wic::GRAY16_TO_8.partition_point(|&t| u32::from(t) <= v) as u8;
+        assert_eq!(out[v as usize], want, "gray16 level {v}");
+    }
+}
+
+/// BGRA to 16bppGray is the measured linear-light luma in f32, then the sRGB float conversion,
+/// over every one of the 2^24 colors. Alpha varies over the domain and is not looked at.
+#[test]
+fn every_bgra_color_converts_to_gray16_by_linear_luma() {
+    use kikizake::model::wicimage::{float_srgb, gray_luma, linear16, FloatBack};
+    let n = 1usize << 24;
+    let mut data = Vec::with_capacity(4 * n);
+    for v in 0..n as u32 {
+        let [b, g, r] = [(v & 255) as u8, ((v >> 8) & 255) as u8, ((v >> 16) & 255) as u8];
+        data.extend([b, g, r, 255 - b]);
+    }
+    let out = convert("bgra", "gray16", 4096, 4096, &data);
+    for v in 0..n as u32 {
+        let [b, g, r] = [(v & 255) as u8, ((v >> 8) & 255) as u8, ((v >> 16) & 255) as u8];
+        let l = |c: u8| linear16(u16::from(c) * 257);
+        let want = float_srgb(gray_luma(l(r), l(g), l(b)), FloatBack::Bits16).to_le_bytes();
+        assert_eq!(&out[2 * v as usize..2 * v as usize + 2], want, "bgr {b:02x} {g:02x} {r:02x}");
+    }
+}
+
+/// Every ordered pair routes as the converter specification says: non-BGRA pairs through
+/// 32bppBGRA, except direct MIL conversion between the three wide formats. The pair domain is
+/// enumerated completely; the ramp pixels exercise every channel position.
+#[test]
+fn conversion_pairs_route_through_bgra_or_wide_ops() {
+    let wide = ["gray16", "rgb48", "rgba64"];
+    for &(from, _) in FORMATS {
+        for &(to, _) in FORMATS {
+            let data = wic::source(fmt(from), 5, 2, None);
+            let direct = convert(from, to, 5, 2, &data);
+            if from == to || from == "bgra" || to == "bgra" {
+                continue;
+            }
+            if wide.contains(&from) && wide.contains(&to) {
+                let mut img = kikizake::model::wicimage::Img::new(5, 2, from);
+                img.px = data;
+                let want = kikizake::model::wicimage::wic_convert(&img, to).unwrap().px;
+                assert_eq!(direct, want, "wide {from} to {to}");
+            } else {
+                let mid = convert(from, "bgra", 5, 2, &data);
+                let want = convert("bgra", to, 5, 2, &mid);
+                assert_eq!(direct, want, "{from} to {to}");
+            }
+        }
+    }
+}
+
+fn srgb_to_linear_spec(c: u8) -> f64 {
+    let c = f64::from(c) / 255.0;
+    if c <= 0.04045 { c / 12.92 } else { ((c + 0.055) / 1.055).powf(2.4) }
+}
+
+fn linear_to_srgb_spec(l: f64) -> f64 {
+    if l <= 0.003_130_8 { 12.92 * l } else { 1.055 * l.powf(1.0 / 2.4) - 0.055 }
+}
+
+/// the Rec. 709 luminance specification of WIC.GRAY.ROUND, including the measured 16-bit levels
+fn gray8_spec(b: u8, g: u8, r: u8) -> u8 {
+    let y = 0.2126 * srgb_to_linear_spec(r) + 0.7152 * srgb_to_linear_spec(g) + 0.0722 * srgb_to_linear_spec(b);
+    let v16 = (linear_to_srgb_spec(y) * 65535.0 + 0.5).clamp(0.0, 65535.0).floor();
+    wic::GRAY16_TO_8.partition_point(|&t| f64::from(t) <= v16) as u8
+}
+
+/// Every one of the 2^24 BGR colors converts to the Rec. 709 gray level; alpha varies and is not
+/// looked at. This is the rounding rule all low-bit gray conversions then quantize.
+#[test]
+fn every_bgra_color_converts_to_gray8_by_rec709() {
+    let n = 1usize << 24;
+    let mut data = Vec::with_capacity(4 * n);
+    for v in 0..n as u32 {
+        let [b, g, r] = [(v & 255) as u8, ((v >> 8) & 255) as u8, ((v >> 16) & 255) as u8];
+        data.extend([b, g, r, 255 - g]);
+    }
+    let out = convert("bgra", "gray8", 4096, 4096, &data);
+    for v in 0..n as u32 {
+        let [b, g, r] = [(v & 255) as u8, ((v >> 8) & 255) as u8, ((v >> 16) & 255) as u8];
+        assert_eq!(out[v as usize], gray8_spec(b, g, r), "bgr {b:02x} {g:02x} {r:02x}");
+    }
+}
+
+/// The low-bit gray quantizers are the measured integer rules at every 8-bit gray level, both
+/// from a gray source and through the color conversion path whose 2-bit rule rounds the 4-bit level.
+#[test]
+fn low_bit_gray_quantizers_follow_their_integer_rules() {
+    let mut color = Vec::with_capacity(4 * 256);
+    let gray: Vec<u8> = (0..=255u8).collect();
+    for g in 0..=255u8 {
+        color.extend([g, g, g, 255 - g]);
+    }
+    let gray8 = convert("bgra", "gray8", 256, 1, &color);
+    for g in 0..=255usize {
+        assert_eq!(gray8[g], g as u8, "gray axis {g}");
+    }
+    for (to, f) in [
+        ("bw", (|g: u32| u32::from(g >= 128)) as fn(u32) -> u32),
+        ("gray4", (|g: u32| g >> 4) as fn(u32) -> u32),
+        ("gray2", (|g: u32| ((g >> 4) * 3 + 7) / 15) as fn(u32) -> u32),
+    ] {
+        let packed = convert("bgra", to, 256, 1, &color);
+        for g in 0..=255u32 {
+            let bits = match to { "bw" => 1, "gray2" => 2, _ => 4 };
+            let bit = g * bits;
+            let got = (u32::from(packed[(bit / 8) as usize]) >> (8 - bits - bit % 8)) & ((1 << bits) - 1);
+            assert_eq!(got, f(g), "color to {to} gray {g}");
+        }
+    }
+    let packed = convert("gray8", "gray2", 256, 1, &gray);
+    for g in 0..=255u32 {
+        let bit = g * 2;
+        let got = (u32::from(packed[(bit / 8) as usize]) >> (8 - 2 - bit % 8)) & 3;
+        assert_eq!(got, (g * 3 + 127) / 255, "gray8 to gray2 gray {g}");
+    }
+}
