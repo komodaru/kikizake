@@ -5818,3 +5818,22 @@ fn draw_pixels_past_input_buffer_reads_zeroes() {
     ));
     assert_eq!(&out[1..], [format!("read {first}ff000000ff"), "glerr 0".to_string()]);
 }
+
+/// depth reads apply depth scale and bias before ordinary type conversion, and color-index reads
+/// apply the integer shift and offset with truncation of the shifted fraction.
+#[test]
+fn pixel_transfer_depth_and_index_shift_are_exact() {
+    let out = gl_law_run(concat!(
+        "gl glClearDepth 0.5\ngl glClear 0x100\n",
+        "gl glPixelTransferf 0xd1e 0.5\nglread 0 0 1 1 0x1902 0x1401 1\n",
+        "gl glPixelTransferf 0xd1e 1\ngl glPixelTransferf 0xd1f 0.25\nglread 0 0 1 1 0x1902 0x1401 1\nglerr"
+    ));
+    assert_eq!(&out[1..], ["read 40", "read bf", "glerr 0"]);
+
+    let out = gl_ci_law_run(concat!(
+        "gl glClearIndex 3\ngl glClear 0x4000\n",
+        "gl glPixelTransferi 0xd12 1\ngl glPixelTransferi 0xd13 2\nglread 0 0 1 1 0x1900 0x1401 1\n",
+        "gl glPixelTransferi 0xd12 -1\ngl glPixelTransferi 0xd13 0\nglread 0 0 1 1 0x1900 0x1401 1\nglerr"
+    ));
+    assert_eq!(&out[1..], ["read 08", "read 01", "glerr 0"]);
+}
