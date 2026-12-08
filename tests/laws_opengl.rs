@@ -4299,3 +4299,28 @@ fn masks_and_line_stipple_state_follow_the_tables() {
         }
     }
 }
+
+/// clear-value setters clamp or mask exactly as specified and read back bit-for-bit.
+#[test]
+fn clear_value_state_tables_are_exhaustive_on_edge_lattices() {
+    let bits = |v: f32| format!("{:08x}", v.to_bits());
+    for v in [-2.0f64, -0.5, 0.0, 0.25, 0.5, 1.0, 1.5, 2.0] {
+        let out = gl_law_run(&format!("gl glClearColor {v} {v} {v} {v}\nglget f 0xc22 4\nglerr"));
+        let c = v.clamp(0.0, 1.0) as f32;
+        assert_eq!(&out[1..], [format!("get c22 = {} {} {} {}", bits(c), bits(c), bits(c), bits(c)), "glerr 0".to_string()], "clear color {v}");
+        let out = gl_law_run(&format!("gl glClearDepth {v}\nglget f 0xb73 1\nglerr"));
+        assert_eq!(&out[1..], [format!("get b73 = {}", bits(c)), "glerr 0".to_string()], "clear depth {v}");
+        let out = gl_law_run(&format!("gl glDepthRange {v} {v}\nglget f 0xb70 2\nglerr"));
+        assert_eq!(&out[1..], [format!("get b70 = {} {}", bits(c), bits(c)), "glerr 0".to_string()], "depth range {v}");
+    }
+    for v in [-2.0f64, -1.0, -0.5, 0.0, 0.25, 1.0, 1.5, 2.0] {
+        let out = gl_law_run(&format!("gl glClearAccum {v} {v} {v} {v}\nglget f 0xb80 4\nglerr"));
+        let c = (v as f32).clamp(-1.0, 1.0);
+        assert_eq!(&out[1..], [format!("get b80 = {} {} {} {}", bits(c), bits(c), bits(c), bits(c)), "glerr 0".to_string()], "clear accum {v}");
+    }
+    for v in [-1i64, 0, 1, 127, 255, 256, 511] {
+        let out = gl_law_run(&format!("gl glClearStencil {v}\nglget i 0xb91 1\nglerr"));
+        let stored = v & 0xff;
+        assert_eq!(&out[1..], [format!("get b91 = {stored}"), "glerr 0".to_string()], "clear stencil {v}");
+    }
+}

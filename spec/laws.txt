@@ -1332,3 +1332,4 @@ tests/laws_opengl.rs::blend_function_tables_are_exhaustive exhaustive GL.BLENDFU
 tests/laws_opengl.rs::mode_and_operation_state_tables_are_exhaustive exhaustive GL.LOGICOP GL.LOGICOP.ENUM GL.SHADEMODEL GL.SHADEMODEL.ENUM GL.FACE.ENUM GL.HINT GL.HINT.ENUM
 tests/laws_opengl.rs::stencil_operation_tables_are_exhaustive exhaustive GL.STENCILOP GL.STENCILOP.ENUM
 tests/laws_opengl.rs::masks_and_line_stipple_state_follow_the_tables exhaustive GL.STENCILMASK GL.DEPTHMASK GL.LINE.STIPPLE.STATE
+tests/laws_opengl.rs::clear_value_state_tables_are_exhaustive_on_edge_lattices exhaustive GL.CLEARCOLOR GL.CLEARDEPTH GL.CLEARSTENCIL GL.CLEARACCUM GL.DEPTHRANGE
