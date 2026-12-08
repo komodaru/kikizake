@@ -1661,3 +1661,60 @@ fn path_and_nan_bounds_follow_the_sentinel_rules() {
     let got: Vec<String> = run(&text).into_iter().filter(|l| l.starts_with("bounds ")).collect();
     assert_eq!(got, want);
 }
+
+/// Ellipse and rounded-rectangle arc construction follows the measured corner table bit for
+/// bit, and Simplify serializes rectangles and paths with their fill mode, hollow flag, segment
+/// order, and closed flag.
+#[test]
+fn arcs_and_simplification_tables_match_bit_for_bit() {
+    let bits = |v: f32| format!("{:08x}", v.to_bits());
+    let pt = |p: (f32, f32)| format!("{} {}", bits(p.0), bits(p.1));
+    let arc_points = |l: f32, t: f32, r: f32, b: f32, rx: f32, ry: f32| {
+        const IN: f64 = 0.44771525016920655;
+        let half_x = 0.5 * (r - l);
+        let half_y = 0.5 * (b - t);
+        let rx = if half_x < rx { half_x } else { rx };
+        let ry = if half_y < ry { half_y } else { ry };
+        let kx = (rx as f64 * IN) as f32;
+        let ky = (ry as f64 * IN) as f32;
+        [
+            (l, t + ry), (l, t + ky), (l + kx, t), (l + rx, t),
+            (r - rx, t), (r - kx, t), (r, t + ky), (r, t + ry),
+            (r, b - ry), (r, b - ky), (r - kx, b), (r - rx, b),
+            (l + rx, b), (l + kx, b), (l, b - ky), (l, b - ry),
+        ]
+    };
+    let arc_simp = |p: [(f32, f32); 16]| {
+        let mut o = format!("simp F 0 S 2 B {} 0", pt(p[0]));
+        for k in 0..4 {
+            o.push_str(&format!(" C {} {} {}", pt(p[4 * k + 1]), pt(p[4 * k + 2]), pt(p[4 * k + 3])));
+            if k < 3 {
+                o.push_str(&format!(" L {}", pt(p[4 * k + 4])));
+            }
+        }
+        o.push_str(" E 1 hr 00000000");
+        o
+    };
+    let mut text = String::new();
+    let mut want = Vec::new();
+    for (cx, cy, rx, ry) in [(0.0f32, 0.0, 1.0, 1.0), (2.0, 3.0, -2.0, 0.5), (-1.0, 1.0, 0.25, -4.0)] {
+        text.push_str(&format!("d2ell 0 {cx} {cy} {rx} {ry}\nd2simp 0 cubics\n"));
+        let (arx, ary) = (rx.abs(), ry.abs());
+        let (l, r, t, b) = (cx - arx, cx + arx, cy - ary, cy + ary);
+        let half = |lo: f32, hi: f32| if lo > hi { 0.0 } else { (hi - lo) * 0.5 };
+        let crx = if arx > half(l, r) { half(l, r) } else { arx };
+        let cry = if ary > half(t, b) { half(t, b) } else { ary };
+        want.push(arc_simp(arc_points(l, t, r, b, crx, cry)));
+    }
+    for (l, t, r, b, rx, ry) in [(0.0f32, 1.0f32, 4.0f32, 3.0f32, 0.5f32, 0.25f32), (4.0f32, 3.0f32, 0.0f32, 1.0f32, -99.0f32, 2.0f32)] {
+        text.push_str(&format!("d2rrect 0 {l} {t} {r} {b} {rx} {ry}\nd2simp 0 cubics\n"));
+        let (nl, nr, nt, nb) = (l.min(r), l.max(r), t.min(b), t.max(b));
+        want.push(arc_simp(arc_points(nl, nt, nr, nb, rx.abs(), ry.abs())));
+    }
+    text.push_str("d2rect 0 4 3 0 1\nd2simp 0 cubics\n");
+    want.push(format!("simp F 0 B {} 0 L {} L {} L {} E 1 hr 00000000", pt((0.0, 1.0)), pt((4.0, 1.0)), pt((4.0, 3.0)), pt((0.0, 3.0))));
+    text.push_str("d2path 0 wind m 1 2 3 4 z h 5 6 7 8 o\nd2simp 0 cubics\n");
+    want.push(format!("simp F 1 B {} 0 L {} E 1 B {} 1 L {} E 0 hr 00000000", pt((1.0, 2.0)), pt((3.0, 4.0)), pt((5.0, 6.0)), pt((7.0, 8.0))));
+    let got: Vec<String> = run(&text).into_iter().filter(|l| l.starts_with("simp ")).collect();
+    assert_eq!(got, want);
+}
