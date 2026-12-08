@@ -1888,3 +1888,21 @@ fn invalid_rectangles_change_nothing() {
         assert_eq!(rows(&out, "dd 0"), vec!["00000000".repeat(2); 2], "{op}");
     }
 }
+
+/// lock rectangles reject inverted/out-of-surface ranges but accept empty ones; overlapping
+/// locks are busy, disjoint ones coexist, and Unlock(NULL) consumes the first lock.
+#[test]
+fn lock_rectangles_busy_and_unlock_follow_the_lock_table() {
+    let base = "dd\nddsurf 0 2 2 32\n";
+    for r in ["1 0 3 1", "1 1 0 1"] {
+        let out = run(&format!("{base}ddlock 0 {r}\n"));
+        assert!(out.iter().any(|l| l == "lock hr 80070057"), "{r}: {out:?}");
+    }
+    let out = run(&format!("{base}ddlock 0 1 1 1 1\n"));
+    assert!(out.iter().any(|l| l.starts_with("lock 8 ")), "{out:?}");
+    let out = run(&format!("{base}ddlock 0 0 0 1 1\nddlock 0 1 0 2 1\nddlock 0 0 0 1 1\nddunlock 0 0 0 1 1\nddunlock 0 none\nddunlock 0 none\n"));
+    assert!(out.iter().any(|l| l == "lock 8 0"), "{out:?}");
+    assert!(out.iter().any(|l| l == "lock 8 4"), "{out:?}");
+    assert!(out.iter().any(|l| l == "lock hr 887601ae"), "{out:?}");
+    assert_eq!(out.iter().filter(|l| l.starts_with("unlock ")).map(String::as_str).collect::<Vec<_>>(), ["unlock 00000000", "unlock 00000000", "unlock 88760248"]);
+}

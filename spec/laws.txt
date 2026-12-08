@@ -1291,3 +1291,4 @@ tests/laws_dd.rs::source_keys_compare_all_32_bits exhaustive DDRAW.KEY DDRAW.KEY
 tests/laws_dd.rs::key_and_source_errors_are_the_measured_hresults exhaustive DDRAW.KEY.DESTHW DDRAW.KEY.UNSET DDRAW.NOSOURCE
 tests/laws_dd.rs::blit_copy_fast_and_mirror_follow_the_rectangles exhaustive DDRAW.COPY DDRAW.FAST DDRAW.MIRROR
 tests/laws_dd.rs::invalid_rectangles_change_nothing exhaustive DDRAW.RECT
+tests/laws_dd.rs::lock_rectangles_busy_and_unlock_follow_the_lock_table exhaustive DDRAW.LOCK.RECT DDRAW.LOCK.BUSY DDRAW.UNLOCK
