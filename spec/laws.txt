@@ -1364,3 +1364,4 @@ tests/laws_opengl.rs::polygon_offset_state_is_exact_and_restored exhaustive GL.P
 tests/laws_opengl.rs::texture_name_lifecycle_is_exact exhaustive GL.TEX.NAMES
 tests/laws_opengl.rs::texture_binding_target_table_is_exact exhaustive GL.TEX.BIND
 tests/laws_opengl.rs::texture_parameter_defaults_and_enum_tables_are_exact exhaustive GL.TEX.PARAM
+tests/laws_opengl.rs::texture_environment_tables_are_exact exhaustive GL.TEX.ENV

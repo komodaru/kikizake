@@ -5086,3 +5086,23 @@ fn texture_parameter_defaults_and_enum_tables_are_exact() {
     let out = gl_law_run("gl glTexParameterf 0xde1 0x8066 -1\ngltexq param 0xde1 0x8066 f 1\nglerr");
     assert_eq!(&out[1..], ["texq 0", "glerr 0"]);
 }
+
+/// texture environment accepts exactly the four mode enums, defaults to GL_MODULATE, and keeps
+/// the color in byte units so readback shows the measured multiply-by-1/255 rounding.
+#[test]
+fn texture_environment_tables_are_exact() {
+    let out = gl_law_run("gltexq env 0x2300 0x2200 i 1\ngltexq env 0x2300 0x2201 f 4\nglerr");
+    assert_eq!(&out[1..], ["texq 8448", "texq 0 0 0 0", "glerr 0"]);
+    for mode in [8448u32, 8449, 3042, 7681] {
+        let out = gl_law_run(&format!("gl glTexEnvi 0x2300 0x2200 {mode}\ngltexq env 0x2300 0x2200 i 1\nglerr"));
+        assert_eq!(&out[1..], [format!("texq {mode}"), "glerr 0".to_string()], "mode {mode}");
+    }
+    for bad in [0u32, 7, 7680, 7682, 0xffff_ffff] {
+        let out = gl_law_run(&format!("gl glTexEnvi 0x2300 0x2200 {bad}\ngltexq env 0x2300 0x2200 i 1\nglerr"));
+        assert_eq!(&out[1..], ["texq 8448".to_string(), "glerr 500".to_string()], "bad mode {bad}");
+    }
+    let out = gl_law_run("gltexv env 0x2300 0x2201 f 0.25 0.5 0.75 0.5\ngltexq env 0x2300 0x2201 f 4\nglerr");
+    assert_eq!(&out[1..], ["texq 0.25 0.5 0.75000006 0.5", "glerr 0"]);
+    let out = gl_law_run("gltexv env 0x2300 0x2201 f -1 0.25 2 1\ngltexq env 0x2300 0x2201 f 4\nglerr");
+    assert_eq!(&out[1..], ["texq 0 0.25 1 1", "glerr 0"]);
+}
