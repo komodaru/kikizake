@@ -198,6 +198,14 @@ tests/laws_dwrite.rs::layout_without_fallback_of_unmapped_is_modeled exhaustive 
 tests/laws_dwrite.rs::bidi_overflow_counts exhaustive DW.BIDI.X
 tests/laws_dwrite.rs::bidi_run_sos_from_neighbour exhaustive DW.BIDI.N
 tests/laws_dwrite.rs::malformed_lines_are_bad_lines exhaustive DW.SHAPE.GLYPHS DW.RUN.ALIASED
+tests/laws_wic.rs::every_format_pair_converts exhaustive WIC.CAN
+tests/laws_wic.rs::same_format_copies_and_clears_row_tails exhaustive WIC.SAME WIC.LAYOUT
+tests/laws_wic.rs::low_bit_channels_expand_by_repetition exhaustive WIC.TO.EXPAND
+tests/laws_wic.rs::wide_channels_are_little_endian_high_bytes exhaustive WIC.TO.HIGHBYTE WIC.LAYOUT
+tests/laws_wic.rs::alpha_multiplication_is_the_integer_arithmetic exhaustive WIC.TO.UNPREMULTIPLY WIC.FROM.PREMULTIPLY
+tests/laws_wic.rs::alpha_and_indexed_pixels_follow_the_format_tables exhaustive WIC.TO.ALPHA WIC.TO.INDEXED WIC.TO.INDEX.OUTSIDE
+tests/laws_wic.rs::indexed_conversion_is_the_nearest_palette_table exhaustive WIC.FROM.INDEXED
+tests/laws_wic.rs::channel_width_changes_follow_the_layout_rules exhaustive WIC.FROM.TRUNCATE WIC.FROM.WIDEN WIC.FROM.X WIC.LAYOUT
 tests/wicimage_laws.rs::flips_are_the_square_symmetries exhaustive WICIMAGE.FLIP
 tests/wicimage_laws.rs::nearest_neighbor_picks_pixels exhaustive WICIMAGE.SCALE.NEAREST
 tests/wicimage_laws.rs::predefined_palettes exhaustive WICIMAGE.PALETTE.BW WICIMAGE.PALETTE.GRAY WICIMAGE.PALETTE.HALFTONE WICIMAGE.PALETTE.TRANSPARENT

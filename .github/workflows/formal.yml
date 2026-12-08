@@ -138,3 +138,33 @@ jobs:
             case "$r" in *" 0 differ "*) ;; *) exit 1 ;; esac
           done
           [ "$n" -gt 0 ] || { echo "no TLA+ configuration" | tee -a "$GITHUB_STEP_SUMMARY"; exit 1; }
+
+  # After the proof backends pass, run the ledger and the Windows recordings against the same
+  # models. This is the consistency gate between the formal laws and golden/: a proof drift and a
+  # golden drift cannot cancel each other or land as two independently green workflows.
+  golden-consistency:
+    needs: [kani, lean, tla]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - run: rustup toolchain install --no-self-update && echo "RUST_KEY=$(rustc -V | cut -d' ' -f2)" >> "$GITHUB_ENV"
+      - uses: actions/cache/restore@v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: test-${{ env.RUST_KEY }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: test-${{ env.RUST_KEY }}-
+      - name: Golden references are complete and current
+        run: python3 -B tests/golden.py
+      - name: Formal coverage and evidence ledgers
+        run: |
+          cargo test -q --release --test spec every_api_has_a_formal_law
+          cargo test -q --release --test spec unproven_only_shrinks
+          cargo test -q --release --test spec sampled_ledger_is_current
+          cargo test -q --release --test spec ledger_keeps_proof_reach_and_windows_apart
+          cargo test -q --release --test spec clauses_have_their_evidence
+      - name: Models against every Windows recording
+        run: cargo test -q --release --test windows models_match_windows -- --nocapture

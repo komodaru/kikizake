@@ -167,6 +167,22 @@ fn unproven_only_shrinks() {
     assert!(gone.is_empty(), "clauses in spec/unproven.txt that are proven or not settled (take them out):\n{}", gone.iter().map(|s| s.as_str()).collect::<Vec<_>>().join("\n"));
 }
 
+/// every API family named by the clauses has at least one formal law (exhaustive, Kani, TLA+,
+/// or Lean), so a new API cannot come back with golden evidence alone
+#[test]
+fn every_api_has_a_formal_law() {
+    let formal: BTreeSet<String> = kikizake::trace::laws().into_iter()
+        .filter(|l| kikizake::trace::FORMAL_KINDS.contains(&l.kind.as_str()))
+        .flat_map(|l| l.clauses)
+        .map(|c| c.split('.').next().unwrap().to_string())
+        .collect();
+    let missing: BTreeSet<String> = spec::clauses().into_iter()
+        .map(|c| c.id.split('.').next().unwrap().to_string())
+        .filter(|api| !formal.contains(api))
+        .collect();
+    assert!(missing.is_empty(), "API families with no formal law: {}", missing.into_iter().collect::<Vec<_>>().join(" "));
+}
+
 /// spec/sampled.txt is what the laws give: the settled clauses proved of the specification whose
 /// proofs reach the models' functions only on samples (a Lean theorem over Domain::Sampled
 /// mirrors) or not at all, so a proof of the specification is never counted as one of the
