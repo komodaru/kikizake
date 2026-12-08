@@ -4730,3 +4730,48 @@ fn implementation_limits_are_the_measured_table() {
     let out = gl_law_run(&text);
     assert_eq!(&out[1..], want);
 }
+
+fn generated_bytes(seed: i64, n: usize) -> Vec<u8> {
+    let mut r = kikizake::rng::XorShift32::new(seed as u32);
+    (0..n).map(|_| r.next() as u8).collect()
+}
+
+fn logic_table(op: u32, s: u32, d: u32) -> u32 {
+    match op {
+        0x1500 => 0,
+        0x1501 => s & d,
+        0x1502 => s & !d,
+        0x1503 => s,
+        0x1504 => !s & d,
+        0x1505 => d,
+        0x1506 => s ^ d,
+        0x1507 => s | d,
+        0x1508 => !(s | d),
+        0x1509 => !(s ^ d),
+        0x150a => !d,
+        0x150b => s | !d,
+        0x150c => !s,
+        0x150d => !s | d,
+        0x150e => !(s & d),
+        _ => !0,
+    }
+}
+
+/// with GL_COLOR_LOGIC_OP enabled every one of the sixteen operations is applied bitwise to the
+/// source and destination channel bytes before the fragment is stored.
+#[test]
+fn color_logic_operations_apply_the_bitwise_table() {
+    for op in 0x1500..=0x150fu32 {
+        for seeds in [(11i64, 23i64), (0x1234, -7)] {
+            let text = format!(
+                "gldraw 1 1 0x1908 0x1401 {} 4\ngl glEnable 0xbf2\ngl glLogicOp {op:#x}\ngldraw 1 1 0x1908 0x1401 {} 4\nglread 0 0 1 1 0x1908 0x1401 4\nglerr",
+                seeds.0, seeds.1
+            );
+            let out = gl_law_run(&text);
+            let d = generated_bytes(seeds.0, 4);
+            let s = generated_bytes(seeds.1, 4);
+            let px: String = (0..3).map(|k| format!("{:02x}", logic_table(op, u32::from(s[k]), u32::from(d[k])) & 0xff)).chain(["ff".to_string()]).collect();
+            assert_eq!(&out[1..], [format!("read {px}"), "glerr 0".to_string()], "op {op:#x} seeds {seeds:?}");
+        }
+    }
+}
