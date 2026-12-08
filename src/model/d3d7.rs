@@ -455,6 +455,16 @@ pub fn pixel_hw(fmt: Fmt, c: u32) -> u32 {
     fmt.pack([round_to(c >> 16 & 255, b[0]), round_to(c >> 8 & 255, b[1]), round_to(c & 255, b[2])])
 }
 
+/// the HAL's Clear pixel: rounded color plus the alpha bits the target keeps
+pub fn clear_pixel_hw(fmt: Fmt, c: u32) -> u32 {
+    pixel_hw(fmt, c)
+        | match fmt {
+            Fmt::X32 => c & 0xff00_0000,
+            Fmt::R555 => (c >> 31) << 15,
+            Fmt::P8 | Fmt::R565 | Fmt::R24 => 0,
+        }
+}
+
 /// Clear's z value: MEASURED (clearz golden, z = 0, 1/1000, ..., 1 into 16 and 32 bits; d3d7dev
 /// zrange: every device) the float z times the largest value, in float, rounded to nearest, at
 /// most the largest value
@@ -957,12 +967,7 @@ fn clear(ver: DrawVer, d: &mut Device, c: u32, z: Option<f32>, r: Option<(i64, i
         Family::Soft { .. } => pixel(rt.fmt, c),
         Family::Hw { .. } => {
             hit(clause::D3D7_HW_COLOR);
-            pixel_hw(rt.fmt, c)
-                | match rt.fmt {
-                    Fmt::X32 => c & 0xff00_0000,
-                    Fmt::R555 => (c >> 31) << 15,
-                    Fmt::P8 | Fmt::R565 | Fmt::R24 => 0,
-                }
+            clear_pixel_hw(rt.fmt, c)
         }
         Family::Ramp => {
             hit(clause::D3D7_RAMP);

@@ -5,7 +5,7 @@ mod pairs;
 use pairs::zip_eq;
 use proptest::prelude::*;
 use kikizake::case::{parse_cases, parse_output, tokens};
-use kikizake::model::d3d7::{clear_z, f32_past, SlopeRound, gouraud_channel, line, pixel, rs_default, tri_z, tri_z_write, Depth, Family, Fmt, Ver};
+use kikizake::model::d3d7::{clear_pixel_hw, clear_z, f32_past, SlopeRound, gouraud_channel, line, pixel, rs_default, tri_z, tri_z_write, Depth, Family, Fmt, Ver};
 use kikizake::model::ddraw::{pal_entries, pitch};
 use kikizake::model::{self, run_case, Fail};
 
@@ -206,6 +206,41 @@ fn render_state_defaults_read_back() {
     }
 }
 
+
+
+/// the HAL's channel quantization and Clear's alpha bits: every value of every channel on every
+/// target format, with triangle pixels dropping alpha because the rounded color helper has none.
+#[test]
+fn hw_pixels_round_channels_and_keep_clears_alpha() {
+    use kikizake::model::d3d7::pixel_hw;
+    for fmt in Fmt::ALL {
+        let (bits, shifts) = match fmt {
+            Fmt::R565 => ([5, 6, 5], [11, 5, 0]),
+            Fmt::R555 => ([5, 5, 5], [10, 5, 0]),
+            Fmt::P8 | Fmt::R24 | Fmt::X32 => ([8, 8, 8], [16, 8, 0]),
+        };
+        for channel in 0..3 {
+            for v in 0..=255u32 {
+                let c = v << [16, 8, 0][channel];
+                let max = (1 << bits[channel]) - 1;
+                let q = (v * max + 127) / 255;
+                let want = q << shifts[channel];
+                assert_eq!(pixel_hw(fmt, c), want, "{fmt:?} channel {channel} value {v}");
+                assert_eq!(clear_pixel_hw(fmt, c) & !want, 0, "{fmt:?} channel {channel} value {v}");
+            }
+        }
+        for a in 0..=255u32 {
+            let c = a << 24;
+            let alpha = match fmt {
+                Fmt::X32 => c,
+                Fmt::R555 => u32::from(a >= 128) << 15,
+                Fmt::P8 | Fmt::R565 | Fmt::R24 => 0,
+            };
+            assert_eq!(clear_pixel_hw(fmt, c), alpha, "{fmt:?} alpha {a}");
+            assert_eq!(pixel_hw(fmt, c), 0, "triangle alpha {a}");
+        }
+    }
+}
 
 /// every render state in the measured default table reads back exactly the word written to it,
 /// over both Boolean words and the high-bit boundary of the 32-bit value domain.
