@@ -5600,3 +5600,29 @@ fn pixel_read_draw_validation_table_is_exact() {
         assert_eq!(out.last().unwrap(), &format!("glerr {err}"), "{body}: {out:?}");
     }
 }
+
+/// GL_PACK_SWAP_BYTES reverses the bytes inside every two- or four-byte read element without
+/// changing the element conversion itself.
+#[test]
+fn pack_swap_bytes_reverses_two_and_four_byte_elements() {
+    for (ty, size) in [(0x1403u32, 2usize), (0x1406, 4)] {
+        let mut outs = Vec::new();
+        for swap in [0, 1] {
+            let text = format!(
+                "gl glPixelStorei 0xd00 {swap}\ngl glClearColor 0.5 0 0 1\ngl glClear 0x4000\nglread 0 0 1 1 0x1903 {ty:#x} {size}\nglerr"
+            );
+            outs.push(gl_law_run(&text));
+        }
+        let line = |v: &[String]| v[1].strip_prefix("read ").unwrap().to_string();
+        let normal = line(&outs[0]);
+        let swapped = line(&outs[1]);
+        assert_eq!(normal.len(), size * 2);
+        let normal_bytes: Vec<u8> = (0..size).map(|i| u8::from_str_radix(&normal[2 * i..2 * i + 2], 16).unwrap()).collect();
+        let mut reversed = normal_bytes.clone();
+        reversed.reverse();
+        let want: String = reversed.iter().map(|x| format!("{x:02x}")).collect();
+        assert_eq!(swapped, want, "type {ty:#x}: {outs:?}");
+        assert_eq!(outs[0].last().unwrap(), "glerr 0");
+        assert_eq!(outs[1].last().unwrap(), "glerr 0");
+    }
+}
