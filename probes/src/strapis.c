@@ -1,4 +1,4 @@
-/* Small kernel32/user32/version calls the corpus found unimplemented or wrong: wvsprintf (the
+/* Small kernel32/user32/version calls the corpus exercises: wvsprintf (the
  * va_list forms, 3be02ac), VerLanguageName, FindFirstFileEx (its find data is the third
  * argument: x64 passes it in R8), the preferred UI language lists (ec607c4), QueryDosDevice and
  * GetLogicalDriveStrings (fabe81d), LoadCursorFromFile (4d61256). Runs in a scratch folder.
@@ -47,7 +47,7 @@ int main(void) {
     printf("wvsprintfA %d %s\n", n, a);
     n = wv(a, "%ls|%S|%hs|%hc|%lc", L"wide", L"WIDE", "narrow", 'n', L'w');
     printf("wvsprintfA %d %s\n", n, a);
-    /* %p, %f (not supported by wsprintf), %I64d */
+    /* %p, %f (Windows documents no wsprintf %f conversion), %I64d */
     n = wv(a, "%f|%e|%I64d", 1.5, 2.0, (long long)1 << 40);
     printf("wvsprintfA unsupported %d %s\n", n, a);
     /* 1024 characters at most */
