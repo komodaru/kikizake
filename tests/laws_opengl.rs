@@ -5580,3 +5580,23 @@ fn depth_clear_conversion_is_exact() {
         assert_eq!(&out[1..], [format!("read {hex}"), "glerr 0".to_string()], "z {z}");
     }
 }
+
+/// glReadPixels/glDrawPixels reject unknown formats and types with INVALID_ENUM, negative sizes
+/// with INVALID_VALUE, and RGBA-mode color-index reads with INVALID_OPERATION before type lookup.
+#[test]
+fn pixel_read_draw_validation_table_is_exact() {
+    for (body, err) in [
+        ("glread 0 0 1 1 0x9999 0x1401 4\nglerr", 500),
+        ("glread 0 0 1 1 0x1908 0x9999 4\nglerr", 500),
+        ("gldraw 1 1 0x9999 0x1401 1 4\nglerr", 500),
+        ("gldraw 1 1 0x1908 0x9999 1 4\nglerr", 500),
+        ("glread 0 0 -1 1 0x1908 0x1401 4\nglerr", 501),
+        ("glread 0 0 1 -1 0x1908 0x1401 4\nglerr", 501),
+        ("gldraw -1 1 0x1908 0x1401 1 4\nglerr", 501),
+        ("gldraw 1 -1 0x1908 0x1401 1 4\nglerr", 501),
+        ("glread 0 0 1 1 0x1900 0x1401 4\nglerr", 502),
+    ] {
+        let out = gl_law_run(body);
+        assert_eq!(out.last().unwrap(), &format!("glerr {err}"), "{body}: {out:?}");
+    }
+}
