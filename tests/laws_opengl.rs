@@ -5106,3 +5106,38 @@ fn texture_environment_tables_are_exact() {
     let out = gl_law_run("gltexv env 0x2300 0x2201 f -1 0.25 2 1\ngltexq env 0x2300 0x2201 f 4\nglerr");
     assert_eq!(&out[1..], ["texq 0 0.25 1 1", "glerr 0"]);
 }
+
+/// texture coordinate generation defaults, mode validation, sphere-map coordinate restriction,
+/// and object-plane storage follow the finite measured tables.
+#[test]
+fn texture_generation_tables_are_exact() {
+    let out = gl_law_run(concat!(
+        "gltexq gen 0x2000 0x2500 i 1\n",
+        "gltexq gen 0x2000 0x2501 f 4\n",
+        "gltexq gen 0x2001 0x2501 f 4\n",
+        "gltexq gen 0x2002 0x2501 f 4\n",
+        "glerr"
+    ));
+    assert_eq!(&out[1..], ["texq 9216", "texq 1 0 0 0", "texq 0 1 0 0", "texq 0 0 0 0", "glerr 0"]);
+
+    for coord in 0x2000..=0x2003u32 {
+        for mode in [0x2400u32, 0x2401] {
+            let out = gl_law_run(&format!("gl glTexGeni {coord:#x} 0x2500 {mode}\ngltexq gen {coord:#x} 0x2500 i 1\nglerr"));
+            assert_eq!(&out[1..], [format!("texq {mode}"), "glerr 0".to_string()]);
+        }
+    }
+    for coord in [0x2000u32, 0x2001] {
+        let out = gl_law_run(&format!("gl glTexGeni {coord:#x} 0x2500 0x2402\ngltexq gen {coord:#x} 0x2500 i 1\nglerr"));
+        assert_eq!(&out[1..], ["texq 9218".to_string(), "glerr 0".to_string()]);
+    }
+    for coord in [0x2002u32, 0x2003] {
+        let out = gl_law_run(&format!("gl glTexGeni {coord:#x} 0x2500 0x2402\ngltexq gen {coord:#x} 0x2500 i 1\nglerr"));
+        assert_eq!(&out[1..], ["texq 9216".to_string(), "glerr 500".to_string()]);
+    }
+    for bad in [0u32, 0x2403, 0xffff_ffff] {
+        let out = gl_law_run(&format!("gl glTexGeni 0x2000 0x2500 {bad}\ngltexq gen 0x2000 0x2500 i 1\nglerr"));
+        assert_eq!(&out[1..], ["texq 9216".to_string(), "glerr 500".to_string()]);
+    }
+    let out = gl_law_run("gltexv gen 0x2000 0x2501 f 0.125 -0.5 2 -0\ngltexq gen 0x2000 0x2501 f 4\nglerr");
+    assert_eq!(&out[1..], ["texq 0.125 -0.5 2 -0", "glerr 0"]);
+}
