@@ -1503,3 +1503,35 @@ fn encoder_negotiation_matrix_is_exhaustive() {
     }
     assert_eq!(wi::negotiate("unknown", "bgra"), None);
 }
+
+/// basic source metadata, no-source answers, ignored flip bits and palette exposure follow the
+/// measured finite tables.
+#[test]
+fn source_metadata_errors_flipbits_and_palettes_are_exhaustive() {
+    for opt in [0u32, 1, 2, 3, 4, 8, 0x10, 0x1b, 0x1c, 0x20, 0xffff_ffff] {
+        let i = img("bgra", 4, 3, 11);
+        assert_eq!(wi::flip(&i, opt), wi::flip(&i, opt & 0x1b), "flip {opt:#x}");
+    }
+    for (fmt, w, h) in [("bw", 1, 1), ("gray8", 3, 2), ("bgra", 7, 5), ("rgba64", 2, 9)] {
+        let text = format!("case law\nwbits {fmt} {w} {h} 9\nwinfo\nend");
+        let out = kikizake::model::run_case(&kikizake::case::parse_cases(&text)[0]).unwrap();
+        assert_eq!(&out[1..], [format!("winfo 00000000 {w} {h} {fmt} 0.000 0.000")], "info {fmt}");
+    }
+    let text = "case law\nwinfo\nwpixels\nwscale 2 2 nn\nwflip 0\nwclip 0 0 1 1\nwconv bgra\nwcolor 0\nwsrcpal\nwencode bmp\nend";
+    let out = kikizake::model::run_case(&kikizake::case::parse_cases(text)[0]).unwrap();
+    assert_eq!(out, ["winfo -", "wpixels -", "wscale -", "wflip -", "wclip -", "wconv -", "wcolor -", "wsrcpal -", "wencode -"]);
+    let pal: Vec<String> = (0..16u32).map(|i| {
+        format!("{:08x}", (if i == 5 { 0x4000_0000 } else { 0xff00_0000 }) | (i * 17) << 16 | (255 - i * 13) << 8 | ((i * 71) & 255))
+    }).collect();
+    for fmt in ["idx1", "idx4", "idx8"] {
+        let text = format!("case law
+wbits {fmt} 3 2 9
+wsrcpal
+end");
+        let out = kikizake::model::run_case(&kikizake::case::parse_cases(&text)[0]).unwrap();
+        assert_eq!(&out[1..], &[String::from("wsrcpal 00000000 type 0 count 16 bw 0 gray 0 alpha 1"), pal.concat()], "{fmt}");
+    }
+    let text = "case law\nwbits bgra 3 2 9\nwsrcpal\nend";
+    let out = kikizake::model::run_case(&kikizake::case::parse_cases(text)[0]).unwrap();
+    assert_eq!(&out[1..], ["wsrcpal 88982f45 type 0 count 0 bw 0 gray 0 alpha 0"]);
+}

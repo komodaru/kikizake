@@ -1346,3 +1346,5 @@ tests/wicimage_laws.rs::fixed_point_goes_back_where_it_came_from exhaustive WICI
 tests/wicimage_laws.rs::floats_go_back_in_order exhaustive WICIMAGE.CONVERT.FLOAT.NARROW WICIMAGE.CONVERT.WIDE.FLOAT
 tests/wicimage_laws.rs::byte_float_and_grayfix_tables_are_exhaustive exhaustive WICIMAGE.CONVERT.BYTE.FLOAT WICIMAGE.CONVERT.BYTE.GRAYFIX
 tests/wicimage_laws.rs::encoder_negotiation_matrix_is_exhaustive exhaustive WICIMAGE.ENCODE.NEGOTIATE WICIMAGE.ENCODE.FORMAT
+tests/wicimage_laws.rs::predefined_palettes exhaustive WICIMAGE.PALETTE.TYPE WICIMAGE.PALETTE.TRANSPARENT.GRAY
+tests/wicimage_laws.rs::source_metadata_errors_flipbits_and_palettes_are_exhaustive exhaustive WICIMAGE.FLIP.BAD WICIMAGE.INFO WICIMAGE.NOSOURCE WICIMAGE.SRCPAL WICIMAGE.SRCPAL.NONE
