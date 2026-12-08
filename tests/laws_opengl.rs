@@ -4961,3 +4961,23 @@ fn alpha_test_fixed_point_comparison_table_is_exhaustive() {
         }
     }
 }
+
+/// glStencilFunc stores the comparison function, clamps the reference into the eight stencil
+/// bits, and keeps only the low eight mask bits.
+#[test]
+fn stencil_func_store_table_is_exact() {
+    for func in 0x200..=0x207u32 {
+        let out = gl_law_run(&format!("gl glStencilFunc {func:#x} 0 0\nglget i 0xbc1 1\nglget i 0xbc2 1\nglerr"));
+        assert_eq!(&out[1..], [format!("get bc1 = 519"), "get bc2 = 0".to_string(), "glerr 0".to_string()]);
+        let out = gl_law_run(&format!("gl glStencilFunc {func:#x} 0 0\nglget i 0xb92 1\nglerr"));
+        assert_eq!(&out[1..], [format!("get b92 = {func}"), "glerr 0".to_string()]);
+    }
+    for (input, stored) in [("-1", 0), ("0", 0), ("17", 17), ("255", 255), ("256", 255), ("2147483647", 255)] {
+        let out = gl_law_run(&format!("gl glStencilFunc 0x207 {input} 0\nglget i 0xb97 1\nglerr"));
+        assert_eq!(&out[1..], [format!("get b97 = {stored}"), "glerr 0".to_string()], "stencil ref {input}");
+    }
+    for (input, stored) in [(0u32, 0), (1, 1), (0x80, 0x80), (0xff, 0xff), (0x100, 0), (0xffff_ff80, 0x80), (0xffff_ffff, 0xff)] {
+        let out = gl_law_run(&format!("gl glStencilFunc 0x207 0 {input}\nglget i 0xb93 1\nglerr"));
+        assert_eq!(&out[1..], [format!("get b93 = {stored}"), "glerr 0".to_string()], "stencil mask {input:#x}");
+    }
+}
