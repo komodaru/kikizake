@@ -818,17 +818,23 @@ impl D3d7 {
                         let plain_color = st.blend.is_none() && st.alphatest.is_none();
                         let keep_exit_color = axial && !one_end_inside && a != b
                             && guard_exit_color(v, clip)?;
-                        let phase_states = plain_color && st.lastpixel && !st.specular
+                        let phase_states = plain_color && !st.specular
                             && st.fog.is_none() && d.rt.depth.is_none();
+                        // The software render target stores RGB. With alpha testing and
+                        // blending disabled, varying diffuse alpha does not change coverage or color.
+                        let [ab, ag, ar, _] = a;
+                        let [bb, bg, br, _] = b;
+                        let same_rgb = [ab, ag, ar] == [bb, bg, br];
+                        let same_visible_color = phase_states && same_rgb;
                         let measured_phase = if axial {
-                            a == b || one_end_inside || keep_exit_color
+                            a == b || same_visible_color || one_end_inside || keep_exit_color
                         } else {
-                            plain_color && a == b && guard_diagonal_phase(v)
-                                || phase_states && (guard_line_phase(v, a == b) || guard_corner_phase(v))
+                            (plain_color && a == b || same_visible_color) && guard_diagonal_phase(v)
+                                || phase_states && (guard_line_phase(v, same_rgb, st.lastpixel) || guard_corner_phase(v, same_rgb, st.lastpixel))
                         };
                         let clipped = guard_clip_with_exit_color([(v[0], a), (v[1], b)], keep_exit_color)?;
                         if d.viewport.is_some() && !measured_phase
-                            && !(phase_states && a == b && clipped.is_some_and(|(e, _)| guard_flat_phase(v, e, clip)))
+                            && !(same_visible_color && clipped.is_some_and(|(e, _)| guard_flat_phase(v, e, clip, st.lastpixel)))
                         {
                             super::approx(open::D3D7_TRI_CLIP)?;
                         }
@@ -1363,11 +1369,12 @@ fn guard_diagonal_phase([(ax, ay), (bx, by)]: [(i64, i64); 2]) -> bool {
 /// Phase-stable solid lines crossing a guard plane of the dominant axis.
 /// For larger reduced denominators, require every crossing to stay away
 /// from the half-subpixel boundary. Larger coordinates require more margin.
-/// Above 2^20, the solid short-period cases need integral guard crossings.
-fn guard_line_phase([(ax, ay), (bx, by)]: [(i64, i64); 2], solid_color: bool) -> bool {
+/// Above 2^20 or with the last pixel disabled, require a single RGB color
+/// and integral guard crossings.
+fn guard_line_phase([(ax, ay), (bx, by)]: [(i64, i64); 2], solid_color: bool, lastpixel: bool) -> bool {
     let extent = [ax, ay, bx, by].into_iter().map(i64::unsigned_abs).max().unwrap_or_default();
-    let wide = extent > 1 << 20;
-    if extent > 1 << 22 || (wide && !solid_color) {
+    let integral_only = extent > 1 << 20 || !lastpixel;
+    if extent > 1 << 22 || integral_only && !solid_color {
         return false;
     }
     let (a, b) = if bx.abs_diff(ax) >= by.abs_diff(ay) {
@@ -1397,8 +1404,8 @@ fn guard_line_phase([(ax, ay), (bx, by)]: [(i64, i64); 2], solid_color: bool) ->
             return false;
         }
         let remainder = crossing.rem_euclid(run);
-        if wide {
-            return short_period && remainder == 0;
+        if integral_only {
+            return remainder == 0;
         }
         // Twice the distance from the half tick, in units of the denominator.
         let gap = remainder.wrapping_mul(2).abs_diff(run);
@@ -1408,9 +1415,10 @@ fn guard_line_phase([(ax, ay), (bx, by)]: [(i64, i64); 2], solid_color: bool) ->
 
 /// A line near a guard corner can exit through a plane of its minor axis.
 /// Check the true intersections on both axes before accepting the rounded walk.
-fn guard_corner_phase([(ax, ay), (bx, by)]: [(i64, i64); 2]) -> bool {
+fn guard_corner_phase([(ax, ay), (bx, by)]: [(i64, i64); 2], solid_color: bool, lastpixel: bool) -> bool {
     let extent = [ax, ay, bx, by].into_iter().map(i64::unsigned_abs).max().unwrap_or_default();
-    if extent > 1 << 20 {
+    let integral_only = extent > 1 << 20 || !lastpixel;
+    if extent > 1 << 22 || integral_only && !solid_color {
         return false;
     }
     let lo = -65_536_i64;
@@ -1418,6 +1426,8 @@ fn guard_corner_phase([(ax, ay), (bx, by)]: [(i64, i64); 2]) -> bool {
     let margin_scale = if extent <= 1 << 19 { 4 } else { 2 };
     let x_major = bx.abs_diff(ax) >= by.abs_diff(ay);
     let mut minor_cut = false;
+    let mut near_corner = false;
+    let mut integral_crossings = true;
     for (x_axis, a, b) in [(true, (ax, ay), (bx, by)), (false, (ay, ax), (by, bx))] {
         let ((u, v), (end_u, end_v)) = if a.0 <= b.0 { (a, b) } else { (b, a) };
         if u >= hi || end_u <= lo {
@@ -1432,26 +1442,32 @@ fn guard_corner_phase([(ax, ay), (bx, by)]: [(i64, i64); 2]) -> bool {
                 continue;
             }
             let crossing = v.wrapping_mul(run).wrapping_add(plane.wrapping_sub(u).wrapping_mul(rise));
-            // Leave intersections within one subpixel of the corner open.
-            if crossing.abs_diff(lower) <= run.unsigned_abs() || crossing.abs_diff(upper) <= run.unsigned_abs() {
-                return false;
-            }
+            // A plane intersection just outside the guard is inactive.
+            // Near a corner, require exact placement on every active plane.
+            near_corner |= crossing.abs_diff(lower) <= run.unsigned_abs() || crossing.abs_diff(upper) <= run.unsigned_abs();
             if crossing < lower || crossing > upper {
                 continue;
             }
-            let gap = crossing.rem_euclid(run).wrapping_mul(2).abs_diff(run);
-            if gap.wrapping_mul(margin_scale) <= run.unsigned_abs() {
+            let remainder = crossing.rem_euclid(run);
+            integral_crossings &= remainder == 0;
+            let stable = if integral_only {
+                remainder == 0
+            } else {
+                let gap = remainder.wrapping_mul(2).abs_diff(run);
+                gap.wrapping_mul(margin_scale) > run.unsigned_abs()
+            };
+            if !stable {
                 return false;
             }
             minor_cut |= x_axis != x_major;
         }
     }
-    minor_cut
+    minor_cut && (!near_corner || solid_color && integral_crossings)
 }
 
 /// A single diffuse color needs only the visible pixel sequence. Check every
 /// tangent displacement within two subpixels of the measured guard cut.
-fn guard_flat_phase(vertices: [(i64, i64); 2], ends: [(i64, i64); 2], clip: Clip) -> bool {
+fn guard_flat_phase(vertices: [(i64, i64); 2], ends: [(i64, i64); 2], clip: Clip, lastpixel: bool) -> bool {
     use crate::model::d3dim::line_pixels_in;
 
     let mut shifts = [(0_i64, 0_i64); 2];
@@ -1471,14 +1487,14 @@ fn guard_flat_phase(vertices: [(i64, i64); 2], ends: [(i64, i64); 2], clip: Clip
             _ => return false,
         };
     }
-    let Ok(expected) = line_pixels_in(ends, true, clip) else { return false };
+    let Ok(expected) = line_pixels_in(ends, lastpixel, clip) else { return false };
     let [start, end] = ends;
     let variants = |(x, y): (i64, i64), (dx, dy): (i64, i64)| {
         let range = if dx == 0 && dy == 0 { 0_i64..=0 } else { -2..=2 };
         range.map(move |n| (x.wrapping_add(dx.wrapping_mul(n)), y.wrapping_add(dy.wrapping_mul(n))))
     };
     variants(start, shifts[0]).all(|a| variants(end, shifts[1]).all(|b| {
-        line_pixels_in([a, b], true, clip).is_ok_and(|pixels| pixels == expected)
+        line_pixels_in([a, b], lastpixel, clip).is_ok_and(|pixels| pixels == expected)
     }))
 }
 
@@ -1971,17 +1987,29 @@ fn draw_tri(dev: &mut Device, st: &States, tri: &Tri) -> Res<()> {
                     hit(clause::D3D7_WIREFRAME);
                     return Ok(());
                 }
-                let solid_color = st.flat || tri.c.into_iter().all(|color| color == tri.c[0]);
-                let stable_states = solid_color && rt.depth.is_none() && st.lastpixel
+                let rgb = tri.c[0] & 0x00ff_ffff;
+                let same_rgb = tri.c.into_iter().all(|color| color & 0x00ff_ffff == rgb);
+                let stable_states = (st.flat || same_rgb) && rt.depth.is_none()
                     && st.blend.is_none() && st.alphatest.is_none() && st.fog.is_none() && !st.specular;
                 let [a, b, c] = v;
                 let bounded = v.into_iter().all(|(x, y)| x.unsigned_abs().max(y.unsigned_abs()) <= 1 << 22);
+                // Reserve two pixels for guard-cut rounding and line snapping.
+                let padded_clip = Clip {
+                    l: clip.l.wrapping_sub(2),
+                    t: clip.t.wrapping_sub(2),
+                    r: clip.r.wrapping_add(2),
+                    b: clip.b.wrapping_add(2),
+                };
                 if !(stable_states && bounded && [[a, b], [b, c], [c, a]].into_iter().all(|edge| {
+                    if outside_clip(edge, padded_clip) {
+                        return true;
+                    }
                     let [(ax, ay), (bx, by)] = edge;
-                    ax == bx || ay == by || guard_diagonal_phase(edge)
-                        || guard_line_phase(edge, true) || guard_corner_phase(edge)
+                    guard_line_phase(edge, true, st.lastpixel)
+                        || guard_corner_phase(edge, true, st.lastpixel)
+                        || st.lastpixel && (ax == bx || ay == by || guard_diagonal_phase(edge))
                         || guard_clip(edge.map(|point| (point, [0; 4]))).is_ok_and(|cut| {
-                            cut.is_some_and(|(ends, _)| guard_flat_phase(edge, ends, clip))
+                            cut.is_some_and(|(ends, _)| guard_flat_phase(edge, ends, clip, st.lastpixel))
                         })
                 })) {
                     super::approx(open::D3D7_TRI_CLIP)?;
