@@ -365,7 +365,7 @@ pub fn z_range_drawn(z: f32, tnl: bool) -> bool {
 
 /// D3DFILLMODE
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-enum Fill {
+pub enum Fill {
     Point,
     Wireframe,
     Solid,
@@ -1070,6 +1070,59 @@ enum Seen {
     Hal,
 }
 
+/// the effective cull mode, including the measured fallback past D3DCULL
+pub fn cull_state(v: u32, hal: bool) -> Cull {
+    match v {
+        1 => Cull::None,
+        2 => Cull::Cw,
+        3 => Cull::Ccw,
+        _ if hal => Cull::Ccw,
+        _ => Cull::None,
+    }
+}
+
+/// the effective fill mode, with values past D3DFILL solid
+pub fn fill_state(v: u32) -> Fill {
+    match v {
+        1 => Fill::Point,
+        2 => Fill::Wireframe,
+        _ => Fill::Solid,
+    }
+}
+
+/// whether the shade mode is flat, with values past D3DSHADE Gouraud
+pub fn shade_state_flat(v: u32) -> bool {
+    v == 1
+}
+
+/// the effective z compare, including the HAL's modulo-8 fallback
+pub fn zfunc_state(v: u32, hal: bool) -> Option<Cmp> {
+    Cmp::parse(v).or_else(|| if hal { Cmp::parse((v.wrapping_sub(1) & 7).wrapping_add(1)) } else { Some(Cmp::LessEqual) })
+}
+
+/// the effective alpha test, or the HAL crash measured for a bad function
+pub fn alpha_state(enabled: bool, func: u32, reference: u32, hal: bool) -> Res<Option<(Cmp, u32)>> {
+    if !enabled {
+        return Ok(None);
+    }
+    match (Cmp::parse(func), hal) {
+        (Some(f), _) => Ok(Some((f, reference & 255))),
+        (None, false) => Ok(None),
+        (None, true) => Err(Fail::Crash),
+    }
+}
+
+/// the effective blend factor, or the HAL crash measured outside its Direct3D 9 range
+pub fn blend_factor_state(v: u32, hal: bool, default: Factor) -> Res<Factor> {
+    match (Factor::parse(v), hal, v) {
+        (Some(f), _, _) => Ok(f),
+        (None, false, _) => Ok(default),
+        (None, true, 14 | 17) => Ok(Factor::One),
+        (None, true, 15 | 16) => Ok(Factor::Zero),
+        (None, true, _) => Err(Fail::Crash),
+    }
+}
+
 impl States {
     fn read(d: &D3d7) -> Res<States> {
         let st = |s: Rs| d.rs(s);
@@ -1085,46 +1138,27 @@ impl States {
         let past = || hit(clause::D3D7_STATES_OTHER);
         // MEASURED (badstate-*-cull0, -cull4, every drawer): a cull mode past D3DCULL is no
         // culling on the software rasterizers and the ramp device, CCW on the HAL and T&L HAL
-        let cull = match (st(Rs::CullMode), seen) {
-            (1, _) => Cull::None,
-            (2, _) => Cull::Cw,
-            (3, _) => Cull::Ccw,
-            (_, Seen::Soft) => { past(); Cull::None }
-            (_, Seen::Hal) => { past(); Cull::Ccw }
-        };
+        let raw_cull = st(Rs::CullMode);
+        let cull = cull_state(raw_cull, seen == Seen::Hal);
+        if !(1..=3).contains(&raw_cull) { past(); }
         // MEASURED (badstate-*-fill0, -fill4): solid
-        let fill = match (st(Rs::FillMode), seen) {
-            (1, _) => Fill::Point,
-            (2, _) => Fill::Wireframe,
-            (3, _) => Fill::Solid,
-            (_, Seen::Soft | Seen::Hal) => { past(); Fill::Solid }
-        };
+        let raw_fill = st(Rs::FillMode);
+        let fill = fill_state(raw_fill);
+        if !(1..=3).contains(&raw_fill) { past(); }
         // MEASURED (badstate-*-shade0, -shade3, -shade4): Gouraud, D3DSHADE_PHONG too
-        let flat = match (st(Rs::ShadeMode), seen) {
-            (1, _) => true,
-            (2, _) => false,
-            (_, Seen::Soft | Seen::Hal) => { past(); false }
-        };
+        let raw_shade = st(Rs::ShadeMode);
+        let flat = shade_state_flat(raw_shade);
+        if !(1..=2).contains(&raw_shade) { past(); }
         // MEASURED (badstate-*-zfunc0, -zfunc9, d3d7bad23, 24, 38, 39): a z function past D3DCMP
         // is the default LESSEQUAL on the software rasterizers and the ramp device; the HAL's
         // (a Direct3D 9 driver interface) wraps modulo 8, ((v − 1) mod 8) + 1: 0 ALWAYS, 9
         // NEVER, 10 LESS, 13 GREATER, 2^32 − 1 GREATEREQUAL (d3d7bad40..45)
-        let zfunc = match (Cmp::parse(st(Rs::ZFunc)), seen) {
-            (Some(f), _) => f,
-            (None, Seen::Soft) => { past(); Cmp::LessEqual }
-            (None, Seen::Hal) => { past(); Cmp::parse((st(Rs::ZFunc).wrapping_sub(1) & 7).wrapping_add(1)).ok_or(Fail::Bad)? }
-        };
-        let alphatest = match st(Rs::AlphaTestEnable) {
-            0 => None,
-            _ => match (Cmp::parse(st(Rs::AlphaFunc)), seen, st(Rs::AlphaFunc)) {
-                (Some(f), _, _) => Some((f, st(Rs::AlphaRef) & 255)),
-                // MEASURED (badstate-*-afunc0, -afunc9, -afunc10, -afuncff): the software
-                // rasterizers and the ramp device test nothing; the HAL's and T&L HAL's executor
-                // dies drawing (d3d7bad0, 1, 5, 6, 10, 11, 25, 26: exit 127)
-                (None, Seen::Soft, _) => { past(); None }
-                (None, Seen::Hal, _) => { past(); return Err(Fail::Crash) }
-            },
-        };
+        let raw_zfunc = st(Rs::ZFunc);
+        let zfunc = zfunc_state(raw_zfunc, seen == Seen::Hal).ok_or(Fail::Bad)?;
+        if Cmp::parse(raw_zfunc).is_none() { past(); }
+        let raw_afunc = st(Rs::AlphaFunc);
+        let alphatest = alpha_state(st(Rs::AlphaTestEnable) != 0, raw_afunc, st(Rs::AlphaRef), seen == Seen::Hal)?;
+        if st(Rs::AlphaTestEnable) != 0 && Cmp::parse(raw_afunc).is_none() { past(); }
         let blend = match st(Rs::AlphaBlendEnable) {
             0 => None,
             _ => {
@@ -1135,12 +1169,10 @@ impl States {
                 // default white (ONE, ZERO), 16 SRCCOLOR2 and 17 INVSRCCOLOR2 of no second colour
                 // (ZERO, ONE), and its executor dies drawing with a factor 0 or past 17
                 // (d3d7bad2, 7, 12..22, 27..37)
-                let f = |s: Rs, dflt: Factor| match (Factor::parse(st(s)), seen, st(s)) {
-                    (Some(f), _, _) => Ok(f),
-                    (None, Seen::Soft, _) => { past(); Ok(dflt) }
-                    (None, Seen::Hal, 14 | 17) => { past(); Ok(Factor::One) }
-                    (None, Seen::Hal, 15 | 16) => { past(); Ok(Factor::Zero) }
-                    (None, Seen::Hal, _) => { past(); Err(Fail::Crash) }
+                let f = |s: Rs, dflt: Factor| {
+                    let raw = st(s);
+                    if Factor::parse(raw).is_none() { past(); }
+                    blend_factor_state(raw, seen == Seen::Hal, dflt)
                 };
                 Some((f(Rs::SrcBlend, Factor::One)?, f(Rs::DestBlend, Factor::Zero)?))
             }

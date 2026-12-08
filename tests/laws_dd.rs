@@ -216,6 +216,40 @@ fn render_state_defaults_read_back() {
 
 
 
+
+/// render-state values past their enumerations take the measured effective values: software
+/// defaults, the HAL's Direct3D 9 wrapping/factor range, and its crash cases.
+#[test]
+fn states_past_their_enumerations_follow_the_drawer_rules() {
+    use kikizake::model::d3d7::{alpha_state, blend_factor_state, cull_state, fill_state, shade_state_flat, zfunc_state, Cmp, Cull, Factor, Fill};
+    for hal in [false, true] {
+        for v in [0, 1, 2, 3, 4, 8, 9, 10, 13, 14, 15, 16, 17, 18, 255, u32::MAX] {
+            let cw = match v { 1 => Cull::None, 2 => Cull::Cw, 3 => Cull::Ccw, _ if hal => Cull::Ccw, _ => Cull::None };
+            assert_eq!(cull_state(v, hal), cw);
+            let fw = if v == 1 { Fill::Point } else if v == 2 { Fill::Wireframe } else { Fill::Solid };
+            assert_eq!(fill_state(v), fw);
+            assert_eq!(shade_state_flat(v), v == 1);
+            let zw = Cmp::parse(v).unwrap_or(if hal { Cmp::parse((v.wrapping_sub(1) & 7) + 1).unwrap() } else { Cmp::LessEqual });
+            assert_eq!(zfunc_state(v, hal), Some(zw));
+            match (Cmp::parse(v), hal) {
+                (Some(f), _) => assert_eq!(alpha_state(true, v, 0x1ff, hal).unwrap(), Some((f, 255))),
+                (None, false) => assert_eq!(alpha_state(true, v, 0x1ff, hal).unwrap(), None),
+                (None, true) => assert!(alpha_state(true, v, 0x1ff, hal).is_err()),
+            }
+            for default in [Factor::One, Factor::Zero] {
+                match (Factor::parse(v), hal, v) {
+                    (Some(f), _, _) => assert_eq!(blend_factor_state(v, hal, default).unwrap(), f),
+                    (None, false, _) => assert_eq!(blend_factor_state(v, hal, default).unwrap(), default),
+                    (None, true, 14 | 17) => assert_eq!(blend_factor_state(v, hal, default).unwrap(), Factor::One),
+                    (None, true, 15 | 16) => assert_eq!(blend_factor_state(v, hal, default).unwrap(), Factor::Zero),
+                    (None, true, _) => assert!(blend_factor_state(v, hal, default).is_err()),
+                }
+            }
+        }
+        assert_eq!(alpha_state(false, 0, 0, hal).unwrap(), None);
+    }
+}
+
 /// point fill rasterizes one pixel per vertex at the measured rounding, and Gouraud uses each
 /// vertex's own color on version 7 while the version 2/3 rasterizers use the first vertex's.
 #[test]
