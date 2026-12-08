@@ -1795,3 +1795,20 @@ fn long_endpoints_match_the_windows_line_images() {
         }
     }
 }
+
+/// color fills write the pixel-format value to every pixel and drop bits above the surface mask;
+/// rectangle and format boundaries are enumerated.
+#[test]
+fn color_fills_mask_to_the_surface_format() {
+    for (fmt, bpp) in [("8", 1usize), ("565", 2), ("24", 3), ("32", 4)] {
+        let bits = bpp * 8;
+        for v in [0u32, 1, 0x7f, 0xff, 0x1234_5678, 0xffff_ffff] {
+            let out = run(&format!("dd\nddsurf 0 3 2 {fmt}\nddcolor 0 all {v:#x}\ndddump 0\n"));
+            let mask = if bits == 32 { u32::MAX } else { (1u32 << bits) - 1 };
+            let px = (v & mask).to_le_bytes()[..bpp].iter().map(|b| format!("{b:02x}")).collect::<String>();
+            assert_eq!(rows(&out, "dd 0"), vec![px.repeat(3); 2], "{fmt} {v:#x}");
+        }
+    }
+    let out = run("dd\nddsurf 0 4 3 565\nddcolor 0 1 1 3 2 0xffffffff\ndddump 0\n");
+    assert_eq!(rows(&out, "dd 0"), ["0000000000000000", "0000ffffffff0000", "0000000000000000"]);
+}
