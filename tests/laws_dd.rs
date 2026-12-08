@@ -1812,3 +1812,19 @@ fn color_fills_mask_to_the_surface_format() {
     let out = run("dd\nddsurf 0 4 3 565\nddcolor 0 1 1 3 2 0xffffffff\ndddump 0\n");
     assert_eq!(rows(&out, "dd 0"), ["0000000000000000", "0000ffffffff0000", "0000000000000000"]);
 }
+
+/// every ordered pair of surfaces with different pixel formats rejects a blit as unsupported
+/// and leaves the destination untouched.
+#[test]
+fn blits_between_different_formats_are_unsupported() {
+    for a in ["8", "565", "24", "32"] {
+        for b in ["8", "565", "24", "32"] {
+            if a == b { continue }
+            let text = format!("dd\nddsurf 0 2 2 {a}\nddsurf 1 2 2 {b}\nddblt 0 0 0 2 2 1 0 0 2 2\ndddump 0\n");
+            let out = run(&text);
+            assert!(out.iter().any(|l| l == "ret 80004001"), "{a} <- {b}: {out:?}");
+            let bytes = match a { "8" => 2, "565" => 4, "24" => 6, _ => 8 };
+            assert_eq!(rows(&out, "dd 0"), vec!["00".repeat(bytes); 2], "{a} <- {b}");
+        }
+    }
+}
