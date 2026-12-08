@@ -2062,3 +2062,29 @@ fn clipper_states_lists_and_blts_follow_the_rules() {
     let gone = run(&format!("{base}ddclip 0 0 0 1 1\nddclip 0 none\nddcliplist 0\n"));
     assert!(gone.iter().any(|l| l == "cliplist clipper hr 88760238"), "{gone:?}");
 }
+
+/// flipping chains validate their capability bits, primary chains require exclusive mode, flips
+/// rotate the chain, targeted flips exchange two buffers, and non-front/self targets refuse.
+#[test]
+fn flip_chains_rotate_exchange_and_validate_caps() {
+    let bad3d = run("dd\nddchain 0 1 4 2 3ddevice\n");
+    assert!(bad3d.iter().any(|l| l == "chain hr 88760064"), "{bad3d:?}");
+    let primary = run("dd\nddchain 0 1 4 2 primary\nddcoop exclusive\nddchain 0 1 4 2 primary\nddchain 2 0 4 2 primary\n");
+    assert!(primary.iter().any(|l| l == "chain hr 887600e1"), "{primary:?}");
+    assert!(primary.iter().any(|l| l == "chain 2"), "{primary:?}");
+    assert!(primary.iter().any(|l| l == "chain hr 88760234"), "{primary:?}");
+    let text = concat!(
+        "dd\nddchain 0 2 1 1 offscreen sysmem\n",
+        "ddcolor 0 all 1\nddcolor 1 all 2\nddcolor 2 all 3\n",
+        "ddflip 0 -\ndddump 0\ndddump 1\ndddump 2\n",
+        "ddflip 0 2\ndddump 0\ndddump 1\ndddump 2\n",
+        "ddflip 1 -\nddflip 0 0\n"
+    );
+    let out = run(text);
+    let rows0: Vec<Vec<String>> = out.iter().enumerate().filter(|(_, l)| l.starts_with("dd 0 ") || l.starts_with("dd 1 ") || l.starts_with("dd 2 ")).map(|(i, _)| out[i + 1..i + 2].to_vec()).collect();
+    assert_eq!(rows0, vec![
+        vec!["02000000".to_string()], vec!["03000000".to_string()], vec!["01000000".to_string()],
+        vec!["01000000".to_string()], vec!["03000000".to_string()], vec!["02000000".to_string()],
+    ], "{out:?}");
+    assert_eq!(out.iter().filter(|l| *l == "flip 88760246").count(), 2, "{out:?}");
+}

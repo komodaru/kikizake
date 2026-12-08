@@ -1303,3 +1303,4 @@ tests/laws_dd.rs::dc_metadata_and_outside_pixels_follow_the_table exhaustive DDR
 tests/laws_dd.rs::fast_bothkeys_and_basic_dc_drawing_follow_the_rules exhaustive DDRAW.FAST.BOTHKEYS DDRAW.DC.FILL DDRAW.DC.PIXEL DDRAW.DC.NOPAL DDRAW.DC.NEAREST
 tests/laws_dd.rs::lock_writes_pixels_and_padding_by_byte_address exhaustive DDRAW.LOCK.WRITE DDRAW.LOCK.PADDING
 tests/laws_dd.rs::clipper_states_lists_and_blts_follow_the_rules exhaustive DDRAW.CLIP.SET DDRAW.CLIP.LIST DDRAW.CLIP.NONE DDRAW.CLIP.NOLIST DDRAW.CLIP.FAST DDRAW.CLIP.BLT
+tests/laws_dd.rs::flip_chains_rotate_exchange_and_validate_caps exhaustive DDRAW.CHAIN DDRAW.FLIP DDRAW.FLIP.PRIMARY DDRAW.FLIP.TARGET
