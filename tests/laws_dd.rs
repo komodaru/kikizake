@@ -1991,7 +1991,7 @@ fn palette_tables_ranges_and_reserved_entries_follow_the_rules() {
     assert!(out.iter().any(|l| l == "pal 00000000"), "{out:?}");
     assert!(out.iter().any(|l| l == "pal ffffff00"), "{out:?}");
     let want: String = pal_entries(9).iter().take(2).flatten().map(|b| format!("{b:02x}")).collect();
-    let out = run("dd\nddpal 0 7 4bit\nddpalset 0 1 2 9\nddpalget 0 1 2\n");
+    let out = run("dd\nddpal 0 7 4bit\nddpalset 0 0 {n} 9\nddpalget 0 1 2\n");
     assert!(out.iter().any(|l| l == &format!("pal {want}")), "{out:?}");
 }
 
@@ -2087,4 +2087,23 @@ fn flip_chains_rotate_exchange_and_validate_caps() {
         vec!["01000000".to_string()], vec!["03000000".to_string()], vec!["02000000".to_string()],
     ], "{out:?}");
     assert_eq!(out.iter().filter(|l| *l == "flip 88760246").count(), 2, "{out:?}");
+}
+
+/// DDPCAPS_8BITENTRIES moves one byte per entry through the PALETTEENTRY array: creation and
+/// Set/Get use the first bytes of the flattened RGBA entries, with the unread bytes left 0xcc.
+#[test]
+fn palette_entries8_move_one_byte_per_entry() {
+    for (flag, n) in [("1bit", 2usize), ("2bit", 4), ("4bit", 16)] {
+        let flat: Vec<u8> = pal_entries(7).iter().flatten().copied().collect();
+        let hex = |b: &[u8]| b.iter().map(|v| format!("{v:02x}")).collect::<String>();
+        let out = run(&format!("dd\nddpal 0 7 {flag} 8bitentries\nddpalget 0 0 {n}\n"));
+        let want = format!("pal {}{}", hex(&flat[..n]), "cc".repeat(3 * n));
+        assert!(out.iter().any(|l| l == &want), "{flag}: {out:?}");
+        let new: Vec<u8> = pal_entries(9).iter().flatten().copied().collect();
+        let mut after = flat.clone();
+        after[..n].copy_from_slice(&new[..n]);
+        let out = run(&format!("dd\nddpal 0 7 {flag} 8bitentries\nddpalset 0 0 {n} 9\nddpalget 0 0 {n}\n"));
+        let want = format!("pal {}{}", hex(&after[..n]), "cc".repeat(3 * n));
+        assert!(out.iter().any(|l| l == &want), "{flag} set: {out:?}");
+    }
 }
