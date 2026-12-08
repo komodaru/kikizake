@@ -1327,3 +1327,47 @@ mod wmp_frames {
         }
     }
 }
+
+/// clipping and CopyPixels agree exhaustively on small bitmaps: valid rectangles copy their
+/// rows, negative origins overflow, empty/outside rectangles and short strides are invalid, and
+/// the buffer bound is exact.
+#[test]
+fn clip_and_copy_rectangles_are_exhaustive_on_small_bitmaps() {
+    for f in FMTS {
+        for w in 1..=3u32 {
+            for h in 1..=2u32 {
+                let src = img(f, w, h, w * 11 + h);
+                for x in 0..w {
+                    for y in 0..h {
+                        for cw in 1..=w - x {
+                            for ch in 1..=h - y {
+                                let clipped = wi::clip(&src, x, y, cw, ch);
+                                let (hr, rows) = wi::copy(&src, Some((x as i64, y as i64, cw as i64, ch as i64)), None);
+                                assert_eq!(hr, 0, "{f} {x},{y} {cw}x{ch}");
+                                let (whole_hr, whole_rows) = wi::copy(&clipped, None, None);
+                                assert_eq!(whole_hr, 0);
+                                assert_eq!(rows, whole_rows, "{f} clip/copy {x},{y} {cw}x{ch}");
+                                assert_eq!(rows.len(), ch as usize);
+                                let row = wi::stride(f, cw) as i64;
+                                assert!(rows.iter().all(|r| r.len() == row as usize));
+                                for extra in 0..2i64 {
+                                    let stride = row + extra;
+                                    let need = stride * (ch as i64 - 1) + row;
+                                    assert_eq!(wi::copy(&src, Some((x as i64, y as i64, cw as i64, ch as i64)), Some((stride, need))).0, 0);
+                                    assert_eq!(wi::copy(&src, Some((x as i64, y as i64, cw as i64, ch as i64)), Some((stride, need - 1))).0, wi::INSUFFICIENT_BUFFER);
+                                }
+                                assert_eq!(wi::copy(&src, Some((x as i64, y as i64, cw as i64, ch as i64)), Some((row - 1, 1 << 20))).0, wi::E_INVALIDARG);
+                            }
+                        }
+                    }
+                }
+                for rect in [(-1, 0, 1, 1), (0, -1, 1, 1)] {
+                    assert_eq!(wi::copy(&src, Some(rect), None).0, wi::ARITHMETIC_OVERFLOW, "{f} negative");
+                }
+                for rect in [(0, 0, 0, 1), (0, 0, 1, 0), (w as i64, 0, 1, 1), (0, h as i64, 1, 1), (0, 0, w as i64 + 1, 1)] {
+                    assert_eq!(wi::copy(&src, Some(rect), None).0, wi::E_INVALIDARG, "{f} bad rect {rect:?}");
+                }
+            }
+        }
+    }
+}
