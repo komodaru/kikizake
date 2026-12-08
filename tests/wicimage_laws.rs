@@ -1535,3 +1535,20 @@ end");
     let out = kikizake::model::run_case(&kikizake::case::parse_cases(text)[0]).unwrap();
     assert_eq!(&out[1..], ["wsrcpal 88982f45 type 0 count 0 bw 0 gray 0 alpha 0"]);
 }
+
+/// selecting an existing decoder frame succeeds, while an index past the frames fails with
+/// WINCODEC_ERR_FRAMEMISSING and leaves the current source untouched.
+#[test]
+fn frame_selection_and_missing_error_are_exact() {
+    let px = vec![0u8; 12 * 3];
+    let bmp = kikizake::generators::wicimage_bmp(40, 4, 3, 24, 0, [0; 4], 0, &[], &px, false, (0, 0));
+    let hex = bmp.iter().map(|b| format!("{b:02x}")).collect::<String>();
+    let text = format!("case law\nwdecode {hex}\nwframe 0\nwinfo\nwframe 1\nwinfo\nwframe -1\nwinfo\nend");
+    let out = kikizake::model::run_case(&kikizake::case::parse_cases(&text)[0]).unwrap();
+    assert_eq!(out[1], "wframe 00000000");
+    assert_eq!(out[2], "winfo 00000000 4 3 bgr24 96.000 96.000");
+    assert_eq!(out[3], "wframe 88982f62");
+    assert_eq!(out[4], out[2]);
+    assert_eq!(out[5], "wframe 88982f62");
+    assert_eq!(out[6], out[2]);
+}
