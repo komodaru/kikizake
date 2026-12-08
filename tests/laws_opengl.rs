@@ -2540,6 +2540,83 @@ fn pixel_format_requests_use_windows_field_widths_at_every_entry_point() {
     }
 }
 
+
+/// ChoosePixelFormat is the first format with the least measured weighted mismatch. The
+/// enumerating values are the equivalence classes of the finite comparisons: every table color,
+/// the table alpha/accumulation/depth boundaries and their neighbors, and every type kind.
+#[test]
+fn choose_pixel_format_is_the_first_least_mismatch() {
+    use kikizake::model::opengl::{choose, formats};
+    let table = formats();
+    let weight = |f: &kikizake::model::opengl::Pfd, ty: u32, color: u32, alpha: u32, accum: u32, depth: u32| {
+        let mut p = 0;
+        if accum > 0 && f.accum < accum { p += 3; }
+        if accum > 0 && f.accum > accum { p += 1; }
+        if f.ty != ty { p += 2; }
+        if color > 0 && f.color != color { p += 1; }
+        if f.rgba[3].0 < alpha { p += 2; }
+        if f.depth < depth { p += 7; } else { p += (f.depth - depth) / 16; }
+        p
+    };
+    for flags in [0, 1, 4, 5, 8, 0xc, 0x20, 0xffff_ffff] {
+        for ty in [0, 1, 2, 255] {
+            for color in [0, 1, 4, 8, 16, 24, 32, 33, 255] {
+                for alpha in [0, 1, 8, 9, 255] {
+                    for accum in [0, 1, 15, 16, 17, 31, 32, 33, 63, 64, 65, 255] {
+                        for depth in [0, 1, 15, 16, 17, 31, 32, 33, 47, 48, 49, 64, 255] {
+                            let mut best = (u32::MAX, 0);
+                            for (i, f) in table.iter().enumerate() {
+                                if flags & PFD_DRAW_TO_WINDOW != 0 && f.flags & PFD_DRAW_TO_WINDOW == 0 {
+                                    continue;
+                                }
+                                let p = weight(f, ty, color, alpha, accum, depth);
+                                if p < best.0 {
+                                    best = (p, i + 1);
+                                }
+                            }
+                            let req = [i64::from(flags), i64::from(ty), i64::from(color), i64::from(alpha), i64::from(accum), i64::from(depth), 8];
+                            assert_eq!(choose(&req), best.1, "flags {flags:x} type {ty} color {color} alpha {alpha} accum {accum} depth {depth}");
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// On a DIB section every pixel-format index follows the table: a format without
+/// PFD_DRAW_TO_BITMAP is ERROR_INVALID_PARAMETER, one of the wrong color depth is
+/// ERROR_INVALID_FUNCTION, and a good one creates a current context which release unbinds.
+/// Zero and the first indices past the table are invalid parameter.
+#[test]
+fn dib_pixel_format_lifecycle_follows_the_format_table() {
+    use kikizake::model::opengl::formats;
+    let table = formats();
+    for bpp in [4, 8, 16, 24, 32] {
+        for index in 0..=table.len() + 2 {
+            let mut input = format!("case pfd\nglctx {bpp} {index}\nglcur\n");
+            let mut expected = Vec::new();
+            let good = index.checked_sub(1).and_then(|i| table.get(i));
+            match good {
+                None => expected.push(String::from("glctx set failed 87")),
+                Some(f) if f.flags & PFD_DRAW_TO_BITMAP == 0 => expected.push(String::from("glctx set failed 87")),
+                Some(f) if f.color != bpp => expected.push(String::from("glctx set failed 1")),
+                Some(_) => expected.push(format!("glctx ok {index}")),
+            }
+            if good.is_some_and(|f| f.flags & PFD_DRAW_TO_BITMAP != 0 && f.color == bpp) {
+                expected.push(String::from("glcur 1 1"));
+                input.push_str("glrelease\nglcur\n");
+                expected.extend([String::from("glrelease 1 1"), String::from("glcur 0 0")]);
+            } else {
+                expected.push(String::from("glcur 0 0"));
+            }
+            input.push_str("end\n");
+            let cases = kikizake::case::parse_cases(&input);
+            assert_eq!(kikizake::model::run_case(&cases[0]).unwrap(), expected, "bpp {bpp} index {index}");
+        }
+    }
+}
+
 #[test]
 fn light_defaults_match_native_queries_and_write_widths() {
     use std::fmt::Write;
