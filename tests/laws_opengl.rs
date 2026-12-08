@@ -4847,3 +4847,41 @@ fn accum_pixeltransfer_and_fog_validation_tables_are_exhaustive() {
         assert_eq!(&out[1..], ["glerr 500"], "bad fog pname {p:#x}");
     }
 }
+
+/// glClear accepts exactly the four buffer mask bits, writes the color clear value only inside
+/// the scissor box, rounds color channels to nearest for eight-bit channels while truncating
+/// alpha into alpha bits, and reads alpha as one when the framebuffer has no alpha bits.
+#[test]
+fn clear_mask_scissor_and_channel_conversion_tables_are_exhaustive() {
+    for mask in 0..32u32 {
+        let out = gl_law_run(&format!("gl glClear {mask:#x}\nglerr"));
+        let valid = mask & !0x4700 == 0;
+        assert_eq!(&out[1..], [if valid { "glerr 0" } else { "glerr 501" }], "clear mask {mask:#x}");
+    }
+    for bad in [0x800u32, 0x1000, 0x2000, 0xffff_ffff] {
+        let out = gl_law_run(&format!("gl glClear {bad:#x}\nglerr"));
+        assert_eq!(&out[1..], ["glerr 501"], "bad clear mask {bad:#x}");
+    }
+
+    let out = gl_law_run(concat!(
+        "gl glEnable 0xc11\n",
+        "gl glScissor 0 0 1 1\n",
+        "gl glClearColor 1 1 1 1\n",
+        "gl glClear 0x4000\n",
+        "glread 0 0 1 1 0x1908 0x1401 4\n",
+        "glread 1 0 1 1 0x1908 0x1401 4\n",
+        "glread 0 1 1 1 0x1908 0x1401 4\n",
+        "glerr"
+    ));
+    assert_eq!(&out[1..], ["read ffffffff", "read 000000ff", "read 000000ff", "glerr 0"]);
+
+    for (v, color, alpha) in [
+        ("0.25", 0x40u8, 0x3fu8), ("0.3", 0x4d, 0x4c), ("0.5", 0x80, 0x7f),
+        ("0.75", 0xbf, 0xbf), ("1", 0xff, 0xff),
+    ] {
+        let text = format!("case alpha\nglctx 32 choose 0x38 0 32 8 0 32 8\ngl glClearColor {v} {v} {v} {v}\ngl glClear 0x4000\nglread 0 0 1 1 0x1908 0x1401 4\nglerr\nend\n");
+        let case = kikizake::case::parse_cases(&text);
+        let out = kikizake::model::run_case(&case[0]).unwrap();
+        assert_eq!(&out[1..], [format!("read {color:02x}{color:02x}{color:02x}{alpha:02x}"), "glerr 0".to_string()], "alpha clear {v}");
+    }
+}
