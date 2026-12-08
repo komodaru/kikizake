@@ -1358,3 +1358,4 @@ tests/laws_opengl.rs::accum_pixeltransfer_and_fog_validation_tables_are_exhausti
 tests/laws_opengl.rs::clear_mask_scissor_and_channel_conversion_tables_are_exhaustive exhaustive GL.CLEAR GL.CLEAR.VALUE GL.CLEAR.ALPHA GL.COLOR.TOFIXED GL.COLOR.NOALPHA
 tests/laws_opengl.rs::color_float_and_unsigned_byte_conversion_tables_are_exhaustive exhaustive GL.COLOR.F GL.COLOR.UB
 tests/laws_opengl.rs::normal_state_and_vertex_outside_begin_are_exact exhaustive GL.NORMAL GL.VERTEX.OUTSIDE
+tests/laws_opengl.rs::alpha_test_fixed_point_comparison_table_is_exhaustive exhaustive GL.ALPHA.TEST

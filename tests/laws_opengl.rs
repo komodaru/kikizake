@@ -4931,3 +4931,33 @@ fn normal_state_and_vertex_outside_begin_are_exact() {
     ));
     assert_eq!(&out[1..], ["read 000000ff", "glerr 0"]);
 }
+
+/// alpha testing converts the fragment alpha to eight bits rounded and the reference truncated,
+/// then applies the eight-way comparison table.
+#[test]
+fn alpha_test_fixed_point_comparison_table_is_exhaustive() {
+    fn cmp(f: u32, a: u64, b: u64) -> bool {
+        match f {
+            0x200 => false,
+            0x201 => a < b,
+            0x202 => a == b,
+            0x203 => a <= b,
+            0x204 => a > b,
+            0x205 => a != b,
+            0x206 => a >= b,
+            _ => true,
+        }
+    }
+    for func in 0x200..=0x207u32 {
+        for (av, rv) in [(0.0f32, 0.0f32), (0.25, 0.25), (0.5, 0.5), (0.25, 0.5), (0.5, 0.25), (1.0, 1.0)] {
+            let text = format!(
+                "gl glEnable 0xbc0\ngl glAlphaFunc {func:#x} {rv}\ngl glColor4f 1 0 0 {av}\ngl glRectf -1 -1 1 1\nglread 8 8 1 1 0x1908 0x1401 4\nglerr"
+            );
+            let out = gl_law_run(&text);
+            let a = (av * 255.0 + 0.5).floor() as u64;
+            let r = (rv * 255.0).floor() as u64;
+            let px = if cmp(func, a, r) { "read ff0000ff" } else { "read 000000ff" };
+            assert_eq!(&out[1..], [px, "glerr 0"], "alpha func {func:#x} a {av} r {rv}");
+        }
+    }
+}
