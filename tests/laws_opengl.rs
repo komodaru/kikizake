@@ -5357,3 +5357,36 @@ fn attribute_pop_restores_group_state() {
     ));
     assert_eq!(&out[1..], ["get b11 = 40a00000", "get 8038 = 3f000000", "glerr 0"]);
 }
+
+/// glTexSubImage2D replaces exactly the requested rectangle in row order and rejects rectangles
+/// past the level without changing it.
+#[test]
+fn texture_subimage_replacement_table_is_exact() {
+    let base = generated_bytes(10, 64);
+    let sub = generated_bytes(20, 16);
+    let mut texel = base.clone();
+    for row in 0..2 {
+        for col in 0..2 {
+            let dst = ((row + 1) * 4 + col + 1) * 4;
+            let src = (row * 2 + col) * 4;
+            texel[dst..dst + 4].copy_from_slice(&sub[src..src + 4]);
+        }
+    }
+    let hex: String = texel.iter().map(|x| format!("{x:02x}")).collect();
+    let out = gl_law_run(concat!(
+        "gl glPixelStorei 0xcf5 1\n",
+        "gltex 3553 0 4 4 4 0 6408 5121 10 64\n",
+        "gltexsub 3553 0 1 1 2 2 6408 5121 20 16\n",
+        "glteximg 3553 0 0x1908 0x1401 64\nglerr"
+    ));
+    assert_eq!(&out[1..], [format!("read {hex}"), "glerr 0".to_string()]);
+
+    let out = gl_law_run(concat!(
+        "gl glPixelStorei 0xcf5 1\n",
+        "gltex 3553 0 4 4 4 0 6408 5121 10 64\n",
+        "gltexsub 3553 0 3 0 2 1 6408 5121 20 8\n",
+        "glteximg 3553 0 0x1908 0x1401 64\nglerr"
+    ));
+    let unchanged: String = base.iter().map(|x| format!("{x:02x}")).collect();
+    assert_eq!(&out[1..], [format!("read {unchanged}"), "glerr 501".to_string()]);
+}
