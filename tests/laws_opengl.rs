@@ -5047,3 +5047,42 @@ fn texture_binding_target_table_is_exact() {
     ));
     assert_eq!(&out[1..], ["get 8068 = 0", "get 8069 = 7", "glerr 502", "istex 1", "glerr 0"]);
 }
+
+/// texture parameters have the measured defaults, accept exactly their finite filter/wrap enum
+/// sets, leave rejected values unchanged, and clamp priority.
+#[test]
+fn texture_parameter_defaults_and_enum_tables_are_exact() {
+    let out = gl_law_run(concat!(
+        "gltexq param 0xde1 0x2801 i 1\n",
+        "gltexq param 0xde1 0x2800 i 1\n",
+        "gltexq param 0xde1 0x2802 i 1\n",
+        "gltexq param 0xde1 0x2803 i 1\n",
+        "gltexq param 0xde1 0x1004 f 4\n",
+        "gltexq param 0xde1 0x8066 f 1\n",
+        "glerr"
+    ));
+    assert_eq!(&out[1..], ["texq 9986", "texq 9729", "texq 10497", "texq 10497", "texq 0 0 0 0", "texq 1", "glerr 0"]);
+
+    for mag in [0x2600u32, 0x2601] {
+        let out = gl_law_run(&format!("gl glTexParameteri 0xde1 0x2800 {mag}\ngltexq param 0xde1 0x2800 i 1\nglerr"));
+        assert_eq!(&out[1..], [format!("texq {mag}"), "glerr 0".to_string()]);
+    }
+    for min in [0x2600u32, 0x2601, 0x2700, 0x2701, 0x2702, 0x2703] {
+        let out = gl_law_run(&format!("gl glTexParameteri 0xde1 0x2801 {min}\ngltexq param 0xde1 0x2801 i 1\nglerr"));
+        assert_eq!(&out[1..], [format!("texq {min}"), "glerr 0".to_string()]);
+    }
+    for wrap in [0x2900u32, 0x2901] {
+        for p in [0x2802u32, 0x2803] {
+            let out = gl_law_run(&format!("gl glTexParameteri 0xde1 {p:#x} {wrap}\ngltexq param 0xde1 {p:#x} i 1\nglerr"));
+            assert_eq!(&out[1..], [format!("texq {wrap}"), "glerr 0".to_string()]);
+        }
+    }
+    for (p, initial) in [(0x2800u32, 9729), (0x2801, 9986), (0x2802, 10497), (0x2803, 10497)] {
+        let out = gl_law_run(&format!("gl glTexParameteri 0xde1 {p:#x} 0x9999\ngltexq param 0xde1 {p:#x} i 1\nglerr"));
+        assert_eq!(&out[1..], [format!("texq {initial}"), "glerr 500".to_string()]);
+    }
+    let out = gl_law_run("gl glTexParameterf 0xde1 0x8066 2\ngltexq param 0xde1 0x8066 f 1\nglerr");
+    assert_eq!(&out[1..], ["texq 1", "glerr 0"]);
+    let out = gl_law_run("gl glTexParameterf 0xde1 0x8066 -1\ngltexq param 0xde1 0x8066 f 1\nglerr");
+    assert_eq!(&out[1..], ["texq 0", "glerr 0"]);
+}
