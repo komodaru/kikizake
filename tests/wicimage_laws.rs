@@ -206,6 +206,66 @@ fn bmp_short_files_have_exact_error_boundaries() {
     }
 }
 
+
+fn widen_field(v: u32, bits: u32) -> u8 {
+    if bits >= 8 { return (v >> (bits - 8)) as u8 }
+    let (mut out, mut have) = (0u32, 0u32);
+    while have < 8 {
+        out = out << bits | v;
+        have += bits;
+    }
+    (out >> (have - 8)) as u8
+}
+
+/// Nonstandard BMP bit fields are expanded or narrowed exactly: exhaustive 4-bit replication,
+/// exhaustive 10-bit high-byte narrowing in every channel, RGBA byte order, and every 565
+/// reversed color.
+#[test]
+fn bmp_bit_fields_expand_and_narrow_exactly() {
+    fn decode_fields(bpp: u32, masks: [u32; 4], vals: &[u32]) -> Img {
+        let w = vals.len() as u32;
+        let stride = (w * bpp).div_ceil(32) * 4;
+        let mut px = vec![0u8; stride as usize];
+        for (i, &v) in vals.iter().enumerate() {
+            let at = i * bpp as usize / 8;
+            if bpp == 16 { px[at..at + 2].copy_from_slice(&(v as u16).to_le_bytes()) } else { px[at..at + 4].copy_from_slice(&v.to_le_bytes()) }
+        }
+        let f = kikizake::generators::wicimage_bmp(40, w as i32, 1, bpp, 3, masks, 0, &[], &px, false, (0, 0));
+        wi::decode(&f).unwrap().unwrap().frames[0].clone().unwrap().pixels().unwrap()
+    }
+
+    let vals444: Vec<u32> = (0..4096).collect();
+    let img = decode_fields(16, [0x0f00, 0x00f0, 0x000f, 0xf000], &vals444);
+    for (x, &v) in vals444.iter().enumerate() {
+        let (r, g, b) = (v >> 8 & 15, v >> 4 & 15, v & 15);
+        assert_eq!(img.get(x as u32, 0), vec![b as u8 * 17, g as u8 * 17, r as u8 * 17, 0]);
+    }
+
+    for (ch, shift) in [(0usize, 20u32), (1, 10), (2, 0)] {
+        let vals: Vec<u32> = (0..1024u32).map(|v| v << shift).collect();
+        let img = decode_fields(32, [0x3ff0_0000, 0x000f_fc00, 0x0000_03ff, 0], &vals);
+        for (x, &v) in vals.iter().enumerate() {
+            let level = v >> shift;
+            let mut want = vec![0u8, 0, 0, 0];
+            want[2 - ch] = (level >> 2) as u8;
+            assert_eq!(img.get(x as u32, 0), want, "channel {ch} level {level}");
+        }
+    }
+
+    let vals: Vec<u32> = (0..256u32).map(|v| v | v << 8 | v << 16 | v << 24).collect();
+    let img = decode_fields(32, [0x0000_00ff, 0x0000_ff00, 0x00ff_0000, 0xff00_0000], &vals);
+    for x in 0..256u32 {
+        assert_eq!(img.get(x, 0), vec![x as u8, x as u8, x as u8, 0]);
+    }
+
+    let vals565: Vec<u32> = (0..65536).collect();
+    let img = decode_fields(16, [0x001f, 0x07e0, 0xf800, 0], &vals565);
+    for (x, &v) in vals565.iter().enumerate() {
+        let (r, g, b) = (v & 31, v >> 5 & 63, v >> 11);
+        assert_eq!(img.get(x as u32, 0), vec![widen_field(b, 5), widen_field(g, 6), widen_field(r, 5), 0], "{v:04x}");
+    }
+}
+
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(300))]
 
