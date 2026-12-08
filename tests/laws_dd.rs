@@ -2006,3 +2006,12 @@ fn palette_attachment_follows_surface_format_and_lifetime() {
     let wrong = run("dd\nddsurf 0 1 1 32\nddpal 0 7 8bit\nddsetpal 0 0\nddsurf 1 1 1 8\nddpal 1 7 4bit\nddsetpal 1 1\n");
     assert_eq!(wrong.iter().filter(|l| *l == "setpal hr 88760091").count(), 2, "{wrong:?}");
 }
+
+/// a surface DC reports the display bit count with the surface bitmap dimensions, and points
+/// outside the surface are CLR_INVALID for both read and write forms.
+#[test]
+fn dc_metadata_and_outside_pixels_follow_the_table() {
+    let out = run("dd\nddsurf 0 3 2 565\nddgetdc 0\ndcbpp 0\ndcget 0 -1 0\ndcpix 0 3 0 #ffffff\n");
+    assert!(out.iter().any(|l| l == "dcbpp 32 16 3 2"), "{out:?}");
+    assert_eq!(out.iter().filter(|l| *l == "pixel invalid").count(), 2, "{out:?}");
+}
