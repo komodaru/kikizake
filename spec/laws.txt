@@ -1312,3 +1312,5 @@ tests/laws_d2d.rs::geometry_creation_paths_and_counts_follow_the_tables exhausti
 tests/laws_d2d.rs::target_brush_info_dpi_tags_and_state_are_the_measured_tables exhaustive D2D.TARGET D2D.BRUSH D2D.RT.INFO D2D.RT.DPI D2D.RT.TAGS D2D.RT.STATE
 tests/laws_d2d.rs::rectangle_comparison_is_closed_set_order_on_the_lattice exhaustive D2D.CMP
 tests/laws_d2d.rs::rectangle_bounds_normalize_on_the_finite_lattice exhaustive D2D.BOUNDS.RECT
+tests/laws_d2d.rs::rotate_nan_and_skew_matrices_match_bit_for_bit exhaustive D2D.ROT.NAN D2D.SKEW
+tests/laws_d2d.rs::color_space_conversion_is_exhaustive_on_the_channel_lattice exhaustive D2D.CS.OTHER D2D.CS.SAME D2D.CS.CLAMP D2D.CS.CURVE

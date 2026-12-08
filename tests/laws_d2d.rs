@@ -1288,3 +1288,73 @@ fn rectangle_bounds_normalize_on_the_finite_lattice() {
     let got: Vec<String> = run(&text).into_iter().filter(|l| l.starts_with("bounds ")).collect();
     assert_eq!(got, want);
 }
+
+/// NaN/infinite rotate matrices and finite skew matrices follow the measured bit-level rules.
+#[test]
+fn rotate_nan_and_skew_matrices_match_bit_for_bit() {
+    let bits = |v: f32| format!("{:08x}", v.to_bits());
+    let mathex = |m: [f32; 6]| m.iter().map(|v| bits(*v)).collect::<Vec<_>>().join(" ");
+    let mut text = String::new();
+    let mut want = Vec::new();
+    for token in ["0x7fc00000", "0x7f800000", "0xff800000"] {
+        text.push_str(&format!("d2rot {token} 4 2\n"));
+        let nanbits = if token == "0x7fc00000" { 0x7fc00000 } else { 0xffc00000 };
+        let n = f32::from_bits(nanbits);
+        let neg = f32::from_bits(nanbits ^ 0x8000_0000);
+        want.push(format!("rot {}", mathex([n, n, neg, n, n, n])));
+    }
+    for (ax, ay, cx, cy) in [(0.0f32, 0.0, 0.0, 0.0), (30.0, -45.0, 4.0, 2.0), (89.0, 1.0, -3.0, 7.0), (-12.5, 17.25, 0.5, -2.0)] {
+        text.push_str(&format!("d2skew {ax} {ay} {cx} {cy}\n"));
+        let deg = std::f32::consts::PI / 180.0;
+        let tx = ((ax * deg) as f64).tan() as f32;
+        let ty = ((ay * deg) as f64).tan() as f32;
+        let m = [1.0, ty, tx, 1.0, cx - (cx + cy * tx), cy - (cx * ty + cy)];
+        want.push(format!("skew {}", mathex(m)));
+    }
+    assert_eq!(run(&text), want);
+}
+
+/// D2D1ConvertColorSpace is exhaustive over endpoint pairs and a channel lattice: invalid spaces
+/// zero the color, same spaces copy it, conversions clamp, preserve alpha, and use the measured
+/// piecewise sRGB curve bit for bit.
+#[test]
+fn color_space_conversion_is_exhaustive_on_the_channel_lattice() {
+    let bits = |v: f32| format!("{:08x}", v.to_bits());
+    let vals = [-0.25f32, 0.0, 0.001, 0.0031308, 0.01, 0.04045, 0.5, 1.0, 2.0, f32::NAN];
+    let srgb_to_linear = |v: f32| if v > 0.04045 { ((((v + 0.055) / 1.055) as f64).powf(2.4f32 as f64)) as f32 } else { v / 12.92 };
+    let linear_to_srgb = |v: f32| if v < 0.0031308 { v * 12.92 } else { 1.055 * ((v as f64).powf((1.0f32 / 2.4) as f64)) as f32 - 0.055 };
+    let convert = |from: i32, to: i32, c: [f32; 4]| {
+        if !(1..=2).contains(&from) || !(1..=2).contains(&to) {
+            return [0.0; 4];
+        }
+        if from == to {
+            return c;
+        }
+        let mut o = c;
+        for v in o.iter_mut().take(3) {
+            *v = if v.is_nan() || *v <= 0.0 { 0.0 } else if *v >= 1.0 { 1.0 } else if from == 1 { srgb_to_linear(*v) } else { linear_to_srgb(*v) };
+        }
+        o
+    };
+    let mut text = String::new();
+    let mut want = Vec::new();
+    for from in 0..=3 {
+        for to in 0..=3 {
+            let c = [0.25, 0.5, 0.75, 1.25];
+            text.push_str(&format!("d2cs {from} {to} 0x{} 0x{} 0x{} 0x{}\n", bits(c[0]), bits(c[1]), bits(c[2]), bits(c[3])));
+            want.push(format!("cs {}", convert(from, to, c).iter().map(|v| bits(*v)).collect::<Vec<_>>().join(" ")));
+        }
+    }
+    for &r in &vals {
+        for &g in &vals {
+            for &b in &vals {
+                for (from, to) in [(1, 2), (2, 1)] {
+                    let c = [r, g, b, -0.5];
+                    text.push_str(&format!("d2cs {from} {to} 0x{} 0x{} 0x{} 0x{}\n", bits(r), bits(g), bits(b), bits(c[3])));
+                    want.push(format!("cs {}", convert(from, to, c).iter().map(|v| bits(*v)).collect::<Vec<_>>().join(" ")));
+                }
+            }
+        }
+    }
+    assert_eq!(run(&text), want);
+}
