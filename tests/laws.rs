@@ -354,6 +354,71 @@ fn state_identity_distinguishes_zero_signs() {
 
 
 
+
+/// Direct3D 11 sampler validation over the whole 9-bit filter field and the finite enumeration
+/// boundaries: addresses, anisotropy, comparison filters, floating-point bias/LOD and border use.
+#[test]
+fn d3d11_sampler_validation_follows_the_filter_and_float_rules() {
+    let base = kikizake::generators::d3d11_base(Kind::Sampler);
+    let valid_low = [0, 1, 4, 5, 0x10, 0x11, 0x14, 0x15, 0x55];
+    for filter in 0..=0x1ffu32 {
+        let mut d = base.clone();
+        d[0] = filter;
+        assert_eq!(normalize(Kind::Sampler, &d).is_some(), valid_low.contains(&(filter & 0x7f)), "filter {filter:x}");
+    }
+    for field in 1..4 {
+        for v in 0..=6u32 {
+            let mut d = base.clone();
+            d[field] = v;
+            assert_eq!(normalize(Kind::Sampler, &d).is_some(), (1..=5).contains(&v), "address field {field} value {v}");
+        }
+    }
+    for filter in [0x15, 0x55] {
+        for v in [0, 1, 16, 17, u32::MAX] {
+            let mut d = base.clone();
+            d[0] = filter;
+            d[5] = v;
+            let n = normalize(Kind::Sampler, &d);
+            assert_eq!(n.is_some(), v <= 16, "filter {filter:x} aniso {v}");
+            if let Some(n) = n {
+                assert_eq!(n[5], if filter == 0x55 { v } else { 0 });
+            }
+        }
+    }
+    for filter in [0x15, 0x95] {
+        for v in 0..=9u32 {
+            let mut d = base.clone();
+            d[0] = filter;
+            d[6] = v;
+            let n = normalize(Kind::Sampler, &d);
+            assert_eq!(n.is_some(), filter == 0x15 || (1..=8).contains(&v), "filter {filter:x} cmp {v}");
+            if let Some(n) = n {
+                assert_eq!(n[6], if filter == 0x15 { 1 } else { v });
+            }
+        }
+    }
+    for bias in [-17.0f32, -16.0, -15.99, 0.0, 15.99, 16.0, f32::INFINITY, f32::NAN] {
+        let mut d = base.clone();
+        d[4] = bias.to_bits();
+        assert_eq!(normalize(Kind::Sampler, &d).is_some(), (-16.0..=15.99).contains(&bias), "bias {bias}");
+    }
+    for field in [11, 12] {
+        for bits in [0, 0x7f80_0000, 0x7fc0_0000] {
+            let mut d = base.clone();
+            d[field] = bits;
+            assert_eq!(normalize(Kind::Sampler, &d).is_some(), !f32::from_bits(bits).is_nan(), "lod field {field} bits {bits:08x}");
+        }
+    }
+    let mut d = base.clone();
+    d[11] = 0x4000_0000;
+    d[12] = 0;
+    assert!(normalize(Kind::Sampler, &d).is_some(), "MinLOD over MaxLOD is accepted");
+    let mut d = base.clone();
+    d[7..11].fill(0x3f80_0000);
+    let n = normalize(Kind::Sampler, &d).unwrap();
+    assert_eq!(&n[7..11], [0; 4], "border cleared without ADDRESS_BORDER");
+}
+
 /// Direct3D 11 rasterizer validation: fill/cull enumeration ranges, Boolean normalization,
 /// NaN clamps, and NaN versus infinite slope-scaled bias.
 #[test]

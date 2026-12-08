@@ -61,6 +61,7 @@ tests/laws_gdiloose.rs::two_figure_bound_reaches_the_lowest_end exhaustive GDI.R
 tests/laws_gdiloose.rs::fix_polygon_bound_rounds_the_lowest_end_up exhaustive GDI.RGN.LOOSE
 tests/laws_gdiloose.rs::copy_keeps_the_loose_bottom exhaustive GDI.RGN.LOOSE
 tests/laws_gdifont.rs::font_measures_are_the_clauses exhaustive GDI.TEXT.MEMFONT GDI.TEXT.FACE GDI.TEXT.TM GDI.TEXT.AVE GDI.TEXT.WIDTH GDI.TEXT.ABC GDI.TEXT.ABCEMPTY GDI.TEXT.EXTENT GDI.TEXT.EXTRAEXTENT
+tests/laws.rs::d3d11_sampler_validation_follows_the_filter_and_float_rules exhaustive D3D11.SAMPLER.ADDRESS D3D11.SAMPLER.ANISO D3D11.SAMPLER.BIAS D3D11.SAMPLER.BORDER D3D11.SAMPLER.CMP D3D11.SAMPLER.FILTER D3D11.SAMPLER.LOD
 tests/laws.rs::d3d11_raster_validation_follows_the_float_and_enum_rules exhaustive D3D11.RASTER.BOOL D3D11.RASTER.ENUM D3D11.RASTER.CLAMP D3D11.RASTER.SLOPE D3D11.RASTER.SLOPENAN
 tests/laws.rs::d3d11_depth_validation_follows_the_enumeration_boundaries exhaustive D3D11.DEPTH.BOOL D3D11.DEPTH.ENUM D3D11.DEPTH.OFF D3D11.STENCIL.OFF
 tests/laws.rs::normalization_is_idempotent pbt D3D11.DEDUP D3D11.BLEND.DISABLED D3D11.DEPTH.OFF D3D11.STENCIL.OFF D3D11.SAMPLER.CMP D3D11.SAMPLER.BORDER
