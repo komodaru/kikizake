@@ -4451,3 +4451,43 @@ fn matrix_generation_functions_follow_the_float_tables() {
         assert_eq!(&out[1..], [format!("get ba6 = {}", matrix_bits(&matrix_product(&identity, &want))), "glerr 0".to_string()], "rotate {angle}");
     }
 }
+
+/// glPixelStore's twelve pack/unpack state slots, validation rules, boolean normalization, and
+/// glPixelStoref's half-up integer conversion follow one exact table.
+#[test]
+fn pixelstore_state_validation_and_float_conversion_follow_the_tables() {
+    for base in [0xcf0u32, 0xd00] {
+        for k in 0..6u32 {
+            let p = base + k;
+            for v in [-2i64, -1, 0, 1, 2, 3, 4, 8, 16] {
+                let invalid = (k == 5 && ![1, 2, 4, 8].contains(&v)) || ((2..=4).contains(&k) && v < 0);
+                let out = gl_law_run(&format!("gl glPixelStorei {p:#x} {v}\nglget i {p:#x} 1\nglerr"));
+                if invalid {
+                    let default = if k == 5 { 4 } else { 0 };
+                    assert_eq!(&out[1..], [format!("get {p:x} = {default}"), "glerr 501".to_string()], "store {p:#x} {v}");
+                } else {
+                    let stored = if k < 2 { i64::from(v != 0) } else { v };
+                    assert_eq!(&out[1..], [format!("get {p:x} = {stored}"), "glerr 0".to_string()], "store {p:#x} {v}");
+                }
+            }
+        }
+    }
+    for bad in [0u32, 0xcef, 0xcf6, 0xcff, 0xd06] {
+        let out = gl_law_run(&format!("gl glPixelStorei {bad:#x} 1\nglerr"));
+        assert_eq!(&out[1..], ["glerr 500"], "bad store {bad:#x}");
+    }
+    for (input, rounded) in [(-1.5f64, -1i64), (-0.5, 0), (-0.25, 0), (0.25, 0), (0.5, 1), (1.5, 2), (2.5, 3)] {
+        for p in [0xcf1u32, 0xcf2, 0xcf5] {
+            let k = p - 0xcf0;
+            let out = gl_law_run(&format!("gl glPixelStoref {p:#x} {input}\nglget i {p:#x} 1\nglerr"));
+            let invalid = (k == 5 && ![1, 2, 4, 8].contains(&rounded)) || ((2..=4).contains(&k) && rounded < 0);
+            let stored = if k == 0 || k == 1 { i64::from(rounded != 0) } else { rounded };
+            if invalid {
+                let default = if k == 5 { 4 } else { 0 };
+                assert_eq!(&out[1..], [format!("get {p:x} = {default}"), "glerr 501".to_string()], "storef {p:#x} {input}");
+            } else {
+                assert_eq!(&out[1..], [format!("get {p:x} = {stored}"), "glerr 0".to_string()], "storef {p:#x} {input}");
+            }
+        }
+    }
+}
