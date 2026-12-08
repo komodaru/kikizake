@@ -1856,3 +1856,19 @@ fn key_and_source_errors_are_the_measured_hresults() {
     assert!(none.iter().any(|l| l == "ret 80070057"), "{none:?}");
     assert_eq!(rows(&none, "dd 0"), ["00000000"]);
 }
+
+/// equal-format blits copy exact rectangles, BltFast lands at its destination coordinate, and
+/// the mirror flags reverse the source axes independently.
+#[test]
+fn blit_copy_fast_and_mirror_follow_the_rectangles() {
+    let setup = "dd\nddsurf 0 3 3 32\nddsurf 1 2 2 32\nddcolor 1 0 0 1 1 1\nddcolor 1 1 0 2 1 2\nddcolor 1 0 1 1 2 3\nddcolor 1 1 1 2 2 4\n";
+    let px = |v: u8| format!("{v:02x}000000");
+    let plain = run(&format!("{setup}ddblt 0 0 0 2 2 1 0 0 2 2\ndddump 0\n"));
+    assert_eq!(rows(&plain, "dd 0")[..2], [px(1)+&px(2)+&px(0), px(3)+&px(4)+&px(0)]);
+    let fast = run(&format!("{setup}ddfast 0 1 1 1 0 0 2 2\ndddump 0\n"));
+    assert_eq!(rows(&fast, "dd 0")[..2], [px(0).repeat(3), px(0)+&px(1)+&px(2)]);
+    let lr = run(&format!("{setup}ddblt 0 0 0 2 2 1 0 0 2 2 mirrorlr\ndddump 0\n"));
+    assert_eq!(rows(&lr, "dd 0")[..2], [px(2)+&px(1)+&px(0), px(4)+&px(3)+&px(0)]);
+    let ud = run(&format!("{setup}ddblt 0 0 0 2 2 1 0 0 2 2 mirrorud\ndddump 0\n"));
+    assert_eq!(rows(&ud, "dd 0")[..2], [px(3)+&px(4)+&px(0), px(1)+&px(2)+&px(0)]);
+}

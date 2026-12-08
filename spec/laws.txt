@@ -1289,3 +1289,4 @@ tests/laws_dd.rs::color_fills_mask_to_the_surface_format exhaustive DDRAW.FILL D
 tests/laws_dd.rs::blits_between_different_formats_are_unsupported exhaustive DDRAW.FORMATS
 tests/laws_dd.rs::source_keys_compare_all_32_bits exhaustive DDRAW.KEY DDRAW.KEY.BITS
 tests/laws_dd.rs::key_and_source_errors_are_the_measured_hresults exhaustive DDRAW.KEY.DESTHW DDRAW.KEY.UNSET DDRAW.NOSOURCE
+tests/laws_dd.rs::blit_copy_fast_and_mirror_follow_the_rectangles exhaustive DDRAW.COPY DDRAW.FAST DDRAW.MIRROR
