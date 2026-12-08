@@ -1839,3 +1839,20 @@ fn source_keys_compare_all_32_bits() {
     let exact = run(&format!("{base}ddcolor 1 all 0x11223344\nddkey 1 src 0x11223344\nddblt 0 0 0 1 1 1 0 0 1 1 keysrc\ndddump 0\n"));
     assert_eq!(rows(&exact, "dd 0"), ["00000000"]);
 }
+
+/// unsupported destination keys, unset key flags and a missing blit source take their measured
+/// error paths without changing the destination.
+#[test]
+fn key_and_source_errors_are_the_measured_hresults() {
+    let base = "dd\nddsurf 0 1 1 32\nddsurf 1 1 1 32\n";
+    let dest = run(&format!("{base}ddkey 0 dest 0\n"));
+    assert!(dest.iter().any(|l| l == "ddkey hr 887600dc"), "{dest:?}");
+    let ov = run(&format!("{base}ddblt 0 0 0 1 1 1 0 0 1 1 keydestov 0\ndddump 0\n"));
+    assert!(ov.iter().any(|l| l == "ret 887600dc"), "{ov:?}");
+    let unset = run(&format!("{base}ddblt 0 0 0 1 1 1 0 0 1 1 keysrc\ndddump 0\n"));
+    assert!(unset.iter().any(|l| l == "ret 80070057"), "{unset:?}");
+    assert_eq!(rows(&unset, "dd 0"), ["00000000"]);
+    let none = run(&format!("{base}ddblt 0 0 0 1 1 - 0 0 1 1\ndddump 0\n"));
+    assert!(none.iter().any(|l| l == "ret 80070057"), "{none:?}");
+    assert_eq!(rows(&none, "dd 0"), ["00000000"]);
+}
