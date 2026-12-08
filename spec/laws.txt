@@ -1397,3 +1397,4 @@ tests/laws_opengl.rs::draw_pixels_past_input_buffer_reads_zeroes exhaustive GL.D
 tests/laws_opengl.rs::pixel_transfer_depth_and_index_shift_are_exact exhaustive GL.PIXELTRANSFER.SHIFT
 tests/laws_opengl.rs::draw_pixel_zoom_rectangle_rules_are_exact exhaustive GL.DRAW.ZOOM
 tests/wicimage_laws.rs::bmp_header_format_and_palette_tables_are_exhaustive exhaustive WICIMAGE.BMP.HEADER WICIMAGE.BMP.FORMAT WICIMAGE.BMP.PALETTE
+tests/wicimage_laws.rs::bmp_short_files_have_exact_error_boundaries exhaustive WICIMAGE.BMP.SHORT

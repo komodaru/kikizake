@@ -188,6 +188,24 @@ fn bmp_header_format_and_palette_tables_are_exhaustive() {
     }
 }
 
+
+/// A BMP cut at every byte before its end is rejected with the exact measured error: a cut in
+/// the fixed headers is a stream read error, while a cut once the headers are complete but the
+/// pixel array is short is a bad image.
+#[test]
+fn bmp_short_files_have_exact_error_boundaries() {
+    let (w, h, bpp) = (3u32, 2u32, 24u32);
+    let stride = (w * bpp).div_ceil(32) * 4;
+    let px: Vec<u8> = (0..stride * h).map(|i| (i * 29 + 7) as u8).collect();
+    let full = kikizake::generators::wicimage_bmp(40, w as i32, h as i32, bpp, 0, [0; 4], 0, &[], &px, false, (0, 0));
+    assert!(wi::decode(&full).unwrap().is_ok());
+    for cut in 2..full.len() {
+        let got = match wi::decode(&full[..cut]).unwrap() { Err(hr) => hr, Ok(_) => panic!("cut {cut} decoded") };
+        let want = if cut < 54 { wi::STREAM_READ } else { wi::BAD_IMAGE };
+        assert_eq!(got, want, "cut {cut} of {}", full.len());
+    }
+}
+
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(300))]
 
