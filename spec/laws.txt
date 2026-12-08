@@ -1403,3 +1403,5 @@ tests/wicimage_laws.rs::png_native_format_table_is_exhaustive exhaustive WICIMAG
 tests/wicimage_laws.rs::png_idat_joining_and_five_filters_are_exact exhaustive WICIMAGE.PNG.CHUNKS
 tests/wicimage_laws.rs::png_adam7_positions_are_exhaustive_on_small_images exhaustive WICIMAGE.PNG.ADAM7
 tests/wicimage_laws.rs::png_palette_transparency_and_phys_are_exact exhaustive WICIMAGE.PNG.PALETTE WICIMAGE.PNG.PHYS
+tests/wicimage_laws.rs::png_rgb_transparency_keys_are_exact exhaustive WICIMAGE.PNG.TRNS
+tests/wicimage_laws.rs::png_gray_transparency_tables_are_exact exhaustive WICIMAGE.PNG.TRNS.GRAY

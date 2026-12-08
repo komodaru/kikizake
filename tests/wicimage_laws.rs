@@ -372,6 +372,81 @@ fn png_palette_transparency_and_phys_are_exact() {
     }
 }
 
+
+fn pack_png_samples(values: &[u32], bits: u32) -> Vec<u8> {
+    let mut out = vec![0u8; (values.len() * bits as usize).div_ceil(8)];
+    for (i, &v) in values.iter().enumerate() {
+        for b in 0..bits {
+            if v >> (bits - 1 - b) & 1 != 0 {
+                let bit = i * bits as usize + b as usize;
+                out[bit / 8] |= 1 << (7 - bit % 8);
+            }
+        }
+    }
+    out
+}
+
+/// RGB tRNS makes exactly the named color transparent, in both the 8-bit BGRA and 16-bit
+/// RGBA64 forms; every other color is opaque and keeps its channel values.
+#[test]
+fn png_rgb_transparency_keys_are_exact() {
+    let row8 = [0, 10, 20, 30, 10, 20, 31];
+    let key8 = [0, 10, 0, 20, 0, 30];
+    let extra: Vec<(&[u8; 4], Vec<u8>)> = vec![(b"tRNS", key8.to_vec())];
+    let img = png_decode(&png_test_file(2, 1, 8, 2, false, &extra, &row8));
+    assert_eq!(img.fmt, "bgra");
+    assert_eq!(img.get(0, 0), vec![30, 20, 10, 0]);
+    assert_eq!(img.get(1, 0), vec![31, 20, 10, 255]);
+
+    let px = [0x1234u16, 0x5678, 0x9abc, 0x1234, 0x5678, 0x9abd];
+    let mut row16 = vec![0u8];
+    for v in px { row16.extend(v.to_be_bytes()) }
+    let key16: Vec<u8> = [0x1234u16, 0x5678, 0x9abc].into_iter().flat_map(u16::to_be_bytes).collect();
+    let extra: Vec<(&[u8; 4], Vec<u8>)> = vec![(b"tRNS", key16)];
+    let img = png_decode(&png_test_file(2, 1, 16, 2, false, &extra, &row16));
+    assert_eq!(img.fmt, "rgba64");
+    let le = |c: [u16; 4]| c.into_iter().flat_map(u16::to_le_bytes).collect::<Vec<u8>>();
+    assert_eq!(img.get(0, 0), le([0x1234, 0x5678, 0x9abc, 0]));
+    assert_eq!(img.get(1, 0), le([0x1234, 0x5678, 0x9abd, 0xffff]));
+}
+
+/// Gray tRNS is exact: low-bit-depth pictures become indexed pictures whose palette is the
+/// gray ramp with only the key's low bits transparent black; a missing key byte is zero; at
+/// 16 bits the keyed level itself keeps its value and loses only alpha.
+#[test]
+fn png_gray_transparency_tables_are_exact() {
+    for depth in [1u32, 2, 4, 8] {
+        let n = 1u32 << depth;
+        let values: Vec<u32> = (0..n).collect();
+        let packed = pack_png_samples(&values, depth);
+        let mut filtered = vec![0u8];
+        filtered.extend(&packed);
+        let key = n + 1;
+        let extra: Vec<(&[u8; 4], Vec<u8>)> = vec![(b"tRNS", (key as u16).to_be_bytes().to_vec())];
+        let img = png_decode(&png_test_file(n, 1, depth as u8, 0, false, &extra, &filtered));
+        assert_eq!(img.fmt, match depth { 1 => "idx1", 2 => "idx2", 4 => "idx4", _ => "idx8" });
+        assert_eq!(rows_of(&img)[0], packed);
+        let want: Vec<u32> = (0..n).map(|v| {
+            if v == key & (n - 1) { 0 } else { 0xff00_0000 | (v * 255 / (n - 1)) * 0x10101 }
+        }).collect();
+        assert_eq!(img.pal.as_ref().unwrap(), &want, "depth {depth}");
+    }
+
+    let extra: Vec<(&[u8; 4], Vec<u8>)> = vec![(b"tRNS", vec![0x12])];
+    let img = png_decode(&png_test_file(1, 1, 1, 0, false, &extra, &[0, 0x80]));
+    assert_eq!(img.pal.as_ref().unwrap()[0], 0, "a missing low key byte is zero");
+
+    let key = 0x1234u16;
+    let mut row = vec![0u8];
+    for v in [key, key + 1] { row.extend(v.to_be_bytes()) }
+    let extra: Vec<(&[u8; 4], Vec<u8>)> = vec![(b"tRNS", key.to_be_bytes().to_vec())];
+    let img = png_decode(&png_test_file(2, 1, 16, 0, false, &extra, &row));
+    assert_eq!(img.fmt, "rgba64");
+    let le = |v: u16, a: u16| [v, v, v, a].into_iter().flat_map(u16::to_le_bytes).collect::<Vec<u8>>();
+    assert_eq!(img.get(0, 0), le(key, 0));
+    assert_eq!(img.get(1, 0), le(key + 1, 0xffff));
+}
+
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(300))]
 
