@@ -215,6 +215,35 @@ fn render_state_defaults_read_back() {
 
 
 
+
+/// point fill rasterizes one pixel per vertex at the measured rounding, and Gouraud uses each
+/// vertex's own color on version 7 while the version 2/3 rasterizers use the first vertex's.
+#[test]
+fn points_round_and_shade_by_vertex() {
+    use kikizake::model::d3d7::point_round;
+    for c in -4096i64..=4096 {
+        assert_eq!(point_round(c, false), c.wrapping_add(8).div_euclid(16));
+        assert_eq!(point_round(c, true), c.wrapping_add(7).div_euclid(16));
+    }
+    for c in [i32::MIN as i64, -4097, -4096, -9, -8, -7, -1, 0, 7, 8, 9, 15, 16, 17, 4095, 4096, i32::MAX as i64] {
+        assert_eq!(point_round(c * 16 + 8, false), c + 1);
+        assert_eq!(point_round(c * 16 + 8, true), c);
+    }
+    let tri = "16 16 96 16 16 96";
+    let list = "0xffff0000/0xff00ff00/0xff0000ff";
+    for (ver, first_only) in [(2, true), (3, true), (7, false)] {
+        let out = run(&format!("d3d {ver}\nd3ddev rgb 32 8 8\nd3drs set 22 1\nd3drs set 8 1\nd3drs set 9 2\nd3dtri {list} {tri}\nd3ddump\n"));
+        let rows = rows(&out, "dd rt").join("");
+        let at = |x: usize, y: usize| rows[y * 64 + x * 8..y * 64 + x * 8 + 8].to_string();
+        let want = if first_only {
+            ["0000ff00", "0000ff00", "0000ff00"]
+        } else {
+            ["0000ff00", "00ff0000", "ff000000"]
+        };
+        assert_eq!([at(1, 1), at(6, 1), at(1, 6)], want, "version {ver}");
+    }
+}
+
 /// the complete 13×13 blend-factor matrix and the channel arithmetic. Every factor is also
 /// swept over all 256 values of each input it can depend on; the arithmetic is swept over every
 /// source/destination byte pair and every factor pair at representative endpoints.

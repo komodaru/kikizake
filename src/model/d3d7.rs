@@ -1641,6 +1641,11 @@ fn words(c: [u16; 4]) -> Col {
 /// fillgouraud-*-1: three colours on every drawer) each vertex's own colour under Gouraud,
 /// unchanged (the software span words its bytes << 8, the HAL's its bytes / 255), the first
 /// vertex's when flat, and always on d3dim.dll's rasterizers (versions 1 to 3)
+/// a point coordinate rounded as the drawer does
+pub fn point_round(c: i64, hw: bool) -> i64 {
+    c.wrapping_add(if hw { 7 } else { 8 }).div_euclid(16)
+}
+
 fn point_writes(family: Family, ver: Ver, st: &States, tri: &Tri, w: i64, h: i64) -> Res<Vec<Write>> {
     let flat = st.flat
         || match (family, ver) {
@@ -1648,10 +1653,7 @@ fn point_writes(family: Family, ver: Ver, st: &States, tri: &Tri, w: i64, h: i64
             (Family::Soft { .. }, Ver::V7) | (Family::Hw { .. } | Family::Ramp, _) => false,
         };
     let cover = points(family, tri.v, w, h)?;
-    let round = |c: i64| match family {
-        Family::Soft { .. } | Family::Ramp => c.wrapping_add(8).div_euclid(16),
-        Family::Hw { .. } => c.wrapping_add(7).div_euclid(16),
-    };
+    let round = |c: i64| point_round(c, matches!(family, Family::Hw { .. }));
     let [first, ..] = tri.c;
     let mut out = Vec::new();
     for (i, (&(x, y), &own)) in tri.v.iter().zip(&tri.c).enumerate() {
