@@ -5390,3 +5390,42 @@ fn texture_subimage_replacement_table_is_exact() {
     let unchanged: String = base.iter().map(|x| format!("{x:02x}")).collect();
     assert_eq!(&out[1..], [format!("read {unchanged}"), "glerr 501".to_string()]);
 }
+
+/// glTexImage2D expands every color image format to RGBA in the measured channel table while
+/// keeping unsigned-byte channels through the byte-level round trip.
+#[test]
+fn texture_image_format_expansion_table_is_exhaustive() {
+    for (format, bpp, map) in [
+        (0x1903u32, 1usize, [0usize, 99, 99, 255]), // red
+        (0x1904, 1, [99, 0, 99, 255]),              // green
+        (0x1905, 1, [99, 99, 0, 255]),              // blue
+        (0x1906, 1, [99, 99, 99, 0]),               // alpha
+        (0x1907, 3, [0, 1, 2, 255]),                // rgb
+        (0x1908, 4, [0, 1, 2, 3]),                  // rgba
+        (0x1909, 1, [0, 0, 0, 255]),                // luminance
+        (0x190a, 2, [0, 0, 0, 1]),                  // luminance alpha
+        (0x80e0, 3, [2, 1, 0, 255]),                // bgr
+        (0x80e1, 4, [2, 1, 0, 3]),                  // bgra
+    ] {
+        let seed = 41i64;
+        let input = generated_bytes(seed, 2 * bpp);
+        let mut px = String::new();
+        for i in 0..2 {
+            let at = i * bpp;
+            let mut out = [0u8; 4];
+            for k in 0..4 {
+                out[k] = match map[k] {
+                    99 => 0,
+                    255 => 255,
+                    n => input[at + n],
+                };
+            }
+            px.push_str(&format!("{:02x}{:02x}{:02x}{:02x}", out[0], out[1], out[2], out[3]));
+        }
+        let text = format!(
+            "gl glPixelStorei 0xcf5 1\ngltex 3553 0 4 2 1 0 {format} 5121 {seed} 32\nglteximg 3553 0 0x1908 0x1401 8\nglerr"
+        );
+        let out = gl_law_run(&text);
+        assert_eq!(&out[1..], [format!("read {px}"), "glerr 0".to_string()], "format {format:#x}");
+    }
+}
