@@ -5684,3 +5684,30 @@ fn accumulation_fixed_point_steps_and_wrapping_are_exact() {
     ));
     assert_eq!(&out[1..], ["read 000000ff", "glerr 0"]);
 }
+
+fn float_seed_in(lo: f32, hi: f32) -> i64 {
+    (1..100000).find(|&seed| {
+        let f = f32::from_le_bytes(generated_bytes(seed, 4).try_into().unwrap());
+        f > lo && f < hi
+    }).unwrap()
+}
+
+/// depth fragments are compared with the existing buffer under GL_LESS and written only while the
+/// depth mask is enabled; equal depth fails LESS and a smaller depth passes.
+#[test]
+fn depth_less_and_write_mask_control_framebuffer_writes() {
+    let mid = float_seed_in(0.4, 0.6);
+    let low = float_seed_in(0.1, 0.3);
+    let body = format!(
+        "gl glEnable 0xb71\ngl glDepthFunc 0x201\ngl glClearDepth 1\ngl glClear 0x100\n\
+         gl glColor3f 1 0 0\ngl glRasterPos2f -1 -1\ngldraw 1 1 0x1902 0x1406 {mid} 4\n\
+         gl glColor3f 0 1 0\ngl glRasterPos2f -1 -1\ngldraw 1 1 0x1902 0x1406 {mid} 4\n\
+         glread 0 0 1 1 0x1908 0x1401 4\n\
+         gl glColor3f 0 0 1\ngl glRasterPos2f -1 -1\ngldraw 1 1 0x1902 0x1406 {low} 4\n\
+         glread 0 0 1 1 0x1908 0x1401 4\n\
+         gl glDepthMask 0\ngl glColor3f 1 1 0\ngl glClearDepth 0.9\ngl glClear 0x100\n\
+         glread 0 0 1 1 0x1908 0x1401 4\nglerr"
+    );
+    let out = gl_law_run(&body);
+    assert_eq!(&out[1..], ["read ff0000ff", "read 0000ffff", "read 0000ffff", "glerr 0"]);
+}

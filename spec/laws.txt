@@ -1386,3 +1386,4 @@ tests/laws_opengl.rs::pixel_pack_layout_positions_are_exact exhaustive GL.PIXELS
 tests/laws_opengl.rs::clear_accum_fills_accumulation_channels exhaustive GL.CLEAR.ACCUM
 tests/laws_opengl.rs::accumulation_operation_recurrence_is_exact exhaustive GL.ACCUM
 tests/laws_opengl.rs::accumulation_fixed_point_steps_and_wrapping_are_exact exhaustive GL.ACCUM.STEPS
+tests/laws_opengl.rs::depth_less_and_write_mask_control_framebuffer_writes exhaustive GL.DEPTH.TEST
