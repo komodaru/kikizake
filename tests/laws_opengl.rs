@@ -5429,3 +5429,34 @@ fn texture_image_format_expansion_table_is_exhaustive() {
         assert_eq!(&out[1..], [format!("read {px}"), "glerr 0".to_string()], "format {format:#x}");
     }
 }
+
+/// glCopyTexImage2D copies the framebuffer through the normal read/image path, with alpha one on
+/// a framebuffer without alpha bits, and glCopyTexSubImage2D replaces exactly its rectangle.
+#[test]
+fn texture_copy_image_and_subimage_are_exact_on_controlled_pixels() {
+    let out = gl_law_run(concat!(
+        "gl glClearColor 0.25 0.5 0.75 1\ngl glClear 0x4000\n",
+        "gl glCopyTexImage2D 3553 0 4 2 3 4 2 0\nglerr\n",
+        "gltexq level 3553 0 4096 i 1\ngltexq level 3553 0 4097 i 1\n",
+        "glteximg 3553 0 0x1908 0x1401 32\nglerr"
+    ));
+    let px = "4080bfff".repeat(8);
+    assert_eq!(&out[1..], vec!["glerr 0".to_string(), "texq 4".to_string(), "texq 2".to_string(), format!("read {px}"), "glerr 0".to_string()]);
+
+    let out = gl_law_run(concat!(
+        "gl glPixelStorei 0xcf5 1\n",
+        "gltex 3553 0 4 4 4 0 6408 5121 10 64\n",
+        "gl glClearColor 1 1 1 1\ngl glClear 0x4000\n",
+        "gl glCopyTexSubImage2D 3553 0 1 1 0 0 2 2\nglerr\n",
+        "glteximg 3553 0 0x1908 0x1401 64\nglerr"
+    ));
+    let mut texel = generated_bytes(10, 64);
+    for row in 1..=2 {
+        for col in 1..=2 {
+            let at = (row * 4 + col) * 4;
+            texel[at..at + 4].copy_from_slice(&[0xff, 0xff, 0xff, 0xff]);
+        }
+    }
+    let hex: String = texel.iter().map(|x| format!("{x:02x}")).collect();
+    assert_eq!(&out[1..], vec!["glerr 0".to_string(), format!("read {hex}"), "glerr 0".to_string()]);
+}

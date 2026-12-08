@@ -1375,3 +1375,4 @@ tests/laws_opengl.rs::texture_getimage_base_format_table_is_exact exhaustive GL.
 tests/laws_opengl.rs::attribute_pop_restores_group_state exhaustive GL.ATTRIB.POP
 tests/laws_opengl.rs::texture_subimage_replacement_table_is_exact exhaustive GL.TEX.SUB
 tests/laws_opengl.rs::texture_image_format_expansion_table_is_exhaustive exhaustive GL.TEX.IMAGE
+tests/laws_opengl.rs::texture_copy_image_and_subimage_are_exact_on_controlled_pixels exhaustive GL.TEX.COPY
