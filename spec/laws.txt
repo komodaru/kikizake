@@ -1351,3 +1351,4 @@ tests/wicimage_laws.rs::source_metadata_errors_flipbits_and_palettes_are_exhaust
 tests/wicimage_laws.rs::frame_selection_and_missing_error_are_exact exhaustive WICIMAGE.FRAME WICIMAGE.FRAME.MISSING
 tests/wicimage_laws.rs::scaler_format_matrix_and_size_errors_are_exhaustive exhaustive WICIMAGE.SCALE.FORMAT WICIMAGE.SCALE.SIZE
 tests/wicimage_laws.rs::unknown_decoders_and_missing_encoders_are_exact exhaustive WICIMAGE.DECODE.UNKNOWN WICIMAGE.ENCODE.MISSING
+tests/laws_opengl.rs::begin_error_and_attrib_stack_tables_are_exhaustive exhaustive GL.BEGIN.ENUM GL.BEGIN.ONLY GL.BEGIN.GET GL.BEGIN.GETERROR GL.BEGIN.QUERY GL.BEGIN.STRING GL.END.OUTSIDE GL.ATTRIB.PUSH GL.ATTRIB.OVERFLOW GL.ATTRIB.UNDERFLOW

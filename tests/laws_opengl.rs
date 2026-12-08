@@ -4653,3 +4653,52 @@ fn draw_read_buffer_tables_and_none_are_exhaustive() {
     let out = gl_law_run("gl glDrawBuffer 0\ngl glClearColor 1 0 0 1\ngl glClear 0x4000\nglread 0 0 1 1 0x1908 0x1401 4\ngl glDrawBuffer 0x404\ngl glClear 0x4000\nglread 0 0 1 1 0x1908 0x1401 4\nglerr");
     assert_eq!(&out[1..], ["read 000000ff", "read ff0000ff", "glerr 0"]);
 }
+
+/// the begin/end error state machine and the attribute stack's depth limits follow the measured
+/// finite tables: queries inside a primitive fail without ending it, glGetError repeats the same
+/// error eight times, and sixteen attribute pushes are the maximum.
+#[test]
+fn begin_error_and_attrib_stack_tables_are_exhaustive() {
+    for mode in 0..=9u32 {
+        let out = gl_law_run(&format!("gl glBegin {mode}\ngl glVertex2f 0 0\ngl glEnd\nglerr"));
+        assert_eq!(&out[1..], ["glerr 0"], "mode {mode}");
+    }
+    for bad in [10u32, 0xffff_ffff] {
+        let out = gl_law_run(&format!("gl glBegin {bad}\nglerr"));
+        assert_eq!(&out[1..], ["glerr 500"], "bad mode {bad}");
+    }
+    let out = gl_law_run("gl glBegin 0\nglget i 0xba0 1\nglerr\ngl glEnd\nglerr");
+    assert_eq!(&out[1..], [
+        "get ba0 = -",
+        "glerr 502 502 502 502 502 502 502 502",
+        "glerr 502",
+    ]);
+    let out = gl_law_run("gl glBegin 0\nglisen 0xbc0\nglerr\ngl glEnd\nglerr");
+    assert_eq!(&out[1..], [
+        "isen bc0 = 0",
+        "glerr 502 502 502 502 502 502 502 502",
+        "glerr 502",
+    ]);
+    let out = gl_law_run("gl glBegin 0
+glstr 0x1f02
+gl glEnd
+glerr");
+    assert_eq!(&out[1..], ["str 1f02 = 1.1.0", "glerr 0"]);
+    let out = gl_law_run("gl glBegin 0\ngl glEnable 0xbc0\ngl glEnd\nglget i 0xbc0 1\nglerr");
+    assert_eq!(&out[1..], ["get bc0 = 0", "glerr 502"]);
+    let out = gl_law_run("gl glEnd\nglerr\nglerr");
+    assert_eq!(&out[1..], ["glerr 502", "glerr 0"]);
+
+    let out = gl_law_run("gl glPopAttrib\nglerr");
+    assert_eq!(&out[1..], ["glerr 504"]);
+    let mut text = String::new();
+    let mut want = Vec::new();
+    for depth in 1..=16 {
+        text.push_str("gl glPushAttrib 0\nglget i 0xbb0 1\nglerr\n");
+        want.extend([format!("get bb0 = {depth}"), "glerr 0".to_string()]);
+    }
+    text.push_str("gl glPushAttrib 0\nglget i 0xbb0 1\nglerr\n");
+    want.extend(["get bb0 = 16".to_string(), "glerr 503".to_string()]);
+    let out = gl_law_run(&text);
+    assert_eq!(&out[1..], want);
+}
