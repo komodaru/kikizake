@@ -1938,3 +1938,14 @@ fn source_key_setting_and_overrides_control_keying() {
     let over = run(&format!("{base}ddblt 0 0 0 1 1 1 0 0 1 1 keysrcov 5\ndddump 0\n"));
     assert_eq!(rows(&over, "dd 0"), ["00000000"]);
 }
+
+/// GetDC/ReleaseDC follow the measured ownership rules, including a DC taking precedence over
+/// a lock when Unlock is asked.
+#[test]
+fn dc_lifecycle_and_unlock_conflict_follow_the_error_table() {
+    let out = run("dd\nddsurf 0 1 1 32\nddgetdc 0\nddgetdc 0\nddreldc 0\nddreldc 0\n");
+    assert!(out.iter().any(|l| l == "getdc hr 8876026c"), "{out:?}");
+    assert!(out.iter().any(|l| l == "reldc hr 8876024a"), "{out:?}");
+    let locked = run("dd\nddsurf 0 1 1 32\nddlock 0 all\nddgetdc 0\nddunlock 0 none\n");
+    assert!(locked.iter().any(|l| l == "unlock 88760096"), "{locked:?}");
+}
