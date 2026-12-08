@@ -1354,3 +1354,4 @@ tests/wicimage_laws.rs::unknown_decoders_and_missing_encoders_are_exact exhausti
 tests/laws_opengl.rs::begin_error_and_attrib_stack_tables_are_exhaustive exhaustive GL.BEGIN.ENUM GL.BEGIN.ONLY GL.BEGIN.GET GL.BEGIN.GETERROR GL.BEGIN.QUERY GL.BEGIN.STRING GL.END.OUTSIDE GL.ATTRIB.PUSH GL.ATTRIB.OVERFLOW GL.ATTRIB.UNDERFLOW
 tests/laws_opengl.rs::implementation_limits_are_the_measured_table exhaustive GL.LIMITS
 tests/laws_opengl.rs::color_logic_operations_apply_the_bitwise_table exhaustive GL.LOGICOP.APPLY
+tests/laws_opengl.rs::accum_pixeltransfer_and_fog_validation_tables_are_exhaustive exhaustive GL.ACCUM.ENUM GL.PIXELTRANSFER GL.PIXELTRANSFER.ENUM GL.PIXELTRANSFER.SHIFT GL.FOG.STATE GL.FOG.ENUM

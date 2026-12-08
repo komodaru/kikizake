@@ -4775,3 +4775,75 @@ fn color_logic_operations_apply_the_bitwise_table() {
         }
     }
 }
+
+/// glAccum's opcode validation, pixel-transfer state validation, and fog state validation follow
+/// the measured finite enum tables without changing rejected state.
+#[test]
+fn accum_pixeltransfer_and_fog_validation_tables_are_exhaustive() {
+    for op in 0x100..=0x104u32 {
+        let out = gl_law_run(&format!("gl glAccum {op:#x} 1\nglerr"));
+        assert_eq!(&out[1..], ["glerr 0"], "accum op {op:#x}");
+    }
+    for op in [0xffu32, 0x105, 0xffff_ffff] {
+        let out = gl_law_run(&format!("gl glAccum {op:#x} 1\nglerr"));
+        assert_eq!(&out[1..], ["glerr 500"], "bad accum op {op:#x}");
+    }
+
+    let out = gl_law_run(concat!(
+        "gl glPixelTransferf 0xd14 0.5\n",
+        "gl glPixelTransferf 0xd15 -0.25\n",
+        "gl glPixelTransferi 0xd18 2\n",
+        "gl glPixelTransferi 0xd19 -1\n",
+        "gl glPixelTransferf 0xd1a 0.25\n",
+        "gl glPixelTransferf 0xd1b 0.75\n",
+        "gl glPixelTransferi 0xd1c 3\n",
+        "gl glPixelTransferi 0xd1d -2\n",
+        "glget f 0xd14 1\nglget f 0xd15 1\nglget f 0xd18 1\nglget f 0xd19 1\n",
+        "glget f 0xd1a 1\nglget f 0xd1b 1\nglget f 0xd1c 1\nglget f 0xd1d 1\n",
+        "gl glPixelTransferf 0xd10 2\nglget i 0xd10 1\n",
+        "gl glPixelTransferi 0xd10 0\nglget i 0xd10 1\n",
+        "gl glPixelTransferf 0xd11 1\nglget i 0xd11 1\n",
+        "gl glPixelTransferi 0xd12 -3\nglget i 0xd12 1\n",
+        "gl glPixelTransferi 0xd13 7\nglget i 0xd13 1\n",
+        "gl glPixelTransferf 0xd1e 0.25\nglget f 0xd1e 1\n",
+        "gl glPixelTransferf 0xd1f -0.5\nglget f 0xd1f 1\n",
+        "gl glPixelTransferi 0xd16 2\nglget f 0xd16 1\nglerr"
+    ));
+    assert_eq!(&out[1..], [
+        "get d14 = 3f000000", "get d15 = be800000", "get d18 = 40000000", "get d19 = bf800000",
+        "get d1a = 3e800000", "get d1b = 3f400000", "get d1c = 40400000", "get d1d = c0000000",
+        "get d10 = 1", "get d10 = 0", "get d11 = 1", "get d12 = -3", "get d13 = 7",
+        "get d1e = 3e800000", "get d1f = bf000000", "get d16 = 3f800000", "glerr 500",
+    ]);
+    for bad in [0xd16u32, 0xd17, 0xd00, 0xffff_ffff] {
+        let out = gl_law_run(&format!("gl glPixelTransferi {bad:#x} 1\nglerr"));
+        assert_eq!(&out[1..], ["glerr 500"], "bad transfer {bad:#x}");
+    }
+
+    let out = gl_law_run(concat!(
+        "gl glFogf 0xb62 0.5\nglget f 0xb62 1\n",
+        "gl glFogf 0xb63 -2\nglget f 0xb63 1\n",
+        "gl glFogf 0xb64 3\nglget f 0xb64 1\n",
+        "gl glFogf 0xb61 4\nglget f 0xb61 1\n",
+        "glfogv 0xb66 -1 0.25 2 0.75\nglget f 0xb66 4\n",
+        "glerr"
+    ));
+    assert_eq!(&out[1..], [
+        "get b62 = 3f000000", "get b63 = c0000000", "get b64 = 40400000", "get b61 = 40800000",
+        "get b66 = 00000000 3e800000 3f800000 3f400001", "glerr 0",
+    ]);
+    for mode in [0x800u32, 0x801, 0x2601] {
+        let out = gl_law_run(&format!("gl glFogi 0xb65 {mode}\nglget i 0xb65 1\nglerr"));
+        assert_eq!(&out[1..], [format!("get b65 = {mode}"), "glerr 0".to_string()], "fog mode {mode:#x}");
+    }
+    for mode in [0u32, 0x802, 0xffff_ffff] {
+        let out = gl_law_run(&format!("gl glFogi 0xb65 {mode}\nglget i 0xb65 1\nglerr"));
+        assert_eq!(&out[1..], ["get b65 = 2048".to_string(), "glerr 500".to_string()], "bad fog mode {mode:#x}");
+    }
+    let out = gl_law_run("gl glFogf 0xb62 -0.5\nglget f 0xb62 1\nglerr");
+    assert_eq!(&out[1..], ["get b62 = 3f800000", "glerr 501"]);
+    for p in [0xb60u32, 0xb67, 0x1234] {
+        let out = gl_law_run(&format!("gl glFogf {p:#x} 1\nglerr"));
+        assert_eq!(&out[1..], ["glerr 500"], "bad fog pname {p:#x}");
+    }
+}
