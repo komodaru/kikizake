@@ -306,6 +306,36 @@ fn warp_line_geometry_is_exhaustive_on_the_endpoint_lattice() {
     }
 }
 
+
+/// the ramp device's span-buffer color behavior over an exhaustive small lattice: a fresh
+/// device's pixels are clear black or the measured index-0 value, and stale specular in a later
+/// clipped triangle is confined to red.
+#[test]
+fn ramp_span_colors_are_exhaustive_on_the_vertex_lattice() {
+    let inside = [0, 16, 80];
+    for zw in [0, 1] {
+        for &x0 in &inside { for &y0 in &inside { for &x1 in &inside { for &y1 in &inside { for &x2 in &inside { for &y2 in &inside {
+            let base = format!("d3d 2\nd3ddev ramp 565 6 6\nd3drs set 22 1\nd3drs set 14 {zw}\nd3dclear 0\n");
+            let out = run(&format!("{base}d3dtri 0xffffffff {x0} {y0} {x1} {y1} {x2} {y2} z 500\nd3ddump\nd3dclear 0\nd3dtri 0xffffffff -16 -16 128 0 0 128 z 500\nd3ddump\n"));
+            let dumps: Vec<usize> = out.iter().enumerate().filter(|(_, l)| l.starts_with("dd rt")).map(|(i, _)| i).collect();
+            let want = if zw == 1 { "1080" } else { "1000" };
+            for l in &out[dumps[0] + 1..dumps[1]] {
+                for p in l.as_bytes().chunks(4) {
+                    let p = std::str::from_utf8(p).unwrap();
+                    assert!(p == "0000" || p == want, "({x0},{y0},{x1},{y1},{x2},{y2}) zw {zw}: {p}");
+                }
+            }
+            for l in &out[dumps[1] + 1..] {
+                for p in l.as_bytes().chunks(4) {
+                    let p = std::str::from_utf8(p).unwrap();
+                    let hi = u8::from_str_radix(&p[2..4], 16).unwrap();
+                    assert!(p == "0000" || (&p[0..2] == "10" && hi % 8 == 0), "stale pixel {p}");
+                }
+            }
+        }}}}}}
+    }
+}
+
 /// software wireframes are exactly the three edge lines in cycle order: exhaustive over a small
 /// coordinate lattice, both software rasterizers and both LASTPIXEL settings, including
 /// degenerate triangles.
