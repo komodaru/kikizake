@@ -1389,3 +1389,4 @@ tests/laws_opengl.rs::accumulation_fixed_point_steps_and_wrapping_are_exact exha
 tests/laws_opengl.rs::depth_less_and_write_mask_control_framebuffer_writes exhaustive GL.DEPTH.TEST
 tests/laws_opengl.rs::draw_float_nan_and_infinity_conversion_is_exact exhaustive GL.DRAW.NAN
 tests/laws_opengl.rs::draw_element_type_conversion_table_is_exact exhaustive GL.DRAW.CONVERT
+tests/laws_opengl.rs::draw_luminance_expands_to_all_color_channels exhaustive GL.DRAW.LUMINANCE

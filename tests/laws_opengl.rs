@@ -5753,3 +5753,14 @@ fn draw_element_type_conversion_table_is_exact() {
         assert_eq!(&out[1..], [px, "glerr 0".to_string()], "type {ty:#x}");
     }
 }
+
+/// GL_LUMINANCE image data expands one component into red, green, and blue with alpha one.
+#[test]
+fn draw_luminance_expands_to_all_color_channels() {
+    let seed = 91i64;
+    let v = generated_bytes(seed, 1)[0];
+    let px = format!("read {v:02x}{v:02x}{v:02x}ff");
+    let text = format!("gl glRasterPos2f -1 -1\ngldraw 1 1 0x1909 0x1401 {seed} 1\nglread 0 0 1 1 0x1908 0x1401 4\nglerr");
+    let out = gl_law_run(&text);
+    assert_eq!(&out[1..], [px, "glerr 0".to_string()]);
+}
