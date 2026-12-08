@@ -5225,3 +5225,24 @@ fn texture_internal_format_component_table_is_exhaustive() {
         assert_eq!(&out[1..], want, "internal format {ifmt:#x}");
     }
 }
+
+/// texture residence starts false, becomes true once an image is given, unknown names truncate
+/// the output flags and raise INVALID_VALUE, and priorities are clamped while unknown names skip.
+#[test]
+fn texture_residency_and_priority_tables_are_exact() {
+    let out = gl_law_run(concat!(
+        "gl glBindTexture 0xde1 1\n",
+        "glresident 1\n",
+        "gltex 3553 0 4 1 1 0 6408 5121 1 16\n",
+        "glresident 1\n",
+        "glresident 1 99 2\nglerr\nglerr"
+    ));
+    assert_eq!(&out[1..], ["resident 0 0", "resident 1 1", "resident 0 1 90 90", "glerr 501", "glerr 0"]);
+
+    for (priority, want) in [("2", "texq 1"), ("-1", "texq 0"), ("0.25", "texq 0.25")] {
+        let out = gl_law_run(&format!(
+            "gl glBindTexture 0xde1 1\nglprio {priority} 1 99\ngl glBindTexture 0xde1 1\ngltexq param 0xde1 0x8066 f 1\nglerr"
+        ));
+        assert_eq!(&out[1..], [want, "glerr 0"], "priority {priority}");
+    }
+}

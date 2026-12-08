@@ -1369,3 +1369,4 @@ tests/laws_opengl.rs::texture_generation_tables_are_exact exhaustive GL.TEX.GEN
 tests/laws_opengl.rs::empty_texture_level_query_table_is_exhaustive exhaustive GL.TEX.LEVEL
 tests/laws_opengl.rs::texture_error_table_is_exact exhaustive GL.TEX.ERRORS
 tests/laws_opengl.rs::texture_internal_format_component_table_is_exhaustive exhaustive GL.TEX.FORMAT
+tests/laws_opengl.rs::texture_residency_and_priority_tables_are_exact exhaustive GL.TEX.RESIDENT
