@@ -1360,3 +1360,4 @@ tests/laws_opengl.rs::color_float_and_unsigned_byte_conversion_tables_are_exhaus
 tests/laws_opengl.rs::normal_state_and_vertex_outside_begin_are_exact exhaustive GL.NORMAL GL.VERTEX.OUTSIDE
 tests/laws_opengl.rs::alpha_test_fixed_point_comparison_table_is_exhaustive exhaustive GL.ALPHA.TEST
 tests/laws_opengl.rs::stencil_func_store_table_is_exact exhaustive GL.STENCIL.STORE
+tests/laws_opengl.rs::polygon_offset_state_is_exact_and_restored exhaustive GL.POLYGON.OFFSET.STATE

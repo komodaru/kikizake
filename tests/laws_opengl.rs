@@ -4981,3 +4981,25 @@ fn stencil_func_store_table_is_exact() {
         assert_eq!(&out[1..], [format!("get b93 = {stored}"), "glerr 0".to_string()], "stencil mask {input:#x}");
     }
 }
+
+/// glPolygonOffset records factor and units exactly as float32 state, and GL_POLYGON_BIT restores
+/// them through the attribute stack.
+#[test]
+fn polygon_offset_state_is_exact_and_restored() {
+    for (factor, units, fb, ub) in [
+        ("0", "0", "00000000", "00000000"),
+        ("0.5", "-2", "3f000000", "c0000000"),
+        ("-0.25", "3.5", "be800000", "40600000"),
+    ] {
+        let out = gl_law_run(&format!("gl glPolygonOffset {factor} {units}\nglget f 0x8038 1\nglget f 0x2a00 1\nglerr"));
+        assert_eq!(&out[1..], [format!("get 8038 = {fb}"), format!("get 2a00 = {ub}"), "glerr 0".to_string()]);
+    }
+    let out = gl_law_run(concat!(
+        "gl glPolygonOffset 0.5 -2\n",
+        "gl glPushAttrib 0x8\n",
+        "gl glPolygonOffset -0.25 3.5\n",
+        "gl glPopAttrib\n",
+        "glget f 0x8038 1\nglget f 0x2a00 1\nglerr"
+    ));
+    assert_eq!(&out[1..], ["get 8038 = 3f000000", "get 2a00 = c0000000", "glerr 0"]);
+}
