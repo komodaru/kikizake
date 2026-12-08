@@ -4531,3 +4531,46 @@ fn viewport_scissor_and_width_rules_follow_the_tables() {
         }
     }
 }
+
+/// glGet's value-kind conversion table: capabilities as booleans, color-like values through the
+/// measured 2147482496 map, other floats rounded nearest, invalid names writing no data.
+#[test]
+fn get_kind_conversion_and_error_table_is_exhaustive_on_edge_lattices() {
+    for enabled in [false, true] {
+        let op = if enabled { "glEnable" } else { "glDisable" };
+        let out = gl_law_run(&format!("gl {op} 0xbc0\nglget i 0xbc0 1\nglerr"));
+        assert_eq!(&out[1..], [format!("get bc0 = {}", i32::from(enabled)), "glerr 0".to_string()]);
+    }
+    fn mapped(c: f32) -> i64 {
+        let v = (c * 2_147_482_496.0f32).floor();
+        if v >= -2_147_483_648.0 && v < 2_147_483_648.0 { v.trunc() as i64 } else { i32::MIN as i64 }
+    }
+    for c in [-0.25f32, 0.0, 0.25, 0.5, 1.0, 1.5] {
+        let out = gl_law_run(&format!("gl glColor4f {c} 0 0.5 1\nglget i 0xb00 4\nglget f 0xb00 4\nglget b 0xb00 4\nglerr"));
+        let int_values = [mapped(c), mapped(0.0), mapped(0.5), mapped(1.0)];
+        let bits = |v: f32| format!("{:08x}", v.to_bits());
+        assert_eq!(&out[1..], [
+            format!("get b00 = {} {} {} {}", int_values[0], int_values[1], int_values[2], int_values[3]),
+            format!("get b00 = {} 00000000 3f000000 3f800000", bits(c)),
+            format!("get b00 = {} 0 1 1", i32::from(c != 0.0)),
+            "glerr 0".to_string(),
+        ], "color {c}");
+    }
+    for v in [0.49f32, 0.5, 1.5, 2.5, 10.25] {
+        let out = gl_law_run(&format!("gl glLineWidth {v}\nglget i 0xb21 1\nglget f 0xb21 1\nglget d 0xb21 1\nglerr"));
+        let rounded = (v as f64).round() as i32;
+        assert_eq!(&out[1..], [
+            format!("get b21 = {rounded}"),
+            format!("get b21 = {:08x}", v.to_bits()),
+            format!("get b21 = {:016x}", f64::from(v).to_bits()),
+            "glerr 0".to_string(),
+        ], "round {v}");
+    }
+    for p in [0u32, 0x9999, 0xffff] {
+        let out = gl_law_run(&format!("glget i {p:#x} 2\nglerr"));
+        assert_eq!(&out[1..], [format!("get {p:x} = - -"), "glerr 500".to_string()], "bad get {p:#x}");
+    }
+    // A state-bearing integer, float and boolean are each preserved in all requested output kinds.
+    let out = gl_law_run("gl glMatrixMode 0x1701\nglget i 0xba0 1\nglget f 0xba0 1\nglget b 0xba0 1\nglerr");
+    assert_eq!(&out[1..], ["get ba0 = 5889", "get ba0 = 45b80800", "get ba0 = 1", "glerr 0"]);
+}
