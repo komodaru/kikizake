@@ -15,8 +15,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: learn-${{ github.ref }}
-  cancel-in-progress: true
+  group: learn-${{ github.ref }}-${{ github.sha }}
+  cancel-in-progress: false
 
 jobs:
   learn:
