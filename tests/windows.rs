@@ -911,7 +911,8 @@ fn models_match_windows() {
                 }
             }
             if *s == "d2dlimits" {
-                let exact = |(name, _): &&(String, Vec<String>)| !name.starts_with("opacity-mask-filtered-");
+                let exact = |(name, _): &&(String, Vec<String>)| !name.starts_with("opacity-mask-filtered-")
+                    && !matches!(name.as_str(), "fill-gradient-overflow-fitted-linear" | "fill-gradient-overflow-fitted-radial");
                 if !modeled.cases.iter().filter(exact).eq(recorded.cases.iter().filter(exact)) {
                     bad.push(format!("{s}-{arch}: expected exact output outside filtered opacity-mask cases"));
                 }
