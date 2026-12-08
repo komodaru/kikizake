@@ -3286,7 +3286,7 @@ end
     for commands in [input.to_owned(), input.replace("glEvalCoord2f", "glEvalCoord2d"), vector("f"), vector("d"), grid] {
         let cases = kikizake::case::parse_cases(&commands);
         let output = kikizake::model::run_case(&cases[0]).unwrap();
-        assert_eq!(&output[1..], ["read ffffffff", "read 00000000", "glerr 0"]);
+        assert_eq!(&output[1..], ["read ffffffff", "read 000000ff", "glerr 0"]);
     }
 }
 
@@ -5773,5 +5773,18 @@ fn draw_bitmap_color_formats_are_rejected() {
         let text = format!("gldraw 1 1 {format:#x} 0x1a00 1 1\nglerr");
         let out = gl_law_run(&text);
         assert_eq!(&out[1..], ["glerr 500"], "format {format:#x}");
+    }
+}
+
+/// in RGBA mode a color-index image goes through the initial one-entry zero index-to-RGBA maps,
+/// independently of the index value, element type, shift, or offset.
+#[test]
+fn draw_color_index_uses_initial_zero_maps() {
+    for (ty, size) in [(0x1401u32, 1usize), (0x1400, 1), (0x1403, 2), (0x1406, 4)] {
+        let text = format!(
+            "gl glPixelTransferi 0xd12 3\ngl glPixelTransferi 0xd13 7\ngl glRasterPos2f -1 -1\ngldraw 1 1 0x1900 {ty:#x} 41 {size}\nglread 0 0 1 1 0x1908 0x1401 4\nglerr"
+        );
+        let out = gl_law_run(&text);
+        assert_eq!(&out[1..], ["read 000000ff", "glerr 0"], "type {ty:#x}");
     }
 }
