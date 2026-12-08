@@ -2527,10 +2527,7 @@ impl Paint<'_> {
             Paint::Bitmap { bmp, place, ext, interp, opacity } => texel_at(bmp, place, ext, interp, opacity, x, y),
             Paint::OpacityMask { bmp, map, color } => {
                 let mask = opacity_mask_sample(bmp, map, x, y);
-                let [r, g, b, a] = color.map(normalized_brush_byte);
-                // WARP modulates the premultiplied brush before converting to bytes.
-                let channel = |value| rounded_byte(((value * a) * mask) * 255.0);
-                [channel(b), channel(g), channel(r), rounded_byte((a * mask) * 255.0)]
+                opacity_mask_color(color, mask)
             }
             Paint::Ramp(r, opacity) => r.at(x, y, opacity),
         }
@@ -2660,10 +2657,96 @@ fn opacity_mask_phase_clear(
         && (between(b.wrapping_neg(), a, round_y) || opacity_mask_ignores_y(bmp))
 }
 
+// The sampler keeps seven fractional bits in its filtered alpha.
+const OPACITY_MASK_FILTER_MAX: f32 = 128.0 * 255.0;
+
+// Both weights are in 0..=256 and sum to 256.
+fn interpolate_mask_weights(first: u32, second: u32, weight: u32) -> u32 {
+    first.wrapping_mul(256_u32.wrapping_sub(weight))
+        .wrapping_add(second.wrapping_mul(weight))
+}
+
+fn opacity_mask_color(color: [i64; 4], mask: f32) -> [u8; 4] {
+    let [r, g, b, a] = color.map(normalized_brush_byte);
+    // WARP modulates the premultiplied brush before converting to bytes.
+    let channel = |value| rounded_byte(((value * a) * mask) * 255.0);
+    [channel(b), channel(g), channel(r), rounded_byte((a * mask) * 255.0)]
+}
+
+/// Bound the filtered alpha and check that the resulting color or composited A8 byte is fixed.
+fn opacity_mask_color_clear(bmp: &Bitmap, color: [i64; 4], background: Option<f32>, sample: [f64; 2], margin: [f64; 2]) -> bool {
+    if !sample.into_iter().all(f64::is_finite) || margin.into_iter().any(|value| value >= 1.0) {
+        return false;
+    }
+    let last_x = bmp.w.saturating_sub(1);
+    let last_y = bmp.h.saturating_sub(1);
+    let positions = |sample: f64, margin: f64, last_texel: usize| {
+        let limit = last_texel.saturating_mul(256);
+        // Floor and ceil include both truncation and rounding to nearest.
+        let low = pixel_index(((sample - margin - 0.5) * 256.0).floor()).min(limit);
+        let high = pixel_index(((sample + margin - 0.5) * 256.0).ceil()).min(limit);
+        // Extrema occur at interval endpoints or at texel centers,
+        // since the interpolation is monotone between centers.
+        let first_center = (low | 255).saturating_add(1);
+        [low, high].into_iter().chain((first_center..high).step_by(256))
+    };
+    let [u, v] = sample;
+    let [mu, mv] = margin;
+    let xs = positions(u, mu, last_x);
+    let ys = positions(v, mv, last_y);
+    let alpha = |x: usize, y: usize| u32::from(bmp.px[y.wrapping_mul(bmp.w).wrapping_add(x)][3]);
+    let column_bounds = |x| {
+        ys.clone().map(|q| {
+            let top = q >> 8;
+            let fy = (q & 255) as u32;
+            let bottom = top.saturating_add(1).min(last_y);
+            interpolate_mask_weights(alpha(x, top), alpha(x, bottom), fy) >> 1
+        }).fold((u32::MAX, 0), |(low, high), value| (low.min(value), high.max(value)))
+    };
+    // Bound each column independently. Horizontal interpolation has
+    // nonnegative weights, so these bounds also enclose every pair of columns.
+    let (low, high) = xs.fold((u32::MAX, 0), |(low, high), q| {
+        let left = q >> 8;
+        let fx = (q & 255) as u32;
+        let (left_low, left_high) = column_bounds(left);
+        let (right_low, right_high) = column_bounds(left.saturating_add(1).min(last_x));
+        (low.min(interpolate_mask_weights(left_low, right_low, fx) >> 8),
+            high.max(interpolate_mask_weights(left_high, right_high, fx) >> 8))
+    });
+    let low = low as f32 / OPACITY_MASK_FILTER_MAX;
+    let high = high as f32 / OPACITY_MASK_FILTER_MAX;
+    if let Some(background) = background {
+        let a = normalized_brush_byte(color[3]);
+        let alpha_low = a * low;
+        let alpha_high = a * high;
+        // A8 rounds only after blending. Bound the two terms independently,
+        // since rounding prevents assuming the sum is monotone in alpha.
+        let lower = alpha_low + background * (1.0 - alpha_high);
+        let upper = alpha_high + background * (1.0 - alpha_low);
+        if rounded_byte(lower * 255.0) == rounded_byte(upper * 255.0) {
+            return true;
+        }
+        // In real arithmetic the blend is monotone in the incoming alpha.
+        // The subtract, multiply and add in the binary32 blend each round
+        // by at most EPSILON on this range. Keep one further EPSILON for
+        // evaluating the real-arithmetic bound in binary64.
+        let blend = |alpha: f32| {
+            let alpha = f64::from(alpha);
+            alpha + f64::from(background) * (1.0 - alpha)
+        };
+        let error = 4.0 * f64::from(f32::EPSILON);
+        let lower = single(blend(alpha_low) - error);
+        let upper = single(blend(alpha_high) + error);
+        rounded_byte(lower * 255.0) == rounded_byte(upper * 255.0)
+    } else {
+        opacity_mask_color(color, low) == opacity_mask_color(color, high)
+    }
+}
+
 /// Check the weight boundaries directly when the composed matrix is off the fixed-point grid.
 fn opacity_mask_affine_ratio_clear(
-    matrix: M, origin_bound: [f64; 2], target: [usize; 2], visible: &[std::ops::Range<i32>; 2],
-    rounding: [bool; 2], bmp: &Bitmap,
+    matrix: M, origin_bound: [f64; 2], target: &Target, visible: &[std::ops::Range<i32>; 2],
+    rounding: [bool; 2], bmp: &Bitmap, color: Option<[i64; 4]>,
 ) -> bool {
     let [a, b, c, d, tx, ty] = matrix.map(f64::from);
     if ![a, b, c, d].into_iter().all(|v| (-32.0..=32.0).contains(&v))
@@ -2671,38 +2754,77 @@ fn opacity_mask_affine_ratio_clear(
     {
         return false;
     }
-    let [Ok(w), Ok(h)] = target.map(u16::try_from) else { return false };
+    let [Ok(w), Ok(h)] = [target.w, target.h].map(u16::try_from) else { return false };
     let det = a * d - b * c;
     let condition = ((a * d).abs() + (b * c).abs()) / det.abs();
     if !condition.is_finite() || condition > 8.0 {
         return false;
     }
     let [xs, ys] = visible;
-    let clear = |dx: f64, dy: f64, size: f32, round| {
+    let margin = |dx: f64, dy: f64| {
         let extent = (dx.abs() * (f64::from(w) + origin_bound[0])
             + dy.abs() * (f64::from(h) + origin_bound[1])) / det.abs();
-        let margin = 64.0 * f64::from(f32::EPSILON) * (1.0 + extent * condition);
+        64.0 * f64::from(f32::EPSILON) * (1.0 + extent * condition)
+    };
+    let clear = |sample: f64, margin: f64, size: f32, round| {
         // The half-texel shift is a whole number of weight steps.
         let boundary = if round { 0.5 } else { 0.0 };
-        // Just inside an edge, quantization can still give the edge texel
-        // the entire weight: 0 at the first texel or 256 at the last.
         let first_edge = 0.5 + (1.0 - boundary) / 256.0;
         let last_edge = f64::from(size) - 0.5 - boundary / 256.0;
-        ys.clone().all(|y| xs.clone().all(|x| {
-            let cx = f64::from(x) + 0.5 - tx;
-            let cy = f64::from(y) + 0.5 - ty;
-            let sample = (dx * cx + dy * cy) / det;
-            if sample + margin < first_edge || sample - margin > last_edge {
-                return true;
-            }
-            let weight = sample * 256.0 - boundary;
-            (weight - weight.round()).abs() > 256.0 * margin
-        }))
+        if sample + margin < first_edge || sample - margin > last_edge {
+            return true;
+        }
+        let weight = sample * 256.0 - boundary;
+        (weight - weight.round()).abs() > 256.0 * margin
+    };
+    let mu = margin(d, -c);
+    let mv = margin(-b, a);
+    let equal_taps = |u: f64, v: f64, vary_x| {
+        // A varying weight is immaterial if the two taps have the same
+        // alpha at every reachable row or column of the other axis.
+        if mu >= 1.0 || mv >= 1.0 || !u.is_finite() || !v.is_finite() {
+            return false;
+        }
+        let taps = |sample: f64, margin: f64, limit: usize| {
+            let last = limit.saturating_sub(1);
+            let first = pixel_index((sample - margin - 0.5).floor()).min(last);
+            let end = pixel_index((sample + margin - 0.5).floor() + 1.0).min(last);
+            first..=end
+        };
+        let xx = taps(u, mu, bmp.w);
+        let yy = taps(v, mv, bmp.h);
+        let (along, across) = if vary_x { (xx, yy) } else { (yy, xx) };
+        across.into_iter().all(|j| {
+            let alpha = |i| {
+                let (x, y) = if vary_x { (i, j) } else { (j, i) };
+                bmp.px.get(y.checked_mul(bmp.w)?.checked_add(x)?).map(|p| p[3])
+            };
+            let Some(first) = alpha(*along.start()) else { return false };
+            along.clone().all(|i| alpha(i) == Some(first))
+        })
     };
     let [round_x, round_y] = rounding;
     let [width, height] = bmp.pixel_size();
-    (opacity_mask_ignores_x(bmp) || clear(d, -c, width, round_x))
-        && (opacity_mask_ignores_y(bmp) || clear(-b, a, height, round_y))
+    let ignores_x = opacity_mask_ignores_x(bmp);
+    let ignores_y = opacity_mask_ignores_y(bmp);
+    ys.clone().all(|y| xs.clone().all(|x| {
+        let cx = f64::from(x) + 0.5 - tx;
+        let cy = f64::from(y) + 0.5 - ty;
+        let u = (d * cx - c * cy) / det;
+        let v = (-b * cx + a * cy) / det;
+        ((ignores_x || clear(u, mu, width, round_x) || equal_taps(u, v, true))
+            && (ignores_y || clear(v, mv, height, round_y) || equal_taps(u, v, false)))
+            || color.is_some_and(|color| {
+                let background = if target.alpha_only {
+                    let index = (y as usize).wrapping_mul(target.w).wrapping_add(x as usize);
+                    let Some(pixel) = target.px.get(index) else { return false };
+                    Some(f32::from(pixel[3]) / 255.0)
+                } else {
+                    None
+                };
+                opacity_mask_color_clear(bmp, color, background, [u, v], [mu, mv])
+            })
+    }))
 }
 
 /// Whether each sampler axis rounds the quantized weight to nearest.
@@ -2752,9 +2874,9 @@ fn opacity_mask_sample(bmp: &Bitmap, map: MaskMap, x: usize, y: usize) -> f32 {
     };
     // The vertical pass keeps seven fractional bits. The horizontal pass
     // truncates back to that precision before the sample modulates the brush.
-    let col = |x| (alpha(x, j) * (256 - fy) + alpha(x, j.saturating_add(1)) * fy) >> 1;
-    let filtered = (col(i) * (256 - fx) + col(i.saturating_add(1)) * fx) >> 8;
-    filtered as f32 / (128.0 * 255.0)
+    let col = |x| interpolate_mask_weights(alpha(x, j), alpha(x, j.saturating_add(1)), fy) >> 1;
+    let filtered = interpolate_mask_weights(col(i), col(i.saturating_add(1)), fx) >> 8;
+    filtered as f32 / OPACITY_MASK_FILTER_MAX
 }
 
 fn texel_at(bmp: &Bitmap, place: Place, ext: (Extend, Extend), interp: Interp, opacity: f32, x: usize, y: usize) -> [u8; 4] {
@@ -5180,7 +5302,9 @@ impl D2d {
                     && (x - 0.5).fract() == 0.0 && (y - 0.5).fract() == 0.0;
                 let constant_alpha = bmp.alpha == BitmapAlpha::Ignore
                     || bmp.px.iter().all(|pixel| pixel[3] == bmp.px[0][3]);
-                if !texel_centers && !constant_alpha {
+                // A zero-alpha brush has the same contribution for every sampled mask.
+                if !texel_centers && !constant_alpha && color[3] != 0 {
+                    let bounded_color = color.into_iter().all(|c| (0..=255).contains(&c)).then_some(color);
                     // The scale uses the source rectangle after clipping to the bitmap.
                     // Power-of-two extents and ratios preserve dyadic sample positions
                     // through the inverse, within the bounded binary32 coordinate grid.
@@ -5339,7 +5463,7 @@ impl D2d {
                             && (0.25..=16.0).contains(&device_sx)
                             && (0.25..=16.0).contains(&device_sy)
                             && opacity_mask_affine_ratio_clear(
-                                source_to_device, [x, y], [tg.w, tg.h], &visible, rounding, &bmp,
+                                source_to_device, [x, y], tg, &visible, rounding, &bmp, bounded_color,
                             )
                     };
                     let axis_phase = src.into_iter().chain(world[4..].iter().copied()).all(within_grid)
@@ -5369,7 +5493,7 @@ impl D2d {
                             return true;
                         }
                         dst.into_iter().chain(world[4..].iter().copied()).all(within_grid)
-                            && opacity_mask_affine_ratio_clear(source_to_device, origin, target, &visible, rounding, &bmp)
+                            && opacity_mask_affine_ratio_clear(source_to_device, origin, tg, &visible, rounding, &bmp, bounded_color)
                     };
                     let exact_filter = (dyadic_dpi(bmp.dpi.0) && dyadic_dpi(bmp.dpi.1)
                         && (axis_phase || affine_phase)) || separated_phase() || bounded_axis_phase();

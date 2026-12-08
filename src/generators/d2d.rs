@@ -9584,6 +9584,11 @@ end");
     opacity_mask_visible_affine_ratio_cases(&mut s);
     opacity_mask_clamped_phase_cases(&mut s);
     opacity_mask_clipped_phase_cases(&mut s);
+    opacity_mask_equal_taps_cases(&mut s);
+    opacity_mask_color_bounds_cases(&mut s);
+    opacity_mask_a8_bounds_cases(&mut s);
+    opacity_mask_transparent_brush_cases(&mut s);
+    opacity_mask_a8_precision_cases(&mut s);
     for (name, commands) in [
         ("horizontal-cancels", "d2target 6 6\nd2aa aliased\nd2clear 19 55 87 201\nd2path 0 alt m -5.24287999999999971e-15 0 4e+19 1.5 -5.24290000000000006e-15 4 z m 9.99999999999999945e-21 1 3.00000000000000029e-20 1 3.00000000000000029e-20 3 9.99999999999999945e-21 3 z\nd2xform 1e20 0 0 1 0 0\nd2fillg 0 255 255 255 255\nd2xform 1 0 0 1 0 0\nd2fill 5 5 6 6 255 0 0 255\nd2read"),
         ("vertical-keeps-companion", "d2target 6 6\nd2aa aliased\nd2clear 19 55 87 201\nd2path 0 alt m -5.24287999999999971e-15 0 4e+19 1.5 -5.24290000000000006e-15 4 z m 9.99999999999999945e-21 1 3.00000000000000029e-20 1 3.00000000000000029e-20 3 9.99999999999999945e-21 3 z\nd2xform 0 1e20 1 0 0 0\nd2fillg 0 255 255 255 255\nd2xform 1 0 0 1 0 0\nd2fill 5 5 6 6 255 0 0 255\nd2read"),
@@ -14346,6 +14351,277 @@ d2unclip
 d2read"),
     ] {
         writeln!(s, "case opacity-mask-filtered-clipped-phase-{name}
+{commands}
+end");
+    }
+}
+
+fn opacity_mask_equal_taps_cases(s: &mut String) {
+    for (name, commands) in [
+        ("affine-a8", "d2target 12 8
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 6 8 a8 dpi 96 96 838383343434838383343434636363d5d5d5636363d5d5d5090909cecece090909cecece1f1f1ff0f0f01f1f1ff0f0f0
+d2dpi 144 240
+d2xform -1 -1 0.5 -0.5 8.75 6
+d2opacitymask 0 gdi 255 255 255 255 0.125 0.4375 3.125 5.25 0.375 -0.25 1.1875 3.3125
+d2read"),
+        ("axis-a8", "d2target 6 24
+d2aa aliased
+d2clear 22 111 73 126
+d2bmp 0 9 8 a8 dpi 96 96 a8a8a8a84141414144a8a8a8a841414141448787878712121212c58787878712121212c58787878748484848a28787878748484848a271717171ffffffffdb71717171ffffffffdb
+d2dpi 96 96
+d2xform -1 0 0 2 8.5 5.25
+d2opacitymask 0 graphics 255 255 255 255 -0.4375 -0.375 4.8125 1.3125 null
+d2read"),
+        ("affine-bgra", "d2target 16 6
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 4 5 dpi 240 96 000000fd000000fd000000fd000000e6000000fd000000fd000000fd000000e6000000930000009300000093000000c2000000930000009300000093000000c20000004c0000004c0000004c0000000f
+d2dpi 288 240
+d2xform 0.5 -0.75 1 0.5 3.25 2.75
+d2opacitymask 0 gdi 255 255 255 255 0.1875 -0.4375 1.75 5.5625 -0.0625 0.375 6.3125 5.9375
+d2read"),
+        ("axis-bgra", "d2target 8 16
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 8 8 dpi 96 96 000000c2000000c2000000c20000001a0000001a0000001a000000f4000000f4000000c2000000c2000000c20000001a0000001a0000001a000000f4000000f4000000c2000000c2000000c20000001a0000001a0000001a000000f4000000f4000000c2000000c2000000c20000001a0000001a0000001a000000f4000000f40000000f0000000f0000000f0000005e0000005e0000005e0000005c0000005c0000000f0000000f0000000f0000005e0000005e0000005e0000005c0000005c0000000f0000000f0000000f0000005e0000005e0000005e0000005c0000005c0000000f0000000f0000000f0000005e0000005e0000005e0000005c0000005c
+d2dpi 96 240
+d2xform 0 1 -1 0 4 4.5
+d2opacitymask 0 gdi 147 59 206 197 -0.1875 0.0625 2.375 6.0625 null
+d2read"),
+        ("different-tap-control", "d2target 8 16
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 8 8 dpi 96 96 000000c2000000c2000000c20000001a0000001a0000001a000000f4000000f4000000c2000000c2000000c20000001a0000001a0000001a000000f4000000f400000000000000c2000000c20000001a0000001a0000001a000000f4000000f4000000c2000000c2000000c20000001a0000001a0000001a000000f4000000f40000000f0000000f0000000f0000005e0000005e0000005e0000005c0000005c0000000f0000000f0000000f0000005e0000005e0000005e0000005c0000005c0000000f0000000f0000000f0000005e0000005e0000005e0000005c0000005c0000000f0000000f0000000f0000005e0000005e0000005e0000005c0000005c
+d2dpi 96 240
+d2xform 0 1 -1 0 4 4.5
+d2opacitymask 0 gdi 147 59 206 197 -0.1875 0.0625 2.375 6.0625 null
+d2read"),
+    ] {
+        writeln!(s, "case opacity-mask-filtered-equal-taps-{name}
+{commands}
+end");
+    }
+}
+
+fn opacity_mask_color_bounds_cases(s: &mut String) {
+    for (name, commands) in [
+        ("rotated-bgra", "d2target 6 6
+d2aa aliased
+d2clear 29 103 51 191
+d2bmp 0 2 2 0000000010203040203050804070c0ff
+d2xform 0 1 -1 0 5 0
+d2opacitymask 0 graphics 231 47 157 32 0.125 0.375 4.625 3.875 null
+d2read"),
+        ("exchanged-a8", "d2target 9 7
+d2aa aliased
+d2xform 0 1 -1 0 7 1
+d2bmp 0 4 2 a8 dpi 144 96 00ff00ff00ff00ff
+d2opacitymask 0 graphics 255 255 255 2 0 0 6 4 -1.125 0.25 2.25 2.75
+d2read"),
+        ("affine-mixed-dpi", "d2target 10 10
+d2clear 88 135 130 35
+d2aa aliased
+d2dpi 48 192
+d2bmp 0 1 4 dpi 48 48 0000003f0000005c0000004100000044
+d2xform 0.375 0.03125 0.25 -0.1875 1.5 4.5
+d2opacitymask 0 natural 120 199 59 127 -13.5 -0.25 18.5 31.75 0 0 2 8
+d2read"),
+        ("affine-opaque-brush", "d2target 6 24
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 5 5 a8 dpi 96 96 bababac4c4bababac4c4bababac4c4b1b1b15151b1b1b15151
+d2dpi 96 96
+d2xform 0.25 -0.75 1 0.25 2 6.75
+d2opacitymask 0 graphics 255 255 255 255 0.1875 -0.125 3.1875 1.125 0.0625 0.375 2.1875 1.8125
+d2read"),
+        ("affine-colored-brush", "d2target 12 16
+d2aa aliased
+d2clear 0 0 0 0
+d2bmp 0 5 5 a8 dpi 96 96 161616eaea161616eaea4747478d8d4747478d8dcdcdcd1515
+d2dpi 96 96
+d2xform 0.5 -0.375 1 0.5 11 5.25
+d2opacitymask 0 graphics 147 59 206 197 -0.5 -0.3125 4.3125 5.6875 0.125 -0.0625 3.3125 3.9375
+d2read"),
+        ("cutoff-control", "d2target 10 10
+d2clear 88 135 130 35
+d2aa aliased
+d2dpi 48 192
+d2bmp 0 1 4 dpi 48 48 0000003f0000005c0000004100000044
+d2xform 0.375 0.03125 0.25 -0.1875 1.5 4.5
+d2opacitymask 0 natural 120 199 59 14 -13.5 -0.25 18.5 31.75 0 0 2 8
+d2read"),
+    ] {
+        writeln!(s, "case opacity-mask-filtered-color-bounds-{name}
+{commands}
+end");
+    }
+}
+
+fn opacity_mask_a8_bounds_cases(s: &mut String) {
+    for (name, commands) in [
+        ("reflected-crop", "d2target 9 7
+d2compatbegin null 9 7 a8 premul none
+d2clear 0 0 0 116
+d2aa aliased
+d2bmp 0 4 2 a8 dpi 144 96 82916e1c5e17a999
+d2xform -1 0 0 1 6 0
+d2opacitymask 0 graphics 255 255 255 29 0 0 6 4 -1.125 0.25 2.25 2.75
+d2compatend 1
+d2aa aliased
+d2opacitymask 1 graphics 255 255 255 255 0 0 9 7 null
+d2read"),
+        ("rotated-bgra-source", "d2target 6 6
+d2compatbegin null 6 6 a8 premul none
+d2clear 0 0 0 55
+d2aa aliased
+d2bmp 0 2 2 0000000010203040203050804070c0ff
+d2xform 0 1 -1 0 5 0
+d2opacitymask 0 graphics 255 255 255 32 0.125 0.375 4.625 3.875 null
+d2compatend 1
+d2aa aliased
+d2opacitymask 1 graphics 255 255 255 255 0 0 6 6 null
+d2read"),
+        ("exchanged-a8-source", "d2target 9 7
+d2compatbegin null 9 7 a8 premul none
+d2clear 0 0 0 216
+d2aa aliased
+d2xform 0 1 -1 0 7 1
+d2bmp 0 4 2 a8 dpi 144 96 00ff00ff00ff00ff
+d2opacitymask 0 graphics 255 255 255 14 0 0 6 4 -1.125 0.25 2.25 2.75
+d2compatend 1
+d2aa aliased
+d2opacitymask 1 graphics 255 255 255 255 0 0 9 7 null
+d2read"),
+        ("affine-mixed-dpi", "d2target 10 10
+d2compatbegin null 10 10 a8 premul none
+d2clear 0 0 0 186
+d2aa aliased
+d2dpi 48 192
+d2bmp 0 1 4 dpi 48 48 0000003f0000005c0000004100000044
+d2xform 0.375 0.03125 0.25 -0.1875 2.5 3.5
+d2opacitymask 0 natural 255 255 255 254 -13.5 -0.25 18.5 31.75 0 0 2 8
+d2compatend 1
+d2aa aliased
+d2opacitymask 1 graphics 255 255 255 255 0 0 10 10 null
+d2read"),
+        ("cutoff-control", "d2target 9 7
+d2compatbegin null 9 7 a8 premul none
+d2clear 0 0 0 116
+d2aa aliased
+d2bmp 0 4 2 a8 dpi 144 96 82916e1c5e17a999
+d2xform -1 0 0 1 6 0
+d2opacitymask 0 graphics 255 255 255 254 0 0 6 4 -1.125 0.25 2.25 2.75
+d2compatend 1
+d2aa aliased
+d2opacitymask 1 graphics 255 255 255 255 0 0 9 7 null
+d2read"),
+    ] {
+        writeln!(s, "case opacity-mask-filtered-a8-bounds-{name}
+{commands}
+end");
+    }
+}
+
+fn opacity_mask_transparent_brush_cases(s: &mut String) {
+    for (name, commands) in [
+        ("bgra", "d2target 9 7
+d2clear 235 254 14 89
+d2aa aliased
+d2xform 1 0 0 -1 0 7
+d2bmp 0 5 2 a8 dpi 110 120 03fb03fb03fb03fb03fb
+d2opacitymask 0 graphics 111 164 221 0 null 0.25 0.5 3.75 2
+d2flush
+d2read"),
+        ("a8", "d2target 9 7
+d2compatbegin null 9 7 a8 premul none
+d2clear 0 0 0 63
+d2aa aliased
+d2xform 1 0 0 -1 0 7
+d2bmp 0 5 2 a8 dpi 110 120 03fb03fb03fb03fb03fb
+d2opacitymask 0 graphics 111 164 221 0 null 0.25 0.5 3.75 2
+d2flush
+d2compatend 1
+d2aa aliased
+d2opacitymask 1 graphics 255 255 255 255 0 0 9 7 null
+d2read"),
+        ("bgra-per-primitive", "d2target 9 7
+d2clear 235 254 14 89
+d2aa per
+d2xform 1 0 0 -1 0 7
+d2bmp 0 5 2 a8 dpi 110 120 03fb03fb03fb03fb03fb
+d2opacitymask 0 graphics 111 164 221 0 null 0.25 0.5 3.75 2
+d2flush
+d2read"),
+        ("a8-per-primitive", "d2target 9 7
+d2compatbegin null 9 7 a8 premul none
+d2clear 0 0 0 63
+d2aa per
+d2xform 1 0 0 -1 0 7
+d2bmp 0 5 2 a8 dpi 110 120 03fb03fb03fb03fb03fb
+d2opacitymask 0 graphics 111 164 221 0 null 0.25 0.5 3.75 2
+d2flush
+d2compatend 1
+d2aa aliased
+d2opacitymask 1 graphics 255 255 255 255 0 0 9 7 null
+d2read"),
+    ] {
+        writeln!(s, "case opacity-mask-filtered-transparent-brush-{name}
+{commands}
+end");
+    }
+}
+
+fn opacity_mask_a8_precision_cases(s: &mut String) {
+    for (name, commands) in [
+        ("reflected-crop", "d2target 9 7
+d2compatbegin null 9 7 a8 premul none
+d2clear 0 0 0 116
+d2aa aliased
+d2bmp 0 4 2 a8 dpi 144 96 82916e1c5e17a999
+d2xform -1 0 0 1 6 0
+d2opacitymask 0 graphics 255 255 255 121 0 0 6 4 -1.125 0.25 2.25 2.75
+d2compatend 1
+d2aa aliased
+d2opacitymask 1 graphics 255 255 255 255 0 0 9 7 null
+d2read"),
+        ("scaled-stripes", "d2target 12 6
+d2compatbegin null 12 6 a8 premul none
+d2clear 0 0 0 250
+d2aa aliased
+d2bmp 0 2 5 00000000000000ff00000000000000ff00000000000000ff00000000000000ff00000000000000ff
+d2dpi 192 96
+d2opacitymask 0 graphics 255 255 255 116 0 1 6 4 .375 .125 3.125 2.0625
+d2compatend 1
+d2aa aliased
+d2opacitymask 1 graphics 255 255 255 255 0 0 12 6 null
+d2read"),
+        ("affine-mixed-dpi", "d2target 10 10
+d2compatbegin null 10 10 a8 premul none
+d2clear 0 0 0 128
+d2aa aliased
+d2dpi 48 192
+d2bmp 0 1 4 dpi 48 48 0000003f0000005c0000004100000044
+d2xform 0.375 0.03125 0.25 -0.1875 2.75 3.25
+d2opacitymask 0 natural 255 255 255 44 -13.5 -0.25 18.5 31.75 0 0 2 8
+d2compatend 1
+d2aa aliased
+d2opacitymask 1 graphics 255 255 255 255 0 0 10 10 null
+d2read"),
+        ("cutoff-control", "d2target 9 7
+d2compatbegin null 9 7 a8 premul none
+d2clear 0 0 0 116
+d2aa aliased
+d2bmp 0 4 2 a8 dpi 144 96 82916e1c5e17a999
+d2xform -1 0 0 1 6 0
+d2opacitymask 0 graphics 255 255 255 122 0 0 6 4 -1.125 0.25 2.25 2.75
+d2compatend 1
+d2aa aliased
+d2opacitymask 1 graphics 255 255 255 255 0 0 9 7 null
+d2read"),
+    ] {
+        writeln!(s, "case opacity-mask-filtered-a8-precision-{name}
 {commands}
 end");
     }

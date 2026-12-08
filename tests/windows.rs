@@ -993,6 +993,26 @@ fn models_match_windows() {
                     "opacity-mask-filtered-clipped-phase-affine-aliased",
                     "opacity-mask-filtered-clipped-phase-affine-antialiased",
                     "opacity-mask-filtered-clipped-phase-affine-nested",
+                    "opacity-mask-filtered-equal-taps-affine-a8",
+                    "opacity-mask-filtered-equal-taps-axis-a8",
+                    "opacity-mask-filtered-equal-taps-affine-bgra",
+                    "opacity-mask-filtered-equal-taps-axis-bgra",
+                    "opacity-mask-filtered-color-bounds-rotated-bgra",
+                    "opacity-mask-filtered-color-bounds-exchanged-a8",
+                    "opacity-mask-filtered-color-bounds-affine-mixed-dpi",
+                    "opacity-mask-filtered-color-bounds-affine-opaque-brush",
+                    "opacity-mask-filtered-color-bounds-affine-colored-brush",
+                    "opacity-mask-filtered-a8-bounds-reflected-crop",
+                    "opacity-mask-filtered-a8-bounds-rotated-bgra-source",
+                    "opacity-mask-filtered-a8-bounds-exchanged-a8-source",
+                    "opacity-mask-filtered-a8-bounds-affine-mixed-dpi",
+                    "opacity-mask-filtered-a8-precision-reflected-crop",
+                    "opacity-mask-filtered-a8-precision-scaled-stripes",
+                    "opacity-mask-filtered-a8-precision-affine-mixed-dpi",
+                    "opacity-mask-filtered-transparent-brush-bgra",
+                    "opacity-mask-filtered-transparent-brush-a8",
+                    "opacity-mask-filtered-transparent-brush-bgra-per-primitive",
+                    "opacity-mask-filtered-transparent-brush-a8-per-primitive",
                 ] {
                     let reference = expected.cases.iter().find(|(n, _)| n == name)
                         .expect("missing Windows recording of a fine opacity-mask scale");
@@ -1005,6 +1025,10 @@ fn models_match_windows() {
                     "opacity-mask-filtered-fine-scale-near-boundary-8",
                     "opacity-mask-filtered-fine-scale-near-boundary-16",
                     "opacity-mask-filtered-custom-dpi-near-boundary-control",
+                    "opacity-mask-filtered-equal-taps-different-tap-control",
+                    "opacity-mask-filtered-color-bounds-cutoff-control",
+                    "opacity-mask-filtered-a8-bounds-cutoff-control",
+                    "opacity-mask-filtered-a8-precision-cutoff-control",
                 ] {
                     let reference = expected.cases.iter().find(|(name, _)| name == boundary)
                         .expect("missing Windows recording at the opacity-mask weight boundary");
