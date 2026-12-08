@@ -1341,3 +1341,6 @@ tests/laws_opengl.rs::get_kind_conversion_and_error_table_is_exhaustive_on_edge_
 tests/laws_opengl.rs::strings_error_slot_and_flush_tables_are_exhaustive exhaustive GL.STRINGS GL.STRINGS.ENUM GL.ERROR GL.ERROR.ONE GL.FLUSH
 tests/laws_opengl.rs::color_mask_channel_table_is_exhaustive exhaustive GL.COLORMASK
 tests/laws_opengl.rs::draw_read_buffer_tables_and_none_are_exhaustive exhaustive GL.BUFFER GL.BUFFER.ENUM GL.BUFFER.MISSING GL.BUFFER.NONE
+tests/wicimage_laws.rs::gray16_into_fixed_point_through_any_s2_13_format exhaustive WICIMAGE.CONVERT.GRAY16.RGB48 WICIMAGE.CONVERT.GRAY16.WIDE WICIMAGE.CONVERT.WIDE.FIXED
+tests/wicimage_laws.rs::fixed_point_goes_back_where_it_came_from exhaustive WICIMAGE.CONVERT.BYTE.FIXED WICIMAGE.CONVERT.FIXED.NARROW
+tests/wicimage_laws.rs::floats_go_back_in_order exhaustive WICIMAGE.CONVERT.FLOAT.NARROW WICIMAGE.CONVERT.WIDE.FLOAT
