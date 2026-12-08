@@ -212,6 +212,32 @@ fn render_state_defaults_read_back() {
 
 
 
+
+/// flat shading is exactly the first vertex color: for every permutation of three distinct
+/// colors the flat draw equals a draw whose every vertex has that first color.
+#[test]
+fn flat_shading_is_the_first_vertex_color() {
+    let tri = "-16 -16 600 -16 -16 600";
+    let colors = [0xffff0000u32, 0xff00ff00, 0xff0000ff];
+    for p in 0..6 {
+        let mut q = [0usize, 1, 2];
+        for _ in 0..p {
+            q.rotate_left(1);
+            if p >= 3 {
+                q.swap(1, 2);
+            }
+        }
+        let [a, b, c] = q.map(|i| colors[i]);
+        let list = format!("{a:#x}/{b:#x}/{c:#x}");
+        let base = format!("d3d 7\nd3ddev rgb 32 8 4\nd3drs set 22 1\nd3drs set 9 1\n");
+        let flat = run(&format!("{base}d3dtri {list} {tri}\nd3ddump\n"));
+        let uniform = run(&format!("{base}d3dtri {a:#x}/{a:#x}/{a:#x} {tri}\nd3ddump\n"));
+        assert_eq!(rows(&flat, "dd rt"), rows(&uniform, "dd rt"), "{list}");
+        let other = run(&format!("{base}d3dtri {b:#x}/{b:#x}/{b:#x} {tri}\nd3ddump\n"));
+        assert_ne!(rows(&flat, "dd rt"), rows(&other, "dd rt"), "{list}");
+    }
+}
+
 /// z testing over every compare function, write flag and ordered byte pair: drawing is exactly
 /// the compare, and the buffer becomes the new value only when the test passed and writes are on.
 #[test]
