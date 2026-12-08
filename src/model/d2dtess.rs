@@ -165,9 +165,60 @@ struct Chain {
 struct BandPosition {
     event: usize,
     crossing_row: Option<usize>,
-    right_intersection_y: Option<f64>,
+    right_intersection: Option<(f64, f64)>,
     horizontal_ear_y: Option<f64>,
     horizontal_span: Option<usize>,
+    ear_crossing: Option<EarCrossing>,
+}
+
+#[derive(Clone, Copy)]
+struct EarCrossing {
+    exact: (f64, f64),
+    left: (f64, f64),
+    right: (f64, f64),
+}
+
+/// Two grid vertices can follow a crossing while the band retains the
+/// crossing from its previous boundary. Choose its coordinates for the
+/// determinant only. Emission still uses the stored points.
+fn cubic_ear_vertex(
+    left: bool, [p, a, b]: [(f64, f64); 3], [incoming, middle, oldest]: [BandPosition; 3], cross: f64,
+) -> (f64, f64) {
+    let Some(crossing) = oldest.ear_crossing else { return b };
+    if incoming.crossing_row.is_some() || middle.crossing_row.is_some() || !(p.1 < a.1 && a.1 < b.1) {
+        return b;
+    }
+    let gap = incoming.event.saturating_sub(middle.event);
+    let rightward = p.0 < a.0 && a.0 < b.0;
+    let leftward = p.0 > a.0 && a.0 > b.0;
+    if middle.event.checked_sub(1) != Some(oldest.event) {
+        // At a later right-side ear, a left-span crossing can still use its
+        // exact coordinates after other vertices were swept between them.
+        let use_exact = !left && cross >= 0.0 && gap >= 5 && rightward
+            && b.0 < 0.0 && a.1 <= 0.0 && a.1.abs() < b.1 && b == crossing.left;
+        return if use_exact { crossing.exact } else { b };
+    }
+    if left {
+        if gap >= 3 && (rightward && p.0 < 0.0 || leftward && a.0 <= 0.0) {
+            return crossing.right;
+        }
+        if gap >= 3 && p.0 > 0.0 && a.0 > 0.0 && b.0 > 0.0 && a.1 == 0.0
+            && (cross < 0.0 || leftward)
+        {
+            return crossing.left;
+        }
+    } else if cross >= 0.0 {
+        if rightward && p.0 < 0.0 && a.0 >= 0.0 {
+            if gap >= 3 && p.1 < 0.0 && a.1 > 0.0 {
+                return if a.0 == 0.0 { crossing.left } else { crossing.exact };
+            }
+            if gap == 1 && a.1 == 0.0 { return crossing.right; }
+        }
+        if gap >= 3 && rightward && p.0 > 0.0 && p.1 < 0.0 && a.1 == 1.0 {
+            return crossing.left;
+        }
+    }
+    b
 }
 
 /// a vertex of a band's list
@@ -181,6 +232,7 @@ struct Node {
 struct Bands {
     nodes: Vec<Node>,
     out: Vec<[(f64, f64); 3]>,
+    centered_cubic: bool,
 }
 
 fn bad() -> Fail {
@@ -221,7 +273,10 @@ impl Bands {
                 let (aa, bb) = (av.v, bv.v);
                 let ay = av.position.horizontal_ear_y.unwrap_or(aa.1);
                 let by = bv.position.horizontal_ear_y.unwrap_or(bb.1);
-                let cr = (by - ay) * (aa.0 - p.0) - (ay - py) * (bb.0 - aa.0);
+                let (dx, dy) = (aa.0 - p.0, ay - py);
+                let cr = (by - ay) * dx - dy * (bb.0 - aa.0);
+                let (bx, by) = cubic_ear_vertex(true, [(p.0, py), (aa.0, ay), (bb.0, by)], [position, av.position, bv.position], cr);
+                let cr = (by - ay) * dx - dy * (bx - aa.0);
                 if !(cr < 0.0) {
                     break;
                 }
@@ -235,8 +290,26 @@ impl Bands {
                 let (aa, bb) = (av.v, bv.v);
                 let ay = av.position.horizontal_ear_y.unwrap_or(aa.1);
                 let by = bv.position.horizontal_ear_y.unwrap_or(bb.1);
-                let cr = (aa.0 - bb.0) * (py - ay) - (ay - by) * (p.0 - aa.0);
+                let (dx, dy) = (p.0 - aa.0, py - ay);
+                let cr = (aa.0 - bb.0) * dy - (ay - by) * dx;
+                let (bx, ear_y) = cubic_ear_vertex(false, [(p.0, py), (aa.0, ay), (bb.0, by)], [position, av.position, bv.position], cr);
+                let cr = (aa.0 - bx) * dy - (ay - ear_y) * dx;
                 if !(cr < 0.0) {
+                    break;
+                }
+                // At the center of a cubic, two successive grid vertices can
+                // follow an uncut crossing on the right boundary. When the
+                // ear is collinear from the incoming vertex, test it with the
+                // intersection on the right span, keeping the emitted vertex.
+                if self.centered_cubic
+                    && position.crossing_row.is_none() && av.position.crossing_row.is_none()
+                    && bv.position.event.checked_add(1) == Some(av.position.event)
+                    && av.position.event.checked_add(1) == Some(position.event)
+                    && bb.0 > aa.0 && aa.0 > p.0 && by > ay && ay > py
+                    && let Some((x, y)) = bv.position.right_intersection
+                    && dy * (bb.0 - p.0) - dx * (by - py) == 0.0
+                    && (aa.0 - x) * dy - (ay - y) * dx >= 0.0
+                {
                     break;
                 }
                 self.out.push([p, aa, bb]);
@@ -547,7 +620,7 @@ pub(super) fn tessellate_sink(g: &Geom, tol: f32) -> Res<Option<Vec<[P; 3]>>> {
     }
     let (ws, extent) = tessellation_workspace(b, has_hollow && cubic);
     let figs = workspace(&figs, tol, extent, &ws)?;
-    let sc = scan(wind, &figs)?;
+    let sc = scan_workspace(wind, &figs, ws.centered && cubic)?;
     hit(clause::D2D_TESS);
     if ws.centered { hit(clause::D2D_SIMP_SCALE); }
     let restore = |p| {
@@ -564,17 +637,21 @@ pub struct Scan {
 }
 
 /// the scanner's sweep of integer figures (below 2^31 workspace units, the crossing test exact in 256-bit products) by a fill mode
-pub fn scan(wind: bool, figs: &[Vec<(i128, i128)>]) -> Res<Scan> {
+pub fn scan(wind: bool, figs: &[Vec<Pt>]) -> Res<Scan> {
+    scan_workspace(wind, figs, false)
+}
+
+fn scan_workspace(wind: bool, figs: &[Vec<Pt>], centered_cubic: bool) -> Res<Scan> {
     // (Windows' workspace holds integers to 2^48 in f64; every product and quotient here is
     // the same after a common power of two is taken out of all the points, so figures whose
     // points share one are swept that much smaller and the answers scaled back exactly)
     let k = figs.iter().flatten().flat_map(|p| [p.0, p.1]).filter(|v| *v != 0).map(i128::trailing_zeros).min().unwrap_or(0);
     if k == 0 {
-        return scan_in(wind, figs, W::ONE);
+        return scan_in(wind, figs, W::ONE, centered_cubic);
     }
     hit(clause::D2D_AREA_SHIFT);
     let small: Vec<Vec<(i128, i128)>> = figs.iter().map(|f| f.iter().map(|p| (p.0 >> k, p.1 >> k)).collect()).collect();
-    let sc = scan_in(wind, &small, W::ONE.shl(k))?;
+    let sc = scan_in(wind, &small, W::ONE.shl(k), centered_cubic)?;
     let f = (0..k).fold(1f64, |a, _| a * 2.0);
     Ok(Scan { tris: sc.tris.into_iter().map(|t| t.map(|v| (v.0 * f, v.1 * f))).collect(), acc: sc.acc * f * f })
 }
@@ -1089,7 +1166,7 @@ fn intersection_point(
     Ok(point)
 }
 
-fn scan_in(wind: bool, figs: &[Vec<(i128, i128)>], workspace_factor: W) -> Res<Scan> {
+fn scan_in(wind: bool, figs: &[Vec<Pt>], workspace_factor: W, centered_cubic: bool) -> Res<Scan> {
     // (the workspace holds integers to 2^48: the exact fractions in 256 bits reach that far)
     if figs.iter().flatten().any(|p| !(p.0.abs() <= 1 << 48 && p.1.abs() <= 1 << 48)) {
         return Err(bad());
@@ -1160,7 +1237,7 @@ fn scan_in(wind: bool, figs: &[Vec<(i128, i128)>], workspace_factor: W) -> Res<S
         starts.entry(e.a).or_default().push(k);
     }
 
-    let mut bands = Bands { nodes: Vec::new(), out: Vec::new() };
+    let mut bands = Bands { nodes: Vec::new(), out: Vec::new(), centered_cubic };
     let mut active: Vec<Chain> = Vec::new();
     let edge = |id: usize| edges.get(id).ok_or_else(bad);
     let line = |id| lines.get(edge(id)?.line).ok_or_else(bad);
@@ -1224,13 +1301,13 @@ fn scan_in(wind: bool, figs: &[Vec<(i128, i128)>], workspace_factor: W) -> Res<S
             previous_crossing = Some((v, row));
             row
         });
-        let right_intersection_y = match (crossing, tails.as_slice()) {
+        let right_intersection = match (crossing, tails.as_slice()) {
             (Some(pair), [left, right]) if pair.len() == 2 => {
                 let (a, b) = (edge(left.edge)?, edge(right.edge)?);
                 let (l, r) = (line(left.edge)?, line(right.edge)?);
                 if a.a == Q::int(l.s) && b.a == Q::int(r.s) {
-                    let y = pair_point(r, l, b.line < a.line).1;
-                    y.is_finite().then_some(y)
+                    let point = pair_point(r, l, b.line < a.line);
+                    point.1.is_finite().then_some(point)
                 } else {
                     None
                 }
@@ -1241,7 +1318,64 @@ fn scan_in(wind: bool, figs: &[Vec<(i128, i128)>], workspace_factor: W) -> Res<S
             let shared_end = if wind { None } else {
                 crossing_past_shared_end(crossing, &inner, &lines, &edges, &tails, &hs)
             };
-            let point = match shared_end {
+            let cubic_crossing = if centered_cubic && crossing.len() == 2
+                && let ([left, right], [first, second]) = (tails.as_slice(), hs.as_slice())
+            {
+                let (left_tail, right_tail) = (edge(left.edge)?, edge(right.edge)?);
+                let (left_span, right_span) = (line(left.edge)?, line(right.edge)?);
+                // At this exchange the uncut right span finishes near
+                // the grid center, and its original intersection supplies
+                // the crossing for both chains.
+                let doubled_row = v.y.shl(1);
+                let midpoint = |span: &Line| W::from(span.s.1.wrapping_add(span.e.1)) * v.d;
+                let left_first = left_tail.a == Q::int(left_span.s);
+                let right_first = right_tail.a == Q::int(right_span.s);
+                let uncut_right_anchor = !left_first && right_first
+                    && right_span.s.1 > 0 && right_span.e.1 > left_span.e.1
+                    && (right_span.e.1 < 0 || right_span.e.1 == 0 && left_span.e.0 > left_span.s.0)
+                    && doubled_row < midpoint(right_span);
+                // A recut right span that surrounds the uncut left span
+                // can keep its original intersection at this exchange.
+                let recut_right_anchor = left_first && !right_first
+                    && right_span.s.1 > left_span.s.1 && right_span.e.1 < left_span.e.1
+                    && (right_span.e.0 > right_span.s.0 || left_span.e.1 > 0 || doubled_row > midpoint(left_span));
+                // A long span centered on the Y grid can exchange places with
+                // a shorter span without either span being cut beforehand.
+                let centered = |outer: &Line, inner: &Line| {
+                    outer.s.1 > inner.s.1 && outer.e.1 < inner.e.1
+                        && outer.s.1 > 0 && outer.e.1 < 0
+                        && outer.s.1.wrapping_add(outer.e.1).unsigned_abs() <= 1
+                };
+                let leftward = left_span.e.0 < left_span.s.0 && right_span.e.0 < right_span.s.0;
+                let centered_uncut_anchor = left_first && right_first
+                    && (centered(right_span, left_span) && (leftward || v.y.is_neg())
+                        || centered(left_span, right_span) && leftward && v.y > W::ZERO);
+                // A previous cut left of the origin can also leave the
+                // centered right span as the source at the next exchange.
+                let left_cut_anchor = left_first && !right_first && centered(right_span, left_span)
+                    && right_tail.a.x.is_neg();
+                let same_exchange = left_tail.line == edge(second.edge)?.line && right_tail.line == edge(first.edge)?.line
+                    && left_span.tag == right_span.tag && left_span.dir != right_span.dir;
+                // An earlier cut with an edge ending right of the origin
+                // can retain the centered left span at this exchange.
+                let keep_left_after_cut = same_exchange && uncut_right_anchor
+                    && centered(left_span, right_span) && v.y > W::ZERO
+                    && inner.get(&left_tail.a).is_some_and(|previous| {
+                        previous.len() == 2 && previous.iter().any(|&(index, _, _, _)| {
+                            index != left_tail.line
+                                && lines.get(index).is_some_and(|span| span.tag == left_span.tag && span.e.0 > 0)
+                        })
+                    });
+                if keep_left_after_cut {
+                    Some(pair_point(left_span, right_span, left_tail.line < right_tail.line))
+                } else {
+                    (same_exchange && (uncut_right_anchor || recut_right_anchor || centered_uncut_anchor || left_cut_anchor))
+                        .then(|| pair_point(right_span, left_span, right_tail.line < left_tail.line))
+                }
+            } else {
+                None
+            };
+            let point = match shared_end.or(cubic_crossing) {
                 Some(point) => point,
                 None => intersection_point(
                     crossing, &inner, &at, &lines, &edges, &tails, &hs, &peaks, &separate_sweep_rows, &figs, workspace_factor,
@@ -1301,8 +1435,20 @@ fn scan_in(wind: bool, figs: &[Vec<(i128, i128)>], workspace_factor: W) -> Res<S
             let line = lines.get(entry.0)?;
             (line.s.1 == line.e.1).then_some(entry.0)
         }));
+        let ear_crossing = match (crossing, tails.as_slice()) {
+            (Some(pair), [left, right]) if centered_cubic && pair.len() == 2 => {
+                let (a, b) = (edge(left.edge)?, edge(right.edge)?);
+                let (l, r) = (line(left.edge)?, line(right.edge)?);
+                Some(EarCrossing {
+                    exact: v.f64(),
+                    left: pair_point(l, r, a.line < b.line),
+                    right: right_intersection.unwrap_or_else(|| pair_point(r, l, b.line < a.line)),
+                })
+            }
+            _ => None,
+        };
         let position = BandPosition {
-            event, crossing_row, right_intersection_y, horizontal_ear_y: horizontal_ear_y.or(following_ear_y), horizontal_span,
+            event, crossing_row, right_intersection, horizontal_ear_y: horizontal_ear_y.or(following_ear_y), horizontal_span, ear_crossing,
         };
         // 1. the tails, left to right, each adds the vertex
         for &t in &ut {
@@ -1362,8 +1508,8 @@ fn scan_in(wind: bool, figs: &[Vec<(i128, i128)>], workspace_factor: W) -> Res<S
                             {
                                 // Tied output heights of uncut crossings can
                                 // still differ when evaluated on the right spans.
-                                match (a.position.right_intersection_y, b.position.right_intersection_y) {
-                                    (Some(y), Some(z)) if a.v.1.partial_cmp(&b.v.1) == Some(Ordering::Equal)
+                                match (a.position.right_intersection, b.position.right_intersection) {
+                                    (Some((_, y)), Some((_, z))) if a.v.1.partial_cmp(&b.v.1) == Some(Ordering::Equal)
                                         && y.partial_cmp(&z) != Some(Ordering::Equal) => y > z,
                                     _ if a.v.1 > b.v.1 && a.position.horizontal_span.is_some()
                                         && a.position.horizontal_span == b.position.horizontal_span => true,
