@@ -213,6 +213,28 @@ fn render_state_defaults_read_back() {
 
 
 
+
+/// the target and z-buffer bytes read back through Lock are the bytes Clear wrote, over every
+/// non-palettized target format and both software z depths.
+#[test]
+fn lock_reads_back_the_cleared_target_and_z_bytes() {
+    for (fmt, bytes, bits, shifts) in [("565", 2, [5, 6, 5], [11, 5, 0]), ("555", 2, [5, 5, 5], [10, 5, 0]), ("24", 3, [8, 8, 8], [16, 8, 0]), ("32", 4, [8, 8, 8], [16, 8, 0])] {
+        for depth in ["z16", "z32"] {
+            let c = 0xffab_cdefu32;
+            let mut px = 0;
+            for ch in 0..3 {
+                let v = (c >> [16, 8, 0][ch] & 255) >> (8 - bits[ch]);
+                px |= v << shifts[ch];
+            }
+            let pixel_hex: String = px.to_le_bytes()[..bytes].iter().map(|b| format!("{b:02x}")).collect();
+            let zhex = if depth == "z16" { "ffff" } else { "ffffffff" };
+            let out = run(&format!("d3d 7\nd3ddev rgb {fmt} 2 2 {depth}\nd3dclear {c:#x} z 1000\nd3ddump\nd3dzdump\n"));
+            assert_eq!(rows(&out, "dd rt"), vec![pixel_hex.repeat(2); 2], "{fmt} {depth}");
+            assert_eq!(rows(&out, "dd z"), vec![zhex.repeat(2); 2], "{fmt} {depth}");
+        }
+    }
+}
+
 /// flat shading is exactly the first vertex color: for every permutation of three distinct
 /// colors the flat draw equals a draw whose every vertex has that first color.
 #[test]
