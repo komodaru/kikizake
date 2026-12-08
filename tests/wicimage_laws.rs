@@ -125,6 +125,69 @@ fn rows_of(i: &Img) -> Vec<Vec<u8>> {
     i.px.chunks(st).map(<[u8]>::to_vec).collect()
 }
 
+
+/// BMP header, native-format, and palette tables are exact over every documented bit depth,
+/// header size, row order, resolution default, and colors-used case on small bitmaps.
+#[test]
+fn bmp_header_format_and_palette_tables_are_exhaustive() {
+    let masks555 = [0x7c00, 0x03e0, 0x001f, 0];
+    let masks565 = [0xf800, 0x07e0, 0x001f, 0];
+    let masks_bgr = [0x00ff_0000, 0x0000_ff00, 0x0000_00ff, 0];
+    let masks_bgra = [0x00ff_0000, 0x0000_ff00, 0x0000_00ff, 0xff00_0000];
+    let cases: [(u32, &str, [u32; 4], u32); 10] = [
+        (1, "idx1", [0; 4], 0),
+        (4, "idx4", [0; 4], 0),
+        (8, "idx8", [0; 4], 0),
+        (16, "bgr555", [0; 4], 0),
+        (16, "bgr555", masks555, 3),
+        (16, "bgr565", masks565, 3),
+        (24, "bgr24", [0; 4], 0),
+        (32, "bgr32", [0; 4], 0),
+        (32, "bgr32", masks_bgr, 3),
+        (32, "bgra", masks_bgra, 3),
+    ];
+    for hdr in [12u32, 40, 108, 124] {
+        for top in [false, true] {
+            if hdr == 12 && top { continue; }
+            for &(bpp, fmt, masks, comp) in &cases {
+                if (hdr == 12 && comp != 0) || (hdr == 40 && masks[3] != 0) { continue; }
+                let (w, h) = (3u32, 2u32);
+                let src_stride = (w * bpp).div_ceil(32) * 4;
+                let px: Vec<u8> = (0..src_stride * h).map(|i| (i * 37 + bpp * 11 + hdr) as u8).collect();
+                let ncol = if bpp <= 8 { 1usize << bpp } else { 0 };
+                let used_cases: Vec<usize> = if bpp <= 8 && hdr != 12 { vec![0, ncol.min(3)] } else { vec![0] };
+                for used in used_cases {
+                    let paln = if used == 0 { ncol } else { used };
+                    let pal: Vec<u32> = (0..paln as u32).map(|i| 0x0011_2233u32.wrapping_mul(i + 1)).collect();
+                    let ppm = if top { (3780, 0) } else { (0, 3780) };
+                    let f = kikizake::generators::wicimage_bmp(hdr, w as i32, h as i32, bpp, comp, masks, used as u32, &pal, &px, top, ppm);
+                    let d = wi::decode(&f).unwrap_or_else(|e| panic!("decode hdr {hdr} bpp {bpp} comp {comp} top {top} used {used}: {e:?}"));
+                    let d = d.unwrap_or_else(|hr| panic!("image hdr {hdr} bpp {bpp} comp {comp} top {top} used {used}: {hr:x}"));
+                    let img = d.frames[0].clone().unwrap_or_else(|hr| panic!("frame hdr {hdr} bpp {bpp}: {hr:?}")).pixels().unwrap();
+                    assert_eq!((img.w, img.h, img.fmt), (w, h, fmt), "hdr {hdr} bpp {bpp} comp {comp}");
+                    let want_dpi = if hdr == 12 {
+                        (96.0, 96.0)
+                    } else {
+                        (if ppm.0 == 0 { 96.0 } else { ppm.0 as f64 * 0.0254 }, if ppm.1 == 0 { 96.0 } else { ppm.1 as f64 * 0.0254 })
+                    };
+                    assert_eq!(img.dpi, want_dpi, "hdr {hdr} bpp {bpp} top {top}");
+                    if bpp <= 8 {
+                        let want: Vec<u32> = pal.iter().map(|c| 0xff00_0000 | (c & 0x00ff_ffff)).collect();
+                        assert_eq!(img.pal.as_ref().unwrap(), &want, "palette hdr {hdr} bpp {bpp} used {used}");
+                    } else {
+                        assert_eq!(img.pal, None);
+                    }
+                    let n = img.stride();
+                    for y in 0..h as usize {
+                        let sy = if top { y } else { h as usize - 1 - y };
+                        assert_eq!(&rows_of(&img)[y][..], &px[sy * src_stride as usize..sy * src_stride as usize + n], "rows hdr {hdr} bpp {bpp} top {top}");
+                    }
+                }
+            }
+        }
+    }
+}
+
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(300))]
 
