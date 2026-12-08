@@ -1587,3 +1587,24 @@ fn scaler_format_matrix_and_size_errors_are_exhaustive() {
     let out = kikizake::model::run_case(&kikizake::case::parse_cases(&text)[0]).unwrap();
     assert_eq!(&out[1..], ["wscale 00000000", "winfo 00000000 2 2 gray8 0.000 0.000"]);
 }
+
+/// bytes matching no decoder are COMPONENTNOTFOUND, and the two encoder codecs absent from
+/// windows-2025 fail at CreateEncoder with their measured distinct errors.
+#[test]
+fn unknown_decoders_and_missing_encoders_are_exact() {
+    for hex in ["00", "8f733f97f2718791f93147a721d7e42afd206db9c33b3fe95a9dd942354570f8fb612bbe9c80c1d6"] {
+        let text = format!("case law\nwdecode {hex}\nwframe 0\nwinfo\nwpixels\nend");
+        let out = kikizake::model::run_case(&kikizake::case::parse_cases(&text)[0]).unwrap();
+        assert_eq!(out, ["wdecode 88982f50 - frames 0", "wframe -", "winfo -", "wpixels -"], "hex {hex}");
+    }
+    for (cont, hr) in [("heif", "88982f8b"), ("webp", "88982f50")] {
+        for explicit in [false, true] {
+            let text = format!("case law\nwbits bw 5 3 9\nwencode {cont}{}\nwredecode\nwframe 0\nwinfo\nend", if explicit { " gray8" } else { "" });
+            let out = kikizake::model::run_case(&kikizake::case::parse_cases(&text)[0]).unwrap();
+            let fmt = if explicit { "gray8" } else { "bw" };
+            assert_eq!(&out[1..], [
+                format!("wencode {hr} {fmt} create"), "wredecode -".to_string(), "wframe -".to_string(), "winfo 00000000 5 3 bw 0.000 0.000".to_string()
+            ], "{cont} explicit {explicit}");
+        }
+    }
+}
