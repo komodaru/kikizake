@@ -368,3 +368,45 @@ fn cmyk_transforms_are_exhaustive_on_the_channel_lattice() {
         assert_eq!(&out[4 * i..4 * i + 4], tc.cmyk8([px[0], px[1], px[2]]), "bgr {:?}", &px[..3]);
     }
 }
+
+/// RGBA64 routing into the wide formats outside the narrow WIC list: channel order, 10-bit
+/// truncation and premultiplication are checked over the complete four-point channel lattice.
+#[test]
+fn rgba64_wide_routes_are_exhaustive_on_the_channel_lattice() {
+    use kikizake::model::wicimage::{wic_convert, Img};
+    let vals = [0u16, 1, 32768, 65535];
+    let mut data = Vec::new();
+    for &r in &vals { for &g in &vals { for &b in &vals { for &a in &vals {
+        for v in [r, g, b, a] { data.extend(v.to_le_bytes()) }
+    }}}}
+    let n = vals.len().pow(4) as u32;
+    let mut img = Img::new(n, 1, "rgba64");
+    img.px = data;
+    let u16at = |px: &[u8], i: usize| u16::from_le_bytes([px[2 * i], px[2 * i + 1]]);
+    for to in ["bgr48", "bgra64", "prgba64", "pbgra64", "bgr101010"] {
+        let out = wic_convert(&img, to).unwrap().px;
+        for k in 0..n as usize {
+            let c = [u16at(&img.px, 4 * k), u16at(&img.px, 4 * k + 1), u16at(&img.px, 4 * k + 2), u16at(&img.px, 4 * k + 3)];
+            let pm = |w: u16| ((u32::from(w) * u32::from(c[3])) >> 16) as u16;
+            match to {
+                "bgr48" => for (j, &w) in [c[2], c[1], c[0]].iter().enumerate() {
+                    assert_eq!(u16at(&out, 3 * k + j), w, "{to} {c:?}");
+                },
+                "bgra64" => for (j, &w) in [c[2], c[1], c[0], c[3]].iter().enumerate() {
+                    assert_eq!(u16at(&out, 4 * k + j), w, "{to} {c:?}");
+                },
+                "prgba64" => for (j, w) in [pm(c[0]), pm(c[1]), pm(c[2]), c[3]].iter().enumerate() {
+                    assert_eq!(u16at(&out, 4 * k + j), *w, "{to} {c:?}");
+                },
+                "pbgra64" => for (j, w) in [pm(c[2]), pm(c[1]), pm(c[0]), c[3]].iter().enumerate() {
+                    assert_eq!(u16at(&out, 4 * k + j), *w, "{to} {c:?}");
+                },
+                _ => {
+                    let t = |w: u16| u32::from(w) >> 6;
+                    let want = (t(c[2]) | (t(c[1]) << 10) | (t(c[0]) << 20)).to_le_bytes();
+                    assert_eq!(&out[4 * k..4 * k + 4], want, "{to} {c:?}");
+                }
+            }
+        }
+    }
+}
