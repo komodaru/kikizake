@@ -291,6 +291,16 @@ impl Cmp {
     }
 }
 
+/// whether a z value passes the test
+pub fn ztest_drawn(f: Cmp, zv: u32, old: u32) -> bool {
+    f.passes(zv, old)
+}
+
+/// the z-buffer value after the test
+pub fn ztest_depth(f: Cmp, zv: u32, old: u32, write: bool) -> u32 {
+    if ztest_drawn(f, zv, old) && write { zv } else { old }
+}
+
 /// D3DBLEND
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Factor {
@@ -2497,12 +2507,10 @@ fn paint(dev: &mut Device, st: &States, tri: &Tri, writes: &[Write]) -> Res<()> 
                 // device): the documented compares
                 hit(clause::D3D7_ZTEST);
                 hit(if st.zfunc == Cmp::LessEqual { clause::D3D7_ZFUNC } else { clause::D3D7_ZFUNC_ALL });
-                if !st.zfunc.passes(zv, *depth) {
+                if !ztest_drawn(st.zfunc, zv, *depth) {
                     continue;
                 }
-                if st.zwrite {
-                    *depth = zv;
-                }
+                *depth = ztest_depth(st.zfunc, zv, *depth, st.zwrite);
             }
             let src = match family {
                 // MEASURED (d3d7dev color-*, d3d7shade *-2-ramp): the ramp device draws one

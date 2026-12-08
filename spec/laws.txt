@@ -83,6 +83,7 @@ tests/d3d9draw_laws.rs::d3dx_halves pbt D3DX9.F16
 tests/laws_dd.rs::interfaces_devices_and_enums_follow_the_measured_tables exhaustive D3D7.X64 D3D7.CREATE D3D7.ENUM D3D7.DEVICE D3D7.DEVICE.HW24
 tests/laws_dd.rs::z_values_are_monotone exhaustive D3D7.CLEAR.Z D3D7.TRI
 tests/laws_dd.rs::pixels_keep_the_top_bits exhaustive D3D7.CLEAR
+tests/laws_dd.rs::ztest_is_the_compare_then_the_conditional_write exhaustive D3D7.ZFUNC D3D7.ZTEST
 tests/laws_dd.rs::clear_z2_and_clearnoz_follow_the_version_rules exhaustive D3D7.CLEAR.Z2 D3D7.CLEAR.NOZ
 tests/laws_dd.rs::cull_and_zrange_follow_the_sign_and_boundaries exhaustive D3D7.CULL D3D7.ZRANGE
 tests/laws_dd.rs::specular_and_fog_are_the_byte_arithmetic exhaustive D3D7.SPECULAR D3D7.FOG

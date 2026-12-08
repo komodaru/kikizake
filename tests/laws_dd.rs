@@ -211,6 +211,25 @@ fn render_state_defaults_read_back() {
 
 
 
+
+/// z testing over every compare function, write flag and ordered byte pair: drawing is exactly
+/// the compare, and the buffer becomes the new value only when the test passed and writes are on.
+#[test]
+fn ztest_is_the_compare_then_the_conditional_write() {
+    use kikizake::model::d3d7::{ztest_depth, ztest_drawn, Cmp};
+    for f in Cmp::ALL {
+        for zv in 0..=255u32 {
+            for old in 0..=255u32 {
+                assert_eq!(ztest_drawn(f, zv, old), f.passes(zv, old));
+                for write in [false, true] {
+                    let want = if f.passes(zv, old) && write { zv } else { old };
+                    assert_eq!(ztest_depth(f, zv, old, write), want);
+                }
+            }
+        }
+    }
+}
+
 /// version 2 clears z to the depth's largest value, and z-clearing without a z-buffer fails
 /// without touching the target in versions 3 and 7 but clears the target alone in version 2.
 #[test]
