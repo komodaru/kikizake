@@ -5460,3 +5460,51 @@ fn texture_copy_image_and_subimage_are_exact_on_controlled_pixels() {
     let hex: String = texel.iter().map(|x| format!("{x:02x}")).collect();
     assert_eq!(&out[1..], vec!["glerr 0".to_string(), format!("read {hex}"), "glerr 0".to_string()]);
 }
+
+/// pixel-transfer scale and bias are applied clamped on reads and draws, and the initial
+/// one-entry color maps send every component to zero when GL_MAP_COLOR is enabled.
+#[test]
+fn pixel_transfer_apply_and_color_map_are_exact() {
+    let out = gl_law_run(concat!(
+        "gl glClearColor 0.5 0.25 0.75 1\ngl glClear 0x4000\n",
+        "gl glPixelTransferf 0xd14 0.5\ngl glPixelTransferf 0xd18 0.5\ngl glPixelTransferf 0xd1a 0.5\ngl glPixelTransferf 0xd1c 0.5\n",
+        "glread 0 0 1 1 0x1908 0x1401 4\nglerr"
+    ));
+    assert_eq!(&out[1..], ["read 40206080", "glerr 0"]);
+
+    let out = gl_law_run(concat!(
+        "gl glClearColor 0.5 0.25 0.75 1\ngl glClear 0x4000\n",
+        "gl glPixelTransferf 0xd14 2\ngl glPixelTransferf 0xd15 -0.25\n",
+        "gl glPixelTransferf 0xd18 2\ngl glPixelTransferf 0xd19 -0.25\n",
+        "gl glPixelTransferf 0xd1a 2\ngl glPixelTransferf 0xd1b -0.25\n",
+        "gl glPixelTransferf 0xd1c 2\ngl glPixelTransferf 0xd1d -0.25\n",
+        "glread 0 0 1 1 0x1908 0x1401 4\nglerr"
+    ));
+    assert_eq!(&out[1..], ["read c040ffff", "glerr 0"]);
+
+    for seed in [3i64, 44] {
+        let input = generated_bytes(seed, 4);
+        let mut px = String::new();
+        for k in 0..3 {
+            let c = f64::from(input[k]) / 255.0;
+            px.push_str(&format!("{:02x}", (c * 0.5 * 255.0).floor() as u8));
+        }
+        px.push_str("ff");
+        let text = format!(
+            "gl glPixelTransferf 0xd14 0.5\ngl glPixelTransferf 0xd18 0.5\ngl glPixelTransferf 0xd1a 0.5\ngl glPixelTransferf 0xd1c 0.5\n",
+        );
+        let text = format!(
+            "{}gldraw 1 1 0x1908 0x1401 {seed} 4\ngl glPixelTransferf 0xd14 1\ngl glPixelTransferf 0xd18 1\ngl glPixelTransferf 0xd1a 1\ngl glPixelTransferf 0xd1c 1\nglread 0 0 1 1 0x1908 0x1401 4\nglerr",
+            text
+        );
+        let out = gl_law_run(&text);
+        assert_eq!(&out[1..], [format!("read {px}"), "glerr 0".to_string()], "draw transfer seed {seed}");
+    }
+
+    let out = gl_law_run(concat!(
+        "gl glClearColor 0.5 0.25 0.75 1\ngl glClear 0x4000\n",
+        "gl glPixelTransferi 0xd10 1\n",
+        "glread 0 0 1 1 0x1908 0x1401 4\nglerr"
+    ));
+    assert_eq!(&out[1..], ["read 00000000", "glerr 0"]);
+}
