@@ -5508,3 +5508,42 @@ fn pixel_transfer_apply_and_color_map_are_exact() {
     ));
     assert_eq!(&out[1..], ["read 00000000", "glerr 0"]);
 }
+
+fn gl_ci_law_run(body: &str) -> Vec<String> {
+    let text = format!("case law\nglctx 8 choose 0x38 1 8 0 0 0 0\n{body}\nend\n");
+    let case = kikizake::case::parse_cases(&text);
+    kikizake::model::run_case(&case[0]).unwrap_or_else(|e| panic!("{e:?}: {body}"))
+}
+
+/// indexed color contexts clear, draw, mask, xor, and read eight-bit indices without color-channel
+/// translation; RGBA reads go through the initial one-entry zero maps and accumulation is absent.
+#[test]
+fn color_index_clear_draw_mask_logic_and_readback_are_exact() {
+    let out = gl_ci_law_run(concat!(
+        "glget i 0xc21 1\n",
+        "gl glClearIndex 5\ngl glClear 0x4000\n",
+        "glread 0 0 2 1 0x1900 0x1401 2\n",
+        "glread 0 0 1 1 0x1908 0x1401 4\nglerr"
+    ));
+    assert_eq!(&out[1..], ["get c21 = 255", "read 0505", "read 00000000", "glerr 0"]);
+
+    let seed = 31i64;
+    let bytes = generated_bytes(seed, 2);
+    let hex: String = bytes.iter().map(|x| format!("{x:02x}")).collect();
+    let text = format!("gldraw 2 1 0x1900 0x1401 {seed} 2\nglread 0 0 2 1 0x1900 0x1401 2\nglerr");
+    let out = gl_ci_law_run(&text);
+    assert_eq!(&out[1..], [format!("read {hex}"), "glerr 0".to_string()]);
+
+    let out = gl_ci_law_run(concat!(
+        "gl glClearIndex 0\ngl glClear 0x4000\n",
+        "gl glIndexMask 15\ngl glClearIndex 171\ngl glClear 0x4000\n",
+        "glread 0 0 1 1 0x1900 0x1401 1\n",
+        "gl glIndexMask 255\ngl glClearIndex 5\ngl glClear 0x4000\n",
+        "gl glEnable 0xbf1\ngl glLogicOp 0x1506\n",
+        "gldraw 1 1 0x1900 0x1401 30 1\n",
+        "glread 0 0 1 1 0x1900 0x1401 1\n",
+        "gl glAccum 0x100 1\nglerr"
+    ));
+    let drawn = generated_bytes(30, 1)[0];
+    assert_eq!(&out[1..], vec!["read 0b".to_string(), format!("read {:02x}", 5 ^ drawn), "glerr 502".to_string()]);
+}
