@@ -5028,3 +5028,22 @@ fn texture_name_lifecycle_is_exact() {
         "istex 0", "istex 0", "get 8069 = 0", "tex 4 5", "tex 1 2", "glerr 0",
     ]);
 }
+
+/// glBindTexture creates an unknown nonzero name with the target's defaults, rejects the same
+/// name at the other target, and binds name zero as the target's default texture.
+#[test]
+fn texture_binding_target_table_is_exact() {
+    for (target, query) in [(0xde0u32, 0x8068u32), (0xde1, 0x8069)] {
+        let out = gl_law_run(&format!("gl glBindTexture {target:#x} 7\nglistex 7\nglget i {query:#x} 1\nglerr"));
+        assert_eq!(&out[1..], vec!["istex 1".to_string(), format!("get {query:x} = 7"), "glerr 0".to_string()]);
+        let out = gl_law_run(&format!("gl glBindTexture {target:#x} 7\ngl glBindTexture {target:#x} 0\nglget i {query:#x} 1\nglerr"));
+        assert_eq!(&out[1..], vec![format!("get {query:x} = 0"), "glerr 0".to_string()]);
+    }
+    let out = gl_law_run(concat!(
+        "gl glBindTexture 0xde1 7\n",
+        "gl glBindTexture 0xde0 7\n",
+        "glget i 0x8068 1\nglget i 0x8069 1\nglerr\n",
+        "glistex 7\nglerr"
+    ));
+    assert_eq!(&out[1..], ["get 8068 = 0", "get 8069 = 7", "glerr 502", "istex 1", "glerr 0"]);
+}

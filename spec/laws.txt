@@ -1362,3 +1362,4 @@ tests/laws_opengl.rs::alpha_test_fixed_point_comparison_table_is_exhaustive exha
 tests/laws_opengl.rs::stencil_func_store_table_is_exact exhaustive GL.STENCIL.STORE
 tests/laws_opengl.rs::polygon_offset_state_is_exact_and_restored exhaustive GL.POLYGON.OFFSET.STATE
 tests/laws_opengl.rs::texture_name_lifecycle_is_exact exhaustive GL.TEX.NAMES
+tests/laws_opengl.rs::texture_binding_target_table_is_exact exhaustive GL.TEX.BIND
