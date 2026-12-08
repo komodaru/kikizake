@@ -1319,3 +1319,6 @@ tests/laws_d2d.rs::fill_contains_tolerance_and_fill_modes_on_finite_lattices exh
 tests/laws_d2d.rs::curved_and_transformed_bounds_follow_corner_extrema_on_finite_lattices exhaustive D2D.BOUNDS.ELL D2D.BOUNDS.RRECT D2D.BOUNDS.RECTXF D2D.XF
 tests/laws_d2d.rs::stroke_values_dash_validation_and_patterns_are_exhaustive exhaustive D2D.STROKE.VALUES D2D.STROKE.DASHES D2D.STROKE.PATTERN
 tests/laws_d2d.rs::sink_error_and_fill_mode_transitions_follow_the_state_machine exhaustive D2D.SINK.ERROR D2D.SINK.FILL
+tests/laws_d2d.rs::opacity_premultiplication_and_readback_are_exhaustive_on_byte_lattices exhaustive D2D.OPACITY D2D.READ
+tests/laws_d2d.rs::aliased_clip_pixel_centers_and_transformed_bounds_follow_the_fill_rule exhaustive D2D.CLIP.ALIASED D2D.CLIP.XF
+tests/laws_d2d.rs::unbalanced_clips_and_layer_reuse_follow_the_error_state exhaustive D2D.CLIP.UNBALANCED D2D.LAYER.INUSE

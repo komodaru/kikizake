@@ -1551,3 +1551,68 @@ fn sink_error_and_fill_mode_transitions_follow_the_state_machine() {
         assert_eq!(run(&format!("d2sink {seq}\n")), [want], "{seq}");
     }
 }
+
+/// Solid-brush opacity is clamped and multiplied into alpha before premultiplication; a
+/// successful EndDraw exposes exactly those bytes through the WIC bitmap.
+#[test]
+fn opacity_premultiplication_and_readback_are_exhaustive_on_byte_lattices() {
+    let rounded = |v: f32| v.round_ties_even() as u8;
+    let premul = |c: [i64; 4], o: f32| {
+        let a = c[3] as f32 / 255.0 * o.clamp(0.0, 1.0);
+        let ch = |v: i64| rounded((v as f32 / 255.0) * a * 255.0);
+        [ch(c[2]), ch(c[1]), ch(c[0]), rounded(a * 255.0)]
+    };
+    for (c, o) in [
+        ([255i64, 0, 0, 255], 0.5f32),
+        ([200, 100, 50, 128], 0.5),
+        ([1, 2, 3, 1], 1.0),
+        ([255, 255, 255, 255], 1.5),
+        ([255, 255, 255, 255], -0.5),
+        ([217, 53, 119, 217], 0.25),
+    ] {
+        let out = run(&format!("d2target 1 1\nd2fillo 0 0 1 1 {} {} {} {} {o}\nd2read\n", c[0], c[1], c[2], c[3]));
+        assert!(out.iter().any(|l| l == "end 00000000"), "{out:?}");
+        let row = out.iter().skip_while(|l| !l.starts_with("px ")).nth(1).expect("pixel row");
+        let want = premul(c, o).iter().map(|v| format!("{v:02x}")).collect::<String>();
+        assert_eq!(row, &want, "{c:?} {o}: {out:?}");
+    }
+}
+
+/// Aliased clips include pixel centers in their left/top edge and exclude the right/bottom edge;
+/// a world transform first turns the clip rectangle into the bounds of its transformed corners.
+#[test]
+fn aliased_clip_pixel_centers_and_transformed_bounds_follow_the_fill_rule() {
+    let pixel_rows = |out: &[String]| out.iter().skip_while(|l| !l.starts_with("px ")).skip(1).cloned().collect::<Vec<_>>();
+    let red = "0000ffff";
+    let zero = "00000000";
+    let out = run("d2target 8 2\nd2aa aliased\nd2clip 2.5 0 6.5 2 aliased\nd2fill 0 0 8 2 255 0 0 255\nd2unclip\nd2read\n");
+    let row: String = [zero, zero, red, red, red, red, zero, zero].concat();
+    assert_eq!(pixel_rows(&out), vec![row.clone(), row], "{out:?}");
+
+    let out = run(concat!(
+        "d2target 8 2\nd2aa aliased\nd2xform 2 0 0 2 1 1\n",
+        "d2clip 1 0 3 1 aliased\nd2fill -100 -100 100 100 255 0 0 255\nd2unclip\nd2read\n"
+    ));
+    let empty = zero.repeat(8);
+    let row: String = [zero, zero, zero, red, red, red, red, zero].concat();
+    assert_eq!(pixel_rows(&out), vec![empty, row], "{out:?}");
+}
+
+/// An unbalanced clip constrains its frame, reports D2DERR_PUSH_POP_UNBALANCED at EndDraw, and a
+/// pop in the next frame is itself unbalanced; pushing the same layer twice discards the frame
+/// with D2DERR_LAYER_ALREADY_IN_USE.
+#[test]
+fn unbalanced_clips_and_layer_reuse_follow_the_error_state() {
+    let pixel_rows = |out: &[String]| out.iter().skip_while(|l| !l.starts_with("px ")).skip(1).cloned().collect::<Vec<_>>();
+    let out = run("d2target 8 2\nd2clip 0 0 4 2 aliased\nd2fill 0 0 8 2 255 0 0 255\nd2read\nd2fill 0 0 8 2 0 255 0 255\nd2read\n");
+    let ends: Vec<&str> = out.iter().filter(|l| l.starts_with("end ")).map(String::as_str).collect();
+    assert_eq!(ends, ["end 88990016", "end 00000000"], "{out:?}");
+    let red: String = ["0000ffff".repeat(4), "00000000".repeat(4)].concat();
+    let rows = pixel_rows(&out);
+    assert_eq!(rows[0], red);
+    assert_eq!(rows[1], red);
+
+    let out = run("d2target 4 1\nd2clear 10 200 30 255\nd2layer 0 0 4 1 0.5\nd2layer 0 0 4 1 0.5\nd2read\n");
+    assert!(out.iter().any(|l| l == "end 88990013"), "{out:?}");
+    assert_eq!(pixel_rows(&out), ["00000000".repeat(4)], "{out:?}");
+}
