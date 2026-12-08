@@ -218,6 +218,43 @@ fn render_state_defaults_read_back() {
 
 
 
+
+/// software wireframes are exactly the three edge lines in cycle order: exhaustive over a small
+/// coordinate lattice, both software rasterizers and both LASTPIXEL settings, including
+/// degenerate triangles.
+#[test]
+fn software_wireframes_are_the_edge_cycle() {
+    let colors = "0xffff0000/0xff00ff00/0xff0000ff";
+    let cs = [0xffff0000u32, 0xff00ff00, 0xff0000ff];
+    for dev in ["rgb", "mmx"] {
+        for last in [0, 1] {
+            for x0 in [8, 40, 72] {
+                for y0 in [8, 40, 72] {
+                    for x1 in [8, 40, 72] {
+                        for y1 in [8, 40, 72] {
+                            for x2 in [8, 40, 72] {
+                                for y2 in [8, 40, 72] {
+                                    let v = [(x0, y0), (x1, y1), (x2, y2)];
+                                    let base = format!("d3d 7\nd3ddev {dev} 32 6 6\nd3drs set 22 1\nd3drs set 9 2\nd3drs set 8 2\nd3drs set 28 {last}\n");
+                                    let coords = v.map(|(x, y)| format!("{x} {y}")).join(" ");
+                                    let wire = run(&format!("{base}d3dtri {colors} {coords}\nd3ddump\n"));
+                                    let mut lines = base.clone();
+                                    for e in 0..3 {
+                                        let (pa, pb) = (v[e], v[(e + 1) % 3]);
+                                        lines += &format!("d3dline {:#x}/{:#x} {} {} {} {}\n", cs[e], cs[(e + 1) % 3], pa.0, pa.1, pb.0, pb.1);
+                                    }
+                                    lines += "d3ddump\n";
+                                    assert_eq!(rows(&wire, "dd rt"), rows(&run(&lines), "dd rt"), "{dev} last {last} {v:?}");
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 /// the HAL top-left rule over an exhaustive small-coordinate lattice, and a triangle large
 /// enough to cross the target covers every pixel on every non-ramp device family.
 #[test]
