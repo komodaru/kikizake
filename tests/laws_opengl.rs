@@ -5198,3 +5198,30 @@ fn texture_error_table_is_exact() {
         "glerr 502 502 502 502 502 502 502 502", "glerr 502",
     ]);
 }
+
+/// every non-paletted internal texture format has the measured base storage and component-size
+/// table: byte RGB/RGBA8 forms, float wide RGB/RGBA forms, and float luminance/alpha/intensity.
+#[test]
+fn texture_internal_format_component_table_is_exhaustive() {
+    let mut formats = vec![];
+    formats.extend([1, 0x1909].into_iter().chain(0x803f..=0x8042).map(|x| (x, [0, 0, 0, 0, 24, 0])));
+    formats.extend([2, 0x190a].into_iter().chain(0x8043..=0x8048).map(|x| (x, [0, 0, 0, 24, 24, 0])));
+    formats.extend([0x1906].into_iter().chain(0x803b..=0x803e).map(|x| (x, [0, 0, 0, 24, 0, 0])));
+    formats.extend((0x8049..=0x804d).map(|x| (x, [0, 0, 0, 0, 0, 24])));
+    formats.extend([3, 0x1907, 0x2a10].into_iter().chain(0x804f..=0x8051).map(|x| (x, [8, 8, 8, 0, 0, 0])));
+    formats.extend((0x8052..=0x8054).map(|x| (x, [24, 24, 24, 0, 0, 0])));
+    formats.extend([4, 0x1908].into_iter().chain(0x8055..=0x8058).map(|x| (x, [8, 8, 8, 8, 0, 0])));
+    formats.extend((0x8059..=0x805b).map(|x| (x, [24, 24, 24, 24, 0, 0])));
+    for (ifmt, sizes) in formats {
+        let mut text = format!("gltex 3553 0 {ifmt} 1 1 0 6408 5121 1 128\ngltexq level 3553 0 0x1003 i 1\n");
+        let mut want = vec![format!("texq {ifmt}")];
+        for (p, v) in [0x805c, 0x805d, 0x805e, 0x805f, 0x8060, 0x8061].into_iter().zip(sizes) {
+            text.push_str(&format!("gltexq level 3553 0 {p:#x} i 1\n"));
+            want.push(format!("texq {v}"));
+        }
+        text.push_str("glerr");
+        want.push("glerr 0".to_string());
+        let out = gl_law_run(&text);
+        assert_eq!(&out[1..], want, "internal format {ifmt:#x}");
+    }
+}
