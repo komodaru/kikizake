@@ -4324,3 +4324,130 @@ fn clear_value_state_tables_are_exhaustive_on_edge_lattices() {
         assert_eq!(&out[1..], [format!("get b91 = {stored}"), "glerr 0".to_string()], "clear stencil {v}");
     }
 }
+
+fn matrix_bits(m: &[f32; 16]) -> String {
+    m.iter().map(|v| format!("{:08x}", v.to_bits())).collect::<Vec<_>>().join(" ")
+}
+
+fn matrix_product(a: &[f32; 16], b: &[f32; 16]) -> [f32; 16] {
+    let mut r = [0f32; 16];
+    for c in 0..4 {
+        for row in 0..4 {
+            let p = |k: usize| a[k * 4 + row] * b[c * 4 + k];
+            r[c * 4 + row] = p(0) + p(1) + p(2) + p(3);
+        }
+    }
+    r
+}
+
+/// matrix mode selection, explicit loads and right-multiplies, identity, copying push/pop, and
+/// the finite stack depths follow the state tables exactly.
+#[test]
+fn matrix_modes_loading_and_stack_tables_are_exhaustive() {
+    for (mode, query, depth) in [(0x1700u32, 0xba6u32, 32usize), (0x1701, 0xba7, 10), (0x1702, 0xba8, 10)] {
+        let out = gl_law_run(&format!("gl glMatrixMode {mode:#x}\nglget i 0xba0 1\nglerr"));
+        assert_eq!(&out[1..], [format!("get ba0 = {mode}"), "glerr 0".to_string()], "mode {mode:#x}");
+        let a: [f32; 16] = std::array::from_fn(|i| (i as f32) * 0.5 - 3.0);
+        let b: [f32; 16] = std::array::from_fn(|i| if i % 5 == 0 { 1.0 + i as f32 * 0.25 } else { -0.5 * i as f32 });
+        let nums = |m: &[f32; 16]| m.iter().map(|v| v.to_string()).collect::<Vec<_>>().join(" ");
+        let out = gl_law_run(&format!("gl glMatrixMode {mode:#x}\nglmat load {}\nglget f {query:#x} 16\nglmat mult {}\nglget f {query:#x} 16\ngl glLoadIdentity\nglget f {query:#x} 16\nglerr", nums(&a), nums(&b)));
+        let product = matrix_product(&a, &b);
+        let ident = matrix_bits(&kikizake::model::opengl::IDENTITY);
+        assert_eq!(&out[1..], [
+            format!("get {query:x} = {}", matrix_bits(&a)),
+            format!("get {query:x} = {}", matrix_bits(&product)),
+            format!("get {query:x} = {ident}"),
+            "glerr 0".to_string(),
+        ], "load/mult {mode:#x}");
+        let mut body = format!("gl glMatrixMode {mode:#x}\nglmat load {}\ngl glPushMatrix\ngl glLoadIdentity\n", nums(&a));
+        body.push_str("gl glPopMatrix\n");
+        body.push_str(&format!("glget f {query:#x} 16\nglerr"));
+        let out = gl_law_run(&body);
+        assert_eq!(&out[1..], [format!("get {query:x} = {}", matrix_bits(&a)), "glerr 0".to_string()], "push/pop {mode:#x}");
+        let mut body = format!("gl glMatrixMode {mode:#x}\n");
+        for _ in 1..depth {
+            body.push_str("gl glPushMatrix\nglerr\n");
+        }
+        body.push_str("gl glPushMatrix\nglerr\nglPopMatrix\nglerr");
+        // Fix the executor spelling of the final two calls.
+        body = body.replace("glPopMatrix", "gl glPopMatrix");
+        let out = gl_law_run(&body);
+        let mut want = vec!["glerr 0".to_string(); depth - 1];
+        want.push("glerr 503".to_string());
+        // The successful pop after the failed push has no error.
+        want.push("glerr 0".to_string());
+        assert_eq!(&out[1..], want, "overflow {mode:#x}");
+        let out = gl_law_run(&format!("gl glMatrixMode {mode:#x}\ngl glPopMatrix\nglerr"));
+        assert_eq!(&out[1..], ["glerr 504"], "underflow {mode:#x}");
+    }
+    for bad in [0u32, 0x16ff, 0x1703] {
+        let out = gl_law_run(&format!("gl glMatrixMode {bad:#x}\nglget i 0xba0 1\nglerr"));
+        assert_eq!(&out[1..], ["get ba0 = 5888", "glerr 500"], "bad mode {bad:#x}");
+    }
+}
+
+/// translation, in-place scaling, orthographic/frustum generation, validation, and rotation use
+/// the documented f32 arithmetic table.
+#[test]
+fn matrix_generation_functions_follow_the_float_tables() {
+    let identity = kikizake::model::opengl::IDENTITY;
+    let out = gl_law_run("gl glTranslatef 1.5 -2 3.5\nglget f 0xba6 16\nglerr");
+    let mut want = identity;
+    want[12..15].copy_from_slice(&[1.5, -2.0, 3.5]);
+    assert_eq!(&out[1..], [format!("get ba6 = {}", matrix_bits(&want)), "glerr 0".to_string()]);
+    let out = gl_law_run("gl glScalef -2 3 -0.5\nglget f 0xba6 16\nglerr");
+    let mut want = identity;
+    for c in 0..3 {
+        for r in 0..4 {
+            want[c * 4 + r] *= [-2.0f32, 3.0, -0.5][c];
+        }
+    }
+    assert_eq!(&out[1..], [format!("get ba6 = {}", matrix_bits(&want)), "glerr 0".to_string()]);
+    for (l, r, b, t, n, f) in [(0.0f64, 16.0, 0.0, 8.0, -1.0, 1.0), (-2.0, 2.0, -4.0, 4.0, 0.5, 8.0)] {
+        let out = gl_law_run(&format!("gl glOrtho {l} {r} {b} {t} {n} {f}\nglget f 0xba6 16\nglerr"));
+        let mut want = identity;
+        want[0] = (2.0 / (r - l)) as f32;
+        want[5] = (2.0 / (t - b)) as f32;
+        want[10] = (-2.0 / (f - n)) as f32;
+        want[12] = (-(r + l) / (r - l)) as f32;
+        want[13] = (-(t + b) / (t - b)) as f32;
+        want[14] = (-(f + n) / (f - n)) as f32;
+        assert_eq!(&out[1..], [format!("get ba6 = {}", matrix_bits(&matrix_product(&identity, &want))), "glerr 0".to_string()], "ortho");
+    }
+    for args in ["0 0 0 8 -1 1", "0 16 0 0 -1 1", "0 16 0 8 1 1"] {
+        let out = gl_law_run(&format!("gl glOrtho {args}\nglget f 0xba6 16\nglerr"));
+        assert_eq!(&out[1..], [format!("get ba6 = {}", matrix_bits(&identity)), "glerr 501".to_string()], "bad ortho {args}");
+    }
+    for (l, r, b, t, n, f) in [(-1.0f64, 1.0, -1.0, 1.0, 1.0, 10.0), (-2.0, 4.0, -3.0, 5.0, 0.5, 8.0)] {
+        let out = gl_law_run(&format!("gl glFrustum {l} {r} {b} {t} {n} {f}\nglget f 0xba6 16\nglerr"));
+        let mut want = [0f32; 16];
+        want[0] = (2.0 * n / (r - l)) as f32;
+        want[5] = (2.0 * n / (t - b)) as f32;
+        want[8] = ((r + l) / (r - l)) as f32;
+        want[9] = ((t + b) / (t - b)) as f32;
+        want[10] = (-(f + n) / (f - n)) as f32;
+        want[11] = -1.0;
+        want[14] = (-2.0 * f * n / (f - n)) as f32;
+        assert_eq!(&out[1..], [format!("get ba6 = {}", matrix_bits(&matrix_product(&identity, &want))), "glerr 0".to_string()], "frustum");
+    }
+    for args in ["-1 1 -1 1 0 10", "-1 1 -1 1 1 0", "0 0 -1 1 1 10", "-1 1 0 0 1 10", "-1 1 -1 1 1 1"] {
+        let out = gl_law_run(&format!("gl glFrustum {args}\nglget f 0xba6 16\nglerr"));
+        assert_eq!(&out[1..], [format!("get ba6 = {}", matrix_bits(&identity)), "glerr 501".to_string()], "bad frustum {args}");
+    }
+    for (angle, x0, y0, z0) in [(0.0f32, 0.0f32, 0.0f32, 1.0f32), (90.0f32, 0.0f32, 0.0f32, 1.0f32), (180.0f32, 1.0f32, 2.0f32, 3.0f32)] {
+        let out = gl_law_run(&format!("gl glRotatef {angle} {x0} {y0} {z0}\nglget f 0xba6 16\nglerr"));
+        let len = (x0 * x0 + y0 * y0 + z0 * z0).sqrt();
+        let mut want = identity;
+        if len > 0.0 {
+            let r = 1.0 / len;
+            let (x, y, z) = (x0 * r, y0 * r, z0 * r);
+            let (s, c) = f64::from(angle * (std::f32::consts::PI / 180.0)).sin_cos();
+            let (s, c) = (s as f32, c as f32);
+            let k = 1.0 - c;
+            let (xx, yy, zz, xy, yz, zx) = (x * x, y * y, z * z, x * y, y * z, z * x);
+            let v = [xx + (1.0 - xx) * c, xy * k + z * s, zx * k - y * s, 0.0, xy * k - z * s, yy + (1.0 - yy) * c, yz * k + x * s, 0.0, zx * k + y * s, yz * k - x * s, zz + (1.0 - zz) * c, 0.0];
+            want[..12].copy_from_slice(&v);
+        }
+        assert_eq!(&out[1..], [format!("get ba6 = {}", matrix_bits(&matrix_product(&identity, &want))), "glerr 0".to_string()], "rotate {angle}");
+    }
+}

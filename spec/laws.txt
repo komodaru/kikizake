@@ -1333,3 +1333,5 @@ tests/laws_opengl.rs::mode_and_operation_state_tables_are_exhaustive exhaustive 
 tests/laws_opengl.rs::stencil_operation_tables_are_exhaustive exhaustive GL.STENCILOP GL.STENCILOP.ENUM
 tests/laws_opengl.rs::masks_and_line_stipple_state_follow_the_tables exhaustive GL.STENCILMASK GL.DEPTHMASK GL.LINE.STIPPLE.STATE
 tests/laws_opengl.rs::clear_value_state_tables_are_exhaustive_on_edge_lattices exhaustive GL.CLEARCOLOR GL.CLEARDEPTH GL.CLEARSTENCIL GL.CLEARACCUM GL.DEPTHRANGE
+tests/laws_opengl.rs::matrix_modes_loading_and_stack_tables_are_exhaustive exhaustive GL.MATRIX.MODE GL.MATRIX.MODE.ENUM GL.MATRIX.LOAD GL.MATRIX.PUSH GL.MATRIX.POP GL.MATRIX.OVERFLOW GL.MATRIX.UNDERFLOW
+tests/laws_opengl.rs::matrix_generation_functions_follow_the_float_tables exhaustive GL.MATRIX.TRANSLATE GL.MATRIX.SCALE GL.MATRIX.ORTHO GL.MATRIX.FRUSTUM GL.MATRIX.ROTATE
