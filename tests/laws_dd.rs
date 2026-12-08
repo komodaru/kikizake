@@ -1916,3 +1916,12 @@ fn locked_surfaces_make_blits_and_fills_busy() {
     let src = run(&format!("{base}ddlock 1 all\nddblt 0 0 0 1 1 1 0 0 1 1\n"));
     assert!(src.iter().any(|l| l == "ret 887601ae"), "{src:?}");
 }
+
+/// device creation, both cooperative levels and the surface descriptor table expose the measured
+/// fixed fields.
+#[test]
+fn device_coop_and_surface_desc_are_the_measured_tables() {
+    let out = run("dd\nddcoop normal\nddcoop exclusive\nddsurf 0 3 2 565\ndddesc 0\n");
+    assert_eq!(out.iter().take(3).map(String::as_str).collect::<Vec<_>>(), ["dd ok", "coop 00000000", "coop 00000000"]);
+    assert!(out.iter().any(|l| l == "desc 0000100f 3 2 8 00000840 00000040 16 0000f800 000007e0 0000001f 00000000"), "{out:?}");
+}

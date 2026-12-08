@@ -1293,3 +1293,4 @@ tests/laws_dd.rs::blit_copy_fast_and_mirror_follow_the_rectangles exhaustive DDR
 tests/laws_dd.rs::invalid_rectangles_change_nothing exhaustive DDRAW.RECT
 tests/laws_dd.rs::lock_rectangles_busy_and_unlock_follow_the_lock_table exhaustive DDRAW.LOCK.RECT DDRAW.LOCK.BUSY DDRAW.UNLOCK
 tests/laws_dd.rs::locked_surfaces_make_blits_and_fills_busy exhaustive DDRAW.BUSY
+tests/laws_dd.rs::device_coop_and_surface_desc_are_the_measured_tables exhaustive DDRAW.DEVICE DDRAW.COOP DDRAW.DESC
