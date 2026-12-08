@@ -1399,3 +1399,7 @@ tests/laws_opengl.rs::draw_pixel_zoom_rectangle_rules_are_exact exhaustive GL.DR
 tests/wicimage_laws.rs::bmp_header_format_and_palette_tables_are_exhaustive exhaustive WICIMAGE.BMP.HEADER WICIMAGE.BMP.FORMAT WICIMAGE.BMP.PALETTE
 tests/wicimage_laws.rs::bmp_short_files_have_exact_error_boundaries exhaustive WICIMAGE.BMP.SHORT
 tests/wicimage_laws.rs::bmp_bit_fields_expand_and_narrow_exactly exhaustive WICIMAGE.BMP.FIELDS
+tests/wicimage_laws.rs::png_native_format_table_is_exhaustive exhaustive WICIMAGE.PNG.FORMAT
+tests/wicimage_laws.rs::png_idat_joining_and_five_filters_are_exact exhaustive WICIMAGE.PNG.CHUNKS
+tests/wicimage_laws.rs::png_adam7_positions_are_exhaustive_on_small_images exhaustive WICIMAGE.PNG.ADAM7
+tests/wicimage_laws.rs::png_palette_transparency_and_phys_are_exact exhaustive WICIMAGE.PNG.PALETTE WICIMAGE.PNG.PHYS

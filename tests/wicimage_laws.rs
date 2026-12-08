@@ -266,6 +266,112 @@ fn bmp_bit_fields_expand_and_narrow_exactly() {
     }
 }
 
+
+fn png_test_file(w: u32, h: u32, depth: u8, ct: u8, interlace: bool, extra: &[(&[u8; 4], Vec<u8>)], filtered: &[u8]) -> Vec<u8> {
+    kikizake::generators::wicimage_png(w, h, depth, ct, interlace, extra, filtered, 90)
+}
+
+fn png_decode(file: &[u8]) -> Img {
+    wi::decode(file).unwrap().unwrap().frames[0].clone().unwrap().pixels().unwrap()
+}
+
+fn png_filtered_zero_rows(w: u32, h: u32, depth: u8, ct: u8, seed: u32) -> Vec<u8> {
+    let bits = u32::from(depth) * kikizake::generators::wicimage_png_channels(ct);
+    let bpr = (w as usize * bits as usize).div_ceil(8);
+    let mut out = Vec::new();
+    for y in 0..h {
+        out.push(0);
+        for i in 0..bpr {
+            out.push((seed + y * 31 + i as u32 * 17) as u8);
+        }
+    }
+    out
+}
+
+/// PNG's native-format table: every color type and bit depth PNG allows maps to the documented
+/// WIC pixel format.
+#[test]
+fn png_native_format_table_is_exhaustive() {
+    let cases: [(u8, u8, &str); 14] = [
+        (0, 1, "bw"), (0, 2, "gray2"), (0, 4, "gray4"), (0, 8, "gray8"), (0, 16, "gray16"),
+        (2, 8, "bgr24"), (2, 16, "rgb48"),
+        (3, 1, "idx1"), (3, 2, "idx2"), (3, 4, "idx4"), (3, 8, "idx8"),
+        (4, 8, "bgra"), (4, 16, "rgba64"), (6, 8, "bgra"), // (the 15th case follows: alpha RGBA16)
+    ];
+    for &(ct, depth, fmt) in &cases {
+        let filtered = png_filtered_zero_rows(3, 2, depth, ct, 7);
+        let mut extra = Vec::new();
+        if ct == 3 {
+            extra.push((b"PLTE" as &[u8; 4], (0..(1usize << depth) * 3).map(|i| i as u8).collect()));
+        }
+        let f = png_test_file(3, 2, depth, ct, false, &extra, &filtered);
+        let img = png_decode(&f);
+        assert_eq!((img.w, img.h, img.fmt), (3, 2, fmt), "ct {ct} depth {depth}");
+    }
+    let filtered = png_filtered_zero_rows(3, 2, 16, 6, 8);
+    let f = png_test_file(3, 2, 16, 6, false, &[], &filtered);
+    assert_eq!(png_decode(&f).fmt, "rgba64");
+}
+
+/// PNG's zlib stream is joined across IDAT chunks and every one of the five scanline filters
+/// reconstructs exactly the rows it encoded.
+#[test]
+fn png_idat_joining_and_five_filters_are_exact() {
+    let raw: Vec<Vec<u8>> = (0..2).map(|y| (0..9u8).map(|x| x * 31 + y * 47 + 5).collect()).collect();
+    for filter in 0..=4u8 {
+        let filtered = kikizake::generators::wicimage_png_filter(&raw, 1, &[filter]);
+        let f = png_test_file(9, 2, 8, 0, false, &[], &filtered);
+        let img = png_decode(&f);
+        assert_eq!(rows_of(&img), raw, "filter {filter}");
+    }
+}
+
+/// Adam7's seven passes are exhaustive over every size up to 8x8: each pass pixel returns to
+/// exactly its interlaced source position.
+#[test]
+fn png_adam7_positions_are_exhaustive_on_small_images() {
+    for w in 1..=8u32 {
+        for h in 1..=8u32 {
+            let pix: Vec<Vec<u8>> = (0..h).map(|y| (0..w).map(|x| (x + y * 8 + 1) as u8).collect()).collect();
+            let mut filtered = Vec::new();
+            for &(x0, y0, dx, dy) in &kikizake::generators::WICIMAGE_ADAM7 {
+                let raw: Vec<Vec<u8>> = (y0..h).step_by(dy as usize)
+                    .map(|y| (x0..w).step_by(dx as usize).map(|x| pix[y as usize][x as usize]).collect())
+                    .filter(|r: &Vec<u8>| !r.is_empty()).collect();
+                if !raw.is_empty() {
+                    filtered.extend(kikizake::generators::wicimage_png_filter(&raw, 1, &[0]));
+                }
+            }
+            let f = png_test_file(w, h, 8, 0, true, &[], &filtered);
+            assert_eq!(rows_of(&png_decode(&f)), pix, "{w}x{h}");
+        }
+    }
+}
+
+/// PLTE entries keep their RGB order and tRNS supplies alpha, defaulting to opaque past its
+/// end. pHYs in meter units converts to dpi; any other unit is the default 96 dpi.
+#[test]
+fn png_palette_transparency_and_phys_are_exact() {
+    let mut plte = Vec::new();
+    for c in [(1u8, 2, 3), (200, 100, 50), (9, 8, 7)] {
+        plte.extend([c.0, c.1, c.2]);
+    }
+    let trns = vec![7u8, 128];
+    for unit in [0u8, 1] {
+        let mut phys = Vec::new();
+        phys.extend(1000u32.to_be_bytes());
+        phys.extend(2000u32.to_be_bytes());
+        phys.push(unit);
+        let extra: Vec<(&[u8; 4], Vec<u8>)> = vec![(b"PLTE", plte.clone()), (b"tRNS", trns.clone()), (b"pHYs", phys)];
+        let filtered = [0, 0, 1, 2];
+        let f = png_test_file(3, 1, 8, 3, false, &extra, &filtered);
+        let img = png_decode(&f);
+        assert_eq!(img.pal.as_ref().unwrap(), &vec![0x0701_0203, 0x80c8_6432, 0xff09_0807]);
+        let want = if unit == 1 { (25.4, 50.8) } else { (96.0, 96.0) };
+        assert_eq!(img.dpi, want, "unit {unit}");
+    }
+}
+
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(300))]
 
