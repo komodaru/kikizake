@@ -5711,3 +5711,22 @@ fn depth_less_and_write_mask_control_framebuffer_writes() {
     let out = gl_law_run(&body);
     assert_eq!(&out[1..], ["read ff0000ff", "read 0000ffff", "read 0000ffff", "glerr 0"]);
 }
+
+/// non-finite floating-point image components draw as zero for NaN and clamp infinity to one.
+#[test]
+fn draw_float_nan_and_infinity_conversion_is_exact() {
+    let out = gl_law_run(concat!(
+        "gl glRasterPos2f -1 -1\ngldraw 1 1 0x1903 0x1406 266 4\n",
+        "glread 0 0 1 1 0x1908 0x1401 4\nglerr"
+    ));
+    assert_eq!(&out[1..], ["read 000000ff", "glerr 0"]);
+
+    let finite = float_seed_in(0.4, 0.6);
+    for (scale, px) in [("1e999", "read ff0000ff"), ("-1e999", "read 000000ff")] {
+        let text = format!(
+            "gl glPixelTransferf 0xd14 {scale}\ngl glRasterPos2f -1 -1\ngldraw 1 1 0x1903 0x1406 {finite} 4\ngl glPixelTransferf 0xd14 1\nglread 0 0 1 1 0x1908 0x1401 4\nglerr"
+        );
+        let out = gl_law_run(&text);
+        assert_eq!(&out[1..], [px, "glerr 0"], "scale {scale}");
+    }
+}
