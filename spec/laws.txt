@@ -1336,3 +1336,4 @@ tests/laws_opengl.rs::clear_value_state_tables_are_exhaustive_on_edge_lattices e
 tests/laws_opengl.rs::matrix_modes_loading_and_stack_tables_are_exhaustive exhaustive GL.MATRIX.MODE GL.MATRIX.MODE.ENUM GL.MATRIX.LOAD GL.MATRIX.PUSH GL.MATRIX.POP GL.MATRIX.OVERFLOW GL.MATRIX.UNDERFLOW
 tests/laws_opengl.rs::matrix_generation_functions_follow_the_float_tables exhaustive GL.MATRIX.TRANSLATE GL.MATRIX.SCALE GL.MATRIX.ORTHO GL.MATRIX.FRUSTUM GL.MATRIX.ROTATE
 tests/laws_opengl.rs::pixelstore_state_validation_and_float_conversion_follow_the_tables exhaustive GL.PIXELSTORE GL.PIXELSTORE.ENUM GL.PIXELSTORE.VALUE GL.PIXELSTORE.FLOAT
+tests/laws_opengl.rs::viewport_scissor_and_width_rules_follow_the_tables exhaustive GL.VIEWPORT GL.VIEWPORT.VALUE GL.SCISSOR GL.SCISSOR.TEST GL.WIDTH GL.WIDTH.VALUE

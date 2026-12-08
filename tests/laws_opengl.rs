@@ -4491,3 +4491,43 @@ fn pixelstore_state_validation_and_float_conversion_follow_the_tables() {
         }
     }
 }
+
+/// viewport/scissor rectangles and primitive widths follow their state validation tables; the
+/// scissor box cuts clears to exactly the pixels inside it.
+#[test]
+fn viewport_scissor_and_width_rules_follow_the_tables() {
+    let bits = |v: f32| format!("{:08x}", v.to_bits());
+    for (x, y, w, h) in [(-2i64, -3, 1, 2), (0, 0, 16, 16), (3, 4, 16384, 16384), (5, 6, 20000, 20001)] {
+        let out = gl_law_run(&format!("gl glViewport {x} {y} {w} {h}\nglget i 0xba2 4\nglerr"));
+        let (cw, ch) = (w.min(16384), h.min(16384));
+        assert_eq!(&out[1..], [format!("get ba2 = {x} {y} {cw} {ch}"), "glerr 0".to_string()], "viewport {w}x{h}");
+        let out = gl_law_run(&format!("gl glScissor {x} {y} {w} {h}\nglget i 0xc10 4\nglerr"));
+        assert_eq!(&out[1..], [format!("get c10 = {x} {y} {w} {h}"), "glerr 0".to_string()], "scissor {w}x{h}");
+    }
+    for name in ["glViewport", "glScissor"] {
+        for (w, h) in [(-1i64, 1), (1, -1)] {
+            let query = if name == "glViewport" { "0xba2" } else { "0xc10" };
+            let prefix = if name == "glViewport" { "ba2" } else { "c10" };
+            let out = gl_law_run(&format!("gl {name} 0 0 {w} {h}\nglget i {query} 4\nglerr"));
+            assert_eq!(&out[1..], [format!("get {prefix} = 0 0 16 16"), "glerr 501".to_string()], "{name} negative");
+        }
+    }
+    let out = gl_law_run("gl glEnable 0xc11\ngl glScissor 1 1 2 2\ngl glClearColor 1 0 0 1\ngl glClear 0x4000\nglread 0 0 4 4 0x1908 0x1401 64\nglerr");
+    let mut pixels = String::from("read ");
+    for y in 0..4 {
+        for x in 0..4 {
+            pixels.push_str(if (1..3).contains(&x) && (1..3).contains(&y) { "ff0000ff" } else { "000000ff" });
+        }
+    }
+    assert_eq!(&out[1..], [pixels, "glerr 0".to_string()]);
+    for (name, query) in [("glLineWidth", 0xb21u32), ("glPointSize", 0xb11)] {
+        for v in [-1.0f32, -0.0, 0.0, 0.5, 1.0, 10.0] {
+            let out = gl_law_run(&format!("gl {name} {v}\nglget f {query:#x} 1\nglerr"));
+            if v <= 0.0 {
+                assert_eq!(&out[1..], [format!("get {query:x} = {}", bits(1.0)), "glerr 501".to_string()], "{name} {v}");
+            } else {
+                assert_eq!(&out[1..], [format!("get {query:x} = {}", bits(v)), "glerr 0".to_string()], "{name} {v}");
+            }
+        }
+    }
+}
