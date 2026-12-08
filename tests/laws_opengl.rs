@@ -4907,3 +4907,27 @@ fn color_float_and_unsigned_byte_conversion_tables_are_exhaustive() {
     let out = gl_law_run("gl glColor4f -1 0.25 0.5 2\nglget f 0xb00 4\nglerr");
     assert_eq!(&out[1..], ["get b00 = bf800000 3e800000 3f000000 40000000", "glerr 0"]);
 }
+
+/// glNormal3f stores the three floats as the current normal, and vertex calls outside glBegin
+/// are ignored without an error or any drawn fragment.
+#[test]
+fn normal_state_and_vertex_outside_begin_are_exact() {
+    for (x, y, z, bits) in [
+        ("0", "0", "0", "00000000 00000000 00000000"),
+        ("0.5", "-2", "3", "3f000000 c0000000 40400000"),
+        ("-0", "1", "-0.25", "80000000 3f800000 be800000"),
+    ] {
+        let out = gl_law_run(&format!("gl glNormal3f {x} {y} {z}\nglget f 0xb02 3\nglerr"));
+        assert_eq!(&out[1..], [format!("get b02 = {bits}"), "glerr 0".to_string()], "normal {x} {y} {z}");
+    }
+    let out = gl_law_run(concat!(
+        "gl glVertex2f -1 -1\n",
+        "gl glVertex3f 0 0 0\n",
+        "gl glVertex4f 1 1 1 1\n",
+        "gl glVertex2i 3 4\n",
+        "gl glVertex3i 5 6 7\n",
+        "glread 0 0 1 1 0x1908 0x1401 4\n",
+        "glerr"
+    ));
+    assert_eq!(&out[1..], ["read 000000ff", "glerr 0"]);
+}
