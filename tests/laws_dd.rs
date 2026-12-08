@@ -125,6 +125,68 @@ fn pixels_keep_the_top_bits() {
 }
 
 /// a new RGB device answers every state 0..160 with the table's default
+
+/// Direct3D interface creation, device enumeration and device creation over the whole finite
+/// matrix of versions, devices, target formats and z-buffer depths. The expected creation table
+/// is written out independently here rather than read back from the model.
+#[test]
+fn interfaces_devices_and_enums_follow_the_measured_tables() {
+    const TABLES: &str = include_str!("../src/model/d3d7.txt");
+    let devs = ["rgb", "hal", "tnl", "ref", "mmx", "ramp", "null"];
+    let fmts = ["8", "565", "555", "24", "32"];
+    let depths = ["", " z16", " z24", " z32"];
+    let expected_device = |dev: &str, ver: u32, fmt: &str, depth: &str| {
+        let hw = matches!(dev, "hal" | "tnl");
+        if hw && matches!(fmt, "8" | "24") {
+            return format!("d3ddev surface hr {:08x}", kikizake::model::d3d7::DDERR_UNSUPPORTED);
+        }
+        match (depth.trim_start_matches(' '), hw) {
+            ("z24", false) => return format!("d3ddev z hr {:08x}", kikizake::model::d3d7::DDERR_INVALIDPIXELFORMAT),
+            ("z24" | "z32", true) => return format!("d3ddev z hr {:08x}", kikizake::model::d3d7::DDERR_UNSUPPORTED),
+            _ => {}
+        }
+        if matches!(dev, "ref" | "null") || (dev == "ramp" && ver == 7) {
+            format!("d3ddev hr {:08x}", kikizake::model::d3d7::E_NOINTERFACE)
+        } else if (dev == "ramp" && ver == 3) || (dev == "tnl" && ver != 7) {
+            format!("d3ddev hr {:08x}", kikizake::model::d3d7::E_INVALIDARG)
+        } else if fmt == "8" {
+            format!("d3ddev hr {:08x}", kikizake::model::d3d7::DDERR_NOPALETTEATTACHED)
+        } else {
+            "d3ddev ok".into()
+        }
+    };
+    model::set_arch(32);
+    for ver in Ver::ALL {
+        let v = ver.number();
+        assert_eq!(run(&format!("d3d {v}\n")), ["d3d ok"]);
+        for caps in [false, true] {
+            let arg = if caps { " caps" } else { "" };
+            let out = run(&format!("d3d {v}\nd3denum{arg}\n"));
+            let key = format!("enum {v} ");
+            let want: Vec<String> = TABLES.lines().filter_map(|l| l.strip_prefix(&key))
+                .filter(|l| caps || l.starts_with("dev "))
+                .map(str::to_string)
+                .collect();
+            assert_eq!(out[1..], want, "enum {v} caps {caps}");
+        }
+        for dev in devs {
+            for fmt in fmts {
+                for depth in depths {
+                    let out = run(&format!("d3d {v}\nd3ddev {dev} {fmt} 8 4{depth}\n"));
+                    assert_eq!(out[0], "d3d ok");
+                    assert_eq!(out[1], expected_device(dev, v, fmt, depth), "{v} {dev} {fmt}{depth}");
+                }
+            }
+        }
+    }
+    model::set_arch(64);
+    for ver in Ver::ALL {
+        let v = ver.number();
+        assert_eq!(run(&format!("d3d {v}\n")), [format!("d3d qi {:08x}", kikizake::model::d3d7::E_NOINTERFACE)]);
+    }
+    model::set_arch(32);
+}
+
 #[test]
 fn render_state_defaults_read_back() {
     for v in [2, 3, 7] {

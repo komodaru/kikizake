@@ -80,6 +80,7 @@ tests/d3d9draw_laws.rs::shared_edges_draw_once pbt D3D9.RASTER.TOPLEFT D3D9.CULL
 tests/d3d9draw_laws.rs::fvf_size_is_the_declarations exhaustive D3DX9.FVFSIZE D3DX9.FVFDECL D3DX9.DECLSIZE
 tests/d3d9draw_laws.rs::fvf_decl_round_trips exhaustive D3DX9.FVFDECL D3DX9.DECLFVF D3DX9.DECLLENGTH
 tests/d3d9draw_laws.rs::d3dx_halves pbt D3DX9.F16
+tests/laws_dd.rs::interfaces_devices_and_enums_follow_the_measured_tables exhaustive D3D7.X64 D3D7.CREATE D3D7.ENUM D3D7.DEVICE D3D7.DEVICE.HW24
 tests/laws_dd.rs::z_values_are_monotone exhaustive D3D7.CLEAR.Z D3D7.TRI
 tests/laws_dd.rs::pixels_keep_the_top_bits exhaustive D3D7.CLEAR
 tests/laws_dd.rs::render_state_defaults_read_back exhaustive D3D7.RS
