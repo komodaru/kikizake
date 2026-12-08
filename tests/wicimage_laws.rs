@@ -1371,3 +1371,30 @@ fn clip_and_copy_rectangles_are_exhaustive_on_small_bitmaps() {
         }
     }
 }
+
+/// CreateBitmapFromMemory's structural contract on small bitmaps: exact byte layout and zero
+/// dpi, the indexed palette attached exactly for indexed formats, and 8bppAlpha's byte as the
+/// alpha of white.
+#[test]
+fn bitmap_creation_and_alpha8_are_exact_on_small_lattices() {
+    for f in FMTS {
+        for w in 1..=4u32 {
+            for h in 1..=3u32 {
+                let i = wi::bitmap(f, w, h, Some(w * 31 + h)).unwrap();
+                assert_eq!((i.w, i.h, i.fmt), (w, h, *f));
+                assert_eq!(i.dpi, (0.0, 0.0));
+                assert_eq!(i.px.len(), wi::stride(f, w) * h as usize);
+                assert_eq!(i.pal.is_some(), f.starts_with("idx"), "{f}");
+                if let Some(pal) = &i.pal {
+                    assert_eq!(pal.len(), 16);
+                }
+            }
+        }
+    }
+    let mut a = Img::new(4, 1, "alpha8");
+    a.px.copy_from_slice(&[0, 1, 128, 255]);
+    let bgra = wi::wic_convert(&a, "bgra").unwrap();
+    for (x, &alpha) in [0u8, 1, 128, 255].iter().enumerate() {
+        assert_eq!(&bgra.px[x * 4..x * 4 + 4], &[255, 255, 255, alpha]);
+    }
+}
