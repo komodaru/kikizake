@@ -320,6 +320,7 @@ pub enum Factor {
 }
 
 impl Factor {
+    pub const ALL: [Factor; 13] = [Factor::Zero, Factor::One, Factor::SrcColor, Factor::InvSrcColor, Factor::SrcAlpha, Factor::InvSrcAlpha, Factor::DestAlpha, Factor::InvDestAlpha, Factor::DestColor, Factor::InvDestColor, Factor::SrcAlphaSat, Factor::BothSrcAlpha, Factor::BothInvSrcAlpha];
     pub fn parse(v: u32) -> Option<Factor> {
         match v {
             1 => Some(Factor::Zero),
@@ -1910,6 +1911,16 @@ pub fn gouraud_channel(v: [(i64, i64); 3], col: [u8; 3], px: i64, py: i64, a: i6
     Fix88(u32::try_from(v.clamp(0, 0xffff)).unwrap_or(0))
 }
 
+/// one software blend channel in 256th factors, quantized to the target bits
+pub fn blend_channel_soft(s: u32, d: u32, fs: u32, fd: u32, bits: u32) -> u32 {
+    ((s * fs + d * fd) >> 8).min(255) >> (8 - bits)
+}
+
+/// one HAL blend channel in unit factors, rounded to the target bits
+pub fn blend_channel_hw(s: f32, d: f32, fs: f32, fd: f32, bits: u32) -> Res<u32> {
+    crate::model::warp::unorm(s * fs + d * fd, bits)
+}
+
 /// the software blend factors (source, destination) of one channel in 256ths (ONE = 256): s, d,
 /// a the 8-bit source, destination and source alpha
 pub fn factors_soft(f: (Factor, Factor), s: u32, d: u32, a: u32) -> (u32, u32) {
@@ -2620,7 +2631,7 @@ fn paint(dev: &mut Device, st: &States, tri: &Tri, writes: &[Write]) -> Res<()> 
                     };
                     [0, 1, 2].map(|i| {
                         let (fs, fd) = factors_soft(f, src[i], dst[i], alpha);
-                        ((src[i] * fs + dst[i] * fd) >> 8).min(255) >> (8 - bits[i])
+                        blend_channel_soft(src[i], dst[i], fs, fd, bits[i])
                     })
                 },
                 // MEASURED: software truncates, or dithers (d3d7shade dither-*, gouraud16-*)
@@ -2665,7 +2676,7 @@ fn paint(dev: &mut Device, st: &States, tri: &Tri, writes: &[Write]) -> Res<()> 
                         }.clamp(0.0, 1.0);
                         let d = byte_unit(dq, max)?;
                         let (fs, fd) = factors_hw(f, s, d, al);
-                        *qi = crate::model::warp::unorm(s * fs + d * fd, b)?;
+                        *qi = blend_channel_hw(s, d, fs, fd, b)?;
                     }
                     q
                 }

@@ -214,6 +214,105 @@ fn render_state_defaults_read_back() {
 
 
 
+
+/// the complete 13×13 blend-factor matrix and the channel arithmetic. Every factor is also
+/// swept over all 256 values of each input it can depend on; the arithmetic is swept over every
+/// source/destination byte pair and every factor pair at representative endpoints.
+#[test]
+fn blend_factors_and_channels_follow_the_measured_tables() {
+    use kikizake::model::d3d7::{blend_channel_hw, blend_channel_soft, factors_hw, factors_soft, Factor};
+    let one_soft = |f: Factor, s: u32, d: u32, a: u32| match f {
+        Factor::Zero => 0,
+        Factor::One => 256,
+        Factor::SrcColor => s,
+        Factor::InvSrcColor => 255 - s,
+        Factor::SrcAlpha => a,
+        Factor::InvSrcAlpha => 255 - a,
+        Factor::DestAlpha => 255,
+        Factor::InvDestAlpha => 0,
+        Factor::DestColor => d,
+        Factor::InvDestColor => 255 - d,
+        Factor::SrcAlphaSat | Factor::BothSrcAlpha | Factor::BothInvSrcAlpha => 0,
+    };
+    let expect_soft = |f: (Factor, Factor), s, d, a| match f.0 {
+        Factor::BothSrcAlpha => (a, 255 - a),
+        Factor::BothInvSrcAlpha => (255 - a, a),
+        _ => (one_soft(f.0, s, d, a), one_soft(f.1, s, d, a)),
+    };
+    for f in Factor::ALL {
+        for x in 0..=255u32 {
+            assert_eq!(factors_soft((f, Factor::One), x, 0, 0), expect_soft((f, Factor::One), x, 0, 0));
+            assert_eq!(factors_soft((f, Factor::One), 0, x, 0), expect_soft((f, Factor::One), 0, x, 0));
+            assert_eq!(factors_soft((f, Factor::One), 0, 0, x), expect_soft((f, Factor::One), 0, 0, x));
+        }
+    }
+    let vals = [0, 1, 127, 128, 254, 255];
+    for sf in Factor::ALL {
+        for df in Factor::ALL {
+            for &s in &vals {
+                for &d in &vals {
+                    for &a in &vals {
+                        assert_eq!(factors_soft((sf, df), s, d, a), expect_soft((sf, df), s, d, a));
+                    }
+                }
+            }
+        }
+    }
+    for bits in [5, 6, 8] {
+        for (fs, fd) in [(256, 0), (0, 256), (128, 128), (255, 255)] {
+            for s in 0..=255u32 {
+                for d in 0..=255u32 {
+                    let want = ((s * fs + d * fd) >> 8).min(255) >> (8 - bits);
+                    assert_eq!(blend_channel_soft(s, d, fs, fd, bits), want);
+                }
+            }
+        }
+        for (s, d) in [(0, 0), (1, 255), (128, 128), (255, 0)] {
+            for fs in 0..=256u32 {
+                for fd in 0..=256u32 {
+                    let want = ((s * fs + d * fd) >> 8).min(255) >> (8 - bits);
+                    assert_eq!(blend_channel_soft(s, d, fs, fd, bits), want);
+                }
+            }
+        }
+    }
+    let one_hw = |f: Factor, s: f32, d: f32, a: f32| match f {
+        Factor::Zero => 0.0,
+        Factor::One => 1.0,
+        Factor::SrcColor => s,
+        Factor::InvSrcColor => 1.0 - s,
+        Factor::SrcAlpha => a,
+        Factor::InvSrcAlpha => 1.0 - a,
+        Factor::DestAlpha => 1.0,
+        Factor::InvDestAlpha => 0.0,
+        Factor::DestColor => d,
+        Factor::InvDestColor => 1.0 - d,
+        Factor::SrcAlphaSat => 0.0,
+        Factor::BothSrcAlpha => a,
+        Factor::BothInvSrcAlpha => 1.0 - a,
+    };
+    for sf in Factor::ALL {
+        for df in Factor::ALL {
+            for v in [0.0, 0.25, 0.5, 0.75, 1.0] {
+                let got = factors_hw((sf, df), v, 1.0 - v, v / 2.0);
+                let want = if sf == Factor::BothSrcAlpha || df == Factor::BothSrcAlpha {
+                    (v / 2.0, 1.0 - v / 2.0)
+                } else if sf == Factor::BothInvSrcAlpha || df == Factor::BothInvSrcAlpha {
+                    (1.0 - v / 2.0, v / 2.0)
+                } else {
+                    (one_hw(sf, v, 1.0 - v, v / 2.0), one_hw(df, v, 1.0 - v, v / 2.0))
+                };
+                assert_eq!(got, want);
+            }
+        }
+    }
+    for bits in [5, 6, 8] {
+        for v in [0.0, 0.25, 0.5, 0.75, 1.0] {
+            assert_eq!(blend_channel_hw(v, 0.0, 1.0, 0.0, bits).unwrap(), crate::model::warp::unorm(v, bits).unwrap());
+        }
+    }
+}
+
 /// the target and z-buffer bytes read back through Lock are the bytes Clear wrote, over every
 /// non-palettized target format and both software z depths.
 #[test]
