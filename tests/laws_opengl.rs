@@ -5563,3 +5563,20 @@ fn dither_is_a_noop_for_eight_bit_channels() {
     assert_eq!(outs[0], outs[1]);
     assert_eq!(outs[0].last().unwrap(), "glerr 0");
 }
+
+/// clearing a 32-bit depth buffer stores z*0x7fffffff truncated and then shifts left one bit;
+/// UNSIGNED_INT reads expose the raw little-endian stored word.
+#[test]
+fn depth_clear_conversion_is_exact() {
+    for (z, hex) in [
+        (0.0, "00000000"),
+        (0.5, "feffff7f"),
+        (0.25, "feffff3f"),
+        (1.0, "feffffff"),
+    ] {
+        let out = gl_law_run(&format!(
+            "gl glClearDepth {z}\ngl glClear 0x100\nglread 0 0 1 1 0x1902 0x1405 4\nglerr"
+        ));
+        assert_eq!(&out[1..], [format!("read {hex}"), "glerr 0".to_string()], "z {z}");
+    }
+}
