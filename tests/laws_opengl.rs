@@ -4625,3 +4625,31 @@ fn color_mask_channel_table_is_exhaustive() {
         assert_eq!(&out[1..], [format!("get c23 = {stored} {stored} {stored} {stored}"), "glerr 0".to_string()], "raw mask {v:#x}");
     }
 }
+
+/// single-buffered DIB draw/read buffer selection accepts only the front/left names, reports
+/// missing right/back/auxiliary buffers as INVALID_OPERATION, other names as INVALID_ENUM, and
+/// GL_NONE suppresses color writes.
+#[test]
+fn draw_read_buffer_tables_and_none_are_exhaustive() {
+    for (name, query) in [("glDrawBuffer", 0xc01u32), ("glReadBuffer", 0xc02)] {
+        let draw = name == "glDrawBuffer";
+        let mut valid = vec![0x404u32, 0x400, 0x406];
+        if draw { valid.extend([0x408, 0]); }
+        for b in valid {
+            let out = gl_law_run(&format!("gl {name} {b:#x}\nglget i {query:#x} 1\nglerr"));
+            assert_eq!(&out[1..], [format!("get {query:x} = {b}"), "glerr 0".to_string()], "{name} valid {b:#x}");
+        }
+        for b in [0x401u32, 0x402, 0x403, 0x405, 0x407, 0x409, 0x40a, 0x40b, 0x40c] {
+            let out = gl_law_run(&format!("gl {name} {b:#x}\nglget i {query:#x} 1\nglerr"));
+            assert_eq!(&out[1..], [format!("get {query:x} = 1028"), "glerr 502".to_string()], "{name} missing {b:#x}");
+        }
+        let mut invalid = vec![0x40du32, 0x9999];
+        if !draw { invalid.extend([0x408, 0]); }
+        for b in invalid {
+            let out = gl_law_run(&format!("gl {name} {b:#x}\nglget i {query:#x} 1\nglerr"));
+            assert_eq!(&out[1..], [format!("get {query:x} = 1028"), "glerr 500".to_string()], "{name} invalid {b:#x}");
+        }
+    }
+    let out = gl_law_run("gl glDrawBuffer 0\ngl glClearColor 1 0 0 1\ngl glClear 0x4000\nglread 0 0 1 1 0x1908 0x1401 4\ngl glDrawBuffer 0x404\ngl glClear 0x4000\nglread 0 0 1 1 0x1908 0x1401 4\nglerr");
+    assert_eq!(&out[1..], ["read 000000ff", "read ff0000ff", "glerr 0"]);
+}

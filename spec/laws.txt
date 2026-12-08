@@ -1340,3 +1340,4 @@ tests/laws_opengl.rs::viewport_scissor_and_width_rules_follow_the_tables exhaust
 tests/laws_opengl.rs::get_kind_conversion_and_error_table_is_exhaustive_on_edge_lattices exhaustive GL.GET.STATE GL.GET.CAP GL.GET.ENUM GL.GET.MAP GL.GET.ROUND
 tests/laws_opengl.rs::strings_error_slot_and_flush_tables_are_exhaustive exhaustive GL.STRINGS GL.STRINGS.ENUM GL.ERROR GL.ERROR.ONE GL.FLUSH
 tests/laws_opengl.rs::color_mask_channel_table_is_exhaustive exhaustive GL.COLORMASK
+tests/laws_opengl.rs::draw_read_buffer_tables_and_none_are_exhaustive exhaustive GL.BUFFER GL.BUFFER.ENUM GL.BUFFER.MISSING GL.BUFFER.NONE
