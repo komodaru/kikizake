@@ -1310,3 +1310,5 @@ tests/laws_dd.rs::overlapping_blits_snapshot_and_exercise_the_8bit_backward_quir
 tests/laws_d2d.rs::trig_and_vec3_use_the_measured_float_arithmetic exhaustive D2D.TRIG D2D.VEC3
 tests/laws_d2d.rs::geometry_creation_paths_and_counts_follow_the_tables exhaustive D2D.CREATE D2D.PATH D2D.COUNT D2D.COUNT.NOPATH
 tests/laws_d2d.rs::target_brush_info_dpi_tags_and_state_are_the_measured_tables exhaustive D2D.TARGET D2D.BRUSH D2D.RT.INFO D2D.RT.DPI D2D.RT.TAGS D2D.RT.STATE
+tests/laws_d2d.rs::rectangle_comparison_is_closed_set_order_on_the_lattice exhaustive D2D.CMP
+tests/laws_d2d.rs::rectangle_bounds_normalize_on_the_finite_lattice exhaustive D2D.BOUNDS.RECT

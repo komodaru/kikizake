@@ -1238,3 +1238,53 @@ fn target_brush_info_dpi_tags_and_state_are_the_measured_tables() {
     assert!(infos[5].contains("aa 1 xform 3f800000 40000000 40400000 40800000 40a00000 40c00000 tags 5 6"), "{infos:?}");
     assert!(out.iter().any(|l| l == "flush 00000000 0 0"), "{out:?}");
 }
+
+/// Rectangle comparison is the closed-set relation over normalized rectangles on a finite
+/// coordinate lattice, including touching, equal, nested, and disjoint cases.
+#[test]
+fn rectangle_comparison_is_closed_set_order_on_the_lattice() {
+    let intervals = [(0.0f32, 0.0f32), (0.0, 1.0), (1.0, 2.0), (0.0, 2.0)];
+    let mut rects = Vec::new();
+    for &(x0, x1) in &intervals {
+        for &(y0, y1) in &intervals {
+            rects.push([x0, y0, x1, y1]);
+        }
+    }
+    let inside = |p: [f32; 4], q: [f32; 4]| p[0] >= q[0] && p[1] >= q[1] && p[2] <= q[2] && p[3] <= q[3];
+    let oracle = |a: [f32; 4], b: [f32; 4]| {
+        if a[2] < b[0] || b[2] < a[0] || a[3] < b[1] || b[3] < a[1] { 1 } else if inside(a, b) { 2 } else if inside(b, a) { 3 } else { 4 }
+    };
+    let mut text = String::new();
+    let mut want = Vec::new();
+    for &a in &rects {
+        for &b in &rects {
+            text.push_str(&format!("d2rect 0 {} {} {} {}\nd2rect 1 {} {} {} {}\nd2cmp 0 1\nd2cmp 1 0\n", a[0], a[1], a[2], a[3], b[0], b[1], b[2], b[3]));
+            want.push(format!("cmp 00000000 {}", oracle(a, b)));
+            want.push(format!("cmp 00000000 {}", oracle(b, a)));
+        }
+    }
+    let got: Vec<String> = run(&text).into_iter().filter(|l| l.starts_with("cmp ")).collect();
+    assert_eq!(got, want);
+}
+
+/// Rectangle and rounded-rectangle bounds are the normalized rectangle; inverted input is put in
+/// order and corner radii do not affect the result.
+#[test]
+fn rectangle_bounds_normalize_on_the_finite_lattice() {
+    let bits = |v: f32| format!("{:08x}", v.to_bits());
+    let mut text = String::new();
+    let mut want = Vec::new();
+    for l in [0.0f32, 1.0, 3.0] {
+        for t in [0.0f32, 2.0, 4.0] {
+            for (r, b) in [(l, t), (l + 2.0, t + 1.0)] {
+                text.push_str(&format!("d2rect 0 {l} {t} {r} {b}\nd2bounds 0\nd2rrect 1 {r} {b} {l} {t} 99 -2\nd2bounds 1\n"));
+                let norm = [l.min(r), t.min(b), l.max(r), t.max(b)];
+                let line = format!("bounds 00000000 {} {} {} {}", bits(norm[0]), bits(norm[1]), bits(norm[2]), bits(norm[3]));
+                want.push(line.clone());
+                want.push(line);
+            }
+        }
+    }
+    let got: Vec<String> = run(&text).into_iter().filter(|l| l.starts_with("bounds ")).collect();
+    assert_eq!(got, want);
+}
