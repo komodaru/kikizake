@@ -2015,3 +2015,21 @@ fn dc_metadata_and_outside_pixels_follow_the_table() {
     assert!(out.iter().any(|l| l == "dcbpp 32 16 3 2"), "{out:?}");
     assert_eq!(out.iter().filter(|l| *l == "pixel invalid").count(), 2, "{out:?}");
 }
+
+/// BltFast with both key flags applies only the source key; GDI rectangle fills normalize
+/// inverted corners, 32-bit DC pixels write a zero top byte, and an unpalettized 8-bit DC uses
+/// the system palette's black/white entries as nearest colors.
+#[test]
+fn fast_bothkeys_and_basic_dc_drawing_follow_the_rules() {
+    let both = run("dd\nddsurf 0 1 1 32\nddsurf 1 1 1 32\nddcolor 1 all 5\nddkey 1 src 5\nddfast 0 0 0 1 0 0 1 1 srckey destkey\ndddump 0\n");
+    assert_eq!(rows(&both, "dd 0"), ["00000000"]);
+    let fill = run("dd\nddsurf 0 2 1 32\nddgetdc 0\ndcrect 0 1 1 0 0 #112233\nddreldc 0\ndddump 0\n");
+    assert_eq!(rows(&fill, "dd 0"), ["3322110000000000"]);
+    let pix = run("dd\nddsurf 0 1 1 32\nddgetdc 0\ndcpix 0 0 0 #112233\ndcget 0 0 0\nddreldc 0\ndddump 0\n");
+    assert!(pix.iter().any(|l| l == "pixel 112233"), "{pix:?}");
+    assert_eq!(rows(&pix, "dd 0"), ["33221100"]);
+    let pal = run("dd\nddsurf 0 1 1 8\nddgetdc 0\ndcget 0 0 0\ndcpix 0 0 0 #ffffff\ndcget 0 0 0\nddreldc 0\ndddump 0\n");
+    assert!(pal.iter().any(|l| l == "pixel 000000"), "{pal:?}");
+    assert!(pal.iter().any(|l| l == "pixel ffffff"), "{pal:?}");
+    assert_eq!(rows(&pal, "dd 0"), ["ff"]);
+}
