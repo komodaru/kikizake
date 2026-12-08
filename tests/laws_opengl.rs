@@ -5666,3 +5666,21 @@ fn accumulation_operation_recurrence_is_exact() {
         assert_eq!(&out[1..], [px, "glerr 0"], "{ops}");
     }
 }
+
+/// 32-bit accumulation channels use signed 16-bit steps: a clear value of one stops at K-1,
+/// ADD wraps past the signed range instead of saturating, and RETURN truncates on this format.
+#[test]
+fn accumulation_fixed_point_steps_and_wrapping_are_exact() {
+    let out = gl_law_run(concat!(
+        "gl glClearAccum 1 0 0 1\ngl glClear 0x200\n",
+        "gl glAccum 0x102 1\nglread 0 0 1 1 0x1908 0x1401 4\nglerr"
+    ));
+    assert_eq!(&out[1..], ["read fe0000ff", "glerr 0"]);
+
+    let out = gl_law_run(concat!(
+        "gl glClearAccum 1 1 1 1\ngl glClear 0x200\n",
+        "gl glAccum 0x104 0.1\ngl glAccum 0x102 1\n",
+        "glread 0 0 1 1 0x1908 0x1401 4\nglerr"
+    ));
+    assert_eq!(&out[1..], ["read 000000ff", "glerr 0"]);
+}
