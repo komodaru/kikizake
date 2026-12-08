@@ -217,6 +217,51 @@ fn render_state_defaults_read_back() {
 
 
 
+
+/// the HAL top-left rule over an exhaustive small-coordinate lattice, and a triangle large
+/// enough to cross the target covers every pixel on every non-ramp device family.
+#[test]
+fn hw_triangles_follow_top_left_and_coverall() {
+    use kikizake::model::d3d7::coverage;
+    let independent = |v: [(i64, i64); 3], w: i64, h: i64| {
+        let area = (v[1].0 - v[0].0) * (v[2].1 - v[0].1) - (v[2].0 - v[0].0) * (v[1].1 - v[0].1);
+        let (a, b, c) = if area > 0 { (v[0], v[1], v[2]) } else { (v[0], v[2], v[1]) };
+        let mut out = Vec::new();
+        for py in 0..h {
+            for px in 0..w {
+                let (sx, sy) = (px * 16, py * 16);
+                out.push([(a, b), (b, c), (c, a)].into_iter().all(|((ax, ay), (bx, by))| {
+                    let (dx, dy) = (bx - ax, by - ay);
+                    let e = dx * (sy - ay) - dy * (sx - ax);
+                    let topleft = dy < 0 || (dy == 0 && dx > 0);
+                    e > 0 || (e == 0 && topleft)
+                }));
+            }
+        }
+        out
+    };
+    let choices = [-16, 0, 8, 16, 24, 32];
+    for &x0 in &choices {
+        for &y0 in &choices {
+            for &x1 in &choices {
+                for &y1 in &choices {
+                    for &x2 in &choices {
+                        for &y2 in &choices {
+                            let v = [(x0, y0), (x1, y1), (x2, y2)];
+                            assert_eq!(coverage(Family::Hw { tnl: false }, v, 3, 3).unwrap(), independent(v, 3, 3), "{v:?}");
+                        }
+                    }
+                }
+            }
+        }
+    }
+    let tri = "-1024 -1024 4096 -1024 -1024 4096";
+    for dev in ["rgb", "mmx", "hal", "tnl"] {
+        let out = run(&format!("d3d 7\nd3ddev {dev} 32 8 4\nd3drs set 22 1\nd3dtri 0xffffffff {tri}\nd3ddump\n"));
+        assert_eq!(rows(&out, "dd rt"), vec!["ffffff00".repeat(8); 4], "{dev}");
+    }
+}
+
 /// render-state values past their enumerations take the measured effective values: software
 /// defaults, the HAL's Direct3D 9 wrapping/factor range, and its crash cases.
 #[test]
