@@ -2033,3 +2033,13 @@ fn fast_bothkeys_and_basic_dc_drawing_follow_the_rules() {
     assert!(pal.iter().any(|l| l == "pixel ffffff"), "{pal:?}");
     assert_eq!(rows(&pal, "dd 0"), ["ff"]);
 }
+
+/// bytes written through Lock land in memory order and bytes addressed into row padding are
+/// accepted without changing any pixel.
+#[test]
+fn lock_writes_pixels_and_padding_by_byte_address() {
+    let out = run("dd\nddsurf 0 1 1 32\nddlock 0 all\nddpoke 0 0 0 78563412\nddunlock 0 none\ndddump 0\n");
+    assert_eq!(rows(&out, "dd 0"), ["78563412"]);
+    let out = run("dd\nddsurf 0 3 1 8\nddlock 0 all\nddpoke 0 3 0 aa\nddunlock 0 none\ndddump 0\n");
+    assert_eq!(rows(&out, "dd 0"), ["000000"]);
+}

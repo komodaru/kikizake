@@ -1301,3 +1301,4 @@ tests/laws_dd.rs::palette_tables_ranges_and_reserved_entries_follow_the_rules ex
 tests/laws_dd.rs::palette_attachment_follows_surface_format_and_lifetime exhaustive DDRAW.PAL.ATTACH
 tests/laws_dd.rs::dc_metadata_and_outside_pixels_follow_the_table exhaustive DDRAW.DC.BPP DDRAW.DC.OUTSIDE
 tests/laws_dd.rs::fast_bothkeys_and_basic_dc_drawing_follow_the_rules exhaustive DDRAW.FAST.BOTHKEYS DDRAW.DC.FILL DDRAW.DC.PIXEL DDRAW.DC.NOPAL DDRAW.DC.NEAREST
+tests/laws_dd.rs::lock_writes_pixels_and_padding_by_byte_address exhaustive DDRAW.LOCK.WRITE DDRAW.LOCK.PADDING
