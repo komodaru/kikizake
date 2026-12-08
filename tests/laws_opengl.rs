@@ -5806,3 +5806,15 @@ fn depth_bits_sixteen_conversion_is_exact() {
         assert_eq!(&out[1..], [format!("read {hex}"), "glerr 0".to_string()], "z {z}");
     }
 }
+
+/// a draw image whose row layout extends past the supplied byte count reads zeroes for the missing
+/// elements, exactly as the runner's zero-filled input buffer exposes them.
+#[test]
+fn draw_pixels_past_input_buffer_reads_zeroes() {
+    let seed = 19i64;
+    let first: String = generated_bytes(seed, 4).iter().take(3).map(|x| format!("{x:02x}")).collect();
+    let out = gl_law_run(&format!(
+        "gl glPixelStorei 0xcf5 1\ngl glRasterPos2f -1 -1\ngldraw 2 1 0x1908 0x1401 {seed} 4\nglread 0 0 2 1 0x1908 0x1401 8\nglerr"
+    ));
+    assert_eq!(&out[1..], [format!("read {first}ff000000ff"), "glerr 0".to_string()]);
+}
