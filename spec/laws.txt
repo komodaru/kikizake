@@ -1326,3 +1326,6 @@ tests/laws_d2d.rs::path_and_nan_bounds_follow_the_sentinel_rules exhaustive D2D.
 tests/laws_d2d.rs::arcs_and_simplification_tables_match_bit_for_bit exhaustive D2D.ARCS D2D.SIMPLIFY
 tests/wicimage_laws.rs::clip_and_copy_rectangles_are_exhaustive_on_small_bitmaps exhaustive WICIMAGE.CLIP WICIMAGE.CLIP.RECT WICIMAGE.COPY WICIMAGE.COPY.RECT WICIMAGE.COPY.NEGATIVE WICIMAGE.COPY.STRIDE WICIMAGE.COPY.BUFFER
 tests/wicimage_laws.rs::bitmap_creation_and_alpha8_are_exact_on_small_lattices exhaustive WICIMAGE.BITMAP WICIMAGE.BITMAP.ALPHA8
+tests/laws_opengl.rs::capability_enable_disable_and_query_table_is_exhaustive exhaustive GL.ENABLE GL.ENABLE.ENUM GL.ISENABLED GL.ISENABLED.ENUM
+tests/laws_opengl.rs::comparison_function_tables_are_exhaustive exhaustive GL.FUNC GL.FUNC.ENUM
+tests/laws_opengl.rs::blend_function_tables_are_exhaustive exhaustive GL.BLENDFUNC GL.BLENDFUNC.ENUM

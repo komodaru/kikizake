@@ -4129,3 +4129,68 @@ end
         assert_eq!(&output[1..], ["ret 0".into(), "ret 8".into(), format!("obuf 1793 8 8 0.5 {color} {color} {color} 1")]);
     }
 }
+
+fn gl_law_run(body: &str) -> Vec<String> {
+    let text = format!("case law\nglctx 32 choose 0x38 0 32 0 0 32 8\n{body}\nend\n");
+    let case = kikizake::case::parse_cases(&text);
+    kikizake::model::run_case(&case[0]).unwrap()
+}
+
+/// every server-side capability accepted by glEnable/glDisable flips its glIsEnabled answer;
+/// client-array selectors and other names are invalid for both entry points.
+#[test]
+fn capability_enable_disable_and_query_table_is_exhaustive() {
+    for &cap in kikizake::model::opengl::CAPS {
+        if (0x8074..=0x8079).contains(&cap) {
+            continue;
+        }
+        let out = gl_law_run(&format!("gl glEnable {cap:#x}\nglisen {cap:#x}\nglerr\ngl glDisable {cap:#x}\nglisen {cap:#x}\nglerr"));
+        assert_eq!(&out[1..], [
+            format!("isen {cap:x} = 1"), "glerr 0".to_string(),
+            format!("isen {cap:x} = 0"), "glerr 0".to_string(),
+        ], "cap {cap:#x}");
+    }
+    for bad in [0u32, 0xffff, 0x8074, 0x8079] {
+        for name in ["glEnable", "glDisable"] {
+            let out = gl_law_run(&format!("gl {name} {bad:#x}\nglerr\nglisen {bad:#x}\nglerr"));
+            let query_error = if (0x8074..=0x8079).contains(&bad) { "glerr 0" } else { "glerr 500" };
+            assert_eq!(&out[1..], ["glerr 500", &format!("isen {bad:x} = 0"), query_error], "{name} {bad:#x}");
+        }
+    }
+}
+
+/// every comparison enum is recorded by alpha, depth and stencil functions; values outside
+/// GL_NEVER..GL_ALWAYS are invalid and preserve the previous value.
+#[test]
+fn comparison_function_tables_are_exhaustive() {
+    for (name, query) in [("glAlphaFunc", 0xbc1u32), ("glDepthFunc", 0xb74), ("glStencilFunc", 0xb92)] {
+        for f in 0x200..=0x207u32 {
+            let extra = if name == "glStencilFunc" { " 0 255" } else if name == "glAlphaFunc" { " 0.5" } else { "" };
+            let out = gl_law_run(&format!("gl {name} {f:#x}{extra}\nglget i {query:#x} 1\nglerr"));
+            assert_eq!(&out[1..], [format!("get {query:x} = {f}"), "glerr 0".to_string()], "{name} {f:#x}");
+        }
+        for bad in [0x1ffu32, 0x208] {
+            let extra = if name == "glStencilFunc" { " 0 255" } else if name == "glAlphaFunc" { " 0.5" } else { "" };
+            let out = gl_law_run(&format!("gl {name} 0x207{extra}\ngl {name} {bad:#x}{extra}\nglget i {query:#x} 1\nglerr"));
+            assert_eq!(&out[1..], [format!("get {query:x} = 519"), "glerr 500".to_string()], "{name} bad {bad:#x}");
+        }
+    }
+}
+
+/// the source and destination blend-factor tables are exact, including the asymmetric
+/// color-factor and SRC_ALPHA_SATURATE rules; invalid pairs preserve both factors.
+#[test]
+fn blend_function_tables_are_exhaustive() {
+    let valid_src = [0u32, 1, 0x302, 0x303, 0x304, 0x305, 0x306, 0x307, 0x308];
+    let valid_dst = [0u32, 1, 0x302, 0x303, 0x304, 0x305];
+    for &s in &valid_src {
+        for &d in &valid_dst {
+            let out = gl_law_run(&format!("gl glBlendFunc {s:#x} {d:#x}\nglget i 0xbe1 1\nglget i 0xbe0 1\nglerr"));
+            assert_eq!(&out[1..], [format!("get be1 = {s}"), format!("get be0 = {d}"), "glerr 0".to_string()], "{s:#x}/{d:#x}");
+        }
+    }
+    for (s, d) in [(0x300u32, 0u32), (0x301, 0), (0, 0x306), (0, 0x307), (0, 0x308), (2, 0), (0xffff, 0), (0, 0xffff)] {
+        let out = gl_law_run(&format!("gl glBlendFunc 1 0\ngl glBlendFunc {s:#x} {d:#x}\nglget i 0xbe1 1\nglget i 0xbe0 1\nglerr"));
+        assert_eq!(&out[1..], ["get be1 = 1", "get be0 = 0", "glerr 500"], "bad {s:#x}/{d:#x}");
+    }
+}
