@@ -1925,3 +1925,16 @@ fn device_coop_and_surface_desc_are_the_measured_tables() {
     assert_eq!(out.iter().take(3).map(String::as_str).collect::<Vec<_>>(), ["dd ok", "coop 00000000", "coop 00000000"]);
     assert!(out.iter().any(|l| l == "desc 0000100f 3 2 8 00000840 00000040 16 0000f800 000007e0 0000001f 00000000"), "{out:?}");
 }
+
+/// SetColorKey installs and clears a source key, while a blit-time override supplies one for
+/// that blit even when the surface has none.
+#[test]
+fn source_key_setting_and_overrides_control_keying() {
+    let base = "dd\nddsurf 0 1 1 32\nddsurf 1 1 1 32\nddcolor 1 all 5\n";
+    let set = run(&format!("{base}ddkey 1 src 5\nddblt 0 0 0 1 1 1 0 0 1 1 keysrc\ndddump 0\n"));
+    assert_eq!(rows(&set, "dd 0"), ["00000000"]);
+    let clear = run(&format!("{base}ddkey 1 src 5\nddkey 1 src none\nddblt 0 0 0 1 1 1 0 0 1 1 keysrc\ndddump 0\n"));
+    assert!(clear.iter().any(|l| l == "ret 80070057"), "{clear:?}");
+    let over = run(&format!("{base}ddblt 0 0 0 1 1 1 0 0 1 1 keysrcov 5\ndddump 0\n"));
+    assert_eq!(rows(&over, "dd 0"), ["00000000"]);
+}
