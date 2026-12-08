@@ -5003,3 +5003,28 @@ fn polygon_offset_state_is_exact_and_restored() {
     ));
     assert_eq!(&out[1..], ["get 8038 = 3f000000", "get 2a00 = c0000000", "glerr 0"]);
 }
+
+/// generated texture names are the lowest contiguous free run, are not textures until bound,
+/// and deletion frees names while unbinding a deleted bound texture.
+#[test]
+fn texture_name_lifecycle_is_exact() {
+    let out = gl_law_run(concat!(
+        "glgentex 3\n",
+        "glistex 1\n",
+        "gl glBindTexture 0xde1 1\n",
+        "glistex 1\n",
+        "glget i 0x8069 1\n",
+        "gldeltex 1 7\n",
+        "glistex 1\n",
+        "glistex 2\n",
+        "glget i 0x8069 1\n",
+        "glgentex 2\n",
+        "gldeltex 2 3\n",
+        "glgentex 2\n",
+        "glerr"
+    ));
+    assert_eq!(&out[1..], [
+        "tex 1 2 3", "istex 0", "istex 1", "get 8069 = 1",
+        "istex 0", "istex 0", "get 8069 = 0", "tex 4 5", "tex 1 2", "glerr 0",
+    ]);
+}
