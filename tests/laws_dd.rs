@@ -1906,3 +1906,13 @@ fn lock_rectangles_busy_and_unlock_follow_the_lock_table() {
     assert!(out.iter().any(|l| l == "lock hr 887601ae"), "{out:?}");
     assert_eq!(out.iter().filter(|l| l.starts_with("unlock ")).map(String::as_str).collect::<Vec<_>>(), ["unlock 00000000", "unlock 00000000", "unlock 88760248"]);
 }
+
+/// a locked source or destination makes both Blt and color fill report DDERR_SURFACEBUSY.
+#[test]
+fn locked_surfaces_make_blits_and_fills_busy() {
+    let base = "dd\nddsurf 0 1 1 32\nddsurf 1 1 1 32\n";
+    let dst = run(&format!("{base}ddlock 0 all\nddblt 0 0 0 1 1 1 0 0 1 1\nddcolor 0 all 1\n"));
+    assert_eq!(dst.iter().filter(|l| *l == "ret 887601ae").count(), 2, "{dst:?}");
+    let src = run(&format!("{base}ddlock 1 all\nddblt 0 0 0 1 1 1 0 0 1 1\n"));
+    assert!(src.iter().any(|l| l == "ret 887601ae"), "{src:?}");
+}
