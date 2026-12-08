@@ -1329,3 +1329,6 @@ tests/wicimage_laws.rs::bitmap_creation_and_alpha8_are_exact_on_small_lattices e
 tests/laws_opengl.rs::capability_enable_disable_and_query_table_is_exhaustive exhaustive GL.ENABLE GL.ENABLE.ENUM GL.ISENABLED GL.ISENABLED.ENUM
 tests/laws_opengl.rs::comparison_function_tables_are_exhaustive exhaustive GL.FUNC GL.FUNC.ENUM
 tests/laws_opengl.rs::blend_function_tables_are_exhaustive exhaustive GL.BLENDFUNC GL.BLENDFUNC.ENUM
+tests/laws_opengl.rs::mode_and_operation_state_tables_are_exhaustive exhaustive GL.LOGICOP GL.LOGICOP.ENUM GL.SHADEMODEL GL.SHADEMODEL.ENUM GL.FACE.ENUM GL.HINT GL.HINT.ENUM
+tests/laws_opengl.rs::stencil_operation_tables_are_exhaustive exhaustive GL.STENCILOP GL.STENCILOP.ENUM
+tests/laws_opengl.rs::masks_and_line_stipple_state_follow_the_tables exhaustive GL.STENCILMASK GL.DEPTHMASK GL.LINE.STIPPLE.STATE

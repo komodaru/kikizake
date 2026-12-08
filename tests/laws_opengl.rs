@@ -4194,3 +4194,108 @@ fn blend_function_tables_are_exhaustive() {
         assert_eq!(&out[1..], ["get be1 = 1", "get be0 = 0", "glerr 500"], "bad {s:#x}/{d:#x}");
     }
 }
+
+/// mode-selection enumerations are exact: logic operations, shade models, face selectors,
+/// polygon modes and hint target/mode pairs are recorded only inside their tables.
+#[test]
+fn mode_and_operation_state_tables_are_exhaustive() {
+    for op in 0x1500..=0x150fu32 {
+        let out = gl_law_run(&format!("gl glLogicOp {op:#x}\nglget i 0xbf0 1\nglerr"));
+        assert_eq!(&out[1..], [format!("get bf0 = {op}"), "glerr 0".to_string()], "logic {op:#x}");
+    }
+    for bad in [0x14ffu32, 0x1510] {
+        let out = gl_law_run(&format!("gl glLogicOp {bad:#x}\nglget i 0xbf0 1\nglerr"));
+        assert_eq!(&out[1..], ["get bf0 = 5379", "glerr 500"], "bad logic {bad:#x}");
+    }
+    for mode in [0x1d00u32, 0x1d01] {
+        let out = gl_law_run(&format!("gl glShadeModel {mode:#x}\nglget i 0xb54 1\nglerr"));
+        assert_eq!(&out[1..], [format!("get b54 = {mode}"), "glerr 0".to_string()], "shade {mode:#x}");
+    }
+    let out = gl_law_run("gl glShadeModel 0x1d02\nglget i 0xb54 1\nglerr");
+    assert_eq!(&out[1..], ["get b54 = 7425", "glerr 500"]);
+    for face in [0x404u32, 0x405, 0x408] {
+        let out = gl_law_run(&format!("gl glCullFace {face:#x}\nglget i 0xb45 1\nglerr"));
+        assert_eq!(&out[1..], [format!("get b45 = {face}"), "glerr 0".to_string()], "cull {face:#x}");
+    }
+    for orientation in [0x900u32, 0x901] {
+        let out = gl_law_run(&format!("gl glFrontFace {orientation:#x}\nglget i 0xb46 1\nglerr"));
+        assert_eq!(&out[1..], [format!("get b46 = {orientation}"), "glerr 0".to_string()], "front {orientation:#x}");
+    }
+    for bad_face in [0x406u32, 0x902] {
+        let out = gl_law_run(&format!("gl glCullFace {bad_face:#x}\ngl glFrontFace {bad_face:#x}\nglget i 0xb45 1\nglget i 0xb46 1\nglerr"));
+        assert_eq!(&out[1..], ["get b45 = 1029", "get b46 = 2305", "glerr 500"], "bad face {bad_face:#x}");
+    }
+    for face in [0x404u32, 0x405, 0x408] {
+        for mode in 0x1b00..=0x1b02u32 {
+            let out = gl_law_run(&format!("gl glPolygonMode {face:#x} {mode:#x}\nglget i 0xb40 2\nglerr"));
+            let front = if face != 0x405 { mode } else { 0x1b02 };
+            let back = if face != 0x404 { mode } else { 0x1b02 };
+            assert_eq!(&out[1..], [format!("get b40 = {front} {back}"), "glerr 0".to_string()], "poly {face:#x}/{mode:#x}");
+        }
+    }
+    for (face, mode) in [(0x406u32, 0x1b02), (0x404, 0x1b03)] {
+        let out = gl_law_run(&format!("gl glPolygonMode {face:#x} {mode:#x}\nglget i 0xb40 2\nglerr"));
+        assert_eq!(&out[1..], ["get b40 = 6914 6914", "glerr 500"], "bad poly {face:#x}/{mode:#x}");
+    }
+    for target in 0xc50..=0xc54u32 {
+        for mode in 0x1100..=0x1102u32 {
+            let out = gl_law_run(&format!("gl glHint {target:#x} {mode:#x}\nglget i {target:#x} 1\nglerr"));
+            assert_eq!(&out[1..], [format!("get {target:x} = {mode}"), "glerr 0".to_string()], "hint {target:#x}/{mode:#x}");
+        }
+    }
+    for (target, mode) in [(0xc50u32, 0x1103), (0xc55, 0x1101)] {
+        let out = gl_law_run(&format!("gl glHint {target:#x} {mode:#x}\nglerr"));
+        assert_eq!(&out[1..], ["glerr 500"], "bad hint {target:#x}/{mode:#x}");
+    }
+}
+
+/// the six stencil operations are recorded in all three positions; other operations are invalid
+/// and preserve the KEEP defaults.
+#[test]
+fn stencil_operation_tables_are_exhaustive() {
+    let ops = [0u32, 0x1e00, 0x1e01, 0x1e02, 0x1e03, 0x150a];
+    for pos in 0..3 {
+        for &op in &ops {
+            let mut triple = [0x1e00u32; 3];
+            triple[pos] = op;
+            let out = gl_law_run(&format!("gl glStencilOp {:#x} {:#x} {:#x}\nglget i 0xb94 1\nglget i 0xb95 1\nglget i 0xb96 1\nglerr", triple[0], triple[1], triple[2]));
+            assert_eq!(&out[1..], [
+                format!("get b94 = {}", triple[0]), format!("get b95 = {}", triple[1]), format!("get b96 = {}", triple[2]), "glerr 0".to_string()
+            ], "stencil pos {pos} op {op:#x}");
+        }
+    }
+    for (pos, bad) in [(0usize, 0x1e04u32), (1, 0x1e05), (2, 0x150b)] {
+        let mut triple = [0x1e00u32; 3];
+        triple[pos] = bad;
+        let out = gl_law_run(&format!("gl glStencilOp {:#x} {:#x} {:#x}
+glget i 0xb94 1
+glget i 0xb95 1
+glget i 0xb96 1
+glerr", triple[0], triple[1], triple[2]));
+        assert_eq!(&out[1..], ["get b94 = 7680", "get b95 = 7680", "get b96 = 7680", "glerr 500"], "bad pos {pos}");
+    }
+}
+
+/// state values stored through masks and line stipple follow the measured cut/clamp tables.
+#[test]
+fn masks_and_line_stipple_state_follow_the_tables() {
+    for mask in [0u32, 1, 0x7f, 0x80, 0xff, 0x100, 0xffff_ffff] {
+        let stored = mask & 0xff;
+        let printed = stored as i32;
+        let out = gl_law_run(&format!("gl glStencilMask {mask}\nglget i 0xb98 1\nglerr"));
+        assert_eq!(&out[1..], [format!("get b98 = {printed}"), "glerr 0".to_string()], "stencil mask {mask:#x}");
+    }
+    for mask in [0u32, 1, 2, 255, 256, 0xffff_ffff] {
+        let stored = i32::from(mask & 0xff != 0);
+        let out = gl_law_run(&format!("gl glDepthMask {mask}\nglget i 0xb72 1\nglerr"));
+        assert_eq!(&out[1..], [format!("get b72 = {stored}"), "glerr 0".to_string()], "depth mask {mask:#x}");
+    }
+    for factor in [-1i32, 0, 1, 2, 255, 256, 65535] {
+        for pattern in [0u32, 1, 0x8000, 0xffff, 0x1_0000, 0xffff_ffff] {
+            let out = gl_law_run(&format!("gl glLineStipple {factor} {pattern}\nglget i 0xb26 1\nglget i 0xb25 1\nglerr"));
+            let repeat = factor.clamp(1, 255);
+            let bits = pattern & 0xffff;
+            assert_eq!(&out[1..], [format!("get b26 = {repeat}"), format!("get b25 = {bits}"), "glerr 0".to_string()], "stipple {factor}/{pattern:#x}");
+        }
+    }
+}
