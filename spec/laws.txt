@@ -1366,3 +1366,4 @@ tests/laws_opengl.rs::texture_binding_target_table_is_exact exhaustive GL.TEX.BI
 tests/laws_opengl.rs::texture_parameter_defaults_and_enum_tables_are_exact exhaustive GL.TEX.PARAM
 tests/laws_opengl.rs::texture_environment_tables_are_exact exhaustive GL.TEX.ENV
 tests/laws_opengl.rs::texture_generation_tables_are_exact exhaustive GL.TEX.GEN
+tests/laws_opengl.rs::empty_texture_level_query_table_is_exhaustive exhaustive GL.TEX.LEVEL

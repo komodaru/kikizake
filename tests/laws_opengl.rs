@@ -5141,3 +5141,24 @@ fn texture_generation_tables_are_exact() {
     let out = gl_law_run("gltexv gen 0x2000 0x2501 f 0.125 -0.5 2 -0\ngltexq gen 0x2000 0x2501 f 4\nglerr");
     assert_eq!(&out[1..], ["texq 0.125 -0.5 2 -0", "glerr 0"]);
 }
+
+/// empty texture levels answer the measured width/height/internal-format/border/component-size
+/// table for every valid mip level.
+#[test]
+fn empty_texture_level_query_table_is_exhaustive() {
+    for target in [0xde0u32, 0xde1] {
+        for level in 0..11 {
+            let mut text = String::new();
+            let mut want = Vec::new();
+            for p in [0x1000u32, 0x1001, 0x1003, 0x1005, 0x805c, 0x805d, 0x805e, 0x805f, 0x8060, 0x8061] {
+                text.push_str(&format!("gltexq level {target:#x} {level} {p:#x} i 1\n"));
+                let v = if p == 0x1003 { 1 } else { 0 };
+                want.push(format!("texq {v}"));
+            }
+            text.push_str("glerr");
+            want.push("glerr 0".to_string());
+            let out = gl_law_run(&text);
+            assert_eq!(&out[1..], want, "target {target:#x} level {level}");
+        }
+    }
+}
