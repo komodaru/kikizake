@@ -1961,3 +1961,36 @@ fn video_memory_formats_and_pitches_follow_the_driver_table() {
         assert!(out.iter().any(|l| l.starts_with(&format!("lock {want} "))), "{fmt} {w}: {out:?}");
     }
 }
+
+/// palette creation validates exactly one size plus the ALLOW256/8BITENTRIES/PRIMARY rules,
+/// GetCaps returns the same bits, entry ranges are checked, and reserved entries survive
+/// creation and SetEntries while ordinary entries round-trip.
+#[test]
+fn palette_tables_ranges_and_reserved_entries_follow_the_rules() {
+    for size in ["", "1bit", "2bit", "4bit", "8bit", "1bit 2bit"] {
+        for allow in [false, true] { for entries8 in [false, true] { for primary in [false, true] {
+            let flags = [size, if allow { "allow256" } else { "" }, if entries8 { "8bitentries" } else { "" }, if primary { "primary" } else { "" }, "alpha initialize"].join(" ");
+            let out = run(&format!("dd\nddpal 0 7 {flags}\nddpalcaps 0\n"));
+            let sizes: Vec<_> = size.split_whitespace().collect();
+            let cnt = match sizes.first() { Some(&"1bit") => 2, Some(&"2bit") => 4, Some(&"4bit") => 16, Some(&"8bit") => 256, _ => 0 };
+            let ok = sizes.len() == 1 && !primary && (!allow || cnt == 256) && (!entries8 || cnt < 256) && !(allow && entries8);
+            if ok {
+                let base = match cnt { 2 => 0x100, 4 => 0x200, 16 => 1, _ => 4 };
+                let caps = base | if entries8 { 2 } else { 0 } | if allow { 0x40 } else { 0 };
+                assert!(out.iter().any(|l| l == &format!("palcaps {caps:08x}")), "{flags}: {out:?}");
+            } else {
+                assert!(out.iter().any(|l| l == "ddpal hr 80070057"), "{flags}: {out:?}");
+            }
+        }}}
+    }
+    for range in ["0 0", "15 2", "-1 1"] {
+        let out = run(&format!("dd\nddpal 0 7 4bit\nddpalget 0 {range}\n"));
+        assert!(out.iter().any(|l| l == "palget hr 80070057"), "{range}: {out:?}");
+    }
+    let out = run("dd\nddpal 0 7 8bit\nddpalget 0 0 1\nddpalget 0 255 1\n");
+    assert!(out.iter().any(|l| l == "pal 00000000"), "{out:?}");
+    assert!(out.iter().any(|l| l == "pal ffffff00"), "{out:?}");
+    let want: String = pal_entries(9).iter().take(2).flatten().map(|b| format!("{b:02x}")).collect();
+    let out = run("dd\nddpal 0 7 4bit\nddpalset 0 1 2 9\nddpalget 0 1 2\n");
+    assert!(out.iter().any(|l| l == &format!("pal {want}")), "{out:?}");
+}
