@@ -1339,3 +1339,4 @@ tests/laws_opengl.rs::pixelstore_state_validation_and_float_conversion_follow_th
 tests/laws_opengl.rs::viewport_scissor_and_width_rules_follow_the_tables exhaustive GL.VIEWPORT GL.VIEWPORT.VALUE GL.SCISSOR GL.SCISSOR.TEST GL.WIDTH GL.WIDTH.VALUE
 tests/laws_opengl.rs::get_kind_conversion_and_error_table_is_exhaustive_on_edge_lattices exhaustive GL.GET.STATE GL.GET.CAP GL.GET.ENUM GL.GET.MAP GL.GET.ROUND
 tests/laws_opengl.rs::strings_error_slot_and_flush_tables_are_exhaustive exhaustive GL.STRINGS GL.STRINGS.ENUM GL.ERROR GL.ERROR.ONE GL.FLUSH
+tests/laws_opengl.rs::color_mask_channel_table_is_exhaustive exhaustive GL.COLORMASK

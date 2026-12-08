@@ -4597,3 +4597,31 @@ fn strings_error_slot_and_flush_tables_are_exhaustive() {
     let out = gl_law_run("gl glLineWidth 2\ngl glFlush\ngl glFinish\nglget f 0xb21 1\nglerr");
     assert_eq!(&out[1..], ["get b21 = 40000000", "glerr 0"]);
 }
+
+/// glColorMask stores the low byte of each argument and glClear writes exactly the channels
+/// whose stored byte is nonzero.
+#[test]
+fn color_mask_channel_table_is_exhaustive() {
+    for bits in 0..16u32 {
+        let mask = [(bits & 1) as u32, ((bits >> 1) & 1) as u32, ((bits >> 2) & 1) as u32, ((bits >> 3) & 1) as u32];
+        let out = gl_law_run(&format!(
+            "gl glColorMask {} {} {} {}\nglget i 0xc23 4\ngl glClearColor 1 1 1 1\ngl glClear 0x4000\nglread 0 0 1 1 0x1908 0x1401 4\nglerr",
+            mask[0], mask[1], mask[2], mask[3]
+        ));
+        let initial = [0, 0, 0, 0xff];
+        let mut px = String::new();
+        for k in 0..4 {
+            px.push_str(&format!("{:02x}", if mask[k] != 0 { 0xff } else { initial[k] }));
+        }
+        assert_eq!(&out[1..], [
+            format!("get c23 = {} {} {} {}", mask[0], mask[1], mask[2], mask[3]),
+            format!("read {px}"),
+            "glerr 0".to_string(),
+        ], "mask {bits}");
+    }
+    for v in [0u32, 1, 2, 255, 256, 0xffff_ffff] {
+        let stored = v & 0xff;
+        let out = gl_law_run(&format!("gl glColorMask {v} {v} {v} {v}\nglget i 0xc23 4\nglerr"));
+        assert_eq!(&out[1..], [format!("get c23 = {stored} {stored} {stored} {stored}"), "glerr 0".to_string()], "raw mask {v:#x}");
+    }
+}
