@@ -5162,3 +5162,39 @@ fn empty_texture_level_query_table_is_exhaustive() {
         }
     }
 }
+
+/// texture image/subimage/parameter/environment/generation errors are reported in the measured
+/// validation order, including level bounds, size rules, refused formats/types, and begin/end.
+#[test]
+fn texture_error_table_is_exact() {
+    let out = gl_law_run(concat!(
+        "gltex 3553 0 4 3 2 0 6408 5121 1 128\nglerr\n",
+        "gltex 3553 0 4 4 2 2 6408 5121 1 128\nglerr\n",
+        "gltex 3553 -1 4 4 2 0 6408 5121 1 128\nglerr\n",
+        "gltex 3553 11 4 4 2 0 6408 5121 1 128\nglerr\n",
+        "gltex 3554 0 4 4 2 0 6408 5121 1 128\nglerr\n",
+        "gltex 3553 0 5 4 2 0 6408 5121 1 128\nglerr\n",
+        "gltex 3553 0 4 4 2 0 6402 5121 1 128\nglerr\n",
+        "gltex 3553 0 4 4 2 0 6408 6656 1 128\nglerr\n",
+        "gltex 3553 0 4 2048 1 0 6408 5121 1 128\nglerr\n",
+        "gltex 3553 0 4 6 6 1 6408 5121 1 128\nglerr\n",
+        "gltex 3553 0 4 0 0 0 6408 5121 1 128\nglerr\n",
+        "gltex 3553 0 4 4 4 0 0x1908 0x1401 1 64\n",
+        "gltexsub 3553 0 2 2 4 4 0x1908 0x1401 2 64\nglerr\n",
+        "gltexsub 3553 0 -1 0 1 1 0x1908 0x1401 2 4\nglerr\n",
+        "gltexsub 3553 1 0 0 1 1 0x1908 0x1401 2 4\nglerr\n",
+        "gl glTexParameteri 3553 10241 7\nglerr\n",
+        "gl glTexEnvi 8960 8704 7\nglerr\n",
+        "gl glTexGeni 8192 9472 7\nglerr\n",
+        "gl glBegin 7\n",
+        "gltex 3553 0 4 4 4 0 0x1908 0x1401 1 64\n",
+        "glerr\n",
+        "gl glEnd\n",
+        "glerr"
+    ));
+    assert_eq!(&out[1..], [
+        "glerr 501", "glerr 501", "glerr 501", "glerr 501", "glerr 500", "glerr 500", "glerr 500", "glerr 500",
+        "glerr 501", "glerr 0", "glerr 0", "glerr 501", "glerr 501", "glerr 501", "glerr 500", "glerr 500", "glerr 500",
+        "glerr 502 502 502 502 502 502 502 502", "glerr 502",
+    ]);
+}
