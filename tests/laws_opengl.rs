@@ -5626,3 +5626,15 @@ fn pack_swap_bytes_reverses_two_and_four_byte_elements() {
         assert_eq!(outs[1].last().unwrap(), "glerr 0");
     }
 }
+
+/// pack row length, skipped rows/pixels, and alignment place each read row at the measured byte
+/// positions while leaving bytes outside the image untouched.
+#[test]
+fn pixel_pack_layout_positions_are_exact() {
+    let out = gl_law_run(concat!(
+        "gl glPixelStorei 0xd02 3\ngl glPixelStorei 0xd03 1\ngl glPixelStorei 0xd04 1\ngl glPixelStorei 0xd05 4\n",
+        "gl glClearColor 0.5 0 0 1\ngl glClear 0x4000\n",
+        "glread 0 0 2 2 0x1903 0x1401 16\nglerr"
+    ));
+    assert_eq!(&out[1..], ["read cccccccccc8080cccc8080cccccccccc", "glerr 0"]);
+}

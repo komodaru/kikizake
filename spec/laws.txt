@@ -1382,3 +1382,4 @@ tests/laws_opengl.rs::dither_is_a_noop_for_eight_bit_channels exhaustive GL.DITH
 tests/laws_opengl.rs::depth_clear_conversion_is_exact exhaustive GL.DEPTH.CLEAR
 tests/laws_opengl.rs::pixel_read_draw_validation_table_is_exact exhaustive GL.PIXELS.ENUM GL.PIXELS.VALUE GL.PIXELS.NOBUFFER
 tests/laws_opengl.rs::pack_swap_bytes_reverses_two_and_four_byte_elements exhaustive GL.PIXELSTORE.SWAP
+tests/laws_opengl.rs::pixel_pack_layout_positions_are_exact exhaustive GL.PIXELSTORE.LAYOUT
