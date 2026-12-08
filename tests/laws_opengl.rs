@@ -5547,3 +5547,19 @@ fn color_index_clear_draw_mask_logic_and_readback_are_exact() {
     let drawn = generated_bytes(30, 1)[0];
     assert_eq!(&out[1..], vec!["read 0b".to_string(), format!("read {:02x}", 5 ^ drawn), "glerr 502".to_string()]);
 }
+
+/// enabling GL_DITHER on a target whose color channels already have eight bits changes neither
+/// clear conversion nor image drawing.
+#[test]
+fn dither_is_a_noop_for_eight_bit_channels() {
+    let mut outs = Vec::new();
+    for enabled in [false, true] {
+        let toggle = if enabled { "gl glEnable 0xbd0\n" } else { "gl glDisable 0xbd0\n" };
+        let text = format!(
+            "{toggle}gl glClearColor 0.123 0.456 0.789 1\ngl glClear 0x4000\nglread 0 0 2 2 0x1908 0x1401 16\ngldraw 2 2 0x1908 0x1401 57 16\nglread 0 0 2 2 0x1908 0x1401 16\nglerr"
+        );
+        outs.push(gl_law_run(&text));
+    }
+    assert_eq!(outs[0], outs[1]);
+    assert_eq!(outs[0].last().unwrap(), "glerr 0");
+}
