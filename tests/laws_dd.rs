@@ -1872,3 +1872,19 @@ fn blit_copy_fast_and_mirror_follow_the_rectangles() {
     let ud = run(&format!("{setup}ddblt 0 0 0 2 2 1 0 0 2 2 mirrorud\ndddump 0\n"));
     assert_eq!(rows(&ud, "dd 0")[..2], [px(3)+&px(4)+&px(0), px(1)+&px(2)+&px(0)]);
 }
+
+/// empty or out-of-surface rectangles fail before drawing and leave the destination unchanged.
+#[test]
+fn invalid_rectangles_change_nothing() {
+    let base = "dd\nddsurf 0 2 2 32\nddsurf 1 2 2 32\n";
+    for op in [
+        "ddcolor 0 0 0 0 1 0xffffffff",
+        "ddcolor 0 1 0 3 1 0xffffffff",
+        "ddblt 0 0 0 0 1 1 0 0 1 1",
+        "ddblt 0 1 0 3 1 1 0 0 1 1",
+    ] {
+        let out = run(&format!("{base}{op}\ndddump 0\n"));
+        assert!(out.iter().any(|l| l == "ret 88760096"), "{op}: {out:?}");
+        assert_eq!(rows(&out, "dd 0"), vec!["00000000".repeat(2); 2], "{op}");
+    }
+}
