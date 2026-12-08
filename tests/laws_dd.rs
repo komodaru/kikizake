@@ -1828,3 +1828,14 @@ fn blits_between_different_formats_are_unsupported() {
         }
     }
 }
+
+/// 32-bit source keys compare all 32 bits: changing only the alpha byte makes a pixel visible,
+/// while an exact key match is omitted.
+#[test]
+fn source_keys_compare_all_32_bits() {
+    let base = "dd\nddsurf 0 1 1 32\nddsurf 1 1 1 32\n";
+    let visible = run(&format!("{base}ddcolor 1 all 0x00223344\nddkey 1 src 0x11223344\nddblt 0 0 0 1 1 1 0 0 1 1 keysrc\ndddump 0\n"));
+    assert_eq!(rows(&visible, "dd 0"), ["44332200"]);
+    let exact = run(&format!("{base}ddcolor 1 all 0x11223344\nddkey 1 src 0x11223344\nddblt 0 0 0 1 1 1 0 0 1 1 keysrc\ndddump 0\n"));
+    assert_eq!(rows(&exact, "dd 0"), ["00000000"]);
+}
