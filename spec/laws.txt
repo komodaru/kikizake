@@ -1345,3 +1345,4 @@ tests/wicimage_laws.rs::gray16_into_fixed_point_through_any_s2_13_format exhaust
 tests/wicimage_laws.rs::fixed_point_goes_back_where_it_came_from exhaustive WICIMAGE.CONVERT.BYTE.FIXED WICIMAGE.CONVERT.FIXED.NARROW
 tests/wicimage_laws.rs::floats_go_back_in_order exhaustive WICIMAGE.CONVERT.FLOAT.NARROW WICIMAGE.CONVERT.WIDE.FLOAT
 tests/wicimage_laws.rs::byte_float_and_grayfix_tables_are_exhaustive exhaustive WICIMAGE.CONVERT.BYTE.FLOAT WICIMAGE.CONVERT.BYTE.GRAYFIX
+tests/wicimage_laws.rs::encoder_negotiation_matrix_is_exhaustive exhaustive WICIMAGE.ENCODE.NEGOTIATE WICIMAGE.ENCODE.FORMAT

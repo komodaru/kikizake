@@ -3372,7 +3372,7 @@ pub fn encoder_formats(c: &str) -> &'static [&'static str] {
         "gif" => &["idx8"],
         "jpeg" => &["gray8", "bgr24", "cmyk"],
         "wmp" => WMP_NATIVE,
-        "dds" => &["bgra", "pbgra"],
+        "dds" => &["bgra"],
         _ => &[],
     }
 }

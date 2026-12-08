@@ -1447,3 +1447,59 @@ fn byte_float_and_grayfix_tables_are_exhaustive() {
         assert_eq!(i16::from_le_bytes([p[0], p[1]]), wx, "gray8 level {x}");
     }
 }
+
+/// the encoder pixel-format negotiation matrix for all 23 WIC source formats and all seven
+/// containers is the measured finite table; a natively supported format is left unchanged.
+#[test]
+fn encoder_negotiation_matrix_is_exhaustive() {
+    fn want(cont: &str, f: &'static str) -> &'static str {
+        let gray = ["bw", "gray2", "gray4", "gray8", "gray16"].contains(&f);
+        let wide = ["gray16", "rgb48", "rgba64"].contains(&f);
+        let straight = ["rgba", "prgba", "alpha8"].contains(&f);
+        match cont {
+            "bmp" => match f {
+                "bw" | "idx1" => "idx1",
+                "gray2" | "gray4" | "idx2" | "idx4" => "idx4",
+                "gray8" | "idx8" => "idx8",
+                _ if wide => "rgba64fixed",
+                "bgr555" | "bgr565" | "bgr24" | "bgr32" | "bgra" | "pbgra" => f,
+                _ if straight => "bgra",
+                _ => "bgr24",
+            },
+            "png" | "tiff" => match f {
+                "gray2" if cont == "tiff" => "gray4",
+                "idx2" if cont == "tiff" => "idx4",
+                "cmyk" if cont == "tiff" => "cmyk",
+                _ if gray || wide => f,
+                "bgr24" | "bgra" | "idx1" | "idx2" | "idx4" | "idx8" => f,
+                "pbgra" => "bgra",
+                _ if straight => "bgra",
+                _ => "bgr24",
+            },
+            "gif" => "idx8",
+            "jpeg" => match f {
+                _ if gray || f == "alpha8" => "gray8",
+                "cmyk" => "cmyk",
+                _ => "bgr24",
+            },
+            "wmp" => match f {
+                "bw" | "gray8" | "gray16" | "bgr555" | "bgr565" | "bgr24" | "rgb24" | "bgr32" | "bgra" | "pbgra" | "rgb48" | "rgba64" | "cmyk" => f,
+                "gray2" | "gray4" | "alpha8" => "gray8",
+                "rgba" => "bgra",
+                "prgba" => "pbgra",
+                _ => "rgb24",
+            },
+            "dds" => "bgra",
+            _ => panic!("container"),
+        }
+    }
+    for cont in ["bmp", "png", "tiff", "gif", "jpeg", "wmp", "dds"] {
+        for &(f, _) in &wi::FORMATS[..23] {
+            assert_eq!(wi::negotiate(cont, f), Some(want(cont, f)), "{cont} {f}");
+            if wi::encoder_formats(cont).contains(&f) {
+                assert_eq!(wi::negotiate(cont, f), Some(f), "native {cont} {f}");
+            }
+        }
+    }
+    assert_eq!(wi::negotiate("unknown", "bgra"), None);
+}
