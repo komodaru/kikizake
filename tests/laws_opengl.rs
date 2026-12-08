@@ -4702,3 +4702,31 @@ glerr");
     let out = gl_law_run(&text);
     assert_eq!(&out[1..], want);
 }
+
+/// the implementation-dependent limit and channel-count queries are the measured fixed table.
+#[test]
+fn implementation_limits_are_the_measured_table() {
+    let mut text = String::new();
+    let mut want = Vec::new();
+    for (p, n, v) in [
+        (0xb12u32, 2, "3f000000 41200000"), (0xb13, 1, "3e000000"),
+        (0xb22, 2, "3f000000 41200000"), (0xb23, 1, "3e000000"),
+    ] {
+        text.push_str(&format!("glget f {p:#x} {n}\n"));
+        want.push(format!("get {p:x} = {v}"));
+    }
+    for (p, v) in [
+        (0xb31u32, 64), (0xd30, 30), (0xd31, 8), (0xd32, 6), (0xd33, 1024), (0xd34, 65536),
+        (0xd35, 16), (0xd36, 32), (0xd37, 128), (0xd38, 10), (0xd39, 10), (0xd3b, 16),
+        (0xd50, 3), (0xd51, 8), (0xdf1, 0), (0xb93, 255), (0xb98, 255), (0xc21, 0),
+    ] {
+        text.push_str(&format!("glget i {p:#x} 1\n"));
+        want.push(format!("get {p:x} = {v}"));
+    }
+    text.push_str("glget i 0xd3a 2\nglget f 0xb53 4\nglerr");
+    want.push("get d3a = 16384 16384".to_string());
+    want.push("get b53 = 3e4ccccf 3e4ccccf 3e4ccccf 3f800000".to_string());
+    want.push("glerr 0".to_string());
+    let out = gl_law_run(&text);
+    assert_eq!(&out[1..], want);
+}
