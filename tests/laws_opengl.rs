@@ -4885,3 +4885,25 @@ fn clear_mask_scissor_and_channel_conversion_tables_are_exhaustive() {
         assert_eq!(&out[1..], [format!("read {color:02x}{color:02x}{color:02x}{alpha:02x}"), "glerr 0".to_string()], "alpha clear {v}");
     }
 }
+
+/// float colors are stored as given, while every unsigned-byte color component is converted by
+/// the finite byte-to-float table; glColor3ub keeps alpha at one.
+#[test]
+fn color_float_and_unsigned_byte_conversion_tables_are_exhaustive() {
+    let mut text = String::new();
+    let mut want = Vec::new();
+    for x in 0..=255u32 {
+        text.push_str(&format!("gl glColor4ub {x} {x} {x} {x}\nglget f 0xb00 4\n"));
+        let bits = format!("{:08x}", (x as f32 / 255.0).to_bits());
+        want.push(format!("get b00 = {bits} {bits} {bits} {bits}"));
+    }
+    let out = gl_law_run(&text);
+    assert_eq!(&out[1..], want);
+
+    let out = gl_law_run("gl glColor3ub 0 128 255\nglget f 0xb00 4\nglerr");
+    let half = format!("{:08x}", (128f32 / 255.0).to_bits());
+    assert_eq!(&out[1..], [format!("get b00 = 00000000 {half} 3f800000 3f800000"), "glerr 0".to_string()]);
+
+    let out = gl_law_run("gl glColor4f -1 0.25 0.5 2\nglget f 0xb00 4\nglerr");
+    assert_eq!(&out[1..], ["get b00 = bf800000 3e800000 3f000000 40000000", "glerr 0"]);
+}
