@@ -5730,3 +5730,26 @@ fn draw_float_nan_and_infinity_conversion_is_exact() {
         assert_eq!(&out[1..], [px, "glerr 0"], "scale {scale}");
     }
 }
+
+/// glDrawPixels converts unsigned elements over their maximum, signed elements as (2v+1)/(2^n-1),
+/// and float elements as themselves before the framebuffer conversion.
+#[test]
+fn draw_element_type_conversion_table_is_exact() {
+    for (ty, size) in [(0x1401u32,1usize),(0x1400,1),(0x1403,2),(0x1402,2),(0x1405,4),(0x1404,4),(0x1406,4)] {
+        let seed = if ty == 0x1406 { float_seed_in(0.2, 0.8) } else { 77 };
+        let b = generated_bytes(seed, 4);
+        let c = match ty {
+            0x1401 => f64::from(b[0]) / 255.0,
+            0x1400 => (2.0 * f64::from(b[0] as i8) + 1.0) / 255.0,
+            0x1403 => f64::from(u16::from_le_bytes([b[0], b[1]])) / 65535.0,
+            0x1402 => (2.0 * f64::from(i16::from_le_bytes([b[0], b[1]])) + 1.0) / 65535.0,
+            0x1405 => f64::from(u32::from_le_bytes(b.try_into().unwrap())) / 4_294_967_295.0,
+            0x1404 => (2.0 * f64::from(i32::from_le_bytes(b.try_into().unwrap())) + 1.0) / 4_294_967_295.0,
+            _ => f64::from(f32::from_le_bytes(b.try_into().unwrap())),
+        }.clamp(0.0, 1.0);
+        let px = format!("read {:02x}0000ff", (c * 255.0).floor() as u8);
+        let text = format!("gl glRasterPos2f -1 -1\ngldraw 1 1 0x1903 {ty:#x} {seed} {size}\nglread 0 0 1 1 0x1908 0x1401 4\nglerr");
+        let out = gl_law_run(&text);
+        assert_eq!(&out[1..], [px, "glerr 0".to_string()], "type {ty:#x}");
+    }
+}
