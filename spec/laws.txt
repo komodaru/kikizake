@@ -1344,3 +1344,4 @@ tests/laws_opengl.rs::draw_read_buffer_tables_and_none_are_exhaustive exhaustive
 tests/wicimage_laws.rs::gray16_into_fixed_point_through_any_s2_13_format exhaustive WICIMAGE.CONVERT.GRAY16.RGB48 WICIMAGE.CONVERT.GRAY16.WIDE WICIMAGE.CONVERT.WIDE.FIXED
 tests/wicimage_laws.rs::fixed_point_goes_back_where_it_came_from exhaustive WICIMAGE.CONVERT.BYTE.FIXED WICIMAGE.CONVERT.FIXED.NARROW
 tests/wicimage_laws.rs::floats_go_back_in_order exhaustive WICIMAGE.CONVERT.FLOAT.NARROW WICIMAGE.CONVERT.WIDE.FLOAT
+tests/wicimage_laws.rs::byte_float_and_grayfix_tables_are_exhaustive exhaustive WICIMAGE.CONVERT.BYTE.FLOAT WICIMAGE.CONVERT.BYTE.GRAYFIX

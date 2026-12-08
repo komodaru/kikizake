@@ -1398,3 +1398,52 @@ fn bitmap_creation_and_alpha8_are_exact_on_small_lattices() {
         assert_eq!(&bgra.px[x * 4..x * 4 + 4], &[255, 255, 255, alpha]);
     }
 }
+
+/// every byte level through the float and fixed-point conversion tables: colors use the linear
+/// value of c*257, alpha c/255, gray the measured Rec.709 luma, and fixed gray the s2.13 luma.
+#[test]
+fn byte_float_and_grayfix_tables_are_exhaustive() {
+    let mut i = Img::new(256, 4, "bgra");
+    for x in 0..256u32 {
+        let c = x as u8;
+        i.put(x, 0, &[0, 0, c, 255]);
+        i.put(x, 1, &[0, c, 0, 255]);
+        i.put(x, 2, &[c, 0, 0, 255]);
+        i.put(x, 3, &[c, c, c, c]);
+    }
+    let linear = |c: u8| wi::linear16(u16::from(c) * 257);
+    let fixed = |c: u8| (f64::from(linear(c)) * 8192.0 + 0.5).floor() as i16;
+    let floats = wi::wic_convert(&i, "rgbafloat").unwrap();
+    let half = wi::wic_convert(&i, "rgba64half").unwrap();
+    let grayf = wi::wic_convert(&i, "grayfloat").unwrap();
+    let grayx = wi::wic_convert(&i, "grayfix16").unwrap();
+    let f32at = |im: &Img, x: u32, y: u32, k: usize| {
+        let p = im.get(x, y);
+        f32::from_le_bytes(p[k * 4..k * 4 + 4].try_into().unwrap())
+    };
+    for x in 0..256u32 {
+        let c = x as u8;
+        for (y, rgb) in [(0u32, [c, 0, 0]), (1, [0, c, 0]), (2, [0, 0, c]), (3, [c, c, c])] {
+            let want = [linear(rgb[0]), linear(rgb[1]), linear(rgb[2]), if y == 3 { f32::from(c) / 255.0 } else { 1.0 }];
+            for k in 0..4 {
+                assert_eq!(f32at(&floats, x, y, k).to_bits(), want[k].to_bits(), "float {x} {y} {k}");
+                let hp = half.get(x, y);
+                assert_eq!(u16::from_le_bytes([hp[k * 2], hp[k * 2 + 1]]), kikizake::model::d3d9draw::f32_to_f16(want[k]), "half {x} {y} {k}");
+            }
+            assert_eq!(f32at(&grayf, x, y, 0).to_bits(), wi::gray_luma(want[0], want[1], want[2]).to_bits(), "gray float {x} {y}");
+            let cf = [fixed(rgb[0]), fixed(rgb[1]), fixed(rgb[2])].map(f32::from);
+            let wx = ((cf[0] * 0.2126f32 + cf[1] * 0.7152f32) + cf[2] * 0.0722f32 + 0.5f32).floor() as i16;
+            let gp = grayx.get(x, y);
+            assert_eq!(i16::from_le_bytes([gp[0], gp[1]]), wx, "grayfix {x} {y}");
+        }
+    }
+    let mut g = Img::new(256, 1, "gray8");
+    for x in 0..256u32 { g.put(x, 0, &[x as u8]); }
+    let out = wi::wic_convert(&g, "grayfix16").unwrap();
+    for x in 0..256u32 {
+        let p = out.get(x, 0);
+        let cf = [fixed(x as u8); 3].map(f32::from);
+        let wx = ((cf[0] * 0.2126f32 + cf[1] * 0.7152f32) + cf[2] * 0.0722f32 + 0.5f32).floor() as i16;
+        assert_eq!(i16::from_le_bytes([p[0], p[1]]), wx, "gray8 level {x}");
+    }
+}
