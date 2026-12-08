@@ -5764,3 +5764,14 @@ fn draw_luminance_expands_to_all_color_channels() {
     let out = gl_law_run(&text);
     assert_eq!(&out[1..], [px, "glerr 0".to_string()]);
 }
+
+/// GL_BITMAP is valid only for index-like formats; using it with color image formats is
+/// GL_INVALID_ENUM and draws nothing.
+#[test]
+fn draw_bitmap_color_formats_are_rejected() {
+    for format in [0x1903u32, 0x1907, 0x1908, 0x1909, 0x190a] {
+        let text = format!("gldraw 1 1 {format:#x} 0x1a00 1 1\nglerr");
+        let out = gl_law_run(&text);
+        assert_eq!(&out[1..], ["glerr 500"], "format {format:#x}");
+    }
+}
