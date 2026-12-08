@@ -1358,3 +1358,139 @@ fn color_space_conversion_is_exhaustive_on_the_channel_lattice() {
     }
     assert_eq!(run(&text), want);
 }
+
+/// Rectangle areas and straight-path lengths are exhaustive over finite coordinate lattices,
+/// using f32 arithmetic in the measured order.
+#[test]
+fn rectangle_area_and_path_length_follow_f32_arithmetic() {
+    let bits = |v: f32| format!("{:08x}", v.to_bits());
+    let mut text = String::new();
+    let mut want = Vec::new();
+    for l in [-2.0f32, 0.0, 1.5] {
+        for t in [-1.0f32, 0.5, 3.0] {
+            for r in [-1.0f32, 1.5, 4.0] {
+                for b in [-2.0f32, 2.0, 5.0] {
+                    text.push_str(&format!("d2rect 0 {l} {t} {r} {b}\nd2area 0\n"));
+                    want.push(format!("area 00000000 {}", bits(((r - l) * (b - t)).abs())));
+                }
+            }
+        }
+    }
+    let paths: &[(&str, Vec<Vec<(f32, f32, bool)>>)] = &[
+        ("wind", vec![vec![(0.0, 0.0, false), (3.0, 0.0, false), (0.0, 4.0, true)]]),
+        ("alt", vec![vec![(1.0, 1.0, false), (2.0, 1.0, false), (2.0, 2.0, false)]]),
+        ("wind", vec![vec![(0.0, 0.0, false), (1.0, 0.0, true)], vec![(3.0, 4.0, false), (5.0, 4.0, false), (5.0, 6.0, true)]]),
+    ];
+    for (mode, figs) in paths {
+        let mut parts = vec![format!("d2path 0 {mode}")];
+        for fig in figs {
+            let closed = fig[0].2;
+            parts.push("m".into());
+            parts.push(fig[0].0.to_string());
+            parts.push(fig[0].1.to_string());
+            for &(x, y, _) in &fig[1..] {
+                parts.push(x.to_string());
+                parts.push(y.to_string());
+            }
+            parts.push(if closed { "z" } else { "o" }.into());
+        }
+        text.push_str(&parts.join(" "));
+        text.push_str("\nd2len 0\n");
+        let mut sum = 0.0f32;
+        for fig in figs {
+            let pts: Vec<(f32, f32)> = fig.iter().map(|&(x, y, _)| (x, y)).collect();
+            let closed = fig[0].2;
+            for i in 0..if closed { pts.len() } else { pts.len() - 1 } {
+                let (a, b) = (pts[i], pts[(i + 1) % pts.len()]);
+                let (dx, dy) = (b.0 - a.0, b.1 - a.1);
+                sum += (dx * dx + dy * dy).sqrt();
+            }
+        }
+        want.push(format!("len 00000000 {}", bits(sum)));
+    }
+    let got: Vec<String> = run(&text).into_iter().filter(|l| l.starts_with("area ") || l.starts_with("len ")).collect();
+    assert_eq!(got, want);
+}
+
+/// FillContainsPoint on rectangles and line paths uses strict distance < tolerance first, treats
+/// tolerance 0 as 0.25, and then applies winding-vs-alternate membership.
+#[test]
+fn fill_contains_tolerance_and_fill_modes_on_finite_lattices() {
+    let bits = |v: f32| format!("{:08x}", v.to_bits());
+    let mut text = String::new();
+    let mut want = Vec::new();
+    let rect = [1.0f32, 1.0, 3.0, 3.0];
+    let dist_rect = |x: f32, y: f32| {
+        let cx = x.max(rect[0]).min(rect[2]);
+        let cy = y.max(rect[1]).min(rect[3]);
+        if (rect[0]..=rect[2]).contains(&x) && (rect[1]..=rect[3]).contains(&y) {
+            (x - rect[0]).min(rect[2] - x).min((y - rect[1]).min(rect[3] - y)) as f64
+        } else {
+            let (dx, dy) = (x - cx, y - cy);
+            ((dx * dx + dy * dy) as f64).sqrt()
+        }
+    };
+    for (x, y, tol) in [
+        (3.25f32, 2.0, 0.25), (3.2505, 2.0, 0.25), (3.249, 2.0, 0.25),
+        (2.0, 2.0, 0.25), (0.0, 2.0, 0.25), (3.25, 2.0, 0.0),
+        (3.125, 2.0, 0.125), (3.126, 2.0, 0.125),
+    ] {
+        text.push_str(&format!("d2rect 0 1 1 3 3\nd2in 0 0x{} 0x{} 0x{}\n", bits(x), bits(y), bits(tol)));
+        let effective = if tol == 0.0 { 0.25 } else { tol } as f64;
+        let inside_rect = (rect[0]..=rect[2]).contains(&x) && (rect[1]..=rect[3]).contains(&y);
+        let yes = (dist_rect(x, y) as f64) < effective || inside_rect;
+        want.push(format!("in 00000000 {}", u32::from(yes)));
+    }
+    // Two same-orientation closed squares overlap. Winding count is 2 in the overlap: winding
+    // mode contains it, alternate mode does not. Far outside both is false in either mode.
+    for mode in ["wind", "alt"] {
+        for (x, y) in [(1.5f32, 1.5), (2.5, 2.5), (0.25, 0.25)] {
+            text.push_str(&format!(
+                "d2path 0 {mode} m 0 0 3 0 3 3 0 3 z m 1 1 4 1 4 4 1 4 z\nd2in 0 0x{} 0x{} 0.01\n",
+                bits(x), bits(y)
+            ));
+            let inside_first = (0.0..=3.0).contains(&x) && (0.0..=3.0).contains(&y);
+            let inside_second = (1.0..=4.0).contains(&x) && (1.0..=4.0).contains(&y);
+            let winding = i32::from(inside_first) + i32::from(inside_second);
+            let yes = if mode == "wind" { winding != 0 } else { winding % 2 != 0 };
+            want.push(format!("in 00000000 {}", u32::from(yes)));
+        }
+    }
+    let got: Vec<String> = run(&text).into_iter().filter(|l| l.starts_with("in ")).collect();
+    assert_eq!(got, want);
+}
+
+/// Ellipse and rounded-rectangle local bounds use absolute radii/normalized rectangles, and a
+/// rectangle through a finite affine transform is the min/max of its transformed corners. A
+/// transformed geometry carries its transform.
+#[test]
+fn curved_and_transformed_bounds_follow_corner_extrema_on_finite_lattices() {
+    let bits = |v: f32| format!("{:08x}", v.to_bits());
+    let line = |b: [f32; 4]| format!("bounds 00000000 {} {} {} {}", bits(b[0]), bits(b[1]), bits(b[2]), bits(b[3]));
+    let mut text = String::new();
+    let mut want = Vec::new();
+    for (cx, cy, rx, ry) in [(2.0f32, 3.0, 1.0, 0.5), (-1.0, 2.0, -2.0, 1.5), (0.0, 0.0, 0.0, -1.0)] {
+        text.push_str(&format!("d2ell 0 {cx} {cy} {rx} {ry}\nd2bounds 0\n"));
+        let (arx, ary) = (rx.abs(), ry.abs());
+        want.push(line([cx - arx, cy - ary, cx + arx, cy + ary]));
+    }
+    for (l, t, r, b) in [(0.0f32, 1.0f32, 4.0f32, 3.0f32), (4.0f32, 3.0f32, 0.0f32, 1.0f32)] {
+        text.push_str(&format!("d2rrect 0 {l} {t} {r} {b} 99 -2\nd2bounds 0\n"));
+        want.push(line([l.min(r), t.min(b), l.max(r), t.max(b)]));
+    }
+    let apply = |m: [f32; 6], x: f32, y: f32| (x * m[0] + y * m[2] + m[4], x * m[1] + y * m[3] + m[5]);
+    for m in [[2.0f32, 0.0, 0.0, 3.0, 1.0, -1.0], [0.0, 1.0, -1.0, 0.0, 2.0, 3.0], [1.0, 0.5, -0.25, 1.0, 1.0, 2.0]] {
+        let (l, t, r, b) = (1.0f32, 2.0, 4.0, 5.0);
+        text.push_str(&format!("d2rect 0 {l} {t} {r} {b}\nd2bounds 0 {} {} {} {} {} {}\n", m[0], m[1], m[2], m[3], m[4], m[5]));
+        let pts = [(l, t), (r, t), (l, b), (r, b)].map(|(x, y)| apply(m, x, y));
+        let minx = pts.iter().map(|p| p.0).fold(f32::INFINITY, f32::min);
+        let miny = pts.iter().map(|p| p.1).fold(f32::INFINITY, f32::min);
+        let maxx = pts.iter().map(|p| p.0).fold(f32::NEG_INFINITY, f32::max);
+        let maxy = pts.iter().map(|p| p.1).fold(f32::NEG_INFINITY, f32::max);
+        want.push(line([minx, miny, maxx, maxy]));
+        text.push_str(&format!("d2xf 1 0 {} {} {} {} {} {}\nd2bounds 1\n", m[0], m[1], m[2], m[3], m[4], m[5]));
+        want.push(line([minx, miny, maxx, maxy]));
+    }
+    let got: Vec<String> = run(&text).into_iter().filter(|l| l.starts_with("bounds ")).collect();
+    assert_eq!(got, want);
+}

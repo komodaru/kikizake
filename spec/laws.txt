@@ -1314,3 +1314,6 @@ tests/laws_d2d.rs::rectangle_comparison_is_closed_set_order_on_the_lattice exhau
 tests/laws_d2d.rs::rectangle_bounds_normalize_on_the_finite_lattice exhaustive D2D.BOUNDS.RECT
 tests/laws_d2d.rs::rotate_nan_and_skew_matrices_match_bit_for_bit exhaustive D2D.ROT.NAN D2D.SKEW
 tests/laws_d2d.rs::color_space_conversion_is_exhaustive_on_the_channel_lattice exhaustive D2D.CS.OTHER D2D.CS.SAME D2D.CS.CLAMP D2D.CS.CURVE
+tests/laws_d2d.rs::rectangle_area_and_path_length_follow_f32_arithmetic exhaustive D2D.AREA.RECT D2D.LEN
+tests/laws_d2d.rs::fill_contains_tolerance_and_fill_modes_on_finite_lattices exhaustive D2D.IN.TOL D2D.IN.TOL0 D2D.IN.EDGE D2D.IN.WIND D2D.IN.ALT
+tests/laws_d2d.rs::curved_and_transformed_bounds_follow_corner_extrema_on_finite_lattices exhaustive D2D.BOUNDS.ELL D2D.BOUNDS.RRECT D2D.BOUNDS.RECTXF D2D.XF
