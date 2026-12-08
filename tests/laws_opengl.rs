@@ -5246,3 +5246,33 @@ fn texture_residency_and_priority_tables_are_exact() {
         assert_eq!(&out[1..], [want, "glerr 0"], "priority {priority}");
     }
 }
+
+/// proxy texture images perform the normal validation and record queryable level metadata, but
+/// oversize images only leave the proxy empty and real texture targets stay untouched.
+#[test]
+fn texture_proxy_level_table_is_exact() {
+    let out = gl_law_run(concat!(
+        "gltex 0x8064 0 4 8 8 0 0x1908 0x1401 21 256\nglerr\n",
+        "gltexq level 0x8064 0 4096 i 1\n",
+        "gltexq level 0x8064 0 4097 i 1\n",
+        "gltexq level 0x8064 0 4099 i 1\n",
+        "gltexq level 0x8064 0 4101 i 1\n",
+        "gltexq level 0x8064 0 32860 i 1\n",
+        "gltexq level 0x8064 0 32861 i 1\n",
+        "gltexq level 0x8064 0 32862 i 1\n",
+        "gltexq level 0x8064 0 32863 i 1\n",
+        "gltexq level 0x8064 0 32864 i 1\n",
+        "gltexq level 0x8064 0 32865 i 1\n",
+        "gltex 0x8064 0 4 2048 8 0 0x1908 0x1401 21 256\nglerr\n",
+        "gltexq level 0x8064 0 4096 i 1\n",
+        "gltex 0x8063 0 4 8 1 0 0x1908 0x1401 21 32\nglerr\n",
+        "gltexq level 0x8063 0 4096 i 1\n",
+        "gltexq level 3553 0 4096 i 1\n",
+        "glerr"
+    ));
+    assert_eq!(&out[1..], [
+        "glerr 0",
+        "texq 8", "texq 8", "texq 4", "texq 0", "texq 8", "texq 8", "texq 8", "texq 8", "texq 0", "texq 0",
+        "glerr 0", "texq 0", "glerr 500", "texq 0", "texq 0", "glerr 0",
+    ]);
+}
