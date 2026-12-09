@@ -2108,6 +2108,50 @@ fn encoder_gif_files_are_byte_exact() {
     assert_eq!(wi::encode_gif(&src).unwrap(), reference_encode_gif(&src));
 }
 
+
+fn wicencode_run(text: &str) -> Vec<String> {
+    kikizake::model::run("wicencode", &kikizake::case::parse_cases(text)).lines().map(str::to_string).collect()
+}
+
+fn pixel_lines(out: &[String]) -> Vec<String> {
+    out.iter().filter(|l| l.starts_with("wpixels")).cloned().collect()
+}
+
+/// TIFF compression methods 2 and 3 make the frame BlackWhite regardless of the requested
+/// source format; neighboring lossless compression values keep their negotiated format.
+#[test]
+fn encoder_tiff_ccitt_options_force_blackwhite() {
+    for method in 0..=7u8 {
+        for f in ["gray8", "bgr24", "bgra"] {
+            let out = wicencode_run(&format!("case c\nwbits {f} 3 2 19\nwencode tiff TiffCompressionMethod={method}\nend\n"));
+            let want = if matches!(method, 2 | 3) { "bw" } else { f };
+            assert!(out.iter().any(|l| l == &format!("wencode 00000000 {want} ok")), "method {method} {f}: {out:?}");
+        }
+    }
+}
+
+/// Lossless encoder options change only the container, not the decoded pixels. PNG and TIFF
+/// cover their full finite option tables, WMP Lossless keeps every pixel, and BMP's V5 option
+/// controls whether 32-bit alpha survives as BGRA or is decoded as BGR.
+#[test]
+fn encoder_lossless_options_decode_to_the_same_pixels() {
+    for (cont, option) in [
+        ("png", "InterlaceOption=0"), ("png", "InterlaceOption=1"),
+        ("png", "FilterOption=0"), ("png", "FilterOption=1"), ("png", "FilterOption=2"), ("png", "FilterOption=3"), ("png", "FilterOption=4"), ("png", "FilterOption=5"), ("png", "FilterOption=6"),
+        ("tiff", "TiffCompressionMethod=0"), ("tiff", "TiffCompressionMethod=1"), ("tiff", "TiffCompressionMethod=4"), ("tiff", "TiffCompressionMethod=5"), ("tiff", "TiffCompressionMethod=6"), ("tiff", "TiffCompressionMethod=7"),
+        ("wmp", "Lossless=1"),
+    ] {
+        let before = wicencode_run("case c\nwbits bgra 5 3 23\nwpixels\nend\n");
+        let after = wicencode_run(&format!("case c\nwbits bgra 5 3 23\nwencode {cont} {option}\nwredecode\nwframe 0\nwpixels\nend\n"));
+        assert_eq!(pixel_lines(&after), pixel_lines(&before), "{cont} {option}: {after:?}");
+    }
+    for v5 in [0, 1] {
+        let out = wicencode_run(&format!("case c\nwbits bgra 3 2 24\nwencode bmp EnableV5Header32bppBGRA={v5}\nwredecode\nwframe 0\nwinfo\nend\n"));
+        let fmt = if v5 == 1 { "bgra" } else { "bgr32" };
+        assert!(out.iter().any(|l| l.starts_with(&format!("winfo 00000000 3 2 {fmt} "))), "v5 {v5}: {out:?}");
+    }
+}
+
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(300))]
 
