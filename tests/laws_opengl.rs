@@ -4389,6 +4389,116 @@ fn small_channel_blend_tables_match_independent_reference() {
     }
 }
 
+
+fn raster_ndc(i: usize) -> String {
+    format!("{}", -1.0f64 + i as f64 / 8.0)
+}
+
+/// The stencil comparison masks both sides before applying the comparison. A failing fragment
+/// applies the fail operation (REPLACE here), while a passing one leaves the pixel through the
+/// KEEP z-pass operation. Every comparison function is checked over reference, mask, and stored
+/// value boundary lattices, batching the independent pixels of the 16x16 test window.
+#[test]
+fn stencil_test_comparison_table_is_exact() {
+    let funcs = [0x200u32, 0x201, 0x202, 0x203, 0x204, 0x205, 0x206, 0x207];
+    let refs = [0u32, 1, 15, 16, 0x5a, 127, 128, 255];
+    let masks = [0xffu32, 0x0f, 0x80, 0x55];
+    let initials = [0u32, 1, 15, 16, 127, 128, 255];
+    let cmp = |f: u32, a: u32, b: u32| match f {
+        0x200 => false,
+        0x201 => a < b,
+        0x202 => a == b,
+        0x203 => a <= b,
+        0x204 => a > b,
+        0x205 => a != b,
+        0x206 => a >= b,
+        _ => true,
+    };
+    for &initial in &initials {
+        let mut body = format!(
+            "gl glEnable 0xb90\ngl glClearStencil {initial}\ngl glClear 0x400\n"
+        );
+        let mut cases = Vec::new();
+        for &func in &funcs {
+            for &rf in &refs {
+                for &mask in &masks {
+                    if cases.len() == 256 { break; }
+                    let n = cases.len();
+                    let (x, y) = (n % 16, n / 16);
+                    cases.push((x, y, func, rf, mask));
+                }
+            }
+        }
+        for &(x, y, func, rf, mask) in &cases {
+            body.push_str(&format!(
+                "gl glStencilFunc {func:#x} {rf} {mask:#x}\ngl glStencilOp 0x1e01 0x1e00 0x1e00\ngl glRasterPos2f {} {}\ngldraw 1 1 0x1907 0x1401 19 3\n",
+                raster_ndc(x), raster_ndc(y)
+            ));
+        }
+        body.push_str("glread 0 0 16 16 0x1901 0x1401 256\nglerr");
+        let out = gl_law_run(&body);
+        assert_eq!(out.last().unwrap(), "glerr 0");
+        let gothex = out[out.len() - 2].strip_prefix("read ").unwrap().to_string();
+        let mut want = vec![initial; 256];
+        for &(x, y, func, rf, mask) in &cases {
+            let pass = cmp(func, rf & mask, initial & mask);
+            want[y * 16 + x] = if pass { initial } else { rf };
+        }
+        let wanthex: String = want.iter().map(|v| format!("{v:02x}")).collect();
+        assert_eq!(gothex, wanthex, "initial {initial}");
+    }
+}
+
+/// Each stencil operation computes its replacement independently of the comparison machinery:
+/// KEEP, ZERO, REPLACE with the clamped reference, saturating INCR/DECR, and bit inversion, all
+/// merged through glStencilMask. The lattice covers zero, one, middle, high-bit, almost-full,
+/// full values and write masks including zero.
+#[test]
+fn stencil_operation_results_and_write_masks_are_exact() {
+    let ops = [0x1e00u32, 0, 0x1e01, 0x1e02, 0x1e03, 0x150a];
+    let refs = [0u32, 1, 0x5a, 255];
+    let initials = [0u32, 1, 127, 128, 254, 255];
+    let masks = [0xffu32, 0x0f, 0x80, 0x55, 0];
+    for &initial in &initials {
+        for &write_mask in &masks {
+            let mut body = format!(
+                "gl glEnable 0xb90\ngl glClearStencil {initial}\ngl glClear 0x400\n"
+            );
+            let mut cases = Vec::new();
+            for &op in &ops {
+                for &rf in &refs {
+                    let n = cases.len();
+                    cases.push((n % 16, n / 16, op, rf));
+                }
+            }
+            for &(x, y, op, rf) in &cases {
+                body.push_str(&format!(
+                    "gl glStencilFunc 0x207 {rf} 0xff\ngl glStencilMask {write_mask:#x}\ngl glStencilOp 0x1e00 0x1e00 {op:#x}\ngl glRasterPos2f {} {}\ngldraw 1 1 0x1907 0x1401 19 3\n",
+                    raster_ndc(x), raster_ndc(y)
+                ));
+            }
+            body.push_str("glread 0 0 16 16 0x1901 0x1401 256\nglerr");
+            let out = gl_law_run(&body);
+            assert_eq!(out.last().unwrap(), "glerr 0");
+            let gothex = out[out.len() - 2].strip_prefix("read ").unwrap().to_string();
+            let mut want = vec![initial; 256];
+            for &(x, y, op, rf) in &cases {
+                let replacement = match op {
+                    0x1e00 => initial,
+                    0 => 0,
+                    0x1e01 => rf,
+                    0x1e02 => (initial + 1).min(255),
+                    0x1e03 => initial.saturating_sub(1),
+                    _ => !initial & 0xff,
+                };
+                want[y * 16 + x] = (initial & !write_mask) | (replacement & write_mask);
+            }
+            let wanthex: String = want.iter().map(|v| format!("{v:02x}")).collect();
+            assert_eq!(gothex, wanthex, "initial {initial} write_mask {write_mask:#x}");
+        }
+    }
+}
+
 /// every comparison enum is recorded by alpha, depth and stencil functions; values outside
 /// GL_NEVER..GL_ALWAYS are invalid and preserve the previous value.
 #[test]
