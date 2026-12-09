@@ -625,6 +625,42 @@ fn gif_short_files_follow_exact_cut_boundaries() {
     }
 }
 
+
+/// Variable-length LZW coding is exact for every binary sequence of lengths 1 through 6 at
+/// every minimum code size, and deterministic 5000-pixel noise crosses table growth and the
+/// encoder's clear code for every minimum size.
+#[test]
+fn gif_lzw_variable_sizes_and_clear_codes_are_exact() {
+    for min in 2..=8u32 {
+        let mut frames = Vec::new();
+        let mut want = Vec::new();
+        for len in 1..=6u32 {
+            for bits in 0..1u32 << len {
+                let idx: Vec<u8> = (0..len).map(|i| (bits >> i & 1) as u8).collect();
+                frames.push(kikizake::generators::WicGifFrame { x: 0, y: 0, w: len, h: 1, local: None, transparent: None, interlace: false, idx: idx.clone(), min });
+                want.push(idx);
+            }
+        }
+        let mut x = 0x9e37_79b9u32 ^ min;
+        let long: Vec<u8> = (0..5000).map(|_| {
+            x ^= x << 13;
+            x ^= x >> 17;
+            x ^= x << 5;
+            (x % 4) as u8
+        }).collect();
+        frames.push(kikizake::generators::WicGifFrame { x: 0, y: 0, w: 5000, h: 1, local: None, transparent: None, interlace: false, idx: long.clone(), min });
+        want.push(long);
+        let pal: Vec<u32> = (0..256).collect();
+        let file = kikizake::generators::wicimage_gif(5000, 1, Some(&pal), 0, &frames);
+        let d = gif_decode(&file);
+        assert_eq!(d.frames.len(), want.len(), "min {min}");
+        for (i, w) in want.into_iter().enumerate() {
+            let img = d.frames[i].clone().unwrap().pixels().unwrap();
+            assert_eq!(img.px, w, "min {min} frame {i}");
+        }
+    }
+}
+
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(300))]
 
