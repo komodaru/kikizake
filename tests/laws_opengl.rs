@@ -4538,6 +4538,53 @@ fn read_float_type_conversion_table_is_exact() {
     }
 }
 
+
+fn reference_clear_depth_bits(z: f64, bits: u32) -> u32 {
+    if bits == 16 {
+        ((z.clamp(0.0, 1.0) * 32767.0) as u32) << 1
+    } else {
+        ((z.clamp(0.0, 1.0) * 2_147_483_647.0) as u32) << 1
+    }
+}
+
+/// Depth reads expose the raw stored words for UNSIGNED_INT/SHORT where those types fit, and
+/// otherwise normalize the stored value by the depth format's exact divisor before the ordinary
+/// read-element conversion. This checks both depth widths, every accepted scalar type, and a
+/// lattice hitting zero, quarter, half, three-quarter and full depth.
+#[test]
+fn depth_read_type_tables_are_exact() {
+    let types = [
+        (0x1400u32, 1usize), (0x1401, 1), (0x1402, 2), (0x1403, 2),
+        (0x1404, 4), (0x1405, 4), (0x1406, 4),
+    ];
+    for &(z, name) in &[(0.0f64, "0"), (0.25, "0.25"), (0.5, "0.5"), (0.75, "0.75"), (1.0, "1")] {
+        for bits in [16u32, 32] {
+            let d = reference_clear_depth_bits(z, bits);
+            let mut body = format!("gl glClearDepth {name}\ngl glClear 0x100\n");
+            for &(t, size) in &types {
+                body.push_str(&format!("glread 0 0 1 1 0x1902 {t:#x} {size}\n"));
+            }
+            body.push_str("glerr");
+            let out = if bits == 16 { gl16_law_run(&body) } else { gl_law_run(&body) };
+            assert_eq!(out.last().unwrap(), "glerr 0");
+            let mut want = Vec::new();
+            for &(t, _) in &types {
+                let bytes = match (bits, t) {
+                    (32, 0x1405) => d.to_le_bytes().to_vec(),
+                    (16, 0x1405) => (d << 16).to_le_bytes().to_vec(),
+                    (16, 0x1403) => (d as u16).to_le_bytes().to_vec(),
+                    (32, 0x1403) => ((d >> 16) as u16).to_le_bytes().to_vec(),
+                    (16, _) => reference_read_from_float(d as f32 / 65534.0, t),
+                    (32, _) => reference_read_from_float((d as f64 / 4_294_967_296.0) as f32, t),
+                    _ => unreachable!(),
+                };
+                want.push(format!("read {}", bytes.iter().map(|b| format!("{b:02x}")).collect::<String>()));
+            }
+            assert_eq!(&out[1..out.len() - 1], want.as_slice(), "z {z} bits {bits}");
+        }
+    }
+}
+
 /// every comparison enum is recorded by alpha, depth and stencil functions; values outside
 /// GL_NEVER..GL_ALWAYS are invalid and preserve the previous value.
 #[test]
