@@ -5091,6 +5091,313 @@ fn rectangles_are_exactly_their_quad_expansion() {
 }
 
 
+
+/// The GL 1.1 variant-form grammar is finite: seven families, their allowed arities, eight
+/// type suffixes, and optional vector `v`. Enumerate that Cartesian product independently and
+/// compare both parsing and routing, including invalid counts/types and the native forms that
+/// must not be routed.
+#[test]
+fn variant_form_parse_and_route_table_is_exhaustive() {
+    use kikizake::model::opengl::forms::{self, Family};
+    use kikizake::model::opengl::e::{BYTE, UNSIGNED_BYTE, SHORT, UNSIGNED_SHORT, INT, UNSIGNED_INT, FLOAT};
+    use kikizake::model::opengl::array::DOUBLE;
+    let types = [
+        ("b", BYTE), ("ub", UNSIGNED_BYTE), ("s", SHORT), ("us", UNSIGNED_SHORT),
+        ("i", INT), ("ui", UNSIGNED_INT), ("f", FLOAT), ("d", DOUBLE), ("x", 0),
+    ];
+    let families = [
+        ("glColor", Family::Color, vec![3usize, 4]),
+        ("glNormal", Family::Normal, vec![3]),
+        ("glTexCoord", Family::TexCoord, vec![1, 2, 3, 4]),
+        ("glVertex", Family::Vertex, vec![2, 3, 4]),
+        ("glRasterPos", Family::RasterPos, vec![2, 3, 4]),
+    ];
+    let signed = |ty: u32| matches!(ty, SHORT | INT | FLOAT | DOUBLE);
+    for (prefix, family, valid_counts) in families {
+        for n in 0..=5 {
+            for (ts, ty) in types {
+                for vector in [false, true] {
+                    let name = format!("{prefix}{n}{ts}{}", if vector { "v" } else { "" });
+                    let type_ok = match family {
+                        Family::Color => ty != 0,
+                        Family::Normal => signed(ty) || ty == BYTE,
+                        _ => signed(ty),
+                    };
+                    let expect = valid_counts.contains(&n) && type_ok;
+                    let got = forms::parse(&name);
+                    assert_eq!(got.is_some(), expect, "parse {name}");
+                    if expect {
+                        let f = got.unwrap();
+                        assert_eq!((f.family, f.n, f.ty, f.vector), (family, n, ty, vector), "fields {name}");
+                    }
+                }
+            }
+        }
+    }
+    for (prefix, family) in [("glIndex", Family::Index), ("glRect", Family::Rect)] {
+        for (ts, ty) in types {
+            for vector in [false, true] {
+                let name = format!("{prefix}{ts}{}", if vector { "v" } else { "" });
+                let expect = if family == Family::Index { signed(ty) || ty == UNSIGNED_BYTE } else { signed(ty) };
+                let got = forms::parse(&name);
+                assert_eq!(got.is_some(), expect, "parse {name}");
+                if expect {
+                    let f = got.unwrap();
+                    assert_eq!((f.family, f.n, f.ty, f.vector), (family, if family == Family::Index { 1 } else { 4 }, ty, vector), "fields {name}");
+                }
+            }
+        }
+    }
+    let native = [
+        "glRasterPos4f", "glIndexf", "glRectf", "glColor4ub", "glColor3ub", "glColor3f", "glColor4f",
+        "glVertex2f", "glVertex3f", "glVertex4f", "glVertex2i", "glVertex3i", "glNormal3f",
+        "glTexCoord1f", "glTexCoord2f", "glTexCoord3f", "glTexCoord4f", "glRasterPos2i", "glRasterPos2f", "glIndexi",
+    ];
+    for name in native {
+        assert!(forms::parse(name).is_some(), "native parse {name}");
+        assert!(!forms::routed(name), "native routed {name}");
+    }
+    assert!(forms::routed("glColor3s"));
+    assert!(!forms::routed("glColor3sv"));
+    assert!(!forms::routed("glColor9f"));
+    assert!(!forms::routed("glVertex2ub"));
+}
+
+
+/// Scalar and vector color, normal, texture-coordinate and index forms are behaviorally equal
+/// to the independently computed float call. The integer color and normal mappings use the
+/// measured reciprocal multiplication; all positional state values are merely rounded to f32.
+#[test]
+fn variant_state_form_dispatch_matches_independent_float_forms() {
+    fn input_values(ts: &str) -> [f64; 4] {
+        match ts {
+            "b" => [-128.0, 0.0, 1.0, 127.0],
+            "ub" => [0.0, 1.0, 128.0, 255.0],
+            "s" => [-32768.0, 0.0, 1.0, 32767.0],
+            "us" => [0.0, 1.0, 32768.0, 65535.0],
+            "i" => [-2147483648.0, 0.0, 1.0, 2147483647.0],
+            "ui" => [0.0, 1.0, 2147483648.0, 4294967295.0],
+            _ => [-1.25, 0.0, 0.5, 1.75],
+        }
+    }
+    let normalized = |ts: &str, v: f64| -> f32 {
+        match ts {
+            "ub" => (v / 255.0) as f32,
+            "b" => ((2.0 * v + 1.0) / 255.0) as f32,
+            "us" => (v / 65535.0) as f32,
+            "s" => ((2.0 * v + 1.0) / 65535.0) as f32,
+            "ui" => (v / 4_294_967_295.0) as f32,
+            "i" => ((2.0 * v + 1.0) / 4_294_967_295.0) as f32,
+            _ => v as f32,
+        }
+    };
+    let color_component = |ts: &str, v: f64| -> f32 {
+        let short = (1.0f64 / 65535.0) as f32;
+        let int_scale = f32::from_bits(0x2f80_0004);
+        match ts {
+            "s" => ((2.0 * v + 1.0) as f32) * short,
+            "us" => (v as f32) * short,
+            "i" => ((2.0 * v + 1.0) as f32) * int_scale,
+            "ui" => (v as f32) * int_scale,
+            _ => normalized(ts, v),
+        }
+    };
+    let normal_component = |ts: &str, v: f64| -> f32 {
+        if ts == "i" { ((2.0 * v + 1.0) as f32) * f32::from_bits(0x2f80_0004) } else { normalized(ts, v) }
+    };
+    let ff = |v: f32| format!("{v:?}");
+    let fi = |ts: &str, v: f64| if matches!(ts, "f" | "d") { format!("{v:?}") } else { format!("{}", v as i64) };
+    for ts in ["b", "ub", "s", "us", "i", "ui", "f", "d"] {
+        for n in [3usize, 4] {
+            let name = format!("glColor{n}{ts}");
+            let v = input_values(ts);
+            let args: Vec<String> = (0..n).map(|k| fi(ts, v[k])).collect();
+            let c: Vec<f32> = (0..3).map(|k| color_component(ts, v[k])).collect();
+            let a = if n == 4 { color_component(ts, v[3]) } else { 1.0 };
+            let canonical = format!("gl glColor4f {} {} {} {}\n", ff(c[0]), ff(c[1]), ff(c[2]), ff(a));
+            let query = "glget f 0xb00 4\nglget i 0xb00 4\nglerr";
+            let want = gl_lines(&format!("{canonical}{query}"));
+            let scalar = format!("gl {name} {}\n", args.join(" "));
+            assert_eq!(gl_lines(&format!("{scalar}{query}")), want, "scalar {name}");
+            let vector = format!("glp {name}v - {ts} {}\n", args.join(" "));
+            assert_eq!(gl_lines(&format!("{vector}{query}")), want, "vector {name}v");
+        }
+        if matches!(ts, "b" | "s" | "i" | "f" | "d") {
+            let name = format!("glNormal3{ts}");
+            let v = input_values(ts);
+            let args: Vec<String> = (0..3).map(|k| fi(ts, v[k])).collect();
+            let c: Vec<f32> = (0..3).map(|k| normal_component(ts, v[k])).collect();
+            let canonical = format!("gl glNormal3f {} {} {}\n", ff(c[0]), ff(c[1]), ff(c[2]));
+            let query = "glget f 0xb02 3\nglerr";
+            let want = gl_lines(&format!("{canonical}{query}"));
+            assert_eq!(gl_lines(&format!("gl {name} {}\n{query}", args.join(" "))), want, "scalar {name}");
+            assert_eq!(gl_lines(&format!("glp {name}v - {ts} {}\n{query}", args.join(" "))), want, "vector {name}v");
+        }
+        if matches!(ts, "s" | "i" | "f" | "d") {
+            for n in 1..=4 {
+                let name = format!("glTexCoord{n}{ts}");
+                let v = input_values(ts);
+                let args: Vec<String> = (0..n).map(|k| fi(ts, v[k])).collect();
+                let canonical = format!("gl glTexCoord{n}f {}\n", (0..n).map(|k| ff(v[k] as f32)).collect::<Vec<_>>().join(" "));
+                let query = "glget f 0xb03 4\nglerr";
+                let want = gl_lines(&format!("{canonical}{query}"));
+                assert_eq!(gl_lines(&format!("gl {name} {}\n{query}", args.join(" "))), want, "scalar {name}");
+                assert_eq!(gl_lines(&format!("glp {name}v - {ts} {}\n{query}", args.join(" "))), want, "vector {name}v");
+            }
+        }
+        if matches!(ts, "ub" | "s" | "i" | "f" | "d") {
+            let name = format!("glIndex{ts}");
+            let v = input_values(ts)[0];
+            let arg = fi(ts, v);
+            let canonical = format!("gl glIndexf {}\n", ff(v as f32));
+            let query = "glget f 0xb01 1\nglerr";
+            let want = gl_lines(&format!("{canonical}{query}"));
+            assert_eq!(gl_lines(&format!("gl {name} {arg}\n{query}")), want, "scalar {name}");
+            assert_eq!(gl_lines(&format!("glp {name}v - {ts} {arg}\n{query}")), want, "vector {name}v");
+        }
+    }
+}
+
+
+/// Vertex, raster-position and rectangle variants narrow every value independently to f32;
+/// vertex and rectangle forms then draw exactly the same primitive as their native float form,
+/// while raster positions read back the same quantized position, depth, w and validity. Scalar
+/// and pointer notation are both checked over the complete finite family of valid types/arities.
+#[test]
+fn variant_positional_form_dispatch_matches_independent_float_forms() {
+    let positional = |ts: &str| if matches!(ts, "f" | "d") { [2.25f64, 4.5, 0.0, 1.0] } else { [2.0, 4.0, 0.0, 1.0] };
+    let ff = |v: f32| format!("{v:?}");
+    let fi = |ts: &str, v: f64| if matches!(ts, "f" | "d") { format!("{v:?}") } else { format!("{}", v as i64) };
+    for ts in ["s", "i", "f", "d"] {
+        let v = positional(ts);
+        for n in 2..=4 {
+            let name = format!("glVertex{n}{ts}");
+            let args: Vec<String> = (0..n).map(|k| fi(ts, v[k])).collect();
+            let canonical = format!("gl glVertex{n}f {}\n", (0..n).map(|k| ff(v[k] as f32)).collect::<Vec<_>>().join(" "));
+            let body = |call: String| format!("gl glColor3f 1 0 0\ngl glBegin 0\n{call}gl glEnd\nglread 0 0 16 16 0x1908 0x1401 1024\nglerr");
+            let want = gl_lines(&body(canonical));
+            assert_eq!(gl_lines(&body(format!("gl {name} {}\n", args.join(" ")))), want, "scalar {name}");
+            assert_eq!(gl_lines(&body(format!("glp {name}v - {ts} {}\n", args.join(" ")))), want, "vector {name}v");
+
+            let name = format!("glRasterPos{n}{ts}");
+            let z = if n > 2 { v[2] } else { 0.0 };
+            let w = if n > 3 { v[3] } else { 1.0 };
+            let canonical = format!("gl glRasterPos4f {} {} {} {}\n", ff(v[0] as f32), ff(v[1] as f32), ff(z as f32), ff(w as f32));
+            let query = "glget f 0xb07 4\nglget i 0xb08 1\nglerr";
+            let want = gl_lines(&format!("{canonical}{query}"));
+            assert_eq!(gl_lines(&format!("gl {name} {}\n{query}", args.join(" "))), want, "scalar {name}");
+            assert_eq!(gl_lines(&format!("glp {name}v - {ts} {}\n{query}", args.join(" "))), want, "vector {name}v");
+        }
+
+        let name = format!("glRect{ts}");
+        let r = if matches!(ts, "f" | "d") { [2.25f64, 3.5, 5.75, 6.25] } else { [2.0, 3.0, 5.0, 6.0] };
+        let args: Vec<String> = r.map(|x| fi(ts, x)).to_vec();
+        let canonical = format!("gl glRectf {}\n", r.map(|x| ff(x as f32)).join(" "));
+        let body = |call: String| format!("gl glColor3f 1 0 0\n{call}glread 0 0 16 16 0x1908 0x1401 1024\nglerr");
+        let want = gl_lines(&body(canonical));
+        assert_eq!(gl_lines(&body(format!("gl {name} {}\n", args.join(" ")))), want, "scalar {name}");
+        assert_eq!(gl_lines(&body(format!("glp {name}v - {ts} {}\n", args.join(" ")))), want, "vector {name}v");
+    }
+}
+
+
+/// Double matrix-entry points and integer fog forms are exactly their float forms after the
+/// measured narrowing. Matrix bytes are compared after load and multiply; fog density, mode
+/// and color are compared through their queries, including the special integer color mapping
+/// held to [0, 1].
+#[test]
+fn variant_matrix_and_fog_forms_match_independent_float_forms() {
+    let ff = |v: f32| format!("{v:?}");
+    let query = "glget f 0xba6 16\nglerr";
+    for (double, single, args) in [
+        ("glRotated", "glRotatef", vec![30.125f64, 1.0, -2.0, 3.5]),
+        ("glScaled", "glScalef", vec![1.25f64, -2.5, 3.75]),
+        ("glTranslated", "glTranslatef", vec![1.25f64, -2.5, 3.75]),
+    ] {
+        let canon = format!("gl {} {}\n", single, args.iter().map(|v| ff(*v as f32)).collect::<Vec<_>>().join(" "));
+        let want = gl_lines(&format!("{canon}{query}"));
+        let got = gl_lines(&format!("gl {} {}\n{query}", double, args.iter().map(|v| format!("{v:?}")).collect::<Vec<_>>().join(" ")));
+        assert_eq!(got, want, "{double}");
+    }
+
+    let m: [f64; 16] = [1.25, -0.5, 0.75, 2.0, 3.5, -4.25, 5.75, -6.0, 0.125, 0.25, 0.5, 1.0, -1.5, 2.5, -3.75, 4.75];
+    let mf = m.map(|v| ff(v as f32)).join(" ");
+    let md = m.map(|v| format!("{v:?}")).join(" ");
+    for (double, single) in [("glLoadMatrixd", "load"), ("glMultMatrixd", "mult")] {
+        let want = gl_lines(&format!("glmat {single} {mf}\n{query}"));
+        let got = gl_lines(&format!("glp {double} - d {md}\n{query}"));
+        assert_eq!(got, want, "{double}");
+    }
+
+    for (pname, value) in [("0xb62", 2), ("0xb63", -3), ("0xb64", 4)] {
+        let want = gl_lines(&format!("gl glFogf {pname} {}\nglget f {pname} 1\nglerr", ff(value as f32)));
+        let got = gl_lines(&format!("gl glFogi {pname} {value}\nglget f {pname} 1\nglerr"));
+        assert_eq!(got, want, "glFogi {pname}");
+        let wantv = gl_lines(&format!("glfogv {pname} {}\nglget f {pname} 1\nglerr", ff(value as f32)));
+        let gotv = gl_lines(&format!("glp glFogiv i {pname} i {value}\nglget f {pname} 1\nglerr"));
+        assert_eq!(gotv, wantv, "glFogiv {pname}");
+    }
+    for mode in [0x2600u32, 0x2601, 0x2602] {
+        let want = gl_lines(&format!("gl glFogi 0xb65 {mode}\nglget i 0xb65 1\nglerr"));
+        let got = gl_lines(&format!("glp glFogiv i 0xb65 i {mode}\nglget i 0xb65 1\nglerr"));
+        assert_eq!(got, want, "glFogiv mode {mode}");
+    }
+
+    let ivals = [i32::MIN as f64, 0.0, 1.0, i32::MAX as f64];
+    let scale = f32::from_bits(0x2f80_0004);
+    let fc: Vec<f32> = ivals.map(|v| (((2.0 * v + 1.0) as f32) * scale).clamp(0.0, 1.0)).to_vec();
+    let canonical = format!("glfogv 0xb66 {}\nglget f 0xb66 4\nglerr", fc.iter().map(|v| ff(*v)).collect::<Vec<_>>().join(" "));
+    let want = gl_lines(&canonical);
+    let ints = ivals.map(|v| format!("{}", v as i64)).join(" ");
+    let got = gl_lines(&format!("glp glFogiv i 0xb66 i {ints}\nglget f 0xb66 4\nglerr"));
+    assert_eq!(got, want, "glFogiv color");
+}
+
+
+/// Raster-position readback is the rasterizer's biased window coordinate with the bias removed,
+/// y turned back upward less 1/256, the float32 depth-range mapping, and clip w. Evaluate the
+/// measured float32 operation order independently on a boundary/fractional lattice, and verify
+/// that an invalid position leaves the last position untouched while clearing validity.
+#[test]
+fn raster_position_readback_quantization_and_validity_are_exact() {
+    let rb = 40960.0f32;
+    let eps = 1.0f32 / 256.0;
+    let scale = 8.0f32 - eps;
+    let center = 8.0f32 + rb;
+    let readback = |x: f32, y: f32, z: f32, w: f32| {
+        let inv = 1.0f32 / w;
+        let rx = (x * scale) * inv + center;
+        let ry = (y * -scale) * inv + center;
+        let z = z * ((1.0f32 - 0.0) / 2.0) + ((0.0f32 + 1.0) / 2.0);
+        [rx - rb, ((rb + 16.0) - ry) - eps, z, w]
+    };
+    let hexes = |v: [f32; 4]| v.map(|x| format!("{:08x}", x.to_bits())).join(" ");
+    for x in [-1.0f32, -0.5, -0.25, 0.0, 0.25, 0.5, 1.0] {
+        for y in [-1.0f32, -0.5, 0.0, 0.5, 1.0] {
+            for z in [-1.0f32, 0.0, 0.5, 1.0] {
+                let out = gl_law_run(&format!("gl glRasterPos4f {x:?} {y:?} {z:?} 1\nglget f 0xb07 4\nglget i 0xb08 1\nglerr"));
+                assert_eq!(&out[1..], [
+                    format!("get b07 = {}", hexes(readback(x, y, z, 1.0))),
+                    "get b08 = 1".to_string(),
+                    "glerr 0".to_string(),
+                ], "pos {x} {y} {z}");
+            }
+        }
+    }
+    let home = readback(0.25, -0.5, 0.5, 1.0);
+    for bad in [[2.0f32, 0.0, 0.0, 1.0], [-2.0, 0.0, 0.0, 1.0], [0.0, 2.0, 0.0, 1.0], [0.0, 0.0, 2.0, 1.0], [0.0, 0.0, -2.0, 1.0], [0.0, 0.0, 0.0, -1.0]] {
+        let out = gl_law_run(&format!(
+            "gl glRasterPos4f 0.25 -0.5 0.5 1\ngl glRasterPos4f {:?} {:?} {:?} {:?}\nglget f 0xb07 4\nglget i 0xb08 1\nglerr",
+            bad[0], bad[1], bad[2], bad[3]
+        ));
+        assert_eq!(&out[1..], [
+            format!("get b07 = {}", hexes(home)),
+            "get b08 = 0".to_string(),
+            "glerr 0".to_string(),
+        ], "bad {bad:?}");
+    }
+}
+
 /// The window transform maps normalized device coordinates through the viewport by
 /// (x+1)*w/2+x0, (y+1)*h/2+y0, while depth is evaluated in float32 as
 /// z*(f-n)/2+(n+f)/2 and then widened. A finite lattice of coordinates, viewports and depth
