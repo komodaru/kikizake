@@ -1450,3 +1450,4 @@ tests/wicimage_laws.rs::ico_png_bmp_pair_order_and_starvation_are_exact exhausti
 tests/wicimage_laws.rs::ico_short_bmp_files_follow_exact_cut_boundaries exhaustive WICIMAGE.ICO.SHORT
 tests/wicimage_laws.rs::ico_short_png_entries_match_standalone_png_cuts exhaustive WICIMAGE.ICO.SHORT
 tests/wicimage_laws.rs::encoder_bmp_files_are_byte_exact exhaustive WICIMAGE.ENCODE.BMP
+tests/wicimage_laws.rs::encoder_gif_files_are_byte_exact exhaustive WICIMAGE.ENCODE.GIF

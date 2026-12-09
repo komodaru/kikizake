@@ -1989,6 +1989,125 @@ fn encoder_bmp_files_are_byte_exact() {
     }
 }
 
+
+fn reference_gif_lzw(min: u32, px: &[u8]) -> Vec<u8> {
+    let clear = 1u32 << min;
+    let end = clear + 1;
+    let mut out = Vec::new();
+    let (mut acc, mut nbits) = (0u64, 0u32);
+    macro_rules! emit {
+        ($code:expr, $size:expr) => {{
+            acc |= u64::from($code) << nbits;
+            nbits += $size;
+            while nbits >= 8 {
+                out.push(acc as u8);
+                acc >>= 8;
+                nbits -= 8;
+            }
+        }};
+    }
+    let mut table = std::collections::HashMap::new();
+    let mut width = min + 1;
+    let mut next = clear + 2;
+    emit!(clear, width);
+    let mut cur: Option<u32> = None;
+    for &p in px {
+        if cur.is_none() {
+            cur = Some(p as u32);
+            continue;
+        }
+        let c = cur.unwrap();
+        if let Some(&n) = table.get(&(c, p)) {
+            cur = Some(n);
+            continue;
+        }
+        emit!(c, width);
+        if next < 4096 {
+            table.insert((c, p), next);
+            next += 1;
+            if next > 1 << width && width < 12 {
+                width += 1;
+            }
+        } else {
+            emit!(clear, width);
+            table.clear();
+            width = min + 1;
+            next = clear + 2;
+        }
+        cur = Some(p as u32);
+    }
+    if let Some(c) = cur {
+        emit!(c, width);
+    }
+    emit!(end, width);
+    if nbits != 0 {
+        out.push(acc as u8);
+    }
+    out
+}
+
+fn reference_encode_gif(i: &Img) -> Vec<u8> {
+    let pal = i.pal.as_ref().unwrap();
+    let bits = (2..=8u32).find(|&b| 1usize << b >= pal.len()).unwrap();
+    let mut v = b"GIF89a".to_vec();
+    v.extend_from_slice(&(i.w as u16).to_le_bytes());
+    v.extend_from_slice(&(i.h as u16).to_le_bytes());
+    v.extend_from_slice(&[0x70, 0, 0]);
+    if let Some(t) = pal.iter().position(|&c| c >> 24 == 0) {
+        v.extend_from_slice(&[0x21, 0xf9, 4, 1, 0, 0, t as u8, 0]);
+    }
+    v.extend_from_slice(&[0x2c, 0, 0, 0, 0]);
+    v.extend_from_slice(&(i.w as u16).to_le_bytes());
+    v.extend_from_slice(&(i.h as u16).to_le_bytes());
+    v.push(0x80 | (bits - 1) as u8);
+    for k in 0..1usize << bits {
+        let c = pal.get(k).copied().unwrap_or(0);
+        v.extend_from_slice(&[(c >> 16) as u8, (c >> 8) as u8, c as u8]);
+    }
+    v.push(bits as u8);
+    let mask = ((1u32 << bits) - 1) as u8;
+    let mut px = Vec::new();
+    for y in 0..i.h as usize {
+        px.extend(i.px[y * i.stride()..y * i.stride() + i.w as usize].iter().map(|&p| p & mask));
+    }
+    for chunk in reference_gif_lzw(bits, &px).chunks(255) {
+        v.push(chunk.len() as u8);
+        v.extend_from_slice(chunk);
+    }
+    v.extend_from_slice(&[0, 0x3b]);
+    v
+}
+
+/// GIF encoding is byte-exact against an independent writer: GIF89a without a global table,
+/// optional transparent-index control extension, power-of-two local table with zero padding,
+/// masked indices, LZW code growth/clear/end codes, 255-byte sub-blocks and trailer. Palette
+/// sizes exercise every minimum code width and a long case exercises table clearing.
+#[test]
+fn encoder_gif_files_are_byte_exact() {
+    for colors in [2usize, 3, 4, 5, 16, 17, 255, 256] {
+        for transparent in [false, true] {
+            let (w, h) = (9u32, 4u32);
+            let mut src = Img::new(w, h, "idx8");
+            let mut pal: Vec<u32> = (0..colors).map(|i| 0xff00_0000 | (i as u32 * 37 % 256) << 16 | (i as u32 * 71 % 256) << 8 | (i as u32 * 113 % 256)).collect();
+            if transparent {
+                pal[1] = 0;
+            }
+            src.pal = Some(pal);
+            for k in 0..src.px.len() {
+                src.px[k] = (k * 11 + colors) as u8;
+            }
+            assert_eq!(wi::encode_gif(&src).unwrap(), reference_encode_gif(&src), "colors {colors} transparent {transparent}");
+        }
+    }
+    let (w, h) = (100u32, 100u32);
+    let mut src = Img::new(w, h, "idx8");
+    src.pal = Some((0..256).map(|i| 0xff00_0000 | i << 16 | i << 8 | i).collect());
+    for k in 0..src.px.len() {
+        src.px[k] = (k as u32).wrapping_mul(73).wrapping_add(k as u32 / 7) as u8;
+    }
+    assert_eq!(wi::encode_gif(&src).unwrap(), reference_encode_gif(&src));
+}
+
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(300))]
 
