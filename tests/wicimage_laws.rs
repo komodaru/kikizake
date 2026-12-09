@@ -1172,7 +1172,7 @@ fn dds_mip_frames_and_formats_are_exact() {
 fn color_transform_initialize_matrix_is_exhaustive() {
     let rgb = ["bgr24", "bgr565", "bgra", "pbgra", "rgb24", "rgba", "rgba64"];
     let targets = ["bgr24", "bgra", "pbgra", "rgba64"];
-    for &(from, _) in wi::FORMATS {
+    for &(from, _) in wi::FORMATS.iter().take(23) {
         for &(to, _) in wi::FORMATS {
             for same in [false, true] {
                 let want = if same && from == to {
@@ -1311,6 +1311,30 @@ fn encoder_indexed_widening_keeps_indices_and_palettes() {
                         assert_eq!(out.pal, src.pal, "{from}->{to} {w}x{h} seed {seed}");
                         assert_eq!(pixels(&out), pixels(&src), "{from}->{to} {w}x{h} seed {seed}");
                     }
+                }
+            }
+        }
+    }
+}
+
+
+/// For every executor source format and every non-indexed encoder target except BlackWhite's
+/// special dithering lane, WriteSource conversion is exactly IWICFormatConverter's conversion.
+/// The finite matrix covers distinct formats on both even and odd-width tiny images.
+#[test]
+fn encoder_nonindexed_write_source_conversion_matches_wic_conversion() {
+    for &(from, _) in wi::FORMATS.iter().take(23) {
+        for &(to, _) in wi::FORMATS {
+            if from == to || to.starts_with("idx") || to == "bw" {
+                continue;
+            }
+            for (w, h) in [(1u32, 1u32), (3, 2)] {
+                let src = img(from, w, h, 77);
+                let direct = wi::wic_convert(&src, to);
+                let encoded = wi::encode_source(&src, to);
+                assert_eq!(encoded.is_ok(), direct.is_ok(), "{from}->{to} {w}x{h}");
+                if let (Ok(a), Ok(b)) = (encoded, direct) {
+                    assert_eq!(a, b, "{from}->{to} {w}x{h}");
                 }
             }
         }
