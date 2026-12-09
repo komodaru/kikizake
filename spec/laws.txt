@@ -1565,3 +1565,4 @@ tests/laws_opengl.rs::texture_native_case_matrix_is_exact exhaustive GL.RASTER.T
 tests/laws_opengl.rs::smooth_and_polygon_mode_native_case_matrix_is_exact exhaustive GL.POLYGON.SMOOTH GL.RASTER.LINE.SMOOTH GL.RASTER.LINE.SMOOTH.BLEND GL.RASTER.LINE.SMOOTH.WIDE GL.RASTER.LINE.STIPPLE GL.RASTER.POLYGON.MODE GL.RASTER.TIE
 tests/laws_opengl.rs::interpolation_and_perspective_native_case_matrix_is_exact exhaustive GL.RASTER.INTERPOLATE GL.RASTER.PERSPECTIVE
 tests/laws_d2d.rs::widen_and_stroke_native_case_matrix_is_exact exhaustive D2D.STROKE.POLY D2D.STROKE.RECT D2D.WIDEN D2D.WIDEN.ARC D2D.WIDEN.CURVE D2D.WIDEN.PEN D2D.WIDEN.TURN
+tests/laws_d2d.rs::area_and_tessellation_native_case_matrix_is_exact exhaustive D2D.AREA.HUGE D2D.AREA.POLY D2D.TESS
