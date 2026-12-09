@@ -9179,3 +9179,39 @@ fn display_list_native_case_matrix_is_exact() {
         assert_eq!(got, golden_case(name), "native display-list case {name}");
     }
 }
+/// Vertex arrays are fixed by the complete native gap-array and array-more matrix. The matrix
+/// covers every array type and arity, integer color/normal scaling, byte/short/int indices,
+/// strides and interleaved layouts, element ordering, edge flags, client enables and stacks,
+/// pointer queries, compile-time capture in display lists, malformed types/sizes/strides/counts,
+/// and drawing without a vertex array. The law runs each case input itself and compares every
+/// output line with the recorded Windows implementation.
+#[test]
+fn vertex_array_native_case_matrix_is_exact() {
+    let cases = include_str!("../cases/opengl.txt");
+    let golden = include_str!("../golden/opengl-32/stdout.txt").replace("\r\n", "\n");
+    let input_case = |name: &str| {
+        let start = format!("case {name}\n");
+        let at = cases.find(&start).unwrap_or_else(|| panic!("missing input case {name}"));
+        let rest = &cases[at..];
+        let end = rest.find("\nend\n").unwrap_or_else(|| panic!("unterminated input case {name}")) + "\nend\n".len();
+        &rest[..end]
+    };
+    let golden_case = |name: &str| {
+        let start = format!("case {name}\n");
+        let at = golden.find(&start).unwrap_or_else(|| panic!("missing golden case {name}")) + start.len();
+        let rest = &golden[at..];
+        let end = rest.find("\ncase ").map_or(rest.len(), |k| k + 1);
+        rest[..end].lines().map(str::to_string).collect::<Vec<_>>()
+    };
+    let mut names = vec!["gap-array-0".to_string(), "gap-array-1".to_string()];
+    names.extend(cases.lines().filter_map(|line| {
+        line.strip_prefix("case array-more").map(|_| line[5..].to_string())
+    }));
+    assert!(names.len() > 80, "the array matrix itself is incomplete: {}", names.len());
+    for name in names {
+        let parsed = kikizake::case::parse_cases(input_case(&name));
+        assert_eq!(parsed.len(), 1, "{name}");
+        let got = kikizake::model::run_case(&parsed[0]).unwrap();
+        assert_eq!(got, golden_case(&name), "native vertex-array case {name}");
+    }
+}
