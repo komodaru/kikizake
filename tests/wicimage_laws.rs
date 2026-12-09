@@ -1559,6 +1559,114 @@ fn ico_bmp_555_bit_repetition_is_exhaustive() {
     }
 }
 
+
+fn pack_ico_rows(w: u32, h: u32, bpp: u32, logical: &[u8]) -> Vec<u8> {
+    let stride = (w * bpp).div_ceil(32) * 4;
+    let mut out = vec![0u8; (stride * h) as usize];
+    for y in 0..h {
+        let sy = h - 1 - y;
+        for x in 0..w {
+            let v = logical[(y * w + x) as usize];
+            match bpp {
+                1 => out[(sy * stride + x / 8) as usize] |= v << (7 - x % 8),
+                4 => {
+                    let at = (sy * stride + x / 2) as usize;
+                    out[at] |= if x % 2 == 0 { v << 4 } else { v };
+                }
+                8 => out[(sy * stride + x) as usize] = v,
+                _ => unreachable!(),
+            }
+        }
+    }
+    out
+}
+
+fn pack_ico_mask(w: u32, h: u32, logical: &[u8]) -> Vec<u8> {
+    pack_ico_rows(w, h, 1, logical)
+}
+
+/// Every icon BMP entry becomes a bottom-up 32bppBGRA frame: indexed depths look up their file
+/// palette, 24-bit colors are copied, and 32-bit colors use their own alpha when any alpha byte
+/// is set. Otherwise the AND mask's set bits make transparent black. Multiple directory entries
+/// each produce such a frame.
+#[test]
+fn ico_bmp_pixels_alpha_mask_and_frames_are_exact() {
+    for bpp in [1u32, 4, 8] {
+        let (w, h) = (9u32, 3u32);
+        let n = 1u32 << bpp;
+        let pal: Vec<u32> = (0..n).map(|i| 0xff0000 | i << 8 | (n - 1 - i)).collect();
+        let idx: Vec<u8> = (0..w * h).map(|i| (i % n) as u8).collect();
+        let mask: Vec<u8> = (0..w * h).map(|i| u8::from(i % 5 == 0)).collect();
+        let xor = pack_ico_rows(w, h, bpp, &idx);
+        let and = pack_ico_mask(w, h, &mask);
+        let img = one_icon(ico_bmp_entry(w, h, bpp as u16, &pal, &xor, &and)).frames[0].clone().unwrap().pixels().unwrap();
+        assert_eq!((img.w, img.h, img.fmt), (w, h, "bgra"));
+        for y in 0..h {
+            for x in 0..w {
+                let k = (y * w + x) as usize;
+                if mask[k] != 0 {
+                    assert_eq!(img.get(x, y), [0, 0, 0, 0], "bpp {bpp} masked {x},{y}");
+                } else {
+                    let c = pal[idx[k] as usize];
+                    assert_eq!(img.get(x, y), [c as u8, (c >> 8) as u8, (c >> 16) as u8, 255], "bpp {bpp} {x},{y}");
+                }
+            }
+        }
+    }
+
+    let (w, h) = (3u32, 2u32);
+    let stride = (w * 24).div_ceil(32) * 4;
+    let mut xor24 = vec![0u8; (stride * h) as usize];
+    for y in 0..h {
+        for x in 0..w {
+            let k = (y * w + x) as usize;
+            let sy = h - 1 - y;
+            xor24[(sy * stride + x * 3) as usize..(sy * stride + x * 3 + 3) as usize].copy_from_slice(&[k as u8, (k + 20) as u8, (k + 40) as u8]);
+        }
+    }
+    let and = vec![0u8; (w.div_ceil(32) * 4 * h) as usize];
+    let img = one_icon(ico_bmp_entry(w, h, 24, &[], &xor24, &and)).frames[0].clone().unwrap().pixels().unwrap();
+    for y in 0..h {
+        for x in 0..w {
+            let k = (y * w + x) as u8;
+            assert_eq!(img.get(x, y), [k, k + 20, k + 40, 255]);
+        }
+    }
+
+    for any_alpha in [false, true] {
+        let mut xor32 = vec![0u8; (w * h * 4) as usize];
+        let mask = vec![1u8, 0, 0, 1, 0, 1];
+        for y in 0..h {
+            for x in 0..w {
+                let k = (y * w + x) as usize;
+                let sy = h - 1 - y;
+                let a = if any_alpha && k == 2 { 200 } else { 0 };
+                xor32[(sy * w + x) as usize * 4..(sy * w + x) as usize * 4 + 4].copy_from_slice(&[k as u8, 50, 100, a]);
+            }
+        }
+        let and = pack_ico_mask(w, h, &mask);
+        let img = one_icon(ico_bmp_entry(w, h, 32, &[], &xor32, &and)).frames[0].clone().unwrap().pixels().unwrap();
+        for y in 0..h {
+            for x in 0..w {
+                let k = (y * w + x) as usize;
+                let want = if any_alpha {
+                    [k as u8, 50, 100, if k == 2 { 200 } else { 0 }]
+                } else if mask[k] != 0 {
+                    [0, 0, 0, 0]
+                } else {
+                    [k as u8, 50, 100, 255]
+                };
+                assert_eq!(img.get(x, y), want, "any_alpha {any_alpha} pixel {k}");
+            }
+        }
+    }
+
+    let entry = ico_bmp_entry(1, 1, 24, &[], &[0, 0, 0, 0], &[0, 0, 0, 0]);
+    let d = wi::decode(&kikizake::generators::wicimage_ico(&[(1, 1, 32, entry.clone()), (1, 1, 32, entry)])).unwrap().unwrap();
+    assert_eq!(d.frames.len(), 2);
+    assert!(d.frames.into_iter().all(|f| f.unwrap().pixels().unwrap().fmt == "bgra"));
+}
+
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(300))]
 
