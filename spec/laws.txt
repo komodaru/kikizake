@@ -1445,3 +1445,4 @@ tests/wicimage_laws.rs::ico_bmp_555_bit_repetition_is_exhaustive exhaustive WICI
 tests/wicimage_laws.rs::ico_bmp_pixels_alpha_mask_and_frames_are_exact exhaustive WICIMAGE.ICO WICIMAGE.ICO.BMP
 tests/wicimage_laws.rs::ico_png_rejected_color_type_depth_matrix_is_exact exhaustive WICIMAGE.ICO.PNG.BAD
 tests/wicimage_laws.rs::ico_png_entries_convert_to_bgra_pixels exhaustive WICIMAGE.ICO.PNG
+tests/wicimage_laws.rs::ico_frame_order_matches_distance_scores_and_shell_sort exhaustive WICIMAGE.ICO.ORDER

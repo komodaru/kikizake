@@ -1716,6 +1716,114 @@ fn ico_png_entries_convert_to_bgra_pixels() {
     assert_eq!(img.get(0, 0), [77, 77, 77, 99]);
 }
 
+
+fn png_entry_sized(w: u32, h: u32) -> Vec<u8> {
+    let row = 1 + 4 * w as usize;
+    kikizake::generators::wicimage_png(w, h, 8, 6, false, &[], &vec![0; row * h as usize], 1 << 16)
+}
+
+fn bmp_entry_sized(w: u32, h: u32, bpp: u32) -> Vec<u8> {
+    let xs = (w * bpp).div_ceil(32) * 4;
+    let ms = w.div_ceil(32) * 4;
+    let pal = vec![0u32; if bpp <= 8 { 1usize << bpp } else { 0 }];
+    ico_bmp_entry(w, h, bpp as u16, &pal, &vec![0; (xs * h) as usize], &vec![0; (ms * h) as usize])
+}
+
+#[derive(Clone, Copy, Debug)]
+struct IcoKind {
+    png: bool,
+    w: u32,
+    h: u32,
+    bpp: u32,
+}
+
+fn reference_ico_order(entries: &[IcoKind]) -> Vec<usize> {
+    let hdr_h = |x: &IcoKind| if x.png { x.h as i32 } else { (2 * x.h) as i32 };
+    let bmps = || entries.iter().filter(|x| !x.png);
+    let max_w = bmps().map(|x| x.w as i32).max().unwrap_or(0);
+    let max_h = bmps().map(hdr_h).max().unwrap_or(0) >> 1;
+    let max_b = bmps().map(|x| x.bpp as i32).max().unwrap_or(0);
+    let term = |v: i32, m: i32| {
+        let d = v.wrapping_sub(m);
+        if d < 0 { d.wrapping_mul(-2) } else { d }
+    };
+    let score: Vec<i32> = entries.iter().map(|x| {
+        let bpp = if x.png { 32 } else { x.bpp as i32 };
+        term(hdr_h(x), max_h).wrapping_add(term(bpp, max_b).wrapping_mul(2)).wrapping_add(term(x.w as i32, max_w))
+    }).collect();
+    let mut order: Vec<usize> = (0..entries.len()).collect();
+    let n = order.len();
+    let mut gap = n >> 1;
+    while gap != 0 {
+        for i in 0..n - gap {
+            let mut j = i as isize;
+            while j >= 0 {
+                let ju = j as usize;
+                if score[order[ju]] < score[order[ju + 1]] {
+                    break;
+                }
+                order.swap(ju, ju + gap);
+                j -= gap as isize;
+            }
+        }
+        gap >>= 1;
+    }
+    order
+}
+
+fn icon_for_kinds(kinds: &[IcoKind]) -> Vec<u8> {
+    let entries: Vec<(u32, u32, u32, Vec<u8>)> = kinds.iter().map(|k| {
+        let data = if k.png { png_entry_sized(k.w, k.h) } else { bmp_entry_sized(k.w, k.h, k.bpp) };
+        (k.w, k.h, k.bpp, data)
+    }).collect();
+    kikizake::generators::wicimage_ico(&entries)
+}
+
+fn assert_icon_order(kinds: &[IcoKind]) {
+    let d = wi::decode(&icon_for_kinds(kinds)).unwrap().unwrap();
+    assert_eq!(d.frames.len(), kinds.len());
+    let got: Vec<(u32, u32)> = d.frames.iter().map(|f| {
+        let img = f.clone().unwrap().pixels().unwrap();
+        (img.w, img.h)
+    }).collect();
+    let want: Vec<(u32, u32)> = reference_ico_order(kinds).into_iter().map(|i| (kinds[i].w, kinds[i].h)).collect();
+    assert_eq!(got, want, "kinds {kinds:?}");
+}
+
+/// Icon frame ordering is the measured distance score from the largest BMP entry followed by
+/// the exact gap-narrowing Shell sort, including its unstable treatment of equal scores. Every
+/// ordered pair of a finite BMP/PNG lattice is tested, plus every permutation of representative
+/// triples and four-entry cases that exercise gaps above one.
+#[test]
+fn ico_frame_order_matches_distance_scores_and_shell_sort() {
+    let mut kinds = Vec::new();
+    for (i, bpp) in [1u32, 4, 8, 16, 24, 32].into_iter().enumerate() {
+        kinds.push(IcoKind { png: false, w: 2 + i as u32, h: 2 + i as u32, bpp });
+    }
+    for i in 0..3u32 {
+        kinds.push(IcoKind { png: true, w: 10 + i, h: 10 + i, bpp: 32 });
+    }
+    for &a in &kinds {
+        for &b in &kinds {
+            assert_icon_order(&[a, b]);
+        }
+    }
+    let triple = [kinds[0], kinds[3], kinds[6]];
+    for p0 in 0..3 {
+        for p1 in 0..3 {
+            for p2 in 0..3 {
+                if p0 != p1 && p1 != p2 && p0 != p2 {
+                    assert_icon_order(&[triple[p0], triple[p1], triple[p2]]);
+                }
+            }
+        }
+    }
+    let four = [kinds[0], kinds[2], kinds[5], kinds[7]];
+    for perm in [[0, 1, 2, 3], [3, 2, 1, 0], [1, 3, 0, 2], [2, 0, 3, 1], [0, 3, 1, 2], [2, 1, 3, 0]] {
+        assert_icon_order(&perm.map(|i| four[i]));
+    }
+}
+
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(300))]
 
