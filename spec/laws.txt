@@ -1500,3 +1500,4 @@ tests/laws_opengl.rs::stencil_read_type_table_is_exact exhaustive GL.READ.STENCI
 tests/laws_opengl.rs::bitmap_type_is_rejected_for_non_index_reads exhaustive GL.READ.BITMAP
 tests/laws_d2d.rs::bitmap_draw_nearest_sampling_matches_independent_reference exhaustive D2D.BITMAP.NEAREST
 tests/laws_d2d.rs::bitmap_draw_linear_sampling_matches_independent_reference exhaustive D2D.BITMAP.LINEAR
+tests/laws_d2d.rs::bitmap_mixed_axis_opacity_matches_independent_reference exhaustive D2D.BITMAP.OPACITY

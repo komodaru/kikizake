@@ -573,6 +573,112 @@ fn bitmap_draw_linear_sampling_matches_independent_reference() {
     }
 }
 
+
+fn bitmap_opacity_reference_sample(
+    source: &[[u8; 4]], sw: usize, sh: usize, world: [f32; 6], dst: [f32; 4], src: [f32; 4],
+    interp_linear: bool, opacity: f32, x: usize, y: usize,
+) -> [u8; 4] {
+    let sx = (dst[2] - dst[0]) / (src[2] - src[0]);
+    let sy = (dst[3] - dst[1]) / (src[3] - src[1]);
+    let bm = [sx, 0.0, 0.0, sy, dst[0] - src[0] * sx, dst[1] - src[1] * sy];
+    let mul_ref = |a: [f32; 6], b: [f32; 6]| [
+        a[0] * b[0] + a[1] * b[2],
+        a[0] * b[1] + a[1] * b[3],
+        a[2] * b[0] + a[3] * b[2],
+        a[2] * b[1] + a[3] * b[3],
+        a[4] * b[0] + a[5] * b[2] + b[4],
+        a[4] * b[1] + a[5] * b[3] + b[5],
+    ];
+    let m = mul_ref(bm, world);
+    let (cx, cy) = (x as f64 + 0.5, y as f64 + 0.5);
+    let (u, v) = if interp_linear {
+        let [a, b, c, d, tx, ty] = m;
+        let inv_det = 1.0 / (a * d - b * c);
+        let inverse = [d * inv_det, -b * inv_det, -c * inv_det, a * inv_det, (c * ty - d * tx) * inv_det, (b * tx - a * ty) * inv_det];
+        let x32 = x as f32 + 0.5;
+        let y32 = y as f32 + 0.5;
+        (f64::from(x32 * inverse[0] + y32 * inverse[2] + inverse[4]), f64::from(x32 * inverse[1] + y32 * inverse[3] + inverse[5]))
+    } else {
+        let m64 = m.map(f64::from);
+        let det = m64[0] * m64[3] - m64[1] * m64[2];
+        let (px, py) = (cx - m64[4], cy - m64[5]);
+        ((m64[3] * px - m64[2] * py) / det, (-m64[1] * px + m64[0] * py) / det)
+    };
+    let texel = |i: i64, j: i64| {
+        let ix = i.clamp(0, sw as i64 - 1) as usize;
+        let iy = j.clamp(0, sh as i64 - 1) as usize;
+        source[iy * sw + ix]
+    };
+    let apply_opacity = |sample: f32| ((sample * opacity) * 255.0).round_ties_even() as u8;
+    if !interp_linear {
+        return texel(u.floor() as i64, v.floor() as i64).map(|b| apply_opacity(f32::from(b) / 255.0));
+    }
+    let (u, v) = (u - 0.5, v - 0.5);
+    let (i, j) = (u.floor() as i64, v.floor() as i64);
+    let fraction = |v: f64, floor: bool| {
+        let bias = if floor { 0.0 } else { 0.5 };
+        ((v - v.floor()) * 256.0 + bias).floor() as u32
+    };
+    let (fu, fv) = (fraction(u, true), fraction(v, false));
+    let (a, b, c, d) = (texel(i, j), texel(i + 1, j), texel(i, j + 1), texel(i + 1, j + 1));
+    std::array::from_fn(|k| {
+        let (a, b, c, d) = (u32::from(a[k]), u32::from(b[k]), u32::from(c[k]), u32::from(d[k]));
+        let sample = ((a * (256 - fv) + c * fv) >> 1) * (256 - fu)
+            + ((b * (256 - fv) + d * fv) >> 1) * fu;
+        let sample = u16::try_from(sample >> 8).unwrap_or_default();
+        apply_opacity(f32::from(sample) / (128.0 * 255.0))
+    })
+}
+
+/// A mixed-axis world transform selects the weighted bitmap interpolation path. There an opacity
+/// below one is applied to the normalized sample with seven fraction bits retained (nearest uses
+/// the byte-normalized sample), rather than by the ordinary integer byte scaling. Interior pixels
+/// are compared exactly for nearest and linear sampling over several opacity values.
+#[test]
+fn bitmap_mixed_axis_opacity_matches_independent_reference() {
+    let (tw, th, sw, sh) = (12usize, 12usize, 4usize, 3usize);
+    let source: Vec<[u8; 4]> = (0..sw * sh).map(|i| {
+        let v = (17 + i * 23) as u8;
+        [v, v ^ 0x5a, v.rotate_left(3), 255]
+    }).collect();
+    let source_hex = pixels_hex(&source);
+    let world = [1.0f32, 0.25, -0.125, 1.0, 1.0, 1.0];
+    let dst = [2.0f32, 2.0, 8.0, 8.0];
+    let src = [0.0f32, 0.0, 4.0, 3.0];
+    for opacity in [0.25f32, 0.5, 0.75] {
+        for (linear, mode) in [(false, "nearest"), (true, "linear")] {
+            let out = run(&format!(
+                "d2target {tw} {th}\nd2aa aliased\nd2xform {} {} {} {} {} {}\nd2clear 0 0 0 0\nd2bmp 0 {sw} {sh} {source_hex}\nd2drawbmp 0 {} {} {} {} {opacity} {mode} {} {} {} {}\nd2read\n",
+                world[0], world[1], world[2], world[3], world[4], world[5],
+                dst[0], dst[1], dst[2], dst[3], src[0], src[1], src[2], src[3]
+            ));
+            let rows: Vec<&str> = out.iter().filter(|line| line.len() == tw * 8 && line.chars().all(|c| c.is_ascii_hexdigit())).map(String::as_str).collect();
+            assert_eq!(rows.len(), th);
+            let mut checked = 0usize;
+            for y in 0..th {
+                for x in 0..tw {
+                    // Only pixels comfortably inside the transformed rectangle are sampling
+                    // oracle inputs here; edge rasterization is proved separately.
+                    let cx = x as f32 + 0.5;
+                    let cy = y as f32 + 0.5;
+                    let det = world[0] * world[3] - world[1] * world[2];
+                    let (px, py) = (cx - world[4], cy - world[5]);
+                    let ux = (world[3] * px - world[2] * py) / det;
+                    let uy = (-world[1] * px + world[0] * py) / det;
+                    if ux > dst[0] + 0.35 && ux < dst[2] - 0.35 && uy > dst[1] + 0.35 && uy < dst[3] - 0.35 {
+                        let want = bitmap_opacity_reference_sample(&source, sw, sh, world, dst, src, linear, opacity, x, y);
+                        let gothex = &rows[y][x * 8..x * 8 + 8];
+                        let wanthex: String = want.iter().map(|b| format!("{b:02x}")).collect();
+                        assert_eq!(gothex, wanthex, "opacity {opacity} {mode} pixel {x},{y}");
+                        checked += 1;
+                    }
+                }
+            }
+            assert!(checked >= 8, "opacity {opacity} {mode} checked {checked}");
+        }
+    }
+}
+
 /// The first fault is sticky and suppresses later ordinary drawing until flush. A fill attempted
 /// in the faulted state leaves the previously cleared pixels byte-for-byte unchanged.
 #[test]
