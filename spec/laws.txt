@@ -1528,3 +1528,4 @@ tests/laws_opengl.rs::variant_state_form_dispatch_matches_independent_float_form
 tests/laws_opengl.rs::variant_positional_form_dispatch_matches_independent_float_forms exhaustive GL.VARIANTS
 tests/laws_opengl.rs::variant_matrix_and_fog_forms_match_independent_float_forms exhaustive GL.VARIANTS
 tests/laws_d2d.rs::curved_transformed_bounds_follow_cubic_extrema_bit_exactly exhaustive D2D.BOUNDS.ELLXF D2D.BOUNDS.RRECTXF
+tests/laws_d2d.rs::curved_fill_contains_matches_the_cubic_figure_exactly exhaustive D2D.IN.ELL D2D.IN.ELLNEAR D2D.IN.RRECT

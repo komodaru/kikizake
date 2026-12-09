@@ -2152,6 +2152,86 @@ d2bounds 0 {} {} {} {} {} {}
     assert_eq!(got, want);
 }
 
+
+/// FillContainsPoint of an ellipse or rounded rectangle is exactly FillContainsPoint of the
+/// measured sixteen-point cubic figure, flattened as a path. Compare the primitive and an
+/// independently written cubic path over dense inside/outside/tolerance lattices, including
+/// points close enough to the curve that the flattened outline rather than the ideal ellipse
+/// decides the answer.
+#[test]
+fn curved_fill_contains_matches_the_cubic_figure_exactly() {
+    type P = (f32, f32);
+    let rrect_points = |l: f32, t: f32, r: f32, b: f32, rx: f32, ry: f32| {
+        const IN: f64 = 0.44771525016920655;
+        let half_x = 0.5 * (r - l);
+        let half_y = 0.5 * (b - t);
+        let rx = if half_x < rx { half_x } else { rx };
+        let ry = if half_y < ry { half_y } else { ry };
+        let kx = (f64::from(rx) * IN) as f32;
+        let ky = (f64::from(ry) * IN) as f32;
+        [
+            (l, t + ry), (l, t + ky), (l + kx, t), (l + rx, t),
+            (r - rx, t), (r - kx, t), (r, t + ky), (r, t + ry),
+            (r, b - ry), (r, b - ky), (r - kx, b), (r - rx, b),
+            (l + rx, b), (l + kx, b), (l, b - ky), (l, b - ry),
+        ]
+    };
+    let ellipse_points = |cx: f32, cy: f32, rx: f32, ry: f32| {
+        let (rx, ry) = (rx.abs(), ry.abs());
+        rrect_points(cx - rx, cy - ry, cx + rx, cy + ry, rx, ry)
+    };
+    let ordered_rrect_points = |l: f32, t: f32, r: f32, b: f32, rx: f32, ry: f32| {
+        let (l, r) = if r < l { (r, l) } else { (l, r) };
+        let (t, b) = if b < t { (b, t) } else { (t, b) };
+        rrect_points(l, t, r, b, rx.abs(), ry.abs())
+    };
+    let cubic_figure = |p: [P; 16]| {
+        let mut out = format!(" m {} {}", p[0].0, p[0].1);
+        for k in 0..4 {
+            out.push_str(&format!(" c {} {} {} {} {} {}", p[4 * k + 1].0, p[4 * k + 1].1, p[4 * k + 2].0, p[4 * k + 2].1, p[4 * k + 3].0, p[4 * k + 3].1));
+            if k < 3 {
+                out.push_str(&format!(" {} {}", p[4 * k + 4].0, p[4 * k + 4].1));
+            }
+        }
+        out.push_str(" z");
+        out
+    };
+    let cases: Vec<(String, [P; 16], (f32, f32, f32, f32))> = vec![
+        ("d2ell 0 2 3 1 0.5".into(), ellipse_points(2.0, 3.0, 1.0, 0.5), (1.0, 2.5, 3.0, 3.5)),
+        ("d2ell 0 -1 0.5 -2 1.5".into(), ellipse_points(-1.0, 0.5, -2.0, 1.5), (-3.0, -1.0, 1.0, 2.0)),
+        ("d2rrect 0 0 1 4 5 1 0.5".into(), ordered_rrect_points(0.0, 1.0, 4.0, 5.0, 1.0, 0.5), (0.0, 1.0, 4.0, 5.0)),
+        ("d2rrect 0 4 5 0 1 -99 2".into(), ordered_rrect_points(4.0, 5.0, 0.0, 1.0, -99.0, 2.0), (0.0, 1.0, 4.0, 5.0)),
+        ("d2rrect 0 -1 -1 2 3 0 1.25".into(), ordered_rrect_points(-1.0, -1.0, 2.0, 3.0, 0.0, 1.25), (-1.0, -1.0, 2.0, 3.0)),
+    ];
+    for (create, points, (l, t, r, b)) in cases {
+        let figure = cubic_figure(points);
+        let mut text = format!("{create}\nd2path 1 alt{figure}\n");
+        let mut probes = Vec::new();
+        for ix in 0..=10 {
+            for iy in 0..=10 {
+                let x = (l - 0.625) + ((r - l) + 1.25) * (ix as f32 / 10.0);
+                let y = (t - 0.625) + ((b - t) + 1.25) * (iy as f32 / 10.0);
+                probes.push((x, y));
+            }
+        }
+        probes.extend([(l, t), (r, t), (l, b), (r, b), ((l + r) * 0.5, (t + b) * 0.5), (l - 0.25, (t + b) * 0.5), (r + 0.25, (t + b) * 0.5)]);
+        for tol in [0.0f32, 0.125, 0.25, 0.5] {
+            for &(x, y) in &probes {
+                text.push_str(&format!("d2in 0 {x} {y} {tol}\nd2in 1 {x} {y} {tol}\n"));
+            }
+        }
+        let got: Vec<u32> = run(&text).into_iter().filter_map(|line| line.strip_prefix("in 00000000 ").and_then(|v| v.parse().ok())).collect();
+        assert_eq!(got.len() % 2, 0);
+        let mut yes = 0;
+        let mut no = 0;
+        for pair in got.chunks_exact(2) {
+            assert_eq!(pair[0], pair[1], "{create}");
+            if pair[0] != 0 { yes += 1 } else { no += 1 }
+        }
+        assert!(yes > 100 && no > 100, "{create}: yes {yes} no {no}");
+    }
+}
+
 /// Stroke-style creation preserves arbitrary numeric values bit for bit, validates custom dash
 /// presence exactly, and expands every predefined dash style to its measured pattern.
 #[test]
