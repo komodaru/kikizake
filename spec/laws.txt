@@ -1538,3 +1538,4 @@ tests/laws_opengl.rs::triangle_fixed_point_edge_walk_is_exact exhaustive GL.RAST
 tests/laws_opengl.rs::polygon_quads_and_strips_are_exactly_clipped_triangle_fans exhaustive GL.RASTER.POLYGON
 tests/laws_opengl.rs::initial_rgba_lighting_bits_are_exact exhaustive GL.LIGHTING
 tests/laws_opengl.rs::initial_color_index_lighting_indices_are_exact exhaustive GL.LIGHTING
+tests/laws_d2d.rs::round_widening_special_case_sink_is_bit_exact exhaustive D2D.WIDEN.ROUND

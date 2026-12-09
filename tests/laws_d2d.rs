@@ -2296,6 +2296,94 @@ fn curved_lengths_match_the_cubic_figure_bit_exactly() {
 }
 
 
+
+/// Round widening uses its compact-shape special case rather than the general widener. This
+/// independently rebuilds the grown outer rounded rectangle, the optional shrunken rounded or
+/// sharp inner rectangle, the one-time FORCE_ROUND_LINE_JOIN flag, f32 half-width arithmetic,
+/// radius clamping, positive-zero degenerate tops, and point-by-point world transforms; every
+/// emitted sink word is compared bit-exactly.
+#[test]
+fn round_widening_special_case_sink_is_bit_exact() {
+    type P = (f32, f32);
+    let hx = |v: f32| format!("{:08x}", v.to_bits());
+    let rrect_points = |l: f32, t: f32, r: f32, b: f32, rx: f32, ry: f32| {
+        const IN: f64 = 0.44771525016920655;
+        let half_x = 0.5 * (r - l);
+        let half_y = 0.5 * (b - t);
+        let rx = if half_x < rx { half_x } else { rx };
+        let ry = if half_y < ry { half_y } else { ry };
+        let kx = (f64::from(rx) * IN) as f32;
+        let ky = (f64::from(ry) * IN) as f32;
+        [
+            (l, t + ry), (l, t + ky), (l + kx, t), (l + rx, t),
+            (r - rx, t), (r - kx, t), (r, t + ky), (r, t + ry),
+            (r, b - ry), (r, b - ky), (r - kx, b), (r - rx, b),
+            (l + rx, b), (l + kx, b), (l, b - ky), (l, b - ry),
+        ]
+    };
+    let apply = |m: [f32; 6], (x, y): P| ((x * m[0] + y * m[2]) + m[4], (x * m[1] + y * m[3]) + m[5]);
+    let rounded_text = |p: [P; 16], m: Option<[f32; 6]>| {
+        let pt = |p: P| m.map_or(p, |m| apply(m, p));
+        let c = |a: P, b: P, c: P| format!(" C {} {} {} {} {} {}", hx(pt(a).0), hx(pt(a).1), hx(pt(b).0), hx(pt(b).1), hx(pt(c).0), hx(pt(c).1));
+        let l = |p: P| format!(" L {} {}", hx(pt(p).0), hx(pt(p).1));
+        format!(" B {} {} 0{}{}{}{}{}{}{} E 1", hx(pt(p[0]).0), hx(pt(p[0]).1),
+            c(p[1], p[2], p[3]), l(p[4]), c(p[5], p[6], p[7]), l(p[8]), c(p[9], p[10], p[11]), l(p[12]), c(p[13], p[14], p[15]))
+    };
+    let reference = |kind: &str, v: [f32; 6], width: f32, m: Option<[f32; 6]>| {
+        let (l, t, r, b, rx, ry) = if kind == "ell" {
+            let (rx, ry) = (v[2].abs(), v[3].abs());
+            (v[0] - rx, v[1] - ry, v[0] + rx, v[1] + ry, rx, ry)
+        } else {
+            let (l, r) = if v[2] < v[0] { (v[2], v[0]) } else { (v[0], v[2]) };
+            let (t, b) = if v[3] < v[1] { (v[3], v[1]) } else { (v[1], v[3]) };
+            (l, t, r, b, (0.5 * (r - l)).min(v[4].abs()), (0.5 * (b - t)).min(v[5].abs()))
+        };
+        assert_eq!(rx, ry, "test case is outside the round special case");
+        let aw = width.abs();
+        let hw = aw * 0.5;
+        let radius = hw + rx;
+        let top = if radius == 0.0 { (t - hw) + 0.0 } else { t - hw };
+        let mut text = String::from("widen F 0");
+        let outer = rrect_points(l - hw, top, r + hw, b + hw, radius, radius);
+        text += &rounded_text(outer, m);
+        // The one round-join flag follows the first figure's BeginFigure.
+        let at = text.find(" C").unwrap();
+        text.insert_str(at, " S 2");
+        if r - l > aw && b - t > aw {
+            let (il, it, ir, ib) = (l + hw, t + hw, r - hw, b - hw);
+            if rx > hw {
+                text += &rounded_text(rrect_points(il, it, ir, ib, rx - hw, rx - hw), m);
+            } else {
+                let pt = |p: P| m.map_or(p, |m| apply(m, p));
+                text += &format!(" B {} {} 0", hx(pt((il, it)).0), hx(pt((il, it)).1));
+                for p in [(ir, it), (ir, ib), (il, ib)] {
+                    let q = pt(p);
+                    text += &format!(" L {} {}", hx(q.0), hx(q.1));
+                }
+                text += " E 1";
+            }
+        }
+        text + " hr 00000000"
+    };
+    let cases = [
+        ("ell", [4.0, 4.0, 2.0, 2.0, 0.0, 0.0], 1.0, None),
+        ("ell", [4.0, 4.0, -2.0, 2.0, 0.0, 0.0], -1.0, None),
+        ("rrect", [2.0, 2.0, 6.0, 6.0, 1.0, 1.0], 1.0, None),
+        ("rrect", [2.0, 2.0, 6.0, 6.0, 1.0, 1.0], 2.5, None),
+        ("rrect", [2.0, 2.0, 6.0, 6.0, 1.0, 1.0], 4.0, None),
+        ("rrect", [2.0, 2.0, 6.0, 6.0, 1.0, 1.0], 0.0, None),
+        ("rrect", [2.0, 2.0, 6.0, 6.0, 0.0, 0.0], 1.0, None),
+        ("rrect", [6.0, 6.0, 2.0, 2.0, -99.0, 99.0], 1.0, None),
+        ("rrect", [2.0, 2.0, 6.0, 6.0, 1.0, 1.0], 1.0, Some([1.5, 0.25, -0.5, 2.0, 1.0, -1.0])),
+    ];
+    for (kind, v, width, m) in cases {
+        let create = if kind == "ell" { format!("d2ell 0 {} {} {} {}", v[0], v[1], v[2], v[3]) } else { format!("d2rrect 0 {} {} {} {} {} {}", v[0], v[1], v[2], v[3], v[4], v[5]) };
+        let matrix = m.map_or(String::new(), |m| format!(" {}", m.map(|x| x.to_string()).join(" ")));
+        let out = run(&format!("{create}\nd2widen 0 {width}{matrix}\n"));
+        assert_eq!(out[1], reference(kind, v, width, m), "{create} width {width} matrix {m:?}");
+    }
+}
+
 /// Cubic flattening follows the measured forward-differencing recurrence bit-for-bit: initial
 /// halving to the tolerance, one emitted point per step, adaptive halving and doubling, the
 /// 1/1024 minimum step, and the final endpoint itself. The reference below is written directly
