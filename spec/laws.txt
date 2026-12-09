@@ -1555,3 +1555,4 @@ tests/laws_opengl.rs::wide_aliased_line_runs_and_entering_are_exact exhaustive G
 tests/laws_opengl.rs::aliased_line_stepped_rasterizer_is_exact exhaustive GL.RASTER.LINE
 tests/laws_opengl.rs::aliased_line_stepped_rasterizer_is_exact exhaustive GL.RASTER.LINE.TIE
 tests/laws_d2d.rs::line_stroke_rectangle_construction_is_exact exhaustive D2D.STROKE.LINE
+tests/laws_d2d.rs::nonfinite_strokes_are_suppressed_and_targets_recover exhaustive D2D.STROKE.INF

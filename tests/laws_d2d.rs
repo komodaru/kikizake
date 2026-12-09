@@ -3446,3 +3446,90 @@ fn arcs_and_simplification_tables_match_bit_for_bit() {
     let got: Vec<String> = run(&text).into_iter().filter(|l| l.starts_with("simp ")).collect();
     assert_eq!(got, want);
 }
+
+/// Nonfinite stroke input is rejected before widening or rasterization: a nonfinite stroke
+/// width, filled or hollow path coordinate (including cubic controls), direct primitive bound,
+/// ellipse box made nonfinite by finite-but-overflowing construction, attached geometry
+/// transform, or render-target transform draws nothing and does not fault the target. Infinite
+/// rounded-corner radii are the measured exception: they clamp to the rectangle bounds and draw
+/// the same stroke as the finite clamped radii.
+#[test]
+fn nonfinite_strokes_are_suppressed_and_targets_recover() {
+    let unchanged: Vec<String> = (0..4).map(|_| "1ec80aff".repeat(4)).collect();
+    let pixels = |out: &[String]| {
+        let at = out.iter().position(|l| l.starts_with("px ")).unwrap();
+        out[at + 1..at + 5].to_vec()
+    };
+    let check_noop = |setup: &str, draw: &str| {
+        let out = run(&format!(
+            "d2target 4 4\nd2aa aliased\nd2clear 10 200 30 255\n{setup}{draw}\nd2read\n"
+        ));
+        assert_eq!(pixels(&out), unchanged, "{setup}{draw}");
+    };
+
+    // Width infinity and NaN suppress strokes of path and curved primitive geometry alike.
+    for width in ["0x7f800000", "0xff800000", "0x7fc00000"] {
+        check_noop(
+            "d2path 0 alt m 0 0 4 0 4 4 z\n",
+            &format!("d2drawg 0 {width} 255 0 0 255\n"),
+        );
+        check_noop("", &format!("d2drawell 2 2 1 1 {width} 255 0 0 255\n"));
+    }
+
+    // Nonfinite coordinates in the filled contour, a hollow contour, and a cubic control all
+    // suppress the stroke. Hollow figures do not contribute to fills, but they are stroked.
+    for path in [
+        "d2path 0 alt m 0x7f800000 0 4 0 4 4 z\n",
+        "d2path 0 alt m 0 0 4 0 4 4 z h 1 1 0x7fc00000 2 2 2 o\n",
+        "d2path 0 alt m 0 0 c 1 0x7f800000 2 2 4 2 z\n",
+    ] {
+        check_noop(path, "d2drawg 0 1 255 0 0 255\n");
+    }
+
+    // Direct ellipse and rounded-rectangle bounds, and NaN rounded radii, are rejected. The
+    // rectangle primitive's separate specialized clause is intentionally not exercised here.
+    check_noop("", "d2drawell 0x7f800000 2 1 1 1 255 0 0 255\n");
+    check_noop("", "d2drawell 2 2 1 0x7fc00000 1 255 0 0 255\n");
+    check_noop("", "d2drawrrect 0 0 0x7f800000 3 1 1 1 255 0 0 255\n");
+    check_noop("", "d2drawrrect 0 0 3 3 0x7fc00000 1 1 255 0 0 255\n");
+
+    // An ellipse whose center/radius inputs are finite but whose box overflows to infinity is
+    // nonfinite geometry for stroking.
+    check_noop(
+        "d2ell 0 -3.4e38 0 3.4e38 1\n",
+        "d2drawg 0 1 255 0 0 255\n",
+    );
+
+    // A nonfinite attached geometry transform and a nonfinite render-target transform both
+    // suppress the draw. Restoring the target transform leaves the session fully usable.
+    check_noop(
+        concat!(
+            "d2rect 1 0 0 4 4\n",
+            "d2xf 0 1 0x7f800000 0 0 1 0 0\n",
+        ),
+        "d2drawg 0 1 255 0 0 255\n",
+    );
+    let out = run(concat!(
+        "d2target 4 4\nd2aa aliased\nd2clear 10 200 30 255\n",
+        "d2path 0 alt m 0 0 4 0 4 4 z\n",
+        "d2xform 0x7fc00000 0 0 1 0 0\nd2drawg 0 1 255 0 0 255\nd2read\n",
+        "d2xform 1 0 0 1 0 0\nd2drawg 0 1 255 0 0 255\nd2read\n",
+    ));
+    let marks: Vec<usize> = out.iter().enumerate().filter_map(|(i, l)| l.starts_with("px ").then_some(i)).collect();
+    assert_eq!(marks.len(), 2);
+    assert_eq!(out[marks[0] + 1..marks[0] + 5].to_vec(), unchanged);
+    assert_ne!(out[marks[1] + 1..marks[1] + 5].to_vec(), unchanged, "finite stroke resumes");
+
+    // Positive and negative infinite corner radii clamp exactly like the finite half-size radii
+    // of this 2x2 rectangle; NaN radii above remain suppressed.
+    let infinite = run(concat!(
+        "d2target 4 4\nd2aa aliased\nd2clear 10 200 30 255\n",
+        "d2drawrrect 1 1 3 3 0x7f800000 0x7f800000 1 255 0 0 255\nd2read\n",
+    ));
+    let clamped = run(concat!(
+        "d2target 4 4\nd2aa aliased\nd2clear 10 200 30 255\n",
+        "d2drawrrect 1 1 3 3 1 1 1 255 0 0 255\nd2read\n",
+    ));
+    assert_eq!(pixels(&infinite), pixels(&clamped));
+    assert_ne!(pixels(&infinite), unchanged, "infinite radii still stroke");
+}
