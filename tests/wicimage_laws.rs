@@ -1436,6 +1436,62 @@ fn encoder_blackwhite_floyd_steinberg_is_exact() {
     }
 }
 
+
+/// Indexed encoding of a non-indexed source uses the colors' first-appearance palette with
+/// alpha dropped, then Floyd-Steinberg into the nearest 4-bit cell center (squared distance,
+/// first entry on a tie), with error measured against the chosen entry. Small finite lattices
+/// cover every indexed depth and repeated/out-of-order colors.
+#[test]
+fn encoder_indexed_palette_order_and_dithering_are_exact() {
+    let base = [[250, 0, 0], [0, 250, 0], [0, 0, 250], [250, 250, 0], [0, 250, 250], [250, 0, 250]];
+    for (nf, ncolors) in [("idx1", 2usize), ("idx2", 4), ("idx4", 5), ("idx8", 6)] {
+        for w in 1..=7usize {
+            for h in 1..=5usize {
+                let mut src = Img::new(w as u32, h as u32, "bgra");
+                let mut order = Vec::<[i32; 3]>::new();
+                for k in 0..w * h {
+                    let mut c = base[(k * 5 + w + h) % ncolors];
+                    if k % 3 == 0 {
+                        c = base[(k + 1) % ncolors];
+                    }
+                    if !order.contains(&c) {
+                        order.push(c);
+                    }
+                    src.px[k * 4..k * 4 + 4].copy_from_slice(&[c[2] as u8, c[1] as u8, c[0] as u8, 255]);
+                }
+                let out = wi::encode_source(&src, nf).unwrap();
+                let want_pal: Vec<u32> = order.iter().map(|c| 0xff00_0000 | (c[0] as u32) << 16 | (c[1] as u32) << 8 | c[2] as u32).collect();
+                assert_eq!(out.pal.as_ref().unwrap(), &want_pal, "{nf} {w}x{h}");
+                let pal: Vec<[i32; 3]> = order.clone();
+                let srcf = |x: usize, y: usize| {
+                    let p = src.get(x as u32, y as u32);
+                    [p[2] as i32, p[1] as i32, p[0] as i32]
+                };
+                let want = reference_dither(w, h, &srcf, &pal);
+                for (k, n) in want.into_iter().enumerate() {
+                    assert_eq!(out.get(k as u32 % w as u32, k as u32 / w as u32)[0], n as u8, "{nf} {w}x{h} pixel {k}");
+                }
+            }
+        }
+    }
+}
+
+/// Equal-distance palette entries resolve to the first entry, because the nearest-entry scan is
+/// ordered. The two endpoints bracket the 4-bit cell center symmetrically.
+#[test]
+fn encoder_palette_nearest_tie_takes_the_first_entry() {
+    let mut src = Img::new(1, 1, "bgra");
+    // Red channel 128 is the center of cell 7 (17*7=119 is not tied); use green/blue zeros and
+    // a two-entry red palette whose distances are equal at 128.
+    src.px.copy_from_slice(&[0, 0, 128, 255]);
+    let out = wi::encode_source(&src, "idx1").unwrap();
+    assert_eq!(out.pal.as_ref().unwrap(), &[0xff00_0000 | 128 << 16]);
+    // With only one source color there is one entry; exercise the shared ordered nearest scan
+    // directly at its exact tie point instead.
+    let ix = wi::dither(1, 1, &|_, _| [128, 0, 0], &[[128, 0, 0], [144, 0, 0]], &|_, _| false);
+    assert_eq!(ix, vec![Some(0)]);
+}
+
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(300))]
 
