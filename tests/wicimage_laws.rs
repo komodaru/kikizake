@@ -1667,6 +1667,55 @@ fn ico_bmp_pixels_alpha_mask_and_frames_are_exact() {
     assert!(d.frames.into_iter().all(|f| f.unwrap().pixels().unwrap().fmt == "bgra"));
 }
 
+
+fn ico_png_file(depth: u8, ctype: u8, filtered: &[u8], extra: &[(&[u8; 4], Vec<u8>)]) -> Vec<u8> {
+    let png = kikizake::generators::wicimage_png(1, 1, depth, ctype, false, extra, filtered, 1 << 16);
+    kikizake::generators::wicimage_ico(&[(1, 1, 32, png)])
+}
+
+/// An icon PNG entry is accepted only when its PNG decodes to 32bppBGRA. Across the finite
+/// color-type/depth matrix that is exactly 8-bit gray+alpha and RGBA; RGB with a transparency
+/// key also reaches BGRA, while every other combination is WINCODEC_ERR_BADIMAGE.
+#[test]
+fn ico_png_rejected_color_type_depth_matrix_is_exact() {
+    for ctype in 0..=8u8 {
+        for depth in [1u8, 2, 4, 8, 16] {
+            let channels = kikizake::generators::wicimage_png_channels(ctype) as usize;
+            let row_bytes = (depth as usize * channels).div_ceil(8);
+            let mut extra = Vec::new();
+            if ctype == 3 {
+                extra.push((b"PLTE" as &[u8; 4], vec![0, 0, 0, 255, 255, 255]));
+            }
+            let file = ico_png_file(depth, ctype, &vec![0; 1 + row_bytes], &extra);
+            let got = wi::decode(&file).unwrap();
+            let accepted = depth == 8 && matches!(ctype, 4 | 6);
+            if accepted {
+                let d = match got { Ok(d) => d, Err(hr) => panic!("ctype {ctype} depth {depth}: {hr:x}") };
+                assert_eq!(d.frames.len(), 1);
+            } else {
+                assert_eq!(match got { Err(hr) => hr, Ok(_) => panic!("ctype {ctype} depth {depth} decoded") }, wi::BAD_IMAGE, "ctype {ctype} depth {depth}");
+            }
+        }
+    }
+    let trns = (b"tRNS" as &[u8; 4], vec![0, 0, 0, 0, 0, 0]);
+    let file = ico_png_file(8, 2, &[0, 1, 2, 3], &[trns]);
+    assert!(wi::decode(&file).unwrap().is_ok());
+}
+
+/// A PNG icon entry is converted into the icon's 32bppBGRA frame: RGBA bytes are reordered to
+/// BGRA, gray+alpha expands gray into all color channels, and the frame carries 96 dpi.
+#[test]
+fn ico_png_entries_convert_to_bgra_pixels() {
+    let file = ico_png_file(8, 6, &[0, 10, 20, 30, 40], &[]);
+    let img = wi::decode(&file).unwrap().unwrap().frames[0].clone().unwrap().pixels().unwrap();
+    assert_eq!((img.w, img.h, img.fmt, img.dpi), (1, 1, "bgra", (96.0, 96.0)));
+    assert_eq!(img.get(0, 0), [30, 20, 10, 40]);
+
+    let file = ico_png_file(8, 4, &[0, 77, 99], &[]);
+    let img = wi::decode(&file).unwrap().unwrap().frames[0].clone().unwrap().pixels().unwrap();
+    assert_eq!(img.get(0, 0), [77, 77, 77, 99]);
+}
+
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(300))]
 
