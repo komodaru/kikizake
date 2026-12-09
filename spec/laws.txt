@@ -1476,3 +1476,4 @@ tests/laws_d2d.rs::bitmap_creation_validation_table_is_exact exhaustive D2D.BITM
 tests/laws_d2d.rs::bitmap_copy_lattice_matches_independent_clipping_reference exhaustive D2D.BITMAP
 tests/laws_d2d.rs::flush_reports_first_fault_with_captured_tags_and_clears_it exhaustive D2D.RT.FLUSH
 tests/laws_d2d.rs::bitmap_brush_nearest_extend_matrix_is_exact exhaustive D2D.BBRUSH
+tests/laws_d2d.rs::first_fault_is_sticky_and_suppresses_drawing_until_flush exhaustive D2D.RT.FAULT

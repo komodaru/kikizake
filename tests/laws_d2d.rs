@@ -443,6 +443,33 @@ fn bitmap_brush_nearest_extend_matrix_is_exact() {
     }
 }
 
+
+/// The first fault is sticky and suppresses later ordinary drawing until flush. A fill attempted
+/// in the faulted state leaves the previously cleared pixels byte-for-byte unchanged.
+#[test]
+fn first_fault_is_sticky_and_suppresses_drawing_until_flush() {
+    let out = run(concat!(
+        "d2target 2 2
+d2clear 9 8 7 255
+",
+        "d2aa per
+d2tags 5 6
+d2fillmesh 1 2 3 4 0 0 2 0 0 2
+",
+        "d2fill 0 0 2 2 200 100 50 255
+d2read
+",
+        "d2flush
+d2fill 0 0 2 2 200 100 50 255
+d2read
+"
+    ));
+    let rows: Vec<&str> = out.iter().filter(|line| line.len() == 16 && line.chars().all(|c| c.is_ascii_hexdigit())).map(String::as_str).collect();
+    assert_eq!(rows[0..2], ["070809ff070809ff", "070809ff070809ff"], "faulted fill changed pixels: {out:?}");
+    assert_eq!(rows[2..4], ["3264c8ff3264c8ff", "3264c8ff3264c8ff"], "post-flush fill did not draw: {out:?}");
+    assert!(out.iter().any(|line| line == "end 88990001"), "{out:?}");
+}
+
 proptest! {
     #[test]
     fn hollow_figures_preserve_filled_queries(
