@@ -1405,3 +1405,4 @@ tests/wicimage_laws.rs::png_adam7_positions_are_exhaustive_on_small_images exhau
 tests/wicimage_laws.rs::png_palette_transparency_and_phys_are_exact exhaustive WICIMAGE.PNG.PALETTE WICIMAGE.PNG.PHYS
 tests/wicimage_laws.rs::png_rgb_transparency_keys_are_exact exhaustive WICIMAGE.PNG.TRNS
 tests/wicimage_laws.rs::png_gray_transparency_tables_are_exact exhaustive WICIMAGE.PNG.TRNS.GRAY
+tests/wicimage_laws.rs::png_crc_is_ignored_and_bad_adler_zeroes_pixels exhaustive WICIMAGE.PNG.ZERO

@@ -447,6 +447,45 @@ fn png_gray_transparency_tables_are_exact() {
     assert_eq!(img.get(1, 0), le(key + 1, 0xffff));
 }
 
+
+fn png_chunk_positions(b: &[u8]) -> Vec<(usize, usize, usize)> {
+    let mut out = Vec::new();
+    let mut p = 8usize;
+    while p + 12 <= b.len() {
+        let len = u32::from_be_bytes([b[p], b[p + 1], b[p + 2], b[p + 3]]) as usize;
+        if p + 12 + len > b.len() { break }
+        out.push((p, p + 8, len));
+        p += 12 + len;
+    }
+    out
+}
+
+/// PNG CRCs are not checked at all: even with every chunk CRC corrupted the picture is
+/// unchanged. If the inflated stream completes but its Adler-32 is wrong, the frame still
+/// exists and every pixel is zero.
+#[test]
+fn png_crc_is_ignored_and_bad_adler_zeroes_pixels() {
+    let filtered = [0u8, 11, 22, 0, 33, 44];
+    let full = png_test_file(2, 2, 8, 0, false, &[], &filtered);
+    let img = png_decode(&full);
+    assert_eq!(rows_of(&img), vec![vec![11, 22], vec![33, 44]]);
+
+    let mut bad_crc = full.clone();
+    for (at, data, len) in png_chunk_positions(&full) {
+        bad_crc[data + len] ^= 0xff;
+        let _ = at;
+    }
+    assert_eq!(rows_of(&png_decode(&bad_crc)), rows_of(&img), "CRCs are ignored");
+
+    let mut bad_adler = full.clone();
+    let idats: Vec<_> = png_chunk_positions(&full).into_iter().filter(|&(at, _, _)| &full[at + 4..at + 8] == b"IDAT").collect();
+    let &(_, data, len) = idats.last().unwrap();
+    bad_adler[data + len - 1] ^= 0xff;
+    let img = png_decode(&bad_adler);
+    assert_eq!((img.w, img.h, img.fmt), (2, 2, "gray8"));
+    assert_eq!(rows_of(&img), vec![vec![0, 0], vec![0, 0]]);
+}
+
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(300))]
 
