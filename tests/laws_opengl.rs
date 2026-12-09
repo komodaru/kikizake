@@ -4327,6 +4327,68 @@ fn blend_apply_source_rounding_and_destination_alpha_are_exact() {
     }
 }
 
+
+fn reference_small_blend_factor(f: u32, s: f64, sa: f64, d: f64, da: f64) -> f64 {
+    match f {
+        ZERO => 0.0,
+        ONE => 1.0,
+        SRC_COLOR => s,
+        ONE_MINUS_SRC_COLOR => 1.0 - s,
+        SRC_ALPHA => sa,
+        ONE_MINUS_SRC_ALPHA => 1.0 - sa,
+        DST_ALPHA => da,
+        ONE_MINUS_DST_ALPHA => 1.0 - da,
+        DST_COLOR => d,
+        ONE_MINUS_DST_COLOR => 1.0 - d,
+        _ => sa.min(1.0 - da),
+    }
+}
+
+/// On 5-bit channels, blending normalizes the byte-rounded source and the raw small-channel
+/// destination, applies the floating factor pair, then truncates after either one half or the
+/// ordered-dither threshold. The finite lattice crosses all factor kinds, source rounding points,
+/// destination levels, and both dither biases.
+#[test]
+fn small_channel_blend_tables_match_independent_reference() {
+    use kikizake::model::opengl::{Ctx, Pfd};
+    let pf = Pfd {
+        flags: 0, ty: 0, color: 16,
+        rgba: [(5, 10), (5, 5), (5, 0), (0, 0)],
+        accum: 0, accum_rgba: [0; 4], depth: 16, stencil: 8,
+    };
+    let mut ctx = Ctx::new(pf, 16);
+    let srcs = [0u32, 1, 0x302, 0x303, 0x304, 0x305, 0x306, 0x307, 0x308];
+    let dsts = [0u32, 1, 0x302, 0x303, 0x304, 0x305];
+    let cs = [0.0f32, 1.0 / 255.0, 0.25, 0.5, 0.75, 1.0];
+    let ds = [0u32, 1, 15, 16, 30, 31];
+    for &sf in &srcs {
+        for &df in &dsts {
+            ctx.blend = (sf, df);
+            for &cv in &cs {
+                for &av in &cs {
+                    for &dv in &ds {
+                        for bias in [None, Some(0.03125f32), Some(0.96875)] {
+                            let c = [cv, 1.0 - cv, cv, av];
+                            let d = [dv, 31 - dv, dv, 0];
+                            let got = ctx.blend(c, d, bias).unwrap();
+                            let dc = [(d[0] as f64) / 31.0, (d[1] as f64) / 31.0, (d[2] as f64) / 31.0, 1.0];
+                            let mut want = [0u32; 4];
+                            for k in 0..3 {
+                                let sv = ((c[k] * 255.0 + 0.5).floor() as f64) / 255.0;
+                                let sa = ((c[3] * 255.0 + 0.5).floor() as f64) / 255.0;
+                                let x = sv * reference_small_blend_factor(sf, sv, sa, dc[k], dc[3])
+                                    + dc[k] * reference_small_blend_factor(df, sv, sa, dc[k], dc[3]);
+                                want[k] = (x.clamp(0.0, 1.0) * 31.0 + f64::from(bias.unwrap_or(0.5))).floor() as u32;
+                            }
+                            assert_eq!(got, want, "factor {sf:#x}/{df:#x} c {c:?} d {d:?} bias {bias:?}");
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 /// every comparison enum is recorded by alpha, depth and stencil functions; values outside
 /// GL_NEVER..GL_ALWAYS are invalid and preserve the previous value.
 #[test]
