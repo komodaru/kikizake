@@ -972,6 +972,85 @@ fn dds_short_mip_levels_have_exact_frame_errors() {
     }
 }
 
+
+fn dds_dx10_file(w: u32, h: u32, mips: u32, fmt: u32, array: u32, data: &[u8]) -> Vec<u8> {
+    let mut v = dds_file(w, h, mips, Some(b"DX10"), &[]);
+    assert_eq!(v.len(), 128);
+    for x in [fmt, 3, 0, array, 0] {
+        v.extend_from_slice(&x.to_le_bytes());
+    }
+    v.extend_from_slice(data);
+    v
+}
+
+fn bc1_solid(color: u16) -> [u8; 8] {
+    let mut b = [0u8; 8];
+    b[..2].copy_from_slice(&color.to_le_bytes());
+    b
+}
+
+fn bc_solid(kind: u8, color: u16) -> Vec<u8> {
+    let c = bc1_solid(color);
+    if kind == 1 {
+        c.to_vec()
+    } else {
+        let mut b = if kind == 2 { vec![0xff; 8] } else { vec![255, 0, 0, 0, 0, 0, 0, 0] };
+        b.extend(c);
+        b
+    }
+}
+
+/// DX10 DDS accepts exactly BC1/BC2/BC3 UNORM over the finite DXGI format lane tested here
+/// (0..=130), decoding them as straight BGRA; every other format value is the measured
+/// bad-header error. An array size of zero makes the whole file unknown.
+#[test]
+fn dds_dx10_format_acceptance_is_exact() {
+    for fmt in 0..=130u32 {
+        let kind = match fmt { 71 => 1, 74 => 2, 77 => 3, _ => 0 };
+        let data = if kind == 0 { Vec::new() } else { bc_solid(kind, 0xf800) };
+        let file = dds_dx10_file(4, 4, 1, fmt, 1, &data);
+        let got = wi::decode(&file).unwrap();
+        if kind == 0 {
+            assert_eq!(match got { Err(hr) => hr, Ok(_) => panic!("fmt {fmt} decoded") }, 0x8898_2f61, "fmt {fmt}");
+        } else {
+            let img = got.unwrap().frames[0].clone().unwrap().pixels().unwrap();
+            assert_eq!(img.fmt, "bgra", "fmt {fmt}");
+        }
+    }
+    let file = dds_dx10_file(4, 4, 1, 71, 0, &bc1_solid(0xf800));
+    let got = wi::decode(&file).unwrap();
+    assert_eq!(match got { Err(hr) => hr, Ok(_) => panic!("array zero decoded") }, 0x8898_2f07);
+}
+
+/// A DX10 array of mip chains is framed slice by slice and level by level, including arrays
+/// past 64 slices. Distinct solid colors make the frame order observable.
+#[test]
+fn dds_dx10_array_mip_frame_order_is_exact() {
+    let colors = [0xf800u16, 0x07e0, 0x001f, 0xffff];
+    let mut data = Vec::new();
+    for &c in &colors {
+        data.extend(bc1_solid(c));
+    }
+    let file = dds_dx10_file(4, 4, 2, 71, 2, &data);
+    let d = wi::decode(&file).unwrap().unwrap();
+    assert_eq!(d.frames.len(), 4);
+    let bgra = [[0, 0, 255, 255], [0, 255, 0, 255], [255, 0, 0, 255], [255, 255, 255, 255]];
+    for (i, frame) in d.frames.into_iter().enumerate() {
+        let img = frame.unwrap().pixels().unwrap();
+        assert_eq!((img.w, img.h), if i % 2 == 0 { (4, 4) } else { (2, 2) }, "frame {i}");
+        assert_eq!(img.get(0, 0), bgra[i], "frame {i}");
+    }
+
+    let mut data = Vec::new();
+    for _ in 0..65 {
+        data.extend(bc1_solid(0xf800));
+    }
+    let file = dds_dx10_file(1, 1, 1, 71, 65, &data);
+    let d = wi::decode(&file).unwrap().unwrap();
+    assert_eq!(d.frames.len(), 65);
+    assert!(d.frames.into_iter().all(|f| matches!(f, Ok(wi::Frame::Pixels(_)))));
+}
+
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(300))]
 

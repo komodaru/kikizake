@@ -1423,3 +1423,5 @@ tests/wicimage_laws.rs::tiff_refused_photometrics_have_exact_frame_errors exhaus
 tests/wicimage_laws.rs::dds_short_headers_are_streamread_at_every_cut exhaustive WICIMAGE.DDS.SHORT
 tests/wicimage_laws.rs::dds_fourcc_acceptance_and_premultiplied_aliases_are_exact exhaustive WICIMAGE.DDS.OTHER
 tests/wicimage_laws.rs::dds_short_mip_levels_have_exact_frame_errors exhaustive WICIMAGE.DDS.LEVEL.SHORT
+tests/wicimage_laws.rs::dds_dx10_format_acceptance_is_exact exhaustive WICIMAGE.DDS.DX10
+tests/wicimage_laws.rs::dds_dx10_array_mip_frame_order_is_exact exhaustive WICIMAGE.DDS.FOURCC
