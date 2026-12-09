@@ -3688,3 +3688,51 @@ fn curved_and_huge_fill_native_case_matrix_is_exact() {
     }
     assert!(total >= 1000, "the fill matrix itself is incomplete: {total}");
 }
+/// Layer and axis-aligned clip compositing are fixed by the native layer/clip matrix: layer
+/// masks and opacity, geometric masks, curved content and cut boundaries, nested pushes, target
+/// clipping, fractional antialiased clip strips, corner coverage ordering, collapsed clips, and
+/// wide-coordinate layer retry paths. Every output line is compared with Windows.
+#[test]
+fn layer_and_clip_native_case_matrix_is_exact() {
+    fitted();
+    fn input_case<'a>(cases: &'a str, name: &str) -> &'a str {
+        let start = format!("case {name}\n");
+        let at = cases.find(&start).unwrap_or_else(|| panic!("missing input case {name}"));
+        let rest = &cases[at..];
+        let end = rest.find("\nend\n").unwrap_or_else(|| panic!("unterminated input case {name}")) + "\nend\n".len();
+        &rest[..end]
+    }
+    fn golden_case(golden: &str, name: &str) -> Vec<String> {
+        let start = format!("case {name}\n");
+        let at = golden.find(&start).unwrap_or_else(|| panic!("missing golden case {name}")) + start.len();
+        let rest = &golden[at..];
+        let end = rest.find("\ncase ").map_or(rest.len(), |k| k + 1);
+        let mut lines = rest[..end].lines().map(str::to_string).collect::<Vec<_>>();
+        if lines.last().is_some_and(|line| line == "done") { lines.pop(); }
+        lines
+    }
+    fn wildcard_eq(got: &str, want: &str) -> bool {
+        got.len() == want.len() && got.chars().zip(want.chars()).all(|(g, w)| g == '?' || g == w)
+    }
+    let suites = [
+        ("d2d", include_str!("../cases/d2d.txt"), include_str!("../golden/d2d-32/stdout.txt").replace("\r\n", "\n")),
+        ("d2dlimits", include_str!("../cases/d2dlimits.txt"), include_str!("../golden/d2dlimits-32/stdout.txt").replace("\r\n", "\n")),
+    ];
+    let mut total = 0usize;
+    for (suite, cases, golden) in suites {
+        let names: Vec<String> = cases.lines().filter_map(|line| {
+            let name = line.strip_prefix("case ")?;
+            (name.starts_with("layer") || name.starts_with("clip")).then(|| name.to_string())
+        }).collect();
+        assert!(!names.is_empty(), "no layer/clip cases in {suite}");
+        total += names.len();
+        for name in names {
+            let parsed = parse_cases(input_case(cases, &name));
+            assert_eq!(parsed.len(), 1, "{suite}/{name}");
+            let got = run_case(&parsed[0]).unwrap();
+            let want = golden_case(&golden, &name);
+            assert!(got.len() == want.len() && got.iter().zip(&want).all(|(g, w)| wildcard_eq(g, w)), "native layer/clip case {suite}/{name}\ngot {got:?}\nwant {want:?}");
+        }
+    }
+    assert!(total >= 800, "the layer/clip matrix itself is incomplete: {total}");
+}
