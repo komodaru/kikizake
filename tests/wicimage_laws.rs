@@ -1051,6 +1051,118 @@ fn dds_dx10_array_mip_frame_order_is_exact() {
     assert!(d.frames.into_iter().all(|f| matches!(f, Ok(wi::Frame::Pixels(_)))));
 }
 
+
+fn bc_color_mix(c0: u32, c1: u32, max: u32, p: u32, q: u32, d: u32) -> u32 {
+    (2 * (p * c0 + q * c1) * 255 + d * max - 1) / (2 * d * max)
+}
+
+fn bc1_test_block(c0: u16, c1: u16, idx: u32) -> [u8; 8] {
+    let mut b = [0u8; 8];
+    b[..2].copy_from_slice(&c0.to_le_bytes());
+    b[2..4].copy_from_slice(&c1.to_le_bytes());
+    b[4..8].copy_from_slice(&idx.to_le_bytes());
+    b
+}
+
+/// BC1 color interpolation is exhaustive over every pair of endpoint levels in each channel:
+/// endpoints scale round-half-down from 5/6 bits, the two four-color entries are weighted
+/// thirds in that integer domain, the three-color entry is a half, and its fourth entry is
+/// transparent black.
+#[test]
+fn bc1_interpolation_is_exhaustive_in_every_channel() {
+    let idx = 0xe4u32; // the first four pixels select palette entries 0, 1, 2, 3
+    let mut saw_four = false;
+    let mut saw_three = false;
+    for (shift, bits) in [(11u32, 5u32), (5, 6), (0, 5)] {
+        let n = 1u32 << bits;
+        let max = n - 1;
+        for a in 0..n {
+            for b in 0..n {
+                let c0 = (a << shift) as u16;
+                let c1 = (b << shift) as u16;
+                let out = wi::bc_block(1, &bc1_test_block(c0, c1, idx)).unwrap();
+                let ch = match shift { 11 => 2, 5 => 1, _ => 0 };
+                let e0 = bc_color_mix(a, b, max, 1, 0, 1);
+                let e1 = bc_color_mix(a, b, max, 0, 1, 1);
+                let four = c0 > c1;
+                saw_four |= four;
+                saw_three |= !four;
+                let (e2, e3, a2, a3) = if four {
+                    (bc_color_mix(a, b, max, 2, 1, 3), bc_color_mix(a, b, max, 1, 2, 3), 255, 255)
+                } else {
+                    (bc_color_mix(a, b, max, 1, 1, 2), 0, 255, 0)
+                };
+                for (pixel, level, alpha) in [(0, e0, 255), (1, e1, 255), (2, e2, a2), (3, e3, a3)] {
+                    assert_eq!(out[pixel][ch], level as u8, "shift {shift} a {a} b {b} pixel {pixel}");
+                    assert_eq!(out[pixel][3], alpha, "alpha shift {shift} a {a} b {b} pixel {pixel}");
+                }
+                if !four {
+                    assert_eq!(out[3], [0, 0, 0, 0], "three-color transparency a {a} b {b}");
+                }
+            }
+        }
+    }
+    assert!(saw_four && saw_three);
+}
+
+/// BC2 alpha is every 4-bit value repeated to a byte; BC3 alpha interpolation is exhaustive
+/// over all 65536 endpoint pairs, in both the eight-alpha and six-alpha endpoint orderings.
+#[test]
+fn bc2_and_bc3_alpha_tables_are_exact() {
+    for v in 0..16u8 {
+        let mut blk = [0u8; 16];
+        for b in &mut blk[..8] {
+            *b = v | v << 4;
+        }
+        let out = wi::bc_block(2, &blk).unwrap();
+        assert!(out.iter().all(|p| p[3] == v * 17), "BC2 alpha {v}");
+    }
+
+    let mut abits = 0u64;
+    for i in 0..8u64 {
+        abits |= i << (3 * i);
+    }
+    let mut saw_gt = false;
+    let mut saw_le = false;
+    for a0 in 0..=255u32 {
+        for a1 in 0..=255u32 {
+            let mut blk = [0u8; 16];
+            blk[0] = a0 as u8;
+            blk[1] = a1 as u8;
+            blk[2..8].copy_from_slice(&abits.to_le_bytes()[..6]);
+            let out = wi::bc_block(3, &blk).unwrap();
+            let m = |p: u32, q: u32, d: u32| (p * a0 + q * a1 + d / 2) / d;
+            let want = if a0 > a1 {
+                saw_gt = true;
+                [a0, a1, m(6, 1, 7), m(5, 2, 7), m(4, 3, 7), m(3, 4, 7), m(2, 5, 7), m(1, 6, 7)]
+            } else {
+                saw_le = true;
+                [a0, a1, m(4, 1, 5), m(3, 2, 5), m(2, 3, 5), m(1, 4, 5), 0, 255]
+            };
+            for i in 0..8 {
+                assert_eq!(out[i][3], want[i] as u8, "a0 {a0} a1 {a1} index {i}");
+            }
+        }
+    }
+    assert!(saw_gt && saw_le);
+}
+
+/// Each DDS mip level is a frame in order; BC1 is premultiplied BGRA and BC2/BC3 straight BGRA.
+#[test]
+fn dds_mip_frames_and_formats_are_exact() {
+    for (fourcc, kind, fmt) in [(b"DXT1" as &[u8; 4], 1u8, "pbgra"), (b"DXT3", 2, "bgra"), (b"DXT5", 3, "bgra")] {
+        let bytes_per_block = if kind == 1 { 8 } else { 16 };
+        let data = vec![0u8; 2 * bytes_per_block];
+        let file = dds_file(4, 4, 2, Some(fourcc), &data);
+        let d = wi::decode(&file).unwrap().unwrap();
+        assert_eq!(d.frames.len(), 2);
+        for (i, frame) in d.frames.into_iter().enumerate() {
+            let img = frame.unwrap().pixels().unwrap();
+            assert_eq!((img.w, img.h, img.fmt), if i == 0 { (4, 4, fmt) } else { (2, 2, fmt) });
+        }
+    }
+}
+
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(300))]
 
