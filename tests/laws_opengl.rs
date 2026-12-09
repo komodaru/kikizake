@@ -5107,6 +5107,109 @@ fn z_view_volume_clipping_rejection_and_depth_variation_are_exact() {
 }
 
 
+
+/// Line depth interpolation uses the snapped major-axis length, not the exact geometric length:
+/// the per-pixel change is (z1-z0)*(1/major_length) in float32, the first drawn pixel is the
+/// depth at its own center, and later pixels add the fixed-point step with wrapping 32-bit
+/// arithmetic. The test checks horizontal and vertical lines in both directions, plus a line
+/// first clipped in clip coordinates, against every raw word of the 32-bit depth buffer.
+#[test]
+fn line_depth_fixed_point_walk_is_exact() {
+    let snap = |ndc: f64, size: i64, center: i64| {
+        let scaled = ndc * (size as f64 * 128.0 - 1.0);
+        let rounded = (scaled * 65536.0).round() / 65536.0;
+        center + rounded.round_ties_even() as i64
+    };
+    let center = 16 * 128;
+    let ndc = |pixel_center: f64| pixel_center / 8.0 - 1.0;
+    let fixed = |v: f32| (f64::from(v) * f64::from(1u32 << 31)).trunc() as i32;
+    let stored = |v: i32| (v as u32) << 1;
+    let depth_walk = |a: [f32; 4], b: [f32; 4]| {
+        let pa = [snap(f64::from(a[0]), 16, center), snap(f64::from(a[1]), 16, center)];
+        let pb = [snap(f64::from(b[0]), 16, center), snap(f64::from(b[1]), 16, center)];
+        let major = usize::from((pb[1] - pa[1]).abs() >= (pb[0] - pa[0]).abs());
+        let run = pb[major] - pa[major];
+        let za = a[2] * 0.5 + 0.5;
+        let zb = b[2] * 0.5 + 0.5;
+        let dz = (zb - za) * (1.0 / (run as f32 / 256.0));
+        let step = run.signum();
+        move |first: i64, j: i64| {
+            let at = za + ((first * 256 + 128 - pa[major]) as f32 / 256.0) * dz;
+            let n = i32::try_from((j - first) * step).unwrap_or(i32::MAX);
+            fixed(at).wrapping_add(fixed(dz * step as f32).wrapping_mul(n))
+        }
+    };
+    let parse_depths = |out: &[String]| {
+        let hex = out[1].strip_prefix("read ").unwrap();
+        assert_eq!(hex.len(), 2048);
+        (0..256).map(|p| u32::from_le_bytes((0..4).map(|k| u8::from_str_radix(&hex[p * 8 + 2 * k..p * 8 + 2 * k + 2], 16).unwrap()).collect::<Vec<_>>().try_into().unwrap())).collect::<Vec<_>>()
+    };
+    let clear_word = stored(fixed(1.0));
+    for horizontal in [true, false] {
+        for reverse in [false, true] {
+            let (p0, p1) = if reverse { (14.5f64, 1.5f64) } else { (1.5, 14.5) };
+            let (a, b) = if horizontal {
+                ([ndc(p0) as f32, ndc(8.5) as f32, -0.5, 1.0], [ndc(p1) as f32, ndc(8.5) as f32, 0.5, 1.0])
+            } else {
+                ([ndc(8.5) as f32, ndc(p0) as f32, -0.5, 1.0], [ndc(8.5) as f32, ndc(p1) as f32, 0.5, 1.0])
+            };
+            let body = format!("gl glEnable 0xb71\ngl glClear 0x100\ngl glColor3f 1 0 0\ngl glBegin 1\ngl glVertex3f {} {} {}\ngl glVertex3f {} {} {}\ngl glEnd\nglread 0 0 16 16 0x1902 0x1405 1024\nglerr", a[0], a[1], a[2], b[0], b[1], b[2]);
+            let out = gl_law_run(&body);
+            assert_eq!(out.last().unwrap(), "glerr 0");
+            let got = parse_depths(&out);
+            let mut want = vec![clear_word; 256];
+            let walk = depth_walk(a, b);
+            let first = p0 as i64;
+            let (lo, hi) = if reverse { (p1 as i64 + 1, p0 as i64) } else { (p0 as i64, p1 as i64 - 1) };
+            for j in lo..=hi {
+                let (x, y) = if horizontal { (j, 8) } else { (8, j) };
+                want[y as usize * 16 + x as usize] = stored(walk(first, j));
+            }
+            assert_eq!(got, want, "horizontal {horizontal} reverse {reverse}");
+        }
+    }
+
+    // Clipping interpolates the z coordinate in clip space before the same fixed-point walk.
+    let y = ndc(8.5) as f32;
+    let a0 = [-1.5f32, y, -1.0, 1.0];
+    let b0 = [ndc(12.5) as f32, y, 0.5, 1.0];
+    let db = b0[3] + b0[0];
+    let da = a0[3] + a0[0];
+    let t = db / (db - da);
+    let cut: [f32; 4] = std::array::from_fn(|k| b0[k] + t * (a0[k] - b0[k]));
+    let body = format!("gl glEnable 0xb71\ngl glClear 0x100\ngl glColor3f 1 0 0\ngl glBegin 1\ngl glVertex3f {} {} {}\ngl glVertex3f {} {} {}\ngl glEnd\nglread 0 0 16 16 0x1902 0x1405 1024\nglerr", a0[0], a0[1], a0[2], b0[0], b0[1], b0[2]);
+    let out = gl_law_run(&body);
+    let got = parse_depths(&out);
+    let mut want = vec![clear_word; 256];
+    let walk = depth_walk(cut, b0);
+    for x in 0..12i64 {
+        want[8 * 16 + x as usize] = stored(walk(0, x));
+    }
+    assert_eq!(got, want, "clipped horizontal");
+
+    // A polygon outline with vertex depths that differ is exactly the explicit GL_LINE_LOOP
+    // of the same vertices, in both the color and depth buffers.
+    let vertices = [[-0.75f32, -0.5, -0.5], [0.75, -0.5, 0.0], [0.0, 0.75, 0.5]];
+    let emit = |mode: u32, polygon_mode: Option<u32>| {
+        let mut body = String::from("gl glEnable 0xb71
+gl glClear 0x500
+");
+        if let Some(m) = polygon_mode { body.push_str(&format!("gl glPolygonMode 0x408 {m}
+")); }
+        body.push_str(&format!("gl glColor3f 1 0 0
+gl glBegin {mode}
+"));
+        for v in vertices { body.push_str(&format!("gl glVertex3f {} {} {}
+", v[0], v[1], v[2])); }
+        body.push_str("gl glEnd
+glread 0 0 16 16 0x1908 0x1401 1024
+glread 0 0 16 16 0x1902 0x1405 1024
+glerr");
+        gl_law_run(&body)
+    };
+    assert_eq!(emit(4, Some(0x1b01)), emit(2, None));
+}
+
 /// Smooth line colors follow the measured float32 walk exactly: clipping carries the endpoint
 /// colors through the same clip interpolation, the first drawn major-axis pixel has the first
 /// cut end's color, and each later step adds (c1-c0)*(1/major_length). Horizontal and vertical
