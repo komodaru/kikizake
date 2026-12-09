@@ -4875,6 +4875,42 @@ fn bitmap_index_bit_order_and_target_tables_are_exact() {
     }
 }
 
+
+/// Fogged pixel images blend each RGB channel toward the fog color at the raster position's
+/// eye-space |z| and keep alpha unfogged. The exact table covers linear, EXP and EXP2 factors,
+/// positive and negative eye z, and byte input whose readback is truncated after the float blend.
+#[test]
+fn fog_applies_to_drawn_pixels_at_raster_eye_depth_exactly() {
+    let seed = 91i64;
+    let bytes = generated_bytes(seed, 4);
+    let fog_color = [0.25f32, 0.5, 0.75];
+    for (mode, density, start, end) in [(0x2601u32, 0.5f32, 0.0, 1.0), (0x800, 0.5, 0.0, 1.0), (0x801, 0.75, 0.0, 1.0)] {
+        for z in [-0.75f32, -0.25, 0.25, 0.75] {
+            let body = format!(
+                "gl glEnable 0xb60\ngl glFogi 0xb65 {mode}\ngl glFogf 0xb62 {density}\ngl glFogf 0xb63 {start}\ngl glFogf 0xb64 {end}\nglfogv 0xb66 {} {} {} 1\ngl glRasterPos3f -1 -1 {z}\ngldraw 1 1 0x1908 0x1401 {seed} 4\nglread 0 0 1 1 0x1908 0x1401 4\nglerr",
+                fog_color[0], fog_color[1], fog_color[2]
+            );
+            let out = gl_law_run(&body);
+            assert_eq!(out.last().unwrap(), "glerr 0");
+            let c_dist = z.abs();
+            let factor = match mode {
+                0x2601 => (end - c_dist) / (end - start),
+                0x800 => (-(density * c_dist)).exp(),
+                _ => (-(density * c_dist) * (density * c_dist)).exp(),
+            };
+            let factor = if factor.is_nan() { 0.0 } else { factor.clamp(0.0, 1.0) };
+            let mut wanthex = String::new();
+            for k in 0..3 {
+                let input = (f64::from(bytes[k]) / 255.0) as f32;
+                let blended = factor * input + (1.0 - factor) * fog_color[k];
+                wanthex += &format!("{:02x}", (blended * 255.0).floor() as u8);
+            }
+            wanthex += "ff";
+            assert_eq!(out[1], format!("read {wanthex}"), "mode {mode:#x} z {z} input {bytes:02x?}");
+        }
+    }
+}
+
 /// every comparison enum is recorded by alpha, depth and stencil functions; values outside
 /// GL_NEVER..GL_ALWAYS are invalid and preserve the previous value.
 #[test]
