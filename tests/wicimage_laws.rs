@@ -2643,6 +2643,177 @@ fn encoder_transparent_median_cut_grid_palettes_are_exact() {
     }
 }
 
+/// The encoder-option interpretation table is finite and exact: every measured name/value maps
+/// to its bag effect, out-of-range integer enumerations keep their distinct HRESULT classes, and
+/// every name belonging to one encoder is rejected by every other encoder's property bag.
+#[test]
+fn encoder_option_interpretation_tables_are_exhaustive() {
+    use kikizake::model::jpeg::Chroma;
+    use wi::EncodeOption as E;
+    for v in ["0", "1"] {
+        assert_eq!(wi::option("png", &format!("InterlaceOption={v}")).unwrap(), E::Lossless);
+    }
+    for v in 0..=6u8 {
+        assert_eq!(wi::option("png", &format!("FilterOption={v}")).unwrap(), E::Lossless);
+    }
+    for v in [0u8, 1, 4, 5, 6, 7] {
+        assert_eq!(wi::option("tiff", &format!("TiffCompressionMethod={v}")).unwrap(), E::Lossless);
+    }
+    for v in [2u8, 3] {
+        assert_eq!(wi::option("tiff", &format!("TiffCompressionMethod={v}")).unwrap(), E::BlackWhite);
+    }
+    for v in 8..=255u8 {
+        assert_eq!(wi::option("tiff", &format!("TiffCompressionMethod={v}")).unwrap(), E::OutOfRange);
+    }
+    for v in 7..=255u8 {
+        assert_eq!(wi::option("png", &format!("FilterOption={v}")).unwrap(), E::OutOfRange);
+    }
+    for v in ["0", "0.5", "1.0"] {
+        assert_eq!(wi::option("tiff", &format!("CompressionQuality={v}")).unwrap(), E::Default);
+    }
+    for (cont, bad) in [("jpeg", "ImageQuality"), ("tiff", "CompressionQuality")] {
+        for v in ["-0.1", "1.1"] {
+            assert_eq!(wi::option(cont, &format!("{bad}={v}")).unwrap(), E::OutOfRange);
+        }
+    }
+    for v in ["-0.1", "1.1"] {
+        assert_eq!(wi::option("wmp", &format!("ImageQuality={v}")).unwrap(), E::InvalidArg);
+    }
+    for v in [0u8, 1] {
+        assert_eq!(wi::option("bmp", &format!("EnableV5Header32bppBGRA={v}")).unwrap(), E::V5Header(v != 0));
+    }
+
+    for (text, q) in [("0", 0), ("0.5", 50), ("0.9", 90), ("1", 100)] {
+        assert_eq!(wi::option("jpeg", &format!("ImageQuality={text}")).unwrap(), E::JpegQuality(q));
+    }
+    assert_eq!(wi::option("jpeg", "SuppressApp0=0").unwrap(), E::JpegNoApp0(false));
+    for v in ["1", "2", "yes"] {
+        assert_eq!(wi::option("jpeg", &format!("SuppressApp0={v}")).unwrap(), E::JpegNoApp0(true), "{v}");
+    }
+    for (v, c) in [(0, Chroma::H2V2), (1, Chroma::H2V2), (2, Chroma::H2V1), (3, Chroma::Full), (4, Chroma::H1V2)] {
+        assert_eq!(wi::option("jpeg", &format!("JpegYCrCbSubsampling={v}")).unwrap(), E::JpegChroma(c));
+    }
+    for v in 5..=255u8 {
+        assert_eq!(wi::option("jpeg", &format!("JpegYCrCbSubsampling={v}")).unwrap(), E::InvalidArg);
+    }
+    for v in [1u32, 2, 3, 5, 8, 9, 16] {
+        assert_eq!(wi::option("jpeg", &format!("BitmapTransform={v}")).unwrap(), E::JpegTransform(v));
+    }
+
+    assert_eq!(wi::option("wmp", "Lossless=1").unwrap(), E::WmpLossless);
+    assert_eq!(wi::option("wmp", "Lossless=0").unwrap(), E::Default);
+    for v in ["1", "1.0"] {
+        assert_eq!(wi::option("wmp", &format!("ImageQuality={v}")).unwrap(), E::WmpLossless);
+    }
+    for v in ["0", "0.5", "0.9"] {
+        let q = v.parse::<f32>().unwrap();
+        assert_eq!(wi::option("wmp", &format!("ImageQuality={v}")).unwrap(), E::WmpQuality(q.to_bits()));
+    }
+    for v in [1u32, 2, 8, 9, 16] {
+        assert_eq!(wi::option("wmp", &format!("BitmapTransform={v}")).unwrap(), E::WmpTransform(v));
+    }
+    assert_eq!(wi::option("jpeg", "BitmapTransform=0").unwrap(), E::Default);
+    assert_eq!(wi::option("wmp", "BitmapTransform=0").unwrap(), E::Default);
+    for name in ["Quality", "AlphaQuality"] {
+        for v in [0u8, 1, 255] {
+            assert_eq!(wi::option("wmp", &format!("{name}={v}")).unwrap(), E::Default);
+        }
+    }
+    for v in 0..=2u8 {
+        assert_eq!(wi::option("wmp", &format!("Overlap={v}")).unwrap(), E::Default);
+    }
+    for v in [3u8, 4] {
+        assert_eq!(wi::option("wmp", &format!("Overlap={v}")).unwrap(), E::WmpHardTiles);
+    }
+    for v in 5..=255u8 {
+        assert_eq!(wi::option("wmp", &format!("Overlap={v}")).unwrap(), E::InvalidArg);
+    }
+    for v in 0..=3u8 {
+        assert_eq!(wi::option("wmp", &format!("Subsampling={v}")).unwrap(), E::Default);
+    }
+    for v in 4..=255u8 {
+        assert_eq!(wi::option("wmp", &format!("Subsampling={v}")).unwrap(), E::InvalidArg);
+    }
+
+    let own: &[(&str, &[&str])] = &[
+        ("bmp", &["EnableV5Header32bppBGRA"]),
+        ("png", &["InterlaceOption", "FilterOption"]),
+        ("tiff", &["CompressionQuality", "TiffCompressionMethod"]),
+        ("jpeg", &["ImageQuality", "BitmapTransform", "JpegYCrCbSubsampling", "SuppressApp0"]),
+        ("wmp", &["ImageQuality", "Lossless", "BitmapTransform", "Quality", "Overlap", "Subsampling", "AlphaQuality"]),
+        ("gif", &[]),
+        ("dds", &[]),
+    ];
+    let value = |name: &str| match name {
+        "EnableV5Header32bppBGRA" | "InterlaceOption" | "FilterOption" | "TiffCompressionMethod" | "BitmapTransform" | "JpegYCrCbSubsampling" | "SuppressApp0" | "Lossless" | "Quality" | "Overlap" | "Subsampling" | "AlphaQuality" => "1",
+        _ => "0.5",
+    };
+    let names: Vec<&str> = own.iter().flat_map(|(_, ns)| ns.iter().copied()).collect();
+    for (cont, mine) in own {
+        for name in &names {
+            if !mine.contains(name) {
+                assert_eq!(wi::option(cont, &format!("{name}={}", value(name))).unwrap(), E::Rejected, "{cont} must reject {name}");
+            }
+        }
+    }
+}
+
+/// Options documented as defaults are byte-for-byte inert without UseCodecOptions; JPEG's
+/// transform turns the source before coding, while WMP's transform is an orientation the decoder
+/// applies after decoding. Repeated writes keep only each name's last value, and a refused write
+/// fails the bag immediately.
+#[test]
+fn encoder_option_effects_defaults_transforms_and_rewrites_are_exact() {
+    fn outcome(text: &str) -> Vec<String> {
+        wicencode_run(text).into_iter().filter(|l| !l.starts_with("case ") && l != "done").collect()
+    }
+    fn encoded_case(cont: &str, extra: &str) -> String {
+        let fmt = if cont == "jpeg" { "bgr24" } else { "bgra" };
+        format!("case c\nwbits {fmt} 5 3 23\nwencode {cont}{extra}\nwbytes\nwredecode\nwframe 0\nwinfo\nwpixels\nend\n")
+    }
+    for (cont, opts) in [
+        ("jpeg", vec![" BitmapTransform=0"]),
+        ("tiff", vec![" CompressionQuality=0.5"]),
+        ("wmp", vec![" BitmapTransform=0", " Quality=1", " AlphaQuality=1", " Overlap=0", " Overlap=1", " Overlap=2", " Subsampling=0", " Subsampling=1", " Subsampling=2", " Subsampling=3", " Lossless=0"]),
+    ] {
+        let base = outcome(&encoded_case(cont, ""));
+        for opt in opts {
+            assert_eq!(outcome(&encoded_case(cont, opt)), base, "{cont}{opt}");
+        }
+    }
+
+    // WMP Overlap 3 and 4 both set the same hard-tiling bit; the file changes, but identically.
+    let base = outcome(&encoded_case("wmp", " ImageQuality=0.5"));
+    let hard3 = outcome(&encoded_case("wmp", " ImageQuality=0.5 Overlap=3"));
+    let hard4 = outcome(&encoded_case("wmp", " ImageQuality=0.5 Overlap=4"));
+    assert_ne!(hard3, base);
+    assert_eq!(hard3, hard4);
+
+    // JPEG transforms happen before the lossy coding: exactly the same result as flipping the
+    // source first and encoding without the option.
+    for t in [1u32, 2, 3, 5, 8, 9, 16] {
+        let a = outcome(&format!("case c\nwbits bgr24 5 3 23\nwencode jpeg BitmapTransform={t}\nwredecode\nwframe 0\nwinfo\nwpixels\nend\n"));
+        let b = outcome(&format!("case c\nwbits bgr24 5 3 23\nwflip {t}\nwencode jpeg\nwredecode\nwframe 0\nwinfo\nwpixels\nend\n"));
+        let b: Vec<String> = b.into_iter().filter(|l| !l.starts_with("wflip")).collect();
+        assert_eq!(a, b, "jpeg transform {t}");
+    }
+
+    // WMP transforms are file orientation: lossless decoding followed by the same WIC flip is
+    // exactly the decoder's oriented result. A wide source avoids the tall-quarter-turn lane.
+    for t in [1u32, 2, 8, 9, 16] {
+        let a = outcome(&format!("case c\nwbits bgra 5 3 23\nwencode wmp Lossless=1 BitmapTransform={t}\nwredecode\nwframe 0\nwinfo\nwpixels\nend\n"));
+        let b = outcome(&format!("case c\nwbits bgra 5 3 23\nwencode wmp Lossless=1\nwredecode\nwframe 0\nwflip {t}\nwinfo\nwpixels\nend\n"));
+        let tail = |v: &[String]| v.iter().skip_while(|l| !l.starts_with("winfo")).cloned().collect::<Vec<_>>();
+        assert_eq!(tail(&a), tail(&b), "wmp transform {t}");
+    }
+
+    // The property bag keeps one entry per name, replacing its value in its first position.
+    let bag = match wi::Bag::write("jpeg", &["ImageQuality=1", "BitmapTransform=1", "ImageQuality=0.5"]).unwrap() { Ok(b) => b, Err(_) => panic!("JPEG refused its own options") };
+    let got: Vec<_> = bag.last().cloned().collect();
+    assert_eq!(got, [(wi::EncodeOption::JpegQuality(50), "ImageQuality=0.5".to_string()), (wi::EncodeOption::JpegTransform(1), "BitmapTransform=1".to_string())]);
+    assert!(wi::Bag::write("wmp", &["ImageQuality=0.5", "TiffCompressionMethod=1", "Lossless=1"]).unwrap().is_err());
+}
+
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(300))]
 
