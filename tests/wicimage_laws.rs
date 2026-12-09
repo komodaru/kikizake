@@ -2152,6 +2152,26 @@ fn encoder_lossless_options_decode_to_the_same_pixels() {
     }
 }
 
+
+/// PNG and TIFF encoding is lossless for every encoder-native format the bitmap source can
+/// directly provide: the decoded frame has the negotiated format and exactly the written index,
+/// gray, color or alpha bytes. Both even and odd row widths exercise packing boundaries.
+#[test]
+fn encoder_png_and_tiff_lossless_roundtrips_are_exact() {
+    let png = ["idx1", "idx2", "idx4", "idx8", "bw", "gray2", "gray4", "gray8", "gray16", "bgr24", "bgra", "rgb48", "rgba64"];
+    let tiff = ["idx1", "idx4", "idx8", "bw", "gray4", "gray8", "gray16", "bgr24", "bgra", "cmyk", "rgb48", "rgba64"];
+    for (cont, formats) in [("png", &png[..]), ("tiff", &tiff[..])] {
+        for f in formats {
+            for (w, h) in [(1u32, 1u32), (5, 3)] {
+                let before = wicencode_run(&format!("case c\nwbits {f} {w} {h} 29\nwpixels\nend\n"));
+                let after = wicencode_run(&format!("case c\nwbits {f} {w} {h} 29\nwencode {cont}\nwredecode\nwframe 0\nwinfo\nwpixels\nend\n"));
+                assert!(after.iter().any(|l| l.starts_with(&format!("winfo 00000000 {w} {h} {f} "))), "{cont} {f}: {after:?}");
+                assert_eq!(pixel_lines(&after), pixel_lines(&before), "{cont} {f} {w}x{h}: {after:?}");
+            }
+        }
+    }
+}
+
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(300))]
 
