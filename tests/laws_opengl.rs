@@ -5108,6 +5108,111 @@ fn z_view_volume_clipping_rejection_and_depth_variation_are_exact() {
 
 
 
+
+/// One-pixel aliased lines use Windows' stepped rasterizer rather than the diamond-exit rule:
+/// endpoints snap to 1/256 pixel, the major-axis run includes the first end's diamond pixel and
+/// excludes the last end's, the minor coordinate at the first center is rounded to 1/256 with
+/// ties to even, and then the exact minor increment is floored at each step. An independent
+/// integer reference is compared with the whole framebuffer over horizontal, vertical, steep,
+/// shallow, diagonal, reversed, fractional, and diamond-border cases.
+#[test]
+fn aliased_line_stepped_rasterizer_is_exact() {
+    let div_even = |num: i128, den: i128| {
+        let q = num.div_euclid(den);
+        let r = num.rem_euclid(den);
+        match (2 * r).cmp(&den) {
+            std::cmp::Ordering::Less => q,
+            std::cmp::Ordering::Greater => q + 1,
+            std::cmp::Ordering::Equal => q + (q & 1),
+        }
+    };
+    let center = |v: i64| v * 256 + 128;
+    let snap_window = |v: f64, size: i64, viewport_center: i64| {
+        let ndc = v * 2.0 / size as f64 - 1.0;
+        let scaled = ndc * (size as f64 * 128.0 - 1.0);
+        let rounded = (scaled * 65536.0).round() / 65536.0;
+        viewport_center + rounded.round_ties_even() as i64
+    };
+    let diamond = |p: [i64; 2]| {
+        let (fx, fy) = (p[0].div_euclid(256), p[1].div_euclid(256));
+        let corner = p[0].rem_euclid(256) == 128 || p[1].rem_euclid(256) == 128;
+        let mut found = None;
+        'outer: for x in fx - 1..=fx + 1 {
+            for y in fy - 1..=fy + 1 {
+                let d = (p[0] - center(x)).abs() + (p[1] - center(y)).abs();
+                let holds = d < 128 || (d == 128 && (!corner || [x, y] == [fx, (p[1] + 255).div_euclid(256) - 1]));
+                if holds {
+                    found = Some([x, y]);
+                    break 'outer;
+                }
+            }
+        }
+        found
+    };
+    let reference = |a: [f64; 2], b: [f64; 2]| {
+        let a = [snap_window(a[0], 16, 16 * 128), snap_window(a[1], 16, 16 * 128)];
+        let b = [snap_window(b[0], 16, 16 * 128), snap_window(b[1], 16, 16 * 128)];
+        let (dx, dy) = (b[0] - a[0], b[1] - a[1]);
+        let mut out = Vec::new();
+        if dx == 0 && dy == 0 { return out; }
+        let ymajor = dy.abs() >= dx.abs();
+        let (major, minor) = if ymajor { (1usize, 0usize) } else { (0, 1) };
+        let (dmaj, dmin) = if ymajor { (dy, dx) } else { (dx, dy) };
+        let step = dmaj.signum();
+        let index = |p: [i64; 2]| match diamond(p) {
+            Some(px) => px[major],
+            None if step > 0 => (p[major] - 128 + 255).div_euclid(256),
+            None => (p[major] - 128).div_euclid(256),
+        };
+        let (j0, j1) = (index(a), index(b));
+        let span = i128::from(dmaj.abs());
+        let along = div_even((i128::from(a[minor]) * i128::from(dmaj) + i128::from(center(j0) - a[major]) * i128::from(dmin)) * i128::from(step), span) * span;
+        let mut j = j0;
+        let mut n = 0i128;
+        while j != j1 && (j - j1).signum() == -step {
+            let den = 256 * span;
+            let num = along + n * 256 * i128::from(dmin) - den;
+            let (q, exact) = (num.div_euclid(den) as i64, num.rem_euclid(den) == 0);
+            let k = if exact && !ymajor { q } else { q + 1 };
+            let (x, y) = if ymajor { (k, j) } else { (j, k) };
+            if (0..16).contains(&x) && (0..16).contains(&y) { out.push((x, y)); }
+            j += step;
+            n += 1;
+        }
+        out
+    };
+    let cases = [
+        ([1.5, 8.5], [14.5, 8.5]),
+        ([14.5, 8.5], [1.5, 8.5]),
+        ([8.5, 1.5], [8.5, 14.5]),
+        ([8.5, 14.5], [8.5, 1.5]),
+        ([2.5, 2.5], [13.5, 8.5]),
+        ([13.5, 8.5], [2.5, 2.5]),
+        ([2.5, 13.5], [13.5, 8.5]),
+        ([3.25, 2.75], [7.25, 13.75]),
+        ([7.25, 13.75], [3.25, 2.75]),
+        ([2.5, 2.5], [13.5, 13.5]),
+        ([8.0, 8.5], [13.5, 11.5]),
+        ([8.5, 8.0], [11.5, 13.5]),
+        ([0.25, 15.75], [15.75, 0.25]),
+    ];
+    for (a, b) in cases {
+        let vertex = |p: [f64; 2]| [p[0] / 8.0 - 1.0, p[1] / 8.0 - 1.0];
+        let (va, vb) = (vertex(a), vertex(b));
+        let body = format!("gl glColor3f 1 0 0\ngl glBegin 1\ngl glVertex3f {} {} 0\ngl glVertex3f {} {} 0\ngl glEnd\nglread 0 0 16 16 0x1908 0x1401 1024\nglerr", va[0], va[1], vb[0], vb[1]);
+        let out = gl_law_run(&body);
+        assert_eq!(out.last().unwrap(), "glerr 0");
+        let hex = out[1].strip_prefix("read ").unwrap();
+        let mut want = vec![[0u8, 0, 0, 255]; 256];
+        for (x, y) in reference(a, b) { want[y as usize * 16 + x as usize] = [255, 0, 0, 255]; }
+        let got: Vec<[u8; 4]> = (0..256).map(|p| {
+            let at = p * 8;
+            std::array::from_fn(|k| u8::from_str_radix(&hex[at + 2 * k..at + 2 * k + 2], 16).unwrap())
+        }).collect();
+        assert_eq!(got, want, "line {a:?} -> {b:?} reference {:?}", reference(a, b));
+    }
+}
+
 /// Line depth interpolation uses the snapped major-axis length, not the exact geometric length:
 /// the per-pixel change is (z1-z0)*(1/major_length) in float32, the first drawn pixel is the
 /// depth at its own center, and later pixels add the fixed-point step with wrapping 32-bit
