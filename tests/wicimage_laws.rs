@@ -1824,6 +1824,54 @@ fn ico_frame_order_matches_distance_scores_and_shell_sort() {
     }
 }
 
+
+/// Every pair on a finite width/height/depth lattice, in both directory orders, follows the
+/// measured PNG/BMP ordering exactly. Whenever that order puts a wider BMP before the PNG, the
+/// PNG frame's size and format remain available but CopyPixels is INSUFFICIENT_BUFFER.
+#[test]
+fn ico_png_bmp_pair_order_and_starvation_are_exact() {
+    for bpp in [1u32, 4, 8, 16, 24, 32] {
+        for bw in 1..=4u32 {
+            for bh in 1..=4u32 {
+                for pw in 1..=4u32 {
+                    for ph in 1..=4u32 {
+                        let bmp = IcoKind { png: false, w: bw, h: bh, bpp };
+                        let png = IcoKind { png: true, w: pw, h: ph, bpp: 32 };
+                        for reverse in [false, true] {
+                            let kinds = if reverse { vec![png, bmp] } else { vec![bmp, png] };
+                            let d = wi::decode(&icon_for_kinds(&kinds)).unwrap().unwrap();
+                            assert_eq!(d.frames.len(), 2);
+                            let want_order = reference_ico_order(&kinds);
+                            let mut wider_before = 0;
+                            for (pos, frame) in d.frames.iter().enumerate() {
+                                let k = kinds[want_order[pos]];
+                                match frame.clone().unwrap() {
+                                    wi::Frame::Pixels(img) => {
+                                        assert!(!(k.png && wider_before > k.w), "png unexpectedly copied {kinds:?}");
+                                        if k.png {
+                                            assert_eq!(img.get(0, 0)[3], 0, "png identity {kinds:?}");
+                                        } else {
+                                            assert_eq!(img.get(0, 0)[3], 255, "bmp identity {kinds:?}");
+                                        }
+                                        assert_eq!((img.w, img.h, img.fmt), (k.w, k.h, "bgra"));
+                                    }
+                                    wi::Frame::NoPixels(img, hr) => {
+                                        assert!(k.png && wider_before > k.w, "unexpected NoPixels {kinds:?}");
+                                        assert_eq!(hr, wi::INSUFFICIENT_BUFFER);
+                                        assert_eq!((img.w, img.h, img.fmt), (k.w, k.h, "bgra"));
+                                    }
+                                    _ => panic!("unexpected frame kind"),
+                                }
+                                wider_before = wider_before.max(k.w);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(300))]
 
