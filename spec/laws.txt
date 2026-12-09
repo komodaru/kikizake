@@ -1492,3 +1492,9 @@ tests/laws_opengl.rs::stencil_test_comparison_table_is_exact exhaustive GL.STENC
 tests/laws_opengl.rs::stencil_operation_results_and_write_masks_are_exact exhaustive GL.STENCIL.OP
 tests/laws_opengl.rs::read_float_type_conversion_table_is_exact exhaustive GL.READ.CONVERT
 tests/laws_opengl.rs::depth_read_type_tables_are_exact exhaustive GL.READ.DEPTH GL.READ.DEPTH.16 GL.READ.DEPTH.TYPE
+tests/laws_opengl.rs::read_format_component_order_table_is_exact exhaustive GL.READ
+tests/laws_opengl.rs::luminance_read_sums_stored_channels_exactly exhaustive GL.READ.LUMINANCE
+tests/laws_opengl.rs::reads_outside_window_leave_output_bytes_untouched exhaustive GL.READ.OUTSIDE
+tests/laws_opengl.rs::read_buffer_bounds_skip_only_out_of_bounds_elements exhaustive GL.READ.BUFFER
+tests/laws_opengl.rs::stencil_read_type_table_is_exact exhaustive GL.READ.STENCIL
+tests/laws_opengl.rs::bitmap_type_is_rejected_for_non_index_reads exhaustive GL.READ.BITMAP

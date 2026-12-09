@@ -5,7 +5,7 @@ use pairs::zip_eq;
 use kikizake::compare::line_matches;
 use kikizake::model::opengl::e::*;
 use kikizake::model::opengl::tri::{self, Sub, Vertex};
-use kikizake::model::opengl::{blend_bytes, color_material_lit, Given, blend_undefined, logic, logic_reads_dst, Fog, FogMode};
+use kikizake::model::opengl::{blend_bytes, color_material_lit, Given, blend_undefined, logic, logic_reads_dst, Fog, FogMode, hex};
 use proptest::prelude::*;
 
 fn fog(mode: FogMode, density: f32, start: f32, end: f32) -> Fog {
@@ -4585,6 +4585,145 @@ fn depth_read_type_tables_are_exact() {
     }
 }
 
+
+/// GL_LUMINANCE reads sum the three stored color channels as floats, clamp the sum at one, and
+/// then use the ordinary element conversion. The source bytes are themselves read back first so
+/// the lattice is exact even where command-line floats do not land on byte boundaries.
+#[test]
+fn luminance_read_sums_stored_channels_exactly() {
+    let types = [
+        (0x1400u32, 1usize), (0x1401, 1), (0x1402, 2), (0x1403, 2),
+        (0x1404, 4), (0x1405, 4), (0x1406, 4),
+    ];
+    for &(r, g, b) in &[(0.0f64, 0.0, 0.0), (0.2, 0.2, 0.2), (0.5, 0.4, 0.3), (0.8, 0.7, 0.6), (1.0, 1.0, 1.0)] {
+        let mut body = format!("gl glClearColor {r} {g} {b} 1\ngl glClear 0x4000\nglread 0 0 1 1 0x1908 0x1401 4\n");
+        for &(t, size) in &types {
+            body.push_str(&format!("glread 0 0 1 1 0x1909 {t:#x} {size}\n"));
+        }
+        body.push_str("glerr");
+        let out = gl_law_run(&body);
+        assert_eq!(out.last().unwrap(), "glerr 0");
+        let rgba = out[1].strip_prefix("read ").unwrap();
+        let rb = u8::from_str_radix(&rgba[0..2], 16).unwrap();
+        let gb = u8::from_str_radix(&rgba[2..4], 16).unwrap();
+        let bb = u8::from_str_radix(&rgba[4..6], 16).unwrap();
+        let inv = 1.0f32 / 255.0;
+        let lum = (rb as f32 * inv + gb as f32 * inv + bb as f32 * inv).min(1.0);
+        let mut want = Vec::new();
+        for &(t, _) in &types {
+            want.push(format!("read {}", hex(&reference_read_from_float(lum, t))));
+        }
+        assert_eq!(&out[2..out.len() - 1], want.as_slice(), "rgb {r},{g},{b} bytes {rb},{gb},{bb}");
+    }
+}
+
+/// Reads outside the 16x16 window leave the caller's bytes untouched. The runner primes the
+/// buffer with cc, so this exact raster shows the outside top row and left column unchanged while
+/// the two inside pixels carry the clear color.
+#[test]
+fn reads_outside_window_leave_output_bytes_untouched() {
+    let out = gl_law_run(concat!(
+        "gl glClearColor 1 0 0 1\ngl glClear 0x4000\n",
+        "glread -1 -1 3 2 0x1908 0x1401 24\nglerr"
+    ));
+    assert_eq!(&out[1..], [
+        "read ccccccccccccccccccccccccccccccccff0000ffff0000ff",
+        "glerr 0",
+    ]);
+}
+
+/// When pixel-pack layout places a row outside the executor buffer, elements outside it are
+/// skipped but elements inside it are still written normally. A huge pack row length puts the
+/// second row beyond the small answer buffer; the first row remains byte exact and the rest of
+/// the answer keeps its cc fill.
+#[test]
+fn read_buffer_bounds_skip_only_out_of_bounds_elements() {
+    let out = gl_law_run(concat!(
+        "gl glPixelStorei 0xd02 4096\n",
+        "gl glClearColor 1 0 0 1\ngl glClear 0x4000\n",
+        "glread 0 0 2 2 0x1908 0x1401 16\nglerr"
+    ));
+    assert_eq!(&out[1..], [
+        "read ff0000ffff0000ffcccccccccccccccc",
+        "glerr 0",
+    ]);
+}
+
+/// Stencil reads expose the stored integer index in every scalar type. Signed types keep only
+/// the low 7/15/31 bits; unsigned types keep the full low machine word; FLOAT is the integer
+/// exactly converted to f32.
+#[test]
+fn stencil_read_type_table_is_exact() {
+    let types = [
+        (0x1400u32, 1usize), (0x1401, 1), (0x1402, 2), (0x1403, 2),
+        (0x1404, 4), (0x1405, 4), (0x1406, 4),
+    ];
+    for value in [0u32, 1, 0x7f, 0x80, 0xff] {
+        let mut body = format!("gl glClearStencil {value}\ngl glClear 0x400\n");
+        for &(t, size) in &types {
+            body.push_str(&format!("glread 0 0 1 1 0x1901 {t:#x} {size}\n"));
+        }
+        body.push_str("glerr");
+        let out = gl_law_run(&body);
+        assert_eq!(out.last().unwrap(), "glerr 0");
+        let mut want = Vec::new();
+        for &(t, _) in &types {
+            let masked = match t {
+                0x1400 => value & 0x7f,
+                0x1402 => value & 0x7fff,
+                0x1404 => value & 0x7fff_ffff,
+                _ => value,
+            };
+            let bytes = match t {
+                0x1400 | 0x1401 => vec![masked as u8],
+                0x1402 | 0x1403 => (masked as u16).to_le_bytes().to_vec(),
+                0x1406 => (masked as f32).to_le_bytes().to_vec(),
+                _ => (masked as u32).to_le_bytes().to_vec(),
+            };
+            want.push(format!("read {}", hex(&bytes)));
+        }
+        assert_eq!(&out[1..out.len() - 1], want.as_slice(), "stencil {value}");
+    }
+}
+
+/// GL_BITMAP is not a scalar color-image read type: for color, luminance and depth formats the
+/// call is GL_INVALID_OPERATION and leaves the output buffer untouched.
+#[test]
+fn bitmap_type_is_rejected_for_non_index_reads() {
+    for format in [0x1903u32, 0x1907, 0x1908, 0x1909, 0x190a, 0x1902] {
+        let out = gl_law_run(&format!("glread 0 0 1 1 {format:#x} 0x1a00 1\nglerr"));
+        assert_eq!(&out[1..], ["read cc", "glerr 502"], "format {format:#x}");
+    }
+}
+
+
+/// The pixel-format dispatch of glReadPixels selects channels in exactly the table order:
+/// single color channels, RGB/RGBA, luminance and luminance-alpha, and the reversed BGR/BGRA
+/// extension orders. Quarter-step clear colors give exact byte boundaries.
+#[test]
+fn read_format_component_order_table_is_exact() {
+    let formats = [
+        (0x1903u32, "40"),
+        (0x1904, "80"),
+        (0x1905, "c0"),
+        (0x1906, "ff"),
+        (0x1907, "4080c0"),
+        (0x1908, "4080c0ff"),
+        (0x80e0, "c08040"),
+        (0x80e1, "c08040ff"),
+    ];
+    let mut body = String::from("gl glClearColor 0.2509804 0.5019608 0.7529412 1\ngl glClear 0x4000\n");
+    for &(f, _) in &formats {
+        let comps = match f { 0x1903 | 0x1904 | 0x1905 | 0x1906 => 1, 0x1907 | 0x80e0 => 3, _ => 4 };
+        body.push_str(&format!("glread 0 0 1 1 {f:#x} 0x1401 {comps}\n"));
+    }
+    body.push_str("glerr");
+    let out = gl_law_run(&body);
+    assert_eq!(out.last().unwrap(), "glerr 0");
+    let want: Vec<String> = formats.iter().map(|(_, h)| format!("read {h}")).collect();
+    assert_eq!(&out[1..out.len() - 1], want.as_slice());
+}
+
 /// every comparison enum is recorded by alpha, depth and stencil functions; values outside
 /// GL_NEVER..GL_ALWAYS are invalid and preserve the previous value.
 #[test]
@@ -5753,7 +5892,7 @@ fn attribute_pop_restores_group_state() {
         "gl glShadeModel 0x1d00\n",
         "gl glFogf 0xb62 0.5\ngl glClearDepth 0.25\ngl glClearAccum 0.25 0.5 0.75 1\ngl glClearStencil 7\n",
         "gl glViewport 1 2 8 8\ngl glMatrixMode 0x1701\n",
-        "gl glClearColor 0.25 0.5 0.75 1\ngl glHint 0xc50 0x1102\ngl glScissor 1 1 2 2\n",
+        "gl glClearColor 0.2509804 0.5019608 0.7529412 1\ngl glHint 0xc50 0x1102\ngl glScissor 1 1 2 2\n",
         "gl glTexEnvi 0x2300 0x2200 0x1e01\ngl glListBase 5\ngl glEnable 0xbc0\n",
         "gl glPushAttrib 0xfffff\n",
         "gl glColor4f 1 1 1 1\ngl glPointSize 5\ngl glLineWidth 5\ngl glPolygonOffset 2 2\n",
@@ -5861,7 +6000,7 @@ fn texture_image_format_expansion_table_is_exhaustive() {
 #[test]
 fn texture_copy_image_and_subimage_are_exact_on_controlled_pixels() {
     let out = gl_law_run(concat!(
-        "gl glClearColor 0.25 0.5 0.75 1\ngl glClear 0x4000\n",
+        "gl glClearColor 0.2509804 0.5019608 0.7529412 1\ngl glClear 0x4000\n",
         "gl glCopyTexImage2D 3553 0 4 2 3 4 2 0\nglerr\n",
         "gltexq level 3553 0 4096 i 1\ngltexq level 3553 0 4097 i 1\n",
         "glteximg 3553 0 0x1908 0x1401 32\nglerr"
