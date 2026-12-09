@@ -1412,3 +1412,5 @@ tests/wicimage_laws.rs::gif_interlaced_rows_return_to_place_on_small_lattice exh
 tests/wicimage_laws.rs::gif_transparent_index_table_is_exact exhaustive WICIMAGE.GIF.TRANSPARENT
 tests/wicimage_laws.rs::gif_short_files_follow_exact_cut_boundaries exhaustive WICIMAGE.GIF.SHORT
 tests/wicimage_laws.rs::gif_lzw_variable_sizes_and_clear_codes_are_exact exhaustive WICIMAGE.GIF.LZW
+tests/wicimage_laws.rs::bmp_rle_command_tables_are_exact exhaustive WICIMAGE.BMP.RLE
+tests/wicimage_laws.rs::bmp_rle_broken_streams_have_exact_endings exhaustive WICIMAGE.BMP.RLE.BROKEN

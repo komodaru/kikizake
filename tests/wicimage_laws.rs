@@ -661,6 +661,89 @@ fn gif_lzw_variable_sizes_and_clear_codes_are_exact() {
     }
 }
 
+
+fn decode_bmp_rle(w: u32, h: u32, bpp: u32, comp: u32, data: &[u8]) -> Img {
+    let colors = 1usize << bpp;
+    let pal: Vec<u32> = (0..colors as u32).map(|i| 0x010101 * i).collect();
+    let f = kikizake::generators::wicimage_bmp(40, w as i32, h as i32, bpp, comp, [0; 4], 0, &pal, data, false, (0, 0));
+    wi::decode(&f).unwrap().unwrap().frames[0].clone().unwrap().pixels().unwrap()
+}
+
+fn bgr32(img: &Img, x: u32, y: u32) -> [u8; 4] {
+    img.get(x, y).try_into().unwrap()
+}
+
+/// BMP RLE streams are exact: encoded runs, absolute runs with word padding, end-of-line,
+/// delta, end-of-bitmap, bottom-up coordinates, RLE4's high-nibble-first order, palette colors,
+/// and a zero fourth byte.
+#[test]
+fn bmp_rle_command_tables_are_exact() {
+    let img = decode_bmp_rle(5, 4, 8, 1, &[
+        3, 5,
+        0, 0,
+        0, 2, 1, 1,
+        0, 3, 1, 2, 3, 0,
+        0, 0,
+        4, 7,
+        0, 1,
+    ]);
+    assert_eq!(img.fmt, "bgr32");
+    let c = |v: u8| [v, v, v, 0];
+    let z = [0, 0, 0, 0];
+    let want: [[_; 5]; 4] = [
+        [c(7), c(7), c(7), c(7), z],
+        [z, c(1), c(2), c(3), z],
+        [z; 5],
+        [c(5), c(5), c(5), z, z],
+    ];
+    for y in 0..4u32 {
+        for x in 0..5u32 {
+            assert_eq!(bgr32(&img, x, y), want[y as usize][x as usize], "8bit {x},{y}");
+        }
+    }
+
+    let img = decode_bmp_rle(5, 2, 4, 2, &[
+        3, 0xab,
+        0, 0,
+        0, 3, 0x12, 0x30,
+        0, 1,
+    ]);
+    let c4 = |v: u8| [v, v, v, 0];
+    let z = [0, 0, 0, 0];
+    let want: [[_; 5]; 2] = [
+        [c4(1), c4(2), c4(3), z, z],
+        [c4(10), c4(11), c4(10), z, z],
+    ];
+    for y in 0..2u32 {
+        for x in 0..5u32 {
+            assert_eq!(bgr32(&img, x, y), want[y as usize][x as usize], "4bit {x},{y}");
+        }
+    }
+}
+
+/// Broken BMP RLE data ends the picture exactly where measured: truncation inside a pair,
+/// delta, or absolute run writes nothing more; a cut-short absolute run writes nothing at all;
+/// runs past a row are clipped, and deltas past the picture end it.
+#[test]
+fn bmp_rle_broken_streams_have_exact_endings() {
+    let z = [0u8, 0, 0, 0];
+    let c = |v: u8| [v, v, v, 0];
+    let cases: Vec<(&[u8], Vec<[u8; 4]>)> = vec![
+        (&[2], vec![z; 6]),
+        (&[0, 2, 1], vec![z; 6]),
+        (&[0, 4, 1, 2], vec![z; 6]),
+        (&[2, 5, 1], vec![z, z, z, c(5), c(5), z]),
+        (&[5, 7], vec![z, z, z, c(7), c(7), c(7)]),
+        (&[0, 2, 0, 5], vec![z; 6]),
+    ];
+    for (data, want) in cases {
+        let img = decode_bmp_rle(3, 2, 8, 1, data);
+        let mut got = Vec::new();
+        for y in 0..2u32 { for x in 0..3u32 { got.push(bgr32(&img, x, y)); } }
+        assert_eq!(got, want, "data {data:x?}");
+    }
+}
+
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(300))]
 
