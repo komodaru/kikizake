@@ -6862,6 +6862,105 @@ fn pixel_transfer_depth_and_index_shift_are_exact() {
 }
 
 
+
+/// One-pixel points use floor(window x), floor(window y) away from integer boundaries. The
+/// finite lattice covers every quarter-pixel position in the 16 by 16 default viewport except
+/// the integer-boundary tie cases, comparing the complete framebuffer byte for byte.
+#[test]
+fn one_pixel_point_floor_rule_is_exact_on_fractional_lattice() {
+    let clear = "000000ff";
+    let red = "ff0000ff";
+    for xq in 1..64 {
+        for yq in 1..64 {
+            if xq % 4 == 0 || yq % 4 == 0 { continue; }
+            let (wx, wy) = (xq as f64 / 4.0, yq as f64 / 4.0);
+            let (nx, ny) = (wx / 8.0 - 1.0, wy / 8.0 - 1.0);
+            let out = gl_law_run(&format!(
+                "gl glClearColor 0 0 0 1\ngl glClear 0x4000\ngl glColor3f 1 0 0\ngl glBegin 0\ngl glVertex2f {nx} {ny}\ngl glEnd\nglread 0 0 16 16 0x1908 0x1401 1024\nglerr"
+            ));
+            let mut want = vec![clear; 256];
+            want[wy.floor() as usize * 16 + wx.floor() as usize] = red;
+            assert_eq!(out[1], format!("read {}", want.concat()), "point {wx},{wy}");
+            assert_eq!(out.last().unwrap(), "glerr 0");
+        }
+    }
+}
+
+/// Integer-boundary points move toward the measured tie pivot at viewport x + 3/4 width,
+/// y + 1/4 height. In the default 16 by 16 viewport the pivot is (12, 4): x at or left of it
+/// keeps the right-hand pixel, x right of it backs up one; y below it keeps the lower pixel,
+/// otherwise backs up one. Every integer window position is exhaustively checked.
+#[test]
+fn point_integer_boundary_tie_pivot_table_is_exhaustive() {
+    let clear = "000000ff";
+    let red = "ff0000ff";
+    for xi in 0..16 {
+        for yi in 0..16 {
+            let (wx, wy) = (xi as f64, yi as f64);
+            let (nx, ny) = (wx / 8.0 - 1.0, wy / 8.0 - 1.0);
+            let x = if wx <= 12.0 { wx } else { wx - 1.0 };
+            let y = if wy < 4.0 { wy } else { wy - 1.0 };
+            let out = gl_law_run(&format!(
+                "gl glClearColor 0 0 0 1\ngl glClear 0x4000\ngl glColor3f 1 0 0\ngl glBegin 0\ngl glVertex2f {nx} {ny}\ngl glEnd\nglread 0 0 16 16 0x1908 0x1401 1024\nglerr"
+            ));
+            let mut want = vec![clear; 256];
+            want[y as usize * 16 + x as usize] = red;
+            assert_eq!(out[1], format!("read {}", want.concat()), "point {wx},{wy}");
+            assert_eq!(out.last().unwrap(), "glerr 0");
+        }
+    }
+}
+
+/// Aliased wide points follow an independent reference for the measured construction: clamp
+/// the size to 1..10 and round it; odd widths center on the one-pixel point cell; even widths
+/// put the nearest pixel boundary at the position, with halfway cases resolved toward the same
+/// tie pivot. Complete framebuffers are compared over sizes and representative fractional,
+/// integer and half-integer centers.
+#[test]
+fn wide_point_squares_follow_rounded_size_and_tie_rules() {
+    let clear = "000000ff";
+    let red = "ff0000ff";
+    let sizes: [f64; 9] = [0.2, 1.0, 1.49, 1.5, 2.0, 2.5, 4.0, 9.6, 10.4];
+    let positions = [(6.25, 7.75), (6.0, 7.0), (6.5, 7.5), (8.0, 8.0)];
+    for size in sizes {
+        for (wx, wy) in positions {
+            let (nx, ny) = (wx / 8.0 - 1.0, wy / 8.0 - 1.0);
+            let out = gl_law_run(&format!(
+                "gl glClearColor 0 0 0 1\ngl glClear 0x4000\ngl glPointSize {size}\ngl glColor3f 1 0 0\ngl glBegin 0\ngl glVertex2f {nx} {ny}\ngl glEnd\nglread 0 0 16 16 0x1908 0x1401 1024\nglerr"
+            ));
+            let n = size.clamp(1.0, 10.0).round();
+            let half = (n / 2.0).floor();
+            let tie = |v: f64, pivot: f64, x_axis: bool| {
+                if v.fract() == 0.0 {
+                    if x_axis {
+                        if v <= pivot { v } else { v - 1.0 }
+                    } else if v < pivot { v } else { v - 1.0 }
+                } else {
+                    v.floor()
+                }
+            };
+            let (bx, by) = if n % 2.0 == 1.0 {
+                (tie(wx, 12.0, true), tie(wy, 4.0, false))
+            } else {
+                let near = |v: f64, p: f64| if (v + 0.5).fract() != 0.0 { (v + 0.5).floor() } else if v < p { v + 0.5 } else { v - 0.5 };
+                (near(wx, 12.0), near(wy, 4.0))
+            };
+            let (x0, y0) = if n % 2.0 == 1.0 { (bx - half, by - half) } else { (bx - half, by - half) };
+            let mut want = vec![clear; 256];
+            for yy in 0..n as i64 {
+                for xx in 0..n as i64 {
+                    let (x, y) = (x0 as i64 + xx, y0 as i64 + yy);
+                    if (0..16).contains(&x) && (0..16).contains(&y) {
+                        want[y as usize * 16 + x as usize] = red;
+                    }
+                }
+            }
+            assert_eq!(out[1], format!("read {}", want.concat()), "size {size} point {wx},{wy}");
+            assert_eq!(out.last().unwrap(), "glerr 0");
+        }
+    }
+}
+
 /// On the x86 path GL_NEVER has a measured viewport-clipping state machine: an unclipped
 /// glRect rejects every fragment but primes the path; a clipped glRect is still rejected before
 /// priming or while the depth mask is off, but after priming its whole viewport intersection is
