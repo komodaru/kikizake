@@ -2814,6 +2814,194 @@ fn encoder_option_effects_defaults_transforms_and_rewrites_are_exact() {
     assert!(wi::Bag::write("wmp", &["ImageQuality=0.5", "TiffCompressionMethod=1", "Lossless=1"]).unwrap().is_err());
 }
 
+/// A TIFF with its IFD first, then any out-of-line strip arrays, then strip data. The builder
+/// is intentionally independent of the generator so truncation tests measure the decoder against
+/// the file format rather than against the generator's layout choices.
+fn ifd_first_gray_tiff(big: bool, strips: u32) -> Vec<u8> {
+    let (w, h) = (5u32, 4u32);
+    let rps = h / strips;
+    let row = w as usize;
+    let count = rps as usize * row;
+    let entries = 10usize;
+    let ifd_end = 8 + 2 + entries * 12 + 4;
+    let mut at = ifd_end;
+    let arrays = strips > 1;
+    let offs_at = at;
+    if arrays {
+        at += 4 * strips as usize * 2;
+    }
+    let mut strip_at = Vec::new();
+    for _ in 0..strips {
+        if at % 2 != 0 {
+            at += 1;
+        }
+        strip_at.push(at as u32);
+        at += count;
+    }
+
+    let mut v = if big { b"MM\0\x2a".to_vec() } else { b"II\x2a\0".to_vec() };
+    let w16 = |v: &mut Vec<u8>, x: u16| v.extend_from_slice(&if big { x.to_be_bytes() } else { x.to_le_bytes() });
+    let w32 = |v: &mut Vec<u8>, x: u32| v.extend_from_slice(&if big { x.to_be_bytes() } else { x.to_le_bytes() });
+    w32(&mut v, 8);
+    w16(&mut v, entries as u16);
+    let entry = |v: &mut Vec<u8>, tag: u16, ty: u16, n: u32, vals: &[u32]| {
+        w16(v, tag);
+        w16(v, ty);
+        w32(v, n);
+        if n == 1 {
+            if ty == 3 {
+                w16(v, vals[0] as u16);
+                w16(v, 0);
+            } else {
+                w32(v, vals[0]);
+            }
+        } else {
+            w32(v, if tag == 273 { offs_at as u32 } else { (offs_at + 4 * strips as usize) as u32 });
+        }
+    };
+    entry(&mut v, 256, 4, 1, &[w]);
+    entry(&mut v, 257, 4, 1, &[h]);
+    entry(&mut v, 258, 3, 1, &[8]);
+    entry(&mut v, 259, 3, 1, &[1]);
+    entry(&mut v, 262, 3, 1, &[1]);
+    entry(&mut v, 273, 4, strips, &strip_at);
+    entry(&mut v, 277, 3, 1, &[1]);
+    entry(&mut v, 278, 4, 1, &[rps]);
+    entry(&mut v, 279, 4, strips, &vec![count as u32; strips as usize]);
+    entry(&mut v, 284, 3, 1, &[1]);
+    w32(&mut v, 0);
+    if arrays {
+        for &o in &strip_at {
+            w32(&mut v, o);
+        }
+        for _ in 0..strips {
+            w32(&mut v, count as u32);
+        }
+    }
+    for s in 0..strips {
+        if v.len() % 2 != 0 {
+            v.push(0);
+        }
+        assert_eq!(v.len(), strip_at[s as usize] as usize);
+        for i in 0..count {
+            v.push((s as usize * count + i + 1) as u8);
+        }
+    }
+    v
+}
+
+/// TIFF truncation is exact at every byte length in both endiannesses. Cutting inside the
+/// header, IFD count or any 12-byte entry makes the file unknown. An incomplete StripOffsets
+/// value is also fatal, while an incomplete StripByteCounts value is treated as absent: the
+/// frame keeps size and format but CopyPixels is BADIMAGE. A strip starting exactly at or past
+/// the cut is gone; a strip cut part-way contributes zero bytes. Only when no later strip is
+/// missing can those zero-filled partial strips copy successfully.
+#[test]
+fn tiff_truncation_boundaries_are_exhaustive() {
+    for big in [false, true] {
+        // One strip keeps strip offset/count inline, so the cuts inside the next-IFD offset are
+        // reachable and terminate the page list normally.
+        let one = ifd_first_gray_tiff(big, 1);
+        let entries_end = 8 + 2 + 10 * 12;
+        let next_end = entries_end + 4;
+        for cut in 0..=one.len() {
+            let got = wi::decode(&one[..cut]).unwrap();
+            if cut < entries_end {
+                assert!(matches!(got, Err(hr) if hr == wi::COMPONENT_NOT_FOUND), "one cut {cut}");
+                continue;
+            }
+            let d = match got { Ok(d) => d, Err(hr) => panic!("one cut {cut} open {hr:08x}") };
+            assert_eq!(d.frames.len(), 1, "one cut {cut}");
+            let frame = d.frames[0].clone().unwrap();
+            let data_at = next_end;
+            if cut <= data_at {
+                match frame {
+                    wi::Frame::NoPixels(img, hr) => {
+                        assert_eq!((img.w, img.h, img.fmt, hr), (5, 4, "gray8", wi::BAD_IMAGE), "one cut {cut}");
+                    }
+                    _ => panic!("one cut {cut} unexpectedly copied"),
+                }
+            } else {
+                match frame {
+                    wi::Frame::Pixels(img) => {
+                        let want = if cut == one.len() { (1..=20u8).collect::<Vec<_>>() } else { vec![0u8; 20] };
+                        assert_eq!(img.px, want, "one cut {cut}");
+                    }
+                    _ => panic!("one cut {cut} unexpectedly failed"),
+                }
+            }
+            if cut >= next_end && cut < one.len() {
+                // After the next offset, only pixel-data truncation remains.
+                assert!(cut >= next_end);
+            }
+        }
+
+        // Two strips put both arrays out of line and distinguish a missing later strip from a
+        // partial final strip.
+        let two = ifd_first_gray_tiff(big, 2);
+        let entries_end = 8 + 2 + 10 * 12;
+        let arrays_at = entries_end + 4;
+        let counts_at = arrays_at + 8;
+        let data0_at = counts_at + 8;
+        let data1_at = data0_at + 10;
+        assert_eq!(two.len(), data1_at + 10);
+        for cut in 0..=two.len() {
+            let got = wi::decode(&two[..cut]).unwrap();
+            if cut < counts_at {
+                assert!(matches!(got, Err(hr) if hr == wi::COMPONENT_NOT_FOUND), "two cut {cut}");
+                continue;
+            }
+            let d = match got { Ok(d) => d, Err(hr) => panic!("two cut {cut} open {hr:08x}") };
+            let frame = d.frames[0].clone().unwrap();
+            let missing_counts = cut < data0_at;
+            let missing_later_strip = cut <= data1_at;
+            if missing_counts || missing_later_strip {
+                match frame {
+                    wi::Frame::NoPixels(img, hr) => {
+                        assert_eq!((img.w, img.h, img.fmt, hr), (5, 4, "gray8", wi::BAD_IMAGE), "two cut {cut}");
+                    }
+                    _ => panic!("two cut {cut} unexpectedly copied"),
+                }
+            } else {
+                match frame {
+                    wi::Frame::Pixels(img) => {
+                        let mut want = vec![0u8; 20];
+                        want[..10].copy_from_slice(&two[data0_at..data0_at + 10]);
+                        if cut == two.len() {
+                            want[10..].copy_from_slice(&two[data1_at..data1_at + 10]);
+                        }
+                        assert_eq!(img.px, want, "two cut {cut}");
+                    }
+                    _ => panic!("two cut {cut} unexpectedly failed"),
+                }
+            }
+        }
+    }
+}
+
+/// The generator's usual IFD-last layout is exhaustive too: every cut before the complete IFD
+/// is unknown, while the complete file decodes normally. This pins the interaction between
+/// truncation and IFD placement rather than only the hand-built IFD-first layout.
+#[test]
+fn tiff_ifd_last_truncation_is_exhaustive() {
+    let im = kikizake::generators::WicTiffImage { w: 5, h: 4, photometric: 1, bits: 8, samples: 1, extra: None, planar: 1, rps: 2, px: (1..=20u8).collect(), map: vec![], res: None, format: 1 };
+    for big in [false, true] {
+        let file = kikizake::generators::wicimage_tiff(big, &[im.clone()]);
+        let ifd = if big { u32::from_be_bytes([file[4], file[5], file[6], file[7]]) } else { u32::from_le_bytes([file[4], file[5], file[6], file[7]]) } as usize;
+        let entries_end = ifd + 2 + 12 * u16::from(if big { u16::from_be_bytes([file[ifd], file[ifd + 1]]) } else { u16::from_le_bytes([file[ifd], file[ifd + 1]]) }) as usize;
+        for cut in 0..=file.len() {
+            let got = wi::decode(&file[..cut]).unwrap();
+            if cut < entries_end {
+                assert!(matches!(got, Err(hr) if hr == wi::COMPONENT_NOT_FOUND), "big {big} cut {cut}");
+            } else {
+                let d = match got { Ok(d) => d, Err(hr) => panic!("big {big} cut {cut} open {hr:08x}") };
+                assert_eq!(d.frames.len(), 1);
+                assert!(matches!(d.frames[0], Ok(wi::Frame::Pixels(_))), "big {big} cut {cut}");
+            }
+        }
+    }
+}
+
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(300))]
 
