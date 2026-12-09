@@ -1449,3 +1449,4 @@ tests/wicimage_laws.rs::ico_frame_order_matches_distance_scores_and_shell_sort e
 tests/wicimage_laws.rs::ico_png_bmp_pair_order_and_starvation_are_exact exhaustive WICIMAGE.ICO.ORDER.PNG.PAIR WICIMAGE.ICO.PNG.AFTER.WIDER
 tests/wicimage_laws.rs::ico_short_bmp_files_follow_exact_cut_boundaries exhaustive WICIMAGE.ICO.SHORT
 tests/wicimage_laws.rs::ico_short_png_entries_match_standalone_png_cuts exhaustive WICIMAGE.ICO.SHORT
+tests/wicimage_laws.rs::encoder_bmp_files_are_byte_exact exhaustive WICIMAGE.ENCODE.BMP

@@ -1921,6 +1921,74 @@ fn ico_short_png_entries_match_standalone_png_cuts() {
     }
 }
 
+
+fn reference_encode_bmp(i: &Img) -> Vec<u8> {
+    let bpp = wi::bits_of(i.fmt);
+    let st = (i.w * bpp).div_ceil(32) * 4;
+    let mut px = vec![0u8; st as usize * i.h as usize];
+    for y in 0..i.h as usize {
+        let src = &i.px[y * i.stride()..(y + 1) * i.stride()];
+        let d = (i.h as usize - 1 - y) * st as usize;
+        px[d..d + src.len()].copy_from_slice(src);
+        if i.fmt == "rgba64fixed" {
+            for p in px[d..d + src.len()].chunks_exact_mut(8) {
+                p.swap(0, 4);
+                p.swap(1, 5);
+            }
+        }
+    }
+    let pal = i.pal.clone().unwrap_or_default();
+    let masks = i.fmt == "bgr565";
+    let off = 14 + 40 + if masks { 12 } else { 0 } + 4 * pal.len();
+    let mut v = Vec::new();
+    let le32 = |v: &mut Vec<u8>, x: u32| v.extend_from_slice(&x.to_le_bytes());
+    let le16 = |v: &mut Vec<u8>, x: u16| v.extend_from_slice(&x.to_le_bytes());
+    v.extend_from_slice(b"BM");
+    le32(&mut v, (off + px.len()) as u32);
+    le32(&mut v, 0);
+    le32(&mut v, off as u32);
+    le32(&mut v, 40);
+    le32(&mut v, i.w);
+    le32(&mut v, i.h);
+    le16(&mut v, 1);
+    le16(&mut v, bpp as u16);
+    le32(&mut v, if masks { 3 } else { 0 });
+    le32(&mut v, 0);
+    let ppm = (i.dpi.0 / 0.0254 + 0.5) as u32;
+    le32(&mut v, ppm);
+    le32(&mut v, ppm);
+    le32(&mut v, pal.len() as u32);
+    le32(&mut v, pal.len() as u32);
+    if masks {
+        for m in [0xf800, 0x07e0, 0x001f] {
+            le32(&mut v, m);
+        }
+    }
+    for c in pal {
+        v.extend_from_slice(&c.to_le_bytes());
+    }
+    v.extend_from_slice(&px);
+    v
+}
+
+/// BMP encoding is byte-exact against an independent file writer over every encoder-native
+/// format on a finite small-image lattice: bottom-up rows padded to four bytes, bitfield masks,
+/// palette entries with alpha bytes, zero biSizeImage, and resolution conversion.
+#[test]
+fn encoder_bmp_files_are_byte_exact() {
+    for f in ["idx1", "idx4", "idx8", "bgr555", "bgr565", "bgr24", "bgr32", "bgra", "pbgra", "rgba64fixed"] {
+        for w in 1..=5u32 {
+            for h in 1..=3u32 {
+                for seed in 0..3u32 {
+                    let mut src = if f == "rgba64fixed" { wi::wic_convert(&img("rgba64", w, h, seed + 500), f).unwrap() } else { img(f, w, h, seed + 500) };
+                    src.dpi = (96.0 + seed as f64, 96.0 + seed as f64);
+                    assert_eq!(wi::encode_bmp(&src).unwrap(), reference_encode_bmp(&src), "{f} {w}x{h} seed {seed}");
+                }
+            }
+        }
+    }
+}
+
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(300))]
 
