@@ -5061,6 +5061,35 @@ fn polygon_stipple_masks_window_coordinates_exactly() {
     assert_eq!(&out[1..], ["read ff0000ffff0000ff", "glerr 0"]);
 }
 
+
+/// glRect is exactly the four-corner GL_QUADS sequence (x0,y0), (x1,y0), (x1,y1), (x0,y1)
+/// at z=0. Across a finite lattice of normal, inverted, degenerate, fractional, and offscreen
+/// rectangles, the complete 16x16 RGBA framebuffer and error stream are byte-identical to the
+/// explicitly emitted quad.
+#[test]
+fn rectangles_are_exactly_their_quad_expansion() {
+    for coords in [
+        (-1.0, -1.0, 1.0, 1.0),
+        (-0.75, -0.5, 0.25, 0.75),
+        (0.8, 0.7, -0.6, -0.9),
+        (-0.25, -0.25, -0.25, 0.5),
+        (-2.0, -2.0, 2.0, 2.0),
+        (0.1, -0.2, 0.9, 0.2),
+    ] {
+        let (x0, y0, x1, y1) = coords;
+        let rect = gl_law_run(&format!(
+            "gl glColor3f 1 0 0\ngl glRectf {x0} {y0} {x1} {y1}\nglread 0 0 16 16 0x1908 0x1401 1024\nglerr"
+        ));
+        let quad = gl_law_run(&format!(
+            "gl glColor3f 1 0 0\ngl glBegin 7\ngl glVertex2f {x0} {y0}\ngl glVertex2f {x1} {y0}\ngl glVertex2f {x1} {y1}\ngl glVertex2f {x0} {y1}\ngl glEnd\nglread 0 0 16 16 0x1908 0x1401 1024\nglerr"
+        ));
+        assert_eq!(rect, quad, "rect {coords:?}");
+        assert_eq!(rect.last().unwrap(), "glerr 0");
+    }
+    let full = gl_law_run("gl glColor3f 1 0 0\ngl glRectf -1 -1 1 1\nglread 0 0 16 16 0x1908 0x1401 1024\nglerr");
+    assert!(full[1].contains("ff0000ff"));
+}
+
 /// every comparison enum is recorded by alpha, depth and stencil functions; values outside
 /// GL_NEVER..GL_ALWAYS are invalid and preserve the previous value.
 #[test]

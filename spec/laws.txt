@@ -1514,3 +1514,4 @@ tests/wicimage_laws.rs::tiff_layout_table_is_exact_for_the_whole_asked_domain ex
 tests/wicimage_laws.rs::tiff_cielab_conversion_is_exact_for_every_byte_triple exhaustive WICIMAGE.TIFF.OTHER
 tests/wicimage_laws.rs::encoder_dds_files_are_byte_exact_over_small_sizes exhaustive WICIMAGE.ENCODE.DDS
 tests/wicimage_laws.rs::wconv_dispatcher_matches_the_format_converter_exactly exhaustive WICIMAGE.CONVERT
+tests/laws_opengl.rs::rectangles_are_exactly_their_quad_expansion exhaustive GL.RECT
