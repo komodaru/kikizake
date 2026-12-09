@@ -662,6 +662,24 @@ fn gif_lzw_variable_sizes_and_clear_codes_are_exact() {
 }
 
 
+
+/// A GIF minimum LZW code size of 1 is accepted, but the decoded indices are then discarded:
+/// the whole frame is the logical-screen background index when a global table exists, and zero
+/// without one. The generated compressed streams otherwise decode distinct nonzero indices, so
+/// the fill is observable rather than an accident of the input.
+#[test]
+fn gif_code_size_one_fills_the_background_index() {
+    for (global, bg, want) in [(Some(&[0x112233u32, 0x445566, 0x778899, 0xaabbcc][..]), 3u8, 3u8), (None, 7, 0)] {
+        let frame = kikizake::generators::WicGifFrame {
+            x: 0, y: 0, w: 3, h: 2, local: None, transparent: None, interlace: false,
+            idx: vec![0, 1, 1, 0, 1, 0], min: 1,
+        };
+        let file = kikizake::generators::wicimage_gif(3, 2, global, bg, &[frame]);
+        let img = wi::decode(&file).unwrap().unwrap().frames[0].clone().unwrap().pixels().unwrap();
+        assert_eq!(img.px, vec![want; 6], "global {} bg {bg}", global.is_some());
+    }
+}
+
 fn decode_bmp_rle(w: u32, h: u32, bpp: u32, comp: u32, data: &[u8]) -> Img {
     let colors = 1usize << bpp;
     let pal: Vec<u32> = (0..colors as u32).map(|i| 0x010101 * i).collect();

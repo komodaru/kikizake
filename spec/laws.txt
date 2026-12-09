@@ -1509,3 +1509,4 @@ tests/laws_opengl.rs::fog_applies_to_drawn_pixels_at_raster_eye_depth_exactly ex
 tests/laws_opengl.rs::dib_channel_index_and_nibble_packing_are_exact exhaustive GL.DIB GL.DIB.INDEX GL.DIB.RGB4
 tests/laws_opengl.rs::fogged_span_and_point_fixed_point_conversions_are_exact exhaustive GL.FOG.TOFIXED
 tests/laws_opengl.rs::polygon_stipple_masks_window_coordinates_exactly exhaustive GL.POLYGON.STIPPLE
+tests/wicimage_laws.rs::gif_code_size_one_fills_the_background_index exhaustive WICIMAGE.GIF.READ
