@@ -5195,6 +5195,21 @@ fn aliased_line_stepped_rasterizer_is_exact() {
         ([8.0, 8.5], [13.5, 11.5]),
         ([8.5, 8.0], [11.5, 13.5]),
         ([0.25, 15.75], [15.75, 0.25]),
+        // Pixel-boundary and diamond-border ties: a horizontal boundary goes below when
+        // x-major, a vertical boundary goes right when y-major, and border starts use the
+        // measured corner tie pivot.
+        ([2.5, 8.0], [13.5, 8.0]),
+        ([13.5, 8.0], [2.5, 8.0]),
+        ([8.0, 2.5], [8.0, 13.5]),
+        ([8.0, 13.5], [8.0, 2.5]),
+        ([8.0, 8.5], [11.5, 8.5]),
+        ([9.0, 8.5], [5.5, 8.5]),
+        ([8.5, 8.0], [8.5, 4.5]),
+        ([8.5, 9.0], [8.5, 12.5]),
+        ([8.25, 8.25], [12.5, 12.5]),
+        ([8.75, 8.25], [12.5, 4.5]),
+        ([8.25, 8.75], [4.5, 12.5]),
+        ([8.75, 8.75], [4.5, 4.5]),
     ];
     for (a, b) in cases {
         let vertex = |p: [f64; 2]| [p[0] / 8.0 - 1.0, p[1] / 8.0 - 1.0];
