@@ -276,6 +276,96 @@ fn right_angles_are_exact() {
     }
 }
 
+
+/// Bitmap creation's validation table is exact for the byte-sized format/alpha/dpi states. A
+/// failing creation leaves the slot empty, and a successful one exposes the measured DIP/dpi
+/// metadata through d2bmpinfo.
+#[test]
+fn bitmap_creation_validation_table_is_exact() {
+    let cases = [
+        ("d2bmp 0 1 1 010203ff", "bmp 00000000"),
+        ("d2bmp 0 1 1 alpha premul 010203ff", "bmp 00000000"),
+        ("d2bmp 0 1 1 alpha ignore 010203ff", "bmp 00000000"),
+        ("d2bmp 0 1 1 alpha straight 010203ff", "bmp 88982f80"),
+        ("d2bmp 0 1 1 a8 7f", "bmp 00000000"),
+        ("d2bmp 0 1 1 a8 alpha straight 7f", "bmp 00000000"),
+        ("d2bmp 0 1 1 a8 alpha premul 7f", "bmp 00000000"),
+        ("d2bmp 0 1 1 a8 alpha ignore 7f", "bmp 88982f80"),
+        ("d2bmp 0 1 1 dpi 0 96 010203ff", "bmp 80070057"),
+        ("d2bmp 0 1 1 dpi 96 -1 010203ff", "bmp 80070057"),
+        ("d2bmp 0 1 1 dpi 192 48 010203ff", "bmp 00000000"),
+        ("d2bmpwic 0 1 1 010203ff", "bmp 00000000"),
+        ("d2bmpwic 0 1 1 bgr 010203ff", "bmp 00000000"),
+        ("d2bmpwic 0 1 1 straight-bgra 010203ff", "bmp 88982f80"),
+        ("d2bmpwic 0 1 1 a8 7f", "bmp 00000000"),
+        ("d2bmpwic 0 1 1 format a8 010203ff", "bmp 80070057"),
+        ("d2bmpwic 0 1 1 format bgra 010203ff", "bmp 00000000"),
+        ("d2bmpwic 0 1 1 a8 format a8 7f", "bmp 00000000"),
+        ("d2bmpwic 0 1 1 a8 format bgra 7f", "bmp 80070057"),
+        ("d2bmpwic 0 1 1 nullprops 010203ff", "bmp 00000000"),
+    ];
+    for (command, expected) in cases {
+        let out = run(&format!("d2target 2 2\n{command}\nd2bmpinfo 0\n"));
+        assert!(out.iter().any(|line| line == expected), "{command}: {out:?}");
+        if expected == "bmp 00000000" {
+            assert!(out.iter().any(|line| line.starts_with("bmpinfo ")), "{command}: {out:?}");
+        } else {
+            assert!(out.iter().any(|line| line == "nobmp"), "{command}: {out:?}");
+        }
+    }
+}
+
+fn pixels_hex(px: &[[u8; 4]]) -> String {
+    px.iter().flatten().map(|byte| format!("{byte:02x}")).collect()
+}
+
+/// Bitmap-to-bitmap copying is the clipped half-open rectangle operation on the full boundary
+/// lattice of a 3x2 source and 3x3 destination: source rectangle edges 0..=3, destination points
+/// 0..=3 in both axes. Every resulting bitmap is made observable by an opaque 1:1 nearest draw.
+#[test]
+fn bitmap_copy_lattice_matches_independent_clipping_reference() {
+    let (sw, sh, dw, dh) = (3usize, 2usize, 3usize, 3usize);
+    let source: Vec<[u8; 4]> = (0..sw * sh).map(|i| {
+        let v = (0x20 + i * 0x17) as u8;
+        [v, v ^ 0x5a, v.rotate_left(3), 0xff]
+    }).collect();
+    let initial = vec![[1u8, 2, 3, 0xff]; dw * dh];
+    let source_hex = pixels_hex(&source);
+    let initial_hex = pixels_hex(&initial);
+    let coords = [0usize, 1, 2, 3];
+    let mut checked = 0usize;
+    for &x in &coords {
+        for &y in &coords {
+            for &l in &coords {
+                for &t in &coords {
+                    for &r in &coords {
+                        for &b in &coords {
+                            let mut want = initial.clone();
+                            let width = r.min(sw).saturating_sub(l).min(dw.saturating_sub(x));
+                            let height = b.min(sh).saturating_sub(t).min(dh.saturating_sub(y));
+                            for row in 0..height {
+                                for col in 0..width {
+                                    want[(y + row) * dw + x + col] = source[(t + row) * sw + l + col];
+                                }
+                            }
+                            let text = format!(
+                                "d2target 3 3\nd2bmp 0 3 2 {source_hex}\nd2bmp 1 3 3 {initial_hex}\nd2bmpcopy 1 0 {x} {y} {l} {t} {r} {b}\nd2drawbmp 1 0 0 3 3 1 nearest\nd2read\n"
+                            );
+                            let out = run(&text);
+                            assert!(out.iter().any(|line| line == "bmpcopy 00000000"), "copy {x},{y} {l},{t},{r},{b}: {out:?}");
+                            let rows: Vec<&str> = out.iter().filter(|line| line.chars().all(|c| c.is_ascii_hexdigit()) && line.len() == dw * 8).map(String::as_str).collect();
+                            let want_rows: Vec<String> = want.chunks_exact(dw).map(pixels_hex).collect();
+                            assert_eq!(rows, want_rows.iter().map(String::as_str).collect::<Vec<_>>(), "copy {x},{y} rect {l},{t},{r},{b}");
+                            checked += 1;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    assert_eq!(checked, 4096);
+}
+
 proptest! {
     #[test]
     fn hollow_figures_preserve_filled_queries(

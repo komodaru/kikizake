@@ -1472,3 +1472,5 @@ tests/wicimage_laws.rs::tiff_ifd_last_truncation_is_exhaustive exhaustive WICIMA
 tests/wicimage_laws.rs::hq16_tap_tables_are_exhaustive_on_small_lattices exhaustive WICIMAGE.SCALE.HQ16
 tests/wicimage_laws.rs::hq16_scaling_matches_the_independent_f32_recurrence exhaustive WICIMAGE.SCALE.HQ16
 tests/wicimage_laws.rs::hqcubic_format_matrix_and_alpha_paths_are_exact exhaustive WICIMAGE.SCALE.HQCUBIC
+tests/laws_d2d.rs::bitmap_creation_validation_table_is_exact exhaustive D2D.BITMAP
+tests/laws_d2d.rs::bitmap_copy_lattice_matches_independent_clipping_reference exhaustive D2D.BITMAP
