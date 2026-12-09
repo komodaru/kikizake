@@ -2172,6 +2172,63 @@ fn encoder_png_and_tiff_lossless_roundtrips_are_exact() {
     }
 }
 
+
+/// Decoder edge rules outside the ordinary format tables are exact: a table-less GIF is black
+/// and white, unknown PNG filters are none, short TIFF strip-offset lists and impossible BMP or
+/// GIF dimensions fail with their measured errors, and a partial PNG row is zero-filled before
+/// its filter runs across the whole row.
+#[test]
+fn decoder_format_edge_rules_are_exact() {
+    // A GIF with neither a global nor a local table uses opaque black and white.
+    let frame = kikizake::generators::WicGifFrame { x: 0, y: 0, w: 2, h: 1, local: None, transparent: None, interlace: false, idx: vec![0, 1], min: 2 };
+    let file = kikizake::generators::wicimage_gif(2, 1, None, 0, &[frame]);
+    let img = wi::decode(&file).unwrap().unwrap().frames[0].clone().unwrap().pixels().unwrap();
+    assert_eq!(img.pal.as_ref().unwrap(), &[0xff00_0000, 0xffff_ffff]);
+    assert_eq!(img.px, vec![0, 1]);
+
+    // PNG filter bytes past 4 are the identity filter.
+    for f in [5u8, 6, 255] {
+        let file = kikizake::generators::wicimage_png(1, 1, 8, 6, false, &[], &[f, 1, 2, 3, 4], 1 << 16);
+        let img = wi::decode(&file).unwrap().unwrap().frames[0].clone().unwrap().pixels().unwrap();
+        assert_eq!(img.get(0, 0), [3, 2, 1, 4], "filter {f}");
+    }
+
+    // A first TIFF page whose StripOffsets count is short of the strips RowsPerStrip implies is
+    // unknown to every decoder.
+    let im = kikizake::generators::WicTiffImage { w: 1, h: 2, photometric: 1, bits: 8, samples: 1, extra: None, planar: 1, rps: 1, px: vec![0, 1], map: vec![], res: None, format: 1 };
+    let mut file = kikizake::generators::wicimage_tiff(false, &[im]);
+    let pat = [0x11, 0x01, 0x04, 0x00, 0x02, 0, 0, 0];
+    let at = file.windows(pat.len()).position(|w| w == pat).expect("StripOffsets entry");
+    file[at + 4..at + 8].copy_from_slice(&1u32.to_le_bytes());
+    let got = wi::decode(&file).unwrap();
+    assert_eq!(match got { Err(hr) => hr, Ok(_) => panic!("short strip offsets decoded") }, wi::COMPONENT_NOT_FOUND);
+
+    // Impossible BMP dimensions are rejected before pixel data is considered.
+    let base = kikizake::generators::wicimage_bmp(40, 1, 1, 24, 0, [0; 4], 0, &[], &[0; 4], false, (0, 0));
+    for (w, h) in [(0i32, 1i32), (1, 0), (0x0fff_ffff, 1), (1, 0x2000_0000)] {
+        let mut file = base.clone();
+        file[18..22].copy_from_slice(&w.to_le_bytes());
+        file[22..26].copy_from_slice(&h.to_le_bytes());
+        let got = wi::decode(&file).unwrap();
+        assert_eq!(match got { Err(hr) => hr, Ok(_) => panic!("bmp {w}x{h} decoded") }, wi::UNKNOWN_IMAGE_FORMAT, "bmp {w}x{h}");
+    }
+
+    // A first GIF image with zero width or height is ERROR_ARITHMETIC_OVERFLOW.
+    for (w, h) in [(0u32, 1u32), (1, 0)] {
+        let frame = kikizake::generators::WicGifFrame { x: 0, y: 0, w, h, local: None, transparent: None, interlace: false, idx: vec![], min: 2 };
+        let file = kikizake::generators::wicimage_gif(1, 1, Some(&[0, 1]), 0, &[frame]);
+        let got = wi::decode(&file).unwrap();
+        assert_eq!(match got { Err(hr) => hr, Ok(_) => panic!("gif {w}x{h} decoded") }, wi::ARITHMETIC_OVERFLOW, "gif {w}x{h}");
+    }
+
+    // A whole-inflating PNG whose final row is partial is zero-filled first; its Sub filter then
+    // propagates the preceding reconstructed pixel through the zero-filled tail.
+    let file = kikizake::generators::wicimage_png(2, 1, 8, 6, false, &[], &[1, 5, 1, 1, 1], 1 << 16);
+    let img = wi::decode(&file).unwrap().unwrap().frames[0].clone().unwrap().pixels().unwrap();
+    assert_eq!(img.get(0, 0), [1, 1, 5, 1]);
+    assert_eq!(img.get(1, 0), [1, 1, 5, 1]);
+}
+
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(300))]
 
