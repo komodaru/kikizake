@@ -5069,6 +5069,43 @@ fn polygon_stipple_masks_window_coordinates_exactly() {
 
 
 
+
+/// Near/far view-volume clipping rejects points, lines, and quads whose vertices are all past
+/// the same z plane. A z-crossing quad is not rejected wholesale: after clipping, its visible
+/// depth still varies across the drawn part, observed as distinct raw depth words at two x
+/// positions. The exact interpolation recurrence is the separate depth-interpolation law.
+#[test]
+fn z_view_volume_clipping_rejection_and_depth_variation_are_exact() {
+    for primitive in [
+        "gl glBegin 0\ngl glVertex3f 0 0 -2\ngl glEnd\n",
+        "gl glBegin 0\ngl glVertex3f 0 0 2\ngl glEnd\n",
+        "gl glBegin 1\ngl glVertex3f -0.5 -0.5 -2\ngl glVertex3f 0.5 0.5 -2\ngl glEnd\n",
+        "gl glBegin 1\ngl glVertex3f -0.5 -0.5 2\ngl glVertex3f 0.5 0.5 2\ngl glEnd\n",
+        "gl glBegin 7\ngl glVertex3f -0.5 -0.5 -2\ngl glVertex3f 0.5 -0.5 -2\ngl glVertex3f 0.5 0.5 -2\ngl glVertex3f -0.5 0.5 -2\ngl glEnd\n",
+        "gl glBegin 7\ngl glVertex3f -0.5 -0.5 2\ngl glVertex3f 0.5 -0.5 2\ngl glVertex3f 0.5 0.5 2\ngl glVertex3f -0.5 0.5 2\ngl glEnd\n",
+    ] {
+        let out = gl_law_run(&format!("gl glColor3f 1 0 0\n{primitive}glread 0 0 16 16 0x1908 0x1401 1024\nglerr"));
+        assert_eq!(out[1], format!("read {}", "000000ff".repeat(256)), "{primitive}");
+        assert_eq!(out.last().unwrap(), "glerr 0");
+    }
+
+    let body = concat!(
+        "gl glEnable 0xb71\ngl glClear 0x100\ngl glColor3f 1 0 0\n",
+        "gl glBegin 7\n",
+        "gl glVertex3f -2 -0.5 -2\ngl glVertex3f 0.5 -0.5 0\ngl glVertex3f 0.5 0.5 0\ngl glVertex3f -2 0.5 -2\n",
+        "gl glEnd\n",
+        "glread 7 8 1 1 0x1902 0x1405 4\n",
+        "glread 12 8 1 1 0x1902 0x1405 4\n",
+        "glerr"
+    );
+    let out = gl_law_run(body);
+    assert_eq!(out.last().unwrap(), "glerr 0");
+    let parse = |line: &str| u32::from_le_bytes(line.strip_prefix("read ").unwrap().as_bytes().chunks(2).map(|b| u8::from_str_radix(std::str::from_utf8(b).unwrap(), 16).unwrap()).collect::<Vec<_>>().try_into().unwrap());
+    let (near, far) = (parse(&out[1]), parse(&out[2]));
+    assert_ne!(near, far, "depths must vary across the z-crossing quad");
+    assert!(near != 0 && far != 0, "both sample pixels must have been written: {near:#x} {far:#x}");
+}
+
 /// Undefined memory is represented honestly as "any byte": in a pixel format with alpha, a
 /// fresh context's undefined alpha and depth read back as wildcards, and an accumulation buffer
 /// never loaded or cleared returns wildcards into every channel. The comparator's wildcard

@@ -1544,3 +1544,4 @@ tests/laws_opengl.rs::clipped_triangle_color_interpolation_matches_independent_f
 tests/laws_opengl.rs::smooth_polygon_fog_happens_at_corners_before_interpolation exhaustive GL.RASTER.INTERPOLATE.COLOR
 tests/laws_opengl.rs::perspective_matrix_divide_and_window_depth_are_exact exhaustive GL.RASTER.PERSPECTIVE.DIVIDE
 tests/laws_opengl.rs::undefined_reads_are_any_bytes_exhaustively exhaustive GL.UNDEFINED
+tests/laws_opengl.rs::z_view_volume_clipping_rejection_and_depth_variation_are_exact exhaustive GL.RASTER.CLIP.Z
