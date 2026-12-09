@@ -1545,3 +1545,4 @@ tests/laws_opengl.rs::smooth_polygon_fog_happens_at_corners_before_interpolation
 tests/laws_opengl.rs::perspective_matrix_divide_and_window_depth_are_exact exhaustive GL.RASTER.PERSPECTIVE.DIVIDE
 tests/laws_opengl.rs::undefined_reads_are_any_bytes_exhaustively exhaustive GL.UNDEFINED
 tests/laws_opengl.rs::z_view_volume_clipping_rejection_and_depth_variation_are_exact exhaustive GL.RASTER.CLIP.Z
+tests/laws_opengl.rs::polygon_quads_and_strips_are_exactly_clipped_triangle_fans exhaustive GL.RASTER.CLIP.XY

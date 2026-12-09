@@ -5574,6 +5574,34 @@ fn polygon_quads_and_strips_are_exactly_clipped_triangle_fans() {
             assert_eq!(actual, expected, "mode {mode} shape {shape:?} expansion {expansion:?}");
         }
     }
+
+    // Triangles use the same six-plane float32 crossing-edge recurrence, including
+    // x/y as well as z clipping.
+    for triangle in [
+        vec![v(-1.6, -0.4, 0.0), v(0.6, -0.4, 0.0), v(-0.2, 1.4, 0.0)],
+        vec![v(1.4, -0.9, 0.0), v(1.4, 0.9, 0.0), v(-0.2, 0.0, 0.0)],
+        vec![[-0.8, -0.8, -1.3, 1.0], [0.8, -0.7, -0.2, 1.0], [0.0, 0.8, 0.8, 1.0]],
+    ] {
+        let actual = emit(4, &triangle);
+        let mut expansion = Vec::new();
+        fan(&triangle, &mut expansion);
+        let expected = emit(4, &expansion);
+        assert_eq!(actual, expected, "triangle {triangle:?} expansion {expansion:?}");
+    }
+
+    // glRect is its four-corner quad, clipped rather than rejected when only part of it is
+    // inside the viewport. Compare it directly with the independently clipped fan expansion.
+    for (x0, y0, x1, y1) in [(-2.0f32, -2.0, 0.5, 0.5), (-0.5, -0.5, 2.0, 2.0), (-2.0, -0.25, 2.0, 0.25)] {
+        let actual = gl_law_run(&format!("gl glColor3f 1 0 0
+gl glRectf {x0} {y0} {x1} {y1}
+glread 0 0 16 16 0x1908 0x1401 1024
+glerr"));
+        let quad = [v(x0, y0, 0.0), v(x1, y0, 0.0), v(x1, y1, 0.0), v(x0, y1, 0.0)];
+        let mut expansion = Vec::new();
+        fan(&quad, &mut expansion);
+        let expected = emit(4, &expansion);
+        assert_eq!(actual, expected, "rect {x0} {y0} {x1} {y1} expansion {expansion:?}");
+    }
 }
 
 /// Filled-triangle coverage follows the measured fixed-point edge walk exactly: vertices snap
