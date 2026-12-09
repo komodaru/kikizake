@@ -5106,6 +5106,160 @@ fn z_view_volume_clipping_rejection_and_depth_variation_are_exact() {
     assert!(near != 0 && far != 0, "both sample pixels must have been written: {near:#x} {far:#x}");
 }
 
+
+/// Smooth line colors follow the measured float32 walk exactly: clipping carries the endpoint
+/// colors through the same clip interpolation, the first drawn major-axis pixel has the first
+/// cut end's color, and each later step adds (c1-c0)*(1/major_length). Horizontal and vertical
+/// lines in both directions are compared over the whole framebuffer, including lines clipped
+/// by the window planes. Polygon line mode is also checked against the equivalent explicit
+/// GL_LINE_LOOP for the same smooth vertices.
+#[test]
+fn smooth_line_color_walk_and_polygon_outline_are_exact() {
+    let snap = |ndc: f64, size: i64, center: i64| {
+        let scaled = ndc * (size as f64 * 128.0 - 1.0);
+        let rounded = (scaled * 65536.0).round() / 65536.0;
+        center + rounded.round_ties_even() as i64
+    };
+    let center_x = 0 * 256 + 16 * 128;
+    let center_y = center_x;
+    let ndc = |pixel_center: f64| pixel_center / 8.0 - 1.0;
+    let color_walk = |a: [f32; 4], b: [f32; 4], ca: [f32; 4], cb: [f32; 4]| {
+        let pa = [snap(f64::from(a[0]), 16, center_x), snap(f64::from(a[1]), 16, center_y)];
+        let pb = [snap(f64::from(b[0]), 16, center_x), snap(f64::from(b[1]), 16, center_y)];
+        let major = usize::from((pb[1] - pa[1]).abs() >= (pb[0] - pa[0]).abs());
+        (pa[major], pb[major], major, move |first: i64, j: i64| {
+            let run = pb[major] - pa[major];
+            let n = ((j - first) * run.signum()) as f32;
+            let per = 1.0 / (run.abs() as f32 / 256.0);
+            { let out: [f32; 4] = std::array::from_fn(|k| ca[k] + n * ((cb[k] - ca[k]) * per)); out }
+        })
+    };
+    let byte = |v: f32| (v * 255.0).floor() as u8;
+    let read_pixels = |out: &[String]| {
+        let hex = out[1].strip_prefix("read ").unwrap();
+        (0..hex.len() / 8).map(|p| {
+            let at = p * 8;
+            (0..4).map(|k| u8::from_str_radix(&hex[at + 2 * k..at + 2 * k + 2], 16).unwrap()).collect::<Vec<_>>().try_into().unwrap()
+        }).collect::<Vec<[u8; 4]>>()
+    };
+    let ca = [0.25f32, 0.5, 0.75, 1.0];
+    let cb = [1.0f32, 0.25, 0.0, 1.0];
+    let y = ndc(8.5);
+    for (x0, x1, forward) in [(1.5f64, 14.5, true), (14.5, 1.5, false)] {
+        let (a, b) = (vec![ndc(x0) as f32, y as f32, 0.0, 1.0], vec![ndc(x1) as f32, y as f32, 0.0, 1.0]);
+        let body = format!("gl glBegin 1\ngl glColor3f {} {} {}\ngl glVertex3f {} {} 0\ngl glColor3f {} {} {}\ngl glVertex3f {} {} 0\ngl glEnd\nglread 0 0 16 16 0x1908 0x1401 1024\nglerr", ca[0], ca[1], ca[2], a[0], a[1], cb[0], cb[1], cb[2], b[0], b[1]);
+        let out = gl_law_run(&body);
+        let got = read_pixels(&out);
+        let av = [a[0], a[1], a[2], a[3]];
+        let bv = [b[0], b[1], b[2], b[3]];
+        let (_, _, _, color_at) = color_walk(av, bv, ca, cb);
+        let first = x0 as i64;
+        let (lo, hi) = if forward { (x0 as i64, x1 as i64 - 1) } else { (x1 as i64 + 1, x0 as i64) };
+        let mut want = vec![[0u8, 0, 0, 255]; 256];
+        for x in lo..=hi {
+            let c = color_at(first, x);
+            want[8 * 16 + x as usize] = [byte(c[0]), byte(c[1]), byte(c[2]), 255];
+        }
+        assert_eq!(got, want, "horizontal forward {forward}");
+    }
+
+    let x = ndc(8.5);
+    for (y0, y1, forward) in [(1.5f64, 14.5, true), (14.5, 1.5, false)] {
+        let a = [x as f32, ndc(y0) as f32, 0.0, 1.0];
+        let b = [x as f32, ndc(y1) as f32, 0.0, 1.0];
+        let body = format!("gl glBegin 1
+gl glColor3f {} {} {}
+gl glVertex3f {} {} 0
+gl glColor3f {} {} {}
+gl glVertex3f {} {} 0
+gl glEnd
+glread 0 0 16 16 0x1908 0x1401 1024
+glerr", ca[0], ca[1], ca[2], a[0], a[1], cb[0], cb[1], cb[2], b[0], b[1]);
+        let out = gl_law_run(&body);
+        let got = read_pixels(&out);
+        let (_, _, _, color_at) = color_walk(a, b, ca, cb);
+        let first = y0 as i64;
+        let (lo, hi) = if forward { (y0 as i64, y1 as i64 - 1) } else { (y1 as i64 + 1, y0 as i64) };
+        let mut want = vec![[0u8, 0, 0, 255]; 256];
+        for yy in lo..=hi {
+            let c = color_at(first, yy);
+            want[yy as usize * 16 + 8] = [byte(c[0]), byte(c[1]), byte(c[2]), 255];
+        }
+        assert_eq!(got, want, "vertical forward {forward}");
+    }
+
+    // The same walk truncates directly into a 5-bit channel when dithering is off. Readback
+    // then normalizes that stored quantum times the reciprocal and applies the independently
+    // known unsigned-byte read conversion.
+    {
+        let a = [ndc(1.5) as f32, y as f32, 0.0, 1.0];
+        let b = [ndc(14.5) as f32, y as f32, 0.0, 1.0];
+        let body = format!("gl glDisable 0xbd0
+gl glBegin 1
+gl glColor3f {} {} {}
+gl glVertex3f {} {} 0
+gl glColor3f {} {} {}
+gl glVertex3f {} {} 0
+gl glEnd
+glread 0 0 16 16 0x1908 0x1401 1024
+glerr", ca[0], ca[1], ca[2], a[0], a[1], cb[0], cb[1], cb[2], b[0], b[1]);
+        let out = gl16_law_run(&body);
+        let got = read_pixels(&out);
+        let (_, _, _, color_at) = color_walk(a, b, ca, cb);
+        let mut want = vec![[0u8, 0, 0, 255]; 256];
+        for x in 1..=13i64 {
+            let c = color_at(1, x);
+            let px: [u8; 4] = std::array::from_fn(|k| if k == 3 { 255 } else {
+                let stored = (c[k] * 31.0).floor() as u32;
+                let normalized = stored as f32 * (1.0 / 31.0);
+                reference_read_from_float(normalized, 0x1401)[0]
+            });
+            want[8 * 16 + x as usize] = px;
+        }
+        assert_eq!(got, want, "horizontal 16 bit");
+    }
+
+    // A line entering from outside the left plane: clip x=-w in float32, carry the colors
+    // through the same interpolation, then begin the color walk with that cut color at x=0.
+    {
+        let xoutside = -1.5f32;
+        let xinside = ndc(12.5) as f32;
+        let a = [xoutside, y as f32, 0.0, 1.0];
+        let b = [xinside, y as f32, 0.0, 1.0];
+        let db = b[3] + b[0];
+        let da = a[3] + a[0];
+        let t = db / (db - da);
+        let cut: [f32; 4] = std::array::from_fn(|k| b[k] + t * (a[k] - b[k]));
+        let ccut: [f32; 4] = std::array::from_fn(|k| cb[k] + t * (ca[k] - cb[k]));
+        let body = format!("gl glBegin 1\ngl glColor3f {} {} {}\ngl glVertex3f {} {} 0\ngl glColor3f {} {} {}\ngl glVertex3f {} {} 0\ngl glEnd\nglread 0 0 16 16 0x1908 0x1401 1024\nglerr", ca[0], ca[1], ca[2], a[0], a[1], cb[0], cb[1], cb[2], b[0], b[1]);
+        let out = gl_law_run(&body);
+        let got = read_pixels(&out);
+        let (_, _, _, color_at) = color_walk(cut, b, ccut, cb);
+        let mut want = vec![[0u8, 0, 0, 255]; 256];
+        for x in 0..12 {
+            let c = color_at(0, x);
+            want[8 * 16 + x as usize] = [byte(c[0]), byte(c[1]), byte(c[2]), 255];
+        }
+        assert_eq!(got, want, "cut horizontal");
+    }
+
+    // GL_LINE polygon mode of this smooth triangle is exactly the explicit GL_LINE_LOOP of the
+    // same vertices and colors over the whole framebuffer.
+    let vertices = [[-0.75f32, -0.5, 0.0], [0.75, -0.5, 0.0], [0.0, 0.75, 0.0]];
+    let colors = [[1.0f32, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]];
+    let emit = |mode: u32, polygon_mode: Option<u32>| {
+        let mut body = String::new();
+        if let Some(m) = polygon_mode { body.push_str(&format!("gl glPolygonMode 0x408 {m}\n")); }
+        body.push_str(&format!("gl glBegin {mode}\n"));
+        for (v, c) in vertices.iter().zip(colors) {
+            body.push_str(&format!("gl glColor3f {} {} {}\ngl glVertex3f {} {} {}\n", c[0], c[1], c[2], v[0], v[1], v[2]));
+        }
+        body.push_str("gl glEnd\nglread 0 0 16 16 0x1908 0x1401 1024\nglerr");
+        gl_law_run(&body)
+    };
+    assert_eq!(emit(4, Some(0x1b01)), emit(2, None));
+}
+
 /// Undefined memory is represented honestly as "any byte": in a pixel format with alpha, a
 /// fresh context's undefined alpha and depth read back as wildcards, and an accumulation buffer
 /// never loaded or cleared returns wildcards into every channel. The comparator's wildcard
