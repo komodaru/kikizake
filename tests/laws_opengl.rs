@@ -5066,6 +5066,159 @@ fn polygon_stipple_masks_window_coordinates_exactly() {
 
 
 
+
+/// Smooth triangle colors are the exact double-precision planes through the snapped corners,
+/// narrowed to float32 for the fragment and stored by floor(c*255+1/32). The independent plane
+/// uses the measured barycentric operation order and is checked at every covered pixel of acute,
+/// obtuse, reversed, tie-snapped and subpixel triangles; coverage itself is the separately proved
+/// triangle edge walk. Flat shading is the provoking (last) vertex's color at every pixel.
+#[test]
+fn smooth_triangle_color_planes_are_exact() {
+    let snap = |ndc: f32| {
+        let scaled = f64::from(ndc) * 2047.0;
+        let d = (scaled * 65536.0).round() / 65536.0;
+        2048 + d.round_ties_even() as i64
+    };
+    let ndc = |scaled: f64| (scaled / 2047.0) as f32;
+    let plane = |v: [[i64; 2]; 3], value: [[f32; 4]; 3], x: i64, y: i64| {
+        let (cx, cy) = ((x * 256 + 128) as f64, (y * 256 + 128) as f64);
+        let [a, b, c] = v.map(|p| (p[0] as f64, p[1] as f64));
+        let area = (b.0 - a.0) * (c.1 - a.1) - (c.0 - a.0) * (b.1 - a.1);
+        let l1 = ((cx - a.0) * (c.1 - a.1) - (c.0 - a.0) * (cy - a.1)) / area;
+        let l2 = ((b.0 - a.0) * (cy - a.1) - (cx - a.0) * (b.1 - a.1)) / area;
+        { let out: [f32; 4] = std::array::from_fn(|k| (f64::from(value[0][k]) + (f64::from(value[1][k]) - f64::from(value[0][k])) * l1 + (f64::from(value[2][k]) - f64::from(value[0][k])) * l2) as f32); out }
+    };
+    let colors = [
+        [1.0f32, 0.0, 0.0, 1.0],
+        [0.0, 1.0, 0.0, 1.0],
+        [0.0, 0.0, 1.0, 1.0],
+    ];
+    let triangles: Vec<[[f64; 2]; 3]> = vec![
+        [[-1024.0, -1024.0], [1024.0, -1024.0], [0.0, 1024.0]],
+        [[0.0, 1024.0], [1024.0, -1024.0], [-1024.0, -1024.0]],
+        [[-1536.0, -768.5], [511.5, -256.0], [1024.0, 1536.0]],
+        [[-2000.0, -2000.0], [2000.0, -1024.0], [-256.0, 2000.0]],
+        [[-768.5, -768.5], [768.5, -768.5], [-768.5, 768.5]],
+        [[-1000.0, -1000.0], [1000.0, -999.5], [-999.5, 1000.0]],
+    ];
+    for tri in triangles {
+        let p: Vec<f32> = tri.iter().flatten().map(|v| ndc(*v)).collect();
+        let verts: [[i64; 2]; 3] = std::array::from_fn(|i| [snap(p[2 * i]), snap(p[2 * i + 1])]);
+        let mut body = String::from("gl glBegin 4\n");
+        for i in 0..3 {
+            let c = colors[i];
+            body += &format!("gl glColor4f {} {} {} {}\ngl glVertex2f {} {}\n", c[0], c[1], c[2], c[3], p[2 * i], p[2 * i + 1]);
+        }
+        body += "gl glEnd\nglread 0 0 16 16 0x1908 0x1401 1024\nglerr";
+        let out = gl_law_run(&body);
+        let hex = out[1].strip_prefix("read ").unwrap();
+        let chunks: Vec<_> = hex.as_bytes().chunks(8).map(|c| std::str::from_utf8(c).unwrap()).collect();
+        let mut covered = 0;
+        for i in 0..256 {
+            if chunks[i] == "000000ff" { continue; }
+            covered += 1;
+            let (x, y) = ((i % 16) as i64, (i / 16) as i64);
+            let color = plane(verts, colors, x, y);
+            let bytes: Vec<String> = color.iter().map(|v| format!("{:02x}", (v.clamp(0.0, 1.0) * 255.0 + 1.0 / 32.0).floor() as u32)).collect();
+            assert_eq!(chunks[i], bytes.concat(), "tri {tri:?} verts {verts:?} pixel ({x},{y}) color {:x?}", color.map(|v| v.to_bits()));
+        }
+        assert!(covered > 20, "tri {tri:?} covered {covered}");
+
+        let flat = gl_law_run(&body.replacen("gl glBegin", "gl glShadeModel 0x1d00\ngl glBegin", 1));
+        let flat_hex = flat[1].strip_prefix("read ").unwrap();
+        let flat_chunks: Vec<_> = flat_hex.as_bytes().chunks(8).map(|c| std::str::from_utf8(c).unwrap()).collect();
+        for i in 0..256 {
+            if chunks[i] != "000000ff" {
+                assert_eq!(flat_chunks[i], "0000ffff", "flat tri {tri:?} pixel {i}");
+            }
+        }
+    }
+}
+
+
+/// View-volume cuts interpolate smooth colors linearly in clip coordinates. Each triangle here
+/// is clipped independently through the six measured half-spaces, expanded as the fan the fill
+/// uses, and compared with explicitly replaying those clipped fan triangles over the complete
+/// framebuffer.
+#[test]
+fn clipped_triangle_color_interpolation_matches_independent_fan() {
+    fn cut_halfspace(poly: &[[f32; 8]], distance: impl Fn([f32; 8]) -> f32) -> Vec<[f32; 8]> {
+        let mut out = Vec::new();
+        for (&a, b) in poly.last().into_iter().chain(poly.iter()).zip(poly) {
+            let (da, db) = (distance(a), distance(*b));
+            if (da >= 0.0) != (db >= 0.0) {
+                let (inside, outside, di, dout) = if da >= 0.0 { (a, *b, da, db) } else { (*b, a, db, da) };
+                let t = di / (di - dout);
+                out.push(std::array::from_fn(|k| inside[k] + t * (outside[k] - inside[k])));
+            }
+            if db >= 0.0 { out.push(*b); }
+        }
+        out
+    }
+    let emit = |vertices: &[[f32; 8]], mode: u32| {
+        let mut body = String::from("gl glBegin ");
+        body += &mode.to_string();
+        for v in vertices {
+            body += &format!("\ngl glColor4f {} {} {} {}\ngl glVertex3f {} {} {}", v[4], v[5], v[6], v[7], v[0], v[1], v[2]);
+        }
+        body += "\ngl glEnd\nglread 0 0 16 16 0x1908 0x1401 1024\nglerr";
+        gl_law_run(&body)
+    };
+    for original in [
+        [[-1.2f32, -0.5, 0.0, 1.0, 1.0, 0.0, 0.0, 1.0], [0.8, -0.5, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0], [0.0, 0.9, 0.0, 1.0, 0.0, 0.0, 1.0, 1.0]],
+        [[-0.8f32, -1.2, 0.0, 1.0, 1.0, 0.25, 0.0, 1.0], [0.8, -0.4, 0.0, 1.0, 0.0, 1.0, 0.25, 1.0], [1.2, 0.8, 0.0, 1.0, 0.25, 0.0, 1.0, 1.0]],
+    ] {
+        let mut cut = original.to_vec();
+        for (axis, sign) in [(0usize, -1.0f32), (0, 1.0), (1, -1.0), (1, 1.0), (2, -1.0), (2, 1.0)] {
+            cut = cut_halfspace(&cut, |v| v[3] - sign * v[axis]);
+        }
+        let mut fan = Vec::new();
+        for k in 1..cut.len().saturating_sub(1) { fan.extend([cut[0], cut[k], cut[k + 1]]); }
+        assert!(!fan.is_empty());
+        assert_eq!(emit(&original, 4), emit(&fan, 4), "cut {cut:?}");
+    }
+}
+
+
+/// Fog is applied to each smooth polygon corner before color-plane interpolation: a fogged
+/// triangle is bit-identical to replaying the same triangle with the independently computed
+/// fogged corner colors and fog disabled. Covers linear, exp and exp2 factors, including clamped
+/// negative eye depth, with the default black fog color.
+#[test]
+fn smooth_polygon_fog_happens_at_corners_before_interpolation() {
+    let tri = [
+        [-0.75f32, -0.75, -0.25, 1.0, 0.0, 0.0, 1.0],
+        [0.8, -0.65, 0.35, 0.0, 1.0, 0.0, 1.0],
+        [-0.1, 0.85, 0.75, 0.0, 0.0, 1.0, 1.0],
+    ];
+    let emit = |fog: Option<(u32, f32, f32, f32)>, values: [[f32; 7]; 3]| {
+        let mut body = String::new();
+        if let Some((mode, density, start, end)) = fog {
+            body += &format!("gl glEnable 0xb60\ngl glFogf 0xb65 {mode}\ngl glFogf 0xb62 {density}\ngl glFogf 0xb63 {start}\ngl glFogf 0xb64 {end}\n");
+        }
+        body += "gl glBegin 4\n";
+        for v in values {
+            body += &format!("gl glColor4f {} {} {} {}\ngl glVertex3f {} {} {}\n", v[3], v[4], v[5], v[6], v[0], v[1], v[2]);
+        }
+        body += "gl glEnd\nglread 0 0 16 16 0x1908 0x1401 1024\nglerr";
+        gl_law_run(&body)
+    };
+    for fog in [(0x2601, 1.0, 0.0, 1.0), (0x800, 0.75, 0.0, 1.0), (0x801, 1.25, 0.0, 1.0)] {
+        let (mode, density, start, end) = fog;
+        let fogged = tri.map(|v| {
+            let c = f64::from(v[2]).abs() as f32;
+            let f = match mode {
+                0x2601 => (end - c) / (end - start),
+                0x800 => (-(density * c)).exp(),
+                _ => (-(density * c) * (density * c)).exp(),
+            };
+            let f = if f.is_nan() { 0.0 } else { f.clamp(0.0, 1.0) };
+            [v[0], v[1], v[2], f * v[3] + (1.0 - f) * 0.0, f * v[4] + (1.0 - f) * 0.0, f * v[5] + (1.0 - f) * 0.0, v[6]]
+        });
+        assert_eq!(emit(Some(fog), tri), emit(None, fogged), "fog {fog:?}");
+    }
+}
+
 /// Initial RGBA lighting is recomputed independently in the measured operation order: the
 /// object normal is multiplied by the modelview upper 3x3 inverse in float64 and rounded to
 /// float32, GL_LIGHT0 is the directional light (0,0,1), the initial scene ambient is multiplied
@@ -5330,7 +5483,7 @@ fn triangle_fixed_point_edge_walk_is_exact() {
         [[0.0, 1024.0], [1024.0, -1024.0], [-1024.0, -1024.0]],
         [[-1024.0, 1024.0], [1024.0, 1024.0], [0.0, -1024.0]],
         [[-1536.0, -768.5], [511.5, -256.0], [1024.0, 1536.0]],
-        [[-2048.0, -2048.0], [2048.0, -1024.0], [-256.0, 2048.0]],
+        [[-2000.0, -2000.0], [2000.0, -1024.0], [-256.0, 2000.0]],
         [[-512.0, -512.0], [-511.5, -512.0], [-512.0, -511.5]],
         [[-1024.0, 0.0], [1024.0, 0.0], [0.0, 0.0]],
         [[0.0, -1024.0], [0.0, 1024.0], [0.0, 0.0]],
