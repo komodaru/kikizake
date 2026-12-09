@@ -5878,6 +5878,21 @@ fn ordered_dither_matrix_is_exact_on_pixels() {
     }
 }
 
+
+/// glDrawPixels truncates floating color components into 8-bit framebuffer channels. Half-step
+/// inputs therefore go down, unlike the rounded vertex-color conversion; exact representable
+/// channel levels are unchanged.
+#[test]
+fn draw_pixels_fixed_point_truncation_is_exact() {
+    for (v, byte) in [("0.25", "3f"), ("0.5", "7f"), ("0.5019608", "80"), ("0.75", "bf"), ("1", "ff")] {
+        let body = format!(
+            "gl glPixelTransferf 0xd14 0\ngl glPixelTransferf 0xd18 0\ngl glPixelTransferf 0xd1a 0\ngl glPixelTransferf 0xd15 {v}\ngl glPixelTransferf 0xd19 {v}\ngl glPixelTransferf 0xd1b {v}\ngl glRasterPos2f -1 -1\ngldraw 1 1 0x1907 0x1406 1 12\ngl glPixelTransferf 0xd14 1\ngl glPixelTransferf 0xd18 1\ngl glPixelTransferf 0xd1a 1\ngl glPixelTransferf 0xd15 0\ngl glPixelTransferf 0xd19 0\ngl glPixelTransferf 0xd1b 0\nglread 0 0 1 1 0x1908 0x1401 4\nglerr"
+        );
+        let out = gl_law_run(&body);
+        assert_eq!(&out[1..], [format!("read {byte}{byte}{byte}ff"), "glerr 0".to_string()], "v {v}");
+    }
+}
+
 fn gl24_law_run(body: &str) -> Vec<String> {
     let text = format!("case law\nglctx 24 choose 0x38 0 24 0 0 0 8\n{body}\nend\n");
     let case = kikizake::case::parse_cases(&text);

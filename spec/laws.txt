@@ -1484,3 +1484,4 @@ tests/laws_opengl.rs::fragment_depth_fixed_point_table_is_exact exhaustive GL.DE
 tests/laws_opengl.rs::color_fixed_point_twenty_four_bit_truncation_is_exact exhaustive GL.COLOR.TOFIXED24
 tests/laws_opengl.rs::color_fixed_point_sixteen_bit_bias_is_exact exhaustive GL.COLOR.TOFIXED16
 tests/laws_opengl.rs::ordered_dither_matrix_is_exact_on_pixels exhaustive GL.DITHER
+tests/laws_opengl.rs::draw_pixels_fixed_point_truncation_is_exact exhaustive GL.DRAW.TOFIXED
