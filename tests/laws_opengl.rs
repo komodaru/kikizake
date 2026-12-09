@@ -4984,6 +4984,59 @@ fn dib_channel_index_and_nibble_packing_are_exact() {
     }
 }
 
+
+/// Fogged primitive fragments use the measured fixed-point conversion: polygon spans add the
+/// small 1/32 bias before truncation, while points truncate directly. At linear-fog factor one
+/// the fog blend is exactly the input color, isolating the conversion rule.
+#[test]
+fn fogged_span_and_point_fixed_point_conversions_are_exact() {
+    for text in ["0.25094901960784314", "0.5019294117647059", "0.7529098039215686", "0.9999"] {
+        let c: f32 = text.parse().unwrap();
+        let setup = format!(
+            "gl glEnable 0xb60\ngl glFogi 0xb65 0x2601\ngl glFogf 0xb63 0\ngl glFogf 0xb64 1\nglfogv 0xb66 0 0 0 1\ngl glColor3f {text} {text} {text}\n"
+        );
+
+        let out = gl_law_run(&format!("{setup}gl glRectf -1 -1 1 1\nglread 8 8 1 1 0x1908 0x1401 4\nglerr"));
+        let byte = (c * 255.0 + 1.0 / 32.0).floor() as u8;
+        assert_eq!(&out[1..], [format!("read {byte:02x}{byte:02x}{byte:02x}ff"), "glerr 0".to_string()], "span {text}");
+
+        let out = gl_law_run(&format!("{setup}gl glBegin 0\ngl glVertex2f 0 0\ngl glEnd\nglread 0 0 16 16 0x1908 0x1401 1024\nglerr"));
+        assert_eq!(out.last().unwrap(), "glerr 0");
+        let byte = (c * 255.0).floor() as u8;
+        if byte == 0 {
+            continue;
+        }
+        let lit = format!("{byte:02x}{byte:02x}{byte:02x}ff");
+        let pixels = out[1].strip_prefix("read ").unwrap();
+        let count = (0..256).filter(|i| &pixels[i * 8..i * 8 + 8] == lit).count();
+        assert_eq!(count, 1, "point {text}: {}", out[1]);
+    }
+    let matrix = [[15u8, 7, 13, 5], [3, 11, 1, 9], [12, 4, 14, 6], [0, 8, 2, 10]];
+    let out = gl_ci_law_run(concat!(
+        "gl glEnable 0xbd0
+",
+        "gl glEnable 0xb60
+gl glFogi 0xb65 0x2601
+gl glFogf 0xb63 0
+gl glFogf 0xb64 1
+",
+        "gl glIndexf 1.5
+gl glRectf -1 -1 1 1
+",
+        "glread 0 0 4 4 0x1900 0x1401 16
+glerr"
+    ));
+    let mut pixels = String::new();
+    for y in 0..4 {
+        for x in 0..4 {
+            let threshold = (matrix[y][x] as f32 + 0.5) / 16.0;
+            pixels.push_str(&format!("{:02x}", (1.5f32 + threshold).trunc() as u8));
+        }
+    }
+    assert_eq!(&out[1..], [format!("read {pixels}"), "glerr 0".to_string()]);
+
+}
+
 /// every comparison enum is recorded by alpha, depth and stencil functions; values outside
 /// GL_NEVER..GL_ALWAYS are invalid and preserve the previous value.
 #[test]

@@ -1507,3 +1507,4 @@ tests/laws_opengl.rs::depth_image_element_type_table_is_exact exhaustive GL.DRAW
 tests/laws_opengl.rs::bitmap_index_bit_order_and_target_tables_are_exact exhaustive GL.PIXELS.BITMAP.INDEX
 tests/laws_opengl.rs::fog_applies_to_drawn_pixels_at_raster_eye_depth_exactly exhaustive GL.FOG.APPLY
 tests/laws_opengl.rs::dib_channel_index_and_nibble_packing_are_exact exhaustive GL.DIB GL.DIB.INDEX GL.DIB.RGB4
+tests/laws_opengl.rs::fogged_span_and_point_fixed_point_conversions_are_exact exhaustive GL.FOG.TOFIXED
