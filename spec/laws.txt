@@ -1517,3 +1517,4 @@ tests/wicimage_laws.rs::wconv_dispatcher_matches_the_format_converter_exactly ex
 tests/laws_opengl.rs::rectangles_are_exactly_their_quad_expansion exhaustive GL.RECT
 tests/laws_opengl.rs::window_transform_viewport_and_depth_arithmetic_are_exact exhaustive GL.RASTER.WINDOW
 tests/laws_d2d.rs::sweep_power_of_two_scaling_is_exact_on_deterministic_figures exhaustive D2D.AREA.SHIFT
+tests/laws_d2d.rs::polygon_shape_relation_table_is_exact exhaustive D2D.CMP.SHAPE

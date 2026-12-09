@@ -189,6 +189,31 @@ fn path(wind: bool, figs: &[&[(f32, f32)]]) -> Geom {
     Geom::Path { wind, figs: figs.iter().map(|p| Figure { pts: p.to_vec(), closed: true, hollow: false }).collect() }
 }
 
+
+/// CompareWithGeometry's generic polygon relation follows exact closed-set area semantics:
+/// separated figures are disjoint, touching boundaries without shared area are overlap,
+/// containment is decided by equality of the intersection area with either figure's area, and
+/// partial overlap is overlap. The cases use paths rather than the rectangle fast path.
+#[test]
+fn polygon_shape_relation_table_is_exact() {
+    let square = |l: f32, t: f32, r: f32, b: f32| path(false, &[&[(l, t), (r, t), (r, b), (l, b)]]);
+    let unit = square(0.0, 0.0, 1.0, 1.0);
+    let cases = [
+        (square(2.0, 0.0, 3.0, 1.0), 1),
+        (square(1.0, 0.0, 2.0, 1.0), 4),
+        (square(1.0, 1.0, 2.0, 2.0), 4),
+        (square(0.25, 0.25, 0.75, 0.75), 3),
+        (square(-1.0, -1.0, 2.0, 2.0), 2),
+        (square(0.5, 0.5, 1.5, 1.5), 4),
+        (square(0.0, 0.0, 1.0, 1.0), 2),
+    ];
+    for (other, want) in cases {
+        assert_eq!(relation(&unit, &other).unwrap(), want, "unit vs {other:?}");
+    }
+    assert_eq!(relation(&square(0.25, 0.25, 0.75, 0.75), &unit).unwrap(), 2);
+    assert_eq!(relation(&unit, &square(0.25, 0.25, 0.75, 0.75)).unwrap(), 3);
+}
+
 #[test]
 fn hollow_recuts_keep_exact_axis_vertices() {
     let output = run(concat!(
