@@ -868,6 +868,110 @@ fn tiff_refused_photometrics_have_exact_frame_errors() {
     }
 }
 
+
+
+fn dds_file(w: u32, h: u32, mips: u32, fourcc: Option<&[u8; 4]>, data: &[u8]) -> Vec<u8> {
+    let mut v = b"DDS ".to_vec();
+    let le32 = |v: &mut Vec<u8>, x: u32| v.extend_from_slice(&x.to_le_bytes());
+    le32(&mut v, 124);
+    le32(&mut v, 0x1 | 0x2 | 0x4 | 0x1000 | if mips > 1 { 0x20000 } else { 0 } | if fourcc.is_some() { 0x80000 } else { 0x8 });
+    le32(&mut v, h);
+    le32(&mut v, w);
+    let pitch = match fourcc {
+        Some(b"DXT1") => w.div_ceil(4).max(1) * 8 * h.div_ceil(4).max(1),
+        Some(_) => w.div_ceil(4).max(1) * 16 * h.div_ceil(4).max(1),
+        None => w * 4,
+    };
+    le32(&mut v, pitch);
+    le32(&mut v, 0);
+    le32(&mut v, mips);
+    v.resize(v.len() + 44, 0);
+    le32(&mut v, 32);
+    match fourcc {
+        Some(f) => {
+            le32(&mut v, 4);
+            v.extend_from_slice(f);
+            v.resize(v.len() + 20, 0);
+        }
+        None => {
+            le32(&mut v, 0x41);
+            le32(&mut v, 0);
+            le32(&mut v, 32);
+            le32(&mut v, 0x00ff_0000);
+            le32(&mut v, 0x0000_ff00);
+            le32(&mut v, 0x0000_00ff);
+            le32(&mut v, 0xff00_0000);
+        }
+    }
+    le32(&mut v, 0x1000 | if mips > 1 { 0x400008 } else { 0 });
+    v.resize(v.len() + 16, 0);
+    v.extend_from_slice(data);
+    v
+}
+
+/// A DDS header cut after the magic but before its full 128 bytes is STREAMREAD at every
+/// length.
+#[test]
+fn dds_short_headers_are_streamread_at_every_cut() {
+    let full = dds_file(4, 4, 1, Some(b"DXT1"), &[0; 8]);
+    for cut in 4..128 {
+        let got = wi::decode(&full[..cut]).unwrap();
+        assert_eq!(match got { Err(hr) => hr, Ok(_) => panic!("cut {cut} decoded") }, wi::STREAM_READ, "cut {cut}");
+    }
+}
+
+/// Only compressed DDS FourCCs decode: uncompressed and unknown FourCCs fail with the measured
+/// bad-header error, while DXT2 and DXT4 are read as premultiplied DXT3 and DXT5 with bytes as
+/// stored.
+#[test]
+fn dds_fourcc_acceptance_and_premultiplied_aliases_are_exact() {
+    for file in [
+        dds_file(4, 4, 1, None, &[0; 16]),
+        dds_file(4, 4, 1, Some(b"ATI1"), &[0; 16]),
+        dds_file(4, 4, 1, Some(b"BC4U"), &[0; 16]),
+    ] {
+        let got = wi::decode(&file).unwrap();
+        assert_eq!(match got { Err(hr) => hr, Ok(_) => panic!("file decoded") }, 0x8898_2f61);
+    }
+    for fourcc in [b"DXT2", b"DXT4"] {
+        let file = dds_file(4, 4, 1, Some(fourcc), &[0; 16]);
+        let img = wi::decode(&file).unwrap().unwrap().frames[0].clone().unwrap().pixels().unwrap();
+        assert_eq!(img.fmt, "pbgra");
+        assert_eq!(img.px, vec![0; 4 * 4 * 4]);
+    }
+}
+
+/// Mip frames exist by the header even when data is missing: a level cut into fails CopyPixels
+/// with STREAMREAD, and levels starting at or past the file end fail with E_INVALIDARG. Every
+/// cut of a three-level file follows that boundary table.
+#[test]
+fn dds_short_mip_levels_have_exact_frame_errors() {
+    let data = vec![0u8; 24];
+    let full = dds_file(4, 4, 3, Some(b"DXT1"), &data);
+    assert_eq!(full.len(), 152);
+    for cut in 128..=152 {
+        let d = wi::decode(&full[..cut]).unwrap().unwrap();
+        assert_eq!(d.frames.len(), 3, "cut {cut}");
+        for (level, frame) in d.frames.into_iter().enumerate() {
+            let start = 128 + level * 8;
+            let end = start + 8;
+            let frame = frame.unwrap();
+            if cut >= end {
+                assert!(matches!(frame, wi::Frame::Pixels(_)), "cut {cut} level {level}");
+            } else {
+                let want = if start > cut { wi::E_INVALIDARG } else { wi::STREAM_READ };
+                match frame {
+                    wi::Frame::NoPixels(img, hr) => {
+                        assert_eq!(hr, want, "cut {cut} level {level}");
+                        assert_eq!(img.fmt, "pbgra");
+                    }
+                    _ => panic!("cut {cut} level {level} copied pixels"),
+                }
+            }
+        }
+    }
+}
+
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(300))]
 

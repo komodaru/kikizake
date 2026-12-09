@@ -1420,3 +1420,6 @@ tests/wicimage_laws.rs::tiff_palette_entries_are_truncated_exactly exhaustive WI
 tests/wicimage_laws.rs::tiff_white_is_zero_inverts_every_level exhaustive WICIMAGE.TIFF.WHITEISZERO
 tests/wicimage_laws.rs::tiff_planar_planes_interleave_exactly exhaustive WICIMAGE.TIFF.PLANAR
 tests/wicimage_laws.rs::tiff_refused_photometrics_have_exact_frame_errors exhaustive WICIMAGE.TIFF.REFUSED
+tests/wicimage_laws.rs::dds_short_headers_are_streamread_at_every_cut exhaustive WICIMAGE.DDS.SHORT
+tests/wicimage_laws.rs::dds_fourcc_acceptance_and_premultiplied_aliases_are_exact exhaustive WICIMAGE.DDS.OTHER
+tests/wicimage_laws.rs::dds_short_mip_levels_have_exact_frame_errors exhaustive WICIMAGE.DDS.LEVEL.SHORT
