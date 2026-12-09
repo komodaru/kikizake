@@ -1458,3 +1458,5 @@ tests/wicimage_laws.rs::decoder_format_edge_rules_are_exact exhaustive WICIMAGE.
 tests/wicimage_laws.rs::broken_adam7_png_pass_boundaries_are_exhaustive exhaustive WICIMAGE.DECODE.BROKEN
 tests/wicimage_laws.rs::broken_tiff_short_strip_row_boundaries_are_exact exhaustive WICIMAGE.DECODE.BROKEN
 tests/wicimage_laws.rs::broken_gif_frame_past_two_to_26_pixels_decodes exhaustive WICIMAGE.DECODE.BROKEN
+tests/wicimage_laws.rs::big_scaler_rectangles_equal_whole_scale_rectangles exhaustive WICIMAGE.SCALE.BIG
+tests/wicimage_laws.rs::big_scaler_executor_state_and_clipping_are_exact exhaustive WICIMAGE.SCALE.BIG

@@ -2309,6 +2309,87 @@ fn broken_gif_frame_past_two_to_26_pixels_decodes() {
     assert_eq!(img.px[(w * h - 1) as usize], 0);
 }
 
+
+fn wicscale_run(text: &str) -> Vec<String> {
+    kikizake::model::run("wicscale", &kikizake::case::parse_cases(text)).lines().map(str::to_string).collect()
+}
+
+fn pixel_row_hex(out: &[String]) -> Vec<String> {
+    let at = out.iter().position(|l| l.starts_with("wpixels")).expect("no wpixels");
+    out[at + 1..].iter().take_while(|l| l.chars().all(|c| c.is_ascii_hexdigit())).cloned().collect()
+}
+
+fn hex_rows(i: &Img, x: u32, y: u32, w: u32, h: u32) -> Vec<String> {
+    let c = wi::clip(i, x, y, w, h);
+    let st = c.stride();
+    c.px.chunks(st).map(|r| r.iter().map(|b| format!("{b:02x}")).collect()).collect()
+}
+
+/// A scaler past 2^22 pixels is not held, yet reading a rectangle computes exactly that
+/// rectangle of the whole scaled picture. The implementation-independent check clips a fully
+/// materialized whole scale and compares every returned row, across byte and gray formats and
+/// nearest/cubic/high-quality cubic filtering.
+#[test]
+fn big_scaler_rectangles_equal_whole_scale_rectangles() {
+    let (dw, dh) = (4096u32, 1025u32);
+    assert!(u64::from(dw) * u64::from(dh) > 1 << 22);
+    for fmt in ["gray8", "bgr24"] {
+        for mode in ["nn", "cubic", "hqcubic"] {
+            let src = img(fmt, 5, 4, 37);
+            let whole = wi::scale(&src, dw, dh, mode).unwrap();
+            for (x, y, w, h) in [(0u32, 0u32, 7u32, 3u32), (101, 200, 13, 5), (dw - 9, dh - 4, 9, 4)] {
+                let text = format!("case c\nwbits {fmt} 5 4 37\nwscale {dw} {dh} {mode}\nwpixels {x} {y} {w} {h}\nend\n");
+                let out = wicscale_run(&text);
+                assert!(out.iter().any(|l| l == &format!("wpixels 00000000 {}", wi::bits_of(whole.fmt))), "{fmt} {mode}: {out:?}");
+                assert_eq!(pixel_row_hex(&out), hex_rows(&whole, x, y, w, h), "{fmt} {mode} {x},{y}");
+            }
+        }
+    }
+}
+
+/// Executor state for a scaler too large to hold is exact: negative rectangles are E_INVALIDARG
+/// rather than the bitmap-copy arithmetic overflow, invalid reads and clips preserve the scaler,
+/// clipping a small part materializes just that part, and clipping a still-large part moves the
+/// scaler's origin so nested clips address the original scaled picture.
+#[test]
+fn big_scaler_executor_state_and_clipping_are_exact() {
+    let (dw, dh) = (4096u32, 2049u32);
+    assert!(u64::from(dw) * u64::from(dh) > 1 << 22);
+    let src = img("gray8", 5, 4, 41);
+    let whole = wi::scale(&src, dw, dh, "nn").unwrap();
+
+    for rect in ["-1 0 1 1", "0 -1 1 1", "0 0 0 1", "4095 2048 2 2"] {
+        let out = wicscale_run(&format!("case c\nwbits gray8 5 4 41\nwscale {dw} {dh} nn\nwpixels {rect}\nend\n"));
+        assert!(out.iter().any(|l| l == "wpixels 80070057 8"), "{rect}: {out:?}");
+    }
+
+    // An out-of-range read does not lose the scaler: a later valid rectangle is still read.
+    let out = wicscale_run(&format!("case c\nwbits gray8 5 4 41\nwscale {dw} {dh} nn\nwpixels 4095 2048 2 2\nwpixels 17 19 5 3\nend\n"));
+    let rows: Vec<String> = out.iter().skip_while(|l| *l != "wpixels 80070057 8").skip(1)
+        .skip_while(|l| !l.starts_with("wpixels 00000000")).skip(1)
+        .take_while(|l| l.chars().all(|c| c.is_ascii_hexdigit())).cloned().collect();
+    assert_eq!(rows, hex_rows(&whole, 17, 19, 5, 3), "{out:?}");
+
+    // A small clip becomes a real picture; its full read is the corresponding whole-scale part.
+    let out = wicscale_run(&format!("case c\nwbits gray8 5 4 41\nwscale {dw} {dh} nn\nwclip 100 200 13 7\nwpixels\nend\n"));
+    assert_eq!(pixel_row_hex(&out), hex_rows(&whole, 100, 200, 13, 7), "{out:?}");
+
+    // A still-large clip stays virtual; an invalid nested clip preserves it, and the final small
+    // nested clip is addressed through both offsets in the original scaled picture.
+    let (x1, y1) = (100u32, 200u32);
+    let (w1, h1) = (4096u32, 1025u32);
+    assert!(u64::from(w1) * u64::from(h1) > 1 << 22);
+    let out = wicscale_run(&format!(
+        "case c\nwbits gray8 5 4 41\nwscale {dw} {dh} nn\nwclip {x1} {y1} {w1} {h1}\nwclip 4095 1024 2 2\nwclip 17 19 5 3\nwpixels\nend\n"));
+    assert!(out.iter().any(|l| l == "wclip 80070057"), "{out:?}");
+    assert_eq!(pixel_row_hex(&out), hex_rows(&whole, x1 + 17, y1 + 19, 5, 3), "{out:?}");
+
+    // At exactly 2^22 pixels the scaler is materialized rather than virtual.
+    let out = wicscale_run("case c\nwbits gray8 5 4 41\nwscale 2048 2048 nn\nwscale 1 1 nn\nwpixels\nend\n");
+    assert!(out.iter().any(|l| l == "wscale 00000000"), "{out:?}");
+    assert!(out.iter().any(|l| l.starts_with("wpixels 00000000")), "{out:?}");
+}
+
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(300))]
 
