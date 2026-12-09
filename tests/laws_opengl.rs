@@ -5858,6 +5858,26 @@ fn color_fixed_point_sixteen_bit_bias_is_exact() {
     }
 }
 
+
+/// The 16-bit ordered dither applies the 4x4 threshold matrix before truncating to 5-bit
+/// channels. These full 4x4 byte-exact rasters distinguish the alternating matrix phase at
+/// three input levels from the undithered uniform conversion.
+#[test]
+fn ordered_dither_matrix_is_exact_on_pixels() {
+    let cases = [
+        ("0.25", "424242ff424242ff424242ff424242ff3a3a3aff424242ff3a3a3aff424242ff424242ff424242ff424242ff424242ff3a3a3aff424242ff3a3a3aff424242ff"),
+        ("0.5", "848484ff7b7b7bff848484ff7b7b7bff7b7b7bff848484ff7b7b7bff848484ff848484ff7b7b7bff848484ff7b7b7bff7b7b7bff848484ff7b7b7bff848484ff"),
+        ("0.75", "c5c5c5ffbdbdbdffc5c5c5ffbdbdbdffbdbdbdffbdbdbdffbdbdbdffbdbdbdffc5c5c5ffbdbdbdffc5c5c5ffbdbdbdffbdbdbdffbdbdbdffbdbdbdffbdbdbdff"),
+    ];
+    for (v, pixels) in cases {
+        let body = format!(
+            "gl glEnable 0xbd0\ngl glPixelTransferf 0xd14 0\ngl glPixelTransferf 0xd18 0\ngl glPixelTransferf 0xd1a 0\ngl glPixelTransferf 0xd15 {v}\ngl glPixelTransferf 0xd19 {v}\ngl glPixelTransferf 0xd1b {v}\ngl glRasterPos2f -1 -1\ngldraw 4 4 0x1907 0x1406 1 192\ngl glPixelTransferf 0xd14 1\ngl glPixelTransferf 0xd18 1\ngl glPixelTransferf 0xd1a 1\ngl glPixelTransferf 0xd15 0\ngl glPixelTransferf 0xd19 0\ngl glPixelTransferf 0xd1b 0\nglread 0 0 4 4 0x1908 0x1401 64\nglerr"
+        );
+        let out = gl16_law_run(&body);
+        assert_eq!(&out[1..], [format!("read {pixels}"), "glerr 0".to_string()], "v {v}");
+    }
+}
+
 fn gl24_law_run(body: &str) -> Vec<String> {
     let text = format!("case law\nglctx 24 choose 0x38 0 24 0 0 0 8\n{body}\nend\n");
     let case = kikizake::case::parse_cases(&text);
