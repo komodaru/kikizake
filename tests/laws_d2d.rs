@@ -705,6 +705,39 @@ d2read
     assert!(out.iter().any(|line| line == "end 88990001"), "{out:?}");
 }
 
+
+/// Deterministic exhaustive form of the power-of-two workspace law: for simple, concave,
+/// self-crossing and multi-figure inputs, multiplying every scanner input point by 2^k
+/// multiplies the filled-boundary cross sum by 4^k and every output triangle coordinate by 2^k,
+/// exactly, in both fill modes and through shifts past the nominal 31-bit workspace.
+#[test]
+fn sweep_power_of_two_scaling_is_exact_on_deterministic_figures() {
+    use kikizake::model::d2dtess::scan;
+    let figures: Vec<Vec<Vec<(i128, i128)>>> = vec![
+        vec![vec![(0, 0), (5, 1), (2, 7)]],
+        vec![vec![(0, 0), (6, 0), (6, 4), (3, 2), (0, 4)]],
+        vec![vec![(0, 0), (6, 0), (0, 5), (6, 5)]],
+        vec![vec![(0, 0), (4, 0), (0, 4)], vec![(6, 1), (9, 2), (7, 6)]],
+    ];
+    for figs in &figures {
+        for wind in [false, true] {
+            let base = scan(wind, figs).unwrap();
+            for k in [0u32, 1, 2, 7, 20, 39] {
+                let big: Vec<Vec<(i128, i128)>> = figs.iter().map(|f| f.iter().map(|p| (p.0 << k, p.1 << k)).collect()).collect();
+                let got = scan(wind, &big).unwrap();
+                assert_eq!(got.acc, base.acc * 4f64.powi(k as i32), "acc {figs:?} wind {wind} k {k}");
+                let scale = 2f64.powi(k as i32);
+                assert_eq!(got.tris.len(), base.tris.len(), "len {figs:?} wind {wind} k {k}");
+                for (gt, bt) in got.tris.iter().zip(&base.tris) {
+                    for (gp, bp) in gt.iter().zip(bt) {
+                        assert_eq!(*gp, (bp.0 * scale, bp.1 * scale), "tri {figs:?} wind {wind} k {k}");
+                    }
+                }
+            }
+        }
+    }
+}
+
 proptest! {
     #[test]
     fn hollow_figures_preserve_filled_queries(
