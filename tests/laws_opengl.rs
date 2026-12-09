@@ -5067,6 +5067,105 @@ fn polygon_stipple_masks_window_coordinates_exactly() {
 
 
 
+
+/// Perspective division uses the measured float32 matrix pipeline: projection times modelview,
+/// every clip row summed from its w term in the measured order, then x/y/z multiplied by 1/w.
+/// Smooth triangles drawn with glVertex4f are framebuffer-identical to independently computed
+/// divided corners replayed at w=1; negative/zero-w points vanish while positive-w points land
+/// at the same divided position. A flat-depth case also checks the float32 window-depth center
+/// against the raw 32-bit depth word.
+#[test]
+fn perspective_matrix_divide_and_window_depth_are_exact() {
+    let mat_mul = |a: [f32; 16], b: [f32; 16]| {
+        let mut r = [0f32; 16];
+        for c in 0..4 {
+            for row in 0..4 {
+                r[c * 4 + row] = a[row] * b[c * 4] + a[4 + row] * b[c * 4 + 1] + a[8 + row] * b[c * 4 + 2] + a[12 + row] * b[c * 4 + 3];
+            }
+        }
+        r
+    };
+    let frustum = |l: f64, r: f64, b: f64, t: f64, n: f64, f: f64| {
+        let mut m = [0f32; 16];
+        m[0] = (2.0 * n / (r - l)) as f32;
+        m[5] = (2.0 * n / (t - b)) as f32;
+        m[8] = ((r + l) / (r - l)) as f32;
+        m[9] = ((t + b) / (t - b)) as f32;
+        m[10] = (-(f + n) / (f - n)) as f32;
+        m[11] = -1.0;
+        m[14] = (-2.0 * f * n / (f - n)) as f32;
+        m
+    };
+    let setup = |mv: [f32; 6], fr: [f64; 6]| {
+        let mut model = [0f32; 16];
+        model[0] = 1.0; model[5] = 1.0; model[10] = 1.0; model[15] = 1.0;
+        model[12] = mv[0]; model[13] = mv[1]; model[14] = mv[2];
+        for c in 0..3 {
+            for row in 0..4 { model[c * 4 + row] *= mv[3 + c]; }
+        }
+        let projection = frustum(fr[0], fr[1], fr[2], fr[3], fr[4], fr[5]);
+        let combined = mat_mul(projection, model);
+        let text = format!("gl glMatrixMode 0x1700\ngl glTranslatef {} {} {}\ngl glScalef {} {} {}\ngl glMatrixMode 0x1701\ngl glFrustum {} {} {} {} {} {}\n", mv[0], mv[1], mv[2], mv[3], mv[4], mv[5], fr[0], fr[1], fr[2], fr[3], fr[4], fr[5]);
+        (combined, text)
+    };
+    let clip = |m: [f32; 16], v: [f32; 4]| {
+        let (x, y, z, w) = (v[0], v[1], v[2], v[3]);
+        { let out: [f32; 4] = std::array::from_fn(|row| ((m[12 + row] * w + m[row] * x) + m[4 + row] * y) + m[8 + row] * z); out }
+    };
+    let mv = [0.25f32, -0.125, -2.0, 1.5, 0.75, 1.0];
+    let fr = [-1.25f64, 0.75, -0.5, 1.5, 0.75, 4.5];
+    let (matrix, matrices) = setup(mv, fr);
+    let colors = [[1.0f32, 0.0, 0.0, 1.0], [0.0, 1.0, 0.0, 1.0], [0.0, 0.0, 1.0, 1.0]];
+    for vertices in [
+        [[-0.35f32, -0.2, 0.0, 1.0], [0.55, -0.3, 0.0, 1.5], [-0.1, 0.55, 0.0, 0.75]],
+        [[-0.5f32, 0.1, -0.25, 1.25], [0.45, 0.2, 0.25, 1.0], [0.0, -0.45, 0.5, 1.5]],
+    ] {
+        let clipped = vertices.map(|v| clip(matrix, v));
+        let divided = clipped.map(|c| [c[0] * (1.0 / c[3]), c[1] * (1.0 / c[3]), c[2] * (1.0 / c[3])]);
+        assert!(divided.iter().all(|v| v.iter().all(|x| x.abs() < 0.95)), "test vertex outside: {divided:?}");
+        let mut actual = matrices.clone();
+        actual.push_str("gl glBegin 4\n");
+        for (v, c) in vertices.iter().zip(colors) {
+            actual.push_str(&format!("gl glColor4f {} {} {} {}\ngl glVertex4f {} {} {} {}\n", c[0], c[1], c[2], c[3], v[0], v[1], v[2], v[3]));
+        }
+        actual.push_str("gl glEnd\nglread 0 0 16 16 0x1908 0x1401 1024\nglerr");
+        let mut expect = String::from("gl glBegin 4\n");
+        for (v, c) in divided.iter().zip(colors) {
+            expect.push_str(&format!("gl glColor4f {} {} {} {}\ngl glVertex3f {} {} {}\n", c[0], c[1], c[2], c[3], v[0], v[1], v[2]));
+        }
+        expect.push_str("gl glEnd\nglread 0 0 16 16 0x1908 0x1401 1024\nglerr");
+        assert_eq!(gl_law_run(&actual), gl_law_run(&expect), "vertices {vertices:?} divided {divided:?}");
+    }
+
+    for w in [-1.0f32, 0.0, 0.5] {
+        let vertex = [0.25f32, -0.2, 0.0, w];
+        let c = clip(matrix, vertex);
+        let mut actual = matrices.clone();
+        actual.push_str(&format!("gl glColor3f 1 0 0\ngl glBegin 0\ngl glVertex4f {} {} {} {}\ngl glEnd\nglread 0 0 16 16 0x1908 0x1401 1024\nglerr", vertex[0], vertex[1], vertex[2], vertex[3]));
+        let expected = if w > 0.0 {
+            let d = [c[0] * (1.0 / c[3]), c[1] * (1.0 / c[3])];
+            format!("gl glColor3f 1 0 0\ngl glBegin 0\ngl glVertex2f {} {}\ngl glEnd\nglread 0 0 16 16 0x1908 0x1401 1024\nglerr", d[0], d[1])
+        } else {
+            "glread 0 0 16 16 0x1908 0x1401 1024\nglerr".to_string()
+        };
+        assert_eq!(gl_law_run(&actual), gl_law_run(&expected), "point w {w}");
+    }
+
+    let flat = [[-1.5f32, -1.0, 0.0, 1.0], [1.5, -1.0, 0.0, 1.0], [0.0, 4.0, 0.0, 1.0]];
+    let zclip = clip(matrix, flat[0]);
+    let zndc = zclip[2] * (1.0 / zclip[3]);
+    let window = zndc * 0.5 + 0.5;
+    let fixed = (f64::from(window) * f64::from(1u32 << 31)).trunc() as i32;
+    let stored = (fixed as u32) << 1;
+    let mut body = matrices.clone();
+    body.push_str("gl glEnable 0xb71\ngl glClear 0x100\ngl glColor3f 1 0 0\ngl glBegin 4\n");
+    for v in flat { body.push_str(&format!("gl glVertex4f {} {} {} {}\n", v[0], v[1], v[2], v[3])); }
+    body.push_str("gl glEnd\nglread 8 8 1 1 0x1902 0x1405 4\nglerr");
+    let out = gl_law_run(&body);
+    let want = stored.to_le_bytes().map(|b| format!("{b:02x}")).concat();
+    assert_eq!(out[1], format!("read {want}"), "zndc {zndc} window {window}");
+}
+
 /// Smooth triangle colors are the exact double-precision planes through the snapped corners,
 /// narrowed to float32 for the fragment and stored by floor(c*255+1/32). The independent plane
 /// uses the measured barycentric operation order and is checked at every covered pixel of acute,
