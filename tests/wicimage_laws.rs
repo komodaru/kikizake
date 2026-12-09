@@ -1341,6 +1341,37 @@ fn encoder_nonindexed_write_source_conversion_matches_wic_conversion() {
     }
 }
 
+
+/// Alpha below 0x80 selects one transparent black entry appended after the source colors, whose
+/// alpha is dropped in first-appearance order. Every alpha value is tested in isolation so no
+/// error diffusion can hide the threshold; opaque exact colors keep their first-seen order.
+#[test]
+fn encoder_indexed_transparent_entry_and_alpha_threshold_are_exact() {
+    for a in 0..=255u8 {
+        let mut src = Img::new(1, 1, "bgra");
+        src.px.copy_from_slice(&[30, 20, 10, a]);
+        let out = wi::encode_source(&src, "idx8").unwrap();
+        let color = 0xff00_0000 | 10 << 16 | 20 << 8 | 30;
+        let want = if a < 0x80 { vec![color, 0] } else { vec![color] };
+        assert_eq!(out.pal.as_ref().unwrap(), &want, "alpha {a}");
+        assert_eq!(out.get(0, 0)[0], if a < 0x80 { 1 } else { 0 }, "alpha {a}");
+    }
+
+    let mut src = Img::new(4, 1, "bgra");
+    let colors = [[30, 20, 10], [200, 10, 30], [30, 20, 10], [1, 2, 3]];
+    for (x, c) in colors.iter().enumerate() {
+        src.px[x * 4..x * 4 + 4].copy_from_slice(&[c[0], c[1], c[2], 255]);
+    }
+    let out = wi::encode_source(&src, "idx8").unwrap();
+    let want: Vec<u32> = [colors[0], colors[1], colors[3]].iter().map(|c| 0xff00_0000 | (c[2] as u32) << 16 | (c[1] as u32) << 8 | c[0] as u32).collect();
+    assert_eq!(out.pal.as_ref().unwrap(), &want);
+    assert_eq!(pixels(&out), vec![vec![0], vec![1], vec![0], vec![2]]);
+
+    let cmyk = img("cmyk", 2, 1, 9);
+    let out = wi::encode_source(&cmyk, "idx8").unwrap();
+    assert_eq!(out.pal.as_ref().unwrap().last(), Some(&0));
+}
+
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(300))]
 
