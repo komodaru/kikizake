@@ -1512,3 +1512,4 @@ tests/laws_opengl.rs::polygon_stipple_masks_window_coordinates_exactly exhaustiv
 tests/wicimage_laws.rs::gif_code_size_one_fills_the_background_index exhaustive WICIMAGE.GIF.READ
 tests/wicimage_laws.rs::tiff_layout_table_is_exact_for_the_whole_asked_domain exhaustive WICIMAGE.TIFF.FORMAT WICIMAGE.TIFF.OTHER
 tests/wicimage_laws.rs::tiff_cielab_conversion_is_exact_for_every_byte_triple exhaustive WICIMAGE.TIFF.OTHER
+tests/wicimage_laws.rs::encoder_dds_files_are_byte_exact_over_small_sizes exhaustive WICIMAGE.ENCODE.DDS

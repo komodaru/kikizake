@@ -2776,6 +2776,63 @@ fn encoder_option_interpretation_tables_are_exhaustive() {
     }
 }
 
+
+fn reference_encode_dds(i: &Img) -> Vec<u8> {
+    use kikizake::model::bc;
+    assert_eq!(i.fmt, "bgra");
+    let (bw, bh) = (i.w.div_ceil(4), i.h.div_ceil(4));
+    let mut blocks = Vec::new();
+    for by in 0..bh {
+        for bx in 0..bw {
+            let px: [bc::Px; 16] = std::array::from_fn(|k| {
+                let k = k as u32;
+                let x = (bx * 4 + k % 4).min(i.w - 1);
+                let y = (by * 4 + k / 4).min(i.h - 1);
+                let p = i.get(x, y);
+                [p[0], p[1], p[2], p[3]]
+            });
+            blocks.extend_from_slice(&bc::encode_bc3(&px));
+        }
+    }
+    let mut v = Vec::new();
+    v.extend_from_slice(b"DDS ");
+    for x in [124u32, 0x000a_1007, i.h, i.w, blocks.len() as u32, 1, 1] {
+        v.extend_from_slice(&x.to_le_bytes());
+    }
+    v.resize(v.len() + 44, 0);
+    for x in [32u32, 4] {
+        v.extend_from_slice(&x.to_le_bytes());
+    }
+    v.extend_from_slice(b"DXT5");
+    v.resize(v.len() + 20, 0);
+    v.extend_from_slice(&0x1000u32.to_le_bytes());
+    v.resize(128, 0);
+    v.extend_from_slice(&blocks);
+    v
+}
+
+fn hex_bytes(b: &[u8]) -> String {
+    b.iter().map(|v| format!("{v:02x}")).collect()
+}
+
+/// The DDS encoder emits one BC3/DXT5 surface: the exact 124-byte header fields, zero reserved
+/// fields, linear block-byte size, depth and mip count one, DXT5 FourCC, TEXTURE caps, then 4x4
+/// blocks in row-major order with edge blocks repeating the picture's last row and column. Every
+/// byte is compared for all sizes 1..=9, covering every modulo-4 edge case and multi-block order.
+#[test]
+fn encoder_dds_files_are_byte_exact_over_small_sizes() {
+    for w in 1..=9u32 {
+        for h in 1..=9u32 {
+            let seed = w * 100 + h;
+            let src = img("bgra", w, h, seed);
+            let want = reference_encode_dds(&src);
+            let out = wicencode_run(&format!("case c\nwbits bgra {w} {h} {seed}\nwencode dds\nwbytes\nend\n"));
+            let at = out.iter().position(|l| l == &format!("wbytes {}", want.len())).unwrap_or_else(|| panic!("no wbytes {w}x{h}: {out:?}"));
+            assert_eq!(out[at + 1], hex_bytes(&want), "{w}x{h}");
+        }
+    }
+}
+
 /// Options documented as defaults are byte-for-byte inert without UseCodecOptions; JPEG's
 /// transform turns the source before coding, while WMP's transform is an orientation the decoder
 /// applies after decoding. Repeated writes keep only each name's last value, and a refused write
