@@ -366,6 +366,32 @@ fn bitmap_copy_lattice_matches_independent_clipping_reference() {
     assert_eq!(checked, 4096);
 }
 
+
+/// Flush reports and clears the first render-target fault with the tags captured when that fault
+/// was raised; raising the same error again after changing the tags does not replace it. The empty target has the success record; after one flush the fault is gone, so the
+/// next flush is successful again even if the current tags changed in between.
+#[test]
+fn flush_reports_first_fault_with_captured_tags_and_clears_it() {
+    let out = run(concat!(
+        "d2target 2 2\n",
+        "d2flush\n",
+        "d2tags 5 6\n",
+        "d2aa per\n",
+        "d2fillmesh 1 2 3 4 0 0 2 0 0 2\n",
+        "d2tags 9 10\n",
+        "d2unclip\n",
+        "d2flush\n",
+        "d2flush\n"
+    ));
+    let flushes: Vec<&str> = out.iter().filter(|line| line.starts_with("flush ")).map(String::as_str).collect();
+    assert_eq!(flushes, [
+        "flush 00000000 0 0",
+        "flush 88990001 5 6",
+        "flush 00000000 0 0",
+    ], "{out:?}");
+    assert!(out.iter().any(|line| line == "mesh 00000000"), "{out:?}");
+}
+
 proptest! {
     #[test]
     fn hollow_figures_preserve_filled_queries(
