@@ -1982,6 +1982,176 @@ fn curved_and_transformed_bounds_follow_corner_extrema_on_finite_lattices() {
     assert_eq!(got, want);
 }
 
+
+/// Curved primitive bounds through axis-mixing transforms follow the measured CBounds
+/// algorithm: transform every figure point in f32, then solve each cubic coordinate's
+/// derivative zero in f64 and evaluate the extremum in f32. This reference is written
+/// directly from the clause and checked bit-for-bit over ellipse/rounded-rectangle,
+/// radius-clamping, attached-transform and nonfinite-transform cases.
+#[test]
+fn curved_transformed_bounds_follow_cubic_extrema_bit_exactly() {
+    type P = (f32, f32);
+    let bits = |v: f32| format!("{:08x}", v.to_bits());
+    let apply = |m: [f32; 6], (x, y): P| (x * m[0] + y * m[2] + m[4], x * m[1] + y * m[3] + m[5]);
+    let mul = |a: [f32; 6], b: [f32; 6]| [
+        a[0] * b[0] + a[1] * b[2],
+        a[0] * b[1] + a[1] * b[3],
+        a[2] * b[0] + a[3] * b[2],
+        a[2] * b[1] + a[3] * b[3],
+        a[4] * b[0] + a[5] * b[2] + b[4],
+        a[4] * b[1] + a[5] * b[3] + b[5],
+    ];
+    let rrect_points = |l: f32, t: f32, r: f32, b: f32, rx: f32, ry: f32| {
+        const IN: f64 = 0.44771525016920655;
+        let half_x = 0.5 * (r - l);
+        let half_y = 0.5 * (b - t);
+        let rx = if half_x < rx { half_x } else { rx };
+        let ry = if half_y < ry { half_y } else { ry };
+        let kx = (f64::from(rx) * IN) as f32;
+        let ky = (f64::from(ry) * IN) as f32;
+        [
+            (l, t + ry), (l, t + ky), (l + kx, t), (l + rx, t),
+            (r - rx, t), (r - kx, t), (r, t + ky), (r, t + ry),
+            (r, b - ry), (r, b - ky), (r - kx, b), (r - rx, b),
+            (l + rx, b), (l + kx, b), (l, b - ky), (l, b - ry),
+        ]
+    };
+    let ellipse_points = |cx: f32, cy: f32, rx: f32, ry: f32| {
+        let (rx, ry) = (rx.abs(), ry.abs());
+        let (l, r, t, b) = (cx - rx, cx + rx, cy - ry, cy + ry);
+        rrect_points(l, t, r, b, rx, ry)
+    };
+    let ordered_rrect_points = |l: f32, t: f32, r: f32, b: f32, rx: f32, ry: f32| {
+        let (l, r) = if r < l { (r, l) } else { (l, r) };
+        let (t, b) = if b < t { (b, t) } else { (t, b) };
+        rrect_points(l, t, r, b, rx.abs(), ry.abs())
+    };
+    let zeros = |a: f32, b: f32, c: f32, d: f32| {
+        if (b - a) * (d - b) >= 0.0 && (c - a) * (d - c) >= 0.0 {
+            return Vec::new();
+        }
+        let (a, b, c) = (b - a, c - b, d - c);
+        let fuzz = b.abs() * f32::from_bits(0x358637bd);
+        if fuzz > a.abs() && fuzz > c.abs() {
+            return Vec::new();
+        }
+        let roots = |a: f32, b: f32, c: f32| {
+            let (a, b, c) = (f64::from(a), f64::from(b), f64::from(c));
+            let d = b * b - a * c;
+            if !(d > 0.0) {
+                return Vec::new();
+            }
+            let d = d.sqrt();
+            [(-b - d) / a, (-b + d) / a].into_iter().map(|v| v as f32).filter(|&r| r > 0.0).collect::<Vec<_>>()
+        };
+        if a.abs() > c.abs() {
+            roots(a, b, c).into_iter().map(|r| 1.0 / (1.0 + r)).collect()
+        } else {
+            roots(c, b, a).into_iter().map(|r| r / (1.0 + r)).collect()
+        }
+    };
+    let cubic_at = |a: f32, b: f32, c: f32, d: f32, t: f32| {
+        let (t2, s) = (t * t, 1.0 - t);
+        let s2 = s * s;
+        a * s * s2 + 3.0 * b * t * s2 + 3.0 * c * t2 * s + d * t * t2
+    };
+    let curved_bounds = |p: [P; 16], m: [f32; 6]| {
+        let tp = |p: P| apply(m, p);
+        let all_points = p;
+        if all_points.into_iter().map(tp).any(|(x, y)| !x.is_finite() || !y.is_finite()) {
+            return [f32::from_bits(!0); 4];
+        }
+        let mut b = [f32::INFINITY, f32::INFINITY, f32::NEG_INFINITY, f32::NEG_INFINITY];
+        let mut nan = false;
+        let upd = |b: &mut [f32; 4], q: P| {
+            if q.0 < b[0] { b[0] = q.0 }
+            if q.0 > b[2] { b[2] = q.0 }
+            if q.1 < b[1] { b[1] = q.1 }
+            if q.1 > b[3] { b[3] = q.1 }
+        };
+        let mut cur = tp(p[0]);
+        upd(&mut b, cur);
+        for k in 0..4 {
+            let (q1, q2, q3) = (tp(p[4 * k + 1]), tp(p[4 * k + 2]), tp(p[4 * k + 3]));
+            nan |= q1.0.is_nan() || q1.1.is_nan() || q2.0.is_nan() || q2.1.is_nan();
+            for t in zeros(cur.0, q1.0, q2.0, q3.0) {
+                let x = cubic_at(cur.0, q1.0, q2.0, q3.0, t);
+                if x < b[0] { b[0] = x } else if x > b[2] { b[2] = x }
+                nan |= x.is_nan();
+            }
+            for t in zeros(cur.1, q1.1, q2.1, q3.1) {
+                let y = cubic_at(cur.1, q1.1, q2.1, q3.1, t);
+                if y < b[1] { b[1] = y } else if y > b[3] { b[3] = y }
+                nan |= y.is_nan();
+            }
+            cur = q3;
+            upd(&mut b, cur);
+            if k < 3 {
+                cur = tp(p[4 * k + 4]);
+                upd(&mut b, cur);
+            }
+        }
+        if nan { [f32::from_bits(!0); 4] } else { b }
+    };
+    let line = |b: [f32; 4]| format!("bounds 00000000 {} {} {} {}", bits(b[0]), bits(b[1]), bits(b[2]), bits(b[3]));
+    let mats = [
+        [1.0f32, 0.5, -0.25, 1.0, 1.0, 2.0],
+        [0.6, 0.8, -0.8, 0.6, -2.0, 0.25],
+        [1.5, -0.25, 0.75, 0.5, 0.0, -1.0],
+    ];
+    let ellipses = [(2.0f32, 3.0, 1.0, 0.5), (-1.0, 0.5, -2.0, 1.5), (0.0, 0.0, 0.25, 2.0)];
+    let rrects = [(0.0f32, 1.0, 4.0, 5.0, 1.0, 0.5), (4.0, 5.0, 0.0, 1.0, -99.0, 2.0), (-1.0, -1.0, 2.0, 3.0, 0.0, 1.25)];
+    let mut text = String::new();
+    let mut want = Vec::new();
+    for m in mats {
+        for e in ellipses {
+            text.push_str(&format!("d2ell 0 {} {} {} {}\nd2bounds 0 {} {} {} {} {} {}\n", e.0, e.1, e.2, e.3, m[0], m[1], m[2], m[3], m[4], m[5]));
+            want.push(line(curved_bounds(ellipse_points(e.0, e.1, e.2, e.3), m)));
+        }
+        for r in rrects {
+            text.push_str(&format!("d2rrect 0 {} {} {} {} {} {}\nd2bounds 0 {} {} {} {} {} {}\n", r.0, r.1, r.2, r.3, r.4, r.5, m[0], m[1], m[2], m[3], m[4], m[5]));
+            want.push(line(curved_bounds(ordered_rrect_points(r.0, r.1, r.2, r.3, r.4, r.5), m)));
+        }
+    }
+    let rectangle_xf_bounds = |r: (f32, f32, f32, f32), m: [f32; 6]| {
+        let (l, t, rr, b) = r;
+        let (l, rr) = if rr < l { (rr, l) } else { (l, rr) };
+        let (t, b) = if b < t { (b, t) } else { (t, b) };
+        let pts = [(l, t), (rr, t), (l, b), (rr, b)].map(|p| apply(m, p));
+        let axis = |v: [f32; 4]| {
+            let mut min = v[0];
+            let mut max = v[0];
+            for x in v[1..].iter().copied() {
+                if x < min { min = x }
+                if x > max { max = x }
+            }
+            [min, max]
+        };
+        let [l, rr] = axis(pts.map(|p| p.0));
+        let [t, b] = axis(pts.map(|p| p.1));
+        [l, t, rr, b]
+    };
+    for m in [[2.0f32, 0.0, 0.0, 3.0, 1.0, -1.0], [0.0, 1.0, -1.0, 0.0, 2.0, 3.0]] {
+        for r in rrects {
+            text.push_str(&format!("d2rrect 0 {} {} {} {} {} {}
+d2bounds 0 {} {} {} {} {} {}
+", r.0, r.1, r.2, r.3, r.4, r.5, m[0], m[1], m[2], m[3], m[4], m[5]));
+            want.push(line(rectangle_xf_bounds((r.0, r.1, r.2, r.3), m)));
+        }
+    }
+    let stored = [0.5f32, 0.25, -0.5, 1.0, 2.0, -1.0];
+    let world = [1.0f32, -0.5, 0.75, 0.5, -1.0, 3.0];
+    let e = ellipses[0];
+    text.push_str(&format!("d2ell 0 {} {} {} {}\nd2xf 1 0 {} {} {} {} {} {}\nd2bounds 1\n", e.0, e.1, e.2, e.3, stored[0], stored[1], stored[2], stored[3], stored[4], stored[5]));
+    want.push(line(curved_bounds(ellipse_points(e.0, e.1, e.2, e.3), stored)));
+    text.push_str(&format!("d2bounds 1 {} {} {} {} {} {}\n", world[0], world[1], world[2], world[3], world[4], world[5]));
+    want.push(line(curved_bounds(ellipse_points(e.0, e.1, e.2, e.3), mul(stored, world))));
+    text.push_str(&format!("d2xf 2 0 1e999 0.5 -0.25 1 0 0\nd2bounds 2\n"));
+    want.push(line([f32::from_bits(!0); 4]));
+    let got: Vec<String> = run(&text).into_iter().filter(|l| l.starts_with("bounds ")).collect();
+    assert_eq!(got, want);
+}
+
 /// Stroke-style creation preserves arbitrary numeric values bit for bit, validates custom dash
 /// presence exactly, and expands every predefined dash style to its measured pattern.
 #[test]

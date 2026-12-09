@@ -1527,3 +1527,4 @@ tests/laws_opengl.rs::variant_form_parse_and_route_table_is_exhaustive exhaustiv
 tests/laws_opengl.rs::variant_state_form_dispatch_matches_independent_float_forms exhaustive GL.VARIANTS
 tests/laws_opengl.rs::variant_positional_form_dispatch_matches_independent_float_forms exhaustive GL.VARIANTS
 tests/laws_opengl.rs::variant_matrix_and_fog_forms_match_independent_float_forms exhaustive GL.VARIANTS
+tests/laws_d2d.rs::curved_transformed_bounds_follow_cubic_extrema_bit_exactly exhaustive D2D.BOUNDS.ELLXF D2D.BOUNDS.RRECTXF
