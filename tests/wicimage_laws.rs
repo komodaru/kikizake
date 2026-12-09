@@ -2456,6 +2456,193 @@ fn cubic_vertical_pass_uses_the_measured_integer_recurrence() {
     }
 }
 
+
+#[derive(Clone, Copy)]
+struct GridBoxRef {
+    lo: [usize; 3],
+    hi: [usize; 3],
+    weight: u32,
+    sum: [u32; 3],
+}
+
+/// An independently written median-cut reference for the encoder's 5-bit RGB grid. It follows
+/// the documented weighted-box recurrence rather than calling the production palette builder:
+/// empty cells weigh one, counts saturate, the largest weighted axis is split at its floored
+/// weighted mean with the upper half kept in place and the lower half appended, boxes are stably
+/// ordered by descending weight, and entry means are widened from 5 bits by (m * 255 + 15) / 31.
+fn reference_grid_palette(img: &Img, bits: u32, transparent: bool) -> Vec<u32> {
+    fn cell(r: usize, g: usize, b: usize) -> usize {
+        (r * 32 + g) * 32 + b
+    }
+    let mut hist = vec![1u32; 32 * 32 * 32];
+    for y in 0..img.h {
+        for x in 0..img.w {
+            let p = img.get(x, y);
+            let c = &mut hist[cell(usize::from(p[2] >> 3), usize::from(p[1] >> 3), usize::from(p[0] >> 3))];
+            *c = (*c + 1).min(0x1f_ffff);
+        }
+    }
+    let measure = |lo: [usize; 3], hi: [usize; 3]| {
+        let mut weight = 0u32;
+        let mut sum = [0u32; 3];
+        for r in lo[0]..=hi[0] {
+            for g in lo[1]..=hi[1] {
+                for b in lo[2]..=hi[2] {
+                    let wt = hist[cell(r, g, b)];
+                    weight = weight.wrapping_add(wt);
+                    for (k, v) in [r, g, b].into_iter().enumerate() {
+                        sum[k] = sum[k].wrapping_add((v as u32).wrapping_mul(wt));
+                    }
+                }
+            }
+        }
+        GridBoxRef { lo, hi, weight, sum }
+    };
+    let want = (1usize << bits) - usize::from(transparent);
+    let mut boxes = vec![measure([0; 3], [31; 3])];
+    while boxes.len() < want {
+        let mut choice = None;
+        for (i, bx) in boxes.iter().enumerate() {
+            if bx.weight == 1 {
+                continue;
+            }
+            let span = |k: usize| ((bx.hi[k] - bx.lo[k]) as u32).wrapping_mul(bx.weight);
+            let axis = if span(0) >= span(1) && span(0) >= span(2) { 0 } else if span(1) >= span(2) { 1 } else { 2 };
+            let key = span(axis);
+            if key != 0 && choice.is_none_or(|(_, _, old)| key > old) {
+                choice = Some((i, axis, key));
+            }
+        }
+        let Some((i, axis, _)) = choice else { break };
+        let bx = boxes[i];
+        let mid = (bx.sum[axis] / bx.weight) as usize;
+        let mut lower_hi = bx.hi;
+        let mut upper_lo = bx.lo;
+        lower_hi[axis] = mid;
+        upper_lo[axis] = mid + 1;
+        boxes[i] = measure(upper_lo, bx.hi);
+        boxes.push(measure(bx.lo, lower_hi));
+    }
+    boxes.sort_by_key(|bx| std::cmp::Reverse(bx.weight));
+    let mut out = Vec::new();
+    for bx in boxes {
+        let level = |k: usize| ((bx.sum[k] / bx.weight * 255 + 15) / 31) as u8;
+        out.push(u32::from_be_bytes([0xff, level(0), level(1), level(2)]));
+    }
+    if transparent {
+        out.push(0);
+    }
+    out
+}
+
+fn bgra_columns(colors: &[[u8; 4]], w: u32) -> Img {
+    let h = colors.len().div_ceil(w as usize) as u32;
+    let mut img = Img::new(w, h, "bgra");
+    for (i, c) in colors.iter().enumerate() {
+        img.put(i as u32 % w, i as u32 / w, c);
+    }
+    img
+}
+
+fn distinct_rgb(colors: &[[u8; 4]]) -> usize {
+    let mut v: Vec<[u8; 3]> = vec![];
+    for c in colors {
+        let rgb = [c[0], c[1], c[2]];
+        if !v.contains(&rgb) {
+            v.push(rgb);
+        }
+    }
+    v.len()
+}
+
+/// Median-cut palette construction is exact for exact-color and transparent-reserving encodes:
+/// exhaustive 2x2 color assignments over four widely separated RGB levels for one- and two-bit
+/// palettes, deterministic larger many-color fields for four- and eight-bit palettes, symmetric
+/// ties, repeated weighted colors and alpha below 0x80 reserving the final transparent entry.
+#[test]
+fn encoder_median_cut_grid_palettes_are_exact() {
+    let levels = [0u8, 64, 128, 255];
+    for bits in [1u32, 2] {
+        for a in levels {
+            for b in levels {
+                for c in levels {
+                    for d in levels {
+                        let colors = [[b, 0, 0, 255], [0, a, 0, 255], [0, 0, c, 255], [d, a, b, 255]];
+                        let src = bgra_columns(&colors, 2);
+                        if distinct_rgb(&colors) <= 1usize << bits {
+                            continue;
+                        }
+                        let got = wi::encode_source(&src, if bits == 1 { "idx1" } else { "idx2" }).unwrap().pal.unwrap();
+                        assert_eq!(got, reference_grid_palette(&src, bits, false), "bits {bits} {colors:?}");
+                    }
+                }
+            }
+        }
+    }
+
+    for bits in [4u32, 8] {
+        let side = 1usize << bits / 2 + 1;
+        let colors: Vec<[u8; 4]> = (0..side * side).map(|i| {
+            let x = i % side;
+            let y = i / side;
+            [((x * 73 + y * 19) % 256) as u8, ((x * 11 + y * 97) % 256) as u8, ((x * 41 + y * 7) % 256) as u8, 255]
+        }).collect();
+        let src = bgra_columns(&colors, side as u32);
+        let got = wi::encode_source(&src, if bits == 4 { "idx4" } else { "idx8" }).unwrap().pal.unwrap();
+        assert_eq!(got, reference_grid_palette(&src, bits, false), "bits {bits}");
+    }
+
+    // Symmetric fields exercise red-before-green-before-blue axis ties and stable equal-weight
+    // box ordering; repeated pixels exercise count weighting.
+    let tie_colors = [
+        [255, 0, 0, 255], [0, 255, 0, 255], [0, 0, 255, 255], [255, 255, 255, 255],
+        [255, 0, 0, 255], [0, 255, 0, 255], [0, 0, 255, 255], [255, 255, 255, 255],
+        [128, 0, 0, 255], [0, 128, 0, 255], [0, 0, 128, 255], [128, 128, 128, 255],
+    ];
+    let src = bgra_columns(&tie_colors, 4);
+    for bits in [1u32, 2, 4] {
+        if distinct_rgb(&tie_colors) <= 1usize << bits {
+            continue;
+        }
+        let fmt = match bits { 1 => "idx1", 2 => "idx2", _ => "idx4" };
+        let got = wi::encode_source(&src, fmt).unwrap().pal.unwrap();
+        assert_eq!(got, reference_grid_palette(&src, bits, false), "tie bits {bits}");
+    }
+}
+
+/// When any pixel is transparent the median cut reserves one palette entry: it builds one fewer
+/// color box and appends the transparent entry last. This is exact for the same exhaustive small
+/// assignments, now with the first pixel clear, and for larger deterministic fields.
+#[test]
+fn encoder_transparent_median_cut_grid_palettes_are_exact() {
+    let levels = [0u8, 128, 255];
+    for bits in [1u32, 2] {
+        for a in levels {
+            for b in levels {
+                for c in levels {
+                    let colors = [[b, 0, 0, 0], [0, a, 0, 255], [0, 0, c, 255], [c, a, b, 255]];
+                    let src = bgra_columns(&colors, 2);
+                    if distinct_rgb(&colors) + 1 <= 1usize << bits {
+                        continue;
+                    }
+                    let got = wi::encode_source(&src, if bits == 1 { "idx1" } else { "idx2" }).unwrap().pal.unwrap();
+                    assert_eq!(got, reference_grid_palette(&src, bits, true), "bits {bits} {colors:?}");
+                }
+            }
+        }
+    }
+    for bits in [4u32, 8] {
+        let colors: Vec<[u8; 4]> = (0..300usize).map(|i| {
+            let a = if i == 0 { 0 } else { 255 };
+            let (r, g, b) = (((i & 31) << 3) as u8, (((i >> 5) & 31) << 3) as u8, (((i >> 10) & 31) << 3) as u8);
+            [b, g, r, a]
+        }).collect();
+        let src = bgra_columns(&colors, 8);
+        let got = wi::encode_source(&src, if bits == 4 { "idx4" } else { "idx8" }).unwrap().pal.unwrap();
+        assert_eq!(got, reference_grid_palette(&src, bits, true), "transparent bits {bits}");
+    }
+}
+
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(300))]
 

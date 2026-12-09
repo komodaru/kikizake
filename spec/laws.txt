@@ -1461,3 +1461,5 @@ tests/wicimage_laws.rs::broken_gif_frame_past_two_to_26_pixels_decodes exhaustiv
 tests/wicimage_laws.rs::big_scaler_rectangles_equal_whole_scale_rectangles exhaustive WICIMAGE.SCALE.BIG
 tests/wicimage_laws.rs::big_scaler_executor_state_and_clipping_are_exact exhaustive WICIMAGE.SCALE.BIG
 tests/wicimage_laws.rs::cubic_vertical_pass_uses_the_measured_integer_recurrence exhaustive WICIMAGE.SCALE.CUBIC.VERTICAL
+tests/wicimage_laws.rs::encoder_median_cut_grid_palettes_are_exact exhaustive WICIMAGE.ENCODE.GRID
+tests/wicimage_laws.rs::encoder_transparent_median_cut_grid_palettes_are_exact exhaustive WICIMAGE.ENCODE.GRID.TRANSPARENT
