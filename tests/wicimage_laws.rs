@@ -1872,6 +1872,55 @@ fn ico_png_bmp_pair_order_and_starvation_are_exact() {
     }
 }
 
+
+/// Every cut of a one-BMP icon follows the measured boundaries: incomplete magic selects no
+/// decoder, a cut count is STREAMREAD, and a cut directory or BMP entry is BADIMAGE until the
+/// whole file is present.
+#[test]
+fn ico_short_bmp_files_follow_exact_cut_boundaries() {
+    let entry = ico_bmp_entry(1, 1, 24, &[], &[0, 0, 0, 0], &[0, 0, 0, 0]);
+    let full = kikizake::generators::wicimage_ico(&[(1, 1, 32, entry)]);
+    for cut in 0..=full.len() {
+        let got = wi::decode(&full[..cut]).unwrap();
+        if cut == full.len() {
+            assert!(got.is_ok(), "full icon failed");
+        } else if cut < 4 {
+            assert_eq!(match got { Err(hr) => hr, Ok(_) => panic!("cut {cut} decoded") }, wi::COMPONENT_NOT_FOUND, "cut {cut}");
+        } else if cut < 6 {
+            assert_eq!(match got { Err(hr) => hr, Ok(_) => panic!("cut {cut} decoded") }, wi::STREAM_READ, "cut {cut}");
+        } else {
+            assert_eq!(match got { Err(hr) => hr, Ok(_) => panic!("cut {cut} decoded") }, wi::BAD_IMAGE, "cut {cut}");
+        }
+    }
+}
+
+/// Every cut inside a PNG icon entry behaves as the same cut of the PNG as a standalone file:
+/// where no PNG decoder would know it the icon has no frames and is BADIMAGE; once the cut PNG
+/// decodes, the icon has exactly that image as its BGRA frame.
+#[test]
+fn ico_short_png_entries_match_standalone_png_cuts() {
+    let png = kikizake::generators::wicimage_png(1, 1, 8, 6, false, &[], &[0, 1, 2, 3, 4], 1 << 16);
+    let full = kikizake::generators::wicimage_ico(&[(1, 1, 32, png)]);
+    let entry_start = 6 + 16;
+    for cut in entry_start..=full.len() {
+        let part = &full[entry_start..cut];
+        let icon = wi::decode(&full[..cut]).unwrap();
+        let standalone = wi::decode(part).unwrap();
+        match standalone {
+            Err(_) => {
+                assert_eq!(match icon { Err(hr) => hr, Ok(_) => panic!("cut {cut} decoded") }, wi::BAD_IMAGE, "cut {cut}");
+            }
+            Ok(expected) => {
+                let d = match icon { Ok(d) => d, Err(hr) => panic!("cut {cut}: {hr:x}") };
+                assert_eq!(d.frames.len(), 1, "cut {cut}");
+                let got = d.frames[0].clone().unwrap().pixels().unwrap();
+                let want = expected.frames[0].clone().unwrap().pixels().unwrap();
+                assert_eq!((got.w, got.h, got.fmt, got.px), (want.w, want.h, "bgra", want.px), "cut {cut}");
+            }
+        }
+    }
+}
+
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(300))]
 
