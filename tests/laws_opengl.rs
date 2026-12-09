@@ -4724,6 +4724,44 @@ fn read_format_component_order_table_is_exact() {
     assert_eq!(&out[1..out.len() - 1], want.as_slice());
 }
 
+
+/// glDrawPixels' color-image formats place their input components in exactly the table order:
+/// single channels, RGB/RGBA, reversed BGR/BGRA, and luminance expansion. UNSIGNED_BYTE input
+/// avoids conversion ambiguity, so the readback is the byte-exact component dispatch.
+#[test]
+fn draw_format_component_order_table_is_exact() {
+    let seed = 87i64;
+    let bytes = generated_bytes(seed, 4);
+    let formats = [
+        0x1903u32, 0x1904, 0x1905, 0x1906, 0x1907, 0x1908, 0x1909, 0x190a, 0x80e0, 0x80e1,
+    ];
+    let mut body = String::new();
+    for &f in &formats {
+        body.push_str(&format!("gl glRasterPos2f -1 -1\ngldraw 1 1 {f:#x} 0x1401 {seed} 4\nglread 0 0 1 1 0x1908 0x1401 4\n"));
+    }
+    body.push_str("glerr");
+    let out = gl_law_run(&body);
+    assert_eq!(out.last().unwrap(), "glerr 0");
+    let mut want = Vec::new();
+    for &f in &formats {
+        let px = match f {
+            0x1903 => [bytes[0], 0, 0],
+            0x1904 => [0, bytes[0], 0],
+            0x1905 => [0, 0, bytes[0]],
+            0x1906 => [0, 0, 0],
+            0x1907 => [bytes[0], bytes[1], bytes[2]],
+            0x1908 => [bytes[0], bytes[1], bytes[2]],
+            0x1909 => [bytes[0], bytes[0], bytes[0]],
+            0x190a => [bytes[0], bytes[0], bytes[0]],
+            0x80e0 => [bytes[2], bytes[1], bytes[0]],
+            0x80e1 => [bytes[2], bytes[1], bytes[0]],
+            _ => unreachable!(),
+        };
+        want.push(format!("read {:02x}{:02x}{:02x}ff", px[0], px[1], px[2]));
+    }
+    assert_eq!(&out[1..out.len() - 1], want.as_slice(), "input {bytes:02x?}");
+}
+
 /// every comparison enum is recorded by alpha, depth and stencil functions; values outside
 /// GL_NEVER..GL_ALWAYS are invalid and preserve the previous value.
 #[test]
