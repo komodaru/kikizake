@@ -1410,3 +1410,4 @@ tests/wicimage_laws.rs::png_short_files_follow_exact_cut_boundaries exhaustive W
 tests/wicimage_laws.rs::gif_frames_and_color_tables_are_exact exhaustive WICIMAGE.GIF.FRAME
 tests/wicimage_laws.rs::gif_interlaced_rows_return_to_place_on_small_lattice exhaustive WICIMAGE.GIF.INTERLACE
 tests/wicimage_laws.rs::gif_transparent_index_table_is_exact exhaustive WICIMAGE.GIF.TRANSPARENT
+tests/wicimage_laws.rs::gif_short_files_follow_exact_cut_boundaries exhaustive WICIMAGE.GIF.SHORT

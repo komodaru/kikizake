@@ -597,6 +597,34 @@ fn gif_transparent_index_table_is_exact() {
     }
 }
 
+
+
+/// Every cut length of a small GIF has the measured boundary behavior: an incomplete signature
+/// selects no decoder; a cut in the screen descriptor, global color table, or image descriptor
+/// is STREAMREAD; immediately after the descriptor is E_INVALIDARG; once the LZW code size is
+/// present the frame exists, only whole sub-blocks count, and unreached pixels are zero.
+#[test]
+fn gif_short_files_follow_exact_cut_boundaries() {
+    let pixels = vec![0u8, 1, 2, 3, 3, 2, 1, 0];
+    let frame = gif_frame(4, 2, pixels.clone(), None, None, false);
+    let full = kikizake::generators::wicimage_gif(4, 2, Some(&[0, 1, 2, 3]), 0, &[frame]);
+    assert_eq!(full.len(), 44);
+    for cut in 0..full.len() {
+        let got = wi::decode(&full[..cut]).unwrap();
+        if cut < 6 {
+            assert_eq!(match got { Err(hr) => hr, Ok(_) => panic!("cut {cut} decoded") }, wi::COMPONENT_NOT_FOUND, "cut {cut}");
+        } else if cut < 35 {
+            assert_eq!(match got { Err(hr) => hr, Ok(_) => panic!("cut {cut} decoded") }, wi::STREAM_READ, "cut {cut}");
+        } else if cut == 35 {
+            assert_eq!(match got { Err(hr) => hr, Ok(_) => panic!("cut {cut} decoded") }, wi::E_INVALIDARG, "cut {cut}");
+        } else {
+            let img = got.unwrap().frames[0].clone().unwrap().pixels().unwrap();
+            let want = if cut < 42 { vec![0u8; 8] } else { pixels.clone() };
+            assert_eq!(img.px, want, "cut {cut}");
+        }
+    }
+}
+
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(300))]
 
