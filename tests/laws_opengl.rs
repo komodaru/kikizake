@@ -9104,3 +9104,43 @@ fn flat_line_gdi_rasterization_is_exact() {
     assert!(out[1].contains("ff0000ff"), "second-end red missing: {}", out[1]);
     assert!(!out[1].contains("00ff00ff"), "first-end green leaked: {}", out[1]);
 }
+/// A new context's complete glGet table is the finite native reference table. The test rebuilds
+/// the same independent query matrix as the hardware survey: every documented parameter queried
+/// as integers, floats, booleans and doubles, on the color depths whose channel widths change
+/// integer conversion, plus every server-side capability. Expected lines come from the recorded
+/// Windows golden output rather than from the model's own state fields.
+#[test]
+fn initial_state_query_table_matches_native_reference() {
+    let golden = include_str!("../golden/opengl-32/stdout.txt").replace("\r\n", "\n");
+    let golden_case = |name: &str| {
+        let start = format!("case {name}\n");
+        let at = golden.find(&start).unwrap_or_else(|| panic!("missing golden case {name}")) + start.len();
+        let rest = &golden[at..];
+        let end = rest.find("\ncase ").map_or(rest.len(), |k| k + 1);
+        rest[..end].lines().map(str::to_string).collect::<Vec<_>>()
+    };
+    let run = |name: &str, body: String| {
+        let text = format!("case {name}\n{body}end\n");
+        let case = kikizake::case::parse_cases(&text);
+        kikizake::model::run_case(&case[0]).unwrap()
+    };
+
+    for (kind, bpps) in [("i", &[16u32, 24, 32][..]), ("f", &[32][..]), ("b", &[32][..]), ("d", &[32][..])] {
+        for &bpp in bpps {
+            let name = format!("defaults-{kind}-{bpp}");
+            let mut body = format!("glctx {bpp} choose 0x38 0 {bpp} 0 0 32 8\n");
+            for &(_, pname, _) in kikizake::model::opengl::PNAMES {
+                body += &format!("glget {kind} {pname:#x} 16\n");
+            }
+            body += "glerr\n";
+            assert_eq!(run(&name, body), golden_case(&name), "native initial table {name}");
+        }
+    }
+
+    let mut body = String::from("glctx 32 choose 0x38 0 32 0 0 32 8\n");
+    for &cap in kikizake::model::opengl::CAPS {
+        body += &format!("glisen {cap:#x}\n");
+    }
+    body += "glerr\n";
+    assert_eq!(run("defaults-caps", body), golden_case("defaults-caps"), "native initial capability table");
+}
