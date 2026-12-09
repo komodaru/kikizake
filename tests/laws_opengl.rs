@@ -5068,6 +5068,45 @@ fn polygon_stipple_masks_window_coordinates_exactly() {
 
 
 
+
+/// Undefined memory is represented honestly as "any byte": in a pixel format with alpha, a
+/// fresh context's undefined alpha and depth read back as wildcards, and an accumulation buffer
+/// never loaded or cleared returns wildcards into every channel. The comparator's wildcard
+/// semantics are checked for every byte value at every channel position; a defined position
+/// matches only its own byte.
+#[test]
+fn undefined_reads_are_any_bytes_exhaustively() {
+    let text = concat!(
+        "case law\nglctx 32 choose 0x38 0 32 1 0 32 8\n",
+        "glread 0 0 1 1 0x1908 0x1401 4\n",
+        "glread 0 0 1 1 0x1902 0x1405 4\n",
+        "gl glAccum 0x102 1\nglread 0 0 1 1 0x1908 0x1401 4\nglerr\nend\n"
+    );
+    let case = kikizake::case::parse_cases(text);
+    let out = kikizake::model::run_case(&case[0]).unwrap();
+    assert_eq!(&out[1..], [
+        "read 000000??",
+        "read ????????",
+        "read ????????",
+        "glerr 0",
+    ]);
+    for pos in 0..4 {
+        for defined in 0u8..=255 {
+            for wildcard in [false, true] {
+                let mut want: Vec<String> = (0..4).map(|_| "00".to_string()).collect();
+                want[pos] = if wildcard { "??".to_string() } else { format!("{defined:02x}") };
+                let want = format!("read {}", want.concat());
+                for got in 0u8..=255 {
+                    let mut bytes = [0u8; 4];
+                    bytes[pos] = got;
+                    let line = format!("read {}", bytes.map(|b| format!("{b:02x}")).concat());
+                    assert_eq!(line_matches(Some(&want), Some(&line)), wildcard || got == defined, "pos {pos} defined {defined} wildcard {wildcard} got {got}");
+                }
+            }
+        }
+    }
+}
+
 /// Perspective division uses the measured float32 matrix pipeline: projection times modelview,
 /// every clip row summed from its w term in the measured order, then x/y/z multiplied by 1/w.
 /// Smooth triangles drawn with glVertex4f are framebuffer-identical to independently computed
