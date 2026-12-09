@@ -1372,6 +1372,70 @@ fn encoder_indexed_transparent_entry_and_alpha_threshold_are_exact() {
     assert_eq!(out.pal.as_ref().unwrap().last(), Some(&0));
 }
 
+
+fn reference_dither(w: usize, h: usize, px: &dyn Fn(usize, usize) -> [i32; 3], pal: &[[i32; 3]]) -> Vec<usize> {
+    let mut out = vec![0; w * h];
+    let mut cur = vec![[0i32; 3]; w + 2];
+    let mut next = vec![[0i32; 3]; w + 2];
+    for y in 0..h {
+        let rtl = y % 2 == 0;
+        for step in 0..w {
+            let x = if rtl { w - 1 - step } else { step };
+            let s = px(x, y);
+            let v: [i32; 3] = std::array::from_fn(|k| (s[k] + (cur[x + 1][k] >> 4)).clamp(0, 255));
+            let cell_center = v.map(|c| 17 * (c >> 4));
+            let n = (0..pal.len()).min_by_key(|&i| ((0..3).map(|k| (pal[i][k] - cell_center[k]).pow(2)).sum::<i32>(), i)).unwrap();
+            out[y * w + x] = n;
+            let (ahead, behind) = if rtl { (x, x + 2) } else { (x + 2, x) };
+            for k in 0..3 {
+                let e = v[k] - pal[n][k];
+                cur[ahead][k] += 7 * e;
+                next[behind][k] += 3 * e;
+                next[x + 1][k] += 5 * e;
+                next[ahead][k] += e;
+            }
+        }
+        cur = std::mem::replace(&mut next, vec![[0; 3]; w + 2]);
+    }
+    out
+}
+
+/// BlackWhite encoding uses Floyd-Steinberg error diffusion in sixteenths, serpentine from the
+/// first row right to left, clamped input and white from level 128. Every uniform gray level is
+/// checked on a 16x16 field, and deterministic mixed fields compare against an independent
+/// recurrence; color sources first become exactly their 8bppGray conversion.
+#[test]
+fn encoder_blackwhite_floyd_steinberg_is_exact() {
+    for level in 0..=255u8 {
+        let mut g = Img::new(16, 16, "gray8");
+        g.px.fill(level);
+        let out = wi::dither_bw(&g);
+        let want = reference_dither(16, 16, &|_, _| [level as i32; 3], &[[0; 3], [255; 3]]);
+        for (k, &n) in want.iter().enumerate() {
+            let (x, y) = (k as u32 % 16, k as u32 / 16);
+            assert_eq!(out.get(x, y)[0], n as u8, "level {level} pixel {k}");
+        }
+    }
+    for w in 1..=7usize {
+        for h in 1..=5usize {
+            let mut g = Img::new(w as u32, h as u32, "gray8");
+            for k in 0..w * h {
+                g.px[k] = (k * 73 + w * 19 + h * 31) as u8;
+            }
+            let out = wi::dither_bw(&g);
+            let want = reference_dither(w, h, &|x, y| [g.px[y * w + x] as i32; 3], &[[0; 3], [255; 3]]);
+            for (k, &n) in want.iter().enumerate() {
+                assert_eq!(out.get(k as u32 % w as u32, k as u32 / w as u32)[0], n as u8, "{w}x{h} pixel {k}");
+            }
+        }
+    }
+    for f in ["bgr24", "rgb24", "bgra", "rgba", "gray8"] {
+        let src = img(f, 5, 3, 41);
+        let gray = wi::wic_convert(&src, "gray8").unwrap();
+        assert_eq!(wi::encode_source(&src, "bw").unwrap(), wi::dither_bw(&gray), "{f}");
+    }
+}
+
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(300))]
 

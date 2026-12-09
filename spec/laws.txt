@@ -1437,3 +1437,4 @@ tests/wicimage_laws.rs::encoder_blackwhite_to_indexed_rows_are_exact exhaustive 
 tests/wicimage_laws.rs::encoder_indexed_widening_keeps_indices_and_palettes exhaustive WICIMAGE.ENCODE.WIDEN
 tests/wicimage_laws.rs::encoder_nonindexed_write_source_conversion_matches_wic_conversion exhaustive WICIMAGE.ENCODE.CONVERT
 tests/wicimage_laws.rs::encoder_indexed_transparent_entry_and_alpha_threshold_are_exact exhaustive WICIMAGE.ENCODE.TRANSPARENT
+tests/wicimage_laws.rs::encoder_blackwhite_floyd_steinberg_is_exact exhaustive WICIMAGE.ENCODE.BW
