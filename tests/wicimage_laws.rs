@@ -3002,6 +3002,169 @@ fn tiff_ifd_last_truncation_is_exhaustive() {
     }
 }
 
+/// Independent implementation of the documented 16-bit HighQualityCubic tap recurrence. The
+/// operation ordering is part of the law because every rounding is an f32 rounding.
+fn reference_hq_weight(d: f32, ir: f32) -> f32 {
+    if d == 0.0 {
+        return 1.0;
+    }
+    let t = d.abs() * ir;
+    if t >= 2.0 {
+        0.0
+    } else if t < 1.0 {
+        ((1.5f32 * t - 2.5f32) * t) * t + 1.0f32
+    } else {
+        ((-0.5f32 * t + 2.5f32) * t - 4.0f32) * t + 2.0f32
+    }
+}
+
+fn reference_hq_taps(n: u32, d: u32) -> Vec<wi::HqTaps> {
+    let s = n as f32 / d as f32;
+    let r = s.max(1.0);
+    let ir = 1.0f32 / r;
+    let r2 = r + r;
+    let tun = if n < d { 6usize } else { ((s + s) + (s + s)).ceil() as usize + 1 };
+    let slots = tun.min(n as usize);
+    let ni = n as i64;
+    (0..d).map(|i| {
+        let center = (i as f32 + 0.5f32) * s;
+        let first = (center - r2).floor() as i64;
+        let start = if first < 0 { 0 } else if first + slots as i64 > ni { ni - slots as i64 } else { first };
+        let mut w = vec![0.0f32; slots];
+        let mut sum = 0.0f32;
+        let fb = first as f32 + 0.5f32;
+        for k in 0..tun {
+            let wt = reference_hq_weight((k as f32 + fb) - center, ir);
+            let slot = ((first + k as i64).clamp(0, ni - 1) - start).clamp(0, slots as i64 - 1) as usize;
+            w[slot] += wt;
+            sum += wt;
+        }
+        if sum > 0.0 {
+            for v in &mut w {
+                *v /= sum;
+            }
+        }
+        wi::HqTaps { start: start as usize, w }
+    }).collect()
+}
+
+/// Independent two-pass f32 reference for HighQualityCubic over integer channels. It preserves
+/// the measured horizontal lane ordering for a one-channel row of five or more slots, vertical
+/// slot order with zero weights skipped, and final truncating clamp.
+fn reference_hq_integer_scale(s: &Img, w: u32, h: u32) -> Img {
+    let wide = matches!(s.fmt, "gray16" | "rgb48" | "rgba64");
+    let bytes = if wide { 2 } else { 1 };
+    let channels = wi::bits_of(s.fmt) as usize / (8 * bytes);
+    let sample = |x: usize, y: usize, k: usize| {
+        if wide {
+            let i = y * s.stride() + (x * channels + k) * 2;
+            f32::from(u16::from_le_bytes([s.px[i], s.px[i + 1]]))
+        } else {
+            f32::from(s.px[y * s.stride() + x * channels + k])
+        }
+    };
+    let tx = reference_hq_taps(s.w, w);
+    let ty = reference_hq_taps(s.h, h);
+    let ow = w as usize;
+    let mut mid = vec![0.0f32; ow * s.h as usize * channels];
+    for y in 0..s.h as usize {
+        for (x, t) in tx.iter().enumerate() {
+            for k in 0..channels {
+                let v = |m: usize| t.w[m] * sample(t.start + m, y, k);
+                let n = t.w.len();
+                mid[(y * ow + x) * channels + k] = if channels == 1 && n >= 5 {
+                    let mut lane = [v(0), v(1), v(2), v(3)];
+                    let whole = n / 4 * 4;
+                    for group in (4..whole).step_by(4) {
+                        for (j, lane) in lane.iter_mut().enumerate() {
+                            *lane += v(group + j);
+                        }
+                    }
+                    let mut at = whole;
+                    if n - whole >= 2 {
+                        lane[0] += v(at);
+                        lane[1] += v(at + 1);
+                        at += 2;
+                    }
+                    if at < n {
+                        lane[0] += v(at);
+                    }
+                    (lane[0] + lane[2]) + (lane[1] + lane[3])
+                } else {
+                    (1..n).fold(v(0), |acc, m| acc + v(m))
+                };
+            }
+        }
+    }
+    let mut out = Img::new(w, h, s.fmt);
+    let ost = out.stride();
+    for (y, t) in ty.iter().enumerate() {
+        for x in 0..ow {
+            for k in 0..channels {
+                let sum = t.w.iter().enumerate().filter(|(_, wt)| **wt != 0.0).fold(0.0f32, |acc, (m, wt)| {
+                    acc + *wt * mid[((t.start + m) * ow + x) * channels + k]
+                });
+                if wide {
+                    let q = if sum < 0.0 { 0 } else if sum >= 65535.0 { u16::MAX } else { (sum + 0.5f32) as u16 };
+                    let at = y * ost + (x * channels + k) * 2;
+                    out.px[at..at + 2].copy_from_slice(&q.to_le_bytes());
+                } else {
+                    let q = if sum < 0.0 { 0 } else if sum >= 255.0 { u8::MAX } else { (sum + 0.5f32) as u8 };
+                    out.px[y * ost + x * channels + k] = q;
+                }
+            }
+        }
+    }
+    out
+}
+
+/// HighQualityCubic tap generation is exact over a finite lattice crossing upscale, downscale,
+/// edge-clamped windows and the six-tap upscale rule.
+#[test]
+fn hq16_tap_tables_are_exhaustive_on_small_lattices() {
+    for n in 1..=16u32 {
+        for d in 1..=20u32 {
+            assert_eq!(wi::hq_taps32(n, d), reference_hq_taps(n, d), "{n} -> {d}");
+        }
+    }
+}
+
+/// The 16-bit HighQualityCubic filter is exact in f32 operation order. The matrix includes
+/// one-channel rows of five or more slots (the lane-summed SSE order), multi-channel rows that
+/// sum in slot order, shrinking and enlargement, zero weights, negative lobes and clamping.
+#[test]
+fn hq16_scaling_matches_the_independent_f32_recurrence() {
+    for fmt in ["gray16", "rgb48"] {
+        for sw in 1..=6u32 {
+            for sh in 1..=5u32 {
+                let src = img(fmt, sw, sh, sw * 100 + sh);
+                for dw in [1u32, 2, 3, 5, 7, 11] {
+                    for dh in [1u32, 2, 3, 5, 7, 11] {
+                        let got = wi::scale(&src, dw, dh, "hqcubic").unwrap();
+                        let want = reference_hq_integer_scale(&src, dw, dh);
+                        assert_eq!(got.px, want.px, "{fmt} {sw}x{sh} -> {dw}x{dh}");
+                    }
+                }
+            }
+        }
+    }
+
+    // Extreme 16-bit levels exercise both signs of the Catmull-Rom lobes and both clamps.
+    for vals in [
+        vec![0u16, 65535, 0, 65535],
+        vec![65535, 0, 65535, 0],
+        vec![1, 32768, 65534, 2],
+    ] {
+        let mut src = Img::new(vals.len() as u32, 1, "gray16");
+        for (x, v) in vals.iter().enumerate() {
+            src.px[x * 2..x * 2 + 2].copy_from_slice(&v.to_le_bytes());
+        }
+        for dw in 1..=9u32 {
+            assert_eq!(wi::scale(&src, dw, 1, "hqcubic").unwrap().px, reference_hq_integer_scale(&src, dw, 1).px, "extreme {vals:?} -> {dw}");
+        }
+    }
+}
+
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(300))]
 
