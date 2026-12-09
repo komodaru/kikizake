@@ -5037,6 +5037,30 @@ glerr"
 
 }
 
+
+/// With polygon stippling enabled, each fragment is masked by the 32x32 pattern bit at its
+/// window coordinates. A repeated 0xaa byte is MSB-first under the initial unpack state, so the
+/// stipple selects exactly the even columns; the full 8x8 raster is compared byte-for-byte.
+#[test]
+fn polygon_stipple_masks_window_coordinates_exactly() {
+    let stipple = " 170".repeat(128);
+    let out = gl_law_run(&format!(
+        "glp glPolygonStipple - ub{stipple}\ngl glEnable 0xb42\ngl glColor3f 1 0 0\ngl glRectf -1 -1 1 1\nglread 0 0 8 8 0x1908 0x1401 256\nglerr"
+    ));
+    let mut pixels = String::new();
+    for _y in 0..8 {
+        for x in 0..8 {
+            pixels.push_str(if x % 2 == 0 { "ff0000ff" } else { "000000ff" });
+        }
+    }
+    assert_eq!(&out[1..], [format!("read {pixels}"), "glerr 0".to_string()]);
+
+    let out = gl_law_run(&format!(
+        "glp glPolygonStipple - ub{stipple}\ngl glColor3f 1 0 0\ngl glRectf -1 -1 1 1\nglread 0 0 2 1 0x1908 0x1401 8\nglerr"
+    ));
+    assert_eq!(&out[1..], ["read ff0000ffff0000ff", "glerr 0"]);
+}
+
 /// every comparison enum is recorded by alpha, depth and stencil functions; values outside
 /// GL_NEVER..GL_ALWAYS are invalid and preserve the previous value.
 #[test]
