@@ -5109,6 +5109,163 @@ fn z_view_volume_clipping_rejection_and_depth_variation_are_exact() {
 
 
 
+/// Wide aliased lines use the same stepped major-axis walk as one-pixel lines, with the width
+/// rounded half-up and clamped to 1..10, a diagonal becoming x-major, and a full run of width
+/// pixels across each step. The independent integer reference also reproduces the measured
+/// entering rule for wide lines cut across their runs: at the left edge for y-major lines and
+/// at the top edge for x-major lines, the first run starts (width-1)/2 inside the edge.
+#[test]
+fn wide_aliased_line_runs_and_entering_are_exact() {
+    let div_even = |num: i128, den: i128| {
+        let q = num.div_euclid(den);
+        let r = num.rem_euclid(den);
+        match (2 * r).cmp(&den) {
+            std::cmp::Ordering::Less => q,
+            std::cmp::Ordering::Greater => q + 1,
+            std::cmp::Ordering::Equal => q + (q & 1),
+        }
+    };
+    let center = |v: i64| v * 256 + 128;
+    let snap_window = |v: f64, size: i64, viewport_center: i64| {
+        let ndc = v * 2.0 / size as f64 - 1.0;
+        let scaled = ndc * (size as f64 * 128.0 - 1.0);
+        let rounded = (scaled * 65536.0).round() / 65536.0;
+        viewport_center + rounded.round_ties_even() as i64
+    };
+    let diamond = |p: [i64; 2]| {
+        let (fx, fy) = (p[0].div_euclid(256), p[1].div_euclid(256));
+        let corner = p[0].rem_euclid(256) == 128 || p[1].rem_euclid(256) == 128;
+        let mut found = None;
+        'outer: for x in fx - 1..=fx + 1 {
+            for y in fy - 1..=fy + 1 {
+                let d = (p[0] - center(x)).abs() + (p[1] - center(y)).abs();
+                let holds = d < 128 || (d == 128 && (!corner || [x, y] == [fx, (p[1] + 255).div_euclid(256) - 1]));
+                if holds { found = Some([x, y]); break 'outer; }
+            }
+        }
+        found
+    };
+    let width_of = |w: f32| (f64::from(w.clamp(1.0, 10.0)) + 0.5).floor() as i64;
+    let reference = |a: [f64; 2], b: [f64; 2], width: i64, entering: bool| {
+        let a = [snap_window(a[0], 16, 16 * 128), snap_window(a[1], 16, 16 * 128)];
+        let b = [snap_window(b[0], 16, 16 * 128), snap_window(b[1], 16, 16 * 128)];
+        let (dx, dy) = (b[0] - a[0], b[1] - a[1]);
+        let mut out = Vec::new();
+        if dx == 0 && dy == 0 { return out; }
+        let ymajor = dy.abs() > dx.abs() || (dy.abs() == dx.abs() && width == 1);
+        let (major, minor) = if ymajor { (1usize, 0usize) } else { (0, 1) };
+        let (dmaj, dmin) = if ymajor { (dy, dx) } else { (dx, dy) };
+        let step = dmaj.signum();
+        let index = |p: [i64; 2]| match diamond(p) {
+            Some(px) => px[major],
+            None if step > 0 => (p[major] - 128 + 255).div_euclid(256),
+            None => (p[major] - 128).div_euclid(256),
+        };
+        let (j0, j1) = (index(a), index(b));
+        let span = i128::from(dmaj.abs());
+        let along = div_even((i128::from(a[minor]) * i128::from(dmaj) + i128::from(center(j0) - a[major]) * i128::from(dmin)) * i128::from(step), span) * span;
+        let first = if entering {
+            let inside = i128::from(width - 1) * 128 * span;
+            if ymajor {
+                along.max(i128::from(snap_window(0.0, 16, 16 * 128)) * span + inside)
+            } else {
+                along.min(i128::from(snap_window(16.0, 16, 16 * 128)) * span - inside)
+            }
+        } else { along };
+        let mut j = j0;
+        let mut n = 0i128;
+        while j != j1 && (j - j1).signum() == -step {
+            let den = 256 * span;
+            let num = first + n * 256 * i128::from(dmin) - i128::from(width + 1) * den / 2;
+            let (q, exact) = (num.div_euclid(den) as i64, num.rem_euclid(den) == 0);
+            let k0 = if exact && !ymajor { q } else { q + 1 };
+            for k in k0..k0 + width {
+                let (x, y) = if ymajor { (k, j) } else { (j, k) };
+                if (0..16).contains(&x) && (0..16).contains(&y) { out.push((x, y)); }
+            }
+            j += step;
+            n += 1;
+        }
+        out
+    };
+    let pixels_of = |out: &[String]| {
+        let hex = out[1].strip_prefix("read ").unwrap();
+        (0..256).map(|p| {
+            let at = p * 8;
+            std::array::from_fn(|k| u8::from_str_radix(&hex[at + 2 * k..at + 2 * k + 2], 16).unwrap())
+        }).collect::<Vec<[u8; 4]>>()
+    };
+    let assert_line = |a: [f64; 2], b: [f64; 2], width: f32, entering: bool| {
+        let va = [a[0] / 8.0 - 1.0, a[1] / 8.0 - 1.0];
+        let vb = [b[0] / 8.0 - 1.0, b[1] / 8.0 - 1.0];
+        let body = format!("gl glLineWidth {width}\ngl glColor3f 1 0 0\ngl glBegin 1\ngl glVertex3f {} {} 0\ngl glVertex3f {} {} 0\ngl glEnd\nglread 0 0 16 16 0x1908 0x1401 1024\nglerr", va[0], va[1], vb[0], vb[1]);
+        let out = gl_law_run(&body);
+        assert_eq!(out.last().unwrap(), "glerr 0");
+        let got = pixels_of(&out);
+        let mut want = vec![[0u8, 0, 0, 255]; 256];
+        let pixels = reference(a, b, width_of(width), entering);
+        for (x, y) in &pixels { want[*y as usize * 16 + *x as usize] = [255, 0, 0, 255]; }
+        assert_eq!(got, want, "line {a:?}->{b:?} width {width} entering {entering} pixels {pixels:?}");
+    };
+
+    // Width quantization and clamping boundaries on horizontal lines.
+    for width in [0.25f32, 1.0, 1.49, 1.5, 2.49, 2.5, 4.0, 9.5, 10.4] {
+        assert_line([2.5, 8.5], [13.5, 8.5], width, false);
+    }
+    // Vertical, shallow, steep, diagonal, reversed, and fractional cases. The diagonal is
+    // x-major whenever the rounded width exceeds one.
+    for (a, b, width) in [
+        ([8.5, 2.5], [8.5, 13.5], 3.0f32),
+        ([8.5, 13.5], [8.5, 2.5], 3.0),
+        ([2.5, 3.5], [13.5, 8.5], 4.0),
+        ([13.5, 8.5], [2.5, 3.5], 4.0),
+        ([3.25, 2.75], [7.25, 13.75], 2.0),
+        ([2.5, 2.5], [13.5, 13.5], 2.0),
+        ([2.5, 2.5], [13.5, 13.5], 1.0),
+    ] {
+        assert_line(a, b, width, false);
+    }
+
+    // Wide lines entering across their runs. The exact clipped window ends are computed in
+    // float32 clip coordinates first, as the implementation does; the raster reference then
+    // applies the entering adjustment independently.
+    let clip_and_assert = |a: [f32; 4], b: [f32; 4], width: f32| {
+        let mut ca = a;
+        let mut cb = b;
+        for (axis, sign) in [(0usize, -1.0f32), (0, 1.0), (1, -1.0), (1, 1.0), (2, -1.0), (2, 1.0)] {
+            let (da, db) = (ca[3] - sign * ca[axis], cb[3] - sign * cb[axis]);
+            match (da >= 0.0, db >= 0.0) {
+                (false, false) => return,
+                (true, true) => {}
+                (true, false) => {
+                    let t = da / (da - db);
+                    cb = std::array::from_fn(|k| ca[k] + t * (cb[k] - ca[k]));
+                }
+                (false, true) => {
+                    let t = db / (db - da);
+                    ca = std::array::from_fn(|k| cb[k] + t * (ca[k] - cb[k]));
+                }
+            }
+        }
+        let wa = [(f64::from(ca[0]) + 1.0) * 8.0, (f64::from(ca[1]) + 1.0) * 8.0];
+        let wb = [(f64::from(cb[0]) + 1.0) * 8.0, (f64::from(cb[1]) + 1.0) * 8.0];
+        let ymajor = (wb[1] - wa[1]).abs() > (wb[0] - wa[0]).abs();
+        let entering = (ymajor && a[0] <= -a[3]) || (!ymajor && a[1] >= a[3]);
+        assert!(entering, "test line does not enter across its runs");
+        let body = format!("gl glLineWidth {width}\ngl glColor3f 1 0 0\ngl glBegin 1\ngl glVertex3f {} {} {}\ngl glVertex3f {} {} {}\ngl glEnd\nglread 0 0 16 16 0x1908 0x1401 1024\nglerr", a[0], a[1], a[2], b[0], b[1], b[2]);
+        let out = gl_law_run(&body);
+        let got = pixels_of(&out);
+        let mut want = vec![[0u8, 0, 0, 255]; 256];
+        let pixels = reference(wa, wb, width_of(width), entering);
+        assert_ne!(pixels, reference(wa, wb, width_of(width), false), "entering adjustment is vacuous");
+        for (x, y) in &pixels { want[*y as usize * 16 + *x as usize] = [255, 0, 0, 255]; }
+        assert_eq!(got, want, "cut line {a:?}->{b:?} width {width} entering {entering}");
+    };
+    // A steep line entering through the left edge and a shallow one entering through the top.
+    clip_and_assert([-1.5f32, -0.75, 0.0, 1.0], [0.0, 0.9, 0.0, 1.0], 4.0);
+    clip_and_assert([-0.5f32, 1.5, 0.0, 1.0], [0.75, 0.25, 0.0, 1.0], 4.0);
+}
+
 /// One-pixel aliased lines use Windows' stepped rasterizer rather than the diamond-exit rule:
 /// endpoints snap to 1/256 pixel, the major-axis run includes the first end's diamond pixel and
 /// excludes the last end's, the minor coordinate at the first center is rounded to 1/256 with

@@ -1548,5 +1548,6 @@ tests/laws_opengl.rs::z_view_volume_clipping_rejection_and_depth_variation_are_e
 tests/laws_opengl.rs::polygon_quads_and_strips_are_exactly_clipped_triangle_fans exhaustive GL.RASTER.CLIP.XY
 tests/laws_opengl.rs::smooth_line_color_walk_and_polygon_outline_are_exact exhaustive GL.RASTER.INTERPOLATE.LINECOLOR
 tests/laws_opengl.rs::line_depth_fixed_point_walk_is_exact exhaustive GL.RASTER.INTERPOLATE.LINE
+tests/laws_opengl.rs::wide_aliased_line_runs_and_entering_are_exact exhaustive GL.RASTER.LINE.WIDE
 tests/laws_opengl.rs::aliased_line_stepped_rasterizer_is_exact exhaustive GL.RASTER.LINE
 tests/laws_opengl.rs::aliased_line_stepped_rasterizer_is_exact exhaustive GL.RASTER.LINE.TIE
