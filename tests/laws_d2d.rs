@@ -2295,6 +2295,109 @@ fn curved_lengths_match_the_cubic_figure_bit_exactly() {
     }
 }
 
+
+/// Cubic flattening follows the measured forward-differencing recurrence bit-for-bit: initial
+/// halving to the tolerance, one emitted point per step, adaptive halving and doubling, the
+/// 1/1024 minimum step, and the final endpoint itself. The reference below is written directly
+/// in vector form from the clause and checked over curved, straight, cusped and forced-minimum
+/// cases at several tolerances.
+#[test]
+fn cubic_flattening_forward_differences_are_bit_exact() {
+    type V = [f32; 2];
+    let bits = |v: f32| format!("{:08x}", v.to_bits());
+    let pt = |p: V| format!("{} {}", bits(p[0]), bits(p[1]));
+    let add = |a: V, b: V| [a[0] + b[0], a[1] + b[1]];
+    let sub = |a: V, b: V| [a[0] - b[0], a[1] - b[1]];
+    let sc = |a: V, k: f32| [a[0] * k, a[1] * k];
+    let norm = |a: V| {
+        let (x, y) = (a[0].abs(), a[1].abs());
+        if x > y { x } else { y }
+    };
+    let flatten_ref = |b: [V; 4], tolerance: f32| {
+        let tol = if tolerance >= 0.0 { tolerance } else { 0.0 } * 6.0;
+        let quarter = tol * 0.25;
+        let [b0, b1, b2, b3] = b;
+        let mut e0 = b0;
+        let mut e1 = sub(b3, b0);
+        let mut e2 = sc(add(sub(b1, sc(b2, 2.0)), b3), 6.0);
+        let mut e3 = sc(add(sub(b0, sc(b1, 2.0)), b2), 6.0);
+        let mut steps = 1u32;
+        let mut size = 1.0f64;
+        const MIN: f64 = 1.0 / 1024.0;
+        macro_rules! halve {
+            () => {{
+                e2 = sc(add(e2, e3), 0.125);
+                e1 = sc(sub(e1, e2), 0.5);
+                e3 = sc(e3, 0.25);
+                steps *= 2;
+                size *= 0.5;
+            }};
+        }
+        while (norm(e2) > tol || norm(e3) > tol) && size > MIN {
+            halve!();
+        }
+        let mut out = Vec::new();
+        while steps > 1 {
+            e0 = add(e0, e1);
+            let ptv = e2;
+            e1 = add(e1, ptv);
+            e2 = sub(add(e2, ptv), e3);
+            e3 = ptv;
+            out.push(e0);
+            steps -= 1;
+            if norm(e2) > tol && size > MIN {
+                halve!();
+            } else {
+                while steps % 2 == 0 {
+                    let tmp = sub(sc(e2, 2.0), e3);
+                    if ![e3[0].abs(), e3[1].abs(), tmp[0].abs(), tmp[1].abs()].into_iter().all(|v| v <= quarter) {
+                        break;
+                    }
+                    e1 = add(sc(e1, 2.0), e2);
+                    e3 = sc(e3, 4.0);
+                    e2 = sc(tmp, 4.0);
+                    steps /= 2;
+                    size *= 2.0;
+                }
+            }
+        }
+        out.push([b3[0], b3[1]]);
+        out
+    };
+    let mut cases = vec![
+        [[0.0, 0.0], [0.0, 0.0], [1.0, 1.0], [1.0, 1.0]],
+        [[0.0, 0.0], [0.0, 1.0], [1.0, 1.0], [1.0, 0.0]],
+        [[-1.0, 0.0], [0.0, 2.0], [2.0, -2.0], [3.0, 0.0]],
+        [[0.0, 0.0], [2.0, 0.0], [-1.0, 0.0], [1.0, 0.0]],
+        [[0.5, -0.5], [0.5, 0.5], [-0.5, -0.5], [-0.5, 0.5]],
+    ];
+    for n in 0..16u32 {
+        let v = |k: u32| (((n >> k) & 3) as f32 - 1.5) * 0.5;
+        cases.push([[v(0), v(2)], [v(4), v(6)], [v(8), v(10)], [v(12), v(14)]]);
+    }
+    let mut text = String::new();
+    let mut want = Vec::new();
+    for b in cases {
+        let mut command = format!("d2path 0 alt m {} {}", b[0][0], b[0][1]);
+        command.push_str(&format!(" c {} {} {} {} {} {}", b[1][0], b[1][1], b[2][0], b[2][1], b[3][0], b[3][1]));
+        command.push_str(" o\n");
+        text.push_str(&command);
+        for tol in [1.0f32, 0.25, 0.03125, 0.0, -1.0] {
+            text.push_str(&format!("d2simp 0 lines {tol}\n"));
+            let pts = flatten_ref(b, tol);
+            let mut body = String::new();
+            for (i, p) in pts.iter().enumerate() {
+                if i == 1 { body.push_str(" S 2"); }
+                body.push_str(&format!(" L {}", pt(*p)));
+            }
+            if pts.len() > 1 { body.push_str(" S 0"); }
+            want.push(format!("simp F 0 B {} 0{body} E 0 hr 00000000", pt(b[0])));
+        }
+    }
+    let got: Vec<String> = run(&text).into_iter().filter(|l| l.starts_with("simp ")).collect();
+    assert_eq!(got, want);
+}
+
 /// Stroke-style creation preserves arbitrary numeric values bit for bit, validates custom dash
 /// presence exactly, and expands every predefined dash style to its measured pattern.
 #[test]
