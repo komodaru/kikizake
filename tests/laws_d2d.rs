@@ -2232,6 +2232,69 @@ fn curved_fill_contains_matches_the_cubic_figure_exactly() {
     }
 }
 
+
+/// ComputeLength of an ellipse or rounded rectangle is ComputeLength of the same independently
+/// written sixteen-point cubic figure. Compare bit-exact lengths across shapes whose radii are
+/// normal, negative, reversed, clamped and zero, at tolerances that change the flattening.
+#[test]
+fn curved_lengths_match_the_cubic_figure_bit_exactly() {
+    type P = (f32, f32);
+    let rrect_points = |l: f32, t: f32, r: f32, b: f32, rx: f32, ry: f32| {
+        const IN: f64 = 0.44771525016920655;
+        let half_x = 0.5 * (r - l);
+        let half_y = 0.5 * (b - t);
+        let rx = if half_x < rx { half_x } else { rx };
+        let ry = if half_y < ry { half_y } else { ry };
+        let kx = (f64::from(rx) * IN) as f32;
+        let ky = (f64::from(ry) * IN) as f32;
+        [
+            (l, t + ry), (l, t + ky), (l + kx, t), (l + rx, t),
+            (r - rx, t), (r - kx, t), (r, t + ky), (r, t + ry),
+            (r, b - ry), (r, b - ky), (r - kx, b), (r - rx, b),
+            (l + rx, b), (l + kx, b), (l, b - ky), (l, b - ry),
+        ]
+    };
+    let ellipse_points = |cx: f32, cy: f32, rx: f32, ry: f32| {
+        let (rx, ry) = (rx.abs(), ry.abs());
+        rrect_points(cx - rx, cy - ry, cx + rx, cy + ry, rx, ry)
+    };
+    let ordered_rrect_points = |l: f32, t: f32, r: f32, b: f32, rx: f32, ry: f32| {
+        let (l, r) = if r < l { (r, l) } else { (l, r) };
+        let (t, b) = if b < t { (b, t) } else { (t, b) };
+        rrect_points(l, t, r, b, rx.abs(), ry.abs())
+    };
+    let cubic_figure = |p: [P; 16]| {
+        let mut out = format!(" m {} {}", p[0].0, p[0].1);
+        for k in 0..4 {
+            out.push_str(&format!(" c {} {} {} {} {} {}", p[4 * k + 1].0, p[4 * k + 1].1, p[4 * k + 2].0, p[4 * k + 2].1, p[4 * k + 3].0, p[4 * k + 3].1));
+            if k < 3 {
+                out.push_str(&format!(" {} {}", p[4 * k + 4].0, p[4 * k + 4].1));
+            }
+        }
+        out.push_str(" z");
+        out
+    };
+    let cases: Vec<(String, [P; 16])> = vec![
+        ("d2ell 0 2 3 1 0.5".into(), ellipse_points(2.0, 3.0, 1.0, 0.5)),
+        ("d2ell 0 -1 0.5 -2 1.5".into(), ellipse_points(-1.0, 0.5, -2.0, 1.5)),
+        ("d2rrect 0 0 1 4 5 1 0.5".into(), ordered_rrect_points(0.0, 1.0, 4.0, 5.0, 1.0, 0.5)),
+        ("d2rrect 0 4 5 0 1 -99 2".into(), ordered_rrect_points(4.0, 5.0, 0.0, 1.0, -99.0, 2.0)),
+        ("d2rrect 0 -1 -1 2 3 0 1.25".into(), ordered_rrect_points(-1.0, -1.0, 2.0, 3.0, 0.0, 1.25)),
+    ];
+    for (create, points) in cases {
+        let mut text = format!("{create}\nd2path 1 alt{}\n", cubic_figure(points));
+        for tol in [0.0f32, 0.03125, 0.125, 0.25, 0.5, 2.0] {
+            text.push_str(&format!("d2len 0 {tol}\nd2len 1 {tol}\n"));
+        }
+        let got: Vec<String> = run(&text).into_iter().filter(|line| line.starts_with("len ")).collect();
+        assert_eq!(got.len(), 12);
+        for pair in got.chunks_exact(2) {
+            assert_eq!(pair[0], pair[1], "{create}");
+        }
+        assert!(got.iter().any(|line| line.starts_with("len 00000000 ")), "{create}: {got:?}");
+    }
+}
+
 /// Stroke-style creation preserves arbitrary numeric values bit for bit, validates custom dash
 /// presence exactly, and expands every predefined dash style to its measured pattern.
 #[test]
