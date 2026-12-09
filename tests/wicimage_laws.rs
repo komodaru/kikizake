@@ -744,6 +744,109 @@ fn bmp_rle_broken_streams_have_exact_endings() {
     }
 }
 
+
+fn tiff_image(w: u32, h: u32, photometric: u16, bits: u16, samples: u16, extra: Option<u16>, planar: u16, px: Vec<u8>, map: Vec<u16>, res: Option<(u32, u32, u16)>) -> kikizake::generators::WicTiffImage {
+    kikizake::generators::WicTiffImage { w, h, photometric, bits, samples, extra, planar, rps: h, px, map, res, format: 1 }
+}
+
+fn tiff_frames(images: &[kikizake::generators::WicTiffImage]) -> wi::Decoded {
+    wi::decode(&kikizake::generators::wicimage_tiff(false, images)).unwrap().unwrap()
+}
+
+fn gray8_image(w: u32, h: u32, px: Vec<u8>) -> kikizake::generators::WicTiffImage {
+    tiff_image(w, h, 1, 8, 1, None, 1, px, vec![], None)
+}
+
+/// Each TIFF IFD is a frame in file order, with uncompressed strips copied as its pixels.
+#[test]
+fn tiff_ifds_are_frames_in_order() {
+    let images = [
+        gray8_image(1, 1, vec![11]),
+        gray8_image(2, 1, vec![22, 33]),
+        gray8_image(1, 2, vec![44, 55]),
+    ];
+    let d = tiff_frames(&images);
+    assert_eq!(d.container, "tiff");
+    assert_eq!(d.frames.len(), 3);
+    for (i, (w, h, px)) in [(1, 1, vec![11]), (2, 1, vec![22, 33]), (1, 2, vec![44, 55])].into_iter().enumerate() {
+        let img = d.frames[i].clone().unwrap().pixels().unwrap();
+        assert_eq!((img.w, img.h, img.fmt), (w, h, "gray8"));
+        assert_eq!(img.px, px);
+    }
+}
+
+/// TIFF resolution rationals use their integer quotients: inches and no unit directly,
+/// centimeters times 2.54, and no resolution defaults to 96 dpi.
+#[test]
+fn tiff_resolution_units_are_exact() {
+    for unit in [1u16, 2, 3] {
+        let mut im = gray8_image(1, 1, vec![7]);
+        im.res = Some((300, 450, unit));
+        let img = tiff_frames(&[im]).frames[0].clone().unwrap().pixels().unwrap();
+        let k = if unit == 3 { 2.54 } else { 1.0 };
+        assert_eq!(img.dpi, (300.0 * k, 450.0 * k), "unit {unit}");
+    }
+    let img = tiff_frames(&[gray8_image(1, 1, vec![7])]).frames[0].clone().unwrap().pixels().unwrap();
+    assert_eq!(img.dpi, (96.0, 96.0));
+}
+
+/// TIFF ColorMap entries convert as v * 255 / 65535, truncated, in plane order red, green,
+/// blue, and are opaque.
+#[test]
+fn tiff_palette_entries_are_truncated_exactly() {
+    let bits = 2u16;
+    let n = 1usize << bits;
+    let mut map = Vec::new();
+    for plane in 0..3usize {
+        for i in 0..n {
+            map.push((i * 20000 + plane * 977) as u16);
+        }
+    }
+    let im = tiff_image(4, 1, 3, bits, 1, None, 1, vec![0b1110_0100], map.clone(), None);
+    let img = tiff_frames(&[im]).frames[0].clone().unwrap().pixels().unwrap();
+    assert_eq!(img.fmt, "idx4");
+    let c = |v: u32| v * 255 / 65535;
+    let want: Vec<u32> = (0..n).map(|i| {
+        0xff00_0000 | c(u32::from(map[i])) << 16 | c(u32::from(map[n + i])) << 8 | c(u32::from(map[2 * n + i]))
+    }).collect();
+    assert_eq!(img.pal.as_ref().unwrap(), &want);
+}
+
+/// WhiteIsZero inversion is exhaustive at 8 and 4 bits: every level becomes its complement in
+/// the sample range.
+#[test]
+fn tiff_white_is_zero_inverts_every_level() {
+    let px: Vec<u8> = (0..=255).collect();
+    let mut im = gray8_image(256, 1, px);
+    im.photometric = 0;
+    let img = tiff_frames(&[im]).frames[0].clone().unwrap().pixels().unwrap();
+    assert_eq!(img.px, (0..=255u8).rev().collect::<Vec<_>>());
+
+    let mut im = tiff_image(16, 1, 0, 4, 1, None, 1, vec![0x01, 0x23, 0x45, 0x67, 0x89, 0xab, 0xcd, 0xef], vec![], None);
+    im.rps = 1;
+    let img = tiff_frames(&[im]).frames[0].clone().unwrap().pixels().unwrap();
+    assert_eq!(img.px, vec![0xfe, 0xdc, 0xba, 0x98, 0x76, 0x54, 0x32, 0x10]);
+}
+
+/// PlanarConfiguration 2 stores each sample plane in turn; the decoder interleaves them back
+/// into pixels exactly.
+#[test]
+fn tiff_planar_planes_interleave_exactly() {
+    // width 2, height 2, RGB planes: R rows, then G rows, then B rows
+    let px = vec![
+        1, 2, 3, 4,
+        11, 12, 13, 14,
+        21, 22, 23, 24,
+    ];
+    let im = tiff_image(2, 2, 2, 8, 3, None, 2, px, vec![], None);
+    let img = tiff_frames(&[im]).frames[0].clone().unwrap().pixels().unwrap();
+    assert_eq!(img.fmt, "bgr24");
+    assert_eq!(img.get(0, 0), vec![21, 11, 1]);
+    assert_eq!(img.get(1, 0), vec![22, 12, 2]);
+    assert_eq!(img.get(0, 1), vec![23, 13, 3]);
+    assert_eq!(img.get(1, 1), vec![24, 14, 4]);
+}
+
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(300))]
 

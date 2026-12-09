@@ -1414,3 +1414,8 @@ tests/wicimage_laws.rs::gif_short_files_follow_exact_cut_boundaries exhaustive W
 tests/wicimage_laws.rs::gif_lzw_variable_sizes_and_clear_codes_are_exact exhaustive WICIMAGE.GIF.LZW
 tests/wicimage_laws.rs::bmp_rle_command_tables_are_exact exhaustive WICIMAGE.BMP.RLE
 tests/wicimage_laws.rs::bmp_rle_broken_streams_have_exact_endings exhaustive WICIMAGE.BMP.RLE.BROKEN
+tests/wicimage_laws.rs::tiff_ifds_are_frames_in_order exhaustive WICIMAGE.TIFF.IFD
+tests/wicimage_laws.rs::tiff_resolution_units_are_exact exhaustive WICIMAGE.TIFF.RESOLUTION
+tests/wicimage_laws.rs::tiff_palette_entries_are_truncated_exactly exhaustive WICIMAGE.TIFF.PALETTE
+tests/wicimage_laws.rs::tiff_white_is_zero_inverts_every_level exhaustive WICIMAGE.TIFF.WHITEISZERO
+tests/wicimage_laws.rs::tiff_planar_planes_interleave_exactly exhaustive WICIMAGE.TIFF.PLANAR
