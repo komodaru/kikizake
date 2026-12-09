@@ -5064,6 +5064,86 @@ fn polygon_stipple_masks_window_coordinates_exactly() {
 
 
 
+
+/// Polygon-family primitives are exactly their clipped triangle fans. This independently
+/// performs the measured ordered half-space cuts (x-, x+, y-, y+, z-, z+), interpolating every
+/// coordinate from the inside endpoint in float32, expands GL_POLYGON/GL_QUADS fans and the
+/// measured 2i,2i+1,2i+3,2i+2 GL_QUAD_STRIP ordering, and compares complete framebuffers with
+/// the explicitly emitted triangles. Shapes include convex, concave, bow-tie, pentagram,
+/// all-outside, side-cutting, and near/far-cutting examples.
+#[test]
+fn polygon_quads_and_strips_are_exactly_clipped_triangle_fans() {
+    fn clip_halfspace(poly: &[[f32; 4]], distance: impl Fn([f32; 4]) -> f32) -> Vec<[f32; 4]> {
+        let mut out = Vec::new();
+        for (&a, b) in poly.last().into_iter().chain(poly.iter()).zip(poly) {
+            let (da, db) = (distance(a), distance(*b));
+            if (da >= 0.0) != (db >= 0.0) {
+                let (inside, outside, di, dout) = if da >= 0.0 { (a, *b, da, db) } else { (*b, a, db, da) };
+                let t = di / (di - dout);
+                out.push(std::array::from_fn(|k| inside[k] + t * (outside[k] - inside[k])));
+            }
+            if db >= 0.0 { out.push(*b); }
+        }
+        out
+    }
+    fn clip(poly: &[[f32; 4]]) -> (Vec<[f32; 4]>, usize) {
+        let mut out = poly.to_vec();
+        let mut most = 0;
+        for (axis, sign) in [(0usize, -1.0f32), (0, 1.0), (1, -1.0), (1, 1.0), (2, -1.0), (2, 1.0)] {
+            let before = out.clone();
+            out = clip_halfspace(&out, |v| v[3] - sign * v[axis]);
+            let crossings = before.iter().zip(before.iter().cycle().skip(1)).filter(|(a, b)| ((a[3] - sign * a[axis]) >= 0.0) != ((b[3] - sign * b[axis]) >= 0.0)).count();
+            most = most.max(crossings);
+        }
+        (out, most)
+    }
+    fn fan(poly: &[[f32; 4]], tris: &mut Vec<[f32; 4]>) {
+        let (cut, crossed) = clip(poly);
+        if crossed <= 2 {
+            for k in 1..cut.len().saturating_sub(1) {
+                tris.extend([cut[0], cut[k], cut[k + 1]]);
+            }
+        }
+    }
+    fn reference(mode: u32, input: &[[f32; 4]]) -> Vec<[f32; 4]> {
+        let mut tris = Vec::new();
+        match mode {
+            9 => fan(input, &mut tris),
+            7 => for q in input.chunks_exact(4) { fan(q, &mut tris); },
+            8 => for i in 0..input.len() / 2 - 1 {
+                fan(&[input[2 * i], input[2 * i + 1], input[2 * i + 3], input[2 * i + 2]], &mut tris);
+            },
+            _ => unreachable!(),
+        }
+        tris
+    }
+    let emit = |mode: u32, vertices: &[[f32; 4]]| {
+        let mut body = String::from("gl glColor3f 1 0 0\ngl glBegin ");
+        body += &mode.to_string();
+        for v in vertices { body += &format!("\ngl glVertex3f {} {} {}", v[0], v[1], v[2]); }
+        body += "\ngl glEnd\nglread 0 0 16 16 0x1908 0x1401 1024\nglerr";
+        gl_law_run(&body)
+    };
+    let v = |x: f32, y: f32, z: f32| [x, y, z, 1.0];
+    let shapes: Vec<Vec<[f32; 4]>> = vec![
+        vec![v(-1.4, -0.5, 0.0), v(-0.2, -0.5, 0.0), v(-0.2, -0.9, 0.0), v(0.8, 0.0, 0.0), v(-0.2, 0.9, 0.0), v(-0.2, 0.5, 0.0), v(-1.4, 0.5, 0.0)],
+        vec![v(-0.8, -0.8, 0.0), v(0.8, 0.8, 0.0), v(-0.8, 0.8, 0.0), v(0.8, -0.8, 0.0)],
+        vec![v(-1.3, -0.2, 0.0), v(-0.4, -0.2, 0.0), v(-0.4, -1.2, 0.0), v(0.0, -0.6, 0.0), v(0.4, -1.2, 0.0), v(0.4, -0.2, 0.0), v(1.3, -0.2, 0.0), v(0.0, 0.9, 0.0)],
+        vec![v(0.0, 1.0, 0.0), v(0.22, 0.31, 0.0), v(0.95, 0.31, 0.0), v(0.36, -0.12, 0.0), v(0.59, -0.81, 0.0), v(0.0, -0.38, 0.0), v(-0.59, -0.81, 0.0), v(-0.36, -0.12, 0.0), v(-0.95, 0.31, 0.0), v(-0.22, 0.31, 0.0)],
+        vec![v(-0.7, -0.7, -1.4), v(0.8, -0.7, -0.4), v(0.8, 0.8, 0.8), v(-0.7, 0.8, 1.4)],
+        vec![v(-2.0, -2.0, 0.0), v(-1.5, -2.0, 0.0), v(-1.5, -1.5, 0.0)],
+    ];
+    for shape in shapes {
+        for mode in [9u32, 7, 8] {
+            if mode != 9 && shape.len() < 4 { continue; }
+            let actual = emit(mode, &shape);
+            let expansion = reference(mode, &shape);
+            let expected = emit(4, &expansion);
+            assert_eq!(actual, expected, "mode {mode} shape {shape:?} expansion {expansion:?}");
+        }
+    }
+}
+
 /// Filled-triangle coverage follows the measured fixed-point edge walk exactly: vertices snap
 /// to 1/256 pixel with ties to even; edge steps are float32 dx/dy rounded to 2^-22 pixel; the
 /// first row is computed by the measured ceiling/rounding sequence; and each row takes centers

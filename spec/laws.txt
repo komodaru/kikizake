@@ -1535,3 +1535,4 @@ tests/laws_opengl.rs::raster_position_matrix_image_and_capture_rules_are_exact e
 tests/laws_opengl.rs::rectangle_triangle_scan_conversion_and_ties_are_exact exhaustive GL.RASTER.RECT GL.RASTER.TIE.X GL.RASTER.TIE.Y
 tests/laws_opengl.rs::rectangle_scan_conversion_tracks_viewports_exactly exhaustive GL.RASTER.RECT GL.RASTER.TIE.X GL.RASTER.TIE.Y
 tests/laws_opengl.rs::triangle_fixed_point_edge_walk_is_exact exhaustive GL.RASTER.TRIANGLE
+tests/laws_opengl.rs::polygon_quads_and_strips_are_exactly_clipped_triangle_fans exhaustive GL.RASTER.POLYGON
