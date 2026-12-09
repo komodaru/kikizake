@@ -233,6 +233,167 @@ d2read
 /// belong to the left/top side and not to the right/bottom side. The independent integer
 /// reference below checks a lattice of right triangles, sloped and self-crossing figures,
 /// open figures, and multi-contour alternate/winding cases under finite device transforms.
+/// DrawLine with flat caps fills the rectangle centered on the source line. Axis-aligned
+/// aliased strokes under an axis-preserving device transform use the measured end-cap
+/// reconstruction and nearest-1/256 edge rounding; other aliased strokes are the source-space
+/// rectangle through the fixed-point polygon scan converter. The independent references below
+/// reproduce both integer/f32 operation orders, including reversed lines, exact grid ties,
+/// reflections, axis swaps, zero/overflowing lengths, and nonfinite input suppression.
+#[test]
+fn line_stroke_rectangle_construction_is_exact() {
+    let ceil_div = |a: i64, b: i64| -(-a).div_euclid(b);
+    let scan = |poly: Vec<(i64, i64)>| {
+        let mut edges = Vec::new();
+        for k in 0..poly.len() {
+            let a = poly[k];
+            let b = poly[(k + 1) % poly.len()];
+            let ((x0, y0), (x1, y1), d) = if b.1 < a.1 { (b, a, -1) } else { (a, b, 1) };
+            let (ys, ye) = (ceil_div(y0, 16), ceil_div(y1, 16));
+            if ye > ys {
+                edges.push((x0, y0, x1, y1, ys, ye, d));
+            }
+        }
+        let mut rows = vec!["00000000".repeat(12); 9];
+        for row in 0..9i64 {
+            let mut active = Vec::new();
+            for &(x0, y0, x1, y1, ys, ye, d) in &edges {
+                if ys <= row && row < ye {
+                    let dy = y1 - y0;
+                    let at_row = 16 * row - y0;
+                    let num = x0 * dy + at_row * (x1 - x0);
+                    active.push((ceil_div(num, 16 * dy), d));
+                }
+            }
+            active.sort();
+            let mut w = 0i32;
+            for k in 0..active.len().saturating_sub(1) {
+                w += active[k].1;
+                if w != 0 {
+                    for x in active[k].0.max(0)..active[k + 1].0.min(12) {
+                        let mut bytes = rows[row as usize].clone().into_bytes();
+                        bytes[x as usize * 8..x as usize * 8 + 8].copy_from_slice(b"0000ffff");
+                        rows[row as usize] = String::from_utf8(bytes).unwrap();
+                    }
+                }
+            }
+        }
+        rows
+    };
+    let device_matrix = |matrix: [f32; 6], dpi: (f32, f32)| {
+        let mut m = matrix;
+        if dpi != (96.0, 96.0) {
+            let (sx, sy) = (dpi.0 / 96.0, dpi.1 / 96.0);
+            m = [m[0] * sx, m[1] * sy, m[2] * sx, m[3] * sy, m[4] * sx, m[5] * sy];
+        }
+        m
+    };
+    let axis_preserving = |m: [f32; 6]| (m[1] == 0.0 && m[2] == 0.0) || (m[0] == 0.0 && m[3] == 0.0);
+    let apply = |m: [f32; 6], x: f32, y: f32| (x * m[0] + y * m[2] + m[4], x * m[1] + y * m[3] + m[5]);
+    let reference = |line: [f32; 4], width: f32, matrix: [f32; 6], dpi: (f32, f32)| {
+        let world = device_matrix(matrix, dpi);
+        let [x0, y0, x1, y1] = line;
+        let h = width * 0.5;
+        let (dx, dy) = (x1 - x0, y1 - y0);
+        let length = (dx * dx + dy * dy).sqrt();
+        if length == 0.0 || !length.is_finite() || !width.is_finite() || line.iter().chain(world.iter()).any(|v| !v.is_finite()) {
+            return vec!["00000000".repeat(12); 9];
+        }
+        if (dx == 0.0 || dy == 0.0) && axis_preserving(world) {
+            let inverse = 1.0 / length;
+            let (ux, uy) = (dx * inverse, dy * inverse);
+            let (x0, y0) = apply(world, x0, y0);
+            let x1 = x0 + (ux * world[0] + uy * world[2]) * length;
+            let y1 = y0 + (ux * world[1] + uy * world[3]) * length;
+            let (nx, ny) = (-uy * h, ux * h);
+            let (sx, sy) = (nx * world[0] + ny * world[2], nx * world[1] + ny * world[3]);
+            let device = [
+                (x0 + sx, y0 + sy), (x1 + sx, y1 + sy),
+                (x1 - sx, y1 - sy), (x0 - sx, y0 - sy),
+            ];
+            let snap_axis = |v: f32| {
+                let rounded = (f64::from(v) * 256.0).round_ties_even() / 256.0;
+                (16.0 * rounded - 8.0).ceil() as i64
+            };
+            return scan(device.into_iter().map(|(x, y)| (snap_axis(x), snap_axis(y))).collect());
+        }
+        let (nx, ny) = (-dy / length * h, dx / length * h);
+        let corners = vec![
+            (x0 + nx, y0 + ny), (x1 + nx, y1 + ny),
+            (x1 - nx, y1 - ny), (x0 - nx, y0 - ny),
+        ];
+        let mut shifted = world;
+        shifted[4] -= 0.5;
+        shifted[5] -= 0.5;
+        scan(corners.into_iter().map(|(x, y)| {
+            let (x, y) = apply(shifted, x, y);
+            ((16.0 * f64::from(x)).ceil() as i64, (16.0 * f64::from(y)).ceil() as i64)
+        }).collect())
+    };
+
+    let lines = [
+        [1.5f32, 2.5, 10.5, 2.5],
+        [10.5f32, 2.5, 1.5, 2.5],
+        [2.5f32, 0.5, 2.5, 8.0],
+        [2.5f32, 8.0, 2.5, 0.5],
+        [0.5f32, 0.75, 10.5, 6.75],
+        [10.5f32, 6.75, 0.5, 0.75],
+        [1.25f32, 8.25, 9.75, 0.5],
+        [3.0f32, 1.5, 7.0, 1.5],
+    ];
+    let widths = [0.5f32, 1.0, 1.5, 2.25, 4.0];
+    let contexts: [(&str, [f32; 6], (f32, f32)); 4] = [
+        ("", [1.0, 0.0, 0.0, 1.0, 0.0, 0.0], (96.0, 96.0)),
+        ("d2xform 2 0 0 1 0.75 -0.5\n", [2.0, 0.0, 0.0, 1.0, 0.75, -0.5], (96.0, 96.0)),
+        ("d2xform -1 0 0 2 11.25 1.5\n", [-1.0, 0.0, 0.0, 2.0, 11.25, 1.5], (96.0, 96.0)),
+        ("d2xform 0 1 -1 0 10.5 2.25\n", [0.0, 1.0, -1.0, 0.0, 10.5, 2.25], (96.0, 96.0)),
+    ];
+    for (context, matrix, dpi) in contexts {
+        let mut input = String::from("d2target 12 9\nd2aa aliased\n");
+        input.push_str(context);
+        let mut cases = Vec::new();
+        for line in lines {
+            for width in widths {
+                cases.push((line, width));
+            }
+        }
+        for (line, width) in &cases {
+            input.push_str(&format!("d2clear 0 0 0 0\nd2line {} {} {} {} {} 255 0 0 255\nd2read\n", line[0], line[1], line[2], line[3], width));
+        }
+        let out = run(&input);
+        let mut at = 0;
+        for &(line, width) in &cases {
+            while at < out.len() && !out[at].starts_with("px ") { at += 1; }
+            assert!(at < out.len(), "no pixels for {line:?}");
+            let got = &out[at + 1..at + 10];
+            assert_eq!(got, reference(line, width, matrix, dpi).as_slice(), "line {line:?} width {width} matrix {matrix:?}");
+            at += 10;
+        }
+    }
+
+    // Zero and overflowing lengths, nonfinite endpoints/widths, and nonfinite transforms draw
+    // nothing; the draw session remains usable after a finite transform is restored.
+    let unchanged: Vec<String> = (0..3).map(|_| "1ec80aff".repeat(3)).collect();
+    for line in [
+        "2 2 2 2 2",
+        "0 0 3.4e38 3.4e38 2",
+        "0x7f800000 0 2 2 2",
+        "0 0 2 2 0x7fc00000",
+    ] {
+        let out = run(&format!("d2target 3 3\nd2aa aliased\nd2clear 10 200 30 255\nd2line {line} 255 0 0 255\nd2read\n"));
+        let px = out.iter().position(|l| l.starts_with("px ")).unwrap();
+        assert_eq!(&out[px + 1..px + 4], unchanged.as_slice(), "{line}");
+    }
+    let out = run(concat!(
+        "d2target 3 3\nd2aa aliased\nd2clear 10 200 30 255\n",
+        "d2xform 0x7f800000 0 0 1 0 0\nd2line 0 1 3 1 1 255 0 0 255\nd2read\n",
+        "d2xform 1 0 0 1 0 0\nd2line 0 1 1 1 1 255 0 0 255\nd2read\n"
+    ));
+    let marks: Vec<usize> = out.iter().enumerate().filter_map(|(i, l)| l.starts_with("px ").then_some(i)).collect();
+    assert_eq!(&out[marks[0] + 1..marks[0] + 4], unchanged.as_slice());
+    assert!(out[marks[1] + 1].starts_with("0000ffff"), "finite drawing resumes: {out:?}");
+}
+
+
 #[test]
 fn polygon_fill_fixed_point_scan_conversion_is_exact() {
     let ceil_div = |a: i64, b: i64| -(-a).div_euclid(b);
