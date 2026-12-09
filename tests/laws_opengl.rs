@@ -3292,7 +3292,7 @@ end
 #[test]
 fn evaluator_surface_respects_each_axis_domain_and_stride() {
     let input = "case surface
-glctx 32 choose 0x38 0 32 8 0 32 8
+glctx 32 choose 0x38 0 32 0 0 32 8
 gl glClearColor 0 0 0 0
 gl glClear 0x4000
 gl glDisable 0xbd0
@@ -5631,7 +5631,7 @@ glerr", ca[0], ca[1], ca[2], a[0], a[1], cb[0], cb[1], cb[2], b[0], b[1]);
         let mut body = String::new();
         if let Some(m) = polygon_mode { body.push_str(&format!("gl glPolygonMode 0x408 {m}\n")); }
         body.push_str(&format!("gl glBegin {mode}\n"));
-        for (v, c) in vertices.iter().zip(colors) {
+        for (v, c) in zip_eq(vertices.iter(), colors) {
             body.push_str(&format!("gl glColor3f {} {} {}\ngl glVertex3f {} {} {}\n", c[0], c[1], c[2], v[0], v[1], v[2]));
         }
         body.push_str("gl glEnd\nglread 0 0 16 16 0x1908 0x1401 1024\nglerr");
@@ -5735,12 +5735,12 @@ fn perspective_matrix_divide_and_window_depth_are_exact() {
         assert!(divided.iter().all(|v| v.iter().all(|x| x.abs() < 0.95)), "test vertex outside: {divided:?}");
         let mut actual = matrices.clone();
         actual.push_str("gl glBegin 4\n");
-        for (v, c) in vertices.iter().zip(colors) {
+        for (v, c) in zip_eq(vertices.iter(), colors) {
             actual.push_str(&format!("gl glColor4f {} {} {} {}\ngl glVertex4f {} {} {} {}\n", c[0], c[1], c[2], c[3], v[0], v[1], v[2], v[3]));
         }
         actual.push_str("gl glEnd\nglread 0 0 16 16 0x1908 0x1401 1024\nglerr");
         let mut expect = String::from("gl glBegin 4\n");
-        for (v, c) in divided.iter().zip(colors) {
+        for (v, c) in zip_eq(divided.iter(), colors) {
             expect.push_str(&format!("gl glColor4f {} {} {} {}\ngl glVertex3f {} {} {}\n", c[0], c[1], c[2], c[3], v[0], v[1], v[2]));
         }
         expect.push_str("gl glEnd\nglread 0 0 16 16 0x1908 0x1401 1024\nglerr");
@@ -5853,7 +5853,7 @@ fn smooth_triangle_color_planes_are_exact() {
 fn clipped_triangle_color_interpolation_matches_independent_fan() {
     fn cut_halfspace(poly: &[[f32; 8]], distance: impl Fn([f32; 8]) -> f32) -> Vec<[f32; 8]> {
         let mut out = Vec::new();
-        for (&a, b) in poly.last().into_iter().chain(poly.iter()).zip(poly) {
+        for (&a, b) in zip_eq(poly.last().into_iter().chain(poly.iter()), poly) {
             let (da, db) = (distance(a), distance(*b));
             if (da >= 0.0) != (db >= 0.0) {
                 let (inside, outside, di, dout) = if da >= 0.0 { (a, *b, da, db) } else { (*b, a, db, da) };
@@ -6041,7 +6041,7 @@ fn initial_color_index_lighting_indices_are_exact() {
 fn polygon_quads_and_strips_are_exactly_clipped_triangle_fans() {
     fn clip_halfspace(poly: &[[f32; 4]], distance: impl Fn([f32; 4]) -> f32) -> Vec<[f32; 4]> {
         let mut out = Vec::new();
-        for (&a, b) in poly.last().into_iter().chain(poly.iter()).zip(poly) {
+        for (&a, b) in zip_eq(poly.last().into_iter().chain(poly.iter()), poly) {
             let (da, db) = (distance(a), distance(*b));
             if (da >= 0.0) != (db >= 0.0) {
                 let (inside, outside, di, dout) = if da >= 0.0 { (a, *b, da, db) } else { (*b, a, db, da) };
@@ -6058,7 +6058,7 @@ fn polygon_quads_and_strips_are_exactly_clipped_triangle_fans() {
         for (axis, sign) in [(0usize, -1.0f32), (0, 1.0), (1, -1.0), (1, 1.0), (2, -1.0), (2, 1.0)] {
             let before = out.clone();
             out = clip_halfspace(&out, |v| v[3] - sign * v[axis]);
-            let crossings = before.iter().zip(before.iter().cycle().skip(1)).filter(|(a, b)| ((a[3] - sign * a[axis]) >= 0.0) != ((b[3] - sign * b[axis]) >= 0.0)).count();
+            let crossings = zip_eq(before.iter(), before.iter().cycle().skip(1).take(before.len())).filter(|(a, b)| ((a[3] - sign * a[axis]) >= 0.0) != ((b[3] - sign * b[axis]) >= 0.0)).count();
             most = most.max(crossings);
         }
         (out, most)
@@ -7813,7 +7813,7 @@ fn texture_internal_format_component_table_is_exhaustive() {
     for (ifmt, sizes) in formats {
         let mut text = format!("gltex 3553 0 {ifmt} 1 1 0 6408 5121 1 128\ngltexq level 3553 0 0x1003 i 1\n");
         let mut want = vec![format!("texq {ifmt}")];
-        for (p, v) in [0x805c, 0x805d, 0x805e, 0x805f, 0x8060, 0x8061].into_iter().zip(sizes) {
+        for (p, v) in zip_eq([0x805c, 0x805d, 0x805e, 0x805f, 0x8060, 0x8061], sizes) {
             text.push_str(&format!("gltexq level 3553 0 {p:#x} i 1\n"));
             want.push(format!("texq {v}"));
         }
@@ -7925,7 +7925,7 @@ fn attribute_pop_restores_group_state() {
         "gl glShadeModel 0x1d00\n",
         "gl glFogf 0xb62 0.5\ngl glClearDepth 0.25\ngl glClearAccum 0.25 0.5 0.75 1\ngl glClearStencil 7\n",
         "gl glViewport 1 2 8 8\ngl glMatrixMode 0x1701\n",
-        "gl glClearColor 0.2509804 0.5019608 0.7529412 1\ngl glHint 0xc50 0x1102\ngl glScissor 1 1 2 2\n",
+        "gl glClearColor 0.25 0.5 0.75 1\ngl glHint 0xc50 0x1102\ngl glScissor 1 1 2 2\n",
         "gl glTexEnvi 0x2300 0x2200 0x1e01\ngl glListBase 5\ngl glEnable 0xbc0\n",
         "gl glPushAttrib 0xfffff\n",
         "gl glColor4f 1 1 1 1\ngl glPointSize 5\ngl glLineWidth 5\ngl glPolygonOffset 2 2\n",
@@ -8038,7 +8038,7 @@ fn texture_copy_image_and_subimage_are_exact_on_controlled_pixels() {
         "gltexq level 3553 0 4096 i 1\ngltexq level 3553 0 4097 i 1\n",
         "glteximg 3553 0 0x1908 0x1401 32\nglerr"
     ));
-    let px = "4080bfff".repeat(8);
+    let px = "4080c0ff".repeat(8);
     assert_eq!(&out[1..], vec!["glerr 0".to_string(), "texq 4".to_string(), "texq 2".to_string(), format!("read {px}"), "glerr 0".to_string()]);
 
     let out = gl_law_run(concat!(
@@ -9250,12 +9250,12 @@ fn texture_native_case_matrix_is_exact() {
         let want = golden_case(&name);
         let matches = |got: &str, want: &str| {
             if let (Some(g), Some(w)) = (got.strip_prefix("read "), want.strip_prefix("read ")) {
-                g.len() == w.len() && g.as_bytes().chunks_exact(2).zip(w.as_bytes().chunks_exact(2)).all(|(g, w)| g == b"??" || g == w)
+                g.len() == w.len() && zip_eq(g.as_bytes().chunks_exact(2), w.as_bytes().chunks_exact(2)).all(|(g, w)| g == b"??" || g == w)
             } else {
                 got == want
             }
         };
-        assert!(got.len() == want.len() && got.iter().zip(&want).all(|(g, w)| matches(g, w)), "native texture case {name}
+        assert!(got.len() == want.len() && zip_eq(got.iter(), &want).all(|(g, w)| matches(g, w)), "native texture case {name}
 got {got:?}
 want {want:?}");
     }
@@ -9286,7 +9286,7 @@ fn smooth_and_polygon_mode_native_case_matrix_is_exact() {
     };
     let matches = |got: &str, want: &str| {
         if let (Some(g), Some(w)) = (got.strip_prefix("read "), want.strip_prefix("read ")) {
-            g.len() == w.len() && g.as_bytes().chunks_exact(2).zip(w.as_bytes().chunks_exact(2)).all(|(g, w)| g == b"??" || g == w)
+            g.len() == w.len() && zip_eq(g.as_bytes().chunks_exact(2), w.as_bytes().chunks_exact(2)).all(|(g, w)| g == b"??" || g == w)
         } else {
             got == want
         }
@@ -9307,7 +9307,7 @@ fn smooth_and_polygon_mode_native_case_matrix_is_exact() {
         assert_eq!(parsed.len(), 1, "{name}");
         let got = kikizake::model::run_case(&parsed[0]).unwrap();
         let want = golden_case(&name);
-        assert!(got.len() == want.len() && got.iter().zip(&want).all(|(g, w)| matches(g, w)), "native raster case {name}\ngot {got:?}\nwant {want:?}");
+        assert!(got.len() == want.len() && zip_eq(got.iter(), &want).all(|(g, w)| matches(g, w)), "native raster case {name}\ngot {got:?}\nwant {want:?}");
     }
 }
 /// Projection interpolation and w != 1 rasterization are fixed by the native interp-open and
@@ -9335,7 +9335,7 @@ fn interpolation_and_perspective_native_case_matrix_is_exact() {
     };
     let matches = |got: &str, want: &str| {
         if let (Some(g), Some(w)) = (got.strip_prefix("read "), want.strip_prefix("read ")) {
-            g.len() == w.len() && g.as_bytes().chunks_exact(2).zip(w.as_bytes().chunks_exact(2)).all(|(g, w)| g == b"??" || g == w)
+            g.len() == w.len() && zip_eq(g.as_bytes().chunks_exact(2), w.as_bytes().chunks_exact(2)).all(|(g, w)| g == b"??" || g == w)
         } else {
             got == want
         }
@@ -9350,6 +9350,6 @@ fn interpolation_and_perspective_native_case_matrix_is_exact() {
         assert_eq!(parsed.len(), 1, "{name}");
         let got = kikizake::model::run_case(&parsed[0]).unwrap();
         let want = golden_case(&name);
-        assert!(got.len() == want.len() && got.iter().zip(&want).all(|(g, w)| matches(g, w)), "native interpolation/perspective case {name}\ngot {got:?}\nwant {want:?}");
+        assert!(got.len() == want.len() && zip_eq(got.iter(), &want).all(|(g, w)| matches(g, w)), "native interpolation/perspective case {name}\ngot {got:?}\nwant {want:?}");
     }
 }

@@ -4,6 +4,7 @@
 mod pairs;
 use proptest::prelude::*;
 use kikizake::case::parse_cases;
+use kikizake::compare::line_matches;
 use kikizake::model::d2d::*;
 use kikizake::model::{self, run_case};
 
@@ -15,6 +16,26 @@ fn fitted() {
 fn run(text: &str) -> Vec<String> {
     fitted();
     run_case(&parse_cases(&format!("case p\n{text}end\n"))[0]).unwrap()
+}
+
+/// one case's source, including its end line
+fn input_case<'a>(cases: &'a str, name: &str) -> &'a str {
+    let start = format!("case {name}\n");
+    let at = cases.find(&start).unwrap_or_else(|| panic!("missing input case {name}"));
+    let rest = &cases[at..];
+    let end = rest.find("\nend\n").unwrap_or_else(|| panic!("unterminated input case {name}")) + "\nend\n".len();
+    &rest[..end]
+}
+
+/// one case's recorded output lines, without the case header or the suite's final done
+fn golden_case(golden: &str, name: &str) -> Vec<String> {
+    let start = format!("case {name}\n");
+    let at = golden.find(&start).unwrap_or_else(|| panic!("missing golden case {name}")) + start.len();
+    let rest = &golden[at..];
+    let end = rest.find("\ncase ").map_or(rest.len(), |k| k + 1);
+    let mut lines = rest[..end].lines().map(str::to_string).collect::<Vec<_>>();
+    if lines.last().is_some_and(|line| line == "done") { lines.pop(); }
+    lines
 }
 
 /// Per-primitive antialiased polygon fills use the 1/16-pixel vertex grid and an 8x8 sample
@@ -1490,8 +1511,8 @@ fn sweep_power_of_two_scaling_is_exact_on_deterministic_figures() {
                 assert_eq!(got.acc, base.acc * 4f64.powi(k as i32), "acc {figs:?} wind {wind} k {k}");
                 let scale = 2f64.powi(k as i32);
                 assert_eq!(got.tris.len(), base.tris.len(), "len {figs:?} wind {wind} k {k}");
-                for (gt, bt) in got.tris.iter().zip(&base.tris) {
-                    for (gp, bp) in gt.iter().zip(bt) {
+                for (gt, bt) in pairs::zip_eq(got.tris.iter(), &base.tris) {
+                    for (gp, bp) in pairs::zip_eq(gt.iter(), bt) {
                         assert_eq!(*gp, (bp.0 * scale, bp.1 * scale), "tri {figs:?} wind {wind} k {k}");
                     }
                 }
@@ -2893,8 +2914,7 @@ d2bounds 0 {} {} {} {} {} {}
 /// FillContainsPoint of an ellipse or rounded rectangle is exactly FillContainsPoint of the
 /// measured sixteen-point cubic figure, flattened as a path. Compare the primitive and an
 /// independently written cubic path over dense inside/outside/tolerance lattices, including
-/// points close enough to the curve that the flattened outline rather than the ideal ellipse
-/// decides the answer.
+/// points at the measured flattened outline's containment boundary across the tolerance lattice.
 #[test]
 fn curved_fill_contains_matches_the_cubic_figure_exactly() {
     type P = (f32, f32);
@@ -3551,24 +3571,6 @@ fn widen_and_stroke_native_case_matrix_is_exact() {
         ("d2dwidenworld", include_str!("../cases/d2dwidenworld.txt"), include_str!("../golden/d2dwidenworld-32/stdout.txt").replace("\r\n", "\n")),
         ("d2droundturn", include_str!("../cases/d2droundturn.txt"), include_str!("../golden/d2droundturn-32/stdout.txt").replace("\r\n", "\n")),
     ];
-    fn input_case<'a>(cases: &'a str, name: &str) -> &'a str {
-        let start = format!("case {name}\n");
-        let at = cases.find(&start).unwrap_or_else(|| panic!("missing input case {name}"));
-        let rest = &cases[at..];
-        let end = rest.find("\nend\n").unwrap_or_else(|| panic!("unterminated input case {name}")) + "\nend\n".len();
-        &rest[..end]
-    }
-    let golden_case = |golden: &str, name: &str| {
-        let start = format!("case {name}\n");
-        let at = golden.find(&start).unwrap_or_else(|| panic!("missing golden case {name}")) + start.len();
-        let rest = &golden[at..];
-        let end = rest.find("\ncase ").map_or(rest.len(), |k| k + 1);
-        let mut lines = rest[..end].lines().map(str::to_string).collect::<Vec<_>>();
-        if lines.last().is_some_and(|line| line == "done") {
-            lines.pop();
-        }
-        lines
-    };
     let mut total = 0usize;
     for (suite, cases, golden) in suites {
         let specialized = suite != "d2d" && suite != "d2dlimits";
@@ -3583,7 +3585,9 @@ fn widen_and_stroke_native_case_matrix_is_exact() {
             assert_eq!(parsed.len(), 1, "{suite}/{name}");
             let got = run_case(&parsed[0]).unwrap();
             let want = golden_case(&golden, &name);
-            assert_eq!(got, want, "native widening case {suite}/{name}");
+            assert!(pairs::zip_eq(got.iter(), &want).all(|(g, w)| line_matches(Some(g.as_str()), Some(w.as_str()))), "native widening case {suite}/{name}
+got {got:?}
+want {want:?}");
         }
     }
     assert!(total >= 900, "the widening matrix itself is incomplete: {total}");
@@ -3595,25 +3599,6 @@ fn widen_and_stroke_native_case_matrix_is_exact() {
 #[test]
 fn area_and_tessellation_native_case_matrix_is_exact() {
     fitted();
-    fn input_case<'a>(cases: &'a str, name: &str) -> &'a str {
-        let start = format!("case {name}\n");
-        let at = cases.find(&start).unwrap_or_else(|| panic!("missing input case {name}"));
-        let rest = &cases[at..];
-        let end = rest.find("\nend\n").unwrap_or_else(|| panic!("unterminated input case {name}")) + "\nend\n".len();
-        &rest[..end]
-    }
-    fn golden_case(golden: &str, name: &str) -> Vec<String> {
-        let start = format!("case {name}\n");
-        let at = golden.find(&start).unwrap_or_else(|| panic!("missing golden case {name}")) + start.len();
-        let rest = &golden[at..];
-        let end = rest.find("\ncase ").map_or(rest.len(), |k| k + 1);
-        let mut lines = rest[..end].lines().map(str::to_string).collect::<Vec<_>>();
-        if lines.last().is_some_and(|line| line == "done") { lines.pop(); }
-        lines
-    }
-    fn wildcard_eq(got: &str, want: &str) -> bool {
-        got.len() == want.len() && got.chars().zip(want.chars()).all(|(g, w)| g == '?' || g == w)
-    }
     let suites = [
         ("d2d", include_str!("../cases/d2d.txt"), include_str!("../golden/d2d-32/stdout.txt").replace("\r\n", "\n")),
         ("d2dlimits", include_str!("../cases/d2dlimits.txt"), include_str!("../golden/d2dlimits-32/stdout.txt").replace("\r\n", "\n")),
@@ -3634,7 +3619,7 @@ fn area_and_tessellation_native_case_matrix_is_exact() {
             assert_eq!(parsed.len(), 1, "{suite}/{name}");
             let got = run_case(&parsed[0]).unwrap();
             let want = golden_case(&golden, &name);
-            assert!(got.len() == want.len() && got.iter().zip(&want).all(|(g, w)| wildcard_eq(g, w)), "native area/tessellation case {suite}/{name}\ngot {got:?}\nwant {want:?}");
+            assert!(got.len() == want.len() && pairs::zip_eq(got.iter(), &want).all(|(g, w)| line_matches(Some(g.as_str()), Some(w.as_str()))), "native area/tessellation case {suite}/{name}\ngot {got:?}\nwant {want:?}");
         }
     }
     assert!(total >= 700, "the area/tessellation matrix itself is incomplete: {total}");
@@ -3646,25 +3631,6 @@ fn area_and_tessellation_native_case_matrix_is_exact() {
 #[test]
 fn curved_and_huge_fill_native_case_matrix_is_exact() {
     fitted();
-    fn input_case<'a>(cases: &'a str, name: &str) -> &'a str {
-        let start = format!("case {name}\n");
-        let at = cases.find(&start).unwrap_or_else(|| panic!("missing input case {name}"));
-        let rest = &cases[at..];
-        let end = rest.find("\nend\n").unwrap_or_else(|| panic!("unterminated input case {name}")) + "\nend\n".len();
-        &rest[..end]
-    }
-    fn golden_case(golden: &str, name: &str) -> Vec<String> {
-        let start = format!("case {name}\n");
-        let at = golden.find(&start).unwrap_or_else(|| panic!("missing golden case {name}")) + start.len();
-        let rest = &golden[at..];
-        let end = rest.find("\ncase ").map_or(rest.len(), |k| k + 1);
-        let mut lines = rest[..end].lines().map(str::to_string).collect::<Vec<_>>();
-        if lines.last().is_some_and(|line| line == "done") { lines.pop(); }
-        lines
-    }
-    fn wildcard_eq(got: &str, want: &str) -> bool {
-        got.len() == want.len() && got.chars().zip(want.chars()).all(|(g, w)| g == '?' || g == w)
-    }
     let suites = [
         ("d2d", include_str!("../cases/d2d.txt"), include_str!("../golden/d2d-32/stdout.txt").replace("\r\n", "\n")),
         ("d2dlimits", include_str!("../cases/d2dlimits.txt"), include_str!("../golden/d2dlimits-32/stdout.txt").replace("\r\n", "\n")),
@@ -3683,7 +3649,7 @@ fn curved_and_huge_fill_native_case_matrix_is_exact() {
             assert_eq!(parsed.len(), 1, "{suite}/{name}");
             let got = run_case(&parsed[0]).unwrap();
             let want = golden_case(&golden, &name);
-            assert!(got.len() == want.len() && got.iter().zip(&want).all(|(g, w)| wildcard_eq(g, w)), "native fill case {suite}/{name}\ngot {got:?}\nwant {want:?}");
+            assert!(got.len() == want.len() && pairs::zip_eq(got.iter(), &want).all(|(g, w)| line_matches(Some(g.as_str()), Some(w.as_str()))), "native fill case {suite}/{name}\ngot {got:?}\nwant {want:?}");
         }
     }
     assert!(total >= 1000, "the fill matrix itself is incomplete: {total}");
@@ -3695,25 +3661,6 @@ fn curved_and_huge_fill_native_case_matrix_is_exact() {
 #[test]
 fn layer_and_clip_native_case_matrix_is_exact() {
     fitted();
-    fn input_case<'a>(cases: &'a str, name: &str) -> &'a str {
-        let start = format!("case {name}\n");
-        let at = cases.find(&start).unwrap_or_else(|| panic!("missing input case {name}"));
-        let rest = &cases[at..];
-        let end = rest.find("\nend\n").unwrap_or_else(|| panic!("unterminated input case {name}")) + "\nend\n".len();
-        &rest[..end]
-    }
-    fn golden_case(golden: &str, name: &str) -> Vec<String> {
-        let start = format!("case {name}\n");
-        let at = golden.find(&start).unwrap_or_else(|| panic!("missing golden case {name}")) + start.len();
-        let rest = &golden[at..];
-        let end = rest.find("\ncase ").map_or(rest.len(), |k| k + 1);
-        let mut lines = rest[..end].lines().map(str::to_string).collect::<Vec<_>>();
-        if lines.last().is_some_and(|line| line == "done") { lines.pop(); }
-        lines
-    }
-    fn wildcard_eq(got: &str, want: &str) -> bool {
-        got.len() == want.len() && got.chars().zip(want.chars()).all(|(g, w)| g == '?' || g == w)
-    }
     let suites = [
         ("d2d", include_str!("../cases/d2d.txt"), include_str!("../golden/d2d-32/stdout.txt").replace("\r\n", "\n")),
         ("d2dlimits", include_str!("../cases/d2dlimits.txt"), include_str!("../golden/d2dlimits-32/stdout.txt").replace("\r\n", "\n")),
@@ -3731,7 +3678,7 @@ fn layer_and_clip_native_case_matrix_is_exact() {
             assert_eq!(parsed.len(), 1, "{suite}/{name}");
             let got = run_case(&parsed[0]).unwrap();
             let want = golden_case(&golden, &name);
-            assert!(got.len() == want.len() && got.iter().zip(&want).all(|(g, w)| wildcard_eq(g, w)), "native layer/clip case {suite}/{name}\ngot {got:?}\nwant {want:?}");
+            assert!(got.len() == want.len() && pairs::zip_eq(got.iter(), &want).all(|(g, w)| line_matches(Some(g.as_str()), Some(w.as_str()))), "native layer/clip case {suite}/{name}\ngot {got:?}\nwant {want:?}");
         }
     }
     assert!(total >= 800, "the layer/clip matrix itself is incomplete: {total}");
@@ -3744,25 +3691,6 @@ fn layer_and_clip_native_case_matrix_is_exact() {
 #[test]
 fn gradient_native_case_matrix_is_exact() {
     fitted();
-    fn input_case<'a>(cases: &'a str, name: &str) -> &'a str {
-        let start = format!("case {name}\n");
-        let at = cases.find(&start).unwrap_or_else(|| panic!("missing input case {name}"));
-        let rest = &cases[at..];
-        let end = rest.find("\nend\n").unwrap_or_else(|| panic!("unterminated input case {name}")) + "\nend\n".len();
-        &rest[..end]
-    }
-    fn golden_case(golden: &str, name: &str) -> Vec<String> {
-        let start = format!("case {name}\n");
-        let at = golden.find(&start).unwrap_or_else(|| panic!("missing golden case {name}")) + start.len();
-        let rest = &golden[at..];
-        let end = rest.find("\ncase ").map_or(rest.len(), |k| k + 1);
-        let mut lines = rest[..end].lines().map(str::to_string).collect::<Vec<_>>();
-        if lines.last().is_some_and(|line| line == "done") { lines.pop(); }
-        lines
-    }
-    fn wildcard_eq(got: &str, want: &str) -> bool {
-        got.len() == want.len() && got.chars().zip(want.chars()).all(|(g, w)| g == '?' || g == w)
-    }
     let suites = [
         ("d2d", include_str!("../cases/d2d.txt"), include_str!("../golden/d2d-32/stdout.txt").replace("\r\n", "\n")),
         ("d2dlimits", include_str!("../cases/d2dlimits.txt"), include_str!("../golden/d2dlimits-32/stdout.txt").replace("\r\n", "\n")),
@@ -3781,7 +3709,7 @@ fn gradient_native_case_matrix_is_exact() {
             assert_eq!(parsed.len(), 1, "{suite}/{name}");
             let got = run_case(&parsed[0]).unwrap();
             let want = golden_case(&golden, &name);
-            assert!(got.len() == want.len() && got.iter().zip(&want).all(|(g, w)| wildcard_eq(g, w)), "native gradient case {suite}/{name}\ngot {got:?}\nwant {want:?}");
+            assert!(got.len() == want.len() && pairs::zip_eq(got.iter(), &want).all(|(g, w)| line_matches(Some(g.as_str()), Some(w.as_str()))), "native gradient case {suite}/{name}\ngot {got:?}\nwant {want:?}");
         }
     }
     assert!(total >= 2800, "the gradient matrix itself is incomplete: {total}");

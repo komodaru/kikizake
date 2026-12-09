@@ -1,2 +1,7 @@
 # kikizake-lint dup (tools/lint/src/dup.rs): copies kept on purpose. kind, then file#name of each copy, then why.
 # A copy not listed fails the lint; `kikizake-lint --dup-list` shows them all, `--dup-update` drops the gone lines.
+exact	src/model/opengl.rs#blend_factor	tests/laws_opengl.rs#reference_small_blend_factor	independent oracle: the law must not call the model arithmetic it checks
+exact	src/model/opengl.rs#compare_u	tests/laws_opengl.rs#cmp	independent oracle: the law must not call the model arithmetic it checks
+exact	src/model/opengl.rs#div_even	tests/laws_opengl.rs#div_even	independent oracle: the law must not call the model arithmetic it checks
+exact	src/model/opengl.rs#logic	tests/laws_opengl.rs#logic_table	independent oracle: the law must not call the model arithmetic it checks
+exact	src/model/wicimage.rs#hq_weight	tests/wicimage_laws.rs#reference_hq_weight	independent oracle: the law must not call the model arithmetic it checks
