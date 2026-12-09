@@ -142,6 +142,7 @@ tests/laws_d2d.rs::hollow_figures_preserve_filled_queries pbt D2D.BOUNDS.PATH D2
 tests/laws_d2d.rs::hollow_recuts_keep_exact_axis_vertices exhaustive D2D.OUTLINE
 tests/laws_d2d.rs::folded_contours_keep_interior_vertices exhaustive D2D.OUTLINE
 tests/laws_d2d.rs::relations_are_converse pbt D2D.CMP
+tests/laws_d2d.rs::antialiased_polygon_coverage_and_blend_are_exact exhaustive D2D.FILL.AA28 D2D.FILL.AACOVER D2D.FILL.AABLEND
 tests/laws_d2d.rs::polygon_fill_fixed_point_scan_conversion_is_exact exhaustive D2D.FILL.POLY D2D.FILL.EDGE D2D.FILL.FIXED
 tests/laws_d2d.rs::rectangle_fill_fixed_point_grid_is_exact exhaustive D2D.FILL.RECT
 tests/laws_d2d.rs::aliased_fills_tile pbt D2D.FILL.RECT D2D.FILL.EDGE

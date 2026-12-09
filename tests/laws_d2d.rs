@@ -17,6 +17,215 @@ fn run(text: &str) -> Vec<String> {
     run_case(&parse_cases(&format!("case p\n{text}end\n"))[0]).unwrap()
 }
 
+/// Per-primitive antialiased polygon fills use the 1/16-pixel vertex grid and an 8x8 sample
+/// grid exactly. In-range device vertices are converted as ceil(f32(16 v - 8)) + 7, the same
+/// integer edge walk as the aliased rasterizer is taken in eighths of a pixel, each pixel counts
+/// its 64 samples, the coverage byte is (n * 4 * 255 + 0x80) >> 8, and a general solid geometry
+/// first multiplies each premultiplied channel by that byte with WARP's rounding. This
+/// independent integer reference checks a finite lattice of edge-tied triangles plus sloped,
+/// self-crossing, open, and multi-contour figures under finite transforms.
+#[test]
+fn antialiased_polygon_coverage_and_blend_are_exact() {
+    let ceil_div = |a: i128, b: i128| -(-a).div_euclid(b);
+    let reference = |figures: &[Vec<(f32, f32)>], wind: bool, matrix: [f32; 6], dpi: (f32, f32), dest: [u8; 4]| {
+        let mut m = matrix;
+        if dpi != (96.0, 96.0) {
+            let (sx, sy) = (dpi.0 / 96.0, dpi.1 / 96.0);
+            m = [m[0] * sx, m[1] * sy, m[2] * sx, m[3] * sy, m[4] * sx, m[5] * sy];
+        }
+        let mut edges = Vec::new();
+        for figure in figures {
+            let snapped: Vec<(i64, i64)> = figure.iter().map(|&(x, y)| {
+                let dx = x * m[0] + y * m[2] + m[4];
+                let dy = x * m[1] + y * m[3] + m[5];
+                let snap = |v: f32| ((16.0 * v - 8.0).ceil() as i64) + 7;
+                (snap(dx), snap(dy))
+            }).collect();
+            for k in 0..snapped.len() {
+                let a = snapped[k];
+                let b = snapped[(k + 1) % snapped.len()];
+                let ((x0, y0), (x1, y1), d) = if b.1 < a.1 { (b, a, -1) } else { (a, b, 1) };
+                let (x0, y0, x1, y1) = (i128::from(x0) * 8, i128::from(y0) * 8, i128::from(x1) * 8, i128::from(y1) * 8);
+                let (ys, ye) = (ceil_div(y0, 16), ceil_div(y1, 16));
+                if ye > ys {
+                    edges.push((x0, y0, x1, y1, ys, ye, d));
+                }
+            }
+        }
+        let mut rows = vec![format!("{:02x}{:02x}{:02x}{:02x}", dest[0], dest[1], dest[2], dest[3]).repeat(10); 7];
+        let mut counts = vec![[0u32; 10]; 7];
+        for row in 0..56i128 {
+            let mut active = Vec::new();
+            for &(x0, y0, x1, y1, ys, ye, d) in &edges {
+                if ys <= row && row < ye {
+                    let dy = y1 - y0;
+                    let at_row = 16 * row - y0;
+                    let num = x0 * dy + at_row * (x1 - x0);
+                    active.push((ceil_div(num, 16 * dy), d));
+                }
+            }
+            active.sort();
+            let mut w = 0i32;
+            for k in 0..active.len().saturating_sub(1) {
+                w += active[k].1;
+                let inside = if wind { w != 0 } else { w % 2 != 0 };
+                if inside {
+                    for x in active[k].0.max(0)..active[k + 1].0.min(80) {
+                        counts[(row >> 3) as usize][(x >> 3) as usize] += 1;
+                    }
+                }
+            }
+        }
+        for py in 0..7 {
+            for px in 0..10 {
+                let n = counts[py][px];
+                let mut pixel = dest.map(u32::from);
+                if n != 0 {
+                    let k = (n * 4 * 255 + 0x80) >> 8;
+                    // General geometry uses WARP's channel multiplication before source-over.
+                    let source = [0, 0, 255, 255].map(|channel| {
+                        let t = channel * k;
+                        ((t + (t >> 8) + 128) >> 8).min(255)
+                    });
+                    let inv = 255 - source[3];
+                    for ch in 0..4 {
+                        pixel[ch] = (source[ch] + (u32::from(dest[ch]) * inv + 127) / 255).min(255);
+                    }
+                }
+                let pxhex = format!("{:02x}{:02x}{:02x}{:02x}", pixel[0], pixel[1], pixel[2], pixel[3]);
+                let mut row = rows[py].clone().into_bytes();
+                row[px * 8..px * 8 + 8].copy_from_slice(pxhex.as_bytes());
+                rows[py] = String::from_utf8(row).unwrap();
+            }
+        }
+        rows
+    };
+
+    let mut cases: Vec<(bool, String, Vec<Vec<(f32, f32)>>)> = Vec::new();
+    let values = [-0.25f32, 0.0, 0.5, 0.75, 1.25, 3.0, 5.5];
+    for &x0 in &values {
+        for &x1 in &values {
+            for &y0 in &values {
+                for &y1 in &values {
+                    // The complete 7^4 lattice is large; keep every edge-tied case and a
+                    // stride of the sloped interior while retaining all order/degenerate classes.
+                    let index = (x0.to_bits() ^ x1.to_bits() ^ y0.to_bits() ^ y1.to_bits()) % 5;
+                    if ![x0, x1, y0, y1].iter().any(|v| v.fract() == 0.5) && index != 0 {
+                        continue;
+                    }
+                    let pts = vec![(x0, y0), (x1, y0), (x0, y1)];
+                    let text = format!("m {x0} {y0} {x1} {y0} {x0} {y1} z");
+                    cases.push((false, text, vec![pts]));
+                }
+            }
+        }
+    }
+    let singles = [
+        vec![(0.125f32, 0.5f32), (8.625, 1.25), (3.25, 5.5)],
+        vec![(0.5f32, 0.5f32), (8.5, 0.5), (0.5, 5.5), (8.5, 5.5)],
+        vec![(0.0625f32, 0.125f32), (8.75, 0.75), (4.125, 5.875)],
+        vec![(1.5f32, 1.5f32), (1.5f32, 5.5), (5.5, 1.5)],
+        vec![(0.5f32, 2.0), (8.5, 2.0), (4.5, 2.0)],
+    ];
+    for pts in singles {
+        let mut text = format!("m {} {}", pts[0].0, pts[0].1);
+        for &(x, y) in pts.iter().skip(1) {
+            text.push_str(&format!(" {x} {y}"));
+        }
+        text.push_str(" z");
+        cases.push((false, text.clone(), vec![pts.clone()]));
+        cases.push((true, text, vec![pts]));
+    }
+    cases.push((false, "m 0.5 0.5 8.5 1.5 3.5 5.5 o".to_string(), vec![vec![(0.5f32, 0.5f32), (8.5, 1.5), (3.5, 5.5)]]));
+    let outer = vec![(0.5f32, 0.5f32), (9.0, 0.5), (9.0, 6.0), (0.5, 6.0)];
+    let mut outer_reverse = outer.clone();
+    outer_reverse.reverse();
+    let hole = vec![(2.5f32, 2.0f32), (7.0, 2.0), (7.0, 4.5), (2.5, 4.5)];
+    let mut hole_reverse = hole.clone();
+    hole_reverse.reverse();
+    for wind in [false, true] {
+        for or in [false, true] {
+            for hr in [false, true] {
+                let o = if or { outer_reverse.clone() } else { outer.clone() };
+                let h = if hr { hole_reverse.clone() } else { hole.clone() };
+                let mut text = "m".to_string();
+                for &(x, y) in &o {
+                    text.push_str(&format!(" {x} {y}"));
+                }
+                text.push_str(" z m");
+                for &(x, y) in &h {
+                    text.push_str(&format!(" {x} {y}"));
+                }
+                text.push_str(" z");
+                cases.push((wind, text, vec![o, h]));
+            }
+        }
+    }
+
+    let contexts: [(&str, [f32; 6], (f32, f32)); 4] = [
+        ("", [1.0, 0.0, 0.0, 1.0, 0.0, 0.0], (96.0, 96.0)),
+        ("d2xform 2 0 0 1 1.25 -0.75\n", [2.0, 0.0, 0.0, 1.0, 1.25, -0.75], (96.0, 96.0)),
+        ("d2xform -1 0 0 2 9.25 2.5\n", [-1.0, 0.0, 0.0, 2.0, 9.25, 2.5], (96.0, 96.0)),
+        ("d2dpi 72 144\nd2xform 1 0.25 -0.5 1 1.5 0.25\n", [1.0, 0.25, -0.5, 1.0, 1.5, 0.25], (72.0, 144.0)),
+    ];
+    for (context, matrix, dpi) in contexts {
+        let mut input = String::from("d2target 10 7\nd2aa per\n");
+        input.push_str(context);
+        for (wind, path, _) in &cases {
+            let mode = if *wind { "wind" } else { "alt" };
+            input.push_str(&format!("d2path 0 {mode} {path}\nd2clear 0 0 0 0\nd2fillg 0 255 0 0 255\nd2read\n"));
+        }
+        let out = run(&input);
+        let mut at = 0;
+        for (wind, path, figures) in &cases {
+            while at < out.len() && !out[at].starts_with("px ") { at += 1; }
+            assert!(at < out.len(), "no pixels for {path}");
+            let got = &out[at + 1..at + 8];
+            assert_eq!(got, reference(figures, *wind, matrix, dpi, [0, 0, 0, 0]).as_slice(), "path {path} matrix {matrix:?} dpi {dpi:?}");
+            at += 8;
+        }
+    }
+
+    // Coverage composition is source-over the existing premultiplied destination, not a
+    // replacement. Clear color 10,200,30,255 is BGRA [30,200,10,255].
+    let shape = vec![vec![(0.125f32, 0.5f32), (8.625, 1.25), (3.25, 5.5)]];
+    let out = run(concat!(
+        "d2target 10 7
+d2aa per
+d2path 0 alt m 0.125 0.5 8.625 1.25 3.25 5.5 z
+",
+        "d2clear 10 200 30 255
+d2fillg 0 255 0 0 255
+d2read
+"
+    ));
+    let px = out.iter().position(|l| l.starts_with("px ")).unwrap();
+    assert_eq!(
+        &out[px + 1..px + 8],
+        reference(&shape, false, [1.0, 0.0, 0.0, 1.0, 0.0, 0.0], (96.0, 96.0), [30, 200, 10, 255]).as_slice(),
+    );
+
+    // Constant linear and radial gradients on the same general geometry take the same
+    // coverage-scaling path as the solid fill.
+    let setup = "d2target 10 7
+d2aa per
+d2path 0 alt m 0.125 0.5 8.625 1.25 3.25 5.5 z
+d2clear 0 0 0 0
+";
+    let solid = run(&format!("{setup}d2fillg 0 255 0 0 255
+d2read
+"));
+    for brush in [
+        "lin 22 clamp 0 0 8 6 2 0 255 0 0 255 1 255 0 0 255",
+        "rad 22 clamp 4 3 0 0 6 5 2 0 255 0 0 255 1 255 0 0 255",
+    ] {
+        let gradient = run(&format!("{setup}d2gradg 0 {brush}
+d2read
+"));
+        assert_eq!(gradient, solid, "{brush}");
+    }
+}
+
 /// Aliased polygon fills are WPF's fixed-point scan converter exactly: device vertices shifted
 /// by half a pixel in f32 are snapped by ceil(16 v), each scan row uses the edges whose
 /// [y0, y1) contains it, edge intersections are ceiling-divided in integers, and spans are
