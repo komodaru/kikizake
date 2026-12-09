@@ -6961,6 +6961,58 @@ fn wide_point_squares_follow_rounded_size_and_tie_rules() {
     }
 }
 
+
+/// Antialiased points follow the measured exact multisample construction independently: clamp
+/// the size to 0.5..10 and quantize it to eighths, snap the center to 1/256 pixel with the
+/// polygon-corner scaling (half the viewport less 1/256, exact halves to even), count the 4 by
+/// 4 eighth-pixel samples strictly inside the circle, and truncate alpha times k/16 into the
+/// 8-bit alpha channel. Complete framebuffers compare every sample count and byte.
+#[test]
+fn smooth_point_multisample_circles_are_exact() {
+    let run = |body: &str| {
+        let text = format!("case law\nglctx 32 choose 0x38 0 32 8 0 32 8\n{body}\nend\n");
+        let case = kikizake::case::parse_cases(&text);
+        kikizake::model::run_case(&case[0]).unwrap()
+    };
+    let sizes: [f32; 8] = [0.2, 0.5, 0.5625, 0.75, 1.1, 2.375, 9.25, 10.4];
+    let positions = [(4.25f64, 5.75f64), (6.0, 7.0), (7.5, 8.5), (8.125, 8.125), (9.75, 6.25)];
+    for size in sizes {
+        for (wx, wy) in positions {
+            let (nx, ny) = (wx / 8.0 - 1.0, wy / 8.0 - 1.0);
+            let out = run(&format!(
+                "gl glClearColor 0 0 0 0\ngl glClear 0x4000\ngl glEnable 0xb10\ngl glPointSize {size}\ngl glColor4f 1 0 0 1\ngl glBegin 0\ngl glVertex2f {nx} {ny}\ngl glEnd\nglread 0 0 16 16 0x1908 0x1401 1024\nglerr"
+            ));
+            let q = (f64::from(size.clamp(0.5, 10.0)) * 8.0 + 0.5).floor() / 8.0;
+            let r = (q * 128.0) as i64;
+            let snap = |v: f64| {
+                let ndc = v / 8.0 - 1.0;
+                let scaled = ndc * 2047.0;
+                let d = (scaled * 65536.0).round() / 65536.0;
+                2048 + d.round_ties_even() as i64
+            };
+            let (cx, cy) = (snap(wx), snap(wy));
+            let mut want = vec!["00000000".to_string(); 256];
+            for py in 0..16i64 {
+                for px in 0..16i64 {
+                    let mut k = 0u32;
+                    for i in 0..4 {
+                        for j in 0..4 {
+                            let (sx, sy) = (px * 256 + (2 * i + 1) * 32, py * 256 + (2 * j + 1) * 32);
+                            k += u32::from((sx - cx).pow(2) + (sy - cy).pow(2) < r * r);
+                        }
+                    }
+                    if k > 0 {
+                        let a = (255 * k / 16) as u8;
+                        want[py as usize * 16 + px as usize] = format!("ff0000{a:02x}");
+                    }
+                }
+            }
+            assert_eq!(out[1], format!("read {}", want.concat()), "size {size} point {wx},{wy}");
+            assert_eq!(out.last().unwrap(), "glerr 0");
+        }
+    }
+}
+
 /// On the x86 path GL_NEVER has a measured viewport-clipping state machine: an unclipped
 /// glRect rejects every fragment but primes the path; a clipped glRect is still rejected before
 /// priming or while the depth mask is off, but after priming its whole viewport intersection is

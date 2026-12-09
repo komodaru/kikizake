@@ -1522,3 +1522,4 @@ tests/laws_opengl.rs::depth_never_clipped_rectangle_state_machine_is_exact exhau
 tests/laws_opengl.rs::one_pixel_point_floor_rule_is_exact_on_fractional_lattice exhaustive GL.POINT
 tests/laws_opengl.rs::point_integer_boundary_tie_pivot_table_is_exhaustive exhaustive GL.POINT.TIE
 tests/laws_opengl.rs::wide_point_squares_follow_rounded_size_and_tie_rules exhaustive GL.POINT.WIDE
+tests/laws_opengl.rs::smooth_point_multisample_circles_are_exact exhaustive GL.POINT.SMOOTH
