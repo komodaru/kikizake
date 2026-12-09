@@ -8973,3 +8973,134 @@ fn triangle_depth_walk_and_polygon_offset_are_exact() {
         assert_eq!(out[1], want, "flat 16-bit z {z} units {units}");
     }
 }
+
+/// A flat-shaded one-pixel line with no per-fragment operations uses the GDI/DIB rasterizer,
+/// not the OpenGL diamond-exit pipeline. This independent reference applies the measured 28.4
+/// endpoint rounding (including the normalized-coordinate-dependent tie rule), truncating pixel
+/// conversion, Bresenham minor-axis recurrence, last-end exclusion, strip/loop segment chaining,
+/// viewport mapping, and wide-line runs.
+#[test]
+fn flat_line_gdi_rasterization_is_exact() {
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    struct Dev { x: i64, row: i64 }
+    let dev_of = |w: [f64; 2], ndc: [f64; 2], height: i64| {
+        let fix = |v: f64, toward: f64| {
+            let v = v * 16.0;
+            (if v - v.floor() != 0.5 { v.round() } else if toward >= 0.5 { v.floor() } else { v.ceil() }) as i64
+        };
+        let (x, row) = (fix(w[0], ndc[0]), fix(height as f64 - w[1], -ndc[1]));
+        Dev { x: (x - 8) / 16, row: (row - 8) / 16 }
+    };
+    let gdi_line = |a: Dev, b: Dev| {
+        let (dx, dy) = (b.x - a.x, b.row - a.row);
+        let (sx, sy) = (dx.signum(), dy.signum());
+        let xmajor = dx.abs() >= dy.abs();
+        let (len, minor) = if xmajor { (dx.abs(), dy.abs()) } else { (dy.abs(), dx.abs()) };
+        let away = if xmajor { dy < 0 } else { dx < 0 };
+        (0..len).map(|i| {
+            let (num, den) = (2 * i * minor + len, 2 * len);
+            let m = if num % den == 0 && !away { num / den - 1 } else { num / den };
+            if xmajor { Dev { x: a.x + sx * i, row: a.row + sy * m } } else { Dev { x: a.x + sx * m, row: a.row + sy * i } }
+        }).collect::<Vec<_>>()
+    };
+    let window_of = |p: [f32; 2], vp: [i64; 4]| {
+        let n = [f64::from(p[0]), f64::from(p[1])];
+        let w = [
+            (n[0] + 1.0) * vp[2] as f64 / 2.0 + vp[0] as f64,
+            (n[1] + 1.0) * vp[3] as f64 / 2.0 + vp[1] as f64,
+        ];
+        (w, n)
+    };
+    let reference = |segments: &[[[f32; 2]; 2]], vp: [i64; 4], width: f32| {
+        let width = (f64::from(width.clamp(1.0, 10.0)) + 0.5).floor() as i64;
+        let mut fb = vec!["000000ff".to_string(); 256];
+        for &[a, b] in segments {
+            let ((wa, na), (wb, nb)) = (window_of(a, vp), window_of(b, vp));
+            let (da, db) = (dev_of(wa, na, 16), dev_of(wb, nb, 16));
+            let across_row = (wb[0] - wa[0]).abs() >= (wb[1] - wa[1]).abs();
+            for p in gdi_line(da, db) {
+                for k in -((width - 1) / 2)..width - (width - 1) / 2 {
+                    let d = if across_row { Dev { x: p.x, row: p.row + k } } else { Dev { x: p.x + k, row: p.row } };
+                    let (x, y) = (d.x, 16 - 1 - d.row);
+                    if (0..16).contains(&x) && (0..16).contains(&y) {
+                        fb[y as usize * 16 + x as usize] = "ff0000ff".to_string();
+                    }
+                }
+            }
+        }
+        format!("read {}", fb.concat())
+    };
+
+    let draw = |mode: u32, verts: &[[f32; 2]], vp: [i64; 4], width: f32| {
+        let mut body = format!("gl glShadeModel 0x1d00\ngl glViewport {} {} {} {}\ngl glLineWidth {width}\ngl glClear 0x4000\ngl glBegin {mode}\n", vp[0], vp[1], vp[2], vp[3]);
+        for p in verts {
+            body += &format!("gl glColor3f 1 0 0\ngl glVertex2f {} {}\n", p[0], p[1]);
+        }
+        body += "gl glEnd\nglread 0 0 16 16 0x1908 0x1401 1024\nglerr";
+        gl_law_run(&body)
+    };
+    let check = |mode: u32, verts: &[[f32; 2]], vp: [i64; 4], width: f32, segments: &[[[f32; 2]; 2]], label: &str| {
+        let out = draw(mode, verts, vp, width);
+        assert_eq!(out.last().unwrap(), "glerr 0", "{label}");
+        assert_eq!(out[1], reference(segments, vp, width), "{label}");
+    };
+
+    let lines: [[f32; 2]; 10] = [
+        [-0.75, -0.5], [0.75, 0.5], [0.75, -0.5], [-0.75, 0.5],
+        [-0.875, 0.0], [0.875, 0.125], [-0.875, 0.875], [0.875, -0.875],
+        [-0.49609375, -0.75], [0.50390625, 0.75],
+    ];
+    let vp = [0, 0, 16, 16];
+    let cases: [([f32; 2], [f32; 2]); 9] = [
+        (lines[0], lines[1]), (lines[1], lines[0]), (lines[2], lines[3]),
+        (lines[4], lines[5]), (lines[5], lines[4]), (lines[6], lines[7]),
+        (lines[8], lines[9]), (lines[9], lines[8]), (lines[0], lines[0]),
+    ];
+    for (a, b) in cases {
+        check(1, &[a, b], vp, 1.0, &[[a, b]], &format!("line {a:?}->{b:?}"));
+    }
+
+    // The two endpoint-rounding tie branches use the normalized coordinate in the direction of
+    // the DIB axis: at or beyond +1/2 rounds to the smaller 16th, otherwise to the larger.
+    for x in [-0.49609375f32, 0.50390625] {
+        let (a, b) = ([x, -0.5], [x, 0.5]);
+        check(1, &[a, b], vp, 1.0, &[[a, b]], &format!("tie x {x}"));
+    }
+
+    // Moved, shrunken, enlarged, and negatively positioned viewports affect both the window
+    // coordinate and the ndc-dependent tie direction; pixels outside the 16x16 DIB clip away.
+    for vp in [[1, 2, 8, 8], [0, 0, 20, 20], [-2, -1, 20, 18], [4, 4, 8, 24]] {
+        let (a, b) = ([-0.75f32, -0.5], [0.50390625, 0.5]);
+        check(1, &[a, b], vp, 1.0, &[[a, b]], &format!("viewport {vp:?}"));
+    }
+
+    // Widths are rounded half-up and clamped before the transverse run; include even and odd
+    // runs on x-major and y-major lines.
+    for (width, a, b) in [
+        (2.0f32, lines[0], lines[1]), (3.0, lines[0], lines[1]),
+        (4.0, lines[6], lines[7]), (1.49, lines[0], lines[1]),
+        (10.6, lines[0], lines[1]), (0.2, lines[0], lines[1]),
+    ] {
+        check(1, &[a, b], vp, width, &[[a, b]], &format!("width {width}"));
+    }
+
+    // In strips and loops each segment is a new GDI line: the shared endpoint belongs to the
+    // next segment because the previous segment excludes its last pixel.
+    let strip = [[-0.75f32, -0.5], [0.0, 0.5], [0.75, -0.25], [-0.25, -0.75]];
+    let strip_segments = [[strip[0], strip[1]], [strip[1], strip[2]], [strip[2], strip[3]]];
+    check(3, &strip, vp, 1.0, &strip_segments, "strip");
+    let loop_segments = [[strip[0], strip[1]], [strip[1], strip[2]], [strip[2], strip[3]], [strip[3], strip[0]]];
+    check(2, &strip, vp, 1.0, &loop_segments, "loop");
+
+    // The fast path uses the second end's flat color. A horizontal line whose first end is
+    // green and whose second end is red writes red pixels only; if the first end were used the
+    // drawn run would contain green.
+    let out = gl_law_run(concat!(
+        "gl glShadeModel 0x1d00\ngl glClear 0x4000\ngl glBegin 1\n",
+        "gl glColor3f 0 1 0\ngl glVertex2f -0.5 -0.5\n",
+        "gl glColor3f 1 0 0\ngl glVertex2f 0.5 -0.5\n",
+        "gl glEnd\nglread 0 0 16 16 0x1908 0x1401 1024\nglerr"
+    ));
+    assert!(out[1].contains("ff0000ff"), "second-end red missing: {}", out[1]);
+    assert!(!out[1].contains("00ff00ff"), "first-end green leaked: {}", out[1]);
+}
