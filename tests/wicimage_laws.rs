@@ -1492,6 +1492,73 @@ fn encoder_palette_nearest_tie_takes_the_first_entry() {
     assert_eq!(ix, vec![Some(0)]);
 }
 
+
+fn ico_bmp_entry(w: u32, h: u32, bpp: u16, palette: &[u32], xor_bottom_up: &[u8], and_bottom_up: &[u8]) -> Vec<u8> {
+    let mut v = Vec::new();
+    for x in [40, w, 2 * h] {
+        v.extend_from_slice(&x.to_le_bytes());
+    }
+    v.extend_from_slice(&1u16.to_le_bytes());
+    v.extend_from_slice(&bpp.to_le_bytes());
+    v.extend_from_slice(&0u32.to_le_bytes());
+    v.extend_from_slice(&(xor_bottom_up.len() as u32).to_le_bytes());
+    v.extend_from_slice(&0u32.to_le_bytes());
+    v.extend_from_slice(&0u32.to_le_bytes());
+    v.extend_from_slice(&(palette.len() as u32).to_le_bytes());
+    v.extend_from_slice(&0u32.to_le_bytes());
+    for &c in palette {
+        v.extend_from_slice(&[c as u8, (c >> 8) as u8, (c >> 16) as u8, 0]);
+    }
+    v.extend_from_slice(xor_bottom_up);
+    v.extend_from_slice(and_bottom_up);
+    v
+}
+
+fn one_icon(entry: Vec<u8>) -> wi::Decoded {
+    wi::decode(&kikizake::generators::wicimage_ico(&[(1, 1, 32, entry)])).unwrap().unwrap()
+}
+
+/// Icon BMP depths outside 1, 4, 8, 16, 24 and 32 are refused exactly: zero is BADIMAGE and
+/// every other depth through the byte-sized enumeration lane is UNKNOWNIMAGEFORMAT.
+#[test]
+fn ico_bmp_refused_depth_table_is_exact() {
+    for bpp in 0..=64u16 {
+        if matches!(bpp, 1 | 4 | 8 | 16 | 24 | 32) {
+            continue;
+        }
+        let entry = ico_bmp_entry(1, 1, bpp, &[], &[], &[]);
+        let file = kikizake::generators::wicimage_ico(&[(1, 1, bpp as u32, entry)]);
+        let got = wi::decode(&file).unwrap();
+        let want = if bpp == 0 { wi::BAD_IMAGE } else { wi::UNKNOWN_IMAGE_FORMAT };
+        assert_eq!(match got { Err(hr) => hr, Ok(_) => panic!("bpp {bpp} decoded") }, want, "bpp {bpp}");
+    }
+}
+
+/// A 16-bit icon BMP entry is BGR555 widened by bit repetition. Every one of the 65536 colors
+/// is placed once in a 256x256 icon and compared channel-by-channel.
+#[test]
+fn ico_bmp_555_bit_repetition_is_exhaustive() {
+    let (w, h) = (256u32, 256u32);
+    let mut xor = vec![0u8; (w * h * 2) as usize];
+    for y in 0..h {
+        for x in 0..w {
+            let v = (y * w + x) as u16;
+            let sy = h - 1 - y;
+            xor[(sy * w + x) as usize * 2..(sy * w + x) as usize * 2 + 2].copy_from_slice(&v.to_le_bytes());
+        }
+    }
+    let and = vec![0u8; (w.div_ceil(32) * 4 * h) as usize];
+    let img = one_icon(ico_bmp_entry(w, h, 16, &[], &xor, &and)).frames[0].clone().unwrap().pixels().unwrap();
+    assert_eq!((img.w, img.h, img.fmt), (w, h, "bgra"));
+    let widen = |v: u32| ((v << 3) | (v >> 2)) as u8;
+    for y in 0..h {
+        for x in 0..w {
+            let v = (y * w + x) as u32;
+            assert_eq!(img.get(x, y), [widen(v & 31), widen(v >> 5 & 31), widen(v >> 10 & 31), 255], "color {v}");
+        }
+    }
+}
+
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(300))]
 

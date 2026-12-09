@@ -1440,3 +1440,5 @@ tests/wicimage_laws.rs::encoder_indexed_transparent_entry_and_alpha_threshold_ar
 tests/wicimage_laws.rs::encoder_blackwhite_floyd_steinberg_is_exact exhaustive WICIMAGE.ENCODE.BW
 tests/wicimage_laws.rs::encoder_indexed_palette_order_and_dithering_are_exact exhaustive WICIMAGE.ENCODE.PALETTE
 tests/wicimage_laws.rs::encoder_palette_nearest_tie_takes_the_first_entry exhaustive WICIMAGE.ENCODE.PALETTE
+tests/wicimage_laws.rs::ico_bmp_refused_depth_table_is_exact exhaustive WICIMAGE.ICO.DEPTH.BAD
+tests/wicimage_laws.rs::ico_bmp_555_bit_repetition_is_exhaustive exhaustive WICIMAGE.ICO.DEPTH
