@@ -1431,3 +1431,5 @@ tests/wicimage_laws.rs::dds_mip_frames_and_formats_are_exact exhaustive WICIMAGE
 tests/wicimage_laws.rs::color_transform_initialize_matrix_is_exhaustive exhaustive WICIMAGE.COLOR.INIT
 tests/wicimage_laws.rs::color_exif_context_values_and_bad_value_behavior_are_exact exhaustive WICIMAGE.COLOR.EXIF WICIMAGE.COLOR.EXIF.BAD
 tests/wicimage_laws.rs::color_same_context_gray_cmyk_and_indexed_pixels_are_identical exhaustive WICIMAGE.COLOR.SAME
+tests/wicimage_laws.rs::encoder_option_range_tables_are_exhaustive_bytes exhaustive WICIMAGE.ENCODE.OPTION.RANGE
+tests/wicimage_laws.rs::foreign_encoder_options_are_rejected_before_value_parsing exhaustive WICIMAGE.ENCODE.OPTION.FOREIGN

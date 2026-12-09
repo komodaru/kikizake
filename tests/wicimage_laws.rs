@@ -1227,6 +1227,45 @@ fn color_same_context_gray_cmyk_and_indexed_pixels_are_identical() {
     }
 }
 
+
+/// Encoder option enumeration boundaries are exhaustive over every byte value: TIFF compression
+/// 0..=7 is valid (2/3 CCITT), PNG filters 0..=6 valid, and JPEG subsampling 0..=4 valid with
+/// the exact chroma table; one past each end has the measured distinct error.
+#[test]
+fn encoder_option_range_tables_are_exhaustive_bytes() {
+    use kikizake::model::jpeg::Chroma;
+    use wi::EncodeOption as O;
+    for v in 0..=255u8 {
+        let tiff = wi::option("tiff", &format!("TiffCompressionMethod={v}")).unwrap();
+        let want_tiff = if v > 7 { O::OutOfRange } else if v == 2 || v == 3 { O::BlackWhite } else { O::Lossless };
+        assert_eq!(tiff, want_tiff, "tiff {v}");
+
+        let png = wi::option("png", &format!("FilterOption={v}")).unwrap();
+        assert_eq!(png, if v <= 6 { O::Lossless } else { O::OutOfRange }, "png {v}");
+
+        let jpeg = wi::option("jpeg", &format!("JpegYCrCbSubsampling={v}")).unwrap();
+        let want_jpeg = match v {
+            0 | 1 => O::JpegChroma(Chroma::H2V2),
+            2 => O::JpegChroma(Chroma::H2V1),
+            3 => O::JpegChroma(Chroma::Full),
+            4 => O::JpegChroma(Chroma::H1V2),
+            _ => O::InvalidArg,
+        };
+        assert_eq!(jpeg, want_jpeg, "jpeg {v}");
+    }
+}
+
+/// Options belonging to another encoder are rejected before their value is interpreted. The
+/// measured foreign pairs hold for valid, boundary, malformed and out-of-range values alike.
+#[test]
+fn foreign_encoder_options_are_rejected_before_value_parsing() {
+    use wi::EncodeOption as O;
+    for value in ["0", "1", "0.5", "1.0", "-1", "255", "not-a-number", ""] {
+        assert_eq!(wi::option("png", &format!("ImageQuality={value}")).unwrap(), O::Rejected, "png {value}");
+        assert_eq!(wi::option("gif", &format!("InterlaceOption={value}")).unwrap(), O::Rejected, "gif {value}");
+    }
+}
+
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(300))]
 
