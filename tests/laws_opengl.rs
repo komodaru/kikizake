@@ -4286,6 +4286,47 @@ fn blend_byte_tables_match_independent_reference_exhaustively() {
     }
 }
 
+
+/// Ctx::blend first rounds the floating source into bytes, delegates to the byte-domain factor
+/// table proven above, and supplies destination alpha exactly when the pixel format has alpha
+/// bits. This checks the full dispatcher boundary lattice for both format shapes.
+#[test]
+fn blend_apply_source_rounding_and_destination_alpha_are_exact() {
+    use kikizake::model::opengl::{Ctx, Pfd};
+    let srcs = [0u32, 1, 0x302, 0x303, 0x304, 0x305, 0x306, 0x307, 0x308];
+    let dsts = [0u32, 1, 0x302, 0x303, 0x304, 0x305];
+    let components = [0.0f32, 1.0 / 255.0, 0.25, 0.5, 0.5019608, 0.75, 1.0];
+    let bytes = [0u32, 1, 127, 128, 254, 255];
+    for alpha_bits in [0u32, 8] {
+        let pf = Pfd {
+            flags: 0, ty: 0, color: 32,
+            rgba: [(8, 16), (8, 8), (8, 0), (alpha_bits, 0)],
+            accum: 0, accum_rgba: [0; 4], depth: 32, stencil: 8,
+        };
+        let mut ctx = Ctx::new(pf, 32);
+        for &sf in &srcs {
+            for &df in &dsts {
+                ctx.blend = (sf, df);
+                for &sc in &components {
+                    for &sa in &components {
+                        for &dc in &bytes {
+                            for &da in &bytes {
+                                let c = [sc, 1.0 - sc, sc, sa];
+                                let d = [dc, 255 - dc, dc.rotate_left(1), da];
+                                let s = c.map(|v| (v * 255.0 + 0.5).floor() as u32);
+                                let alpha = (alpha_bits != 0).then_some(d[3]);
+                                let want = reference_blend_bytes((sf, df), s, d, alpha);
+                                assert_eq!(ctx.blend(c, d, None).unwrap(), want,
+                                    "alpha_bits {alpha_bits} factor {sf:#x}/{df:#x} c {c:?} d {d:?}");
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 /// every comparison enum is recorded by alpha, depth and stencil functions; values outside
 /// GL_NEVER..GL_ALWAYS are invalid and preserve the previous value.
 #[test]
