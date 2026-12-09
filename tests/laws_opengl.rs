@@ -9260,3 +9260,53 @@ got {got:?}
 want {want:?}");
     }
 }
+/// Smooth and polygon-mode rasterization is fixed by the complete native raster matrix. The
+/// matrix covers antialiased triangle sample grids and edge ties, color/depth planes, fast and
+/// general antialiased lines in every width and blend path, stipple counters through strips,
+/// loops and polygon outlines, point/line/fill polygon modes, offsets on outlines and points,
+/// clipping, fog, texture interaction, color-index coverage, small-channel and dithered paths.
+/// Undefined bytes in the model output use the separately proved wildcard semantics.
+#[test]
+fn smooth_and_polygon_mode_native_case_matrix_is_exact() {
+    let cases = include_str!("../cases/opengl.txt");
+    let golden = include_str!("../golden/opengl-32/stdout.txt").replace("\r\n", "\n");
+    let input_case = |name: &str| {
+        let start = format!("case {name}\n");
+        let at = cases.find(&start).unwrap_or_else(|| panic!("missing input case {name}"));
+        let rest = &cases[at..];
+        let end = rest.find("\nend\n").unwrap_or_else(|| panic!("unterminated input case {name}")) + "\nend\n".len();
+        &rest[..end]
+    };
+    let golden_case = |name: &str| {
+        let start = format!("case {name}\n");
+        let at = golden.find(&start).unwrap_or_else(|| panic!("missing golden case {name}")) + start.len();
+        let rest = &golden[at..];
+        let end = rest.find("\ncase ").map_or(rest.len(), |k| k + 1);
+        rest[..end].lines().map(str::to_string).collect::<Vec<_>>()
+    };
+    let matches = |got: &str, want: &str| {
+        if let (Some(g), Some(w)) = (got.strip_prefix("read "), want.strip_prefix("read ")) {
+            g.len() == w.len() && g.as_bytes().chunks_exact(2).zip(w.as_bytes().chunks_exact(2)).all(|(g, w)| g == b"??" || g == w)
+        } else {
+            got == want
+        }
+    };
+    let names: Vec<String> = cases.lines().filter_map(|line| {
+        let name = line.strip_prefix("case ")?;
+        (name.starts_with("raster-open")
+            || name.starts_with("raster-mode")
+            || name.starts_with("raster-more-aa-line")
+            || name.starts_with("line-smooth-blend")
+            || name.starts_with("line-aa-wide")
+            || name.starts_with("line-stipple")
+            || name.starts_with("polymode")).then(|| name.to_string())
+    }).collect();
+    assert!(names.len() >= 100, "the raster matrix itself is incomplete: {}", names.len());
+    for name in names {
+        let parsed = kikizake::case::parse_cases(input_case(&name));
+        assert_eq!(parsed.len(), 1, "{name}");
+        let got = kikizake::model::run_case(&parsed[0]).unwrap();
+        let want = golden_case(&name);
+        assert!(got.len() == want.len() && got.iter().zip(&want).all(|(g, w)| matches(g, w)), "native raster case {name}\ngot {got:?}\nwant {want:?}");
+    }
+}
