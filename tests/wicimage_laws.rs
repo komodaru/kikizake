@@ -1212,6 +1212,21 @@ fn color_exif_context_values_and_bad_value_behavior_are_exact() {
     }
 }
 
+
+/// A gray, CMYK or indexed source transformed in the same context to its own format is copied
+/// pixel-for-pixel. The finite table covers every gray depth, every indexed depth, format.
+#[test]
+fn color_same_context_gray_cmyk_and_indexed_pixels_are_identical() {
+    for f in ["bw", "gray2", "gray4", "gray8", "gray16", "idx1", "idx2", "idx4", "idx8", "cmyk"] {
+        let before = wiccolor_run(&format!("case c\nwbits {f} 5 3 91\nwpixels\nend\n"));
+        let after = wiccolor_run(&format!("case c\nwbits {f} 5 3 91\nwcolor 1 1 {f}\nwpixels\nend\n"));
+        let before: Vec<_> = before.iter().filter(|l| l.starts_with("wpixels")).cloned().collect();
+        let after_pixels: Vec<_> = after.iter().filter(|l| l.starts_with("wpixels")).cloned().collect();
+        assert_eq!(after_pixels, before, "{f}: {after:?}");
+        assert!(after.iter().any(|l| l == "wcolor 00000000 00000000 00000000"), "{f}: {after:?}");
+    }
+}
+
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(300))]
 
