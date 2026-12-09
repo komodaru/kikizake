@@ -1478,3 +1478,4 @@ tests/laws_d2d.rs::flush_reports_first_fault_with_captured_tags_and_clears_it ex
 tests/laws_d2d.rs::bitmap_brush_nearest_extend_matrix_is_exact exhaustive D2D.BBRUSH
 tests/laws_d2d.rs::first_fault_is_sticky_and_suppresses_drawing_until_flush exhaustive D2D.RT.FAULT
 tests/laws_opengl.rs::depth_never_rejects_every_fragment exhaustive GL.DEPTH.NEVER
+tests/laws_opengl.rs::cull_face_orientation_table_is_exact_on_pixels exhaustive GL.CULL

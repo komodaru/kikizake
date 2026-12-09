@@ -3939,6 +3939,33 @@ end
     }
 }
 
+/// Face culling is the complete front/back/front-and-back by clockwise/counter-clockwise table.
+/// Two opposite vertex orders of the same center-covering triangle are drawn for every cull mode
+/// and front-face orientation; only the selected facingness reaches the framebuffer.
+#[test]
+fn cull_face_orientation_table_is_exact_on_pixels() {
+    let ccw_ndc = "gl glVertex3f -0.8 -0.8 0\ngl glVertex3f 0.8 -0.8 0\ngl glVertex3f 0 0.8 0\n";
+    let cw_ndc = "gl glVertex3f 0 0.8 0\ngl glVertex3f 0.8 -0.8 0\ngl glVertex3f -0.8 -0.8 0\n";
+    for frontface in [0x900u32, 0x901] {
+        for cull in [0x404u32, 0x405, 0x408] {
+            for reverse in [false, true] {
+                let vertices = if reverse { cw_ndc } else { ccw_ndc };
+                let body = format!(
+                    "gl glClearColor 0 0 0 1\ngl glClear 0x4000\ngl glEnable 0xb44\ngl glCullFace {cull:#x}\ngl glFrontFace {frontface:#x}\ngl glBegin 4\ngl glColor3f 1 0 0\n{vertices}gl glEnd\nglread 8 8 1 1 0x1908 0x1401 4\nglerr"
+                );
+                let out = gl_law_run(&body);
+                // The first order is clockwise in window coordinates because the viewport turns
+                // device y downward; reversing it makes the other facingness.
+                let window_cw = reverse;
+                let front = (window_cw && frontface == 0x900) || (!window_cw && frontface == 0x901);
+                let culled = cull == 0x408 || (cull == 0x404 && front) || (cull == 0x405 && !front);
+                let want = if culled { "read 000000ff" } else { "read ff0000ff" };
+                assert_eq!(&out[1..], [want, "glerr 0"], "frontface {frontface:#x} cull {cull:#x} reverse {reverse}");
+            }
+        }
+    }
+}
+
 proptest! {
     #[test]
     fn light_translation_scales_with_the_homogeneous_component(
