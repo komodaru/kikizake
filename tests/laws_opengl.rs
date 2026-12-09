@@ -5062,6 +5062,82 @@ fn polygon_stipple_masks_window_coordinates_exactly() {
 }
 
 
+
+/// Axis-aligned rectangles follow the triangle rule's fixed-point boundary decisions: snap each
+/// normalized coordinate to 1/256 pixel as GL.RASTER.TRIANGLE does, then take centers strictly
+/// right of the left edge, at or left of the right edge, and from the lower edge up to but not
+/// at the upper edge. The lattice includes exact pixel centers/edges, tie-to-even inputs,
+/// inversion, degeneracy, and asymmetry; every framebuffer byte is checked.
+#[test]
+fn rectangle_triangle_scan_conversion_and_ties_are_exact() {
+    let snap = |ndc: f32| {
+        let scaled = f64::from(ndc) * 2047.0;
+        let d = (scaled * 65536.0).round() / 65536.0;
+        2048 + d.round_ties_even() as i64
+    };
+    let input = |scaled: f64| (scaled / 2047.0) as f32;
+    let scaled = [-2048.0, -1536.0, -1025.5, -1024.0, -768.5, -256.0, 0.0, 511.5, 1024.0, 1536.0, 2048.0];
+    let mut rectangles = vec![
+        (-1024.0, -1024.0, 1024.0, 1024.0),
+        (-2048.0, -2048.0, 2048.0, 2048.0),
+        (1024.0, 1024.0, -1024.0, -1024.0),
+        (-768.5, -256.0, 511.5, 1024.0),
+        (-256.0, -768.5, 1024.0, 511.5),
+        (0.0, 0.0, 0.0, 1024.0),
+        (0.0, 0.0, 1024.0, 0.0),
+    ];
+    for &x in &scaled[..5] { rectangles.push((x, -768.5, 511.5, 1024.0)); }
+    for &y in &scaled[5..] { rectangles.push((-768.5, y, 511.5, 1024.0)); }
+    for r in rectangles {
+        let [x0, y0, x1, y1] = [r.0, r.1, r.2, r.3].map(input);
+        let (xa, xb) = (snap(x0), snap(x1));
+        let (ya, yb) = (snap(y0), snap(y1));
+        let (left, right) = (xa.min(xb), xa.max(xb));
+        let (lower, upper) = (ya.min(yb), ya.max(yb));
+        let out = gl_law_run(&format!("gl glColor3f 1 0 0\ngl glRectf {x0} {y0} {x1} {y1}\nglread 0 0 16 16 0x1908 0x1401 1024\nglerr"));
+        let hex = out[1].strip_prefix("read ").unwrap();
+        let chunks: Vec<_> = hex.as_bytes().chunks(8).map(|c| std::str::from_utf8(c).unwrap()).collect();
+        for i in 0..256 {
+            let (x, y) = ((i % 16) as i64, (i / 16) as i64);
+            let (cx, cy) = (x * 256 + 128, y * 256 + 128);
+            let inside = left < cx && cx <= right && lower <= cy && cy < upper;
+            let want = if inside { "ff0000ff" } else { "000000ff" };
+            assert_eq!(chunks[i], want, "rect {r:?} pixel ({x},{y}) snapped {xa},{xb},{ya},{yb}");
+        }
+    }
+}
+
+
+/// The same rectangle scan rules track moved, reduced, enlarged, and negative-origin viewports:
+/// each axis is scaled by half that viewport size less 1/256 about its center before snapping.
+#[test]
+fn rectangle_scan_conversion_tracks_viewports_exactly() {
+    let snap = |ndc: f32, size: i64, origin: i64| {
+        let scaled = f64::from(ndc) * (size * 128 - 1) as f64;
+        let d = (scaled * 65536.0).round() / 65536.0;
+        origin * 256 + size * 128 + d.round_ties_even() as i64
+    };
+    for vp in [[0i64, 0, 16, 16], [2, 3, 8, 8], [4, 1, 5, 11], [-2, -1, 10, 10], [1, 0, 15, 16]] {
+        for r in [(-0.75f32, -0.5, 0.5, 0.75), (0.5, 0.75, -0.75, -0.5), (-1.0, -1.0, 1.0, 1.0), (-0.25, 0.125, 0.75, 0.5)] {
+            let [x0, y0, x1, y1] = [r.0, r.1, r.2, r.3];
+            let (xa, xb) = (snap(x0, vp[2], vp[0]), snap(x1, vp[2], vp[0]));
+            let (ya, yb) = (snap(y0, vp[3], vp[1]), snap(y1, vp[3], vp[1]));
+            let (left, right) = (xa.min(xb), xa.max(xb));
+            let (lower, upper) = (ya.min(yb), ya.max(yb));
+            let body = format!("gl glViewport {} {} {} {}\ngl glColor3f 1 0 0\ngl glRectf {x0} {y0} {x1} {y1}\nglread 0 0 16 16 0x1908 0x1401 1024\nglerr", vp[0], vp[1], vp[2], vp[3]);
+            let out = gl_law_run(&body);
+            let hex = out[1].strip_prefix("read ").unwrap();
+            let chunks: Vec<_> = hex.as_bytes().chunks(8).map(|c| std::str::from_utf8(c).unwrap()).collect();
+            for i in 0..256 {
+                let (x, y) = ((i % 16) as i64, (i / 16) as i64);
+                let (cx, cy) = (x * 256 + 128, y * 256 + 128);
+                let inside = left < cx && cx <= right && lower <= cy && cy < upper;
+                assert_eq!(chunks[i], if inside { "ff0000ff" } else { "000000ff" }, "vp {vp:?} rect {r:?} pixel ({x},{y})");
+            }
+        }
+    }
+}
+
 /// glRect is exactly the four-corner GL_QUADS sequence (x0,y0), (x1,y0), (x1,y1), (x0,y1)
 /// at z=0. Across a finite lattice of normal, inverted, degenerate, fractional, and offscreen
 /// rectangles, the complete 16x16 RGBA framebuffer and error stream are byte-identical to the
