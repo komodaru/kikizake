@@ -6861,6 +6861,40 @@ fn pixel_transfer_depth_and_index_shift_are_exact() {
     assert_eq!(&out[1..], ["read 08", "read 01", "glerr 0"]);
 }
 
+
+/// On the x86 path GL_NEVER has a measured viewport-clipping state machine: an unclipped
+/// glRect rejects every fragment but primes the path; a clipped glRect is still rejected before
+/// priming or while the depth mask is off, but after priming its whole viewport intersection is
+/// drawn without writing depth. The full 8 by 8 viewport probes distinguish all three states,
+/// and a later LESS rectangle at the same depth passes because the clear depth was left intact.
+#[test]
+fn depth_never_clipped_rectangle_state_machine_is_exact() {
+    let setup = concat!(
+        "gl glViewport 4 4 8 8\n",
+        "gl glEnable 0xb71\ngl glDepthFunc 0x200\n",
+        "gl glClearColor 0 0 0 1\ngl glClear 0x4100\n",
+    );
+    let viewport = "glread 4 4 8 8 0x1908 0x1401 256";
+    let clear = format!("read {}", "000000ff".repeat(64));
+    let red = format!("read {}", "ff0000ff".repeat(64));
+    let out = gl_law_run(&format!(
+        "{setup}gl glColor3f 1 0 0\ngl glRectf -2 -2 2 2\n{viewport}\ngl glRectf -1 -1 1 1\n{viewport}\ngl glRectf -2 -2 2 2\n{viewport}\ngl glColor3f 0 0 1\ngl glDepthFunc 0x201\ngl glRectf -2 -2 2 2\nglread 5 5 1 1 0x1908 0x1401 4\nglerr"
+    ));
+    let blue = format!("read {}", "0000ffff");
+    assert_eq!(&out[1..], [
+        clear.as_str(), // clipped before priming
+        clear.as_str(), // the priming unclipped rectangle itself draws nothing
+        red.as_str(),   // primed clipped rectangle fills its whole viewport intersection
+        blue.as_str(),  // depth was not written, so LESS still passes
+        "glerr 0",
+    ]);
+
+    let out = gl_law_run(&format!(
+        "{setup}gl glColor3f 1 0 0\ngl glRectf -1 -1 1 1\ngl glDepthMask 0\ngl glRectf -2 -2 2 2\n{viewport}\ngl glDepthMask 1\ngl glRectf -2 -2 2 2\n{viewport}\nglerr"
+    ));
+    assert_eq!(&out[1..], [clear.as_str(), red.as_str(), "glerr 0"]);
+}
+
 /// a positively zoomed image pixel covers the measured rectangle of window pixels; fractional zoom
 /// selects the source pixel containing each covered center.
 /// GL_NEVER rejects every depth comparison, even a fragment strictly below the cleared depth,
