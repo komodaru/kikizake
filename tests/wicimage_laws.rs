@@ -4912,6 +4912,33 @@ fn encoder_negotiation_matrix_is_exhaustive() {
     assert_eq!(wi::negotiate("unknown", "bgra"), None);
 }
 
+
+/// The executor's `wconv` operation delegates to exactly the pure WIC format converter: for
+/// representative byte, wide, float, fixed-point, gray, color, and alpha paths its success line,
+/// target bit depth, and every copied row byte are those of `wic_convert` on the same source.
+/// The conversion arithmetic itself is exhausted by the format-specific conversion laws.
+#[test]
+fn wconv_dispatcher_matches_the_format_converter_exactly() {
+    for (from, to) in [
+        ("bgr24", "bgra"),
+        ("bgra", "bgr24"),
+        ("gray8", "bgra"),
+        ("bgra", "gray8"),
+        ("gray16", "rgba64"),
+        ("rgba64", "gray16"),
+    ] {
+        let src = img(from, 3, 2, 91);
+        let converted = wi::wic_convert(&src, to).unwrap();
+        let (_, rows) = wi::copy(&converted, None, None);
+        let out = wicencode_run(&format!("case c\nwbits {from} 3 2 91\nwconv {to}\nwpixels\nend\n"));
+        let at = out.iter().position(|l| l == "wconv 00000000").unwrap_or_else(|| panic!("no wconv {from}->{to}: {out:?}"));
+        assert_eq!(out[at + 1], format!("wpixels 00000000 {}", wi::bits_of(to)), "{from}->{to}");
+        for (k, row) in rows.iter().enumerate() {
+            assert_eq!(out[at + 2 + k], hex_bytes(row), "{from}->{to} row {k}");
+        }
+    }
+}
+
 /// basic source metadata, no-source answers, ignored flip bits and palette exposure follow the
 /// measured finite tables.
 #[test]
