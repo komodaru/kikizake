@@ -524,6 +524,79 @@ fn png_short_files_follow_exact_cut_boundaries() {
     }
 }
 
+
+fn gif_frame(w: u32, h: u32, idx: Vec<u8>, local: Option<Vec<u32>>, transparent: Option<u8>, interlace: bool) -> kikizake::generators::WicGifFrame {
+    kikizake::generators::WicGifFrame { x: 0, y: 0, w, h, local, transparent, interlace, idx, min: 2 }
+}
+
+fn gif_decode(file: &[u8]) -> wi::Decoded {
+    wi::decode(file).unwrap().unwrap()
+}
+
+fn opaque_table(colors: &[u32], entries: usize) -> Vec<u32> {
+    (0..entries).map(|i| 0xff00_0000 | colors.get(i).copied().unwrap_or(0)).collect()
+}
+
+/// Every GIF image descriptor becomes its own 8bppIndexed frame of its own size. A local color
+/// table replaces the global one; either table is present in full, including its power-of-two
+/// padding as opaque black.
+#[test]
+fn gif_frames_and_color_tables_are_exact() {
+    let global = [0x112233, 0x445566, 0x778899];
+    let local = vec![0xaa55aa, 0x55aa55];
+    let idx0 = vec![0, 1, 2, 3, 1, 0];
+    let idx1 = vec![1, 0, 0, 1];
+    let frames = [
+        gif_frame(3, 2, idx0.clone(), None, None, false),
+        gif_frame(2, 2, idx1.clone(), Some(local.clone()), None, false),
+    ];
+    let file = kikizake::generators::wicimage_gif(20, 20, Some(&global), 0, &frames);
+    let d = gif_decode(&file);
+    assert_eq!(d.container, "gif");
+    assert_eq!(d.frames.len(), 2);
+    let a = d.frames[0].clone().unwrap().pixels().unwrap();
+    let b = d.frames[1].clone().unwrap().pixels().unwrap();
+    assert_eq!((a.w, a.h, a.fmt), (3, 2, "idx8"));
+    assert_eq!((b.w, b.h, b.fmt), (2, 2, "idx8"));
+    assert_eq!(a.px, idx0);
+    assert_eq!(b.px, idx1);
+    assert_eq!(a.pal.as_ref().unwrap(), &opaque_table(&global, 4));
+    assert_eq!(b.pal.as_ref().unwrap(), &opaque_table(&local, 2));
+}
+
+/// GIF interlacing is exhaustive over small widths and heights: the four row passes are put
+/// back at exactly their destinations.
+#[test]
+fn gif_interlaced_rows_return_to_place_on_small_lattice() {
+    for w in 1..=5u32 {
+        for h in 1..=16u32 {
+            let idx: Vec<u8> = (0..w * h).map(|i| (i % 4) as u8).collect();
+            let frame = gif_frame(w, h, idx.clone(), None, None, true);
+            let file = kikizake::generators::wicimage_gif(w, h, Some(&[0, 1, 2, 3]), 0, &[frame]);
+            let img = gif_decode(&file).frames[0].clone().unwrap().pixels().unwrap();
+            assert_eq!(img.px, idx, "{w}x{h}");
+        }
+    }
+}
+
+/// For every index in a small table, the graphic control extension's transparent index makes
+/// exactly that entry transparent and leaves every other entry opaque.
+#[test]
+fn gif_transparent_index_table_is_exact() {
+    let global = [0x112233, 0x445566, 0x778899, 0xaabbcc];
+    for transparent in 0..4u8 {
+        let frame = gif_frame(2, 1, vec![0, 1], None, Some(transparent), false);
+        let file = kikizake::generators::wicimage_gif(2, 1, Some(&global), 0, &[frame]);
+        let img = gif_decode(&file).frames[0].clone().unwrap().pixels().unwrap();
+        let pal = img.pal.as_ref().unwrap();
+        for i in 0..4usize {
+            let alpha = pal[i] >> 24;
+            assert_eq!(alpha, if i == transparent as usize { 0 } else { 255 }, "transparent {transparent} index {i}");
+            assert_eq!(pal[i] & 0x00ff_ffff, global[i]);
+        }
+    }
+}
+
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(300))]
 
