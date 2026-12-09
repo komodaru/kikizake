@@ -486,6 +486,44 @@ fn png_crc_is_ignored_and_bad_adler_zeroes_pixels() {
     assert_eq!(rows_of(&img), vec![vec![0, 0], vec![0, 0]]);
 }
 
+
+
+
+/// Every cut length of a PNG has the measured boundary behavior: no complete signature selects
+/// no decoder; before the first IDAT data byte the PNG decoder is unknown; after that the frame
+/// exists, only whole inflated rows are kept, bytes of a later truncated IDAT do not count, and
+/// once that later IDAT is whole the picture is complete even before IEND.
+#[test]
+fn png_short_files_follow_exact_cut_boundaries() {
+    let mut filtered = Vec::new();
+    for y in 0..3u8 {
+        filtered.push(0);
+        filtered.extend((0..20u8).map(|x| x + y * 50 + 1));
+    }
+    let full = png_test_file(20, 3, 8, 0, false, &[], &filtered);
+    assert_eq!(full.len(), 143);
+    let row = |base: u8| (0..20u8).map(|x| x + base).collect::<Vec<u8>>();
+    let zero = vec![0u8; 20];
+    for cut in 0..full.len() {
+        let got = wi::decode(&full[..cut]).unwrap();
+        if cut < 8 {
+            assert_eq!(match got { Err(hr) => hr, Ok(_) => panic!("cut {cut} decoded") }, wi::COMPONENT_NOT_FOUND, "cut {cut}");
+        } else if cut < 42 {
+            assert_eq!(match got { Err(hr) => hr, Ok(_) => panic!("cut {cut} decoded") }, wi::UNKNOWN_IMAGE_FORMAT, "cut {cut}");
+        } else {
+            let img = got.unwrap().frames[0].clone().unwrap().pixels().unwrap();
+            let want = if cut < 69 {
+                vec![zero.clone(), zero.clone(), zero.clone()]
+            } else if cut < 131 {
+                vec![row(1), zero.clone(), zero.clone()]
+            } else {
+                vec![row(1), row(51), row(101)]
+            };
+            assert_eq!(rows_of(&img), want, "cut {cut}");
+        }
+    }
+}
+
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(300))]
 
