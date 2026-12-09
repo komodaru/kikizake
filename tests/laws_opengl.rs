@@ -5065,6 +5065,110 @@ fn polygon_stipple_masks_window_coordinates_exactly() {
 
 
 
+
+/// Initial RGBA lighting is recomputed independently in the measured operation order: the
+/// object normal is multiplied by the modelview upper 3x3 inverse in float64 and rounded to
+/// float32, GL_LIGHT0 is the directional light (0,0,1), the initial scene ambient is multiplied
+/// by the initial or color-tracked material ambient, diffuse adds 0.8 times max(n.L,0), every
+/// channel clamps at the vertex, and alpha is diffuse alpha. Feedback raw bits expose the exact
+/// vertex color without raster interpolation. The cases cover inverse scaling, singular-matrix
+/// retention, GL_NORMALIZE, clamping, color material, alpha, and disabled lighting/light0.
+#[test]
+fn initial_rgba_lighting_bits_are_exact() {
+    let inverse_normal = |n: [f32; 3], scale: [f32; 3]| {
+        let a = |r: usize, c: usize| f64::from(if r == c { scale[r] } else { 0.0 });
+        let det = a(0, 0) * (a(1, 1) * a(2, 2) - a(1, 2) * a(2, 1)) - a(0, 1) * (a(1, 0) * a(2, 2) - a(1, 2) * a(2, 0)) + a(0, 2) * (a(1, 0) * a(2, 1) - a(1, 1) * a(2, 0));
+        if det == 0.0 { return n; }
+        let inv = |r: usize, c: usize| {
+            let (r1, r2) = ((c + 1) % 3, (c + 2) % 3);
+            let (c1, c2) = ((r + 1) % 3, (r + 2) % 3);
+            (a(r1, c1) * a(r2, c2) - a(r1, c2) * a(r2, c1)) / det
+        };
+        let nf = n.map(f64::from);
+        std::array::from_fn(|k| (0..3).map(|i| nf[i] * inv(i, k)).sum::<f64>() as f32)
+    };
+    let reference = |normal: [f32; 3], scale: [f32; 3], normalize: bool, color_mat: bool, color: [f32; 4], light0: bool, lighting: bool| {
+        if !lighting { return color; }
+        let mut n = inverse_normal(normal, scale);
+        if normalize {
+            let len = n.iter().map(|v| v * v).sum::<f32>().sqrt();
+            if len > 0.0 { n = n.map(|v| v / len); }
+        }
+        let (ambient, diffuse) = if color_mat { (color, color) } else { ([0.2, 0.2, 0.2, 1.0], [0.8, 0.8, 0.8, 1.0]) };
+        let scene_ambient = f32::from_bits(0x3e4c_cccf);
+        let mut lit = ambient.map(|v| scene_ambient * v);
+        if light0 {
+            let cosine = ((n[0] * 0.0 + n[1] * 0.0) + n[2] * 1.0).max(0.0);
+            for k in 0..3 { lit[k] += (cosine * 1.0) * diffuse[k]; }
+        }
+        lit = lit.map(|v| v.clamp(0.0, 1.0));
+        lit[3] = diffuse[3].clamp(0.0, 1.0);
+        lit
+    };
+    for (normal, scale, normalize, color_mat, color, light0, lighting) in [
+        ([0.0, 0.0, 1.0], [1.0, 1.0, 1.0], false, false, [1.0; 4], true, true),
+        ([0.0, 0.0, -1.0], [1.0, 1.0, 1.0], false, false, [1.0; 4], true, true),
+        ([0.0, 0.0, 0.5], [1.0, 1.0, 1.0], false, false, [1.0; 4], true, true),
+        ([0.0, 0.0, 1.0], [2.0, 4.0, 2.0], false, false, [1.0; 4], true, true),
+        ([0.0, 0.0, 0.75], [1.0, 1.0, 0.0], false, false, [1.0; 4], true, true),
+        ([0.0, 0.0, 1.0], [2.0, 4.0, 2.0], true, false, [1.0; 4], true, true),
+        ([0.0, 0.0, 1.0], [1.0, 1.0, 1.0], false, true, [0.5, 0.25, 1.0, 0.75], true, true),
+        ([0.0, 0.0, 1.0], [1.0, 1.0, 1.0], false, true, [0.5, 0.25, 1.0, 0.75], false, true),
+        ([0.0, 0.0, 2.0], [1.0, 1.0, 1.0], false, false, [1.0; 4], true, true),
+        ([0.0, 0.0, 1.0], [1.0, 1.0, 1.0], false, false, [0.25, 0.5, 0.75, 0.5], true, false),
+    ] {
+        let mut body = String::from("gl glColor4f ");
+        body += &color.map(|v| v.to_string()).join(" ");
+        if lighting { body += "\ngl glEnable 0xb50"; }
+        if light0 { body += "\ngl glEnable 0x4000"; }
+        if color_mat { body += "\ngl glEnable 0xb57"; }
+        if normalize { body += "\ngl glEnable 0xba1"; }
+        body += &format!("\ngl glScalef {} {} {}\ngl glNormal3f {} {} {}", scale[0], scale[1], scale[2], normal[0], normal[1], normal[2]);
+        body += "\nglp glFeedbackBuffer ii 64 0x602 obuf\nglr glRenderMode i i 0x1c01\ngl glBegin 0\ngl glVertex3f 0 0 0\ngl glEnd\nglr glRenderMode i i 0x1c00\nglobuf u 8\nglerr";
+        let out = gl_law_run(&body);
+        let want_color = reference(normal, scale, normalize, color_mat, color, light0, lighting).map(|v| (v.clamp(0.0, 1.0) * 255.0) * (1.0 / 255.0));
+        let want = format!("obuf 1155538944 1090519040 1090519040 1056964608 {}", want_color.map(|v| v.to_bits().to_string()).join(" "));
+        assert_eq!(out[1], "ret 0");
+        assert_eq!(out[2], "ret 8");
+        assert_eq!(out[3], want, "normal {normal:?} scale {scale:?}");
+        assert_eq!(out[4], "glerr 0");
+    }
+
+    // At 0.0032 the lit red channel is just below 1/255: the lit polygon's measured
+    // floor(c*255+1/32) stores 1 where plain truncation would store 0.
+    let color = [0.0032f32, 0.0, 0.0, 1.0];
+    let lit = reference([0.0, 0.0, 1.0], [1.0; 3], false, true, color, true, true);
+    let body = format!("gl glColor4f {} {} {} {}
+gl glEnable 0xb50
+gl glEnable 0x4000
+gl glEnable 0xb57
+gl glNormal3f 0 0 1
+gl glRectf -0.5 -0.5 0.5 0.5
+glread 8 8 1 1 0x1908 0x1401 4
+glerr", color[0], color[1], color[2], color[3]);
+    let out = gl_law_run(&body);
+    let red = (lit[0].clamp(0.0, 1.0) * 255.0 + 1.0 / 32.0).floor() as u32;
+    assert_eq!(red, 1);
+    assert_eq!(&out[1], &format!("read {red:02x}0000ff"));
+    assert_eq!(out[2], "glerr 0");
+}
+
+/// Initial color-index lighting has material indices ambient 0, diffuse 1 and specular 1: with
+/// no enabled light or a back-facing normal the feedback index is exactly 0; full alignment with
+/// GL_LIGHT0 reaches exactly the specular index 1.
+#[test]
+fn initial_color_index_lighting_indices_are_exact() {
+    for (light0, z, want) in [(false, 1.0, 0.0f32), (true, -1.0, 0.0), (true, 1.0, 1.0)] {
+        let mut body = String::from("case index\nglctx 8 choose 0x38 1 8 0 0 0 0\ngl glEnable 0xb50\n");
+        if light0 { body += "gl glEnable 0x4000\n"; }
+        body += &format!("gl glNormal3f 0 0 {z}\nglp glFeedbackBuffer ii 64 0x602 obuf\nglr glRenderMode i i 0x1c01\ngl glBegin 0\ngl glVertex3f 0 0 0\ngl glEnd\nglr glRenderMode i i 0x1c00\nglobuf u 8\nglerr\nend\n");
+        let cases = kikizake::case::parse_cases(&body);
+        let out = kikizake::model::run_case(&cases[0]).unwrap();
+        let bits = out[3].strip_prefix("obuf ").unwrap().split_whitespace().nth(4).unwrap().parse::<u32>().unwrap();
+        assert_eq!(f32::from_bits(bits), want, "light0 {light0} z {z}");
+    }
+}
+
 /// Polygon-family primitives are exactly their clipped triangle fans. This independently
 /// performs the measured ordered half-space cuts (x-, x+, y-, y+, z-, z+), interpolating every
 /// coordinate from the inside endpoint in float32, expands GL_POLYGON/GL_QUADS fans and the
