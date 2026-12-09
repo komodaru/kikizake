@@ -392,6 +392,57 @@ fn flush_reports_first_fault_with_captured_tags_and_clears_it() {
     assert!(out.iter().any(|line| line == "mesh 00000000"), "{out:?}");
 }
 
+
+fn extend_index_reference(mode: &str, i: i64, n: i64) -> usize {
+    let k = match mode {
+        "clamp" => i.clamp(0, n - 1),
+        "wrap" => i.rem_euclid(n),
+        "mirror" => {
+            let p = i.rem_euclid(2 * n);
+            if p < n { p } else { 2 * n - 1 - p }
+        }
+        _ => unreachable!(),
+    };
+    k as usize
+}
+
+/// A bitmap brush samples the inverse brush transform at pixel centers, nearest-neighbor, and
+/// resolves out-of-range texels independently in x and y. Every ordered pair of extend modes is
+/// checked on a lattice that crosses several periods, together with scale/translation matrices.
+#[test]
+fn bitmap_brush_nearest_extend_matrix_is_exact() {
+    let source = [[10u8, 20, 30, 255], [40, 50, 60, 255], [70, 80, 90, 255], [100, 110, 120, 255]];
+    let hex = pixels_hex(&source);
+    for ex in ["clamp", "wrap", "mirror"] {
+        for ey in ["clamp", "wrap", "mirror"] {
+            for matrix in [None, Some([2.0f32, 0.0, 0.0, 2.0, 1.0, 1.0]), Some([0.5, 0.0, 0.0, 1.5, -1.25, 0.75])] {
+                let suffix = matrix.map(|m| format!(" {} {} {} {} {} {}", m[0], m[1], m[2], m[3], m[4], m[5])).unwrap_or_default();
+                let out = run(&format!("d2target 6 5\nd2bmp 0 2 2 {hex}\nd2bbrush 0 0 0 6 5 {ex} {ey} nearest{suffix}\nd2read\n"));
+                let rows: Vec<&str> = out.iter().filter(|line| line.len() == 48 && line.chars().all(|c| c.is_ascii_hexdigit())).map(String::as_str).collect();
+                let m = matrix.unwrap_or([1.0, 0.0, 0.0, 1.0, 0.0, 0.0]);
+                let mut want = Vec::new();
+                for y in 0..5i64 {
+                    let mut row = String::new();
+                    for x in 0..6i64 {
+                        let (cx, cy) = (x as f64 + 0.5, y as f64 + 0.5);
+                        let det = f64::from(m[0]) * f64::from(m[3]) - f64::from(m[1]) * f64::from(m[2]);
+                        let (px, py) = (cx - f64::from(m[4]), cy - f64::from(m[5]));
+                        let u = (f64::from(m[3]) * px - f64::from(m[2]) * py) / det;
+                        let v = (-f64::from(m[1]) * px + f64::from(m[0]) * py) / det;
+                        let ix = extend_index_reference(ex, u.floor() as i64, 2);
+                        let iy = extend_index_reference(ey, v.floor() as i64, 2);
+                        for byte in source[iy * 2 + ix] {
+                            row += &format!("{byte:02x}");
+                        }
+                    }
+                    want.push(row);
+                }
+                assert_eq!(rows, want.iter().map(String::as_str).collect::<Vec<_>>(), "{ex}/{ey} {matrix:?}");
+            }
+        }
+    }
+}
+
 proptest! {
     #[test]
     fn hollow_figures_preserve_filled_queries(
