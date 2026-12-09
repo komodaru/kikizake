@@ -3533,3 +3533,58 @@ fn nonfinite_strokes_are_suppressed_and_targets_recover() {
     assert_eq!(pixels(&infinite), pixels(&clamped));
     assert_ne!(pixels(&infinite), unchanged, "infinite radii still stroke");
 }
+/// Widening and stroke widening are fixed by the complete native widening matrix. The matrix
+/// covers the rectangle fast path, compact equal-radius figures, elliptic pens, cubic tangents,
+/// arcs and joins, reversals, transforms, dashes and custom dash edges, caps and joins, hollow
+/// figures, nonfinite inputs, skipped short segments, closed seams, world matrices, and stroke
+/// rasterization through the widened figures. It runs every widening/stroke case from the main
+/// and specialized suites and compares the whole recorded Windows output.
+#[test]
+fn widen_and_stroke_native_case_matrix_is_exact() {
+    fitted();
+    let suites = [
+        ("d2d", include_str!("../cases/d2d.txt"), include_str!("../golden/d2d-32/stdout.txt").replace("\r\n", "\n")),
+        ("d2dlimits", include_str!("../cases/d2dlimits.txt"), include_str!("../golden/d2dlimits-32/stdout.txt").replace("\r\n", "\n")),
+        ("d2dwidendash", include_str!("../cases/d2dwidendash.txt"), include_str!("../golden/d2dwidendash-32/stdout.txt").replace("\r\n", "\n")),
+        ("d2dwidendashcurve", include_str!("../cases/d2dwidendashcurve.txt"), include_str!("../golden/d2dwidendashcurve-32/stdout.txt").replace("\r\n", "\n")),
+        ("d2dwidenstyle", include_str!("../cases/d2dwidenstyle.txt"), include_str!("../golden/d2dwidenstyle-32/stdout.txt").replace("\r\n", "\n")),
+        ("d2dwidenworld", include_str!("../cases/d2dwidenworld.txt"), include_str!("../golden/d2dwidenworld-32/stdout.txt").replace("\r\n", "\n")),
+        ("d2droundturn", include_str!("../cases/d2droundturn.txt"), include_str!("../golden/d2droundturn-32/stdout.txt").replace("\r\n", "\n")),
+    ];
+    fn input_case<'a>(cases: &'a str, name: &str) -> &'a str {
+        let start = format!("case {name}\n");
+        let at = cases.find(&start).unwrap_or_else(|| panic!("missing input case {name}"));
+        let rest = &cases[at..];
+        let end = rest.find("\nend\n").unwrap_or_else(|| panic!("unterminated input case {name}")) + "\nend\n".len();
+        &rest[..end]
+    }
+    let golden_case = |golden: &str, name: &str| {
+        let start = format!("case {name}\n");
+        let at = golden.find(&start).unwrap_or_else(|| panic!("missing golden case {name}")) + start.len();
+        let rest = &golden[at..];
+        let end = rest.find("\ncase ").map_or(rest.len(), |k| k + 1);
+        let mut lines = rest[..end].lines().map(str::to_string).collect::<Vec<_>>();
+        if lines.last().is_some_and(|line| line == "done") {
+            lines.pop();
+        }
+        lines
+    };
+    let mut total = 0usize;
+    for (suite, cases, golden) in suites {
+        let specialized = suite != "d2d" && suite != "d2dlimits";
+        let names: Vec<String> = cases.lines().filter_map(|line| {
+            let name = line.strip_prefix("case ")?;
+            (specialized || name.starts_with("widen") || name.starts_with("strk") || name.starts_with("stroke")).then(|| name.to_string())
+        }).collect();
+        assert!(!names.is_empty(), "no widening cases in {suite}");
+        total += names.len();
+        for name in names {
+            let parsed = parse_cases(input_case(cases, &name));
+            assert_eq!(parsed.len(), 1, "{suite}/{name}");
+            let got = run_case(&parsed[0]).unwrap();
+            let want = golden_case(&golden, &name);
+            assert_eq!(got, want, "native widening case {suite}/{name}");
+        }
+    }
+    assert!(total >= 900, "the widening matrix itself is incomplete: {total}");
+}
