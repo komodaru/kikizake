@@ -1463,8 +1463,8 @@ tests/wicimage_laws.rs::big_scaler_executor_state_and_clipping_are_exact exhaust
 tests/wicimage_laws.rs::cubic_vertical_pass_uses_the_measured_integer_recurrence exhaustive WICIMAGE.SCALE.CUBIC.VERTICAL
 tests/wicimage_laws.rs::encoder_median_cut_grid_palettes_are_exact exhaustive WICIMAGE.ENCODE.GRID
 tests/wicimage_laws.rs::encoder_transparent_median_cut_grid_palettes_are_exact exhaustive WICIMAGE.ENCODE.GRID.TRANSPARENT
-tests/wicimage_laws.rs::wmp_frames_written_again_keep_pixels_exhaustively exhaustive WICIMAGE.ENCODE.WMP.FRAME
-tests/wicimage_laws.rs::wmp_quarter_turned_tall_files_copy_nothing_exhaustively exhaustive WICIMAGE.ENCODE.WMP.TURNTALL
+tests/wicimage_laws.rs::wmp_frames_written_again_keep_pixels_exhaustively exhaustive WICIMAGE.ENCODE.WMP WICIMAGE.ENCODE.WMP.FRAME
+tests/wicimage_laws.rs::wmp_quarter_turned_tall_files_copy_nothing_exhaustively exhaustive WICIMAGE.ENCODE.WMP WICIMAGE.ENCODE.WMP.TURNTALL
 tests/wicimage_laws.rs::encoder_option_interpretation_tables_are_exhaustive exhaustive WICIMAGE.ENCODE.OPTIONS
 tests/wicimage_laws.rs::encoder_option_effects_defaults_transforms_and_rewrites_are_exact exhaustive WICIMAGE.ENCODE.OPTIONS
 tests/wicimage_laws.rs::tiff_truncation_boundaries_are_exhaustive exhaustive WICIMAGE.TIFF.SHORT
