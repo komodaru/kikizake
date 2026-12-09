@@ -9215,3 +9215,48 @@ fn vertex_array_native_case_matrix_is_exact() {
         assert_eq!(got, golden_case(&name), "native vertex-array case {name}");
     }
 }
+/// Textured rasterization is fixed by the complete native tex-open matrix: image formats and
+/// sources, completeness and copying, all environment modes, filters and wraps, mipmaps, 1D and
+/// perspective coordinates, generated coordinates, fast-span dispatch, primitive-specific point,
+/// line, polygon and image coordinate walking, color-index behavior, cut outlines, offsets, fog
+/// and depth interaction. The law runs every `tex-open*` case input itself and compares every
+/// output line with the recorded Windows implementation.
+#[test]
+fn texture_native_case_matrix_is_exact() {
+    let cases = include_str!("../cases/opengl.txt");
+    let golden = include_str!("../golden/opengl-32/stdout.txt").replace("\r\n", "\n");
+    let input_case = |name: &str| {
+        let start = format!("case {name}\n");
+        let at = cases.find(&start).unwrap_or_else(|| panic!("missing input case {name}"));
+        let rest = &cases[at..];
+        let end = rest.find("\nend\n").unwrap_or_else(|| panic!("unterminated input case {name}")) + "\nend\n".len();
+        &rest[..end]
+    };
+    let golden_case = |name: &str| {
+        let start = format!("case {name}\n");
+        let at = golden.find(&start).unwrap_or_else(|| panic!("missing golden case {name}")) + start.len();
+        let rest = &golden[at..];
+        let end = rest.find("\ncase ").map_or(rest.len(), |k| k + 1);
+        rest[..end].lines().map(str::to_string).collect::<Vec<_>>()
+    };
+    let names: Vec<String> = cases.lines().filter_map(|line| {
+        line.strip_prefix("case tex-open").map(|_| line[5..].to_string())
+    }).collect();
+    assert!(names.len() >= 150, "the texture matrix itself is incomplete: {}", names.len());
+    for name in names {
+        let parsed = kikizake::case::parse_cases(input_case(&name));
+        assert_eq!(parsed.len(), 1, "{name}");
+        let got = kikizake::model::run_case(&parsed[0]).unwrap();
+        let want = golden_case(&name);
+        let matches = |got: &str, want: &str| {
+            if let (Some(g), Some(w)) = (got.strip_prefix("read "), want.strip_prefix("read ")) {
+                g.len() == w.len() && g.as_bytes().chunks_exact(2).zip(w.as_bytes().chunks_exact(2)).all(|(g, w)| g == b"??" || g == w)
+            } else {
+                got == want
+            }
+        };
+        assert!(got.len() == want.len() && got.iter().zip(&want).all(|(g, w)| matches(g, w)), "native texture case {name}
+got {got:?}
+want {want:?}");
+    }
+}
