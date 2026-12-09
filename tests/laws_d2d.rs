@@ -444,6 +444,61 @@ fn bitmap_brush_nearest_extend_matrix_is_exact() {
 }
 
 
+
+/// DrawBitmap nearest sampling evaluates the destination-to-source affine mapping at each pixel
+/// center, floors the source coordinates, and clamps texel indices independently in x and y.
+/// Aligned integer destinations make the filled device-pixel set exact; fractional source rectangles
+/// exercise the scaling lattice in both directions.
+#[test]
+fn bitmap_draw_nearest_sampling_matches_independent_reference() {
+    let (tw, th, sw, sh) = (8usize, 7usize, 4usize, 3usize);
+    let clear = [3u8, 2, 1, 255];
+    let source: Vec<[u8; 4]> = (0..sw * sh).map(|i| {
+        let v = (11 + i * 19) as u8;
+        [v, v ^ 0x55, v.rotate_left(2), 255]
+    }).collect();
+    let source_hex = pixels_hex(&source);
+    let cases: [([f32; 4], [f32; 4]); 5] = [
+        ([0.0, 0.0, 4.0, 3.0], [0.0, 0.0, 4.0, 3.0]),
+        ([1.0, 1.0, 7.0, 6.0], [0.25, 0.5, 3.75, 2.5]),
+        ([0.0, 0.0, 8.0, 7.0], [0.5, 0.25, 3.5, 2.75]),
+        ([2.0, 0.0, 5.0, 4.0], [1.0, 0.0, 4.0, 3.0]),
+        ([0.0, 2.0, 8.0, 5.0], [3.5, 2.5, 0.5, 0.25]),
+    ];
+    for (dst, src) in cases {
+        let out = run(&format!(
+            "d2target {tw} {th}\nd2aa aliased\nd2clear {} {} {} {}\nd2bmp 0 {sw} {sh} {source_hex}\nd2drawbmp 0 {} {} {} {} 1 nearest {} {} {} {}\nd2read\n",
+            clear[2], clear[1], clear[0], clear[3],
+            dst[0], dst[1], dst[2], dst[3], src[0], src[1], src[2], src[3]
+        ));
+        let rows: Vec<&str> = out.iter().filter(|line| line.len() == tw * 8 && line.chars().all(|c| c.is_ascii_hexdigit())).map(String::as_str).collect();
+        let ordered_src = [src[0].min(src[2]), src[1].min(src[3]), src[0].max(src[2]), src[1].max(src[3])];
+        let mut want = Vec::new();
+        for y in 0..th {
+            let mut row = String::new();
+            for x in 0..tw {
+                let inside = x as f32 >= dst[0] && (x as f32) < dst[2] && y as f32 >= dst[1] && (y as f32) < dst[3];
+                let px = if inside {
+                    let cx = x as f64 + 0.5;
+                    let cy = y as f64 + 0.5;
+                    let u = f64::from(ordered_src[0]) + (cx - f64::from(dst[0])) * f64::from(ordered_src[2] - ordered_src[0]) / f64::from(dst[2] - dst[0]);
+                    let v = f64::from(ordered_src[1]) + (cy - f64::from(dst[1])) * f64::from(ordered_src[3] - ordered_src[1]) / f64::from(dst[3] - dst[1]);
+                    let ix = (u.floor() as i64).clamp(0, sw as i64 - 1) as usize;
+                    let iy = (v.floor() as i64).clamp(0, sh as i64 - 1) as usize;
+                    source[iy * sw + ix]
+                } else {
+                    clear
+                };
+                for byte in px {
+                    row += &format!("{byte:02x}");
+                }
+            }
+            want.push(row);
+        }
+        assert_eq!(rows, want.iter().map(String::as_str).collect::<Vec<_>>(), "dst {dst:?} src {src:?}");
+    }
+}
+
 /// The first fault is sticky and suppresses later ordinary drawing until flush. A fill attempted
 /// in the faulted state leaves the previously cleared pixels byte-for-byte unchanged.
 #[test]

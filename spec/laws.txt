@@ -1498,3 +1498,4 @@ tests/laws_opengl.rs::reads_outside_window_leave_output_bytes_untouched exhausti
 tests/laws_opengl.rs::read_buffer_bounds_skip_only_out_of_bounds_elements exhaustive GL.READ.BUFFER
 tests/laws_opengl.rs::stencil_read_type_table_is_exact exhaustive GL.READ.STENCIL
 tests/laws_opengl.rs::bitmap_type_is_rejected_for_non_index_reads exhaustive GL.READ.BITMAP
+tests/laws_d2d.rs::bitmap_draw_nearest_sampling_matches_independent_reference exhaustive D2D.BITMAP.NEAREST
