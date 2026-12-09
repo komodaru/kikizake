@@ -5840,6 +5840,19 @@ fn pixel_transfer_depth_and_index_shift_are_exact() {
 
 /// a positively zoomed image pixel covers the measured rectangle of window pixels; fractional zoom
 /// selects the source pixel containing each covered center.
+/// GL_NEVER rejects every depth comparison, even a fragment strictly below the cleared depth,
+/// so the color buffer remains at its initial value.
+#[test]
+fn depth_never_rejects_every_fragment() {
+    let z = float_seed_in(0.1, 0.3);
+    let body = format!(
+        "gl glEnable 0xb71\ngl glDepthFunc 0x200\ngl glClearDepth 1\ngl glClear 0x100\ngl glColor3f 1 0 0\ngl glRasterPos2f -1 -1\ngldraw 1 1 0x1902 0x1406 {} 4\nglread 0 0 1 1 0x1902 0x1401 1\nglerr",
+        z
+    );
+    let out = gl_law_run(&body);
+    assert_eq!(&out[1..], ["read ff", "glerr 0"]);
+}
+
 #[test]
 fn draw_pixel_zoom_rectangle_rules_are_exact() {
     let seed = 23i64;
