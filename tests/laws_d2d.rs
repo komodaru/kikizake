@@ -17,6 +17,207 @@ fn run(text: &str) -> Vec<String> {
     run_case(&parse_cases(&format!("case p\n{text}end\n"))[0]).unwrap()
 }
 
+/// Rectangle fills use the measured fixed-point rules exactly: the rectangle is put in order,
+/// transformed by the device matrix, rounded to the nearest 1/256 pixel with ties to even, and
+/// either half-open sampled on the aliased 28.4 grid or coverage-counted on the antialiased
+/// 8x8 sample grid. The independent reference checks every ordered, reversed, degenerate,
+/// fractional, edge-tied, negative and off-screen pair in a finite lattice under identity,
+/// scaled/translated, reflected, dpi-scaled, and axis-swapped device matrices, together with
+/// the wide-clipping and nonfinite-input boundaries.
+#[test]
+fn rectangle_fill_fixed_point_grid_is_exact() {
+    let ceil_div = |a: i64, b: i64| -(-a).div_euclid(b);
+    let expected = |rect: [f32; 4], matrix: [f32; 6], dpi: (f32, f32)| {
+        let mut m = matrix;
+        if dpi != (96.0, 96.0) {
+            let (sx, sy) = (dpi.0 / 96.0, dpi.1 / 96.0);
+            m = [m[0] * sx, m[1] * sy, m[2] * sx, m[3] * sy, m[4] * sx, m[5] * sy];
+        }
+        let (l, r) = if rect[0] <= rect[2] { (rect[0], rect[2]) } else { (rect[2], rect[0]) };
+        let (t, b) = if rect[1] <= rect[3] { (rect[1], rect[3]) } else { (rect[3], rect[1]) };
+        let apply = |x: f32, y: f32| (x * m[0] + y * m[2] + m[4], x * m[1] + y * m[3] + m[5]);
+        let corners = [apply(l, t), apply(r, t), apply(r, b), apply(l, b)];
+        let x0 = corners.iter().map(|p| p.0).fold(f32::INFINITY, f32::min);
+        let x1 = corners.iter().map(|p| p.0).fold(f32::NEG_INFINITY, f32::max);
+        let y0 = corners.iter().map(|p| p.1).fold(f32::INFINITY, f32::min);
+        let y1 = corners.iter().map(|p| p.1).fold(f32::NEG_INFINITY, f32::max);
+        // The measured solid-rectangle path first rounds each device edge to the nearest
+        // 1/256 pixel with ties to even, then places pixel centers on the 28.4 integers.
+        let edge = |v: f32| {
+            let rounded = (f64::from(v) * 256.0).round_ties_even() / 256.0;
+            (16.0 * rounded - 8.0).ceil() as i64
+        };
+        let (xa, xb) = (ceil_div(edge(x0), 16), ceil_div(edge(x1), 16));
+        let (ya, yb) = (ceil_div(edge(y0), 16), ceil_div(edge(y1), 16));
+        let mut rows = vec!["00000000".repeat(12); 8];
+        for y in ya.max(0)..yb.min(8) {
+            for x in xa.max(0)..xb.min(12) {
+                let mut row = rows[y as usize].clone().into_bytes();
+                row[x as usize * 8..x as usize * 8 + 8].copy_from_slice(b"0000ffff");
+                rows[y as usize] = String::from_utf8(row).unwrap();
+            }
+        }
+        rows
+    };
+    let edges = [-0.5f32, 0.0, 0.5, 1.25, 3.0, 10.5];
+    let mut rects = Vec::new();
+    for &x0 in &edges {
+        for &x1 in &edges {
+            for &y0 in &edges {
+                for &y1 in &edges {
+                    rects.push([x0, y0, x1, y1]);
+                }
+            }
+        }
+    }
+    // Half-open edge ties exactly halfway between two 1/256 grid points. Several pixel
+    // positions are needed because round-ties-to-even alternates at adjacent grid points.
+    for x in [0.5f32, 1.5, 2.5, 3.5] {
+        for side in [-1.0f32, 1.0] {
+            let tie = x + side / 512.0;
+            rects.push([tie, 0.5, 8.5, 3.5]);
+            rects.push([0.5, 0.5, tie, 3.5]);
+            rects.push([0.5, tie, 8.5, 3.5]);
+            rects.push([0.5, 0.5, 8.5, tie]);
+        }
+    }
+    let contexts: [(&str, [f32; 6], (f32, f32)); 5] = [
+        ("", [1.0, 0.0, 0.0, 1.0, 0.0, 0.0], (96.0, 96.0)),
+        ("d2xform 2 0 0 1 1.25 -0.75\n", [2.0, 0.0, 0.0, 1.0, 1.25, -0.75], (96.0, 96.0)),
+        ("d2xform -1 0 0 2 10.25 3.5\n", [-1.0, 0.0, 0.0, 2.0, 10.25, 3.5], (96.0, 96.0)),
+        ("d2dpi 72 144\nd2xform 1.5 0 0 0.75 0.25 1.5\n", [1.5, 0.0, 0.0, 0.75, 0.25, 1.5], (72.0, 144.0)),
+        ("d2xform 0 1 -1 0 10.25 1.5\n", [0.0, 1.0, -1.0, 0.0, 10.25, 1.5], (96.0, 96.0)),
+    ];
+    for (context, matrix, dpi) in contexts {
+        let mut input = String::from("d2target 12 8\nd2aa aliased\n");
+        input.push_str(context);
+        for r in &rects {
+            input.push_str(&format!("d2clear 0 0 0 0\nd2fill {} {} {} {} 255 0 0 255\nd2read\n", r[0], r[1], r[2], r[3]));
+        }
+        let out = run(&input);
+        let mut at = 0;
+        for r in &rects {
+            while at < out.len() && !out[at].starts_with("px ") { at += 1; }
+            assert!(at < out.len(), "no pixels for {r:?}");
+            let got = &out[at + 1..at + 9];
+            let want = expected(*r, matrix, dpi);
+            assert_eq!(got, want.as_slice(), "rect {r:?} matrix {matrix:?} dpi {dpi:?}");
+            at += 9;
+        }
+    }
+
+    // Per-primitive antialiasing uses the same rounded device edges before coverage. In the
+    // 8x8 sample grid an axis-aligned rectangle covers the product of its sample spans; the
+    // opaque red channel and alpha are the fill coverage byte.
+    let aa_expected = |rect: [f32; 4], matrix: [f32; 6], dpi: (f32, f32)| {
+        let mut m = matrix;
+        if dpi != (96.0, 96.0) {
+            let (sx, sy) = (dpi.0 / 96.0, dpi.1 / 96.0);
+            m = [m[0] * sx, m[1] * sy, m[2] * sx, m[3] * sy, m[4] * sx, m[5] * sy];
+        }
+        let (l, r) = if rect[0] <= rect[2] { (rect[0], rect[2]) } else { (rect[2], rect[0]) };
+        let (t, b) = if rect[1] <= rect[3] { (rect[1], rect[3]) } else { (rect[3], rect[1]) };
+        let apply = |x: f32, y: f32| (x * m[0] + y * m[2] + m[4], x * m[1] + y * m[3] + m[5]);
+        let corners = [apply(l, t), apply(r, t), apply(r, b), apply(l, b)];
+        let x0 = corners.iter().map(|p| p.0).fold(f32::INFINITY, f32::min);
+        let x1 = corners.iter().map(|p| p.0).fold(f32::NEG_INFINITY, f32::max);
+        let y0 = corners.iter().map(|p| p.1).fold(f32::INFINITY, f32::min);
+        let y1 = corners.iter().map(|p| p.1).fold(f32::NEG_INFINITY, f32::max);
+        let snap = |v: f32| {
+            let rounded = (f64::from(v) * 256.0).round_ties_even() / 256.0;
+            (16.0 * rounded).ceil() as i64 - 1
+        };
+        let (xa, xb) = (ceil_div(snap(x0), 2), ceil_div(snap(x1), 2));
+        let (ya, yb) = (ceil_div(snap(y0), 2), ceil_div(snap(y1), 2));
+        let mut rows = vec!["00000000".repeat(12); 8];
+        for py in 0..8i64 {
+            for px in 0..12i64 {
+                let xn = (xb.min((px + 1) * 8) - xa.max(px * 8)).max(0) as u32;
+                let yn = (yb.min((py + 1) * 8) - ya.max(py * 8)).max(0) as u32;
+                let n = xn * yn;
+                if n != 0 {
+                    let k = (n * 4 * 255 + 0x80) >> 8;
+                    let pxhex = format!("0000{k:02x}{k:02x}");
+                    let mut row = rows[py as usize].clone().into_bytes();
+                    row[px as usize * 8..px as usize * 8 + 8].copy_from_slice(pxhex.as_bytes());
+                    rows[py as usize] = String::from_utf8(row).unwrap();
+                }
+            }
+        }
+        rows
+    };
+    for (context, matrix, dpi) in contexts {
+        let mut input = String::from("d2target 12 8\nd2aa per\n");
+        input.push_str(context);
+        for r in &rects {
+            input.push_str(&format!("d2clear 0 0 0 0\nd2fill {} {} {} {} 255 0 0 255\nd2read\n", r[0], r[1], r[2], r[3]));
+        }
+        let out = run(&input);
+        let mut at = 0;
+        for r in &rects {
+            while at < out.len() && !out[at].starts_with("px ") { at += 1; }
+            let got = &out[at + 1..at + 9];
+            assert_eq!(got, aa_expected(*r, matrix, dpi).as_slice(), "aa rect {r:?} matrix {matrix:?}");
+            at += 9;
+        }
+    }
+
+    // Once any device vertex passes the rectangle guard, the contour is clipped to the
+    // Y strip and then the X strip and rasterized without the nearest-1/256 step. For an
+    // axis-aligned rectangle the visible small-target result is the clamped edge range.
+    let wide_rows = |rect: [f32; 4]| {
+        let edge = |v: f32| (f64::from(v) * 16.0 - 8.0).ceil() as i64;
+        let guard = 524287.0f32;
+        let x0 = rect[0].min(rect[2]).clamp(-guard, guard);
+        let x1 = rect[0].max(rect[2]).clamp(-guard, guard);
+        let y0 = rect[1].min(rect[3]).clamp(-guard, guard);
+        let y1 = rect[1].max(rect[3]).clamp(-guard, guard);
+        let (xa, xb) = (ceil_div(edge(x0), 16), ceil_div(edge(x1), 16));
+        let (ya, yb) = (ceil_div(edge(y0), 16), ceil_div(edge(y1), 16));
+        let mut rows = vec!["00000000".repeat(12); 8];
+        for y in ya.max(0)..yb.min(8) {
+            for x in xa.max(0)..xb.min(12) {
+                let mut row = rows[y as usize].clone().into_bytes();
+                row[x as usize * 8..x as usize * 8 + 8].copy_from_slice(b"0000ffff");
+                rows[y as usize] = String::from_utf8(row).unwrap();
+            }
+        }
+        rows
+    };
+    let wide = [
+        [-1000000.0, -1000000.0, 1000000.0, 1000000.0],
+        [-1000000.0, 0.5, 1000000.0, 3.5],
+        [-1000000.0, 0.501, 1000000.0, 3.499],
+        [0.501, -1000000.0, 3.499, 1000000.0],
+    ];
+    let mut input = String::from("d2target 12 8\nd2aa aliased\n");
+    for r in &wide {
+        input.push_str(&format!("d2clear 0 0 0 0\nd2fill {} {} {} {} 255 0 0 255\nd2read\n", r[0], r[1], r[2], r[3]));
+    }
+    let out = run(&input);
+    let mut at = 0;
+    for r in &wide {
+        while at < out.len() && !out[at].starts_with("px ") { at += 1; }
+        let got = &out[at + 1..at + 9];
+        assert_eq!(got, wide_rows(*r).as_slice(), "wide rect {r:?}");
+        at += 9;
+    }
+
+    // A nonfinite rectangle or target transform leaves the destination untouched in both
+    // antialias modes; restoring a finite transform makes the session draw again.
+    for aa in ["aliased", "per"] {
+        for rect in ["0x7f800000 0 2 2", "0 0x7fc00000 2 2", "0 0 0xff800000 2"] {
+            let out = run(&format!("d2target 2 2\nd2aa {aa}\nd2clear 10 200 30 255\nd2fill {rect} 255 0 0 255\nd2read\n"));
+            let px = out.iter().position(|l| l.starts_with("px ")).unwrap();
+            assert_eq!(&out[px + 1..px + 3], ["1ec80aff".repeat(2).as_str(), "1ec80aff".repeat(2).as_str()], "{aa} {rect}");
+        }
+        let out = run(&format!("d2target 2 2\nd2aa {aa}\nd2clear 10 200 30 255\nd2xform 0x7f800000 0 0 1 0 0\nd2fill 0 0 2 2 255 0 0 255\nd2read\nd2xform 1 0 0 1 0 0\nd2fill 0 0 1 1 255 0 0 255\nd2read\n"));
+        let marks: Vec<usize> = out.iter().enumerate().filter_map(|(i, l)| l.starts_with("px ").then_some(i)).collect();
+        assert_eq!(&out[marks[0] + 1..marks[0] + 3], ["1ec80aff".repeat(2).as_str(), "1ec80aff".repeat(2).as_str()], "{aa} nonfinite transform");
+        assert_eq!(out[marks[1] + 1], format!("0000ffff{}", "1ec80aff"), "{aa} finite transform");
+    }
+}
+
 /// Each primitive fill entry point has the geometry fill's output and session state in both AA modes.
 #[test]
 fn primitive_fill_entry_points_agree() {
