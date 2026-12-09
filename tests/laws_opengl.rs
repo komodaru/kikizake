@@ -4762,6 +4762,119 @@ fn draw_format_component_order_table_is_exact() {
     assert_eq!(&out[1..out.len() - 1], want.as_slice(), "input {bytes:02x?}");
 }
 
+
+/// Stencil images write the integer element through the stencil write mask, leaving masked-out
+/// bits of the previous value intact. The lattice crosses several initial values, masks, and
+/// deterministic input byte patterns over independent window pixels.
+#[test]
+fn stencil_image_draw_write_mask_table_is_exact() {
+    let seeds = [1i64, 2, 3, 77];
+    let masks = [0xffu32, 0x0f, 0x80, 0x55, 0];
+    for initial in [0u32, 0x55, 0xaa, 0xff] {
+        let mut body = format!("gl glClearStencil {initial}\ngl glClear 0x400\n");
+        let mut cases = Vec::new();
+        for &seed in &seeds {
+            for &mask in &masks {
+                let n = cases.len();
+                cases.push((n % 16, n / 16, seed, mask));
+            }
+        }
+        for &(x, y, seed, mask) in &cases {
+            body.push_str(&format!(
+                "gl glStencilMask {mask:#x}\ngl glRasterPos2f {} {}\ngldraw 1 1 0x1901 0x1401 {seed} 1\n",
+                raster_ndc(x), raster_ndc(y)
+            ));
+        }
+        body.push_str("glread 0 0 16 16 0x1901 0x1401 256\nglerr");
+        let out = gl_law_run(&body);
+        assert_eq!(out.last().unwrap(), "glerr 0");
+        let gothex = out[out.len() - 2].strip_prefix("read ").unwrap().to_string();
+        let mut want = vec![initial; 256];
+        for &(x, y, seed, mask) in &cases {
+            let v = u32::from(generated_bytes(seed, 1)[0]);
+            want[y * 16 + x] = (initial & !mask) | (v & mask);
+        }
+        let wanthex: String = want.iter().map(|v| format!("{v:02x}")).collect();
+        assert_eq!(gothex, wanthex, "initial {initial}");
+    }
+}
+
+fn reference_depth_element(b: &[u8], t: u32) -> u64 {
+    let w = |n: usize| -> [u8; 4] {
+        let mut x = [0u8; 4];
+        x[..n].copy_from_slice(&b[..n]);
+        x
+    };
+    let z: f32 = match t {
+        0x1400 => (2.0 * f32::from(b[0] as i8) + 1.0) / 255.0,
+        0x1401 => f32::from(b[0]) / 255.0,
+        0x1402 => (2.0 * f32::from(i16::from_le_bytes([b[0], b[1]])) + 1.0) * (1.0 / 65535.0),
+        0x1403 => f32::from(u16::from_le_bytes([b[0], b[1]])) / 65535.0,
+        0x1404 => i32::from_le_bytes(w(4)) as f32 * (1.0 / 2_147_482_624.0),
+        0x1405 => return u64::from(u32::from_le_bytes(w(4)) & !1),
+        _ => f32::from_le_bytes(w(4)),
+    };
+    let z = if z.is_nan() { 0.0 } else { z.clamp(0.0, 1.0) };
+    ((z * 2_147_483_648.0) as u64) << 1
+}
+
+/// Depth images convert every scalar element type by the depth-element table and write the
+/// resulting fixed-point depth through the ordinary fragment depth path. UNSIGNED_INT is the raw
+/// even-bit-cleared word; the other types normalize or convert to float before fixed conversion.
+#[test]
+fn depth_image_element_type_table_is_exact() {
+    let types = [
+        (0x1400u32, 1usize), (0x1401, 1), (0x1402, 2), (0x1403, 2),
+        (0x1404, 4), (0x1405, 4), (0x1406, 4),
+    ];
+    for &(ty, size) in &types {
+        for seed in [3i64, 77, 266] {
+            let input = generated_bytes(seed, size);
+            let body = format!(
+                "gl glEnable 0xb71\ngl glDepthFunc 0x207\ngl glRasterPos2f -1 -1\ngldraw 1 1 0x1902 {ty:#x} {seed} {size}\nglread 0 0 1 1 0x1902 0x1405 4\nglerr"
+            );
+            let out = gl_law_run(&body);
+            assert_eq!(out.last().unwrap(), "glerr 0");
+            let want = (reference_depth_element(&input, ty) & 0xffff_ffff) as u32;
+            let wanthex: String = want.to_le_bytes().iter().map(|b| format!("{b:02x}")).collect();
+            assert_eq!(out[1], format!("read {wanthex}"), "type {ty:#x} seed {seed} input {input:02x?}");
+        }
+    }
+}
+
+
+/// GL_BITMAP index images expand each source bit to index zero or one in the selected bit order.
+/// In color-index mode the fragments are visible as color indices; as stencil indices the same
+/// bits write stencil zero or one. Byte-aligned rows isolate the bit ordering from row padding.
+#[test]
+fn bitmap_index_bit_order_and_target_tables_are_exact() {
+    for lsb in [0, 1] {
+        for seed in [5i64, 77] {
+            let bytes = generated_bytes(seed, 2);
+            let body = format!(
+                "gl glPixelStorei 0xcf5 1\ngl glPixelStorei 0xcf1 {lsb}\ngl glRasterPos2f -1 -1\ngldraw 8 2 0x1900 0x1a00 {seed} 2\nglread 0 0 8 2 0x1900 0x1401 16\nglerr"
+            );
+            let out = gl_ci_law_run(&body);
+            assert_eq!(out.last().unwrap(), "glerr 0");
+            let mut want = String::new();
+            for row in 0..2 {
+                for bit in 0..8 {
+                    let mask = if lsb != 0 { 1u8 << bit } else { 0x80u8 >> bit };
+                    want += if bytes[row] & mask != 0 { "01" } else { "00" };
+                }
+            }
+            assert_eq!(out[1], format!("read {want}"), "lsb {lsb} seed {seed} bytes {bytes:02x?}");
+
+            let body = format!(
+                "gl glPixelStorei 0xcf5 1\ngl glPixelStorei 0xcf1 {lsb}\ngl glRasterPos2f -1 -1\ngldraw 8 2 0x1901 0x1a00 {seed} 2\nglread 0 0 8 2 0x1901 0x1401 16\nglerr"
+            );
+            let out = gl_law_run(&body);
+            assert_eq!(out.last().unwrap(), "glerr 0");
+            assert_eq!(out[1], format!("read {want}"), "stencil lsb {lsb} seed {seed}");
+        }
+    }
+}
+
 /// every comparison enum is recorded by alpha, depth and stencil functions; values outside
 /// GL_NEVER..GL_ALWAYS are invalid and preserve the previous value.
 #[test]

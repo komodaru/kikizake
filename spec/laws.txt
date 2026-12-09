@@ -1502,3 +1502,6 @@ tests/laws_d2d.rs::bitmap_draw_nearest_sampling_matches_independent_reference ex
 tests/laws_d2d.rs::bitmap_draw_linear_sampling_matches_independent_reference exhaustive D2D.BITMAP.LINEAR
 tests/laws_d2d.rs::bitmap_mixed_axis_opacity_matches_independent_reference exhaustive D2D.BITMAP.OPACITY
 tests/laws_opengl.rs::draw_format_component_order_table_is_exact exhaustive GL.DRAW
+tests/laws_opengl.rs::stencil_image_draw_write_mask_table_is_exact exhaustive GL.DRAW.DEPTHSTENCIL
+tests/laws_opengl.rs::depth_image_element_type_table_is_exact exhaustive GL.DRAW.DEPTHSTENCIL
+tests/laws_opengl.rs::bitmap_index_bit_order_and_target_tables_are_exact exhaustive GL.PIXELS.BITMAP.INDEX
