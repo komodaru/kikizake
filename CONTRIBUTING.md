@@ -66,9 +66,11 @@ Every clause has to show the evidence its status claims; `cargo test` (tests/spe
   documentation, fit it to Windows' answers) and take its line out; a new clause comes settled.
 * A law (tests/) that checks a clause from its text, independent of Windows' answers, is listed in
   `spec/laws.txt` with the clauses it checks and whether it is `exhaustive` (every input of its
-  domain: a proof there), `pbt`, `kani` (a proof in `src/proofs.rs`, `cargo kani`) or `tla` (a
-  TLA+ spec in `spec/tla`, see its README). Every Kani harness and TLA+ spec must be listed.
-  The `formal` workflow runs both; `cargo test` cannot.
+  domain: a proof there), `pbt`, `kani` (a proof in `src/proofs.rs`, `cargo kani`), `tla` (a
+  TLA+ spec in `spec/tla`, see its README) or `lean`. Every Kani harness and TLA+ spec must be listed.
+  The `formal` workflow runs both; `cargo test` cannot. A comparison restricted to the recorded
+  Windows cases is useful differential evidence but belongs to the `native` kind; it is not a
+  formal proof of the clause and does not remove a formal gap.
 * Case names are unique in a suite (answers are matched to cases by name).
 
 The formal coverage check includes every API registered in `src/spec.rs`. For a

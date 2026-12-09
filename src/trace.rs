@@ -5,7 +5,8 @@
 //!   (`unmodeled`), or Windows has not answered that case yet (`unanswered`);
 //! * laws: the properties (tests/, listed in spec/laws.txt) written from the clause's text that
 //!   hold of the model whatever Windows answers, each `exhaustive` (every input of its domain:
-//!   a proof for that domain) or `pbt` (property-based, random inputs);
+//!   a proof for that domain), `native` (a comparison on the recorded Windows cases, not a
+//!   formal proof of the clause), or `pbt` (property-based, random inputs);
 //! * documentation: the pages its source names (spec/learn.txt: page -> URL; `kikizake learn`
 //!   fetches them and checks the quoted words and the identifiers the source names are there).
 //!
@@ -45,7 +46,7 @@ pub struct Law {
     pub clauses: Vec<String>,
 }
 
-pub const LAW_KINDS: &[&str] = &["exhaustive", "pbt", "kani", "tla", "lean"];
+pub const LAW_KINDS: &[&str] = &["exhaustive", "native", "pbt", "kani", "tla", "lean"];
 
 /// the kinds that prove a clause for its whole stated domain, not on samples: an exhaustive
 /// law, a Kani harness, a TLA+ spec (to its MaxOps), a Lean theorem (spec/lean, its definitions

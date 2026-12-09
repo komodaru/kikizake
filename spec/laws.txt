@@ -1,8 +1,9 @@
-# The laws (tests/*.rs) and the clauses (spec/) each one checks, independent of Windows' answers:
-#   <file>::<test> <exhaustive|pbt|kani|tla> <clause> ...
-# exhaustive: every input of its domain (a proof for that domain); pbt: proptest, random inputs;
-# kani: a Kani proof (cargo kani) for every input the harness allows; tla: a TLA+ spec whose
-# Next TLC explores to its MaxOps, each state replayed against the models (kikizake tla).
+# The laws (tests/*.rs) and the clauses (spec/) each one checks:
+#   <file>::<test> <exhaustive|native|pbt|kani|tla|lean> <clause> ...
+# exhaustive: every input of its domain (a proof for that domain); native: a comparison with the
+# recorded Windows cases (evidence, not a formal proof); pbt: proptest, random inputs; kani: a
+# Kani proof (cargo kani) for every input the harness allows; tla: a TLA+ spec whose Next TLC
+# explores to its MaxOps, each state replayed against the models (kikizake tla); lean: a Lean theorem.
 # tests/spec.rs checks every test named here exists and every clause is a clause.
 tests/laws.rs::rop3_is_the_truth_table exhaustive GDI.ROP3.TRUTH
 tests/laws.rs::operand_use_is_what_the_truth_table_reads exhaustive GDI.ROP3.TRUTH GDI.ROP3.NOSRC
@@ -1559,13 +1560,13 @@ tests/laws_d2d.rs::nonfinite_strokes_are_suppressed_and_targets_recover exhausti
 tests/laws_opengl.rs::triangle_depth_walk_and_polygon_offset_are_exact exhaustive GL.RASTER.INTERPOLATE.DEPTH GL.POLYGON.OFFSET
 tests/laws_opengl.rs::flat_line_gdi_rasterization_is_exact exhaustive GL.RASTER.LINE.FLAT
 tests/laws_opengl.rs::initial_state_query_table_matches_native_reference exhaustive GL.INIT
-tests/laws_opengl.rs::display_list_native_case_matrix_is_exact exhaustive GL.LIST
-tests/laws_opengl.rs::vertex_array_native_case_matrix_is_exact exhaustive GL.ARRAY
-tests/laws_opengl.rs::texture_native_case_matrix_is_exact exhaustive GL.RASTER.TEXTURE GL.RASTER.TEXTURE.FAST GL.RASTER.TEXTURE.FILTER GL.RASTER.TEXTURE.PRIM
-tests/laws_opengl.rs::smooth_and_polygon_mode_native_case_matrix_is_exact exhaustive GL.POLYGON.SMOOTH GL.RASTER.LINE.SMOOTH GL.RASTER.LINE.SMOOTH.BLEND GL.RASTER.LINE.SMOOTH.WIDE GL.RASTER.LINE.STIPPLE GL.RASTER.POLYGON.MODE GL.RASTER.TIE
-tests/laws_opengl.rs::interpolation_and_perspective_native_case_matrix_is_exact exhaustive GL.RASTER.INTERPOLATE GL.RASTER.PERSPECTIVE
-tests/laws_d2d.rs::widen_and_stroke_native_case_matrix_is_exact exhaustive D2D.STROKE.POLY D2D.STROKE.RECT D2D.WIDEN D2D.WIDEN.ARC D2D.WIDEN.CURVE D2D.WIDEN.PEN D2D.WIDEN.TURN
-tests/laws_d2d.rs::area_and_tessellation_native_case_matrix_is_exact exhaustive D2D.AREA.HUGE D2D.AREA.POLY D2D.TESS
-tests/laws_d2d.rs::curved_and_huge_fill_native_case_matrix_is_exact exhaustive D2D.FILL.AACURVE D2D.FILL.CURVE D2D.FILL.HUGE
-tests/laws_d2d.rs::layer_and_clip_native_case_matrix_is_exact exhaustive D2D.CLIP.BLEND D2D.LAYER D2D.LAYER.CURVE D2D.LAYER.CUT D2D.LAYER.MASK
-tests/laws_d2d.rs::gradient_native_case_matrix_is_exact exhaustive D2D.GRAD D2D.GRAD.RADIAL
+tests/laws_opengl.rs::display_list_native_case_matrix_is_exact native GL.LIST
+tests/laws_opengl.rs::vertex_array_native_case_matrix_is_exact native GL.ARRAY
+tests/laws_opengl.rs::texture_native_case_matrix_is_exact native GL.RASTER.TEXTURE GL.RASTER.TEXTURE.FAST GL.RASTER.TEXTURE.FILTER GL.RASTER.TEXTURE.PRIM
+tests/laws_opengl.rs::smooth_and_polygon_mode_native_case_matrix_is_exact native GL.POLYGON.SMOOTH GL.RASTER.LINE.SMOOTH GL.RASTER.LINE.SMOOTH.BLEND GL.RASTER.LINE.SMOOTH.WIDE GL.RASTER.LINE.STIPPLE GL.RASTER.POLYGON.MODE GL.RASTER.TIE
+tests/laws_opengl.rs::interpolation_and_perspective_native_case_matrix_is_exact native GL.RASTER.INTERPOLATE GL.RASTER.PERSPECTIVE
+tests/laws_d2d.rs::widen_and_stroke_native_case_matrix_is_exact native D2D.STROKE.POLY D2D.STROKE.RECT D2D.WIDEN D2D.WIDEN.ARC D2D.WIDEN.CURVE D2D.WIDEN.PEN D2D.WIDEN.TURN
+tests/laws_d2d.rs::area_and_tessellation_native_case_matrix_is_exact native D2D.AREA.HUGE D2D.AREA.POLY D2D.TESS
+tests/laws_d2d.rs::curved_and_huge_fill_native_case_matrix_is_exact native D2D.FILL.AACURVE D2D.FILL.CURVE D2D.FILL.HUGE
+tests/laws_d2d.rs::layer_and_clip_native_case_matrix_is_exact native D2D.CLIP.BLEND D2D.LAYER D2D.LAYER.CURVE D2D.LAYER.CUT D2D.LAYER.MASK
+tests/laws_d2d.rs::gradient_native_case_matrix_is_exact native D2D.GRAD D2D.GRAD.RADIAL

@@ -23,7 +23,10 @@ def previous_gaps(revision):
     for line in show("spec/laws.txt").splitlines():
         fields = line.split()
         if fields and not line.startswith("#") and fields[1] in {"exhaustive", "kani", "tla", "lean"}:
-            formal.update(fields[2:])
+            # Recorded-case comparison matrices were misclassified as exhaustive before the
+            # native evidence kind existed; never count them as formal in the baseline either.
+            if "native_case_matrix" not in fields[0]:
+                formal.update(fields[2:])
     return settled - formal
 
 
