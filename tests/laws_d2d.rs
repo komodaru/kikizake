@@ -17,6 +17,172 @@ fn run(text: &str) -> Vec<String> {
     run_case(&parse_cases(&format!("case p\n{text}end\n"))[0]).unwrap()
 }
 
+/// Aliased polygon fills are WPF's fixed-point scan converter exactly: device vertices shifted
+/// by half a pixel in f32 are snapped by ceil(16 v), each scan row uses the edges whose
+/// [y0, y1) contains it, edge intersections are ceiling-divided in integers, and spans are
+/// selected by alternate parity or winding number. Pixel centers exactly on an edge therefore
+/// belong to the left/top side and not to the right/bottom side. The independent integer
+/// reference below checks a lattice of right triangles, sloped and self-crossing figures,
+/// open figures, and multi-contour alternate/winding cases under finite device transforms.
+#[test]
+fn polygon_fill_fixed_point_scan_conversion_is_exact() {
+    let ceil_div = |a: i64, b: i64| -(-a).div_euclid(b);
+    let reference = |figures: &[Vec<(f32, f32)>], wind: bool, matrix: [f32; 6], dpi: (f32, f32)| {
+        let mut m = matrix;
+        if dpi != (96.0, 96.0) {
+            let (sx, sy) = (dpi.0 / 96.0, dpi.1 / 96.0);
+            m = [m[0] * sx, m[1] * sy, m[2] * sx, m[3] * sy, m[4] * sx, m[5] * sy];
+        }
+        m[4] -= 0.5;
+        m[5] -= 0.5;
+        let mut edges = Vec::new();
+        for figure in figures {
+            let snapped: Vec<(i64, i64)> = figure.iter().map(|&(x, y)| {
+                let dx = x * m[0] + y * m[2] + m[4];
+                let dy = x * m[1] + y * m[3] + m[5];
+                ((16.0 * f64::from(dx)).ceil() as i64, (16.0 * f64::from(dy)).ceil() as i64)
+            }).collect();
+            for k in 0..snapped.len() {
+                let a = snapped[k];
+                let b = snapped[(k + 1) % snapped.len()];
+                let ((x0, y0), (x1, y1), d) = if b.1 < a.1 { (b, a, -1) } else { (a, b, 1) };
+                let (ys, ye) = (ceil_div(y0, 16), ceil_div(y1, 16));
+                if ye > ys {
+                    edges.push((x0, y0, x1, y1, ys, ye, d));
+                }
+            }
+        }
+        let mut rows = vec!["00000000".repeat(10); 7];
+        for row in 0..7i64 {
+            let mut active = Vec::new();
+            for &(x0, y0, x1, y1, ys, ye, d) in &edges {
+                if ys <= row && row < ye {
+                    let dy = y1 - y0;
+                    let at_row = 16 * row - y0;
+                    let num = x0 * dy + at_row * (x1 - x0);
+                    active.push((ceil_div(num, 16 * dy), d));
+                }
+            }
+            active.sort();
+            let mut w = 0i32;
+            for k in 0..active.len().saturating_sub(1) {
+                w += active[k].1;
+                let inside = if wind { w != 0 } else { w % 2 != 0 };
+                if inside {
+                    let (xa, xb) = (active[k].0, active[k + 1].0);
+                    for x in xa.max(0)..xb.min(10) {
+                        let mut bytes = rows[row as usize].clone().into_bytes();
+                        bytes[x as usize * 8..x as usize * 8 + 8].copy_from_slice(b"0000ffff");
+                        rows[row as usize] = String::from_utf8(bytes).unwrap();
+                    }
+                }
+            }
+        }
+        rows
+    };
+
+    let mut cases: Vec<(bool, String, Vec<Vec<(f32, f32)>>)> = Vec::new();
+    let values = [-0.5f32, 0.0, 0.5, 1.25, 3.0, 5.5];
+    for &x0 in &values {
+        for &x1 in &values {
+            for &y0 in &values {
+                for &y1 in &values {
+                    let pts = vec![(x0, y0), (x1, y0), (x0, y1)];
+                    let text = format!("m {x0} {y0} {x1} {y0} {x0} {y1} z");
+                    cases.push((false, text, vec![pts]));
+                }
+            }
+        }
+    }
+    // Sloped, horizontal-edge, vertical-edge, exact-center, bowtie, open, and degenerate figures.
+    let single = [
+        vec![(0.5f32, 0.5f32), (8.5, 1.25), (3.25, 5.5)],
+        vec![(0.5f32, 0.5f32), (8.5, 0.5), (8.5, 5.5), (0.5, 5.5)],
+        vec![(0.5f32, 0.5f32), (4.5, 0.5), (8.5, 5.5), (0.5, 5.5)],
+        vec![(0.5f32, 0.5f32), (8.5, 0.5), (0.5, 5.5), (8.5, 5.5)],
+        vec![(1.5f32, 1.5f32), (1.5f32, 5.5), (5.5, 1.5)],
+        vec![(0.0f32, 0.0), (9.0, 0.0), (4.5, 6.0)],
+        vec![(2.0f32, 0.5), (2.0, 5.5), (2.0, 3.5)],
+        vec![(0.5f32, 2.0), (8.5, 2.0), (4.5, 2.0)],
+    ];
+    for pts in single {
+        let mut text = format!("m {} {}", pts[0].0, pts[0].1);
+        for &(x, y) in pts.iter().skip(1) {
+            text.push_str(&format!(" {x} {y}"));
+        }
+        text.push_str(" z");
+        cases.push((false, text.clone(), vec![pts.clone()]));
+        cases.push((true, text, vec![pts]));
+    }
+    // An open figure is filled as closed.
+    let open = vec![(0.5f32, 0.5f32), (8.5, 1.5), (3.5, 5.5)];
+    cases.push((false, "m 0.5 0.5 8.5 1.5 3.5 5.5 o".to_string(), vec![open]));
+    // Nested contours in the same and opposite orientations distinguish alternate from winding.
+    let outer_cw = vec![(0.5f32, 0.5f32), (9.0, 0.5), (9.0, 6.0), (0.5, 6.0)];
+    let mut outer_ccw = outer_cw.clone();
+    outer_ccw.reverse();
+    let hole_cw = vec![(2.5f32, 2.0f32), (7.0, 2.0), (7.0, 4.5), (2.5, 4.5)];
+    let mut hole_ccw = hole_cw.clone();
+    hole_ccw.reverse();
+    for wind in [false, true] {
+        for outer_reverse in [false, true] {
+            for hole_reverse in [false, true] {
+                let o = if outer_reverse { outer_ccw.clone() } else { outer_cw.clone() };
+                let h = if hole_reverse { hole_ccw.clone() } else { hole_cw.clone() };
+                let mut text = "m".to_string();
+                for &(x, y) in &o {
+                    text.push_str(&format!(" {x} {y}"));
+                }
+                text.push_str(" z m");
+                for &(x, y) in &h {
+                    text.push_str(&format!(" {x} {y}"));
+                }
+                text.push_str(" z");
+                cases.push((wind, text, vec![o, h]));
+            }
+        }
+    }
+    // Overlapping contours of both orientations exercise nonzero accumulation past ±1.
+    let a = vec![(0.5f32, 0.5f32), (7.5, 0.5), (7.5, 5.5), (0.5, 5.5)];
+    let b = vec![(3.0f32, 2.0f32), (9.0, 2.0), (9.0, 6.0), (3.0, 6.0)];
+    for wind in [false, true] {
+        let mut text = "m".to_string();
+        for &(x, y) in &a {
+            text.push_str(&format!(" {x} {y}"));
+        }
+        text.push_str(" z m");
+        for &(x, y) in &b {
+            text.push_str(&format!(" {x} {y}"));
+        }
+        text.push_str(" z");
+        cases.push((wind, text, vec![a.clone(), b.clone()]));
+    }
+
+    let contexts: [(&str, [f32; 6], (f32, f32)); 4] = [
+        ("", [1.0, 0.0, 0.0, 1.0, 0.0, 0.0], (96.0, 96.0)),
+        ("d2xform 2 0 0 1 1.25 -0.75\n", [2.0, 0.0, 0.0, 1.0, 1.25, -0.75], (96.0, 96.0)),
+        ("d2xform -1 0 0 2 9.25 2.5\n", [-1.0, 0.0, 0.0, 2.0, 9.25, 2.5], (96.0, 96.0)),
+        ("d2dpi 72 144\nd2xform 1 0.25 -0.5 1 1.5 0.25\n", [1.0, 0.25, -0.5, 1.0, 1.5, 0.25], (72.0, 144.0)),
+    ];
+    for (context, matrix, dpi) in contexts {
+        let mut input = String::from("d2target 10 7\nd2aa aliased\n");
+        input.push_str(context);
+        for (wind, path, _) in &cases {
+            let mode = if *wind { "wind" } else { "alt" };
+            input.push_str(&format!("d2path 0 {mode} {path}\nd2clear 0 0 0 0\nd2fillg 0 255 0 0 255\nd2read\n"));
+        }
+        let out = run(&input);
+        let mut at = 0;
+        for (wind, path, figures) in &cases {
+            while at < out.len() && !out[at].starts_with("px ") { at += 1; }
+            assert!(at < out.len(), "no pixels for {path}");
+            let got = &out[at + 1..at + 8];
+            assert_eq!(got, reference(figures, *wind, matrix, dpi).as_slice(), "path {path} matrix {matrix:?} dpi {dpi:?}");
+            at += 8;
+        }
+    }
+}
+
 /// Rectangle fills use the measured fixed-point rules exactly: the rectangle is put in order,
 /// transformed by the device matrix, rounded to the nearest 1/256 pixel with ties to even, and
 /// either half-open sampled on the aliased 28.4 grid or coverage-counted on the antialiased
