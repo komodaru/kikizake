@@ -8719,3 +8719,257 @@ fn draw_pixel_zoom_rectangle_rules_are_exact() {
     ));
     assert_eq!(&out[1..], [format!("read {two}000000ff"), "glerr 0".to_string()]);
 }
+
+/// A filled triangle's depth buffer is the measured fixed-point plane walk exactly. The
+/// independent reference below rebuilds the rasterizer's 1/256 vertices, 2^-22 edge steps,
+/// top-down spans, float32 depth slopes, truncating fixed-point conversion, wrapping integer
+/// recurrence, and polygon-offset addition at every new left edge. It checks varied triangle
+/// orientations on 32-bit depth, flat and varying offsets on 16-bit depth, and factor/unit
+/// combinations whose signs and magnitudes cross zero.
+#[test]
+fn triangle_depth_walk_and_polygon_offset_are_exact() {
+    #[derive(Clone, Copy, PartialEq, Eq, Debug)]
+    struct Vt { x: i64, y: i64 }
+    #[derive(Clone, Copy, Debug)]
+    struct Edge { lo: Vt, hi: Vt, step: i64, first: i64, start: i64 }
+    #[derive(Clone, Copy, Debug)]
+    struct Span { y: i64, l: i64, r: i64, left_from: usize, step: i64 }
+
+    const FINE_PER_SUB: i64 = 1 << 14;
+    let center = |i: i64| i * 256 + 128;
+    let fine = |sub: i64| sub * FINE_PER_SUB;
+    let index = |sub: i64| (sub - 128).div_euclid(256);
+    let first_right = |fine_x: i64| (fine_x.div_euclid(FINE_PER_SUB) - 128).div_euclid(256) + 1;
+    let div_even = |num: i128, den: i128| {
+        let q = num.div_euclid(den);
+        let r = num.rem_euclid(den);
+        match (2 * r).cmp(&den) {
+            std::cmp::Ordering::Less => q,
+            std::cmp::Ordering::Greater => q + 1,
+            std::cmp::Ordering::Equal => q + (q & 1),
+        }
+    };
+    let edge_new = |a: Vt, b: Vt| {
+        let (lo, hi) = match a.y.cmp(&b.y) {
+            std::cmp::Ordering::Less => (a, b),
+            std::cmp::Ordering::Greater => (b, a),
+            std::cmp::Ordering::Equal => return None,
+        };
+        let (dx, dy) = (lo.x - hi.x, hi.y - lo.y);
+        let slope = dx as f32 / dy as f32;
+        let step = (f64::from(slope) * f64::from(1u32 << 22)).round_ties_even() as i64;
+        let first = (hi.y - 129).div_euclid(256) * 256 + 128;
+        let moved = i128::from(hi.y - first) * i128::from(step);
+        let fine_x = i128::from(fine(hi.x)) - (-moved).div_euclid(256);
+        let start = fine(div_even(fine_x, i128::from(FINE_PER_SUB)) as i64);
+        Some(Edge { lo, hi, step, first, start })
+    };
+    let edge_spans = |e: &Edge, y: i64| e.lo.y <= y && y < e.hi.y;
+    let edge_walked = |e: &Edge, y: i64| e.start + ((e.first - y) / 256) * e.step;
+    let spans = |v: [Vt; 3]| {
+        let n = 3usize;
+        let twice_area: i128 = (0..n).map(|k| i128::from(v[k].x) * i128::from(v[(k + 1) % n].y) - i128::from(v[(k + 1) % n].x) * i128::from(v[k].y)).sum();
+        if twice_area == 0 {
+            return Vec::new();
+        }
+        let top = (0..n).max_by_key(|k| (v[*k].y, std::cmp::Reverse(*k))).unwrap();
+        let bottom = (0..n).min_by_key(|k| (v[*k].y, *k)).unwrap();
+        let chain = |step: usize| {
+            let mut out = Vec::new();
+            let mut k = top;
+            while k != bottom {
+                let next = (k + step) % n;
+                if let Some(e) = edge_new(v[k], v[next]) {
+                    out.push((e, k));
+                }
+                k = next;
+            }
+            out
+        };
+        let (fwd, back) = (chain(1), chain(n - 1));
+        let (left, right) = if twice_area > 0 { (fwd, back) } else { (back, fwd) };
+        let mut out = Vec::new();
+        let mut y = (v[top].y - 129).div_euclid(256) * 256 + 128;
+        while y >= v[bottom].y {
+            let l = left.iter().find(|e| edge_spans(&e.0, y));
+            let r = right.iter().find(|e| edge_spans(&e.0, y));
+            if let (Some((l, from)), Some((r, _))) = (l, r) {
+                out.push(Span { y, l: edge_walked(l, y), r: edge_walked(r, y), left_from: *from, step: l.step });
+            }
+            y -= 256;
+        }
+        out
+    };
+
+    let snap = |ndc: f64| {
+        let scaled = ndc * (16.0 * 128.0 - 1.0);
+        let rounded = (scaled * 65536.0).round() / 65536.0;
+        16 * 128 + rounded.round_ties_even() as i64
+    };
+    let scale = |bits16: bool| if bits16 { 32767.0 * 65536.0 } else { f64::from(1u32 << 31) };
+    let fixed = |v: f32, bits16: bool| {
+        let t = (f64::from(v) * scale(bits16)).trunc();
+        if (-2_147_483_648.0..2_147_483_648.0).contains(&t) { t as i32 } else { i32::MIN }
+    };
+    let stored = |v: i32, bits16: bool| {
+        let u = v as u32;
+        if bits16 { ((u >> 16) & 0x7fff) << 1 } else { u << 1 }
+    };
+    let depth_slopes = |v: [Vt; 3], z: [f32; 3]| {
+        let top = (0..3).max_by_key(|k| (v[*k].y, std::cmp::Reverse(*k))).unwrap();
+        let bottom = (0..3).min_by_key(|k| (v[*k].y, *k)).unwrap();
+        if top == bottom {
+            return (0.0, 0.0);
+        }
+        let mid = 3 - top - bottom;
+        let px = |c: i64| c as f32 / 256.0;
+        let (o, p, q) = (v[bottom], v[top], v[mid]);
+        let (dx1, dy1, dx2, dy2) = (px(p.x) - px(o.x), px(p.y) - px(o.y), px(q.x) - px(o.x), px(q.y) - px(o.y));
+        let (dz1, dz2) = (z[top] - z[bottom], z[mid] - z[bottom]);
+        let inv = 1.0 / (dx1 * dy2 - dx2 * dy1);
+        (dz1 * (dy2 * inv) - dz2 * (dy1 * inv), dz2 * (dx1 * inv) - dz1 * (dx2 * inv))
+    };
+    let depth_walk = |v: [Vt; 3], z: [f32; 3], bits16: bool, factor: f32, units_scaled: f32| {
+        let mut out = Vec::new();
+        let top = (0..3).max_by_key(|k| (v[*k].y, std::cmp::Reverse(*k))).unwrap();
+        let bottom = (0..3).min_by_key(|k| (v[*k].y, *k)).unwrap();
+        if top == bottom {
+            return out;
+        }
+        let (a, b) = depth_slopes(v, z);
+        let gx = fixed(a, bits16);
+        let off = a.abs().max(b.abs()) * factor + units_scaled;
+        let start = |k: usize, col: i64, y: i64| {
+            let dx = (center(col) - v[k].x) as f32 / 256.0;
+            let dy = (y - v[k].y) as f32 / 256.0;
+            fixed((a * dx + z[k]) + (b * dy + off), bits16)
+        };
+        let mut prev: Option<(usize, i32, i64)> = None;
+        for s in spans(v) {
+            let first = first_right(s.l);
+            let zr = match prev {
+                Some((from, zr, pfirst)) if from == s.left_from => {
+                    let t = s.step / (1 << 22);
+                    let outer = fixed(-b + a * t as f32, bits16);
+                    zr.wrapping_add(outer).wrapping_add(gx.wrapping_mul((first - pfirst - t) as i32))
+                }
+                _ => start(s.left_from, first, s.y),
+            };
+            prev = Some((s.left_from, zr, first));
+            let row = index(s.y);
+            if !(0..16).contains(&row) {
+                continue;
+            }
+            for col in 0..16 {
+                let x = fine(center(col));
+                if s.l < x && x <= s.r {
+                    out.push((col, row, zr.wrapping_add(gx.wrapping_mul((col - first) as i32))));
+                }
+            }
+        }
+        out
+    };
+
+    let vertices = |tri: [[f32; 3]; 3]| {
+        tri.map(|p| (Vt { x: snap(f64::from(p[0])), y: snap(f64::from(p[1])) }, p[2] * 0.5 + 0.5))
+    };
+    let clear32 = 0xffff_fffe;
+    let parse32 = |out: &[String]| {
+        let hex = out[1].strip_prefix("read ").unwrap();
+        (0..256).map(|p| u32::from_le_bytes((0..4).map(|k| u8::from_str_radix(&hex[p * 8 + 2 * k..p * 8 + 2 * k + 2], 16).unwrap()).collect::<Vec<_>>().try_into().unwrap())).collect::<Vec<_>>()
+    };
+    let triangles: [[[f32; 3]; 3]; 6] = [
+        [[-0.8, -0.7, -0.6], [0.75, -0.55, 0.1], [-0.1, 0.8, 0.65]],
+        [[0.75, -0.55, 0.1], [-0.1, 0.8, 0.65], [-0.8, -0.7, -0.6]],
+        [[-0.9, 0.1, 0.7], [0.9, 0.125, -0.6], [0.0, -0.875, 0.25]],
+        [[-0.5, -0.75, -0.25], [0.5, -0.75, 0.25], [0.0, 0.75, 0.75]],
+        [[-0.875, 0.75, -0.7], [0.875, 0.5, 0.0], [-0.625, -0.75, 0.7]],
+        [[-0.25, -0.25, 0.2], [0.251, -0.24, -0.4], [-0.249, 0.252, 0.8]],
+    ];
+    for tri in triangles {
+        let body = format!(
+            "gl glEnable 0xb71\ngl glClear 0x100\ngl glColor3f 1 0 0\ngl glBegin 4\ngl glVertex3f {} {} {}\ngl glVertex3f {} {} {}\ngl glVertex3f {} {} {}\ngl glEnd\nglread 0 0 16 16 0x1902 0x1405 1024\nglerr",
+            tri[0][0], tri[0][1], tri[0][2], tri[1][0], tri[1][1], tri[1][2], tri[2][0], tri[2][1], tri[2][2]
+        );
+        let out = gl_law_run(&body);
+        assert_eq!(out.last().unwrap(), "glerr 0");
+        let got = parse32(&out);
+        let mut want = vec![clear32; 256];
+        let vv = vertices(tri);
+        let v = vv.map(|p| p.0);
+        let z = vv.map(|p| p.1);
+        for (x, y, zf) in depth_walk(v, z, false, 0.0, 0.0) {
+            want[y as usize * 16 + x as usize] = stored(zf, false);
+        }
+        assert_eq!(got, want, "unoffset triangle {tri:?}");
+    }
+
+    // Varying-depth 32-bit polygon offset: factor times the largest absolute plane slope plus
+    // units times 2^-23, added once inside each new left-edge start's float32 expression.
+    let tri = triangles[0];
+    let vv = vertices(tri);
+    let (v, z) = (vv.map(|p| p.0), vv.map(|p| p.1));
+    for (factor, units) in [(0.0f32, 0.5f32), (1.0, -0.5), (-2.0, 3.0), (64.0, -64.0), (1.0e5, 17.0)] {
+        let body = format!(
+            "gl glEnable 0xb71\ngl glEnable 0x8037\ngl glPolygonOffset {factor} {units}\ngl glClear 0x100\ngl glColor3f 1 0 0\ngl glBegin 4\ngl glVertex3f {} {} {}\ngl glVertex3f {} {} {}\ngl glVertex3f {} {} {}\ngl glEnd\nglread 0 0 16 16 0x1902 0x1405 1024\nglerr",
+            tri[0][0], tri[0][1], tri[0][2], tri[1][0], tri[1][1], tri[1][2], tri[2][0], tri[2][1], tri[2][2]
+        );
+        let out = gl_law_run(&body);
+        let got = parse32(&out);
+        let mut want = vec![clear32; 256];
+        for (x, y, zf) in depth_walk(v, z, false, factor, units * 2f32.powi(-23)) {
+            want[y as usize * 16 + x as usize] = stored(zf, false);
+        }
+        assert_eq!(got, want, "offset factor {factor} units {units}");
+    }
+
+    // Flat 32-bit triangles use the single window depth plus units*2^-23 in f32; factor times
+    // the zero slope contributes nothing.
+    for (z, units) in [(0.5f32, -64.0f32), (0.8755, -0.5)] {
+        let body = format!(
+            "gl glEnable 0xb71\ngl glEnable 0x8037\ngl glPolygonOffset 10 {units}\ngl glClear 0x100\ngl glBegin 4\ngl glVertex3f -0.5 -0.5 {z}\ngl glVertex3f 0.5 -0.5 {z}\ngl glVertex3f 0 0.5 {z}\ngl glEnd\nglread 4 4 1 1 0x1902 0x1405 4\nglerr"
+        );
+        let out = gl_law_run(&body);
+        let want_value = stored(fixed(z * 0.5 + 0.5 + units * 2f32.powi(-23), false), false);
+        let want = format!("read {}", want_value.to_le_bytes().map(|b| format!("{b:02x}")).concat());
+        assert_eq!(out[1], want, "flat z {z} units {units}");
+    }
+
+    // On a 16-bit depth buffer the same varying-depth recurrence uses units of
+    // 1/(32767*65536), keeps the top 15 bits doubled, and scales polygon-offset units by
+    // 1/32767.
+    let parse16 = |out: &[String]| {
+        let hex = out[1].strip_prefix("read ").unwrap();
+        assert_eq!(hex.len(), 1024);
+        (0..256).map(|p| u16::from_le_bytes((0..2).map(|k| u8::from_str_radix(&hex[p * 4 + 2 * k..p * 4 + 2 * k + 2], 16).unwrap()).collect::<Vec<_>>().try_into().unwrap())).collect::<Vec<_>>()
+    };
+    let clear16 = 0xfffeu16;
+    for (factor, units) in [(0.0f32, 0.5f32), (1.0, -0.5), (-2.0, 3.0), (64.0, -64.0)] {
+        let body = format!(
+            "gl glEnable 0xb71\ngl glEnable 0x8037\ngl glPolygonOffset {factor} {units}\ngl glClear 0x100\ngl glColor3f 1 0 0\ngl glBegin 4\ngl glVertex3f {} {} {}\ngl glVertex3f {} {} {}\ngl glVertex3f {} {} {}\ngl glEnd\nglread 0 0 16 16 0x1902 0x1403 512\nglerr",
+            tri[0][0], tri[0][1], tri[0][2], tri[1][0], tri[1][1], tri[1][2], tri[2][0], tri[2][1], tri[2][2]
+        );
+        let out = gl16_law_run(&body);
+        assert_eq!(out.last().unwrap(), "glerr 0");
+        let got = parse16(&out);
+        let mut want = vec![clear16; 256];
+        for (x, y, zf) in depth_walk(v, z, true, factor, units * (1.0 / 32767.0)) {
+            want[y as usize * 16 + x as usize] = stored(zf, true) as u16;
+        }
+        assert_eq!(got, want, "16-bit offset factor {factor} units {units}");
+    }
+
+    // A flat 16-bit depth is floor(z*32767 + units), shifted left one when in range and zero
+    // outside it.
+    for (z, units) in [(0.0f32, 1.0f32), (0.5, 0.5), (0.5, -0.5), (-0.2, -1.0), (0.9, 40000.0)] {
+        let body = format!(
+            "gl glEnable 0xb71\ngl glEnable 0x8037\ngl glPolygonOffset 10 {units}\ngl glClear 0x100\ngl glBegin 4\ngl glVertex3f -0.5 -0.5 {z}\ngl glVertex3f 0.5 -0.5 {z}\ngl glVertex3f 0 0.5 {z}\ngl glEnd\nglread 4 4 1 1 0x1902 0x1403 2\nglerr"
+        );
+        let out = gl16_law_run(&body);
+        let zw = z * 0.5 + 0.5;
+        let v = (zw * 32767.0 + units).floor();
+        let word = if (0.0..32768.0).contains(&v) { (v as u16) << 1 } else { 0 };
+        let want = format!("read {}", word.to_le_bytes().map(|b| format!("{b:02x}")).concat());
+        assert_eq!(out[1], want, "flat 16-bit z {z} units {units}");
+    }
+}
