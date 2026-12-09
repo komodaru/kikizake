@@ -1266,6 +1266,57 @@ fn foreign_encoder_options_are_rejected_before_value_parsing() {
     }
 }
 
+
+/// BlackWhite written to a wider indexed format becomes indices 0/1 with exactly the black,
+/// white palette; at the same 1-bit width the complete row bytes, including padding bits past
+/// the image end, are copied unchanged. Every final-byte pattern is exercised at every width
+/// through sixteen pixels.
+#[test]
+fn encoder_blackwhite_to_indexed_rows_are_exact() {
+    for w in 1..=16u32 {
+        let stride = wi::stride("bw", w);
+        for last in 0..=255u8 {
+            let mut src = Img::new(w, 1, "bw");
+            for (i, b) in src.px.iter_mut().enumerate() {
+                *b = if i + 1 == stride { last } else { 0x5a };
+            }
+            for nf in ["idx1", "idx2", "idx4", "idx8"] {
+                let out = wi::encode_source(&src, nf).unwrap();
+                assert_eq!(out.fmt, nf);
+                assert_eq!(out.pal.as_ref().unwrap(), &[0xff00_0000, 0xffff_ffff]);
+                if nf == "idx1" {
+                    assert_eq!(out.px, src.px, "w {w} last {last}");
+                } else {
+                    for x in 0..w {
+                        assert_eq!(out.get(x, 0), &[u8::from(src.get(x, 0)[0] != 0)], "w {w} x {x} nf {nf}");
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// An indexed source written to a wider indexed format keeps every index and its palette
+/// unchanged over the finite small-image lattice and every widening step.
+#[test]
+fn encoder_indexed_widening_keeps_indices_and_palettes() {
+    for (from, targets) in [("idx1", vec!["idx2", "idx4", "idx8"]), ("idx2", vec!["idx4", "idx8"]), ("idx4", vec!["idx8"])] {
+        for to in targets {
+            for w in 1..=5u32 {
+                for h in 1..=3u32 {
+                    for seed in 0..4u32 {
+                        let src = img(from, w, h, seed + 1000);
+                        let out = wi::encode_source(&src, to).unwrap();
+                        assert_eq!((out.w, out.h, out.fmt), (w, h, to));
+                        assert_eq!(out.pal, src.pal, "{from}->{to} {w}x{h} seed {seed}");
+                        assert_eq!(pixels(&out), pixels(&src), "{from}->{to} {w}x{h} seed {seed}");
+                    }
+                }
+            }
+        }
+    }
+}
+
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(300))]
 

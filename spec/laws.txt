@@ -1433,3 +1433,5 @@ tests/wicimage_laws.rs::color_exif_context_values_and_bad_value_behavior_are_exa
 tests/wicimage_laws.rs::color_same_context_gray_cmyk_and_indexed_pixels_are_identical exhaustive WICIMAGE.COLOR.SAME
 tests/wicimage_laws.rs::encoder_option_range_tables_are_exhaustive_bytes exhaustive WICIMAGE.ENCODE.OPTION.RANGE
 tests/wicimage_laws.rs::foreign_encoder_options_are_rejected_before_value_parsing exhaustive WICIMAGE.ENCODE.OPTION.FOREIGN
+tests/wicimage_laws.rs::encoder_blackwhite_to_indexed_rows_are_exact exhaustive WICIMAGE.ENCODE.BWINDEX
+tests/wicimage_laws.rs::encoder_indexed_widening_keeps_indices_and_palettes exhaustive WICIMAGE.ENCODE.WIDEN
