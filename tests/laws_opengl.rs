@@ -4911,6 +4911,79 @@ fn fog_applies_to_drawn_pixels_at_raster_eye_depth_exactly() {
     }
 }
 
+
+fn dib_reference(ctx: &kikizake::model::opengl::Ctx) -> Vec<String> {
+    let mut rows = Vec::new();
+    for y in 0..16 {
+        let mut bytes = Vec::new();
+        let mut acc = 0u32;
+        for x in 0..16 {
+            let pixel = ctx.fb[y * 16 + x];
+            let mut v = 0u32;
+            for k in 0..4 {
+                v |= pixel[k] << ctx.pf.rgba[k].1;
+            }
+            if ctx.bpp >= 8 {
+                bytes.extend_from_slice(&v.to_le_bytes()[..ctx.bpp as usize / 8]);
+            } else {
+                if ctx.pf.ty == 0 && v != 0 {
+                    v |= 8;
+                }
+                acc = acc << 4 | (v & 15);
+                if x % 2 == 1 {
+                    bytes.push(acc as u8);
+                    acc = 0;
+                }
+            }
+        }
+        rows.push(hex(&bytes));
+    }
+    rows
+}
+
+/// The exported DIB packs the framebuffer channels at their pixel-format shifts, emits rows
+/// bottom-first in little-endian byte order, exposes indexed pixels as their raw indices at 8bpp,
+/// packs two 4bpp pixels high-nibble-first, and ORs the bright palette bit into nonzero RGB
+/// 4bpp pixels. The test fills the framebuffer with a complete deterministic channel lattice and
+/// compares every row against the independent packing recurrence.
+#[test]
+fn dib_channel_index_and_nibble_packing_are_exact() {
+    use kikizake::model::opengl::{Ctx, Pfd};
+    let make = |ty: u32, color: u32, rgba: [(u32, u32); 4], bpp: u32| Ctx::new(Pfd {
+        flags: 0, ty, color, rgba, accum: 0, accum_rgba: [0; 4], depth: 32, stencil: 8,
+    }, bpp);
+
+    let mut ctx = make(0, 32, [(8, 16), (8, 8), (8, 0), (8, 24)], 32);
+    for i in 0..256 {
+        ctx.fb[i] = [i as u32, 255 - i as u32, (i * 37) as u32 & 0xff, (i * 73) as u32 & 0xff];
+    }
+    assert_eq!(ctx.dib().unwrap(), dib_reference(&ctx));
+
+    let mut ctx = make(0, 16, [(5, 10), (5, 5), (5, 0), (0, 0)], 16);
+    for i in 0..256 {
+        ctx.fb[i] = [i as u32 & 31, (i * 7) as u32 & 31, (31 - i as u32) & 31, 0];
+    }
+    assert_eq!(ctx.dib().unwrap(), dib_reference(&ctx));
+
+    let mut ctx = make(1, 8, [(8, 0), (0, 0), (0, 0), (0, 0)], 8);
+    for i in 0..256 {
+        ctx.fb[i] = [i as u32, 0, 0, 0];
+    }
+    assert_eq!(ctx.dib().unwrap(), dib_reference(&ctx));
+
+    for ty in [0u32, 1] {
+        let mut ctx = make(ty, 4, if ty == 0 { [(1, 0), (1, 1), (1, 2), (0, 0)] } else { [(4, 0), (0, 0), (0, 0), (0, 0)] }, 4);
+        for i in 0..256 {
+            ctx.fb[i] = if ty == 0 {
+                [(i & 1) as u32, ((i / 2) & 1) as u32, ((i / 4) & 1) as u32, 0]
+            } else {
+                [i as u32 & 15, 0, 0, 0]
+            };
+        }
+        assert_eq!(ctx.dib().unwrap(), dib_reference(&ctx), "4bpp ty {ty}");
+    }
+}
+
 /// every comparison enum is recorded by alpha, depth and stencil functions; values outside
 /// GL_NEVER..GL_ALWAYS are invalid and preserve the previous value.
 #[test]
