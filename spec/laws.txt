@@ -1531,3 +1531,4 @@ tests/laws_d2d.rs::curved_transformed_bounds_follow_cubic_extrema_bit_exactly ex
 tests/laws_d2d.rs::curved_fill_contains_matches_the_cubic_figure_exactly exhaustive D2D.IN.ELL D2D.IN.ELLNEAR D2D.IN.RRECT
 tests/laws_d2d.rs::curved_lengths_match_the_cubic_figure_bit_exactly exhaustive D2D.LEN.CURVE
 tests/laws_d2d.rs::cubic_flattening_forward_differences_are_bit_exact exhaustive D2D.FLATTEN
+tests/laws_opengl.rs::raster_position_matrix_image_and_capture_rules_are_exact exhaustive GL.RASTER.POS

@@ -5354,6 +5354,82 @@ fn variant_matrix_and_fog_forms_match_independent_float_forms() {
 }
 
 
+
+/// Raster positions take the measured float32 matrix path; valid unzoomed images start at the
+/// window position rounded halves upward, invalid positions draw nothing, and a bitmap uses the
+/// color captured when the position was set. Matrix products and the raster readback transform
+/// are evaluated independently in their measured operation order.
+#[test]
+fn raster_position_matrix_image_and_capture_rules_are_exact() {
+    let mat_mul = |a: [f32; 16], b: [f32; 16]| {
+        let mut r = [0.0f32; 16];
+        for c in 0..4 {
+            for row in 0..4 {
+                let p = |k: usize| a[k * 4 + row] * b[c * 4 + k];
+                r[c * 4 + row] = p(0) + p(1) + p(2) + p(3);
+            }
+        }
+        r
+    };
+    let apply = |m: [f32; 16], v: [f32; 4]| {
+        std::array::from_fn(|row| ((m[12 + row] * v[3] + m[row] * v[0]) + m[4 + row] * v[1]) + m[8 + row] * v[2])
+    };
+    let rb = 40960.0f32;
+    let eps = 1.0f32 / 256.0;
+    let scale = 8.0f32 - eps;
+    let center = 8.0f32 + rb;
+    let readback = |clip: [f32; 4]| {
+        let inv = 1.0f32 / clip[3];
+        let rx = (clip[0] * scale) * inv + center;
+        let ry = (clip[1] * -scale) * inv + center;
+        let z = (clip[2] * inv) * 0.5 + 0.5;
+        [rx - rb, ((rb + 16.0) - ry) - eps, z, clip[3]]
+    };
+    let hexes = |v: [f32; 4]| v.map(|x| format!("{:08x}", x.to_bits())).join(" ");
+    let nums = |m: [f32; 16]| m.map(|v| v.to_string()).join(" ");
+    let ident = [1.0,0.0,0.0,0.0, 0.0,1.0,0.0,0.0, 0.0,0.0,1.0,0.0, 0.0,0.0,0.0,1.0];
+    let scale_proj = [0.5,0.0,0.0,0.0, 0.0,0.25,0.0,0.0, 0.0,0.0,1.0,0.0, 0.0,0.0,0.0,1.0];
+    let translate = [1.0,0.0,0.0,0.0, 0.0,1.0,0.0,0.0, 0.0,0.0,1.0,0.0, 0.25,-0.5,0.0,1.0];
+    let persp = [1.0,0.0,0.0,0.0, 0.0,1.0,0.0,0.0, 0.0,0.0,-1.0,-1.0, 0.0,0.0,-0.5,0.0];
+    for (proj, model, v) in [
+        (scale_proj, translate, [0.5f32, 0.5, 0.25, 1.0]),
+        (persp, ident, [0.5, -0.25, -2.0, 1.0]),
+    ] {
+        let clip = apply(mat_mul(proj, model), v);
+        let text = format!(
+            "gl glMatrixMode 0x1701\nglmat load {}\ngl glMatrixMode 0x1700\nglmat load {}\ngl glRasterPos4f {} {} {} {}\nglget f 0xb07 4\nglget i 0xb08 1\nglerr",
+            nums(proj), nums(model), v[0], v[1], v[2], v[3]
+        );
+        let out = gl_law_run(&text);
+        let valid = clip[3] > 0.0 && clip[..3].iter().all(|x| (-clip[3]..=clip[3]).contains(x));
+        assert_eq!(&out[1..], [
+            format!("get b07 = {}", hexes(readback(clip))),
+            format!("get b08 = {}", i32::from(valid)),
+            "glerr 0".to_string(),
+        ], "clip {clip:?}");
+    }
+    let chunks = |hex: &str| hex.as_bytes().chunks(8).map(|c| std::str::from_utf8(c).unwrap().to_string()).collect::<Vec<String>>();
+    let boundary_x = -0.9375f32;
+    for x in [-1.0f32, f32::from_bits(boundary_x.to_bits() + 1), boundary_x, -0.75, 0.9375] {
+        let rx = ((f64::from(x) + 1.0) * 8.0) as f32;
+        let out = gl_law_run(&format!("gl glRasterPos2f {x} -0.9375
+gldraw 1 1 0x1908 0x1401 1 4
+glread 0 0 16 16 0x1908 0x1401 1024
+glerr"));
+        let px = chunks(out[1].strip_prefix("read ").unwrap());
+        let lit: Vec<_> = px.iter().enumerate().filter(|(_, c)| c.as_str() != "000000ff").map(|(i, _)| i).collect();
+        let expect_x = (f64::from(rx) + 0.5).floor() as i64;
+        let expect = if (0..16).contains(&expect_x) { vec![16 + expect_x as usize] } else { vec![] };
+        assert_eq!(lit, expect, "x {x} rx {rx}");
+    }
+    let out = gl_law_run("gl glRasterPos2f 2 0\ngldraw 1 1 0x1908 0x1401 1 4\nglread 0 0 16 16 0x1908 0x1401 1024\nglerr");
+    assert!(chunks(out[1].strip_prefix("read ").unwrap()).into_iter().all(|c| c == "000000ff"));
+    let out = gl_law_run("gl glColor4ub 255 0 0 255\ngl glRasterPos2f -1 -1\ngl glColor4ub 0 255 0 255\nglp glBitmap iiffff 1 1 0 0 0 0 ub 128\nglread 0 0 16 16 0x1908 0x1401 1024\nglerr");
+    let px = chunks(out[1].strip_prefix("read ").unwrap());
+    assert_eq!(px[0], "ff0000ff");
+    assert!(px[1..].iter().all(|c| *c == "000000ff"));
+}
+
 /// Raster-position readback is the rasterizer's biased window coordinate with the bias removed,
 /// y turned back upward less 1/256, the float32 depth-range mapping, and clip w. Evaluate the
 /// measured float32 operation order independently on a boundary/fractional lattice, and verify
