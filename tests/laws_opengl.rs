@@ -4213,6 +4213,79 @@ fn capability_enable_disable_and_query_table_is_exhaustive() {
     }
 }
 
+
+fn reference_blend_bytes(f: (u32, u32), s: [u32; 4], d: [u32; 4], dst_alpha: Option<u32>) -> [u32; 4] {
+    let n = if dst_alpha.is_some() { 4 } else { 3 };
+    let mut out = [0u32; 4];
+    if f == (SRC_ALPHA, ONE_MINUS_SRC_ALPHA) && dst_alpha.is_none() {
+        let a = s[3] as i64;
+        for k in 0..n {
+            let v = (((s[k] as i64 - 1).max(0) * (a - 1)) >> 8) + ((d[k] as i64 * (256 - a)) >> 8);
+            out[k] = v.clamp(0, 255) as u32;
+        }
+        return out;
+    }
+    let da = dst_alpha.unwrap_or(255);
+    let inv = 1f32 / 255f32;
+    let factor = |which: u32, v: u32, k: usize| {
+        let v = v as f32;
+        let x = match which {
+            ZERO => return 0.0,
+            ONE => return v,
+            ONE_MINUS_DST_ALPHA if dst_alpha.is_none() => return 0.0,
+            DST_ALPHA if dst_alpha.is_none() => return v,
+            DST_ALPHA | ONE_MINUS_DST_ALPHA => da,
+            SRC_ALPHA_SATURATE if k == 3 => return v,
+            SRC_COLOR | ONE_MINUS_SRC_COLOR => s[k],
+            SRC_ALPHA | ONE_MINUS_SRC_ALPHA => s[3],
+            DST_COLOR | ONE_MINUS_DST_COLOR => d[k],
+            _ => return v * (s[3] as f32 * inv).min(1.0 - da as f32 * inv),
+        };
+        match which {
+            ONE_MINUS_SRC_COLOR | ONE_MINUS_SRC_ALPHA | ONE_MINUS_DST_COLOR | ONE_MINUS_DST_ALPHA => v * (1.0 - x as f32 * inv),
+            SRC_ALPHA | DST_ALPHA => v * (x as f32 * inv),
+            _ => (v * x as f32) * inv,
+        }
+    };
+    for k in 0..n {
+        out[k] = (factor(f.1, d[k], k) + factor(f.0, s[k], k)).floor().clamp(0.0, 255.0) as u32;
+    }
+    out
+}
+
+/// Byte-domain blending is exact over a boundary lattice for every valid source/destination
+/// factor pair, both with and without destination alpha. The lattice hits zero, one, midpoint,
+/// just past midpoint, almost full and full bytes; the reference above is written directly in
+/// channel/factor terms rather than calling the model's blend routine.
+#[test]
+fn blend_byte_tables_match_independent_reference_exhaustively() {
+    let srcs = [0u32, 1, 0x302, 0x303, 0x304, 0x305, 0x306, 0x307, 0x308];
+    let dsts = [0u32, 1, 0x302, 0x303, 0x304, 0x305];
+    let bytes = [0u32, 1, 127, 128, 254, 255];
+    for &sf in &srcs {
+        for &df in &dsts {
+            for &sc in &bytes {
+                for &sa in &bytes {
+                    for &dc in &bytes {
+                        for &da in &bytes {
+                            let s = [sc, 255 - sc, sc.rotate_left(1), sa];
+                            let d = [dc, 255 - dc, dc.rotate_left(1), da];
+                            for has_alpha in [false, true] {
+                                let alpha = has_alpha.then_some(da);
+                                assert_eq!(
+                                    blend_bytes((sf, df), s, d, alpha),
+                                    reference_blend_bytes((sf, df), s, d, alpha),
+                                    "factor {sf:#x}/{df:#x} s {s:?} d {d:?} alpha {alpha:?}"
+                                );
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 /// every comparison enum is recorded by alpha, depth and stencil functions; values outside
 /// GL_NEVER..GL_ALWAYS are invalid and preserve the previous value.
 #[test]
