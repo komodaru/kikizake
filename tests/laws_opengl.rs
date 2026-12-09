@@ -5063,6 +5063,114 @@ fn polygon_stipple_masks_window_coordinates_exactly() {
 
 
 
+
+/// Filled-triangle coverage follows the measured fixed-point edge walk exactly: vertices snap
+/// to 1/256 pixel with ties to even; edge steps are float32 dx/dy rounded to 2^-22 pixel; the
+/// first row is computed by the measured ceiling/rounding sequence; and each row takes centers
+/// strictly right of the left edge and at or left of the right edge. The reference is written
+/// independently in integer fixed point and checked over orientations, ties, slopes, hairlines,
+/// degenerate triangles, and vertex permutations across the whole framebuffer.
+#[test]
+fn triangle_fixed_point_edge_walk_is_exact() {
+    const FINE: i64 = 1 << 14;
+    fn div_even(num: i128, den: i128) -> i128 {
+        let q = num.div_euclid(den);
+        let r = num.rem_euclid(den);
+        match (2 * r).cmp(&den) {
+            std::cmp::Ordering::Less => q,
+            std::cmp::Ordering::Greater => q + 1,
+            std::cmp::Ordering::Equal => q + (q & 1),
+        }
+    }
+    #[derive(Clone, Copy)]
+    struct Edge { lo: [i64; 2], hi: [i64; 2], step: i64, first: i64, start: i64 }
+    let snap = |ndc: f32| {
+        let scaled = f64::from(ndc) * 2047.0;
+        let d = (scaled * 65536.0).round() / 65536.0;
+        2048 + d.round_ties_even() as i64
+    };
+    let edge = |a: [i64; 2], b: [i64; 2]| {
+        let (lo, hi) = match a[1].cmp(&b[1]) {
+            std::cmp::Ordering::Less => (a, b),
+            std::cmp::Ordering::Greater => (b, a),
+            std::cmp::Ordering::Equal => return None,
+        };
+        let dx = lo[0] - hi[0];
+        let dy = hi[1] - lo[1];
+        let slope = dx as f32 / dy as f32;
+        let step = (f64::from(slope) * f64::from(1u32 << 22)).round_ties_even() as i64;
+        let first = (hi[1] - 129).div_euclid(256) * 256 + 128;
+        let moved = i128::from(hi[1] - first) * i128::from(step);
+        let fine = i128::from(hi[0] * FINE) - (-moved).div_euclid(256);
+        let start = div_even(fine, i128::from(FINE)) as i64 * FINE;
+        Some(Edge { lo, hi, step, first, start })
+    };
+    let pixels_ref = |v: [[i64; 2]; 3]| {
+        let n = 3usize;
+        let twice_area: i128 = (0..n).map(|k| i128::from(v[k][0]) * i128::from(v[(k + 1) % n][1]) - i128::from(v[(k + 1) % n][0]) * i128::from(v[k][1])).sum();
+        let mut out = std::collections::BTreeSet::new();
+        if twice_area == 0 { return out; }
+        let top = (0..n).max_by_key(|k| (v[*k][1], std::cmp::Reverse(*k))).unwrap();
+        let bottom = (0..n).min_by_key(|k| (v[*k][1], *k)).unwrap();
+        let chain = |step: usize| {
+            let mut edges = Vec::new();
+            let mut k = top;
+            while k != bottom {
+                let next = (k + step) % n;
+                if let Some(e) = edge(v[k], v[next]) { edges.push(e); }
+                k = next;
+            }
+            edges
+        };
+        let (fwd, back) = (chain(1), chain(n - 1));
+        let (left, right) = if twice_area > 0 { (fwd, back) } else { (back, fwd) };
+        let mut y = (v[top][1] - 129).div_euclid(256) * 256 + 128;
+        while y >= v[bottom][1] {
+            let walk = |e: &Edge| (e.lo[1] <= y && y < e.hi[1]).then(|| e.start + ((e.first - y) / 256) * e.step);
+            if let (Some(l), Some(r)) = (left.iter().find_map(walk), right.iter().find_map(walk)) {
+                let row = (y - 128).div_euclid(256);
+                if (0..16).contains(&row) {
+                    for col in 0..16 {
+                        let x = (col * 256 + 128) * FINE;
+                        if l < x && x <= r { out.insert((col, row)); }
+                    }
+                }
+            }
+            y -= 256;
+        }
+        out
+    };
+    let ndc = |scaled: f64| (scaled / 2047.0) as f32;
+    let base: Vec<[[f64; 2]; 3]> = vec![
+        [[-1024.0, -1024.0], [1024.0, -1024.0], [0.0, 1024.0]],
+        [[0.0, 1024.0], [1024.0, -1024.0], [-1024.0, -1024.0]],
+        [[-1024.0, 1024.0], [1024.0, 1024.0], [0.0, -1024.0]],
+        [[-1536.0, -768.5], [511.5, -256.0], [1024.0, 1536.0]],
+        [[-2048.0, -2048.0], [2048.0, -1024.0], [-256.0, 2048.0]],
+        [[-512.0, -512.0], [-511.5, -512.0], [-512.0, -511.5]],
+        [[-1024.0, 0.0], [1024.0, 0.0], [0.0, 0.0]],
+        [[0.0, -1024.0], [0.0, 1024.0], [0.0, 0.0]],
+        [[-768.5, -768.5], [768.5, -768.5], [-768.5, 768.5]],
+        [[-1000.0, -1000.0], [1000.0, -999.5], [-999.5, 1000.0]],
+    ];
+    for tri in base {
+        let p: Vec<f32> = tri.iter().flatten().map(|v| ndc(*v)).collect();
+        let verts: [[i64; 2]; 3] = std::array::from_fn(|i| [snap(p[2 * i]), snap(p[2 * i + 1])]);
+        let covered = pixels_ref(verts);
+        let body = format!(
+            "gl glColor3f 1 0 0\ngl glBegin 4\ngl glVertex2f {} {}\ngl glVertex2f {} {}\ngl glVertex2f {} {}\ngl glEnd\nglread 0 0 16 16 0x1908 0x1401 1024\nglerr",
+            p[0], p[1], p[2], p[3], p[4], p[5]
+        );
+        let out = gl_law_run(&body);
+        let hex = out[1].strip_prefix("read ").unwrap();
+        let chunks: Vec<_> = hex.as_bytes().chunks(8).map(|c| std::str::from_utf8(c).unwrap()).collect();
+        for i in 0..256 {
+            let want = if covered.contains(&((i % 16) as i64, (i / 16) as i64)) { "ff0000ff" } else { "000000ff" };
+            assert_eq!(chunks[i], want, "tri {tri:?} verts {verts:?} pixel {i}");
+        }
+    }
+}
+
 /// Axis-aligned rectangles follow the triangle rule's fixed-point boundary decisions: snap each
 /// normalized coordinate to 1/256 pixel as GL.RASTER.TRIANGLE does, then take centers strictly
 /// right of the left edge, at or left of the right edge, and from the lower edge up to but not
