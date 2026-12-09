@@ -12,6 +12,33 @@ fn fog(mode: FogMode, density: f32, start: f32, end: f32) -> Fog {
     Fog { mode, density, start, end, index: 0.0, color: [0.0; 4] }
 }
 
+
+/// A fragment depth is first rounded to the window's f32 depth, clamped, multiplied by 2^32 and
+/// truncated toward zero. The table pins the quantization boundary, the measured 0.85 word, the
+/// largest below-one word, saturation above one, and non-finite inputs.
+#[test]
+fn fragment_depth_fixed_point_table_is_exact() {
+    use kikizake::model::opengl::Ctx;
+    for (z, want) in [
+        (-1.0f64, 0u64),
+        (0.0, 0),
+        (2.0f64.powi(-33), 0),
+        (2.0f64.powi(-32), 1),
+        (0.25, 0x4000_0000),
+        (0.5, 0x8000_0000),
+        (0.85, 0xd999_9a00),
+        (0.99999994, 0xffff_ff00),
+        (1.0, 0x1_0000_0000),
+        (1.0 + 2.0f64.powi(-24), 0x1_0000_0000),
+        (2.0, 0x1_0000_0000),
+        (f64::INFINITY, 0x1_0000_0000),
+        (f64::NEG_INFINITY, 0),
+        (f64::NAN, 0),
+    ] {
+        assert_eq!(Ctx::depth_fixed(z, 32).unwrap(), want, "{z}");
+    }
+}
+
 proptest! {
     /// GL 1.1 2.6.1: a polygon's area flips its sign when its corners turn the other way, and
     /// does not change when they start elsewhere (what GL_CULL_FACE reads)

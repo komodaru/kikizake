@@ -1480,3 +1480,4 @@ tests/laws_d2d.rs::first_fault_is_sticky_and_suppresses_drawing_until_flush exha
 tests/laws_opengl.rs::depth_never_rejects_every_fragment exhaustive GL.DEPTH.NEVER
 tests/laws_opengl.rs::cull_face_orientation_table_is_exact_on_pixels exhaustive GL.CULL
 tests/laws_opengl.rs::index_and_stencil_pixel_maps_match_windows exhaustive GL.PIXELTRANSFER.MAPINDEX
+tests/laws_opengl.rs::fragment_depth_fixed_point_table_is_exact exhaustive GL.DEPTH.FIXED
