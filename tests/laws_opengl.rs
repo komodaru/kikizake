@@ -4499,6 +4499,45 @@ fn stencil_operation_results_and_write_masks_are_exact() {
     }
 }
 
+
+fn reference_read_from_float(c: f32, t: u32) -> Vec<u8> {
+    match t {
+        UNSIGNED_BYTE => vec![(c * 255.0 + 0.5).floor() as u8],
+        BYTE => vec![(c * 127.5).floor() as i8 as u8],
+        UNSIGNED_SHORT => ((c * 65535.0).floor() as u16).to_le_bytes().to_vec(),
+        SHORT => ((c * 32767.5).floor() as i16).to_le_bytes().to_vec(),
+        UNSIGNED_INT => ((c * 4_294_964_992.0) as u32).to_le_bytes().to_vec(),
+        INT => ((c * 2_147_482_496.0) as i32).to_le_bytes().to_vec(),
+        _ => c.to_le_bytes().to_vec(),
+    }
+}
+
+/// ReadPixels element conversion is byte-exact for every type over exact representable grid
+/// points, half-grid rounding boundaries, values outside 0..1, and non-finite inputs. The
+/// reference performs the arithmetic independently in type units rather than calling the model.
+#[test]
+fn read_float_type_conversion_table_is_exact() {
+    use kikizake::model::opengl::from_float;
+    let types = [0x1400u32, 0x1401, 0x1402, 0x1403, 0x1404, 0x1405, 0x1406];
+    let mut values = vec![-1.0f32, -0.5, 0.0, 0.25, 0.5, 0.75, 1.0, 1.5, 2.0, f32::NAN, f32::INFINITY, f32::NEG_INFINITY];
+    for n in 0..=255u32 {
+        values.push(n as f32 / 255.0);
+        if n < 255 {
+            values.push((n as f32 + 0.5) / 255.0);
+        }
+    }
+    for n in [0u32, 1, 127, 128, 255, 256, 32767, 32768, 65534, 65535] {
+        values.push(n as f32 / 65535.0);
+    }
+    values.sort_by(f32::total_cmp);
+    values.dedup_by(|a, b| a.to_bits() == b.to_bits());
+    for &t in &types {
+        for &c in &values {
+            assert_eq!(from_float(c, t), reference_read_from_float(c, t), "type {t:#x} c {c}");
+        }
+    }
+}
+
 /// every comparison enum is recorded by alpha, depth and stencil functions; values outside
 /// GL_NEVER..GL_ALWAYS are invalid and preserve the previous value.
 #[test]
