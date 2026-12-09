@@ -5843,6 +5843,23 @@ fn draw_color_index_uses_initial_zero_maps() {
     }
 }
 
+
+fn gl24_law_run(body: &str) -> Vec<String> {
+    let text = format!("case law\nglctx 24 choose 0x38 0 24 0 0 0 8\n{body}\nend\n");
+    let case = kikizake::case::parse_cases(&text);
+    kikizake::model::run_case(&case[0]).unwrap()
+}
+
+/// A 24-bit framebuffer truncates color components to their 8-bit channels instead of rounding:
+/// exact half steps go down, while exact integer levels are kept.
+#[test]
+fn color_fixed_point_twenty_four_bit_truncation_is_exact() {
+    for (v, byte) in [("0.25", 63u8), ("0.5", 127), ("0.5019608", 128), ("0.75", 191), ("1", 255)] {
+        let out = gl24_law_run(&format!("gl glClearColor {v} {v} {v} 1\ngl glClear 0x4000\nglread 0 0 1 1 0x1908 0x1401 4\nglerr"));
+        assert_eq!(&out[1..], [format!("read {byte:02x}{byte:02x}{byte:02x}ff"), "glerr 0".to_string()], "v {v}");
+    }
+}
+
 fn gl16_law_run(body: &str) -> Vec<String> {
     let text = format!("case law\nglctx 16 choose 0x38 0 16 0 0 16 8\n{body}\nend\n");
     let case = kikizake::case::parse_cases(&text);
