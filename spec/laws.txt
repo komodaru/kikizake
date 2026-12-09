@@ -1515,3 +1515,4 @@ tests/wicimage_laws.rs::tiff_cielab_conversion_is_exact_for_every_byte_triple ex
 tests/wicimage_laws.rs::encoder_dds_files_are_byte_exact_over_small_sizes exhaustive WICIMAGE.ENCODE.DDS
 tests/wicimage_laws.rs::wconv_dispatcher_matches_the_format_converter_exactly exhaustive WICIMAGE.CONVERT
 tests/laws_opengl.rs::rectangles_are_exactly_their_quad_expansion exhaustive GL.RECT
+tests/laws_opengl.rs::window_transform_viewport_and_depth_arithmetic_are_exact exhaustive GL.RASTER.WINDOW

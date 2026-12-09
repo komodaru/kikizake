@@ -5090,6 +5090,32 @@ fn rectangles_are_exactly_their_quad_expansion() {
     assert!(full[1].contains("ff0000ff"));
 }
 
+
+/// The window transform maps normalized device coordinates through the viewport by
+/// (x+1)*w/2+x0, (y+1)*h/2+y0, while depth is evaluated in float32 as
+/// z*(f-n)/2+(n+f)/2 and then widened. A finite lattice of coordinates, viewports and depth
+/// ranges is compared against independent f64/f32 arithmetic.
+#[test]
+fn window_transform_viewport_and_depth_arithmetic_are_exact() {
+    use kikizake::model::opengl::{Ctx, Obj, Pfd};
+    for viewport in [[0i64, 0, 16, 16], [2, 3, 9, 5], [-4, 7, 21, 3]] {
+        for depth in [[0.0f32, 1.0], [0.25, 0.75], [-1.0, 2.0]] {
+            let mut ctx = Ctx::new(Pfd { flags: 0, ty: 0, color: 32, rgba: [(8, 16), (8, 8), (8, 0), (8, 24)], accum: 0, accum_rgba: [0; 4], depth: 32, stencil: 8 }, 32);
+            ctx.viewport = viewport;
+            ctx.depth_range = depth;
+            for xyz in [[-1.0, -1.0, -1.0], [0.0, 0.0, 0.0], [0.25, -0.5, 0.75], [1.0, 1.0, 1.0]] {
+                let got = ctx.window(Obj::at(xyz)).unwrap();
+                let [vx, vy, vw, vh] = viewport.map(|v| v as f64);
+                let wantx = (xyz[0] + 1.0) * vw / 2.0 + vx;
+                let wanty = (xyz[1] + 1.0) * vh / 2.0 + vy;
+                let (n, f) = (depth[0], depth[1]);
+                let wantz = f64::from(xyz[2] as f32 * ((f - n) / 2.0) as f32 + ((n + f) / 2.0) as f32);
+                assert_eq!(got, [wantx, wanty, wantz], "{viewport:?} {depth:?} {xyz:?}");
+            }
+        }
+    }
+}
+
 /// every comparison enum is recorded by alpha, depth and stencil functions; values outside
 /// GL_NEVER..GL_ALWAYS are invalid and preserve the previous value.
 #[test]

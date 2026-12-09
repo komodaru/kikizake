@@ -3769,7 +3769,7 @@ impl Ctx {
         Ok([c[0] * inv, c[1] * inv, c[2] * inv].map(f64::from))
     }
 
-    fn window(&self, v: Obj) -> Res<[f64; 3]> {
+    pub fn window(&self, v: Obj) -> Res<[f64; 3]> {
         let c = self.ndc(v)?;
         let [vx, vy, vw, vh] = self.viewport.map(|v| v as f64);
         let (n, f) = (self.depth_range[0] as f64, self.depth_range[1] as f64);
