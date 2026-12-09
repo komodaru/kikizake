@@ -5844,6 +5844,20 @@ fn draw_color_index_uses_initial_zero_maps() {
 }
 
 
+
+/// On a 16-bit (5-bit channel) framebuffer, undithered rectangle colors use Windows' small
+/// 1/32 bias before truncation, not nearest rounding with 1/2. The probe values sit between the
+/// two formulas' transition points, so each readback byte distinguishes them.
+#[test]
+fn color_fixed_point_sixteen_bit_bias_is_exact() {
+    for (v, byte) in [("0.25", "3a"), ("0.5", "7b"), ("0.75", "bd")] {
+        let out = gl16_law_run(&format!(
+            "gl glDisable 0xbd0\ngl glColor3f {v} {v} {v}\ngl glRectf -1 -1 1 1\nglread 0 0 1 1 0x1908 0x1401 4\nglerr"
+        ));
+        assert_eq!(&out[1..], [format!("read {byte}{byte}{byte}ff"), "glerr 0".to_string()], "v {v}");
+    }
+}
+
 fn gl24_law_run(body: &str) -> Vec<String> {
     let text = format!("case law\nglctx 24 choose 0x38 0 24 0 0 0 8\n{body}\nend\n");
     let case = kikizake::case::parse_cases(&text);

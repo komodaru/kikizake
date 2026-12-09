@@ -1482,3 +1482,4 @@ tests/laws_opengl.rs::cull_face_orientation_table_is_exact_on_pixels exhaustive 
 tests/laws_opengl.rs::index_and_stencil_pixel_maps_match_windows exhaustive GL.PIXELTRANSFER.MAPINDEX
 tests/laws_opengl.rs::fragment_depth_fixed_point_table_is_exact exhaustive GL.DEPTH.FIXED
 tests/laws_opengl.rs::color_fixed_point_twenty_four_bit_truncation_is_exact exhaustive GL.COLOR.TOFIXED24
+tests/laws_opengl.rs::color_fixed_point_sixteen_bit_bias_is_exact exhaustive GL.COLOR.TOFIXED16
