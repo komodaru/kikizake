@@ -2229,6 +2229,86 @@ fn decoder_format_edge_rules_are_exact() {
     assert_eq!(img.get(1, 0), [1, 1, 5, 1]);
 }
 
+
+/// Broken interlaced PNGs keep exactly the measured passes at every cut of the 8x8 pass stream:
+/// pass one once whole, passes two through six only once the sixth is whole, and pass seven as
+/// far as its bytes reach.
+#[test]
+fn broken_adam7_png_pass_boundaries_are_exhaustive() {
+    let sizes = [2usize, 2, 3, 6, 10, 20, 36];
+    for seed in [0u8, 1, 255] {
+        let mut all = Vec::new();
+        for (k, n) in sizes.iter().enumerate() {
+            let cols = [1, 1, 2, 2, 4, 4, 8][k];
+            for j in 0..*n {
+                all.push(if j % (cols + 1) == 0 { 0 } else { 1 + (seed.wrapping_add(j as u8) % 200) });
+            }
+        }
+        for cut in 0..79usize {
+            let f = kikizake::generators::wicimage_png(8, 8, 8, 0, true, &[], &all[..cut], 1 << 16);
+            let d = wi::decode(&f).unwrap().unwrap();
+            let img = d.frames[0].clone().unwrap().pixels().unwrap();
+            let px = |x: usize, y: usize| img.px[y * img.stride() + x] != 0;
+            assert_eq!(px(0, 0), cut >= 2, "seed {seed} cut {cut} pass1");
+            assert_eq!(px(4, 0), cut >= 43, "seed {seed} cut {cut} pass2");
+            assert_eq!(px(2, 0), cut >= 43, "seed {seed} cut {cut} pass3");
+            assert_eq!(px(1, 0), cut >= 43, "seed {seed} cut {cut} pass4");
+            assert_eq!(px(0, 1), cut >= 45, "seed {seed} cut {cut} pass7");
+        }
+    }
+}
+
+/// A chunky TIFF strip whose byte count is short reads none of the strip: rows inside its first
+/// 8192 bytes copy as zero, rows past that boundary make CopyPixels BADIMAGE. The finite table
+/// crosses the 8192-row boundary at several row widths.
+#[test]
+fn broken_tiff_short_strip_row_boundaries_are_exact() {
+    for (w, h) in [(1u32, 4u32), (1024, 12), (2048, 6), (4096, 4), (8192, 3)] {
+        let px = vec![0xa5u8; w as usize * h as usize];
+        let im = kikizake::generators::WicTiffImage { w, h, photometric: 1, bits: 8, samples: 1, extra: None, planar: 1, rps: h, px, map: vec![], res: None, format: 1 };
+        let mut file = kikizake::generators::wicimage_tiff(false, &[im]);
+        let pat = [0x17, 0x01, 0x04, 0x00, 0x01, 0, 0, 0];
+        let at = file.windows(pat.len()).position(|x| x == pat).expect("StripByteCounts entry");
+        file[at + 8..at + 12].copy_from_slice(&0u32.to_le_bytes());
+        let d = wi::decode(&file).unwrap().unwrap();
+        assert_eq!(d.frames.len(), 1);
+        match d.frames[0].clone().unwrap() {
+            wi::Frame::ShortRows(img, rows, hr) => {
+                assert_eq!((img.w, img.h, img.fmt), (w, h, "gray8"));
+                assert!(img.px.is_empty());
+                assert_eq!(rows, (8192 / w).min(h), "{w}x{h}");
+                assert_eq!(hr, wi::BAD_IMAGE);
+            }
+            _ => panic!("{w}x{h} did not make a short-rows frame"),
+        }
+    }
+}
+
+/// A GIF frame past 2^26 pixels still decodes like any other frame. The compressed stream ends
+/// early, so the measured row reader zero-fills the unreached tail; the size itself is exact.
+#[test]
+fn broken_gif_frame_past_two_to_26_pixels_decodes() {
+    let (w, h) = (8192u32, 8193u32);
+    assert!(u64::from(w) * u64::from(h) > 1 << 26);
+    // Clear, one zero index, end at minimum code size 2: bit-packed codes 4, 0 and 5.
+    let mut file = b"GIF89a".to_vec();
+    let le16 = |v: &mut Vec<u8>, x: u32| v.extend_from_slice(&(x as u16).to_le_bytes());
+    le16(&mut file, w);
+    le16(&mut file, h);
+    file.extend_from_slice(&[0xf0, 0, 0, 0, 0, 0, 255, 255, 255]);
+    file.push(0x2c);
+    le16(&mut file, 0);
+    le16(&mut file, 0);
+    le16(&mut file, w);
+    le16(&mut file, h);
+    file.extend_from_slice(&[0, 2, 2, 68, 1, 0, 0x3b]);
+    let d = wi::decode(&file).unwrap().unwrap();
+    let img = d.frames[0].clone().unwrap().pixels().unwrap();
+    assert_eq!((img.w, img.h, img.fmt), (w, h, "idx8"));
+    assert_eq!(img.px[0], 0);
+    assert_eq!(img.px[(w * h - 1) as usize], 0);
+}
+
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(300))]
 

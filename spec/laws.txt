@@ -1455,3 +1455,6 @@ tests/wicimage_laws.rs::encoder_tiff_ccitt_options_force_blackwhite exhaustive W
 tests/wicimage_laws.rs::encoder_lossless_options_decode_to_the_same_pixels exhaustive WICIMAGE.ENCODE.OPTION.LOSSLESS
 tests/wicimage_laws.rs::encoder_png_and_tiff_lossless_roundtrips_are_exact exhaustive WICIMAGE.ENCODE.LOSSLESS
 tests/wicimage_laws.rs::decoder_format_edge_rules_are_exact exhaustive WICIMAGE.DECODE.EDGES
+tests/wicimage_laws.rs::broken_adam7_png_pass_boundaries_are_exhaustive exhaustive WICIMAGE.DECODE.BROKEN
+tests/wicimage_laws.rs::broken_tiff_short_strip_row_boundaries_are_exact exhaustive WICIMAGE.DECODE.BROKEN
+tests/wicimage_laws.rs::broken_gif_frame_past_two_to_26_pixels_decodes exhaustive WICIMAGE.DECODE.BROKEN
