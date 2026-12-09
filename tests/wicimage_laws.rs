@@ -3829,6 +3829,7 @@ mod wmp_frames {
             prop_assert_eq!(pixels(&run(&first)), pixels(&run(&again)));
         }
 
+
         #[test]
         fn a_quarter_turned_tall_file_copies_nothing(w in 1u32..12, h in 1u32..12, f in prop_oneof![Just("gray8"), Just("gray16"), Just("bgra")], t in prop_oneof![Just(1u32), Just(9), Just(2)], q in prop_oneof![Just("Lossless=1"), Just("ImageQuality=1"), Just("ImageQuality=0.5")], again: bool, seed: u32) {
             // (written once, or its frame written again by JPEG XR's encoder with the turn)
@@ -3844,6 +3845,56 @@ mod wmp_frames {
             prop_assert_eq!(out.iter().any(|l| l.starts_with("wpixels 88982f48")), fails, "{:?}", out);
         }
     }
+
+    /// Deterministic exhaustive form of the frame rewrite law: every small representative
+    /// format, size, first quality and rewrite option keeps exactly the first decoded frame's
+    /// pixels when a JPEG XR decoder frame is written again with no rotation.
+    #[test]
+    fn wmp_frames_written_again_keep_pixels_exhaustively() {
+        for f in ["bgra", "gray8", "bgr24"] {
+            for (w, h) in [(1u32, 1u32), (2, 3), (5, 4)] {
+                for first_q in ["", " ImageQuality=0.5", " Lossless=1"] {
+                    for again_q in ["", " ImageQuality=0.5", " ImageQuality=0.9", " Lossless=1", " Overlap=0"] {
+                        for seed in [3u32, 4] {
+                            let first = format!("case a\nwbits {f} {w} {h} {seed}\nwencode wmp{first_q}\nwredecode\nwframe 0\nwpixels\nend\n");
+                            let again = format!("case a\nwbits {f} {w} {h} {seed}\nwencode wmp{first_q}\nwredecode\nwframe 0\nwencode wmp{again_q}\nwredecode\nwframe 0\nwpixels\nend\n");
+                            assert_eq!(pixels(&run(&first)), pixels(&run(&again)), "{f} {w}x{h} {first_q} then {again_q} seed {seed}");
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /// Deterministic exhaustive form of the tall quarter-turn law over every size in 1..=4,
+    /// every representative format, both quarter-turn encodings and the half turn control,
+    /// lossless and lossy quality, and direct or rewritten-frame encoding. Exactly the odd
+    /// transforms of sources taller than wide copy no pixels with WINCODEC_ERR_INSUFFICIENT_BUFFER.
+    #[test]
+    fn wmp_quarter_turned_tall_files_copy_nothing_exhaustively() {
+        for f in ["gray8", "gray16", "bgra"] {
+            for w in 1..=4u32 {
+                for h in 1..=4u32 {
+                    for t in [1u32, 9, 2] {
+                        for q in ["Lossless=1", "ImageQuality=0.5"] {
+                            for again in [false, true] {
+                                let text = if again {
+                                    format!("case a\nwbits {f} {w} {h} 5\nwencode wmp {q}\nwredecode\nwframe 0\nwencode wmp BitmapTransform={t}\nwredecode\nwframe 0\nwinfo\nwpixels\nend\n")
+                                } else {
+                                    format!("case a\nwbits {f} {w} {h} 5\nwencode wmp {q} BitmapTransform={t}\nwredecode\nwframe 0\nwinfo\nwpixels\nend\n")
+                                };
+                                let out = run(&text);
+                                let (tw, th) = if t & 1 != 0 { (h, w) } else { (w, h) };
+                                assert!(out.iter().any(|l| *l == format!("winfo 00000000 {tw} {th} {f} 0.000 0.000")), "{f} {w}x{h} t{t} {q} again{again}: {out:?}");
+                                assert_eq!(out.iter().any(|l| l.starts_with("wpixels 88982f48")), t & 1 != 0 && w < h, "{f} {w}x{h} t{t} {q} again{again}: {out:?}");
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
 }
 
 /// clipping and CopyPixels agree exhaustively on small bitmaps: valid rectangles copy their
