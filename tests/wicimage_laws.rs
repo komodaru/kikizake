@@ -3165,6 +3165,81 @@ fn hq16_scaling_matches_the_independent_f32_recurrence() {
     }
 }
 
+
+/// Full HighQualityCubic scaling composes the measured format negotiation, optional straight-to-
+/// premultiplied-alpha conversion, the independently written f32 filter recurrence above, and
+/// the measured conversion back. For 64bppRGBA the alpha multiplication and division are written
+/// independently here because their bit exactness is part of the scaling law.
+fn reference_hqcubic_scale(src: &Img, w: u32, h: u32) -> Img {
+    if src.fmt == "rgba64" {
+        let mut pre = src.clone();
+        for px in pre.px.chunks_exact_mut(8) {
+            let a = u32::from(u16::from_le_bytes([px[6], px[7]]));
+            for k in 0..3 {
+                let c = u32::from(u16::from_le_bytes([px[2 * k], px[2 * k + 1]]));
+                let v = ((c * a) >> 16) as u16;
+                px[2 * k..2 * k + 2].copy_from_slice(&v.to_le_bytes());
+            }
+        }
+        let mut filtered = reference_hq_integer_scale(&pre, w, h);
+        for px in filtered.px.chunks_exact_mut(8) {
+            let a = u32::from(u16::from_le_bytes([px[6], px[7]]));
+            for k in 0..3 {
+                let c = u32::from(u16::from_le_bytes([px[2 * k], px[2 * k + 1]]));
+                let v = if a == 0 { 0 } else { u16::try_from(c * 65536 / a).unwrap_or(u16::MAX) };
+                px[2 * k..2 * k + 2].copy_from_slice(&v.to_le_bytes());
+            }
+        }
+        return filtered;
+    }
+    if src.fmt == "rgba" {
+        let pre = wi::wic_convert(src, "prgba").unwrap();
+        let filtered = reference_hq_integer_scale(&pre, w, h);
+        return wi::wic_convert(&filtered, "rgba").unwrap();
+    }
+    let (work, out) = wi::scale_formats(src.fmt, "hqcubic");
+    let pre = wi::wic_convert(src, work).unwrap();
+    let filtered = reference_hq_integer_scale(&pre, w, h);
+    wi::wic_convert(&filtered, out).unwrap()
+}
+
+/// HighQualityCubic's full format matrix is exact. The small lattice crosses nearest, enlarged
+/// and shrunken windows in representative byte, alpha and 16-bit formats; custom alpha fields hit
+/// zero, one, half and full alpha so both premultiplication and division clamp lanes execute.
+#[test]
+fn hqcubic_format_matrix_and_alpha_paths_are_exact() {
+    for fmt in ["bw", "gray2", "gray4", "gray8", "bgr24", "bgra", "pbgra", "rgba", "alpha8", "gray16", "rgb48", "rgba64"] {
+        for (sw, sh) in [(1u32, 1u32), (3, 2), (5, 4)] {
+            let src = img(fmt, sw, sh, sw * 31 + sh);
+            for (dw, dh) in [(1u32, 1u32), (2, 3), (7, 5)] {
+                let got = wi::scale(&src, dw, dh, "hqcubic").unwrap();
+                let want = reference_hqcubic_scale(&src, dw, dh);
+                assert_eq!(got.fmt, want.fmt, "{fmt} fmt");
+                assert_eq!(got.px, want.px, "{fmt} {sw}x{sh} -> {dw}x{dh}");
+            }
+        }
+    }
+
+    let alphas = [0u8, 1, 128, 255];
+    let mut rgba = Img::new(4, 1, "rgba");
+    for (x, &a) in alphas.iter().enumerate() {
+        rgba.put(x as u32, 0, &[255 - a, (x * 70) as u8, (255 - x * 60) as u8, a]);
+    }
+    for dw in [2u32, 4, 7] {
+        assert_eq!(wi::scale(&rgba, dw, 1, "hqcubic").unwrap().px, reference_hqcubic_scale(&rgba, dw, 1).px, "rgba alpha {dw}");
+    }
+
+    let alphas16 = [0u16, 1, 32768, 65535];
+    let mut rgba64 = Img::new(4, 1, "rgba64");
+    for (x, &a) in alphas16.iter().enumerate() {
+        let px = [65535 - a, (x as u16) * 16000, 65535 - x as u16 * 15000, a];
+        rgba64.put(x as u32, 0, &px.iter().flat_map(|v| v.to_le_bytes()).collect::<Vec<_>>());
+    }
+    for dw in [2u32, 4, 7] {
+        assert_eq!(wi::scale(&rgba64, dw, 1, "hqcubic").unwrap().px, reference_hqcubic_scale(&rgba64, dw, 1).px, "rgba64 alpha {dw}");
+    }
+}
+
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(300))]
 
