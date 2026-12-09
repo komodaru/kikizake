@@ -9144,3 +9144,38 @@ fn initial_state_query_table_matches_native_reference() {
     body += "glerr\n";
     assert_eq!(run("defaults-caps", body), golden_case("defaults-caps"), "native initial capability table");
 }
+/// Display lists are fixed by the complete native gap-list and list-more case matrix. These
+/// cases distinguish generation order, immediate versus compile-and-execute modes, recursive
+/// calls, immediate commands inside lists, compile-time pixel unpack capture, every glCallLists
+/// scalar and multi-byte type, list-base wrapping, deletion ranges near and far beyond 2^20,
+/// invalid modes/names/nesting, and error timing. The law runs the case inputs themselves and
+/// compares every output line with the recorded Windows implementation.
+#[test]
+fn display_list_native_case_matrix_is_exact() {
+    let cases = include_str!("../cases/opengl.txt");
+    let golden = include_str!("../golden/opengl-32/stdout.txt").replace("\r\n", "\n");
+    let input_case = |name: &str| {
+        let start = format!("case {name}\n");
+        let at = cases.find(&start).unwrap_or_else(|| panic!("missing input case {name}"));
+        let rest = &cases[at..];
+        let end = rest.find("\nend\n").unwrap_or_else(|| panic!("unterminated input case {name}")) + "\nend\n".len();
+        &rest[..end]
+    };
+    let golden_case = |name: &str| {
+        let start = format!("case {name}\n");
+        let at = golden.find(&start).unwrap_or_else(|| panic!("missing golden case {name}")) + start.len();
+        let rest = &golden[at..];
+        let end = rest.find("\ncase ").map_or(rest.len(), |k| k + 1);
+        rest[..end].lines().map(str::to_string).collect::<Vec<_>>()
+    };
+    for name in [
+        "gap-list-0", "gap-list-1", "gap-list-2",
+        "list-more-proxy-compile", "list-more-proxy-compile-execute",
+        "list-more-delete-far", "list-more-delete-near", "list-more-delete-short",
+    ] {
+        let parsed = kikizake::case::parse_cases(input_case(name));
+        assert_eq!(parsed.len(), 1, "{name}");
+        let got = kikizake::model::run_case(&parsed[0]).unwrap();
+        assert_eq!(got, golden_case(name), "native display-list case {name}");
+    }
+}

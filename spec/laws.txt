@@ -1559,3 +1559,4 @@ tests/laws_d2d.rs::nonfinite_strokes_are_suppressed_and_targets_recover exhausti
 tests/laws_opengl.rs::triangle_depth_walk_and_polygon_offset_are_exact exhaustive GL.RASTER.INTERPOLATE.DEPTH GL.POLYGON.OFFSET
 tests/laws_opengl.rs::flat_line_gdi_rasterization_is_exact exhaustive GL.RASTER.LINE.FLAT
 tests/laws_opengl.rs::initial_state_query_table_matches_native_reference exhaustive GL.INIT
+tests/laws_opengl.rs::display_list_native_case_matrix_is_exact exhaustive GL.LIST
