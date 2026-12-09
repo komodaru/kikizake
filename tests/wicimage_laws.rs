@@ -3430,6 +3430,173 @@ fn fant_spends_every_source_span() {
     }
 }
 
+
+fn reference_lab_srgb(l: u32, a: u32, b: u32) -> [u8; 3] {
+    let signed = |v: u32| f64::from(v as u8 as i8);
+    let fy = (f64::from(l) * 100.0 / 255.0 + 16.0) / 116.0;
+    let fx = fy + signed(a) / 500.0;
+    let fz = fy - signed(b) / 200.0;
+    let inverse = |t: f64| {
+        if t > 6.0 / 29.0 { t * t * t } else { 3.0 * (6.0f64 / 29.0).powi(2) * (t - 4.0 / 29.0) }
+    };
+    let x = (0.9642 * inverse(fx)).max(0.0);
+    let y = inverse(fy).max(0.0);
+    let z = (0.8249 * inverse(fz)).max(0.0);
+    const MATRIX: [[f64; 3]; 3] = [
+        [3.1338561, -1.6168667, -0.4906146],
+        [-0.9787684, 1.9161415, 0.0334540],
+        [0.0719453, -0.2289914, 1.4052427],
+    ];
+    MATRIX.map(|m| {
+        let linear = (m[0] * x + m[1] * y + m[2] * z).clamp(0.0, 1.0);
+        let gamma = if linear <= 0.0031308 { 12.92 * linear } else { 1.055 * linear.powf(1.0 / 2.4) - 0.055 };
+        (gamma * 255.0 + 0.5).floor() as u8
+    })
+}
+
+/// The TIFF CIELab-to-sRGB conversion is exact over its whole finite 8-bit input cube: all
+/// 256^3 L/a/b triples agree with the independent D50 Lab -> XYZ -> Bradford-adapted sRGB
+/// reference recurrence, including signed a/b bytes, piecewise inverse Lab nonlinearity,
+/// clamping, gamma, and rounded byte conversion. A representative TIFF frame confirms that this
+/// conversion is the one used for photometric-8 pixels.
+#[test]
+fn tiff_cielab_conversion_is_exact_for_every_byte_triple() {
+    for l in 0..=255u32 {
+        for a in 0..=255u32 {
+            for b in 0..=255u32 {
+                assert_eq!(wi::lab_srgb(l, a, b), reference_lab_srgb(l, a, b), "lab {l} {a} {b}");
+            }
+        }
+    }
+
+    let samples = [(0u8, 0u8, 0u8), (255, 0, 0), (128, 127, 129), (54, 255, 128), (200, 128, 0)];
+    let px: Vec<u8> = samples.into_iter().flat_map(|(l, a, b)| [l, a, b]).collect();
+    let im = tiff_image(samples.len() as u32, 1, 8, 8, 3, None, 1, px, vec![], None);
+    let img = tiff_frames(&[im]).frames[0].clone().unwrap().pixels().unwrap();
+    assert_eq!(img.fmt, "bgr24");
+    for (x, (l, a, b)) in samples.into_iter().enumerate() {
+        let [r, g, blue] = reference_lab_srgb(u32::from(l), u32::from(a), u32::from(b));
+        assert_eq!(img.get(x as u32, 0), vec![blue, g, r], "pixel {x}");
+    }
+}
+
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum TiffLayoutReference {
+    Known(&'static str, bool),
+    Refused,
+    Unasked,
+}
+
+/// Independent transcription of the measured finite TIFF layout table. The bool is whether
+/// CopyPixels has pixel data; false is the measured WINCODEC_ERR_BADIMAGE frame.
+fn reference_tiff_layout(ph: u32, bits: u32, spp: u32, extra: Option<u32>, sf: u32) -> TiffLayoutReference {
+    use TiffLayoutReference::{Known, Refused, Unasked};
+    let base = match ph {
+        2 | 6 | 8 | 9 | 10 => 3,
+        5 => 4,
+        _ => 1,
+    };
+    let asked_ph = matches!(ph, 0..=10 | 32844 | 32845);
+    let asked_bits = matches!(bits, 1 | 2 | 4 | 8 | 12 | 16 | 24 | 32 | 64);
+    let asked_extra = match extra {
+        None => true,
+        Some(e) => e <= 2 && spp > base && (matches!(bits, 8 | 16) || bits == 32 && ph == 2 && spp == 4 && sf == 3),
+    };
+    let asked_sf = sf == 1 || matches!(sf, 2 | 3) && matches!(bits, 16 | 32 | 64) && spp <= base + 1;
+    if !asked_ph || !asked_bits || !asked_extra || !asked_sf || spp == 0 || spp > 6 {
+        return Unasked;
+    }
+    if spp == 6 {
+        return Refused;
+    }
+    let one = spp == 1;
+    match (ph, bits) {
+        (0 | 1, 1) => Known("bw", one),
+        (0 | 1, 2 | 4) => Known("gray4", one),
+        (0 | 1, 8) => match (spp, extra) {
+            (1, _) | (2, Some(0)) => Known("gray8", true),
+            (3, Some(0)) => Refused,
+            (3, _) => Known("bgr24", true),
+            (_, Some(1)) => Known("pbgra", true),
+            _ => Known("bgra", true),
+        },
+        (0 | 1, 12) => Known(if spp == 1 { "gray16" } else { "rgba64" }, spp <= 2),
+        (0 | 1, 16) => match (spp, extra) {
+            (1, _) | (2, Some(0)) => Known("gray16", true),
+            (_, Some(1)) => Known("prgba64", true),
+            _ => Known("rgba64", true),
+        },
+        (0 | 1, 32) => Known(if spp == 1 { "grayfloat" } else { "rgbafloat" }, spp <= 2),
+        (2, _) if spp < 3 => Refused,
+        (2, 1 | 2 | 4) => Known(if spp == 3 { "bgr24" } else { "bgra" }, spp <= 4),
+        (2, 8) => Known(if spp == 3 { "bgr24" } else if extra == Some(1) { "pbgra" } else { "bgra" }, true),
+        (2, 12) => Known(if spp == 3 { "rgb48" } else { "rgba64" }, spp <= 4),
+        (2, 16) if sf == 2 => Refused,
+        (2, 16) => Known(if spp == 3 { "rgb48" } else if extra == Some(1) { "prgba64" } else { "rgba64" }, true),
+        (2, 32) => Known(if spp == 3 { "rgb96float" } else { "rgbafloat" }, spp <= 4),
+        (3, 1) => Known("idx1", one),
+        (3, 2 | 4) => Known("idx4", one),
+        (3, 8) => Known("idx8", true),
+        (5, 8) if spp >= 4 => Known(if spp == 4 { "cmyk" } else { "cmyka40" }, true),
+        (5, 16) if spp >= 4 => Known(if spp == 4 { "cmyk64" } else { "cmyka80" }, true),
+        (8, 8) if spp >= 3 => Known("bgr24", true),
+        _ => Refused,
+    }
+}
+
+/// The measured TIFF layout table is exhaustive over its finite asked domain: every photometric,
+/// bit depth, sample count, extra-sample tag, and sample-format combination either makes the
+/// first page unrecognised with WINCODEC_ERR_COMPONENTNOTFOUND, or produces the independently
+/// tabulated format with the correct pixels/no-pixels CopyPixels boundary.
+#[test]
+fn tiff_layout_table_is_exact_for_the_whole_asked_domain() {
+    let photometrics = (0u32..=10).chain([32844, 32845]).collect::<Vec<_>>();
+    let mut asked = 0usize;
+    for &ph in &photometrics {
+        for bits in [1u32, 2, 4, 8, 12, 16, 24, 32, 64] {
+            for spp in 1u32..=6 {
+                for extra in [None, Some(0), Some(1), Some(2)] {
+                    for sf in 1u32..=3 {
+                        let want = reference_tiff_layout(ph, bits, spp, extra, sf);
+                        if want == TiffLayoutReference::Unasked {
+                            continue;
+                        }
+                        asked += 1;
+                        let row = (bits as usize * spp as usize).div_ceil(8);
+                        let map = if ph == 3 && bits <= 8 {
+                            (0..3usize << bits).map(|i| (i * 257) as u16).collect()
+                        } else {
+                            vec![]
+                        };
+                        let mut im = tiff_image(1, 1, ph as u16, bits as u16, spp as u16, extra.map(|v| v as u16), 1, vec![0; row], map, None);
+                        im.format = sf as u16;
+                        let got = wi::decode(&kikizake::generators::wicimage_tiff(false, &[im])).unwrap();
+                        let label = format!("ph {ph} bits {bits} spp {spp} extra {extra:?} sf {sf}");
+                        match want {
+                            TiffLayoutReference::Refused => {
+                                assert_eq!(match got { Err(hr) => hr, Ok(_) => panic!("{label} decoded") }, wi::COMPONENT_NOT_FOUND, "{label}");
+                            }
+                            TiffLayoutReference::Known(fmt, copies) => {
+                                let d = got.unwrap();
+                                match (&d.frames[0], copies) {
+                                    (Ok(wi::Frame::Pixels(img)), true) => assert_eq!(img.fmt, fmt, "{label}"),
+                                    (Ok(wi::Frame::NoPixels(img, hr)), false) => {
+                                        assert_eq!((img.fmt, *hr), (fmt, wi::BAD_IMAGE), "{label}");
+                                    }
+                                    (_, _) => panic!("{label}: wrong frame kind"),
+                                }
+                            }
+                            TiffLayoutReference::Unasked => unreachable!(),
+                        }
+                    }
+                }
+            }
+        }
+    }
+    assert!(asked > 1000);
+}
+
 proptest! {
     /// any TIFF layout around Windows' table (WICIMAGE.TIFF.OTHER) gets an answer, never a panic
     /// or a missing model; a big-endian file of the same samples (16-bit ones swapped) decodes to
