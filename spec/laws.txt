@@ -1419,3 +1419,4 @@ tests/wicimage_laws.rs::tiff_resolution_units_are_exact exhaustive WICIMAGE.TIFF
 tests/wicimage_laws.rs::tiff_palette_entries_are_truncated_exactly exhaustive WICIMAGE.TIFF.PALETTE
 tests/wicimage_laws.rs::tiff_white_is_zero_inverts_every_level exhaustive WICIMAGE.TIFF.WHITEISZERO
 tests/wicimage_laws.rs::tiff_planar_planes_interleave_exactly exhaustive WICIMAGE.TIFF.PLANAR
+tests/wicimage_laws.rs::tiff_refused_photometrics_have_exact_frame_errors exhaustive WICIMAGE.TIFF.REFUSED

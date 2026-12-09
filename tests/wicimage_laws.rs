@@ -847,6 +847,27 @@ fn tiff_planar_planes_interleave_exactly() {
     assert_eq!(img.get(1, 1), vec![24, 14, 4]);
 }
 
+
+/// A first TIFF page of a transparency mask or YCbCr makes the whole file unknown; such a
+/// later page remains a frame whose size and format fail with the measured unsupported-format
+/// error.
+#[test]
+fn tiff_refused_photometrics_have_exact_frame_errors() {
+    for ph in [4u16, 6] {
+        let bad = tiff_image(1, 1, ph, 8, 3, None, 1, vec![0, 0, 0], vec![], None);
+        let first = wi::decode(&kikizake::generators::wicimage_tiff(false, &[bad.clone()])).unwrap();
+        assert_eq!(match first { Err(hr) => hr, Ok(_) => panic!("photometric {ph} decoded") }, wi::COMPONENT_NOT_FOUND);
+
+        let d = tiff_frames(&[gray8_image(1, 1, vec![9]), bad]);
+        assert_eq!(d.frames.len(), 2);
+        assert!(matches!(d.frames[0], Ok(wi::Frame::Pixels(_))));
+        match d.frames[1] {
+            Ok(wi::Frame::NoInfo(hr)) => assert_eq!(hr, 0x8898_2f80, "photometric {ph}"),
+            _ => panic!("photometric {ph} later page had frame info"),
+        }
+    }
+}
+
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(300))]
 
