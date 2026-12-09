@@ -2390,6 +2390,72 @@ fn big_scaler_executor_state_and_clipping_are_exact() {
     assert!(out.iter().any(|l| l.starts_with("wpixels 00000000")), "{out:?}");
 }
 
+
+/// Cubic's vertical pass is the measured integer recurrence, not a floating-point filter. With
+/// width unchanged the horizontal pass is exact identity, so a one-column image isolates the
+/// vertical arithmetic. The tap tables themselves are fixed-point Catmull-Rom tables covered by
+/// the general cubic-scale law; here every output height 1..=9 is checked against independent
+/// arithmetic over a finite field of extreme and half-scale source columns, including negative
+/// weights, signed shifts, flooring and clamping.
+#[test]
+fn cubic_vertical_pass_uses_the_measured_integer_recurrence() {
+    fn reference_column(src: &[u8], d: u32) -> Vec<u8> {
+        let n = src.len() as u32;
+        let ty = wi::taps("cubic", n, d);
+        let mut out = Vec::new();
+        for taps in &ty.taps {
+            let m = |j: usize| i64::from(src[j]);
+            let v: i64 = if kikizake::model::arch() == 32 {
+                taps.iter().map(|&(j, wt)| ((wt >> 1) * m(j)) >> 13).sum::<i64>() >> 2
+            } else {
+                taps.iter().map(|&(j, wt)| wt * m(j)).sum::<i64>().div_euclid(ty.den)
+            };
+            out.push(v.clamp(0, 255) as u8);
+        }
+        out
+    }
+
+    let levels = [0u8, 1, 64, 128, 192, 254, 255];
+    for d in 1..=9u32 {
+        for a in levels {
+            for b in levels {
+                for c in levels {
+                    for e in levels {
+                        let col = [a, b, c, e];
+                        let mut s = Img::new(1, 4, "gray8");
+                        s.px.copy_from_slice(&col);
+                        let got = wi::scale(&s, 1, d, "cubic").unwrap();
+                        assert_eq!(got.px, reference_column(&col, d), "d {d} col {col:?}");
+                    }
+                }
+            }
+        }
+    }
+
+    // Other input heights exercise the edge-clamped tap positions and non-integer ratios. A
+    // deterministic alternating/ramp field hits both signs and both clamping directions.
+    for n in [2u32, 3, 5, 6, 8] {
+        for d in 1..=12u32 {
+            let col: Vec<u8> = (0..n).map(|i| ((i * 73 + n * 19) % 256) as u8 ^ if i % 2 == 0 { 0xff } else { 0 }).collect();
+            let mut s = Img::new(1, n, "gray8");
+            s.px.copy_from_slice(&col);
+            let got = wi::scale(&s, 1, d, "cubic").unwrap();
+            assert_eq!(got.px, reference_column(&col, d), "n {n} d {d} col {col:?}");
+        }
+    }
+
+    // Multi-channel pixels use the same recurrence independently in every channel.
+    let mut s = Img::new(1, 4, "bgr24");
+    s.px.copy_from_slice(&[0, 255, 128, 255, 0, 64, 1, 254, 192, 128, 127, 1]);
+    let got = wi::scale(&s, 1, 7, "cubic").unwrap();
+    for k in 0..3 {
+        let col: Vec<u8> = (0..4).map(|y| s.px[y * 3 + k]).collect();
+        let want = reference_column(&col, 7);
+        let gotc: Vec<u8> = (0..7usize).map(|y| got.px[y * 3 + k]).collect();
+        assert_eq!(gotc, want, "channel {k}");
+    }
+}
+
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(300))]
 
