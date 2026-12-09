@@ -1428,3 +1428,5 @@ tests/wicimage_laws.rs::dds_dx10_array_mip_frame_order_is_exact exhaustive WICIM
 tests/wicimage_laws.rs::bc1_interpolation_is_exhaustive_in_every_channel exhaustive WICIMAGE.DDS
 tests/wicimage_laws.rs::bc2_and_bc3_alpha_tables_are_exact exhaustive WICIMAGE.DDS
 tests/wicimage_laws.rs::dds_mip_frames_and_formats_are_exact exhaustive WICIMAGE.DDS
+tests/wicimage_laws.rs::color_transform_initialize_matrix_is_exhaustive exhaustive WICIMAGE.COLOR.INIT
+tests/wicimage_laws.rs::color_exif_context_values_and_bad_value_behavior_are_exact exhaustive WICIMAGE.COLOR.EXIF WICIMAGE.COLOR.EXIF.BAD

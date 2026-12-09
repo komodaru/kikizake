@@ -1163,6 +1163,55 @@ fn dds_mip_frames_and_formats_are_exact() {
     }
 }
 
+
+/// IWICColorTransform::Initialize's acceptance matrix is exhaustive over every executor pixel
+/// format as source and target, in both context-equality cases. RGB sources reach only the four
+/// RGB targets; BlackWhite/indexed source/target mismatches and rgb48 have the measured pixel
+/// format error, while gray/CMYK and non-RGB sources have the transform error.
+#[test]
+fn color_transform_initialize_matrix_is_exhaustive() {
+    let rgb = ["bgr24", "bgr565", "bgra", "pbgra", "rgb24", "rgba", "rgba64"];
+    let targets = ["bgr24", "bgra", "pbgra", "rgba64"];
+    for &(from, _) in wi::FORMATS {
+        for &(to, _) in wi::FORMATS {
+            for same in [false, true] {
+                let want = if same && from == to {
+                    0
+                } else if from == "bw" || from.starts_with("idx") || (rgb.contains(&from) && (to.starts_with("idx") || to == "rgb48")) {
+                    0x88982f80
+                } else if !rgb.contains(&from) || !targets.contains(&to) {
+                    0x800707db
+                } else {
+                    0
+                };
+                assert_eq!(wi::color_transform(from, to, same), want, "{from} -> {to} same {same}");
+            }
+        }
+    }
+}
+
+fn wiccolor_run(text: &str) -> Vec<String> {
+    kikizake::model::run("wiccolor", &kikizake::case::parse_cases(text)).lines().map(str::to_string).collect()
+}
+
+/// Exif color spaces 1 and 2 initialize as ExifColorSpace contexts. Every other value is still
+/// accepted, is reported back unchanged, and transforms exactly as sRGB (value 1).
+#[test]
+fn color_exif_context_values_and_bad_value_behavior_are_exact() {
+    for v in [1i64, 2] {
+        let out = wiccolor_run(&format!("case c\nwctx {v}\nend\n"));
+        assert!(out.iter().any(|l| l == &format!("wctx 00000000 type 2 exif 00000000 {v}")), "{out:?}");
+    }
+    let reference = wiccolor_run("case c\nwbits bgr24 3 2 17\nwcolor 1 2 bgra\nwpixels\nend\n");
+    for bad in [0i64, 3, -1, 65535, 0x7fff_ffff] {
+        let out = wiccolor_run(&format!("case c\nwctx {bad}\nwbits bgr24 3 2 17\nwcolor {bad} 2 bgra\nwpixels\nend\n"));
+        assert!(out.iter().any(|l| l == &format!("wctx 00000000 type 2 exif 00000000 {}", bad as u32)), "{bad}: {out:?}");
+        let transform: Vec<_> = out.iter().filter(|l| l.starts_with("wcolor") || l.starts_with("wpixels")).cloned().collect();
+        let want: Vec<_> = reference.iter().filter(|l| l.starts_with("wcolor") || l.starts_with("wpixels")).cloned().collect();
+        assert_eq!(transform, want, "bad value {bad} did not transform as sRGB");
+    }
+}
+
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(300))]
 
