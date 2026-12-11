@@ -6954,7 +6954,7 @@ fn smooth_triangle_color_planes_are_exact() {
 fn clipped_triangle_color_interpolation_matches_independent_fan() {
     fn cut_halfspace(poly: &[[f32; 8]], distance: impl Fn([f32; 8]) -> f32) -> Vec<[f32; 8]> {
         let mut out = Vec::new();
-        for (&a, b) in zip_eq(poly.last().into_iter().chain(poly.iter()), poly) {
+        for (&a, b) in zip_eq(poly.iter().cycle().skip(poly.len().saturating_sub(1)).take(poly.len()), poly.iter()) {
             let (da, db) = (distance(a), distance(*b));
             if (da >= 0.0) != (db >= 0.0) {
                 let (inside, outside, di, dout) = if da >= 0.0 { (a, *b, da, db) } else { (*b, a, db, da) };
@@ -7132,6 +7132,32 @@ fn initial_color_index_lighting_indices_are_exact() {
     }
 }
 
+/// Independent oracle for the measured ordered homogeneous half-space cuts (x-, x+, y-, y+,
+/// z-, z+): the crossing fraction runs from the inside endpoint in float32, every coordinate
+/// interpolates, and the plane boundary is inside. Shared by the clipping law proofs, each of
+/// which is checked against the model by its own mutation matrix.
+fn clip_halfspace(poly: &[[f32; 4]], distance: impl Fn([f32; 4]) -> f32) -> Vec<[f32; 4]> {
+    let mut out = Vec::new();
+    for (&a, b) in zip_eq(poly.iter().cycle().skip(poly.len().saturating_sub(1)).take(poly.len()), poly.iter()) {
+        let (da, db) = (distance(a), distance(*b));
+        if (da >= 0.0) != (db >= 0.0) {
+            let (inside, outside, di, dout) = if da >= 0.0 { (a, *b, da, db) } else { (*b, a, db, da) };
+            let t = di / (di - dout);
+            out.push(std::array::from_fn(|k| inside[k] + t * (outside[k] - inside[k])));
+        }
+        if db >= 0.0 { out.push(*b); }
+    }
+    out
+}
+
+fn clip_homogeneous(poly: &[[f32; 4]]) -> Vec<[f32; 4]> {
+    let mut out = poly.to_vec();
+    for (axis, sign) in [(0usize, -1.0f32), (0, 1.0), (1, -1.0), (1, 1.0), (2, -1.0), (2, 1.0)] {
+        out = clip_halfspace(&out, |v| v[3] - sign * v[axis]);
+    }
+    out
+}
+
 /// Polygon-family primitives are exactly their clipped triangle fans. This independently
 /// performs the measured ordered half-space cuts (x-, x+, y-, y+, z-, z+), interpolating every
 /// coordinate from the inside endpoint in float32, expands GL_POLYGON/GL_QUADS fans and the
@@ -7140,19 +7166,6 @@ fn initial_color_index_lighting_indices_are_exact() {
 /// all-outside, side-cutting, and near/far-cutting examples.
 #[test]
 fn polygon_quads_and_strips_are_exactly_clipped_triangle_fans() {
-    fn clip_halfspace(poly: &[[f32; 4]], distance: impl Fn([f32; 4]) -> f32) -> Vec<[f32; 4]> {
-        let mut out = Vec::new();
-        for (&a, b) in zip_eq(poly.last().into_iter().chain(poly.iter()), poly) {
-            let (da, db) = (distance(a), distance(*b));
-            if (da >= 0.0) != (db >= 0.0) {
-                let (inside, outside, di, dout) = if da >= 0.0 { (a, *b, da, db) } else { (*b, a, db, da) };
-                let t = di / (di - dout);
-                out.push(std::array::from_fn(|k| inside[k] + t * (outside[k] - inside[k])));
-            }
-            if db >= 0.0 { out.push(*b); }
-        }
-        out
-    }
     fn clip(poly: &[[f32; 4]]) -> (Vec<[f32; 4]>, usize) {
         let mut out = poly.to_vec();
         let mut most = 0;
@@ -7238,6 +7251,510 @@ glerr"));
         assert_eq!(actual, expected, "rect {x0} {y0} {x1} {y1} expansion {expansion:?}");
     }
 }
+
+/// glVertex4f corners of every w — positive, negative or zero (a point at infinity) — are cut
+/// in homogeneous clip coordinates and divided exactly as the six-plane float32 crossing-edge
+/// recurrence cuts any primitive. The independent oracle is the recurrence written out from the
+/// clause: a mixed-w triangle, line segment or point set through the pipeline must produce the
+/// identical frame, color and depth, as the oracle's expansion re-submitted as explicit
+/// glVertex4f vertices. The lattice covers mixed positive w, corners behind the eye, corners of
+/// w = 0, and positions straddling every plane of the view volume.
+#[test]
+fn perspective_w_vertex_clipping_is_exhaustive() {
+    fn fan(poly: &[[f32; 4]]) -> Vec<[f32; 4]> {
+        let cut = clip_homogeneous(poly);
+        let mut tris = Vec::new();
+        for k in 1..cut.len().saturating_sub(1) {
+            tris.extend([cut[0], cut[k], cut[k + 1]]);
+        }
+        tris
+    }
+    fn clip_segment(mut a: [f32; 4], mut b: [f32; 4]) -> Option<([f32; 4], [f32; 4])> {
+        for (axis, sign) in [(0usize, -1.0f32), (0, 1.0), (1, -1.0), (1, 1.0), (2, -1.0), (2, 1.0)] {
+            let (da, db) = (a[3] - sign * a[axis], b[3] - sign * b[axis]);
+            match (da >= 0.0, db >= 0.0) {
+                (false, false) => return None,
+                (true, true) => {}
+                (true, false) => {
+                    let t = da / (da - db);
+                    b = std::array::from_fn(|k| a[k] + t * (b[k] - a[k]));
+                }
+                (false, true) => {
+                    let t = db / (db - da);
+                    a = std::array::from_fn(|k| b[k] + t * (a[k] - b[k]));
+                }
+            }
+        }
+        Some((a, b))
+    }
+    // A clipped fan or segment is re-clipped by the pipeline when re-submitted. The re-clip is
+    // exact identity only when the recurrence is bit-idempotent on it; otherwise the re-cut moves
+    // vertices by epsilon and the fixed-point depth plane amplifies that into visible differences.
+    // Depth readback is therefore compared only for bit-stable expansions (coverage is robust to
+    // the epsilon and is compared for all of them).
+    let bit_stable = |poly: &[[f32; 4]]| {
+        let re = clip_homogeneous(poly);
+        re.len() == poly.len() && zip_eq(re.iter(), poly.iter()).all(|(a, b)| zip_eq(a.iter(), b.iter()).all(|(x, y)| x.to_bits() == y.to_bits()))
+    };
+    let segment_stable = |ends: ([f32; 4], [f32; 4])| {
+        match clip_segment(ends.0, ends.1) {
+            Some((a, b)) => zip_eq(a.iter(), ends.0.iter()).chain(zip_eq(b.iter(), ends.1.iter())).all(|(x, y)| x.to_bits() == y.to_bits()),
+            None => false,
+        }
+    };
+    let f32text = |v: f32| format!("{v:?}");
+    let emit = |mode: u32, vertices: &[[f32; 4]], depth: bool| {
+        let mut body = String::from("gl glEnable 0xb71\ngl glDepthFunc 0x207\ngl glClear 0x4100\ngl glColor3f 1 0 0\ngl glBegin ");
+        body += &mode.to_string();
+        for v in vertices {
+            body += &format!("\ngl glVertex4f {} {} {} {}", f32text(v[0]), f32text(v[1]), f32text(v[2]), f32text(v[3]));
+        }
+        body += "\ngl glEnd\nglread 0 0 16 16 0x1908 0x1401 1024";
+        if depth {
+            body += "\nglread 0 0 16 16 0x1902 0x1405 1024";
+        }
+        body += "\nglerr";
+        gl_law_run(&body)
+    };
+
+    // A deterministic lattice of mixed-w triangles: coordinates in [-1.5, 1.5), w in {0.5, 1, 2}.
+    let mut state = 0x1d35_7a21u32;
+    let mut next = || {
+        state = state.wrapping_mul(1664525).wrapping_add(1013904223);
+        (state >> 8) as f32 / 16_777_216.0
+    };
+    let ws = [0.5f32, 1.0, 2.0];
+    let mut triangles: Vec<Vec<[f32; 4]>> = Vec::new();
+    for _ in 0..24 {
+        let mut tri = Vec::new();
+        for _ in 0..3 {
+            let (x, y, z) = (next() * 3.0 - 1.5, next() * 3.0 - 1.5, next() * 3.0 - 1.5);
+            let w = ws[(next() * 3.0) as usize % 3];
+            tri.push([x, y, z, w]);
+        }
+        triangles.push(tri);
+    }
+    // Corners behind the eye (negative w) and points at infinity (w = 0), curated to straddle
+    // the planes in both directions, with z inside and past the near and far planes.
+    let curated: Vec<Vec<[f32; 4]>> = vec![
+        vec![[-1.5, -1.0, 0.0, -1.0], [1.5, -1.0, 0.0, 2.0], [0.0, 1.5, 0.0, 1.0]],
+        vec![[0.5, 0.5, 0.0, -1.0], [-1.0, 0.5, 0.0, 1.0], [0.5, -1.0, 0.0, 1.0]],
+        vec![[1.0, 0.5, 0.0, 0.0], [-0.5, -0.5, 0.0, 1.0], [0.5, -0.8, 0.0, 2.0]],
+        vec![[-1.0, 2.0, 0.0, 0.0], [1.0, -1.0, 0.0, 1.0], [-1.0, -1.0, 0.0, 0.5]],
+        vec![[0.0, 0.0, 3.0, 0.0], [0.9, -0.9, 0.0, 1.0], [-0.9, 0.9, 0.0, 1.0]],
+        vec![[-1.5, -1.0, -2.0, -1.0], [1.5, -1.0, 0.0, 2.0], [0.0, 1.5, 0.5, 1.0]],
+        vec![[1.0, 0.5, 0.0, 0.0], [-1.0, 0.5, 0.0, 0.0], [0.0, -1.0, 0.0, 1.0]],
+        vec![[0.5, 0.5, 0.0, 0.5], [1.8, -1.2, 0.0, 2.0], [-0.9, 1.5, 0.0, 1.0]],
+        vec![[2.6, 1.4, 0.0, 2.0], [-1.2, 2.4, -0.6, 2.0], [0.9, -0.9, 0.9, 1.0]],
+        vec![[-0.5, -0.5, -0.5, 0.5], [0.5, -0.5, 0.5, 0.5], [0.0, 0.5, 0.0, 0.5]],
+    ];
+    triangles.extend(curated);
+    let (mut drawn, mut clipped_away, mut depth_checked) = (0, 0, 0);
+    for tri in &triangles {
+        let expansion = fan(tri);
+        let depth = expansion.chunks(3).all(bit_stable);
+        if depth && !expansion.is_empty() {
+            depth_checked += 1;
+        }
+        let actual = emit(4, tri, depth);
+        let expected = emit(4, &expansion, depth);
+        assert_eq!(actual, expected, "triangle {tri:?} expansion {expansion:?}");
+        if expansion.is_empty() { clipped_away += 1; } else { drawn += 1; }
+    }
+    assert!(drawn >= 15 && clipped_away >= 2, "lattice too weak: drawn {drawn} clipped {clipped_away}");
+    assert!(depth_checked >= 8, "bit-stable depth lattice too weak: {depth_checked}");
+
+    // Line segments of mixed w over the same lattice, cut end by end from the inside.
+    let mut segments: Vec<[[f32; 4]; 2]> = Vec::new();
+    for _ in 0..16 {
+        let mut seg = [[0.0f32; 4]; 2];
+        for v in &mut seg {
+            let (x, y, z) = (next() * 3.0 - 1.5, next() * 3.0 - 1.5, next() * 3.0 - 1.5);
+            let w = ws[(next() * 3.0) as usize % 3];
+            *v = [x, y, z, w];
+        }
+        segments.push(seg);
+    }
+    segments.extend([
+        [[-2.0f32, 0.25, 0.0, -1.0], [1.5, -0.75, 0.0, 2.0]],
+        [[1.0, 0.5, 0.0, 0.0], [-0.5, -0.5, 0.0, 1.0]],
+        [[0.0, 0.0, 0.0, 0.0], [0.5, 0.5, 0.0, 1.0]],
+        [[-1.0, 2.0, 0.5, 0.0], [0.5, -0.5, -0.5, -1.0]],
+    ]);
+    let (mut lines_drawn, mut lines_depth) = (0, 0);
+    for seg in &segments {
+        let cut = clip_segment(seg[0], seg[1]);
+        let depth = cut.map(segment_stable).unwrap_or(true);
+        let actual = emit(1, &[seg[0], seg[1]], depth);
+        let expected = match cut {
+            Some((a, b)) => {
+                lines_drawn += 1;
+                if depth {
+                    lines_depth += 1;
+                }
+                emit(1, &[a, b], depth)
+            }
+            None => emit(1, &[], depth),
+        };
+        assert_eq!(actual, expected, "segment {seg:?}");
+    }
+    assert!(lines_drawn >= 8, "line lattice too weak: {lines_drawn}");
+    assert!(lines_depth >= 5, "bit-stable line depth lattice too weak: {lines_depth}");
+
+    // Points: drawn exactly when inside every plane with w nonzero, the boundary inclusive.
+    let mut points: Vec<[f32; 4]> = vec![
+        [0.0, 0.0, 0.0, 1.0], [0.5, -0.5, 0.5, 1.0], [1.0, 0.0, 0.0, 1.0], [-1.0, 0.0, 0.0, 1.0],
+        [0.0, 1.0, 0.0, 1.0], [0.0, -1.0, 0.0, 1.0], [0.0, 0.0, 1.0, 1.0], [0.0, 0.0, -1.0, 1.0],
+        [1.5, 0.0, 0.0, 1.0], [0.0, 0.0, 0.0, 0.0], [1.0, 1.0, 0.0, 0.0], [0.5, 0.5, 0.0, 0.5],
+        [1.0, 0.0, 0.0, 0.5], [0.5, 0.0, 0.0, 0.5], [-0.5, 0.0, 0.0, -1.0], [0.0, 0.0, 0.0, -1.0],
+        [2.0, 2.0, 0.0, 2.0], [-2.0, 2.0, 0.0, 2.0], [2.5, 0.0, 0.0, 2.0], [0.0, 0.0, 2.5, 2.0],
+    ];
+    for _ in 0..12 {
+        let (x, y, z) = (next() * 3.0 - 1.5, next() * 3.0 - 1.5, next() * 3.0 - 1.5);
+        let w = ws[(next() * 3.0) as usize % 3];
+        points.push([x, y, z, w]);
+    }
+    let inside = |v: &[f32; 4]| {
+        v[3] != 0.0 && [(0usize, -1.0f32), (0, 1.0), (1, -1.0), (1, 1.0), (2, -1.0), (2, 1.0)].iter().all(|(axis, sign)| v[3] - sign * v[*axis] >= 0.0)
+    };
+    // No interpolation is involved in dropping or keeping a point, so the depth comparison is
+    // exact for all of them — this pins the per-point z/w division and the w <= 0 rejection.
+    let actual = emit(0, &points, true);
+    let kept: Vec<[f32; 4]> = points.iter().copied().filter(inside).collect();
+    assert!(kept.len() >= 8 && kept.len() < points.len() - 4, "point lattice too weak: {} of {}", kept.len(), points.len());
+    let expected = emit(0, &kept, true);
+    assert_eq!(actual, expected, "points filtered to {} of {}", kept.len(), points.len());
+
+    // Depth is divided by w per corner before interpolation, pinned against a mutation-invariant
+    // reference: scaling every clip coordinate of a corner by a power of two is exact in float32
+    // (the reciprocal of a power of two is exact), so the mixed-w submission lands exactly on the
+    // reference's positions and divided depths. The reference corners have w = 1, where dividing
+    // or not dividing is the same computation — any depth difference is the pipeline's own doing.
+    let scaled = |corners: &[[f32; 3]], ws: &[f32; 3]| -> Vec<[f32; 4]> {
+        zip_eq(corners.iter(), ws.iter()).map(|(c, w)| [c[0] * w, c[1] * w, c[2] * w, *w]).collect()
+    };
+    let reference = |corners: &[[f32; 3]]| -> Vec<[f32; 4]> { corners.iter().map(|c| [c[0], c[1], c[2], 1.0]).collect() };
+    let flat_tri: [[f32; 3]; 3] = [[-0.5, -0.5, 0.5], [0.5, -0.5, 0.5], [0.0, 0.5, 0.5]];
+    let tilted_tri: [[f32; 3]; 3] = [[-0.5, -0.5, -0.5], [0.5, -0.5, 0.5], [0.0, 0.5, 0.25]];
+    let deep_tri: [[f32; 3]; 3] = [[-0.75, -0.5, 0.75], [0.75, -0.5, -0.25], [0.0, 0.75, 0.5]];
+    let mut depth_pairs = 0;
+    for corners in [&flat_tri, &tilted_tri, &deep_tri] {
+        for ws in [[0.5f32, 1.0, 2.0], [2.0, 0.5, 1.0], [1.0, 2.0, 0.5], [2.0, 2.0, 2.0], [0.5, 0.5, 0.5]] {
+            let mixed = emit(4, &scaled(corners, &ws), true);
+            let plain = emit(4, &reference(corners), true);
+            assert_eq!(mixed, plain, "scaled {ws:?} of {corners:?}");
+            depth_pairs += 1;
+        }
+    }
+    assert_eq!(depth_pairs, 15);
+    // The depth readback is sensitive across these triangles: a flat and a tilted reference of
+    // the same outline differ only in their corner depths.
+    assert_ne!(
+        emit(4, &reference(&flat_tri), true),
+        emit(4, &reference(&[[-0.5, -0.5, -0.5], [0.5, -0.5, 0.5], [0.0, 0.5, 0.25]]), true),
+        "depth readback insensitive"
+    );
+
+    // glVertex4f with w other than 1 outside glBegin is ignored without an error, as any other
+    // vertex is (MEASURED, golden opengl-32 persp-more-11).
+    let stray = gl_law_run("gl glVertex4f 0.5 0.5 0.5 0.5
+gl glVertex4f -0.5 -0.5 0.0 -1.0
+gl glClear 0x4000
+gl glBegin 0
+gl glVertex2f 0 0
+gl glEnd
+glread 0 0 16 16 0x1908 0x1401 1024
+glerr");
+    let bare = gl_law_run("gl glClear 0x4000
+gl glBegin 0
+gl glVertex2f 0 0
+gl glEnd
+glread 0 0 16 16 0x1908 0x1401 1024
+glerr");
+    assert_eq!(stray, bare, "outside-begin w");
+}
+
+/// With a corner at or behind the eye (clip w <= 0), face culling is decided by the facing of
+/// the polygon AFTER it is cut to the view volume; otherwise by the facing of the uncut corners,
+/// each position divided by its own w in float32 and the area summed in float64. The oracle is
+/// written independently and checked over a lattice straddling the eye plane in both directions,
+/// including decisive cases where the cut and uncut facings differ.
+#[test]
+fn perspective_culling_follows_the_cut_facing() {
+    let area_of = |poly: &[[f32; 4]]| {
+        let w: Vec<[f64; 2]> = poly.iter().map(|c| [f64::from(c[0] * (1.0 / c[3])), f64::from(c[1] * (1.0 / c[3]))]).collect();
+        zip_eq(w.iter(), w.iter().cycle().skip(1).take(w.len())).map(|(a, b)| a[0] * b[1] - b[0] * a[1]).sum::<f64>()
+    };
+    // cull BACK with front face CCW: culled exactly when the deciding area is not positive.
+    let culled = |tri: &[[f32; 4]]| {
+        let behind = tri.iter().any(|c| c[3] <= 0.0);
+        let deciding = if behind { clip_homogeneous(tri) } else { tri.to_vec() };
+        !(area_of(&deciding) > 0.0)
+    };
+    let f32text = |v: f32| format!("{v:?}");
+    let emit = |cull: bool, tri: &[[f32; 4]]| {
+        let mut body = String::from("gl glClear 0x4000
+gl glColor3f 1 0 0
+");
+        if cull {
+            body += "gl glEnable 0xb44
+gl glCullFace 0x405
+gl glFrontFace 0x901
+";
+        }
+        body += "gl glBegin 4";
+        for v in tri {
+            body += &format!("
+gl glVertex4f {} {} {} {}", f32text(v[0]), f32text(v[1]), f32text(v[2]), f32text(v[3]));
+        }
+        body += "
+gl glEnd
+glread 0 0 16 16 0x1908 0x1401 1024
+glerr";
+        gl_law_run(&body)
+    };
+    let empty = emit(false, &[]);
+
+    let mut state = 0x51c7_a91fu32;
+    let mut next = || {
+        state = state.wrapping_mul(1664525).wrapping_add(1013904223);
+        (state >> 8) as f32 / 16_777_216.0
+    };
+    let ws = [-1.0f32, -0.5, 0.5, 1.0, 2.0];
+    let mut triangles: Vec<Vec<[f32; 4]>> = Vec::new();
+    for _ in 0..40 {
+        let mut tri = Vec::new();
+        for _ in 0..3 {
+            let (x, y, z) = (next() * 3.0 - 1.5, next() * 3.0 - 1.5, next() * 3.0 - 1.5);
+            let w = ws[(next() * 5.0) as usize % 5];
+            tri.push([x, y, z, w]);
+        }
+        triangles.push(tri);
+    }
+    // Curated decisive cases: a corner behind the eye turns the cut polygon the other way than
+    // the uncut corners, in both directions, plus exact-zero w and fully-in-front controls.
+    triangles.extend([
+        vec![[0.2, -0.8, 0.0, -0.5], [0.8, -0.8, 0.0, 1.0], [0.0, 0.8, 0.0, 1.0]],
+        vec![[-0.2, -0.8, 0.0, -0.5], [-0.8, -0.8, 0.0, 1.0], [0.0, 0.8, 0.0, 1.0]],
+        vec![[0.0, 0.8, 0.0, 1.0], [0.8, -0.8, 0.0, 1.0], [0.2, -0.8, 0.0, -0.5]],
+        vec![[0.1, 0.1, 0.0, 0.0], [-0.8, -0.8, 0.0, 1.0], [0.8, -0.8, 0.0, 1.0]],
+        vec![[-0.8, -0.8, 0.0, 1.0], [0.8, -0.8, 0.0, 1.0], [0.0, 0.8, 0.0, 1.0]],
+        vec![[0.0, 0.8, 0.0, 1.0], [0.8, -0.8, 0.0, 1.0], [-0.8, -0.8, 0.0, 1.0]],
+    ]);
+    let (mut nculled, mut nkept, mut behind, mut flips) = (0, 0, 0, 0);
+    for tri in &triangles {
+        let has_behind = tri.iter().any(|c| c[3] <= 0.0);
+        if has_behind {
+            behind += 1;
+            let post = area_of(&clip_homogeneous(tri)) > 0.0;
+            let pre = area_of(tri) > 0.0;
+            if post != pre && !clip_homogeneous(tri).is_empty() {
+                flips += 1;
+            }
+        }
+        let actual = emit(true, tri);
+        let expected = if culled(tri) {
+            nculled += 1;
+            empty.clone()
+        } else {
+            nkept += 1;
+            emit(false, tri)
+        };
+        assert_eq!(actual, expected, "triangle {tri:?}");
+    }
+    assert!(nculled >= 10 && nkept >= 10, "lattice too weak: culled {nculled} kept {nkept}");
+    assert!(behind >= 10, "eye-straddling lattice too weak: {behind}");
+    assert!(flips >= 3, "decisive facing flips too weak: {flips}");
+}
+
+/// A raster position set with w != 1 goes through the matrices in float32 like a vertex: valid
+/// strictly inside its w's view volume (the boundary inclusive, w itself strictly positive),
+/// then multiplied by 1/w with the depth mapped as a vertex's, all in the measured float32
+/// operation order. The readback hex bits are compared against an independent oracle over a
+/// lattice straddling the volume boundary in both directions, and images confirm that only a
+/// valid position draws.
+#[test]
+fn perspective_raster_position_division_and_validity_are_exact() {
+    let rb = 40960.0f32;
+    let eps = 1.0f32 / 256.0;
+    let scale = 8.0f32 - eps;
+    let center = 8.0f32 + rb;
+    let readback = |x: f32, y: f32, z: f32, w: f32| {
+        let inv = 1.0f32 / w;
+        let rx = (x * scale) * inv + center;
+        let ry = (y * -scale) * inv + center;
+        let z = (z * inv) * 0.5 + 0.5;
+        [rx - rb, ((rb + 16.0) - ry) - eps, z, w]
+    };
+    let hexes = |v: [f32; 4]| v.map(|x| format!("{:08x}", x.to_bits())).join(" ");
+    let valid = |v: [f32; 4]| v[3] > 0.0 && v[..3].iter().all(|x| (-v[3]..=v[3]).contains(x));
+    let f32text = |v: f32| format!("{v:?}");
+    let home = [0.25f32, -0.5, 0.5, 1.0];
+
+    let mut positions: Vec<[f32; 4]> = Vec::new();
+    let mut state = 0x77aa_3301u32;
+    let mut next = || {
+        state = state.wrapping_mul(1664525).wrapping_add(1013904223);
+        (state >> 8) as f32 / 16_777_216.0
+    };
+    let ws = [0.25f32, 0.5, 1.0, 2.0, -0.5, 0.0];
+    for _ in 0..36 {
+        let (x, y, z) = (next() * 3.0 - 1.5, next() * 3.0 - 1.5, next() * 3.0 - 1.5);
+        positions.push([x, y, z, ws[(next() * 6.0) as usize % 6]]);
+    }
+    // The boundary inclusive: x or z exactly +/-w is valid; w of 0 is not, even with all-zero
+    // coordinates; negative w never is.
+    positions.extend([
+        [0.5, 0.0, 0.0, 0.5], [-0.5, 0.0, 0.0, 0.5], [0.0, 0.5, 0.0, 0.5], [0.0, 0.0, 0.5, 0.5],
+        [0.0, 0.0, -0.5, 0.5], [0.5000001, 0.0, 0.0, 0.5], [0.0, 0.0, 0.0, 0.0], [1.0, 1.0, 0.0, 0.0],
+        [0.0, 0.0, 0.0, -1.0], [-0.5, 0.0, 0.0, -0.5], [2.0, 0.0, 0.0, 2.0], [1.5, 1.5, 1.5, 2.0],
+    ]);
+    let (mut nvalid, mut ninvalid) = (0, 0);
+    for v in &positions {
+        let ok = valid(*v);
+        if ok { nvalid += 1; } else { ninvalid += 1; }
+        let text = format!(
+            "gl glRasterPos4f 0.25 -0.5 0.5 1
+gl glRasterPos4f {} {} {} {}
+glget f 0xb07 4
+glget i 0xb08 1
+glerr",
+            f32text(v[0]), f32text(v[1]), f32text(v[2]), f32text(v[3])
+        );
+        let out = gl_law_run(&text);
+        let want_pos = if ok { hexes(readback(v[0], v[1], v[2], v[3])) } else { hexes(readback(home[0], home[1], home[2], home[3])) };
+        assert_eq!(&out[1..], [
+            format!("get b07 = {want_pos}"),
+            format!("get b08 = {}", i32::from(ok)),
+            "glerr 0".to_string(),
+        ], "pos {v:?}");
+    }
+    assert!(nvalid >= 10 && ninvalid >= 10, "lattice too weak: valid {nvalid} invalid {ninvalid}");
+
+    // An image draws exactly at a valid divided position and not at all at an invalid one,
+    // with the w != 1 division landing it where the same x/w, y/w with w of 1 does.
+    for (v, draws) in [([1.0f32, -1.0, 0.0, 2.0], true), ([0.5, -0.5, 0.0, 0.5], true), ([2.5, 0.0, 0.0, 2.0], false), ([0.0, 0.0, 0.0, 0.0], false)] {
+        let body = |pos: [f32; 4]| format!(
+            "gl glRasterPos4f {} {} {} {}
+gldraw 1 1 0x1908 0x1401 1 4
+glread 0 0 16 16 0x1908 0x1401 1024
+glerr",
+            f32text(pos[0]), f32text(pos[1]), f32text(pos[2]), f32text(pos[3])
+        );
+        let actual = gl_law_run(&body(v));
+        let expected = if draws { gl_law_run(&body([v[0] / v[3], v[1] / v[3], v[2] / v[3], 1.0])) } else { gl_law_run(&body([2.0, 0.0, 0.0, 1.0])) };
+        assert_eq!(actual, expected, "image at {v:?}");
+    }
+}
+
+/// Fog at a glVertex4f corner uses the eye-space z of the vertex — with its homogeneous w
+/// through the modelview matrix — never z divided by w. A flat-shaded triangle is its provoking
+/// corner's fogged color uniformly, so when every corner shares one exact eye z the whole
+/// triangle is one color: the factor at |z| in float32, the channels mixed in float32, and one
+/// 32nd added and truncated into 8-bit channels, all evaluated by an independent oracle. Every
+/// lit pixel of the frame is compared against it over a mixed-w lattice inside and straddling
+/// the volume, under identity and translated modelviews, in linear and exponential fog; the eye-z
+/// arithmetic is exact in float64 so the oracle pins down bit-exact values, and a z/w-fogged
+/// implementation separates because z/w differs from z wherever w isn't 1.
+#[test]
+fn perspective_fog_uses_eye_z_not_divided_z() {
+    let f32text = |v: f32| format!("{v:?}");
+    // independent oracle: the fog factor at eye z, linear and exp, then the fogged channels and
+    // their 8-bit conversions with one 32nd added and truncated.
+    let factor = |mode: u32, z: f64| {
+        let c = z.abs() as f32;
+        let (start, end, density) = (-0.5f32, 0.5f32, 1.0f32);
+        let f = match mode {
+            9729 => (end - c) / (end - start),
+            2048 => (-(density * c)).exp(),
+            _ => unreachable!(),
+        };
+        if f.is_nan() { 0.0 } else { f.clamp(0.0, 1.0) }
+    };
+    let fogged_bytes = |mode: u32, z: f64| {
+        let f = factor(mode, z);
+        let k = [0.25f32, 0.5, 0.75];
+        (0..3).map(|ch| f * 1.0 + (1.0 - f) * k[ch]).map(|c: f32| (c * 255.0 + 1.0 / 32.0).floor() as u32).collect::<Vec<u32>>()
+    };
+    let emit = |mode: u32, tz: f64, tri: &[[f32; 4]]| {
+        let mut body = format!("gl glDisable 0xbd0\ngl glEnable 0xb60\ngl glFogf 0xb65 {mode}\ngl glFogf 0xb63 -0.5\ngl glFogf 0xb64 0.5\nglfogv 0xb66 0.25 0.5 0.75 1\ngl glShadeModel 0x1d00\ngl glClear 0x4000\ngl glColor3f 1 1 1\n");
+        if tz != 0.0 {
+            body += &format!("gl glTranslatef 0 0 {}\n", f32text(tz as f32));
+        }
+        body += "gl glBegin 4";
+        for v in tri {
+            body += &format!("\ngl glVertex4f {} {} {} {}", f32text(v[0]), f32text(v[1]), f32text(v[2]), f32text(v[3]));
+        }
+        body += "\ngl glEnd\nglread 0 0 16 16 0x1908 0x1401 1024\nglerr";
+        gl_law_run(&body)
+    };
+    let mut state = 0x39f2_88b5u32;
+    let mut next = || {
+        state = state.wrapping_mul(1664525).wrapping_add(1013904223);
+        (state >> 8) as f32 / 16_777_216.0
+    };
+    let ws = [0.5f32, 1.0, 2.0];
+    let sixteenth = |v: f32| (v * 16.0).round() / 16.0;
+    let hexbyte = |b: u32| format!("{b:02x}");
+    let (mut compared, mut transitional, mut mixed_w, mut total_lit, mut dark) = (0, 0, 0, 0, 0);
+    for mode in [9729u32, 2048] {
+        for tz in [0.0f64, 0.5] {
+            for _ in 0..14 {
+                // one exact eye z for every corner: z_i = Z - tz*w_i with Z, tz, w dyadic and
+                // small, so each corner's eye z is exactly Z in float64 whatever the provoking
+                // corner, while the clip z/w differ wherever w isn't 1.
+                let big = next() < 0.5;
+                let span = if big { 6.0 } else { 1.6 };
+                let zval = sixteenth(next() * 1.6 - 0.8) as f64;
+                let mut tri = Vec::new();
+                for _ in 0..3 {
+                    let (x, y) = (next() * span - span / 2.0, next() * span - span / 2.0);
+                    let w = ws[(next() * 3.0) as usize % 3];
+                    let z = (zval - tz * f64::from(w)) as f32;
+                    tri.push([x, y, z, w]);
+                }
+                if tri.iter().any(|v| v[3] != 1.0) {
+                    mixed_w += 1;
+                }
+                let want = fogged_bytes(mode, zval);
+                if want.iter().any(|&b| b > 0 && b < 200) {
+                    transitional += 1;
+                }
+                let out = emit(mode, tz, &tri);
+                let hexline = out[1].strip_prefix("read ").unwrap();
+                let want_hex = format!("{}{}{}", hexbyte(want[0]), hexbyte(want[1]), hexbyte(want[2]));
+                let mut lit = 0;
+                for px in hexline.as_bytes().chunks(8) {
+                    let px = std::str::from_utf8(px).unwrap();
+                    if px != "000000ff" {
+                        lit += 1;
+                        assert_eq!(&px[..6], want_hex, "mode {mode} tz {tz} z {zval} tri {tri:?}");
+                    }
+                }
+                if lit == 0 {
+                    dark += 1;
+                }
+                total_lit += lit;
+                compared += 1;
+            }
+        }
+    }
+    assert!(compared >= 50, "lattice too weak: {compared}");
+    assert!(total_lit >= 1500, "lit coverage too weak: {total_lit}");
+    assert!(dark <= 20, "too many fully clipped or tiny triangles: {dark}");
+    assert!(mixed_w >= 30, "mixed-w lattice too weak: {mixed_w}");
+    assert!(transitional >= 20, "fog transition coverage too weak: {transitional}");
+
+    // glVertex4f outside glBegin is ignored entirely, whatever its w.
+    for w in [0.0f32, 0.5, 2.0] {
+        let base = "gl glClear 0x4000\ngl glColor3f 1 0 0\n";
+        let draw = "gl glBegin 4\ngl glVertex2f -0.5 -0.5\ngl glVertex2f 0.5 -0.5\ngl glVertex2f 0 0.5\ngl glEnd\nglread 0 0 16 16 0x1908 0x1401 1024\nglerr";
+        let ignored = gl_law_run(&format!("{base}gl glVertex4f 8 8 0 {}\n{draw}", f32text(w)));
+        let clean = gl_law_run(&format!("{base}{draw}"));
+        assert_eq!(ignored, clean, "outside-begin w {w}");
+    }
+}
+
 
 /// Filled-triangle coverage follows the measured fixed-point edge walk exactly: vertices snap
 /// to 1/256 pixel with ties to even; edge steps are float32 dx/dy rounded to 2^-22 pixel; the
