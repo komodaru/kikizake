@@ -1566,6 +1566,12 @@ tests/laws_opengl.rs::wide_aliased_line_runs_and_entering_are_exact exhaustive G
 tests/laws_opengl.rs::aliased_line_stepped_rasterizer_is_exact exhaustive GL.RASTER.LINE
 tests/laws_opengl.rs::aliased_line_stepped_rasterizer_is_exact exhaustive GL.RASTER.LINE.TIE
 tests/laws_opengl.rs::line_stipple_counters_and_coverage_are_exact exhaustive GL.RASTER.LINE.STIPPLE
+tests/laws_opengl.rs::thin_smooth_line_general_path_is_exact exhaustive GL.RASTER.LINE.SMOOTH
+tests/laws_opengl.rs::smooth_line_fast_general_routing_is_exact exhaustive GL.RASTER.LINE.SMOOTH
+tests/laws_opengl.rs::smooth_line_flat_fog_depth_route_to_aliased exhaustive GL.RASTER.LINE.SMOOTH
+tests/laws_opengl.rs::smooth_line_color_index_coverage_bits_are_exact exhaustive GL.RASTER.LINE.SMOOTH
+tests/laws_opengl.rs::narrow_smooth_line_fast_path_is_exact exhaustive GL.RASTER.LINE.SMOOTH
+tests/laws_opengl.rs::narrow_smooth_line_dither_is_exact exhaustive GL.RASTER.LINE.SMOOTH
 tests/laws_opengl.rs::fast_smooth_line_blend_is_exact exhaustive GL.RASTER.LINE.SMOOTH.BLEND
 tests/laws_opengl.rs::wide_smooth_line_general_path_is_exact exhaustive GL.RASTER.LINE.SMOOTH.WIDE
 tests/laws_opengl.rs::smooth_polygon_edge_ties_are_exact exhaustive GL.RASTER.TIE

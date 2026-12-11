@@ -7041,6 +7041,446 @@ fn smooth_polygon_fog_happens_at_corners_before_interpolation() {
     }
 }
 
+/// A one-pixel antialiased line through the general path (forced by GL_NICEST) is exact end
+/// to end: the oracle replays the measured pipeline - the proven octant walk of tri::aa_line
+/// at width 1 with its coverage caps at both ends, the alpha times the coverage, and the
+/// float32 blend d (1 - a) + c a truncated - over varied slopes, directions and lengths,
+/// comparing every byte of the framebuffer.
+#[test]
+fn thin_smooth_line_general_path_is_exact() {
+    let scaled = |v: f32, bits: u32| {
+        let low = (v.trunc() as i64) & 0xFFFF_FFFF;
+        u32::try_from(low).unwrap_or(0) & ((1u32 << bits) - 1)
+    };
+    let cases: [([f32; 2], [f32; 2], [f32; 3], [f32; 3]); 6] = [
+        ([-0.8, -0.7], [0.85, 0.6], [1.0, 0.0, 0.0], [0.0, 0.0, 1.0]),
+        ([0.85, 0.6], [-0.8, -0.7], [1.0, 0.0, 0.0], [0.0, 0.0, 1.0]),
+        ([-0.9, 0.1], [0.9, 0.15], [0.0, 1.0, 0.5], [1.0, 0.5, 0.0]),
+        ([0.0, -0.9], [0.05, 0.9], [0.7, 0.2, 0.9], [0.1, 0.8, 0.3]),
+        ([-0.6, -0.85], [0.65, 0.8], [0.4, 0.9, 0.2], [0.9, 0.1, 0.6]),
+        ([0.7, -0.8], [-0.65, 0.75], [0.2, 0.4, 0.8], [0.8, 0.6, 0.2]),
+    ];
+    for (a, b, ca, cb) in cases {
+        let mut body = String::from("gl glClearColor 0.2 0.4 0.6 0.8
+gl glClear 0x4000
+gl glEnable 0xb20
+gl glHint 0xc52 0x1102
+gl glEnable 0xbe2
+gl glBlendFunc 0x302 0x303
+gl glBegin 1
+");
+        body += &format!("gl glColor3f {} {} {}
+gl glVertex3f {} {} 0
+", ca[0], ca[1], ca[2], a[0], a[1]);
+        body += &format!("gl glColor3f {} {} {}
+gl glVertex3f {} {} 0
+", cb[0], cb[1], cb[2], b[0], b[1]);
+        body += "gl glEnd
+glread 0 0 16 16 0x1908 0x1401 1024
+glerr";
+        let out = gl_law_run(&body);
+        let hex = out[1].strip_prefix("read ").unwrap();
+        let got: Vec<[u32; 4]> = (0..hex.len() / 8).map(|p| {
+            let at = p * 8;
+            std::array::from_fn(|k| u32::from_str_radix(&hex[at + 2 * k..at + 2 * k + 2], 16).unwrap())
+        }).collect();
+        let clear = [51u32, 102, 153, 255];
+        let mut want = vec![clear; 256];
+        let (ra, rb) = (aa_raster(a[0], a[1]), aa_raster(b[0], b[1]));
+        let colors = [
+            [ca[0] * 255.0, ca[1] * 255.0, ca[2] * 255.0, 255.0],
+            [cb[0] * 255.0, cb[1] * 255.0, cb[2] * 255.0, 255.0],
+        ];
+        let frags = tri::aa_line(ra, rb, colors, tri::AaWidth::of(1.0), None);
+        assert!(frags.len() > 10, "case {a:?}-{b:?} too few fragments {}", frags.len());
+        let partial = frags.iter().filter(|f| f.cover < 1.0).count();
+        assert!(partial > 3, "case {a:?}-{b:?} no partial coverage {partial}");
+        for f in frags {
+            let row_from_bottom = 15 - f.row;
+            if !(0..16).contains(&row_from_bottom) || !(0..16).contains(&f.x) {
+                continue;
+            }
+            let i = (row_from_bottom * 16 + f.x) as usize;
+            let c = f.c;
+            let d = want[i].map(|v| v as f32);
+            let alpha = c[3] * (1.0f32 / 255.0);
+            let mut px = [0u32; 4];
+            for k in 0..3 {
+                px[k] = scaled(d[k] * (1.0 - alpha) + c[k] * alpha, 8);
+            }
+            px[3] = 255;
+            want[i] = px;
+        }
+        assert_eq!(got, want, "case {a:?}-{b:?}");
+    }
+}
+
+/// The fast/general antialiased line routing is exact: a thin unblended line into a
+/// no-alpha buffer takes the fast path, and visually neutral setups of GL_SCISSOR_TEST (a
+/// full-window box), GL_STENCIL_TEST (always passing, keeping) and GL_COLOR_LOGIC_OP (GL_COPY)
+/// each force the general path. Every frame is compared bit-exactly against the oracle of the
+/// expected path, and the two oracles are asserted to differ so each comparison is decisive.
+#[test]
+fn smooth_line_fast_general_routing_is_exact() {
+    let a = [-0.8f32, -0.7];
+    let b = [0.85f32, 0.6];
+    let ca = [1.0f32, 0.0, 0.0];
+    let cb = [0.0f32, 0.0, 1.0];
+    let draw = "gl glColor3f 1 0 0
+gl glVertex3f -0.8 -0.7 0
+gl glColor3f 0 0 1
+gl glVertex3f 0.85 0.6 0
+";
+    let body_tail = format!("gl glBegin 1
+{draw}gl glEnd
+glread 0 0 16 16 0x1908 0x1401 1024
+glerr");
+    let run = |prefix: &str| {
+        let out = gl_law_run(&format!("{prefix}{body_tail}"));
+        out[1].strip_prefix("read ").unwrap().to_string()
+    };
+    let (ra, rb) = (aa_raster(a[0], a[1]), aa_raster(b[0], b[1]));
+    let colors = [
+        [ca[0] * 255.0, ca[1] * 255.0, ca[2] * 255.0, 255.0],
+        [cb[0] * 255.0, cb[1] * 255.0, cb[2] * 255.0, 255.0],
+    ];
+    let bias = tri::RASTER_BIAS_INT;
+    let bounds = [[bias, bias + 16], [bias, bias + 16]];
+    // oracle frames: fast path bytes unblended, general path coverage-scaled alpha only
+    // visible through no blending: the unweighted channels truncated, alpha invisible - hmm,
+    // unblended writes the full color regardless of coverage in both paths, so distinguish by
+    // the pixel sets and channel values
+    let mut fast_frame = vec!["000000ff".to_string(); 256];
+    for f in tri::aa_line_fast(ra, rb, colors, 255.0, bounds) {
+        let row_from_bottom = 15 - f.row;
+        if (0..16).contains(&row_from_bottom) && (0..16).contains(&f.x) {
+            fast_frame[(row_from_bottom * 16 + f.x) as usize] = format!("{:02x}{:02x}{:02x}ff", f.c[0], f.c[1], f.c[2]);
+        }
+    }
+    let scaled = |v: f32, bits: u32| {
+        let low = (v.trunc() as i64) & 0xFFFF_FFFF;
+        u32::try_from(low).unwrap_or(0) & ((1u32 << bits) - 1)
+    };
+    let mut general_frame = vec!["000000ff".to_string(); 256];
+    for f in tri::aa_line(ra, rb, colors, tri::AaWidth::of(1.0), None) {
+        let row_from_bottom = 15 - f.row;
+        if (0..16).contains(&row_from_bottom) && (0..16).contains(&f.x) {
+            general_frame[(row_from_bottom * 16 + f.x) as usize] = format!("{:02x}{:02x}{:02x}ff", scaled(f.c[0], 8), scaled(f.c[1], 8), scaled(f.c[2], 8));
+        }
+    }
+    assert_ne!(fast_frame, general_frame, "the two paths are not distinguishable for this line");
+    let fast_joined = fast_frame.concat();
+    let general_joined = general_frame.concat();
+    let plain = run("gl glEnable 0xb20
+");
+    assert_eq!(plain, fast_joined, "plain thin line must be the fast path");
+    for (name, prefix) in [
+        ("scissor", "gl glEnable 0xb20
+gl glEnable 0xc11
+gl glScissor 0 0 16 16
+"),
+        ("stencil", "gl glEnable 0xb20
+gl glEnable 0xb90
+gl glStencilFunc 0x207 0 0xff
+gl glStencilOp 0x1e00 0x1e00 0x1e00
+"),
+        ("logicop", "gl glEnable 0xb20
+gl glEnable 0xbf2
+gl glLogicOp 0x1503
+"),
+    ] {
+        let got = run(prefix);
+        assert_eq!(got, general_joined, "{name} must force the general path");
+        assert_ne!(got, fast_joined, "{name} decisive against fast");
+    }
+}
+
+/// Flat-shaded, fogged or depth-tested GL_LINE_SMOOTH lines are not antialiased: they are
+/// drawn through the pipeline in the first end's (fogged) color without any coverage or
+/// blend, but at the smooth stroke's positions - the very pixels the antialiased line would
+/// cover. Each routing is pinned by the exact positions of the smooth-shaded antialiased
+/// twin and the uniform first-end color of every pixel, decisive against the second end's
+/// color and against the thin aliased line's positions.
+#[test]
+fn smooth_line_flat_fog_depth_route_to_aliased() {
+    let frame = |prefix: &str, ca: [f32; 3], cb: [f32; 3]| {
+        let mut body = String::from(prefix);
+        body += "gl glBegin 1
+";
+        body += &format!("gl glColor3f {} {} {}
+gl glVertex3f -0.8 -0.7 0
+", ca[0], ca[1], ca[2]);
+        body += &format!("gl glColor3f {} {} {}
+gl glVertex3f 0.85 0.6 0
+", cb[0], cb[1], cb[2]);
+        body += "gl glEnd
+glread 0 0 16 16 0x1908 0x1401 1024
+glerr";
+        gl_law_run(&body)[1].clone()
+    };
+    let pixels = |hex: &str| {
+        let h = hex.strip_prefix("read ").unwrap();
+        (0..h.len() / 8).filter(|k| h[k * 8..k * 8 + 8] != *"000000ff").map(|k| (k % 16, k / 16, h[k * 8..k * 8 + 8].to_string())).collect::<Vec<_>>()
+    };
+    let red = [1.0f32, 0.0, 0.0];
+    let blue = [0.0f32, 0.0, 1.0];
+    // the antialiased smooth-shaded twin's positions
+    let smooth_smooth = frame("gl glEnable 0xb20
+", red, blue);
+    let smooth_pos: Vec<_> = pixels(&smooth_smooth).iter().map(|(x, y, _)| (*x, *y)).collect();
+    assert!(smooth_pos.len() > 20, "the antialiased line covers pairs of pixels");
+
+    // flat: the same positions, every pixel the first end's red exactly
+    let smooth_flat = frame("gl glEnable 0xb20
+gl glShadeModel 0x1d00
+", red, blue);
+    let flat_px = pixels(&smooth_flat);
+    let flat_pos: Vec<_> = flat_px.iter().map(|(x, y, _)| (*x, *y)).collect();
+    assert_eq!(flat_pos, smooth_pos, "flat smooth line at the antialiased positions");
+    assert!(flat_px.iter().all(|(_, _, c)| c == "ff0000ff"), "uniform first-end red, no antialiasing: {flat_px:?}");
+    // decisive against the second end's color: swapped ends redraw blue
+    let smooth_flat_swapped = frame("gl glEnable 0xb20
+gl glShadeModel 0x1d00
+", blue, red);
+    assert!(pixels(&smooth_flat_swapped).iter().all(|(_, _, c)| c == "0000ffff"), "swapped: uniform first-end blue");
+    assert_ne!(smooth_flat, smooth_flat_swapped, "the end whose color wins is decisive");
+    // and against the thin aliased stroke's positions
+    let aliased = frame("gl glShadeModel 0x1d00
+gl glEnable 0xb71
+gl glDepthFunc 0x207
+", red, blue);
+    assert_ne!(pixels(&aliased).len(), flat_px.len(), "the aliased stroke is thinner");
+
+    // fogged: same positions, every pixel the first end's fogged color exactly
+    let fog = "gl glEnable 0xb60
+gl glFogi 0xb65 0x2601
+gl glFogf 0xb63 -1.0
+gl glFogf 0xb64 1.0
+";
+    let smooth_fogged = frame(&format!("gl glEnable 0xb20
+{fog}"), red, blue);
+    let fog_px = pixels(&smooth_fogged);
+    let fog_pos: Vec<_> = fog_px.iter().map(|(x, y, _)| (*x, *y)).collect();
+    assert_eq!(fog_pos, smooth_pos, "fogged smooth line at the antialiased positions");
+    // linear fog -1..1 at eye z 0: factor 1/2 toward black, the red halved and truncated
+    let fogged_red = format!("{:02x}0000ff", (255.0f32 * 0.5) as u32);
+    assert!(fog_px.iter().all(|(_, _, c)| *c == fogged_red), "uniform fogged red {fogged_red}: {fog_px:?}");
+    assert_ne!(smooth_fogged, smooth_flat, "the fog must be decisive");
+
+    // depth tested: same positions, uniform first-end red
+    let smooth_depth = frame("gl glEnable 0xb20
+gl glEnable 0xb71
+gl glDepthFunc 0x207
+", red, blue);
+    let depth_px = pixels(&smooth_depth);
+    let depth_pos: Vec<_> = depth_px.iter().map(|(x, y, _)| (*x, *y)).collect();
+    assert_eq!(depth_pos, smooth_pos, "depth-tested smooth line at the antialiased positions");
+    assert!(depth_px.iter().all(|(_, _, c)| c == "ff0000ff"), "uniform first-end red");
+    assert_ne!(smooth_depth, smooth_smooth, "no color interpolation without shading");
+}
+
+/// An antialiased line in color-index mode takes the general path and its coverage lands in
+/// the index's low four bits exactly as a smooth polygon's: the integer index masked off the
+/// low bits, the coverage times 15 rounded in. End to end over varied slopes and varying
+/// indices, every pixel of the index readback is the oracle's.
+#[test]
+fn smooth_line_color_index_coverage_bits_are_exact() {
+    let cases: [([f32; 2], [f32; 2], i32, i32); 3] = [
+        ([-0.8, -0.7], [0.85, 0.6], 80, 80),
+        ([-0.9, 0.1], [0.9, 0.15], 48, 59),
+        ([-0.6, -0.85], [0.65, 0.8], 64, 37),
+    ];
+    for (a, b, ia, ib) in cases {
+        let body = format!("glctx 8 choose 0x38 1 8 0 0 32 8
+gl glEnable 0xb20
+gl glClearIndex 3
+gl glClear 0x4000
+gl glBegin 1
+gl glIndexi {ia}
+gl glVertex3f {} {} 0
+gl glIndexi {ib}
+gl glVertex3f {} {} 0
+gl glEnd
+glread 0 0 16 16 0x1900 0x1405 1024
+glerr", a[0], a[1], b[0], b[1]);
+        let text = format!("case law
+{body}
+end
+");
+        let case = kikizake::case::parse_cases(&text);
+        let out = kikizake::model::run_case(&case[0]).unwrap();
+        let hex = out.iter().find_map(|line| line.strip_prefix("read ")).unwrap();
+        let got: Vec<u32> = (0..hex.len() / 8).map(|p| {
+            let at = p * 8;
+            u32::from_le_bytes((0..4).map(|k| u8::from_str_radix(&hex[at + 2 * k..at + 2 * k + 2], 16).unwrap()).collect::<Vec<_>>().try_into().unwrap())
+        }).collect();
+        let mut want = vec![3u32; 256];
+        let (ra, rb) = (aa_raster(a[0], a[1]), aa_raster(b[0], b[1]));
+        let colors = [[ia as f32, 0.0, 0.0, 1.0], [ib as f32, 0.0, 0.0, 1.0]];
+        let frags = tri::aa_line(ra, rb, colors, tri::AaWidth::of(1.0), None);
+        assert!(frags.len() > 10, "case {a:?}-{b:?} too few fragments");
+        let partial = frags.iter().filter(|f| f.cover < 1.0).count();
+        assert!(partial > 3, "case {a:?}-{b:?} no partial coverage {partial}");
+        for f in frags {
+            let row_from_bottom = 15 - f.row;
+            if !(0..16).contains(&row_from_bottom) || !(0..16).contains(&f.x) {
+                continue;
+            }
+            want[(row_from_bottom * 16 + f.x) as usize] = tri::index_coverage(f.c[0], f.c[3]).trunc() as u32;
+        }
+        if ia != ib {
+            let varied = want.iter().copied().collect::<std::collections::BTreeSet<_>>().len();
+            assert!(varied > 4, "case {a:?}-{b:?} barely varies: {varied}");
+        }
+        assert_eq!(got, want, "case {a:?}-{b:?}");
+    }
+}
+
+/// A fast antialiased line into channels under 8 bits is exact: both pixels of a step written
+/// unweighted in the step's channel-unit color (dither off), rounded into the narrow channels.
+/// The oracle replays the proven 16.16 walk of tri::aa_line_fast in the 16-bit format's
+/// channel units (31/31/31 in the 5/5/5 format), the byte extraction and the rounded narrow conversion, over
+/// varied slopes and colors exact in float32, comparing every pixel of the readback.
+#[test]
+fn narrow_smooth_line_fast_path_is_exact() {
+    let cases: [([f32; 2], [f32; 2], [f32; 3], [f32; 3]); 4] = [
+        ([-0.8, -0.7], [0.85, 0.6], [1.0, 0.0, 0.0], [0.0, 0.0, 1.0]),
+        ([0.85, 0.6], [-0.8, -0.7], [1.0, 0.0, 0.0], [0.0, 0.0, 1.0]),
+        ([-0.9, 0.1], [0.9, 0.15], [0.0, 1.0, 0.5], [1.0, 0.5, 0.0]),
+        ([-0.6, -0.85], [0.65, 0.8], [0.75, 0.375, 0.25], [0.125, 0.875, 0.625]),
+    ];
+    let scales = [31.0f32, 31.0, 31.0];
+    for (a, b, ca, cb) in cases {
+        let mut body = String::from("gl glDisable 0xbd0
+gl glEnable 0xb20
+gl glBegin 1
+");
+        body += &format!("gl glColor3f {} {} {}
+gl glVertex3f {} {} 0
+", ca[0], ca[1], ca[2], a[0], a[1]);
+        body += &format!("gl glColor3f {} {} {}
+gl glVertex3f {} {} 0
+", cb[0], cb[1], cb[2], b[0], b[1]);
+        body += "gl glEnd
+glread 0 0 16 16 0x1908 0x1401 1024
+glerr";
+        let out = gl16_law_run(&body);
+        let hex = out[1].strip_prefix("read ").unwrap();
+        let (ra, rb) = (aa_raster(a[0], a[1]), aa_raster(b[0], b[1]));
+        let units = |c: [f32; 3]| [c[0] * scales[0], c[1] * scales[1], c[2] * scales[2], 31.0];
+        let colors = [units(ca), units(cb)];
+        let bias = tri::RASTER_BIAS_INT;
+        let bounds = [[bias, bias + 16], [bias, bias + 16]];
+        let frags = tri::aa_line_fast(ra, rb, colors, 31.0, bounds);
+        assert!(frags.len() > 10, "case {a:?}-{b:?} too few fragments {}", frags.len());
+        let scaled = |v: f32, bits: u32| {
+            let low = (v.trunc() as i64) & 0xFFFF_FFFF;
+            u32::try_from(low).unwrap_or(0) & ((1u32 << bits) - 1)
+        };
+        let mut want = vec![[0u8, 0, 0, 255]; 256];
+        for f in frags {
+            let row_from_bottom = 15 - f.row;
+            if !(0..16).contains(&row_from_bottom) || !(0..16).contains(&f.x) {
+                continue;
+            }
+            // unweighted narrow writes: the channel-unit byte rounded into the channel
+            let ch = [
+                scaled(f32::from(f.c[0]) + 0.5, 5),
+                scaled(f32::from(f.c[1]) + 0.5, 5),
+                scaled(f32::from(f.c[2]) + 0.5, 5),
+            ];
+            // readback: channel value times the reciprocal of its max, rounded into 8 bits
+            let read = |v: u32, bits: u32| {
+                let max = ((1u32 << bits) - 1) as f32;
+                (v as f32 * (1.0 / max) * 255.0 + 0.5).floor() as u8
+            };
+            want[(row_from_bottom * 16 + f.x) as usize] = [read(ch[0], 5), read(ch[1], 5), read(ch[2], 5), 255];
+        }
+        let mut checked = 0;
+        for k in 0..256 {
+            let at = k * 8;
+            let got = std::array::from_fn(|i| u8::from_str_radix(&hex[at + 2 * i..at + 2 * i + 2], 16).unwrap());
+            assert_eq!(got, want[k], "case {a:?}-{b:?} pixel ({},{})", k % 16, k / 16);
+            if want[k] != [0, 0, 0, 255] {
+                checked += 1;
+            }
+        }
+        assert!(checked > 10, "case {a:?}-{b:?} barely drawn {checked}");
+        // decisive rounding: some channel-unit byte with fraction rounding both ways
+    }
+}
+
+/// A fast antialiased line into narrow channels with dithering on is exact: the 16.16 color
+/// plus the ordered-dither threshold of the pixel's own cell, truncated into the channel.
+/// The oracle replays the walk's 16.16 colors and the 4x4 threshold matrix over varied
+/// slopes, comparing every pixel.
+#[test]
+fn narrow_smooth_line_dither_is_exact() {
+    let matrix = [[15u32, 7, 13, 5], [3, 11, 1, 9], [12, 4, 14, 6], [0, 8, 2, 10]];
+    let cases: [([f32; 2], [f32; 2], [f32; 3], [f32; 3]); 3] = [
+        ([-0.8, -0.7], [0.85, 0.6], [1.0, 0.0, 0.0], [0.0, 0.0, 1.0]),
+        ([-0.9, 0.1], [0.9, 0.15], [0.0, 1.0, 0.5], [1.0, 0.5, 0.0]),
+        ([-0.6, -0.85], [0.65, 0.8], [0.75, 0.375, 0.25], [0.125, 0.875, 0.625]),
+    ];
+    let scales = [31.0f32, 31.0, 31.0];
+    for (a, b, ca, cb) in cases {
+        let mut body = String::from("gl glEnable 0xbd0
+gl glEnable 0xb20
+gl glBegin 1
+");
+        body += &format!("gl glColor3f {} {} {}
+gl glVertex3f {} {} 0
+", ca[0], ca[1], ca[2], a[0], a[1]);
+        body += &format!("gl glColor3f {} {} {}
+gl glVertex3f {} {} 0
+", cb[0], cb[1], cb[2], b[0], b[1]);
+        body += "gl glEnd
+glread 0 0 16 16 0x1908 0x1401 1024
+glerr";
+        let out = gl16_law_run(&body);
+        let hex = out[1].strip_prefix("read ").unwrap();
+        let (ra, rb) = (aa_raster(a[0], a[1]), aa_raster(b[0], b[1]));
+        let units = |c: [f32; 3]| [c[0] * scales[0], c[1] * scales[1], c[2] * scales[2], 31.0];
+        let colors = [units(ca), units(cb)];
+        let bias = tri::RASTER_BIAS_INT;
+        let bounds = [[bias, bias + 16], [bias, bias + 16]];
+        let frags = tri::aa_line_fast(ra, rb, colors, 31.0, bounds);
+        assert!(frags.len() > 10, "case {a:?}-{b:?} too few fragments {}", frags.len());
+        let scaled = |v: f32, bits: u32| {
+            let low = (v.trunc() as i64) & 0xFFFF_FFFF;
+            u32::try_from(low).unwrap_or(0) & ((1u32 << bits) - 1)
+        };
+        let mut want = vec![[0u8, 0, 0, 255]; 256];
+        for f in frags {
+            let row_from_bottom = 15 - f.row;
+            if !(0..16).contains(&row_from_bottom) || !(0..16).contains(&f.x) {
+                continue;
+            }
+            let x = f.x;
+            let yb = row_from_bottom;
+            let m = matrix[(yb.rem_euclid(4)) as usize][(x.rem_euclid(4)) as usize];
+            let threshold = (m as f32 + 0.5) / 16.0;
+            // the 16.16 color as channel units plus the pixel's threshold, truncated
+            let unit = |v: i32| (v as f32) * (1.0 / 65536.0);
+            let ch = [
+                scaled(unit(f.c16[0]) + threshold, 5),
+                scaled(unit(f.c16[1]) + threshold, 5),
+                scaled(unit(f.c16[2]) + threshold, 5),
+            ];
+            let read = |v: u32, bits: u32| {
+                let max = ((1u32 << bits) - 1) as f32;
+                (v as f32 * (1.0 / max) * 255.0 + 0.5).floor() as u8
+            };
+            want[(row_from_bottom * 16 + f.x) as usize] = [read(ch[0], 5), read(ch[1], 5), read(ch[2], 5), 255];
+        }
+        for k in 0..256 {
+            let at = k * 8;
+            let got = std::array::from_fn(|i| u8::from_str_radix(&hex[at + 2 * i..at + 2 * i + 2], 16).unwrap());
+            assert_eq!(got, want[k], "case {a:?}-{b:?} pixel ({},{})", k % 16, k / 16);
+        }
+    }
+}
+
 /// Smooth polygon colors are evaluated at the center of each pixel's covered samples' box
 /// (the pixel's center when fully covered), not at a fixed point: the oracle replays the
 /// measured pipeline with the row-sorted corners and distinct corner colors, and every pixel
