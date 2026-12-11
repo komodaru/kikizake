@@ -6021,6 +6021,314 @@ fn fast_smooth_line_blend_is_exact() {
     assert_eq!(got, want, "other blends take the general path");
 }
 
+/// Wide and general-path smooth lines are exact. Width quantization is checked through every
+/// eighth-width boundary and clamp. The general octant-walk rasterizer is compared with an
+/// independent float32/fixed-point reconstruction over tens of thousands of endpoint and width
+/// combinations, including long 1/256-boundary lines, exact fragment colors, coverages and row
+/// positions. End-to-end framebuffer cases then pin the wide-blend float formula and the three
+/// conditions that select the general path: width, GL_NICEST and destination alpha bits.
+#[test]
+fn wide_smooth_line_general_path_is_exact() {
+    // Widths below 1/2 clamp there, widths at or above 10 clamp there, and the interior is the
+    // nearest multiple of 1/8. Probe both sides of every rounding boundary in the interior.
+    let reference_width = |w: f32| {
+        if w <= 0.5 { 0.5 } else if w >= 10.0 { 10.0 } else { 0.5 + ((w - 0.5) * 8.0 + 0.5).trunc() / 8.0 }
+    };
+    for w in [-1.0f32, 0.0, 0.49, 0.5, 0.5 + f32::EPSILON, 9.99, 10.0, 20.0] {
+        assert_eq!(tri::AaWidth::of(w).get().to_bits(), reference_width(w).to_bits(), "clamp width {w}");
+    }
+    for k in 0..76 {
+        let boundary = 0.5 + (k as f32 + 0.5) * 0.125;
+        for delta in [-1.0 / 1024.0, 0.0, 1.0 / 1024.0] {
+            let w = boundary + delta;
+            assert_eq!(tri::AaWidth::of(w).get().to_bits(), reference_width(w).to_bits(), "width boundary k{k} delta {delta}");
+        }
+    }
+
+    fn step_walk(
+        fraction: &mut i32,
+        l: &mut f32,
+        d: &mut f32,
+        x: &mut i64,
+        y: &mut i64,
+        sign: i32,
+        dfraction: i32,
+        big: [i64; 2],
+        little: [i64; 2],
+        dl: [f32; 2],
+        dd: [f32; 2],
+    ) {
+        *fraction = if sign > 0 { fraction.wrapping_add(dfraction) } else { fraction.wrapping_sub(dfraction) };
+        let use_big = if *fraction < 0 {
+            *fraction &= i32::MAX;
+            true
+        } else {
+            false
+        };
+        let (m, dl, dd) = if use_big { (big, dl[0], dd[0]) } else { (little, dl[1], dd[1]) };
+        if sign > 0 {
+            *l += dl;
+            *d += dd;
+            *x = x.wrapping_add(m[0]);
+            *y = y.wrapping_add(m[1]);
+        } else {
+            *l -= dl;
+            *d -= dd;
+            *x = x.wrapping_sub(m[0]);
+            *y = y.wrapping_sub(m[1]);
+        }
+    }
+
+    // An independent reconstruction of the measured octant walk. It keeps the geometric walk in
+    // float32, the minor-axis Bresenham fraction in wrapping 2^31 fixed point, restarts the
+    // color walk at the first end for every row, attenuates coverage along both ends, and drops
+    // exactly nonpositive coverage. It does not call tri::aa_line.
+    let reference_line = |a: tri::Raster, b: tri::Raster, colors: [[f32; 4]; 2], width: tri::AaWidth| {
+        let ([x0, y0], [x1, y1]) = (a.0, b.0);
+        let (dx, dy) = (x1 - x0, y1 - y0);
+        let real = ((dx * dx + dy * dy) as f64).sqrt() as f32;
+        let inv = if real == 0.0 { 0.0 } else { 1.0 / real };
+        let (dldx, dldy) = (dx * inv, dy * inv);
+        let (dddx, dddy) = (-dldy, dldx);
+        let sw = width.get();
+        let (xmajor, sx, sy) = if dx > 0.0 {
+            if dy > 0.0 { (dx > dy, 1, 1) } else { (dx > -dy, 1, -1) }
+        } else if dy > 0.0 {
+            (-dx > dy, -1, 1)
+        } else {
+            (dx < dy, -1, -1)
+        };
+        let (fx, fy) = (sx as f32, sy as f32);
+        let dl_big = fx * dldx + fy * dldy;
+        let dd_big = fx * dddx + fy * dddy;
+        let big = [i64::from(sx), i64::from(sy)];
+        let (little, dl_little, dd_little) = if xmajor { ([i64::from(sx), 0], fx * dldx, fx * dddx) } else { ([0, i64::from(sy)], fy * dldy, fy * dddy) };
+        let (m0, m1, n0, dm, dn, sign) = if xmajor { (x0, x1, y0, dx, dy, fx) } else { (y0, y1, x0, dy, dx, fy) };
+        let start = tri::trunc(m0);
+        let offset = if sign > 0.0 { (tri::float(start) + 0.5) - m0 } else { m0 - (tri::float(start) + 0.5) };
+        let slope = dn / (sign * dm);
+        let length = sign * dm;
+        if length == 0.0 {
+            return Vec::new();
+        }
+        let pixels = tri::trunc((sign * (m1 - m0)).ceil()).wrapping_add(1);
+        let row_width = (sign * sw * real / dm).ceil();
+        let rows = tri::trunc(row_width).wrapping_add(1);
+        let minor = n0 + offset * slope - row_width * 0.5;
+        let minor_int = tri::trunc(minor);
+        let mut fraction = ((minor - tri::float(minor_int)) * 2f32.powi(31)) as i32;
+        let dfraction = (slope * 2f32.powi(31)) as i32;
+        let (mut x, mut y) = if xmajor { (start, minor_int) } else { (minor_int, start) };
+        let walk_big = big;
+        let walk_little = little;
+        let walk_dl = [dl_big, dl_little];
+        let walk_dd = [dd_big, dd_little];
+        let inverse_delta = 1.0 / length;
+        let dc = tri::zip4(colors[1], colors[0], |hi, lo| (hi - lo) * inverse_delta);
+        let (ex, ey) = ((tri::float(x) + 0.5) - x0, (tri::float(y) + 0.5) - y0);
+        let (mut l, mut d) = (ey * dldy + ex * dldx, ex * dddx + ey * dddy);
+        let across_width = 0.5 * sw - 0.5;
+        let line_length = real - 0.5;
+        let bias = tri::RASTER_BIAS_INT;
+        let mut out = Vec::new();
+        for _ in 0..rows {
+            while l > -0.5 {
+                step_walk(&mut fraction, &mut l, &mut d, &mut x, &mut y, -1, dfraction, walk_big, walk_little, walk_dl, walk_dd);
+            }
+            while l <= -0.5 {
+                step_walk(&mut fraction, &mut l, &mut d, &mut x, &mut y, 1, dfraction, walk_big, walk_little, walk_dl, walk_dd);
+            }
+            let (mut sl, mut sd, mut sf, mut px, mut py) = (l, d, fraction, x, y);
+            let mut color = colors[0];
+            for k in 0..pixels {
+                let mut cover = if sd > across_width { (across_width - sd) + 1.0 } else if sd < -across_width { (sd + across_width) + 1.0 } else { 1.0 };
+                if cover >= 0.0 {
+                    if sl < 0.5 {
+                        cover *= sl + 0.5;
+                    } else if sl > line_length {
+                        cover *= (line_length - sl) + 1.0;
+                    }
+                }
+                if cover > 0.0 {
+                    let mut c = color;
+                    c[3] *= cover;
+                    out.push(tri::AaLineFrag { x: px.wrapping_sub(bias), row: py.wrapping_sub(bias), c, cover, k });
+                }
+                color = tri::zip4(color, dc, |c, d| c + d);
+                step_walk(&mut sf, &mut sl, &mut sd, &mut px, &mut py, 1, dfraction, walk_big, walk_little, walk_dl, walk_dd);
+            }
+            if xmajor {
+                y = y.wrapping_add(1);
+                l += dldy;
+                d += dddy;
+            } else {
+                x = x.wrapping_add(1);
+                l += dldx;
+                d += dddx;
+            }
+        }
+        out
+    };
+
+    let bias = tri::RASTER_BIAS;
+    let colors = [[23.0, 240.0, 128.0, 200.0], [250.0, 31.0, 64.0, 40.0]];
+    let coords: Vec<f32> = (0..12).map(|k| bias + 1.0 + k as f32 * 0.5).collect();
+    let widths = [0.5, 1.5, 2.5, 4.0, 10.0].map(tri::AaWidth::of);
+    let (mut cases, mut fragments, mut xmajor, mut ymajor, mut empty) = (0usize, 0usize, 0usize, 0usize, 0usize);
+    for width in widths {
+        for &x0 in &coords {
+            for &y0 in &coords {
+                for &x1 in &coords {
+                    for &y1 in &coords {
+                        let (a, b) = (tri::Raster([x0, y0]), tri::Raster([x1, y1]));
+                        let got = tri::aa_line(a, b, colors, width, None);
+                        let want = reference_line(a, b, colors, width);
+                        assert_eq!(got, want, "width {} line {a:?} -> {b:?}", width.get());
+                        if (x1 - x0).abs() > (y1 - y0).abs() { xmajor += 1 } else { ymajor += 1 }
+                        empty += usize::from(got.is_empty());
+                        fragments += got.len();
+                        cases += 1;
+                    }
+                }
+            }
+        }
+    }
+    assert_eq!(cases, 5 * 12usize.pow(4));
+    assert!(xmajor > 30_000 && ymajor > 30_000, "axis coverage {xmajor}/{ymajor}");
+    assert!(fragments > 1_000_000 && empty > 500, "fragment coverage {fragments}, empty {empty}");
+
+    // Long lines at exact 1/256 boundaries, in both major orientations and in both width-special
+    // regimes. These exercise the sign/borrow recurrence and endpoint attenuation far from the
+    // first end.
+    let fine = [0.0, 1.0 / 256.0, 127.0 / 256.0, 0.5, 129.0 / 256.0, 255.0 / 256.0, 0.5 + 1.0 / 256.0];
+    let mut fine_cases = 0usize;
+    for width in [1.5, 3.5].map(tri::AaWidth::of) {
+        for &fx0 in &fine {
+            for &fy0 in &fine {
+                for &fx1 in &fine {
+                    for &fy1 in &fine {
+                        for swap in [false, true] {
+                            let (a, b) = if swap {
+                                (tri::Raster([bias + 2.0 + fy0, bias + 1.0 + fx0]), tri::Raster([bias + 13.0 + fy1, bias + 14.0 + fx1]))
+                            } else {
+                                (tri::Raster([bias + 1.0 + fx0, bias + 2.0 + fy0]), tri::Raster([bias + 14.0 + fx1, bias + 13.0 + fy1]))
+                            };
+                            let got = tri::aa_line(a, b, colors, width, None);
+                            assert_eq!(got, reference_line(a, b, colors, width), "fine width {} swap {swap} {a:?} -> {b:?}", width.get());
+                            fine_cases += 1;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    assert_eq!(fine_cases, 2 * 7usize.pow(4) * 2);
+
+    // End to end, the general path blends in float32 as d(1-a)+c*a in channel units. Check the
+    // three independent reasons for taking it: a width rounding past one, GL_NICEST even at width
+    // one, and destination alpha bits even at width one. The alpha-buffer case also checks the
+    // alpha channel's analogous blend and its readback.
+    let run = |ctx: &str, body: &str| {
+        let text = format!("case law\n{ctx}{body}\nend\n");
+        let cases = kikizake::case::parse_cases(&text);
+        kikizake::model::run_case(&cases[0]).unwrap()
+    };
+    let frame = |out: &[String]| {
+        assert_eq!(out.last().map(String::as_str), Some("glerr 0"));
+        let hex = out.iter().find_map(|line| line.strip_prefix("read ")).unwrap();
+        (0..256).map(|p| {
+            let at = p * 8;
+            std::array::from_fn(|k| u8::from_str_radix(&hex[at + 2 * k..at + 2 * k + 2], 16).unwrap())
+        }).collect::<Vec<[u8; 4]>>()
+    };
+    let raster = |x: f32, y: f32| tri::Raster::of([x * 0.125 - 1.0, y * 0.125 - 1.0, 0.0, 1.0], [0, 0, 16, 16], 16);
+    let (ra, rb) = (raster(1.5, 2.25), raster(14.5, 11.75));
+    let channel = |v: u8| (f32::from(v) / 255.0) * 255.0;
+    let line_colors = [
+        [channel(200), channel(40), channel(10), channel(255)],
+        [channel(20), channel(240), channel(100), channel(64)],
+    ];
+    let vertices = "gl glBegin 1\ngl glColor4ub 200 40 10 255\ngl glVertex2f 1.5 2.25\ngl glColor4ub 20 240 100 64\ngl glVertex2f 14.5 11.75\ngl glEnd\n";
+    let ordinary_ctx = "glctx 32 choose 0x38 0 32 0 0 32 8\n";
+    let alpha_ctx = "glctx 32 choose 0x38 0 32 8 0 32 8\n";
+    for (label, ctx, setup, width, alpha_buffer) in [
+        ("wide", ordinary_ctx, "gl glLineWidth 2.5\n", 2.5, false),
+        ("wide15", ordinary_ctx, "gl glLineWidth 1.5\n", 1.5, false),
+        ("nicest", ordinary_ctx, "gl glHint 0xc52 0x1102\n", 1.0, false),
+        ("alpha", alpha_ctx, "", 1.0, true),
+    ] {
+        let body = format!(concat!(
+            "gl glMatrixMode 0x1701\ngl glLoadIdentity\ngl glOrtho 0 16 0 16 -1 1\ngl glMatrixMode 0x1700\n",
+            "gl glDisable 0xbd0\ngl glEnable 0xb20\ngl glEnable 0xbe2\ngl glBlendFunc 0x302 0x303\n",
+            "{setup}gl glClearColor 0.5 0.5 0.5 0.5\ngl glClear 0x4000\n",
+            "{vertices}",
+            "glread 0 0 16 16 0x1908 0x1401 1024\nglerr"), setup = setup, vertices = vertices);
+        let got = frame(&run(ctx, &body));
+        let mut want = vec![[128u8, 128, 128, if alpha_buffer { 127 } else { 255 }]; 256];
+        for p in tri::aa_line(ra, rb, line_colors, tri::AaWidth::of(width), None) {
+            if !(0..16).contains(&p.x) || !(0..16).contains(&p.row) {
+                continue;
+            }
+            let at = ((15 - p.row) * 16 + p.x) as usize;
+            let old = want[at];
+            let inv_scale = 1.0f32 / 255.0;
+            let a = p.c[3] * inv_scale;
+            let mut px = [0u8; 4];
+            for k in 0..3 {
+                let v = tri::float(i64::from(old[k])) * (1.0 - a) + p.c[k] * a;
+                px[k] = u8::try_from(tri::trunc(v.trunc())).unwrap_or(0);
+            }
+            if alpha_buffer {
+                let v = p.c[3] * a + tri::float(i64::from(old[3])) * (1.0 - a);
+                px[3] = u8::try_from(tri::trunc(v.trunc())).unwrap_or(0);
+            } else {
+                px[3] = 255;
+            }
+            want[at] = px;
+        }
+        assert_eq!(got, want, "general path selection {label}");
+    }
+
+    // On a 16-bit target without alpha the alpha scale is red's 31. Colors are still interpolated
+    // in those channel units, the blend adds the narrow-channel half before truncation, and the
+    // stored five-bit channels read back to the nearest byte.
+    let narrow_ctx = "glctx 16 choose 0x38 0 16 0 0 32 8\n";
+    let body = format!(concat!(
+        "gl glMatrixMode 0x1701\ngl glLoadIdentity\ngl glOrtho 0 16 0 16 -1 1\ngl glMatrixMode 0x1700\n",
+        "gl glDisable 0xbd0\ngl glEnable 0xb20\ngl glEnable 0xbe2\ngl glBlendFunc 0x302 0x303\n",
+        "gl glLineWidth 2.5\ngl glClearColor 1 1 1 1\ngl glClear 0x4000\n",
+        "{vertices}",
+        "glread 0 0 16 16 0x1908 0x1401 1024\nglerr"), vertices = vertices);
+    let got = frame(&run(narrow_ctx, &body));
+    let scale = 31.0f32;
+    let narrow_channel = |v: u8| (f32::from(v) / 255.0) * scale;
+    let narrow_colors = [
+        [narrow_channel(200), narrow_channel(40), narrow_channel(10), narrow_channel(255)],
+        [narrow_channel(20), narrow_channel(240), narrow_channel(100), narrow_channel(64)],
+    ];
+    let mut units = vec![[31u32, 31, 31, 0]; 256];
+    for p in tri::aa_line(ra, rb, narrow_colors, tri::AaWidth::of(2.5), None) {
+        if !(0..16).contains(&p.x) || !(0..16).contains(&p.row) {
+            continue;
+        }
+        let at = ((15 - p.row) * 16 + p.x) as usize;
+        let a = p.c[3] * (1.0 / scale);
+        let mut px = units[at];
+        for k in 0..3 {
+            let v = tri::float(i64::from(px[k] as u8)) * (1.0 - a) + p.c[k] * a + 0.5;
+            px[k] = u32::try_from(tri::trunc(v.trunc())).unwrap_or(0) & 31;
+        }
+        units[at] = px;
+    }
+    let want = units.iter().map(|px| {
+        std::array::from_fn(|k| if k == 3 { 255 } else {
+            let c = px[k] as f32 * (1.0 / scale);
+            ((c * 255.0) + 0.5).floor() as u8
+        })
+    }).collect::<Vec<[u8; 4]>>();
+    assert_eq!(got, want, "narrow-channel general blend");
+}
+
 /// Line depth interpolation uses the snapped major-axis length, not the exact geometric length:
 /// the per-pixel change is (z1-z0)*(1/major_length) in float32, the first drawn pixel is the
 /// depth at its own center, and later pixels add the fixed-point step with wrapping 32-bit
