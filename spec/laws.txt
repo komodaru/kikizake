@@ -1592,6 +1592,10 @@ tests/laws_opengl.rs::texture_target_precedence_and_completeness_are_exact exhau
 tests/laws_opengl.rs::textured_fog_follows_the_environment_exactly exhaustive GL.RASTER.TEXTURE
 tests/laws_opengl.rs::texture_matrix_transforms_coordinates_exactly exhaustive GL.RASTER.TEXTURE
 tests/laws_opengl.rs::generated_texture_coordinates_are_exact exhaustive GL.RASTER.TEXTURE
+tests/laws_opengl.rs::textured_points_sample_the_vertex_coordinates exhaustive GL.RASTER.TEXTURE.PRIM
+tests/laws_opengl.rs::textured_images_sample_the_raster_position_coordinates exhaustive GL.RASTER.TEXTURE.PRIM
+tests/laws_opengl.rs::textured_aliased_lines_step_along_the_major_axis exhaustive GL.RASTER.TEXTURE.PRIM
+tests/laws_opengl.rs::color_index_primitives_are_never_textured exhaustive GL.RASTER.TEXTURE.PRIM
 tests/laws_opengl.rs::vertex_array_native_case_matrix_is_exact native GL.ARRAY
 tests/laws_opengl.rs::texture_native_case_matrix_is_exact native GL.RASTER.TEXTURE GL.RASTER.TEXTURE.FAST GL.RASTER.TEXTURE.FILTER GL.RASTER.TEXTURE.PRIM
 tests/laws_opengl.rs::smooth_and_polygon_mode_native_case_matrix_is_exact native GL.POLYGON.SMOOTH GL.RASTER.LINE.SMOOTH GL.RASTER.LINE.SMOOTH.BLEND GL.RASTER.LINE.SMOOTH.WIDE GL.RASTER.LINE.STIPPLE GL.RASTER.POLYGON.MODE GL.RASTER.TIE

@@ -8187,6 +8187,345 @@ gl glTexGeni 8193 9472 9218
     assert!(sphere_checked >= 30, "sphere weakly checked: {sphere_checked}");
 }
 
+/// A textured point samples at its vertex's coordinates in every pixel it covers (GL 1.1
+/// 3.8 as Windows measures it): the texel is the same across the point, and points with
+/// different coordinates sample their own texels exactly.
+#[test]
+fn textured_points_sample_the_vertex_coordinates() {
+    let pixel = |out: &[String], p: usize| {
+        let hex = out.iter().find_map(|line| line.strip_prefix("read ")).unwrap();
+        hex[p * 8..p * 8 + 8].to_string()
+    };
+    let mut word = 15u32;
+    let mut bytes = Vec::new();
+    for _ in 0..64 {
+        word ^= word << 13;
+        word ^= word >> 17;
+        word ^= word << 5;
+        bytes.push(word as u8);
+    }
+    let texel = |su: f64, tu: f64| -> String {
+        let idx = |u: f64| if u >= 1.0 { 3usize } else if u <= 0.0 { 0 } else { (u * 4.0) as usize };
+        let n = (idx(tu) * 4 + idx(su)) * 4;
+        format!("{:02x}{:02x}{:02x}ff", bytes[n], bytes[n + 1], bytes[n + 2])
+    };
+    // a lattice of points away from texel boundaries, size 1 and 3
+    let mut compared = 0usize;
+    let mut uniform = 0usize;
+    for size in [1, 3] {
+        for k in 0..6 {
+            let (sx, ty) = (0.09 + 0.15 * k as f64, 0.13 + 0.13 * k as f64);
+            let (px, py) = (2.5 + 2.0 * k as f64, 2.5 + 2.0 * k as f64);
+            if (sx * 4.0).fract().abs().min(1.0 - (sx * 4.0).fract().abs()) < 0.04
+                || (ty * 4.0).fract().abs().min(1.0 - (ty * 4.0).fract().abs()) < 0.04
+                || px >= 15.0 || py >= 15.0
+            {
+                continue;
+            }
+            let out = gl_law_run(&format!(concat!(
+                "gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+",
+                "gl glDisable 0xbd0
+gltex 3553 0 4 4 4 0 0x1908 0x1401 15 64
+gl glTexParameteri 3553 10241 9728
+gl glTexParameteri 3553 10240 9728
+gl glTexParameteri 3553 10242 10496
+gl glTexParameteri 3553 10243 10496
+gl glTexEnvi 8960 8704 7681
+gl glEnable 3553
+",
+                "gl glClear 0x4000
+gl glColor4ub 200 150 100 255
+gl glPointSize {size}
+",
+                "gl glBegin 0
+gl glTexCoord2f {sx} {ty}
+gl glVertex2f {px} {py}
+gl glEnd
+",
+                "glread 0 0 16 16 0x1908 0x1401 1024
+glerr"
+            ), size = size, sx = sx, ty = ty, px = px, py = py));
+            let want = texel(sx, ty);
+            // the center pixel and its neighbours inside the point all show the same texel
+            let (cx, cy) = (px.floor() as usize, py.floor() as usize);
+            assert_eq!(pixel(&out, cy * 16 + cx), want, "point {k} size {size} center");
+            compared += 1;
+            if size == 3 {
+                for (dx, dy) in [(1usize, 0usize), (0, 1), (1, 1)] {
+                    let at = pixel(&out, (cy + dy) * 16 + cx + dx);
+                    if at != "000000ff" {
+                        assert_eq!(at, want, "point {k} size 3 neighbour {dx},{dy} not the vertex texel");
+                        uniform += 1;
+                    }
+                }
+            }
+        }
+    }
+    assert!(compared >= 8, "weak: {compared}");
+    assert!(uniform >= 8, "uniformity unchecked: {uniform}");
+}
+
+/// A textured image (glDrawPixels) samples at the raster position's coordinates in every
+/// pixel: the whole image is the one texel the raster position names.
+#[test]
+fn textured_images_sample_the_raster_position_coordinates() {
+    let pixel = |out: &[String], p: usize| {
+        let hex = out.iter().find_map(|line| line.strip_prefix("read ")).unwrap();
+        hex[p * 8..p * 8 + 8].to_string()
+    };
+    let mut word = 15u32;
+    let mut bytes = Vec::new();
+    for _ in 0..64 {
+        word ^= word << 13;
+        word ^= word >> 17;
+        word ^= word << 5;
+        bytes.push(word as u8);
+    }
+    let texel = |su: f64, tu: f64| -> String {
+        let idx = |u: f64| if u >= 1.0 { 3usize } else if u <= 0.0 { 0 } else { (u * 4.0) as usize };
+        let n = (idx(tu) * 4 + idx(su)) * 4;
+        format!("{:02x}{:02x}{:02x}ff", bytes[n], bytes[n + 1], bytes[n + 2])
+    };
+    // the raster position's texture coordinates come from the current ones at glRasterPos;
+    // the image is 2x2 white pixels, all of them the raster position's texel
+    let out = gl_law_run(concat!(
+        "gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+",
+        "gl glDisable 0xbd0
+gltex 3553 0 4 4 4 0 0x1908 0x1401 15 64
+gl glTexParameteri 3553 10241 9728
+gl glTexParameteri 3553 10240 9728
+gl glTexParameteri 3553 10242 10496
+gl glTexParameteri 3553 10243 10496
+gl glTexEnvi 8960 8704 7681
+gl glEnable 3553
+",
+        "gl glClear 0x4000
+gl glColor4ub 200 150 100 255
+",
+        "gl glTexCoord2f 0.3 0.6
+gl glRasterPos2f 4 4
+",
+        "gldraw 2 2 0x1908 0x1401 255 16
+",
+        "glread 0 0 16 16 0x1908 0x1401 1024
+glerr"
+    ));
+    let want = texel(0.3, 0.6);
+    let mut matched = 0usize;
+    for y in 4..6usize {
+        for x in 4..6usize {
+            if pixel(&out, y * 16 + x) == want {
+                matched += 1;
+            }
+        }
+    }
+    assert!(matched >= 3, "image texels not the raster position's: {matched}/4");
+    // a second image at coordinates of another texel differs
+    let out2 = gl_law_run(concat!(
+        "gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+",
+        "gl glDisable 0xbd0
+gltex 3553 0 4 4 4 0 0x1908 0x1401 15 64
+gl glTexParameteri 3553 10241 9728
+gl glTexParameteri 3553 10240 9728
+gl glTexParameteri 3553 10242 10496
+gl glTexParameteri 3553 10243 10496
+gl glTexEnvi 8960 8704 7681
+gl glEnable 3553
+",
+        "gl glClear 0x4000
+gl glColor4ub 200 150 100 255
+",
+        "gl glTexCoord2f 0.85 0.15
+gl glRasterPos2f 4 4
+",
+        "gldraw 2 2 0x1908 0x1401 255 16
+",
+        "glread 0 0 16 16 0x1908 0x1401 1024
+glerr"
+    ));
+    let want2 = texel(0.85, 0.15);
+    assert_ne!(want, want2, "the two texels must differ for the comparison to decide");
+    assert_eq!(pixel(&out2, 4 * 16 + 4), want2, "second image texel");
+}
+
+/// An aliased textured line's coordinates step along its major axis: the change over the
+/// whole run per pixel, from the first pixel's center. The oracle is exact for these lines
+/// (integer endpoints, power-of-two runs, steps exact in float32), so the texels must match
+/// bit for bit — including the direction the line is submitted in.
+#[test]
+fn textured_aliased_lines_step_along_the_major_axis() {
+    let pixel = |out: &[String], p: usize| {
+        let hex = out.iter().find_map(|line| line.strip_prefix("read ")).unwrap();
+        hex[p * 8..p * 8 + 8].to_string()
+    };
+    let mut word = 15u32;
+    let mut bytes = Vec::new();
+    for _ in 0..64 {
+        word ^= word << 13;
+        word ^= word >> 17;
+        word ^= word << 5;
+        bytes.push(word as u8);
+    }
+    let texel = |su: f64, tu: f64| -> String {
+        let idx = |u: f64| if u >= 1.0 { 3usize } else if u <= 0.0 { 0 } else { (u * 4.0) as usize };
+        let n = (idx(tu) * 4 + idx(su)) * 4;
+        format!("{:02x}{:02x}{:02x}ff", bytes[n], bytes[n + 1], bytes[n + 2])
+    };
+    // (x0, y0, x1, y1, s0, s1, t) — horizontal, vertical, diagonal and reversed lines, the
+    // texture coordinate stepping over the run in screen space
+    let cases: [[f64; 7]; 6] = [
+        [2.0, 4.0, 10.0, 4.0, 0.0, 1.0, 0.3],
+        [10.0, 4.0, 2.0, 4.0, 0.0, 1.0, 0.3],
+        [3.0, 2.0, 3.0, 10.0, 0.0, 1.0, 0.3],
+        [2.0, 2.0, 10.0, 10.0, 0.0, 1.0, 0.3],
+        [2.0, 4.0, 10.0, 4.0, 1.0, 0.0, 0.3],
+        [4.0, 12.0, 12.0, 4.0, 0.25, 0.75, 0.6],
+    ];
+    let mut compared = 0usize;
+    for [x0, y0, x1, y1, s0, s1, ty] in cases {
+        let out = gl_law_run(&format!(concat!(
+            "gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+",
+            "gl glDisable 0xbd0
+gltex 3553 0 4 4 4 0 0x1908 0x1401 15 64
+gl glTexParameteri 3553 10241 9728
+gl glTexParameteri 3553 10240 9728
+gl glTexParameteri 3553 10242 10496
+gl glTexParameteri 3553 10243 10496
+gl glTexEnvi 8960 8704 7681
+gl glEnable 3553
+",
+            "gl glClear 0x4000
+gl glColor4ub 200 150 100 255
+",
+            "gl glBegin 1
+gl glTexCoord2f {s0} {ty}
+gl glVertex2f {x0} {y0}
+gl glTexCoord2f {s1} {ty}
+gl glVertex2f {x1} {y1}
+gl glEnd
+",
+            "glread 0 0 16 16 0x1908 0x1401 1024
+glerr"
+        ), s0 = s0, s1 = s1, ty = ty, x0 = x0, y0 = y0, x1 = x1, y1 = y1));
+        // oracle: the major axis, the coordinate at each drawn pixel's center by the screen
+        // fraction along the run
+        let (dx, dy) = (x1 - x0, y1 - y0);
+        let y_major = dy.abs() >= dx.abs();
+        let run = if y_major { dy } else { dx };
+        for y in 0..16usize {
+            for x in 0..16usize {
+                let got = pixel(&out, y * 16 + x);
+                if got == "000000ff" {
+                    continue;
+                }
+                let along = if y_major { y as f64 + 0.5 - y0 } else { x as f64 + 0.5 - x0 };
+                let frac = along / run;
+                let sv = s0 + frac * (s1 - s0);
+                assert_eq!(got, texel(sv, ty), "line ({x0},{y0})-({x1},{y1}) pixel {x},{y} frac {frac}");
+                compared += 1;
+            }
+        }
+    }
+    assert!(compared >= 30, "weak: {compared}");
+}
+
+/// In color index mode nothing is textured (GL 1.1 3.8: textures apply to RGBA fragments):
+/// a frame with the texture enabled and bound is pixel for pixel the frame without it.
+#[test]
+fn color_index_primitives_are_never_textured() {
+    let frame = |texture: &str| {
+        let out = gl_law_run(&format!(concat!(
+            "glctx 8 choose 0x38 1 8 0 0 32 8
+",
+            "gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+",
+            "gl glDisable 0xbd0
+{texture}gl glClearIndex 3
+gl glClear 0x4000
+gl glIndexi 9
+",
+            "gl glBegin 4
+gl glTexCoord2f 0 0
+gl glVertex2f 2 2
+gl glTexCoord2f 1 0
+gl glVertex2f 13 4
+gl glTexCoord2f 0.5 1
+gl glVertex2f 6 13
+gl glEnd
+",
+            "glread 0 0 16 16 0x1900 0x1405 1024
+glerr"
+        ), texture = texture));
+        out.iter().find_map(|line| line.strip_prefix("read ")).unwrap().to_string()
+    };
+    let textured = frame(concat!(
+        "gltex 3553 0 4 4 4 0 0x1908 0x1401 23 64
+gl glTexParameteri 3553 10241 9728
+gl glTexParameteri 3553 10240 9728
+gl glEnable 3553
+"
+    ));
+    let plain = frame("");
+    assert_eq!(textured, plain, "color index output must not depend on the texture");
+    assert!(textured.chars().any(|c| c == '9'), "the triangle's index 9 must be drawn");
+    // the same triangle in RGBA mode IS textured: the frames differ, so the comparison above
+    // is decisive
+    let rgba = gl_law_run(concat!(
+        "glctx 32 choose 0x38 0 32 0 0 32 8
+",
+        "gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+",
+        "gl glDisable 0xbd0
+gltex 3553 0 4 4 4 0 0x1908 0x1401 23 64
+gl glTexParameteri 3553 10241 9728
+gl glTexParameteri 3553 10240 9728
+gl glTexParameteri 3553 10242 10496
+gl glTexParameteri 3553 10243 10496
+gl glTexEnvi 8960 8704 7681
+gl glEnable 3553
+",
+        "gl glClear 0x4000
+gl glColor4ub 200 150 100 255
+",
+        "gl glBegin 4
+gl glTexCoord2f 0 0
+gl glVertex2f 2 2
+gl glTexCoord2f 1 0
+gl glVertex2f 13 4
+gl glTexCoord2f 0.5 1
+gl glVertex2f 6 13
+gl glEnd
+",
+        "glread 0 0 16 16 0x1908 0x1401 1024
+glerr"
+    ));
+    let hex = rgba.iter().find_map(|line| line.strip_prefix("read ")).unwrap();
+    let interior = &hex[(6 * 16 + 6) * 8..(6 * 16 + 6) * 8 + 8];
+    assert_ne!(interior[..6], "c89664"[..], "the RGBA frame must be textured, not the flat color");
+}
+
 /// Texturing needs an enabled target with a complete texture: GL_TEXTURE_2D wins over
 /// GL_TEXTURE_1D, an empty or incomplete texture draws as no texture at all (GL 1.1 3.8).
 /// Each case compares a fully textured frame against the untextured reference and the
