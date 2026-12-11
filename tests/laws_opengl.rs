@@ -7,7 +7,7 @@ use pairs::zip_eq;
 use kikizake::compare::line_matches;
 use kikizake::model::opengl::e::*;
 use kikizake::model::opengl::tri::{self, Sub, Vertex};
-use kikizake::model::opengl::{blend_bytes, color_material_lit, Given, blend_undefined, logic, logic_reads_dst, Fog, FogMode, hex};
+use kikizake::model::opengl::{blend_bytes, color_material_lit, Given, blend_undefined, logic, logic_reads_dst, smooth_line_wu_blend, smooth_line_wu_weight, wu_product, Fog, FogMode, hex};
 use proptest::prelude::*;
 
 fn fog(mode: FogMode, density: f32, start: f32, end: f32) -> Fog {
@@ -5761,6 +5761,264 @@ fn line_stipple_counters_and_coverage_are_exact() {
     }
     want[8 * 16 + 10] = [128, 128, 128, 255];
     assert_eq!(got, want, "smooth stipple coverage bytes");
+}
+
+/// Fast smooth-line blending is exact. The byte product, its nested alpha weight and both
+/// special blend modes are checked over every byte triple. The fast line walk itself is compared
+/// with an independent fixed-point reference over an eighth-pixel lattice of more than a million
+/// endpoint pairs, additional 1/256-pixel boundary lattices, color/alpha scales and row clipping
+/// boxes; the comparison includes every fragment's position, channel bytes, 16.16 channels,
+/// alpha byte and Wu weight.
+#[test]
+fn fast_smooth_line_blend_is_exact() {
+    // The nested byte products first. Notably 255*255>>8 is 254, so even full weight and alpha
+    // do not make the measured composite weight 255.
+    for weight in 0u32..=255 {
+        for alpha in 0u32..=255 {
+            let want = (weight * alpha) >> 8;
+            assert_eq!(wu_product(weight, alpha), want, "product {weight} {alpha}");
+            assert_eq!(u32::from(smooth_line_wu_weight(weight as u8, alpha as u8)), want, "nested weight {weight} {alpha}");
+        }
+    }
+    let mut additive_saturation = 0usize;
+    for w in 0u32..=255 {
+        for d in 0u32..=255 {
+            for c in 0u32..=255 {
+                let cw = (w * c) >> 8;
+                let over = (((255 - w) * d) >> 8) + cw;
+                assert_eq!(smooth_line_wu_blend(false, w, d, c), over, "over w{w} d{d} c{c}");
+                assert_eq!(smooth_line_wu_blend(true, w, d, c), (d + cw).min(255), "add w{w} d{d} c{c}");
+                additive_saturation += usize::from(d + cw > 255);
+            }
+        }
+    }
+    assert!(additive_saturation > 1000, "additive saturation barely reached: {additive_saturation}");
+
+    fn whole_and_frac(v: f32) -> (i64, i64) {
+        let bits = v.to_bits();
+        (i64::from(((bits & 0x7f_ff00) | 0x80_0000) >> 8), i64::from(bits & 0xff))
+    }
+    let low = |v: i64| (v & 0xff) as u8;
+    let fixed = |v: f32| v as i32;
+
+    // An independent reconstruction of the measured fast walk. It works in the raster float's
+    // raw-bit ordering and integer 1/256/2^31 recurrences; it does not call tri::aa_line_fast.
+    let reference_fast = |a: tri::Raster, b: tri::Raster, colors: [[f32; 4]; 2], alpha_scale: f32, bounds: [[i64; 2]; 2]| {
+        let raw = |v: f32| i64::from(v.to_bits());
+        let (db, dyb) = (raw(b.0[0]).wrapping_sub(raw(a.0[0])), raw(b.0[1]).wrapping_sub(raw(a.0[1])));
+        let xmajor = db.abs() > dyb.abs();
+        let ([m0, n0], [m1, n1]) = if xmajor { (a.0, b.0) } else { ([a.0[1], a.0[0]], [b.0[1], b.0[0]]) };
+        let ((im0, fm0), (_, fn0), (im1, fm1), (_, fn1)) = (whole_and_frac(m0), whole_and_frac(n0), whole_and_frac(m1), whole_and_frac(n1));
+        let dmb = if xmajor { db } else { dyb };
+        let across = |f: i64| f.wrapping_sub(128).abs();
+        let (start, end, step) = if dmb > 0 {
+            let past = |whole: i64, m: i64, n: i64| whole.wrapping_add(i64::from(m.wrapping_add(across(n)) > 256));
+            (past(im0, fm0, fn0), past(im1, fm1, fn1), 1i64)
+        } else if dmb < 0 {
+            let past = |whole: i64, m: i64, n: i64| whole.wrapping_sub(i64::from(across(n) > m));
+            (past(im0, fm0, fn0), past(im1, fm1, fn1), -1i64)
+        } else {
+            return Vec::new();
+        };
+        let count = end.wrapping_sub(start).wrapping_mul(step);
+        if count <= 0 {
+            return Vec::new();
+        }
+
+        let (dm, dn) = (m1 - m0, n1 - n0);
+        let slope = (1.0 / dm) * dn;
+        let first_minor = (((tri::float(start) + 0.5) - m0) * slope) + n0;
+        let rows = if xmajor { bounds[1] } else { bounds[0] };
+        let (mut minor, first_fraction) = whole_and_frac(first_minor);
+        let mut fraction = first_fraction << 23;
+        if minor < rows[0] {
+            minor = rows[0];
+            fraction = 0;
+        } else if minor > rows[1].wrapping_sub(1) {
+            minor = rows[1].wrapping_sub(1);
+            fraction = 0xff << 23;
+        }
+        let dfraction = i64::from(fixed(slope.abs() * 2f32.powi(31)));
+        let down = dn < 0.0;
+        let inverse_major = 1.0 / dm.abs();
+        let mut color16 = [colors[0][0], colors[0][1], colors[0][2]].map(|v| fixed(v * 65536.0));
+        let delta = |lo: f32, hi: f32| if hi - lo == 0.0 { 0 } else { fixed((hi - lo) * inverse_major * 65536.0) };
+        let color_delta = [delta(colors[0][0], colors[1][0]), delta(colors[0][1], colors[1][1]), delta(colors[0][2], colors[1][2])];
+        let alpha_unit = 16_711_680.0 / alpha_scale;
+        let mut alpha16 = fixed(colors[0][3] * alpha_unit);
+        let alpha_delta = if colors[1][3] - colors[0][3] == 0.0 { 0 } else { fixed((colors[1][3] - colors[0][3]) * inverse_major * alpha_unit) };
+        let bias = tri::RASTER_BIAS_INT;
+        let mut out = Vec::new();
+        let mut major = start;
+        for _ in 0..count {
+            let f8 = low(fraction >> 23);
+            let bytes = color16.map(|v| low(i64::from(v >> 16)));
+            let alpha = low(i64::from(alpha16 >> 16));
+            for (at, weight) in [(minor, !f8), (minor.wrapping_add(1), f8)] {
+                if at != minor && at >= rows[1] {
+                    continue;
+                }
+                let (x, row) = if xmajor { (major, at) } else { (at, major) };
+                out.push(tri::FastFrag { x: x.wrapping_sub(bias), row: row.wrapping_sub(bias), c: bytes, c16: color16, alpha, weight });
+            }
+            color16 = [color16[0].wrapping_add(color_delta[0]), color16[1].wrapping_add(color_delta[1]), color16[2].wrapping_add(color_delta[2])];
+            alpha16 = alpha16.wrapping_add(alpha_delta);
+            major = major.wrapping_add(step);
+            if down {
+                fraction = fraction.wrapping_sub(dfraction);
+                if fraction < 0 {
+                    fraction = fraction.wrapping_add(1 << 31);
+                    minor = minor.wrapping_sub(1);
+                }
+            } else {
+                fraction = fraction.wrapping_add(dfraction);
+                if fraction >= 1 << 31 {
+                    fraction = fraction.wrapping_sub(1 << 31);
+                    minor = minor.wrapping_add(1);
+                }
+            }
+        }
+        out
+    };
+
+    let bias = tri::RASTER_BIAS;
+    let ibias = tri::RASTER_BIAS_INT;
+    let bounds = [[ibias, ibias + 16], [ibias, ibias + 16]];
+    let colors = [[37.0, 251.0, 3.0, 255.0], [229.0, 17.0, 97.0, 32.0]];
+    let coords: Vec<f32> = (0..32).map(|k| bias + 0.5 + k as f32 / 8.0).collect();
+    let (mut pairs, mut fragments, mut xmajor, mut ymajor, mut empty) = (0usize, 0usize, 0usize, 0usize, 0usize);
+    for &x0 in &coords {
+        for &y0 in &coords {
+            for &x1 in &coords {
+                for &y1 in &coords {
+                    let (a, b) = (tri::Raster([x0, y0]), tri::Raster([x1, y1]));
+                    let got = tri::aa_line_fast(a, b, colors, 255.0, bounds);
+                    let want = reference_fast(a, b, colors, 255.0, bounds);
+                    assert_eq!(got, want, "line {a:?} -> {b:?}");
+                    let raw = |v: f32| i64::from(v.to_bits());
+                    if (raw(x1) - raw(x0)).abs() > (raw(y1) - raw(y0)).abs() { xmajor += 1 } else { ymajor += 1 }
+                    empty += usize::from(got.is_empty());
+                    fragments += got.len();
+                    pairs += 1;
+                }
+            }
+        }
+    }
+    assert_eq!(pairs, 32usize.pow(4));
+    assert!(xmajor > 400_000 && ymajor > 400_000, "axis coverage {xmajor}/{ymajor}");
+    assert!(fragments > 1_000_000 && empty > 1000, "fragment coverage {fragments}, empty {empty}");
+
+    // Long lines and exact 1/256-boundary positions. The swapped pair turns the same lattice
+    // y-major; three alpha scales exercise the measured 16711680/scale alpha walk.
+    let fine = [0.0, 1.0 / 256.0, 127.0 / 256.0, 0.5, 129.0 / 256.0, 255.0 / 256.0, 0.5 + 1.0 / 256.0];
+    let mut fine_cases = 0usize;
+    for scale in [31.0, 63.0, 255.0] {
+        for &fx0 in &fine {
+            for &fy0 in &fine {
+                for &fx1 in &fine {
+                    for &fy1 in &fine {
+                        for swap in [false, true] {
+                            let (a, b) = if swap {
+                                (tri::Raster([bias + 2.0 + fy0, bias + 1.0 + fx0]), tri::Raster([bias + 13.0 + fy1, bias + 14.0 + fx1]))
+                            } else {
+                                (tri::Raster([bias + 1.0 + fx0, bias + 2.0 + fy0]), tri::Raster([bias + 14.0 + fx1, bias + 13.0 + fy1]))
+                            };
+                            let got = tri::aa_line_fast(a, b, colors, scale, bounds);
+                            assert_eq!(got, reference_fast(a, b, colors, scale, bounds), "fine scale {scale} swap {swap} {a:?} -> {b:?}");
+                            fine_cases += 1;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    assert_eq!(fine_cases, 3 * 7usize.pow(4) * 2);
+
+    // Row clipping boxes: below the line, at one row, at the top and at the bottom. The minor
+    // coordinate is held inside the box and its fraction reset at the nearest edge.
+    let a = tri::Raster([bias + 1.25, bias + 3.75]);
+    let b = tri::Raster([bias + 14.75, bias + 12.25]);
+    for rows in [[ibias, ibias + 1], [ibias + 2, ibias + 8], [ibias + 15, ibias + 16], [ibias + 20, ibias + 24]] {
+        for xmajor_case in [false, true] {
+            let (pa, pb) = if xmajor_case { (a, b) } else { (tri::Raster([a.0[1], a.0[0]]), tri::Raster([b.0[1], b.0[0]])) };
+            let boxx = if xmajor_case { [[ibias, ibias + 16], rows] } else { [rows, [ibias, ibias + 16]] };
+            let got = tri::aa_line_fast(pa, pb, colors, 255.0, boxx);
+            assert_eq!(got, reference_fast(pa, pb, colors, 255.0, boxx), "rows {rows:?} xmajor {xmajor_case}");
+        }
+    }
+
+    // End to end through gl: both special blends composite every fast fragment with the byte
+    // formula over a gray destination. The vertex colors go through glColor4ub's measured
+    // divide-then-scale round trip, including the values just below their nominal bytes.
+    let frame = |body: &str| {
+        let out = gl_law_run(body);
+        assert_eq!(out.last().map(String::as_str), Some("glerr 0"));
+        let hex = out.iter().find_map(|line| line.strip_prefix("read ")).unwrap();
+        (0..256).map(|p| {
+            let at = p * 8;
+            std::array::from_fn(|k| u8::from_str_radix(&hex[at + 2 * k..at + 2 * k + 2], 16).unwrap())
+        }).collect::<Vec<[u8; 4]>>()
+    };
+    let raster = |x: f32, y: f32| tri::Raster::of([x * 0.125 - 1.0, y * 0.125 - 1.0, 0.0, 1.0], [0, 0, 16, 16], 16);
+    let (ra, rb) = (raster(1.5, 2.25), raster(14.5, 11.75));
+    let channel = |v: u8| (f32::from(v) / 255.0) * 255.0;
+    let line_colors = [
+        [channel(200), channel(40), channel(10), channel(255)],
+        [channel(20), channel(240), channel(100), channel(64)],
+    ];
+    let vertices = "gl glBegin 1\ngl glColor4ub 200 40 10 255\ngl glVertex2f 1.5 2.25\ngl glColor4ub 20 240 100 64\ngl glVertex2f 14.5 11.75\ngl glEnd\n";
+    for (add, factors) in [(false, "0x302 0x303"), (true, "0x302 0x1")] {
+        let body = format!(concat!(
+            "gl glMatrixMode 0x1701\ngl glLoadIdentity\ngl glOrtho 0 16 0 16 -1 1\ngl glMatrixMode 0x1700\n",
+            "gl glDisable 0xbd0\ngl glEnable 0xb20\ngl glEnable 0xbe2\ngl glBlendFunc {factors}\n",
+            "gl glClearColor 0.5 0.5 0.5 1\ngl glClear 0x4000\n",
+            "{vertices}",
+            "glread 0 0 16 16 0x1908 0x1401 1024\nglerr"), factors = factors, vertices = vertices);
+        let got = frame(&body);
+        let mut want = vec![[128u8, 128, 128, 255]; 256];
+        for p in tri::aa_line_fast(ra, rb, line_colors, 255.0, bounds) {
+            assert!((0..16).contains(&p.x) && (0..16).contains(&p.row), "fast fragment outside: {p:?}");
+            let w = (u32::from(p.weight) * u32::from(p.alpha)) >> 8;
+            let at = ((15 - p.row) * 16 + p.x) as usize;
+            let old = want[at];
+            let mut px = [0u8; 4];
+            for k in 0..3 {
+                let (d, c) = (u32::from(old[k]), u32::from(p.c[k]));
+                let cw = (w * c) >> 8;
+                let v = if add { (d + cw).min(255) } else { (((255 - w) * d) >> 8) + cw };
+                px[k] = u8::try_from(v).unwrap_or(0);
+            }
+            px[3] = 255;
+            want[at] = px;
+        }
+        assert_eq!(got, want, "fast blend add {add}");
+    }
+
+    // (SRC_ALPHA, ZERO) is outside the two fast-path blends, so the same line takes the general
+    // antialiased path. Composite that path independently as channel-unit color times its
+    // coverage-scaled alpha factor over black; this pins the path selection rather than only
+    // the arithmetic shared by the two special blends.
+    let body = format!(concat!(
+        "gl glMatrixMode 0x1701\ngl glLoadIdentity\ngl glOrtho 0 16 0 16 -1 1\ngl glMatrixMode 0x1700\n",
+        "gl glDisable 0xbd0\ngl glEnable 0xb20\ngl glEnable 0xbe2\ngl glBlendFunc 0x302 0x0\n",
+        "gl glClear 0x4000\n",
+        "{vertices}",
+        "glread 0 0 16 16 0x1908 0x1401 1024\nglerr"), vertices = vertices);
+    let got = frame(&body);
+    let mut want = vec![[0u8, 0, 0, 255]; 256];
+    for p in tri::aa_line(ra, rb, line_colors, tri::AaWidth::of(1.0), None) {
+        if !(0..16).contains(&p.x) || !(0..16).contains(&p.row) {
+            continue;
+        }
+        let at = ((15 - p.row) * 16 + p.x) as usize;
+        let alpha = p.c[3] / 255.0;
+        let mut px = [0u8, 0, 0, 255];
+        for k in 0..3 {
+            px[k] = u8::try_from(tri::trunc(p.c[k] * alpha)).unwrap_or(0);
+        }
+        want[at] = px;
+    }
+    assert_eq!(got, want, "other blends take the general path");
 }
 
 /// Line depth interpolation uses the snapped major-axis length, not the exact geometric length:

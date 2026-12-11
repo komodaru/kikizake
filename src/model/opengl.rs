@@ -4068,7 +4068,7 @@ impl Ctx {
                 };
                 // (channels under 8 bits: both pixels of a step written unweighted in the
                 // step's channel-unit color, raster-open-32)
-                let fixed = if narrow && !self.cap(BLEND) { ToFixed::Scaled } else { ToFixed::Wu { w: u8::try_from(u32::from(p.weight).saturating_mul(u32::from(p.alpha)) >> 8).unwrap_or(0) } };
+                let fixed = if narrow && !self.cap(BLEND) { ToFixed::Scaled } else { ToFixed::Wu { w: smooth_line_wu_weight(p.weight, p.alpha) } };
                 self.fragment(Frag { x: p.x, y: dib_row(p.row), c, z: 0.0, fixed, zfixed: None })?;
             }
             return Ok(());
@@ -5551,7 +5551,6 @@ impl Ctx {
                 }
                 ToFixed::Wu { w } => {
                     // (MEASURED, golden opengl-32 line-smooth-blend-0..5, raster-mode-4)
-                    let m = |h: u32, l: u32| h.wrapping_mul(l) >> 8;
                     let w = u32::from(w);
                     let d = self.fb.get(i).copied().ok_or(Fail::Bad)?;
                     // (c: the fast path's channel bytes)
@@ -5559,8 +5558,8 @@ impl Ctx {
                     // (SRC_ALPHA, ONE) the weighted color added to the destination, held to 255)
                     let add = self.cap(BLEND) && self.blend == (SRC_ALPHA, ONE);
                     let wu = |d: u32, c: f32| {
-                        let cw = m(w, u32::try_from(tri::trunc(c)).unwrap_or(0));
-                        if add { d.saturating_add(cw).min(255) } else { m(255u32.wrapping_sub(w), d).wrapping_add(cw) }
+                        let color = u32::try_from(tri::trunc(c)).unwrap_or(0);
+                        smooth_line_wu_blend(add, w, d, color)
                     };
                     // (channels under 8 bits: in 8 bits, the 16.16 color c16 >> 13 and the
                     // destination shifted up by 3 (no copied top bits), the sum shifted back
@@ -6168,6 +6167,26 @@ impl Ctx {
         }
         Ok(())
     }
+}
+
+/// The fast antialiased paths' byte product `m(h, l) = (h l) >> 8`
+/// (GL.RASTER.LINE.SMOOTH.BLEND, GL.RASTER.TEXTURE.FAST).
+pub fn wu_product(h: u32, l: u32) -> u32 {
+    h.wrapping_mul(l) >> 8
+}
+
+/// A fast smooth line fragment's blend weight: its Wu weight times its alpha byte in the same
+/// truncating byte product (GL.RASTER.LINE.SMOOTH.BLEND).
+pub fn smooth_line_wu_weight(weight: u8, alpha: u8) -> u8 {
+    u8::try_from(wu_product(u32::from(weight), u32::from(alpha))).unwrap_or(0)
+}
+
+/// One channel of a fast smooth line blend. Without `(SRC_ALPHA, ONE)`, the destination keeps
+/// `255 - w` and the weighted color is added; with it, only the weighted color is added and the
+/// byte is held to 255 (GL.RASTER.LINE.SMOOTH.BLEND).
+pub fn smooth_line_wu_blend(add: bool, w: u32, d: u32, color: u32) -> u32 {
+    let cw = wu_product(w, color);
+    if add { d.saturating_add(cw).min(255) } else { wu_product(255u32.wrapping_sub(w), d).wrapping_add(cw) }
 }
 
 /// blending of 8-bit channels, `s` the fragment, `d` the framebuffer without alpha (Ctx::blend)
