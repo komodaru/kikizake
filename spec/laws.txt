@@ -317,6 +317,13 @@ tests/laws_opengl.rs::fast_aa_line_colors_stay_between_the_ends pbt GL.RASTER.LI
 tests/laws_opengl.rs::fast_aa_line_pairs_weigh_one_pixel pbt GL.RASTER.LINE.SMOOTH.BLEND
 tests/laws_opengl.rs::cut_lines_end_on_the_plane pbt GL.RASTER.INTERPOLATE.LINE
 tests/laws_opengl.rs::aa_triangles_ignore_the_corner_order pbt GL.POLYGON.SMOOTH
+tests/laws_opengl.rs::smooth_polygon_coverage_alpha_and_blend_are_exact exhaustive GL.POLYGON.SMOOTH
+tests/laws_opengl.rs::smooth_polygon_colors_come_from_the_covered_box_center exhaustive GL.POLYGON.SMOOTH
+tests/laws_opengl.rs::smooth_polygon_depth_plane_truncates_exactly exhaustive GL.POLYGON.SMOOTH
+tests/laws_opengl.rs::smooth_polygon_color_index_coverage_bits_are_exact exhaustive GL.POLYGON.SMOOTH
+tests/laws_opengl.rs::smooth_polygon_degenerate_snap_dropping_is_exact exhaustive GL.POLYGON.SMOOTH
+tests/laws_opengl.rs::smooth_polygon_quad_and_fan_triangulation_is_exact exhaustive GL.POLYGON.SMOOTH
+tests/laws_opengl.rs::smooth_polygon_culling_and_coverage_alpha_test_are_exact exhaustive GL.POLYGON.SMOOTH
 tests/laws_opengl.rs::aa_triangles_share_a_diagonal pbt GL.POLYGON.SMOOTH
 tests/laws_opengl.rs::aa_planes_of_one_value_hold_it pbt GL.POLYGON.SMOOTH
 tests/laws_opengl.rs::convex_outlines_cross_a_plane_at_most_twice pbt GL.RASTER.CLIP.XY

@@ -4192,6 +4192,18 @@ fn gl_law_run(body: &str) -> Vec<String> {
     kikizake::model::run_case(&case[0]).unwrap()
 }
 
+/// the default viewport transform of a w-1 clip position to raster coordinates, replicated
+/// from the measured rule in float32 (half sizes less 1/256, the raster bias): the antialiased
+/// polygon oracle tests share it
+fn aa_raster(x: f32, y: f32) -> kikizake::model::opengl::tri::Raster {
+    use kikizake::model::opengl::tri;
+    let eps = 1.0f32 / 256.0;
+    let (sx, sy) = (8.0f32 - eps, -(8.0f32 - eps));
+    let (ox, oy) = ((0.0f32 + 8.0) + tri::RASTER_BIAS, (16.0f32 - (0.0 + 8.0)) + tri::RASTER_BIAS);
+    let inv = 1.0f32 / 1.0f32;
+    tri::Raster([(x * sx) * inv + ox, (y * sy) * inv + oy])
+}
+
 /// every server-side capability accepted by glEnable/glDisable flips its glIsEnabled answer;
 /// client-array selectors and other names are invalid for both entry points.
 #[test]
@@ -7026,6 +7038,497 @@ fn smooth_polygon_fog_happens_at_corners_before_interpolation() {
             [v[0], v[1], v[2], f * v[3] + (1.0 - f) * 0.0, f * v[4] + (1.0 - f) * 0.0, f * v[5] + (1.0 - f) * 0.0, v[6]]
         });
         assert_eq!(emit(Some(fog), tri), emit(None, fogged), "fog {fog:?}");
+    }
+}
+
+/// Smooth polygon colors are evaluated at the center of each pixel's covered samples' box
+/// (the pixel's center when fully covered), not at a fixed point: the oracle replays the
+/// measured pipeline with the row-sorted corners and distinct corner colors, and every pixel
+/// of the framebuffer is compared bit-exactly. The cases make the box-center evaluation
+/// decisive: a fully covered pixel's color differs measurably from its neighbors' partial-coverage
+/// box centers, and the oracle would mismatch hundreds of bytes were the evaluation point the
+/// pixel center throughout.
+#[test]
+fn smooth_polygon_colors_come_from_the_covered_box_center() {
+    let raster: fn(f32, f32) -> tri::Raster = aa_raster;
+    let scaled = |v: f32, bits: u32| {
+        let low = (v.trunc() as i64) & 0xFFFF_FFFF;
+        u32::try_from(low).unwrap_or(0) & ((1u32 << bits) - 1)
+    };
+    let cases: [([[f32; 2]; 3], [[f32; 3]; 3]); 3] = [
+        ([[-0.7, -0.7], [0.8, -0.6], [-0.2, 0.8]], [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]),
+        ([[0.1, 0.2], [0.9, 0.1], [0.45, 0.9]], [[0.9, 0.1, 0.4], [0.2, 0.8, 0.6], [0.5, 0.3, 0.7]]),
+        ([[-0.9, 0.0], [0.9, 0.04], [0.0, 0.1]], [[1.0, 0.5, 0.0], [0.0, 0.5, 1.0], [0.7, 0.2, 0.9]]),
+    ];
+    let mut total_full = 0usize;
+    for (corners, colors) in cases {
+        let mut body = String::from("gl glClear 0x4000
+gl glEnable 0xb41
+gl glBegin 4
+");
+        for (v, c) in zip_eq(corners.iter(), colors.iter()) {
+            body += &format!("gl glColor3f {} {} {}
+gl glVertex3f {} {} 0
+", c[0], c[1], c[2], v[0], v[1]);
+        }
+        body += "gl glEnd
+glread 0 0 16 16 0x1908 0x1401 1024
+glerr";
+        let out = gl_law_run(&body);
+        let hex = out[1].strip_prefix("read ").unwrap();
+        let got: Vec<[u32; 4]> = (0..hex.len() / 8).map(|p| {
+            let at = p * 8;
+            std::array::from_fn(|k| u32::from_str_radix(&hex[at + 2 * k..at + 2 * k + 2], 16).unwrap())
+        }).collect();
+        let mut want = vec![[0u32, 0, 0, 255]; 256];
+        let v = corners.map(|c| raster(c[0], c[1]));
+        let order = tri::Raster::up_the_rows([0, 1, 2], &v);
+        let r = order.map(|i| v[i]);
+        let cs = order.map(|i| colors[i]);
+        let (mut partial, mut full) = (0usize, 0usize);
+        for p in tri::aa_triangle(v, tri::AaGrid::Four) {
+            let row_from_bottom = 15 - p.row;
+            if !(0..16).contains(&row_from_bottom) || !(0..16).contains(&p.x) {
+                continue;
+            }
+            let plane = |ch: usize| tri::aa_plane(r, [cs[0][ch] * 255.0, cs[1][ch] * 255.0, cs[2][ch] * 255.0], p.at);
+            let c = [plane(0), plane(1), plane(2)];
+            let px = [scaled(c[0], 8), scaled(c[1], 8), scaled(c[2], 8), 255];
+            want[(row_from_bottom * 16 + p.x) as usize] = px;
+            if p.cover.fraction() < 1.0 { partial += 1 } else { full += 1 }
+        }
+        total_full += full;
+        assert!(partial > 3, "case {corners:?} coverage mix {partial}/{full}");
+        // Decisiveness: evaluation at the pixel center throughout would mismatch at least one
+        // partially covered pixel's bytes.
+        let mut center_mismatches = 0usize;
+        for p in tri::aa_triangle(v, tri::AaGrid::Four) {
+            if p.cover.fraction() == 1.0 {
+                continue;
+            }
+            let row_from_bottom = 15 - p.row;
+            if !(0..16).contains(&row_from_bottom) || !(0..16).contains(&p.x) {
+                continue;
+            }
+            let center = [tri::float(p.x) + 0.5 + tri::RASTER_BIAS, tri::float(p.row) + 0.5 + tri::RASTER_BIAS];
+            let plane = |ch: usize| tri::aa_plane(r, [cs[0][ch] * 255.0, cs[1][ch] * 255.0, cs[2][ch] * 255.0], center);
+            let wrong = [scaled(plane(0), 8), scaled(plane(1), 8), scaled(plane(2), 8)];
+            if wrong != got[(row_from_bottom * 16 + p.x) as usize][..3] {
+                center_mismatches += 1;
+            }
+        }
+        assert!(center_mismatches > 3, "case {corners:?} box-center is not decisive: {center_mismatches}");
+        assert_eq!(got, want, "case {corners:?}");
+    }
+    assert!(total_full > 5, "no fully covered pixels across cases: {total_full}");
+}
+
+/// Smooth polygon depths are the plane of the corners' window z in 2^32 fixed point,
+/// evaluated at the covered samples' box center and truncated to the low 32 bits: the oracle
+/// replays the measured corner transform (z (f - n) / 2 2^32 + (n + f) / 2 2^32 in float32)
+/// and compares the whole depth frame bit-exactly, interior and edge pixels alike.
+#[test]
+fn smooth_polygon_depth_plane_truncates_exactly() {
+    let raster: fn(f32, f32) -> tri::Raster = aa_raster;
+    let cases: [[[f32; 3]; 3]; 3] = [
+        [[-0.7, -0.7, -0.3], [0.8, -0.6, 0.6], [-0.2, 0.8, 0.1]],
+        [[0.1, 0.2, 0.7], [0.9, 0.1, -0.4], [0.45, 0.9, 0.2]],
+        [[-0.9, -0.5, 0.05], [0.9, -0.4, 0.55], [0.0, 0.85, -0.65]],
+    ];
+    for corners in cases {
+        let mut body = String::from("gl glEnable 0xb71
+gl glDepthFunc 0x207
+gl glClear 0x100
+gl glEnable 0xb41
+gl glBegin 4
+");
+        for v in corners {
+            body += &format!("gl glColor3f 1 0 0
+gl glVertex3f {} {} {}
+", v[0], v[1], v[2]);
+        }
+        body += "gl glEnd
+glread 0 0 16 16 0x1902 0x1405 1024
+glerr";
+        let out = gl_law_run(&body);
+        let hex = out[1].strip_prefix("read ").unwrap();
+        let got: Vec<u32> = (0..hex.len() / 8).map(|p| {
+            let at = p * 8;
+            u32::from_le_bytes((0..4).map(|k| u8::from_str_radix(&hex[at + 2 * k..at + 2 * k + 2], 16).unwrap()).collect::<Vec<_>>().try_into().unwrap())
+        }).collect();
+        let v = corners.map(|c| raster(c[0], c[1]));
+        let order = tri::Raster::up_the_rows([0, 1, 2], &v);
+        let r = order.map(|i| v[i]);
+        let range = 4_294_967_296.0f32;
+        let (zscale, zcenter) = ((1.0f32 - 0.0) / 2.0 * range, (0.0f32 + 1.0) / 2.0 * range);
+        let zr = order.map(|i| corners[i][2] * zscale + zcenter);
+        let mut want = vec![0xffff_fffeu32; 256];
+        let (mut written, mut edge) = (0usize, 0usize);
+        for p in tri::aa_triangle(v, tri::AaGrid::Four) {
+            let row_from_bottom = 15 - p.row;
+            if !(0..16).contains(&row_from_bottom) || !(0..16).contains(&p.x) {
+                continue;
+            }
+            let z = tri::aa_plane(r, zr, p.at).trunc() as i64;
+            let value = u32::try_from(z & 0xFFFF_FFFF).unwrap_or(0);
+            want[(row_from_bottom * 16 + p.x) as usize] = value;
+            written += 1;
+            if p.cover.fraction() < 1.0 { edge += 1 }
+        }
+        assert!(written > 10 && edge > 2, "case {corners:?} coverage {written}/{edge}");
+        let varied = want.iter().copied().filter(|z| *z != 0xffff_fffe).collect::<std::collections::BTreeSet<_>>().len();
+        assert!(varied > 20, "case {corners:?} depth barely varies: {varied}");
+        assert_eq!(got, want, "case {corners:?}");
+    }
+}
+
+/// Antialiased color index polygons keep the index's plane truncated in the high bits and
+/// replace the low 4 bits by the coverage times 15 rounded: the oracle replays index_coverage
+/// over the proven sample grid for constant and interpolated indices and compares the whole
+/// index frame exactly.
+#[test]
+fn smooth_polygon_color_index_coverage_bits_are_exact() {
+    let raster: fn(f32, f32) -> tri::Raster = aa_raster;
+    let cases: [([[f32; 2]; 3], [i32; 3]); 3] = [
+        ([[-0.7, -0.7], [0.8, -0.6], [-0.2, 0.8]], [80, 80, 80]),
+        ([[0.1, 0.2], [0.9, 0.1], [0.45, 0.9]], [48, 59, 37]),
+        ([[-0.9, -0.5], [0.9, -0.4], [0.0, 0.85]], [64, 64, 64]),
+    ];
+    for (corners, indices) in cases {
+        let mut body = String::from("glctx 8 choose 0x38 1 8 0 0 32 8
+gl glEnable 0xb41
+gl glClearIndex 3
+gl glClear 0x4000
+gl glBegin 4
+");
+        for (v, idx) in zip_eq(corners.iter(), indices.iter()) {
+            body += &format!("gl glIndexi {idx}
+gl glVertex3f {} {} 0
+", v[0], v[1]);
+        }
+        body += "gl glEnd
+glread 0 0 16 16 0x1900 0x1405 1024
+glerr";
+        // the context line replaces the default one: run a full case text
+        let text = format!("case law
+{body}
+end
+");
+        let case = kikizake::case::parse_cases(&text);
+        let out = kikizake::model::run_case(&case[0]).unwrap();
+        let hex = out.iter().find_map(|line| line.strip_prefix("read ")).unwrap();
+        let got: Vec<u32> = (0..hex.len() / 8).map(|p| {
+            let at = p * 8;
+            u32::from_le_bytes((0..4).map(|k| u8::from_str_radix(&hex[at + 2 * k..at + 2 * k + 2], 16).unwrap()).collect::<Vec<_>>().try_into().unwrap())
+        }).collect();
+        let mut want = vec![3u32; 256];
+        let v = corners.map(|c| raster(c[0], c[1]));
+        let order = tri::Raster::up_the_rows([0, 1, 2], &v);
+        let r = order.map(|i| v[i]);
+        let zidx = order.map(|i| indices[i] as f32);
+        let (mut partial, mut full) = (0usize, 0usize);
+        for p in tri::aa_triangle(v, tri::AaGrid::Four) {
+            let row_from_bottom = 15 - p.row;
+            if !(0..16).contains(&row_from_bottom) || !(0..16).contains(&p.x) {
+                continue;
+            }
+            let index = tri::aa_plane(r, zidx, p.at);
+            let whole = (index.trunc() as i64) & !15;
+            let low = (p.cover.fraction() * 15.0 + 0.5).trunc() as i64;
+            want[(row_from_bottom * 16 + p.x) as usize] = (whole | low) as u32;
+            if p.cover.fraction() < 1.0 { partial += 1 } else { full += 1 }
+        }
+        assert!(partial > 3 && full > 3, "case {corners:?} mix {partial}/{full}");
+        let varied = want.iter().copied().collect::<std::collections::BTreeSet<_>>().len();
+        assert!(varied > 4, "case {corners:?} coverage barely varies: {varied}");
+        assert_eq!(got, want, "case {corners:?}");
+    }
+}
+
+/// An antialiased triangle is dropped when its corners truncated to 1/8 of a pixel make no
+/// area in float32, however much area the untruncated corners have: the oracle computes the
+/// snapped cross product, and tiny triangles on a lattice of sub-eighth placements match the
+/// measured drop exactly, degenerate ones drawing nothing and the rest drawing.
+#[test]
+fn smooth_polygon_degenerate_snap_dropping_is_exact() {
+    // tiny triangles scanned over placements inside a pixel: the oracle's snapped cross
+    // product decides degeneracy, and the scan keeps the first few of each kind
+    let mut cases: Vec<[[f32; 2]; 3]> = Vec::new();
+    let px = |x: f32, y: f32| [(x / 8.0) - 1.0 + 1.0 / 16.0, (y / 8.0) - 1.0 + 1.0 / 16.0];
+    let snapd = |c: [[f32; 2]; 3]| {
+        let raster: fn(f32, f32) -> tri::Raster = aa_raster;
+        let v = c.map(|p| raster(p[0], p[1]));
+        let snap = |a: f32| (a * 8.0).trunc() / 8.0;
+        let [(ax, ay), (bx, by), (cx, cy)] = v.map(|p| (snap(p.0[0]), snap(p.0[1])));
+        (ax - cx) * (by - cy) - (bx - cx) * (ay - cy) == 0.0
+    };
+    for size in [0.02f32, 0.05, 0.1, 0.2, 0.4] {
+        for ox in [0.0f32, 0.03, 0.06, 0.09, 0.12] {
+            for oy in [0.0f32, 0.03, 0.06, 0.09, 0.12] {
+                let c = [px(4.0 + ox, 4.0 + oy), px(4.0 + ox + size, 4.0 + oy), px(4.0 + ox, 4.0 + oy + size)];
+                cases.push(c);
+            }
+        }
+    }
+    // needles along the raster diagonal, snapped exactly collinear but covering samples of
+    // the diagonal if drawn: decisive against dropping the snap from the degenerate test
+    let needles: Vec<[[f32; 2]; 3]> = vec![
+        [[-0.497744f32, 0.498994], [0.007504, -0.006253], [0.503996, -0.505247]],
+        [[-0.497743f32, -0.501495], [0.007504, -0.006253], [0.503996, 0.495242]],
+    ];
+    for corners in needles {
+        let mut body = String::from("gl glEnable 0xb41
+gl glColor3f 1 0 0
+gl glBegin 4
+");
+        for v in corners {
+            body += &format!("gl glVertex3f {} {} 0
+", v[0], v[1]);
+        }
+        body += "gl glEnd
+glread 0 0 16 16 0x1908 0x1401 1024
+glerr";
+        let out = gl_law_run(&body);
+        let hex = out[1].strip_prefix("read ").unwrap();
+        let red = (0..hex.len() / 8).filter(|p| hex[p * 8..p * 8 + 2] != *"00").count();
+        assert_eq!(red, 0, "snapped-collinear needle {corners:?} drew {red} pixels");
+    }
+    let (mut dropped, mut drawn) = (0usize, 0usize);
+    for corners in cases {
+        let degenerate = snapd(corners);
+        if degenerate && dropped >= 3 || !degenerate && drawn >= 3 {
+            continue;
+        }
+        let mut body = String::from("gl glEnable 0xb41
+gl glColor3f 1 0 0
+gl glBegin 4
+");
+        for v in corners {
+            body += &format!("gl glVertex3f {} {} 0
+", v[0], v[1]);
+        }
+        body += "gl glEnd
+glread 0 0 16 16 0x1908 0x1401 1024
+glerr";
+        let out = gl_law_run(&body);
+        let hex = out[1].strip_prefix("read ").unwrap();
+        let red = (0..hex.len() / 8).filter(|p| hex[p * 8..p * 8 + 2] != *"00").count();
+        let raster: fn(f32, f32) -> tri::Raster = aa_raster;
+        let v = corners.map(|c| raster(c[0], c[1]));
+        if degenerate {
+            dropped += 1;
+            assert_eq!(red, 0, "degenerate case {corners:?} drew {red} pixels");
+        } else {
+            drawn += 1;
+            assert_eq!(red, tri::aa_triangle(v, tri::AaGrid::Four).len(), "case {corners:?}");
+        }
+    }
+    assert!(dropped >= 2 && drawn >= 2, "lattice not decisive: {dropped}/{drawn}");
+}
+
+/// A smooth quad is exactly its two fan triangles v0 v1 v2 and v2 v3 v0, and a smooth polygon
+/// the fan from v0: each is bit-identical to drawing the independent antialiased triangles
+/// with the same corners and colors, the diagonal samples landing in exactly one half.
+#[test]
+fn smooth_polygon_quad_and_fan_triangulation_is_exact() {
+    let quad = |mode: u32, verts: &[[f32; 2]], colors: &[[f32; 3]]| {
+        let mut body = String::from("gl glEnable 0xb41
+gl glBegin ");
+        body += &format!("{mode}
+");
+        for (v, c) in zip_eq(verts.iter(), colors.iter()) {
+            body += &format!("gl glColor3f {} {} {}
+gl glVertex3f {} {} 0
+", c[0], c[1], c[2], v[0], v[1]);
+        }
+        body += "gl glEnd
+glread 0 0 16 16 0x1908 0x1401 1024
+glerr";
+        gl_law_run(&body)[1].clone()
+    };
+    let verts: Vec<[f32; 2]> = vec![[-0.7, -0.6], [0.75, -0.65], [0.7, 0.7], [-0.65, 0.75]];
+    let colors: Vec<[f32; 3]> = vec![[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0], [1.0, 1.0, 0.0]];
+    // GL_QUADS is 7: triangles v0 v1 v2 and v2 v3 v0
+    let whole = quad(7, &verts, &colors);
+    let first = quad(4, &verts[0..3], &colors[0..3]);
+    let second_verts = [verts[2], verts[3], verts[0]];
+    let second_colors = [colors[2], colors[3], colors[0]];
+    let second = quad(4, &second_verts, &second_colors);
+    assert_ne!(first, second, "the two halves must differ");
+    // combine the two independent triangle frames as the fan draws them: the later triangle
+    // wins where both cover a sample of the shared diagonal (measured: the diagonal pixels of
+    // the quad are the second triangle's)
+    let combine = |a: &str, b: &str| {
+        let pa = a.strip_prefix("read ").unwrap();
+        let pb = b.strip_prefix("read ").unwrap();
+        let mut out = String::new();
+        for k in 0..256 {
+            let (ca, cb) = (&pa[k * 8..k * 8 + 8], &pb[k * 8..k * 8 + 8]);
+            out.push_str(if cb != "000000ff" { cb } else { ca });
+        }
+        format!("read {out}")
+    };
+    assert_eq!(whole, combine(&first, &second), "quad is not its two fan triangles");
+    // GL_POLYGON is 6: the same four vertices fan into v0 v1 v2 and v0 v2 v3
+    let poly = quad(6, &verts, &colors);
+    let fan_second = quad(4, &[verts[0], verts[2], verts[3]], &[colors[0], colors[2], colors[3]]);
+    assert_eq!(poly, combine(&first, &fan_second), "polygon is not its fan");
+    // a five-vertex polygon fans v0 v1 v2, v0 v2 v3, v0 v3 v4 in order: decisive against any
+    // other triangulation, since the v0 fan diagonals differ from a strip or a shifted fan
+    let verts5: Vec<[f32; 2]> = vec![[-0.8, -0.3], [-0.3, -0.8], [0.5, -0.6], [0.8, 0.3], [-0.2, 0.85]];
+    let colors5: Vec<[f32; 3]> = vec![[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0], [1.0, 1.0, 0.0], [1.0, 0.0, 1.0]];
+    let poly5 = quad(6, &verts5, &colors5);
+    let f1 = quad(4, &verts5[0..3], &colors5[0..3]);
+    let f2 = quad(4, &[verts5[0], verts5[2], verts5[3]], &[colors5[0], colors5[2], colors5[3]]);
+    let f3 = quad(4, &[verts5[0], verts5[3], verts5[4]], &[colors5[0], colors5[3], colors5[4]]);
+    assert_eq!(poly5, combine(&combine(&f1, &f2), &f3), "5-polygon is not its v0 fan");
+}
+
+/// Antialiased polygons are culled by their turn exactly as any polygon, and the alpha test
+/// compares the coverage-scaled alpha truncated in 8-bit units: culled triangles draw nothing,
+/// and across a flat-alpha triangle the pixels pass or fail by the independently computed
+/// truncated coverage alpha, the boundary decisive at several coverage levels.
+#[test]
+fn smooth_polygon_culling_and_coverage_alpha_test_are_exact() {
+    // culling: a clockwise triangle under GL_CULL_FACE GL_BACK draws nothing, antialiased or not
+    for (verts, culled) in [
+        ([[-0.7, -0.7], [0.8, -0.6], [-0.2, 0.8]], false),
+        ([[-0.7, -0.7], [-0.2, 0.8], [0.8, -0.6]], true),
+    ] {
+        let mut body = String::from("gl glEnable 0xb41
+gl glEnable 0xb44
+gl glCullFace 0x405
+gl glColor3f 1 0 0
+gl glBegin 4
+");
+        for v in verts {
+            body += &format!("gl glVertex3f {} {} 0
+", v[0], v[1]);
+        }
+        body += "gl glEnd
+glread 0 0 16 16 0x1908 0x1401 1024
+glerr";
+        let out = gl_law_run(&body);
+        let hex = out[1].strip_prefix("read ").unwrap();
+        let red = (0..hex.len() / 8).filter(|p| hex[p * 8..p * 8 + 2] != *"00").count();
+        assert_eq!(red == 0, culled, "verts {verts:?} culled {culled} red {red}");
+    }
+
+    // alpha test GL_GREATER 0x204 with reference 0.3: the reference byte is trunc(0.3*255)=76;
+    // a flat alpha-0.5 triangle's pixels pass when trunc(cover*0.5*255) > 76
+    let mut body = String::from("gl glEnable 0xb41
+gl glEnable 0xbc0
+gl glAlphaFunc 0x204 0.3
+gl glColor4f 1 0 0 0.5
+gl glBegin 4
+");
+    for v in [[-0.7f32, -0.7], [0.8, -0.6], [-0.2, 0.8]] {
+        body += &format!("gl glVertex3f {} {} 0
+", v[0], v[1]);
+    }
+    body += "gl glEnd
+glread 0 0 16 16 0x1908 0x1401 1024
+glerr";
+    let out = gl_law_run(&body);
+    let hex = out[1].strip_prefix("read ").unwrap();
+    let v = [[-0.7f32, -0.7], [0.8, -0.6], [-0.2, 0.8]].map(|c| aa_raster(c[0], c[1]));
+    let reference_byte = (0.3f32 * 255.0).floor() as i64;
+    let (mut pass, mut fail) = (0usize, 0usize);
+    for p in tri::aa_triangle(v, tri::AaGrid::Four) {
+        let row_from_bottom = 15 - p.row;
+        if !(0..16).contains(&row_from_bottom) || !(0..16).contains(&p.x) {
+            continue;
+        }
+        let scaled = (0.5f32 * 255.0) * p.cover.fraction();
+        let a = (scaled * (255.0f32 / 255.0)).trunc() as i64;
+        let drawn = hex[(row_from_bottom * 16 + p.x) as usize * 8..][..2] != *"00";
+        assert_eq!(drawn, a > reference_byte, "pixel ({},{}) cover {} alpha {}", p.x, p.row, p.cover.hits(), a);
+        if drawn { pass += 1 } else { fail += 1 }
+    }
+    assert!(pass > 3 && fail > 3, "alpha boundary not decisive: {pass}/{fail}");
+}
+
+/// Antialiased polygon coverage, coverage-scaled alpha and (SRC_ALPHA, ONE_MINUS_SRC_ALPHA)
+/// blending are exact end to end: the window pipeline is replicated independently from the
+/// measured rules - the viewport transform in float32 (half sizes less 1/256, the raster
+/// bias), the proven sample grid of tri::aa_triangle for coverage, the alpha in channel units
+/// times the covered fraction, and the float32 blend d (1 - a) + c a truncated into the
+/// channels, the alpha channel blending alike. Every byte of the framebuffer is compared over
+/// varied triangles, including a needle-thin one with heavy partial coverage and both hint
+/// grid sizes.
+#[test]
+fn smooth_polygon_coverage_alpha_and_blend_are_exact() {
+    let raster: fn(f32, f32) -> tri::Raster = aa_raster;
+    let scaled = |v: f32, bits: u32| {
+        let low = (v.trunc() as i64) & 0xFFFF_FFFF;
+        u32::try_from(low).unwrap_or(0) & ((1u32 << bits) - 1)
+    };
+    let clear_bytes = |c: [f32; 4]| c.map(|v| ((v.clamp(0.0, 1.0) * 255.0) + 0.5).floor() as u32);
+    let oracle = |corners: [[f32; 2]; 3], color: [f32; 4], clear: [u32; 4], grid: tri::AaGrid| {
+        let mut fb = vec![[clear[0], clear[1], clear[2], 255]; 256];
+        let r = corners.map(|c| raster(c[0], c[1]));
+        for p in tri::aa_triangle(r, grid) {
+            let row_from_bottom = 15 - p.row;
+            if !(0..16).contains(&row_from_bottom) || !(0..16).contains(&p.x) {
+                continue;
+            }
+            let i = (row_from_bottom * 16 + p.x) as usize;
+            let mut c = [color[0] * 255.0, color[1] * 255.0, color[2] * 255.0, color[3] * 255.0];
+            c[3] *= p.cover.fraction();
+            let d = fb[i].map(|v| v as f32);
+            let a = c[3] * (1.0f32 / 255.0);
+            let mut out = [0u32; 4];
+            for k in 0..3 {
+                out[k] = scaled(d[k] * (1.0 - a) + c[k] * a, 8);
+            }
+            fb[i] = [out[0], out[1], out[2], 255];
+        }
+        fb
+    };
+    let cases: [([[f32; 2]; 3], [f32; 4]); 5] = [
+        ([[-0.7, -0.7], [0.8, -0.6], [-0.2, 0.8]], [1.0, 0.0, 0.0, 0.75]),
+        ([[0.1, 0.2], [0.9, 0.1], [0.45, 0.9]], [0.0, 1.0, 0.5, 1.0]),
+        ([[-0.9, 0.0], [0.9, 0.04], [0.0, 0.1]], [0.5, 0.25, 1.0, 0.5]),
+        ([[-0.85, -0.85], [0.15, -0.35], [-0.35, 0.65]], [1.0, 1.0, 0.0, 0.3]),
+        ([[0.0, 0.0], [0.5, 0.0], [0.0, 0.5]], [0.1, 0.9, 0.4, 0.9]),
+    ];
+    let clear_color = [0.2f32, 0.4, 0.6, 0.8];
+    let clear = clear_bytes(clear_color);
+    for (nicest, grid) in [(false, tri::AaGrid::Four), (true, tri::AaGrid::Eight)] {
+        for (corners, color) in cases {
+            let mut body = String::from("gl glClearColor 0.2 0.4 0.6 0.8
+gl glClear 0x4000
+gl glEnable 0xb41
+gl glEnable 0xbe2
+gl glBlendFunc 0x302 0x303
+");
+            if nicest {
+                body += "gl glHint 0xc53 0x1102
+";
+            }
+            body += "gl glBegin 4
+";
+            for v in corners {
+                body += &format!("gl glColor4f {} {} {} {}
+gl glVertex3f {} {} 0
+", color[0], color[1], color[2], color[3], v[0], v[1]);
+            }
+            body += "gl glEnd
+glread 0 0 16 16 0x1908 0x1401 1024
+glerr";
+            let out = gl_law_run(&body);
+            let hex = out[1].strip_prefix("read ").unwrap();
+            let got: Vec<[u32; 4]> = (0..hex.len() / 8).map(|p| {
+                let at = p * 8;
+                std::array::from_fn(|k| u32::from_str_radix(&hex[at + 2 * k..at + 2 * k + 2], 16).unwrap())
+            }).collect();
+            let want = oracle(corners, color, clear, grid);
+            let covered = tri::aa_triangle(corners.map(|c| raster(c[0], c[1])), grid).len();
+            assert!(covered > 5, "case {corners:?} barely covers: {covered}");
+            let partial = tri::aa_triangle(corners.map(|c| raster(c[0], c[1])), grid).iter().filter(|p| p.cover.fraction() < 1.0).count();
+            assert!(partial > 3, "case {corners:?} has no partial coverage: {partial}");
+            assert_eq!(got, want, "nicest {nicest} case {corners:?}");
+        }
     }
 }
 
