@@ -11149,6 +11149,975 @@ fn display_list_native_case_matrix_is_exact() {
         assert_eq!(got, golden_case(&golden, name), "native display-list case {name}");
     }
 }
+/// Run OpenGL executor lines on one context and keep the context itself visible. The array laws
+/// inspect the executor state directly where the case language has no query for it; rendering
+/// equivalences below still compare only public output lines.
+fn array_ops(gl: &mut kikizake::model::opengl::Gl, out: &mut Vec<String>, lines: &[String]) {
+    for text in lines {
+        let op = kikizake::case::Op { line: 0, tok: kikizake::case::tokens(text) };
+        assert!(gl.op(&op, out).unwrap_or_else(|e| panic!("{text}: {e:?}")), "not an OpenGL line: {text}");
+    }
+}
+
+fn array_gl(lines: &[String]) -> (kikizake::model::opengl::Gl, Vec<String>) {
+    let mut gl = kikizake::model::opengl::Gl::default();
+    let mut out = Vec::new();
+    let setup: Vec<String> = [
+        "glctx 32 choose 0x38 0 32 0 0 32 8",
+        "gl glMatrixMode 0x1701",
+        "gl glLoadIdentity",
+        "gl glOrtho 0 16 0 16 -1 1",
+        "gl glMatrixMode 0x1700",
+        "gl glDisable 0xbd0",
+    ].iter().map(|x| x.to_string()).collect();
+    array_ops(&mut gl, &mut out, &setup);
+    array_ops(&mut gl, &mut out, lines);
+    (gl, out)
+}
+
+fn array_type_width(ts: &str) -> usize {
+    match ts {
+        "b" | "ub" => 1,
+        "s" | "us" => 2,
+        "i" | "ui" | "f" => 4,
+        "d" => 8,
+        _ => unreachable!("type {ts}"),
+    }
+}
+
+/// Distinct in-range values of every array element type. The extremes are deliberately early so
+/// a wrong element offset usually changes the value and every integer mapping crosses its range.
+fn array_type_value(ts: &str, k: usize) -> f64 {
+    let table: &[f64] = match ts {
+        "b" => &[-128.0, 0.0, 1.0, 127.0, -1.0, 64.0, -64.0, 2.0],
+        "ub" => &[0.0, 1.0, 128.0, 255.0, 2.0, 127.0, 254.0, 3.0],
+        "s" => &[-32768.0, 0.0, 1.0, 32767.0, -1.0, 16384.0, -16384.0, 2.0],
+        "us" => &[0.0, 1.0, 32768.0, 65535.0, 2.0, 16384.0, 65534.0, 3.0],
+        "i" => &[-2147483648.0, 0.0, 1.0, 2147483647.0, -1.0, 1073741824.0, -1073741824.0, 2.0],
+        "ui" => &[0.0, 1.0, 2147483648.0, 4294967295.0, 2.0, 1073741824.0, 4294967294.0, 3.0],
+        "f" | "d" => &[-1.25, 0.0, 0.5, 1.75, -0.25, 2.5, 3.75, -4.5],
+        _ => unreachable!("type {ts}"),
+    };
+    table[k % table.len()]
+}
+
+/// The executor memory and logical elements of an array. A zero stride is packed; a nonzero one
+/// is a byte count. Padding units are filled with a value different from most element lanes.
+fn array_memory(ts: &str, size: usize, stride: usize, elements: usize) -> (String, Vec<Vec<f64>>) {
+    let width = array_type_width(ts);
+    let packed = size * width;
+    let stride = if stride == 0 { packed } else { stride };
+    assert_eq!(stride % width, 0, "test stride must be a whole number of elements");
+    let units = ((elements - 1) * stride + packed) / width;
+    let mut memory = vec![array_type_value(ts, 7); units];
+    let mut logical = Vec::new();
+    for e in 0..elements {
+        let mut values = Vec::new();
+        for c in 0..size {
+            let v = array_type_value(ts, e * 11 + c * 5 + 1);
+            memory[e * (stride / width) + c] = v;
+            values.push(v);
+        }
+        logical.push(values);
+    }
+    let text = memory.iter().map(|v| {
+        if matches!(ts, "f" | "d") { format!("{v:?}") } else { format!("{}", *v as i64) }
+    }).collect::<Vec<_>>().join(" ");
+    (text, logical)
+}
+
+fn array_normalized_independent(ts: &str, v: f64) -> f32 {
+    match ts {
+        "ub" => (v / 255.0) as f32,
+        "b" => ((2.0 * v + 1.0) / 255.0) as f32,
+        "us" => (v / 65535.0) as f32,
+        "s" => ((2.0 * v + 1.0) / 65535.0) as f32,
+        "ui" => (v / 4_294_967_295.0) as f32,
+        "i" => ((2.0 * v + 1.0) / 4_294_967_295.0) as f32,
+        _ => v as f32,
+    }
+}
+
+fn array_color_independent(ts: &str, v: f64) -> f32 {
+    let short = (1.0f64 / 65535.0) as f32;
+    let int_scale = f32::from_bits(0x2f80_0004);
+    match ts {
+        "s" => ((2.0 * v + 1.0) as f32) * short,
+        "us" => (v as f32) * short,
+        "i" => ((2.0 * v + 1.0) as f32) * int_scale,
+        "ui" => (v as f32) * int_scale,
+        _ => array_normalized_independent(ts, v),
+    }
+}
+
+fn array_normal_independent(ts: &str, v: f64) -> f32 {
+    if ts == "i" { ((2.0 * v + 1.0) as f32) * f32::from_bits(0x2f80_0004) } else { array_normalized_independent(ts, v) }
+}
+
+fn array_valid_sizes(kind: kikizake::model::opengl::array::Kind) -> &'static [i64] {
+    use kikizake::model::opengl::array::Kind;
+    match kind {
+        Kind::Vertex => &[2, 3, 4],
+        Kind::Normal => &[3],
+        Kind::Color => &[3, 4],
+        Kind::Index | Kind::Edge => &[1],
+        Kind::Tex => &[1, 2, 3, 4],
+    }
+}
+
+fn array_valid_types(kind: kikizake::model::opengl::array::Kind) -> &'static [u32] {
+    use kikizake::model::opengl::array::Kind;
+    const DOUBLE: u32 = 0x140a;
+    match kind {
+        Kind::Vertex | Kind::Tex => &[SHORT, INT, FLOAT, DOUBLE],
+        Kind::Normal => &[BYTE, SHORT, INT, FLOAT, DOUBLE],
+        Kind::Color => &[BYTE, UNSIGNED_BYTE, SHORT, UNSIGNED_SHORT, INT, UNSIGNED_INT, FLOAT, DOUBLE],
+        Kind::Index => &[UNSIGNED_BYTE, SHORT, INT, FLOAT, DOUBLE],
+        Kind::Edge => &[UNSIGNED_BYTE],
+    }
+}
+
+fn array_pointer_call(kind: kikizake::model::opengl::array::Kind, size: i64, ty: u32, stride: i64, tail: &str) -> String {
+    use kikizake::model::opengl::array::Kind;
+    match kind {
+        Kind::Vertex => format!("glp glVertexPointer iii {size} {ty} {stride} {tail}"),
+        Kind::Normal => format!("glp glNormalPointer ii {ty} {stride} {tail}"),
+        Kind::Color => format!("glp glColorPointer iii {size} {ty} {stride} {tail}"),
+        Kind::Index => format!("glp glIndexPointer ii {ty} {stride} {tail}"),
+        Kind::Tex => format!("glp glTexCoordPointer iii {size} {ty} {stride} {tail}"),
+        Kind::Edge => format!("glp glEdgeFlagPointer i {stride} {tail}"),
+    }
+}
+
+fn array_ptr_offset(ptr: kikizake::model::opengl::array::Ptr) -> Option<usize> {
+    use kikizake::model::opengl::array::Ptr;
+    match ptr {
+        Ptr::Slot(_, off) => Some(off),
+        Ptr::Null | Ptr::Other => None,
+    }
+}
+
+fn array_type_enum(ts: &str) -> u32 {
+    const DOUBLE: u32 = 0x140a;
+    match ts {
+        "b" => BYTE,
+        "ub" => UNSIGNED_BYTE,
+        "s" => SHORT,
+        "us" => UNSIGNED_SHORT,
+        "i" => INT,
+        "ui" => UNSIGNED_INT,
+        "f" => FLOAT,
+        "d" => DOUBLE,
+        _ => unreachable!("type {ts}"),
+    }
+}
+
+/// What the executor memory holds for one logical value. Integer values are already in range;
+/// a float array loses its double precision when the executor writes the f32 bytes.
+fn array_memory_value(ts: &str, v: f64) -> f64 {
+    if ts == "f" { f64::from(v as f32) } else { v }
+}
+
+/// Element extraction is exact byte-order, stride and conversion arithmetic. The small integer
+/// byte readers are exhaustively checked over every bit pattern; wider readers are checked at a
+/// structured lattice of sign, endian and exponent boundaries. Every valid array type, arity and
+/// packed/padded stride is then read through glArrayElement and compared with an independent
+/// decode of the same executor memory, including the measured reciprocal multiplication for
+/// integer colors and normals and the default components of short vectors.
+#[test]
+fn vertex_array_element_decoding_is_exhaustive() {
+    use kikizake::model::opengl::array::{read, Kind};
+    for byte in 0u8..=255 {
+        assert_eq!(read(BYTE, &[byte]).unwrap(), f64::from(i8::from_le_bytes([byte])), "signed byte {byte}");
+        assert_eq!(read(UNSIGNED_BYTE, &[byte]).unwrap(), f64::from(byte), "unsigned byte {byte}");
+    }
+    for bits in 0u16..=u16::MAX {
+        let bytes = bits.to_le_bytes();
+        assert_eq!(read(SHORT, &bytes).unwrap(), f64::from(i16::from_le_bytes(bytes)), "signed short {bits:x}");
+        assert_eq!(read(UNSIGNED_SHORT, &bytes).unwrap(), f64::from(bits), "unsigned short {bits:x}");
+    }
+    let mut wide = vec![0u32, 1, 2, 0x7f, 0x80, 0xff, 0x100, 0x7fff, 0x8000, 0xffff, 0x10000, 0x3f80_0000, 0x7fff_ffff, 0x8000_0000, 0xffff_fffe, 0xffff_ffff];
+    for shift in 0..32 {
+        wide.push(1u32 << shift);
+        wide.push((1u32 << shift).wrapping_sub(1));
+        wide.push(0xffff_ffffu32 << shift);
+    }
+    wide.sort_unstable();
+    wide.dedup();
+    for bits in wide {
+        let bytes = bits.to_le_bytes();
+        assert_eq!(read(INT, &bytes).unwrap(), f64::from(i32::from_le_bytes(bytes)), "signed int {bits:x}");
+        assert_eq!(read(UNSIGNED_INT, &bytes).unwrap(), f64::from(bits), "unsigned int {bits:x}");
+        assert_eq!(read(FLOAT, &bytes).unwrap().to_bits(), f64::from(f32::from_le_bytes(bytes)).to_bits(), "float {bits:x}");
+        let double = u64::from(bits) | (u64::from(bits) << 32);
+        assert_eq!(read(0x140a, &double.to_le_bytes()).unwrap().to_bits(), f64::from_le_bytes(double.to_le_bytes()).to_bits(), "double {double:x}");
+    }
+
+    let strides = |ts: &str, size: usize| {
+        let width = array_type_width(ts);
+        [0, size * width + 2 * width]
+    };
+    for ts in ["b", "ub", "s", "us", "i", "ui", "f", "d"] {
+        for size in [3usize, 4] {
+            for stride in strides(ts, size) {
+                let (memory, logical) = array_memory(ts, size, stride, 3);
+                let tail = format!("{ts} {memory}");
+                let (mut gl, mut out) = array_gl(&[array_pointer_call(Kind::Color, size as i64, array_type_enum(ts), stride as i64, &tail)]);
+                array_ops(&mut gl, &mut out, &["gl glEnableClientState 0x8076".to_string()]);
+                for index in [1, 2] {
+                    array_ops(&mut gl, &mut out, &[format!("gl glArrayElement {index}")]);
+                    let ctx = gl.ctx.as_ref().unwrap();
+                    assert_eq!(ctx.err, NO_ERROR, "color {ts}/{size}/{stride}/{index}");
+                    let values = &logical[index];
+                    let want: [f32; 4] = [0, 1, 2, 3].map(|c| {
+                        values.get(c).map_or(1.0, |v| array_color_independent(ts, array_memory_value(ts, *v)))
+                    });
+                    assert_eq!(ctx.color.map(f32::to_bits), want.map(f32::to_bits), "color {ts}/{size}/{stride}/{index}");
+                }
+            }
+        }
+    }
+    for ts in ["b", "s", "i", "f", "d"] {
+        for stride in strides(ts, 3) {
+            let (memory, logical) = array_memory(ts, 3, stride, 3);
+            let tail = format!("{ts} {memory}");
+            let (mut gl, mut out) = array_gl(&[array_pointer_call(Kind::Normal, 3, array_type_enum(ts), stride as i64, &tail)]);
+            array_ops(&mut gl, &mut out, &["gl glEnableClientState 0x8075".to_string()]);
+            for index in [1, 2] {
+                array_ops(&mut gl, &mut out, &[format!("gl glArrayElement {index}")]);
+                let values = &logical[index];
+                let want: [f32; 3] = [0, 1, 2].map(|c| array_normal_independent(ts, array_memory_value(ts, values[c])));
+                assert_eq!(gl.ctx.as_ref().unwrap().normal.map(f32::to_bits), want.map(f32::to_bits), "normal {ts}/{stride}/{index}");
+            }
+        }
+    }
+    for ts in ["s", "i", "f", "d"] {
+        for size in [1usize, 2, 3, 4] {
+            for stride in strides(ts, size) {
+                let (memory, logical) = array_memory(ts, size, stride, 3);
+                let tail = format!("{ts} {memory}");
+                let (mut gl, mut out) = array_gl(&[array_pointer_call(Kind::Tex, size as i64, array_type_enum(ts), stride as i64, &tail)]);
+                array_ops(&mut gl, &mut out, &["gl glEnableClientState 0x8078".to_string()]);
+                for index in [1, 2] {
+                    array_ops(&mut gl, &mut out, &[format!("gl glArrayElement {index}")]);
+                    let values = &logical[index];
+                    let want: [f32; 4] = [0, 1, 2, 3].map(|c| {
+                        values.get(c).map_or(if c == 3 { 1.0 } else { 0.0 }, |v| array_memory_value(ts, *v) as f32)
+                    });
+                    assert_eq!(gl.ctx.as_ref().unwrap().tex.coord.map(f32::to_bits), want.map(f32::to_bits), "tex {ts}/{size}/{stride}/{index}");
+                }
+            }
+        }
+    }
+    for ts in ["ub", "s", "i", "f", "d"] {
+        for stride in strides(ts, 1) {
+            let (memory, logical) = array_memory(ts, 1, stride, 3);
+            let tail = format!("{ts} {memory}");
+            let (mut gl, mut out) = array_gl(&[array_pointer_call(Kind::Index, 1, array_type_enum(ts), stride as i64, &tail)]);
+            array_ops(&mut gl, &mut out, &["gl glEnableClientState 0x8077".to_string()]);
+            for index in [1, 2] {
+                array_ops(&mut gl, &mut out, &[format!("gl glArrayElement {index}")]);
+                let want = array_memory_value(ts, logical[index][0]) as f32;
+                assert_eq!(gl.ctx.as_ref().unwrap().index.to_bits(), want.to_bits(), "index {ts}/{stride}/{index}");
+            }
+        }
+    }
+    // Explicit edge bytes: zero elements must clear the flag, and the padding bytes are nonzero
+    // so a read at the wrong offset cannot agree with the element by accident. The value table
+    // of array_memory never produces a zero byte here, which is why this memory is written out.
+    for stride in [0usize, 3] {
+        let values = [1u8, 0, 128, 0];
+        let step = if stride == 0 { 1 } else { stride };
+        let mut bytes = vec![7u8; (values.len() - 1) * step + 1];
+        for (e, v) in values.iter().copied().enumerate() {
+            bytes[e * step] = v;
+        }
+        let memory = bytes.iter().map(u8::to_string).collect::<Vec<_>>().join(" ");
+        let tail = format!("ub {memory}");
+        let (mut gl, mut out) = array_gl(&[array_pointer_call(Kind::Edge, 1, UNSIGNED_BYTE, stride as i64, &tail)]);
+        array_ops(&mut gl, &mut out, &["gl glEnableClientState 0x8079".to_string()]);
+        for (index, v) in values.iter().copied().enumerate() {
+            array_ops(&mut gl, &mut out, &[format!("gl glArrayElement {index}")]);
+            assert_eq!(gl.ctx.as_ref().unwrap().edge_flag, v != 0, "edge {stride}/{index}");
+        }
+    }
+
+    // The byte and short integer conversion tables are finite enough to check every input.
+    for byte in 0u8..=255 {
+        let v = f64::from(byte);
+        assert_eq!(kikizake::model::opengl::array::color_component(UNSIGNED_BYTE, v).to_bits(), array_color_independent("ub", v).to_bits(), "ub color {byte}");
+        assert_eq!(kikizake::model::opengl::array::normalized(BYTE, f64::from(byte as i8)).to_bits(), array_normalized_independent("b", f64::from(byte as i8)).to_bits(), "b normal {byte}");
+    }
+    for bits in 0u16..=u16::MAX {
+        let signed = f64::from(i16::from_le_bytes(bits.to_le_bytes()));
+        let unsigned = f64::from(bits);
+        assert_eq!(kikizake::model::opengl::array::color_component(SHORT, signed).to_bits(), array_color_independent("s", signed).to_bits(), "s color {bits:x}");
+        assert_eq!(kikizake::model::opengl::array::color_component(UNSIGNED_SHORT, unsigned).to_bits(), array_color_independent("us", unsigned).to_bits(), "us color {bits:x}");
+    }
+}
+
+/// Executor memory and logical elements for vertex coordinates. Positions repeat through a
+/// 4x4 grid so high element numbers still land inside the 16x16 window; z is zero and w one.
+fn array_vertex_memory(ts: &str, size: usize, stride: usize, elements: usize) -> (String, Vec<Vec<f64>>) {
+    let width = array_type_width(ts);
+    let packed = size * width;
+    let stride = if stride == 0 { packed } else { stride };
+    assert_eq!(stride % width, 0);
+    let units = ((elements - 1) * stride + packed) / width;
+    let mut memory = vec![0.0; units];
+    let mut logical = Vec::new();
+    for e in 0..elements {
+        let fractional = matches!(ts, "f" | "d");
+        let x = 2.0 + f64::from((e % 4) as u32) * 3.0 + if fractional { 0.25 } else { 0.0 };
+        let y = 2.0 + f64::from(((e / 4) % 4) as u32) * 3.0 + if fractional { 0.5 } else { 0.0 };
+        let coords = match size {
+            2 => vec![x, y],
+            3 => vec![x, y, 0.0],
+            _ => vec![x, y, 0.0, 1.0],
+        };
+        for (c, v) in coords.iter().copied().enumerate() {
+            memory[e * (stride / width) + c] = v;
+        }
+        logical.push(coords);
+    }
+    let text = memory.iter().map(|v| {
+        if matches!(ts, "f" | "d") { format!("{v:?}") } else { format!("{}", *v as i64) }
+    }).collect::<Vec<_>>().join(" ");
+    (text, logical)
+}
+
+fn array_f32_text(v: f64) -> String {
+    format!("{:?}", v as f32)
+}
+
+fn array_immediate_vertex(size: usize, v: &[f64]) -> String {
+    format!("gl glVertex{size}f {}", v.iter().map(|x| array_f32_text(*x)).collect::<Vec<_>>().join(" "))
+}
+
+fn array_frame_read() -> String {
+    "glread 0 0 16 16 0x1908 0x1401 1024".to_string()
+}
+
+/// glDrawArrays and glDrawElements are exactly glBegin, the independently decoded elements in
+/// order, and glEnd. The comparison runs every primitive mode, every vertex type/arity with
+/// packed and padded strides, high-valued byte/short/int element indices, and edge-flag arrays
+/// through triangles, quads and polygons. Strips and fans are separately checked not to use the
+/// edge flags. Error precedence is the finite measured table: inside glBegin first, then the
+/// primitive mode, count and element-index type.
+#[test]
+fn vertex_array_draw_semantics_are_exhaustive() {
+    use kikizake::model::opengl::array::Kind;
+    let read = array_frame_read();
+    for ts in ["s", "i", "f", "d"] {
+        for size in [2usize, 3, 4] {
+            let width = array_type_width(ts);
+            for stride in [0, size * width + 2 * width] {
+                let (memory, logical) = array_vertex_memory(ts, size, stride, 9);
+                let tail = format!("{ts} {memory}");
+                let pointer = array_pointer_call(Kind::Vertex, size as i64, array_type_enum(ts), stride as i64, &tail);
+                let array_body = format!("{pointer}\ngl glEnableClientState 0x8074\ngl glColor3f 1 0 0\ngl glDrawArrays 0 0 9\n{read}\nglerr");
+                let mut canonical = String::from("gl glColor3f 1 0 0\ngl glBegin 0\n");
+                for v in &logical {
+                    canonical.push_str(&array_immediate_vertex(size, v));
+                    canonical.push('\n');
+                }
+                canonical.push_str(&format!("gl glEnd\n{read}\nglerr"));
+                assert_eq!(gl_lines(&array_body), gl_lines(&canonical), "vertex {ts}/{size}/{stride}");
+            }
+        }
+    }
+
+    // Every primitive mode, with first and count selecting the independent index sequence 1..8.
+    let (memory, logical) = array_vertex_memory("f", 2, 0, 10);
+    let pointer = array_pointer_call(Kind::Vertex, 2, FLOAT, 0, &format!("f {memory}"));
+    for mode in 0..=9 {
+        let array_body = format!("{pointer}\ngl glEnableClientState 0x8074\ngl glColor3f 1 0 0\ngl glDrawArrays {mode} 1 8\n{read}\nglerr");
+        let mut canonical = format!("gl glColor3f 1 0 0\ngl glBegin {mode}\n");
+        for v in &logical[1..9] {
+            canonical.push_str(&array_immediate_vertex(2, v));
+            canonical.push('\n');
+        }
+        canonical.push_str(&format!("gl glEnd\n{read}\nglerr"));
+        assert_eq!(gl_lines(&array_body), gl_lines(&canonical), "draw arrays mode {mode}");
+    }
+
+    // Element indices of every accepted width. Values past 255 prove the short/int high bytes;
+    // the line strip makes their order visible in the frame. The sequence and the high values
+    // are chosen so the positions of every index differ and span several rows of the vertex
+    // grid: positions repeat every 16 elements, so a high index congruent to a low one would
+    // draw exactly the same vertex, and an index misread (a wrong element width reading values
+    // at wrong offsets) could then rasterize to the identical frame.
+    let (vertices, vertex_logical) = array_vertex_memory("f", 2, 0, 260);
+    let vertex_pointer = array_pointer_call(Kind::Vertex, 2, FLOAT, 0, &format!("f {vertices}"));
+    for (ts, ty, high) in [("ub", UNSIGNED_BYTE, 130usize), ("us", UNSIGNED_SHORT, 259usize), ("ui", UNSIGNED_INT, 259usize)] {
+        let indices = [5usize, high, 1, 9, high, 5];
+        let index_text = indices.iter().map(|x| x.to_string()).collect::<Vec<_>>().join(" ");
+        let array_body = format!(
+            "{vertex_pointer}\ngl glEnableClientState 0x8074\ngl glColor3f 1 0 0\nglp glDrawElements iii 1 6 {ty} {ts} {index_text}\n{read}\nglerr"
+        );
+        let mut canonical = String::from("gl glColor3f 1 0 0\ngl glBegin 1\n");
+        for index in indices {
+            canonical.push_str(&array_immediate_vertex(2, &vertex_logical[index]));
+            canonical.push('\n');
+        }
+        canonical.push_str(&format!("gl glEnd\n{read}\nglerr"));
+        assert_eq!(gl_lines(&array_body), gl_lines(&canonical), "draw elements {ts}");
+    }
+
+    // Edge flags from the array are the flags of the same immediate sequence. Triangles, quads
+    // and polygons use them; strips and fans must draw identically with and without them.
+    let edge_values = [1, 0, 1, 128, 0, 1, 0, 1, 0];
+    let edge_tail = format!("ub {}", edge_values.iter().map(u8::to_string).collect::<Vec<_>>().join(" "));
+    let edge_pointer = array_pointer_call(Kind::Edge, 1, UNSIGNED_BYTE, 0, &edge_tail);
+    for mode in 4..=9 {
+        let array_body = format!(
+            "{pointer}\n{edge_pointer}\ngl glEnableClientState 0x8074\ngl glEnableClientState 0x8079\ngl glPolygonMode 0x408 0x1b01\ngl glColor3f 1 0 0\ngl glDrawArrays {mode} 0 9\n{read}\nglerr"
+        );
+        let immediate = |flags: bool| {
+            let mut body = format!("gl glPolygonMode 0x408 0x1b01\ngl glColor3f 1 0 0\ngl glBegin {mode}\n");
+            for (k, v) in logical.iter().take(9).enumerate() {
+                if flags {
+                    body.push_str(&format!("gl glEdgeFlag {}\n", i32::from(edge_values[k] != 0)));
+                }
+                body.push_str(&array_immediate_vertex(2, v));
+                body.push('\n');
+            }
+            body.push_str(&format!("gl glEnd\n{read}\nglerr"));
+            gl_lines(&body)
+        };
+        let flagged = immediate(true);
+        assert_eq!(gl_lines(&array_body), flagged, "edge array mode {mode}");
+        if matches!(mode, 5 | 6 | 8) {
+            assert_eq!(flagged, immediate(false), "strip/fan edge flags mode {mode}");
+        } else {
+            assert_ne!(flagged, immediate(false), "triangle/quad/polygon edge flags mode {mode}");
+        }
+    }
+
+    // A color array element is consumed before the vertex it belongs to. A white default color
+    // would expose a vertex-first ordering immediately.
+    let color_tail = "ub 255 0 0 255".to_string();
+    let color_pointer = array_pointer_call(Kind::Color, 4, UNSIGNED_BYTE, 0, &color_tail);
+    let array_body = format!(
+        "{pointer}\n{color_pointer}\ngl glEnableClientState 0x8074\ngl glEnableClientState 0x8076\ngl glDrawArrays 0 0 1\n{read}\nglerr"
+    );
+    let canonical = format!(
+        "gl glBegin 0\ngl glColor4ub 255 0 0 255\n{}\ngl glEnd\n{read}\nglerr",
+        array_immediate_vertex(2, &logical[0])
+    );
+    assert_eq!(gl_lines(&array_body), gl_lines(&canonical), "array element order");
+    let explicit_begin = format!(
+        "{pointer}
+{color_pointer}
+gl glEnableClientState 0x8074
+gl glEnableClientState 0x8076
+gl glBegin 0
+gl glArrayElement 0
+gl glEnd
+{read}
+glerr"
+    );
+    assert_eq!(gl_lines(&explicit_begin), gl_lines(&canonical), "explicit array element inside begin");
+
+    // A texture coordinate array element is consumed before the vertex it belongs to: the same
+    // triangle with the default coordinate at every vertex samples one texel uniformly, which
+    // the control comparison must reject.
+    let tex_setup = "gltex 3553 0 4 4 4 0 0x1908 0x1401 26 64\ngl glTexParameteri 3553 10241 9728\ngl glTexParameteri 3553 10240 9728\ngl glTexEnvi 8960 8704 7681\ngl glEnable 3553";
+    let tex_vertex_pointer = "glp glVertexPointer iii 2 0x1406 0 f 2 2 13 4 6 13";
+    let texcoords = [[0.2, 0.3, 0.0], [0.9, 0.1, 0.0], [0.4, 0.8, 0.0]];
+    let tex_memory = texcoords.iter().flatten().map(|v| array_f32_text(*v)).collect::<Vec<_>>().join(" ");
+    let array_body = format!(
+        "{tex_setup}\n{tex_vertex_pointer}\ngl glEnableClientState 0x8074\nglp glTexCoordPointer iii 3 0x1406 0 f {tex_memory}\ngl glEnableClientState 0x8078\ngl glDrawArrays 4 0 3\n{read}\nglerr"
+    );
+    let positions = [[2.0, 2.0], [13.0, 4.0], [6.0, 13.0]];
+    let mut canonical = format!("{tex_setup}\ngl glBegin 4\n");
+    for (t, v) in zip_eq(texcoords.iter(), positions.iter()) {
+        canonical.push_str(&format!("gl glTexCoord3f {} {} {}\n", array_f32_text(t[0]), array_f32_text(t[1]), array_f32_text(t[2])));
+        canonical.push_str(&array_immediate_vertex(2, v));
+        canonical.push('\n');
+    }
+    canonical.push_str(&format!("gl glEnd\n{read}\nglerr"));
+    assert_eq!(gl_lines(&array_body), gl_lines(&canonical), "texture coordinate order");
+    let flat = format!("{tex_setup}\ngl glBegin 4\n{}\n{}\n{}\ngl glEnd\n{read}\nglerr",
+        array_immediate_vertex(2, &positions[0]), array_immediate_vertex(2, &positions[1]), array_immediate_vertex(2, &positions[2]));
+    assert_ne!(gl_lines(&array_body), gl_lines(&flat), "texture coordinate order control");
+
+    // A normal array element is consumed before its vertex: lighting with one default normal at
+    // every vertex is flat, which the control comparison must reject. None of the normals is the
+    // default (0, 0, 1).
+    let normals = [[0.7, 0.0, 0.7], [-1.0, 0.0, 0.0], [0.0, 0.7, 0.7]];
+    let normal_memory = normals.iter().flatten().map(|v| array_f32_text(*v)).collect::<Vec<_>>().join(" ");
+    let light_setup = "gl glEnable 0xb50\ngl glEnable 0x4000";
+    let array_body = format!(
+        "{light_setup}\n{tex_vertex_pointer}\ngl glEnableClientState 0x8074\nglp glNormalPointer ii 0x1406 0 f {normal_memory}\ngl glEnableClientState 0x8075\ngl glColor3f 1 1 1\ngl glDrawArrays 4 0 3\n{read}\nglerr"
+    );
+    let mut canonical = format!("{light_setup}\ngl glColor3f 1 1 1\ngl glBegin 4\n");
+    for (n, v) in zip_eq(normals.iter(), positions.iter()) {
+        canonical.push_str(&format!("gl glNormal3f {} {} {}\n", array_f32_text(n[0]), array_f32_text(n[1]), array_f32_text(n[2])));
+        canonical.push_str(&array_immediate_vertex(2, v));
+        canonical.push('\n');
+    }
+    canonical.push_str(&format!("gl glEnd\n{read}\nglerr"));
+    assert_eq!(gl_lines(&array_body), gl_lines(&canonical), "normal order");
+    let flat = format!("{light_setup}\ngl glColor3f 1 1 1\ngl glBegin 4\n{}\n{}\n{}\ngl glEnd\n{read}\nglerr",
+        array_immediate_vertex(2, &positions[0]), array_immediate_vertex(2, &positions[1]), array_immediate_vertex(2, &positions[2]));
+    assert_ne!(gl_lines(&array_body), gl_lines(&flat), "normal order control");
+
+    // A color-index array element is consumed before its vertex in an 8-bit color-index context.
+    let run8 = |body: &str| {
+        let text = format!("case p\nglctx 8 choose 0x38 1 8 0 0 32 8\ngl glMatrixMode 0x1701\ngl glLoadIdentity\ngl glOrtho 0 16 0 16 -1 1\ngl glMatrixMode 0x1700\n{body}\nend\n");
+        let c = kikizake::case::parse_cases(&text);
+        c.first().map_or_else(Vec::new, |c| kikizake::model::run_case(c).unwrap_or_else(|e| vec![format!("{e:?}")]))
+    };
+    let read8 = "glread 0 0 16 16 0x1900 0x1401 256";
+    let array_body = format!(
+        "{tex_vertex_pointer}\ngl glEnableClientState 0x8074\nglp glIndexPointer ii 0x1401 0 ub 5 9 12\ngl glEnableClientState 0x8077\ngl glDrawArrays 4 0 3\n{read8}\nglerr"
+    );
+    let mut canonical = String::from("gl glBegin 4\n");
+    for (index, v) in zip_eq([5, 9, 12].iter(), positions.iter()) {
+        canonical.push_str(&format!("gl glIndexi {index}\n"));
+        canonical.push_str(&array_immediate_vertex(2, v));
+        canonical.push('\n');
+    }
+    canonical.push_str(&format!("gl glEnd\n{read8}\nglerr"));
+    assert_eq!(run8(&array_body), run8(&canonical), "index order");
+    let flat = format!("gl glBegin 4\n{}\n{}\n{}\ngl glEnd\n{read8}\nglerr",
+        array_immediate_vertex(2, &positions[0]), array_immediate_vertex(2, &positions[1]), array_immediate_vertex(2, &positions[2]));
+    assert_ne!(run8(&array_body), run8(&flat), "index order control");
+
+    // glDrawArrays error precedence over the finite boundary table.
+    for inside in [false, true] {
+        for mode in [-1, 0, 9, 10] {
+            for count in [-1, 0, 1] {
+                let mut lines = vec![
+                    pointer.clone(),
+                    "gl glEnableClientState 0x8074".to_string(),
+                ];
+                if inside {
+                    lines.push("gl glBegin 4".to_string());
+                }
+                lines.push(format!("gl glDrawArrays {mode} 0 {count}"));
+                if inside {
+                    lines.push("gl glEnd".to_string());
+                }
+                let (gl, _) = array_gl(&lines);
+                let want = if inside {
+                    INVALID_OPERATION
+                } else if !(0..=9).contains(&mode) {
+                    INVALID_ENUM
+                } else if count < 0 {
+                    INVALID_VALUE
+                } else {
+                    NO_ERROR
+                };
+                assert_eq!(gl.ctx.as_ref().unwrap().err, want, "draw arrays inside={inside} mode={mode} count={count}");
+            }
+        }
+    }
+
+    // glDrawElements has the same begin/mode/count errors before its index-type table is read.
+    for inside in [false, true] {
+        for mode in [-1, 4] {
+            for count in [-1, 1] {
+                for (ts, ty) in [("ub", UNSIGNED_BYTE), ("f", FLOAT)] {
+                    let mut lines = vec![pointer.clone(), "gl glEnableClientState 0x8074".to_string()];
+                    if inside {
+                        lines.push("gl glBegin 4".to_string());
+                    }
+                    lines.push(format!("glp glDrawElements iii {mode} {count} {ty} {ts} 0 1"));
+                    if inside {
+                        lines.push("gl glEnd".to_string());
+                    }
+                    let (gl, _) = array_gl(&lines);
+                    let want = if inside {
+                        INVALID_OPERATION
+                    } else if !(0..=9).contains(&mode) {
+                        INVALID_ENUM
+                    } else if count < 0 {
+                        INVALID_VALUE
+                    } else if ty != UNSIGNED_BYTE {
+                        INVALID_ENUM
+                    } else {
+                        NO_ERROR
+                    };
+                    assert_eq!(gl.ctx.as_ref().unwrap().err, want, "draw elements inside={inside} mode={mode} count={count} type={ty:x}");
+                }
+            }
+        }
+    }
+}
+
+/// Client enables are executor capabilities, not ordinary glEnable capabilities. The client
+/// attribute stack is exactly 16 deep and independently restores the vertex-array bit and the
+/// pixel-store bit; glPopAttrib does neither. Array size/type/stride queries read the executor's
+/// current specifications. Finally, a display list captures the array elements as they were at
+/// compile time, so replacing pointers and enables afterwards cannot change the recorded batch.
+#[test]
+fn vertex_array_client_state_is_exhaustive() {
+    use kikizake::model::opengl::array::{Kind, Spec};
+    for kind in Kind::ALL {
+        let cap = kind.cap();
+        let (mut gl, mut out) = array_gl(&[]);
+        array_ops(&mut gl, &mut out, &[format!("gl glEnableClientState 0x{cap:x}")]);
+        assert!(gl.ctx.as_ref().unwrap().caps.get(&cap).copied().unwrap_or(false), "enable {kind:?}");
+        assert_eq!(gl.ctx.as_ref().unwrap().err, NO_ERROR);
+        array_ops(&mut gl, &mut out, &[format!("gl glEnableClientState 0x{cap:x}"), format!("gl glDisableClientState 0x{cap:x}")]);
+        assert!(!gl.ctx.as_ref().unwrap().caps.get(&cap).copied().unwrap_or(false), "disable {kind:?}");
+        assert_eq!(gl.ctx.as_ref().unwrap().err, NO_ERROR);
+
+        let (mut gl, mut out) = array_gl(&[]);
+        array_ops(&mut gl, &mut out, &[format!("gl glEnable 0x{cap:x}")]);
+        assert_eq!(gl.ctx.as_ref().unwrap().err, INVALID_ENUM, "ordinary enable {kind:?}");
+        assert!(!gl.ctx.as_ref().unwrap().caps.get(&cap).copied().unwrap_or(false), "ordinary enable changed {kind:?}");
+    }
+    for cap in [0xb50, 0x8070, 0xffff] {
+        for name in ["glEnableClientState", "glDisableClientState"] {
+            let (mut gl, mut out) = array_gl(&[]);
+            array_ops(&mut gl, &mut out, &[format!("gl {name} 0x{cap:x}")]);
+            assert_eq!(gl.ctx.as_ref().unwrap().err, NO_ERROR, "unknown client cap {name} {cap:x}");
+        }
+    }
+
+    // Read back the finite size/type/stride table after distinctive valid pointer calls.
+    let memory = "ub 1 2 3 4 5 6 7 8".to_string();
+    let setup = [
+        array_pointer_call(Kind::Vertex, 2, SHORT, 12, &memory),
+        array_pointer_call(Kind::Normal, 3, INT, 20, &memory),
+        array_pointer_call(Kind::Color, 3, UNSIGNED_SHORT, 8, &memory),
+        array_pointer_call(Kind::Index, 1, FLOAT, 4, &memory),
+        array_pointer_call(Kind::Tex, 1, SHORT, 16, &memory),
+        array_pointer_call(Kind::Edge, 1, UNSIGNED_BYTE, 3, &memory),
+    ];
+    let (mut gl, mut out) = array_gl(&setup);
+    for (pname, want) in [
+        (0x807a, 2), (0x807b, SHORT as i64), (0x807c, 12),
+        (0x807e, INT as i64), (0x807f, 20),
+        (0x8081, 3), (0x8082, UNSIGNED_SHORT as i64), (0x8083, 8),
+        (0x8085, FLOAT as i64), (0x8086, 4),
+        (0x8088, 1), (0x8089, SHORT as i64), (0x808a, 16),
+        (0x808c, 3),
+    ] {
+        array_ops(&mut gl, &mut out, &[format!("glget i 0x{pname:x} 1")]);
+        assert_eq!(out.last().map(String::as_str), Some(format!("get {pname:x} = {want}").as_str()), "array get {pname:x}");
+    }
+
+    // Masks 0..3 and -1: bit 1 restores pixel stores, bit 2 restores arrays and enables.
+    for mask in [0, 1, 2, 3, -1] {
+        let initial = [
+            "gl glPixelStorei 0xcf2 7".to_string(),
+            "gl glPixelStorei 0xd03 5".to_string(),
+            array_pointer_call(Kind::Vertex, 2, SHORT, 12, &memory),
+            array_pointer_call(Kind::Normal, 3, BYTE, 20, &memory),
+            array_pointer_call(Kind::Color, 3, UNSIGNED_SHORT, 8, &memory),
+            array_pointer_call(Kind::Index, 1, FLOAT, 4, &memory),
+            array_pointer_call(Kind::Tex, 1, SHORT, 16, &memory),
+            array_pointer_call(Kind::Edge, 1, UNSIGNED_BYTE, 3, &memory),
+            "gl glEnableClientState 0x8074".to_string(),
+            "gl glEnableClientState 0x8075".to_string(),
+            "gl glEnableClientState 0x8079".to_string(),
+        ];
+        let (mut gl, mut out) = array_gl(&initial);
+        let before_specs: Vec<Spec> = Kind::ALL.into_iter().map(|k| gl.ctx.as_ref().unwrap().arrays.spec(k)).collect();
+        let before_enabled: Vec<bool> = Kind::ALL.into_iter().map(|k| gl.ctx.as_ref().unwrap().caps.get(&k.cap()).copied().unwrap_or(false)).collect();
+        let (before_pack, before_unpack) = {
+            let ctx = gl.ctx.as_ref().unwrap();
+            (ctx.pack, ctx.unpack)
+        };
+        array_ops(&mut gl, &mut out, &[format!("gl glPushClientAttrib {mask}")]);
+        assert_eq!(gl.ctx.as_ref().unwrap().err, NO_ERROR, "push mask {mask}");
+        let mutate = [
+            "gl glPixelStorei 0xcf2 3".to_string(),
+            "gl glPixelStorei 0xd03 2".to_string(),
+            array_pointer_call(Kind::Vertex, 4, FLOAT, 0, &memory),
+            array_pointer_call(Kind::Normal, 3, FLOAT, 0, &memory),
+            array_pointer_call(Kind::Color, 4, UNSIGNED_BYTE, 0, &memory),
+            array_pointer_call(Kind::Index, 1, UNSIGNED_BYTE, 0, &memory),
+            array_pointer_call(Kind::Tex, 4, FLOAT, 0, &memory),
+            array_pointer_call(Kind::Edge, 1, UNSIGNED_BYTE, 0, &memory),
+            "gl glDisableClientState 0x8074".to_string(),
+            "gl glDisableClientState 0x8075".to_string(),
+            "gl glDisableClientState 0x8079".to_string(),
+            "gl glEnableClientState 0x8076".to_string(),
+        ];
+        array_ops(&mut gl, &mut out, &mutate);
+        let mutated_specs: Vec<Spec> = Kind::ALL.into_iter().map(|k| gl.ctx.as_ref().unwrap().arrays.spec(k)).collect();
+        let mutated_enabled: Vec<bool> = Kind::ALL.into_iter().map(|k| gl.ctx.as_ref().unwrap().caps.get(&k.cap()).copied().unwrap_or(false)).collect();
+        let (mutated_pack, mutated_unpack) = {
+            let ctx = gl.ctx.as_ref().unwrap();
+            (ctx.pack, ctx.unpack)
+        };
+        array_ops(&mut gl, &mut out, &["gl glPopClientAttrib".to_string()]);
+        assert_eq!(gl.ctx.as_ref().unwrap().err, NO_ERROR, "pop mask {mask}");
+        let ctx = gl.ctx.as_ref().unwrap();
+        let (want_pack, want_unpack) = if mask & 1 != 0 { (before_pack, before_unpack) } else { (mutated_pack, mutated_unpack) };
+        assert_eq!((ctx.pack, ctx.unpack), (want_pack, want_unpack), "pixel mask {mask}");
+        for (index, k) in Kind::ALL.into_iter().enumerate() {
+            let got = (ctx.arrays.spec(k), ctx.caps.get(&k.cap()).copied().unwrap_or(false));
+            let want = if mask & 2 != 0 {
+                (before_specs[index], before_enabled[index])
+            } else {
+                (mutated_specs[index], mutated_enabled[index])
+            };
+            assert_eq!(got, want, "array restore mask {mask} {k:?}");
+        }
+    }
+
+    // Immediate edge flags are boolean only by zero/nonzero, in scalar and vector form.
+    for value in [-1, 0, 1, 2] {
+        let (mut gl, mut out) = array_gl(&[]);
+        array_ops(&mut gl, &mut out, &[format!("gl glEdgeFlag {value}")]);
+        assert_eq!(gl.ctx.as_ref().unwrap().edge_flag, value != 0, "scalar edge flag {value}");
+    }
+    for byte in [0, 1, 128] {
+        let (mut gl, mut out) = array_gl(&[]);
+        array_ops(&mut gl, &mut out, &[format!("glp glEdgeFlagv - ub {byte}")]);
+        assert_eq!(gl.ctx.as_ref().unwrap().edge_flag, byte != 0, "vector edge flag {byte}");
+    }
+
+    // glPopAttrib is not a client-attribute pop: client enables changed after glPushAttrib remain changed.
+    let (mut gl, mut out) = array_gl(&[]);
+    array_ops(&mut gl, &mut out, &[
+        "gl glPushAttrib 0xfffff".to_string(),
+        "gl glEnableClientState 0x8074".to_string(),
+        "gl glPopAttrib".to_string(),
+    ]);
+    assert!(gl.ctx.as_ref().unwrap().caps.get(&Kind::Vertex.cap()).copied().unwrap_or(false), "glPopAttrib restored a client enable");
+
+    // The client stack holds 16 entries; the 17th push overflows without pushing, and a 17th
+    // pop after them underflows.
+    let (mut gl, mut out) = array_gl(&[]);
+    for _ in 0..16 {
+        array_ops(&mut gl, &mut out, &["gl glPushClientAttrib 3".to_string()]);
+        assert_eq!(gl.ctx.as_ref().unwrap().err, NO_ERROR);
+    }
+    array_ops(&mut gl, &mut out, &["glget i 0xbb1 1".to_string()]);
+    assert_eq!(out.last().map(String::as_str), Some("get bb1 = 16"));
+    array_ops(&mut gl, &mut out, &["gl glPushClientAttrib 3".to_string()]);
+    assert_eq!(gl.ctx.as_ref().unwrap().err, STACK_OVERFLOW);
+    array_ops(&mut gl, &mut out, &["glerr".to_string()]);
+    for _ in 0..16 {
+        array_ops(&mut gl, &mut out, &["gl glPopClientAttrib".to_string()]);
+    }
+    assert_eq!(gl.ctx.as_ref().unwrap().err, NO_ERROR);
+    array_ops(&mut gl, &mut out, &["gl glPopClientAttrib".to_string()]);
+    assert_eq!(gl.ctx.as_ref().unwrap().err, STACK_UNDERFLOW);
+
+    // Inside glBegin, array state commands are invalid-operation errors, while glArrayElement,
+    // glDrawArrays' own checked error and glEdgeFlagv keep their measured immediate behavior.
+    for command in [
+        "glp glVertexPointer iii 2 0x1406 0 f 0 0",
+        "glp glInterleavedArrays ii 0x2a20 0 f 0 0 0 0",
+        "gl glEnableClientState 0x8074",
+        "gl glPushClientAttrib 2",
+        "gl glPopClientAttrib",
+    ] {
+        let lines = ["gl glBegin 4".to_string(), command.to_string(), "gl glEnd".to_string()];
+        let (gl, _) = array_gl(&lines);
+        assert_eq!(gl.ctx.as_ref().unwrap().err, INVALID_OPERATION, "inside begin {command}");
+    }
+    let lines = ["gl glBegin 4".to_string(), "glp glEdgeFlagv - ub 0".to_string(), "gl glEnd".to_string()];
+    let (gl, _) = array_gl(&lines);
+    assert_eq!(gl.ctx.as_ref().unwrap().err, NO_ERROR, "edge flag vector inside begin");
+    assert!(!gl.ctx.as_ref().unwrap().edge_flag);
+
+    // A compiled list has independent copies of the array memory, specifications and enables.
+    let read = array_frame_read();
+    let compile = concat!(
+        "glp glVertexPointer iii 2 0x1406 0 f 2 2 6 2 10 2\n",
+        "glp glColorPointer iii 4 0x1401 0 ub 255 0 0 255 0 255 0 255 0 0 255 255\n",
+        "gl glEnableClientState 0x8074\n",
+        "gl glEnableClientState 0x8076\n",
+        "gl glNewList 1 0x1300\n",
+        "gl glDrawArrays 0 0 3\n",
+        "gl glEndList\n",
+        "glp glVertexPointer iii 2 0x1406 0 f 1 1 1 1 1 1\n",
+        "glp glColorPointer iii 4 0x1401 0 ub 9 9 9 255 9 9 9 255 9 9 9 255\n",
+        "gl glDisableClientState 0x8076\n",
+        "gl glCallList 1\n",
+    );
+    let array_body = format!("{compile}{read}\nglerr");
+    let canonical = format!(
+        "gl glBegin 0\ngl glColor4ub 255 0 0 255\ngl glVertex2f 2.0 2.0\ngl glColor4ub 0 255 0 255\ngl glVertex2f 6.0 2.0\ngl glColor4ub 0 0 255 255\ngl glVertex2f 10.0 2.0\ngl glEnd\n{read}\nglerr"
+    );
+    assert_eq!(gl_lines(&array_body), gl_lines(&canonical), "compile-time array capture");
+}
+
+/// Pointer calls are a finite validation table: the array's type set is checked first, then its
+/// size set and a negative stride, and an invalid call leaves the complete previous specification
+/// untouched. Interleaved layouts are the whole finite GL 1.1 table; they enable exactly their
+/// member arrays, use the independently computed member offsets and packed strides, leave other
+/// pointers intact, and reject an unknown format before looking at the stride. Pointer queries
+/// distinguish the executor's slot memory, null and its output buffer.
+#[test]
+fn vertex_array_pointer_layouts_are_exhaustive() {
+    use kikizake::model::opengl::array::{Kind, Ptr, Spec};
+    const DOUBLE: u32 = 0x140a;
+    static TYPE_CANDIDATES: [u32; 12] = [BYTE, UNSIGNED_BYTE, SHORT, UNSIGNED_SHORT, INT, UNSIGNED_INT, FLOAT, 0x1407, 0x1408, 0x1409, DOUBLE, 0x9999];
+    let memory = format!("ub {}", (0..64).map(|k| ((k * 37 + 11) % 256).to_string()).collect::<Vec<_>>().join(" "));
+    for kind in Kind::ALL {
+        let (mut gl, mut out) = array_gl(&[]);
+        let first_ty = array_valid_types(kind)[0];
+        let first_size = array_valid_sizes(kind)[0];
+        array_ops(&mut gl, &mut out, &[array_pointer_call(kind, first_size, first_ty, 0, &memory)]);
+        assert_eq!(gl.ctx.as_ref().unwrap().err, NO_ERROR, "baseline {kind:?}");
+        let type_candidates: &[u32] = if kind == Kind::Edge { &[UNSIGNED_BYTE] } else { &TYPE_CANDIDATES };
+        let variable_size = matches!(kind, Kind::Vertex | Kind::Color | Kind::Tex);
+        let size_candidates: &[i64] = if variable_size { &[-1, 0, 1, 2, 3, 4, 5] } else { array_valid_sizes(kind) };
+        for &ty in type_candidates {
+            for &size in size_candidates {
+                for stride in [-1, 0, 1, 7] {
+                    let before = gl.ctx.as_ref().unwrap().arrays.spec(kind);
+                    array_ops(&mut gl, &mut out, &[array_pointer_call(kind, size, ty, stride, &memory)]);
+                    let ctx = gl.ctx.as_ref().unwrap();
+                    let want_error = if !array_valid_types(kind).contains(&ty) {
+                        INVALID_ENUM
+                    } else if !array_valid_sizes(kind).contains(&size) || stride < 0 {
+                        INVALID_VALUE
+                    } else {
+                        NO_ERROR
+                    };
+                    assert_eq!(ctx.err, want_error, "{kind:?} type {ty:x} size {size} stride {stride}");
+                    let got = ctx.arrays.spec(kind);
+                    if want_error == NO_ERROR {
+                        assert_eq!((got.size, got.ty, got.stride), (size, ty, stride), "valid spec {kind:?}");
+                        assert!(matches!(got.ptr, Ptr::Slot(..)), "valid pointer {kind:?}");
+                    } else {
+                        assert_eq!(got, before, "invalid call must be atomic {kind:?}");
+                    }
+                    array_ops(&mut gl, &mut out, &["glerr".to_string()]);
+                    assert_eq!(gl.ctx.as_ref().unwrap().err, NO_ERROR);
+                }
+            }
+        }
+    }
+
+    // The initial table of GL 1.1 table 6.6, including each array's fixed type and null pointer.
+    let (gl, _) = array_gl(&[]);
+    let ctx = gl.ctx.as_ref().unwrap();
+    for (kind, size, ty) in [
+        (Kind::Vertex, 4, FLOAT),
+        (Kind::Normal, 3, FLOAT),
+        (Kind::Color, 4, FLOAT),
+        (Kind::Index, 1, FLOAT),
+        (Kind::Tex, 4, FLOAT),
+        (Kind::Edge, 1, UNSIGNED_BYTE),
+    ] {
+        assert_eq!(ctx.arrays.spec(kind), Spec { size, ty, stride: 0, ptr: Ptr::Null }, "initial {kind:?}");
+        assert!(!ctx.caps.get(&kind.cap()).copied().unwrap_or(false), "initially enabled {kind:?}");
+    }
+
+    // The complete interleaved layout table: (texture size, color size/byte flag, normal, vertex size).
+    let layouts: [(u32, Option<i64>, Option<(i64, bool)>, bool, i64); 14] = [
+        (0x2a20, None, None, false, 2),
+        (0x2a21, None, None, false, 3),
+        (0x2a22, None, Some((4, true)), false, 2),
+        (0x2a23, None, Some((4, true)), false, 3),
+        (0x2a24, None, Some((3, false)), false, 3),
+        (0x2a25, None, None, true, 3),
+        (0x2a26, None, Some((4, false)), true, 3),
+        (0x2a27, Some(2), None, false, 3),
+        (0x2a28, Some(4), None, false, 4),
+        (0x2a29, Some(2), Some((4, true)), false, 3),
+        (0x2a2a, Some(2), Some((3, false)), false, 3),
+        (0x2a2b, Some(2), None, true, 3),
+        (0x2a2c, Some(2), Some((4, false)), true, 3),
+        (0x2a2d, Some(4), Some((4, false)), true, 4),
+    ];
+    let interleaved_memory = format!("f {}", vec!["0"; 160].join(" "));
+    for (format, tex, color, normal, vertex) in layouts {
+        for stride in [-1, 0, 20, 64] {
+            let mut initial = Vec::new();
+            for (kind, size, ty) in [
+                (Kind::Vertex, 2, SHORT),
+                (Kind::Normal, 3, BYTE),
+                (Kind::Color, 3, UNSIGNED_SHORT),
+                (Kind::Index, 1, INT),
+                (Kind::Tex, 1, DOUBLE),
+                (Kind::Edge, 1, UNSIGNED_BYTE),
+            ] {
+                initial.push(array_pointer_call(kind, size, ty, 4, &memory));
+            }
+            let (mut gl, mut out) = array_gl(&initial);
+            // Every kind starts disabled; interleaved layout membership alone determines enables.
+            let before: Vec<Spec> = Kind::ALL.into_iter().map(|k| gl.ctx.as_ref().unwrap().arrays.spec(k)).collect();
+            array_ops(&mut gl, &mut out, &[format!("glp glInterleavedArrays ii 0x{format:x} {stride} {interleaved_memory}")]);
+            let ctx = gl.ctx.as_ref().unwrap();
+            if stride < 0 {
+                assert_eq!(ctx.err, INVALID_VALUE, "negative interleaved stride {format:x}");
+                for (k, before) in zip_eq(Kind::ALL, &before) {
+                    assert_eq!(ctx.arrays.spec(k), *before, "negative stride changed {k:?}");
+                }
+                continue;
+            }
+            assert_eq!(ctx.err, NO_ERROR, "interleaved {format:x} stride {stride}");
+            let f = 4i64;
+            let pc = tex.unwrap_or(0) * f;
+            let pn = pc + match color {
+                Some((_, true)) => f,
+                Some((n, false)) => n * f,
+                None => 0,
+            };
+            let pv = pn + if normal { 3 * f } else { 0 };
+            let packed = pv + vertex * f;
+            let want_stride = if stride == 0 { packed } else { stride };
+            let expect = [
+                (Kind::Edge, false, before[5], None),
+                (Kind::Index, false, before[3], None),
+                (Kind::Tex, tex.is_some(), if let Some(n) = tex { Spec { size: n, ty: FLOAT, stride: want_stride, ptr: before[4].ptr } } else { before[4] }, tex.is_some().then_some(0)),
+                (Kind::Color, color.is_some(), if let Some((n, bytes)) = color { Spec { size: n, ty: if bytes { UNSIGNED_BYTE } else { FLOAT }, stride: want_stride, ptr: before[2].ptr } } else { before[2] }, color.is_some().then_some(pc)),
+                (Kind::Normal, normal, if normal { Spec { size: 3, ty: FLOAT, stride: want_stride, ptr: before[1].ptr } } else { before[1] }, normal.then_some(pn)),
+                (Kind::Vertex, true, Spec { size: vertex, ty: FLOAT, stride: want_stride, ptr: before[0].ptr }, Some(pv)),
+            ];
+            for (kind, enabled, spec, offset) in expect {
+                assert_eq!(ctx.caps.get(&kind.cap()).copied().unwrap_or(false), enabled, "enable {format:x} {kind:?}");
+                let got = ctx.arrays.spec(kind);
+                assert_eq!((got.size, got.ty, got.stride), (spec.size, spec.ty, spec.stride), "spec {format:x} {kind:?}");
+                if let Some(offset) = offset {
+                    assert_eq!(array_ptr_offset(got.ptr), Some(usize::try_from(offset).unwrap()), "offset {format:x} {kind:?}");
+                } else {
+                    assert_eq!(got, spec, "non-member spec {format:x} {kind:?}");
+                }
+            }
+        }
+    }
+    for format in [0u32, 0x2a1f, 0x2a2e, 0xffff_ffff] {
+        let (mut gl, mut out) = array_gl(&[]);
+        array_ops(&mut gl, &mut out, &[format!("glp glInterleavedArrays ii 0x{format:x} -1 {interleaved_memory}")]);
+        assert_eq!(gl.ctx.as_ref().unwrap().err, INVALID_ENUM, "format error before stride {format:x}");
+    }
+
+    // glGetPointerv: executor slots count from one, null is zero, the output buffer is -1.
+    for kind in Kind::ALL {
+        let query = match kind {
+            Kind::Vertex => 0x808e,
+            Kind::Normal => 0x808f,
+            Kind::Color => 0x8090,
+            Kind::Index => 0x8091,
+            Kind::Tex => 0x8092,
+            Kind::Edge => 0x8093,
+        };
+        for (tail, want) in [(memory.as_str(), "q 1"), ("null", "q 0"), ("obuf", "q -1")] {
+            let size = array_valid_sizes(kind)[0];
+            let ty = array_valid_types(kind)[0];
+            let (mut gl, mut out) = array_gl(&[array_pointer_call(kind, size, ty, 0, tail)]);
+            array_ops(&mut gl, &mut out, &[format!("glq glGetPointerv i 0x{query:x} p 1")]);
+            assert_eq!(out.last().map(String::as_str), Some(want), "pointer query {kind:?} {tail}");
+        }
+    }
+    // The executor uses its 16 slots in turn and then wraps to the first.
+    let (mut gl, mut out) = array_gl(&[]);
+    for n in 1..=17 {
+        array_ops(&mut gl, &mut out, &[array_pointer_call(Kind::Tex, 1, FLOAT, 0, &memory)]);
+        array_ops(&mut gl, &mut out, &["glq glGetPointerv i 0x8092 p 1".to_string()]);
+        let want = ((n - 1) % 16) + 1;
+        assert_eq!(out.last().map(String::as_str), Some(format!("q {want}").as_str()), "slot rotation {n}");
+    }
+
+    let (mut gl, mut out) = array_gl(&[]);
+    array_ops(&mut gl, &mut out, &["glq glGetPointerv i 0x8094 p 1".to_string(), "glerr".to_string()]);
+    assert_eq!(out.last().map(String::as_str), Some("glerr 500"), "unknown pointer query");
+}
+
 /// Vertex arrays are fixed by the complete native gap-array and array-more matrix. The matrix
 /// covers every array type and arity, integer color/normal scaling, byte/short/int indices,
 /// strides and interleaved layouts, element ordering, edge flags, client enables and stacks,

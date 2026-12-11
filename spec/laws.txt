@@ -1570,6 +1570,10 @@ tests/laws_opengl.rs::interpolation_special_cases_are_exact exhaustive GL.RASTER
 tests/laws_opengl.rs::initial_state_query_table_matches_native_reference exhaustive GL.INIT
 tests/laws_opengl.rs::display_list_semantics_are_exhaustive exhaustive GL.LIST
 tests/laws_opengl.rs::fast_textured_spans_are_exact exhaustive GL.RASTER.TEXTURE.FAST
+tests/laws_opengl.rs::vertex_array_pointer_layouts_are_exhaustive exhaustive GL.ARRAY
+tests/laws_opengl.rs::vertex_array_element_decoding_is_exhaustive exhaustive GL.ARRAY
+tests/laws_opengl.rs::vertex_array_draw_semantics_are_exhaustive exhaustive GL.ARRAY
+tests/laws_opengl.rs::vertex_array_client_state_is_exhaustive exhaustive GL.ARRAY
 tests/laws_opengl.rs::display_list_native_case_matrix_is_exact native GL.LIST
 tests/laws_opengl.rs::vertex_array_native_case_matrix_is_exact native GL.ARRAY
 tests/laws_opengl.rs::texture_native_case_matrix_is_exact native GL.RASTER.TEXTURE GL.RASTER.TEXTURE.FAST GL.RASTER.TEXTURE.FILTER GL.RASTER.TEXTURE.PRIM
