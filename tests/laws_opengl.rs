@@ -7787,6 +7787,712 @@ glerr", v4(&[v0, v1, v2, v3], None)));
     assert_ne!(quad, unoffset, "offsets invisible");
 }
 
+/// Fogging a textured fragment happens after the environment, with the fog factor
+/// interpolated across the polygon. The oracle samples the texel, applies the channel-unit
+/// modulation and only then mixes toward the fog color; the order is decisive (modulating
+/// the fog color would give different bytes), and the factor's interpolation is checked at
+/// every interior pixel.
+#[test]
+fn textured_fog_follows_the_environment_exactly() {
+    let pixel = |out: &[String], p: usize| {
+        let hex = out.iter().find_map(|line| line.strip_prefix("read ")).unwrap();
+        hex[p * 8..p * 8 + 8].to_string()
+    };
+    let mut word = 75u32;
+    let mut bytes = Vec::new();
+    for _ in 0..64 {
+        word ^= word << 13;
+        word ^= word >> 17;
+        word ^= word << 5;
+        bytes.push(word as u8);
+    }
+    // vertices at eye z -0.5, 0.0, 0.5 under a linear fog from 0 to 1: factors 1, 1/2, 0
+    // with fog coordinate z / far in linear mode measured per vertex — here glOrtho -1 1
+    // eye z is the negated object z: object z +0.5 is eye -0.5, factor interpolation is
+    // validated against the exact bytes either way below.
+    let xy: [[i64; 2]; 3] = [[2, 2], [13, 3], [4, 13]];
+    let zs = [0.5f64, 0.0, -0.5];
+    let mut text = String::from("gl glBegin 4
+");
+    for k in 0..3 {
+        text.push_str(&format!("gl glTexCoord2f {} {}
+", 0.25 + 0.1 * k as f64, 0.25).as_str());
+        text.push_str(&format!("gl glVertex3f {} {} {}
+", xy[k][0], xy[k][1], zs[k]).as_str());
+    }
+    text.push_str("gl glEnd
+");
+    let out = gl_law_run(&format!(concat!(
+        "gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+",
+        "gltex 3553 0 4 4 4 0 6408 5121 75 64
+gl glTexParameteri 3553 10241 9728
+gl glTexParameteri 3553 10240 9728
+gl glTexParameteri 3553 10242 10496
+gl glTexParameteri 3553 10243 10496
+gl glEnable 3553
+",
+        "gl glDisable 0xbd0
+gl glTexEnvi 8960 8704 0x2100
+gl glShadeModel 0x1d00
+gl glEnable 0xb60
+gl glFogi 0xb65 9729
+gl glFogf 0xb63 0
+gl glFogf 0xb64 1
+glfogv 0xb66 0.5 0.25 0.75 1
+",
+        "gl glColor4ub 200 100 50 255
+gl glClear 0x4000
+",
+        "{body}glread 0 0 16 16 0x1908 0x1401 1024
+glerr"
+    ), body = text));
+    // oracle: eye z is the negated object z; linear fog factor clamped to [0, 1]; the
+    // factors interpolate as colors in screen space. eye z +0.5, 0, -0.5 -> factor
+    // (far - z) / (far - near) = 1 - z for z in [0, 1], clamped.
+    let pxy = xy.map(|[x, y]| [x as f64, y as f64]);
+    let denom = ((pxy[1][1] - pxy[2][1]) * (pxy[0][0] - pxy[2][0]) + (pxy[2][0] - pxy[1][0]) * (pxy[0][1] - pxy[2][1])) as f64;
+    let factor = zs.map(|z| (1.0 - z.abs()).clamp(0.0, 1.0));
+    let mut compared = 0usize;
+    let mut foggy = 0usize;
+    let mut decisive = 0usize;
+    for y in 0..16usize {
+        for x in 0..16usize {
+            let (px, py) = (x as f64 + 0.5, y as f64 + 0.5);
+            let w0 = ((pxy[1][1] - pxy[2][1]) * (px - pxy[2][0]) + (pxy[2][0] - pxy[1][0]) * (py - pxy[2][1])) / denom;
+            let w1 = ((pxy[2][1] - pxy[0][1]) * (px - pxy[2][0]) + (pxy[0][0] - pxy[2][0]) * (py - pxy[2][1])) / denom;
+            let w2 = 1.0 - w0 - w1;
+            let w = [w0, w1, w2];
+            if w.iter().any(|v| *v < 0.02) {
+                continue;
+            }
+            let f: f64 = zip_eq(w.iter(), factor).map(|(a, b)| a * b).sum();
+            let s: f64 = w.iter().enumerate().map(|(k, a)| a * (0.25 + 0.1 * k as f64)).sum();
+            let t: f64 = 0.25;
+            let i = ((s * 4.0) as usize).min(3);
+            let j = ((t * 4.0) as usize).min(3);
+            let n = (j * 4 + i) * 4;
+            let color = [200f64, 100.0, 50.0];
+            let env: Vec<f64> = (0..3).map(|k| color[k] * f64::from(bytes[n + k]) / 255.0).collect();
+            let fogc = [127.5f64, 63.75, 191.25];
+            let mixed: Vec<i64> = (0..3).map(|k| (f * env[k] + (1.0 - f) * fogc[k]) as i64).collect();
+            // (one byte either way: the implementation walks and mixes in float32, so a value
+            // within rounding of a truncation boundary can land on either side of it)
+            let got = pixel(&out, y * 16 + x);
+            let gb: Vec<i64> = (0..3).map(|k| i64::from_str_radix(&got[k * 2..k * 2 + 2], 16).unwrap_or(-100)).collect();
+            for k in 0..3 {
+                assert!((gb[k] - mixed[k]).abs() <= 1, "pixel {x},{y} channel {k}: got {got} want {mixed:?} f {f}");
+            }
+            // the order is decisive: fog before the environment would modulate the fog color
+            // by the texel as well, landing further than one byte away here
+            let wrong: Vec<i64> = (0..3).map(|k| ((f * color[k] + (1.0 - f) * fogc[k]) * f64::from(bytes[n + k]) / 255.0) as i64).collect();
+            if (0..3).any(|k| (wrong[k] - mixed[k]).abs() > 2) {
+                for k in 0..3 {
+                    assert!((gb[k] - wrong[k]).abs() > 1 || (gb[k] - mixed[k]).abs() <= 1, "pixel {x},{y} order undecidable");
+                }
+                decisive += 1;
+            }
+            compared += 1;
+            if (f - 0.5).abs() > 0.2 {
+                foggy += 1;
+            }
+        }
+    }
+    assert!(compared >= 20, "too weak: {compared}");
+    assert!(foggy >= 8, "fog barely varies: {foggy}");
+    assert!(decisive >= 8, "order never decisive: {decisive}");
+}
+
+/// The texture matrix transforms the coordinates of each vertex before the planes are
+/// walked. A scaling and translation by exact binary fractions moves the sampled texels by
+/// the same transform in the oracle, checked at interior pixels of a lattice of triangles.
+#[test]
+fn texture_matrix_transforms_coordinates_exactly() {
+    let pixel = |out: &[String], p: usize| {
+        let hex = out.iter().find_map(|line| line.strip_prefix("read ")).unwrap();
+        hex[p * 8..p * 8 + 8].to_string()
+    };
+    let mut word = 75u32;
+    let mut bytes = Vec::new();
+    for _ in 0..64 {
+        word ^= word << 13;
+        word ^= word >> 17;
+        word ^= word << 5;
+        bytes.push(word as u8);
+    }
+    // the matrix scale 1/2 in s and 2 in t, translate 1/8 in s: s' = s / 2 + 1/8, t' = 2 t
+    let xy: [[i64; 2]; 3] = [[2, 2], [13, 3], [4, 13]];
+    let st: [[f64; 2]; 3] = [[0.5, 0.125], [0.75, 0.0625], [0.375, 0.1875]];
+    let mut text = String::from("gl glBegin 4
+");
+    for k in 0..3 {
+        text.push_str(&format!("gl glTexCoord2f {} {}
+", st[k][0], st[k][1]).as_str());
+        text.push_str(&format!("gl glVertex2f {} {}
+", xy[k][0], xy[k][1]).as_str());
+    }
+    text.push_str("gl glEnd
+");
+    let out = gl_law_run(&format!(concat!(
+        "gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+",
+        "gltex 3553 0 4 4 4 0 6408 5121 75 64
+gl glTexParameteri 3553 10241 9728
+gl glTexParameteri 3553 10240 9728
+gl glTexParameteri 3553 10242 10496
+gl glTexParameteri 3553 10243 10496
+gl glEnable 3553
+",
+        "gl glDisable 0xbd0
+gl glTexEnvi 8960 8704 0x1e01
+gl glClear 0x4000
+",
+        "gl glMatrixMode 0x1702
+gl glLoadIdentity
+gl glTranslatef 0.125 0 0
+gl glScalef 0.5 2 1
+gl glMatrixMode 0x1700
+",
+        "{body}glread 0 0 16 16 0x1908 0x1401 1024
+glerr"
+    ), body = text));
+    let pxy = xy.map(|[x, y]| [x as f64, y as f64]);
+    let denom = ((pxy[1][1] - pxy[2][1]) * (pxy[0][0] - pxy[2][0]) + (pxy[2][0] - pxy[1][0]) * (pxy[0][1] - pxy[2][1])) as f64;
+    let mut compared = 0usize;
+    let mut moved = 0usize;
+    for y in 0..16usize {
+        for x in 0..16usize {
+            let (px, py) = (x as f64 + 0.5, y as f64 + 0.5);
+            let w0 = ((pxy[1][1] - pxy[2][1]) * (px - pxy[2][0]) + (pxy[2][0] - pxy[1][0]) * (py - pxy[2][1])) / denom;
+            let w1 = ((pxy[2][1] - pxy[0][1]) * (px - pxy[2][0]) + (pxy[0][0] - pxy[2][0]) * (py - pxy[2][1])) / denom;
+            let w2 = 1.0 - w0 - w1;
+            let w = [w0, w1, w2];
+            if w.iter().any(|v| *v < 0.05) {
+                continue;
+            }
+            let sv: f64 = w.iter().enumerate().map(|(k, a)| a * st[k][0]).sum();
+            let tv: f64 = w.iter().enumerate().map(|(k, a)| a * st[k][1]).sum();
+            // (the matrix product: translation first in the multiplication order of the
+            // pipeline, s' = s / 2 + 1/8 either way here since they commute on one axis)
+            let sm = sv * 0.5 + 0.125;
+            let tm = tv * 2.0;
+            if (sm * 4.0).fract().abs().min(1.0 - (sm * 4.0).fract().abs()) < 0.03
+                || (tm * 4.0).fract().abs().min(1.0 - (tm * 4.0).fract().abs()) < 0.03
+            {
+                continue;
+            }
+            let idx = |u: f64| if u >= 1.0 { 3usize } else if u <= 0.0 { 0 } else { (u * 4.0) as usize };
+            let (i, j) = (idx(sm), idx(tm));
+            let n = (j * 4 + i) * 4;
+            let hex = format!("{:02x}{:02x}{:02x}ff", bytes[n], bytes[n + 1], bytes[n + 2]);
+            assert_eq!(pixel(&out, y * 16 + x), hex, "pixel {x},{y} sm {sm} tm {tm}");
+            compared += 1;
+            if idx(sv) != i || idx(tv) != j {
+                moved += 1;
+            }
+        }
+    }
+    assert!(compared >= 30, "too weak: {compared}");
+    assert!(moved >= 10, "the matrix never matters: {moved}");
+}
+
+/// Generated coordinates replace the given ones per vertex: OBJECT_LINEAR dots the object
+/// plane with the object coordinates, EYE_LINEAR the eye plane with the eye coordinates,
+/// SPHERE_MAP reflects the eye vector in the normal. The oracle computes each from the
+/// measured formulas and the sampled texels must match exactly.
+#[test]
+fn generated_texture_coordinates_are_exact() {
+    let pixel = |out: &[String], p: usize| {
+        let hex = out.iter().find_map(|line| line.strip_prefix("read ")).unwrap();
+        hex[p * 8..p * 8 + 8].to_string()
+    };
+    let mut word = 14u32;
+    let mut bytes = Vec::new();
+    for _ in 0..64 {
+        word ^= word << 13;
+        word ^= word >> 17;
+        word ^= word << 5;
+        bytes.push(word as u8);
+    }
+    let scene = |gensetup: &str, extra: &str| {
+        gl_law_run(&format!(concat!(
+            "gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+",
+            "gl glDisable 0xbd0
+gltex 3553 0 4 4 4 0 0x1908 0x1401 14 64
+gl glTexParameteri 3553 10241 9728
+gl glTexParameteri 3553 10240 9728
+gl glTexParameteri 3553 10242 10496
+gl glTexParameteri 3553 10243 10496
+gl glTexEnvi 8960 8704 7681
+gl glEnable 3553
+",
+            "{gensetup}gl glEnable 0xc60
+gl glEnable 0xc61
+gl glClear 0x4000
+gl glNormal3f 0.3 0.4 0.866
+gl glColor4ub 255 255 255 255
+",
+            "{extra}",
+            "gl glBegin 7
+gl glTexCoord2f 0 0
+gl glVertex2f 0 0
+gl glTexCoord2f 1 0
+gl glVertex2f 16 0
+gl glTexCoord2f 1 1
+gl glVertex2f 16 16
+gl glTexCoord2f 0 1
+gl glVertex2f 0 16
+gl glEnd
+",
+            "glread 0 0 16 16 0x1908 0x1401 1024
+glerr"
+        ), gensetup = gensetup, extra = extra))
+    };
+    let texel = |su: f64, tu: f64| -> String {
+        let idx = |u: f64| if u >= 1.0 { 3usize } else if u <= 0.0 { 0 } else { (u * 4.0) as usize };
+        let n = (idx(tu) * 4 + idx(su)) * 4;
+        format!("{:02x}{:02x}{:02x}ff", bytes[n], bytes[n + 1], bytes[n + 2])
+    };
+    // OBJECT_LINEAR s = x / 16 + 1/16, t = y / 16: at pixel centers the sampled texels are a
+    // shifted screen map (margined away from texel boundaries)
+    let obj = scene(concat!(
+        "gl glTexGeni 8192 9472 9217
+gl glTexGeni 8193 9472 9217
+",
+        "gltexv gen 8192 9473 f 0.0625 0 0 0.0625
+gltexv gen 8193 9473 f 0 0.0625 0 0
+"
+    ), "");
+    let mut compared = 0usize;
+    for y in 0..16usize {
+        for x in 0..16usize {
+            let (sx, ty) = ((x as f64 + 0.5) / 16.0 + 0.0625, (y as f64 + 0.5) / 16.0);
+            if (sx * 4.0).fract().abs().min(1.0 - (sx * 4.0).fract().abs()) < 0.03
+                || (ty * 4.0).fract().abs().min(1.0 - (ty * 4.0).fract().abs()) < 0.03
+            {
+                continue;
+            }
+            assert_eq!(pixel(&obj, y * 16 + x), texel(sx, ty), "object pixel {x},{y}");
+            compared += 1;
+        }
+    }
+    assert!(compared >= 100, "object weak: {compared}");
+    // EYE_LINEAR under a modelview translation by 1/4 in x: the eye coordinates are the
+    // object coordinates plus the translation, so s shifts by a quarter
+    let eye = scene(concat!(
+        "gl glTexGeni 8192 9472 9216
+gl glTexGeni 8193 9472 9216
+",
+        "gltexv gen 8192 9474 f 0.0625 0 0 0
+gltexv gen 8193 9474 f 0 0.0625 0 0
+"
+    ), "gl glMatrixMode 0x1700
+gl glTranslatef 1 0 0
+");
+    let mut shifted = 0usize;
+    let mut checked = 0usize;
+    for y in 0..16usize {
+        for x in 1..16usize {
+            // (the quad is translated one unit in x: at screen x the object x is one less, so
+            // the eye x is exactly the screen position; an implementation generating from the
+            // object coordinates would sample a texel one sixteenth over)
+            let (sx, ty) = ((x as f64 + 0.5) / 16.0, (y as f64 + 0.5) / 16.0);
+            if (sx * 4.0).fract().abs().min(1.0 - (sx * 4.0).fract().abs()) < 0.03
+                || (ty * 4.0).fract().abs().min(1.0 - (ty * 4.0).fract().abs()) < 0.03
+            {
+                continue;
+            }
+            assert_eq!(pixel(&eye, y * 16 + x), texel(sx, ty), "eye pixel {x},{y}");
+            checked += 1;
+            // decisive against object-coordinate generation, which would use the object x
+            // one unit less: a sixteenth of s over, one texel boundary at least in places
+            let obj_s = (x as f64 + 0.5 - 1.0) / 16.0;
+            if texel(obj_s, ty) != texel(sx, ty) {
+                shifted += 1;
+            }
+        }
+    }
+    assert!(checked >= 80, "eye weak: {checked}");
+    assert!(shifted >= 40, "object generation never differs: {shifted}");
+    // SPHERE_MAP with the normal (0.3, 0.4, 0.866): the eye vector at each vertex is its eye
+    // position normalized; the reflection formula of GL 1.1 2.10.4 gives s and t. The eye
+    // positions of the quad corners are their object coordinates under the identity
+    // modelview.
+    let sph = scene(concat!(
+        "gl glTexGeni 8192 9472 9218
+gl glTexGeni 8193 9472 9218
+"
+    ), "");
+    // oracle: the corners' generated coordinates fan-interpolated across the quad (fan
+    // triangles (0, 1, 2) and (0, 2, 3)), the nearest texel of the result. Pixels near the
+    // fan diagonal or a texel boundary are out of the comparison.
+    let sphere = |x: f64, y: f64| -> (f64, f64) {
+        let len = (x * x + y * y).sqrt();
+        let (ux, uy, uz) = if len > 0.0 { (x / len, y / len, 0.0) } else { (0.0, 0.0, 0.0) };
+        let (nx, ny, nz) = (0.3f64, 0.4, 0.866);
+        let d = nx * ux + ny * uy + nz * uz;
+        let (rx, ry, rz) = (ux - 2.0 * nx * d, uy - 2.0 * ny * d, uz - 2.0 * nz * d);
+        let m = 2.0 * ((rx * rx + ry * ry) + (rz + 1.0) * (rz + 1.0)).sqrt();
+        (rx / m + 0.5, ry / m + 0.5)
+    };
+    let corners = [[0.0f64, 0.0], [16.0, 0.0], [16.0, 16.0], [0.0, 16.0]];
+    let cst = corners.map(|[x, y]| sphere(x, y));
+    let mut sphere_checked = 0usize;
+    for y in 1..15usize {
+        for x in 1..15usize {
+            let (px, py) = (x as f64 + 0.5, y as f64 + 0.5);
+            let tri = |(a, b, c): (usize, usize, usize)| -> Option<[f64; 3]> {
+                let pa = corners[a];
+                let pb = corners[b];
+                let pc = corners[c];
+                let denom = (pb[1] - pc[1]) * (pa[0] - pc[0]) + (pc[0] - pb[0]) * (pa[1] - pc[1]);
+                let w0 = ((pb[1] - pc[1]) * (px - pc[0]) + (pc[0] - pb[0]) * (py - pc[1])) / denom;
+                let w1 = ((pc[1] - pa[1]) * (px - pc[0]) + (pa[0] - pc[0]) * (py - pc[1])) / denom;
+                let w2 = 1.0 - w0 - w1;
+                (w0 >= 0.0 && w1 >= 0.0 && w2 >= 0.0).then_some([w0, w1, w2])
+            };
+            let (w, abc) = match (tri((0, 1, 2)), tri((0, 2, 3))) {
+                (Some(w), _) => (w, [0, 1, 2]),
+                (None, Some(w)) => (w, [0, 2, 3]),
+                _ => continue,
+            };
+            if w.iter().any(|v| v.abs() < 0.08) {
+                continue;
+            }
+            let mut sv = 0.0f64;
+            let mut tv = 0.0f64;
+            for k in 0..3 {
+                sv += w[k] * cst[abc[k]].0;
+                tv += w[k] * cst[abc[k]].1;
+            }
+            if (sv * 4.0).fract().abs().min(1.0 - (sv * 4.0).fract().abs()) < 0.05
+                || (tv * 4.0).fract().abs().min(1.0 - (tv * 4.0).fract().abs()) < 0.05
+            {
+                continue;
+            }
+            assert_eq!(pixel(&sph, y * 16 + x), texel(sv, tv), "sphere pixel {x},{y} s {sv} t {tv}");
+            sphere_checked += 1;
+        }
+    }
+    assert!(sphere_checked >= 30, "sphere weakly checked: {sphere_checked}");
+}
+
+/// Texturing needs an enabled target with a complete texture: GL_TEXTURE_2D wins over
+/// GL_TEXTURE_1D, an empty or incomplete texture draws as no texture at all (GL 1.1 3.8).
+/// Each case compares a fully textured frame against the untextured reference and the
+/// one-target reference: the precedence and the fallback must be exact.
+#[test]
+fn texture_target_precedence_and_completeness_are_exact() {
+    let pixel = |out: &[String], p: usize| {
+        let hex = out.iter().find_map(|line| line.strip_prefix("read ")).unwrap();
+        hex[p * 8..p * 8 + 8].to_string()
+    };
+    // (1D target 0x0de0, 2D 0x0de1 = 3553; texel bytes differ so the targets are told apart:
+    //  the 2D texture seed 75 byte 0 is af, the 1D seed 1 byte 0 is 21)
+    let quad = concat!(
+        "gl glBegin 7
+",
+        "gl glTexCoord2f 0 0
+gl glVertex2f 0 0
+",
+        "gl glTexCoord2f 1 0
+gl glVertex2f 16 0
+",
+        "gl glTexCoord2f 1 1
+gl glVertex2f 16 16
+",
+        "gl glTexCoord2f 0 1
+gl glVertex2f 0 16
+",
+        "gl glEnd
+"
+    );
+    let frame = |setup: &str| {
+        gl_law_run(&format!(concat!(
+            "gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+",
+            "gl glDisable 0xbd0
+gl glTexEnvi 8960 8704 0x1e01
+gl glColor4ub 200 100 50 255
+",
+            "{setup}{quad}glread 0 0 16 16 0x1908 0x1401 1024
+glerr"
+        ), setup = setup, quad = quad))
+    };
+    let tex2d = "gltex 3553 0 4 4 4 0 6408 5121 75 64
+gl glTexParameteri 3553 10241 9728
+gl glTexParameteri 3553 10240 9728
+gl glTexParameteri 3553 10242 10496
+gl glTexParameteri 3553 10243 10496
+";
+    let tex1d = "gltex 3552 0 4 4 1 0 6408 5121 1 16
+gl glTexParameteri 3552 10241 9728
+gl glTexParameteri 3552 10240 9728
+";
+    // untextured reference: flat color everywhere
+    let out = frame("");
+    assert_eq!(pixel(&out, 20), "c86432ff", "untextured reference");
+    // 2D alone: texel bytes; 1D alone: different bytes
+    let out2 = frame(&format!("{tex2d}gl glEnable 3553
+"));
+    let out1 = frame(&format!("{tex1d}gl glEnable 3552
+"));
+    assert_ne!(pixel(&out2, 20), "c86432ff", "2D textured");
+    assert_ne!(pixel(&out1, 20), "c86432ff", "1D textured");
+    assert_ne!(pixel(&out2, 20), pixel(&out1, 20), "targets differ");
+    // both enabled: the 2D texture wins, exactly the 2D-only frame
+    let both = frame(&format!("{tex2d}{tex1d}gl glEnable 3553
+gl glEnable 3552
+"));
+    for ppos in [20usize, 5, 100, 200] {
+        assert_eq!(pixel(&both, ppos), pixel(&out2, ppos), "2D precedence pixel {ppos}");
+    }
+    // no level zero: incomplete draws untextured
+    let empty = frame("gl glEnable 3553
+");
+    assert_eq!(pixel(&empty, 20), "c86432ff", "no levels untextured");
+    // a mip filter without the mip chain is incomplete: untextured
+    let mipless = frame(&format!("gltex 3553 0 4 4 4 0 6408 5121 75 64
+gl glTexParameteri 3553 10241 9987
+gl glEnable 3553
+"));
+    assert_eq!(pixel(&mipless, 20), "c86432ff", "incomplete mip chain untextured");
+    // with the full chain it textures again
+    let chained = frame(&format!(
+        "gltex 3553 0 4 4 4 0 6408 5121 75 64
+gltex 3553 1 4 2 2 0 6408 5121 75 16
+gltex 3553 2 4 1 1 0 6408 5121 75 4
+gl glTexParameteri 3553 10241 9987
+gl glTexParameteri 3553 10240 9728
+gl glTexParameteri 3553 10242 10496
+gl glTexParameteri 3553 10243 10496
+gl glEnable 3553
+"
+    ));
+    assert_ne!(pixel(&chained, 20), "c86432ff", "complete mip chain textured");
+}
+
+/// A textured polygon's coordinates are the corners' (s, t, q) planes walked across the
+/// spans and divided at each pixel (s / q, t / q). The oracle fits the planes in double
+/// precision and derives the nearest texel; pixels within a margin of a texel boundary or a
+/// triangle edge are out of the comparison, and what remains must match exactly. The
+/// division is decisive: the no-division oracle would give different texels on these cases.
+#[test]
+fn textured_polygon_coordinates_walk_and_divide_exactly() {
+    let pixel = |out: &[String], p: usize| {
+        let hex = out.iter().find_map(|line| line.strip_prefix("read ")).unwrap();
+        hex[p * 8..p * 8 + 8].to_string()
+    };
+    // (the texture generator's bytes, as the COPY proof regenerates them)
+    let mut word = 75u32;
+    let mut bytes = Vec::new();
+    for _ in 0..64 {
+        word ^= word << 13;
+        word ^= word >> 17;
+        word ^= word << 5;
+        bytes.push(word as u8);
+    }
+    let texel = |i: usize, j: usize| -> [u8; 3] {
+        let n = (j * 4 + i) * 4;
+        [bytes[n], bytes[n + 1], bytes[n + 2]]
+    };
+    // A deterministic lattice of triangles: integer vertices in the frame, texture
+    // coordinates in eighths with q in steps of a quarter from 1 to 2.
+    let mut rng = 0x1234_5678u32;
+    let mut next = move || {
+        rng ^= rng << 13;
+        rng ^= rng >> 17;
+        rng ^= rng << 5;
+        rng
+    };
+    let mut cases = 0usize;
+    let mut divided = 0usize;
+    let mut compared = 0usize;
+    for _ in 0..600 {
+        let xy: [[i64; 2]; 3] = std::array::from_fn(|_| [next() as i64 % 16, next() as i64 % 16]);
+        let stq: [[f64; 3]; 3] = std::array::from_fn(|_| {
+            [
+                (next() % 32) as f64 / 16.0 - 0.5,
+                (next() % 32) as f64 / 16.0 - 0.5,
+                1.0 + (next() % 5) as f64 / 4.0,
+            ]
+        });
+        // enough area that margined interior pixels exist
+        let area2 = (xy[1][0] - xy[0][0]) * (xy[2][1] - xy[0][1]) - (xy[2][0] - xy[0][0]) * (xy[1][1] - xy[0][1]);
+        if area2.abs() < 40 {
+            continue;
+        }
+        cases += 1;
+        let mut text = String::from("gl glBegin 4
+");
+        for k in 0..3 {
+            text.push_str(&format!("gl glTexCoord4f {} {} 0 {}
+", stq[k][0], stq[k][1], stq[k][2]).as_str());
+            text.push_str(&format!("gl glVertex2f {} {}
+", xy[k][0], xy[k][1]).as_str());
+        }
+        text.push_str("gl glEnd
+");
+        let out = gl_law_run(&format!(concat!(
+            "gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+",
+            "gltex 3553 0 4 4 4 0 6408 5121 75 64
+gl glTexParameteri 3553 10241 9728
+gl glTexParameteri 3553 10240 9728
+gl glTexParameteri 3553 10242 10496
+gl glTexParameteri 3553 10243 10496
+gl glEnable 3553
+",
+            "gl glDisable 0xbd0
+gl glTexEnvi 8960 8704 0x1e01
+gl glClear 0x4000
+",
+            "{body}glread 0 0 16 16 0x1908 0x1401 1024
+glerr"
+        ), body = text));
+        // oracle: screen-space linear interpolation of (s, t, q), the nearest texel of s/q, t/q
+        let pxy = xy.map(|[x, y]| [x as f64, y as f64]);
+        let denom = ((pxy[1][1] - pxy[2][1]) * (pxy[0][0] - pxy[2][0]) + (pxy[2][0] - pxy[1][0]) * (pxy[0][1] - pxy[2][1])) as f64;
+        let edge_len = |a: usize, b: usize| ((pxy[a][0] - pxy[b][0]).powi(2) + (pxy[a][1] - pxy[b][1]).powi(2)).sqrt();
+        for y in 0..16 {
+            for x in 0..16 {
+                let (px, py) = (x as f64 + 0.5, y as f64 + 0.5);
+                let w0 = ((pxy[1][1] - pxy[2][1]) * (px - pxy[2][0]) + (pxy[2][0] - pxy[1][0]) * (py - pxy[2][1])) / denom;
+                let w1 = ((pxy[2][1] - pxy[0][1]) * (px - pxy[2][0]) + (pxy[0][0] - pxy[2][0]) * (py - pxy[2][1])) / denom;
+                let w2 = 1.0 - w0 - w1;
+                let w = [w0, w1, w2];
+                // interior margin: distance to every edge over 0.6 pixels
+                let mut inside = true;
+                for e in 0..3 {
+                    let dist = w[e].abs() * denom.abs() / (2.0 * edge_len((e + 1) % 3, (e + 2) % 3));
+                    if w[e] < 0.0 || dist < 0.6 {
+                        inside = false;
+                    }
+                }
+                if !inside {
+                    continue;
+                }
+                let (mut sv, mut tv, mut qv) = (0.0, 0.0, 0.0);
+                for k in 0..3 {
+                    sv += w[k] * stq[k][0];
+                    tv += w[k] * stq[k][1];
+                    qv += w[k] * stq[k][2];
+                }
+                let sq = sv / qv;
+                let tq = tv / qv;
+                // margin from texel boundaries
+                if (sq * 4.0).fract().abs().min(1.0 - (sq * 4.0).fract().abs()) < 0.02
+                    || (tq * 4.0).fract().abs().min(1.0 - (tq * 4.0).fract().abs()) < 0.02
+                {
+                    continue;
+                }
+                let idx = |u: f64| if u >= 1.0 { 3usize } else if u <= 0.0 { 0 } else { (u * 4.0) as usize };
+                let (i, j) = (idx(sq), idx(tq));
+                let want = texel(i, j);
+                let hex = format!("{:02x}{:02x}{:02x}ff", want[0], want[1], want[2]);
+                assert_eq!(pixel(&out, y * 16 + x), hex, "case {cases} pixel {x},{y} stq {stq:?} xy {xy:?}");
+                compared += 1;
+                // the division is decisive here when skipping it would give another texel
+                let (iw, jw) = (idx(sv), idx(tv));
+                if (iw, jw) != (i, j) && texel(iw, jw) != want {
+                    divided += 1;
+                }
+            }
+        }
+    }
+    assert!(cases >= 100, "lattice too weak: {cases} triangles");
+    assert!(compared >= 1200, "comparison too weak: {compared} pixels");
+    assert!(divided >= 100, "division never decisive: {divided}");
+}
+
+/// The texture environment combines the fragment's channel-unit color, the texel and the
+/// environment color per base format in float32 (GL 1.1 table 3.16 as Windows measures it).
+/// The oracle is written independently and compared bit for bit over every mode and base and
+/// a lattice of values with the operation-order-sensitive cases: halves, thirds, rounding
+/// edges and the channel scales of the 16-bit formats.
+#[test]
+fn texture_environment_arithmetic_is_exhaustive() {
+    use kikizake::model::opengl::tex::Base;
+    use kikizake::model::opengl::texdraw::{env, Env};
+
+    fn env_ref(mode: Env, base: Base, c: [f32; 4], t: [f32; 4], cc: [f32; 4], scale: [f32; 4]) -> [f32; 4] {
+        let [sr, sg, sb, sa] = scale;
+        let [r, g, b, a] = c;
+        let [tr, tg, tb, ta] = t;
+        let [cr, cg, cb, ca] = cc;
+        let mix = |x: f32, k: f32, xc: f32| (1.0 - k) * x + k * xc;
+        match (mode, base) {
+            (Env::Modulate | Env::Blend, Base::Alpha) => [r, g, b, a * ta],
+            (Env::Modulate, Base::Luminance) => [r * tr, g * tr, b * tr, a],
+            (Env::Modulate, Base::LuminanceAlpha) => [r * tr, g * tr, b * tr, a * ta],
+            (Env::Modulate, Base::Intensity) => [r * tr, g * tr, b * tr, a * tr],
+            (Env::Modulate, Base::Rgb) => [r * tr, g * tg, b * tb, a],
+            (Env::Modulate, Base::Rgba) => [r * tr, g * tg, b * tb, a * ta],
+            (Env::Replace, Base::Alpha) => [r, g, b, sa * ta],
+            (Env::Replace, Base::Luminance) => [sr * tr, sg * tr, sb * tr, a],
+            (Env::Replace, Base::LuminanceAlpha) => [sr * tr, sg * tr, sb * tr, sa * ta],
+            (Env::Replace, Base::Intensity) => [sr * tr, sg * tr, sb * tr, sa * tr],
+            (Env::Replace | Env::Decal, Base::Rgb) => [sr * tr, sg * tg, sb * tb, a],
+            (Env::Replace, Base::Rgba) => [sr * tr, sg * tg, sb * tb, sa * ta],
+            (Env::Decal, Base::Alpha | Base::Luminance | Base::LuminanceAlpha | Base::Intensity) => c,
+            (Env::Decal, Base::Rgba) => {
+                let d = |tc: f32, x: f32, sc: f32| (ta * tc) * sc + (1.0 - ta) * x;
+                [d(tr, r, sr), d(tg, g, sg), d(tb, b, sb), a]
+            }
+            (Env::Blend, Base::Luminance) => [mix(r, tr, cr), mix(g, tr, cg), mix(b, tr, cb), a],
+            (Env::Blend, Base::LuminanceAlpha) => [mix(r, tr, cr), mix(g, tr, cg), mix(b, tr, cb), a * ta],
+            (Env::Blend, Base::Intensity) => [mix(r, tr, cr), mix(g, tr, cg), mix(b, tr, cb), mix(a, tr, ca)],
+            (Env::Blend, Base::Rgb) => [mix(r, tr, cr), mix(g, tg, cg), mix(b, tb, cb), a],
+            (Env::Blend, Base::Rgba) => [mix(r, tr, cr), mix(g, tg, cg), mix(b, tb, cb), a * ta],
+            (Env::Modulate | Env::Replace | Env::Decal | Env::Blend, Base::Index) => c,
+        }
+    }
+    let modes = [Env::Modulate, Env::Decal, Env::Blend, Env::Replace];
+    let bases = [Base::Alpha, Base::Luminance, Base::LuminanceAlpha, Base::Intensity, Base::Rgb, Base::Rgba, Base::Index];
+    // Channel-unit colors and texels with operation-order-sensitive values: 1/3-style binary
+    // fractions, halves, exact integers, just under the top.
+    let vals = [0.0f32, 0.5, 1.0, 0.25, 0.1, 0.33333334, 100.5, 254.996, 255.0, 31.0, 63.0, 200.25];
+    let texels = [0.0f32, 1.0, 0.5, 0.25, 0.33333334, 0.99999994, 0.1];
+    let scales = [[255.0f32; 4], [31.0, 63.0, 31.0, 0.0], [31.0, 63.0, 31.0, 255.0]];
+    let mut checked = 0usize;
+    for mode in modes {
+        for base in bases {
+            for scale in scales {
+                for &cv in &vals[..6] {
+                    for &tv in &texels {
+                        for &ev in &texels[..4] {
+                            let c = [cv, cv * 0.5, 255.0 - cv, cv.min(1.0)];
+                            let t = [tv, 1.0 - tv, tv * 0.5, tv.max(0.25)];
+                            let cc = [ev, ev * 0.5, 1.0 - ev, ev];
+                            let got = env(mode, base, c, t, cc, scale);
+                            let want = env_ref(mode, base, c, t, cc, scale);
+                            assert_eq!(got.map(f32::to_bits), want.map(f32::to_bits), "{mode:?} {base:?} scale {scale:?} c {c:?} t {t:?} cc {cc:?}");
+                            checked += 1;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    assert!(checked > 2000, "lattice too weak: {checked}");
+}
+
 /// A stippled polygon outline runs one counter from 0 at each polygon, on from edge to edge:
 /// two triangles of one glBegin each restart the pattern where two separate line loops would,
 /// while the edges within one polygon carry the count across.
