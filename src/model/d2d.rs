@@ -6671,7 +6671,7 @@ fn push_layer(tg: &mut Target, composition: LayerComposition, o: f32, bounds: [f
 /// FastWidenAxisAlignedRectangleToRects, in f32 in the rectangle's own space: when |w| is
 /// wider or higher than it, the rectangle grown by |w| / 2; else the eight rectangles of the
 /// corners and sides between it grown and shrunk by |w| / 2, each at least empty
-fn rect_stroke([l, t, r, b]: [f32; 4], w: f32) -> Vec<Figure> {
+pub fn rect_stroke([l, t, r, b]: [f32; 4], w: f32) -> Vec<Figure> {
     // (the rectangle put in order as the geometry stores it)
     let (l, r, t, b) = (lo(l, r), hi(l, r), lo(t, b), hi(t, b));
     let aw = w.abs();

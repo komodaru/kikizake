@@ -1503,6 +1503,185 @@ fn sweep_power_of_two_scaling_is_exact_on_deterministic_figures() {
     }
 }
 
+/// The stroke-tile dispatch is exact: DrawRectangle without a style and a rectangle stroked
+/// with a miter join whose limit reaches sqrt(2) both use the rectangle tiles, while a limit
+/// below it widens. Wide strokes decide: the tiles fill the grown rectangle solidly, the
+/// widened ring does not, so the outputs differ. The f32 neighbors of sqrt(2) straddle the
+/// boundary bit-for-bit, and non-finite widths, rectangle coordinates, or transforms draw
+/// nothing at all.
+#[test]
+fn rectangle_stroke_dispatch_is_exact() {
+    let base = "d2target 16 12
+d2aa aliased
+";
+    let draw = |extra: &str| run(&format!("{base}d2drawrect 4 3 8 6 5 255 255 255 255{extra}
+d2read
+"));
+    let tiles = draw("");
+    let widened = draw(" style 0 0 0 0 1 0 0");
+    assert_ne!(tiles, widened, "wide stroke: tiles and widened ring must differ");
+    // join 0 (miter) and join 3 (miter-or-bevel): at and above the f32 neighbor of sqrt(2)
+    // the tiles, below the widened ring. 0x3fb504f3 is the greatest f32 below sqrt(2),
+    // 0x3fb504f4 the least one at or above it.
+    for join in [0, 3] {
+        for (limit, expect_tiles) in [("0x3fb504f3", false), ("0x3fb504f4", true), ("1", false), ("1.41", false), ("2", true), ("0x7f800000", true)] {
+            let got = draw(&format!(" style 0 0 0 {join} {limit} 0 0"));
+            if expect_tiles {
+                assert_eq!(&got, &tiles, "join {join} limit {limit} routes to the tiles");
+            } else {
+                assert_ne!(&got, &tiles, "join {join} limit {limit} widens instead");
+            }
+        }
+    }
+    // a mitered ring and a bevel-clipped one differ, so the widening really depends on the limit
+    assert_ne!(widened, draw(" style 0 0 0 0 1.41 0 0"), "miter clipping changes the widened ring");
+    // bevel and round joins never take the tiles, however high the miter limit
+    for join in [1, 2] {
+        assert_ne!(draw(&format!(" style 0 0 0 {join} 10 0 0")), tiles, "join {join} never tiles");
+    }
+    // a rectangle geometry drawn plain or with a high miter takes the tiles as well
+    let via_geom = |cmd: &str| {
+        let out = run(&format!("d2rect 0 4 3 8 6
+{base}{cmd}
+d2read
+"));
+        out[1..].to_vec()
+    };
+    assert_eq!(via_geom("d2drawg 0 5 255 255 255 255"), tiles, "plain d2drawg of a rectangle tiles");
+    assert_eq!(via_geom("d2drawgstyle 0 5 255 255 255 255 0 0 0 0 2 0 0"), tiles, "styled high miter d2drawg tiles");
+    assert_ne!(via_geom("d2drawgstyle 0 5 255 255 255 255 0 0 0 1 10 0 0"), tiles, "bevel d2drawg widens");
+    // non-finite width, rectangle coordinate, or transform: nothing drawn
+    let blank = run(&format!("{base}d2read
+"));
+    for bad in ["0x7fc00000", "0x7f800000", "0xff800000"] {
+        assert_eq!(run(&format!("{base}d2drawrect 4 3 8 6 {bad} 255 255 255 255
+d2read
+")), blank, "width {bad}");
+    }
+    for (at, bad) in [(1, "0x7fc00000"), (2, "0x7f800000"), (3, "0x7fc00000"), (4, "0xff800000")] {
+        let mut v = ["4", "3", "8", "6"];
+        v[at - 1] = bad;
+        assert_eq!(run(&format!("{base}d2drawrect {} {} {} {} 5 255 255 255 255
+d2read
+", v[0], v[1], v[2], v[3])), blank, "rect coord {at}");
+    }
+    for badxform in ["d2xform 0x7fc00000 0 0 1 0 0
+", "d2xform 1 0 0 0x7f800000 0 0
+"] {
+        assert_eq!(run(&format!("d2target 16 12
+d2aa aliased
+{badxform}d2drawrect 4 3 8 6 5 255 255 255 255
+d2read
+")), blank, "xform {badxform}");
+    }
+    // sanity: the finite control does draw
+    assert_ne!(tiles, blank, "the control draws");
+}
+
+/// A rectangle's stroke decomposition is exact: the rectangle put in order, aw = |w| and
+/// hw = aw/2 in f32; when aw exceeds the width or the height the single rectangle grown by hw,
+/// else the eight corner and side tiles between the grown and the shrunk rectangle, each tile
+/// clamped at least empty. The oracle reconstructs the tiles independently from the clause text
+/// and compares every vertex bit-for-bit over a lattice crossing every branch: ordered and
+/// unordered rectangles, degenerate dimensions, negative widths, zero widths, and widths in a
+/// strict lattice around both dimension boundaries (below / equal / above).
+#[test]
+fn rectangle_stroke_decomposition_is_exact() {
+    let reference = |rect: [f32; 4], w: f32| -> Vec<[(f32, f32); 4]> {
+        let [l, t, r, b] = rect;
+        let (l, r) = (if r < l { r } else { l }, if l > r { l } else { r });
+        let (t, b) = (if b < t { b } else { t }, if t > b { t } else { b });
+        let aw = w.abs();
+        let hw = aw * 0.5;
+        let tile = |tl: f32, tt: f32, tr: f32, tb: f32| {
+            let tr = if tr > tl { tr } else { tl };
+            let tb = if tb > tt { tb } else { tt };
+            [(tl, tt), (tr, tt), (tr, tb), (tl, tb)]
+        };
+        if aw > r - l || aw > b - t {
+            return vec![tile(l - hw, t - hw, r + hw, b + hw)];
+        }
+        vec![
+            tile(l - hw, t - hw, l + hw, t + hw),
+            tile(l + hw, t - hw, r - hw, t + hw),
+            tile(r - hw, t - hw, r + hw, t + hw),
+            tile(l - hw, t + hw, l + hw, b - hw),
+            tile(r - hw, t + hw, r + hw, b - hw),
+            tile(l - hw, b - hw, l + hw, b + hw),
+            tile(l + hw, b - hw, r - hw, b + hw),
+            tile(r - hw, b - hw, r + hw, b + hw),
+        ]
+    };
+    // the lattice: rectangles of varied sizes and orderings, widths straddling both dimensions
+    let coords = [-4.0f32, -0.5, 0.0, 0.25, 1.5, 3.0, 7.25, 12.0];
+    let mut rects = Vec::new();
+    for &l in &coords[..5] {
+        for &r in &coords[3..] {
+            if r >= l {
+                for &t in &[-2.0f32, 0.5, 5.0] {
+                    for &b in &[1.0f32, 6.5, 9.0] {
+                        if b >= t {
+                            rects.push([l, t, r, b]);
+                            rects.push([r, b, l, t]);
+                            rects.push([l, t, l, b]);
+                            rects.push([l, t, r, t]);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    let mut counted = [0usize; 2];
+    for rect in &rects {
+        let [l, t, r, b] = rect;
+        let (rw, rh) = ((r - l).abs(), (b - t).abs());
+        let mut widths = vec![-3.0f32, -0.5, 0.0, 0.5, 1.0, 2.5, 20.0];
+        for dim in [rw, rh] {
+            for k in -3i32..=3 {
+                widths.push(dim + k as f32 * 0.25);
+                widths.push(dim * 0.5 + k as f32 * 0.25);
+            }
+            widths.push(dim);
+            widths.push(-dim);
+        }
+        for &w in &widths {
+            let got = rect_stroke(*rect, w);
+            let want = reference(*rect, w);
+            let single = w.abs() > rw || w.abs() > rh;
+            counted[usize::from(!single)] += 1;
+            assert_eq!(got.len(), want.len(), "rect {rect:?} w {w} tile count");
+            for (g, wt) in pairs::zip_eq(got.iter(), want.iter()) {
+                assert!(g.closed && !g.hollow, "rect {rect:?} w {w} figure flags");
+                let gp: Vec<(f32, f32)> = g.pts.iter().map(|&(x, y)| (f32::from_bits(x.to_bits()), f32::from_bits(y.to_bits()))).collect();
+                let wp: Vec<(f32, f32)> = wt.iter().map(|&(x, y)| (x, y)).collect();
+                assert_eq!(gp.len(), 4, "rect {rect:?} w {w} vertex count");
+                for (gv, wv) in pairs::zip_eq(gp.iter(), wp.iter()) {
+                    assert_eq!(gv.0.to_bits(), wv.0.to_bits(), "rect {rect:?} w {w} vertex x {gv:?} vs {wv:?}");
+                    assert_eq!(gv.1.to_bits(), wv.1.to_bits(), "rect {rect:?} w {w} vertex y {gv:?} vs {wv:?}");
+                }
+            }
+        }
+    }
+    assert!(counted[0] > 100 && counted[1] > 100, "branch coverage {counted:?}");
+    // a pinpoint case where f32 rounding inverts a side tile without the clamp: with the width
+    // exactly the rectangle's width, l + w/2 and r - w/2 round to different neighbors of the
+    // mathematical midpoint, so the unclamped tile would be inside out by one ulp
+    let rect = [0.2506004f32, 0.0, 2.7938383, 10.0];
+    let w = rect[2] - rect[0];
+    let got = rect_stroke(rect, w);
+    let want = reference(rect, w);
+    assert_eq!(got.len(), 8, "pinpoint tile count");
+    for (g, wt) in pairs::zip_eq(got.iter(), want.iter()) {
+        for (gv, wv) in pairs::zip_eq(g.pts.iter(), wt.iter()) {
+            assert_eq!(gv.0.to_bits(), wv.0.to_bits(), "pinpoint vertex x {gv:?} vs {wv:?}");
+            assert_eq!(gv.1.to_bits(), wv.1.to_bits(), "pinpoint vertex y {gv:?} vs {wv:?}");
+        }
+    }
+    // the case genuinely inverts without the clamp: the midpoint limbs round apart
+    let hw = w * 0.5;
+    assert!(rect[0] + hw > rect[2] - hw, "pinpoint inversion premise");
+}
+
 /// Huge-area bounds select the centered 2^48 workspace exactly. The nearest f32 values on both
 /// sides of each fixed-workspace inequality are checked; centered axes independently use
 /// center = 0.5 hi + 0.5 lo, scale = 2^48 / ((hi - lo) * 1.5 + 2), a grid origin of
@@ -4109,3 +4288,7 @@ fn gradient_native_case_matrix_is_exact() {
     }
     assert!(total >= 2800, "the gradient matrix itself is incomplete: {total}");
 }
+
+
+
+
