@@ -1,7 +1,9 @@
 //! Properties of the Direct2D model (src/model/d2d.rs) that hold whatever the measured details:
 //! exhaustive over small domains, property-based elsewhere. With Windows' answers they are what
 //! cargo-mutants counts on to catch every mutant of the model.
+mod casefile;
 mod pairs;
+use casefile::{golden_case, input_case};
 use proptest::prelude::*;
 use kikizake::case::parse_cases;
 use kikizake::compare::line_matches;
@@ -16,26 +18,6 @@ fn fitted() {
 fn run(text: &str) -> Vec<String> {
     fitted();
     run_case(&parse_cases(&format!("case p\n{text}end\n"))[0]).unwrap()
-}
-
-/// one case's source, including its end line
-fn input_case<'a>(cases: &'a str, name: &str) -> &'a str {
-    let start = format!("case {name}\n");
-    let at = cases.find(&start).unwrap_or_else(|| panic!("missing input case {name}"));
-    let rest = &cases[at..];
-    let end = rest.find("\nend\n").unwrap_or_else(|| panic!("unterminated input case {name}")) + "\nend\n".len();
-    &rest[..end]
-}
-
-/// one case's recorded output lines, without the case header or the suite's final done
-fn golden_case(golden: &str, name: &str) -> Vec<String> {
-    let start = format!("case {name}\n");
-    let at = golden.find(&start).unwrap_or_else(|| panic!("missing golden case {name}")) + start.len();
-    let rest = &golden[at..];
-    let end = rest.find("\ncase ").map_or(rest.len(), |k| k + 1);
-    let mut lines = rest[..end].lines().map(str::to_string).collect::<Vec<_>>();
-    if lines.last().is_some_and(|line| line == "done") { lines.pop(); }
-    lines
 }
 
 /// Per-primitive antialiased polygon fills use the 1/16-pixel vertex grid and an 8x8 sample

@@ -1,6 +1,8 @@
 //! Laws of the OpenGL model: what the GL 1.1 specification states as properties, whatever
 //! Windows' measured details turn out to be.
+mod casefile;
 mod pairs;
+use casefile::{golden_case, input_case};
 use pairs::zip_eq;
 use kikizake::compare::line_matches;
 use kikizake::model::opengl::e::*;
@@ -9112,13 +9114,6 @@ fn flat_line_gdi_rasterization_is_exact() {
 #[test]
 fn initial_state_query_table_matches_native_reference() {
     let golden = include_str!("../golden/opengl-32/stdout.txt").replace("\r\n", "\n");
-    let golden_case = |name: &str| {
-        let start = format!("case {name}\n");
-        let at = golden.find(&start).unwrap_or_else(|| panic!("missing golden case {name}")) + start.len();
-        let rest = &golden[at..];
-        let end = rest.find("\ncase ").map_or(rest.len(), |k| k + 1);
-        rest[..end].lines().map(str::to_string).collect::<Vec<_>>()
-    };
     let run = |name: &str, body: String| {
         let text = format!("case {name}\n{body}end\n");
         let case = kikizake::case::parse_cases(&text);
@@ -9133,7 +9128,7 @@ fn initial_state_query_table_matches_native_reference() {
                 body += &format!("glget {kind} {pname:#x} 16\n");
             }
             body += "glerr\n";
-            assert_eq!(run(&name, body), golden_case(&name), "native initial table {name}");
+            assert_eq!(run(&name, body), golden_case(&golden, &name), "native initial table {name}");
         }
     }
 
@@ -9142,7 +9137,7 @@ fn initial_state_query_table_matches_native_reference() {
         body += &format!("glisen {cap:#x}\n");
     }
     body += "glerr\n";
-    assert_eq!(run("defaults-caps", body), golden_case("defaults-caps"), "native initial capability table");
+    assert_eq!(run("defaults-caps", body), golden_case(&golden, "defaults-caps"), "native initial capability table");
 }
 /// Display lists are fixed by the complete native gap-list and list-more case matrix. These
 /// cases distinguish generation order, immediate versus compile-and-execute modes, recursive
@@ -9154,29 +9149,15 @@ fn initial_state_query_table_matches_native_reference() {
 fn display_list_native_case_matrix_is_exact() {
     let cases = include_str!("../cases/opengl.txt");
     let golden = include_str!("../golden/opengl-32/stdout.txt").replace("\r\n", "\n");
-    let input_case = |name: &str| {
-        let start = format!("case {name}\n");
-        let at = cases.find(&start).unwrap_or_else(|| panic!("missing input case {name}"));
-        let rest = &cases[at..];
-        let end = rest.find("\nend\n").unwrap_or_else(|| panic!("unterminated input case {name}")) + "\nend\n".len();
-        &rest[..end]
-    };
-    let golden_case = |name: &str| {
-        let start = format!("case {name}\n");
-        let at = golden.find(&start).unwrap_or_else(|| panic!("missing golden case {name}")) + start.len();
-        let rest = &golden[at..];
-        let end = rest.find("\ncase ").map_or(rest.len(), |k| k + 1);
-        rest[..end].lines().map(str::to_string).collect::<Vec<_>>()
-    };
     for name in [
         "gap-list-0", "gap-list-1", "gap-list-2",
         "list-more-proxy-compile", "list-more-proxy-compile-execute",
         "list-more-delete-far", "list-more-delete-near", "list-more-delete-short",
     ] {
-        let parsed = kikizake::case::parse_cases(input_case(name));
+        let parsed = kikizake::case::parse_cases(input_case(cases, name));
         assert_eq!(parsed.len(), 1, "{name}");
         let got = kikizake::model::run_case(&parsed[0]).unwrap();
-        assert_eq!(got, golden_case(name), "native display-list case {name}");
+        assert_eq!(got, golden_case(&golden, name), "native display-list case {name}");
     }
 }
 /// Vertex arrays are fixed by the complete native gap-array and array-more matrix. The matrix
@@ -9189,30 +9170,16 @@ fn display_list_native_case_matrix_is_exact() {
 fn vertex_array_native_case_matrix_is_exact() {
     let cases = include_str!("../cases/opengl.txt");
     let golden = include_str!("../golden/opengl-32/stdout.txt").replace("\r\n", "\n");
-    let input_case = |name: &str| {
-        let start = format!("case {name}\n");
-        let at = cases.find(&start).unwrap_or_else(|| panic!("missing input case {name}"));
-        let rest = &cases[at..];
-        let end = rest.find("\nend\n").unwrap_or_else(|| panic!("unterminated input case {name}")) + "\nend\n".len();
-        &rest[..end]
-    };
-    let golden_case = |name: &str| {
-        let start = format!("case {name}\n");
-        let at = golden.find(&start).unwrap_or_else(|| panic!("missing golden case {name}")) + start.len();
-        let rest = &golden[at..];
-        let end = rest.find("\ncase ").map_or(rest.len(), |k| k + 1);
-        rest[..end].lines().map(str::to_string).collect::<Vec<_>>()
-    };
     let mut names = vec!["gap-array-0".to_string(), "gap-array-1".to_string()];
     names.extend(cases.lines().filter_map(|line| {
         line.strip_prefix("case array-more").map(|_| line[5..].to_string())
     }));
     assert!(names.len() > 80, "the array matrix itself is incomplete: {}", names.len());
     for name in names {
-        let parsed = kikizake::case::parse_cases(input_case(&name));
+        let parsed = kikizake::case::parse_cases(input_case(cases, &name));
         assert_eq!(parsed.len(), 1, "{name}");
         let got = kikizake::model::run_case(&parsed[0]).unwrap();
-        assert_eq!(got, golden_case(&name), "native vertex-array case {name}");
+        assert_eq!(got, golden_case(&golden, &name), "native vertex-array case {name}");
     }
 }
 /// Textured rasterization is fixed by the complete native tex-open matrix: image formats and
@@ -9225,29 +9192,15 @@ fn vertex_array_native_case_matrix_is_exact() {
 fn texture_native_case_matrix_is_exact() {
     let cases = include_str!("../cases/opengl.txt");
     let golden = include_str!("../golden/opengl-32/stdout.txt").replace("\r\n", "\n");
-    let input_case = |name: &str| {
-        let start = format!("case {name}\n");
-        let at = cases.find(&start).unwrap_or_else(|| panic!("missing input case {name}"));
-        let rest = &cases[at..];
-        let end = rest.find("\nend\n").unwrap_or_else(|| panic!("unterminated input case {name}")) + "\nend\n".len();
-        &rest[..end]
-    };
-    let golden_case = |name: &str| {
-        let start = format!("case {name}\n");
-        let at = golden.find(&start).unwrap_or_else(|| panic!("missing golden case {name}")) + start.len();
-        let rest = &golden[at..];
-        let end = rest.find("\ncase ").map_or(rest.len(), |k| k + 1);
-        rest[..end].lines().map(str::to_string).collect::<Vec<_>>()
-    };
     let names: Vec<String> = cases.lines().filter_map(|line| {
         line.strip_prefix("case tex-open").map(|_| line[5..].to_string())
     }).collect();
     assert!(names.len() >= 150, "the texture matrix itself is incomplete: {}", names.len());
     for name in names {
-        let parsed = kikizake::case::parse_cases(input_case(&name));
+        let parsed = kikizake::case::parse_cases(input_case(cases, &name));
         assert_eq!(parsed.len(), 1, "{name}");
         let got = kikizake::model::run_case(&parsed[0]).unwrap();
-        let want = golden_case(&name);
+        let want = golden_case(&golden, &name);
         let matches = |got: &str, want: &str| {
             if let (Some(g), Some(w)) = (got.strip_prefix("read "), want.strip_prefix("read ")) {
                 g.len() == w.len() && zip_eq(g.as_bytes().chunks_exact(2), w.as_bytes().chunks_exact(2)).all(|(g, w)| g == b"??" || g == w)
@@ -9270,20 +9223,6 @@ want {want:?}");
 fn smooth_and_polygon_mode_native_case_matrix_is_exact() {
     let cases = include_str!("../cases/opengl.txt");
     let golden = include_str!("../golden/opengl-32/stdout.txt").replace("\r\n", "\n");
-    let input_case = |name: &str| {
-        let start = format!("case {name}\n");
-        let at = cases.find(&start).unwrap_or_else(|| panic!("missing input case {name}"));
-        let rest = &cases[at..];
-        let end = rest.find("\nend\n").unwrap_or_else(|| panic!("unterminated input case {name}")) + "\nend\n".len();
-        &rest[..end]
-    };
-    let golden_case = |name: &str| {
-        let start = format!("case {name}\n");
-        let at = golden.find(&start).unwrap_or_else(|| panic!("missing golden case {name}")) + start.len();
-        let rest = &golden[at..];
-        let end = rest.find("\ncase ").map_or(rest.len(), |k| k + 1);
-        rest[..end].lines().map(str::to_string).collect::<Vec<_>>()
-    };
     let matches = |got: &str, want: &str| {
         if let (Some(g), Some(w)) = (got.strip_prefix("read "), want.strip_prefix("read ")) {
             g.len() == w.len() && zip_eq(g.as_bytes().chunks_exact(2), w.as_bytes().chunks_exact(2)).all(|(g, w)| g == b"??" || g == w)
@@ -9303,10 +9242,10 @@ fn smooth_and_polygon_mode_native_case_matrix_is_exact() {
     }).collect();
     assert!(names.len() >= 100, "the raster matrix itself is incomplete: {}", names.len());
     for name in names {
-        let parsed = kikizake::case::parse_cases(input_case(&name));
+        let parsed = kikizake::case::parse_cases(input_case(cases, &name));
         assert_eq!(parsed.len(), 1, "{name}");
         let got = kikizake::model::run_case(&parsed[0]).unwrap();
-        let want = golden_case(&name);
+        let want = golden_case(&golden, &name);
         assert!(got.len() == want.len() && zip_eq(got.iter(), &want).all(|(g, w)| matches(g, w)), "native raster case {name}\ngot {got:?}\nwant {want:?}");
     }
 }
@@ -9319,20 +9258,6 @@ fn smooth_and_polygon_mode_native_case_matrix_is_exact() {
 fn interpolation_and_perspective_native_case_matrix_is_exact() {
     let cases = include_str!("../cases/opengl.txt");
     let golden = include_str!("../golden/opengl-32/stdout.txt").replace("\r\n", "\n");
-    let input_case = |name: &str| {
-        let start = format!("case {name}\n");
-        let at = cases.find(&start).unwrap_or_else(|| panic!("missing input case {name}"));
-        let rest = &cases[at..];
-        let end = rest.find("\nend\n").unwrap_or_else(|| panic!("unterminated input case {name}")) + "\nend\n".len();
-        &rest[..end]
-    };
-    let golden_case = |name: &str| {
-        let start = format!("case {name}\n");
-        let at = golden.find(&start).unwrap_or_else(|| panic!("missing golden case {name}")) + start.len();
-        let rest = &golden[at..];
-        let end = rest.find("\ncase ").map_or(rest.len(), |k| k + 1);
-        rest[..end].lines().map(str::to_string).collect::<Vec<_>>()
-    };
     let matches = |got: &str, want: &str| {
         if let (Some(g), Some(w)) = (got.strip_prefix("read "), want.strip_prefix("read ")) {
             g.len() == w.len() && zip_eq(g.as_bytes().chunks_exact(2), w.as_bytes().chunks_exact(2)).all(|(g, w)| g == b"??" || g == w)
@@ -9346,10 +9271,10 @@ fn interpolation_and_perspective_native_case_matrix_is_exact() {
     }).collect();
     assert!(names.len() >= 20, "the interpolation/perspective matrix itself is incomplete: {}", names.len());
     for name in names {
-        let parsed = kikizake::case::parse_cases(input_case(&name));
+        let parsed = kikizake::case::parse_cases(input_case(cases, &name));
         assert_eq!(parsed.len(), 1, "{name}");
         let got = kikizake::model::run_case(&parsed[0]).unwrap();
-        let want = golden_case(&name);
+        let want = golden_case(&golden, &name);
         assert!(got.len() == want.len() && zip_eq(got.iter(), &want).all(|(g, w)| matches(g, w)), "native interpolation/perspective case {name}\ngot {got:?}\nwant {want:?}");
     }
 }
