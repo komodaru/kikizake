@@ -1503,6 +1503,161 @@ fn sweep_power_of_two_scaling_is_exact_on_deterministic_figures() {
     }
 }
 
+/// Huge-area bounds select the centered 2^48 workspace exactly. The nearest f32 values on both
+/// sides of each fixed-workspace inequality are checked; centered axes independently use
+/// center = 0.5 hi + 0.5 lo, scale = 2^48 / ((hi - lo) * 1.5 + 2), a grid origin of
+/// floor(scale center + 0.5), and half-away-from-zero point rounding. The scanner sweep itself is
+/// the factored D2D.AREA.SHIFT dependency: this oracle independently reconstructs the workspace
+/// and snapped integer input, then checks the final acc/2 inverse-scale product bit-for-bit over
+/// boundary rectangles and a deterministic lattice of asymmetric triangles, rectangles, and
+/// trapezoids in both fill modes and orientations.
+#[test]
+fn huge_area_workspace_scaling_is_exact() {
+    use kikizake::model::d2dtess::{scan, snap_workspace, Workspace};
+    const LIMIT: f64 = 281474976710656.0;
+    const AREA_SCALE: f64 = 1048576.0;
+
+    // Half-away-from-zero rounding, including exact positive and negative ties and large
+    // workspace coordinates whose fractional halves are still exactly representable.
+    for base in [0.0, 1048576.0, 1099511627776.0] {
+        for n in 0..32 {
+            let n = base + f64::from(n);
+            assert_eq!(snap_workspace(n + 0.5), n + 1.0);
+            assert_eq!(snap_workspace(-(n + 0.5)), -(n + 1.0));
+            assert_eq!(snap_workspace(n + 0.25), n);
+            assert_eq!(snap_workspace(-(n + 0.25)), -n);
+            assert_eq!(snap_workspace(n + 0.75), n + 1.0);
+            assert_eq!(snap_workspace(-(n + 0.75)), -(n + 1.0));
+        }
+    }
+
+    let pts_bounds = |pts: &[(f32, f32)]| {
+        let mut b = [f32::MAX, f32::MAX, -f32::MAX, -f32::MAX];
+        for &(x, y) in pts {
+            if x < b[0] { b[0] = x; }
+            if y < b[1] { b[1] = y; }
+            if x > b[2] { b[2] = x; }
+            if y > b[3] { b[3] = y; }
+        }
+        b
+    };
+    let centered_axis = |lo: f64, hi: f64| {
+        let center = 0.5 * hi + 0.5 * lo;
+        let scale = LIMIT / ((hi - lo) * 1.5 + 2.0);
+        let inverse = 1.0 / scale;
+        let grid_origin = (scale * center + 0.5).floor();
+        [grid_origin * inverse, scale, inverse]
+    };
+    let half_away = |v: f64| (if v >= 0.0 { v + 0.5 } else { v - 0.5 }).trunc();
+    let reference = |pts: &[(f32, f32)], wind: bool| {
+        let bounds = pts_bounds(pts);
+        let bb = bounds.map(f64::from);
+        let lower = |v: f64| (v - 1.0) * AREA_SCALE * 1.5 > -LIMIT;
+        let upper = |v: f64| (v + 1.0) * AREA_SCALE * 1.5 < LIMIT;
+        let centered = !(lower(bb[0]) && lower(bb[1]) && upper(bb[2]) && upper(bb[3]));
+        let ws = Workspace::new(bounds, AREA_SCALE);
+        assert_eq!(ws.centered, centered, "workspace mode {bounds:?}");
+        let axes = if centered {
+            [centered_axis(bb[0], bb[2]), centered_axis(bb[1], bb[3])]
+        } else {
+            [[0.0, AREA_SCALE, 1.0 / AREA_SCALE], [0.0, AREA_SCALE, 1.0 / AREA_SCALE]]
+        };
+        assert_eq!(ws.axes(), axes, "workspace axes {bounds:?}");
+
+        let snapped: Vec<(f64, f64)> = pts.iter().map(|&(x, y)| {
+            let want = (
+                half_away((f64::from(x) - axes[0][0]) * axes[0][1]),
+                half_away((f64::from(y) - axes[1][0]) * axes[1][1]),
+            );
+            assert_eq!(ws.snap((x, y)), want, "snap {x}/{y} bounds {bounds:?}");
+            want
+        }).collect();
+        let a = if centered {
+            let pts: Vec<(i128, i128)> = snapped.iter().map(|&(x, y)| (x as i128, y as i128)).collect();
+            let scanned = scan(wind, &[pts]).unwrap();
+            if scanned.acc < 0.0 { 0.0 } else { scanned.acc * 0.5 }
+        } else {
+            (0..snapped.len()).map(|i| {
+                let a = snapped[i];
+                let b = snapped[(i + 1) % snapped.len()];
+                a.0 * b.1 - b.0 * a.1
+            }).sum::<f64>().abs() * 0.5
+        };
+        (((axes[0][2] * axes[1][2]) * a) as f32, centered)
+    };
+    let check = |pts: &[(f32, f32)], wind: bool| {
+        let g = Geom::Path { wind, figs: vec![Figure { pts: pts.to_vec(), closed: true, hollow: false }] };
+        let got = match area(&g, 0.25).unwrap() { Measure::Value(v) => v, m => panic!("{m:?}") };
+        let (want, centered) = reference(pts, wind);
+        assert_eq!(got.to_bits(), want.to_bits(), "pts {pts:?} wind {wind}");
+        centered
+    };
+    let rect = |x0: f32, y0: f32, x1: f32, y1: f32| vec![(x0, y0), (x1, y0), (x1, y1), (x0, y1)];
+    let shaped = |x0: f32, y0: f32, x1: f32, y1: f32, kind: usize| match kind {
+        0 => rect(x0, y0, x1, y1),
+        1 => vec![(x0, y0), (x1, y0), (x0, y1)],
+        _ => {
+            let inset = (x1 - x0) / 64.0;
+            vec![(x0, y0), (x1, y0), (x1 - inset, y1), (x0, y1)]
+        }
+    };
+
+    let mut checked = 0;
+    let mut centered_count = 0;
+    // 178956960 is the greatest f32 below the fixed upper/lower limit and 178956976 the
+    // least one above it; the limit itself falls between two representable values.
+    for &(limit, expect_centered) in &[(178956960.0f32, false), (178956976.0, true)] {
+        for axis in 0..2 {
+            for side in 0..2 {
+                let (x0, x1, y0, y1) = match (axis, side) {
+                    (0, 0) => (0.0, limit, -8.0, 8.0),
+                    (0, _) => (-limit, 0.0, -8.0, 8.0),
+                    (1, 0) => (-8.0, 8.0, 0.0, limit),
+                    (_, _) => (-8.0, 8.0, -limit, 0.0),
+                };
+                let centered = check(&rect(x0, y0, x1, y1), false);
+                assert_eq!(centered, expect_centered, "limit {limit} axis {axis} side {side}");
+                checked += 1;
+            }
+        }
+    }
+
+    for &m in &[200000000.0f32, 1.0e9, 1.0e12] {
+        let xpairs = [
+            (-m, m),
+            (-m, m * 0.5),
+            (-m * 0.5, m),
+            (m * 0.25, m),
+            (-m, -m * 0.25),
+        ];
+        let ypairs = [
+            (-10.0, 10.0),
+            (-3.0, 17.0),
+            (-m, m),
+            (-m * 0.5, m),
+            (m * 0.125, m * 0.75),
+        ];
+        for &(x0, x1) in &xpairs {
+            for &(y0, y1) in &ypairs {
+                for kind in 0..3 {
+                    let base = shaped(x0, y0, x1, y1, kind);
+                    for reverse in [false, true] {
+                        let mut pts = base.clone();
+                        if reverse { pts.reverse(); }
+                        for wind in [false, true] {
+                            assert!(check(&pts, wind), "not centered m {m} x {x0}/{x1} y {y0}/{y1}");
+                            centered_count += 1;
+                            checked += 1;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    assert_eq!(checked, 908);
+    assert_eq!(centered_count, 900);
+}
+
 proptest! {
     #[test]
     fn hollow_figures_preserve_filled_queries(

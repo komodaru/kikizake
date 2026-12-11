@@ -427,14 +427,14 @@ impl WorkspaceAxis {
 }
 
 /// The scanner's fixed grid, or the two centered grids selected from the geometry's bounds.
-pub(crate) struct Workspace {
+pub struct Workspace {
     x: WorkspaceAxis,
     y: WorkspaceAxis,
     pub centered: bool,
 }
 
 impl Workspace {
-    pub(crate) fn new(bounds: [f32; 4], scale: f64) -> Self {
+    pub fn new(bounds: [f32; 4], scale: f64) -> Self {
         let bounds = bounds.map(f64::from);
         Self::fixed(bounds, scale).unwrap_or_else(|| Self::centered(bounds))
     }
@@ -458,7 +458,12 @@ impl Workspace {
         }
     }
 
-    pub(crate) fn snap(&self, p: P) -> (f64, f64) {
+    /// The grid axes as `(center, scale, inverse)` in x then y order, for exact workspace proofs.
+    pub fn axes(&self) -> [[f64; 3]; 2] {
+        [[self.x.center, self.x.scale, self.x.inverse], [self.y.center, self.y.scale, self.y.inverse]]
+    }
+
+    pub fn snap(&self, p: P) -> (f64, f64) {
         (self.x.snap(p.0), self.y.snap(p.1))
     }
 
@@ -499,7 +504,7 @@ pub(crate) fn output_coordinate(v: f64) -> f32 {
     v as f32
 }
 
-pub(crate) fn snap_workspace(u: f64) -> f64 {
+pub fn snap_workspace(u: f64) -> f64 {
     (if u >= 0.0 { u + 0.5 } else { u - 0.5 }).trunc()
 }
 
