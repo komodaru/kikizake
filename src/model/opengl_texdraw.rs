@@ -174,7 +174,7 @@ impl Env {
 /// The fixed-point span routines of a 32-bit DIB (texture.md 7.1, 7.3): the texel's bytes,
 /// the color's in 16.16
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Fast {
+pub enum FastRoutine {
     /// MODULATE: (c t) >> 8 a channel, the color stepped in 16.16 from one half when smooth
     Modulate { smooth: bool },
     /// REPLACE (or DECAL on RGB) dithered: as MODULATE by a flat 255
@@ -420,7 +420,29 @@ pub fn env(mode: Env, base: Base, c: [f32; 4], t: [f32; 4], cc: [f32; 4], scale:
     }
 }
 
+impl FastRoutine {
+    /// one channel of a fast textured span: the fixed-point color c16 and texel byte t
+    /// (GL.RASTER.TEXTURE.FAST)
+    pub fn channel(self, c16: i64, t: i64) -> i64 {
+        let byte = |v: i64| (v >> 16) & 0xFF;
+        let m = |c: i64, t: i64| c.saturating_mul(t) >> 8;
+        match self {
+            FastRoutine::Modulate { smooth: true } => m(byte(c16.saturating_add(0x80)), t),
+            FastRoutine::Modulate { smooth: false } => m(byte(c16), t),
+            FastRoutine::Replace255 => m(255, t),
+            FastRoutine::Copy => t,
+        }
+    }
+}
+
 impl Ctx {
+    /// the fast textured-span routine the currently bound texture and state select, if any
+    pub fn fast_texture_routine(&self) -> Res<Option<FastRoutine>> {
+        let mode = Env::of(self.tex.env_mode).ok_or(Fail::Bad)?;
+        let Some(bound) = self.bound_texture() else { return Ok(None) };
+        self.fast_routine(&bound, mode)
+    }
+
     /// the texture fragments read now: GL_TEXTURE_2D's before GL_TEXTURE_1D's, enabled and
     /// complete (an incomplete one leaves fragments untextured, texture.md 4.1)
     fn bound_texture(&self) -> Option<Bound<'_>> {
@@ -445,7 +467,7 @@ impl Ctx {
 
     /// the fast routine of a textured polygon, if one is taken (texture.md 7.1); a fast one
     /// blended, or into alpha bits, the open clause GL.RASTER.MODE
-    fn fast_routine(&self, b: &Bound<'_>, mode: Env) -> Res<Option<Fast>> {
+    fn fast_routine(&self, b: &Bound<'_>, mode: Env) -> Res<Option<FastRoutine>> {
         let Some(first) = b.levels.first() else { return Ok(None) };
         let rgba_decal = mode == Env::Decal && first.base == Base::Rgba;
         let generic = self.cap(ALPHA_TEST)
@@ -480,9 +502,9 @@ impl Ctx {
             return Ok(None);
         }
         Ok(Some(match mode {
-            Env::Modulate => Fast::Modulate { smooth: self.shade != FLAT },
-            Env::Replace | Env::Decal if self.cap(DITHER) => Fast::Replace255,
-            Env::Replace | Env::Decal => Fast::Copy,
+            Env::Modulate => FastRoutine::Modulate { smooth: self.shade != FLAT },
+            Env::Replace | Env::Decal if self.cap(DITHER) => FastRoutine::Replace255,
+            Env::Replace | Env::Decal => FastRoutine::Copy,
             Env::Blend => return Ok(None),
         }))
     }
@@ -663,16 +685,8 @@ impl Ctx {
                 hit(clause::GL_RASTER_TEXTURE_FAST);
                 let texel = bound.nearest(first, stq.at[0], stq.at[1]).map(|v| tri::trunc(v.mul_add(S, 0.5)));
                 let color = c.map(|v| tri::trunc(tri::narrow(v) * 65536.0));
-                let byte = |v: i64| (v >> 16) & 0xFF;
-                let m = |c: i64, t: i64| c.saturating_mul(t) >> 8;
                 let out: [i64; 4] = std::array::from_fn(|k| {
-                    let (c, t) = (color.get(k).copied().unwrap_or(0), texel.get(k).copied().unwrap_or(0));
-                    match fast {
-                        Fast::Modulate { smooth: true } => m(byte(c.saturating_add(0x80)), t),
-                        Fast::Modulate { smooth: false } => m(byte(c), t),
-                        Fast::Replace255 => m(255, t),
-                        Fast::Copy => t,
-                    }
+                    fast.channel(color.get(k).copied().unwrap_or(0), texel.get(k).copied().unwrap_or(0))
                 });
                 let fixed = if self.cap(BLENDING) {
                     let [_, _, _, alpha] = out;

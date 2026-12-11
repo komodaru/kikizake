@@ -8976,6 +8976,320 @@ fn texture_filtering_and_mipmap_selection_are_exact() {
         assert_eq!(sampled, 499200);
     }
 
+/// Fast textured spans are exact as a fixed-point routine and as a finite dispatch table. The
+/// byte-product lattice is exhaustive; the smooth 16.16 carry threshold is exhaustive; controlled
+/// end-to-end frames check the texture, environment, and blend wiring; and every fast-path
+/// rejection in GL.RASTER.TEXTURE.FAST is checked against an independently written table.
+#[test]
+fn fast_textured_spans_are_exact() {
+    use kikizake::model::opengl::tex::{Base, Level, Store, Target};
+    use kikizake::model::opengl::texdraw::FastRoutine;
+    use kikizake::model::opengl::{Ctx, Pfd};
+
+    const MODULATE: u32 = 0x2100;
+    const DECAL: u32 = 0x2101;
+    const ENV_BLEND: u32 = 0x0be2;
+    const REPLACE: u32 = 0x1e01;
+    const NEAREST: u32 = 0x2600;
+    const LINEAR: u32 = 0x2601;
+    const CLAMP: u32 = 0x2900;
+    const FLAT: u32 = 0x1d00;
+    const SMOOTH: u32 = 0x1d01;
+    const DITHER: u32 = 0xbd0;
+    const DEPTH_TEST: u32 = 0xb71;
+    const LESS: u32 = 0x201;
+    const LEQUAL: u32 = 0x203;
+    const NICEST: u32 = 0x1102;
+
+    // The byte products are exhaustive. Flat colors use their exact 16.16 byte; smooth colors
+    // add 0x80 before that byte is taken. REPLACE with dither is modulation by flat 255.
+    let product = |h: i64, l: i64| h * l >> 8;
+    for c in 0i64..256 {
+        for t in 0i64..256 {
+            assert_eq!(FastRoutine::Modulate { smooth: false }.channel(c << 16, t), product(c, t), "flat {c}/{t}");
+            assert_eq!(FastRoutine::Replace255.channel(0, t), product(255, t), "replace {t}");
+            assert_eq!(FastRoutine::Copy.channel(0, t), t, "copy {t}");
+        }
+    }
+    // In 16.16 arithmetic the smooth bias carries into the color byte exactly when the low
+    // sixteen bits reach 0xff80. The byte extractor keeps only bits 16..23, so this 2^24-point
+    // lattice is the whole smooth input domain up to the bits the extractor discards.
+    let mut smooth_cases = 0usize;
+    for c in 0i64..256 {
+        for low in 0i64..0x1_0000 {
+            let biased = FastRoutine::Modulate { smooth: true }.channel((c << 16) + low, 200);
+            let byte = c.wrapping_add(i64::from(low >= 0xff80)) & 0xff;
+            assert_eq!(biased, product(byte, 200), "smooth byte c{c} low{low:04x}");
+            smooth_cases += 1;
+        }
+    }
+    assert_eq!(smooth_cases, 0x100_0000);
+    assert_eq!(FastRoutine::Modulate { smooth: false }.channel(0x1234_5678, 200), product(0x34, 200));
+
+    // End to end, texture seed 1 is the controlled RGBA texel 21 01 c5 4f. A flat triangle's
+    // interior must be exactly the independent byte-product result. Pixel 20 is inside it.
+    let pixel = |out: &[String], p: usize| {
+        let hex = out.iter().find_map(|line| line.strip_prefix("read ")).unwrap();
+        hex[p * 8..p * 8 + 8].to_string()
+    };
+    let frame = |mode: u32, extra: &str| {
+        gl_law_run(&format!(concat!(
+            "gl glMatrixMode 0x1701\ngl glLoadIdentity\ngl glOrtho 0 16 0 16 -1 1\ngl glMatrixMode 0x1700\n",
+            "gltex 3553 0 4 1 1 0 6408 5121 1 16\ngl glTexParameteri 3553 10241 9728\ngl glTexParameteri 3553 10240 9728\ngl glEnable 3553\n",
+            "gl glShadeModel 0x1d00\n",
+            "{extra}gl glTexEnvi 8960 8704 {mode}\n",
+            "gl glBegin 4\ngl glColor4ub 200 100 50 200\ngl glTexCoord2f 0 0\ngl glVertex2f 0 0\n",
+            "gl glColor4ub 200 100 50 200\ngl glTexCoord2f 0 0\ngl glVertex2f 15 0\n",
+            "gl glColor4ub 200 100 50 200\ngl glTexCoord2f 0 0\ngl glVertex2f 0 15\ngl glEnd\n",
+            "glread 0 0 16 16 0x1908 0x1401 1024\nglerr"
+        ), extra = extra, mode = mode))
+    };
+    let tex = [33i64, 1, 197, 79];
+    let color = [200i64, 100, 50, 200];
+    let source: Vec<i64> = (0..3).map(|k| product(color[k], tex[k])).collect();
+    let hex8 = |rgb: [i64; 3]| format!("{:02x}{:02x}{:02x}ff", rgb[0], rgb[1], rgb[2]);
+    let out = frame(MODULATE, "");
+    assert_eq!(pixel(&out, 20), hex8([source[0], source[1], source[2]]), "flat modulate frame");
+    let out = frame(REPLACE, "");
+    assert_eq!(pixel(&out, 20), hex8([product(255, tex[0]), product(255, tex[1]), product(255, tex[2])]), "dithered replace frame");
+    let out = frame(REPLACE, "gl glDisable 0xbd0\n");
+    assert_eq!(pixel(&out, 20), hex8([tex[0], tex[1], tex[2]]), "undithered replace frame");
+
+    // COPY of a 16 by 16 byte texture checks the stored-byte extraction on 1024 generated
+    // texture bytes end to end. Seed 75 reaches all 256 byte values in those bytes. The case
+    // generator's byte sequence is regenerated here rather than trusting the texture query path;
+    // screen pixel (x, y) is texel (x, y) in this frame.
+    let mut word = 75u32;
+    let mut bytes = Vec::new();
+    let mut seen = [false; 256];
+    for _ in 0..1024 {
+        word ^= word << 13;
+        word ^= word >> 17;
+        word ^= word << 5;
+        let byte = word as u8;
+        seen[usize::from(byte)] = true;
+        bytes.push(i64::from(byte));
+    }
+    assert!(seen.iter().all(|v| *v));
+    let out = gl_law_run(concat!(
+        "gl glMatrixMode 0x1701\ngl glLoadIdentity\ngl glOrtho 0 16 0 16 -1 1\ngl glMatrixMode 0x1700\n",
+        "gltex 3553 0 4 16 16 0 6408 5121 75 1024\ngl glTexParameteri 3553 10241 9728\ngl glTexParameteri 3553 10240 9728\ngl glEnable 3553\n",
+        "gl glDisable 0xbd0\ngl glTexEnvi 8960 8704 0x1e01\n",
+        "gl glBegin 7\n",
+        "gl glTexCoord2f 0 0\ngl glVertex2f 0 0\n",
+        "gl glTexCoord2f 1 0\ngl glVertex2f 16 0\n",
+        "gl glTexCoord2f 1 1\ngl glVertex2f 16 16\n",
+        "gl glTexCoord2f 0 1\ngl glVertex2f 0 16\n",
+        "gl glEnd\nglread 0 0 16 16 0x1908 0x1401 1024\nglerr"
+    ));
+    for y in 0..16 {
+        for x in 0..16 {
+            let p = y * 16 + x;
+            let want = hex8([bytes[p * 4], bytes[p * 4 + 1], bytes[p * 4 + 2]]);
+            assert_eq!(pixel(&out, p), want, "copy texture byte x{x} y{y}");
+        }
+    }
+
+    // In the blend path the alpha byte is the fast output alpha, here (200*79)>>8 = 61. The
+    // measured clear color is 40 80 bf; the blend itself is byte products, not float interpolation.
+    let blend_setup = "gl glEnable 0xbe2\ngl glBlendFunc 0x302 0x303\ngl glClearColor 0.25 0.5 0.75 1\ngl glClear 0x4000\n";
+    let out = frame(MODULATE, blend_setup);
+    let alpha = product(color[3], tex[3]);
+    let dst = [64i64, 128, 191];
+    let blended: [i64; 3] = std::array::from_fn(|k| product(255 - alpha, dst[k]) + product(alpha, source[k]));
+    assert_eq!(alpha, 61);
+    assert_eq!(pixel(&out, 20), hex8(blended), "fast span blend frame");
+
+    // Fog excludes the fast routine. At eye z = 1/2 in a linear 0..1 fog the factor is 1/2;
+    // the general environment is the channel-unit color times the normalized texel, then fog.
+    let out = gl_law_run(concat!(
+        "gl glMatrixMode 0x1701\ngl glLoadIdentity\ngl glOrtho 0 16 0 16 -1 1\ngl glMatrixMode 0x1700\n",
+        "gltex 3553 0 4 1 1 0 6408 5121 1 16\ngl glTexParameteri 3553 10241 9728\ngl glTexParameteri 3553 10240 9728\ngl glEnable 3553\n",
+        "gl glShadeModel 0x1d00\ngl glEnable 0xb60\ngl glFogf 0xb65 9729\ngl glFogf 0xb63 0\ngl glFogf 0xb64 1\n",
+        "gl glTexEnvi 8960 8704 0x2100\n",
+        "gl glBegin 4\ngl glColor4ub 200 100 50 200\ngl glTexCoord2f 0 0\ngl glVertex3f 0 0 0.5\n",
+        "gl glColor4ub 200 100 50 200\ngl glTexCoord2f 0 0\ngl glVertex3f 15 0 0.5\n",
+        "gl glColor4ub 200 100 50 200\ngl glTexCoord2f 0 0\ngl glVertex3f 0 15 0.5\ngl glEnd\n",
+        "glread 0 0 16 16 0x1908 0x1401 1024\nglerr"
+    ));
+    let fogged: [i64; 3] = std::array::from_fn(|k| (color[k] as f32 * (tex[k] as f32 / 255.0) * 0.5) as i64);
+    assert_eq!(fogged, [12, 0, 19]);
+    assert_ne!(fogged, [source[0], source[1], source[2]]);
+    assert_eq!(pixel(&out, 20), hex8(fogged), "fogged texture uses the general path");
+
+    // A fast fragment keeps its walked depth. The two triangles have opposite depth slopes:
+    // the red one wins at pixel 20 and the dark one at pixel 28, although the red one's first
+    // vertex is nearer at both pixels. Using only that first depth instead of each fragment's
+    // fixed-point depth is visible at pixel 28.
+    let depth_tri = |red: i64, zs: [&str; 3]| {
+        let xy = [(0, 0), (15, 0), (0, 15)];
+        let mut text = String::from("gl glBegin 4\n");
+        for k in 0..3 {
+            text.push_str(&format!("gl glColor4ub {red} 100 50 200\ngl glTexCoord2f 0 0\ngl glVertex3f {} {} {}\n", xy[k].0, xy[k].1, zs[k]));
+        }
+        text.push_str("gl glEnd\n");
+        text
+    };
+    let red = depth_tri(200, ["0.5", "-0.5", "0.5"]);
+    let dark = depth_tri(50, ["-0.5", "0.5", "-0.5"]);
+    for (first, second, order) in [(&red, &dark, "red then dark"), (&dark, &red, "dark then red")] {
+        let out = gl_law_run(&format!(concat!(
+            "gl glMatrixMode 0x1701\ngl glLoadIdentity\ngl glOrtho 0 16 0 16 -1 1\ngl glMatrixMode 0x1700\n",
+            "gltex 3553 0 4 1 1 0 6408 5121 1 16\ngl glTexParameteri 3553 10241 9728\ngl glTexParameteri 3553 10240 9728\ngl glEnable 3553\n",
+            "gl glShadeModel 0x1d00\ngl glTexEnvi 8960 8704 0x2100\ngl glClear 0x4100\ngl glEnable 0xb71\n",
+            "{first}{second}glread 0 0 16 16 0x1908 0x1401 1024\nglerr"
+        ), first = first, second = second));
+        let depth_color = |red| [product(red, tex[0]), product(100, tex[1]), product(50, tex[2])];
+        assert_eq!(pixel(&out, 20), hex8(depth_color(200)), "fast span depth red pixel {order}");
+        assert_eq!(pixel(&out, 28), hex8(depth_color(50)), "fast span depth dark pixel {order}");
+    }
+
+    // Construct a minimal valid fast-path state: a complete byte RGBA texture, NEAREST/REPEAT,
+    // no border, no alpha bits, 8-bit colors, full masks, and no fragment tests.
+    let make = |depth: u32, alpha_bits: u32| {
+        let pf = Pfd {
+            flags: 0,
+            ty: 0,
+            color: 32,
+            rgba: [(8, 16), (8, 8), (8, 0), (alpha_bits, 24)],
+            accum: 0,
+            accum_rgba: [0; 4],
+            depth,
+            stencil: 8,
+        };
+        let mut ctx = Ctx::new(pf, 32);
+        ctx.caps.insert(0xde1, true);
+        let object = ctx.tex.defaults.get_mut(Target::Two);
+        object.params.min = NEAREST;
+        object.params.mag = NEAREST;
+        object.levels[0] = Some(Level {
+            width: 4,
+            height: 4,
+            border: 0,
+            ifmt: 4,
+            base: Base::Rgba,
+            store: Store::Bytes,
+            texels: vec![[0.25, 0.5, 0.75, 1.0]; 16],
+        });
+        ctx
+    };
+    let choice = |ctx: &Ctx| ctx.fast_texture_routine().unwrap();
+
+    // Every environment mode is finite. MODULATE depends only on the shade model; REPLACE and
+    // DECAL-on-RGB are the dithered 255 product or an undithered copy; DECAL-on-RGBA and BLEND
+    // leave the fast path.
+    for base in [Base::Rgb, Base::Rgba] {
+        for mode in [MODULATE, DECAL, ENV_BLEND, REPLACE] {
+            for shade in [FLAT, SMOOTH] {
+                for dither in [false, true] {
+                    let mut ctx = make(32, 0);
+                    let level = ctx.tex.defaults.get_mut(Target::Two).levels[0].as_mut().unwrap();
+                    level.base = base;
+                    level.ifmt = if base == Base::Rgb { 3 } else { 4 };
+                    ctx.tex.env_mode = mode;
+                    ctx.shade = shade;
+                    ctx.caps.insert(DITHER, dither);
+                    let want = match mode {
+                        MODULATE => Some(FastRoutine::Modulate { smooth: shade != FLAT }),
+                        REPLACE => Some(if dither { FastRoutine::Replace255 } else { FastRoutine::Copy }),
+                        DECAL if base == Base::Rgb => Some(if dither { FastRoutine::Replace255 } else { FastRoutine::Copy }),
+                        _ => None,
+                    };
+                    assert_eq!(choice(&ctx), want, "mode {mode:x} base {base:?} shade {shade:x} dither {dither}");
+                }
+            }
+        }
+    }
+
+    // Each general-path condition is independently sufficient. Capability blockers first.
+    for (name, cap) in [
+        ("alpha test", 0xbc0),
+        ("stencil test", 0xb90),
+        ("color logic op", 0xbf2),
+        ("polygon stipple", 0xb42),
+    ] {
+        let mut ctx = make(32, 0);
+        ctx.caps.insert(cap, true);
+        assert_eq!(choice(&ctx), None, "{name}");
+    }
+    for channel in 0..4 {
+        let mut ctx = make(32, 0);
+        ctx.color_mask[channel] = false;
+        assert_eq!(choice(&ctx), None, "color mask channel {channel}");
+    }
+    for channel in 0..3 {
+        let mut ctx = make(32, 0);
+        ctx.pf.rgba[channel].0 = 7;
+        assert_eq!(choice(&ctx), None, "color channel {channel} under 8 bits");
+    }
+    let ctx = make(32, 8);
+    assert_eq!(choice(&ctx), None, "destination alpha bits");
+
+    // Texture-state blockers: filtering, wrapping, border, byte storage, and defined texels.
+    for min in [LINEAR, 0x2700, 0x2701, 0x2702, 0x2703] {
+        let mut ctx = make(32, 0);
+        ctx.tex.defaults.get_mut(Target::Two).params.min = min;
+        assert_eq!(choice(&ctx), None, "min filter {min:x}");
+    }
+    for mag in [LINEAR, 0x2700] {
+        let mut ctx = make(32, 0);
+        ctx.tex.defaults.get_mut(Target::Two).params.mag = mag;
+        assert_eq!(choice(&ctx), None, "mag filter {mag:x}");
+    }
+    for slot in 0..2 {
+        let mut ctx = make(32, 0);
+        let params = &mut ctx.tex.defaults.get_mut(Target::Two).params;
+        if slot == 0 { params.wrap_s = CLAMP } else { params.wrap_t = CLAMP }
+        assert_eq!(choice(&ctx), None, "wrap slot {slot}");
+    }
+    let mut ctx = make(32, 0);
+    ctx.tex.defaults.get_mut(Target::Two).levels[0].as_mut().unwrap().border = 1;
+    assert_eq!(choice(&ctx), None, "bordered texture");
+    let mut ctx = make(32, 0);
+    ctx.tex.defaults.get_mut(Target::Two).levels[0].as_mut().unwrap().store = Store::Floats;
+    assert_eq!(choice(&ctx), None, "float texture storage");
+    let mut ctx = make(32, 0);
+    ctx.tex.defaults.get_mut(Target::Two).levels[0].as_mut().unwrap().texels[0][0] = f32::NAN;
+    assert_eq!(choice(&ctx), None, "undefined texel");
+
+    // Blending is fast only for SRC_ALPHA / ONE_MINUS_SRC_ALPHA. FRONT_AND_BACK also leaves it.
+    let mut ctx = make(32, 0);
+    ctx.caps.insert(ENV_BLEND, true);
+    assert_eq!(choice(&ctx), None, "default blend factors");
+    ctx.blend = (0x302, 0x303);
+    assert_eq!(choice(&ctx), Some(FastRoutine::Modulate { smooth: true }), "fast blend factors");
+    ctx.blend = (0x302, 1);
+    assert_eq!(choice(&ctx), None, "additive blend factors");
+    let mut ctx = make(32, 0);
+    ctx.buffers[0] = 0x408;
+    assert_eq!(choice(&ctx), None, "front-and-back buffer");
+
+    // Depth is finite over the formats (0/16/32 bits), the eight comparison functions, and the
+    // first hint's three values. Without GL_NICEST the fast span carries depth as any fragment
+    // does; with it, only LESS/LEQUAL into at most 16 bits remain fast. A false depth mask is
+    // always generic.
+    for depth in [0u32, 16, 32] {
+        for enabled in [false, true] {
+            for func in 0x200..=0x207 {
+                for hint in [0x1100, 0x1101, NICEST] {
+                    let mut ctx = make(depth, 0);
+                    ctx.caps.insert(DEPTH_TEST, enabled);
+                    ctx.depth_func = func;
+                    ctx.hints[0] = hint;
+                    let shallow = matches!(func, LESS | LEQUAL) && depth <= 16;
+                    let reject = depth > 0 && enabled && !shallow && hint == NICEST;
+                    let want = (!reject).then_some(FastRoutine::Modulate { smooth: true });
+                    assert_eq!(choice(&ctx), want, "depth {depth} enabled {enabled} func {func:x} hint {hint:x}");
+                }
+            }
+        }
+    }
+    let mut ctx = make(16, 0);
+    ctx.caps.insert(DEPTH_TEST, true);
+    ctx.depth_mask = false;
+    assert_eq!(choice(&ctx), None, "depth test without depth writes");
+}
+
 /// texture parameters have the measured defaults, accept exactly their finite filter/wrap enum
 /// sets, leave rejected values unchanged, and clamp priority.
 #[test]
