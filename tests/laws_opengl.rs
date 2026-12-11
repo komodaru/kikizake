@@ -5387,6 +5387,382 @@ fn aliased_line_stepped_rasterizer_is_exact() {
     }
 }
 
+/// Line stipples use the measured counters exactly. The aliased bit walk is checked against an
+/// independent up-counter for every repeat factor, two full pattern cycles and every pattern bit
+/// combination; primitive/framebuffer cases pin the resets of GL_LINES, the carry through a
+/// strip and loop, one count for a whole wide run, the flat line's second-end color, clipped
+/// lines' cut-end walks, and a polygon outline's carry from edge to edge with a reset at each
+/// polygon. The smooth stipple's float32
+/// coverage share and strip carry are checked directly over every valid repeat/position/count
+/// state, including exact repeat boundaries and the wrap of bit 15 to bit 0, and a blended
+/// horizontal line pins the interpolated coverage bytes.
+#[test]
+fn line_stipple_counters_and_coverage_are_exact() {
+    // The bit walk itself: count `factor` steps at each bit, then advance modulo 16. The
+    // independent reference advances one step at a time rather than dividing by the factor.
+    for factor in 1i64..=255 {
+        for pattern in [0u16, 1, 0x8000, 0x5a5a, 0xffff] {
+            let (mut bit, mut within) = (0u32, 0i64);
+            for count in 0..32 * factor + 1 {
+                assert_eq!(tri::line_stipple_bit(pattern, factor, count), (pattern >> bit) & 1 != 0, "factor {factor} pattern {pattern:#x} count {count}");
+                within += 1;
+                if within == factor {
+                    within = 0;
+                    bit = (bit + 1) & 15;
+                }
+            }
+        }
+    }
+    // Every 16-bit pattern at factor 1, over two full cycles.
+    for pattern in 0u32..=0xffff {
+        let pattern = u16::try_from(pattern).unwrap_or(0);
+        for count in 0i64..32 {
+            assert_eq!(tri::line_stipple_bit(pattern, 1, count), (pattern >> (count as u32 & 15)) & 1 != 0, "pattern {pattern:#x} count {count}");
+        }
+    }
+
+    const ORTHO: &str = "gl glMatrixMode 0x1701\ngl glLoadIdentity\ngl glOrtho 0 16 0 16 -1 1\ngl glMatrixMode 0x1700\n";
+    let frame = |body: &str| {
+        let out = gl_law_run(body);
+        assert_eq!(out.last().map(String::as_str), Some("glerr 0"));
+        let hex = out.iter().find_map(|line| line.strip_prefix("read ")).unwrap();
+        assert_eq!(hex.len(), 16 * 16 * 8);
+        (0..256).map(|p| {
+            let at = p * 8;
+            std::array::from_fn(|k| u8::from_str_radix(&hex[at + 2 * k..at + 2 * k + 2], 16).unwrap())
+        }).collect::<Vec<[u8; 4]>>()
+    };
+    let black = [0u8, 0, 0, 255];
+    let white = [255u8, 255, 255, 255];
+
+    // A strip or loop carries its counter across shared vertices, including the loop's closing
+    // edge. GL_LINES starts every independent segment at zero. Pattern 0x0007 lights exactly the
+    // first three counts of a fresh counter; each broken line is shorter than one 16-bit cycle,
+    // so its continuation is dark.
+    let body = format!(concat!(
+        "{setup}",
+        "gl glDisable 0xbd0\n",
+        "gl glEnable 0xb24\n",
+        "gl glLineStipple 1 0x0007\n",
+        "gl glClear 0x4000\n",
+        "gl glColor4ub 255 255 255 255\n",
+        "gl glBegin 3\n",
+        "gl glVertex2f 2.5 8.5\n",
+        "gl glVertex2f 6.5 8.5\n",
+        "gl glVertex2f 13.5 8.5\n",
+        "gl glEnd\n",
+        "gl glBegin 1\n",
+        "gl glVertex2f 2.5 10.5\n",
+        "gl glVertex2f 6.5 10.5\n",
+        "gl glVertex2f 6.5 12.5\n",
+        "gl glVertex2f 13.5 12.5\n",
+        "gl glEnd\n",
+        "gl glBegin 2\n",
+        "gl glVertex2f 2.5 13.5\n",
+        "gl glVertex2f 6.5 13.5\n",
+        "gl glVertex2f 2.5 15.5\n",
+        "gl glEnd\n",
+        "glread 0 0 16 16 0x1908 0x1401 1024\n",
+        "glerr"), setup = ORTHO);
+    let got = frame(&body);
+    let mut want = vec![black; 256];
+    for (row, first) in [(8usize, 2usize), (10, 2), (12, 6), (13, 2)] {
+        for x in first..first + 3 {
+            want[row * 16 + x] = white;
+        }
+    }
+    assert_eq!(got, want, "strip/loop carry and GL_LINES resets");
+
+    // A wide line consumes one stipple count for the whole run across each major-axis step.
+    let body = format!(concat!(
+        "{setup}",
+        "gl glDisable 0xbd0\n",
+        "gl glEnable 0xb24\n",
+        "gl glLineWidth 3\n",
+        "gl glLineStipple 1 0x0007\n",
+        "gl glClear 0x4000\n",
+        "gl glColor4ub 255 255 255 255\n",
+        "gl glBegin 1\n",
+        "gl glVertex2f 2.5 8.5\n",
+        "gl glVertex2f 13.5 8.5\n",
+        "gl glEnd\n",
+        "glread 0 0 16 16 0x1908 0x1401 1024\n",
+        "glerr"), setup = ORTHO);
+    let got = frame(&body);
+    let mut want = vec![black; 256];
+    for row in 7usize..=9 {
+        for x in 2usize..=4 {
+            want[row * 16 + x] = white;
+        }
+    }
+    assert_eq!(got, want, "wide runs take one stipple count");
+
+    // A flat-shaded stippled line uses the second end's color.
+    let body = format!(concat!(
+        "{setup}",
+        "gl glDisable 0xbd0\n",
+        "gl glShadeModel 0x1d00\n",
+        "gl glEnable 0xb24\n",
+        "gl glLineStipple 1 0x0001\n",
+        "gl glClear 0x4000\n",
+        "gl glBegin 1\n",
+        "gl glColor4ub 255 0 0 255\n",
+        "gl glVertex2f 2.5 8.5\n",
+        "gl glColor4ub 0 255 0 255\n",
+        "gl glVertex2f 13.5 8.5\n",
+        "gl glEnd\n",
+        "glread 0 0 16 16 0x1908 0x1401 1024\n",
+        "glerr"), setup = ORTHO);
+    let got = frame(&body);
+    let mut want = vec![black; 256];
+    want[8 * 16 + 2] = [0, 255, 0, 255];
+    assert_eq!(got, want, "flat stippled line color");
+
+    // In a polygon outline the counter runs from edge to edge. Each small triangle's perimeter
+    // is below one 16-count cycle, and pattern 0x0007 has no later bits: any per-edge reset
+    // would light the starts of the diagonal and closing edges. The second triangle starts a
+    // new polygon, so its first edge starts from zero again.
+    let body = format!(concat!(
+        "{setup}",
+        "gl glDisable 0xbd0\n",
+        "gl glPolygonMode 0x408 0x1b01\n",
+        "gl glEnable 0xb24\n",
+        "gl glLineStipple 1 0x0007\n",
+        "gl glClear 0x4000\n",
+        "gl glColor4ub 255 255 255 255\n",
+        "gl glBegin 4\n",
+        "gl glVertex2f 2.5 5.5\n",
+        "gl glVertex2f 6.5 5.5\n",
+        "gl glVertex2f 2.5 8.5\n",
+        "gl glVertex2f 8.5 5.5\n",
+        "gl glVertex2f 12.5 5.5\n",
+        "gl glVertex2f 8.5 8.5\n",
+        "gl glEnd\n",
+        "glread 0 0 16 16 0x1908 0x1401 1024\n",
+        "glerr"), setup = ORTHO);
+    let got = frame(&body);
+    let mut want = vec![black; 256];
+    for first in [2usize, 8] {
+        for x in first..first + 3 {
+            want[5 * 16 + x] = white;
+        }
+    }
+    assert_eq!(got, want, "polygon outline stipple counters");
+
+    // A clipped aliased line counts its visible steps from the clipped end. This independent
+    // GL_LINES segment starts with counter zero; its unclipped start is three major-axis steps
+    // outside the window, so counting those steps too would leave only x=0 inside pattern
+    // 0x0007's three set bits.
+    let body = format!(concat!(
+        "{setup}",
+        "gl glDisable 0xbd0\n",
+        "gl glEnable 0xb24\n",
+        "gl glLineStipple 1 0x0007\n",
+        "gl glClear 0x4000\n",
+        "gl glColor4ub 255 255 255 255\n",
+        "gl glBegin 1\n",
+        "gl glVertex2f -2.5 8.5\n",
+        "gl glVertex2f 13.5 8.5\n",
+        "gl glEnd\n",
+        "glread 0 0 16 16 0x1908 0x1401 1024\n",
+        "glerr"), setup = ORTHO);
+    let got = frame(&body);
+    let mut want = vec![black; 256];
+    for x in 0usize..=2 {
+        want[8 * 16 + x] = white;
+    }
+    assert_eq!(got, want, "clipped aliased stipple counter");
+
+    // The smooth clipped path also counts distance from the cut end. Its first pixel's
+    // geometric coverage is just below one after clipping, which the truncating blend leaves at 254.
+    let body = format!(concat!(
+        "{setup}",
+        "gl glDisable 0xbd0\n",
+        "gl glEnable 0xb20\n",
+        "gl glEnable 0xb24\n",
+        "gl glEnable 0xbe2\n",
+        "gl glBlendFunc 0x302 0x303\n",
+        "gl glLineStipple 1 0x0007\n",
+        "gl glClear 0x4000\n",
+        "gl glColor4ub 255 255 255 255\n",
+        "gl glBegin 1\n",
+        "gl glVertex2f -2.5 8.5\n",
+        "gl glVertex2f 13.5 8.5\n",
+        "gl glEnd\n",
+        "glread 0 0 16 16 0x1908 0x1401 1024\n",
+        "glerr"), setup = ORTHO);
+    let got = frame(&body);
+    let mut want = vec![black; 256];
+    want[8 * 16] = [254, 254, 254, 255];
+    want[8 * 16 + 1] = white;
+    want[8 * 16 + 2] = white;
+    assert_eq!(got, want, "clipped smooth stipple counter");
+
+    // Smooth polygon outlines carry one counter from edge to edge and restart it for the next
+    // polygon. Pattern 0x0001 has only the initial bit. The first triangle's rounded edge
+    // lengths total 12, so bit 0 cannot reappear on its later edges or at the second triangle
+    // unless the implementation resets at an edge; conversely, lighting the second triangle's
+    // first edge shows the per-polygon reset.
+    let body = format!(concat!(
+        "{setup}",
+        "gl glDisable 0xbd0\n",
+        "gl glEnable 0xb20\n",
+        "gl glEnable 0xbe2\n",
+        "gl glBlendFunc 0x302 0x303\n",
+        "gl glPolygonMode 0x408 0x1b01\n",
+        "gl glEnable 0xb24\n",
+        "gl glLineStipple 1 0x0001\n",
+        "gl glClear 0x4000\n",
+        "gl glColor4ub 255 255 255 255\n",
+        "gl glBegin 4\n",
+        "gl glVertex2f 2.5 5.5\n",
+        "gl glVertex2f 6.5 5.5\n",
+        "gl glVertex2f 2.5 8.5\n",
+        "gl glVertex2f 8.5 5.5\n",
+        "gl glVertex2f 12.5 5.5\n",
+        "gl glVertex2f 8.5 8.5\n",
+        "gl glEnd\n",
+        "glread 0 0 16 16 0x1908 0x1401 1024\n",
+        "glerr"), setup = ORTHO);
+    let got = frame(&body);
+    let mut want = vec![black; 256];
+    want[5 * 16 + 2] = [126, 126, 126, 255];
+    want[5 * 16 + 3] = [128, 128, 128, 255];
+    want[5 * 16 + 8] = [127, 127, 127, 255];
+    want[5 * 16 + 9] = [127, 127, 127, 255];
+    assert_eq!(got, want, "smooth polygon outline stipple counters");
+
+    // The smooth stipple share. The reference computes the bit quotient without calling the
+    // model's helper: the product of two float32 inputs is exact in float64, so narrowing that
+    // product is exactly the float32 multiplication whose truncated quotient the measured
+    // rasterizer uses. All tested lengths are binary fractions, making the interpolation exact.
+    let quotient = |n: i64, repeat: u8| {
+        let inv = 1.0f32 / f32::from(repeat);
+        let product = f64::from(tri::float(n)) * f64::from(inv);
+        tri::trunc(product as f32)
+    };
+    let reference = |st: tri::AaStipple, length: f32| {
+        let base = f32::from(st.at.0) * f32::from(st.repeat) + f32::from(st.at.1);
+        let o = (base - 0.5) + if length > 0.5 { length } else { 0.5 };
+        let lo = tri::trunc(o.floor());
+        let pct = o - tri::float(lo);
+        let bit = |n: i64| f32::from(st.pattern >> (quotient(n, st.repeat) & 15) & 1);
+        bit(lo) * (1.0 - pct) + bit(lo.wrapping_add(1)) * pct
+    };
+    let (mut shares, mut reciprocal_edges) = (0usize, 0usize);
+    for repeat in 1u8..=255 {
+        let r = i64::from(repeat);
+        for position in 0u8..16 {
+            for count in 0..repeat {
+                let st = tri::AaStipple { pattern: 0x5a5a, repeat, at: (position, count) };
+                let boundary = f32::from(repeat - count) + 0.5;
+                let wrap = (16.0 * f32::from(repeat) - f32::from(count)) + 0.5;
+                let lengths = [-0.25, 0.0, 0.25, 0.5, 0.75, 1.25, boundary - 0.25, boundary, boundary + 0.25, boundary + 0.5, wrap];
+                for length in lengths {
+                    let base = i64::from(position) * r + i64::from(count);
+                    let lo = if length > 0.5 { base + tri::trunc(length - 0.5) } else { base };
+                    if quotient(lo, repeat) != lo / r {
+                        reciprocal_edges += 1;
+                    }
+                    let (got, want) = (st.keeps(length), reference(st, length));
+                    assert_eq!(got.to_bits(), want.to_bits(), "repeat {repeat} at {position}/{count} length {length}: got {got} want {want}");
+                    shares += 1;
+                }
+            }
+        }
+    }
+    assert!(shares > 5_000_000, "smooth stipple state space too small: {shares}");
+    assert!(reciprocal_edges > 100, "smooth stipple barely reaches float reciprocal boundaries: {reciprocal_edges}");
+
+    // The strip carry after a smooth line is the measured pair of independent divisions: the
+    // position advances by n / repeat modulo 16, while the count advances by n modulo repeat
+    // (without an extra carry into the position). A 3-4-5 line exercises both divisions.
+    let origin = tri::Raster([tri::RASTER_BIAS, tri::RASTER_BIAS]);
+    let five = tri::Raster([tri::RASTER_BIAS + 3.0, tri::RASTER_BIAS + 4.0]);
+    let (mut carries, mut count_wraps) = (0usize, 0usize);
+    for repeat in 1u8..=255 {
+        let r = i64::from(repeat);
+        for position in 0u8..16 {
+            for count in 0..repeat {
+                let st = tri::AaStipple { pattern: 0xffff, repeat, at: (position, count) };
+                let want = (
+                    u8::try_from((i64::from(position) + 5 / r) & 15).unwrap_or(0),
+                    u8::try_from((i64::from(count) + 5) % r).unwrap_or(0),
+                );
+                assert_eq!(st.after(origin, five), want, "repeat {repeat} at {position}/{count}");
+                carries += usize::from(5 / r != 0);
+                count_wraps += usize::from(i64::from(count) + 5 >= r);
+            }
+        }
+    }
+    assert!(carries > 100 && count_wraps > 1000, "strip carry coverage {carries}/{count_wraps}");
+
+    // Integer lengths, non-integer lengths and zero-length lines on a lattice. The reference
+    // ceiling is taken after narrowing the exact square root to float32, the order the model
+    // documents and the ordering-sensitive cases in the lattice exercise.
+    let mut perfect = 0usize;
+    let mut fractional = 0usize;
+    for dx in -12i32..=12 {
+        for dy in -12i32..=12 {
+            let end = tri::Raster([tri::RASTER_BIAS + dx as f32, tri::RASTER_BIAS + dy as f32]);
+            let length = (f64::from(dx * dx + dy * dy).sqrt()) as f32;
+            let n = tri::trunc(length.ceil());
+            if length.fract() == 0.0 { perfect += 1 } else { fractional += 1 }
+            for repeat in [1u8, 2, 3, 16, 41, 255] {
+                let r = i64::from(repeat);
+                for (position, count) in [(0, 0), (3, repeat - 1), (15, repeat / 2)] {
+                    let st = tri::AaStipple { pattern: 0xffff, repeat, at: (position, count) };
+                    let want = (
+                        u8::try_from((i64::from(position) + n / r) & 15).unwrap_or(0),
+                        u8::try_from((i64::from(count) + n) % r).unwrap_or(0),
+                    );
+                    assert_eq!(st.after(origin, end), want, "delta {dx},{dy} repeat {repeat} at {position}/{count}");
+                }
+            }
+        }
+    }
+    assert!(perfect > 20 && fractional > 400, "length lattice coverage {perfect}/{fractional}");
+
+    // All set is exactly the unstippled line and zero is empty for a fixed nontrivial line.
+    let a = tri::Raster([tri::RASTER_BIAS + 2.25, tri::RASTER_BIAS + 3.5]);
+    let b = tri::Raster([tri::RASTER_BIAS + 13.75, tri::RASTER_BIAS + 11.25]);
+    let colors = [[255.0; 4]; 2];
+    let width = tri::AaWidth::of(1.0);
+    let plain = tri::aa_line(a, b, colors, width, None);
+    assert!(!plain.is_empty());
+    assert_eq!(tri::aa_line(a, b, colors, width, Some(tri::AaStipple { pattern: 0xffff, repeat: 41, at: (0, 0) })), plain);
+    assert!(tri::aa_line(a, b, colors, width, Some(tri::AaStipple { pattern: 0, repeat: 41, at: (0, 0) })).is_empty());
+
+    // A blended horizontal smooth line pins the coverage interpolation itself. Repeat 4 makes
+    // bit 1 cover counts 4..7. Away from the endpoints the geometric coverage is one, so the
+    // rising and falling one-count cross-fades are the source alpha bytes 126 and 128 after
+    // the measured truncating blend, with full white in the three interior counts.
+    let body = format!(concat!(
+        "{setup}",
+        "gl glDisable 0xbd0\n",
+        "gl glEnable 0xb20\n",
+        "gl glEnable 0xb24\n",
+        "gl glEnable 0xbe2\n",
+        "gl glBlendFunc 0x302 0x303\n",
+        "gl glLineStipple 4 0x0002\n",
+        "gl glClear 0x4000\n",
+        "gl glColor4ub 255 255 255 255\n",
+        "gl glBegin 1\n",
+        "gl glVertex2f 2.5 8.5\n",
+        "gl glVertex2f 13.5 8.5\n",
+        "gl glEnd\n",
+        "glread 0 0 16 16 0x1908 0x1401 1024\n",
+        "glerr"), setup = ORTHO);
+    let got = frame(&body);
+    let mut want = vec![black; 256];
+    want[8 * 16 + 6] = [126, 126, 126, 255];
+    for x in 7usize..=9 {
+        want[8 * 16 + x] = white;
+    }
+    want[8 * 16 + 10] = [128, 128, 128, 255];
+    assert_eq!(got, want, "smooth stipple coverage bytes");
+}
+
 /// Line depth interpolation uses the snapped major-axis length, not the exact geometric length:
 /// the per-pixel change is (z1-z0)*(1/major_length) in float32, the first drawn pixel is the
 /// depth at its own center, and later pixels add the fixed-point step with wrapping 32-bit

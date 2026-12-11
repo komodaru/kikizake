@@ -1555,6 +1555,7 @@ tests/laws_opengl.rs::line_depth_fixed_point_walk_is_exact exhaustive GL.RASTER.
 tests/laws_opengl.rs::wide_aliased_line_runs_and_entering_are_exact exhaustive GL.RASTER.LINE.WIDE
 tests/laws_opengl.rs::aliased_line_stepped_rasterizer_is_exact exhaustive GL.RASTER.LINE
 tests/laws_opengl.rs::aliased_line_stepped_rasterizer_is_exact exhaustive GL.RASTER.LINE.TIE
+tests/laws_opengl.rs::line_stipple_counters_and_coverage_are_exact exhaustive GL.RASTER.LINE.STIPPLE
 tests/laws_opengl.rs::smooth_polygon_edge_ties_are_exact exhaustive GL.RASTER.TIE
 tests/laws_d2d.rs::line_stroke_rectangle_construction_is_exact exhaustive D2D.STROKE.LINE
 tests/laws_d2d.rs::nonfinite_strokes_are_suppressed_and_targets_recover exhaustive D2D.STROKE.INF

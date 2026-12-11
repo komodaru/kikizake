@@ -5222,7 +5222,7 @@ impl Ctx {
             }
         };
         let (factor, pattern) = self.line_stipple;
-        pattern >> ((s / factor) % 16) & 1 == 1
+        tri::line_stipple_bit(pattern, factor, s)
     }
 
     /// How a flat-shaded line is drawn (MEASURED, golden opengl-32 line-flat-*): with no
@@ -7484,6 +7484,12 @@ pub mod tri {
         }
     }
 
+    /// Whether an aliased line stipple keeps the step counted `count`: bit
+    /// `(count / factor) mod 16` of the pattern (GL.RASTER.LINE.STIPPLE).
+    pub fn line_stipple_bit(pattern: u16, factor: i64, count: i64) -> bool {
+        pattern >> ((count / factor) % 16) & 1 == 1
+    }
+
     /// A line stipple as a smooth line's coverage takes it: the pattern, its repeat factor
     /// (1..=255) and where in it the line starts.
     #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -7499,7 +7505,7 @@ pub mod tri {
         /// The share of a pixel `length` along the line the pattern keeps: at o = position
         /// repeat + count - 1/2 + max(length, 1/2), bit floor(o) / repeat times 1 - frac(o) plus bit (floor(o) + 1) / repeat
         /// times frac(o), the bits mod 16 (GL.RASTER.LINE.STIPPLE).
-        fn keeps(self, length: f32) -> f32 {
+        pub fn keeps(self, length: f32) -> f32 {
             let start = (f32::from(self.at.0) * f32::from(self.repeat) + f32::from(self.at.1)) - 0.5;
             let o = start + if length > 0.5 { length } else { 0.5 };
             let lo = trunc(o.floor());
