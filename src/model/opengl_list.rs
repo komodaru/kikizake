@@ -80,7 +80,8 @@ impl Lists {
 }
 
 /// what an executor line does to display lists
-enum Kind {
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ListKind {
     /// glNewList, glEndList, glGenLists, glIsList, glDeleteLists, glListBase, glCallList(s): here
     Lists,
     /// run at once, never compiled (GL 1.1 5.4's list, and the executor's queries)
@@ -89,22 +90,23 @@ enum Kind {
     Compiled,
 }
 
-fn kind(t: &[String]) -> Kind {
+/// the display-list class of an executor line
+pub fn line_kind(t: &[String]) -> ListKind {
     let op = t.first().map_or("", String::as_str);
     let f = t.get(1).map_or("", String::as_str);
     match op {
         "gl" | "glp" | "glr" => match f {
-            "glNewList" | "glEndList" | "glGenLists" | "glIsList" | "glDeleteLists" | "glListBase" | "glCallList" | "glCallLists" => Kind::Lists,
-            "glFlush" | "glFinish" | "glPixelStorei" | "glPixelStoref" | "glEnableClientState" | "glDisableClientState" | "glPushClientAttrib" | "glPopClientAttrib" | "glVertexPointer" | "glNormalPointer" | "glColorPointer" | "glIndexPointer" | "glTexCoordPointer" | "glEdgeFlagPointer" | "glInterleavedArrays" | "glFeedbackBuffer" | "glSelectBuffer" | "glRenderMode" => Kind::Immediate,
-            _ if op == "glr" => Kind::Immediate,
-            _ => Kind::Compiled,
+            "glNewList" | "glEndList" | "glGenLists" | "glIsList" | "glDeleteLists" | "glListBase" | "glCallList" | "glCallLists" => ListKind::Lists,
+            "glFlush" | "glFinish" | "glPixelStorei" | "glPixelStoref" | "glEnableClientState" | "glDisableClientState" | "glPushClientAttrib" | "glPopClientAttrib" | "glVertexPointer" | "glNormalPointer" | "glColorPointer" | "glIndexPointer" | "glTexCoordPointer" | "glEdgeFlagPointer" | "glInterleavedArrays" | "glFeedbackBuffer" | "glSelectBuffer" | "glRenderMode" => ListKind::Immediate,
+            _ if op == "glr" => ListKind::Immediate,
+            _ => ListKind::Compiled,
         },
         // (glTexImage2D of PROXY_TEXTURE_2D runs at once and is not compiled, GL 1.1 3.8.3:
         // the review of 84b05c8, 3.5; the executor gives every target but TEXTURE_1D to
         // glTexImage2D, so PROXY_TEXTURE_1D there is an INVALID_ENUM command, compiled)
-        "gltex" if t.get(1).and_then(|x| num(x)).is_some_and(|target| target == i64::from(super::tex::PROXY_2D)) => Kind::Immediate,
-        "glmat" | "glfogv" | "gldraw" | "gltex" | "gltexsub" | "gltexv" | "glprio" => Kind::Compiled,
-        _ => Kind::Immediate,
+        "gltex" if t.get(1).and_then(|x| num(x)).is_some_and(|target| target == i64::from(super::tex::PROXY_2D)) => ListKind::Immediate,
+        "glmat" | "glfogv" | "gldraw" | "gltex" | "gltexsub" | "gltexv" | "glprio" => ListKind::Compiled,
+        _ => ListKind::Immediate,
     }
 }
 
@@ -174,9 +176,9 @@ impl Gl {
         let t = op.tok.as_slice();
         let Some(ctx) = self.ctx.as_mut() else { return Ok(false) };
         let replaying = ctx.lists.depth > 0;
-        match kind(t) {
-            Kind::Immediate => Ok(false),
-            Kind::Compiled => {
+        match line_kind(t) {
+            ListKind::Immediate => Ok(false),
+            ListKind::Compiled => {
                 if replaying || ctx.lists.compiling.is_none() {
                     return Ok(false);
                 }
@@ -189,7 +191,7 @@ impl Gl {
                 c.lines.push(Line { tok: t.to_vec(), unpack: image.then_some(ctx.unpack), arrays });
                 Ok(c.mode == COMPILE)
             }
-            Kind::Lists => self.list_command(t, out, replaying),
+            ListKind::Lists => self.list_command(t, out, replaying),
         }
     }
 

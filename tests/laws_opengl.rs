@@ -10581,6 +10581,239 @@ fn initial_state_query_table_matches_native_reference() {
     body += "glerr\n";
     assert_eq!(run("defaults-caps", body), golden_case(&golden, "defaults-caps"), "native initial capability table");
 }
+/// Display lists are exact as a state machine, not only as the recorded native cases. The name
+/// allocator is checked over every occupied subset of names 1..8; compilation, immediate
+/// execution, deferred errors, recursive-call depth, deletion and all ten glCallLists encodings
+/// are checked against independently written outputs. Matrix translations are used as a pure
+/// execution trace: list 1 adds x=1 and list 2 adds y=10.
+#[test]
+fn display_list_semantics_are_exhaustive() {
+    use kikizake::model::opengl::list::{line_kind, ListKind, Lists};
+
+    // The compile/immediate/list dispatch is a finite table. Enumerate every command the table
+    // names, plus representatives of its fallbacks and of the proxy-texture exception.
+    let tokens = |parts: &[&str]| parts.iter().map(|part| part.to_string()).collect::<Vec<_>>();
+    for f in ["glNewList", "glEndList", "glGenLists", "glIsList", "glDeleteLists", "glListBase", "glCallList", "glCallLists"] {
+        assert_eq!(line_kind(&tokens(&["gl", f])), ListKind::Lists, "{f}");
+    }
+    for f in [
+        "glFlush", "glFinish", "glPixelStorei", "glPixelStoref", "glEnableClientState", "glDisableClientState",
+        "glPushClientAttrib", "glPopClientAttrib", "glVertexPointer", "glNormalPointer", "glColorPointer", "glIndexPointer",
+        "glTexCoordPointer", "glEdgeFlagPointer", "glInterleavedArrays", "glFeedbackBuffer", "glSelectBuffer", "glRenderMode",
+    ] {
+        assert_eq!(line_kind(&tokens(&["gl", f])), ListKind::Immediate, "{f}");
+    }
+    for f in ["glEnable", "glColor4ub", "glRectf", "glTranslatef"] {
+        assert_eq!(line_kind(&tokens(&["gl", f])), ListKind::Compiled, "{f}");
+        assert_eq!(line_kind(&tokens(&["glr", f])), ListKind::Immediate, "glr {f}");
+    }
+    assert_eq!(line_kind(&tokens(&["gltex", "0x8064"])), ListKind::Immediate, "proxy 2D image");
+    assert_eq!(line_kind(&tokens(&["gltex", "0x8063"])), ListKind::Compiled, "proxy 1D image");
+    assert_eq!(line_kind(&tokens(&["gltex", "0xde1"])), ListKind::Compiled, "texture image");
+    for op in ["glmat", "glfogv", "gldraw", "gltexsub", "gltexv", "glprio"] {
+        assert_eq!(line_kind(&tokens(&[op, "x"])), ListKind::Compiled, "{op}");
+    }
+    assert_eq!(line_kind(&tokens(&["glget", "x"])), ListKind::Immediate, "executor query fallback");
+
+    // glGenLists returns the lowest free run of exactly n names and defines each as an empty list.
+    for occupied_bits in 0u16..(1 << 8) {
+        let occupied: Vec<u32> = (0..8).filter(|k| occupied_bits & (1 << k) != 0).map(|k| k + 1).collect();
+        for n in 1u32..6 {
+            let mut lists = Lists::default();
+            for &name in &occupied {
+                lists.lists.insert(name, Vec::new());
+            }
+            let mut want = 1u32;
+            while !(want..want + n).all(|name| !occupied.contains(&name)) {
+                want += 1;
+            }
+            let first = lists.gen_names(n);
+            assert_eq!(first, want, "occupied {occupied:?}, n {n}");
+            for name in first..first + n {
+                assert!(!occupied.contains(&name));
+                assert!(lists.lists.contains_key(&name), "name {name} was not defined");
+            }
+        }
+    }
+
+    // Empty generated lists exist at once; deletion removes only the requested range; zero and
+    // negative generation counts are the measured no-output/error pair.
+    let out = gl_law_run(concat!(
+        "glr glGenLists u i 3\nglr glIsList b i 1\nglr glIsList b i 4\n",
+        "gl glNewList 4 0x1300\ngl glEndList\nglr glIsList b i 4\n",
+        "gl glDeleteLists 1 2\nglr glIsList b i 1\nglr glIsList b i 3\n",
+        "glr glGenLists u i 0\nglr glGenLists i i -1\nglerr"
+    ));
+    assert_eq!(&out[1..], ["ret 1", "ret 1", "ret 0", "ret 1", "ret 0", "ret 1", "ret 0", "ret 0", "glerr 501"]);
+
+    let xy = |line: &str| {
+        let words: Vec<u32> = line
+            .strip_prefix("get ba6 = ")
+            .unwrap()
+            .split_whitespace()
+            .map(|word| u32::from_str_radix(word, 16).unwrap())
+            .collect();
+        assert_eq!(words.len(), 16);
+        (words[12], words[13])
+    };
+    let (zero, one, two, ten, sixty_four) = (0f32.to_bits(), 1f32.to_bits(), 2f32.to_bits(), 10f32.to_bits(), 64f32.to_bits());
+
+    // GL_COMPILE only records; GL_COMPILE_AND_EXECUTE also runs the nested call once. In both
+    // modes the nested glCallList itself is kept and runs again when the outer list is called.
+    for (mode, during, after) in [("0x1300", zero, one), ("0x1301", one, two)] {
+        let out = gl_law_run(&format!(
+            "gl glNewList 1 0x1300\ngl glTranslatef 1 0 0\ngl glEndList\ngl glLoadIdentity\ngl glNewList 2 {mode}\ngl glCallList 1\ngl glEndList\nglget f 0xba6 16\ngl glCallList 2\nglget f 0xba6 16\nglerr"
+        ));
+        assert_eq!(xy(&out[1]), (during, zero), "mode {mode} during compilation");
+        assert_eq!(xy(&out[2]), (after, zero), "mode {mode} after the call");
+        assert_eq!(out[3], "glerr 0");
+    }
+
+    // Pixel stores and client-array enables execute immediately while compiling and are not
+    // recorded. Reset the state before the call: a recorded command would restore the first value.
+    let out = gl_law_run(concat!(
+        "gl glNewList 1 0x1300\ngl glPixelStorei 0xcf5 1\ngl glEndList\n",
+        "glget i 0xcf5 1\ngl glPixelStorei 0xcf5 4\ngl glCallList 1\nglget i 0xcf5 1\nglerr"
+    ));
+    assert_eq!(&out[1..], ["get cf5 = 1", "get cf5 = 4", "glerr 0"]);
+    let out = gl_law_run(concat!(
+        "gl glNewList 1 0x1300\ngl glEnableClientState 0x8074\ngl glEndList\n",
+        "glisen 0x8074\ngl glDisableClientState 0x8074\ngl glCallList 1\nglisen 0x8074\nglerr"
+    ));
+    assert_eq!(&out[1..], ["isen 8074 = 1", "isen 8074 = 0", "glerr 0"]);
+    let out = gl_law_run(concat!(
+        "gl glNewList 1 0x1300\nglp glVertexPointer iii 2 0x1406 0 f 0 0\ngl glEndList\n",
+        "glget i 0x807a 1\nglp glVertexPointer iii 3 0x1406 0 f 0 0 0\ngl glCallList 1\nglget i 0x807a 1\nglerr"
+    ));
+    assert_eq!(&out[1..], ["get 807a = 2", "get 807a = 3", "glerr 0"]);
+
+    // Selection/feedback state and render-mode changes are immediate too. The return line's
+    // position in the output and the mode after calling the list distinguish execution during
+    // compilation from a recorded mode change.
+    let out = gl_law_run("gl glNewList 1 0x1300\nglp glSelectBuffer i 8 obuf\ngl glEndList\nglr glRenderMode i i 0x1c02\nglget i 0xc40 1\nglerr");
+    assert_eq!(&out[1..], ["ret 0", "get c40 = 7170", "glerr 0"]);
+    let out = gl_law_run(concat!(
+        "glp glFeedbackBuffer ii 16 0x600 obuf\ngl glNewList 1 0x1300\nglr glRenderMode i i 0x1c01\ngl glEndList\n",
+        "glget i 0xc40 1\nglr glRenderMode i i 0x1c00\ngl glCallList 1\nglget i 0xc40 1\nglerr"
+    ));
+    assert_eq!(&out[1..], ["ret 0", "get c40 = 7169", "ret 0", "get c40 = 7168", "glerr 0"]);
+
+    // Image bytes are unpacked at compile time. LSB-first expansion makes input byte 1 become
+    // stipple byte 0x80; resetting that pixel-store mode before the call must not change it.
+    let out = gl_law_run(concat!(
+        "gl glPixelStorei 0xcf1 1\ngl glNewList 17 0x1300\nglp glPolygonStipple - ub 1\ngl glEndList\n",
+        "gl glPixelStorei 0xcf1 0\ngl glCallList 17\nglq glGetPolygonStipple - ub 2\nglerr"
+    ));
+    assert_eq!(&out[1..], ["q 128 0", "glerr 0"]);
+
+    // Vertex arrays are captured with the command at compile time. The comparison isolates that
+    // capture: the exact triangle rasterization belongs to the array laws, while the list law only
+    // requires the later call to reproduce the direct drawing despite replacing the arrays and
+    // disabling the color array before the call.
+    let array_setup = concat!(
+        "gl glMatrixMode 0x1701\ngl glLoadIdentity\ngl glOrtho 0 16 0 16 -1 1\ngl glMatrixMode 0x1700\n",
+        "gl glDisable 0xbd0\ngl glClear 0x4000\n",
+        "glp glVertexPointer iii 2 0x1406 0 f 2 2 13 4 6 13\ngl glEnableClientState 0x8074\n",
+        "glp glColorPointer iii 4 0x1401 0 ub 255 0 0 255 0 255 0 255 0 0 255 255\ngl glEnableClientState 0x8076\n"
+    );
+    let array_mutate = concat!(
+        "glp glColorPointer iii 4 0x1401 0 ub 9 9 9 255 9 9 9 255 9 9 9 255\n",
+        "glp glVertexPointer iii 2 0x1406 0 f 1 1 1 1 1 1\ngl glDisableClientState 0x8076\n"
+    );
+    let lit_pixels = |out: &[String]| {
+        let hex = out[1].strip_prefix("read ").unwrap();
+        (0..hex.len() / 8).filter(|k| &hex[k * 8..k * 8 + 6] != "000000").count()
+    };
+    for draw in [
+        "gl glDrawArrays 4 0 3\n",
+        "glp glDrawElements iii 4 3 0x1401 ub 0 1 2\n",
+        "gl glBegin 4\ngl glArrayElement 0\ngl glArrayElement 1\ngl glArrayElement 2\ngl glEnd\n",
+    ] {
+        let direct = gl_law_run(&format!("{array_setup}{draw}glread 0 0 16 16 0x1908 0x1401 1024\nglerr"));
+        let captured = gl_law_run(&format!("{array_setup}gl glNewList 1 0x1300\n{draw}gl glEndList\n{array_mutate}gl glCallList 1\nglread 0 0 16 16 0x1908 0x1401 1024\nglerr"));
+        let current = gl_law_run(&format!("{array_setup}{array_mutate}{draw}glread 0 0 16 16 0x1908 0x1401 1024\nglerr"));
+        assert!(lit_pixels(&direct) >= 50, "the array oracle itself must be observable");
+        assert_eq!(lit_pixels(&current), 0, "the replacement arrays must be distinguishable");
+        assert_eq!(captured, direct, "compile-time array capture for {}", draw.lines().next().unwrap());
+        assert_ne!(captured, current, "the capture check would also pass with no drawing");
+    }
+
+    // Validation of a compiled command is deferred until the list runs.
+    let out = gl_law_run("gl glNewList 1 0x1300\ngl glEnable 0xffff\ngl glEndList\nglerr\ngl glCallList 1\nglerr");
+    assert_eq!(&out[1..], ["glerr 0", "glerr 500"]);
+
+    // A directly or indirectly recursive list runs exactly GL_MAX_LIST_NESTING translations deep.
+    let out = gl_law_run(concat!(
+        "gl glNewList 1 0x1300\ngl glTranslatef 1 0 0\ngl glCallList 1\ngl glEndList\n",
+        "gl glLoadIdentity\ngl glCallList 1\nglget f 0xba6 16\nglerr"
+    ));
+    assert_eq!(xy(&out[1]), (sixty_four, zero));
+    assert_eq!(out[2], "glerr 0");
+
+    // Every scalar and multi-byte glCallLists encoding is exercised with endian-sensitive names
+    // (1/2 for bytes, 256/257 for wider types). FLOAT is truncated; 2/3/4_BYTES are high-byte
+    // first, independently of the executor's element type.
+    let definitions = concat!(
+        "gl glNewList 1 0x1300\ngl glTranslatef 1 0 0\ngl glEndList\n",
+        "gl glNewList 2 0x1300\ngl glTranslatef 0 10 0\ngl glEndList\n",
+        "gl glNewList 256 0x1300\ngl glTranslatef 1 0 0\ngl glEndList\n",
+        "gl glNewList 257 0x1300\ngl glTranslatef 0 10 0\ngl glEndList\ngl glLoadIdentity\n"
+    );
+    for (ty, element, data) in [
+        ("0x1400", "b", "1 2"),
+        ("0x1401", "ub", "1 2"),
+        ("0x1402", "s", "256 257"),
+        ("0x1403", "us", "256 257"),
+        ("0x1404", "i", "256 257"),
+        ("0x1405", "ui", "256 257"),
+        ("0x1406", "f", "256.9 257.9"),
+        ("0x1407", "ub", "1 0 1 1"),
+        ("0x1408", "ub", "0 1 0 0 1 1"),
+        ("0x1409", "ub", "0 0 1 0 0 0 1 1"),
+    ] {
+        let out = gl_law_run(&format!("{definitions}glp glCallLists ii 2 {ty} {element} {data}\nglget f 0xba6 16\nglerr"));
+        assert_eq!(xy(&out[1]), (one, ten), "glCallLists type {ty}");
+        assert_eq!(out[2], "glerr 0");
+    }
+
+    // Signed bytes sign-extend before the base is added; the base itself wraps modulo 2^32.
+    let out = gl_law_run(&format!("{definitions}gl glListBase 2\nglp glCallLists ii 2 0x1400 b -1 0\nglget f 0xba6 16\nglerr"));
+    assert_eq!(xy(&out[1]), (one, ten));
+    let out = gl_law_run(&format!("{definitions}gl glListBase 4294967295\nglp glCallLists ii 2 0x1401 ub 2 3\nglget f 0xba6 16\nglerr"));
+    assert_eq!(xy(&out[1]), (one, ten));
+
+    // Bad call-list types and counts error before any call is made.
+    for (call, error) in [
+        ("glp glCallLists ii 2 0x140a ub 1 2", "glerr 500"),
+        ("glp glCallLists ii -1 0x1401 ub 1", "glerr 501"),
+    ] {
+        let out = gl_law_run(&format!("{definitions}{call}\nglget f 0xba6 16\nglerr"));
+        assert_eq!(xy(&out[1]), (zero, zero), "an erroneous glCallLists must not call anything");
+        assert_eq!(out[2], error);
+    }
+
+    // Creation/destruction mode errors and their precedence inside glBegin are exact. Inside a
+    // begin/end pair glGetError is itself invalid and the error remains latched for all eight
+    // executor reads; the first query after glEnd still returns it once.
+    for (body, error) in [
+        ("gl glNewList 0 0x1300\nglerr", "glerr 501"),
+        ("gl glNewList 3 0x1302\nglerr", "glerr 500"),
+        ("gl glEndList\nglerr", "glerr 502"),
+    ] {
+        let out = gl_law_run(body);
+        assert_eq!(out[1], error, "{body}");
+    }
+    let out = gl_law_run("gl glNewList 3 0x1300\ngl glNewList 4 0x1300\nglerr\ngl glEndList\nglerr");
+    assert_eq!(&out[1..], ["glerr 502", "glerr 0"]);
+    let out = gl_law_run("gl glCallList 99\nglerr");
+    assert_eq!(out[1], "glerr 0", "an unknown list is a no-op");
+    let out = gl_law_run("gl glBegin 1\ngl glNewList 1 0x1300\nglerr\ngl glEndList\nglerr\ngl glEnd\nglerr");
+    assert_eq!(&out[1..], [
+        "glerr 502 502 502 502 502 502 502 502",
+        "glerr 502 502 502 502 502 502 502 502",
+        "glerr 502",
+    ]);
+}
 /// Display lists are fixed by the complete native gap-list and list-more case matrix. These
 /// cases distinguish generation order, immediate versus compile-and-execute modes, recursive
 /// calls, immediate commands inside lists, compile-time pixel unpack capture, every glCallLists
