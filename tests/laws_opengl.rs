@@ -8747,6 +8747,235 @@ fn texture_binding_target_table_is_exact() {
     assert_eq!(&out[1..], ["get 8068 = 0", "get 8069 = 7", "glerr 502", "istex 1", "glerr 0"]);
 }
 
+/// Texture filtering is exact on the finite coordinate, size, wrap, border, rho², and mipmap
+/// lattice. NEAREST and LINEAR index selection, linear weights in their measured association
+/// order, rho² from neighboring homogeneous coordinates, the piecewise-linear half log2, the
+/// magnification constants, nearest-mipmap transition bits, level clamping, and between-level
+/// interpolation are checked bit-for-bit. The whole mantissa domain is exhaustively checked at
+/// exponent zero of the piecewise-linear log, and the raster filter lattice includes 1D and 2D
+/// levels with and without borders.
+#[test]
+fn texture_filtering_and_mipmap_selection_are_exact() {
+    use kikizake::model::opengl::tex::{Base, Level, Store};
+    use kikizake::model::opengl::texdraw::{index, log2_half, pair, rho2, sample_texture_filter, Stq, Wrap};
+    use kikizake::model::opengl::tri;
+
+    const NEAREST: u32 = 0x2600;
+    const LINEAR: u32 = 0x2601;
+    const MIP_NN: u32 = 0x2700;
+    const MIP_LN: u32 = 0x2701;
+    const MIP_NL: u32 = 0x2702;
+    const MIP_LL: u32 = 0x2703;
+    const CLAMP: u32 = 0x2900;
+    const REPEAT: u32 = 0x2901;
+
+    fn mask(n: u32) -> i64 { i64::from(n.saturating_sub(1)) }
+    fn index_ref(s: f32, n: u32, wrap: Wrap) -> i64 {
+        let nf = tri::float(i64::from(n));
+        match wrap {
+            Wrap::Repeat if s >= 0.0 => tri::trunc(s * nf) & mask(n),
+            Wrap::Repeat => mask(n).saturating_sub(tri::trunc(-s * nf) & mask(n)),
+            Wrap::Clamp if s >= 1.0 => mask(n),
+            Wrap::Clamp if s <= 0.0 => 0,
+            Wrap::Clamp => tri::trunc(s * nf),
+        }
+    }
+    fn pair_ref(s: f32, n: u32, wrap: Wrap) -> (i64, i64, f32) {
+        let nf = tri::float(i64::from(n));
+        let s = match wrap { Wrap::Clamp => s.clamp(0.0, 1.0), Wrap::Repeat => s };
+        let u = s * nf - 0.5;
+        let i0 = tri::trunc(u.floor());
+        let a = u - tri::float(i0);
+        match wrap {
+            Wrap::Repeat => (i0 & mask(n), i0.saturating_add(1) & mask(n), a),
+            Wrap::Clamp => (i0, i0.saturating_add(1), a),
+        }
+    }
+    fn level(inner_w: u32, inner_h: u32, border: u32, one_d: bool, seed: u32) -> Level {
+        let width = inner_w + border * 2;
+        let height = if one_d { 1 } else { inner_h + border * 2 };
+        let mut texels = Vec::new();
+        for j in 0..height {
+            for i in 0..width {
+                let u = |a: u32, b: u32, m: u32| ((a * i + b * j + seed) % m) as f32 / m as f32;
+                texels.push([u(1, 3, 17), u(3, 5, 19), u(5, 7, 23), u(7, 11, 29)]);
+            }
+        }
+        Level { width, height, border, ifmt: 4, base: Base::Rgba, store: Store::Bytes, texels }
+    }
+    fn inner_ref(l: &Level, one_d: bool) -> (u32, u32) {
+        let b2 = l.border.saturating_mul(2);
+        (l.width.saturating_sub(b2), if one_d { 1 } else { l.height.saturating_sub(b2) })
+    }
+    fn fetch_ref(level: &Level, border: [f32; 4], one_d: bool, i: i64, j: i64) -> [f32; 4] {
+        let b = i64::from(level.border);
+        let (ci, cj) = (i.saturating_add(b), if one_d { 0 } else { j.saturating_add(b) });
+        (match (u32::try_from(ci).ok(), u32::try_from(cj).ok()) {
+            (Some(x), Some(y)) if x < level.width && y < level.height => level.texel(x, y),
+            _ => None,
+        }).unwrap_or(border)
+    }
+    fn nearest_ref(levels: &[Level], leveli: usize, border: [f32; 4], one_d: bool, wrap: [Wrap; 2], s: f32, t: f32) -> [f32; 4] {
+        let l = levels.get(leveli).or(levels.last()).unwrap();
+        let (w, h) = inner_ref(l, one_d);
+        let i = index_ref(s, w, wrap[0]);
+        let j = if one_d { 0 } else { index_ref(t, h, wrap[1]) };
+        fetch_ref(l, border, one_d, i, j)
+    }
+    fn linear_ref(levels: &[Level], leveli: usize, border: [f32; 4], one_d: bool, wrap: [Wrap; 2], s: f32, t: f32) -> [f32; 4] {
+        let l = levels.get(leveli).or(levels.last()).unwrap();
+        let (w, h) = inner_ref(l, one_d);
+        let (i0, i1, a) = pair_ref(s, w, wrap[0]);
+        let (j0, j1, b) = if one_d { (0, 0, 0.0) } else { pair_ref(t, h, wrap[1]) };
+        let t00 = fetch_ref(l, border, one_d, i0, j0);
+        let t10 = fetch_ref(l, border, one_d, i1, j0);
+        let t01 = fetch_ref(l, border, one_d, i0, j1);
+        let t11 = fetch_ref(l, border, one_d, i1, j1);
+        let (w00, w10, w01, w11) = ((1.0 - b) * (1.0 - a), (1.0 - b) * a, (1.0 - a) * b, b * a);
+        std::array::from_fn(|k| {
+            let at = |v: [f32; 4]| v.get(k).copied().unwrap_or(0.0);
+            ((w10 * at(t10) + w00 * at(t00)) + w01 * at(t01)) + w11 * at(t11)
+        })
+    }
+    fn in_level_ref(levels: &[Level], leveli: usize, linear: bool, border: [f32; 4], one_d: bool, wrap: [Wrap; 2], s: f32, t: f32) -> [f32; 4] {
+        if linear { linear_ref(levels, leveli, border, one_d, wrap, s, t) } else { nearest_ref(levels, leveli, border, one_d, wrap, s, t) }
+    }
+    fn log2_ref(v: f32) -> f32 {
+        if v.to_bits() == 0 { return 0.0; }
+        let bits = v.to_bits();
+        let e = tri::float(i64::from((bits >> 23) & 0xff)) - 127.0;
+        let m = f32::from_bits((bits & 0x007f_ffff) | 0x3f80_0000);
+        0.5 * (e + (m - 1.0))
+    }
+    fn sample_ref(levels: &[Level], min: u32, mag: u32, wrap: [Wrap; 2], border: [f32; 4], one_d: bool, s: f32, t: f32, rho: Option<f32>) -> [f32; 4] {
+        let mag_linear = mag == LINEAR;
+        let Some(rho) = rho else { return in_level_ref(levels, 0, mag_linear, border, one_d, wrap, s, t); };
+        let mip = matches!(min, MIP_NN | MIP_LN | MIP_NL | MIP_LL);
+        let between = matches!(min, MIP_NL | MIP_LL);
+        let linear = matches!(min, MIP_LN | MIP_LL);
+        let c = if mag_linear && matches!(min, MIP_NN | MIP_LN) { 2.0 } else { 1.0 };
+        if rho <= c { return in_level_ref(levels, 0, mag_linear, border, one_d, wrap, s, t); }
+        if !mip { return in_level_ref(levels, 0, min == LINEAR, border, one_d, wrap, s, t); }
+        let lambda = log2_ref(rho);
+        let p = levels.len().saturating_sub(1);
+        if !between {
+            let d = if lambda <= 0.5 { 0 } else { usize::try_from(tri::trunc(lambda + f32::from_bits(0x3eff_f972))).unwrap_or(0).min(p) };
+            return in_level_ref(levels, d, linear, border, one_d, wrap, s, t);
+        }
+        let hi = tri::trunc(lambda).saturating_add(1);
+        match usize::try_from(hi).ok().filter(|h| *h <= p) {
+            None => in_level_ref(levels, p, linear, border, one_d, wrap, s, t),
+            Some(hi) => {
+                let f = lambda - lambda.floor();
+                let a = in_level_ref(levels, hi.saturating_sub(1), linear, border, one_d, wrap, s, t);
+                let b = in_level_ref(levels, hi, linear, border, one_d, wrap, s, t);
+                std::array::from_fn(|k| a.get(k).copied().unwrap_or(0.0) * (1.0 - f) + b.get(k).copied().unwrap_or(0.0) * f)
+            }
+        }
+    }
+    fn rho_ref(c: &Stq, w0: f32, h0: f32) -> f32 {
+        let [s, t, q] = c.at;
+        if q.to_bits() & 0x7fff_ffff == 0 { return 0.0; }
+        let ([dsdx, dtdx, dqdx], [dsdy, dtdy, dqdy]) = (c.dx, c.dy);
+        let (a, b) = (1.0 / (q - dqdx), 1.0 / (q + dqdx));
+        let dsx = ((s + dsdx) * b - (s - dsdx) * a) * w0;
+        let dtx = ((t + dtdx) * b - (t - dtdx) * a) * h0;
+        let rx = dtx * dtx + dsx * dsx;
+        let (c1, d) = (1.0 / (q + dqdy), 1.0 / (q - dqdy));
+        let dsy = ((s + dsdy) * c1 - (s - dsdy) * d) * w0;
+        let dty = ((t + dtdy) * c1 - (t - dtdy) * d) * h0;
+        let ry = dty * dty + dsy * dsy;
+        rx.max(ry) * 0.25
+    }
+    fn bits(v: [f32; 4]) -> [u32; 4] { v.map(f32::to_bits) }
+    fn next_up(v: f32) -> f32 { f32::from_bits(v.to_bits() + 1) }
+    fn next_down(v: f32) -> f32 { f32::from_bits(v.to_bits() - 1) }
+
+        let coords = [-2.25f32, -1.0, -0.375, 0.0, 0.125, 0.5, 0.875, 1.0, 1.375, 3.25];
+        for n in [1u32, 2, 4, 8, 16, 1024] {
+            for wrap in [Wrap::Repeat, Wrap::Clamp] {
+                for &s in &coords {
+                    assert_eq!(index(s, n, wrap), index_ref(s, n, wrap), "index {s} {n} {wrap:?}");
+                    let (a, b, f) = pair(s, n, wrap);
+                    let (ar, br, fr) = pair_ref(s, n, wrap);
+                    assert_eq!((a, b, f.to_bits()), (ar, br, fr.to_bits()), "pair {s} {n} {wrap:?}");
+                }
+            }
+        }
+
+        assert_eq!(log2_half(0.0).to_bits(), 0);
+        for e in [0u32, 1, 64, 126, 127, 128, 192, 254] {
+            for m in [0u32, 1, 2, 0x3f_ffff, 0x40_0000, 0x7f_fffe, 0x7f_ffff] {
+                let v = f32::from_bits((e << 23) | m);
+                assert_eq!(log2_half(v).to_bits(), log2_ref(v).to_bits(), "log {e} {m}");
+            }
+        }
+        for m in 0..0x80_0000u32 {
+            let v = f32::from_bits((127 << 23) | m);
+            assert_eq!(log2_half(v).to_bits(), log2_ref(v).to_bits(), "log exhaustive mantissa {m}");
+        }
+
+        let vals = [-0.75f32, 0.125, 1.25];
+        let ds = [-0.25f32, 0.0, 0.375];
+        let qs = [0.5f32, 1.0, -2.0];
+        let mut cases = 0;
+        for &q in &qs {
+            for n in 0..6561usize {
+                let digit = |shift: usize, vals: &[f32; 3]| vals[(n / 3usize.pow(shift as u32)) % 3];
+                let stq = Stq {
+                    at: [digit(0, &vals), digit(1, &vals), q],
+                    dx: [digit(2, &ds), digit(3, &ds), digit(4, &ds)],
+                    dy: [digit(5, &ds), digit(6, &ds), digit(7, &ds)],
+                };
+                for &(w, h) in &[(4.0, 4.0), (8.0, 1.0), (16.0, 8.0)] {
+                    assert_eq!(rho2(&stq, w, h).to_bits(), rho_ref(&stq, w, h).to_bits(), "rho {stq:?} {w}/{h}");
+                    cases += 1;
+                }
+            }
+        }
+        assert_eq!(cases, 59049);
+        for q in [0.0f32, -0.0] {
+            let stq = Stq { at: [1.0, 1.0, q], dx: [0.25; 3], dy: [0.5; 3] };
+            assert_eq!(rho2(&stq, 8.0, 8.0).to_bits(), 0);
+        }
+
+        let border_color = [0.125, 0.5, 0.75, 0.875];
+        let mut rhos = vec![0.0f32, 0.5, next_down(1.0), 1.0, next_up(1.0), next_down(2.0), 2.0, next_up(2.0), 3.0, 4.0, next_up(4.0), 8.0, next_up(8.0), 16.0, 64.0, 1024.0];
+        rhos.push(f32::from_bits((127 << 23) | 0x400000));
+        for bits in [0x4000_0346u32, 0x4000_0347, 0x4100_0345, 0x4100_0346, 0x4200_0345, 0x4200_0346, 0x4300_0345, 0x4300_0346] {
+            rhos.push(f32::from_bits(bits));
+        }
+        let mut sampled = 0;
+        for one_d in [false, true] {
+            for border in [0u32, 1] {
+                let levels: Vec<Level> = [8u32, 4, 2, 1].iter().enumerate().map(|(k, &w)| {
+                    level(w, if one_d { 1 } else { w }, border, one_d, (k as u32) * 7 + border * 3 + u32::from(one_d))
+                }).collect();
+                for ws in [Wrap::Repeat, Wrap::Clamp] {
+                    for wt in [Wrap::Repeat, Wrap::Clamp] {
+                        let wu = [ws, wt];
+                        let wu_num = [match ws { Wrap::Repeat => REPEAT, Wrap::Clamp => CLAMP }, match wt { Wrap::Repeat => REPEAT, Wrap::Clamp => CLAMP }];
+                        for min in [NEAREST, LINEAR, MIP_NN, MIP_LN, MIP_NL, MIP_LL] {
+                            for mag in [NEAREST, LINEAR] {
+                                for &s in &coords {
+                                    for &t in &coords {
+                                        for rho in rhos.iter().copied().map(Some).chain([None]) {
+                                            let got = sample_texture_filter(&levels, min, mag, wu_num, border_color, one_d, s, t, rho).unwrap();
+                                            let want = sample_ref(&levels, min, mag, wu, border_color, one_d, s, t, rho);
+                                            assert_eq!(bits(got), bits(want), "sample {one_d}/{border}/{ws:?}/{wt:?}/{min}/{mag}/{s}/{t}/{rho:?}");
+                                            sampled += 1;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        assert_eq!(sampled, 499200);
+    }
+
 /// texture parameters have the measured defaults, accept exactly their finite filter/wrap enum
 /// sets, leave rejected values unchanged, and clamp priority.
 #[test]

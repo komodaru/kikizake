@@ -349,7 +349,7 @@ pub fn log2_half(rho2: f32) -> f32 {
 
 /// rho squared at a pixel from its homogeneous s, t, q and their changes (texture.md 4.5),
 /// `w0`, `h0` level 0's size
-fn rho2(c: &Stq, w0: f32, h0: f32) -> f32 {
+pub fn rho2(c: &Stq, w0: f32, h0: f32) -> f32 {
     let [s, t, q] = c.at;
     if q.to_bits() & 0x7FFF_FFFF == 0 {
         return 0.0;
@@ -364,6 +364,23 @@ fn rho2(c: &Stq, w0: f32, h0: f32) -> f32 {
     let dty = ((t + dtdy) * c1 - (t - dtdy) * d) * h0;
     let ry = dty * dty + dsy * dsy;
     rx.max(ry) * 0.25
+}
+
+/// Sample levels with the texture filters alone. This exposes the pure filtering step to the
+/// exact rasterization proofs; rasterization still uses the bound object's `sample` above.
+pub fn sample_texture_filter(
+    levels: &[Level], min: u32, mag: u32, wrap: [u32; 2], border: [f32; 4], one_d: bool,
+    s: f32, t: f32, rho_squared: Option<f32>,
+) -> Option<[f32; 4]> {
+    let bound = Bound {
+        levels: levels.iter().collect(),
+        min: Filter::of(min)?,
+        mag: Filter::of(mag)?,
+        wrap: [Wrap::of(wrap[0])?, Wrap::of(wrap[1])?],
+        border,
+        one_d,
+    };
+    (!bound.levels.is_empty()).then(|| bound.sample(s, t, rho_squared))
 }
 
 /// The texture environment on a fragment color `c` in channel units, texel `t` of a level of

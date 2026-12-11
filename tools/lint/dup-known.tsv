@@ -4,4 +4,6 @@ exact	src/model/opengl.rs#blend_factor	tests/laws_opengl.rs#reference_small_blen
 exact	src/model/opengl.rs#compare_u	tests/laws_opengl.rs#cmp	independent oracle: the law must not call the model arithmetic it checks
 exact	src/model/opengl.rs#div_even	tests/laws_opengl.rs#div_even	independent oracle: the law must not call the model arithmetic it checks
 exact	src/model/opengl.rs#logic	tests/laws_opengl.rs#logic_table	independent oracle: the law must not call the model arithmetic it checks
+exact	src/model/opengl_texdraw.rs#index	tests/laws_opengl.rs#index_ref	independent oracle: the law must not call the model arithmetic it checks
+exact	src/model/opengl_texdraw.rs#inner	tests/laws_opengl.rs#inner_ref	independent oracle: the law must not call the model arithmetic it checks
 exact	src/model/wicimage.rs#hq_weight	tests/wicimage_laws.rs#reference_hq_weight	independent oracle: the law must not call the model arithmetic it checks

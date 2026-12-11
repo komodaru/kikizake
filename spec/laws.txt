@@ -1381,6 +1381,7 @@ tests/laws_opengl.rs::attribute_pop_restores_group_state exhaustive GL.ATTRIB.PO
 tests/laws_opengl.rs::texture_subimage_replacement_table_is_exact exhaustive GL.TEX.SUB
 tests/laws_opengl.rs::texture_image_format_expansion_table_is_exhaustive exhaustive GL.TEX.IMAGE
 tests/laws_opengl.rs::texture_copy_image_and_subimage_are_exact_on_controlled_pixels exhaustive GL.TEX.COPY
+tests/laws_opengl.rs::texture_filtering_and_mipmap_selection_are_exact exhaustive GL.RASTER.TEXTURE.FILTER
 tests/laws_opengl.rs::pixel_transfer_apply_and_color_map_are_exact exhaustive GL.PIXELTRANSFER.APPLY GL.PIXELTRANSFER.MAP
 tests/laws_opengl.rs::color_index_clear_draw_mask_logic_and_readback_are_exact exhaustive GL.COLORINDEX
 tests/laws_opengl.rs::dither_is_a_noop_for_eight_bit_channels exhaustive GL.DITHER.NONE
