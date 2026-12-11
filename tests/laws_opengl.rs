@@ -5489,11 +5489,168 @@ glerr");
     assert_eq!(emit(4, Some(0x1b01)), emit(2, None));
 }
 
+/// A smooth-polygon sample exactly on an edge line in float32 is inside exactly when the third
+/// corner is not strictly on the line's positive side. The domain is both orientations of every
+/// nondegenerate triangle whose vertices are a finite 5x5 lattice of eighth-pixel raster points
+/// mixing sample and non-sample rows and columns, on both the 4x4 and 8x8 sample grids. Coverage
+/// is compared with an independent edge-line scan of every pixel, and exact samples on rectangle
+/// diagonals are checked to belong to exactly one of the two fan triangles.
+#[test]
+fn smooth_polygon_edge_ties_are_exact() {
+    use std::collections::BTreeMap;
+
+    #[derive(Clone, Copy)]
+    struct TieEdge {
+        a: f32,
+        b: f32,
+        c: f32,
+        positive: bool,
+    }
+
+    fn edge(p: tri::Raster, q: tri::Raster, r: tri::Raster) -> TieEdge {
+        let (p, q) = if (p.0[1], p.0[0]) <= (q.0[1], q.0[0]) { (p, q) } else { (q, p) };
+        let (dy, dx) = (q.0[1] - p.0[1], q.0[0] - p.0[0]);
+        let (a, b, c) = (-dy, dx, dy * p.0[0] - dx * p.0[1]);
+        TieEdge { a, b, c, positive: (a * r.0[0] + b * r.0[1]) + c > 0.0 }
+    }
+
+    fn passes(e: TieEdge, x: f32, y: f32) -> (bool, bool, bool) {
+        let v = (e.a * x + e.b * y) + e.c;
+        ((v > 0.0) == e.positive, v == 0.0, e.positive)
+    }
+
+    fn coverage(v: [tri::Raster; 3], grid: tri::AaGrid) -> (BTreeMap<(i64, i64), u16>, usize, usize, usize, usize, usize) {
+        let side = grid.side();
+        let step = 1.0 / f32::from(side);
+        let edges = [edge(v[0], v[1], v[2]), edge(v[1], v[2], v[0]), edge(v[2], v[0], v[1])];
+        let range = |axis: usize| {
+            let (mut lo, mut hi) = (f32::INFINITY, f32::NEG_INFINITY);
+            for p in v {
+                lo = lo.min(p.0[axis]);
+                hi = hi.max(p.0[axis]);
+            }
+            tri::trunc(lo) - 1..=tri::trunc(hi) + 1
+        };
+        let mut out = BTreeMap::new();
+        let (mut ties, mut positive_ties, mut negative_ties, mut decisive_positive, mut decisive_negative) = (0, 0, 0, 0, 0);
+        for y in range(1) {
+            for x in range(0) {
+                let mut hits = 0u16;
+                for ix in 0..side {
+                    for iy in 0..side {
+                        let px = x as f32 + (2 * ix + 1) as f32 * step * 0.5;
+                        let py = y as f32 + (2 * iy + 1) as f32 * step * 0.5;
+                        let results = edges.map(|e| passes(e, px, py));
+                        for k in 0..results.len() {
+                            let (_, tie, positive) = results[k];
+                            if tie {
+                                ties += 1;
+                                if positive { positive_ties += 1 } else { negative_ties += 1 }
+                                let decisive = results.iter().enumerate().all(|(j, &(inside, _, _))| j == k || inside);
+                                if decisive && positive { decisive_positive += 1 }
+                                if decisive && !positive { decisive_negative += 1 }
+                            }
+                        }
+                        if results.iter().all(|&(inside, _, _)| inside) {
+                            hits += 1;
+                        }
+                    }
+                }
+                if hits != 0 {
+                    out.insert((x - tri::RASTER_BIAS_INT, y - tri::RASTER_BIAS_INT), hits);
+                }
+            }
+        }
+        (out, ties, positive_ties, negative_ties, decisive_positive, decisive_negative)
+    }
+
+    fn actual(v: [tri::Raster; 3], grid: tri::AaGrid) -> BTreeMap<(i64, i64), u16> {
+        tri::aa_triangle(v, grid).into_iter().map(|p| ((p.x, p.row), p.cover.hits())).collect()
+    }
+
+    let point = |x: i64, y: i64| tri::Raster([
+        tri::RASTER_BIAS + x as f32 * 0.125,
+        tri::RASTER_BIAS + y as f32 * 0.125,
+    ]);
+    let lattice: Vec<_> = [2, 5, 8, 11, 14].into_iter().flat_map(|x| [2, 5, 8, 11, 14].into_iter().map(move |y| point(x, y))).collect();
+    let mut triangles = 0usize;
+    let (mut ties, mut positive_ties, mut negative_ties, mut decisive_positive, mut decisive_negative) = (0, 0, 0, 0, 0);
+    for a in 0..lattice.len() {
+        for b in a + 1..lattice.len() {
+            for c in b + 1..lattice.len() {
+                for order in [[a, b, c], [a, c, b]] {
+                    let v = order.map(|i| lattice[i]);
+                    let twice_area = (v[1].0[0] - v[0].0[0]) * (v[2].0[1] - v[0].0[1]) - (v[1].0[1] - v[0].0[1]) * (v[2].0[0] - v[0].0[0]);
+                    if twice_area == 0.0 {
+                        continue;
+                    }
+                    triangles += 1;
+                    for grid in [tri::AaGrid::Four, tri::AaGrid::Eight] {
+                        let (want, t, pos, neg, dp, dn) = coverage(v, grid);
+                        assert_eq!(actual(v, grid), want, "triangle {v:?} grid {grid:?}");
+                        ties += t;
+                        positive_ties += pos;
+                        negative_ties += neg;
+                        decisive_positive += dp;
+                        decisive_negative += dn;
+                    }
+                }
+            }
+        }
+    }
+    assert!(triangles > 1_000, "triangle lattice is too small: {triangles}");
+    assert!(ties > 500, "the lattice does not exercise exact edge ties enough: {ties}");
+    assert!(positive_ties > 100 && negative_ties > 100, "tie sides {positive_ties}/{negative_ties}");
+    assert!(decisive_positive > 20 && decisive_negative > 20, "decisive tie sides {decisive_positive}/{decisive_negative}");
+
+    let mut diagonal_ties = 0usize;
+    for (ax, ay, bx, by) in [(2, 2, 14, 14), (5, 2, 17, 14), (2, 5, 14, 17)] {
+        for reverse in [false, true] {
+            let (a, b) = (point(ax, ay), point(bx, by));
+            let quad = if reverse {
+                [a, point(bx, ay), b, point(ax, by)]
+            } else {
+                [a, point(ax, by), b, point(bx, ay)]
+            };
+            for grid in [tri::AaGrid::Four, tri::AaGrid::Eight] {
+                let first = [quad[0], quad[1], quad[2]];
+                let second = [quad[2], quad[3], quad[0]];
+                let (c1, ..) = coverage(first, grid);
+                let (c2, ..) = coverage(second, grid);
+                assert_eq!(actual(first, grid), c1, "first quad half {quad:?} {grid:?}");
+                assert_eq!(actual(second, grid), c2, "second quad half {quad:?} {grid:?}");
+                let d = edge(quad[0], quad[2], quad[1]);
+                let side = grid.side();
+                let step = 1.0 / f32::from(side);
+                for y in tri::trunc(a.0[1]) - 1..=tri::trunc(b.0[1]) + 1 {
+                    for x in tri::trunc(a.0[0]) - 1..=tri::trunc(b.0[0]) + 1 {
+                        for ix in 0..side {
+                            for iy in 0..side {
+                                let px = x as f32 + (2 * ix + 1) as f32 * step * 0.5;
+                                let py = y as f32 + (2 * iy + 1) as f32 * step * 0.5;
+                                let on_segment = a.0[0].min(b.0[0]) <= px && px <= a.0[0].max(b.0[0]) && a.0[1].min(b.0[1]) <= py && py <= a.0[1].max(b.0[1]);
+                                if passes(d, px, py).1 && on_segment {
+                                    diagonal_ties += 1;
+                                    let inside = |v: [tri::Raster; 3]| [edge(v[0], v[1], v[2]), edge(v[1], v[2], v[0]), edge(v[2], v[0], v[1])].into_iter().all(|e| passes(e, px, py).0);
+                                    assert_ne!(inside(first), inside(second), "quad diagonal sample ({px},{py}) {quad:?}");
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    assert!(diagonal_ties > 20, "quad lattice does not exercise diagonal ties: {diagonal_ties}");
+}
+
+
 /// Smooth line colors follow the measured float32 walk exactly: clipping carries the endpoint
 /// colors through the same clip interpolation, the first drawn major-axis pixel has the first
 /// cut end's color, and each later step adds (c1-c0)*(1/major_length). Horizontal and vertical
 /// lines in both directions are compared over the whole framebuffer, including lines clipped
 /// by the window planes. Polygon line mode is also checked against the equivalent explicit
+
 /// GL_LINE_LOOP for the same smooth vertices.
 #[test]
 fn smooth_line_color_walk_and_polygon_outline_are_exact() {
