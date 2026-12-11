@@ -10434,6 +10434,120 @@ fn flat_line_gdi_rasterization_is_exact() {
     assert!(out[1].contains("ff0000ff"), "second-end red missing: {}", out[1]);
     assert!(!out[1].contains("00ff00ff"), "first-end green leaked: {}", out[1]);
 }
+/// GL.RASTER.INTERPOLATE's two exceptions to the generic interpolation machinery are exact.
+/// A flat w=1 line clipped by a near or far plane is the GDI line between the clipped device
+/// endpoints: this oracle independently clips the two depth planes in float32, uses the
+/// already-proven GDI-line law, then compares the whole framebuffer bit-for-bit. A rectangle at
+/// one window depth whose corners fog differently takes
+/// the polygon path, so glRect's output is the output of the explicitly submitted fan triangles
+/// with the same corners; the oracle also requires the result to contain multiple fogged colors, which
+/// the one-color rectangle path could not produce.
+#[test]
+fn interpolation_special_cases_are_exact() {
+    let vp = [0, 0, 16, 16];
+    let line_reference = |a: [f32; 3], b: [f32; 3], clip: bool| {
+        let (mut ca, mut cb) = ([a[0], a[1], a[2], 1.0], [b[0], b[1], b[2], 1.0]);
+        if clip {
+            // Every test segment's x and y lie inside the view volume, so only the two depth
+            // planes can cut it. They are convex half-spaces: cutting one cannot make the other
+            // side of x or y outside. Mirror the measured plane order and float32 interpolation.
+            for sign in [-1.0f32, 1.0] {
+                let (da, db) = (ca[3] - sign * ca[2], cb[3] - sign * cb[2]);
+                match (da >= 0.0, db >= 0.0) {
+                    (false, false) => return "read ".to_string() + &"000000ff".repeat(256),
+                    (true, true) => {}
+                    (true, false) => {
+                        let t = da / (da - db);
+                        cb = std::array::from_fn(|k| ca[k] + t * (cb[k] - ca[k]));
+                    }
+                    (false, true) => {
+                        let t = db / (db - da);
+                        ca = std::array::from_fn(|k| cb[k] + t * (ca[k] - cb[k]));
+                    }
+                }
+            }
+        }
+        let endpoint = |c: [f32; 4]| {
+            let ndc = [c[0], c[1]].map(|v| f64::from(v * (1.0 / c[3])));
+            let window = [
+                (ndc[0] + 1.0) * vp[2] as f64 / 2.0 + vp[0] as f64,
+                (ndc[1] + 1.0) * vp[3] as f64 / 2.0 + vp[1] as f64,
+            ];
+            tri::DevicePixel::of(window, ndc, 16)
+        };
+        let (da, db) = (endpoint(ca), endpoint(cb));
+        let mut fb = vec!["000000ff"; 256];
+        for p in tri::flat_line(da, db) {
+            let (x, y) = p.window(16);
+            if (0..16).contains(&x) && (0..16).contains(&y) {
+                fb[y as usize * 16 + x as usize] = "ff0000ff";
+            }
+        }
+        format!("read {}", fb.concat())
+    };
+    let draw_line = |a: [f32; 3], b: [f32; 3]| {
+        gl_law_run(&format!(
+            "gl glShadeModel 0x1d00\ngl glClear 0x4000\ngl glBegin 1\ngl glColor3f 1 0 0\ngl glVertex3f {} {} {}\ngl glVertex3f {} {} {}\ngl glEnd\nglread 0 0 16 16 0x1908 0x1401 1024\nglerr",
+            a[0], a[1], a[2], b[0], b[1], b[2]
+        ))
+    };
+    let line_cases: [([f32; 3], [f32; 3]); 12] = [
+        ([-0.75, -0.50, 0.0], [0.75, 0.50, -2.25]),
+        ([0.75, 0.50, -2.25], [-0.75, -0.50, 0.0]),
+        ([-0.80, 0.60, 0.20], [0.55, -0.70, 2.75]),
+        ([0.55, -0.70, 2.75], [-0.80, 0.60, 0.20]),
+        ([-0.70, -0.20, -1.75], [0.65, 0.45, 1.80]),
+        ([0.65, 0.45, 1.80], [-0.70, -0.20, -1.75]),
+        ([-0.10, -0.85, 0.10], [0.20, 0.85, -2.10]),
+        ([0.20, 0.85, -2.10], [-0.10, -0.85, 0.10]),
+        ([-0.85, 0.05, -0.20], [0.85, -0.15, 2.20]),
+        ([0.85, -0.15, 2.20], [-0.85, 0.05, -0.20]),
+        ([-0.50, -0.50, 0.25], [0.50, 0.50, 1.00]),
+        ([-0.50, -0.50, 0.25], [0.50, 0.50, -1.00]),
+    ];
+    for (a, b) in line_cases {
+        let out = draw_line(a, b);
+        assert_eq!(out.last().unwrap(), "glerr 0", "line {a:?} {b:?}");
+        assert_eq!(out[1], line_reference(a, b, true), "clipped line {a:?} {b:?}");
+        if a[2].abs() > 1.0 || b[2].abs() > 1.0 {
+            assert_ne!(out[1], line_reference(a, b, false), "clipping made no difference for {a:?} {b:?}");
+        }
+    }
+
+    let rect_case = |angle: f32, x0: f32, y0: f32, x1: f32, y1: f32, use_rect: bool| {
+        let mut body = String::from(concat!(
+            "gl glMatrixMode 0x1701\ngl glLoadIdentity\ngl glOrtho 0 16 0 16 -1 1\ngl glMatrixMode 0x1700\n",
+            "gl glDepthRange 0 0\ngl glEnable 0xb60\ngl glFogf 0xb65 9729\ngl glFogf 0xb63 0\ngl glFogf 0xb64 1\nglfogv 0xb66 1 0 0 1\n",
+        ));
+        let center = y0;
+        body += &format!("gl glTranslatef 0 {center} 0\ngl glRotatef {angle} 1 0 0\ngl glTranslatef 0 {} 0\ngl glClear 0x4000\ngl glColor4ub 255 255 255 255\n", -center);
+        if use_rect {
+            body += &format!("gl glRectf {x0} {y0} {x1} {y1}\n");
+        } else {
+            body += &format!(
+                "gl glBegin 4\ngl glVertex2f {x0} {y0}\ngl glVertex2f {x1} {y0}\ngl glVertex2f {x1} {y1}\ngl glVertex2f {x0} {y0}\ngl glVertex2f {x1} {y1}\ngl glVertex2f {x0} {y1}\ngl glEnd\n"
+            );
+        }
+        body += "glread 0 0 16 16 0x1908 0x1401 1024\nglerr";
+        gl_law_run(&body)
+    };
+    for (angle, rect) in [
+        (-13.0f32, [3.0f32, 2.0, 13.0, 6.0]),
+        (5.0, [3.0, 2.0, 13.0, 7.0]),
+        (17.0, [2.5, 2.25, 14.5, 5.45]),
+        (-17.0, [2.5, 2.25, 14.5, 5.45]),
+        (-5.0, [3.0, 2.0, 13.0, 7.0]),
+    ] {
+        let [x0, y0, x1, y1] = rect;
+        let rect_out = rect_case(angle, x0, y0, x1, y1, true);
+        let triangles_out = rect_case(angle, x0, y0, x1, y1, false);
+        assert_eq!(rect_out.last().unwrap(), "glerr 0", "rect angle {angle}");
+        assert_eq!(rect_out, triangles_out, "fogged rect angle {angle}, rect {rect:?}");
+        let read = rect_out[1].strip_prefix("read ").unwrap();
+        let distinct: std::collections::BTreeSet<_> = (0..read.len() / 8).map(|i| &read[i * 8..(i + 1) * 8]).collect();
+        assert!(distinct.len() > 2, "angle {angle}: fogged rectangle output has no second shaded color: {} {distinct:?}", distinct.len());
+    }
+}
 /// A new context's complete glGet table is the finite native reference table. The test rebuilds
 /// the same independent query matrix as the hardware survey: every documented parameter queried
 /// as integers, floats, booleans and doubles, on the color depths whose channel widths change
