@@ -3313,13 +3313,31 @@ fn strip_backgrounds(pixel: f32, lo: f32, hi: f32, [skip_lo, skip_hi]: [bool; 2]
     ].into_iter().flatten()
 }
 
+/// The clip blend's unrounded byte product `Mul8(x, f) = x f + (x f >> 8)`
+/// (D2D.CLIP.BLEND).
+pub fn clip_mul8(x: u8, f: u32) -> u32 {
+    let t = u32::from(x) * f;
+    t + (t >> 8)
+}
+
+/// A fractional clip strip's coverage as a byte: rounded to 1/256, then to the nearest byte,
+/// both ties up (D2D.CLIP.BLEND).
+pub fn clip_coverage_byte(background: f32) -> u32 {
+    let o256 = (background * 256.0 + 0.5).floor();
+    ((o256 * 255.0 / 256.0 + 0.5).floor() as u32).min(255)
+}
+
+/// One channel of an antialiased clip pop: `(Mul8(before, o) + Mul8(drawn, 255 - o) + 128) >> 8`
+/// held to a byte (D2D.CLIP.BLEND).
+pub fn clip_blend_channel(before: u8, drawn: u8, o: u32) -> u8 {
+    ((clip_mul8(before, o) + clip_mul8(drawn, 255 - o) + 128) >> 8).min(255) as u8
+}
+
 /// Quantize the strip's area and blend it with the saved background using WARP's integer lerp.
 fn blend_clip(pixel: &mut [u8; 4], destination: [u8; 4], background: f32) {
-    let o256 = (background * 256.0 + 0.5).floor();
-    let o = ((o256 * 255.0 / 256.0 + 0.5).floor() as u32).min(255);
+    let o = clip_coverage_byte(background);
     let source = *pixel;
-    let m8 = |x: u8, f: u32| { let t = u32::from(x) * f; t + (t >> 8) };
-    *pixel = std::array::from_fn(|c| ((m8(destination[c], o) + m8(source[c], 255 - o) + 128) >> 8).min(255) as u8);
+    *pixel = std::array::from_fn(|c| clip_blend_channel(destination[c], source[c], o));
 }
 
 /// a straight color (r, g, b, a as 0..255) as the premultiplied bytes Clear and an opaque brush

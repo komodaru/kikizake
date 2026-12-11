@@ -3,7 +3,6 @@
 # its line out; a new clause comes proven (tests/spec.rs unproven_only_shrinks).
 D2D.AREA.HUGE
 D2D.AREA.POLY
-D2D.CLIP.BLEND
 D2D.FILL.AACURVE
 D2D.FILL.CURVE
 D2D.FILL.HUGE

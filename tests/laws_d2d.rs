@@ -3308,6 +3308,264 @@ fn opacity_premultiplication_and_readback_are_exhaustive_on_byte_lattices() {
     }
 }
 
+/// Antialiased axis-aligned clip compositing is exact. The unrounded product and the byte lerp
+/// are checked over every byte triple and coverage byte; coverage quantization is checked on the
+/// complete exact 1/1024 lattice, including both tie-up steps. An independent strip/corner
+/// reference then reproduces full-frame clip/fill/pop results over a fractional rectangle
+/// lattice, nested clips with shared edges, and collapsed clips.
+#[test]
+fn antialiased_clip_pop_blending_is_exact() {
+    for x in 0u8..=255 {
+        for f in 0u32..=255 {
+            let t = u32::from(x) * f;
+            assert_eq!(clip_mul8(x, f), t + (t >> 8), "clip product {x} {f}");
+        }
+    }
+    let mut order_changes = 0usize;
+    for before in 0u8..=255 {
+        for drawn in 0u8..=255 {
+            for o in 0u32..=255 {
+                let raw = |x: u8, f: u32| {
+                    let t = u32::from(x) * f;
+                    t + (t >> 8)
+                };
+                let want = ((raw(before, o) + raw(drawn, 255 - o) + 128) >> 8).min(255) as u8;
+                assert_eq!(clip_blend_channel(before, drawn, o), want, "clip channel {before} {drawn} {o}");
+                if o < 255 {
+                    let forward = clip_blend_channel(before, clip_blend_channel(before, drawn, o), o + 1);
+                    let backward = clip_blend_channel(before, clip_blend_channel(before, drawn, o + 1), o);
+                    order_changes += usize::from(forward != backward);
+                }
+            }
+        }
+    }
+    assert!(order_changes > 1000, "ordered corner blends barely differ: {order_changes}");
+
+    // The exact binary lattice n/1024 reaches every 1/256 step and every tie in both rounding
+    // stages. Because o256 is integral there, the second rounding is integer arithmetic exactly.
+    for n in 0..=1024u32 {
+        let v = n as f32 / 1024.0;
+        let o256 = (n + 2) / 4;
+        let want = ((o256 * 255 + 128) / 256).min(255);
+        assert_eq!(clip_coverage_byte(v), want, "coverage lattice {n}");
+    }
+    assert_eq!(clip_coverage_byte(0.0), 0);
+    assert_eq!(clip_coverage_byte(1.0), 255);
+
+    #[derive(Clone)]
+    struct SavedClip {
+        r: [f32; 4],
+        per: bool,
+        before: Vec<[u8; 4]>,
+    }
+    let collapsed = |r: [f32; 4]| r[0] >= r[2] || r[1] >= r[3];
+    let surface = |r: [f32; 4], per: bool| {
+        let b = r.map(f64::from);
+        if !per {
+            return b.map(|v| (v - 0.5).ceil() as i64);
+        }
+        let b = if collapsed(r) { [b[0], b[1], b[0], b[1]] } else { b };
+        [b[0].floor() as i64, b[1].floor() as i64, b[2].ceil() as i64, b[3].ceil() as i64]
+    };
+    let intersect = |a: [i64; 4], b: [i64; 4]| [a[0].max(b[0]), a[1].max(b[1]), a[2].min(b[2]), a[3].min(b[3])];
+    let strips = |pixel: i64, lo: f32, hi: f32, skip: [bool; 2]| {
+        let pixel = pixel as f32;
+        let lo_pixel = lo.floor();
+        let hi_pixel = hi.ceil();
+        let low = if pixel == lo_pixel { lo - lo_pixel } else { 0.0 };
+        let high = if pixel == hi_pixel - 1.0 { hi_pixel - hi } else { 0.0 };
+        let mut out = Vec::new();
+        if low > 0.0 || high == 0.0 {
+            out.push(if skip[0] { 0.0 } else { low });
+        }
+        if high > 0.0 {
+            out.push(if skip[1] { 0.0 } else { high });
+        }
+        out
+    };
+    let reference = |w: usize, h: usize, bg: [u8; 4], drawn: [u8; 4], rects: &[([f32; 4], bool)], fills: &[bool]| {
+        let mut px = vec![bg; w * h];
+        let mut stack: Vec<SavedClip> = Vec::new();
+        for (i, &(r, per)) in rects.iter().enumerate() {
+            stack.push(SavedClip { r, per, before: px.clone() });
+            let mut inside = [0, 0, w as i64, h as i64];
+            for clip in &stack {
+                inside = intersect(inside, surface(clip.r, clip.per));
+            }
+            if fills[i] {
+                for y in inside[1].max(0)..inside[3].min(h as i64) {
+                    for x in inside[0].max(0)..inside[2].min(w as i64) {
+                        px[y as usize * w + x as usize] = drawn;
+                    }
+                }
+            }
+        }
+        while let Some(clip) = stack.pop() {
+            if !clip.per || collapsed(clip.r) {
+                continue;
+            }
+            let skip: [bool; 4] = std::array::from_fn(|s| stack.last().is_some_and(|p| p.per && p.r[s] == clip.r[s]));
+            let l = clip.r[0].max(0.0);
+            let t = clip.r[1].max(0.0);
+            let r = clip.r[2].min(w as f32);
+            let b = clip.r[3].min(h as f32);
+            let [x0, y0, x1, y1] = surface(clip.r, clip.per);
+            for y in 0..h as i64 {
+                for x in 0..w as i64 {
+                    if x < x0 || x >= x1 || y < y0 || y >= y1 {
+                        continue;
+                    }
+                    let horizontal = strips(x, l, r, [skip[0], skip[2]]);
+                    let vertical = strips(y, t, b, [skip[1], skip[3]]);
+                    let at = y as usize * w + x as usize;
+                    for by in &vertical {
+                        for bx in &horizontal {
+                            let coverage = 1.0 - (1.0 - bx) * (1.0 - by);
+                            let o = clip_coverage_byte(coverage);
+                            let source = px[at];
+                            let before = clip.before[at];
+                            px[at] = std::array::from_fn(|c| clip_blend_channel(before[c], source[c], o));
+                        }
+                    }
+                }
+            }
+        }
+        px.chunks(w).map(|row| row.iter().flat_map(|p| p.map(|v| format!("{v:02x}"))).collect::<String>()).collect::<Vec<_>>()
+    };
+
+    let rows = |out: &[String], h: usize| out.iter().skip_while(|line| !line.starts_with("px ")).skip(1).take(h).cloned().collect::<Vec<_>>();
+    let bg = [30u8, 125, 37, 255];
+    let drawn = [200u8, 80, 240, 255];
+    let all_fills = [true, true];
+    let draw = |rects: &[([f32; 4], bool)], fills: &[bool]| {
+        let mut text = String::from("d2target 8 6\nd2clear 37 125 30 255\n");
+        for (i, &(r, per)) in rects.iter().enumerate() {
+            let mode = if per { "per" } else { "aliased" };
+            text.push_str(&format!("d2clip {} {} {} {} {mode}\n", r[0], r[1], r[2], r[3]));
+            if fills[i] {
+                text.push_str("d2fill 0 0 8 6 240 80 200 255\n");
+            }
+        }
+        for _ in rects {
+            text.push_str("d2unclip\n");
+        }
+        text.push_str("d2read\n");
+        run(&text)
+    };
+
+    // Fractional and integral edges, edges outside the target, thin rectangles whose two edges
+    // round into one pixel, and corners in every combination. Each rectangle is an independent
+    // push/fill/pop sequence.
+    let xs = [-0.5f32, 0.0, 0.25, 0.5, 0.75, 1.25, 3.5, 6.75, 8.5];
+    let ys = [-0.25f32, 0.0, 0.5, 1.5, 3.25, 5.5, 6.5];
+    let mut rectangles = 0usize;
+    for &l in &xs {
+        for &r in &xs {
+            if l >= r {
+                continue;
+            }
+            for &t in &ys {
+                for &b in &ys {
+                    if t >= b {
+                        continue;
+                    }
+                    let rect = [([l, t, r, b], true)];
+                    let got = rows(&draw(&rect, &all_fills[..rect.len()]), 6);
+                    assert_eq!(got, reference(8, 6, bg, drawn, &rect, &all_fills[..rect.len()]), "clip rect {rect:?}");
+                    rectangles += 1;
+                }
+            }
+        }
+    }
+    assert!(rectangles > 500, "clip rectangle lattice too small: {rectangles}");
+
+    // The rectangle is transformed before clipping. With the exact quarter turn
+    // (x, y) -> (8 - y, x), [1.25, 0.5]-[6.25, 4.5] becomes the device rectangle below;
+    // the later identity transform makes the fill independent of the clip transform.
+    let transformed = run(concat!(
+        "d2target 8 6\nd2clear 37 125 30 255\n",
+        "d2xform 0 1 -1 0 8 0\nd2clip 1.25 0.5 6.25 4.5 per\n",
+        "d2xform 1 0 0 1 0 0\nd2fill 0 0 8 6 240 80 200 255\nd2unclip\nd2read\n"
+    ));
+    let transformed_rect = [([3.5f32, 1.25, 7.5, 6.25], true)];
+    assert_eq!(
+        rows(&transformed, 6),
+        reference(8, 6, bg, drawn, &transformed_rect, &all_fills[..transformed_rect.len()]),
+        "transformed clip bounds"
+    );
+
+    // Nested per-primitive clips. Sharing an edge makes that side's coverage zero at the inner
+    // pop, while its strip still participates in the corner product on the other axis.
+    let nested_cases: &[(&str, [[f32; 4]; 2])] = &[
+        ("distinct", [[1.25, 0.5, 7.25, 5.25], [2.5, 1.25, 6.5, 4.5]]),
+        ("shared-left", [[2.25, 0.5, 7.25, 5.25], [2.25, 1.25, 6.5, 4.5]]),
+        ("shared-corner", [[2.25, 1.25, 7.25, 5.25], [2.25, 1.25, 6.5, 4.5]]),
+        ("shared-right-bottom", [[1.25, 0.5, 6.5, 4.5], [2.5, 1.25, 6.5, 4.5]]),
+    ];
+    for (label, rects) in nested_cases {
+        let rects = rects.map(|r| (r, true));
+        let got = rows(&draw(&rects, &all_fills[..rects.len()]), 6);
+        assert_eq!(got, reference(8, 6, bg, drawn, &rects, &all_fills[..rects.len()]), "nested clip {label}");
+    }
+
+    // If the parent did not draw, the skipped inner edge is restored exactly once by the
+    // parent's own pop. Treating it as an ordinary inner edge restores that strip twice.
+    let selective = [([2.25f32, 0.5, 7.25, 5.25], true), ([2.25, 1.25, 6.5, 4.5], true)];
+    let selective_fills = [false, true];
+    let got = rows(&draw(&selective, &selective_fills), 6);
+    assert_eq!(
+        got,
+        reference(8, 6, bg, drawn, &selective, &selective_fills),
+        "shared edge restored by the parent pop"
+    );
+
+    // An aliased parent still clips the drawing, but it is not a previous antialiased clip for
+    // the shared-edge rule: the inner pop restores its shared side as an ordinary strip.
+    let mixed = [([2.25f32, 0.5, 7.25, 5.25], false), ([2.25, 1.25, 6.5, 4.5], true)];
+    let got = rows(&draw(&mixed, &all_fills[..mixed.len()]), 6);
+    assert_eq!(got, reference(8, 6, bg, drawn, &mixed, &all_fills[..mixed.len()]), "nested clip with an aliased parent");
+
+    // Ordering is observable in integer rounding: at this corner the horizontal strips are
+    // 1/8, 1/8 and the vertical strips 1/8, 1/4. Top-to-bottom then left-to-right gives byte 2
+    // from black toward 6; the transposed order gives 1.
+    let ordering_rect = [([0.125f32, 0.125, 0.875, 0.75], true)];
+    let ordering = run(concat!(
+        "d2target 8 6\nd2clear 0 0 0 255\n",
+        "d2clip 0.125 0.125 0.875 0.75 per\n",
+        "d2fill 0 0 8 6 6 6 6 255\nd2unclip\nd2read\n"
+    ));
+    let want = reference(8, 6, [0, 0, 0, 255], [6, 6, 6, 255], &ordering_rect, &all_fills[..ordering_rect.len()]);
+    assert_eq!(rows(&ordering, 6), want, "clip corner ordering");
+    assert_eq!(&want[0][..8], "020202ff", "corner order is not observable");
+
+    // A collapsed per-primitive clip keeps one unblended pixel only when both collapsed
+    // coordinates are fractional. Integral collapse is empty; after the pop there is no strip.
+    for (label, rect, filled) in [
+        ("point", [2.25f32, 1.5, 2.25, 1.5], Some((2usize, 1usize))),
+        ("integral-x", [2.0, 1.5, 2.0, 1.5], None),
+        ("integral-y", [2.25, 1.0, 2.25, 1.0], None),
+        ("outside", [9.25, 1.5, 9.25, 1.5], None),
+    ] {
+        let rects = [(rect, true)];
+        let got = rows(&draw(&rects, &all_fills[..rects.len()]), 6);
+        let want = reference(8, 6, bg, drawn, &rects, &all_fills[..rects.len()]);
+        assert_eq!(got, want, "collapsed clip {label}");
+        if let Some((x, y)) = filled {
+            assert_eq!(&want[y][x * 8..x * 8 + 8], "c850f0ff", "collapsed pixel {label}");
+        }
+    }
+
+    // The surviving collapsed pixel must also be inside the parent clip. The inside case leaves
+    // one unblended pixel; the outside case leaves only the parent's own drawn interior/strips.
+    for (label, rects) in [
+        ("inside-parent", [([2.0f32, 1.0, 6.0, 5.0], true), ([3.25, 2.5, 3.25, 2.5], true)]),
+        ("outside-parent", [([2.0f32, 1.0, 6.0, 5.0], true), ([1.25, 2.5, 1.25, 2.5], true)]),
+    ] {
+        let got = rows(&draw(&rects, &all_fills[..rects.len()]), 6);
+        assert_eq!(got, reference(8, 6, bg, drawn, &rects, &all_fills[..rects.len()]), "collapsed clip {label}");
+    }
+}
+
 /// Aliased clips include pixel centers in their left/top edge and exclude the right/bottom edge;
 /// a world transform first turns the clip rectangle into the bounds of its transformed corners.
 #[test]
