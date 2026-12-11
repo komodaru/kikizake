@@ -1578,6 +1578,13 @@ tests/laws_opengl.rs::perspective_w_vertex_clipping_is_exhaustive exhaustive GL.
 tests/laws_opengl.rs::perspective_culling_follows_the_cut_facing exhaustive GL.RASTER.PERSPECTIVE
 tests/laws_opengl.rs::perspective_raster_position_division_and_validity_are_exact exhaustive GL.RASTER.PERSPECTIVE
 tests/laws_opengl.rs::perspective_fog_uses_eye_z_not_divided_z exhaustive GL.RASTER.PERSPECTIVE
+tests/laws_opengl.rs::polygon_mode_draws_the_cut_polygon_as_lines_and_points exhaustive GL.RASTER.POLYGON.MODE
+tests/laws_opengl.rs::polygon_mode_dispatch_follows_facing_after_culling exhaustive GL.RASTER.POLYGON.MODE
+tests/laws_opengl.rs::polygon_mode_flat_corners_are_the_provoking_color exhaustive GL.RASTER.POLYGON.MODE
+tests/laws_opengl.rs::polygon_mode_offsets_follow_the_fan_triangles exhaustive GL.RASTER.POLYGON.MODE
+tests/laws_opengl.rs::polygon_mode_point_offsets_follow_the_fan_triangles exhaustive GL.RASTER.POLYGON.MODE
+tests/laws_opengl.rs::polygon_mode_stipple_restarts_at_each_polygon exhaustive GL.RASTER.POLYGON.MODE
+tests/laws_opengl.rs::polygon_mode_wide_and_smooth_edges_draw_as_a_line_loop exhaustive GL.RASTER.POLYGON.MODE
 tests/laws_opengl.rs::display_list_native_case_matrix_is_exact native GL.LIST
 tests/laws_opengl.rs::vertex_array_native_case_matrix_is_exact native GL.ARRAY
 tests/laws_opengl.rs::texture_native_case_matrix_is_exact native GL.RASTER.TEXTURE GL.RASTER.TEXTURE.FAST GL.RASTER.TEXTURE.FILTER GL.RASTER.TEXTURE.PRIM

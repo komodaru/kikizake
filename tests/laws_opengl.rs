@@ -7474,6 +7474,460 @@ glerr");
     assert_eq!(stray, bare, "outside-begin w");
 }
 
+/// A polygon in GL_LINE or GL_POINT mode is the polygon cut to the view volume first, its
+/// corners then drawn as a GL_LINE_LOOP or GL_POINTS of the cut corners, colors interpolated
+/// through the cut in clip coordinates. The oracle independently performs the six-plane cut
+/// carrying the corners' colors, then replays the cut corners as the plain primitive; the
+/// lattice straddles every plane in both directions, with whole triangles inside, outside and
+/// on the plane boundaries.
+#[test]
+fn polygon_mode_draws_the_cut_polygon_as_lines_and_points() {
+    let f32text = |v: f32| format!("{v:?}");
+    // The independent clip oracle, carrying three color channels with the four clip coordinates.
+    let clip_colored = |tri: &[[f32; 4]], colors: &[[f32; 3]]| -> (Vec<[f32; 4]>, Vec<[f32; 3]>) {
+        let mut all: Vec<[f32; 7]> = zip_eq(tri.iter(), colors.iter()).map(|(v, c)| [v[0], v[1], v[2], v[3], c[0], c[1], c[2]]).collect();
+        for (axis, sign) in [(0usize, -1.0f32), (0, 1.0), (1, -1.0), (1, 1.0), (2, -1.0), (2, 1.0)] {
+            let mut out = Vec::new();
+            let n = all.len();
+            for i in 0..n {
+                let a = all[(i + n - 1) % n];
+                let b = all[i];
+                let (da, db) = (a[3] - sign * a[axis], b[3] - sign * b[axis]);
+                if (da >= 0.0) != (db >= 0.0) {
+                    let (inside, outside, di, dout) = if da >= 0.0 { (a, b, da, db) } else { (b, a, db, da) };
+                    let t = di / (di - dout);
+                    out.push(std::array::from_fn(|k| inside[k] + t * (outside[k] - inside[k])));
+                }
+                if db >= 0.0 { out.push(b); }
+            }
+            all = out;
+        }
+        (all.iter().map(|p| [p[0], p[1], p[2], p[3]]).collect(), all.iter().map(|p| [p[4], p[5], p[6]]).collect())
+    };
+    let emit = |mode: u32, vertices: &[[f32; 4]], colors: &[[f32; 3]], poly_mode: Option<u32>| {
+        let mut body = String::from("gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glMatrixMode 0x1700
+gl glClear 0x4000
+");
+        if let Some(m) = poly_mode { body += &format!("gl glPolygonMode 0x408 {m}
+"); }
+        body += &format!("gl glBegin {mode}");
+        for (v, c) in zip_eq(vertices.iter(), colors.iter()) {
+            body += &format!("
+gl glColor3f {} {} {}", f32text(c[0]), f32text(c[1]), f32text(c[2]));
+            body += &format!("
+gl glVertex4f {} {} {} {}", f32text(v[0]), f32text(v[1]), f32text(v[2]), f32text(v[3]));
+        }
+        body += "
+gl glEnd
+glread 0 0 16 16 0x1908 0x1401 1024
+glerr";
+        gl_law_run(&body)
+    };
+    // A deterministic lattice of w = 1 triangles with coordinates quantized to multiples of
+    // 0.25 in [-1.75, 1.75]: some inside, some straddling, some fully outside the volume. The
+    // quantization makes most plane crossings exact in float32, so their cut corners land on
+    // the plane bitwise and the replayed primitive is not cut again; the inexact rest is
+    // filtered out by the bit-stability check below (a cut corner a rounding step past the
+    // plane is outside the measured semantics: replaying it through the pipeline clips again,
+    // on the z planes dropping whole edges the polygon path draws in window coordinates).
+    let mut state = 0x39af_7712u32;
+    let mut next = || {
+        state = state.wrapping_mul(1664525).wrapping_add(1013904223);
+        (state >> 8) as f32 / 16_777_216.0
+    };
+    let mut triangles: Vec<Vec<[f32; 4]>> = Vec::new();
+    for _ in 0..28 {
+        let mut tri = Vec::new();
+        for _ in 0..3 {
+            let q = |v: f32| (v * 15.0 - 7.0).round() * 0.25;
+            let (x, y, z) = (q(next()), q(next()), q(next()));
+            tri.push([x, y, z, 1.0]);
+        }
+        triangles.push(tri);
+    }
+    triangles.extend([
+        // fully inside
+        vec![[-0.5, -0.5, 0.0, 1.0], [0.5, -0.5, 0.0, 1.0], [0.0, 0.5, 0.0, 1.0]],
+        // fully outside, left
+        vec![[-1.5, -0.5, 0.0, 1.0], [-1.2, 0.5, 0.0, 1.0], [-1.4, 0.2, 0.0, 1.0]],
+        // fully outside, far z
+        vec![[-0.5, -0.5, 1.5, 1.0], [0.5, -0.5, 1.5, 1.0], [0.0, 0.5, 1.5, 1.0]],
+        // corners exactly on the planes
+        vec![[-1.0, -0.5, 0.0, 1.0], [1.0, -0.5, 0.0, 1.0], [0.0, 1.0, 0.0, 1.0]],
+        vec![[-1.0, 0.0, -1.0, 1.0], [1.0, 0.0, 1.0, 1.0], [0.0, 1.0, 0.0, 1.0]],
+        // one corner past each plane in turn
+        vec![[-1.5, 0.0, 0.0, 1.0], [0.5, -0.5, 0.0, 1.0], [0.0, 0.5, 0.0, 1.0]],
+        vec![[1.5, 0.0, 0.0, 1.0], [-0.5, -0.5, 0.0, 1.0], [0.0, 0.5, 0.0, 1.0]],
+        vec![[0.0, -1.5, 0.0, 1.0], [0.5, 0.5, 0.0, 1.0], [-0.5, 0.5, 0.0, 1.0]],
+        vec![[0.0, 1.5, 0.0, 1.0], [0.5, -0.5, 0.0, 1.0], [-0.5, -0.5, 0.0, 1.0]],
+        vec![[0.0, 0.0, -1.5, 1.0], [0.5, -0.5, 0.0, 1.0], [0.0, 0.5, 0.0, 1.0]],
+        vec![[0.0, 0.0, 1.5, 1.0], [0.5, -0.5, 0.0, 1.0], [0.0, 0.5, 0.0, 1.0]],
+        // two corners out, cutting two edges and adding a corner on the plane
+        vec![[-1.5, -0.5, 0.0, 1.0], [-1.3, 0.5, 0.0, 1.0], [0.2, 0.0, 0.0, 1.0]],
+    ]);
+    let colors: Vec<[f32; 3]> = vec![[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]];
+    let stable = |cutv: &[[f32; 4]], cutc: &[[f32; 3]]| {
+        let (re, _) = clip_colored(cutv, cutc);
+        re.len() == cutv.len() && zip_eq(re.iter(), cutv.iter()).all(|(a, b)| zip_eq(a.iter(), b.iter()).all(|(x, y)| x.to_bits() == y.to_bits()))
+    };
+    let (mut inside, mut outside, mut cut_through, mut skipped) = (0, 0, 0, 0);
+    for tri in &triangles {
+        let (cutv, cutc) = clip_colored(tri, &colors);
+        if !stable(&cutv, &cutc) {
+            skipped += 1;
+            continue;
+        }
+        if cutv.len() == 3 { inside += 1; }
+        if cutv.is_empty() { outside += 1; }
+        if cutv.len() > 3 { cut_through += 1; }
+        for (poly_mode, plain) in [(0x1b01u32, 2u32), (0x1b00, 0)] {
+            let actual = emit(4, tri, &colors, Some(poly_mode));
+            let expected = emit(plain, &cutv, &cutc, None);
+            assert_eq!(actual, expected, "mode {poly_mode:#x} triangle {tri:?} cut {cutv:?}");
+        }
+    }
+    assert!(inside >= 3 && outside >= 1 && cut_through >= 3, "lattice too weak: inside {inside} outside {outside} cut {cut_through} skipped {skipped}");
+}
+
+/// The way a polygon faces decides which of the two polygon modes draws it, and culling by
+/// that facing runs first: front and back modes set independently, triangles of both turns,
+/// with culling off, on the back and on the front. The oracle is the signed area of the
+/// corners' divided positions, positive exactly when the turn is counter-clockwise.
+/// The way a polygon faces decides which of the two polygon modes draws it, and culling by
+/// that facing runs first: the front and back modes set independently through glPolygonMode's
+/// face, triangles of both turns, with culling off, on the back and on the front. The oracle
+/// is the signed area of the corners' divided positions, positive exactly when the turn is
+/// counter-clockwise.
+#[test]
+fn polygon_mode_dispatch_follows_facing_after_culling() {
+    let f32text = |v: f32| format!("{v:?}");
+    let emit = |setup: &str, mode: u32, vertices: &[[f32; 4]]| {
+        let mut body = String::from("gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glMatrixMode 0x1700
+gl glClear 0x4000
+");
+        body += setup;
+        body += &format!("gl glColor3f 1 0 0
+gl glBegin {mode}");
+        for v in vertices {
+            body += &format!("
+gl glVertex4f {} {} {} {}", f32text(v[0]), f32text(v[1]), f32text(v[2]), f32text(v[3]));
+        }
+        body += "
+gl glEnd
+glread 0 0 16 16 0x1908 0x1401 1024
+glerr";
+        gl_law_run(&body)
+    };
+    let area = |tri: &[[f32; 4]]| {
+        let w: Vec<[f64; 2]> = tri.iter().map(|c| [f64::from(c[0] * (1.0 / c[3])), f64::from(c[1] * (1.0 / c[3]))]).collect();
+        zip_eq(w.iter(), w.iter().cycle().skip(1).take(w.len())).map(|(a, b)| a[0] * b[1] - b[0] * a[1]).sum::<f64>()
+    };
+    // Counter-clockwise and clockwise triangles inside the volume (identity matrices: the
+    // divided positions are the submitted coordinates).
+    let ccw: Vec<[f32; 4]> = vec![[-0.6, -0.6, 0.0, 1.0], [0.6, -0.6, 0.0, 1.0], [0.0, 0.6, 0.0, 1.0]];
+    let cw: Vec<[f32; 4]> = vec![[-0.6, 0.6, 0.0, 1.0], [0.6, 0.6, 0.0, 1.0], [0.0, -0.6, 0.0, 1.0]];
+    assert!(area(&ccw) > 0.0 && area(&cw) < 0.0, "fixture orientation");
+    let mut checked = 0;
+    for cull in [None, Some(0x405u32), Some(0x404)] {
+        // The faces set apart: front GL_LINE back GL_POINT, and the reverse.
+        for (front_mode, back_mode) in [(0x1b01u32, 0x1b00u32), (0x1b00, 0x1b01)] {
+            for tri in [&ccw, &cw] {
+                let front = area(tri) > 0.0;
+                let culled = match cull {
+                    None => false,
+                    Some(0x405) => !front, // GL_BACK culls the back-facing
+                    _ => front,            // GL_FRONT culls the front-facing
+                };
+                let mode = if front { front_mode } else { back_mode };
+                let mut setup = String::new();
+                if let Some(c) = cull {
+                    setup += &format!("gl glEnable 0xb44
+gl glCullFace {c}
+");
+                }
+                setup += &format!("gl glPolygonMode 0x404 {front_mode}
+gl glPolygonMode 0x405 {back_mode}
+");
+                let actual = emit(&setup, 4, tri);
+                let expected = if culled {
+                    emit(&setup, 4, &[])
+                } else {
+                    let plain = if mode == 0x1b01 { 2 } else { 0 };
+                    emit("", plain, tri)
+                };
+                assert_eq!(actual, expected, "cull {cull:?} front {front} mode {mode:#x} tri {tri:?}");
+                checked += 1;
+            }
+        }
+    }
+    assert_eq!(checked, 12);
+}
+
+/// Flat-shaded polygon outlines and corners are every one in the provoking vertex's color
+/// (the last corner of a triangle), not the per-edge colors a flat GL_LINE_LOOP would use;
+/// smooth-shaded ones keep their corners' own colors through the same draw.
+#[test]
+fn polygon_mode_flat_corners_are_the_provoking_color() {
+    let f32text = |v: f32| format!("{v:?}");
+    let emit = |setup: &str, mode: u32, vertices: &[[f32; 4]], colors: &[[f32; 3]]| {
+        let mut body = String::from("gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glMatrixMode 0x1700
+gl glClear 0x4000
+");
+        body += setup;
+        body += &format!("gl glBegin {mode}");
+        for (v, c) in zip_eq(vertices.iter(), colors.iter()) {
+            body += &format!("
+gl glColor3f {} {} {}", f32text(c[0]), f32text(c[1]), f32text(c[2]));
+            body += &format!("
+gl glVertex4f {} {} {} {}", f32text(v[0]), f32text(v[1]), f32text(v[2]), f32text(v[3]));
+        }
+        body += "
+gl glEnd
+glread 0 0 16 16 0x1908 0x1401 1024
+glerr";
+        gl_law_run(&body)
+    };
+    let tri: Vec<[f32; 4]> = vec![[-0.7, -0.6, 0.0, 1.0], [0.7, -0.5, 0.0, 1.0], [0.1, 0.75, 0.0, 1.0]];
+    let colors: Vec<[f32; 3]> = vec![[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]];
+    for (poly_mode, plain) in [(0x1b01u32, 2u32), (0x1b00, 0)] {
+        // flat: the provoking corner is the last one — blue; the oracle recolors every corner.
+        let flat_setup = format!("gl glShadeModel 0x1d00
+gl glPolygonMode 0x408 {poly_mode}
+");
+        let actual = emit(&flat_setup, 4, &tri, &colors);
+        let provoking: Vec<[f32; 3]> = vec![colors[2]; 3];
+        let expected = emit("", plain, &tri, &provoking);
+        assert_eq!(actual, expected, "flat mode {poly_mode:#x}");
+        // the first or middle corner's color instead: must differ, proving the choice decisive
+        let wrong: Vec<[f32; 3]> = vec![colors[0]; 3];
+        assert_ne!(actual, emit("", plain, &tri, &wrong), "provoking not decisive {poly_mode:#x}");
+        // smooth: the corners' own colors, as the plain primitive's
+        let smooth_setup = format!("gl glShadeModel 0x1d01
+gl glPolygonMode 0x408 {poly_mode}
+");
+        let actual = emit(&smooth_setup, 4, &tri, &colors);
+        let expected = emit("", plain, &tri, &colors);
+        assert_eq!(actual, expected, "smooth mode {poly_mode:#x}");
+    }
+}
+
+/// Under GL_POLYGON_OFFSET_LINE and a depth test, each edge of a polygon's outline is drawn
+/// with the offset of its own fan triangle: v0 v1 and v1 v2 the first triangle's, vk vk+1 the
+/// one of (v0, vk, vk+1). The oracle is compositional: a triangle alone in line mode offsets
+/// every edge by its own fan triangle, so the quad's outline must equal the two fan triangles'
+/// outer edges drawn apart, each closing diagonal suppressed by its edge flag.
+#[test]
+fn polygon_mode_offsets_follow_the_fan_triangles() {
+    let f32text = |v: f32| format!("{v:?}");
+    let v4 = |v: &[[f32; 4]], flags: Option<&[bool]>| -> String {
+        let mut out = String::new();
+        for (k, c) in v.iter().enumerate() {
+            if let Some(f) = flags {
+                out += &format!("gl glEdgeFlag {}
+", if f[k] { 1 } else { 0 });
+            }
+            out += &format!("gl glVertex4f {} {} {} {}
+", f32text(c[0]), f32text(c[1]), f32text(c[2]), f32text(c[3]));
+        }
+        out
+    };
+    let head = "gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glMatrixMode 0x1700
+gl glEnable 0xb71
+gl glDepthFunc 0x207
+gl glEnable 0x2a02
+gl glPolygonOffset 5 3
+gl glPolygonMode 0x408 0x1b01
+gl glClear 0x4100
+gl glColor3f 1 0 0
+";
+    let v0 = [-0.7f32, -0.7, 0.0, 1.0];
+    let v1 = [0.7, -0.5, 0.0, 1.0];
+    let v2 = [0.5, 0.7, 0.8, 1.0];
+    let v3 = [-0.6, 0.6, 0.3, 1.0];
+    // The quad outline, every edge its fan triangle's offset.
+    let quad = gl_law_run(&format!("{head}gl glBegin 7
+{}gl glEnd
+glread 0 0 16 16 0x1902 0x1405 1024
+glerr", v4(&[v0, v1, v2, v3], None)));
+    // The composite oracle: fan triangle one (v0, v1, v2) without its closing edge v2 v0, then
+    // fan triangle two (v0, v2, v3) without its closing edge v0 v2, into the one buffer.
+    let fan1 = format!("gl glBegin 4
+{}gl glEnd
+", v4(&[v0, v1, v2], Some(&[true, true, false])));
+    let fan2 = format!("gl glBegin 4
+{}gl glEnd
+", v4(&[v0, v2, v3], Some(&[false, true, true])));
+    let composite = gl_law_run(&format!("{head}{fan1}{fan2}glread 0 0 16 16 0x1902 0x1405 1024
+glerr"));
+    assert_eq!(quad, composite, "fan offsets composite");
+    // Decisive control: both fan triangles' full outlines differ from the quad's — the closing
+    // diagonals and the fan assignment matter.
+    let full = gl_law_run(&format!("{head}gl glBegin 4
+{}gl glEnd
+gl glBegin 4
+{}gl glEnd
+glread 0 0 16 16 0x1902 0x1405 1024
+glerr", v4(&[v0, v1, v2], None), v4(&[v0, v2, v3], None)));
+    assert_ne!(quad, full, "control insensitive");
+    // And the offsets themselves are in effect: the same draws without them differ.
+    let plain_head = head.replace("gl glEnable 0x2a02
+", "");
+    let unoffset = gl_law_run(&format!("{plain_head}gl glBegin 7
+{}gl glEnd
+glread 0 0 16 16 0x1902 0x1405 1024
+glerr", v4(&[v0, v1, v2, v3], None)));
+    assert_ne!(quad, unoffset, "offsets invisible");
+}
+
+/// A stippled polygon outline runs one counter from 0 at each polygon, on from edge to edge:
+/// two triangles of one glBegin each restart the pattern where two separate line loops would,
+/// while the edges within one polygon carry the count across.
+#[test]
+fn polygon_mode_stipple_restarts_at_each_polygon() {
+    let f32text = |v: f32| format!("{v:?}");
+    let head = "gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glMatrixMode 0x1700
+gl glEnable 0xb24
+gl glLineStipple 1 0x1f1f
+gl glPolygonMode 0x408 0x1b01
+gl glClear 0x4000
+gl glColor3f 1 0 0
+";
+    let verts = |tri: &[[f32; 3]]| -> String {
+        tri.iter().map(|c| format!("gl glVertex2f {} {}
+", f32text(c[0]), f32text(c[1]))).collect()
+    };
+    let t1: [[f32; 3]; 3] = [[-0.8, -0.7, 0.0], [0.75, -0.7, 0.0], [0.0, -0.1, 0.0]];
+    let t2: [[f32; 3]; 3] = [[-0.8, 0.15, 0.0], [0.75, 0.15, 0.0], [0.0, 0.8, 0.0]];
+    let pair = gl_law_run(&format!("{head}gl glBegin 4
+{}{}gl glEnd
+glread 0 0 16 16 0x1908 0x1401 1024
+glerr", verts(&t1), verts(&t2)));
+    // The oracle: each triangle as its own line loop, the stipple counter restarting with the
+    // begin — as the polygon-mode pair must.
+    let loops = gl_law_run(&format!("{head}gl glBegin 2
+{}gl glEnd
+gl glBegin 2
+{}gl glEnd
+glread 0 0 16 16 0x1908 0x1401 1024
+glerr", verts(&t1), verts(&t2)));
+    assert_eq!(pair, loops, "stipple restarts per polygon");
+}
+
+/// GL_POLYGON_OFFSET_POINT offsets the corners alike, each corner the offset of the edge from
+/// it — the same fan grouping as the outline edges.
+#[test]
+fn polygon_mode_point_offsets_follow_the_fan_triangles() {
+    let f32text = |v: f32| format!("{v:?}");
+    let v4 = |v: &[[f32; 4]], flags: Option<&[bool]>| -> String {
+        let mut out = String::new();
+        for (k, c) in v.iter().enumerate() {
+            if let Some(f) = flags {
+                out += &format!("gl glEdgeFlag {}
+", if f[k] { 1 } else { 0 });
+            }
+            out += &format!("gl glVertex4f {} {} {} {}
+", f32text(c[0]), f32text(c[1]), f32text(c[2]), f32text(c[3]));
+        }
+        out
+    };
+    let head = "gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glMatrixMode 0x1700
+gl glEnable 0xb71
+gl glDepthFunc 0x207
+gl glEnable 0x2a01
+gl glPolygonOffset 5 3
+gl glPolygonMode 0x408 0x1b00
+gl glClear 0x4100
+gl glColor3f 1 0 0
+";
+    let v0 = [-0.7f32, -0.7, 0.0, 1.0];
+    let v1 = [0.7, -0.5, 0.0, 1.0];
+    let v2 = [0.5, 0.7, 0.8, 1.0];
+    let v3 = [-0.6, 0.6, 0.3, 1.0];
+    let quad = gl_law_run(&format!("{head}gl glBegin 7
+{}gl glEnd
+glread 0 0 16 16 0x1902 0x1405 1024
+glerr", v4(&[v0, v1, v2, v3], None)));
+    // Every corner of a triangle alone in point mode is offset by the triangle's own fan — so
+    // the quad's corners are exactly the two fan triangles' corners together.
+    let fan1 = format!("gl glBegin 4
+{}gl glEnd
+", v4(&[v0, v1, v2], Some(&[true, true, false])));
+    let fan2 = format!("gl glBegin 4
+{}gl glEnd
+", v4(&[v0, v2, v3], Some(&[false, true, true])));
+    let composite = gl_law_run(&format!("{head}{fan1}{fan2}glread 0 0 16 16 0x1902 0x1405 1024
+glerr"));
+    assert_eq!(quad, composite, "point fan offsets composite");
+    // Decisive control: without offsets the corners sit at other depths.
+    let plain_head = head.replace("gl glEnable 0x2a01
+", "");
+    let unoffset = gl_law_run(&format!("{plain_head}gl glBegin 7
+{}gl glEnd
+glread 0 0 16 16 0x1902 0x1405 1024
+glerr", v4(&[v0, v1, v2, v3], None)));
+    assert_ne!(quad, unoffset, "offsets invisible");
+}
+
+/// Wide and antialiased polygon outlines are drawn as a GL_LINE_LOOP of the cut polygon is:
+/// the same frames come out of replaying the corners as a plain line loop under the same line
+/// state, widths of 1.5 and 4 and the smooth hint each.
+#[test]
+fn polygon_mode_wide_and_smooth_edges_draw_as_a_line_loop() {
+    let f32text = |v: f32| format!("{v:?}");
+    let emit = |setup: &str, mode: u32, vertices: &[[f32; 4]]| {
+        let mut body = String::from("gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glMatrixMode 0x1700
+gl glClear 0x4000
+");
+        body += setup;
+        body += &format!("gl glColor3f 1 0 0
+gl glBegin {mode}");
+        for v in vertices {
+            body += &format!("
+gl glVertex4f {} {} {} {}", f32text(v[0]), f32text(v[1]), f32text(v[2]), f32text(v[3]));
+        }
+        body += "
+gl glEnd
+glread 0 0 16 16 0x1908 0x1401 1024
+glerr";
+        gl_law_run(&body)
+    };
+    let tri: Vec<[f32; 4]> = vec![[-0.7, -0.6, 0.0, 1.0], [0.7, -0.5, 0.0, 1.0], [0.1, 0.75, 0.0, 1.0]];
+    // one corner past the left plane: the cut polygon's edges, wide or smooth alike
+    let straddling: Vec<[f32; 4]> = vec![[-1.5, -0.6, 0.0, 1.0], [0.7, -0.5, 0.0, 1.0], [0.1, 0.75, 0.0, 1.0]];
+    let mut checked = 0;
+    for line_setup in ["gl glLineWidth 1.5
+", "gl glLineWidth 4
+", "gl glEnable 0xb20
+", "gl glEnable 0xb20
+gl glLineWidth 2.5
+"] {
+        for tri in [&tri, &straddling] {
+            let cut = clip_homogeneous(tri);
+            let poly_setup = format!("{line_setup}gl glPolygonMode 0x408 0x1b01
+");
+            let actual = emit(&poly_setup, 4, tri);
+            let expected = emit(line_setup, 2, &cut);
+            assert_eq!(actual, expected, "setup {line_setup:?} tri {tri:?}");
+            checked += 1;
+        }
+    }
+    assert_eq!(checked, 8);
+}
+
 /// With a corner at or behind the eye (clip w <= 0), face culling is decided by the facing of
 /// the polygon AFTER it is cut to the view volume; otherwise by the facing of the uncut corners,
 /// each position divided by its own w in float32 and the area summed in float64. The oracle is
