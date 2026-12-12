@@ -74,13 +74,39 @@ fn boolean(v: &mut u32, id: crate::spec::ClauseId) {
     *v = (*v != 0) as u32;
 }
 
+fn ok(condition: bool, id: crate::spec::ClauseId) -> Option<()> {
+    hit(id);
+    condition.then_some(())
+}
+
+fn validate_lod(bias: f32, min: f32, max: f32) -> Option<()> {
+    if bias.is_nan() {
+        hit(clause::D3D11_SAMPLER_BIASNAN);
+    } else if (15.98..=16.01).contains(&bias.abs()) {
+        hit(clause::D3D11_SAMPLER_BIASEDGE);
+    }
+    ok((-16.0..=15.99).contains(&bias), clause::D3D11_SAMPLER_BIAS)?;
+    ok(!min.is_nan(), clause::D3D11_SAMPLER_LOD)?;
+    if max.is_nan() {
+        hit(clause::D3D11_SAMPLER_MAXLODNAN);
+    }
+    ok(!max.is_nan(), clause::D3D11_SAMPLER_LOD)
+}
+
+/// Compare the model's float comparisons against the binary32 ordering
+/// of the measured endpoints, including infinities and every NaN payload.
+#[cfg(kani)]
+#[kani::proof]
+fn lod_bit_patterns() {
+    let (bias, min, max): (u32, u32, u32) = (kani::any(), kani::any(), kani::any());
+    let in_range = bias <= 0x417f_d70a || (0x8000_0000..=0xc180_0000).contains(&bias);
+    let number = |v: u32| v & 0x7fff_ffff <= 0x7f80_0000;
+    assert_eq!(validate_lod(f(bias), f(min), f(max)).is_some(), in_range && number(min) && number(max));
+}
+
 /// Some(the description GetDesc gives) when Create... accepts `d`, None when it refuses it
 pub fn normalize(k: Kind, d: &[u32]) -> Option<Vec<u32>> {
     let mut d = d.to_vec();
-    let ok = |c: bool, id: crate::spec::ClauseId| {
-        hit(id);
-        c.then_some(())
-    };
     match k {
         Blend => {
             boolean(&mut d[0], clause::D3D11_BLEND_BOOL);
@@ -175,18 +201,7 @@ pub fn normalize(k: Kind, d: &[u32]) -> Option<Vec<u32>> {
                 hit(clause::D3D11_SAMPLER_CMP);
                 d[6] = 1;
             }
-            let bias = f(d[4]);
-            if bias.is_nan() {
-                hit(clause::D3D11_SAMPLER_BIASNAN);
-            } else if bias.abs() >= 15.98 && bias.abs() <= 16.01 {
-                hit(clause::D3D11_SAMPLER_BIASEDGE);
-            }
-            ok((-16.0..=15.99).contains(&bias), clause::D3D11_SAMPLER_BIAS)?;
-            ok(!f(d[11]).is_nan(), clause::D3D11_SAMPLER_LOD)?;
-            if f(d[12]).is_nan() {
-                hit(clause::D3D11_SAMPLER_MAXLODNAN);
-            }
-            ok(!f(d[12]).is_nan(), clause::D3D11_SAMPLER_LOD)?;
+            validate_lod(f(d[4]), f(d[11]), f(d[12]))?;
             if d[1..4].contains(&4) {
                 hit(clause::D3D11_SAMPLER_BORDERKEEP);
             } else {

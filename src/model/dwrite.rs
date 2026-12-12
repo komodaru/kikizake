@@ -70,7 +70,7 @@ pub fn metrics(p: &Parsed) -> Metrics {
             m.stpos = o.strike.1;
             m.stthick = o.strike.0 as u16;
             let s = o.script;
-            m.sub = [s[2], -s[3], s[0], s[1]];
+            m.sub = [s[2], s[3].wrapping_neg(), s[0], s[1]];
             m.sup = [s[6], s[7], s[4], s[5]];
             if o.version >= 2 {
                 hit(clause::DW_METRICS_OS2V2);
@@ -669,13 +669,10 @@ impl Dwrite {
                     // origin less the advance height rounded half away to 16.16 and to 26.6,
                     // then rounded to the pixel; the advance width see phantom_px, but the
                     // classic one below 256 ppem the 16.16 truncated scale's)
-                    let p3 = |v: i32| (raster::direct(v as i64, ppem, upm) + 32) & !63;
-                    let pxv = |v: i32| p3(v) >> 6;
-                    let pxa = |o: i32, h: i32| {
-                        let n = -(h as i64) * (ppem << 16);
-                        let h16 = if n >= 0 { (n + upm / 2) / upm } else { -((upm / 2 - n) / upm) };
-                        (p3(o) - ((p3(o) + 32 + ((h16 + 0x200) >> 10)) & !63)) >> 6
-                    };
+                    let pxv = |v: i32| (raster::direct(i64::from(v), ppem, upm) + 32) >> 6;
+                    // The snapped origin is a whole pixel. It cancels when the
+                    // endpoint is subtracted, leaving a signed phantom advance.
+                    let pxa = |h: i32| -phantom_px(-i64::from(h), ppem, upm, Step::Pixel);
                     let classic = !nat && !sideways && ppem <= 255;
                     let px = |v: i32| match (nat, sideways) {
                         (_, true) => phantom_px(v as i64, ppem, upm, Step::Pixel),
@@ -704,7 +701,7 @@ impl Dwrite {
                         let (nx, ny) = if sideways { (1, 6) } else { (6, 1) };
                         let bb = raster::black_box(p, ppem, *gid, nx, ny)?.unwrap_or((0, 0, 0, 0));
                         let o = vorg.unwrap_or(g.voy);
-                        let (advp, voyp, advhp) = (px(g.adv as i32), pxv(o), pxa(o, vadv.unwrap_or(g.advh as i32)));
+                        let (advp, voyp, advhp) = (px(g.adv as i32), pxv(o), pxa(vadv.unwrap_or(g.advh as i32)));
                         hit(clause::DW_GDI_EDGE);
                         *g = gdi_edges(ppem, upm, sideways, classic, Pixels { adv: advp, voy: voyp, advh: advhp, bb });
                     }
@@ -751,8 +748,8 @@ impl Dwrite {
                 // rounded to whole pixels (612 advances); GDI natural ones round up from a
                 // little below the half (between 0.4545 and 0.462 of a pixel, 612 advances)
                 hit(clause::DW_SHAPE_GDIPLACE);
-                // (as GetGdiCompatibleGlyphMetrics: classic by the 16.16 truncated scale at every
-                // size, natural by the advance phantom point)
+                // (as GetGdiCompatibleGlyphMetrics: classic uses a truncated scale through 255 ppem,
+                // then the whole-pixel phantom rounding. Natural uses the sixteenth step.)
                 let nat = |g: u16| phantom_px(adv(g) as i64, em, upm as i64, Step::Sixteenth) as f32;
                 out.push(format!("gdiplace hr 00000000 {}", list(gids.iter().map(|&g| f(classic_px(adv(g) as i64, em, upm as i64) as f32)).collect())));
                 hit(clause::DW_SHAPE_NATPLACE);

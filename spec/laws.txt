@@ -1685,3 +1685,28 @@ tests/laws_gdipalette.rs::mono_dib_uses_its_own_table exhaustive GDI.BLT.MONO
 tests/laws_gdipalette.rs::truecolor_copy_selects_inverse_cells exhaustive GDI.FMT.INVERSE
 tests/laws_gdipalette.rs::palette_readback_by_depth exhaustive GDI.DIBITS.GETPAL
 tests/laws_gdipalette.rs::stretch_uses_no_scratch_slot exhaustive GDI.STRETCH.SAMPLE
+tests/laws_dxgi_grid.rs::association_and_metadata_domains exhaustive DXGI.ASSOC DXGI.HDR
+tests/laws_dxgi_grid.rs::flip_chain_cartesian_product exhaustive DXGI.CHAIN.FORMAT DXGI.CHAIN.STEREO DXGI.CHAIN.USAGE DXGI.CHAIN.SCALING DXGI.CHAIN.ALPHA DXGI.CHAIN.FLAGS
+tests/laws_dxgi_grid.rs::address_space_limits exhaustive DXGI.CHAIN.MEMORY
+tests/laws_dxgi_grid.rs::dirty_and_scroll_cells exhaustive DXGI.PRESENT.DIRTY
+tests/laws_d3d12_create_grid.rs::texture_size_limits exhaustive D3D12.CREATE D3D12.CREATE.GPUUPLOAD D3D12.DESC.DIM D3D12.DESC.SIZE D3D12.FOOTPRINT.LIMITS
+tests/laws_d3d12_create_grid.rs::excess_mips_and_single_sample_quality exhaustive D3D12.CREATE.MIPS D3D12.CREATE.QUALITY
+tests/laws_d3d12_create_grid.rs::flags_and_target_families exhaustive D3D12.DESC.FLAGS D3D12.CREATE.TARGETS
+tests/laws_d3d12_create_grid.rs::alignment_and_multisampling exhaustive D3D12.DESC.ALIGN D3D12.DESC.MSAA D3D12.DESC.LAYOUT D3D12.CREATE.LAYOUTNOTIMPL
+tests/laws_d3d12_create_grid.rs::dimensions_planes_and_swizzle_restrictions exhaustive D3D12.CREATE.FORMAT D3D12.CREATE.SINGLE D3D12.CREATE.LAYOUT64K
+tests/laws_d3d12_create_grid.rs::texture_read_and_write_states exhaustive D3D12.CREATE.STATE
+tests/laws_dwrite_metrics_grid.rs::head_and_missing_table_defaults exhaustive DW.METRICS.HEAD DW.METRICS.NOOS2 DW.METRICS.DEFAULTS
+tests/laws_dwrite_metrics_grid.rs::script_and_win_words exhaustive DW.METRICS.WIN
+tests/laws_dwrite_metrics_grid.rs::typographic_and_win_precedence exhaustive DW.METRICS.WIN DW.METRICS.OS2V2 DW.METRICS.TYPO
+tests/laws_dwrite_metrics_grid.rs::glyph_edges_and_vertical_origin exhaustive DW.GLYPH.H DW.GLYPH.VMTX DW.GLYPH.NOVMTX DW.GLYPH.NOVMTX.NOOS2
+tests/laws_dwrite_metrics_grid.rs::advance_rounding_thresholds exhaustive DW.SHAPE.GDIPLACE DW.SHAPE.NATPLACE
+tests/laws_dwrite_metrics_grid.rs::glyph_and_shape_advances_through_api exhaustive DW.GDI.GLYPH.H DW.GDI.GLYPH DW.SHAPE.GDIPLACE DW.SHAPE.NATPLACE
+tests/laws_d3d12_footprints.rs::buffer_width_edges_and_ranges exhaustive D3D12.FOOTPRINT.BUFFER D3D12.FOOTPRINT.INVALID D3D12.FOOTPRINT.RANGE
+tests/laws_d3d12_footprints.rs::logical_planes_and_packed_rows exhaustive D3D12.FOOTPRINT.BLOCK D3D12.FOOTPRINT.PAIRS D3D12.FOOTPRINT.PLANAR D3D12.FOOTPRINT.STENCIL D3D12.FOOTPRINT.VIDEO D3D12.FOOTPRINT.LAYOUT
+tests/laws_d3d12_footprints.rs::modular_reach_and_unwrapped_offsets exhaustive D3D12.FOOTPRINT.WRAP
+tests/laws_d3d12_footprints.rs::all_mip_indices_stay_at_one exhaustive D3D12.FOOTPRINT.LAYOUT
+tests/laws_d3d12_footprints.rs::standard_tiles_by_address_bits exhaustive D3D12.ALLOC.SWIZZLE
+src/model/d3d11.rs::lod_bit_patterns kani D3D11.SAMPLER.BIASEDGE D3D11.SAMPLER.BIASNAN D3D11.SAMPLER.MAXLODNAN D3D11.SAMPLER.LOD
+tests/laws_d3d11_words.rs::mask_padding_does_not_reach_getdesc exhaustive D3D11.PAD
+tests/laws_d3d11_words.rs::sampler_border_retains_bit_patterns exhaustive D3D11.SAMPLER.BORDERKEEP
+tests/laws_d3d11_words.rs::sampler_lod_words_reach_the_right_fields exhaustive D3D11.SAMPLER.BIASEDGE D3D11.SAMPLER.BIASNAN D3D11.SAMPLER.MAXLODNAN

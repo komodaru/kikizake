@@ -298,6 +298,12 @@ pub fn footprints(first: u32, count: u32, base: u64, d: &Desc) -> Res<(Vec<Fp>, 
     Ok(layout(first, count, base, &l))
 }
 
+/// Explicit MipLevels can exceed 32. Both layout and allocation keep
+/// each dimension at one even past the width of a u32.
+fn mip_extent(n: u32, level: u32) -> u32 {
+    n.unbounded_shr(level).max(1)
+}
+
 /// a texture's subresources as GetCopyableFootprints lays them out (D3D12.FOOTPRINT.LAYOUT)
 pub struct Layout {
     pub mips: u32,
@@ -323,9 +329,9 @@ pub fn layout(first: u32, count: u32, base: u64, l: &Layout) -> (Vec<Fp>, u64) {
     let mut total = 0;
     for i in first..first + count {
         let m = i % l.mips;
-        let w = (l.w >> m).max(1);
-        let h = if l.kind == Dim::Tex1D { 1 } else { (l.h >> m).max(1) };
-        let depth = if l.kind == Dim::Tex3D { (l.d >> m).max(1) } else { 1 };
+        let w = mip_extent(l.w, m);
+        let h = if l.kind == Dim::Tex1D { 1 } else { mip_extent(l.h, m) };
+        let depth = if l.kind == Dim::Tex3D { mip_extent(l.d, m) } else { 1 };
         if bw > 1 || bh > 1 {
             hit(clause::D3D12_FOOTPRINT_BLOCK);
         }
@@ -1032,9 +1038,9 @@ impl Texels {
     /// level m's elements across, down and deep
     fn level(&self, m: u32) -> (u64, u64, u64) {
         let (_, bw, bh) = self.elem;
-        let w = u64::from((self.w >> m).max(1).div_ceil(bw));
-        let h = if self.kind == Dim::Tex1D { 1 } else { u64::from((self.h >> m).max(1).div_ceil(bh)) };
-        let depth = if self.kind == Dim::Tex3D { u64::from((self.d >> m).max(1)) } else { 1 };
+        let w = u64::from(mip_extent(self.w, m).div_ceil(bw));
+        let h = if self.kind == Dim::Tex1D { 1 } else { u64::from(mip_extent(self.h, m).div_ceil(bh)) };
+        let depth = if self.kind == Dim::Tex3D { u64::from(mip_extent(self.d, m)) } else { 1 };
         (w, h, depth)
     }
 
@@ -1405,7 +1411,7 @@ const LATENCY_MAX: u32 = 40;
 /// the bytes of buffers a 32-bit process runs out of memory making a swap chain of (golden dxgi-32
 /// chain-edge*-size-*: 16384 x 10000 x 2 taken, 16384 x 15000 x 2 not; between, 14000 to 14750,
 /// the answer changed from run to run, so no case asks there)
-const CHAIN32_OOM: u64 = 16384 * 14250 * 8;
+const CHAIN32_OOM: u128 = 16384 * 14250 * 8;
 
 /// D3D12_RESOURCE_STATES a texture may start in (MEASURED, golden d3d12-* create-state-*: each
 /// bit alone; the same on x86 and x64)
@@ -1876,7 +1882,7 @@ pub fn chain_desc(w: &[u32; 12]) -> Result<[u32; 12], Hr> {
     }
     // (MEASURED: x86 runs out of address space for 16385 by 16385)
     // (MEASURED, golden dxgi-32 chain-edge-size-*, chain-edge2-size-*)
-    if super::arch() == 32 && d[0] as u64 * d[1] as u64 * 4 * d[7] as u64 >= CHAIN32_OOM {
+    if super::arch() == 32 && u128::from(d[0]) * u128::from(d[1]) * 4 * u128::from(d[7]) >= CHAIN32_OOM {
         hit(clause::DXGI_CHAIN_MEMORY);
         return Err(E_OUTOFMEMORY);
     }
@@ -1937,19 +1943,21 @@ pub struct Present1<'a> {
 /// DO_NOT_SEQUENCE, dirty rects on FLIP_DISCARD, a scroll rect on anything but FLIP_SEQUENTIAL,
 /// rects empty or outside the buffer, the scroll source outside it
 pub fn present1_refused(p: &Present1, d: &[u32; 12], fresh: bool) -> bool {
-    let (bw, bh) = (d[0] as i32, d[1] as i32);
-    let empty = |r: &[i32; 4]| r[2] <= r[0] || r[3] <= r[1];
-    let inside = |r: &[i32; 4]| r[0] >= 0 && r[1] >= 0 && r[2] <= bw && r[3] <= bh;
     let bad = present_refused(p.sync, p.flags, d[11], fresh);
     if p.dirty.is_empty() && p.scroll.is_none() {
         return bad;
     }
-    let full = p.dirty == [[0, 0, bw, bh]] && p.scroll.is_none();
-    let scroll_bad = p.scroll.is_some_and(|(sc, dx, dy)| {
-        let src = [sc[0] - dx, sc[1] - dy, sc[2] - dx, sc[3] - dy];
-        d[9] != 3 || empty(&sc) || !inside(&sc) || !inside(&src)
-    });
-    bad || fresh && !full || p.flags & 3 != 0 || !p.dirty.is_empty() && d[9] == 4 || scroll_bad || p.dirty.iter().any(|r| empty(r) || !inside(r))
+    // Buffer dimensions are unsigned, scroll offsets and coordinates signed.
+    // Widen before translation so extreme offsets cannot wrap into the buffer.
+    let (bw, bh) = (i64::from(d[0]), i64::from(d[1]));
+    let fits = |r: [i32; 4], dx: i32, dy: i32| {
+        let [l, t, r, b] = r.map(i64::from);
+        let (x, y) = (i64::from(dx), i64::from(dy));
+        x <= l && l < r && r <= bw + x && y <= t && t < b && b <= bh + y
+    };
+    let full = matches!(p.dirty, [r] if r.map(i64::from) == [0, 0, bw, bh]) && p.scroll.is_none();
+    let scroll_bad = p.scroll.is_some_and(|(sc, dx, dy)| d[9] != 3 || !fits(sc, 0, 0) || !fits(sc, dx, dy));
+    bad || fresh && !full || p.flags & 3 != 0 || !p.dirty.is_empty() && d[9] == 4 || scroll_bad || p.dirty.iter().any(|&r| !fits(r, 0, 0))
 }
 
 /// the swap chain flags CreateSwapChainForHwnd takes on Direct3D 12 (MEASURED): ALLOW_MODE_SWITCH,
