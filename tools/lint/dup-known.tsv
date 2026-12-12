@@ -15,3 +15,6 @@ exact	src/model/d2d.rs#Hfd::steady	tests/laws_d2d.rs#H::steady	independent oracl
 exact	src/model/d2d.rs#Hfd::untransform	tests/laws_d2d.rs#H::untransform	independent oracle: the law must not call the model arithmetic it checks
 exact	src/model/d2dwiden.rs#bezier_distance	tests/laws_d2d.rs#obezier_distance	independent oracle: the law must not call the model arithmetic it checks
 exact	src/model/d2dwiden.rs#tangents	tests/laws_d2d.rs#otangents	independent oracle: the law must not call the model arithmetic it checks
+exact	src/model/d2d.rs#Hfd::double	tests/laws_d2d.rs#H::double	tests/laws_d2d_curvefill.rs#WpfAxis64::double	independent oracle: the WPF HfdBasis restatement must not call the model recurrence it checks
+exact	src/model/d2d.rs#Hfd::double	tests/laws_d2d.rs#H::double	tests/laws_d2d_curvefill.rs#WpfAxis::double	independent oracle: the WPF HfdBasis restatement must not call the model recurrence it checks
+exact	src/model/d2d.rs#Hfd::lazy_halve	tests/laws_d2d.rs#H::lazy	tests/laws_d2d_curvefill.rs#WpfAxis::lazy_halve	independent oracle: the WPF HfdBasis restatement must not call the model recurrence it checks
