@@ -196,18 +196,20 @@ fn lean_theorems_are_about_the_models() {
     }
 }
 
-/// every settled clause of the proven APIs (trace::PROVEN_FILES) has a formal law
-/// (trace::FORMAL_KINDS: exhaustive, kani, tla, lean) or is listed in spec/unproven.txt, which
-/// only shrinks: a proven clause is taken out, a new clause comes proven
+/// All settled clauses, including those of new APIs, need formal evidence.
+/// The historical gap list stays empty even when running without a git base.
 #[test]
 fn unproven_only_shrinks() {
-    let formal: BTreeSet<String> = kikizake::trace::laws().into_iter().filter(|l| kikizake::trace::FORMAL_KINDS.contains(&l.kind.as_str())).flat_map(|l| l.clauses).collect();
-    let listed = kikizake::trace::unproven();
-    let settled: BTreeSet<String> = spec::clauses().into_iter().filter(|c| kikizake::trace::PROVEN_FILES.contains(&c.file) && ["doc", "measured"].contains(&c.status.as_str())).map(|c| c.id).collect();
-    let new: Vec<_> = settled.iter().filter(|c| !formal.contains(*c) && !listed.contains(*c)).collect();
-    let gone: Vec<_> = listed.iter().filter(|c| formal.contains(*c) || !settled.contains(*c)).collect();
-    assert!(new.is_empty(), "settled clauses with no formal law (prove them: spec/lean, spec/tla, src/proofs.rs, an exhaustive law):\n{}", new.iter().map(|s| s.as_str()).collect::<Vec<_>>().join("\n"));
-    assert!(gone.is_empty(), "clauses in spec/unproven.txt that are proven or not settled (take them out):\n{}", gone.iter().map(|s| s.as_str()).collect::<Vec<_>>().join("\n"));
+    let formal: BTreeSet<_> = kikizake::trace::laws().into_iter()
+        .filter(|l| kikizake::trace::FORMAL_KINDS.contains(&l.kind.as_str()))
+        .flat_map(|l| l.clauses)
+        .collect();
+    let missing: Vec<_> = spec::clauses().into_iter()
+        .filter(|c| matches!(c.status.as_str(), "doc" | "measured") && !formal.contains(&c.id))
+        .map(|c| c.id)
+        .collect();
+    assert!(missing.is_empty(), "settled clauses with no formal law: {}", missing.join(" "));
+    assert!(kikizake::trace::unproven().is_empty(), "spec/unproven.txt must remain empty");
 }
 
 /// every API family named by the clauses has at least one formal law (exhaustive, Kani, TLA+,

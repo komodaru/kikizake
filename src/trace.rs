@@ -54,7 +54,7 @@ pub const LAW_KINDS: &[&str] = &["exhaustive", "native", "pbt", "kani", "tla", "
 pub const FORMAL_KINDS: &[&str] = &["exhaustive", "kani", "tla", "lean"];
 
 /// the clause files whose every settled clause (doc, measured) has a formal law
-/// (FORMAL_KINDS) or is listed in spec/unproven.txt, which only shrinks
+/// (FORMAL_KINDS). This includes every registered API.
 pub const PROVEN_FILES: &[&str] = &{
     let mut names = [""; crate::spec::FILES.len()];
     let mut files = crate::spec::FILES;

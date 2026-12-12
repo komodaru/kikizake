@@ -80,10 +80,9 @@ Every clause has to show the evidence its status claims; `cargo test` (tests/spe
 
 The formal coverage check includes every API registered in `src/clause_files.rs`. For a
 settled clause (`doc` or `measured`), register a law and its input domain in the
-test or proof. Existing gaps are listed in `spec/unproven.txt`. CI compares
-that list to the base revision's clauses and laws, so adding an exemption for a
-new gap fails. Remove the entry when a formal law covers the clause. Run
-`cargo run --release -- ledger --update` after changing a Lean mirror's reach.
+test or proof. Every settled clause now has a formal law. Adding a clause
+without one fails the local specification tests, even if the gap list is edited.
+Run `cargo run --release -- ledger --update` after changing a Lean mirror's reach.
 
 Read the per-API table in `cargo run --release -- trace` by clause file. The four
 settled columns sum to `doc + measured`. They describe the strongest registered

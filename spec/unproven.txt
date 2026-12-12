@@ -1,13 +1,2 @@
-# The settled clauses (doc, measured) of trace::PROVEN_FILES that no formal law proves yet
-# (spec/laws.txt kinds exhaustive, kani, tla, lean). It only shrinks: prove a clause and take
-# its line out; a new clause comes proven (tests/spec.rs unproven_only_shrinks).
-D2D.FILL.HUGE
-D2D.LAYER.CURVE
-D2D.LAYER.CUT
-D2D.LAYER.MASK
-D2D.STROKE.POLY
-D2D.WIDEN
-D2D.WIDEN.ARC
-D2D.WIDEN.CURVE
-D2D.WIDEN.PEN
-D2D.WIDEN.TURN
+# All settled clauses (doc, measured) require formal evidence in spec/laws.txt.
+# Keep this list empty. tests/spec.rs checks every clause without exemptions.

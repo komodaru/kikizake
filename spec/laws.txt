@@ -1632,3 +1632,22 @@ tests/laws_d2d.rs::area_and_tessellation_native_case_matrix_is_exact native D2D.
 tests/laws_d2d.rs::curved_and_huge_fill_native_case_matrix_is_exact native D2D.FILL.AACURVE D2D.FILL.CURVE D2D.FILL.HUGE
 tests/laws_d2d.rs::layer_and_clip_native_case_matrix_is_exact native D2D.CLIP.BLEND D2D.LAYER D2D.LAYER.CURVE D2D.LAYER.CUT D2D.LAYER.MASK
 tests/laws_d2d.rs::gradient_native_case_matrix_is_exact native D2D.GRAD D2D.GRAD.RADIAL
+tests/laws_d2d_outline.rs::affine_line_rails_are_exact exhaustive D2D.WIDEN D2D.WIDEN.PEN
+tests/laws_d2d_outline.rs::reversal_miters_exchange_the_rails exhaustive D2D.WIDEN.TURN
+tests/laws_d2d_outline.rs::round_joins_follow_quarter_circles exhaustive D2D.WIDEN.ARC
+tests/laws_d2d_outline.rs::quadratic_rails_follow_analytic_normals exhaustive D2D.WIDEN.CURVE
+tests/laws_d2d_layers.rs::straight_mask_clipping_and_coverage exhaustive D2D.LAYER.MASK
+tests/laws_d2d_layers.rs::parabolic_layer_mask_clipping exhaustive D2D.LAYER.CURVE D2D.LAYER.CUT
+tests/laws_d2d_raster.rs::huge_bands_keep_their_winding exhaustive D2D.FILL.HUGE
+tests/laws_d2d_raster.rs::overflowing_rectangles_follow_the_projected_diagonal exhaustive D2D.FILL.HUGE
+tests/laws_d2d_raster.rs::path_strokes_fill_the_union_of_mitered_rails exhaustive D2D.STROKE.POLY
+tests/laws_d3d9_reach.rs::runtime_fvf_fields_and_offsets_are_exact exhaustive D3D9.FVF.DECL D3D9.FVF.TEXCOUNT D3D9.FVF.BLEND5
+tests/laws_d3d9_reach.rs::unpacked_and_out_of_order_elements_are_refused exhaustive D3DX9.DECLFVF.INVALID
+tests/laws_d3d9_reach.rs::operations_past_lerp_preserve_the_chain exhaustive D3D9.STAGE.PASTOP
+tests/laws_d3draster_reach.rs::depth_planes_precede_every_side exhaustive D3DRASTER.CLIPZ.PIECES
+tests/laws_d3draster_reach.rs::clipped_pieces_cover_exactly_the_depth_strip exhaustive D3DRASTER.CLIPZ.PIECES
+tests/laws_gdipath_arc.rs::ellipse_controls_on_dyadic_rectangles exhaustive GP.PATH.ARC
+tests/laws_gdipath_arc.rs::empty_arc_and_pie_preserve_the_status_and_center exhaustive GP.PATH.ARC
+tests/laws_gdipath_arc.rs::arc_and_pie_follow_ellipse_tangents exhaustive GP.PATH.ARC
+tests/laws_gdiplus_reach.rs::vertical_brush_sine_window_is_exact exhaustive GP.BRUSH.LINEAR.SIN
+tests/laws_gdiplus_reach.rs::premultiplied_signed_words_are_exact exhaustive GP.CONV.NARROW.PREMULTIPLIED

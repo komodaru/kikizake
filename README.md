@@ -91,8 +91,9 @@ the integer writer for every digit count and signed length the runner allows.
 For hexadecimal conversion Kani checks signed, prefixed parsing with overflow and
 ANSI and UTF-16 formatting across all 32-bit values. Other bases have boundary
 tests and generated comparisons against the Windows recordings.
-The remaining formal gaps are in
-`spec/unproven.txt`; the clause-to-law mapping is in `spec/laws.txt`.
+Every settled clause has a formal law in `spec/laws.txt`. Each law covers its
+stated domain. Run `cargo run --release -- trace` for the strongest implementation
+check per clause and the separate comparison with Windows recordings.
 
 ## What the executor calls (shirusu)
 

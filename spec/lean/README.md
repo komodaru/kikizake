@@ -35,8 +35,8 @@ Which tool for which clause:
 | a property of the Rust code itself over machine integers and floats | Kani (src/proofs.rs) |
 | a small finite domain | an exhaustive law (tests/) |
 
-spec/unproven.txt lists the settled clauses of the finished APIs that none of these proves yet;
-it only shrinks.
+Every settled clause requires at least one such law. The test in tests/spec.rs
+checks this directly, even without a base revision for comparison.
 
 ## GDI+ mutation checks (#19)
 
