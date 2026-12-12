@@ -12,23 +12,41 @@ def previous_coverage(revision):
     paths = subprocess.check_output(
         ["git", "ls-tree", "--name-only", revision, "spec/"], encoding="utf-8"
     ).splitlines()
+    return coverage(
+        (show(revision, path) for path in paths if path.endswith(".txt") and path != "spec/laws.txt"),
+        show(revision, "spec/laws.txt"),
+    )
+
+
+def coverage(documents, laws):
     settled = set()
-    for path in paths:
-        if not path.endswith(".txt"):
-            continue
-        for line in show(revision, path).splitlines():
+    for document in documents:
+        for line in document.splitlines():
             fields = line.partition(" | ")[0].split()
             if len(fields) == 2 and fields[1] in {"doc", "measured"} and " | " in line:
                 settled.add(fields[0])
     formal = set()
-    for line in show(revision, "spec/laws.txt").splitlines():
+    backends = set()
+    for line in laws.splitlines():
         fields = line.split()
-        if fields and not line.startswith("#") and fields[1] in {"exhaustive", "kani", "tla", "lean"}:
-            # Recorded-case comparison matrices were misclassified as exhaustive before the
-            # native evidence kind existed; never count them as formal in the baseline either.
-            if "native_case_matrix" not in fields[0]:
-                formal.update(fields[2:])
-    return settled - formal, settled & formal
+        if len(fields) < 3 or fields[0].startswith("#") or "native_case_matrix" in fields[0]:
+            continue
+        kind = fields[1]
+        if kind in {"exhaustive", "kani", "tla", "lean"}:
+            formal.update(fields[2:])
+        if kind in {"kani", "tla", "lean"}:
+            backends.update((clause, kind) for clause in fields[2:])
+    return settled - formal, settled & formal, backends
+
+
+def proof_regressions(before, after):
+    """Renaming a test is fine. Removing a clause or its last proof in a backend loses coverage."""
+    _, proven, backends = before
+    _, still_proven, remaining = after
+    for clause in sorted(proven - still_proven):
+        yield f"{clause}: settled clause or formal evidence removed"
+    for clause, kind in sorted(backends - remaining):
+        yield f"{clause}: last {kind} proof removed"
 
 
 def entries(text):
@@ -53,8 +71,14 @@ def regressions(gaps, proven, base, current):
 
 if __name__ == "__main__":
     revision = sys.argv[1]
-    errors = list(regressions(
-        *previous_coverage(revision),
+    before = previous_coverage(revision)
+    after = coverage(
+        (path.read_text(encoding="utf-8") for path in Path("spec").glob("*.txt") if path.name != "laws.txt"),
+        Path("spec/laws.txt").read_text(encoding="utf-8"),
+    )
+    errors = list(proof_regressions(before, after))
+    errors.extend(regressions(
+        *before[:2],
         lambda name: show(revision, f"spec/{name}.txt"),
         lambda name: Path(f"spec/{name}.txt").read_text(encoding="utf-8"),
     ))

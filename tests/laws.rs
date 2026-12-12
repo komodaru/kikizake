@@ -824,3 +824,14 @@ proptest! {
         }
     }
 }
+
+mod pairs;
+
+/// An empty side must fail even when the comparison loop would run zero times.
+#[test]
+fn pair_comparisons_reject_missing_results() {
+    for (left, right) in [(0, 1), (1, 0), (3, 2), (2, 3)] {
+        assert!(std::panic::catch_unwind(|| pairs::zip_eq(0..left, 0..right).count()).is_err());
+    }
+    assert_eq!(pairs::zip_eq(0..2, 3..5).collect::<Vec<_>>(), [(0, 3), (1, 4)]);
+}

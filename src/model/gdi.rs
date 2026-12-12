@@ -364,10 +364,8 @@ impl Gdi {
         }
         match t0 {
             "dib" => {
-                let k = n(op, 1)?;
-                if !(0..8).contains(&k) {
-                    return Err(Fail::Bad);
-                }
+                let k = usize::try_from(n(op, 1)?).map_err(|_| Fail::Bad)?;
+                let slot = self.slots.get_mut(k).ok_or(Fail::Bad)?;
                 let (w, h, bpp) = (n(op, 2)?, n(op, 3)?, n(op, 4)?);
                 let mut i = 5;
                 let mut topdown = true;
@@ -381,7 +379,7 @@ impl Gdi {
                 }
                 if bpp == 2 && (1..=256).contains(&w) && (1..=256).contains(&h) {
                     hit(clause::GDI_DIB_TWOBIT);
-                    self.slots[k as usize] = None;
+                    *slot = None;
                     out.push("dib failed 0".into());
                     return Ok(true);
                 }
@@ -393,7 +391,7 @@ impl Gdi {
                     pal[j] = color(t).ok_or(Fail::Bad)?;
                 }
                 // (a memory DC's defaults: black text, white background, opaque, the white stock brush)
-                self.slots[k as usize] = Some(Slot::new(Surf::new(w as i32, h as i32, bpp as u32, f565, topdown, pal)));
+                *slot = Some(Slot::new(Surf::new(w as i32, h as i32, bpp as u32, f565, topdown, pal)));
             }
             "fill" => {
                 let seed = n(op, 2)? as u32;
@@ -721,7 +719,7 @@ impl Gdi {
         let sp = sp.map(|(s, sx, sy)| (s, sx, sy, Translation::new(&s.s, &d.s)));
         let pattern = match &d.brush {
             Brush::Pattern(p) if pattern_used => Translation::new(p, &d.s),
-            _ => Translation(None),
+            Brush::Pattern(_) | Brush::Solid(_) | Brush::Hatch(..) | Brush::Null => Translation(None),
         };
         hit(clause::GDI_FMT_LAYOUT);
         hit(clause::GDI_BLT_CLIP);

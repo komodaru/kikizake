@@ -35,7 +35,7 @@
 //! * `lean-sampler` (review of 84b05c8, 4.1): the Lean mirrors' samples (src/lean/) come from
 //!   rng::Sample64, never the cases' XorShift32, whose 32-bit draws left all but the lowest 2^32
 //!   values of a 64-bit domain out.
-//! * `zip-unchecked` (review of 84b05c8, 4.3): tests/*.rs pair sequences with pairs::zip_eq, not
+//! * `zip-unchecked` (review of 84b05c8, 4.3): tests/**/*.rs pair sequences with pairs::zip_eq, not
 //!   `.zip(`, so an output missing its lines fails instead of comparing nothing.
 //! * `header-unflushed` (review of 8480456, 4): runner/main.c writes a case's header out at once
 //!   (`oflush()` right after it), so a stop inside a case names that case.
@@ -48,6 +48,12 @@ use crate::code::{code_only, line_of};
 
 /// (file, what (a regular expression), the functions it may appear in): `confined`
 pub const CONFINED: &[(&str, &str, &[&str])] = &[
+    // A mip index need not fit in five bits. Both footprint and allocation
+    // paths must keep a dimension at one after the last representable shift.
+    ("src/model/d3d12.rs", r"\.\s*unbounded_shr\s*\(", &["mip_extent"]),
+    ("src/model/d3d12.rs", r"\.\s*[whd]\s*(?:>>\s*[a-zA-Z_]|\.\s*(?:wrapping|overflowing)_shr\s*\()", &[]),
+    // Keep the measured LOD boundaries in the function verified by Kani.
+    ("src/model/d3d11.rs", r"\bD3D11_SAMPLER_(?:BIAS(?:EDGE|NAN)?|MAXLODNAN|LOD)\b", &["validate_lod"]),
     // (the current source and which decoder's frame it is change together, golden wmpframe-*:
     // a frame of JPEG XR's written again by JPEG XR's encoder keeps its pixels)
     ("src/model/wicimage.rs", r"self\.cur\s*=\s*|self\.from\s*=\s*", &["set_cur", "op"]),
@@ -601,12 +607,19 @@ pub fn rust(rel: &str, text: &str) -> Vec<String> {
     bad
 }
 
-/// `zip-unchecked`: a test (tests/*.rs) pairs two sequences with pairs::zip_eq, which fails on
+/// `zip-unchecked`: a test (tests/**/*.rs) pairs two sequences with pairs::zip_eq, which fails on
 /// unequal lengths, never `.zip(`, which stops at the shorter and so compares nothing of an
 /// output that lost its lines (the review of 84b05c8, 4.3)
 pub fn test_rust(rel: &str, text: &str) -> Vec<String> {
+    // The length check in pairs is itself covered by tests. All other test
+    // modules, including nested helpers, must use it for comparisons.
+    if rel == "tests/pairs/mod.rs" {
+        return Vec::new();
+    }
+    static ZIP: LazyLock<Option<Regex>> = LazyLock::new(|| rx(r"\bzip\s*(?:::\s*<[^;{}]*>\s*)?\("));
+    let Some(zip) = ZIP.as_ref() else { return vec![BROKEN.into()] };
     let code = code_only(text, false);
-    code.match_indices(".zip(").map(|(at, _)| format!("{rel}:{}: zip-unchecked: pairs::zip_eq(a, b) (equal lengths or the test fails), not a.zip(b), which stops at the shorter", line_of(text, at))).collect()
+    zip.find_iter(&code).map(|m| format!("{rel}:{}: zip-unchecked: use pairs::zip_eq(a, b) to check both lengths before comparing", line_of(text, m.start()))).collect()
 }
 
 /// C with its comments blanked (string literals kept), positions kept
@@ -687,7 +700,8 @@ pub fn check(root: &Path) -> Result<(), String> {
     let mut bad = Vec::new();
     let mut seen = Vec::new();
     let mut rust_sources: Vec<(String, String)> = Vec::new();
-    for (dir, ext) in [("src", "rs"), ("runner", "c")] {
+    let mut tests = 0usize;
+    for (dir, ext) in [("src", "rs"), ("runner", "c"), ("tests", "rs")] {
         let mut stack = vec![root.join(dir)];
         while let Some(d) = stack.pop() {
             let entries = std::fs::read_dir(&d).map_err(|e| format!("{}: {e}", d.display()))?;
@@ -702,6 +716,11 @@ pub fn check(root: &Path) -> Result<(), String> {
                 }
                 let rel = p.strip_prefix(root).map_err(|e| e.to_string())?.to_string_lossy().replace('\\', "/");
                 let text = std::fs::read_to_string(&p).map_err(|e| format!("{rel}: {e}"))?;
+                if dir == "tests" {
+                    bad.extend(test_rust(&rel, &text));
+                    tests = tests.saturating_add(1);
+                    continue;
+                }
                 bad.extend(if ext == "rs" { rust(&rel, &text) } else { c(&rel, &text) });
                 if ext == "rs" {
                     rust_sources.push((rel.clone(), text));
@@ -729,20 +748,7 @@ pub fn check(root: &Path) -> Result<(), String> {
             Err(e) => bad.push(format!("{f}: {e}")),
         }
     }
-    // (the tests' comparisons: tests/*.rs)
-    let tests = root.join("tests");
-    let mut nt = 0usize;
-    for e in std::fs::read_dir(&tests).map_err(|e| format!("{}: {e}", tests.display()))? {
-        let p = e.map_err(|e| format!("{}: {e}", tests.display()))?.path();
-        if p.extension().and_then(|x| x.to_str()) != Some("rs") {
-            continue;
-        }
-        let rel = p.strip_prefix(root).map_err(|e| e.to_string())?.to_string_lossy().replace('\\', "/");
-        let text = std::fs::read_to_string(&p).map_err(|e| format!("{rel}: {e}"))?;
-        bad.extend(test_rust(&rel, &text));
-        nt = nt.saturating_add(1);
-    }
-    if nt == 0 {
+    if tests == 0 {
         bad.push("tests/: no tests found".into());
     }
     let lib = std::fs::read_to_string(root.join("src/lib.rs")).map_err(|e| format!("src/lib.rs: {e}"))?;

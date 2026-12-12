@@ -1,5 +1,7 @@
 //! Finite geometric laws for GDI+ pens. Inputs are dyadic so that the
 //! reference lines, offsets, joins and intersections are exact.
+mod pairs;
+use pairs::zip_eq;
 use kikizake::model::{
     Fail,
     gdiplus::{FillMode, Round},
@@ -194,10 +196,8 @@ fn periodic_dash_cells_and_bands() {
                         assert_eq!(actual, spans, "{r:?} n={n} {pen:?}");
                         let result = widen(r, &p, &pen, &ID, 0.25).unwrap().unwrap();
                         let got = contours(&result);
-                        assert_eq!(got.len(), bands.len());
-                        for (quad, expected) in got.iter().zip(bands) {
-                            assert_eq!(quad.len(), 4);
-                            for (&(x, y), (a, b)) in quad.iter().zip(expected) {
+                        for (quad, expected) in zip_eq(&got, bands) {
+                            for (&(x, y), (a, b)) in zip_eq(quad, expected) {
                                 assert_eq!(x, a, "{r:?} n={n} {pen:?}");
                                 // Unit normal from the rounded cut length, its square
                                 // and root. Allow 8 binary32 epsilons in half-width.

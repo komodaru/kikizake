@@ -730,3 +730,27 @@ fn wmp_frames_by_their_options_are_found() {
     assert_eq!(rust("src/model/wicimage.rs", old).iter().filter(|b| b.contains("turned()")).count(), 2);
     assert!(rust("src/model/wicimage.rs", "fn op() {\n    match cont {\n        \"wmp\" if self.from == Some(\"wmp\") && nf == c.fmt => {}\n    }\n}\n").is_empty());
 }
+
+#[test]
+fn nested_tests_cannot_truncate_a_comparison() {
+    for call in ["x. zip (ys)", "x.\nzip/* old */(ys)", "Iterator::zip(x, ys)", "std::iter::zip(x, ys)", "zip::<_, _>(x, ys)"] {
+        let r = test_rust("tests/geometry/helpers.rs", &format!("fn compare() {{ {call}; }}"));
+        assert_eq!(r.len(), 1, "{call} {r:?}");
+        assert!(r[0].contains("zip-unchecked"));
+    }
+    assert!(test_rust("tests/geometry/helpers.rs", r#"fn f() { unzip(); zip_eq(a, b); let _ = "zip(a,b)"; }"#).is_empty());
+    assert!(test_rust("tests/pairs/mod.rs", "a.into_iter().zip(b)").is_empty());
+}
+
+#[test]
+fn mip_shifts_and_lod_checks_stay_with_their_proofs() {
+    let file = "src/model/d3d12.rs";
+    for expression in ["l.w >> m", "self.h >> level", "l.d.wrapping_shr(m)", "self.w.unbounded_shr(m).max(1)"] {
+        let body = format!("fn level() {{ {expression} }}");
+        assert!(!rust(file, &body).is_empty(), "{body}");
+    }
+    assert!(rust(file, "fn mip_extent() { n.unbounded_shr(m).max(1) } fn level() { mip_extent(self.w, m) }").is_empty());
+    let hit = "hit(clause::D3D11_SAMPLER_BIASNAN);";
+    assert!(!rust("src/model/d3d11.rs", &format!("fn normalize() {{ {hit} }}")).is_empty());
+    assert!(rust("src/model/d3d11.rs", &format!("fn validate_lod() {{ {hit} }}")).is_empty());
+}

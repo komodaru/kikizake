@@ -1,7 +1,7 @@
 """Changes that internally consistent ledgers alone cannot detect."""
 import unittest
 
-from formal_gaps import regressions
+from formal_gaps import coverage, proof_regressions, regressions
 
 
 class Coverage(unittest.TestCase):
@@ -19,6 +19,23 @@ class Coverage(unittest.TestCase):
             "A: implementation reach every -> sampled",
             "B: implementation reach sampled -> spec-only",
         ])
+
+    def test_removing_clause_and_ledger_entry_together_is_detected(self):
+        docs = ["A measured | suite | behavior"]
+        before = coverage(docs, "f exhaustive A")
+        for after in [coverage([], ""), coverage([], "f exhaustive A"), coverage(docs, "f native A")]:
+            self.assertEqual(list(proof_regressions(before, after)), [
+                "A: settled clause or formal evidence removed",
+            ])
+
+    def test_an_exhaustive_test_cannot_hide_loss_of_a_proof_backend(self):
+        docs = ["A doc | reference | behavior"]
+        for kind in ["kani", "lean", "tla"]:
+            before = coverage(docs, f"f {kind} A\ng exhaustive A")
+            after = coverage(docs, "g exhaustive A\nh exhaustive A")
+            self.assertEqual(list(proof_regressions(before, after)), [f"A: last {kind} proof removed"])
+            renamed = coverage(docs, f"renamed {kind} A")
+            self.assertEqual(list(proof_regressions(before, renamed)), [])
 
     def test_accepts_existing_debt_and_improvements(self):
         self.assertEqual(self.check_changes(), [])
