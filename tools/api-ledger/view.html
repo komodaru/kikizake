@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>kikizake | Windows API 台帳</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#192b3e;font:14px/1.6 "Yu Gothic UI",Meiryo,sans-serif}
+main,header>div{max-width:1300px;margin:auto;padding:24px 4%}header{background:#132a3c;color:#f9fbff}
+header small{letter-spacing:.12em;color:#93e3d3;font:bold 13px monospace}h1{margin:8px 0;font-size:27px;letter-spacing:.02em}
+header p{color:#dfebf5;margin:0;font-size:13px}a{color:#046187;text-underline-offset:3px}header a{color:#b6f7e7}
+.cards,.filters,nav,footer{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.cards>div{background:white;flex:1;min-width:145px;border:1px solid #dce3ea;border-radius:10px;padding:15px;color:#4d6272}
+.cards strong{display:block;font-size:28px;line-height:1.45;color:#132a3c;font-variant-numeric:tabular-nums}.cards .win{border-top:3px solid #007969}.win strong{color:#007065}
+.filters{margin:22px 0 14px;align-items:end}.filters label{flex:1;min-width:130px;font-size:12px;color:#465e70}.filters label:first-child{flex:2;min-width:220px}
+input,select,button{display:block;background:#fff;color:#19354b;font:inherit;font-size:14px;border-radius:6px;border:1px solid #b8c7d6;padding:8px;min-height:40px}
+input,select{width:100%;margin-top:4px}button,summary{cursor:pointer}button:hover{background:#e6edf3}button:disabled{opacity:.44;cursor:default}
+nav{justify-content:space-between;margin:12px 0}nav span{margin-right:auto}.panel{overflow:auto;background:white;border:1px solid #dce3ea;border-radius:8px}table{border-collapse:collapse;width:100%;text-align:left;white-space:nowrap}th,td{padding:11px 13px;border-bottom:1px solid #ebeff3;font-size:13px}th{background:#e7eef5;color:#475f72;font-weight:600}
+td:first-child{font:600 13px/1.5 Consolas,monospace}.tag{border-radius:4px;padding:4px 7px;background:#e9edf1;color:#526373}.s4{color:#06604f;background:#d8f3e9}.s2{background:#e3efff;color:#21558e}.s1,.s3{background:#fff0d7;color:#895300}
+tr[data-open]{cursor:pointer}tr[data-open]:hover{background:#f2faf9}.info{margin:16px 0 6px;color:#455b6a;font-size:13px}.info summary{font-weight:600;color:#21566b}
+footer{margin-top:20px;color:#49647b;font-size:12px}dialog{max-width:min(740px,96vw);max-height:84vh;border:0;border-radius:12px;padding:24px;overflow:auto;color:#183447}dialog::backdrop{background:#10243dac}dialog h2{font:600 18px Consolas,monospace;overflow-wrap:anywhere}dialog section{background:#f2f6f9;padding:14px;margin:10px 0;border-radius:6px}code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0}dialog a{margin-right:15px}dialog button{float:right}.api{padding:0;border:none;min-height:0;background:none;color:#135477;font:inherit;text-align:left}
+@media(max-width:600px){main{padding:14px 3%}.cards>div{min-width:45%;padding:10px}.cards strong{font-size:22px}h1{font-size:23px}.filters label:first-child{min-width:100%}}
+</style>
+<header><div><small>KIKIZAKE　 /　WIN32</small><h1>Windows API 台帳</h1>
+<p>挙動の基準は Windows の実測。公開 API の母数には <a href="https://www.nuget.org/packages/Microsoft.Windows.SDK.Win32Metadata">Win32Metadata</a> を使用。<span id="version"></span></p></div></header>
+<main>
+<div class="cards" id="cards" aria-live="polite"></div>
+<details class="info"><summary>集計の読み方と、実測結果を優先するルール</summary>
+<p>上の割合は絞り込んだ API 名のうち、少なくとも 1 ケースの実機結果を結び付けた割合です。全引数への対応、モデル一致、形式証明、実装完了を意味しません。準備・後処理の関数も含みます。</p>
+<p>実機結果ありには、Windows の呼び出しと戻り値を記録し通常実行の出力と一致したケース、または入力命令と固有の出力を照合したケースを採用。再実行でのみ一致した記録や出力の欠落は単独では採用しません。文書と実測が食い違えば実測を優先し、環境差があれば再計測します。</p>
+<p>呼び出し候補は C の静的解析、動的参照候補は関数名文字列による推定です。未着手候補には機械的に対応付けられなかった API も含みます。API 名を選ぶと実機記録やコードを確認できます。</p>
+<p>Windows.Win32 と同梱の Direct3D 12 が対象です。名前空間・宣言元・名前で重複を除き、継承メソッドは宣言元に集約。メタデータにない旧 API や未解決の名前は別表です。</p></details>
+<div class="filters">
+<label>API・インターフェイス・DLL<input id="query" type="search" placeholder="例　BitBlt / ID2D1 / gdi32.dll"></label>
+<label>名前空間<select id="ns"><option value="">すべて</option><option value="Graphics.*">Graphics 全体</option></select></label>
+<label>種類<select id="kind"><option value="">関数とメソッド</option><option value="f">関数</option><option value="m">メソッド</option></select></label>
+<label>確認状況<select id="state"><option value="">すべて</option></select></label>
+<button id="reset">解除</button></div>
+<nav><span id="range"></span><button id="prev">前へ</button><button id="next">次へ</button></nav>
+<div class="panel"><table><thead><tr><th>API 名　↗ 証拠を見る</th><th>確認状況</th><th>名前空間</th><th>DLL / 宣言元</th><th>実機結果</th></tr></thead><tbody id="rows"></tbody></table></div>
+<footer>出力ファイル　<a href="windows-api.csv">全件 CSV</a><a href="coverage.csv">分野別集計</a><a href="windows-evidence.csv">実機記録</a><a href="unmapped.csv">未対応付けの別表</a><a id="manual">更新手順</a></footer>
+</main>
+<dialog id="evidence"><button id="close">閉じる</button><div id="body"></div></dialog>
+<script id="data" type="application/json">/*LEDGER*/</script>
+<script>
+'use strict';
+const $=s=>document.getElementById(s),D=JSON.parse($('data').textContent),num=n=>n.toLocaleString('ja-JP');
+function el(parent,tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;parent.append(e);return e}
+function link(p,label,path){if(!path)return;const a=el(p,'a',label);a.href=D.base+path;a.target='_blank';a.rel='noopener'}
+$('manual').href=D.base+'tools/api-ledger/README.md';
+$('version').textContent='v'+D.version+'　/　kikizake '+D.sha.slice(0,8);
+for(const s of [...new Set(D.rows.map(r=>r[0]))].sort())$('ns').add(new Option(s,s));
+for(let i=4;i>=0;i--)$('state').add(new Option(D.tags[i],i));
+const order=D.rows.sort((a,b)=>b[4]-a[4]),terms=order.map(r=>r.slice(0,4).join(' ').toLowerCase());
+const arch=x=>/same|golden/.test(x);
+const label={same:'呼び出しと戻り値を記録',golden:'入力と固有の実機出力を照合',truncated:'出力に欠落あり',repeated:'再実行時に一致'};
+function show(r){
+ const [g,t,n,d,s,a,b,loc,count]=r,id=['Windows.Win32',g,t,n].filter(Boolean).join('.'),p=$('body');p.replaceChildren();
+ el(p,'h2',id);el(p,'p',D.tags[s]+'　/　'+(d||t)+'　/　定義 '+count+' 件');link(p,'runner の参照箇所',loc);
+ const items=D.details[id]||[];
+ if(!items.length)el(p,'p','この API に対応付けた Windows の実機記録はありません。');
+ for(const [bits,m,k,c,cmd,log,gold,res] of items){
+ const box=el(p,'section','');el(box,'b',(bits==='32'?'x86':'x64')+'　'+label[m]);
+ el(box,'div','代表ケース　'+c+'　／　'+num(k)+(m==='golden'?' ケース':' 呼び出し'));el(box,'code',res);
+ link(box,'入力',cmd);link(box,m==='golden'?'実機出力':'呼び出し記録',log);link(box,'golden のケース',gold)}
+ $('evidence').showModal()
+}
+let filtered=[],page=0;const size=50;
+function draw(){
+ const start=page*size,body=$('rows');body.replaceChildren();
+ $('range').textContent=num(filtered.length)+' 件　'+(filtered.length?num(start+1)+' – '+num(Math.min(filtered.length,start+size))+' 件目':'条件に合う API がありません');
+ $('prev').disabled=!page;$('next').disabled=start+size>=filtered.length;
+ for(const r of filtered.slice(start,start+size)){
+ const [g,t,n,d,s,a,b]=r,tr=el(body,'tr','');tr.dataset.open='1';tr.onclick=()=>show(r);
+ el(el(tr,'td',''),'button',t?t+'.'+n:n,'api');el(el(tr,'td',''),'span',D.tags[s],'tag s'+s);
+ el(tr,'td',g);el(tr,'td',d||t);el(tr,'td',[arch(a)?'x86':'',arch(b)?'x64':''].filter(Boolean).join(' / ')||'—')
+ }}
+function filter(){
+ const g=$('ns').value,k=$('kind').value,s=$('state').value,q=$('query').value.toLowerCase().trim().split(/\s+/);
+ filtered=order.filter((r,i)=>(!g||(g==='Graphics.*'?r[0].split('.')[0]==='Graphics':r[0]===g))&&(!k||(r[1]?'m':'f')===k)&&(!s||r[4]===Number(s))&&q.every(x=>terms[i].includes(x)));
+ const box=$('cards');box.replaceChildren();const total=filtered.length,w=filtered.filter(r=>r[4]===4).length,none=filtered.filter(r=>!r[4]).length;
+ for(const [h,n,desc] of [['対象 API',num(total),'同名の定義は集約'],['実機結果あり',num(w),total?(100*w/total).toFixed(3)+' %':'—'],['実機結果の確認待ち',num(total-w-none),'コード上の候補など'],['未着手候補',num(none),'対応箇所を未検出']]){
+ const card=el(box,'div',h,h==='実機結果あり'?'win':'');el(card,'strong',n);el(card,'small',desc)}
+ page=0;draw()
+}
+for(const key of ['ns','kind','query','state'])$(key).oninput=filter;
+$('reset').onclick=()=>{for(const key of ['ns','kind','query','state'])$(key).value='';filter()};
+$('next').onclick=()=>{page++;draw()};$('prev').onclick=()=>{page--;draw()};$('close').onclick=()=>$('evidence').close();filter()
+</script></html>

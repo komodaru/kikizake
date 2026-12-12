@@ -1,5 +1,9 @@
 # Clauses
 
+Windows' observed behavior is authoritative. A `doc` label records the source of a
+model rule. Only a reproducible Windows result can settle a conflict with the documentation.
+The [API ledger](../tools/api-ledger/README.md) counts observations independently of clause labels.
+
 Each file lists one API family's behavior as numbered clauses, each with its status and where
 it comes from (a Microsoft Learn page, or `(none)` when the documentation is silent):
 

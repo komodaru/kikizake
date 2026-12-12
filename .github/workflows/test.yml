@@ -16,6 +16,27 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  api-ledger:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Read pinned Win32 API declarations
+        shell: pwsh
+        run: ./tools/api-ledger/export.ps1
+      - name: Attribute Windows results and check the observation floor
+        run: |
+          python3 -B tools/api-ledger/build.py --metadata target/win32.tsv
+          python3 -B tools/api-ledger/test_ledger.py
+          cat target/api-ledger/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: windows-api-ledger
+          path: target/api-ledger/
+          if-no-files-found: error
+
   msvc:
     env:
       CONFORMANCE_SUITES: ntcase ntstr d2d path glstipple

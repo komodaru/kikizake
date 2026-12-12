@@ -8,6 +8,13 @@ be usable without a Windows machine.
 
 The name is 利き酒, sake tasting: telling by taste whether it is right.
 
+### Windows API coverage
+
+Download `windows-api-ledger` from a [test run](https://github.com/komodaru/kikizake/actions/workflows/test.yml)
+and open `index.html` to search the Win32 inventory, including API names with no match.
+The [ledger](tools/api-ledger/README.md) separates runner references from recorded Windows
+results. The SDK supplies the inventory. Windows observations determine behavior.
+
 ### Building on Windows with MSVC
 
 Open an x86 or x64 Visual Studio Developer Command Prompt with the Windows SDK

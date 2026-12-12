@@ -31,9 +31,13 @@ so work on different APIs does not collide.
 
 ## Clauses and models
 
-* Write the clauses from Microsoft Learn first (`doc`), with the page name as the source. What
-  the documentation leaves open is `open` (the model returns `Fail::Unmodeled(open::<ID>)`) or,
-  when a guess is worth checking, `assumed`.
+* Use Microsoft Learn to propose clauses (`doc`, with the page name) and design cases.
+  Windows' reproducible behavior is the source of truth. If it disagrees with the docs,
+  check the inputs, ABI and measurement, keep the Windows case and correct the model.
+  Record environment-dependent results separately. Leave unsettled behavior `open`
+  (`Fail::Unmodeled(open::<ID>)`) or, when a guess is worth checking, `assumed`.
+* When extending Windows coverage, [check the API ledger](tools/api-ledger/README.md).
+  A document, model or proof alone cannot establish a Windows observation.
 * The model calls `spec::hit(clause::<ID>)` where it applies a clause (`GDI.ROP3.TRUTH` is
   `clause::GDI_ROP3_TRUTH`). build.rs makes the constants from spec/: a clause that does not
   exist, or an `Unmodeled` of a clause that is not `open` or `excluded`, does not compile, and a
