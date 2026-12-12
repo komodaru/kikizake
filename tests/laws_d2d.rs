@@ -5546,6 +5546,355 @@ d2read
     assert!(checked >= 7, "coverage {checked}");
 }
 
+fn hfd_halve_oracle<T: Copy + std::ops::Add<Output = T> + std::ops::Sub<Output = T> + std::ops::Shr<i32, Output = T>>(e: &mut [T; 4]) {
+    let [a, b, c, d] = *e;
+    let c = (c + d) >> 3;
+    *e = [a, (b - c) >> 1, c, d >> 2];
+}
+fn hfd_step_oracle<T: Copy + std::ops::Add<Output = T> + std::ops::Sub<Output = T>>(e: &mut [T; 4]) {
+    let [a, b, c, d] = *e;
+    *e = [a + b, b + c, c + (c - d), c];
+}
+fn hfd32_oracle(p: [(i64, i64); 4], clip: [i64; 4]) -> Option<Vec<(i64, i64)>> {
+    const INITIAL: i64 = 10;
+    const ADDITIONAL: i64 = 3;
+    const SHIFT: i64 = INITIAL + ADDITIONAL;
+    const MAX_ERROR: i64 = 24 << ((2 * INITIAL) / 3);
+    const INITIAL_TEST: i64 = 24 << INITIAL;
+    const TEST: i64 = INITIAL_TEST << ADDITIONAL;
+    #[derive(Clone, Copy)]
+    struct H {
+        e: [i64; 4],
+    }
+    impl H {
+        fn init(p1: i64, p2: i64, p3: i64, p4: i64) -> Option<H> {
+            let mut h = H { e: [p1 << INITIAL, (p4 - p1) << INITIAL, 6 * (p2 - p3 - p3 + p4), 6 * (p1 - p2 - p2 + p3)] };
+            if h.err() >= MAX_ERROR {
+                return None;
+            }
+            h.e[2] <<= INITIAL;
+            h.e[3] <<= INITIAL;
+            Some(h)
+        }
+        fn err(&self) -> i64 {
+            self.e[2].abs().max(self.e[3].abs())
+        }
+        fn parent4(&self) -> i64 {
+            self.e[3].abs().max((self.e[2] + self.e[2] - self.e[3]).abs())
+        }
+        fn value(&self) -> i64 {
+            (self.e[0] + (1 << (SHIFT - 1))) >> SHIFT
+        }
+        fn lazy(&mut self, shift: i64) {
+            self.e[2] = (self.e[2] + self.e[3]) >> 1;
+            self.e[1] = (self.e[1] - (self.e[2] >> shift)) >> 1;
+        }
+        fn steady(&mut self, shift: i64) {
+            self.e[0] <<= ADDITIONAL;
+            self.e[1] <<= ADDITIONAL;
+            let l = shift - ADDITIONAL;
+            if l < 0 {
+                self.e[2] <<= -l;
+                self.e[3] <<= -l;
+            } else {
+                self.e[2] >>= l;
+                self.e[3] >>= l;
+            }
+        }
+        fn halve(&mut self) {
+            hfd_halve_oracle(&mut self.e);
+        }
+        fn double(&mut self) {
+            self.e[1] += self.e[1] + self.e[2];
+            self.e[3] <<= 2;
+            self.e[2] = (self.e[2] << 3) - self.e[3];
+        }
+    }
+    let xs = p.map(|q| q.0);
+    let ys = p.map(|q| q.1);
+    let bound = [xs.into_iter().min()? - 16, ys.into_iter().min()? - 16, xs.into_iter().max()? + 16, ys.into_iter().max()? + 16];
+    let rel = p.map(|q| (q.0 - bound[0], q.1 - bound[1]));
+    if rel.iter().any(|q| (q.0 | q.1) & 0xffff_c000 != 0) {
+        return None;
+    }
+    let mut x = H::init(rel[0].0, rel[1].0, rel[2].0, rel[3].0)?;
+    let mut y = H::init(rel[0].1, rel[1].1, rel[2].1, rel[3].1)?;
+    let mut steps: i64 = 1;
+    let mut shift = 0;
+    if bound[0] < clip[2] && bound[1] < clip[3] && bound[2] > clip[0] && bound[3] > clip[1] {
+        loop {
+            let test = INITIAL_TEST << shift;
+            if x.err() <= test && y.err() <= test {
+                break;
+            }
+            shift += 2;
+            x.lazy(shift);
+            y.lazy(shift);
+            steps <<= 1;
+        }
+    }
+    x.steady(shift);
+    y.steady(shift);
+    hfd_step_oracle(&mut x.e);
+    hfd_step_oracle(&mut y.e);
+    steps -= 1;
+    let mut out = Vec::new();
+    loop {
+        out.push((x.value() + bound[0], y.value() + bound[1]));
+        if steps == 0 {
+            return Some(out);
+        }
+        if x.err().max(y.err()) > TEST {
+            x.halve();
+            y.halve();
+            steps <<= 1;
+        }
+        while steps & 1 == 0 && x.parent4() <= TEST >> 2 && y.parent4() <= TEST >> 2 {
+            x.double();
+            y.double();
+            steps >>= 1;
+        }
+        steps -= 1;
+        hfd_step_oracle(&mut x.e);
+        hfd_step_oracle(&mut y.e);
+    }
+}
+fn hfd64_oracle(p: [(i64, i64); 4], clip: [i64; 4]) -> Vec<(i64, i64)> {
+    const FRACTION: i64 = 28;
+    const ERROR_HIGH: i128 = ((6 * (1i128 << 15)) >> (32 - FRACTION)) << 32;
+    const ERROR_LOW: i128 = 3i128 << 31;
+    #[derive(Clone, Copy)]
+    struct H {
+        e: [i128; 4],
+    }
+    impl H {
+        fn init(p1: i64, p2: i64, p3: i64, p4: i64) -> H {
+            let (p1, p2, p3, p4) = (i128::from(p1), i128::from(p2), i128::from(p3), i128::from(p4));
+            let e2 = p2 - p3 - p3 + p4;
+            let e3 = p1 - p2 - p2 + p3;
+            H { e: [p1 << FRACTION, (p4 - p1) << FRACTION, (3 * e2) << (FRACTION + 1), (3 * e3) << (FRACTION + 1)] }
+        }
+        fn err(&self) -> i128 {
+            self.e[2].abs().max(self.e[3].abs())
+        }
+        fn parent(&self) -> i128 {
+            (self.e[3] << 2).abs().max(((self.e[2] << 3) - (self.e[3] << 2)).abs())
+        }
+        fn value(&self) -> i64 {
+            ((self.e[0] + (1 << (FRACTION - 1))) >> FRACTION) as i64
+        }
+        fn untransform(&self) -> [i64; 4] {
+            let e = self.e;
+            let p2 = e[1] * 3;
+            let mut p1 = p2 * 2 - e[2];
+            let mut p2 = p1 * 2 - e[3];
+            p1 -= e[3] * 2;
+            p1 /= 18;
+            p2 /= 18;
+            p1 += e[0];
+            p2 += e[0];
+            let p3 = e[0] + e[1];
+            let r = |v: i128| ((v + (1 << (FRACTION - 1))) >> FRACTION) as i64;
+            [r(e[0]), r(p1), r(p2), r(p3)]
+        }
+        fn halve(&mut self) {
+            hfd_halve_oracle(&mut self.e);
+        }
+        fn double(&mut self) {
+            self.e[1] = (self.e[1] << 1) + self.e[2];
+            self.e[3] <<= 2;
+            self.e[2] = (self.e[2] << 3) - self.e[3];
+        }
+    }
+    let mut xh = H::init(p[0].0, p[1].0, p[2].0, p[3].0);
+    let mut yh = H::init(p[0].1, p[1].1, p[2].1, p[3].1);
+    let mut high: i64 = 1;
+    while xh.err() > ERROR_HIGH || yh.err() > ERROR_HIGH {
+        high <<= 1;
+        xh.halve();
+        yh.halve();
+    }
+    let (mut xl, mut yl) = (xh, yh);
+    let mut low: i64 = 0;
+    let mut out = Vec::new();
+    loop {
+        if low == 0 {
+            let (ax, ay) = (xh.untransform(), yh.untransform());
+            xl = H::init(ax[0], ax[1], ax[2], ax[3]);
+            yl = H::init(ay[0], ay[1], ay[2], ay[3]);
+            low = 1;
+            let bound = [ax.into_iter().min().unwrap_or(0) - 16, ay.into_iter().min().unwrap_or(0) - 16, ax.into_iter().max().unwrap_or(0) + 16, ay.into_iter().max().unwrap_or(0) + 16];
+            if bound[0] < clip[2] && bound[1] < clip[3] && bound[2] > clip[0] && bound[3] > clip[1] {
+                while xl.err() > ERROR_LOW || yl.err() > ERROR_LOW {
+                    low <<= 1;
+                    xl.halve();
+                    yl.halve();
+                }
+            }
+            high -= 1;
+            if high != 0 {
+                hfd_step_oracle(&mut xh.e);
+                hfd_step_oracle(&mut yh.e);
+                if xh.err() > ERROR_HIGH || yh.err() > ERROR_HIGH {
+                    high <<= 1;
+                    xh.halve();
+                    yh.halve();
+                }
+                while high & 1 == 0 && xh.parent() <= ERROR_HIGH && yh.parent() <= ERROR_HIGH {
+                    xh.double();
+                    yh.double();
+                    high >>= 1;
+                }
+            }
+        }
+        hfd_step_oracle(&mut xl.e);
+        hfd_step_oracle(&mut yl.e);
+        out.push((xl.value(), yl.value()));
+        low -= 1;
+        if low == 0 && high == 0 {
+            return out;
+        }
+        if xl.err() > ERROR_LOW || yl.err() > ERROR_LOW {
+            low <<= 1;
+            xl.halve();
+            yl.halve();
+        }
+        while low & 1 == 0 && xl.parent() <= ERROR_LOW && yl.parent() <= ERROR_LOW {
+            xl.double();
+            yl.double();
+            low >>= 1;
+        }
+    }
+}
+/// The fill's cubic flattening is WPF's Bezier32 forward differences in fixed point, falling
+/// back to Bezier64 where the 32-bit recurrence cannot hold the curve. The oracle replicates
+/// both recurrences independently from the clause: the initial halving to the tolerance, the
+/// adaptive halving and doubling walk, and the coarse-then-fine two-level subdivision of the
+/// 64-bit path, compared bit-for-bit over a lattice of curved, straight, cusped, degenerate
+/// and out-of-range cubics.
+#[test]
+fn curve_fill_flattening_is_bit_exact() {
+    let clip = [8, 8, 16 * 20 + 8, 16 * 20 + 8];
+    let mut lattice: Vec<[(i64, i64); 4]> = Vec::new();
+    // structured: straight, curved, cusped, degenerate
+    for k in 0..6 {
+        let v = (k * 40) as i64;
+        lattice.push([(16, 16), (16 + v, 32), (48 + v, 96), (120, 120)]);
+        lattice.push([(100, 100), (100, 100 + v), (100 + v, 100), (100, 100)]);
+        lattice.push([(32, 32), (200, 32), (32, 200), (200, 200)]);
+    }
+    lattice.push([(16, 16), (16, 16), (16, 16), (16, 16)]);
+    lattice.push([(1000, 16), (16, 1000), (1000, 1000), (16, 16)]);
+    // entirely outside the clip on every side: the error-driven halving is skipped
+    lattice.push([(2000, 16), (2100, 32), (2200, 96), (2300, 120)]);
+    lattice.push([(16, 2000), (32, 2100), (96, 2200), (120, 2300)]);
+    // out of the 14-bit range: Bezier32 cannot take them
+    lattice.push([(20000, 16), (21000, 32), (22000, 96), (23000, 120)]);
+    // exactly straight but spread into the 14-bit gap: zero curvature passes the init error,
+    // so the range check is what rejects them
+    lattice.push([(16, 16), (6016, 16), (12016, 16), (18016, 16)]);
+    lattice.push([(16, 16), (16, 6016), (16, 12016), (16, 18016)]);
+    lattice.push([(16, 16), (17000, 17000), (32, 32), (100, 100)]);
+    // pseudo-random within the scan range
+    let mut seed = 0x12345678u64;
+    let mut next = move || {
+        seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        (seed >> 33) as i64
+    };
+    for _ in 0..40 {
+        let m = (next() % 3 + 1) as i64;
+        lattice.push([
+            (next() % (200 * m), next() % (200 * m)),
+            (next() % (200 * m), next() % (200 * m)),
+            (next() % (200 * m), next() % (200 * m)),
+            (next() % (200 * m), next() % (200 * m)),
+        ]);
+    }
+    let mut checked = 0usize;
+    let mut fell_back = 0usize;
+    for q in lattice {
+        assert_eq!(hfd32(q, clip), hfd32_oracle(q, clip), "hfd32 {q:?}");
+        checked += 1;
+        if hfd32(q, clip).is_none() {
+            fell_back += 1;
+            assert_eq!(hfd64(q, clip), hfd64_oracle(q, clip), "hfd64 {q:?}");
+        }
+    }
+    assert!(checked >= 50, "lattice {checked}");
+    assert!(fell_back >= 1, "the lattice exercises the Bezier64 fallback");
+}
+
+/// A filled curve is the fill of its oracle-flattened polyline exactly: an antialiased ellipse
+/// wide enough to force the Bezier64 fallback, flattened by the independent recurrence oracle
+/// from the bit-proven cubic conversion, rebuilt as a line path at the inverse-snap
+/// coordinates and filled identically pixel for pixel. The comparison end-to-end pins the
+/// wiring of the flattening into the fill, including the fallback selection.
+#[test]
+fn curve_fill_integration_matches_oracle_flattening() {
+    // a cubic blade sweeping 1200px out and back: its x spread of 19200+ sixteenths exceeds
+    // the Bezier32 window, forcing the Bezier64 fallback, while the blade fills pixels in
+    // the window. The oracle flattens it independently; a line path rebuilt at the
+    // inverse-snap coordinates must fill pixel-for-pixel identically in both modes.
+    let cubic = [(32.0f32, 32.0f32), (1200.0, -100.0), (-1000.0, 200.0), (32.0, 33.0)];
+    let clip_aa = [8, 8, 16 * 64 + 8, 16 * 64 + 8];
+    let clip_al = [0, 0, 16 * 64, 16 * 64];
+    let build = |snap: fn(f32) -> i64, off: i64, clip: [i64; 4]| -> String {
+        let snapped = [
+            (snap(cubic[0].0), snap(cubic[0].1)),
+            (snap(cubic[1].0), snap(cubic[1].1)),
+            (snap(cubic[2].0), snap(cubic[2].1)),
+            (snap(cubic[3].0), snap(cubic[3].1)),
+        ];
+        assert!(hfd32_oracle(snapped, clip).is_none(), "the blade must exceed the Bezier32 window");
+        let flat = hfd64_oracle(snapped, clip);
+        let inv = |v: i64| (v + off) as f32 / 16.0;
+        let mut poly = vec![snapped[0]];
+        poly.extend(flat.iter().copied());
+        let mut path = format!("d2path 1 wind m {} {}", inv(poly[0].0), inv(poly[0].1));
+        for &(x, y) in &poly[1..] {
+            path.push_str(&format!(" {} {}", inv(x), inv(y)));
+        }
+        path.push_str(" z
+");
+        path
+    };
+    fn snap_aa(v: f32) -> i64 {
+        ((16.0 * f64::from(v) - 8.0).ceil() as i64) + 7
+    }
+    fn snap_al(v: f32) -> i64 {
+        (16.0 * f64::from(v) - 8.0).ceil() as i64
+    }
+    let cubic_text = format!("d2path 0 wind m {} {} c {} {} {} {} {} {} z
+", cubic[0].0, cubic[0].1, cubic[1].0, cubic[1].1, cubic[2].0, cubic[2].1, cubic[3].0, cubic[3].1);
+    let pixels = |out: &[String]| out.iter().skip_while(|l| !l.starts_with("px ")).cloned().collect::<Vec<_>>();
+    let mut nonzero = 0usize;
+    for (aa, snap, off, clip) in [("per", snap_aa as fn(f32) -> i64, 1, clip_aa), ("aliased", snap_al as fn(f32) -> i64, 8, clip_al)] {
+        let path = build(snap, off, clip);
+        let fill_curve = run(&format!("d2target 64 64
+d2aa {aa}
+{cubic_text}d2fillg 0 255 0 0 255
+d2read
+"));
+        let fill_lines = run(&format!("d2target 64 64
+d2aa {aa}
+{path}d2fillg 1 255 0 0 255
+d2read
+"));
+        assert_eq!(pixels(&fill_curve), pixels(&fill_lines), "aa {aa}");
+        nonzero += pixels(&fill_curve).iter().skip(1).filter(|l| l.chars().any(|c| c != '0' && c != 'f')).count();
+    }
+    // the blade visibly fills pixels: the comparison is not vacuous
+    let fill_curve = run(&format!("d2target 64 64
+d2aa aliased
+{cubic_text}d2fillg 0 255 0 0 255
+d2read
+"));
+    let rows = pixels(&fill_curve);
+    let filled = rows.iter().skip(1).flat_map(|r| r.bytes().collect::<Vec<_>>()).filter(|&b| b != b'0').count();
+    assert!(filled >= 100, "blade coverage {filled}");
+    let _ = nonzero;
+}
+
 #[test]
 fn gradient_native_case_matrix_is_exact() {
     fitted();

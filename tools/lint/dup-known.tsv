@@ -9,3 +9,7 @@ exact	src/model/opengl.rs#logic	tests/laws_opengl.rs#logic_table	independent ora
 exact	src/model/opengl_texdraw.rs#index	tests/laws_opengl.rs#index_ref	independent oracle: the law must not call the model arithmetic it checks
 exact	src/model/opengl_texdraw.rs#inner	tests/laws_opengl.rs#inner_ref	independent oracle: the law must not call the model arithmetic it checks
 exact	src/model/wicimage.rs#hq_weight	tests/wicimage_laws.rs#reference_hq_weight	independent oracle: the law must not call the model arithmetic it checks
+exact	src/model/d2d.rs#Hfd::double	tests/laws_d2d.rs#H::double	independent oracle: the law must not call the model arithmetic it checks
+exact	src/model/d2d.rs#Hfd::lazy_halve	tests/laws_d2d.rs#H::lazy	independent oracle: the law must not call the model arithmetic it checks
+exact	src/model/d2d.rs#Hfd::steady	tests/laws_d2d.rs#H::steady	independent oracle: the law must not call the model arithmetic it checks
+exact	src/model/d2d.rs#Hfd::untransform	tests/laws_d2d.rs#H::untransform	independent oracle: the law must not call the model arithmetic it checks
