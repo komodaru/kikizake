@@ -261,7 +261,7 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                 }
                 (Brush::Solid(c), _) => {
                     hit(if t0 == "paintrgn" { clause::GDI_RGN_PAINT } else { clause::GDI_RGN_FILL });
-                    Some(sl.s.from_rgb(*c))
+                    Some(sl.solid_color(*c))
                 }
                 _ => return Err(Fail::Unmodeled(open::GDI_SHAPE_BRUSH)),
             };

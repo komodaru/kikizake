@@ -110,6 +110,25 @@ pub fn default_palette(bpp: u32) -> Vec<u32> {
     }
 }
 
+/// GetDIBits preserves a matching color table. Conversions use the
+/// system palette, whose two grays differ in order from our DIB initializer.
+fn readback_palette(src: &Surf, bpp: u32) -> Vec<u32> {
+    if bpp == src.bpp {
+        return src.pal.clone();
+    }
+    if bpp == 8 {
+        let mut pal = vec![0, 0x800000, 0x008000, 0x808000, 0x000080, 0x800080, 0x008080, 0xc0c0c0, 0xc0dcc0, 0xa6caf0];
+        pal.extend((10..246u32).map(|i| (i & 7) << 21 | (i & 56) << 10 | i & 192));
+        pal.extend([0xfffbf0, 0xa0a0a4, 0x808080, 0xff0000, 0x00ff00, 0xffff00, 0x0000ff, 0xff00ff, 0x00ffff, 0xffffff]);
+        return pal;
+    }
+    let mut pal = default_palette(bpp);
+    if bpp == 4 {
+        pal.swap(7, 8);
+    }
+    pal
+}
+
 impl Surf {
     pub fn new(w: i32, h: i32, bpp: u32, f565: bool, topdown: bool, pal: Vec<u32>) -> Surf {
         let stride = ((w as usize * bpp as usize + 31) / 32) * 4;
@@ -168,23 +187,21 @@ impl Surf {
             _ => v & 0xffffff,
         }
     }
-    /// a color as this format's pixel value: truncation for 16 bpp, the nearest color table
-    /// entry for palettes (squared RGB distance; a tie goes to the later entry, MEASURED for
-    /// GetDIBits in tests/winref of masu)
+    /// Realize a COLORREF. min_by_key keeps the first entry on an equal distance.
     pub fn from_rgb(&self, c: u32) -> u32 {
         let (r, g, b) = (c >> 16 & 255, c >> 8 & 255, c & 255);
-        hit(if self.bpp <= 8 { clause::GDI_FMT_EXACT } else { clause::GDI_FMT_NARROW });
+        if self.bpp > 8 {
+            hit(clause::GDI_FMT_NARROW);
+        }
         match self.bpp {
             1 | 4 | 8 => {
-                // a color the table holds: its entry (the last one of that color); any other
-                // color: open (GDI.FMT.NEAREST, checked once the operation is done)
-                match self.pal.iter().rposition(|&e| e & 0xff_ffff == c & 0xff_ffff) {
-                    Some(i) => i as u32,
-                    None => {
-                        INEXACT.with(|i| i.set(true));
-                        0
-                    }
-                }
+                let distance = |&(_, &e): &(usize, &u32)| {
+                    let square = |a: u32, b| a.abs_diff(b).pow(2);
+                    square(r, e >> 16 & 255).saturating_add(square(g, e >> 8 & 255)).saturating_add(square(b, e & 255))
+                };
+                let Some((index, &entry)) = self.pal.iter().enumerate().min_by_key(distance) else { return 0 };
+                hit(if entry & 0xffffff == c & 0xffffff { clause::GDI_FMT_EXACT } else { clause::GDI_FMT_CLOSEST });
+                u32::try_from(index).unwrap_or_default()
             }
             16 if self.f565 => (r >> 3) << 11 | (g >> 2) << 5 | b >> 3,
             16 => (r >> 3) << 10 | (g >> 3) << 5 | b >> 3,
@@ -197,9 +214,36 @@ impl Surf {
     }
 }
 
-thread_local! {
-    /// a color was written into a color table format that holds no entry of that color
-    static INEXACT: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+/// True-color transfers to 8 bpp use GDI's inverse table, shared with gradients.
+/// Build once per transfer. Indexed inputs translate their palette directly.
+pub(super) struct Translation(Option<super::gdiinvcmap::Table>);
+
+impl Translation {
+    fn new(src: &Surf, dest: &Surf) -> Self {
+        Self::for_depth(src.bpp, dest)
+    }
+
+    pub(super) fn for_depth(bpp: u32, dest: &Surf) -> Self {
+        Self((dest.bpp == 8 && bpp > 8).then(|| super::gdiinvcmap::table(&dest.pal)))
+    }
+
+    fn pixel(&self, src: &Surf, dest: &Surf, value: u32) -> Res<u32> {
+        if src.same_format(dest) {
+            hit(clause::GDI_FMT_RAW);
+            return Ok(value);
+        }
+        self.color(dest, src.to_rgb(value))
+    }
+
+    pub(super) fn color(&self, dest: &Surf, rgb: u32) -> Res<u32> {
+        if let Some(table) = &self.0 {
+            hit(clause::GDI_FMT_INVERSE);
+            let [b, g, r, _] = rgb.to_le_bytes();
+            let cell = super::gdiinvcmap::Cell::of(r >> 3, g >> 3, b >> 3);
+            return table.get(cell).map(u32::from).ok_or(Fail::Unmodeled(open::GDI_GRAD_HOLE));
+        }
+        Ok(dest.from_rgb(rgb))
+    }
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -232,6 +276,15 @@ impl Slot {
     pub fn new(s: Surf) -> Slot {
         Slot { s, text: 0, bk: 0xffffff, bkmode: 2, org: (0, 0), clip: None, brush: Brush::Solid(0xffffff), mode: 1, ext: Draw::default() }
     }
+    /// A solid color absent from a monochrome table uses the background
+    /// bit for the DC background itself and its complement for other colors.
+    pub(super) fn solid_color(&self, c: u32) -> u32 {
+        if self.s.bpp == 1 && !self.s.pal.contains(&c) {
+            return self.s.from_rgb(self.bk) ^ u32::from(c != self.bk);
+        }
+        self.s.from_rgb(c)
+    }
+
     /// whether a device pixel may change (in the bitmap and the clip region)
     pub fn visible(&self, x: i32, y: i32) -> bool {
         x >= 0 && y >= 0 && x < self.s.w && y < self.s.h && self.clip.as_ref().is_none_or(|c| c.contains(x, y))
@@ -278,16 +331,6 @@ impl Gdi {
 
     /// runs one op; Ok(true) when it was a GDI op
     pub fn op(&mut self, op: &Op, out: &mut Vec<String>) -> Res<bool> {
-        INEXACT.with(|i| i.set(false));
-        let r = self.op_inner(op, out)?;
-        if INEXACT.with(|i| i.get()) {
-            // MEASURED: not the nearest entry by RGB distance (Windows' answers differ there)
-            return Err(Fail::Unmodeled(open::GDI_FMT_NEAREST));
-        }
-        Ok(r)
-    }
-
-    fn op_inner(&mut self, op: &Op, out: &mut Vec<String>) -> Res<bool> {
         let t0 = op.tok[0].as_str();
         if matches!(t0, "patblt" | "bitblt" | "stretchblt" | "getpixel" | "setpixel" | "clip") && self.slot(op, 1)?.ext.mapped() {
             let sl = self.slot(op, 1)?;
@@ -315,7 +358,7 @@ impl Gdi {
                 return Err(Fail::Unmodeled(open::GDI_MAP_DRAW));
             };
             let map = std::mem::take(&mut self.slot(op, 1)?.ext.map);
-            let r = self.op_inner(&d, out);
+            let r = self.op(&d, out);
             self.slot(op, 1)?.ext.map = map;
             return r;
         }
@@ -480,7 +523,7 @@ impl Gdi {
                     out.push("pixel invalid".into());
                 } else if let Some(c) = c {
                     if sl.s.bpp == 1 {
-                        return Err(Fail::Unmodeled(open::GDI_PIXEL_SETMONO));
+                        hit(clause::GDI_PIXEL_SETMONO);
                     }
                     let v = sl.s.from_rgb(c);
                     sl.s.set(x, y, v);
@@ -503,22 +546,33 @@ impl Gdi {
                 } else {
                     f565
                 };
-                let mut o = Surf::new(w, h, bpp, f565, true, default_palette(bpp));
-                if bpp <= 8 && t0 == "getdibits" {
-                    return Err(Fail::Unmodeled(open::GDI_DIBITS_GETPAL));
-                }
+                let pal = if bpp <= 8 && t0 == "getdibits" {
+                    hit(clause::GDI_DIBITS_GETPAL);
+                    readback_palette(&sl.s, bpp)
+                } else {
+                    default_palette(bpp)
+                };
+                let mut o = Surf::new(w, h, bpp, f565, true, pal);
                 if (bpp == 1) != (sl.s.bpp == 1) {
-                    return Err(Fail::Unmodeled(open::GDI_BLT_MONO));
+                    hit(clause::GDI_BLT_MONO);
                 }
                 hit(if t0 == "getdibits" { clause::GDI_DIBITS_GET } else { clause::GDI_DIBITS_SET });
                 if t0 == "getdibits" {
+                    let translate = Translation::new(&sl.s, &o);
                     for y in 0..h {
                         for x in 0..w {
                             let v = sl.s.get(x, y);
-                            o.set(x, y, if o.same_format(&sl.s) { v } else { o.from_rgb(sl.s.to_rgb(v)) });
+                            o.set(x, y, translate.pixel(&sl.s, &o, v)?);
                         }
                     }
                     out.push(format!("dibits {h}"));
+                    if !o.pal.is_empty() {
+                        let mut line = String::from("pal");
+                        for color in &o.pal {
+                            line.push_str(&format!(" {color:06x}"));
+                        }
+                        out.push(line);
+                    }
                     let bytes = (w as usize * bpp as usize + 7) / 8;
                     for r in &o.rows {
                         out.push(r[..bytes].iter().map(|b| format!("{b:02x}")).collect());
@@ -530,10 +584,11 @@ impl Gdi {
                             *b = r.next() as u8;
                         }
                     }
+                    let translate = Translation::new(&o, &sl.s);
                     for y in 0..h {
                         for x in 0..w {
                             let v = o.get(x, y);
-                            let d = if sl.s.same_format(&o) { v } else { sl.s.from_rgb(o.to_rgb(v)) };
+                            let d = translate.pixel(&o, &sl.s, v)?;
                             sl.s.set(x, y, d);
                         }
                     }
@@ -572,14 +627,11 @@ impl Gdi {
 
     /// StretchBlt, scaled: COLORONCOLOR (and any mode when no axis shrinks) samples the source
     /// pixel under each destination pixel's center, floor((2i + 1) * sw / 2w) (Bresenham-like
-    /// DDA; MEASURED once Windows' answers come)
+    /// DDA, golden stretch random-*)
     #[allow(clippy::too_many_arguments)]
     pub fn stretch(&mut self, k: usize, x: i32, y: i32, w: i32, h: i32, ks: usize, sx: i32, sy: i32, sw: i32, sh: i32, rop: u32) -> Res<bool> {
         if w <= 0 || h <= 0 || sw <= 0 || sh <= 0 {
             return Err(Fail::Unmodeled(open::GDI_STRETCH_MIRROR));
-        }
-        if k == 7 || ks == 7 {
-            return Err(Fail::Unmodeled(open::GDI_DIB_PARAMS));
         }
         let mode = filled(&self.slots, k)?.mode;
         if mode == 4 {
@@ -590,24 +642,22 @@ impl Gdi {
             return Err(Fail::Unmodeled(open::GDI_STRETCH_COMBINE));
         }
         let src = filled(&self.slots, ks)?;
-        if sx < 0 || sy < 0 || sx + sw > src.s.w || sy + sh > src.s.h {
+        if sx < 0 || sy < 0 || sx.saturating_add(sw) > src.s.w || sy.saturating_add(sh) > src.s.h {
             return Err(Fail::Unmodeled(open::GDI_STRETCH_SRCOUT));
         }
         hit(clause::GDI_STRETCH_SAMPLE);
         // the sampled source as a picture of the destination's size, then an unscaled blit
-        let mut tmp = Surf::new(w, h, src.s.bpp, src.s.f565, true, src.s.pal.clone());
+        let dest = filled(&self.slots, k)?;
+        let mut tmp = Surf::new(w, h, dest.s.bpp, dest.s.f565, true, dest.s.pal.clone());
         for j in 0..h {
             for i in 0..w {
                 let (qx, qy) = (sx + sample(i, sw, w, sh == h), sy + sample(j, sh, h, sw == w));
-                tmp.set(i, j, src.s.get(qx, qy));
+                let v = src.s.get(qx, qy);
+                tmp.set(i, j, if src.s.same_format(&tmp) { v } else { tmp.from_rgb(src.s.to_rgb(v)) });
             }
         }
-        let mut t = src.clone();
-        t.s = tmp;
-        let saved = self.slots[7].replace(t);
-        let r = self.blt(k, x, y, w, h, Some((7, 0, 0)), rop, false);
-        self.slots[7] = saved;
-        r
+        let temp = Slot::new(tmp);
+        Self::paint(filled_mut(&mut self.slots, k)?, (x, y, w, h), Some((&temp, 0, 0)), rop, false)
     }
 
     /// PatBlt (src None) and BitBlt into slot `k`
@@ -622,7 +672,19 @@ impl Gdi {
         let (x, y) = (x.saturating_add(dx), y.saturating_add(dy));
         let (w, h) = (w.saturating_abs(), h.saturating_abs());
         let src = src.map(|(k, sx, sy)| (k, sx.saturating_add(dx), sy.saturating_add(dy)));
+        let needs_source = uses_s(rop.to_le_bytes()[2]);
+        if src.is_some_and(|(ks, ..)| ks == k) && needs_source {
+            hit(clause::GDI_BLT_OVERLAP);
+        }
+        let snapshot = src.filter(|_| needs_source)
+            .map(|(ks, sx, sy)| filled(&self.slots, ks).map(|s| (s.clone(), sx, sy))).transpose()?;
+        let sp = snapshot.as_ref().map(|(s, sx, sy)| (s, *sx, *sy));
+        Self::paint(filled_mut(&mut self.slots, k)?, (x, y, w, h), sp, rop, pat)
+    }
+
+    fn paint(d: &mut Slot, (x, y, w, h): (i32, i32, i32, i32), sp: Option<(&Slot, i32, i32)>, rop: u32, pat: bool) -> Res<bool> {
         let idx = rop.to_le_bytes()[2];
+        let sp = sp.filter(|_| uses_s(idx));
         if rop & 0xc000_0000 != 0 {
             hit(clause::GDI_ROP3_FLAGS);
         }
@@ -635,11 +697,6 @@ impl Gdi {
             hit(clause::GDI_ROP3_LOWWORD);
         }
         hit(if pat { clause::GDI_PATBLT_ROPS } else if uses_s(idx) { clause::GDI_BLT_CONVERT } else { clause::GDI_ROP3_NOSRC });
-        if src.is_some_and(|(ks, ..)| ks == k) && uses_s(idx) {
-            hit(clause::GDI_BLT_OVERLAP);
-        }
-        let d = filled(&self.slots, k)?;
-        let sp = if uses_s(idx) { src.map(|(ks, sx, sy)| filled(&self.slots, ks).map(|s| (s.clone(), sx, sy))).transpose()? } else { None };
         let pattern_used = uses_p(idx);
         if pattern_used {
             match &d.brush {
@@ -659,13 +716,13 @@ impl Gdi {
             }
         }
         if let Some((s, ..)) = &sp && (s.s.bpp == 1) != (d.s.bpp == 1) {
-            // (documented for monochrome bitmaps; a 1 bpp DIB section's color table: open)
-            if !(if s.s.bpp == 1 { s.s.ddb } else { d.s.ddb }) {
-                return Err(Fail::Unmodeled(open::GDI_BLT_MONO));
-            }
-            hit(clause::GDI_DDB_MONOBLT);
+            hit(if s.s.ddb && s.s.bpp == 1 || d.s.ddb && d.s.bpp == 1 { clause::GDI_DDB_MONOBLT } else { clause::GDI_BLT_MONO });
         }
-        let d = filled_mut(&mut self.slots, k)?;
+        let sp = sp.map(|(s, sx, sy)| (s, sx, sy, Translation::new(&s.s, &d.s)));
+        let pattern = match &d.brush {
+            Brush::Pattern(p) if pattern_used => Translation::new(p, &d.s),
+            _ => Translation(None),
+        };
         hit(clause::GDI_FMT_LAYOUT);
         hit(clause::GDI_BLT_CLIP);
         let (x0, y0, x1, y1) = (x.max(0), y.max(0), x.saturating_add(w).min(d.s.w), y.saturating_add(h).min(d.s.h));
@@ -676,7 +733,7 @@ impl Gdi {
         // the clipped span starts to the left of the brush origin.
         let general_pattern = !matches!(idx, 0x0f | 0x5a | 0xf0);
         let hatch_phase = d.s.bpp == 24 && general_pattern;
-        let source_left = sp.as_ref().map_or(x0, |(_, sx, _)| x0.max(x.saturating_sub(*sx)));
+        let source_left = sp.as_ref().map_or(x0, |(_, sx, ..)| x0.max(x.saturating_sub(*sx)));
         let clip = &d.clip;
         let span_left = |px, py| {
             let spans = clip.as_ref().map_or(&[][..], |r| r.spans_at(py));
@@ -684,7 +741,7 @@ impl Gdi {
         };
         let mask = d.s.mask();
         let solid = match &d.brush {
-            Brush::Solid(c) if pattern_used => d.s.from_rgb(*c),
+            Brush::Solid(c) if pattern_used => d.solid_color(*c),
             _ => 0,
         };
         for py in y0..y1 {
@@ -694,7 +751,7 @@ impl Gdi {
                 }
                 let sv = match &sp {
                     None => 0,
-                    Some((s, sx, sy)) => {
+                    Some((s, sx, sy, translate)) => {
                         let (qx, qy) = (sx.saturating_sub(x).saturating_add(px), sy.saturating_sub(y).saturating_add(py));
                         if qx < 0 || qy < 0 || qx >= s.s.w || qy >= s.s.h {
                             // source pixels outside the source bitmap draw nothing
@@ -702,17 +759,12 @@ impl Gdi {
                             continue;
                         }
                         let v = s.s.get(qx, qy);
-                        if s.s.same_format(&d.s) {
-                            hit(clause::GDI_FMT_RAW);
-                            v
-                        } else if s.s.bpp == 1 && d.s.bpp != 1 {
-                            // 1 bits to the background color, 0 bits to the text color
+                        if s.s.ddb && s.s.bpp == 1 && d.s.bpp != 1 {
                             d.s.from_rgb(if v == 1 { d.bk } else { d.text })
-                        } else if d.s.bpp == 1 && s.s.bpp != 1 {
-                            // the source's background color to 1, every other color to 0
-                            (v == s.s.from_rgb(s.bk)) as u32
+                        } else if d.s.ddb && d.s.bpp == 1 && s.s.bpp != 1 {
+                            u32::from(v == s.s.from_rgb(s.bk))
                         } else {
-                            d.s.from_rgb(s.s.to_rgb(v))
+                            translate.pixel(&s.s, &d.s, v)?
                         }
                     }
                 };
@@ -743,9 +795,12 @@ impl Gdi {
                             0
                         }
                     }
-                    Brush::Pattern(p) => {
-                        let v = p.get((px - d.org.0).rem_euclid(p.w), (py - d.org.1).rem_euclid(p.h));
-                        if p.same_format(&d.s) { v } else { d.s.from_rgb(p.to_rgb(v)) }
+                    Brush::Pattern(p) if pattern_used => {
+                        let v = p.get(px.wrapping_sub(d.org.0).rem_euclid(p.w), py.wrapping_sub(d.org.1).rem_euclid(p.h));
+                        if d.s.bpp == 1 && !d.s.pal.contains(&p.to_rgb(v)) {
+                            return Err(Fail::Unmodeled(open::GDI_FMT_NEAREST));
+                        }
+                        pattern.pixel(p, &d.s, v)?
                     }
                     _ => solid,
                 };

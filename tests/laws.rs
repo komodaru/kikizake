@@ -323,15 +323,20 @@ proptest! {
     /// one blit is two blits of its halves (source and destination apart)
     #[test]
     fn blits_split(fmt in arb_fmt(), sfmt in arb_fmt(), seed: u32, idx: u8, x in -2i32..8, y in -2i32..6, w in 0i32..12, h in 0i32..8, cut in 0i32..12, sx in -2i32..6, sy in -2i32..6) {
-        prop_assume!((fmt.0 == 1) == (sfmt.0 == 1));
         let cut = cut.min(w);
         let mk = || gdi_with(surf(fmt, 9, 6, seed), surf(sfmt, 10, 8, seed ^ 7), Brush::Pattern(surf((32, false), 3, 2, seed ^ 9)), (1, -1), None);
         let (mut one, mut two) = (mk(), mk());
         let rop = (idx as u32) << 16;
-        one.blt(0, x, y, w, h, Some((1, sx, sy)), rop, false).unwrap();
-        two.blt(0, x, y, cut, h, Some((1, sx, sy)), rop, false).unwrap();
-        two.blt(0, x + cut, y, w - cut, h, Some((1, sx + cut, sy)), rop, false).unwrap();
-        prop_assert_eq!(&one.slots[0].as_ref().unwrap().s, &two.slots[0].as_ref().unwrap().s);
+        let whole = one.blt(0, x, y, w, h, Some((1, sx, sy)), rop, false);
+        let halves = two.blt(0, x, y, cut, h, Some((1, sx, sy)), rop, false)
+            .and_then(|_| two.blt(0, x + cut, y, w - cut, h, Some((1, sx + cut, sy)), rop, false));
+        prop_assert_eq!(&whole, &halves);
+        // Undefined inverse cells can stop the two traversals at different pixels.
+        match whole {
+            Ok(true) => prop_assert_eq!(&one.slots[0].as_ref().unwrap().s, &two.slots[0].as_ref().unwrap().s),
+            Err(model::Fail::Unmodeled(id)) => prop_assert!(matches!(id.as_str(), "GDI.GRAD.HOLE" | "GDI.FMT.NEAREST")),
+            other => prop_assert!(false, "unexpected blit outcome {other:?}"),
+        }
     }
 
     /// DSTINVERT twice changes nothing; SRCCOPY between equal formats copies the values
@@ -359,8 +364,14 @@ proptest! {
         let mut a = gdi_with(surf(fmt, 9, 6, seed), surf(fmt, 9, 6, seed), Brush::Pattern(pat.clone()), (ox, oy), None);
         let mut b = gdi_with(surf(fmt, 9, 6, seed), surf(fmt, 9, 6, seed), Brush::Pattern(pat), (ox + pw, oy - 2 * ph), None);
         let rop = if uses_s(idx) { 0xf00021 } else { (idx as u32) << 16 };
-        a.blt(0, -1, -1, 11, 8, None, rop, true).unwrap();
-        b.blt(0, -1, -1, 11, 8, None, rop, true).unwrap();
+        let first = a.blt(0, -1, -1, 11, 8, None, rop, true);
+        let shifted = b.blt(0, -1, -1, 11, 8, None, rop, true);
+        prop_assert_eq!(&first, &shifted);
+        if let Err(model::Fail::Unmodeled(id)) = first {
+            prop_assert_eq!(id.as_str(), "GDI.GRAD.HOLE");
+        } else {
+            prop_assert_eq!(first, Ok(true));
+        }
         prop_assert_eq!(&a.slots[0].as_ref().unwrap().s, &b.slots[0].as_ref().unwrap().s);
     }
 

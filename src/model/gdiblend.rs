@@ -123,6 +123,7 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                 // MEASURED: sources with a color table (monochrome too) go through their colors
                 hit(if t0 == "alphablend" { clause::GDI_ALPHA_FORMATS } else { clause::GDI_TRANS_FORMATS });
             }
+            let translate = super::gdi::Translation::for_depth(if t0 == "alphablend" { 32 } else { 0 }, &d.s);
             let dsl = filled_mut(&mut g.slots, k)?;
             for j in 0..h {
                 for i in 0..w {
@@ -139,6 +140,9 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                         }
                         // MEASURED: through the color, even between equal formats (32 bpp: x = 0)
                         hit(clause::GDI_TRANS_COPY);
+                        if dsl.s.bpp == 1 && !dsl.s.pal.contains(&s.s.to_rgb(sv)) {
+                            return Err(Fail::Unmodeled(open::GDI_FMT_NEAREST));
+                        }
                         dsl.s.from_rgb(s.s.to_rgb(sv))
                     } else {
                         // (other formats: as 32 bpp colors, alpha 0)
@@ -152,7 +156,7 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                         };
                         let d32 = if dsl.s.bpp == 32 { dv } else { dsl.s.to_rgb(dv) };
                         let r = alpha(s32, d32, sca, pp);
-                        if dsl.s.bpp == 32 { r } else { dsl.s.from_rgb(r & 0xffffff) }
+                        if dsl.s.bpp == 32 { r } else { translate.color(&dsl.s, r & 0xffffff)? }
                     };
                     dsl.s.set(px, py, nv);
                 }

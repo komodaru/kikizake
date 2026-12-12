@@ -197,10 +197,10 @@ impl Slot {
     fn pen_value(&self) -> Res<Option<u32>> {
         match &self.ext.pen {
             Pen::Null => Ok(None),
-            Pen::Plain { style: 0, width: 0 | 1, color } => Ok(Some(self.s.from_rgb(*color))),
+            Pen::Plain { style: 0, width: 0 | 1, color } => Ok(Some(self.solid_color(*color))),
             Pen::Plain { style: 5, .. } => Ok(None),
             Pen::Plain { style: 1..=4, width: 0 | 1, .. } => Err(Fail::Unmodeled(open::GDI_PEN_STYLE)),
-            Pen::Plain { style: 6, width: 0 | 1, color } => Ok(Some(self.s.from_rgb(*color))),
+            Pen::Plain { style: 6, width: 0 | 1, color } => Ok(Some(self.solid_color(*color))),
             Pen::Plain { .. } => Err(Fail::Unmodeled(open::GDI_PEN_WIDE)),
             Pen::Ext { .. } => Err(Fail::Unmodeled(open::GDI_PEN_EXT)),
         }
@@ -249,7 +249,7 @@ impl Slot {
     }
     fn fill_with(&mut self, l: i32, t: i32, r: i32, b: i32, rop: i64, polygon: bool) -> Res<()> {
         let v = match &self.brush {
-            Brush::Solid(c) => self.s.from_rgb(*c),
+            Brush::Solid(c) => self.solid_color(*c),
             Brush::Null => return Ok(()),
             _ => return Err(Fail::Unmodeled(open::GDI_SHAPE_BRUSH)),
         };

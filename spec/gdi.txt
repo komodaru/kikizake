@@ -10,10 +10,12 @@ GDI.FMT.LAYOUT doc | BITMAPINFOHEADER, Bitmap Storage | pixel layout: 1/4 bpp MS
 GDI.FMT.RAW measured | golden gdi random-* | between surfaces of the same format the operation works on the pixel values (palette indices, all 32 bits)
 GDI.FMT.EXPAND measured | golden gdi random-* | 5 and 6 bit channels widen by bit replication (c<<3|c>>2, c<<2|c>>4)
 GDI.FMT.NARROW measured | golden gdi random-* | 8 bit channels narrow to 5 / 6 bits by truncation; 32 bpp written from a color has x = 0
-GDI.FMT.EXACT assumed | (none) | a color into a color table format that holds that color: its entry (the last one if several)
-GDI.FMT.NEAREST open | (none) | a color into a color table format that does not hold it (MEASURED: not the nearest entry by squared RGB distance in every case, gdi golden)
+GDI.FMT.EXACT measured | golden gdi rop3-* and pixel pixel-* | a color present in the palette selects its first occurrence
+GDI.FMT.INVERSE measured | golden gdi random-* and pixel dibits-8-* | true-color BitBlt, DIB pixel transfer, pattern brush and alpha output to 8 bpp use the gradient inverse colormap indexed by the five high bits of each component
+GDI.FMT.NEAREST open | golden blend transparent-* and gdi rop3-1-pattern | packed monochrome pattern and transparency writes of colors outside the destination palette
+GDI.FMT.CLOSEST measured | golden pixel pixel-* and gdi random-* | color realization minimizes squared RGB distance with ties going to the first index
 GDI.BLT.CONVERT doc | BitBlt | "If the color formats of the source and destination device contexts do not match, the BitBlt function converts the source color format to match the destination format"
-GDI.BLT.MONO open | BitBlt, Bitmaps: monochrome to color | monochrome <-> color: 1 bits to the background color, 0 bits to the text color; color pixels equal to the background color to 1 (how a DIB section's color table takes part is not said)
+GDI.BLT.MONO measured | golden gdi random-* and pixel dibits-1-* | a monochrome DIB uses its palette for translation between bitmap formats
 GDI.BLT.CLIP doc | BitBlt, Clipping | only pixels in the destination bitmap and in the clipping region change
 GDI.BLT.SRCOUT measured | golden gdi random-* | destination pixels whose source pixel lies outside the source bitmap are left as they are
 GDI.BLT.PATNEG measured | golden xform draw-* | PatBlt with a negative width or height fills the rectangle on the other side of the point: x + w .. x, y + h .. y
@@ -22,7 +24,7 @@ GDI.BLT.OVERLAP measured | golden gdi random-* | source and destination in the s
 GDI.PATBLT.ROPS doc | PatBlt | PATCOPY, PATINVERT, DSTINVERT, BLACKNESS, WHITENESS (and any operation of P and D) on the rectangle
 GDI.PATBLT.SRCOP measured | golden gdi edge-patblt-0..1 | PatBlt fails without drawing when the operation needs a source
 GDI.BRUSH.SOLID doc | CreateSolidBrush | a solid brush draws its color
-GDI.BRUSH.SOLIDPAL assumed | (none) | a solid brush on a color table format: the nearest entry (no dithering in a DIB section)
+GDI.BRUSH.SOLIDPAL measured | golden gdi random-* | solid brushes use the nearest palette index except on 1 bpp where a missing color selects the background bit for the DC background and the opposite bit otherwise
 GDI.BRUSH.ORIGIN doc | Brush Origin, SetBrushOrgEx | pattern pixel (0,0) lies at the brush origin; the pattern repeats from there
 GDI.BRUSH.DIBPATTERN doc | CreateDIBPatternBrushPt | the pattern is the packed DIB's picture, its colors from its color table (DIB_RGB_COLORS)
 GDI.BRUSH.MONOPATTERN open | CreateDIBPatternBrushPt | a 1 bpp pattern drawn to a 1 bpp target. Some tile shapes and origins produce pixels that do not follow the color-target repeat rule (gdi mono-pattern-vertical-origin and mono-pattern-packed-target).
@@ -44,8 +46,8 @@ GDI.STRETCH.MIRROR open | StretchBlt | "StretchBlt creates a mirror image of a b
 GDI.STRETCH.SRCOUT open | (none) | scaled from outside the source bitmap
 GDI.PIXEL.GET doc | GetPixel | the RGB value of the pixel; CLR_INVALID outside the clipping region
 GDI.PIXEL.SET doc | SetPixel | sets the pixel to the closest approximation of the color, returns the color it set; -1 when it fails
-GDI.PIXEL.SETMONO open | SetPixel | SetPixel on a 1 bpp DIB section
+GDI.PIXEL.SETMONO measured | golden pixel pixel-1 | SetPixel realizes the nearest of the two DIB palette entries and returns that color
 GDI.DIBITS.GET doc | GetDIBits | the bitmap's pixels converted into the requested format; returns the scan lines copied
 GDI.DIBITS.GET16 measured | GetDIBits (BI_BITFIELDS: the masks are written) | to 16 bpp with BI_BITFIELDS 5-6-5 asked: a 16 bpp bitmap's own format (raw), any other 5-5-5 (pixel golden)
-GDI.DIBITS.GETPAL open | GetDIBits | the color table it writes for a 1/4/8 bpp request, and the mapping into it
+GDI.DIBITS.GETPAL measured | golden pixel dibits-* | GetDIBits preserves the palette at the same depth. Otherwise it supplies black and white, the VGA palette with dark gray first or the system palette with 20 reserved colors surrounding the red-fastest cube.
 GDI.DIBITS.SET doc | SetDIBits | the DIB's pixels converted into the bitmap's format; returns the scan lines copied
