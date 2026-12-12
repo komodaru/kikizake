@@ -1,7 +1,7 @@
 """Changes that internally consistent ledgers alone cannot detect."""
 import unittest
 
-from formal_gaps import case_regressions, coverage, proof_regressions, regressions
+from formal_gaps import case_regressions, coverage, domain_regressions, proof_regressions, regressions
 
 
 class Coverage(unittest.TestCase):
@@ -57,6 +57,25 @@ class Coverage(unittest.TestCase):
         self.assertEqual(self.check_changes(
             unproven="", unresolved="", sampled="C sampled",
         ), [])
+
+    def test_domain_records_are_not_coverage_clauses(self):
+        docs = ["A measured | suite | behavior"]
+        plain = coverage(docs, "f exhaustive A")
+        recorded = coverage(docs, "f exhaustive A | every byte pair")
+        self.assertEqual(plain, recorded)
+
+    def test_new_exhaustive_laws_must_record_their_domain(self):
+        before = "f exhaustive A"
+        self.assertEqual(list(domain_regressions(before, before)), [])
+        self.assertEqual(list(domain_regressions(before, "f exhaustive A | every byte")), [])
+        self.assertEqual(list(domain_regressions(before, "f exhaustive A\ng exhaustive A")), [
+            "g: exhaustive law without a finite-domain record",
+        ])
+        # renaming touches the registration: the renamed law must carry the record
+        self.assertEqual(list(domain_regressions(before, "renamed exhaustive A")), [
+            "renamed: exhaustive law without a finite-domain record",
+        ])
+        self.assertEqual(list(domain_regressions(before, "")), [])
 
 
 if __name__ == "__main__":

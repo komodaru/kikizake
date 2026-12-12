@@ -44,6 +44,10 @@ pub struct Law {
     pub test: String,
     pub kind: String,
     pub clauses: Vec<String>,
+    /// the finite input domain the enumeration covers, recorded after `|` in spec/laws.txt:
+    /// the clause's own domain is the prose of its spec file, and the gap between the two is
+    /// what a reader of the proof has to bridge — recording it here keeps the gap visible
+    pub domain: Option<String>,
 }
 
 /// the kinds a law is registered with: `exhaustive` covers every input of its stated finite
@@ -134,16 +138,21 @@ pub fn unproven() -> std::collections::BTreeSet<String> {
 pub const LAWS: &str = include_str!("../spec/laws.txt");
 pub const LEARN: &str = include_str!("../spec/learn.txt");
 
-/// spec/laws.txt: `<file>::<test> <kind> <clause> ...`
+/// spec/laws.txt: `<file>::<test> <kind> <clause> ...`, then `| <domain>` recording the finite
+/// input domain an exhaustive law enumerates
 pub fn laws() -> Vec<Law> {
     let mut v = Vec::new();
     for l in LAWS.lines() {
         if l.starts_with('#') || l.trim().is_empty() {
             continue;
         }
-        let t: Vec<&str> = l.split_whitespace().collect();
+        let (line, domain) = match l.split_once(" | ") {
+            Some((line, d)) => (line, Some(d.trim().to_string())),
+            None => (l, None),
+        };
+        let t: Vec<&str> = line.split_whitespace().collect();
         let (file, test) = t[0].split_once("::").unwrap_or((t[0], ""));
-        v.push(Law { file: file.into(), test: test.into(), kind: t.get(1).unwrap_or(&"").to_string(), clauses: t.iter().skip(2).map(|s| s.to_string()).collect() });
+        v.push(Law { file: file.into(), test: test.into(), kind: t.get(1).unwrap_or(&"").to_string(), clauses: t.iter().skip(2).map(|s| s.to_string()).collect(), domain });
     }
     v
 }

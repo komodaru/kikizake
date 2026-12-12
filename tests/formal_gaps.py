@@ -28,7 +28,7 @@ def coverage(documents, laws):
     formal = set()
     backends = set()
     for line in laws.splitlines():
-        fields = line.split()
+        fields = line.partition(" | ")[0].split()
         if len(fields) < 3 or fields[0].startswith("#") or "native_case_matrix" in fields[0]:
             continue
         kind = fields[1]
@@ -37,6 +37,28 @@ def coverage(documents, laws):
         if kind in {"kani", "tla", "lean"}:
             backends.update((clause, kind) for clause in fields[2:])
     return settled - formal, settled & formal, backends
+
+
+def undocumented_exhaustive(laws):
+    """The exhaustive laws without a finite-domain record: `<file>::<test>` keys. The record is
+    what the enumeration actually covers; without it the gap against the clause's own domain is
+    invisible."""
+    missing = set()
+    for line in laws.splitlines():
+        if line.startswith("#") or not line.strip():
+            continue
+        body, _, domain = line.partition(" | ")
+        fields = body.split()
+        if len(fields) >= 2 and fields[1] == "exhaustive" and not domain.strip():
+            missing.add(fields[0])
+    return missing
+
+
+def domain_regressions(before_laws, after_laws):
+    """Existing debt is grandfathered, but a new or renamed exhaustive law must record the finite
+    domain it enumerates."""
+    for key in sorted(undocumented_exhaustive(after_laws) - undocumented_exhaustive(before_laws)):
+        yield f"{key}: exhaustive law without a finite-domain record"
 
 
 def proof_regressions(before, after):
@@ -106,6 +128,9 @@ if __name__ == "__main__":
         Path("spec/laws.txt").read_text(encoding="utf-8"),
     )
     errors = list(proof_regressions(before, after))
+    errors.extend(domain_regressions(
+        show(revision, "spec/laws.txt"), Path("spec/laws.txt").read_text(encoding="utf-8")
+    ))
     errors.extend(check_cases(revision))
     errors.extend(regressions(
         before[0],

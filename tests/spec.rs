@@ -100,6 +100,15 @@ fn laws_name_tests_and_clauses() {
         for c in &l.clauses {
             assert!(ids.contains(c), "spec/laws.txt: {}::{} names {c}, no clause", l.file, l.test);
         }
+        // the finite domain record is how far the enumeration reaches: only an exhaustive law
+        // has one to state, and it must actually say something
+        if l.kind == "exhaustive" {
+            if let Some(d) = &l.domain {
+                assert!(!d.is_empty(), "{key} records an empty domain");
+            }
+        } else {
+            assert!(l.domain.is_none(), "{key}: only an exhaustive law records a finite domain");
+        }
     }
     // Harnesses also live next to private model functions. The comparator
     // harnesses have no API clause and are checked separately in formal.yml.

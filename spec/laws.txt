@@ -1,6 +1,9 @@
 # The laws (tests/*.rs) and the clauses (spec/) each one checks:
-#   <file>::<test> <exhaustive|native|pbt|kani|tla|lean> <clause> ...
-# exhaustive: every input of its domain (a proof for that domain); native: a comparison with the
+#   <file>::<test> <exhaustive|native|pbt|kani|tla|lean> <clause> ... [| <finite domain>]
+# exhaustive: every input of its domain (a proof for that domain) — the domain is finite and
+# recorded after `|`: what the enumeration actually covers, against the clause's own domain in
+# its spec file, so the gap a reader has to bridge is written down (a new or renamed exhaustive
+# law without the record fails tests/formal_gaps.py in CI); native: a comparison with the
 # recorded Windows cases (evidence, not a formal proof); pbt: proptest, random inputs; kani: a
 # Kani proof (cargo kani) for every input the harness allows; tla: a TLA+ spec whose Next TLC
 # explores to its MaxOps, each state replayed against the models (kikizake tla); lean: a Lean theorem.
@@ -1338,9 +1341,9 @@ tests/laws_d2d.rs::unbalanced_clips_and_layer_reuse_follow_the_error_state exhau
 tests/laws_d2d.rs::layer_byte_arithmetic_is_exhaustive exhaustive D2D.LAYER
 tests/laws_d2d.rs::layer_pop_compositing_is_exact bitexact D2D.LAYER
 tests/laws_d2d.rs::layer_solid_opacity_brush_is_exact bitexact D2D.LAYER
-tests/laws_d2d_curvefill.rs::every_small_cubic_flattens_by_forward_differences exhaustive D2D.FILL.AACURVE D2D.FILL.CURVE
-tests/laws_d2d_curvefill.rs::out_of_range_cubics_fall_back_to_bezier64 exhaustive D2D.FILL.AACURVE D2D.FILL.CURVE
-tests/laws_d2d_curvefill.rs::flattening_translation_is_exact exhaustive D2D.FILL.AACURVE D2D.FILL.CURVE
+tests/laws_d2d_curvefill.rs::every_small_cubic_flattens_by_forward_differences exhaustive D2D.FILL.AACURVE D2D.FILL.CURVE | all 6^8 = 1,679,616 cubics with control coordinates in {-16,-3,0,7,16,32} sixteenths, plus the far-clip cases
+tests/laws_d2d_curvefill.rs::out_of_range_cubics_fall_back_to_bezier64 exhaustive D2D.FILL.AACURVE D2D.FILL.CURVE | the boundary sweep at the ten-bit window edge, the init-error band arches at and inside the tolerance, and the lattice scaled by 16/256/1024 straddling the window (70k cases)
+tests/laws_d2d_curvefill.rs::flattening_translation_is_exact exhaustive D2D.FILL.AACURVE D2D.FILL.CURVE | three curve shapes under every integer translation in [-64,64)^2 (49k cases)
 tests/laws_d2d.rs::curve_fill_flattening_is_bit_exact bitexact D2D.FILL.AACURVE D2D.FILL.CURVE
 tests/laws_d2d.rs::curve_fill_integration_matches_oracle_flattening bitexact D2D.FILL.AACURVE D2D.FILL.CURVE
 tests/laws_d2d.rs::path_and_nan_bounds_follow_the_sentinel_rules exhaustive D2D.BOUNDS.PATH D2D.BOUNDS.PATHNAN D2D.BOUNDS.NAN
@@ -1587,15 +1590,20 @@ tests/laws_opengl.rs::fast_smooth_line_blend_is_exact exhaustive GL.RASTER.LINE.
 tests/laws_opengl.rs::wide_smooth_line_general_path_is_exact exhaustive GL.RASTER.LINE.SMOOTH.WIDE
 tests/laws_opengl.rs::smooth_polygon_edge_ties_are_exact exhaustive GL.RASTER.TIE
 tests/laws_d2d.rs::line_stroke_rectangle_construction_is_exact exhaustive D2D.STROKE.LINE
-tests/laws_d2d.rs::gradient_stops_are_well_formed_exactly exhaustive D2D.GRAD
-tests/laws_d2d.rs::gradient_span_texels_are_exact exhaustive D2D.GRAD
-tests/laws_d2d.rs::gradient_texel_postfix_is_exact exhaustive D2D.GRAD
-tests/laws_d2d.rs::gradient_ramp_sizing_is_exact exhaustive D2D.GRAD
-tests/laws_d2d.rs::linear_gradient_sampling_is_exact exhaustive D2D.GRAD
-tests/laws_d2d.rs::linear_gradient_edge_cases_are_exact exhaustive D2D.GRAD
-tests/laws_d2d.rs::gradient_rectangle_path_dispatch_is_exact exhaustive D2D.GRAD
-tests/laws_d2d.rs::radial_gradient_ramp_sizing_is_exact exhaustive D2D.GRAD.RADIAL
-tests/laws_d2d.rs::radial_gradient_sampling_is_exact exhaustive D2D.GRAD.RADIAL
+tests/laws_d2d_grad.rs::stop_normalization_is_exact_over_the_position_lattice exhaustive D2D.GRAD D2D.GRAD.RADIAL | every sequence of up to three stops with positions at the epsilon-significant lattice around 0 and 1 (below zero, both sides of the epsilon, interior, above one) in any order, both gamma paths
+tests/laws_d2d_grad.rs::span_texels_are_exact_over_the_stop_lattice exhaustive D2D.GRAD D2D.GRAD.RADIAL | stop positions at the eighth fractions in one, two and three interior-stop configurations x power-of-two ramp sizes 1..1024 x both gamma paths, plus the constant two-stop ramp
+tests/laws_d2d_grad.rs::texel_postfix_is_exact_at_every_rounding_boundary exhaustive D2D.GRAD D2D.GRAD.RADIAL | every byte rounding boundary k+1/2 at exact-ulp resolution in both gamma paths, all 3354 sRGB table steps at the decision point and its ulp neighbors, and the complete 256x256 byte lattice of channel x alpha
+tests/laws_d2d_grad.rs::ramp_size_is_exact_for_every_length_interval exhaustive D2D.GRAD | axis-parallel unit-transform gradients of every length interval [k, k+1) for k in 0..=1024, each at both edges and the midpoint, x 3 extend modes, plus overlong lengths and the degenerate endpoints
+tests/laws_d2d_grad.rs::radial_ramp_size_is_exact_for_every_length_interval exhaustive D2D.GRAD.RADIAL | origin-centered radial geometries realizing every length interval with the x-radius, y-radius and focus distance each dominant in turn, x 3 extend modes, plus the sub-one lengths and degenerate radii
+tests/laws_d2d.rs::gradient_stops_are_well_formed_exactly bitexact D2D.GRAD
+tests/laws_d2d.rs::gradient_span_texels_are_exact bitexact D2D.GRAD
+tests/laws_d2d.rs::gradient_texel_postfix_is_exact bitexact D2D.GRAD
+tests/laws_d2d.rs::gradient_ramp_sizing_is_exact bitexact D2D.GRAD
+tests/laws_d2d.rs::linear_gradient_sampling_is_exact bitexact D2D.GRAD
+tests/laws_d2d.rs::linear_gradient_edge_cases_are_exact bitexact D2D.GRAD
+tests/laws_d2d.rs::gradient_rectangle_path_dispatch_is_exact bitexact D2D.GRAD
+tests/laws_d2d.rs::radial_gradient_ramp_sizing_is_exact bitexact D2D.GRAD.RADIAL
+tests/laws_d2d.rs::radial_gradient_sampling_is_exact bitexact D2D.GRAD.RADIAL
 tests/laws_d2d.rs::rectangle_stroke_decomposition_is_exact bitexact D2D.STROKE.RECT
 tests/laws_d2d.rs::rectangle_stroke_dispatch_is_exact bitexact D2D.STROKE.RECT
 tests/laws_d2d.rs::nonfinite_strokes_are_suppressed_and_targets_recover exhaustive D2D.STROKE.INF
