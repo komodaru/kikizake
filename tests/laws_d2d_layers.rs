@@ -147,3 +147,272 @@ fn parabolic_layer_mask_clipping() {
         }
     }
 }
+
+/// the WARP byte product and source-over of the clause text, restated as integer arithmetic
+fn byte_product(x: u8, k: u32) -> u8 {
+    let p = u64::from(x) * u64::from(k);
+    ((p + (p >> 8) + 128) >> 8) as u8
+}
+
+fn pop_pixel(source: [u8; 4], k: u32, coverage: u32, below: [u8; 4]) -> [u8; 4] {
+    let scaled = source.map(|c| byte_product(byte_product(c, k), coverage));
+    let inv = 255u32 - u32::from(scaled[3]);
+    [0, 1, 2, 3].map(|i| {
+        let back = (u32::from(below[i]) * inv + 127) / 255;
+        (u32::from(scaled[i]) + back).min(255) as u8
+    })
+}
+
+/// the solid fill's premultiplication: channels times the normalized alpha, rounded
+fn premultiplied(red: u8, green: u8, blue: u8, alpha: u8) -> [u8; 4] {
+    let af = alpha as f32 / 255.0;
+    let ch = |v: u8| ((v as f32 / 255.0) * af * 255.0).round_ties_even() as u8;
+    [ch(blue), ch(green), ch(red), (af * 255.0).round_ties_even() as u8]
+}
+
+fn frame(out: &[String], size: i32) -> Vec<Vec<[u8; 4]>> {
+    let start = out.iter().position(|row| row.starts_with("px ")).unwrap() + 1;
+    out[start..start + size as usize].iter().map(|row| {
+        (0..size as usize).map(|x| {
+            [0, 1, 2, 3].map(|c| u8::from_str_radix(&row[x * 8 + c * 2..x * 8 + c * 2 + 2], 16).unwrap()).try_into().unwrap()
+        }).collect()
+    }).collect()
+}
+
+/// Every opacity byte 0..=255 through n/255, which rounds back to itself, plus the
+/// clamping and NaN cases. Four background and fill byte configurations cycle through
+/// the sweep. Integer geometry keeps the coverage at 255, so each pixel of the pop is
+/// exactly the byte-scaled source over the saved background.
+#[test]
+fn every_opacity_byte_scales_the_pop() {
+    let colors: [([u8; 4], [u8; 4]); 4] = [
+        ([255, 0, 0, 255], [60, 120, 180, 255]),
+        ([200, 40, 90, 160], [1, 127, 254, 255]),
+        ([17, 250, 3, 96], [255, 255, 255, 128]),
+        ([0, 0, 0, 0], [70, 70, 70, 70]),
+    ];
+    let mut count = 0;
+    for n in 0..=255u32 {
+        let o = n as f32 / 255.0;
+        for (ci, &(fill, below)) in colors.iter().enumerate() {
+            if ci != (n as usize) % 4 {
+                continue;
+            }
+            let text = format!("case opacity
+d2target 2 2
+d2aa aliased
+d2clear {} {} {} {}
+d2layer 0 0 2 2 {o}
+d2fill 0 0 2 2 {} {} {} {}
+d2poplayer
+d2read
+end
+", below[0], below[1], below[2], below[3], fill[0], fill[1], fill[2], fill[3]);
+            let cases = checked_cases(&text).unwrap();
+            spec::take();
+            let out = run_case(&cases[0]).unwrap_or_else(|e| panic!("{text}{e:?}"));
+            assert!(spec::take().contains("D2D.LAYER"), "{text}");
+            let source = premultiplied(fill[0], fill[1], fill[2], fill[3]);
+            let below_px = premultiplied(below[0], below[1], below[2], below[3]);
+            let want = pop_pixel(source, n, 255, below_px);
+            for (y, row) in frame(&out, 2).iter().enumerate() {
+                for (x, &px) in row.iter().enumerate() {
+                    assert_eq!(px, want, "pixel {x},{y} byte {n} fill {fill:?} below {below:?}
+{text}");
+                }
+            }
+            count += 1;
+        }
+    }
+    assert_eq!(count, 256);
+    // clamping: out-of-range opacity saturates, NaN produces the zero byte
+    for (o, k) in [(-0.5f32, 0u32), (1.5, 255), (2.0, 255), (f32::NAN, 0)] {
+        let text = format!("case clamp
+d2target 2 2
+d2aa aliased
+d2clear 60 120 180 255
+d2layer 0 0 2 2 {o}
+d2fill 0 0 2 2 200 40 90 160
+d2poplayer
+d2read
+end
+");
+        let cases = checked_cases(&text).unwrap();
+        let out = run_case(&cases[0]).unwrap_or_else(|e| panic!("{text}{e:?}"));
+        let source = premultiplied(200, 40, 90, 160);
+        let want = pop_pixel(source, k, 255, [180, 120, 60, 255]);
+        for (y, row) in frame(&out, 2).iter().enumerate() {
+            for (x, &px) in row.iter().enumerate() {
+                assert_eq!(px, want, "pixel {x},{y} opacity {o}
+{text}");
+            }
+        }
+    }
+}
+
+/// coverage of the content rectangle as the fill law's integer edge walk: vertices snapped
+/// as ceil(16 v - 8) + 7, the walk in eighths of a pixel, each pixel counting its 64 grid
+/// positions of the 8x8 sample grid
+fn rect_coverage(l: f32, t: f32, r: f32, b: f32, x: i32, y: i32) -> u32 {
+    let snap = |v: f32| ((16.0 * v - 8.0).ceil() as i64) + 7;
+    let ceil_div = |aa: i128, bb: i128| -(-aa).div_euclid(bb);
+    let edges = [(snap(l), snap(t), snap(l), snap(b), -1i32), (snap(r), snap(t), snap(r), snap(b), 1i32)];
+    let mut count = 0u32;
+    for row in (y as i128) * 8..(y as i128) * 8 + 8 {
+        let mut active = Vec::new();
+        for &(ex0, ey0, ex1, ey1, d) in &edges {
+            let (x0, y0, x1, y1) = (i128::from(ex0) * 8, i128::from(ey0) * 8, i128::from(ex1) * 8, i128::from(ey1) * 8);
+            let (ys, ye) = (ceil_div(y0, 16), ceil_div(y1, 16));
+            if ys <= row && row < ye {
+                let dy = y1 - y0;
+                let num = x0 * dy + (16 * row - y0) * (x1 - x0);
+                active.push((ceil_div(num, 16 * dy), d));
+            }
+        }
+        active.sort();
+        let mut w = 0i32;
+        for k in 0..active.len().saturating_sub(1) {
+            w += active[k].1;
+            if w != 0 {
+                for xx in active[k].0..active[k + 1].0 {
+                    if xx >> 3 == x as i128 {
+                        count += 1;
+                    }
+                }
+            }
+        }
+    }
+    count
+}
+
+/// Every pair of sixteenth-precision content edges in [-8/16, 40/16] on a 2x2 target —
+/// first sweeping X with Y covering fully, then transposed — including equal and reversed
+/// edges, and both negative and beyond-target bounds. The backing bounds are the outward
+/// rounding of the rectangle; inside them the coverage byte (n * 1020 + 127) >> 8 scales
+/// the opacity-scaled source again. Zero and negative extents cover nothing.
+#[test]
+fn sixteenth_content_bounds_cover_their_pixels() {
+    let positions: Vec<f32> = (-8..=40).map(|v| v as f32 / 16.0).collect();
+    let source = premultiplied(200, 40, 90, 160);
+    let below_px = premultiplied(60, 120, 180, 255);
+    let mut count = 0usize;
+    let mut counts_seen = [false; 65];
+    for sweep in 0..2 {
+        for &e0 in &positions {
+            for &e1 in &positions {
+                let (l, t, r, b) = if sweep == 0 { (e0, -0.5f32, e1, 2.5f32) } else { (-0.5f32, e0, 2.5f32, e1) };
+                let text = format!("case bounds
+d2target 2 2
+d2aa aliased
+d2clear 60 120 180 255
+d2layer {l} {t} {r} {b} 1
+d2fill 0 0 2 2 200 40 90 160
+d2poplayer
+d2read
+end
+");
+                let cases = checked_cases(&text).unwrap();
+                spec::take();
+                let out = run_case(&cases[0]).unwrap_or_else(|e| panic!("{text}{e:?}"));
+                assert!(spec::take().contains("D2D.LAYER"), "{text}");
+                let (sl, sr) = if l < r { (l, r) } else { (r, l) };
+                let (st, sb) = if t < b { (t, b) } else { (b, t) };
+                for (y, row) in frame(&out, 2).iter().enumerate() {
+                    for (x, &px) in row.iter().enumerate() {
+                        let n = rect_coverage(sl, st, sr, sb, x as i32, y as i32);
+                        counts_seen[n as usize] = true;
+                        let coverage = ((n * 4 * 255 + 0x7f) >> 8) as u32;
+                        let want = if coverage != 0 {
+                            pop_pixel(source, 255, coverage, below_px)
+                        } else {
+                            below_px
+                        };
+                        assert_eq!(px, want, "pixel {x},{y} rect {l},{t},{r},{b}
+{text}");
+                    }
+                }
+                count += 1;
+            }
+        }
+    }
+    assert_eq!(count, 2 * 49 * 49);
+    // the enumeration is only meaningful if the coverage byte actually varies
+    assert!(counts_seen[0] && counts_seen[64], "extremes {counts_seen:?}");
+    assert!(counts_seen.iter().filter(|&&s| s).count() > 8, "spread {counts_seen:?}");
+}
+
+/// Every brush alpha byte 0..=255 with every brush opacity and layer opacity in
+/// sixteenths of [0, 1] — 74k compositions. The brush alpha over 255 is multiplied by
+/// the clamped brush opacity and then by the clamped layer opacity in f32, and the
+/// result is converted to the opacity byte once: the same pop as every other layer.
+/// The lattice is dense enough that the orderings differ on it: multiplying the two
+/// opacities first, or skipping the layer opacity, changes some byte of the grid.
+#[test]
+fn every_solid_opacity_brush_combination() {
+    let below_px = premultiplied(60, 120, 180, 255);
+    let source = premultiplied(255, 0, 0, 255);
+    let mut count = 0usize;
+    let mut reordered_differ = 0usize;
+    let mut plain_differs = 0usize;
+    for alpha in 0..=255u32 {
+        for nb in 0..=16u32 {
+            for nl in 0..=16u32 {
+                let bo = nb as f32 / 16.0;
+                let lo = nl as f32 / 16.0;
+                let text = format!("case brush
+d2target 1 1
+d2aa aliased
+d2clear 60 120 180 255
+d2layer 0 0 1 1 {lo} solid 10 20 30 {alpha} {bo}
+d2fill 0 0 1 1 255 0 0 255
+d2poplayer
+d2read
+end
+");
+                let cases = checked_cases(&text).unwrap();
+                spec::take();
+                let out = run_case(&cases[0]).unwrap_or_else(|e| panic!("{text}{e:?}"));
+                assert!(spec::take().contains("D2D.LAYER"), "{text}");
+                let af = alpha as f32 / 255.0;
+                let o = (af * bo) * lo;
+                let k = (o * 255.0).round_ties_even().clamp(0.0, 255.0) as u32;
+                let want = pop_pixel(source, k, 255, below_px);
+                let px = frame(&out, 1)[0][0];
+                assert_eq!(px, want, "alpha {alpha} bo {bo} lo {lo}
+{text}");
+                // decisiveness instrumentation: the implementation order (alpha*bo)*lo
+                // against the reassociation alpha*(bo*lo), and against ignoring the brush
+                let other = (af * (bo * lo) * 255.0).round_ties_even().clamp(0.0, 255.0) as u32;
+                reordered_differ += usize::from(other != k);
+                let plain = (lo * 255.0).round_ties_even().clamp(0.0, 255.0) as u32;
+                plain_differs += usize::from(plain != k);
+                count += 1;
+            }
+        }
+    }
+    assert_eq!(count, 256 * 17 * 17);
+    assert!(reordered_differ > 0, "reordering invisible on the grid");
+    assert!(plain_differs > 1000, "brush rarely decisive: {plain_differs}");
+    // clamping representatives: negative and above-one opacities clamp individually
+    for (bo, lo) in [(-0.5f32, 0.5f32), (1.5, 0.5), (0.5, -0.5), (0.5, 1.5)] {
+        let text = format!("case brushclamp
+d2target 1 1
+d2aa aliased
+d2clear 60 120 180 255
+d2layer 0 0 1 1 {lo} solid 10 20 30 200 {bo}
+d2fill 0 0 1 1 255 0 0 255
+d2poplayer
+d2read
+end
+");
+        let cases = checked_cases(&text).unwrap();
+        let out = run_case(&cases[0]).unwrap_or_else(|e| panic!("{text}{e:?}"));
+        let af = 200.0f32 / 255.0;
+        let o = (af * bo.clamp(0.0, 1.0)) * lo.clamp(0.0, 1.0);
+        let k = (o * 255.0).round_ties_even().clamp(0.0, 255.0) as u32;
+        let want = pop_pixel(source, k, 255, below_px);
+        assert_eq!(frame(&out, 1)[0][0], want, "bo {bo} lo {lo}
+{text}");
+    }
+}
+

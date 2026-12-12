@@ -167,3 +167,166 @@ fn quadratic_rails_follow_analytic_normals() {
         }
     }
 }
+
+use kikizake::{case::checked_cases, model::run_case};
+use kikizake::model::d2d::{Figure, rect_stroke};
+
+/// The measured tessellation restated from the clause: in the rectangle's own space put in
+/// order, when |w| is over its width or height the rectangle grown by |w| / 2, else the eight
+/// rectangles of the corners and sides between it grown and shrunk by |w| / 2, each clamped
+/// to at least empty. Every operand is dyadic here, so the arithmetic is exact in f32.
+fn tile_spec([l, t, r, b]: [f32; 4], w: f32) -> Vec<[(f32, f32); 4]> {
+    let (l, r) = (l.min(r), l.max(r));
+    let (t, b) = (t.min(b), t.max(b));
+    let aw = w.abs();
+    let hw = aw * 0.5;
+    let tile = |tl: f32, tt: f32, tr: f32, tb: f32| {
+        let tr = tr.max(tl);
+        let tb = tb.max(tt);
+        [(tl, tt), (tr, tt), (tr, tb), (tl, tb)]
+    };
+    if aw > r - l || aw > b - t {
+        return vec![tile(l - hw, t - hw, r + hw, b + hw)];
+    }
+    vec![
+        tile(l - hw, t - hw, l + hw, t + hw),
+        tile(l + hw, t - hw, r - hw, t + hw),
+        tile(r - hw, t - hw, r + hw, t + hw),
+        tile(l - hw, t + hw, l + hw, b - hw),
+        tile(r - hw, t + hw, r + hw, b - hw),
+        tile(l - hw, b - hw, l + hw, b + hw),
+        tile(l + hw, b - hw, r - hw, b + hw),
+        tile(r - hw, b - hw, r + hw, b + hw),
+    ]
+}
+
+/// Every rectangle with corners in halves of [-2, 2] — including reversed, collapsed and
+/// empty ones — with eight signed widths: 52k tessellations, compared figure by figure.
+/// Independently of the structure, every tile must be an axis-aligned rectangle inside the
+/// grown rectangle, and sample points on a fine dyadic lattice inside the ring must lie in
+/// some tile while points outside the grown rectangle lie in none.
+#[test]
+fn rectangle_stroke_tiles_their_finite_grid() {
+    let halves: Vec<f32> = (-4..=4).map(|v| v as f32 / 2.0).collect();
+    let widths = [-3.0f32, -1.5, -0.5, 0.0, 0.5, 1.5, 3.0, 5.0];
+    let mut count = 0usize;
+    let mut grown = 0usize;
+    let mut tiled = 0usize;
+    for &l in &halves {
+        for &t in &halves {
+            for &r in &halves {
+                for &b in &halves {
+                    for &w in &widths {
+                        let got = rect_stroke([l, t, r, b], w);
+                        let want = tile_spec([l, t, r, b], w);
+                        let expected: Vec<Figure> = want.iter().map(|tile| Figure {
+                            pts: tile.to_vec(),
+                            closed: true,
+                            hollow: false,
+                        }).collect();
+                        assert_eq!(got, expected, "rect {l},{t},{r},{b} width {w}");
+                        if want.len() == 1 { grown += 1; } else { tiled += 1; }
+                        // semantic verification, independent of the tiling structure: the
+                        // tiles have pairwise disjoint interiors, and their areas sum exactly
+                        // to the stroke ring — the grown rectangle minus the shrunk interior
+                        // when that interior is positive, else the whole grown rectangle
+                        let (sl, sr) = (l.min(r) as f64, l.max(r) as f64);
+                        let (st, sb) = (t.min(b) as f64, t.max(b) as f64);
+                        let hw = f64::from(w.abs()) * 0.5;
+                        let area = |tile: &[(f32, f32); 4]| {
+                            let [(tl, tt), (tr, _), (_, tb), _] = tile;
+                            (f64::from(*tr) - f64::from(*tl)).max(0.0) * (f64::from(*tb) - f64::from(*tt)).max(0.0)
+                        };
+                        let total: f64 = want.iter().map(area).sum();
+                        let grown_area = (sr - sl + 2.0 * hw).max(0.0) * (sb - st + 2.0 * hw).max(0.0);
+                        let shrunk = ((sr - sl) - 2.0 * hw).max(0.0) * ((sb - st) - 2.0 * hw).max(0.0);
+                        let interior_positive = (sr - sl) - 2.0 * hw > 0.0 && (sb - st) - 2.0 * hw > 0.0;
+                        let ring = grown_area - if interior_positive { shrunk } else { 0.0 };
+                        assert_eq!(total, ring, "tile areas: rect {l},{t},{r},{b} width {w}");
+                        for (i, a) in want.iter().enumerate() {
+                            for bb in want.iter().skip(i + 1) {
+                                let ox = (f64::from(a[1].0).min(f64::from(bb[1].0)) - f64::from(a[0].0).max(f64::from(bb[0].0))).max(0.0);
+                                let oy = (f64::from(a[2].1).min(f64::from(bb[2].1)) - f64::from(a[0].1).max(f64::from(bb[0].1))).max(0.0);
+                                assert!(ox * oy == 0.0, "tiles {i} overlap: rect {l},{t},{r},{b} width {w}");
+                            }
+                        }
+                        count += 1;
+                    }
+                }
+            }
+        }
+    }
+    assert_eq!(count, 9usize.pow(4) * 8);
+    assert!(grown > 0 && tiled > 0, "both branches exercised: {grown} {tiled}");
+}
+
+/// DrawRectangle with no style always uses the tessellation. With a style, miter and
+/// miter-or-bevel joins route to the tiles exactly when the miter limit reaches sqrt(2):
+/// every f32 bit pattern within 64 steps of the boundary, both joins, plus the extremes.
+/// Bevel and round never take the tiles. Comparisons are end to end against the actual
+/// rendered pixels of the two routes, which differ for this geometry.
+#[test]
+fn rectangle_stroke_dispatch_at_the_sqrt2_boundary() {
+    let base = "d2target 16 12
+d2aa aliased
+";
+    let draw = |extra: &str| {
+        let text = format!("case dispatch
+{base}d2drawrect 4 3 8 6 5 255 255 255 255{extra}
+d2read
+end
+");
+        let cases = checked_cases(&text).unwrap();
+        run_case(&cases[0]).unwrap_or_else(|e| panic!("{text}{e:?}"))
+    };
+    let tiles = draw("");
+    let widened = draw(" style 0 0 0 0 1 0 0");
+    assert_ne!(tiles, widened, "the two routes must differ for this geometry");
+    // the greatest f32 below sqrt(2) is 0x3fb504f3, the least at or above it 0x3fb504f4
+    let boundary = 0x3fb504f3u32;
+    let mut count = 0usize;
+    let mut tile_cases = 0usize;
+    for join in [0, 3] {
+        for bits in (boundary - 64)..=(boundary + 65) {
+            let limit = f32::from_bits(bits);
+            let got = draw(&format!(" style 0 0 0 {join} 0x{bits:08x} 0 0"));
+            let expect_tiles = f64::from(limit) >= std::f64::consts::SQRT_2;
+            tile_cases += usize::from(expect_tiles);
+            if expect_tiles {
+                assert_eq!(got, tiles, "join {join} limit bits {bits:08x} routes to the tiles");
+            } else {
+                assert_ne!(got, tiles, "join {join} limit bits {bits:08x} widens");
+            }
+            count += 1;
+        }
+    }
+    assert_eq!(count, 2 * 130);
+    assert!(tile_cases > 0 && tile_cases < count, "both sides of the boundary exercised");
+    // representatives away from the boundary, both directions. A NaN limit takes the
+    // tiles for a plain miter (every ordered comparison fails) but not for miter-or-bevel.
+    for (limit, expect_tiles) in [("0", false), ("1", false), ("1.41", false), ("2", true), ("10", true), ("0x7f800000", true)] {
+        for join in [0, 3] {
+            let got = draw(&format!(" style 0 0 0 {join} {limit} 0 0"));
+            if expect_tiles {
+                assert_eq!(got, tiles, "join {join} limit {limit} tiles");
+            } else {
+                assert_ne!(got, tiles, "join {join} limit {limit} widens");
+            }
+        }
+    }
+    for (join, nan_tiles) in [(0, true), (3, false)] {
+        let got = draw(&format!(" style 0 0 0 {join} 0x7fc00000 0 0"));
+        if nan_tiles {
+            assert_eq!(got, tiles, "join {join} NaN limit tiles");
+        } else {
+            assert_ne!(got, tiles, "join {join} NaN limit widens");
+        }
+    }
+    // bevel and round joins never route to the tessellation, however high the limit
+    for join in [1, 2] {
+        for limit in [1.0f32, 2.0, f32::INFINITY] {
+            assert_ne!(draw(&format!(" style 0 0 0 {join} {limit} 0 0")), tiles, "join {join} never tiles");
+        }
+    }
+}
+

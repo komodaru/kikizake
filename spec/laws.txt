@@ -1336,8 +1336,8 @@ tests/laws_d2d.rs::antialiased_clip_pop_blending_is_exact exhaustive D2D.CLIP.BL
 tests/laws_d2d.rs::aliased_clip_pixel_centers_and_transformed_bounds_follow_the_fill_rule exhaustive D2D.CLIP.ALIASED D2D.CLIP.XF
 tests/laws_d2d.rs::unbalanced_clips_and_layer_reuse_follow_the_error_state exhaustive D2D.CLIP.UNBALANCED D2D.LAYER.INUSE
 tests/laws_d2d.rs::layer_byte_arithmetic_is_exhaustive exhaustive D2D.LAYER
-tests/laws_d2d.rs::layer_pop_compositing_is_exact exhaustive D2D.LAYER
-tests/laws_d2d.rs::layer_solid_opacity_brush_is_exact exhaustive D2D.LAYER
+tests/laws_d2d.rs::layer_pop_compositing_is_exact bitexact D2D.LAYER
+tests/laws_d2d.rs::layer_solid_opacity_brush_is_exact bitexact D2D.LAYER
 tests/laws_d2d.rs::curve_fill_flattening_is_bit_exact exhaustive D2D.FILL.AACURVE D2D.FILL.CURVE
 tests/laws_d2d.rs::curve_fill_integration_matches_oracle_flattening exhaustive D2D.FILL.AACURVE D2D.FILL.CURVE
 tests/laws_d2d.rs::path_and_nan_bounds_follow_the_sentinel_rules exhaustive D2D.BOUNDS.PATH D2D.BOUNDS.PATHNAN D2D.BOUNDS.NAN
@@ -1593,8 +1593,8 @@ tests/laws_d2d.rs::linear_gradient_edge_cases_are_exact exhaustive D2D.GRAD
 tests/laws_d2d.rs::gradient_rectangle_path_dispatch_is_exact exhaustive D2D.GRAD
 tests/laws_d2d.rs::radial_gradient_ramp_sizing_is_exact exhaustive D2D.GRAD.RADIAL
 tests/laws_d2d.rs::radial_gradient_sampling_is_exact exhaustive D2D.GRAD.RADIAL
-tests/laws_d2d.rs::rectangle_stroke_decomposition_is_exact exhaustive D2D.STROKE.RECT
-tests/laws_d2d.rs::rectangle_stroke_dispatch_is_exact exhaustive D2D.STROKE.RECT
+tests/laws_d2d.rs::rectangle_stroke_decomposition_is_exact bitexact D2D.STROKE.RECT
+tests/laws_d2d.rs::rectangle_stroke_dispatch_is_exact bitexact D2D.STROKE.RECT
 tests/laws_d2d.rs::nonfinite_strokes_are_suppressed_and_targets_recover exhaustive D2D.STROKE.INF
 tests/laws_opengl.rs::triangle_depth_walk_and_polygon_offset_are_exact exhaustive GL.RASTER.INTERPOLATE.DEPTH GL.POLYGON.OFFSET
 tests/laws_opengl.rs::flat_line_gdi_rasterization_is_exact exhaustive GL.RASTER.LINE.FLAT
@@ -1637,10 +1637,15 @@ tests/laws_d2d.rs::area_and_tessellation_native_case_matrix_is_exact native D2D.
 tests/laws_d2d.rs::curved_and_huge_fill_native_case_matrix_is_exact native D2D.FILL.AACURVE D2D.FILL.CURVE D2D.FILL.HUGE
 tests/laws_d2d.rs::layer_and_clip_native_case_matrix_is_exact native D2D.CLIP.BLEND D2D.LAYER D2D.LAYER.CURVE D2D.LAYER.CUT D2D.LAYER.MASK
 tests/laws_d2d.rs::gradient_native_case_matrix_is_exact native D2D.GRAD D2D.GRAD.RADIAL
+tests/laws_d2d_outline.rs::rectangle_stroke_tiles_their_finite_grid exhaustive D2D.STROKE.RECT
+tests/laws_d2d_outline.rs::rectangle_stroke_dispatch_at_the_sqrt2_boundary exhaustive D2D.STROKE.RECT
 tests/laws_d2d_outline.rs::affine_line_rails_are_exact exhaustive D2D.WIDEN D2D.WIDEN.PEN
 tests/laws_d2d_outline.rs::reversal_miters_exchange_the_rails exhaustive D2D.WIDEN.TURN
 tests/laws_d2d_outline.rs::round_joins_follow_quarter_circles exhaustive D2D.WIDEN.ARC
 tests/laws_d2d_outline.rs::quadratic_rails_follow_analytic_normals exhaustive D2D.WIDEN.CURVE
+tests/laws_d2d_layers.rs::every_opacity_byte_scales_the_pop exhaustive D2D.LAYER
+tests/laws_d2d_layers.rs::sixteenth_content_bounds_cover_their_pixels exhaustive D2D.LAYER
+tests/laws_d2d_layers.rs::every_solid_opacity_brush_combination exhaustive D2D.LAYER
 tests/laws_d2d_layers.rs::straight_mask_clipping_and_coverage exhaustive D2D.LAYER.MASK
 tests/laws_d2d_layers.rs::parabolic_layer_mask_clipping exhaustive D2D.LAYER.CURVE D2D.LAYER.CUT
 tests/laws_d2d_raster.rs::huge_bands_keep_their_winding exhaustive D2D.FILL.HUGE
