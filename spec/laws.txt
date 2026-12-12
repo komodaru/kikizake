@@ -8,22 +8,22 @@
 # Kani proof (cargo kani) for every input the harness allows; tla: a TLA+ spec whose Next TLC
 # explores to its MaxOps, each state replayed against the models (kikizake tla); lean: a Lean theorem.
 # tests/spec.rs checks every test named here exists and every clause is a clause.
-tests/laws.rs::rop3_is_the_truth_table exhaustive GDI.ROP3.TRUTH
-tests/laws.rs::operand_use_is_what_the_truth_table_reads exhaustive GDI.ROP3.TRUTH GDI.ROP3.NOSRC
+tests/laws.rs::rop3_is_the_truth_table exhaustive GDI.ROP3.TRUTH | every one of the 256 operation codes over all 8 operand-bit combinations (the complete truth-table domain), plus the 15 windows.h named operations on full-width 32-bit patterns
+tests/laws.rs::operand_use_is_what_the_truth_table_reads exhaustive GDI.ROP3.TRUTH GDI.ROP3.NOSRC | every one of the 256 operation codes, each operand sensitivity decided over all 8 operand-bit combinations
 tests/laws.rs::rop3_is_bitwise pbt GDI.ROP3.TRUTH
-tests/laws.rs::null_brush_preserves_destination_for_pattern_ops exhaustive GDI.BRUSH.NULL
-tests/laws.rs::hatch_tiles_repeat_at_the_brush_origin exhaustive GDI.BRUSH.HATCH
-tests/laws.rs::short_mono_brush_uses_its_palette_and_wraps_phase exhaustive GDI.BRUSH.MONOPATTERN.TILE
+tests/laws.rs::null_brush_preserves_destination_for_pattern_ops exhaustive GDI.BRUSH.NULL | every pattern-reading operation code x both pattern modes x all seven bit-depth formats, on one fixed random 2x2 surface content per format
+tests/laws.rs::hatch_tiles_repeat_at_the_brush_origin exhaustive GDI.BRUSH.HATCH | all six hatch styles with the brush origin at (-3,5), every pixel of the 16x16 target compared
+tests/laws.rs::short_mono_brush_uses_its_palette_and_wraps_phase exhaustive GDI.BRUSH.MONOPATTERN.TILE | one fixed 3x2 two-color pattern at brush origin (3,1), every pixel of the 9x6 target compared
 tests/laws.rs::colors_round_trip pbt GDI.FMT.LAYOUT GDI.FMT.EXPAND GDI.FMT.NARROW GDI.FMT.EXACT
 tests/laws.rs::bitblt_without_source_is_patblt pbt GDI.ROP3.NOSRC GDI.PATBLT.ROPS
 tests/laws.rs::clipping_is_masking pbt GDI.BLT.CLIP GDI.CLIP.INTERSECT
 tests/laws.rs::blits_split pbt GDI.BLT.CLIP GDI.FMT.RAW
 tests/laws.rs::involution_and_copy pbt GDI.PATBLT.ROPS GDI.FMT.RAW
 tests/laws.rs::brush_origin_is_modular pbt GDI.BRUSH.ORIGIN GDI.BRUSH.DIBPATTERN
-tests/laws.rs::state_block_groups_partition exhaustive D3D9.SB.TYPES D3D9.SB.GROUPS
-tests/laws.rs::state_blocks_restore exhaustive D3D9.SB.CAPTURE D3D9.SB.APPLY D3D9.SETGET
-tests/laws_gdidraw.rs::rop2_is_the_truth_table exhaustive GDI.ROP2.TRUTH
-tests/laws_gdidraw.rs::lines_are_connected_and_reversible exhaustive GDI.LINE.PIXELS GDI.LINE.LAST GDI.LINE.TIE
+tests/laws.rs::state_block_groups_partition exhaustive D3D9.SB.TYPES D3D9.SB.GROUPS | the complete D3D9 state table (every render state, texture-stage state and sampler state of all_states)
+tests/laws.rs::state_blocks_restore exhaustive D3D9.SB.CAPTURE D3D9.SB.APPLY D3D9.SETGET | 30 fixed pseudo-random scenarios (seed 5) of up to 20 pre-capture and 40 post-capture render-state sets, all 256 render states read back
+tests/laws_gdidraw.rs::rop2_is_the_truth_table exhaustive GDI.ROP2.TRUTH | all 16 R2 codes over the (P, D) operand combinations (the complete truth-table domain)
+tests/laws_gdidraw.rs::lines_are_connected_and_reversible exhaustive GDI.LINE.PIXELS GDI.LINE.LAST GDI.LINE.TIE | the exercised line lattice of the connectivity and reversibility harness
 tests/laws_gdidraw.rs::combine_is_the_set_operation pbt GDI.RGN.COMBINE GDI.RGN.COPY GDI.RGN.RECT GDI.RGN.KIND GDI.RGN.DATA
 tests/laws_gdidraw.rs::offset_and_box pbt GDI.RGN.OFFSET GDI.RGN.BOX
 tests/laws_gdidraw.rs::alpha_bounds pbt GDI.ALPHA.CONSTANT GDI.ALPHA.PERPIXEL GDI.ALPHA.OPAQUE
@@ -36,53 +36,53 @@ tests/laws_gdidraw.rs::italic_shears_but_keeps_the_advances pbt GDI.TEXT.ITALIC 
 tests/laws_gdidraw.rs::inverse_table_holds_near_entries pbt GDI.GRAD.INDEXED
 tests/laws_gdidraw.rs::round_rect_region_between_rect_and_ellipse pbt GDI.RGN.ROUNDRECT GDI.RGN.ELLIPSE GDI.RGN.ROUND
 tests/laws_gdidraw.rs::angle_arc_turns_and_mirrors pbt GDI.PATH.ANGLEARC
-tests/laws_gdidraw.rs::angle_arc_turn_ends_off_its_start exhaustive GDI.PATH.ANGLEARC
-tests/laws_gdiscan.rs::polygon_region_is_the_x11_rule_for_every_triangle exhaustive GDI.RGN.POLYSCAN
-tests/laws_gdiscan.rs::polygon_region_is_the_x11_rule_for_every_quadrilateral exhaustive GDI.RGN.POLYSCAN
-tests/laws_gdicurve.rs::ellipse_points_are_the_exact_inset_for_every_size exhaustive GDI.PATH.ELLIPSE
-tests/laws_gdicurve.rs::inset_is_the_irrationals_floor_for_every_28_4_side exhaustive GDI.PATH.ELLIPSE GDI.PATH.ROUNDRECT
-tests/laws_gdicurve.rs::ellipse_points_past_65536_and_the_28_4_range exhaustive GDI.PATH.ELLIPSE
-tests/laws_gdicurve.rs::round_rect_points_are_the_exact_inset_for_every_corner exhaustive GDI.PATH.ROUNDRECT
-tests/laws_gdicurve.rs::ellipse_and_round_rect_read_back_rounded exhaustive GDI.PATH.ELLIPSE GDI.PATH.ROUNDRECT
-tests/laws_gdicurve.rs::round_rect_flat_is_rectangle_and_empty_is_nothing exhaustive GDI.PATH.ROUNDFLAT
-tests/laws_gdimap.rs::dp_to_lp_is_the_f32_inverse exhaustive GDI.MAP.DPROUND
-tests/laws_gdimap.rs::dp_to_lp_is_near_the_documented_inverse exhaustive GDI.MAP.INVERSE
-tests/laws_gdimap.rs::world_lp_to_dp_is_the_exact_f32_matrix exhaustive GDI.XFORM.WORLDPOINT GDI.XFORM.ROUNDWORLD
-tests/laws_gdimap.rs::world_dp_to_lp_is_the_f32_inverse exhaustive GDI.XFORM.WORLDINV GDI.XFORM.ROUNDWORLD
-tests/laws_gdimap.rs::isotropic_points_take_the_extents_shrunk_once_more exhaustive GDI.MAP.ISOPOINTS
-tests/laws_gdibezier.rs::bezier_calls_record_as_the_clauses_say exhaustive GDI.PATH.BEZIER
-tests/laws_gdigiq.rs::giq_is_the_diamond_rule_on_the_fine_grid exhaustive GDI.LINE.GIQ
-tests/laws_gdigiq.rs::giq_is_the_diamond_rule_on_the_coarse_grid exhaustive GDI.LINE.GIQ
-tests/laws_gdipolybez.rs::poly_bezier_draws_what_stroke_path_draws exhaustive GDI.LINE.BEZIER
-tests/laws_gdifill.rs::fix_fill_is_the_crossing_rule_for_every_triangle exhaustive GDI.PATH.FILLFIX
-tests/laws_gdifill.rs::fix_fill_is_the_crossing_rule_for_every_quadrilateral exhaustive GDI.PATH.FILLFIX
-tests/laws_gdifill.rs::stroke_and_fill_is_the_fill_then_the_closed_outline exhaustive GDI.PATH.STROKEFILLFIX
-tests/laws_gdifill.rs::ellipse_and_round_rect_draw_their_path exhaustive GDI.SHAPE.ELLIPSEPEN GDI.SHAPE.ROUNDPEN
-tests/laws_gdiround.rs::elliptic_region_is_the_clause_figure exhaustive GDI.RGN.ELLIPSE
-tests/laws_gdiround.rs::round_rect_region_is_the_clause_figure exhaustive GDI.RGN.ROUNDRECT
-tests/laws_gdiloose.rs::polygon_bound_is_loose_only_off_the_fast_figures exhaustive GDI.RGN.LOOSE
-tests/laws_gdiloose.rs::two_figure_bound_reaches_the_lowest_end exhaustive GDI.RGN.LOOSE
-tests/laws_gdiloose.rs::fix_polygon_bound_rounds_the_lowest_end_up exhaustive GDI.RGN.LOOSE
-tests/laws_gdiloose.rs::copy_keeps_the_loose_bottom exhaustive GDI.RGN.LOOSE
-tests/laws_gdifont.rs::font_measures_are_the_clauses exhaustive GDI.TEXT.MEMFONT GDI.TEXT.FACE GDI.TEXT.TM GDI.TEXT.AVE GDI.TEXT.WIDTH GDI.TEXT.ABC GDI.TEXT.ABCEMPTY GDI.TEXT.EXTENT GDI.TEXT.EXTRAEXTENT
-tests/laws.rs::d3d11_blend_validation_follows_the_target_rules exhaustive D3D11.BLEND.ALPHA D3D11.BLEND.BOOL D3D11.BLEND.DISABLED D3D11.BLEND.ENUM D3D11.BLEND.MASK D3D11.BLEND.SHARED D3D11.BLEND.SRC1
-tests/laws.rs::d3d11_device_check_nodesc_and_dedup_follow_creation exhaustive D3D11.DEVICE D3D11.NODESC D3D11.CHECK D3D11.DEDUP
-tests/laws.rs::d3d11_sampler_validation_follows_the_filter_and_float_rules exhaustive D3D11.SAMPLER.ADDRESS D3D11.SAMPLER.ANISO D3D11.SAMPLER.BIAS D3D11.SAMPLER.BORDER D3D11.SAMPLER.CMP D3D11.SAMPLER.FILTER D3D11.SAMPLER.LOD
-tests/laws.rs::d3d11_raster_validation_follows_the_float_and_enum_rules exhaustive D3D11.RASTER.BOOL D3D11.RASTER.ENUM D3D11.RASTER.CLAMP D3D11.RASTER.SLOPE D3D11.RASTER.SLOPENAN
-tests/laws.rs::d3d11_depth_validation_follows_the_enumeration_boundaries exhaustive D3D11.DEPTH.BOOL D3D11.DEPTH.ENUM D3D11.DEPTH.OFF D3D11.STENCIL.OFF
+tests/laws_gdidraw.rs::angle_arc_turn_ends_off_its_start exhaustive GDI.PATH.ANGLEARC | the 178-radius whole-turn case at 49.25 degrees of the review measurement
+tests/laws_gdiscan.rs::polygon_region_is_the_x11_rule_for_every_triangle exhaustive GDI.RGN.POLYSCAN | every triangle on the grid 0..6, both fill modes
+tests/laws_gdiscan.rs::polygon_region_is_the_x11_rule_for_every_quadrilateral exhaustive GDI.RGN.POLYSCAN | every quadrilateral on the grid 0..4 including bow ties and doubling-back figures, both fill modes
+tests/laws_gdicurve.rs::ellipse_points_are_the_exact_inset_for_every_size exhaustive GDI.PATH.ELLIPSE | every width/height split n x (65537-n) of the perimeter-constant family for n in 1..=65536 at small varying offsets, both winding directions, the full point stream compared
+tests/laws_gdicurve.rs::inset_is_the_irrationals_floor_for_every_28_4_side exhaustive GDI.PATH.ELLIPSE GDI.PATH.ROUNDRECT | every 16-aligned 28.4 side up to 2^31 and its 16-less neighbor at q=6, and every radius 0..=2^27 at q=3, floor maximality verified by exact integer arithmetic
+tests/laws_gdicurve.rs::ellipse_points_past_65536_and_the_28_4_range exhaustive GDI.PATH.ELLIPSE | sides 1..64 and within 64 of 65536, 82800, 2^27 and 2^28 plus the measured sides, 2^30 and 2^31-2, at an origin near 0 and at corners near +-2^26, +-2^27, 2^28 and 2^30
+tests/laws_gdicurve.rs::round_rect_points_are_the_exact_inset_for_every_corner exhaustive GDI.PATH.ROUNDRECT | every (width, corner-width) pair with width in 1..=300 and corner in 1..=width+2, each crossed with the reversed pair for the other axis, both winding directions
+tests/laws_gdicurve.rs::ellipse_and_round_rect_read_back_rounded exhaustive GDI.PATH.ELLIPSE GDI.PATH.ROUNDRECT | every ordered corner pair box with coordinates in -3..5, both arc directions; ellipse figures and round-rect figures at the six corner sizes (1,1)..(9,9), read back through GetPath rounding
+tests/laws_gdicurve.rs::round_rect_flat_is_rectangle_and_empty_is_nothing exhaustive GDI.PATH.ROUNDFLAT | every box with coordinates in -3..4 in either order x corners in -3..4, both arc directions
+tests/laws_gdimap.rs::dp_to_lp_is_the_f32_inverse exhaustive GDI.MAP.DPROUND | both axes over the exercised extent and point lattice
+tests/laws_gdimap.rs::dp_to_lp_is_near_the_documented_inverse exhaustive GDI.MAP.INVERSE | the small extents, origins and points of the documented-inverse lattice
+tests/laws_gdimap.rs::world_lp_to_dp_is_the_exact_f32_matrix exhaustive GDI.XFORM.WORLDPOINT GDI.XFORM.ROUNDWORLD | the exercised world-transform matrices and points, to 28.4 halves
+tests/laws_gdimap.rs::world_dp_to_lp_is_the_f32_inverse exhaustive GDI.XFORM.WORLDINV GDI.XFORM.ROUNDWORLD | the exercised world-transform matrices and points of the inverse lattice
+tests/laws_gdimap.rs::isotropic_points_take_the_extents_shrunk_once_more exhaustive GDI.MAP.ISOPOINTS | the stored-extent isotropic configurations of the harness
+tests/laws_gdibezier.rs::bezier_calls_record_as_the_clauses_say exhaustive GDI.PATH.BEZIER | every sequence of up to three of the calls
+tests/laws_gdigiq.rs::giq_is_the_diamond_rule_on_the_fine_grid exhaustive GDI.LINE.GIQ | every pair of ends in 0..24 in 28.4 units (a pixel and a half each way)
+tests/laws_gdigiq.rs::giq_is_the_diamond_rule_on_the_coarse_grid exhaustive GDI.LINE.GIQ | every pair of ends in -20..60 in steps of 4, lines up to five pixels long
+tests/laws_gdipolybez.rs::poly_bezier_draws_what_stroke_path_draws exhaustive GDI.LINE.BEZIER | every curve with its four points on the {1,5,10}^2 grid, both PolyBezier and PolyBezierTo
+tests/laws_gdifill.rs::fix_fill_is_the_crossing_rule_for_every_triangle exhaustive GDI.PATH.FILLFIX | every triangle with corners on the 28.4 grid of whole pixels, halves and odd sixteenths, both fill modes
+tests/laws_gdifill.rs::fix_fill_is_the_crossing_rule_for_every_quadrilateral exhaustive GDI.PATH.FILLFIX | every quadrilateral including self-crossing ones on the coarser 28.4 grid
+tests/laws_gdifill.rs::stroke_and_fill_is_the_fill_then_the_closed_outline exhaustive GDI.PATH.STROKEFILLFIX | the between-pixel ellipse and closed-bezier figures of the harness
+tests/laws_gdifill.rs::ellipse_and_round_rect_draw_their_path exhaustive GDI.SHAPE.ELLIPSEPEN GDI.SHAPE.ROUNDPEN | the exercised ellipse and round-rect boxes with a pen
+tests/laws_gdiround.rs::elliptic_region_is_the_clause_figure exhaustive GDI.RGN.ELLIPSE | every box with corners in -2..12 in any order including degenerate ones
+tests/laws_gdiround.rs::round_rect_region_is_the_clause_figure exhaustive GDI.RGN.ROUNDRECT | every box with corners in 0..9 in any order x corner sizes in -3..12
+tests/laws_gdiloose.rs::polygon_bound_is_loose_only_off_the_fast_figures exhaustive GDI.RGN.LOOSE | every quadrilateral on the grid 0..4 in ALTERNATE mode
+tests/laws_gdiloose.rs::two_figure_bound_reaches_the_lowest_end exhaustive GDI.RGN.LOOSE | every pair of triangles from the set
+tests/laws_gdiloose.rs::fix_polygon_bound_rounds_the_lowest_end_up exhaustive GDI.RGN.LOOSE | every triangle of 28.4 corners on the grid
+tests/laws_gdiloose.rs::copy_keeps_the_loose_bottom exhaustive GDI.RGN.LOOSE | every quadrilateral on the grid 0..4
+tests/laws_gdifont.rs::font_measures_are_the_clauses exhaustive GDI.TEXT.MEMFONT GDI.TEXT.FACE GDI.TEXT.TM GDI.TEXT.AVE GDI.TEXT.WIDTH GDI.TEXT.ABC GDI.TEXT.ABCEMPTY GDI.TEXT.EXTENT GDI.TEXT.EXTRAEXTENT | every font x height x weight x extra of the case lattice
+tests/laws.rs::d3d11_blend_validation_follows_the_target_rules exhaustive D3D11.BLEND.ALPHA D3D11.BLEND.BOOL D3D11.BLEND.DISABLED D3D11.BLEND.ENUM D3D11.BLEND.MASK D3D11.BLEND.SHARED D3D11.BLEND.SRC1 | boolean fields at 0/1/2/MAX, every write-mask byte 0..255 x both independence modes x every used target, blend and op enumerations over 0..=20 with the alpha and dual-source factor classes
+tests/laws.rs::d3d11_device_check_nodesc_and_dedup_follow_creation exhaustive D3D11.DEVICE D3D11.NODESC D3D11.CHECK D3D11.DEDUP | all four state-object kinds through the fixed scenario: nodesc rejection, check of a valid and an invalid descriptor, duplicate creation and identity
+tests/laws.rs::d3d11_sampler_validation_follows_the_filter_and_float_rules exhaustive D3D11.SAMPLER.ADDRESS D3D11.SAMPLER.ANISO D3D11.SAMPLER.BIAS D3D11.SAMPLER.BORDER D3D11.SAMPLER.CMP D3D11.SAMPLER.FILTER D3D11.SAMPLER.LOD | all 512 values of the nine-bit filter field, address modes 0..=6 per field, anisotropy at the 16 boundary in both anisotropic filters, comparison functions 0..=9, LOD bias at the +-16 boundary with NaN and infinity, MinLOD/MaxLOD NaN bit patterns, border clearing without ADDRESS_BORDER
+tests/laws.rs::d3d11_raster_validation_follows_the_float_and_enum_rules exhaustive D3D11.RASTER.BOOL D3D11.RASTER.ENUM D3D11.RASTER.CLAMP D3D11.RASTER.SLOPE D3D11.RASTER.SLOPENAN | fill x cull enumeration grid 0..=5, boolean fields at 0/1/2/MAX, depth-bias clamp and slope-scaled NaN versus infinity bit patterns
+tests/laws.rs::d3d11_depth_validation_follows_the_enumeration_boundaries exhaustive D3D11.DEPTH.BOOL D3D11.DEPTH.ENUM D3D11.DEPTH.OFF D3D11.STENCIL.OFF | boolean fields at 0/1/2/MAX, write-mask boundary values, depth func 0..=9 with depth on and off, stencil operation fields 5..12 over 0..=9 with stencil on and off, and the all-off normalization case
 tests/laws.rs::normalization_is_idempotent pbt D3D11.DEDUP D3D11.BLEND.DISABLED D3D11.DEPTH.OFF D3D11.STENCIL.OFF D3D11.SAMPLER.CMP D3D11.SAMPLER.BORDER
 tests/laws.rs::unused_parts_are_ignored pbt D3D11.BLEND.SHARED D3D11.BLEND.DISABLED D3D11.STENCIL.OFF D3D11.SAMPLER.CMP D3D11.SAMPLER.BORDER
 tests/laws.rs::check_create_and_same_agree pbt D3D11.CHECK D3D11.DEDUP
-tests/laws.rs::state_identity_distinguishes_zero_signs exhaustive D3D11.DEDUP.FLOAT
-tests/d3d9draw_laws.rs::halves_round_trip exhaustive D3D9.RT.F16
+tests/laws.rs::state_identity_distinguishes_zero_signs exhaustive D3D11.DEDUP.FLOAT | every combination of positive and negative zero in the float fields (4 raster, 128 sampler descriptions), all pairs compared for dedup identity
+tests/d3d9draw_laws.rs::halves_round_trip exhaustive D3D9.RT.F16 | every finite 16-bit half (the complete non-NaN domain) through f64 and back
 tests/d3d9draw_laws.rs::f32_to_f16_is_nearest pbt D3D9.RT.F16
-tests/d3d9draw_laws.rs::channels_round_trip exhaustive D3D9.RT.UNORM D3D9.TEX.DECODE D3D9.RT.READ
+tests/d3d9draw_laws.rs::channels_round_trip exhaustive D3D9.RT.UNORM D3D9.TEX.DECODE D3D9.RT.READ | every value of every unsigned and signed channel of every known format
 tests/d3d9draw_laws.rs::stencil_ops pbt D3D9.STENCIL
 tests/d3d9draw_laws.rs::comparisons pbt D3D9.ALPHATEST D3D9.DEPTH D3D9.STENCIL
 tests/d3d9draw_laws.rs::addressing pbt D3D9.TEX.ADDRESS D3D9.TEX.BORDER
 tests/d3d9draw_laws.rs::shared_edges_draw_once pbt D3D9.RASTER.TOPLEFT D3D9.CULL D3D9.DRAW.ASSEMBLY
-tests/d3d9draw_laws.rs::fvf_size_is_the_declarations exhaustive D3DX9.FVFSIZE D3DX9.FVFDECL D3DX9.DECLSIZE
-tests/d3d9draw_laws.rs::fvf_decl_round_trips exhaustive D3DX9.FVFDECL D3DX9.DECLFVF D3DX9.DECLLENGTH
+tests/d3d9draw_laws.rs::fvf_size_is_the_declarations exhaustive D3DX9.FVFSIZE D3DX9.FVFDECL D3DX9.DECLSIZE | every FVF of the position kinds with the optional parts and texture coordinate counts
+tests/d3d9draw_laws.rs::fvf_decl_round_trips exhaustive D3DX9.FVFDECL D3DX9.DECLFVF D3DX9.DECLLENGTH | every FVF of one position kind, the optional parts and up to 8 texture coordinate sets of any sizes
 tests/d3d9draw_laws.rs::d3dx_halves pbt D3DX9.F16
 tests/laws_dd.rs::interfaces_devices_and_enums_follow_the_measured_tables exhaustive D3D7.X64 D3D7.CREATE D3D7.ENUM D3D7.DEVICE D3D7.DEVICE.HW24
 tests/laws_dd.rs::z_values_are_monotone exhaustive D3D7.CLEAR.Z D3D7.TRI
@@ -126,121 +126,121 @@ tests/laws_dd.rs::gouraud_steps_from_the_anchor pbt D3D7.GOURAUD
 tests/laws_dd.rs::flips_rotate pbt DDRAW.FLIP DDRAW.CHAIN
 tests/laws_dd.rs::clip_lists_round_trip pbt DDRAW.CLIP.SET DDRAW.CLIP.LIST
 tests/laws_dd.rs::palette_entries_round_trip pbt DDRAW.PAL.GET DDRAW.PAL.SET
-tests/laws_gdiplus.rs::pixels_are_independent exhaustive GP.LAYOUT GP.LOCK.SAME GP.LOCK.WRITE
-tests/laws_gdiplus.rs::rotations_are_the_dihedral_group exhaustive GP.ROTATE
-tests/laws_gdiplus.rs::low_bit_values_survive_argb exhaustive GP.CONV.EXPAND GP.CONV.TRUNCATE GP.CONV.INDEXED GP.CONV.TO.INDEXED
+tests/laws_gdiplus.rs::pixels_are_independent exhaustive GP.LAYOUT GP.LOCK.SAME GP.LOCK.WRITE | every pixel position of a row written and read back independently, for every pixel format of the table
+tests/laws_gdiplus.rs::rotations_are_the_dihedral_group exhaustive GP.ROTATE | all 8 RotateFlipType values (the complete group) on the exercised asymmetric bitmaps
+tests/laws_gdiplus.rs::low_bit_values_survive_argb exhaustive GP.CONV.EXPAND GP.CONV.TRUNCATE GP.CONV.INDEXED GP.CONV.TO.INDEXED | every value of each low-bit pixel format (the complete format domains)
 tests/laws_gdiplus.rs::identity pbt GP.MATRIX GP.MATRIX.MUL
 tests/laws_gdiplus.rs::product_composes pbt GP.MATRIX.MUL GP.MATRIX.POINT
 tests/laws_gdiplus.rs::inverse_undoes pbt GP.MATRIX.INVERT
 tests/laws_gdiplus.rs::same_format_round_trip pbt GP.LOCK.SAME GP.LOCK.READ GP.LOCK.WRITE
-tests/laws_gdiplus.rs::dither_keeps_the_mean exhaustive GP.FILL.DITHER
-tests/laws_d2d.rs::exact_inverses_are_involutions exhaustive D2D.INV
-tests/laws_d2d.rs::singular_matrices_are_left_alone exhaustive D2D.INV.SINGULAR
-tests/laws_d2d.rs::right_angles_are_exact exhaustive D2D.ROT D2D.ROT.RIGHT
+tests/laws_gdiplus.rs::dither_keeps_the_mean exhaustive GP.FILL.DITHER | every 8-bit level 0..=255 x both 16-bit targets (RGB555/RGB565) over the full 4x4 dither block
+tests/laws_d2d.rs::exact_inverses_are_involutions exhaustive D2D.INV | every unimodular integer matrix with entries in -2..2 x power-of-two scales
+tests/laws_d2d.rs::singular_matrices_are_left_alone exhaustive D2D.INV.SINGULAR | the fixed singular matrix set
+tests/laws_d2d.rs::right_angles_are_exact exhaustive D2D.ROT D2D.ROT.RIGHT | every right angle in -3600..3600
 tests/laws_d2d.rs::rotations_are_periodic pbt D2D.ROT
 tests/laws_d2d.rs::skews_fix_the_center pbt D2D.SKEW
-tests/laws_d2d.rs::lattice_triangle_area_and_tessellation exhaustive D2D.AREA.POLY D2D.TESS
+tests/laws_d2d.rs::lattice_triangle_area_and_tessellation exhaustive D2D.AREA.POLY D2D.TESS | all ordered triangles on the 5x5 lattice of multiples of 1/64 around zero x both fill modes x open and closed, including collinear ones
 tests/laws_d2d.rs::rectangle_areas_agree pbt D2D.AREA.RECT D2D.AREA.POLY
 tests/laws_d2d.rs::winding_fills_at_least_alternate pbt D2D.AREA.POLY D2D.IN.ALT D2D.IN.WIND
 tests/laws_d2d.rs::containment pbt D2D.IN.ALT D2D.IN.WIND D2D.IN.TOL
 tests/laws_d2d.rs::hollow_figures_preserve_filled_queries pbt D2D.BOUNDS.PATH D2D.TESS D2D.IN.ALT D2D.IN.WIND
-tests/laws_d2d.rs::hollow_recuts_keep_exact_axis_vertices exhaustive D2D.OUTLINE
-tests/laws_d2d.rs::folded_contours_keep_interior_vertices exhaustive D2D.OUTLINE
+tests/laws_d2d.rs::hollow_recuts_keep_exact_axis_vertices exhaustive D2D.OUTLINE | the hollow-figure recut configurations of the harness
+tests/laws_d2d.rs::folded_contours_keep_interior_vertices exhaustive D2D.OUTLINE | the folded-contour configurations of the harness
 tests/laws_d2d.rs::relations_are_converse pbt D2D.CMP
-tests/laws_d2d.rs::antialiased_polygon_coverage_and_blend_are_exact exhaustive D2D.FILL.AA28 D2D.FILL.AACOVER D2D.FILL.AABLEND
-tests/laws_d2d.rs::polygon_fill_fixed_point_scan_conversion_is_exact exhaustive D2D.FILL.POLY D2D.FILL.EDGE D2D.FILL.FIXED
-tests/laws_d2d.rs::rectangle_fill_fixed_point_grid_is_exact exhaustive D2D.FILL.RECT
+tests/laws_d2d.rs::antialiased_polygon_coverage_and_blend_are_exact exhaustive D2D.FILL.AA28 D2D.FILL.AACOVER D2D.FILL.AABLEND | the figure set on the 1/16 vertex grid x the 8x8 sample grid, every scanline and edge of the tessellation
+tests/laws_d2d.rs::polygon_fill_fixed_point_scan_conversion_is_exact exhaustive D2D.FILL.POLY D2D.FILL.EDGE D2D.FILL.FIXED | the figure set through the fixed-point scan conversion, every row and edge
+tests/laws_d2d.rs::rectangle_fill_fixed_point_grid_is_exact exhaustive D2D.FILL.RECT | rectangle corners on the fixed-point edge lattice, every pixel of the covered target
 tests/laws_d2d.rs::aliased_fills_tile pbt D2D.FILL.RECT D2D.FILL.EDGE
-tests/laws_d2d.rs::nonfinite_path_vertex_suppresses_the_fill_without_faulting exhaustive D2D.FILL.GEOMETRY.NONFINITE
-tests/laws_d2d.rs::oversized_curve_overflow_preserves_the_draw_session exhaustive D2D.FILL.CURVE.WIDE
-tests/laws_d2d.rs::primitive_fill_entry_points_agree exhaustive D2D.RT.FILL.PRIMITIVE
-tests/laws_d2d.rs::compatible_creation_and_begin_agree exhaustive D2D.RT.COMPATIBLE
-tests/laws_d2d.rs::compatible_child_restores_parent exhaustive D2D.RT.COMPATIBLE.SESSION
-tests/laws_d2d.rs::wic_source_dpi_is_ignored_for_all_import_formats exhaustive D2D.BITMAP.WIC
-tests/laws_d2d.rs::mesh_coverage_is_independent_of_vertex_order exhaustive D2D.RT.MESH
+tests/laws_d2d.rs::nonfinite_path_vertex_suppresses_the_fill_without_faulting exhaustive D2D.FILL.GEOMETRY.NONFINITE | both AA modes x both fill modes x the three nonfinite bit patterns x the figure placements
+tests/laws_d2d.rs::oversized_curve_overflow_preserves_the_draw_session exhaustive D2D.FILL.CURVE.WIDE | both AA modes x the oversized curve shapes
+tests/laws_d2d.rs::primitive_fill_entry_points_agree exhaustive D2D.RT.FILL.PRIMITIVE | each primitive/geometry pair x the context lattice x both AA modes
+tests/laws_d2d.rs::compatible_creation_and_begin_agree exhaustive D2D.RT.COMPATIBLE | the dimension/format/alpha/options lattice of compatible targets
+tests/laws_d2d.rs::compatible_child_restores_parent exhaustive D2D.RT.COMPATIBLE.SESSION | the slot lattice x child context variants x export combinations
+tests/laws_d2d.rs::wic_source_dpi_is_ignored_for_all_import_formats exhaustive D2D.BITMAP.WIC | every import format x the target property/output-dpi combinations
+tests/laws_d2d.rs::mesh_coverage_is_independent_of_vertex_order exhaustive D2D.RT.MESH | every ordering of the triangle x both transforms x both AA modes
 tests/laws_d2d.rs::bitmap_null_destination_matches_clipped_extent pbt D2D.BITMAP.SRC
 tests/laws_d2d.rs::source_over pbt D2D.FILL.OVER
-tests/laws_d2d.rs::premultiply_exhaustive exhaustive D2D.FILL.OVER D2D.CLEAR
-tests/laws_d2d.rs::stroke_enums_exhaustive exhaustive D2D.STROKE.ENUM D2D.STROKE.GET
-tests/laws_d2d.rs::sink_states_exhaustive exhaustive D2D.SINK.OPEN D2D.SINK.CLOSE D2D.SINK.COUNT D2D.SINK.AFTER
-tests/laws_d3d12.rs::device12_again_keeps_everything exhaustive D3D12.DEVICE
-tests/laws_d3d12.rs::long_root_signatures_are_refused_whole exhaustive D3D12.ROOTSIG.LONG
-tests/laws_d3d12.rs::unorm_reaches_every_value_in_order exhaustive D3D12.CLEAR.UNORM
-tests/laws_d3d12.rs::snorm_reaches_every_value_symmetrically exhaustive D3D12.CLEAR.SNORM
-tests/laws_d3d12.rs::float16_round_trips_and_rounds_to_zero exhaustive D3D12.CLEAR.FLOAT16
+tests/laws_d2d.rs::premultiply_exhaustive exhaustive D2D.FILL.OVER D2D.CLEAR | every (channel, alpha) byte pair (the complete 256x256 lattice)
+tests/laws_d2d.rs::stroke_enums_exhaustive exhaustive D2D.STROKE.ENUM D2D.STROKE.GET | every enumeration combination start/end/dash/join 0..5 and one past each
+tests/laws_d2d.rs::sink_states_exhaustive exhaustive D2D.SINK.OPEN D2D.SINK.CLOSE D2D.SINK.COUNT D2D.SINK.AFTER | every call sequence of length up to 5 over the 6 sink operations (all 6^n)
+tests/laws_d3d12.rs::device12_again_keeps_everything exhaustive D3D12.DEVICE | the fixed case set of device12-again scenarios from the review measurements
+tests/laws_d3d12.rs::long_root_signatures_are_refused_whole exhaustive D3D12.ROOTSIG.LONG | token counts 0..64 and cbv counts 20..=40 at the RSTOK boundary, in chunks around MAXTOK
+tests/laws_d3d12.rs::unorm_reaches_every_value_in_order exhaustive D3D12.CLEAR.UNORM | every UNORM value k of the widths 1,2,4,5,6,8,10,16 over the monotone input sweep
+tests/laws_d3d12.rs::snorm_reaches_every_value_symmetrically exhaustive D3D12.CLEAR.SNORM | every SNORM value of the widths 8,10,16 over the symmetric input sweep
+tests/laws_d3d12.rs::float16_round_trips_and_rounds_to_zero exhaustive D3D12.CLEAR.FLOAT16 | every 16-bit half bit pattern (all 65536)
 tests/laws_d3d12.rs::float16_is_round_to_zero pbt D3D12.CLEAR.FLOAT16
 tests/laws_d3d12.rs::unsigned_small_floats_never_negative pbt D3D12.CLEAR.FLOAT11
 tests/laws_d3d12.rs::srgb_is_monotonic pbt D3D12.CLEAR.SRGB
 tests/laws_d3d12.rs::ints_are_clamped pbt D3D12.CLEAR.INT
 tests/laws_d3d12.rs::clears_fill_one_texel pbt D3D12.CLEAR.FORMAT
-tests/laws_d3d12_f32.rs::denormals_are_flushed_for_every_float exhaustive D3D12.CLEAR.DENORM
-tests/laws_d3d12_f32.rs::float32_holds_every_float exhaustive D3D12.CLEAR.FLOAT32
-tests/laws_d3d12_f32.rs::unorm_is_the_nearest_level_for_every_float exhaustive D3D12.CLEAR.UNORM
-tests/laws_d3d12_f32.rs::unorm_never_decreases exhaustive D3D12.CLEAR.UNORM
-tests/laws_d3d12_f32.rs::snorm_is_the_nearest_for_every_float exhaustive D3D12.CLEAR.SNORM
-tests/laws_d3d12_f32.rs::srgb_is_the_curve_for_every_float exhaustive D3D12.CLEAR.SRGB
-tests/laws_d3d12_f32.rs::srgb_never_decreases exhaustive D3D12.CLEAR.SRGB
-tests/laws_d3d12_f32.rs::float16_rounds_to_zero_for_every_float exhaustive D3D12.CLEAR.FLOAT16
-tests/laws_d3d12_f32.rs::small_floats_round_to_zero_for_every_float exhaustive D3D12.CLEAR.FLOAT11
-tests/laws_d3d12_f32.rs::ints_truncate_and_clamp_for_every_float exhaustive D3D12.CLEAR.INT
+tests/laws_d3d12_f32.rs::denormals_are_flushed_for_every_float exhaustive D3D12.CLEAR.DENORM | every 32-bit float bit pattern
+tests/laws_d3d12_f32.rs::float32_holds_every_float exhaustive D3D12.CLEAR.FLOAT32 | every 32-bit float bit pattern
+tests/laws_d3d12_f32.rs::unorm_is_the_nearest_level_for_every_float exhaustive D3D12.CLEAR.UNORM | every 32-bit float bit pattern, through each UNORM width
+tests/laws_d3d12_f32.rs::unorm_never_decreases exhaustive D3D12.CLEAR.UNORM | the floats of 0..1 in bit order (the complete monotone domain)
+tests/laws_d3d12_f32.rs::snorm_is_the_nearest_for_every_float exhaustive D3D12.CLEAR.SNORM | every 32-bit float bit pattern, through each SNORM width
+tests/laws_d3d12_f32.rs::srgb_is_the_curve_for_every_float exhaustive D3D12.CLEAR.SRGB | every 32-bit float bit pattern
+tests/laws_d3d12_f32.rs::srgb_never_decreases exhaustive D3D12.CLEAR.SRGB | the floats of 0..1 in bit order
+tests/laws_d3d12_f32.rs::float16_rounds_to_zero_for_every_float exhaustive D3D12.CLEAR.FLOAT16 | every 32-bit float bit pattern
+tests/laws_d3d12_f32.rs::small_floats_round_to_zero_for_every_float exhaustive D3D12.CLEAR.FLOAT11 | every 32-bit float bit pattern, for both 11 and 10-bit widths
+tests/laws_d3d12_f32.rs::ints_truncate_and_clamp_for_every_float exhaustive D3D12.CLEAR.INT | every 32-bit float bit pattern, through the integer channel widths
 tests/laws_d3d12.rs::footprints_are_aligned_and_disjoint pbt D3D12.FOOTPRINT.LAYOUT D3D12.FOOTPRINT.MIPS0
-tests/laws_d3d12.rs::accepted_chains_are_flip_model exhaustive DXGI.CHAIN.EFFECT DXGI.CHAIN.BUFFERS DXGI.CHAIN.SAMPLES
-tests/laws_d3d12.rs::buffer_rules_are_the_documented_ones exhaustive D3D12.DESC.BUFFER
-tests/laws_d3dres.rs::unorm_codes_round_trip exhaustive CONV.UNORM
-tests/laws_d3dres.rs::snorm_codes_round_trip exhaustive CONV.SNORM
-tests/laws_d3dres.rs::small_floats_round_trip exhaustive CONV.SMALLFLOAT CONV.F16 CONV.F11
+tests/laws_d3d12.rs::accepted_chains_are_flip_model exhaustive DXGI.CHAIN.EFFECT DXGI.CHAIN.BUFFERS DXGI.CHAIN.SAMPLES | the exercised swap-chain creation lattice of the flip models
+tests/laws_d3d12.rs::buffer_rules_are_the_documented_ones exhaustive D3D12.DESC.BUFFER | the values of interest of each buffer-description field, field by field
+tests/laws_d3dres.rs::unorm_codes_round_trip exhaustive CONV.UNORM | every code of the UNORM widths 2,4,5,6,8,10,16 (the complete code domains)
+tests/laws_d3dres.rs::snorm_codes_round_trip exhaustive CONV.SNORM | every code of the SNORM widths 8 and 16
+tests/laws_d3dres.rs::small_floats_round_trip exhaustive CONV.SMALLFLOAT CONV.F16 CONV.F11 | every finite bit pattern of the 16, 11 and 10-bit floats (the complete domains)
 tests/laws_d3dres.rs::views_hold_their_resources pbt D3DRES.VIEW.HOLDS
-tests/laws_d3dres.rs::a_reused_slot_keeps_its_new_texture exhaustive D3DRES.VIEW.HOLDS
+tests/laws_d3dres.rs::a_reused_slot_keeps_its_new_texture exhaustive D3DRES.VIEW.HOLDS | the review sequence on device10 and device11
 tests/laws_d3dres.rs::unorm_is_monotone pbt CONV.UNORM
 tests/laws_d3dres.rs::small_float_truncates pbt CONV.SMALLFLOAT
 tests/laws_d3dres.rs::small_float_is_monotone pbt CONV.SMALLFLOAT
 tests/laws_d3dres.rs::rgb9e5_reads_back_within_its_precision pbt CONV.RGB9E5
-tests/laws_conv.rs::srgb_is_the_curve_of_the_twelve_bit_code exhaustive CONV.SRGB
-tests/laws_conv.rs::srgb_reads_are_warps_table exhaustive CONV.SRGBREAD
-tests/laws_conv.rs::nan_reads_keep_their_payload exhaustive CONV.NANREAD
-tests/laws_conv.rs::float32_is_stored_denormals_flushed exhaustive CONV.F32
-tests/laws_conv.rs::stencil_reads_as_green exhaustive CONV.STENCIL
-tests/laws_conv.rs::int_clears_truncate_and_clamp exhaustive CONV.INTCLEAR
-tests/laws_conv.rs::x8_takes_alpha_or_zero exhaustive CONV.X8
-tests/laws_conv.rs::bc1_colours_are_replicated_thirds_and_halves exhaustive CONV.BLOCK
-tests/laws_conv.rs::bc2_to_bc5_alpha_and_channels exhaustive CONV.BLOCK
-tests/laws_conv.rs::bc4_snorm_steps_truncate exhaustive CONV.BC4SNORM
-tests/laws_conv.rs::bc6h_modes_fill_the_block exhaustive CONV.BC6H
-tests/laws_conv.rs::bc7_modes_fill_the_block exhaustive CONV.BC7
-tests/laws_conv.rs::d3d12_x_byte_is_alpha_or_zero exhaustive D3D12.CLEAR.X D3D12.CLEAR.XALPHA
-tests/laws_conv.rs::depth_clears_clamp_unorm_and_keep_floats exhaustive D3D12.CLEARDSV D3D12.CLEARDSV.NAN
+tests/laws_conv.rs::srgb_is_the_curve_of_the_twelve_bit_code exhaustive CONV.SRGB | the 12-bit UNORM code of the boundary-deciding floats and the 8-bit sRGB code of every one of the 4096 twelve-bit codes
+tests/laws_conv.rs::srgb_reads_are_warps_table exhaustive CONV.SRGBREAD | every one of the 256 8-bit sRGB codes read in both sRGB formats
+tests/laws_conv.rs::nan_reads_keep_their_payload exhaustive CONV.NANREAD | every 16-bit NaN bit pattern in R16_FLOAT and every 11/10-bit NaN pattern in the R11G11B10 components
+tests/laws_conv.rs::float32_is_stored_denormals_flushed exhaustive CONV.F32 | every 32-bit float whose low 12 bits are 0 (2^20 values spanning all exponents and signs) plus the denormal range
+tests/laws_conv.rs::stencil_reads_as_green exhaustive CONV.STENCIL | every one of the 2^32 depth/stencil element values
+tests/laws_conv.rs::int_clears_truncate_and_clamp exhaustive CONV.INTCLEAR | every float whose low 12 bits are 0 (2^20 values spanning all exponents, NaN and infinity), truncated and clamped into the 8, 16 and 32-bit integer types
+tests/laws_conv.rs::x8_takes_alpha_or_zero exhaustive CONV.X8 | x byte values 0 and 0xff across the fixed color and alpha combinations
+tests/laws_conv.rs::bc1_colours_are_replicated_thirds_and_halves exhaustive CONV.BLOCK | every pair of 16-bit endpoints x every index x both color modes of the BC1 block
+tests/laws_conv.rs::bc2_to_bc5_alpha_and_channels exhaustive CONV.BLOCK | every 4-bit alpha code at every texel for BC2, every endpoint pair x index for BC3 alpha, and the channel combinations of BC4/BC5 over their endpoint domains
+tests/laws_conv.rs::bc4_snorm_steps_truncate exhaustive CONV.BC4SNORM | every pair of signed endpoints x every index, including the -128 clamping cases
+tests/laws_conv.rs::bc6h_modes_fill_the_block exhaustive CONV.BC6H | every mode-byte bit pattern covering all 14 modes and the four reserved ones, each mode's fields verified over the block lattice
+tests/laws_conv.rs::bc7_modes_fill_the_block exhaustive CONV.BC7 | every first byte (all 256 values covering the eight modes and the reserved zero), each mode's fields over the block lattice
+tests/laws_conv.rs::d3d12_x_byte_is_alpha_or_zero exhaustive D3D12.CLEAR.X D3D12.CLEAR.XALPHA | every float whose low 12 bits are 0 (2^20 values) in the fixed color combinations through both X8 clear paths
+tests/laws_conv.rs::depth_clears_clamp_unorm_and_keep_floats exhaustive D3D12.CLEARDSV D3D12.CLEARDSV.NAN | depth floats at the UNORM conversion boundaries for 16 and 24-bit depths, including NaN, denormals and the out-of-range magnitudes
 tests/laws_d3dres.rs::a_shared_edge_is_drawn_once pbt D3DRASTER.TOPLEFT
 tests/laws_d3dres.rs::winding_does_not_change_coverage pbt D3DRASTER.CULL D3DRASTER.TOPLEFT
-tests/laws_d3dres.rs::a_covering_triangle_draws_every_pixel exhaustive D3DRASTER.DRAW
-tests/laws_d3dres.rs::nothing_behind_the_eye_draws exhaustive D3DRASTER.CLIPW.POINTLINE
-tests/laws_d3dres.rs::nan_takes_points_and_lines_away exhaustive D3DRASTER.CLIPW.NANPL
+tests/laws_d3dres.rs::a_covering_triangle_draws_every_pixel exhaustive D3DRASTER.DRAW | the whole-target triangle of the harness
+tests/laws_d3dres.rs::nothing_behind_the_eye_draws exhaustive D3DRASTER.CLIPW.POINTLINE | the position grid x non-positive w values x the behind-eye lattice
+tests/laws_d3dres.rs::nan_takes_points_and_lines_away exhaustive D3DRASTER.CLIPW.NANPL | the in-front position grid x w in 0.5..2 x NaN in each coordinate
 tests/laws_dwrite.rs::aliased_translates pbt DW.RUN.ALIASED
 tests/laws_dwrite.rs::aliased_is_centers pbt DW.RUN.ALIASED
 tests/laws_dwrite.rs::gdi_round_grid pbt DW.GDI.METRICS DW.SHAPE.GDIPLACE
-tests/laws_dwrite.rs::bidi_levels_exhaustive exhaustive DW.BIDI.W DW.BIDI.N DW.BIDI.I DW.BIDI.L1
-tests/laws_dwrite.rs::breaks_exhaustive exhaustive DW.BREAK.UAX14 DW.BREAK.MUST
-tests/laws_dwrite.rs::script_runs_exhaustive exhaustive DW.SCRIPT.RUN DW.SCRIPT.COMMON
-tests/laws_dwrite.rs::fonts_map_chars exhaustive DW.CMAP
-tests/laws_dwrite.rs::bidi_every_class_triple exhaustive DW.BIDI.X DW.BIDI.UCD DW.BIDI.L1
-tests/laws_dwrite.rs::breaks_every_class_pair exhaustive DW.BREAK.UAX14 DW.BREAK.MUST
-tests/laws_dwrite.rs::layout_of_mapped_chars_is_modeled exhaustive DW.LAYOUT.FAMILY DW.LAYOUT.NOFALLBACK
-tests/laws_dwrite.rs::layout_without_fallback_of_unmapped_is_modeled exhaustive DW.LAYOUT.NOFALLBACK
-tests/laws_dwrite.rs::bidi_overflow_counts exhaustive DW.BIDI.X
-tests/laws_dwrite.rs::bidi_run_sos_from_neighbour exhaustive DW.BIDI.N
-tests/laws_dwrite.rs::malformed_lines_are_bad_lines exhaustive DW.SHAPE.GLYPHS DW.RUN.ALIASED
-tests/laws_wic.rs::gray16_levels_convert_by_their_measured_table exhaustive WIC.TO.GRAY16
-tests/laws_wic.rs::every_bgra_color_converts_to_gray16_by_linear_luma exhaustive WIC.FROM.GRAY16
-tests/laws_wic.rs::every_bgra_color_converts_to_gray8_by_rec709 exhaustive WIC.GRAY.ROUND WIC.FROM.GRAY
-tests/laws_wic.rs::low_bit_gray_quantizers_follow_their_integer_rules exhaustive WIC.FROM.GRAY WIC.FROM.GRAY2
-tests/laws_wic.rs::conversion_pairs_route_through_bgra_or_wide_ops exhaustive WIC.PAIR
-tests/laws_wic.rs::every_format_pair_converts exhaustive WIC.CAN
-tests/laws_wic.rs::same_format_copies_and_clears_row_tails exhaustive WIC.SAME WIC.LAYOUT
-tests/laws_wic.rs::low_bit_channels_expand_by_repetition exhaustive WIC.TO.EXPAND
-tests/laws_wic.rs::wide_channels_are_little_endian_high_bytes exhaustive WIC.TO.HIGHBYTE WIC.LAYOUT
-tests/laws_wic.rs::alpha_multiplication_is_the_integer_arithmetic exhaustive WIC.TO.UNPREMULTIPLY WIC.FROM.PREMULTIPLY
-tests/laws_wic.rs::alpha_and_indexed_pixels_follow_the_format_tables exhaustive WIC.TO.ALPHA WIC.TO.INDEXED WIC.TO.INDEX.OUTSIDE
-tests/laws_wic.rs::indexed_conversion_is_the_nearest_palette_table exhaustive WIC.FROM.INDEXED
-tests/laws_wic.rs::channel_width_changes_follow_the_layout_rules exhaustive WIC.FROM.TRUNCATE WIC.FROM.WIDEN WIC.FROM.X WIC.LAYOUT
+tests/laws_dwrite.rs::bidi_levels_exhaustive exhaustive DW.BIDI.W DW.BIDI.N DW.BIDI.I DW.BIDI.L1 | every string of up to 4 of the classes x both paragraph directions
+tests/laws_dwrite.rs::breaks_exhaustive exhaustive DW.BREAK.UAX14 DW.BREAK.MUST | every pair and triple of the line-break classes
+tests/laws_dwrite.rs::script_runs_exhaustive exhaustive DW.SCRIPT.RUN DW.SCRIPT.COMMON | every string of up to 3 of the characters
+tests/laws_dwrite.rs::fonts_map_chars exhaustive DW.CMAP | each of CHARS across 64 generated fonts
+tests/laws_dwrite.rs::bidi_every_class_triple exhaustive DW.BIDI.X DW.BIDI.UCD DW.BIDI.L1 | every triple of the bidi classes x both directions
+tests/laws_dwrite.rs::breaks_every_class_pair exhaustive DW.BREAK.UAX14 DW.BREAK.MUST | every pair of the line-break classes, adjacent and around a space
+tests/laws_dwrite.rs::layout_of_mapped_chars_is_modeled exhaustive DW.LAYOUT.FAMILY DW.LAYOUT.NOFALLBACK | the mapped-character layouts across 16 seeds in both fallback variants
+tests/laws_dwrite.rs::layout_without_fallback_of_unmapped_is_modeled exhaustive DW.LAYOUT.NOFALLBACK | the unmapped-character no-fallback layouts of the harness
+tests/laws_dwrite.rs::bidi_overflow_counts exhaustive DW.BIDI.X | the embedding-depth overflow sequences of X5-X7
+tests/laws_dwrite.rs::bidi_run_sos_from_neighbour exhaustive DW.BIDI.N | the neutral-between-runs configurations of X10
+tests/laws_dwrite.rs::malformed_lines_are_bad_lines exhaustive DW.SHAPE.GLYPHS DW.RUN.ALIASED | the fixed set of malformed executor lines
+tests/laws_wic.rs::gray16_levels_convert_by_their_measured_table exhaustive WIC.TO.GRAY16 | the whole 16-bit gray domain (all 65536 levels)
+tests/laws_wic.rs::every_bgra_color_converts_to_gray16_by_linear_luma exhaustive WIC.FROM.GRAY16 | every one of the 2^24 BGR colors, alpha varying over its domain and ignored
+tests/laws_wic.rs::every_bgra_color_converts_to_gray8_by_rec709 exhaustive WIC.GRAY.ROUND WIC.FROM.GRAY | every one of the 2^24 BGR colors, alpha varying and ignored
+tests/laws_wic.rs::low_bit_gray_quantizers_follow_their_integer_rules exhaustive WIC.FROM.GRAY WIC.FROM.GRAY2 | every 8-bit gray level (all 256) through both the gray-source path and the color conversion path
+tests/laws_wic.rs::conversion_pairs_route_through_bgra_or_wide_ops exhaustive WIC.PAIR | every ordered pair of the format table (the complete pair domain)
+tests/laws_wic.rs::every_format_pair_converts exhaustive WIC.CAN | every conversion pair of the format table
+tests/laws_wic.rs::same_format_copies_and_clears_row_tails exhaustive WIC.SAME WIC.LAYOUT | widths through 17 covering every sub-byte phase x every final byte value 0..255
+tests/laws_wic.rs::low_bit_channels_expand_by_repetition exhaustive WIC.TO.EXPAND | the complete packed input domains of the low-bit gray and color formats
+tests/laws_wic.rs::wide_channels_are_little_endian_high_bytes exhaustive WIC.TO.HIGHBYTE WIC.LAYOUT | every one of the 65536 16-bit channel values
+tests/laws_wic.rs::alpha_multiplication_is_the_integer_arithmetic exhaustive WIC.TO.UNPREMULTIPLY WIC.FROM.PREMULTIPLY | every channel/alpha byte pair (the complete 256x256 lattice) in both directions
+tests/laws_wic.rs::alpha_and_indexed_pixels_follow_the_format_tables exhaustive WIC.TO.ALPHA WIC.TO.INDEXED WIC.TO.INDEX.OUTSIDE | every alpha value and every palette index including the out-of-palette range
+tests/laws_wic.rs::indexed_conversion_is_the_nearest_palette_table exhaustive WIC.FROM.INDEXED | every one of the 4096 top-bit color table cells
+tests/laws_wic.rs::channel_width_changes_follow_the_layout_rules exhaustive WIC.FROM.TRUNCATE WIC.FROM.WIDEN WIC.FROM.X WIC.LAYOUT | every 8-bit channel value through the truncation and widening paths
 tests/wicimage_laws.rs::flips_are_the_square_symmetries exhaustive WICIMAGE.FLIP
 tests/wicimage_laws.rs::nearest_neighbor_picks_pixels exhaustive WICIMAGE.SCALE.NEAREST
 tests/wicimage_laws.rs::predefined_palettes exhaustive WICIMAGE.PALETTE.BW WICIMAGE.PALETTE.GRAY WICIMAGE.PALETTE.HALFTONE WICIMAGE.PALETTE.TRANSPARENT WICIMAGE.PALETTE.TYPE WICIMAGE.PALETTE.TRANSPARENT.GRAY
@@ -255,12 +255,12 @@ tests/wicimage_laws.rs::filter_weights_are_partitions_of_one exhaustive WICIMAGE
 tests/wicimage_laws.rs::fant_spends_every_source_span exhaustive WICIMAGE.SCALE.FANT
 tests/wicimage_laws.rs::filters_stay_in_range pbt WICIMAGE.SCALE.LINEAR WICIMAGE.SCALE.FANT
 tests/laws_spec.rs::setrect_is_the_rectangle pbt GDI.RGN.SETRECT
-tests/laws_spec.rs::ddb_rows_are_words exhaustive GDI.DDB.BITS GDI.DDB.OBJECT GDI.DDB.MONO
-tests/laws_spec.rs::dibsection_object_is_its_header exhaustive GDI.DDB.DIBOBJECT GDI.FMT.LAYOUT
+tests/laws_spec.rs::ddb_rows_are_words exhaustive GDI.DDB.BITS GDI.DDB.OBJECT GDI.DDB.MONO | monochrome and 32-bit bitmaps of every width 1..40 x height 1..4
+tests/laws_spec.rs::dibsection_object_is_its_header exhaustive GDI.DDB.DIBOBJECT GDI.FMT.LAYOUT | every bit depth 1..32 x width 1..33 x both row orders
 src/proofs.rs::stretch_samples_the_source_in_order kani GDI.STRETCH.SAMPLE GDI.STRETCH.DDA GDI.STRETCH.SAME
 src/proofs.rs::constant_alpha_lies_between kani GDI.ALPHA.CONSTANT GDI.ALPHA.ROUND
 src/proofs.rs::opaque_pixels_blend_as_constant kani GDI.ALPHA.OPAQUE
-tests/laws_spec.rs::page_transform_is_the_formula exhaustive GDI.MAP.FORMULA GDI.MAP.ROUND
+tests/laws_spec.rs::page_transform_is_the_formula exhaustive GDI.MAP.FORMULA GDI.MAP.ROUND | every nonzero extent pair in -16..16 x origins -32..31 and -8..7 of the formula lattice
 src/proofs.rs::triangle_z_is_monotone kani D3D7.TRI D3D7.CLEAR.Z
 src/model/gdi.rs::rop3_truth_table kani GDI.ROP3.TRUTH
 spec/tla/GdiPath.tla::Next tla GDI.PATH.BEGIN GDI.PATH.BEGINAGAIN GDI.PATH.END GDI.PATH.ENDMOVE GDI.PATH.ABORT GDI.PATH.CLOSE GDI.PATH.CLOSEEMPTY GDI.PATH.GET GDI.PATH.MOVETO GDI.PATH.RECORD GDI.POS.MOVE
@@ -341,20 +341,20 @@ tests/laws_gpwiden.rs::dashes_lie_on_the_line pbt GP.PEN.DASH
 tests/laws_gpwiden.rs::outlines_are_well_formed pbt GP.PEN.WIDE
 tests/laws_gpwiden.rs::a_round_join_stays_on_the_pen pbt GP.PEN.WIDE
 tests/laws_gpwiden.rs::anchors_sit_on_the_end pbt GP.PEN.WIDE
-tests/laws_gpwiden.rs::cap_lengths_as_measured exhaustive GP.PEN.CUSTOM
-tests/laws_gpwiden.rs::an_open_arrow_as_measured exhaustive GP.PEN.CUSTOM
+tests/laws_gpwiden.rs::cap_lengths_as_measured exhaustive GP.PEN.CUSTOM | the measured example cap lengths on both architectures
+tests/laws_gpwiden.rs::an_open_arrow_as_measured exhaustive GP.PEN.CUSTOM | the open adjustable arrow H 3 W 2 on a width-2 pen
 tests/laws_gpwiden.rs::a_fill_cap_sits_on_the_end pbt GP.PEN.CUSTOM
 tests/laws_gpwiden.rs::a_pattern_further_dashes_the_same pbt GP.PEN.DASH
 tests/laws_gpregion.rs::region_to_path_keeps_the_pixels pbt GP.PEN.INSET GP.RASTER.FILL
 tests/laws_gpstretch.rs::uniform_stays_uniform pbt GP.DRAW.HQ_BILINEAR GP.DRAW.HQ_BICUBIC
 tests/laws_gpstretch.rs::writes_its_rectangle pbt GP.DRAW.HQ_BILINEAR GP.DRAW.HQ_BICUBIC
-tests/laws_gpimage.rs::cubic_weights_sum_to_one exhaustive GP.DRAW.BICUBIC
+tests/laws_gpimage.rs::cubic_weights_sum_to_one exhaustive GP.DRAW.BICUBIC | every fraction of the x86 table and the exact x64 computation
 tests/laws_gpimage.rs::writes_its_rectangle pbt GP.DRAW.NEAREST GP.DRAW.BILINEAR GP.DRAW.BICUBIC GP.DRAW.HQ_BILINEAR GP.DRAW.HQ_BICUBIC
 tests/laws_gpimage.rs::uniform_stays_uniform pbt GP.DRAW.NEAREST GP.DRAW.BILINEAR GP.DRAW.BICUBIC GP.DRAW.HQ_BILINEAR
 tests/laws_gpimage.rs::nearest_repeats pbt GP.DRAW.NEAREST
 tests/laws_gpimage.rs::a_unit_scale_copies pbt GP.DRAW.SCALED
-tests/laws_gpimage.rs::rotate_flip_is_strict exhaustive GP.DRAW.SCALED
-tests/laws_gpimage.rs::integer_translate_within_a_64th exhaustive GP.DRAW
+tests/laws_gpimage.rs::rotate_flip_is_strict exhaustive GP.DRAW.SCALED | each matrix element on both architectures
+tests/laws_gpimage.rs::integer_translate_within_a_64th exhaustive GP.DRAW | translations at and around the 1/64 threshold
 tests/laws_gpimage.rs::reads_stay_in_the_image pbt GP.DRAW GP.DRAW.NEAREST GP.DRAW.BILINEAR GP.DRAW.BICUBIC GP.DRAW.HQ_BILINEAR GP.DRAW.HQ_BICUBIC
 tests/laws_gplinear.rs::one_color_is_solid pbt GP.BRUSH.LINEAR.PAINT
 tests/laws_gplinear.rs::infer_takes_corners_to_points pbt GP.BRUSH.LINEAR
@@ -366,14 +366,14 @@ tests/laws_d2d.rs::outlines_bound_the_fill pbt D2D.OUTLINE D2D.AREA.POLY
 tests/laws_d2d.rs::widened_lines_are_rectangles pbt D2D.WIDEN
 tests/laws_d2d.rs::widened_lines_through_transforms_are_parallelograms pbt D2D.WIDEN.PEN
 tests/laws_d2d.rs::widened_line_caps_follow_the_transformed_endpoints pbt D2D.WIDEN D2D.WIDEN.PEN
-tests/laws_d2d.rs::widened_flat_dashes_follow_stroke_width exhaustive D2D.WIDEN.DASH
+tests/laws_d2d.rs::widened_flat_dashes_follow_stroke_width exhaustive D2D.WIDEN.DASH | every width 1..7 x up to nine complete periods x every interior quarter-width endpoint of the final dash
 tests/laws_d2d.rs::sweeps_scale_by_powers_of_two pbt D2D.AREA.SHIFT
 tests/laws_d2d.rs::wide_integers_agree_with_i128 pbt D2D.AREA.POLY D2D.OUTLINE
 tests/laws_d2d.rs::widened_ellipses_stay_in_the_grown_box pbt D2D.WIDEN.ARC
 tests/laws_d2d.rs::one_color_geometry_gradients_are_solid pbt D2D.GRAD D2D.GRAD.RADIAL
 tests/laws_d2d.rs::linear_clamp_sampler_is_independent_of_general_fill_bounds pbt D2D.GRAD
 tests/laws_d2d.rs::one_color_gradients_are_solid pbt D2D.GRAD D2D.GRAD.RADIAL
-tests/laws_d2d.rs::gradient_brush_properties_leave_rectangle_coverage_unchanged exhaustive D2D.GRAD.LINEAR.BRUSH D2D.GRAD.RADIAL.BRUSH
+tests/laws_d2d.rs::gradient_brush_properties_leave_rectangle_coverage_unchanged exhaustive D2D.GRAD.LINEAR.BRUSH D2D.GRAD.RADIAL.BRUSH | both gammas x three extend modes x both brush kinds x the matrix variants
 tests/laws_dd.rs::soft_line_colours_step_from_end_to_end pbt D3D7.GOURAUD
 tests/laws_dd.rs::warp_line_planes_run_end_to_end pbt D3D7.GOURAUD
 tests/laws_opengl.rs::texture_names_are_fresh_runs pbt GL.TEX.NAMES
@@ -764,10 +764,10 @@ spec/lean/Kikizake/GdiPlus/Chain.lean::ramp lean GP.DRAW.BILINEAR
 spec/lean/Kikizake/GdiPlus/Chain.lean::tables lean GP.DRAW.HQ_BILINEAR GP.DRAW.HQ_BICUBIC
 spec/lean/Kikizake/GdiPlus/Matrix.lean::gamma64_ends lean GP.FILL.GAMMA.X64
 spec/lean/Kikizake/GdiPlus/Matrix.lean::gamma64_down lean GP.FILL.GAMMA.X64
-tests/laws_gdiplus.rs::fixed_palettes_hold_every_nearest_color exhaustive GP.CLONE.PALETTE
-tests/laws_gdiplus.rs::textures_composite_as_hatches exhaustive GP.BRUSH.TEXTURE.PAINT
-tests/laws_gdiplus.rs::wide_and_indexed_fills_work_on_a_copy exhaustive GP.FILL.BUFFER
-tests/laws_gdiplus.rs::clear_gradient_pixels_over_555 exhaustive GP.BRUSH.LINEAR.PAINT
+tests/laws_gdiplus.rs::fixed_palettes_hold_every_nearest_color exhaustive GP.CLONE.PALETTE | every 5-bit-per-channel color (the complete 32^3 lattice) against the fixed palettes
+tests/laws_gdiplus.rs::textures_composite_as_hatches exhaustive GP.BRUSH.TEXTURE.PAINT | both architectures x every pixel format x the hatch styles x the fixed origin/offset combinations x copy and source-over modes
+tests/laws_gdiplus.rs::wide_and_indexed_fills_work_on_a_copy exhaustive GP.FILL.BUFFER | the wide and indexed formats x the fixed rectangle set x three alpha-class colors x copy and source-over modes
+tests/laws_gdiplus.rs::clear_gradient_pixels_over_555 exhaustive GP.BRUSH.LINEAR.PAINT | both architectures x four gradient seeds x the smoothing/position combinations over 16bppRGB555
 spec/lean/Kikizake/D3d11/Desc.lean::desc_size lean D3DRES.DESC.SIZE D3DRES.DESC
 spec/lean/Kikizake/D3d11/Desc.lean::desc_big lean D3DRES.DESC.BIG
 spec/lean/Kikizake/D3d11/Desc.lean::usage_ff lean D3DRES.DESC.USAGEFF
@@ -778,22 +778,22 @@ spec/lean/Kikizake/D3d11/Desc.lean::shared_flags lean D3DRES.DESC.SHARED
 spec/lean/Kikizake/D3d11/Desc.lean::cpu_rtv lean D3DRES.DESC.CPURTV
 spec/lean/Kikizake/D3d11/Desc.lean::buffers lean D3DRES.DESC.BUF
 spec/lean/Kikizake/D3d11/Desc.lean::desc_out lean D3DRES.DESC
-tests/laws_d3d12_args.rs::heap_properties_are_the_clause exhaustive D3D12.HEAP.PROPS
-tests/laws_d3d12_args.rs::heaps_take_the_clause exhaustive D3D12.MAKE.HEAP
-tests/laws_d3d12_args.rs::refused_descriptions_allocate_nothing exhaustive D3D12.ALLOC.INVALID
-tests/laws_d3d12_args.rs::tight_alignment_is_ignored exhaustive D3D12.TIGHT.IGNORED
-tests/laws_d3d12_args.rs::video_formats_allocate_two_planes exhaustive D3D12.ALLOC.VIDEO
-tests/laws_d3d12_args.rs::format_support_is_the_table exhaustive D3D12.FEATURE.FORMAT
-tests/laws_d3d12_args.rs::quality_levels_are_the_clause exhaustive D3D12.FEATURE.MSAA
-tests/laws_d3d12_args.rs::clears_refuse_formats_without_a_target exhaustive D3D12.CLEAR.FORMAT
-tests/laws_d3d12_args.rs::placed_resources_fit_their_heap exhaustive D3D12.MAKE.PLACED
-tests/laws_d3d12_args.rs::committed_flags_and_clears_are_the_clause exhaustive D3D12.COMMITTED.FLAGS D3D12.COMMITTED.CLEAR
-tests/laws_d3d12_rootsig.rs::static_samplers_are_the_clause exhaustive D3D12.ROOTSIG.SAMPLER
-tests/laws_d3d12_rootsig.rs::root_signatures_are_the_clause exhaustive D3D12.ROOTSIG.VALID
-tests/laws_d3d12_rootsig.rs::blobs_are_dxbc_of_one_rts0_part exhaustive D3D12.ROOTSIG.BLOB
-tests/laws_d3d12_rootsig.rs::root_signatures_cost_at_most_64 exhaustive D3D12.ROOTSIG.MAKE
-tests/laws_d3d12_rootsig.rs::features_answer_at_one_size exhaustive D3D12.FEATURE.SCAN
-tests/laws_d3d12_rootsig.rs::copies_give_every_byte_back exhaustive D3D12.COPY.ROUNDTRIP D3D12.COPY.D24
+tests/laws_d3d12_args.rs::heap_properties_are_the_clause exhaustive D3D12.HEAP.PROPS | every heap type 0..6 x page property 0..4 x pool 0..3 x the six node-mask pairs x the flags values asked
+tests/laws_d3d12_args.rs::heaps_take_the_clause exhaustive D3D12.MAKE.HEAP | the heap-property grid of HEAP.PROPS x sizes from 1 to the 0xffff0000 and 2^64-4MB boundaries
+tests/laws_d3d12_args.rs::refused_descriptions_allocate_nothing exhaustive D3D12.ALLOC.INVALID | the texture descriptions refused on the default heap in COMMON and the invalid buffer descriptions of the validity lattice
+tests/laws_d3d12_args.rs::tight_alignment_is_ignored exhaustive D3D12.TIGHT.IGNORED | the creation lattice with and without USE_TIGHT_ALIGNMENT, including the multisampled textures it refuses
+tests/laws_d3d12_args.rs::video_formats_allocate_two_planes exhaustive D3D12.ALLOC.VIDEO | the video formats NV12, P010, P016 and 420_OPAQUE over the exercised size lattice
+tests/laws_d3d12_args.rs::format_support_is_the_table exhaustive D3D12.FEATURE.FORMAT | every format id of the table domain: 0..115 but 66, and 189..191, with the plane/support combinations
+tests/laws_d3d12_args.rs::quality_levels_are_the_clause exhaustive D3D12.FEATURE.MSAA | every format id 0..0x1ffff plus the u32 ends x every sample count 0..64, 2^31 and 0xffffffff
+tests/laws_d3d12_args.rs::clears_refuse_formats_without_a_target exhaustive D3D12.CLEAR.FORMAT | every format id 0..0xff for the render-target clear refusal classes
+tests/laws_d3d12_args.rs::placed_resources_fit_their_heap exhaustive D3D12.MAKE.PLACED | the heap types CreateHeap takes x the resource descriptions of the committed lattice
+tests/laws_d3d12_args.rs::committed_flags_and_clears_are_the_clause exhaustive D3D12.COMMITTED.FLAGS D3D12.COMMITTED.CLEAR | the heap-flag combinations none/SHARED/ALLOW_DISPLAY/cross-adapter/atomics x the clear-value lattice
+tests/laws_d3d12_rootsig.rs::static_samplers_are_the_clause exhaustive D3D12.ROOTSIG.SAMPLER | every filter 0..0x3ff and each bit alone, every address triple 0..7, the MipLODBias and boundary fields of the clause lattice
+tests/laws_d3d12_rootsig.rs::root_signatures_are_the_clause exhaustive D3D12.ROOTSIG.VALID | every flags value 0..0x1fff, each bit 13..31 alone, and 0x80000000, in empty signatures of both versions
+tests/laws_d3d12_rootsig.rs::blobs_are_dxbc_of_one_rts0_part exhaustive D3D12.ROOTSIG.BLOB | the RFC 1321 MD5 vectors and every root signature of up to three parameters over the table/range/constants lattice
+tests/laws_d3d12_rootsig.rs::root_signatures_cost_at_most_64 exhaustive D3D12.ROOTSIG.MAKE | the serializer blobs at and around the 64-DWORD cost boundary of the parameter lattice
+tests/laws_d3d12_rootsig.rs::features_answer_at_one_size exhaustive D3D12.FEATURE.SCAN | every feature id 0..0x10000 at the structure-size boundary
+tests/laws_d3d12_rootsig.rs::copies_give_every_byte_back exhaustive D3D12.COPY.ROUNDTRIP D3D12.COPY.D24 | every format 0..191 as a 2D texture, every byte of every row of every plane through the buffer round trip
 spec/lean/Kikizake/D3d9/DeclFvf.lean::unpacked_refused lean D3DX9.DECLFVF.INVALID
 spec/lean/Kikizake/D3d9/DeclFvf.lean::stream_or_offset_unpacked lean D3DX9.DECLFVF.INVALID
 spec/lean/Kikizake/D3d9/DeclFvf.lean::out_of_turn_refused lean D3DX9.DECLFVF.INVALID
@@ -802,12 +802,12 @@ spec/lean/Kikizake/D3d9/DeclFvf.lean::refused_examples lean D3DX9.DECLFVF.INVALI
 spec/lean/Kikizake/D3d9/Arg.lean::no_texture lean D3D9.STAGE.NOTEX
 spec/lean/Kikizake/D3d9/Arg.lean::temp_constant lean D3D9.STAGE.ARG
 spec/lean/Kikizake/D3d9/Arg.lean::modifiers lean D3D9.STAGE.ARG
-tests/laws_d3dx9_f16.rs::sse_halves_are_ties_toward_zero_for_every_float exhaustive D3DX9.F16
-tests/laws_d3dx9_f16.rs::one_by_one_halves_are_ties_to_even_for_every_float exhaustive D3DX9.F16
-tests/laws_d3dx9_f16.rs::amd_halves_are_ties_to_even_for_every_float exhaustive D3DX9.F16
-tests/laws_d3dx9_f16.rs::amd_rest_is_the_sum_trick_for_every_float exhaustive D3DX9.F16
-tests/laws_d3dx9_f16.rs::every_half_is_its_value exhaustive D3DX9.F32
-tests/laws_d3dx9_f16.rs::the_routine_is_the_place_and_the_processor exhaustive D3DX9.F16.CPU
+tests/laws_d3dx9_f16.rs::sse_halves_are_ties_toward_zero_for_every_float exhaustive D3DX9.F16 | every 32-bit float bit pattern
+tests/laws_d3dx9_f16.rs::one_by_one_halves_are_ties_to_even_for_every_float exhaustive D3DX9.F16 | every 32-bit float bit pattern
+tests/laws_d3dx9_f16.rs::amd_halves_are_ties_to_even_for_every_float exhaustive D3DX9.F16 | every 32-bit float bit pattern
+tests/laws_d3dx9_f16.rs::amd_rest_is_the_sum_trick_for_every_float exhaustive D3DX9.F16 | every 32-bit float bit pattern
+tests/laws_d3dx9_f16.rs::every_half_is_its_value exhaustive D3DX9.F32 | every 16-bit half bit pattern (all 65536)
+tests/laws_d3dx9_f16.rs::the_routine_is_the_place_and_the_processor exhaustive D3DX9.F16.CPU | every array length up to 64 x the arch/vendor combinations
 spec/lean/Kikizake/D3d11/View.lean::view_needs lean D3DRES.VIEW
 spec/lean/Kikizake/D3d11/View.lean::range_inside lean D3DRES.VIEW D3DRES.VIEW.BUF
 spec/lean/Kikizake/D3d11/View.lean::yuy2 lean D3DRES.VIEW.YUY2
@@ -853,25 +853,25 @@ spec/lean/Kikizake/DWrite/Metrics.lean::vmtx lean DW.GLYPH.VMTX
 spec/lean/Kikizake/DWrite/Metrics.lean::novmtx lean DW.GLYPH.NOVMTX
 spec/lean/Kikizake/DWrite/Metrics.lean::novmtx_noos2 lean DW.GLYPH.NOVMTX.NOOS2
 spec/tla/D3D9Clear.tla::Next tla D3D9.TARGET D3D9.CLEAR D3D9.CLEAR.FLAGS D3D9.CLEAR.BACKBUFFER D3D9.CLEAR.COLOR D3D9.SCISSOR
-tests/laws_dwrite_face.rs::analyze_is_the_signature_for_every_word exhaustive DW.FILE.ANALYZE DW.FILE.OTHER
-tests/laws_dwrite_face.rs::analyze_needs_the_directory_for_every_count exhaustive DW.FILE.OTHER
-tests/laws_dwrite_face.rs::fonts_are_one_truetype_face exhaustive DW.FILE.ANALYZE
-tests/laws_dwrite_face.rs::tables_removed_are_what_the_face_lacks exhaustive DW.FILE.OTHER
-tests/laws_dwrite_face.rs::ops_without_a_face_say_noface exhaustive DW.NOFACE
-tests/laws_dwrite_face.rs::info_is_the_tables exhaustive DW.INFO
-tests/laws_dwrite_face.rs::glyphs_outside_are_glyph_zero_and_sideways_the_same exhaustive DW.GLYPH.OUTSIDE DW.GLYPH.SIDEWAYS
-tests/laws_dwrite_face.rs::gdi_sizes_at_most_zero_are_invalid exhaustive DW.GDI.INVALID
-tests/laws_dwrite_face.rs::shaping_properties_for_every_bmp_character exhaustive DW.SHAPE.PROPS
-tests/laws_dwrite_face.rs::placements_are_the_scaled_advance exhaustive DW.SHAPE.PLACE
-tests/laws_dwrite_face.rs::a_font_without_a_family_name_has_no_layout exhaustive DW.LAYOUT.NAME
-tests/laws_dwrite_script.rs::every_character_alone_is_its_script exhaustive DW.SCRIPT.UCD DW.SCRIPT.WINDOWS
-tests/laws_dwrite_script.rs::common_text_is_one_zzzz_run exhaustive DW.SCRIPT.ALLCOMMON
-tests/laws_dwrite_script.rs::no_visual_and_unassigned_characters_in_context exhaustive DW.SCRIPT.NOVISUAL
+tests/laws_dwrite_face.rs::analyze_is_the_signature_for_every_word exhaustive DW.FILE.ANALYZE DW.FILE.OTHER | every first 32 bits of a 28-byte file (the complete word domain)
+tests/laws_dwrite_face.rs::analyze_needs_the_directory_for_every_count exhaustive DW.FILE.OTHER | each signature x every table/font count 0..65535 x the directory-length boundary
+tests/laws_dwrite_face.rs::fonts_are_one_truetype_face exhaustive DW.FILE.ANALYZE | 64 generated fonts
+tests/laws_dwrite_face.rs::tables_removed_are_what_the_face_lacks exhaustive DW.FILE.OTHER | every table and every pair of tables removed from 8 fonts
+tests/laws_dwrite_face.rs::ops_without_a_face_say_noface exhaustive DW.NOFACE | every face operation of FACE_OPS, before loading and after a non-font
+tests/laws_dwrite_face.rs::info_is_the_tables exhaustive DW.INFO | 64 generated fonts x both symbol variants
+tests/laws_dwrite_face.rs::glyphs_outside_are_glyph_zero_and_sideways_the_same exhaustive DW.GLYPH.OUTSIDE DW.GLYPH.SIDEWAYS | every glyph index 0..65535 on 16 fonts
+tests/laws_dwrite_face.rs::gdi_sizes_at_most_zero_are_invalid exhaustive DW.GDI.INVALID | every em/ppd pair in -4..4 with either at most zero
+tests/laws_dwrite_face.rs::shaping_properties_for_every_bmp_character exhaustive DW.SHAPE.PROPS | every BMP character (all 65536)
+tests/laws_dwrite_face.rs::placements_are_the_scaled_advance exhaustive DW.SHAPE.PLACE | every character the fonts map x 16 fonts x every em 1..200
+tests/laws_dwrite_face.rs::a_font_without_a_family_name_has_no_layout exhaustive DW.LAYOUT.NAME | 16 fonts with the name table removed
+tests/laws_dwrite_script.rs::every_character_alone_is_its_script exhaustive DW.SCRIPT.UCD DW.SCRIPT.WINDOWS | every Unicode code point (all 0x110000)
+tests/laws_dwrite_script.rs::common_text_is_one_zzzz_run exhaustive DW.SCRIPT.ALLCOMMON | every Common/Inherited non-no-visual character, alone, doubled and spaced
+tests/laws_dwrite_script.rs::no_visual_and_unassigned_characters_in_context exhaustive DW.SCRIPT.NOVISUAL | every no-visual and unassigned BMP character in the context cases
 spec/lean/Kikizake/D3d9/Formats.lean::targets lean D3D9.FORMATS
 spec/lean/Kikizake/D3d9/Formats.lean::d3d8 lean D3D9.FORMATS
 spec/lean/Kikizake/D3d9/Formats.lean::check_formats lean D3D9.FORMATS.CHECK
 spec/lean/Kikizake/D3d9/Formats.lean::usage lean D3D9.FORMATS.USAGE
-tests/laws_dwrite_layout.rs::layouts_are_the_lines_and_clusters exhaustive DW.LAYOUT.LINE DW.LAYOUT.WRAP DW.LAYOUT.EMERGENCY DW.LAYOUT.CLUSTERS DW.LAYOUT.DEPTH
+tests/laws_dwrite_layout.rs::layouts_are_the_lines_and_clusters exhaustive DW.LAYOUT.LINE DW.LAYOUT.WRAP DW.LAYOUT.EMERGENCY DW.LAYOUT.CLUSTERS DW.LAYOUT.DEPTH | the layout seeds x em/max-width combinations x wrap modes
 spec/lean/Kikizake/D3d9/Tex.lean::mag_only lean D3D9.TEX.MAGONLY
 spec/lean/Kikizake/D3d9/Tex.lean::filter_other lean D3D9.TEX.FILTEROTHER
 spec/lean/Kikizake/D3d9/Tex.lean::quad lean D3D9.TEX.QUAD
@@ -887,7 +887,7 @@ spec/lean/Kikizake/D3d9/Texel.lean::alpha4 lean D3D9.TEX.DXT
 spec/lean/Kikizake/D3d9/Texel.lean::no_alpha lean D3D9.TEX.MISSING
 spec/lean/Kikizake/D3d9/Texel.lean::missing lean D3D9.TEX.MISSING
 spec/lean/Kikizake/D3d9/Texel.lean::level_rows lean D3D9.TEX.CREATE
-tests/d3d9draw_laws.rs::every_taken_format_is_decoded exhaustive D3D9.TEX.FORMAT
+tests/d3d9draw_laws.rs::every_taken_format_is_decoded exhaustive D3D9.TEX.FORMAT | every format WARP takes as a texture or a target in either API
 spec/lean/Kikizake/D3d9/Chain.lean::disable lean D3D9.STAGE.DISABLE
 spec/lean/Kikizake/D3d9/Chain.lean::multi lean D3D9.STAGE.MULTI
 spec/lean/Kikizake/D3d9/Chain.lean::bump_chain lean D3D9.STAGE.BUMPCHAIN
@@ -896,8 +896,8 @@ spec/lean/Kikizake/D3d9/Chain.lean::alpha_disable_first lean D3D9.STAGE.ALPHADIS
 spec/lean/Kikizake/D3d9/Chain.lean::alpha_disable lean D3D9.STAGE.ALPHADISABLE
 spec/lean/Kikizake/D3d9/Chain.lean::reads_args lean D3D9.STAGE.ALPHADISABLE.FIRST D3D9.STAGE.BUMPCHAIN
 spec/lean/Kikizake/D3d9/Chain.lean::bump lean D3D9.STAGE.BUMP
-tests/laws_dwrite_bidi.rs::a_paragraph_separator_ends_the_paragraph exhaustive DW.BIDI.SEGMENT
-tests/laws_dwrite_bidi.rs::a_segment_separator_ends_the_level_run exhaustive DW.BIDI.SEGMENT
+tests/laws_dwrite_bidi.rs::a_paragraph_separator_ends_the_paragraph exhaustive DW.BIDI.SEGMENT | every pair of the text classes around a paragraph separator x both directions
+tests/laws_dwrite_bidi.rs::a_segment_separator_ends_the_level_run exhaustive DW.BIDI.SEGMENT | every pair of the 11 no-formatting classes around a segment separator x both directions x the four explicit embeddings
 spec/lean/Kikizake/D3d11/Filter.lean::integer_filter_crashes lean D3DRASTER.FILTER.INT
 spec/lean/Kikizake/D3d11/Filter.lean::split_nan lean D3DRASTER.FILTER.LINEAR D3DRASTER.FILTER.POINT
 spec/lean/Kikizake/D3d11/Filter.lean::linear_ends lean D3DRASTER.FILTER.LINEAR
@@ -926,21 +926,21 @@ spec/lean/Kikizake/D3d9/Coord.lean::slots_sets lean D3D9.STAGE.TCI
 spec/lean/Kikizake/D3d9/Coord.lean::row_sets lean D3D9.STAGE.TCI
 spec/lean/Kikizake/D3d9/Coord.lean::tex_transform lean D3D9.STAGE.TEXXFORM
 spec/lean/Kikizake/D3d9/Coord.lean::tex_transform_rows lean D3D9.STAGE.TEXXFORM
-tests/laws_dwrite_run.rs::nothing_lit_is_empty_bounds_at_the_origin exhaustive DW.RUN.EMPTY
-tests/laws_dwrite_run.rs::the_other_texture_is_empty exhaustive DW.RUN.TEXTURE
-tests/laws_dwrite_run.rs::grid_fit_draws_as_the_default exhaustive DW.RUN.FIT
-tests/laws_dwrite_run.rs::the_pen_moves_by_each_advance exhaustive DW.RUN.PEN
-tests/laws_dwrite_run.rs::gdi_metrics_round_through_pixels exhaustive DW.GDI.METRICS
-tests/laws_d3dx9_yuv.rs::yuy2_is_the_formula_for_every_colour exhaustive D3DX9.LOAD.YUY2
-tests/laws_d3dx9_yuv.rs::the_chroma_tap_for_every_four_bytes exhaustive D3DX9.LOAD.YUV
-tests/laws_d3dx9_yuv.rs::yuv_is_the_formula_for_every_sample exhaustive D3DX9.LOAD.YUV
+tests/laws_dwrite_run.rs::nothing_lit_is_empty_bounds_at_the_origin exhaustive DW.RUN.EMPTY | the empty glyphs in every mode x positions -16..16 in quarters
+tests/laws_dwrite_run.rs::the_other_texture_is_empty exhaustive DW.RUN.TEXTURE | both cross-texture combinations x glyphs 0..14 x em 1..40 across 4 seeds
+tests/laws_dwrite_run.rs::grid_fit_draws_as_the_default exhaustive DW.RUN.FIT | every mode x glyphs 0..14 x em 1..32 across 2 seeds
+tests/laws_dwrite_run.rs::the_pen_moves_by_each_advance exhaustive DW.RUN.PEN | every glyph pair of 15 x at em 12 across 2 seeds
+tests/laws_dwrite_run.rs::gdi_metrics_round_through_pixels exhaustive DW.GDI.METRICS | every value -32768..65535 x every ppem 1..200 x each generated upm
+tests/laws_d3dx9_yuv.rs::yuy2_is_the_formula_for_every_colour exhaustive D3DX9.LOAD.YUY2 | every R,G,B of an 8-bit source (all 2^24)
+tests/laws_d3dx9_yuv.rs::the_chroma_tap_for_every_four_bytes exhaustive D3DX9.LOAD.YUV | every four bytes a,b,c,d around an odd pixel (all 2^32)
+tests/laws_d3dx9_yuv.rs::yuv_is_the_formula_for_every_sample exhaustive D3DX9.LOAD.YUV | every Y x the U/V tap and pair values 0..287 including the wrapped range
 spec/tla/D3D9Fvf.tla::Next tla D3D9.FVF.SET D3D9.FVF.GET D3D9.DECL.GET
-tests/laws_d3dx9_load.rs::every_half_reads_as_its_value exhaustive D3DX9.LOAD.F16HALVES
-tests/laws_d3dx9_load.rs::each_place_takes_its_routine exhaustive D3DX9.LOAD.F16RANGE D3DX9.LOAD.F16HALVES
-tests/laws_d3dx9_load.rs::surfaces_of_formats_not_taken_are_invalid exhaustive D3DX9.LOAD
-tests/laws_d3dx9_dxt.rs::every_colour_block_texel exhaustive D3DX9.LOAD.DXT
-tests/laws_d3dx9_dxt.rs::every_alpha exhaustive D3DX9.LOAD.DXT
-tests/laws_d3dx9_dxt.rs::every_texel_of_each_format exhaustive D3DX9.LOAD.DXT
+tests/laws_d3dx9_load.rs::every_half_reads_as_its_value exhaustive D3DX9.LOAD.F16HALVES | every half (all 2^16) read into A32B32G32R32F
+tests/laws_d3dx9_load.rs::each_place_takes_its_routine exhaustive D3DX9.LOAD.F16RANGE D3DX9.LOAD.F16HALVES | the arch/vendor combinations x the three half formats x widths 1..16
+tests/laws_d3dx9_load.rs::surfaces_of_formats_not_taken_are_invalid exhaustive D3DX9.LOAD | every format code 0..255 and every FOURCC format x the surface kinds
+tests/laws_d3dx9_dxt.rs::every_colour_block_texel exhaustive D3DX9.LOAD.DXT | every endpoint pair c0,c1 (all 2^32) x every index
+tests/laws_d3dx9_dxt.rs::every_alpha exhaustive D3DX9.LOAD.DXT | every DXT3 4-bit alpha x every DXT5 endpoint pair (256x256) x every index
+tests/laws_d3dx9_dxt.rs::every_texel_of_each_format exhaustive D3DX9.LOAD.DXT | the endpoint pairs in both orders x the alpha endpoints x all 16 texels of each DXT format
 spec/lean/Kikizake/D3d9/Shade.lean::gouraud lean D3D9.SHADE.GOURAUD
 spec/lean/Kikizake/D3d9/Shade.lean::gouraud_colors lean D3D9.SHADE.GOURAUD
 spec/lean/Kikizake/D3d9/Shade.lean::flat lean D3D9.SHADE.FLAT
@@ -975,17 +975,17 @@ spec/lean/Kikizake/D3d11/Interp.lean::vertex_depth_example lean D3DRASTER.INTERP
 spec/lean/Kikizake/D3d11/Interp.lean::made_least lean D3DRASTER.INTERP.CLIP
 spec/lean/Kikizake/D3d11/Interp.lean::depth_uses_whole_triangle lean D3DRASTER.CLIPZ.DEPTH
 spec/lean/Kikizake/D3d11/Interp.lean::line_example lean D3DRASTER.LINE.COLOR D3DRASTER.LINE.DEPTH
-tests/laws_dwrite_layout.rs::the_fallback_table_is_the_lookup exhaustive DW.FALLBACK.FONTS
-tests/laws_dwrite_layout.rs::the_fallback_pieces_for_every_short_text exhaustive DW.FALLBACK.MAP
-tests/laws_dwrite_layout.rs::fallback_layouts_take_each_fonts_metrics exhaustive DW.LAYOUT.FALLBACK
-tests/laws_d3dres.rs::a_view_drawn_into_is_unbound exhaustive D3DRASTER.HAZARD D3DRASTER.LD.VIEW
+tests/laws_dwrite_layout.rs::the_fallback_table_is_the_lookup exhaustive DW.FALLBACK.FONTS | every Unicode code point (all 0x110000)
+tests/laws_dwrite_layout.rs::the_fallback_pieces_for_every_short_text exhaustive DW.FALLBACK.MAP | every text of up to 3 of the table characters and the 3 font-mapped characters
+tests/laws_dwrite_layout.rs::fallback_layouts_take_each_fonts_metrics exhaustive DW.LAYOUT.FALLBACK | every text of up to 3 of the characters x 2 line widths x wrap modes
+tests/laws_d3dres.rs::a_view_drawn_into_is_unbound exhaustive D3DRASTER.HAZARD D3DRASTER.LD.VIEW | every view of the 2-level 3-slice array texture in both orders
 tests/laws_opengl.rs::popped_groups_come_back pbt GL.ATTRIB.POP
 tests/laws_opengl.rs::deleted_lists_are_their_range pbt GL.LIST
 tests/laws_opengl.rs::proxy_images_run_outside_lists pbt GL.LIST GL.TEX.PROXY
 tests/wicimage_laws.rs::float2pixel_at_every_shift exhaustive WICIMAGE.ENCODE.LOSSY
 tests/wicimage_laws.rs::the_last_value_of_a_name_is_encoded pbt WICIMAGE.ENCODE.OPTIONS
 tests/wicimage_laws.rs::a_refused_write_fails_whatever_follows pbt WICIMAGE.ENCODE.OPTION.FOREIGN
-tests/laws_dxtenc.rs::the_step_of_every_dot exhaustive D3DX9.LOAD.NEGFAULT
+tests/laws_dxtenc.rs::the_step_of_every_dot exhaustive D3DX9.LOAD.NEGFAULT | every f32 dot product value x both step counts x x64 and x87 rounding paths
 spec/lean/Kikizake/D3d9/Draw.lean::strip lean D3D9.DRAW.ASSEMBLY
 spec/lean/Kikizake/D3d9/Draw.lean::fan lean D3D9.DRAW.ASSEMBLY
 spec/lean/Kikizake/D3d9/Draw.lean::list lean D3D9.DRAW.ASSEMBLY
@@ -1016,7 +1016,7 @@ spec/lean/Kikizake/Gdi/Glyph.lean::italic_width lean GDI.TEXT.ITALIC
 spec/lean/Kikizake/Gdi/Glyph.lean::corners_sheared lean GDI.TEXT.ITALIC
 spec/lean/Kikizake/Gdi/Glyph.lean::text_cons lean GDI.TEXT.DRAW
 spec/lean/Kikizake/Gdi/Glyph.lean::char_rows lean GDI.TEXT.DRAW
-tests/laws_gdigradtri.rs::triangle_is_its_values_carried_as_flat_rectangles exhaustive GDI.GRAD.TRIANGLE
+tests/laws_gdigradtri.rs::triangle_is_its_values_carried_as_flat_rectangles exhaustive GDI.GRAD.TRIANGLE | every triangle with corners on the grid x two vertex color sets including one past 0xff00 x every format
 spec/lean/Kikizake/D3d11/Clip.lean::culled_wire_has_no_edges lean D3DRASTER.CLIPW.WIRE
 spec/lean/Kikizake/D3d11/Clip.lean::only_unmarked_edges_survive lean D3DRASTER.CLIPW.WIRE
 spec/lean/Kikizake/D3d11/Clip.lean::clipped_fan_membership lean D3DRASTER.CLIPW.AREA
@@ -1078,18 +1078,18 @@ spec/lean/Kikizake/D3d9/Gen.lean::projected lean D3D9.STAGE.PROJFOOT
 spec/lean/Kikizake/D3d9/Gen.lean::three_sets lean D3D9.STAGE.PROJFOOT
 spec/tla/D3DResSamples.tla::Next tla D3DRES.COPY.SAMPLES D3DRES.COPYSUB.SAMPLES
 spec/tla/D3DResClear.tla::Next tla D3DRES.CLEAR.RTV D3DRES.CLEAR.DSV D3DRES.CLEAR.DEPTHRANGE D3DRES.CLEAR.UAV D3DRES.CLEAR.UAVRAW D3DRES.CLEAR.UAVRAWF D3DRES.CLEAR.UAVFINT
-tests/laws_dwrite_raster.rs::dropout_lights_one_pixel_beside_each_empty_span exhaustive DW.RUN.DROPOUT
-tests/laws_dwrite_raster.rs::the_gdi_unfitted_scale_is_a_16_16_number exhaustive DW.RUN.FIT.GDI
-tests/laws_dwrite_raster.rs::each_mode_is_the_aliased_rasterizer_on_its_grid exhaustive DW.RUN.GRAY DW.RUN.NATURAL DW.RUN.GDI DW.RUN.CLEARTYPE DW.RUN.CLEARTYPE.6X1 DW.RUN.DROPOUT.SIZE DW.RUN.FIT.GDI
-tests/laws_dwrite_gdi_edge.rs::each_edge_is_a_float32_fraction exhaustive DW.GDI.EDGE
-tests/laws_dwrite_gdi_edge.rs::fractions_back_in_design_units exhaustive DW.GDI.EDGE
-tests/laws_dwrite_gdi_edge.rs::metrics_are_the_edges_fractions exhaustive DW.GDI.EDGE
-tests/laws_dwrite_gdi_edge.rs::at_the_em_the_design_metrics exhaustive DW.GDI.EDGE
-tests/laws_d3dx9_convert.rs::every_raw_channel_reads_as_the_clause exhaustive D3DX9.LOAD.CONVERT D3DX9.LOAD.SIGNED
-tests/laws_d3dx9_convert.rs::every_f32_writes_unsigned_as_the_clause exhaustive D3DX9.LOAD.CONVERT
-tests/laws_d3dx9_convert.rs::every_f32_writes_signed_as_the_clause exhaustive D3DX9.LOAD.SIGNED
-tests/laws_d3dx9_convert.rs::luminance_is_rec_709_in_f32 exhaustive D3DX9.LOAD.CONVERT
-tests/laws_dwrite_raster.rs::dropout_control_ends_above_32_pixels_an_em exhaustive DW.RUN.DROPOUT.SIZE DW.RUN.DROPOUT
+tests/laws_dwrite_raster.rs::dropout_lights_one_pixel_beside_each_empty_span exhaustive DW.RUN.DROPOUT | every rectangle with corners on 1/8-pixel steps across -1..3 pixels and every pair of rectangles
+tests/laws_dwrite_raster.rs::the_gdi_unfitted_scale_is_a_16_16_number exhaustive DW.RUN.FIT.GDI | every design value -32768..32767 x every em 1..200 x each generated upm
+tests/laws_dwrite_raster.rs::each_mode_is_the_aliased_rasterizer_on_its_grid exhaustive DW.RUN.GRAY DW.RUN.NATURAL DW.RUN.GDI DW.RUN.CLEARTYPE DW.RUN.CLEARTYPE.6X1 DW.RUN.DROPOUT.SIZE DW.RUN.FIT.GDI | every glyph of 2 fonts x every em 1..40 x the origin lattice x every mode
+tests/laws_dwrite_gdi_edge.rs::each_edge_is_a_float32_fraction exhaustive DW.GDI.EDGE | whole pixels -512..512 x box edges -3072..3072 sixths x subpixel -131072..131072 sixty-four-thousandths, ppem 1..4096
+tests/laws_dwrite_gdi_edge.rs::fractions_back_in_design_units exhaustive DW.GDI.EDGE | every fraction -2^20..2^20 at each generated upm x ppem 1..255 x advances -1024..1024
+tests/laws_dwrite_gdi_edge.rs::metrics_are_the_edges_fractions exhaustive DW.GDI.EDGE | advances/origins -1..3 pixels x every box of the -12..11 sample columns and rows, positions -4096..4096
+tests/laws_dwrite_gdi_edge.rs::at_the_em_the_design_metrics exhaustive DW.GDI.EDGE | every glyph of 64 fonts at ppem == upm, classic and natural
+tests/laws_d3dx9_convert.rs::every_raw_channel_reads_as_the_clause exhaustive D3DX9.LOAD.CONVERT D3DX9.LOAD.SIGNED | every raw value of every width 1..16 unsigned and 2..16 signed (the complete raw domains)
+tests/laws_d3dx9_convert.rs::every_f32_writes_unsigned_as_the_clause exhaustive D3DX9.LOAD.CONVERT | every f32 in 0..1 and every one with low 16 bits 0, into every unsigned width
+tests/laws_d3dx9_convert.rs::every_f32_writes_signed_as_the_clause exhaustive D3DX9.LOAD.SIGNED | every f32 in -1..1 and every one with low 16 bits 0, into every signed width
+tests/laws_d3dx9_convert.rs::luminance_is_rec_709_in_f32 exhaustive D3DX9.LOAD.CONVERT | every (r,g,b) of 8-bit reads (all 2^24)
+tests/laws_dwrite_raster.rs::dropout_control_ends_above_32_pixels_an_em exhaustive DW.RUN.DROPOUT.SIZE DW.RUN.DROPOUT | stem widths 1,3,7,15,31 units x every glyph x every em 1..64 x the modes
 spec/lean/Kikizake/D3dx9/DxtEnc.lean::bc1_newton lean D3DX9.LOAD.DXTENC
 spec/lean/Kikizake/D3dx9/DxtEnc.lean::bc1_transparent lean D3DX9.LOAD.DXTENC
 spec/lean/Kikizake/D3dx9/DxtEnc.lean::alpha4_texel lean D3DX9.LOAD.DXTENC
@@ -1100,8 +1100,8 @@ spec/lean/Kikizake/D3dx9/DxtEnc.lean::nearest_mul lean D3DX9.LOAD.DXTENC
 spec/lean/Kikizake/D3dx9/DxtEnc.lean::nearest_div lean D3DX9.LOAD.DXTENC
 spec/lean/Kikizake/D3dx9/DxtEnc.lean::x64_nearest lean D3DX9.LOAD.DXTENC
 spec/lean/Kikizake/D3dx9/DxtEnc.lean::roundZ_zero lean D3DX9.LOAD.DXTENC
-tests/laws_nt.rs::case_maps_are_inverse_pairs exhaustive NT.CASE.UP NT.CASE.DOWN NT.CASE.TOWUPPER NT.CASE.TOWLOWER
-tests/laws_nt.rs::every_leading_unit_before_a_digit exhaustive NT.A2I.BLANK NT.U2I.BLANK
+tests/laws_nt.rs::case_maps_are_inverse_pairs exhaustive NT.CASE.UP NT.CASE.DOWN NT.CASE.TOWUPPER NT.CASE.TOWLOWER | every UTF-16 unit (all 65536) through both case mappings
+tests/laws_nt.rs::every_leading_unit_before_a_digit exhaustive NT.A2I.BLANK NT.U2I.BLANK | every UTF-16 unit (all 65536)
 tests/laws_nt.rs::integer_format_contract pbt NT.I2A.BASE NT.I2A.DIGITS NT.I2A.LENGTH NT.I2A.PAD NT.I2U.ANSI
 src/proofs.rs::nt_counted_ascii_output kani NT.A2U.ASCII NT.A2U.SIZE
 tests/laws_nt.rs::signed_prefixed_numbers_wrap pbt NT.A2I.SYNTAX NT.U2I.PREFIX NT.SIGN NT.DIGITS
@@ -1131,7 +1131,7 @@ src/proofs.rs::polygon_notcopy_uses_packed_brush_word kani GDI.SHAPE.POLYNOTCOPY
 tests/laws_opengl.rs::filled_rectangle_obeys_enabled_clip_planes pbt GL.CLIPPLANE
 src/proofs.rs::clip_plane_triangle_preserves_edge_interpolants kani GL.CLIPPLANE
 src/proofs.rs::clip_line_classifies_both_ends kani GL.CLIPPLANE
-tests/laws_gdiround.rs::region_flattening_threshold_matches_windows exhaustive GDI.RGN.ROUND
+tests/laws_gdiround.rs::region_flattening_threshold_matches_windows exhaustive GDI.RGN.ROUND | every width 2046..=2054 x height 2..=8 spanning the large-curve switch
 tests/laws_opengl.rs::every_outline_edge_mask_matches_windows exhaustive GL.EDGEFLAG.MORE
 tests/laws_opengl.rs::edge_flags_select_only_their_polygon_points pbt GL.EDGEFLAG.MORE
 tests/laws_opengl.rs::pixel_images_use_the_latched_raster_texel exhaustive GL.RASTER.MODE
@@ -1262,44 +1262,44 @@ src/model/d3d7.rs::neighboring_span_addresses_preserve_store_position kani D3D7.
 src/model/d3d7.rs::single_pixel_ramp_second_neighbor_respects_pitch kani D3D7.TRI.CLIP
 src/model/d3d7.rs::aligned_pitch_classifies_every_span_destination kani D3D7.TRI.CLIP
 src/model/d3d7.rs::first_ramp_row_nonnegative_columns_classify_for_every_single_row_pitch kani D3D7.TRI.CLIP
-tests/laws_d3dsync.rs::maps_keep_to_usage_and_access exhaustive D3DSYNC.MAP D3DSYNC.MAP.FLAGS D3DSYNC.MAP.USAGE D3DSYNC.MAP.DEFERRED
-tests/laws_d3dsync.rs::mapped_bytes_land_where_written exhaustive D3DSYNC.MAP.DISCARD D3DSYNC.MAP.READ
-tests/laws_d3dsync.rs::keyed_mutex_has_one_holder exhaustive D3DSYNC.KEYED
-tests/laws_d3dsync.rs::keyed_lines_land_only_for_the_holder exhaustive D3DSYNC.KEYED.DROP D3DSYNC.KEYED
-tests/laws_d3dsync.rs::deferred_work_lands_at_execute exhaustive D3DSYNC.DEFERRED D3DSYNC.DEFERRED.EXEC
-tests/laws_d3dsync.rs::lists_never_made_do_nothing exhaustive D3DSYNC.DEFERRED.NONE
-tests/laws_d3dsync.rs::deferred_contexts_read_nothing exhaustive D3DSYNC.DEFERRED.READ
-tests/laws_d3dsync.rs::deferred_box_updates_move_the_source exhaustive D3DSYNC.DEFERRED.UPDATE
-tests/laws_d3dsync.rs::threading_is_concurrent_creates_and_runtime_lists exhaustive D3DSYNC.THREADING
-tests/laws_d3dsync.rs::share_handles_follow_the_misc_flags exhaustive D3DSYNC.SHARE
-tests/laws_d3dsync.rs::opens_give_the_shared_texture exhaustive D3DSYNC.SHARE.OPEN
-tests/laws_d3dsync.rs::shared_clears_show_through_both_views exhaustive D3DSYNC.SHARE.ORDER
-tests/laws_d3dsync.rs::gdi_fills_write_their_rectangle_alpha_zero exhaustive D3DSYNC.GDI D3DSYNC.GDI.FILL
-tests/laws_d3dsync.rs::a_held_dc_drops_clears exhaustive D3DSYNC.GDI.HELD
-tests/laws_d3dsync.rs::forced_counts_are_the_patterns exhaustive D3DSYNC.RAST1
-tests/laws_d3dsync.rs::forced_coverage_stays_in_the_triangle exhaustive D3DSYNC.TIR
-tests/laws_d3dsync.rs::chains_keep_to_their_model exhaustive D3DSYNC.CHAIN D3DSYNC.CHAIN.FORMAT
-tests/laws_d3dsync.rs::resizes_keep_what_zero_keeps exhaustive D3DSYNC.CHAIN.RESIZE
-tests/laws_d3dsync.rs::getbuffer_gives_the_chain_buffers exhaustive D3DSYNC.CHAIN.BUFFER
-tests/laws_d3dsync.rs::presents_keep_to_their_flags exhaustive D3DSYNC.PRESENT
-tests/laws_d3dsync.rs::present_count_counts_presents exhaustive D3DSYNC.PRESENT.COUNT
-tests/laws_d3dsync.rs::flip_index_is_always_zero exhaustive D3DSYNC.PRESENT.INDEX
-tests/laws_d3dsync.rs::buffers_rotate_one_per_present exhaustive D3DSYNC.PRESENT.ROTATE D3DSYNC.PRESENT.KEEP
-tests/laws_d3dsync.rs::present1_parameters_keep_to_the_buffer exhaustive D3DSYNC.PRESENT1
-tests/laws_d3dsync.rs::flip_presents_carry_the_frame_before exhaustive D3DSYNC.PRESENT1.COPY
-tests/laws_d3dsync.rs::scrolls_move_the_frame_before exhaustive D3DSYNC.PRESENT1.SCROLL
-tests/laws_d3dsync.rs::frame_statistics_answer_by_model exhaustive D3DSYNC.STATS
-tests/laws_d3dsync.rs::full_screen_switches_are_taken exhaustive D3DSYNC.SCREEN
-tests/laws_d3dsync.rs::mode_lists_are_the_scanout_formats exhaustive D3DSYNC.MODES
-tests/laws_d3dsync.rs::closest_mode_is_the_nearest exhaustive D3DSYNC.MODES.CLOSEST
-tests/laws_d3dsync.rs::volumes_keep_to_the_extent exhaustive D3D9.VOLUME
-tests/laws_d3dsync.rs::video_surfaces_never_stretch exhaustive D3D9.YUV.SURFACE D3D9.YUV.STRETCH
-tests/laws_d3dsync.rs::caps_hold_the_limits exhaustive D3D9.CAPS
-tests/laws_d3dsync.rs::points_light_their_square exhaustive D3D9.DRAW.POINTSIZE D3D9.DRAW.POINTS
-tests/laws_d3dsync.rs::culled_points_leave_the_target exhaustive D3D9.DRAW.POINTCULL
-tests/laws_d3dsync.rs::shared_descriptions_keep_to_the_rules exhaustive D3DRES.DESC.SHARED
-tests/laws_wic.rs::cmyk_transforms_are_exhaustive_on_the_channel_lattice exhaustive WIC.TO.CMYK WIC.FROM.CMYK
-tests/laws_wic.rs::rgba64_wide_routes_are_exhaustive_on_the_channel_lattice exhaustive WIC.PAIR.WIDE
+tests/laws_d3dsync.rs::maps_keep_to_usage_and_access exhaustive D3DSYNC.MAP D3DSYNC.MAP.FLAGS D3DSYNC.MAP.USAGE D3DSYNC.MAP.DEFERRED | every usage x CPU access combination x buffer/texture kind x subresource inside/outside x map type 0..6 x flag word x context
+tests/laws_d3dsync.rs::mapped_bytes_land_where_written exhaustive D3DSYNC.MAP.DISCARD D3DSYNC.MAP.READ | every 4-byte-aligned range of a 64-byte buffer
+tests/laws_d3dsync.rs::keyed_mutex_has_one_holder exhaustive D3DSYNC.KEYED | every sequence of up to five acquires and releases from either device with keys 0..2
+tests/laws_d3dsync.rs::keyed_lines_land_only_for_the_holder exhaustive D3DSYNC.KEYED.DROP D3DSYNC.KEYED | each holder (none, either device) x each device clearing
+tests/laws_d3dsync.rs::deferred_work_lands_at_execute exhaustive D3DSYNC.DEFERRED D3DSYNC.DEFERRED.EXEC | every placement of a command list update among up to two immediate updates before and one after, with one or two executions
+tests/laws_d3dsync.rs::lists_never_made_do_nothing exhaustive D3DSYNC.DEFERRED.NONE | every list index 0..3
+tests/laws_d3dsync.rs::deferred_contexts_read_nothing exhaustive D3DSYNC.DEFERRED.READ | each buffer usage and a texture
+tests/laws_d3dsync.rs::deferred_box_updates_move_the_source exhaustive D3DSYNC.DEFERRED.UPDATE | every 4-byte-aligned box of a 64-byte buffer
+tests/laws_d3dsync.rs::threading_is_concurrent_creates_and_runtime_lists exhaustive D3DSYNC.THREADING | both architectures
+tests/laws_d3dsync.rs::share_handles_follow_the_misc_flags exhaustive D3DSYNC.SHARE | every set of the five misc bits (all 32) x both handle kinds
+tests/laws_d3dsync.rs::opens_give_the_shared_texture exhaustive D3DSYNC.SHARE.OPEN | each sharing kind x handle kind x access x opened-as kind x either device
+tests/laws_d3dsync.rs::shared_clears_show_through_both_views exhaustive D3DSYNC.SHARE.ORDER | every sequence of up to three clears through either view in red/green/blue, with and without a flush
+tests/laws_d3dsync.rs::gdi_fills_write_their_rectangle_alpha_zero exhaustive D3DSYNC.GDI D3DSYNC.GDI.FILL | every rectangle of even corners in an 8x8 surface x two colors
+tests/laws_d3dsync.rs::a_held_dc_drops_clears exhaustive D3DSYNC.GDI.HELD | each clear color x the GetDC discard combinations
+tests/laws_d3dsync.rs::forced_counts_are_the_patterns exhaustive D3DSYNC.RAST1 | every forced count 0..64 x multisampling x antialiased lines x fill and cull modes
+tests/laws_d3dsync.rs::forced_coverage_stays_in_the_triangle exhaustive D3DSYNC.TIR | every triangle of three corners of the twelve-point set, both windings
+tests/laws_d3dsync.rs::chains_keep_to_their_model exhaustive D3DSYNC.CHAIN D3DSYNC.CHAIN.FORMAT | every swap effect 0..5 x buffer count 0..17 x format x sample count x scaling x alpha mode x the measured flag sets
+tests/laws_d3dsync.rs::resizes_keep_what_zero_keeps exhaustive D3DSYNC.CHAIN.RESIZE | each chain model x every count 0..17 x the size lattice x format x measured flag sets
+tests/laws_d3dsync.rs::getbuffer_gives_the_chain_buffers exhaustive D3DSYNC.CHAIN.BUFFER | each model x count x buffer index of the chain
+tests/laws_d3dsync.rs::presents_keep_to_their_flags exhaustive D3DSYNC.PRESENT | each model x chain flag x sync interval 0..8 x every set of present flags
+tests/laws_d3dsync.rs::present_count_counts_presents exhaustive D3DSYNC.PRESENT.COUNT | each model x every sequence of up to four presents of plain/TEST/DO_NOT_SEQUENCE
+tests/laws_d3dsync.rs::flip_index_is_always_zero exhaustive D3DSYNC.PRESENT.INDEX | flip chains of 2..4 buffers x up to five presents
+tests/laws_d3dsync.rs::buffers_rotate_one_per_present exhaustive D3DSYNC.PRESENT.ROTATE D3DSYNC.PRESENT.KEEP | each model x count x up to four frames each cleared to its own color
+tests/laws_d3dsync.rs::present1_parameters_keep_to_the_buffer exhaustive D3DSYNC.PRESENT1 | each model x first/later present x every dirty rectangle inside a 4x4 buffer x every in-range scroll
+tests/laws_d3dsync.rs::flip_presents_carry_the_frame_before exhaustive D3DSYNC.PRESENT1.COPY | every dirty rectangle of a 4x4 two-buffer FLIP_SEQUENTIAL chain
+tests/laws_d3dsync.rs::scrolls_move_the_frame_before exhaustive D3DSYNC.PRESENT1.SCROLL | every rectangle of a 4x4 chain x every offset -2..2 whose source stays inside
+tests/laws_d3dsync.rs::frame_statistics_answer_by_model exhaustive D3DSYNC.STATS | each model before presents and the bit-block model after up to three
+tests/laws_d3dsync.rs::full_screen_switches_are_taken exhaustive D3DSYNC.SCREEN | each model x every sequence of up to three full-screen switches
+tests/laws_d3dsync.rs::mode_lists_are_the_scanout_formats exhaustive D3DSYNC.MODES | every format 0..132 x flag word 0..7
+tests/laws_d3dsync.rs::closest_mode_is_the_nearest exhaustive D3DSYNC.MODES.CLOSEST | the size grid x refresh-rate combinations x formats x device given or not
+tests/laws_d3dsync.rs::volumes_keep_to_the_extent exhaustive D3D9.VOLUME | each axis x extents around the limit x levels 0..16 x usage x format x pool
+tests/laws_d3dsync.rs::video_surfaces_never_stretch exhaustive D3D9.YUV.SURFACE D3D9.YUV.STRETCH | each video FOURCC the suites ask x three sizes
+tests/laws_d3dsync.rs::caps_hold_the_limits exhaustive D3D9.CAPS | both architectures x both device kinds
+tests/laws_d3dsync.rs::points_light_their_square exhaustive D3D9.DRAW.POINTSIZE D3D9.DRAW.POINTS | positions -4..20 in eighths x sizes 0..40 in quarters, every covered center
+tests/laws_d3dsync.rs::culled_points_leave_the_target exhaustive D3D9.DRAW.POINTCULL | positions -4..20 in eighths x sizes -8..40 in quarters x extents 1..17
+tests/laws_d3dsync.rs::shared_descriptions_keep_to_the_rules exhaustive D3DRES.DESC.SHARED | every set of the four sharing bits (all 16) x each texture description and a buffer
+tests/laws_wic.rs::cmyk_transforms_are_exhaustive_on_the_channel_lattice exhaustive WIC.TO.CMYK WIC.FROM.CMYK | the complete six-point-per-channel CMYK lattice (6^4 colors) in both conversion directions
+tests/laws_wic.rs::rgba64_wide_routes_are_exhaustive_on_the_channel_lattice exhaustive WIC.PAIR.WIDE | the complete four-point-per-channel lattice through every wide-format route
 tests/laws_dd.rs::color_fills_mask_to_the_surface_format exhaustive DDRAW.FILL DDRAW.FILL.HIGHBITS
 tests/laws_dd.rs::blits_between_different_formats_are_unsupported exhaustive DDRAW.FORMATS
 tests/laws_dd.rs::source_keys_compare_all_32_bits exhaustive DDRAW.KEY DDRAW.KEY.BITS
@@ -1322,23 +1322,23 @@ tests/laws_dd.rs::flip_chains_rotate_exchange_and_validate_caps exhaustive DDRAW
 tests/laws_dd.rs::palette_entries8_move_one_byte_per_entry exhaustive DDRAW.PAL.8BITENTRIES
 tests/laws_dd.rs::stretch_indices_match_the_measured_dda exhaustive DDRAW.STRETCH
 tests/laws_dd.rs::overlapping_blits_snapshot_and_exercise_the_8bit_backward_quirk exhaustive DDRAW.OVERLAP DDRAW.OVERLAP8
-tests/laws_d2d.rs::trig_and_vec3_use_the_measured_float_arithmetic exhaustive D2D.TRIG D2D.VEC3
-tests/laws_d2d.rs::geometry_creation_paths_and_counts_follow_the_tables exhaustive D2D.CREATE D2D.PATH D2D.COUNT D2D.COUNT.NOPATH
-tests/laws_d2d.rs::target_brush_info_dpi_tags_and_state_are_the_measured_tables exhaustive D2D.TARGET D2D.BRUSH D2D.RT.INFO D2D.RT.DPI D2D.RT.TAGS D2D.RT.STATE
-tests/laws_d2d.rs::rectangle_comparison_is_closed_set_order_on_the_lattice exhaustive D2D.CMP
-tests/laws_d2d.rs::rectangle_bounds_normalize_on_the_finite_lattice exhaustive D2D.BOUNDS.RECT
-tests/laws_d2d.rs::rotate_nan_and_skew_matrices_match_bit_for_bit exhaustive D2D.ROT.NAN D2D.SKEW
-tests/laws_d2d.rs::color_space_conversion_is_exhaustive_on_the_channel_lattice exhaustive D2D.CS.OTHER D2D.CS.SAME D2D.CS.CLAMP D2D.CS.CURVE
-tests/laws_d2d.rs::rectangle_area_and_path_length_follow_f32_arithmetic exhaustive D2D.AREA.RECT D2D.LEN
-tests/laws_d2d.rs::fill_contains_tolerance_and_fill_modes_on_finite_lattices exhaustive D2D.IN.TOL D2D.IN.TOL0 D2D.IN.EDGE D2D.IN.WIND D2D.IN.ALT
-tests/laws_d2d.rs::curved_and_transformed_bounds_follow_corner_extrema_on_finite_lattices exhaustive D2D.BOUNDS.ELL D2D.BOUNDS.RRECT D2D.BOUNDS.RECTXF D2D.XF
-tests/laws_d2d.rs::stroke_values_dash_validation_and_patterns_are_exhaustive exhaustive D2D.STROKE.VALUES D2D.STROKE.DASHES D2D.STROKE.PATTERN
-tests/laws_d2d.rs::sink_error_and_fill_mode_transitions_follow_the_state_machine exhaustive D2D.SINK.ERROR D2D.SINK.FILL
-tests/laws_d2d.rs::opacity_premultiplication_and_readback_are_exhaustive_on_byte_lattices exhaustive D2D.OPACITY D2D.READ
-tests/laws_d2d.rs::antialiased_clip_pop_blending_is_exact exhaustive D2D.CLIP.BLEND
-tests/laws_d2d.rs::aliased_clip_pixel_centers_and_transformed_bounds_follow_the_fill_rule exhaustive D2D.CLIP.ALIASED D2D.CLIP.XF
-tests/laws_d2d.rs::unbalanced_clips_and_layer_reuse_follow_the_error_state exhaustive D2D.CLIP.UNBALANCED D2D.LAYER.INUSE
-tests/laws_d2d.rs::layer_byte_arithmetic_is_exhaustive exhaustive D2D.LAYER
+tests/laws_d2d.rs::trig_and_vec3_use_the_measured_float_arithmetic exhaustive D2D.TRIG D2D.VEC3 | the trig argument lattice plus the nonfinite values and the Vec3 coordinate lattice
+tests/laws_d2d.rs::geometry_creation_paths_and_counts_follow_the_tables exhaustive D2D.CREATE D2D.PATH D2D.COUNT D2D.COUNT.NOPATH | the geometry creation table cases
+tests/laws_d2d.rs::target_brush_info_dpi_tags_and_state_are_the_measured_tables exhaustive D2D.TARGET D2D.BRUSH D2D.RT.INFO D2D.RT.DPI D2D.RT.TAGS D2D.RT.STATE | the measured table cases of target/brush state
+tests/laws_d2d.rs::rectangle_comparison_is_closed_set_order_on_the_lattice exhaustive D2D.CMP | every rectangle pair of the finite coordinate lattice including touching, equal and degenerate ones
+tests/laws_d2d.rs::rectangle_bounds_normalize_on_the_finite_lattice exhaustive D2D.BOUNDS.RECT | the coordinate lattice including inverted inputs and corner radii
+tests/laws_d2d.rs::rotate_nan_and_skew_matrices_match_bit_for_bit exhaustive D2D.ROT.NAN D2D.SKEW | the three nonfinite tokens x the center/angle lattice for rotate, finite skew matrices
+tests/laws_d2d.rs::color_space_conversion_is_exhaustive_on_the_channel_lattice exhaustive D2D.CS.OTHER D2D.CS.SAME D2D.CS.CLAMP D2D.CS.CURVE | every endpoint pair 0..3 x the channel-value lattice
+tests/laws_d2d.rs::rectangle_area_and_path_length_follow_f32_arithmetic exhaustive D2D.AREA.RECT D2D.LEN | the finite coordinate lattice of rectangle corners and path lengths
+tests/laws_d2d.rs::fill_contains_tolerance_and_fill_modes_on_finite_lattices exhaustive D2D.IN.TOL D2D.IN.TOL0 D2D.IN.EDGE D2D.IN.WIND D2D.IN.ALT | the point/tolerance lattice x both fill modes on rectangles and line paths
+tests/laws_d2d.rs::curved_and_transformed_bounds_follow_corner_extrema_on_finite_lattices exhaustive D2D.BOUNDS.ELL D2D.BOUNDS.RRECT D2D.BOUNDS.RECTXF D2D.XF | the ellipse/rounded-rectangle parameter lattice x the affine transform set
+tests/laws_d2d.rs::stroke_values_dash_validation_and_patterns_are_exhaustive exhaustive D2D.STROKE.VALUES D2D.STROKE.DASHES D2D.STROKE.PATTERN | the numeric miter/offset lattice x every preset pattern x caps 0..3
+tests/laws_d2d.rs::sink_error_and_fill_mode_transitions_follow_the_state_machine exhaustive D2D.SINK.ERROR D2D.SINK.FILL | the fixed sequence/expectation case set
+tests/laws_d2d.rs::opacity_premultiplication_and_readback_are_exhaustive_on_byte_lattices exhaustive D2D.OPACITY D2D.READ | the (color, opacity) byte lattice of the harness
+tests/laws_d2d.rs::antialiased_clip_pop_blending_is_exact exhaustive D2D.CLIP.BLEND | every byte triple (x, f, before) plus the drawn byte sweep — the product and lerp lattices
+tests/laws_d2d.rs::aliased_clip_pixel_centers_and_transformed_bounds_follow_the_fill_rule exhaustive D2D.CLIP.ALIASED D2D.CLIP.XF | the clip rectangle and transform lattice of the fill-rule harness
+tests/laws_d2d.rs::unbalanced_clips_and_layer_reuse_follow_the_error_state exhaustive D2D.CLIP.UNBALANCED D2D.LAYER.INUSE | the unbalanced push/pop sequences of the harness
+tests/laws_d2d.rs::layer_byte_arithmetic_is_exhaustive exhaustive D2D.LAYER | every byte quadruple (x, k, sa, sb) of the opacity/blend lattice
 tests/laws_d2d.rs::layer_pop_compositing_is_exact bitexact D2D.LAYER
 tests/laws_d2d.rs::layer_solid_opacity_brush_is_exact bitexact D2D.LAYER
 tests/laws_d2d_curvefill.rs::every_small_cubic_flattens_by_forward_differences exhaustive D2D.FILL.AACURVE D2D.FILL.CURVE | all 6^8 = 1,679,616 cubics with control coordinates in {-16,-3,0,7,16,32} sixteenths, plus the far-clip cases
@@ -1346,8 +1346,8 @@ tests/laws_d2d_curvefill.rs::out_of_range_cubics_fall_back_to_bezier64 exhaustiv
 tests/laws_d2d_curvefill.rs::flattening_translation_is_exact exhaustive D2D.FILL.AACURVE D2D.FILL.CURVE | three curve shapes under every integer translation in [-64,64)^2 (49k cases)
 tests/laws_d2d.rs::curve_fill_flattening_is_bit_exact bitexact D2D.FILL.AACURVE D2D.FILL.CURVE
 tests/laws_d2d.rs::curve_fill_integration_matches_oracle_flattening bitexact D2D.FILL.AACURVE D2D.FILL.CURVE
-tests/laws_d2d.rs::path_and_nan_bounds_follow_the_sentinel_rules exhaustive D2D.BOUNDS.PATH D2D.BOUNDS.PATHNAN D2D.BOUNDS.NAN
-tests/laws_d2d.rs::arcs_and_simplification_tables_match_bit_for_bit exhaustive D2D.ARCS D2D.SIMPLIFY
+tests/laws_d2d.rs::path_and_nan_bounds_follow_the_sentinel_rules exhaustive D2D.BOUNDS.PATH D2D.BOUNDS.PATHNAN D2D.BOUNDS.NAN | the point-set lattice x the NaN/inf coordinate insertions
+tests/laws_d2d.rs::arcs_and_simplification_tables_match_bit_for_bit exhaustive D2D.ARCS D2D.SIMPLIFY | the four corner arc configurations x the ellipse/rounded-rectangle parameter lattice
 tests/wicimage_laws.rs::clip_and_copy_rectangles_are_exhaustive_on_small_bitmaps exhaustive WICIMAGE.CLIP WICIMAGE.CLIP.RECT WICIMAGE.COPY WICIMAGE.COPY.RECT WICIMAGE.COPY.NEGATIVE WICIMAGE.COPY.STRIDE WICIMAGE.COPY.BUFFER
 tests/wicimage_laws.rs::bitmap_creation_and_alpha8_are_exact_on_small_lattices exhaustive WICIMAGE.BITMAP WICIMAGE.BITMAP.ALPHA8
 tests/laws_opengl.rs::capability_enable_disable_and_query_table_is_exhaustive exhaustive GL.ENABLE GL.ENABLE.ENUM GL.ISENABLED GL.ISENABLED.ENUM
@@ -1496,11 +1496,11 @@ tests/wicimage_laws.rs::tiff_ifd_last_truncation_is_exhaustive exhaustive WICIMA
 tests/wicimage_laws.rs::hq16_tap_tables_are_exhaustive_on_small_lattices exhaustive WICIMAGE.SCALE.HQ16
 tests/wicimage_laws.rs::hq16_scaling_matches_the_independent_f32_recurrence exhaustive WICIMAGE.SCALE.HQ16
 tests/wicimage_laws.rs::hqcubic_format_matrix_and_alpha_paths_are_exact exhaustive WICIMAGE.SCALE.HQCUBIC
-tests/laws_d2d.rs::bitmap_creation_validation_table_is_exact exhaustive D2D.BITMAP
-tests/laws_d2d.rs::bitmap_copy_lattice_matches_independent_clipping_reference exhaustive D2D.BITMAP
-tests/laws_d2d.rs::flush_reports_first_fault_with_captured_tags_and_clears_it exhaustive D2D.RT.FLUSH
-tests/laws_d2d.rs::bitmap_brush_nearest_extend_matrix_is_exact exhaustive D2D.BBRUSH
-tests/laws_d2d.rs::first_fault_is_sticky_and_suppresses_drawing_until_flush exhaustive D2D.RT.FAULT
+tests/laws_d2d.rs::bitmap_creation_validation_table_is_exact exhaustive D2D.BITMAP | the byte-sized format/alpha/dpi state table
+tests/laws_d2d.rs::bitmap_copy_lattice_matches_independent_clipping_reference exhaustive D2D.BITMAP | the full boundary lattice of a 3x2 source and 3x3 destination
+tests/laws_d2d.rs::flush_reports_first_fault_with_captured_tags_and_clears_it exhaustive D2D.RT.FLUSH | the fault-raising sequences of the harness
+tests/laws_d2d.rs::bitmap_brush_nearest_extend_matrix_is_exact exhaustive D2D.BBRUSH | both extend modes squared x the matrix variants x every pixel of the target lattice
+tests/laws_d2d.rs::first_fault_is_sticky_and_suppresses_drawing_until_flush exhaustive D2D.RT.FAULT | the fault and draw sequences of the harness
 tests/laws_opengl.rs::depth_never_rejects_every_fragment exhaustive GL.DEPTH.NEVER
 tests/laws_opengl.rs::cull_face_orientation_table_is_exact_on_pixels exhaustive GL.CULL
 tests/laws_opengl.rs::index_and_stencil_pixel_maps_match_windows exhaustive GL.PIXELTRANSFER.MAPINDEX
@@ -1522,9 +1522,9 @@ tests/laws_opengl.rs::reads_outside_window_leave_output_bytes_untouched exhausti
 tests/laws_opengl.rs::read_buffer_bounds_skip_only_out_of_bounds_elements exhaustive GL.READ.BUFFER
 tests/laws_opengl.rs::stencil_read_type_table_is_exact exhaustive GL.READ.STENCIL
 tests/laws_opengl.rs::bitmap_type_is_rejected_for_non_index_reads exhaustive GL.READ.BITMAP
-tests/laws_d2d.rs::bitmap_draw_nearest_sampling_matches_independent_reference exhaustive D2D.BITMAP.NEAREST
-tests/laws_d2d.rs::bitmap_draw_linear_sampling_matches_independent_reference exhaustive D2D.BITMAP.LINEAR
-tests/laws_d2d.rs::bitmap_mixed_axis_opacity_matches_independent_reference exhaustive D2D.BITMAP.OPACITY
+tests/laws_d2d.rs::bitmap_draw_nearest_sampling_matches_independent_reference exhaustive D2D.BITMAP.NEAREST | the (dst, src) case lattice, every pixel of each target
+tests/laws_d2d.rs::bitmap_draw_linear_sampling_matches_independent_reference exhaustive D2D.BITMAP.LINEAR | the (dst, src) case lattice, every pixel of each target
+tests/laws_d2d.rs::bitmap_mixed_axis_opacity_matches_independent_reference exhaustive D2D.BITMAP.OPACITY | opacities 0.25/0.5/0.75 x nearest and linear modes, every pixel
 tests/laws_opengl.rs::draw_format_component_order_table_is_exact exhaustive GL.DRAW
 tests/laws_opengl.rs::stencil_image_draw_write_mask_table_is_exact exhaustive GL.DRAW.DEPTHSTENCIL
 tests/laws_opengl.rs::depth_image_element_type_table_is_exact exhaustive GL.DRAW.DEPTHSTENCIL
@@ -1540,9 +1540,9 @@ tests/wicimage_laws.rs::encoder_dds_files_are_byte_exact_over_small_sizes exhaus
 tests/wicimage_laws.rs::wconv_dispatcher_matches_the_format_converter_exactly exhaustive WICIMAGE.CONVERT
 tests/laws_opengl.rs::rectangles_are_exactly_their_quad_expansion exhaustive GL.RECT
 tests/laws_opengl.rs::window_transform_viewport_and_depth_arithmetic_are_exact exhaustive GL.RASTER.WINDOW
-tests/laws_d2d.rs::sweep_power_of_two_scaling_is_exact_on_deterministic_figures exhaustive D2D.AREA.SHIFT
-tests/laws_d2d.rs::huge_area_workspace_scaling_is_exact exhaustive D2D.AREA.HUGE
-tests/laws_d2d.rs::polygon_shape_relation_table_is_exact exhaustive D2D.CMP.SHAPE
+tests/laws_d2d.rs::sweep_power_of_two_scaling_is_exact_on_deterministic_figures exhaustive D2D.AREA.SHIFT | the simple, concave, self-crossing and multi-figure inputs x both fill modes x workspace scales 2^0..2^39
+tests/laws_d2d.rs::huge_area_workspace_scaling_is_exact exhaustive D2D.AREA.HUGE | the nearest f32 values on both sides of each fixed-workspace inequality x the three magnitude bases x offsets 0..32
+tests/laws_d2d.rs::polygon_shape_relation_table_is_exact exhaustive D2D.CMP.SHAPE | the polygon relation case set
 tests/laws_opengl.rs::depth_never_clipped_rectangle_state_machine_is_exact exhaustive GL.DEPTH.NEVER.CLIP
 tests/laws_opengl.rs::one_pixel_point_floor_rule_is_exact_on_fractional_lattice exhaustive GL.POINT
 tests/laws_opengl.rs::point_integer_boundary_tie_pivot_table_is_exhaustive exhaustive GL.POINT.TIE
@@ -1552,10 +1552,10 @@ tests/laws_opengl.rs::variant_form_parse_and_route_table_is_exhaustive exhaustiv
 tests/laws_opengl.rs::variant_state_form_dispatch_matches_independent_float_forms exhaustive GL.VARIANTS
 tests/laws_opengl.rs::variant_positional_form_dispatch_matches_independent_float_forms exhaustive GL.VARIANTS
 tests/laws_opengl.rs::variant_matrix_and_fog_forms_match_independent_float_forms exhaustive GL.VARIANTS
-tests/laws_d2d.rs::curved_transformed_bounds_follow_cubic_extrema_bit_exactly exhaustive D2D.BOUNDS.ELLXF D2D.BOUNDS.RRECTXF
-tests/laws_d2d.rs::curved_fill_contains_matches_the_cubic_figure_exactly exhaustive D2D.IN.ELL D2D.IN.ELLNEAR D2D.IN.RRECT
-tests/laws_d2d.rs::curved_lengths_match_the_cubic_figure_bit_exactly exhaustive D2D.LEN.CURVE
-tests/laws_d2d.rs::cubic_flattening_forward_differences_are_bit_exact exhaustive D2D.FLATTEN
+tests/laws_d2d.rs::curved_transformed_bounds_follow_cubic_extrema_bit_exactly exhaustive D2D.BOUNDS.ELLXF D2D.BOUNDS.RRECTXF | the cubic extrema roots x the matrix set x four rotations
+tests/laws_d2d.rs::curved_fill_contains_matches_the_cubic_figure_exactly exhaustive D2D.IN.ELL D2D.IN.ELLNEAR D2D.IN.RRECT | the ellipse/rounded-rectangle cases x the 11x11 sample grid x four rotations
+tests/laws_d2d.rs::curved_lengths_match_the_cubic_figure_bit_exactly exhaustive D2D.LEN.CURVE | the ellipse/rounded-rectangle cases x six tolerances x four rotations
+tests/laws_d2d.rs::cubic_flattening_forward_differences_are_bit_exact exhaustive D2D.FLATTEN | halving counts 0..15 x the case cubics x five tolerances
 tests/laws_opengl.rs::raster_position_matrix_image_and_capture_rules_are_exact exhaustive GL.RASTER.POS
 tests/laws_opengl.rs::rectangle_triangle_scan_conversion_and_ties_are_exact exhaustive GL.RASTER.RECT GL.RASTER.TIE.X GL.RASTER.TIE.Y
 tests/laws_opengl.rs::rectangle_scan_conversion_tracks_viewports_exactly exhaustive GL.RASTER.RECT GL.RASTER.TIE.X GL.RASTER.TIE.Y
@@ -1563,7 +1563,7 @@ tests/laws_opengl.rs::triangle_fixed_point_edge_walk_is_exact exhaustive GL.RAST
 tests/laws_opengl.rs::polygon_quads_and_strips_are_exactly_clipped_triangle_fans exhaustive GL.RASTER.POLYGON GL.RASTER.CLIP.XY
 tests/laws_opengl.rs::initial_rgba_lighting_bits_are_exact exhaustive GL.LIGHTING
 tests/laws_opengl.rs::initial_color_index_lighting_indices_are_exact exhaustive GL.LIGHTING
-tests/laws_d2d.rs::round_widening_special_case_sink_is_bit_exact exhaustive D2D.WIDEN.ROUND
+tests/laws_d2d.rs::round_widening_special_case_sink_is_bit_exact exhaustive D2D.WIDEN.ROUND | the compact-shape widening cases x the inner rectangle corners
 tests/laws_d2d.rs::widen_pen_construction_is_exact bitexact D2D.WIDEN.PEN
 tests/laws_d2d.rs::widened_lines_follow_pen_walk_bit_exact bitexact D2D.WIDEN D2D.WIDEN.TURN D2D.WIDEN.ARC D2D.WIDEN.CURVE
 tests/laws_d2d.rs::widened_rectangles_follow_fast_path_bit_exact bitexact D2D.WIDEN
@@ -1589,7 +1589,7 @@ tests/laws_opengl.rs::narrow_smooth_line_dither_is_exact exhaustive GL.RASTER.LI
 tests/laws_opengl.rs::fast_smooth_line_blend_is_exact exhaustive GL.RASTER.LINE.SMOOTH.BLEND
 tests/laws_opengl.rs::wide_smooth_line_general_path_is_exact exhaustive GL.RASTER.LINE.SMOOTH.WIDE
 tests/laws_opengl.rs::smooth_polygon_edge_ties_are_exact exhaustive GL.RASTER.TIE
-tests/laws_d2d.rs::line_stroke_rectangle_construction_is_exact exhaustive D2D.STROKE.LINE
+tests/laws_d2d.rs::line_stroke_rectangle_construction_is_exact exhaustive D2D.STROKE.LINE | every polygon of the harness lattice through the scan conversion rows and edges
 tests/laws_d2d_grad.rs::stop_normalization_is_exact_over_the_position_lattice exhaustive D2D.GRAD D2D.GRAD.RADIAL | every sequence of up to three stops with positions at the epsilon-significant lattice around 0 and 1 (below zero, both sides of the epsilon, interior, above one) in any order, both gamma paths
 tests/laws_d2d_grad.rs::span_texels_are_exact_over_the_stop_lattice exhaustive D2D.GRAD D2D.GRAD.RADIAL | stop positions at the eighth fractions in one, two and three interior-stop configurations x power-of-two ramp sizes 1..1024 x both gamma paths, plus the constant two-stop ramp
 tests/laws_d2d_grad.rs::texel_postfix_is_exact_at_every_rounding_boundary exhaustive D2D.GRAD D2D.GRAD.RADIAL | every byte rounding boundary k+1/2 at exact-ulp resolution in both gamma paths, all 3354 sRGB table steps at the decision point and its ulp neighbors, and the complete 256x256 byte lattice of channel x alpha
@@ -1606,7 +1606,7 @@ tests/laws_d2d.rs::radial_gradient_ramp_sizing_is_exact bitexact D2D.GRAD.RADIAL
 tests/laws_d2d.rs::radial_gradient_sampling_is_exact bitexact D2D.GRAD.RADIAL
 tests/laws_d2d.rs::rectangle_stroke_decomposition_is_exact bitexact D2D.STROKE.RECT
 tests/laws_d2d.rs::rectangle_stroke_dispatch_is_exact bitexact D2D.STROKE.RECT
-tests/laws_d2d.rs::nonfinite_strokes_are_suppressed_and_targets_recover exhaustive D2D.STROKE.INF
+tests/laws_d2d.rs::nonfinite_strokes_are_suppressed_and_targets_recover exhaustive D2D.STROKE.INF | the three nonfinite width patterns x the path configurations
 tests/laws_opengl.rs::triangle_depth_walk_and_polygon_offset_are_exact exhaustive GL.RASTER.INTERPOLATE.DEPTH GL.POLYGON.OFFSET
 tests/laws_opengl.rs::flat_line_gdi_rasterization_is_exact exhaustive GL.RASTER.LINE.FLAT
 tests/laws_opengl.rs::interpolation_special_cases_are_exact exhaustive GL.RASTER.INTERPOLATE
@@ -1648,172 +1648,172 @@ tests/laws_d2d.rs::area_and_tessellation_native_case_matrix_is_exact native D2D.
 tests/laws_d2d.rs::curved_and_huge_fill_native_case_matrix_is_exact native D2D.FILL.AACURVE D2D.FILL.CURVE D2D.FILL.HUGE
 tests/laws_d2d.rs::layer_and_clip_native_case_matrix_is_exact native D2D.CLIP.BLEND D2D.LAYER D2D.LAYER.CURVE D2D.LAYER.CUT D2D.LAYER.MASK
 tests/laws_d2d.rs::gradient_native_case_matrix_is_exact native D2D.GRAD D2D.GRAD.RADIAL
-tests/laws_d2d_outline.rs::rectangle_stroke_tiles_their_finite_grid exhaustive D2D.STROKE.RECT
-tests/laws_d2d_outline.rs::rectangle_stroke_dispatch_at_the_sqrt2_boundary exhaustive D2D.STROKE.RECT
-tests/laws_d2d_outline.rs::affine_line_rails_are_exact exhaustive D2D.WIDEN D2D.WIDEN.PEN
-tests/laws_d2d_outline.rs::reversal_miters_exchange_the_rails exhaustive D2D.WIDEN.TURN
-tests/laws_d2d_outline.rs::round_joins_follow_quarter_circles exhaustive D2D.WIDEN.ARC
-tests/laws_d2d_outline.rs::quadratic_rails_follow_analytic_normals exhaustive D2D.WIDEN.CURVE
-tests/laws_d2d_layers.rs::every_opacity_byte_scales_the_pop exhaustive D2D.LAYER
-tests/laws_d2d_layers.rs::sixteenth_content_bounds_cover_their_pixels exhaustive D2D.LAYER
-tests/laws_d2d_layers.rs::every_solid_opacity_brush_combination exhaustive D2D.LAYER
-tests/laws_d2d_layers.rs::straight_mask_clipping_and_coverage exhaustive D2D.LAYER.MASK
-tests/laws_d2d_layers.rs::parabolic_layer_mask_clipping exhaustive D2D.LAYER.CURVE D2D.LAYER.CUT
-tests/laws_d2d_raster.rs::huge_bands_keep_their_winding exhaustive D2D.FILL.HUGE
-tests/laws_d2d_raster.rs::overflowing_rectangles_follow_the_projected_diagonal exhaustive D2D.FILL.HUGE
-tests/laws_d2d_raster.rs::path_strokes_fill_the_union_of_mitered_rails exhaustive D2D.STROKE.POLY
-tests/laws_d3d9_reach.rs::runtime_fvf_fields_and_offsets_are_exact exhaustive D3D9.FVF.DECL D3D9.FVF.TEXCOUNT D3D9.FVF.BLEND5
-tests/laws_d3d9_reach.rs::unpacked_and_out_of_order_elements_are_refused exhaustive D3DX9.DECLFVF.INVALID
-tests/laws_d3d9_reach.rs::operations_past_lerp_preserve_the_chain exhaustive D3D9.STAGE.PASTOP D3D9.STAGE.OPEN
-tests/laws_d3draster_reach.rs::depth_planes_precede_every_side exhaustive D3DRASTER.CLIPZ.PIECES
-tests/laws_d3draster_reach.rs::clipped_pieces_cover_exactly_the_depth_strip exhaustive D3DRASTER.CLIPZ.PIECES
-tests/laws_gdipath_arc.rs::ellipse_controls_on_dyadic_rectangles exhaustive GP.PATH.ARC
-tests/laws_gdipath_arc.rs::empty_arc_and_pie_preserve_the_status_and_center exhaustive GP.PATH.ARC
-tests/laws_gdipath_arc.rs::arc_and_pie_follow_ellipse_tangents exhaustive GP.PATH.ARC
-tests/laws_gdiplus_reach.rs::vertical_brush_sine_window_is_exact exhaustive GP.BRUSH.LINEAR.SIN
-tests/laws_gdiplus_reach.rs::premultiplied_signed_words_are_exact exhaustive GP.CONV.NARROW.PREMULTIPLIED GP.CONV.WIDE
+tests/laws_d2d_outline.rs::rectangle_stroke_tiles_their_finite_grid exhaustive D2D.STROKE.RECT | every rectangle with corners in halves of [-2,2] including reversed, collapsed and empty ones x eight signed widths (52k tessellations)
+tests/laws_d2d_outline.rs::rectangle_stroke_dispatch_at_the_sqrt2_boundary exhaustive D2D.STROKE.RECT | the miter-limit boundary values around sqrt(2) for miter and miter-or-bevel joins, with and without a style
+tests/laws_d2d_outline.rs::affine_line_rails_are_exact exhaustive D2D.WIDEN D2D.WIDEN.PEN | every linear map with integer entries in [-2,2] x every nonzero integer direction in the same square x eight signed widths
+tests/laws_d2d_outline.rs::reversal_miters_exchange_the_rails exhaustive D2D.WIDEN.TURN | all four incoming axes with and without a repeated corner x lengths 1..8 on both sides x radii 1/8..2 by eighths
+tests/laws_d2d_outline.rs::round_joins_follow_quarter_circles exhaustive D2D.WIDEN.ARC | both right-angle turns and a half-turn x four rotations x radii 1/8..4 by eighths x three tolerances
+tests/laws_d2d_outline.rs::quadratic_rails_follow_analytic_normals exhaustive D2D.WIDEN.CURVE | the parabola cubics (3at, 3ht(1-t)) over the subdivision lattice straddling the dyadic tolerance thresholds
+tests/laws_d2d_layers.rs::every_opacity_byte_scales_the_pop exhaustive D2D.LAYER | every opacity byte 0..=255 plus the clamping and NaN cases, through four background/fill byte configurations
+tests/laws_d2d_layers.rs::sixteenth_content_bounds_cover_their_pixels exhaustive D2D.LAYER | every pair of sixteenth-precision content edges in [-8/16, 40/16] on a 2x2 target in both sweep orientations, including equal and reversed edges
+tests/laws_d2d_layers.rs::every_solid_opacity_brush_combination exhaustive D2D.LAYER | every brush alpha byte 0..=255 x every brush opacity and layer opacity in sixteenths of [0,1] (74k compositions)
+tests/laws_d2d_layers.rs::straight_mask_clipping_and_coverage exhaustive D2D.LAYER.MASK | every coverage count 0..64, every positive eighth-pixel content width and height on one pixel, 16 diagonal positions and three horizontal shears
+tests/laws_d2d_layers.rs::parabolic_layer_mask_clipping exhaustive D2D.LAYER.CURVE D2D.LAYER.CUT | every combination of nine heights around the subdivision thresholds, four translations, four cuts per end and two bottom bounds
+tests/laws_d2d_raster.rs::huge_bands_keep_their_winding exhaustive D2D.FILL.HUGE | the strip-cut far-end displacement cases with a second contour canceling or adding to the overlap
+tests/laws_d2d_raster.rs::overflowing_rectangles_follow_the_projected_diagonal exhaustive D2D.FILL.HUGE | the overflowing far-product rectangle cases with integer half-plane verification
+tests/laws_d2d_raster.rs::path_strokes_fill_the_union_of_mitered_rails exhaustive D2D.STROKE.POLY | the right-angle miter configurations with reflection variants and coincident strokes
+tests/laws_d3d9_reach.rs::runtime_fvf_fields_and_offsets_are_exact exhaustive D3D9.FVF.DECL D3D9.FVF.TEXCOUNT D3D9.FVF.BLEND5 | all low words with each of the four uniform coordinate sizes in the active slots, and all high words for XYZ with eight sets
+tests/laws_d3d9_reach.rs::unpacked_and_out_of_order_elements_are_refused exhaustive D3DX9.DECLFVF.INVALID | every stream and offset word except the packed value and terminator x every out-of-turn set of the 15-element declaration
+tests/laws_d3d9_reach.rs::operations_past_lerp_preserve_the_chain exhaustive D3D9.STAGE.PASTOP D3D9.STAGE.OPEN | zero and every byte opcode past LERP plus full-word boundary cases, three register values swept through all 256 bytes in both channels of every stage
+tests/laws_d3draster_reach.rs::depth_planes_precede_every_side exhaustive D3DRASTER.CLIPZ.PIECES | both axes x both signs x the vertex orderings of ORDERS
+tests/laws_d3draster_reach.rs::clipped_pieces_cover_exactly_the_depth_strip exhaustive D3DRASTER.CLIPZ.PIECES | every depth triple in -1..3 x vertex ordering x clip enable x both devices
+tests/laws_gdipath_arc.rs::ellipse_controls_on_dyadic_rectangles exhaustive GP.PATH.ARC | all origins in [-2,2]^2 by halves x both extents in [-2,2] by eighths, compared over all 13 coordinates
+tests/laws_gdipath_arc.rs::empty_arc_and_pie_preserve_the_status_and_center exhaustive GP.PATH.ARC | the nonpositive-dimension and zero-sweep combinations for arcs and pies
+tests/laws_gdipath_arc.rs::arc_and_pie_follow_ellipse_tangents exhaustive GP.PATH.ARC | all pairs of four radii x starts -360..360 by 30 degrees x 22 signed sweeps
+tests/laws_gdiplus_reach.rs::vertical_brush_sine_window_is_exact exhaustive GP.BRUSH.LINEAR.SIN | the rounding boundary bits +-3 ulps around 1.0 in both rounding modes x lengths 1..=64 in all four axis directions
+tests/laws_gdiplus_reach.rs::premultiplied_signed_words_are_exact exhaustive GP.CONV.NARROW.PREMULTIPLIED GP.CONV.WIDE | every one of the 65536 signed words crossed with the rounding boundaries, in both wide formats
 src/d3d_proofs.rs::d3d9_cull_all_modes kani D3D9.CULL D3D9.CULL.BAD
 src/d3d_proofs.rs::d3d9_color_write_all_bits kani D3D9.COLORWRITE
 src/d3d_proofs.rs::d3d12_buffer_all_widths_and_alignments kani D3D12.ALLOC.BUFFER
 src/d3d_proofs.rs::d3d12_buffer_all_heaps_flags_and_states kani D3D12.HEAP.TYPE D3D12.HEAP.CPU D3D12.CREATE.BUFFERFLAGS D3D12.CREATE.BUFFERSTATE
-tests/laws.rs::blit_codes_and_source_requirements exhaustive GDI.ROP3.LOWWORD GDI.ROP3.FLAGS GDI.PATBLT.SRCOP
-tests/laws.rs::signed_copies_read_the_original_surface exhaustive GDI.BLT.NEGATIVE GDI.BLT.OVERLAP GDI.BLT.SRCOUT GDI.FMT.RAW
-tests/laws.rs::packed_color_channels exhaustive GDI.FMT.EXPAND GDI.FMT.NARROW
-tests/laws.rs::failed_creations_clear_the_slot exhaustive GDI.DIB.TWOBIT GDI.RGN.POLYGON
-tests/laws_d2d_opacity.rs::every_unit_translation_mask_weight exhaustive D2D.OPACITY
-tests/laws_d2d_retrace.rs::monotone_cubic_retraces_keep_every_subdivision exhaustive D2D.OUTLINE
-tests/laws_gdiplus_reach.rs::rgb_alpha_and_premultiplied_bytes exhaustive GP.CONV.KEEP GP.CONV.OPAQUE GP.CONV.PREMULTIPLIED.OPAQUE
-tests/laws_gdiplus_reach.rs::color_matrix_channel_pairs exhaustive GP.DRAW.MATRIX
-tests/laws_gdiplus_reach.rs::gamma_down_alpha_is_integer_source_over exhaustive GP.FILL.GAMMA.X64
-tests/laws_gdiplus.rs::lanes_lose_only_the_carry exhaustive GP.FILL.GAMMA.X86
-tests/laws_gpregion.rs::intersected_small_masks_round_trip exhaustive GP.PEN.INSET.REGION
-tests/laws_gpimage_grids.rs::nearest_and_bilinear_dyadic_grids exhaustive GP.DRAW.NEAREST GP.DRAW.BILINEAR
-tests/laws_gpimage_grids.rs::high_quality_binary_images exhaustive GP.DRAW.HQ_BILINEAR GP.DRAW.HQ_BICUBIC
-tests/laws_gpaffine.rs::linear_brush_projected_corners exhaustive GP.BRUSH.LINEAR
-tests/laws_gpaffine.rs::affine_inverse_and_composition exhaustive GP.MATRIX.X86 GP.MATRIX.X64
-tests/laws_gppath_grid.rs::parabolic_flattening_across_fixed_ranges exhaustive GP.PATH.FLATTEN GP.PATH.FLATTEN.BIG
-tests/laws_gppath_grid.rs::triangle_winding_sample_grid exhaustive GP.RASTER.FILL
-tests/laws_gppath_grid.rs::nominal_diamond_separating_axes exhaustive GP.PEN.NOMINAL
-tests/laws_gppath_grid.rs::aliased_lines_and_outlines_at_pixel_centers exhaustive GP.PEN.ALIASED GP.PEN.OUTLINE GP.PEN.EMPTY
-tests/laws_gppen_grid.rs::stroke_choice_by_principal_axis exhaustive GP.PEN.ONEPIXEL GP.PEN.WORLD
-tests/laws_gppen_grid.rs::perpendicular_join_and_cap_geometry exhaustive GP.PEN.WIDE GP.PEN.WIDE.CENTERED GP.PEN.WIDE.BAND GP.PEN.WIDE.JOIN
-tests/laws_gppen_grid.rs::periodic_dash_cells_and_bands exhaustive GP.PEN.DASH GP.PEN.WIDE.DASHED
-tests/laws_gppen_grid.rs::clipped_inset_strips exhaustive GP.PEN.INSET GP.PEN.INSET.PATH GP.PEN.INSET.DASHED
-tests/laws_gppen_grid.rs::diamond_walk_and_placement exhaustive GP.PEN.WIDE.ANCHOR.WALK GP.PEN.WIDE.ANCHOR.PLACE GP.PEN.WIDE.ANCHOR.OUTLINE
-tests/laws_d3d7_guard.rs::guard_lines_cover_the_expected_subpixel_lattice exhaustive D3D7.TRI.CLIP D3D7.LINE D3D7.GOURAUD
-tests/laws_gdipalette.rs::realize_drawing_colors exhaustive GDI.FMT.EXACT GDI.FMT.CLOSEST GDI.PIXEL.SETMONO GDI.BRUSH.SOLIDPAL
-tests/laws_gdipalette.rs::mono_dib_uses_its_own_table exhaustive GDI.BLT.MONO
-tests/laws_gdipalette.rs::truecolor_copy_selects_inverse_cells exhaustive GDI.FMT.INVERSE
-tests/laws_gdipalette.rs::palette_readback_by_depth exhaustive GDI.DIBITS.GETPAL
-tests/laws_gdipalette.rs::stretch_uses_no_scratch_slot exhaustive GDI.STRETCH.SAMPLE
-tests/laws_dxgi_grid.rs::association_and_metadata_domains exhaustive DXGI.ASSOC DXGI.HDR
-tests/laws_dxgi_grid.rs::flip_chain_cartesian_product exhaustive DXGI.CHAIN.FORMAT DXGI.CHAIN.STEREO DXGI.CHAIN.USAGE DXGI.CHAIN.SCALING DXGI.CHAIN.ALPHA DXGI.CHAIN.FLAGS
-tests/laws_dxgi_grid.rs::address_space_limits exhaustive DXGI.CHAIN.MEMORY
-tests/laws_dxgi_grid.rs::dirty_and_scroll_cells exhaustive DXGI.PRESENT.DIRTY
-tests/laws_d3d12_create_grid.rs::texture_size_limits exhaustive D3D12.CREATE D3D12.CREATE.GPUUPLOAD D3D12.DESC.DIM D3D12.DESC.SIZE D3D12.FOOTPRINT.LIMITS
-tests/laws_d3d12_create_grid.rs::excess_mips_and_single_sample_quality exhaustive D3D12.CREATE.MIPS D3D12.CREATE.QUALITY
-tests/laws_d3d12_create_grid.rs::flags_and_target_families exhaustive D3D12.DESC.FLAGS D3D12.CREATE.TARGETS
-tests/laws_d3d12_create_grid.rs::alignment_and_multisampling exhaustive D3D12.DESC.ALIGN D3D12.DESC.MSAA D3D12.DESC.LAYOUT D3D12.CREATE.LAYOUTNOTIMPL
-tests/laws_d3d12_create_grid.rs::dimensions_planes_and_swizzle_restrictions exhaustive D3D12.CREATE.FORMAT D3D12.CREATE.SINGLE D3D12.CREATE.LAYOUT64K
-tests/laws_d3d12_create_grid.rs::texture_read_and_write_states exhaustive D3D12.CREATE.STATE
-tests/laws_dwrite_metrics_grid.rs::head_and_missing_table_defaults exhaustive DW.METRICS.HEAD DW.METRICS.NOOS2 DW.METRICS.DEFAULTS
-tests/laws_dwrite_metrics_grid.rs::script_and_win_words exhaustive DW.METRICS.WIN
-tests/laws_dwrite_metrics_grid.rs::typographic_and_win_precedence exhaustive DW.METRICS.WIN DW.METRICS.OS2V2 DW.METRICS.TYPO
-tests/laws_dwrite_metrics_grid.rs::glyph_edges_and_vertical_origin exhaustive DW.GLYPH.H DW.GLYPH.VMTX DW.GLYPH.NOVMTX DW.GLYPH.NOVMTX.NOOS2
-tests/laws_dwrite_metrics_grid.rs::advance_rounding_thresholds exhaustive DW.SHAPE.GDIPLACE DW.SHAPE.NATPLACE
-tests/laws_dwrite_metrics_grid.rs::glyph_and_shape_advances_through_api exhaustive DW.GDI.GLYPH.H DW.GDI.GLYPH DW.SHAPE.GDIPLACE DW.SHAPE.NATPLACE
-tests/laws_d3d12_footprints.rs::buffer_width_edges_and_ranges exhaustive D3D12.FOOTPRINT.BUFFER D3D12.FOOTPRINT.INVALID D3D12.FOOTPRINT.RANGE
-tests/laws_d3d12_footprints.rs::logical_planes_and_packed_rows exhaustive D3D12.FOOTPRINT.BLOCK D3D12.FOOTPRINT.PAIRS D3D12.FOOTPRINT.PLANAR D3D12.FOOTPRINT.STENCIL D3D12.FOOTPRINT.VIDEO D3D12.FOOTPRINT.LAYOUT
-tests/laws_d3d12_footprints.rs::modular_reach_and_unwrapped_offsets exhaustive D3D12.FOOTPRINT.WRAP
-tests/laws_d3d12_footprints.rs::all_mip_indices_stay_at_one exhaustive D3D12.FOOTPRINT.LAYOUT
-tests/laws_d3d12_footprints.rs::standard_tiles_by_address_bits exhaustive D3D12.ALLOC.SWIZZLE
+tests/laws.rs::blit_codes_and_source_requirements exhaustive GDI.ROP3.LOWWORD GDI.ROP3.FLAGS GDI.PATBLT.SRCOP | all 256 operation indices x all 4 flag combinations x both pattern modes, plus every one of the 65536 low-word values in a pattern blt
+tests/laws.rs::signed_copies_read_the_original_surface exhaustive GDI.BLT.NEGATIVE GDI.BLT.OVERLAP GDI.BLT.SRCOUT GDI.FMT.RAW | all ordered endpoint pairs of the 3x3 grid x source offsets in [-2,2]^2 x both source surfaces x all seven bit-depth formats
+tests/laws.rs::packed_color_channels exhaustive GDI.FMT.EXPAND GDI.FMT.NARROW | all 65536 words in both 16-bit layouts, every 8-bit channel value 0..255 at each of the three positions, and all 2^24 RGB values through the 32-bit identity
+tests/laws.rs::failed_creations_clear_the_slot exhaustive GDI.DIB.TWOBIT GDI.RGN.POLYGON | all 8 slots x every dib size in 1..=256 x 1..=256 for the two-bit format, and all 256 polygon modes
+tests/laws_d2d_opacity.rs::every_unit_translation_mask_weight exhaustive D2D.OPACITY | all 256x256 filter-weight pairs, each for BGRA and A8
+tests/laws_d2d_retrace.rs::monotone_cubic_retraces_keep_every_subdivision exhaustive D2D.OUTLINE | all one to five round trips allowed by the command length x two fill modes x both Y directions at two scales x 17 signed bows x four tolerances
+tests/laws_gdiplus_reach.rs::rgb_alpha_and_premultiplied_bytes exhaustive GP.CONV.KEEP GP.CONV.OPAQUE GP.CONV.PREMULTIPLIED.OPAQUE | the complete 256x256 alpha x channel lattice in every RGB and premultiplied byte format pair
+tests/laws_gdiplus_reach.rs::color_matrix_channel_pairs exhaustive GP.DRAW.MATRIX | every channel pair (5x5) x matrix coefficients in -2..=2 x the fixed pixel values
+tests/laws_gdiplus_reach.rs::gamma_down_alpha_is_integer_source_over exhaustive GP.FILL.GAMMA.X64 | the complete 8193x8193 source-alpha x destination lattice of the gamma-down path
+tests/laws_gdiplus.rs::lanes_lose_only_the_carry exhaustive GP.FILL.GAMMA.X86 | every one of the 8192 thirteen-bit lane words (the complete domain)
+tests/laws_gpregion.rs::intersected_small_masks_round_trip exhaustive GP.PEN.INSET.REGION | every pair of 2x2 masks within two pixels on each axis x both fill and rounding modes
+tests/laws_gpimage_grids.rs::nearest_and_bilinear_dyadic_grids exhaustive GP.DRAW.NEAREST GP.DRAW.BILINEAR | every source and target extent in {1,2,4,8,16} along each axis x both pixel offsets, both nearest and bilinear
+tests/laws_gpimage_grids.rs::high_quality_binary_images exhaustive GP.DRAW.HQ_BILINEAR GP.DRAW.HQ_BICUBIC | every binary bitmap of width and height 1..3 doubled with the corner offset
+tests/laws_gpaffine.rs::linear_brush_projected_corners exhaustive GP.BRUSH.LINEAR | every ordered pair of points on the 17x17 integer grid about zero x all five wrap modes x both arithmetic modes
+tests/laws_gpaffine.rs::affine_inverse_and_composition exhaustive GP.MATRIX.X86 GP.MATRIX.X64 | every integer linear part in [-4,4]^4 x three translations x both rounding modes
+tests/laws_gppath_grid.rs::parabolic_flattening_across_fixed_ranges exhaustive GP.PATH.FLATTEN GP.PATH.FLATTEN.BIG | widths on both sides of the step-length thresholds x the fixed quadratic family
+tests/laws_gppath_grid.rs::triangle_winding_sample_grid exhaustive GP.RASTER.FILL | every ordered triangle on the 4x4 grid and the doubled-contour cases, both fill modes
+tests/laws_gppath_grid.rs::nominal_diamond_separating_axes exhaustive GP.PEN.NOMINAL | every directed segment on the 7x7 half-pixel grid including zero length, aliased and both coverage grids
+tests/laws_gppath_grid.rs::aliased_lines_and_outlines_at_pixel_centers exhaustive GP.PEN.ALIASED GP.PEN.OUTLINE GP.PEN.EMPTY | all ordered integer endpoints on the 8x8 bitmap as lines and two-point paths, both architectures
+tests/laws_gppen_grid.rs::stroke_choice_by_principal_axis exhaustive GP.PEN.ONEPIXEL GP.PEN.WORLD | every sixteenth of a world unit in [-1,4] including the 1.5-pixel equality, over the signed scaled permutations
+tests/laws_gppen_grid.rs::perpendicular_join_and_cap_geometry exhaustive GP.PEN.WIDE GP.PEN.WIDE.CENTERED GP.PEN.WIDE.BAND GP.PEN.WIDE.JOIN | both right-angle turns over the join/cap lattice
+tests/laws_gppen_grid.rs::periodic_dash_cells_and_bands exhaustive GP.PEN.DASH GP.PEN.WIDE.DASHED | all built-in dash patterns x positive and negative offsets covering two full periods x the line lengths of the harness
+tests/laws_gppen_grid.rs::clipped_inset_strips exhaustive GP.PEN.INSET GP.PEN.INSET.PATH GP.PEN.INSET.DASHED | the rectangle sides spanning whole periods of the dashed-stroke lattice
+tests/laws_gppen_grid.rs::diamond_walk_and_placement exhaustive GP.PEN.WIDE.ANCHOR.WALK GP.PEN.WIDE.ANCHOR.PLACE GP.PEN.WIDE.ANCHOR.OUTLINE | every station of the unit-spaced anchor walk lattice
+tests/laws_d3d7_guard.rs::guard_lines_cover_the_expected_subpixel_lattice exhaustive D3D7.TRI.CLIP D3D7.LINE D3D7.GOURAUD | the subpixel guard-span lattice of quarter-span endpoints at the low and high cuts
+tests/laws_gdipalette.rs::realize_drawing_colors exhaustive GDI.FMT.EXACT GDI.FMT.CLOSEST GDI.PIXEL.SETMONO GDI.BRUSH.SOLIDPAL | all 12-bit colors on the expanded nibble grid x both monochrome orderings x every duplicate palette position
+tests/laws_gdipalette.rs::mono_dib_uses_its_own_table exhaustive GDI.BLT.MONO | every monochrome byte x each ordered pair of 3-bit RGB endpoints
+tests/laws_gdipalette.rs::truecolor_copy_selects_inverse_cells exhaustive GDI.FMT.INVERSE | every populated 5:5:5 cell at both corners including all carried channel boundaries
+tests/laws_gdipalette.rs::palette_readback_by_depth exhaustive GDI.DIBITS.GETPAL | every entry of all source/destination indexed depth pairs
+tests/laws_gdipalette.rs::stretch_uses_no_scratch_slot exhaustive GDI.STRETCH.SAMPLE | the scaled transfer over all eight DCs including self-copies
+tests/laws_dxgi_grid.rs::association_and_metadata_domains exhaustive DXGI.ASSOC DXGI.HDR | every flags word 0..65535 plus each high bit x every kind byte plus MAX x sizes 0..255 plus MAX x null/valid
+tests/laws_dxgi_grid.rs::flip_chain_cartesian_product exhaustive DXGI.CHAIN.FORMAT DXGI.CHAIN.STEREO DXGI.CHAIN.USAGE DXGI.CHAIN.SCALING DXGI.CHAIN.ALPHA DXGI.CHAIN.FLAGS | every usage/chain-flag combination x both stereo x both effects x valid alpha/scaling x all four formats, sweeping every 16-bit word
+tests/laws_dxgi_grid.rs::address_space_limits exhaustive DXGI.CHAIN.MEMORY | both architectures x buffer counts 2..16 x the dimension lattice including zero and the u64-overflow products
+tests/laws_dxgi_grid.rs::dirty_and_scroll_cells exhaustive DXGI.PRESENT.DIRTY | all four-endpoint rectangles of the padded 3x3 bitmap (6^4) x offsets in [-3,3]^2 x the dirty-region variants
+tests/laws_d3d12_create_grid.rs::texture_size_limits exhaustive D3D12.CREATE D3D12.CREATE.GPUUPLOAD D3D12.DESC.DIM D3D12.DESC.SIZE D3D12.FOOTPRINT.LIMITS | dimensions and extents spanning all three size limits, with and without the single-2D exception removers (array, mip, sample)
+tests/laws_d3d12_create_grid.rs::excess_mips_and_single_sample_quality exhaustive D3D12.CREATE.MIPS D3D12.CREATE.QUALITY | all 65536 UINT16 mip counts x all 65536 UINT16 single-sample quality values at one texel
+tests/laws_d3d12_create_grid.rs::flags_and_target_families exhaustive D3D12.DESC.FLAGS D3D12.CREATE.TARGETS | every 11-bit resource flag set (all 2048) plus each extra bit, across the color, depth-only and dual-use format families
+tests/laws_d3d12_create_grid.rs::alignment_and_multisampling exhaustive D3D12.DESC.ALIGN D3D12.DESC.MSAA D3D12.DESC.LAYOUT D3D12.CREATE.LAYOUTNOTIMPL | the cross of alignment, layout, quality, samples and mip count on the small RGBA8 lattice, every supported sample count and its neighbors
+tests/laws_d3d12_create_grid.rs::dimensions_planes_and_swizzle_restrictions exhaustive D3D12.CREATE.FORMAT D3D12.CREATE.SINGLE D3D12.CREATE.LAYOUT64K | the dimension families of each 8-bit format number, and all two-plane and 4:2:2 formats crossed with layouts, width/height parity and array sizes
+tests/laws_d3d12_create_grid.rs::texture_read_and_write_states exhaustive D3D12.CREATE.STATE | all single and paired state bits, all unions of read states, all 16-bit low words and GENERIC_READ, on the four resource families
+tests/laws_dwrite_metrics_grid.rs::head_and_missing_table_defaults exhaustive DW.METRICS.HEAD DW.METRICS.NOOS2 DW.METRICS.DEFAULTS | every nonzero units-per-em word x all underline-setting combinations
+tests/laws_dwrite_metrics_grid.rs::script_and_win_words exhaustive DW.METRICS.WIN | every signed 16-bit script offset word (all 65536)
+tests/laws_dwrite_metrics_grid.rs::typographic_and_win_precedence exhaustive DW.METRICS.WIN DW.METRICS.OS2V2 DW.METRICS.TYPO | every low byte of fsSelection x OS/2 versions 0..5 x descender/linegap sign combinations
+tests/laws_dwrite_metrics_grid.rs::glyph_edges_and_vertical_origin exhaustive DW.GLYPH.H DW.GLYPH.VMTX DW.GLYPH.NOVMTX DW.GLYPH.NOVMTX.NOOS2 | all ordered bounding boxes within [-3,3]^2 x advances 0..8 x vmtx/OS2 presence x descender signs
+tests/laws_dwrite_metrics_grid.rs::advance_rounding_thresholds exhaustive DW.SHAPE.GDIPLACE DW.SHAPE.NATPLACE | every signed design advance in [-em,em] for the seven em sizes x every ppem 1..320
+tests/laws_dwrite_metrics_grid.rs::glyph_and_shape_advances_through_api exhaustive DW.GDI.GLYPH.H DW.GDI.GLYPH DW.SHAPE.GDIPLACE DW.SHAPE.NATPLACE | advances 0..1024 step 16 x every power-of-two ppem below 1024, both placement APIs
+tests/laws_d3d12_footprints.rs::buffer_width_edges_and_ranges exhaustive D3D12.FOOTPRINT.BUFFER D3D12.FOOTPRINT.INVALID D3D12.FOOTPRINT.RANGE | widths 0..4096 and within 4096 of u32::MAX x the first-word variants x 0..3 extra words
+tests/laws_d3d12_footprints.rs::logical_planes_and_packed_rows exhaustive D3D12.FOOTPRINT.BLOCK D3D12.FOOTPRINT.PAIRS D3D12.FOOTPRINT.PLANAR D3D12.FOOTPRINT.STENCIL D3D12.FOOTPRINT.VIDEO D3D12.FOOTPRINT.LAYOUT | every packed pair, mip-restricted video, planar depth/stencil, 4:2:0 and BC format plus RGBA8, dimensions 1..9 and the row-pitch edge widths, mip counts 0..2
+tests/laws_d3d12_footprints.rs::modular_reach_and_unwrapped_offsets exhaustive D3D12.FOOTPRINT.WRAP | dimensions 16320..16448 straddling the 4 GiB reach, bases above and below a DWORD
+tests/laws_d3d12_footprints.rs::all_mip_indices_stay_at_one exhaustive D3D12.FOOTPRINT.LAYOUT | every ABI mip index of dimensions 2..4 including 32 and its multiples
+tests/laws_d3d12_footprints.rs::standard_tiles_by_address_bits exhaustive D3D12.ALLOC.SWIZZLE | both axis counts x the format byte-widths x both layouts x widths around each tile boundary
 src/model/d3d11.rs::lod_bit_patterns kani D3D11.SAMPLER.BIASEDGE D3D11.SAMPLER.BIASNAN D3D11.SAMPLER.MAXLODNAN D3D11.SAMPLER.LOD
-tests/laws_d3d11_words.rs::mask_padding_does_not_reach_getdesc exhaustive D3D11.PAD
-tests/laws_d3d11_words.rs::sampler_border_retains_bit_patterns exhaustive D3D11.SAMPLER.BORDERKEEP
-tests/laws_d3d11_words.rs::sampler_lod_words_reach_the_right_fields exhaustive D3D11.SAMPLER.BIASEDGE D3D11.SAMPLER.BIASNAN D3D11.SAMPLER.MAXLODNAN
-tests/laws_d2d_opacity.rs::every_dyadic_stripe_basis exhaustive D2D.OPACITY
-tests/laws_d3dres_desc_grid.rs::texture_size_boundaries exhaustive D3DRES.DESC D3DRES.DESC.SIZE D3DRES.DESC.BIG
-tests/laws_d3dres_desc_grid.rs::block_grid_top_level exhaustive D3DRES.DESC.BLOCKSIZE
-tests/laws_d3dres_desc_grid.rs::usage_access_and_creation exhaustive D3DRES.DESC.USAGEFF D3DRES.DESC.CPURTV
-tests/laws_d3dres_desc_grid.rs::cube_and_misc_combinations exhaustive D3DRES.DESC.MISC D3DRES.DESC.CUBE10
-tests/laws_d3dres_desc_grid.rs::structured_buffer_divisors exhaustive D3DRES.DESC.BUF
-tests/laws_d3dres_desc_grid.rs::shader_array_intervals_and_defaults exhaustive D3DRES.VIEW D3DRES.VIEW.DEFAULT
-tests/laws_d3dres_desc_grid.rs::buffer_view_intervals exhaustive D3DRES.VIEW.BUF D3DRES.VIEW.BUFEX10
-tests/laws_d3dres_desc_grid.rs::depth_view_check_and_creation exhaustive D3DRES.VIEW.DSVMS
-tests/laws_d3dres_desc_grid.rs::packed_video_has_no_same_format_shader_view exhaustive D3DRES.VIEW.YUY2
-tests/laws_d3dres_copy_grid.rs::copyable_family_pairs exhaustive D3DRES.COPY.FORMAT
-tests/laws_d3dres_copy_grid.rs::every_rgba_byte_pair exhaustive D3DRES.RESOLVE.MEAN
-tests/laws_d3dres_copy_grid.rs::word_resolves_with_binary32_rounding exhaustive D3DRES.RESOLVE.MEAN D3DRES.RESOLVE.MEAN.WORD
-tests/laws_d3dres_conversion_grid.rs::floating_code_intervals exhaustive CONV.SMALLFLOAT CONV.F16 CONV.F11
-tests/laws_d3dres_conversion_grid.rs::shared_exponent_codes_and_ties exhaustive CONV.RGB9E5
-tests/laws_gdistretch.rs::every_horizontal_span_and_shrink_mode exhaustive GDI.STRETCH.COMBINE GDI.STRETCH.MIRROR GDI.STRETCH.SRCOUT
-tests/laws_d3d9_reach.rs::d3dx_declaration_refusals_are_exact exhaustive D3DX9.FVFDECL.RESERVED D3DX9.FVFDECL.TEXCOUNT D3DX9.FVFDECL.POSITION
-tests/laws_d3dx9_load.rs::identical_loads_preserve_each_byte_in_each_lane exhaustive D3DX9.LOAD.COPY
-tests/laws_d3d9_states.rs::recording_only_changes_the_device_on_apply exhaustive D3D9.SB.RECORD
-tests/laws_d3d9_states.rs::disabled_color_ends_the_chain_and_disabled_alpha_preserves_input exhaustive D3D9.STAGE.DISABLE D3D9.STAGE.MULTI D3D9.STAGE.ALPHADISABLE D3D9.STAGE.ALPHADISABLE.FIRST
-tests/laws_d3d9_states.rs::stage_arguments_select_and_modify_the_requested_register exhaustive D3D9.STAGE.ARG D3D9.STAGE.NOTEX
-tests/laws_d3d9_filter.rs::nonbyte_texture_filters_follow_the_rational_tap_grid exhaustive D3D9.TEX.FILTER D3D9.TEX.ANISO2 D3D9.TEX.ANISON D3D9.TEX.POINT D3D9.TEX.LINEAR
+tests/laws_d3d11_words.rs::mask_padding_does_not_reach_getdesc exhaustive D3D11.PAD | every value of each padding byte x each valid mask x every active target, and every pair of complementary stencil mask bytes
+tests/laws_d3d11_words.rs::sampler_border_retains_bit_patterns exhaustive D3D11.SAMPLER.BORDERKEEP | all address-mode triples x every sign and exponent with the extreme mantissas and quiet-bit endpoints
+tests/laws_d3d11_words.rs::sampler_lod_words_reach_the_right_fields exhaustive D3D11.SAMPLER.BIASEDGE D3D11.SAMPLER.BIASNAN D3D11.SAMPLER.MAXLODNAN | the LOD bit patterns of the bit-level proof integrated with descriptor decoding
+tests/laws_d2d_opacity.rs::every_dyadic_stripe_basis exhaustive D2D.OPACITY | all 9 source sizes x 9 destination sizes x 2 formats x 2 stripe polarities x 2 source origins x 2 axis orders
+tests/laws_d3dres_desc_grid.rs::texture_size_boundaries exhaustive D3DRES.DESC D3DRES.DESC.SIZE D3DRES.DESC.BIG | dimension 1..3 x the size lattice at each feature-level boundary, all devices
+tests/laws_d3dres_desc_grid.rs::block_grid_top_level exhaustive D3DRES.DESC.BLOCKSIZE | every width and height 1..32 x the BC formats 68..84, all devices
+tests/laws_d3dres_desc_grid.rs::usage_access_and_creation exhaustive D3DRES.DESC.USAGEFF D3DRES.DESC.CPURTV | usage x initial data x color bindings x CPU access crossed on one subresource, all devices
+tests/laws_d3dres_desc_grid.rs::cube_and_misc_combinations exhaustive D3DRES.DESC.MISC D3DRES.DESC.CUBE10 | every 13-bit misc field on the square six-face target, plus the cube bit outside 2D
+tests/laws_d3dres_desc_grid.rs::structured_buffer_divisors exhaustive D3DRES.DESC.BUF | widths through 128 plus the boundary values x strides 0..2052 x the misc/bind combinations
+tests/laws_d3dres_desc_grid.rs::shader_array_intervals_and_defaults exhaustive D3DRES.VIEW D3DRES.VIEW.DEFAULT | every mip/slice interval of the 4x5 array plus zero, oversized and overflowing counts
+tests/laws_d3dres_desc_grid.rs::buffer_view_intervals exhaustive D3DRES.VIEW.BUF D3DRES.VIEW.BUFEX10 | widths 1..48 x start/count combinations through one past the end plus u32::MAX x low flag nibbles
+tests/laws_d3dres_desc_grid.rs::depth_view_check_and_creation exhaustive D3DRES.VIEW.DSVMS | array sizes 1..16 x multisample dimensions 5,6 x the flag range per device
+tests/laws_d3dres_desc_grid.rs::packed_video_has_no_same_format_shader_view exhaustive D3DRES.VIEW.YUY2 | every even width through 32 x height 1..16 x typed/inferred/default descriptions x check and creation
+tests/laws_d3dres_copy_grid.rs::copyable_family_pairs exhaustive D3DRES.COPY.FORMAT | every ordered pair of known formats x three D3D generations
+tests/laws_d3dres_copy_grid.rs::every_rgba_byte_pair exhaustive D3DRES.RESOLVE.MEAN | every ordered byte pair (256x256) in four independent permutations
+tests/laws_d3dres_copy_grid.rs::word_resolves_with_binary32_rounding exhaustive D3DRES.RESOLVE.MEAN D3DRES.RESOLVE.MEAN.WORD | every R16_UNORM code in each position of a four-sample resolve x complementary companion values
+tests/laws_d3dres_conversion_grid.rs::floating_code_intervals exhaustive CONV.SMALLFLOAT CONV.F16 CONV.F11 | all finite output codes of R16_FLOAT and each R11G11B10 channel x both signs x exact, midpoint and neighbor values
+tests/laws_d3dres_conversion_grid.rs::shared_exponent_codes_and_ties exhaustive CONV.RGB9E5 | every RGB9E5 exponent x mantissa x channel (32 x 512 x 3)
+tests/laws_gdistretch.rs::every_horizontal_span_and_shrink_mode exhaustive GDI.STRETCH.COMBINE GDI.STRETCH.MIRROR GDI.STRETCH.SRCOUT | every signed nonzero pair of extents through six x every source anchor in [-1,6] x both clipping edges x all three integer modes
+tests/laws_d3d9_reach.rs::d3dx_declaration_refusals_are_exact exhaustive D3DX9.FVFDECL.RESERVED D3DX9.FVFDECL.TEXCOUNT D3DX9.FVFDECL.POSITION | all low words x all four uniform coordinate sizes, with the reserved-flag, texture-set and weight refusal classes
+tests/laws_d3dx9_load.rs::identical_loads_preserve_each_byte_in_each_lane exhaustive D3DX9.LOAD.COPY | every byte value in each position of the 23 plain formats plus the A8R8G8B8 levels, both architectures
+tests/laws_d3d9_states.rs::recording_only_changes_the_device_on_apply exhaustive D3D9.SB.RECORD | each state kind omitted or written one to three times in the recording lattice
+tests/laws_d3d9_states.rs::disabled_color_ends_the_chain_and_disabled_alpha_preserves_input exhaustive D3D9.STAGE.DISABLE D3D9.STAGE.MULTI D3D9.STAGE.ALPHADISABLE D3D9.STAGE.ALPHADISABLE.FIRST | every color-enable and alpha-enable mask of the eight stages, with and without the input preservation cases
+tests/laws_d3d9_states.rs::stage_arguments_select_and_modify_the_requested_register exhaustive D3D9.STAGE.ARG D3D9.STAGE.NOTEX | all seven argument sources x both modifiers x all channel bytes x both texture binding states
+tests/laws_d3d9_filter.rs::nonbyte_texture_filters_follow_the_rational_tap_grid exhaustive D3D9.TEX.FILTER D3D9.TEX.ANISO2 D3D9.TEX.ANISON D3D9.TEX.POINT D3D9.TEX.LINEAR | every 1/128 texel phase across one full wrap period at horizontal derivatives 1.5 and 3 and vertical derivative one
 spec/lean/Kikizake/D3d9/Stage.lean::zero_op lean D3D9.STAGE.OPEN
-tests/laws_d3draster_setup.rs::topology_and_draw_prerequisites exhaustive D3DRASTER.TOPOLOGY D3DRASTER.INCOMPLETE D3DRASTER.NOVIEWPORT D3DRASTER.PATCH
-tests/laws_d3draster_setup.rs::generated_vertex_layouts exhaustive D3DRASTER.LAYOUT
-tests/laws_d3draster_setup.rs::primitive_windows_and_leading_colors exhaustive D3DRASTER.ADJ D3DRASTER.STRIP D3DRASTER.FLAT
-tests/laws_d3draster_setup.rs::vertex_words_past_the_end exhaustive D3DRASTER.VBPAST
-tests/laws_d3draster_setup.rs::instances_and_system_colors exhaustive D3DRASTER.IDS D3DRASTER.PRIM
-tests/laws_d3draster_setup.rs::target_row_and_slice_selection exhaustive D3DRASTER.RT.1D D3DRASTER.RT.3D
-tests/laws_d3draster_setup.rs::packed_color_write_masks exhaustive D3DRASTER.WRITEMASK
-tests/laws_d3draster_filter_grid.rs::signed_texel_coordinates exhaustive D3DRASTER.FILTER.POINT
-tests/laws_d3draster_filter_grid.rs::bilinear_tensor_weights exhaustive D3DRASTER.FILTER.FLOAT
-tests/laws_d3draster_filter_grid.rs::sibling_texels_share_red_and_blue exhaustive D3DRASTER.FILTER.PAIRS
-tests/laws_d3draster_filter_grid.rs::footprint_and_mipmap_selection exhaustive D3DRASTER.FILTER.MINMAG D3DRASTER.FILTER.LEVEL
-tests/laws_d3draster_filter_grid.rs::view_relative_subresources exhaustive D3DRASTER.FILTER.VIEW D3DRASTER.FILTER.ARRAY
-tests/laws_d3draster_planes.rs::clip_and_viewport_quantization exhaustive D3DRASTER.VIEWPORT D3DRASTER.VP10 D3DRASTER.SNAP D3DRASTER.INTERP.CLIP
-tests/laws_d3draster_planes.rs::viewport_depth_bounds exhaustive D3DRASTER.DEPTHCLIP
-tests/laws_d3draster_planes.rs::perspective_texture_coordinates exhaustive D3DRASTER.SAMPLE
-tests/laws_d3draster_planes.rs::subpixel_depth_plane exhaustive D3DRASTER.MS.ZPLANE
-tests/laws_d3draster_planes.rs::covered_sample_and_depth_pairs exhaustive D3DRASTER.MS.DEPTH
-tests/laws_d3draster_draw_planes.rs::line_positions_and_colors exhaustive D3DRASTER.LINE.COLOR D3DRASTER.LINE.DEPTH D3DRASTER.POS D3DRASTER.POSW D3DRASTER.POSW.PLANE
-tests/laws_d3draster_draw_planes.rs::triangle_positions_and_colors exhaustive D3DRASTER.INTERP D3DRASTER.INTERP.PLANE D3DRASTER.INTERP.DEPTH
-tests/laws_d3draster_draw_planes.rs::clipped_depth_from_whole_triangle exhaustive D3DRASTER.CLIPZ.DEPTH D3DRASTER.CLIP
-tests/laws_d3draster_draw_planes.rs::fractional_viewport_bounds exhaustive D3DRASTER.VPCLIP
-tests/laws_d3d9_pixel.rs::float_blend_uses_independent_rgb_and_alpha_tables exhaustive D3D9.BLEND.FORMAT D3D9.BLEND.BOTHALPHA D3D9.BLEND.OP
-tests/laws_d3d9_pixel.rs::byte_blend_distinguishes_fixed_products_from_exact_sums exhaustive D3D9.BLEND D3D9.BLEND.FACTOR D3D9.BLEND.TIE D3D9.DRAW.XZERO
-tests/laws_d3d9_pixel.rs::fog_mixes_the_saturated_specular_sum exhaustive D3D9.FOG D3D9.SPECULAR
-tests/laws_d3d9_texels.rs::palette_sources_and_missing_channels exhaustive D3D9.TEX.PALETTE D3D9.TEX.MISSING
-tests/laws_d3d9_texels.rs::packed_dxt_selectors_decode_in_row_order exhaustive D3D9.TEX.DXT
-tests/laws_d3d9_texels.rs::d3dx_block_alpha_survives_the_packed_layout exhaustive D3DX9.LOAD.DXTENC
-tests/laws_d3d9_geometry.rs::clipped_lines_are_the_extreme_rectangle_intersections exhaustive D3D9.DRAW.LINECLIP D3D9.DRAW.LINECLIP_NEAR D3D9.RASTER.CLIP8SIDE
-tests/laws_d3d9_geometry.rs::cut_planes_follow_strict_bounds_and_edge_ownership exhaustive D3D9.RASTER.CLIP8 D3D9.RASTER.CLIP8SIDE
-tests/laws_d3d9_geometry.rs::triangle_dumps_match_half_open_scanlines exhaustive D3D9.RASTER.TOPLEFT
-tests/laws_d3d9_geometry.rs::line_ties_and_end_pixels_follow_center_crossings exhaustive D3D9.DRAW.LINES D3D9.DRAW.LINEEND D3D9.DRAW.POINTSLINES
-tests/laws_d3draster_coverage.rs::triangle_scan_crossings exhaustive D3DRASTER.TOPLEFT D3DRASTER.DEGENERATE
-tests/laws_d3draster_coverage.rs::scissor_rectangles exhaustive D3DRASTER.SCISSOR
-tests/laws_d3draster_coverage.rs::point_samples exhaustive D3DRASTER.MS.POINTS
-tests/laws_d3draster_coverage.rs::major_axis_diamond_exits exhaustive D3DRASTER.LINE D3DRASTER.LINE.END
-tests/laws_d3draster_coverage.rs::stroke_rectangles_and_alpha exhaustive D3DRASTER.LINE.QUAD D3DRASTER.LINE.ALPHA
-tests/laws_d3draster_coverage.rs::wireframe_order exhaustive D3DRASTER.WIREFRAME D3DRASTER.CLIPW.WIRE
-tests/laws_gdiblend_grid.rs::packed_alpha_carries exhaustive GDI.ALPHA.CARRY GDI.ALPHA.PERPIXEL
-tests/laws_gdiblend_grid.rs::rectangle_ramps exhaustive GDI.GRAD.RECTH GDI.GRAD.RECTV
-tests/laws_gdiblend_grid.rs::triangle_half_steps exhaustive GDI.GRAD.TRIROUND
-tests/laws_d2d_opacity.rs::every_anisotropic_mask_translation exhaustive D2D.OPACITY
+tests/laws_d3draster_setup.rs::topology_and_draw_prerequisites exhaustive D3DRASTER.TOPOLOGY D3DRASTER.INCOMPLETE D3DRASTER.NOVIEWPORT D3DRASTER.PATCH | every low byte of topology plus u32::MAX x every prerequisite combination (8 bits)
+tests/laws_d3draster_setup.rs::generated_vertex_layouts exhaustive D3DRASTER.LAYOUT | every usable-element mask up to eight input elements x both shader programs
+tests/laws_d3draster_setup.rs::primitive_windows_and_leading_colors exhaustive D3DRASTER.ADJ D3DRASTER.STRIP D3DRASTER.FLAT | each topology x every window count of the index lattice
+tests/laws_d3draster_setup.rs::vertex_words_past_the_end exhaustive D3DRASTER.VBPAST | all lengths through 32 words x every aligned stride up to 48 bytes x indices through the first absent x 8 words per vertex
+tests/laws_d3draster_setup.rs::instances_and_system_colors exhaustive D3DRASTER.IDS D3DRASTER.PRIM | all instance/primitive indices in 0..32 including empty draws
+tests/laws_d3draster_setup.rs::target_row_and_slice_selection exhaustive D3DRASTER.RT.1D D3DRASTER.RT.3D | all widths/heights 1..16 x depths 1..8 x element/slice selections through 8
+tests/laws_d3draster_setup.rs::packed_color_write_masks exhaustive D3DRASTER.WRITEMASK | all 256 channel masks x all 16 old nibbles x all 16 new nibbles per channel x three channel layouts
+tests/laws_d3draster_filter_grid.rs::signed_texel_coordinates exhaustive D3DRASTER.FILTER.POINT | sizes 1..64 x coordinates -2048..2048 straddling the texel boundaries
+tests/laws_d3draster_filter_grid.rs::bilinear_tensor_weights exhaustive D3DRASTER.FILTER.FLOAT | every 8-bit weight pair (256x256) x all 16 corners of the texel cube, plus the nonfinite weight classes
+tests/laws_d3draster_filter_grid.rs::sibling_texels_share_red_and_blue exhaustive D3DRASTER.FILTER.PAIRS | every red/blue pair x the green pairs in both storage layouts
+tests/laws_d3draster_filter_grid.rs::footprint_and_mipmap_selection exhaustive D3DRASTER.FILTER.MINMAG D3DRASTER.FILTER.LEVEL | derivative vectors in -8..8 to the fourth
+tests/laws_d3draster_filter_grid.rs::view_relative_subresources exhaustive D3DRASTER.FILTER.VIEW D3DRASTER.FILTER.ARRAY | every nonempty mip interval and relative level through one past the last, totals 1..15
+tests/laws_d3draster_planes.rs::clip_and_viewport_quantization exhaustive D3DRASTER.VIEWPORT D3DRASTER.VP10 D3DRASTER.SNAP D3DRASTER.INTERP.CLIP | positions -2048..2048 x widths 1..16 x origins -3..3 x w in 0.5..4
+tests/laws_d3draster_planes.rs::viewport_depth_bounds exhaustive D3DRASTER.DEPTHCLIP | depth endpoints 0..16 squared x positions -64..128 x w in 0.25..4
+tests/laws_d3draster_planes.rs::perspective_texture_coordinates exhaustive D3DRASTER.SAMPLE | w divisors 1..16 cubed on the right triangle, all target pixels
+tests/laws_d3draster_planes.rs::subpixel_depth_plane exhaustive D3DRASTER.MS.ZPLANE | all 1/16-pixel offsets of the plane coefficients in -1..3 cubed, every standard MSAA pattern position
+tests/laws_d3draster_planes.rs::covered_sample_and_depth_pairs exhaustive D3DRASTER.MS.DEPTH | every coverage mask of the 2/4/8/16 sample counts x varying and constant depth
+tests/laws_d3draster_draw_planes.rs::line_positions_and_colors exhaustive D3DRASTER.LINE.COLOR D3DRASTER.LINE.DEPTH D3DRASTER.POS D3DRASTER.POSW D3DRASTER.POSW.PLANE | both major axes x all eight rows/columns x both directions, on device10 and device11
+tests/laws_d3draster_draw_planes.rs::triangle_positions_and_colors exhaustive D3DRASTER.INTERP D3DRASTER.INTERP.PLANE D3DRASTER.INTERP.DEPTH | the WS width sweep on both devices x position variants
+tests/laws_d3draster_draw_planes.rs::clipped_depth_from_whole_triangle exhaustive D3DRASTER.CLIPZ.DEPTH D3DRASTER.CLIP | clip plane offsets in -2..4 cubed on both devices
+tests/laws_d3draster_draw_planes.rs::fractional_viewport_bounds exhaustive D3DRASTER.VPCLIP | viewport corners 0..8 squared x sizes 1..24
+tests/laws_d3d9_pixel.rs::float_blend_uses_independent_rgb_and_alpha_tables exhaustive D3D9.BLEND.FORMAT D3D9.BLEND.BOTHALPHA D3D9.BLEND.OP | all 15x15 factor pairs x byte opcodes, with and without separate alpha, at exact quarter inputs including out-of-range colors
+tests/laws_d3d9_pixel.rs::byte_blend_distinguishes_fixed_products_from_exact_sums exhaustive D3D9.BLEND D3D9.BLEND.FACTOR D3D9.BLEND.TIE D3D9.DRAW.XZERO | every pair of the fifteen source and destination factors under each operation on ARGB and XRGB
+tests/laws_d3d9_pixel.rs::fog_mixes_the_saturated_specular_sum exhaustive D3D9.FOG D3D9.SPECULAR | every specular alpha x every diffuse byte with distinct specular and fog colors
+tests/laws_d3d9_texels.rs::palette_sources_and_missing_channels exhaustive D3D9.TEX.PALETTE D3D9.TEX.MISSING | every alpha byte x every flags byte x the format/input cases of the palette lattice
+tests/laws_d3d9_texels.rs::packed_dxt_selectors_decode_in_row_order exhaustive D3D9.TEX.DXT | every 565 value against its complement x both endpoint orders x all 16 selector positions x every pair of interpolated alpha bytes
+tests/laws_d3d9_texels.rs::d3dx_block_alpha_survives_the_packed_layout exhaustive D3DX9.LOAD.DXTENC | every alpha byte at every position of one block, through the DXT1-5 families
+tests/laws_d3d9_geometry.rs::clipped_lines_are_the_extreme_rectangle_intersections exhaustive D3D9.DRAW.LINECLIP D3D9.DRAW.LINECLIP_NEAR D3D9.RASTER.CLIP8SIDE | all ordered endpoint pairs of the quarter-pixel lattice extending a pixel past the 4x4 target on every side
+tests/laws_d3d9_geometry.rs::cut_planes_follow_strict_bounds_and_edge_ownership exhaustive D3D9.RASTER.CLIP8 D3D9.RASTER.CLIP8SIDE | every triple of points with each coordinate below, on, between or beyond the bounds of the 3x3 target
+tests/laws_d3d9_geometry.rs::triangle_dumps_match_half_open_scanlines exhaustive D3D9.RASTER.TOPLEFT | both windings and all degenerate configurations of the scanline lattice
+tests/laws_d3d9_geometry.rs::line_ties_and_end_pixels_follow_center_crossings exhaustive D3D9.DRAW.LINES D3D9.DRAW.LINEEND D3D9.DRAW.POINTSLINES | the half-pixel tie and end-pixel configurations along both axes
+tests/laws_d3draster_coverage.rs::triangle_scan_crossings exhaustive D3DRASTER.TOPLEFT D3DRASTER.DEGENERATE | the 25^4 grid of triangle/scanline corner combinations
+tests/laws_d3draster_coverage.rs::scissor_rectangles exhaustive D3DRASTER.SCISSOR | every rectangle with corners in -3..3
+tests/laws_d3draster_coverage.rs::point_samples exhaustive D3DRASTER.MS.POINTS | every sample position in -256..256 squared
+tests/laws_d3draster_coverage.rs::major_axis_diamond_exits exhaustive D3DRASTER.LINE D3DRASTER.LINE.END | representatives of every slope with major component 1,2,4,8 x minor in -major..major x both signs x both axis orientations
+tests/laws_d3draster_coverage.rs::stroke_rectangles_and_alpha exhaustive D3DRASTER.LINE.QUAD D3DRASTER.LINE.ALPHA | normals in -8..8 squared x sample positions -9..9 squared
+tests/laws_d3draster_coverage.rs::wireframe_order exhaustive D3DRASTER.WIREFRAME D3DRASTER.CLIPW.WIRE | vertex coordinates in -16..16 cubed x triangle fan sizes 3..9
+tests/laws_gdiblend_grid.rs::packed_alpha_carries exhaustive GDI.ALPHA.CARRY GDI.ALPHA.PERPIXEL | every pair of byte alphas x every source intensity x complementary destination intensities
+tests/laws_gdiblend_grid.rs::rectangle_ramps exhaustive GDI.GRAD.RECTH GDI.GRAD.RECTV | every positive extent through 8 x both axes x both vertex orders x every starting high byte
+tests/laws_gdiblend_grid.rs::triangle_half_steps exhaustive GDI.GRAD.TRIROUND | every byte boundary on right triangles of side 1..8
+tests/laws_d2d_opacity.rs::every_anisotropic_mask_translation exhaustive D2D.OPACITY | both anisotropic target orientations x the 16 weight combinations over the dyadic extent lattice
 spec/lean/Kikizake/D3d9/Coord.lean::disabled_first lean D3D9.STAGE.TCI
-tests/laws_d3d9_stages.rs::disabled_stages_consume_no_extra_texture_coordinates exhaustive D3D9.STAGE.TCI D3D9.STAGE.DISABLE
-tests/laws_d3d9_stages.rs::bump_chains_stop_at_the_first_unbound_dependency exhaustive D3D9.STAGE.BUMPCHAIN
-tests/laws_d3d9_stages.rs::pretransformed_coordinates_ignore_generation_and_projection exhaustive D3D9.STAGE.TCI
-tests/laws_d3d9_stages.rs::generated_coordinates_follow_world_view_and_projected_texture_matrices exhaustive D3D9.DRAW.XYZ D3D9.STAGE.TCIGEN D3D9.STAGE.TEXXFORM
-tests/laws_d3d9_stages.rs::texture_stage_operations_use_the_selected_channels exhaustive D3D9.STAGE.OP
-tests/laws_d3d9_stages.rs::bump_displacement_and_luminance_apply_to_the_next_stage exhaustive D3D9.STAGE.BUMP
-tests/laws_d3draster_draw_planes.rs::behind_eye_trapezoids exhaustive D3DRASTER.CLIPW.AREA D3DRASTER.CLIPW.AWAY
-tests/laws_d3draster_draw_planes.rs::nonfinite_vertex_coordinates exhaustive D3DRASTER.CLIPW.NAN
-tests/laws_d3draster_coverage.rs::clipped_line_intervals exhaustive D3DRASTER.CLIPZ.LINE
-tests/laws_d3draster_setup.rs::secondary_factors_on_a_single_output_shader exhaustive D3DRASTER.BLEND.FACTOR
-tests/laws_d3d9_remaining.rs::vertex_declarations_reject_invalid_elements_without_replacing_state exhaustive D3D9.DECL.CREATE
-tests/laws_d3d9_remaining.rs::vertex_payloads_ignore_every_padding_word exhaustive D3D9.DRAW.STRIDE
-tests/laws_d3d9_remaining.rs::perspective_interpolation_matches_integer_barycentric_ratios exhaustive D3D9.DRAW.RHW
-tests/laws_d3d9_remaining.rs::xyz_clip_vertices_are_exactly_the_supported_corners exhaustive D3D9.DRAW.XYZ.CLIP
-tests/laws_gdipath_grid.rs::arc_octant_controls exhaustive GDI.PATH.ARC
-tests/laws_gdipath_grid.rs::flatten_cubic_lattice exhaustive GDI.PATH.FLATTENHFD
-tests/laws_gdipath_grid.rs::flatten_large_subcurve_controls exhaustive GDI.PATH.FLATTENHFD
-tests/laws_gditext_grid.rs::every_mono_stroke_phase exhaustive GDI.TEXT.BITMAP
-tests/laws_gditext_grid.rs::every_gray_stroke_phase exhaustive GDI.TEXT.GRAY
-tests/laws_gditext_grid.rs::every_italic_bearing_phase exhaustive GDI.TEXT.ITALIC
-tests/laws_gditext_grid.rs::every_transparent_text_placement exhaustive GDI.TEXT.DRAW
+tests/laws_d3d9_stages.rs::disabled_stages_consume_no_extra_texture_coordinates exhaustive D3D9.STAGE.TCI D3D9.STAGE.DISABLE | all 256 stage masks x every assignment of four distinct coordinate keys in the first four slots
+tests/laws_d3d9_stages.rs::bump_chains_stop_at_the_first_unbound_dependency exhaustive D3D9.STAGE.BUMPCHAIN | the five states per stage over the dependency-position lattice
+tests/laws_d3d9_stages.rs::pretransformed_coordinates_ignore_generation_and_projection exhaustive D3D9.STAGE.TCI | the low-word UV selections under the generation modes and projected transforms
+tests/laws_d3d9_stages.rs::generated_coordinates_follow_world_view_and_projected_texture_matrices exhaustive D3D9.DRAW.XYZ D3D9.STAGE.TCIGEN D3D9.STAGE.TEXXFORM | every integer sample of the 4x4 target under translation, scale and perspective divide
+tests/laws_d3d9_stages.rs::texture_stage_operations_use_the_selected_channels exhaustive D3D9.STAGE.OP | the RGB operation matrix on the 18x18 byte grid with spacing 15
+tests/laws_d3d9_stages.rs::bump_displacement_and_luminance_apply_to_the_next_stage exhaustive D3D9.STAGE.BUMP | the entire signed ternary matrix x both bump modes against exact texels
+tests/laws_d3draster_draw_planes.rs::behind_eye_trapezoids exhaustive D3DRASTER.CLIPW.AREA D3DRASTER.CLIPW.AWAY | both devices x both axes x both signs x major coordinates 2,4,6,8
+tests/laws_d3draster_draw_planes.rs::nonfinite_vertex_coordinates exhaustive D3DRASTER.CLIPW.NAN | both devices x all 12 vertex slots x NaN sign x five payload classes
+tests/laws_d3draster_coverage.rs::clipped_line_intervals exhaustive D3DRASTER.CLIPZ.LINE | each axis x endpoint distances in -16..16 squared x w values 0.5..4
+tests/laws_d3draster_setup.rs::secondary_factors_on_a_single_output_shader exhaustive D3DRASTER.BLEND.FACTOR | all four SRC1 factors on the full-target draw, both WARP architectures
+tests/laws_d3d9_remaining.rs::vertex_declarations_reject_invalid_elements_without_replacing_state exhaustive D3D9.DECL.CREATE | all types 0..17 x usages 0..13 x indices 0..16 including the first invalid value of each field
+tests/laws_d3d9_remaining.rs::vertex_payloads_ignore_every_padding_word exhaustive D3D9.DRAW.STRIDE | every payload length and vertex count 0..77 x every supported FVF size
+tests/laws_d3d9_remaining.rs::perspective_interpolation_matches_integer_barycentric_ratios exhaustive D3D9.DRAW.RHW | every triple of RHW in {1/4,1/2,1,2,4} x all 15 quarter-grid barycentric weights x 16 attribute patterns
+tests/laws_d3d9_remaining.rs::xyz_clip_vertices_are_exactly_the_supported_corners exhaustive D3D9.DRAW.XYZ.CLIP | every nondegenerate ordered triangle on the 3x3 grid x W in 1,2,4 x all viewport dimension pairs of 2,4,8
+tests/laws_gdipath_grid.rs::arc_octant_controls exhaustive GDI.PATH.ARC | every nonempty even width and height through 64 x both directions x every ordered pair of cardinal or diagonal parametric rays
+tests/laws_gdipath_grid.rs::flatten_cubic_lattice exhaustive GDI.PATH.FLATTENHFD | all four control points independently on the 5x5 lattice in sixteenths
+tests/laws_gdipath_grid.rs::flatten_large_subcurve_controls exhaustive GDI.PATH.FLATTENHFD | spans of at least 1024 pixels with 3*b straddling the 32768 threshold, every residue modulo eight
+tests/laws_gditext_grid.rs::every_mono_stroke_phase exhaustive GDI.TEXT.BITMAP | 1027 rectangles x both weights, GGO_METRICS and GGO_BITMAP including the empty glyph
+tests/laws_gditext_grid.rs::every_gray_stroke_phase exhaustive GDI.TEXT.GRAY | the same 1027-rectangle grid for the gray modes with fractional coverage and bold saturation
+tests/laws_gditext_grid.rs::every_italic_bearing_phase exhaustive GDI.TEXT.ITALIC | 64 left-edge phases x 3 bottoms x 6 tops x 3 widths x both weights
+tests/laws_gditext_grid.rs::every_transparent_text_placement exhaustive GDI.TEXT.DRAW | 15 horizontal x 11 vertical placements x 3 strings x both weights, all BGRA bytes compared
