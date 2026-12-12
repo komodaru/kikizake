@@ -317,6 +317,21 @@ fn layout_without_fallback_of_unmapped_is_modeled() {
     let text = format!("case x\ndwfont {hex}\ndwlayoutnf 20 4000 1 {un}\nend\n");
     let out = kikizake::model::run("dwrite", &kikizake::case::parse_cases(&text));
     assert!(out.contains("dwlayout families 1 hr 00000000"), "{out}");
+
+    // the unmapped lattice: codepoints strided across the whole BMP tail that the font
+    // does not map — every one of them lays out as modeled without fallback
+    let unmapped: Vec<u32> = (0x100u32..0x10000).step_by(97)
+        .filter(|&c| !(0xd800..0xe000).contains(&c) && glyph_of(&p, c) == 0).collect();
+    assert!(unmapped.len() >= 32, "lattice too thin: {}", unmapped.len());
+    let mut text = format!("case x\ndwfont {hex}\n");
+    for c in &unmapped {
+        text += &format!("dwlayoutnf 20 4000 1 {c}\n");
+    }
+    text += "end\n";
+    let out = kikizake::model::run("dwrite", &kikizake::case::parse_cases(&text));
+    let oks = out.matches("dwlayout families 1 hr 00000000").count();
+    assert_eq!(oks, unmapped.len(), "{out}");
+    assert!(!out.contains("unmodeled"), "{out}");
 }
 
 /// UAX #9 X5 to X7: past the deepest level an embedding is counted, not entered, and its PDF
@@ -346,6 +361,20 @@ fn bidi_run_sos_from_neighbour() {
     use bidi::Class::*;
     let (_, lv) = bidi::analyze(&[RLE, L, PDF, ON, RLE, L, PDF], 0);
     assert_eq!(lv[3], 1);
+
+    // the neutral lattice: runs of one to three neutrals between two level-1 embeddings all
+    // take the embeddings' direction; a neutral in plain L context stays at level 0
+    for n in 1..=3usize {
+        let mut seq = vec![RLE, L, PDF];
+        seq.extend(std::iter::repeat(ON).take(n));
+        seq.extend([RLE, L, PDF]);
+        let (_, lv) = bidi::analyze(&seq, 0);
+        for i in 0..n {
+            assert_eq!(lv[3 + i], 1, "neutral {i} of {n}");
+        }
+    }
+    let (_, lv) = bidi::analyze(&[L, ON, L], 0);
+    assert_eq!(lv[1], 0, "plain neutral");
 }
 
 /// lines the executor refuses (no text to shape, a run without a glyph or an advance) are its

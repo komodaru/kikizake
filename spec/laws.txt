@@ -211,7 +211,7 @@ tests/laws_conv.rs::d3d12_x_byte_is_alpha_or_zero exhaustive D3D12.CLEAR.X D3D12
 tests/laws_conv.rs::depth_clears_clamp_unorm_and_keep_floats exhaustive D3D12.CLEARDSV D3D12.CLEARDSV.NAN | depth floats at the UNORM conversion boundaries for 16 and 24-bit depths, including NaN, denormals and the out-of-range magnitudes
 tests/laws_d3dres.rs::a_shared_edge_is_drawn_once pbt D3DRASTER.TOPLEFT
 tests/laws_d3dres.rs::winding_does_not_change_coverage pbt D3DRASTER.CULL D3DRASTER.TOPLEFT
-tests/laws_d3dres.rs::a_covering_triangle_draws_every_pixel exhaustive D3DRASTER.DRAW | two fixed triangles: one covering the whole 16x16 target (all 256 pixels lit) and one degenerate point (none)
+tests/laws_d3dres.rs::a_covering_triangle_draws_every_pixel exhaustive D3DRASTER.DRAW | the covering lattice: the mirrored right-triangle covers in 4 orientations x 3 margins (including edges exactly on the target boundary) checked pixel-exactly, plus degenerate point/line triangles over a 3x3 position grid drawing nothing
 tests/laws_d3dres.rs::nothing_behind_the_eye_draws exhaustive D3DRASTER.CLIPW.POINTLINE | the position grid x non-positive w values x the behind-eye lattice
 tests/laws_d3dres.rs::nan_takes_points_and_lines_away exhaustive D3DRASTER.CLIPW.NANPL | the in-front position grid x w in 0.5..2 x NaN in each coordinate
 tests/laws_dwrite.rs::aliased_translates pbt DW.RUN.ALIASED
@@ -224,9 +224,9 @@ tests/laws_dwrite.rs::fonts_map_chars exhaustive DW.CMAP | each of CHARS across 
 tests/laws_dwrite.rs::bidi_every_class_triple exhaustive DW.BIDI.X DW.BIDI.UCD DW.BIDI.L1 | every triple of the bidi classes x both directions
 tests/laws_dwrite.rs::breaks_every_class_pair exhaustive DW.BREAK.UAX14 DW.BREAK.MUST | every pair of the line-break classes, adjacent and around a space
 tests/laws_dwrite.rs::layout_of_mapped_chars_is_modeled exhaustive DW.LAYOUT.FAMILY DW.LAYOUT.NOFALLBACK | the mapped-character layouts across 16 seeds in both fallback variants
-tests/laws_dwrite.rs::layout_without_fallback_of_unmapped_is_modeled exhaustive DW.LAYOUT.NOFALLBACK | the single constructed layout of the first unmapped BMP codepoint of the fixture font
+tests/laws_dwrite.rs::layout_without_fallback_of_unmapped_is_modeled exhaustive DW.LAYOUT.NOFALLBACK | the unmapped lattice: BMP-tail codepoints strided by 97 that the fixture font does not map (surrogates excluded), each laying out as modeled glyph 0 without fallback
 tests/laws_dwrite.rs::bidi_overflow_counts exhaustive DW.BIDI.X | the embedding-depth overflow sequences of X5-X7
-tests/laws_dwrite.rs::bidi_run_sos_from_neighbour exhaustive DW.BIDI.N | the single fixed 7-class embedding sequence isolating the neutral-between-runs rule
+tests/laws_dwrite.rs::bidi_run_sos_from_neighbour exhaustive DW.BIDI.N | the neutral lattice: runs of 1-3 neutrals between two level-1 embeddings take the embeddings' direction, with the plain-context neutral control at level 0
 tests/laws_dwrite.rs::malformed_lines_are_bad_lines exhaustive DW.SHAPE.GLYPHS DW.RUN.ALIASED | the fixed set of malformed executor lines
 tests/laws_wic.rs::gray16_levels_convert_by_their_measured_table exhaustive WIC.TO.GRAY16 | the whole 16-bit gray domain (all 65536 levels)
 tests/laws_wic.rs::every_bgra_color_converts_to_gray16_by_linear_luma exhaustive WIC.FROM.GRAY16 | every one of the 2^24 BGR colors, alpha varying over its domain and ignored
@@ -1314,7 +1314,7 @@ tests/laws_dd.rs::dc_lifecycle_and_unlock_conflict_follow_the_error_table exhaus
 tests/laws_dd.rs::video_memory_formats_and_pitches_follow_the_driver_table exhaustive DDRAW.VID | the enumerated width/byte-size pairs per format of the driver table
 tests/laws_dd.rs::palette_tables_ranges_and_reserved_entries_follow_the_rules exhaustive DDRAW.PAL.CREATE DDRAW.PAL.CAPS DDRAW.PAL.RANGE DDRAW.PAL.RESERVED DDRAW.PAL.GET DDRAW.PAL.SET | every palette size x the ALLOW256/8BITENTRIES/PRIMARY flag combinations
 tests/laws_dd.rs::palette_attachment_follows_surface_format_and_lifetime exhaustive DDRAW.PAL.ATTACH | the attach/query/detach sequences of the error table
-tests/laws_dd.rs::dc_metadata_and_outside_pixels_follow_the_table exhaustive DDRAW.DC.BPP DDRAW.DC.OUTSIDE | the fixed probe: bpp metadata after one write, two outside-pixel reads
+tests/laws_dd.rs::dc_metadata_and_outside_pixels_follow_the_table exhaustive DDRAW.DC.BPP DDRAW.DC.OUTSIDE | the bounds lattice: every position of the ring x in -1..5 x y in -1..4 around the 3x2 surface, valid exactly inside, plus the bpp metadata probe
 tests/laws_dd.rs::fast_bothkeys_and_basic_dc_drawing_follow_the_rules exhaustive DDRAW.FAST.BOTHKEYS DDRAW.DC.FILL DDRAW.DC.PIXEL DDRAW.DC.NOPAL DDRAW.DC.NEAREST | the BltFast key-flag and DC drawing cases
 tests/laws_dd.rs::lock_writes_pixels_and_padding_by_byte_address exhaustive DDRAW.LOCK.WRITE DDRAW.LOCK.PADDING | the byte-address lattice including row padding addresses
 tests/laws_dd.rs::clipper_states_lists_and_blts_follow_the_rules exhaustive DDRAW.CLIP.SET DDRAW.CLIP.LIST DDRAW.CLIP.NONE DDRAW.CLIP.NOLIST DDRAW.CLIP.FAST DDRAW.CLIP.BLT | the fixed probe sequence: no clipper, empty clip list, blts through clip states
@@ -1336,7 +1336,7 @@ tests/laws_d2d.rs::stroke_values_dash_validation_and_patterns_are_exhaustive exh
 tests/laws_d2d.rs::sink_error_and_fill_mode_transitions_follow_the_state_machine exhaustive D2D.SINK.ERROR D2D.SINK.FILL | every one of the 8 open/close/begin/line sequences of the state-machine table
 tests/laws_d2d.rs::opacity_premultiplication_and_readback_are_exhaustive_on_byte_lattices exhaustive D2D.OPACITY D2D.READ | the color/opacity pair lattice including the rounding boundary bytes, clamping and NaN
 tests/laws_d2d.rs::antialiased_clip_pop_blending_is_exact exhaustive D2D.CLIP.BLEND | every byte triple (x, f, before) plus the drawn byte sweep — the product and lerp lattices
-tests/laws_d2d.rs::aliased_clip_pixel_centers_and_transformed_bounds_follow_the_fill_rule exhaustive D2D.CLIP.ALIASED D2D.CLIP.XF | the fixed probe: the 2.5..6.5 aliased clip over an 8x2 target, every pixel row
+tests/laws_d2d.rs::aliased_clip_pixel_centers_and_transformed_bounds_follow_the_fill_rule exhaustive D2D.CLIP.ALIASED D2D.CLIP.XF | the fill-rule lattice: clip edges straddling pixel centers by quarters (4 x-positions x 3 widths x 2 y-offsets = 24 combos), each pixel inside exactly when its center is in the half-open rectangle, plus the transformed-bounds probe
 tests/laws_d2d.rs::unbalanced_clips_and_layer_reuse_follow_the_error_state exhaustive D2D.CLIP.UNBALANCED D2D.LAYER.INUSE | the fixed probe sequence of unbalanced clip end and layer reuse errors
 tests/laws_d2d.rs::layer_byte_arithmetic_is_exhaustive exhaustive D2D.LAYER | every byte quadruple (x, k, sa, sb) of the opacity/blend lattice
 tests/laws_d2d.rs::layer_pop_compositing_is_exact bitexact D2D.LAYER
@@ -1406,11 +1406,11 @@ tests/laws_opengl.rs::dither_is_a_noop_for_eight_bit_channels exhaustive GL.DITH
 tests/laws_opengl.rs::depth_clear_conversion_is_exact exhaustive GL.DEPTH.CLEAR | the depth value/bit-pattern pairs
 tests/laws_opengl.rs::pixel_read_draw_validation_table_is_exact exhaustive GL.PIXELS.ENUM GL.PIXELS.VALUE GL.PIXELS.NOBUFFER | the validation body/error pairs
 tests/laws_opengl.rs::pack_swap_bytes_reverses_two_and_four_byte_elements exhaustive GL.PIXELSTORE.SWAP | the two/four-byte element types x swap on and off
-tests/laws_opengl.rs::pixel_pack_layout_positions_are_exact exhaustive GL.PIXELSTORE.LAYOUT | the fixed probe: the pack-layout store values over a 2x2 read
+tests/laws_opengl.rs::pixel_pack_layout_positions_are_exact exhaustive GL.PIXELSTORE.LAYOUT | the pack-layout lattice: 144 combinations of row length, skip pixels/rows, alignment and component counts, every byte of the readback compared against the independent layout oracle
 tests/laws_opengl.rs::clear_accum_fills_accumulation_channels exhaustive GL.CLEAR.ACCUM | the clear-accum fill cases
-tests/laws_opengl.rs::accumulation_operation_recurrence_is_exact exhaustive GL.ACCUM | the accum operation sequences x pixel cases
+tests/laws_opengl.rs::accumulation_operation_recurrence_is_exact exhaustive GL.ACCUM | the accumulation lattice: clear-value x ADD-value lattices with signed 16-bit wrapping (both ends) plus LOAD-then-ACCUM/MULT/ADD sequences over the value lattice, the oracle rebuilding the measured fixed-point recurrence exactly
 tests/laws_opengl.rs::accumulation_fixed_point_steps_and_wrapping_are_exact exhaustive GL.ACCUM.STEPS | the fixed probe pair: the accumulation step and the wrapping case
-tests/laws_opengl.rs::depth_less_and_write_mask_control_framebuffer_writes exhaustive GL.DEPTH.TEST | the fixed probe: mid and low depth seeds through the write-mask sequence
+tests/laws_opengl.rs::depth_less_and_write_mask_control_framebuffer_writes exhaustive GL.DEPTH.TEST | the depth lattice: the 3x3 ordered pairs of low/middle/high depth seeds including equal-depth pairs — the second draw passes exactly when strictly smaller — through the write-mask sequence
 tests/laws_opengl.rs::draw_float_nan_and_infinity_conversion_is_exact exhaustive GL.DRAW.NAN | the NaN/infinity scale/pixel cases
 tests/laws_opengl.rs::draw_element_type_conversion_table_is_exact exhaustive GL.DRAW.CONVERT | every element type x size of the conversion table
 tests/laws_opengl.rs::draw_luminance_expands_to_all_color_channels exhaustive GL.DRAW.LUMINANCE | the luminance expansion cases
@@ -1419,7 +1419,7 @@ tests/laws_opengl.rs::draw_color_index_uses_initial_zero_maps exhaustive GL.DRAW
 tests/laws_opengl.rs::depth_bits_sixteen_conversion_is_exact exhaustive GL.DEPTH.BITS | the depth value/bit-pattern pairs of the 16-bit table
 tests/laws_opengl.rs::draw_pixels_past_input_buffer_reads_zeroes exhaustive GL.DRAW.BUFFER | widths 1..3 x byte counts 1 through partial-pixel to exact, every channel byte against the zero-fill oracle
 tests/laws_opengl.rs::pixel_transfer_depth_and_index_shift_are_exact exhaustive GL.PIXELTRANSFER.SHIFT | the depth scale/bias and index shift cases
-tests/laws_opengl.rs::draw_pixel_zoom_rectangle_rules_are_exact exhaustive GL.DRAW.ZOOM | the fixed probe: the zoom rectangle rules over the seeded byte pair
+tests/laws_opengl.rs::draw_pixel_zoom_rectangle_rules_are_exact exhaustive GL.DRAW.ZOOM | the zoom lattice: 44 combinations — rx in {2.0, 2.25, 2.5, 3.0} x zx in {0.5, 1.5, 2.0, -1.0, -2.0} x zy in {1.5, -2.0} color cases plus 4 depth-orientation cases — every pixel of the readback against the rectangle-center coverage oracle
 tests/wicimage_laws.rs::bmp_header_format_and_palette_tables_are_exhaustive exhaustive WICIMAGE.BMP.HEADER WICIMAGE.BMP.FORMAT WICIMAGE.BMP.PALETTE | every documented bit depth x header size x row order x resolution default of the BMP tables
 tests/wicimage_laws.rs::bmp_short_files_have_exact_error_boundaries exhaustive WICIMAGE.BMP.SHORT | every cut length 2..end of a BMP file
 tests/wicimage_laws.rs::bmp_bit_fields_expand_and_narrow_exactly exhaustive WICIMAGE.BMP.FIELDS | every 4-bit value replicated and every 10-bit value narrowed x the channel shift positions
@@ -1431,7 +1431,7 @@ tests/wicimage_laws.rs::png_rgb_transparency_keys_are_exact exhaustive WICIMAGE.
 tests/wicimage_laws.rs::png_gray_transparency_tables_are_exact exhaustive WICIMAGE.PNG.TRNS.GRAY | depths 1/2/4/8 x key and key+1 values
 tests/wicimage_laws.rs::png_crc_is_ignored_and_bad_adler_zeroes_pixels exhaustive WICIMAGE.PNG.ZERO | every chunk CRC position of the file
 tests/wicimage_laws.rs::png_short_files_follow_exact_cut_boundaries exhaustive WICIMAGE.PNG.SHORT | every cut length of a PNG
-tests/wicimage_laws.rs::gif_frames_and_color_tables_are_exact exhaustive WICIMAGE.GIF.FRAME | the fixed two-frame gif construction with global and local color tables, every pixel
+tests/wicimage_laws.rs::gif_frames_and_color_tables_are_exact exhaustive WICIMAGE.GIF.FRAME | the frame lattice: single frames over widths 1-4 x heights 1-3 x local-table present/absent (24 combos), pixels and padded color tables exact, plus the two-frame table-replacement probe
 tests/wicimage_laws.rs::gif_interlaced_rows_return_to_place_on_small_lattice exhaustive WICIMAGE.GIF.INTERLACE | widths 1..5 x heights 1..16 through the four row passes
 tests/wicimage_laws.rs::gif_transparent_index_table_is_exact exhaustive WICIMAGE.GIF.TRANSPARENT | every index of the small table
 tests/wicimage_laws.rs::gif_short_files_follow_exact_cut_boundaries exhaustive WICIMAGE.GIF.SHORT | every cut length of a small GIF
@@ -1468,7 +1468,7 @@ tests/wicimage_laws.rs::ico_bmp_refused_depth_table_is_exact exhaustive WICIMAGE
 tests/wicimage_laws.rs::ico_bmp_555_bit_repetition_is_exhaustive exhaustive WICIMAGE.ICO.DEPTH | every one of the 65536 BGR555 colors placed once in a 256x256 icon
 tests/wicimage_laws.rs::ico_bmp_pixels_alpha_mask_and_frames_are_exact exhaustive WICIMAGE.ICO WICIMAGE.ICO.BMP | the indexed depths x every pixel of the small icons
 tests/wicimage_laws.rs::ico_png_rejected_color_type_depth_matrix_is_exact exhaustive WICIMAGE.ICO.PNG.BAD | every color type 0..8 x every depth 1..16
-tests/wicimage_laws.rs::ico_png_entries_convert_to_bgra_pixels exhaustive WICIMAGE.ICO.PNG | the fixed png-in-ico probe entries, every pixel
+tests/wicimage_laws.rs::ico_png_entries_convert_to_bgra_pixels exhaustive WICIMAGE.ICO.PNG | the conversion lattice: widths 1-2 x heights 1-2 of distinct byte values in RGBA and gray+alpha color types, every pixel's reordering/expansion exact
 tests/wicimage_laws.rs::ico_frame_order_matches_distance_scores_and_shell_sort exhaustive WICIMAGE.ICO.ORDER | the entry kind combinations x order permutations
 tests/wicimage_laws.rs::ico_png_bmp_pair_order_and_starvation_are_exact exhaustive WICIMAGE.ICO.ORDER.PNG.PAIR WICIMAGE.ICO.PNG.AFTER.WIDER | every pair on the width/height/depth lattice 1..4 x both directory orders
 tests/wicimage_laws.rs::ico_short_bmp_files_follow_exact_cut_boundaries exhaustive WICIMAGE.ICO.SHORT | every cut of a one-BMP icon file
@@ -1582,7 +1582,7 @@ tests/laws_opengl.rs::aliased_line_stepped_rasterizer_is_exact exhaustive GL.RAS
 tests/laws_opengl.rs::line_stipple_counters_and_coverage_are_exact exhaustive GL.RASTER.LINE.STIPPLE | factors 1..255 x five patterns x every counter position to 32x factor
 tests/laws_opengl.rs::thin_smooth_line_general_path_is_exact exhaustive GL.RASTER.LINE.SMOOTH | the six endpoint/color cases of the table x every fragment x the color channels
 tests/laws_opengl.rs::smooth_line_fast_general_routing_is_exact exhaustive GL.RASTER.LINE.SMOOTH | the routing configurations x both line rasterizers over their fragment lattices
-tests/laws_opengl.rs::smooth_line_flat_fog_depth_route_to_aliased exhaustive GL.RASTER.LINE.SMOOTH | the fixed probe frames: flat-shaded, fogged and depth-tested smooth lines routed to aliased
+tests/laws_opengl.rs::smooth_line_flat_fog_depth_route_to_aliased exhaustive GL.RASTER.LINE.SMOOTH | the routing lattice: the full 2^3 cube of flat shading x fog x depth test, each frame compared against the antialiased smooth reference and the decisive controls
 tests/laws_opengl.rs::smooth_line_color_index_coverage_bits_are_exact exhaustive GL.RASTER.LINE.SMOOTH | the three endpoint/index cases of the table x every fragment
 tests/laws_opengl.rs::narrow_smooth_line_fast_path_is_exact exhaustive GL.RASTER.LINE.SMOOTH | the four endpoint/color cases of the table x every fragment x the 256 step positions
 tests/laws_opengl.rs::narrow_smooth_line_dither_is_exact exhaustive GL.RASTER.LINE.SMOOTH | the endpoint/color case set x every fragment x the 256 positions with dithering
@@ -1626,7 +1626,7 @@ tests/laws_opengl.rs::polygon_mode_dispatch_follows_facing_after_culling exhaust
 tests/laws_opengl.rs::polygon_mode_flat_corners_are_the_provoking_color exhaustive GL.RASTER.POLYGON.MODE | the polygon mode/plain combinations x the vertex colors
 tests/laws_opengl.rs::polygon_mode_offsets_follow_the_fan_triangles exhaustive GL.RASTER.POLYGON.MODE | every corner of the fan lattice
 tests/laws_opengl.rs::polygon_mode_point_offsets_follow_the_fan_triangles exhaustive GL.RASTER.POLYGON.MODE | every corner of the fan lattice
-tests/laws_opengl.rs::polygon_mode_stipple_restarts_at_each_polygon exhaustive GL.RASTER.POLYGON.MODE | the fixed probe: two triangles of one begin/end, stipple counter restarting per polygon
+tests/laws_opengl.rs::polygon_mode_stipple_restarts_at_each_polygon exhaustive GL.RASTER.POLYGON.MODE | the stipple lattice: the patterns 0x1f1f, 0xaaaa and 0x00ff over two-triangle begins, each compared against independently drawn line loops whose counters restart per polygon
 tests/laws_opengl.rs::polygon_mode_wide_and_smooth_edges_draw_as_a_line_loop exhaustive GL.RASTER.POLYGON.MODE | the vertex configurations x the line setup variants x both triangles
 tests/laws_opengl.rs::display_list_native_case_matrix_is_exact native GL.LIST
 tests/laws_opengl.rs::texture_environment_arithmetic_is_exhaustive exhaustive GL.RASTER.TEXTURE | every environment mode x base format x scale combination
@@ -1638,7 +1638,7 @@ tests/laws_opengl.rs::generated_texture_coordinates_are_exact exhaustive GL.RAST
 tests/laws_opengl.rs::textured_points_sample_the_vertex_coordinates exhaustive GL.RASTER.TEXTURE.PRIM | the point size lattice x the sample positions over 64 frames
 tests/laws_opengl.rs::textured_images_sample_the_raster_position_coordinates exhaustive GL.RASTER.TEXTURE.PRIM | the raster position lattice x the image pixel positions over 64 frames
 tests/laws_opengl.rs::textured_aliased_lines_step_along_the_major_axis exhaustive GL.RASTER.TEXTURE.PRIM | the line endpoint/coordinate cases x every scanline over 64 frames
-tests/laws_opengl.rs::color_index_primitives_are_never_textured exhaustive GL.RASTER.TEXTURE.PRIM | the fixed probe frames: textured and untextured color-index primitives
+tests/laws_opengl.rs::color_index_primitives_are_never_textured exhaustive GL.RASTER.TEXTURE.PRIM | the primitive lattice: point, line, triangle, quad and polygon, each framed with and without the texture — identical in color-index mode — with the RGBA control proving the texture decisive there
 tests/laws_opengl.rs::vertex_array_native_case_matrix_is_exact native GL.ARRAY
 tests/laws_opengl.rs::texture_native_case_matrix_is_exact native GL.RASTER.TEXTURE GL.RASTER.TEXTURE.FAST GL.RASTER.TEXTURE.FILTER GL.RASTER.TEXTURE.PRIM
 tests/laws_opengl.rs::smooth_and_polygon_mode_native_case_matrix_is_exact native GL.POLYGON.SMOOTH GL.RASTER.LINE.SMOOTH GL.RASTER.LINE.SMOOTH.BLEND GL.RASTER.LINE.SMOOTH.WIDE GL.RASTER.LINE.STIPPLE GL.RASTER.POLYGON.MODE GL.RASTER.TIE

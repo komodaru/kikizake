@@ -7310,6 +7310,35 @@ gl glDepthFunc 0x207
     assert_eq!(depth_pos, smooth_pos, "depth-tested smooth line at the antialiased positions");
     assert!(depth_px.iter().all(|(_, _, c)| c == "ff0000ff"), "uniform first-end red");
     assert_ne!(smooth_depth, smooth_smooth, "no color interpolation without shading");
+
+    // the full routing lattice: every combination of flat shading, fog and the depth test —
+    // the line routes to the aliased pipeline exactly when any of the three holds, drawn at
+    // the antialiased positions in the first end's (fogged) color either way
+    for flat in [false, true] {
+        for fogged in [false, true] {
+            for depth in [false, true] {
+                let mut prefix = String::from("gl glEnable 0xb20\n");
+                if flat {
+                    prefix += "gl glShadeModel 0x1d00\n";
+                }
+                if fogged {
+                    prefix += fog;
+                }
+                if depth {
+                    prefix += "gl glEnable 0xb71\ngl glDepthFunc 0x207\n";
+                }
+                let px = pixels(&frame(&prefix, red, blue));
+                let pos: Vec<_> = px.iter().map(|(x, y, _)| (*x, *y)).collect();
+                assert_eq!(pos, smooth_pos, "flat {flat} fog {fogged} depth {depth}: positions");
+                if flat || fogged || depth {
+                    let want = if fogged { fogged_red.clone() } else { "ff0000ff".to_string() };
+                    assert!(px.iter().all(|(_, _, c)| *c == want), "flat {flat} fog {fogged} depth {depth}: uniform {want}: {px:?}");
+                } else {
+                    assert!(px.iter().any(|(_, _, c)| c != "ff0000ff"), "the unrouted line is coverage-blended");
+                }
+            }
+        }
+    }
 }
 
 /// An antialiased line in color-index mode takes the general path and its coverage lands in
@@ -9425,7 +9454,21 @@ glerr"
 /// a frame with the texture enabled and bound is pixel for pixel the frame without it.
 #[test]
 fn color_index_primitives_are_never_textured() {
-    let frame = |texture: &str| {
+    // the primitive lattice: a point, a line, a triangle, a quad and a polygon, each framed
+    // with the texture enabled and without — in color index mode the frames are identical
+    let prims: [(u32, &[[f32; 2]], &[[f32; 2]]); 5] = [
+        (0, &[[8.0, 8.0]], &[[0.5, 0.5]]),
+        (1, &[[2.0, 3.0], [13.0, 12.0]], &[[0.0, 0.0], [1.0, 1.0]]),
+        (4, &[[2.0, 2.0], [13.0, 4.0], [6.0, 13.0]], &[[0.0, 0.0], [1.0, 0.0], [0.5, 1.0]]),
+        (7, &[[3.0, 3.0], [12.0, 3.0], [12.0, 12.0], [3.0, 12.0]], &[[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]]),
+        (9, &[[4.0, 2.0], [12.0, 4.0], [13.0, 10.0], [7.0, 13.0], [3.0, 9.0]], &[[0.0, 0.0], [1.0, 0.0], [1.0, 0.6], [0.5, 1.0], [0.0, 0.7]]),
+    ];
+    let frame = |texture: &str, prim: u32, verts: &[[f32; 2]], texs: &[[f32; 2]]| {
+        let mut batch = format!("gl glBegin {prim}\n");
+        for (v, t) in zip_eq(verts.iter(), texs) {
+            batch += &format!("gl glTexCoord2f {} {}\ngl glVertex2f {} {}\n", t[0], t[1], v[0], v[1]);
+        }
+        batch += "gl glEnd\n";
         let out = gl_law_run(&format!(concat!(
             "glctx 8 choose 0x38 1 8 0 0 32 8
 ",
@@ -9439,30 +9482,25 @@ gl glMatrixMode 0x1700
 gl glClear 0x4000
 gl glIndexi 9
 ",
-            "gl glBegin 4
-gl glTexCoord2f 0 0
-gl glVertex2f 2 2
-gl glTexCoord2f 1 0
-gl glVertex2f 13 4
-gl glTexCoord2f 0.5 1
-gl glVertex2f 6 13
-gl glEnd
-",
+            "{batch}",
             "glread 0 0 16 16 0x1900 0x1405 1024
 glerr"
-        ), texture = texture));
+        ), texture = texture, batch = batch));
         out.iter().find_map(|line| line.strip_prefix("read ")).unwrap().to_string()
     };
-    let textured = frame(concat!(
+    let texture_on = concat!(
         "gltex 3553 0 4 4 4 0 0x1908 0x1401 23 64
 gl glTexParameteri 3553 10241 9728
 gl glTexParameteri 3553 10240 9728
 gl glEnable 3553
 "
-    ));
-    let plain = frame("");
-    assert_eq!(textured, plain, "color index output must not depend on the texture");
-    assert!(textured.chars().any(|c| c == '9'), "the triangle's index 9 must be drawn");
+    );
+    for (prim, verts, texs) in &prims {
+        let textured = frame(texture_on, *prim, verts, texs);
+        let plain = frame("", *prim, verts, texs);
+        assert_eq!(textured, plain, "prim {prim}: color index output must not depend on the texture");
+        assert!(textured.chars().any(|c| c == '9'), "prim {prim}: the index 9 must be drawn");
+    }
     // the same triangle in RGBA mode IS textured: the frames differ, so the comparison above
     // is decisive
     let rgba = gl_law_run(concat!(
@@ -9829,19 +9867,24 @@ gl glColor3f 1 0 0
     };
     let t1: [[f32; 3]; 3] = [[-0.8, -0.7, 0.0], [0.75, -0.7, 0.0], [0.0, -0.1, 0.0]];
     let t2: [[f32; 3]; 3] = [[-0.8, 0.15, 0.0], [0.75, 0.15, 0.0], [0.0, 0.8, 0.0]];
-    let pair = gl_law_run(&format!("{head}gl glBegin 4
+    // the stipple lattice: patterns of different periods, each over the batched pair against
+    // the separate loops — the restart must hold whatever the counter's period is
+    for pattern in ["0x1f1f", "0xaaaa", "0x00ff"] {
+        let head = head.replace("0x1f1f", pattern);
+        let pair = gl_law_run(&format!("{head}gl glBegin 4
 {}{}gl glEnd
 glread 0 0 16 16 0x1908 0x1401 1024
 glerr", verts(&t1), verts(&t2)));
-    // The oracle: each triangle as its own line loop, the stipple counter restarting with the
-    // begin — as the polygon-mode pair must.
-    let loops = gl_law_run(&format!("{head}gl glBegin 2
+        // The oracle: each triangle as its own line loop, the stipple counter restarting with the
+        // begin — as the polygon-mode pair must.
+        let loops = gl_law_run(&format!("{head}gl glBegin 2
 {}gl glEnd
 gl glBegin 2
 {}gl glEnd
 glread 0 0 16 16 0x1908 0x1401 1024
 glerr", verts(&t1), verts(&t2)));
-    assert_eq!(pair, loops, "stipple restarts per polygon");
+        assert_eq!(pair, loops, "stipple {pattern} restarts per polygon");
+    }
 }
 
 /// GL_POLYGON_OFFSET_POINT offsets the corners alike, each corner the offset of the edge from
@@ -12882,12 +12925,40 @@ fn pack_swap_bytes_reverses_two_and_four_byte_elements() {
 /// positions while leaving bytes outside the image untouched.
 #[test]
 fn pixel_pack_layout_positions_are_exact() {
-    let out = gl_law_run(concat!(
-        "gl glPixelStorei 0xd02 3\ngl glPixelStorei 0xd03 1\ngl glPixelStorei 0xd04 1\ngl glPixelStorei 0xd05 4\n",
-        "gl glClearColor 0.5 0 0 1\ngl glClear 0x4000\n",
-        "glread 0 0 2 2 0x1903 0x1401 16\nglerr"
-    ));
-    assert_eq!(&out[1..], ["read cccccccccc8080cccc8080cccccccccc", "glerr 0"]);
+    let mut body = String::from("gl glClearColor 0.5 0 0 1\ngl glClear 0x4000\n");
+    let mut combos = Vec::new();
+    for rl in [0i64, 2, 3, 4] {
+        for sr in 0..3i64 {
+            for sp in 0..3i64 {
+                for a in [1i64, 2, 4, 8] {
+                    combos.push((rl, sr, sp, a));
+                    body += &format!(
+                        "gl glPixelStorei 0xd02 {rl}\ngl glPixelStorei 0xd03 {sr}\ngl glPixelStorei 0xd04 {sp}\ngl glPixelStorei 0xd05 {a}\nglread 0 0 2 2 0x1903 0x1401 32\n"
+                    );
+                }
+            }
+        }
+    }
+    body += "glerr";
+    let out = gl_law_run(&body);
+    let reads: Vec<&str> = out.iter().filter_map(|l| l.strip_prefix("read ")).collect();
+    assert_eq!(reads.len(), combos.len(), "{out:?}");
+    for (&(rl, sr, sp, a), got) in zip_eq(combos.iter(), &reads) {
+        // one-component elements: a row of l elements padded so each row starts a multiple
+        // of the alignment; the image starts after the skipped rows and pixels
+        let l = if rl > 0 { rl as usize } else { 2 };
+        let k = if a == 1 { l } else { a as usize * l.div_ceil(a as usize) };
+        let start = sp as usize + sr as usize * k;
+        let mut want = [b'c'; 64];
+        for j in 0..2usize {
+            for i in 0..2usize {
+                let at = start + j * k + i;
+                want[at * 2] = b'8';
+                want[at * 2 + 1] = b'0';
+            }
+        }
+        assert_eq!(String::from_utf8_lossy(&want), *got, "rl {rl} sr {sr} sp {sp} a {a}");
+    }
 }
 
 /// GL_ACCUM_BUFFER_BIT fills every accumulation channel with the clear-accum value, which
@@ -12920,20 +12991,61 @@ fn accumulation_operation_recurrence_is_exact() {
 
 /// 32-bit accumulation channels use signed 16-bit steps: a clear value of one stops at K-1,
 /// ADD wraps past the signed range instead of saturating, and RETURN truncates on this format.
+/// The enumeration is the clear-value lattice (negative wrap included) times the ADD lattice,
+/// and the LOAD-then-op sequences over the value lattice on a white framebuffer; the oracle
+/// rebuilds the measured channel recurrence — acc_max 32767, signed 16-bit wrapping, truncating
+/// float conversions in their exact operation order — and the truncating RETURN of this format.
 #[test]
 fn accumulation_fixed_point_steps_and_wrapping_are_exact() {
-    let out = gl_law_run(concat!(
-        "gl glClearAccum 1 0 0 1\ngl glClear 0x200\n",
-        "gl glAccum 0x102 1\nglread 0 0 1 1 0x1908 0x1401 4\nglerr"
-    ));
-    assert_eq!(&out[1..], ["read fe0000ff", "glerr 0"]);
-
-    let out = gl_law_run(concat!(
-        "gl glClearAccum 1 1 1 1\ngl glClear 0x200\n",
-        "gl glAccum 0x104 0.1\ngl glAccum 0x102 1\n",
-        "glread 0 0 1 1 0x1908 0x1401 4\nglerr"
-    ));
-    assert_eq!(&out[1..], ["read 000000ff", "glerr 0"]);
+    let max = 32767.0f32;
+    let cm = 255.0f32;
+    let wrap = |v: i64| (v + 32768).rem_euclid(65536) - 32768;
+    let clear_fixed = |c: f32| wrap((c * max).trunc().min(max - 1.0) as i64);
+    let scaled = |v: f32, fb: u32| v * (fb as f32 * (max / cm));
+    let ret_byte = |a: i64, v: f32| {
+        let x = a as f32 * (v / max) * cm;
+        x.trunc().clamp(0.0, cm) as u8
+    };
+    let mut body = String::new();
+    let mut cases: Vec<(String, [u8; 3])> = Vec::new();
+    // group A: the clear lattice times ADD — signed wrapping past both ends
+    for c in [-1.0f32, -0.75, -0.5, -0.0001, 0.0, 0.5, 0.9999, 1.0] {
+        for v in [-1.5f32, -1.0, -0.5, 0.25, 0.5, 1.0, 2.0] {
+            let a0 = clear_fixed(c);
+            let a = wrap(a0 + (v * max + 0.5).trunc() as i64);
+            let px = [ret_byte(a, 1.0); 3];
+            cases.push((format!("add {c} {v}"), px));
+            body += &format!(
+                "gl glClearAccum {c} {c} {c} 1\ngl glClear 0x200\ngl glAccum 0x104 {v}\ngl glAccum 0x102 1\nglread 0 0 1 1 0x1908 0x1401 4\n"
+            );
+        }
+    }
+    // group B: white framebuffer, LOAD then ACCUM/MULT/ADD over the value lattice
+    for v1 in [0.25f32, 0.5, 1.0, 1.5] {
+        for (op, name) in [(0x100u32, "accum"), (0x103, "mult"), (0x104, "addop")] {
+            for v2 in [-1.0f32, -0.5, 0.5, 1.0, 2.0] {
+                let a0 = wrap(scaled(v1, 255).trunc() as i64);
+                let a = match op {
+                    0x100 => wrap(a0 + scaled(v2, 255).trunc() as i64),
+                    0x103 => wrap((a0 as f32 * v2).trunc() as i64),
+                    _ => wrap(a0 + (v2 * max + 0.5).trunc() as i64),
+                };
+                let px = [ret_byte(a, 1.0); 3];
+                cases.push((format!("{name} {v1} {v2}"), px));
+                body += &format!(
+                    "gl glClearAccum 0 0 0 1\ngl glClear 0x200\ngl glClearColor 1 1 1 1\ngl glClear 0x4000\ngl glAccum 0x101 {v1}\ngl glAccum 0x{op:x} {v2}\ngl glAccum 0x102 1\nglread 0 0 1 1 0x1908 0x1401 4\n"
+                );
+            }
+        }
+    }
+    body += "glerr";
+    let out = gl_law_run(&body);
+    let reads: Vec<&str> = out.iter().filter_map(|l| l.strip_prefix("read ")).collect();
+    assert_eq!(reads.len(), cases.len(), "{out:?}");
+    for ((name, px), got) in zip_eq(cases.iter(), &reads) {
+        assert_eq!(&format!("{:02x}{:02x}{:02x}ff", px[0], px[1], px[2]), got, "{name}");
+    }
+    assert_eq!(out.last().unwrap(), "glerr 0");
 }
 
 fn float_seed_in(lo: f32, hi: f32) -> i64 {
@@ -12944,23 +13056,39 @@ fn float_seed_in(lo: f32, hi: f32) -> i64 {
 }
 
 /// depth fragments are compared with the existing buffer under GL_LESS and written only while the
-/// depth mask is enabled; equal depth fails LESS and a smaller depth passes.
+/// depth mask is enabled; equal depth fails LESS and a smaller depth passes. The enumeration is
+/// every ordered pair of the low/middle/high depth ranges, equal pairs included: the second draw
+/// passes exactly when its depth is the smaller.
 #[test]
 fn depth_less_and_write_mask_control_framebuffer_writes() {
-    let mid = float_seed_in(0.4, 0.6);
-    let low = float_seed_in(0.1, 0.3);
-    let body = format!(
-        "gl glEnable 0xb71\ngl glDepthFunc 0x201\ngl glClearDepth 1\ngl glClear 0x100\n\
-         gl glColor3f 1 0 0\ngl glRasterPos2f -1 -1\ngldraw 1 1 0x1902 0x1406 {mid} 4\n\
-         gl glColor3f 0 1 0\ngl glRasterPos2f -1 -1\ngldraw 1 1 0x1902 0x1406 {mid} 4\n\
-         glread 0 0 1 1 0x1908 0x1401 4\n\
-         gl glColor3f 0 0 1\ngl glRasterPos2f -1 -1\ngldraw 1 1 0x1902 0x1406 {low} 4\n\
-         glread 0 0 1 1 0x1908 0x1401 4\n\
-         gl glDepthMask 0\ngl glColor3f 1 1 0\ngl glClearDepth 0.9\ngl glClear 0x100\n\
-         glread 0 0 1 1 0x1908 0x1401 4\nglerr"
-    );
+    let ranges = [(0.1, 0.3), (0.4, 0.6), (0.7, 0.9)];
+    let depths: Vec<i64> = ranges.iter().map(|&(a, b)| float_seed_in(a, b)).collect();
+    let mut body = String::from("gl glEnable 0xb71\ngl glDepthFunc 0x201\n");
+    let mut combos = Vec::new();
+    for first in 0..3 {
+        for second in 0..3 {
+            combos.push((first, second));
+            body += "gl glClearDepth 1\ngl glClear 0x100\n";
+            body += &format!("gl glColor3f 1 0 0\ngl glRasterPos2f -1 -1\ngldraw 1 1 0x1902 0x1406 {} 4\n", depths[first]);
+            body += &format!("gl glColor3f 0 1 0\ngl glRasterPos2f -1 -1\ngldraw 1 1 0x1902 0x1406 {} 4\n", depths[second]);
+            body += "glread 0 0 1 1 0x1908 0x1401 4\n";
+        }
+    }
+    body += "gl glDepthMask 0\ngl glColor3f 1 1 0\ngl glClearDepth 0.9\ngl glClear 0x100\n";
+    body += "glread 0 0 1 1 0x1908 0x1401 4\nglerr";
     let out = gl_law_run(&body);
-    assert_eq!(&out[1..], ["read ff0000ff", "read 0000ffff", "read 0000ffff", "glerr 0"]);
+    let reads: Vec<&str> = out.iter().filter_map(|l| l.strip_prefix("read ")).collect();
+    assert_eq!(reads.len(), combos.len() + 1, "{out:?}");
+    for (&(first, second), got) in zip_eq(combos.iter(), &reads[..combos.len()]) {
+        // GL_LESS: the second (green) draw passes exactly when its depth is the smaller,
+        // otherwise the first draw's red stays
+        let want = if second < first { "00ff00ff" } else { "ff0000ff" };
+        assert_eq!(&want, got, "first {first} second {second}");
+    }
+    // the depth mask probe: with the mask off the depth clear cannot reset the buffer; the
+    // color the last comparison left is untouched either way
+    assert_eq!(reads[combos.len()], "ff0000ff");
+    assert_eq!(out.last().unwrap(), "glerr 0");
 }
 
 /// non-finite floating-point image components draw as zero for NaN and clamp infinity to one.
@@ -13370,22 +13498,99 @@ fn depth_never_rejects_every_fragment() {
     assert_eq!(&out[1..], ["read ff", "glerr 0"]);
 }
 
+
+
+
+
+
+/// the zoomed image coverage lattice: raster positions straddling the pixel-center boundaries
+/// cross positive, fractional, and negative zooms. The oracle rebuilds the measured half-open
+/// rectangle rules — color columns take centers in [x0, x1), depth columns in (x0, x1], rows
+/// always (y0, y1] — pixel by pixel over a fixed readback window.
 #[test]
 fn draw_pixel_zoom_rectangle_rules_are_exact() {
     let seed = 23i64;
-    let b = generated_bytes(seed, 8);
-    let one = format!("{:02x}{:02x}{:02x}ff", b[0], b[1], b[2]);
-    let two = format!("{:02x}{:02x}{:02x}ff", b[4], b[5], b[6]);
-    let out = gl_law_run(&format!(
-        "gl glPixelStorei 0xcf5 1\ngl glRasterPos2f -1 -1\ngl glPixelZoom 2 2\ngldraw 1 1 0x1908 0x1401 {seed} 4\nglread 0 0 2 2 0x1908 0x1401 16\nglerr"
-    ));
-    let rep = one.repeat(2);
-    assert_eq!(&out[1..], [format!("read {rep}{rep}"), "glerr 0".to_string()]);
-
-    let out = gl_law_run(&format!(
-        "gl glPixelStorei 0xcf5 1\ngl glRasterPos2f -1 -1\ngl glPixelZoom 0.5 1\ngldraw 2 1 0x1908 0x1401 {seed} 8\nglread 0 0 2 1 0x1908 0x1401 8\nglerr"
-    ));
-    assert_eq!(&out[1..], [format!("read {two}000000ff"), "glerr 0".to_string()]);
+    let b = generated_bytes(seed, 16);
+    let zdepth = float_seed_in(0.4, 0.6);
+    // window coordinate w maps to ndc w / 8 - 1 in the 16-wide viewport
+    let ndc = |w: f64| w / 8.0 - 1.0;
+    let coverage = |rx: f64, ry: f64, zx: f64, zy: f64, i: usize, j: usize, depth: bool| -> Vec<(i64, i64)> {
+        let (xa, xb) = (rx + zx * i as f64, rx + zx * (i + 1) as f64);
+        let (ya, yb) = (ry + zy * j as f64, ry + zy * (j + 1) as f64);
+        let (x0, x1) = (xa.min(xb), xa.max(xb));
+        let (y0, y1) = (ya.min(yb), ya.max(yb));
+        let mut out = Vec::new();
+        for y in (y0.floor() as i64).max(0)..=(y1.ceil() as i64).min(15) {
+            for x in (x0.floor() as i64).max(0)..=(x1.ceil() as i64).min(15) {
+                let (cx, cy) = (x as f64 + 0.5, y as f64 + 0.5);
+                let in_x = if depth { cx > x0 && cx <= x1 } else { cx >= x0 && cx < x1 };
+                if in_x && cy > y0 && cy <= y1 {
+                    out.push((x, y));
+                }
+            }
+        }
+        out
+    };
+    let mut body = String::from("gl glPixelStorei 0xcf5 1\ngl glPixelStorei 0xd05 1\ngl glDepthFunc 0x201\n");
+    enum Combo {
+        Color { rx: f64, zx: f64, zy: f64 },
+        Depth { rx: f64, zx: f64, zy: f64 },
+    }
+    let mut combos = Vec::new();
+    for rx in [2.0, 2.25, 2.5, 3.0] {
+        for zx in [0.5, 1.5, 2.0, -1.0, -2.0] {
+            for zy in [1.5, -2.0] {
+                combos.push(Combo::Color { rx, zx, zy });
+                body += &format!(
+                    "gl glClearColor 0 0 0 1\ngl glClear 0x4000\ngl glRasterPos2f {} {}\ngl glPixelZoom {zx} {zy}\ngldraw 2 2 0x1908 0x1401 {seed} 16\nglread 0 0 9 7 0x1908 0x1401 {}\n",
+                    ndc(rx), ndc(2.0), 9 * 7 * 4
+                );
+            }
+        }
+    }
+    for rx in [2.0, 2.5] {
+        for zx in [2.0, -1.0] {
+            let zy = 1.5f64;
+            combos.push(Combo::Depth { rx, zx, zy });
+            body += &format!(
+                "gl glEnable 0xb71\ngl glDepthFunc 0x207\ngl glClearColor 0 0 0 1\ngl glClear 0x4000\ngl glRasterPos2f {} {}\ngl glPixelZoom {zx} {zy}\ngldraw 2 2 0x1902 0x1406 {zdepth} 16\nglread 0 0 9 7 0x1908 0x1401 {}\n",
+                ndc(rx), ndc(2.0), 9 * 7 * 4
+            );
+        }
+    }
+    body += "gl glPixelZoom 1 1\nglerr";
+    let out = gl_law_run(&body);
+    let reads: Vec<&str> = out.iter().filter_map(|l| l.strip_prefix("read ")).collect();
+    assert_eq!(reads.len(), combos.len(), "{out:?}");
+    for (combo, got) in zip_eq(combos.iter(), &reads) {
+        let (rx, zx, zy, depth) = match combo {
+            Combo::Color { rx, zx, zy } => (*rx, *zx, *zy, false),
+            Combo::Depth { rx, zx, zy } => (*rx, *zx, *zy, true),
+        };
+        let mut want = vec![(0u8, 0u8, 0u8, true); 9 * 7];
+        for j in 0..2usize {
+            for i in 0..2usize {
+                for (x, y) in coverage(rx, 2.0, zx, zy, i, j, depth) {
+                    if (0..9).contains(&x) && (0..7).contains(&y) {
+                        let at = y as usize * 9 + x as usize;
+                        want[at] = (b[(j * 2 + i) * 4], b[(j * 2 + i) * 4 + 1], b[(j * 2 + i) * 4 + 2], false);
+                    }
+                }
+            }
+        }
+        if depth {
+            // depth image fragments carry the white raster color, so the color buffer records
+            // the coverage whatever the depth values are; compare the covered/cleared pattern
+            let covered: Vec<bool> = want.iter().map(|p| !p.3).collect();
+            for k in 0..63usize {
+                let is_drawn = &got[k * 8..k * 8 + 8] == "ffffffff";
+                assert_eq!(covered[k], is_drawn, "rx {rx} zx {zx} depth at {k}: {got}");
+            }
+        } else {
+            let hexed: String = want.iter().map(|&p| if p.3 { "000000ff".to_string() } else { format!("{:02x}{:02x}{:02x}ff", p.0, p.1, p.2) }).collect();
+            assert_eq!(&hexed, got, "rx {rx} zx {zx} zy {zy}");
+        }
+    }
 }
 
 /// A filled triangle's depth buffer is the measured fixed-point plane walk exactly. The

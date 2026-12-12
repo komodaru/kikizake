@@ -2014,6 +2014,24 @@ fn dc_metadata_and_outside_pixels_follow_the_table() {
     let out = run("dd\nddsurf 0 3 2 565\nddgetdc 0\ndcbpp 0\ndcget 0 -1 0\ndcpix 0 3 0 #ffffff\n");
     assert!(out.iter().any(|l| l == "dcbpp 32 16 3 2"), "{out:?}");
     assert_eq!(out.iter().filter(|l| *l == "pixel invalid").count(), 2, "{out:?}");
+
+    // the bounds lattice: every position of a ring around the 3x2 surface — inside valid,
+    // outside invalid, the boundary exactly at the surface's edges
+    let mut text = String::from("dd\nddsurf 0 3 2 32\nddgetdc 0\n");
+    let mut positions = Vec::new();
+    for y in -1..4i64 {
+        for x in -1..5i64 {
+            positions.push((x, y));
+            text += &format!("dcget 0 {x} {y}\n");
+        }
+    }
+    let out = run(&text);
+    let gets: Vec<&str> = out.iter().filter(|l| l.starts_with("pixel ")).map(String::as_str).collect();
+    assert_eq!(gets.len(), positions.len(), "{out:?}");
+    for (&(x, y), got) in zip_eq(positions.iter(), &gets) {
+        let inside = (0..3).contains(&x) && (0..2).contains(&y);
+        assert_eq!(*got == "pixel invalid", !inside, "at {x},{y}");
+    }
 }
 
 /// BltFast with both key flags applies only the source key; GDI rectangle fills normalize

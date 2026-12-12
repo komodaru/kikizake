@@ -154,6 +154,30 @@ proptest! {
 fn a_covering_triangle_draws_every_pixel() {
     assert!(draw(&[[(-1.0, -1.0), (40.0, -1.0), (-1.0, 40.0)]]).iter().all(|&v| v == 16));
     assert!(draw(&[[(2.0, 2.0), (2.0, 2.0), (9.0, 9.0)]]).iter().all(|&v| v == 0));
+
+    // the covering lattice: the right triangle with its corner in each orientation around
+    // the target, margins from touching the edge to far past it, covers every pixel once
+    for corner in 0..4 {
+        for margin in [0.0f32, 1.0, 8.0] {
+            // the proven top-left cover, mirrored about the target's center in x, y or both
+            let far = 40.0 + margin;
+            let base = [(-margin, -margin), (far, -margin), (-margin, far)];
+            let tri: Vec<(f32, f32)> = base.iter().map(|&(x, y)| {
+                let x = if corner % 2 == 1 { 16.0 - x } else { x };
+                let y = if corner >= 2 { 16.0 - y } else { y };
+                (x, y)
+            }).collect();
+            let tri = [tri[0], tri[1], tri[2]];
+            assert!(draw(&[tri]).iter().all(|&v| v == 16), "corner {corner} margin {margin}: {tri:?}");
+        }
+    }
+    // degenerate triangles at a grid of positions draw nothing: points and zero-area lines
+    for x in [2.0f32, 8.0, 13.0] {
+        for y in [2.0f32, 8.0, 13.0] {
+            assert!(draw(&[[(x, y), (x, y), (x, y)]]).iter().all(|&v| v == 0), "point {x},{y}");
+            assert!(draw(&[[(x, y), (x, y), (x + 5.0, y + 5.0)]]).iter().all(|&v| v == 0), "line {x},{y}");
+        }
+    }
 }
 
 /// the red bytes of a draw (topology top) of vertices given in clip space

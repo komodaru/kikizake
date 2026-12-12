@@ -317,7 +317,7 @@ fn png_native_format_table_is_exhaustive() {
 /// reconstructs exactly the rows it encoded.
 #[test]
 fn png_idat_joining_and_five_filters_are_exact() {
-    let raw: Vec<Vec<u8>> = (0..2).map(|y| (0..9u8).map(|x| x * 31 + y * 47 + 5).collect()).collect();
+    let raw: Vec<Vec<u8>> = (0..2).map(|y| (0..9u8).map(|x| x.wrapping_mul(31).wrapping_add(y * 47 + 5)).collect()).collect();
     for filter in 0..=4u8 {
         let filtered = kikizake::generators::wicimage_png_filter(&raw, 1, &[filter]);
         let f = png_test_file(9, 2, 8, 0, false, &[], &filtered);
@@ -562,6 +562,25 @@ fn gif_frames_and_color_tables_are_exact() {
     assert_eq!(b.px, idx1);
     assert_eq!(a.pal.as_ref().unwrap(), &opaque_table(&global, 4));
     assert_eq!(b.pal.as_ref().unwrap(), &opaque_table(&local, 2));
+
+    // the size lattice: single frames over small widths and heights, with and without a
+    // local table — the pixels come back exactly and the table is the present one in full
+    for w in 1..=4u32 {
+        for h in 1..=3u32 {
+            for with_local in [false, true] {
+                let idx: Vec<u8> = (0..w * h).map(|i| (i % 3) as u8).collect();
+                let frames = [gif_frame(w, h, idx.clone(), with_local.then(|| local.clone()), None, false)];
+                let file = kikizake::generators::wicimage_gif(20, 20, Some(&global), 0, &frames);
+                let d = gif_decode(&file);
+                assert_eq!(d.frames.len(), 1, "w {w} h {h}");
+                let f = d.frames[0].clone().unwrap().pixels().unwrap();
+                assert_eq!((f.w, f.h, f.fmt), (w, h, "idx8"), "w {w} h {h} local {with_local}");
+                assert_eq!(f.px, idx, "w {w} h {h} local {with_local}");
+                let want = if with_local { opaque_table(&local, 2) } else { opaque_table(&global, 4) };
+                assert_eq!(f.pal.as_ref().unwrap(), &want, "w {w} h {h} local {with_local}");
+            }
+        }
+    }
 }
 
 /// GIF interlacing is exhaustive over small widths and heights: the four row passes are put
@@ -1760,6 +1779,50 @@ fn ico_png_entries_convert_to_bgra_pixels() {
     let file = ico_png_file(8, 4, &[0, 77, 99], &[]);
     let img = wi::decode(&file).unwrap().unwrap().frames[0].clone().unwrap().pixels().unwrap();
     assert_eq!(img.get(0, 0), [77, 77, 77, 99]);
+
+    // the conversion lattice: small widths and heights of distinct byte values — every
+    // pixel reorders RGBA into BGRA in place, gray+alpha expands the gray channel exactly
+    let sized = |w: u32, h: u32, ctype: u8, data: &[u8]| {
+        let png = kikizake::generators::wicimage_png(w, h, 8, ctype, false, &[], data, 1 << 16);
+        kikizake::generators::wicimage_ico(&[(w, h, 32, png)])
+    };
+    for w in 1..=2u32 {
+        for h in 1..=2u32 {
+            let mut data = Vec::new();
+            let mut pixels = Vec::new();
+            for row in 0..h {
+                data.push(0u8);
+                for col in 0..w {
+                    let base = (row * 16 + col * 4 + 1) as u8;
+                    data.extend_from_slice(&[base, base + 40, base + 80, base + 120]);
+                    pixels.push((col, row, [base + 80, base + 40, base, base + 120]));
+                }
+            }
+            let file = sized(w, h, 6, &data);
+            let img = wi::decode(&file).unwrap().unwrap().frames[0].clone().unwrap().pixels().unwrap();
+            assert_eq!((img.w, img.h), (w, h), "rgba w {w} h {h}");
+            for (x, y, want) in pixels {
+                assert_eq!(img.get(x, y), want, "rgba w {w} h {h} at {x},{y}");
+            }
+
+            let mut data = Vec::new();
+            let mut pixels = Vec::new();
+            for row in 0..h {
+                data.push(0u8);
+                for col in 0..w {
+                    let g = (row * 30 + col * 7 + 5) as u8;
+                    let a = (row * 11 + col * 50 + 3) as u8;
+                    data.extend_from_slice(&[g, a]);
+                    pixels.push((col, row, [g, g, g, a]));
+                }
+            }
+            let file = sized(w, h, 4, &data);
+            let img = wi::decode(&file).unwrap().unwrap().frames[0].clone().unwrap().pixels().unwrap();
+            for (x, y, want) in pixels {
+                assert_eq!(img.get(x, y), want, "gray w {w} h {h} at {x},{y}");
+            }
+        }
+    }
 }
 
 

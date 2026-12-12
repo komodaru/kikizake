@@ -4136,6 +4136,31 @@ fn aliased_clip_pixel_centers_and_transformed_bounds_follow_the_fill_rule() {
     let empty = zero.repeat(8);
     let row: String = [zero, zero, zero, red, red, red, red, zero].concat();
     assert_eq!(pixel_rows(&out), vec![empty, row], "{out:?}");
+
+    // the fill-rule lattice: clip edges straddling the pixel centers by quarters — a pixel is
+    // inside exactly when its center is in [x0, x1) x [y0, y1)
+    for x0 in [1.0f32, 1.25, 1.5, 2.5] {
+        for w in [1.5f32, 2.25, 3.0] {
+            for y0 in [0.0f32, 0.5] {
+                let x1 = x0 + w;
+                let y1 = y0 + 1.75;
+                let out = run(&format!(
+                    "d2target 8 3\nd2aa aliased\nd2clip {x0} {y0} {x1} {y1} aliased\nd2fill 0 0 8 3 255 0 0 255\nd2unclip\nd2read\n"
+                ));
+                let mut want = Vec::new();
+                for y in 0..3usize {
+                    let mut row = String::new();
+                    for x in 0..8usize {
+                        let inside = x as f32 + 0.5 >= x0 && (x as f32 + 0.5) < x1
+                            && y as f32 + 0.5 >= y0 && (y as f32 + 0.5) < y1;
+                        row += if inside { red } else { zero };
+                    }
+                    want.push(row);
+                }
+                assert_eq!(pixel_rows(&out), want, "clip {x0} {y0} {x1} {y1}");
+            }
+        }
+    }
 }
 
 /// An unbalanced clip constrains its frame, reports D2DERR_PUSH_POP_UNBALANCED at EndDraw, and a
