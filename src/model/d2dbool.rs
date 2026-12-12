@@ -1745,6 +1745,18 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
     let spans = |curve| lines.iter().zip(&parts).filter_map(move |(line, part)| {
         part.filter(|(part, _)| part.curve == curve).map(|_| (line.s, line.e))
     });
+    // Repeating a cubic and its exact reverse leaves a single hollow run
+    // when every copy traverses the same snapped spans in sweep order.
+    // Folds can change the grouping of the return spans on later passes.
+    let repeated_outline = outline_path && single_figure && !workspace.centered
+        && matches!(curves.as_slice(), [forward, reverse, rest @ ..]
+            if !rest.is_empty() && rest.len().is_multiple_of(2)
+                && forward.iter().eq(reverse.iter().rev())
+                && rest.chunks_exact(2).all(|pair| matches!(pair, [a, b] if a == forward && b == reverse)))
+        && parts.first().is_some_and(|first| first.is_some_and(|(_, direction)| {
+            parts.iter().all(|p| p.is_some_and(|(part, fwd)| (part.curve % 2 == 0) == (fwd == direction)))
+        }))
+        && spans(0).eq(spans(1).rev());
     let retraced = single_figure
         && match curves.as_slice() {
             [forward, reverse] if outline_path => forward.iter().eq(reverse.iter().rev()),
@@ -1762,7 +1774,7 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
             _ => false,
         }
         && parts.iter().all(Option::is_some);
-    let mut retraced_outline = retraced && outline_path;
+    let mut retraced_outline = (retraced || repeated_outline) && outline_path;
     let retraced_combine = retraced && combine_path;
     // (D2D.AREA.SHIFT: the points' common power of two taken out, every product and quotient
     // the same scaled by it, the answers scaled back exactly)
@@ -2540,10 +2552,11 @@ fn scan_outline(gs: &[&Geom], op: Op, tol: f32, emit_hollow: bool, scan: Outline
                     if retraced_combine && (coincident.len() != 4 || curved != 4 || part.is_none()) {
                         return Err(bad());
                     }
-                    if shared_curves && shared_projection.is_none() && !mixed_ellipse && !centered_path && !retraced_combine {
+                    if shared_curves && shared_projection.is_none() && !mixed_ellipse && !centered_path && !retraced_combine && !repeated_outline {
                         return Err(bad());
                     }
-                    let matches_reverse = curved == 2 && coincident.len() == 2 && !overlapping_spans;
+                    let matches_reverse = (curved == 2 || repeated_outline && curved == curves.len())
+                        && coincident.len() == curved && !overlapping_spans;
                     retraced_outline &= matches_reverse && part.is_some();
                     (part, collinear_path && matches_reverse || shared_curves && shared_projection.is_some())
                 };

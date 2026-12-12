@@ -1659,3 +1659,5 @@ tests/laws.rs::blit_codes_and_source_requirements exhaustive GDI.ROP3.LOWWORD GD
 tests/laws.rs::signed_copies_read_the_original_surface exhaustive GDI.BLT.NEGATIVE GDI.BLT.OVERLAP GDI.BLT.SRCOUT GDI.FMT.RAW
 tests/laws.rs::packed_color_channels exhaustive GDI.FMT.EXPAND GDI.FMT.NARROW
 tests/laws.rs::failed_creations_clear_the_slot exhaustive GDI.DIB.TWOBIT GDI.RGN.POLYGON
+tests/laws_d2d_opacity.rs::every_unit_translation_mask_weight exhaustive D2D.OPACITY
+tests/laws_d2d_retrace.rs::monotone_cubic_retraces_keep_every_subdivision exhaustive D2D.OUTLINE

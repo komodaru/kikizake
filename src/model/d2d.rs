@@ -5328,7 +5328,8 @@ impl D2d {
                     // through the inverse, within the bounded binary32 coordinate grid.
                     let dyadic_scale = |scale| matches!(scale, 0.5 | 1.0 | 2.0 | 4.0 | 8.0 | 16.0);
                     let dyadic_dpi = |dpi| matches!(dpi, 48.0 | 96.0 | 192.0 | 384.0);
-                    let within_grid = |v: f32| v.abs() <= 512.0 && (v * 16.0).fract() == 0.0;
+                    let on_grid = |v: f32, steps: f32| v.abs() <= 512.0 && (v * steps).fract() == 0.0;
+                    let within_grid = |v| on_grid(v, 16.0);
                     let power_of_two_extents = bmp.w.is_power_of_two() && bmp.h.is_power_of_two();
                     let translation_grid = if power_of_two_extents { 2048.0 } else { 4096.0 };
                     let between_weights = |scale: f32, offset: f32, round, visible: Option<(f64, i32, i32)>| {
@@ -5513,7 +5514,12 @@ impl D2d {
                         dst.into_iter().chain(world[4..].iter().copied()).all(within_grid)
                             && opacity_mask_affine_ratio_clear(source_to_device, origin, tg, &visible, rounding, &bmp, bounded_color)
                     };
-                    let exact_filter = (dyadic_dpi(bmp.dpi.0) && dyadic_dpi(bmp.dpi.1)
+                    // A unit translation of the full power-of-two bitmap preserves
+                    // every bit of the 1/256 weight grid through normalization.
+                    let translated = power_of_two_extents && source.is_none()
+                        && matches!(bmp.dpi, (96.0, 96.0)) && matches!(world, [1.0, 0.0, 0.0, 1.0, 0.0, 0.0])
+                        && matches!((sx, sy), (1.0, 1.0)) && dst.into_iter().all(|v| on_grid(v, 256.0));
+                    let exact_filter = translated || (dyadic_dpi(bmp.dpi.0) && dyadic_dpi(bmp.dpi.1)
                         && (axis_phase || affine_phase)) || separated_phase() || bounded_axis_phase();
                     if !exact_filter {
                         super::approx(open::D2D_RT)?;
