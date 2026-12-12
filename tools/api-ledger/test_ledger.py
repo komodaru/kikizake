@@ -91,6 +91,25 @@ class Rules(unittest.TestCase):
         self.assertEqual(rows["Windows.Win32.Graphics.Gdi.BitBlt"]["status"], build.TAGS[4])
         self.assertIn("runner/wicimage.c", rows["Windows.Win32.System.Com.ISequentialStream.Read"]["runner"])
 
+    def test_behavioral_depth_is_distinct_cases(self):
+        out = build.REPORT
+        with (out / "windows-evidence.csv").open(encoding="utf-8-sig", newline="") as f:
+            evidence = list(csv.DictReader(f))
+        # occurrences count observations, cases count the distinct cases behind them: a case
+        # exercising a name many times is still one case of behavioral depth
+        for r in evidence:
+            self.assertLessEqual(int(r["cases"]), int(r["occurrences"]))
+            self.assertGreaterEqual(int(r["cases"]), 1)
+        with (out / "windows-api.csv").open(encoding="utf-8-sig", newline="") as f:
+            rows = {r["id"]: r for r in csv.DictReader(f)}
+        depth = json.loads((out / "summary.json").read_text(encoding="utf8"))["behavioral_depth"]
+        observed = sum(1 for r in rows.values() if r["status"] == build.TAGS[4])
+        self.assertEqual(sum(depth.values()), observed)
+        # an unobserved name has no depth; BitBlt's golden binding runs over many blend cases
+        self.assertGreaterEqual(int(rows["Windows.Win32.Graphics.Gdi.BitBlt"]["x86_cases"]), 100)
+        zero = [r for r in rows.values() if r["status"] != build.TAGS[4]]
+        self.assertTrue(all(r["x86_cases"] == "0" and r["x64_cases"] == "0" for r in zero))
+
 
 if __name__ == "__main__":
     unittest.main()

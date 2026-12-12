@@ -64,7 +64,11 @@ package binaries. The report goes to `target/api-ledger/`.
   candidates separate. `coverage.csv` and `summary.json` group results by family,
   namespace and kind. These groups overlap.
 * `windows-evidence.csv` lists one example per API, architecture and evidence kind.
-  Occurrences count calls for traces and matched cases for golden bindings.
+  Occurrences count calls for traces and matched cases for golden bindings; cases count
+  the distinct cases behind them — the behavioral depth, reported per API as x86_cases and
+  x64_cases in `windows-api.csv` and as a distribution in the summary. The observation rate
+  and the behavioral depth are separate measurements: a name observed once has the same
+  weight in the rate as one exercised by hundreds of distinct inputs.
   `windows-inputs.csv` identifies the inputs by hash.
 * Extend the [recorded suites](../../spec/calls-suites.txt) or add a binding in
   `windows.py` backed by a Windows case. Confirm the result and review the diff

@@ -181,8 +181,10 @@ def collect(root, catalog):
                 sample,
                 f"{goldpath}/stdout.txt#L{gold[case][0]}",
                 result[:180],
+                set(),
             ]
         evidence[identity][0] += 1
+        evidence[identity][7].add((suite, case))
 
     for suite in sorted(set(recorded) | set(RULES)):
         digest = source_digest(root, suite)

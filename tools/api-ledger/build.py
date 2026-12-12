@@ -96,14 +96,16 @@ def generate(root, sha, metadata, out, base=None):
     modes = defaultdict(lambda: defaultdict(list))
     details = defaultdict(list)
     examples = []
-    for (k, arch, mode), (num, suite, case, cmd, loc, gold, result) in sorted(evidence.items()):
+    depth = defaultdict(lambda: defaultdict(set))
+    for (k, arch, mode), (num, suite, case, cmd, loc, gold, result, cases) in sorted(evidence.items()):
         modes[k][arch].append(mode)
-        examples.append((api_id(k), arch, mode, num, suite, case, cmd, loc, gold, result))
+        depth[k][arch] |= cases
+        examples.append((api_id(k), arch, mode, num, len(cases), suite, case, cmd, loc, gold, result))
         details[api_id(k)].append([arch, mode, num, case, cmd, loc, gold, result])
     csv_file(
         out,
         "windows-evidence",
-        "id arch mode occurrences sample_suite sample_case input record golden sample_result",
+        "id arch mode occurrences cases sample_suite sample_case input record golden sample_result",
         examples,
     )
     csv_file(out, "windows-inputs", "suite_arch cases runner_sha256 stdout_sha256 calls_sha256", checks)
@@ -137,11 +139,14 @@ def generate(root, sha, metadata, out, base=None):
             g["partial_only"] += int(status == 3)
             g["no_hit"] += int(status == 0)
         rows.append([group, typ, name, dll, status, a, b, loc, count])
-        flat.append([api_id(k), kind, ns, typ, name, dll, export, count, TAGS[status], a, b, loc, file, sha])
+        flat.append([
+            api_id(k), kind, ns, typ, name, dll, export, count, TAGS[status], a, b,
+            len(depth[k]["32"]), len(depth[k]["64"]), loc, file, sha,
+        ])
     csv_file(
         out,
         "windows-api",
-        "id kind namespace interface name dll entry_point definitions status x86 x64 runner metadata commit",
+        "id kind namespace interface name dll entry_point definitions status x86 x64 x86_cases x64_cases runner metadata commit",
         flat,
     )
     csv_file(
@@ -168,11 +173,18 @@ def generate(root, sha, metadata, out, base=None):
             for k, v in sorted(groups.items())
         ),
     )
+    distribution = Counter()
+    for k in cat.entries:
+        if state(cat.source.get(k, {}), modes[k]["32"] + modes[k]["64"]) != 4:
+            continue
+        n = len(depth[k]["32"] | depth[k]["64"])
+        distribution["1" if n == 1 else "2-4" if n <= 4 else "5+"] += 1
     summary = dict(
         commit=sha,
         metadata=VERSION,
         unmapped_candidates=len(cat.extra),
         groups=groups,
+        behavioral_depth=distribution,
         trace_quality=stats,
         inspected_arch_suites=len(checks),
     )
@@ -201,8 +213,17 @@ def generate(root, sha, metadata, out, base=None):
         )
     lines += [
         "",
-        "Windows results count names with at least one attributed observation. "
-        "These figures do not measure full implementation or proof coverage.",
+        "| Behavioral depth | APIs |",
+        "|---|---:|",
+        f"| observed in 1 distinct case | {distribution['1']:,} |",
+        f"| observed in 2-4 distinct cases | {distribution['2-4']:,} |",
+        f"| observed in 5 or more distinct cases | {distribution['5+']:,} |",
+        "",
+        "Windows results count names with at least one attributed observation. The behavioral "
+        "depth counts the distinct recorded cases exercising each observed name (either "
+        "architecture, x86_cases and x64_cases in windows-api.csv): an observation rate says "
+        "nothing about how much of a name's behavior the recordings cover, and neither figure "
+        "measures model agreement or proof coverage.",
         f"The **windows-api-ledger** artifact includes the offline index, CSV files and "
         f"{len(cat.extra)} unmapped candidates outside the denominator.",
     ]
