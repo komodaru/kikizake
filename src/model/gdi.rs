@@ -364,7 +364,7 @@ impl Gdi {
         }
         match t0 {
             "dib" => {
-                let k = usize::try_from(n(op, 1)?).map_err(|_| Fail::Bad)?;
+                let Ok(k) = usize::try_from(n(op, 1)?) else { return Err(Fail::Bad) };
                 let slot = self.slots.get_mut(k).ok_or(Fail::Bad)?;
                 let (w, h, bpp) = (n(op, 2)?, n(op, 3)?, n(op, 4)?);
                 let mut i = 5;
