@@ -1650,7 +1650,7 @@ tests/laws_gdipath_arc.rs::ellipse_controls_on_dyadic_rectangles exhaustive GP.P
 tests/laws_gdipath_arc.rs::empty_arc_and_pie_preserve_the_status_and_center exhaustive GP.PATH.ARC
 tests/laws_gdipath_arc.rs::arc_and_pie_follow_ellipse_tangents exhaustive GP.PATH.ARC
 tests/laws_gdiplus_reach.rs::vertical_brush_sine_window_is_exact exhaustive GP.BRUSH.LINEAR.SIN
-tests/laws_gdiplus_reach.rs::premultiplied_signed_words_are_exact exhaustive GP.CONV.NARROW.PREMULTIPLIED
+tests/laws_gdiplus_reach.rs::premultiplied_signed_words_are_exact exhaustive GP.CONV.NARROW.PREMULTIPLIED GP.CONV.WIDE
 src/d3d_proofs.rs::d3d9_cull_all_modes kani D3D9.CULL D3D9.CULL.BAD
 src/d3d_proofs.rs::d3d9_color_write_all_bits kani D3D9.COLORWRITE
 src/d3d_proofs.rs::d3d12_buffer_all_widths_and_alignments kani D3D12.ALLOC.BUFFER
@@ -1661,3 +1661,21 @@ tests/laws.rs::packed_color_channels exhaustive GDI.FMT.EXPAND GDI.FMT.NARROW
 tests/laws.rs::failed_creations_clear_the_slot exhaustive GDI.DIB.TWOBIT GDI.RGN.POLYGON
 tests/laws_d2d_opacity.rs::every_unit_translation_mask_weight exhaustive D2D.OPACITY
 tests/laws_d2d_retrace.rs::monotone_cubic_retraces_keep_every_subdivision exhaustive D2D.OUTLINE
+tests/laws_gdiplus_reach.rs::rgb_alpha_and_premultiplied_bytes exhaustive GP.CONV.KEEP GP.CONV.OPAQUE GP.CONV.PREMULTIPLIED.OPAQUE
+tests/laws_gdiplus_reach.rs::color_matrix_channel_pairs exhaustive GP.DRAW.MATRIX
+tests/laws_gdiplus_reach.rs::gamma_down_alpha_is_integer_source_over exhaustive GP.FILL.GAMMA.X64
+tests/laws_gdiplus.rs::lanes_lose_only_the_carry exhaustive GP.FILL.GAMMA.X86
+tests/laws_gpregion.rs::intersected_small_masks_round_trip exhaustive GP.PEN.INSET.REGION
+tests/laws_gpimage_grids.rs::nearest_and_bilinear_dyadic_grids exhaustive GP.DRAW.NEAREST GP.DRAW.BILINEAR
+tests/laws_gpimage_grids.rs::high_quality_binary_images exhaustive GP.DRAW.HQ_BILINEAR GP.DRAW.HQ_BICUBIC
+tests/laws_gpaffine.rs::linear_brush_projected_corners exhaustive GP.BRUSH.LINEAR
+tests/laws_gpaffine.rs::affine_inverse_and_composition exhaustive GP.MATRIX.X86 GP.MATRIX.X64
+tests/laws_gppath_grid.rs::parabolic_flattening_across_fixed_ranges exhaustive GP.PATH.FLATTEN GP.PATH.FLATTEN.BIG
+tests/laws_gppath_grid.rs::triangle_winding_sample_grid exhaustive GP.RASTER.FILL
+tests/laws_gppath_grid.rs::nominal_diamond_separating_axes exhaustive GP.PEN.NOMINAL
+tests/laws_gppath_grid.rs::aliased_lines_and_outlines_at_pixel_centers exhaustive GP.PEN.ALIASED GP.PEN.OUTLINE GP.PEN.EMPTY
+tests/laws_gppen_grid.rs::stroke_choice_by_principal_axis exhaustive GP.PEN.ONEPIXEL GP.PEN.WORLD
+tests/laws_gppen_grid.rs::perpendicular_join_and_cap_geometry exhaustive GP.PEN.WIDE GP.PEN.WIDE.CENTERED GP.PEN.WIDE.BAND GP.PEN.WIDE.JOIN
+tests/laws_gppen_grid.rs::periodic_dash_cells_and_bands exhaustive GP.PEN.DASH GP.PEN.WIDE.DASHED
+tests/laws_gppen_grid.rs::clipped_inset_strips exhaustive GP.PEN.INSET GP.PEN.INSET.PATH GP.PEN.INSET.DASHED
+tests/laws_gppen_grid.rs::diamond_walk_and_placement exhaustive GP.PEN.WIDE.ANCHOR.WALK GP.PEN.WIDE.ANCHOR.PLACE GP.PEN.WIDE.ANCHOR.OUTLINE

@@ -1,4 +1,4 @@
-//! Finite implementation checks for GdiPlus.Linear.sin_up and Conv.level_clamps.
+//! Finite implementation checks of GDI+ brushes, colors and blending.
 use kikizake::model::gdiplus::{Pf, Round, convert, level, to_argb};
 use kikizake::{model::gplinear, spec};
 
@@ -84,5 +84,99 @@ fn premultiplied_signed_words_are_exact() {
             }
         }
     }
-    assert!(spec::take().contains("GP.CONV.NARROW.PREMULTIPLIED"));
+    // All signed words in each lane with the 48-bit format's implicit
+    // full alpha. RGB48 conversion only removes or inserts the high word.
+    for word in 0..=u16::MAX {
+        let full = pack([8192, word, word.rotate_left(7), !word]);
+        let rgb = full & 0xffff_ffff_ffff;
+        for f in [Pf::Argb64, Pf::Pargb64] {
+            assert_eq!(convert(Pf::Rgb48, f, rgb, &[]).unwrap(), full);
+            assert_eq!(convert(f, Pf::Rgb48, full, &[]).unwrap(), rgb);
+        }
+    }
+    let hits = spec::take();
+    assert!(hits.contains("GP.CONV.NARROW.PREMULTIPLIED"));
+    assert!(hits.contains("GP.CONV.WIDE"));
+}
+
+/// For every pair of alpha and channel bytes, permute the color through
+/// all three positions. The opaque destinations use a direct high-bit
+/// projection, even when PARGB's color exceeds alpha.
+#[test]
+fn rgb_alpha_and_premultiplied_bytes() {
+    spec::take();
+    for a in 0..=255_u8 {
+        for r in 0..=255_u8 {
+            let [g, b] = [!r, r.rotate_left(3)];
+            let p = u64::from(u32::from_be_bytes([a, r, g, b]));
+            let rgb = p & 0xff_ffff;
+            for f in [Pf::Rgb24, Pf::Rgb32] {
+                let input = if f == Pf::Rgb24 { rgb } else { p };
+                assert_eq!(convert(f, Pf::Argb32, input, &[]).unwrap(), 0xff00_0000 | rgb);
+                for src in [Pf::Argb32, Pf::Pargb32] {
+                    assert_eq!(convert(src, f, p, &[]).unwrap(), input);
+                }
+            }
+            for (dest, green_bits) in [(Pf::Rgb555, 5), (Pf::Rgb565, 6)] {
+                let high = (u64::from(r) / 8) << green_bits;
+                let middle = u64::from(g) >> (8 - green_bits);
+                let expected = 32 * (high + middle) + u64::from(b) / 8;
+                assert_eq!(convert(Pf::Pargb32, dest, p, &[]).unwrap(), expected);
+            }
+        }
+    }
+    let hits = spec::take();
+    for id in ["GP.CONV.OPAQUE", "GP.CONV.KEEP", "GP.CONV.PREMULTIPLIED.OPAQUE"] {
+        assert!(hits.contains(id));
+    }
+}
+
+/// Each of four outputs receives the sum of two independently chosen
+/// channels (including the constant), each weighted by -1..1 in half
+/// steps. Rotate through all four outputs for every byte and check the
+/// clamped half-up result with integer arithmetic.
+#[test]
+fn color_matrix_channel_pairs() {
+    use kikizake::model::gdiplus::{recolor, ColorMatrix, MatrixFlags};
+    spec::take();
+    for i in 0..5 {
+        for j in 0..5 {
+            for u in -2..=2 {
+                for v in -2..=2 {
+                    let mut m = ColorMatrix([0.0; 25]);
+                    for k in 0..4 {
+                        m.0[5 * ((i + k) % 5) + k] += u as f32 / 2.0;
+                        m.0[5 * ((j + k) % 5) + k] += v as f32 / 2.0;
+                    }
+                    for r in 0..=255_u8 {
+                        let [g, b, a] = [!r, r.rotate_left(1), r ^ 85];
+                        let input = [r, g, b, a, 255].map(i32::from);
+                        let [red, green, blue, alpha] = [0, 1, 2, 3].map(|k| {
+                            let sum = u * input[(i + k) % 5] + v * input[(j + k) % 5];
+                            ((sum.clamp(0, 510) + 1) / 2) as u8
+                        });
+                        let actual = recolor(u32::from_be_bytes([a, r, g, b]), &m, MatrixFlags::Default);
+                        assert_eq!(actual.to_be_bytes(), [alpha, red, green, blue]);
+                    }
+                }
+            }
+        }
+    }
+    assert!(spec::take().contains("GP.DRAW.MATRIX"));
+}
+
+/// Every pair of linear alpha words. With directed rounding the float
+/// product and sum stay on the same side of every half-integer boundary:
+/// the normalization is a power of two and each such boundary is exactly
+/// representable at every stage. Thus integer half-up division suffices.
+#[test]
+fn gamma_down_alpha_is_integer_source_over() {
+    use kikizake::model::gdiplus::{gamma_rest, mix64};
+    for sa in 0..=8192 {
+        let rest = gamma_rest(Round::Down, sa);
+        for d in 0..=8192 {
+            let expected = sa + (d * (8192 - sa) + 4096) / 8192;
+            assert_eq!(mix64(Round::Down, sa, d, rest), expected, "alpha {sa} destination {d}");
+        }
+    }
 }
