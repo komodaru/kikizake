@@ -1576,6 +1576,13 @@ tests/laws_opengl.rs::fast_smooth_line_blend_is_exact exhaustive GL.RASTER.LINE.
 tests/laws_opengl.rs::wide_smooth_line_general_path_is_exact exhaustive GL.RASTER.LINE.SMOOTH.WIDE
 tests/laws_opengl.rs::smooth_polygon_edge_ties_are_exact exhaustive GL.RASTER.TIE
 tests/laws_d2d.rs::line_stroke_rectangle_construction_is_exact exhaustive D2D.STROKE.LINE
+tests/laws_d2d.rs::gradient_stops_are_well_formed_exactly exhaustive D2D.GRAD
+tests/laws_d2d.rs::gradient_span_texels_are_exact exhaustive D2D.GRAD
+tests/laws_d2d.rs::gradient_texel_postfix_is_exact exhaustive D2D.GRAD
+tests/laws_d2d.rs::gradient_ramp_sizing_is_exact exhaustive D2D.GRAD
+tests/laws_d2d.rs::linear_gradient_sampling_is_exact exhaustive D2D.GRAD
+tests/laws_d2d.rs::linear_gradient_edge_cases_are_exact exhaustive D2D.GRAD
+tests/laws_d2d.rs::gradient_rectangle_path_dispatch_is_exact exhaustive D2D.GRAD
 tests/laws_d2d.rs::rectangle_stroke_decomposition_is_exact exhaustive D2D.STROKE.RECT
 tests/laws_d2d.rs::rectangle_stroke_dispatch_is_exact exhaustive D2D.STROKE.RECT
 tests/laws_d2d.rs::nonfinite_strokes_are_suppressed_and_targets_recover exhaustive D2D.STROKE.INF

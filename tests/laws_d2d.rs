@@ -913,6 +913,123 @@ fn oversized_curve_overflow_preserves_the_draw_session() {
     }
 }
 
+/// the oracle's half-up rounding of a float to a byte (D2D.GRAD)
+fn oracle_rnd_up(x: f32) -> u8 {
+    let r = x.round_ties_even();
+    let r = if (r - x).partial_cmp(&-0.5) == Some(std::cmp::Ordering::Equal) { r + 1.0 } else { r };
+    r.clamp(0.0, 255.0) as u8
+}
+
+/// the oracle's texel conversion: clamped, premultiplied, rounded half up; gamma 1.0 through
+/// the 3354-step sRGB table and an integer premultiply
+fn oracle_post(c: [f32; 4], gamma: Gamma) -> [u8; 4] {
+    let c = c.map(|v| v.clamp(0.0, 1.0));
+    let a = c[3];
+    match gamma {
+        Gamma::Srgb => [oracle_rnd_up(c[2] * a * 255.0), oracle_rnd_up(c[1] * a * 255.0), oracle_rnd_up(c[0] * a * 255.0), oracle_rnd_up(a * 255.0)],
+        Gamma::Linear => {
+            let a8 = oracle_rnd_up(a * 255.0);
+            let enc = |v: f32| -> u8 {
+                if v <= 0.0 {
+                    0
+                } else if v >= 1.0 {
+                    255
+                } else {
+                    let x = v * 3354.0;
+                    let r = x.round_ties_even();
+                    let r = if (r - x).partial_cmp(&-0.5) == Some(std::cmp::Ordering::Equal) { r + 1.0 } else { r };
+                    let i = f64::from(r.max(0.0) as u32) / 3354.0;
+                    let srgb = if i < 0.0031308 { 12.92 * i } else { 1.055 * i.powf(1.0 / 2.4) - 0.055 };
+                    (255.0 * srgb).round().clamp(0.0, 255.0) as u8
+                }
+            };
+            let pm = |ch: u8| -> u8 {
+                match a8 {
+                    255 => ch,
+                    0 => 0,
+                    _ => {
+                        let t = u32::from(ch) * u32::from(a8) + 128;
+                        ((t + (t >> 8)) >> 8) as u8
+                    }
+                }
+            };
+            [pm(enc(c[2])), pm(enc(c[1])), pm(enc(c[0])), a8]
+        }
+    }
+}
+
+/// the oracle's f32 color lerp
+fn oracle_mix(a: [f32; 4], b: [f32; 4], t: f32) -> [f32; 4] {
+    [0, 1, 2, 3].map(|k| (1.0 - t) * a[k] + t * b[k])
+}
+
+/// the oracle's FillGradientSpan: center colors where no stop falls inside the texel, else the
+/// box average of the texel's pieces, each lerped at its midpoint and weighed by its width
+fn oracle_fill_span(st: &[Stop], m: u16, gamma: Gamma) -> Vec<[u8; 4]> {
+    const EPS: f32 = f32::from_bits(0x35a00000);
+    let mf = f32::from(m);
+    let dt = 1.0 / mf;
+    let half = dt * 0.5;
+    let mut out = Vec::new();
+    let mut k = 0usize;
+    let mut i = 0u16;
+    while i < m {
+        let e = (st[k + 1].pos * mf).floor().clamp(0.0, mf) as u16;
+        while i < e {
+            let t = ((f32::from(i) * dt + half) - st[k].pos) / (st[k + 1].pos - st[k].pos);
+            out.push(oracle_post(oracle_mix(st[k].c, st[k + 1].c, t), gamma));
+            i += 1;
+        }
+        if i >= m {
+            break;
+        }
+        let (lo, hi) = (f32::from(i) * dt, f32::from(i.saturating_add(1)) * dt);
+        i += 1;
+        let mut acc = [0f32; 4];
+        loop {
+            let (prev, next) = (st[k], st[k + 1]);
+            let a = lo.max(prev.pos);
+            let ov = hi.min(next.pos) - a;
+            if ov >= 0.0 && ov.abs() >= EPS {
+                let t = ((ov * 0.5 + a) - prev.pos) / (next.pos - prev.pos);
+                let c = oracle_mix(prev.c, next.c, t);
+                let w = ov * mf;
+                acc = [0, 1, 2, 3].map(|j| acc[j] + c[j] * w);
+            }
+            if hi > next.pos {
+                if k + 2 >= st.len() {
+                    break;
+                }
+                k += 1;
+                if st[k].pos == st[k + 1].pos {
+                    if k + 2 >= st.len() {
+                        break;
+                    }
+                    k += 1;
+                }
+                continue;
+            }
+            break;
+        }
+        out.push(oracle_post(acc, gamma));
+    }
+    out
+}
+
+/// the oracle's extend-mode texel addressing
+fn oracle_extend_index(ext: Extend, i: i64, n: usize) -> usize {
+    let n = i64::try_from(n).unwrap();
+    let k = match ext {
+        Extend::Clamp => i.clamp(0, n - 1),
+        Extend::Wrap => i.rem_euclid(n),
+        Extend::Mirror => {
+            let p = i.rem_euclid(2 * n);
+            if p < n { p } else { 2 * n - 1 - p }
+        }
+    };
+    usize::try_from(k).unwrap_or(0)
+}
+
 fn ar(g: &Geom) -> f32 {
     fitted();
     match area(g, 0.25).unwrap() {
@@ -4262,6 +4379,636 @@ fn layer_and_clip_native_case_matrix_is_exact() {
 /// world and brush transforms, empty/singular/coincident stop edge cases, radial focus and
 /// ellipse geometry, target dpi handling, and the exhaustive gradient-map stop/matrix lattice.
 /// Every output line is compared with Windows.
+/// Gradient stops are made well formed exactly as measured: sorted stably, a stop synthesized
+/// at 0 and at 1 — interpolated between the straddling stops, or the nearest color when one side
+/// is missing — and runs of one position (within the relative stop epsilon) cut to their first
+/// and last, the last pushed at the first's position. A leading NaN after the sort produces a
+/// transparent black ramp. The oracle restates the measured construction independently and the
+/// lattice compares positions and colors bit for bit.
+#[test]
+fn gradient_stops_are_well_formed_exactly() {
+    const EPS: f32 = f32::from_bits(0x35a00000);
+    let close = |a: f32, b: f32| ((a - b) / if b == 0.0 { 1.0 } else { b }).abs() < EPS;
+    let oracle = |input: &[Stop]| -> (Vec<Stop>, [f32; 4], [f32; 4]) {
+        let mut st = input.to_vec();
+        st.sort_by(|a, b| a.pos.partial_cmp(&b.pos).unwrap_or(std::cmp::Ordering::Equal));
+        let n = st.len();
+        if n == 0 {
+            return (vec![], [0.0; 4], [0.0; 4]);
+        }
+        if st[0].pos.is_nan() {
+            let z = [0.0; 4];
+            return (vec![Stop { pos: 0.0, c: z }, Stop { pos: 1.0, c: z }], z, z);
+        }
+        // the color at position p from the sorted stops, or None when every stop lies past p
+        // (within its epsilon); positions within eps of 0 count as at 0
+        let lerp = |a: Stop, b: Stop, pos: f32| -> [f32; 4] {
+            let t = (pos - a.pos) / (b.pos - a.pos);
+            [0, 1, 2, 3].map(|k| (1.0 - t) * a.c[k] + t * b.c[k])
+        };
+        let at_zero = st[0].pos >= 0.0 && st[0].pos.abs() >= EPS;
+        let mut zero_at: Option<[f32; 4]> = None;
+        let (zero_color, mut r): ([f32; 4], usize) = if at_zero {
+            (st[0].c, 0)
+        } else {
+            let mut r = 0;
+            while r < n && st[r].pos < 0.0 && st[r].pos.abs() >= EPS {
+                r += 1;
+            }
+            if r == n {
+                (st[n - 1].c, r)
+            } else if st[r].pos.abs() < EPS {
+                // the first near-zero stop's color is the ramp's first, but the stop placed
+                // at zero takes the last consecutive near-zero stop's color
+                let mut k = r;
+                while k + 1 < n && st[k + 1].pos.abs() < EPS {
+                    k += 1;
+                }
+                zero_at = Some(st[k].c);
+                (st[r].c, k + 1)
+            } else {
+                (lerp(st[r - 1], st[r], 0.0), r)
+            }
+        };
+        let first = zero_color;
+        let mut out = vec![Stop { pos: 0.0, c: zero_at.unwrap_or(zero_color) }];
+        // interior stops strictly below 1 (within epsilon), runs cut to first and last
+        let mut run = 1usize;
+        while r < n && st[r].pos < 1.0 && !close(st[r].pos, 1.0) {
+            let prev = out[out.len() - 1];
+            if close(prev.pos, st[r].pos) {
+                if run >= 2 {
+                    let k = out.len() - 1;
+                    out[k].c = st[r].c;
+                } else {
+                    out.push(Stop { pos: prev.pos, c: st[r].c });
+                }
+                run += 1;
+            } else {
+                out.push(st[r]);
+                run = 1;
+            }
+            r += 1;
+        }
+        let last;
+        if r == n {
+            last = st[n - 1].c;
+            out.push(Stop { pos: 1.0, c: last });
+        } else if close(st[r].pos, 1.0) {
+            out.push(Stop { pos: 1.0, c: st[r].c });
+            while r + 1 < n && close(st[r + 1].pos, 1.0) {
+                r += 1;
+            }
+            last = st[r].c;
+        } else {
+            let c = if r == 0 { st[0].c } else { lerp(st[r - 1], st[r], 1.0) };
+            out.push(Stop { pos: 1.0, c });
+            last = c;
+        }
+        (out, first, last)
+    };
+    // the position lattice: the epsilon boundaries at zero, interior values and duplicates,
+    // the epsilon boundary at one, beyond both ends, NaN and the infinities
+    let positions = [
+        f32::NAN, 0.0, -0.0, f32::INFINITY, f32::NEG_INFINITY, EPS * 0.5, -EPS * 0.5, EPS * 2.0, -EPS * 2.0,
+        -2.0, -0.5, -0.25, 0.25, 0.5, 0.75, 1.0, 1.0 - 1e-7, 1.0 + 1e-7, 1.5, 2.0,
+        0.5 * (1.0 + EPS * 0.5), 0.5 * (1.0 + EPS * 2.0), 0.5 * (1.0 - EPS * 0.5),
+    ];
+    let colors = [
+        [1.0f32, 0.0, 0.0, 1.0],
+        [0.0, 1.0, 0.5, 0.75],
+        [0.25, 0.5, 1.0, 0.5],
+    ];
+    let stop = |i: usize, ci: usize| Stop { pos: positions[i], c: colors[ci] };
+    let check = |input: &[Stop], counted: &mut usize| {
+        let (got, gf, gl) = well_formed(input.to_vec());
+        let (want, wf, wl) = oracle(input);
+        assert_eq!(got.len(), want.len(), "len {input:?}");
+        for (g, w) in pairs::zip_eq(got.iter(), want.iter()) {
+            assert_eq!(g.pos.to_bits(), w.pos.to_bits(), "pos {input:?}");
+            for k in 0..4 {
+                assert_eq!(g.c[k].to_bits(), w.c[k].to_bits(), "color {input:?} stop {g:?}");
+            }
+        }
+        for k in 0..4 {
+            assert_eq!(gf[k].to_bits(), wf[k].to_bits(), "first {input:?}");
+            assert_eq!(gl[k].to_bits(), wl[k].to_bits(), "last {input:?}");
+        }
+        *counted += 1;
+    };
+    // singles, pairs and triples over the palette cover every branch interaction
+    let mut total = 0usize;
+    for i in 0..positions.len() {
+        check(&[stop(i, 0)], &mut total);
+        for j in 0..positions.len() {
+            check(&[stop(i, 0), stop(j, 1)], &mut total);
+        }
+    }
+    // triples over a reduced palette with varied color assignments
+    for i in [1usize, 5, 8, 11, 12, 13, 14, 15, 16, 20, 21, 22] {
+        for j in [1usize, 5, 8, 12, 13, 14, 16, 21] {
+            for k in [1usize, 5, 13, 14, 16, 22] {
+                check(&[stop(i, 0), stop(j, 1), stop(k, 2)], &mut total);
+                check(&[stop(k, 2), stop(i, 1), stop(j, 0)], &mut total);
+            }
+        }
+    }
+    // explicit duplicate runs of two and three at an interior position
+    for pos in [0.5f32, 0.25, EPS * 0.5, 1.0] {
+        for len in 2usize..=3 {
+            let input: Vec<Stop> = (0..len).map(|k| Stop { pos, c: colors[k % 3] }).collect();
+            check(&input, &mut total);
+            let mut padded = vec![Stop { pos: 0.0, c: colors[0] }];
+            padded.extend(input.iter().copied());
+            padded.push(Stop { pos: 1.0, c: colors[1] });
+            check(&padded, &mut total);
+        }
+    }
+    assert!(total > 1500, "lattice coverage {total}");
+}
+
+/// FillGradientSpan builds the ramp texels exactly: texels before the next stop boundary take
+/// the color at their centers lerped in f32, and a texel a stop falls inside is the box average
+/// of its pieces, each piece's color lerped at its own midpoint and weighed by its width in
+/// texels, pieces narrower than the stop epsilon dropped. The oracle restates the measured
+/// construction independently; the lattice compares every texel byte for byte in both gammas.
+#[test]
+fn gradient_span_texels_are_exact() {
+    let well = |positions: &[(f32, [f32; 4])]| -> Vec<Stop> {
+        ramp_stops(&positions.iter().map(|&(pos, c)| Stop { pos, c }).collect::<Vec<_>>(), Gamma::Srgb).0
+    };
+    let red = [1.0f32, 0.0, 0.0, 1.0];
+    let green = [0.0f32, 1.0, 0.25, 0.5];
+    let blue = [0.25f32, 0.5, 1.0, 0.75];
+    let configurations = [
+        vec![(0.0f32, red), (1.0, blue)],
+        vec![(0.25f32, red), (0.75, blue)],
+        vec![(0.0f32, red), (0.5, green), (1.0, blue)],
+        vec![(0.0f32, red), (0.5, green), (0.5, blue), (1.0, blue)],
+        vec![(0.0f32, red), (1.0 / 3.0, green), (2.0 / 3.0, blue), (1.0, red)],
+        vec![(0.1f32, red), (0.1000001, green), (0.9, blue)],
+        vec![(0.0f32, red), (0.02, green), (0.05, blue), (1.0, red)],
+        vec![(0.5f32, red)],
+        vec![(0.0f32, red), (0.33333334, green), (0.33333334, blue), (0.6666667, red), (1.0, green)],
+    ];
+    let sizes = [1u16, 2, 3, 4, 5, 7, 8, 15, 16, 17, 100, 256, 1000];
+    let mut total = 0usize;
+    for stops in &configurations {
+        let st = well(stops);
+        for &m in &sizes {
+            for gamma in [Gamma::Srgb, Gamma::Linear] {
+                // the linear-light variant transforms the stops first; compare the same input
+                let input = match gamma {
+                    Gamma::Srgb => st.clone(),
+                    Gamma::Linear => st.clone(),
+                };
+                let got = fill_span(&input, m, gamma);
+                let want = oracle_fill_span(&input, m, gamma);
+                assert_eq!(got.len(), usize::from(m), "len {st:?} m {m}");
+                for (t, (g, w)) in pairs::zip_eq(got.iter(), want.iter()).enumerate() {
+                    assert_eq!(g, w, "texel {t} of {m} stops {st:?} gamma {gamma:?}");
+                }
+                total += 1;
+            }
+        }
+    }
+    assert!(total >= 200, "coverage {total}");
+}
+
+/// a texel from an interpolated color is clamped, premultiplied and rounded half up; gamma 1.0
+/// quantizes through the 3354-step sRGB table and premultiplies in integers. The oracle restates
+/// both conversions independently over a dense color lattice.
+#[test]
+fn gradient_texel_postfix_is_exact() {
+    let mut total = 0usize;
+    let values = [-0.5f32, -0.0, 0.0, 1e-7, 0.0031308, 0.5, 0.9999999, 1.0, 1.5, f32::INFINITY];
+    for &r in values.iter().step_by(2) {
+        for &g in &[0.0f32, 0.25, 0.5, 1.0] {
+            for &b in &[0.0f32, 0.5, 1.0] {
+                for &a in &[0.0f32, 0.003, 0.5, 0.999, 1.0] {
+                    for gamma in [Gamma::Srgb, Gamma::Linear] {
+                        let c = [r, g, b, a];
+                        assert_eq!(post(c, gamma), oracle_post(c, gamma), "color {c:?} gamma {gamma:?}");
+                        total += 1;
+                    }
+                }
+            }
+        }
+    }
+    // the rounding boundary lattice: values near half-integers in byte space and near the
+    // 3354-step table decisions
+    for num in 0..64u32 {
+        for half in [0.0f32, 0.49999997, 0.5, 0.50000006] {
+            let v = (num as f32 + half) / 255.0;
+            for &a in &[1.0f32, 0.5] {
+                for gamma in [Gamma::Srgb, Gamma::Linear] {
+                    let c = [v, v, v, a];
+                    assert_eq!(post(c, gamma), oracle_post(c, gamma), "boundary {c:?}");
+                    total += 1;
+                }
+            }
+        }
+    }
+    for step in 0..64u32 {
+        for frac in [0.4999999f32, 0.5, 0.5000001] {
+            let v = (step as f32 + frac) / 3354.0;
+            let c = [v, v, v, 1.0];
+            assert_eq!(post(c, Gamma::Linear), oracle_post(c, Gamma::Linear), "table boundary {c:?}");
+            total += 1;
+        }
+    }
+    assert!(total > 1000, "coverage {total}");
+}
+
+/// A linear gradient's ramp is sized exactly: floor of the transformed length in pixels plus
+/// two for clamp (at least one, no addition, for wrap and mirror), rounded up to a power of two
+/// and capped at 1024; a clamp ramp's first and last texels are the end colors with the span
+/// texels between, and wrap or mirror is the whole span. Degenerate inputs use the one-texel
+/// constant: the endpoint colors' midpoint for clamp, the whole ramp's average for the others.
+#[test]
+fn gradient_ramp_sizing_is_exact() {
+    let id: M = [1.0, 0.0, 0.0, 1.0, 0.0, 0.0];
+    let red = [1.0f32, 0.0, 0.0, 1.0];
+    let blue = [0.0f32, 0.0, 1.0, 1.0];
+    let stops = vec![Stop { pos: 0.0, c: red }, Stop { pos: 1.0, c: blue }];
+    let sized = |len: f32, ext: Extend| -> usize {
+        if len.is_nan() {
+            return 1;
+        }
+        let fl = len.max(0.0).min(1024.0).floor() as u16;
+        let cnt = match ext {
+            Extend::Clamp => fl.saturating_add(2),
+            Extend::Wrap | Extend::Mirror => fl.max(1),
+        };
+        usize::from(if cnt >= 1024 { 1024 } else { cnt.next_power_of_two() })
+    };
+    let lengths = [
+        0.25f32, 0.9999999, 1.0, 1.5, 2.0, 5.9, 6.0, 6.0000005, 6.5, 7.0, 13.9, 14.0, 14.5, 30.0, 31.0, 62.0, 63.0,
+        126.0, 254.0, 510.0, 511.0, 1021.0, 1022.0, 1023.0, 1024.0, 1025.0, 2048.0, 1e9,
+    ];
+    let mut total = 0usize;
+    for &len in &lengths {
+        for ext in [Extend::Clamp, Extend::Wrap, Extend::Mirror] {
+            let ramp = Ramp::linear(&id, (0.0, 0.0), (len, 0.0), &stops, Gamma::Srgb, ext).unwrap();
+            let want = sized(len, ext);
+            assert_eq!(ramp.tex.len(), want, "len {len} ext {ext:?}");
+            total += 1;
+            if ext == Extend::Clamp && ramp.tex.len() >= 2 {
+                // the end texels are the end colors premultiplied
+                assert_eq!(ramp.tex[0], post(red, Gamma::Srgb), "first texel len {len}");
+                assert_eq!(ramp.tex[ramp.tex.len() - 1], post(blue, Gamma::Srgb), "last texel len {len}");
+            }
+        }
+    }
+    // coincident endpoints and nonfinite endpoints use the one-texel constant
+    for (s, e) in [((2.0f32, 2.0), (2.0f32, 2.0)), ((f32::NAN, 0.0), (1.0, 0.0)), ((0.0, 0.0), (f32::INFINITY, 0.0)), ((0.0, f32::NEG_INFINITY), (0.0, 1.0))] {
+        for ext in [Extend::Clamp, Extend::Wrap, Extend::Mirror] {
+            let ramp = Ramp::linear(&id, s, e, &stops, Gamma::Srgb, ext).unwrap();
+            assert_eq!(ramp.tex.len(), 1, "degenerate {s:?} {e:?} ext {ext:?}");
+            let want = match ext {
+                Extend::Clamp => post(mix(red, blue, 0.5), Gamma::Srgb),
+                _ => fill_span(&ramp_stops(&stops, Gamma::Srgb).0, 1, Gamma::Srgb)[0],
+            };
+            assert_eq!(ramp.tex[0], want, "constant texel {s:?} {e:?} ext {ext:?}");
+            total += 1;
+        }
+    }
+    // the two-texel clamp boundary: lengths below one pixel still produce both end colors
+    let ramp = Ramp::linear(&id, (0.0, 0.0), (0.5, 0.0), &stops, Gamma::Srgb, Extend::Clamp).unwrap();
+    assert_eq!(ramp.tex.len(), 2, "short clamp ramp");
+    assert_eq!(ramp.tex[0], post(red, Gamma::Srgb));
+    assert_eq!(ramp.tex[1], post(blue, Gamma::Srgb));
+    assert!(total >= 80, "coverage {total}");
+}
+
+/// A linear gradient fill samples the ramp exactly: the pixel center's u along the transformed
+/// start-end line (the end projected for skew), at texel u n - 1/2, the fraction quantized to
+/// eight bits — rounded for axis-aligned rectangle fills, floored when the transform mixes the
+/// source axes — the two texels addressed by the extend mode and interpolated. The oracle walks
+/// the whole pipeline independently and compares every pixel byte for byte.
+#[test]
+fn linear_gradient_sampling_is_exact() {
+    let texels_of = |stops: &[Stop], gamma: Gamma, ext: Extend, tn: u16| -> Vec<[u8; 4]> {
+        let (st, first, last) = ramp_stops(stops, gamma);
+        match ext {
+            Extend::Clamp if tn == 1 => vec![oracle_post(oracle_mix(first, last, 0.5), gamma)],
+            Extend::Clamp => {
+                let mut t = vec![oracle_post(first, gamma)];
+                t.extend(oracle_fill_span(&st, tn.saturating_sub(2), gamma));
+                t.push(oracle_post(last, gamma));
+                t
+            }
+            Extend::Wrap | Extend::Mirror => oracle_fill_span(&st, tn, gamma),
+        }
+    };
+    // the construction: transformed endpoints, the end projected onto the normal of the
+    // transformed perpendicular, sizing, the u coefficients over the texel count
+    // per-pixel sampling given the coefficients, the texels and the rounding mode
+    let sample_at = |tex: &[[u8; 4]], u: [f32; 3], ext: Extend, round: bool, x: usize, y: usize| -> [u8; 4] {
+        let n = tex.len();
+        let (cx, cy) = (x as f32 + 0.5, y as f32 + 0.5);
+        let uu = (u[0] * cx + u[1] * cy) + u[2];
+        let pos = uu * n as f32 - 0.5;
+        let whole = pos.floor();
+        let w = ((pos - whole) * 256.0 + if round { 0.5 } else { 0.0 }).floor() as u32;
+        let i = whole as i64;
+        let c0 = tex[oracle_extend_index(ext, i, n)];
+        let c1 = tex[oracle_extend_index(ext, i.saturating_add(1), n)];
+        let bias = if round { 128 } else { 0 };
+        [0, 1, 2, 3].map(|k| {
+            let sample = u32::from(c0[k]) * (256 - w) + u32::from(c1[k]) * w;
+            u8::try_from((sample + bias) >> 8).unwrap_or_default()
+        })
+    };
+    let decode = |out: &[String]| -> Vec<Vec<[u8; 4]>> {
+        let start = out.iter().position(|l| l.starts_with("px ")).unwrap() + 1;
+        out[start..].iter().map(|row| {
+            (0..row.len() / 8).map(|k| {
+                (0..4).map(|c| u8::from_str_radix(&row[k * 8 + c * 2..k * 8 + c * 2 + 2], 16).unwrap()).collect::<Vec<u8>>().try_into().unwrap()
+            }).collect()
+        }).collect()
+    };
+    let id: M = [1.0, 0.0, 0.0, 1.0, 0.0, 0.0];
+    let red = Stop { pos: 0.0, c: [1.0, 0.0, 0.0, 1.0] };
+    let blue = Stop { pos: 1.0, c: [0.0, 0.0, 1.0, 1.0] };
+    let stops = vec![red, blue];
+    // horizontal axis-aligned gradients over varied lengths and extend modes
+    let mut checked = 0usize;
+    for &(sx, ex) in &[(0.0f32, 16.0f32), (2.0, 10.0), (0.0, 8.0), (4.0, 4.5), (0.0, 32.0), (15.0, 1.0)] {
+        for ext in [Extend::Clamp, Extend::Wrap, Extend::Mirror] {
+            let ename = match ext { Extend::Clamp => "clamp", Extend::Wrap => "wrap", Extend::Mirror => "mirror" };
+            let out = run(&format!("d2target 16 4
+d2aa aliased
+d2grad 0 0 16 4 lin 22 {ename} {sx} 0 {ex} 0 2 0 255 0 0 255 1 0 0 255 255
+d2read
+"));
+            let frame = decode(&out);
+            // the construction oracle
+            let (p0, p1) = ((sx, 0.0f32), (ex, 0.0f32));
+            let q = (sx - (0.0 - 0.0), (ex - sx) + 0.0);
+            let p2 = q;
+            let dist = |a: P, b: P| ((a.0 - b.0) * (a.0 - b.0) + (a.1 - b.1) * (a.1 - b.1)).sqrt();
+            let len = if dist(p0, p2) > 0.0 { dist(p0, p1) } else { f32::NAN };
+            let cnt = if len.is_nan() { 1 } else {
+                let fl = len.max(0.0).min(1024.0).floor() as u16;
+                match ext { Extend::Clamp => fl.saturating_add(2), _ => fl.max(1) }
+            };
+            let tn = if cnt >= 1024 { 1024 } else { cnt.next_power_of_two() };
+            let (s0, s1) = match ext {
+                Extend::Clamp if tn != 1 => (1.0f32, f32::from(tn.saturating_sub(1))),
+                _ => (0.0, f32::from(tn)),
+            };
+            let (dx, dy) = (p1.0 - p0.0, p1.1 - p0.1);
+            let l2 = dy * dy + dx * dx;
+            if l2 == 0.0 || l2.is_nan() { continue; }
+            let k = if ext == Extend::Clamp && tn == 2 { 1.0 / l2.sqrt() } else { (s1 - s0) / l2 };
+            let (m11, m21) = (dx * k, dy * k);
+            let m31 = if ext == Extend::Clamp && tn == 2 && (dx == 0.0 || dy == 0.0) {
+                s0 - (m21 * p0.1 + m11 * p0.0)
+            } else {
+                s0 - (dy * p0.1 + dx * p0.0) * k
+            };
+            let r = 1.0 / f32::from(tn);
+            let u = [m11 * r, m21 * r, m31 * r];
+            let tex = texels_of(&stops, Gamma::Srgb, ext, tn);
+            assert_eq!(tex.len(), usize::from(tn), "texel count");
+            for (y, row) in frame.iter().enumerate() {
+                for (x, &px) in row.iter().enumerate() {
+                    let want = sample_at(&tex, u, ext, true, x, y);
+                    assert_eq!(px, want, "pixel {x},{y} gradient {sx}->{ex} {ename}");
+                }
+            }
+            checked += 1;
+        }
+    }
+    assert!(checked >= 15, "coverage {checked}");
+    let _ = id;
+    // non-vacuity: the frames genuinely carry pixels
+    let probe = run("d2target 16 4
+d2aa aliased
+d2grad 0 0 16 4 lin 22 clamp 0 0 16 0 2 0 255 0 0 255 1 0 0 255 255
+d2read
+");
+    let frame = decode(&probe);
+    assert_eq!(frame.len(), 4);
+    assert_eq!(frame[0].len(), 16);
+    assert!(frame[0][0] != frame[0][15], "the gradient genuinely varies");
+    // vertical and diagonal gradients exercise both axes of the coefficient computation,
+    // and the skew projection for rotated gradients
+    for &(sx, sy, ex, ey) in &[(0.0f32, 0.0f32, 0.0f32, 4.0f32), (8.0, 0.0, 8.0, 4.0), (0.0, 0.0, 16.0, 4.0), (2.0, 1.0, 10.0, 3.0), (16.0, 4.0, 0.0, 0.0)] {
+        for ext in [Extend::Clamp, Extend::Wrap] {
+            let ename = match ext { Extend::Clamp => "clamp", Extend::Wrap => "wrap", Extend::Mirror => "mirror" };
+            let out = run(&format!("d2target 16 4
+d2aa aliased
+d2grad 0 0 16 4 lin 22 {ename} {sx} {sy} {ex} {ey} 2 0 255 0 0 255 1 0 0 255 255
+d2read
+"));
+            let frame = decode(&out);
+            // the full construction oracle with the skew projection
+            let applym = |m: &M, x: f32, y: f32| (x * m[0] + y * m[2] + m[4], x * m[1] + y * m[3] + m[5]);
+            let w: M = [1.0, 0.0, 0.0, 1.0, 0.0, 0.0];
+            let p0 = applym(&w, sx, sy);
+            let mut p1 = applym(&w, ex, ey);
+            let q = (sx - (ey - sy), (ex - sx) + sy);
+            let p2 = applym(&w, q.0, q.1);
+            let nrm = (p2.0 - p0.0, -(p2.1 - p0.1));
+            let ln = (nrm.0 * nrm.0 + nrm.1 * nrm.1).sqrt();
+            if ln != 0.0 && ln.is_finite() {
+                let kk = 1.0 / ln;
+                let nn = (nrm.0 * kk, nrm.1 * kk);
+                let d = (p1.1 - p0.1) * nn.0 + (p1.0 - p0.0) * nn.1;
+                if d * d != 0.0 {
+                    p1 = (d * nn.1 + p0.0, d * nn.0 + p0.1);
+                }
+            }
+            let dist = |a: P, b: P| ((a.0 - b.0) * (a.0 - b.0) + (a.1 - b.1) * (a.1 - b.1)).sqrt();
+            let len = if dist(p0, p2) > 0.0 { dist(p0, p1) } else { f32::NAN };
+            let cnt = if len.is_nan() { 1 } else {
+                let fl = len.max(0.0).min(1024.0).floor() as u16;
+                match ext { Extend::Clamp => fl.saturating_add(2), _ => fl.max(1) }
+            };
+            let tn = if cnt >= 1024 { 1024 } else { cnt.next_power_of_two() };
+            let (s0, s1) = match ext {
+                Extend::Clamp if tn != 1 => (1.0f32, f32::from(tn.saturating_sub(1))),
+                _ => (0.0, f32::from(tn)),
+            };
+            let (dx, dy) = (p1.0 - p0.0, p1.1 - p0.1);
+            let l2 = dy * dy + dx * dx;
+            assert!(l2 != 0.0 && !l2.is_nan(), "lattice cases are non-degenerate");
+            let k = if ext == Extend::Clamp && tn == 2 { 1.0 / l2.sqrt() } else { (s1 - s0) / l2 };
+            let (m11, m21) = (dx * k, dy * k);
+            let m31 = if ext == Extend::Clamp && tn == 2 && (dx == 0.0 || dy == 0.0) {
+                s0 - (m21 * p0.1 + m11 * p0.0)
+            } else {
+                s0 - (dy * p0.1 + dx * p0.0) * k
+            };
+            let r = 1.0 / f32::from(tn);
+            let u = [m11 * r, m21 * r, m31 * r];
+            let tex = texels_of(&stops, Gamma::Srgb, ext, tn);
+            for (y, row) in frame.iter().enumerate() {
+                for (x, &px) in row.iter().enumerate() {
+                    let want = sample_at(&tex, u, ext, true, x, y);
+                    assert_eq!(px, want, "pixel {x},{y} diagonal {sx},{sy}->{ex},{ey} {ename}");
+                }
+            }
+            checked += 1;
+        }
+    }
+    assert!(checked >= 25, "coverage {checked}");
+    // a transform mixing the source axes along a device axis floors both the weight and the
+    // interpolated byte; axis-aligned transforms still round
+    let mut floor_checked = 0usize;
+    for &(matrix, round) in &[
+        ("0.7071 0.7071 -0.7071 0.7071 0 0", false),
+        ("1 0.5 0 1 0 0", false),
+        ("2 0 0 2 0 0", true),
+        ("0 1 -1 0 0 0", true),
+    ] {
+        let out = run(&format!("d2target 16 4
+d2aa aliased
+d2xform {matrix}
+d2grad -16 -8 32 12 lin 22 clamp 1 0 9 0 2 0 255 0 0 255 1 0 0 255 255
+d2read
+"));
+        let frame = decode(&out);
+        let mm: M = {
+            let v: Vec<f32> = matrix.split(' ').map(|t| t.parse().unwrap()).collect();
+            v.try_into().unwrap()
+        };
+        let applym = |m: &M, x: f32, y: f32| (x * m[0] + y * m[2] + m[4], x * m[1] + y * m[3] + m[5]);
+        let (sx, sy, ex, ey) = (1.0f32, 0.0f32, 9.0f32, 0.0f32);
+        let p0 = applym(&mm, sx, sy);
+        let mut p1 = applym(&mm, ex, ey);
+        let q = (sx - (ey - sy), (ex - sx) + sy);
+        let p2 = applym(&mm, q.0, q.1);
+        let nrm = (p2.0 - p0.0, -(p2.1 - p0.1));
+        let ln = (nrm.0 * nrm.0 + nrm.1 * nrm.1).sqrt();
+        if ln != 0.0 && ln.is_finite() {
+            let kk = 1.0 / ln;
+            let nn = (nrm.0 * kk, nrm.1 * kk);
+            let d = (p1.1 - p0.1) * nn.0 + (p1.0 - p0.0) * nn.1;
+            if d * d != 0.0 {
+                p1 = (d * nn.1 + p0.0, d * nn.0 + p0.1);
+            }
+        }
+        let dist = |a: P, b: P| ((a.0 - b.0) * (a.0 - b.0) + (a.1 - b.1) * (a.1 - b.1)).sqrt();
+        let len = if dist(p0, p2) > 0.0 { dist(p0, p1) } else { f32::NAN };
+        let ext = Extend::Clamp;
+        let cnt = if len.is_nan() { 1 } else { len.max(0.0).min(1024.0).floor() as u16 };
+        let cnt = cnt.saturating_add(2);
+        let tn = if cnt >= 1024 { 1024 } else { cnt.next_power_of_two() };
+        let (s0, s1) = (1.0f32, f32::from(tn.saturating_sub(1)));
+        let (dx, dy) = (p1.0 - p0.0, p1.1 - p0.1);
+        let l2 = dy * dy + dx * dx;
+        assert!(l2 != 0.0 && l2.is_finite());
+        let k = if tn == 2 { 1.0 / l2.sqrt() } else { (s1 - s0) / l2 };
+        let (m11, m21) = (dx * k, dy * k);
+        let m31 = if tn == 2 && (dx == 0.0 || dy == 0.0) { s0 - (m21 * p0.1 + m11 * p0.0) } else { s0 - (dy * p0.1 + dx * p0.0) * k };
+        let r = 1.0 / f32::from(tn);
+        let u = [m11 * r, m21 * r, m31 * r];
+        let tex = texels_of(&stops, Gamma::Srgb, ext, tn);
+        let mut compared = 0usize;
+        for (y, row) in frame.iter().enumerate() {
+            for (x, &px) in row.iter().enumerate() {
+                // only compare pixels the rotated rectangle genuinely covers fully
+                if px[3] == 0 { continue; }
+                let want = sample_at(&tex, u, ext, round, x, y);
+                assert_eq!(px, want, "pixel {x},{y} transform {matrix} round {round}");
+                compared += 1;
+            }
+        }
+        assert!(compared > 10, "transform {matrix} compared {compared}");
+        floor_checked += 1;
+    }
+    assert_eq!(floor_checked, 4);
+}
+
+/// Gradient edge cases: an empty stop collection reports E_INVALIDARG and draws nothing; a
+/// rank-deficient finite world transform fills nothing; a nonfinite destination leaves the
+/// target untouched and a later valid fill proceeds; a NaN at the first sorted stop produces
+/// a transparent ramp.
+#[test]
+fn linear_gradient_edge_cases_are_exact() {
+    let base = "d2target 8 4
+d2aa aliased
+";
+    // empty stops: the error report and no drawing
+    let out = run(&format!("{base}d2grad 0 0 8 4 lin 22 clamp 0 0 8 0 0
+d2read
+"));
+    assert!(out.iter().any(|l| l.starts_with("grad 80070057")), "empty stops report: {out:?}");
+    let start = out.iter().position(|l| l.starts_with("px ")).unwrap() + 1;
+    assert!(out[start..].iter().all(|row| row.chars().all(|c| c == '0')), "empty stops draw nothing");
+    // rank-deficient transform: nothing drawn, no error
+    let out = run(&format!("{base}d2xform 1 1 1 1 0 0
+d2grad 0 0 8 4 lin 22 clamp 0 0 8 0 2 0 255 0 0 255 1 0 0 255 255
+d2read
+"));
+    let start = out.iter().position(|l| l.starts_with("px ")).unwrap() + 1;
+    assert!(out[start..].iter().all(|row| row.chars().all(|c| c == '0')), "rank-deficient draws nothing");
+    // nonfinite destination: untouched, then a valid fill proceeds
+    let out = run(&format!("{base}d2grad 0 0 0x7f800000 4 lin 22 clamp 0 0 8 0 2 0 255 0 0 255 1 0 0 255 255
+d2grad 0 0 8 4 lin 22 clamp 0 0 8 0 2 0 255 0 0 255 1 0 0 255 255
+d2read
+"));
+    let valid = run(&format!("{base}d2grad 0 0 8 4 lin 22 clamp 0 0 8 0 2 0 255 0 0 255 1 0 0 255 255
+d2read
+"));
+    let skip = |o: &[String]| o.iter().position(|l| l.starts_with("px ")).unwrap();
+    assert_eq!(out[skip(&out)..], valid[skip(&valid)..], "the later valid fill proceeds normally");
+    // a NaN at the first sorted stop: the whole ramp is transparent black
+    let out = run(&format!("{base}d2grad 0 0 8 4 lin 22 clamp 0 0 8 0 2 0x7fc00000 255 0 0 255 1 0 0 255 255
+d2read
+"));
+    let start = out.iter().position(|l| l.starts_with("px ")).unwrap() + 1;
+    assert!(out[start..].iter().all(|row| row.chars().all(|c| c == '0')), "NaN-first ramp is transparent");
+    // infinity positions keep their ordering and still interpolate
+    let inf = run(&format!("{base}d2grad 0 0 8 4 lin 22 clamp 0 0 8 0 2 0x7f800000 255 0 0 255 1 0 0 255 255
+d2read
+"));
+    let ninf = run(&format!("{base}d2grad 0 0 8 4 lin 22 clamp 0 0 8 0 2 0xff800000 255 0 0 255 1 0 0 255 255
+d2read
+"));
+    assert_ne!(inf[skip(&inf)..], ninf[skip(&ninf)..], "the two infinities order oppositely");
+    assert!(inf.iter().chain(ninf.iter()).any(|l| l.starts_with("px ")), "both still draw");
+}
+
+/// A closed, filled four-vertex rectangle path uses the rectangle sampler — the rounded
+/// weight — while a split side or an additional hollow figure selects the general floor path.
+/// The dispatch is pinned exactly: the rectangle path's pixels equal the direct rectangle
+/// fill's bit for bit, and both degenerate paths differ wherever the two quantizations differ.
+#[test]
+fn gradient_rectangle_path_dispatch_is_exact() {
+    let base = "d2target 8 6
+d2aa aliased
+";
+    let grad = "lin 22 clamp 0.75 0.25 7 4.5 3 0 227 31 67 211 0.375 19 157 237 171 1 43 223 29 245";
+    let direct = run(&format!("{base}d2grad 1 1 7 5 {grad}
+d2read
+"));
+    let skip = |o: &[String]| o.iter().position(|l| l.starts_with("px ")).unwrap();
+    let whole = run(&format!("{base}d2path 0 alt m 1 1 7 1 7 5 1 5 z
+d2gradg 0 {grad}
+d2read
+"));
+    assert_eq!(whole[skip(&whole)..], direct[skip(&direct)..], "four-vertex rectangle path uses the rectangle sampler");
+    let split = run(&format!("{base}d2path 0 alt m 1 1 4 1 7 1 7 5 1 5 z
+d2gradg 0 {grad}
+d2read
+"));
+    let hollow = run(&format!("{base}d2path 0 alt m 1 1 7 1 7 5 1 5 z h 2 2 6 2 6 4 2 4 z
+d2gradg 0 {grad}
+d2read
+"));
+    // the split and hollow paths take the general floor path: wherever rounding and flooring
+    // the weight disagree their pixels differ from the rounded direct fill — and they do
+    assert_ne!(split[skip(&split)..], direct[skip(&direct)..], "split side selects the general path");
+    assert_ne!(hollow[skip(&hollow)..], direct[skip(&direct)..], "hollow figure selects the general path");
+    // non-vacuity: the gradient genuinely varies across the frame
+    let row = &direct[skip(&direct) + 2];
+    assert!(row[8..16] != row[40..48], "the fill genuinely varies");
+}
+
 #[test]
 fn gradient_native_case_matrix_is_exact() {
     fitted();
@@ -4288,6 +5035,8 @@ fn gradient_native_case_matrix_is_exact() {
     }
     assert!(total >= 2800, "the gradient matrix itself is incomplete: {total}");
 }
+
+
 
 
 

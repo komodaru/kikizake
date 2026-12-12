@@ -1764,7 +1764,7 @@ pub struct Stop {
 /// sampled bilinearly with 1/256 weights by the extend mode
 #[derive(Debug, PartialEq)]
 pub struct Ramp {
-    tex: Vec<[u8; 4]>,
+    pub tex: Vec<[u8; 4]>,
     u: Along,
     ext: Extend,
     radial: bool,
@@ -1897,13 +1897,13 @@ fn rnd_up(x: f32) -> u8 {
     r.clamp(0.0, 255.0) as u8
 }
 
-fn mix(a: [f32; 4], b: [f32; 4], t: f32) -> [f32; 4] {
+pub fn mix(a: [f32; 4], b: [f32; 4], t: f32) -> [f32; 4] {
     [0, 1, 2, 3].map(|k| (1.0 - t) * a[k] + t * b[k])
 }
 
 /// the stops as the ramp generator takes them: sorted, a stop at 0 and at 1, runs of one
 /// position cut to their first and last; and the colors of the ramp's two end texels
-fn well_formed(mut st: Vec<Stop>) -> (Vec<Stop>, [f32; 4], [f32; 4]) {
+pub fn well_formed(mut st: Vec<Stop>) -> (Vec<Stop>, [f32; 4], [f32; 4]) {
     let close = |a: f32, b: f32| ((a - b) / if b == 0.0 { 1.0 } else { b }).abs() < STOP_EPS;
     let near0 = |p: f32| p.abs() < STOP_EPS;
     let at = |a: Stop, b: Stop, pos: f32| mix(a.c, b.c, (pos - a.pos) / (b.pos - a.pos));
@@ -1980,7 +1980,7 @@ fn well_formed(mut st: Vec<Stop>) -> (Vec<Stop>, [f32; 4], [f32; 4]) {
 
 /// D2D1_GAMMA_1_0's stops: r, g, b from sRGB to linear (f32), alpha as it is
 /// a gradient's stops as its ramp takes them: in linear light for gamma 1.0, made well formed
-fn ramp_stops(stops: &[Stop], gamma: Gamma) -> (Vec<Stop>, [f32; 4], [f32; 4]) {
+pub fn ramp_stops(stops: &[Stop], gamma: Gamma) -> (Vec<Stop>, [f32; 4], [f32; 4]) {
     let mut st = stops.to_vec();
     if gamma == Gamma::Linear {
         for v in &mut st {
@@ -2002,7 +2002,7 @@ fn stop_to_linear(x: f32) -> f32 {
 }
 
 /// a texel from an interpolated color: clamped, premultiplied (B G R A)
-fn post(c: [f32; 4], gamma: Gamma) -> [u8; 4] {
+pub fn post(c: [f32; 4], gamma: Gamma) -> [u8; 4] {
     let c = c.map(|v| v.clamp(0.0, 1.0));
     let a = c[3];
     match gamma {
@@ -2047,7 +2047,7 @@ fn rnd_up_wide(x: f32) -> u32 {
 
 /// FillGradientSpan: m texels, each the color at its center, or where a stop falls inside it
 /// the colors of its pieces weighed by their widths
-fn fill_span(st: &[Stop], m: u16, gamma: Gamma) -> Vec<[u8; 4]> {
+pub fn fill_span(st: &[Stop], m: u16, gamma: Gamma) -> Vec<[u8; 4]> {
     let mf = f32::from(m);
     let dt = 1.0 / mf;
     let half = dt * 0.5;
