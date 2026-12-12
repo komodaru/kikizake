@@ -1334,6 +1334,9 @@ tests/laws_d2d.rs::opacity_premultiplication_and_readback_are_exhaustive_on_byte
 tests/laws_d2d.rs::antialiased_clip_pop_blending_is_exact exhaustive D2D.CLIP.BLEND
 tests/laws_d2d.rs::aliased_clip_pixel_centers_and_transformed_bounds_follow_the_fill_rule exhaustive D2D.CLIP.ALIASED D2D.CLIP.XF
 tests/laws_d2d.rs::unbalanced_clips_and_layer_reuse_follow_the_error_state exhaustive D2D.CLIP.UNBALANCED D2D.LAYER.INUSE
+tests/laws_d2d.rs::layer_byte_arithmetic_is_exhaustive exhaustive D2D.LAYER
+tests/laws_d2d.rs::layer_pop_compositing_is_exact exhaustive D2D.LAYER
+tests/laws_d2d.rs::layer_solid_opacity_brush_is_exact exhaustive D2D.LAYER
 tests/laws_d2d.rs::path_and_nan_bounds_follow_the_sentinel_rules exhaustive D2D.BOUNDS.PATH D2D.BOUNDS.PATHNAN D2D.BOUNDS.NAN
 tests/laws_d2d.rs::arcs_and_simplification_tables_match_bit_for_bit exhaustive D2D.ARCS D2D.SIMPLIFY
 tests/wicimage_laws.rs::clip_and_copy_rectangles_are_exhaustive_on_small_bitmaps exhaustive WICIMAGE.CLIP WICIMAGE.CLIP.RECT WICIMAGE.COPY WICIMAGE.COPY.RECT WICIMAGE.COPY.NEGATIVE WICIMAGE.COPY.STRIDE WICIMAGE.COPY.BUFFER

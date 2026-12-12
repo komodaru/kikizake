@@ -2512,7 +2512,7 @@ fn scale_by(p: [u8; 4], k: u32) -> [u8; 4] {
 }
 
 /// WARP's byte product, x f / 255 as (t + (t >> 8) + 128) >> 8 with t = x f (warp-blend notes)
-fn mul8(p: [u8; 4], k: u32) -> [u8; 4] {
+pub fn mul8(p: [u8; 4], k: u32) -> [u8; 4] {
     p.map(|b| {
         let t = u32::from(b) * k;
         ((t + (t >> 8) + 128) >> 8) as u8

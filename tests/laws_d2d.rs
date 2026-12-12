@@ -5351,6 +5351,201 @@ d2read
     assert!(orderings_total > 0, "the steep geometry distinguishes the evaluation order");
 }
 
+
+/// The layer's byte arithmetic is exact: the opacity scale is the WARP byte product
+/// (t + (t >> 8) + 128) >> 8 with t = x k over every byte and every scale, and source-over
+/// divides the inverse-alpha product by 255 with the (p + 127) rounding over every source
+/// alpha, source byte and destination byte. The oracle reimplements both independently.
+#[test]
+fn layer_byte_arithmetic_is_exhaustive() {
+    let oracle_mul = |x: u8, k: u32| -> u8 {
+        let t = u64::from(x) * u64::from(k);
+        ((t + (t >> 8) + 128) >> 8) as u8
+    };
+    for x in 0..=255u8 {
+        for k in 0..=255u32 {
+            let got = mul8([x, x, x, x], k);
+            let want = oracle_mul(x, k);
+            assert_eq!(got, [want; 4], "mul8 {x} {k}");
+        }
+    }
+    let oracle_over = |s: [u8; 4], d: [u8; 4]| -> [u8; 4] {
+        let inv = 255u32 - u32::from(s[3]);
+        [0, 1, 2, 3].map(|i| {
+            let back = (u32::from(d[i]) * inv + 127) / 255;
+            (u32::from(s[i]) + back).min(255) as u8
+        })
+    };
+    let mut checked = 0usize;
+    for sa in 0..=255u8 {
+        for sb in 0..=255u8 {
+            for db in 0..=255u8 {
+                let s = [sb, sb, sb, sa];
+                let d = [db, db, db, db];
+                assert_eq!(over(s, d), oracle_over(s, d), "over sa {sa} sb {sb} db {db}");
+                checked += 1;
+            }
+        }
+    }
+    assert_eq!(checked, 256 * 256 * 256, "every source alpha, byte and destination byte");
+}
+
+
+/// An unmasked layer composites exactly at pop: content drawn on the transparent surface,
+/// each pixel inside the outward-rounded content bounds scaled by the opacity byte
+/// (o . 255 rounded half to even, clamped) with the WARP byte product and put over the saved
+/// background. The oracle composites independently per pixel and compares every pixel.
+#[test]
+fn layer_pop_compositing_is_exact() {
+    let decode = |out: &[String]| -> Vec<Vec<[u8; 4]>> {
+        let start = out.iter().position(|l| l.starts_with("px ")).unwrap() + 1;
+        out[start..].iter().map(|row| {
+            (0..row.len() / 8).map(|k| {
+                (0..4).map(|cix| u8::from_str_radix(&row[k * 8 + cix * 2..k * 8 + cix * 2 + 2], 16).unwrap()).collect::<Vec<u8>>().try_into().unwrap()
+            }).collect()
+        }).collect()
+    };
+    let opacity_byte = |o: f32| -> u32 { (o * 255.0).round_ties_even().clamp(0.0, 255.0) as u32 };
+    let mut cases = 0usize;
+    for &(l, t, r, b) in &[(0.0f32, 0.0f32, 8.0f32, 8.0f32), (2.0, 1.0, 6.0, 5.0), (1.5, 0.5, 7.5, 6.5), (-2.0, -2.0, 4.0, 4.0), (4.0, 4.0, 12.0, 12.0), (1.0, 1.0625, 5.0, 5.0625), (2.1875, 0.9375, 6.1875, 4.9375)] {
+        for o in [0.0f32, 0.3, 0.5, 1.0, 0.7, 0.003921569, 0.5019608, 0.2509804, 0.7490196, 1.5, -0.5] {
+            let out = run(&format!("d2target 8 8
+d2aa aliased
+d2clear 60 120 180 255
+d2layer {l} {t} {r} {b} {o}
+d2fill 1 1 7 7 200 40 90 160
+d2poplayer
+d2read
+"));
+            let frame = decode(&out);
+            let k = opacity_byte(o);
+            let (bl, bt) = ((l.floor() as isize).max(0), (t.floor() as isize).max(0));
+            let (br, bb) = ((r.ceil() as isize).min(8), (b.ceil() as isize).min(8));
+            let mut inside = 0usize;
+            let mut outside = 0usize;
+            for (y, row) in frame.iter().enumerate() {
+                for (x, &px) in row.iter().enumerate() {
+                    let below = [180, 120, 60, 255];
+                    let in_rect = x >= 1 && x < 7 && y >= 1 && y < 7;
+                    let in_surface = (x as isize) >= bl && (x as isize) < br && (y as isize) >= bt && (y as isize) < bb;
+                    // coverage of the content rectangle, replicating the proven fill law's
+                    // integer edge walk: vertices snapped as ceil(16 v - 8) + 7, the walk in
+                    // eighths, each pixel counting its 64 grid positions
+                    let snap = |v: f32| ((16.0 * v - 8.0).ceil() as i64) + 7;
+                    let ceil_div = |aa: i128, bb: i128| -(-aa).div_euclid(bb);
+                    let n = {
+                        let edges = [(snap(l), snap(t), snap(l), snap(b), -1i32), (snap(r), snap(t), snap(r), snap(b), 1i32)];
+                        let mut count = 0u32;
+                        for row in (y as i128) * 8..(y as i128) * 8 + 8 {
+                            let mut active = Vec::new();
+                            for &(ex0, ey0, ex1, ey1, d) in &edges {
+                                let (x0, y0, x1, y1) = (i128::from(ex0) * 8, i128::from(ey0) * 8, i128::from(ex1) * 8, i128::from(ey1) * 8);
+                                let (ys, ye) = (ceil_div(y0, 16), ceil_div(y1, 16));
+                                if ys <= row && row < ye {
+                                    let dy = y1 - y0;
+                                    let num = x0 * dy + (16 * row - y0) * (x1 - x0);
+                                    active.push((ceil_div(num, 16 * dy), d));
+                                }
+                            }
+                            active.sort();
+                            let mut w = 0i32;
+                            for k in 0..active.len().saturating_sub(1) {
+                                w += active[k].1;
+                                if w != 0 {
+                                    for xx in active[k].0..active[k + 1].0 {
+                                        if xx >> 3 == x as i128 {
+                                            count += 1;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        count
+                    };
+                    let coverage = ((n * 4 * 255 + 0x7f) >> 8) as u32;
+                    let want = if in_surface {
+                        let source = if in_rect {
+                        // the solid fill premultiplies: channels times the normalized alpha, rounded
+                        let af = 160.0f32 / 255.0;
+                        let ch = |v: f32| ((v / 255.0) * af * 255.0).round_ties_even() as u8;
+                        [ch(90.0), ch(40.0), ch(200.0), (af * 255.0).round_ties_even() as u8]
+                    } else {
+                        [0, 0, 0, 0]
+                    };
+                        over(mul8(mul8(source, k), coverage), below)
+                    } else {
+                        below
+                    };
+                    assert_eq!(px, want, "pixel {x},{y} rect {l},{t},{r},{b} opacity {o}");
+                    if in_surface { inside += 1; } else { outside += 1; }
+                }
+            }
+            assert!(inside > 0, "surface nonempty");
+            cases += 1;
+            let _ = outside;
+        }
+    }
+    assert!(cases >= 20, "coverage {cases}");
+}
+
+/// A solid opacity brush combines exactly: the brush alpha byte over 255, the brush opacity
+/// and the layer opacity clamped individually to [0, 1], multiplied in that order in f32,
+/// converted to the opacity byte once. The oracle replicates the combination and compares
+/// every pixel of the pop.
+#[test]
+fn layer_solid_opacity_brush_is_exact() {
+    let decode = |out: &[String]| -> Vec<Vec<[u8; 4]>> {
+        let start = out.iter().position(|l| l.starts_with("px ")).unwrap() + 1;
+        out[start..].iter().map(|row| {
+            (0..row.len() / 8).map(|k| {
+                (0..4).map(|cix| u8::from_str_radix(&row[k * 8 + cix * 2..k * 8 + cix * 2 + 2], 16).unwrap()).collect::<Vec<u8>>().try_into().unwrap()
+            }).collect()
+        }).collect()
+    };
+    let mut checked = 0usize;
+    for &(alpha, bo, lo) in &[(255u32, 1.0f32, 1.0f32), (128, 1.0, 1.0), (255, 0.5, 1.0), (255, 1.0, 0.5), (200, 0.7, 0.9), (255, 1.5, 0.8), (255, 0.6, -0.5), (64, 0.5, 0.5), (17, 0.9209605, 0.7983992), (23, 0.7438719, 0.905953)] {
+        // the solid brush frame composes with the combined byte
+        let combined = run(&format!("d2target 4 4
+d2aa aliased
+d2clear 0 0 255 255
+d2layer 0 0 4 4 {lo} solid 10 20 30 {alpha} {bo}
+d2fill 0 0 4 4 255 0 0 255
+d2poplayer
+d2read
+"));
+        let plain = run(&format!("d2target 4 4
+d2aa aliased
+d2clear 0 0 255 255
+d2layer 0 0 4 4 {lo}
+d2fill 0 0 4 4 255 0 0 255
+d2poplayer
+d2read
+"));
+        let af = alpha as f32 / 255.0;
+        let o = (af * bo.clamp(0.0, 1.0)) * lo.clamp(0.0, 1.0);
+        let k = (o * 255.0).round_ties_even().clamp(0.0, 255.0) as u32;
+        let frame = decode(&combined);
+        let below = [255, 0, 0, 255];
+        let af2 = 1.0f32;
+        let ch = |v: f32| ((v / 255.0) * af2 * 255.0).round_ties_even() as u8;
+        let source = [ch(0.0), ch(0.0), ch(255.0), (af2 * 255.0).round_ties_even() as u8];
+        for (y, row) in frame.iter().enumerate() {
+            for (x, &px) in row.iter().enumerate() {
+                let coverage = 255u32;
+                let want = over(mul8(mul8(source, k), coverage), below);
+                assert_eq!(px, want, "pixel {x},{y} alpha {alpha} bo {bo} lo {lo}");
+            }
+        }
+        // decisiveness: the plain layer without the brush differs whenever the combined byte does
+        let plain_k = ((lo * 255.0).round_ties_even().clamp(0.0, 255.0)) as u32;
+        if k != plain_k && alpha != 255 {
+            assert_ne!(decode(&combined), decode(&plain), "brush decisive alpha {alpha} bo {bo} lo {lo}");
+        }
+        checked += 1;
+    }
+    assert!(checked >= 7, "coverage {checked}");
+}
+
 #[test]
 fn gradient_native_case_matrix_is_exact() {
     fitted();
