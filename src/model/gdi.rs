@@ -336,6 +336,12 @@ impl Gdi {
                 if f565 {
                     i += 1;
                 }
+                if bpp == 2 && (1..=256).contains(&w) && (1..=256).contains(&h) {
+                    hit(clause::GDI_DIB_TWOBIT);
+                    self.slots[k as usize] = None;
+                    out.push("dib failed 0".into());
+                    return Ok(true);
+                }
                 if !matches!(bpp, 1 | 4 | 8 | 16 | 24 | 32) || !(1..=256).contains(&w) || !(1..=256).contains(&h) || (f565 && bpp != 16) {
                     return Err(Fail::Unmodeled(open::GDI_DIB_PARAMS));
                 }
@@ -607,23 +613,22 @@ impl Gdi {
     /// PatBlt (src None) and BitBlt into slot `k`
     #[allow(clippy::too_many_arguments)]
     pub fn blt(&mut self, k: usize, x: i32, y: i32, w: i32, h: i32, src: Option<(usize, i32, i32)>, rop: u32, pat: bool) -> Res<bool> {
-        let idx = (rop >> 16) as u8;
-        let (x, y, w, h) = match src {
-            None if w < 0 || h < 0 => {
-                // MEASURED (xform draw-*): PatBlt with a negative width or height fills the
-                // rectangle on the other side of the point, x + w .. x (GDI.BLT.PATNEG)
-                hit(clause::GDI_BLT_PATNEG);
-                (if w < 0 { x + w } else { x }, if h < 0 { y + h } else { y }, w.abs(), h.abs())
-            }
-            Some(_) if w < 0 || h < 0 => return Err(Fail::Unmodeled(open::GDI_BLT_NEGATIVE)),
-            _ => (x, y, w, h),
-        };
-        if rop & 0xff00_0000 != 0 {
-            return Err(Fail::Unmodeled(open::GDI_ROP3_FLAGS));
+        if w < 0 || h < 0 {
+            hit(if pat { clause::GDI_BLT_PATNEG } else { clause::GDI_BLT_NEGATIVE });
+        }
+        // Both rectangles extend backwards on a negative axis. Their
+        // displacement stays constant, so the copy never flips pixels.
+        let (dx, dy) = (w.min(0), h.min(0));
+        let (x, y) = (x.saturating_add(dx), y.saturating_add(dy));
+        let (w, h) = (w.saturating_abs(), h.saturating_abs());
+        let src = src.map(|(k, sx, sy)| (k, sx.saturating_add(dx), sy.saturating_add(dy)));
+        let idx = rop.to_le_bytes()[2];
+        if rop & 0xc000_0000 != 0 {
+            hit(clause::GDI_ROP3_FLAGS);
         }
         if pat && uses_s(idx) {
-            // PatBlt documents only operations without a source
-            return Err(Fail::Unmodeled(open::GDI_PATBLT_SRCOP));
+            hit(clause::GDI_PATBLT_SRCOP);
+            return Ok(false);
         }
         hit(clause::GDI_ROP3_TRUTH);
         if rop & 0xffff != 0 {
@@ -663,7 +668,7 @@ impl Gdi {
         let d = filled_mut(&mut self.slots, k)?;
         hit(clause::GDI_FMT_LAYOUT);
         hit(clause::GDI_BLT_CLIP);
-        let (x0, y0, x1, y1) = (x.max(0), y.max(0), (x + w).min(d.s.w), (y + h).min(d.s.h));
+        let (x0, y0, x1, y1) = (x.max(0), y.max(0), x.saturating_add(w).min(d.s.w), y.saturating_add(h).min(d.s.h));
         if pattern_used && matches!(&d.brush, Brush::Pattern(p) if p.bpp == 1) {
             hit(clause::GDI_BRUSH_MONOPATTERN_TILE);
         }
@@ -679,7 +684,7 @@ impl Gdi {
         };
         let mask = d.s.mask();
         let solid = match &d.brush {
-            Brush::Solid(c) => d.s.from_rgb(*c),
+            Brush::Solid(c) if pattern_used => d.s.from_rgb(*c),
             _ => 0,
         };
         for py in y0..y1 {
@@ -690,7 +695,7 @@ impl Gdi {
                 let sv = match &sp {
                     None => 0,
                     Some((s, sx, sy)) => {
-                        let (qx, qy) = (sx + px - x, sy + py - y);
+                        let (qx, qy) = (sx.saturating_sub(x).saturating_add(px), sy.saturating_sub(y).saturating_add(py));
                         if qx < 0 || qy < 0 || qx >= s.s.w || qy >= s.s.h {
                             // source pixels outside the source bitmap draw nothing
                             hit(clause::GDI_BLT_SRCOUT);

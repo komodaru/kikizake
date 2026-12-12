@@ -74,6 +74,126 @@ fn gdi_with(d: Surf, s: Surf, brush: Brush, org: (i32, i32), clip: Option<(i32, 
     g
 }
 
+/// With these operands the output byte is the operation index itself.
+/// Check all indices and both memory-DC flags, then all driver words for PATCOPY.
+#[test]
+fn blit_codes_and_source_requirements() {
+    let mut d = surf((32, false), 1, 1, 1);
+    let mut s = d.clone();
+    d.set(0, 0, 0xaa);
+    s.set(0, 0, 0xcc);
+    for index in 0..=255u32 {
+        let needs_source = [0, 1, 4, 5].into_iter().any(|i| (index >> i ^ index >> (i + 2)) & 1 != 0);
+        for flags in 0..4u32 {
+            let code = flags << 30 | index << 16;
+            for pat in [false, true] {
+                let mut g = gdi_with(d.clone(), s.clone(), Brush::Solid(0xf0), (0, 0), None);
+                let ok = g.blt(0, 0, 0, 1, 1, (!pat).then_some((1, 0, 0)), code, pat).unwrap();
+                assert_eq!(ok, !(pat && needs_source));
+                let v = g.slots[0].as_ref().unwrap().s.get(0, 0);
+                assert_eq!(v & 255, if ok { index } else { 0xaa });
+                if !ok {
+                    assert_eq!(v, 0xaa);
+                }
+            }
+        }
+    }
+    let mut g = gdi_with(d, s, Brush::Solid(0x123456), (0, 0), None);
+    for low in 0..=0xffff {
+        g.slots[0].as_mut().unwrap().s.set(0, 0, 0xaa);
+        assert!(g.blt(0, 0, 0, 1, 1, None, 0xf00000 | low, true).unwrap());
+        assert_eq!(g.slots[0].as_ref().unwrap().s.get(0, 0), 0x123456);
+    }
+}
+
+/// All ordered endpoint pairs in the 3x3 grid and source offsets in [-2,2]^2.
+/// Visit the original pixels by signed distance from the start, even on a self-copy.
+#[test]
+fn signed_copies_read_the_original_surface() {
+    let grid: Vec<_> = (0..=2).flat_map(|y| (0..=2).map(move |x| (x, y))).collect();
+    for &fmt in BPPS {
+        let d = surf(fmt, 2, 2, 7);
+        let s = surf(fmt, 2, 2, 19);
+        for &(x, y) in &grid {
+            for &(r, b) in &grid {
+                for (dx, dy) in (-2..=2).flat_map(|i| (-2..=2).map(move |j| (i, j))) {
+                    for source in 0..=1 {
+                        let mut g = gdi_with(d.clone(), s.clone(), Brush::Null, (0, 0), None);
+                        let mut expected = d.clone();
+                        let input = if source == 0 { &d } else { &s };
+                        for j in 0..2 {
+                            for i in 0..2 {
+                                let (u, v) = (i + dx, j + dy);
+                                if (i < x) != (i < r) && (j < y) != (j < b) && (0..2).contains(&u) && (0..2).contains(&v) {
+                                    expected.set(i, j, input.get(u, v));
+                                }
+                            }
+                        }
+                        assert!(g.blt(0, x, y, r - x, b - y, Some((source, x + dx, y + dy)), 0xcc0020, false).unwrap());
+                        assert_eq!(g.slots[0].as_ref().unwrap().s, expected);
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Decode every word using arithmetic on the channel ranges. Independently
+/// check every 8-bit channel value at each position, including discarded bits.
+#[test]
+fn packed_color_channels() {
+    for (green, radix) in [(false, 32), (true, 64)] {
+        let s = surf((16, green), 1, 1, 1);
+        let expand = |v: u32, n| (v % n) * 256 / n + (v % n) / (n * n / 256);
+        for word in 0..=0xffff {
+            let r = expand(word / (32 * radix), 32);
+            let g = expand(word / 32, radix);
+            let b = expand(word, 32);
+            assert_eq!(s.to_rgb(word), r * 65536 + g * 256 + b);
+        }
+        for c in 0..256 {
+            assert_eq!(s.from_rgb(c * 65536), c / 8 * 32 * radix);
+            assert_eq!(s.from_rgb(c * 256), c * radix / 256 * 32);
+            assert_eq!(s.from_rgb(c), c / 8);
+        }
+    }
+    let s = surf((32, false), 1, 1, 1);
+    for rgb in 0..=0xffffff {
+        assert_eq!(s.from_rgb(rgb), rgb);
+    }
+}
+
+/// Failure releases the previous object even if the slot was populated.
+#[test]
+fn failed_creations_clear_the_slot() {
+    for k in 0..8 {
+        let mut g = Gdi::new();
+        let mut out = Vec::new();
+        let op = |s: String| kikizake::case::Op { line: 1, tok: tokens(&s) };
+        for w in 1..=256 {
+            for h in 1..=256 {
+                g.slots[k] = Some(kikizake::model::gdi::Slot::new(surf((32, false), 1, 1, 1)));
+                assert!(g.op(&op(format!("dib {k} {w} {h} 2")), &mut out).unwrap());
+                assert!(g.slots[k].is_none());
+                assert_eq!(out, ["dib failed 0"]);
+                out.clear();
+            }
+        }
+        for mode in i8::MIN..=i8::MAX {
+            g.rgns[k] = Some(kikizake::model::rgn::Rgn::rect(0, 0, 1, 1));
+            assert!(g.op(&op(format!("rgn {k} poly {mode} 0 0 2 0 0 2")), &mut out).unwrap());
+            let valid = matches!(mode, 1 | 2);
+            assert_eq!(g.rgns[k].is_some(), valid);
+            if valid {
+                assert!(out.is_empty());
+            } else {
+                assert_eq!(out, ["rgn failed"]);
+            }
+            out.clear();
+        }
+    }
+}
+
 #[test]
 fn null_brush_preserves_destination_for_pattern_ops() {
     for &fmt in BPPS {

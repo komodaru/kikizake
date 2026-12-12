@@ -3,24 +3,24 @@
 # modelled; assumed = modelled, neither documented nor measured yet; open = not modelled
 # (the cases that reach it print "unmodeled <id>" and are checked against Windows only).
 GDI.ROP3.TRUTH doc | Ternary Raster Operations | bits 16..23 of the code are the operation index; each result bit is bit (P<<2|S<<1|D) of the index (P=F0 S=CC D=AA)
-GDI.ROP3.LOWWORD assumed | Ternary Raster Operations | the low word ("operation code" for drivers) does not change the result
-GDI.ROP3.FLAGS open | BitBlt (CAPTUREBLT, NOMIRRORBITMAP) | the high flag bits of the code
+GDI.ROP3.LOWWORD measured | golden gdi random-* and rop3-* | the low word ("operation code" for drivers) does not change the result
+GDI.ROP3.FLAGS measured | golden gdi edge-patblt-2..4 and random-* | CAPTUREBLT and NOMIRRORBITMAP leave the operation unchanged on the memory DCs
 GDI.ROP3.NOSRC doc | BitBlt | an operation that does not use the source ignores it
 GDI.FMT.LAYOUT doc | BITMAPINFOHEADER, Bitmap Storage | pixel layout: 1/4 bpp MSB first, 16 bpp 5-5-5 (BI_RGB) or masks (BI_BITFIELDS), 24 bpp B G R, 32 bpp B G R x; rows padded to 4 bytes; height < 0 top-down
-GDI.FMT.RAW assumed | BitBlt | between surfaces of the same format the operation works on the pixel values (palette indices, all 32 bits)
-GDI.FMT.EXPAND assumed | (none) | 5 and 6 bit channels widen by bit replication (c<<3|c>>2, c<<2|c>>4)
-GDI.FMT.NARROW assumed | (none) | 8 bit channels narrow to 5 / 6 bits by truncation; 32 bpp written from a color has x = 0
+GDI.FMT.RAW measured | golden gdi random-* | between surfaces of the same format the operation works on the pixel values (palette indices, all 32 bits)
+GDI.FMT.EXPAND measured | golden gdi random-* | 5 and 6 bit channels widen by bit replication (c<<3|c>>2, c<<2|c>>4)
+GDI.FMT.NARROW measured | golden gdi random-* | 8 bit channels narrow to 5 / 6 bits by truncation; 32 bpp written from a color has x = 0
 GDI.FMT.EXACT assumed | (none) | a color into a color table format that holds that color: its entry (the last one if several)
 GDI.FMT.NEAREST open | (none) | a color into a color table format that does not hold it (MEASURED: not the nearest entry by squared RGB distance in every case, gdi golden)
 GDI.BLT.CONVERT doc | BitBlt | "If the color formats of the source and destination device contexts do not match, the BitBlt function converts the source color format to match the destination format"
 GDI.BLT.MONO open | BitBlt, Bitmaps: monochrome to color | monochrome <-> color: 1 bits to the background color, 0 bits to the text color; color pixels equal to the background color to 1 (how a DIB section's color table takes part is not said)
 GDI.BLT.CLIP doc | BitBlt, Clipping | only pixels in the destination bitmap and in the clipping region change
-GDI.BLT.SRCOUT assumed | (none) | destination pixels whose source pixel lies outside the source bitmap are left as they are
+GDI.BLT.SRCOUT measured | golden gdi random-* | destination pixels whose source pixel lies outside the source bitmap are left as they are
 GDI.BLT.PATNEG measured | golden xform draw-* | PatBlt with a negative width or height fills the rectangle on the other side of the point: x + w .. x, y + h .. y
-GDI.BLT.NEGATIVE open | (none) | BitBlt with a negative width or height
-GDI.BLT.OVERLAP assumed | (none) | source and destination in the same bitmap: as if the source were copied first
+GDI.BLT.NEGATIVE measured | golden gdi edge-negative-0..2 | a negative extent translates both source and destination by that extent on its axis and keeps the pixel order
+GDI.BLT.OVERLAP measured | golden gdi random-* | source and destination in the same bitmap: as if the source were copied first
 GDI.PATBLT.ROPS doc | PatBlt | PATCOPY, PATINVERT, DSTINVERT, BLACKNESS, WHITENESS (and any operation of P and D) on the rectangle
-GDI.PATBLT.SRCOP open | PatBlt | PatBlt with an operation that uses a source
+GDI.PATBLT.SRCOP measured | golden gdi edge-patblt-0..1 | PatBlt fails without drawing when the operation needs a source
 GDI.BRUSH.SOLID doc | CreateSolidBrush | a solid brush draws its color
 GDI.BRUSH.SOLIDPAL assumed | (none) | a solid brush on a color table format: the nearest entry (no dithering in a DIB section)
 GDI.BRUSH.ORIGIN doc | Brush Origin, SetBrushOrgEx | pattern pixel (0,0) lies at the brush origin; the pattern repeats from there
@@ -33,6 +33,7 @@ GDI.CLIP.INTERSECT doc | IntersectClipRect | the clip region becomes its interse
 GDI.CLIP.RESULT measured | IntersectClipRect (says NULLREGION / SIMPLEREGION / COMPLEXREGION) | on a memory DC without a clip region it returns COMPLEXREGION (3), whatever the rectangle, even an empty one (gdi golden)
 GDI.CLIP.AGAIN measured | golden region clip-* (120 cases, 1034 answers, both archs) | on a DC with a clip region: the clip region becomes its intersection with the rectangle; returns COMPLEXREGION (3), except NULLREGION (1) when the result is empty and either the rectangle is empty or the clip region was not a single rectangle
 GDI.CLIP.UNORDERED measured | golden region clip-* | IntersectClipRect takes the corners in either order
+GDI.DIB.TWOBIT measured | golden gdi edge-dib-2bpp | CreateDIBSection rejects a 2 bpp DIB with last error zero and the executor leaves the slot empty
 GDI.DIB.PARAMS open | CreateDIBSection | other bit counts and sizes
 GDI.STRETCH.SAME doc | StretchBlt | equal extents: BitBlt
 GDI.STRETCH.SAMPLE doc | StretchBlt, SetStretchBltMode (COLORONCOLOR) | stretching / COLORONCOLOR deleting: one source pixel for each destination pixel

@@ -156,7 +156,12 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                     let winding = match mode {
                         1 => false,
                         2 => true,
-                        _ => return Err(Fail::Unmodeled(open::GDI_RGN_POLYGON)),
+                        _ => {
+                            hit(clause::GDI_RGN_POLYGON);
+                            *g.rslot(op, 1)? = None;
+                            out.push("rgn failed".into());
+                            return Ok(true);
+                        }
                     };
                     hit(clause::GDI_RGN_POLYSCAN);
                     super::rgn::polygon(&[pts], winding)?
