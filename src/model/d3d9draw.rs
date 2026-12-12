@@ -177,6 +177,10 @@ fn signed(c: u8) -> bool {
 /// the channels of one pixel's bytes as numbers: unsigned normalized v / (2^n - 1), signed
 /// normalized v / (2^(n-1) - 1) (the most negative value -1 too), floats as they are
 pub fn decode(f: &Fmt, p: &[u8]) -> Vec<(u8, f64)> {
+    decode_texel(f, p, TexFilter::Point)
+}
+
+fn decode_texel(f: &Fmt, p: &[u8], filter: TexFilter) -> Vec<(u8, f64)> {
     let mut word = [0u8; 16];
     word[..p.len()].copy_from_slice(p);
     let w = u128::from_le_bytes(word);
@@ -184,8 +188,12 @@ pub fn decode(f: &Fmt, p: &[u8]) -> Vec<(u8, f64)> {
         .map(|c| {
             let raw = (w >> c.shift) as u64 & ((1u64 << c.bits) - 1);
             let v = match f.kind {
-                // (MEASURED: a NaN is read as 0: D3D9.TEX.DECODE)
-                Kind::F16 => nan0(f16_to_f64(raw as u16)),
+                // MEASURED aniso-fmt-113-*: even a zero-weight NaN propagates
+                // through the anisotropic filter and becomes zero at UNORM output.
+                Kind::F16 => {
+                    let v = f16_to_f64(raw as u16);
+                    if filter == TexFilter::Anisotropic { v } else { nan0(v) }
+                }
                 Kind::F32 => nan0(f32::from_bits(raw as u32) as f64),
                 _ if signed(c.c) => {
                     // (MEASURED: v times the f32 nearest 1 / (2^(n-1) - 1), in f32)
@@ -574,8 +582,8 @@ pub fn supported(f: u32, rt: bool, v8: bool) -> bool {
     hit(clause::D3D9_FORMATS);
     let no_tex = [20, 27, 29, 33, 52, 61, 62, 67, 117, fourcc(b"UYVY"), fourcc(b"YUY2")];
     // (Direct3D 8 takes A2R10G10B10, A16B16G16R16, L16 as targets but not as textures: d3d8draw
-    // tex-*, clear-*)
-    if no_tex.contains(&f) || v8 && !rt && matches!(f, 35 | 36 | 81) || !TEXTURE_FORMATS.iter().any(|t| t.0 == f) {
+    // tex-*, clear-*. Its CreateTexture also rejects A16B16G16R16F in aniso-fmt-113-*.)
+    if no_tex.contains(&f) || v8 && !rt && matches!(f, 35 | 36 | 81 | 113) || !TEXTURE_FORMATS.iter().any(|t| t.0 == f) {
         return false;
     }
     !rt || !(matches!(f, 40 | 41) || format(f).is_some_and(|m| matches!(m.kind, Kind::Dxt(_))))
@@ -583,7 +591,7 @@ pub fn supported(f: u32, rt: bool, v8: bool) -> bool {
 
 /// CheckDeviceFormat's answer for a format, a usage and a resource type (D3D9.FORMATS.CHECK,
 /// FORMATS.USAGE): what CreateTexture / CreateRenderTarget take, Direct3D 8's CheckDeviceFormat
-/// too, though its CreateTexture refuses three more (MEASURED, check, check-usage)
+/// too, though its CreateTexture refuses additional formats (MEASURED, check, check-usage)
 pub fn check_hr(f: u32, u: i64, rtype: i64, v8: bool) -> Res<u32> {
     hit(clause::D3D9_FORMATS_CHECK);
     let tex = supported(f, false, false);
@@ -764,7 +772,9 @@ pub fn tex_transform(ttf: u32, v8: bool, v: [f32; 4], a: [f32; 16]) -> Option<[f
 pub fn tci_slots(keys: [SetKey; 8], cops: [u32; 8]) -> Option<Vec<SetKey>> {
     let [first, ..] = keys;
     let mut slots = vec![first];
-    for (k, _) in keys.iter().zip(cops).skip(1).take_while(|&(_, c)| c != 1) {
+    // Slot zero is the fallback for unused attributes. A disabled first
+    // stage still terminates the chain before another key can be reserved.
+    for (k, _) in keys.iter().zip(cops).take_while(|&(_, c)| c != 1).skip(1) {
         if !slots.contains(k) {
             slots.push(*k);
         }
@@ -1623,17 +1633,22 @@ pub fn aniso_taps((u, v): (f32, f32), r: f32, axis: [f32; 2], n: u32, (w, h): (f
 /// D3D9.TEX.ANISON: the taps' sums averaged in pairs of neighbors (truncating) until one is left
 /// (MEASURED aniso-axis-*: summing them all misses pixels); None for no taps or a count not a
 /// power of two
-pub fn pair_average(mut vals: Vec<[i64; 4]>) -> Option<[i64; 4]> {
+pub fn pair_average(vals: Vec<[i64; 4]>) -> Option<[i64; 4]> {
+    average_taps(vals, |x, y| x.wrapping_add(y) / 2)
+}
+
+fn average_taps<T: Copy>(mut vals: Vec<[T; 4]>, mean: impl Fn(T, T) -> T) -> Option<[T; 4]> {
+    if !vals.len().is_power_of_two() {
+        return None;
+    }
     while vals.len() > 1 {
-        vals = vals.chunks(2).map(|p| match p {
-            [a, b] => {
-                let mut o = [0i64; 4];
-                for ((o, x), y) in o.iter_mut().zip(a).zip(b) {
-                    *o = (x + y) / 2;
-                }
-                Some(o)
+        vals = vals.chunks_exact(2).map(|pair| {
+            let [a, b] = pair else { return None };
+            let mut result = *a;
+            for (x, y) in result.iter_mut().zip(b) {
+                *x = mean(*x, *y);
             }
-            _ => None,
+            Some(result)
         }).collect::<Option<_>>()?;
     }
     vals.first().copied()
@@ -1867,38 +1882,24 @@ pub fn stage_value(x: StageIn) -> Res<f32> {
         21 => (1.0 - a1) * a2 + a1a,
         25 => a0 + a1 * a2,
         26 => a0 * a1 + (1.0 - a0) * a2,
-        // (MEASURED top-past-*, top-past-later-*, both runtimes, stage 0: a COLOROP
-        // past LERP makes black; as ALPHAOP 32 makes 1, the others leave the diffuse
-        // alpha, D3D9.STAGE.PASTOP)
-        27.. if st == 0 && !alpha => {
-            hit(clause::D3D9_STAGE_PASTOP);
-            0.0
-        }
-        32 if st == 0 => {
-            hit(clause::D3D9_STAGE_PASTOP);
-            1.0
-        }
-        27.. if st == 0 => {
-            hit(clause::D3D9_STAGE_PASTOP);
-            da
-        }
-        // (MEASURED top-past-later-*, top-past-chain-*: on a later stage any
-        // operation past LERP leaves CURRENT, as COLOROP and as ALPHAOP, and the
-        // stages after it go on)
-        27.. if !alpha => {
-            hit(clause::D3D9_STAGE_PASTOP);
-            cur
-        }
-        27.. => {
-            hit(clause::D3D9_STAGE_PASTOP);
-            ca
+        // MEASURED top-zero-*, top-past-*, top-past-later-*, top-past-chain-*:
+        // neither zero nor a value past LERP terminates the chain. On the
+        // first stage they write black and keep diffuse alpha (32 writes 1).
+        // Later stages preserve both components of CURRENT.
+        0 | 27.. => {
+            hit(if op == 0 { clause::D3D9_STAGE_OPEN } else { clause::D3D9_STAGE_PASTOP });
+            match (st, alpha) {
+                (0, false) => 0.0,
+                (0, true) if op == 32 => 1.0,
+                (0, true) => da,
+                (_, false) => cur,
+                (_, true) => ca,
+            }
         }
         // (never here: a COLOROP DISABLE ends the stages and an ALPHAOP DISABLE
         // runs as SELECTARG1; the bump mapping COLOROPs and DOTPRODUCT3 are run
         // before)
         1 | 22..=24 => return Err(Fail::Bad),
-        // (open: an operation of 0, cases top-zero-*)
-        0 => return Err(Fail::Unmodeled(open::D3D9_STAGE_OPEN)),
     })
 }
 
@@ -2422,7 +2423,7 @@ pub fn address(mode: u32, i: i64, n: i64) -> Res<Option<i64>> {
 }
 
 impl D3d9 {
-    fn texel(&self, st: u32, tx: &Surface, x: i64, y: i64, mu: u32, mv: u32) -> Res<[f64; 4]> {
+    fn texel(&self, st: u32, tx: &Surface, x: i64, y: i64, (mu, mv): (u32, u32), filter: TexFilter) -> Res<[f64; 4]> {
         let (Some(x), Some(y)) = (address(mu, x, tx.w as i64)?, address(mv, y, tx.h as i64)?) else {
             hit(clause::D3D9_TEX_BORDER);
             return Ok(argb(self.samp(st, 4)));
@@ -2441,14 +2442,14 @@ impl D3d9 {
             _ => return Err(Fail::Bad),
         }
         hit(clause::D3D9_TEX_DECODE);
-        Ok(to_rgba(tx.fmt, &decode(&fm, tx.px(x as i32, y as i32)?)))
+        Ok(to_rgba(tx.fmt, &decode_texel(&fm, tx.px(x as i32, y as i32)?, filter)))
     }
 
     /// the bilinear filter at texel coordinates (x, y)
     fn bilinear(&self, st: u32, tx: &Surface, x: f64, y: f64, mu: u32, mv: u32) -> Res<[f64; 4]> {
         // (MEASURED, filter-*, filter2-*, filter-uv-*: weights in 32nds of a texel taken
         // down, the weighted sum of 8-bit texels truncated)
-        Ok(match self.bilinear_sum(st, tx, x, y, mu, mv)? {
+        Ok(match self.bilinear_sum(st, tx, x, y, (mu, mv), TexFilter::Linear)? {
             Weighted::Bytes(v) => v.map(bilinear_unit),
             Weighted::Float(c) => c,
         })
@@ -2456,9 +2457,10 @@ impl D3d9 {
 
     /// the bilinear filter's weighted sum at texel coordinates (x, y): of 8-bit texels in
     /// 1/BILERP_ONE, before it is truncated, or of other texels' values
-    fn bilinear_sum(&self, st: u32, tx: &Surface, x: f64, y: f64, mu: u32, mv: u32) -> Res<Weighted> {
+    fn bilinear_sum(&self, st: u32, tx: &Surface, x: f64, y: f64, modes: (u32, u32), filter: TexFilter) -> Res<Weighted> {
         let ((x0, fx), (y0, fy)) = (bilinear_at(x), bilinear_at(y));
-        let t = [self.texel(st, tx, x0, y0, mu, mv)?, self.texel(st, tx, x0 + 1, y0, mu, mv)?, self.texel(st, tx, x0, y0 + 1, mu, mv)?, self.texel(st, tx, x0 + 1, y0 + 1, mu, mv)?];
+        let tap = |u, v| self.texel(st, tx, u, v, modes, filter);
+        let t = [tap(x0, y0)?, tap(x0 + 1, y0)?, tap(x0, y0 + 1)?, tap(x0 + 1, y0 + 1)?];
         let w = bilinear_weights(fx, fy);
         let fm = format(tx.fmt).ok_or(Fail::Bad)?;
         let bytes = fm.kind == Kind::Int && fm.ch.iter().all(|c| c.bits == 8 && !matches!(c.c, b'u' | b'v' | b'w' | b'q'));
@@ -2486,18 +2488,27 @@ impl D3d9 {
                 let (w, h) = (tx.w as f32, tx.h as f32);
                 let (r, axis, n) = aniso_footprint([f(dudx), f(dvdx)], [f(dudy), f(dvdy)], (w, h), self.samp(st, 10));
                 if r > 1.0 {
-                    let (mu, mv) = (self.samp(st, 1), self.samp(st, 2));
-                    // (each tap's weighted sum truncated to a 64th of 1/255; to 32nds or 128ths,
+                    // (each 8-bit tap's weighted sum truncated to a 64th of 1/255; to 32nds or 128ths,
                     // or rounded, misses pixels)
                     const TAP: i64 = BILERP_ONE / 64;
-                    let tap = |(tu, tv): (f32, f32)| -> Res<[i64; 4]> {
-                        let Weighted::Bytes(t) = self.bilinear_sum(st, tx, f64::from(tu) * f64::from(w), f64::from(tv) * f64::from(h), mu, mv)? else {
-                            // (texels other than 8-bit ones: no case)
-                            return Err(Fail::Unmodeled(open::D3D9_TEX_FILTER));
-                        };
-                        Ok(t.map(|x| x / TAP))
+                    let taps = aniso_taps((f(u), f(v)), r, axis, n, (w, h));
+                    let sample = |(tu, tv): (f32, f32)| {
+                        self.bilinear_sum(st, tx, f64::from(tu) * f64::from(w), f64::from(tv) * f64::from(h), (mu, mv), TexFilter::Anisotropic)
                     };
-                    let vals: Vec<[i64; 4]> = aniso_taps((f(u), f(v)), r, axis, n, (w, h)).into_iter().map(tap).collect::<Res<_>>()?;
+                    // MEASURED aniso-fmt-*: 565 and 16-bit channels average
+                    // the bilinear values without the 8-bit tap truncation.
+                    if matches!(tx.fmt, 23 | 36 | 113) {
+                        hit(clause::D3D9_TEX_FILTER);
+                        let vals = taps.into_iter().map(|p| match sample(p)? {
+                            Weighted::Float(t) => Ok(t),
+                            Weighted::Bytes(_) => Err(Fail::Bad),
+                        }).collect::<Res<_>>()?;
+                        return average_taps(vals, |x, y| (x + y) * 0.5).ok_or(Fail::Bad);
+                    }
+                    let vals = taps.into_iter().map(|p| match sample(p)? {
+                        Weighted::Bytes(t) => Ok(t.map(|x| x / TAP)),
+                        Weighted::Float(_) => Err(Fail::Unmodeled(open::D3D9_TEX_FILTER)),
+                    }).collect::<Res<_>>()?;
                     let s = pair_average(vals).ok_or(Fail::Bad)?;
                     return Ok(s.map(|s| ((s / 64) as f32 / 255.0) as f64));
                 }
@@ -2509,7 +2520,7 @@ impl D3d9 {
         match filter {
             TexFilter::Point => {
                 hit(clause::D3D9_TEX_POINT);
-                self.texel(st, tx, point_at(x), point_at(y), mu, mv)
+                self.texel(st, tx, point_at(x), point_at(y), (mu, mv), TexFilter::Point)
             }
             TexFilter::Linear => {
                 hit(clause::D3D9_TEX_LINEAR);

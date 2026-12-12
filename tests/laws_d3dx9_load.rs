@@ -81,3 +81,44 @@ fn surfaces_of_formats_not_taken_are_invalid() {
         }
     }
 }
+
+/// Every byte value in each position of the 23 plain formats with a
+/// same-format recording, plus A8R8G8B8 texture levels. Distinct bytes in
+/// adjacent lanes expose unpacking, padding changes, and channel swaps.
+#[test]
+fn identical_loads_preserve_each_byte_in_each_lane() {
+    use kikizake::spec;
+    let formats = [
+        (21, 4), (22, 4), (23, 2), (24, 2), (25, 2), (26, 2), (28, 1), (30, 2),
+        (31, 4), (32, 4), (34, 4), (35, 4), (36, 8), (50, 1), (51, 2), (60, 2),
+        (81, 2), (111, 2), (112, 4), (113, 8), (114, 4), (115, 8), (116, 16),
+    ];
+    for arch in [32, 64] {
+        model::set_arch(arch);
+        for (fmt, size) in formats {
+            let rows: Vec<String> = (0..16).map(|y| {
+                let mut row = String::new();
+                for x in 0..16 {
+                    for lane in 0..size {
+                        let value = (16 * y + x) ^ (lane * 13);
+                        row.push_str(&format!("{value:02x}"));
+                    }
+                }
+                row
+            }).collect();
+            for op in ["x9load", "x9loadtex"] {
+                if op == "x9loadtex" && fmt != 21 {
+                    continue;
+                }
+                let text = format!("case copy\ndevice swvp\n{op} {fmt} {fmt} 16 16 b:{} 1\nend\n", rows.concat());
+                let cases = case::checked_cases(&text).unwrap();
+                spec::take();
+                let out = model::run_case(&cases[0]).unwrap();
+                assert!(spec::take().contains("D3DX9.LOAD.COPY"));
+                assert_eq!(out[1], format!("px rt 16 16 {}", size * 8));
+                assert_eq!(out[2..], rows, "{arch} {op} {fmt}");
+            }
+        }
+    }
+    model::set_arch(32);
+}

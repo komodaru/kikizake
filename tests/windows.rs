@@ -4,6 +4,7 @@
 //! (KIKIZAKE_GOLDEN=<dir> reads them from elsewhere), and golden/probes/: answers of masu's winref
 //! probes (github.com/a-kaibu/masu, tests/winref) that check the models independently. The architecture declarations in each case file select the required recordings.
 mod pairs;
+mod case_reach;
 use std::path::PathBuf;
 use kikizake::{case, compare, generators, model};
 
@@ -663,6 +664,7 @@ fn check_target_rectangle_boundaries(arch: u32, recorded: &case::Output, modeled
 #[test]
 fn models_match_windows() {
     let mut bad = Vec::new();
+    let mut gaps = case_reach::Gaps::default();
     // (KIKIZAKE_SUITES=a,b: only those, as cargo mutants of one model wants)
     let only = std::env::var("KIKIZAKE_SUITES").ok();
     let dir = std::env::var_os("KIKIZAKE_GOLDEN").map(PathBuf::from).unwrap_or_else(|| root().join("golden"));
@@ -1009,6 +1011,26 @@ fn models_match_windows() {
                     "opacity-mask-filtered-transparent-brush-a8",
                     "opacity-mask-filtered-transparent-brush-bgra-per-primitive",
                     "opacity-mask-filtered-transparent-brush-a8-per-primitive",
+                    "opacity-mask-filtered-axis-nearest-boundary-control",
+                    "opacity-mask-filtered-fine-scale-near-boundary-8",
+                    "opacity-mask-filtered-fine-scale-near-boundary-16",
+                    "opacity-mask-filtered-custom-dpi-near-boundary-control",
+                    "opacity-mask-filtered-equal-taps-different-tap-control",
+                    "opacity-mask-filtered-a8-bounds-cutoff-control",
+                    "opacity-mask-filtered-a8-precision-cutoff-control",
+                    "opacity-mask-filtered-visible-axis-boundary-control",
+                    "opacity-mask-filtered-finer-axis-boundary-control",
+                    "opacity-mask-filtered-constant-axis-both-vary-control",
+                    "opacity-mask-filtered-constant-axis-sample-boundary-control",
+                    "opacity-mask-filtered-quarter-tie",
+                    "opacity-mask-filtered-dpi-phase-quarter-turn-horizontal",
+                    "opacity-mask-filtered-dpi-phase-reflection-horizontal",
+                    "opacity-mask-filtered-dpi-phase-reflection-vertical",
+                    "opacity-mask-filtered-dpi-phase-default-destination",
+                    "opacity-mask-filtered-dpi-phase-anisotropic-target",
+                    "opacity-mask-filtered-dpi-phase-bgra-default-rectangles",
+                    "opacity-mask-filtered-dpi-phase-bgra-quarter-turn",
+                    "opacity-mask-filtered-dpi-phase-reflected-crop",
                 ] {
                     let reference = expected.cases.iter().find(|(n, _)| n == name)
                         .expect("missing Windows recording of a fine opacity-mask scale");
@@ -1016,15 +1038,8 @@ fn models_match_windows() {
                 }
                 for boundary in [
                     "opacity-mask-filtered-affine-boundary-control",
-                    "opacity-mask-filtered-axis-nearest-boundary-control",
                     "opacity-mask-filtered-affine-nearest-boundary-control",
-                    "opacity-mask-filtered-fine-scale-near-boundary-8",
-                    "opacity-mask-filtered-fine-scale-near-boundary-16",
-                    "opacity-mask-filtered-custom-dpi-near-boundary-control",
-                    "opacity-mask-filtered-equal-taps-different-tap-control",
                     "opacity-mask-filtered-color-bounds-cutoff-control",
-                    "opacity-mask-filtered-a8-bounds-cutoff-control",
-                    "opacity-mask-filtered-a8-precision-cutoff-control",
                 ] {
                     let reference = expected.cases.iter().find(|(name, _)| name == boundary)
                         .expect("missing Windows recording at the opacity-mask weight boundary");
@@ -1033,10 +1048,6 @@ fn models_match_windows() {
                     assert!(model == reference || model.1 == ["unmodeled D2D.RT"], "{s}-{arch} {boundary}");
                 }
                 for boundary in [
-                    "opacity-mask-filtered-visible-axis-boundary-control",
-                    "opacity-mask-filtered-finer-axis-boundary-control",
-                    "opacity-mask-filtered-constant-axis-both-vary-control",
-                    "opacity-mask-filtered-constant-axis-sample-boundary-control",
                     "opacity-mask-filtered-visible-affine-bgra-wider-control",
                     "opacity-mask-filtered-affine-mixed-dpi-outside-dpi-grid-control",
                     "opacity-mask-filtered-affine-fractional-scale-off-grid-control",
@@ -1595,12 +1606,14 @@ fn models_match_windows() {
                     assert_eq!(modeled, Some(reference), "{s}-{arch} {name}");
                 }
             }
+            gaps.record(s, arch, &modeled);
             let r = compare::compare(&modeled, &recorded);
             eprintln!("kikizake_{s}-{arch}: {} cases, {} as Windows, {} unmodeled, {} differ", r.cases, r.same, r.unmodeled, r.differ.len());
             bad.extend(r.differ.iter().map(|d| format!("{s}-{arch} {d}")));
         }
     }
     model::set_arch(32);
+    bad.extend(gaps.check(&selected, only.is_none()));
     assert!(bad.is_empty(), "the model differs from Windows:\n{}", bad.join("\n"));
 }
 

@@ -133,13 +133,13 @@ fn unpacked_and_out_of_order_elements_are_refused() {
     assert!(spec::take().contains("D3DX9.DECLFVF.INVALID"));
 }
 
-/// Every byte opcode past LERP, plus full-word boundary cases. Exercise
+/// Zero and every byte opcode past LERP, plus full-word boundary cases. Exercise
 /// both channels in every stage, sweeping three distinct register values
 /// through all 256 bytes. The remaining SELECTARG1 stages must still run.
 #[test]
 fn operations_past_lerp_preserve_the_chain() {
     spec::take();
-    for op in (27..=255).chain([256, 0x7fff_ffff, 0x8000_0000, u32::MAX]) {
+    for op in (27..=255).chain([0, 256, 0x7fff_ffff, 0x8000_0000, u32::MAX]) {
         for st in 0..8 {
             for alpha in [false, true] {
                 let mut chain = [StageDesc { cop: 2, aop: 2, reads_cur: true, ..Default::default() }; 8];
@@ -170,5 +170,31 @@ fn operations_past_lerp_preserve_the_chain() {
             }
         }
     }
-    assert!(spec::take().contains("D3D9.STAGE.PASTOP"));
+    let hits = spec::take();
+    for id in ["D3D9.STAGE.PASTOP", "D3D9.STAGE.OPEN"] {
+        assert!(hits.contains(id));
+    }
+}
+
+/// All low words and all four uniform coordinate sizes. D3DX rejects
+/// reserved flags (including XYZW), more than eight texture sets and
+/// five weights with no index slot. Check the entire declaration otherwise.
+#[test]
+fn d3dx_declaration_refusals_are_exact() {
+    use kikizake::model::d3dx9::fvf_decl;
+    spec::take();
+    for low in 0..=0xffffu32 {
+        let reserved = low & 1 != 0 || low & 0x2000 != 0 || low & 0x4000 != 0;
+        let sets = (low >> 8) % 16;
+        let five_weights = low & 0xe == 14 && low & 0x9000 == 0;
+        for high in [0, 0x5555, 0xaaaa, 0xffff] {
+            let f = low | high << 16;
+            let expected = if reserved || sets > 8 || five_weights { Err(0x8876_086c) } else { Ok(layout(f)) };
+            assert_eq!(fvf_decl(f), expected, "FVF {f:#010x}");
+        }
+    }
+    let hits = spec::take();
+    for id in ["D3DX9.FVFDECL.RESERVED", "D3DX9.FVFDECL.TEXCOUNT", "D3DX9.FVFDECL.POSITION"] {
+        assert!(hits.contains(id), "{id}");
+    }
 }

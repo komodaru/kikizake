@@ -69,6 +69,36 @@ def regressions(gaps, proven, base, current):
             yield f"{clause}: implementation reach {before} -> {now}"
 
 
+CASE_LEDGER = "tests/fixtures/unmodeled.tsv"
+
+
+def case_regressions(before, after, recorded):
+    """Adding a recording may expose a new gap. Existing answers cannot be withdrawn."""
+    for row in sorted(entries(after) - entries(before)):
+        suite, arch, case = row.split("\t")
+        if case in recorded(suite, arch):
+            yield f"{suite}-{arch} {case}: previously modeled case now unmodeled"
+
+
+def check_cases(revision):
+    files = subprocess.check_output(
+        ["git", "ls-tree", "--name-only", revision, CASE_LEDGER, "golden/"], encoding="utf-8"
+    ).splitlines()
+    if CASE_LEDGER not in files:
+        return []  # first revision with the case ledger
+    suites = {}
+
+    def recorded(suite, arch):
+        if f"golden/{suite}-{arch}" not in files:
+            return set()
+        if suite not in suites:
+            text = show(revision, f"cases/{suite}.txt")
+            suites[suite] = {line.split()[1] for line in text.splitlines() if line.startswith("case ")}
+        return suites[suite]
+
+    return case_regressions(show(revision, CASE_LEDGER), Path(CASE_LEDGER).read_text(encoding="utf-8"), recorded)
+
+
 if __name__ == "__main__":
     revision = sys.argv[1]
     before = previous_coverage(revision)
@@ -77,6 +107,7 @@ if __name__ == "__main__":
         Path("spec/laws.txt").read_text(encoding="utf-8"),
     )
     errors = list(proof_regressions(before, after))
+    errors.extend(check_cases(revision))
     errors.extend(regressions(
         *before[:2],
         lambda name: show(revision, f"spec/{name}.txt"),

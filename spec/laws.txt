@@ -1643,7 +1643,7 @@ tests/laws_d2d_raster.rs::overflowing_rectangles_follow_the_projected_diagonal e
 tests/laws_d2d_raster.rs::path_strokes_fill_the_union_of_mitered_rails exhaustive D2D.STROKE.POLY
 tests/laws_d3d9_reach.rs::runtime_fvf_fields_and_offsets_are_exact exhaustive D3D9.FVF.DECL D3D9.FVF.TEXCOUNT D3D9.FVF.BLEND5
 tests/laws_d3d9_reach.rs::unpacked_and_out_of_order_elements_are_refused exhaustive D3DX9.DECLFVF.INVALID
-tests/laws_d3d9_reach.rs::operations_past_lerp_preserve_the_chain exhaustive D3D9.STAGE.PASTOP
+tests/laws_d3d9_reach.rs::operations_past_lerp_preserve_the_chain exhaustive D3D9.STAGE.PASTOP D3D9.STAGE.OPEN
 tests/laws_d3draster_reach.rs::depth_planes_precede_every_side exhaustive D3DRASTER.CLIPZ.PIECES
 tests/laws_d3draster_reach.rs::clipped_pieces_cover_exactly_the_depth_strip exhaustive D3DRASTER.CLIPZ.PIECES
 tests/laws_gdipath_arc.rs::ellipse_controls_on_dyadic_rectangles exhaustive GP.PATH.ARC
@@ -1725,3 +1725,63 @@ tests/laws_d3dres_copy_grid.rs::every_rgba_byte_pair exhaustive D3DRES.RESOLVE.M
 tests/laws_d3dres_copy_grid.rs::word_resolves_with_binary32_rounding exhaustive D3DRES.RESOLVE.MEAN D3DRES.RESOLVE.MEAN.WORD
 tests/laws_d3dres_conversion_grid.rs::floating_code_intervals exhaustive CONV.SMALLFLOAT CONV.F16 CONV.F11
 tests/laws_d3dres_conversion_grid.rs::shared_exponent_codes_and_ties exhaustive CONV.RGB9E5
+tests/laws_gdistretch.rs::every_horizontal_span_and_shrink_mode exhaustive GDI.STRETCH.COMBINE GDI.STRETCH.MIRROR GDI.STRETCH.SRCOUT
+tests/laws_d3d9_reach.rs::d3dx_declaration_refusals_are_exact exhaustive D3DX9.FVFDECL.RESERVED D3DX9.FVFDECL.TEXCOUNT D3DX9.FVFDECL.POSITION
+tests/laws_d3dx9_load.rs::identical_loads_preserve_each_byte_in_each_lane exhaustive D3DX9.LOAD.COPY
+tests/laws_d3d9_states.rs::recording_only_changes_the_device_on_apply exhaustive D3D9.SB.RECORD
+tests/laws_d3d9_states.rs::disabled_color_ends_the_chain_and_disabled_alpha_preserves_input exhaustive D3D9.STAGE.DISABLE D3D9.STAGE.MULTI D3D9.STAGE.ALPHADISABLE D3D9.STAGE.ALPHADISABLE.FIRST
+tests/laws_d3d9_states.rs::stage_arguments_select_and_modify_the_requested_register exhaustive D3D9.STAGE.ARG D3D9.STAGE.NOTEX
+tests/laws_d3d9_filter.rs::nonbyte_texture_filters_follow_the_rational_tap_grid exhaustive D3D9.TEX.FILTER D3D9.TEX.ANISO2 D3D9.TEX.ANISON D3D9.TEX.POINT D3D9.TEX.LINEAR
+spec/lean/Kikizake/D3d9/Stage.lean::zero_op lean D3D9.STAGE.OPEN
+tests/laws_d3draster_setup.rs::topology_and_draw_prerequisites exhaustive D3DRASTER.TOPOLOGY D3DRASTER.INCOMPLETE D3DRASTER.NOVIEWPORT D3DRASTER.PATCH
+tests/laws_d3draster_setup.rs::generated_vertex_layouts exhaustive D3DRASTER.LAYOUT
+tests/laws_d3draster_setup.rs::primitive_windows_and_leading_colors exhaustive D3DRASTER.ADJ D3DRASTER.STRIP D3DRASTER.FLAT
+tests/laws_d3draster_setup.rs::vertex_words_past_the_end exhaustive D3DRASTER.VBPAST
+tests/laws_d3draster_setup.rs::instances_and_system_colors exhaustive D3DRASTER.IDS D3DRASTER.PRIM
+tests/laws_d3draster_setup.rs::target_row_and_slice_selection exhaustive D3DRASTER.RT.1D D3DRASTER.RT.3D
+tests/laws_d3draster_setup.rs::packed_color_write_masks exhaustive D3DRASTER.WRITEMASK
+tests/laws_d3draster_filter_grid.rs::signed_texel_coordinates exhaustive D3DRASTER.FILTER.POINT
+tests/laws_d3draster_filter_grid.rs::bilinear_tensor_weights exhaustive D3DRASTER.FILTER.FLOAT
+tests/laws_d3draster_filter_grid.rs::sibling_texels_share_red_and_blue exhaustive D3DRASTER.FILTER.PAIRS
+tests/laws_d3draster_filter_grid.rs::footprint_and_mipmap_selection exhaustive D3DRASTER.FILTER.MINMAG D3DRASTER.FILTER.LEVEL
+tests/laws_d3draster_filter_grid.rs::view_relative_subresources exhaustive D3DRASTER.FILTER.VIEW D3DRASTER.FILTER.ARRAY
+tests/laws_d3draster_planes.rs::clip_and_viewport_quantization exhaustive D3DRASTER.VIEWPORT D3DRASTER.VP10 D3DRASTER.SNAP D3DRASTER.INTERP.CLIP
+tests/laws_d3draster_planes.rs::viewport_depth_bounds exhaustive D3DRASTER.DEPTHCLIP
+tests/laws_d3draster_planes.rs::perspective_texture_coordinates exhaustive D3DRASTER.SAMPLE
+tests/laws_d3draster_planes.rs::subpixel_depth_plane exhaustive D3DRASTER.MS.ZPLANE
+tests/laws_d3draster_planes.rs::covered_sample_and_depth_pairs exhaustive D3DRASTER.MS.DEPTH
+tests/laws_d3draster_draw_planes.rs::line_positions_and_colors exhaustive D3DRASTER.LINE.COLOR D3DRASTER.LINE.DEPTH D3DRASTER.POS D3DRASTER.POSW D3DRASTER.POSW.PLANE
+tests/laws_d3draster_draw_planes.rs::triangle_positions_and_colors exhaustive D3DRASTER.INTERP D3DRASTER.INTERP.PLANE D3DRASTER.INTERP.DEPTH
+tests/laws_d3draster_draw_planes.rs::clipped_depth_from_whole_triangle exhaustive D3DRASTER.CLIPZ.DEPTH D3DRASTER.CLIP
+tests/laws_d3draster_draw_planes.rs::fractional_viewport_bounds exhaustive D3DRASTER.VPCLIP
+tests/laws_d3d9_pixel.rs::float_blend_uses_independent_rgb_and_alpha_tables exhaustive D3D9.BLEND.FORMAT D3D9.BLEND.BOTHALPHA D3D9.BLEND.OP
+tests/laws_d3d9_pixel.rs::byte_blend_distinguishes_fixed_products_from_exact_sums exhaustive D3D9.BLEND D3D9.BLEND.FACTOR D3D9.BLEND.TIE D3D9.DRAW.XZERO
+tests/laws_d3d9_pixel.rs::fog_mixes_the_saturated_specular_sum exhaustive D3D9.FOG D3D9.SPECULAR
+tests/laws_d3d9_texels.rs::palette_sources_and_missing_channels exhaustive D3D9.TEX.PALETTE D3D9.TEX.MISSING
+tests/laws_d3d9_texels.rs::packed_dxt_selectors_decode_in_row_order exhaustive D3D9.TEX.DXT
+tests/laws_d3d9_texels.rs::d3dx_block_alpha_survives_the_packed_layout exhaustive D3DX9.LOAD.DXTENC
+tests/laws_d3d9_geometry.rs::clipped_lines_are_the_extreme_rectangle_intersections exhaustive D3D9.DRAW.LINECLIP D3D9.DRAW.LINECLIP_NEAR D3D9.RASTER.CLIP8SIDE
+tests/laws_d3d9_geometry.rs::cut_planes_follow_strict_bounds_and_edge_ownership exhaustive D3D9.RASTER.CLIP8 D3D9.RASTER.CLIP8SIDE
+tests/laws_d3d9_geometry.rs::triangle_dumps_match_half_open_scanlines exhaustive D3D9.RASTER.TOPLEFT
+tests/laws_d3d9_geometry.rs::line_ties_and_end_pixels_follow_center_crossings exhaustive D3D9.DRAW.LINES D3D9.DRAW.LINEEND D3D9.DRAW.POINTSLINES
+tests/laws_d3draster_coverage.rs::triangle_scan_crossings exhaustive D3DRASTER.TOPLEFT D3DRASTER.DEGENERATE
+tests/laws_d3draster_coverage.rs::scissor_rectangles exhaustive D3DRASTER.SCISSOR
+tests/laws_d3draster_coverage.rs::point_samples exhaustive D3DRASTER.MS.POINTS
+tests/laws_d3draster_coverage.rs::major_axis_diamond_exits exhaustive D3DRASTER.LINE D3DRASTER.LINE.END
+tests/laws_d3draster_coverage.rs::stroke_rectangles_and_alpha exhaustive D3DRASTER.LINE.QUAD D3DRASTER.LINE.ALPHA
+tests/laws_d3draster_coverage.rs::wireframe_order exhaustive D3DRASTER.WIREFRAME D3DRASTER.CLIPW.WIRE
+tests/laws_gdiblend_grid.rs::packed_alpha_carries exhaustive GDI.ALPHA.CARRY GDI.ALPHA.PERPIXEL
+tests/laws_gdiblend_grid.rs::rectangle_ramps exhaustive GDI.GRAD.RECTH GDI.GRAD.RECTV
+tests/laws_gdiblend_grid.rs::triangle_half_steps exhaustive GDI.GRAD.TRIROUND
+tests/laws_d2d_opacity.rs::every_anisotropic_mask_translation exhaustive D2D.OPACITY
+spec/lean/Kikizake/D3d9/Coord.lean::disabled_first lean D3D9.STAGE.TCI
+tests/laws_d3d9_stages.rs::disabled_stages_consume_no_extra_texture_coordinates exhaustive D3D9.STAGE.TCI D3D9.STAGE.DISABLE
+tests/laws_d3d9_stages.rs::bump_chains_stop_at_the_first_unbound_dependency exhaustive D3D9.STAGE.BUMPCHAIN
+tests/laws_d3d9_stages.rs::pretransformed_coordinates_ignore_generation_and_projection exhaustive D3D9.STAGE.TCI
+tests/laws_d3d9_stages.rs::generated_coordinates_follow_world_view_and_projected_texture_matrices exhaustive D3D9.DRAW.XYZ D3D9.STAGE.TCIGEN D3D9.STAGE.TEXXFORM
+tests/laws_d3d9_stages.rs::texture_stage_operations_use_the_selected_channels exhaustive D3D9.STAGE.OP
+tests/laws_d3d9_stages.rs::bump_displacement_and_luminance_apply_to_the_next_stage exhaustive D3D9.STAGE.BUMP
+tests/laws_d3draster_draw_planes.rs::behind_eye_trapezoids exhaustive D3DRASTER.CLIPW.AREA D3DRASTER.CLIPW.AWAY
+tests/laws_d3draster_draw_planes.rs::nonfinite_vertex_coordinates exhaustive D3DRASTER.CLIPW.NAN
+tests/laws_d3draster_coverage.rs::clipped_line_intervals exhaustive D3DRASTER.CLIPZ.LINE
+tests/laws_d3draster_setup.rs::secondary_factors_on_a_single_output_shader exhaustive D3DRASTER.BLEND.FACTOR

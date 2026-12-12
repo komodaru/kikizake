@@ -14,7 +14,7 @@ def addNew (acc : List Key) (e : Key × Nat) : List Key := if e.1 ∈ acc then a
 
 /-- the stages after the first up to the first COLOROP DISABLE (1), with their COLOROPs -/
 def enabled (keys : List Key) (cops : List Nat) : List (Key × Nat) :=
-  ((keys.drop 1).zip (cops.drop 1)).takeWhile (fun e => e.2 != 1)
+  ((keys.zip cops).takeWhile (fun e => e.2 != 1)).drop 1
 
 /-- the sets the stages read: the first stage's, then each enabled stage's where new; none past
 three -/
@@ -24,6 +24,12 @@ def slots (keys : List Key) (cops : List Nat) : Option (List Key) :=
   | k0 :: _ =>
     let s := (enabled keys cops).foldl addNew [k0]
     if s.length ≤ 3 then some s else none
+
+/-- D3D9.STAGE.TCI: when stage zero is disabled only its fallback
+slot remains, independently of all subsequent coordinate keys. -/
+theorem disabled_first (key : Key) (keys : List Key) (cops : List Nat) :
+    slots (key :: keys) (1 :: cops) = some [key] := by
+  simp [slots, enabled]
 
 private theorem add_props (l : List (Key × Nat)) : ∀ acc : List Key,
     (acc.Nodup → (l.foldl addNew acc).Nodup) ∧ (∀ x ∈ acc, x ∈ l.foldl addNew acc) ∧

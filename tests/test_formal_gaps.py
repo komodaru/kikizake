@@ -1,7 +1,7 @@
 """Changes that internally consistent ledgers alone cannot detect."""
 import unittest
 
-from formal_gaps import coverage, proof_regressions, regressions
+from formal_gaps import case_regressions, coverage, proof_regressions, regressions
 
 
 class Coverage(unittest.TestCase):
@@ -36,6 +36,15 @@ class Coverage(unittest.TestCase):
             self.assertEqual(list(proof_regressions(before, after)), [f"A: last {kind} proof removed"])
             renamed = coverage(docs, f"renamed {kind} A")
             self.assertEqual(list(proof_regressions(before, renamed)), [])
+
+    def test_case_ledger_cannot_trade_old_answers_for_new_ones(self):
+        before = "gdi\t32\tfirst\n"
+        after = "gdi\t32\tsecond\ngdi\t64\tfirst\ngdi\t32\tadded\n"
+        self.assertEqual(list(case_regressions(before, after, lambda *_: {"first", "second"})), [
+            "gdi-32 second: previously modeled case now unmodeled",
+            "gdi-64 first: previously modeled case now unmodeled",
+        ])
+        self.assertEqual(list(case_regressions(before, "", lambda *_: {"first"})), [])
 
     def test_accepts_existing_debt_and_improvements(self):
         self.assertEqual(self.check_changes(), [])

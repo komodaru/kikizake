@@ -23,34 +23,62 @@ fn check_mask(text: &str, expected: &[String]) {
     assert_eq!(&got[start..], expected, "{text}");
 }
 
+fn check_translation(bitmap: &str, [dx, dy]: [i32; 2], x: i32, y: i32) {
+    let width = 192.0 / dx as f32;
+    let height = 192.0 / dy as f32;
+    let u = width * x as f32 / 512.0;
+    let v = height * y as f32 / 512.0;
+    let expected = format!("{:02x}", filtered_byte([255, 0, 165, 96], x, y)).repeat(4);
+    let text = format!("case translated
+d2target 1 1
+d2dpi {dx} {dy}
+d2aa aliased
+d2bmp 0 2 2 {bitmap}
+d2opacitymask 0 graphics 255 255 255 255 {} {} {} {} null
+d2read
+end
+", -u, -v, width - u, height - v);
+    check_mask(&text, &[expected]);
+}
+
 /// All 256 x 256 pairs of filter weights, each for BGRA and A8.
 /// Unequal, nonmonotone alpha taps expose vertical truncation and the
 /// order of the two interpolation passes. The target uses a unit transform
 /// and the whole 2 x 2 source, translated by (-x/256, -y/256).
 #[test]
 fn every_unit_translation_mask_weight() {
-    let alpha = [255, 0, 165, 96];
     let mut checked = 0;
     for x in 0..256 {
         for y in 0..256 {
-            let u = x as f32 / 256.0;
-            let v = y as f32 / 256.0;
-            let expected = format!("{:02x}", filtered_byte(alpha, x, y)).repeat(4);
             for bitmap in ["000000ff00000000000000a500000060", "a8 ff00a560"] {
-                let text = format!("case translated
-d2target 1 1
-d2aa aliased
-d2bmp 0 2 2 {bitmap}
-d2opacitymask 0 graphics 255 255 255 255 {} {} {} {} null
-d2read
-end
-", -u, -v, 2.0 - u, 2.0 - v);
-                check_mask(&text, std::slice::from_ref(&expected));
+                check_translation(bitmap, [96, 96], x, y);
                 checked += 1;
             }
         }
     }
     assert_eq!(checked, 2 * 256 * 256);
+}
+
+/// Device-space translation is invariant under independent dyadic changes
+/// to the logical bitmap and target extents. Use both anisotropic target
+/// orientations and the 16 weights 0, 17, ..., 255 on each source axis.
+#[test]
+fn every_anisotropic_mask_translation() {
+    let mut checked = 0;
+    for bx in [48, 96, 192, 384] {
+        for by in [48, 96, 192, 384] {
+            let bitmap = format!("a8 dpi {bx} {by} ff00a560");
+            for target in [[48, 192], [192, 48]] {
+                for x in (0..256).step_by(17) {
+                    for y in (0..256).step_by(17) {
+                        check_translation(&bitmap, target, x, y);
+                        checked += 1;
+                    }
+                }
+            }
+        }
+    }
+    assert_eq!(checked, 4 * 4 * 2 * 16 * 16);
 }
 
 fn extents() -> impl Iterator<Item = (usize, usize)> {

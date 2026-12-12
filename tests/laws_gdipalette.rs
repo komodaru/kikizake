@@ -167,3 +167,30 @@ fn stretch_uses_no_scratch_slot() {
         }
     }
 }
+
+/// All byte-sized depths on either side of the supported size limits.
+/// Only 2 bpp has a known failure among the nonstandard depths.
+#[test]
+fn unusual_dib_parameters_keep_unknowns_separate() {
+    use kikizake::{case::{Op, tokens}, model::Fail, spec};
+    for bpp in 0..=255 {
+        for (w, h) in [(0, 1), (1, 1), (1, 256), (256, 1), (257, 1), (1, 257)] {
+            let mut g = kikizake::model::gdi::Gdi::new();
+            let op = Op { line: 1, tok: tokens(&format!("dib 0 {w} {h} {bpp}")) };
+            let mut out = Vec::new();
+            spec::take();
+            let result = g.op(&op, &mut out);
+            let normal = matches!(bpp, 1 | 4 | 8 | 16 | 24 | 32);
+            let size = (1..=256).contains(&w) && (1..=256).contains(&h);
+            assert_eq!(spec::take().contains("GDI.DIB.PARAMS"), !normal || !size);
+            if size && normal {
+                assert!(result.unwrap() && g.slots[0].is_some() && out.is_empty());
+            } else if size && bpp == 2 {
+                assert!(result.unwrap() && g.slots[0].is_none());
+                assert_eq!(out, ["dib failed 0"]);
+            } else {
+                assert!(matches!(result, Err(Fail::Unmodeled(id)) if id.as_str() == "GDI.DIB.PARAMS"));
+            }
+        }
+    }
+}

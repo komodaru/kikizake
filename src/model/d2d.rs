@@ -2837,8 +2837,12 @@ fn opacity_mask_weight_rounding(bmp: &Bitmap) -> [bool; 2] {
 // origin and unit vectors. The two f32 roundings here matter even with
 // a pure translation (d2dlimits opacity-mask-filtered-quarter-stripe-*).
 fn opacity_mask_basis(src: [f32; 4], dst: [f32; 4], world: &M, [w, h]: [f32; 2]) -> Option<M> {
-    // Solve for the intercept from the two edges before rounding the slope.
-    let axis = |l, r, x, y| ((y - x) / (r - l), (x * r - y * l) / (r - l));
+    // Clipping to a bitmap DIP extent can leave a non-dyadic edge.
+    // Solve in binary64 and round each final coefficient just once.
+    let axis = |l, r, x, y| {
+        let [l, r, x, y] = [l, r, x, y].map(f64::from);
+        (single((y - x) / (r - l)), single((x * r - y * l) / (r - l)))
+    };
     let (sx, tx) = axis(src[0], src[2], dst[0], dst[2]);
     let (sy, ty) = axis(src[1], src[3], dst[1], dst[3]);
     // Normalize only after the world transform has applied the target DPI.
@@ -5538,12 +5542,14 @@ impl D2d {
                         && matches!((sx, sy), (1.0, 1.0)) && dst.into_iter().all(|v| on_grid(v, 256.0));
                     // Test the normalized basis directly for bounded, axis-preserving
                     // maps, including reflected and exchanged axes at a filter tie.
-                    if matches!(bmp.dpi, (96.0, 96.0)) && axis_preserving(&world)
+                    let dip_src = [left, top, right, bottom];
+                    if axis_preserving(&world)
                         && [bmp.w, bmp.h, tg.w, tg.h].into_iter().all(|size| size <= 64)
-                        && src.into_iter().chain(dst).chain(world).all(|v| within_grid(v) && v.abs() <= 64.0)
+                        && [bmp.dpi.0, bmp.dpi.1, tg.dpi.0, tg.dpi.1].into_iter().all(|v| (48.0..=384.0).contains(&v))
+                        && dip_src.into_iter().chain(dst).chain(world).all(|v| v.abs() <= 512.0)
                         && [device_sx, device_sy].into_iter().all(|s| (0.25..=16.0).contains(&s))
                     {
-                        basis = opacity_mask_basis(src, dst, &world, bmp.pixel_size());
+                        basis = opacity_mask_basis(dip_src, dst, &world, bmp.dip_size());
                     }
                     let exact_filter = basis.is_some() || translated || (dyadic_dpi(bmp.dpi.0) && dyadic_dpi(bmp.dpi.1)
                         && (axis_phase || affine_phase)) || separated_phase() || bounded_axis_phase();

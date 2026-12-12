@@ -24,7 +24,7 @@ def noTex : List Nat := [20, 27, 29, 33, 52, 61, 62, 67, 117, UYVY, YUY2]
 
 /-- D3D9.FORMATS: whether WARP takes the format as a texture (rt false) or a render target -/
 def supported (f : Nat) (rt v8 : Bool) : Bool :=
-  if noTex.contains f || (v8 && !rt && [35, 36, 81].contains f) || !known.contains f then false
+  if noTex.contains f || (v8 && !rt && [35, 36, 81, 113].contains f) || !known.contains f then false
   else !rt || !(palette.contains f || dxt.contains f)
 
 def NOTAVAILABLE : Nat := 0x8876086a
@@ -66,18 +66,18 @@ theorem targets (f : Nat) : supported f true false =
   · simp [supported, h]
 
 private theorem d3d8_known : ∀ f ∈ known, supported f false true =
-    (supported f false false && ![35, 36, 81].contains f) ∧ supported f true true = supported f true false := by decide
+    (supported f false false && ![35, 36, 81, 113].contains f) ∧ supported f true true = supported f true false := by decide
 
-/-- D3D9.FORMATS: Direct3D 8 takes the textures 9 does but A2R10G10B10, A16B16G16R16 and L16,
+/-- D3D9.FORMATS: Direct3D 8 takes the textures 9 does but A2R10G10B10, A16B16G16R16, L16 and A16B16G16R16F,
 and the same targets -/
-theorem d3d8 (f : Nat) : supported f false true = (supported f false false && ![35, 36, 81].contains f) ∧
+theorem d3d8 (f : Nat) : supported f false true = (supported f false false && ![35, 36, 81, 113].contains f) ∧
     supported f true true = supported f true false := by
   by_cases h : f ∈ known
   · exact d3d8_known f h
   · simp [supported, h]
 
 /-- D3D9.FORMATS.CHECK: a texture format as a texture, a target one as a target, NOTAVAILABLE
-else; Direct3D 8 answers the same (its CreateTexture refuses three more) -/
+else; Direct3D 8 answers the same (its CreateTexture refuses additional formats) -/
 theorem check_formats (f : Nat) (v8 : Bool) :
     check f 0 3 v8 = some (ok (supported f false false)) ∧ check f 1 1 v8 = some (ok (supported f true false)) ∧
     check f 1 3 v8 = some (ok (supported f true false)) := by

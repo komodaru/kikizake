@@ -463,8 +463,8 @@ fn quantized_depth(f: &Format, z: f32) -> f64 {
 /// No pixel shader in the runner writes a second blend source.
 pub fn secondary_factor(code: u32) -> Option<f32> {
     match code {
-        16 | 17 => Some(0.0),
-        18 | 19 => Some(1.0),
+        16 | 18 => Some(0.0), // SRC1_COLOR and SRC1_ALPHA
+        17 | 19 => Some(1.0), // their inverses
         _ => None,
     }
 }
@@ -1431,17 +1431,15 @@ impl Line {
     }
 }
 
-/// a line clipped to -w <= x <= w and -w <= y <= w in that order, in f32: the end outside a
-/// plane moves to a + (b - a) t, t = da / (da - db), its color with it; None when wholly out
-fn clip_line(mut a: Vert, mut b: Vert) -> Option<(Vert, Vert)> {
-    for plane in 0..4 {
-        let dist = |q: &Vert| match plane {
-            0 => q.pos[3] + q.pos[0],
-            1 => q.pos[3] - q.pos[0],
-            2 => q.pos[3] + q.pos[1],
-            _ => q.pos[3] - q.pos[1],
-        };
-        let (da, db) = (dist(&a), dist(&b));
+// Ordinary lines and the position-only polygon path cut in single precision.
+// Their y planes run bottom then top, the reverse of CLIP_PLANES.
+const SIDE_PLANES: [ClipPlane; 4] = [ClipPlane::Left, ClipPlane::Right, ClipPlane::Bottom, ClipPlane::Top];
+const DEPTH_PLANES: [ClipPlane; 2] = [ClipPlane::Near, ClipPlane::Far];
+
+/// Move an outside endpoint to the plane, taking its color along.
+fn clip_line(mut a: Vert, mut b: Vert, planes: &[ClipPlane]) -> Option<(Vert, Vert)> {
+    for plane in planes {
+        let (da, db) = (plane.dist(&a.pos), plane.dist(&b.pos));
         match (da >= 0.0, db >= 0.0) {
             (false, false) => return None,
             (true, true) => continue,
@@ -1458,39 +1456,6 @@ fn clip_line(mut a: Vert, mut b: Vert) -> Option<(Vert, Vert)> {
         }
     }
     Some((a, b))
-}
-
-/// a line clipped to 0 <= z <= w, as clip_line; None when wholly out
-fn clip_line_z(mut a: Vert, mut b: Vert) -> Option<(Vert, Vert)> {
-    for plane in [ZPlane::Near, ZPlane::Far] {
-        let dist = |q: &Vert| match plane {
-            ZPlane::Near => q.pos[2],
-            ZPlane::Far => q.pos[3] - q.pos[2],
-        };
-        let (da, db) = (dist(&a), dist(&b));
-        match (da >= 0.0, db >= 0.0) {
-            (false, false) => return None,
-            (true, true) => continue,
-            (ina, _) => {
-                let t = da / (da - db);
-                let lerp = |p: [f32; 4], q: [f32; 4]| [0, 1, 2, 3].map(|k| p[k] + (q[k] - p[k]) * t);
-                let v = Vert { pos: lerp(a.pos, b.pos), color: lerp(a.color, b.color) };
-                if ina {
-                    b = v;
-                } else {
-                    a = v;
-                }
-            }
-        }
-    }
-    Some((a, b))
-}
-
-/// the depth range's planes
-#[derive(Clone, Copy)]
-enum ZPlane {
-    Near,
-    Far,
 }
 
 /// the lines of one draw (line lists and strips, the edges of wireframe triangles), in order
@@ -1523,7 +1488,7 @@ fn lines(m: &mut D3dres, d: &Draw, tg: &Target, ps: &str, segs: &[Seg]) -> Res<(
             }
         } else if zclip {
             hit(clause::D3DRASTER_CLIPZ_LINE);
-            match clip_line_z(s.a, s.b) {
+            match clip_line(s.a, s.b, &DEPTH_PLANES) {
                 Some(v) => v,
                 None => continue,
             }
@@ -1532,7 +1497,7 @@ fn lines(m: &mut D3dres, d: &Draw, tg: &Target, ps: &str, segs: &[Seg]) -> Res<(
         };
         let clipped = match s.clip {
             SegClip::Line if behind => Some((sa, sb)),
-            SegClip::Line => clip_line(sa, sb),
+            SegClip::Line => clip_line(sa, sb, &SIDE_PLANES),
             SegClip::Done => Some((sa, sb)),
         };
         let Some((a, b)) = clipped else {
@@ -2367,6 +2332,28 @@ struct ClipVert {
     along: bool,
 }
 
+impl ClipVert {
+    fn original(v: Vert) -> Self {
+        Self { pos: v.pos, color: v.color, dist: Dists::of(&v.pos), made: false, along: false }
+    }
+
+    fn outside(&self, p: ClipPlane) -> bool {
+        self.dist.get(p) < 0.0
+    }
+
+    /// From the inside endpoint, carrying the distances to later planes.
+    /// Recomputing them from the new position would round differently.
+    fn intersection(self, outside: Self, plane: ClipPlane, later: &[ClipPlane], along: bool) -> Self {
+        let (din, dout) = (self.dist.get(plane), outside.dist.get(plane));
+        let lerp = |vi, vo| clip_lerp(din, dout, vi, vo);
+        let mut dist = self.dist;
+        for &q in later {
+            dist.set(q, lerp(self.dist.get(q), outside.dist.get(q)));
+        }
+        Self { pos: zip4(self.pos, outside.pos, lerp), color: zip4(self.color, outside.color, lerp), dist, made: true, along }
+    }
+}
+
 /// a value of a vertex the clipping makes, from the inside end: f32(((out - in) as f64 dIn) /
 /// (dIn - dOut) + in) (clip_tri, clip_seg)
 pub fn clip_lerp(din: f32, dout: f32, vi: f32, vo: f32) -> f32 {
@@ -2377,26 +2364,17 @@ pub fn clip_lerp(din: f32, dout: f32, vi: f32, vo: f32) -> f32 {
 /// triangle's edge is (clip_tri): the planes some end is outside of in CLIP_PLANES' order, the
 /// new end from the inside one in f64, the later planes' distances carried
 fn clip_seg(a: Vert, b: Vert, zclip: bool) -> Option<(Vert, Vert)> {
-    let mut ends = [a, b].map(|v| ClipVert { pos: v.pos, color: v.color, dist: Dists::of(&v.pos), made: false, along: false });
-    let planes: Vec<ClipPlane> = CLIP_PLANES.into_iter().filter(|p| zclip || !p.depth()).collect();
-    let out = |v: &ClipVert, p: ClipPlane| 0.0 > v.dist.get(p);
-    let cut: Vec<ClipPlane> = planes.into_iter().filter(|&p| ends.iter().any(|v| out(v, p))).collect();
+    let mut ends = [a, b].map(ClipVert::original);
+    let cut: Vec<_> = CLIP_PLANES.into_iter().filter(|&p| (zclip || !p.depth()) && ends.iter().any(|v| v.outside(p))).collect();
     for (k, &p) in cut.iter().enumerate() {
         let [e0, e1] = ends;
-        let (i, o, first) = match (out(&e0, p), out(&e1, p)) {
+        let (i, o, first) = match (e0.outside(p), e1.outside(p)) {
             (true, true) => return None,
             (false, false) => continue,
             (false, true) => (e0, e1, false),
             (true, false) => (e1, e0, true),
         };
-        let (din, dout) = (i.dist.get(p), o.dist.get(p));
-        let lerp = |vi: f32, vo: f32| clip_lerp(din, dout, vi, vo);
-        let mut dist = i.dist;
-        for q in cut.iter().skip(k).skip(1) {
-            dist.set(*q, lerp(i.dist.get(*q), o.dist.get(*q)));
-        }
-        let made = ClipVert { pos: i.pos.map(|_| 0.0), color: i.color, dist, made: true, along: false };
-        let made = ClipVert { pos: zip4(i.pos, o.pos, lerp), color: zip4(i.color, o.color, lerp), ..made };
+        let made = i.intersection(o, p, &cut[k + 1..], false);
         ends = if first { [made, e1] } else { [e0, made] };
     }
     let [e0, e1] = ends;
@@ -2415,37 +2393,30 @@ fn clip_tri(tri: &[Vert; 3], zclip: bool) -> Option<Vec<ClipVert>> {
     if less(&tri[sel].pos, &tri[2].pos) {
         sel = 2;
     }
-    let planes: Vec<ClipPlane> = CLIP_PLANES.into_iter().filter(|p| zclip || !p.depth()).collect();
-    let mut poly: Vec<ClipVert> = (0..3)
-        .map(|i| {
-            let v = &tri[(sel + i) % 3];
-            ClipVert { pos: v.pos, color: v.color, dist: Dists::of(&v.pos), made: false, along: false }
-        })
-        .collect();
-    let out = |v: &ClipVert, p: ClipPlane| 0.0 > v.dist.get(p);
-    if planes.iter().any(|&p| poly.iter().all(|v| out(v, p))) {
-        return None;
+    let mut poly: Vec<_> = (0..3).map(|i| ClipVert::original(tri[(sel + i) % 3])).collect();
+    let planes = CLIP_PLANES.into_iter().filter(|p| zclip || !p.depth());
+    let mut cut = Vec::new();
+    for p in planes {
+        if poly.iter().all(|v| v.outside(p)) {
+            return None;
+        }
+        if poly.iter().any(|v| v.outside(p)) {
+            cut.push(p);
+        }
     }
-    let cut: Vec<ClipPlane> = planes.into_iter().filter(|&p| poly.iter().any(|v| out(v, p))).collect();
     for (k, &p) in cut.iter().enumerate() {
         let mut next = Vec::new();
         for i in 0..poly.len() {
             let (a, b) = (poly[i], poly[(i + 1) % poly.len()]);
-            let (ina, inb) = (!out(&a, p), !out(&b, p));
+            let (ina, inb) = (!a.outside(p), !b.outside(p));
             if ina {
                 next.push(a);
             }
             if ina != inb {
                 let (i, o) = if ina { (a, b) } else { (b, a) };
-                let (din, dout) = (i.dist.get(p), o.dist.get(p));
-                let lerp = |vi: f32, vo: f32| clip_lerp(din, dout, vi, vo);
-                let mut dist = i.dist;
-                for q in &cut[k + 1..] {
-                    dist.set(*q, lerp(i.dist.get(*q), o.dist.get(*q)));
-                }
                 // (leaving: the edge on to the vertex where the polygon comes back runs along the
                 // plane; entering: the rest of the edge a to b)
-                next.push(ClipVert { pos: [0, 1, 2, 3].map(|c| lerp(i.pos[c], o.pos[c])), color: [0, 1, 2, 3].map(|c| lerp(i.color[c], o.color[c])), dist, made: true, along: ina || a.along });
+                next.push(i.intersection(o, p, &cut[k + 1..], ina || a.along));
             }
         }
         poly = next;
@@ -2549,45 +2520,24 @@ pub fn clip_tri_values(tri: [([f32; 4], [f32; 4]); 3], zclip: bool) -> Option<Ve
 /// (z false) or to the depth range (z true)
 pub fn clip_line_values(a: ([f32; 4], [f32; 4]), b: ([f32; 4], [f32; 4]), z: bool) -> Option<[([f32; 4], [f32; 4]); 2]> {
     let (a, b) = (Vert { pos: a.0, color: a.1 }, Vert { pos: b.0, color: b.1 });
-    let r = if z { clip_line_z(a, b) } else { clip_line(a, b) };
+    let r = clip_line(a, b, if z { &DEPTH_PLANES } else { &SIDE_PLANES });
     r.map(|(a, b)| [(a.pos, a.color), (b.pos, b.color)])
 }
 
 /// a triangle clipped to -w <= x <= w and -w <= y <= w (Sutherland-Hodgman, in single
 /// precision: a new vertex a + (b - a) t, t the distance to the plane at a over the difference)
 pub fn clip_xy(tri: [[f32; 4]; 3]) -> Vec<[f32; 4]> {
-    let mut poly = tri.to_vec();
-    for plane in 0..4 {
-        let dist = |q: &[f32; 4]| match plane {
-            0 => q[3] + q[0],
-            1 => q[3] - q[0],
-            2 => q[3] + q[1],
-            _ => q[3] - q[1],
-        };
-        if poly.iter().all(|q| dist(q) >= 0.0) {
-            continue;
-        }
-        let mut out = Vec::new();
-        for i in 0..poly.len() {
-            let (a, b) = (poly[i], poly[(i + 1) % poly.len()]);
-            let (da, db) = (dist(&a), dist(&b));
-            if da >= 0.0 {
-                out.push(a);
-            }
-            if (da >= 0.0) != (db >= 0.0) {
-                let t = da / (da - db);
-                out.push([0, 1, 2, 3].map(|k| a[k] + (b[k] - a[k]) * t));
-            }
-        }
-        poly = out;
-    }
-    poly
+    clip_positions(tri.to_vec(), &SIDE_PLANES)
 }
 
 /// a polygon clipped to 0 <= z <= w, as clip_xy
-pub fn clip_z(mut poly: Vec<[f32; 4]>) -> Vec<[f32; 4]> {
-    for plane in 0..2 {
-        let dist = |q: &[f32; 4]| if plane == 0 { q[2] } else { q[3] - q[2] };
+pub fn clip_z(poly: Vec<[f32; 4]>) -> Vec<[f32; 4]> {
+    clip_positions(poly, &DEPTH_PLANES)
+}
+
+fn clip_positions(mut poly: Vec<[f32; 4]>, planes: &[ClipPlane]) -> Vec<[f32; 4]> {
+    for plane in planes {
+        let dist = |q: &[f32; 4]| plane.dist(q);
         if poly.iter().all(|q| dist(q) >= 0.0) {
             continue;
         }

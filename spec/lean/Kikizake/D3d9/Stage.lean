@@ -34,9 +34,11 @@ structure In where
 def lerp (x y a : Nat) : Nat := add (mul x a) (mul y (sub one a))
 
 /-- D3D9.STAGE.OP, STAGE.PASTOP: the value before it is saturated; none for DISABLE (1), the bump
-mapping and DOTPRODUCT3 operations as color ones (22..24) and 0 -/
+mapping and DOTPRODUCT3 operations as color ones (22..24) -/
 def value (x : In) : Option Nat :=
   match x.op with
+  | 0 => some (if x.st = 0 then (if x.alpha then x.da else zero)
+      else if x.alpha then x.ca else x.cur)
   | 2 | 17 => some x.a1
   | 3 => some x.a2
   | 4 => some (mul x.a1 x.a2)
@@ -84,6 +86,11 @@ theorem selects (x : In) :
     value { x with op := 2 } = some x.a1 ∧ value { x with op := 17 } = some x.a1 ∧
     value { x with op := 3 } = some x.a2 := by
   simp [value]
+
+/-- D3D9.STAGE.OPEN: zero has the same result as the first operation past LERP
+for every stage and every input bit pattern. -/
+theorem zero_op (x : In) : value { x with op := 0 } = value { x with op := 27 } := by
+  simp [value] <;> split <;> cases x.alpha <;> rfl
 
 /-- D3D9.STAGE.PASTOP: an operation past LERP makes black as the color operation on stage 0, 1 as
 alpha operation 32 there and the diffuse alpha for the others; on a later stage it leaves the

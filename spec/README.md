@@ -23,3 +23,14 @@ pages are, `spec/unresolved.txt` the clauses not settled yet (only shrinks). `ca
 prints, for every clause, the cases that reach it against Windows' answers (same, differ,
 unmodeled, unanswered), its laws and what it lacks; `cargo run -- learn check` checks the clauses'
 quotes against the pages (CONTRIBUTING.md, Evidence).
+
+## Keeping Windows coverage
+
+The Windows test compares every modeled answer with its recording. It also checks the
+exact set of unanswered cases by suite, architecture and case name against
+`tests/fixtures/unmodeled.tsv`. A new answer cannot offset the loss of another.
+Run `cargo test --release --locked --test windows models_match_windows` without
+`KIKIZAKE_SUITES` to write `target/unmodeled.tsv` on a mismatch. Review the diff
+and remove resolved entries in the same change as the implementation. A filtered
+run checks only the selected suites. CI compares the ledger with the base revision
+and refuses new gaps for cases already recorded there.

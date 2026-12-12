@@ -266,22 +266,12 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                 }
             };
             if ay == 0 && bx == 0 && ax != 0 && by != 0 {
-                // MEASURED: a parallelogram that is a rectangle draws as StretchBlt does, a
-                // negative side running from the point it starts at back (that pixel included)
+                // Rectangular PlgBlt follows the same sampling and shrink modes.
                 hit(clause::GDI_PLG_RECT);
-                match d.mode {
-                    4 => return Err(Fail::Unmodeled(open::GDI_STRETCH_HALFTONE)),
-                    3 => {}
-                    _ if w > ax.abs() || h > by.abs() => return Err(Fail::Unmodeled(open::GDI_STRETCH_COMBINE)),
-                    _ => {}
-                }
-                for oy in 0..by.abs() {
-                    for ox in 0..ax.abs() {
-                        let u = super::gdi::sample(ox as i32, w as i32, ax.abs() as i32, h == by.abs()) as i64;
-                        let v = super::gdi::sample(oy as i32, h as i32, by.abs() as i32, w == ax.abs()) as i64;
-                        put(x0 + ox * ax.signum(), y0 + oy * by.signum(), u, v);
-                    }
-                }
+                let Ok(source) = usize::try_from(n(op, 8)?) else { return Err(Fail::Bad) };
+                let coord = |v| i32::try_from(v).ok().ok_or(Fail::Bad);
+                g.stretch(k, coord(x0)?, coord(y0)?, coord(ax)?, coord(by)?, source,
+                    coord(sx)?, coord(sy)?, coord(w)?, coord(h)?, 0xcc0020)?;
             } else if ax == 0 && by == 0 && ay.abs() == w && bx.abs() == h {
                 // MEASURED: a quarter turn of the source's size: each destination pixel takes the
                 // source pixel under its center

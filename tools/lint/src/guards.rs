@@ -109,11 +109,14 @@ pub const CONFINED: &[(&str, &str, &[&str])] = &[
     // sample_depth_jobs, sample_span and depth_action, mirrored in D3d11/Interp.lean)
     ("src/model/d3draster.rs", r"\bplane\([\w.]+\.zs,[^;\n]*sixteenths|\bplane_value\([^;\n]*sixteenths|\beach\.and_then\(\|[a-z]+\|[a-z.\s]+\.get\(k\)|\bsamples\[k\s*\*\s*plane|rules::compare\(d\.depthst\[2\]", &["sample_depth_plane"]),
     // (the f32 clippings, a triangle's coordinates not finite, what the clipping leaves with no
-    // area and depths wholly out of range are clip_line, clip_line_z, clip_xy, clip_z,
+    // area and depths wholly out of range are clip_line, clip_positions,
     // not_finite, clipped_away and depth_away, which d3d11.clipline, d3d11.clipxy,
     // d3d11.notfinite, d3d11.clippedaway and d3d11.depthaway hold to
     // spec/lean/Kikizake/D3d11/Clip.lean)
-    ("src/model/d3draster.rs", r"da\s*/\s*\(da\s*-\s*db\)|\*z\s*<\s*0\.0\)\s*\|\||!x\.is_finite\(\)|\.windows\(2\)\.skip\(1\)", &["clip_line", "clip_line_z", "clip_xy", "clip_z", "not_finite", "clipped_away", "depth_away"]),
+    ("src/model/d3draster.rs", r"da\s*/\s*\(da\s*-\s*db\)", &["clip_line", "clip_positions"]),
+    ("src/model/d3draster.rs", r"\*z\s*<\s*0\.0\)\s*\|\|", &["depth_away"]),
+    ("src/model/d3draster.rs", r"!x\.is_finite\(\)", &["not_finite"]),
+    ("src/model/d3draster.rs", r"\.windows\(2\)\.skip\(1\)", &["clipped_away"]),
     // (a line's major axis, the multisample and alpha lines' corners and the alpha coverage are
     // major_of, quad_corners, alpha_corners and alpha_coverage, which d3d11.linecovers,
     // d3d11.quadcorners, d3d11.alphacorners and d3d11.alphacover hold to

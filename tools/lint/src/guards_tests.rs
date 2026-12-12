@@ -549,7 +549,11 @@ fn clipping_stays_in_the_mirrored_functions() {
     let inlined = "fn triangle() {\n    let t = da / (da - db);\n    if zs.iter().all(|z| *z < 0.0) || far {}\n    if q.iter().any(|x| !x.is_finite()) {}\n    q.windows(2).skip(1).all(f);\n}\n";
     let r = rust("src/model/d3draster.rs", inlined);
     assert_eq!(r.iter().filter(|b| b.contains("confined:") && b.contains(" in triangle")).count(), 4, "{r:?}");
-    assert!(rust("src/model/d3draster.rs", "fn clip_xy() { let t = da / (da - db); }\nfn depth_away() { zs.iter().all(|z| *z < 0.0) || far }\nfn not_finite() { q.iter().any(|x| !x.is_finite()) }\nfn clipped_away() { q.windows(2).skip(1).all(f) }\n").is_empty());
+    for name in ["clip_xy", "clip_z", "depth_away", "clip_line_z"] {
+        let duplicate = format!("fn {name}() {{ let t = da / (da - db); }}\n");
+        assert!(!rust("src/model/d3draster.rs", &duplicate).is_empty(), "{name}");
+    }
+    assert!(rust("src/model/d3draster.rs", "fn clip_positions() { let t = da / (da - db); }\nfn clip_line() { let t = da / (da - db); }\nfn depth_away() { zs.iter().all(|z| *z < 0.0) || far }\nfn not_finite() { q.iter().any(|x| !x.is_finite()) }\nfn clipped_away() { q.windows(2).skip(1).all(f) }\n").is_empty());
 }
 
 #[test]

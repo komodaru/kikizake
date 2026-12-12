@@ -316,6 +316,51 @@ pub fn get<T>(v: &[Option<T>], k: i64) -> Result<&T, Fail> {
     }
 }
 
+/// Destination coordinates and the source spans contributing to them.
+/// The last source pixel in a span is the one COLORONCOLOR would select.
+/// Mirror only the part of the requested source that exists on the bitmap.
+fn stretch_axis(dst: (i32, i32, i32), src: (i32, i32, i32), flat: bool, combine: bool) -> Vec<(i32, std::ops::Range<i32>)> {
+    let (x, w, limit) = dst;
+    let (sx, sw, source_limit) = src;
+    let (start, n) = stretch_bounds(x, w);
+    let (origin, sn) = stretch_bounds(sx, sw);
+    let mirror = (w < 0) != (sw < 0);
+    let left = origin.max(0);
+    let right = origin.saturating_add(sn).min(source_limit);
+    if left >= right {
+        return Vec::new();
+    }
+    let pick = |i| origin.saturating_add(sample(i, sn, n, flat));
+    (start.max(0)..start.saturating_add(n).min(limit)).filter_map(|px| {
+        let i = px.saturating_sub(start);
+        let last = pick(i);
+        if !(left..right).contains(&last) {
+            return None;
+        }
+        let first = if combine && sn > n {
+            if i == 0 { left } else { pick(i.saturating_sub(1)).saturating_add(1).max(left) }
+        } else {
+            last
+        };
+        let past = last.saturating_add(1);
+        let span = if mirror {
+            let sum = left.saturating_add(right);
+            sum.saturating_sub(past)..sum.saturating_sub(first)
+        } else {
+            first..past
+        };
+        Some((px, span))
+    }).collect()
+}
+
+fn stretch_bounds(start: i32, extent: i32) -> (i32, i32) {
+    if extent < 0 {
+        (start.saturating_add(extent.saturating_add(1)), extent.saturating_abs())
+    } else {
+        (start, extent)
+    }
+}
+
 impl Gdi {
     pub fn new() -> Gdi {
         Self::default()
@@ -377,14 +422,18 @@ impl Gdi {
                 if f565 {
                     i += 1;
                 }
-                if bpp == 2 && (1..=256).contains(&w) && (1..=256).contains(&h) {
+                let in_bounds = (1..=256).contains(&w) && (1..=256).contains(&h);
+                if !in_bounds || !matches!(bpp, 1 | 4 | 8 | 16 | 24 | 32) || (f565 && bpp != 16) {
+                    // Of the unusual parameter combinations, only 2 bpp has
+                    // a recorded failure. Other depths must stay unanswered.
+                    hit(clause::GDI_DIB_PARAMS);
+                    if bpp != 2 || !in_bounds {
+                        return Err(Fail::Unmodeled(open::GDI_DIB_PARAMS));
+                    }
                     hit(clause::GDI_DIB_TWOBIT);
                     *slot = None;
                     out.push("dib failed 0".into());
                     return Ok(true);
-                }
-                if !matches!(bpp, 1 | 4 | 8 | 16 | 24 | 32) || !(1..=256).contains(&w) || !(1..=256).contains(&h) || (f565 && bpp != 16) {
-                    return Err(Fail::Unmodeled(open::GDI_DIB_PARAMS));
                 }
                 let mut pal = default_palette(bpp as u32);
                 for (j, t) in op.tok[i..].iter().enumerate().take(pal.len()) {
@@ -628,34 +677,71 @@ impl Gdi {
     /// DDA, golden stretch random-*)
     #[allow(clippy::too_many_arguments)]
     pub fn stretch(&mut self, k: usize, x: i32, y: i32, w: i32, h: i32, ks: usize, sx: i32, sy: i32, sw: i32, sh: i32, rop: u32) -> Res<bool> {
-        if w <= 0 || h <= 0 || sw <= 0 || sh <= 0 {
-            return Err(Fail::Unmodeled(open::GDI_STRETCH_MIRROR));
-        }
-        let mode = filled(&self.slots, k)?.mode;
+        let dest = filled(&self.slots, k)?;
+        let mode = dest.mode;
         if mode == 4 {
-            // MEASURED: HALFTONE filters when enlarging too (stretch golden)
             return Err(Fail::Unmodeled(open::GDI_STRETCH_HALFTONE));
         }
-        if (sw > w || sh > h) && mode != 3 {
-            return Err(Fail::Unmodeled(open::GDI_STRETCH_COMBINE));
+        let src = &filled(&self.slots, ks)?.s;
+        if w < 0 || h < 0 || sw < 0 || sh < 0 {
+            hit(clause::GDI_STRETCH_MIRROR);
         }
-        let src = filled(&self.slots, ks)?;
-        if sx < 0 || sy < 0 || sx.saturating_add(sw) > src.s.w || sy.saturating_add(sh) > src.s.h {
-            return Err(Fail::Unmodeled(open::GDI_STRETCH_SRCOUT));
+        if !uses_s(rop.to_le_bytes()[2]) {
+            return self.blt(k, x, y, w, h, None, rop, false);
         }
+        let combine = matches!(mode, 1 | 2) && (sw.saturating_abs() > w.saturating_abs() || sh.saturating_abs() > h.saturating_abs());
+        if combine {
+            hit(clause::GDI_STRETCH_COMBINE);
+        }
+        let outside = |a, n, limit| {
+            let (lo, size) = stretch_bounds(a, n);
+            lo < 0 || lo.saturating_add(size) > limit
+        };
+        if outside(sx, sw, src.w) || outside(sy, sh, src.h) {
+            hit(clause::GDI_STRETCH_SRCOUT);
+        }
+        let flat = (w < 0) == (sw < 0) && (h < 0) == (sh < 0) && w.abs_diff(sw) <= 1 && h.abs_diff(sh) <= 1;
+        let xs = stretch_axis((x, w, dest.s.w), (sx, sw, src.w), flat, combine);
+        let ys = stretch_axis((y, h, dest.s.h), (sy, sh, src.h), flat, combine);
+        // Direct copies and the one-pixel adjustment skip absent source pixels.
+        // Other ROPs read a source-format bitmap, zero outside the valid spans.
+        let visible = |a, n, limit| {
+            let (lo, size) = stretch_bounds(a, n);
+            let start = lo.max(0);
+            (start, lo.saturating_add(size).min(limit).saturating_sub(start))
+        };
+        let direct = flat || rop.to_le_bytes()[2] == 0xcc;
+        let (x0, y0, width, height) = if direct {
+            let (Some(&(x0, _)), Some(&(y0, _))) = (xs.first(), ys.first()) else { return Ok(true) };
+            (x0, y0, i32::try_from(xs.len()).unwrap_or_default(), i32::try_from(ys.len()).unwrap_or_default())
+        } else {
+            let (x0, width) = visible(x, w, dest.s.w);
+            let (y0, height) = visible(y, h, dest.s.h);
+            if width <= 0 || height <= 0 {
+                return Ok(true);
+            }
+            (x0, y0, width, height)
+        };
         hit(clause::GDI_STRETCH_SAMPLE);
-        // the sampled source as a picture of the destination's size, then an unscaled blit
-        let dest = filled(&self.slots, k)?;
-        let mut tmp = Surf::new(w, h, dest.s.bpp, dest.s.f565, true, dest.s.pal.clone());
-        for j in 0..h {
-            for i in 0..w {
-                let (qx, qy) = (sx + sample(i, sw, w, sh == h), sy + sample(j, sh, h, sw == w));
-                let v = src.s.get(qx, qy);
-                tmp.set(i, j, if src.s.same_format(&tmp) { v } else { tmp.from_rgb(src.s.to_rgb(v)) });
+        // Only the visible part needs storage, even for huge logical rectangles.
+        let format = if direct { &dest.s } else { src };
+        let mut tmp = Surf::new(width, height, format.bpp, format.f565, true, format.pal.clone());
+        let raw = src.same_format(&tmp);
+        for (py, rows) in &ys {
+            for (px, cols) in &xs {
+                let mut value = if mode == 1 { !0 } else { 0 };
+                for qy in rows.clone() {
+                    for qx in cols.clone() {
+                        let v = src.get(qx, qy);
+                        let v = if raw { v } else { tmp.from_rgb(src.to_rgb(v)) };
+                        value = if mode == 1 { value & v } else { value | v };
+                    }
+                }
+                tmp.set(px.saturating_sub(x0), py.saturating_sub(y0), value);
             }
         }
         let temp = Slot::new(tmp);
-        Self::paint(filled_mut(&mut self.slots, k)?, (x, y, w, h), Some((&temp, 0, 0)), rop, false)
+        Self::paint(filled_mut(&mut self.slots, k)?, (x0, y0, width, height), Some((&temp, 0, 0)), rop, false)
     }
 
     /// PatBlt (src None) and BitBlt into slot `k`
@@ -826,14 +912,16 @@ mod proofs {
 
 /// MEASURED (golden stretch-32/-64): the source pixel StretchBlt takes for destination pixel
 /// `i` of `n` from `sn`: the one under its center, floor((2i + 1) sn / 2n); but with the other
-/// direction unscaled (`flat`), one pixel more or fewer than the source repeats or drops the last
+/// direction also within one pixel and no reflection, one pixel more or fewer than the source repeats or drops the last
 pub fn sample(i: i32, sn: i32, n: i32, flat: bool) -> i32 {
     hit(clause::GDI_STRETCH_DDA);
-    if flat && n + 1 == sn {
-        return i * sn / n;
+    if flat && n.saturating_add(1) == sn {
+        return i;
     }
-    if flat && n == sn + 1 {
-        return (i * sn + sn - 1) / n;
+    if flat && n == sn.saturating_add(1) {
+        return i.min(sn.saturating_sub(1));
     }
-    (2 * i + 1) * sn / (2 * n)
+    let twice = |x| i64::from(x).saturating_mul(2);
+    let numerator = twice(i).saturating_add(1).saturating_mul(i64::from(sn));
+    i32::try_from(numerator / twice(n).max(1)).unwrap_or_default()
 }

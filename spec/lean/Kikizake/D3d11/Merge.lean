@@ -49,13 +49,13 @@ def ofBytes (bs : List Nat) : Nat := bs.foldr (fun b acc => b + 256 * acc) 0
 
 /-- The second blend source is zero for the runner's pixel shaders. -/
 def secondaryFactor (code : Nat) : Option Nat :=
-  if code = 16 ∨ code = 17 then some 0
-  else if code = 18 ∨ code = 19 then some 0x3f800000
+  if code = 16 ∨ code = 18 then some 0
+  else if code = 17 ∨ code = 19 then some 0x3f800000
   else none
 
 theorem secondary_source_is_zero :
-    secondaryFactor 16 = some 0 ∧ secondaryFactor 17 = some 0 ∧
-    secondaryFactor 18 = some 0x3f800000 ∧ secondaryFactor 19 = some 0x3f800000 := by
+    secondaryFactor 16 = some 0 ∧ secondaryFactor 18 = some 0 ∧
+    secondaryFactor 17 = some 0x3f800000 ∧ secondaryFactor 19 = some 0x3f800000 := by
   decide
 
 /-- The path used to produce the target element before applying its write mask. -/
