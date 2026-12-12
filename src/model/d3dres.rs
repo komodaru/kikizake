@@ -214,12 +214,17 @@ pub fn copy_compatible(a: u32, b: u32, dev: Dev) -> bool {
     if dev == Dev::D10 {
         return false;
     }
-    // (MEASURED: R9G9B9E5_SHAREDEXP copies to and from R32_UINT, copyfmt-67-42; not
-    // R11G11B10_FLOAT, copyfmt-26-42)
-    if matches!((a, b), (67, 41..=43) | (41..=43, 67)) {
+    // WARP 10.1/11: R9G9B9E5_SHAREDEXP copies to the whole R32 family
+    // (including R32_TYPELESS and D32_FLOAT), in both directions.
+    if matches!((a, b), (67, 39..=43) | (39..=43, 67)) {
         return true;
     }
-    let pair = |c: &Format, u: &Format| c.block() && !u.block() && c.bits == u.bits && matches!(u.num, Num::Uint | Num::Sint | Num::Float | Num::Typeless) && u.comps.len() >= 2 && u.comps.iter().all(|&x| x == u.comps[0]);
+    // BC1/BC4 also copy to R16G16B16A16_UNORM and _SNORM.
+    let pair = |c: &Format, u: &Format| {
+        c.block() && !u.block() && c.bits == u.bits
+            && matches!(u.num, Num::Typeless | Num::Unorm | Num::Snorm | Num::Uint | Num::Sint | Num::Float)
+            && u.comps.len() >= 2 && u.comps.iter().all(|&x| x == u.comps[0])
+    };
     pair(fa, fb) || pair(fb, fa)
 }
 

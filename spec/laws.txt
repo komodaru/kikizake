@@ -1711,3 +1711,17 @@ tests/laws_d3d11_words.rs::mask_padding_does_not_reach_getdesc exhaustive D3D11.
 tests/laws_d3d11_words.rs::sampler_border_retains_bit_patterns exhaustive D3D11.SAMPLER.BORDERKEEP
 tests/laws_d3d11_words.rs::sampler_lod_words_reach_the_right_fields exhaustive D3D11.SAMPLER.BIASEDGE D3D11.SAMPLER.BIASNAN D3D11.SAMPLER.MAXLODNAN
 tests/laws_d2d_opacity.rs::every_dyadic_stripe_basis exhaustive D2D.OPACITY
+tests/laws_d3dres_desc_grid.rs::texture_size_boundaries exhaustive D3DRES.DESC D3DRES.DESC.SIZE D3DRES.DESC.BIG
+tests/laws_d3dres_desc_grid.rs::block_grid_top_level exhaustive D3DRES.DESC.BLOCKSIZE
+tests/laws_d3dres_desc_grid.rs::usage_access_and_creation exhaustive D3DRES.DESC.USAGEFF D3DRES.DESC.CPURTV
+tests/laws_d3dres_desc_grid.rs::cube_and_misc_combinations exhaustive D3DRES.DESC.MISC D3DRES.DESC.CUBE10
+tests/laws_d3dres_desc_grid.rs::structured_buffer_divisors exhaustive D3DRES.DESC.BUF
+tests/laws_d3dres_desc_grid.rs::shader_array_intervals_and_defaults exhaustive D3DRES.VIEW D3DRES.VIEW.DEFAULT
+tests/laws_d3dres_desc_grid.rs::buffer_view_intervals exhaustive D3DRES.VIEW.BUF D3DRES.VIEW.BUFEX10
+tests/laws_d3dres_desc_grid.rs::depth_view_check_and_creation exhaustive D3DRES.VIEW.DSVMS
+tests/laws_d3dres_desc_grid.rs::packed_video_has_no_same_format_shader_view exhaustive D3DRES.VIEW.YUY2
+tests/laws_d3dres_copy_grid.rs::copyable_family_pairs exhaustive D3DRES.COPY.FORMAT
+tests/laws_d3dres_copy_grid.rs::every_rgba_byte_pair exhaustive D3DRES.RESOLVE.MEAN
+tests/laws_d3dres_copy_grid.rs::word_resolves_with_binary32_rounding exhaustive D3DRES.RESOLVE.MEAN D3DRES.RESOLVE.MEAN.WORD
+tests/laws_d3dres_conversion_grid.rs::floating_code_intervals exhaustive CONV.SMALLFLOAT CONV.F16 CONV.F11
+tests/laws_d3dres_conversion_grid.rs::shared_exponent_codes_and_ties exhaustive CONV.RGB9E5

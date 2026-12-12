@@ -270,13 +270,13 @@ structure Fmt where
   deriving DecidableEq, Repr
 
 /-- a block compressed format c and an uncompressed one u of the block's bits with two or more
-components of one width, integer or float (or typeless) -/
+components of one width, including normalized integers -/
 def blockPair (c u : Fmt) : Bool :=
-  c.block && !u.block && c.bits == u.bits && (u.num == 0 || u.num == 3 || u.num == 4 || u.num == 5) &&
+  c.block && !u.block && c.bits == u.bits && u.num ≤ 5 &&
     2 ≤ u.n && u.uniform
 
-/-- R9G9B9E5_SHAREDEXP (67) and R32_TYPELESS, FLOAT, UINT (41..43), either way -/
-def sharedExp (a b : Nat) : Bool := (a == 67 && 41 ≤ b && b ≤ 43) || (b == 67 && 41 ≤ a && a ≤ 43)
+/-- R9G9B9E5_SHAREDEXP (67) and the whole R32 family (39..43), either way -/
+def sharedExp (a b : Nat) : Bool := (a == 67 && 39 ≤ b && b ≤ 43) || (b == 67 && 39 ≤ a && a ≤ 43)
 
 /-- formats a and b of typeless groups ga, gb, their facts if the model knows them; `d10` the
 device is d3d10.dll -/
@@ -298,13 +298,13 @@ theorem copy_d3d10 (a b ga gb : Nat) (fa fb : Option Fmt) :
   cases fa <;> cases fb <;> simp
 
 /-- on Direct3D 10.1 and 11, formats of other groups copy exactly when one is block compressed
-and the other uncompressed of the block's bits with equal integer or float components, or they
+and the other uncompressed of the block's bits with equal integer, normalized or float components, or they
 are R9G9B9E5_SHAREDEXP and a 32-bit single-component format of the R32 group (measured) -/
 theorem copy_other (a b ga gb : Nat) (x y : Fmt) (h : ga ≠ gb) :
     compatible false a b ga gb (some x) (some y) = true ↔
-      ((a = 67 ∧ 41 ≤ b ∧ b ≤ 43) ∨ (b = 67 ∧ 41 ≤ a ∧ a ≤ 43)) ∨
-      (x.block = true ∧ y.block = false ∧ x.bits = y.bits ∧ (y.num = 0 ∨ y.num = 3 ∨ y.num = 4 ∨ y.num = 5) ∧ 2 ≤ y.n ∧ y.uniform = true) ∨
-      (y.block = true ∧ x.block = false ∧ y.bits = x.bits ∧ (x.num = 0 ∨ x.num = 3 ∨ x.num = 4 ∨ x.num = 5) ∧ 2 ≤ x.n ∧ x.uniform = true) := by
+      ((a = 67 ∧ 39 ≤ b ∧ b ≤ 43) ∨ (b = 67 ∧ 39 ≤ a ∧ a ≤ 43)) ∨
+      (x.block = true ∧ y.block = false ∧ x.bits = y.bits ∧ y.num ≤ 5 ∧ 2 ≤ y.n ∧ y.uniform = true) ∨
+      (y.block = true ∧ x.block = false ∧ y.bits = x.bits ∧ x.num ≤ 5 ∧ 2 ≤ x.n ∧ x.uniform = true) := by
   simp [compatible, h, sharedExp, blockPair, and_assoc, or_assoc]
 
 /-- a format the model does not know copies only within its group -/

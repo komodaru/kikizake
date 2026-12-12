@@ -2,8 +2,6 @@
 # excluded (not asked). This list only shrinks (tests/spec.rs unresolved_only_shrinks); the goal is
 # none. Settle one (model it, fit it to Windows' answers: doc or measured) and take its line out.
 # assumed
-CONV.F11 assumed
-CONV.F16 assumed
 CONV.OTHER excluded
 CONV.RGB9E5 assumed
 CONV.XRBIAS excluded
