@@ -52,4 +52,6 @@ differently. So a model that breaks a clause on any short sequence fails, withou
 D3D9StateBlock models documented use; D3DSbMisuse the measured misuse. Comments cannot hold `*)`.
 
 A log entry `# arch 64` (or `# arch 32`) replays that state as the x86-64 (x86) executor's model; the
-default is x86.
+default is x86. A final `# crash` entry requires the executor to terminate
+during the case. Without it the executor must finish the case normally.
+Both the output and the termination status must match.

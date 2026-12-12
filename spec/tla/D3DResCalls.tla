@@ -69,7 +69,7 @@ MakeTex(s, k) ==
     LET c == "tex " \o S(s) \o " " \o Tex[k] IN
     IF dev = None THEN NoDev(c)
     ELSE IF k = "ff" /\ arch = 32 THEN
-        /\ ~removed /\ gone' = TRUE /\ UNCHANGED <<dev, removed, res, views>> /\ Call(c, <<>>)
+        /\ ~removed /\ gone' = TRUE /\ UNCHANGED <<dev, removed, res, views>> /\ Call(c, <<"# crash">>)
     ELSE IF removed /\ D11 THEN
         /\ res' = [res EXCEPT ![s] = None] /\ UNCHANGED <<dev, removed, gone, views>>
         /\ Call(c, <<"tex hr " \o REMOVED>>)
@@ -186,5 +186,6 @@ Bound == n <= MaxOps
 TypeOK == /\ dev \in {None, "d11", "d10", "d101"} /\ removed \in BOOLEAN /\ gone \in BOOLEAN
           /\ res \in [Slots -> {None, "t", "ff", "b"}] /\ views \in [Slots -> {None, "srv", "rtv"}]
 \* the x86 executor ends at a texture of usage 0xffffffff on a live device and on no other line
-Crash == gone => (arch = 32 /\ Len(log) > 1)
+Crash == /\ gone = (log[Len(log)] = "# crash")
+         /\ gone => (arch = 32 /\ Len(log) > 1)
 =============================================================================

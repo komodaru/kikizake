@@ -44,6 +44,19 @@ fn tlc_replay_rejects_invalid_commands_and_preserves_the_caller() {
 }
 
 #[test]
+fn tlc_replay_requires_the_declared_termination() {
+    let log = r#""> device11", "device11 ok", "> tex 0 2 1 1 1 1 0x1c 0xffffffff 0 0x20000 0 1 0""#;
+    let replay = |arch, suffix: &str| tla::check(&format!("State 1:\n/\\ log = << \"# arch {arch}\", {log}{suffix} >>"));
+    let stop = ", \"# crash\"";
+    assert_eq!(replay(32, stop).unwrap().1, 0);
+    assert_eq!(replay(32, "").unwrap().1, 1);
+    assert_eq!(replay(64, stop).unwrap().1, 1);
+    assert_eq!(replay(64, ", \"tex = 1 1 1 1 1c 1 0 ffffffff 0 20000 0\"").unwrap().1, 0);
+    assert!(replay(32, ", \"# crash\", \"> device11\"").is_err());
+    assert_eq!(tla::check("State 1:\n/\\ log = << \"# crash\" >>").unwrap().1, 1);
+}
+
+#[test]
 fn footprint_inputs_are_narrowed_at_the_abi_boundary() {
     let output = |fields| {
         let cases = case::parse_cases(&format!("case fp\ndevice12\nfootprint12 0 1 0 1 0 256 1 {fields} 0 1 0 1 0\nend"));

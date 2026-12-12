@@ -133,7 +133,10 @@ jobs:
             n=$((n + 1))
             m=${cfg%.cfg}
             java -XX:+UseParallelGC -cp ~/tla2tools.jar tlc2.TLC -workers auto -metadir "$RUNNER_TEMP/$m" -dump "$RUNNER_TEMP/$m.dump" -config "$cfg" "$m.tla" | tail -4
-            r=$(../../target/release/kikizake tla "$RUNNER_TEMP/$m.dump")
+            r=$(../../target/release/kikizake tla "$RUNNER_TEMP/$m.dump") || {
+              printf '%s: %s\n' "$m" "$r" >&2
+              exit 1
+            }
             echo "$m: $r" | tee -a "$GITHUB_STEP_SUMMARY"
             case "$r" in *" 0 differ "*) ;; *) exit 1 ;; esac
           done

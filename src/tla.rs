@@ -41,7 +41,15 @@ pub fn check(dump: &str) -> Result<(usize, usize, Vec<String>), String> {
         let mut want = Vec::new();
         // (a log entry "# arch 64" (or 32) runs the state as that executor's model; x86 else)
         let mut arch = 32;
+        let mut expected_end = crate::model::Ended::Next;
         for l in log {
+            if expected_end != crate::model::Ended::Next {
+                return Err("log entry after terminal state".into());
+            }
+            if l == "# crash" {
+                expected_end = crate::model::Ended::Crash;
+                continue;
+            }
             if let Some(a) = l.strip_prefix("# arch ") {
                 arch = match a {
                     "32" => 32,
@@ -62,12 +70,12 @@ pub fn check(dump: &str) -> Result<(usize, usize, Vec<String>), String> {
         let cases = crate::case::checked_cases(&text)?;
         let [case] = cases.as_slice() else { return Err("expected one case per TLC state".into()) };
         let (got, ended) = crate::model::ModelContext::recorded(arch, "").evaluate(|| crate::model::run_case_ended(case));
-        if ended == crate::model::Ended::Next && got.as_ref() == Ok(&want) {
+        if ended == expected_end && got.as_ref() == Ok(&want) {
             continue;
         }
         differ += 1;
         if bad.len() < 10 {
-            bad.push(format!("{}\n  spec:  {:?}\n  model: {:?} ({ended:?})", text.trim_end(), want, got));
+            bad.push(format!("{}\n  spec:  {:?} ({expected_end:?})\n  model: {:?} ({ended:?})", text.trim_end(), want, got));
         }
     }
     Ok((all.len(), differ, bad))
