@@ -84,44 +84,44 @@ tests/d3d9draw_laws.rs::shared_edges_draw_once pbt D3D9.RASTER.TOPLEFT D3D9.CULL
 tests/d3d9draw_laws.rs::fvf_size_is_the_declarations exhaustive D3DX9.FVFSIZE D3DX9.FVFDECL D3DX9.DECLSIZE | every FVF of the position kinds with the optional parts and texture coordinate counts
 tests/d3d9draw_laws.rs::fvf_decl_round_trips exhaustive D3DX9.FVFDECL D3DX9.DECLFVF D3DX9.DECLLENGTH | every FVF of one position kind, the optional parts and up to 8 texture coordinate sets of any sizes
 tests/d3d9draw_laws.rs::d3dx_halves pbt D3DX9.F16
-tests/laws_dd.rs::interfaces_devices_and_enums_follow_the_measured_tables exhaustive D3D7.X64 D3D7.CREATE D3D7.ENUM D3D7.DEVICE D3D7.DEVICE.HW24
-tests/laws_dd.rs::z_values_are_monotone exhaustive D3D7.CLEAR.Z D3D7.TRI
-tests/laws_dd.rs::pixels_keep_the_top_bits exhaustive D3D7.CLEAR
-tests/laws_dd.rs::software_triangle_walk_is_exhaustive_on_the_vertex_lattice exhaustive D3D7.TRI.WALK D3D7.TRI.GUARD
-tests/laws_dd.rs::warp_line_geometry_is_exhaustive_on_the_endpoint_lattice exhaustive D3D7.LINE.HW
-tests/laws_dd.rs::ramp_span_colors_are_exhaustive_on_the_vertex_lattice exhaustive D3D7.RAMP
-tests/laws_dd.rs::software_wireframes_are_the_edge_cycle exhaustive D3D7.WIREFRAME
-tests/laws_dd.rs::hw_triangles_follow_top_left_and_coverall exhaustive D3D7.TRI.HW D3D7.TRI.COVERALL
-tests/laws_dd.rs::states_past_their_enumerations_follow_the_drawer_rules exhaustive D3D7.STATES.OTHER
-tests/laws_dd.rs::points_round_and_shade_by_vertex exhaustive D3D7.POINT
-tests/laws_dd.rs::blend_factors_and_channels_follow_the_measured_tables exhaustive D3D7.BLEND D3D7.BLEND.OTHER D3D7.BLEND16
-tests/laws_dd.rs::lock_reads_back_the_cleared_target_and_z_bytes exhaustive D3D7.LOCK
-tests/laws_dd.rs::flat_shading_is_the_first_vertex_color exhaustive D3D7.FLAT
-tests/laws_dd.rs::ztest_is_the_compare_then_the_conditional_write exhaustive D3D7.ZFUNC D3D7.ZTEST
-tests/laws_dd.rs::clear_z2_and_clearnoz_follow_the_version_rules exhaustive D3D7.CLEAR.Z2 D3D7.CLEAR.NOZ
-tests/laws_dd.rs::cull_and_zrange_follow_the_sign_and_boundaries exhaustive D3D7.CULL D3D7.ZRANGE
-tests/laws_dd.rs::specular_and_fog_are_the_byte_arithmetic exhaustive D3D7.SPECULAR D3D7.FOG
-tests/laws_dd.rs::hw_pixels_round_channels_and_keep_clears_alpha exhaustive D3D7.HW.COLOR
-tests/laws_dd.rs::render_states_read_back_as_set exhaustive D3D7.STATES
-tests/laws_dd.rs::render_state_defaults_read_back exhaustive D3D7.RS
-tests/laws_dd.rs::pitches_hold_a_row exhaustive DDRAW.PITCH DDRAW.LOCK
+tests/laws_dd.rs::interfaces_devices_and_enums_follow_the_measured_tables exhaustive D3D7.X64 D3D7.CREATE D3D7.ENUM D3D7.DEVICE D3D7.DEVICE.HW24 | the whole finite matrix of versions x devices x target formats x capability bits
+tests/laws_dd.rs::z_values_are_monotone exhaustive D3D7.CLEAR.Z D3D7.TRI | every z in millis 0..1000 into 16 and 32 bits plus the step-boundary pairs
+tests/laws_dd.rs::pixels_keep_the_top_bits exhaustive D3D7.CLEAR | every value 0..255 of each channel x every target format x every shift position
+tests/laws_dd.rs::software_triangle_walk_is_exhaustive_on_the_vertex_lattice exhaustive D3D7.TRI.WALK D3D7.TRI.GUARD | the complete small vertex lattice (every coordinate choice combination)
+tests/laws_dd.rs::warp_line_geometry_is_exhaustive_on_the_endpoint_lattice exhaustive D3D7.LINE.HW | the complete small endpoint lattice (every endpoint coordinate combination)
+tests/laws_dd.rs::ramp_span_colors_are_exhaustive_on_the_vertex_lattice exhaustive D3D7.RAMP | the exhaustive small vertex lattice x both z-write states
+tests/laws_dd.rs::software_wireframes_are_the_edge_cycle exhaustive D3D7.WIREFRAME | the small coordinate lattice x both software rasterizers x both last-edge variants
+tests/laws_dd.rs::hw_triangles_follow_top_left_and_coverall exhaustive D3D7.TRI.HW D3D7.TRI.COVERALL | the exhaustive small-coordinate lattice x every target pixel
+tests/laws_dd.rs::states_past_their_enumerations_follow_the_drawer_rules exhaustive D3D7.STATES.OTHER | the past-enumeration state values x HAL and software x both factor defaults
+tests/laws_dd.rs::points_round_and_shade_by_vertex exhaustive D3D7.POINT | coordinates -4096..4096 plus the boundary values x the version/shading combinations
+tests/laws_dd.rs::blend_factors_and_channels_follow_the_measured_tables exhaustive D3D7.BLEND D3D7.BLEND.OTHER D3D7.BLEND16 | the complete 13x13 blend-factor matrix x all 256 values of each input channel
+tests/laws_dd.rs::lock_reads_back_the_cleared_target_and_z_bytes exhaustive D3D7.LOCK | every non-palettized target format x both z depths x every channel
+tests/laws_dd.rs::flat_shading_is_the_first_vertex_color exhaustive D3D7.FLAT | every permutation of three distinct colors (all 6)
+tests/laws_dd.rs::ztest_is_the_compare_then_the_conditional_write exhaustive D3D7.ZFUNC D3D7.ZTEST | every compare function x write flag x every ordered byte pair (256x256)
+tests/laws_dd.rs::clear_z2_and_clearnoz_follow_the_version_rules exhaustive D3D7.CLEAR.Z2 D3D7.CLEAR.NOZ | both z depths x versions 2/3/7
+tests/laws_dd.rs::cull_and_zrange_follow_the_sign_and_boundaries exhaustive D3D7.CULL D3D7.ZRANGE | the area sign lattice including the i128 extremes x the z boundary values including NaN and infinity x T&L states
+tests/laws_dd.rs::specular_and_fog_are_the_byte_arithmetic exhaustive D3D7.SPECULAR D3D7.FOG | all 65536 specular pairs and all 2^24 color/factor/fog-color triples (the complete byte cube)
+tests/laws_dd.rs::hw_pixels_round_channels_and_keep_clears_alpha exhaustive D3D7.HW.COLOR | every value of every channel x alpha x every target format
+tests/laws_dd.rs::render_states_read_back_as_set exhaustive D3D7.STATES | versions 2/3/7 x states 0..160 x the boundary words 0/1/2/MAX
+tests/laws_dd.rs::render_state_defaults_read_back exhaustive D3D7.RS | versions 2/3/7 x states 0..160 against the default table
+tests/laws_dd.rs::pitches_hold_a_row exhaustive DDRAW.PITCH DDRAW.LOCK | both architectures x bpp 8..32 x widths 1..299
 tests/laws_dd.rs::clear_fills_the_target pbt D3D7.CLEAR D3D7.LOCK
-src/model/d3dim.rs::viewport_pixels_are_the_intersection_in_target_coordinates exhaustive D3D7.VIEWPORT
+src/model/d3dim.rs::viewport_pixels_are_the_intersection_in_target_coordinates exhaustive D3D7.VIEWPORT | every bound pair combination of the viewport lattice x the 5 sample positions
 tests/laws_dd.rs::vertex_order_and_redraw pbt D3D7.TRI D3D7.CULL D3D7.FLAT
 tests/laws_dd.rs::walk_stays_by_the_edges pbt D3D7.TRI.WALK D3D7.TRI D3D7.TRI.GUARD
 tests/laws_dd.rs::gouraud_spans_follow_the_plane pbt D3D7.GOURAUD D3D7.TRI.GUARD
 tests/laws_dd.rs::warp_lines_stay_by_the_segment pbt D3D7.LINE.HW
 tests/laws_dd.rs::soft_lines_walk_one_column_at_a_time pbt D3D7.LINE
 tests/laws_dd.rs::ramp_fresh_spans_are_index_zero pbt D3D7.RAMP
-src/model/ramp.rs::ramp_span_reuse_preserves_positions_and_zero_fog_steps exhaustive D3D7.TRI.CLIP
+src/model/ramp.rs::ramp_span_reuse_preserves_positions_and_zero_fog_steps exhaustive D3D7.TRI.CLIP | the fill/fog combinations x gouraud x reversal x span positions step 0x20 x the walker configurations
 tests/laws_dd.rs::warp_planes_follow_the_exact_plane pbt D3D7.GOURAUD
-tests/laws_dd.rs::ties_round_symmetrically exhaustive D3D7.TRI.TIE
-tests/laws_dd.rs::long_ties_round_toward_zero exhaustive D3D7.TRI.TIE
-tests/laws_dd.rs::one_row_tops_leave_row_1_empty exhaustive D3D7.TRI.EDGE
+tests/laws_dd.rs::ties_round_symmetrically exhaustive D3D7.TRI.TIE | the f32 walk lattice tx -24..24 step 5 x ty 0..19 x dy 1..48 x dx -48..48
+tests/laws_dd.rs::long_ties_round_toward_zero exhaustive D3D7.TRI.TIE | the same tie lattice for the long edge
+tests/laws_dd.rs::one_row_tops_leave_row_1_empty exhaustive D3D7.TRI.EDGE | both software rasterizers x the top-x lattice x pixel offsets 0..10 x middle rows 3/8/13
 tests/laws_dd.rs::blend_ends pbt D3D7.BLEND D3D7.BLEND.OTHER
 tests/laws_dd.rs::poke_reads_back pbt DDRAW.LOCK DDRAW.LOCK.WRITE
 tests/laws_dd.rs::padding_reads_back pbt DDRAW.LOCK.PADDING DDRAW.OVERLAP8
-tests/laws_dd.rs::lines_cross_each_column_once exhaustive D3D7.LINE
+tests/laws_dd.rs::lines_cross_each_column_once exhaustive D3D7.LINE | the endpoint lattice of the line families x every major-axis column
 tests/laws_dd.rs::gouraud_steps_from_the_anchor pbt D3D7.GOURAUD
 tests/laws_dd.rs::flips_rotate pbt DDRAW.FLIP DDRAW.CHAIN
 tests/laws_dd.rs::clip_lists_round_trip pbt DDRAW.CLIP.SET DDRAW.CLIP.LIST
@@ -241,9 +241,9 @@ tests/laws_wic.rs::alpha_multiplication_is_the_integer_arithmetic exhaustive WIC
 tests/laws_wic.rs::alpha_and_indexed_pixels_follow_the_format_tables exhaustive WIC.TO.ALPHA WIC.TO.INDEXED WIC.TO.INDEX.OUTSIDE | every alpha value and every palette index including the out-of-palette range
 tests/laws_wic.rs::indexed_conversion_is_the_nearest_palette_table exhaustive WIC.FROM.INDEXED | every one of the 4096 top-bit color table cells
 tests/laws_wic.rs::channel_width_changes_follow_the_layout_rules exhaustive WIC.FROM.TRUNCATE WIC.FROM.WIDEN WIC.FROM.X WIC.LAYOUT | every 8-bit channel value through the truncation and widening paths
-tests/wicimage_laws.rs::flips_are_the_square_symmetries exhaustive WICIMAGE.FLIP
-tests/wicimage_laws.rs::nearest_neighbor_picks_pixels exhaustive WICIMAGE.SCALE.NEAREST
-tests/wicimage_laws.rs::predefined_palettes exhaustive WICIMAGE.PALETTE.BW WICIMAGE.PALETTE.GRAY WICIMAGE.PALETTE.HALFTONE WICIMAGE.PALETTE.TRANSPARENT WICIMAGE.PALETTE.TYPE WICIMAGE.PALETTE.TRANSPARENT.GRAY
+tests/wicimage_laws.rs::flips_are_the_square_symmetries exhaustive WICIMAGE.FLIP | every transform x format x size up to 4x4
+tests/wicimage_laws.rs::nearest_neighbor_picks_pixels exhaustive WICIMAGE.SCALE.NEAREST | source widths 1..8 x destination widths 1..17, every output pixel
+tests/wicimage_laws.rs::predefined_palettes exhaustive WICIMAGE.PALETTE.BW WICIMAGE.PALETTE.GRAY WICIMAGE.PALETTE.HALFTONE WICIMAGE.PALETTE.TRANSPARENT WICIMAGE.PALETTE.TYPE WICIMAGE.PALETTE.TRANSPARENT.GRAY | every documented palette type plus the out-of-range values
 tests/wicimage_laws.rs::clip_and_copy_agree pbt WICIMAGE.CLIP WICIMAGE.CLIP.RECT WICIMAGE.COPY.RECT
 tests/wicimage_laws.rs::copy_buffer_bounds pbt WICIMAGE.COPY.BUFFER WICIMAGE.COPY.STRIDE
 tests/wicimage_laws.rs::bmp_round_trip pbt WICIMAGE.BMP.HEADER WICIMAGE.BMP.FORMAT
@@ -251,8 +251,8 @@ tests/wicimage_laws.rs::png_round_trip pbt WICIMAGE.PNG.CHUNKS WICIMAGE.PNG.FORM
 tests/wicimage_laws.rs::gif_round_trip pbt WICIMAGE.GIF.FRAME
 tests/wicimage_laws.rs::lzw_round_trip pbt WICIMAGE.GIF.LZW
 tests/wicimage_laws.rs::bc_blocks pbt WICIMAGE.DDS
-tests/wicimage_laws.rs::filter_weights_are_partitions_of_one exhaustive WICIMAGE.SCALE.LINEAR WICIMAGE.SCALE.CUBIC WICIMAGE.SCALE.FANT
-tests/wicimage_laws.rs::fant_spends_every_source_span exhaustive WICIMAGE.SCALE.FANT
+tests/wicimage_laws.rs::filter_weights_are_partitions_of_one exhaustive WICIMAGE.SCALE.LINEAR WICIMAGE.SCALE.CUBIC WICIMAGE.SCALE.FANT | every size pair 1..24 -> 1..40 x linear, cubic and fant filters
+tests/wicimage_laws.rs::fant_spends_every_source_span exhaustive WICIMAGE.SCALE.FANT | every size pair 1..24 -> 1..40
 tests/wicimage_laws.rs::filters_stay_in_range pbt WICIMAGE.SCALE.LINEAR WICIMAGE.SCALE.FANT
 tests/laws_spec.rs::setrect_is_the_rectangle pbt GDI.RGN.SETRECT
 tests/laws_spec.rs::ddb_rows_are_words exhaustive GDI.DDB.BITS GDI.DDB.OBJECT GDI.DDB.MONO | monochrome and 32-bit bitmaps of every width 1..40 x height 1..4
@@ -270,8 +270,8 @@ spec/tla/D3D8States.tla::Next tla D3D8.DEVICE D3D8.RS.DEFAULT D3D8.RS.OWN D3D8.R
 spec/tla/D3D9Groups.tla::Next tla D3D9.SB.TYPES
 spec/tla/D3D8Groups.tla::Next tla D3D8.SB.GROUPS
 spec/tla/D3DSbMisuse.tla::Next tla D3D9.SB.MISUSE D3D9.SB.BADTYPE
-tests/laws_dd.rs::compares_are_consistent exhaustive D3D7.ZFUNC.ALL D3D7.ALPHATEST
-tests/laws_dd.rs::dither_stays_within_a_step exhaustive D3D7.DITHER
+tests/laws_dd.rs::compares_are_consistent exhaustive D3D7.ZFUNC.ALL D3D7.ALPHATEST | every pair of values 0..40 x every compare code 0..9
+tests/laws_dd.rs::dither_stays_within_a_step exhaustive D3D7.DITHER | both channel widths x every position of the 4x4 matrix x every value 0..255
 tests/laws_dd.rs::blend_factors_bound pbt D3D7.BLEND.OTHER
 tests/laws_dd.rs::stretch_indices_are_monotone_and_cover pbt DDRAW.STRETCH
 tests/laws_dd.rs::nearest_entry_is_nearest pbt DDRAW.DC.NEAREST DDRAW.DC.NOPAL
@@ -554,7 +554,7 @@ tests/laws_dd.rs::guard_cut_accepts_long_endpoints pbt D3D7.LINE
 tests/laws_dd.rs::soft_walk_overruns_by_one_column_at_most pbt D3D7.TRI.CLIP
 tests/laws_dd.rs::unclipped_rgb_walk_stays_in_the_pitched_address_domain pbt D3D7.TRI.CLIP
 tests/laws_dd.rs::clipped_rgb_walk_stays_in_target pbt D3D7.TRI.CLIP
-tests/laws_dd.rs::final_scan_row_does_not_advance_a_long_slope exhaustive D3D7.TRI.CLIP
+tests/laws_dd.rs::final_scan_row_does_not_advance_a_long_slope exhaustive D3D7.TRI.CLIP | both software rasterizers over the long-slope lattice of the harness
 tests/laws_dd.rs::ramp_triangle_clip_bounds_the_raster pbt D3D7.TRI.CLIP
 tests/laws_dd.rs::warp_line_cut_stays_on_the_segment pbt D3D7.LINE.HW
 spec/lean/Kikizake/D3d11/Raster.lean::wire_first lean D3DRASTER.WIREFRAME
@@ -982,7 +982,7 @@ tests/laws_d3dres.rs::a_view_drawn_into_is_unbound exhaustive D3DRASTER.HAZARD D
 tests/laws_opengl.rs::popped_groups_come_back pbt GL.ATTRIB.POP
 tests/laws_opengl.rs::deleted_lists_are_their_range pbt GL.LIST
 tests/laws_opengl.rs::proxy_images_run_outside_lists pbt GL.LIST GL.TEX.PROXY
-tests/wicimage_laws.rs::float2pixel_at_every_shift exhaustive WICIMAGE.ENCODE.LOSSY
+tests/wicimage_laws.rs::float2pixel_at_every_shift exhaustive WICIMAGE.ENCODE.LOSSY | every exponent byte x the mantissa boundary values including NaN classes
 tests/wicimage_laws.rs::the_last_value_of_a_name_is_encoded pbt WICIMAGE.ENCODE.OPTIONS
 tests/wicimage_laws.rs::a_refused_write_fails_whatever_follows pbt WICIMAGE.ENCODE.OPTION.FOREIGN
 tests/laws_dxtenc.rs::the_step_of_every_dot exhaustive D3DX9.LOAD.NEGFAULT | every f32 dot product value x both step counts x x64 and x87 rounding paths
@@ -1115,9 +1115,9 @@ src/proofs.rs::nt_rejected_integer_calls_leave_the_specified_outputs kani NT.I2A
 src/proofs.rs::nt_signed_hexadecimal_parse kani NT.SIGN NT.U2I.PREFIX NT.A2I.SYNTAX NT.DIGITS
 src/proofs.rs::nt_hex_digits_and_unicode_destination kani NT.I2A.DIGITS NT.I2U.ANSI
 src/proofs.rs::d2d_unit_curve_tolerance_uses_the_dominant_axis kani D2D.AREA.CURVE
-src/model/opengl.rs::stipple_preserves_every_other_packed_bit exhaustive GL.POLYGON.STIPPLE.PATTERN
+src/model/opengl.rs::stipple_preserves_every_other_packed_bit exhaustive GL.POLYGON.STIPPLE.PATTERN | every byte value 0..255 x every bit position x on/off x every bit of the byte
 tests/laws_opengl.rs::polygon_stipple_pack_unpack pbt GL.POLYGON.STIPPLE.PATTERN
-src/model/opengl_pixelmap.rs::all_unsigned_short_map_entries_round_trip exhaustive GL.PIXELMAP
+src/model/opengl_pixelmap.rs::all_unsigned_short_map_entries_round_trip exhaustive GL.PIXELMAP | every 16-bit word (all 65536) x integer and float map paths
 tests/laws_opengl.rs::pixel_map_queries_preserve_entries_and_query_tail pbt GL.PIXELMAP
 tests/laws_opengl.rs::bitmap_every_byte_in_both_orders exhaustive GL.BITMAP
 tests/laws_opengl.rs::bitmap_unpack_skip_and_width pbt GL.BITMAP
@@ -1300,28 +1300,28 @@ tests/laws_d3dsync.rs::culled_points_leave_the_target exhaustive D3D9.DRAW.POINT
 tests/laws_d3dsync.rs::shared_descriptions_keep_to_the_rules exhaustive D3DRES.DESC.SHARED | every set of the four sharing bits (all 16) x each texture description and a buffer
 tests/laws_wic.rs::cmyk_transforms_are_exhaustive_on_the_channel_lattice exhaustive WIC.TO.CMYK WIC.FROM.CMYK | the complete six-point-per-channel CMYK lattice (6^4 colors) in both conversion directions
 tests/laws_wic.rs::rgba64_wide_routes_are_exhaustive_on_the_channel_lattice exhaustive WIC.PAIR.WIDE | the complete four-point-per-channel lattice through every wide-format route
-tests/laws_dd.rs::color_fills_mask_to_the_surface_format exhaustive DDRAW.FILL DDRAW.FILL.HIGHBITS
-tests/laws_dd.rs::blits_between_different_formats_are_unsupported exhaustive DDRAW.FORMATS
-tests/laws_dd.rs::source_keys_compare_all_32_bits exhaustive DDRAW.KEY DDRAW.KEY.BITS
-tests/laws_dd.rs::key_and_source_errors_are_the_measured_hresults exhaustive DDRAW.KEY.DESTHW DDRAW.KEY.UNSET DDRAW.NOSOURCE
-tests/laws_dd.rs::blit_copy_fast_and_mirror_follow_the_rectangles exhaustive DDRAW.COPY DDRAW.FAST DDRAW.MIRROR
-tests/laws_dd.rs::invalid_rectangles_change_nothing exhaustive DDRAW.RECT
-tests/laws_dd.rs::lock_rectangles_busy_and_unlock_follow_the_lock_table exhaustive DDRAW.LOCK.RECT DDRAW.LOCK.BUSY DDRAW.UNLOCK
-tests/laws_dd.rs::locked_surfaces_make_blits_and_fills_busy exhaustive DDRAW.BUSY
-tests/laws_dd.rs::device_coop_and_surface_desc_are_the_measured_tables exhaustive DDRAW.DEVICE DDRAW.COOP DDRAW.DESC
-tests/laws_dd.rs::source_key_setting_and_overrides_control_keying exhaustive DDRAW.KEY.SET DDRAW.KEY.OVERRIDE
-tests/laws_dd.rs::dc_lifecycle_and_unlock_conflict_follow_the_error_table exhaustive DDRAW.DC DDRAW.UNLOCK.DC
-tests/laws_dd.rs::video_memory_formats_and_pitches_follow_the_driver_table exhaustive DDRAW.VID
-tests/laws_dd.rs::palette_tables_ranges_and_reserved_entries_follow_the_rules exhaustive DDRAW.PAL.CREATE DDRAW.PAL.CAPS DDRAW.PAL.RANGE DDRAW.PAL.RESERVED DDRAW.PAL.GET DDRAW.PAL.SET
-tests/laws_dd.rs::palette_attachment_follows_surface_format_and_lifetime exhaustive DDRAW.PAL.ATTACH
-tests/laws_dd.rs::dc_metadata_and_outside_pixels_follow_the_table exhaustive DDRAW.DC.BPP DDRAW.DC.OUTSIDE
-tests/laws_dd.rs::fast_bothkeys_and_basic_dc_drawing_follow_the_rules exhaustive DDRAW.FAST.BOTHKEYS DDRAW.DC.FILL DDRAW.DC.PIXEL DDRAW.DC.NOPAL DDRAW.DC.NEAREST
-tests/laws_dd.rs::lock_writes_pixels_and_padding_by_byte_address exhaustive DDRAW.LOCK.WRITE DDRAW.LOCK.PADDING
-tests/laws_dd.rs::clipper_states_lists_and_blts_follow_the_rules exhaustive DDRAW.CLIP.SET DDRAW.CLIP.LIST DDRAW.CLIP.NONE DDRAW.CLIP.NOLIST DDRAW.CLIP.FAST DDRAW.CLIP.BLT
-tests/laws_dd.rs::flip_chains_rotate_exchange_and_validate_caps exhaustive DDRAW.CHAIN DDRAW.FLIP DDRAW.FLIP.PRIMARY DDRAW.FLIP.TARGET
-tests/laws_dd.rs::palette_entries8_move_one_byte_per_entry exhaustive DDRAW.PAL.8BITENTRIES
-tests/laws_dd.rs::stretch_indices_match_the_measured_dda exhaustive DDRAW.STRETCH
-tests/laws_dd.rs::overlapping_blits_snapshot_and_exercise_the_8bit_backward_quirk exhaustive DDRAW.OVERLAP DDRAW.OVERLAP8
+tests/laws_dd.rs::color_fills_mask_to_the_surface_format exhaustive DDRAW.FILL DDRAW.FILL.HIGHBITS | every fill value of the boundary set x every surface format x rectangle boundaries
+tests/laws_dd.rs::blits_between_different_formats_are_unsupported exhaustive DDRAW.FORMATS | every ordered pair of the four pixel formats
+tests/laws_dd.rs::source_keys_compare_all_32_bits exhaustive DDRAW.KEY DDRAW.KEY.BITS | the alpha-byte key variation cases
+tests/laws_dd.rs::key_and_source_errors_are_the_measured_hresults exhaustive DDRAW.KEY.DESTHW DDRAW.KEY.UNSET DDRAW.NOSOURCE | the measured error-path cases
+tests/laws_dd.rs::blit_copy_fast_and_mirror_follow_the_rectangles exhaustive DDRAW.COPY DDRAW.FAST DDRAW.MIRROR | the rectangle lattice x the mirror flag combinations
+tests/laws_dd.rs::invalid_rectangles_change_nothing exhaustive DDRAW.RECT | the empty and out-of-surface rectangle cases of each operation
+tests/laws_dd.rs::lock_rectangles_busy_and_unlock_follow_the_lock_table exhaustive DDRAW.LOCK.RECT DDRAW.LOCK.BUSY DDRAW.UNLOCK | the lock rectangle lattice including inverted, empty and overlapping ranges
+tests/laws_dd.rs::locked_surfaces_make_blits_and_fills_busy exhaustive DDRAW.BUSY | the locked source/destination combinations
+tests/laws_dd.rs::device_coop_and_surface_desc_are_the_measured_tables exhaustive DDRAW.DEVICE DDRAW.COOP DDRAW.DESC | the device/cooperative-level/surface-descriptor table cases
+tests/laws_dd.rs::source_key_setting_and_overrides_control_keying exhaustive DDRAW.KEY.SET DDRAW.KEY.OVERRIDE | the key-setting and override combinations
+tests/laws_dd.rs::dc_lifecycle_and_unlock_conflict_follow_the_error_table exhaustive DDRAW.DC DDRAW.UNLOCK.DC | the DC/lock ownership sequences of the error table
+tests/laws_dd.rs::video_memory_formats_and_pitches_follow_the_driver_table exhaustive DDRAW.VID | the enumerated width/byte-size pairs per format of the driver table
+tests/laws_dd.rs::palette_tables_ranges_and_reserved_entries_follow_the_rules exhaustive DDRAW.PAL.CREATE DDRAW.PAL.CAPS DDRAW.PAL.RANGE DDRAW.PAL.RESERVED DDRAW.PAL.GET DDRAW.PAL.SET | every palette size x the ALLOW256/8BITENTRIES/PRIMARY flag combinations
+tests/laws_dd.rs::palette_attachment_follows_surface_format_and_lifetime exhaustive DDRAW.PAL.ATTACH | the attach/query/detach sequences of the error table
+tests/laws_dd.rs::dc_metadata_and_outside_pixels_follow_the_table exhaustive DDRAW.DC.BPP DDRAW.DC.OUTSIDE | the metadata and outside-pixel cases of the table
+tests/laws_dd.rs::fast_bothkeys_and_basic_dc_drawing_follow_the_rules exhaustive DDRAW.FAST.BOTHKEYS DDRAW.DC.FILL DDRAW.DC.PIXEL DDRAW.DC.NOPAL DDRAW.DC.NEAREST | the BltFast key-flag and DC drawing cases
+tests/laws_dd.rs::lock_writes_pixels_and_padding_by_byte_address exhaustive DDRAW.LOCK.WRITE DDRAW.LOCK.PADDING | the byte-address lattice including row padding addresses
+tests/laws_dd.rs::clipper_states_lists_and_blts_follow_the_rules exhaustive DDRAW.CLIP.SET DDRAW.CLIP.LIST DDRAW.CLIP.NONE DDRAW.CLIP.NOLIST DDRAW.CLIP.FAST DDRAW.CLIP.BLT | the clipper state/list/blit sequences of the harness
+tests/laws_dd.rs::flip_chains_rotate_exchange_and_validate_caps exhaustive DDRAW.CHAIN DDRAW.FLIP DDRAW.FLIP.PRIMARY DDRAW.FLIP.TARGET | the flip chain capability/rotation cases
+tests/laws_dd.rs::palette_entries8_move_one_byte_per_entry exhaustive DDRAW.PAL.8BITENTRIES | each palette size x the entry counts
+tests/laws_dd.rs::stretch_indices_match_the_measured_dda exhaustive DDRAW.STRETCH | source extents 1..9 x destination extents 1..20 across the bpp families
+tests/laws_dd.rs::overlapping_blits_snapshot_and_exercise_the_8bit_backward_quirk exhaustive DDRAW.OVERLAP DDRAW.OVERLAP8 | the overlap region lattice of the copy directions
 tests/laws_d2d.rs::trig_and_vec3_use_the_measured_float_arithmetic exhaustive D2D.TRIG D2D.VEC3 | the trig argument lattice plus the nonfinite values and the Vec3 coordinate lattice
 tests/laws_d2d.rs::geometry_creation_paths_and_counts_follow_the_tables exhaustive D2D.CREATE D2D.PATH D2D.COUNT D2D.COUNT.NOPATH | the geometry creation table cases
 tests/laws_d2d.rs::target_brush_info_dpi_tags_and_state_are_the_measured_tables exhaustive D2D.TARGET D2D.BRUSH D2D.RT.INFO D2D.RT.DPI D2D.RT.TAGS D2D.RT.STATE | the measured table cases of target/brush state
@@ -1348,8 +1348,8 @@ tests/laws_d2d.rs::curve_fill_flattening_is_bit_exact bitexact D2D.FILL.AACURVE 
 tests/laws_d2d.rs::curve_fill_integration_matches_oracle_flattening bitexact D2D.FILL.AACURVE D2D.FILL.CURVE
 tests/laws_d2d.rs::path_and_nan_bounds_follow_the_sentinel_rules exhaustive D2D.BOUNDS.PATH D2D.BOUNDS.PATHNAN D2D.BOUNDS.NAN | the point-set lattice x the NaN/inf coordinate insertions
 tests/laws_d2d.rs::arcs_and_simplification_tables_match_bit_for_bit exhaustive D2D.ARCS D2D.SIMPLIFY | the four corner arc configurations x the ellipse/rounded-rectangle parameter lattice
-tests/wicimage_laws.rs::clip_and_copy_rectangles_are_exhaustive_on_small_bitmaps exhaustive WICIMAGE.CLIP WICIMAGE.CLIP.RECT WICIMAGE.COPY WICIMAGE.COPY.RECT WICIMAGE.COPY.NEGATIVE WICIMAGE.COPY.STRIDE WICIMAGE.COPY.BUFFER
-tests/wicimage_laws.rs::bitmap_creation_and_alpha8_are_exact_on_small_lattices exhaustive WICIMAGE.BITMAP WICIMAGE.BITMAP.ALPHA8
+tests/wicimage_laws.rs::clip_and_copy_rectangles_are_exhaustive_on_small_bitmaps exhaustive WICIMAGE.CLIP WICIMAGE.CLIP.RECT WICIMAGE.COPY WICIMAGE.COPY.RECT WICIMAGE.COPY.NEGATIVE WICIMAGE.COPY.STRIDE WICIMAGE.COPY.BUFFER | every format x small bitmaps 1..3 x 1..2 x every pixel of the rectangle lattice
+tests/wicimage_laws.rs::bitmap_creation_and_alpha8_are_exact_on_small_lattices exhaustive WICIMAGE.BITMAP WICIMAGE.BITMAP.ALPHA8 | every format x widths 1..4 x heights 1..3 x the alpha byte boundaries
 tests/laws_opengl.rs::capability_enable_disable_and_query_table_is_exhaustive exhaustive GL.ENABLE GL.ENABLE.ENUM GL.ISENABLED GL.ISENABLED.ENUM
 tests/laws_opengl.rs::comparison_function_tables_are_exhaustive exhaustive GL.FUNC GL.FUNC.ENUM
 tests/laws_opengl.rs::blend_function_tables_are_exhaustive exhaustive GL.BLENDFUNC GL.BLENDFUNC.ENUM
@@ -1365,15 +1365,15 @@ tests/laws_opengl.rs::get_kind_conversion_and_error_table_is_exhaustive_on_edge_
 tests/laws_opengl.rs::strings_error_slot_and_flush_tables_are_exhaustive exhaustive GL.STRINGS GL.STRINGS.ENUM GL.ERROR GL.ERROR.ONE GL.FLUSH
 tests/laws_opengl.rs::color_mask_channel_table_is_exhaustive exhaustive GL.COLORMASK
 tests/laws_opengl.rs::draw_read_buffer_tables_and_none_are_exhaustive exhaustive GL.BUFFER GL.BUFFER.ENUM GL.BUFFER.MISSING GL.BUFFER.NONE
-tests/wicimage_laws.rs::gray16_into_fixed_point_through_any_s2_13_format exhaustive WICIMAGE.CONVERT.GRAY16.RGB48 WICIMAGE.CONVERT.GRAY16.WIDE WICIMAGE.CONVERT.WIDE.FIXED
-tests/wicimage_laws.rs::fixed_point_goes_back_where_it_came_from exhaustive WICIMAGE.CONVERT.BYTE.FIXED WICIMAGE.CONVERT.FIXED.NARROW
-tests/wicimage_laws.rs::floats_go_back_in_order exhaustive WICIMAGE.CONVERT.FLOAT.NARROW WICIMAGE.CONVERT.WIDE.FLOAT
-tests/wicimage_laws.rs::byte_float_and_grayfix_tables_are_exhaustive exhaustive WICIMAGE.CONVERT.BYTE.FLOAT WICIMAGE.CONVERT.BYTE.GRAYFIX
-tests/wicimage_laws.rs::encoder_negotiation_matrix_is_exhaustive exhaustive WICIMAGE.ENCODE.NEGOTIATE WICIMAGE.ENCODE.FORMAT
-tests/wicimage_laws.rs::source_metadata_errors_flipbits_and_palettes_are_exhaustive exhaustive WICIMAGE.FLIP.BAD WICIMAGE.INFO WICIMAGE.NOSOURCE WICIMAGE.SRCPAL WICIMAGE.SRCPAL.NONE
-tests/wicimage_laws.rs::frame_selection_and_missing_error_are_exact exhaustive WICIMAGE.FRAME WICIMAGE.FRAME.MISSING
-tests/wicimage_laws.rs::scaler_format_matrix_and_size_errors_are_exhaustive exhaustive WICIMAGE.SCALE.FORMAT WICIMAGE.SCALE.SIZE
-tests/wicimage_laws.rs::unknown_decoders_and_missing_encoders_are_exact exhaustive WICIMAGE.DECODE.UNKNOWN WICIMAGE.ENCODE.MISSING
+tests/wicimage_laws.rs::gray16_into_fixed_point_through_any_s2_13_format exhaustive WICIMAGE.CONVERT.GRAY16.RGB48 WICIMAGE.CONVERT.GRAY16.WIDE WICIMAGE.CONVERT.WIDE.FIXED | every 16-bit gray level (all 65536) x each s2.13 intermediate format
+tests/wicimage_laws.rs::fixed_point_goes_back_where_it_came_from exhaustive WICIMAGE.CONVERT.BYTE.FIXED WICIMAGE.CONVERT.FIXED.NARROW | every 16-bit level and every 8-bit level through the round trips
+tests/wicimage_laws.rs::floats_go_back_in_order exhaustive WICIMAGE.CONVERT.FLOAT.NARROW WICIMAGE.CONVERT.WIDE.FLOAT | every 16-bit level plus the out-of-range float classes
+tests/wicimage_laws.rs::byte_float_and_grayfix_tables_are_exhaustive exhaustive WICIMAGE.CONVERT.BYTE.FLOAT WICIMAGE.CONVERT.BYTE.GRAYFIX | every byte level 0..255 through the float and fixed-point tables x the channel positions
+tests/wicimage_laws.rs::encoder_negotiation_matrix_is_exhaustive exhaustive WICIMAGE.ENCODE.NEGOTIATE WICIMAGE.ENCODE.FORMAT | all 23 WIC source formats x all seven containers (the complete matrix)
+tests/wicimage_laws.rs::source_metadata_errors_flipbits_and_palettes_are_exhaustive exhaustive WICIMAGE.FLIP.BAD WICIMAGE.INFO WICIMAGE.NOSOURCE WICIMAGE.SRCPAL WICIMAGE.SRCPAL.NONE | the metadata/flipbit option lattice x the indexed formats
+tests/wicimage_laws.rs::frame_selection_and_missing_error_are_exact exhaustive WICIMAGE.FRAME WICIMAGE.FRAME.MISSING | the frame index boundary cases
+tests/wicimage_laws.rs::scaler_format_matrix_and_size_errors_are_exhaustive exhaustive WICIMAGE.SCALE.FORMAT WICIMAGE.SCALE.SIZE | the finite 15x5 format table x the zero-size validation cases
+tests/wicimage_laws.rs::unknown_decoders_and_missing_encoders_are_exact exhaustive WICIMAGE.DECODE.UNKNOWN WICIMAGE.ENCODE.MISSING | the unknown byte sequences x the absent codec containers
 tests/laws_opengl.rs::begin_error_and_attrib_stack_tables_are_exhaustive exhaustive GL.BEGIN GL.BEGIN.ENUM GL.BEGIN.ONLY GL.BEGIN.GET GL.BEGIN.GETERROR GL.BEGIN.QUERY GL.BEGIN.STRING GL.END.OUTSIDE GL.ATTRIB.PUSH GL.ATTRIB.OVERFLOW GL.ATTRIB.UNDERFLOW
 tests/laws_opengl.rs::implementation_limits_are_the_measured_table exhaustive GL.LIMITS
 tests/laws_opengl.rs::color_logic_operations_apply_the_bitwise_table exhaustive GL.LOGICOP.APPLY
@@ -1420,82 +1420,82 @@ tests/laws_opengl.rs::depth_bits_sixteen_conversion_is_exact exhaustive GL.DEPTH
 tests/laws_opengl.rs::draw_pixels_past_input_buffer_reads_zeroes exhaustive GL.DRAW.BUFFER
 tests/laws_opengl.rs::pixel_transfer_depth_and_index_shift_are_exact exhaustive GL.PIXELTRANSFER.SHIFT
 tests/laws_opengl.rs::draw_pixel_zoom_rectangle_rules_are_exact exhaustive GL.DRAW.ZOOM
-tests/wicimage_laws.rs::bmp_header_format_and_palette_tables_are_exhaustive exhaustive WICIMAGE.BMP.HEADER WICIMAGE.BMP.FORMAT WICIMAGE.BMP.PALETTE
-tests/wicimage_laws.rs::bmp_short_files_have_exact_error_boundaries exhaustive WICIMAGE.BMP.SHORT
-tests/wicimage_laws.rs::bmp_bit_fields_expand_and_narrow_exactly exhaustive WICIMAGE.BMP.FIELDS
-tests/wicimage_laws.rs::png_native_format_table_is_exhaustive exhaustive WICIMAGE.PNG.FORMAT
-tests/wicimage_laws.rs::png_idat_joining_and_five_filters_are_exact exhaustive WICIMAGE.PNG.CHUNKS
-tests/wicimage_laws.rs::png_adam7_positions_are_exhaustive_on_small_images exhaustive WICIMAGE.PNG.ADAM7
-tests/wicimage_laws.rs::png_palette_transparency_and_phys_are_exact exhaustive WICIMAGE.PNG.PALETTE WICIMAGE.PNG.PHYS
-tests/wicimage_laws.rs::png_rgb_transparency_keys_are_exact exhaustive WICIMAGE.PNG.TRNS
-tests/wicimage_laws.rs::png_gray_transparency_tables_are_exact exhaustive WICIMAGE.PNG.TRNS.GRAY
-tests/wicimage_laws.rs::png_crc_is_ignored_and_bad_adler_zeroes_pixels exhaustive WICIMAGE.PNG.ZERO
-tests/wicimage_laws.rs::png_short_files_follow_exact_cut_boundaries exhaustive WICIMAGE.PNG.SHORT
-tests/wicimage_laws.rs::gif_frames_and_color_tables_are_exact exhaustive WICIMAGE.GIF.FRAME
-tests/wicimage_laws.rs::gif_interlaced_rows_return_to_place_on_small_lattice exhaustive WICIMAGE.GIF.INTERLACE
-tests/wicimage_laws.rs::gif_transparent_index_table_is_exact exhaustive WICIMAGE.GIF.TRANSPARENT
-tests/wicimage_laws.rs::gif_short_files_follow_exact_cut_boundaries exhaustive WICIMAGE.GIF.SHORT
-tests/wicimage_laws.rs::gif_lzw_variable_sizes_and_clear_codes_are_exact exhaustive WICIMAGE.GIF.LZW
-tests/wicimage_laws.rs::bmp_rle_command_tables_are_exact exhaustive WICIMAGE.BMP.RLE
-tests/wicimage_laws.rs::bmp_rle_broken_streams_have_exact_endings exhaustive WICIMAGE.BMP.RLE.BROKEN
-tests/wicimage_laws.rs::tiff_ifds_are_frames_in_order exhaustive WICIMAGE.TIFF.IFD
-tests/wicimage_laws.rs::tiff_resolution_units_are_exact exhaustive WICIMAGE.TIFF.RESOLUTION
-tests/wicimage_laws.rs::tiff_palette_entries_are_truncated_exactly exhaustive WICIMAGE.TIFF.PALETTE
-tests/wicimage_laws.rs::tiff_white_is_zero_inverts_every_level exhaustive WICIMAGE.TIFF.WHITEISZERO
-tests/wicimage_laws.rs::tiff_planar_planes_interleave_exactly exhaustive WICIMAGE.TIFF.PLANAR
-tests/wicimage_laws.rs::tiff_refused_photometrics_have_exact_frame_errors exhaustive WICIMAGE.TIFF.REFUSED
-tests/wicimage_laws.rs::dds_short_headers_are_streamread_at_every_cut exhaustive WICIMAGE.DDS.SHORT
-tests/wicimage_laws.rs::dds_fourcc_acceptance_and_premultiplied_aliases_are_exact exhaustive WICIMAGE.DDS.OTHER
-tests/wicimage_laws.rs::dds_short_mip_levels_have_exact_frame_errors exhaustive WICIMAGE.DDS.LEVEL.SHORT
-tests/wicimage_laws.rs::dds_dx10_format_acceptance_is_exact exhaustive WICIMAGE.DDS.DX10
-tests/wicimage_laws.rs::dds_dx10_array_mip_frame_order_is_exact exhaustive WICIMAGE.DDS.FOURCC
-tests/wicimage_laws.rs::bc1_interpolation_is_exhaustive_in_every_channel exhaustive WICIMAGE.DDS
-tests/wicimage_laws.rs::bc2_and_bc3_alpha_tables_are_exact exhaustive WICIMAGE.DDS
-tests/wicimage_laws.rs::dds_mip_frames_and_formats_are_exact exhaustive WICIMAGE.DDS
-tests/wicimage_laws.rs::color_transform_initialize_matrix_is_exhaustive exhaustive WICIMAGE.COLOR.INIT
-tests/wicimage_laws.rs::color_exif_context_values_and_bad_value_behavior_are_exact exhaustive WICIMAGE.COLOR.ENGINE WICIMAGE.COLOR.EXIF WICIMAGE.COLOR.EXIF.BAD
-tests/wicimage_laws.rs::color_same_context_gray_cmyk_and_indexed_pixels_are_identical exhaustive WICIMAGE.COLOR.SAME
-tests/wicimage_laws.rs::encoder_option_range_tables_are_exhaustive_bytes exhaustive WICIMAGE.ENCODE.OPTION.RANGE
-tests/wicimage_laws.rs::foreign_encoder_options_are_rejected_before_value_parsing exhaustive WICIMAGE.ENCODE.OPTION.FOREIGN
-tests/wicimage_laws.rs::encoder_blackwhite_to_indexed_rows_are_exact exhaustive WICIMAGE.ENCODE.BWINDEX
-tests/wicimage_laws.rs::encoder_indexed_widening_keeps_indices_and_palettes exhaustive WICIMAGE.ENCODE.WIDEN
-tests/wicimage_laws.rs::encoder_nonindexed_write_source_conversion_matches_wic_conversion exhaustive WICIMAGE.ENCODE.CONVERT
-tests/wicimage_laws.rs::encoder_indexed_transparent_entry_and_alpha_threshold_are_exact exhaustive WICIMAGE.ENCODE.TRANSPARENT
-tests/wicimage_laws.rs::encoder_blackwhite_floyd_steinberg_is_exact exhaustive WICIMAGE.ENCODE.BW
-tests/wicimage_laws.rs::encoder_indexed_palette_order_and_dithering_are_exact exhaustive WICIMAGE.ENCODE.PALETTE
-tests/wicimage_laws.rs::encoder_palette_nearest_tie_takes_the_first_entry exhaustive WICIMAGE.ENCODE.PALETTE
-tests/wicimage_laws.rs::ico_bmp_refused_depth_table_is_exact exhaustive WICIMAGE.ICO.DEPTH.BAD
-tests/wicimage_laws.rs::ico_bmp_555_bit_repetition_is_exhaustive exhaustive WICIMAGE.ICO.DEPTH
-tests/wicimage_laws.rs::ico_bmp_pixels_alpha_mask_and_frames_are_exact exhaustive WICIMAGE.ICO WICIMAGE.ICO.BMP
-tests/wicimage_laws.rs::ico_png_rejected_color_type_depth_matrix_is_exact exhaustive WICIMAGE.ICO.PNG.BAD
-tests/wicimage_laws.rs::ico_png_entries_convert_to_bgra_pixels exhaustive WICIMAGE.ICO.PNG
-tests/wicimage_laws.rs::ico_frame_order_matches_distance_scores_and_shell_sort exhaustive WICIMAGE.ICO.ORDER
-tests/wicimage_laws.rs::ico_png_bmp_pair_order_and_starvation_are_exact exhaustive WICIMAGE.ICO.ORDER.PNG.PAIR WICIMAGE.ICO.PNG.AFTER.WIDER
-tests/wicimage_laws.rs::ico_short_bmp_files_follow_exact_cut_boundaries exhaustive WICIMAGE.ICO.SHORT
-tests/wicimage_laws.rs::ico_short_png_entries_match_standalone_png_cuts exhaustive WICIMAGE.ICO.SHORT
-tests/wicimage_laws.rs::encoder_bmp_files_are_byte_exact exhaustive WICIMAGE.ENCODE.BMP
-tests/wicimage_laws.rs::encoder_gif_files_are_byte_exact exhaustive WICIMAGE.ENCODE.GIF
-tests/wicimage_laws.rs::encoder_tiff_ccitt_options_force_blackwhite exhaustive WICIMAGE.ENCODE.OPTION.CCITT
-tests/wicimage_laws.rs::encoder_lossless_options_decode_to_the_same_pixels exhaustive WICIMAGE.ENCODE.OPTION.LOSSLESS
-tests/wicimage_laws.rs::encoder_png_and_tiff_lossless_roundtrips_are_exact exhaustive WICIMAGE.ENCODE.LOSSLESS
-tests/wicimage_laws.rs::decoder_format_edge_rules_are_exact exhaustive WICIMAGE.DECODE.EDGES
-tests/wicimage_laws.rs::broken_adam7_png_pass_boundaries_are_exhaustive exhaustive WICIMAGE.DECODE.BROKEN
-tests/wicimage_laws.rs::broken_tiff_short_strip_row_boundaries_are_exact exhaustive WICIMAGE.DECODE.BROKEN
-tests/wicimage_laws.rs::broken_gif_frame_past_two_to_26_pixels_decodes exhaustive WICIMAGE.DECODE.BROKEN
-tests/wicimage_laws.rs::big_scaler_rectangles_equal_whole_scale_rectangles exhaustive WICIMAGE.SCALE.BIG
-tests/wicimage_laws.rs::big_scaler_executor_state_and_clipping_are_exact exhaustive WICIMAGE.SCALE.BIG
-tests/wicimage_laws.rs::cubic_vertical_pass_uses_the_measured_integer_recurrence exhaustive WICIMAGE.SCALE.CUBIC.VERTICAL
-tests/wicimage_laws.rs::encoder_median_cut_grid_palettes_are_exact exhaustive WICIMAGE.ENCODE.GRID
-tests/wicimage_laws.rs::encoder_transparent_median_cut_grid_palettes_are_exact exhaustive WICIMAGE.ENCODE.GRID.TRANSPARENT
-tests/wicimage_laws.rs::wmp_frames_written_again_keep_pixels_exhaustively exhaustive WICIMAGE.ENCODE.WMP WICIMAGE.ENCODE.WMP.FRAME
-tests/wicimage_laws.rs::wmp_quarter_turned_tall_files_copy_nothing_exhaustively exhaustive WICIMAGE.ENCODE.WMP WICIMAGE.ENCODE.WMP.TURNTALL
-tests/wicimage_laws.rs::encoder_option_interpretation_tables_are_exhaustive exhaustive WICIMAGE.ENCODE.OPTIONS
-tests/wicimage_laws.rs::encoder_option_effects_defaults_transforms_and_rewrites_are_exact exhaustive WICIMAGE.ENCODE.JPEG WICIMAGE.ENCODE.OPTIONS
-tests/wicimage_laws.rs::tiff_truncation_boundaries_are_exhaustive exhaustive WICIMAGE.TIFF.SHORT
-tests/wicimage_laws.rs::tiff_ifd_last_truncation_is_exhaustive exhaustive WICIMAGE.TIFF.SHORT
-tests/wicimage_laws.rs::hq16_tap_tables_are_exhaustive_on_small_lattices exhaustive WICIMAGE.SCALE.HQ16
-tests/wicimage_laws.rs::hq16_scaling_matches_the_independent_f32_recurrence exhaustive WICIMAGE.SCALE.HQ16
-tests/wicimage_laws.rs::hqcubic_format_matrix_and_alpha_paths_are_exact exhaustive WICIMAGE.SCALE.HQCUBIC
+tests/wicimage_laws.rs::bmp_header_format_and_palette_tables_are_exhaustive exhaustive WICIMAGE.BMP.HEADER WICIMAGE.BMP.FORMAT WICIMAGE.BMP.PALETTE | every documented bit depth x header size x row order x resolution default of the BMP tables
+tests/wicimage_laws.rs::bmp_short_files_have_exact_error_boundaries exhaustive WICIMAGE.BMP.SHORT | every cut length 2..end of a BMP file
+tests/wicimage_laws.rs::bmp_bit_fields_expand_and_narrow_exactly exhaustive WICIMAGE.BMP.FIELDS | every 4-bit value replicated and every 10-bit value narrowed x the channel shift positions
+tests/wicimage_laws.rs::png_native_format_table_is_exhaustive exhaustive WICIMAGE.PNG.FORMAT | every color type and bit depth PNG allows
+tests/wicimage_laws.rs::png_idat_joining_and_five_filters_are_exact exhaustive WICIMAGE.PNG.CHUNKS | every one of the five scanline filters x the IDAT chunk splittings
+tests/wicimage_laws.rs::png_adam7_positions_are_exhaustive_on_small_images exhaustive WICIMAGE.PNG.ADAM7 | every size up to 8x8 x the seven pass positions
+tests/wicimage_laws.rs::png_palette_transparency_and_phys_are_exact exhaustive WICIMAGE.PNG.PALETTE WICIMAGE.PNG.PHYS | the PLTE/tRNS color cases x both pHYs unit values
+tests/wicimage_laws.rs::png_rgb_transparency_keys_are_exact exhaustive WICIMAGE.PNG.TRNS | the named-key color cases in both 8-bit and 16-bit forms
+tests/wicimage_laws.rs::png_gray_transparency_tables_are_exact exhaustive WICIMAGE.PNG.TRNS.GRAY | depths 1/2/4/8 x key and key+1 values
+tests/wicimage_laws.rs::png_crc_is_ignored_and_bad_adler_zeroes_pixels exhaustive WICIMAGE.PNG.ZERO | every chunk CRC position of the file
+tests/wicimage_laws.rs::png_short_files_follow_exact_cut_boundaries exhaustive WICIMAGE.PNG.SHORT | every cut length of a PNG
+tests/wicimage_laws.rs::gif_frames_and_color_tables_are_exact exhaustive WICIMAGE.GIF.FRAME | the GIF descriptor/color-table combinations of the harness
+tests/wicimage_laws.rs::gif_interlaced_rows_return_to_place_on_small_lattice exhaustive WICIMAGE.GIF.INTERLACE | widths 1..5 x heights 1..16 through the four row passes
+tests/wicimage_laws.rs::gif_transparent_index_table_is_exact exhaustive WICIMAGE.GIF.TRANSPARENT | every index of the small table
+tests/wicimage_laws.rs::gif_short_files_follow_exact_cut_boundaries exhaustive WICIMAGE.GIF.SHORT | every cut length of a small GIF
+tests/wicimage_laws.rs::gif_lzw_variable_sizes_and_clear_codes_are_exact exhaustive WICIMAGE.GIF.LZW | every binary sequence of lengths 1..6 at every minimum code size 2..8
+tests/wicimage_laws.rs::bmp_rle_command_tables_are_exact exhaustive WICIMAGE.BMP.RLE | the RLE command lattice over every pixel of the small bitmaps
+tests/wicimage_laws.rs::bmp_rle_broken_streams_have_exact_endings exhaustive WICIMAGE.BMP.RLE.BROKEN | the broken-stream case set x the small bitmap pixels
+tests/wicimage_laws.rs::tiff_ifds_are_frames_in_order exhaustive WICIMAGE.TIFF.IFD | the multi-IFD file cases in file order
+tests/wicimage_laws.rs::tiff_resolution_units_are_exact exhaustive WICIMAGE.TIFF.RESOLUTION | the three resolution unit values
+tests/wicimage_laws.rs::tiff_palette_entries_are_truncated_exactly exhaustive WICIMAGE.TIFF.PALETTE | every palette entry of the three plane positions
+tests/wicimage_laws.rs::tiff_white_is_zero_inverts_every_level exhaustive WICIMAGE.TIFF.WHITEISZERO | every level of the 8-bit and 4-bit ranges
+tests/wicimage_laws.rs::tiff_planar_planes_interleave_exactly exhaustive WICIMAGE.TIFF.PLANAR | the planar plane configurations of the harness
+tests/wicimage_laws.rs::tiff_refused_photometrics_have_exact_frame_errors exhaustive WICIMAGE.TIFF.REFUSED | photometrics 4 and 6 in first and later page positions
+tests/wicimage_laws.rs::dds_short_headers_are_streamread_at_every_cut exhaustive WICIMAGE.DDS.SHORT | every cut length 4..128 of the header
+tests/wicimage_laws.rs::dds_fourcc_acceptance_and_premultiplied_aliases_are_exact exhaustive WICIMAGE.DDS.OTHER | the compressed/uncompressed/unknown FourCC lattice including DXT2/DXT4
+tests/wicimage_laws.rs::dds_short_mip_levels_have_exact_frame_errors exhaustive WICIMAGE.DDS.LEVEL.SHORT | every cut 128..152 x every mip frame
+tests/wicimage_laws.rs::dds_dx10_format_acceptance_is_exact exhaustive WICIMAGE.DDS.DX10 | every DXGI format lane value 0..130
+tests/wicimage_laws.rs::dds_dx10_array_mip_frame_order_is_exact exhaustive WICIMAGE.DDS.FOURCC | the slice/level frame order lattice including arrays past 64 slices
+tests/wicimage_laws.rs::bc1_interpolation_is_exhaustive_in_every_channel exhaustive WICIMAGE.DDS | every pair of endpoint levels in each channel (32x32 and 64x64) x every pixel
+tests/wicimage_laws.rs::bc2_and_bc3_alpha_tables_are_exact exhaustive WICIMAGE.DDS | every 4-bit BC2 value and all 65536 BC3 endpoint pairs x indices
+tests/wicimage_laws.rs::dds_mip_frames_and_formats_are_exact exhaustive WICIMAGE.DDS | the mip chain x the DXT format variants
+tests/wicimage_laws.rs::color_transform_initialize_matrix_is_exhaustive exhaustive WICIMAGE.COLOR.INIT | every executor pixel format as source x target, in both context combinations
+tests/wicimage_laws.rs::color_exif_context_values_and_bad_value_behavior_are_exact exhaustive WICIMAGE.COLOR.ENGINE WICIMAGE.COLOR.EXIF WICIMAGE.COLOR.EXIF.BAD | exif values 1/2 plus the bad-value boundary cases
+tests/wicimage_laws.rs::color_same_context_gray_cmyk_and_indexed_pixels_are_identical exhaustive WICIMAGE.COLOR.SAME | the finite table of gray/CMYK/indexed formats
+tests/wicimage_laws.rs::encoder_option_range_tables_are_exhaustive_bytes exhaustive WICIMAGE.ENCODE.OPTION.RANGE | every byte value 0..255 at the option enumeration boundaries
+tests/wicimage_laws.rs::foreign_encoder_options_are_rejected_before_value_parsing exhaustive WICIMAGE.ENCODE.OPTION.FOREIGN | the foreign option pairs x the value strings
+tests/wicimage_laws.rs::encoder_blackwhite_to_indexed_rows_are_exact exhaustive WICIMAGE.ENCODE.BWINDEX | widths 1..16 x every final byte value 0..255 x the indexed target widths
+tests/wicimage_laws.rs::encoder_indexed_widening_keeps_indices_and_palettes exhaustive WICIMAGE.ENCODE.WIDEN | the indexed source/target pairs x widths 1..5 x heights 1..3
+tests/wicimage_laws.rs::encoder_nonindexed_write_source_conversion_matches_wic_conversion exhaustive WICIMAGE.ENCODE.CONVERT | every executor source format x every non-indexed encoder target x two small sizes
+tests/wicimage_laws.rs::encoder_indexed_transparent_entry_and_alpha_threshold_are_exact exhaustive WICIMAGE.ENCODE.TRANSPARENT | every alpha byte 0..255 around the 0x80 threshold x the color lattice
+tests/wicimage_laws.rs::encoder_blackwhite_floyd_steinberg_is_exact exhaustive WICIMAGE.ENCODE.BW | every level 0..255 x widths 1..7 x heights 1..5
+tests/wicimage_laws.rs::encoder_indexed_palette_order_and_dithering_are_exact exhaustive WICIMAGE.ENCODE.PALETTE | the indexed formats x widths 1..7 x heights 1..5, every pixel
+tests/wicimage_laws.rs::encoder_palette_nearest_tie_takes_the_first_entry exhaustive WICIMAGE.ENCODE.PALETTE | the equidistant endpoint pairs of the harness
+tests/wicimage_laws.rs::ico_bmp_refused_depth_table_is_exact exhaustive WICIMAGE.ICO.DEPTH.BAD | every bit depth 0..64
+tests/wicimage_laws.rs::ico_bmp_555_bit_repetition_is_exhaustive exhaustive WICIMAGE.ICO.DEPTH | every one of the 65536 BGR555 colors placed once in a 256x256 icon
+tests/wicimage_laws.rs::ico_bmp_pixels_alpha_mask_and_frames_are_exact exhaustive WICIMAGE.ICO WICIMAGE.ICO.BMP | the indexed depths x every pixel of the small icons
+tests/wicimage_laws.rs::ico_png_rejected_color_type_depth_matrix_is_exact exhaustive WICIMAGE.ICO.PNG.BAD | every color type 0..8 x every depth 1..16
+tests/wicimage_laws.rs::ico_png_entries_convert_to_bgra_pixels exhaustive WICIMAGE.ICO.PNG | the PNG entry format variants of the harness
+tests/wicimage_laws.rs::ico_frame_order_matches_distance_scores_and_shell_sort exhaustive WICIMAGE.ICO.ORDER | the entry kind combinations x order permutations
+tests/wicimage_laws.rs::ico_png_bmp_pair_order_and_starvation_are_exact exhaustive WICIMAGE.ICO.ORDER.PNG.PAIR WICIMAGE.ICO.PNG.AFTER.WIDER | every pair on the width/height/depth lattice 1..4 x both directory orders
+tests/wicimage_laws.rs::ico_short_bmp_files_follow_exact_cut_boundaries exhaustive WICIMAGE.ICO.SHORT | every cut of a one-BMP icon file
+tests/wicimage_laws.rs::ico_short_png_entries_match_standalone_png_cuts exhaustive WICIMAGE.ICO.SHORT | every cut inside the PNG entry
+tests/wicimage_laws.rs::encoder_bmp_files_are_byte_exact exhaustive WICIMAGE.ENCODE.BMP | every encoder-native format x widths 1..5 x heights 1..3 x seeds 0..3
+tests/wicimage_laws.rs::encoder_gif_files_are_byte_exact exhaustive WICIMAGE.ENCODE.GIF | palette sizes 2..256 x transparency x every pixel
+tests/wicimage_laws.rs::encoder_tiff_ccitt_options_force_blackwhite exhaustive WICIMAGE.ENCODE.OPTION.CCITT | compression methods 0..7 x the source formats
+tests/wicimage_laws.rs::encoder_lossless_options_decode_to_the_same_pixels exhaustive WICIMAGE.ENCODE.OPTION.LOSSLESS | the full finite option tables of PNG and TIFF plus the WMP variants
+tests/wicimage_laws.rs::encoder_png_and_tiff_lossless_roundtrips_are_exact exhaustive WICIMAGE.ENCODE.LOSSLESS | every encoder-native format x two sizes x both containers
+tests/wicimage_laws.rs::decoder_format_edge_rules_are_exact exhaustive WICIMAGE.DECODE.EDGES | the filter codes and dimension edge cases of the table
+tests/wicimage_laws.rs::broken_adam7_png_pass_boundaries_are_exhaustive exhaustive WICIMAGE.DECODE.BROKEN | every cut 0..79 of the 8x8 pass stream x three seeds
+tests/wicimage_laws.rs::broken_tiff_short_strip_row_boundaries_are_exact exhaustive WICIMAGE.DECODE.BROKEN | the width/height combinations straddling the 8192-byte strip boundary
+tests/wicimage_laws.rs::broken_gif_frame_past_two_to_26_pixels_decodes exhaustive WICIMAGE.DECODE.BROKEN | the oversized-frame stream cases of the harness
+tests/wicimage_laws.rs::big_scaler_rectangles_equal_whole_scale_rectangles exhaustive WICIMAGE.SCALE.BIG | two formats x three filter modes x the rectangle lattice past 2^22 pixels
+tests/wicimage_laws.rs::big_scaler_executor_state_and_clipping_are_exact exhaustive WICIMAGE.SCALE.BIG | the negative/overflow rectangle cases
+tests/wicimage_laws.rs::cubic_vertical_pass_uses_the_measured_integer_recurrence exhaustive WICIMAGE.SCALE.CUBIC.VERTICAL | destinations 1..9 x the level pairs of the recurrence lattice
+tests/wicimage_laws.rs::encoder_median_cut_grid_palettes_are_exact exhaustive WICIMAGE.ENCODE.GRID | exhaustive 2x2 color assignments over the level cube x both box counts
+tests/wicimage_laws.rs::encoder_transparent_median_cut_grid_palettes_are_exact exhaustive WICIMAGE.ENCODE.GRID.TRANSPARENT | the same level-cube lattice with transparency
+tests/wicimage_laws.rs::wmp_frames_written_again_keep_pixels_exhaustively exhaustive WICIMAGE.ENCODE.WMP WICIMAGE.ENCODE.WMP.FRAME | three formats x three sizes x the quality option combinations
+tests/wicimage_laws.rs::wmp_quarter_turned_tall_files_copy_nothing_exhaustively exhaustive WICIMAGE.ENCODE.WMP WICIMAGE.ENCODE.WMP.TURNTALL | three formats x widths/heights 1..4 x the transform values
+tests/wicimage_laws.rs::encoder_option_interpretation_tables_are_exhaustive exhaustive WICIMAGE.ENCODE.OPTIONS | every measured name/value of the option table x the boundary values
+tests/wicimage_laws.rs::encoder_option_effects_defaults_transforms_and_rewrites_are_exact exhaustive WICIMAGE.ENCODE.JPEG WICIMAGE.ENCODE.OPTIONS | the container option sets x the transform values
+tests/wicimage_laws.rs::tiff_truncation_boundaries_are_exhaustive exhaustive WICIMAGE.TIFF.SHORT | every byte length of the file x both endiannesses x two layouts
+tests/wicimage_laws.rs::tiff_ifd_last_truncation_is_exhaustive exhaustive WICIMAGE.TIFF.SHORT | every cut before the complete IFD x both endiannesses
+tests/wicimage_laws.rs::hq16_tap_tables_are_exhaustive_on_small_lattices exhaustive WICIMAGE.SCALE.HQ16 | every size pair 1..16 -> 1..20 crossing upscale, downscale and edge windows
+tests/wicimage_laws.rs::hq16_scaling_matches_the_independent_f32_recurrence exhaustive WICIMAGE.SCALE.HQ16 | two 16-bit formats x source sizes 1..6 x 1..5 x the destination lattice
+tests/wicimage_laws.rs::hqcubic_format_matrix_and_alpha_paths_are_exact exhaustive WICIMAGE.SCALE.HQCUBIC | the format list x three source sizes x three destination sizes x the alpha values
 tests/laws_d2d.rs::bitmap_creation_validation_table_is_exact exhaustive D2D.BITMAP | the byte-sized format/alpha/dpi state table
 tests/laws_d2d.rs::bitmap_copy_lattice_matches_independent_clipping_reference exhaustive D2D.BITMAP | the full boundary lattice of a 3x2 source and 3x3 destination
 tests/laws_d2d.rs::flush_reports_first_fault_with_captured_tags_and_clears_it exhaustive D2D.RT.FLUSH | the fault-raising sequences of the harness
@@ -1533,11 +1533,11 @@ tests/laws_opengl.rs::fog_applies_to_drawn_pixels_at_raster_eye_depth_exactly ex
 tests/laws_opengl.rs::dib_channel_index_and_nibble_packing_are_exact exhaustive GL.DIB GL.DIB.INDEX GL.DIB.RGB4
 tests/laws_opengl.rs::fogged_span_and_point_fixed_point_conversions_are_exact exhaustive GL.FOG.TOFIXED
 tests/laws_opengl.rs::polygon_stipple_masks_window_coordinates_exactly exhaustive GL.POLYGON.STIPPLE
-tests/wicimage_laws.rs::gif_code_size_one_fills_the_background_index exhaustive WICIMAGE.GIF.READ
-tests/wicimage_laws.rs::tiff_layout_table_is_exact_for_the_whole_asked_domain exhaustive WICIMAGE.TIFF.FORMAT WICIMAGE.TIFF.OTHER
-tests/wicimage_laws.rs::tiff_cielab_conversion_is_exact_for_every_byte_triple exhaustive WICIMAGE.TIFF.OTHER
-tests/wicimage_laws.rs::encoder_dds_files_are_byte_exact_over_small_sizes exhaustive WICIMAGE.ENCODE.DDS
-tests/wicimage_laws.rs::wconv_dispatcher_matches_the_format_converter_exactly exhaustive WICIMAGE.CONVERT
+tests/wicimage_laws.rs::gif_code_size_one_fills_the_background_index exhaustive WICIMAGE.GIF.READ | the global-table/background combinations of the harness
+tests/wicimage_laws.rs::tiff_layout_table_is_exact_for_the_whole_asked_domain exhaustive WICIMAGE.TIFF.FORMAT WICIMAGE.TIFF.OTHER | every photometric x bit depth 1..64 x sample count 1..6 x extra-sample variants
+tests/wicimage_laws.rs::tiff_cielab_conversion_is_exact_for_every_byte_triple exhaustive WICIMAGE.TIFF.OTHER | all 256^3 L/a/b triples (the complete 8-bit cube)
+tests/wicimage_laws.rs::encoder_dds_files_are_byte_exact_over_small_sizes exhaustive WICIMAGE.ENCODE.DDS | widths and heights 1..9
+tests/wicimage_laws.rs::wconv_dispatcher_matches_the_format_converter_exactly exhaustive WICIMAGE.CONVERT | the representative byte/wide/float/fixed-point format pairs x every row
 tests/laws_opengl.rs::rectangles_are_exactly_their_quad_expansion exhaustive GL.RECT
 tests/laws_opengl.rs::window_transform_viewport_and_depth_arithmetic_are_exact exhaustive GL.RASTER.WINDOW
 tests/laws_d2d.rs::sweep_power_of_two_scaling_is_exact_on_deterministic_figures exhaustive D2D.AREA.SHIFT | the simple, concave, self-crossing and multi-figure inputs x both fill modes x workspace scales 2^0..2^39
