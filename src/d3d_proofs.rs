@@ -23,17 +23,17 @@ fn check_channels(mask: u32, source: [u32; 4], dest: [u32; 4]) {
 
 fn check_buffer_size(width: u32, alignment: u32) {
     let d = Desc { align: alignment, ..Desc::buffer(width) };
-    let (size, unit) = alloc(&d).unwrap();
-    assert_eq!(unit, 65536);
-    if width == 0 || !matches!(alignment, 0 | 65536) {
-        assert_eq!(size, u64::MAX);
-    } else {
-        // A multiple no more than one page minus one byte above the request
-        // is the unique minimum. The top page ends beyond the 32-bit range.
-        let w = u64::from(width);
-        assert_eq!(size & 65535, 0);
-        assert!(w <= size && size < w + 65536);
-    }
+    let valid = width != 0 && matches!(alignment, 0 | 65536);
+    let w = u64::from(width);
+    // A multiple no more than one page minus one byte above the request
+    // is the unique minimum. The top page ends beyond the 32-bit range.
+    assert!(alloc(&d).is_ok_and(|(size, unit)| {
+        unit == 65536 && if valid {
+            size & 65535 == 0 && w <= size && size < w + 65536
+        } else {
+            size == u64::MAX
+        }
+    }));
 }
 
 fn check_buffer_creation(heap: u32, flags: u32, state: u32) {
