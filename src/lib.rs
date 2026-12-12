@@ -24,6 +24,8 @@ pub mod json;
 pub mod learn;
 pub mod lean;
 mod proofs;
+#[cfg(any(test, kani))]
+mod d3d_proofs;
 pub mod model;
 pub mod resource_desc;
 pub mod rng;

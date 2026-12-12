@@ -32,6 +32,12 @@ fn depth_planes_precede_every_side() {
                 let clipped = clip_tri_values(order.map(|i| vertices[i]), true).unwrap();
                 let edge: Vec<_> = clipped.iter().filter(|(_, c, _, _)| c[1] == 0.0).collect();
                 assert_eq!(edge.len(), 2);
+                // Without the side cut AB would still have two endpoints,
+                // but its near endpoint would survive instead of the midpoint.
+                let mut side = [sign, -0.25, 0.5, 1.0];
+                side.swap(0, axis);
+                assert!(edge.iter().any(|v| v.2 && v.0 == side && v.1 == [0.5, 0.0, 0.0, 1.0]),
+                    "missing side intersection {side:?}, order {order:?}, edge {edge:?}");
                 let (_, color, made, _) = edge.iter().find(|v| v.0[2] == 1.0).unwrap();
                 assert!(*made);
                 assert_eq!(color[0].to_bits(), far.to_bits(), "axis {axis}, sign {sign}, order {order:?}");

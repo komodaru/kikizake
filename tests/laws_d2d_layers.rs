@@ -56,7 +56,7 @@ end
     }
 }
 
-/// Every possible coverage count from 0 to 64, then every eighth-pixel
+/// Every possible coverage count from 0 to 64, then every positive eighth-pixel
 /// content width and height on one pixel, 16 diagonal positions and three
 /// horizontal shears. Inverse mapping the samples tests the local-space cut.
 #[test]
@@ -110,7 +110,9 @@ fn parabola(h: i32, left: i32, right: i32, flatten_first: bool) -> Vec<(i32, i32
 /// four translations, four cuts per end and two bottom bounds. The upper
 /// boundary consists of the chords of the parabola. A bottom-only cut
 /// retains a cubic if both controls stay inside the strip. Other cuts
-/// flatten it even when only the controls exceed the bound.
+/// flatten it even when only the controls exceed the bound. For the four
+/// heights divisible by 16 with at least four chords, a third bound cuts
+/// the parabola itself at t = 1/4 and 3/4, both exact subdivision points.
 #[test]
 fn parabolic_layer_mask_clipping() {
     for h in [4, 5, 16, 17, 32, 64, 65, 80, 96] {
@@ -122,7 +124,8 @@ fn parabolic_layer_mask_clipping() {
             for left in [0, 3, 15, 24] {
                 for right in [96, 93, 81, 72] {
                     let side = left != 0 || right != 96;
-                    for bottom in [104, 128] {
+                    let crossing = matches!(h, 32 | 64 | 80 | 96).then_some(y0 + 9 * h / 16);
+                    for bottom in [104, 128].into_iter().chain(crossing) {
                         let chords = parabola(h, left, right, side || y0 + h > bottom);
                         let route = if side || bottom < 112 { Route::Cut } else { Route::Curve };
                         check(8, &path, [x0 + left, 0, x0 + right, bottom], 0, route, |x, y| {

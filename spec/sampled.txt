@@ -5,11 +5,8 @@
 # what the laws give (`cargo run --release -- ledger --update` rewrites it); a clause leaves it
 # when a law reaches the model over its whole domain (an Every mirror, an exhaustive law, Kani,
 # a TLA+ replay).
-D3D12.ALLOC.BUFFER sampled
 D3D12.ALLOC.SWIZZLE sampled
 D3D12.CREATE sampled
-D3D12.CREATE.BUFFERFLAGS sampled
-D3D12.CREATE.BUFFERSTATE sampled
 D3D12.CREATE.FORMAT sampled
 D3D12.CREATE.GPUUPLOAD sampled
 D3D12.CREATE.LAYOUT64K sampled
@@ -36,17 +33,12 @@ D3D12.FOOTPRINT.RANGE sampled
 D3D12.FOOTPRINT.STENCIL sampled
 D3D12.FOOTPRINT.VIDEO sampled
 D3D12.FOOTPRINT.WRAP sampled
-D3D12.HEAP.CPU sampled
-D3D12.HEAP.TYPE sampled
 D3D9.BLEND sampled
 D3D9.BLEND.BOTHALPHA sampled
 D3D9.BLEND.FACTOR sampled
 D3D9.BLEND.FORMAT sampled
 D3D9.BLEND.OP sampled
 D3D9.BLEND.TIE sampled
-D3D9.COLORWRITE sampled
-D3D9.CULL sampled
-D3D9.CULL.BAD sampled
 D3D9.DECL.CREATE sampled
 D3D9.DRAW.LINECLIP sampled
 D3D9.DRAW.LINECLIP_NEAR sampled

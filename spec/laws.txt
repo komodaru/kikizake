@@ -1651,3 +1651,7 @@ tests/laws_gdipath_arc.rs::empty_arc_and_pie_preserve_the_status_and_center exha
 tests/laws_gdipath_arc.rs::arc_and_pie_follow_ellipse_tangents exhaustive GP.PATH.ARC
 tests/laws_gdiplus_reach.rs::vertical_brush_sine_window_is_exact exhaustive GP.BRUSH.LINEAR.SIN
 tests/laws_gdiplus_reach.rs::premultiplied_signed_words_are_exact exhaustive GP.CONV.NARROW.PREMULTIPLIED
+src/d3d_proofs.rs::d3d9_cull_all_modes kani D3D9.CULL D3D9.CULL.BAD
+src/d3d_proofs.rs::d3d9_color_write_all_bits kani D3D9.COLORWRITE
+src/d3d_proofs.rs::d3d12_buffer_all_widths_and_alignments kani D3D12.ALLOC.BUFFER
+src/d3d_proofs.rs::d3d12_buffer_all_heaps_flags_and_states kani D3D12.HEAP.TYPE D3D12.HEAP.CPU D3D12.CREATE.BUFFERFLAGS D3D12.CREATE.BUFFERSTATE
