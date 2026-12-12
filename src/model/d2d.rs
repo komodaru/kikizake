@@ -2833,6 +2833,20 @@ fn opacity_mask_weight_rounding(bmp: &Bitmap) -> [bool; 2] {
     [!bmp.w.is_power_of_two(), !row_dwords.is_power_of_two() || !bmp.h.is_power_of_two()]
 }
 
+// WARP reconstructs the normalized texture gradients from the mapped
+// origin and unit vectors. The two f32 roundings here matter even with
+// a pure translation (d2dlimits opacity-mask-filtered-quarter-stripe-*).
+fn opacity_mask_basis(src: [f32; 4], dst: [f32; 4], world: &M, [w, h]: [f32; 2]) -> Option<M> {
+    // Solve for the intercept from the two edges before rounding the slope.
+    let axis = |l, r, x, y| ((y - x) / (r - l), (x * r - y * l) / (r - l));
+    let (sx, tx) = axis(src[0], src[2], dst[0], dst[2]);
+    let (sy, ty) = axis(src[1], src[3], dst[1], dst[3]);
+    // Normalize only after the world transform has applied the target DPI.
+    let [a, b, c, d, x, y] = mul(&[sx, 0.0, 0.0, sy, tx, ty], world);
+    let [a, b, c, d, x, y] = inverse_matrix(&[w * a, w * b, h * c, h * d, x, y])?;
+    Some([(a + x) - x, (b + y) - y, (c + x) - x, (d + y) - y, x, y])
+}
+
 fn opacity_mask_sample(bmp: &Bitmap, map: MaskMap, x: usize, y: usize) -> f32 {
     if bmp.alpha == BitmapAlpha::Ignore {
         return 1.0;
@@ -2846,7 +2860,9 @@ fn opacity_mask_sample(bmp: &Bitmap, map: MaskMap, x: usize, y: usize) -> f32 {
         MaskMap::NormalizedAligned(inverse) => {
             let (cx, cy) = device_pixel_center(x, y);
             let (u, v) = apply(&inverse, cx, cy);
-            (single(f64::from(u) * bmp.w as f64 - 0.5), single(f64::from(v) * bmp.h as f64 - 0.5))
+            // Round to f32 in texels before shifting to the texel centers.
+            let [w, h] = bmp.pixel_size();
+            (u * w - 0.5, v * h - 0.5)
         }
         MaskMap::NormalizedFiltered([a, b, c, d, tx, ty]) => {
             let (x, y) = device_pixel_center(x, y);
@@ -5320,6 +5336,7 @@ impl D2d {
                     && (x - 0.5).fract() == 0.0 && (y - 0.5).fract() == 0.0;
                 let constant_alpha = bmp.alpha == BitmapAlpha::Ignore
                     || bmp.px.iter().all(|pixel| pixel[3] == bmp.px[0][3]);
+                let mut basis = None;
                 // A zero-alpha brush has the same contribution for every sampled mask.
                 if !texel_centers && !constant_alpha && color[3] != 0 {
                     let bounded_color = color.into_iter().all(|c| (0..=255).contains(&c)).then_some(color);
@@ -5519,7 +5536,16 @@ impl D2d {
                     let translated = power_of_two_extents && source.is_none()
                         && matches!(bmp.dpi, (96.0, 96.0)) && matches!(world, [1.0, 0.0, 0.0, 1.0, 0.0, 0.0])
                         && matches!((sx, sy), (1.0, 1.0)) && dst.into_iter().all(|v| on_grid(v, 256.0));
-                    let exact_filter = translated || (dyadic_dpi(bmp.dpi.0) && dyadic_dpi(bmp.dpi.1)
+                    // Test the normalized basis directly for bounded, axis-preserving
+                    // maps, including reflected and exchanged axes at a filter tie.
+                    if matches!(bmp.dpi, (96.0, 96.0)) && axis_preserving(&world)
+                        && [bmp.w, bmp.h, tg.w, tg.h].into_iter().all(|size| size <= 64)
+                        && src.into_iter().chain(dst).chain(world).all(|v| within_grid(v) && v.abs() <= 64.0)
+                        && [device_sx, device_sy].into_iter().all(|s| (0.25..=16.0).contains(&s))
+                    {
+                        basis = opacity_mask_basis(src, dst, &world, bmp.pixel_size());
+                    }
+                    let exact_filter = basis.is_some() || translated || (dyadic_dpi(bmp.dpi.0) && dyadic_dpi(bmp.dpi.1)
                         && (axis_phase || affine_phase)) || separated_phase() || bounded_axis_phase();
                     if !exact_filter {
                         super::approx(open::D2D_RT)?;
@@ -5528,7 +5554,9 @@ impl D2d {
                 // For aligned samples WARP transforms the pixel center in normalized
                 // texture space first. Inverting after shifting by half a pixel changes
                 // which side of a texel center the f32 sample lands on.
-                let normalized = if texel_centers {
+                let normalized = if let Some(inverse) = basis {
+                    Some(MaskMap::NormalizedAligned(inverse))
+                } else if texel_centers {
                     let mut aligned = map;
                     aligned[0] *= full[2];
                     aligned[3] *= full[3];

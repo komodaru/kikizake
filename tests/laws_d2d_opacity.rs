@@ -14,6 +14,15 @@ fn filtered_byte(alpha: [i32; 4], x: i32, y: i32) -> i32 {
     byte + i32::from(fraction > 64 || fraction == 64 && byte % 2 == 1)
 }
 
+fn check_mask(text: &str, expected: &[String]) {
+    let case = checked_cases(text).unwrap();
+    spec::take();
+    let got = run_case(&case[0]).unwrap_or_else(|e| panic!("{text}{e:?}"));
+    assert!(spec::take().contains(clause::D2D_OPACITY.as_str()));
+    let start = got.iter().position(|line| line.starts_with("px ")).unwrap() + 1;
+    assert_eq!(&got[start..], expected, "{text}");
+}
+
 /// All 256 x 256 pairs of filter weights, each for BGRA and A8.
 /// Unequal, nonmonotone alpha taps expose vertical truncation and the
 /// order of the two interpolation passes. The target uses a unit transform
@@ -36,14 +45,70 @@ d2opacitymask 0 graphics 255 255 255 255 {} {} {} {} null
 d2read
 end
 ", -u, -v, 2.0 - u, 2.0 - v);
-                let case = checked_cases(&text).unwrap();
-                spec::take();
-                let got = run_case(&case[0]).unwrap_or_else(|e| panic!("{text}{e:?}"));
-                assert!(spec::take().contains(clause::D2D_OPACITY.as_str()));
-                assert_eq!(got.last(), Some(&expected), "{text}");
+                check_mask(&text, std::slice::from_ref(&expected));
                 checked += 1;
             }
         }
     }
     assert_eq!(checked, 2 * 256 * 256);
+}
+
+fn extents() -> impl Iterator<Item = (usize, usize)> {
+    [2, 4, 8].into_iter().flat_map(|w| [2, 4, 8].map(|h| (w, h)))
+}
+
+/// Each stripe changes once, between columns zero and one. Source widths
+/// 13/8 and heights 3/2 with these power-of-two extents make the normalized
+/// inverse X slope exactly one binary32 ulp below the rational value.
+/// Adding an origin of 1/8 texel before differencing crosses a binade and
+/// rounds the slope back up. At origin zero every interior tap falls just
+/// below a weight boundary. Compute those weights directly in 1/256 texels.
+fn check_stripe(bitmap: &str, inverted: bool, width: usize, height: usize, left: usize, swap: bool) {
+    let (w, h, axes) = if swap { (height, width, "0 1 1 0") } else { (width, height, "1 0 0 1") };
+    let source = if left == 0 { "0 0 1.625 1.5" } else { "0.125 0 1.75 1.5" };
+    let text = format!("case stripe
+d2target {w} {h}
+d2aa aliased
+d2bmp 0 {bitmap}
+d2xform {axes} 0 0
+d2opacitymask 0 graphics 255 255 255 255 0 0 {width} {height} {source}
+d2read
+end
+");
+    let expected: Vec<String> = (0..h).map(|y| {
+        (0..w).map(|x| {
+            let i = if swap { y } else { x };
+            let center = left + 13 * 16 * (2 * i + 1) / width;
+            let weight = center.saturating_sub(128 + usize::from(left == 0)).min(256);
+            let bright = if inverted { 256 - weight } else { weight };
+            let byte = filtered_byte([0, 255, 0, 255], bright as i32, 0);
+            format!("{byte:02x}").repeat(4)
+        }).collect()
+    }).collect();
+    check_mask(&text, &expected);
+}
+
+/// All 9 source sizes × 9 destination sizes × 2 formats × 2 stripe
+/// polarities × 2 source origins × 2 axis orders.
+#[test]
+fn every_dyadic_stripe_basis() {
+    let mut checked = 0;
+    for (w, h) in extents() {
+        for (prefix, black, white) in [("a8 ", "00", "ff"), ("", "00000000", "000000ff")] {
+            for inverted in [false, true] {
+                let (a, b) = if inverted { (white, black) } else { (black, white) };
+                let row = format!("{a}{}", b.repeat(w - 1));
+                let bitmap = format!("{w} {h} {prefix}{}", row.repeat(h));
+                for (width, height) in extents() {
+                    for left in [0, 32] {
+                        for swap in [false, true] {
+                            check_stripe(&bitmap, inverted, width * 2, height, left, swap);
+                            checked += 1;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    assert_eq!(checked, 9 * 9 * 16);
 }

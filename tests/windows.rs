@@ -480,33 +480,38 @@ fn stripe_pixels(lines: &[String], width: usize, height: usize) -> Vec<u8> {
     }).collect()
 }
 
+// Require exact output in both modes before the rational phase check.
+// At a weight boundary the latter alone accepts two distinct samples.
+fn checked_stripe(
+    cases: &[case::Case], recorded: &case::Output, strict: &case::Output,
+    context: &model::ModelContext, name: &str, (width, height): (usize, usize),
+) -> Vec<u8> {
+    let reference = recorded.cases.iter().find(|(n, _)| n == name).expect("missing stripe recording");
+    assert_eq!(strict.cases.iter().find(|(n, _)| n == name), Some(reference), "{name} x{}", context.arch);
+    let probe = cases.iter().find(|case| case.name == name).expect("missing stripe case");
+    let fitted = context.evaluate(|| model::run_case(probe)).unwrap();
+    assert_eq!(fitted, reference.1, "{name} fitted x{}", context.arch);
+    stripe_pixels(&reference.1, width, height)
+}
+
 fn check_opacity_mask_dpi_crop(cases: &[case::Case], recorded: &case::Output, strict: &case::Output, context: &model::ModelContext) {
     for (w, h) in [(2_i32, 5_i32), (2, 8), (3, 5), (8, 11)] {
         for dpi in [96, 144] {
             for axis in ["x", "y"] {
                 let sample = |parity| {
                     let name = format!("opacity-mask-filtered-dpi-crop-{w}x{h}-{dpi}-{axis}-{parity}");
-                    let reference = recorded.cases.iter().find(|(n, _)| n == &name).expect("missing stripe recording");
-                    if w == 3 || (axis == "y" && (matches!((w, h), (2, 5) | (8, 11))
-                        || (w == 2 && h == 8 && dpi == 144)))
-                    {
-                        assert_eq!(strict.cases.iter().find(|(n, _)| n == &name), Some(reference), "{name}");
-                    }
-                    let probe = cases.iter().find(|case| case.name == name).expect("missing stripe case");
-                    let fitted = context.evaluate(|| model::run_case(probe)).unwrap();
-                    [stripe_pixels(&reference.1, 12, 6), stripe_pixels(&fitted, 12, 6)]
+                    checked_stripe(cases, recorded, strict, context, &name, (12, 6))
                 };
-                let [native_0, fitted_0] = sample(0);
-                let [native_1, fitted_1] = sample(1);
+                let native_0 = sample(0);
+                let native_1 = sample(1);
                 for y in 0..6 {
                     for x in 0..12 {
                         let pixel = (y * 12 + x) as usize;
                         let native = [native_0[pixel], native_1[pixel]];
-                        let fitted = [fitted_0[pixel], fitted_1[pixel]];
                         let center_y = (2 * y + 1) * 48;
                         let diagnostic = format!("{w}x{h} at 192x{dpi} DPI, {axis} phase at ({x},{y}), x{}", context.arch);
                         if !(dpi..4 * dpi).contains(&center_y) {
-                            assert_eq!([native, fitted], [[0; 2]; 2], "{diagnostic}");
+                            assert_eq!(native, [0; 2], "{diagnostic}");
                             continue;
                         }
 
@@ -517,9 +522,8 @@ fn check_opacity_mask_dpi_crop(cases: &[case::Case], recorded: &case::Output, st
                         } else {
                             (-6 * 3 * dpi + (center_y - dpi) * 31, 16 * 3 * dpi, h, w.count_ones() != 1 || h.count_ones() != 1)
                         };
-                        let allows = |observed| opacity_mask_phase_matches(observed, numerator, denominator, size, round);
-                        assert!(allows(native), "Windows phase {native:?}, {diagnostic}");
-                        assert!(allows(fitted), "fitted phase {fitted:?}, {diagnostic}");
+                        assert!(opacity_mask_phase_matches(native, numerator, denominator, size, round),
+                            "Windows phase {native:?}, {diagnostic}");
                     }
                 }
             }
@@ -535,22 +539,16 @@ fn check_opacity_mask_quarter_stripes(cases: &[case::Case], recorded: &case::Out
                 for axis in ["x", "y"] {
                     let sample = |parity, suffix, target| {
                         let name = format!("opacity-mask-filtered-quarter-stripe-{w}x{h}-{crop}-{turn}-{axis}-{parity}{suffix}");
-                        let reference = recorded.cases.iter().find(|(n, _)| n == &name).expect("missing rotated stripe recording");
-                        if w == 3 || (w == 2 && h == 5 && axis == "y") {
-                            assert_eq!(strict.cases.iter().find(|(n, _)| n == &name), Some(reference), "{name}");
-                        }
-                        let probe = cases.iter().find(|case| case.name == name).expect("missing rotated stripe case");
-                        let fitted = context.evaluate(|| model::run_case(probe)).unwrap();
-                        [stripe_pixels(&reference.1, target, target), stripe_pixels(&fitted, target, target)]
+                        checked_stripe(cases, recorded, strict, context, &name, (target, target))
                     };
-                    let [origin_native_even, origin_fitted_even] = sample(0, "", 6);
-                    let [origin_native_odd, origin_fitted_odd] = sample(1, "", 6);
-                    let [shifted_native_even, shifted_fitted_even] = sample(0, "-translated", 10);
-                    let [shifted_native_odd, shifted_fitted_odd] = sample(1, "-translated", 10);
+                    let origin_native_even = sample(0, "", 6);
+                    let origin_native_odd = sample(1, "", 6);
+                    let shifted_native_even = sample(0, "-translated", 10);
+                    let shifted_native_odd = sample(1, "-translated", 10);
                     let mut changed = false;
-                    for (shift, target, native_even, native_odd, fitted_even, fitted_odd) in [
-                        (0, 6, &origin_native_even, &origin_native_odd, &origin_fitted_even, &origin_fitted_odd),
-                        (4, 10, &shifted_native_even, &shifted_native_odd, &shifted_fitted_even, &shifted_fitted_odd),
+                    for (shift, target, native_even, native_odd) in [
+                        (0, 6, &origin_native_even, &origin_native_odd),
+                        (4, 10, &shifted_native_even, &shifted_native_odd),
                     ] {
                         for y in 0..target {
                             for x in 0..target {
@@ -564,10 +562,9 @@ fn check_opacity_mask_quarter_stripes(cases: &[case::Case], recorded: &case::Out
                                 };
                                 let index = (y * target + x) as usize;
                                 let native = [native_even[index], native_odd[index]];
-                                let fitted = [fitted_even[index], fitted_odd[index]];
                                 let diagnostic = format!("{w}x{h} {crop} {turn} {axis} shifted {shift} at ({x},{y}), x{}", context.arch);
                                 if !(0..width).contains(&u) || !(0..2).contains(&v) {
-                                    assert_eq!([native, fitted], [[0; 2]; 2], "{diagnostic}");
+                                    assert_eq!(native, [0; 2], "{diagnostic}");
                                     continue;
                                 }
 
@@ -579,10 +576,8 @@ fn check_opacity_mask_quarter_stripes(cases: &[case::Case], recorded: &case::Out
                                 };
                                 let numerator = -8 * extent + (2 * at + 1) * span;
                                 let denominator = 32 * extent;
-                                for (source, observed) in [("Windows", native), ("fitted", fitted)] {
-                                    assert!(opacity_mask_phase_matches(observed, numerator, denominator, size, round),
-                                        "{source} phase {observed:?}, {diagnostic}");
-                                }
+                                assert!(opacity_mask_phase_matches(native, numerator, denominator, size, round),
+                                    "Windows phase {native:?}, {diagnostic}");
                                 if shift != 0 {
                                     let at_origin = (local_y * 6 + local_x) as usize;
                                     changed |= native != [origin_native_even[at_origin], origin_native_odd[at_origin]];

@@ -1710,3 +1710,4 @@ src/model/d3d11.rs::lod_bit_patterns kani D3D11.SAMPLER.BIASEDGE D3D11.SAMPLER.B
 tests/laws_d3d11_words.rs::mask_padding_does_not_reach_getdesc exhaustive D3D11.PAD
 tests/laws_d3d11_words.rs::sampler_border_retains_bit_patterns exhaustive D3D11.SAMPLER.BORDERKEEP
 tests/laws_d3d11_words.rs::sampler_lod_words_reach_the_right_fields exhaustive D3D11.SAMPLER.BIASEDGE D3D11.SAMPLER.BIASNAN D3D11.SAMPLER.MAXLODNAN
+tests/laws_d2d_opacity.rs::every_dyadic_stripe_basis exhaustive D2D.OPACITY
