@@ -18,10 +18,8 @@ $inputLines = [Collections.Generic.List[string]]::new()
 
 function Add-GuardCases($name, $width, $height, $device, $draws, $masks) {
     $targets = @(@{ Name = $name; Width = $width; Height = $height; ExplicitViewport = $false })
-    if (!$ModelPath) {
-        # Hold the viewport fixed while changing the render target on both axes.
-        $targets += @{ Name = "$name-larger-target"; Width = $width + 4; Height = $height + 3; ExplicitViewport = $true }
-    }
+    # Hold the viewport fixed while changing the render target on both axes.
+    $targets += @{ Name = "$name-larger-target"; Width = $width + 4; Height = $height + 3; ExplicitViewport = $true }
     foreach ($target in $targets) {
         $cases.Add(@{ Target = $target; Width = $width; Height = $height; Draws = $draws; Masks = $masks })
         $inputLines.AddRange([string[]]@(
@@ -68,48 +66,46 @@ foreach ($line in Get-Content -LiteralPath (Join-Path $PSScriptRoot 'fixtures/d3
 if ($dimensions.Count -ne 169) { throw "Expected 169 viewport dimensions, found $($dimensions.Count)" }
 
 $endpointDraws = 0
-if (!$ModelPath) {
-    # Sliding the endpoints along the same line keeps the exact guard intersections.
-    # The 8x8 and 16x16 controls preserve coverage for these endpoint moves.
-    $vertical = @(
-        $segments[0]
-        @{ Name = 'y-positive-end-nearer'; Endpoints = '34142 68187 -33705 -67507' }
-        $segments[1]
-        @{ Name = 'y-reversed-negative-end-nearer'; Endpoints = '-33704 -67505 34143 68189' }
-    )
-    $horizontal = @(
-        $segments[3]
-        @{ Name = 'x-positive-end-farther'; Endpoints = '68364 42782 -67324 -42023' }
-        $segments[4]
-        @{ Name = 'x-reversed-both-ends-farther'; Endpoints = '-71460 -44608 72444 45332' }
-    )
-    $controls = @(
-        @{
-            Width = 4; Height = 7; Draws = $vertical
-            Masks = @('0008000000000000000000000000', '0008000800000000000000000000',
-                      '0008000800000000000000000000', '0008000000000000000000000000')
-        }
-        @{
-            Width = 8; Height = 8; Draws = $vertical
-            Masks = @('00080008001000100020002000400040') * $vertical.Count
-        }
-        @{
-            Width = 15; Height = 8; Draws = $horizontal
-            Masks = @('00000000000000010002000c00300040', '00000000000000010002000c00100060',
-                      '00000000000000010002000c00300040', '00000000000000010002000c00100060')
-        }
-        @{
-            Width = 16; Height = 16; Draws = $horizontal
-            Masks = @('00000000000000010002000c00300040018002000c0030004000800000000000') * $horizontal.Count
-        }
-    )
-    foreach ($device in 'rgb', 'mmx') {
-        foreach ($control in $controls) {
-            $width, $height = $control.Width, $control.Height
-            $name = "guard-endpoints-$device-${width}x${height}"
-            Add-GuardCases $name $width $height $device $control.Draws $control.Masks
-            $endpointDraws += 2 * $control.Draws.Count
-        }
+# Sliding the endpoints along the same line keeps the exact guard intersections.
+# The 8x8 and 16x16 controls preserve coverage for these endpoint moves.
+$vertical = @(
+    $segments[0]
+    @{ Name = 'y-positive-end-nearer'; Endpoints = '34142 68187 -33705 -67507' }
+    $segments[1]
+    @{ Name = 'y-reversed-negative-end-nearer'; Endpoints = '-33704 -67505 34143 68189' }
+)
+$horizontal = @(
+    $segments[3]
+    @{ Name = 'x-positive-end-farther'; Endpoints = '68364 42782 -67324 -42023' }
+    $segments[4]
+    @{ Name = 'x-reversed-both-ends-farther'; Endpoints = '-71460 -44608 72444 45332' }
+)
+$controls = @(
+    @{
+        Width = 4; Height = 7; Draws = $vertical
+        Masks = @('0008000000000000000000000000', '0008000800000000000000000000',
+                  '0008000800000000000000000000', '0008000000000000000000000000')
+    }
+    @{
+        Width = 8; Height = 8; Draws = $vertical
+        Masks = @('00080008001000100020002000400040') * $vertical.Count
+    }
+    @{
+        Width = 15; Height = 8; Draws = $horizontal
+        Masks = @('00000000000000010002000c00300040', '00000000000000010002000c00100060',
+                  '00000000000000010002000c00300040', '00000000000000010002000c00100060')
+    }
+    @{
+        Width = 16; Height = 16; Draws = $horizontal
+        Masks = @('00000000000000010002000c00300040018002000c0030004000800000000000') * $horizontal.Count
+    }
+)
+foreach ($device in 'rgb', 'mmx') {
+    foreach ($control in $controls) {
+        $width, $height = $control.Width, $control.Height
+        $name = "guard-endpoints-$device-${width}x${height}"
+        Add-GuardCases $name $width $height $device $control.Draws $control.Masks
+        $endpointDraws += 2 * $control.Draws.Count
     }
 }
 

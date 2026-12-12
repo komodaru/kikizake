@@ -81,6 +81,14 @@ jobs:
         run: cargo check --locked --manifest-path fuzz/Cargo.toml --bins
       - name: Laws, case files, clauses, models against Windows
         run: cargo test --locked --release --no-fail-fast -- --nocapture 2>&1 | tee test.log; exit ${PIPESTATUS[0]}
+      - name: Compare Direct3D 7 software viewports with Windows recordings
+        env:
+          KIKIZAKE_ARCH: '32'
+          KIKIZAKE_FITTED: '0'
+        run: |
+          python3 -B tests/d3d7_line_viewport.py --model target/release/kikizake
+          python3 -B tests/d3d7_triangle_viewport.py --model target/release/kikizake
+          pwsh -NoProfile -File tests/d3d7-line-guard-phase.ps1 -ModelPath target/release/kikizake
       # (clippy's type-safety and robustness lints and the masu-* checks, per file: they only go
       # down; tools/lint (kikizake-lint), a copy of masu's masu-lint ratchet)
       - name: Lint ratchet

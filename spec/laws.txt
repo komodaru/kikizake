@@ -1679,3 +1679,4 @@ tests/laws_gppen_grid.rs::perpendicular_join_and_cap_geometry exhaustive GP.PEN.
 tests/laws_gppen_grid.rs::periodic_dash_cells_and_bands exhaustive GP.PEN.DASH GP.PEN.WIDE.DASHED
 tests/laws_gppen_grid.rs::clipped_inset_strips exhaustive GP.PEN.INSET GP.PEN.INSET.PATH GP.PEN.INSET.DASHED
 tests/laws_gppen_grid.rs::diamond_walk_and_placement exhaustive GP.PEN.WIDE.ANCHOR.WALK GP.PEN.WIDE.ANCHOR.PLACE GP.PEN.WIDE.ANCHOR.OUTLINE
+tests/laws_d3d7_guard.rs::guard_lines_cover_the_expected_subpixel_lattice exhaustive D3D7.TRI.CLIP D3D7.LINE D3D7.GOURAUD

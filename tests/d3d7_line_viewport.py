@@ -6,7 +6,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
-from d3d7_triangle_viewport import CLEAR
+from d3d7_triangle_viewport import CLEAR, executor_command
 
 BACKING = (19, 13)
 VIEWPORTS = ((0, 0, 6, 6), (1, 0, 6, 6), (2, 0, 5, 6), (2, 0, 6, 6),
@@ -215,7 +215,7 @@ def verify(executor):
     with TemporaryDirectory() as directory:
         source = Path(directory) / "lines.txt"
         source.write_text("\n".join(commands) + "\n", encoding="ascii")
-        result = subprocess.run([executor, source], check=True, capture_output=True, text=True, timeout=120)
+        result = subprocess.run([*executor, source], check=True, capture_output=True, text=True, timeout=120)
 
     lines = iter(result.stdout.splitlines())
     expect(lines, "kikizake d3d7", "header")
@@ -320,7 +320,7 @@ def verify_wire_phase(executor):
         with TemporaryDirectory() as directory:
             source = Path(directory) / "wireframes.txt"
             source.write_text("\n".join(commands) + "\n", encoding="ascii")
-            result = subprocess.run([executor, source], check=True, capture_output=True,
+            result = subprocess.run([*executor, source], check=True, capture_output=True,
                                     text=True, timeout=120)
 
         lines = iter(result.stdout.splitlines())
@@ -369,6 +369,6 @@ def verify_wire_phase(executor):
 
 
 if __name__ == "__main__":
-    executor = Path(sys.argv[1]) / "kikizake_d3d7-32.exe"
+    executor = executor_command(sys.argv[1:])
     verify(executor)
     verify_wire_phase(executor)

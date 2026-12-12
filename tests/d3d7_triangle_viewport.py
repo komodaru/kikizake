@@ -127,6 +127,15 @@ def verify_wires(lines, cases):
                 raise ValueError(f"{context}: removed {cropped - actual}, added {actual - cropped}")
 
 
+def executor_command(args):
+    """Run the same probes against the native x86 runner or the Rust model."""
+    if len(args) == 2 and args[0] == "--model":
+        return [Path(args[1]).resolve(), "model", "d3d7"]
+    if len(args) == 1:
+        return [Path(args[0]) / "kikizake_d3d7-32.exe"]
+    raise SystemExit("Expected a directory of executors or --model PATH")
+
+
 def verify(executor):
     sizes = list(product((5, 7, 9), (5, 6, 8)))
     cases = []
@@ -148,7 +157,7 @@ def verify(executor):
     with TemporaryDirectory() as directory:
         source = Path(directory) / "triangles.txt"
         source.write_text("\n".join(commands) + "\n", encoding="ascii")
-        result = subprocess.run([executor, source], check=True, capture_output=True, text=True, timeout=120)
+        result = subprocess.run([*executor, source], check=True, capture_output=True, text=True, timeout=120)
 
     lines = iter(result.stdout.splitlines())
     if next(lines, None) != "kikizake d3d7":
@@ -172,4 +181,4 @@ def verify(executor):
 
 
 if __name__ == "__main__":
-    verify(Path(sys.argv[1]) / "kikizake_d3d7-32.exe")
+    verify(executor_command(sys.argv[1:]))

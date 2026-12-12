@@ -866,8 +866,6 @@ impl D3d7 {
                         let b = col(c1);
                         let one_end_inside = v.into_iter().any(in_guard_band);
                         let plain_color = st.blend.is_none() && st.alphatest.is_none();
-                        let keep_exit_color = axial && !one_end_inside && a != b
-                            && guard_exit_color(v, clip)?;
                         let phase_states = plain_color && !st.specular
                             && st.fog.is_none() && d.rt.depth.is_none();
                         // The software render target stores RGB. With alpha testing and
@@ -876,16 +874,19 @@ impl D3d7 {
                         let [bb, bg, br, _] = b;
                         let same_rgb = [ab, ag, ar] == [bb, bg, br];
                         let same_visible_color = phase_states && same_rgb;
-                        let measured_phase = if axial {
-                            a == b || same_visible_color || one_end_inside || keep_exit_color
+                        let extent = v.into_iter().map(|(x, y)| x.unsigned_abs().max(y.unsigned_abs())).max().unwrap_or_default();
+                        let projected = phase_states && (st.lastpixel || same_rgb)
+                            && (extent <= 1 << 20 || axial && extent <= 1 << 24)
+                            || axial && guard_exit_rounds_to_start(v, clip)?;
+                        let measured_phase = projected || if axial {
+                            a == b || same_visible_color || one_end_inside
                         } else {
                             (plain_color && a == b || same_visible_color) && guard_diagonal_phase(v)
-                                || phase_states && (guard_line_phase(v, same_rgb, st.lastpixel) || guard_corner_phase(v, same_rgb, st.lastpixel))
+                                || same_visible_color && extent <= 1 << 22 && integral_guard_crossings(v)
                         };
-                        let clipped = guard_clip_with_exit_color([(v[0], a), (v[1], b)], keep_exit_color)?;
-                        if d.viewport.is_some() && !measured_phase
-                            && !(same_visible_color && clipped.is_some_and(|(e, _)| guard_flat_phase(v, e, clip, st.lastpixel)))
-                        {
+                        let cut = if projected { GuardCut::Line(clip) } else { GuardCut::Screen };
+                        let clipped = cut_guard([(v[0], a), (v[1], b)], cut)?;
+                        if d.viewport.is_some() && !measured_phase {
                             super::approx(open::D3D7_TRI_CLIP)?;
                         }
                         match clipped {
@@ -1345,83 +1346,128 @@ pub fn line(family: Family, v: [(i64, i64); 2], lastpixel: bool, w: i64, h: i64)
     Ok(cover)
 }
 
-/// a TL end as the front end's clipper holds it: x, y in pixels and the colour's bytes B, G, R,
-/// A as floats
+/// The software guard band in screen pixels.
+const GB_LO: f32 = -4096.0;
+const GB_HI: f32 = 4095.0;
+
+#[derive(Clone, Copy)]
+enum GuardCut {
+    /// Clip in screen coordinates from the outside endpoint.
+    Screen,
+    /// ClipSingleLine interpolates from the first submitted endpoint.
+    Line(Clip),
+    /// Polygon clipping interpolates from the inside endpoint.
+    Edge(Clip),
+}
+
+#[derive(Clone, Copy)]
+struct GuardAxis {
+    origin: f32,
+    extent: f32,
+}
+
+impl GuardAxis {
+    fn normalized(self, x: f32) -> f32 {
+        (x - self.origin) * (1.0 / self.extent)
+    }
+
+    fn screen(self, x: f32) -> f32 {
+        x * self.extent + self.origin
+    }
+}
+
 #[derive(Clone, Copy)]
 struct ClipEnd {
     x: f32,
     y: f32,
     c: [f32; 4],
+    // A cut snaps onto its last plane only on the way back to screen coordinates.
+    side: Option<(bool, f32)>,
 }
 
-/// the guard band's sides, in pixels (d3dim700's caps: −4096..4095)
-const GB_LO: f32 = -4096.0;
-const GB_HI: f32 = 4095.0;
-
-/// the guard-band planes in the order ClipSingleLine cuts them (Left, Right, Top, Bottom): each
-/// end's distance inside it (negative outside) and the end moved onto it
-const GB_PLANES: [(fn(&ClipEnd) -> f32, fn(&mut ClipEnd)); 4] = [
-    (|e| e.x - GB_LO, |e| e.x = GB_LO),
-    (|e| GB_HI - e.x, |e| e.x = GB_HI),
-    (|e| e.y - GB_LO, |e| e.y = GB_LO),
-    (|e| GB_HI - e.y, |e| e.y = GB_HI),
-];
-
-/// d3dim700's cut of a software line at the guard band (clean-room notes D.1, ClipSingleLine
-/// with the guard band): MEASURED (d3d7dev farcolour-7-*: 24 of 24 lines of two colours,
-/// farline-7-*) for each plane an end outside replaced by the crossing, t = dout / (dout − din)
-/// and every value (pi − po) · t + po in f32 from the outside end. Each crossing sets the cut
-/// coordinate onto the side and truncates the colour channels before the next plane is processed.
-/// The ends are then snapped as any line's, trunc(16·x + 1/2)
-/// (in 28.4); None when the line lies wholly outside one side
+/// The screen-space guard cut, also used for the long-coordinate domain.
 pub fn guard_clip(ends: [((i64, i64), [u8; 4]); 2]) -> Res<Option<([(i64, i64); 2], [[u8; 4]; 2])>> {
-    guard_clip_with_exit_color(ends, false)
+    cut_guard(ends, GuardCut::Screen)
 }
 
-fn guard_clip_with_exit_color(ends: [((i64, i64), [u8; 4]); 2], keep_exit_color: bool)
+/// MEASURED tests/fixtures/d3d7_line_guard_phase.txt and tests/d3d7_line_viewport.py:
+/// project TL vertices and guard planes through the same viewport reciprocal.
+/// Subtract the two separately rounded distances to get the denominator.
+/// At an exact half subpixel, computing the distance between the vertices
+/// directly, or snapping the first cut before the second, changes coverage.
+fn cut_guard(ends: [((i64, i64), [u8; 4]); 2], cut: GuardCut)
     -> Res<Option<([(i64, i64); 2], [[u8; 4]; 2])>>
 {
-    let bad = || Fail::Bad;
-
-    let end = |((x, y), c): ((i64, i64), [u8; 4])| -> Res<ClipEnd> { Ok(ClipEnd { x: px16(x)?, y: px16(y)?, c: c.map(f32::from) }) };
-    let [e0, e1] = ends;
-    let mut p = [end(e0)?, end(e1)?];
-    for (plane, (dist, onto)) in GB_PLANES.into_iter().enumerate() {
-        let [a, b] = p;
-        let (da, db) = (dist(&a), dist(&b));
-        let (inside, outside, out_first) = match (da >= 0.0, db >= 0.0) {
-            (true, true) => continue,
-            (false, false) => return Ok(None),
-            (true, false) => (a, b, false),
-            (false, true) => (b, a, true),
-        };
-        let (din, dout) = (dist(&inside), dist(&outside));
-        let t = dout / (dout - din);
-        let l = |pi: f32, po: f32| (pi - po) * t + po;
-        let mut c = outside.c;
-        if !keep_exit_color || plane % 2 != 0 || out_first {
-            for ((o, &ci), &co) in c.iter_mut().zip(&inside.c).zip(&outside.c) {
-                *o = l(ci, co).trunc();
-            }
+    let (x, y) = match cut {
+        GuardCut::Screen => (GuardAxis { origin: 0.0, extent: 1.0 }, GuardAxis { origin: 0.0, extent: 1.0 }),
+        GuardCut::Line(v) | GuardCut::Edge(v) => {
+            hit(clause::D3D7_TRI_CLIP);
+            let exact = |n| i16::try_from(n).map(f32::from).ok().ok_or(Fail::Bad);
+            (GuardAxis { origin: exact(v.l)?, extent: exact(v.r.wrapping_sub(v.l))? },
+             GuardAxis { origin: exact(v.b)?, extent: exact(v.b.wrapping_sub(v.t))? })
         }
-        let mut cut = ClipEnd { x: l(inside.x, outside.x), y: l(inside.y, outside.y), c };
-        onto(&mut cut);
-        p = if out_first { [cut, inside] } else { [inside, cut] };
-    }
-    let snap = |v: f32| crate::model::d3dim::trunc(v * 16.0 + 0.5).ok_or_else(bad);
-    let byte = |v: f32| crate::model::d3dim::trunc(v).and_then(|v| u8::try_from(v).ok()).ok_or_else(bad);
-    let [a, b] = p;
-    let bytes = |e: &ClipEnd| -> Res<[u8; 4]> {
-        let [c0, c1, c2, c3] = e.c;
-        Ok([byte(c0)?, byte(c1)?, byte(c2)?, byte(c3)?])
     };
-    Ok(Some(([(snap(a.x)?, snap(a.y)?), (snap(b.x)?, snap(b.y)?)], [bytes(&a)?, bytes(&b)?])))
+    let end = |((u, v), c): ((i64, i64), [u8; 4])| -> Res<ClipEnd> {
+        Ok(ClipEnd { x: x.normalized(px16(u)?), y: y.normalized(px16(v)?), c: c.map(f32::from), side: None })
+    };
+    let [ea, eb] = ends;
+    let mut a = end(ea)?;
+    let mut b = end(eb)?;
+    for horizontal in [false, true] {
+        let axis = if horizontal { y } else { x };
+        for (bound, sign) in [(GB_LO, 1.0), (GB_HI, -1.0)] {
+            let plane = axis.normalized(bound);
+            let distance = |v: ClipEnd| ((if horizontal { v.y } else { v.x }) - plane) * sign;
+            let (da, db) = (distance(a), distance(b));
+            let first_out = da < 0.0;
+            if first_out && db < 0.0 {
+                return Ok(None);
+            }
+            if !first_out && db >= 0.0 {
+                continue;
+            }
+            let from_first = match cut {
+                GuardCut::Screen => first_out,
+                GuardCut::Line(_) => true,
+                GuardCut::Edge(_) => !first_out,
+            };
+            let (start, finish, t) = if from_first { (a, b, da / (da - db)) } else { (b, a, db / (db - da)) };
+            let lerp = |p: f32, q: f32| (q - p) * t + p;
+            let mut c = start.c;
+            for (p, q) in c.iter_mut().zip(finish.c) {
+                *p = lerp(*p, q).trunc();
+            }
+            let mut next = ClipEnd { x: lerp(start.x, finish.x), y: lerp(start.y, finish.y), c, side: Some((horizontal, bound)) };
+            if matches!(cut, GuardCut::Screen) {
+                if horizontal { next.y = bound; } else { next.x = bound; }
+            }
+            if first_out { a = next; } else { b = next; }
+        }
+    }
+    let snap = |v: f32| crate::model::d3dim::trunc(v * 16.0 + 0.5).ok_or(Fail::Bad);
+    let point = |p: ClipEnd, (u, v): (i64, i64)| -> Res<_> {
+        match p.side {
+            Some((true, side)) => Ok((snap(x.screen(p.x))?, snap(side)?)),
+            Some((false, side)) => Ok((snap(side)?, snap(y.screen(p.y))?)),
+            None => Ok((snap(px16(u)?)?, snap(px16(v)?)?)),
+        }
+    };
+    let byte = |v: f32| crate::model::d3dim::trunc(v).and_then(|v| u8::try_from(v).ok()).ok_or(Fail::Bad);
+    let bytes = |[r, g, b, a]: [f32; 4]| -> Res<_> { Ok([byte(r)?, byte(g)?, byte(b)?, byte(a)?]) };
+    Ok(Some(([point(a, ea.0)?, point(b, eb.0)?], [bytes(a.c)?, bytes(b.c)?])))
 }
 
-/// On a power-of-two viewport extent the coordinate scaling is exact.
-/// At the negative plane, adding the exit's outside distance can round back
-/// to the entry's distance, leaving the exit color at the intersection.
-fn guard_exit_color([(ax, ay), (bx, by)]: [(i64, i64); 2], viewport: Clip) -> Res<bool> {
+/// The measured phase for solid 45-degree lines whose endpoints stay
+/// within +/-2^22 in sixteenths.
+fn guard_diagonal_phase([(ax, ay), (bx, by)]: [(i64, i64); 2]) -> bool {
+    bx.abs_diff(ax) == by.abs_diff(ay)
+        && [ax, ay, bx, by].into_iter().all(|v| v.unsigned_abs() <= 1 << 22)
+}
+
+/// MEASURED d3d7 line-interpolated-alpha-rgb-guard-blend-and-test:
+/// on a power-of-two axis a long reversed line can lose the exit distance
+/// to f32 rounding. The first cut then retains the exit color exactly.
+fn guard_exit_rounds_to_start([(ax, ay), (bx, by)]: [(i64, i64); 2], viewport: Clip) -> Res<bool> {
     let (start, end, extent) = if ay == by {
         (ax, bx, viewport.r.abs_diff(viewport.l))
     } else {
@@ -1436,76 +1482,14 @@ fn guard_exit_color([(ax, ay), (bx, by)]: [(i64, i64); 2], viewport: Clip) -> Re
     Ok(start > GB_HI && end < GB_LO && (inside - outside).to_bits() == inside.to_bits())
 }
 
-/// The measured phase for solid 45-degree lines whose endpoints stay
-/// within +/-2^22 in sixteenths.
-fn guard_diagonal_phase([(ax, ay), (bx, by)]: [(i64, i64); 2]) -> bool {
-    bx.abs_diff(ax) == by.abs_diff(ay)
-        && [ax, ay, bx, by].into_iter().all(|v| v.unsigned_abs() <= 1 << 22)
-}
-
-/// Phase-stable solid lines crossing a guard plane of the dominant axis.
-/// For larger reduced denominators, require every crossing to stay away
-/// from the half-subpixel boundary. Larger coordinates require more margin.
-/// Above 2^20 or with the last pixel disabled, require a single RGB color
-/// and integral guard crossings.
-fn guard_line_phase([(ax, ay), (bx, by)]: [(i64, i64); 2], solid_color: bool, lastpixel: bool) -> bool {
-    let extent = [ax, ay, bx, by].into_iter().map(i64::unsigned_abs).max().unwrap_or_default();
-    let integral_only = extent > 1 << 20 || !lastpixel;
-    if extent > 1 << 22 || integral_only && !solid_color {
-        return false;
-    }
-    let (a, b) = if bx.abs_diff(ax) >= by.abs_diff(ay) {
-        ((ax, ay), (bx, by))
-    } else {
-        ((ay, ax), (by, bx))
-    };
-    let ((u, v), (end_u, end_v)) = if a.0 <= b.0 { (a, b) } else { (b, a) };
+/// Beyond the projected line domain keep the measured single-color family
+/// with integral guard crossings, including exits through the minor axis.
+/// Both coordinate magnitudes are bounded by 2^22 sixteenths here.
+fn integral_guard_crossings([(ax, ay), (bx, by)]: [(i64, i64); 2]) -> bool {
     let lo = -65_536_i64;
     let hi = 65_520_i64;
-    let cuts_lo = u < lo;
-    let cuts_hi = end_u > hi;
-    if !(cuts_lo || cuts_hi) || u >= hi || end_u <= lo
-        || (!cuts_lo && !(lo..=hi).contains(&v)) || (!cuts_hi && !(lo..=hi).contains(&end_v))
-    {
-        return false;
-    }
-    let run = end_u.wrapping_sub(u);
-    let rise = end_v.wrapping_sub(v);
-    let major = run.unsigned_abs();
-    let minor = rise.unsigned_abs();
-    let short_period = (2..=5).any(|d| minor.wrapping_mul(d) % major == 0);
-    let margin_scale = if extent <= 1 << 19 { 4 } else { 2 };
-    [(lo, cuts_lo), (hi, cuts_hi)].into_iter().filter(|&(_, cut)| cut).all(|(plane, _)| {
-        let crossing = v.wrapping_mul(run).wrapping_add(plane.wrapping_sub(u).wrapping_mul(rise));
-        if crossing <= lo.wrapping_mul(run) || crossing >= hi.wrapping_mul(run) {
-            return false;
-        }
-        let remainder = crossing.rem_euclid(run);
-        if integral_only {
-            return remainder == 0;
-        }
-        // Twice the distance from the half tick, in units of the denominator.
-        let gap = remainder.wrapping_mul(2).abs_diff(run);
-        gap != 0 && (short_period || gap.wrapping_mul(margin_scale) > major)
-    })
-}
-
-/// A line near a guard corner can exit through a plane of its minor axis.
-/// Check the true intersections on both axes before accepting the rounded walk.
-fn guard_corner_phase([(ax, ay), (bx, by)]: [(i64, i64); 2], solid_color: bool, lastpixel: bool) -> bool {
-    let extent = [ax, ay, bx, by].into_iter().map(i64::unsigned_abs).max().unwrap_or_default();
-    let integral_only = extent > 1 << 20 || !lastpixel;
-    if extent > 1 << 22 || integral_only && !solid_color {
-        return false;
-    }
-    let lo = -65_536_i64;
-    let hi = 65_520_i64;
-    let margin_scale = if extent <= 1 << 19 { 4 } else { 2 };
-    let x_major = bx.abs_diff(ax) >= by.abs_diff(ay);
-    let mut minor_cut = false;
-    let mut near_corner = false;
-    let mut integral_crossings = true;
-    for (x_axis, a, b) in [(true, (ax, ay), (bx, by)), (false, (ay, ax), (by, bx))] {
+    let mut crossed = false;
+    for (a, b) in [((ax, ay), (bx, by)), ((ay, ax), (by, bx))] {
         let ((u, v), (end_u, end_v)) = if a.0 <= b.0 { (a, b) } else { (b, a) };
         if u >= hi || end_u <= lo {
             return false;
@@ -1519,60 +1503,15 @@ fn guard_corner_phase([(ax, ay), (bx, by)]: [(i64, i64); 2], solid_color: bool, 
                 continue;
             }
             let crossing = v.wrapping_mul(run).wrapping_add(plane.wrapping_sub(u).wrapping_mul(rise));
-            // A plane intersection just outside the guard is inactive.
-            // Near a corner, require exact placement on every active plane.
-            near_corner |= crossing.abs_diff(lower) <= run.unsigned_abs() || crossing.abs_diff(upper) <= run.unsigned_abs();
-            if crossing < lower || crossing > upper {
-                continue;
+            if (lower..=upper).contains(&crossing) {
+                if crossing.rem_euclid(run) != 0 {
+                    return false;
+                }
+                crossed = true;
             }
-            let remainder = crossing.rem_euclid(run);
-            integral_crossings &= remainder == 0;
-            let stable = if integral_only {
-                remainder == 0
-            } else {
-                let gap = remainder.wrapping_mul(2).abs_diff(run);
-                gap.wrapping_mul(margin_scale) > run.unsigned_abs()
-            };
-            if !stable {
-                return false;
-            }
-            minor_cut |= x_axis != x_major;
         }
     }
-    minor_cut && (!near_corner || solid_color && integral_crossings)
-}
-
-/// A single diffuse color needs only the visible pixel sequence. Check every
-/// tangent displacement within two subpixels of the measured guard cut.
-fn guard_flat_phase(vertices: [(i64, i64); 2], ends: [(i64, i64); 2], clip: Clip, lastpixel: bool) -> bool {
-    use crate::model::d3dim::line_pixels_in;
-
-    let mut shifts = [(0_i64, 0_i64); 2];
-    for (((x, y), end), shift) in vertices.into_iter().zip(ends).zip(&mut shifts) {
-        if x.unsigned_abs().max(y.unsigned_abs()) > 1 << 20 {
-            return false;
-        }
-        if in_guard_band((x, y)) {
-            continue;
-        }
-        // Snap adds a half-subpixel and truncates toward zero.
-        let (lo, hi) = (-65_535_i64, 65_520_i64);
-        let away_from_corners = lo.wrapping_add(3)..=hi.wrapping_sub(3);
-        *shift = match end {
-            (x, y) if (x == lo || x == hi) && away_from_corners.contains(&y) => (0, 1),
-            (x, y) if (y == lo || y == hi) && away_from_corners.contains(&x) => (1, 0),
-            _ => return false,
-        };
-    }
-    let Ok(expected) = line_pixels_in(ends, lastpixel, clip) else { return false };
-    let [start, end] = ends;
-    let variants = |(x, y): (i64, i64), (dx, dy): (i64, i64)| {
-        let range = if dx == 0 && dy == 0 { 0_i64..=0 } else { -2..=2 };
-        range.map(move |n| (x.wrapping_add(dx.wrapping_mul(n)), y.wrapping_add(dy.wrapping_mul(n))))
-    };
-    variants(start, shifts[0]).all(|a| variants(end, shifts[1]).all(|b| {
-        line_pixels_in([a, b], lastpixel, clip).is_ok_and(|pixels| pixels == expected)
-    }))
+    crossed
 }
 
 /// Software lines and guarded wireframes wholly outside a viewport side are rejected before snapping.
@@ -1746,7 +1685,7 @@ fn at(x: i64, y: i64, w: i64, h: i64) -> Res<Option<usize>> {
 /// colours stepped in f32 along the major axis (crate::model::d3dim::LineWalk); the HAL the
 /// same cycle from the vertex of the least x, each edge's plane its own (warp::LinePlane), a tie
 /// in x not measured (D3D7.STATES.OTHER)
-fn edge_writes(family: Family, ver: Ver, st: &States, tri: &Tri, w: i64, h: i64) -> Res<Vec<Write>> {
+fn edge_writes(family: Family, ver: Ver, st: &States, tri: &Tri, w: i64, h: i64, mode: GuardCut) -> Res<Vec<Write>> {
     hit(clause::D3D7_WIREFRAME);
     // MEASURED (d3d7dev farwire-*): a vertex past the software guard band, d3dim700 cuts each
     // edge at the band as it cuts a line (guard_clip); d3dim.dll walks the whole edges
@@ -1774,7 +1713,7 @@ fn edge_writes(family: Family, ver: Ver, st: &States, tri: &Tri, w: i64, h: i64)
     for pair in cycle.windows(2) {
         let &[&(pa, ca, sa), &(pb, cb, sb)] = pair else { return Err(Fail::Bad) };
         if cut {
-            if let Some((e, cs)) = guard_clip([(pa, ca), (pb, cb)])? {
+            if let Some((e, cs)) = cut_guard([(pa, ca), (pb, cb)], mode)? {
                 out.extend(soft_line(st, e, cs, w, h)?);
             }
             continue;
@@ -1858,15 +1797,29 @@ fn hal_triangle_writes(family: Family, st: &States, tri: &Tri, w: i64, h: i64) -
 /// walk (D3D7.LINE) with the colours stepped from the start (clean-room notes D.3)
 fn soft_line(st: &States, e: [(i64, i64); 2], c: [[u8; 4]; 2], w: i64, h: i64) -> Res<Vec<Write>> {
     hit(clause::D3D7_LINE);
-    let walk = crate::model::d3dim::walk_line(e, st.lastpixel)?;
     let [ca, cb] = c;
     let mut out = Vec::new();
-    for (&(x, y), &c) in walk.px.iter().zip(&walk.colours(ca, cb)?) {
-        let Some(k) = at(x, y, w, h)? else { continue };
-        let [b, g, r, a] = c;
-        let rgb = [r, g, b].map(|v| Fix88(u32::from(v)));
-        let color = Col::Words { rgb, alpha: Some(a) };
-        out.push(Write { k, x, y, c: color, offset: 0 });
+    let mut store = |(x, y), [b, g, r, a]: [u16; 4]| -> Res<()> {
+        if let Some(k) = at(x, y, w, h)? {
+            let rgb = [r, g, b].map(|v| Fix88(u32::from(v)));
+            let color = Col::Words { rgb, alpha: Some(a) };
+            out.push(Write { k, x, y, c: color, offset: 0 });
+        }
+        Ok(())
+    };
+    if ca == cb {
+        // A constant attribute needs no accumulation before the first visible pixel.
+        let color = ca.map(|v| u16::from(v) << 8);
+        let clip = Clip { l: 0, t: 0, r: w, b: h };
+        for p in crate::model::d3dim::line_pixels_in(e, st.lastpixel, clip)? {
+            store(p, color)?;
+        }
+    } else {
+        hit(clause::D3D7_GOURAUD);
+        let walk = crate::model::d3dim::walk_line(e, st.lastpixel)?;
+        for (&p, &color) in walk.px.iter().zip(&walk.colours(ca, cb)?) {
+            store(p, color)?;
+        }
     }
     Ok(out)
 }
@@ -2065,10 +2018,10 @@ fn draw_tri(dev: &mut Device, st: &States, tri: &Tri) -> Res<()> {
         (Fill::Solid, Family::Soft { .. }) => soft_writes(st, tri, w, h, rt.fmt)?,
         (Fill::Point, Family::Soft { .. } | Family::Hw { .. }) => point_writes(family, dev.ver, st, tri, w, h)?,
         (Fill::Wireframe, Family::Soft { .. } | Family::Hw { .. }) => {
-            if matches!(family, Family::Soft { .. }) && dev.ver == Ver::V7
-                && let Some(clip) = dev.viewport && !in_guard(&v)
-            {
-                if outside_clip(v, clip) {
+            let mut mode = GuardCut::Screen;
+            if matches!(family, Family::Soft { .. }) && dev.ver == Ver::V7 && !in_guard(&v) {
+                let clip = dev.viewport.unwrap_or(Clip { l: 0, t: 0, r: w, b: h });
+                if dev.viewport.is_some() && outside_clip(v, clip) {
                     hit(clause::D3D7_WIREFRAME);
                     return Ok(());
                 }
@@ -2076,31 +2029,14 @@ fn draw_tri(dev: &mut Device, st: &States, tri: &Tri) -> Res<()> {
                 let same_rgb = tri.c.into_iter().all(|color| color & 0x00ff_ffff == rgb);
                 let stable_states = (st.flat || same_rgb) && rt.depth.is_none()
                     && st.blend.is_none() && st.alphatest.is_none() && st.fog.is_none() && !st.specular;
-                let [a, b, c] = v;
                 let bounded = v.into_iter().all(|(x, y)| x.unsigned_abs().max(y.unsigned_abs()) <= 1 << 22);
-                // Reserve two pixels for guard-cut rounding and line snapping.
-                let padded_clip = Clip {
-                    l: clip.l.wrapping_sub(2),
-                    t: clip.t.wrapping_sub(2),
-                    r: clip.r.wrapping_add(2),
-                    b: clip.b.wrapping_add(2),
-                };
-                if !(stable_states && bounded && [[a, b], [b, c], [c, a]].into_iter().all(|edge| {
-                    if outside_clip(edge, padded_clip) {
-                        return true;
-                    }
-                    let [(ax, ay), (bx, by)] = edge;
-                    guard_line_phase(edge, true, st.lastpixel)
-                        || guard_corner_phase(edge, true, st.lastpixel)
-                        || st.lastpixel && (ax == bx || ay == by || guard_diagonal_phase(edge))
-                        || guard_clip(edge.map(|point| (point, [0; 4]))).is_ok_and(|cut| {
-                            cut.is_some_and(|(ends, _)| guard_flat_phase(edge, ends, clip, st.lastpixel))
-                        })
-                })) {
+                if stable_states && bounded {
+                    mode = GuardCut::Edge(clip);
+                } else if dev.viewport.is_some() {
                     super::approx(open::D3D7_TRI_CLIP)?;
                 }
             }
-            edge_writes(family, dev.ver, st, tri, w, h)?
+            edge_writes(family, dev.ver, st, tri, w, h, mode)?
         }
         (Fill::Solid, Family::Hw { .. }) => hal_triangle_writes(family, st, tri, w, h)?,
     };
