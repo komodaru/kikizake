@@ -1401,7 +1401,7 @@ tests/laws_opengl.rs::texture_image_format_expansion_table_is_exhaustive exhaust
 tests/laws_opengl.rs::texture_copy_image_and_subimage_are_exact_on_controlled_pixels exhaustive GL.TEX.COPY | the 2x2 copy lattice rows and columns of the controlled framebuffer
 tests/laws_opengl.rs::texture_filtering_and_mipmap_selection_are_exact exhaustive GL.RASTER.TEXTURE.FILTER | the finite coordinate/size/wrap/border/rho/mipmap lattice x sizes 1..1024, every texel
 tests/laws_opengl.rs::pixel_transfer_apply_and_color_map_are_exact exhaustive GL.PIXELTRANSFER.APPLY GL.PIXELTRANSFER.MAP | two seeds x the channel positions x every initial one-entry map input
-tests/laws_opengl.rs::color_index_clear_draw_mask_logic_and_readback_are_exact exhaustive GL.COLORINDEX | the fixed probe: clear index 5, mask logic and both read formats
+tests/laws_opengl.rs::color_index_clear_draw_mask_logic_and_readback_are_exact exhaustive GL.COLORINDEX | initial indices x write masks x clear indices (40 combinations) against the bitwise oracle, plus the xor logic-op and no-accumulation probes
 tests/laws_opengl.rs::dither_is_a_noop_for_eight_bit_channels exhaustive GL.DITHER.NONE | enabled and disabled
 tests/laws_opengl.rs::depth_clear_conversion_is_exact exhaustive GL.DEPTH.CLEAR | the depth value/bit-pattern pairs
 tests/laws_opengl.rs::pixel_read_draw_validation_table_is_exact exhaustive GL.PIXELS.ENUM GL.PIXELS.VALUE GL.PIXELS.NOBUFFER | the validation body/error pairs

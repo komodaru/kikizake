@@ -12768,18 +12768,35 @@ fn color_index_clear_draw_mask_logic_and_readback_are_exact() {
     let out = gl_ci_law_run(&text);
     assert_eq!(&out[1..], [format!("read {hex}"), "glerr 0".to_string()]);
 
-    let out = gl_ci_law_run(concat!(
-        "gl glClearIndex 0\ngl glClear 0x4000\n",
-        "gl glIndexMask 15\ngl glClearIndex 171\ngl glClear 0x4000\n",
-        "glread 0 0 1 1 0x1900 0x1401 1\n",
-        "gl glIndexMask 255\ngl glClearIndex 5\ngl glClear 0x4000\n",
-        "gl glEnable 0xbf1\ngl glLogicOp 0x1506\n",
-        "gldraw 1 1 0x1900 0x1401 30 1\n",
-        "glread 0 0 1 1 0x1900 0x1401 1\n",
-        "gl glAccum 0x100 1\nglerr"
-    ));
+    // the write-mask lattice: every initial index x mask x clear-index combination, each an
+    // independent clear-clear-read sequence, against the bitwise oracle
+    let mut body = String::new();
+    let mut combos = Vec::new();
+    for initial in [0u32, 0xff] {
+        for mask in [0u32, 0xf, 0xf0, 0xff, 0x55] {
+            for index in [0u32, 5, 171, 255] {
+                combos.push((initial, mask, index));
+                body += &format!(
+                    "gl glIndexMask 255\ngl glClearIndex {initial}\ngl glClear 0x4000\ngl glIndexMask {mask}\ngl glClearIndex {index}\ngl glClear 0x4000\nglread 0 0 1 1 0x1900 0x1401 1\n"
+                );
+            }
+        }
+    }
+    body += "gl glIndexMask 255\ngl glClearIndex 5\ngl glClear 0x4000\n";
+    body += "gl glEnable 0xbf1\ngl glLogicOp 0x1506\n";
+    body += "gldraw 1 1 0x1900 0x1401 30 1\n";
+    body += "glread 0 0 1 1 0x1900 0x1401 1\n";
+    body += "gl glAccum 0x100 1\nglerr";
+    let out = gl_ci_law_run(&body);
+    let reads: Vec<&str> = out.iter().filter_map(|l| l.strip_prefix("read ")).collect();
+    assert_eq!(reads.len(), combos.len() + 1, "{out:?}");
+    for (&(initial, mask, index), got) in zip_eq(combos.iter(), &reads[..combos.len()]) {
+        let want = format!("{:02x}", (initial & !mask) | (index & mask));
+        assert_eq!(&want, got, "initial {initial} mask {mask} index {index}");
+    }
     let drawn = generated_bytes(30, 1)[0];
-    assert_eq!(&out[1..], vec!["read 0b".to_string(), format!("read {:02x}", 5 ^ drawn), "glerr 502".to_string()]);
+    assert_eq!(reads[combos.len()], format!("{:02x}", 5 ^ drawn).as_str());
+    assert_eq!(out.last().unwrap(), "glerr 502");
 }
 
 /// enabling GL_DITHER on a target whose color channels already have eight bits changes neither
