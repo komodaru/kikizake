@@ -4631,36 +4631,69 @@ fn luminance_read_sums_stored_channels_exactly() {
     }
 }
 
-/// Reads outside the 16x16 window leave the caller's bytes untouched. The runner primes the
-/// buffer with cc, so this exact raster shows the outside top row and left column unchanged while
-/// the two inside pixels carry the clear color.
+/// Reads outside the 16x16 window leave the caller's bytes untouched, per pixel, wherever the
+/// rectangle straddles. The enumeration crosses every window edge: positions in -2..16 around
+/// both bounds x sizes 1..3, each rectangle checked against an independent row-major oracle —
+/// the runner primes the buffer with cc, inside pixels carry the clear color, outside bytes
+/// stay cc.
 #[test]
 fn reads_outside_window_leave_output_bytes_untouched() {
-    let out = gl_law_run(concat!(
-        "gl glClearColor 1 0 0 1\ngl glClear 0x4000\n",
-        "glread -1 -1 3 2 0x1908 0x1401 24\nglerr"
-    ));
-    assert_eq!(&out[1..], [
-        "read ccccccccccccccccccccccccccccccccff0000ffff0000ff",
-        "glerr 0",
-    ]);
+    let pos = [-2i32, -1, 0, 8, 15, 16];
+    let sizes = [1i32, 2, 3];
+    let mut body = String::from("gl glClearColor 1 0 0 1\ngl glClear 0x4000\n");
+    let mut rects = Vec::new();
+    for &x in &pos {
+        for &y in &pos {
+            for &w in &sizes {
+                for &h in &sizes {
+                    rects.push((x, y, w, h));
+                    body += &format!("glread {x} {y} {w} {h} 0x1908 0x1401 {}\n", w * h * 4);
+                }
+            }
+        }
+    }
+    body += "glerr";
+    let out = gl_law_run(&body);
+    let reads: Vec<&str> = out.iter().filter_map(|l| l.strip_prefix("read ")).collect();
+    assert_eq!(reads.len(), rects.len(), "{out:?}");
+    for (&(x, y, w, h), got) in zip_eq(rects.iter(), &reads) {
+        let mut want = String::new();
+        for py in y..y + h {
+            for px in x..x + w {
+                want += if (0..16).contains(&px) && (0..16).contains(&py) { "ff0000ff" } else { "cccccccc" };
+            }
+        }
+        assert_eq!(&want, got, "rect {x} {y} {w} {h}");
+    }
 }
 
 /// When pixel-pack layout places a row outside the executor buffer, elements outside it are
-/// skipped but elements inside it are still written normally. A huge pack row length puts the
-/// second row beyond the small answer buffer; the first row remains byte exact and the rest of
-/// the answer keeps its cc fill.
+/// skipped but elements inside it are still written normally. The enumeration covers the pack
+/// row lengths 0 (the width), exact, one wider and far beyond the answer buffer, each checked
+/// against an independent element-position oracle.
 #[test]
 fn read_buffer_bounds_skip_only_out_of_bounds_elements() {
-    let out = gl_law_run(concat!(
-        "gl glPixelStorei 0xd02 4096\n",
-        "gl glClearColor 1 0 0 1\ngl glClear 0x4000\n",
-        "glread 0 0 2 2 0x1908 0x1401 16\nglerr"
-    ));
-    assert_eq!(&out[1..], [
-        "read ff0000ffff0000ffcccccccccccccccc",
-        "glerr 0",
-    ]);
+    let mut out = Vec::new();
+    for rowlen in [0i32, 2, 3, 4096] {
+        let body = format!(
+            "gl glPixelStorei 0xd02 {rowlen}\ngl glClearColor 1 0 0 1\ngl glClear 0x4000\nglread 0 0 2 2 0x1908 0x1401 16\nglerr"
+        );
+        out.push((rowlen, gl_law_run(&body)));
+    }
+    for (rowlen, lines) in &out {
+        let got = lines[1].strip_prefix("read ").unwrap();
+        let stride = if *rowlen == 0 { 2 } else { *rowlen };
+        let mut buffer = ["cccccccc"; 4];
+        for e in 0..4i32 {
+            let (px, py) = (e % 2, e / 2);
+            let pos = py * stride + px;
+            if pos < 4 {
+                buffer[pos as usize] = "ff0000ff";
+            }
+        }
+        let want = buffer.concat();
+        assert_eq!(&want, got, "rowlen {rowlen}");
+    }
 }
 
 /// Stencil reads expose the stored integer index in every scalar type. Signed types keep only
@@ -13075,15 +13108,30 @@ fn depth_bits_sixteen_conversion_is_exact() {
 }
 
 /// a draw image whose row layout extends past the supplied byte count reads zeroes for the missing
-/// elements, exactly as the runner's zero-filled input buffer exposes them.
+/// elements, exactly as the runner's zero-filled input buffer exposes them. The enumeration covers
+/// widths 1..3 against byte counts from empty through a partial pixel to exact, each checked
+/// against an independent zero-fill oracle (the framebuffer has no alpha bits, so readback alpha
+/// is always ff).
 #[test]
 fn draw_pixels_past_input_buffer_reads_zeroes() {
     let seed = 19i64;
-    let first: String = generated_bytes(seed, 4).iter().take(3).map(|x| format!("{x:02x}")).collect();
-    let out = gl_law_run(&format!(
-        "gl glPixelStorei 0xcf5 1\ngl glRasterPos2f -1 -1\ngldraw 2 1 0x1908 0x1401 {seed} 4\nglread 0 0 2 1 0x1908 0x1401 8\nglerr"
-    ));
-    assert_eq!(&out[1..], [format!("read {first}ff000000ff"), "glerr 0".to_string()]);
+    let bytes = generated_bytes(seed, 12);
+    for w in [1i64, 2, 3] {
+        let full = w * 4;
+        for count in [1, 3, 4, full - 1, full] {
+            let out = gl_law_run(&format!(
+                "gl glPixelStorei 0xcf5 1\ngl glRasterPos2f -1 -1\ngldraw {w} 1 0x1908 0x1401 {seed} {count}\nglread 0 0 {w} 1 0x1908 0x1401 {}\nglerr",
+                full
+            ));
+            let mut want = String::new();
+            for b in 0..full {
+                let channel = b % 4;
+                let value = if b < count { bytes[b as usize] } else { 0 };
+                want += &format!("{:02x}", if channel == 3 { 0xff } else { value });
+            }
+            assert_eq!(&out[1..], [format!("read {want}"), "glerr 0".to_string()], "w {w} count {count}");
+        }
+    }
 }
 
 /// depth reads apply depth scale and bias before ordinary type conversion, and color-index reads

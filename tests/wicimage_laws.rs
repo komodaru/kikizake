@@ -847,22 +847,32 @@ fn tiff_white_is_zero_inverts_every_level() {
 }
 
 /// PlanarConfiguration 2 stores each sample plane in turn; the decoder interleaves them back
-/// into pixels exactly.
+/// into pixels exactly. The enumeration covers widths and heights 1..=3, every pixel checked
+/// against an independent plane-order oracle over a deterministic ramp.
 #[test]
 fn tiff_planar_planes_interleave_exactly() {
-    // width 2, height 2, RGB planes: R rows, then G rows, then B rows
-    let px = vec![
-        1, 2, 3, 4,
-        11, 12, 13, 14,
-        21, 22, 23, 24,
-    ];
-    let im = tiff_image(2, 2, 2, 8, 3, None, 2, px, vec![], None);
-    let img = tiff_frames(&[im]).frames[0].clone().unwrap().pixels().unwrap();
-    assert_eq!(img.fmt, "bgr24");
-    assert_eq!(img.get(0, 0), vec![21, 11, 1]);
-    assert_eq!(img.get(1, 0), vec![22, 12, 2]);
-    assert_eq!(img.get(0, 1), vec![23, 13, 3]);
-    assert_eq!(img.get(1, 1), vec![24, 14, 4]);
+    for w in 1u32..=3 {
+        for h in 1u32..=3 {
+            let n = (w * h) as usize;
+            // distinct values per plane position: R plane 1.., G plane 65.., B plane 129..
+            let mut px = Vec::new();
+            for plane in 0..3u32 {
+                for i in 0..n {
+                    px.push((plane * 64 + i as u32 + 1) as u8);
+                }
+            }
+            let im = tiff_image(w, h, 2, 8, 3, None, 2, px, vec![], None);
+            let img = tiff_frames(&[im]).frames[0].clone().unwrap().pixels().unwrap();
+            assert_eq!(img.fmt, "bgr24");
+            for y in 0..h {
+                for x in 0..w {
+                    let i = (y * w + x) as usize;
+                    let want = vec![(129 + i) as u8, (65 + i) as u8, (1 + i) as u8];
+                    assert_eq!(img.get(x, y), want, "{w}x{h} pixel {x},{y}");
+                }
+            }
+        }
+    }
 }
 
 
@@ -1495,7 +1505,9 @@ fn encoder_indexed_palette_order_and_dithering_are_exact() {
 }
 
 /// Equal-distance palette entries resolve to the first entry, because the nearest-entry scan is
-/// ordered. The two endpoints bracket the 4-bit cell center symmetrically.
+/// ordered. The enumeration covers entry bases and even and odd spacings against every source
+/// value around the bracket: the scan measures the center of the value's 4-bit cell, so the tie
+/// structure plays out on the cell lattice, ties resolving to the first entry.
 #[test]
 fn encoder_palette_nearest_tie_takes_the_first_entry() {
     let mut src = Img::new(1, 1, "bgra");
@@ -1505,9 +1517,25 @@ fn encoder_palette_nearest_tie_takes_the_first_entry() {
     let out = wi::encode_source(&src, "idx1").unwrap();
     assert_eq!(out.pal.as_ref().unwrap(), &[0xff00_0000 | 128 << 16]);
     // With only one source color there is one entry; exercise the shared ordered nearest scan
-    // directly at its exact tie point instead.
-    let ix = wi::dither(1, 1, &|_, _| [128, 0, 0], &[[128, 0, 0], [144, 0, 0]], &|_, _| false);
-    assert_eq!(ix, vec![Some(0)]);
+    // directly across the tie lattice instead.
+    for base in [0u8, 64, 128, 200] {
+        for spacing in [2u8, 15, 16, 32] {
+            let hi = base + spacing;
+            if hi < base {
+                continue;
+            }
+            for v in base.saturating_sub(1)..=hi.saturating_add(1) {
+                let ix = wi::dither(1, 1, &|_, _| [i32::from(v), 0, 0], &[[i32::from(base), 0, 0], [i32::from(hi), 0, 0]], &|_, _| false);
+                // the nearest scan measures the center 17*(v>>4) of the value's 4-bit cell,
+                // squared distance, the first entry on a tie
+                let ctr = 17 * (i32::from(v) >> 4);
+                let dlo = (i32::from(base) - ctr).pow(2);
+                let dhi = (i32::from(hi) - ctr).pow(2);
+                let want = if dlo <= dhi { 0 } else { 1 };
+                assert_eq!(ix, vec![Some(want)], "base {base} spacing {spacing} value {v}");
+            }
+        }
+    }
 }
 
 

@@ -1417,7 +1417,7 @@ tests/laws_opengl.rs::draw_luminance_expands_to_all_color_channels exhaustive GL
 tests/laws_opengl.rs::draw_bitmap_color_formats_are_rejected exhaustive GL.DRAW.BITMAP | every color image format x GL_BITMAP
 tests/laws_opengl.rs::draw_color_index_uses_initial_zero_maps exhaustive GL.DRAW.INDEX | the element types x the initial zero map cases
 tests/laws_opengl.rs::depth_bits_sixteen_conversion_is_exact exhaustive GL.DEPTH.BITS | the depth value/bit-pattern pairs of the 16-bit table
-tests/laws_opengl.rs::draw_pixels_past_input_buffer_reads_zeroes exhaustive GL.DRAW.BUFFER | the fixed probe: a 2x1 draw with three bytes of a four-byte seed
+tests/laws_opengl.rs::draw_pixels_past_input_buffer_reads_zeroes exhaustive GL.DRAW.BUFFER | widths 1..3 x byte counts 1 through partial-pixel to exact, every channel byte against the zero-fill oracle
 tests/laws_opengl.rs::pixel_transfer_depth_and_index_shift_are_exact exhaustive GL.PIXELTRANSFER.SHIFT | the depth scale/bias and index shift cases
 tests/laws_opengl.rs::draw_pixel_zoom_rectangle_rules_are_exact exhaustive GL.DRAW.ZOOM | the fixed probe: the zoom rectangle rules over the seeded byte pair
 tests/wicimage_laws.rs::bmp_header_format_and_palette_tables_are_exhaustive exhaustive WICIMAGE.BMP.HEADER WICIMAGE.BMP.FORMAT WICIMAGE.BMP.PALETTE | every documented bit depth x header size x row order x resolution default of the BMP tables
@@ -1442,7 +1442,7 @@ tests/wicimage_laws.rs::tiff_ifds_are_frames_in_order exhaustive WICIMAGE.TIFF.I
 tests/wicimage_laws.rs::tiff_resolution_units_are_exact exhaustive WICIMAGE.TIFF.RESOLUTION | the three resolution unit values
 tests/wicimage_laws.rs::tiff_palette_entries_are_truncated_exactly exhaustive WICIMAGE.TIFF.PALETTE | every palette entry of the three plane positions
 tests/wicimage_laws.rs::tiff_white_is_zero_inverts_every_level exhaustive WICIMAGE.TIFF.WHITEISZERO | every level of the 8-bit and 4-bit ranges
-tests/wicimage_laws.rs::tiff_planar_planes_interleave_exactly exhaustive WICIMAGE.TIFF.PLANAR | the fixed 2x2 RGB planar construction, every pixel and channel
+tests/wicimage_laws.rs::tiff_planar_planes_interleave_exactly exhaustive WICIMAGE.TIFF.PLANAR | widths and heights 1..=3, every pixel of each planar construction against the plane-order oracle
 tests/wicimage_laws.rs::tiff_refused_photometrics_have_exact_frame_errors exhaustive WICIMAGE.TIFF.REFUSED | photometrics 4 and 6 in first and later page positions
 tests/wicimage_laws.rs::dds_short_headers_are_streamread_at_every_cut exhaustive WICIMAGE.DDS.SHORT | every cut length 4..128 of the header
 tests/wicimage_laws.rs::dds_fourcc_acceptance_and_premultiplied_aliases_are_exact exhaustive WICIMAGE.DDS.OTHER | the compressed/uncompressed/unknown FourCC lattice including DXT2/DXT4
@@ -1463,7 +1463,7 @@ tests/wicimage_laws.rs::encoder_nonindexed_write_source_conversion_matches_wic_c
 tests/wicimage_laws.rs::encoder_indexed_transparent_entry_and_alpha_threshold_are_exact exhaustive WICIMAGE.ENCODE.TRANSPARENT | every alpha byte 0..255 around the 0x80 threshold x the color lattice
 tests/wicimage_laws.rs::encoder_blackwhite_floyd_steinberg_is_exact exhaustive WICIMAGE.ENCODE.BW | every level 0..255 x widths 1..7 x heights 1..5
 tests/wicimage_laws.rs::encoder_indexed_palette_order_and_dithering_are_exact exhaustive WICIMAGE.ENCODE.PALETTE | the indexed formats x widths 1..7 x heights 1..5, every pixel
-tests/wicimage_laws.rs::encoder_palette_nearest_tie_takes_the_first_entry exhaustive WICIMAGE.ENCODE.PALETTE | the fixed equidistant red-128 probe against the two-entry palette
+tests/wicimage_laws.rs::encoder_palette_nearest_tie_takes_the_first_entry exhaustive WICIMAGE.ENCODE.PALETTE | entry bases 0/64/128/200 x even and odd spacings x every source value around the bracket, ties resolved on the 4-bit cell-center lattice
 tests/wicimage_laws.rs::ico_bmp_refused_depth_table_is_exact exhaustive WICIMAGE.ICO.DEPTH.BAD | every bit depth 0..64
 tests/wicimage_laws.rs::ico_bmp_555_bit_repetition_is_exhaustive exhaustive WICIMAGE.ICO.DEPTH | every one of the 65536 BGR555 colors placed once in a 256x256 icon
 tests/wicimage_laws.rs::ico_bmp_pixels_alpha_mask_and_frames_are_exact exhaustive WICIMAGE.ICO WICIMAGE.ICO.BMP | the indexed depths x every pixel of the small icons
@@ -1518,8 +1518,8 @@ tests/laws_opengl.rs::read_float_type_conversion_table_is_exact exhaustive GL.RE
 tests/laws_opengl.rs::depth_read_type_tables_are_exact exhaustive GL.READ.DEPTH GL.READ.DEPTH.16 GL.READ.DEPTH.TYPE | the depth values x both bit widths x every element type
 tests/laws_opengl.rs::read_format_component_order_table_is_exact exhaustive GL.READ | every pixel format of the read table
 tests/laws_opengl.rs::luminance_read_sums_stored_channels_exactly exhaustive GL.READ.LUMINANCE | the channel triple lattice x every element type
-tests/laws_opengl.rs::reads_outside_window_leave_output_bytes_untouched exhaustive GL.READ.OUTSIDE | the fixed probe: the negative-origin read rectangle over the primed buffer
-tests/laws_opengl.rs::read_buffer_bounds_skip_only_out_of_bounds_elements exhaustive GL.READ.BUFFER | the fixed probe: the 4096-skip pack layout over a 2x2 read
+tests/laws_opengl.rs::reads_outside_window_leave_output_bytes_untouched exhaustive GL.READ.OUTSIDE | the rectangle lattice crossing every window edge: x and y in -2/-1/0/8/15/16 x sizes 1..3 (324 rectangles), every output byte against the independent row-major oracle
+tests/laws_opengl.rs::read_buffer_bounds_skip_only_out_of_bounds_elements exhaustive GL.READ.BUFFER | the pack row lengths 0 (the width), exact, one wider and far beyond the answer buffer, every element position of the 2x2 read
 tests/laws_opengl.rs::stencil_read_type_table_is_exact exhaustive GL.READ.STENCIL | stencil values 0..255 x every scalar type
 tests/laws_opengl.rs::bitmap_type_is_rejected_for_non_index_reads exhaustive GL.READ.BITMAP | every color/luminance/depth format x GL_BITMAP
 tests/laws_d2d.rs::bitmap_draw_nearest_sampling_matches_independent_reference exhaustive D2D.BITMAP.NEAREST | the (dst, src) case lattice, every pixel of each target
