@@ -5929,6 +5929,1247 @@ d2read
     let _ = nonzero;
 }
 
+/// The widener's pen arithmetic is exact: the half-width times the world 2x2 in f32, the
+/// largest semi-axis Rmax by the singular-value formula in f32, circular when P00 == P11 and
+/// P01 == -P10 else elliptic with row 0 negated when it turns over, rejection below the
+/// (0.004 tol)^2 sum-of-squares or determinant, and the refinement R^2 (2 (1 - tol/Rmax)^2 - 1).
+/// The independent oracle replicates the construction and the radius-vector transformations
+/// bit-for-bit over a lattice of matrices, widths and tolerances.
+#[test]
+fn widen_pen_construction_is_exact() {
+    use kikizake::model::d2dwiden::{make_pen, Shape};
+    struct OraclePen {
+        r: f64,
+        refine: f64,
+        circle: bool,
+        m: [f64; 4],
+        inv: [f64; 4],
+    }
+    let oracle = |m: [f32; 6], w: f32, tol: f64| -> Option<OraclePen> {
+        let hw = w.abs() * 0.5;
+        let pm = [hw * m[0], hw * m[1], hw * m[2], hw * m[3]];
+        let rmax = if pm[1] == 0.0 && pm[2] == 0.0 {
+            let (a, b) = (pm[0].abs(), pm[3].abs());
+            if a.is_nan() || b.is_nan() { f32::NAN } else { a.max(b) }
+        } else {
+            let a = pm[0] * pm[0] + pm[1] * pm[1];
+            let b = pm[0] * pm[2] + pm[3] * pm[1];
+            let c = pm[3] * pm[3] + pm[2] * pm[2];
+            let s = (((b * 4.0) * b) + (a - c) * (a - c)).sqrt();
+            ((s + (c + a)) * 0.5).sqrt()
+        };
+        let rmax = f64::from(rmax);
+        let p = pm.map(f64::from);
+        let eps2 = (0.004 * tol) * (0.004 * tol);
+        if p[0] == p[3] && p[1] == -p[2] {
+            let n2 = p[1] * p[1] + p[0] * p[0];
+            if !(n2 >= eps2) {
+                return None;
+            }
+            let r = n2.sqrt();
+            let rr = r * r;
+            let refine = if tol > rmax { rr * -2.0 } else { let g = 1.0 - tol / rmax; rr * (((g + g) * g) - 1.0) };
+            return Some(OraclePen { r, refine, circle: true, m: [0.0; 4], inv: [0.0; 4] });
+        }
+        let n2 = (p[1] * p[1] + p[0] * p[0]) + (p[3] * p[3] + p[2] * p[2]);
+        let mut det = p[3] * p[0] - p[1] * p[2];
+        if !(n2 >= eps2) || !(det.abs() >= eps2) {
+            return None;
+        }
+        let mut mm = p;
+        if det < 0.0 {
+            mm[0] = -mm[0];
+            mm[1] = -mm[1];
+            det = -det;
+        }
+        let inv = 1.0 / det;
+        let invm = [mm[3] * inv, (-mm[1]) * inv, (-mm[2]) * inv, inv * mm[0]];
+        let r = 1.0;
+        let rr = r * r;
+        let refine = if tol > rmax { rr * -2.0 } else { let g = 1.0 - tol / rmax; rr * (((g + g) * g) - 1.0) };
+        Some(OraclePen { r, refine, circle: false, m: mm, inv: invm })
+    };
+    let oracle_rad = |pen: &OraclePen, v: (f64, f64)| -> (f64, f64) {
+        let u = if pen.circle { v } else { ((v.1 * pen.inv[2]) + (v.0 * pen.inv[0]), (v.1 * pen.inv[3]) + (v.0 * pen.inv[1])) };
+        let f = pen.r / ((u.1 * u.1) + (u.0 * u.0)).sqrt();
+        (u.0 * f, u.1 * f)
+    };
+    let oracle_off = |pen: &OraclePen, rad: (f64, f64)| -> (f64, f64) {
+        let q = (-rad.1, rad.0);
+        if pen.circle { q } else { ((q.0 * pen.m[0]) + (q.1 * pen.m[2]), (q.1 * pen.m[3]) + (q.0 * pen.m[1])) }
+    };
+    let matrices: Vec<[f32; 6]> = vec![
+        [1.0, 0.0, 0.0, 1.0, 0.0, 0.0],
+        [2.0, 0.0, 0.0, 0.5, 0.0, 0.0],
+        [0.0, 1.0, -1.0, 0.0, 0.0, 0.0],
+        [1.0, 0.5, 0.25, 1.0, 0.0, 0.0],
+        [-1.0, 0.0, 0.0, 1.0, 0.0, 0.0],
+        [0.6, 0.8, -0.8, 0.6, 0.0, 0.0],
+        [3.0, 1.0, 1.0, 3.0, 0.0, 0.0],
+        [0.001, 0.0, 0.0, 0.001, 0.0, 0.0],
+    ];
+    let mut checked = 0usize;
+    let mut elliptic = 0usize;
+    let mut rejected = 0usize;
+    for m in matrices {
+        for w in [1.0f32, 2.5, -3.0, 0.01] {
+            for tol in [0.25f64, 0.1, 1.0, 100.0] {
+                let got = make_pen(&m, w, tol).unwrap();
+                let want = oracle(m, w, tol);
+                match (&got, &want) {
+                    (None, None) => {
+                        rejected += 1;
+                    }
+                    (Some(g), Some(o)) => {
+                        assert_eq!(g.r.to_bits(), o.r.to_bits(), "r {m:?} {w} {tol}");
+                        assert_eq!(g.refine.to_bits(), o.refine.to_bits(), "refine {m:?} {w} {tol}");
+                        let gcircle = matches!(g.shape, Shape::Circle);
+                        assert_eq!(gcircle, o.circle, "shape {m:?} {w} {tol}");
+                        if !gcircle {
+                            elliptic += 1;
+                        }
+                        for v in [(1.0f64, 0.0), (0.0, 1.0), (3.0, -2.0), (-0.5, 0.25)] {
+                            let grad = g.rad(v);
+                            let orad = oracle_rad(o, v);
+                            assert_eq!(grad.0.to_bits(), orad.0.to_bits(), "rad x {m:?} {w} {tol} {v:?}");
+                            assert_eq!(grad.1.to_bits(), orad.1.to_bits(), "rad y {m:?} {w} {tol} {v:?}");
+                            let goff = g.off(grad);
+                            let ooff = oracle_off(o, orad);
+                            assert_eq!(goff.0.to_bits(), ooff.0.to_bits(), "off x {m:?} {w} {tol} {v:?}");
+                            assert_eq!(goff.1.to_bits(), ooff.1.to_bits(), "off y {m:?} {w} {tol} {v:?}");
+                        }
+                        checked += 1;
+                    }
+                    _ => panic!("presence mismatch {m:?} {w} {tol}: impl {:?} oracle {:?}", got.is_some(), want.is_some()),
+                }
+            }
+        }
+    }
+    assert!(checked >= 40, "lattice {checked}");
+    assert!(elliptic >= 4, "elliptic pens {elliptic}");
+    assert!(rejected >= 1, "rejected pens {rejected}");
+}
+
+/// The widener's line walk is exact: segments transformed point by point in f64, degenerate
+/// sides dropped at dot <= tol 1e-4 with the join relaxed to a miter of one radius, corners
+/// straight within |dot| 1e-4 of |cross| — a reversal extending both rails by the limit radii
+/// of the retained pen direction or crossing them over, otherwise the outer rail the miter
+/// point when (A - 2R^2) R^2 >= A dotR (A = R^2 limit^2) or the clip's two points at limit
+/// radii, the inner rail the spine point, round joins the arc as one cubic up to a quarter
+/// turn or two split at the bisector — and the polygon the left rail forward, the finish,
+/// the right rail back with its cubics reversed. The independent oracle rebuilds the whole
+/// walk bit-for-bit; the lattice walks every join and cap through corners of both hands,
+/// reversals, near-parallel seams, degenerate sides, closed figures and elliptic pens.
+#[test]
+fn widened_lines_follow_pen_walk_bit_exact() {
+    use kikizake::model::d2d::{Fig, Seg};
+    use kikizake::model::d2dwiden::{widen_with_style, Cap, Join, Stroke};
+
+    type V = (f64, f64);
+    #[derive(Clone, Copy)]
+    enum ODSeg {
+        L(V),
+        C(V, V, V),
+    }
+    impl ODSeg {
+        fn end(&self) -> V {
+            match *self { Self::L(p) | Self::C(_, _, p) => p }
+        }
+    }
+    fn sub(a: V, b: V) -> V { (a.0 - b.0, a.1 - b.1) }
+    fn add(a: V, b: V) -> V { (a.0 + b.0, a.1 + b.1) }
+    fn scale(a: V, k: f64) -> V { (a.0 * k, a.1 * k) }
+    fn dot(a: V, b: V) -> f64 { a.0 * b.0 + a.1 * b.1 }
+    fn cross(a: V, b: V) -> f64 { a.0 * b.1 - a.1 * b.0 }
+
+    #[derive(Clone, Copy, PartialEq)]
+    enum OJoin {
+        Miter(f64),
+        Bevel,
+        MiterOrBevel(f64),
+        Round,
+    }
+    let convert_join = |j: Join| match j {
+        Join::Miter(l) => OJoin::Miter(l),
+        Join::Bevel => OJoin::Bevel,
+        Join::MiterOrBevel(l) => OJoin::MiterOrBevel(l),
+        Join::Round => OJoin::Round,
+    };
+    #[derive(Clone, Copy, PartialEq)]
+    enum OCap {
+        Flat,
+        Square,
+        Round,
+        Triangle,
+    }
+    let convert_cap = |c: Cap| match c {
+        Cap::Flat => OCap::Flat,
+        Cap::Square => OCap::Square,
+        Cap::Round => OCap::Round,
+        Cap::Triangle => OCap::Triangle,
+    };
+    fn ocap_segments(cap: OCap, center: V, from: V, to: V, outward: V) -> Vec<ODSeg> {
+        let tip = add(center, outward);
+        match cap {
+            OCap::Flat => vec![ODSeg::L(to)],
+            OCap::Square => vec![ODSeg::L(add(from, outward)), ODSeg::L(add(to, outward)), ODSeg::L(to)],
+            OCap::Triangle => vec![ODSeg::L(tip), ODSeg::L(to)],
+            OCap::Round => {
+                let kappa = 4.0 * (2.0f64.sqrt() - 1.0) / 3.0;
+                let along = scale(outward, kappa);
+                let from_mid = add(tip, scale(sub(from, center), kappa));
+                let to_mid = add(tip, scale(sub(to, center), kappa));
+                vec![ODSeg::C(add(from, along), from_mid, tip), ODSeg::C(to_mid, add(to, along), to)]
+            }
+        }
+    }
+
+    #[derive(Clone, Copy)]
+    struct OPen {
+        r: f64,
+        refine: f64,
+        circle: bool,
+        m: [f64; 4],
+        inv: [f64; 4],
+    }
+    fn open_rad(pen: &OPen, v: V) -> V {
+        let u = if pen.circle { v } else { ((v.1 * pen.inv[2]) + (v.0 * pen.inv[0]), (v.1 * pen.inv[3]) + (v.0 * pen.inv[1])) };
+        let f = pen.r / ((u.1 * u.1) + (u.0 * u.0)).sqrt();
+        (u.0 * f, u.1 * f)
+    }
+    fn open_off(pen: &OPen, rad: V) -> V {
+        let q = (-rad.1, rad.0);
+        if pen.circle { q } else { ((q.0 * pen.m[0]) + (q.1 * pen.m[2]), (q.1 * pen.m[3]) + (q.0 * pen.m[1])) }
+    }
+    fn open_vec(pen: &OPen, rad: V) -> V {
+        if pen.circle { rad } else { ((rad.0 * pen.m[0]) + (rad.1 * pen.m[2]), (rad.1 * pen.m[3]) + (rad.0 * pen.m[1])) }
+    }
+    fn open_pen(m: &[f32; 6], w: f32, tol: f64) -> Option<OPen> {
+        let hw = w.abs() * 0.5;
+        let pm = [hw * m[0], hw * m[1], hw * m[2], hw * m[3]];
+        let rmax = if pm[1] == 0.0 && pm[2] == 0.0 {
+            let (a, b) = (pm[0].abs(), pm[3].abs());
+            if a.is_nan() || b.is_nan() { f32::NAN } else { a.max(b) }
+        } else {
+            let a = pm[0] * pm[0] + pm[1] * pm[1];
+            let b = pm[0] * pm[2] + pm[3] * pm[1];
+            let c = pm[3] * pm[3] + pm[2] * pm[2];
+            let s = (((b * 4.0) * b) + (a - c) * (a - c)).sqrt();
+            ((s + (c + a)) * 0.5).sqrt()
+        };
+        let rmax = f64::from(rmax);
+        let p = pm.map(f64::from);
+        let eps2 = (0.004 * tol) * (0.004 * tol);
+        if p[0] == p[3] && p[1] == -p[2] {
+            let n2 = p[1] * p[1] + p[0] * p[0];
+            if !(n2 >= eps2) {
+                return None;
+            }
+            let r = n2.sqrt();
+            let rr = r * r;
+            let refine = if tol > rmax { rr * -2.0 } else { let g = 1.0 - tol / rmax; rr * (((g + g) * g) - 1.0) };
+            return Some(OPen { r, refine, circle: true, m: [0.0; 4], inv: [0.0; 4] });
+        }
+        let n2 = (p[1] * p[1] + p[0] * p[0]) + (p[3] * p[3] + p[2] * p[2]);
+        let mut det = p[3] * p[0] - p[1] * p[2];
+        if !(n2 >= eps2) || !(det.abs() >= eps2) {
+            return None;
+        }
+        let mut mm = p;
+        if det < 0.0 {
+            mm[0] = -mm[0];
+            mm[1] = -mm[1];
+            det = -det;
+        }
+        let inv = 1.0 / det;
+        let invm = [mm[3] * inv, (-mm[1]) * inv, (-mm[2]) * inv, inv * mm[0]];
+        let r = 1.0;
+        let rr = r * r;
+        let refine = if tol > rmax { rr * -2.0 } else { let g = 1.0 - tol / rmax; rr * (((g + g) * g) - 1.0) };
+        Some(OPen { r, refine, circle: false, m: mm, inv: invm })
+    }
+
+    fn obezier_distance(dt: f64, r: f64) -> f64 {
+        let rr = r * r;
+        let c2 = (rr + dt) * 0.5;
+        if c2 < 0.0 {
+            return 0.0;
+        }
+        let s2 = rr - c2;
+        if s2 <= 0.0 {
+            return 0.0;
+        }
+        let sn = s2.sqrt();
+        let num = (r - c2.sqrt()) * (4.0 / 3.0);
+        if sn * 1e-6 >= num { 0.0 } else { num / sn }
+    }
+    fn oround_corner(pen: &OPen, at: V, p0: V, p3: V, from: V, to: V, sweep: bool) -> Vec<ODSeg> {
+        let dt = dot(from, to);
+        if dt > pen.refine {
+            return vec![ODSeg::L(p3)];
+        }
+        let rr = pen.r * pen.r;
+        if dt >= 0.0 {
+            let d = obezier_distance(dt, pen.r);
+            return vec![ODSeg::C(add(p0, scale(open_vec(pen, from), d)), sub(p3, scale(open_vec(pen, to), d)), p3)];
+        }
+        let re = from.0 * to.0 - from.1 * to.1;
+        let im = to.0 * from.1 + from.0 * to.1;
+        let mut mx = ((rr + re) * 0.5).abs().sqrt();
+        let mut my = ((rr - re) * 0.5).abs().sqrt() * if im > 0.0 { 1.0 } else { -1.0 };
+        let c = if sweep { (-to.1) * mx + to.0 * my } else { to.1 * mx + (-to.0) * my };
+        if c < 0.0 {
+            mx = -mx;
+            my = -my;
+        }
+        let c2 = ((mx * to.0 + my * to.1).abs() + rr) * 0.5;
+        let mut d = 0.0;
+        if !(c2 < 0.0) && rr - c2 > 0.0 {
+            let sn = (rr - c2).sqrt();
+            let num = (pen.r - c2.sqrt()) * (4.0 / 3.0);
+            if !(sn * 1e-6 >= num) {
+                d = num / sn;
+            }
+        }
+        let q = if sweep { (-my, mx) } else { (my, -mx) };
+        let pm = add(at, open_vec(pen, q));
+        let mm = scale(open_vec(pen, (mx, my)), d);
+        vec![
+            ODSeg::C(add(p0, scale(open_vec(pen, from), d)), sub(pm, mm), pm),
+            ODSeg::C(add(pm, mm), sub(p3, scale(open_vec(pen, to), d)), p3),
+        ]
+    }
+
+    struct ORails {
+        l: Vec<ODSeg>,
+        r: Vec<ODSeg>,
+        rad: V,
+        at: V,
+    }
+    fn oend(rail: &[ODSeg]) -> V {
+        match rail.last() {
+            Some(ODSeg::L(p) | ODSeg::C(_, _, p)) => *p,
+            None => panic!("oracle unmodeled"),
+        }
+    }
+    fn oto(rs: &mut ORails, pen: &OPen, p: V, rad: V) {
+        let o = open_off(pen, rad);
+        rs.l.push(ODSeg::L(sub(p, o)));
+        rs.r.push(ODSeg::L(add(p, o)));
+        rs.rad = rad;
+        rs.at = p;
+    }
+    fn ocorner(rs: &mut ORails, pen: &OPen, vin: V, vout: V, join: OJoin) {
+        let rad_out = open_rad(pen, vout);
+        let o = open_off(pen, rad_out);
+        let c = rs.at;
+        let (next_l, next_r) = (sub(c, o), add(c, o));
+        let det = cross(vin, vout);
+        let dt = dot(vin, vout);
+        let parallel = dt.abs() * 1e-4 >= det.abs();
+        if parallel {
+            if dt > 0.0 {
+                return;
+            }
+            if let OJoin::Miter(lim) = join {
+                let (left, right) = (oend(&rs.l), oend(&rs.r));
+                let extension = scale(open_vec(pen, rs.rad), lim.max(1.0));
+                rs.l.extend([add(left, extension), add(right, extension), right].map(ODSeg::L));
+                rs.r.extend([add(right, extension), add(left, extension), left].map(ODSeg::L));
+                rs.rad = rad_out;
+                return;
+            }
+            if matches!(join, OJoin::Bevel | OJoin::MiterOrBevel(_)) {
+                let (left, right) = (oend(&rs.l), oend(&rs.r));
+                rs.l.push(ODSeg::L(right));
+                rs.r.push(ODSeg::L(left));
+                rs.rad = rad_out;
+                return;
+            }
+        }
+        let outer_left = !parallel && det > 0.0;
+        let lim = match join {
+            OJoin::Miter(l) | OJoin::MiterOrBevel(l) => l.max(1.0),
+            OJoin::Bevel => 0.0,
+            OJoin::Round => {
+                let (outer, inner, next, inext) = if outer_left { (&mut rs.l, &mut rs.r, next_l, next_r) } else { (&mut rs.r, &mut rs.l, next_r, next_l) };
+                inner.extend([ODSeg::L(c), ODSeg::L(inext)]);
+                let p0 = oend(outer);
+                let arc = oround_corner(pen, c, p0, next, rs.rad, rad_out, !outer_left);
+                outer.extend(arc);
+                rs.rad = rad_out;
+                return;
+            }
+        };
+        let (cur, next) = if outer_left { (oend(&rs.l), next_l) } else { (oend(&rs.r), next_r) };
+        let dot_r = -dot(rad_out, rs.rad);
+        let rr = pen.r * pen.r;
+        let ll = lim * pen.r;
+        let d = sub(next, cur);
+        let (n_in, n_out) = (cross(d, vout), cross(d, vin));
+        let valid = if det < 0.0 { n_in < 0.0 && n_out > 0.0 && det < n_in * 1e-6 } else { n_in > 0.0 && n_out < 0.0 && det > n_in * 1e-6 };
+        let mut pts = Vec::new();
+        let miter = if join == OJoin::Bevel {
+            None
+        } else if !valid {
+            (dot_r < 0.0).then_some(next)
+        } else {
+            let m = add(cur, scale(vin, n_in / det));
+            let a = (rr * lim) * lim;
+            (((a - (rr + rr)) * rr) >= a * dot_r).then_some(m)
+        };
+        match miter {
+            Some(m) => pts.push(m),
+            None if matches!(join, OJoin::Miter(_)) => {
+                let den = (rr + dot_r) / 2.0;
+                if den > 0.0 {
+                    let den = den.sqrt();
+                    let num = (rr - dot_r) / 2.0;
+                    let num = if num < 0.0 { 0.0 } else { num.sqrt() };
+                    let s = (ll - num).max(0.0);
+                    if den > s * 1e-6 {
+                        let s = s / den;
+                        pts.push(add(cur, scale(open_vec(pen, rs.rad), s)));
+                        pts.push(sub(next, scale(open_vec(pen, rad_out), s)));
+                    }
+                }
+            }
+            None => {}
+        }
+        if !matches!(join, OJoin::Miter(_)) || !lim.is_infinite() || miter.is_some() {
+            pts.push(next);
+        }
+        let inner = if outer_left { next_r } else { next_l };
+        let pts = pts.into_iter().map(ODSeg::L);
+        if outer_left {
+            rs.l.extend(pts);
+            rs.r.extend([ODSeg::L(c), ODSeg::L(inner)]);
+        } else {
+            rs.r.extend(pts);
+            rs.l.extend([ODSeg::L(c), ODSeg::L(inner)]);
+        }
+        rs.rad = rad_out;
+    }
+
+
+    // Curve widening oracle pieces: the refinement walk for flattened cubic stations.
+    fn oround_to(rs: &mut ORails, pen: &OPen, rad_new: V, c: V, vin: V, vout: V) {
+        let o = open_off(pen, rad_new);
+        let (n0, n1) = (sub(c, o), add(c, o));
+        let outer0 = cross(vin, vout) > 0.0;
+        let old_in = if outer0 { oend(&rs.r) } else { oend(&rs.l) };
+        if outer0 {
+            let p0 = oend(&rs.l);
+            let arc = oround_corner(pen, c, p0, n0, rs.rad, rad_new, false);
+            rs.l.extend(arc);
+            rs.r.extend([ODSeg::L(c), ODSeg::L(n1)]);
+        } else {
+            let p0 = oend(&rs.r);
+            let arc = oround_corner(pen, c, p0, n1, rs.rad, rad_new, true);
+            rs.r.extend(arc);
+            rs.l.extend([ODSeg::L(c), ODSeg::L(n0)]);
+        }
+        let (a, b, from, to) = if outer0 { (old_in, n1, scale(rs.rad, -1.0), scale(rad_new, -1.0)) } else { (n0, old_in, rad_new, rs.rad) };
+        let keep = oend(&rs.l);
+        rs.l.push(ODSeg::L(a));
+        let pie = oround_corner(pen, c, a, b, from, to, false);
+        rs.l.extend(pie);
+        rs.l.extend([b, c, a, keep].map(ODSeg::L));
+        rs.rad = rad_new;
+        rs.at = c;
+    }
+    fn ocurve_point(rs: &mut ORails, pen: &OPen, pt: V, tangent: V, last: bool, previous: V, incoming: V) -> V {
+        let rad = if dot(tangent, tangent) >= 1e-12 { open_rad(pen, tangent) } else { rs.rad };
+        if dot(rad, rs.rad) >= pen.refine {
+            let o = open_off(pen, rad);
+            let (nl, nr) = (sub(pt, o), add(pt, o));
+            let (cl, cr) = (oend(&rs.l), oend(&rs.r));
+            if (nr.1 - cr.1) * (nl.1 - cl.1) + (nr.0 - cr.0) * (nl.0 - cl.0) > 0.0 {
+                oto(rs, pen, pt, rad);
+                return tangent;
+            }
+        }
+        let chord = sub(pt, previous);
+        if !(dot(chord, chord) > 1e-12) {
+            return incoming;
+        }
+        let chord_rad = open_rad(pen, chord);
+        oround_to(rs, pen, chord_rad, previous, incoming, chord);
+        oto(rs, pen, pt, chord_rad);
+        if last {
+            oround_to(rs, pen, rad, pt, chord, tangent);
+            tangent
+        } else {
+            chord
+        }
+    }
+    fn otangents(p0: V, c1: V, c2: V, c3: V, tol: f64) -> (V, V) {
+        let fuzz = tol * tol * 1e-4;
+        let pick = |vs: [V; 3], f: f64| vs.into_iter().find(|v| dot(*v, *v) > f).unwrap_or(vs[2]);
+        (pick([sub(c1, p0), sub(c2, p0), sub(c3, p0)], fuzz), pick([sub(c3, c2), sub(c3, c1), sub(c3, p0)], fuzz / 8.0))
+    }
+
+    #[derive(Debug, PartialEq)]
+    enum OSeg {
+        L((f32, f32)),
+        C((f32, f32), (f32, f32), (f32, f32)),
+    }
+    #[derive(Debug)]
+    struct OFig {
+        start: (f32, f32),
+        segs: Vec<OSeg>,
+    }
+    fn osink((x, y): V) -> (f32, f32) {
+        (x as f32, y as f32)
+    }
+    fn osink_seg(s: &ODSeg) -> OSeg {
+        match *s {
+            ODSeg::L(p) => OSeg::L(osink(p)),
+            ODSeg::C(a, b, c) => OSeg::C(osink(a), osink(b), osink(c)),
+        }
+    }
+    fn opolygon(rs: &ORails, start: Option<Vec<ODSeg>>, finish: &[ODSeg]) -> OFig {
+        let right = rs.r.first().expect("right rail").end();
+        let skip = usize::from(start.is_some());
+        let mut segs: Vec<OSeg> = start.into_iter().flatten().map(|s| osink_seg(&s)).collect();
+        segs.extend(rs.l.iter().skip(skip).map(osink_seg));
+        segs.extend(finish.iter().map(osink_seg));
+        for pair in rs.r.windows(2).rev() {
+            let [last, next] = pair else { panic!("pair") };
+            let p = osink(last.end());
+            segs.push(match *next {
+                ODSeg::L(_) => OSeg::L(p),
+                ODSeg::C(a, b, _) => OSeg::C(osink(b), osink(a), p),
+            });
+        }
+        OFig { start: osink(right), segs }
+    }
+    fn ocap_pair(pen: &OPen, p: V, t: V, caps: [OCap; 2]) -> OFig {
+        let rad = open_rad(pen, t);
+        let offset = open_off(pen, rad);
+        let along = open_vec(pen, rad);
+        let (r, l) = (add(p, offset), sub(p, offset));
+        let mut segs = ocap_segments(caps[0], p, r, l, scale(along, -1.0));
+        segs.extend(ocap_segments(caps[1], p, l, r, along));
+        OFig { start: osink(r), segs: segs.iter().map(osink_seg).collect() }
+    }
+
+    // The full line-only walk, replicating widen_stroke's control flow for figures of lines.
+    fn owiden(figs: &[Fig], round: bool, m: &[f32; 6], w: f32, tol: f32, join: OJoin, caps: [OCap; 2]) -> Vec<OFig> {
+        let corner_of = |skipped: bool| if round || join == OJoin::Round { OJoin::Round } else if skipped { OJoin::Miter(1.0) } else { join };
+        let tol32 = if tol > 0.0 { tol.max(f32::from_bits(0x358637bd)) } else { 0.25 };
+        let tol = f64::from(tol32);
+        let Some(pen) = open_pen(m, w, tol) else { return Vec::new() };
+        let lf = |p: (f32, f32)| {
+            let mm = m.map(f64::from);
+            let (x, y) = (f64::from(p.0), f64::from(p.1));
+            ((mm[0] * x + mm[2] * y) + mm[4], (mm[1] * x + mm[3] * y) + mm[5])
+        };
+        let mut out = Vec::new();
+        for f in figs {
+            let start = lf(f.start);
+            let mut segs: Vec<V> = Vec::new();
+            let mut source = f.start;
+            for s in &f.segs {
+                let Seg::L(p) = s else { panic!("line-only oracle") };
+                if round && source == *p {
+                    continue;
+                }
+                source = *p;
+                segs.push(lf(*p));
+            }
+            if f.closed && (!round || source != f.start) {
+                // widener appends the closing line unless the last segment already ends at start
+                if let Some(&last) = segs.last() {
+                    if last != start {
+                        segs.push(start);
+                    }
+                }
+            }
+            let mut rails: Option<ORails> = None;
+            let mut first = (0.0, 0.0);
+            let mut last_t = (0.0, 0.0);
+            let mut p = start;
+            let mut skipped = false;
+            let mut skipped_at_start = false;
+            for q in segs {
+                let t0 = sub(q, p);
+                let degenerate = {
+                    let d = sub(q, p);
+                    dot(d, d) <= tol * 1e-4
+                };
+                if degenerate {
+                    skipped = true;
+                    skipped_at_start |= rails.is_none();
+                    continue;
+                }
+                let join = corner_of(skipped);
+                skipped = false;
+                match &mut rails {
+                    None => {
+                        let mut rs = ORails { l: Vec::new(), r: Vec::new(), rad: (0.0, 0.0), at: p };
+                        let rad0 = open_rad(&pen, t0);
+                        oto(&mut rs, &pen, p, rad0);
+                        rails = Some(rs);
+                        first = t0;
+                    }
+                    Some(rs) => {
+                        ocorner(rs, &pen, last_t, t0, join);
+                    }
+                }
+                let rs = rails.as_mut().unwrap();
+                let rad = rs.rad;
+                oto(rs, &pen, q, rad);
+                last_t = t0;
+                p = q;
+            }
+            let Some(mut rs) = rails else {
+                if !f.segs.is_empty() {
+                    let use_caps = if f.closed { [OCap::Round; 2] } else { caps };
+                    let tangent = (f64::from(m[0]), f64::from(m[1]));
+                    out.push(ocap_pair(&pen, start, tangent, use_caps));
+                }
+                continue;
+            };
+            if f.closed {
+                rs.at = start;
+                ocorner(&mut rs, &pen, last_t, first, corner_of(skipped || skipped_at_start));
+            }
+            let opposite = oend(&rs.r);
+            let finish = if f.closed || caps[1] == OCap::Flat {
+                vec![ODSeg::L(opposite)]
+            } else {
+                let outward = open_vec(&pen, rs.rad);
+                ocap_segments(caps[1], p, oend(&rs.l), opposite, outward)
+            };
+            out.push(opolygon(&rs, None, &finish));
+            if !f.closed && caps[0] != OCap::Flat {
+                let outward = scale(open_vec(&pen, open_rad(&pen, first)), -1.0);
+                let start_right = rs.r.first().expect("first right").end();
+                let start_left = rs.l.first().expect("first left").end();
+                let body = ocap_segments(caps[0], start, start_right, start_left, outward);
+                let segs = body.iter().map(osink_seg).chain(std::iter::once(OSeg::L(osink(start_right)))).collect();
+                out.push(OFig { start: osink(start_right), segs });
+            }
+        }
+        out
+    }
+
+
+    // Curve-capable widening oracle: the same walk with cubics flattened at the tolerance in
+    // f64 (flatten_t is proven in cubic_flattening_forward_differences_are_bit_exact) and every
+    // station offset along its own tangent, tight turns refined along their chords.
+    #[allow(clippy::too_many_arguments)]
+    fn owiden_curved(figs: &[Fig], round: bool, m: &[f32; 6], w: f32, tol: f32, join: OJoin, caps: [OCap; 2]) -> Vec<OFig> {
+        use kikizake::model::d2d::flatten_t;
+        let corner_of = |skipped: bool| if round || join == OJoin::Round { OJoin::Round } else if skipped { OJoin::Miter(1.0) } else { join };
+        let tol32 = if tol > 0.0 { tol.max(f32::from_bits(0x358637bd)) } else { 0.25 };
+        let tol = f64::from(tol32);
+        let Some(pen) = open_pen(m, w, tol) else { return Vec::new() };
+        let lf = |p: (f32, f32)| {
+            let mm = m.map(f64::from);
+            let (x, y) = (f64::from(p.0), f64::from(p.1));
+            ((mm[0] * x + mm[2] * y) + mm[4], (mm[1] * x + mm[3] * y) + mm[5])
+        };
+        let cf = |p: (f32, f32)| {
+            let q = ((m[0] * p.0 + m[2] * p.1) + m[4], (m[1] * p.0 + m[3] * p.1) + m[5]);
+            (f64::from(q.0), f64::from(q.1))
+        };
+        let mut out = Vec::new();
+        for f in figs {
+            let start = lf(f.start);
+            let mut source = f.start;
+            let mut final_zero_cubic = false;
+            enum DS {
+                L(V),
+                C(V, V, V),
+            }
+            let mut segs: Vec<(DS, bool)> = Vec::new();
+            for s in &f.segs {
+                match *s {
+                    Seg::L(p) if round && source == p => {}
+                    Seg::L(p) => {
+                        source = p;
+                        final_zero_cubic = false;
+                        segs.push((DS::L(lf(p)), false));
+                    }
+                    Seg::C(a, b, c) => {
+                        let end = cf(c);
+                        final_zero_cubic = source == a && a == b && b == c;
+                        let empty = final_zero_cubic && {
+                            let fuzz = tol * tol * 1e-4;
+                            [end; 3].into_iter().all(|point| {
+                                let delta = sub(point, lf(source));
+                                dot(delta, delta) <= fuzz
+                            })
+                        };
+                        source = c;
+                        segs.push((DS::C(cf(a), cf(b), end), empty));
+                    }
+                }
+            }
+            let last_pt = segs.iter().rfind(|(_, empty)| !empty).map(|(segment, _)| match segment {
+                DS::L(q) | DS::C(_, _, q) => *q,
+            });
+            if f.closed && (!(round || final_zero_cubic) || source != f.start) && last_pt.is_some_and(|e| e != start) {
+                segs.push((DS::L(start), false));
+            }
+            let mut rails: Option<ORails> = None;
+            let mut first = (0.0, 0.0);
+            let mut last_t = (0.0, 0.0);
+            let mut p = start;
+            let mut skipped = false;
+            let mut skipped_at_start = false;
+            for (sg, empty) in segs {
+                let (t0, t1) = match sg {
+                    DS::L(q) => (sub(q, p), sub(q, p)),
+                    DS::C(a, b, c) => otangents(p, a, b, c, tol),
+                };
+                let q = match sg {
+                    DS::L(q) | DS::C(_, _, q) => q,
+                };
+                let degenerate = empty || match sg {
+                    DS::L(q) => {
+                        let d = sub(q, p);
+                        dot(d, d) <= tol * 1e-4
+                    }
+                    DS::C(a, b, c) => {
+                        let fuzz = tol * tol * 1e-4;
+                        [a, b, c].into_iter().all(|point| {
+                            let delta = sub(point, p);
+                            dot(delta, delta) <= fuzz
+                        })
+                    }
+                };
+                if degenerate {
+                    skipped = true;
+                    skipped_at_start |= rails.is_none();
+                    continue;
+                }
+                let join = corner_of(skipped);
+                skipped = false;
+                match &mut rails {
+                    None => {
+                        let mut rs = ORails { l: Vec::new(), r: Vec::new(), rad: (0.0, 0.0), at: p };
+                        let rad0 = open_rad(&pen, t0);
+                        oto(&mut rs, &pen, p, rad0);
+                        rails = Some(rs);
+                        first = t0;
+                    }
+                    Some(rs) => {
+                        ocorner(rs, &pen, last_t, t0, join);
+                    }
+                }
+                match sg {
+                    DS::L(q) => {
+                        let rs = rails.as_mut().unwrap();
+                        let rad = rs.rad;
+                        oto(rs, &pen, q, rad);
+                    }
+                    DS::C(a, b, c) => {
+                        let rs = rails.as_mut().unwrap();
+                        let bz = [p, a, b, c].map(|v| [v.0, v.1]);
+                        let mut pts: Vec<(V, V, bool)> = flatten_t(bz, tol).into_iter().map(|(v, _, t)| ((v[0], v[1]), (t[0], t[1]), false)).collect();
+                        pts.push((c, t1, true));
+                        let (mut prev_p, mut prev_t) = (p, open_vec(&pen, rs.rad));
+                        for (pt, tg, last) in pts {
+                            prev_t = ocurve_point(rs, &pen, pt, tg, last, prev_p, prev_t);
+                            prev_p = pt;
+                        }
+                    }
+                }
+                last_t = t1;
+                p = q;
+            }
+            let Some(mut rs) = rails else {
+                if !f.segs.is_empty() {
+                    let use_caps = if f.closed { [OCap::Round; 2] } else { caps };
+                    let tangent = (f64::from(m[0]), f64::from(m[1]));
+                    out.push(ocap_pair(&pen, start, tangent, use_caps));
+                }
+                continue;
+            };
+            if f.closed {
+                rs.at = start;
+                ocorner(&mut rs, &pen, last_t, first, corner_of(skipped || skipped_at_start));
+            }
+            let opposite = oend(&rs.r);
+            let finish = if f.closed || caps[1] == OCap::Flat {
+                vec![ODSeg::L(opposite)]
+            } else {
+                let outward = open_vec(&pen, rs.rad);
+                ocap_segments(caps[1], p, oend(&rs.l), opposite, outward)
+            };
+            out.push(opolygon(&rs, None, &finish));
+            if !f.closed && caps[0] != OCap::Flat {
+                let outward = scale(open_vec(&pen, open_rad(&pen, first)), -1.0);
+                let start_right = rs.r.first().expect("first right").end();
+                let start_left = rs.l.first().expect("first left").end();
+                let body = ocap_segments(caps[0], start, start_right, start_left, outward);
+                let segs = body.iter().map(osink_seg).chain(std::iter::once(OSeg::L(osink(start_right)))).collect();
+                out.push(OFig { start: osink(start_right), segs });
+            }
+        }
+        out
+    }
+
+    let figs_of = |out: Vec<OFig>| -> Vec<String> {
+        out.iter().map(|f| {
+            let mut s = format!("{:08x} {:08x}", f.start.0.to_bits(), f.start.1.to_bits());
+            for sg in &f.segs {
+                match sg {
+                    OSeg::L(p) => s += &format!(" L {:08x} {:08x}", p.0.to_bits(), p.1.to_bits()),
+                    OSeg::C(a, b, c) => s += &format!(" C {:08x} {:08x} {:08x} {:08x} {:08x} {:08x}", a.0.to_bits(), a.1.to_bits(), b.0.to_bits(), b.1.to_bits(), c.0.to_bits(), c.1.to_bits()),
+                }
+            }
+            s
+        }).collect()
+    };
+    let impl_text = |out: &[Fig]| -> Vec<String> {
+        out.iter().map(|f| {
+            let mut s = format!("{:08x} {:08x}", f.start.0.to_bits(), f.start.1.to_bits());
+            assert!(!f.closed, "widened figures are open");
+            for sg in &f.segs {
+                match sg {
+                    Seg::L(p) => s += &format!(" L {:08x} {:08x}", p.0.to_bits(), p.1.to_bits()),
+                    Seg::C(a, b, c) => s += &format!(" C {:08x} {:08x} {:08x} {:08x} {:08x} {:08x}", a.0.to_bits(), a.1.to_bits(), b.0.to_bits(), b.1.to_bits(), c.0.to_bits(), c.1.to_bits()),
+                }
+            }
+            s
+        }).collect()
+    };
+    let line = |pts: &[(f32, f32)], closed: bool| Fig {
+        start: pts[0],
+        segs: pts[1..].iter().map(|p| Seg::L(*p)).collect(),
+        closed,
+    };
+    let id = [1.0f32, 0.0, 0.0, 1.0, 0.0, 0.0];
+    let cases: Vec<(Vec<Fig>, [f32; 6], f32, Join, [Cap; 2], &str)> = vec![
+        // simple left and right turns under the default miter of ten radii
+        (vec![line(&[(2.0, 2.0), (8.0, 2.0), (8.0, 8.0)], false)], id, 1.0, Join::Miter(10.0), [Cap::Flat; 2], "left turn"),
+        (vec![line(&[(2.0, 2.0), (8.0, 2.0), (8.0, -4.0)], false)], id, 1.0, Join::Miter(10.0), [Cap::Flat; 2], "right turn"),
+        // a hairpin past the miter limit: the clipped miter's two points
+        (vec![line(&[(2.0, 2.0), (12.0, 2.0), (2.2, 3.0)], false)], id, 1.0, Join::Miter(10.0), [Cap::Flat; 2], "hairpin clip"),
+        // an exact reversal extends both rails by the limit radii (D2D.WIDEN.TURN)
+        (vec![line(&[(2.0, 2.0), (8.0, 2.0), (2.0, 2.0)], false)], id, 1.0, Join::Miter(10.0), [Cap::Flat; 2], "reversal miter"),
+        (vec![line(&[(2.0, 2.0), (8.0, 2.0), (2.0, 2.0)], false)], id, 1.0, Join::Bevel, [Cap::Flat; 2], "reversal bevel"),
+        (vec![line(&[(2.0, 2.0), (8.0, 2.0), (2.0, 2.0)], false)], id, 1.0, Join::Round, [Cap::Flat; 2], "reversal round"),
+        // a nearly straight corner inside the parallel fuzz keeps walking
+        (vec![line(&[(2.0, 2.0), (8.0, 2.0), (14.0, 2.0000001)], false)], id, 1.0, Join::Miter(10.0), [Cap::Flat; 2], "near parallel"),
+        // a corner just outside the fuzz miters
+        (vec![line(&[(2.0, 2.0), (8.0, 2.0), (14.0, 2.002)], false)], id, 1.0, Join::Miter(10.0), [Cap::Flat; 2], "shallow miter"),
+        // round joins: a shallow turn as one cubic, a sharp one split at the bisector
+        (vec![line(&[(2.0, 2.0), (8.0, 2.0), (8.0, 8.0)], false)], id, 2.0, Join::Round, [Cap::Flat; 2], "round quarter left"),
+        (vec![line(&[(2.0, 2.0), (8.0, 2.0), (8.0, -4.0)], false)], id, 2.0, Join::Round, [Cap::Flat; 2], "round quarter right"),
+        (vec![line(&[(2.0, 2.0), (8.0, 2.0), (3.0, 4.5)], false)], id, 2.0, Join::Round, [Cap::Flat; 2], "round obtuse"),
+        // bevel and miter-or-bevel
+        (vec![line(&[(2.0, 2.0), (8.0, 2.0), (8.0, 8.0)], false)], id, 1.0, Join::Bevel, [Cap::Flat; 2], "bevel"),
+        (vec![line(&[(2.0, 2.0), (8.0, 2.0), (8.0, 8.0)], false)], id, 1.0, Join::MiterOrBevel(2.0), [Cap::Flat; 2], "miter-or-bevel wide"),
+        (vec![line(&[(2.0, 2.0), (12.0, 2.0), (2.2, 3.0)], false)], id, 1.0, Join::MiterOrBevel(2.0), [Cap::Flat; 2], "miter-or-bevel hairpin"),
+        // caps on open figures
+        (vec![line(&[(2.0, 2.0), (8.0, 2.0)], false)], id, 1.0, Join::Miter(10.0), [Cap::Square, Cap::Square], "square caps"),
+        (vec![line(&[(2.0, 2.0), (8.0, 2.0)], false)], id, 1.0, Join::Miter(10.0), [Cap::Round, Cap::Round], "round caps"),
+        (vec![line(&[(2.0, 2.0), (8.0, 2.0)], false)], id, 1.0, Join::Miter(10.0), [Cap::Triangle, Cap::Triangle], "triangle caps"),
+        (vec![line(&[(2.0, 2.0), (8.0, 2.0)], false)], id, 1.0, Join::Miter(10.0), [Cap::Flat, Cap::Round], "flat start round end"),
+        // a figure of degenerate segments only widens to its cap pair
+        (vec![line(&[(4.0, 4.0), (4.0, 4.0)], false)], id, 1.0, Join::Miter(10.0), [Cap::Square; 2], "degenerate cap pair"),
+        // closed figures: the seam corners like any other
+        (vec![line(&[(2.0, 2.0), (8.0, 2.0), (8.0, 8.0), (2.0, 8.0)], true)], id, 1.0, Join::Miter(10.0), [Cap::Flat; 2], "closed square"),
+        (vec![line(&[(2.0, 2.0), (8.0, 2.0), (5.0, 8.0)], true)], id, 2.5, Join::Round, [Cap::Flat; 2], "closed triangle round"),
+        // a degenerate side mid-figure relaxes the next join to one radius
+        (vec![line(&[(2.0, 2.0), (8.0, 2.0), (8.0, 2.0), (8.0, 8.0)], false)], id, 1.0, Join::Miter(10.0), [Cap::Flat; 2], "degenerate mid"),
+        (vec![line(&[(2.0, 2.0), (8.0, 2.0), (8.0, 2.0), (4.0, 2.5)], false)], id, 1.0, Join::Miter(10.0), [Cap::Flat; 2], "degenerate sharp"),
+        // multi-segment figures
+        (vec![line(&[(2.0, 2.0), (8.0, 2.0), (8.0, 8.0), (2.0, 8.0), (2.0, 2.0)], false)], id, 1.0, Join::Miter(10.0), [Cap::Flat; 2], "spiral"),
+        // elliptic pens: anisotropic and negative-determinant matrices
+        (vec![line(&[(2.0, 2.0), (8.0, 2.0), (8.0, 8.0)], false)], [2.0, 0.0, 0.0, 0.5, 0.0, 0.0], 1.0, Join::Miter(10.0), [Cap::Flat; 2], "ellipse pen"),
+        (vec![line(&[(2.0, 2.0), (8.0, 2.0), (8.0, 8.0)], false)], [1.0, 0.5, 0.25, 1.0, 0.0, 0.0], 1.0, Join::Round, [Cap::Flat; 2], "shear pen round"),
+        (vec![line(&[(2.0, 2.0), (8.0, 2.0), (8.0, 8.0)], false)], [-1.0, 0.0, 0.0, 1.0, 0.0, 0.0], 1.0, Join::Miter(10.0), [Cap::Flat; 2], "flipped pen"),
+        // negative width widens by its absolute value
+        (vec![line(&[(2.0, 2.0), (8.0, 2.0), (8.0, 8.0)], false)], id, -2.0, Join::Miter(10.0), [Cap::Flat; 2], "negative width"),
+        // a thin miter limit of one
+        (vec![line(&[(2.0, 2.0), (8.0, 2.0), (8.0, 8.0)], false)], id, 1.0, Join::Miter(1.0), [Cap::Flat; 2], "miter one"),
+        (vec![line(&[(2.0, 2.0), (12.0, 2.0), (2.2, 3.0)], false)], id, 1.0, Join::Miter(1.0), [Cap::Flat; 2], "miter one hairpin"),
+        // round reversal on an ellipse pen
+        (vec![line(&[(2.0, 2.0), (8.0, 2.0), (2.0, 2.0)], false)], [2.0, 0.0, 0.0, 0.5, 0.0, 0.0], 1.0, Join::Round, [Cap::Flat; 2], "ellipse reversal round"),
+        // caps on elliptic pens
+        (vec![line(&[(2.0, 2.0), (8.0, 2.0)], false)], [1.0, 0.5, 0.25, 1.0, 0.0, 0.0], 1.0, Join::Miter(10.0), [Cap::Round, Cap::Square], "shear caps"),
+          // a reversal at a miter limit of one radius extends the rails by one radius
+        (vec![line(&[(2.0, 2.0), (8.0, 2.0), (2.0, 2.0)], false)], id, 1.0, Join::Miter(1.0), [Cap::Flat; 2], "reversal miter one"),
+        // a degenerate side relaxes the reversal's join to one radius
+        (vec![line(&[(2.0, 2.0), (8.0, 2.0), (8.0, 2.0), (2.0, 2.0)], false)], id, 1.0, Join::Miter(10.0), [Cap::Flat; 2], "degenerate reversal"),
+        // a shallow reversal within the fuzz of an elliptic pen
+        (vec![line(&[(2.0, 2.0), (8.0, 2.0), (2.0, 2.0)], false)], [2.0, 0.0, 0.0, 0.5, 0.0, 0.0], 1.0, Join::Miter(1.0), [Cap::Flat; 2], "elliptic reversal one"),
+    ];
+    let mut cubic_corners = 0usize;
+    for (figs, m, w, join, caps, name) in &cases {
+        let style = Stroke { caps: *caps, join: *join };
+        let got = widen_with_style(figs, false, m, *w, 0.25, style).unwrap();
+        let want = owiden(figs, false, m, *w, 0.25, convert_join(*join), caps.map(convert_cap));
+        let got_text = impl_text(&got);
+        let want_text = figs_of(want);
+        assert_eq!(got_text, want_text, "widened lines: {name}");
+        if got_text.iter().any(|t| t.contains(" C ")) {
+            cubic_corners += 1;
+        }
+    }
+    assert!(cubic_corners >= 6, "round corners produce cubics in {cubic_corners} cases");
+
+
+    // FORCE_ROUND_LINE_JOIN figures corner with round joins throughout and drop zero-length
+    // sides in source coordinates before the transform can round their endpoints apart.
+    let round_cases: Vec<(Vec<Fig>, [f32; 6], f32, [Cap; 2], &str)> = vec![
+        (vec![line(&[(2.0, 2.0), (8.0, 2.0), (8.0, 8.0), (2.0, 8.0)], false)], id, 1.0, [Cap::Flat; 2], "round polyline"),
+        (vec![line(&[(2.0, 2.0), (8.0, 2.0), (8.0, 2.0), (8.0, 8.0)], false)], id, 1.0, [Cap::Flat; 2], "round degenerate side"),
+        (vec![line(&[(2.0, 2.0), (8.0, 2.0), (2.0, 2.0)], false)], id, 1.0, [Cap::Flat; 2], "round reversal"),
+        (vec![line(&[(2.0, 2.0), (8.0, 2.0), (8.0, 8.0)], true)], id, 2.0, [Cap::Flat; 2], "round closed"),
+    ];
+    for (figs, m, w, caps, name) in &round_cases {
+        let style = Stroke { caps: *caps, join: Join::Miter(10.0) };
+        let got = widen_with_style(figs, true, m, *w, 0.25, style).unwrap();
+        let want = owiden(figs, true, m, *w, 0.25, OJoin::Miter(10.0), caps.map(convert_cap));
+        assert_eq!(impl_text(&got), figs_of(want), "round widening: {name}");
+    }
+
+    // Curve witnesses: cubics flattened and offset along their own tangents, tight turns
+    // refined along their chords, degenerate cubics skipped like degenerate lines.
+    let cubic = |start: (f32, f32), a: (f32, f32), b: (f32, f32), c: (f32, f32), closed: bool| Fig {
+        start,
+        segs: vec![Seg::C(a, b, c)],
+        closed,
+    };
+    let curve_cases: Vec<(Vec<Fig>, [f32; 6], f32, Join, [Cap; 2], &str)> = vec![
+        // an open arc of moderate curvature
+        (vec![cubic((2.0, 4.0), (4.0, 0.5), (8.0, 0.5), (10.0, 4.0), false)], id, 1.0, Join::Miter(10.0), [Cap::Flat; 2], "arc"),
+        // a hook turning back on itself, gentler than the pen: plain offsets
+        (vec![cubic((2.0, 2.0), (12.0, 2.0), (12.0, 6.0), (3.0, 6.0), false)], id, 2.0, Join::Miter(10.0), [Cap::Flat; 2], "hook"),
+        // a turn tighter than the pen: the refinement goes along the chord with RoundTo
+        (vec![cubic((4.0, 4.0), (6.0, 4.0), (6.0, 5.0), (4.0, 5.0), false)], id, 4.0, Join::Miter(10.0), [Cap::Flat; 2], "tight hook"),
+        (vec![cubic((4.0, 4.0), (5.0, 4.0), (5.0, 4.5), (4.0, 4.5), false)], id, 4.0, Join::Miter(10.0), [Cap::Flat; 2], "tighter hook"),
+        // the same turn under a round join and an elliptic pen
+        (vec![cubic((4.0, 4.0), (6.0, 4.0), (6.0, 5.0), (4.0, 5.0), false)], id, 4.0, Join::Round, [Cap::Flat; 2], "tight hook round"),
+        (vec![cubic((4.0, 4.0), (6.0, 4.0), (6.0, 5.0), (4.0, 5.0), false)], [2.0, 0.0, 0.0, 0.5, 0.0, 0.0], 4.0, Join::Miter(10.0), [Cap::Flat; 2], "tight hook elliptic"),
+        // a cusp: the tangent reverses within the curve
+        (vec![cubic((2.0, 6.0), (10.0, 6.0), (2.0, 2.0), (10.0, 2.0), false)], id, 1.5, Join::Miter(10.0), [Cap::Flat; 2], "cusp"),
+        // a cubic with a zero end tangent falls back along its controls
+        (vec![cubic((2.0, 2.0), (4.0, 0.5), (8.0, 8.0), (8.0, 8.0), false)], id, 1.0, Join::Miter(10.0), [Cap::Flat; 2], "zero end tangent"),
+        // a skipped cubic retains the vertex and relaxes the next join
+        (vec![Fig {
+            start: (2.0, 2.0),
+            segs: vec![
+                Seg::L((8.0, 2.0)),
+                Seg::C((8.0, 2.0), (8.0, 2.0), (8.0, 2.0)),
+                Seg::L((8.0, 8.0)),
+            ],
+            closed: false,
+        }], id, 1.0, Join::Miter(10.0), [Cap::Flat; 2], "skipped cubic"),
+        // lines and curves mixed
+        (vec![Fig {
+            start: (2.0, 2.0),
+            segs: vec![
+                Seg::L((6.0, 2.0)),
+                Seg::C((8.0, 2.0), (10.0, 4.0), (10.0, 6.0)),
+                Seg::L((4.0, 8.0)),
+            ],
+            closed: false,
+        }], id, 1.0, Join::Miter(10.0), [Cap::Flat; 2], "mixed"),
+        // a closed curve figure corners at its seam
+        (vec![Fig {
+            start: (2.0, 4.0),
+            segs: vec![
+                Seg::C((4.0, 1.0), (8.0, 1.0), (10.0, 4.0)),
+                Seg::C((8.0, 7.0), (4.0, 7.0), (2.0, 4.0)),
+            ],
+            closed: true,
+        }], id, 1.0, Join::Miter(10.0), [Cap::Flat; 2], "closed lens"),
+        // curves under an elliptic pen
+        (vec![cubic((2.0, 4.0), (4.0, 0.5), (8.0, 0.5), (10.0, 4.0), false)], [2.0, 0.0, 0.0, 0.5, 0.0, 0.0], 1.0, Join::Miter(10.0), [Cap::Flat; 2], "elliptic arc"),
+        (vec![cubic((2.0, 2.0), (12.0, 2.0), (12.0, 6.0), (3.0, 6.0), false)], [1.0, 0.5, 0.25, 1.0, 0.0, 0.0], 1.0, Join::Round, [Cap::Flat; 2], "sheared hook round"),
+        // round joins into and out of curves
+        (vec![Fig {
+            start: (2.0, 2.0),
+            segs: vec![
+                Seg::L((6.0, 2.0)),
+                Seg::C((8.0, 2.0), (10.0, 4.0), (10.0, 6.0)),
+                Seg::L((4.0, 8.0)),
+            ],
+            closed: false,
+        }], id, 2.0, Join::Round, [Cap::Flat; 2], "round mixed"),
+        // caps on curves
+        (vec![cubic((2.0, 4.0), (4.0, 0.5), (8.0, 0.5), (10.0, 4.0), false)], id, 1.0, Join::Miter(10.0), [Cap::Round, Cap::Square], "capped arc"),
+    ];
+    let mut refined = 0usize;
+    for (figs, m, w, join, caps, name) in &curve_cases {
+        let style = Stroke { caps: *caps, join: *join };
+        let got = widen_with_style(figs, false, m, *w, 0.25, style).unwrap();
+        let want = owiden_curved(figs, false, m, *w, 0.25, convert_join(*join), caps.map(convert_cap));
+        let got_text = impl_text(&got);
+        let want_text = figs_of(want);
+        assert_eq!(got_text, want_text, "widened curves: {name}");
+        // count figures whose left rail carries the refinement's closed pie (dense cubics)
+        if got_text.iter().any(|t| t.matches(" C ").count() >= 3) {
+            refined += 1;
+        }
+    }
+    assert!(refined >= 1, "tight turns refine in {refined} cases");
+}
+
+/// The rectangle fast path is exact: the box reordered, grown by f32(|w| 0.5), the corners
+/// mitered as a plain grown rectangle at a limit of sqrt(2) radii or more, cut diagonally
+/// below it by (f32(limit) sqrt(2) - 1)+ half-widths, beveled flat for bevel, miter-or-bevel
+/// below the limit and NaN limits, rounded as the round-join cubics, and the box shrunk by
+/// the half width when both axes stay positive. The independent oracle rebuilds every figure
+/// bit-for-bit over a lattice of boxes, widths, and joins.
+#[test]
+fn widened_rectangles_follow_fast_path_bit_exact() {
+    use kikizake::model::d2d::{widen_rect, Fig, Seg};
+    use kikizake::model::d2dwiden::Join;
+
+    fn olo(a: f32, b: f32) -> f32 {
+        if b < a { b } else { a }
+    }
+    fn ohi(a: f32, b: f32) -> f32 {
+        if a > b { a } else { b }
+    }
+    fn osingle(v: f64) -> f32 {
+        v as f32
+    }
+    let orect = |l: f32, t: f32, r: f32, b: f32| Fig {
+        start: (l, t),
+        segs: vec![Seg::L((r, t)), Seg::L((r, b)), Seg::L((l, b))],
+        closed: true,
+    };
+    let orrect_points = |l: f32, t: f32, r: f32, b: f32, rx: f32, ry: f32| -> [(f32, f32); 16] {
+        const IN: f64 = 0.44771525016920655;
+        let half_x = 0.5 * (r - l);
+        let half_y = 0.5 * (b - t);
+        let rx = if half_x < rx { half_x } else { rx };
+        let ry = if half_y < ry { half_y } else { ry };
+        let kx = osingle(f64::from(rx) * IN);
+        let ky = osingle(f64::from(ry) * IN);
+        [
+            (l, t + ry), (l, t + ky), (l + kx, t), (l + rx, t),
+            (r - rx, t), (r - kx, t), (r, t + ky), (r, t + ry),
+            (r, b - ry), (r, b - ky), (r - kx, b), (r - rx, b),
+            (l + rx, b), (l + kx, b), (l, b - ky), (l, b - ry),
+        ]
+    };
+    let orrect_fig = |p: [(f32, f32); 16]| -> Fig {
+        let mut segs = Vec::new();
+        for k in 0..4 {
+            segs.push(Seg::C(p[4 * k + 1], p[4 * k + 2], p[4 * k + 3]));
+            if k < 3 {
+                segs.push(Seg::L(p[4 * k + 4]));
+            }
+        }
+        Fig { start: p[0], segs, closed: true }
+    };
+    let owiden_rect = |rect: [f32; 4], w: f32, join: Join| -> Vec<(bool, Fig)> {
+        let [l, t, r, b] = rect;
+        let (l, t, r, b) = (olo(l, r), olo(t, b), ohi(l, r), ohi(t, b));
+        let hw = w.abs() * 0.5;
+        let outer_at = |offset: f32| {
+            let p = [
+                (l - hw, t - offset), (l - offset, t - hw), (r + offset, t - hw), (r + hw, t - offset),
+                (r + hw, b + offset), (r + offset, b + hw), (l - offset, b + hw), (l - hw, b + offset),
+            ];
+            let [start, rest @ ..] = p;
+            Fig { start, segs: rest.into_iter().map(Seg::L).collect(), closed: true }
+        };
+        let corner_limit = std::f64::consts::SQRT_2;
+        let outer = match join {
+            Join::Round => orrect_fig(orrect_points(l - hw, t - hw, r + hw, b + hw, hw, hw)),
+            Join::Bevel => outer_at(0.0),
+            Join::MiterOrBevel(limit) if limit.is_nan() || limit < corner_limit => outer_at(0.0),
+            Join::Miter(limit) if limit < corner_limit => {
+                let cut = ((limit as f32) * std::f32::consts::SQRT_2 - 1.0).max(0.0) * hw;
+                outer_at(cut)
+            }
+            Join::Miter(_) | Join::MiterOrBevel(_) => orect(l - hw, t - hw, r + hw, b + hw),
+        };
+        let mut figs = vec![(join == Join::Round, outer)];
+        if r - l > w.abs() && b - t > w.abs() {
+            figs.push((false, orect(l + hw, t + hw, r - hw, b - hw)));
+        }
+        figs
+    };
+    let hexfigs = |figs: &[(bool, Fig)]| -> Vec<String> {
+        figs.iter().map(|(rounded, f)| {
+            let mut s = format!("{} {:08x} {:08x}", u8::from(*rounded), f.start.0.to_bits(), f.start.1.to_bits());
+            for sg in &f.segs {
+                match sg {
+                    Seg::L(p) => s += &format!(" L {:08x} {:08x}", p.0.to_bits(), p.1.to_bits()),
+                    Seg::C(a, b, c) => s += &format!(" C {:08x} {:08x} {:08x} {:08x} {:08x} {:08x}", a.0.to_bits(), a.1.to_bits(), b.0.to_bits(), b.1.to_bits(), c.0.to_bits(), c.1.to_bits()),
+                }
+            }
+            s += &format!(" closed {}", u8::from(f.closed));
+            s
+        }).collect()
+    };
+    let joins = [
+        Join::Miter(10.0),
+        Join::Miter(1.0),
+        Join::Miter(1.4142135),
+        Join::Miter(1.42),
+        Join::Miter(1.45),
+        Join::Bevel,
+        Join::Round,
+        Join::MiterOrBevel(10.0),
+        Join::MiterOrBevel(1.0),
+        Join::MiterOrBevel(1.42),
+        Join::MiterOrBevel(f64::NAN),
+    ];
+    let rects = [
+        [2.0f32, 2.0, 8.0, 8.0],
+        [8.0, 8.0, 2.0, 2.0],
+        [2.0, 2.0, 4.0, 3.0],
+    ];
+    let mut insets = 0usize;
+    let mut count = 0usize;
+    for rect in rects {
+        for w in [1.0f32, 2.0, 3.0, 10.0, -2.0] {
+            for join in joins {
+                let got = widen_rect(rect, w, join);
+                let want = owiden_rect(rect, w, join);
+                assert_eq!(hexfigs(&got), hexfigs(&want), "rect {rect:?} w {w}");
+                count += 1;
+                if got.len() == 2 {
+                    insets += 1;
+                }
+            }
+        }
+    }
+    assert!(count >= 100, "lattice {count}");
+    assert!(insets >= 10, "insets {insets}");
+}
+
+
+/// The widener flattens cubics with the same forward differences in f64: the oracle of
+/// cubic_flattening_forward_differences_are_bit_exact instantiated at f64, lattice over
+/// curved, straight, cusped and tight cubics, tolerances above and below the halving floor.
+/// Widening rejects nonfinite transforms exactly as measured: a nonfinite linear part in any
+/// of the four positions yields the empty winding sink with no error regardless of the pen; a
+/// nonfinite translation is D2DERR_BAD_NUMBER when the pen is usable, but the empty winding
+/// sink when the transform squashes the pen away.
+#[test]
+fn widen_rejects_nonfinite_transforms_bit_exact() {
+    use kikizake::model::d2d::{Geom, widen_path_text};
+    let g = Geom::Rect([1.0, 1.0, 5.0, 4.0]);
+    let empty = " F 1";
+    for pos in 0..4 {
+        for bad in [f32::INFINITY, f32::NEG_INFINITY, f32::NAN] {
+            let mut m = [1.0f32, 0.0, 0.0, 1.0, 0.0, 0.0];
+            m[pos] = bad;
+            let (text, code) = widen_path_text(&g, 2.0, 0.25, Some(&m), None).unwrap();
+            assert_eq!((text.as_str(), code), (empty, 0), "linear position {pos} {bad}");
+        }
+    }
+    for pos in 4..6 {
+        let mut m = [1.0f32, 0.0, 0.0, 1.0, 0.0, 0.0];
+        m[pos] = f32::NAN;
+        let (text, code) = widen_path_text(&g, 2.0, 0.25, Some(&m), None).unwrap();
+        assert_eq!((text.as_str(), code), ("", 0x88990011), "translation {pos} usable pen");
+    }
+    let squashed = [0.0f32, 0.0, 0.0, 0.0, f32::NAN, 0.0];
+    let (text, code) = widen_path_text(&g, 2.0, 0.25, Some(&squashed), None).unwrap();
+    assert_eq!((text.as_str(), code), (empty, 0), "unusable pen");
+    let id = [1.0f32, 0.0, 0.0, 1.0, 0.0, 0.0];
+    let (text, code) = widen_path_text(&g, 2.0, 0.25, Some(&id), None).unwrap();
+    assert_eq!(code, 0);
+    assert!(text.len() > empty.len(), "a finite widen produces geometry");
+}
+
+#[test]
+fn cubic_flattening_f64_is_bit_exact() {
+    use kikizake::model::d2d::flatten_t;
+    type V = [f64; 2];
+    let add = |a: V, b: V| [a[0] + b[0], a[1] + b[1]];
+    let sub = |a: V, b: V| [a[0] - b[0], a[1] - b[1]];
+    let sc = |a: V, k: f64| [a[0] * k, a[1] * k];
+    let norm = |a: V| {
+        let (x, y) = (a[0].abs(), a[1].abs());
+        if x > y { x } else { y }
+    };
+    let flatten_ref = |b: [V; 4], tolerance: f64| -> Vec<(V, V)> {
+        let tol = if tolerance >= 0.0 { tolerance } else { 0.0 } * 6.0;
+        let quarter = tol * 0.25;
+        let [b0, b1, b2, b3] = b;
+        let mut e0 = b0;
+        let mut e1 = sub(b3, b0);
+        let mut e2 = sc(add(sub(b1, sc(b2, 2.0)), b3), 6.0);
+        let mut e3 = sc(add(sub(b0, sc(b1, 2.0)), b2), 6.0);
+        let mut steps = 1u32;
+        let mut size = 1.0f64;
+        const MIN: f64 = 1.0 / 1024.0;
+        macro_rules! halve {
+            () => {{
+                e2 = sc(add(e2, e3), 0.125);
+                e1 = sc(sub(e1, e2), 0.5);
+                e3 = sc(e3, 0.25);
+                steps *= 2;
+                size *= 0.5;
+            }};
+        }
+        while (norm(e2) > tol || norm(e3) > tol) && size > MIN {
+            halve!();
+        }
+        let mut out = Vec::new();
+        while steps > 1 {
+            e0 = add(e0, e1);
+            let ptv = e2;
+            e1 = add(e1, ptv);
+            e2 = sub(add(e2, ptv), e3);
+            e3 = ptv;
+            let tangent = sub(sub(sc(e1, 6.0), e2), sc(e3, 2.0));
+            out.push((e0, tangent));
+            steps -= 1;
+            if norm(e2) > tol && size > MIN {
+                halve!();
+            } else {
+                while steps % 2 == 0 {
+                    let tmp = sub(sc(e2, 2.0), e3);
+                    if ![e3[0].abs(), e3[1].abs(), tmp[0].abs(), tmp[1].abs()].into_iter().all(|v| v <= quarter) {
+                        break;
+                    }
+                    e1 = add(sc(e1, 2.0), e2);
+                    e3 = sc(e3, 4.0);
+                    e2 = sc(tmp, 4.0);
+                    steps /= 2;
+                    size *= 2.0;
+                }
+            }
+        }
+        out
+    };
+    let mut cases = vec![
+        [[0.0, 0.0], [0.0, 0.0], [1.0, 1.0], [1.0, 1.0]],
+        [[0.0, 0.0], [0.0, 1.0], [1.0, 1.0], [1.0, 0.0]],
+        [[-1.0, 0.0], [0.0, 2.0], [2.0, -2.0], [3.0, 0.0]],
+        [[4.0, 4.0], [6.0, 4.0], [6.0, 5.0], [4.0, 5.0]],
+        [[0.5, -0.5], [0.5, 0.5], [-0.5, -0.5], [-0.5, 0.5]],
+        [[2.0, 6.0], [10.0, 6.0], [2.0, 2.0], [10.0, 2.0]],
+    ];
+    for n in 0..16u32 {
+        let v = |k: u32| (((n >> k) & 3) as f64 - 1.5) * 0.5;
+        cases.push([[v(0), v(2)], [v(4), v(6)], [v(8), v(10)], [v(12), v(14)]]);
+    }
+    let mut count = 0usize;
+    for b in cases {
+        for tol in [1.0f64, 0.25, 0.03125, 0.0, -1.0, 1e-9] {
+            let got = flatten_t(b, tol);
+            let want = flatten_ref(b, tol);
+            assert_eq!(got.len(), want.len(), "len {b:?} {tol}");
+            for ((gp, _, gt), (wp, wt)) in pairs::zip_eq(got.iter(), want.iter()) {
+                assert_eq!((gp[0].to_bits(), gp[1].to_bits()), (wp[0].to_bits(), wp[1].to_bits()), "point {b:?} {tol}");
+                assert_eq!((gt[0].to_bits(), gt[1].to_bits()), (wt[0].to_bits(), wt[1].to_bits()), "tangent {b:?} {tol}");
+            }
+            count += 1;
+        }
+    }
+    assert!(count >= 60, "lattice {count}");
+}
+
+
 #[test]
 fn gradient_native_case_matrix_is_exact() {
     fitted();

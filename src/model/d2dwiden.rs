@@ -42,7 +42,7 @@ enum DSeg {
 
 /// the line join at a corner
 #[derive(Clone, Copy, PartialEq)]
-pub(super) enum Join {
+pub enum Join {
     /// MITER with this limit (in pen radii)
     Miter(f64),
     Bevel,
@@ -64,9 +64,9 @@ impl Join {
 }
 
 #[derive(Clone, Copy)]
-pub(super) struct Stroke {
-    pub(super) caps: [Cap; 2],
-    pub(super) join: Join,
+pub struct Stroke {
+    pub caps: [Cap; 2],
+    pub join: Join,
 }
 
 pub(super) struct DashPattern<'a> {
@@ -121,7 +121,7 @@ impl DashContour {
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
-pub(super) enum Cap {
+pub enum Cap {
     Flat,
     Square,
     Round,
@@ -158,7 +158,7 @@ impl Cap {
 
 /// the pen's shape in device space
 #[derive(Clone, Copy)]
-enum Shape {
+pub enum Shape {
     /// a circle of radius R: radius vectors are device vectors
     Circle,
     /// an ellipse, the unit circle through M (row 0 negated when M turns over), with its inverse:
@@ -166,15 +166,15 @@ enum Shape {
     Ellipse { m: [f64; 4], inv: [f64; 4] },
 }
 
-struct Pen {
-    r: f64,
-    refine: f64,
-    shape: Shape,
+pub struct Pen {
+    pub r: f64,
+    pub refine: f64,
+    pub shape: Shape,
 }
 
 impl Pen {
     /// radiusVector: v (a device tangent) in the pen's space at the pen's radius
-    fn rad(&self, v: V) -> V {
+    pub fn rad(&self, v: V) -> V {
         let u = match self.shape {
             Shape::Circle => v,
             Shape::Ellipse { inv, .. } => ((v.1 * inv[2]) + (v.0 * inv[0]), (v.1 * inv[3]) + (v.0 * inv[1])),
@@ -185,7 +185,7 @@ impl Pen {
 
     /// a turn of 90 degrees, in device space: the offset of a radius vector (rail 0 p - off,
     /// rail 1 p + off)
-    fn off(&self, rad: V) -> V {
+    pub fn off(&self, rad: V) -> V {
         let q = (-rad.1, rad.0);
         match self.shape {
             Shape::Circle => q,
@@ -194,7 +194,7 @@ impl Pen {
     }
 
     /// penVec: a radius vector in device space
-    fn vec(&self, rad: V) -> V {
+    pub fn vec(&self, rad: V) -> V {
         match self.shape {
             Shape::Circle => rad,
             Shape::Ellipse { m, .. } => ((rad.0 * m[0]) + (rad.1 * m[2]), (rad.1 * m[3]) + (rad.0 * m[1])),
@@ -519,7 +519,7 @@ fn curve_transform(m: &M, (x, y): P) -> V {
     (f64::from(p.0), f64::from(p.1))
 }
 
-fn make_pen(m: &M, w: f32, tol: f64) -> Res<Option<Pen>> {
+pub fn make_pen(m: &M, w: f32, tol: f64) -> Res<Option<Pen>> {
     let hw = w.abs() * 0.5;
     let pm = [hw * m[0], hw * m[1], hw * m[2], hw * m[3]];
     // Rmax, the pen ellipse's largest semi-axis, in f32
@@ -582,7 +582,7 @@ pub fn widen(figs: &[Fig], round: bool, m: &M, w: f32, tol: f32) -> Res<Vec<Fig>
     widen_with_style(figs, round, m, w, tol, Stroke { caps: [Cap::Flat; 2], join: Join::Miter(10.0) })
 }
 
-pub(super) fn widen_with_style(figs: &[Fig], round: bool, m: &M, w: f32, tol: f32, style: Stroke) -> Res<Vec<Fig>> {
+pub fn widen_with_style(figs: &[Fig], round: bool, m: &M, w: f32, tol: f32, style: Stroke) -> Res<Vec<Fig>> {
     Ok(widen_stroke(figs, round, m, w, tol, style)?.0)
 }
 

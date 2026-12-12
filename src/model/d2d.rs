@@ -646,7 +646,7 @@ impl Simplification {
     }
 }
 
-fn widen_rect([l, t, r, b]: [f32; 4], w: f32, join: super::d2dwiden::Join) -> Vec<(bool, Fig)> {
+pub fn widen_rect([l, t, r, b]: [f32; 4], w: f32, join: super::d2dwiden::Join) -> Vec<(bool, Fig)> {
     use super::d2dwiden::Join;
     let (l, t, r, b) = (lo(l, r), lo(t, b), hi(l, r), hi(t, b));
     let hw = w.abs() * 0.5;
@@ -703,7 +703,7 @@ fn widen_text(g: &Geom, w: f32, tol: f32, world: Option<&M>, style: Option<super
     widen_path_text(g, w, tol, world, style)
 }
 
-fn widen_path_text(g: &Geom, w: f32, tol: f32, world: Option<&M>, style: Option<super::d2dwiden::Stroke>) -> Res<(String, u32)> {
+pub fn widen_path_text(g: &Geom, w: f32, tol: f32, world: Option<&M>, style: Option<super::d2dwiden::Stroke>) -> Res<(String, u32)> {
     let invalid_number = |m: &M| {
         hit(clause::D2D_WIDEN);
         if super::d2dwiden::has_pen(m, w, tol).map_err(|_| Fail::Unmodeled(open::D2D_SIMP))? {

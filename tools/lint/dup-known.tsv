@@ -13,3 +13,5 @@ exact	src/model/d2d.rs#Hfd::double	tests/laws_d2d.rs#H::double	independent oracl
 exact	src/model/d2d.rs#Hfd::lazy_halve	tests/laws_d2d.rs#H::lazy	independent oracle: the law must not call the model arithmetic it checks
 exact	src/model/d2d.rs#Hfd::steady	tests/laws_d2d.rs#H::steady	independent oracle: the law must not call the model arithmetic it checks
 exact	src/model/d2d.rs#Hfd::untransform	tests/laws_d2d.rs#H::untransform	independent oracle: the law must not call the model arithmetic it checks
+exact	src/model/d2dwiden.rs#bezier_distance	tests/laws_d2d.rs#obezier_distance	independent oracle: the law must not call the model arithmetic it checks
+exact	src/model/d2dwiden.rs#tangents	tests/laws_d2d.rs#otangents	independent oracle: the law must not call the model arithmetic it checks

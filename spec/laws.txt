@@ -1558,6 +1558,11 @@ tests/laws_opengl.rs::polygon_quads_and_strips_are_exactly_clipped_triangle_fans
 tests/laws_opengl.rs::initial_rgba_lighting_bits_are_exact exhaustive GL.LIGHTING
 tests/laws_opengl.rs::initial_color_index_lighting_indices_are_exact exhaustive GL.LIGHTING
 tests/laws_d2d.rs::round_widening_special_case_sink_is_bit_exact exhaustive D2D.WIDEN.ROUND
+tests/laws_d2d.rs::widen_pen_construction_is_exact exhaustive D2D.WIDEN.PEN
+tests/laws_d2d.rs::widened_lines_follow_pen_walk_bit_exact exhaustive D2D.WIDEN D2D.WIDEN.TURN D2D.WIDEN.ARC D2D.WIDEN.CURVE
+tests/laws_d2d.rs::widened_rectangles_follow_fast_path_bit_exact exhaustive D2D.WIDEN
+tests/laws_d2d.rs::widen_rejects_nonfinite_transforms_bit_exact exhaustive D2D.WIDEN
+tests/laws_d2d.rs::cubic_flattening_f64_is_bit_exact exhaustive D2D.WIDEN.CURVE
 tests/laws_opengl.rs::smooth_triangle_color_planes_are_exact exhaustive GL.RASTER.INTERPOLATE.COLOR
 tests/laws_opengl.rs::clipped_triangle_color_interpolation_matches_independent_fan exhaustive GL.RASTER.INTERPOLATE.COLOR
 tests/laws_opengl.rs::smooth_polygon_fog_happens_at_corners_before_interpolation exhaustive GL.RASTER.INTERPOLATE.COLOR
