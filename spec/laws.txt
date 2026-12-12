@@ -321,13 +321,13 @@ tests/laws_opengl.rs::fast_aa_line_colors_stay_between_the_ends pbt GL.RASTER.LI
 tests/laws_opengl.rs::fast_aa_line_pairs_weigh_one_pixel pbt GL.RASTER.LINE.SMOOTH.BLEND
 tests/laws_opengl.rs::cut_lines_end_on_the_plane pbt GL.RASTER.INTERPOLATE.LINE
 tests/laws_opengl.rs::aa_triangles_ignore_the_corner_order pbt GL.POLYGON.SMOOTH
-tests/laws_opengl.rs::smooth_polygon_coverage_alpha_and_blend_are_exact exhaustive GL.POLYGON.SMOOTH
-tests/laws_opengl.rs::smooth_polygon_colors_come_from_the_covered_box_center exhaustive GL.POLYGON.SMOOTH
-tests/laws_opengl.rs::smooth_polygon_depth_plane_truncates_exactly exhaustive GL.POLYGON.SMOOTH
-tests/laws_opengl.rs::smooth_polygon_color_index_coverage_bits_are_exact exhaustive GL.POLYGON.SMOOTH
-tests/laws_opengl.rs::smooth_polygon_degenerate_snap_dropping_is_exact exhaustive GL.POLYGON.SMOOTH
-tests/laws_opengl.rs::smooth_polygon_quad_and_fan_triangulation_is_exact exhaustive GL.POLYGON.SMOOTH
-tests/laws_opengl.rs::smooth_polygon_culling_and_coverage_alpha_test_are_exact exhaustive GL.POLYGON.SMOOTH
+tests/laws_opengl.rs::smooth_polygon_coverage_alpha_and_blend_are_exact exhaustive GL.POLYGON.SMOOTH | five fixed triangle/color cases x both AA grids (4x4 and 8x8), every covered pixel compared
+tests/laws_opengl.rs::smooth_polygon_colors_come_from_the_covered_box_center exhaustive GL.POLYGON.SMOOTH | the fixed triangle/color case set x the 4x4 sample grid
+tests/laws_opengl.rs::smooth_polygon_depth_plane_truncates_exactly exhaustive GL.POLYGON.SMOOTH | the fixed corner case set x the 4x4 sample grid
+tests/laws_opengl.rs::smooth_polygon_color_index_coverage_bits_are_exact exhaustive GL.POLYGON.SMOOTH | the fixed triangle/index case set x the 4x4 sample grid
+tests/laws_opengl.rs::smooth_polygon_degenerate_snap_dropping_is_exact exhaustive GL.POLYGON.SMOOTH | sizes 0.02..0.4 x x/y offsets in sixths of a pixel step 0.03
+tests/laws_opengl.rs::smooth_polygon_quad_and_fan_triangulation_is_exact exhaustive GL.POLYGON.SMOOTH | the fixed quad/polygon vertex sets x the 256 texel positions
+tests/laws_opengl.rs::smooth_polygon_culling_and_coverage_alpha_test_are_exact exhaustive GL.POLYGON.SMOOTH | the winding/culling case set x the fixed triangle
 tests/laws_opengl.rs::aa_triangles_share_a_diagonal pbt GL.POLYGON.SMOOTH
 tests/laws_opengl.rs::aa_planes_of_one_value_hold_it pbt GL.POLYGON.SMOOTH
 tests/laws_opengl.rs::convex_outlines_cross_a_plane_at_most_twice pbt GL.RASTER.CLIP.XY
@@ -1119,9 +1119,9 @@ src/model/opengl.rs::stipple_preserves_every_other_packed_bit exhaustive GL.POLY
 tests/laws_opengl.rs::polygon_stipple_pack_unpack pbt GL.POLYGON.STIPPLE.PATTERN
 src/model/opengl_pixelmap.rs::all_unsigned_short_map_entries_round_trip exhaustive GL.PIXELMAP | every 16-bit word (all 65536) x integer and float map paths
 tests/laws_opengl.rs::pixel_map_queries_preserve_entries_and_query_tail pbt GL.PIXELMAP
-tests/laws_opengl.rs::bitmap_every_byte_in_both_orders exhaustive GL.BITMAP
+tests/laws_opengl.rs::bitmap_every_byte_in_both_orders exhaustive GL.BITMAP | every byte value 0..255 x both bit orders
 tests/laws_opengl.rs::bitmap_unpack_skip_and_width pbt GL.BITMAP
-tests/laws_opengl.rs::copy_pixels_every_overlapping_byte exhaustive GL.COPYPIXELS
+tests/laws_opengl.rs::copy_pixels_every_overlapping_byte exhaustive GL.COPYPIXELS | every byte pattern 0..255 x both overlap directions
 tests/laws_opengl.rs::copy_pixels_region_uses_original_source pbt GL.COPYPIXELS
 tests/laws_gdicurve.rs::empty_box_preserves_open_figure pbt GDI.PATH.EMPTYBOX
 spec/tla/GdiPathEmpty.tla::EmptyNext tla GDI.PATH.EMPTYBOX
@@ -1132,49 +1132,49 @@ tests/laws_opengl.rs::filled_rectangle_obeys_enabled_clip_planes pbt GL.CLIPPLAN
 src/proofs.rs::clip_plane_triangle_preserves_edge_interpolants kani GL.CLIPPLANE
 src/proofs.rs::clip_line_classifies_both_ends kani GL.CLIPPLANE
 tests/laws_gdiround.rs::region_flattening_threshold_matches_windows exhaustive GDI.RGN.ROUND | every width 2046..=2054 x height 2..=8 spanning the large-curve switch
-tests/laws_opengl.rs::every_outline_edge_mask_matches_windows exhaustive GL.EDGEFLAG.MORE
+tests/laws_opengl.rs::every_outline_edge_mask_matches_windows exhaustive GL.EDGEFLAG.MORE | all eight triangle flags x one corner inside/outside the left plane x point, thin, wide and antialiased line modes x textured variants
 tests/laws_opengl.rs::edge_flags_select_only_their_polygon_points pbt GL.EDGEFLAG.MORE
-tests/laws_opengl.rs::pixel_images_use_the_latched_raster_texel exhaustive GL.RASTER.MODE
+tests/laws_opengl.rs::pixel_images_use_the_latched_raster_texel exhaustive GL.RASTER.MODE | every position of the 4x4 texel lattice
 tests/laws_opengl.rs::pixel_images_agree_inside_each_nearest_texel pbt GL.RASTER.MODE
 src/proofs.rs::wgl_swap_result_identifies_every_entry kani WGL.SWAP.MULTIPLE
-tests/laws_opengl.rs::wgl_dib_swap_counts_and_pixel_format_results exhaustive WGL.SWAP.MULTIPLE
+tests/laws_opengl.rs::wgl_dib_swap_counts_and_pixel_format_results exhaustive WGL.SWAP.MULTIPLE | the pixel-format mask lattice x swap counts 0..16
 src/proofs.rs::wgl_font_names_add_modulo_uint kani WGL.FONT.LIST.RANGE
 src/proofs.rs::wgl_font_batch_crosses_zero_at_most_once kani WGL.FONT.LIST.RANGE
 tests/laws_opengl.rs::wgl_font_batches_replace_only_the_requested_lists pbt WGL.FONT.LIST.RANGE
-tests/laws_opengl.rs::wgl_byte_range_outlines_match_native_drawing_and_feedback exhaustive WGL.FONT.OUTLINE.BYTE
+tests/laws_opengl.rs::wgl_byte_range_outlines_match_native_drawing_and_feedback exhaustive WGL.FONT.OUTLINE.BYTE | the fixture outlines x the byte-range offsets x the three size classes
 src/proofs.rs::wgl_outline_code_matches_modular_addition kani WGL.FONT.OUTLINE.BYTE WGL.FONT.OUTLINE.WIDE
 src/proofs.rs::wgl_bitmap_ranges_match_native_widths kani WGL.FONT.BITMAP.RANGE
-tests/laws_opengl.rs::wgl_wide_bitmap_code_units_match_native_readback exhaustive WGL.FONT.BITMAP.GLYPH
-tests/laws_opengl.rs::wgl_byte_range_bitmaps_match_native_pixels_and_positions exhaustive WGL.FONT.BITMAP.GLYPH
-tests/laws_opengl.rs::wgl_wide_outline_code_units_match_native_feedback exhaustive WGL.FONT.OUTLINE.WIDE
-tests/laws_opengl.rs::wgl_wide_outline_metrics_round_decimal_ties_away exhaustive WGL.FONT.OUTLINE.WIDE
-tests/laws_opengl.rs::wgl_font_modes_match_native_results exhaustive WGL.FONT.RENDER.MODE
-tests/laws_opengl.rs::wgl_bitmap_primitives_match_native_rejection exhaustive WGL.FONT.BITMAP.RANGE
+tests/laws_opengl.rs::wgl_wide_bitmap_code_units_match_native_readback exhaustive WGL.FONT.BITMAP.GLYPH | every code unit 0..65535 x the position/error fixture rows
+tests/laws_opengl.rs::wgl_byte_range_bitmaps_match_native_pixels_and_positions exhaustive WGL.FONT.BITMAP.GLYPH | every byte code 0..255 plus the two cp932 lead bytes x both encodings
+tests/laws_opengl.rs::wgl_wide_outline_code_units_match_native_feedback exhaustive WGL.FONT.OUTLINE.WIDE | the code/format counts of the fixture
+tests/laws_opengl.rs::wgl_wide_outline_metrics_round_decimal_ties_away exhaustive WGL.FONT.OUTLINE.WIDE | the fixture metric rows of the tie-rounding harness
+tests/laws_opengl.rs::wgl_font_modes_match_native_results exhaustive WGL.FONT.RENDER.MODE | the fixture rows of the font modes
+tests/laws_opengl.rs::wgl_bitmap_primitives_match_native_rejection exhaustive WGL.FONT.BITMAP.RANGE | the fixture rows of bitmap primitives
 tests/laws_opengl.rs::wgl_stalled_outline_stops_the_executor pbt WGL.OTHER
-tests/laws_opengl.rs::wgl_outline_calls_within_primitives_do_not_return exhaustive WGL.OTHER
-tests/laws_opengl.rs::wgl_incomplete_outline_recordings_match_a_stalled_call exhaustive WGL.OTHER
-tests/laws_opengl.rs::wgl_font_compiler_names_match_native_state exhaustive WGL.FONT.LIST.RANGE
-tests/laws_opengl.rs::wgl_large_list_names_match_native_state_before_release exhaustive WGL.FONT.LIST.RANGE
-tests/laws_opengl.rs::wgl_maximum_list_name_lifetime_matches_windows exhaustive WGL.FONT.LIST.RANGE
-tests/laws_opengl.rs::wgl_upper_font_batches_match_windows exhaustive WGL.FONT.LIST.RANGE
-tests/laws_opengl.rs::wgl_font_validation_preserves_lists_near_the_maximum exhaustive WGL.FONT.LIST.RANGE WGL.FONT.BITMAP.RANGE
+tests/laws_opengl.rs::wgl_outline_calls_within_primitives_do_not_return exhaustive WGL.OTHER | the compile variants x both encodings x counts 0/1
+tests/laws_opengl.rs::wgl_incomplete_outline_recordings_match_a_stalled_call exhaustive WGL.OTHER | the incomplete recording rows of the fixture
+tests/laws_opengl.rs::wgl_font_compiler_names_match_native_state exhaustive WGL.FONT.LIST.RANGE | the fixture rows of compiler names
+tests/laws_opengl.rs::wgl_large_list_names_match_native_state_before_release exhaustive WGL.FONT.LIST.RANGE | the fixture rows of large list names
+tests/laws_opengl.rs::wgl_maximum_list_name_lifetime_matches_windows exhaustive WGL.FONT.LIST.RANGE | the seven release/recreate iterations of the harness
+tests/laws_opengl.rs::wgl_upper_font_batches_match_windows exhaustive WGL.FONT.LIST.RANGE | the batch operations of the fixture case
+tests/laws_opengl.rs::wgl_font_validation_preserves_lists_near_the_maximum exhaustive WGL.FONT.LIST.RANGE WGL.FONT.BITMAP.RANGE | the fixture rows of validation near the maximum
 tests/laws_opengl.rs::debug_entry_preserves_pending_gl_errors pbt WGL.DEBUG.ENTRY
-tests/laws_opengl.rs::choose_pixel_format_is_the_first_least_mismatch exhaustive WGL.CHOOSE
-tests/laws_opengl.rs::dib_pixel_format_lifecycle_follows_the_format_table exhaustive WGL.SETPIXELFORMAT.BITMAP WGL.SETPIXELFORMAT.DEPTH WGL.SETPIXELFORMAT.RANGE WGL.CONTEXT WGL.CURRENT WGL.RELEASE
-tests/laws_opengl.rs::wgl_format_exports_cover_every_generic_dib_descriptor exhaustive WGL.FORMATS WGL.DC.EXPORTS
+tests/laws_opengl.rs::choose_pixel_format_is_the_first_least_mismatch exhaustive WGL.CHOOSE | the flags/type/color lattice of the enumerating values
+tests/laws_opengl.rs::dib_pixel_format_lifecycle_follows_the_format_table exhaustive WGL.SETPIXELFORMAT.BITMAP WGL.SETPIXELFORMAT.DEPTH WGL.SETPIXELFORMAT.RANGE WGL.CONTEXT WGL.CURRENT WGL.RELEASE | bpp 4..32 x every format-table index plus the out-of-range pair
+tests/laws_opengl.rs::wgl_format_exports_cover_every_generic_dib_descriptor exhaustive WGL.FORMATS WGL.DC.EXPORTS | every generic dib descriptor of the golden recording
 tests/laws_opengl.rs::wgl_layer_palette_results_depend_on_plane pbt WGL.LAYER.PALETTE
 tests/laws_opengl.rs::single_buffer_swaps_preserve_pixels_and_gl_error pbt WGL.DC.EXPORTS
-tests/laws_opengl.rs::every_color_material_selector_protects_exactly_its_components exhaustive GL.LIGHT.STATE
+tests/laws_opengl.rs::every_color_material_selector_protects_exactly_its_components exhaustive GL.LIGHT.STATE | every track face x track mode x write face combination of the face/mode tables
 src/proofs.rs::tracked_material_matches_face_and_property_masks kani GL.LIGHT.STATE
 spec/lean/Kikizake/D3d11/Copy.lean::integer_mean_interval lean D3DRES.RESOLVE.MEAN.INTEGER
 spec/lean/Kikizake/D3d11/Copy.lean::integer_mean_tie lean D3DRES.RESOLVE.MEAN.INTEGER
 spec/lean/Kikizake/D3d11/Copy.lean::word_round_tie lean D3DRES.RESOLVE.MEAN.WORD
 spec/lean/Kikizake/D3d11/Copy.lean::word_mean_range lean D3DRES.RESOLVE.MEAN.WORD
-tests/laws_opengl.rs::debug_entry_preserves_each_gl_error_inside_and_outside_primitives exhaustive WGL.DEBUG.ENTRY
+tests/laws_opengl.rs::debug_entry_preserves_each_gl_error_inside_and_outside_primitives exhaustive WGL.DEBUG.ENTRY | the setup/error pairs x inside and outside primitives
 src/proofs.rs::layer_palette_rejects_every_nonzero_plane kani WGL.LAYER.PALETTE
 tests/laws_opengl.rs::invalid_evaluator_grid_keeps_both_axes pbt GL.EVAL GL.EVAL.GRID
 spec/lean/Kikizake/OpenGL/Evaluator.lean::gridFits lean GL.EVAL
-tests/laws_opengl.rs::evaluator_map_orders_round_trip_for_every_target exhaustive GL.EVAL
+tests/laws_opengl.rs::evaluator_map_orders_round_trip_for_every_target exhaustive GL.EVAL | both dimensions x every target width combination x f and d types
 src/proofs.rs::evaluator_grid_updates_both_axes_atomically kani GL.EVAL.GRID
 src/proofs.rs::evaluator_integer_query_matches_binary32_fields kani GL.EVAL
 src/proofs.rs::selection_stack_preserves_every_unwritten_name kani GL.SELECT
@@ -1350,21 +1350,21 @@ tests/laws_d2d.rs::path_and_nan_bounds_follow_the_sentinel_rules exhaustive D2D.
 tests/laws_d2d.rs::arcs_and_simplification_tables_match_bit_for_bit exhaustive D2D.ARCS D2D.SIMPLIFY | the four corner arc configurations x the ellipse/rounded-rectangle parameter lattice
 tests/wicimage_laws.rs::clip_and_copy_rectangles_are_exhaustive_on_small_bitmaps exhaustive WICIMAGE.CLIP WICIMAGE.CLIP.RECT WICIMAGE.COPY WICIMAGE.COPY.RECT WICIMAGE.COPY.NEGATIVE WICIMAGE.COPY.STRIDE WICIMAGE.COPY.BUFFER | every format x small bitmaps 1..3 x 1..2 x every pixel of the rectangle lattice
 tests/wicimage_laws.rs::bitmap_creation_and_alpha8_are_exact_on_small_lattices exhaustive WICIMAGE.BITMAP WICIMAGE.BITMAP.ALPHA8 | every format x widths 1..4 x heights 1..3 x the alpha byte boundaries
-tests/laws_opengl.rs::capability_enable_disable_and_query_table_is_exhaustive exhaustive GL.ENABLE GL.ENABLE.ENUM GL.ISENABLED GL.ISENABLED.ENUM
-tests/laws_opengl.rs::comparison_function_tables_are_exhaustive exhaustive GL.FUNC GL.FUNC.ENUM
-tests/laws_opengl.rs::blend_function_tables_are_exhaustive exhaustive GL.BLENDFUNC GL.BLENDFUNC.ENUM
-tests/laws_opengl.rs::mode_and_operation_state_tables_are_exhaustive exhaustive GL.LOGICOP GL.LOGICOP.ENUM GL.SHADEMODEL GL.SHADEMODEL.ENUM GL.FACE.ENUM GL.HINT GL.HINT.ENUM
-tests/laws_opengl.rs::stencil_operation_tables_are_exhaustive exhaustive GL.STENCILOP GL.STENCILOP.ENUM
-tests/laws_opengl.rs::masks_and_line_stipple_state_follow_the_tables exhaustive GL.STENCILMASK GL.DEPTHMASK GL.LINE.STIPPLE.STATE
-tests/laws_opengl.rs::clear_value_state_tables_are_exhaustive_on_edge_lattices exhaustive GL.CLEARCOLOR GL.CLEARDEPTH GL.CLEARSTENCIL GL.CLEARACCUM GL.DEPTHRANGE
-tests/laws_opengl.rs::matrix_modes_loading_and_stack_tables_are_exhaustive exhaustive GL.MATRIX.MODE GL.MATRIX.MODE.ENUM GL.MATRIX.LOAD GL.MATRIX.PUSH GL.MATRIX.POP GL.MATRIX.OVERFLOW GL.MATRIX.UNDERFLOW
-tests/laws_opengl.rs::matrix_generation_functions_follow_the_float_tables exhaustive GL.MATRIX.TRANSLATE GL.MATRIX.SCALE GL.MATRIX.ORTHO GL.MATRIX.FRUSTUM GL.MATRIX.ROTATE
-tests/laws_opengl.rs::pixelstore_state_validation_and_float_conversion_follow_the_tables exhaustive GL.PIXELSTORE GL.PIXELSTORE.ENUM GL.PIXELSTORE.VALUE GL.PIXELSTORE.FLOAT
-tests/laws_opengl.rs::viewport_scissor_and_width_rules_follow_the_tables exhaustive GL.VIEWPORT GL.VIEWPORT.VALUE GL.SCISSOR GL.SCISSOR.TEST GL.WIDTH GL.WIDTH.VALUE
-tests/laws_opengl.rs::get_kind_conversion_and_error_table_is_exhaustive_on_edge_lattices exhaustive GL.GET.STATE GL.GET.CAP GL.GET.ENUM GL.GET.MAP GL.GET.ROUND
-tests/laws_opengl.rs::strings_error_slot_and_flush_tables_are_exhaustive exhaustive GL.STRINGS GL.STRINGS.ENUM GL.ERROR GL.ERROR.ONE GL.FLUSH
-tests/laws_opengl.rs::color_mask_channel_table_is_exhaustive exhaustive GL.COLORMASK
-tests/laws_opengl.rs::draw_read_buffer_tables_and_none_are_exhaustive exhaustive GL.BUFFER GL.BUFFER.ENUM GL.BUFFER.MISSING GL.BUFFER.NONE
+tests/laws_opengl.rs::capability_enable_disable_and_query_table_is_exhaustive exhaustive GL.ENABLE GL.ENABLE.ENUM GL.ISENABLED GL.ISENABLED.ENUM | every server-side capability of CAPS x the invalid values
+tests/laws_opengl.rs::comparison_function_tables_are_exhaustive exhaustive GL.FUNC GL.FUNC.ENUM | every comparison enum 0x200..0x207 x the invalid neighbors x all three function slots
+tests/laws_opengl.rs::blend_function_tables_are_exhaustive exhaustive GL.BLENDFUNC GL.BLENDFUNC.ENUM | every valid source x destination factor pair plus the invalid combinations
+tests/laws_opengl.rs::mode_and_operation_state_tables_are_exhaustive exhaustive GL.LOGICOP GL.LOGICOP.ENUM GL.SHADEMODEL GL.SHADEMODEL.ENUM GL.FACE.ENUM GL.HINT GL.HINT.ENUM | every logic op 0x1500..0x150f x the shade/face/polygon/hint enumerations and invalid neighbors
+tests/laws_opengl.rs::stencil_operation_tables_are_exhaustive exhaustive GL.STENCILOP GL.STENCILOP.ENUM | the six stencil operations x all three positions x the invalid operations per position
+tests/laws_opengl.rs::masks_and_line_stipple_state_follow_the_tables exhaustive GL.STENCILMASK GL.DEPTHMASK GL.LINE.STIPPLE.STATE | the mask value lattice x the stipple factor/pattern lattice
+tests/laws_opengl.rs::clear_value_state_tables_are_exhaustive_on_edge_lattices exhaustive GL.CLEARCOLOR GL.CLEARDEPTH GL.CLEARSTENCIL GL.CLEARACCUM GL.DEPTHRANGE | the clamping edge values -2..1.5 x the integer edge lattice
+tests/laws_opengl.rs::matrix_modes_loading_and_stack_tables_are_exhaustive exhaustive GL.MATRIX.MODE GL.MATRIX.MODE.ENUM GL.MATRIX.LOAD GL.MATRIX.PUSH GL.MATRIX.POP GL.MATRIX.OVERFLOW GL.MATRIX.UNDERFLOW | every matrix mode x stack depth pushes to the limit x the invalid modes
+tests/laws_opengl.rs::matrix_generation_functions_follow_the_float_tables exhaustive GL.MATRIX.TRANSLATE GL.MATRIX.SCALE GL.MATRIX.ORTHO GL.MATRIX.FRUSTUM GL.MATRIX.ROTATE | the ortho/frustum parameter lattice x every matrix position
+tests/laws_opengl.rs::pixelstore_state_validation_and_float_conversion_follow_the_tables exhaustive GL.PIXELSTORE GL.PIXELSTORE.ENUM GL.PIXELSTORE.VALUE GL.PIXELSTORE.FLOAT | both pack/unpack bases x the six slots x the validation value lattice
+tests/laws_opengl.rs::viewport_scissor_and_width_rules_follow_the_tables exhaustive GL.VIEWPORT GL.VIEWPORT.VALUE GL.SCISSOR GL.SCISSOR.TEST GL.WIDTH GL.WIDTH.VALUE | the rectangle lattice x viewport/scissor x the negative-size pairs
+tests/laws_opengl.rs::get_kind_conversion_and_error_table_is_exhaustive_on_edge_lattices exhaustive GL.GET.STATE GL.GET.CAP GL.GET.ENUM GL.GET.MAP GL.GET.ROUND | enabled/disabled x the conversion edge values -0.25..1.5 x the rounding edge values
+tests/laws_opengl.rs::strings_error_slot_and_flush_tables_are_exhaustive exhaustive GL.STRINGS GL.STRINGS.ENUM GL.ERROR GL.ERROR.ONE GL.FLUSH | the string parameter pairs x the invalid enumerations
+tests/laws_opengl.rs::color_mask_channel_table_is_exhaustive exhaustive GL.COLORMASK | every 4-bit combination 0..15 x each channel x the byte value lattice
+tests/laws_opengl.rs::draw_read_buffer_tables_and_none_are_exhaustive exhaustive GL.BUFFER GL.BUFFER.ENUM GL.BUFFER.MISSING GL.BUFFER.NONE | the valid buffer names x the invalid/right/back/auxiliary values
 tests/wicimage_laws.rs::gray16_into_fixed_point_through_any_s2_13_format exhaustive WICIMAGE.CONVERT.GRAY16.RGB48 WICIMAGE.CONVERT.GRAY16.WIDE WICIMAGE.CONVERT.WIDE.FIXED | every 16-bit gray level (all 65536) x each s2.13 intermediate format
 tests/wicimage_laws.rs::fixed_point_goes_back_where_it_came_from exhaustive WICIMAGE.CONVERT.BYTE.FIXED WICIMAGE.CONVERT.FIXED.NARROW | every 16-bit level and every 8-bit level through the round trips
 tests/wicimage_laws.rs::floats_go_back_in_order exhaustive WICIMAGE.CONVERT.FLOAT.NARROW WICIMAGE.CONVERT.WIDE.FLOAT | every 16-bit level plus the out-of-range float classes
@@ -1374,52 +1374,52 @@ tests/wicimage_laws.rs::source_metadata_errors_flipbits_and_palettes_are_exhaust
 tests/wicimage_laws.rs::frame_selection_and_missing_error_are_exact exhaustive WICIMAGE.FRAME WICIMAGE.FRAME.MISSING | the frame index boundary cases
 tests/wicimage_laws.rs::scaler_format_matrix_and_size_errors_are_exhaustive exhaustive WICIMAGE.SCALE.FORMAT WICIMAGE.SCALE.SIZE | the finite 15x5 format table x the zero-size validation cases
 tests/wicimage_laws.rs::unknown_decoders_and_missing_encoders_are_exact exhaustive WICIMAGE.DECODE.UNKNOWN WICIMAGE.ENCODE.MISSING | the unknown byte sequences x the absent codec containers
-tests/laws_opengl.rs::begin_error_and_attrib_stack_tables_are_exhaustive exhaustive GL.BEGIN GL.BEGIN.ENUM GL.BEGIN.ONLY GL.BEGIN.GET GL.BEGIN.GETERROR GL.BEGIN.QUERY GL.BEGIN.STRING GL.END.OUTSIDE GL.ATTRIB.PUSH GL.ATTRIB.OVERFLOW GL.ATTRIB.UNDERFLOW
-tests/laws_opengl.rs::implementation_limits_are_the_measured_table exhaustive GL.LIMITS
-tests/laws_opengl.rs::color_logic_operations_apply_the_bitwise_table exhaustive GL.LOGICOP.APPLY
-tests/laws_opengl.rs::accum_pixeltransfer_and_fog_validation_tables_are_exhaustive exhaustive GL.ACCUM.ENUM GL.PIXELTRANSFER GL.PIXELTRANSFER.ENUM GL.PIXELTRANSFER.SHIFT GL.FOG.STATE GL.FOG.ENUM
-tests/laws_opengl.rs::clear_mask_scissor_and_channel_conversion_tables_are_exhaustive exhaustive GL.CLEAR GL.CLEAR.VALUE GL.CLEAR.ALPHA GL.COLOR.TOFIXED GL.COLOR.NOALPHA
-tests/laws_opengl.rs::color_float_and_unsigned_byte_conversion_tables_are_exhaustive exhaustive GL.COLOR.F GL.COLOR.UB
-tests/laws_opengl.rs::normal_state_and_vertex_outside_begin_are_exact exhaustive GL.NORMAL GL.VERTEX.OUTSIDE
-tests/laws_opengl.rs::alpha_test_fixed_point_comparison_table_is_exhaustive exhaustive GL.ALPHA.TEST
-tests/laws_opengl.rs::stencil_func_store_table_is_exact exhaustive GL.STENCIL.STORE
-tests/laws_opengl.rs::polygon_offset_state_is_exact_and_restored exhaustive GL.POLYGON.OFFSET.STATE
-tests/laws_opengl.rs::texture_name_lifecycle_is_exact exhaustive GL.TEX.NAMES
-tests/laws_opengl.rs::texture_binding_target_table_is_exact exhaustive GL.TEX.BIND
-tests/laws_opengl.rs::texture_parameter_defaults_and_enum_tables_are_exact exhaustive GL.TEX.PARAM
-tests/laws_opengl.rs::texture_environment_tables_are_exact exhaustive GL.TEX.ENV
-tests/laws_opengl.rs::texture_generation_tables_are_exact exhaustive GL.TEX.GEN
-tests/laws_opengl.rs::empty_texture_level_query_table_is_exhaustive exhaustive GL.TEX.LEVEL
-tests/laws_opengl.rs::texture_error_table_is_exact exhaustive GL.TEX.ERRORS
-tests/laws_opengl.rs::texture_internal_format_component_table_is_exhaustive exhaustive GL.TEX.FORMAT
-tests/laws_opengl.rs::texture_residency_and_priority_tables_are_exact exhaustive GL.TEX.RESIDENT
-tests/laws_opengl.rs::texture_proxy_level_table_is_exact exhaustive GL.TEX.PROXY
-tests/laws_opengl.rs::texture_getimage_base_format_table_is_exact exhaustive GL.TEX.GETIMAGE
-tests/laws_opengl.rs::attribute_pop_restores_group_state exhaustive GL.ATTRIB.POP
-tests/laws_opengl.rs::texture_subimage_replacement_table_is_exact exhaustive GL.TEX.SUB
-tests/laws_opengl.rs::texture_image_format_expansion_table_is_exhaustive exhaustive GL.TEX.IMAGE
-tests/laws_opengl.rs::texture_copy_image_and_subimage_are_exact_on_controlled_pixels exhaustive GL.TEX.COPY
-tests/laws_opengl.rs::texture_filtering_and_mipmap_selection_are_exact exhaustive GL.RASTER.TEXTURE.FILTER
-tests/laws_opengl.rs::pixel_transfer_apply_and_color_map_are_exact exhaustive GL.PIXELTRANSFER.APPLY GL.PIXELTRANSFER.MAP
-tests/laws_opengl.rs::color_index_clear_draw_mask_logic_and_readback_are_exact exhaustive GL.COLORINDEX
-tests/laws_opengl.rs::dither_is_a_noop_for_eight_bit_channels exhaustive GL.DITHER.NONE
-tests/laws_opengl.rs::depth_clear_conversion_is_exact exhaustive GL.DEPTH.CLEAR
-tests/laws_opengl.rs::pixel_read_draw_validation_table_is_exact exhaustive GL.PIXELS.ENUM GL.PIXELS.VALUE GL.PIXELS.NOBUFFER
-tests/laws_opengl.rs::pack_swap_bytes_reverses_two_and_four_byte_elements exhaustive GL.PIXELSTORE.SWAP
-tests/laws_opengl.rs::pixel_pack_layout_positions_are_exact exhaustive GL.PIXELSTORE.LAYOUT
-tests/laws_opengl.rs::clear_accum_fills_accumulation_channels exhaustive GL.CLEAR.ACCUM
-tests/laws_opengl.rs::accumulation_operation_recurrence_is_exact exhaustive GL.ACCUM
-tests/laws_opengl.rs::accumulation_fixed_point_steps_and_wrapping_are_exact exhaustive GL.ACCUM.STEPS
-tests/laws_opengl.rs::depth_less_and_write_mask_control_framebuffer_writes exhaustive GL.DEPTH.TEST
-tests/laws_opengl.rs::draw_float_nan_and_infinity_conversion_is_exact exhaustive GL.DRAW.NAN
-tests/laws_opengl.rs::draw_element_type_conversion_table_is_exact exhaustive GL.DRAW.CONVERT
-tests/laws_opengl.rs::draw_luminance_expands_to_all_color_channels exhaustive GL.DRAW.LUMINANCE
-tests/laws_opengl.rs::draw_bitmap_color_formats_are_rejected exhaustive GL.DRAW.BITMAP
-tests/laws_opengl.rs::draw_color_index_uses_initial_zero_maps exhaustive GL.DRAW.INDEX
-tests/laws_opengl.rs::depth_bits_sixteen_conversion_is_exact exhaustive GL.DEPTH.BITS
-tests/laws_opengl.rs::draw_pixels_past_input_buffer_reads_zeroes exhaustive GL.DRAW.BUFFER
-tests/laws_opengl.rs::pixel_transfer_depth_and_index_shift_are_exact exhaustive GL.PIXELTRANSFER.SHIFT
-tests/laws_opengl.rs::draw_pixel_zoom_rectangle_rules_are_exact exhaustive GL.DRAW.ZOOM
+tests/laws_opengl.rs::begin_error_and_attrib_stack_tables_are_exhaustive exhaustive GL.BEGIN GL.BEGIN.ENUM GL.BEGIN.ONLY GL.BEGIN.GET GL.BEGIN.GETERROR GL.BEGIN.QUERY GL.BEGIN.STRING GL.END.OUTSIDE GL.ATTRIB.PUSH GL.ATTRIB.OVERFLOW GL.ATTRIB.UNDERFLOW | every begin mode 0..9 x invalid values x attribute stack depths 1..16
+tests/laws_opengl.rs::implementation_limits_are_the_measured_table exhaustive GL.LIMITS | the measured fixed query table
+tests/laws_opengl.rs::color_logic_operations_apply_the_bitwise_table exhaustive GL.LOGICOP.APPLY | every one of the sixteen logic operations x two seed pairs
+tests/laws_opengl.rs::accum_pixeltransfer_and_fog_validation_tables_are_exhaustive exhaustive GL.ACCUM.ENUM GL.PIXELTRANSFER GL.PIXELTRANSFER.ENUM GL.PIXELTRANSFER.SHIFT GL.FOG.STATE GL.FOG.ENUM | accum opcodes 0x100..0x104 plus invalid neighbors x the pixel-transfer and fog enum validation values
+tests/laws_opengl.rs::clear_mask_scissor_and_channel_conversion_tables_are_exhaustive exhaustive GL.CLEAR GL.CLEAR.VALUE GL.CLEAR.ALPHA GL.COLOR.TOFIXED GL.COLOR.NOALPHA | every mask 0..31 x invalid bits x the color/alpha conversion cases
+tests/laws_opengl.rs::color_float_and_unsigned_byte_conversion_tables_are_exhaustive exhaustive GL.COLOR.F GL.COLOR.UB | every unsigned-byte component 0..255
+tests/laws_opengl.rs::normal_state_and_vertex_outside_begin_are_exact exhaustive GL.NORMAL GL.VERTEX.OUTSIDE | the normal/quads bit-pattern cases
+tests/laws_opengl.rs::alpha_test_fixed_point_comparison_table_is_exhaustive exhaustive GL.ALPHA.TEST | every func 0x200..0x207 x the alpha/reference value pairs
+tests/laws_opengl.rs::stencil_func_store_table_is_exact exhaustive GL.STENCIL.STORE | every func 0x200..0x207 x the reference clamping pairs x the mask low-bit pairs
+tests/laws_opengl.rs::polygon_offset_state_is_exact_and_restored exhaustive GL.POLYGON.OFFSET.STATE | the factor/units bit-pattern cases
+tests/laws_opengl.rs::texture_name_lifecycle_is_exact exhaustive GL.TEX.NAMES | the name generation/binding/deletion sequences of the harness
+tests/laws_opengl.rs::texture_binding_target_table_is_exact exhaustive GL.TEX.BIND | both targets x the cross-target rejection cases
+tests/laws_opengl.rs::texture_parameter_defaults_and_enum_tables_are_exact exhaustive GL.TEX.PARAM | the mag/min filter enum sets x the wrap enum set x invalid values
+tests/laws_opengl.rs::texture_environment_tables_are_exact exhaustive GL.TEX.ENV | the four mode enums x the invalid values
+tests/laws_opengl.rs::texture_generation_tables_are_exact exhaustive GL.TEX.GEN | coords 0x2000..0x2003 x the mode enums x sphere-map restrictions
+tests/laws_opengl.rs::empty_texture_level_query_table_is_exhaustive exhaustive GL.TEX.LEVEL | both targets x every mip level 0..10 x the query parameters
+tests/laws_opengl.rs::texture_error_table_is_exact exhaustive GL.TEX.ERRORS | the texture error validation sequences of the harness
+tests/laws_opengl.rs::texture_internal_format_component_table_is_exhaustive exhaustive GL.TEX.FORMAT | every non-paletted internal format x the component-size queries
+tests/laws_opengl.rs::texture_residency_and_priority_tables_are_exact exhaustive GL.TEX.RESIDENT | the priority value cases x the residency state transitions
+tests/laws_opengl.rs::texture_proxy_level_table_is_exact exhaustive GL.TEX.PROXY | the proxy image cases including oversize
+tests/laws_opengl.rs::texture_getimage_base_format_table_is_exact exhaustive GL.TEX.GETIMAGE | every base texture format x the four byte positions
+tests/laws_opengl.rs::attribute_pop_restores_group_state exhaustive GL.ATTRIB.POP | the attribute group push/pop combinations of the harness
+tests/laws_opengl.rs::texture_subimage_replacement_table_is_exact exhaustive GL.TEX.SUB | every row/column of the 2x2 replacement lattice plus the rejection rectangles
+tests/laws_opengl.rs::texture_image_format_expansion_table_is_exhaustive exhaustive GL.TEX.IMAGE | every color image format x the expansion positions x channels
+tests/laws_opengl.rs::texture_copy_image_and_subimage_are_exact_on_controlled_pixels exhaustive GL.TEX.COPY | the 2x2 copy lattice rows and columns of the controlled framebuffer
+tests/laws_opengl.rs::texture_filtering_and_mipmap_selection_are_exact exhaustive GL.RASTER.TEXTURE.FILTER | the finite coordinate/size/wrap/border/rho/mipmap lattice x sizes 1..1024, every texel
+tests/laws_opengl.rs::pixel_transfer_apply_and_color_map_are_exact exhaustive GL.PIXELTRANSFER.APPLY GL.PIXELTRANSFER.MAP | two seeds x the channel positions x every initial one-entry map input
+tests/laws_opengl.rs::color_index_clear_draw_mask_logic_and_readback_are_exact exhaustive GL.COLORINDEX | the index clear/draw/mask sequences of the harness
+tests/laws_opengl.rs::dither_is_a_noop_for_eight_bit_channels exhaustive GL.DITHER.NONE | enabled and disabled
+tests/laws_opengl.rs::depth_clear_conversion_is_exact exhaustive GL.DEPTH.CLEAR | the depth value/bit-pattern pairs
+tests/laws_opengl.rs::pixel_read_draw_validation_table_is_exact exhaustive GL.PIXELS.ENUM GL.PIXELS.VALUE GL.PIXELS.NOBUFFER | the validation body/error pairs
+tests/laws_opengl.rs::pack_swap_bytes_reverses_two_and_four_byte_elements exhaustive GL.PIXELSTORE.SWAP | the two/four-byte element types x swap on and off
+tests/laws_opengl.rs::pixel_pack_layout_positions_are_exact exhaustive GL.PIXELSTORE.LAYOUT | the row-length/skip/alignment lattice of the harness
+tests/laws_opengl.rs::clear_accum_fills_accumulation_channels exhaustive GL.CLEAR.ACCUM | the clear-accum fill cases
+tests/laws_opengl.rs::accumulation_operation_recurrence_is_exact exhaustive GL.ACCUM | the accum operation sequences x pixel cases
+tests/laws_opengl.rs::accumulation_fixed_point_steps_and_wrapping_are_exact exhaustive GL.ACCUM.STEPS | the fixed-point boundary cases of clear, ADD and wrapping
+tests/laws_opengl.rs::depth_less_and_write_mask_control_framebuffer_writes exhaustive GL.DEPTH.TEST | the depth compare/mask combinations of the harness
+tests/laws_opengl.rs::draw_float_nan_and_infinity_conversion_is_exact exhaustive GL.DRAW.NAN | the NaN/infinity scale/pixel cases
+tests/laws_opengl.rs::draw_element_type_conversion_table_is_exact exhaustive GL.DRAW.CONVERT | every element type x size of the conversion table
+tests/laws_opengl.rs::draw_luminance_expands_to_all_color_channels exhaustive GL.DRAW.LUMINANCE | the luminance expansion cases
+tests/laws_opengl.rs::draw_bitmap_color_formats_are_rejected exhaustive GL.DRAW.BITMAP | every color image format x GL_BITMAP
+tests/laws_opengl.rs::draw_color_index_uses_initial_zero_maps exhaustive GL.DRAW.INDEX | the element types x the initial zero map cases
+tests/laws_opengl.rs::depth_bits_sixteen_conversion_is_exact exhaustive GL.DEPTH.BITS | the depth value/bit-pattern pairs of the 16-bit table
+tests/laws_opengl.rs::draw_pixels_past_input_buffer_reads_zeroes exhaustive GL.DRAW.BUFFER | the row layout/overrun cases of the harness
+tests/laws_opengl.rs::pixel_transfer_depth_and_index_shift_are_exact exhaustive GL.PIXELTRANSFER.SHIFT | the depth scale/bias and index shift cases
+tests/laws_opengl.rs::draw_pixel_zoom_rectangle_rules_are_exact exhaustive GL.DRAW.ZOOM | the zoom rectangle lattice of the harness
 tests/wicimage_laws.rs::bmp_header_format_and_palette_tables_are_exhaustive exhaustive WICIMAGE.BMP.HEADER WICIMAGE.BMP.FORMAT WICIMAGE.BMP.PALETTE | every documented bit depth x header size x row order x resolution default of the BMP tables
 tests/wicimage_laws.rs::bmp_short_files_have_exact_error_boundaries exhaustive WICIMAGE.BMP.SHORT | every cut length 2..end of a BMP file
 tests/wicimage_laws.rs::bmp_bit_fields_expand_and_narrow_exactly exhaustive WICIMAGE.BMP.FIELDS | every 4-bit value replicated and every 10-bit value narrowed x the channel shift positions
@@ -1501,94 +1501,94 @@ tests/laws_d2d.rs::bitmap_copy_lattice_matches_independent_clipping_reference ex
 tests/laws_d2d.rs::flush_reports_first_fault_with_captured_tags_and_clears_it exhaustive D2D.RT.FLUSH | the fault-raising sequences of the harness
 tests/laws_d2d.rs::bitmap_brush_nearest_extend_matrix_is_exact exhaustive D2D.BBRUSH | both extend modes squared x the matrix variants x every pixel of the target lattice
 tests/laws_d2d.rs::first_fault_is_sticky_and_suppresses_drawing_until_flush exhaustive D2D.RT.FAULT | the fault and draw sequences of the harness
-tests/laws_opengl.rs::depth_never_rejects_every_fragment exhaustive GL.DEPTH.NEVER
-tests/laws_opengl.rs::cull_face_orientation_table_is_exact_on_pixels exhaustive GL.CULL
-tests/laws_opengl.rs::index_and_stencil_pixel_maps_match_windows exhaustive GL.PIXELTRANSFER.MAPINDEX
-tests/laws_opengl.rs::fragment_depth_fixed_point_table_is_exact exhaustive GL.DEPTH.FIXED
-tests/laws_opengl.rs::color_fixed_point_twenty_four_bit_truncation_is_exact exhaustive GL.COLOR.TOFIXED24
-tests/laws_opengl.rs::color_fixed_point_sixteen_bit_bias_is_exact exhaustive GL.COLOR.TOFIXED16
-tests/laws_opengl.rs::ordered_dither_matrix_is_exact_on_pixels exhaustive GL.DITHER
-tests/laws_opengl.rs::draw_pixels_fixed_point_truncation_is_exact exhaustive GL.DRAW.TOFIXED
-tests/laws_opengl.rs::blend_byte_tables_match_independent_reference_exhaustively exhaustive GL.BLEND.FLOAT GL.BLEND.ALPHA
-tests/laws_opengl.rs::blend_apply_source_rounding_and_destination_alpha_are_exact exhaustive GL.BLEND.APPLY GL.BLEND.DSTALPHA
-tests/laws_opengl.rs::small_channel_blend_tables_match_independent_reference exhaustive GL.BLEND.SMALL GL.BLEND.DITHER
-tests/laws_opengl.rs::stencil_test_comparison_table_is_exact exhaustive GL.STENCIL.TEST
-tests/laws_opengl.rs::stencil_operation_results_and_write_masks_are_exact exhaustive GL.STENCIL.OP
-tests/laws_opengl.rs::read_float_type_conversion_table_is_exact exhaustive GL.READ.CONVERT
-tests/laws_opengl.rs::depth_read_type_tables_are_exact exhaustive GL.READ.DEPTH GL.READ.DEPTH.16 GL.READ.DEPTH.TYPE
-tests/laws_opengl.rs::read_format_component_order_table_is_exact exhaustive GL.READ
-tests/laws_opengl.rs::luminance_read_sums_stored_channels_exactly exhaustive GL.READ.LUMINANCE
-tests/laws_opengl.rs::reads_outside_window_leave_output_bytes_untouched exhaustive GL.READ.OUTSIDE
-tests/laws_opengl.rs::read_buffer_bounds_skip_only_out_of_bounds_elements exhaustive GL.READ.BUFFER
-tests/laws_opengl.rs::stencil_read_type_table_is_exact exhaustive GL.READ.STENCIL
-tests/laws_opengl.rs::bitmap_type_is_rejected_for_non_index_reads exhaustive GL.READ.BITMAP
+tests/laws_opengl.rs::depth_never_rejects_every_fragment exhaustive GL.DEPTH.NEVER | the positively zoomed rectangle coverage cases
+tests/laws_opengl.rs::cull_face_orientation_table_is_exact_on_pixels exhaustive GL.CULL | both front-face orientations x all three cull modes x both vertex orders
+tests/laws_opengl.rs::index_and_stencil_pixel_maps_match_windows exhaustive GL.PIXELTRANSFER.MAPINDEX | the pixel-map case/reads pairs
+tests/laws_opengl.rs::fragment_depth_fixed_point_table_is_exact exhaustive GL.DEPTH.FIXED | the depth value/expectation pairs of the fixed-point table
+tests/laws_opengl.rs::color_fixed_point_twenty_four_bit_truncation_is_exact exhaustive GL.COLOR.TOFIXED24 | the value/byte pairs of the truncation table including exact half steps
+tests/laws_opengl.rs::color_fixed_point_sixteen_bit_bias_is_exact exhaustive GL.COLOR.TOFIXED16 | the value/byte pairs of the 1/32-bias table
+tests/laws_opengl.rs::ordered_dither_matrix_is_exact_on_pixels exhaustive GL.DITHER | the full 4x4 byte-exact case set of the threshold matrix
+tests/laws_opengl.rs::draw_pixels_fixed_point_truncation_is_exact exhaustive GL.DRAW.TOFIXED | the value/byte pairs of the truncation table including half steps
+tests/laws_opengl.rs::blend_byte_tables_match_independent_reference_exhaustively exhaustive GL.BLEND.FLOAT GL.BLEND.ALPHA | every valid source/destination factor pair x the boundary byte lattice, with and without alpha
+tests/laws_opengl.rs::blend_apply_source_rounding_and_destination_alpha_are_exact exhaustive GL.BLEND.APPLY GL.BLEND.DSTALPHA | both alpha bit depths x every factor pair
+tests/laws_opengl.rs::small_channel_blend_tables_match_independent_reference exhaustive GL.BLEND.SMALL GL.BLEND.DITHER | every factor pair x the small-channel value lattice
+tests/laws_opengl.rs::stencil_test_comparison_table_is_exact exhaustive GL.STENCIL.TEST | every initial value x func x reference of the comparison lattice
+tests/laws_opengl.rs::stencil_operation_results_and_write_masks_are_exact exhaustive GL.STENCIL.OP | every initial value x write mask x operation
+tests/laws_opengl.rs::read_float_type_conversion_table_is_exact exhaustive GL.READ.CONVERT | every byte value 0..255 x the rounding boundary values x every element type
+tests/laws_opengl.rs::depth_read_type_tables_are_exact exhaustive GL.READ.DEPTH GL.READ.DEPTH.16 GL.READ.DEPTH.TYPE | the depth values x both bit widths x every element type
+tests/laws_opengl.rs::read_format_component_order_table_is_exact exhaustive GL.READ | every pixel format of the read table
+tests/laws_opengl.rs::luminance_read_sums_stored_channels_exactly exhaustive GL.READ.LUMINANCE | the channel triple lattice x every element type
+tests/laws_opengl.rs::reads_outside_window_leave_output_bytes_untouched exhaustive GL.READ.OUTSIDE | the outside-window read rectangles of the harness
+tests/laws_opengl.rs::read_buffer_bounds_skip_only_out_of_bounds_elements exhaustive GL.READ.BUFFER | the pack-layout boundary cases of the harness
+tests/laws_opengl.rs::stencil_read_type_table_is_exact exhaustive GL.READ.STENCIL | stencil values 0..255 x every scalar type
+tests/laws_opengl.rs::bitmap_type_is_rejected_for_non_index_reads exhaustive GL.READ.BITMAP | every color/luminance/depth format x GL_BITMAP
 tests/laws_d2d.rs::bitmap_draw_nearest_sampling_matches_independent_reference exhaustive D2D.BITMAP.NEAREST | the (dst, src) case lattice, every pixel of each target
 tests/laws_d2d.rs::bitmap_draw_linear_sampling_matches_independent_reference exhaustive D2D.BITMAP.LINEAR | the (dst, src) case lattice, every pixel of each target
 tests/laws_d2d.rs::bitmap_mixed_axis_opacity_matches_independent_reference exhaustive D2D.BITMAP.OPACITY | opacities 0.25/0.5/0.75 x nearest and linear modes, every pixel
-tests/laws_opengl.rs::draw_format_component_order_table_is_exact exhaustive GL.DRAW
-tests/laws_opengl.rs::stencil_image_draw_write_mask_table_is_exact exhaustive GL.DRAW.DEPTHSTENCIL
-tests/laws_opengl.rs::depth_image_element_type_table_is_exact exhaustive GL.DRAW.DEPTHSTENCIL
-tests/laws_opengl.rs::bitmap_index_bit_order_and_target_tables_are_exact exhaustive GL.PIXELS.BITMAP.INDEX
-tests/laws_opengl.rs::fog_applies_to_drawn_pixels_at_raster_eye_depth_exactly exhaustive GL.FOG.APPLY
-tests/laws_opengl.rs::dib_channel_index_and_nibble_packing_are_exact exhaustive GL.DIB GL.DIB.INDEX GL.DIB.RGB4
-tests/laws_opengl.rs::fogged_span_and_point_fixed_point_conversions_are_exact exhaustive GL.FOG.TOFIXED
-tests/laws_opengl.rs::polygon_stipple_masks_window_coordinates_exactly exhaustive GL.POLYGON.STIPPLE
+tests/laws_opengl.rs::draw_format_component_order_table_is_exact exhaustive GL.DRAW | every color-image format of the draw table
+tests/laws_opengl.rs::stencil_image_draw_write_mask_table_is_exact exhaustive GL.DRAW.DEPTHSTENCIL | initial values x seeds x write masks of the lattice
+tests/laws_opengl.rs::depth_image_element_type_table_is_exact exhaustive GL.DRAW.DEPTHSTENCIL | every scalar element type x three seeds
+tests/laws_opengl.rs::bitmap_index_bit_order_and_target_tables_are_exact exhaustive GL.PIXELS.BITMAP.INDEX | both bit orders x two seeds x the bitmap rows
+tests/laws_opengl.rs::fog_applies_to_drawn_pixels_at_raster_eye_depth_exactly exhaustive GL.FOG.APPLY | the fog mode/density/start/end lattice x eye depths x channels
+tests/laws_opengl.rs::dib_channel_index_and_nibble_packing_are_exact exhaustive GL.DIB GL.DIB.INDEX GL.DIB.RGB4 | every pixel value 0..255 of the packing lattice
+tests/laws_opengl.rs::fogged_span_and_point_fixed_point_conversions_are_exact exhaustive GL.FOG.TOFIXED | the fixed-point conversion value strings x the 4x4 fragment positions
+tests/laws_opengl.rs::polygon_stipple_masks_window_coordinates_exactly exhaustive GL.POLYGON.STIPPLE | every position of the 8x8 window lattice against the 32x32 pattern
 tests/wicimage_laws.rs::gif_code_size_one_fills_the_background_index exhaustive WICIMAGE.GIF.READ | the global-table/background combinations of the harness
 tests/wicimage_laws.rs::tiff_layout_table_is_exact_for_the_whole_asked_domain exhaustive WICIMAGE.TIFF.FORMAT WICIMAGE.TIFF.OTHER | every photometric x bit depth 1..64 x sample count 1..6 x extra-sample variants
 tests/wicimage_laws.rs::tiff_cielab_conversion_is_exact_for_every_byte_triple exhaustive WICIMAGE.TIFF.OTHER | all 256^3 L/a/b triples (the complete 8-bit cube)
 tests/wicimage_laws.rs::encoder_dds_files_are_byte_exact_over_small_sizes exhaustive WICIMAGE.ENCODE.DDS | widths and heights 1..9
 tests/wicimage_laws.rs::wconv_dispatcher_matches_the_format_converter_exactly exhaustive WICIMAGE.CONVERT | the representative byte/wide/float/fixed-point format pairs x every row
-tests/laws_opengl.rs::rectangles_are_exactly_their_quad_expansion exhaustive GL.RECT
-tests/laws_opengl.rs::window_transform_viewport_and_depth_arithmetic_are_exact exhaustive GL.RASTER.WINDOW
+tests/laws_opengl.rs::rectangles_are_exactly_their_quad_expansion exhaustive GL.RECT | the finite coordinate lattice of the rect expansion
+tests/laws_opengl.rs::window_transform_viewport_and_depth_arithmetic_are_exact exhaustive GL.RASTER.WINDOW | the viewport lattice x depth ranges x the ndc coordinate lattice
 tests/laws_d2d.rs::sweep_power_of_two_scaling_is_exact_on_deterministic_figures exhaustive D2D.AREA.SHIFT | the simple, concave, self-crossing and multi-figure inputs x both fill modes x workspace scales 2^0..2^39
 tests/laws_d2d.rs::huge_area_workspace_scaling_is_exact exhaustive D2D.AREA.HUGE | the nearest f32 values on both sides of each fixed-workspace inequality x the three magnitude bases x offsets 0..32
 tests/laws_d2d.rs::polygon_shape_relation_table_is_exact exhaustive D2D.CMP.SHAPE | the polygon relation case set
-tests/laws_opengl.rs::depth_never_clipped_rectangle_state_machine_is_exact exhaustive GL.DEPTH.NEVER.CLIP
-tests/laws_opengl.rs::one_pixel_point_floor_rule_is_exact_on_fractional_lattice exhaustive GL.POINT
-tests/laws_opengl.rs::point_integer_boundary_tie_pivot_table_is_exhaustive exhaustive GL.POINT.TIE
-tests/laws_opengl.rs::wide_point_squares_follow_rounded_size_and_tie_rules exhaustive GL.POINT.WIDE
-tests/laws_opengl.rs::smooth_point_multisample_circles_are_exact exhaustive GL.POINT.SMOOTH
-tests/laws_opengl.rs::variant_form_parse_and_route_table_is_exhaustive exhaustive GL.VARIANTS
-tests/laws_opengl.rs::variant_state_form_dispatch_matches_independent_float_forms exhaustive GL.VARIANTS
-tests/laws_opengl.rs::variant_positional_form_dispatch_matches_independent_float_forms exhaustive GL.VARIANTS
-tests/laws_opengl.rs::variant_matrix_and_fog_forms_match_independent_float_forms exhaustive GL.VARIANTS
+tests/laws_opengl.rs::depth_never_clipped_rectangle_state_machine_is_exact exhaustive GL.DEPTH.NEVER.CLIP | the viewport-clipping state machine cases of the x86 path
+tests/laws_opengl.rs::one_pixel_point_floor_rule_is_exact_on_fractional_lattice exhaustive GL.POINT | every quarter-pixel position of the 16x16 lattice (64x64 quarters)
+tests/laws_opengl.rs::point_integer_boundary_tie_pivot_table_is_exhaustive exhaustive GL.POINT.TIE | every integer boundary position 0..16 squared
+tests/laws_opengl.rs::wide_point_squares_follow_rounded_size_and_tie_rules exhaustive GL.POINT.WIDE | the size lattice x positions, every pixel of each square
+tests/laws_opengl.rs::smooth_point_multisample_circles_are_exact exhaustive GL.POINT.SMOOTH | the size lattice x positions, every pixel row
+tests/laws_opengl.rs::variant_form_parse_and_route_table_is_exhaustive exhaustive GL.VARIANTS | the seven families x arities 0..5 x the eight type suffixes x vector forms
+tests/laws_opengl.rs::variant_state_form_dispatch_matches_independent_float_forms exhaustive GL.VARIANTS | the eight type suffixes x arities 1..4
+tests/laws_opengl.rs::variant_positional_form_dispatch_matches_independent_float_forms exhaustive GL.VARIANTS | type suffixes s/i/f/d x arities 2..4
+tests/laws_opengl.rs::variant_matrix_and_fog_forms_match_independent_float_forms exhaustive GL.VARIANTS | the double/single matrix pairs x the fog parameter values
 tests/laws_d2d.rs::curved_transformed_bounds_follow_cubic_extrema_bit_exactly exhaustive D2D.BOUNDS.ELLXF D2D.BOUNDS.RRECTXF | the cubic extrema roots x the matrix set x four rotations
 tests/laws_d2d.rs::curved_fill_contains_matches_the_cubic_figure_exactly exhaustive D2D.IN.ELL D2D.IN.ELLNEAR D2D.IN.RRECT | the ellipse/rounded-rectangle cases x the 11x11 sample grid x four rotations
 tests/laws_d2d.rs::curved_lengths_match_the_cubic_figure_bit_exactly exhaustive D2D.LEN.CURVE | the ellipse/rounded-rectangle cases x six tolerances x four rotations
 tests/laws_d2d.rs::cubic_flattening_forward_differences_are_bit_exact exhaustive D2D.FLATTEN | halving counts 0..15 x the case cubics x five tolerances
-tests/laws_opengl.rs::raster_position_matrix_image_and_capture_rules_are_exact exhaustive GL.RASTER.POS
-tests/laws_opengl.rs::rectangle_triangle_scan_conversion_and_ties_are_exact exhaustive GL.RASTER.RECT GL.RASTER.TIE.X GL.RASTER.TIE.Y
-tests/laws_opengl.rs::rectangle_scan_conversion_tracks_viewports_exactly exhaustive GL.RASTER.RECT GL.RASTER.TIE.X GL.RASTER.TIE.Y
-tests/laws_opengl.rs::triangle_fixed_point_edge_walk_is_exact exhaustive GL.RASTER.TRIANGLE
-tests/laws_opengl.rs::polygon_quads_and_strips_are_exactly_clipped_triangle_fans exhaustive GL.RASTER.POLYGON GL.RASTER.CLIP.XY
-tests/laws_opengl.rs::initial_rgba_lighting_bits_are_exact exhaustive GL.LIGHTING
-tests/laws_opengl.rs::initial_color_index_lighting_indices_are_exact exhaustive GL.LIGHTING
+tests/laws_opengl.rs::raster_position_matrix_image_and_capture_rules_are_exact exhaustive GL.RASTER.POS | the matrix row/column lattice x the projection/modelview cases
+tests/laws_opengl.rs::rectangle_triangle_scan_conversion_and_ties_are_exact exhaustive GL.RASTER.RECT GL.RASTER.TIE.X GL.RASTER.TIE.Y | the scaled coordinate lattice x every generated rectangle
+tests/laws_opengl.rs::rectangle_scan_conversion_tracks_viewports_exactly exhaustive GL.RASTER.RECT GL.RASTER.TIE.X GL.RASTER.TIE.Y | the viewport lattice x the rectangle set x all 256 target pixels
+tests/laws_opengl.rs::triangle_fixed_point_edge_walk_is_exact exhaustive GL.RASTER.TRIANGLE | the base triangle set x 16 column positions x all 256 texels
+tests/laws_opengl.rs::polygon_quads_and_strips_are_exactly_clipped_triangle_fans exhaustive GL.RASTER.POLYGON GL.RASTER.CLIP.XY | the clip axis/sign lattice x the quad chunks
+tests/laws_opengl.rs::initial_rgba_lighting_bits_are_exact exhaustive GL.LIGHTING | the normal/scale/normalize/color-material/light combinations of the case lattice
+tests/laws_opengl.rs::initial_color_index_lighting_indices_are_exact exhaustive GL.LIGHTING | the light0/z/expectation cases
 tests/laws_d2d.rs::round_widening_special_case_sink_is_bit_exact exhaustive D2D.WIDEN.ROUND | the compact-shape widening cases x the inner rectangle corners
 tests/laws_d2d.rs::widen_pen_construction_is_exact bitexact D2D.WIDEN.PEN
 tests/laws_d2d.rs::widened_lines_follow_pen_walk_bit_exact bitexact D2D.WIDEN D2D.WIDEN.TURN D2D.WIDEN.ARC D2D.WIDEN.CURVE
 tests/laws_d2d.rs::widened_rectangles_follow_fast_path_bit_exact bitexact D2D.WIDEN
 tests/laws_d2d.rs::widen_rejects_nonfinite_transforms_bit_exact bitexact D2D.WIDEN
 tests/laws_d2d.rs::cubic_flattening_f64_is_bit_exact bitexact D2D.WIDEN.CURVE
-tests/laws_opengl.rs::smooth_triangle_color_planes_are_exact exhaustive GL.RASTER.INTERPOLATE.COLOR
-tests/laws_opengl.rs::clipped_triangle_color_interpolation_matches_independent_fan exhaustive GL.RASTER.INTERPOLATE.COLOR
-tests/laws_opengl.rs::smooth_polygon_fog_happens_at_corners_before_interpolation exhaustive GL.RASTER.INTERPOLATE.COLOR
-tests/laws_opengl.rs::perspective_matrix_divide_and_window_depth_are_exact exhaustive GL.RASTER.PERSPECTIVE.DIVIDE
-tests/laws_opengl.rs::undefined_reads_are_any_bytes_exhaustively exhaustive GL.UNDEFINED
-tests/laws_opengl.rs::z_view_volume_clipping_rejection_and_depth_variation_are_exact exhaustive GL.RASTER.CLIP.Z
-tests/laws_opengl.rs::smooth_line_color_walk_and_polygon_outline_are_exact exhaustive GL.RASTER.INTERPOLATE.LINECOLOR
-tests/laws_opengl.rs::line_depth_fixed_point_walk_is_exact exhaustive GL.RASTER.INTERPOLATE.LINE
-tests/laws_opengl.rs::wide_aliased_line_runs_and_entering_are_exact exhaustive GL.RASTER.LINE.WIDE
-tests/laws_opengl.rs::aliased_line_stepped_rasterizer_is_exact exhaustive GL.RASTER.LINE GL.RASTER.LINE.TIE
-tests/laws_opengl.rs::line_stipple_counters_and_coverage_are_exact exhaustive GL.RASTER.LINE.STIPPLE
-tests/laws_opengl.rs::thin_smooth_line_general_path_is_exact exhaustive GL.RASTER.LINE.SMOOTH
-tests/laws_opengl.rs::smooth_line_fast_general_routing_is_exact exhaustive GL.RASTER.LINE.SMOOTH
-tests/laws_opengl.rs::smooth_line_flat_fog_depth_route_to_aliased exhaustive GL.RASTER.LINE.SMOOTH
-tests/laws_opengl.rs::smooth_line_color_index_coverage_bits_are_exact exhaustive GL.RASTER.LINE.SMOOTH
-tests/laws_opengl.rs::narrow_smooth_line_fast_path_is_exact exhaustive GL.RASTER.LINE.SMOOTH
-tests/laws_opengl.rs::narrow_smooth_line_dither_is_exact exhaustive GL.RASTER.LINE.SMOOTH
-tests/laws_opengl.rs::fast_smooth_line_blend_is_exact exhaustive GL.RASTER.LINE.SMOOTH.BLEND
-tests/laws_opengl.rs::wide_smooth_line_general_path_is_exact exhaustive GL.RASTER.LINE.SMOOTH.WIDE
-tests/laws_opengl.rs::smooth_polygon_edge_ties_are_exact exhaustive GL.RASTER.TIE
+tests/laws_opengl.rs::smooth_triangle_color_planes_are_exact exhaustive GL.RASTER.INTERPOLATE.COLOR | the triangle set x the 256 texel positions x barycentric channels
+tests/laws_opengl.rs::clipped_triangle_color_interpolation_matches_independent_fan exhaustive GL.RASTER.INTERPOLATE.COLOR | the clipped vertex configurations of the fan lattice
+tests/laws_opengl.rs::smooth_polygon_fog_happens_at_corners_before_interpolation exhaustive GL.RASTER.INTERPOLATE.COLOR | the fog parameter pairs x the vertex values
+tests/laws_opengl.rs::perspective_matrix_divide_and_window_depth_are_exact exhaustive GL.RASTER.PERSPECTIVE.DIVIDE | the matrix row/column lattice
+tests/laws_opengl.rs::undefined_reads_are_any_bytes_exhaustively exhaustive GL.UNDEFINED | every byte value 0..255 x the four positions x wildcard and concrete
+tests/laws_opengl.rs::z_view_volume_clipping_rejection_and_depth_variation_are_exact exhaustive GL.RASTER.CLIP.Z | the primitive configurations of the z-clipping lattice
+tests/laws_opengl.rs::smooth_line_color_walk_and_polygon_outline_are_exact exhaustive GL.RASTER.INTERPOLATE.LINECOLOR | the x/y endpoint pairs x both directions, every stepped position
+tests/laws_opengl.rs::line_depth_fixed_point_walk_is_exact exhaustive GL.RASTER.INTERPOLATE.LINE | horizontal and vertical x both directions x every stepped pixel
+tests/laws_opengl.rs::wide_aliased_line_runs_and_entering_are_exact exhaustive GL.RASTER.LINE.WIDE | the width lattice x the neighborhood positions x the run lengths
+tests/laws_opengl.rs::aliased_line_stepped_rasterizer_is_exact exhaustive GL.RASTER.LINE GL.RASTER.LINE.TIE | the endpoint case pairs x the neighborhood positions
+tests/laws_opengl.rs::line_stipple_counters_and_coverage_are_exact exhaustive GL.RASTER.LINE.STIPPLE | factors 1..255 x five patterns x every counter position to 32x factor
+tests/laws_opengl.rs::thin_smooth_line_general_path_is_exact exhaustive GL.RASTER.LINE.SMOOTH | the endpoint/color case set x every fragment of the general path oracle
+tests/laws_opengl.rs::smooth_line_fast_general_routing_is_exact exhaustive GL.RASTER.LINE.SMOOTH | the routing configurations x both line rasterizers over their fragment lattices
+tests/laws_opengl.rs::smooth_line_flat_fog_depth_route_to_aliased exhaustive GL.RASTER.LINE.SMOOTH | the flat/fog/depth routing cases of the harness
+tests/laws_opengl.rs::smooth_line_color_index_coverage_bits_are_exact exhaustive GL.RASTER.LINE.SMOOTH | the endpoint/index case set x every fragment
+tests/laws_opengl.rs::narrow_smooth_line_fast_path_is_exact exhaustive GL.RASTER.LINE.SMOOTH | the endpoint/color case set x every fragment x the 256 step positions
+tests/laws_opengl.rs::narrow_smooth_line_dither_is_exact exhaustive GL.RASTER.LINE.SMOOTH | the endpoint/color case set x every fragment x the 256 positions with dithering
+tests/laws_opengl.rs::fast_smooth_line_blend_is_exact exhaustive GL.RASTER.LINE.SMOOTH.BLEND | every weight x alpha byte pair (256x256) x the blend modes
+tests/laws_opengl.rs::wide_smooth_line_general_path_is_exact exhaustive GL.RASTER.LINE.SMOOTH.WIDE | the width boundary values including epsilon neighbors x 76 positions x the endpoint deltas
+tests/laws_opengl.rs::smooth_polygon_edge_ties_are_exact exhaustive GL.RASTER.TIE | the edge-tie sample configurations of the vertex lattice
 tests/laws_d2d.rs::line_stroke_rectangle_construction_is_exact exhaustive D2D.STROKE.LINE | every polygon of the harness lattice through the scan conversion rows and edges
 tests/laws_d2d_grad.rs::stop_normalization_is_exact_over_the_position_lattice exhaustive D2D.GRAD D2D.GRAD.RADIAL | every sequence of up to three stops with positions at the epsilon-significant lattice around 0 and 1 (below zero, both sides of the epsilon, interior, above one) in any order, both gamma paths
 tests/laws_d2d_grad.rs::span_texels_are_exact_over_the_stop_lattice exhaustive D2D.GRAD D2D.GRAD.RADIAL | stop positions at the eighth fractions in one, two and three interior-stop configurations x power-of-two ramp sizes 1..1024 x both gamma paths, plus the constant two-stop ramp
@@ -1607,38 +1607,38 @@ tests/laws_d2d.rs::radial_gradient_sampling_is_exact bitexact D2D.GRAD.RADIAL
 tests/laws_d2d.rs::rectangle_stroke_decomposition_is_exact bitexact D2D.STROKE.RECT
 tests/laws_d2d.rs::rectangle_stroke_dispatch_is_exact bitexact D2D.STROKE.RECT
 tests/laws_d2d.rs::nonfinite_strokes_are_suppressed_and_targets_recover exhaustive D2D.STROKE.INF | the three nonfinite width patterns x the path configurations
-tests/laws_opengl.rs::triangle_depth_walk_and_polygon_offset_are_exact exhaustive GL.RASTER.INTERPOLATE.DEPTH GL.POLYGON.OFFSET
-tests/laws_opengl.rs::flat_line_gdi_rasterization_is_exact exhaustive GL.RASTER.LINE.FLAT
-tests/laws_opengl.rs::interpolation_special_cases_are_exact exhaustive GL.RASTER.INTERPOLATE
-tests/laws_opengl.rs::initial_state_query_table_matches_native_reference exhaustive GL.INIT
-tests/laws_opengl.rs::display_list_semantics_are_exhaustive exhaustive GL.LIST
-tests/laws_opengl.rs::fast_textured_spans_are_exact exhaustive GL.RASTER.TEXTURE.FAST
-tests/laws_opengl.rs::vertex_array_pointer_layouts_are_exhaustive exhaustive GL.ARRAY
-tests/laws_opengl.rs::vertex_array_element_decoding_is_exhaustive exhaustive GL.ARRAY
-tests/laws_opengl.rs::vertex_array_draw_semantics_are_exhaustive exhaustive GL.ARRAY
-tests/laws_opengl.rs::vertex_array_client_state_is_exhaustive exhaustive GL.ARRAY
-tests/laws_opengl.rs::perspective_w_vertex_clipping_is_exhaustive exhaustive GL.RASTER.PERSPECTIVE
-tests/laws_opengl.rs::perspective_culling_follows_the_cut_facing exhaustive GL.RASTER.PERSPECTIVE
-tests/laws_opengl.rs::perspective_raster_position_division_and_validity_are_exact exhaustive GL.RASTER.PERSPECTIVE
-tests/laws_opengl.rs::perspective_fog_uses_eye_z_not_divided_z exhaustive GL.RASTER.PERSPECTIVE
-tests/laws_opengl.rs::polygon_mode_draws_the_cut_polygon_as_lines_and_points exhaustive GL.RASTER.POLYGON.MODE
-tests/laws_opengl.rs::polygon_mode_dispatch_follows_facing_after_culling exhaustive GL.RASTER.POLYGON.MODE
-tests/laws_opengl.rs::polygon_mode_flat_corners_are_the_provoking_color exhaustive GL.RASTER.POLYGON.MODE
-tests/laws_opengl.rs::polygon_mode_offsets_follow_the_fan_triangles exhaustive GL.RASTER.POLYGON.MODE
-tests/laws_opengl.rs::polygon_mode_point_offsets_follow_the_fan_triangles exhaustive GL.RASTER.POLYGON.MODE
-tests/laws_opengl.rs::polygon_mode_stipple_restarts_at_each_polygon exhaustive GL.RASTER.POLYGON.MODE
-tests/laws_opengl.rs::polygon_mode_wide_and_smooth_edges_draw_as_a_line_loop exhaustive GL.RASTER.POLYGON.MODE
+tests/laws_opengl.rs::triangle_depth_walk_and_polygon_offset_are_exact exhaustive GL.RASTER.INTERPOLATE.DEPTH GL.POLYGON.OFFSET | the triangle set x 16 column positions x every span
+tests/laws_opengl.rs::flat_line_gdi_rasterization_is_exact exhaustive GL.RASTER.LINE.FLAT | the segment set x every GDI-rasterized pixel x the width offsets
+tests/laws_opengl.rs::interpolation_special_cases_are_exact exhaustive GL.RASTER.INTERPOLATE | both signs x the flat line cases x the clip line cases
+tests/laws_opengl.rs::initial_state_query_table_matches_native_reference exhaustive GL.INIT | every pname of the complete query table x the bpp variants
+tests/laws_opengl.rs::display_list_semantics_are_exhaustive exhaustive GL.LIST | every display-list operation of the validation lattice
+tests/laws_opengl.rs::fast_textured_spans_are_exact exhaustive GL.RASTER.TEXTURE.FAST | every (c, t) byte pair 0..256 squared of the byte-product lattice
+tests/laws_opengl.rs::vertex_array_pointer_layouts_are_exhaustive exhaustive GL.ARRAY | every array kind x every type candidate x every size candidate
+tests/laws_opengl.rs::vertex_array_element_decoding_is_exhaustive exhaustive GL.ARRAY | every byte 0..255 x every 16-bit word x every shift 0..31
+tests/laws_opengl.rs::vertex_array_draw_semantics_are_exhaustive exhaustive GL.ARRAY | type suffixes s/i/f/d x sizes 2..4 x the stride variants
+tests/laws_opengl.rs::vertex_array_client_state_is_exhaustive exhaustive GL.ARRAY | every array kind x the capability values x enable/disable
+tests/laws_opengl.rs::perspective_w_vertex_clipping_is_exhaustive exhaustive GL.RASTER.PERSPECTIVE | every w sign class x the clip axis/sign lattice
+tests/laws_opengl.rs::perspective_culling_follows_the_cut_facing exhaustive GL.RASTER.PERSPECTIVE | the eye-crossing triangle configurations x the rotation positions
+tests/laws_opengl.rs::perspective_raster_position_division_and_validity_are_exact exhaustive GL.RASTER.PERSPECTIVE | the position/validity pairs x the 36 matrix positions
+tests/laws_opengl.rs::perspective_fog_uses_eye_z_not_divided_z exhaustive GL.RASTER.PERSPECTIVE | the triangle configurations x both fog modes x the tz values
+tests/laws_opengl.rs::polygon_mode_draws_the_cut_polygon_as_lines_and_points exhaustive GL.RASTER.POLYGON.MODE | the clip axis/sign lattice x every vertex of the cut polygons
+tests/laws_opengl.rs::polygon_mode_dispatch_follows_facing_after_culling exhaustive GL.RASTER.POLYGON.MODE | the vertex configurations x cull modes x front/back mode pairs
+tests/laws_opengl.rs::polygon_mode_flat_corners_are_the_provoking_color exhaustive GL.RASTER.POLYGON.MODE | the polygon mode/plain combinations x the vertex colors
+tests/laws_opengl.rs::polygon_mode_offsets_follow_the_fan_triangles exhaustive GL.RASTER.POLYGON.MODE | every corner of the fan lattice
+tests/laws_opengl.rs::polygon_mode_point_offsets_follow_the_fan_triangles exhaustive GL.RASTER.POLYGON.MODE | every corner of the fan lattice
+tests/laws_opengl.rs::polygon_mode_stipple_restarts_at_each_polygon exhaustive GL.RASTER.POLYGON.MODE | the stipple counter sequences of the two-triangle harness
+tests/laws_opengl.rs::polygon_mode_wide_and_smooth_edges_draw_as_a_line_loop exhaustive GL.RASTER.POLYGON.MODE | the vertex configurations x the line setup variants x both triangles
 tests/laws_opengl.rs::display_list_native_case_matrix_is_exact native GL.LIST
-tests/laws_opengl.rs::texture_environment_arithmetic_is_exhaustive exhaustive GL.RASTER.TEXTURE
-tests/laws_opengl.rs::textured_polygon_coordinates_walk_and_divide_exactly exhaustive GL.RASTER.TEXTURE
-tests/laws_opengl.rs::texture_target_precedence_and_completeness_are_exact exhaustive GL.RASTER.TEXTURE
-tests/laws_opengl.rs::textured_fog_follows_the_environment_exactly exhaustive GL.RASTER.TEXTURE
-tests/laws_opengl.rs::texture_matrix_transforms_coordinates_exactly exhaustive GL.RASTER.TEXTURE
-tests/laws_opengl.rs::generated_texture_coordinates_are_exact exhaustive GL.RASTER.TEXTURE
-tests/laws_opengl.rs::textured_points_sample_the_vertex_coordinates exhaustive GL.RASTER.TEXTURE.PRIM
-tests/laws_opengl.rs::textured_images_sample_the_raster_position_coordinates exhaustive GL.RASTER.TEXTURE.PRIM
-tests/laws_opengl.rs::textured_aliased_lines_step_along_the_major_axis exhaustive GL.RASTER.TEXTURE.PRIM
-tests/laws_opengl.rs::color_index_primitives_are_never_textured exhaustive GL.RASTER.TEXTURE.PRIM
+tests/laws_opengl.rs::texture_environment_arithmetic_is_exhaustive exhaustive GL.RASTER.TEXTURE | every environment mode x base format x scale combination
+tests/laws_opengl.rs::textured_polygon_coordinates_walk_and_divide_exactly exhaustive GL.RASTER.TEXTURE | the coordinate plane lattice over 64 frames x 600 positions x channels
+tests/laws_opengl.rs::texture_target_precedence_and_completeness_are_exact exhaustive GL.RASTER.TEXTURE | the target precedence/incompleteness positions
+tests/laws_opengl.rs::textured_fog_follows_the_environment_exactly exhaustive GL.RASTER.TEXTURE | the fog lattice over 64 frames x channels
+tests/laws_opengl.rs::texture_matrix_transforms_coordinates_exactly exhaustive GL.RASTER.TEXTURE | the matrix transform lattice over 64 frames x the 16x16 texel positions
+tests/laws_opengl.rs::generated_texture_coordinates_are_exact exhaustive GL.RASTER.TEXTURE | the generation mode lattice over 64 frames x the 16x16 positions
+tests/laws_opengl.rs::textured_points_sample_the_vertex_coordinates exhaustive GL.RASTER.TEXTURE.PRIM | the point size lattice x the sample positions over 64 frames
+tests/laws_opengl.rs::textured_images_sample_the_raster_position_coordinates exhaustive GL.RASTER.TEXTURE.PRIM | the raster position lattice x the image pixel positions over 64 frames
+tests/laws_opengl.rs::textured_aliased_lines_step_along_the_major_axis exhaustive GL.RASTER.TEXTURE.PRIM | the line endpoint/coordinate cases x every scanline over 64 frames
+tests/laws_opengl.rs::color_index_primitives_are_never_textured exhaustive GL.RASTER.TEXTURE.PRIM | the color-index primitive configurations of the harness
 tests/laws_opengl.rs::vertex_array_native_case_matrix_is_exact native GL.ARRAY
 tests/laws_opengl.rs::texture_native_case_matrix_is_exact native GL.RASTER.TEXTURE GL.RASTER.TEXTURE.FAST GL.RASTER.TEXTURE.FILTER GL.RASTER.TEXTURE.PRIM
 tests/laws_opengl.rs::smooth_and_polygon_mode_native_case_matrix_is_exact native GL.POLYGON.SMOOTH GL.RASTER.LINE.SMOOTH GL.RASTER.LINE.SMOOTH.BLEND GL.RASTER.LINE.SMOOTH.WIDE GL.RASTER.LINE.STIPPLE GL.RASTER.POLYGON.MODE GL.RASTER.TIE
