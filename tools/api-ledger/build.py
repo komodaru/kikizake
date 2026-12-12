@@ -82,7 +82,7 @@ def state(src, modes):
     return 1 if "lookup" in src else 0
 
 
-def generate(root, sha, metadata, out):
+def generate(root, sha, metadata, out, base=None):
     for suite in windows.RULES:
         if hashlib.sha256((root / "runner" / (suite + ".c")).read_bytes()).hexdigest() != REVIEWED[suite]:
             raise ValueError(f"Review Windows result bindings for changed runner/{suite}.c")
@@ -218,6 +218,17 @@ def generate(root, sha, metadata, out):
     )
     (out / "observed.txt").write_text("\n".join(observed) + "\n", encoding="utf8")
     check_floor(observed, (HERE / "observed.txt").read_text(encoding="utf8").splitlines())
+    if base is not None:
+        try:
+            before = subprocess.check_output(
+                ["git", "--no-optional-locks", "-C", str(ROOT), "show", base + ":tools/api-ledger/observed.txt"],
+                stderr=subprocess.DEVNULL,
+                encoding="utf8",
+            ).splitlines()
+        except subprocess.CalledProcessError:
+            print(f"note: no observed.txt at the base revision {base[:12]}; the floor starts here")
+        else:
+            check_floor(observed, before)
 
 
 def check_floor(observed, required):
@@ -229,7 +240,8 @@ def check_floor(observed, required):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--metadata", type=Path, required=True)
+    parser.add_argument("--base", help="base revision whose Windows observations must survive")
     a = parser.parse_args()
     with tempfile.TemporaryDirectory() as d:
         sha = snapshot(ROOT, "HEAD", Path(d))
-        generate(Path(d), sha, a.metadata, REPORT)
+        generate(Path(d), sha, a.metadata, REPORT, a.base)

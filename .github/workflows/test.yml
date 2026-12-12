@@ -27,8 +27,15 @@ jobs:
         shell: pwsh
         run: ./tools/api-ledger/export.ps1
       - name: Attribute Windows results and check the observation floor
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
-          python3 -B tools/api-ledger/build.py --metadata target/win32.tsv
+          base=""
+          if [ -n "$BASE_SHA" ] && [ "$BASE_SHA" != "0000000000000000000000000000000000000000" ]; then
+            git fetch --no-tags --depth=1 origin "$BASE_SHA"
+            base="--base $BASE_SHA"
+          fi
+          python3 -B tools/api-ledger/build.py --metadata target/win32.tsv $base
           python3 -B tools/api-ledger/test_ledger.py
           cat target/api-ledger/summary.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7.0.2
