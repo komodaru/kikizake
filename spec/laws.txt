@@ -1583,6 +1583,8 @@ tests/laws_d2d.rs::gradient_ramp_sizing_is_exact exhaustive D2D.GRAD
 tests/laws_d2d.rs::linear_gradient_sampling_is_exact exhaustive D2D.GRAD
 tests/laws_d2d.rs::linear_gradient_edge_cases_are_exact exhaustive D2D.GRAD
 tests/laws_d2d.rs::gradient_rectangle_path_dispatch_is_exact exhaustive D2D.GRAD
+tests/laws_d2d.rs::radial_gradient_ramp_sizing_is_exact exhaustive D2D.GRAD.RADIAL
+tests/laws_d2d.rs::radial_gradient_sampling_is_exact exhaustive D2D.GRAD.RADIAL
 tests/laws_d2d.rs::rectangle_stroke_decomposition_is_exact exhaustive D2D.STROKE.RECT
 tests/laws_d2d.rs::rectangle_stroke_dispatch_is_exact exhaustive D2D.STROKE.RECT
 tests/laws_d2d.rs::nonfinite_strokes_are_suppressed_and_targets_recover exhaustive D2D.STROKE.INF

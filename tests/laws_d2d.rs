@@ -1016,6 +1016,73 @@ fn oracle_fill_span(st: &[Stop], m: u16, gamma: Gamma) -> Vec<[u8; 4]> {
     out
 }
 
+/// the oracle's radial inverse mapping, replicating the measured parallelogram inversion's
+/// exact f32 arithmetic: the rectangle (0, 0)-(S, S) onto the center and the radii's ends,
+/// inverted, scaled over N; centered axis-aligned clamp mappings use separate reciprocals
+fn oracle_radial_matrix(c0: P, px: P, py: P, s1: f32, tn: u16, centered_clamp: bool) -> [f32; 6] {
+    let (l, t, r, b) = (0f32, 0f32, s1, s1);
+    let ((x0, y0), (x1, y1), (x2, y2)) = (c0, px, py);
+    let (bt, tb, rl, tt, lr, ll) = (b - t, t - b, r - l, t - t, l - r, l - l);
+    let tl = t * l;
+    let d = ((tb * l) - (rl * t)) + ((b * r) - tl);
+    let inv = 1.0 / d;
+    let m11 = (((bt * x1) + (tb * x0)) + (tt * x2)) * inv;
+    let m12 = (((bt * y1) + (tb * y0)) + (tt * y2)) * inv;
+    let m21 = (((ll * x1) + (lr * x0)) + (rl * x2)) * inv;
+    let m22 = (((ll * y1) + (lr * y0)) + (rl * y2)) * inv;
+    let (brtl, tlbl, tlrt) = ((b * r) - tl, tl - (b * l), tl - (r * t));
+    let m31 = (((tlbl * x1) + (brtl * x0)) + (tlrt * x2)) * inv;
+    let m32 = (((tlbl * y1) + (brtl * y0)) + (tlrt * y2)) * inv;
+    let det = m11 * m22 - m12 * m21;
+    let i = 1.0 / det;
+    let k = 1.0 / f32::from(tn);
+    let mut m: [f32; 6] = [i * m22, -m12 * i, -m21 * i, i * m11, (m21 * m32 - m22 * m31) * i, (m12 * m31 - m11 * m32) * i];
+    if centered_clamp && det.is_finite() {
+        if m12 == 0.0 && m21 == 0.0 {
+            m[0] = 1.0 / m11;
+            m[3] = 1.0 / m22;
+        } else if m11 == 0.0 && m22 == 0.0 {
+            m[1] = 1.0 / m21;
+            m[2] = 1.0 / m12;
+        }
+    }
+    m.map(|v| v * k)
+}
+
+/// the oracle's world mapping of the construction points, replicating the measured order
+fn oracle_radial_map(w: &[f32; 6], x: f32, y: f32) -> P {
+    ((y * w[2] + x * w[0]) + w[4], (y * w[3] + x * w[1]) + w[5])
+}
+
+/// the oracle's matrix product, replicating the measured order: a then b
+fn oracle_mul(a: &[f32; 6], b: &[f32; 6]) -> [f32; 6] {
+    [
+        a[0] * b[0] + a[1] * b[2],
+        a[0] * b[1] + a[1] * b[3],
+        a[2] * b[0] + a[3] * b[2],
+        a[2] * b[1] + a[3] * b[3],
+        a[4] * b[0] + a[5] * b[2] + b[4],
+        a[4] * b[1] + a[5] * b[3] + b[5],
+    ]
+}
+
+/// the oracle's matrix application: (x m11 + y m21) + m31 ordering
+fn oracle_apply(m: &[f32; 6], x: f32, y: f32) -> P {
+    ((x * m[0] + y * m[2]) + m[4], (x * m[1] + y * m[3]) + m[5])
+}
+
+/// the oracle's radial pixel mapping, offset-first like the measured sampler: the non-focal
+/// path contracts the translation into the y product
+fn oracle_radial_point(m: &[f32; 6], offset_first: bool, x: usize, y: usize) -> P {
+    let (cx, cy) = (x as f32 + 0.5, y as f32 + 0.5);
+    let (a, b, c, d, tx, ty) = (m[0], m[1], m[2], m[3], m[4], m[5]);
+    if offset_first {
+        (a * cx + (c * cy + tx), b * cx + (d * cy + ty))
+    } else {
+        ((a * cx + c * cy) + tx, (b * cx + d * cy) + ty)
+    }
+}
+
 /// the oracle's extend-mode texel addressing
 fn oracle_extend_index(ext: Extend, i: i64, n: usize) -> usize {
     let n = i64::try_from(n).unwrap();
@@ -5007,6 +5074,281 @@ d2read
     // non-vacuity: the gradient genuinely varies across the frame
     let row = &direct[skip(&direct) + 2];
     assert!(row[8..16] != row[40..48], "the fill genuinely varies");
+}
+
+/// A radial gradient's ramp is sized exactly: N the power of two at least floor of the largest
+/// transformed radius or focal distance plus one for clamp (at least one, no addition, for wrap
+/// and mirror), at most 1024; clamp fills the N - 1 centers of the span then the last stop,
+/// wrap and mirror fill N centers. Zero radii, nonfinite inputs and collapsed mappings use the
+/// constant texel: the last stop for clamp, the whole ramp's average for the others.
+#[test]
+fn radial_gradient_ramp_sizing_is_exact() {
+    let id: M = [1.0, 0.0, 0.0, 1.0, 0.0, 0.0];
+    let red = [1.0f32, 0.0, 0.0, 1.0];
+    let blue = [0.0f32, 0.0, 1.0, 1.0];
+    let stops = vec![Stop { pos: 0.0, c: red }, Stop { pos: 1.0, c: blue }];
+    // len is the largest distance: center-to-x-end, center-to-y-end, center-to-focus
+    let sized = |len: f32, ext: Extend| -> usize {
+        let sz = if len.is_nan() { 1024.0 } else { len.clamp(0.0, 1024.0) };
+        let fl = sz.floor() as u16;
+        let cnt = match ext {
+            Extend::Clamp => fl.saturating_add(1),
+            Extend::Wrap | Extend::Mirror => fl.max(1),
+        };
+        usize::from(cnt.next_power_of_two().min(1024))
+    };
+    let lengths = [
+        0.5f32, 0.9999999, 1.0, 1.5, 2.0, 3.0, 3.5, 7.0, 7.5, 15.0, 16.0, 31.0, 32.0, 63.0, 127.0, 255.0, 511.0, 1023.0, 1024.0, 1025.0, 1e9,
+    ];
+    let mut total = 0usize;
+    for &len in &lengths {
+        for ext in [Extend::Clamp, Extend::Wrap, Extend::Mirror] {
+            let ramp = Ramp::radial(&id, None, (0.0, 0.0), (0.0, 0.0), len, len, &stops, Gamma::Srgb, ext).unwrap();
+            let want = sized(len, ext);
+            assert_eq!(ramp.tex.len(), want, "len {len} ext {ext:?}");
+            total += 1;
+            if ext == Extend::Clamp && ramp.tex.len() >= 2 {
+                assert_eq!(ramp.tex[ramp.tex.len() - 1], oracle_post(blue, Gamma::Srgb), "last texel len {len}");
+            }
+        }
+    }
+    // the focal distance participates in the largest length: a far origin enlarges the ramp
+    for &(ox, oy, least) in &[(30.0f32, 0.0f32, 32usize), (0.0, 40.0, 64), (1.0, 1.0, 8)] {
+        let ramp = Ramp::radial(&id, None, (0.0, 0.0), (ox, oy), 4.0, 4.0, &stops, Gamma::Srgb, Extend::Clamp).unwrap();
+        assert!(ramp.tex.len() >= least, "focus {ox},{oy} ramp {} < {least}", ramp.tex.len());
+        total += 1;
+    }
+    // degenerate inputs: zero radius, nonfinite center/radii — one constant texel
+    for &(c, o, rx, ry) in &[
+        ((0.0f32, 0.0f32), (0.0f32, 0.0f32), 0.0f32, 4.0f32),
+        ((0.0, 0.0), (0.0, 0.0), 4.0, 0.0),
+        ((f32::NAN, 0.0), (0.0, 0.0), 4.0, 4.0),
+        ((0.0, 0.0), (0.0, 0.0), f32::INFINITY, 4.0),
+        ((0.0, 0.0), (f32::NEG_INFINITY, 0.0), 4.0, 4.0),
+    ] {
+        for ext in [Extend::Clamp, Extend::Wrap, Extend::Mirror] {
+            let ramp = Ramp::radial(&id, None, c, o, rx, ry, &stops, Gamma::Srgb, ext).unwrap();
+            assert_eq!(ramp.tex.len(), 1, "degenerate {c:?} {o:?} {rx} {ry} ext {ext:?}");
+            let want = match ext {
+                Extend::Clamp => oracle_post(blue, Gamma::Srgb),
+                _ => oracle_fill_span(&ramp_stops(&stops, Gamma::Srgb).0, 1, Gamma::Srgb)[0],
+            };
+            assert_eq!(ramp.tex[0], want, "constant texel {c:?} {o:?} {rx} {ry} ext {ext:?}");
+            total += 1;
+        }
+    }
+    assert!(total >= 75, "coverage {total}");
+}
+
+/// A radial gradient fill samples exactly: the pixel center mapped by the inverted
+/// parallelogram matrix over N, u the length floored at the half texel — or the focal quadratic
+/// with its guards — floored to the signed 24.8 texel and fraction, the extend-mode texels
+/// lerped downward. The oracle replicates the measured arithmetic's exact f32 operation order
+/// independently and compares every pixel.
+#[test]
+fn radial_gradient_sampling_is_exact() {
+    let texels_of = |stops: &[Stop], gamma: Gamma, ext: Extend, tn: u16| -> Vec<[u8; 4]> {
+        let (st, _, last) = ramp_stops(stops, gamma);
+        match ext {
+            Extend::Clamp if tn == 1 => vec![oracle_post(last, gamma)],
+            Extend::Clamp => {
+                let mut t = oracle_fill_span(&st, tn.saturating_sub(1), gamma);
+                t.push(oracle_post(last, gamma));
+                t
+            }
+            Extend::Wrap | Extend::Mirror => oracle_fill_span(&st, tn, gamma),
+        }
+    };
+    let lerp_texels = |tex: &[[u8; 4]], u: f32, ext: Extend| -> [u8; 4] {
+        let n = tex.len();
+        let pos = u * n as f32 - 0.5;
+        let fixed = (pos * 256.0).floor();
+        let q = fixed as i64;
+        let (whole, w) = {
+            let [fraction, ..] = q.to_le_bytes();
+            (q >> 8, u32::from(fraction))
+        };
+        let c0 = tex[oracle_extend_index(ext, whole, n)];
+        let c1 = tex[oracle_extend_index(ext, whole + 1, n)];
+        [0, 1, 2, 3].map(|k| {
+            let sample = u32::from(c0[k]) * (256 - w) + u32::from(c1[k]) * w;
+            u8::try_from(sample >> 8).unwrap_or_default()
+        })
+    };
+    let decode = |out: &[String]| -> Vec<Vec<[u8; 4]>> {
+        let start = out.iter().position(|l| l.starts_with("px ")).unwrap() + 1;
+        out[start..].iter().map(|row| {
+            (0..row.len() / 8).map(|k| {
+                (0..4).map(|cix| u8::from_str_radix(&row[k * 8 + cix * 2..k * 8 + cix * 2 + 2], 16).unwrap()).collect::<Vec<u8>>().try_into().unwrap()
+            }).collect()
+        }).collect()
+    };
+    let red = Stop { pos: 0.0, c: [1.0, 0.0, 0.0, 1.0] };
+    let blue = Stop { pos: 1.0, c: [0.0, 0.0, 1.0, 1.0] };
+    let stops = vec![red, blue];
+    let sizing = |len: f32, ext: Extend| -> u16 {
+        let sz = len.clamp(0.0, 1024.0);
+        let fl = sz.floor() as u16;
+        let cnt = match ext { Extend::Clamp => fl.saturating_add(1), _ => fl.max(1) };
+        cnt.next_power_of_two().min(1024)
+    };
+    let mut checked = 0usize;
+    // centered circular and elliptic gradients, including centers exactly on pixel centers
+    for &(cx0, cy0, rx, ry) in &[(4.0f32, 4.0f32, 4.0f32, 4.0f32), (8.0, 4.0, 6.0, 3.0), (4.0, 4.0, 2.5, 5.5), (0.0, 0.0, 8.0, 8.0), (3.5, 3.5, 4.0, 4.0), (3.5, 3.5, 2.0, 2.0)] {
+        for ext in [Extend::Clamp, Extend::Wrap, Extend::Mirror] {
+            let ename = match ext { Extend::Clamp => "clamp", Extend::Wrap => "wrap", Extend::Mirror => "mirror" };
+            let out = run(&format!("d2target 8 8
+d2aa aliased
+d2grad 0 0 8 8 rad 22 {ename} {cx0} {cy0} 0 0 {rx} {ry} 2 0 255 0 0 255 1 0 0 255 255
+d2read
+"));
+            let frame = decode(&out);
+            let dist = |a: P, b: P| ((a.0 - b.0) * (a.0 - b.0) + (a.1 - b.1) * (a.1 - b.1)).sqrt();
+            let len = dist((cx0, cy0), (cx0 + rx, cy0)).max(dist((cx0, cy0), (cx0, cy0 + ry)));
+            let tn = sizing(len, ext);
+            if tn == 1 { continue; }
+            let tex = texels_of(&stops, Gamma::Srgb, ext, tn);
+            let s1 = match ext { Extend::Clamp => f32::from(tn.saturating_sub(1)), _ => f32::from(tn) };
+            let m = oracle_radial_matrix((cx0, cy0), (cx0 + rx, cy0), (cx0, cy0 + ry), s1, tn, ext == Extend::Clamp);
+            let h = 0.5 / f32::from(tn);
+            let mut compared = 0usize;
+            let mut varied = false;
+            let mut first = None;
+            for (y, row) in frame.iter().enumerate() {
+                for (x, &px) in row.iter().enumerate() {
+                    let (pxx, pyy) = oracle_radial_point(&m, true, x, y);
+                    let u = (pxx * pxx + pyy * pyy).sqrt().max(h);
+                    let want = lerp_texels(&tex, u, ext);
+                    assert_eq!(px, want, "pixel {x},{y} radial {cx0},{cy0} r {rx},{ry} {ename}");
+                    compared += 1;
+                    if let Some(f) = first { varied |= px != f; } else { first = Some(px); }
+                }
+            }
+            assert_eq!(compared, 64, "every pixel compared");
+            assert!(varied, "the radial gradient genuinely varies");
+            checked += 1;
+        }
+    }
+    assert!(checked >= 15, "coverage {checked}");
+    // focal offsets inside and outside the ellipse, in every extend mode
+    let mut focal_checked = 0usize;
+    let mut orderings_total = 0usize;
+    let idm: [f32; 6] = [1.0, 0.0, 0.0, 1.0, 0.0, 0.0];
+    let rot90: [f32; 6] = [0.0, 1.0, -1.0, 0.0, 8.0, 0.0];
+    let shear: [f32; 6] = [1.0, 0.5, -0.25, 1.0, 2.0, 1.0];
+    for &(cx0, cy0, ox, oy, rx, ry, exix, brush, target) in &[
+        (4.0f32, 4.0f32, 1.0f32, 0.5f32, 4.0f32, 4.0f32, 0usize, idm, idm),
+        (4.0, 4.0, -1.5, 1.0, 4.0, 4.0, 1, idm, idm),
+        (4.0, 4.0, 3.5, 0.0, 4.0, 4.0, 2, idm, idm),
+        (4.0, 4.0, 5.0, 0.5, 4.0, 4.0, 0, idm, idm),
+        (4.0, 4.0, 6.0, -3.0, 4.0, 4.0, 1, idm, idm),
+        (4.0, 4.0, -0.5, 3.5, 4.0, 4.0, 2, idm, idm),
+        (4.0, 4.0, -0.5, -0.5, 4.0, 4.0, 0, idm, idm),
+        // guard-probing geometries found by exhaustive arithmetic scanning: a flat ellipse
+        // whose tangent-direction samples overflow the focal limit, a small one whose
+        // shrunk focus crosses pixel centers, a thin tall one with negative denominators
+        (4.8538976, 6.2855372, -0.36747307, -0.9034693, 6.0708027, 0.905192, 1, idm, idm),
+        (2.9320855, 7.6319914, -2.458057, -0.5666256, 1.3334291, 2.3119342, 1, idm, idm),
+        (7.7904267, 0.67885154, -0.6287977, -1.8426464, 0.6445317, 8.353459, 0, idm, idm),
+        // rotated and sheared brush transforms exercise the construction mapping and the
+        // brush-then-target focus normalization
+        (4.0, 4.0, 1.0, 0.5, 3.0, 2.0, 0, rot90, idm),
+        (4.0, 4.0, -1.0, 1.0, 3.0, 2.0, 1, rot90, idm),
+        (4.0, 4.0, 1.5, -0.5, 3.0, 2.0, 2, shear, idm),
+        (4.0, 4.0, 0.5, 0.5, 2.5, 2.5, 0, shear, idm),
+        // steep cancellation: tiny rotated radii give opposing inverse slopes beyond 2^15,
+        // a distant focus keeps the ramp sized — the evaluation order becomes observable
+        (4.0, 4.0, 2.0826554, 1.6593656, 3.5905833e-5, 4.4993724e-5, 1, [-0.6767806, -0.5213843, -0.8460627, -0.7808503, 0.0, 0.0], idm),
+        // non-identity target transforms: the construction composes brush then target, the
+        // focus normalizes through target followed by the device-to-ramp matrix — scaled
+        // and translated so the fill rectangle still covers the target
+        (3.0, 3.0, 1.0, 0.5, 2.5, 2.0, 0, idm, [1.5, 0.0, 0.0, 1.5, 2.0, 1.0]),
+        (3.0, 3.0, -1.0, 1.0, 2.5, 2.0, 1, rot90, [1.5, 0.0, 0.0, 1.5, 2.0, 1.0]),
+        (3.0, 3.0, 0.5, -0.5, 2.0, 2.0, 2, shear, [1.1, 0.3, -0.2, 1.4, 2.0, 1.0]),
+    ] {
+        let ext = [Extend::Clamp, Extend::Wrap, Extend::Mirror][exix];
+        let ename = match ext { Extend::Clamp => "clamp", Extend::Wrap => "wrap", Extend::Mirror => "mirror" };
+        let bm = brush.map(|v| format!("{v} ")).concat();
+        let tm_str = target.map(|v| format!("{v} ")).concat();
+        let xform = if target == idm { String::new() } else { format!("d2xform {tm_str}
+") };
+        let out = run(&format!("d2target 16 16
+d2aa aliased
+{xform}d2grad -8 -8 24 24 rad 22 {ename} {cx0} {cy0} {ox} {oy} {rx} {ry} 2 0 255 0 0 255 1 0 0 255 255 1 {bm}
+d2read
+"));
+        let frame = decode(&out);
+        // construction points mapped through w = mul(brush, target)
+        let w = oracle_mul(&brush, &target);
+        let c0m = oracle_radial_map(&w, cx0, cy0);
+        let pxm = oracle_radial_map(&w, cx0 + rx, cy0);
+        let pym = oracle_radial_map(&w, cx0, cy0 + ry);
+        let pom = oracle_radial_map(&w, cx0 + ox, cy0 + oy);
+        let dist = |a: P, b: P| ((a.0 - b.0) * (a.0 - b.0) + (a.1 - b.1) * (a.1 - b.1)).sqrt();
+        let mx = |a: f32, b: f32| if a > b { a } else { b };
+        let len = mx(mx(dist(c0m, pxm), dist(c0m, pym)), dist(c0m, pom));
+        let tn = sizing(len, ext);
+        if tn == 1 { continue; }
+        let tex = texels_of(&stops, Gamma::Srgb, ext, tn);
+        let s1 = match ext { Extend::Clamp => f32::from(tn.saturating_sub(1)), _ => f32::from(tn) };
+        let m = oracle_radial_matrix(c0m, pxm, pym, s1, tn, false);
+        let h = 0.5 / f32::from(tn);
+        let rr = s1 / f32::from(tn);
+        // the focus realized in normalized coordinates: brush-transformed, then mapped by the
+        // target transform followed by the device-to-ramp matrix — identity target here
+        let (fx, fy) = oracle_apply(&brush, cx0 + ox, cy0 + oy);
+        let tm = oracle_mul(&target, &m);
+        let ou = oracle_apply(&tm, fx, fy).0;
+        let ov = oracle_apply(&tm, fx, fy).1;
+        let kk = 1.0 - 0.5 / s1.ceil();
+        let inside = f64::from(rr * rr) - 1e-6 > f64::from(ou * ou + ov * ov);
+        let fok = (ou * kk, ov * kk);
+        let [ma, mb, mc, md, _, _] = m;
+        let steep = ma * mc < 0.0 && mb * md < 0.0
+            && ma.abs().max(mc.abs()) >= 32768.0
+            && mb.abs().max(md.abs()) >= 32768.0;
+        let mut compared = 0usize;
+        let mut orderings = 0usize;
+        for (y, row) in frame.iter().enumerate() {
+            for (x, &px) in row.iter().enumerate() {
+                if steep {
+                    let cx = x as f32 + 0.5;
+                    let cy = y as f32 + 0.5;
+                    let first = (ma * cx + (mc * cy + m[4]), mb * cx + (md * cy + m[5]));
+                    let second = ((ma * cx + mc * cy) + m[4], (mb * cx + md * cy) + m[5]);
+                    orderings += usize::from(first != second);
+                }
+                let (pxx, pyy) = oracle_radial_point(&m, steep, x, y);
+                let (dx, dy) = (pxx - ou, pyy - ov);
+                let t = dx * ov + dy * -ou;
+                let cr = t * t;
+                let dd = dx * dx + dy * dy;
+                let disc = (rr * rr) * dd - cr;
+                let num = rr * dd + rr * dd;
+                let den = (4.0 * disc).sqrt() - ((ou * dx + ou * dx) + (ov * dy + ov * dy));
+                let u = num / den;
+                let (ex, ey) = (pxx - fok.0, pyy - fok.1);
+                let near = ex * ex + ey * ey < h * h;
+                let w = if u > 32768.0 { 1.0 } else { u };
+                let alt = if u < 0.0 && !inside { 1.0 - h } else { h };
+                let mut u = if u < h { alt } else { w };
+                if disc < 0.0 {
+                    u = 1.0 - h;
+                }
+                if near {
+                    u = h;
+                }
+                let want = lerp_texels(&tex, u, ext);
+                assert_eq!(px, want, "pixel {x},{y} focal {ox},{oy} {ename}");
+                compared += 1;
+            }
+        }
+        assert_eq!(compared, 256);
+        focal_checked += 1;
+        orderings_total += orderings;
+    }
+    assert!(focal_checked >= 6, "focal coverage {focal_checked}");
+    assert!(orderings_total > 0, "the steep geometry distinguishes the evaluation order");
 }
 
 #[test]
