@@ -7,9 +7,8 @@ fn model_reading_the_generators_is_found() {
     // (comments and strings do not count; outside src/model/ is fine)
     assert!(rust("src/model/x.rs", "// crate::generators::x\nfn f() { let _ = \"crate::generators\"; }").is_empty());
     assert!(rust("src/trace.rs", "fn f() { crate::generators::suite(\"x\"); }").is_empty());
-    let three = "fn f() { crate::generators::a(); crate::generators::b(); crate::generators::c(); }";
-    assert!(rust("src/model/wicimage.rs", three).is_empty());
-    assert!(!rust("src/model/wicimage.rs", &format!("{three} fn g() {{ crate::generators::d(); }}")).is_empty());
+    assert!(!rust("src/model/wicimage.rs", "use crate::{case, generators::wicimage_bmp};").is_empty());
+    assert!(!rust("src/model/wicimage.rs", "fn f() { crate :: generators :: a(); }").is_empty());
 }
 
 #[test]

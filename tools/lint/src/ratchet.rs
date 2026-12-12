@@ -259,24 +259,23 @@ fn message(line: &str, disallowed: &BTreeMap<String, Option<String>>) -> Result<
 }
 
 /// every .rs file under the repo's dirs: (relative path, text)
-fn sources(repo: &Repo) -> Vec<(Rel, String)> {
+fn sources(repo: &Repo) -> Result<Vec<(Rel, String)>, String> {
     let mut out = vec![];
     let mut stack: Vec<PathBuf> = repo.dirs.iter().map(|d| repo.root.join(d)).collect();
     while let Some(d) = stack.pop() {
-        let Ok(rd) = std::fs::read_dir(&d) else { continue };
-        for e in rd.flatten() {
-            let p = e.path();
+        let entries = std::fs::read_dir(&d).map_err(|e| format!("{}: {e}", d.display()))?;
+        for entry in entries {
+            let p = entry.map_err(|e| format!("{}: {e}", d.display()))?.path();
             if p.is_dir() {
                 stack.push(p);
-            } else if p.extension().is_some_and(|x| x == "rs")
-                && let (Ok(rel), Ok(b)) = (p.strip_prefix(&repo.root), std::fs::read(&p))
-            {
-                out.push((Rel(rel.to_string_lossy().replace('\\', "/")), String::from_utf8_lossy(&b).into_owned()));
+            } else if p.extension().is_some_and(|x| x == "rs") {
+                let rel = p.strip_prefix(&repo.root).map_err(|e| e.to_string())?;
+                out.push((Rel(rel.to_string_lossy().replace('\\', "/")), crate::tree::read(&p)?));
             }
         }
     }
     out.sort();
-    out
+    Ok(out)
 }
 
 /// `allow`/`expect` attributes naming a tracked lint, read as tokens: outer and inner, over several
@@ -398,8 +397,8 @@ pub struct Counts {
     pub where_: BTreeMap<(Rel, String, String), usize>,
 }
 
-pub fn count(repo: &Repo, hits: &BTreeSet<Hit>) -> Counts {
-    let srcs = sources(repo);
+pub fn count(repo: &Repo, hits: &BTreeSet<Hit>) -> Result<Counts, String> {
+    let srcs = sources(repo)?;
     let mut all: Vec<Hit> = hits.iter().cloned().collect();
     all.extend(allow_attrs(&srcs));
     all.extend(custom(&srcs));
@@ -411,13 +410,17 @@ pub fn count(repo: &Repo, hits: &BTreeSet<Hit>) -> Counts {
         }
         bump(&mut c.files, (h.file.clone(), h.lint.clone()));
         if pinned(&h.lint) {
-            let code = lines.entry(h.file.clone()).or_insert_with(|| std::fs::read(repo.root.join(h.file.as_str())).map_or_default(|b| code_only(&String::from_utf8_lossy(&b), true)));
+            let code = match lines.entry(h.file.clone()) {
+                std::collections::btree_map::Entry::Occupied(e) => e.into_mut(),
+                std::collections::btree_map::Entry::Vacant(e) =>
+                    e.insert(code_only(&crate::tree::read(&repo.root.join(h.file.as_str()))?, true)),
+            };
             let k = (h.file.clone(), h.lint.clone(), line_text(code, h.line));
             bump(&mut c.sites, k.clone());
             c.where_.entry(k).or_insert(h.line);
         }
     }
-    c
+    Ok(c)
 }
 
 fn bump<K: Ord>(m: &mut BTreeMap<K, usize>, k: K) {
@@ -483,12 +486,11 @@ pub struct Paths {
 
 /// the check, or with `update` the lists written down (only down, but `raise` files as they are)
 pub fn run(repo: &Repo, paths: &Paths, update: bool, raise: &BTreeSet<Rel>) -> Result<String, String> {
-    let disallowed = crate::disallowed(&std::fs::read_to_string(repo.conf.join("clippy.toml")).unwrap_or_default());
+    let disallowed = crate::disallowed(&crate::tree::read(&repo.conf.join("clippy.toml"))?);
+    let old = load_counts(&crate::tree::read(&paths.counts)?);
+    let old_sites = load_sites(&crate::tree::read(&paths.sites)?);
     let hits = clippy(repo, &disallowed)?;
-    let now = count(repo, &hits);
-    let old = load_counts(&std::fs::read_to_string(&paths.counts).unwrap_or_default());
-    let first = !paths.sites.exists();
-    let old_sites = load_sites(&std::fs::read_to_string(&paths.sites).unwrap_or_default());
+    let now = count(repo, &hits)?;
     let mut bad = vec![];
     for (k, n) in &now.files {
         let was = old.get(k).copied().unwrap_or(0);
@@ -496,11 +498,9 @@ pub fn run(repo: &Repo, paths: &Paths, update: bool, raise: &BTreeSet<Rel>) -> R
             bad.push(format!("kikizake-lint: {}: clippy::{} {was} -> {n}", k.0, k.1));
         }
     }
-    if !first {
-        for k in fresh_sites(&now.sites, &old_sites, raise) {
-            let at = now.where_.get(k).copied().unwrap_or(0);
-            bad.push(format!("kikizake-lint: {}:{at}: {}: a new site (not in {}): {}", k.0, k.1, shown(&paths.sites, &repo.root), k.2));
-        }
+    for k in fresh_sites(&now.sites, &old_sites, raise) {
+        let at = now.where_.get(k).copied().unwrap_or(0);
+        bad.push(format!("kikizake-lint: {}:{at}: {}: a new site (not in {}): {}", k.0, k.1, shown(&paths.sites, &repo.root), k.2));
     }
     for b in &bad {
         println!("{b}");
@@ -512,7 +512,7 @@ pub fn run(repo: &Repo, paths: &Paths, update: bool, raise: &BTreeSet<Rel>) -> R
         }
         let counts: BTreeMap<_, _> = now.files.iter().map(|(k, n)| (k.clone(), if raise.contains(&k.0) { *n } else { (*n).min(old.get(k).copied().unwrap_or(*n)) })).collect();
         let sites: BTreeMap<_, _> =
-            now.sites.iter().map(|(k, n)| (k.clone(), if first || raise.contains(&k.0) { *n } else { (*n).min(old_sites.get(k).copied().unwrap_or(0)) })).filter(|(_, n)| *n > 0).collect();
+            now.sites.iter().map(|(k, n)| (k.clone(), if raise.contains(&k.0) { *n } else { (*n).min(old_sites.get(k).copied().unwrap_or(0)) })).filter(|(_, n)| *n > 0).collect();
         std::fs::write(&paths.counts, save_counts(&counts)).map_err(|e| e.to_string())?;
         std::fs::write(&paths.sites, save_sites(&sites)).map_err(|e| e.to_string())?;
         return Ok(format!("kikizake-lint: wrote {} ({} in all, {down} fewer)", shown(&paths.counts, &repo.root), counts.values().sum::<usize>()));

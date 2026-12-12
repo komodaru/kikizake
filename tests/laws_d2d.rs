@@ -1114,6 +1114,40 @@ fn path(wind: bool, figs: &[&[(f32, f32)]]) -> Geom {
 }
 
 
+/// All ordered triangles on the 5 x 5 lattice of multiples of 1/64 around
+/// zero. Both fill modes, open and closed, including collinear and repeated
+/// vertices. Integer determinants give exact areas on both scanner grids.
+#[test]
+fn lattice_triangle_area_and_tessellation() {
+    let points: Vec<_> = (-2..=2).flat_map(|x| (-2..=2).map(move |y| (x, y))).collect();
+    let mut checked = 0;
+    for &a in &points {
+        for &b in &points {
+            for &c in &points {
+                let det: i32 = (b.0 - a.0) * (c.1 - a.1) - (b.1 - a.1) * (c.0 - a.0);
+                let pts = [a, b, c].map(|(x, y)| (x as f32 / 64.0, y as f32 / 64.0));
+                for wind in [false, true] {
+                    for closed in [false, true] {
+                        let fig = Figure { pts: pts.to_vec(), closed, hollow: false };
+                        let g = Geom::Path { wind, figs: vec![fig] };
+                        let expected = det.abs() as f32 / 8192.0;
+                        assert_eq!(area(&g, 0.25).unwrap(), Measure::Value(expected), "{g:?}");
+                        let tris = kikizake::model::d2dtess::tessellate(&g, 0.25).unwrap();
+                        assert_eq!(tris.len(), usize::from(det != 0), "{g:?}: {tris:?}");
+                        for [p, q, r] in tris {
+                            assert!([p, q, r].iter().all(|v| pts.contains(v)), "{g:?}");
+                            let twice = (q.0 - p.0) * (r.1 - p.1) - (q.1 - p.1) * (r.0 - p.0);
+                            assert_eq!(twice, 2.0 * expected, "{g:?}");
+                        }
+                        checked += 1;
+                    }
+                }
+            }
+        }
+    }
+    assert_eq!(checked, 62500);
+}
+
 /// CompareWithGeometry's generic polygon relation follows exact closed-set area semantics:
 /// separated figures are disjoint, touching boundaries without shared area are overlap,
 /// containment is decided by equality of the intersection area with either figure's area, and

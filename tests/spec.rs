@@ -23,14 +23,31 @@ fn every_clause_is_reached_and_known() {
     }
 }
 
-/// a case is named once in its suite: the answers are matched to the cases by name
+/// Every declared suite has exactly one file, and every case file is exercised.
 #[test]
-fn case_names_are_unique() {
-    for s in kikizake::generators::SUITES {
-        let mut seen = BTreeSet::new();
-        for c in kikizake::case::parse_cases(&kikizake::generators::suite(s).unwrap()) {
-            assert!(seen.insert(c.name.clone()), "{s}: case {} twice", c.name);
+fn suite_registry_matches_case_files() {
+    let suites = kikizake::generators::SUITES;
+    let registered: BTreeSet<_> = suites.iter().map(|s| format!("{s}.txt")).collect();
+    assert_eq!(registered.len(), suites.len(), "duplicate suite registration");
+    let files: BTreeSet<_> = std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/cases")).unwrap()
+        .map(|entry| entry.unwrap().file_name().into_string().unwrap())
+        .filter(|file| file.ends_with(".txt")).collect();
+    assert_eq!(registered, files);
+}
+
+/// A new specification must participate in the compiled clause and proof registries.
+#[test]
+fn all_clause_files_are_registered() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("spec");
+    let registered: BTreeSet<_> = spec::FILES.iter().map(|(name, _)| *name).collect();
+    assert_eq!(registered.len(), spec::FILES.len());
+    for entry in std::fs::read_dir(root).unwrap() {
+        let name = entry.unwrap().file_name().into_string().unwrap();
+        let Some(stem) = name.strip_suffix(".txt") else { continue };
+        if matches!(stem, "arch" | "calls" | "calls-suites" | "laws" | "learn" | "sampled" | "unproven" | "unresolved" | "unstable") {
+            continue;
         }
+        assert!(registered.contains(stem), "spec/{name} missing from src/clause_files.rs");
     }
 }
 
@@ -49,8 +66,15 @@ fn clause_constants_are_the_clauses() {
 fn laws_name_tests_and_clauses() {
     let ids: BTreeSet<_> = spec::clauses().into_iter().map(|c| c.id).collect();
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut sources = BTreeMap::new();
+    let mut listed = BTreeSet::new();
+    let mut harnesses = BTreeSet::new();
     for l in kikizake::trace::laws() {
-        let t = std::fs::read_to_string(root.join(&l.file)).unwrap_or_else(|_| panic!("spec/laws.txt: no file {}", l.file));
+        let key = format!("{}::{}", l.file, l.test);
+        assert!(listed.insert(key.clone()), "spec/laws.txt: duplicate law {key}, combine its clauses");
+        let t = sources.entry(l.file.clone()).or_insert_with(|| {
+            std::fs::read_to_string(root.join(&l.file)).unwrap_or_else(|_| panic!("spec/laws.txt: no file {}", l.file))
+        });
         // (a test or Kani harness is a fn; a TLA+ law is the spec's definition, checked by TLC
         // and replayed against the models: kikizake tla)
         let def = match l.kind.as_str() {
@@ -58,25 +82,45 @@ fn laws_name_tests_and_clauses() {
             "lean" => format!("\ntheorem {} ", l.test),
             _ => format!("fn {}(", l.test),
         };
-        assert!(t.contains(&def), "spec/laws.txt: {} has no {} {}", l.file, l.kind, l.test);
+        let (before, _) = t.split_once(&def).unwrap_or_else(|| panic!("spec/laws.txt: {key} has no {} definition", l.kind));
+        if l.kind == "kani" {
+            harnesses.insert(key.clone());
+        }
+        if l.test.contains("native_case_matrix") {
+            assert_eq!(l.kind, "native", "{key} only compares recordings");
+        }
+        if matches!(l.kind.as_str(), "exhaustive" | "native" | "pbt") {
+            let attrs: Vec<_> = before.trim_end().lines().rev().map(str::trim)
+                .take_while(|line| line.starts_with("#[") || line.starts_with("//") || line.is_empty()).collect();
+            assert!(attrs.contains(&"#[test]"), "{key} must name a Rust test");
+            assert!(!attrs.iter().any(|a| a.starts_with("#[ignore")), "{key} is ignored");
+        }
         assert!(kikizake::trace::LAW_KINDS.contains(&l.kind.as_str()), "spec/laws.txt: {}::{} kind {:?}", l.file, l.test, l.kind);
         assert!(!l.clauses.is_empty(), "spec/laws.txt: {}::{} checks no clause", l.file, l.test);
         for c in &l.clauses {
             assert!(ids.contains(c), "spec/laws.txt: {}::{} names {c}, no clause", l.file, l.test);
         }
     }
-    let listed: BTreeSet<String> = kikizake::trace::laws().iter().map(|l| format!("{}::{}", l.file, l.test)).collect();
-    let proofs = std::fs::read_to_string(root.join("src/proofs.rs")).unwrap();
-    let mut lines = proofs.lines().map(str::trim);
-    while let Some(line) = lines.next() {
-        if line != "#[kani::proof]" {
+    // Harnesses also live next to private model functions. The comparator
+    // harnesses have no API clause and are checked separately in formal.yml.
+    for f in source_files(&root.join("src"), "rs") {
+        let rel = f.strip_prefix(root).unwrap().to_str().unwrap().replace('\\', "/");
+        if rel == "src/compare.rs" {
             continue;
         }
-        let declaration = lines.find(|l| !l.is_empty() && !l.starts_with("#[")).unwrap();
-        let h = declaration.strip_prefix("fn ").and_then(|s| s.split_once('('))
-            .unwrap_or_else(|| panic!("expected a proof function, found {declaration}")).0;
-        assert!(listed.contains(&format!("src/proofs.rs::{h}")), "spec/laws.txt does not list the Kani harness {h}");
+        let proofs = std::fs::read_to_string(f).unwrap();
+        let mut lines = proofs.lines().map(str::trim);
+        while let Some(line) = lines.next() {
+            if line != "#[kani::proof]" {
+                continue;
+            }
+            let declaration = lines.find(|l| !l.is_empty() && !l.starts_with("#[")).unwrap();
+            let h = declaration.strip_prefix("fn ").and_then(|s| s.split_once('('))
+                .unwrap_or_else(|| panic!("expected a proof function, found {declaration}")).0;
+            assert!(harnesses.remove(&format!("{rel}::{h}")), "spec/laws.txt does not list the Kani harness {rel}::{h}");
+        }
     }
+    assert!(harnesses.is_empty(), "Kani entries without a proof harness: {harnesses:?}");
     for e in std::fs::read_dir(root.join("spec/tla")).unwrap() {
         let f = e.unwrap().file_name().into_string().unwrap();
         if let Some(m) = f.strip_suffix(".tla") {
@@ -84,7 +128,7 @@ fn laws_name_tests_and_clauses() {
             assert!(root.join(format!("spec/tla/{m}.cfg")).exists(), "spec/tla/{f} has no {m}.cfg");
         }
     }
-    for f in lean_files(&root.join("spec/lean/Kikizake")) {
+    for f in source_files(&root.join("spec/lean/Kikizake"), "lean") {
         let rel = f.strip_prefix(root).unwrap().to_str().unwrap().replace('\\', "/");
         let text = std::fs::read_to_string(&f).unwrap();
         for t in lean_theorems(&text) {
@@ -93,14 +137,13 @@ fn laws_name_tests_and_clauses() {
     }
 }
 
-/// the .lean files under `dir`
-fn lean_files(dir: &std::path::Path) -> Vec<std::path::PathBuf> {
+fn source_files(dir: &std::path::Path, extension: &str) -> Vec<std::path::PathBuf> {
     let mut v = Vec::new();
     for e in std::fs::read_dir(dir).unwrap() {
         let p = e.unwrap().path();
         if p.is_dir() {
-            v.extend(lean_files(&p));
-        } else if p.extension().is_some_and(|x| x == "lean") {
+            v.extend(source_files(&p, extension));
+        } else if p.extension().is_some_and(|x| x == extension) {
             v.push(p);
         }
     }
@@ -124,7 +167,7 @@ fn lean_theorems_are_about_the_models() {
     assert_eq!(names.len(), ms.len(), "two mirrors share a name");
     let lib = std::fs::read_to_string(root.join("spec/lean/Kikizake.lean")).unwrap();
     let main = std::fs::read_to_string(root.join("spec/lean/Main.lean")).unwrap();
-    for f in lean_files(&root.join("spec/lean/Kikizake")) {
+    for f in source_files(&root.join("spec/lean/Kikizake"), "lean") {
         let rel = f.strip_prefix(root).unwrap().to_str().unwrap().replace('\\', "/");
         let module = rel.strip_prefix("spec/lean/").unwrap().strip_suffix(".lean").unwrap().replace('/', ".");
         let text = std::fs::read_to_string(&f).unwrap();

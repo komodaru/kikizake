@@ -3,7 +3,7 @@
 //! raster operation on every pixel format, every state, every state block type) and from many
 //! random cases around the edges (clipping, bitmap borders, overlap, odd sizes, both row orders).
 //!
-//! One file per API (src/gen/<api>.rs); SUITES lists every suite and the function that makes it.
+//! GENERATORS pairs each suite with its generator in src/generators/. SUITES derives the names.
 
 mod d2d;
 mod d3d11;

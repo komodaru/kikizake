@@ -43,7 +43,11 @@ pub fn check(dump: &str) -> Result<(usize, usize, Vec<String>), String> {
         let mut arch = 32;
         for l in log {
             if let Some(a) = l.strip_prefix("# arch ") {
-                arch = a.parse().map_err(|e| format!("bad arch entry {l:?}: {e}"))?;
+                arch = match a {
+                    "32" => 32,
+                    "64" => 64,
+                    _ => return Err(format!("bad arch entry {l:?}")),
+                };
                 continue;
             }
             match l.strip_prefix("> ") {
@@ -55,16 +59,15 @@ pub fn check(dump: &str) -> Result<(usize, usize, Vec<String>), String> {
             }
         }
         text += "end\n";
-        let c = crate::case::parse_cases(&text);
-        crate::model::set_arch(arch);
-        let got = crate::model::run_case(&c[0]);
-        crate::model::set_arch(32);
-        if got.as_ref() == Ok(&want) {
+        let cases = crate::case::checked_cases(&text)?;
+        let [case] = cases.as_slice() else { return Err("expected one case per TLC state".into()) };
+        let (got, ended) = crate::model::ModelContext::recorded(arch, "").evaluate(|| crate::model::run_case_ended(case));
+        if ended == crate::model::Ended::Next && got.as_ref() == Ok(&want) {
             continue;
         }
         differ += 1;
         if bad.len() < 10 {
-            bad.push(format!("{}\n  spec:  {:?}\n  model: {:?}", text.trim_end(), want, got));
+            bad.push(format!("{}\n  spec:  {:?}\n  model: {:?} ({ended:?})", text.trim_end(), want, got));
         }
     }
     Ok((all.len(), differ, bad))

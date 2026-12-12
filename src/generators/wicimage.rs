@@ -293,70 +293,8 @@ pub fn wiccolor() -> String {
 /* ---------------------------------------------------------------------------------------- */
 /* files, written from their formats' specifications */
 
-fn le16(v: &mut Vec<u8>, x: u32) {
-    v.extend_from_slice(&(x as u16).to_le_bytes());
-}
-fn le32(v: &mut Vec<u8>, x: u32) {
-    v.extend_from_slice(&x.to_le_bytes());
-}
-
-/// a BMP: `hdr` the header size (12 core, 40 info, 108 v4, 124 v5), `bpp`, `comp` (0 RGB, 1 RLE8,
-/// 2 RLE4, 3 bitfields), masks for bitfields (and alpha for v4/v5), `top` for a top-down
-/// picture, `colors` palette entries written (biClrUsed), the pixel bytes as they are stored
-#[allow(clippy::too_many_arguments)]
-pub fn bmp(hdr: u32, w: i32, h: i32, bpp: u32, comp: u32, masks: [u32; 4], colors: u32, pal: &[u32], px: &[u8], top: bool, ppm: (u32, u32)) -> Vec<u8> {
-    let entry = if hdr == 12 { 3 } else { 4 };
-    let masks_extra = if hdr == 40 && comp == 3 { 12 } else { 0 };
-    let off = 14 + hdr + masks_extra + entry * pal.len() as u32;
-    let mut v = Vec::new();
-    v.extend_from_slice(b"BM");
-    le32(&mut v, off + px.len() as u32);
-    le32(&mut v, 0);
-    le32(&mut v, off);
-    le32(&mut v, hdr);
-    if hdr == 12 {
-        le16(&mut v, w as u32);
-        le16(&mut v, h as u32);
-        le16(&mut v, 1);
-        le16(&mut v, bpp);
-    } else {
-        le32(&mut v, w as u32);
-        le32(&mut v, if top { (-h) as u32 } else { h as u32 });
-        le16(&mut v, 1);
-        le16(&mut v, bpp);
-        le32(&mut v, comp);
-        le32(&mut v, px.len() as u32);
-        le32(&mut v, ppm.0);
-        le32(&mut v, ppm.1);
-        le32(&mut v, colors);
-        le32(&mut v, 0);
-        if hdr == 40 && comp == 3 {
-            for m in &masks[..3] {
-                le32(&mut v, *m);
-            }
-        }
-        if hdr >= 108 {
-            for m in masks {
-                le32(&mut v, m);
-            }
-            le32(&mut v, 0x7352_4742); // LCS_sRGB
-            v.resize(v.len() + 36 + 12, 0);
-            if hdr == 124 {
-                le32(&mut v, 4); // LCS_GM_IMAGES
-                le32(&mut v, 0);
-                le32(&mut v, 0);
-                le32(&mut v, 0);
-            }
-        }
-    }
-    for c in pal {
-        v.extend_from_slice(&c.to_le_bytes()[..entry as usize]);
-    }
-    v.extend_from_slice(px);
-    v
-}
-
-use crate::model::wicimage::{adler32, crc32};
+use crate::image_format::{adler32, crc32, le16, le32};
+pub use crate::image_format::{ADAM7, bmp, png_channels};
 
 /// zlib, deflate with stored blocks of at most `block` bytes (RFC 1950, 1951 3.2.4)
 pub fn zlib_stored(data: &[u8], block: usize) -> Vec<u8> {
@@ -400,18 +338,6 @@ pub fn png(w: u32, h: u32, depth: u8, ctype: u8, interlace: bool, extra: &[(&[u8
     chunk(&mut v, b"IEND", &[]);
     v
 }
-
-pub fn png_channels(ctype: u8) -> u32 {
-    match ctype {
-        0 | 3 => 1,
-        2 => 3,
-        4 => 2,
-        _ => 4,
-    }
-}
-
-/// Adam7 passes: (x0, y0, dx, dy)
-pub const ADAM7: [(u32, u32, u32, u32); 7] = [(0, 0, 8, 8), (4, 0, 8, 8), (0, 4, 4, 8), (2, 0, 4, 4), (0, 2, 2, 4), (1, 0, 2, 2), (0, 1, 1, 2)];
 
 fn paeth(a: u8, b: u8, c: u8) -> u8 {
     let p = a as i32 + b as i32 - c as i32;

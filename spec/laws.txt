@@ -136,6 +136,7 @@ tests/laws_d2d.rs::singular_matrices_are_left_alone exhaustive D2D.INV.SINGULAR
 tests/laws_d2d.rs::right_angles_are_exact exhaustive D2D.ROT D2D.ROT.RIGHT
 tests/laws_d2d.rs::rotations_are_periodic pbt D2D.ROT
 tests/laws_d2d.rs::skews_fix_the_center pbt D2D.SKEW
+tests/laws_d2d.rs::lattice_triangle_area_and_tessellation exhaustive D2D.AREA.POLY D2D.TESS
 tests/laws_d2d.rs::rectangle_areas_agree pbt D2D.AREA.RECT D2D.AREA.POLY
 tests/laws_d2d.rs::winding_fills_at_least_alternate pbt D2D.AREA.POLY D2D.IN.ALT D2D.IN.WIND
 tests/laws_d2d.rs::containment pbt D2D.IN.ALT D2D.IN.WIND D2D.IN.TOL
@@ -239,7 +240,7 @@ tests/laws_wic.rs::indexed_conversion_is_the_nearest_palette_table exhaustive WI
 tests/laws_wic.rs::channel_width_changes_follow_the_layout_rules exhaustive WIC.FROM.TRUNCATE WIC.FROM.WIDEN WIC.FROM.X WIC.LAYOUT
 tests/wicimage_laws.rs::flips_are_the_square_symmetries exhaustive WICIMAGE.FLIP
 tests/wicimage_laws.rs::nearest_neighbor_picks_pixels exhaustive WICIMAGE.SCALE.NEAREST
-tests/wicimage_laws.rs::predefined_palettes exhaustive WICIMAGE.PALETTE.BW WICIMAGE.PALETTE.GRAY WICIMAGE.PALETTE.HALFTONE WICIMAGE.PALETTE.TRANSPARENT
+tests/wicimage_laws.rs::predefined_palettes exhaustive WICIMAGE.PALETTE.BW WICIMAGE.PALETTE.GRAY WICIMAGE.PALETTE.HALFTONE WICIMAGE.PALETTE.TRANSPARENT WICIMAGE.PALETTE.TYPE WICIMAGE.PALETTE.TRANSPARENT.GRAY
 tests/wicimage_laws.rs::clip_and_copy_agree pbt WICIMAGE.CLIP WICIMAGE.CLIP.RECT WICIMAGE.COPY.RECT
 tests/wicimage_laws.rs::copy_buffer_bounds pbt WICIMAGE.COPY.BUFFER WICIMAGE.COPY.STRIDE
 tests/wicimage_laws.rs::bmp_round_trip pbt WICIMAGE.BMP.HEADER WICIMAGE.BMP.FORMAT
@@ -1363,7 +1364,6 @@ tests/wicimage_laws.rs::fixed_point_goes_back_where_it_came_from exhaustive WICI
 tests/wicimage_laws.rs::floats_go_back_in_order exhaustive WICIMAGE.CONVERT.FLOAT.NARROW WICIMAGE.CONVERT.WIDE.FLOAT
 tests/wicimage_laws.rs::byte_float_and_grayfix_tables_are_exhaustive exhaustive WICIMAGE.CONVERT.BYTE.FLOAT WICIMAGE.CONVERT.BYTE.GRAYFIX
 tests/wicimage_laws.rs::encoder_negotiation_matrix_is_exhaustive exhaustive WICIMAGE.ENCODE.NEGOTIATE WICIMAGE.ENCODE.FORMAT
-tests/wicimage_laws.rs::predefined_palettes exhaustive WICIMAGE.PALETTE.TYPE WICIMAGE.PALETTE.TRANSPARENT.GRAY
 tests/wicimage_laws.rs::source_metadata_errors_flipbits_and_palettes_are_exhaustive exhaustive WICIMAGE.FLIP.BAD WICIMAGE.INFO WICIMAGE.NOSOURCE WICIMAGE.SRCPAL WICIMAGE.SRCPAL.NONE
 tests/wicimage_laws.rs::frame_selection_and_missing_error_are_exact exhaustive WICIMAGE.FRAME WICIMAGE.FRAME.MISSING
 tests/wicimage_laws.rs::scaler_format_matrix_and_size_errors_are_exhaustive exhaustive WICIMAGE.SCALE.FORMAT WICIMAGE.SCALE.SIZE
@@ -1554,7 +1554,7 @@ tests/laws_opengl.rs::raster_position_matrix_image_and_capture_rules_are_exact e
 tests/laws_opengl.rs::rectangle_triangle_scan_conversion_and_ties_are_exact exhaustive GL.RASTER.RECT GL.RASTER.TIE.X GL.RASTER.TIE.Y
 tests/laws_opengl.rs::rectangle_scan_conversion_tracks_viewports_exactly exhaustive GL.RASTER.RECT GL.RASTER.TIE.X GL.RASTER.TIE.Y
 tests/laws_opengl.rs::triangle_fixed_point_edge_walk_is_exact exhaustive GL.RASTER.TRIANGLE
-tests/laws_opengl.rs::polygon_quads_and_strips_are_exactly_clipped_triangle_fans exhaustive GL.RASTER.POLYGON
+tests/laws_opengl.rs::polygon_quads_and_strips_are_exactly_clipped_triangle_fans exhaustive GL.RASTER.POLYGON GL.RASTER.CLIP.XY
 tests/laws_opengl.rs::initial_rgba_lighting_bits_are_exact exhaustive GL.LIGHTING
 tests/laws_opengl.rs::initial_color_index_lighting_indices_are_exact exhaustive GL.LIGHTING
 tests/laws_d2d.rs::round_widening_special_case_sink_is_bit_exact exhaustive D2D.WIDEN.ROUND
@@ -1564,12 +1564,10 @@ tests/laws_opengl.rs::smooth_polygon_fog_happens_at_corners_before_interpolation
 tests/laws_opengl.rs::perspective_matrix_divide_and_window_depth_are_exact exhaustive GL.RASTER.PERSPECTIVE.DIVIDE
 tests/laws_opengl.rs::undefined_reads_are_any_bytes_exhaustively exhaustive GL.UNDEFINED
 tests/laws_opengl.rs::z_view_volume_clipping_rejection_and_depth_variation_are_exact exhaustive GL.RASTER.CLIP.Z
-tests/laws_opengl.rs::polygon_quads_and_strips_are_exactly_clipped_triangle_fans exhaustive GL.RASTER.CLIP.XY
 tests/laws_opengl.rs::smooth_line_color_walk_and_polygon_outline_are_exact exhaustive GL.RASTER.INTERPOLATE.LINECOLOR
 tests/laws_opengl.rs::line_depth_fixed_point_walk_is_exact exhaustive GL.RASTER.INTERPOLATE.LINE
 tests/laws_opengl.rs::wide_aliased_line_runs_and_entering_are_exact exhaustive GL.RASTER.LINE.WIDE
-tests/laws_opengl.rs::aliased_line_stepped_rasterizer_is_exact exhaustive GL.RASTER.LINE
-tests/laws_opengl.rs::aliased_line_stepped_rasterizer_is_exact exhaustive GL.RASTER.LINE.TIE
+tests/laws_opengl.rs::aliased_line_stepped_rasterizer_is_exact exhaustive GL.RASTER.LINE GL.RASTER.LINE.TIE
 tests/laws_opengl.rs::line_stipple_counters_and_coverage_are_exact exhaustive GL.RASTER.LINE.STIPPLE
 tests/laws_opengl.rs::thin_smooth_line_general_path_is_exact exhaustive GL.RASTER.LINE.SMOOTH
 tests/laws_opengl.rs::smooth_line_fast_general_routing_is_exact exhaustive GL.RASTER.LINE.SMOOTH

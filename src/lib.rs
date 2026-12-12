@@ -19,6 +19,7 @@ pub mod compare;
 pub mod dxbc;
 pub mod shaders;
 pub mod generators;
+mod image_format;
 pub mod json;
 pub mod learn;
 pub mod lean;

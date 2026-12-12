@@ -33,6 +33,17 @@ fn malformed_or_empty_inputs_fail() {
 }
 
 #[test]
+fn tlc_replay_rejects_invalid_commands_and_preserves_the_caller() {
+    model::ModelContext::recorded(64, "").evaluate(|| {
+        for entry in ["# arch 16", "> end", "> case another"] {
+            assert!(tla::check(&format!("State 1:\n/\\ log = << \"{entry}\" >>")).is_err());
+        }
+        assert_eq!(tla::check("State 1:\n/\\ log = << \"# arch 32\" >>").unwrap().1, 0);
+        assert_eq!(model::arch(), 64);
+    });
+}
+
+#[test]
 fn footprint_inputs_are_narrowed_at_the_abi_boundary() {
     let output = |fields| {
         let cases = case::parse_cases(&format!("case fp\ndevice12\nfootprint12 0 1 0 1 0 256 1 {fields} 0 1 0 1 0\nend"));
@@ -63,6 +74,16 @@ fn cpu_dispatch_goes_by_the_vendor_alone() {
     assert!(intel.is_some() && intel != amd);
     let none = model::ModelContext::recorded(64, "").evaluate(|| model::run_case(&cases[0]));
     assert!(matches!(none, Err(model::Fail::NoInput(model::Input::Cpu))));
+}
+
+#[test]
+fn checked_input_respects_executor_boundaries() {
+    let input = |n| format!("case x\n{}# comment\nend", "x ".repeat(n));
+    assert!(case::checked_cases(&input(case::MAX_TOKENS)).is_ok());
+    assert!(case::checked_cases(&input(case::MAX_TOKENS + 1)).unwrap_err().contains("line 2"));
+    let duplicate = "case a\nend\ncase a\nend";
+    assert!(case::checked_cases(duplicate).unwrap_err().contains("line 3: duplicate case a"));
+    assert_eq!(case::parse_cases(duplicate).len(), 2);
 }
 
 #[test]
@@ -145,6 +166,8 @@ fn lean_mirror_differences_are_found() {
     let r = check(&zero, "gdi.alpha").unwrap();
     assert_eq!(r.len(), 1);
     assert!(!r[0].differ.is_empty() && r[0].calls > 0);
+    let extra = script("extra", "while read l; do echo 0; done; echo trailing");
+    assert!(matches!(check(&extra, "gdi.alpha"), Err(e) if e.contains("extra mirror answer")));
     let quit = script("quit", "read l; echo 0");
     assert!(matches!(check(&quit, "gdi.alpha"), Err(e) if !e.contains("Text file busy")));
     assert!(check(&zero, "no.such").is_err());

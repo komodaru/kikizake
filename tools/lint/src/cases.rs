@@ -13,6 +13,9 @@ fn blocks(label: &str, text: &str) -> Result<(), String> {
     if cases.is_empty() {
         return Err(format!("{label}: no cases"));
     }
+    if kikizake::generators::architectures(text).next().is_none() {
+        return Err(format!("{label}: conflicting architecture declarations"));
+    }
     for (i, c) in cases.iter().enumerate().skip(1) {
         if let Some(op) = c.ops.iter().find(|o| o.tok.first().is_some_and(|t| ENVIRONMENT.contains(&t.as_str()))) {
             return Err(format!("{label}: case {} ({}): {} records the environment: put it in the first case", i.saturating_add(1), c.name, op.tok.join(" ")));
@@ -52,7 +55,7 @@ mod tests {
 
     #[test]
     fn rejects_broken_stored_or_generated_blocks() {
-        let valid = "case cpu\nx9cpu\nend\ncase cpu\nend\n";
+        let valid = "case cpu\nx9cpu\nend\ncase other\nend\n";
         assert!(suite("sample", valid, valid).is_ok());
         for (bad, problem) in [
             ("case cpu\nx9cpu\ncase f16-0\nend", "line 3"),
@@ -60,6 +63,8 @@ mod tests {
             ("case factory\ndxgiwarp", "line 2"),
             ("device11", "line 1"),
             ("# comment", "no cases"),
+            ("# x86 only\n# x64 only\ncase a\nend", "conflicting architecture declarations"),
+            ("case a\nend\ncase a\nend", "line 3: duplicate case a"),
         ] {
             assert!(suite("sample", bad, bad).unwrap_err().contains(&format!("cases/sample.txt: {problem}")));
             assert!(suite("sample", valid, bad).unwrap_err().contains(&format!("generator for sample: {problem}")));

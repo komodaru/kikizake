@@ -6,7 +6,7 @@ so work on different APIs does not collide.
 | what | where | listed in |
 |---|---|---|
 | executor module: its ops (`struct kz_op`), its reset | `runner/<api>.c` (`#include "core.h"`) | `runner/apis.h` (`API(<api>)`) |
-| clauses | `spec/<api>.txt` | `src/spec.rs` `FILES` |
+| clauses | `spec/<api>.txt` | `src/clause_files.rs` `FILES` |
 | model | `src/model/<api>.rs` (`impl Api`) | `src/model/mod.rs` `apis()` |
 | generator | `src/generators/<api>.rs` | `src/generators/mod.rs` `GENERATORS` |
 | case file | `cases/<suite>.txt` (`cargo run -- gen <suite> > cases/<suite>.txt`) | |
@@ -71,14 +71,32 @@ Every clause has to show the evidence its status claims; `cargo test` (tests/spe
   The `formal` workflow runs both; `cargo test` cannot. A comparison restricted to the recorded
   Windows cases is useful differential evidence but belongs to the `native` kind; it is not a
   formal proof of the clause and does not remove a formal gap.
-* Case names are unique in a suite (answers are matched to cases by name).
+* Each suite name has one generator and one file. Use a unique case name per suite.
+  The checked parser rejects lines longer than the executor's MAXTOK and duplicate names.
+  Keep the architecture header consistent so that at least one executor can run the cases.
+* Keep each test or proof on a single line in `spec/laws.txt` with all the clauses it checks.
+  A Rust law must name an active test, including for unit tests beside private model code.
+  Register Kani harnesses in model modules just as in `src/proofs.rs`.
 
-The formal coverage check includes every API registered in `src/spec.rs`. For a
+The formal coverage check includes every API registered in `src/clause_files.rs`. For a
 settled clause (`doc` or `measured`), register a law and its input domain in the
 test or proof. Existing gaps are listed in `spec/unproven.txt`. CI compares
 that list to the base revision's clauses and laws, so adding an exemption for a
 new gap fails. Remove the entry when a formal law covers the clause. Run
 `cargo run --release -- ledger --update` after changing a Lean mirror's reach.
+
+Read the per-API table in `cargo run --release -- trace` by clause file. The four
+settled columns sum to `doc + measured`. They describe the strongest registered
+law for each clause. An exhaustive law covers its stated finite domain only.
+For example, the Direct2D lattice triangle law covers all 62,500 ordered inputs
+on its grid with both fill modes and closure choices. Self-intersections and
+curves need separate evidence. Keep the domain next to the law, and check
+that a new branch gets its own evidence even when the clause has an older law.
+
+CI also compares unresolved entries and implementation reach with the base
+revision. A newly proved clause may start with specification-only or sampled
+evidence. Once it has stronger evidence, a ledger edit cannot downgrade it.
+Run `python3 -B tests/formal_gaps.py origin/main` to check this locally.
 
 ## Tests
 
@@ -87,7 +105,19 @@ new gap fails. Remove the entry when a formal law covers the clause. Run
 properties, the fuzz target covers every parser and model through `model::run`, and
 `cargo mutants` must find no surviving mutant in a new model.
 
-Run `cargo run -p kikizake-lint -- --cases` to check case blocks and generated files before
+For a local change, start with the relevant law binary (for example
+`cargo test --locked --release --test laws_d2d`). Then run the following checks
+before integration.
+
+```sh
+cargo check --locked --manifest-path fuzz/Cargo.toml --bins
+cargo test --locked --release --workspace --no-fail-fast
+cargo run --locked --release -p kikizake-lint
+python3 -B tests/test_formal_gaps.py
+python3 -B tests/golden.py
+```
+
+Run `cargo run --release -p kikizake-lint -- --cases` to check case blocks and generated files before
 recording on Windows. The default lint command also runs this check.
 Both also run the review guards (tools/lint/src/guards.rs, no baseline): no model reads the
 generators (shared material goes to a neutral module such as src/dxbc.rs), no unreadable file or

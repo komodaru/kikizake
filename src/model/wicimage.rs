@@ -2100,28 +2100,6 @@ fn inflate_stored(z: &[u8]) -> Option<(Vec<u8>, bool)> {
     }
 }
 
-/// zlib's Adler-32 (RFC 1950 8)
-pub(crate) fn adler32(b: &[u8]) -> u32 {
-    let (mut a, mut s) = (1u32, 0u32);
-    for &x in b {
-        a = (a + x as u32) % 65521;
-        s = (s + a) % 65521;
-    }
-    s << 16 | a
-}
-
-/// PNG's CRC-32 (ISO 3309, reflected 0xedb88320)
-pub(crate) fn crc32(b: &[u8]) -> u32 {
-    let mut c = !0u32;
-    for &x in b {
-        c ^= x as u32;
-        for _ in 0..8 {
-            c = if c & 1 != 0 { 0xedb8_8320 ^ (c >> 1) } else { c >> 1 };
-        }
-    }
-    !c
-}
-
 /// `part`: a row the data reaches only in part is kept, its bytes past the data 0
 fn unfilter(data: &[u8], rows: usize, bpr: usize, bpp: usize, part: bool) -> Option<Vec<Vec<u8>>> {
     let mut out: Vec<Vec<u8>> = Vec::new();
@@ -2203,7 +2181,6 @@ fn png(b: &[u8]) -> Res<Result<Img, u32>> {
             break;
         }
         let body = &b[p + 4..p + 8 + len];
-        let _ = crc32;
         let d = &body[4..];
         match &body[..4] {
             b"IHDR" => ihdr = Some(d.to_vec()),
@@ -2244,7 +2221,7 @@ fn png(b: &[u8]) -> Res<Result<Img, u32>> {
     // MEASURED: image data that inflates whole but whose Adler-32 is wrong: the frame is
     // there, its pixels all 0; data cut short: the rows it holds whole, the rest 0
     let Some((raw, whole)) = inflate_stored(&idat) else { return open };
-    let raw = if whole { Some(raw).filter(|r| idat.last_chunk::<4>().is_some_and(|t| adler32(r) == u32::from_be_bytes(*t))) } else { Some(raw) };
+    let raw = if whole { Some(raw).filter(|r| idat.last_chunk::<4>().is_some_and(|t| crate::image_format::adler32(r) == u32::from_be_bytes(*t))) } else { Some(raw) };
     // MEASURED (golden wicdecode cuta-png-adam7-*: an interlaced picture cut at every few bytes
     // of its data): an interlaced picture cut short is all 0, none of its passes kept
     let zero = raw.is_none() || !whole && il;
@@ -2265,7 +2242,7 @@ fn png(b: &[u8]) -> Res<Result<Img, u32>> {
     // broken-big-png-*); a picture past 2^20 pixels is held without touching them)
     let full_bpr = (w as usize * pbits as usize).div_ceil(8);
     let mut full: Vec<Vec<u8>> = vec![Vec::new(); h as usize];
-    let passes: Vec<(u32, u32, u32, u32)> = if il { crate::generators::WICIMAGE_ADAM7.to_vec() } else { vec![(0, 0, 1, 1)] };
+    let passes: Vec<(u32, u32, u32, u32)> = if il { crate::image_format::ADAM7.to_vec() } else { vec![(0, 0, 1, 1)] };
     let mut at = 0;
     // MEASURED (golden wicdecode broken-adam7-*, broken-png-part-adam7: an 8x8 picture cut
     // after and inside each pass, a 4x4 one inside the sixth): an interlaced picture whose data
@@ -3024,7 +3001,7 @@ fn ico(b: &[u8]) -> Res<Result<Decoded, u32>> {
         // (the entry's own depth and size: a PNG's IHDR, a BMP's header)
         let (w, h, bpp) = if d.starts_with(b"\x89PNG") {
             let be = |o: usize| rd32be(d, o).unwrap_or(0);
-            (be(16), be(20), d.get(24).map_or(0, |&x| x as u32) * d.get(25).map_or(1, |&c| crate::generators::wicimage_png_channels(c)))
+            (be(16), be(20), d.get(24).map_or(0, |&x| x as u32) * d.get(25).map_or(1, |&c| crate::image_format::png_channels(c)))
         } else {
             (rd32(d, 4).unwrap_or(0), rd32(d, 8).unwrap_or(0) / 2, rd16(d, 14).unwrap_or(0))
         };
@@ -4959,7 +4936,7 @@ pub fn encode_bmp(i: &Img) -> Res<Vec<u8>> {
     }
     let pal: Vec<u32> = i.pal.clone().unwrap_or_default();
     let ppm = (i.dpi.0 / 0.0254 + 0.5) as u32;
-    let mut f = crate::generators::wicimage_bmp(40, i.w as i32, i.h as i32, bpp, if i.fmt == "bgr565" { 3 } else { 0 }, [0xf800, 0x07e0, 0x001f, 0], pal.len() as u32, &pal, &px, false, (ppm, ppm));
+    let mut f = crate::image_format::bmp(40, i.w as i32, i.h as i32, bpp, if i.fmt == "bgr565" { 3 } else { 0 }, [0xf800, 0x07e0, 0x001f, 0], pal.len() as u32, &pal, &px, false, (ppm, ppm));
     // (MEASURED: biSizeImage 0, biClrImportant the palette's size, its entries' alpha bytes kept)
     f[34..38].fill(0);
     f[50..54].copy_from_slice(&(pal.len() as u32).to_le_bytes());

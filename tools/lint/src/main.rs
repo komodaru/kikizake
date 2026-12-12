@@ -31,27 +31,24 @@ use tree::Rel;
 /// the copies kept on purpose: kind, each copy as file#name, why
 pub const DUP_KNOWN: &str = "tools/lint/dup-known.tsv";
 
-/// the tracked Rust files dup reads (the lint's fixtures are made to be copies)
-fn dup_files(root: &Path) -> Result<Vec<(String, String)>, String> {
-    let out = std::process::Command::new("git").args(["ls-files", "-z", "*.rs"]).current_dir(root).output().map_err(|e| format!("git ls-files: {e}"))?;
-    let mut files = Vec::new();
-    for p in String::from_utf8_lossy(&out.stdout).split('\0').filter(|s| !s.is_empty() && !s.starts_with("tools/lint-fixtures/") && !s.starts_with("vendor/")) {
-        let text = std::fs::read(root.join(p)).map_err(|e| format!("{p}: {e}"))?;
-        files.push((p.to_owned(), String::from_utf8_lossy(&text).into_owned()));
-    }
-    Ok(files)
+/// the Rust files dup reads (the lint's fixtures are made to be copies)
+fn dup_files(root: &Path, paths: &[String]) -> Result<Vec<(String, String)>, String> {
+    paths.iter()
+        .filter(|p| p.ends_with(".rs") && !p.starts_with("tools/lint-fixtures/") && !p.starts_with("vendor/"))
+        .map(|p| Ok((p.clone(), tree::read(&root.join(p))?)))
+        .collect()
 }
 
 /// `--dup-list` prints every group, `--dup-update` drops the gone lines of the known list;
 /// otherwise a group not known is an error
-fn dup_check(root: &Path, args: &[String]) -> Result<Option<String>, String> {
-    let found = dup::find(&dup_files(root)?);
+fn dup_check(root: &Path, paths: &[String], args: &[String]) -> Result<Option<String>, String> {
+    let found = dup::find(&dup_files(root, paths)?);
     let path = root.join(DUP_KNOWN);
-    let text = std::fs::read_to_string(&path).unwrap_or_default();
     if args.iter().any(|a| a == "--dup-list") {
         print!("{}", dup::list(&found));
         return Ok(Some(format!("kikizake-lint dup: {} groups", found.len())));
     }
+    let text = tree::read(&path)?;
     if args.iter().any(|a| a == "--dup-update") {
         std::fs::write(&path, dup::updated(&text, &found)).map_err(|e| e.to_string())?;
         return Ok(Some(format!("kikizake-lint dup: wrote {DUP_KNOWN}")));
@@ -87,58 +84,57 @@ pub fn disallowed(clippy_toml: &str) -> BTreeMap<String, Option<String>> {
         .collect()
 }
 
-fn main() -> ExitCode {
-    let args: Vec<String> = std::env::args().skip(1).collect();
-    let update = args.iter().any(|a| a == "--update");
-    let raise: BTreeSet<Rel> = args.iter().skip_while(|a| *a != "--raise").skip(1).map(|a| Rel::new(a)).collect();
+fn options(args: &[String]) -> Result<(bool, BTreeSet<Rel>), String> {
+    match args {
+        [] => Ok((false, BTreeSet::new())),
+        [flag] if matches!(flag.as_str(), "--cases" | "--dup-list" | "--dup-update" | "--update") =>
+            Ok((flag == "--update", BTreeSet::new())),
+        [update, raise, files @ ..] if update == "--update" && raise == "--raise"
+            && !files.is_empty() && files.iter().all(|f| !f.starts_with('-')) =>
+            Ok((true, files.iter().map(|f| Rel::new(f)).collect())),
+        _ => Err("usage: kikizake-lint [--cases | --dup-list | --dup-update | --update [--raise FILE...]]".into()),
+    }
+}
+
+fn run(args: &[String]) -> Result<String, String> {
+    let (update, raise) = options(args)?;
     let root = root();
-    if let Err(error) = cases::check(&root) {
-        eprintln!("{error}");
-        return ExitCode::FAILURE;
-    }
-    if let Err(error) = guards::check(&root) {
-        eprintln!("{error}");
-        return ExitCode::FAILURE;
-    }
-    if let Err(error) = modern::check(&root) {
-        eprintln!("{error}");
-        return ExitCode::FAILURE;
-    }
-    if let Err(error) = formal::check(&root) {
-        eprintln!("{error}");
-        return ExitCode::FAILURE;
-    }
-    if let Err(error) = escape::check(&root) {
-        eprintln!("{error}");
-        return ExitCode::FAILURE;
-    }
-    if let Err(error) = ci::check(&root) {
-        eprintln!("{error}");
-        return ExitCode::FAILURE;
-    }
-    match dup_check(&root, &args) {
-        Ok(Some(m)) => {
-            println!("{m}");
-            return ExitCode::SUCCESS;
-        }
-        Ok(None) => {}
-        Err(error) => {
-            eprintln!("{error}");
-            return ExitCode::FAILURE;
-        }
+    cases::check(&root)?;
+    guards::check(&root)?;
+    modern::check(&root)?;
+    formal::check(&root)?;
+    let paths = tree::files(&root)?;
+    escape::check(&root, &paths)?;
+    ci::check(&root)?;
+    if let Some(message) = dup_check(&root, &paths, args)? {
+        return Ok(message);
     }
     if args == ["--cases"] {
-        return ExitCode::SUCCESS;
+        return Ok("kikizake-lint: cases and review guards passed".into());
     }
     let repo = ratchet::Repo { root: root.clone(), dirs: vec!["src"], conf: root.clone(), target: None };
-    match ratchet::run(&repo, &ratchet::repo_paths(&root), update, &raise) {
-        Ok(m) => {
-            println!("{m}");
+    ratchet::run(&repo, &ratchet::repo_paths(&root), update, &raise)
+}
+
+fn main() -> ExitCode {
+    let args: Vec<_> = std::env::args().skip(1).collect();
+    match run(&args) {
+        Ok(message) => {
+            println!("{message}");
             ExitCode::SUCCESS
         }
-        Err(e) => {
-            eprintln!("{e}");
+        Err(error) => {
+            eprintln!("{error}");
             ExitCode::FAILURE
         }
     }
+}
+
+#[test]
+fn raising_a_count_requires_an_explicit_update_and_file() {
+    for bad in ["--raise src/x.rs", "--update --raise", "--update --raise --cases", "--cases --update", "--udpate"] {
+        assert!(options(&bad.split_whitespace().map(str::to_owned).collect::<Vec<_>>()).is_err(), "{bad}");
+    }
+    let (update, files) = options(&["--update".into(), "--raise".into(), "src/x.rs".into()]).unwrap();
+    assert!(update && files.contains(&Rel::new("src/x.rs")));
 }

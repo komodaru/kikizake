@@ -140,7 +140,33 @@ pub fn statement<'a>(code: &'a str, theorem: &str) -> Option<&'a str> {
         if after.starts_with(ident_char) {
             return None;
         }
-        Some(after.split_once(":=").map_or(after, |(st, _)| st))
+        // Skip assignments in let bindings, record updates and binder defaults.
+        // Stop at the proof, whose own helper calls give no evidence of reach.
+        let mut depth = 0usize;
+        let mut binding = false;
+        let mut word = String::new();
+        for (i, c) in after.char_indices() {
+            if ident_char(c) {
+                word.push(c);
+                continue;
+            }
+            if depth == 0 && word == "let" {
+                binding = true;
+            }
+            word.clear();
+            match c {
+                '(' | '{' | '[' | '⟨' => depth = depth.saturating_add(1),
+                ')' | '}' | ']' | '⟩' => depth = depth.saturating_sub(1),
+                ':' if depth == 0 && after.get(i..)?.starts_with(":=") => {
+                    if !binding {
+                        return after.get(..i);
+                    }
+                    binding = false;
+                }
+                _ => {}
+            }
+        }
+        None
     })
 }
 
@@ -184,6 +210,14 @@ mod tests {
 
     fn m(name: &'static str, domain: Domain) -> Mirror {
         Mirror { name, lean: "spec/lean/Kikizake/T.lean", domain, inputs: |_| {}, model: |_| None }
+    }
+
+    #[test]
+    fn local_assignments_do_not_end_a_theorem_statement() {
+        let code = "theorem bounds (t : T) :\n  let x := { t with a := 1 }\n  let r := size x\n  r > 0 := by simp [unrelated]";
+        let st = statement(code, "bounds").unwrap();
+        assert!(st.contains("size x") && !st.contains("unrelated"));
+        assert_eq!(statement("theorem eq : x = x := rfl", "eq"), Some(" : x = x "));
     }
 
     /// a theorem reaches the model as far as the weakest mirror of the definitions it names; one

@@ -1836,9 +1836,6 @@ fn wic_matches_the_wicconv_probe() {
     assert!(n > 50, "{n} {open}");
 }
 
-/// cases known to have a line the executor cuts (to be fixed in their suites; only shrinks)
-const LONG_LINES: &[(&str, &str)] = &[];
-
 /// the generators write no line a model refuses ("invalid case" would pass over a case
 /// unchecked: a model broken on its own cases must not look unmodeled), nor one longer than
 /// the executor reads
@@ -1850,20 +1847,13 @@ fn no_generated_line_is_bad() {
         if only.as_ref().is_some_and(|o| !o.split(',').any(|x| x == *s)) {
             continue;
         }
-        let cases = case::checked_cases(&generators::suite(s).unwrap()).unwrap_or_else(|e| panic!("{s}: {e}"));
-        // (a line longer than the executor reads is cut there: the case asks something else)
-        for c in &cases {
-            if c.ops.iter().any(|o| o.tok.len() > case::MAX_TOKENS) && !LONG_LINES.contains(&(*s, c.name.as_str())) {
-                bad.push(format!("{s} {}: a line of more than {} tokens", c.name, case::MAX_TOKENS));
-            }
-        }
-        for arch in [32, 64] {
-            model::set_arch(arch);
-            let (_, invalid) = model::run_report(s, &cases);
+        let text = generators::suite(s).unwrap();
+        let cases = case::checked_cases(&text).unwrap_or_else(|e| panic!("{s}: {e}"));
+        for arch in generators::architectures(&text) {
+            let (_, invalid) = model::ModelContext::recorded(arch, "").evaluate(|| model::run_report(s, &cases));
             bad.extend(invalid.into_iter().map(|name| format!("{s}-{arch} {name}")));
         }
     }
-    model::set_arch(32);
     assert!(bad.is_empty(), "cases a model calls bad lines:\n{}", bad.join("\n"));
 }
 

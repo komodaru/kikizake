@@ -171,17 +171,12 @@ pub fn fresh(files: &[(String, String)], known_text: &str) -> Vec<String> {
     bad
 }
 
-pub fn check(root: &Path) -> Result<(), String> {
-    let out = std::process::Command::new("git").args(["ls-files", "-z"]).current_dir(root).output().map_err(|e| format!("git ls-files: {e}"))?;
-    let mut files = Vec::new();
-    for p in String::from_utf8_lossy(&out.stdout).split('\0').filter(|s| !s.is_empty()) {
-        if comments(p, "").is_empty() && !p.ends_with(".rs") {
-            continue;
-        }
-        let text = std::fs::read(root.join(p)).map_err(|e| format!("{p}: {e}"))?;
-        files.push((p.to_owned(), String::from_utf8_lossy(&text).into_owned()));
-    }
-    let known_text = std::fs::read_to_string(root.join(KNOWN)).map_err(|e| format!("{KNOWN}: {e}"))?;
+pub fn check(root: &Path, paths: &[String]) -> Result<(), String> {
+    let files = paths.iter()
+        .filter(|p| SLASH.iter().chain(&HASH).any(|ext| p.ends_with(ext)))
+        .map(|p| Ok((p.clone(), crate::tree::read(&root.join(p))?)))
+        .collect::<Result<Vec<_>, String>>()?;
+    let known_text = crate::tree::read(&root.join(KNOWN))?;
     let bad = fresh(&files, &known_text);
     if bad.is_empty() {
         return Ok(());

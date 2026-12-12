@@ -6,10 +6,7 @@
 # when a law reaches the model over its whole domain (an Every mirror, an exhaustive law, Kani,
 # a TLA+ replay).
 D3D12.ALLOC.BUFFER sampled
-D3D12.ALLOC.MSAA spec-only
-D3D12.ALLOC.RT1D spec-only
 D3D12.ALLOC.SWIZZLE sampled
-D3D12.ALLOC.TEXTURE sampled
 D3D12.CREATE sampled
 D3D12.CREATE.BUFFERFLAGS sampled
 D3D12.CREATE.BUFFERSTATE sampled
@@ -79,7 +76,6 @@ D3D9.STAGE.MULTI sampled
 D3D9.STAGE.NOTEX sampled
 D3D9.STAGE.OP sampled
 D3D9.STAGE.PASTOP spec-only
-D3D9.STAGE.PROJFOOT sampled
 D3D9.STAGE.TCI sampled
 D3D9.STAGE.TCIGEN sampled
 D3D9.STAGE.TEXXFORM sampled
@@ -137,7 +133,7 @@ D3DRASTER.SCISSOR sampled
 D3DRASTER.STRIP sampled
 D3DRASTER.TOPLEFT sampled
 D3DRASTER.TOPOLOGY sampled
-D3DRASTER.VBPAST spec-only
+D3DRASTER.VBPAST sampled
 D3DRASTER.VIEWPORT sampled
 D3DRASTER.VP10 sampled
 D3DRASTER.WIREFRAME sampled

@@ -139,7 +139,7 @@ pub static MIRRORS: &[Mirror] = &[
     Mirror {
         name: "d3d12.alloc_size",
         lean: ALLOC,
-        domain: Domain::Every("totals 0..70,000 and around 4MB, 0..17 samples, the alignments 0, 4KB, 64KB, 4MB and 1, a 1D render target or not"),
+        domain: Domain::Every("totals 0..=70000 and 4194000..=4194700, samples in {0,1,2,4,8,16,17}, the alignments 0, 4KB, 64KB, 4MB and 1, a 1D render target or not"),
         inputs: |each| {
             for total in (0..=70_000).chain(4_194_000..=4_194_700) {
                 for samples in [0, 1, 2, 4, 8, 16, 17] {

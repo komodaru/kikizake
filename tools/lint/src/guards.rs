@@ -3,8 +3,7 @@
 //! * `model-uses-generators` (review 4.3): a model (src/model/) reads nothing of the generators
 //!   (src/generators/): what both need lives in a neutral module (src/dxbc.rs, src/shaders.rs,
 //!   src/resource_desc.rs), so the cases and the answers they are checked against do not share
-//!   one implementation. The sites left are counted per file in `MODEL_USES_GENERATORS` and
-//!   only go down.
+//!   one implementation.
 //! * `io-error-as-empty` (review 2.2, 2.4): a file or directory that cannot be read is not an
 //!   empty one: a statement that reads one (`fs::read_dir`, `fs::read_to_string`) must not turn
 //!   the error into a default (`unwrap_or_default`, `unwrap_or`, `unwrap_or_else`, `.ok()`),
@@ -401,14 +400,11 @@ fn confined(rel: &str, code: &str, text: &str) -> Vec<String> {
     bad
 }
 
-/// (file, sites): src/model/ files still reading the generators
-pub const MODEL_USES_GENERATORS: &[(&str, usize)] = &[("src/model/wicimage.rs", 3)];
-
 fn rx(s: &str) -> Option<Regex> {
     Regex::new(s).ok()
 }
 
-static GENERATORS: LazyLock<Option<Regex>> = LazyLock::new(|| rx(r"\b(crate|super)::generators\b|\buse\s+crate::generators"));
+static GENERATORS: LazyLock<Option<Regex>> = LazyLock::new(|| rx(r"\b(crate|super)\s*::\s*generators\b|\buse\s+(crate|super)\s*::\s*\{[^;]*\bgenerators\b"));
 static FS_READ: LazyLock<Option<Regex>> = LazyLock::new(|| rx(r"\bfs::(read_dir|read_to_string)\s*\("));
 static SWALLOW: LazyLock<Option<Regex>> = LazyLock::new(|| rx(r"\.(unwrap_or_default|unwrap_or|unwrap_or_else)\s*\(|\.ok\(\)|\.into_iter\(\)\s*\.flatten\(\)"));
 /// (an `unwrap_or_else` that stops the program reports the error)
@@ -553,9 +549,8 @@ pub fn rust(rel: &str, text: &str) -> Vec<String> {
     let mut bad = Vec::new();
     if rel.starts_with("src/model/") {
         let n = p.generators.find_iter(&code).count();
-        let allowed = MODEL_USES_GENERATORS.iter().find(|(f, _)| *f == rel).map_or(0, |(_, n)| *n);
-        if n > allowed {
-            bad.push(format!("{rel}: model-uses-generators: {n} sites, at most {allowed}: move what both need to a neutral module"));
+        if n > 0 {
+            bad.push(format!("{rel}: model-uses-generators: {n} sites: move what both need to a neutral module"));
         }
     }
     bad.extend(confined(rel, &code, text));
@@ -715,9 +710,9 @@ pub fn check(root: &Path) -> Result<(), String> {
             }
         }
     }
-    for f in MODEL_USES_GENERATORS.iter().map(|g| g.0).chain(CONFINED.iter().map(|c| c.0)).chain(FORBIDDEN.iter().map(|f| f.0).filter(|f| f.starts_with("src/"))).chain(FORBIDDEN_IN.iter().map(|f| f.0)) {
+    for f in CONFINED.iter().map(|c| c.0).chain(FORBIDDEN.iter().map(|f| f.0).filter(|f| f.starts_with("src/"))).chain(FORBIDDEN_IN.iter().map(|f| f.0)) {
         if !seen.iter().any(|s| s == f) {
-            bad.push(format!("{f}: listed in MODEL_USES_GENERATORS but gone: take its line out"));
+            bad.push(format!("{f}: listed in guards.rs but gone: take its line out"));
         }
     }
     for &(c_rel, table, rs_rel, guard) in NODEV_GATES {

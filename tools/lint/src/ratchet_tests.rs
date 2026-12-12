@@ -16,7 +16,8 @@ fn every_counted_lint_fires_on_its_fixture_line() {
     let repo = fixture();
     let mut want = BTreeSet::new();
     let mut groups = BTreeSet::new();
-    for (rel, text) in sources(&repo) {
+    let srcs = sources(&repo).unwrap();
+    for (rel, text) in &srcs {
         for (k, line) in text.split('\n').enumerate() {
             if line.trim_start().starts_with("//") {
                 continue;
@@ -29,9 +30,8 @@ fn every_counted_lint_fires_on_its_fixture_line() {
             }
         }
     }
-    let disallowed = crate::disallowed(&std::fs::read_to_string(repo.conf.join("clippy.toml")).unwrap_or_default());
+    let disallowed = crate::disallowed(&crate::tree::read(&repo.conf.join("clippy.toml")).unwrap());
     let hits = clippy(&repo, &disallowed).unwrap_or_else(|e| panic!("clippy on the fixture: {e}"));
-    let srcs = sources(&repo);
     let got: BTreeSet<(Rel, usize, String)> = hits.into_iter().chain(allow_attrs(&srcs)).chain(custom(&srcs)).map(|h| (h.file, h.line, h.lint)).collect();
     let missed: Vec<_> = want.difference(&got).collect();
     let extra: Vec<_> = got.difference(&want).collect();
@@ -84,4 +84,13 @@ fn every_regex_compiles() {
         assert!(r.is_some());
     }
     assert!(CUSTOM.iter().chain(RAW.iter()).all(|(_, r)| Regex::new(r).is_ok()));
+}
+
+#[test]
+fn missing_sources_and_baselines_are_errors() {
+    let mut repo = fixture();
+    repo.dirs = vec!["missing-sources"];
+    assert!(sources(&repo).unwrap_err().contains("missing-sources"));
+    let paths = Paths { counts: repo.conf.join("tools/lint-ratchet.tsv"), sites: repo.root.join("missing-sites") };
+    assert!(run(&repo, &paths, false, &BTreeSet::new()).unwrap_err().contains("missing-sites"));
 }

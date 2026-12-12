@@ -160,11 +160,6 @@ jobs:
       - name: Golden references are complete and current
         run: python3 -B tests/golden.py
       - name: Formal coverage and evidence ledgers
-        run: |
-          cargo test -q --release --test spec every_api_has_a_formal_law
-          cargo test -q --release --test spec unproven_only_shrinks
-          cargo test -q --release --test spec sampled_ledger_is_current
-          cargo test -q --release --test spec ledger_keeps_proof_reach_and_windows_apart
-          cargo test -q --release --test spec clauses_have_their_evidence
+        run: cargo test -q --locked --release --test spec
       - name: Models against every Windows recording
         run: cargo test -q --release --test windows models_match_windows -- --nocapture

@@ -265,9 +265,8 @@ pub fn trace(dir: &Path) -> std::io::Result<BTreeMap<String, Evidence>> {
             };
             let reference = crate::case::parse_output(&stdout);
             crate::model::ModelContext::recorded(arch, &stdout).evaluate(|| {
-                for (i, c) in cases.iter().enumerate() {
-                    crate::spec::take();
-                    let (r, ended) = crate::model::run_case_ended(c);
+                crate::spec::take();
+                for (i, (c, r, _)) in crate::model::evaluate_cases(&cases).enumerate() {
                     let hits = crate::spec::take();
                     let want = reference.cases.get(i).filter(|(name, _)| *name == c.name).map(|(_, lines)| lines);
                     let kind = match (&r, want) {
@@ -293,7 +292,6 @@ pub fn trace(dir: &Path) -> std::io::Result<BTreeMap<String, Evidence>> {
                             e.cases.push(format!("{s}-{arch}:{}", c.name));
                         }
                     }
-                    if ended != crate::model::Ended::Next { break; }
                 }
             });
         }
@@ -400,12 +398,19 @@ pub fn table(dir: &Path) -> std::io::Result<String> {
     let t = trace(dir)?;
     let learn = learn();
     let lean = crate::lean::ledger::reaches(Path::new(env!("CARGO_MANIFEST_DIR")))?;
-    let mut s = String::from("# clause status proof impl windows | same differ unmodeled unanswered laws(exhaustive/pbt) | gaps
+    let mut s = String::from("# clause status proof impl windows | same differ unmodeled unanswered laws(exhaustive/other) | gaps
 # proof: the formal laws proving the specification (lean, exhaustive, kani, tla; -: none)
-# impl: how far they reach the models' Rust functions (every: over the domain; sampled: a Lean theorem whose definitions the models match on samples; spec-only: of the specification alone; -: no formal law)
+# impl: best reach among the clause's laws (every: over the domain; sampled: a Lean theorem whose definitions the models match on samples; spec-only: of the specification alone; -: no formal law)
 # windows: what the Windows answers say of the clause's cases (agrees, differs; -: none answered)
 ");
-    let mut per: BTreeMap<&str, [usize; 14]> = BTreeMap::new();
+    #[derive(Default)]
+    struct Summary {
+        total: usize, doc: usize, measured: usize, assumed: usize, open: usize, excluded: usize,
+        with_law: usize, gaps: usize, lean: usize,
+        every: usize, sampled: usize, spec_only: usize, unproven: usize,
+        agrees: usize, differs: usize,
+    }
+    let mut per: BTreeMap<&str, Summary> = BTreeMap::new();
     let none = Evidence::default();
     for c in crate::spec::clauses() {
         let e = t.get(&c.id).unwrap_or(&none);
@@ -415,39 +420,39 @@ pub fn table(dir: &Path) -> std::io::Result<String> {
         let win = Windows::of(e);
         s += &format!("{:28} {:9} {:22} {:9} {:7} | {:6} {:3} {:5} {:5} {}/{} | {}\n", c.id, c.status, proofs(&e.laws), reach.map_or("-", |r| r.name()), win.name(), e.same, e.differ, e.unmodeled, e.unanswered, ex, e.laws.len() - ex, g.join("; "));
         let p = per.entry(c.file).or_default();
-        let [.., lean_proven, every, sampled, spec_only, agrees, differs] = p;
-        if e.laws.iter().any(|l| l.kind == "lean") {
-            *lean_proven = lean_proven.saturating_add(1);
-        }
-        match reach {
-            Some(crate::lean::ledger::Reach::Every) => *every = every.saturating_add(1),
-            Some(crate::lean::ledger::Reach::Sampled) => *sampled = sampled.saturating_add(1),
-            Some(crate::lean::ledger::Reach::SpecOnly) => *spec_only = spec_only.saturating_add(1),
-            None => {}
+        p.total = p.total.saturating_add(1);
+        let status = match c.status.as_str() {
+            "doc" => &mut p.doc,
+            "measured" => &mut p.measured,
+            "assumed" => &mut p.assumed,
+            "open" => &mut p.open,
+            _ => &mut p.excluded,
+        };
+        *status = status.saturating_add(1);
+        p.with_law = p.with_law.saturating_add(usize::from(!e.laws.is_empty()));
+        p.gaps = p.gaps.saturating_add(usize::from(!g.is_empty()));
+        p.lean = p.lean.saturating_add(usize::from(e.laws.iter().any(|l| l.kind == "lean")));
+        if matches!(c.status.as_str(), "doc" | "measured") {
+            use crate::lean::ledger::Reach;
+            let bucket = match reach {
+                Some(Reach::Every) => &mut p.every,
+                Some(Reach::Sampled) => &mut p.sampled,
+                Some(Reach::SpecOnly) => &mut p.spec_only,
+                None => &mut p.unproven,
+            };
+            *bucket = bucket.saturating_add(1);
         }
         match win {
-            Windows::Agrees => *agrees = agrees.saturating_add(1),
-            Windows::Differs => *differs = differs.saturating_add(1),
+            Windows::Agrees => p.agrees = p.agrees.saturating_add(1),
+            Windows::Differs => p.differs = p.differs.saturating_add(1),
             Windows::Unanswered => {}
         }
-        p[0] += 1;
-        p[match c.status.as_str() {
-            "doc" => 1,
-            "measured" => 2,
-            "assumed" => 3,
-            "open" => 4,
-            _ => 5,
-        }] += 1;
-        if !e.laws.is_empty() {
-            p[6] += 1;
-        }
-        if !g.is_empty() {
-            p[7] += 1;
-        }
     }
-    s += "# per API: clauses doc measured assumed open excluded with-a-law with-gaps | lean-proven | impl-every impl-sampled spec-only | windows-agrees windows-differs\n";
+    s += "# per API: clauses doc measured assumed open excluded with-a-law with-gaps | lean-proven | settled: impl-every impl-sampled spec-only unproven | windows-agrees windows-differs\n";
     for (f, p) in per {
-        s += &format!("# {f:10} {:4} {:4} {:4} {:4} {:4} {:4} {:4} {:4} | {:4} | {:4} {:4} {:4} | {:4} {:4}\n", p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7], p[8], p[9], p[10], p[11], p[12], p[13]);
+        s += &format!("# {f:10} {:4} {:4} {:4} {:4} {:4} {:4} {:4} {:4} | {:4} | {:4} {:4} {:4} {:4} | {:4} {:4}\n",
+            p.total, p.doc, p.measured, p.assumed, p.open, p.excluded, p.with_law, p.gaps,
+            p.lean, p.every, p.sampled, p.spec_only, p.unproven, p.agrees, p.differs);
     }
     Ok(s)
 }

@@ -40,5 +40,6 @@ fn comments_strings_and_known_sites() {
 
 #[test]
 fn the_repository_passes() {
-    assert_eq!(check(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")), Ok(()));
+    let root = crate::root();
+    assert_eq!(check(&root, &crate::tree::files(&root).unwrap()), Ok(()));
 }

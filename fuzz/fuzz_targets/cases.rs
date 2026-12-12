@@ -8,6 +8,9 @@ use kikizake::{case, compare, model};
 fuzz_target!(|data: &[u8]| {
     let text = String::from_utf8_lossy(data);
     let cases = case::parse_cases(&text);
+    if let Ok(checked) = case::checked_cases(&text) {
+        assert_eq!(checked, cases);
+    }
     let out = model::run("fuzz", &cases);
     let parsed = case::parse_output(&out);
     let evaluated: Vec<_> = model::evaluate_cases(&cases).collect();

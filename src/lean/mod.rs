@@ -253,8 +253,26 @@ fn compare(exe: &str, ms: Vec<&'static Mirror>, mut report: impl FnMut(Report)) 
         if differ > r.differ.len() {
             r.differ.push(format!("({differ} in all)"));
         }
+        if lost.is_none() && r.calls == 0 {
+            lost = Some(format!("{}: mirror has no inputs", m.name));
+        }
         if lost.is_none() {
             report(r);
+        }
+    }
+    // Require exactly one answer per input. Close the pipe on a protocol error
+    // so a child blocked writing extra answers cannot keep the writer waiting.
+    if lost.is_none() {
+        lost = match lines.next() {
+            None => None,
+            Some(Ok(line)) => Some(format!("unexpected extra mirror answer: {line}")),
+            Some(Err(e)) => Some(e.to_string()),
+        };
+    }
+    drop(lines);
+    if lost.is_some() {
+        if let Err(e) = child.kill() {
+            eprintln!("stopping {exe}: {e}");
         }
     }
     let fed = writer.join().map_err(|p| format!("the writer panicked: {p:?}"))?;

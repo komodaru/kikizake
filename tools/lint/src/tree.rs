@@ -23,3 +23,23 @@ impl std::fmt::Display for Rel {
     }
 }
 
+
+pub fn read(path: &std::path::Path) -> Result<String, String> {
+    std::fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))
+}
+
+/// Include new source files in a local check before they enter the index.
+pub fn files(root: &std::path::Path) -> Result<Vec<String>, String> {
+    let out = std::process::Command::new("git")
+        .args(["ls-files", "-z", "--cached", "--others", "--exclude-standard"])
+        .current_dir(root).output().map_err(|e| format!("git ls-files: {e}"))?;
+    if !out.status.success() {
+        return Err(format!("git ls-files: {}: {}", out.status, String::from_utf8_lossy(&out.stderr)));
+    }
+    let paths = String::from_utf8(out.stdout).map_err(|e| format!("git ls-files: {e}"))?;
+    let files: Vec<_> = paths.split_terminator('\0').map(str::to_owned).collect();
+    if files.is_empty() {
+        return Err(format!("git ls-files: no files in {}", root.display()));
+    }
+    Ok(files)
+}

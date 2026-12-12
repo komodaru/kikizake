@@ -47,24 +47,31 @@ pub fn parse_cases(text: &str) -> Vec<Case> {
     cases
 }
 
-/// Standalone files must have complete case blocks, so a missing delimiter
-/// cannot silently discard operations when the CLI evaluates a file.
 /// the tokens a line may have: the executor drops the rest (runner/core.h MAXTOK)
 pub const MAX_TOKENS: usize = 80;
 
+/// Standalone files must have complete case blocks, so a missing delimiter
+/// cannot silently discard operations when the CLI evaluates a file.
 pub fn checked_cases(text: &str) -> Result<Vec<Case>, String> {
     let mut cases = Vec::new();
+    let mut names = std::collections::BTreeSet::new();
     let mut current: Option<Case> = None;
     for (number, line) in (1..).zip(text.lines()) {
         let tok = tokens(line);
         let Some(first) = tok.first() else { continue };
+        if tok.len() > MAX_TOKENS {
+            return Err(format!("line {number}: {} tokens, executor limit is {MAX_TOKENS}", tok.len()));
+        }
         match first.as_str() {
-            "case" if tok.len() == 2 => {
+            "case" => {
                 if let Some(case) = current { return Err(format!("line {number}: missing end for {} before next case", case.name)); }
-                current = tok.last().map(|name| Case { name: name.clone(), ops: Vec::new() });
+                let [_, name] = tok.as_slice() else { return Err(format!("line {number}: expected case <name>")) };
+                if !names.insert(name.clone()) {
+                    return Err(format!("line {number}: duplicate case {name}"));
+                }
+                current = Some(Case { name: name.clone(), ops: Vec::new() });
             }
             "end" if tok.len() == 1 && current.is_some() => cases.extend(current.take()),
-            "case" => return Err(format!("line {number}: expected case <name>")),
             "end" if tok.len() == 1 => return Err(format!("line {number}: end outside a case")),
             "end" => return Err(format!("line {number}: end takes no arguments")),
             _ => {
