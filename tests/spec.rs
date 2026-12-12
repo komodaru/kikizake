@@ -89,7 +89,7 @@ fn laws_name_tests_and_clauses() {
         if l.test.contains("native_case_matrix") {
             assert_eq!(l.kind, "native", "{key} only compares recordings");
         }
-        if matches!(l.kind.as_str(), "exhaustive" | "native" | "pbt") {
+        if matches!(l.kind.as_str(), "exhaustive" | "bitexact" | "native" | "pbt") {
             let attrs: Vec<_> = before.trim_end().lines().rev().map(str::trim)
                 .take_while(|line| line.starts_with("#[") || line.starts_with("//") || line.is_empty()).collect();
             assert!(attrs.contains(&"#[test]"), "{key} must name a Rust test");

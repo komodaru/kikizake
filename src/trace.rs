@@ -46,7 +46,13 @@ pub struct Law {
     pub clauses: Vec<String>,
 }
 
-pub const LAW_KINDS: &[&str] = &["exhaustive", "native", "pbt", "kani", "tla", "lean"];
+/// the kinds a law is registered with: `exhaustive` covers every input of its stated finite
+/// domain (a proof there); `bitexact` replicates the implementation's floating-point arithmetic
+/// bit for bit in an independent oracle over a lattice of inputs (strong differential evidence,
+/// but the lattice samples the domain and the oracle can share the implementation's mistakes,
+/// so it is never a proof); `native` compares the recorded Windows cases; `pbt` checks
+/// properties on random inputs; `kani`, `tla` and `lean` are the proof kinds below
+pub const LAW_KINDS: &[&str] = &["exhaustive", "bitexact", "native", "pbt", "kani", "tla", "lean"];
 
 /// the kinds that prove a clause for its whole stated domain, not on samples: an exhaustive
 /// law, a Kani harness, a TLA+ spec (to its MaxOps), a Lean theorem (spec/lean, its definitions

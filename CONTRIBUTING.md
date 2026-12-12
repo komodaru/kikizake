@@ -65,9 +65,17 @@ Every clause has to show the evidence its status claims; `cargo test` (tests/spe
   `spec/unresolved.txt`, and that list only shrinks. Settle a clause (model it from the
   documentation, fit it to Windows' answers) and take its line out; a new clause comes settled.
 * A law (tests/) that checks a clause from its text, independent of Windows' answers, is listed in
-  `spec/laws.txt` with the clauses it checks and whether it is `exhaustive` (every input of its
-  domain: a proof there), `pbt`, `kani` (a proof in `src/proofs.rs`, `cargo kani`), `tla` (a
-  TLA+ spec in `spec/tla`, see its README) or `lean`. Every Kani harness and TLA+ spec must be listed.
+  `spec/laws.txt` with the clauses it checks and its evidence kind. The kinds are distinct axes
+  of assurance, not ranks of one scale:
+  proofs (`exhaustive`: every input of its stated finite domain; `kani`: a proof in
+  `src/proofs.rs`, `cargo kani`; `tla`: a TLA+ spec in `spec/tla`, see its README; `lean`)
+  establish the clause for a stated domain; `bitexact` replicates the implementation's
+  floating-point arithmetic bit for bit in an independent oracle over a lattice of inputs —
+  strong differential evidence, especially for rounding-order mistakes, but the lattice only
+  samples the domain and the oracle can repeat the implementation's mistake, so it is not a
+  proof and never removes a formal gap; `native` compares the recorded Windows cases and `pbt`
+  checks properties on random inputs, both useful differential evidence; and `cargo mutants`
+  tests the evidence itself. Every Kani harness and TLA+ spec must be listed.
   The `formal` workflow runs both; `cargo test` cannot. A comparison restricted to the recorded
   Windows cases is useful differential evidence but belongs to the `native` kind; it is not a
   formal proof of the clause and does not remove a formal gap.

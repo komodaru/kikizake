@@ -6755,7 +6755,7 @@ fn widened_lines_follow_pen_walk_bit_exact() {
         (vec![line(&[(2.0, 2.0), (8.0, 2.0), (2.0, 2.0)], false)], id, 1.0, Join::Bevel, [Cap::Flat; 2], "reversal bevel"),
         (vec![line(&[(2.0, 2.0), (8.0, 2.0), (2.0, 2.0)], false)], id, 1.0, Join::Round, [Cap::Flat; 2], "reversal round"),
         // a nearly straight corner inside the parallel fuzz keeps walking
-        (vec![line(&[(2.0, 2.0), (8.0, 2.0), (14.0, 2.0000001)], false)], id, 1.0, Join::Miter(10.0), [Cap::Flat; 2], "near parallel"),
+        (vec![line(&[(2.0, 2.0), (8.0, 2.0), (14.0, 2.0001)], false)], id, 1.0, Join::Miter(10.0), [Cap::Flat; 2], "near parallel"),
         // a corner just outside the fuzz miters
         (vec![line(&[(2.0, 2.0), (8.0, 2.0), (14.0, 2.002)], false)], id, 1.0, Join::Miter(10.0), [Cap::Flat; 2], "shallow miter"),
         // round joins: a shallow turn as one cubic, a sharp one split at the bisector
@@ -7149,9 +7149,9 @@ fn cubic_flattening_f64_is_bit_exact() {
         [[0.5, -0.5], [0.5, 0.5], [-0.5, -0.5], [-0.5, 0.5]],
         [[2.0, 6.0], [10.0, 6.0], [2.0, 2.0], [10.0, 2.0]],
     ];
-    for n in 0..16u32 {
+    for n in 0..256u32 {
         let v = |k: u32| (((n >> k) & 3) as f64 - 1.5) * 0.5;
-        cases.push([[v(0), v(2)], [v(4), v(6)], [v(8), v(10)], [v(12), v(14)]]);
+        cases.push([[v(0), v(1)], [v(2), v(3)], [v(4), v(5)], [v(6), v(7)]]);
     }
     let mut count = 0usize;
     for b in cases {
