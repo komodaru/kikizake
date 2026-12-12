@@ -8,7 +8,7 @@ class Coverage(unittest.TestCase):
     def check_changes(self, **changes):
         base = dict(unresolved="OPEN open", sampled="B sampled\nC spec-only", unproven="D")
         current = base | changes
-        return list(regressions({"D"}, {"A", "B", "C"}, base.get, current.get))
+        return list(regressions({"D"}, base.get, current.get))
 
     def test_rejects_new_gaps_and_weaker_reach(self):
         self.assertEqual(self.check_changes(
@@ -46,10 +46,16 @@ class Coverage(unittest.TestCase):
         ])
         self.assertEqual(list(case_regressions(before, "", lambda *_: {"first"})), [])
 
+    def test_new_clauses_must_reach_the_model(self):
+        for reach in ["sampled", "spec-only"]:
+            self.assertEqual(self.check_changes(sampled=f"NEW {reach}"), [
+                f"NEW: implementation reach every -> {reach}",
+            ])
+
     def test_accepts_existing_debt_and_improvements(self):
         self.assertEqual(self.check_changes(), [])
         self.assertEqual(self.check_changes(
-            unproven="", unresolved="", sampled="C sampled\nD spec-only\nNEW sampled",
+            unproven="", unresolved="", sampled="C sampled",
         ), [])
 
 

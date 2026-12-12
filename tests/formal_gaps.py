@@ -53,19 +53,18 @@ def entries(text):
     return {line.strip() for line in text.splitlines() if line.strip() and not line.startswith("#")}
 
 
-def regressions(gaps, proven, base, current):
+def regressions(gaps, base, current):
     for clause in sorted(entries(current("unproven")) - gaps):
         yield f"{clause}: new formal gap"
     for row in sorted(entries(current("unresolved")) - entries(base("unresolved"))):
         yield f"{row}: new unresolved entry"
-    # A newly proved clause may start with a sampled or specification-only law.
-    # Once it has a stronger link to Rust, editing the ledger cannot weaken it.
+    # A new settled clause must also reach the model over its stated domain.
     old = dict(row.split() for row in entries(base("sampled")))
     reach = {"spec-only": 0, "sampled": 1, "every": 2}
     for row in sorted(entries(current("sampled"))):
         clause, now = row.split()
         before = old.get(clause, "every")
-        if clause in proven and reach[now] < reach[before]:
+        if reach[now] < reach[before]:
             yield f"{clause}: implementation reach {before} -> {now}"
 
 
@@ -109,7 +108,7 @@ if __name__ == "__main__":
     errors = list(proof_regressions(before, after))
     errors.extend(check_cases(revision))
     errors.extend(regressions(
-        *before[:2],
+        before[0],
         lambda name: show(revision, f"spec/{name}.txt"),
         lambda name: Path(f"spec/{name}.txt").read_text(encoding="utf-8"),
     ))

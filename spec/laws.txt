@@ -1785,3 +1785,14 @@ tests/laws_d3draster_draw_planes.rs::behind_eye_trapezoids exhaustive D3DRASTER.
 tests/laws_d3draster_draw_planes.rs::nonfinite_vertex_coordinates exhaustive D3DRASTER.CLIPW.NAN
 tests/laws_d3draster_coverage.rs::clipped_line_intervals exhaustive D3DRASTER.CLIPZ.LINE
 tests/laws_d3draster_setup.rs::secondary_factors_on_a_single_output_shader exhaustive D3DRASTER.BLEND.FACTOR
+tests/laws_d3d9_remaining.rs::vertex_declarations_reject_invalid_elements_without_replacing_state exhaustive D3D9.DECL.CREATE
+tests/laws_d3d9_remaining.rs::vertex_payloads_ignore_every_padding_word exhaustive D3D9.DRAW.STRIDE
+tests/laws_d3d9_remaining.rs::perspective_interpolation_matches_integer_barycentric_ratios exhaustive D3D9.DRAW.RHW
+tests/laws_d3d9_remaining.rs::xyz_clip_vertices_are_exactly_the_supported_corners exhaustive D3D9.DRAW.XYZ.CLIP
+tests/laws_gdipath_grid.rs::arc_octant_controls exhaustive GDI.PATH.ARC
+tests/laws_gdipath_grid.rs::flatten_cubic_lattice exhaustive GDI.PATH.FLATTENHFD
+tests/laws_gdipath_grid.rs::flatten_large_subcurve_controls exhaustive GDI.PATH.FLATTENHFD
+tests/laws_gditext_grid.rs::every_mono_stroke_phase exhaustive GDI.TEXT.BITMAP
+tests/laws_gditext_grid.rs::every_gray_stroke_phase exhaustive GDI.TEXT.GRAY
+tests/laws_gditext_grid.rs::every_italic_bearing_phase exhaustive GDI.TEXT.ITALIC
+tests/laws_gditext_grid.rs::every_transparent_text_placement exhaustive GDI.TEXT.DRAW

@@ -93,8 +93,10 @@ curves need separate evidence. Keep the domain next to the law, and check
 that a new branch gets its own evidence even when the clause has an older law.
 
 CI also compares unresolved entries and implementation reach with the base
-revision. A newly proved clause may start with specification-only or sampled
-evidence. Once it has stronger evidence, a ledger edit cannot downgrade it.
+revision. Every settled clause, including a new one, needs at least one law
+that reaches the Rust implementation on its entire stated domain. Keep both
+the unproven and sampled ledgers empty. A sampled Lean mirror can be paired
+with an independent exhaustive test covering a specified finite domain.
 Run `python3 -B tests/formal_gaps.py origin/main` to check this locally.
 
 ## Tests

@@ -228,17 +228,13 @@ fn every_api_has_a_formal_law() {
     assert!(missing.is_empty(), "API families with no formal law: {}", missing.into_iter().collect::<Vec<_>>().join(" "));
 }
 
-/// spec/sampled.txt is what the laws give: the settled clauses proved of the specification whose
-/// proofs reach the models' functions only on samples (a Lean theorem over Domain::Sampled
-/// mirrors) or not at all, so a proof of the specification is never counted as one of the
-/// implementation (lean::ledger)
+/// Every settled clause needs a law that reaches the Rust implementation
+/// throughout its stated domain. Rewriting the ledger cannot waive this.
 #[test]
-fn sampled_ledger_is_current() {
+fn settled_laws_reach_the_implementation() {
     let now = kikizake::trace::sampled_now(std::path::Path::new(env!("CARGO_MANIFEST_DIR"))).unwrap();
-    let listed = kikizake::trace::sampled();
-    let want: std::collections::BTreeMap<String, String> = now.iter().map(|(c, r)| (c.clone(), r.name().to_string())).collect();
-    let diff: Vec<String> = want.iter().filter(|(c, r)| listed.get(*c) != Some(*r)).map(|(c, r)| format!("+ {c} {r}")).chain(listed.iter().filter(|(c, r)| want.get(*c) != Some(*r)).map(|(c, r)| format!("- {c} {r}"))).collect();
-    assert!(diff.is_empty(), "spec/sampled.txt is not what the laws give (cargo run --release -- ledger --update):\n{}", diff.join("\n"));
+    assert!(now.is_empty(), "settled clauses with only sampled or specification evidence: {now:?}");
+    assert!(kikizake::trace::sampled().is_empty(), "spec/sampled.txt must remain empty");
 }
 
 /// every clause has the evidence its status claims (kikizake trace: the table, per API):

@@ -1,17 +1,3 @@
-# The settled clauses of trace::PROVEN_FILES that a formal law proves of the specification but
-# whose proof reaches the models' Rust functions only on samples (sampled: a Lean theorem whose
-# definitions `kikizake lean` holds equal to the model on a Domain::Sampled mirror) or not at
-# all (spec-only: the theorem names no mirrored definition). tests/spec.rs holds this file to
-# what the laws give (`cargo run --release -- ledger --update` rewrites it); a clause leaves it
-# when a law reaches the model over its whole domain (an Every mirror, an exhaustive law, Kani,
-# a TLA+ replay).
-D3D9.DECL.CREATE sampled
-D3D9.DRAW.RHW sampled
-D3D9.DRAW.STRIDE sampled
-D3D9.DRAW.XYZ.CLIP sampled
-GDI.PATH.ARC sampled
-GDI.PATH.FLATTENHFD sampled
-GDI.TEXT.BITMAP sampled
-GDI.TEXT.DRAW sampled
-GDI.TEXT.GRAY sampled
-GDI.TEXT.ITALIC sampled
+# Keep empty. Each settled clause needs a formal law reaching the Rust model over
+# its stated domain. The ledger command reports sampled and specification-only
+# gaps for diagnosis. Updating this file cannot satisfy tests/spec.rs.
