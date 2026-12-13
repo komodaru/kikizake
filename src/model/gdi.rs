@@ -567,10 +567,9 @@ impl Gdi {
                 self.slot(op, 6)?;
                 let (x, y, w, h, sx, sy, sw, sh, rop) = (v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8] as u32);
                 if filled(&self.slots, k)?.mode == 4 {
-                    // MEASURED: HALFTONE differs from BitBlt even unscaled, between formats
-                    return Err(Fail::Unmodeled(open::GDI_STRETCH_HALFTONE));
-                }
-                if w == sw && h == sh {
+                    let r = self.stretch_halftone(k, x, y, w, h, ks, sx, sy, sw, sh, rop)?;
+                    out.push(format!("ret {}", r as u8));
+                } else if w == sw && h == sh {
                     // (an unscaled StretchBlt is BitBlt)
                     hit(clause::GDI_STRETCH_SAME);
                     let r = self.blt(k, x, y, w, h, Some((ks, sx, sy)), rop, false)?;
@@ -700,7 +699,7 @@ impl Gdi {
         let dest = filled(&self.slots, k)?;
         let mode = dest.mode;
         if mode == 4 {
-            return Err(Fail::Unmodeled(open::GDI_STRETCH_HALFTONE));
+            return self.stretch_halftone(k, x, y, w, h, ks, sx, sy, sw, sh, rop);
         }
         let src = &filled(&self.slots, ks)?.s;
         if w < 0 || h < 0 || sw < 0 || sh < 0 {
@@ -762,6 +761,181 @@ impl Gdi {
         }
         let temp = Slot::new(tmp);
         Self::paint(filled_mut(&mut self.slots, k)?, (x0, y0, width, height), Some((&temp, 0, 0)), rop, false)
+    }
+
+    /// HALFTONE StretchBlt (MEASURED, issue #655): reduction is a fixed-point box filter plus
+    /// an unsharp correction of (box - neighbor) >> 2 per adjacent output pixel (>> 3 when both
+    /// axes shrink), all in units of 1/8192 per axis. Weights are a Bresenham split of exactly
+    /// 8192 over the window by cumulative coverage, so uniform input reproduces exactly.
+    /// Expansion and same size replicate the center sample ((2i + 1) * sn - 1) / (2dn).
+    #[allow(clippy::too_many_arguments)]
+    fn stretch_halftone(&mut self, k: usize, x: i32, y: i32, w: i32, h: i32, ks: usize, sx: i32, sy: i32, sw: i32, sh: i32, rop: u32) -> Res<bool> {
+        let dest = filled(&self.slots, k)?;
+        let src = &filled(&self.slots, ks)?.s;
+        // the measured pipeline: positive extents, byte-channel formats, source inside the bitmap
+        // expansion engages a different, unmeasured resampling filter whenever it mixes with
+        // reduction; pure expansion replicates (MEASURED eximp) but is left out with it
+        if w <= 0 || h <= 0 || sw <= 0 || sh <= 0 || (w > sw && sh > h) || (h > sh && sw > w) || !src.same_format(&dest.s) || !matches!(src.bpp, 24 | 32) {
+            return Err(Fail::Unmodeled(open::GDI_STRETCH_HALFTONE_MISC));
+        }
+        if sx < 0 || sy < 0 || sx.saturating_add(sw) > src.w || sy.saturating_add(sh) > src.h {
+            return Err(Fail::Unmodeled(open::GDI_STRETCH_HALFTONE_MISC));
+        }
+        hit(clause::GDI_STRETCH_HALFTONE);
+        const Q: i64 = 8192;
+        // per output pixel on one axis: the contributing source offsets (inside the source
+        // rectangle) with weights in units of 1/Q
+        fn axis(sn: i32, dn: i32) -> Vec<Vec<(i32, i64)>> {
+            const Q: i64 = 8192;
+            if sn <= dn {
+                return (0..dn).map(|o| vec![(o.wrapping_mul(2).wrapping_add(1).wrapping_mul(sn).wrapping_sub(1).wrapping_div(dn.wrapping_mul(2)), Q)]).collect();
+            }
+            (0..dn).map(|o| {
+                let ce = |i: i32| -> i64 {
+                    let e = o.wrapping_add(1).wrapping_mul(sn).min(i.wrapping_add(1).wrapping_mul(dn)).wrapping_sub(o.wrapping_mul(sn));
+                    i64::from(e.clamp(0, sn))
+                };
+                let mut ws = Vec::new();
+                let last = o.wrapping_add(1).wrapping_mul(sn).wrapping_add(dn).wrapping_sub(1).wrapping_div(dn);
+                let first = o.wrapping_mul(sn).wrapping_div(dn);
+                for i in first..last {
+                    let here = ce(i).wrapping_mul(Q).wrapping_div(i64::from(sn));
+                    let prev = if i == 0 { 0 } else { ce(i.wrapping_sub(1)).wrapping_mul(Q).wrapping_div(i64::from(sn)) };
+                    let w = here.wrapping_sub(prev);
+                    if w != 0 {
+                        ws.push((i, w));
+                    }
+                }
+                ws
+            }).collect()
+        }
+        let xw = axis(sw, w);
+        let yw = axis(sh, h);
+        let (sx_shrinks, sy_shrinks) = (sw > w, sh > h);
+        // MEASURED (stretch golden ht-random-*): byte 3 of 32 bpp comes out zero, not filtered
+        let bytes = 3usize;
+        let wi = usize::try_from(w).unwrap_or_default();
+        let hi = usize::try_from(h).unwrap_or_default();
+        let mut tmp = Surf::new(w, h, src.bpp, src.f565, true, src.pal.clone());
+        let px = |v: [u8; 4], c: usize| i64::from(v.get(c).copied().unwrap_or(0));
+        if sx_shrinks && sy_shrinks {
+            // MEASURED (ht-random-29's exact values, imp116's impulse answers): when both axes
+            // shrink the pipeline is separable — a pass along x whose rows are rounded to bytes
+            // (nearest, not the floor of the final output), then a pass along y on those bytes —
+            // the corrections ride each pass at an eighth of its quantum (shift 3 at Q scale)
+            let shi = usize::try_from(sh).unwrap_or_default();
+            let mut inter = vec![vec![[0u8; 4]; wi]; shi];
+            for (j, irow) in inter.iter_mut().enumerate() {
+                let mut rowbox = vec![[0i64; 4]; wi];
+                for (ox, rb) in rowbox.iter_mut().enumerate() {
+                    let mut acc = [0i64; 4];
+                    if let Some(ws) = xw.get(ox) {
+                        for &(rx, wxv) in ws {
+                            let v = src.get(sx.wrapping_add(rx), sy.wrapping_add(i32::try_from(j).unwrap_or_default())).to_le_bytes();
+                            for (c, a) in acc.iter_mut().enumerate().take(bytes) {
+                                *a = a.wrapping_add(px(v, c).wrapping_mul(wxv));
+                            }
+                        }
+                    }
+                    *rb = acc;
+                }
+                let cell = |xx: usize, c: usize| rowbox.get(xx).and_then(|r| r.get(c)).copied().unwrap_or(0);
+                for (ox, out) in irow.iter_mut().enumerate() {
+                    for (c, ob) in out.iter_mut().enumerate().take(bytes) {
+                        let mut v = cell(ox, c);
+                        for nb in [ox.wrapping_sub(1), ox.saturating_add(1)] {
+                            if (nb != ox.wrapping_sub(1) || ox > 0) && nb < wi {
+                                v = v.wrapping_add(cell(ox, c).wrapping_sub(cell(nb, c)) >> 3);
+                            }
+                        }
+                        *ob = u8::try_from((v.wrapping_add(1 << 12) >> 13).clamp(0, 255)).unwrap_or_default();
+                    }
+                }
+            }
+            for ox in 0..wi {
+                let mut colbox = vec![[0i64; 4]; hi];
+                for (oy, cb) in colbox.iter_mut().enumerate() {
+                    let mut acc = [0i64; 4];
+                    if let Some(ws) = yw.get(oy) {
+                        for &(ry, wyv) in ws {
+                            let ryv = usize::try_from(ry).unwrap_or_default();
+                            for c in 0..bytes {
+                                let iv = inter.get(ryv).and_then(|r| r.get(ox)).and_then(|p| p.get(c)).copied().unwrap_or(0);
+                                if let Some(a) = acc.get_mut(c) {
+                                    *a = a.wrapping_add(i64::from(iv).wrapping_mul(wyv));
+                                }
+                            }
+                        }
+                    }
+                    *cb = acc;
+                }
+                let cell = |yy: usize, c: usize| colbox.get(yy).and_then(|r| r.get(c)).copied().unwrap_or(0);
+                for oy in 0..hi {
+                    let mut outb = [0u8; 4];
+                    for c in 0..bytes {
+                        let mut v = cell(oy, c);
+                        for nb in [oy.wrapping_sub(1), oy.saturating_add(1)] {
+                            if (nb != oy.wrapping_sub(1) || oy > 0) && nb < hi {
+                                v = v.wrapping_add(cell(oy, c).wrapping_sub(cell(nb, c)) >> 3);
+                            }
+                        }
+                        if let Some(ob) = outb.get_mut(c) {
+                            *ob = u8::try_from((v >> 13).clamp(0, 255)).unwrap_or_default();
+                        }
+                    }
+                    tmp.set(i32::try_from(ox).unwrap_or_default(), i32::try_from(oy).unwrap_or_default(), u32::from_le_bytes(outb));
+                }
+            }
+        } else {
+            // one filtered axis (or none): the direct product pipeline, floor throughout
+            let shift = 2;
+            let mut boxsum = vec![vec![[0i64; 4]; wi]; hi];
+            for (oy, brow) in boxsum.iter_mut().enumerate() {
+                for (ox, bx) in brow.iter_mut().enumerate() {
+                    let mut acc = [0i64; 4];
+                    if let (Some(ys), Some(xs)) = (yw.get(oy), xw.get(ox)) {
+                        for &(ry, wyv) in ys {
+                            for &(rx, wxv) in xs {
+                                let v = src.get(sx.wrapping_add(rx), sy.wrapping_add(ry)).to_le_bytes();
+                                for (c, a) in acc.iter_mut().enumerate().take(bytes) {
+                                    *a = a.wrapping_add(px(v, c).wrapping_mul(wxv).wrapping_mul(wyv));
+                                }
+                            }
+                        }
+                    }
+                    *bx = acc;
+                }
+            }
+            let cell = |xx: usize, yy: usize, c: usize| boxsum.get(yy).and_then(|r| r.get(xx)).and_then(|p| p.get(c)).copied().unwrap_or(0);
+            for oy in 0..hi {
+                for ox in 0..wi {
+                    let mut outb = [0u8; 4];
+                    for c in 0..bytes {
+                        let mut v = cell(ox, oy, c);
+                        if sx_shrinks {
+                            for nb in [ox.wrapping_sub(1), ox.saturating_add(1)] {
+                                if (nb != ox.wrapping_sub(1) || ox > 0) && nb < wi {
+                                    v = v.wrapping_add(cell(ox, oy, c).wrapping_sub(cell(nb, oy, c)) >> shift);
+                                }
+                            }
+                        }
+                        if sy_shrinks {
+                            for nb in [oy.wrapping_sub(1), oy.saturating_add(1)] {
+                                if (nb != oy.wrapping_sub(1) || oy > 0) && nb < hi {
+                                    v = v.wrapping_add(cell(ox, oy, c).wrapping_sub(cell(ox, nb, c)) >> shift);
+                                }
+                            }
+                        }
+                        if let Some(ob) = outb.get_mut(c) {
+                            *ob = u8::try_from((v >> 26).clamp(0, 255)).unwrap_or_default();
+                        }
+                    }
+                    tmp.set(i32::try_from(ox).unwrap_or_default(), i32::try_from(oy).unwrap_or_default(), u32::from_le_bytes(outb));
+                }
+            }
+        }
+        let temp = Slot::new(tmp);
+        Self::paint(filled_mut(&mut self.slots, k)?, (x, y, w, h), Some((&temp, 0, 0)), rop, false)
     }
 
     /// PatBlt (src None) and BitBlt into slot `k`

@@ -1003,7 +1003,6 @@ stretch	32	ht-random-12
 stretch	32	ht-random-13
 stretch	32	ht-random-14
 stretch	32	ht-random-15
-stretch	32	ht-random-16
 stretch	32	ht-random-17
 stretch	32	ht-random-18
 stretch	32	ht-random-19
@@ -1015,9 +1014,7 @@ stretch	32	ht-random-23
 stretch	32	ht-random-24
 stretch	32	ht-random-25
 stretch	32	ht-random-26
-stretch	32	ht-random-27
 stretch	32	ht-random-28
-stretch	32	ht-random-29
 stretch	32	ht-random-3
 stretch	32	ht-random-30
 stretch	32	ht-random-31
@@ -1046,10 +1043,8 @@ stretch	32	ht-random-51
 stretch	32	ht-random-52
 stretch	32	ht-random-53
 stretch	32	ht-random-54
-stretch	32	ht-random-55
 stretch	32	ht-random-56
 stretch	32	ht-random-57
-stretch	32	ht-random-58
 stretch	32	ht-random-59
 stretch	32	ht-random-6
 stretch	32	ht-random-60
@@ -1065,8 +1060,6 @@ stretch	32	ht-random-69
 stretch	32	ht-random-7
 stretch	32	ht-random-70
 stretch	32	ht-random-71
-stretch	32	ht-random-72
-stretch	32	ht-random-73
 stretch	32	ht-random-74
 stretch	32	ht-random-75
 stretch	32	ht-random-76
@@ -1075,11 +1068,6 @@ stretch	32	ht-random-78
 stretch	32	ht-random-79
 stretch	32	ht-random-8
 stretch	32	ht-random-9
-stretch	32	ht-scale-x
-stretch	32	ht-scale-y
-stretch	32	htp-sum3
-stretch	32	htp-sum5
-stretch	32	htp-uni
 stretch	32	random-101
 stretch	32	random-107
 stretch	32	random-11
@@ -1151,7 +1139,6 @@ stretch	64	ht-random-12
 stretch	64	ht-random-13
 stretch	64	ht-random-14
 stretch	64	ht-random-15
-stretch	64	ht-random-16
 stretch	64	ht-random-17
 stretch	64	ht-random-18
 stretch	64	ht-random-19
@@ -1163,9 +1150,7 @@ stretch	64	ht-random-23
 stretch	64	ht-random-24
 stretch	64	ht-random-25
 stretch	64	ht-random-26
-stretch	64	ht-random-27
 stretch	64	ht-random-28
-stretch	64	ht-random-29
 stretch	64	ht-random-3
 stretch	64	ht-random-30
 stretch	64	ht-random-31
@@ -1194,10 +1179,8 @@ stretch	64	ht-random-51
 stretch	64	ht-random-52
 stretch	64	ht-random-53
 stretch	64	ht-random-54
-stretch	64	ht-random-55
 stretch	64	ht-random-56
 stretch	64	ht-random-57
-stretch	64	ht-random-58
 stretch	64	ht-random-59
 stretch	64	ht-random-6
 stretch	64	ht-random-60
@@ -1213,8 +1196,6 @@ stretch	64	ht-random-69
 stretch	64	ht-random-7
 stretch	64	ht-random-70
 stretch	64	ht-random-71
-stretch	64	ht-random-72
-stretch	64	ht-random-73
 stretch	64	ht-random-74
 stretch	64	ht-random-75
 stretch	64	ht-random-76
@@ -1223,11 +1204,6 @@ stretch	64	ht-random-78
 stretch	64	ht-random-79
 stretch	64	ht-random-8
 stretch	64	ht-random-9
-stretch	64	ht-scale-x
-stretch	64	ht-scale-y
-stretch	64	htp-sum3
-stretch	64	htp-sum5
-stretch	64	htp-uni
 stretch	64	random-101
 stretch	64	random-107
 stretch	64	random-11
