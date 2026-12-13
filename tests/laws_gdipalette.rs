@@ -168,8 +168,10 @@ fn stretch_uses_no_scratch_slot() {
     }
 }
 
-/// All byte-sized depths on either side of the supported size limits.
-/// Only 2 bpp has a known failure among the nonstandard depths.
+/// All byte-sized depths on either side of the supported size limits, against the measured
+/// validation (spec/gdi.txt GDI.DIB.PARAMS): nonstandard depths and nonpositive dimensions fail
+/// with ERROR_INVALID_PARAMETER's 0, positive sizes are unbounded; only the negative height
+/// stays unmodeled. 2 bpp fails the same among the nonstandard depths.
 #[test]
 fn unusual_dib_parameters_keep_unknowns_separate() {
     use kikizake::{case::{Op, tokens}, model::Fail, spec};
@@ -181,16 +183,19 @@ fn unusual_dib_parameters_keep_unknowns_separate() {
             spec::take();
             let result = g.op(&op, &mut out);
             let normal = matches!(bpp, 1 | 4 | 8 | 16 | 24 | 32);
-            let size = (1..=256).contains(&w) && (1..=256).contains(&h);
-            assert_eq!(spec::take().contains("GDI.DIB.PARAMS"), !normal || !size);
-            if size && normal {
-                assert!(result.unwrap() && g.slots[0].is_some() && out.is_empty());
-            } else if size && bpp == 2 {
-                assert!(result.unwrap() && g.slots[0].is_none());
-                assert_eq!(out, ["dib failed 0"]);
+            assert_eq!(spec::take().contains("GDI.DIB.TWOBIT"), bpp == 2 && !normal, "bpp {bpp}: the 2 bpp clause");
+            let creates = normal && w >= 1 && bpp != 2;
+            if creates {
+                assert!(result.unwrap() && g.slots[0].is_some() && out.is_empty(), "bpp {bpp} {w}x{h}");
             } else {
-                assert!(matches!(result, Err(Fail::Unmodeled(id)) if id.as_str() == "GDI.DIB.PARAMS"));
+                assert!(result.unwrap() && g.slots[0].is_none(), "bpp {bpp} {w}x{h}");
+                assert_eq!(out, ["dib failed 0"], "bpp {bpp} {w}x{h}");
             }
         }
     }
+    // the negative height is the one corner the executor cannot answer: unmodeled, not a guess
+    let mut g = kikizake::model::gdi::Gdi::new();
+    let op = Op { line: 1, tok: tokens("dib 0 1 -1 32") };
+    let mut out = Vec::new();
+    assert!(matches!(g.op(&op, &mut out), Err(Fail::Unmodeled(id)) if id.as_str() == "GDI.DIB.PARAMS"));
 }

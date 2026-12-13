@@ -29,6 +29,248 @@ pub fn rop3(idx: u8, p: u32, s: u32, d: u32) -> u32 {
     r
 }
 
+/// HALFTONE's quantum per axis: the weights of one output pixel are integer shares of 8192
+pub const HALFTONE_Q: i64 = 8192;
+
+/// HALFTONE's source taps along one axis (MEASURED, issue #655): per output pixel the
+/// contributing source offsets with weights in units of 1/HALFTONE_Q. Reducing, the weights
+/// are a Bresenham split of exactly HALFTONE_Q over the output pixel's window by cumulative
+/// coverage, so they sum to the quantum and uniform input reproduces exactly. Expanding or
+/// unscaled, the single center sample ((2o + 1) sn - 1) / (2dn) at the quantum.
+pub fn halftone_axis(sn: i32, dn: i32) -> Vec<Vec<(i32, i64)>> {
+    const Q: i64 = HALFTONE_Q;
+    if sn <= dn {
+        return (0..dn).map(|o| vec![(o.wrapping_mul(2).wrapping_add(1).wrapping_mul(sn).wrapping_sub(1).checked_div(dn.wrapping_mul(2)).unwrap_or_default(), Q)]).collect();
+    }
+    (0..dn).map(|o| {
+        let ce = |i: i32| -> i64 {
+            let e = o.wrapping_add(1).wrapping_mul(sn).min(i.wrapping_add(1).wrapping_mul(dn)).wrapping_sub(o.wrapping_mul(sn));
+            i64::from(e.clamp(0, sn))
+        };
+        let mut ws = Vec::new();
+        let last = o.wrapping_add(1).wrapping_mul(sn).wrapping_add(dn).wrapping_sub(1).checked_div(dn).unwrap_or_default();
+        let first = o.wrapping_mul(sn).checked_div(dn).unwrap_or_default();
+        for i in first..last {
+            let here = ce(i).wrapping_mul(Q).checked_div(i64::from(sn)).unwrap_or_default();
+            let prev = if i == 0 { 0 } else { ce(i.wrapping_sub(1)).wrapping_mul(Q).checked_div(i64::from(sn)).unwrap_or_default() };
+            let w = here.wrapping_sub(prev);
+            if w != 0 {
+                ws.push((i, w));
+            }
+        }
+        ws
+    }).collect()
+}
+
+/// the enlargement kernel of the mixed-axis engine (MEASURED, issue #655; the shape the
+/// native impulse responses solve to): at u source pixels from the centre, x = 1 - u taken
+/// to the power 1/sqrt 2 before half a pixel, x at exactly half, x to the power sqrt 2 from
+/// there to one pixel, zero beyond
+/// floor of the non-negative float `v`, by integer comparison only (the lint counts
+/// float-to-int `as`): the unique m with m <= v < m + 1, or 0 past the bound
+fn floor_f64(v: f64, bound: i32) -> i32 {
+    let (mut lo, mut hi) = (0i32, bound.max(1));
+    while lo.wrapping_add(1) < hi {
+        let mid = lo.wrapping_add(hi).checked_div(2).unwrap_or_default();
+        if f64::from(mid) <= v { lo = mid } else { hi = mid }
+    }
+    if f64::from(lo) <= v { lo } else { 0 }
+}
+
+/// ceil of the float `v` clamped into 0..=bound, by integer comparison only
+fn ceil_f64(v: f64, bound: i32) -> i32 {
+    let (mut lo, mut hi) = (0i32, bound.max(1));
+    while lo < hi {
+        let mid = lo.wrapping_add(hi).checked_div(2).unwrap_or_default();
+        if f64::from(mid) < v { lo = mid.wrapping_add(1) } else { hi = mid }
+    }
+    lo
+}
+
+fn enlarge_kernel(u: f64) -> f64 {
+    if u >= 1.0 {
+        return 0.0;
+    }
+    let x = 1.0 - u;
+    if (u - 0.5).abs() < 1e-9 {
+        return x;
+    }
+    x.powf(if u < 0.5 { std::f64::consts::FRAC_1_SQRT_2 } else { std::f64::consts::SQRT_2 })
+}
+
+/// HALFTONE's enlargement taps along one axis of a mixed-axis stretch (MEASURED, issue #655):
+/// the samples are first resampled to destination resolution by covered area, then smoothed
+/// with a symmetric destination-space FIR of `enlarge_kernel` at k/ratio, normalized; the
+/// row is quantized to integer shares of 8192 by rounding the cumulative weights up (the last
+/// is 8192), so each row sums to exactly the quantum. An exact 2x is plain linear interpolation
+/// instead. Weights in units of 1/HALFTONE_Q.
+pub fn halftone_enlarge_axis(sn: i32, dn: i32) -> Vec<Vec<(i32, i64)>> {
+    if dn == sn {
+        return (0..dn).map(|i| vec![(i, HALFTONE_Q)]).collect();
+    }
+    // exact halves in integer rational arithmetic: pos = num / den over the centre sampling,
+    // the linear weights rounding half up like the reference's floats (exact at these sizes)
+    if dn == sn.wrapping_mul(2) {
+        return (0..dn).map(|i| {
+            let den = i64::from(dn).wrapping_mul(2);
+            let num = i64::from(i.wrapping_mul(2).wrapping_add(1)).wrapping_mul(i64::from(sn)).wrapping_sub(i64::from(dn));
+            let clamped = num.clamp(0, i64::from(sn.wrapping_sub(1)).wrapping_mul(den));
+            let i0 = clamped.div_euclid(den);
+            let rem = clamped.rem_euclid(den);
+            // round(Q * (1 - rem / den)) = floor((2 Q (den - rem) + den) / 2 den)
+            let w0 = HALFTONE_Q.wrapping_mul(2).wrapping_mul(den.wrapping_sub(rem)).wrapping_add(den).checked_div(den.wrapping_mul(2)).unwrap_or_default();
+            let lo = i32::try_from(i0).unwrap_or_default();
+            vec![(lo, w0), ((lo.wrapping_add(1)).min(sn.wrapping_sub(1)), HALFTONE_Q.wrapping_sub(w0))]
+        }).collect();
+    }
+    let (snf, dnf) = (f64::from(sn), f64::from(dn));
+    let ratio = dnf / snf;
+    let reach = dn.wrapping_add(sn).wrapping_sub(1).checked_div(sn).unwrap_or_default().wrapping_sub(1).max(0);
+    let mut fir = Vec::new();
+    let mut total = 0.0;
+    for k in 0..=reach {
+        let w = enlarge_kernel(f64::from(k) / ratio);
+        fir.push(w);
+        total += if k == 0 { w } else { 2.0 * w };
+    }
+    // the source pixels (and their share) under every destination pixel, by covered area
+    let cover: Vec<Vec<(i32, f64)>> = (0..dn).map(|x| {
+        let lo = f64::from(x) / ratio;
+        let hi = f64::from(x.wrapping_add(1)) / ratio;
+        let mut run = Vec::new();
+        let mut jj = floor_f64(lo, sn);
+        while f64::from(jj) < snf.min(hi) {
+            let ov = hi.min(f64::from(jj.wrapping_add(1))) - lo.max(f64::from(jj));
+            if ov > 0.0 {
+                run.push((jj, ov * ratio));
+            }
+            jj = jj.wrapping_add(1);
+        }
+        run
+    }).collect();
+    (0..dn).map(|x| {
+        let mut weights: std::collections::BTreeMap<i32, f64> = std::collections::BTreeMap::new();
+        for k in reach.wrapping_neg()..=reach {
+            let w = fir.get(usize::try_from(k.abs()).unwrap_or_default()).copied().unwrap_or(0.0) / total;
+            if w == 0.0 {
+                continue;
+            }
+            let xx = x.wrapping_add(k).clamp(0, dn.wrapping_sub(1));
+            if let Some(run) = cover.get(usize::try_from(xx).unwrap_or_default()) {
+                for &(j, v) in run {
+                    *weights.entry(j).or_insert(0.0) += w * v;
+                }
+            }
+        }
+        let mut cum = 0.0;
+        let mut prev = 0i64;
+        let n = weights.len();
+        weights.into_iter().enumerate().map(|(idx, (j, v))| {
+            cum += v * 8192.0;
+            // ceil(cum - epsilon): the count of share integers strictly below it
+            let c = if idx.wrapping_add(1) == n { HALFTONE_Q } else {
+                i64::from(ceil_f64(cum - 1e-7, i32::try_from(HALFTONE_Q).unwrap_or_default()))
+            };
+            let share = c.wrapping_sub(prev);
+            prev = c;
+            (j, share)
+        }).collect()
+    }).collect()
+}
+
+/// HALFTONE's despeckle before enlarging (or squeezing) a source with exact two-by-two
+/// checkers (the reverse engineering of ChristopherVR/emf-converter's halftoneDespeckle,
+/// validated there against native captures of every 4x4 black/white pattern, reproduced
+/// here in integer arithmetic, issue #655): a block whose diagonal pixels are equal while the
+/// diagonals differ is flattened to the rounded mean of its colours when it has a checker
+/// block on both sides along a row or a column; any other checker block pulls the pixels of
+/// its brighter diagonal pair toward their surroundings, (12p + t1 + t2 + t3 + t4 + 8) >> 4
+/// per channel — the image mirrored across its edges, the reads of other pixels from the
+/// unmodified image while the pixel itself carries earlier updates. `px` is sw x sh channel
+/// triples in memory order, changed in place.
+pub fn halftone_despeckle(px: &mut [[u8; 3]], sw: usize, sh: usize) {
+    if sw < 2 || sh < 2 {
+        return;
+    }
+    let src = px.to_vec();
+    let index = |x: i64, y: i64| -> usize {
+        let mirror = |v: i64, n: usize| -> usize {
+            let ni = i64::try_from(n).unwrap_or_default();
+            let m = if v < 0 { v.wrapping_neg() } else if v >= ni { ni.wrapping_sub(1).wrapping_mul(2).wrapping_sub(v) } else { v };
+            usize::try_from(m.clamp(0, ni.wrapping_sub(1))).unwrap_or_default()
+        };
+        mirror(y, sh).wrapping_mul(sw).wrapping_add(mirror(x, sw))
+    };
+    let same = |a: usize, b: usize| src.get(a) == src.get(b);
+    let stride = sw.wrapping_add(1);
+    let mut flags = vec![false; stride.wrapping_mul(sh.wrapping_add(1))];
+    let at = |xx: i64, yy: i64, c: usize| i32::from(src.get(index(xx, yy)).and_then(|t| t.get(c)).copied().unwrap_or(0));
+    for y in -1i64..i64::try_from(sh).unwrap_or_default() {
+        for x in -1i64..i64::try_from(sw).unwrap_or_default() {
+            let (a, b, c, d) = (index(x, y), index(x.wrapping_add(1), y), index(x, y.wrapping_add(1)), index(x.wrapping_add(1), y.wrapping_add(1)));
+            let on = same(a, d) && same(b, c) && !same(a, b);
+            let slot = usize::try_from(y.wrapping_add(1)).unwrap_or_default().wrapping_mul(stride).wrapping_add(usize::try_from(x.wrapping_add(1)).unwrap_or_default());
+            if let Some(f) = flags.get_mut(slot) {
+                *f = on;
+            }
+        }
+    }
+    let checker = |x: i64, y: i64| -> bool {
+        x >= -1 && y >= -1 && flags.get(usize::try_from(y.wrapping_add(1)).unwrap_or_default().wrapping_mul(stride).wrapping_add(usize::try_from(x.wrapping_add(1)).unwrap_or_default())).copied().unwrap_or(false)
+    };
+    for y in 0i64..i64::try_from(sh).unwrap_or_default().wrapping_sub(1) {
+        for x in 0i64..i64::try_from(sw).unwrap_or_default().wrapping_sub(1) {
+            if !checker(x, y) {
+                continue;
+            }
+            let (ia, ib) = (index(x, y), index(x.wrapping_add(1), y));
+            let members: [(i64, i64, i64, i64, bool); 4] = [
+                (x, y, 1, 1, true),
+                (x.wrapping_add(1), y.wrapping_add(1), -1, -1, true),
+                (x.wrapping_add(1), y, -1, 1, false),
+                (x, y.wrapping_add(1), 1, -1, false),
+            ];
+            if (checker(x.wrapping_sub(1), y) && checker(x.wrapping_add(1), y)) || (checker(x, y.wrapping_sub(1)) && checker(x, y.wrapping_add(1))) {
+                for &(mx, my, ..) in &members {
+                    let pos = usize::try_from(my).unwrap_or_default().wrapping_mul(sw).wrapping_add(usize::try_from(mx).unwrap_or_default());
+                    if let Some(p) = px.get_mut(pos) {
+                        for (c, pc) in p.iter_mut().enumerate() {
+                            let a = u16::from(src.get(ia).and_then(|t| t.get(c)).copied().unwrap_or(0));
+                            let b = u16::from(src.get(ib).and_then(|t| t.get(c)).copied().unwrap_or(0));
+                            *pc = u8::try_from((a.wrapping_add(b).wrapping_add(1)) >> 1).unwrap_or_default();
+                        }
+                    }
+                }
+                continue;
+            }
+            let mut br = 0i32;
+            for (c, wmul) in [(0usize, 4i32), (1, 8), (2, 1)] {
+                let a = i32::from(src.get(ia).and_then(|t| t.get(c)).copied().unwrap_or(0));
+                let b = i32::from(src.get(ib).and_then(|t| t.get(c)).copied().unwrap_or(0));
+                br = br.wrapping_add(wmul.wrapping_mul(a.wrapping_sub(b)));
+            }
+            for &(mx, my, sxv, syv, is_a) in &members {
+                if if is_a { br < 0 } else { br >= 0 } {
+                    continue;
+                }
+                let pos = usize::try_from(my).unwrap_or_default().wrapping_mul(sw).wrapping_add(usize::try_from(mx).unwrap_or_default());
+                if let Some(p) = px.get_mut(pos) {
+                    for (c, pc) in p.iter_mut().enumerate() {
+                        let cur = i32::from(*pc);
+                        let sum = cur.wrapping_mul(12)
+                            .wrapping_add(at(mx.wrapping_add(sxv), my, c))
+                            .wrapping_add(at(mx, my.wrapping_add(syv), c))
+                            .wrapping_add(at(mx.wrapping_add(sxv.wrapping_mul(2)), my, c))
+                            .wrapping_add(at(mx, my.wrapping_add(syv.wrapping_mul(2)), c))
+                            .wrapping_add(8);
+                        *pc = u8::try_from((sum >> 4).clamp(0, 255)).unwrap_or_default();
+                    }
+                }
+            }
+        }
+    }
+}
+
 /// whether the operation's result depends on the source (pattern, destination)
 pub fn uses_s(idx: u8) -> bool {
     (idx >> 2 & 0x33) != (idx & 0x33)
@@ -149,7 +391,7 @@ impl Surf {
         match self.bpp {
             1 => (r[x / 8] >> (7 - x % 8) & 1) as u32,
             4 => (r[x / 2] >> if x % 2 == 0 { 4 } else { 0 } & 15) as u32,
-            8 => r[x] as u32,
+            8 => u32::from(r[x]),
             16 => u16::from_le_bytes([r[2 * x], r[2 * x + 1]]) as u32,
             24 => u32::from_le_bytes([r[3 * x], r[3 * x + 1], r[3 * x + 2], 0]),
             _ => u32::from_le_bytes([r[4 * x], r[4 * x + 1], r[4 * x + 2], r[4 * x + 3]]),
@@ -773,44 +1015,28 @@ impl Gdi {
         let dest = filled(&self.slots, k)?;
         let src = &filled(&self.slots, ks)?.s;
         // the measured pipeline: positive extents, byte-channel formats, source inside the bitmap
-        // expansion engages a different, unmeasured resampling filter whenever it mixes with
-        // reduction; pure expansion replicates (MEASURED eximp) but is left out with it
-        if w <= 0 || h <= 0 || sw <= 0 || sh <= 0 || (w > sw && sh > h) || (h > sh && sw > w) || !src.same_format(&dest.s) || !matches!(src.bpp, 24 | 32) {
+        if w <= 0 || h <= 0 || sw <= 0 || sh <= 0 || !src.same_format(&dest.s) || !matches!(src.bpp, 24 | 32) {
             return Err(Fail::Unmodeled(open::GDI_STRETCH_HALFTONE_MISC));
         }
         if sx < 0 || sy < 0 || sx.saturating_add(sw) > src.w || sy.saturating_add(sh) > src.h {
             return Err(Fail::Unmodeled(open::GDI_STRETCH_HALFTONE_MISC));
         }
         hit(clause::GDI_STRETCH_HALFTONE);
-        const Q: i64 = 8192;
-        // per output pixel on one axis: the contributing source offsets (inside the source
-        // rectangle) with weights in units of 1/Q
-        fn axis(sn: i32, dn: i32) -> Vec<Vec<(i32, i64)>> {
-            const Q: i64 = 8192;
-            if sn <= dn {
-                return (0..dn).map(|o| vec![(o.wrapping_mul(2).wrapping_add(1).wrapping_mul(sn).wrapping_sub(1).wrapping_div(dn.wrapping_mul(2)), Q)]).collect();
+        let mixed = (w > sw && sh > h) || (h > sh && sw > w);
+        if mixed {
+            // MEASURED (issue #655's impulse and kernel probes): a mixed enlarge-and-reduce
+            // stretch reduces the shrinking axis first, sharpens each axis at the sampled
+            // resolution and only then enlarges — but only when the reduction is steep enough
+            // (1.5 source pixels per pixel, or the other axis doubling against a halving one);
+            // a milder one picks single source pixels. The colour-count scan that decides
+            // the filtered branch of sources over 2304 pixels is unmeasured here.
+            if i64::from(sw).wrapping_mul(i64::from(sh)) > 2304 {
+                return Err(Fail::Unmodeled(open::GDI_STRETCH_HALFTONE_MISC));
             }
-            (0..dn).map(|o| {
-                let ce = |i: i32| -> i64 {
-                    let e = o.wrapping_add(1).wrapping_mul(sn).min(i.wrapping_add(1).wrapping_mul(dn)).wrapping_sub(o.wrapping_mul(sn));
-                    i64::from(e.clamp(0, sn))
-                };
-                let mut ws = Vec::new();
-                let last = o.wrapping_add(1).wrapping_mul(sn).wrapping_add(dn).wrapping_sub(1).wrapping_div(dn);
-                let first = o.wrapping_mul(sn).wrapping_div(dn);
-                for i in first..last {
-                    let here = ce(i).wrapping_mul(Q).wrapping_div(i64::from(sn));
-                    let prev = if i == 0 { 0 } else { ce(i.wrapping_sub(1)).wrapping_mul(Q).wrapping_div(i64::from(sn)) };
-                    let w = here.wrapping_sub(prev);
-                    if w != 0 {
-                        ws.push((i, w));
-                    }
-                }
-                ws
-            }).collect()
+            return self.stretch_halftone_mixed(k, x, y, w, h, ks, sx, sy, sw, sh, rop);
         }
-        let xw = axis(sw, w);
-        let yw = axis(sh, h);
+        let xw = halftone_axis(sw, w);
+        let yw = halftone_axis(sh, h);
         let (sx_shrinks, sy_shrinks) = (sw > w, sh > h);
         // MEASURED (stretch golden ht-random-*): byte 3 of 32 bpp comes out zero, not filtered
         let bytes = 3usize;
@@ -932,6 +1158,145 @@ impl Gdi {
                     }
                     tmp.set(i32::try_from(ox).unwrap_or_default(), i32::try_from(oy).unwrap_or_default(), u32::from_le_bytes(outb));
                 }
+            }
+        }
+        let temp = Slot::new(tmp);
+        Self::paint(filled_mut(&mut self.slots, k)?, (x, y, w, h), Some((&temp, 0, 0)), rop, false)
+    }
+
+    /// HALFTONE's mixed enlarge-and-reduce stretch (MEASURED on the impulse probes of issue
+    /// #655, the engine selection after ChristopherVR/emf-converter's native sweeps): steep reductions
+    /// reduce the shrinking axis with the quantum shares first, keeping the fractions, sharpen
+    /// each axis at the sampled resolution (the reduced one first, each pass clamping to bytes)
+    /// and only then enlarge — an exact 2x by linear interpolation, any other ratio by the
+    /// kernel FIR of `halftone_enlarge_axis`. A mild reduction (no axis halved or capped while
+    /// the area shrinks) despeckles exact checkerboards of the source first; milder still, the
+    /// engine picks single source pixels (the one at the footprint's right edge on the
+    /// shrinking axis).
+    #[allow(clippy::too_many_arguments)]
+    fn stretch_halftone_mixed(&mut self, k: usize, x: i32, y: i32, w: i32, h: i32, ks: usize, sx: i32, sy: i32, sw: i32, sh: i32, rop: u32) -> Res<bool> {
+        filled(&self.slots, k)?;
+        let src = &filled(&self.slots, ks)?.s;
+        let bytes = 3usize;
+        let mut tmp = Surf::new(w, h, src.bpp, src.f565, true, src.pal.clone());
+        let wi = usize::try_from(w).unwrap_or_default();
+        let hi = usize::try_from(h).unwrap_or_default();
+        let halved = (w > sw && h.wrapping_mul(2) <= sh) || (h > sh && w.wrapping_mul(2) <= sw);
+        let cap = (h < sh && h.wrapping_mul(3).wrapping_add(2) <= sh.wrapping_mul(2)) || (w < sw && w.wrapping_mul(3).wrapping_add(2) <= sw.wrapping_mul(2));
+        let native = halved || cap || w.wrapping_mul(h) < sw.wrapping_mul(sh);
+        if !native {
+            // the mild case: single source pixels — the shrinking axis takes the last source
+            // centre before the footprint's right edge, the growing one the centre sample
+            for oy in 0..hi {
+                for ox in 0..wi {
+                    let o32 = |v: usize| i32::try_from(v).unwrap_or_default();
+                    let xi = if w > sw {
+                        o32(ox).wrapping_mul(2).wrapping_add(1).wrapping_mul(sw).wrapping_sub(1).checked_div(w.wrapping_mul(2)).unwrap_or_default()
+                    } else {
+                        (o32(ox).wrapping_add(1).wrapping_mul(2).wrapping_mul(sw).wrapping_sub(w)).checked_div(w.wrapping_mul(2)).unwrap_or_default()
+                    };
+                    let yi = if h > sh {
+                        o32(oy).wrapping_mul(2).wrapping_add(1).wrapping_mul(sh).wrapping_sub(1).checked_div(h.wrapping_mul(2)).unwrap_or_default()
+                    } else {
+                        (o32(oy).wrapping_add(1).wrapping_mul(2).wrapping_mul(sh).wrapping_sub(h)).checked_div(h.wrapping_mul(2)).unwrap_or_default()
+                    };
+                    let v = src.get(sx.wrapping_add(xi.clamp(0, sw.wrapping_sub(1))), sy.wrapping_add(yi.clamp(0, sh.wrapping_sub(1))));
+                    tmp.set(o32(ox), o32(oy), v & 0x00ff_ffff);
+                }
+            }
+            let temp = Slot::new(tmp);
+            return Self::paint(filled_mut(&mut self.slots, k)?, (x, y, w, h), Some((&temp, 0, 0)), rop, false);
+        }
+        let (sample_w, sample_h) = (sw.min(w), sh.min(h));
+        let xw = halftone_axis(sw, sample_w);
+        let yw = halftone_axis(sh, sample_h);
+        let swi = usize::try_from(sample_w).unwrap_or_default();
+        let shi = usize::try_from(sample_h).unwrap_or_default();
+        // the source rectangle copied to memory-order channel triples: the mild native case
+        // (no axis halved or capped while the area shrinks) despeckles exact checkers first
+        let (swu, shu) = (usize::try_from(sw).unwrap_or_default(), usize::try_from(sh).unwrap_or_default());
+        let mut rect = vec![[0u8; 3]; swu.wrapping_mul(shu)];
+        for ry in 0..shu {
+            for rx in 0..swu {
+                let v = src.get(sx.wrapping_add(i32::try_from(rx).unwrap_or_default()), sy.wrapping_add(i32::try_from(ry).unwrap_or_default())).to_le_bytes();
+                if let Some(p) = rect.get_mut(ry.wrapping_mul(swu).wrapping_add(rx)) {
+                    *p = [v.first().copied().unwrap_or(0), v.get(1).copied().unwrap_or(0), v.get(2).copied().unwrap_or(0)];
+                }
+            }
+        }
+        // the despeckle is the small sources' first step: above 2,304 pixels the mild case
+        // is the plain reduced engine instead (MEASURED, issue #655)
+        if !halved && !cap && swu.wrapping_mul(shu) <= 2304 {
+            halftone_despeckle(&mut rect, swu, shu);
+        }
+        // the reduction at Q^2 = 2^26 scale: each axis's shares sum to exactly 8192
+        let mut frac = vec![vec![[0i64; 4]; swi]; shi];
+        for (oy, row) in frac.iter_mut().enumerate() {
+            for (ox, bx) in row.iter_mut().enumerate() {
+                let mut acc = [0i64; 4];
+                if let (Some(ys), Some(xs)) = (yw.get(oy), xw.get(ox)) {
+                    for &(ry, wyv) in ys {
+                        for &(rx, wxv) in xs {
+                            let empty = [0u8; 3];
+                            let v = rect.get(usize::try_from(ry).unwrap_or_default().wrapping_mul(swu).wrapping_add(usize::try_from(rx).unwrap_or_default())).unwrap_or(&empty);
+                            for (c, a) in acc.iter_mut().enumerate().take(bytes) {
+                                *a = a.wrapping_add(i64::from(v.get(c).copied().unwrap_or(0)).wrapping_mul(wxv).wrapping_mul(wyv));
+                            }
+                        }
+                    }
+                }
+                *bx = acc;
+            }
+        }
+        // sharpen the reduced axis first, then the other, each pass clamping to bytes — the
+        // first pass reads the fractions: floor((6V - L - R) / 4Q^2) is a shift at 2^28
+        let reduce_horizontal = w < sw;
+        let mut img = frac;
+        for horizontal in [reduce_horizontal, !reduce_horizontal] {
+            let mut out = vec![vec![[0u8; 4]; swi]; shi];
+            let cell = |xx: usize, yy: usize, c: usize| img.get(yy).and_then(|r| r.get(xx)).and_then(|p| p.get(c)).copied().unwrap_or(0);
+            for (oy, row) in out.iter_mut().enumerate() {
+                for (ox, ob) in row.iter_mut().enumerate() {
+                    for (c, byte) in ob.iter_mut().enumerate().take(bytes) {
+                        let (xxm, xxm2) = (ox.saturating_sub(1), ox.wrapping_add(1).min(swi.saturating_sub(1)));
+                        let (yym, yym2) = (oy.saturating_sub(1), oy.wrapping_add(1).min(shi.saturating_sub(1)));
+                        let (xl, xr) = if horizontal { (xxm, xxm2) } else { (ox, ox) };
+                        let (yt, yb) = if horizontal { (oy, oy) } else { (yym, yym2) };
+                        let (v, l, r) = (cell(ox, oy, c), cell(xl, yt, c), cell(xr, yb, c));
+                        *byte = u8::try_from((v.wrapping_mul(6).wrapping_sub(l).wrapping_sub(r) >> 28).clamp(0, 255)).unwrap_or_default();
+                    }
+                }
+            }
+            // the next pass reads those bytes: scaling them back to Q^2 keeps the one shift
+            // formula exact, since floor((6v - l - r) / 4) = v + floor((2v - l - r) / 4) for
+            // a whole-byte v
+            img = out.iter().map(|r| r.iter().map(|p| p.map(|b| i64::from(b).wrapping_mul(HALFTONE_Q.wrapping_mul(HALFTONE_Q)))).collect()).collect();
+        }
+        // enlarge: a single 2D sum over both axes' taps at Q^2 scale, rounded half up at the end
+        let xt = halftone_enlarge_axis(sample_w, w);
+        let yt = halftone_enlarge_axis(sample_h, h);
+        // the sharpened bytes, back at byte scale from the Q^2 the passes carry
+        let q2 = HALFTONE_Q.wrapping_mul(HALFTONE_Q);
+        let img: Vec<Vec<[i64; 4]>> = img.iter().map(|r| r.iter().map(|p| p.map(|b| b.checked_div(q2).unwrap_or_default())).collect()).collect();
+        for (oy, ys) in yt.iter().enumerate() {
+            for (ox, xs) in xt.iter().enumerate() {
+                let mut acc = [0i64; 4];
+                for &(ry, wyv) in ys {
+                    for &(rx, wxv) in xs {
+                        if let Some(p) = img.get(usize::try_from(ry).unwrap_or_default()).and_then(|r| r.get(usize::try_from(rx).unwrap_or_default())) {
+                            for (c, a) in acc.iter_mut().enumerate().take(bytes) {
+                                *a = a.wrapping_add(p.get(c).copied().unwrap_or(0).wrapping_mul(wxv).wrapping_mul(wyv));
+                            }
+                        }
+                    }
+                }
+                let mut outb = [0u8; 4];
+                for (c, ob) in outb.iter_mut().enumerate().take(bytes) {
+                    if let Some(a) = acc.get(c) {
+                        *ob = u8::try_from((a.wrapping_add(1 << 25) >> 26).clamp(0, 255)).unwrap_or_default();
+                    }
+                }
+                tmp.set(i32::try_from(ox).unwrap_or_default(), i32::try_from(oy).unwrap_or_default(), u32::from_le_bytes(outb));
             }
         }
         let temp = Slot::new(tmp);

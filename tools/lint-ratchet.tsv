@@ -83,7 +83,7 @@ file	src/generators/dwrite.rs	indexing_slicing	29
 file	src/generators/gdi.rs	arithmetic_side_effects	16
 file	src/generators/gdi.rs	as_conversions	3
 file	src/generators/gdi.rs	cast_possible_truncation	2
-file	src/generators/gdiblend.rs	arithmetic_side_effects	33
+file	src/generators/gdiblend.rs	arithmetic_side_effects	32
 file	src/generators/gdiblend.rs	as_conversions	5
 file	src/generators/gdiblend.rs	cast_possible_truncation	2
 file	src/generators/gdiblend.rs	cast_sign_loss	2

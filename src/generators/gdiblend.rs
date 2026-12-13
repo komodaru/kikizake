@@ -111,7 +111,7 @@ pub fn blend() -> String {
             writeln!(s, "case gradrect-flat-{f}-{ch}\ndib 0 16 16 {f}\ngradrect 0 0 0 0 {} 16 16 {}\ndump 0\nend", cs(c0), cs(c0));
         }
         for j in 0..4 {
-            writeln!(s, "case gradrect-dither-{f}-r{j}\ndib 0 16 16 {f}\ngradrect 0 {} 0 0 {} 16 16 {}\ndump 0\nend", (i + j) % 2, c16(&mut q, 0), c16(&mut q, 0));
+            writeln!(s, "case gradrect-dither-{f}-r{j}\ndib 0 16 16 {f}\ngradrect 0 {} 0 0 {} 16 16 {}\ndump 0\nend", i.wrapping_add(j) % 2, c16(&mut q, 0), c16(&mut q, 0));
         }
     }
     for i in 0..60 {
@@ -126,7 +126,7 @@ pub fn blend() -> String {
     // fixed fills: the random stream of the cases after stays as it was)
     for bpp in [1, 4, 8] {
         for sca in [0, 1, 127, 254, 255] {
-            writeln!(s, "case alpha-palette-{bpp}-{sca}\ndib 0 4 2 32\nfill 0 {}\ndib 1 4 2 {bpp}\nfill 1 {}\nalphablend 0 0 0 4 2 1 0 0 4 2 {sca} 0\ndump 0\nend", 0x8040_2010u32 + sca, 0x0123_4567u32 * bpp);
+            writeln!(s, "case alpha-palette-{bpp}-{sca}\ndib 0 4 2 32\nfill 0 {}\ndib 1 4 2 {bpp}\nfill 1 {}\nalphablend 0 0 0 4 2 1 0 0 4 2 {sca} 0\ndump 0\nend", 0x8040_2010u32.wrapping_add(sca), 0x0123_4567u32.wrapping_mul(bpp));
         }
     }
     // AlphaBlend stretched onto 32 bpp (a random stream of its own)
@@ -179,9 +179,9 @@ end");
         writeln!(s, "brush 0 solid #{:06x}", r.next() & 0xffffff);
         let mask = if r.chance(5) { "none".to_string() } else if r.chance(2) { "2".into() } else { "3".into() };
         if mask == "2" {
-            writeln!(s, "ddb 2 mono {} {}\nfill 2 {}", w + 2, h + 2, r.next());
+            writeln!(s, "ddb 2 mono {} {}\nfill 2 {}", w.wrapping_add(2), h.wrapping_add(2), r.next());
         } else if mask == "3" {
-            writeln!(s, "dib 3 {} {} 1\nfill 3 {}", w + 2, h + 2, r.next());
+            writeln!(s, "dib 3 {} {} 1\nfill 3 {}", w.wrapping_add(2), h.wrapping_add(2), r.next());
         }
         let rop4 = (r.next() & 0xff) << 24 | (r.next() & 0xff) << 16 | (r.next() & 0xffff);
         let rop4 = if r.chance(3) { 0xAACC0020 } else { rop4 };

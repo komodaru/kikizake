@@ -1,6 +1,9 @@
 //! A row of one-hot words makes the chosen source pixels visible in each
 //! destination word. Derive sample positions by crossing source edges.
 use kikizake::model::gdi::{Gdi, Slot, Surf};
+use pairs::zip_eq;
+
+mod pairs;
 
 fn row() -> Gdi {
     let mut g = Gdi::new();
@@ -76,5 +79,107 @@ fn huge_stretch_is_limited_to_visible_pixels() {
     assert!(g.stretch(0, anchor, 0, i32::MAX, 1, 1, 0, 0, 6, 1, 0xcc0020).unwrap());
     for x in 0..6 {
         assert_eq!(g.slots[0].as_ref().unwrap().s.get(x, 0), 8);
+    }
+}
+
+/// HALFTONE's reduction weights (spec/gdi.txt GDI.STRETCH.HALFTONE) written from the clause:
+/// output pixel o covers the window [o sn / dn, (o + 1) sn / dn) of the source; pixel i's
+/// cumulative coverage inside it, quantized down in units of 1/8192 of a pixel and differenced
+/// at the window's edge pixels, is the Bresenham split of exactly 8192 over the window.
+fn reference_axis(sn: i32, dn: i32) -> Vec<Vec<(i32, i64)>> {
+    use kikizake::model::gdi::HALFTONE_Q;
+    if sn <= dn {
+        return (0..dn).map(|o| vec![((2 * o + 1) * sn / (2 * dn) - i32::from((2 * o + 1) * sn % (2 * dn) == 0), HALFTONE_Q)]).collect();
+    }
+    (0..dn).map(|o| {
+        // sub-pixels of 1/dn of a source pixel: output o's footprint is [o sn, (o + 1) sn)
+        let (lo, hi) = (o * sn, (o + 1) * sn);
+        let cover = |i: i32| (hi.min((i + 1) * dn) - lo.max(i * dn)).max(0);
+        let cum = |i: i32| i64::from((0..=i).map(cover).sum::<i32>()) * HALFTONE_Q / i64::from(sn);
+        let first = lo / dn;
+        let last = (hi + dn - 1) / dn;
+        let mut ws = Vec::new();
+        for i in first..last {
+            let w = cum(i) - if i == first { 0 } else { cum(i - 1) };
+            if w != 0 {
+                ws.push((i, w));
+            }
+        }
+        ws
+    }).collect()
+}
+
+/// every extent pair 1..=24 x 1..=24: the model's weights are the clause's, each output's
+/// shares sum to exactly the quantum, no share is negative and the taps walk the source
+/// in order inside it
+#[test]
+fn halftone_weights_are_the_bresenham_shares() {
+    use kikizake::model::gdi::{halftone_axis, HALFTONE_Q};
+    for sn in 1..=24i32 {
+        for dn in 1..=24i32 {
+            let model = halftone_axis(sn, dn);
+            let reference = reference_axis(sn, dn);
+            assert_eq!(model.len(), usize::try_from(dn).unwrap());
+            for (o, (m, r)) in zip_eq(model.iter(), reference.iter()).enumerate() {
+                if sn > dn {
+                    assert_eq!(m, r, "sn {sn} dn {dn} output {o}");
+                    assert_eq!(m.iter().map(|&(_, w)| w).sum::<i64>(), HALFTONE_Q, "sn {sn} dn {dn} output {o}");
+                    assert!(m.iter().all(|&(i, w)| w > 0 && (0..sn).contains(&i)), "sn {sn} dn {dn} output {o}");
+                    assert!(m.windows(2).all(|p| p[0].0 <= p[1].0), "sn {sn} dn {dn} output {o}");
+                } else {
+                    assert_eq!(m.len(), 1, "sn {sn} dn {dn} output {o}");
+                    let (i, w) = m[0];
+                    assert_eq!(w, HALFTONE_Q, "sn {sn} dn {dn} output {o}");
+                    assert!((0..sn).contains(&i), "sn {sn} dn {dn} output {o}");
+                    assert_eq!(m, r, "sn {sn} dn {dn} output {o}");
+                }
+            }
+        }
+    }
+}
+
+/// every reduction of a uniform row reproduces the value exactly: the shares' sum is the whole
+/// quantum and the corrections cancel, so nothing is gained or lost
+#[test]
+fn halftone_uniform_input_is_exact() {
+    for sn in 2..=12i32 {
+        for dn in 1..sn {
+            for v in [0u32, 1, 127, 128, 254, 255] {
+                let mut g = Gdi::new();
+                let mut s = Surf::new(sn, sn, 32, false, true, Vec::new());
+                for y in 0..sn {
+                    for x in 0..sn {
+                        s.set(x, y, v * 0x010101);
+                    }
+                }
+                g.slots[1] = Some(Slot::new(s));
+                g.slots[0] = Some(Slot::new(Surf::new(dn, dn, 32, false, true, Vec::new())));
+                g.slots[0].as_mut().unwrap().mode = 4;
+                assert!(g.stretch(0, 0, 0, dn, dn, 1, 0, 0, sn, sn, 0xcc0020).unwrap(), "sn {sn} dn {dn}");
+                for y in 0..dn {
+                    for x in 0..dn {
+                        assert_eq!(g.slots[0].as_ref().unwrap().s.get(x, y), v * 0x010101, "sn {sn} dn {dn} v {v} at {x},{y}");
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// every enlargement of the mixed engine: the kernel FIR's shares sum to exactly the quantum
+/// in every destination row, the taps stay inside the source and never go negative
+#[test]
+fn halftone_enlarge_shares_sum_to_the_quantum() {
+    use kikizake::model::gdi::{halftone_enlarge_axis, HALFTONE_Q};
+    for sn in 1..=12i32 {
+        for dn in (sn + 1)..=24i32 {
+            let rows = halftone_enlarge_axis(sn, dn);
+            assert_eq!(rows.len(), usize::try_from(dn).unwrap());
+            for (o, row) in rows.iter().enumerate() {
+                assert_eq!(row.iter().map(|&(_, w)| w).sum::<i64>(), HALFTONE_Q, "sn {sn} dn {dn} output {o}");
+                assert!(row.iter().all(|&(i, w)| w >= 0 && (0..sn).contains(&i)), "sn {sn} dn {dn} output {o}");
+                assert!(row.windows(2).all(|p| p[0].0 <= p[1].0), "sn {sn} dn {dn} output {o}");
+            }
+        }
     }
 }
