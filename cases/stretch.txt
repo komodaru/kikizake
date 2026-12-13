@@ -2987,3 +2987,1379 @@ mode 0 3
 stretchblt 0 -1 2 9 7 1 1 0 11 3 0xcc0020
 dump 0
 end
+case ht-scale-x
+dib 1 12 1 32
+fill 1 1941961544
+dib 0 12 1 32
+fill 0 7
+mode 0 4
+stretchblt 0 0 0 1 1 1 0 0 1 1 0xcc0020
+dump 0
+stretchblt 0 0 0 1 1 1 0 0 2 1 0xcc0020
+dump 0
+stretchblt 0 0 0 1 1 1 0 0 3 1 0xcc0020
+dump 0
+stretchblt 0 0 0 1 1 1 0 0 4 1 0xcc0020
+dump 0
+stretchblt 0 0 0 1 1 1 0 0 5 1 0xcc0020
+dump 0
+stretchblt 0 0 0 1 1 1 0 0 6 1 0xcc0020
+dump 0
+stretchblt 0 0 0 1 1 1 0 0 7 1 0xcc0020
+dump 0
+stretchblt 0 0 0 1 1 1 0 0 8 1 0xcc0020
+dump 0
+stretchblt 0 0 0 1 1 1 0 0 9 1 0xcc0020
+dump 0
+stretchblt 0 0 0 1 1 1 0 0 10 1 0xcc0020
+dump 0
+stretchblt 0 0 0 1 1 1 0 0 11 1 0xcc0020
+dump 0
+stretchblt 0 0 0 1 1 1 0 0 12 1 0xcc0020
+dump 0
+dib 0 12 1 32
+fill 0 7
+mode 0 4
+stretchblt 0 0 0 2 1 1 0 0 1 1 0xcc0020
+dump 0
+stretchblt 0 0 0 2 1 1 0 0 2 1 0xcc0020
+dump 0
+stretchblt 0 0 0 2 1 1 0 0 3 1 0xcc0020
+dump 0
+stretchblt 0 0 0 2 1 1 0 0 4 1 0xcc0020
+dump 0
+stretchblt 0 0 0 2 1 1 0 0 5 1 0xcc0020
+dump 0
+stretchblt 0 0 0 2 1 1 0 0 6 1 0xcc0020
+dump 0
+stretchblt 0 0 0 2 1 1 0 0 7 1 0xcc0020
+dump 0
+stretchblt 0 0 0 2 1 1 0 0 8 1 0xcc0020
+dump 0
+stretchblt 0 0 0 2 1 1 0 0 9 1 0xcc0020
+dump 0
+stretchblt 0 0 0 2 1 1 0 0 10 1 0xcc0020
+dump 0
+stretchblt 0 0 0 2 1 1 0 0 11 1 0xcc0020
+dump 0
+stretchblt 0 0 0 2 1 1 0 0 12 1 0xcc0020
+dump 0
+dib 0 12 1 32
+fill 0 7
+mode 0 4
+stretchblt 0 0 0 3 1 1 0 0 1 1 0xcc0020
+dump 0
+stretchblt 0 0 0 3 1 1 0 0 2 1 0xcc0020
+dump 0
+stretchblt 0 0 0 3 1 1 0 0 3 1 0xcc0020
+dump 0
+stretchblt 0 0 0 3 1 1 0 0 4 1 0xcc0020
+dump 0
+stretchblt 0 0 0 3 1 1 0 0 5 1 0xcc0020
+dump 0
+stretchblt 0 0 0 3 1 1 0 0 6 1 0xcc0020
+dump 0
+stretchblt 0 0 0 3 1 1 0 0 7 1 0xcc0020
+dump 0
+stretchblt 0 0 0 3 1 1 0 0 8 1 0xcc0020
+dump 0
+stretchblt 0 0 0 3 1 1 0 0 9 1 0xcc0020
+dump 0
+stretchblt 0 0 0 3 1 1 0 0 10 1 0xcc0020
+dump 0
+stretchblt 0 0 0 3 1 1 0 0 11 1 0xcc0020
+dump 0
+stretchblt 0 0 0 3 1 1 0 0 12 1 0xcc0020
+dump 0
+dib 0 12 1 32
+fill 0 7
+mode 0 4
+stretchblt 0 0 0 4 1 1 0 0 1 1 0xcc0020
+dump 0
+stretchblt 0 0 0 4 1 1 0 0 2 1 0xcc0020
+dump 0
+stretchblt 0 0 0 4 1 1 0 0 3 1 0xcc0020
+dump 0
+stretchblt 0 0 0 4 1 1 0 0 4 1 0xcc0020
+dump 0
+stretchblt 0 0 0 4 1 1 0 0 5 1 0xcc0020
+dump 0
+stretchblt 0 0 0 4 1 1 0 0 6 1 0xcc0020
+dump 0
+stretchblt 0 0 0 4 1 1 0 0 7 1 0xcc0020
+dump 0
+stretchblt 0 0 0 4 1 1 0 0 8 1 0xcc0020
+dump 0
+stretchblt 0 0 0 4 1 1 0 0 9 1 0xcc0020
+dump 0
+stretchblt 0 0 0 4 1 1 0 0 10 1 0xcc0020
+dump 0
+stretchblt 0 0 0 4 1 1 0 0 11 1 0xcc0020
+dump 0
+stretchblt 0 0 0 4 1 1 0 0 12 1 0xcc0020
+dump 0
+dib 0 12 1 32
+fill 0 7
+mode 0 4
+stretchblt 0 0 0 5 1 1 0 0 1 1 0xcc0020
+dump 0
+stretchblt 0 0 0 5 1 1 0 0 2 1 0xcc0020
+dump 0
+stretchblt 0 0 0 5 1 1 0 0 3 1 0xcc0020
+dump 0
+stretchblt 0 0 0 5 1 1 0 0 4 1 0xcc0020
+dump 0
+stretchblt 0 0 0 5 1 1 0 0 5 1 0xcc0020
+dump 0
+stretchblt 0 0 0 5 1 1 0 0 6 1 0xcc0020
+dump 0
+stretchblt 0 0 0 5 1 1 0 0 7 1 0xcc0020
+dump 0
+stretchblt 0 0 0 5 1 1 0 0 8 1 0xcc0020
+dump 0
+stretchblt 0 0 0 5 1 1 0 0 9 1 0xcc0020
+dump 0
+stretchblt 0 0 0 5 1 1 0 0 10 1 0xcc0020
+dump 0
+stretchblt 0 0 0 5 1 1 0 0 11 1 0xcc0020
+dump 0
+stretchblt 0 0 0 5 1 1 0 0 12 1 0xcc0020
+dump 0
+dib 0 12 1 32
+fill 0 7
+mode 0 4
+stretchblt 0 0 0 6 1 1 0 0 1 1 0xcc0020
+dump 0
+stretchblt 0 0 0 6 1 1 0 0 2 1 0xcc0020
+dump 0
+stretchblt 0 0 0 6 1 1 0 0 3 1 0xcc0020
+dump 0
+stretchblt 0 0 0 6 1 1 0 0 4 1 0xcc0020
+dump 0
+stretchblt 0 0 0 6 1 1 0 0 5 1 0xcc0020
+dump 0
+stretchblt 0 0 0 6 1 1 0 0 6 1 0xcc0020
+dump 0
+stretchblt 0 0 0 6 1 1 0 0 7 1 0xcc0020
+dump 0
+stretchblt 0 0 0 6 1 1 0 0 8 1 0xcc0020
+dump 0
+stretchblt 0 0 0 6 1 1 0 0 9 1 0xcc0020
+dump 0
+stretchblt 0 0 0 6 1 1 0 0 10 1 0xcc0020
+dump 0
+stretchblt 0 0 0 6 1 1 0 0 11 1 0xcc0020
+dump 0
+stretchblt 0 0 0 6 1 1 0 0 12 1 0xcc0020
+dump 0
+dib 0 12 1 32
+fill 0 7
+mode 0 4
+stretchblt 0 0 0 7 1 1 0 0 1 1 0xcc0020
+dump 0
+stretchblt 0 0 0 7 1 1 0 0 2 1 0xcc0020
+dump 0
+stretchblt 0 0 0 7 1 1 0 0 3 1 0xcc0020
+dump 0
+stretchblt 0 0 0 7 1 1 0 0 4 1 0xcc0020
+dump 0
+stretchblt 0 0 0 7 1 1 0 0 5 1 0xcc0020
+dump 0
+stretchblt 0 0 0 7 1 1 0 0 6 1 0xcc0020
+dump 0
+stretchblt 0 0 0 7 1 1 0 0 7 1 0xcc0020
+dump 0
+stretchblt 0 0 0 7 1 1 0 0 8 1 0xcc0020
+dump 0
+stretchblt 0 0 0 7 1 1 0 0 9 1 0xcc0020
+dump 0
+stretchblt 0 0 0 7 1 1 0 0 10 1 0xcc0020
+dump 0
+stretchblt 0 0 0 7 1 1 0 0 11 1 0xcc0020
+dump 0
+stretchblt 0 0 0 7 1 1 0 0 12 1 0xcc0020
+dump 0
+dib 0 12 1 32
+fill 0 7
+mode 0 4
+stretchblt 0 0 0 8 1 1 0 0 1 1 0xcc0020
+dump 0
+stretchblt 0 0 0 8 1 1 0 0 2 1 0xcc0020
+dump 0
+stretchblt 0 0 0 8 1 1 0 0 3 1 0xcc0020
+dump 0
+stretchblt 0 0 0 8 1 1 0 0 4 1 0xcc0020
+dump 0
+stretchblt 0 0 0 8 1 1 0 0 5 1 0xcc0020
+dump 0
+stretchblt 0 0 0 8 1 1 0 0 6 1 0xcc0020
+dump 0
+stretchblt 0 0 0 8 1 1 0 0 7 1 0xcc0020
+dump 0
+stretchblt 0 0 0 8 1 1 0 0 8 1 0xcc0020
+dump 0
+stretchblt 0 0 0 8 1 1 0 0 9 1 0xcc0020
+dump 0
+stretchblt 0 0 0 8 1 1 0 0 10 1 0xcc0020
+dump 0
+stretchblt 0 0 0 8 1 1 0 0 11 1 0xcc0020
+dump 0
+stretchblt 0 0 0 8 1 1 0 0 12 1 0xcc0020
+dump 0
+dib 0 12 1 32
+fill 0 7
+mode 0 4
+stretchblt 0 0 0 9 1 1 0 0 1 1 0xcc0020
+dump 0
+stretchblt 0 0 0 9 1 1 0 0 2 1 0xcc0020
+dump 0
+stretchblt 0 0 0 9 1 1 0 0 3 1 0xcc0020
+dump 0
+stretchblt 0 0 0 9 1 1 0 0 4 1 0xcc0020
+dump 0
+stretchblt 0 0 0 9 1 1 0 0 5 1 0xcc0020
+dump 0
+stretchblt 0 0 0 9 1 1 0 0 6 1 0xcc0020
+dump 0
+stretchblt 0 0 0 9 1 1 0 0 7 1 0xcc0020
+dump 0
+stretchblt 0 0 0 9 1 1 0 0 8 1 0xcc0020
+dump 0
+stretchblt 0 0 0 9 1 1 0 0 9 1 0xcc0020
+dump 0
+stretchblt 0 0 0 9 1 1 0 0 10 1 0xcc0020
+dump 0
+stretchblt 0 0 0 9 1 1 0 0 11 1 0xcc0020
+dump 0
+stretchblt 0 0 0 9 1 1 0 0 12 1 0xcc0020
+dump 0
+dib 0 12 1 32
+fill 0 7
+mode 0 4
+stretchblt 0 0 0 10 1 1 0 0 1 1 0xcc0020
+dump 0
+stretchblt 0 0 0 10 1 1 0 0 2 1 0xcc0020
+dump 0
+stretchblt 0 0 0 10 1 1 0 0 3 1 0xcc0020
+dump 0
+stretchblt 0 0 0 10 1 1 0 0 4 1 0xcc0020
+dump 0
+stretchblt 0 0 0 10 1 1 0 0 5 1 0xcc0020
+dump 0
+stretchblt 0 0 0 10 1 1 0 0 6 1 0xcc0020
+dump 0
+stretchblt 0 0 0 10 1 1 0 0 7 1 0xcc0020
+dump 0
+stretchblt 0 0 0 10 1 1 0 0 8 1 0xcc0020
+dump 0
+stretchblt 0 0 0 10 1 1 0 0 9 1 0xcc0020
+dump 0
+stretchblt 0 0 0 10 1 1 0 0 10 1 0xcc0020
+dump 0
+stretchblt 0 0 0 10 1 1 0 0 11 1 0xcc0020
+dump 0
+stretchblt 0 0 0 10 1 1 0 0 12 1 0xcc0020
+dump 0
+dib 0 12 1 32
+fill 0 7
+mode 0 4
+stretchblt 0 0 0 11 1 1 0 0 1 1 0xcc0020
+dump 0
+stretchblt 0 0 0 11 1 1 0 0 2 1 0xcc0020
+dump 0
+stretchblt 0 0 0 11 1 1 0 0 3 1 0xcc0020
+dump 0
+stretchblt 0 0 0 11 1 1 0 0 4 1 0xcc0020
+dump 0
+stretchblt 0 0 0 11 1 1 0 0 5 1 0xcc0020
+dump 0
+stretchblt 0 0 0 11 1 1 0 0 6 1 0xcc0020
+dump 0
+stretchblt 0 0 0 11 1 1 0 0 7 1 0xcc0020
+dump 0
+stretchblt 0 0 0 11 1 1 0 0 8 1 0xcc0020
+dump 0
+stretchblt 0 0 0 11 1 1 0 0 9 1 0xcc0020
+dump 0
+stretchblt 0 0 0 11 1 1 0 0 10 1 0xcc0020
+dump 0
+stretchblt 0 0 0 11 1 1 0 0 11 1 0xcc0020
+dump 0
+stretchblt 0 0 0 11 1 1 0 0 12 1 0xcc0020
+dump 0
+dib 0 12 1 32
+fill 0 7
+mode 0 4
+stretchblt 0 0 0 12 1 1 0 0 1 1 0xcc0020
+dump 0
+stretchblt 0 0 0 12 1 1 0 0 2 1 0xcc0020
+dump 0
+stretchblt 0 0 0 12 1 1 0 0 3 1 0xcc0020
+dump 0
+stretchblt 0 0 0 12 1 1 0 0 4 1 0xcc0020
+dump 0
+stretchblt 0 0 0 12 1 1 0 0 5 1 0xcc0020
+dump 0
+stretchblt 0 0 0 12 1 1 0 0 6 1 0xcc0020
+dump 0
+stretchblt 0 0 0 12 1 1 0 0 7 1 0xcc0020
+dump 0
+stretchblt 0 0 0 12 1 1 0 0 8 1 0xcc0020
+dump 0
+stretchblt 0 0 0 12 1 1 0 0 9 1 0xcc0020
+dump 0
+stretchblt 0 0 0 12 1 1 0 0 10 1 0xcc0020
+dump 0
+stretchblt 0 0 0 12 1 1 0 0 11 1 0xcc0020
+dump 0
+stretchblt 0 0 0 12 1 1 0 0 12 1 0xcc0020
+dump 0
+end
+case ht-scale-y
+dib 1 1 12 32
+fill 1 369170755
+dib 0 1 12 32
+fill 0 7
+mode 0 4
+stretchblt 0 0 0 1 1 1 0 0 1 1 0xcc0020
+dump 0
+stretchblt 0 0 0 1 1 1 0 0 1 2 0xcc0020
+dump 0
+stretchblt 0 0 0 1 1 1 0 0 1 3 0xcc0020
+dump 0
+stretchblt 0 0 0 1 1 1 0 0 1 4 0xcc0020
+dump 0
+stretchblt 0 0 0 1 1 1 0 0 1 5 0xcc0020
+dump 0
+stretchblt 0 0 0 1 1 1 0 0 1 6 0xcc0020
+dump 0
+stretchblt 0 0 0 1 1 1 0 0 1 7 0xcc0020
+dump 0
+stretchblt 0 0 0 1 1 1 0 0 1 8 0xcc0020
+dump 0
+stretchblt 0 0 0 1 1 1 0 0 1 9 0xcc0020
+dump 0
+stretchblt 0 0 0 1 1 1 0 0 1 10 0xcc0020
+dump 0
+stretchblt 0 0 0 1 1 1 0 0 1 11 0xcc0020
+dump 0
+stretchblt 0 0 0 1 1 1 0 0 1 12 0xcc0020
+dump 0
+dib 0 1 12 32
+fill 0 7
+mode 0 4
+stretchblt 0 0 0 1 2 1 0 0 1 1 0xcc0020
+dump 0
+stretchblt 0 0 0 1 2 1 0 0 1 2 0xcc0020
+dump 0
+stretchblt 0 0 0 1 2 1 0 0 1 3 0xcc0020
+dump 0
+stretchblt 0 0 0 1 2 1 0 0 1 4 0xcc0020
+dump 0
+stretchblt 0 0 0 1 2 1 0 0 1 5 0xcc0020
+dump 0
+stretchblt 0 0 0 1 2 1 0 0 1 6 0xcc0020
+dump 0
+stretchblt 0 0 0 1 2 1 0 0 1 7 0xcc0020
+dump 0
+stretchblt 0 0 0 1 2 1 0 0 1 8 0xcc0020
+dump 0
+stretchblt 0 0 0 1 2 1 0 0 1 9 0xcc0020
+dump 0
+stretchblt 0 0 0 1 2 1 0 0 1 10 0xcc0020
+dump 0
+stretchblt 0 0 0 1 2 1 0 0 1 11 0xcc0020
+dump 0
+stretchblt 0 0 0 1 2 1 0 0 1 12 0xcc0020
+dump 0
+dib 0 1 12 32
+fill 0 7
+mode 0 4
+stretchblt 0 0 0 1 3 1 0 0 1 1 0xcc0020
+dump 0
+stretchblt 0 0 0 1 3 1 0 0 1 2 0xcc0020
+dump 0
+stretchblt 0 0 0 1 3 1 0 0 1 3 0xcc0020
+dump 0
+stretchblt 0 0 0 1 3 1 0 0 1 4 0xcc0020
+dump 0
+stretchblt 0 0 0 1 3 1 0 0 1 5 0xcc0020
+dump 0
+stretchblt 0 0 0 1 3 1 0 0 1 6 0xcc0020
+dump 0
+stretchblt 0 0 0 1 3 1 0 0 1 7 0xcc0020
+dump 0
+stretchblt 0 0 0 1 3 1 0 0 1 8 0xcc0020
+dump 0
+stretchblt 0 0 0 1 3 1 0 0 1 9 0xcc0020
+dump 0
+stretchblt 0 0 0 1 3 1 0 0 1 10 0xcc0020
+dump 0
+stretchblt 0 0 0 1 3 1 0 0 1 11 0xcc0020
+dump 0
+stretchblt 0 0 0 1 3 1 0 0 1 12 0xcc0020
+dump 0
+dib 0 1 12 32
+fill 0 7
+mode 0 4
+stretchblt 0 0 0 1 4 1 0 0 1 1 0xcc0020
+dump 0
+stretchblt 0 0 0 1 4 1 0 0 1 2 0xcc0020
+dump 0
+stretchblt 0 0 0 1 4 1 0 0 1 3 0xcc0020
+dump 0
+stretchblt 0 0 0 1 4 1 0 0 1 4 0xcc0020
+dump 0
+stretchblt 0 0 0 1 4 1 0 0 1 5 0xcc0020
+dump 0
+stretchblt 0 0 0 1 4 1 0 0 1 6 0xcc0020
+dump 0
+stretchblt 0 0 0 1 4 1 0 0 1 7 0xcc0020
+dump 0
+stretchblt 0 0 0 1 4 1 0 0 1 8 0xcc0020
+dump 0
+stretchblt 0 0 0 1 4 1 0 0 1 9 0xcc0020
+dump 0
+stretchblt 0 0 0 1 4 1 0 0 1 10 0xcc0020
+dump 0
+stretchblt 0 0 0 1 4 1 0 0 1 11 0xcc0020
+dump 0
+stretchblt 0 0 0 1 4 1 0 0 1 12 0xcc0020
+dump 0
+dib 0 1 12 32
+fill 0 7
+mode 0 4
+stretchblt 0 0 0 1 5 1 0 0 1 1 0xcc0020
+dump 0
+stretchblt 0 0 0 1 5 1 0 0 1 2 0xcc0020
+dump 0
+stretchblt 0 0 0 1 5 1 0 0 1 3 0xcc0020
+dump 0
+stretchblt 0 0 0 1 5 1 0 0 1 4 0xcc0020
+dump 0
+stretchblt 0 0 0 1 5 1 0 0 1 5 0xcc0020
+dump 0
+stretchblt 0 0 0 1 5 1 0 0 1 6 0xcc0020
+dump 0
+stretchblt 0 0 0 1 5 1 0 0 1 7 0xcc0020
+dump 0
+stretchblt 0 0 0 1 5 1 0 0 1 8 0xcc0020
+dump 0
+stretchblt 0 0 0 1 5 1 0 0 1 9 0xcc0020
+dump 0
+stretchblt 0 0 0 1 5 1 0 0 1 10 0xcc0020
+dump 0
+stretchblt 0 0 0 1 5 1 0 0 1 11 0xcc0020
+dump 0
+stretchblt 0 0 0 1 5 1 0 0 1 12 0xcc0020
+dump 0
+dib 0 1 12 32
+fill 0 7
+mode 0 4
+stretchblt 0 0 0 1 6 1 0 0 1 1 0xcc0020
+dump 0
+stretchblt 0 0 0 1 6 1 0 0 1 2 0xcc0020
+dump 0
+stretchblt 0 0 0 1 6 1 0 0 1 3 0xcc0020
+dump 0
+stretchblt 0 0 0 1 6 1 0 0 1 4 0xcc0020
+dump 0
+stretchblt 0 0 0 1 6 1 0 0 1 5 0xcc0020
+dump 0
+stretchblt 0 0 0 1 6 1 0 0 1 6 0xcc0020
+dump 0
+stretchblt 0 0 0 1 6 1 0 0 1 7 0xcc0020
+dump 0
+stretchblt 0 0 0 1 6 1 0 0 1 8 0xcc0020
+dump 0
+stretchblt 0 0 0 1 6 1 0 0 1 9 0xcc0020
+dump 0
+stretchblt 0 0 0 1 6 1 0 0 1 10 0xcc0020
+dump 0
+stretchblt 0 0 0 1 6 1 0 0 1 11 0xcc0020
+dump 0
+stretchblt 0 0 0 1 6 1 0 0 1 12 0xcc0020
+dump 0
+dib 0 1 12 32
+fill 0 7
+mode 0 4
+stretchblt 0 0 0 1 7 1 0 0 1 1 0xcc0020
+dump 0
+stretchblt 0 0 0 1 7 1 0 0 1 2 0xcc0020
+dump 0
+stretchblt 0 0 0 1 7 1 0 0 1 3 0xcc0020
+dump 0
+stretchblt 0 0 0 1 7 1 0 0 1 4 0xcc0020
+dump 0
+stretchblt 0 0 0 1 7 1 0 0 1 5 0xcc0020
+dump 0
+stretchblt 0 0 0 1 7 1 0 0 1 6 0xcc0020
+dump 0
+stretchblt 0 0 0 1 7 1 0 0 1 7 0xcc0020
+dump 0
+stretchblt 0 0 0 1 7 1 0 0 1 8 0xcc0020
+dump 0
+stretchblt 0 0 0 1 7 1 0 0 1 9 0xcc0020
+dump 0
+stretchblt 0 0 0 1 7 1 0 0 1 10 0xcc0020
+dump 0
+stretchblt 0 0 0 1 7 1 0 0 1 11 0xcc0020
+dump 0
+stretchblt 0 0 0 1 7 1 0 0 1 12 0xcc0020
+dump 0
+dib 0 1 12 32
+fill 0 7
+mode 0 4
+stretchblt 0 0 0 1 8 1 0 0 1 1 0xcc0020
+dump 0
+stretchblt 0 0 0 1 8 1 0 0 1 2 0xcc0020
+dump 0
+stretchblt 0 0 0 1 8 1 0 0 1 3 0xcc0020
+dump 0
+stretchblt 0 0 0 1 8 1 0 0 1 4 0xcc0020
+dump 0
+stretchblt 0 0 0 1 8 1 0 0 1 5 0xcc0020
+dump 0
+stretchblt 0 0 0 1 8 1 0 0 1 6 0xcc0020
+dump 0
+stretchblt 0 0 0 1 8 1 0 0 1 7 0xcc0020
+dump 0
+stretchblt 0 0 0 1 8 1 0 0 1 8 0xcc0020
+dump 0
+stretchblt 0 0 0 1 8 1 0 0 1 9 0xcc0020
+dump 0
+stretchblt 0 0 0 1 8 1 0 0 1 10 0xcc0020
+dump 0
+stretchblt 0 0 0 1 8 1 0 0 1 11 0xcc0020
+dump 0
+stretchblt 0 0 0 1 8 1 0 0 1 12 0xcc0020
+dump 0
+dib 0 1 12 32
+fill 0 7
+mode 0 4
+stretchblt 0 0 0 1 9 1 0 0 1 1 0xcc0020
+dump 0
+stretchblt 0 0 0 1 9 1 0 0 1 2 0xcc0020
+dump 0
+stretchblt 0 0 0 1 9 1 0 0 1 3 0xcc0020
+dump 0
+stretchblt 0 0 0 1 9 1 0 0 1 4 0xcc0020
+dump 0
+stretchblt 0 0 0 1 9 1 0 0 1 5 0xcc0020
+dump 0
+stretchblt 0 0 0 1 9 1 0 0 1 6 0xcc0020
+dump 0
+stretchblt 0 0 0 1 9 1 0 0 1 7 0xcc0020
+dump 0
+stretchblt 0 0 0 1 9 1 0 0 1 8 0xcc0020
+dump 0
+stretchblt 0 0 0 1 9 1 0 0 1 9 0xcc0020
+dump 0
+stretchblt 0 0 0 1 9 1 0 0 1 10 0xcc0020
+dump 0
+stretchblt 0 0 0 1 9 1 0 0 1 11 0xcc0020
+dump 0
+stretchblt 0 0 0 1 9 1 0 0 1 12 0xcc0020
+dump 0
+dib 0 1 12 32
+fill 0 7
+mode 0 4
+stretchblt 0 0 0 1 10 1 0 0 1 1 0xcc0020
+dump 0
+stretchblt 0 0 0 1 10 1 0 0 1 2 0xcc0020
+dump 0
+stretchblt 0 0 0 1 10 1 0 0 1 3 0xcc0020
+dump 0
+stretchblt 0 0 0 1 10 1 0 0 1 4 0xcc0020
+dump 0
+stretchblt 0 0 0 1 10 1 0 0 1 5 0xcc0020
+dump 0
+stretchblt 0 0 0 1 10 1 0 0 1 6 0xcc0020
+dump 0
+stretchblt 0 0 0 1 10 1 0 0 1 7 0xcc0020
+dump 0
+stretchblt 0 0 0 1 10 1 0 0 1 8 0xcc0020
+dump 0
+stretchblt 0 0 0 1 10 1 0 0 1 9 0xcc0020
+dump 0
+stretchblt 0 0 0 1 10 1 0 0 1 10 0xcc0020
+dump 0
+stretchblt 0 0 0 1 10 1 0 0 1 11 0xcc0020
+dump 0
+stretchblt 0 0 0 1 10 1 0 0 1 12 0xcc0020
+dump 0
+dib 0 1 12 32
+fill 0 7
+mode 0 4
+stretchblt 0 0 0 1 11 1 0 0 1 1 0xcc0020
+dump 0
+stretchblt 0 0 0 1 11 1 0 0 1 2 0xcc0020
+dump 0
+stretchblt 0 0 0 1 11 1 0 0 1 3 0xcc0020
+dump 0
+stretchblt 0 0 0 1 11 1 0 0 1 4 0xcc0020
+dump 0
+stretchblt 0 0 0 1 11 1 0 0 1 5 0xcc0020
+dump 0
+stretchblt 0 0 0 1 11 1 0 0 1 6 0xcc0020
+dump 0
+stretchblt 0 0 0 1 11 1 0 0 1 7 0xcc0020
+dump 0
+stretchblt 0 0 0 1 11 1 0 0 1 8 0xcc0020
+dump 0
+stretchblt 0 0 0 1 11 1 0 0 1 9 0xcc0020
+dump 0
+stretchblt 0 0 0 1 11 1 0 0 1 10 0xcc0020
+dump 0
+stretchblt 0 0 0 1 11 1 0 0 1 11 0xcc0020
+dump 0
+stretchblt 0 0 0 1 11 1 0 0 1 12 0xcc0020
+dump 0
+dib 0 1 12 32
+fill 0 7
+mode 0 4
+stretchblt 0 0 0 1 12 1 0 0 1 1 0xcc0020
+dump 0
+stretchblt 0 0 0 1 12 1 0 0 1 2 0xcc0020
+dump 0
+stretchblt 0 0 0 1 12 1 0 0 1 3 0xcc0020
+dump 0
+stretchblt 0 0 0 1 12 1 0 0 1 4 0xcc0020
+dump 0
+stretchblt 0 0 0 1 12 1 0 0 1 5 0xcc0020
+dump 0
+stretchblt 0 0 0 1 12 1 0 0 1 6 0xcc0020
+dump 0
+stretchblt 0 0 0 1 12 1 0 0 1 7 0xcc0020
+dump 0
+stretchblt 0 0 0 1 12 1 0 0 1 8 0xcc0020
+dump 0
+stretchblt 0 0 0 1 12 1 0 0 1 9 0xcc0020
+dump 0
+stretchblt 0 0 0 1 12 1 0 0 1 10 0xcc0020
+dump 0
+stretchblt 0 0 0 1 12 1 0 0 1 11 0xcc0020
+dump 0
+stretchblt 0 0 0 1 12 1 0 0 1 12 0xcc0020
+dump 0
+end
+case ht-random-0
+dib 0 8 7 4 bu
+fill 0 1945937307
+dib 1 12 4 4
+fill 1 827514523
+mode 0 4
+stretchblt 0 0 0 8 7 1 0 0 12 4 0xcc0020
+dump 0
+end
+case ht-random-1
+dib 0 6 7 16
+fill 0 57834483
+dib 1 4 7 16
+fill 1 30329093
+mode 0 4
+stretchblt 0 0 0 6 7 1 0 0 4 7 0xcc0020
+dump 0
+end
+case ht-random-2
+dib 0 6 3 4
+fill 0 1595942734
+dib 1 11 8 4
+fill 1 280308460
+mode 0 4
+stretchblt 0 0 0 6 3 1 0 0 11 8 0xcc0020
+dump 0
+end
+case ht-random-3
+dib 0 9 4 24
+fill 0 1104275472
+dib 1 1 8 24 bu
+fill 1 1976117400
+mode 0 4
+stretchblt 0 0 0 9 4 1 0 0 1 8 0xcc0020
+dump 0
+end
+case ht-random-4
+dib 0 12 5 1
+fill 0 2440157096
+dib 1 4 4 32
+fill 1 482632722
+mode 0 4
+stretchblt 0 0 0 12 5 1 0 0 4 4 0xcc0020
+dump 0
+end
+case ht-random-5
+dib 0 8 4 16 bu 565
+fill 0 2589765365
+dib 1 7 1 8
+fill 1 3700012910
+mode 0 4
+stretchblt 0 0 0 8 4 1 0 0 7 1 0xcc0020
+dump 0
+end
+case ht-random-6
+dib 0 3 4 1
+fill 0 1680153046
+dib 1 11 1 32 bu
+fill 1 1648250714
+mode 0 4
+stretchblt 0 0 0 3 4 1 0 0 11 1 0xcc0020
+dump 0
+end
+case ht-random-7
+dib 0 9 3 32
+fill 0 231742332
+dib 1 3 4 32 bu
+fill 1 315554113
+mode 0 4
+stretchblt 0 0 0 9 3 1 0 0 3 4 0xcc0020
+dump 0
+end
+case ht-random-8
+dib 0 5 5 16
+fill 0 3923194192
+dib 1 4 1 1
+fill 1 184208341
+mode 0 4
+stretchblt 0 0 0 5 5 1 0 0 4 1 0xcc0020
+dump 0
+end
+case ht-random-9
+dib 0 10 1 24 bu
+fill 0 1295373138
+dib 1 5 6 24
+fill 1 191347033
+mode 0 4
+stretchblt 0 0 0 10 1 1 0 0 5 6 0xcc0020
+dump 0
+end
+case ht-random-10
+dib 0 2 6 16 bu
+fill 0 2139854905
+dib 1 8 1 16 bu
+fill 1 2520115563
+mode 0 4
+stretchblt 0 0 0 2 6 1 0 0 8 1 0xcc0020
+dump 0
+end
+case ht-random-11
+dib 0 5 7 16
+fill 0 2330384388
+dib 1 2 2 16 bu
+fill 1 2109567522
+mode 0 4
+stretchblt 0 0 0 5 7 1 0 0 2 2 0xcc0020
+dump 0
+end
+case ht-random-12
+dib 0 1 2 4 bu
+fill 0 214862153
+dib 1 5 1 4 bu
+fill 1 1728470074
+mode 0 4
+stretchblt 0 0 0 1 2 1 0 0 5 1 0xcc0020
+dump 0
+end
+case ht-random-13
+dib 0 8 5 24 bu
+fill 0 2805540472
+dib 1 1 1 4
+fill 1 1460838400
+mode 0 4
+stretchblt 0 0 0 8 5 1 0 0 1 1 0xcc0020
+dump 0
+end
+case ht-random-14
+dib 0 12 3 8 bu
+fill 0 3515406847
+dib 1 6 7 8
+fill 1 2924551048
+mode 0 4
+stretchblt 0 0 0 12 3 1 0 0 6 7 0xcc0020
+dump 0
+end
+case ht-random-15
+dib 0 12 3 24
+fill 0 992136057
+dib 1 2 4 24
+fill 1 3252725439
+mode 0 4
+stretchblt 0 0 0 12 3 1 0 0 2 4 0xcc0020
+dump 0
+end
+case ht-random-16
+dib 0 1 1 32 bu
+fill 0 324069176
+dib 1 5 1 32
+fill 1 1570775598
+mode 0 4
+stretchblt 0 0 0 1 1 1 0 0 5 1 0xcc0020
+dump 0
+end
+case ht-random-17
+dib 0 12 2 32
+fill 0 488112533
+dib 1 2 2 1 bu
+fill 1 1651744303
+mode 0 4
+stretchblt 0 0 0 12 2 1 0 0 2 2 0xcc0020
+dump 0
+end
+case ht-random-18
+dib 0 3 6 16
+fill 0 2101189463
+dib 1 8 4 16 565
+fill 1 1335905209
+mode 0 4
+stretchblt 0 0 0 3 6 1 0 0 8 4 0xcc0020
+dump 0
+end
+case ht-random-19
+dib 0 12 6 24
+fill 0 2865050325
+dib 1 4 8 24
+fill 1 3445447217
+mode 0 4
+stretchblt 0 0 0 12 6 1 0 0 4 8 0xcc0020
+dump 0
+end
+case ht-random-20
+dib 0 4 5 32 bu
+fill 0 970563372
+dib 1 7 4 32 bu
+fill 1 1612227114
+mode 0 4
+stretchblt 0 0 0 4 5 1 0 0 7 4 0xcc0020
+dump 0
+end
+case ht-random-21
+dib 0 10 8 16
+fill 0 1783840340
+dib 1 12 4 24 bu
+fill 1 275665078
+mode 0 4
+stretchblt 0 0 0 10 8 1 0 0 12 4 0xcc0020
+dump 0
+end
+case ht-random-22
+dib 0 11 6 1
+fill 0 3773750259
+dib 1 5 7 32 bu
+fill 1 1883443724
+mode 0 4
+stretchblt 0 0 0 11 6 1 0 0 5 7 0xcc0020
+dump 0
+end
+case ht-random-23
+dib 0 12 4 16 bu
+fill 0 4160642009
+dib 1 4 4 16 bu
+fill 1 1210666368
+mode 0 4
+stretchblt 0 0 0 12 4 1 0 0 4 4 0xcc0020
+dump 0
+end
+case ht-random-24
+dib 0 3 7 1 bu
+fill 0 2302327863
+dib 1 12 2 16 bu
+fill 1 479770928
+mode 0 4
+stretchblt 0 0 0 3 7 1 0 0 12 2 0xcc0020
+dump 0
+end
+case ht-random-25
+dib 0 11 6 24
+fill 0 199157136
+dib 1 4 7 16 bu
+fill 1 3885606390
+mode 0 4
+stretchblt 0 0 0 11 6 1 0 0 4 7 0xcc0020
+dump 0
+end
+case ht-random-26
+dib 0 11 6 1
+fill 0 1808869362
+dib 1 10 2 1 bu
+fill 1 681992234
+mode 0 4
+stretchblt 0 0 0 11 6 1 0 0 10 2 0xcc0020
+dump 0
+end
+case ht-random-27
+dib 0 9 2 32
+fill 0 1908066625
+dib 1 12 2 32 bu
+fill 1 3100541294
+mode 0 4
+stretchblt 0 0 0 9 2 1 0 0 12 2 0xcc0020
+dump 0
+end
+case ht-random-28
+dib 0 4 1 16 565
+fill 0 3307794077
+dib 1 2 2 16 bu 565
+fill 1 539898593
+mode 0 4
+stretchblt 0 0 0 4 1 1 0 0 2 2 0xcc0020
+dump 0
+end
+case ht-random-29
+dib 0 1 5 24 bu
+fill 0 1340232859
+dib 1 11 6 24 bu
+fill 1 4142440780
+mode 0 4
+stretchblt 0 0 0 1 5 1 0 0 11 6 0xcc0020
+dump 0
+end
+case ht-random-30
+dib 0 4 2 32
+fill 0 571835542
+dib 1 10 1 16 565
+fill 1 2240527121
+mode 0 4
+stretchblt 0 0 0 4 2 1 0 0 10 1 0xcc0020
+dump 0
+end
+case ht-random-31
+dib 0 8 2 16
+fill 0 1641090629
+dib 1 4 4 32
+fill 1 862786539
+mode 0 4
+stretchblt 0 0 0 8 2 1 0 0 4 4 0xcc0020
+dump 0
+end
+case ht-random-32
+dib 0 2 1 8
+fill 0 1135964104
+dib 1 6 7 8 bu
+fill 1 708736507
+mode 0 4
+stretchblt 0 0 0 2 1 1 0 0 6 7 0xcc0020
+dump 0
+end
+case ht-random-33
+dib 0 11 7 16 bu 565
+fill 0 2862370859
+dib 1 4 1 16 565
+fill 1 1402828209
+mode 0 4
+stretchblt 0 0 0 11 7 1 0 0 4 1 0xcc0020
+dump 0
+end
+case ht-random-34
+dib 0 7 4 16
+fill 0 942899304
+dib 1 6 3 16
+fill 1 1570846379
+mode 0 4
+stretchblt 0 0 0 7 4 1 0 0 6 3 0xcc0020
+dump 0
+end
+case ht-random-35
+dib 0 12 6 8
+fill 0 3789556111
+dib 1 5 3 8 bu
+fill 1 1711298278
+mode 0 4
+stretchblt 0 0 0 12 6 1 0 0 5 3 0xcc0020
+dump 0
+end
+case ht-random-36
+dib 0 12 6 16 bu
+fill 0 644504795
+dib 1 4 8 16 bu
+fill 1 2567973551
+mode 0 4
+stretchblt 0 0 0 12 6 1 0 0 4 8 0xcc0020
+dump 0
+end
+case ht-random-37
+dib 0 12 4 8
+fill 0 3802068196
+dib 1 11 3 1 bu
+fill 1 175168454
+mode 0 4
+stretchblt 0 0 0 12 4 1 0 0 11 3 0xcc0020
+dump 0
+end
+case ht-random-38
+dib 0 7 2 8 bu
+fill 0 3925289889
+dib 1 8 7 4 bu
+fill 1 2432976239
+mode 0 4
+stretchblt 0 0 0 7 2 1 0 0 8 7 0xcc0020
+dump 0
+end
+case ht-random-39
+dib 0 3 2 16
+fill 0 1698339294
+dib 1 6 7 16 bu
+fill 1 1952235771
+mode 0 4
+stretchblt 0 0 0 3 2 1 0 0 6 7 0xcc0020
+dump 0
+end
+case ht-random-40
+dib 0 7 8 1
+fill 0 4112085785
+dib 1 7 4 16
+fill 1 643087768
+mode 0 4
+stretchblt 0 0 0 7 8 1 0 0 7 4 0xcc0020
+dump 0
+end
+case ht-random-41
+dib 0 3 2 16 565
+fill 0 1208086832
+dib 1 4 8 16 bu 565
+fill 1 30222024
+mode 0 4
+stretchblt 0 0 0 3 2 1 0 0 4 8 0xcc0020
+dump 0
+end
+case ht-random-42
+dib 0 10 1 8
+fill 0 3974070090
+dib 1 10 4 4
+fill 1 1955782790
+mode 0 4
+stretchblt 0 0 0 10 1 1 0 0 10 4 0xcc0020
+dump 0
+end
+case ht-random-43
+dib 0 1 4 32
+fill 0 569470545
+dib 1 6 3 24
+fill 1 2921312089
+mode 0 4
+stretchblt 0 0 0 1 4 1 0 0 6 3 0xcc0020
+dump 0
+end
+case ht-random-44
+dib 0 7 5 4
+fill 0 501213396
+dib 1 7 1 8
+fill 1 213026530
+mode 0 4
+stretchblt 0 0 0 7 5 1 0 0 7 1 0xcc0020
+dump 0
+end
+case ht-random-45
+dib 0 4 6 1
+fill 0 94490509
+dib 1 2 2 4
+fill 1 2703594810
+mode 0 4
+stretchblt 0 0 0 4 6 1 0 0 2 2 0xcc0020
+dump 0
+end
+case ht-random-46
+dib 0 4 4 16 565
+fill 0 2933139726
+dib 1 10 7 16 565
+fill 1 966340662
+mode 0 4
+stretchblt 0 0 0 4 4 1 0 0 10 7 0xcc0020
+dump 0
+end
+case ht-random-47
+dib 0 11 7 4
+fill 0 942551410
+dib 1 3 5 4
+fill 1 3338134801
+mode 0 4
+stretchblt 0 0 0 11 7 1 0 0 3 5 0xcc0020
+dump 0
+end
+case ht-random-48
+dib 0 10 3 16
+fill 0 1538400383
+dib 1 6 6 1
+fill 1 2180098907
+mode 0 4
+stretchblt 0 0 0 10 3 1 0 0 6 6 0xcc0020
+dump 0
+end
+case ht-random-49
+dib 0 6 5 16 565
+fill 0 3878533661
+dib 1 9 4 16 bu
+fill 1 1004980168
+mode 0 4
+stretchblt 0 0 0 6 5 1 0 0 9 4 0xcc0020
+dump 0
+end
+case ht-random-50
+dib 0 1 5 24
+fill 0 458991707
+dib 1 10 3 32 bu
+fill 1 2345080453
+mode 0 4
+stretchblt 0 0 0 1 5 1 0 0 10 3 0xcc0020
+dump 0
+end
+case ht-random-51
+dib 0 6 2 16 565
+fill 0 625682555
+dib 1 11 4 16
+fill 1 4033369194
+mode 0 4
+stretchblt 0 0 0 6 2 1 0 0 11 4 0xcc0020
+dump 0
+end
+case ht-random-52
+dib 0 10 6 1 bu
+fill 0 2230398049
+dib 1 11 8 1 bu
+fill 1 2417002695
+mode 0 4
+stretchblt 0 0 0 10 6 1 0 0 11 8 0xcc0020
+dump 0
+end
+case ht-random-53
+dib 0 10 4 32
+fill 0 3484179009
+dib 1 9 5 1 bu
+fill 1 1191303073
+mode 0 4
+stretchblt 0 0 0 10 4 1 0 0 9 5 0xcc0020
+dump 0
+end
+case ht-random-54
+dib 0 7 3 4
+fill 0 3308591437
+dib 1 5 6 4
+fill 1 2767991847
+mode 0 4
+stretchblt 0 0 0 7 3 1 0 0 5 6 0xcc0020
+dump 0
+end
+case ht-random-55
+dib 0 7 7 32 bu
+fill 0 1172389132
+dib 1 7 8 32
+fill 1 1744113630
+mode 0 4
+stretchblt 0 0 0 7 7 1 0 0 7 8 0xcc0020
+dump 0
+end
+case ht-random-56
+dib 0 11 3 16 bu 565
+fill 0 416079183
+dib 1 8 5 8
+fill 1 3347204909
+mode 0 4
+stretchblt 0 0 0 11 3 1 0 0 8 5 0xcc0020
+dump 0
+end
+case ht-random-57
+dib 0 3 7 24
+fill 0 3591513374
+dib 1 11 1 24 bu
+fill 1 1116493068
+mode 0 4
+stretchblt 0 0 0 3 7 1 0 0 11 1 0xcc0020
+dump 0
+end
+case ht-random-58
+dib 0 10 7 32
+fill 0 744031675
+dib 1 1 6 32
+fill 1 2668993625
+mode 0 4
+stretchblt 0 0 0 10 7 1 0 0 1 6 0xcc0020
+dump 0
+end
+case ht-random-59
+dib 0 10 6 32
+fill 0 3807043430
+dib 1 1 7 32
+fill 1 2599467670
+mode 0 4
+stretchblt 0 0 0 10 6 1 0 0 1 7 0xcc0020
+dump 0
+end
+case ht-random-60
+dib 0 6 3 8
+fill 0 2112448412
+dib 1 5 4 16
+fill 1 3947224739
+mode 0 4
+stretchblt 0 0 0 6 3 1 0 0 5 4 0xcc0020
+dump 0
+end
+case ht-random-61
+dib 0 7 7 24
+fill 0 1780664079
+dib 1 8 2 24 bu
+fill 1 1861775622
+mode 0 4
+stretchblt 0 0 0 7 7 1 0 0 8 2 0xcc0020
+dump 0
+end
+case ht-random-62
+dib 0 12 8 1 bu
+fill 0 2949971681
+dib 1 11 2 1
+fill 1 2035076681
+mode 0 4
+stretchblt 0 0 0 12 8 1 0 0 11 2 0xcc0020
+dump 0
+end
+case ht-random-63
+dib 0 2 2 8
+fill 0 2268108148
+dib 1 3 3 8 bu
+fill 1 4204703484
+mode 0 4
+stretchblt 0 0 0 2 2 1 0 0 3 3 0xcc0020
+dump 0
+end
+case ht-random-64
+dib 0 6 4 8
+fill 0 3927663519
+dib 1 1 1 8 bu
+fill 1 1761229007
+mode 0 4
+stretchblt 0 0 0 6 4 1 0 0 1 1 0xcc0020
+dump 0
+end
+case ht-random-65
+dib 0 12 3 8
+fill 0 785837903
+dib 1 11 5 8
+fill 1 2285138645
+mode 0 4
+stretchblt 0 0 0 12 3 1 0 0 11 5 0xcc0020
+dump 0
+end
+case ht-random-66
+dib 0 5 4 1 bu
+fill 0 1330783825
+dib 1 12 6 1
+fill 1 2774697266
+mode 0 4
+stretchblt 0 0 0 5 4 1 0 0 12 6 0xcc0020
+dump 0
+end
+case ht-random-67
+dib 0 12 2 32
+fill 0 555153474
+dib 1 9 5 32
+fill 1 4217745120
+mode 0 4
+stretchblt 0 0 0 12 2 1 0 0 9 5 0xcc0020
+dump 0
+end
+case ht-random-68
+dib 0 3 7 32 bu
+fill 0 2115551219
+dib 1 2 7 1
+fill 1 2938682509
+mode 0 4
+stretchblt 0 0 0 3 7 1 0 0 2 7 0xcc0020
+dump 0
+end
+case ht-random-69
+dib 0 8 1 8
+fill 0 2923772238
+dib 1 7 6 8
+fill 1 3642814830
+mode 0 4
+stretchblt 0 0 0 8 1 1 0 0 7 6 0xcc0020
+dump 0
+end
+case ht-random-70
+dib 0 6 5 32
+fill 0 3953883034
+dib 1 12 7 16 565
+fill 1 1898272162
+mode 0 4
+stretchblt 0 0 0 6 5 1 0 0 12 7 0xcc0020
+dump 0
+end
+case ht-random-71
+dib 0 3 7 8
+fill 0 1657879666
+dib 1 10 5 24
+fill 1 3178779760
+mode 0 4
+stretchblt 0 0 0 3 7 1 0 0 10 5 0xcc0020
+dump 0
+end
+case ht-random-72
+dib 0 11 7 32
+fill 0 3731661088
+dib 1 1 1 32
+fill 1 2060986720
+mode 0 4
+stretchblt 0 0 0 11 7 1 0 0 1 1 0xcc0020
+dump 0
+end
+case ht-random-73
+dib 0 8 8 32
+fill 0 1774847099
+dib 1 3 6 32
+fill 1 4263234515
+mode 0 4
+stretchblt 0 0 0 8 8 1 0 0 3 6 0xcc0020
+dump 0
+end
+case ht-random-74
+dib 0 1 6 8
+fill 0 3335011054
+dib 1 9 8 32
+fill 1 918229373
+mode 0 4
+stretchblt 0 0 0 1 6 1 0 0 9 8 0xcc0020
+dump 0
+end
+case ht-random-75
+dib 0 1 5 16 bu 565
+fill 0 3588289325
+dib 1 12 5 4
+fill 1 235892206
+mode 0 4
+stretchblt 0 0 0 1 5 1 0 0 12 5 0xcc0020
+dump 0
+end
+case ht-random-76
+dib 0 6 8 1 bu
+fill 0 3110644738
+dib 1 5 4 1
+fill 1 574829378
+mode 0 4
+stretchblt 0 0 0 6 8 1 0 0 5 4 0xcc0020
+dump 0
+end
+case ht-random-77
+dib 0 8 4 16 565
+fill 0 2267511985
+dib 1 7 3 16 bu 565
+fill 1 4102067899
+mode 0 4
+stretchblt 0 0 0 8 4 1 0 0 7 3 0xcc0020
+dump 0
+end
+case ht-random-78
+dib 0 3 5 1 bu
+fill 0 900951971
+dib 1 7 3 1
+fill 1 1622840265
+mode 0 4
+stretchblt 0 0 0 3 5 1 0 0 7 3 0xcc0020
+dump 0
+end
+case ht-random-79
+dib 0 8 2 32 bu
+fill 0 1040864883
+dib 1 5 7 16
+fill 1 3992166128
+mode 0 4
+stretchblt 0 0 0 8 2 1 0 0 5 7 0xcc0020
+dump 0
+end

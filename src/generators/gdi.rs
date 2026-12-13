@@ -260,6 +260,42 @@ pub fn stretch() -> String {
         let op = if r.chance(3) { rop(&mut r) } else { 0xcc0020 };
         writeln!(s, "stretchblt 0 {} {} {dw} {dh} 1 {} {} {qw} {qh} {op:#x}\ndump 0\nend", r.range(-1, w - 1), r.range(-1, h - 1), r.range(0, sw - 1), r.range(0, sh - 1));
     }
+    // HALFTONE: the same scale lattice, and random cases — the mode's measured behavior differs
+    // even unscaled (GDI.STRETCH.HALFTONE)
+    for dir in 0..2 {
+        let axis = if dir == 0 { "x" } else { "y" };
+        let (a, b) = if dir == 0 { (12, 1) } else { (1, 12) };
+        writeln!(s, "case ht-scale-{axis}
+dib 1 {a} {b} 32
+fill 1 {}", r.next());
+        for dn in 1..=12 {
+            writeln!(s, "dib 0 {a} {b} 32
+fill 0 7
+mode 0 4");
+            for sn in 1..=12 {
+                let (dw, dh, sw, sh) = if dir == 0 { (dn, 1, sn, 1) } else { (1, dn, 1, sn) };
+                writeln!(s, "stretchblt 0 0 0 {dw} {dh} 1 0 0 {sw} {sh} 0xcc0020");
+                writeln!(s, "dump 0");
+            }
+        }
+        writeln!(s, "end");
+    }
+    for i in 0..80 {
+        writeln!(s, "case ht-random-{i}");
+        let df = *r.pick(FORMATS);
+        let sf = if r.chance(2) { df } else { *r.pick(FORMATS) };
+        let (w, h, sw, sh) = (r.range(1, 12), r.range(1, 8), r.range(1, 12), r.range(1, 8));
+        let (l, _) = dib_line(&mut r, 0, w, h, &df, false);
+        writeln!(s, "{l}
+fill 0 {}", r.next());
+        let (l, _) = dib_line(&mut r, 1, sw, sh, &sf, false);
+        writeln!(s, "{l}
+fill 1 {}", r.next());
+        writeln!(s, "mode 0 4");
+        writeln!(s, "stretchblt 0 0 0 {w} {h} 1 0 0 {sw} {sh} 0xcc0020
+dump 0
+end");
+    }
     s
 }
 
