@@ -9074,7 +9074,7 @@ case convert-8-from-16
 ret 1
 px 0 7 5 8
 ba292b778705dd
-9200ee1f6ad3da
+920eee1f6ad3da
 1088316e729bea
 f9c6af752a2a1d
 9876b53f7f4dad
@@ -9098,7 +9098,7 @@ case convert-8-from-32
 ret 1
 px 0 7 5 8
 f65552674f6dd0
-00f532b413c300
+00f532b413c306
 6db74fbbdb4d05
 6b4d3d79e68229
 1b5893d8b09107
@@ -12753,6 +12753,337 @@ cc55e32f00ff000000ff000000ff000000ff00006e868d6f
 c2f25d06a2bd5c1232fa30640e14ee7bbe9c3e8efabf3398
 case edge-dib-2bpp
 dib failed 0
+case dibparam-bpp0
+dib failed 0
+case dibparam-bpp1
+case dibparam-bpp2
+dib failed 0
+case dibparam-bpp3
+dib failed 0
+case dibparam-bpp4
+case dibparam-bpp5
+dib failed 0
+case dibparam-bpp6
+dib failed 0
+case dibparam-bpp7
+dib failed 0
+case dibparam-bpp8
+case dibparam-bpp9
+dib failed 0
+case dibparam-bpp10
+dib failed 0
+case dibparam-bpp11
+dib failed 0
+case dibparam-bpp12
+dib failed 0
+case dibparam-bpp13
+dib failed 0
+case dibparam-bpp14
+dib failed 0
+case dibparam-bpp15
+dib failed 0
+case dibparam-bpp16
+case dibparam-bpp17
+dib failed 0
+case dibparam-bpp18
+dib failed 0
+case dibparam-bpp19
+dib failed 0
+case dibparam-bpp20
+dib failed 0
+case dibparam-bpp21
+dib failed 0
+case dibparam-bpp22
+dib failed 0
+case dibparam-bpp23
+dib failed 0
+case dibparam-bpp24
+case dibparam-bpp25
+dib failed 0
+case dibparam-bpp26
+dib failed 0
+case dibparam-bpp27
+dib failed 0
+case dibparam-bpp28
+dib failed 0
+case dibparam-bpp29
+dib failed 0
+case dibparam-bpp30
+dib failed 0
+case dibparam-bpp31
+dib failed 0
+case dibparam-bpp32
+case dibparam-bpp33
+dib failed 0
+case dibparam-w-4
+dib failed 0
+case dibparam-w-1
+dib failed 0
+case dibparam-w0
+dib failed 0
+case dibparam-w257
+case dibparam-w1024
+case dibparam-h0
+dib failed 0
+case dibparam-h257
+case dibparam-h1024
+case dibparam-565-1
+case dibparam-565-4
+case dibparam-565-8
+case dibparam-565-16
+case dibparam-565-24
+dib failed 0
+case dibparam-565-32
+case dibparam-565-32-draw
+ret 1
+px 0 4 2 32
+00f8000000f8000000f8000000f80000
+00f8000000f8000000f8000000f80000
+case mp1-w1
+px 2 1 2 1
+9f
+5d
+ret 1
+px 0 18 4 1
+000000
+ffffc0
+000000
+ffffc0
+case mp1-w2
+px 2 2 2 1
+be
+8c
+ret 1
+px 0 18 4 1
+555540
+555540
+555540
+555540
+case mp1-w3
+px 2 3 2 1
+dd
+47
+ret 1
+px 0 18 4 1
+249240
+b6db40
+249240
+b6db40
+case mp1-w4
+px 2 4 2 1
+fc
+96
+ret 1
+px 0 18 4 1
+000000
+666640
+000000
+666640
+case mp1-w5
+px 2 5 2 1
+1b
+69
+ret 1
+px 0 18 4 1
+d6b580
+a52940
+d6b580
+a52940
+case mp1-w8
+px 2 8 2 1
+78
+a2
+ret 1
+px 0 18 4 1
+474740
+9d9d80
+474740
+9d9d80
+case mp1-w9
+px 2 9 2 1
+8898
+cca1
+ret 1
+px 0 18 4 1
+773b80
+331980
+773b80
+331980
+case mp1-w16
+px 2 16 2 1
+6f9f
+3335
+ret 1
+px 0 18 4 1
+906080
+cccac0
+906080
+cccac0
+case mp1-o3-1
+px 2 9 3 1
+3b0d
+7ee8
+eaa2
+ret 1
+px 0 18 6 1
+2a1500
+88c440
+028140
+2a1500
+88c440
+028140
+case mp1-o0-3
+px 2 9 3 1
+3b0d
+7ee8
+eaa2
+ret 1
+px 0 18 6 1
+c46200
+814080
+150a80
+c46200
+814080
+150a80
+case mp1-o5--2
+px 2 9 3 1
+3b0d
+7ee8
+eaa2
+ret 1
+px 0 18 6 1
+0a8540
+623100
+40a040
+0a8540
+623100
+40a040
+case mp1-o-3-0
+px 2 9 3 1
+3b0d
+7ee8
+eaa2
+ret 1
+px 0 18 6 1
+231180
+0a0500
+a85400
+231180
+0a0500
+a85400
+case mp1-o8-0
+px 2 9 3 1
+3b0d
+7ee8
+eaa2
+ret 1
+px 0 18 6 1
+8c4600
+281400
+a15080
+8c4600
+281400
+a15080
+case mp1-o0-1
+px 2 9 3 1
+3b0d
+7ee8
+eaa2
+ret 1
+px 0 18 6 1
+150a80
+c46200
+814080
+150a80
+c46200
+814080
+case mp1-black-first
+px 2 4 2 1
+99
+a0
+ret 1
+px 0 18 4 1
+999980
+aaaa80
+999980
+aaaa80
+case npat-red
+ret 1
+px 2 2 2 24
+0000ff0000ff
+0000ff0000ff
+ret 1
+px 0 8 4 1
+00
+aa
+00
+aa
+case npat-blue
+ret 1
+px 2 2 2 24
+ff0000ff0000
+ff0000ff0000
+ret 1
+px 0 8 4 1
+00
+00
+00
+00
+case npat-green
+ret 1
+px 2 2 2 24
+00ff0000ff00
+00ff0000ff00
+ret 1
+px 0 8 4 1
+55
+aa
+55
+aa
+case npat-gray80
+ret 1
+px 2 2 2 24
+808080808080
+808080808080
+ret 1
+px 0 8 4 1
+00
+aa
+00
+aa
+case npat-gray7f
+ret 1
+px 2 2 2 24
+7f7f7f7f7f7f
+7f7f7f7f7f7f
+ret 1
+px 0 8 4 1
+00
+aa
+00
+aa
+case npat-nearblack
+ret 1
+px 2 2 2 24
+010000010000
+010000010000
+ret 1
+px 0 8 4 1
+00
+00
+00
+00
+case npat-nearwhite
+ret 1
+px 2 2 2 24
+fefffffeffff
+fefffffeffff
+ret 1
+px 0 8 4 1
+ff
+ff
+ff
+ff
 case edge-negative-0
 ret 1
 px 0 8 4 32
