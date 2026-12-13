@@ -41,6 +41,63 @@ fn operand_use_is_what_the_truth_table_reads() {
     }
 }
 
+/// Every one of the 32,768 cells of the default 8 bpp palette's inverse table is inspected:
+/// a cell the builder writes transfers the true color exactly to the entry byte, and a cell
+/// it never writes stops the transfer as unmodeled — the model never freezes a value for what
+/// Windows would read from uninitialized memory. The written cells transfer in one image
+/// (cell c at pixel c % 256, c / 256); the holes one pixel at a time.
+#[test]
+fn inverse_table_cells_are_written_or_unmodeled_exactly() {
+    use kikizake::model::gdi::{default_palette, Slot};
+    use kikizake::model::gdiinvcmap::{table, Cell};
+    let pal = default_palette(8);
+    let inv = table(&pal);
+    let rgb = |c: u16| {
+        let (r, g, b) = (u32::from(c >> 10 & 31), u32::from(c >> 5 & 31), u32::from(c & 31));
+        (r << 3) << 16 | (g << 3) << 8 | (b << 3)
+    };
+    let mut written = 0u32;
+    let mut holes = 0u32;
+    // one transfer of every written cell at once: cell c at pixel (c % 256, c / 256), the
+    // holes left black — no hole is read, so the transfer must complete
+    let mut src = Surf::new(256, 128, 32, false, true, Vec::new());
+    for c in 0..32768u16 {
+        if inv.get(Cell(c)).is_some() {
+            src.set(i32::from(c % 256), i32::from(c / 256), rgb(c));
+            written += 1;
+        } else {
+            holes += 1;
+        }
+    }
+    assert!(written > 0 && holes > 0, "census {written} written {holes} holes");
+    let dst = Surf::new(256, 128, 8, false, true, pal.clone());
+    let mut g = Gdi::new();
+    g.slots[0] = Some(Slot::new(dst));
+    g.slots[1] = Some(Slot::new(src));
+    g.blt(0, 0, 0, 256, 128, Some((1, 0, 0)), 0xcc0020, false).unwrap();
+    let out = &g.slots[0].as_ref().unwrap().s;
+    for c in 0..32768u16 {
+        if let Some(entry) = inv.get(Cell(c)) {
+            assert_eq!(out.get(i32::from(c % 256), i32::from(c / 256)), u32::from(entry), "cell {c}");
+        }
+    }
+    // each hole on its own: the transfer is unmodeled, never a frozen byte
+    for c in 0..32768u16 {
+        if inv.get(Cell(c)).is_none() {
+            let mut src = Surf::new(1, 1, 32, false, true, Vec::new());
+            src.set(0, 0, rgb(c));
+            let dst = Surf::new(1, 1, 8, false, true, pal.clone());
+            let mut g = Gdi::new();
+            g.slots[0] = Some(Slot::new(dst));
+            g.slots[1] = Some(Slot::new(src));
+            match g.blt(0, 0, 0, 1, 1, Some((1, 0, 0)), 0xcc0020, false) {
+                Err(model::Fail::Unmodeled(id)) => assert_eq!(id.as_str(), "GDI.GRAD.HOLE", "cell {c}"),
+                other => panic!("hole cell {c} transferred as {other:?}"),
+            }
+        }
+    }
+}
+
 proptest! {
     #[test]
     fn rop3_is_bitwise(idx: u8, p: u32, s: u32, d: u32, bit in 0u32..32) {
@@ -835,3 +892,4 @@ fn pair_comparisons_reject_missing_results() {
     }
     assert_eq!(pairs::zip_eq(0..2, 3..5).collect::<Vec<_>>(), [(0, 3), (1, 4)]);
 }
+

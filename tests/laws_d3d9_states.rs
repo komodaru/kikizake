@@ -116,3 +116,35 @@ fn stage_arguments_select_and_modify_the_requested_register() {
     assert!(hits.contains("D3D9.STAGE.ARG"));
     assert!(hits.contains("D3D9.STAGE.NOTEX"));
 }
+
+/// The model's index boundary lattice: texture stages below 8 and stage types below the
+/// version's limit (30 on Direct3D 8, 34 on 9), samplers below 16 plus the 256..=260
+/// exception with types below 14, and render-state numbers below 256. Outside each boundary
+/// the command is unmodeled rather than reading past the implementation's arrays.
+#[test]
+fn stage_sampler_and_render_state_index_boundaries_are_exact() {
+    let one = |device: &str, cmd: String| {
+        let text = format!("case x\n{device} swvp\n{cmd}\nend\n");
+        let cases = checked_cases(&text).unwrap();
+        run_case(&cases[0])
+    };
+    for (device, types) in [("device8", 30u32), ("device", 34)] {
+        for stage in 0..=8u32 {
+            for ty in 0..=types {
+                let got = one(device, format!("tss set {stage} {ty} 1"));
+                assert_eq!(got.is_ok(), stage < 8 && ty < types, "{device} tss {stage} {ty}: {:?}", got.map(|v| v.len()));
+            }
+        }
+        for sampler in [0u32, 1, 14, 15, 16, 17, 255, 256, 257, 260, 261, 300] {
+            for ty in [0u32, 13, 14] {
+                let got = one(device, format!("ss set {sampler} {ty} 1"));
+                let ok = device == "device" && (sampler < 16 || (256..=260).contains(&sampler)) && ty < 14;
+                assert_eq!(got.is_ok(), ok, "{device} ss {sampler} {ty}: {:?}", got.map(|v| v.len()));
+            }
+        }
+        for rs in [0u32, 7, 255, 256, 300] {
+            let got = one(device, format!("rs get {rs}"));
+            assert_eq!(got.is_ok(), rs < 256, "{device} rs {rs}: {:?}", got.map(|v| v.len()));
+        }
+    }
+}

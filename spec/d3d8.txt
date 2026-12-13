@@ -9,4 +9,4 @@ D3D8.TSS.DEFAULT doc | D3DTEXTURESTAGESTATETYPE (DirectX 8 SDK) | the defaults, 
 D3D8.TSS.UNDOC measured | (none) | stage state types 0, 12, 29 read 0xbaadcafe (d3d8state golden)
 D3D8.SB.GROUPS measured | D3DSTATEBLOCKTYPE (DirectX 8 SDK) | the pixel and vertex lists as Direct3D 9 measures them; the sampler stage states pixel; LINEPATTERN, EDGEANTIALIAS, ZBIAS pixel, PATCHSEGMENTS and SOFTWAREVERTEXPROCESSING vertex, ZVISIBLE in no state block (golden d3d8-32)
 D3D8.SET.UNDOC measured | golden d3d8 edge-set-legacy-*, d3d8draw blend-dest-* | Set of an undocumented state succeeds; a Get that reads 0xbaadcafe of it (D3D8.RS.UNDOC, D3D8.TSS.UNDOC) reads what was set after it, one that fails still fails
-D3D8.INDEX.RANGE excluded | (none) | stages past 7, stage state types past 29
+D3D8.INDEX.RANGE excluded | (none) | stages past 7, stage state types past 29: Windows reads past its arrays, so real calls there stay excluded. The model keys stages below 8, types below 30 and — shared with Direct3D 9 — render-state numbers below 256, rejecting wider indices as unmodeled; the boundary lattice is verified in laws_d3d9_states

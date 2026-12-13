@@ -22,6 +22,7 @@ tests/laws.rs::involution_and_copy pbt GDI.PATBLT.ROPS GDI.FMT.RAW
 tests/laws.rs::brush_origin_is_modular pbt GDI.BRUSH.ORIGIN GDI.BRUSH.DIBPATTERN
 tests/laws.rs::state_block_groups_partition exhaustive D3D9.SB.TYPES D3D9.SB.GROUPS | the complete D3D9 state table (every render state, texture-stage state and sampler state of all_states)
 tests/laws.rs::state_blocks_restore exhaustive D3D9.SB.CAPTURE D3D9.SB.APPLY D3D9.SETGET | 30 fixed pseudo-random scenarios (seed 5) of up to 20 pre-capture and 40 post-capture render-state sets, all 256 render states read back
+tests/laws.rs::inverse_table_cells_are_written_or_unmodeled_exactly exhaustive GDI.GRAD.HOLE | all 32,768 cells of the default 8 bpp inverse table: 31,603 written cells transfer byte-exact in one image, the 1,165 hole cells each refuse the transfer as unmodeled
 tests/laws_gdidraw.rs::rop2_is_the_truth_table exhaustive GDI.ROP2.TRUTH | all 16 R2 codes over the (P, D) operand combinations (the complete truth-table domain)
 tests/laws_gdidraw.rs::lines_are_connected_and_reversible exhaustive GDI.LINE.PIXELS GDI.LINE.LAST GDI.LINE.TIE | every endpoint pair on the lattice -6..=6 in all four coordinates (13^4 lines), each checked forward and reversed
 tests/laws_gdidraw.rs::combine_is_the_set_operation pbt GDI.RGN.COMBINE GDI.RGN.COPY GDI.RGN.RECT GDI.RGN.KIND GDI.RGN.DATA
@@ -212,6 +213,8 @@ tests/laws_conv.rs::depth_clears_clamp_unorm_and_keep_floats exhaustive D3D12.CL
 tests/laws_d3dres.rs::a_shared_edge_is_drawn_once pbt D3DRASTER.TOPLEFT
 tests/laws_d3dres.rs::winding_does_not_change_coverage pbt D3DRASTER.CULL D3DRASTER.TOPLEFT
 tests/laws_d3dres.rs::a_covering_triangle_draws_every_pixel exhaustive D3DRASTER.DRAW | the covering lattice: the mirrored right-triangle covers in 4 orientations x 3 margins (including edges exactly on the target boundary) checked pixel-exactly, plus degenerate point/line triangles over a 3x3 position grid drawing nothing
+tests/laws_d3dres.rs::init_and_update_past_the_four_mib_buffer_are_exact exhaustive D3DRES.INIT.PAST | the byte-exact boundary: last-byte arithmetic at exactly 4 MiB vs one past, row pitch for 2D init and whole updates, slice pitch for 3D init, single-row boxes never multiplying theirs
+tests/laws_d3dres.rs::read_past_the_output_cap_and_the_layout_are_exact exhaustive D3DRES.READ.PAST | the range lattice at the subresource bounds in each dimension, the zero reads of a bad subresource distinguished, the 16 MiB output cap exact at both sides including the in-layout over-cap volume read
 tests/laws_d3dres.rs::nothing_behind_the_eye_draws exhaustive D3DRASTER.CLIPW.POINTLINE | the position grid x non-positive w values x the behind-eye lattice
 tests/laws_d3dres.rs::nan_takes_points_and_lines_away exhaustive D3DRASTER.CLIPW.NANPL | the in-front position grid x w in 0.5..2 x NaN in each coordinate
 tests/laws_dwrite.rs::aliased_translates pbt DW.RUN.ALIASED
@@ -1315,6 +1318,7 @@ tests/laws_dd.rs::video_memory_formats_and_pitches_follow_the_driver_table exhau
 tests/laws_dd.rs::palette_tables_ranges_and_reserved_entries_follow_the_rules exhaustive DDRAW.PAL.CREATE DDRAW.PAL.CAPS DDRAW.PAL.RANGE DDRAW.PAL.RESERVED DDRAW.PAL.GET DDRAW.PAL.SET | every palette size x the ALLOW256/8BITENTRIES/PRIMARY flag combinations
 tests/laws_dd.rs::palette_attachment_follows_surface_format_and_lifetime exhaustive DDRAW.PAL.ATTACH | the attach/query/detach sequences of the error table
 tests/laws_dd.rs::dc_metadata_and_outside_pixels_follow_the_table exhaustive DDRAW.DC.BPP DDRAW.DC.OUTSIDE | the bounds lattice: every position of the ring x in -1..5 x y in -1..4 around the 3x2 surface, valid exactly inside, plus the bpp metadata probe
+tests/laws_dd.rs::backward_blit_unknown_positions_are_distinguished_from_known_bytes exhaustive DDRAW.LOCK.PAD | the extra-count lattice dx 1-3 of the backward 8 bpp Blt: unknown positions exactly where the byte address is negative, poked padding vs pixel reads by the address arithmetic, unknown bytes carried by copies, keyed reads unmodeled, pokes past the last row refused
 tests/laws_dd.rs::fast_bothkeys_and_basic_dc_drawing_follow_the_rules exhaustive DDRAW.FAST.BOTHKEYS DDRAW.DC.FILL DDRAW.DC.PIXEL DDRAW.DC.NOPAL DDRAW.DC.NEAREST | the BltFast key-flag and DC drawing cases
 tests/laws_dd.rs::lock_writes_pixels_and_padding_by_byte_address exhaustive DDRAW.LOCK.WRITE DDRAW.LOCK.PADDING | the byte-address lattice including row padding addresses
 tests/laws_dd.rs::clipper_states_lists_and_blts_follow_the_rules exhaustive DDRAW.CLIP.SET DDRAW.CLIP.LIST DDRAW.CLIP.NONE DDRAW.CLIP.NOLIST DDRAW.CLIP.FAST DDRAW.CLIP.BLT | the fixed probe sequence: no clipper, empty clip list, blts through clip states
@@ -1749,6 +1753,7 @@ tests/laws_d3dres_conversion_grid.rs::shared_exponent_codes_and_ties exhaustive 
 tests/laws_gdistretch.rs::every_horizontal_span_and_shrink_mode exhaustive GDI.STRETCH.COMBINE GDI.STRETCH.MIRROR GDI.STRETCH.SRCOUT | every signed nonzero pair of extents through six x every source anchor in [-1,6] x both clipping edges x all three integer modes
 tests/laws_d3d9_reach.rs::d3dx_declaration_refusals_are_exact exhaustive D3DX9.FVFDECL.RESERVED D3DX9.FVFDECL.TEXCOUNT D3DX9.FVFDECL.POSITION | all low words x all four uniform coordinate sizes, with the reserved-flag, texture-set and weight refusal classes
 tests/laws_d3dx9_load.rs::identical_loads_preserve_each_byte_in_each_lane exhaustive D3DX9.LOAD.COPY | every byte value in each position of the 23 plain formats plus the A8R8G8B8 levels, both architectures
+tests/laws_d3d9_states.rs::stage_sampler_and_render_state_index_boundaries_are_exact exhaustive D3D8.INDEX.RANGE D3D9.INDEX.RANGE | the index boundary lattice: stages 0-8 x types 0-limit on both device versions, 12 sampler numbers x 3 types, render states across the 256 cap — accepted exactly inside the keyed ranges
 tests/laws_d3d9_states.rs::recording_only_changes_the_device_on_apply exhaustive D3D9.SB.RECORD | each state kind omitted or written one to three times in the recording lattice
 tests/laws_d3d9_states.rs::disabled_color_ends_the_chain_and_disabled_alpha_preserves_input exhaustive D3D9.STAGE.DISABLE D3D9.STAGE.MULTI D3D9.STAGE.ALPHADISABLE D3D9.STAGE.ALPHADISABLE.FIRST | every color-enable and alpha-enable mask of the eight stages, with and without the input preservation cases
 tests/laws_d3d9_states.rs::stage_arguments_select_and_modify_the_requested_register exhaustive D3D9.STAGE.ARG D3D9.STAGE.NOTEX | all seven argument sources x both modifiers x all channel bytes x both texture binding states

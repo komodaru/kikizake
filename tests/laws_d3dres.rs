@@ -529,3 +529,71 @@ fn a_view_drawn_into_is_unbound() {
     }
     assert_eq!(n, 18 * 12 * 2);
 }
+
+/// Initialization and update reads must not pass the executor's 4 MiB source: the last byte
+/// is (rows - 1) * row pitch + row bytes in each slice, (slices - 1) * slice pitch further
+/// in depth. Exactly fitting the buffer succeeds; one byte past it is unmodeled, in both the
+/// initial data of a texture and an update with or without a box.
+#[test]
+fn init_and_update_past_the_four_mib_buffer_are_exact() {
+    let cap = kikizake::model::d3dres::INIT;
+    let one = |text: &str| run_case(&parse_cases(text)[0]);
+    // a 4x2 rgba8 texture: row bytes 16 over 2 rows — the last byte read is rp + 16
+    let rp_fit = cap - 16;
+    for (rp, ok) in [(rp_fit, true), (rp_fit + 1, false), (16usize, true)] {
+        let text = format!("case x\ndevice10\ntex 0 2 4 2 1 1 28 0 0x20 0 0 1 0 init 7 {rp} 0\nend\n");
+        assert_eq!(one(&text).is_ok(), ok, "init rp {rp}: {:?}", one(&text).map(|v| v.len()));
+    }
+    // the update of the whole texture reads the same rows: last byte rp + 16
+    for (rp, ok) in [(rp_fit, true), (rp_fit + 1, false)] {
+        let text = format!("case x\ndevice10\ntex 0 2 4 2 1 1 28 0 0x20 0 0 1 0\nupdate 0 0 7 {rp} 0\nend\n");
+        assert_eq!(one(&text).is_ok(), ok, "update rp {rp}: {:?}", one(&text).map(|v| v.len()));
+    }
+    // a 4x2x2 rgba8 volume: the last byte of the second slice is sp + rp + 16
+    let sp_fit = cap - 16 - 16;
+    for (sp, ok) in [(sp_fit, true), (sp_fit + 1, false)] {
+        let text = format!("case x
+device10
+tex 0 3 4 2 2 1 28 0 0x20 0 0 1 0 init 7 16 {sp}
+end
+");
+        assert_eq!(one(&text).is_ok(), ok, "init sp {sp}: {:?}", one(&text).map(|v| v.len()));
+    }
+    // a boxed update of one row reads only its width: last byte dp*0 + 0*rp + 16, any pitch
+    let text = format!("case x\ndevice10\ntex 0 2 4 2 1 1 28 0 0x20 0 0 1 0\nupdate 0 0 7 {} 0 0 0 0 4 1 1\nend\n", cap - 16);
+    assert!(one(&text).is_ok(), "boxed update fit: {:?}", one(&text).map(|v| v.len()));
+}
+
+/// Reads are refused two ways under one clause, kept distinct here: the executor's output
+/// cap (row bytes x rows x slices past 16 MiB, the rows x slices count saturating at 65536)
+/// and the range past the subresource's own layout. Exactly at the subresource's bounds the
+/// read succeeds and one past in any dimension is unmodeled; a subresource number past the
+/// last instead reads zeros (D3DRES.READ.BAD), never unmodeled.
+#[test]
+fn read_past_the_output_cap_and_the_layout_are_exact() {
+    let one = |text: &str| run_case(&parse_cases(text)[0]);
+    // the range lattice on a 4x2 rgba8 texture (row bytes 16, rows 2, one slice)
+    for (rb, rows, slices) in [(16usize, 2usize, 1usize), (17, 2, 1), (16, 3, 1), (16, 2, 2), (16, 1, 1), (8, 2, 1)] {
+        let text = format!("case x\ndevice10\ntex 0 2 4 2 1 1 28 0 8 0 0 1 0\nread 0 0 {rb} {rows} {slices}\nend\n");
+        let ok = rb <= 16 && rows <= 2 && slices <= 1;
+        assert_eq!(one(&text).is_ok(), ok, "read {rb} {rows} {slices}");
+    }
+    // a subresource past the last reads zeros — never unmodeled — even within the range
+    let text = "case x\ndevice10\ntex 0 2 4 2 1 1 28 0 8 0 0 1 0\nread 0 1 16 2 1\nend\n";
+    let out = one(text).unwrap();
+    assert!(out.iter().any(|l| l == "read 2 1"), "{out:?}");
+    assert!(out.iter().any(|l| l.len() == 32 && l.chars().all(|c| c == '0')), "{out:?}");
+    // the output cap: a 2048x2048 rgba8 readback is exactly 16 MiB and succeeds; one row
+    // beyond the cap is unmodeled (and past the layout too — the cap is the first check)
+    let text = "case x\ndevice10\ntex 0 2 2048 2048 1 1 28 0 8 0 0 1 0\nread 0 0 8192 2048 1\nend\n";
+    assert!(one(text).is_ok(), "exactly 16 MiB");
+    let text = "case x\ndevice10\ntex 0 2 2048 2048 1 1 28 0 8 0 0 1 0\nread 0 0 8192 2049 1\nend\n";
+    assert!(one(text).is_err(), "one row past 16 MiB");
+    // the distinction: a 256x256x65 volume reads slices of 1024 x 256 bytes — 64 slices is
+    // exactly 16 MiB, 65 slices is past the cap while still inside the layout, so this
+    // refusal is the executor's output cap alone
+    for (slices, ok) in [(64usize, true), (65, false)] {
+        let text = format!("case x\ndevice10\ntex 0 3 256 256 65 1 28 0 8 0 0 1 0\nread 0 0 1024 256 {slices}\nend\n");
+        assert_eq!(one(&text).is_ok(), ok, "volume read {slices} slices");
+    }
+}

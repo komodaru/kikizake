@@ -2265,3 +2265,69 @@ fn overlapping_blits_snapshot_and_exercise_the_8bit_backward_quirk() {
     }
     assert_eq!(got, want, "overlapping stretch floor: {out:?}");
 }
+
+/// An 8 bpp backward Blt writes extra pixels left of its destination, each read from a byte
+/// address in the source's memory: before the surface the bytes are the heap's — unknown to
+/// the model, never a frozen value — in a row's padding they are the lock-written or fresh
+/// zero bytes, and inside a row the pixel. The lattice shifts the blit over every extra count
+/// 1..3: the unknown positions print ?? exactly where the address is negative, the padding
+/// read is the poked byte, the copy carries the unknown bytes along unchanged, and a keyed
+/// Blt reading one is unmodeled rather than a comparison against any value.
+#[test]
+fn backward_blit_unknown_positions_are_distinguished_from_known_bytes() {
+    model::set_arch(32);
+    for dx in 1i64..=3 {
+        let n = dx % 4;
+        let text = format!(
+            "dd\nddsurf 0 15 3 8\nddcolor 0 all 0x22\nddcolor 0 0 0 15 1 0x11\nddlock 0 all\nddpoke 0 15 0 aa\nddunlock 0 none\nddblt 0 {dx} 0 {} 2 0 0 0 4 2\ndddump 0\n",
+            dx + 4
+        );
+        let out = run(&text);
+        let got = rows(&out, "dd 0");
+        assert_eq!(got.len(), 3, "{got:?}");
+        for (y, row) in got.iter().enumerate() {
+            assert_eq!(row.len(), 30, "row {y}: {row}");
+            for x in 0..15i64 {
+                let at = (x * 2) as usize;
+                let byte = &row[at..at + 2];
+                let extra = (dx - n..dx).contains(&x) && y < 2;
+                let want = if !extra {
+                    if y == 0 { "11" } else { "22" }
+                } else if y == 0 {
+                    "??"
+                } else {
+                    match dx - x {
+                        1 => "aa",
+                        _ => "11",
+                    }
+                };
+                assert_eq!(byte, want, "dx {dx} at ({x}, {y}): {got:?}");
+            }
+        }
+        // a copy carries the unknown bytes along: surface 1 shows ?? at the same positions
+        let text = format!(
+            "dd\nddsurf 0 15 3 8\nddsurf 1 15 3 8\nddcolor 0 all 0x22\nddcolor 0 0 0 15 1 0x11\nddblt 0 {dx} 0 {} 2 0 0 0 4 2\nddblt 1 0 0 15 3 0 0 0 15 3\ndddump 1\n",
+            dx + 4
+        );
+        let out = run(&text);
+        let got1 = rows(&out, "dd 1");
+        for x in dx - n..dx {
+            let at = (x * 2) as usize;
+            assert_eq!(&got1[0][at..at + 2], "??", "carried dx {dx} x {x}: {got1:?}");
+            assert_ne!(&got1[1][at..at + 2], "??", "row 1 stays known: {got1:?}");
+        }
+        // a keyed Blt reading an unknown byte is unmodeled — never a comparison with a value
+        let text = format!(
+            "dd\nddsurf 0 15 3 8\nddsurf 1 15 3 8\nddkey 0 src 0x11\nddblt 0 {dx} 0 {} 2 0 0 0 4 2\nddblt 1 0 0 15 3 0 0 0 15 3 keysrc\n",
+            dx + 4
+        );
+        assert!(try_run(&text).is_err(), "keyed read of the unknown byte, dx {dx}");
+    }
+    // a poke past the last row is memory outside the surface: unmodeled, not a written value
+    assert!(try_run("dd\nddsurf 0 15 3 8\nddlock 0 all\nddpoke 0 0 3 aa\n").is_err(), "past the last row");
+    // inside the pitch the same poke is the row's padding — the locked write reads back
+    let out = run("dd\nddsurf 0 15 3 8\nddlock 0 all\nddpoke 0 15 2 aa\nddunlock 0 none\nddlock 0 all\nddpoke 0 15 2 00\nddunlock 0 none\ndddump 0\n");
+    assert!(rows(&out, "dd 0").iter().all(|r| *r == "00".repeat(15)), "{out:?}");
+    model::set_arch(32);
+}
+

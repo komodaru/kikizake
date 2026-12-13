@@ -22,7 +22,7 @@ D3DRES.VIEW.BUFEX10 measured | D3D10_1_SHADER_RESOURCE_VIEW_DESC (BUFFEREX); vie
 D3DRES.CHECK doc | ID3D11Device::CreateTexture2D (ppTexture2D NULL: S_FALSE) and the others | a NULL out pointer validates only: S_FALSE for an accepted description
 D3DRES.VIEW.HOLDS doc | ID3D11Device::CreateRenderTargetView, ID3D11DeviceContext::OMSetRenderTargets | a view is a view of the resource given when it was made (pResource), and a bound view stays bound: a later line that puts another resource in that resource's slot, or another view in the view's slot, changes nothing the view reaches (life-slot-reuse, life-view-slot-reuse, life-failed-create, life-copy-after-reuse)
 D3DRES.ZERO assumed | (none) | a resource made without initial data reads back as zeros
-D3DRES.INIT.PAST excluded | (none) | initial or update data read past the executor's 4 MiB (outside the program's memory)
+D3DRES.INIT.PAST excluded | (none) | initial or update data read past the executor's 4 MiB (outside the program's memory). The last byte read is (rows - 1) x row pitch + row bytes in each slice, plus (slices - 1) x slice pitch: exactly fitting the buffer succeeds and one byte past it is unmodeled, for initial data of 2D and 3D textures and for boxed and whole updates alike (verified in laws_d3dres); a single-row box never multiplies its pitch, so pitches past the buffer are in range there
 D3DRES.CLEAR.RTV doc | ID3D11DeviceContext::ClearRenderTargetView, Data Conversion Rules | every element of the view's subresources takes the color converted to the view's format
 D3DRES.CLEAR.FORMAT excluded | (the model) | a view of a format the model does not know: every view the suites make has a known format
 D3DRES.CLEAR.DSV doc | ID3D11DeviceContext::ClearDepthStencilView | the depth (D3D11_CLEAR_DEPTH) clamped to 0..1 and converted, the stencil (D3D11_CLEAR_STENCIL)
@@ -58,7 +58,7 @@ D3DRES.RESOLVE.SIZE measured | ResolveSubresource; probe-resolve-size (WARP) | s
 D3DRES.READ doc | (the executor) | the staging copy of the subresource, row by row
 D3DRES.READ.MS measured | (the executor); probe-read-ms | a multisampled resource reads as zeros (the copy to its single-sampled staging texture does not run)
 D3DRES.READ.BAD measured | probe-read-sub (WARP) | reading a subresource past the last gives zeros
-D3DRES.READ.PAST excluded | (none) | rows or bytes past the subresource
+D3DRES.READ.PAST excluded | (none) | rows or bytes past the subresource, and readbacks past the executor's 16 MiB output cap (row bytes x rows x slices, the row count saturating at 65536) — the two share this clause but are distinct refusals: exactly 16 MiB succeeds and the volume read one slice past the cap while inside the layout is the cap alone (verified in laws_d3dres); a subresource number past the last is D3DRES.READ.BAD instead, reading zeros
 D3DRES.READ.UNKNOWN excluded | (the model) | contents the model does not know: only after a step it does not model, which stops the case first
 CONV.UNORM measured | Data Conversion Rules; clear-*, chan-* (WARP) | FLOAT to UNORM: NaN 0, clamped, the product by 2^n - 1 in f32, rounded half to even; UNORM to FLOAT: c / (2^n - 1)
 CONV.SNORM measured | Data Conversion Rules; clear-*, chan-* (WARP) | FLOAT to SNORM: NaN 0, clamped to -1..1, the product in f32 rounded half away from zero; SNORM to FLOAT: s times 1 / (2^(n-1) - 1) in f32, -2^(n-1) is -1.0
