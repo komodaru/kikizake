@@ -293,5 +293,27 @@ end");
     probe(&mut s, "deg-1".into(), 4, 4, 6, 3, -3, 6, 0, 2, 8, 1);
     probe(&mut s, "deg-2".into(), 12, 12, -7, 5, 5, 7, 3, 1, 1, 6);
     probe(&mut s, "deg-3".into(), 12, 12, -7, 5, 5, 7, 1, 3, 6, 1);
+    // wave 2: perturbations of the failing geometries, isolating the walker's parameters.
+    // rep-47 with other source widths: does the plateau track sw and the tail the geometry?
+    probe(&mut s, "p47s5".into(), 16, 10, -5, 13, 12, -12, 0, 3, 5, 1);
+    probe(&mut s, "p47s8".into(), 16, 10, -5, 13, 12, -12, 0, 3, 8, 1);
+    // rep-47 with a two-row source: where exactly does the v-crossing tail start now?
+    probe(&mut s, "p47h2".into(), 16, 10, -5, 13, 12, -12, 0, 3, 7, 2);
+    // rep-47 mirrored vertically: v increasing the other way along the scanlines
+    probe(&mut s, "p47b".into(), 16, 10, -5, 13, 12, 12, 0, 3, 7, 1);
+    // rep-50 with a less degenerate determinant: how does the constant-u read vary?
+    probe(&mut s, "p50a".into(), 20, 10, -10, 4, -8, 2, 0, 3, 8, 1);
+    probe(&mut s, "p50b".into(), 20, 10, -10, 5, -8, 3, 0, 3, 8, 1);
+    // one-row sources on near-horizontal strips: the forward-vs-scanline discriminator
+    probe(&mut s, "thin-0".into(), 2, 8, 14, 1, 0, 3, 0, 3, 7, 1);
+    probe(&mut s, "thin-1".into(), 2, 8, 14, 3, 0, 3, 0, 3, 7, 1);
+    probe(&mut s, "thin-2".into(), 2, 8, 7, 1, 0, 3, 0, 3, 7, 1);
+    // one-column sources on near-vertical strips
+    probe(&mut s, "thin-3".into(), 8, 2, 1, 14, 3, 0, 3, 0, 1, 7);
+    probe(&mut s, "thin-4".into(), 8, 2, 3, 14, 3, 0, 3, 0, 1, 7);
+    // non-dyadic stepping in well-conditioned geometry: 8 texels over 7/9/11 dest pixels
+    probe(&mut s, "step-0".into(), 2, 2, 7, 1, -1, 7, 0, 0, 8, 8);
+    probe(&mut s, "step-1".into(), 2, 2, 9, 1, -1, 9, 0, 0, 8, 8);
+    probe(&mut s, "step-2".into(), 2, 2, 11, 2, -2, 11, 0, 0, 8, 8);
     s
 }
