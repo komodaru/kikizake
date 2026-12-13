@@ -718,7 +718,7 @@ end
 /// D3DRES.READ.UNKNOWN has two independent causes, verified apart. The content one is
 /// reachable: a dynamic resource whose DISCARD map writes only part of the subresource leaves
 /// its bytes undefined — reading it, resolving it, or drawing with it stops the case as
-/// unmodeled, and nothing after the unsupported operation runs. The format one is dead at
+/// unmodeled, and nothing after it runs. The format one is dead at
 /// the table: the resolve plan's group equality already forces a format the table resolves,
 /// so no input reaches the lookup failure.
 #[test]
@@ -757,4 +757,164 @@ fn read_unknown_distinguishes_undefined_content_from_dead_format_lookup() {
         let shares = (0..192u32).any(|r| format(r).is_some() && group(r) == group(f));
         assert!(!shares, "format id {f} does not resolve but shares group {}", group(f));
     }
+}
+
+/// D3DRASTER.RTFMT is unreachable the same way the clear's lookup is: the render target's
+/// format is read off the view, which creation already validated against the same table. The
+/// sweep binds every format id 0..129 that makes a render target and draws into it — no draw
+/// ever stops at RTFMT (other refusals of exotic formats are other clauses, not this one).
+#[test]
+fn drawing_into_a_created_rtv_never_hits_rtfmt() {
+    use kikizake::model::Fail;
+    let mut bound = 0;
+    for f in 0..130u32 {
+        let mut s = format!("case x\ndevice11\ntex 0 2 4 4 1 1 {f} 0 0x20 0 0 1 0\nrtv 0 0 nodesc\ntarget 0\n");
+        s += &format!("shader 0 vs {}\nshader 1 ps {}\nlayout 0 2 2\n", hex(&shader(Prog::Vs)), hex(&shader(Prog::Ps)));
+        s += "viewport 0 0 0x40800000 0x40800000 0 0x3f800000\nrast 3 1 0 0 0 0 1 0 0 0\nblend1 1 2 2 1 2 2 1 0xf\n";
+        s += "vtx 0xbf000000 0x3f000000 0x3f000000 0x3f800000 0x3f800000 0 0 0x3f800000\nvtx 0xbf000000 0xbf000000 0x3f000000 0x3f800000 0x3f800000 0 0 0x3f800000\nvtx 0x3f000000 0x3f000000 0x3f000000 0x3f800000 0x3f800000 0 0 0x3f800000\n";
+        s += "draw 4 3 32\nend\n";
+        match run_case(&parse_cases(&s)[0]) {
+            Err(Fail::Unmodeled(id)) => assert_ne!(id.as_str(), "D3DRASTER.RTFMT", "format {f}"),
+            _ => {}
+        }
+        // count formats whose rtv is really created and bound
+        let text = format!("case x\ndevice11\ntex 0 2 4 4 1 1 {f} 0 0x20 0 0 1 0\nrtv 0 0 nodesc\nend\n");
+        if let Ok(out) = run_case(&parse_cases(&text)[0]) {
+            if out.iter().any(|l| l.starts_with("rtv = ")) {
+                bound += 1;
+            }
+        }
+    }
+    assert!(bound > 20, "sweep too thin: {bound}");
+}
+
+
+/// D3DRASTER.PS: the model knows the generator's programs by their bytes, so a draw with any
+/// of them never stops at the pixel-shader branch. The sweep draws with every one of the
+/// generator's pixel shaders — the shader line carries the exact generator bytes — and none
+/// may end in the clause (other refusals of sampler-less loads are other clauses or none).
+#[test]
+fn every_generator_pixel_shader_is_recognized() {
+    use kikizake::model::Fail;
+    let mut drawn = 0;
+    for prog in Prog::ALL {
+        if prog.vertex() {
+            continue;
+        }
+        let mut s = "case x\ndevice11\ntex 0 2 4 4 1 1 28 0 0x20 0 0 1 0\nrtv 0 0 nodesc\ntarget 0\n".to_string();
+        s += &format!("shader 0 vs {}\nshader 1 ps {}\nlayout 0 2 2\n", hex(&shader(Prog::Vs)), hex(&shader(prog)));
+        s += "viewport 0 0 0x40800000 0x40800000 0 0x3f800000\nrast 3 1 0 0 0 0 1 0 0 0\nblend1 1 2 2 1 2 2 1 0xf\n";
+        s += "vtx 0xbf000000 0x3f000000 0x3f000000 0x3f800000 0x3f800000 0 0 0x3f800000\nvtx 0xbf000000 0xbf000000 0x3f000000 0x3f800000 0x3f800000 0 0 0x3f800000\nvtx 0x3f000000 0x3f000000 0x3f000000 0x3f800000 0x3f800000 0 0 0x3f800000\n";
+        s += "draw 4 3 32\nread 0 0 16 4 1\nend\n";
+        match run_case(&parse_cases(&s)[0]) {
+            Err(Fail::Unmodeled(id)) => assert_ne!(id.as_str(), "D3DRASTER.PS", "{} not recognized", prog.name()),
+            Ok(out) => {
+                drawn += 1;
+                if prog == Prog::Ps {
+                    // (the plain shader paints the triangle red: the recognition path is
+                    // genuinely exercised, not skipped by an earlier failure)
+                    assert!(out.iter().any(|l| l.len() == 32 && l.contains("ff")), "{prog:?}: {out:?}");
+                }
+            }
+            Err(_) => {}
+        }
+    }
+    assert!(drawn >= 8, "sweep too thin: {drawn}");
+}
+
+
+/// D3DRASTER.DEPTHFMT: the depth write handles exactly D16, D24S8, D32 and D32S8X24 (ids 55,
+/// 45, 40, 20), and those are exactly the formats a depth-stencil view is ever made of. The
+/// cross-reference sweeps the measured support tables of every device shape: any format with
+/// the DSV bit is one of the four. End to end, every creatable DSV clears depth and stencil
+/// without the clause — a typeless view never exists to reach it, since creation refuses them.
+#[test]
+fn depth_view_formats_are_exactly_the_four_write_depth_handles() {
+    use kikizake::model::d3dres::Dev;
+    use kikizake::model::d3dres_check::support;
+    use kikizake::model::Fail;
+    const DEPTH: &[u32] = &[55, 45, 40, 20];
+    for dev in [Dev::D11(0xb000), Dev::D11(0xa000), Dev::D10, Dev::D101(0xa000)] {
+        for f in 0..192u32 {
+            if support(dev, f).2 & 0x10000 != 0 {
+                assert!(DEPTH.contains(&f), "dev {dev:?} format {f} has the DSV bit but write_depth does not handle it");
+            }
+        }
+    }
+    // end to end: the cleards of every creatable DSV never hits the clause
+    let mut created = 0;
+    for f in 0..192u32 {
+        let text = format!("case x\ndevice11\ntex 0 2 4 4 1 1 {f} 0 0x40 0 0 1 0\ndsv 1 0 {f} 3 0 0 1\ncleards 1 3 0x3f800000 255\nend\n");
+        match run_case(&parse_cases(&text)[0]) {
+            Err(Fail::Unmodeled(id)) => assert_ne!(id.as_str(), "D3DRASTER.DEPTHFMT", "format {f}"),
+            Ok(out) => {
+                if out.iter().any(|l| l.starts_with("dsv = ")) {
+                    created += 1;
+                }
+            }
+            Err(_) => {}
+        }
+    }
+    assert!(created >= 4, "the four depth formats must create: {created}");
+}
+
+
+/// D3DRASTER.BLEND.OP: two ranges, inspected apart. Creation refuses what the enums do not
+/// hold — operations outside 1..=5, factors outside 1..=11 | 14..=19, the alpha channel's
+/// excluded factors 3, 4, 9, 10, 16, 17 (probe-blend-badop's E_INVALIDARG) — the lattice
+/// checks the boundary on both sides of each. And everything creation accepts reaches a
+/// draw that handles it: the factor arms cover 1..=11 and 14, 15, the second source 16..=19,
+/// the operations 1..=5, so no accepted state is ever the unmodeled branch.
+#[test]
+fn blend_state_creation_and_draw_ranges_are_exact() {
+    use kikizake::model::Fail;
+    let blend_ok = |v: u32| matches!(v, 1..=11 | 14..=19);
+    let alpha_ok = |v: u32| blend_ok(v) && !matches!(v, 3 | 4 | 9 | 10 | 16 | 17);
+    let op_ok = |v: u32| (1..=5).contains(&v);
+    // the creation lattice: color src factor x color op on the boundary ids
+    for f in 0..22u32 {
+        for o in 0..8u32 {
+            // enable src dest op srca desta opa mask — vary the color src factor and color op
+            let text = format!("case x\ndevice11\ntex 0 2 4 4 1 1 28 0 0x20 0 0 1 0\nrtv 0 0 nodesc\ntarget 0\nblend1 1 {f} 2 {o} 2 1 1 0xf\nend\n");
+            let out = run_case(&parse_cases(&text)[0]).unwrap();
+            let refused = out.iter().any(|l| l.starts_with("blend1 hr"));
+            assert_eq!(refused, !(blend_ok(f) && op_ok(o)), "factor {f} op {o}: {out:?}");
+        }
+    }
+    // the alpha channel's exclusions
+    for f in 0..22u32 {
+        let text = format!("case x\ndevice11\ntex 0 2 4 4 1 1 28 0 0x20 0 0 1 0\nrtv 0 0 nodesc\ntarget 0\nblend1 1 2 1 1 {f} 1 1 0xf\nend\n");
+        let out = run_case(&parse_cases(&text)[0]).unwrap();
+        let refused = out.iter().any(|l| l.starts_with("blend1 hr"));
+        assert_eq!(refused, !alpha_ok(f), "alpha factor {f}: {out:?}");
+    }
+    // everything accepted draws without the clause: every accepted factor in the color src
+    // slot x every accepted op, and every accepted alpha factor
+    let draw_case = |sf: u32, o: u32, sa: u32| {
+        let mut s = "case x\ndevice11\ntex 0 2 4 4 1 1 28 0 0x20 0 0 1 0\nrtv 0 0 nodesc\nclear 0 0 0 0 0\ntarget 0\n".to_string();
+        s += &format!("shader 0 vs {}\nshader 1 ps {}\nlayout 0 2 2\n", hex(&shader(Prog::Vs)), hex(&shader(Prog::Ps)));
+        s += "viewport 0 0 0x40800000 0x40800000 0 0x3f800000\nrast 3 1 0 0 0 0 1 0 0 0\n";
+        s += &format!("blend1 1 {sf} 2 {o} {sa} 1 1 0xf\n");
+        s += "vtx 0xbf000000 0x3f000000 0x3f000000 0x3f800000 0x3f800000 0 0 0x3f800000\nvtx 0xbf000000 0xbf000000 0x3f000000 0x3f800000 0x3f800000 0 0 0x3f800000\nvtx 0x3f000000 0x3f000000 0x3f000000 0x3f800000 0x3f800000 0 0 0x3f800000\n";
+        s += "draw 4 3 32\nend\n";
+        s
+    };
+    let mut drawn = 0;
+    for sf in (1..=11u32).chain(14..=19) {
+        for o in 1..=5u32 {
+            match run_case(&parse_cases(&draw_case(sf, o, 2))[0]) {
+                Err(Fail::Unmodeled(id)) => assert_ne!(id.as_str(), "D3DRASTER.BLEND.OP", "factor {sf} op {o}"),
+                Ok(_) => drawn += 1,
+                Err(_) => {}
+            }
+        }
+    }
+    for sa in (1..=11u32).chain(14..=19).filter(|&v| alpha_ok(v)) {
+        match run_case(&parse_cases(&draw_case(2, 1, sa))[0]) {
+            Err(Fail::Unmodeled(id)) => assert_ne!(id.as_str(), "D3DRASTER.BLEND.OP", "alpha factor {sa}"),
+            Ok(_) => drawn += 1,
+            Err(_) => {}
+        }
+    }
+    assert!(drawn > 60, "sweep too thin: {drawn}");
 }
