@@ -296,6 +296,79 @@ fill 1 {}", r.next());
 dump 0
 end");
     }
+    // HALFTONE precision probes: controlled inputs through poke, measuring how the fixed-point
+    // pipeline rounds. Uniform inputs (the unsharp correction is exactly zero there) and
+    // constant-sum distributions (do per-position weights carry different rounding?)
+    writeln!(s, "case htp-uni
+dib 1 12 1 32
+fill 1 3
+dib 0 12 1 32
+fill 0 7
+mode 0 4");
+    // a uniform row of (v1, v2, v3) triples: the output is exactly the input in exact arithmetic
+    for &(v1, v2, v3) in &[(30u32, 100, 200), (99, 108, 150), (1, 128, 254), (63, 64, 65)] {
+        for x in 0..12 {
+            writeln!(s, "poke 1 {x} 0 {v1:02x}{v2:02x}{v3:02x}00");
+        }
+        for &(sw, dw) in &[(3, 1), (5, 1), (7, 1), (3, 2), (5, 2), (7, 2), (5, 3), (7, 3), (5, 4), (7, 4), (9, 5), (11, 2)] {
+            writeln!(s, "stretchblt 0 0 0 {dw} 1 1 0 0 {sw} 1 0xcc0020");
+            writeln!(s, "dump 0");
+        }
+    }
+    writeln!(s, "end");
+    // constant-sum rows over 3 source pixels shrunk to 1: does the output depend on the
+    // distribution or only on the sum? (channels carry independent distributions)
+    writeln!(s, "case htp-sum3
+dib 1 12 1 32
+fill 1 3
+dib 0 12 1 32
+fill 0 7
+mode 0 4");
+    // each experiment: three triples for positions 0/1/2, sum 300 in every channel
+    let dists: &[((u32, u32, u32), (u32, u32, u32), (u32, u32, u32))] = &[
+        ((100, 99, 101), (100, 100, 99), (100, 101, 100)),
+        ((99, 101, 100), (101, 100, 100), (100, 99, 101)),
+        ((150, 50, 100), (100, 150, 50), (50, 100, 150)),
+        ((200, 50, 50), (50, 200, 50), (50, 50, 200)),
+        ((0, 150, 150), (150, 0, 150), (150, 150, 0)),
+        ((120, 90, 90), (90, 120, 90), (90, 90, 120)),
+        ((255, 45, 0), (0, 255, 45), (45, 0, 255)),
+    ];
+    for &(p0, p1, p2) in dists {
+        writeln!(s, "poke 1 0 0 {:02x}{:02x}{:02x}00", p0.0, p0.1, p0.2);
+        writeln!(s, "poke 1 1 0 {:02x}{:02x}{:02x}00", p1.0, p1.1, p1.2);
+        writeln!(s, "poke 1 2 0 {:02x}{:02x}{:02x}00", p2.0, p2.1, p2.2);
+        writeln!(s, "stretchblt 0 0 0 1 1 1 0 0 3 1 0xcc0020");
+        writeln!(s, "dump 0");
+    }
+    writeln!(s, "end");
+    // the same question at ratio 5 to 2 around the interior output: distributions over five
+    // source pixels with the same box mass at output 1 (its window covers source 2.5..5)
+    writeln!(s, "case htp-sum5
+dib 1 12 1 32
+fill 1 3
+dib 0 12 1 32
+fill 0 7
+mode 0 4");
+    // baseline uniform 100 everywhere, then shift mass within output 1's window (positions 2,3,4)
+    // keeping every box's weighted sum constant in exact arithmetic
+    let rows5: &[[(u32, u32, u32); 5]] = &[
+        [(100, 100, 100), (100, 100, 100), (100, 100, 100), (100, 100, 100), (100, 100, 100)],
+        [(100, 100, 100), (100, 100, 100), (90, 110, 100), (110, 90, 100), (100, 100, 100)],
+        [(100, 100, 100), (100, 100, 100), (110, 90, 100), (90, 110, 100), (100, 100, 100)],
+        [(100, 100, 100), (100, 100, 100), (100, 100, 100), (90, 110, 100), (110, 90, 100)],
+        [(100, 100, 100), (100, 100, 100), (100, 100, 100), (110, 90, 100), (90, 110, 100)],
+        [(110, 100, 100), (100, 100, 100), (100, 100, 100), (100, 100, 100), (100, 100, 90)],
+        [(90, 100, 100), (100, 100, 100), (100, 100, 100), (100, 100, 100), (100, 100, 110)],
+    ];
+    for row in rows5 {
+        for (x, p) in row.iter().enumerate() {
+            writeln!(s, "poke 1 {x} 0 {:02x}{:02x}{:02x}00", p.0, p.1, p.2);
+        }
+        writeln!(s, "stretchblt 0 0 0 2 1 1 0 0 5 1 0xcc0020");
+        writeln!(s, "dump 0");
+    }
+    writeln!(s, "end");
     s
 }
 

@@ -1077,6 +1077,9 @@ stretch	32	ht-random-8
 stretch	32	ht-random-9
 stretch	32	ht-scale-x
 stretch	32	ht-scale-y
+stretch	32	htp-sum3
+stretch	32	htp-sum5
+stretch	32	htp-uni
 stretch	32	random-101
 stretch	32	random-107
 stretch	32	random-11
@@ -1222,6 +1225,9 @@ stretch	64	ht-random-8
 stretch	64	ht-random-9
 stretch	64	ht-scale-x
 stretch	64	ht-scale-y
+stretch	64	htp-sum3
+stretch	64	htp-sum5
+stretch	64	htp-uni
 stretch	64	random-101
 stretch	64	random-107
 stretch	64	random-11

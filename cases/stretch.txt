@@ -4363,3 +4363,252 @@ mode 0 4
 stretchblt 0 0 0 8 2 1 0 0 5 7 0xcc0020
 dump 0
 end
+case htp-uni
+dib 1 12 1 32
+fill 1 3
+dib 0 12 1 32
+fill 0 7
+mode 0 4
+poke 1 0 0 1e64c800
+poke 1 1 0 1e64c800
+poke 1 2 0 1e64c800
+poke 1 3 0 1e64c800
+poke 1 4 0 1e64c800
+poke 1 5 0 1e64c800
+poke 1 6 0 1e64c800
+poke 1 7 0 1e64c800
+poke 1 8 0 1e64c800
+poke 1 9 0 1e64c800
+poke 1 10 0 1e64c800
+poke 1 11 0 1e64c800
+stretchblt 0 0 0 1 1 1 0 0 3 1 0xcc0020
+dump 0
+stretchblt 0 0 0 1 1 1 0 0 5 1 0xcc0020
+dump 0
+stretchblt 0 0 0 1 1 1 0 0 7 1 0xcc0020
+dump 0
+stretchblt 0 0 0 2 1 1 0 0 3 1 0xcc0020
+dump 0
+stretchblt 0 0 0 2 1 1 0 0 5 1 0xcc0020
+dump 0
+stretchblt 0 0 0 2 1 1 0 0 7 1 0xcc0020
+dump 0
+stretchblt 0 0 0 3 1 1 0 0 5 1 0xcc0020
+dump 0
+stretchblt 0 0 0 3 1 1 0 0 7 1 0xcc0020
+dump 0
+stretchblt 0 0 0 4 1 1 0 0 5 1 0xcc0020
+dump 0
+stretchblt 0 0 0 4 1 1 0 0 7 1 0xcc0020
+dump 0
+stretchblt 0 0 0 5 1 1 0 0 9 1 0xcc0020
+dump 0
+stretchblt 0 0 0 2 1 1 0 0 11 1 0xcc0020
+dump 0
+poke 1 0 0 636c9600
+poke 1 1 0 636c9600
+poke 1 2 0 636c9600
+poke 1 3 0 636c9600
+poke 1 4 0 636c9600
+poke 1 5 0 636c9600
+poke 1 6 0 636c9600
+poke 1 7 0 636c9600
+poke 1 8 0 636c9600
+poke 1 9 0 636c9600
+poke 1 10 0 636c9600
+poke 1 11 0 636c9600
+stretchblt 0 0 0 1 1 1 0 0 3 1 0xcc0020
+dump 0
+stretchblt 0 0 0 1 1 1 0 0 5 1 0xcc0020
+dump 0
+stretchblt 0 0 0 1 1 1 0 0 7 1 0xcc0020
+dump 0
+stretchblt 0 0 0 2 1 1 0 0 3 1 0xcc0020
+dump 0
+stretchblt 0 0 0 2 1 1 0 0 5 1 0xcc0020
+dump 0
+stretchblt 0 0 0 2 1 1 0 0 7 1 0xcc0020
+dump 0
+stretchblt 0 0 0 3 1 1 0 0 5 1 0xcc0020
+dump 0
+stretchblt 0 0 0 3 1 1 0 0 7 1 0xcc0020
+dump 0
+stretchblt 0 0 0 4 1 1 0 0 5 1 0xcc0020
+dump 0
+stretchblt 0 0 0 4 1 1 0 0 7 1 0xcc0020
+dump 0
+stretchblt 0 0 0 5 1 1 0 0 9 1 0xcc0020
+dump 0
+stretchblt 0 0 0 2 1 1 0 0 11 1 0xcc0020
+dump 0
+poke 1 0 0 0180fe00
+poke 1 1 0 0180fe00
+poke 1 2 0 0180fe00
+poke 1 3 0 0180fe00
+poke 1 4 0 0180fe00
+poke 1 5 0 0180fe00
+poke 1 6 0 0180fe00
+poke 1 7 0 0180fe00
+poke 1 8 0 0180fe00
+poke 1 9 0 0180fe00
+poke 1 10 0 0180fe00
+poke 1 11 0 0180fe00
+stretchblt 0 0 0 1 1 1 0 0 3 1 0xcc0020
+dump 0
+stretchblt 0 0 0 1 1 1 0 0 5 1 0xcc0020
+dump 0
+stretchblt 0 0 0 1 1 1 0 0 7 1 0xcc0020
+dump 0
+stretchblt 0 0 0 2 1 1 0 0 3 1 0xcc0020
+dump 0
+stretchblt 0 0 0 2 1 1 0 0 5 1 0xcc0020
+dump 0
+stretchblt 0 0 0 2 1 1 0 0 7 1 0xcc0020
+dump 0
+stretchblt 0 0 0 3 1 1 0 0 5 1 0xcc0020
+dump 0
+stretchblt 0 0 0 3 1 1 0 0 7 1 0xcc0020
+dump 0
+stretchblt 0 0 0 4 1 1 0 0 5 1 0xcc0020
+dump 0
+stretchblt 0 0 0 4 1 1 0 0 7 1 0xcc0020
+dump 0
+stretchblt 0 0 0 5 1 1 0 0 9 1 0xcc0020
+dump 0
+stretchblt 0 0 0 2 1 1 0 0 11 1 0xcc0020
+dump 0
+poke 1 0 0 3f404100
+poke 1 1 0 3f404100
+poke 1 2 0 3f404100
+poke 1 3 0 3f404100
+poke 1 4 0 3f404100
+poke 1 5 0 3f404100
+poke 1 6 0 3f404100
+poke 1 7 0 3f404100
+poke 1 8 0 3f404100
+poke 1 9 0 3f404100
+poke 1 10 0 3f404100
+poke 1 11 0 3f404100
+stretchblt 0 0 0 1 1 1 0 0 3 1 0xcc0020
+dump 0
+stretchblt 0 0 0 1 1 1 0 0 5 1 0xcc0020
+dump 0
+stretchblt 0 0 0 1 1 1 0 0 7 1 0xcc0020
+dump 0
+stretchblt 0 0 0 2 1 1 0 0 3 1 0xcc0020
+dump 0
+stretchblt 0 0 0 2 1 1 0 0 5 1 0xcc0020
+dump 0
+stretchblt 0 0 0 2 1 1 0 0 7 1 0xcc0020
+dump 0
+stretchblt 0 0 0 3 1 1 0 0 5 1 0xcc0020
+dump 0
+stretchblt 0 0 0 3 1 1 0 0 7 1 0xcc0020
+dump 0
+stretchblt 0 0 0 4 1 1 0 0 5 1 0xcc0020
+dump 0
+stretchblt 0 0 0 4 1 1 0 0 7 1 0xcc0020
+dump 0
+stretchblt 0 0 0 5 1 1 0 0 9 1 0xcc0020
+dump 0
+stretchblt 0 0 0 2 1 1 0 0 11 1 0xcc0020
+dump 0
+end
+case htp-sum3
+dib 1 12 1 32
+fill 1 3
+dib 0 12 1 32
+fill 0 7
+mode 0 4
+poke 1 0 0 64636500
+poke 1 1 0 64646300
+poke 1 2 0 64656400
+stretchblt 0 0 0 1 1 1 0 0 3 1 0xcc0020
+dump 0
+poke 1 0 0 63656400
+poke 1 1 0 65646400
+poke 1 2 0 64636500
+stretchblt 0 0 0 1 1 1 0 0 3 1 0xcc0020
+dump 0
+poke 1 0 0 96326400
+poke 1 1 0 64963200
+poke 1 2 0 32649600
+stretchblt 0 0 0 1 1 1 0 0 3 1 0xcc0020
+dump 0
+poke 1 0 0 c8323200
+poke 1 1 0 32c83200
+poke 1 2 0 3232c800
+stretchblt 0 0 0 1 1 1 0 0 3 1 0xcc0020
+dump 0
+poke 1 0 0 00969600
+poke 1 1 0 96009600
+poke 1 2 0 96960000
+stretchblt 0 0 0 1 1 1 0 0 3 1 0xcc0020
+dump 0
+poke 1 0 0 785a5a00
+poke 1 1 0 5a785a00
+poke 1 2 0 5a5a7800
+stretchblt 0 0 0 1 1 1 0 0 3 1 0xcc0020
+dump 0
+poke 1 0 0 ff2d0000
+poke 1 1 0 00ff2d00
+poke 1 2 0 2d00ff00
+stretchblt 0 0 0 1 1 1 0 0 3 1 0xcc0020
+dump 0
+end
+case htp-sum5
+dib 1 12 1 32
+fill 1 3
+dib 0 12 1 32
+fill 0 7
+mode 0 4
+poke 1 0 0 64646400
+poke 1 1 0 64646400
+poke 1 2 0 64646400
+poke 1 3 0 64646400
+poke 1 4 0 64646400
+stretchblt 0 0 0 2 1 1 0 0 5 1 0xcc0020
+dump 0
+poke 1 0 0 64646400
+poke 1 1 0 64646400
+poke 1 2 0 5a6e6400
+poke 1 3 0 6e5a6400
+poke 1 4 0 64646400
+stretchblt 0 0 0 2 1 1 0 0 5 1 0xcc0020
+dump 0
+poke 1 0 0 64646400
+poke 1 1 0 64646400
+poke 1 2 0 6e5a6400
+poke 1 3 0 5a6e6400
+poke 1 4 0 64646400
+stretchblt 0 0 0 2 1 1 0 0 5 1 0xcc0020
+dump 0
+poke 1 0 0 64646400
+poke 1 1 0 64646400
+poke 1 2 0 64646400
+poke 1 3 0 5a6e6400
+poke 1 4 0 6e5a6400
+stretchblt 0 0 0 2 1 1 0 0 5 1 0xcc0020
+dump 0
+poke 1 0 0 64646400
+poke 1 1 0 64646400
+poke 1 2 0 64646400
+poke 1 3 0 6e5a6400
+poke 1 4 0 5a6e6400
+stretchblt 0 0 0 2 1 1 0 0 5 1 0xcc0020
+dump 0
+poke 1 0 0 6e646400
+poke 1 1 0 64646400
+poke 1 2 0 64646400
+poke 1 3 0 64646400
+poke 1 4 0 64645a00
+stretchblt 0 0 0 2 1 1 0 0 5 1 0xcc0020
+dump 0
+poke 1 0 0 5a646400
+poke 1 1 0 64646400
+poke 1 2 0 64646400
+poke 1 3 0 64646400
+poke 1 4 0 64646e00
+stretchblt 0 0 0 2 1 1 0 0 5 1 0xcc0020
+dump 0
+end
