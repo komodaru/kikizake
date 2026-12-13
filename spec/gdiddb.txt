@@ -11,7 +11,7 @@ GDI.DDB.DIBOBJECT measured | golden ddb compat-* | a DIB section: DIBSECTION, by
 GDI.DDB.BITS doc | GetBitmapBits | the bits of a DDB, rows top to bottom, each a multiple of 2 bytes; returns the number of bytes
 GDI.DDB.CAPS measured | GetDeviceCaps | a memory DC answers for the display: DT_RASDISPLAY, 32 bits per pixel, 1 plane, -1 brushes / pens / colors, no palette, 20 reserved entries, 24 bits of color resolution (ddb golden: every case, both executors)
 GDI.DDB.CAPS.RASTER measured | GetDeviceCaps (RASTERCAPS, SHADEBLENDCAPS) | a memory DC: RASTERCAPS 0x7e99 (RC_BITBLT RC_BITMAP64 RC_GDI20_OUTPUT RC_DI_BITMAP RC_DIBTODEV RC_BIGFONT RC_STRETCHBLT RC_FLOODFILL RC_STRETCHDIB RC_OP_DX_OUTPUT), SHADEBLENDCAPS 0 (ddb golden: every case, both executors)
-GDI.DDB.CAPS.OTHER excluded | GetDeviceCaps | the indexes the suite does not ask
+GDI.DDB.CAPS.OTHER excluded | GetDeviceCaps | the undocumented indexes (the odd ones, everything past 122) — every documented public index is measured now (ddb caps-all, both executors): the fixed values the same on a hardware-GPU machine measured locally, the display dimensions, refresh rate and color management the runner environment's own — do not generalize those past the recording
 GDI.DDB.DIBBITS measured | golden ddb dibbits-* (6 formats), order-* | GetBitmapBits of a DIB section: its rows top to bottom whatever its memory order, each cut to WORD alignment
 GDI.DDB.MONOBLT doc | BitBlt | between a monochrome bitmap and a color one: 1 bits become the destination's background color, 0 bits its text color; source pixels of the source DC's background color become 1, all others 0
 GDI.DDB.OBJTYPE doc | GetObjectType, GetCurrentObject | OBJ_PEN 1, OBJ_BRUSH 2, OBJ_FONT 6, OBJ_BITMAP 7

@@ -36,16 +36,42 @@ pub const SCREEN_BPP: u32 = 32;
 /// the display of Windows' runner (windows-2025): 1024 x 768 at 96 dpi
 pub const SCREEN: (i32, i32) = (1024, 768);
 
-/// GetDeviceCaps of a memory DC, any bitmap selected: the display's (MEASURED)
+/// GetDeviceCaps of a memory DC, any bitmap selected: the display's (MEASURED, ddb caps-all,
+/// every documented public index, both executors). The fixed values below are the same on a
+/// Windows 11 machine with a hardware GPU measured locally; the ones marked as the runner's
+/// display differ there (597 x 336 mm of 2560 x 1440 at 60 Hz, COLORMGMTCAPS 2), so they are
+/// this environment's, not Windows' in general — the consistency inside one device is what
+/// transfers: the desktop resolution the display's own, ASPECTXY the diagonal of ASPECTX/Y.
 fn devcap(i: i64) -> Res<i64> {
     Ok(match i {
+        0 => 0x4000,              // DRIVERVERSION
         2 => 1,                   // TECHNOLOGY: DT_RASDISPLAY
-        12 => SCREEN_BPP as i64,  // BITSPIXEL
+        4 => 271,                 // HORZSIZE mm (the runner's display)
+        6 => 203,                 // VERTSIZE mm (the runner's)
+        8 => i64::from(SCREEN.0),     // HORZRES
+        10 => i64::from(SCREEN.1),    // VERTRES
+        12 => i64::from(SCREEN_BPP),  // BITSPIXEL
         14 => 1,                  // PLANES
         16 | 18 | 24 => -1,       // NUMBRUSHES, NUMPENS, NUMCOLORS (more than 8 bpp)
+        20 | 22 | 26 => 0,        // NUMMARKERS, NUMFONTS, PDEVICESIZE
+        28 => 0x1ff,              // CURVECAPS: all
+        30 => 0xfe,               // LINECAPS: all but LC_POLYLINE
+        32 => 0xff,               // POLYGONALCAPS: all
+        34 => 0x7807,             // TEXTCAPS
+        36 => 1,                  // CLIPCAPS: CP_RECTANGLE
+        40 | 42 => 36,            // ASPECTX, ASPECTY (the runner's display)
+        44 => 51,                 // ASPECTXY: the diagonal of 36, 36
+        88 | 90 => 96,            // LOGPIXELSX, LOGPIXELSY
         104 => 0,                 // SIZEPALETTE
         106 => 20,                // NUMRESERVED
         108 => 24,                // COLORRES
+        110..=115 => 0,           // the physical dimensions, offsets and scaling of no printer
+        116 => 64,                // VREFRESH (the runner's display)
+        117 => i64::from(SCREEN.1),   // DESKTOPVERTRES: the display's own height
+        118 => i64::from(SCREEN.0),   // DESKTOPHORZRES: its width
+        119 => 1,                 // BLTALIGNMENT
+        121 => 0,                 // COLORMGMTCAPS: none (the runner's display)
+        122 => 0,                 // past the documented range
         // MEASURED (ddb golden, every case of both executors): RASTERCAPS RC_BITBLT | RC_BITMAP64 |
         // RC_GDI20_OUTPUT | RC_DI_BITMAP | RC_DIBTODEV | RC_BIGFONT | RC_OP_DX_OUTPUT |
         // RC_STRETCHBLT | RC_FLOODFILL | RC_STRETCHDIB (0x7e99), SHADEBLENDCAPS none

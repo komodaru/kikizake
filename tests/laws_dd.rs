@@ -1950,15 +1950,28 @@ fn dc_lifecycle_and_unlock_conflict_follow_the_error_table() {
     assert!(locked.iter().any(|l| l == "unlock 88760096"), "{locked:?}");
 }
 
-/// Windows' basic display driver rejects 24 bpp video-memory surfaces and uses the measured
-/// pitches for the enumerated width/byte-size combinations.
+/// Windows' basic display driver rejects 24 bpp video-memory surfaces, and every creatable
+/// format's pitch is the row's bytes padded to 4 for pixels of one or two bytes, to 8 for
+/// four (MEASURED, ddlock vidw-*: every width 1..=33 and past the power-of-two lines, both
+/// executors — the driver of Windows' runner; another driver pads otherwise, the spec's
+/// clause records both). Lock and GetSurfaceDesc report the same pitch. The lattice here is
+/// every width 1..=129 of the three byte sizes, the rule evaluated independently.
 #[test]
 fn video_memory_formats_and_pitches_follow_the_driver_table() {
     let bad = run("dd\nddsurf 0 2 2 24 vid\n");
     assert!(bad.iter().any(|l| l == "ddsurf failed 80004001"), "{bad:?}");
-    for (fmt, w, want) in [("8", 17, 20), ("565", 17, 36), ("32", 17, 72), ("32", 8, 32)] {
-        let out = run(&format!("dd\nddsurf 0 {w} 1 {fmt} vid\nddlock 0 all\n"));
-        assert!(out.iter().any(|l| l.starts_with(&format!("lock {want} "))), "{fmt} {w}: {out:?}");
+    for (fmt, bytes) in [("8", 1i64), ("555", 2), ("565", 2), ("32", 4), ("a32", 4)] {
+        for w in 1..=129i64 {
+            let align = if bytes == 4 { 8 } else { 4 };
+            let row = w * bytes;
+            let want = (row + align - 1) / align * align;
+            let out = run(&format!("dd\nddsurf 0 {w} 1 {fmt} vid\nddlock 0 all\nddunlock 0 all\ndddesc 0\n"));
+            assert!(out.iter().any(|l| l.starts_with(&format!("lock {want} "))), "{fmt} {w}: lock {out:?}");
+            // Lock and GetSurfaceDesc agree, the issue's consistency check inside the model
+            let desc = out.iter().find(|l| l.starts_with("desc ")).expect("{fmt} {w}: desc");
+            assert_eq!(desc.split(' ').nth(2).map(str::parse::<i64>), Some(Ok(w)), "{fmt} {w}: {desc}");
+            assert_eq!(desc.split(' ').nth(4).map(str::parse::<i64>), Some(Ok(want)), "{fmt} {w}: {desc}");
+        }
     }
 }
 

@@ -11,6 +11,45 @@ use kikizake::model::gdixform::{multiply, page, IDENTITY};
 use kikizake::model::rgn::{Rgn, SetOp, COMPLEXREGION, NULLREGION, SIMPLEREGION};
 use kikizake::model::{self, run_case};
 
+/// GetDeviceCaps answers every documented public index with the values measured on Windows'
+/// runner (ddb caps-all, both executors): the fixed ones the same on a hardware-GPU machine
+/// measured locally, the display's own its environment. Inside one device the desktop
+/// resolution is the display's own and ASPECTXY the diagonal of ASPECTX/Y; the undocumented
+/// indexes stay out of the model.
+#[test]
+fn devcaps_cover_every_documented_index_with_the_measured_values() {
+    let documented = [
+        (0, 16384), (2, 1), (4, 271), (6, 203), (8, 1024), (10, 768), (12, 32), (14, 1),
+        (16, -1), (18, -1), (20, 0), (22, 0), (24, -1), (26, 0), (28, 511), (30, 254),
+        (32, 255), (34, 30727), (36, 1), (38, 32409), (40, 36), (42, 36), (44, 51), (88, 96),
+        (90, 96), (104, 0), (106, 20), (108, 24), (110, 0), (111, 0), (112, 0), (113, 0),
+        (114, 0), (115, 0), (116, 64), (117, 768), (118, 1024), (119, 1), (120, 0), (121, 0),
+        (122, 0),
+    ];
+    let query = documented.iter().map(|(i, _)| i.to_string()).collect::<Vec<_>>().join(" ");
+    let out = run_case(&parse_cases(&format!("case c\nddb 0 mono 9 5\ndevcaps 0 {query}\nend\n"))[0]).expect("caps");
+    let caps = out.iter().find(|l| l.starts_with("caps ")).expect("caps line");
+    let got: Vec<i64> = caps.split(' ').skip(1).map(|v| v.parse().unwrap()).collect();
+    assert_eq!(got.len(), documented.len(), "{caps}");
+    for ((i, want), g) in zip_eq(documented.iter(), got.iter()) {
+        assert_eq!(g, want, "index {i}");
+    }
+    // the consistency inside one device: the desktop resolution the display's own,
+    // ASPECTXY the rounded diagonal of ASPECTX/Y
+    let at = |i: i64| got[documented.iter().position(|(d, _)| *d == i).unwrap()];
+    assert_eq!(at(117), at(10));
+    assert_eq!(at(118), at(8));
+    assert_eq!(at(44), ((at(40) * at(40) + at(42) * at(42)) as f64).sqrt().round() as i64);
+    // the undocumented indexes are not the model's business
+    for odd in [1i64, 3, 5, 89, 123] {
+        let out = run_case(&parse_cases(&format!("case c\nddb 0 mono 9 5\ndevcaps 0 {odd}\nend\n"))[0]);
+        match &out {
+            Err(_) => {}
+            Ok(lines) => assert!(lines.iter().any(|l| l.contains("unmodeled")), "index {odd}: {lines:?}"),
+        }
+    }
+}
+
 /// SetROP2's codes: R2_BLACK 0, R2_NOTMERGEPEN, ..., R2_COPYPEN = P, R2_NOT = !D, R2_NOP = D,
 /// R2_WHITE all ones, and each one a bitwise function of (P, D)
 #[test]

@@ -1300,15 +1300,24 @@ fn overlaps(a: Option<Rect>, b: Option<Rect>) -> bool {
 /// the pitch Lock and GetSurfaceDesc report
 fn surf_pitch(s: &Surf) -> Res<i64> {
     if s.vid {
-        // MEASURED (ddlock, ddflip golden): 17 pixels of 1, 2, 4 bytes: 20, 36, 72; 8 of 4: 32
+        // MEASURED (ddlock golden vidw-*: every width 1..=33 and past the power-of-two lines,
+        // every creatable format, x86 and x64 alike): Windows' runner pads the row's bytes to
+        // 4 for pixels of one or two bytes, to 8 for four. The number is the display driver's,
+        // not Windows': a Windows 11 machine with an RTX 2080 Ti pads every format's row to
+        // 128 instead (measured locally, both executors), so nothing past the recording's
+        // environment is claimed here — but inside it the rule is exact, and Lock and
+        // GetSurfaceDesc report the same pitch in every measured case (40/40 pairs in vidw-32).
         hit(clause::DDRAW_VID);
-        return match (s.w, s.bpp) {
-            (17, 8) => Ok(20),
-            (17, 16) => Ok(36),
-            (17, 32) => Ok(72),
-            (8, 32) => Ok(32),
-            _ => Err(Fail::Unmodeled(open::DDRAW_VID_PITCH)),
+        let bytes = match s.bpp {
+            8 => 1,
+            16 => 2,
+            32 => 4,
+            // (creation refuses the others — vid-24 measured — so nothing else reaches here)
+            _ => return Err(Fail::Bad),
         };
+        let row = s.w.checked_mul(bytes).ok_or(Fail::Bad)?;
+        let mask = if s.bpp == 32 { 7 } else { 3 };
+        return Ok(row.checked_add(mask).ok_or(Fail::Bad)? & !mask);
     }
     Ok(pitch(s.w, s.bpp))
 }

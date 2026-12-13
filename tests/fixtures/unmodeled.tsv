@@ -307,8 +307,6 @@ d3d11res	32	big-make-huge
 d3d11res	64	big-make
 d3d11res	64	big-make-huge
 d3dx9load	32	loadtex-dxt-negindex
-ddb	32	caps-all
-ddb	64	caps-all
 gdi	32	convert-8-from-16
 gdi	32	convert-8-from-16565
 gdi	32	convert-8-from-24
