@@ -50,6 +50,56 @@ end
     assert!(out.iter().any(|l| l == "00f8000000f80000"), "{out:?}");
 }
 
+/// TransparentBlt's key compares the source pixel's color exactly, before any conversion:
+/// every color of the one-step cube around the key is copied, the key alone left out
+/// (golden blend transkey-true on both executors).
+#[test]
+fn transparency_key_is_the_exact_preconversion_color() {
+    let mut pokes = String::new();
+    let mut at = 0;
+    // the 27 colors of the cube key +/- one step a channel, the key itself in the middle
+    for db in [-1i32, 0, 1] {
+        for dg in [-1i32, 0, 1] {
+            for dr in [-1i32, 0, 1] {
+                let (b, g, r) = (0x80 + db, 0x80 + dg, 0x80 + dr);
+                let key = db == 0 && dg == 0 && dr == 0;
+                pokes.push_str(&format!("poke 1 {at} 0 {b:02x}{g:02x}{r:02x}00
+"));
+                at += 1;
+                let _ = key;
+            }
+        }
+    }
+    let case = format!("case c
+dib 0 27 1 32
+brush 0 solid #ffffff
+patblt 0 0 0 27 1 0xf00021
+dib 1 27 1 32
+fill 1 0
+{pokes}transparent 0 0 0 27 1 1 0 0 27 1 #808080
+dump 0
+end
+");
+    let out = run_case(&parse_cases(&case)[0]).expect("transparent");
+    let row = out.iter().find(|l| l.len() == 27 * 8 && l.chars().all(|c| c.is_ascii_hexdigit())).expect("pixel row");
+    let mut at = 0;
+    for db in [-1i32, 0, 1] {
+        for dg in [-1i32, 0, 1] {
+            for dr in [-1i32, 0, 1] {
+                let px = &row[at * 8..at * 8 + 8];
+                let key = db == 0 && dg == 0 && dr == 0;
+                if key {
+                    assert_eq!(px, "ffffff00", "key omitted, keeps the destination: ({db},{dg},{dr})");
+                } else {
+                    let (b, g, r) = (0x80 + db, 0x80 + dg, 0x80 + dr);
+                    assert_eq!(px, format!("{b:02x}{g:02x}{r:02x}00"), "neighbour ({db},{dg},{dr}) copied");
+                }
+                at += 1;
+            }
+        }
+    }
+}
+
 /// GetDeviceCaps answers every documented public index with the values measured on Windows'
 /// runner (ddb caps-all, both executors): the fixed ones the same on a hardware-GPU machine
 /// measured locally, the display's own its environment. Inside one device the desktop
