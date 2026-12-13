@@ -1,4 +1,4 @@
-kikizake calls ddb-64 cases bc31e0e3adf83766 src b24982c243a6c4ac3e5294da8e01748ac9bfff5dba4f5b8d9bee297b33f72a22 shirusu ee0452b4e404443ad956f9cafd9f4f5be1912b2b stdout same events 3508 other 0
+kikizake calls ddb-64 cases 8bb09cb852209372 src 502b4c3781be9865dcd044833c22657d3af0ae88f5e9c43ee9b47f55bccb1a7e shirusu ee0452b4e404443ad956f9cafd9f4f5be1912b2b stdout same events 3516 other 0
 case kind-0
 CreateBitmap(9,5,1,1,h0) = h1
 CreateCompatibleDC(h0) = h2
@@ -1420,6 +1420,7 @@ GetDeviceCaps(h2,22) = 0
 GetDeviceCaps(h2,24) = -1
 GetDeviceCaps(h2,26) = 0
 GetDeviceCaps(h2,28) = 511
+GetDeviceCaps(h2,30) = 254
 GetDeviceCaps(h2,32) = 255
 GetDeviceCaps(h2,34) = 30727
 GetDeviceCaps(h2,36) = 1
@@ -1433,8 +1434,11 @@ GetDeviceCaps(h2,104) = 0
 GetDeviceCaps(h2,106) = 20
 GetDeviceCaps(h2,108) = 24
 GetDeviceCaps(h2,110) = 0
+GetDeviceCaps(h2,111) = 0
 GetDeviceCaps(h2,112) = 0
+GetDeviceCaps(h2,113) = 0
 GetDeviceCaps(h2,114) = 0
+GetDeviceCaps(h2,115) = 0
 GetDeviceCaps(h2,116) = 64
 GetDeviceCaps(h2,117) = 768
 GetDeviceCaps(h2,118) = 1024
