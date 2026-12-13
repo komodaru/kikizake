@@ -53,6 +53,7 @@ pub fn ddb() -> String {
     for f in FORMATS {
         writeln!(s, "case order-{0}\ndib 0 3 2 {1}{2}\nddb 1 compat 0 3 2\nfill 1 {3}\ngetpixel 1 0 0\ngetpixel 1 0 1\nbmbits 1\ndib 2 3 2 {1} bu{2}\nfill 2 {3}\nbmobject 2\nbmbits 2\nend", fmt_name(f), f.0, f.1, r.next());
     }
-    writeln!(s, "case caps-all\nddb 0 mono 1 1\ndevcaps 0 0 2 4 6 8 10 12 14 16 18 20 22 24 26 28 32 34 36 38 40 42 44 88 90 104 106 108 110 112 114 116 117 118 119 120 121 122\nend");
+    // every documented public index of GetDeviceCaps, 122 beyond the last undocumented one (GDI.DDB.CAPS.OTHER)
+    writeln!(s, "case caps-all\nddb 0 mono 1 1\ndevcaps 0 0 2 4 6 8 10 12 14 16 18 20 22 24 26 28 30 32 34 36 38 40 42 44 88 90 104 106 108 110 111 112 113 114 115 116 117 118 119 120 121 122\nend");
     s
 }
