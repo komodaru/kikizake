@@ -247,5 +247,51 @@ end");
             writeln!(s, "gradrect 0 {} 0 0 {} 16 16 {}\ndump 0\nend", i % 2, c(&mut h), c(&mut h));
         }
     }
+    // PlgBlt's scanline structure (#655): the source's every pixel encodes its coordinates
+    // (byte 0 = x*36+17, byte 1 = y*36+19, no ambiguity) and the destination stays zeroed
+    // black, so a written pixel is exactly visible and its color names the source pixel.
+    // Replicas of the golden geometries the pointwise inverse affine gets wrong, then shears
+    // and exact-integer lattices isolating the scanline stepping
+    let mut scan = String::new();
+    for sx in 0..8 {
+        for sy in 0..8 {
+            scan += &format!("poke 1 {sx} {sy} {:02x}{:02x}2000\n", sx * 32 + 16, sy * 32 + 16);
+        }
+    }
+    let scan = scan;
+    let probe = |s: &mut String, n: String, x0: i64, y0: i64, ax: i64, ay: i64, bx: i64, by: i64, sx: i64, sy: i64, sw: i64, sh: i64| {
+        writeln!(s, "case plgscan-{n}\ndib 0 24 24 32\ndib 1 8 8 32\n{scan}plgblt 0 {x0} {y0} {} {} {} {} 1 {sx} {sy} {sw} {sh}\ndump 0\nend", x0 + ax, y0 + ay, x0 + bx, y0 + by);
+    };
+    // replicas of the geometries the pointwise rule fails on (plgblt-3, plgblt-more-*
+    // parameters), the source coordinates encoded unambiguously this time
+    probe(&mut s, "rep-3".into(), 3, 1, 5, 8, -5, -7, 0, 0, 6, 5);
+    probe(&mut s, "rep-10".into(), 12, 7, 9, 9, -1, 12, 0, 0, 4, 8);
+    probe(&mut s, "rep-19".into(), 10, 2, 0, -6, -11, -2, 4, 4, 2, 4);
+    probe(&mut s, "rep-39".into(), 9, 18, 5, 6, 8, -11, 1, 3, 1, 5);
+    probe(&mut s, "rep-47".into(), 16, 10, -5, 13, 12, -12, 0, 3, 7, 1);
+    probe(&mut s, "rep-50".into(), 20, 10, -10, 4, -8, 3, 0, 3, 8, 1);
+    probe(&mut s, "rep-67".into(), 5, 6, 5, 10, 12, -7, 2, 6, 4, 2);
+    probe(&mut s, "rep-74".into(), 8, 4, 7, -5, 7, 6, 5, 2, 2, 6);
+    // control: a geometry the pointwise rule reproduces (plgblt-more-2)
+    probe(&mut s, "ctl-2".into(), 3, 13, 4, 6, -2, 4, 0, 2, 8, 6);
+    // pure x shears: horizontal scanlines, the left edge tilting both ways; the stepping along
+    // a scanline and the scanline starts isolated
+    for (k, t) in [-6, -3, 3, 6, 5, -5].iter().enumerate() {
+        probe(&mut s, format!("xshear-{k}"), 4, 3, 16, 0, *t, 16, 0, 0, 8, 8);
+    }
+    // y shears: the other axis pairing
+    for (k, t) in [-4, 4, -7, 7].iter().enumerate() {
+        probe(&mut s, format!("yshear-{k}"), 3, 4, 0, 16, 16, *t, 0, 0, 8, 8);
+    }
+    // exact-integer lattices: small integral ratios hit exact coordinates often
+    probe(&mut s, "lat-0".into(), 4, 4, 8, 4, -4, 8, 0, 0, 8, 8);
+    probe(&mut s, "lat-1".into(), 4, 4, 8, -4, 4, 8, 0, 0, 8, 8);
+    probe(&mut s, "lat-2".into(), 2, 2, 6, 6, -6, 6, 0, 0, 8, 8);
+    probe(&mut s, "lat-3".into(), 6, 2, -8, 8, 8, 8, 0, 0, 8, 8);
+    // degenerate rectangles of one row or column, controlled (the failing shapes)
+    probe(&mut s, "deg-0".into(), 4, 4, 6, 3, -3, 6, 2, 0, 1, 8);
+    probe(&mut s, "deg-1".into(), 4, 4, 6, 3, -3, 6, 0, 2, 8, 1);
+    probe(&mut s, "deg-2".into(), 12, 12, -7, 5, 5, 7, 3, 1, 1, 6);
+    probe(&mut s, "deg-3".into(), 12, 12, -7, 5, 5, 7, 1, 3, 6, 1);
     s
 }
