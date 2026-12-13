@@ -1,4 +1,4 @@
-kikizake calls gdi-64 cases 31090005528c81f0 src 17b25425fa839940ac39e94a009e2da9b209de9a3ee8552440661c37beedc2da shirusu ee0452b4e404443ad956f9cafd9f4f5be1912b2b stdout repeated events 55402 other 0
+kikizake calls gdi-64 cases 92c87eaf0c5159e6 src 325e38708d786cfcbaca1d464fe2364220d952758e8152944aae704e2ebc2cd5 shirusu ee0452b4e404443ad956f9cafd9f4f5be1912b2b stdout repeated events 57752 other 0
 case draw-then-poke
 CreateCompatibleDC(h0) = h1
 CreateDIBSection(h1,p,0,p,h0,0) = h2
@@ -23582,9 +23582,857 @@ SelectObject(h1,h3) = h2
 DeleteObject(h2) = 1
 DeleteDC(h1) = 1
 case edge-dib-2bpp
+bad 14031
 CreateCompatibleDC(h0) = h1
 CreateDIBSection(h1,p,0,p,h0,0) = h0 ! 0
 DeleteDC(h1) = 1
+case dibparam-bpp0
+bad 14035
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h0 ! 0
+DeleteDC(h1) = 1
+case dibparam-bpp1
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+GetPixel(h1,0,0) = 0
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+case dibparam-bpp2
+bad 14043
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h0 ! 0
+DeleteDC(h1) = 1
+case dibparam-bpp3
+bad 14047
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h0 ! 0
+DeleteDC(h1) = 1
+case dibparam-bpp4
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+GetPixel(h1,0,0) = 0
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+case dibparam-bpp5
+bad 14055
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h0 ! 0
+DeleteDC(h1) = 1
+case dibparam-bpp6
+bad 14059
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h0 ! 0
+DeleteDC(h1) = 1
+case dibparam-bpp7
+bad 14063
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h0 ! 0
+DeleteDC(h1) = 1
+case dibparam-bpp8
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+GetPixel(h1,0,0) = 0
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+case dibparam-bpp9
+bad 14071
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h0 ! 0
+DeleteDC(h1) = 1
+case dibparam-bpp10
+bad 14075
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h0 ! 0
+DeleteDC(h1) = 1
+case dibparam-bpp11
+bad 14079
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h0 ! 0
+DeleteDC(h1) = 1
+case dibparam-bpp12
+bad 14083
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h0 ! 0
+DeleteDC(h1) = 1
+case dibparam-bpp13
+bad 14087
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h0 ! 0
+DeleteDC(h1) = 1
+case dibparam-bpp14
+bad 14091
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h0 ! 0
+DeleteDC(h1) = 1
+case dibparam-bpp15
+bad 14095
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h0 ! 0
+DeleteDC(h1) = 1
+case dibparam-bpp16
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+GetPixel(h1,0,0) = 0
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+case dibparam-bpp17
+bad 14103
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h0 ! 0
+DeleteDC(h1) = 1
+case dibparam-bpp18
+bad 14107
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h0 ! 0
+DeleteDC(h1) = 1
+case dibparam-bpp19
+bad 14111
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h0 ! 0
+DeleteDC(h1) = 1
+case dibparam-bpp20
+bad 14115
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h0 ! 0
+DeleteDC(h1) = 1
+case dibparam-bpp21
+bad 14119
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h0 ! 0
+DeleteDC(h1) = 1
+case dibparam-bpp22
+bad 14123
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h0 ! 0
+DeleteDC(h1) = 1
+case dibparam-bpp23
+bad 14127
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h0 ! 0
+DeleteDC(h1) = 1
+case dibparam-bpp24
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+GetPixel(h1,0,0) = 0
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+case dibparam-bpp25
+bad 14135
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h0 ! 0
+DeleteDC(h1) = 1
+case dibparam-bpp26
+bad 14139
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h0 ! 0
+DeleteDC(h1) = 1
+case dibparam-bpp27
+bad 14143
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h0 ! 0
+DeleteDC(h1) = 1
+case dibparam-bpp28
+bad 14147
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h0 ! 0
+DeleteDC(h1) = 1
+case dibparam-bpp29
+bad 14151
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h0 ! 0
+DeleteDC(h1) = 1
+case dibparam-bpp30
+bad 14155
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h0 ! 0
+DeleteDC(h1) = 1
+case dibparam-bpp31
+bad 14159
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h0 ! 0
+DeleteDC(h1) = 1
+case dibparam-bpp32
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+GetPixel(h1,0,0) = 0
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+case dibparam-bpp33
+bad 14167
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h0 ! 0
+DeleteDC(h1) = 1
+case dibparam-w-4
+bad 14171
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h0 ! 0
+DeleteDC(h1) = 1
+case dibparam-w-1
+bad 14175
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h0 ! 0
+DeleteDC(h1) = 1
+case dibparam-w0
+bad 14179
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h0 ! 0
+DeleteDC(h1) = 1
+case dibparam-w257
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+GetPixel(h1,0,0) = 0
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+case dibparam-w1024
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+GetPixel(h1,0,0) = 0
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+case dibparam-h0
+bad 14191
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h0 ! 0
+DeleteDC(h1) = 1
+case dibparam-h257
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+GetPixel(h1,0,0) = 0
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+case dibparam-h1024
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+GetPixel(h1,0,0) = 0
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+case dibparam-565-1
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+GetPixel(h1,0,0) = 0
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+case dibparam-565-4
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+GetPixel(h1,0,0) = 0
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+case dibparam-565-8
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+GetPixel(h1,0,0) = 0
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+case dibparam-565-16
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+GetPixel(h1,0,0) = 0
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+case dibparam-565-24
+bad 14219
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h0 ! 0
+DeleteDC(h1) = 1
+case dibparam-565-32
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+GetPixel(h1,0,0) = 0
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+case dibparam-565-32-draw
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+CreateSolidBrush(255) = h4
+SelectObject(h1,h4) = h5
+PatBlt(h1,0,0,4,2,0xf00021) = 1
+GdiFlush() = 1
+SelectObject(h1,h5) = h4
+DeleteObject(h4) = 1
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+case mp1-w1
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+CreateCompatibleDC(h0) = h4
+CreateDIBSection(h4,p,0,p,h0,0) = h5
+SelectObject(h4,h5) = h3
+GdiFlush() = 1
+GdiFlush() = 1
+GdiFlush() = 1
+GdiFlush() = 1
+CreateDIBPatternBrushPt(p,0) = h6
+SelectObject(h1,h6) = h7
+SetBrushOrgEx(h1,0,0,h0) = 1
+PatBlt(h1,0,0,18,4,0xf00021) = 1
+GdiFlush() = 1
+SelectObject(h1,h7) = h6
+DeleteObject(h6) = 1
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+SelectObject(h4,h3) = h5
+DeleteObject(h5) = 1
+DeleteDC(h4) = 1
+case mp1-w2
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+CreateCompatibleDC(h0) = h4
+CreateDIBSection(h4,p,0,p,h0,0) = h5
+SelectObject(h4,h5) = h3
+GdiFlush() = 1
+GdiFlush() = 1
+GdiFlush() = 1
+GdiFlush() = 1
+CreateDIBPatternBrushPt(p,0) = h6
+SelectObject(h1,h6) = h7
+SetBrushOrgEx(h1,0,0,h0) = 1
+PatBlt(h1,0,0,18,4,0xf00021) = 1
+GdiFlush() = 1
+SelectObject(h1,h7) = h6
+DeleteObject(h6) = 1
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+SelectObject(h4,h3) = h5
+DeleteObject(h5) = 1
+DeleteDC(h4) = 1
+case mp1-w3
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+CreateCompatibleDC(h0) = h4
+CreateDIBSection(h4,p,0,p,h0,0) = h5
+SelectObject(h4,h5) = h3
+GdiFlush() = 1
+GdiFlush() = 1
+GdiFlush() = 1
+GdiFlush() = 1
+CreateDIBPatternBrushPt(p,0) = h6
+SelectObject(h1,h6) = h7
+SetBrushOrgEx(h1,0,0,h0) = 1
+PatBlt(h1,0,0,18,4,0xf00021) = 1
+GdiFlush() = 1
+SelectObject(h1,h7) = h6
+DeleteObject(h6) = 1
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+SelectObject(h4,h3) = h5
+DeleteObject(h5) = 1
+DeleteDC(h4) = 1
+case mp1-w4
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+CreateCompatibleDC(h0) = h4
+CreateDIBSection(h4,p,0,p,h0,0) = h5
+SelectObject(h4,h5) = h3
+GdiFlush() = 1
+GdiFlush() = 1
+GdiFlush() = 1
+GdiFlush() = 1
+CreateDIBPatternBrushPt(p,0) = h6
+SelectObject(h1,h6) = h7
+SetBrushOrgEx(h1,0,0,h0) = 1
+PatBlt(h1,0,0,18,4,0xf00021) = 1
+GdiFlush() = 1
+SelectObject(h1,h7) = h6
+DeleteObject(h6) = 1
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+SelectObject(h4,h3) = h5
+DeleteObject(h5) = 1
+DeleteDC(h4) = 1
+case mp1-w5
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+CreateCompatibleDC(h0) = h4
+CreateDIBSection(h4,p,0,p,h0,0) = h5
+SelectObject(h4,h5) = h3
+GdiFlush() = 1
+GdiFlush() = 1
+GdiFlush() = 1
+GdiFlush() = 1
+CreateDIBPatternBrushPt(p,0) = h6
+SelectObject(h1,h6) = h7
+SetBrushOrgEx(h1,0,0,h0) = 1
+PatBlt(h1,0,0,18,4,0xf00021) = 1
+GdiFlush() = 1
+SelectObject(h1,h7) = h6
+DeleteObject(h6) = 1
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+SelectObject(h4,h3) = h5
+DeleteObject(h5) = 1
+DeleteDC(h4) = 1
+case mp1-w8
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+CreateCompatibleDC(h0) = h4
+CreateDIBSection(h4,p,0,p,h0,0) = h5
+SelectObject(h4,h5) = h3
+GdiFlush() = 1
+GdiFlush() = 1
+GdiFlush() = 1
+GdiFlush() = 1
+CreateDIBPatternBrushPt(p,0) = h6
+SelectObject(h1,h6) = h7
+SetBrushOrgEx(h1,0,0,h0) = 1
+PatBlt(h1,0,0,18,4,0xf00021) = 1
+GdiFlush() = 1
+SelectObject(h1,h7) = h6
+DeleteObject(h6) = 1
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+SelectObject(h4,h3) = h5
+DeleteObject(h5) = 1
+DeleteDC(h4) = 1
+case mp1-w9
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+CreateCompatibleDC(h0) = h4
+CreateDIBSection(h4,p,0,p,h0,0) = h5
+SelectObject(h4,h5) = h3
+GdiFlush() = 1
+GdiFlush() = 1
+GdiFlush() = 1
+GdiFlush() = 1
+CreateDIBPatternBrushPt(p,0) = h6
+SelectObject(h1,h6) = h7
+SetBrushOrgEx(h1,0,0,h0) = 1
+PatBlt(h1,0,0,18,4,0xf00021) = 1
+GdiFlush() = 1
+SelectObject(h1,h7) = h6
+DeleteObject(h6) = 1
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+SelectObject(h4,h3) = h5
+DeleteObject(h5) = 1
+DeleteDC(h4) = 1
+case mp1-w16
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+CreateCompatibleDC(h0) = h4
+CreateDIBSection(h4,p,0,p,h0,0) = h5
+SelectObject(h4,h5) = h3
+GdiFlush() = 1
+GdiFlush() = 1
+GdiFlush() = 1
+GdiFlush() = 1
+CreateDIBPatternBrushPt(p,0) = h6
+SelectObject(h1,h6) = h7
+SetBrushOrgEx(h1,0,0,h0) = 1
+PatBlt(h1,0,0,18,4,0xf00021) = 1
+GdiFlush() = 1
+SelectObject(h1,h7) = h6
+DeleteObject(h6) = 1
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+SelectObject(h4,h3) = h5
+DeleteObject(h5) = 1
+DeleteDC(h4) = 1
+case mp1-o3-1
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+CreateCompatibleDC(h0) = h4
+CreateDIBSection(h4,p,0,p,h0,0) = h5
+SelectObject(h4,h5) = h3
+GdiFlush() = 1
+GdiFlush() = 1
+GdiFlush() = 1
+GdiFlush() = 1
+CreateDIBPatternBrushPt(p,0) = h6
+SelectObject(h1,h6) = h7
+SetBrushOrgEx(h1,3,1,h0) = 1
+PatBlt(h1,0,0,18,6,0xf00021) = 1
+GdiFlush() = 1
+SelectObject(h1,h7) = h6
+DeleteObject(h6) = 1
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+SelectObject(h4,h3) = h5
+DeleteObject(h5) = 1
+DeleteDC(h4) = 1
+case mp1-o0-3
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+CreateCompatibleDC(h0) = h4
+CreateDIBSection(h4,p,0,p,h0,0) = h5
+SelectObject(h4,h5) = h3
+GdiFlush() = 1
+GdiFlush() = 1
+GdiFlush() = 1
+GdiFlush() = 1
+CreateDIBPatternBrushPt(p,0) = h6
+SelectObject(h1,h6) = h7
+SetBrushOrgEx(h1,0,3,h0) = 1
+PatBlt(h1,0,0,18,6,0xf00021) = 1
+GdiFlush() = 1
+SelectObject(h1,h7) = h6
+DeleteObject(h6) = 1
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+SelectObject(h4,h3) = h5
+DeleteObject(h5) = 1
+DeleteDC(h4) = 1
+case mp1-o5--2
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+CreateCompatibleDC(h0) = h4
+CreateDIBSection(h4,p,0,p,h0,0) = h5
+SelectObject(h4,h5) = h3
+GdiFlush() = 1
+GdiFlush() = 1
+GdiFlush() = 1
+GdiFlush() = 1
+CreateDIBPatternBrushPt(p,0) = h6
+SelectObject(h1,h6) = h7
+SetBrushOrgEx(h1,5,-2,h0) = 1
+PatBlt(h1,0,0,18,6,0xf00021) = 1
+GdiFlush() = 1
+SelectObject(h1,h7) = h6
+DeleteObject(h6) = 1
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+SelectObject(h4,h3) = h5
+DeleteObject(h5) = 1
+DeleteDC(h4) = 1
+case mp1-o-3-0
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+CreateCompatibleDC(h0) = h4
+CreateDIBSection(h4,p,0,p,h0,0) = h5
+SelectObject(h4,h5) = h3
+GdiFlush() = 1
+GdiFlush() = 1
+GdiFlush() = 1
+GdiFlush() = 1
+CreateDIBPatternBrushPt(p,0) = h6
+SelectObject(h1,h6) = h7
+SetBrushOrgEx(h1,-3,0,h0) = 1
+PatBlt(h1,0,0,18,6,0xf00021) = 1
+GdiFlush() = 1
+SelectObject(h1,h7) = h6
+DeleteObject(h6) = 1
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+SelectObject(h4,h3) = h5
+DeleteObject(h5) = 1
+DeleteDC(h4) = 1
+case mp1-o8-0
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+CreateCompatibleDC(h0) = h4
+CreateDIBSection(h4,p,0,p,h0,0) = h5
+SelectObject(h4,h5) = h3
+GdiFlush() = 1
+GdiFlush() = 1
+GdiFlush() = 1
+GdiFlush() = 1
+CreateDIBPatternBrushPt(p,0) = h6
+SelectObject(h1,h6) = h7
+SetBrushOrgEx(h1,8,0,h0) = 1
+PatBlt(h1,0,0,18,6,0xf00021) = 1
+GdiFlush() = 1
+SelectObject(h1,h7) = h6
+DeleteObject(h6) = 1
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+SelectObject(h4,h3) = h5
+DeleteObject(h5) = 1
+DeleteDC(h4) = 1
+case mp1-o0-1
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+CreateCompatibleDC(h0) = h4
+CreateDIBSection(h4,p,0,p,h0,0) = h5
+SelectObject(h4,h5) = h3
+GdiFlush() = 1
+GdiFlush() = 1
+GdiFlush() = 1
+GdiFlush() = 1
+CreateDIBPatternBrushPt(p,0) = h6
+SelectObject(h1,h6) = h7
+SetBrushOrgEx(h1,0,1,h0) = 1
+PatBlt(h1,0,0,18,6,0xf00021) = 1
+GdiFlush() = 1
+SelectObject(h1,h7) = h6
+DeleteObject(h6) = 1
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+SelectObject(h4,h3) = h5
+DeleteObject(h5) = 1
+DeleteDC(h4) = 1
+case mp1-black-first
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+CreateCompatibleDC(h0) = h4
+CreateDIBSection(h4,p,0,p,h0,0) = h5
+SelectObject(h4,h5) = h3
+GdiFlush() = 1
+GdiFlush() = 1
+GdiFlush() = 1
+GdiFlush() = 1
+CreateDIBPatternBrushPt(p,0) = h6
+SelectObject(h1,h6) = h7
+SetBrushOrgEx(h1,0,0,h0) = 1
+PatBlt(h1,0,0,18,4,0xf00021) = 1
+GdiFlush() = 1
+SelectObject(h1,h7) = h6
+DeleteObject(h6) = 1
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+SelectObject(h4,h3) = h5
+DeleteObject(h5) = 1
+DeleteDC(h4) = 1
+case npat-red
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+CreateCompatibleDC(h0) = h4
+CreateDIBSection(h4,p,0,p,h0,0) = h5
+SelectObject(h4,h5) = h3
+CreateSolidBrush(255) = h6
+SelectObject(h4,h6) = h7
+PatBlt(h4,0,0,2,2,0xf00021) = 1
+GdiFlush() = 1
+GdiFlush() = 1
+GdiFlush() = 1
+CreateDIBPatternBrushPt(p,0) = h8
+SelectObject(h1,h8) = h7
+PatBlt(h1,0,0,8,4,0xf00021) = 1
+GdiFlush() = 1
+SelectObject(h1,h7) = h8
+DeleteObject(h8) = 1
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+SelectObject(h4,h7) = h6
+DeleteObject(h6) = 1
+SelectObject(h4,h3) = h5
+DeleteObject(h5) = 1
+DeleteDC(h4) = 1
+case npat-blue
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+CreateCompatibleDC(h0) = h4
+CreateDIBSection(h4,p,0,p,h0,0) = h5
+SelectObject(h4,h5) = h3
+CreateSolidBrush(0xff0000) = h6
+SelectObject(h4,h6) = h7
+PatBlt(h4,0,0,2,2,0xf00021) = 1
+GdiFlush() = 1
+GdiFlush() = 1
+GdiFlush() = 1
+CreateDIBPatternBrushPt(p,0) = h8
+SelectObject(h1,h8) = h7
+PatBlt(h1,0,0,8,4,0xf00021) = 1
+GdiFlush() = 1
+SelectObject(h1,h7) = h8
+DeleteObject(h8) = 1
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+SelectObject(h4,h7) = h6
+DeleteObject(h6) = 1
+SelectObject(h4,h3) = h5
+DeleteObject(h5) = 1
+DeleteDC(h4) = 1
+case npat-green
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+CreateCompatibleDC(h0) = h4
+CreateDIBSection(h4,p,0,p,h0,0) = h5
+SelectObject(h4,h5) = h3
+CreateSolidBrush(65280) = h6
+SelectObject(h4,h6) = h7
+PatBlt(h4,0,0,2,2,0xf00021) = 1
+GdiFlush() = 1
+GdiFlush() = 1
+GdiFlush() = 1
+CreateDIBPatternBrushPt(p,0) = h8
+SelectObject(h1,h8) = h7
+PatBlt(h1,0,0,8,4,0xf00021) = 1
+GdiFlush() = 1
+SelectObject(h1,h7) = h8
+DeleteObject(h8) = 1
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+SelectObject(h4,h7) = h6
+DeleteObject(h6) = 1
+SelectObject(h4,h3) = h5
+DeleteObject(h5) = 1
+DeleteDC(h4) = 1
+case npat-gray80
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+CreateCompatibleDC(h0) = h4
+CreateDIBSection(h4,p,0,p,h0,0) = h5
+SelectObject(h4,h5) = h3
+CreateSolidBrush(0x808080) = h6
+SelectObject(h4,h6) = h7
+PatBlt(h4,0,0,2,2,0xf00021) = 1
+GdiFlush() = 1
+GdiFlush() = 1
+GdiFlush() = 1
+CreateDIBPatternBrushPt(p,0) = h8
+SelectObject(h1,h8) = h7
+PatBlt(h1,0,0,8,4,0xf00021) = 1
+GdiFlush() = 1
+SelectObject(h1,h7) = h8
+DeleteObject(h8) = 1
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+SelectObject(h4,h7) = h6
+DeleteObject(h6) = 1
+SelectObject(h4,h3) = h5
+DeleteObject(h5) = 1
+DeleteDC(h4) = 1
+case npat-gray7f
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+CreateCompatibleDC(h0) = h4
+CreateDIBSection(h4,p,0,p,h0,0) = h5
+SelectObject(h4,h5) = h3
+CreateSolidBrush(0x7f7f7f) = h6
+SelectObject(h4,h6) = h7
+PatBlt(h4,0,0,2,2,0xf00021) = 1
+GdiFlush() = 1
+GdiFlush() = 1
+GdiFlush() = 1
+CreateDIBPatternBrushPt(p,0) = h8
+SelectObject(h1,h8) = h7
+PatBlt(h1,0,0,8,4,0xf00021) = 1
+GdiFlush() = 1
+SelectObject(h1,h7) = h8
+DeleteObject(h8) = 1
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+SelectObject(h4,h7) = h6
+DeleteObject(h6) = 1
+SelectObject(h4,h3) = h5
+DeleteObject(h5) = 1
+DeleteDC(h4) = 1
+case npat-nearblack
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+CreateCompatibleDC(h0) = h4
+CreateDIBSection(h4,p,0,p,h0,0) = h5
+SelectObject(h4,h5) = h3
+CreateSolidBrush(0x10000) = h6
+SelectObject(h4,h6) = h7
+PatBlt(h4,0,0,2,2,0xf00021) = 1
+GdiFlush() = 1
+GdiFlush() = 1
+GdiFlush() = 1
+CreateDIBPatternBrushPt(p,0) = h8
+SelectObject(h1,h8) = h7
+PatBlt(h1,0,0,8,4,0xf00021) = 1
+GdiFlush() = 1
+SelectObject(h1,h7) = h8
+DeleteObject(h8) = 1
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+SelectObject(h4,h7) = h6
+DeleteObject(h6) = 1
+SelectObject(h4,h3) = h5
+DeleteObject(h5) = 1
+DeleteDC(h4) = 1
+case npat-nearwhite
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+CreateCompatibleDC(h0) = h4
+CreateDIBSection(h4,p,0,p,h0,0) = h5
+SelectObject(h4,h5) = h3
+CreateSolidBrush(0xfeffff) = h6
+SelectObject(h4,h6) = h7
+PatBlt(h4,0,0,2,2,0xf00021) = 1
+GdiFlush() = 1
+GdiFlush() = 1
+GdiFlush() = 1
+CreateDIBPatternBrushPt(p,0) = h8
+SelectObject(h1,h8) = h7
+PatBlt(h1,0,0,8,4,0xf00021) = 1
+GdiFlush() = 1
+SelectObject(h1,h7) = h8
+DeleteObject(h8) = 1
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+SelectObject(h4,h7) = h6
+DeleteObject(h6) = 1
+SelectObject(h4,h3) = h5
+DeleteObject(h5) = 1
+DeleteDC(h4) = 1
 case edge-negative-0
 CreateCompatibleDC(h0) = h1
 CreateDIBSection(h1,p,0,p,h0,0) = h2
