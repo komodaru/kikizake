@@ -597,3 +597,164 @@ fn read_past_the_output_cap_and_the_layout_are_exact() {
         assert_eq!(one(&text).is_ok(), ok, "volume read {slices} slices");
     }
 }
+
+/// D3DRES.CLEAR.FORMAT is unreachable through the API: a view enters its slot only when
+/// creation validates, and validation refuses any format the table does not resolve, so the
+/// clear's lookup of the view's format never fails. The sweep creates a texture of every
+/// format id 0..130 with each view kind's bind flag, creates the kind's view of it — in its
+/// own format and, for a typeless resource, of each member of its group — and wherever the
+/// view exists runs the kind's clear: no sequence may end in CLEAR_FORMAT.
+#[test]
+fn clear_of_a_created_view_never_hits_clear_format() {
+    use kikizake::model::Fail;
+    let clear_op = |kind: &str| match kind {
+        "rtv" => "clear 1 0 0 0 0\n",
+        "dsv" => "cleards 1 3 0 0\n",
+        _ => "clearuav 1 u 0 0 0 0\n",
+    };
+    let mut created = 0;
+    let mut cleared = 0;
+    for (kind, bind) in [("rtv", 0x20u32), ("dsv", 0x40), ("uav", 0x80)] {
+        for rf in 0..130u32 {
+            // the view's format: the resource's own, and for a typeless resource each member
+            // of its group (the first group member is the typeless format itself)
+            let members: Vec<u32> = if typeless_group(rf).is_some() { (rf..rf + 6).collect() } else { vec![rf] };
+            for vf in members {
+                let text = format!(
+                    "case x\ndevice11\ntex 0 2 4 4 1 1 {rf} 0 {bind:#x} 0 0 1 0\n{kind} 1 0 {vf} 4 0 0 1\n{}end\n",
+                    clear_op(kind)
+                );
+                let out = match run_case(&parse_cases(&text)[0]) {
+                    Ok(out) => out,
+                    // (CONV.OTHER and the like may fire inside the encode of an exotic format:
+                    // the invariant is about CLEAR_FORMAT alone)
+                    Err(Fail::Unmodeled(id)) => {
+                        assert_ne!(id.as_str(), "D3DRES.CLEAR.FORMAT", "{kind} res {rf} view {vf}");
+                        continue;
+                    }
+                    Err(_) => continue,
+                };
+                if out.iter().any(|l| l.starts_with(&format!("{kind} = "))) {
+                    created += 1;
+                    // a successful clear is silence or the readback; the failure of the
+                    // invariant would already have panicked as unmodeled above
+                    cleared += 1;
+                }
+            }
+        }
+    }
+    assert!(created > 100, "the sweep must create views: {created}");
+    assert_eq!(created, cleared);
+}
+
+/// the typeless group leader of a format id, as the model groups them
+fn typeless_group(f: u32) -> Option<u32> {
+    const STARTS: &[u32] = &[1, 5, 9, 15, 19, 23, 26, 27, 33, 39, 44, 48, 53, 60, 65, 66, 67, 68, 69, 70, 73, 76, 79, 82, 85, 86, 87, 88, 89, 90, 92, 94, 97, 100];
+    STARTS.contains(&f).then_some(f)
+}
+
+
+/// D3DRES.CLEAR.UAVBITS: the integer clear of a UAV view needs the format's component bits.
+/// The sets DO meet — exactly at the video formats 100..=105 (AYUV, Y410, Y416, NV12, P010,
+/// P016), whose UAVs creation accepts while their component descriptions stay empty, so their
+/// integer clear is genuinely the unmodeled branch (a reproduction case pins each). Every
+/// other format without component bits fails UAV creation, and every other created UAV
+/// clears integer-wise without the clause.
+#[test]
+fn uav_integer_clear_formats_have_component_bits() {
+    use kikizake::model::dxgifmt::format;
+    use kikizake::model::Fail;
+    const VIDEO: &[u32] = &[100, 101, 102, 103, 104, 105];
+    let mut empty_refused = 0;
+    let mut created = 0;
+    for f in 0..192u32 {
+        let Some(row) = format(f) else { continue };
+        let text = format!("case x
+device11
+tex 0 2 4 4 1 1 {f} 0 0x80 0 0 1 0
+uav 1 0 {f} 4 0 0 1
+end
+");
+        let makes = match run_case(&parse_cases(&text)[0]) {
+            Ok(out) => out.iter().any(|l| l.starts_with("uav = ")),
+            Err(_) => false,
+        };
+        if row.comps.is_empty() {
+            assert_eq!(makes, VIDEO.contains(&f), "format {f} ({}) empty-comps creation boundary", row.name);
+            if !makes {
+                empty_refused += 1;
+                continue;
+            }
+            // the reproduction: the integer clear of a video UAV is the unmodeled branch
+            let text = format!("case x
+device11
+tex 0 2 4 4 1 1 {f} 0 0x80 0 0 1 0
+uav 1 0 {f} 4 0 0 1
+clearuav 1 u 1 2 3 4
+end
+");
+            match run_case(&parse_cases(&text)[0]) {
+                Err(Fail::Unmodeled(id)) => assert_eq!(id.as_str(), "D3DRES.CLEAR.UAVBITS", "format {f}"),
+                other => panic!("format {f}: the video integer clear must be unmodeled: {other:?}"),
+            }
+        } else if makes {
+            created += 1;
+            let text = format!("case x
+device11
+tex 0 2 4 4 1 1 {f} 0 0x80 0 0 1 0
+uav 1 0 {f} 4 0 0 1
+clearuav 1 u 1 2 3 4
+end
+");
+            if let Err(Fail::Unmodeled(id)) = run_case(&parse_cases(&text)[0]) {
+                assert_ne!(id.as_str(), "D3DRES.CLEAR.UAVBITS", "format {f} ({})", row.name);
+            }
+        }
+    }
+    assert!(empty_refused > 20, "sweep too thin: {empty_refused}");
+    assert!(created > 20, "sweep too thin: {created}");
+}
+
+/// D3DRES.READ.UNKNOWN has two independent causes, verified apart. The content one is
+/// reachable: a dynamic resource whose DISCARD map writes only part of the subresource leaves
+/// its bytes undefined — reading it, resolving it, or drawing with it stops the case as
+/// unmodeled, and nothing after the unsupported operation runs. The format one is dead at
+/// the table: the resolve plan's group equality already forces a format the table resolves,
+/// so no input reaches the lookup failure.
+#[test]
+fn read_unknown_distinguishes_undefined_content_from_dead_format_lookup() {
+    use kikizake::model::Fail;
+    // the reproduction of the content cause: a partial DISCARD write, then a read — the case
+    // stops at the read, its later lines never printed
+    for (usage, cpu) in [(2u32, 0x10000u32)] {
+        let text = format!("case x\ndevice11\ntex 0 2 4 4 1 1 28 {usage} 8 {cpu:#x} 0 1 0\nmap 0 0 4 0 7 0 4\nread 0 0 16 4 1\nread 0 0 4 1 1\nend\n");
+        match run_case(&parse_cases(&text)[0]) {
+            Err(Fail::Unmodeled(id)) => assert_eq!(id.as_str(), "D3DRES.READ.UNKNOWN"),
+            other => panic!("partial discard then read: {other:?}"),
+        }
+        // a full discard write is defined again — the read succeeds
+        let text = format!("case x\ndevice11\ntex 0 2 4 4 1 1 28 {usage} 8 {cpu:#x} 0 1 0\nmap 0 0 4 0 7 0 64\nread 0 0 16 4 1\nend\n");
+        assert!(run_case(&parse_cases(&text)[0]).is_ok(), "full discard writes every byte");
+        // without the map the zeroed resource reads zeros — never unmodeled
+        let text = format!("case x\ndevice11\ntex 0 2 4 4 1 1 28 {usage} 8 {cpu:#x} 0 1 0\nread 0 0 16 4 1\nend\n");
+        let out = run_case(&parse_cases(&text)[0]).unwrap();
+        assert!(out.iter().any(|l| l.len() == 32 && l.chars().all(|c| c == '0')), "{out:?}");
+    }
+    // the resolve path: the same undefined content stops a resolve
+    let text = "case x\ndevice11\ntex 0 2 4 4 1 1 28 0 8 0 0 1 0\ntex 1 2 4 4 1 1 28 2 8 0x10000 0 1 0\nmap 1 0 4 0 7 0 4\nresolve 0 0 1 0 28\nend\n";
+    match run_case(&parse_cases(text)[0]) {
+        Err(Fail::Unmodeled(id)) => assert_eq!(id.as_str(), "D3DRES.READ.UNKNOWN"),
+        other => panic!("resolve of undefined content: {other:?}"),
+    }
+    // the format cause is dead at the table: the resolve plan copies only when the format's
+    // group is the resources' own, and every id sharing a real format’s group resolves
+    use kikizake::model::d3dres::group;
+    use kikizake::model::dxgifmt::format;
+    for f in 0..65536u32 {
+        if format(f).is_some() {
+            continue;
+        }
+        let shares = (0..192u32).any(|r| format(r).is_some() && group(r) == group(f));
+        assert!(!shares, "format id {f} does not resolve but shares group {}", group(f));
+    }
+}
