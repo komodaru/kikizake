@@ -227,12 +227,21 @@ impl Translation {
         Self((dest.bpp == 8 && bpp > 8).then(|| super::gdiinvcmap::table(&dest.pal)))
     }
 
-    fn pixel(&self, src: &Surf, dest: &Surf, value: u32) -> Res<u32> {
+    pub(super) fn pixel(&self, src: &Surf, dest: &Surf, value: u32) -> Res<u32> {
         if src.same_format(dest) {
             hit(clause::GDI_FMT_RAW);
             return Ok(value);
         }
         self.color(dest, src.to_rgb(value))
+    }
+
+    /// MaskBlt reads the inverse table's holes as zero (MEASURED: the colormap memory
+    /// starts zeroed), unlike gradients where they are still unmodeled.
+    pub(super) fn pixel_hole_zero(&self, src: &Surf, dest: &Surf, value: u32) -> Res<u32> {
+        match self.pixel(src, dest, value) {
+            Err(Fail::Unmodeled(open::GDI_GRAD_HOLE)) => Ok(0),
+            r => r,
+        }
     }
 
     pub(super) fn color(&self, dest: &Surf, rgb: u32) -> Res<u32> {

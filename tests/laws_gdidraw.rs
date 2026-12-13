@@ -50,6 +50,55 @@ end
     assert!(out.iter().any(|l| l == "00f8000000f80000"), "{out:?}");
 }
 
+/// MaskBlt with a source of another format converts like BitBlt, measured across the
+/// lattice (golden blend maskfmt-*): every ordered pair of distinct formats converts
+/// without a failure, the 32 bpp to 8 bpp direction resolves through the inverse colormap
+/// (cb7425 -> 209, 1ad0d1 -> 58) whose never-written cells read as zero (7ee2fa -> 0).
+#[test]
+fn maskblt_converts_between_every_pair_of_formats() {
+    for df in [1, 4, 8, 16, 24, 32] {
+        for sf in [1, 4, 8, 16, 24, 32] {
+            if df == sf {
+                continue;
+            }
+            let case = format!("case c
+dib 0 4 1 {df}
+fill 0 0
+dib 1 4 1 {sf}
+fill 1 1
+dib 2 4 1 1
+brush 2 solid #ffffff
+patblt 2 0 0 4 1 0xf00021
+brush 0 solid #123456
+maskblt 0 0 0 4 1 1 0 0 2 0 0 0xaacc0020
+dump 0
+end
+");
+            let out = run_case(&parse_cases(&case)[0]).unwrap_or_else(|e| panic!("{df}<-{sf}: {e:?}"));
+            assert!(out.iter().any(|l| l == "ret 1"), "{df}<-{sf}: {out:?}");
+        }
+    }
+    // the inverse colormap and its zero holes, one controlled pixel at a time
+    for (rgb, index) in [("2574cb00", 0xd1), ("d1d01a00", 0x3a), ("fae27e00", 0x00), ("ff94ba00", 0x00)] {
+        let case = format!("case c
+dib 0 1 1 8
+fill 0 0
+dib 1 1 1 32
+fill 1 0
+poke 1 0 0 {rgb}
+dib 2 1 1 1
+brush 2 solid #ffffff
+patblt 2 0 0 1 1 0xf00021
+brush 0 solid #123456
+maskblt 0 0 0 1 1 1 0 0 2 0 0 0xaacc0020
+dump 0
+end
+");
+        let out = run_case(&parse_cases(&case)[0]).expect("maskblt");
+        assert!(out.iter().any(|l| l == &format!("{index:02x}")), "{rgb} -> {index:02x}: {out:?}");
+    }
+}
+
 /// TransparentBlt's key compares the source pixel's color exactly, before any conversion:
 /// every color of the one-step cube around the key is copied, the key alone left out
 /// (golden blend transkey-true on both executors).

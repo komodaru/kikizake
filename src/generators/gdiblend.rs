@@ -151,6 +151,22 @@ pub fn blend() -> String {
         writeln!(s, "case transkey-{n}\ndib 0 8 1 {dest}\nbrush 0 solid #ffffff\npatblt 0 0 0 8 1 0xf00021\ndib 1 8 1 32\nfill 1 0\n{px}transparent 0 0 0 8 1 1 0 0 8 1 #808080\ndump 0\nend");
     }
     writeln!(s, "case maskblt-formats\ndib 0 4 2 32\nfill 0 1\ndib 1 4 2 24\nfill 1 2\ndib 2 4 2 1\nfill 2 3\nmaskblt 0 0 0 4 2 1 0 0 2 0 0 0xaacc0020\ndump 0\nend");
+    // MaskBlt between formats: the conversion lattice, two seeds each
+    for (df, sf) in [(1, 32), (32, 1), (8, 32), (32, 8), (24, 32), (32, 24), (16, 32), (32, 16), (8, 1), (1, 8), (4, 32), (24, 8)] {
+        for (seed, brush) in [(1, 0x2b1c), (7, 0x12c8d4)] {
+            writeln!(s, "case maskfmt-{df}-{sf}-{seed}
+dib 0 6 3 {df}
+fill 0 {seed}
+dib 1 6 3 {sf}
+fill 1 {seed}
+dib 2 6 3 1
+fill 2 3
+brush 0 solid #{brush:06x}
+maskblt 0 0 0 6 3 1 0 0 2 0 0 0xaacc0020
+dump 0
+end");
+        }
+    }
     // MaskBlt: random quaternary operations, monochrome masks
     for i in 0..80 {
         writeln!(s, "case maskblt-{i}");

@@ -22,7 +22,7 @@ GDI.GRAD.TRIROUND measured | golden blend gradtri-* (60 cases, 7268 channels) | 
 GDI.MASK.ROP4 doc | MaskBlt, MAKEROP4 | where the mask has a 1 the foreground operation (bits 16..23) applies, where it has a 0 the background operation (bits 24..31)
 GDI.MASK.NONE doc | MaskBlt | with no mask: BitBlt with the foreground operation
 GDI.MASK.OUTSIDE measured | golden blend maskblt-* (49 cases), maskblt-bounds-* (80) | the call succeeds (1) when nothing of the rectangle lies where the destination and the source bitmaps overlap; otherwise it fails (0) unless the mask holds the whole rectangle at its origin; pixels outside the source are left as they are
-GDI.MASK.FORMATS open | MaskBlt | a source of another format than the destination
+GDI.MASK.FORMATS measured | golden blend maskblt-formats, maskfmt-* (24 cases) | MaskBlt | a source of another format converts like BitBlt: the inverse colormap for a color table destination, and its never-written cells read as zero
 GDI.PLG.MAP open | PlgBlt | which source pixel lands on each destination pixel of a parallelogram that is neither a rectangle nor a quarter turn of the source's size (plgblt-more-* await Windows' answers), a mask, other formats, a source rectangle outside the source
 GDI.PLG.RECT measured | golden blend plgblt-* (i mod 4 = 0, 2) | a parallelogram that is a rectangle (P1 level with P0, P2 under it) draws as StretchBlt: a negative side runs from P0's pixel back (that pixel included)
 GDI.PLG.TURN measured | golden blend plgblt-* (i mod 4 = 1) | a quarter turn of the source's size: each destination pixel takes the source pixel under its center

@@ -48,7 +48,6 @@ blend	32	gradtri-fmt-33
 blend	32	gradtri-fmt-34
 blend	32	gradtri-fmt-5
 blend	32	gradtri-fmt-9
-blend	32	maskblt-formats
 blend	32	plgblt-11
 blend	32	plgblt-15
 blend	32	plgblt-19
@@ -190,7 +189,6 @@ blend	64	gradtri-fmt-33
 blend	64	gradtri-fmt-34
 blend	64	gradtri-fmt-5
 blend	64	gradtri-fmt-9
-blend	64	maskblt-formats
 blend	64	plgblt-11
 blend	64	plgblt-15
 blend	64	plgblt-19

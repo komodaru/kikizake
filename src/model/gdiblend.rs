@@ -170,7 +170,7 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
             let m = if op.tok.get(9).is_some_and(|t| t == "none") { None } else { Some(slot(g, op, 9)?) };
             let (mx, my, rop) = (n32(op, 10)?, n32(op, 11)?, n(op, 12)? as u32);
             if !s.s.same_format(&d.s) {
-                return Err(Fail::Unmodeled(open::GDI_MASK_FORMATS));
+                hit(clause::GDI_MASK_FORMATS);
             }
             let (fore, back) = ((rop >> 16 & 255) as u8, (rop >> 24) as u8);
             let Some(m) = m else {
@@ -210,6 +210,7 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                 Brush::Solid(c) => d.s.from_rgb(*c),
                 _ => return Err(Fail::Unmodeled(open::GDI_SHAPE_BRUSH)),
             };
+            let tr = super::gdi::Translation::for_depth(s.s.bpp, &d.s);
             let dsl = filled_mut(&mut g.slots, k)?;
             let mask = dsl.s.mask();
             for j in 0..h {
@@ -223,7 +224,7 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                     }
                     let idx = if m.s.get(mx + i, my + j) == 1 { fore } else { back };
                     let dv = dsl.s.get(px, py);
-                    dsl.s.set(px, py, rop3(idx, pv, s.s.get(sx + i, sy + j), dv) & mask);
+                    dsl.s.set(px, py, rop3(idx, pv, tr.pixel_hole_zero(&s.s, &dsl.s, s.s.get(sx + i, sy + j))?, dv) & mask);
                 }
             }
             out.push("ret 1".into());
