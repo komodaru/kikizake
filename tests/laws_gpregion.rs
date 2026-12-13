@@ -165,7 +165,22 @@ proptest! {
         let px = cells(r, &c);
         let figs = to_path(&px);
         let path = Path::of(1, points(&figs));
-        for fill in [FillMode::Alternate, FillMode::Winding] {
+        // RegionToPath nests contours by bounding-box parity (measured on GDI+, Lean's
+        // disjoint_island_inside_bounds): a disjoint island inside another figure's bounds is
+        // reversed as if enclosed, so its holes fill in Winding on Windows itself — the round
+        // trip holds there only in Alternate (orientation-blind), not in Winding.
+        let nested_bounds = figs.iter().enumerate().any(|(i, f)| {
+            let ((l, t), (r_, b)) = f.iter().fold(((i64::MAX, i64::MAX), (i64::MIN, i64::MIN)), |(lo, hi), &(x, y)| ((lo.0.min(x), lo.1.min(y)), (hi.0.max(x), hi.1.max(y))));
+            figs.iter().enumerate().any(|(j, g)| {
+                if i == j {
+                    return false;
+                }
+                let ((l2, t2), (r2, b2)) = g.iter().fold(((i64::MAX, i64::MAX), (i64::MIN, i64::MIN)), |(lo, hi), &(x, y)| ((lo.0.min(x), lo.1.min(y)), (hi.0.max(x), hi.1.max(y))));
+                l2 <= l && t2 <= t && r_ <= r2 && b <= b2
+            })
+        });
+        let modes = if nested_bounds { vec![FillMode::Alternate] } else { vec![FillMode::Alternate, FillMode::Winding] };
+        for fill in modes {
             let back = pixels(r, &path, &ID, fill).unwrap();
             for y in -1..9 {
                 for x in -1..9 {
