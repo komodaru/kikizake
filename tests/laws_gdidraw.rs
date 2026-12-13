@@ -11,6 +11,45 @@ use kikizake::model::gdixform::{multiply, page, IDENTITY};
 use kikizake::model::rgn::{Rgn, SetOp, COMPLEXREGION, NULLREGION, SIMPLEREGION};
 use kikizake::model::{self, run_case};
 
+/// CreateDIBSection's validation, measured on every bit count 0..=33 and the dimension and
+/// mask edges (probe, both executors through the dibparam-* cases): exactly the depths
+/// 1/4/8/16/24/32 create, positive dimensions of any size create, the 565 masks create on
+/// 16 and 32 bpp — as 565 values in four-byte cells there — and fail on 24.
+#[test]
+fn dib_creation_validation_follows_the_measured_table() {
+    for bpp in 0..=33 {
+        let out = run_case(&parse_cases(&format!("case c
+dib 0 4 2 {bpp}
+end
+"))[0]).expect("dib");
+        let failed = out.iter().any(|l| l == "dib failed 0");
+        assert_eq!(failed, !matches!(bpp, 1 | 4 | 8 | 16 | 24 | 32), "bpp {bpp}: {out:?}");
+    }
+    for (w, h, ok) in [(4, 2, true), (0, 2, false), (-1, 2, false), (2, 0, false), (257, 2, true), (2, 1024, true), (16384, 2, true)] {
+        let out = run_case(&parse_cases(&format!("case c
+dib 0 {w} {h} 8
+end
+"))[0]).expect("dib");
+        assert_eq!(out.iter().any(|l| l == "dib failed 0"), !ok, "{w}x{h}: {out:?}");
+    }
+    for (bpp, ok) in [(1, true), (8, true), (16, true), (24, false), (32, true)] {
+        let out = run_case(&parse_cases(&format!("case c
+dib 0 4 2 {bpp} 565
+end
+"))[0]).expect("dib");
+        assert_eq!(out.iter().any(|l| l == "dib failed 0"), !ok, "565 bpp {bpp}: {out:?}");
+    }
+    // the 565 masks on 32 bpp: a red brush writes the 565 value 0xf800 in the low bytes
+    let out = run_case(&parse_cases("case c
+dib 0 2 1 32 565
+brush 0 solid #ff0000
+patblt 0 0 0 2 1 0xf00021
+dump 0
+end
+")[0]).expect("draw");
+    assert!(out.iter().any(|l| l == "00f8000000f80000"), "{out:?}");
+}
+
 /// GetDeviceCaps answers every documented public index with the values measured on Windows'
 /// runner (ddb caps-all, both executors): the fixed ones the same on a hardware-GPU machine
 /// measured locally, the display's own its environment. Inside one device the desktop

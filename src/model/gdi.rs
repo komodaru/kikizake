@@ -182,7 +182,7 @@ impl Surf {
         let x5 = |c: u32| c << 3 | c >> 2;
         match self.bpp {
             1 | 4 | 8 => self.pal[v as usize],
-            16 if self.f565 => x5(v >> 11 & 31) << 16 | ((v >> 5 & 63) << 2 | (v >> 5 & 63) >> 4) << 8 | x5(v & 31),
+            16 | 32 if self.f565 => x5(v >> 11 & 31) << 16 | ((v >> 5 & 63) << 2 | (v >> 5 & 63) >> 4) << 8 | x5(v & 31),
             16 => x5(v >> 10 & 31) << 16 | x5(v >> 5 & 31) << 8 | x5(v & 31),
             _ => v & 0xffffff,
         }
@@ -203,14 +203,14 @@ impl Surf {
                 hit(if entry & 0xffffff == c & 0xffffff { clause::GDI_FMT_EXACT } else { clause::GDI_FMT_CLOSEST });
                 u32::try_from(index).unwrap_or_default()
             }
-            16 if self.f565 => (r >> 3) << 11 | (g >> 2) << 5 | b >> 3,
+            16 | 32 if self.f565 => (r >> 3) << 11 | (g >> 2) << 5 | b >> 3,
             16 => (r >> 3) << 10 | (g >> 3) << 5 | b >> 3,
             _ => c,
         }
     }
     /// whether raw values carry over unchanged between two surfaces
     pub fn same_format(&self, o: &Surf) -> bool {
-        self.bpp == o.bpp && (self.bpp > 8 || self.pal == o.pal) && (self.bpp != 16 || self.f565 == o.f565)
+        self.bpp == o.bpp && (self.bpp > 8 || self.pal == o.pal) && (!matches!(self.bpp, 16 | 32) || self.f565 == o.f565)
     }
 }
 
@@ -422,19 +422,30 @@ impl Gdi {
                 if f565 {
                     i += 1;
                 }
-                let in_bounds = (1..=256).contains(&w) && (1..=256).contains(&h);
-                if !in_bounds || !matches!(bpp, 1 | 4 | 8 | 16 | 24 | 32) || (f565 && bpp != 16) {
-                    // Of the unusual parameter combinations, only 2 bpp has
-                    // a recorded failure. Other depths must stay unanswered.
+                // MEASURED (probe over bit counts 0..=33, widths -4..=16384, heights -4..=1024
+                // and the 565 mask on every depth): the depth is exactly one of 1, 4, 8, 16, 24,
+                // 32 — every other value 0..=33 fails with ERROR_INVALID_PARAMETER's 0 — the
+                // width positive (0 and the negatives fail), the height positive (0 fails; a
+                // negative height flips the row order sign at the API but the executor does not
+                // survive its own bookkeeping there, so nothing past zero is measurable). The
+                // 565 masks are accepted on 16 and 32 bpp — on 32 the pixels are 565 values in
+                // the low bytes of each four-byte cell (probe m32-solid) — and fail on 24; on a
+                // paletted depth the executor's color-table branch makes the token inert. Size
+                // itself is unbounded up to memory: 16384 x 16384 creates fine.
+                if h < 0 {
                     hit(clause::GDI_DIB_PARAMS);
-                    if bpp != 2 || !in_bounds {
-                        return Err(Fail::Unmodeled(open::GDI_DIB_PARAMS));
-                    }
+                    return Err(Fail::Unmodeled(open::GDI_DIB_PARAMS));
+                }
+                hit(clause::GDI_DIB_PARAMS);
+                if bpp == 2 {
                     hit(clause::GDI_DIB_TWOBIT);
+                }
+                if w < 1 || h < 1 || !matches!(bpp, 1 | 4 | 8 | 16 | 24 | 32) || (f565 && bpp == 24) {
                     *slot = None;
                     out.push("dib failed 0".into());
                     return Ok(true);
                 }
+                let f565 = f565 && bpp > 8;
                 let mut pal = default_palette(bpp as u32);
                 for (j, t) in op.tok[i..].iter().enumerate().take(pal.len()) {
                     pal[j] = color(t).ok_or(Fail::Bad)?;

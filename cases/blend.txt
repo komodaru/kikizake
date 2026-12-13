@@ -6187,6 +6187,40 @@ fill 1 2
 transparent 0 0 0 4 2 1 1 0 4 2 #000000
 dump 0
 end
+case transkey-mono
+dib 0 8 1 1
+brush 0 solid #ffffff
+patblt 0 0 0 8 1 0xf00021
+dib 1 8 1 32
+fill 1 0
+poke 1 0 0 80808000
+poke 1 1 0 81808000
+poke 1 2 0 80818000
+poke 1 3 0 80808100
+poke 1 4 0 80807f00
+poke 1 5 0 807f8000
+poke 1 6 0 7f808000
+poke 1 7 0 00000000
+transparent 0 0 0 8 1 1 0 0 8 1 #808080
+dump 0
+end
+case transkey-true
+dib 0 8 1 32
+brush 0 solid #ffffff
+patblt 0 0 0 8 1 0xf00021
+dib 1 8 1 32
+fill 1 0
+poke 1 0 0 80808000
+poke 1 1 0 81808000
+poke 1 2 0 80818000
+poke 1 3 0 80808100
+poke 1 4 0 80807f00
+poke 1 5 0 807f8000
+poke 1 6 0 7f808000
+poke 1 7 0 00000000
+transparent 0 0 0 8 1 1 0 0 8 1 #808080
+dump 0
+end
 case maskblt-formats
 dib 0 4 2 32
 fill 0 1

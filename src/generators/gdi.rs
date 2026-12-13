@@ -186,6 +186,36 @@ pub fn gdi() -> String {
     writeln!(s, "case edge-clip-twice\ndib 0 6 4 32\nfill 0 5\nclip 0 1 1 5 3\nclip 0 2 0 4 4\nclip 0 0 0 1 1\nclip 0 0 0 6 4\nbrush 0 solid #00ff00\npatblt 0 0 0 6 4 0xf00021\ndump 0\nend");
     writeln!(s, "case edge-clip-unordered\ndib 0 6 4 32\nfill 0 5\nclip 0 5 3 1 1\nbrush 0 solid #00ff00\npatblt 0 0 0 6 4 0xf00021\ndump 0\nend");
     writeln!(s, "case edge-dib-2bpp\ndib 0 4 2 2\nend");
+    // CreateDIBSection validation: the bit counts 0..=33, the zero and negative dimensions,
+    // positive sizes past the old 256 bound, the 565 masks on every depth (#654 measurement)
+    for bpp in 0..=33 {
+        writeln!(s, "case dibparam-bpp{bpp}\ndib 0 4 2 {bpp}\nend");
+    }
+    for w in [-4, -1, 0, 257, 1024] {
+        writeln!(s, "case dibparam-w{w}\ndib 0 {w} 2 8\nend");
+    }
+    for h in [0, 257, 1024] {
+        writeln!(s, "case dibparam-h{h}\ndib 0 4 {h} 8\nend");
+    }
+    for bpp in [1, 4, 8, 16, 24, 32] {
+        writeln!(s, "case dibparam-565-{bpp}\ndib 0 4 2 {bpp} 565\nend");
+    }
+    // a 32 bpp bitmap with the 565 masks draws 565 values in the low bytes of its cells
+    writeln!(s, "case dibparam-565-32-draw\ndib 0 4 2 32 565\nbrush 0 solid #ff0000\npatblt 0 0 0 4 2 0xf00021\ndump 0\nend");
+    // a 1 bpp pattern drawn to a 1 bpp target: the tile widths one through sixteen at the
+    // origin, the byte-straddling width 9 at swept origins, both color-table orders (#654)
+    for (w, seed) in [(1usize, 120usize), (2, 121), (3, 122), (4, 123), (5, 124), (8, 127), (9, 128), (16, 135)] {
+        writeln!(s, "case mp1-w{w}\ndib 0 18 4 1\ndib 2 {w} 2 1 td #ffffff #000000\nfill 2 {seed}\ndump 2\nbrush 0 dib 2\norg 0 0 0\npatblt 0 0 0 18 4 0xf00021\ndump 0\nend");
+    }
+    for (ox, oy) in [(3, 1), (0, 3), (5, -2), (-3, 0), (8, 0), (0, 1)] {
+        writeln!(s, "case mp1-o{ox}-{oy}\ndib 0 18 6 1\ndib 2 9 3 1 td #ffffff #000000\nfill 2 13579\ndump 2\nbrush 0 dib 2\norg 0 {ox} {oy}\npatblt 0 0 0 18 6 0xf00021\ndump 0\nend");
+    }
+    writeln!(s, "case mp1-black-first\ndib 0 18 4 1\ndib 2 4 2 1 td #000000 #ffffff\nfill 2 419\ndump 2\nbrush 0 dib 2\norg 0 0 0\npatblt 0 0 0 18 4 0xf00021\ndump 0\nend");
+    // a color pattern drawn to a 1 bpp target whose table lacks the color (GDI.FMT.NEAREST):
+    // pure colors and near-boundary grays as the tile
+    for (n, c) in [("red", "ff0000"), ("blue", "0000ff"), ("green", "00ff00"), ("gray80", "808080"), ("gray7f", "7f7f7f"), ("nearblack", "000001"), ("nearwhite", "fffffe")] {
+        writeln!(s, "case npat-{n}\ndib 0 8 4 1\ndib 2 2 2 24\nbrush 2 solid #{c}\npatblt 2 0 0 2 2 0xf00021\ndump 2\nbrush 0 dib 2\npatblt 0 0 0 8 4 0xf00021\ndump 0\nend");
+    }
     // negative extents (mirroring or normalizing?)
     for (i, (w, h)) in [(-3i32, 2i32), (3, -2), (-3, -2)].iter().enumerate() {
         writeln!(s, "case edge-negative-{i}\ndib 0 8 4 32\nfill 0 {}\ndib 1 8 4 32\nfill 1 {}\nbitblt 0 4 2 {w} {h} 1 4 2 0xcc0020\ndump 0\npatblt 0 4 2 {w} {h} 0x550009\ndump 0\nend", 90 + i, 95 + i);

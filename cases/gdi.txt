@@ -14029,6 +14029,376 @@ end
 case edge-dib-2bpp
 dib 0 4 2 2
 end
+case dibparam-bpp0
+dib 0 4 2 0
+end
+case dibparam-bpp1
+dib 0 4 2 1
+end
+case dibparam-bpp2
+dib 0 4 2 2
+end
+case dibparam-bpp3
+dib 0 4 2 3
+end
+case dibparam-bpp4
+dib 0 4 2 4
+end
+case dibparam-bpp5
+dib 0 4 2 5
+end
+case dibparam-bpp6
+dib 0 4 2 6
+end
+case dibparam-bpp7
+dib 0 4 2 7
+end
+case dibparam-bpp8
+dib 0 4 2 8
+end
+case dibparam-bpp9
+dib 0 4 2 9
+end
+case dibparam-bpp10
+dib 0 4 2 10
+end
+case dibparam-bpp11
+dib 0 4 2 11
+end
+case dibparam-bpp12
+dib 0 4 2 12
+end
+case dibparam-bpp13
+dib 0 4 2 13
+end
+case dibparam-bpp14
+dib 0 4 2 14
+end
+case dibparam-bpp15
+dib 0 4 2 15
+end
+case dibparam-bpp16
+dib 0 4 2 16
+end
+case dibparam-bpp17
+dib 0 4 2 17
+end
+case dibparam-bpp18
+dib 0 4 2 18
+end
+case dibparam-bpp19
+dib 0 4 2 19
+end
+case dibparam-bpp20
+dib 0 4 2 20
+end
+case dibparam-bpp21
+dib 0 4 2 21
+end
+case dibparam-bpp22
+dib 0 4 2 22
+end
+case dibparam-bpp23
+dib 0 4 2 23
+end
+case dibparam-bpp24
+dib 0 4 2 24
+end
+case dibparam-bpp25
+dib 0 4 2 25
+end
+case dibparam-bpp26
+dib 0 4 2 26
+end
+case dibparam-bpp27
+dib 0 4 2 27
+end
+case dibparam-bpp28
+dib 0 4 2 28
+end
+case dibparam-bpp29
+dib 0 4 2 29
+end
+case dibparam-bpp30
+dib 0 4 2 30
+end
+case dibparam-bpp31
+dib 0 4 2 31
+end
+case dibparam-bpp32
+dib 0 4 2 32
+end
+case dibparam-bpp33
+dib 0 4 2 33
+end
+case dibparam-w-4
+dib 0 -4 2 8
+end
+case dibparam-w-1
+dib 0 -1 2 8
+end
+case dibparam-w0
+dib 0 0 2 8
+end
+case dibparam-w257
+dib 0 257 2 8
+end
+case dibparam-w1024
+dib 0 1024 2 8
+end
+case dibparam-h0
+dib 0 4 0 8
+end
+case dibparam-h257
+dib 0 4 257 8
+end
+case dibparam-h1024
+dib 0 4 1024 8
+end
+case dibparam-565-1
+dib 0 4 2 1 565
+end
+case dibparam-565-4
+dib 0 4 2 4 565
+end
+case dibparam-565-8
+dib 0 4 2 8 565
+end
+case dibparam-565-16
+dib 0 4 2 16 565
+end
+case dibparam-565-24
+dib 0 4 2 24 565
+end
+case dibparam-565-32
+dib 0 4 2 32 565
+end
+case dibparam-565-32-draw
+dib 0 4 2 32 565
+brush 0 solid #ff0000
+patblt 0 0 0 4 2 0xf00021
+dump 0
+end
+case mp1-w1
+dib 0 18 4 1
+dib 2 1 2 1 td #ffffff #000000
+fill 2 120
+dump 2
+brush 0 dib 2
+org 0 0 0
+patblt 0 0 0 18 4 0xf00021
+dump 0
+end
+case mp1-w2
+dib 0 18 4 1
+dib 2 2 2 1 td #ffffff #000000
+fill 2 121
+dump 2
+brush 0 dib 2
+org 0 0 0
+patblt 0 0 0 18 4 0xf00021
+dump 0
+end
+case mp1-w3
+dib 0 18 4 1
+dib 2 3 2 1 td #ffffff #000000
+fill 2 122
+dump 2
+brush 0 dib 2
+org 0 0 0
+patblt 0 0 0 18 4 0xf00021
+dump 0
+end
+case mp1-w4
+dib 0 18 4 1
+dib 2 4 2 1 td #ffffff #000000
+fill 2 123
+dump 2
+brush 0 dib 2
+org 0 0 0
+patblt 0 0 0 18 4 0xf00021
+dump 0
+end
+case mp1-w5
+dib 0 18 4 1
+dib 2 5 2 1 td #ffffff #000000
+fill 2 124
+dump 2
+brush 0 dib 2
+org 0 0 0
+patblt 0 0 0 18 4 0xf00021
+dump 0
+end
+case mp1-w8
+dib 0 18 4 1
+dib 2 8 2 1 td #ffffff #000000
+fill 2 127
+dump 2
+brush 0 dib 2
+org 0 0 0
+patblt 0 0 0 18 4 0xf00021
+dump 0
+end
+case mp1-w9
+dib 0 18 4 1
+dib 2 9 2 1 td #ffffff #000000
+fill 2 128
+dump 2
+brush 0 dib 2
+org 0 0 0
+patblt 0 0 0 18 4 0xf00021
+dump 0
+end
+case mp1-w16
+dib 0 18 4 1
+dib 2 16 2 1 td #ffffff #000000
+fill 2 135
+dump 2
+brush 0 dib 2
+org 0 0 0
+patblt 0 0 0 18 4 0xf00021
+dump 0
+end
+case mp1-o3-1
+dib 0 18 6 1
+dib 2 9 3 1 td #ffffff #000000
+fill 2 13579
+dump 2
+brush 0 dib 2
+org 0 3 1
+patblt 0 0 0 18 6 0xf00021
+dump 0
+end
+case mp1-o0-3
+dib 0 18 6 1
+dib 2 9 3 1 td #ffffff #000000
+fill 2 13579
+dump 2
+brush 0 dib 2
+org 0 0 3
+patblt 0 0 0 18 6 0xf00021
+dump 0
+end
+case mp1-o5--2
+dib 0 18 6 1
+dib 2 9 3 1 td #ffffff #000000
+fill 2 13579
+dump 2
+brush 0 dib 2
+org 0 5 -2
+patblt 0 0 0 18 6 0xf00021
+dump 0
+end
+case mp1-o-3-0
+dib 0 18 6 1
+dib 2 9 3 1 td #ffffff #000000
+fill 2 13579
+dump 2
+brush 0 dib 2
+org 0 -3 0
+patblt 0 0 0 18 6 0xf00021
+dump 0
+end
+case mp1-o8-0
+dib 0 18 6 1
+dib 2 9 3 1 td #ffffff #000000
+fill 2 13579
+dump 2
+brush 0 dib 2
+org 0 8 0
+patblt 0 0 0 18 6 0xf00021
+dump 0
+end
+case mp1-o0-1
+dib 0 18 6 1
+dib 2 9 3 1 td #ffffff #000000
+fill 2 13579
+dump 2
+brush 0 dib 2
+org 0 0 1
+patblt 0 0 0 18 6 0xf00021
+dump 0
+end
+case mp1-black-first
+dib 0 18 4 1
+dib 2 4 2 1 td #000000 #ffffff
+fill 2 419
+dump 2
+brush 0 dib 2
+org 0 0 0
+patblt 0 0 0 18 4 0xf00021
+dump 0
+end
+case npat-red
+dib 0 8 4 1
+dib 2 2 2 24
+brush 2 solid #ff0000
+patblt 2 0 0 2 2 0xf00021
+dump 2
+brush 0 dib 2
+patblt 0 0 0 8 4 0xf00021
+dump 0
+end
+case npat-blue
+dib 0 8 4 1
+dib 2 2 2 24
+brush 2 solid #0000ff
+patblt 2 0 0 2 2 0xf00021
+dump 2
+brush 0 dib 2
+patblt 0 0 0 8 4 0xf00021
+dump 0
+end
+case npat-green
+dib 0 8 4 1
+dib 2 2 2 24
+brush 2 solid #00ff00
+patblt 2 0 0 2 2 0xf00021
+dump 2
+brush 0 dib 2
+patblt 0 0 0 8 4 0xf00021
+dump 0
+end
+case npat-gray80
+dib 0 8 4 1
+dib 2 2 2 24
+brush 2 solid #808080
+patblt 2 0 0 2 2 0xf00021
+dump 2
+brush 0 dib 2
+patblt 0 0 0 8 4 0xf00021
+dump 0
+end
+case npat-gray7f
+dib 0 8 4 1
+dib 2 2 2 24
+brush 2 solid #7f7f7f
+patblt 2 0 0 2 2 0xf00021
+dump 2
+brush 0 dib 2
+patblt 0 0 0 8 4 0xf00021
+dump 0
+end
+case npat-nearblack
+dib 0 8 4 1
+dib 2 2 2 24
+brush 2 solid #000001
+patblt 2 0 0 2 2 0xf00021
+dump 2
+brush 0 dib 2
+patblt 0 0 0 8 4 0xf00021
+dump 0
+end
+case npat-nearwhite
+dib 0 8 4 1
+dib 2 2 2 24
+brush 2 solid #fffffe
+patblt 2 0 0 2 2 0xf00021
+dump 2
+brush 0 dib 2
+patblt 0 0 0 8 4 0xf00021
+dump 0
+end
 case edge-negative-0
 dib 0 8 4 32
 fill 0 90

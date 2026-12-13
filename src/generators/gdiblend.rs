@@ -138,6 +138,18 @@ pub fn blend() -> String {
         writeln!(s, "alphablend 0 {} {} {} {} 1 {} {} {sw} {sh} {} {}\ndump 0\nend", q.range(-1, 4), q.range(-1, 4), q.range(1, 11), q.range(1, 9), q.range(0, 6 - sw + 1), q.range(0, 5 - sh + 1), q.range(0, 256), (sf == 32 && q.chance(2)) as u8);
     }
     writeln!(s, "case transparent-outside\ndib 0 4 2 32\nfill 0 1\ndib 1 4 2 32\nfill 1 2\ntransparent 0 0 0 4 2 1 1 0 4 2 #000000\ndump 0\nend");
+    // the key comparison measured exactly (#654): the key itself against the colors one off
+    // in each channel direction, onto a lossy 1 bpp target (white-filled, so a keyed pixel
+    // and a black-mapped pixel differ) and a 32 bpp one — exact in the source's own colors,
+    // or anything converting equal would drop the neighbors too
+    for (n, dest) in [("mono", "1"), ("true", "32")] {
+        let mut px = String::new();
+        // (the pokes in memory order: blue, green, red, zero)
+        for (i, c) in ["80808000", "81808000", "80818000", "80808100", "80807f00", "807f8000", "7f808000", "00000000"].iter().enumerate() {
+            writeln!(px, "poke 1 {i} 0 {c}");
+        }
+        writeln!(s, "case transkey-{n}\ndib 0 8 1 {dest}\nbrush 0 solid #ffffff\npatblt 0 0 0 8 1 0xf00021\ndib 1 8 1 32\nfill 1 0\n{px}transparent 0 0 0 8 1 1 0 0 8 1 #808080\ndump 0\nend");
+    }
     writeln!(s, "case maskblt-formats\ndib 0 4 2 32\nfill 0 1\ndib 1 4 2 24\nfill 1 2\ndib 2 4 2 1\nfill 2 3\nmaskblt 0 0 0 4 2 1 0 0 2 0 0 0xaacc0020\ndump 0\nend");
     // MaskBlt: random quaternary operations, monochrome masks
     for i in 0..80 {
