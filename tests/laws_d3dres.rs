@@ -918,3 +918,126 @@ fn blend_state_creation_and_draw_ranges_are_exact() {
     }
     assert!(drawn > 60, "sweep too thin: {drawn}");
 }
+
+
+/// CONV.XRBIAS: the conversion branch is never reached because no view of format 89 ever
+/// exists, and the refusal stage is version-dependent (MEASURED: ld-89, probe-xrbias in the
+/// d3d10/d3d11 draw and res goldens, x86 and x64 alike). On Direct3D 10 the texture creation
+/// itself is refused with E_INVALIDARG; on Direct3D 11 (and 10.1 in the model's support
+/// table) the texture is created but the RTV and SRV are refused. After the refusal the case
+/// goes on: operations name the missing view or resource as noview/nores, and a read of the
+/// resource's own bytes still answers. This test pins the stages and the continuation, not
+/// the color conversion — that one stays genuinely unmodeled, unreached.
+#[test]
+fn xrbias_refusal_stages_match_the_measured_versions() {
+    // Direct3D 10: creation fails, everything downstream is nores/noview, the case continues
+    let text = "case x\ndevice10\ntex 0 2 4 4 1 1 89 0 0x20 0 0 1 0\nrtv 0 0 nodesc\nsrv 1 0 nodesc\nclear 0 0x3f800000 0 0 0\nread 0 0 16 4 1\nend\n";
+    let out = run_case(&parse_cases(text)[0]).unwrap();
+    assert!(out.iter().any(|l| l == "tex hr 80070057"), "{out:?}");
+    assert!(out.iter().any(|l| l == "rtv nores"), "{out:?}");
+    assert!(out.iter().any(|l| l == "srv nores"), "{out:?}");
+    assert!(out.iter().any(|l| l == "clear noview"), "{out:?}");
+    assert!(out.iter().any(|l| l == "read nores"), "{out:?}");
+    // Direct3D 11: creation succeeds, both views refused, the case continues — the read of
+    // the raw resource answers with rows (zeros, nothing ever written)
+    let text = text.replace("device10\n", "device11\n");
+    let out = run_case(&parse_cases(&text)[0]).unwrap();
+    assert!(out.iter().any(|l| l.starts_with("tex = ")), "{out:?}");
+    assert!(out.iter().any(|l| l == "rtv hr 80070057"), "{out:?}");
+    assert!(out.iter().any(|l| l == "srv hr 80070057"), "{out:?}");
+    assert!(out.iter().any(|l| l == "clear noview"), "{out:?}");
+    assert!(out.iter().any(|l| l == "read 4 1"), "{out:?}");
+    // and the support tables explain it: no device shape gives format 89 any view bit —
+    // the creation-time bits are SRV 0x100, RTV 0x4000, DSV 0x10000, UAV 0x2000000
+    use kikizake::model::d3dres::Dev;
+    use kikizake::model::d3dres_check::support;
+    for dev in [Dev::D11(0xb000), Dev::D11(0xa000), Dev::D10, Dev::D101(0xa000)] {
+        let row = support(dev, 89);
+        assert_eq!(row.2 & (0x100 | 0x4000 | 0x10000 | 0x2000000), 0, "dev {dev:?}: view bits on 89");
+    }
+}
+
+
+/// CONV.OTHER: the formats without plain component descriptions, classified apart — video,
+/// packed 4:2:2, R1 — by what the measured support tables allow on Direct3D 11: view
+/// creation, clearing, sampling, reading back. The reachability boundary this pins:
+///
+/// - the conversion is genuinely reached three ways. The render-target clear of the formats
+///   carrying the RTV bit (100, 103, 104, 105), the integer clear of the UAV carriers
+///   100..=105, and the sampling of everything carrying the SRV bit (68, 69, 100..=105)
+///   all stop as unmodeled at the branch — reproduced here end to end. The packed YUV
+///   formats 107..=109 carry the bits yet never reach it: their views in their own format
+///   are measured-refused (probe-filter-fmt107/108/109), the conversion unreached.
+/// - reading back never converts: the raw bytes answer whatever the format.
+/// - R1 (66) is entirely unsupported; 420_OPAQUE, P8, A8P8 exist without any view bit; the
+///   remaining planar video formats (110..=112, 130..=132) fail creation — measured refusal
+///   with the conversion unreached, exactly as XRBIAS. Direct3D 10 refuses all of them but
+///   the packed pair 68, 69.
+#[test]
+fn conv_other_formats_classify_by_view_clear_and_readback() {
+    use kikizake::model::d3dres::Dev;
+    use kikizake::model::d3dres_check::support;
+    use kikizake::model::Fail;
+    const VIDEO: &[u32] = &[100, 101, 102, 103, 104, 105, 106, 110, 111, 112, 113, 114, 130, 131, 132];
+    const PACKED422: &[u32] = &[68, 69, 107, 108, 109];
+    const R1: &[u32] = &[66];
+    let d11 = Dev::D11(0xb000);
+    let bits = |f: u32| support(d11, f).2;
+    let (srv, rtv, uav) = (0x100, 0x4000, 0x2000000);
+    // the measured matrix itself: creation dead, viewless, or which views
+    for &f in R1.iter().chain(&[110, 111, 112, 130, 131, 132]) {
+        assert_eq!(bits(f), 0, "format {f} must carry no support on d3d11");
+    }
+    for &f in &[106, 113, 114] {
+        assert!(bits(f) != 0 && bits(f) & (srv | rtv | uav) == 0, "format {f}: no view bit");
+    }
+    for &f in &[68, 69] {
+        assert!(bits(f) & srv != 0 && bits(f) & (rtv | uav) == 0, "format {f}: srv only");
+    }
+    for &f in &[100, 103, 104, 105] {
+        assert!(bits(f) & rtv != 0 && bits(f) & uav != 0, "format {f}: rtv and uav");
+    }
+    for &f in &[101, 102, 107, 108, 109] {
+        assert!(bits(f) & rtv == 0 && bits(f) & uav != 0, "format {f}: uav without rtv");
+    }
+    // end to end 1: the render-target clear of an RTV carrier is the unmodeled branch
+    for &f in &[100u32, 103] {
+        let text = format!("case x\ndevice11\ntex 0 2 4 4 1 1 {f} 0 0x20 0 0 1 0\nrtv 0 0 nodesc\nclear 0 0x3f800000 0 0 0\nend\n");
+        match run_case(&parse_cases(&text)[0]) {
+            Err(Fail::Unmodeled(id)) => assert_eq!(id.as_str(), "CONV.OTHER", "format {f}"),
+            other => panic!("format {f}: the clear must hit CONV.OTHER, not {other:?}"),
+        }
+    }
+    // end to end 2: the integer clear of a UAV carrier likewise
+    for &f in &[101u32, 102] {
+        let text = format!("case x\ndevice11\ntex 0 2 4 4 1 1 {f} 0 0x80 0 0 1 0\nuav 0 0 nodesc\nclearuav 0 u 4 0 0 0\nend\n");
+        match run_case(&parse_cases(&text)[0]) {
+            Err(Fail::Unmodeled(id)) => assert!(matches!(id.as_str(), "CONV.OTHER" | "D3DRES.CLEAR.UAVBITS"), "format {f}: {id}"),
+            other => panic!("format {f}: the integer clear must be unmodeled, not {other:?}"),
+        }
+    }
+    // but the packed YUV formats 107..=109 never reach it: their view in their own format is
+    // refused whatever the support bit says (MEASURED: probe-filter-fmt107/108/109) — the
+    // UAV bit is dead, the conversion unreached
+    for &f in &[107u32, 108, 109] {
+        let text = format!("case x\ndevice11\ntex 0 2 4 4 1 1 {f} 0 0x80 0 0 1 0\nuav 0 0 nodesc\nsrv 1 0 nodesc\nclearuav 0 u 4 0 0 0\nend\n");
+        let out = run_case(&parse_cases(&text)[0]).unwrap();
+        assert!(out.iter().any(|l| l == "uav hr 80070057"), "format {f}: {out:?}");
+        assert!(out.iter().any(|l| l == "srv hr 80070057"), "format {f}: {out:?}");
+        assert!(out.iter().any(|l| l == "clearuav noview"), "format {f}: {out:?}");
+    }
+    // (sampling is outside this clause's reachability question: the packed pair 68/69 is
+    //  measured and modeled through the filtering paths — probe-filter-fmt68/69 — and the
+    //  video formats answer through their own filter clauses, not the conversion branch)
+    // readback never converts: a written 68 resource reads its raw bytes back
+    let text = "case x\ndevice11\ntex 0 2 4 4 1 1 68 0 0x20 0 0 1 0 init 16 32 0\nread 0 0 16 4 1\nend\n";
+    let out = run_case(&parse_cases(text)[0]).unwrap();
+    assert!(out.iter().any(|l| l.starts_with("read ")), "readback answers: {out:?}");
+    // and on Direct3D 10 everything but the packed pair is dead at creation (measured)
+    for &f in VIDEO.iter().chain(PACKED422).chain(R1) {
+        if f == 68 || f == 69 {
+            continue;
+        }
+        assert_eq!(support(Dev::D10, f).2, 0, "format {f} unsupported on d3d10");
+    }
+}

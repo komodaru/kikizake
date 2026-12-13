@@ -306,6 +306,12 @@ pub fn ddlock() -> String {
         }
         writeln!(s, "end");
         writeln!(s, "case vid-{f}\ndd\nddsurf 0 17 3 {f} vid\ndddesc 0\nddlock 0 all\nddunlock 0 all\nend");
+        // video memory pitches of every small width and past the power-of-two lines (DDRAW.VID.PITCH)
+        writeln!(s, "case vidw-{f}\ndd");
+        for w in (1..=33).chain([40, 48, 64, 65, 100, 128, 129]) {
+            writeln!(s, "ddsurf 0 {w} 3 {f} vid\ndddesc 0\nddlock 0 all\nddunlock 0 all");
+        }
+        writeln!(s, "end");
     }
     for (f, b) in FMTS2 {
         // rectangles inside, at the edges and past them; the offsets of what Lock returns
