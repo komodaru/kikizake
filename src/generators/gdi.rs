@@ -185,20 +185,20 @@ pub fn gdi() -> String {
     // IntersectClipRect with a rectangle not ordered; CreateDIBSection of a bit count GDI lacks
     writeln!(s, "case edge-clip-twice\ndib 0 6 4 32\nfill 0 5\nclip 0 1 1 5 3\nclip 0 2 0 4 4\nclip 0 0 0 1 1\nclip 0 0 0 6 4\nbrush 0 solid #00ff00\npatblt 0 0 0 6 4 0xf00021\ndump 0\nend");
     writeln!(s, "case edge-clip-unordered\ndib 0 6 4 32\nfill 0 5\nclip 0 5 3 1 1\nbrush 0 solid #00ff00\npatblt 0 0 0 6 4 0xf00021\ndump 0\nend");
-    writeln!(s, "case edge-dib-2bpp\ndib 0 4 2 2\nend");
+    writeln!(s, "case edge-dib-2bpp\ndib 0 4 2 2\ngetpixel 0 0 0\nend");
     // CreateDIBSection validation: the bit counts 0..=33, the zero and negative dimensions,
     // positive sizes past the old 256 bound, the 565 masks on every depth (#654 measurement)
     for bpp in 0..=33 {
-        writeln!(s, "case dibparam-bpp{bpp}\ndib 0 4 2 {bpp}\nend");
+        writeln!(s, "case dibparam-bpp{bpp}\ndib 0 4 2 {bpp}\ngetpixel 0 0 0\nend");
     }
     for w in [-4, -1, 0, 257, 1024] {
-        writeln!(s, "case dibparam-w{w}\ndib 0 {w} 2 8\nend");
+        writeln!(s, "case dibparam-w{w}\ndib 0 {w} 2 8\ngetpixel 0 0 0\nend");
     }
     for h in [0, 257, 1024] {
-        writeln!(s, "case dibparam-h{h}\ndib 0 4 {h} 8\nend");
+        writeln!(s, "case dibparam-h{h}\ndib 0 4 {h} 8\ngetpixel 0 0 0\nend");
     }
     for bpp in [1, 4, 8, 16, 24, 32] {
-        writeln!(s, "case dibparam-565-{bpp}\ndib 0 4 2 {bpp} 565\nend");
+        writeln!(s, "case dibparam-565-{bpp}\ndib 0 4 2 {bpp} 565\ngetpixel 0 0 0\nend");
     }
     // a 32 bpp bitmap with the 565 masks draws 565 values in the low bytes of its cells
     writeln!(s, "case dibparam-565-32-draw\ndib 0 4 2 32 565\nbrush 0 solid #ff0000\npatblt 0 0 0 4 2 0xf00021\ndump 0\nend");

@@ -14028,150 +14028,199 @@ dump 0
 end
 case edge-dib-2bpp
 dib 0 4 2 2
+getpixel 0 0 0
 end
 case dibparam-bpp0
 dib 0 4 2 0
+getpixel 0 0 0
 end
 case dibparam-bpp1
 dib 0 4 2 1
+getpixel 0 0 0
 end
 case dibparam-bpp2
 dib 0 4 2 2
+getpixel 0 0 0
 end
 case dibparam-bpp3
 dib 0 4 2 3
+getpixel 0 0 0
 end
 case dibparam-bpp4
 dib 0 4 2 4
+getpixel 0 0 0
 end
 case dibparam-bpp5
 dib 0 4 2 5
+getpixel 0 0 0
 end
 case dibparam-bpp6
 dib 0 4 2 6
+getpixel 0 0 0
 end
 case dibparam-bpp7
 dib 0 4 2 7
+getpixel 0 0 0
 end
 case dibparam-bpp8
 dib 0 4 2 8
+getpixel 0 0 0
 end
 case dibparam-bpp9
 dib 0 4 2 9
+getpixel 0 0 0
 end
 case dibparam-bpp10
 dib 0 4 2 10
+getpixel 0 0 0
 end
 case dibparam-bpp11
 dib 0 4 2 11
+getpixel 0 0 0
 end
 case dibparam-bpp12
 dib 0 4 2 12
+getpixel 0 0 0
 end
 case dibparam-bpp13
 dib 0 4 2 13
+getpixel 0 0 0
 end
 case dibparam-bpp14
 dib 0 4 2 14
+getpixel 0 0 0
 end
 case dibparam-bpp15
 dib 0 4 2 15
+getpixel 0 0 0
 end
 case dibparam-bpp16
 dib 0 4 2 16
+getpixel 0 0 0
 end
 case dibparam-bpp17
 dib 0 4 2 17
+getpixel 0 0 0
 end
 case dibparam-bpp18
 dib 0 4 2 18
+getpixel 0 0 0
 end
 case dibparam-bpp19
 dib 0 4 2 19
+getpixel 0 0 0
 end
 case dibparam-bpp20
 dib 0 4 2 20
+getpixel 0 0 0
 end
 case dibparam-bpp21
 dib 0 4 2 21
+getpixel 0 0 0
 end
 case dibparam-bpp22
 dib 0 4 2 22
+getpixel 0 0 0
 end
 case dibparam-bpp23
 dib 0 4 2 23
+getpixel 0 0 0
 end
 case dibparam-bpp24
 dib 0 4 2 24
+getpixel 0 0 0
 end
 case dibparam-bpp25
 dib 0 4 2 25
+getpixel 0 0 0
 end
 case dibparam-bpp26
 dib 0 4 2 26
+getpixel 0 0 0
 end
 case dibparam-bpp27
 dib 0 4 2 27
+getpixel 0 0 0
 end
 case dibparam-bpp28
 dib 0 4 2 28
+getpixel 0 0 0
 end
 case dibparam-bpp29
 dib 0 4 2 29
+getpixel 0 0 0
 end
 case dibparam-bpp30
 dib 0 4 2 30
+getpixel 0 0 0
 end
 case dibparam-bpp31
 dib 0 4 2 31
+getpixel 0 0 0
 end
 case dibparam-bpp32
 dib 0 4 2 32
+getpixel 0 0 0
 end
 case dibparam-bpp33
 dib 0 4 2 33
+getpixel 0 0 0
 end
 case dibparam-w-4
 dib 0 -4 2 8
+getpixel 0 0 0
 end
 case dibparam-w-1
 dib 0 -1 2 8
+getpixel 0 0 0
 end
 case dibparam-w0
 dib 0 0 2 8
+getpixel 0 0 0
 end
 case dibparam-w257
 dib 0 257 2 8
+getpixel 0 0 0
 end
 case dibparam-w1024
 dib 0 1024 2 8
+getpixel 0 0 0
 end
 case dibparam-h0
 dib 0 4 0 8
+getpixel 0 0 0
 end
 case dibparam-h257
 dib 0 4 257 8
+getpixel 0 0 0
 end
 case dibparam-h1024
 dib 0 4 1024 8
+getpixel 0 0 0
 end
 case dibparam-565-1
 dib 0 4 2 1 565
+getpixel 0 0 0
 end
 case dibparam-565-4
 dib 0 4 2 4 565
+getpixel 0 0 0
 end
 case dibparam-565-8
 dib 0 4 2 8 565
+getpixel 0 0 0
 end
 case dibparam-565-16
 dib 0 4 2 16 565
+getpixel 0 0 0
 end
 case dibparam-565-24
 dib 0 4 2 24 565
+getpixel 0 0 0
 end
 case dibparam-565-32
 dib 0 4 2 32 565
+getpixel 0 0 0
 end
 case dibparam-565-32-draw
 dib 0 4 2 32 565
