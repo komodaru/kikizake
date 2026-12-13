@@ -9074,7 +9074,7 @@ case convert-8-from-16
 ret 1
 px 0 7 5 8
 ba292b778705dd
-9200ee1f6ad3da
+9256ee1f6ad3da
 1088316e729bea
 f9c6af752a2a1d
 9876b53f7f4dad
@@ -9093,12 +9093,12 @@ px 0 7 5 8
 911ac9ad4dc631
 e61566296dbcb7
 bbd546ae05e736
-32a5bb42c30051
+32a5bb42c30e51
 case convert-8-from-32
 ret 1
 px 0 7 5 8
 f65552674f6dd0
-00f532b413c300
+06f532b413c306
 6db74fbbdb4d05
 6b4d3d79e68229
 1b5893d8b09107
@@ -12753,87 +12753,136 @@ cc55e32f00ff000000ff000000ff000000ff00006e868d6f
 c2f25d06a2bd5c1232fa30640e14ee7bbe9c3e8efabf3398
 case edge-dib-2bpp
 dib failed 0
+bad line 14031
 case dibparam-bpp0
 dib failed 0
+bad line 14035
 case dibparam-bpp1
+pixel 000000
 case dibparam-bpp2
 dib failed 0
+bad line 14043
 case dibparam-bpp3
 dib failed 0
+bad line 14047
 case dibparam-bpp4
+pixel 000000
 case dibparam-bpp5
 dib failed 0
+bad line 14055
 case dibparam-bpp6
 dib failed 0
+bad line 14059
 case dibparam-bpp7
 dib failed 0
+bad line 14063
 case dibparam-bpp8
+pixel 000000
 case dibparam-bpp9
 dib failed 0
+bad line 14071
 case dibparam-bpp10
 dib failed 0
+bad line 14075
 case dibparam-bpp11
 dib failed 0
+bad line 14079
 case dibparam-bpp12
 dib failed 0
+bad line 14083
 case dibparam-bpp13
 dib failed 0
+bad line 14087
 case dibparam-bpp14
 dib failed 0
+bad line 14091
 case dibparam-bpp15
 dib failed 0
+bad line 14095
 case dibparam-bpp16
+pixel 000000
 case dibparam-bpp17
 dib failed 0
+bad line 14103
 case dibparam-bpp18
 dib failed 0
+bad line 14107
 case dibparam-bpp19
 dib failed 0
+bad line 14111
 case dibparam-bpp20
 dib failed 0
+bad line 14115
 case dibparam-bpp21
 dib failed 0
+bad line 14119
 case dibparam-bpp22
 dib failed 0
+bad line 14123
 case dibparam-bpp23
 dib failed 0
+bad line 14127
 case dibparam-bpp24
+pixel 000000
 case dibparam-bpp25
 dib failed 0
+bad line 14135
 case dibparam-bpp26
 dib failed 0
+bad line 14139
 case dibparam-bpp27
 dib failed 0
+bad line 14143
 case dibparam-bpp28
 dib failed 0
+bad line 14147
 case dibparam-bpp29
 dib failed 0
+bad line 14151
 case dibparam-bpp30
 dib failed 0
+bad line 14155
 case dibparam-bpp31
 dib failed 0
+bad line 14159
 case dibparam-bpp32
+pixel 000000
 case dibparam-bpp33
 dib failed 0
+bad line 14167
 case dibparam-w-4
 dib failed 0
+bad line 14171
 case dibparam-w-1
 dib failed 0
+bad line 14175
 case dibparam-w0
 dib failed 0
+bad line 14179
 case dibparam-w257
+pixel 000000
 case dibparam-w1024
+pixel 000000
 case dibparam-h0
 dib failed 0
+bad line 14191
 case dibparam-h257
+pixel 000000
 case dibparam-h1024
+pixel 000000
 case dibparam-565-1
+pixel 000000
 case dibparam-565-4
+pixel 000000
 case dibparam-565-8
+pixel 000000
 case dibparam-565-16
+pixel 000000
 case dibparam-565-24
 dib failed 0
+bad line 14219
 case dibparam-565-32
+pixel 000000
 case dibparam-565-32-draw
 ret 1
 px 0 4 2 32
