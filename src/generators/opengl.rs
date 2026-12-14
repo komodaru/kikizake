@@ -3810,6 +3810,14 @@ fn gaps(s: &mut String) {
     // (GL.SELECT.INTERACTION)
     head(s, "gap-select-10", 32);
     writeln!(s, "glp glMap1f iffii 0xd97 0 16 3 3 f 2 2 0 8 13 0 6 13 0\ngl glEnable 0xd97\nglp glFeedbackBuffer ii 128 1536 obuf\nglr glRenderMode i i 0x1c01\ngl glMapGrid1f 4 0 1\ngl glEvalMesh1 0x1b00 0 4\ngl glEvalPoint1 2\ngl glBegin 0\ngl glEvalCoord1f 0.5\ngl glEnd\nglr glRenderMode i i 0x1c00\nglobuf f 30\nglerr\nend");
+    // images in selection: glDrawPixels, glBitmap and glCopyPixels hit when their span reaches
+    // the window, the raster position itself hitting (GL.SELECT.INTERACTION)
+    head(s, "gap-select-11", 32);
+    writeln!(s, "glp glSelectBuffer i 64 obuf\nglr glRenderMode i i 0x1c02\ngl glInitNames\ngl glPushName 7\ngl glRasterPos2f 4 4\ngldraw 2 2 0x1908 0x1401 5 16\ngl glLoadName 8\ngl glRasterPos2f 30 30\ngldraw 2 2 0x1908 0x1401 5 16\ngl glLoadName 9\ngl glRasterPos2f 15 15\ngldraw 4 4 0x1908 0x1401 5 64\ngl glLoadName 10\ngl glPixelZoom 2 2\ngl glRasterPos2f 2 2\ngldraw 2 2 0x1908 0x1401 5 16\ngl glPixelZoom 1 1\ngl glLoadName 11\ngl glRasterPos2f 4 4\nglp glBitmap iiffff 8 4 0 0 0 0 ub 15 240 15 240\ngl glLoadName 12\ngl glRasterPos2f 30 30\nglp glBitmap iiffff 8 4 0 0 0 0 ub 15 240 15 240\ngl glLoadName 13\ngl glRasterPos2f 4 4\ngl glCopyPixels 0 0 4 4 0x1800\ngl glLoadName 14\ngl glRasterPos2f -5 -5\ngldraw 2 2 0x1908 0x1401 5 16\nglr glRenderMode i i 0x1c00\nglobuf u 40\nglerr\nend");
+    // images in selection: negative zoom, the raster position's depth in the hit record
+    // (GL.SELECT.INTERACTION)
+    head(s, "gap-select-12", 32);
+    writeln!(s, "glp glSelectBuffer i 64 obuf\nglr glRenderMode i i 0x1c02\ngl glInitNames\ngl glPushName 7\ngl glPixelZoom -2 -2\ngl glRasterPos2f 8 8\ngldraw 2 2 0x1908 0x1401 5 16\ngl glLoadName 8\ngl glRasterPos2f 2 2\ngldraw 2 2 0x1908 0x1401 5 16\ngl glPixelZoom 1 1\ngl glLoadName 9\ngl glRasterPos3f 4 4 0.5\ngldraw 2 2 0x1908 0x1401 5 16\ngl glLoadName 10\ngl glRasterPos3f 4 4 -0.5\ngldraw 2 2 0x1908 0x1401 5 16\nglr glRenderMode i i 0x1c00\nglobuf u 30\nglerr\nend");
     // lights and materials: each parameter set and read back, a lit triangle (GL.LIGHT.STATE)
     head(s, "gap-light-0", 32);
     writeln!(s, "glq glGetLightfv ii 0x4001 0x1201 f 4\nglq glGetLightfv ii 0x4000 0x1203 f 4\nglq glGetLightiv ii 0x4000 0x1206 i 1\nglq glGetMaterialfv ii 0x404 0x1601 f 1\nglq glGetMaterialfv ii 0x404 0x1201 f 4");

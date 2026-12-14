@@ -409,6 +409,12 @@ const HEIGHT: i64 = H as i64;
 const TOP_ROW: i64 = HEIGHT - 1;
 
 /// a rasterizer row (from the window's top) as the DIB's row from the bottom
+/// The Windows software renderer scales normalized selection depths by this factor.
+fn selection_depth_word(depth: f32) -> u32 {
+    let scale = f32::from_bits(0x4f7f_fff7); // 4,294,964,992
+    u32::try_from(tri::trunc(depth.clamp(0.0, 1.0) * scale)).unwrap_or(0)
+}
+
 fn dib_row(row: i64) -> i64 {
     TOP_ROW.wrapping_sub(row)
 }
@@ -2109,10 +2115,13 @@ impl Gl {
                 || (matches!(cmd, CtxOp::Gl) && matches!(name, Some("glInitNames" | "glLoadName" | "glPushName" | "glPopName" | "glPassThrough" | "glFlush" | "glFinish")))
                 || (ctx.selecting && matches!(cmd, CtxOp::Gl) && name.is_some_and(|n| matches!(n,
                     "glBegin" | "glRectf" | "glRecti" | "glEdgeFlag" | "glCullFace" | "glFrontFace" | "glEnable" | "glDisable"
-                    | "glRasterPos2i" | "glRasterPos2f" | "glRasterPos3f" | "glRasterPos4f"
+                    | "glRasterPos2i" | "glRasterPos2f" | "glRasterPos3f" | "glRasterPos4f" | "glCopyPixels" | "glPixelZoom"
                     | "glDepthRange" | "glMatrixMode" | "glLoadIdentity" | "glOrtho" | "glTranslatef") || BEGIN_OK.contains(&n)))
                 || (ctx.feedback.is_some() && matches!(cmd, CtxOp::Gl) && name.is_some_and(|n| matches!(n, "glBegin" | "glRectf" | "glRecti" | "glEdgeFlag" | "glPolygonMode" | "glShadeModel" | "glFrontFace" | "glTranslatef" | "glCopyPixels" | "glRasterPos2f" | "glRasterPos2i" | "glRasterPos4f") || BEGIN_OK.contains(&n)))
+                // (MEASURED, glpix2 probes of issue #666: images, bitmaps and copies hit in
+                // selection when their span reaches the window)
                 || (ctx.feedback.is_some() && (matches!(cmd, CtxOp::Gldraw) || (matches!(cmd, CtxOp::Glp) && name == Some("glBitmap"))))
+                || (ctx.selecting && (matches!(cmd, CtxOp::Gldraw) || (matches!(cmd, CtxOp::Glp) && name == Some("glBitmap"))))
                 // (MEASURED, glint probes of issue #666: arrays and lists in selection and
                 // feedback hit and feed back exactly as the immediate lines they expand to)
                 || (matches!(cmd, CtxOp::Gl) && matches!(name, Some("glEnableClientState" | "glDisableClientState" | "glArrayElement" | "glDrawArrays" | "glPushClientAttrib" | "glPopClientAttrib")))
@@ -4682,9 +4691,25 @@ impl Ctx {
     fn selection_vertex(&mut self, [_, _, z, w]: [f32; 4]) {
         // The Windows software renderer scales normalized selection depths by this factor.
         let depth = self.window_z(z * (1.0 / w));
-        let scale = f32::from_bits(0x4f7f_fff7); // 4,294,964,992
-        let word = u32::try_from(tri::trunc(depth.clamp(0.0, 1.0) * scale)).unwrap_or(0);
+        let word = selection_depth_word(depth);
         self.selection.include(word);
+    }
+
+    /// an image, bitmap or copy at the raster position in selection: a hit when its span reaches
+    /// the window (MEASURED, glpix2 probes of issue #666: inside hitting, fully outside or an
+    /// invalid raster position not, a partial span or a zoomed one hitting)
+    fn selection_raster_image(&mut self, w: i64, h: i64, zoomed: bool) {
+        let Some([rx, ry, rz]) = self.raster else { return };
+        let (zx, zy) = if zoomed { (f64::from(self.zoom.0), f64::from(self.zoom.1)) } else { (1.0, 1.0) };
+        let conv = |v: i64| f64::from(i32::try_from(v).unwrap_or(0));
+        let x2 = f64::from(rx) + conv(w) * zx;
+        let y2 = f64::from(ry) + conv(h) * zy;
+        let (xa, xb) = (f64::from(rx).min(x2), f64::from(rx).max(x2));
+        let (ya, yb) = (f64::from(ry).min(y2), f64::from(ry).max(y2));
+        let hits = xb > 0.0 && xa < conv(WIDTH) && yb > 0.0 && ya < conv(HEIGHT);
+        if hits {
+            self.selection.include(selection_depth_word(tri::narrow(rz)));
+        }
     }
 
     fn feedback_vertex(&self, record: &mut Vec<f32>, clip: [f32; 4], color: [f32; 4], tex: [f32; 4]) {
@@ -6400,6 +6425,7 @@ impl Ctx {
         }
         let Some([rx, ry, rz]) = self.raster else { return Ok(()) };
         if self.feedback.is_some() { return self.raster_feedback(1798.0); } // GL_COPY_PIXEL_TOKEN
+        if self.selecting { self.selection_raster_image(width, height, true); return Ok(()); }
         let start = sy.max(0);
         let end = sy.saturating_add(height).min(HEIGHT);
         if end <= start { return Ok(()); }
@@ -6535,7 +6561,8 @@ impl Ctx {
         }
         let Some([rx, ry, z]) = self.raster else { return Ok(()) };
         if self.feedback.is_some() { self.raster_feedback(1796.0)?; } // GL_BITMAP_TOKEN
-        else if !self.selecting && w > 0 && h > 0 && ty != "null" {
+        else if self.selecting { self.selection_raster_image(w, h, false); }
+        else if w > 0 && h > 0 && ty != "null" {
             let mut src = array::glp_bytes(t)?.unwrap_or_else(|| vec![0xcc; 4096]);
             src.resize(4096, 0);
             let ox = tri::trunc((self.raster_get[0] - xorig).floor());
@@ -7052,6 +7079,7 @@ impl Ctx {
             return Ok(());
         };
         if self.feedback.is_some() { return self.raster_feedback(1797.0); } // GL_DRAW_PIXEL_TOKEN
+        if self.selecting { self.selection_raster_image(w, h, true); return Ok(()); }
         // (MEASURED, golden opengl-32 other-calls-0: unzoomed, the image's first pixel at the
         // raster position rounded, halves up: GL.RASTER.POS)
         let (ox, oy) = ((rx + 0.5).floor() as i64, (ry + 0.5).floor() as i64);
