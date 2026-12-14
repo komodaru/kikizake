@@ -40,6 +40,9 @@ pub struct Draw {
     pub miter: f32,
     /// the logical palette selected
     pub palette: Palette,
+    /// the pixel position in a styled pen's dash cycle; MoveTo and Polyline reset it
+    /// (MEASURED, GDI.PEN.STYLE: connected segments continue the count)
+    pub dash: u32,
 }
 
 /// a DC's logical palette
@@ -55,7 +58,7 @@ pub enum Palette {
 impl Default for Draw {
     /// a new DC: the black pen, R2_COPYPEN, (0, 0), ALTERNATE, AD_COUNTERCLOCKWISE
     fn default() -> Draw {
-        Draw { pen: Pen::Plain { style: 0, width: 0, color: 0 }, rop2: 13, pos: (0, 0), polyfill: 1, arcdir: 1, map: Default::default(), path: Default::default(), align: 0, extra: 0, font: None, miter: 10.0, palette: Palette::Default }
+        Draw { pen: Pen::Plain { style: 0, width: 0, color: 0 }, rop2: 13, pos: (0, 0), polyfill: 1, arcdir: 1, map: Default::default(), path: Default::default(), align: 0, extra: 0, font: None, miter: 10.0, palette: Palette::Default, dash: 0 }
     }
 }
 
@@ -192,6 +195,41 @@ fn tie_up(dx: i32, dy: i32) -> bool {
     if dx.abs() >= dy.abs() { dy < 0 } else { dx < 0 }
 }
 
+
+/// the on/off pixel lengths of a cosmetic pen style's dash cycle, alternating from on
+/// (MEASURED, GDI.PEN.STYLE: 3 pixels per style unit — dash 18/6, dot 3/3,
+/// dashdot 9/6/3/6, dashdotdot 9/3/3/3/3/3)
+pub fn dash_pattern(style: i64) -> Option<&'static [u32]> {
+    match style {
+        1 => Some(&[18, 6]),
+        2 => Some(&[3, 3]),
+        3 => Some(&[9, 6, 3, 6]),
+        4 => Some(&[9, 3, 3, 3, 3, 3]),
+        _ => None,
+    }
+}
+/// the dash cycle of a cosmetic ExtCreatePen pen: the low four bits are the style, the type
+/// bits (0x10000) clear; PS_ALTERNATE alternates single pixels (MEASURED: golden style-7-*)
+/// — but unlike CreatePen's pens the gaps stay unpainted even in OPAQUE mode (golden style-8-2)
+fn cosmetic_ext(style: i64, width: i64) -> Option<&'static [u32]> {
+    if !is_cosmetic_ext(style, width) {
+        return None;
+    }
+    match style & 0xf {
+        1 => Some(&[18, 6]),
+        2 => Some(&[3, 3]),
+        3 => Some(&[9, 6, 3, 6]),
+        4 => Some(&[9, 3, 3, 3, 3, 3]),
+        8 => Some(&[1, 1]),
+        _ => None,
+    }
+}
+/// an ExtCreatePen pen with the type bits clear, a width of one pixel and a style the
+/// cosmetic machinery takes (everything but PS_USERSTYLE)
+fn is_cosmetic_ext(style: i64, width: i64) -> bool {
+    style & 0x10000 == 0 && matches!(width, 0 | 1) && style & 0xf != 7 && style & 0xf <= 8
+}
+
 impl Slot {
     /// the pen as a pixel value of this format, or why it is not modelled
     fn pen_value(&self) -> Res<Option<u32>> {
@@ -199,9 +237,13 @@ impl Slot {
             Pen::Null => Ok(None),
             Pen::Plain { style: 0, width: 0 | 1, color } => Ok(Some(self.solid_color(*color))),
             Pen::Plain { style: 5, .. } => Ok(None),
-            Pen::Plain { style: 1..=4, width: 0 | 1, .. } => Err(Fail::Unmodeled(open::GDI_PEN_STYLE)),
+            Pen::Plain { style: 1..=4, width: 0 | 1, color } => Ok(Some(self.solid_color(*color))),
             Pen::Plain { style: 6, width: 0 | 1, color } => Ok(Some(self.solid_color(*color))),
             Pen::Plain { .. } => Err(Fail::Unmodeled(open::GDI_PEN_WIDE)),
+            Pen::Ext { style, width, color } if is_cosmetic_ext(*style, *width) => Ok(match style & 0xf {
+                5 => None,
+                _ => Some(self.solid_color(*color)),
+            }),
             Pen::Ext { .. } => Err(Fail::Unmodeled(open::GDI_PEN_EXT)),
         }
     }
@@ -219,11 +261,52 @@ impl Slot {
             if self.ext.rop2 != 13 {
                 hit(clause::GDI_ROP2_TRUTH);
             }
-            for (x, y) in line_pixels(a, b) {
+            self.plot_pen(line_pixels(a, b), v);
+        }
+        Ok(())
+    }
+    /// a pixel sequence with the pen: solid for a plain pen, through the dash cycle for a
+    /// styled cosmetic one — the sequence order is the drawing direction the phase follows
+    pub fn plot_pen(&mut self, px: Vec<(i32, i32)>, v: u32) {
+        let (pattern, paint_gaps) = match &self.ext.pen {
+            Pen::Plain { style, width: 0 | 1, .. } => (dash_pattern(*style), true),
+            Pen::Ext { style, width, .. } => (cosmetic_ext(*style, *width), false),
+            _ => (None, true),
+        };
+        if let Some(pat) = pattern {
+            hit(clause::GDI_PEN_STYLE);
+            self.dash_line(px, v, pat, paint_gaps);
+        } else {
+            for (x, y) in px {
                 self.plot(x, y, v);
             }
         }
-        Ok(())
+    }
+    /// a pixel sequence with a styled cosmetic pen: each plotted pixel counts one position
+    /// of the dash cycle regardless of direction (MEASURED on diagonals); the gaps are the
+    /// background color in OPAQUE mode and untouched in TRANSPARENT
+    fn dash_line(&mut self, px: Vec<(i32, i32)>, v: u32, pat: &[u32], paint_gaps: bool) {
+        let period: u32 = pat.iter().sum();
+        let gap = self.solid_color(self.bk);
+        let opaque = paint_gaps && self.bkmode == 2;
+        for (x, y) in px {
+            let ph = self.ext.dash % period;
+            let mut acc = 0;
+            let mut on = true;
+            for (i, &len) in pat.iter().enumerate() {
+                if ph < acc + len {
+                    on = i % 2 == 0;
+                    break;
+                }
+                acc += len;
+            }
+            if on {
+                self.plot(x, y, v);
+            } else if opaque {
+                self.plot(x, y, gap);
+            }
+            self.ext.dash = self.ext.dash.wrapping_add(1);
+        }
     }
     /// a line between 28.4 points with the pen (GDI.LINE.GIQ)
     pub fn line_fix(&mut self, a: Fix28, b: Fix28) -> Res<()> {
@@ -232,10 +315,12 @@ impl Slot {
                 || a.0.min(b.0) > i64::from(self.s.w).saturating_mul(16) || a.1.min(b.1) > i64::from(self.s.h).saturating_mul(16) {
                 return Ok(());
             }
-            let Some(px) = giq_pixels(a, b) else { return Err(Fail::Bad) };
-            for (x, y) in px {
-                self.plot(x, y, v);
-            }
+            let Some(mut px) = giq_pixels(a, b) else { return Err(Fail::Bad) };
+            // a styled cosmetic pen counts its dash positions along the line, so the pixels
+            // are in the drawing direction (the scan order of giq_pixels is not)
+            let (dx, dy) = (i128::from(b.0 - a.0), i128::from(b.1 - a.1));
+            px.sort_by_key(|&(x, y)| i128::from(x) * dx + i128::from(y) * dy);
+            self.plot_pen(px, v);
         }
         Ok(())
     }
@@ -405,6 +490,7 @@ fn op_device(g: &mut Gdi, k: i64, op: &Op, out: &mut Vec<String>) -> Res<bool> {
         "moveto" => {
             let p = (n(op, 2)? as i32, n(op, 3)? as i32);
             hit(clause::GDI_POS_MOVE);
+            sl.ext.dash = 0;
             let old = std::mem::replace(&mut sl.ext.pos, p);
             out.push(format!("pos {} {}", old.0, old.1));
         }
@@ -424,6 +510,9 @@ fn op_device(g: &mut Gdi, k: i64, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                 hit(clause::GDI_LINE_POLYSHORT);
                 out.push("ret 0".into());
                 return Ok(true);
+            }
+            if t0 == "polyline" {
+                sl.ext.dash = 0;
             }
             let mut a = if t0 == "polyline" { p[0] } else { sl.ext.pos };
             for &b in &p[if t0 == "polyline" { 1 } else { 0 }..] {
@@ -505,11 +594,13 @@ fn op_device(g: &mut Gdi, k: i64, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                             hit(clause::GDI_SHAPE_RECTTHIN);
                         }
                         sl.fill_shape(l + 1, t + 1, r - 1, b - 1)?;
-                        let c = [(l, t), (r - 1, t), (r - 1, b - 1), (l, b - 1)];
+                        // MEASURED (GDI.PEN.STYLE): the dash cycle restarts at the outline,
+                        // whose pixel order begins at (r - 1, t) and goes counterclockwise —
+                        // the count keeps advancing into whatever is drawn next
+                        sl.ext.dash = 0;
+                        let c = [(r - 1, t), (l, t), (l, b - 1), (r - 1, b - 1)];
                         for i in 0..4 {
-                            for (x, y) in line_pixels(c[i], c[(i + 1) % 4]) {
-                                sl.plot(x, y, v);
-                            }
+                            sl.plot_pen(line_pixels(c[i], c[(i + 1) % 4]), v);
                         }
                     }
                 }
@@ -528,6 +619,7 @@ fn op_device(g: &mut Gdi, k: i64, op: &Op, out: &mut Vec<String>) -> Res<bool> {
             for (l, t, rr, b) in r.rects() {
                 sl.fill_with(l, t, rr, b, sl.ext.rop2, true)?;
             }
+            sl.ext.dash = 0;
             for i in 0..p.len() {
                 sl.line(p[i], p[(i + 1) % p.len()])?;
             }
@@ -537,6 +629,8 @@ fn op_device(g: &mut Gdi, k: i64, op: &Op, out: &mut Vec<String>) -> Res<bool> {
             let p = points(op, 2)?;
             let [a, b] = p[..] else { return Err(Fail::Bad) };
             let filled = !matches!(sl.brush, super::gdi::Brush::Null);
+            // MEASURED (GDI.PEN.STYLE): the shape restarts the dash cycle
+            sl.ext.dash = 0;
             super::gdipath::ellipse_shape(sl, a, b, filled)?;
             out.push("ret 1".into());
         }
@@ -544,6 +638,7 @@ fn op_device(g: &mut Gdi, k: i64, op: &Op, out: &mut Vec<String>) -> Res<bool> {
             let p = points(op, 2)?;
             let [a, b, wh] = p[..] else { return Err(Fail::Bad) };
             let filled = !matches!(sl.brush, super::gdi::Brush::Null);
+            sl.ext.dash = 0;
             super::gdipath::round_rect_shape(sl, a, b, wh, filled)?;
             out.push("ret 1".into());
         }
@@ -558,6 +653,11 @@ fn op_device(g: &mut Gdi, k: i64, op: &Op, out: &mut Vec<String>) -> Res<bool> {
             // MEASURED (lines poly-*, 14 of 14): each curve flattened in 28.4 as a path is
             // (GDI.PATH.FLATTENHFD), the points joined by 28.4 lines (GDI.LINE.GIQ)
             hit(clause::GDI_LINE_BEZIER);
+            // MEASURED (GDI.PEN.STYLE): PolyBezier restarts the dash cycle like Polyline,
+            // PolyBezierTo continues it like PolylineTo
+            if !to {
+                sl.ext.dash = 0;
+            }
             let mut at = if to { sl.ext.pos } else { pts[0] };
             for c in pts[pts.len() - n..].chunks(3) {
                 let q = [at, c[0], c[1], c[2]].map(|v| (v.0 * 16, v.1 * 16));

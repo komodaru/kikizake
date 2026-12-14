@@ -841,3 +841,51 @@ proptest! {
         }
     }
 }
+
+/// a styled cosmetic pen's dash cycle is in the pixels, not the calls (GDI.PEN.STYLE): a
+/// collinear line drawn in two LineTo steps lights the same pixels as the whole line at once -
+/// the phase just keeps counting - while a MoveTo in between restarts the cycle, so the
+/// second part's first pixel is lit again whatever the phase reached before it.
+#[test]
+fn dash_phase_counts_pixels_not_calls() {
+    for style in 1..=4 {
+        for (dx, dy) in [(1, 0), (0, 1), (1, 1), (2, 1), (1, -2)] {
+            for cut in 1..12 {
+                let end = (12 * dx, 12 * dy);
+                let mid = (cut * dx, cut * dy);
+                let (sx, sy) = (4, if dy < 0 { 34 } else { 4 });
+                let pre = format!("case c
+dib 0 40 40 24
+pen 0 {style} 1 #ffffff
+bkmode 0 1
+moveto 0 {sx} {sy}
+");
+                let whole = run_case(&parse_cases(&format!("{pre}lineto 0 {} {}
+dump 0
+end
+", sx + end.0, sy + end.1))[0]).expect("whole");
+                let split = run_case(&parse_cases(&format!("{pre}lineto 0 {} {}
+lineto 0 {} {}
+dump 0
+end
+", sx + mid.0, sy + mid.1, sx + end.0, sy + end.1))[0]).expect("split");
+                let pix = |out: &[String]| -> Vec<String> {
+                    let i = out.iter().position(|l| l.starts_with("px ")).unwrap();
+                    out[i..].to_vec()
+                };
+                assert_eq!(pix(&whole), pix(&split), "style {style} dir ({dx}, {dy}) cut {cut}: the continued phase differs");
+                let restarted = run_case(&parse_cases(&format!("{pre}lineto 0 {} {}
+moveto 0 {} {}
+lineto 0 {} {}
+dump 0
+end
+", sx + mid.0, sy + mid.1, sx + mid.0, sy + mid.1, sx + end.0, sy + end.1))[0]).expect("restarted");
+                // the restarted cycle begins on: the pixel at the MoveTo point is lit
+                let i = restarted.iter().position(|l| l.starts_with("px ")).unwrap();
+                let row = &restarted[i + 1 + (sy + mid.1) as usize];
+                assert!(row[(sx + mid.0) as usize * 6..(sx + mid.0) as usize * 6 + 6] != *"000000",
+                    "style {style} dir ({dx}, {dy}) cut {cut}: the restarted cycle does not begin on");
+            }
+        }
+    }
+}

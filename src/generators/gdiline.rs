@@ -196,5 +196,77 @@ pub fn lines() -> String {
         let (x1, y1) = (x0 + r.range(2, 33), y0 + r.range(2, 33));
         writeln!(s, "case ellbig-{i}\ndib 0 64 64 8\npen 0 null\nbrush 0 solid #ffffff\nellipse 0 {x0} {y0} {x1} {y1}\ndump 0\nend");
     }
+    // styled cosmetic pens on shapes and curves: the dash cycle restarts at each shape,
+    // the pixel count carries into whatever is drawn next without a MoveTo (GDI.PEN.STYLE)
+    for (name, body) in [
+        ("dash-rect", "rectangle 0 2 2 20 16"),
+        ("dash-poly", "polygon 0 2 2 19 2 19 15 2 15"),
+        ("dash-ellipse", "ellipse 0 4 4 36 26"),
+        ("dash-bezier", "polybezier 0 2 12 10 4 20 20 30 12"),
+    ] {
+        writeln!(s, "case {name}");
+        writeln!(s, "dib 0 40 30 24
+pen 0 1 1 #ff0000
+brush 0 null
+bkmode 0 1");
+        writeln!(s, "{body}
+dump 0
+end");
+        // the same shape after a four pixel line: identical outlines, the cycle restarted
+        writeln!(s, "case {name}-after-line");
+        writeln!(s, "dib 0 40 30 24
+pen 0 1 1 #ff0000
+brush 0 null
+bkmode 0 1");
+        writeln!(s, "moveto 0 2 28
+lineto 0 6 28
+{body}
+dump 0
+end");
+    }
+    // the shape's pixels keep counting after the outline ends: the continued line starts
+    // where the perimeter left the cycle
+    writeln!(s, "case dash-line-after-rect");
+    writeln!(s, "dib 0 40 30 24
+pen 0 1 1 #ff0000
+brush 0 null
+bkmode 0 1");
+    writeln!(s, "moveto 0 2 28
+lineto 0 6 28
+rectangle 0 2 2 20 16
+lineto 0 30 28
+dump 0
+end");
+    // PolylineTo and PolyBezierTo continue the cycle where Polyline and PolyBezier restart it
+    writeln!(s, "case dash-bezierto-cont");
+    writeln!(s, "dib 0 40 30 24
+pen 0 1 1 #ff0000
+bkmode 0 1");
+    writeln!(s, "moveto 0 2 12
+lineto 0 5 12
+polybezierto 0 10 4 20 20 30 12
+dump 0
+end");
+    // pixels off the surface count in the cycle too: the line from x -30 shows the phase of 30
+    writeln!(s, "case dash-offscreen");
+    writeln!(s, "dib 0 40 20 24
+pen 0 1 1 #ff0000
+bkmode 0 1");
+    writeln!(s, "moveto 0 -30 10
+lineto 0 20 10
+dump 0
+end");
+    // the dash of an opaque CreatePen pen fills its gaps; an ExtCreatePen cosmetic one does not
+    for (name, pen) in [("dash-opaque", "pen 0 1 1 #ff0000"), ("dash-extpen-opaque", "extpen 0 1 1 #ff0000")] {
+        writeln!(s, "case {name}");
+        writeln!(s, "dib 0 40 20 24
+{pen}
+bk 0 #00ff00
+bkmode 0 2");
+        writeln!(s, "moveto 0 2 10
+lineto 0 38 10
+dump 0
+end");
+    }
     s
 }

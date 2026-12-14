@@ -12960,3 +12960,121 @@ brush 0 solid #ffffff
 ellipse 0 15 30 30 63
 dump 0
 end
+case dash-rect
+dib 0 40 30 24
+pen 0 1 1 #ff0000
+brush 0 null
+bkmode 0 1
+rectangle 0 2 2 20 16
+dump 0
+end
+case dash-rect-after-line
+dib 0 40 30 24
+pen 0 1 1 #ff0000
+brush 0 null
+bkmode 0 1
+moveto 0 2 28
+lineto 0 6 28
+rectangle 0 2 2 20 16
+dump 0
+end
+case dash-poly
+dib 0 40 30 24
+pen 0 1 1 #ff0000
+brush 0 null
+bkmode 0 1
+polygon 0 2 2 19 2 19 15 2 15
+dump 0
+end
+case dash-poly-after-line
+dib 0 40 30 24
+pen 0 1 1 #ff0000
+brush 0 null
+bkmode 0 1
+moveto 0 2 28
+lineto 0 6 28
+polygon 0 2 2 19 2 19 15 2 15
+dump 0
+end
+case dash-ellipse
+dib 0 40 30 24
+pen 0 1 1 #ff0000
+brush 0 null
+bkmode 0 1
+ellipse 0 4 4 36 26
+dump 0
+end
+case dash-ellipse-after-line
+dib 0 40 30 24
+pen 0 1 1 #ff0000
+brush 0 null
+bkmode 0 1
+moveto 0 2 28
+lineto 0 6 28
+ellipse 0 4 4 36 26
+dump 0
+end
+case dash-bezier
+dib 0 40 30 24
+pen 0 1 1 #ff0000
+brush 0 null
+bkmode 0 1
+polybezier 0 2 12 10 4 20 20 30 12
+dump 0
+end
+case dash-bezier-after-line
+dib 0 40 30 24
+pen 0 1 1 #ff0000
+brush 0 null
+bkmode 0 1
+moveto 0 2 28
+lineto 0 6 28
+polybezier 0 2 12 10 4 20 20 30 12
+dump 0
+end
+case dash-line-after-rect
+dib 0 40 30 24
+pen 0 1 1 #ff0000
+brush 0 null
+bkmode 0 1
+moveto 0 2 28
+lineto 0 6 28
+rectangle 0 2 2 20 16
+lineto 0 30 28
+dump 0
+end
+case dash-bezierto-cont
+dib 0 40 30 24
+pen 0 1 1 #ff0000
+bkmode 0 1
+moveto 0 2 12
+lineto 0 5 12
+polybezierto 0 10 4 20 20 30 12
+dump 0
+end
+case dash-offscreen
+dib 0 40 20 24
+pen 0 1 1 #ff0000
+bkmode 0 1
+moveto 0 -30 10
+lineto 0 20 10
+dump 0
+end
+case dash-opaque
+dib 0 40 20 24
+pen 0 1 1 #ff0000
+bk 0 #00ff00
+bkmode 0 2
+moveto 0 2 10
+lineto 0 38 10
+dump 0
+end
+case dash-extpen-opaque
+dib 0 40 20 24
+extpen 0 1 1 #ff0000
+bk 0 #00ff00
+bkmode 0 2
+moveto 0 2 10
+lineto 0 38 10
+dump 0
+end
