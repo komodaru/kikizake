@@ -9074,7 +9074,7 @@ case convert-8-from-16
 ret 1
 px 0 7 5 8
 ba292b778705dd
-9256ee1f6ad3da
+9200ee1f6ad3da
 1088316e729bea
 f9c6af752a2a1d
 9876b53f7f4dad
@@ -9093,12 +9093,12 @@ px 0 7 5 8
 911ac9ad4dc631
 e61566296dbcb7
 bbd546ae05e736
-32a5bb42c30e51
+32a5bb42c30051
 case convert-8-from-32
 ret 1
 px 0 7 5 8
 f65552674f6dd0
-06f532b413c306
+00f532b413c300
 6db74fbbdb4d05
 6b4d3d79e68229
 1b5893d8b09107
@@ -12870,6 +12870,26 @@ case dibparam-h257
 pixel 000000
 case dibparam-h1024
 pixel 000000
+case dibparam-size31
+dib failed 87
+bad line 14203
+case dibparam-sizemid
+dib failed 87
+bad line 14207
+case dibparam-size32
+dib failed 0
+bad line 14211
+case dibparam-size24
+dib failed 87
+bad line 14215
+case dibparam-sizewide
+dib failed 87
+bad line 14219
+case dibparam-hneg
+pixel 000000
+case dibparam-hnegsize
+dib failed 87
+bad line 14227
 case dibparam-565-1
 pixel 000000
 case dibparam-565-4
@@ -12880,7 +12900,7 @@ case dibparam-565-16
 pixel 000000
 case dibparam-565-24
 dib failed 0
-bad line 14219
+bad line 14247
 case dibparam-565-32
 pixel 000000
 case dibparam-565-32-draw
