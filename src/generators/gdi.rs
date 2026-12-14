@@ -197,6 +197,20 @@ pub fn gdi() -> String {
     for h in [0, 257, 1024] {
         writeln!(s, "case dibparam-h{h}\ndib 0 4 {h} 8\ngetpixel 0 0 0\nend");
     }
+    // the byte-size bound stride x |height| < 2^31 (GDI.DIB.PARAMS): at exactly 2^31 the
+    // creation fails setting the last error 57, inside [2^31, 2^32) the same, past 2^32 the
+    // error untouched — and the validation is sign-independent in the height
+    for (n, w, h, bpp) in [
+        ("size31", 1024, 524288, 32),
+        ("sizemid", 1024, 600000, 32),
+        ("size32", 1024, 1048576, 32),
+        ("size24", 4, 178956971, 24),
+        ("sizewide", 536870912, 1, 32),
+    ] {
+        writeln!(s, "case dibparam-{n}\ndib 0 {w} {h} {bpp}\ngetpixel 0 0 0\nend");
+    }
+    writeln!(s, "case dibparam-hneg\ndib 0 4 -2 8 bu\ngetpixel 0 0 0\nend");
+    writeln!(s, "case dibparam-hnegsize\ndib 0 4 -178956971 24 bu\ngetpixel 0 0 0\nend");
     for bpp in [1, 4, 8, 16, 24, 32] {
         writeln!(s, "case dibparam-565-{bpp}\ndib 0 4 2 {bpp} 565\ngetpixel 0 0 0\nend");
     }
