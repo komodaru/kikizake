@@ -28,12 +28,13 @@ class Rules(unittest.TestCase):
         self.assertEqual(list(windows.architectures("case both")), ["32", "64"])
 
     def test_case_quality(self):
-        for value in ["out differ", "out golden", "out same", "out unknown"]:
+        for value in ["out golden", "out same", "out unknown"]:
             with self.assertRaises(ValueError):
                 windows.trace_rows([(1, value), (2, "Arc(1) = 1")])
         self.assertEqual(windows.trace_rows([(1, "bad 3"), (2, "Arc(1) = 0")]), [])
         self.assertEqual(windows.trace_rows([(1, "Arc(1) = ?")]), [])
         self.assertEqual(windows.trace_rows([(1, "Arc(1) = 0"), (2, "out truncated")])[0][-1], "truncated")
+        self.assertEqual(windows.trace_rows([(1, "Arc(1) = 0"), (2, "out differ")])[0][-1], "differ")
         self.assertEqual(windows.trace_rows([(1, "Arc(1) = 0")])[0][-1], "same")
 
     def test_stale_input_is_rejected(self):

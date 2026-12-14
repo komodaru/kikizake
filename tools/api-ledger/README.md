@@ -36,7 +36,10 @@ coverage. Static matching skips runner/main.c, may include inactive branches and
 can miss computed names or vtable slots. The existing model and formal tests run separately.
 
 * `same` uses a returned call from a Windows shirusu case whose output matched the
-  plain run. Case-level `truncated` and `repeated` records remain visible separately.
+  plain run. Case-level `truncated`, `repeated` and `differ` records remain visible separately:
+  a `differ` case is one whose output matched neither the plain run nor any repeat
+  capture (Windows genuinely varies there, as in the 8-bit gradient dithering), so its
+  calls are partial evidence only and never count toward coverage.
   The recorder revision, source hash, case hash and case order must match. See
   [the recorder checks](../../tests/calls.rs) for argument and cross-architecture tests.
 * `golden` pairs a command and distinctive result in the same Windows case using

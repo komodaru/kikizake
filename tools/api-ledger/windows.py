@@ -104,7 +104,7 @@ def check_header(header, name, digest, case_hash, recorder):
         or items.get("cases") != case_hash
         or items.get("shirusu") != recorder
         or items.get("other") != "0"
-        or items.get("stdout") not in ("same", "repeated", "truncated")
+        or items.get("stdout") not in ("same", "repeated", "truncated", "differ")
         or int(items["events"]) <= 0
     ):
         raise ValueError(f"stale or invalid Windows trace {name}")
@@ -115,7 +115,7 @@ def trace_rows(lines):
     events = []
     for line, value in lines:
         if value.startswith("out "):
-            if value not in ("out truncated", "out repeated") or quality != "same":
+            if value not in ("out truncated", "out repeated", "out differ") or quality != "same":
                 raise ValueError(f"invalid or conflicting Windows output marker at line {line}")
             quality = value.split()[1]
         elif value.startswith("bad "):

@@ -50,7 +50,7 @@ for(const s of [...new Set(D.rows.map(r=>r[0]))].sort())$('ns').add(new Option(s
 for(let i=4;i>=0;i--)$('state').add(new Option(D.tags[i],i));
 const order=D.rows.sort((a,b)=>b[4]-a[4]),terms=order.map(r=>r.slice(0,4).join(' ').toLowerCase());
 const arch=x=>/same|golden/.test(x);
-const label={same:'呼び出しと戻り値を記録',golden:'入力と固有の実機出力を照合',truncated:'出力に欠落あり',repeated:'再実行時に一致'};
+const label={same:'呼び出しと戻り値を記録',golden:'入力と固有の実機出力を照合',truncated:'出力に欠落あり',repeated:'再実行時に一致',differ:'実行ごとに出力が変動'};
 function show(r){
  const [g,t,n,d,s,a,b,loc,count]=r,id=['Windows.Win32',g,t,n].filter(Boolean).join('.'),p=$('body');p.replaceChildren();
  el(p,'h2',id);el(p,'p',D.tags[s]+'　/　'+(d||t)+'　/　定義 '+count+' 件');link(p,'runner の参照箇所',loc);
