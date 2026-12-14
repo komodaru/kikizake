@@ -2121,6 +2121,9 @@ impl Gl {
                 // commands run in selection and feedback as elsewhere, hits and tokens unchanged)
                 || (matches!(cmd, CtxOp::Gltex)
                     || (matches!(cmd, CtxOp::Gl) && matches!(name, Some("glBindTexture" | "glTexParameteri" | "glTexParameterf" | "glTexEnvi" | "glTexEnvf"))))
+                // (MEASURED, glselv probes of issue #666: pixel storage and transfer, the masks,
+                // the scissor and attribute stacks do not touch hits or tokens)
+                || (matches!(cmd, CtxOp::Gl) && matches!(name, Some("glPixelStorei" | "glPixelTransferf" | "glColorMask" | "glDepthMask" | "glStencilMask" | "glScissor" | "glPushAttrib" | "glPopAttrib")))
                 || (ctx.feedback.is_some() && matches!(cmd, CtxOp::Gl) && name.is_some_and(|n| matches!(n, "glBegin" | "glRectf" | "glRecti" | "glEdgeFlag" | "glPolygonMode" | "glShadeModel" | "glFrontFace" | "glTranslatef" | "glCopyPixels" | "glRasterPos2f" | "glRasterPos2i" | "glRasterPos4f" | "glEnable" | "glDisable" | "glPushMatrix" | "glPopMatrix" | "glRotatef" | "glScalef" | "glFrustum" | "glMatrixMode" | "glLoadIdentity" | "glOrtho") || BEGIN_OK.contains(&n)))
                 // (MEASURED, glpix2 probes of issue #666: images, bitmaps and copies hit in
                 // selection when their span reaches the window)

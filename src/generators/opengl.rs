@@ -4028,6 +4028,46 @@ glr glRenderMode i i 0x1c00
 globuf u 16
 glerr
 end");
+    // pixel storage, transfer, masks, scissor and attribute stacks in selection:
+    // none of them touches the hits (GL.SELECT.INTERACTION)
+    head(s, "gap-select-22", 32);
+    writeln!(s, "glp glSelectBuffer i 64 obuf
+glr glRenderMode i i 0x1c02
+gl glPixelStorei 0xcf5 4
+gl glPixelStorei 0xd05 1
+gl glPixelTransferf 0xd14 1.5
+gl glPixelTransferf 0xd15 0.5
+gl glColorMask 0 0 0 0
+gl glDepthMask 0
+gl glStencilMask 0
+gl glEnable 0xc11
+gl glScissor 0 0 2 2
+gl glInitNames
+gl glPushName 7
+gl glRasterPos2f 4 4
+gldraw 2 2 0x1908 0x1401 5 16
+gl glLoadName 8
+gl glPushMatrix
+gl glTranslatef 20 20 0
+gl glBegin 4
+gl glVertex2f 9 9
+gl glVertex2f 14 9
+gl glVertex2f 9 14
+gl glEnd
+gl glPopMatrix
+gl glLoadName 9
+gl glPushAttrib 65535
+gl glColorMask 1 1 1 1
+gl glPopAttrib
+gl glBegin 4
+gl glVertex2f 3 3
+gl glVertex2f 6 3
+gl glVertex2f 3 6
+gl glEnd
+glr glRenderMode i i 0x1c00
+globuf u 16
+glerr
+end");
     // texture state in selection: uploads, parameters and environment run as elsewhere,
     // the hits unchanged, the enable surviving the mode (GL.SELECT.INTERACTION)
     head(s, "gap-select-13", 32);

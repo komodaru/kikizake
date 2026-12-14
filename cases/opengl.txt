@@ -117636,6 +117636,50 @@ glr glRenderMode i i 0x1c00
 globuf u 16
 glerr
 end
+case gap-select-22
+glctx 32 choose 0x38 0 32 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+glp glSelectBuffer i 64 obuf
+glr glRenderMode i i 0x1c02
+gl glPixelStorei 0xcf5 4
+gl glPixelStorei 0xd05 1
+gl glPixelTransferf 0xd14 1.5
+gl glPixelTransferf 0xd15 0.5
+gl glColorMask 0 0 0 0
+gl glDepthMask 0
+gl glStencilMask 0
+gl glEnable 0xc11
+gl glScissor 0 0 2 2
+gl glInitNames
+gl glPushName 7
+gl glRasterPos2f 4 4
+gldraw 2 2 0x1908 0x1401 5 16
+gl glLoadName 8
+gl glPushMatrix
+gl glTranslatef 20 20 0
+gl glBegin 4
+gl glVertex2f 9 9
+gl glVertex2f 14 9
+gl glVertex2f 9 14
+gl glEnd
+gl glPopMatrix
+gl glLoadName 9
+gl glPushAttrib 65535
+gl glColorMask 1 1 1 1
+gl glPopAttrib
+gl glBegin 4
+gl glVertex2f 3 3
+gl glVertex2f 6 3
+gl glVertex2f 3 6
+gl glEnd
+glr glRenderMode i i 0x1c00
+globuf u 16
+glerr
+end
 case gap-select-13
 glctx 32 choose 0x38 0 32 0 0 32 8
 gl glMatrixMode 0x1701
