@@ -106,8 +106,12 @@ static void op_dib(void) {
     s->bmp = CreateDIBSection(s->dc, (BITMAPINFO *)&bi, DIB_RGB_COLORS, (void **)&s->bits, NULL, 0);
     if (!s->bmp) { out("dib failed %lu\n", GetLastError()); DeleteDC(s->dc); s->dc = NULL; return; }
     s->oldbmp = SelectObject(s->dc, s->bmp);
-    s->w = w; s->h = h; s->bpp = bpp; s->stride = ((w * bpp + 31) / 32) * 4;
-    memset(s->bits, 0, s->stride * h);
+    /* (the case's height may be negative — the sign reaching the API is the td/bu composition;
+     * the memory layout follows the sign that was passed, the bookkeeping its magnitude) */
+    int ah = h < 0 ? -h : h;
+    s->topdown = bi.h.biHeight < 0;
+    s->w = w; s->h = ah; s->bpp = bpp; s->stride = ((w * bpp + 31) / 32) * 4;
+    memset(s->bits, 0, s->stride * ah);
 }
 
 /* fill <slot> <seed>: every byte of the pixel buffer from xorshift32 (SPEC.md) */

@@ -39,6 +39,31 @@ end
 "))[0]).expect("dib");
         assert_eq!(out.iter().any(|l| l == "dib failed 0"), !ok, "565 bpp {bpp}: {out:?}");
     }
+    // the byte-size bound stride x |height| < 2^31, no overflow in the product: at exactly
+    // 2^31 the creation fails setting the last error 57, past 2^32 the error stays zero —
+    // and the validation is sign-independent in the height
+    for (w, h, bpp, err) in [
+        (1024, 524288, 32, 57),   // stride 4096 x h = exactly 2^31
+        (1024, 600000, 32, 57),   // inside [2^31, 2^32)
+        (1024, 1048576, 32, 0),   // exactly 2^32
+        (1024, 2000000, 32, 0),   // past 2^32
+        (4, 178956971, 24, 57),   // odd stride 12 reaching the bound
+        (536870912, 1, 32, 57),   // the stride itself exactly 2^31
+        (4, -178956971, 24, 57),  // the negative magnitude fails the same
+    ] {
+        let out = run_case(&parse_cases(&format!("case c
+dib 0 {w} {h} {bpp}
+end
+"))[0]).expect("dib");
+        assert!(out.iter().any(|l| l == &format!("dib failed {err}")), "{w}x{h} bpp{bpp}: {out:?}");
+    }
+    // a negative height creates fine — top-down, the validation sign-independent
+    let out = run_case(&parse_cases("case c
+dib 0 4 -2 8 bu
+getpixel 0 0 0
+end
+")[0]).expect("dib");
+    assert!(out.iter().any(|l| l == "pixel 000000"), "{out:?}");
     // the 565 masks on 32 bpp: a red brush writes the 565 value 0xf800 in the low bytes
     let out = run_case(&parse_cases("case c
 dib 0 2 1 32 565

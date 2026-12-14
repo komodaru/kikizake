@@ -14198,6 +14198,34 @@ case dibparam-h1024
 dib 0 4 1024 8
 getpixel 0 0 0
 end
+case dibparam-size31
+dib 0 1024 524288 32
+getpixel 0 0 0
+end
+case dibparam-sizemid
+dib 0 1024 600000 32
+getpixel 0 0 0
+end
+case dibparam-size32
+dib 0 1024 1048576 32
+getpixel 0 0 0
+end
+case dibparam-size24
+dib 0 4 178956971 24
+getpixel 0 0 0
+end
+case dibparam-sizewide
+dib 0 536870912 1 32
+getpixel 0 0 0
+end
+case dibparam-hneg
+dib 0 4 -2 8 bu
+getpixel 0 0 0
+end
+case dibparam-hnegsize
+dib 0 4 -178956971 24 bu
+getpixel 0 0 0
+end
 case dibparam-565-1
 dib 0 4 2 1 565
 getpixel 0 0 0
