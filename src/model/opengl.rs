@@ -574,6 +574,7 @@ pub struct Ctx {
     pub pf: Pfd,
     pub err: u32,
     pub in_begin: Option<u32>,
+    font_silent: bool,
     pub caps: std::collections::BTreeMap<u32, bool>,
     pub mode: u32,
     /// the matrix stacks, column-major, the top last: modelview, projection, texture
@@ -983,6 +984,7 @@ impl Ctx {
             pf,
             err: NO_ERROR,
             in_begin: None,
+            font_silent: false,
             caps,
             mode: MODELVIEW,
             stacks: [Stack::new(), Stack::new(), Stack::new()],
@@ -5880,6 +5882,7 @@ impl Ctx {
             pf: _,
             err: _,
             in_begin: _,
+            font_silent: _,
             stacks: _,
             attrib: _,
             acc: _,
@@ -6545,7 +6548,12 @@ impl Ctx {
 
     fn font_bitmap(&mut self, line: &list::Line) -> Res<()> {
         let saved = std::mem::replace(&mut self.unpack, line.unpack.ok_or(Fail::Bad)?);
+        // (MEASURED, glbitl probes of issue #666: a bitmap executed during font generation
+        // feeds back and rasterizes, but does not hit in selection, though a bitmap in a
+        // user's list hits as the immediate command does)
+        let silent = std::mem::replace(&mut self.font_silent, true);
         let result = self.bitmap(&line.tok);
+        self.font_silent = silent;
         self.unpack = saved;
         result
     }
@@ -6568,8 +6576,9 @@ impl Ctx {
         }
         let Some([rx, ry, z]) = self.raster else { return Ok(()) };
         if self.feedback.is_some() { self.raster_feedback(1796.0)?; } // GL_BITMAP_TOKEN
-        else if self.selecting { self.selection_raster_image(w, h, false); }
-        else if w > 0 && h > 0 && ty != "null" {
+        else if self.selecting {
+            if !self.font_silent { self.selection_raster_image(w, h, false); }
+        } else if w > 0 && h > 0 && ty != "null" {
             let mut src = array::glp_bytes(t)?.unwrap_or_else(|| vec![0xcc; 4096]);
             src.resize(4096, 0);
             let ox = tri::trunc((self.raster_get[0] - xorig).floor());
