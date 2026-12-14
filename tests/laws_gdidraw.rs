@@ -40,16 +40,18 @@ end
         assert_eq!(out.iter().any(|l| l == "dib failed 0"), !ok, "565 bpp {bpp}: {out:?}");
     }
     // the byte-size bound stride x |height| < 2^31, no overflow in the product: at exactly
-    // 2^31 the creation fails setting the last error 57, past 2^32 the error stays zero —
+    // 2^31 the creation fails setting the last error machine-dependently (8 on x86, 87 on
+    // x64 of windows-2025), past 2^32 the error stays zero —
     // and the validation is sign-independent in the height
+    let mid = if kikizake::model::arch() == 32 { 8 } else { 87 };
     for (w, h, bpp, err) in [
-        (1024, 524288, 32, 57),   // stride 4096 x h = exactly 2^31
-        (1024, 600000, 32, 57),   // inside [2^31, 2^32)
-        (1024, 1048576, 32, 0),   // exactly 2^32
-        (1024, 2000000, 32, 0),   // past 2^32
-        (4, 178956971, 24, 57),   // odd stride 12 reaching the bound
-        (536870912, 1, 32, 57),   // the stride itself exactly 2^31
-        (4, -178956971, 24, 57),  // the negative magnitude fails the same
+        (1024, 524288, 32, mid),   // stride 4096 x h = exactly 2^31
+        (1024, 600000, 32, mid),   // inside [2^31, 2^32)
+        (1024, 1048576, 32, 0),    // exactly 2^32
+        (1024, 2000000, 32, 0),    // past 2^32
+        (4, 178956971, 24, mid),   // odd stride 12 reaching the bound
+        (536870912, 1, 32, mid),   // the stride itself exactly 2^31
+        (4, -178956971, 24, mid),  // the negative magnitude fails the same
     ] {
         let out = run_case(&parse_cases(&format!("case c
 dib 0 {w} {h} {bpp}

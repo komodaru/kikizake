@@ -687,7 +687,7 @@ impl Gdi {
                 // to); at exactly 2^31 the creation already fails. Below the bound the
                 // allocation itself is the only limit, memory-bound and so environment-dependent
                 // (16384 x 16384 creates fine). The failure in [2^31, 2^32) sets the last error
-                // 57, past 2^32 it leaves the error untouched.
+                // machine-dependent (8 on x86, 87 on x64 of windows-2025, 57 on some versions), past 2^32 it leaves the error untouched.
                 hit(clause::GDI_DIB_PARAMS);
                 if bpp == 2 {
                     hit(clause::GDI_DIB_TWOBIT);
@@ -701,7 +701,7 @@ impl Gdi {
                 let size = stride * h.unsigned_abs();
                 if size >= 1 << 31 {
                     *slot = None;
-                    let err = if size < 1 << 32 { 57 } else { 0 };
+                    let err = if size >= 1 << 32 { 0 } else if crate::model::arch() == 32 { 8 } else { 87 };
                     out.push(format!("dib failed {err}"));
                     return Ok(true);
                 }
