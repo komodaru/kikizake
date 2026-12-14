@@ -3790,6 +3790,18 @@ fn gaps(s: &mut String) {
         head(s, &format!("gap-select-{}", k.wrapping_add(1)), 32);
         writeln!(s, "glp glFeedbackBuffer ii 128 {ty} obuf\nglr glRenderMode i i 0x1c01\ngl glPassThrough 3.5\n{tri}\ngl glBegin 1\ngl glVertex2f 1 15\ngl glVertex2f 15 1\ngl glEnd\ngl glBegin 0\ngl glVertex2f 8 8\ngl glEnd\ngl glRasterPos2f 3 3\ngldraw 1 1 0x1908 0x1401 1 4\nglr glRenderMode i i 0x1c00\nglobuf f 96\nglerr\nend");
     }
+    // vertex arrays in selection and feedback: the hits and tokens of the lines they expand to
+    // (GL.SELECT.INTERACTION)
+    head(s, "gap-select-6", 32);
+    writeln!(s, "glp glVertexPointer iii 2 0x1406 0 f 2 2 13 4 6 13 1 15\ngl glEnableClientState 0x8074\nglp glSelectBuffer i 64 obuf\nglr glRenderMode i i 0x1c02\ngl glInitNames\ngl glPushName 7\ngl glDrawArrays 4 0 3\ngl glLoadName 8\nglp glDrawElements iii 1 2 0x1403 us 3 0\ngl glPushClientAttrib 2\ngl glDisableClientState 0x8074\ngl glPopClientAttrib\ngl glBegin 0\ngl glArrayElement 3\ngl glEnd\nglr glRenderMode i i 0x1c00\nglobuf u 20\nglerr\nend");
+    // display lists in selection: the compiled arrays read at compile time, a name pushed in a
+    // list staying pushed (GL.SELECT.INTERACTION)
+    head(s, "gap-select-7", 32);
+    writeln!(s, "glp glVertexPointer iii 2 0x1406 0 f 2 2 13 4 6 13\ngl glEnableClientState 0x8074\ngl glNewList 1 0x1300\ngl glDrawArrays 4 0 3\ngl glEndList\ngl glNewList 2 0x1300\ngl glPushName 9\ngl glCallList 1\ngl glEndList\nglp glVertexPointer iii 2 0x1406 0 f 20 20 24 20 22 24\nglp glSelectBuffer i 64 obuf\nglr glRenderMode i i 0x1c02\ngl glInitNames\ngl glPushName 7\ngl glCallList 2\ngl glLoadName 8\ngl glCallList 1\nglr glRenderMode i i 0x1c00\nglobuf u 20\nglerr\nend");
+    // vertex arrays in feedback: glDrawArrays, glArrayElement in glBegin, glDrawElements
+    // (GL.SELECT.INTERACTION)
+    head(s, "gap-select-8", 32);
+    writeln!(s, "glp glVertexPointer iii 2 0x1406 0 f 2 2 13 4 6 13\ngl glEnableClientState 0x8074\nglp glFeedbackBuffer ii 128 1536 obuf\nglr glRenderMode i i 0x1c01\ngl glPassThrough 3.5\ngl glDrawArrays 4 0 3\ngl glBegin 1\ngl glArrayElement 0\ngl glArrayElement 1\ngl glEnd\nglp glDrawElements iii 4 3 0x1401 b 0 1 2\nglr glRenderMode i i 0x1c00\nglobuf f 60\nglerr\nend");
     // lights and materials: each parameter set and read back, a lit triangle (GL.LIGHT.STATE)
     head(s, "gap-light-0", 32);
     writeln!(s, "glq glGetLightfv ii 0x4001 0x1201 f 4\nglq glGetLightfv ii 0x4000 0x1203 f 4\nglq glGetLightiv ii 0x4000 0x1206 i 1\nglq glGetMaterialfv ii 0x404 0x1601 f 1\nglq glGetMaterialfv ii 0x404 0x1201 f 4");

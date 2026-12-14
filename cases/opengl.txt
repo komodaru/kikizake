@@ -117230,6 +117230,82 @@ glr glRenderMode i i 0x1c00
 globuf f 96
 glerr
 end
+case gap-select-6
+glctx 32 choose 0x38 0 32 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+glp glVertexPointer iii 2 0x1406 0 f 2 2 13 4 6 13 1 15
+gl glEnableClientState 0x8074
+glp glSelectBuffer i 64 obuf
+glr glRenderMode i i 0x1c02
+gl glInitNames
+gl glPushName 7
+gl glDrawArrays 4 0 3
+gl glLoadName 8
+glp glDrawElements iii 1 2 0x1403 us 3 0
+gl glPushClientAttrib 2
+gl glDisableClientState 0x8074
+gl glPopClientAttrib
+gl glBegin 0
+gl glArrayElement 3
+gl glEnd
+glr glRenderMode i i 0x1c00
+globuf u 20
+glerr
+end
+case gap-select-7
+glctx 32 choose 0x38 0 32 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+glp glVertexPointer iii 2 0x1406 0 f 2 2 13 4 6 13
+gl glEnableClientState 0x8074
+gl glNewList 1 0x1300
+gl glDrawArrays 4 0 3
+gl glEndList
+gl glNewList 2 0x1300
+gl glPushName 9
+gl glCallList 1
+gl glEndList
+glp glVertexPointer iii 2 0x1406 0 f 20 20 24 20 22 24
+glp glSelectBuffer i 64 obuf
+glr glRenderMode i i 0x1c02
+gl glInitNames
+gl glPushName 7
+gl glCallList 2
+gl glLoadName 8
+gl glCallList 1
+glr glRenderMode i i 0x1c00
+globuf u 20
+glerr
+end
+case gap-select-8
+glctx 32 choose 0x38 0 32 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+glp glVertexPointer iii 2 0x1406 0 f 2 2 13 4 6 13
+gl glEnableClientState 0x8074
+glp glFeedbackBuffer ii 128 1536 obuf
+glr glRenderMode i i 0x1c01
+gl glPassThrough 3.5
+gl glDrawArrays 4 0 3
+gl glBegin 1
+gl glArrayElement 0
+gl glArrayElement 1
+gl glEnd
+glp glDrawElements iii 4 3 0x1401 b 0 1 2
+glr glRenderMode i i 0x1c00
+globuf f 60
+glerr
+end
 case gap-light-0
 glctx 32 choose 0x38 0 32 0 0 32 8
 gl glMatrixMode 0x1701

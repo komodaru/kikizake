@@ -2113,6 +2113,10 @@ impl Gl {
                     | "glDepthRange" | "glMatrixMode" | "glLoadIdentity" | "glOrtho" | "glTranslatef") || BEGIN_OK.contains(&n)))
                 || (ctx.feedback.is_some() && matches!(cmd, CtxOp::Gl) && name.is_some_and(|n| matches!(n, "glBegin" | "glRectf" | "glRecti" | "glEdgeFlag" | "glPolygonMode" | "glShadeModel" | "glFrontFace" | "glTranslatef" | "glCopyPixels" | "glRasterPos2f" | "glRasterPos2i" | "glRasterPos4f") || BEGIN_OK.contains(&n)))
                 || (ctx.feedback.is_some() && (matches!(cmd, CtxOp::Gldraw) || (matches!(cmd, CtxOp::Glp) && name == Some("glBitmap"))))
+                // (MEASURED, glint probes of issue #666: arrays and lists in selection and
+                // feedback hit and feed back exactly as the immediate lines they expand to)
+                || (matches!(cmd, CtxOp::Gl) && matches!(name, Some("glEnableClientState" | "glDisableClientState" | "glArrayElement" | "glDrawArrays" | "glPushClientAttrib" | "glPopClientAttrib")))
+                || (matches!(cmd, CtxOp::Glp) && matches!(name, Some("glVertexPointer" | "glNormalPointer" | "glColorPointer" | "glIndexPointer" | "glTexCoordPointer" | "glEdgeFlagPointer" | "glInterleavedArrays" | "glDrawElements" | "glEdgeFlagv")))
                 || (matches!(cmd, CtxOp::Glr | CtxOp::Glp) && matches!(name, Some("glRenderMode" | "glSelectBuffer" | "glFeedbackBuffer")));
             if !supported { return Err(Fail::Unmodeled(crate::spec::open::GL_SELECT_INTERACTION)); }
         }
