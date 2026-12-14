@@ -2116,8 +2116,12 @@ impl Gl {
                 || (ctx.selecting && matches!(cmd, CtxOp::Gl) && name.is_some_and(|n| matches!(n,
                     "glBegin" | "glRectf" | "glRecti" | "glEdgeFlag" | "glCullFace" | "glFrontFace" | "glEnable" | "glDisable"
                     | "glRasterPos2i" | "glRasterPos2f" | "glRasterPos3f" | "glRasterPos4f" | "glCopyPixels" | "glPixelZoom"
-                    | "glDepthRange" | "glMatrixMode" | "glLoadIdentity" | "glOrtho" | "glTranslatef") || BEGIN_OK.contains(&n)))
-                || (ctx.feedback.is_some() && matches!(cmd, CtxOp::Gl) && name.is_some_and(|n| matches!(n, "glBegin" | "glRectf" | "glRecti" | "glEdgeFlag" | "glPolygonMode" | "glShadeModel" | "glFrontFace" | "glTranslatef" | "glCopyPixels" | "glRasterPos2f" | "glRasterPos2i" | "glRasterPos4f") || BEGIN_OK.contains(&n)))
+                    | "glDepthRange" | "glMatrixMode" | "glLoadIdentity" | "glOrtho" | "glTranslatef" | "glPushMatrix" | "glPopMatrix" | "glRotatef" | "glScalef" | "glFrustum" | "glViewport") || BEGIN_OK.contains(&n)))
+                // (MEASURED, gltexsel/gltexfb probes of issue #666: texture state is orthogonal —
+                // commands run in selection and feedback as elsewhere, hits and tokens unchanged)
+                || (matches!(cmd, CtxOp::Gltex)
+                    || (matches!(cmd, CtxOp::Gl) && matches!(name, Some("glBindTexture" | "glTexParameteri" | "glTexParameterf" | "glTexEnvi" | "glTexEnvf"))))
+                || (ctx.feedback.is_some() && matches!(cmd, CtxOp::Gl) && name.is_some_and(|n| matches!(n, "glBegin" | "glRectf" | "glRecti" | "glEdgeFlag" | "glPolygonMode" | "glShadeModel" | "glFrontFace" | "glTranslatef" | "glCopyPixels" | "glRasterPos2f" | "glRasterPos2i" | "glRasterPos4f" | "glEnable" | "glDisable" | "glPushMatrix" | "glPopMatrix" | "glRotatef" | "glScalef" | "glFrustum" | "glMatrixMode" | "glLoadIdentity" | "glOrtho") || BEGIN_OK.contains(&n)))
                 // (MEASURED, glpix2 probes of issue #666: images, bitmaps and copies hit in
                 // selection when their span reaches the window)
                 || (ctx.feedback.is_some() && (matches!(cmd, CtxOp::Gldraw) || (matches!(cmd, CtxOp::Glp) && name == Some("glBitmap"))))

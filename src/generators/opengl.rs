@@ -3814,6 +3814,266 @@ fn gaps(s: &mut String) {
     // the window, the raster position itself hitting (GL.SELECT.INTERACTION)
     head(s, "gap-select-11", 32);
     writeln!(s, "glp glSelectBuffer i 64 obuf\nglr glRenderMode i i 0x1c02\ngl glInitNames\ngl glPushName 7\ngl glRasterPos2f 4 4\ngldraw 2 2 0x1908 0x1401 5 16\ngl glLoadName 8\ngl glRasterPos2f 30 30\ngldraw 2 2 0x1908 0x1401 5 16\ngl glLoadName 9\ngl glRasterPos2f 15 15\ngldraw 4 4 0x1908 0x1401 5 64\ngl glLoadName 10\ngl glPixelZoom 2 2\ngl glRasterPos2f 2 2\ngldraw 2 2 0x1908 0x1401 5 16\ngl glPixelZoom 1 1\ngl glLoadName 11\ngl glRasterPos2f 4 4\nglp glBitmap iiffff 8 4 0 0 0 0 ub 15 240 15 240\ngl glLoadName 12\ngl glRasterPos2f 30 30\nglp glBitmap iiffff 8 4 0 0 0 0 ub 15 240 15 240\ngl glLoadName 13\ngl glRasterPos2f 4 4\ngl glCopyPixels 0 0 4 4 0x1800\ngl glLoadName 14\ngl glRasterPos2f -5 -5\ngldraw 2 2 0x1908 0x1401 5 16\nglr glRenderMode i i 0x1c00\nglobuf u 40\nglerr\nend");
+    // transforms in selection: rotations, scales and a perspective frustum transform the
+    // hit geometry as elsewhere (GL.SELECT.INTERACTION)
+    head(s, "gap-select-15", 32);
+    writeln!(s, "glp glSelectBuffer i 64 obuf
+glr glRenderMode i i 0x1c02
+gl glInitNames
+gl glPushName 7
+gl glPushMatrix
+gl glTranslatef 4 4 0
+gl glScalef 0.5 0.5 0.5
+gl glRotatef 45 0 0 1
+gl glBegin 4
+gl glVertex2f -2 -2
+gl glVertex2f 2 -2
+gl glVertex2f -2 2
+gl glEnd
+gl glPopMatrix
+gl glLoadName 8
+gl glBegin 4
+gl glVertex2f 9 9
+gl glVertex2f 14 9
+gl glVertex2f 9 14
+gl glEnd
+gl glLoadName 9
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glFrustum -1 1 -1 1 1 100
+gl glMatrixMode 0x1700
+gl glLoadIdentity
+gl glTranslatef 0 0 -4
+gl glBegin 4
+gl glVertex3f -1 -1 0
+gl glVertex3f 1 -1 0
+gl glVertex3f -1 1 0
+gl glEnd
+glr glRenderMode i i 0x1c00
+globuf u 16
+glerr
+end");
+    // transforms in feedback: the tokens carry the transformed coordinates of both modelview
+    // and projection changes (GL.SELECT.INTERACTION)
+    head(s, "gap-select-16", 32);
+    writeln!(s, "glp glFeedbackBuffer ii 64 1536 obuf
+glr glRenderMode i i 0x1c01
+gl glPushMatrix
+gl glTranslatef 4 4 0
+gl glScalef 0.5 0.5 0.5
+gl glRotatef 45 0 0 1
+gl glBegin 4
+gl glVertex2f -2 -2
+gl glVertex2f 2 -2
+gl glVertex2f -2 2
+gl glEnd
+gl glPopMatrix
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 8 0 8 -1 1
+gl glMatrixMode 0x1700
+gl glBegin 4
+gl glVertex2f 1 1
+gl glVertex2f 6 1
+gl glVertex2f 1 6
+gl glEnd
+glr glRenderMode i i 0x1c00
+globuf f 24
+glerr
+end");
+    // small buffers: selection writes what fits and returns -1 (GL.SELECT.INTERACTION)
+    head(s, "gap-select-17", 32);
+    writeln!(s, "glp glSelectBuffer i 4 obuf
+glr glRenderMode i i 0x1c02
+gl glInitNames
+gl glPushName 7
+gl glBegin 4
+gl glVertex2f 1 1
+gl glVertex2f 8 1
+gl glVertex2f 1 8
+gl glEnd
+gl glLoadName 8
+gl glBegin 4
+gl glVertex2f 9 9
+gl glVertex2f 14 9
+gl glVertex2f 9 14
+gl glEnd
+gl glLoadName 9
+gl glBegin 4
+gl glVertex2f 3 3
+gl glVertex2f 6 3
+gl glVertex2f 3 6
+gl glEnd
+glr glRenderMode i i 0x1c00
+globuf u 8
+glerr
+end");
+    // small buffers: feedback writes what fits and returns -1 (GL.SELECT.INTERACTION)
+    head(s, "gap-select-18", 32);
+    writeln!(s, "glp glFeedbackBuffer ii 6 1536 obuf
+glr glRenderMode i i 0x1c01
+gl glBegin 4
+gl glVertex2f 4 4
+gl glVertex2f 12 4
+gl glVertex2f 4 12
+gl glEnd
+gl glBegin 4
+gl glVertex2f 5 5
+gl glVertex2f 13 5
+gl glVertex2f 5 13
+gl glEnd
+glr glRenderMode i i 0x1c00
+globuf f 8
+glerr
+end");
+    // clipping in selection: the hit records carry the depth range of the clipped
+    // geometry (GL.SELECT.INTERACTION)
+    head(s, "gap-select-19", 32);
+    writeln!(s, "glp glSelectBuffer i 64 obuf
+glr glRenderMode i i 0x1c02
+gl glInitNames
+gl glPushName 7
+gl glBegin 4
+gl glVertex2f -4 4
+gl glVertex2f 8 4
+gl glVertex2f 4 20
+gl glEnd
+gl glLoadName 8
+gl glBegin 4
+gl glVertex3f 4 4 2
+gl glVertex3f 8 4 0.5
+gl glVertex3f 4 8 0.5
+gl glEnd
+gl glLoadName 9
+gl glBegin 4
+gl glVertex3f 4 4 -2
+gl glVertex3f 8 4 -0.5
+gl glVertex3f 4 8 -0.5
+gl glEnd
+gl glLoadName 10
+gl glBegin 4
+gl glVertex3f 4 4 2
+gl glVertex3f 8 4 -2
+gl glVertex3f 4 8 0
+gl glEnd
+glr glRenderMode i i 0x1c00
+globuf u 20
+glerr
+end");
+    // the 3D feedback types: window depth in the 3D tokens, colors in the color types,
+    // glCallLists replaying in selection (GL.SELECT.INTERACTION)
+    head(s, "gap-select-20", 32);
+    writeln!(s, "glp glFeedbackBuffer ii 64 1538 obuf
+glr glRenderMode i i 0x1c01
+gl glBegin 1
+gl glColor3f 1 0 0
+gl glVertex3f 1 1 0.5
+gl glColor3f 0 1 0.5
+gl glVertex3f 15 15 -0.5
+gl glEnd
+glr glRenderMode i i 0x1c00
+globuf f 16
+gl glNewList 1 0x1300
+gl glBegin 4
+gl glVertex2f 1 1
+gl glVertex2f 8 1
+gl glVertex2f 1 8
+gl glEnd
+gl glEndList
+glp glSelectBuffer i 64 obuf
+glr glRenderMode i i 0x1c02
+gl glInitNames
+gl glPushName 7
+glp glCallLists ii 1 0x1401 ub 1
+glr glRenderMode i i 0x1c00
+globuf u 8
+glerr
+end");
+    // culling reaches selection: culled triangles do not hit, and the viewport transform
+    // applies to the hit geometry (GL.SELECT.INTERACTION)
+    head(s, "gap-select-21", 32);
+    writeln!(s, "glp glSelectBuffer i 64 obuf
+glr glRenderMode i i 0x1c02
+gl glInitNames
+gl glPushName 7
+gl glEnable 2884
+gl glCullFace 1029
+gl glBegin 4
+gl glVertex2f 1 1
+gl glVertex2f 1 8
+gl glVertex2f 8 1
+gl glEnd
+gl glLoadName 8
+gl glCullFace 1028
+gl glBegin 4
+gl glVertex2f 3 3
+gl glVertex2f 3 6
+gl glVertex2f 6 3
+gl glEnd
+gl glLoadName 9
+gl glViewport 8 8 16 16
+gl glBegin 4
+gl glVertex2f 1 1
+gl glVertex2f 8 1
+gl glVertex2f 1 8
+gl glEnd
+gl glLoadName 10
+gl glViewport 0 0 32 32
+gl glBegin 4
+gl glVertex2f 9 9
+gl glVertex2f 14 9
+gl glVertex2f 9 14
+gl glEnd
+glr glRenderMode i i 0x1c00
+globuf u 16
+glerr
+end");
+    // texture state in selection: uploads, parameters and environment run as elsewhere,
+    // the hits unchanged, the enable surviving the mode (GL.SELECT.INTERACTION)
+    head(s, "gap-select-13", 32);
+    writeln!(s, "glp glSelectBuffer i 64 obuf
+glr glRenderMode i i 0x1c02
+gltex 3553 0 3 2 2 0 0x1908 0x1401 256 16
+gl glTexParameteri 3553 10241 9729
+gl glTexEnvi 8960 8704 8448
+gl glEnable 3553
+gl glInitNames
+gl glPushName 7
+gl glBegin 4
+gl glTexCoord2f 0 0
+gl glVertex2f 1 1
+gl glTexCoord2f 1 0
+gl glVertex2f 8 1
+gl glTexCoord2f 0 1
+gl glVertex2f 1 8
+gl glEnd
+glr glRenderMode i i 0x1c00
+globuf u 8
+glisen 3553
+glerr
+end");
+    // texture coordinates in feedback: the 4D color-texture tokens carry them,
+    // the texture enabled or not changing nothing (GL.SELECT.INTERACTION)
+    head(s, "gap-select-14", 32);
+    writeln!(s, "glp glFeedbackBuffer ii 256 1540 obuf
+glr glRenderMode i i 0x1c01
+gltex 3553 0 3 2 2 0 0x1908 0x1401 256 16
+gl glEnable 3553
+gl glBegin 4
+gl glColor3f 1 0.5 0
+gl glTexCoord2f 0.25 0.75
+gl glVertex2f 4 4
+gl glColor3f 0 1 0
+gl glTexCoord2f 1 0
+gl glVertex2f 12 4
+gl glColor3f 0 0 1
+gl glTexCoord2f 0 1
+gl glVertex2f 4 12
+gl glEnd
+glr glRenderMode i i 0x1c00
+globuf f 40
+glerr
+end");
     // images in selection: negative zoom, the raster position's depth in the hit record
     // (GL.SELECT.INTERACTION)
     head(s, "gap-select-12", 32);
