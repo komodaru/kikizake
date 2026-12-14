@@ -2117,6 +2117,10 @@ impl Gl {
                 // feedback hit and feed back exactly as the immediate lines they expand to)
                 || (matches!(cmd, CtxOp::Gl) && matches!(name, Some("glEnableClientState" | "glDisableClientState" | "glArrayElement" | "glDrawArrays" | "glPushClientAttrib" | "glPopClientAttrib")))
                 || (matches!(cmd, CtxOp::Glp) && matches!(name, Some("glVertexPointer" | "glNormalPointer" | "glColorPointer" | "glIndexPointer" | "glTexCoordPointer" | "glEdgeFlagPointer" | "glInterleavedArrays" | "glDrawElements" | "glEdgeFlagv")))
+                // (MEASURED, gleval probes of issue #666: evaluated vertices hit and feed back as
+                // immediate ones — meshes as their lines or points)
+                || (matches!(cmd, CtxOp::Gl) && matches!(name, Some("glMapGrid1f" | "glMapGrid2f" | "glMapGrid1d" | "glMapGrid2d" | "glEvalPoint1" | "glEvalPoint2" | "glEvalMesh1" | "glEvalMesh2")))
+                || (matches!(cmd, CtxOp::Glp) && matches!(name, Some("glMap1f" | "glMap1d" | "glMap2f" | "glMap2d")))
                 || (matches!(cmd, CtxOp::Glr | CtxOp::Glp) && matches!(name, Some("glRenderMode" | "glSelectBuffer" | "glFeedbackBuffer")));
             if !supported { return Err(Fail::Unmodeled(crate::spec::open::GL_SELECT_INTERACTION)); }
         }

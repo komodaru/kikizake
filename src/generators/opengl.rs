@@ -3802,6 +3802,14 @@ fn gaps(s: &mut String) {
     // (GL.SELECT.INTERACTION)
     head(s, "gap-select-8", 32);
     writeln!(s, "glp glVertexPointer iii 2 0x1406 0 f 2 2 13 4 6 13\ngl glEnableClientState 0x8074\nglp glFeedbackBuffer ii 128 1536 obuf\nglr glRenderMode i i 0x1c01\ngl glPassThrough 3.5\ngl glDrawArrays 4 0 3\ngl glBegin 1\ngl glArrayElement 0\ngl glArrayElement 1\ngl glEnd\nglp glDrawElements iii 4 3 0x1401 b 0 1 2\nglr glRenderMode i i 0x1c00\nglobuf f 60\nglerr\nend");
+    // evaluators in selection: an evaluated line and mesh hit as the lines they are
+    // (GL.SELECT.INTERACTION)
+    head(s, "gap-select-9", 32);
+    writeln!(s, "glp glMap1f iffii 0xd97 0 16 3 3 f 2 2 0 8 13 0 6 13 0\ngl glEnable 0xd97\nglp glSelectBuffer i 64 obuf\nglr glRenderMode i i 0x1c02\ngl glInitNames\ngl glPushName 7\ngl glBegin 1\ngl glEvalCoord1f 0\ngl glEvalCoord1f 1\ngl glEnd\ngl glLoadName 8\ngl glMapGrid1f 4 0 1\ngl glEvalMesh1 0x1b00 0 4\ngl glEvalPoint1 2\nglr glRenderMode i i 0x1c00\nglobuf u 16\nglerr\nend");
+    // evaluators in feedback: mesh points, an evaluated point, a point in glBegin
+    // (GL.SELECT.INTERACTION)
+    head(s, "gap-select-10", 32);
+    writeln!(s, "glp glMap1f iffii 0xd97 0 16 3 3 f 2 2 0 8 13 0 6 13 0\ngl glEnable 0xd97\nglp glFeedbackBuffer ii 128 1536 obuf\nglr glRenderMode i i 0x1c01\ngl glMapGrid1f 4 0 1\ngl glEvalMesh1 0x1b00 0 4\ngl glEvalPoint1 2\ngl glBegin 0\ngl glEvalCoord1f 0.5\ngl glEnd\nglr glRenderMode i i 0x1c00\nglobuf f 30\nglerr\nend");
     // lights and materials: each parameter set and read back, a lit triangle (GL.LIGHT.STATE)
     head(s, "gap-light-0", 32);
     writeln!(s, "glq glGetLightfv ii 0x4001 0x1201 f 4\nglq glGetLightfv ii 0x4000 0x1203 f 4\nglq glGetLightiv ii 0x4000 0x1206 i 1\nglq glGetMaterialfv ii 0x404 0x1601 f 1\nglq glGetMaterialfv ii 0x404 0x1201 f 4");

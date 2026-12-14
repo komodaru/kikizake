@@ -117306,6 +117306,52 @@ glr glRenderMode i i 0x1c00
 globuf f 60
 glerr
 end
+case gap-select-9
+glctx 32 choose 0x38 0 32 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+glp glMap1f iffii 0xd97 0 16 3 3 f 2 2 0 8 13 0 6 13 0
+gl glEnable 0xd97
+glp glSelectBuffer i 64 obuf
+glr glRenderMode i i 0x1c02
+gl glInitNames
+gl glPushName 7
+gl glBegin 1
+gl glEvalCoord1f 0
+gl glEvalCoord1f 1
+gl glEnd
+gl glLoadName 8
+gl glMapGrid1f 4 0 1
+gl glEvalMesh1 0x1b00 0 4
+gl glEvalPoint1 2
+glr glRenderMode i i 0x1c00
+globuf u 16
+glerr
+end
+case gap-select-10
+glctx 32 choose 0x38 0 32 0 0 32 8
+gl glMatrixMode 0x1701
+gl glLoadIdentity
+gl glOrtho 0 16 0 16 -1 1
+gl glMatrixMode 0x1700
+gl glDisable 0xbd0
+glp glMap1f iffii 0xd97 0 16 3 3 f 2 2 0 8 13 0 6 13 0
+gl glEnable 0xd97
+glp glFeedbackBuffer ii 128 1536 obuf
+glr glRenderMode i i 0x1c01
+gl glMapGrid1f 4 0 1
+gl glEvalMesh1 0x1b00 0 4
+gl glEvalPoint1 2
+gl glBegin 0
+gl glEvalCoord1f 0.5
+gl glEnd
+glr glRenderMode i i 0x1c00
+globuf f 30
+glerr
+end
 case gap-light-0
 glctx 32 choose 0x38 0 32 0 0 32 8
 gl glMatrixMode 0x1701
