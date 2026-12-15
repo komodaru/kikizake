@@ -353,9 +353,20 @@ pub fn ellipse_shape(sl: &mut Slot, a: (i32, i32), b: (i32, i32), filled: bool) 
 pub fn round_rect_shape(sl: &mut Slot, a: (i32, i32), b: (i32, i32), wh: (i32, i32), filled: bool) -> Res<()> {
     let (l, r) = (a.0.min(b.0), a.0.max(b.0));
     let (t, bt) = (a.1.min(b.1), a.1.max(b.1));
-    if r == l || bt == t || wh.0 <= 0 || wh.1 <= 0 || a.0 > b.0 || a.1 > b.1 {
-        // (empty or inverted boxes, flat or negative corners: not measured outside a path)
+    if r == l || bt == t || wh.0 < 0 || wh.1 < 0 || a.0 > b.0 || a.1 > b.1 {
+        // (empty or inverted boxes, negative corners: not measured outside a path)
         return Err(Fail::Unmodeled(open::GDI_SHAPE_CURVE));
+    }
+    if wh.0 == 0 || wh.1 == 0 {
+        // MEASURED (arcpath-25/48/90 for the recording): a corner 0 wide or high is Rectangle
+        hit(clause::GDI_SHAPE_CURVE);
+        let (rr, bb) = (r - 1, bt - 1);
+        let c = [(rr, t), (l, t), (l, bb), (rr, bb)];
+        let mut p: Vec<Pt> = c.iter().enumerate().map(|(i, q)| Pt::int(*q, if i == 0 { Kind::Move } else { Kind::Line })).collect();
+        if let Some(last) = p.last_mut() {
+            last.close = true;
+        }
+        return draw_shape(sl, &p, filled);
     }
     hit(clause::GDI_SHAPE_ROUNDPEN);
     let c = round_rect_points((l, t, r, bt), wh, false);
