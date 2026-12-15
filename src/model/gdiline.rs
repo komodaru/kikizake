@@ -342,15 +342,29 @@ impl Slot {
         Ok(())
     }
     fn fill_with(&mut self, l: i32, t: i32, r: i32, b: i32, rop: i64, polygon: bool) -> Res<()> {
-        let v = match &self.brush {
-            Brush::Solid(c) => self.solid_color(*c),
+        let hatch = match &self.brush {
+            Brush::Solid(c) => Ok((self.solid_color(*c), None)),
+            Brush::Hatch(style, fg) if (0..=5).contains(style) => {
+                hit(clause::GDI_SHAPE_BRUSH);
+                Ok((self.solid_color(*fg), Some(*style)))
+            }
             Brush::Null => return Ok(()),
-            _ => return Err(Fail::Unmodeled(open::GDI_SHAPE_BRUSH)),
-        };
+            _ => Err(Fail::Unmodeled(open::GDI_SHAPE_BRUSH)),
+        }?;
+        let (v, hstyle) = hatch;
         let m = self.s.mask();
         for y in t.max(0)..b.min(self.s.h) {
             for x in l.max(0)..r.min(self.s.w) {
                 if self.visible(x, y) {
+                    let mut v = v;
+                    if let Some(style) = hstyle {
+                        if super::gdi::hatch_foreground(style, x, y, self.org) {
+                        } else if self.bkmode == 2 {
+                            v = self.solid_color(self.bk);
+                        } else {
+                            continue;
+                        }
+                    }
                     let d = self.s.get(x, y);
                     let source = if polygon && rop == 4 {
                         hit(clause::GDI_SHAPE_POLYNOTCOPY);
