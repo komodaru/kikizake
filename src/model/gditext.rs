@@ -84,12 +84,13 @@ fn draw(sl: &mut super::gdi::Slot, p: &crate::ttf::Parsed, f: gdifont::TextFont,
             Some((l.min(r) as i64, t.min(b) as i64, l.max(r) as i64, t.max(b) as i64))
         }
         None if sl.bkmode == 2 => {
-            // (MEASURED: the fill covers the string's ink besides the widths' box — a bold
-            // or italic glyph's pixels past the last advance, a negative first bearing's;
+            // (MEASURED: the fill is the extent's box covering the string's ink besides — a
+            // bold or italic glyph's pixels past the last advance, a negative first bearing's;
             // its rows are the ascent with the descent before the metrics' clamp)
             let (il, ir) = gdifont::ink_span(p, f, text, &adv).ok_or_else(unm)?;
             let (_, fd) = gdifont::cell_height(p, f).ok_or_else(unm)?;
-            Some((x + il.min(0), y, x + width.max(ir), y + ascent + fd))
+            let (cx, _) = gdifont::extent(p, f, text, extra).ok_or_else(unm)?;
+            Some((x + il.min(0), y, x + width.max(cx).max(ir), y + ascent + fd))
         }
         None => None,
     };
