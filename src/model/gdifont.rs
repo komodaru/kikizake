@@ -358,10 +358,14 @@ fn samples(z: &Sized, r: &[(i64, i64, i64, i64)], k: i64) -> Option<std::collect
 
 /// the samples the synthesized italic's parallelograms light (GDI.TEXT.ITALIC): each
 /// rectangle's corners on the rounded ppem in 1/64 pixel, sheared, then scaled by k; a sample
-/// point inside or on an edge is lit; None where a scan line crosses a parallelogram between
-/// sample points (its dropout pixel: not measured)
+/// point inside or on an edge is lit; the dropout follows TrueType's simple dropout control's
+/// rule 3: a scan line missing the sample points lights the left pixel where both crossings
+/// lie in the same centre-to-centre segment, and a column of centres whose vertical segments
+/// hold both crossings lights the bottom one, each only where the crossing's other pixel is
+/// not lit (MEASURED in the sake oracle: "ABab" bold italic exactly, heights 16 and 24)
 fn slanted(z: &Sized, r: &[(i64, i64, i64, i64)], k: i64) -> Option<std::collections::BTreeSet<Px>> {
     let mut lit = std::collections::BTreeSet::new();
+    let mut paras = Vec::new();
     for &(x0, y0, x1, y1) in r {
         let ((a0, b0), (a1, b1)) = (z.point(x0, y0), z.point(x0, y1));
         let (c0, c1) = (z.point(x1, y0).0, z.point(x1, y1).0);
@@ -371,6 +375,7 @@ fn slanted(z: &Sized, r: &[(i64, i64, i64, i64)], k: i64) -> Option<std::collect
             // (a stroke of no height on this grid: its dropout, not measured)
             return None;
         }
+        paras.push((a0, b0, a1, b1, c0, c1));
         // (the sides' x at y: x0 + dx (y - y0) / dy, as fractions over dy)
         for j in ceil(b0 - 32, 64)..=(b1 - 32).div_euclid(64) {
             let y = 64 * j + 32;
@@ -378,21 +383,71 @@ fn slanted(z: &Sized, r: &[(i64, i64, i64, i64)], k: i64) -> Option<std::collect
             // (pixel i's centre 64 i + 32 in [ln / dy, rn / dy])
             let (i0, i1) = (ceil(ln - 32 * dy, 64 * dy), (rn - 32 * dy).div_euclid(64 * dy));
             if i0 > i1 {
-                return None;
+                // (the scan line misses the sample points: both crossings in the same
+                // centre-to-centre segment light its left pixel — rule 3)
+                let il = (ln - 32 * dy).div_euclid(64 * dy);
+                if rn <= (64 * il + 96) * dy {
+                    lit.insert((il, j));
+                }
+                continue;
             }
             for i in i0..=i1 {
                 lit.insert((i, j));
             }
         }
-        // (a column crossing the parallelogram between rows: its dropout, not measured)
-        for i in ceil(a0.min(a1) - 32, 64)..=(c0.max(c1) - 32).div_euclid(64) {
+    }
+    // (a column's centres x = 64 i + 32 joined into vertical segments: where both of the
+    // parallelogram's crossings lie in the same segment and neither of its end pixels is lit,
+    // the bottom pixel lights — the scan pass's own pixels count, the rows' dropouts with them)
+    let scan = lit.clone();
+    for &(a0, b0, a1, b1, c0, c1) in &paras {
+        let imin = (a0.min(a1) - 32).div_euclid(64) - 1;
+        let imax = (c0.max(c1) - 32).div_euclid(64) + 1;
+        // (the outline's edges: left, top, right, bottom)
+        let edges = [(a0, b0, a1, b1), (a1, b1, c1, b1), (c1, b1, c0, b0), (c0, b0, a0, b0)];
+        for i in imin..=imax {
             let x = 64 * i + 32;
-            // (the y where the left side reaches x and where the right one does)
-            let top = if dx == 0 { b1 } else { (b0 + (x - c0) * dy / dx).max(b0) };
-            let hi = if dx == 0 { b1 } else { (b0 + (x - a0) * dy / dx).min(b1) };
-            let (lo, hi) = (top.max(b0), hi.min(b1));
-            if lo <= hi && !(ceil(lo - 32, 64)..=(hi - 32).div_euclid(64)).any(|j| lit.contains(&(i, j))) {
-                return None;
+            // (each edge's crossing's y as a fraction, its denominator positive)
+            let mut crossings: Vec<(i128, i128)> = Vec::new();
+            for &(ex1, ey1, ex2, ey2) in &edges {
+                let (lo_x, hi_x) = if ex1 < ex2 { (ex1, ex2) } else { (ex2, ex1) };
+                if ex1 == ex2 || x < lo_x || x > hi_x {
+                    continue;
+                }
+                let mut num = i128::from(ey1) * i128::from(ex2 - ex1) + i128::from(x - ex1) * i128::from(ey2 - ey1);
+                let mut den = i128::from(ex2 - ex1);
+                if den < 0 {
+                    num = -num;
+                    den = -den;
+                }
+                if den != 0 {
+                    crossings.push((num, den));
+                }
+            }
+            if crossings.len() < 2 {
+                continue;
+            }
+            let (mut lo, mut hi) = (crossings[0], crossings[0]);
+            for &c in crossings.iter().skip(1) {
+                if c.0 * lo.1 < lo.0 * c.1 {
+                    lo = c;
+                }
+                if c.0 * hi.1 > hi.0 * c.1 {
+                    hi = c;
+                }
+            }
+            // (the segment holding the lower crossing: 64 jj + 32 <= lo < 64 jj + 96)
+            let jj128 = (lo.0 - 32 * lo.1).div_euclid(64 * lo.1);
+            if jj128 < i128::from(i64::MIN) || jj128 > i128::from(i64::MAX) {
+                continue;
+            }
+            let jj = jj128 as i64;
+            // (both crossings in the same segment)
+            if hi.0 > i128::from(64 * jj + 96) * hi.1 {
+                continue;
+            }
+            if !scan.contains(&(i, jj)) && !scan.contains(&(i, jj + 1)) {
+                lit.insert((i, jj));
             }
         }
     }
@@ -512,6 +567,34 @@ pub fn glyph(p: &Parsed, f: TextFont, c: u32, fmt: Format) -> Option<Bits> {
 /// baseline (signed) to the ascent (GDI.TEXT.BITMAP)
 fn clip_rows(z: &Sized) -> (i64, i64) {
     (-z.scale.px(z.d), z.scale.px(z.a))
+}
+
+/// a string's advance of each character (its width with the extra, at least the width's own
+/// minimum) and the width, height and ascent of the whole (GDI.TEXT.DRAW)
+pub fn layout(p: &Parsed, f: TextFont, s: &[u32], extra: i64) -> Option<(Vec<i64>, i64, i64, i64)> {
+    let adv: Vec<i64> = s.iter().map(|&c| width(p, f, c).map(|w| with_extra(w, extra))).collect::<Option<_>>()?;
+    let m = metrics(p, f)?;
+    Some((adv.clone(), adv.iter().sum(), m.height, m.ascent))
+}
+
+/// the pixels a string lights with its origin at (x, y) and the pen moving by each character's
+/// advance: each character's GGO_BITMAP pixels within the rows of the ascent and the descent
+/// (GDI.TEXT.DRAW)
+pub fn string_pixels(p: &Parsed, f: TextFont, s: &[u32], x: i64, y: i64, adv: &[i64], ascent: i64) -> Option<Vec<(i64, i64)>> {
+    let z = sized(p, f)?;
+    let (lo, hi) = clip_rows(&z);
+    let mut pen = x;
+    let mut out = Vec::new();
+    for (at, &c) in s.iter().enumerate() {
+        let r = rects(p, crate::ttf::glyph_of(p, c))?;
+        for ((i, j), _) in pixels(&z, &r, Format::Mono)? {
+            if (lo..hi).contains(&j) {
+                out.push((pen + i, y + ascent - j - 1));
+            }
+        }
+        pen += adv.get(at).copied().unwrap_or(0);
+    }
+    Some(out)
 }
 
 /// the pixels TextOut lights for a string at (x, y), TA_TOP | TA_LEFT, in device coordinates

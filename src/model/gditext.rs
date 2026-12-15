@@ -22,6 +22,107 @@ fn chars(t: &str) -> Option<Vec<u32>> {
     t.bytes().map(|b| if b == b'_' { Some(0x20) } else if b.is_ascii() { Some(b as u32) } else { None }).collect()
 }
 
+/// ExtTextOut of no text: ETO_OPAQUE's rectangle in the background colour (GDI.TEXT.NOTEXT)
+fn draw_notext(sl: &mut super::gdi::Slot, o: i64, rect: (i32, i32, i32, i32)) {
+    if o & 2 == 0 {
+        return;
+    }
+    hit(clause::GDI_TEXT_OPAQUE);
+    let (l, t, r, b) = rect;
+    if l > r || t > b {
+        // (MEASURED: succeeds; the rectangle's corners in either order)
+        hit(clause::GDI_TEXT_OPAQUEORDER);
+    }
+    let (l, r, t, b) = (l.min(r), l.max(r), t.min(b), t.max(b));
+    let v = sl.s.from_rgb(sl.bk);
+    for y in t.max(0)..b.min(sl.s.h) {
+        for x in l.max(0)..r.min(sl.s.w) {
+            if sl.visible(x, y) {
+                sl.s.set(x, y, v);
+            }
+        }
+    }
+}
+
+/// TextOut and ExtTextOut's drawing (GDI.TEXT.DRAW): the alignment moves the origin
+/// (TA_RIGHT the width, TA_CENTER half of it truncating, TA_BOTTOM the height, TA_BASELINE the
+/// ascent); TA_UPDATECP draws from the current position instead and moves it past the string;
+/// the background fills ExtTextOut's rectangle with ETO_OPAQUE, the string's box with an opaque
+/// background mode; the glyphs scan convert as GGO_BITMAP, the rows within the ascent and the
+/// descent, clipped to ETO_CLIPPED's rectangle
+fn draw(sl: &mut super::gdi::Slot, p: &crate::ttf::Parsed, f: gdifont::TextFont, x: i64, y: i64, text: &[u32], o: i64, rect: Option<(i32, i32, i32, i32)>) -> Res<()> {
+    let unm = || Fail::Unmodeled(open::GDI_TEXT_FONT);
+    let align = sl.ext.align;
+    let extra = sl.ext.extra;
+    if extra != 0 && f.slant == gdifont::Slant::Italic {
+        // (italic with a character extra: open, as the extents')
+        return Err(unm());
+    }
+    // (the pen's advance of each character: its width with the extra)
+    let adv: Vec<i64> = text.iter().map(|&c| gdifont::width(p, f, c).map(|w| (w + extra).max(w.min(1)))).collect::<Option<_>>().ok_or_else(unm)?;
+    let width: i64 = adv.iter().sum();
+    let m = gdifont::metrics(p, f).ok_or_else(unm)?;
+    let (height, ascent) = (m.height, m.ascent);
+    // (TA_UPDATECP: the position is the origin and moves past the string)
+    let (mut x, mut y) = if align & 1 != 0 { (i64::from(sl.ext.pos.0), i64::from(sl.ext.pos.1)) } else { (x, y) };
+    x -= match align & 6 {
+        2 => width,
+        6 => width / 2,
+        _ => 0,
+    };
+    y -= match align & 24 {
+        8 => height,
+        24 => ascent,
+        _ => 0,
+    };
+    // (the background: ExtTextOut's rectangle with ETO_OPAQUE, else the string's box when the
+    // mode is opaque)
+    let fill = match rect.filter(|_| o & 2 != 0) {
+        Some((l, t, r, b)) => {
+            hit(clause::GDI_TEXT_OPAQUE);
+            if l > r || t > b {
+                // (MEASURED: succeeds; the rectangle's corners in either order)
+                hit(clause::GDI_TEXT_OPAQUEORDER);
+            }
+            Some((l.min(r) as i64, t.min(b) as i64, l.max(r) as i64, t.max(b) as i64))
+        }
+        None if sl.bkmode == 2 => Some((x, y, x + width, y + height)),
+        None => None,
+    };
+    if let Some((l, t, r, b)) = fill {
+        let v = sl.s.from_rgb(sl.bk);
+        for yy in (t as i32).max(0)..(b as i32).min(sl.s.h) {
+            for xx in (l as i32).max(0)..(r as i32).min(sl.s.w) {
+                if sl.visible(xx, yy) {
+                    sl.s.set(xx, yy, v);
+                }
+            }
+        }
+    }
+    // (the glyphs: the rows within the ascent and the descent, ETO_CLIPPED clipping to the
+    // rectangle)
+    if !text.is_empty() {
+        hit(clause::GDI_TEXT_DRAW);
+        let clip = rect.filter(|_| o & 4 != 0).map(|(l, t, r, b)| (l.min(r) as i64, t.min(b) as i64, l.max(r) as i64, t.max(b) as i64));
+        let v = sl.s.from_rgb(sl.text);
+        for (dx, dy) in gdifont::string_pixels(p, f, text, x, y, &adv, ascent).ok_or_else(unm)? {
+            if let Some((cl, ct, cr, cb)) = clip {
+                if dx < cl || dx >= cr || dy < ct || dy >= cb {
+                    continue;
+                }
+            }
+            let (dx, dy) = (dx as i32, dy as i32);
+            if sl.visible(dx, dy) {
+                sl.s.set(dx, dy, v);
+            }
+        }
+    }
+    if align & 1 != 0 {
+        sl.ext.pos = ((x + width) as i32, y as i32);
+    }
+    Ok(())
+}
+
 pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
     let t0 = op.tok[0].as_str();
     if t0 == "memfont" {
@@ -58,27 +159,22 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
             hit(clause::GDI_TEXT_EXTRA);
             out.push(format!("extra {}", std::mem::replace(&mut sl.ext.extra, v)));
         }
-        "exttext" if op.tok.len() == 9 => {
+        "exttext" if op.tok.len() == 9 || op.tok.len() == 10 => {
             let (o, l, t, r, b) = (n(op, 4)?, n(op, 5)? as i32, n(op, 6)? as i32, n(op, 7)? as i32, n(op, 8)? as i32);
-            if sl.ext.mapped() || sl.ext.align & 1 != 0 {
+            if sl.ext.mapped() {
                 return Err(Fail::Unmodeled(open::GDI_MAP_DRAW));
             }
-            hit(clause::GDI_TEXT_NOTEXT);
-            if o & 2 != 0 {
-                hit(clause::GDI_TEXT_OPAQUE);
-                if l > r || t > b {
-                    // (MEASURED: succeeds; the rectangle's corners in either order)
-                    hit(clause::GDI_TEXT_OPAQUEORDER);
-                }
-                let (l, r, t, b) = (l.min(r), l.max(r), t.min(b), t.max(b));
-                let v = sl.s.from_rgb(sl.bk);
-                for y in t.max(0)..b.min(sl.s.h) {
-                    for x in l.max(0)..r.min(sl.s.w) {
-                        if sl.visible(x, y) {
-                            sl.s.set(x, y, v);
-                        }
-                    }
-                }
+            let text = if op.tok.len() == 10 {
+                chars(&op.tok[9]).ok_or_else(unm)?
+            } else {
+                hit(clause::GDI_TEXT_NOTEXT);
+                Vec::new()
+            };
+            if text.is_empty() {
+                draw_notext(sl, o, (l, t, r, b));
+            } else {
+                let (p, f) = sel(sl)?;
+                draw(sl, p, f, n(op, 2)?, n(op, 3)?, &text, o, Some((l, t, r, b)))?;
             }
             out.push("ret 1".into());
         }
@@ -189,21 +285,12 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
         }
         "textout" if sl.ext.font.is_some() => {
             let (p, f) = sel(sl)?;
+            if sl.ext.mapped() {
+                return Err(Fail::Unmodeled(open::GDI_MAP_DRAW));
+            }
             let (x, y) = (n(op, 2)?, n(op, 3)?);
             let t = chars(op.tok.get(4).ok_or(Fail::Bad)?).ok_or(unm())?;
-            // (the suite's state: TA_TOP | TA_LEFT, TRANSPARENT)
-            if sl.ext.align != 0 || sl.bkmode != 1 || sl.ext.extra != 0 {
-                return Err(unm());
-            }
-            let px = gdifont::text_pixels(p, f, &t, x, y).ok_or(unm())?;
-            hit(clause::GDI_TEXT_DRAW);
-            let v = sl.s.from_rgb(sl.text);
-            for (x, y) in px {
-                let (x, y) = (x as i32, y as i32);
-                if sl.visible(x, y) {
-                    sl.s.set(x, y, v);
-                }
-            }
+            draw(sl, p, f, x, y, &t, 0, None)?;
             out.push("ret 1".into());
         }
         _ => return Err(unm()),
