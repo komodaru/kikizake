@@ -198,6 +198,15 @@ pub fn metrics(p: &Parsed, f: TextFont) -> Option<Tm> {
     } })
 }
 
+/// the height of the opaque background's rows: the ascent with the descent NOT clamped —
+/// a negative-descent font's box is shorter than tmHeight (GDI.TEXT.DRAW, measured with the
+/// 7e473004 font's negative win descent: h-8 fills 7 rows, h-12 10, h-14 12)
+pub fn cell_height(p: &Parsed, f: TextFont) -> Option<(i64, i64)> {
+    let z = sized(p, f)?;
+    let m = metrics(p, f)?;
+    Some((m.ascent, z.scale.px(z.d)))
+}
+
 /// GetCharWidth32 of a code point (GDI.TEXT.WIDTH): the advance scaled, the bold pixel added
 /// where the advance is not 0
 pub fn width(p: &Parsed, f: TextFont, c: u32) -> Option<i64> {

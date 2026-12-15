@@ -85,13 +85,21 @@ fn draw(sl: &mut super::gdi::Slot, p: &crate::ttf::Parsed, f: gdifont::TextFont,
         }
         None if sl.bkmode == 2 => {
             // (MEASURED: the fill covers the string's ink besides the widths' box — a bold
-            // or italic glyph's pixels past the last advance, a negative first bearing's)
+            // or italic glyph's pixels past the last advance, a negative first bearing's;
+            // its rows are the ascent with the descent before the metrics' clamp)
             let (il, ir) = gdifont::ink_span(p, f, text, &adv).ok_or_else(unm)?;
-            Some((x + il.min(0), y, x + width.max(ir), y + height))
+            let (_, fd) = gdifont::cell_height(p, f).ok_or_else(unm)?;
+            Some((x + il.min(0), y, x + width.max(ir), y + ascent + fd))
         }
         None => None,
     };
     if let Some((l, t, r, b)) = fill {
+        // (ETO_CLIPPED clips the background fill too — a disjoint rectangle empties it)
+        let clip = rect.filter(|_| o & 4 != 0).map(|(cl, ct, cr, cb)| (cl.min(cr) as i64, ct.min(cb) as i64, cl.max(cr) as i64, ct.max(cb) as i64));
+        let (l, t, r, b) = match clip {
+            Some((cl, ct, cr, cb)) => (l.max(cl), t.max(ct), r.min(cr), b.min(cb)),
+            None => (l, t, r, b),
+        };
         let v = sl.s.from_rgb(sl.bk);
         for yy in (t as i32).max(0)..(b as i32).min(sl.s.h) {
             for xx in (l as i32).max(0)..(r as i32).min(sl.s.w) {
