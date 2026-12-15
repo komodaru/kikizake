@@ -366,6 +366,56 @@ pub fn round_rect_shape(sl: &mut Slot, a: (i32, i32), b: (i32, i32), wh: (i32, i
     draw_shape(sl, &p, filled)
 }
 
+/// Arc, ArcTo, Pie or Chord outside a path (GDI.SHAPE.CURVE): the path's figure of the box
+/// from radial rs to radial re, stroked (Arc, ArcTo — never filled) or filled and outlined
+/// (Pie, Chord); Arc and ArcTo leave the position at the arc's end
+pub fn arc_shape(sl: &mut Slot, t0: &str, bx: ((i32, i32), (i32, i32)), rs: (i32, i32), re: (i32, i32), filled: bool) -> Res<()> {
+    let (a, b) = bx;
+    let (l, r) = (a.0.min(b.0), a.0.max(b.0));
+    let (t, bt) = (a.1.min(b.1), a.1.max(b.1));
+    hit(clause::GDI_SHAPE_CURVE);
+    let Some(arc) = super::gdiarc::arc((l, t, r, bt), rs, re, sl.ext.arcdir == 2) else {
+        if t0 != "arc" {
+            return Err(Fail::Unmodeled(open::GDI_PATH_CURVE));
+        }
+        // MEASURED (curve-24, curve-30): an empty box draws nothing, the call succeeds
+        return Ok(());
+    };
+    let mut p = Vec::new();
+    if t0 == "arcto" {
+        p.push(Pt::int(sl.ext.pos, Kind::Move));
+        p.push(Pt::fix(arc.start, Kind::Line));
+    } else {
+        p.push(Pt::fix(arc.start, Kind::Move));
+    }
+    for g in &arc.beziers {
+        for q in g {
+            p.push(Pt::fix(*q, Kind::Bezier));
+        }
+    }
+    match t0 {
+        "pie" => {
+            p.push(Pt::fix(arc.middle, Kind::Line));
+            if let Some(last) = p.last_mut() {
+                last.close = true;
+            }
+        }
+        "chord" => {
+            if let Some(last) = p.last_mut() {
+                last.close = true;
+            }
+        }
+        _ => {}
+    }
+    if t0 == "arcto" {
+        // MEASURED (lines arcto-*): the position is the arc's end rounded down;
+        // Arc itself leaves the position alone
+        let last = p.last().ok_or(Fail::Bad)?;
+        sl.ext.pos = (last.x.floor(), last.y.floor());
+    }
+    draw_shape(sl, &p, filled && matches!(t0, "pie" | "chord"))
+}
+
 fn draw_shape(sl: &mut Slot, p: &[Pt], filled: bool) -> Res<()> {
     if !filled {
         return stroke(sl, p);
