@@ -83,7 +83,12 @@ fn draw(sl: &mut super::gdi::Slot, p: &crate::ttf::Parsed, f: gdifont::TextFont,
             }
             Some((l.min(r) as i64, t.min(b) as i64, l.max(r) as i64, t.max(b) as i64))
         }
-        None if sl.bkmode == 2 => Some((x, y, x + width, y + height)),
+        None if sl.bkmode == 2 => {
+            // (MEASURED: the fill covers the string's ink besides the widths' box — a bold
+            // or italic glyph's pixels past the last advance, a negative first bearing's)
+            let (il, ir) = gdifont::ink_span(p, f, text, &adv).ok_or_else(unm)?;
+            Some((x + il.min(0), y, x + width.max(ir), y + height))
+        }
         None => None,
     };
     if let Some((l, t, r, b)) = fill {

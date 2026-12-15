@@ -577,6 +577,26 @@ pub fn layout(p: &Parsed, f: TextFont, s: &[u32], extra: i64) -> Option<(Vec<i64
     Some((adv.clone(), adv.iter().sum(), m.height, m.ascent))
 }
 
+/// the x span of a string's lit pixels relative to its origin: the pen at 0, each character's
+/// pixels with the bold pixel, no dropout extras beyond what the scan lights (GDI.TEXT.DRAW)
+pub fn ink_span(p: &Parsed, f: TextFont, s: &[u32], adv: &[i64]) -> Option<(i64, i64)> {
+    let z = sized(p, f)?;
+    let mut pen = 0;
+    let mut out: Option<(i64, i64)> = None;
+    for (at, &c) in s.iter().enumerate() {
+        let r = rects(p, crate::ttf::glyph_of(p, c))?;
+        for ((i, _), _) in pixels(&z, &r, Format::Mono)? {
+            let x = pen + i;
+            out = Some(match out {
+                None => (x, x + 1),
+                Some((lo, hi)) => (lo.min(x), hi.max(x + 1)),
+            });
+        }
+        pen += adv.get(at).copied().unwrap_or(0);
+    }
+    Some(out.unwrap_or((0, 0)))
+}
+
 /// the pixels a string lights with its origin at (x, y) and the pen moving by each character's
 /// advance: each character's GGO_BITMAP pixels within the rows of the ascent and the descent
 /// (GDI.TEXT.DRAW)
