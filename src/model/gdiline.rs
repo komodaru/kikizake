@@ -332,6 +332,15 @@ impl Slot {
     pub fn fill_shape(&mut self, l: i32, t: i32, r: i32, b: i32) -> Res<()> {
         self.fill_with(l, t, r, b, self.ext.rop2, false)
     }
+    /// the brush over a region's spans through the DC's ROP2 (a curved shape's interior)
+    pub fn fill_spans(&mut self, rgn: &super::rgn::Rgn) -> Res<()> {
+        for &(t, b, ref spans) in &rgn.bands {
+            for &(l, r) in spans {
+                self.fill_with(l, t, r, b, self.ext.rop2, false)?;
+            }
+        }
+        Ok(())
+    }
     fn fill_with(&mut self, l: i32, t: i32, r: i32, b: i32, rop: i64, polygon: bool) -> Res<()> {
         let v = match &self.brush {
             Brush::Solid(c) => self.solid_color(*c),
@@ -640,6 +649,18 @@ fn op_device(g: &mut Gdi, k: i64, op: &Op, out: &mut Vec<String>) -> Res<bool> {
             let filled = !matches!(sl.brush, super::gdi::Brush::Null);
             sl.ext.dash = 0;
             super::gdipath::round_rect_shape(sl, a, b, wh, filled)?;
+            out.push("ret 1".into());
+        }
+        "ellipse" if matches!(sl.ext.pen, Pen::Null) => {
+            let p = points(op, 2)?;
+            let [a, b] = p[..] else { return Err(Fail::Bad) };
+            hit(clause::GDI_SHAPE_CURVE);
+            sl.ext.dash = 0;
+            // MEASURED (GDI.SHAPE.CURVE): with the null pen Ellipse fills exactly the pixels
+            // CreateEllipticRgn of the same box holds (lines ellipse-fill-* against region
+            // ellipse-*, 169 of 169)
+            let rgn = super::gdirgn::elliptic((a.0, a.1, b.0, b.1))?;
+            sl.fill_spans(&rgn)?;
             out.push("ret 1".into());
         }
         "ellipse" | "roundrect" | "arc" | "arcto" | "pie" | "chord" | "anglearc" => return Err(Fail::Unmodeled(open::GDI_SHAPE_CURVE)),
