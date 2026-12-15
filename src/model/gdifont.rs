@@ -260,9 +260,16 @@ pub fn abc(p: &Parsed, f: TextFont, c: u32) -> Option<Abc> {
     Some(Abc { a, b, c: w - a - b, black: Black::Box })
 }
 
-/// a width with the character extra (GDI.TEXT.EXTRAEXTENT): a negative extra leaves a
-/// character at least 1 pixel wide, one of width 0 at 0
-fn with_extra(w: i64, extra: i64) -> i64 {
+/// a width with the character extra (GDI.TEXT.EXTRAEXTENT): a negative extra leaves an
+/// upright character at least 1 pixel wide, one of width 0 at 0 — an italic one whose width
+/// the extra eats entirely keeps its width (MEASURED: mext-11/27)
+fn with_extra(w: i64, extra: i64, italic: bool) -> i64 {
+    if w + extra > 0 {
+        return w + extra;
+    }
+    if italic {
+        return w;
+    }
     (w + extra).max(w.min(1))
 }
 
@@ -271,7 +278,7 @@ fn with_extra(w: i64, extra: i64) -> i64 {
 pub fn extent(p: &Parsed, f: TextFont, s: &[u32], extra: i64) -> Option<(i64, i64)> {
     let mut x = 0;
     for &c in s {
-        x += with_extra(width(p, f, c)?, extra);
+        x += with_extra(width(p, f, c)?, extra, f.slant == Slant::Italic);
     }
     Some((x, metrics(p, f)?.height))
 }
@@ -282,7 +289,7 @@ pub fn extent_ex(p: &Parsed, f: TextFont, s: &[u32], max: i64, extra: i64) -> Op
     let mut dx = Vec::new();
     let mut x = 0;
     for &c in s {
-        x += with_extra(width(p, f, c)?, extra);
+        x += with_extra(width(p, f, c)?, extra, f.slant == Slant::Italic);
         dx.push(x);
     }
     let fit = dx.iter().take_while(|&&v| v <= max).count();
@@ -581,7 +588,7 @@ fn clip_rows(z: &Sized) -> (i64, i64) {
 /// a string's advance of each character (its width with the extra, at least the width's own
 /// minimum) and the width, height and ascent of the whole (GDI.TEXT.DRAW)
 pub fn layout(p: &Parsed, f: TextFont, s: &[u32], extra: i64) -> Option<(Vec<i64>, i64, i64, i64)> {
-    let adv: Vec<i64> = s.iter().map(|&c| width(p, f, c).map(|w| with_extra(w, extra))).collect::<Option<_>>()?;
+    let adv: Vec<i64> = s.iter().map(|&c| width(p, f, c).map(|w| with_extra(w, extra, f.slant == Slant::Italic))).collect::<Option<_>>()?;
     let m = metrics(p, f)?;
     Some((adv.clone(), adv.iter().sum(), m.height, m.ascent))
 }
