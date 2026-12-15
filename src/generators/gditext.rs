@@ -48,6 +48,27 @@ pub fn text() -> String {
     }
     // TA_UPDATECP: the current position moves with the text
     writeln!(s, "case updatecp\ndib 0 64 16 1\n{}\nalign 0 1\nmoveto 0 2 2\ntextout 0 0 0 ab\ngetpos 0\ntextout 0 0 0 AB\ngetpos 0\nexttext 0 0 0 0 0 0 0 0 E-\ngetpos 0\ndump 0\nend", mem_font(0x7e47_3fff, -11, 400, 0));
+    // the opaque mode's fill measured pure: the text in the background's own colour (nothing
+    // of the glyphs shows), the shapes of the rectangle for spaces and for ink, upright, bold
+    // and italic, plus the extents of the same strings for the width's arithmetic
+    for i in 0..24 {
+        let fi = i % 8;
+        let (h, wt) = (*r.pick(&[-8, -11, -14, -16]), *r.pick(&[400, 700]));
+        let t = *r.pick(&["___", "ABab", "a-b", "-", "e"]);
+        let al = *r.pick(&[0, 0, 0, 2, 6, 8, 24]);
+        writeln!(s, "case fillprobe-{i}
+dib 0 64 24 32
+{}
+text 0 #336699
+bk 0 #336699
+bkmode 0 2
+align 0 {al}
+extent 0 {t}
+textout 0 20 4 {t}
+metrics 0
+dump 0
+end", mem_font(0x7e47_3000 + fi as u32, h, wt, if fi >= 6 { 1 } else { 0 }));
+    }
     // fonts made for the suite (rectangle glyphs, every table field chosen, as the dwrite
     // suite's), added with AddFontMemResourceEx and taken by their family name: what GDI
     // measures and draws from a font's own tables (their own stream)

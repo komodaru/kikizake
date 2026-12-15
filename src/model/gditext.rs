@@ -54,20 +54,17 @@ fn draw(sl: &mut super::gdi::Slot, p: &crate::ttf::Parsed, f: gdifont::TextFont,
     let unm = || Fail::Unmodeled(open::GDI_TEXT_FONT);
     let align = sl.ext.align;
     let extra = sl.ext.extra;
-    if extra != 0 && f.slant == gdifont::Slant::Italic {
-        // (italic with a character extra: open, as the extents')
-        return Err(unm());
-    }
     // (the pen's advance of each character: its width with the extra)
     let adv: Vec<i64> = text.iter().map(|&c| gdifont::width(p, f, c).map(|w| (w + extra).max(w.min(1)))).collect::<Option<_>>().ok_or_else(unm)?;
     let width: i64 = adv.iter().sum();
     let m = gdifont::metrics(p, f).ok_or_else(unm)?;
     let (height, ascent) = (m.height, m.ascent);
     // (TA_UPDATECP: the position is the origin and moves past the string)
-    let (mut x, mut y) = if align & 1 != 0 { (i64::from(sl.ext.pos.0), i64::from(sl.ext.pos.1)) } else { (x, y) };
+    let (sx, sy) = if align & 1 != 0 { (i64::from(sl.ext.pos.0), i64::from(sl.ext.pos.1)) } else { (x, y) };
+    let (mut x, mut y) = (sx, sy);
     x -= match align & 6 {
         2 => width,
-        6 => width / 2,
+        6 => (width + 1) / 2,
         _ => 0,
     };
     y -= match align & 24 {
@@ -118,7 +115,7 @@ fn draw(sl: &mut super::gdi::Slot, p: &crate::ttf::Parsed, f: gdifont::TextFont,
         }
     }
     if align & 1 != 0 {
-        sl.ext.pos = ((x + width) as i32, y as i32);
+        sl.ext.pos = ((sx + width) as i32, sy as i32);
     }
     Ok(())
 }
@@ -233,11 +230,6 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
             let t = chars(op.tok.get(2).ok_or(Fail::Bad)?).ok_or(unm())?;
             let (x, y) = gdifont::extent(p, f, &t, sl.ext.extra).ok_or(unm())?;
             if sl.ext.extra != 0 {
-                if f.slant == Slant::Italic {
-                    // (italic with a character extra: a character wider and the height a pixel
-                    // less than the model's in mext-11, mext-22, mext-27, open)
-                    return Err(unm());
-                }
                 hit(clause::GDI_TEXT_EXTRAEXTENT);
             }
             hit(clause::GDI_TEXT_EXTENT);
@@ -249,11 +241,6 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
             let t = chars(op.tok.get(3).ok_or(Fail::Bad)?).ok_or(unm())?;
             let (fit, dx, (x, y)) = gdifont::extent_ex(p, f, &t, m, sl.ext.extra).ok_or(unm())?;
             if sl.ext.extra != 0 {
-                if f.slant == Slant::Italic {
-                    // (italic with a character extra: a character wider and the height a pixel
-                    // less than the model's in mext-11, mext-22, mext-27, open)
-                    return Err(unm());
-                }
                 hit(clause::GDI_TEXT_EXTRAEXTENT);
             }
             hit(clause::GDI_TEXT_EXTENT);
