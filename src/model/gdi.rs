@@ -282,25 +282,6 @@ pub fn uses_d(idx: u8) -> bool {
     (idx >> 1 & 0x55) != (idx & 0x55)
 }
 
-/// MEASURED (fmtiso/fmtverify probes, #654): a color pattern brush realized for a
-/// monochrome target is a 2x2 ordered dither. The intensity is the power-1.5 mean
-/// ((8 r^1.5 + 16 g^1.5 + 3 b^1.5) / 27)^(2/3) (gray units: (t,t,t) gives t) and the
-/// pixel lights when it reaches the position's threshold: (0,1) 96, (1,0) 152,
-/// (1,1) 202, (0,0) 247, the parity of the pixel's position in the pattern bitmap.
-fn mono_dither_bit(rgb: u32, x: i32, y: i32) -> u32 {
-    let r = f64::from((rgb >> 16) & 0xff);
-    let g = f64::from((rgb >> 8) & 0xff);
-    let b = f64::from(rgb & 0xff);
-    let t: f64 = match (x & 1, y & 1) {
-        (0, 1) => 96.0,
-        (1, 0) => 152.0,
-        (1, 1) => 202.0,
-        _ => 247.0,
-    };
-    // the comparison in the powered domain: intensity >= t is 8 r^1.5 + 16 g^1.5 + 3 b^1.5 >= 27 t^1.5
-    u32::from(8.0 * r.powf(1.5) + 16.0 * g.powf(1.5) + 3.0 * b.powf(1.5) >= 27.0 * t.powf(1.5))
-}
-
 /// Sample a 1-bit DIB brush in its realized destination format. A general ROP
 /// uses an unsigned starting offset, as do packed targets and short tiles.
 fn mono_pattern_pixel(p: &Surf, dest: &Surf, general: bool, (ox, oy): (i32, i32), (x, y): (i32, i32), left: i32) -> u32 {
@@ -1379,7 +1360,7 @@ impl Gdi {
                 }
                 Brush::Hatch(..) => hit(clause::GDI_BRUSH_HATCH),
                 Brush::Pattern(p) if p.bpp == 1 && d.s.bpp == 1 => {
-                    hit(clause::GDI_BRUSH_MONOPATTERN);
+                    return Err(Fail::Unmodeled(open::GDI_BRUSH_MONOPATTERN));
                 }
                 Brush::Solid(_) => hit(if d.s.bpp <= 8 { clause::GDI_BRUSH_SOLIDPAL } else { clause::GDI_BRUSH_SOLID }),
                 Brush::Pattern(_) => {
@@ -1463,34 +1444,17 @@ impl Gdi {
                     }
                     Brush::Pattern(p) if p.bpp == 1 => {
                         if pattern_used {
-                            if d.s.bpp == 1 {
-                                // the horizontal bit index of a mono pattern on a mono target is
-                                // reduced mod the width in UNSIGNED 32-bit arithmetic (MEASURED,
-                                // probes mpgrid/mpsweep/mpneg 324/324): the blt starts at bit
-                                // (dx - ox) as u32 % w — negative differences wrap past 2^32,
-                                // which is why non-power-of-two widths shift at positive origins
-                                let wu = p.w as u32;
-                                let startidx = x.wrapping_sub(d.org.0) as u32 % wu;
-                                let col = (px.wrapping_sub(x) as u32).wrapping_add(startidx) % wu;
-                                let row = py.wrapping_sub(d.org.1).rem_euclid(p.h);
-                                let v = p.get(col as i32, row);
-                                pattern.pixel(p, &d.s, v)?
-                            } else {
-                                mono_pattern_pixel(p, &d.s, general_pattern, d.org, (px, py), span_left(px, py))
-                            }
+                            mono_pattern_pixel(p, &d.s, general_pattern, d.org, (px, py), span_left(px, py))
                         } else {
                             0
                         }
                     }
                     Brush::Pattern(p) if pattern_used => {
-                        let (bx, by) = (px.wrapping_sub(d.org.0).rem_euclid(p.w), py.wrapping_sub(d.org.1).rem_euclid(p.h));
-                        let v = p.get(bx, by);
+                        let v = p.get(px.wrapping_sub(d.org.0).rem_euclid(p.w), py.wrapping_sub(d.org.1).rem_euclid(p.h));
                         if d.s.bpp == 1 && !d.s.pal.contains(&p.to_rgb(v)) {
-                            hit(clause::GDI_FMT_NEAREST);
-                            mono_dither_bit(p.to_rgb(v), bx, by)
-                        } else {
-                            pattern.pixel(p, &d.s, v)?
+                            return Err(Fail::Unmodeled(open::GDI_FMT_NEAREST));
                         }
+                        pattern.pixel(p, &d.s, v)?
                     }
                     _ => solid,
                 };
