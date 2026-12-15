@@ -139,6 +139,7 @@ pub fn record(sl: &mut Slot, op: &Op, out: &mut Vec<String>) -> Res<bool> {
         "moveto" => {
             let old = sl.ext.pos;
             sl.ext.pos = pts[0];
+            sl.ext.dash = 0;
             out.push(format!("pos {} {}", old.0, old.1));
             return record_move(p, sl.ext.pos);
         }
@@ -309,7 +310,10 @@ fn stroke(sl: &mut Slot, p: &[Pt]) -> Res<()> {
     for q in &flatten(p)? {
         let at = fix(q);
         match q.kind {
-            Kind::Move => fig_start = at,
+            Kind::Move => {
+                fig_start = at;
+                sl.ext.dash = 0;
+            }
             Kind::Bezier => return Err(Fail::Bad),
             Kind::Line => {
                 sl.line_fix(prev, at)?;
