@@ -107,5 +107,40 @@ end", mem_font(0x7e47_3000 + fi as u32, h, wt, if fi >= 6 { 1 } else { 0 }));
         }
         writeln!(s, "end");
     }
+    // the single glyph's opaque fill width against the ink the same string shows transparent:
+    // one font, one height at a time, the string's shape varied ('e' repeated, spaced, mixed)
+    for (i, (h, wt, it, t, bkmode)) in [
+        (-11, 400, 1, "e", 2), (-11, 400, 1, "e", 1),
+        (-11, 400, 1, "ee", 2), (-11, 400, 1, "ee", 1),
+        (-11, 400, 1, "eee", 2), (-11, 400, 1, "eeee", 2),
+        (-11, 400, 1, "e ", 2), (-11, 400, 1, " e", 2),
+        (-11, 400, 1, "Ae", 2), (-11, 400, 1, "eA", 2),
+        (-16, 400, 1, "e", 2), (-16, 400, 1, "e", 1),
+        (-11, 700, 1, "e", 2), (-11, 700, 1, "e", 1),
+        (-8, 400, 1, "e", 2), (-8, 400, 1, "e", 1),
+        (-11, 400, 0, "e", 2), (-11, 400, 0, "e", 1),
+    ].iter().enumerate() {
+        writeln!(s, "case fill2-{i}
+dib 0 64 24 32
+{}
+text 0 #336699
+bk 0 #336699
+bkmode 0 {bkmode}
+extent 0 {t}
+textout 0 20 8 {t}
+metrics 0
+dump 0
+end", mem_font(0x7e47_3006, *h, *wt, *it));
+    }
+    // the italic dropout against the height's scaling: one font and glyph, heights in a sweep
+    for (i, h) in [-8, -9, -10, -11, -12, -13, -14, -15, -16, -20].iter().enumerate() {
+        writeln!(s, "case sweep-{i}\ndib 0 40 24 32\n{}", mem_font(0x7e47_3006, *h, 400, 1));
+        for ch in [b'A', b'b'] {
+            for fmt in [1, 4] {
+                writeln!(s, "glyph 0 {ch} {fmt}");
+            }
+        }
+        writeln!(s, "end");
+    }
     s
 }
