@@ -321,6 +321,30 @@ fn mono_brush_realize(p: &Surf) -> Vec<Vec<u8>> {
     rows
 }
 
+/// The ordered-dither thresholds of the mono conversion, indexed by tile position modulo 8
+/// (MEASURED: the first gray level lighting each position of a uniform 8x8 tile). A colored
+/// pixel lights position (x, y) when its luminance reaches THR[y][x]; positions fill in the
+/// exact inverse order of the Bayer 8x8 matrix.
+pub const MONO_DITHER_THR: [[u8; 8]; 8] = [
+    [246, 150, 223, 123, 240, 144, 217, 116],
+    [94, 200, 60, 176, 86, 194, 50, 170],
+    [212, 109, 235, 137, 206, 101, 228, 130],
+    [39, 163, 77, 188, 26, 157, 69, 182],
+    [237, 140, 214, 112, 243, 147, 220, 120],
+    [82, 190, 45, 166, 90, 197, 55, 173],
+    [202, 97, 225, 127, 209, 105, 232, 134],
+    [18, 154, 64, 178, 33, 160, 73, 185],
+];
+
+/// The luminance the mono conversion compares against the dither thresholds. FITTED: the
+/// power mean of order 3/2 with BT.601 weights reproduces the measured primary, gray and
+/// mixed samples within a few levels; the exact arithmetic is not settled.
+fn mono_luminance(c: u32) -> f64 {
+    let (r, g, b) = (c >> 16 & 255, c >> 8 & 255, c & 255);
+    let (r, g, b) = (f64::from(r), f64::from(g), f64::from(b));
+    (0.299 * r.powf(1.5) + 0.587 * g.powf(1.5) + 0.114 * b.powf(1.5)).powf(2.0 / 3.0)
+}
+
 /// Sample a 1-bit DIB brush in its realized destination format. A general ROP
 /// uses an unsigned starting offset, as do packed targets and short tiles.
 fn mono_pattern_pixel(p: &Surf, dest: &Surf, general: bool, (ox, oy): (i32, i32), (x, y): (i32, i32), left: i32) -> u32 {
@@ -1507,11 +1531,19 @@ impl Gdi {
                         }
                     }
                     Brush::Pattern(p) if pattern_used => {
-                        let v = p.get(px.wrapping_sub(d.org.0).rem_euclid(p.w), py.wrapping_sub(d.org.1).rem_euclid(p.h));
+                        let tx = px.wrapping_sub(d.org.0).rem_euclid(p.w);
+                        let ty = py.wrapping_sub(d.org.1).rem_euclid(p.h);
+                        let v = p.get(tx, ty);
                         if d.s.bpp == 1 && !d.s.pal.contains(&p.to_rgb(v)) {
-                            return Err(Fail::Unmodeled(open::GDI_FMT_NEAREST));
+                            // MEASURED (npat-*): not the nearest color — the pixel is dithered
+                            // against MONO_DITHER_THR at the tile position. FITTED luminance.
+                            super::approx(open::GDI_FMT_NEAREST)?;
+                            let lit = mono_luminance(p.to_rgb(v))
+                                >= f64::from(MONO_DITHER_THR[ty.rem_euclid(8) as usize][tx.rem_euclid(8) as usize]);
+                            if lit { d.s.from_rgb(0xffffff) } else { d.s.from_rgb(0) }
+                        } else {
+                            pattern.pixel(p, &d.s, v)?
                         }
-                        pattern.pixel(p, &d.s, v)?
                     }
                     _ => solid,
                 };
