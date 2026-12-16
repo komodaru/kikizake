@@ -259,6 +259,12 @@ def check_floor(observed, required):
 
 
 if __name__ == "__main__":
+    import sys
+
+    if sys.argv[1:2] == ["external"]:
+        import external
+
+        sys.exit(external.main(sys.argv[2:]))
     parser = argparse.ArgumentParser()
     parser.add_argument("--metadata", type=Path, required=True)
     parser.add_argument("--base", help="base revision whose Windows observations must survive")
