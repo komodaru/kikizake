@@ -51,7 +51,7 @@ pub fn text() -> String {
     // the opaque mode's fill measured pure: the text in the background's own colour (nothing
     // of the glyphs shows), the shapes of the rectangle for spaces and for ink, upright, bold
     // and italic, plus the extents of the same strings for the width's arithmetic
-    for i in 0..24 {
+    for i in 0..24u32 {
         let fi = i % 8;
         let (h, wt) = (*r.pick(&[-8, -11, -14, -16]), *r.pick(&[400, 700]));
         let t = *r.pick(&["___", "ABab", "a-b", "-", "e"]);
@@ -67,7 +67,7 @@ extent 0 {t}
 textout 0 20 4 {t}
 metrics 0
 dump 0
-end", mem_font(0x7e47_3000 + fi as u32, h, wt, if fi >= 6 { 1 } else { 0 }));
+end", mem_font(0x7e47_3000 | fi, h, wt, if fi >= 6 { 1 } else { 0 }));
     }
     // fonts made for the suite (rectangle glyphs, every table field chosen, as the dwrite
     // suite's), added with AddFontMemResourceEx and taken by their family name: what GDI

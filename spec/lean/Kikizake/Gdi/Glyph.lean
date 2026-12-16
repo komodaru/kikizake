@@ -10,10 +10,9 @@ The font is the suite's with OS/2 and a negative lfHeight: the ppem is -lfHeight
 -lfHeight / upm, the ascent A and descent D usWinAscent and the signed usWinDescent. -/
 namespace Kikizake.Gdi.Glyph
 
-/-- n / d rounded half up, n / d rounded up (d > 0); Rust's truncating division -/
+/-- n / d rounded half up, n / d rounded up (d > 0) -/
 def rnd (n d : Int) : Int := (2 * n + d) / (2 * d)
 def ceil (n d : Int) : Int := -((-n) / d)
-def tdiv (n d : Int) : Int := n.tdiv d
 
 /-- the request: units per em, ppem, ascent and descent (font units), bold, italic -/
 structure Font where
@@ -122,32 +121,49 @@ def Slant.rows (p : Slant) : Int × Int := centres p.b0 p.b1
 /-- its sample (i, j) -/
 def Slant.lit (p : Slant) (i j : Int) : Bool := inside p.rows j && inside (p.row j) i
 
-/-- a row of it between samples (its dropout, not measured) -/
-def Slant.rowGap (p : Slant) : Bool := (span p.rows.1 p.rows.2).any fun j => empty (p.row j)
-
-/-- a column crossing it between rows where no sample of the glyph so far is lit in that
-column (its dropout, not measured) -/
-def Slant.colGap (p : Slant) (sofar : List Slant) : Bool :=
+/-- A column through the sheared contour. Express the bounds in units of
+`1 / dx` before rounding: at x the lower bound comes from the right edge,
+the upper from the left edge. Clip both to the original vertical extent. -/
+def Slant.column (p : Slant) (i : Int) : Int × Int :=
   let (dx, dy) := (p.a1 - p.a0, p.b1 - p.b0)
-  (span (ceil (min p.a0 p.a1 - 32) 64) ((max p.c0 p.c1 - 32) / 64)).any fun i =>
-    let x := 64 * i + 32
-    let top := if dx = 0 then p.b1 else max (p.b0 + tdiv ((x - p.c0) * dy) dx) p.b0
-    let hi := if dx = 0 then p.b1 else min (p.b0 + tdiv ((x - p.a0) * dy) dx) p.b1
-    let (lo, hi) := (max top p.b0, min hi p.b1)
-    decide (lo ≤ hi) && !((span (ceil (lo - 32) 64) ((hi - 32) / 64)).any fun j => sofar.any (·.lit i j))
+  if dx = 0 then p.rows else
+  let x := 64 * i + 32
+  let lo := p.b0 * dx + max 0 ((x - p.c0) * dy)
+  let hi := p.b0 * dx + min (dy * dx) ((x - p.a0) * dy)
+  (ceil (lo - 32 * dx) (64 * dx), (hi - 32 * dx) / (64 * dx))
 
-/-- the samples of the synthesized italic's parallelograms (GDI.TEXT.ITALIC): each rectangle's
-corners sheared, a sample inside or on an edge lit; none where a parallelogram has no height,
-or a row or a column crosses one between samples (its dropout, not measured) -/
+/-- An empty interval straddles neighbouring centres. Prefer the lower index,
+unless outside the glyph; never add a sample opposite one already lit. -/
+def dropout (bounds : Int × Int) (edge : Int) (lit : Int → Bool) : Option Int :=
+  let (hi, lo) := bounds
+  if hi ≤ lo then none
+  else if lo < edge then (if lit lo then none else some hi)
+  else if lit hi then none else some lo
+
+/-- For each row/column cache only its dropout indices. -/
+def gaps (lo hi : Int) (pick : Int → List Int) : Int → Int → Bool :=
+  let gaps := ((span lo hi).map pick).toArray
+  fun i j => decide (lo ≤ i) && (gaps.getD (i - lo).toNat []).contains j
+
+/-- The sheared rectangles are sampled as a union. A gap in a row tests the
+opposite pixel against all contours; a gap in a column also sees the row
+dropouts. Degenerate height remains outside the measured slanted domain. -/
 def slanted (f : Font) (r : List Rect) (k : Int) : Option Lit := do
   let ps := r.map (Slant.of f k)
-  let _ ← ps.foldl (fun acc p => acc.bind fun sofar =>
-    if decide (p.b1 = p.b0) || p.rowGap || p.colGap (sofar ++ [p]) then none else some (sofar ++ [p])) (some [])
+  guard (!ps.any (fun p => p.b1 == p.b0))
   let xs := ps.flatMap fun p => [p.a0, p.a1, p.c0, p.c1]
   let ys := ps.flatMap fun p => [p.b0, p.b1]
   let (i0, i1) := reach 0 xs
   let (j0, j1) := reach 0 ys
-  pure ⟨fun i j => ps.any (·.lit i j), i0, i1, j0, j1⟩
+  let bx := ceil (xs.foldl min (64 * i1 + 32) - 32) 64
+  let by_ := ceil (ys.foldl min (64 * j1 + 32) - 32) 64
+  let scans := fun i j => ps.any (·.lit i j)
+  let across := gaps j0 j1 fun j => ps.filterMap fun p =>
+    if inside p.rows j then dropout (p.row j) bx (fun i => scans i j) else none
+  let rows := fun i j => scans i j || across j i
+  let down := gaps i0 i1 fun i => ps.filterMap fun p =>
+    if inside (centres p.a0 p.c1) i then dropout (p.column i) by_ (rows i) else none
+  pure ⟨fun i j => rows i j || down i j, i0, i1, j0, j1⟩
 
 /-- the formats: GGO_METRICS 0, GGO_BITMAP 1, GGO_GRAY2 4, GRAY4 5, GRAY8 6: the grid's
 fineness and a pixel's top value -/
@@ -216,8 +232,8 @@ def bytes (fmt : Int) (value : Int → Int → Int) (x0 y1 w h : Int) : List Int
     else if b < w then value (x0 + b) j else 0
 
 /-- GetGlyphOutline (GDI.TEXT.BITMAP, GDI.TEXT.GRAY): the buffer's size, gmBlackBoxX and Y,
-the origin, the advance and the buffer; an empty glyph a 1 by 1 box and no buffer; none where
-every row lies outside the cell -/
+the origin, the advance and the buffer; an empty glyph a 1 by 1 box and no buffer; a 1 by 1 box at the origin but the complete buffer where
+every row of the italic falls outside the cell (upright unmeasured) -/
 def glyph (f : Font) (r : List Rect) (adv fmt : Int) : Option (List Int) := do
   let p ← raster f r fmt
   let v := p.list
@@ -231,12 +247,13 @@ def glyph (f : Font) (r : List Rect) (adv fmt : Int) : Option (List Int) := do
     let (w, h) := (x1 - x0 + 1, y1 - y0 + 1)
     let b := bytes fmt p.value x0 y1 w h
     let (lo, hi) := clipRows f
+    let size : Int := if fmt = 0 then 1 else b.length
+    let payload := if fmt = 0 then [] else b
     match js.filter (fun j => lo ≤ j ∧ j < hi) with
-    | [] => none
+    | [] => if f.italic then pure ([size, 1, 1, 0, 0, inc] ++ payload) else none
     | j :: rest =>
       let (r0, r1) := (rest.foldl min j, rest.foldl max j)
-      let size : Int := if fmt = 0 then 1 else b.length
-      pure ([size, w, r1 - r0 + 1, x0, r1 + 1, inc] ++ (if fmt = 0 then [] else b))
+      pure ([size, w, r1 - r0 + 1, x0, r1 + 1, inc] ++ payload)
   | _, _ => pure [if fmt = 0 then 1 else 0, 1, 1, 0, 0, inc]
 
 /-- one character of TextOut: its GGO_BITMAP pixels within the black box's rows, the baseline
@@ -329,6 +346,21 @@ theorem dropout_strokes :
       match pixels ⟨64, 3, 52, 12, b, false⟩ r 1 with
       | some v => v.all (·.2 == 1)
       | none => false) = true := by
+  decide +kernel
+
+/-- The two passes never choose a sample outside the black box when
+the interval straddles its boundary. -/
+theorem dropout_at_edge (i : Int) (lit : Int → Bool) :
+    dropout (i, i - 1) i lit = if lit (i - 1) then none else some i := by
+  simp [dropout, show ¬ i ≤ i - 1 by omega, show i - 1 < i by omega]
+
+/-- A thin italic stroke previously outside the mirror's domain. The
+second glyph is wholly below the cell: its buffer survives clipping. -/
+theorem italic_dropout_and_clipping :
+    glyph ⟨64, 5, 51, 16, false, true⟩ [(11, 0, 16, 30)] 64 1 =
+      some [8, 1, 2, 1, 2, 5, 128, 0, 0, 0, 128, 0, 0, 0] ∧
+    glyph ⟨64, 1, 64, 0, false, true⟩ [(0, -64, 128, 0)] 64 1 =
+      some [4, 1, 1, 0, 0, 1, 192, 0, 0, 0] := by
   decide +kernel
 
 theorem italic_width (adv : Int) (b : Bool) (u : Font) :

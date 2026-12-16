@@ -271,7 +271,7 @@ impl Slot {
         let (pattern, paint_gaps) = match &self.ext.pen {
             Pen::Plain { style, width: 0 | 1, .. } => (dash_pattern(*style), true),
             Pen::Ext { style, width, .. } => (cosmetic_ext(*style, *width), false),
-            _ => (None, true),
+            Pen::Plain { .. } | Pen::Null => (None, true),
         };
         if let Some(pat) = pattern {
             hit(clause::GDI_PEN_STYLE);
@@ -286,19 +286,19 @@ impl Slot {
     /// of the dash cycle regardless of direction (MEASURED on diagonals); the gaps are the
     /// background color in OPAQUE mode and untouched in TRANSPARENT
     fn dash_line(&mut self, px: Vec<(i32, i32)>, v: u32, pat: &[u32], paint_gaps: bool) {
-        let period: u32 = pat.iter().sum();
+        let Some(period) = std::num::NonZeroU32::new(pat.iter().sum()) else { return };
         let gap = self.solid_color(self.bk);
         let opaque = paint_gaps && self.bkmode == 2;
         for (x, y) in px {
             let ph = self.ext.dash % period;
-            let mut acc = 0;
+            let mut acc = 0_u32;
             let mut on = true;
             for (i, &len) in pat.iter().enumerate() {
-                if ph < acc + len {
+                acc = acc.saturating_add(len);
+                if ph < acc {
                     on = i % 2 == 0;
                     break;
                 }
-                acc += len;
             }
             if on {
                 self.plot(x, y, v);
@@ -317,9 +317,12 @@ impl Slot {
             }
             let Some(mut px) = giq_pixels(a, b) else { return Err(Fail::Bad) };
             // a styled cosmetic pen counts its dash positions along the line, so the pixels
-            // are in the drawing direction (the scan order of giq_pixels is not)
-            let (dx, dy) = (i128::from(b.0 - a.0), i128::from(b.1 - a.1));
-            px.sort_by_key(|&(x, y)| i128::from(x) * dx + i128::from(y) * dy);
+            // are in the drawing direction (the scan order of giq_pixels is not).
+            // Widen first: each delta is below 2^64 in magnitude, so the dot
+            // product with i32 pixel coordinates fits i128 without wrapping.
+            let dx = i128::from(b.0).wrapping_sub(i128::from(a.0));
+            let dy = i128::from(b.1).wrapping_sub(i128::from(a.1));
+            px.sort_by_key(|&(x, y)| i128::from(x).wrapping_mul(dx).wrapping_add(i128::from(y).wrapping_mul(dy)));
             self.plot_pen(px, v);
         }
         Ok(())

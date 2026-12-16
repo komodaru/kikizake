@@ -1029,6 +1029,8 @@ spec/lean/Kikizake/Gdi/Glyph.lean::rows_dword_aligned lean GDI.TEXT.BITMAP GDI.T
 spec/lean/Kikizake/Gdi/Glyph.lean::bytes_length lean GDI.TEXT.BITMAP GDI.TEXT.GRAY
 spec/lean/Kikizake/Gdi/Glyph.lean::gray_levels lean GDI.TEXT.GRAY
 spec/lean/Kikizake/Gdi/Glyph.lean::dropout_strokes lean GDI.TEXT.BITMAP
+spec/lean/Kikizake/Gdi/Glyph.lean::dropout_at_edge lean GDI.TEXT.ITALIC
+spec/lean/Kikizake/Gdi/Glyph.lean::italic_dropout_and_clipping lean GDI.TEXT.ITALIC GDI.TEXT.BITMAP
 spec/lean/Kikizake/Gdi/Glyph.lean::shear_zero lean GDI.TEXT.ITALIC
 spec/lean/Kikizake/Gdi/Glyph.lean::shear_odd lean GDI.TEXT.ITALIC
 spec/lean/Kikizake/Gdi/Glyph.lean::italic_rows lean GDI.TEXT.ITALIC
@@ -1841,3 +1843,5 @@ tests/laws_gditext_grid.rs::every_mono_stroke_phase exhaustive GDI.TEXT.BITMAP |
 tests/laws_gditext_grid.rs::every_gray_stroke_phase exhaustive GDI.TEXT.GRAY | the same 1027-rectangle grid for the gray modes with fractional coverage and bold saturation
 tests/laws_gditext_grid.rs::every_italic_bearing_phase exhaustive GDI.TEXT.ITALIC | 64 left-edge phases x 3 bottoms x 6 tops x 3 widths x both weights
 tests/laws_gditext_grid.rs::every_transparent_text_placement exhaustive GDI.TEXT.DRAW | 15 horizontal x 11 vertical placements x 3 strings x both weights, all BGRA bytes compared
+tests/laws_gditext_grid.rs::every_thin_italic_boundary exhaustive GDI.TEXT.ITALIC GDI.TEXT.BITMAP | 6 rows x 24 subpixel thicknesses x both weights, one horizontal stroke on the 16-ppem grid including a fully clipped row
+tests/laws_gditext_grid.rs::every_linked_pair_placement exhaustive GDI.TEXT.FONT GDI.TEXT.DRAW GDI.TEXT.EXTENT GDI.TEXT.OPAQUE | small italic linked e pair on the 12 x 9 grid, 7 x 6 placements x both weights x both background modes x ETO_OPAQUE and ETO_CLIPPED on/off, advances and every BGRA byte
