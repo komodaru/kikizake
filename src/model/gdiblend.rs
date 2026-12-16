@@ -289,7 +289,33 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                     }
                 }
             } else {
-                return Err(Fail::Unmodeled(open::GDI_PLG_MAP));
+                // FITTED: a general parallelogram scans as the pointwise inverse affine
+                // map evaluated at the pixel's corner, floored; the pixel is written exactly
+                // when the floored source coordinates land in the source rectangle's box.
+                // Measurements (plgscan probes) support this for most pixels but the exact
+                // rounding at source-integer boundaries is scan-direction dependent — the
+                // true rule is win32k's rational scanline DDA, still being decoded
+                super::approx(open::GDI_PLG_MAP)?;
+                let dd = ax * by - ay * bx;
+                if dd != 0 {
+                    let xs = [0, ax, bx, ax + bx];
+                    let ys = [0, ay, by, ay + by];
+                    let (xl, xr) = (x0 + xs.iter().min().unwrap(), x0 + xs.iter().max().unwrap());
+                    let (yt, yb) = (y0 + ys.iter().min().unwrap(), y0 + ys.iter().max().unwrap());
+                    let floor_div = |num: i64, den: i64| {
+                        if den > 0 { num.div_euclid(den) } else { (-num).div_euclid(-den) }
+                    };
+                    for y in yt - 1..=yb + 1 {
+                        for x in xl - 1..=xr + 1 {
+                            let (dx, dy) = (x - x0, y - y0);
+                            let u = floor_div(w * (dx * by - dy * bx), dd);
+                            let v = floor_div(h * (ax * dy - ay * dx), dd);
+                            if (0..w).contains(&u) && (0..h).contains(&v) {
+                                put(x, y, u, v);
+                            }
+                        }
+                    }
+                }
             }
             out.push("ret 1".into());
         }
