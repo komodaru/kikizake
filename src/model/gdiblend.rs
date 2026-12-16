@@ -140,9 +140,11 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                         }
                         // MEASURED: through the color, even between equal formats (32 bpp: x = 0)
                         hit(clause::GDI_TRANS_COPY);
-                        if dsl.s.bpp == 1 && !dsl.s.pal.contains(&s.s.to_rgb(sv)) {
-                            return Err(Fail::Unmodeled(open::GDI_FMT_NEAREST));
-                        }
+                        // MEASURED (monoprobe/transprobe on this machine): a color written
+                        // into a monochrome destination takes the palette's nearer entry by
+                        // unweighted squared RGB distance — BitBlt and TransparentBlt alike,
+                        // no dithering, tie at the exact midpoint unresolved (unreachable
+                        // with two entries 255 apart in every channel)
                         dsl.s.from_rgb(s.s.to_rgb(sv))
                     } else {
                         // (other formats: as 32 bpp colors, alpha 0)
