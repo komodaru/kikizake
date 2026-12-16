@@ -140,12 +140,16 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                         }
                         // MEASURED: through the color, even between equal formats (32 bpp: x = 0)
                         hit(clause::GDI_TRANS_COPY);
-                        // MEASURED (caseprobe on this machine): TransparentBlt writes the
-                        // INVERSE of BitBlt's monochrome conversion — the same colors that
-                        // read white in a plain blt read black here (probe byte 0x71 vs 0x8e,
-                        // exact bitwise complements); the plain conversion itself is the
-                        // palette's nearer entry by unweighted squared RGB (monoprobe)
-                        if dsl.s.bpp == 1 { 1 - dsl.s.from_rgb(s.s.to_rgb(sv)) } else { dsl.s.from_rgb(s.s.to_rgb(sv)) }
+                        // MEASURED (caseprobe/graytrans on this machine): into a monochrome
+                        // destination, a true-color source writes the nearer palette entry by
+                        // unweighted squared RGB (gray flips at 128, no dithering) — but a 16
+                        // bpp source writes the exact bitwise INVERSE of that conversion
+                        // (probe byte 0x71 vs 0x8e on the same eight pixels). The inversion's
+                        // exact metric is unresolved at one bit of transparent-1; sources of
+                        // other depths are unmeasured
+                        if dsl.s.bpp == 1 {
+                            if s.s.bpp == 16 { 1 - dsl.s.from_rgb(s.s.to_rgb(sv)) } else if s.s.bpp == 24 || s.s.bpp == 32 { dsl.s.from_rgb(s.s.to_rgb(sv)) } else { return Err(Fail::Unmodeled(open::GDI_FMT_NEAREST)) }
+                        } else { dsl.s.from_rgb(s.s.to_rgb(sv)) }
                     } else {
                         // (other formats: as 32 bpp colors, alpha 0)
                         // MEASURED (alpha-palette-*, alpha-stretch-*): a source of another
