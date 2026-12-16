@@ -5,6 +5,9 @@ artifact for each tested revision. Extract it and open `index.html` in a browser
 Search by API, DLL or interface. Click a name for links to the exact revision's case,
 Windows output and runner code. The index works offline. Evidence links open GitHub.
 
+For aggregate Wine/ReactOS result reuse, see [external-suite reports](external-suites.md).
+That opt-in inventory never contributes to the Windows coverage floor below.
+
 ## What counts
 
 Use **reproducible Windows behavior** to settle disagreements. Recheck the inputs, ABI,
