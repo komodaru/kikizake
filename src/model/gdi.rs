@@ -282,6 +282,45 @@ pub fn uses_d(idx: u8) -> bool {
     (idx >> 1 & 0x55) != (idx & 0x55)
 }
 
+/// The realized bits of a 1 bpp DIB pattern brush on a 1 bpp target, as rows of bits
+/// (one byte per pixel column, 0 or 1). A brush whose color table is reversed (index 0
+/// lighter than index 1) does not tile its memory bits raw: in a two-row tile a bit whose
+/// column-neighbor pixel in the other row is set moves into that row — even columns pull a
+/// bottom-only bit up when an adjacent column is exactly top-only, odd columns push a
+/// top-only bit down when an adjacent column is exactly bottom-only. (MEASURED exhaustively
+/// on two-row tiles of widths 5 and 8: every one of the 1024/65536 contents follows the rule;
+/// other heights unmeasured and returned raw.) A normal-order table tiles raw bits.
+fn mono_brush_realize(p: &Surf) -> Vec<Vec<u8>> {
+    let (w, h) = (p.w as usize, p.h as usize);
+    let mut rows: Vec<Vec<u8>> = (0..h).map(|y| (0..w).map(|x| p.get(x as i32, y as i32) as u8).collect()).collect();
+    let reversed = p.pal.len() >= 2 && p.pal[0] > p.pal[1];
+    if reversed && h == 2 {
+        let (r0, r1) = (rows[0].clone(), rows[1].clone());
+        for c in 0..w {
+            let (a0, a1) = (r0[c], r1[c]);
+            if a0 == a1 {
+                continue;
+            }
+            let pure = |cc: isize, want: (u8, u8)| -> bool {
+                if cc < 0 || cc >= w as isize {
+                    return false;
+                }
+                (r0[cc as usize], r1[cc as usize]) == want
+            };
+            let c = c as isize;
+            if c % 2 == 0 && (a0, a1) == (0, 1) && (pure(c - 1, (1, 0)) || pure(c + 1, (1, 0))) {
+                rows[0][c as usize] = 1;
+                rows[1][c as usize] = 0;
+            }
+            if c % 2 == 1 && (a0, a1) == (1, 0) && (pure(c - 1, (0, 1)) || pure(c + 1, (0, 1))) {
+                rows[0][c as usize] = 0;
+                rows[1][c as usize] = 1;
+            }
+        }
+    }
+    rows
+}
+
 /// Sample a 1-bit DIB brush in its realized destination format. A general ROP
 /// uses an unsigned starting offset, as do packed targets and short tiles.
 fn mono_pattern_pixel(p: &Surf, dest: &Surf, general: bool, (ox, oy): (i32, i32), (x, y): (i32, i32), left: i32) -> u32 {
@@ -1362,7 +1401,7 @@ impl Gdi {
                 }
                 Brush::Hatch(..) => hit(clause::GDI_BRUSH_HATCH),
                 Brush::Pattern(p) if p.bpp == 1 && d.s.bpp == 1 => {
-                    return Err(Fail::Unmodeled(open::GDI_BRUSH_MONOPATTERN));
+                    super::approx(open::GDI_BRUSH_MONOPATTERN)?;
                 }
                 Brush::Solid(_) => hit(if d.s.bpp <= 8 { clause::GDI_BRUSH_SOLIDPAL } else { clause::GDI_BRUSH_SOLID }),
                 Brush::Pattern(_) => {
@@ -1399,6 +1438,22 @@ impl Gdi {
         let solid = match &d.brush {
             Brush::Solid(c) if pattern_used => d.solid_color(*c),
             _ => 0,
+        };
+        // On a 1 bpp target a 1 bpp pattern tiles its realized bits, not its memory bits.
+        let realized = match &d.brush {
+            Brush::Pattern(p) if pattern_used && p.bpp == 1 && d.s.bpp == 1 => {
+                let bits = mono_brush_realize(p);
+                let mut rows = vec![vec![0u8; p.stride]; p.h as usize];
+                for (y, row) in bits.iter().enumerate() {
+                    for (x, &b) in row.iter().enumerate() {
+                        if b != 0 {
+                            rows[y][x / 8] |= 0x80 >> (x % 8);
+                        }
+                    }
+                }
+                Some(Surf { rows, ..p.clone() })
+            }
+            _ => None,
         };
         for py in y0..y1 {
             for px in x0..x1 {
@@ -1446,7 +1501,7 @@ impl Gdi {
                     }
                     Brush::Pattern(p) if p.bpp == 1 => {
                         if pattern_used {
-                            mono_pattern_pixel(p, &d.s, general_pattern, d.org, (px, py), span_left(px, py))
+                            mono_pattern_pixel(realized.as_ref().unwrap_or(p), &d.s, general_pattern, d.org, (px, py), span_left(px, py))
                         } else {
                             0
                         }
