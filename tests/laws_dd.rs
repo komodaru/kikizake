@@ -2047,13 +2047,13 @@ fn dc_metadata_and_outside_pixels_follow_the_table() {
     }
 }
 
-/// BltFast with both key flags applies only the source key; GDI rectangle fills normalize
+/// BltFast with both key flags copies without keying; GDI rectangle fills normalize
 /// inverted corners, 32-bit DC pixels write a zero top byte, and an unpalettized 8-bit DC uses
 /// the system palette's black/white entries as nearest colors.
 #[test]
 fn fast_bothkeys_and_basic_dc_drawing_follow_the_rules() {
-    let both = run("dd\nddsurf 0 1 1 32\nddsurf 1 1 1 32\nddcolor 1 all 5\nddkey 1 src 5\nddfast 0 0 0 1 0 0 1 1 srckey destkey\ndddump 0\n");
-    assert_eq!(rows(&both, "dd 0"), ["00000000"]);
+    let both = run("dd\nddsurf 0 1 1 32\nddsurf 1 1 1 32\nddcolor 0 all 0\nddcolor 1 all 5\nddkey 1 src 5\nddfast 0 0 0 1 0 0 1 1 srckey destkey\ndddump 0\n");
+    assert_eq!(both, ["dd ok", "ret 00000000", "ret 00000000", "ret 00000000", "dd 0 1 1 32", "05000000"]);
     let fill = run("dd\nddsurf 0 2 1 32\nddgetdc 0\ndcrect 0 1 1 0 0 #112233\nddreldc 0\ndddump 0\n");
     assert_eq!(rows(&fill, "dd 0"), ["3322110000000000"]);
     let pix = run("dd\nddsurf 0 1 1 32\nddgetdc 0\ndcpix 0 0 0 #112233\ndcget 0 0 0\nddreldc 0\ndddump 0\n");
@@ -2344,3 +2344,34 @@ fn backward_blit_unknown_positions_are_distinguished_from_known_bytes() {
     model::set_arch(32);
 }
 
+/// Native matched-pixel evidence, independently recorded by both Windows architectures.
+/// The setup descriptors are diagnostic; this law checks the statuses and pixel bytes.
+#[test]
+fn fast_keys_and_clipper_check_result_and_pixels() {
+    let input = include_str!("../golden/probes/ddfast-native/cases.txt");
+    let cases = kikizake::case::checked_cases(input).unwrap();
+    let previous_arch = model::arch();
+    for (arch, output) in [
+        (32, include_str!("../golden/probes/ddfast-native/x86.stdout.txt")),
+        (64, include_str!("../golden/probes/ddfast-native/x64.stdout.txt")),
+    ] {
+        model::set_arch(arch);
+        let windows = parse_output(output);
+        let ours = parse_output(&model::run("ddfastprobe", &cases));
+        assert!(windows.done && ours.done && !windows.after_done && !ours.after_done);
+        assert_eq!(windows.head, ours.head);
+        assert_eq!(windows.cases.len(), 162);
+        let pixels_and_calls = |lines: &[String]| lines.iter()
+            .filter(|s| !s.starts_with("desc ")).cloned().collect::<Vec<_>>();
+        for ((name, native), (other, actual)) in zip_eq(&windows.cases, &ours.cases) {
+            assert_eq!(name, other);
+            if name.starts_with("setup-") {
+                assert_eq!(native.iter().filter(|s| s.starts_with("desc ")).count(), 2, "{arch} {name}");
+                assert_eq!(pixels_and_calls(native), pixels_and_calls(actual), "{arch} {name}");
+            } else {
+                assert_eq!(native, actual, "{arch} {name}");
+            }
+        }
+    }
+    model::set_arch(previous_arch);
+}

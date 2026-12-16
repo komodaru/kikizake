@@ -1,0 +1,1304 @@
+kikizake ddfastprobe
+case setup-8
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+desc 0000100f 2 1 4 00000840 00000060 8 00000000 00000000 00000000 00000000
+desc 0001100f 2 1 4 00000840 00000060 8 00000000 00000000 00000000 00000000
+dd 1 2 1 8
+1122
+dd 0 2 1 8
+3333
+case 8-unattached-plain
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 00000000
+dd 0 2 1 8
+1122
+case 8-unattached-source
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 00000000
+dd 0 2 1 8
+3322
+case 8-unattached-both
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 00000000
+dd 0 2 1 8
+1122
+case 8-unattached-dest-only
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 80070057
+dd 0 2 1 8
+3333
+case 8-empty-plain
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 8876023e
+dd 0 2 1 8
+3333
+case 8-empty-source
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 8876023e
+dd 0 2 1 8
+3333
+case 8-empty-both
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 8876023e
+dd 0 2 1 8
+3333
+case 8-empty-dest-only
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 80070057
+dd 0 2 1 8
+3333
+case 8-full-plain
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 8876023e
+dd 0 2 1 8
+3333
+case 8-full-source
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 8876023e
+dd 0 2 1 8
+3333
+case 8-full-both
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 8876023e
+dd 0 2 1 8
+3333
+case 8-full-dest-only
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 80070057
+dd 0 2 1 8
+3333
+case 8-detached-plain
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 00000000
+dd 0 2 1 8
+1122
+case 8-detached-source
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 00000000
+dd 0 2 1 8
+3322
+case 8-detached-both
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 00000000
+dd 0 2 1 8
+1122
+case 8-detached-dest-only
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 80070057
+dd 0 2 1 8
+3333
+case setup-565
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+desc 0000100f 2 1 4 00000840 00000040 16 0000f800 000007e0 0000001f 00000000
+desc 0001100f 2 1 4 00000840 00000040 16 0000f800 000007e0 0000001f 00000000
+dd 1 2 1 16
+11002200
+dd 0 2 1 16
+33003300
+case 565-unattached-plain
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 00000000
+dd 0 2 1 16
+11002200
+case 565-unattached-source
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 00000000
+dd 0 2 1 16
+33002200
+case 565-unattached-both
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 00000000
+dd 0 2 1 16
+11002200
+case 565-unattached-dest-only
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 80070057
+dd 0 2 1 16
+33003300
+case 565-empty-plain
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 8876023e
+dd 0 2 1 16
+33003300
+case 565-empty-source
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 8876023e
+dd 0 2 1 16
+33003300
+case 565-empty-both
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 8876023e
+dd 0 2 1 16
+33003300
+case 565-empty-dest-only
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 80070057
+dd 0 2 1 16
+33003300
+case 565-full-plain
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 8876023e
+dd 0 2 1 16
+33003300
+case 565-full-source
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 8876023e
+dd 0 2 1 16
+33003300
+case 565-full-both
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 8876023e
+dd 0 2 1 16
+33003300
+case 565-full-dest-only
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 80070057
+dd 0 2 1 16
+33003300
+case 565-detached-plain
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 00000000
+dd 0 2 1 16
+11002200
+case 565-detached-source
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 00000000
+dd 0 2 1 16
+33002200
+case 565-detached-both
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 00000000
+dd 0 2 1 16
+11002200
+case 565-detached-dest-only
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 80070057
+dd 0 2 1 16
+33003300
+case setup-32
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+desc 0000100f 2 1 8 00000840 00000040 32 00ff0000 0000ff00 000000ff 00000000
+desc 0001100f 2 1 8 00000840 00000040 32 00ff0000 0000ff00 000000ff 00000000
+dd 1 2 1 32
+1100000022000000
+dd 0 2 1 32
+3300000033000000
+case 32-unattached-plain
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 00000000
+dd 0 2 1 32
+1100000022000000
+case 32-unattached-source
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 00000000
+dd 0 2 1 32
+3300000022000000
+case 32-unattached-both
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 00000000
+dd 0 2 1 32
+1100000022000000
+case 32-unattached-dest-only
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 80070057
+dd 0 2 1 32
+3300000033000000
+case 32-empty-plain
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 8876023e
+dd 0 2 1 32
+3300000033000000
+case 32-empty-source
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 8876023e
+dd 0 2 1 32
+3300000033000000
+case 32-empty-both
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 8876023e
+dd 0 2 1 32
+3300000033000000
+case 32-empty-dest-only
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 80070057
+dd 0 2 1 32
+3300000033000000
+case 32-full-plain
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 8876023e
+dd 0 2 1 32
+3300000033000000
+case 32-full-source
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 8876023e
+dd 0 2 1 32
+3300000033000000
+case 32-full-both
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 8876023e
+dd 0 2 1 32
+3300000033000000
+case 32-full-dest-only
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 80070057
+dd 0 2 1 32
+3300000033000000
+case 32-detached-plain
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 00000000
+dd 0 2 1 32
+1100000022000000
+case 32-detached-source
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 00000000
+dd 0 2 1 32
+3300000022000000
+case 32-detached-both
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 00000000
+dd 0 2 1 32
+1100000022000000
+case 32-detached-dest-only
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 80070057
+dd 0 2 1 32
+3300000033000000
+case exact-legacy-32-plain
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+dd 0 1 1 32
+05000000
+case exact-legacy-32-source
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+dd 0 1 1 32
+00000000
+case exact-legacy-32-both
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+dd 0 1 1 32
+05000000
+case unset-8-unattached-plain
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 00000000
+dd 0 2 1 8
+1122
+case invalid-source-8-unattached-plain
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 8
+3333
+case outside-dest-8-unattached-plain
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 8
+3333
+case unset-8-unattached-source
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 80070057
+dd 0 2 1 8
+3333
+case invalid-source-8-unattached-source
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 8
+3333
+case outside-dest-8-unattached-source
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 8
+3333
+case unset-8-unattached-both
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 00000000
+dd 0 2 1 8
+1122
+case invalid-source-8-unattached-both
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 8
+3333
+case outside-dest-8-unattached-both
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 8
+3333
+case unset-8-unattached-dest-only
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 80070057
+dd 0 2 1 8
+3333
+case invalid-source-8-unattached-dest-only
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 8
+3333
+case outside-dest-8-unattached-dest-only
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 8
+3333
+case unset-8-empty-plain
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 8876023e
+dd 0 2 1 8
+3333
+case invalid-source-8-empty-plain
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 8
+3333
+case outside-dest-8-empty-plain
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 8
+3333
+case unset-8-empty-source
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 80070057
+dd 0 2 1 8
+3333
+case invalid-source-8-empty-source
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 8
+3333
+case outside-dest-8-empty-source
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 8
+3333
+case unset-8-empty-both
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 8876023e
+dd 0 2 1 8
+3333
+case invalid-source-8-empty-both
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 8
+3333
+case outside-dest-8-empty-both
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 8
+3333
+case unset-8-empty-dest-only
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 80070057
+dd 0 2 1 8
+3333
+case invalid-source-8-empty-dest-only
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 8
+3333
+case outside-dest-8-empty-dest-only
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 8
+3333
+case unset-8-full-plain
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 8876023e
+dd 0 2 1 8
+3333
+case invalid-source-8-full-plain
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 8
+3333
+case outside-dest-8-full-plain
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 8
+3333
+case unset-8-full-source
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 80070057
+dd 0 2 1 8
+3333
+case invalid-source-8-full-source
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 8
+3333
+case outside-dest-8-full-source
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 8
+3333
+case unset-8-full-both
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 8876023e
+dd 0 2 1 8
+3333
+case invalid-source-8-full-both
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 8
+3333
+case outside-dest-8-full-both
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 8
+3333
+case unset-8-full-dest-only
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 80070057
+dd 0 2 1 8
+3333
+case invalid-source-8-full-dest-only
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 8
+3333
+case outside-dest-8-full-dest-only
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 8
+3333
+case unset-565-unattached-plain
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 00000000
+dd 0 2 1 16
+11002200
+case invalid-source-565-unattached-plain
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 16
+33003300
+case outside-dest-565-unattached-plain
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 16
+33003300
+case unset-565-unattached-source
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 80070057
+dd 0 2 1 16
+33003300
+case invalid-source-565-unattached-source
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 16
+33003300
+case outside-dest-565-unattached-source
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 16
+33003300
+case unset-565-unattached-both
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 00000000
+dd 0 2 1 16
+11002200
+case invalid-source-565-unattached-both
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 16
+33003300
+case outside-dest-565-unattached-both
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 16
+33003300
+case unset-565-unattached-dest-only
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 80070057
+dd 0 2 1 16
+33003300
+case invalid-source-565-unattached-dest-only
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 16
+33003300
+case outside-dest-565-unattached-dest-only
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 16
+33003300
+case unset-565-empty-plain
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 8876023e
+dd 0 2 1 16
+33003300
+case invalid-source-565-empty-plain
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 16
+33003300
+case outside-dest-565-empty-plain
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 16
+33003300
+case unset-565-empty-source
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 80070057
+dd 0 2 1 16
+33003300
+case invalid-source-565-empty-source
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 16
+33003300
+case outside-dest-565-empty-source
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 16
+33003300
+case unset-565-empty-both
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 8876023e
+dd 0 2 1 16
+33003300
+case invalid-source-565-empty-both
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 16
+33003300
+case outside-dest-565-empty-both
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 16
+33003300
+case unset-565-empty-dest-only
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 80070057
+dd 0 2 1 16
+33003300
+case invalid-source-565-empty-dest-only
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 16
+33003300
+case outside-dest-565-empty-dest-only
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 16
+33003300
+case unset-565-full-plain
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 8876023e
+dd 0 2 1 16
+33003300
+case invalid-source-565-full-plain
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 16
+33003300
+case outside-dest-565-full-plain
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 16
+33003300
+case unset-565-full-source
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 80070057
+dd 0 2 1 16
+33003300
+case invalid-source-565-full-source
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 16
+33003300
+case outside-dest-565-full-source
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 16
+33003300
+case unset-565-full-both
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 8876023e
+dd 0 2 1 16
+33003300
+case invalid-source-565-full-both
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 16
+33003300
+case outside-dest-565-full-both
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 16
+33003300
+case unset-565-full-dest-only
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 80070057
+dd 0 2 1 16
+33003300
+case invalid-source-565-full-dest-only
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 16
+33003300
+case outside-dest-565-full-dest-only
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 16
+33003300
+case unset-32-unattached-plain
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 00000000
+dd 0 2 1 32
+1100000022000000
+case invalid-source-32-unattached-plain
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 32
+3300000033000000
+case outside-dest-32-unattached-plain
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 32
+3300000033000000
+case unset-32-unattached-source
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 80070057
+dd 0 2 1 32
+3300000033000000
+case invalid-source-32-unattached-source
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 32
+3300000033000000
+case outside-dest-32-unattached-source
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 32
+3300000033000000
+case unset-32-unattached-both
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 00000000
+dd 0 2 1 32
+1100000022000000
+case invalid-source-32-unattached-both
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 32
+3300000033000000
+case outside-dest-32-unattached-both
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 32
+3300000033000000
+case unset-32-unattached-dest-only
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 80070057
+dd 0 2 1 32
+3300000033000000
+case invalid-source-32-unattached-dest-only
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 32
+3300000033000000
+case outside-dest-32-unattached-dest-only
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 32
+3300000033000000
+case unset-32-empty-plain
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 8876023e
+dd 0 2 1 32
+3300000033000000
+case invalid-source-32-empty-plain
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 32
+3300000033000000
+case outside-dest-32-empty-plain
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 32
+3300000033000000
+case unset-32-empty-source
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 80070057
+dd 0 2 1 32
+3300000033000000
+case invalid-source-32-empty-source
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 32
+3300000033000000
+case outside-dest-32-empty-source
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 32
+3300000033000000
+case unset-32-empty-both
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 8876023e
+dd 0 2 1 32
+3300000033000000
+case invalid-source-32-empty-both
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 32
+3300000033000000
+case outside-dest-32-empty-both
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 32
+3300000033000000
+case unset-32-empty-dest-only
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 80070057
+dd 0 2 1 32
+3300000033000000
+case invalid-source-32-empty-dest-only
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 32
+3300000033000000
+case outside-dest-32-empty-dest-only
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 32
+3300000033000000
+case unset-32-full-plain
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 8876023e
+dd 0 2 1 32
+3300000033000000
+case invalid-source-32-full-plain
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 32
+3300000033000000
+case outside-dest-32-full-plain
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 32
+3300000033000000
+case unset-32-full-source
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 80070057
+dd 0 2 1 32
+3300000033000000
+case invalid-source-32-full-source
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 32
+3300000033000000
+case outside-dest-32-full-source
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 32
+3300000033000000
+case unset-32-full-both
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 8876023e
+dd 0 2 1 32
+3300000033000000
+case invalid-source-32-full-both
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 32
+3300000033000000
+case outside-dest-32-full-both
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 32
+3300000033000000
+case unset-32-full-dest-only
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 80070057
+dd 0 2 1 32
+3300000033000000
+case invalid-source-32-full-dest-only
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 32
+3300000033000000
+case outside-dest-32-full-dest-only
+dd ok
+ret 00000000
+ret 00000000
+ret 00000000
+ret 88760096
+dd 0 2 1 32
+3300000033000000
+done

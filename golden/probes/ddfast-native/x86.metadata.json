@@ -1,0 +1,31 @@
+{
+  "commit": "3dfff35b9b82d46a6358d1610a567ed83399dda2",
+  "run": "49760674610",
+  "arch": "x86",
+  "windows": "Microsoft Windows Server 2025 Datacenter",
+  "version": "10.0.26100",
+  "build": "26100",
+  "image": "20261207.335.1",
+  "files": [
+    {
+      "sha256": "311586666E69904B3EDA3B803BD714F69EED172AD4374F518A47C20C14313AF9",
+      "path": "C:\\Windows\\System32\\ddraw.dll",
+      "version": "10.0.26100.1 (WinBuild.160101.0800)"
+    },
+    {
+      "sha256": "2A0BAD9222D14A99920682524FFAC140D454B9C6EAE9311380F178701DF6BD3E",
+      "path": "C:\\Windows\\SysWOW64\\ddraw.dll",
+      "version": "10.0.26100.7309 (WinBuild.160101.0800)"
+    },
+    {
+      "sha256": "6D6839E41934875DD205D91221B7341DD836A86EEF83C726983F8651B869F993",
+      "path": "tests\\fixtures\\ddfast-native.txt",
+      "version": null
+    },
+    {
+      "sha256": "B2FF0CBB9B36AD69B79BA43B0B9482CB328D741B635917B9917B97D8C7CD6AA9",
+      "path": "out\\msvc_ddfastprobe-32.exe",
+      "version": null
+    }
+  ]
+}
