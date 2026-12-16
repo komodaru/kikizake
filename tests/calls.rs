@@ -81,7 +81,7 @@ fn recordings_under_another_name_fail() {
 /// argument, or equal but wrong errors must still be a mismatch.
 #[test]
 fn dib_limit_errors_require_the_right_case_and_call() {
-    use kikizake::calls::{CasesHash, check_dir};
+    use kikizake::calls::{CasesHash, Wanted, check_complete};
     use std::fs;
     let root = std::env::temp_dir().join(format!("kikizake-dib-limit-{}", std::process::id()));
     fs::create_dir(&root).unwrap();
@@ -93,7 +93,8 @@ fn dib_limit_errors_require_the_right_case_and_call() {
     let pair = |dib: &str, a: &str, b: &str| {
         let input = format!("case arbitrary\ndib 0 {dib}\ngetpixel 0 0 0\nend\n");
         fs::write(root.join("cases/gdi.txt"), &input).unwrap();
-        let hash = CasesHash::of(&input).0;
+        let cases = CasesHash::of(&input);
+        let hash = cases.0;
         for (bits, call) in [(32, a), (64, b)] {
             let trace = format!("kikizake calls gdi-{bits} cases {hash:016x} src test shirusu test stdout same events 6 other 0
 case arbitrary
@@ -104,7 +105,10 @@ DeleteDC(h1) = 1
 ");
             fs::write(root.join(format!("calls/gdi-{bits}.txt")), trace).unwrap();
         }
-        check_dir(&root.join("calls"), &root)
+        let required = [32, 64].map(|bits| {
+            (format!("gdi-{bits}"), Wanted { cases, src: "test".into(), shirusu: "test".into() })
+        });
+        check_complete(&root.join("calls"), &root, &required)
     };
     let a = "CreateDIBSection(h1,p,0,p,h0,0) = h0 ! 8";
     let b = "CreateDIBSection(h1,p,0,p,h0,0) = h0 ! 87";

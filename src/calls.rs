@@ -1020,8 +1020,9 @@ fn dib_limit_probe(case: &crate::case::Case) -> Option<Line> {
     if w <= 0 || h == 0 || !matches!(bpp, 1 | 4 | 8 | 16 | 24 | 32) {
         return None;
     }
-    let stride = (u64::from(w.unsigned_abs()) * u64::from(bpp)).div_ceil(32) * 4;
-    let bytes = stride * u64::from(h.unsigned_abs());
+    let bits = u64::from(w.unsigned_abs()).checked_mul(u64::from(bpp))?;
+    let stride = bits.div_ceil(32).checked_mul(4)?;
+    let bytes = stride.checked_mul(u64::from(h.unsigned_abs()))?;
     (1 << 31..1 << 32).contains(&bytes).then_some(Line(read.line))
 }
 
