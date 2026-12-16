@@ -140,15 +140,23 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                         }
                         // MEASURED: through the color, even between equal formats (32 bpp: x = 0)
                         hit(clause::GDI_TRANS_COPY);
-                        // MEASURED (monoprobe/caseprobe/graytrans): into a monochrome
-                        // destination a 24/32 bpp source writes the palette's nearer entry
-                        // by unweighted squared RGB (gray flips at 128, no dithering). A 16
-                        // bpp source defies every pointwise metric so far: on eight probed
-                        // colors TransparentBlt reads exactly "white iff closer to BLACK",
-                        // but a gray sweep does not invert — the rule is unresolved
+                        // MEASURED (monoprobe/matrix/uniform): the conversion itself is the
+                        // palette's nearer entry by unweighted squared RGB exactly as BitBlt
+                        // does (asm-confirmed: ulGetNearestFromPalentryNoExactMatchFirst sums
+                        // per-channel d^2). What differs into a monochrome destination is
+                        // positional: impulse.c measured the write landing MIRRORED within
+                        // each eight-pixel byte group (a black impulse at x0/x1/x5 in a white
+                        // field reads at x7/x6/x2) — bit-order reversal inside the byte
+                        let cv = dsl.s.from_rgb(s.s.to_rgb(sv));
                         if dsl.s.bpp == 1 {
-                            if s.s.bpp == 24 || s.s.bpp == 32 { dsl.s.from_rgb(s.s.to_rgb(sv)) } else { return Err(Fail::Unmodeled(open::GDI_FMT_NEAREST)) }
-                        } else { dsl.s.from_rgb(s.s.to_rgb(sv)) }
+                            hit(clause::GDI_FMT_NEAREST);
+                            let mx = (px & !7) | (7 - (px & 7));
+                            if dsl.visible(mx, py) {
+                                dsl.s.set(mx, py, cv);
+                            }
+                            continue;
+                        }
+                        cv
                     } else {
                         // (other formats: as 32 bpp colors, alpha 0)
                         // MEASURED (alpha-palette-*, alpha-stretch-*): a source of another
