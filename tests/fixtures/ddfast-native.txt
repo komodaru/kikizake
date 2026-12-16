@@ -1,0 +1,702 @@
+# DirectDraw 7 matched-key Windows evidence; 36 exact case sequences from PR #669 plus controls.
+# Setup controls read the exact key hit/miss and destination before the blit in separate cases.
+# The dest-only flag control intentionally does not install a destination key (system memory).
+
+case setup-8
+dd
+ddsurf 0 2 1 8
+ddsurf 1 2 1 8
+ddcolor 0 all 0x33
+ddcolor 1 all 0x11
+ddcolor 1 1 0 2 1 0x22
+ddkey 1 src 0x11
+dddesc 0
+dddesc 1
+dddump 1
+dddump 0
+end
+
+case 8-unattached-plain
+dd
+ddsurf 0 2 1 8
+ddsurf 1 2 1 8
+ddcolor 0 all 0x33
+ddcolor 1 all 0x11
+ddcolor 1 1 0 2 1 0x22
+ddkey 1 src 0x11
+ddfast 0 0 0 1 all
+dddump 0
+end
+
+case 8-unattached-source
+dd
+ddsurf 0 2 1 8
+ddsurf 1 2 1 8
+ddcolor 0 all 0x33
+ddcolor 1 all 0x11
+ddcolor 1 1 0 2 1 0x22
+ddkey 1 src 0x11
+ddfast 0 0 0 1 all srckey
+dddump 0
+end
+
+case 8-unattached-both
+dd
+ddsurf 0 2 1 8
+ddsurf 1 2 1 8
+ddcolor 0 all 0x33
+ddcolor 1 all 0x11
+ddcolor 1 1 0 2 1 0x22
+ddkey 1 src 0x11
+ddfast 0 0 0 1 all srckey destkey
+dddump 0
+end
+
+case 8-unattached-dest-only
+dd
+ddsurf 0 2 1 8
+ddsurf 1 2 1 8
+ddcolor 0 all 0x33
+ddcolor 1 all 0x11
+ddcolor 1 1 0 2 1 0x22
+ddkey 1 src 0x11
+ddfast 0 0 0 1 all destkey
+dddump 0
+end
+
+case 8-empty-plain
+dd
+ddsurf 0 2 1 8
+ddsurf 1 2 1 8
+ddcolor 0 all 0x33
+ddcolor 1 all 0x11
+ddcolor 1 1 0 2 1 0x22
+ddkey 1 src 0x11
+ddclip 0 empty
+ddfast 0 0 0 1 all
+dddump 0
+end
+
+case 8-empty-source
+dd
+ddsurf 0 2 1 8
+ddsurf 1 2 1 8
+ddcolor 0 all 0x33
+ddcolor 1 all 0x11
+ddcolor 1 1 0 2 1 0x22
+ddkey 1 src 0x11
+ddclip 0 empty
+ddfast 0 0 0 1 all srckey
+dddump 0
+end
+
+case 8-empty-both
+dd
+ddsurf 0 2 1 8
+ddsurf 1 2 1 8
+ddcolor 0 all 0x33
+ddcolor 1 all 0x11
+ddcolor 1 1 0 2 1 0x22
+ddkey 1 src 0x11
+ddclip 0 empty
+ddfast 0 0 0 1 all srckey destkey
+dddump 0
+end
+
+case 8-empty-dest-only
+dd
+ddsurf 0 2 1 8
+ddsurf 1 2 1 8
+ddcolor 0 all 0x33
+ddcolor 1 all 0x11
+ddcolor 1 1 0 2 1 0x22
+ddkey 1 src 0x11
+ddclip 0 empty
+ddfast 0 0 0 1 all destkey
+dddump 0
+end
+
+case 8-full-plain
+dd
+ddsurf 0 2 1 8
+ddsurf 1 2 1 8
+ddcolor 0 all 0x33
+ddcolor 1 all 0x11
+ddcolor 1 1 0 2 1 0x22
+ddkey 1 src 0x11
+ddclip 0 0 0 2 1
+ddfast 0 0 0 1 all
+dddump 0
+end
+
+case 8-full-source
+dd
+ddsurf 0 2 1 8
+ddsurf 1 2 1 8
+ddcolor 0 all 0x33
+ddcolor 1 all 0x11
+ddcolor 1 1 0 2 1 0x22
+ddkey 1 src 0x11
+ddclip 0 0 0 2 1
+ddfast 0 0 0 1 all srckey
+dddump 0
+end
+
+case 8-full-both
+dd
+ddsurf 0 2 1 8
+ddsurf 1 2 1 8
+ddcolor 0 all 0x33
+ddcolor 1 all 0x11
+ddcolor 1 1 0 2 1 0x22
+ddkey 1 src 0x11
+ddclip 0 0 0 2 1
+ddfast 0 0 0 1 all srckey destkey
+dddump 0
+end
+
+case 8-full-dest-only
+dd
+ddsurf 0 2 1 8
+ddsurf 1 2 1 8
+ddcolor 0 all 0x33
+ddcolor 1 all 0x11
+ddcolor 1 1 0 2 1 0x22
+ddkey 1 src 0x11
+ddclip 0 0 0 2 1
+ddfast 0 0 0 1 all destkey
+dddump 0
+end
+
+case 8-detached-plain
+dd
+ddsurf 0 2 1 8
+ddsurf 1 2 1 8
+ddcolor 0 all 0x33
+ddcolor 1 all 0x11
+ddcolor 1 1 0 2 1 0x22
+ddkey 1 src 0x11
+ddclip 0 0 0 2 1
+ddclip 0 none
+ddfast 0 0 0 1 all
+dddump 0
+end
+
+case 8-detached-source
+dd
+ddsurf 0 2 1 8
+ddsurf 1 2 1 8
+ddcolor 0 all 0x33
+ddcolor 1 all 0x11
+ddcolor 1 1 0 2 1 0x22
+ddkey 1 src 0x11
+ddclip 0 0 0 2 1
+ddclip 0 none
+ddfast 0 0 0 1 all srckey
+dddump 0
+end
+
+case 8-detached-both
+dd
+ddsurf 0 2 1 8
+ddsurf 1 2 1 8
+ddcolor 0 all 0x33
+ddcolor 1 all 0x11
+ddcolor 1 1 0 2 1 0x22
+ddkey 1 src 0x11
+ddclip 0 0 0 2 1
+ddclip 0 none
+ddfast 0 0 0 1 all srckey destkey
+dddump 0
+end
+
+case 8-detached-dest-only
+dd
+ddsurf 0 2 1 8
+ddsurf 1 2 1 8
+ddcolor 0 all 0x33
+ddcolor 1 all 0x11
+ddcolor 1 1 0 2 1 0x22
+ddkey 1 src 0x11
+ddclip 0 0 0 2 1
+ddclip 0 none
+ddfast 0 0 0 1 all destkey
+dddump 0
+end
+
+case setup-565
+dd
+ddsurf 0 2 1 565
+ddsurf 1 2 1 565
+ddcolor 0 all 0x33
+ddcolor 1 all 0x11
+ddcolor 1 1 0 2 1 0x22
+ddkey 1 src 0x11
+dddesc 0
+dddesc 1
+dddump 1
+dddump 0
+end
+
+case 565-unattached-plain
+dd
+ddsurf 0 2 1 565
+ddsurf 1 2 1 565
+ddcolor 0 all 0x33
+ddcolor 1 all 0x11
+ddcolor 1 1 0 2 1 0x22
+ddkey 1 src 0x11
+ddfast 0 0 0 1 all
+dddump 0
+end
+
+case 565-unattached-source
+dd
+ddsurf 0 2 1 565
+ddsurf 1 2 1 565
+ddcolor 0 all 0x33
+ddcolor 1 all 0x11
+ddcolor 1 1 0 2 1 0x22
+ddkey 1 src 0x11
+ddfast 0 0 0 1 all srckey
+dddump 0
+end
+
+case 565-unattached-both
+dd
+ddsurf 0 2 1 565
+ddsurf 1 2 1 565
+ddcolor 0 all 0x33
+ddcolor 1 all 0x11
+ddcolor 1 1 0 2 1 0x22
+ddkey 1 src 0x11
+ddfast 0 0 0 1 all srckey destkey
+dddump 0
+end
+
+case 565-unattached-dest-only
+dd
+ddsurf 0 2 1 565
+ddsurf 1 2 1 565
+ddcolor 0 all 0x33
+ddcolor 1 all 0x11
+ddcolor 1 1 0 2 1 0x22
+ddkey 1 src 0x11
+ddfast 0 0 0 1 all destkey
+dddump 0
+end
+
+case 565-empty-plain
+dd
+ddsurf 0 2 1 565
+ddsurf 1 2 1 565
+ddcolor 0 all 0x33
+ddcolor 1 all 0x11
+ddcolor 1 1 0 2 1 0x22
+ddkey 1 src 0x11
+ddclip 0 empty
+ddfast 0 0 0 1 all
+dddump 0
+end
+
+case 565-empty-source
+dd
+ddsurf 0 2 1 565
+ddsurf 1 2 1 565
+ddcolor 0 all 0x33
+ddcolor 1 all 0x11
+ddcolor 1 1 0 2 1 0x22
+ddkey 1 src 0x11
+ddclip 0 empty
+ddfast 0 0 0 1 all srckey
+dddump 0
+end
+
+case 565-empty-both
+dd
+ddsurf 0 2 1 565
+ddsurf 1 2 1 565
+ddcolor 0 all 0x33
+ddcolor 1 all 0x11
+ddcolor 1 1 0 2 1 0x22
+ddkey 1 src 0x11
+ddclip 0 empty
+ddfast 0 0 0 1 all srckey destkey
+dddump 0
+end
+
+case 565-empty-dest-only
+dd
+ddsurf 0 2 1 565
+ddsurf 1 2 1 565
+ddcolor 0 all 0x33
+ddcolor 1 all 0x11
+ddcolor 1 1 0 2 1 0x22
+ddkey 1 src 0x11
+ddclip 0 empty
+ddfast 0 0 0 1 all destkey
+dddump 0
+end
+
+case 565-full-plain
+dd
+ddsurf 0 2 1 565
+ddsurf 1 2 1 565
+ddcolor 0 all 0x33
+ddcolor 1 all 0x11
+ddcolor 1 1 0 2 1 0x22
+ddkey 1 src 0x11
+ddclip 0 0 0 2 1
+ddfast 0 0 0 1 all
+dddump 0
+end
+
+case 565-full-source
+dd
+ddsurf 0 2 1 565
+ddsurf 1 2 1 565
+ddcolor 0 all 0x33
+ddcolor 1 all 0x11
+ddcolor 1 1 0 2 1 0x22
+ddkey 1 src 0x11
+ddclip 0 0 0 2 1
+ddfast 0 0 0 1 all srckey
+dddump 0
+end
+
+case 565-full-both
+dd
+ddsurf 0 2 1 565
+ddsurf 1 2 1 565
+ddcolor 0 all 0x33
+ddcolor 1 all 0x11
+ddcolor 1 1 0 2 1 0x22
+ddkey 1 src 0x11
+ddclip 0 0 0 2 1
+ddfast 0 0 0 1 all srckey destkey
+dddump 0
+end
+
+case 565-full-dest-only
+dd
+ddsurf 0 2 1 565
+ddsurf 1 2 1 565
+ddcolor 0 all 0x33
+ddcolor 1 all 0x11
+ddcolor 1 1 0 2 1 0x22
+ddkey 1 src 0x11
+ddclip 0 0 0 2 1
+ddfast 0 0 0 1 all destkey
+dddump 0
+end
+
+case 565-detached-plain
+dd
+ddsurf 0 2 1 565
+ddsurf 1 2 1 565
+ddcolor 0 all 0x33
+ddcolor 1 all 0x11
+ddcolor 1 1 0 2 1 0x22
+ddkey 1 src 0x11
+ddclip 0 0 0 2 1
+ddclip 0 none
+ddfast 0 0 0 1 all
+dddump 0
+end
+
+case 565-detached-source
+dd
+ddsurf 0 2 1 565
+ddsurf 1 2 1 565
+ddcolor 0 all 0x33
+ddcolor 1 all 0x11
+ddcolor 1 1 0 2 1 0x22
+ddkey 1 src 0x11
+ddclip 0 0 0 2 1
+ddclip 0 none
+ddfast 0 0 0 1 all srckey
+dddump 0
+end
+
+case 565-detached-both
+dd
+ddsurf 0 2 1 565
+ddsurf 1 2 1 565
+ddcolor 0 all 0x33
+ddcolor 1 all 0x11
+ddcolor 1 1 0 2 1 0x22
+ddkey 1 src 0x11
+ddclip 0 0 0 2 1
+ddclip 0 none
+ddfast 0 0 0 1 all srckey destkey
+dddump 0
+end
+
+case 565-detached-dest-only
+dd
+ddsurf 0 2 1 565
+ddsurf 1 2 1 565
+ddcolor 0 all 0x33
+ddcolor 1 all 0x11
+ddcolor 1 1 0 2 1 0x22
+ddkey 1 src 0x11
+ddclip 0 0 0 2 1
+ddclip 0 none
+ddfast 0 0 0 1 all destkey
+dddump 0
+end
+
+case setup-32
+dd
+ddsurf 0 2 1 32
+ddsurf 1 2 1 32
+ddcolor 0 all 0x33
+ddcolor 1 all 0x11
+ddcolor 1 1 0 2 1 0x22
+ddkey 1 src 0x11
+dddesc 0
+dddesc 1
+dddump 1
+dddump 0
+end
+
+case 32-unattached-plain
+dd
+ddsurf 0 2 1 32
+ddsurf 1 2 1 32
+ddcolor 0 all 0x33
+ddcolor 1 all 0x11
+ddcolor 1 1 0 2 1 0x22
+ddkey 1 src 0x11
+ddfast 0 0 0 1 all
+dddump 0
+end
+
+case 32-unattached-source
+dd
+ddsurf 0 2 1 32
+ddsurf 1 2 1 32
+ddcolor 0 all 0x33
+ddcolor 1 all 0x11
+ddcolor 1 1 0 2 1 0x22
+ddkey 1 src 0x11
+ddfast 0 0 0 1 all srckey
+dddump 0
+end
+
+case 32-unattached-both
+dd
+ddsurf 0 2 1 32
+ddsurf 1 2 1 32
+ddcolor 0 all 0x33
+ddcolor 1 all 0x11
+ddcolor 1 1 0 2 1 0x22
+ddkey 1 src 0x11
+ddfast 0 0 0 1 all srckey destkey
+dddump 0
+end
+
+case 32-unattached-dest-only
+dd
+ddsurf 0 2 1 32
+ddsurf 1 2 1 32
+ddcolor 0 all 0x33
+ddcolor 1 all 0x11
+ddcolor 1 1 0 2 1 0x22
+ddkey 1 src 0x11
+ddfast 0 0 0 1 all destkey
+dddump 0
+end
+
+case 32-empty-plain
+dd
+ddsurf 0 2 1 32
+ddsurf 1 2 1 32
+ddcolor 0 all 0x33
+ddcolor 1 all 0x11
+ddcolor 1 1 0 2 1 0x22
+ddkey 1 src 0x11
+ddclip 0 empty
+ddfast 0 0 0 1 all
+dddump 0
+end
+
+case 32-empty-source
+dd
+ddsurf 0 2 1 32
+ddsurf 1 2 1 32
+ddcolor 0 all 0x33
+ddcolor 1 all 0x11
+ddcolor 1 1 0 2 1 0x22
+ddkey 1 src 0x11
+ddclip 0 empty
+ddfast 0 0 0 1 all srckey
+dddump 0
+end
+
+case 32-empty-both
+dd
+ddsurf 0 2 1 32
+ddsurf 1 2 1 32
+ddcolor 0 all 0x33
+ddcolor 1 all 0x11
+ddcolor 1 1 0 2 1 0x22
+ddkey 1 src 0x11
+ddclip 0 empty
+ddfast 0 0 0 1 all srckey destkey
+dddump 0
+end
+
+case 32-empty-dest-only
+dd
+ddsurf 0 2 1 32
+ddsurf 1 2 1 32
+ddcolor 0 all 0x33
+ddcolor 1 all 0x11
+ddcolor 1 1 0 2 1 0x22
+ddkey 1 src 0x11
+ddclip 0 empty
+ddfast 0 0 0 1 all destkey
+dddump 0
+end
+
+case 32-full-plain
+dd
+ddsurf 0 2 1 32
+ddsurf 1 2 1 32
+ddcolor 0 all 0x33
+ddcolor 1 all 0x11
+ddcolor 1 1 0 2 1 0x22
+ddkey 1 src 0x11
+ddclip 0 0 0 2 1
+ddfast 0 0 0 1 all
+dddump 0
+end
+
+case 32-full-source
+dd
+ddsurf 0 2 1 32
+ddsurf 1 2 1 32
+ddcolor 0 all 0x33
+ddcolor 1 all 0x11
+ddcolor 1 1 0 2 1 0x22
+ddkey 1 src 0x11
+ddclip 0 0 0 2 1
+ddfast 0 0 0 1 all srckey
+dddump 0
+end
+
+case 32-full-both
+dd
+ddsurf 0 2 1 32
+ddsurf 1 2 1 32
+ddcolor 0 all 0x33
+ddcolor 1 all 0x11
+ddcolor 1 1 0 2 1 0x22
+ddkey 1 src 0x11
+ddclip 0 0 0 2 1
+ddfast 0 0 0 1 all srckey destkey
+dddump 0
+end
+
+case 32-full-dest-only
+dd
+ddsurf 0 2 1 32
+ddsurf 1 2 1 32
+ddcolor 0 all 0x33
+ddcolor 1 all 0x11
+ddcolor 1 1 0 2 1 0x22
+ddkey 1 src 0x11
+ddclip 0 0 0 2 1
+ddfast 0 0 0 1 all destkey
+dddump 0
+end
+
+case 32-detached-plain
+dd
+ddsurf 0 2 1 32
+ddsurf 1 2 1 32
+ddcolor 0 all 0x33
+ddcolor 1 all 0x11
+ddcolor 1 1 0 2 1 0x22
+ddkey 1 src 0x11
+ddclip 0 0 0 2 1
+ddclip 0 none
+ddfast 0 0 0 1 all
+dddump 0
+end
+
+case 32-detached-source
+dd
+ddsurf 0 2 1 32
+ddsurf 1 2 1 32
+ddcolor 0 all 0x33
+ddcolor 1 all 0x11
+ddcolor 1 1 0 2 1 0x22
+ddkey 1 src 0x11
+ddclip 0 0 0 2 1
+ddclip 0 none
+ddfast 0 0 0 1 all srckey
+dddump 0
+end
+
+case 32-detached-both
+dd
+ddsurf 0 2 1 32
+ddsurf 1 2 1 32
+ddcolor 0 all 0x33
+ddcolor 1 all 0x11
+ddcolor 1 1 0 2 1 0x22
+ddkey 1 src 0x11
+ddclip 0 0 0 2 1
+ddclip 0 none
+ddfast 0 0 0 1 all srckey destkey
+dddump 0
+end
+
+case 32-detached-dest-only
+dd
+ddsurf 0 2 1 32
+ddsurf 1 2 1 32
+ddcolor 0 all 0x33
+ddcolor 1 all 0x11
+ddcolor 1 1 0 2 1 0x22
+ddkey 1 src 0x11
+ddclip 0 0 0 2 1
+ddclip 0 none
+ddfast 0 0 0 1 all destkey
+dddump 0
+end
+
+case exact-legacy-32-plain
+dd
+ddsurf 0 1 1 32
+ddsurf 1 1 1 32
+ddcolor 0 all 0
+ddcolor 1 all 5
+ddkey 1 src 5
+ddfast 0 0 0 1 0 0 1 1
+dddump 0
+end
+
+case exact-legacy-32-source
+dd
+ddsurf 0 1 1 32
+ddsurf 1 1 1 32
+ddcolor 0 all 0
+ddcolor 1 all 5
+ddkey 1 src 5
+ddfast 0 0 0 1 0 0 1 1 srckey
+dddump 0
+end
+
+case exact-legacy-32-both
+dd
+ddsurf 0 1 1 32
+ddsurf 1 1 1 32
+ddcolor 0 all 0
+ddcolor 1 all 5
+ddkey 1 src 5
+ddfast 0 0 0 1 0 0 1 1 srckey destkey
+dddump 0
+end
