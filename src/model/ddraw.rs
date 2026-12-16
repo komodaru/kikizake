@@ -669,7 +669,6 @@ impl Ddraw {
                 let (sr, mut i) = rect(op, 5)?;
                 let src = self.surf(s)?.clone();
                 let dst = self.surf(d)?;
-                let mut k = Keys { src: None, dest: None, lr: false, ud: false };
                 let (mut srckey, mut destkey) = (false, false);
                 while i < t.len() {
                     match t[i].as_str() {
@@ -679,31 +678,40 @@ impl Ddraw {
                     }
                     i += 1;
                 }
-                if dst.clip.is_some() {
-                    // MEASURED (ddclip golden): DDERR_BLTFASTCANTCLIP, with or without a list
-                    hit(clause::DDRAW_CLIP_FAST);
-                    ret!(DDERR_BLTFASTCANTCLIP);
-                }
-                // MEASURED: a key flag with no key is E_INVALIDARG; with both flags only the
-                // source key counts (a system-memory surface has no destination key)
-                if srckey && destkey {
-                    hit(clause::DDRAW_FAST_BOTHKEYS);
-                }
-                if srckey {
-                    k.src = src.src_key;
-                }
-                if k.src.is_some() {
-                    hit(clause::DDRAW_KEY);
-                }
+                // MEASURED (golden/probes/ddfast-native): rectangles first, then the
+                // effective key, then destination clipper rejection.
                 hit(clause::DDRAW_FAST);
                 let Some(sr) = check(sr, &src) else { ret!(DDERR_INVALIDRECT) };
                 let dr = (x, y, x + sr.2 - sr.0, y + sr.3 - sr.1);
                 let Some(dr) = check(Some(dr), dst) else { ret!(DDERR_INVALIDRECT) };
-                // (MEASURED: after the rectangles, unlike Blt)
-                if (srckey && k.src.is_none()) || (destkey && !srckey) {
-                    hit(clause::DDRAW_KEY_UNSET);
-                    ret!(E_INVALIDARG);
+                let key = match (srckey, destkey) {
+                    (false, false) => None,
+                    (true, true) => {
+                        // Both flags mean unkeyed copy; do not require an installed source key.
+                        hit(clause::DDRAW_FAST_BOTHKEYS);
+                        None
+                    }
+                    (true, false) => match src.src_key {
+                        Some(key) => Some(key),
+                        None => {
+                            hit(clause::DDRAW_KEY_UNSET);
+                            ret!(E_INVALIDARG);
+                        }
+                    },
+                    (false, true) => {
+                        // The system-memory destination cannot supply a color key.
+                        hit(clause::DDRAW_KEY_UNSET);
+                        ret!(E_INVALIDARG);
+                    }
+                };
+                if dst.clip.is_some() {
+                    hit(clause::DDRAW_CLIP_FAST);
+                    ret!(DDERR_BLTFASTCANTCLIP);
                 }
+                if key.is_some() {
+                    hit(clause::DDRAW_KEY);
+                }
+                let k = Keys { src: key, dest: None, lr: false, ud: false };
                 if self.busy(d)? || self.busy(s)? {
                     ret!(DDERR_SURFACEBUSY);
                 }

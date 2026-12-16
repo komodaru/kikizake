@@ -1029,6 +1029,8 @@ spec/lean/Kikizake/Gdi/Glyph.lean::rows_dword_aligned lean GDI.TEXT.BITMAP GDI.T
 spec/lean/Kikizake/Gdi/Glyph.lean::bytes_length lean GDI.TEXT.BITMAP GDI.TEXT.GRAY
 spec/lean/Kikizake/Gdi/Glyph.lean::gray_levels lean GDI.TEXT.GRAY
 spec/lean/Kikizake/Gdi/Glyph.lean::dropout_strokes lean GDI.TEXT.BITMAP
+spec/lean/Kikizake/Gdi/Glyph.lean::dropout_at_edge lean GDI.TEXT.ITALIC
+spec/lean/Kikizake/Gdi/Glyph.lean::italic_dropout_and_clipping lean GDI.TEXT.ITALIC GDI.TEXT.BITMAP
 spec/lean/Kikizake/Gdi/Glyph.lean::shear_zero lean GDI.TEXT.ITALIC
 spec/lean/Kikizake/Gdi/Glyph.lean::shear_odd lean GDI.TEXT.ITALIC
 spec/lean/Kikizake/Gdi/Glyph.lean::italic_rows lean GDI.TEXT.ITALIC
@@ -1338,7 +1340,7 @@ tests/laws_dd.rs::dc_metadata_and_outside_pixels_follow_the_table exhaustive DDR
 tests/laws_dd.rs::backward_blit_unknown_positions_are_distinguished_from_known_bytes exhaustive DDRAW.LOCK.PAD | the extra-count lattice dx 1-3 of the backward 8 bpp Blt: unknown positions exactly where the byte address is negative, poked padding vs pixel reads by the address arithmetic, unknown bytes carried by copies, keyed reads unmodeled, pokes past the last row refused
 tests/laws_dd.rs::fast_bothkeys_and_basic_dc_drawing_follow_the_rules exhaustive DDRAW.FAST.BOTHKEYS DDRAW.DC.FILL DDRAW.DC.PIXEL DDRAW.DC.NOPAL DDRAW.DC.NEAREST | the BltFast key-flag and DC drawing cases
 tests/laws_dd.rs::lock_writes_pixels_and_padding_by_byte_address exhaustive DDRAW.LOCK.WRITE DDRAW.LOCK.PADDING | the byte-address lattice including row padding addresses
-tests/laws_dd.rs::fast_keys_and_clipper_check_result_and_pixels exhaustive DDRAW.FAST DDRAW.KEY DDRAW.FAST.BOTHKEYS DDRAW.CLIP.SET DDRAW.CLIP.FAST | 2x1 system-memory surfaces, source [0x11,0x22] with key 0x11 over [0x33,0x33]: {8,565,32} x {no flags,source,both} x {no clipper,no list,full list,detached}
+tests/laws_dd.rs::fast_keys_and_clipper_check_result_and_pixels exhaustive DDRAW.FAST DDRAW.KEY DDRAW.KEY.UNSET DDRAW.FAST.BOTHKEYS DDRAW.CLIP.SET DDRAW.CLIP.FAST | 162 Windows cases per x86/x64: 2x1 system-memory surfaces at 8/565/32 x flags none/source/both/destination x clipper absent/without list/with list/detached, plus source key unset, empty source rectangle, destination outside, setup controls and the 1x1 discriminator
 tests/laws_dd.rs::clipper_states_lists_and_blts_follow_the_rules exhaustive DDRAW.CLIP.SET DDRAW.CLIP.LIST DDRAW.CLIP.NONE DDRAW.CLIP.NOLIST DDRAW.CLIP.FAST DDRAW.CLIP.BLT | the fixed probe sequence: no clipper, empty clip list, blts through clip states
 tests/laws_dd.rs::flip_chains_rotate_exchange_and_validate_caps exhaustive DDRAW.CHAIN DDRAW.FLIP DDRAW.FLIP.PRIMARY DDRAW.FLIP.TARGET | the flip chain capability/rotation cases
 tests/laws_dd.rs::palette_entries8_move_one_byte_per_entry exhaustive DDRAW.PAL.8BITENTRIES | each palette size x the entry counts
@@ -1727,6 +1729,8 @@ tests/laws_gdipalette.rs::realize_drawing_colors exhaustive GDI.FMT.EXACT GDI.FM
 tests/laws_gdipalette.rs::mono_dib_uses_its_own_table exhaustive GDI.BLT.MONO | every monochrome byte x each ordered pair of 3-bit RGB endpoints
 tests/laws_gdipalette.rs::truecolor_copy_selects_inverse_cells exhaustive GDI.FMT.INVERSE | every populated 5:5:5 cell at both corners including all carried channel boundaries
 tests/laws_gdipalette.rs::palette_readback_by_depth exhaustive GDI.DIBITS.GETPAL | every entry of all source/destination indexed depth pairs
+tests/laws_gdipalette.rs::dib_depths_and_signed_dimensions exhaustive GDI.DIB.PARAMS GDI.DIB.TWOBIT | all 256 byte-sized bit counts x (w,h) in {(-1,1),(0,1),(1,0),(1,-1),(1,1),(1,256),(256,1),(257,1),(1,257),(1,-257)}, default row order
+tests/laws_gdipalette.rs::dib_signed_height_composes_with_row_order exhaustive GDI.DIB.PARAMS GDI.FMT.LAYOUT | both signs of height 2 x omitted, td and bu, one 32-bit pixel per row filled in memory order from seed 1
 tests/laws_gdipalette.rs::stretch_uses_no_scratch_slot exhaustive GDI.STRETCH.SAMPLE | the scaled transfer over all eight DCs including self-copies
 tests/laws_dxgi_grid.rs::association_and_metadata_domains exhaustive DXGI.ASSOC DXGI.HDR | every flags word 0..65535 plus each high bit x every kind byte plus MAX x sizes 0..255 plus MAX x null/valid
 tests/laws_dxgi_grid.rs::flip_chain_cartesian_product exhaustive DXGI.CHAIN.FORMAT DXGI.CHAIN.STEREO DXGI.CHAIN.USAGE DXGI.CHAIN.SCALING DXGI.CHAIN.ALPHA DXGI.CHAIN.FLAGS | every usage/chain-flag combination x both stereo x both effects x valid alpha/scaling x all four formats, sweeping every 16-bit word
@@ -1840,3 +1844,5 @@ tests/laws_gditext_grid.rs::every_mono_stroke_phase exhaustive GDI.TEXT.BITMAP |
 tests/laws_gditext_grid.rs::every_gray_stroke_phase exhaustive GDI.TEXT.GRAY | the same 1027-rectangle grid for the gray modes with fractional coverage and bold saturation
 tests/laws_gditext_grid.rs::every_italic_bearing_phase exhaustive GDI.TEXT.ITALIC | 64 left-edge phases x 3 bottoms x 6 tops x 3 widths x both weights
 tests/laws_gditext_grid.rs::every_transparent_text_placement exhaustive GDI.TEXT.DRAW | 15 horizontal x 11 vertical placements x 3 strings x both weights, all BGRA bytes compared
+tests/laws_gditext_grid.rs::every_thin_italic_boundary exhaustive GDI.TEXT.ITALIC GDI.TEXT.BITMAP | 6 rows x 24 subpixel thicknesses x both weights, one horizontal stroke on the 16-ppem grid including a fully clipped row
+tests/laws_gditext_grid.rs::every_linked_pair_placement exhaustive GDI.TEXT.FONT GDI.TEXT.DRAW GDI.TEXT.EXTENT GDI.TEXT.OPAQUE | small italic linked e pair on the 12 x 9 grid, 7 x 6 placements x both weights x both background modes x ETO_OPAQUE and ETO_CLIPPED on/off, advances and every BGRA byte

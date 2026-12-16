@@ -360,7 +360,7 @@ pub fn round_rect_shape(sl: &mut Slot, a: (i32, i32), b: (i32, i32), wh: (i32, i
     if wh.0 == 0 || wh.1 == 0 {
         // MEASURED (arcpath-25/48/90 for the recording): a corner 0 wide or high is Rectangle
         hit(clause::GDI_SHAPE_CURVE);
-        let (rr, bb) = (r - 1, bt - 1);
+        let (rr, bb) = (r.saturating_sub(1), bt.saturating_sub(1));
         let c = [(rr, t), (l, t), (l, bb), (rr, bb)];
         let mut p: Vec<Pt> = c.iter().enumerate().map(|(i, q)| Pt::int(*q, if i == 0 { Kind::Move } else { Kind::Line })).collect();
         if let Some(last) = p.last_mut() {

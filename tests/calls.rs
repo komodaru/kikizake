@@ -75,3 +75,58 @@ fn recordings_under_another_name_fail() {
     }
     std::fs::remove_dir_all(&tmp).unwrap();
 }
+
+/// A synthetic pair isolates source attribution and the cross-architecture
+/// rule from the recorded calls/ set. An unrelated API or case, a different
+/// argument, or equal but wrong errors must still be a mismatch.
+#[test]
+fn dib_limit_errors_require_the_right_case_and_call() {
+    use kikizake::calls::{CasesHash, Wanted, check_complete};
+    use std::fs;
+    let root = std::env::temp_dir().join(format!("kikizake-dib-limit-{}", std::process::id()));
+    fs::create_dir(&root).unwrap();
+    for dir in ["cases", "calls", "spec"] {
+        fs::create_dir(root.join(dir)).unwrap();
+    }
+    fs::write(root.join("spec/arch.txt"), "").unwrap();
+    fs::write(root.join("spec/calls.txt"), "dib - new@1\n").unwrap();
+    let pair = |dib: &str, a: &str, b: &str| {
+        let input = format!("case arbitrary\ndib 0 {dib}\ngetpixel 0 0 0\nend\n");
+        fs::write(root.join("cases/gdi.txt"), &input).unwrap();
+        let cases = CasesHash::of(&input);
+        let hash = cases.0;
+        for (bits, call) in [(32, a), (64, b)] {
+            let trace = format!("kikizake calls gdi-{bits} cases {hash:016x} src test shirusu test stdout same events 6 other 0
+case arbitrary
+bad 3
+CreateCompatibleDC(h0) = h1
+{call}
+DeleteDC(h1) = 1
+");
+            fs::write(root.join(format!("calls/gdi-{bits}.txt")), trace).unwrap();
+        }
+        let required = [32, 64].map(|bits| {
+            (format!("gdi-{bits}"), Wanted { cases, src: "test".into(), shirusu: "test".into() })
+        });
+        check_complete(&root.join("calls"), &root, &required)
+    };
+    let a = "CreateDIBSection(h1,p,0,p,h0,0) = h0 ! 8";
+    let b = "CreateDIBSection(h1,p,0,p,h0,0) = h0 ! 87";
+    let at = "1024 524288 32";
+    for dib in [at, "4 -178956971 24 bu", "536870912 1 32", "1 1073741823 1"] {
+        let c = pair(dib, a, b);
+        assert_eq!(c.problems(), 0, "{dib}: {}", c.report());
+        assert_eq!(c.failures.len(), 2);
+    }
+    for dib in ["1024 524287 32", "1024 1048576 32", "1024 524288 33", "1024 750000 24 565"] {
+        assert_eq!(pair(dib, a, b).arch.len(), 1, "{dib}");
+    }
+    for (x, y) in [(b, a), (a, a), (b, b)] {
+        assert_eq!(pair(at, x, y).arch.len(), 1);
+    }
+    assert_eq!(pair(at, &a.replace("h1", "h2"), &b.replace("h1", "h2")).arch.len(), 1);
+    for changed in [b.replace("h1", "h2"), b.replace("= h0", "= h2"), b.replace("CreateDIBSection", "Other")] {
+        assert_eq!(pair(at, a, &changed).arch.len(), 1, "{changed}");
+    }
+    fs::remove_dir_all(root).unwrap();
+}

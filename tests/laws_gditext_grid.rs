@@ -269,3 +269,87 @@ fn every_transparent_text_placement() {
     }
     assert_eq!(count, 990);
 }
+
+/// An italic horizontal stroke between rows belongs to the first row of
+/// its own box, not the row below it. The selected cell clips the reported
+/// metrics only: an entirely clipped stroke keeps its packed buffer.
+#[test]
+fn every_thin_italic_boundary() {
+    let mut count = 0;
+    for bottom in [-192, -128, -64, 0, 64, 128] {
+        for thickness in 1..=24 {
+            let top = bottom + thickness;
+            let file = font((0, bottom, 128, top));
+            // The four corners project onto the x interval below; a column
+            // through it crosses one stroke and has no competing neighbour.
+            let left = (shift(bottom) + 31).div_euclid(64);
+            let right = (128 + shift(top) + 32).div_euclid(64);
+            for bold in [false, true] {
+                let width = right - left + i32::from(bold);
+                let row = (0xffu8 << (8 - width)).to_be_bytes();
+                let advance = 4 + i32::from(bold);
+                let metrics = if bottom < -128 {
+                    format!("1 1 0 0 {advance} 0")
+                } else {
+                    format!("{width} 1 {left} {} {advance} 0", bottom / 64 + 1)
+                };
+                let expected = [format!("glyph 1 {metrics}"), format!("glyph 4 {metrics}"), format!("{}000000", hex(&row))];
+                check(&file, bold, true, "glyph 0 65 0\nglyph 0 65 1\n", &expected, "GDI.TEXT.ITALIC");
+                count += 1;
+            }
+        }
+    }
+    assert_eq!(count, 288);
+}
+
+/// A linked strike advances independently of the synthetic face's .notdef.
+/// Compare every destination byte after placement, clipping, two separate
+/// opaque fills and bold. The two e's are never looked up as a string.
+#[test]
+fn every_linked_pair_placement() {
+    let file = font((0, 0, 128, 128));
+    let mut count = 0;
+    for bold in [false, true] {
+        let advance = 4 + i32::from(bold);
+        for x in -3..=3 {
+            for y in -3..=2 {
+                for mode in [1, 2] {
+                    for flags in [0, 2, 4, 6] {
+                        let commands = format!("widths 0 101 101\nextent 0 ee\nextentex 0 {advance} ee\ntext 0 #19a5f0\nbk 0 #336699\nbkmode 0 {mode}\nexttext 0 {x} {y} {flags} 3 1 11 7 ee\ndump 0\n");
+                        let width = 2 * advance;
+                        let mut out = vec!["widths 1 0".into(), format!("extent 1 {width} 8"),
+                            format!("extentex 1 1 {width} 8 {advance}"), "ret 1".into(), "px 0 12 9 32".into()];
+                        for j in 0..9 {
+                            out.push((0..12).map(|i| {
+                                let rect = (3..11).contains(&i) && (1..7).contains(&j);
+                                let ink = [x, x + advance].iter().any(|pen| (0..=i32::from(bold)).any(|d| {
+                                    let col = i - pen - d;
+                                    match j - y {
+                                        3 => (2..=4).contains(&col),
+                                        4 => (1..=4).contains(&col),
+                                        5 => matches!(col, 1 | 4),
+                                        6 => (1..=3).contains(&col),
+                                        _ => false,
+                                    }
+                                }));
+                                let cell = (x..x + width).contains(&i) && (y..y + 8).contains(&j);
+                                if flags & 4 != 0 && !rect {
+                                    "00000000"
+                                } else if ink {
+                                    "f0a51900"
+                                } else if (flags & 2 != 0 && rect) || (mode == 2 && cell) {
+                                    "99663300"
+                                } else {
+                                    "00000000"
+                                }
+                            }).collect::<String>());
+                        }
+                        check(&file, bold, true, &commands, &out, "GDI.TEXT.FONT");
+                        count += 1;
+                    }
+                }
+            }
+        }
+    }
+    assert_eq!(count, 672);
+}

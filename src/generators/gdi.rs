@@ -198,8 +198,8 @@ pub fn gdi() -> String {
         writeln!(s, "case dibparam-h{h}\ndib 0 4 {h} 8\ngetpixel 0 0 0\nend");
     }
     // the byte-size bound stride x |height| < 2^31 (GDI.DIB.PARAMS): at exactly 2^31 the
-    // creation fails setting the last error 57, inside [2^31, 2^32) the same, past 2^32 the
-    // error untouched — and the validation is sign-independent in the height
+    // creation fails with 8 (x86) or 87 (x64) on windows-2025, up to but excluding 2^32,
+    // and from 2^32 on it leaves the error untouched, for either sign of the height
     for (n, w, h, bpp) in [
         ("size31", 1024, 524288, 32),
         ("sizemid", 1024, 600000, 32),
