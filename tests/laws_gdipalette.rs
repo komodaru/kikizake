@@ -168,34 +168,46 @@ fn stretch_uses_no_scratch_slot() {
     }
 }
 
-/// All byte-sized depths on either side of the supported size limits, against the measured
-/// validation (spec/gdi.txt GDI.DIB.PARAMS): nonstandard depths and nonpositive dimensions fail
-/// with ERROR_INVALID_PARAMETER's 0, positive sizes are unbounded; only the negative height
-/// stays unmodeled. 2 bpp fails the same among the nonstandard depths.
+/// All byte-sized depths, including the 2 bpp rejection, over small sizes and
+/// the old 256 boundary. The signed height changes row order, not validity.
 #[test]
-fn unusual_dib_parameters_keep_unknowns_separate() {
-    use kikizake::{case::{Op, tokens}, model::Fail, spec};
+fn dib_depths_and_signed_dimensions() {
+    use kikizake::spec;
     for bpp in 0..=255 {
-        for (w, h) in [(0, 1), (1, 1), (1, 256), (256, 1), (257, 1), (1, 257)] {
-            let mut g = kikizake::model::gdi::Gdi::new();
-            let op = Op { line: 1, tok: tokens(&format!("dib 0 {w} {h} {bpp}")) };
-            let mut out = Vec::new();
+        for (w, h) in [(-1, 1), (0, 1), (1, 0), (1, -1), (1, 1), (1, 256), (256, 1), (257, 1), (1, 257), (1, -257)] {
+            let mut g = Gdi::new();
+            let line = format!("dib 0 {w} {h} {bpp}");
             spec::take();
-            let result = g.op(&op, &mut out);
-            let normal = matches!(bpp, 1 | 4 | 8 | 16 | 24 | 32);
-            assert_eq!(spec::take().contains("GDI.DIB.TWOBIT"), bpp == 2 && !normal, "bpp {bpp}: the 2 bpp clause");
-            let creates = normal && w >= 1 && bpp != 2;
-            if creates {
-                assert!(result.unwrap() && g.slots[0].is_some() && out.is_empty(), "bpp {bpp} {w}x{h}");
+            let out = apply(&mut g, &line);
+            let hit = spec::take();
+            assert!(hit.contains("GDI.DIB.PARAMS"), "{line}");
+            assert_eq!(hit.contains("GDI.DIB.TWOBIT"), bpp == 2, "{line}");
+            if matches!(bpp, 1 | 4 | 8 | 16 | 24 | 32) && w > 0 && h != 0 {
+                assert!(out.is_empty(), "{line}: {out:?}");
+                let s = &g.slots[0].as_ref().unwrap().s;
+                assert_eq!((s.w, s.h, s.topdown), (w, i32::abs(h), h > 0), "{line}");
             } else {
-                assert!(result.unwrap() && g.slots[0].is_none(), "bpp {bpp} {w}x{h}");
-                assert_eq!(out, ["dib failed 0"], "bpp {bpp} {w}x{h}");
+                assert!(g.slots[0].is_none(), "{line}");
+                assert_eq!(out, ["dib failed 0"], "{line}");
             }
         }
     }
-    // the negative height is the one corner the executor cannot answer: unmodeled, not a guess
-    let mut g = kikizake::model::gdi::Gdi::new();
-    let op = Op { line: 1, tok: tokens("dib 0 1 -1 32") };
-    let mut out = Vec::new();
-    assert!(matches!(g.op(&op, &mut out), Err(Fail::Unmodeled(id)) if id.as_str() == "GDI.DIB.PARAMS"));
+}
+
+/// runner/gdi.c passes -h by default and for td, h for bu. Fill walks memory
+/// in order but dump walks the picture top to bottom. Seed 1 gives the two
+/// rows below by SPEC.md's xorshift32, independent of the model's bookkeeping.
+#[test]
+fn dib_signed_height_composes_with_row_order() {
+    let (first, second) = ("2101c54f", "d1d01ab2");
+    for (height, order, top, bottom) in [
+        (2, "", first, second), (2, "td", first, second), (2, "bu", second, first),
+        (-2, "", second, first), (-2, "td", second, first), (-2, "bu", first, second),
+    ] {
+        let mut g = Gdi::new();
+        let line = format!("dib 0 1 {height} 32 {order}");
+        assert!(apply(&mut g, &line).is_empty(), "{line}");
+        assert!(apply(&mut g, "fill 0 1").is_empty());
+        assert_eq!(apply(&mut g, "dump 0"), ["px 0 1 2 32", top, bottom], "{line}");
+    }
 }

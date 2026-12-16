@@ -1726,6 +1726,8 @@ tests/laws_gdipalette.rs::realize_drawing_colors exhaustive GDI.FMT.EXACT GDI.FM
 tests/laws_gdipalette.rs::mono_dib_uses_its_own_table exhaustive GDI.BLT.MONO | every monochrome byte x each ordered pair of 3-bit RGB endpoints
 tests/laws_gdipalette.rs::truecolor_copy_selects_inverse_cells exhaustive GDI.FMT.INVERSE | every populated 5:5:5 cell at both corners including all carried channel boundaries
 tests/laws_gdipalette.rs::palette_readback_by_depth exhaustive GDI.DIBITS.GETPAL | every entry of all source/destination indexed depth pairs
+tests/laws_gdipalette.rs::dib_depths_and_signed_dimensions exhaustive GDI.DIB.PARAMS GDI.DIB.TWOBIT | all 256 byte-sized bit counts x (w,h) in {(-1,1),(0,1),(1,0),(1,-1),(1,1),(1,256),(256,1),(257,1),(1,257),(1,-257)}, default row order
+tests/laws_gdipalette.rs::dib_signed_height_composes_with_row_order exhaustive GDI.DIB.PARAMS GDI.FMT.LAYOUT | both signs of height 2 x omitted, td and bu, one 32-bit pixel per row filled in memory order from seed 1
 tests/laws_gdipalette.rs::stretch_uses_no_scratch_slot exhaustive GDI.STRETCH.SAMPLE | the scaled transfer over all eight DCs including self-copies
 tests/laws_dxgi_grid.rs::association_and_metadata_domains exhaustive DXGI.ASSOC DXGI.HDR | every flags word 0..65535 plus each high bit x every kind byte plus MAX x sizes 0..255 plus MAX x null/valid
 tests/laws_dxgi_grid.rs::flip_chain_cartesian_product exhaustive DXGI.CHAIN.FORMAT DXGI.CHAIN.STEREO DXGI.CHAIN.USAGE DXGI.CHAIN.SCALING DXGI.CHAIN.ALPHA DXGI.CHAIN.FLAGS | every usage/chain-flag combination x both stereo x both effects x valid alpha/scaling x all four formats, sweeping every 16-bit word
