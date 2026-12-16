@@ -1004,15 +1004,60 @@ pub fn check_ops(cases: &[crate::case::Case], rec: &Recording, rules: &[Rule]) -
     bad
 }
 
+/// Only a single, plain DIB followed by a read of that slot can establish
+/// which dimensions a recorded BITMAPINFO pointer represents. The last-error
+/// pair is specific to [2 GiB, 4 GiB); it is not an API-wide arch rule.
+fn dib_limit_probe(case: &crate::case::Case) -> Option<Line> {
+    let [dib, read] = case.ops.as_slice() else { return None };
+    let [op, slot, w, h, depth, order @ ..] = dib.tok.as_slice() else { return None };
+    if op != "dib" || slot != "0" || read.tok != ["getpixel", "0", "0", "0"]
+        || !(order.is_empty() || order == ["bu"] || order == ["td"]) {
+        return None;
+    }
+    let w = w.parse::<i32>().ok()?;
+    let h = h.parse::<i32>().ok()?;
+    let bpp = depth.parse::<u32>().ok()?;
+    if w <= 0 || h == 0 || !matches!(bpp, 1 | 4 | 8 | 16 | 24 | 32) {
+        return None;
+    }
+    let bits = u64::from(w.unsigned_abs()).checked_mul(u64::from(bpp))?;
+    let stride = bits.div_ceil(32).checked_mul(4)?;
+    let bytes = stride.checked_mul(u64::from(h.unsigned_abs()))?;
+    (1 << 31..1 << 32).contains(&bytes).then_some(Line(read.line))
+}
+
+/// The rejected DIB leaves no bitmap selected and the following read
+/// fails. Require the measured error on each architecture, even if two
+/// erroneous traces would otherwise agree.
+fn dib_limit_failure(c: &Case, read: Line, error: u32) -> bool {
+    let [dc, dib, delete] = c.calls.as_slice() else { return false };
+    let [Val::Handle(h), Val::Ptr, Val::Dec(0), Val::Ptr, Val::Null, Val::Dec(0)] = dib.args.as_slice() else { return false };
+    c.bad == [read]
+        && dc.api.0 == "CreateCompatibleDC" && dc.args == [Val::Null] && dc.ret == Ret::Value(Val::Handle(*h)) && dc.err.is_none()
+        && dib.api.0 == "CreateDIBSection" && dib.ret == Ret::Value(Val::Null) && dib.err == Some(LastError(error))
+        && delete.api.0 == "DeleteDC" && delete.args == [Val::Handle(*h)] && delete.ret == Ret::Value(Val::Dec(1)) && delete.err.is_none()
+}
+
 /// The cases whose calls (API, arguments, return) differ between two recordings of the same cases
 /// (x86 and x86-64), with the first differing call of each.
 pub fn differ(a: &Recording, b: &Recording, arch: &[ArchRule]) -> Vec<String> {
+    differ_with_probes(a, b, arch, &HashMap::new())
+}
+
+fn differ_with_probes(a: &Recording, b: &Recording, arch: &[ArchRule], probes: &HashMap<String, Line>) -> Vec<String> {
     let by: HashMap<&str, &Case> = b.cases.iter().map(|c| (c.name.as_str(), c)).collect();
     let mut v = Vec::new();
     for c in &a.cases {
         let Some(d) = by.get(c.name.as_str()) else { continue };
+        let limit = probes.get(&c.name);
+        if let Some(&read) = limit
+            && !(dib_limit_failure(c, read, 8) && dib_limit_failure(d, read, 87)) {
+            v.push(format!("{}: expected CreateDIBSection to fail with 8 on x86 and 87 on x64", c.name));
+            continue;
+        }
         let n = c.calls.len().max(d.calls.len());
         let same = |i: usize| match (c.calls.get(i), d.calls.get(i)) {
+            (Some(x), Some(y)) if i == 1 && limit.is_some() => x.args == y.args,
             (Some(x), Some(y)) => same_call(x, y, arch),
             (x, y) => x == y,
         };
@@ -1103,6 +1148,7 @@ pub fn check_dir(dir: &std::path::Path, root: &std::path::Path) -> Check {
     }
     names.sort();
     let mut current: HashMap<String, Recording> = HashMap::new();
+    let mut probes = HashMap::new();
     for n in &names {
         let rec = match std::fs::read_to_string(dir.join(format!("{n}.txt"))).map_err(|e| e.to_string()).and_then(|t| parse(&t)) {
             Ok(r) => r,
@@ -1141,7 +1187,11 @@ pub fn check_dir(dir: &std::path::Path, root: &std::path::Path) -> Check {
             continue;
         }
         let calls: usize = rec.cases.iter().map(|c| c.calls.len()).sum();
-        let bad = check_ops(&crate::case::parse_cases(&text), &rec, &rules);
+        let cases = crate::case::parse_cases(&text);
+        let bad = check_ops(&cases, &rec, &rules);
+        if n == "gdi-32" {
+            probes.extend(cases.iter().filter_map(|c| dib_limit_probe(c).map(|line| (c.name.clone(), line))));
+        }
         let f = failures(&rec);
         ch.info.push((n.clone(), format!("{} cases, {calls} calls, {} failed, {} case lines not as recorded, stdout {}", rec.cases.len(), f.len(), bad.len(), rec.header.stdout.name())));
         ch.ops.extend(bad.into_iter().map(|b| format!("{n} {b}")));
@@ -1167,7 +1217,8 @@ pub fn check_dir(dir: &std::path::Path, root: &std::path::Path) -> Check {
     if current.is_empty() { ch.ops.push("no current call recordings".into()); }
     for (n, a) in &current {
         if let Some(s) = n.strip_suffix("-32") && let Some(b) = current.get(&format!("{s}-64")) {
-            ch.arch.extend(differ(a, b, &arch).into_iter().map(|d| format!("{s} {d}")));
+            let mismatches = if s == "gdi" { differ_with_probes(a, b, &arch, &probes) } else { differ(a, b, &arch) };
+            ch.arch.extend(mismatches.into_iter().map(|d| format!("{s} {d}")));
         }
     }
     ch.arch.sort();

@@ -697,8 +697,10 @@ impl Gdi {
                     out.push("dib failed 0".into());
                     return Ok(true);
                 }
-                let stride = ((w as u64) * (bpp as u64) + 31) / 32 * 4;
-                let size = stride * h.unsigned_abs();
+                let (Ok(width), Ok(depth)) = (u64::try_from(w), u64::try_from(bpp)) else { return Err(Fail::Bad) };
+                // Saturation only affects sizes above both failure thresholds.
+                let stride = width.saturating_mul(depth).div_ceil(32).saturating_mul(4);
+                let size = stride.saturating_mul(h.unsigned_abs());
                 if size >= 1 << 31 {
                     *slot = None;
                     let err = if size >= 1 << 32 { 0 } else if crate::model::arch() == 32 { 8 } else { 87 };

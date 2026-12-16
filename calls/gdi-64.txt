@@ -1,4 +1,4 @@
-kikizake calls gdi-64 cases 92c87eaf0c5159e6 src 325e38708d786cfcbaca1d464fe2364220d952758e8152944aae704e2ebc2cd5 shirusu ee0452b4e404443ad956f9cafd9f4f5be1912b2b stdout repeated events 57752 other 0
+kikizake calls gdi-64 cases c24b9e7c3aaa006a src e4125a1ae1dee3ea6d44684ddc611336b686ba5edec762d51886b771285dd18d shirusu ee0452b4e404443ad956f9cafd9f4f5be1912b2b stdout repeated events 57884 other 0
 case draw-then-poke
 CreateCompatibleDC(h0) = h1
 CreateDIBSection(h1,p,0,p,h0,0) = h2
@@ -12952,7 +12952,6 @@ SelectObject(h4,h3) = h5
 DeleteObject(h5) = 1
 DeleteDC(h4) = 1
 case convert-8-from-24
-out repeated
 CreateCompatibleDC(h0) = h1
 CreateDIBSection(h1,p,0,p,h0,0) = h2
 SelectObject(h1,h2) = h3
@@ -12970,7 +12969,6 @@ SelectObject(h4,h3) = h5
 DeleteObject(h5) = 1
 DeleteDC(h4) = 1
 case convert-8-from-32
-out repeated
 CreateCompatibleDC(h0) = h1
 CreateDIBSection(h1,p,0,p,h0,0) = h2
 SelectObject(h1,h2) = h3
@@ -23826,6 +23824,44 @@ GetPixel(h1,0,0) = 0
 SelectObject(h1,h3) = h2
 DeleteObject(h2) = 1
 DeleteDC(h1) = 1
+case dibparam-size31
+bad 14203
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h0 ! 87
+DeleteDC(h1) = 1
+case dibparam-sizemid
+bad 14207
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h0 ! 87
+DeleteDC(h1) = 1
+case dibparam-size32
+bad 14211
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h0 ! 0
+DeleteDC(h1) = 1
+case dibparam-size24
+bad 14215
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h0 ! 87
+DeleteDC(h1) = 1
+case dibparam-sizewide
+bad 14219
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h0 ! 87
+DeleteDC(h1) = 1
+case dibparam-hneg
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+GetPixel(h1,0,0) = 0
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+case dibparam-hnegsize
+bad 14227
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h0 ! 87
+DeleteDC(h1) = 1
 case dibparam-565-1
 CreateCompatibleDC(h0) = h1
 CreateDIBSection(h1,p,0,p,h0,0) = h2
@@ -23859,7 +23895,7 @@ SelectObject(h1,h3) = h2
 DeleteObject(h2) = 1
 DeleteDC(h1) = 1
 case dibparam-565-24
-bad 14219
+bad 14247
 CreateCompatibleDC(h0) = h1
 CreateDIBSection(h1,p,0,p,h0,0) = h0 ! 0
 DeleteDC(h1) = 1

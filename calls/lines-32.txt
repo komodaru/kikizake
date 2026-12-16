@@ -1,4 +1,4 @@
-kikizake calls lines-32 cases f7e93a6b6ce99794 src 484823e26d2797eb503a0f8a7713f744ece4cb6cd0da88efa100570531962bf8 shirusu ee0452b4e404443ad956f9cafd9f4f5be1912b2b stdout truncated events 1797744 other 0
+kikizake calls lines-32 cases a68232592171b00a src c78ed191e6a87cd4d0a84d19b301f3d89d870c889e749da8b93bcb10b0d05f54 shirusu ee0452b4e404443ad956f9cafd9f4f5be1912b2b stdout truncated events 1887156 other 0
 case line-out-0
 out truncated
 CreateCompatibleDC(h0) = h1
@@ -28785,3 +28785,221 @@ DeleteObject(h6) = 1
 SelectObject(h1,h3) = h2
 DeleteObject(h2) = 1
 DeleteDC(h1) = 1
+case dash-rect
+out truncated
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+CreatePen(1,1,255) = h4
+SelectObject(h1,h4) = h5
+GetStockObject(5) = h6
+SelectObject(h1,h6) = h7
+SetBkMode(h1,1) = 2
+Rectangle(h1,2,2,20,16) = 1
+GdiFlush() = 1
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+DeleteObject(h4) = 1
+case dash-rect-after-line
+out truncated
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+CreatePen(1,1,255) = h4
+SelectObject(h1,h4) = h5
+GetStockObject(5) = h6
+SelectObject(h1,h6) = h7
+SetBkMode(h1,1) = 2
+MoveToEx(h1,2,28,p) = 1
+LineTo(h1,6,28) = 1
+Rectangle(h1,2,2,20,16) = 1
+GdiFlush() = 1
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+DeleteObject(h4) = 1
+case dash-poly
+out truncated
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+CreatePen(1,1,255) = h4
+SelectObject(h1,h4) = h5
+GetStockObject(5) = h6
+SelectObject(h1,h6) = h7
+SetBkMode(h1,1) = 2
+Polygon(h1,p,4) = 1
+GdiFlush() = 1
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+DeleteObject(h4) = 1
+case dash-poly-after-line
+out truncated
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+CreatePen(1,1,255) = h4
+SelectObject(h1,h4) = h5
+GetStockObject(5) = h6
+SelectObject(h1,h6) = h7
+SetBkMode(h1,1) = 2
+MoveToEx(h1,2,28,p) = 1
+LineTo(h1,6,28) = 1
+Polygon(h1,p,4) = 1
+GdiFlush() = 1
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+DeleteObject(h4) = 1
+case dash-ellipse
+out truncated
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+CreatePen(1,1,255) = h4
+SelectObject(h1,h4) = h5
+GetStockObject(5) = h6
+SelectObject(h1,h6) = h7
+SetBkMode(h1,1) = 2
+Ellipse(h1,4,4,36,26) = 1
+GdiFlush() = 1
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+DeleteObject(h4) = 1
+case dash-ellipse-after-line
+out truncated
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+CreatePen(1,1,255) = h4
+SelectObject(h1,h4) = h5
+GetStockObject(5) = h6
+SelectObject(h1,h6) = h7
+SetBkMode(h1,1) = 2
+MoveToEx(h1,2,28,p) = 1
+LineTo(h1,6,28) = 1
+Ellipse(h1,4,4,36,26) = 1
+GdiFlush() = 1
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+DeleteObject(h4) = 1
+case dash-bezier
+out truncated
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+CreatePen(1,1,255) = h4
+SelectObject(h1,h4) = h5
+GetStockObject(5) = h6
+SelectObject(h1,h6) = h7
+SetBkMode(h1,1) = 2
+PolyBezier(h1,p,4) = 1
+GdiFlush() = 1
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+DeleteObject(h4) = 1
+case dash-bezier-after-line
+out truncated
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+CreatePen(1,1,255) = h4
+SelectObject(h1,h4) = h5
+GetStockObject(5) = h6
+SelectObject(h1,h6) = h7
+SetBkMode(h1,1) = 2
+MoveToEx(h1,2,28,p) = 1
+LineTo(h1,6,28) = 1
+PolyBezier(h1,p,4) = 1
+GdiFlush() = 1
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+DeleteObject(h4) = 1
+case dash-line-after-rect
+out truncated
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+CreatePen(1,1,255) = h4
+SelectObject(h1,h4) = h5
+GetStockObject(5) = h6
+SelectObject(h1,h6) = h7
+SetBkMode(h1,1) = 2
+MoveToEx(h1,2,28,p) = 1
+LineTo(h1,6,28) = 1
+Rectangle(h1,2,2,20,16) = 1
+LineTo(h1,30,28) = 1
+GdiFlush() = 1
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+DeleteObject(h4) = 1
+case dash-bezierto-cont
+out truncated
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+CreatePen(1,1,255) = h4
+SelectObject(h1,h4) = h5
+SetBkMode(h1,1) = 2
+MoveToEx(h1,2,12,p) = 1
+LineTo(h1,5,12) = 1
+PolyBezierTo(h1,p,3) = 1
+GdiFlush() = 1
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+DeleteObject(h4) = 1
+case dash-offscreen
+out truncated
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+CreatePen(1,1,255) = h4
+SelectObject(h1,h4) = h5
+SetBkMode(h1,1) = 2
+MoveToEx(h1,-30,10,p) = 1
+LineTo(h1,20,10) = 1
+GdiFlush() = 1
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+DeleteObject(h4) = 1
+case dash-opaque
+out truncated
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+CreatePen(1,1,255) = h4
+SelectObject(h1,h4) = h5
+SetBkColor(h1,65280) = 0xffffff
+SetBkMode(h1,2) = 2
+MoveToEx(h1,2,10,p) = 1
+LineTo(h1,38,10) = 1
+GdiFlush() = 1
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+DeleteObject(h4) = 1
+case dash-extpen-opaque
+out truncated
+CreateCompatibleDC(h0) = h1
+CreateDIBSection(h1,p,0,p,h0,0) = h2
+SelectObject(h1,h2) = h3
+ExtCreatePen(1,1,p,0,h0) = h4
+SelectObject(h1,h4) = h5
+SetBkColor(h1,65280) = 0xffffff
+SetBkMode(h1,2) = 2
+MoveToEx(h1,2,10,p) = 1
+LineTo(h1,38,10) = 1
+GdiFlush() = 1
+SelectObject(h1,h3) = h2
+DeleteObject(h2) = 1
+DeleteDC(h1) = 1
+DeleteObject(h4) = 1

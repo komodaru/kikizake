@@ -1,6 +1,6 @@
 //! The model of runner/gditext.c's ops (spec/gditext.txt): the text state of a DC (alignment,
-//! character extra) and ExtTextOut's rectangle. What a font looks like and measures is
-//! Windows' fonts' own: those cases are compared with Windows only.
+//! character extra), ExtTextOut's rectangle and runs of the suite's private
+//! fonts. Linked-font coverage is limited to the measured strikes below.
 //!
 //! Sources (Microsoft Learn): "SetTextAlign", "SetTextCharacterExtra", "ExtTextOutA",
 //! "TextOutA", "CreateFontA", "GetTextMetrics", "GetTextExtentPoint32", "GetCharWidth32",
@@ -44,98 +44,218 @@ fn draw_notext(sl: &mut super::gdi::Slot, o: i64, rect: (i32, i32, i32, i32)) {
     }
 }
 
-/// TextOut and ExtTextOut's drawing (GDI.TEXT.DRAW): the alignment moves the origin
-/// (TA_RIGHT the width, TA_CENTER half of it truncating, TA_BOTTOM the height, TA_BASELINE the
-/// ascent); TA_UPDATECP draws from the current position instead and moves it past the string;
-/// the background fills ExtTextOut's rectangle with ETO_OPAQUE, the string's box with an opaque
-/// background mode; the glyphs scan convert as GGO_BITMAP, the rows within the ascent and the
-/// descent, clipped to ETO_CLIPPED's rectangle
-fn draw(sl: &mut super::gdi::Slot, p: &crate::ttf::Parsed, f: gdifont::TextFont, x: i64, y: i64, text: &[u32], o: i64, rect: Option<(i32, i32, i32, i32)>) -> Res<()> {
-    let unm = || Fail::Unmodeled(open::GDI_TEXT_FONT);
-    let align = sl.ext.align;
-    let extra = sl.ext.extra;
-    // (the pen's advance of each character: its width with the extra)
-    let adv: Vec<i64> = text.iter().map(|&c| gdifont::width(p, f, c).map(|w| (w + extra).max(w.min(1)))).collect::<Option<_>>().ok_or_else(unm)?;
-    let width: i64 = adv.iter().sum();
-    let m = gdifont::metrics(p, f).ok_or_else(unm)?;
-    let (height, ascent) = (m.height, m.ascent);
-    // (TA_UPDATECP: the position is the origin and moves past the string)
-    let (sx, sy) = if align & 1 != 0 { (i64::from(sl.ext.pos.0), i64::from(sl.ext.pos.1)) } else { (x, y) };
-    let (mut x, mut y) = (sx, sy);
-    x -= match align & 6 {
-        2 => width,
-        6 => (width + 1) / 2,
-        _ => 0,
-    };
-    y -= match align & 24 {
-        8 => height,
-        24 => ascent,
-        _ => 0,
-    };
-    // (the background: ExtTextOut's rectangle with ETO_OPAQUE, else the string's box when the
-    // mode is opaque)
-    let fill = match rect.filter(|_| o & 2 != 0) {
-        Some((l, t, r, b)) => {
-            hit(clause::GDI_TEXT_OPAQUE);
-            if l > r || t > b {
-                // (MEASURED: succeeds; the rectangle's corners in either order)
-                hit(clause::GDI_TEXT_OPAQUEORDER);
-            }
-            Some((l.min(r) as i64, t.min(b) as i64, l.max(r) as i64, t.max(b) as i64))
+/// A linked font is external data, not glyph zero of the selected face.
+/// The suite's one missing letter is lowercase e. Only the small set of
+/// Windows strikes actually measured is known. Store local *glyph* data:
+/// no string, alignment, origin, clipping or surface is part of the key.
+struct Linked {
+    advance: i64,
+    top: i64,
+    ink: Ink,
+}
+
+enum Ink {
+    /// Transparent controls: a 1-bit strike, relative to the pen and the cell top.
+    Mask { bits: i64, rows: &'static [u8] },
+    /// Equal foreground and opaque background reveal only rows of right overhang.
+    /// Never use these as if a complete glyph had been measured.
+    Overhang(&'static [i64]),
+}
+
+impl Linked {
+    fn missing_e(p: &crate::ttf::Parsed, f: TextFont, ascent: i64) -> Option<Self> {
+        if crate::ttf::glyph_of(p, u32::from(b'e')) != 0 {
+            return None;
         }
-        None if sl.bkmode == 2 => {
-            // (MEASURED: the fill is the extent's box covering the string's ink besides — a
-            // bold or italic glyph's pixels past the last advance, a negative first bearing's;
-            // its rows are the ascent with the descent before the metrics' clamp)
-            let (il, ir) = gdifont::ink_span(p, f, text, &adv).ok_or_else(unm)?;
-            let (_, fd) = gdifont::cell_height(p, f).ok_or_else(unm)?;
-            let (cx, _) = gdifont::extent(p, f, text, extra).ok_or_else(unm)?;
-            Some((x + il.min(0), y, x + width.max(cx).max(ir), y + ascent + fd))
-        }
-        None => None,
-    };
-    if let Some((l, t, r, b)) = fill {
-        // (ETO_CLIPPED clips the background fill too — a disjoint rectangle empties it)
-        let clip = rect.filter(|_| o & 4 != 0).map(|(cl, ct, cr, cb)| (cl.min(cr) as i64, ct.min(cb) as i64, cl.max(cr) as i64, ct.max(cb) as i64));
-        let (l, t, r, b) = match clip {
-            Some((cl, ct, cr, cb)) => (l.max(cl), t.max(ct), r.min(cr), b.min(cb)),
-            None => (l, t, r, b),
+        // fill2-1/11/15/17 (and 13 for the extra bold pixel), fillprobe-0/1/3/7/15/18.
+        // Matching uses the selected face's ascent, not the nominal lfHeight:
+        // 8 and 11 ppem on the same face can give the very same linked strike.
+        let bold = f.weight == Weight::Bold;
+        let (advance, top, ink) = match (ascent, f.slant, f.weight) {
+            (6 | 8, Slant::Italic, _) => (if bold { 5 } else { 4 }, 3, Ink::Mask { bits: 5, rows: &[0b00111, 0b01111, 0b01001, 0b01110] }),
+            (8, Slant::Upright, Weight::Normal) => (4, 3, Ink::Mask { bits: 4, rows: &[0b0111, 0b1111, 0b1000, 0b0111] }),
+            (12, Slant::Italic, Weight::Normal) => (8, 6, Ink::Mask { bits: 8, rows: &[0x0f, 0x11, 0x11, 0x3f, 0x20, 0x23, 0x1c] }),
+            (5, Slant::Upright, Weight::Normal) => (3, 3, Ink::Overhang(&[0, 1, 2])),
+            (12, Slant::Italic, Weight::Bold) => (7, 5, Ink::Overhang(&[0, 1, 2, 4])),
+            (13, Slant::Upright, Weight::Normal) | (18, Slant::Italic, Weight::Bold) => (8, 0, Ink::Overhang(&[])),
+            (14, Slant::Upright, Weight::Normal) => (7, 0, Ink::Overhang(&[])),
+            _ => return None,
         };
-        let v = sl.s.from_rgb(sl.bk);
-        for yy in (t as i32).max(0)..(b as i32).min(sl.s.h) {
-            for xx in (l as i32).max(0)..(r as i32).min(sl.s.w) {
-                if sl.visible(xx, yy) {
-                    sl.s.set(xx, yy, v);
+        Some(Self { advance, top, ink })
+    }
+
+    /// The small linked strike aligns its own 7 + 2 cell to the
+    /// reference point (fillprobe-14 and -22), not the selected face's.
+    fn cell_top(&self, y: i64, reference: i64, align: i64) -> Option<i64> {
+        if matches!(self.ink, Ink::Mask { bits: 5, .. }) {
+            match align & 24 {
+                8 => return reference.checked_sub(9),
+                24 => return reference.checked_sub(7),
+                _ => {}
+            }
+        }
+        Some(y)
+    }
+
+    fn paint(&self, f: TextFont, pen: i64, y: i64, out: &mut Vec<(i64, i64)>) -> Option<()> {
+        let top = y.checked_add(self.top)?;
+        match self.ink {
+            Ink::Mask { bits, rows } => {
+                let bold = f.weight == Weight::Bold;
+                for (dy, row) in rows.iter().enumerate() {
+                    let y = top.checked_add(i64::try_from(dy).ok()?)?;
+                    for i in 0..bits {
+                        if row & (1 << i) != 0 {
+                            let x = pen.checked_add(bits)?.checked_sub(1)?.checked_sub(i)?;
+                            out.push((x, y));
+                            if bold {
+                                out.push((x.checked_add(1)?, y));
+                            }
+                        }
+                    }
                 }
+            }
+            Ink::Overhang(rows) => {
+                for &dy in rows {
+                    out.push((pen.checked_add(self.advance)?, top.checked_add(dy)?));
+                }
+            }
+        }
+        Some(())
+    }
+}
+
+/// Width APIs on the selected face keep their .notdef result. String APIs
+/// instead advance by the linked strike for missing characters.
+struct Run {
+    advances: Vec<i64>,
+    width: i64,
+    height: i64,
+    ascent: i64,
+    link: Option<Linked>,
+}
+
+impl Run {
+    fn of(p: &crate::ttf::Parsed, f: TextFont, text: &[u32], extra: i64) -> Option<Self> {
+        let (mut advances, mut width, height, ascent) = gdifont::layout(p, f, text, extra)?;
+        let link = if text.contains(&u32::from(b'e')) { Linked::missing_e(p, f, ascent) } else { None };
+        if let Some(glyph) = &link {
+            // The linked face is external: only the recorded strikes are
+            // known, not the font-selection rule or all of its ink.
+            hit(clause::GDI_TEXT_FONT);
+            for (&c, w) in text.iter().zip(&mut advances) {
+                if c == u32::from(b'e') {
+                    *w = gdifont::with_extra(glyph.advance, extra, f.slant == Slant::Italic);
+                }
+            }
+            width = advances.iter().try_fold(0i64, |x, w| x.checked_add(*w))?;
+        }
+        Some(Self { advances, width, height, ascent, link })
+    }
+
+    fn pixels(&self, p: &crate::ttf::Parsed, f: TextFont, text: &[u32], x: i64, y: i64, link_y: i64, same_opaque: bool) -> Option<Vec<(i64, i64)>> {
+        let Some(link) = &self.link else {
+            return gdifont::string_pixels(p, f, text, x, y, &self.advances, self.ascent);
+        };
+        let mut out = Vec::new();
+        let mut pen = x;
+        for (&c, &w) in text.iter().zip(&self.advances) {
+            if c == u32::from(b'e') {
+                if matches!(link.ink, Ink::Overhang(_)) && !same_opaque {
+                    return None; // no transparent probe of this strike
+                }
+                link.paint(f, pen, link_y, &mut out)?;
+            } else {
+                out.extend(gdifont::text_pixels(p, f, &[c], pen, y)?);
+            }
+            pen = pen.checked_add(w)?;
+        }
+        Some(out)
+    }
+}
+
+type Bounds = (i64, i64, i64, i64);
+
+fn coordinate(v: i64) -> Res<i32> {
+    let Ok(n) = i32::try_from(v) else { return Err(Fail::Bad) };
+    Ok(n)
+}
+
+fn background(sl: &mut super::gdi::Slot, (mut l, mut t, mut r, mut b): Bounds, clip: Option<Bounds>) -> Res<()> {
+    if let Some((cl, ct, cr, cb)) = clip {
+        (l, t, r, b) = (l.max(cl), t.max(ct), r.min(cr), b.min(cb));
+    }
+    let v = sl.s.from_rgb(sl.bk);
+    let clamp = |x: i64, max: i32| coordinate(x.clamp(0, i64::from(max)));
+    let xs = clamp(l, sl.s.w)?..clamp(r, sl.s.w)?;
+    for y in clamp(t, sl.s.h)?..clamp(b, sl.s.h)? {
+        for x in xs.clone() {
+            if sl.visible(x, y) {
+                sl.s.set(x, y, v);
             }
         }
     }
-    // (the glyphs: the rows within the ascent and the descent, ETO_CLIPPED clipping to the
-    // rectangle)
-    if !text.is_empty() {
-        hit(clause::GDI_TEXT_DRAW);
-        let clip = rect.filter(|_| o & 4 != 0).map(|(l, t, r, b)| (l.min(r) as i64, t.min(b) as i64, l.max(r) as i64, t.max(b) as i64));
-        let v = sl.s.from_rgb(sl.text);
-        for (dx, dy) in gdifont::string_pixels(p, f, text, x, y, &adv, ascent).ok_or_else(unm)? {
-            if let Some((cl, ct, cr, cb)) = clip {
-                if dx < cl || dx >= cr || dy < ct || dy >= cb {
-                    continue;
-                }
-            }
-            let (dx, dy) = (dx as i32, dy as i32);
-            if sl.visible(dx, dy) {
-                sl.s.set(dx, dy, v);
-            }
+    Ok(())
+}
+
+/// TextOut and ExtTextOut: ETO_OPAQUE fills the supplied rectangle *in
+/// addition to* an opaque background mode's cell. Both respect ETO_CLIPPED.
+/// The linked run fills its advance box; its actual ink can extend beyond.
+fn draw(sl: &mut super::gdi::Slot, p: &crate::ttf::Parsed, f: TextFont, x: i64, y: i64, text: &[u32], o: i64, rect: Option<(i32, i32, i32, i32)>) -> Res<()> {
+    let unm = || Fail::Unmodeled(open::GDI_TEXT_FONT);
+    let align = sl.ext.align;
+    let run = Run::of(p, f, text, sl.ext.extra).ok_or_else(unm)?;
+    let (sx, sy) = if align & 1 != 0 { (i64::from(sl.ext.pos.0), i64::from(sl.ext.pos.1)) } else { (x, y) };
+    let x = sx.checked_sub(match align & 6 {
+        2 => run.width,
+        6 => run.width.checked_add(1).ok_or(Fail::Bad)? / 2,
+        _ => 0,
+    }).ok_or(Fail::Bad)?;
+    let y = sy.checked_sub(match align & 24 {
+        8 => run.height,
+        24 => run.ascent,
+        _ => 0,
+    }).ok_or(Fail::Bad)?;
+    let bounds = rect.map(|(l, t, r, b)| (i64::from(l.min(r)), i64::from(t.min(b)), i64::from(l.max(r)), i64::from(t.max(b))));
+    let clip = bounds.filter(|_| o & 4 != 0);
+    if let Some(box_) = bounds.filter(|_| o & 2 != 0) {
+        hit(clause::GDI_TEXT_OPAQUE);
+        if rect.is_some_and(|(l, t, r, b)| l > r || t > b) {
+            hit(clause::GDI_TEXT_OPAQUEORDER);
+        }
+        background(sl, box_, clip)?;
+    }
+    if sl.bkmode == 2 {
+        let (il, ir) = if run.link.is_some() { (0, run.width) } else { gdifont::ink_span(p, f, text, &run.advances).ok_or_else(unm)? };
+        let (_, descent) = gdifont::cell_height(p, f).ok_or_else(unm)?;
+        let l = x.checked_add(il.min(0)).ok_or(Fail::Bad)?;
+        let r = x.checked_add(run.width.max(ir)).ok_or(Fail::Bad)?;
+        let b = y.checked_add(run.ascent).and_then(|v| v.checked_add(descent)).ok_or(Fail::Bad)?;
+        background(sl, (l, y, r, b), clip)?;
+    }
+    hit(clause::GDI_TEXT_DRAW);
+    let v = sl.s.from_rgb(sl.text);
+    let link_y = match &run.link {
+        Some(link) => link.cell_top(y, sy, align).ok_or(Fail::Bad)?,
+        None => y,
+    };
+    for (dx, dy) in run.pixels(p, f, text, x, y, link_y, sl.bkmode == 2 && sl.bk == sl.text).ok_or_else(unm)? {
+        if clip.is_some_and(|(l, t, r, b)| dx < l || dx >= r || dy < t || dy >= b) {
+            continue;
+        }
+        if let (Ok(dx), Ok(dy)) = (i32::try_from(dx), i32::try_from(dy)) && sl.visible(dx, dy) {
+            sl.s.set(dx, dy, v);
         }
     }
     if align & 1 != 0 {
-        sl.ext.pos = ((sx + width) as i32, sy as i32);
+        let end = sx.checked_add(run.width).ok_or(Fail::Bad)?;
+        sl.ext.pos = (coordinate(end)?, coordinate(sy)?);
     }
     Ok(())
 }
 
 pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
-    let t0 = op.tok[0].as_str();
+    let t0 = op.tok.first().ok_or(Fail::Bad)?.as_str();
     if t0 == "memfont" {
         // (MEASURED: a font file the suite writes adds one font)
         let b = op.tok.get(1).and_then(|h| super::dwrite::hex(h)).ok_or(Fail::Bad)?;
@@ -150,7 +270,8 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
     }
     let k = n(op, 1)?;
     let fonts = &g.fonts;
-    let sl = g.slots.get_mut(k as usize).and_then(|s| s.as_mut()).ok_or(Fail::Bad)?;
+    let Ok(slot) = usize::try_from(k) else { return Err(Fail::Bad) };
+    let sl = g.slots.get_mut(slot).and_then(|s| s.as_mut()).ok_or(Fail::Bad)?;
     let sel = |sl: &super::gdi::Slot| -> Res<(&crate::ttf::Parsed, TextFont)> {
         let f = sl.ext.font.ok_or(Fail::Unmodeled(open::GDI_TEXT_FONT))?;
         if sl.ext.mapped() {
@@ -176,7 +297,7 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                 return Err(Fail::Unmodeled(open::GDI_MAP_DRAW));
             }
             let text = if op.tok.len() == 10 {
-                chars(&op.tok[9]).ok_or_else(unm)?
+                chars(op.tok.get(9).ok_or(Fail::Bad)?).ok_or_else(unm)?
             } else {
                 hit(clause::GDI_TEXT_NOTEXT);
                 Vec::new()
@@ -242,7 +363,7 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
         "extent" => {
             let (p, f) = sel(sl)?;
             let t = chars(op.tok.get(2).ok_or(Fail::Bad)?).ok_or(unm())?;
-            let (x, y) = gdifont::extent(p, f, &t, sl.ext.extra).ok_or(unm())?;
+            let Run { width: x, height: y, .. } = Run::of(p, f, &t, sl.ext.extra).ok_or(unm())?;
             if sl.ext.extra != 0 {
                 hit(clause::GDI_TEXT_EXTRAEXTENT);
             }
@@ -253,7 +374,17 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
             let (p, f) = sel(sl)?;
             let m = n(op, 2)?;
             let t = chars(op.tok.get(3).ok_or(Fail::Bad)?).ok_or(unm())?;
-            let (fit, dx, (x, y)) = gdifont::extent_ex(p, f, &t, m, sl.ext.extra).ok_or(unm())?;
+            let Run { advances, width: x, height: y, .. } = Run::of(p, f, &t, sl.ext.extra).ok_or(unm())?;
+            let mut dx = Vec::new();
+            let mut total = 0i64;
+            for w in advances {
+                total = total.checked_add(w).ok_or(Fail::Bad)?;
+                if total > m {
+                    break;
+                }
+                dx.push(total);
+            }
+            let fit = dx.len();
             if sl.ext.extra != 0 {
                 hit(clause::GDI_TEXT_EXTRAEXTENT);
             }
