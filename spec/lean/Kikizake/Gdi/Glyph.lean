@@ -140,10 +140,13 @@ def dropout (bounds : Int × Int) (edge : Int) (lit : Int → Bool) : Option Int
   else if lo < edge then (if lit lo then none else some hi)
   else if lit hi then none else some lo
 
-/-- For each row/column cache only its dropout indices. -/
-def gaps (lo hi : Int) (pick : Int → List Int) : Int → Int → Bool :=
-  let gaps := ((span lo hi).map pick).toArray
-  fun i j => decide (lo ≤ i) && (gaps.getD (i - lo).toNat []).contains j
+/-- Materialize each row/column's dropout indices once. Returning a partially
+applied lookup here lets the compiler rebuild the table at every sample. -/
+def gaps (lo hi : Int) (pick : Int → List Int) : Array (List Int) :=
+  ((span lo hi).map pick).toArray
+
+def gapAt (table : Array (List Int)) (lo i j : Int) : Bool :=
+  decide (lo ≤ i) && (table.getD (i - lo).toNat []).contains j
 
 /-- The sheared rectangles are sampled as a union. A gap in a row tests the
 opposite pixel against all contours; a gap in a column also sees the row
@@ -160,10 +163,10 @@ def slanted (f : Font) (r : List Rect) (k : Int) : Option Lit := do
   let scans := fun i j => ps.any (·.lit i j)
   let across := gaps j0 j1 fun j => ps.filterMap fun p =>
     if inside p.rows j then dropout (p.row j) bx (fun i => scans i j) else none
-  let rows := fun i j => scans i j || across j i
+  let rows := fun i j => scans i j || gapAt across j0 j i
   let down := gaps i0 i1 fun i => ps.filterMap fun p =>
     if inside (centres p.a0 p.c1) i then dropout (p.column i) by_ (rows i) else none
-  pure ⟨fun i j => rows i j || down i j, i0, i1, j0, j1⟩
+  pure ⟨fun i j => rows i j || gapAt down i0 i j, i0, i1, j0, j1⟩
 
 /-- the formats: GGO_METRICS 0, GGO_BITMAP 1, GGO_GRAY2 4, GRAY4 5, GRAY8 6: the grid's
 fineness and a pixel's top value -/
