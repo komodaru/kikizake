@@ -2052,8 +2052,8 @@ fn dc_metadata_and_outside_pixels_follow_the_table() {
 /// the system palette's black/white entries as nearest colors.
 #[test]
 fn fast_bothkeys_and_basic_dc_drawing_follow_the_rules() {
-    let both = run("dd\nddsurf 0 1 1 32\nddsurf 1 1 1 32\nddcolor 1 all 5\nddkey 1 src 5\nddfast 0 0 0 1 0 0 1 1 srckey destkey\ndddump 0\n");
-    assert_eq!(rows(&both, "dd 0"), ["00000000"]);
+    let both = run("dd\nddsurf 0 1 1 32\nddsurf 1 1 1 32\nddcolor 0 all 0\nddcolor 1 all 5\nddkey 1 src 5\nddfast 0 0 0 1 0 0 1 1 srckey destkey\ndddump 0\n");
+    assert_eq!(both, ["dd ok", "ret 00000000", "ret 00000000", "ret 00000000", "dd 0 1 1 32", "00000000"]);
     let fill = run("dd\nddsurf 0 2 1 32\nddgetdc 0\ndcrect 0 1 1 0 0 #112233\nddreldc 0\ndddump 0\n");
     assert_eq!(rows(&fill, "dd 0"), ["3322110000000000"]);
     let pix = run("dd\nddsurf 0 1 1 32\nddgetdc 0\ndcpix 0 0 0 #112233\ndcget 0 0 0\nddreldc 0\ndddump 0\n");
@@ -2073,6 +2073,32 @@ fn lock_writes_pixels_and_padding_by_byte_address() {
     assert_eq!(rows(&out, "dd 0"), ["78563412"]);
     let out = run("dd\nddsurf 0 3 1 8\nddlock 0 all\nddpoke 0 3 0 aa\nddunlock 0 none\ndddump 0\n");
     assert_eq!(rows(&out, "dd 0"), ["000000"]);
+}
+
+/// Compose the ddraw key and ddclip attachment rules. A key hit alone cannot distinguish a
+/// successful skip from a failed blit: check the HRESULT and a neighboring key miss as well.
+#[test]
+fn fast_keys_and_clipper_check_result_and_pixels() {
+    const OK: &str = "ret 00000000";
+    for (fmt, header, untouched, copied, keyed) in [
+        ("8", "dd 0 2 1 8", "3333", "1122", "3322"),
+        ("565", "dd 0 2 1 16", "33003300", "11002200", "33002200"),
+        ("32", "dd 0 2 1 32", "3300000033000000", "1100000022000000", "3300000022000000"),
+    ] {
+        let setup = format!("dd\nddsurf 0 2 1 {fmt}\nddsurf 1 2 1 {fmt}\nddcolor 0 all 0x33\nddcolor 1 all 0x11\nddcolor 1 1 0 2 1 0x22\nddkey 1 src 0x11\n");
+        for (clip, attached) in [
+            ("", false),
+            ("ddclip 0 empty\n", true),
+            ("ddclip 0 0 0 2 1\n", true),
+            ("ddclip 0 0 0 2 1\nddclip 0 none\n", false),
+        ] {
+            for (flags, success) in [("", copied), (" srckey", keyed), (" srckey destkey", keyed)] {
+                let text = format!("{setup}{clip}ddfast 0 0 0 1 all{flags}\ndddump 0\n");
+                let (hr, pixels) = if attached { ("ret 8876023e", untouched) } else { (OK, success) };
+                assert_eq!(run(&text), ["dd ok", OK, OK, OK, hr, header, pixels], "{text}");
+            }
+        }
+    }
 }
 
 /// clipper attachment, list round-trip, no-list/no-clipper errors, BltFast rejection, and a
