@@ -289,30 +289,62 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                     }
                 }
             } else {
-                // FITTED: a general parallelogram scans as the pointwise inverse affine
-                // map evaluated at the pixel's corner, floored; the pixel is written exactly
-                // when the floored source coordinates land in the source rectangle's box.
-                // Measurements (plgscan probes) support this for most pixels but the exact
-                // rounding at source-integer boundaries is scan-direction dependent — the
-                // true rule is win32k's rational scanline DDA, still being decoded
+                // FITTED: a general parallelogram scan-converts as scanline spans between
+                // its walking edges, each pixel reading the inverse affine map's source
+                // position WRAPPED modulo the source extents (win32k's rational DDAs
+                // accumulate in fixed point with the extents as moduli — the walk's
+                // overshoot wraps instead of clipping). The span endpoints here are the
+                // continuous edge intersections ceiled, which measurements (plgscan
+                // probes) confirm apart from the walker overshoot at degenerate geometries
+                // and exact-integer boundary rows: the true endpoints are the walkers'
+                // quantized positions, still being decoded from bInitPlgDDA
                 super::approx(open::GDI_PLG_MAP)?;
                 let dd = ax * by - ay * bx;
                 if dd != 0 {
-                    let xs = [0, ax, bx, ax + bx];
-                    let ys = [0, ay, by, ay + by];
-                    let (xl, xr) = (x0 + xs.iter().min().unwrap(), x0 + xs.iter().max().unwrap());
-                    let (yt, yb) = (y0 + ys.iter().min().unwrap(), y0 + ys.iter().max().unwrap());
                     let floor_div = |num: i64, den: i64| {
                         if den > 0 { num.div_euclid(den) } else { (-num).div_euclid(-den) }
                     };
-                    for y in yt - 1..=yb + 1 {
-                        for x in xl - 1..=xr + 1 {
-                            let (dx, dy) = (x - x0, y - y0);
-                            let u = floor_div(w * (dx * by - dy * bx), dd);
-                            let v = floor_div(h * (ax * dy - ay * dx), dd);
-                            if (0..w).contains(&u) && (0..h).contains(&v) {
-                                put(x, y, u, v);
+                    let ceil_div = |num: i64, den: i64| -floor_div(-num, den);
+                    let vs = [
+                        (x0, y0),
+                        (x0 + ax, y0 + ay),
+                        (x0 + bx, y0 + by),
+                        (x0 + ax + bx, y0 + ay + by),
+                    ];
+                    let edges = [(vs[0], vs[1]), (vs[1], vs[3]), (vs[0], vs[2]), (vs[2], vs[3])];
+                    let yt = vs.iter().map(|v| v.1).min().unwrap();
+                    let yb = vs.iter().map(|v| v.1).max().unwrap();
+                    for y in yt..yb {
+                        let mut xa: Option<(i64, i64)> = None;
+                        let mut xb: Option<(i64, i64)> = None;
+                        for &(pa, pb) in &edges {
+                            let (lo, hi) = (pa.1.min(pb.1), pa.1.max(pb.1));
+                            if y < lo || y >= hi || pa.1 == pb.1 {
+                                continue;
                             }
+                            let (top, bot) = if pa.1 < pb.1 { (pa, pb) } else { (pb, pa) };
+                            // x = top.x + (y - top.y) * (bot.x - top.x) / (bot.y - top.y)
+                            let num = (y - top.1) * (bot.0 - top.0);
+                            let den = bot.1 - top.1;
+                            let xi = (top.0 * den + num, den);
+                            if xa.is_none() {
+                                xa = Some(xi);
+                            } else {
+                                xb = Some(xi);
+                            }
+                        }
+                        let (Some(ia), Some(ib)) = (xa, xb) else { continue };
+                        // compare ia/ib as rationals with positive denominators
+                        let (na, da) = if ia.1 < 0 { (-ia.0, -ia.1) } else { ia };
+                        let (nb, db) = if ib.1 < 0 { (-ib.0, -ib.1) } else { ib };
+                        let ((nlo, dlo), (nhi, dhi)) = if na * db <= nb * da { ((na, da), (nb, db)) } else { ((nb, db), (na, da)) };
+                        let xlo = ceil_div(nlo, dlo);
+                        let xhi = ceil_div(nhi, dhi);
+                        for x in xlo..xhi {
+                            let (dx, dy) = (x - x0, y - y0);
+                            let u = floor_div(w * (dx * by - dy * bx), dd).rem_euclid(w);
+                            let v = floor_div(h * (ax * dy - ay * dx), dd).rem_euclid(h);
+                            put(x, y, u, v);
                         }
                     }
                 }
