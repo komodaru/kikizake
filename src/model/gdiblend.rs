@@ -268,15 +268,19 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
             let p: Vec<i64> = (2..8).map(|i| n(op, i)).collect::<Res<_>>()?;
             let s = slot(g, op, 8)?;
             let (sx, sy, w, h) = (n(op, 9)?, n(op, 10)?, n(op, 11)?, n(op, 12)?);
-            if op.tok.len() > 13 || !s.s.same_format(&d.s) || w <= 0 || h <= 0 || sx < 0 || sy < 0 || sx + w > s.s.w as i64 || sy + h > s.s.h as i64 {
+            if op.tok.len() > 13 || !s.s.same_format(&d.s) || w <= 0 || h <= 0 || sx < 0 || sy < 0 {
                 return Err(Fail::Unmodeled(open::GDI_PLG_MAP));
             }
             let ((x0, y0), (ax, ay), (bx, by)) = ((p[0], p[1]), (p[2] - p[0], p[3] - p[1]), (p[4] - p[0], p[5] - p[1]));
             let dsl = filled_mut(&mut g.slots, k)?;
+            // MEASURED (plgprobe2): a source rectangle reaching past the source bitmap is no
+            // error — the pixels whose source position lands outside the bitmap are not
+            // written (the destination keeps its value)
             let mut put = |x: i64, y: i64, u: i64, v: i64| {
                 let (x, y) = (x as i32, y as i32);
-                if dsl.visible(x, y) {
-                    dsl.s.set(x, y, s.s.get((sx + u) as i32, (sy + v) as i32));
+                let (su, sv) = (sx + u, sy + v);
+                if dsl.visible(x, y) && su >= 0 && sv >= 0 && su < s.s.w as i64 && sv < s.s.h as i64 {
+                    dsl.s.set(x, y, s.s.get(su as i32, sv as i32));
                 }
             };
             if ay == 0 && bx == 0 && ax != 0 && by != 0 {
