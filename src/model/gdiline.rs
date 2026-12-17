@@ -230,7 +230,55 @@ fn is_cosmetic_ext(style: i64, width: i64) -> bool {
     style & 0x10000 == 0 && matches!(width, 0 | 1) && style & 0xf != 7 && style & 0xf <= 8
 }
 
+/// the cap and join of a geometric pen from its style bits (PS_ENDCAP_* at 0x300,
+/// PS_JOIN_* at 0x3000); CreatePen's wide pens are round and round
+fn wide_params(pen: &Pen) -> Option<(i64, super::gdiwide::Cap, super::gdiwide::Join, u32)> {
+    use super::gdiwide::{Cap, Join};
+    match pen {
+        Pen::Plain { style: 0 | 6, width, color } if *width >= 2 => Some((width.saturating_mul(16), Cap::Round, Join::Round, *color)),
+        Pen::Ext { style, width, color } if style & 0x10000 != 0 && style & 0xf == 0 => {
+            let cap = match style & 0x300 {
+                0x100 => Cap::Square,
+                0x200 => Cap::Flat,
+                _ => Cap::Round,
+            };
+            let join = match style & 0x3000 {
+                0x1000 => Join::Bevel,
+                0x2000 => Join::Miter,
+                _ => Join::Round,
+            };
+            Some((width.saturating_mul(16), cap, join, *color))
+        }
+        _ => None,
+    }
+}
+
 impl Slot {
+    /// a polyline in device pixels widened into its contours and filled WINDING with the pen
+    /// through ROP2 (MEASURED: win32k's Hobby pen — caps, joins, the zero-length dot);
+    /// Ok(false) when the pen is not a wide geometric one
+    pub fn wide_polyline(&mut self, pts: &[(i32, i32)]) -> Res<bool> {
+        let Some((width, cap, join, color)) = wide_params(&self.ext.pen) else { return Ok(false) };
+        hit(clause::GDI_PEN_WIDE);
+        let v = self.solid_color(color);
+        let fixed: Vec<(i64, i64)> = pts.iter().map(|&(x, y)| (i64::from(x).saturating_mul(16), i64::from(y).saturating_mul(16))).collect();
+        let Some(contours) = super::gdiwide::widen_open_fixed(&fixed, width, cap, join) else { return Err(Fail::Unmodeled(open::GDI_PEN_WIDER)) };
+        let polys: Vec<Vec<(i32, i32)>> = contours
+            .iter()
+            .map(|f| f.iter().map(|&(x, y)| (i32::try_from(x).unwrap_or(i32::MAX), i32::try_from(y).unwrap_or(i32::MAX))).collect())
+            .collect();
+        let rgn = super::rgn::fix_polygon_pixels(&polys, true);
+        for &(t, b, ref spans) in &rgn.bands {
+            for &(l, r) in spans {
+                for y in t..b {
+                    for x in l..r {
+                        self.plot(x, y, v);
+                    }
+                }
+            }
+        }
+        Ok(true)
+    }
     /// the pen as a pixel value of this format, or why it is not modelled
     fn pen_value(&self) -> Res<Option<u32>> {
         match &self.ext.pen {
@@ -239,7 +287,7 @@ impl Slot {
             Pen::Plain { style: 5, .. } => Ok(None),
             Pen::Plain { style: 1..=4, width: 0 | 1, color } => Ok(Some(self.solid_color(*color))),
             Pen::Plain { style: 6, width: 0 | 1, color } => Ok(Some(self.solid_color(*color))),
-            Pen::Plain { .. } => Err(Fail::Unmodeled(open::GDI_PEN_WIDE)),
+            Pen::Plain { .. } => Err(Fail::Unmodeled(open::GDI_PEN_WIDER)),
             Pen::Ext { style, width, color } if is_cosmetic_ext(*style, *width) => Ok(match style & 0xf {
                 5 => None,
                 _ => Some(self.solid_color(*color)),
@@ -460,7 +508,7 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
         if matches!(t0, "lineto") && matches!(sl.ext.pen, Pen::Plain { width: 1, .. }) {
             let (w, e) = (sl.ext.map.wext.0.unsigned_abs(), sl.ext.map.ve_points().0.unsigned_abs());
             if e >= 2 * w {
-                return Err(Fail::Unmodeled(open::GDI_PEN_WIDE));
+                return Err(Fail::Unmodeled(open::GDI_PEN_WIDER));
             }
             if e > w {
                 return Err(Fail::Unmodeled(open::GDI_MAP_DRAW));
@@ -524,7 +572,9 @@ fn op_device(g: &mut Gdi, k: i64, op: &Op, out: &mut Vec<String>) -> Res<bool> {
         "lineto" => {
             let p = (n(op, 2)? as i32, n(op, 3)? as i32);
             let a = sl.ext.pos;
-            sl.line(a, p)?;
+            if !sl.wide_polyline(&[a, p])? {
+                sl.line(a, p)?;
+            }
             sl.ext.pos = p;
             out.push("ret 1".into());
         }
@@ -540,10 +590,18 @@ fn op_device(g: &mut Gdi, k: i64, op: &Op, out: &mut Vec<String>) -> Res<bool> {
             if t0 == "polyline" {
                 sl.ext.dash = 0;
             }
-            let mut a = if t0 == "polyline" { p[0] } else { sl.ext.pos };
-            for &b in &p[if t0 == "polyline" { 1 } else { 0 }..] {
-                sl.line(a, b)?;
-                a = b;
+            let a = if t0 == "polyline" { p[0] } else { sl.ext.pos };
+            let rest = &p[if t0 == "polyline" { 1 } else { 0 }..];
+            let mut wide_path = vec![a];
+            wide_path.extend_from_slice(rest);
+            let mut a = a;
+            if !sl.wide_polyline(&wide_path)? {
+                for &b in rest {
+                    sl.line(a, b)?;
+                    a = b;
+                }
+            } else if let Some(&last) = rest.last() {
+                a = last;
             }
             if t0 == "polylineto" {
                 sl.ext.pos = a;
@@ -734,7 +792,7 @@ fn world_pen_thin(w: [f32; 6], pen: &Pen) -> Res<()> {
     let det = (a * d - b * c).abs();
     let smax = ((t + (t * t - 4.0 * det * det).max(0.0).sqrt()) / 2.0).sqrt();
     match pen {
-        Pen::Plain { width: 1, .. } if det.sqrt() >= 1.5 => Err(Fail::Unmodeled(open::GDI_PEN_WIDE)),
+        Pen::Plain { width: 1, .. } if det.sqrt() >= 1.5 => Err(Fail::Unmodeled(open::GDI_PEN_WIDER)),
         Pen::Plain { width: 1, .. } if smax > 1.4143 => Err(Fail::Unmodeled(open::GDI_MAP_DRAW)),
         _ => Ok(()),
     }
