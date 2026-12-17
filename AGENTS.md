@@ -23,9 +23,32 @@ KIKIZAKE_FITTED=1 ./target/debug/kikizake.exe model gdi > /tmp/modeloutf.txt
 KIKIZAKE_FITTED=1 ./target/debug/kikizake.exe compare golden/gdi-32/stdout.txt /tmp/modeloutf.txt | tail -1
 ```
 
-現状 (2026-02, commit 1935210f): strict 791/816 same・fitted 803/816 same。
+現状 (2026-12): gdi strict 804/816・pixel は 56/56 完全・stretch strict 291/337。
 fitted の残り: rop3-1-pattern (輝度テーブルの ±1)・mono-pattern-vertical-origin/packed-target・
 mp1-o* (ブラシ原点/位相 — MONOPATTERN 側の井戸)・convert-8-from-* (GDI.GRAD.HOLE 別条項)。
+
+## HALFTONE StretchBlt の測定規則 (2026-12 確定・stretch-32 213 → 291 strict)
+
+kzwork/ht にプローブ群 (ht16*.c・htidx*.c) と HT16-NOTES.md がある。確定した構造:
+
+- パイプラインは形式に関わらず**バイト域**で走る: ソースは形式ごとの規則でバイトに展開
+  (16bpp は replication ではなく**素シフト** — 赤青 v<<3 (max 248)・緑 v<<2 (max 252)、
+  ht16i で測定)、フィルタ (縮小は 1/8192 単位の固定小数点ボックス+アンシャープ、拡大は
+  中心複写 — 既存の測定済み規則) を掛け、出力側で形式ごとに逆量子化する
+- **16bpp 出力**: チャンネルごとに `min(31, (W*31 + B[y][x]) / 255)` (床) — 緑はさらに
+  q を `2q + (q>=16)` で 6bit 化 (内部は 555 精度)。B は位置依存で**回転スクリーン** —
+  厳密には周期性がなく閾値が数画素ごとに 1 歩ドリフトする。32x16 窓で全 131072 回答が
+  厳密一致する測定テーブルを HALFTONE5_RED/GREEN/BLUE に焼いてある (fitbig/fitwide)
+- **8bpp 出力**: チャンネル独立に位置依存の閾値テーブルで 6 水準のハーフトーンキューブに
+  量子化 (赤緑はキューブ経由なので既定パレットの 2/5 水準は決して出ない)、青は 4 水準、
+  キューブ色の最近傍パレットを取る。16x16 の測定テーブル HALFTONE8_* (htidxbig)
+- **1bpp 出力**: ブラシ変換と同じ測定済み順序ディザ (mono_dither_lit) — 残余ビット差あり
+- **負の大きさ**: 符号がソースとデストで違う軸はミラー転送、矩形は大きさ+1 だけずれる
+  (htneg プローブ)
+- **範囲外のソース**: 黒として読む (golden からの推論 — 19 件改善、残余はメモリ意味論の井戸)
+- **4bpp 出力は未解明** — 逆テーブルが最近傍でない (入力 (30,15,10) が明るい赤と黒に
+  ディザされる)。RGB555 逆テーブル仮説・cube+最近傍仮説ともに反証済み。
+  キューブ量子化とテーブル参照の分離測定が必要な深い井戸
 
 ## 測定資産の場所
 
