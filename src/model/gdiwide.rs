@@ -52,7 +52,7 @@ fn floor_div(value: i128, divisor: i128) -> i128 {
 }
 
 /// the Hobby pen of a width; wider flattened elliptical pens are unmeasured
-fn hobby_pen(width: i128) -> Option<&'static [(i32, i32)]> {
+pub fn hobby_pen(width: i128) -> Option<&'static [(i32, i32)]> {
     if width >= HOBBY_LIMIT {
         return None;
     }
@@ -262,11 +262,11 @@ fn small_float(value: i128) -> f64 {
 }
 
 /// assembles the contour of an open polyline
-struct Outliner {
+struct Outliner<'a> {
     width: i128,
     cap: Cap,
     join: Join,
-    pen: &'static [(i32, i32)],
+    pen: &'a [(i32, i32)],
     round_round: bool,
     round_join_sides: bool,
     max_x: i128,
@@ -274,8 +274,8 @@ struct Outliner {
     out: Vec<Vec<Pt>>,
 }
 
-impl Outliner {
-    fn new(width: i128, cap: Cap, join: Join, pen: &'static [(i32, i32)]) -> Outliner {
+impl<'a> Outliner<'a> {
+    fn new(width: i128, cap: Cap, join: Join, pen: &'a [(i32, i32)]) -> Outliner<'a> {
         let max_x = pen.iter().map(|&(x, _)| i128::from(x).saturating_abs()).max().unwrap_or(0);
         Outliner {
             width,
@@ -556,6 +556,13 @@ fn distinct(points: &[(i64, i64)]) -> Vec<Pt> {
 pub fn widen_open_fixed(points: &[(i64, i64)], width: i64, cap: Cap, join: Join) -> Option<Vec<Vec<(i64, i64)>>> {
     let width = i128::from(width);
     let pen = hobby_pen(width)?;
+    widen_open_pen(points, i64::try_from(width).unwrap_or(i64::MAX), cap, join, pen)
+}
+
+/// the widening with the pen vertices given directly (a transform's scaled Hobby pen):
+/// the vertex list must be even, centered and point-symmetric
+pub fn widen_open_pen(points: &[(i64, i64)], width: i64, cap: Cap, join: Join, pen: &[(i32, i32)]) -> Option<Vec<Vec<(i64, i64)>>> {
+    let width = i128::from(width);
     let path = distinct(points);
     if path.is_empty() {
         return Some(Vec::new());

@@ -253,16 +253,16 @@ pub fn wide_params(pen: &Pen) -> Option<(i64, super::gdiwide::Cap, super::gdiwid
     }
 }
 
+
+/// the device matrix of a slot's mapping
+fn sl_matrix(sl: &Slot) -> Res<[f32; 6]> {
+    sl.ext.map.device_matrix()
+}
+
 impl Slot {
-    /// a polyline in device pixels widened into its contours and filled WINDING with the pen
-    /// through ROP2 (MEASURED: win32k's Hobby pen — caps, joins, the zero-length dot);
-    /// Ok(false) when the pen is not a wide geometric one
-    pub fn wide_polyline(&mut self, pts: &[(i32, i32)]) -> Res<bool> {
-        let Some((width, cap, join, color)) = wide_params(&self.ext.pen) else { return Ok(false) };
-        hit(clause::GDI_PEN_WIDE);
+    /// widened contours filled WINDING with the pen color through ROP2
+    fn fill_wide(&mut self, contours: Vec<Vec<(i64, i64)>>, color: u32) {
         let v = self.solid_color(color);
-        let fixed: Vec<(i64, i64)> = pts.iter().map(|&(x, y)| (i64::from(x).saturating_mul(16), i64::from(y).saturating_mul(16))).collect();
-        let Some(contours) = super::gdiwide::widen_open_fixed(&fixed, width, cap, join) else { return Err(Fail::Unmodeled(open::GDI_PEN_WIDER)) };
         let polys: Vec<Vec<(i32, i32)>> = contours
             .iter()
             .map(|f| f.iter().map(|&(x, y)| (i32::try_from(x).unwrap_or(i32::MAX), i32::try_from(y).unwrap_or(i32::MAX))).collect())
@@ -277,7 +277,106 @@ impl Slot {
                 }
             }
         }
+    }
+    /// a polyline in device pixels widened into its contours and filled WINDING with the pen
+    /// through ROP2 (MEASURED: win32k's Hobby pen — caps, joins, the zero-length dot);
+    /// Ok(false) when the pen is not a wide geometric one
+    pub fn wide_polyline(&mut self, pts: &[(i32, i32)]) -> Res<bool> {
+        let Some((width, cap, join, color)) = wide_params(&self.ext.pen) else { return Ok(false) };
+        hit(clause::GDI_PEN_WIDE);
+        let fixed: Vec<(i64, i64)> = pts.iter().map(|&(x, y)| (i64::from(x).saturating_mul(16), i64::from(y).saturating_mul(16))).collect();
+        let Some(contours) = super::gdiwide::widen_open_fixed(&fixed, width, cap, join) else { return Err(Fail::Unmodeled(open::GDI_PEN_WIDER)) };
+        self.fill_wide(contours, color);
         Ok(true)
+    }
+    /// a line through the page transform (extents scaling, no rotation) with the pen widened
+    /// in device space
+    pub fn wide_page_line(&mut self, a: (i32, i32), b: (i32, i32)) -> Res<bool> {
+        let Pen::Plain { style: 0 | 6, width: w, color } = self.ext.pen else { return Ok(false) };
+        hit(clause::GDI_PEN_WIDE);
+        let m = sl_matrix(self)?;
+        let (p0, p1) = (self.ext.map.lp_to_fix(a)?, self.ext.map.lp_to_fix(b)?);
+        self.wide_transformed(w, m, p0, p1, color)
+    }
+    /// the shared tunable transformed-wide-line implementation: WIDEWM (width measure),
+    /// WIDEVR (vertex rule), WIDEROUND (rounding) env knobs
+    fn wide_transformed(&mut self, w: i64, m: [f32; 6], p0: (i64, i64), p1: (i64, i64), color: u32) -> Res<bool> {
+        let wm = std::env::var("WIDEWM").unwrap_or_else(|_| "gm".into());
+        let vr = std::env::var("WIDEVR").unwrap_or_else(|_| "abslog".into());
+        let rd = std::env::var("WIDEROUND").unwrap_or_else(|_| "fl".into());
+        let lw = (w.max(1) * 16) as i32;
+        let iso = (f64::from(m[0]).powi(2) + f64::from(m[1]).powi(2)).sqrt();
+        let sx = f64::from(m[0]);
+        let sy = f64::from(m[3]);
+        let gm = (sx.abs() * sy.abs()).sqrt();
+        let wmul = match wm.as_str() {
+            "iso" => iso,
+            "x" => sx.abs(),
+            "max" => sx.abs().max(sy.abs()),
+            _ => gm,
+        };
+        let dw = (f64::from(lw) * wmul).round() as i64;
+        let selw: i32 = if vr == "abslog" || vr == "signed" || vr == "absfull" { lw } else { (dw as i32).max(16) };
+        let Some(base) = super::gdiwide::hobby_pen(i128::from(selw)) else { return Err(Fail::Unmodeled(open::GDI_PEN_WIDER)) };
+        let round = |v: f64| -> i32 {
+            match rd.as_str() {
+                "rd" => v.round() as i32,
+                "tr" => v as i32,
+                _ => (v + 0.5).floor() as i32,
+            }
+        };
+        let pen: Vec<(i32, i32)> = match vr.as_str() {
+            // logical-width table scaled by the abs diagonal matrix
+            "abslog" => base
+                .iter()
+                .map(|&(x, y)| {
+                    let nx = f64::from(x) * sx.abs() + f64::from(y) * f64::from(m[2]).abs();
+                    let ny = f64::from(x) * f64::from(m[1]).abs() + f64::from(y) * sy.abs();
+                    (round(nx), round(ny))
+                })
+                .collect(),
+            // logical-width table scaled by the signed full matrix
+            "signed" => base
+                .iter()
+                .map(|&(x, y)| {
+                    let nx = f64::from(x) * sx + f64::from(y) * f64::from(m[2]);
+                    let ny = f64::from(x) * f64::from(m[1]) + f64::from(y) * sy;
+                    (round(nx), round(ny))
+                })
+                .collect(),
+            // logical table scaled by the full matrix magnitude (all elements abs)
+            "absfull" => base
+                .iter()
+                .map(|&(x, y)| {
+                    let nx = f64::from(x).abs() * sx.abs() + f64::from(y).abs() * f64::from(m[2]).abs();
+                    let ny = f64::from(x).abs() * f64::from(m[1]).abs() + f64::from(y).abs() * sy.abs();
+                    let sxx = if x < 0 { -1.0 } else { 1.0 };
+                    let syy = if y < 0 { -1.0 } else { 1.0 };
+                    (round(nx * sxx), round(ny * syy))
+                })
+                .collect(),
+            // device-width table scaled by the abs anisotropy ratio
+            "ratio" => {
+                let (rx, ry) = if wmul.abs() < 1e-9 { (1.0, 1.0) } else { (sx.abs() / wmul, sy.abs() / wmul) };
+                base.iter().map(|&(x, y)| (round(f64::from(x) * rx), round(f64::from(y) * ry))).collect()
+            }
+            // device-width table unscaled
+            _ => base.to_vec(),
+        };
+        let pts = vec![p0, p1];
+        let Some(contours) = super::gdiwide::widen_open_pen(&pts, dw.max(1), super::gdiwide::Cap::Round, super::gdiwide::Join::Round, &pen) else { return Err(Fail::Unmodeled(open::GDI_PEN_WIDER)) };
+        self.fill_wide(contours, color);
+        Ok(true)
+    }
+
+    /// a line through a world transform with the pen widened in device space: the Hobby pen's
+    /// vertices scaled by the device matrix's linear part
+    pub fn wide_world_line(&mut self, a: (i32, i32), b: (i32, i32)) -> Res<bool> {
+        let Pen::Plain { style: 0 | 6, width: w, color } = self.ext.pen else { return Ok(false) };
+        hit(clause::GDI_PEN_WIDE);
+        let m = sl_matrix(self)?;
+        let (p0, p1) = (self.ext.map.world_to_fix(a)?, self.ext.map.world_to_fix(b)?);
+        self.wide_transformed(w, m, p0, p1, color)
     }
     /// the pen as a pixel value of this format, or why it is not modelled
     fn pen_value(&self) -> Res<Option<u32>> {
@@ -489,8 +588,15 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
             // of width 1 stays a cosmetic one while the transform stretches no direction past
             // about 1.41 (√2 measured thin, 1.5 wide), past 1.5 it is a wide pen (GDI.MAP.DRAWADV)
             let to = (n(op, 2)? as i32, n(op, 3)? as i32);
-            world_pen_thin(sl.ext.map.world, &sl.ext.pen)?;
             hit(clause::GDI_MAP_DRAWADV);
+            if world_pen_thin(sl.ext.map.world, &sl.ext.pen).is_err() {
+                if sl.wide_world_line(pos, to)? {
+                    sl.ext.pos = to;
+                    out.push("ret 1".into());
+                    return Ok(true);
+                }
+                world_pen_thin(sl.ext.map.world, &sl.ext.pen)?;
+            }
             let m = &sl.ext.map;
             let (p0, p1) = (m.world_to_fix(pos)?, m.world_to_fix(to)?);
             sl.line_fix(Fix28(p0.0, p0.1), Fix28(p1.0, p1.1))?;
@@ -507,10 +613,17 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
         // one row with their end pixel lit: GDI.PEN.WIDE); between, GDI.MAP.DRAW
         if matches!(t0, "lineto") && matches!(sl.ext.pen, Pen::Plain { width: 1, .. }) {
             let (w, e) = (sl.ext.map.wext.0.unsigned_abs(), sl.ext.map.ve_points().0.unsigned_abs());
-            if e >= 2 * w {
-                return Err(Fail::Unmodeled(open::GDI_PEN_WIDER));
-            }
             if e > w {
+                let to = (n(op, 2)? as i32, n(op, 3)? as i32);
+                let from = pos;
+                if sl.wide_page_line(from, to)? {
+                    sl.ext.pos = to;
+                    out.push("ret 1".into());
+                    return Ok(true);
+                }
+                if e >= 2 * w {
+                    return Err(Fail::Unmodeled(open::GDI_PEN_WIDER));
+                }
                 return Err(Fail::Unmodeled(open::GDI_MAP_DRAW));
             }
         }
