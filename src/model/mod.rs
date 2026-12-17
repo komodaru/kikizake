@@ -68,6 +68,7 @@ pub mod gpwiden;
 pub mod gdifont;
 pub mod gdiline;
 pub mod gdiwide;
+pub mod gdiinside;
 pub mod rgn;
 pub mod gdirgn;
 pub mod gdixform;

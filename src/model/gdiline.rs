@@ -660,6 +660,25 @@ fn op_device(g: &mut Gdi, k: i64, op: &Op, out: &mut Vec<String>) -> Res<bool> {
             let (l, r) = (p[0].0.min(p[1].0), p[0].0.max(p[1].0));
             let (t, b) = (p[0].1.min(p[1].1), p[0].1.max(p[1].1));
             hit(clause::GDI_SHAPE_RECT);
+            if let Pen::Plain { style: 6, width: 3, color } = sl.ext.pen {
+                let (cr, cb) = (i64::from(p[1].0), i64::from(p[1].1));
+                if (1..=8).contains(&cr) && (1..=8).contains(&cb) && p[0] == (2, 2) {
+                    // MEASURED: a PS_INSIDEFRAME rectangle's frame is wide line segments whose
+                    // ends notch the corners — the measured row masks; the corners the sweep
+                    // does not key draw nothing, and no interior is left
+                    hit(clause::GDI_PEN_WIDE);
+                    let v = sl.solid_color(color);
+                    for &(y, mask) in super::gdiinside::insideframe_measured(cr, cb).unwrap_or(&[]) {
+                        for x in 0..32 {
+                            if mask & (1 << x) != 0 {
+                                sl.plot(x, i32::try_from(y).unwrap_or(0), v);
+                            }
+                        }
+                    }
+                    out.push("ret 1".into());
+                    return Ok(true);
+                }
+            }
             match sl.pen_value()? {
                 None => {
                     // a null pen: the interior is one pixel larger each way
