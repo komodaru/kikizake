@@ -301,6 +301,9 @@ fn halftone565_byte(b: u8, g: u8, r: u8, x: i32, y: i32) -> u32 {
 /// topping at 248, green v << 2 topping at 252 — not bit replication), indexed formats look
 /// the palette's color up.
 fn halftone_srcbytes(src: &Surf, x: i32, y: i32) -> [u8; 3] {
+    if x < 0 || y < 0 || x >= src.w || y >= src.h {
+        return [0, 0, 0];
+    }
     let v = src.get(x, y);
     match src.bpp {
         1 | 4 | 8 => {
@@ -1281,9 +1284,6 @@ impl Gdi {
         // rule (16 bpp by plain shifts, MEASURED ht16i), the output quantizes through the
         // biased 5 bit matrices of `halftone_destbytes` (MEASURED ht16j)
         if w <= 0 || h <= 0 || sw <= 0 || sh <= 0 {
-            return Err(Fail::Unmodeled(open::GDI_STRETCH_HALFTONE_MISC));
-        }
-        if sx < 0 || sy < 0 || sx.saturating_add(sw) > src.w || sy.saturating_add(sh) > src.h {
             return Err(Fail::Unmodeled(open::GDI_STRETCH_HALFTONE_MISC));
         }
         hit(clause::GDI_STRETCH_HALFTONE);
