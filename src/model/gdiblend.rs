@@ -363,8 +363,9 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                 // the sampling phase: axis-aligned orientations measure center-sampled,
                 // shear classes floor-corner (the orientation classification is still
                 // being decoded — until then corner-sampling matches the most cases)
-                let phx: i64 = 0;
-                let phy: i64 = 0;
+                let axisaligned0 = ay == 0 && bx == 0;
+                let phx: i64 = if axisaligned0 { 1 } else { 0 };
+                let phy: i64 = if axisaligned0 { 1 } else { 0 };
                 let (phx, phy) = match std::env::var("PLGPH") {
                     Ok(v) => {
                         let mut it = v.split(',');
@@ -372,36 +373,58 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                     }
                     Err(_) => (phx, phy),
                 };
-                for y in ytop..ybot {
+                // MEASURED (plgout5/13): center sampling; the quantization is per class —
+                // transpose geometries (u advancing more along y than x: |bx| > |by|) floor
+                // plainly with exact-integer ties rounding down when the winding is negative;
+                // the rest round backward-scanning axes as floor(z + 1/2), forward floor.
+                let axisaligned = ay == 0 && bx == 0;
+                let transpose_cls = axisaligned && bx.abs() > by.abs();
+                let cross = ax * by - ay * bx;
+                let tiesdown = transpose_cls && cross < 0;
+                let plainfloor = transpose_cls && cross > 0;
+                let measured = axisaligned;
+                let ub = measured && (w * by).signum() * dd.signum() < 0;
+                let vb = measured && (h * ax).signum() * dd.signum() < 0;
+                for y in ytop..=ybot {
                     let mut xs: Vec<Rat> = Vec::new();
-                    for w in &walkers {
-                        if w.top <= y && y < w.bot {
-                            xs.push(w.x0.add(w.step.smul(y - w.top)));
+                    for wk in &walkers {
+                        let active = if vb && !transpose_cls { wk.top < y && y <= wk.bot } else { wk.top <= y && y < wk.bot };
+                        if active {
+                            xs.push(wk.x0.add(wk.step.smul(y - wk.top)));
                         }
                     }
                     if xs.len() < 2 { continue; }
                     let lo = xs.iter().min_by_key(|r| r.0 * 1000 / r.1.max(1)).copied().unwrap();
                     let hi = xs.iter().max_by_key(|r| r.0 * 1000 / r.1.max(1)).copied().unwrap();
                     let (lo, hi) = if lo.0 * hi.1 <= hi.0 * lo.1 { (lo, hi) } else { (hi, lo) };
-                    let epfloor = std::env::var("PLGEP").ok().as_deref() == Some("floor");
-                    let (xlo, xhi) = if epfloor { (lo.floor(), hi.floor()) } else { (lo.ceil(), hi.ceil()) };
+                    // backward u: exact-integer span endpoints shift one right
+                    let ep = |z: Rat| {
+                        let c = z.ceil();
+                        if ub && !transpose_cls && z.1 != 0 && z.0 % z.1 == 0 { c + 1 } else { c }
+                    };
+                    let (xlo, xhi) = (ep(lo), ep(hi));
                     for x in xlo..xhi {
                         let (x, y) = if transpose { (y, x) } else { (x, y) };
-                        // inverse affine at the phase-shifted sample point, floor, wrapped
                         let nx = 2 * (x - x0) + phx;
                         let ny = 2 * (y - y0) + phy;
                         let mut unum = w * (nx * by - ny * bx);
                         let mut vnum = h * (ax * ny - ay * nx);
-                        // MEASURED: an axis whose source coordinate runs backward against the
-                        // scan direction rounds exact-integer positions down one — equivalent
-                        // to floor(z + 1/2) — while forward axes floor (plgout5 mirrors)
-                        if std::env::var("PLGRND").ok().as_deref() == Some("1") {
-                            if (w * by).signum() * dd.signum() < 0 { unum += dd; }
-                            if (h * ax).signum() * dd.signum() < 0 { vnum += dd; }
+                        if !transpose_cls {
+                            if ub { unum += dd; }
+                            if vb { vnum += dd; }
                         }
                         let uden = 2 * dd;
-                        let u = if uden > 0 { unum.div_euclid(uden) } else { (-unum).div_euclid(-uden) }.rem_euclid(w);
-                        let v = if uden > 0 { vnum.div_euclid(uden) } else { (-vnum).div_euclid(-uden) }.rem_euclid(h);
+                        let (un, ud) = if uden > 0 { (unum, uden) } else { (-unum, -uden) };
+                        let (vn, vd) = if uden > 0 { (vnum, uden) } else { (-vnum, -uden) };
+                        let mut uq = un.div_euclid(ud);
+                        let mut vq = vn.div_euclid(vd);
+                        if tiesdown {
+                            if un.rem_euclid(ud) == 0 { uq -= 1; }
+                            if vn.rem_euclid(vd) == 0 { vq -= 1; }
+                        }
+                        let _ = plainfloor;
+                        let u = uq.rem_euclid(w);
+                        let v = vq.rem_euclid(h);
                         put(x, y, u, v);
                     }
                 }
