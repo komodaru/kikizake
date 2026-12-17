@@ -1311,13 +1311,23 @@ impl Gdi {
     fn stretch_halftone(&mut self, k: usize, x: i32, y: i32, w: i32, h: i32, ks: usize, sx: i32, sy: i32, sw: i32, sh: i32, rop: u32) -> Res<bool> {
         let dest = filled(&self.slots, k)?;
         let src = &filled(&self.slots, ks)?.s;
-        // the measured pipeline: positive extents, the source rectangle inside the bitmap.
+        // the measured pipeline: nonzero extents, the source rectangle anywhere.
         // any format pair filters in byte space: sources expand to bytes by the format's
         // rule (16 bpp by plain shifts, MEASURED ht16i), the output quantizes through the
         // biased 5 bit matrices of `halftone_destbytes` (MEASURED ht16j)
-        if w <= 0 || h <= 0 || sw <= 0 || sh <= 0 {
+        if w == 0 || h == 0 || sw == 0 || sh == 0 {
             return Err(Fail::Unmodeled(open::GDI_STRETCH_HALFTONE_MISC));
         }
+        // MEASURED (htneg probe): a negative extent mirrors its axis — the transfer is the
+        // positive one of the normalized rectangles when the source and destination signs
+        // agree, mirrored when they differ; negative rectangles shift by their size + 1
+        let (flipx, flipy) = ((w < 0) != (sw < 0), (h < 0) != (sh < 0));
+        let (x, w) = if w < 0 { (x.wrapping_add(w).wrapping_add(1), w.wrapping_neg()) } else { (x, w) };
+        let (y, h) = if h < 0 { (y.wrapping_add(h).wrapping_add(1), h.wrapping_neg()) } else { (y, h) };
+        let (sx, sw) = if sw < 0 { (sx.wrapping_add(sw).wrapping_add(1), sw.wrapping_neg()) } else { (sx, sw) };
+        let (sy, sh) = if sh < 0 { (sy.wrapping_add(sh).wrapping_add(1), sh.wrapping_neg()) } else { (sy, sh) };
+        let sxq = |i: i32| sx.wrapping_add(if flipx { sw.wrapping_sub(1).wrapping_sub(i) } else { i });
+        let syq = |i: i32| sy.wrapping_add(if flipy { sh.wrapping_sub(1).wrapping_sub(i) } else { i });
         hit(clause::GDI_STRETCH_HALFTONE);
         let mixed = (w > sw && sh > h) || (h > sh && sw > w);
         if mixed {
@@ -1355,7 +1365,7 @@ impl Gdi {
                     let mut acc = [0i64; 4];
                     if let Some(ws) = xw.get(ox) {
                         for &(rx, wxv) in ws {
-                            let v = halftone_srcbytes(src, sx.wrapping_add(rx), sy.wrapping_add(i32::try_from(j).unwrap_or_default()));
+                            let v = halftone_srcbytes(src, sxq(rx), syq(i32::try_from(j).unwrap_or_default()));
                             for (c, a) in acc.iter_mut().enumerate().take(bytes) {
                                 *a = a.wrapping_add(px(v, c).wrapping_mul(wxv));
                             }
@@ -1420,7 +1430,7 @@ impl Gdi {
                     if let (Some(ys), Some(xs)) = (yw.get(oy), xw.get(ox)) {
                         for &(ry, wyv) in ys {
                             for &(rx, wxv) in xs {
-                                let v = halftone_srcbytes(src, sx.wrapping_add(rx), sy.wrapping_add(ry));
+                                let v = halftone_srcbytes(src, sxq(rx), syq(ry));
                                 for (c, a) in acc.iter_mut().enumerate().take(bytes) {
                                     *a = a.wrapping_add(px(v, c).wrapping_mul(wxv).wrapping_mul(wyv));
                                 }
