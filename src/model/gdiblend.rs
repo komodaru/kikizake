@@ -390,8 +390,15 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                         // inverse affine at the phase-shifted sample point, floor, wrapped
                         let nx = 2 * (x - x0) + phx;
                         let ny = 2 * (y - y0) + phy;
-                        let unum = w * (nx * by - ny * bx);
-                        let vnum = h * (ax * ny - ay * nx);
+                        let mut unum = w * (nx * by - ny * bx);
+                        let mut vnum = h * (ax * ny - ay * nx);
+                        // MEASURED: an axis whose source coordinate runs backward against the
+                        // scan direction rounds exact-integer positions down one — equivalent
+                        // to floor(z + 1/2) — while forward axes floor (plgout5 mirrors)
+                        if std::env::var("PLGRND").ok().as_deref() == Some("1") {
+                            if (w * by).signum() * dd.signum() < 0 { unum += dd; }
+                            if (h * ax).signum() * dd.signum() < 0 { vnum += dd; }
+                        }
                         let uden = 2 * dd;
                         let u = if uden > 0 { unum.div_euclid(uden) } else { (-unum).div_euclid(-uden) }.rem_euclid(w);
                         let v = if uden > 0 { vnum.div_euclid(uden) } else { (-vnum).div_euclid(-uden) }.rem_euclid(h);
