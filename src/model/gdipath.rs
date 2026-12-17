@@ -805,7 +805,61 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
             }
             true
         }
-        PathOp::Widen => return Err(Fail::Unmodeled(open::GDI_PATH_WIDEN)),
+        PathOp::Widen => {
+            // MEASURED: the path becomes its widened outline under the current pen — win32k's
+            // Hobby pen machinery (GDI.PEN.WIDE), the Béziers flattened first; open figures so
+            // far, closed ones open
+            hit(clause::GDI_PATH_WIDEN);
+            let Path::Closed(p) = path else {
+                out.push(format!("{t0} {}", false as u8));
+                return Ok(true);
+            };
+            let (width, cap, join) = match super::gdiline::wide_params(&sl.ext.pen) {
+                Some((w, c, j, _)) => (w, c, j),
+                None => match &sl.ext.pen {
+                    super::gdiline::Pen::Plain { width, .. } if *width <= 1 => (16, super::gdiwide::Cap::Round, super::gdiwide::Join::Round),
+                    super::gdiline::Pen::Plain { width, .. } => (width.saturating_mul(16), super::gdiwide::Cap::Round, super::gdiwide::Join::Round),
+                    _ => return Err(Fail::Unmodeled(open::GDI_PATH_WIDENCLOSED)),
+                },
+            };
+            let flat = flatten(p)?;
+            // split into figures at the moves, the close flag on a figure's last point
+            let mut figures: Vec<(Vec<(i64, i64)>, bool)> = Vec::new();
+            for q in &flat {
+                if q.kind == Kind::Move || figures.is_empty() {
+                    figures.push((Vec::new(), false));
+                }
+                let Some((f, cl)) = figures.last_mut() else { continue };
+                f.push((i64::from(q.x.0), i64::from(q.y.0)));
+                if q.close {
+                    *cl = true;
+                }
+            }
+            let mut widened: Vec<Pt> = Vec::new();
+            for (f, closed) in &figures {
+                let contours = if *closed {
+                    hit(clause::GDI_PATH_WIDENCLOSED);
+                    let Some(c) = super::gdiwide::widen_closed_fixed(f, width, cap, join) else { return Err(Fail::Unmodeled(open::GDI_PEN_WIDER)) };
+                    c
+                } else {
+                    let Some(c) = super::gdiwide::widen_open_fixed(f, width, cap, join) else { return Err(Fail::Unmodeled(open::GDI_PEN_WIDER)) };
+                    c
+                };
+                for contour in contours {
+                    for (i, &(x, y)) in contour.iter().enumerate() {
+                        let kind = if i == 0 { Kind::Move } else { Kind::Line };
+                        widened.push(Pt {
+                            x: Fix(i32::try_from(x).unwrap_or(i32::MAX)),
+                            y: Fix(i32::try_from(y).unwrap_or(i32::MAX)),
+                            kind,
+                            close: i + 1 == contour.len(),
+                        });
+                    }
+                }
+            }
+            *p = widened;
+            true
+        }
     };
     out.push(format!("{t0} {}", ok as u8));
     Ok(true)

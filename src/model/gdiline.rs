@@ -232,7 +232,7 @@ fn is_cosmetic_ext(style: i64, width: i64) -> bool {
 
 /// the cap and join of a geometric pen from its style bits (PS_ENDCAP_* at 0x300,
 /// PS_JOIN_* at 0x3000); CreatePen's wide pens are round and round
-fn wide_params(pen: &Pen) -> Option<(i64, super::gdiwide::Cap, super::gdiwide::Join, u32)> {
+pub fn wide_params(pen: &Pen) -> Option<(i64, super::gdiwide::Cap, super::gdiwide::Join, u32)> {
     use super::gdiwide::{Cap, Join};
     match pen {
         Pen::Plain { style: 0 | 6, width, color } if *width >= 2 => Some((width.saturating_mul(16), Cap::Round, Join::Round, *color)),

@@ -18,7 +18,8 @@ GDI.PATH.FILL measured | golden path clip-* fill-* | FillPath, StrokeAndFillPath
 GDI.PATH.ELLIPSEMAP measured | Ellipse, GetPath; golden path ellipsebig-* | in compatible mode with zero origins and 16 logical units per device pixel on each axis, box endpoints round to binary32 precision then to device pixels (half up); GetPath returns each 28.4 coordinate rounded to binary32 precision as a LONG
 GDI.PATH.EMPTYBOX measured | Rectangle, Ellipse, RoundRect, Arc, ArcTo, Pie, Chord; golden path curve-33 curve-57 curve-63 | a zero width or height succeeds and preserves the path and current position
 GDI.PATH.EMPTYFILL measured | FillPath, StrokeAndFillPath, SelectClipPath, PathToRegion; golden path order-3 curve-33 curve-57 curve-63 | all four consume an empty closed path; the two drawing operations succeed, the two region operations fail
-GDI.PATH.WIDEN open | WidenPath | the outline a geometric pen makes of the path
+GDI.PATH.WIDENCLOSED open | WidenPath | the widened outline of a closed figure (rectangles, ellipses, closed polygons) and of curves not yet flattened identically
+GDI.PATH.WIDEN measured | WidenPath; golden path widen-* | the path becomes the widened outline of its flattened figures under the current pen, by the Hobby pen machinery of GDI.PEN.WIDE (open figures so far; the closed figures of rectangles and ellipses open)
 GDI.PATH.MITER measured | golden path miter | SetMiterLimit: a limit below 1 fails without writing the old value; otherwise returns the old limit (10 at first) and keeps the new one
 GDI.PATH.ENDMOVE measured | golden path order-5 | EndPath drops a PT_MOVETO that ends the path (a MoveToEx after the last figure)
 GDI.PATH.POLYSHORT assumed | Polyline, Polygon | in a path, fewer than two points fail as outside one, recording nothing

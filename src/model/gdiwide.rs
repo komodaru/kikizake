@@ -572,3 +572,44 @@ pub fn widen_open_fixed(points: &[(i64, i64)], width: i64, cap: Cap, join: Join)
     }
     Some(figures)
 }
+
+/// the contours of a closed figure under a wide pen: the right side walked forward as one
+/// closed loop and the left side as another, a join at every vertex and no caps
+pub fn widen_closed_fixed(points: &[(i64, i64)], width: i64, cap: Cap, join: Join) -> Option<Vec<Vec<(i64, i64)>>> {
+    let width128 = i128::from(width);
+    let pen = hobby_pen(width128)?;
+    let path = distinct(points);
+    if path.len() < 3 {
+        return Some(Vec::new());
+    }
+    let n = path.len();
+    // the ring closes: segment i runs pi -> p(i+1 mod n)
+    let mut outliner = Outliner::new(width128, cap, join, pen);
+    let segs: Vec<Seg> = (0..n).map(|i| outliner.seg(path[i], path[(i + 1) % n])).collect();
+    let mut figures: Vec<Vec<(i64, i64)>> = Vec::new();
+    for right in [true, false] {
+        outliner.points.clear();
+        // walk the segments forward, emitting the join at each segment's end vertex
+        for i in 0..n {
+            let end = (i + 1) % n;
+            let before = &segs[i];
+            let after = &segs[end];
+            let turn = turn_sign(before.dx, before.dy, after.dx, after.dy);
+            let outer = if right { turn < 0 } else { turn > 0 };
+            outliner.join_at(path[end], before, after, right, outer);
+        }
+        if !right {
+            // the inner loop winds the other way: the same joins in reverse sequence
+            outliner.points.reverse();
+        }
+        outliner.flush();
+    }
+    for figure in outliner.out {
+        let mut converted = Vec::new();
+        for (x, y) in figure {
+            converted.push((i64::try_from(x).unwrap_or(i64::MAX), i64::try_from(y).unwrap_or(i64::MAX)));
+        }
+        figures.push(converted);
+    }
+    Some(figures)
+}
