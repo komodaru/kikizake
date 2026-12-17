@@ -1340,7 +1340,7 @@ impl Gdi {
             if i64::from(sw).wrapping_mul(i64::from(sh)) > 2304 {
                 return Err(Fail::Unmodeled(open::GDI_STRETCH_HALFTONE_MISC));
             }
-            return self.stretch_halftone_mixed(k, x, y, w, h, ks, sx, sy, sw, sh, rop);
+            return self.stretch_halftone_mixed(k, x, y, w, h, ks, sx, sy, sw, sh, rop, flipx, flipy);
         }
         let xw = halftone_axis(sw, w);
         let yw = halftone_axis(sh, h);
@@ -1482,9 +1482,11 @@ impl Gdi {
     /// engine picks single source pixels (the one at the footprint's right edge on the
     /// shrinking axis).
     #[allow(clippy::too_many_arguments)]
-    fn stretch_halftone_mixed(&mut self, k: usize, x: i32, y: i32, w: i32, h: i32, ks: usize, sx: i32, sy: i32, sw: i32, sh: i32, rop: u32) -> Res<bool> {
+    fn stretch_halftone_mixed(&mut self, k: usize, x: i32, y: i32, w: i32, h: i32, ks: usize, sx: i32, sy: i32, sw: i32, sh: i32, rop: u32, flipx: bool, flipy: bool) -> Res<bool> {
         let dest = filled(&self.slots, k)?;
         let src = &filled(&self.slots, ks)?.s;
+        let sxq = |i: i32| sx.wrapping_add(if flipx { sw.wrapping_sub(1).wrapping_sub(i) } else { i });
+        let syq = |i: i32| sy.wrapping_add(if flipy { sh.wrapping_sub(1).wrapping_sub(i) } else { i });
         let bytes = 3usize;
         let (dest_bpp, dest_f565, dest_pal) = (dest.s.bpp, dest.s.f565, dest.s.pal.clone());
         let mut tmp = Surf::new(w, h, dest_bpp, dest_f565, true, dest_pal);
@@ -1509,7 +1511,7 @@ impl Gdi {
                     } else {
                         (o32(oy).wrapping_add(1).wrapping_mul(2).wrapping_mul(sh).wrapping_sub(h)).checked_div(h.wrapping_mul(2)).unwrap_or_default()
                     };
-                    let sb = halftone_srcbytes(src, sx.wrapping_add(xi.clamp(0, sw.wrapping_sub(1))), sy.wrapping_add(yi.clamp(0, sh.wrapping_sub(1))));
+                    let sb = halftone_srcbytes(src, sxq(xi.clamp(0, sw.wrapping_sub(1))), syq(yi.clamp(0, sh.wrapping_sub(1))));
                     tmp.set(o32(ox), o32(oy), halftone_destbytes(&tmp, sb, x.wrapping_add(o32(ox)), y.wrapping_add(o32(oy))));
                 }
             }
@@ -1527,7 +1529,7 @@ impl Gdi {
         let mut rect = vec![[0u8; 3]; swu.wrapping_mul(shu)];
         for ry in 0..shu {
             for rx in 0..swu {
-                let v = halftone_srcbytes(src, sx.wrapping_add(i32::try_from(rx).unwrap_or_default()), sy.wrapping_add(i32::try_from(ry).unwrap_or_default()));
+                let v = halftone_srcbytes(src, sxq(i32::try_from(rx).unwrap_or_default()), syq(i32::try_from(ry).unwrap_or_default()));
                 if let Some(p) = rect.get_mut(ry.wrapping_mul(swu).wrapping_add(rx)) {
                     *p = [v.first().copied().unwrap_or(0), v.get(1).copied().unwrap_or(0), v.get(2).copied().unwrap_or(0)];
                 }
