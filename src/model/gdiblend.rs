@@ -336,11 +336,16 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                 let p3 = (x0 + ax + bx, y0 + ay + by);
                 let vs = [(x0, y0), (x0 + ax, y0 + ay), (x0 + bx, y0 + by), p3];
                 let edges = [(0usize, 1usize), (1, 3), (3, 2), (2, 0)];
-                // y-scan exact walkers
+                // exact walkers; the scan axis is y unless transposed (x-edge vertical)
+                // (transposed scans exist in the orientation classes — which class a
+                // geometry takes is still being decoded; until then never transpose)
+                let transpose = std::env::var("PLGTR").ok().as_deref() == Some("1");
+                let _ = transpose;
                 struct Walker { top: i64, bot: i64, x0: Rat, step: Rat }
                 let mut walkers: Vec<Walker> = Vec::new();
                 for &(a, b) in &edges {
                     let (ca, cb) = (vs[a], vs[b]);
+                    let (ca, cb) = if transpose { ((ca.1, ca.0), (cb.1, cb.0)) } else { (ca, cb) };
                     let (sa, sb) = (ca.1, cb.1);
                     if sa == sb { continue; }
                     if sa < sb {
@@ -381,6 +386,7 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                     let epfloor = std::env::var("PLGEP").ok().as_deref() == Some("floor");
                     let (xlo, xhi) = if epfloor { (lo.floor(), hi.floor()) } else { (lo.ceil(), hi.ceil()) };
                     for x in xlo..xhi {
+                        let (x, y) = if transpose { (y, x) } else { (x, y) };
                         // inverse affine at the phase-shifted sample point, floor, wrapped
                         let nx = 2 * (x - x0) + phx;
                         let ny = 2 * (y - y0) + phy;
