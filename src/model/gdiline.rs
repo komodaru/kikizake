@@ -295,14 +295,18 @@ impl Slot {
         let Pen::Plain { style: 0 | 6, width: w, color } = self.ext.pen else { return Ok(false) };
         hit(clause::GDI_PEN_WIDE);
         let m = sl_matrix(self)?;
-        let (p0, p1) = (self.ext.map.lp_to_fix(a)?, self.ext.map.lp_to_fix(b)?);
+        let (mut p0, mut p1) = (self.ext.map.lp_to_fix(a)?, self.ext.map.lp_to_fix(b)?);
+        if std::env::var("WIDEEP").unwrap_or_else(|_| "int".into()) == "int" {
+            p0 = ((p0.0 + 8).div_euclid(16) * 16, (p0.1 + 8).div_euclid(16) * 16);
+            p1 = ((p1.0 + 8).div_euclid(16) * 16, (p1.1 + 8).div_euclid(16) * 16);
+        }
         self.wide_transformed(w, m, p0, p1, color)
     }
     /// the shared tunable transformed-wide-line implementation: WIDEWM (width measure),
     /// WIDEVR (vertex rule), WIDEROUND (rounding) env knobs
     fn wide_transformed(&mut self, w: i64, m: [f32; 6], p0: (i64, i64), p1: (i64, i64), color: u32) -> Res<bool> {
-        let wm = std::env::var("WIDEWM").unwrap_or_else(|_| "gm".into());
-        let vr = std::env::var("WIDEVR").unwrap_or_else(|_| "abslog".into());
+        let wm = std::env::var("WIDEWM").unwrap_or_else(|_| "iso".into());
+        let vr = std::env::var("WIDEVR").unwrap_or_else(|_| "ratio".into());
         let rd = std::env::var("WIDEROUND").unwrap_or_else(|_| "fl".into());
         let lw = (w.max(1) * 16) as i32;
         let iso = (f64::from(m[0]).powi(2) + f64::from(m[1]).powi(2)).sqrt();
@@ -375,7 +379,11 @@ impl Slot {
         let Pen::Plain { style: 0 | 6, width: w, color } = self.ext.pen else { return Ok(false) };
         hit(clause::GDI_PEN_WIDE);
         let m = sl_matrix(self)?;
-        let (p0, p1) = (self.ext.map.world_to_fix(a)?, self.ext.map.world_to_fix(b)?);
+        let (mut p0, mut p1) = (self.ext.map.world_to_fix(a)?, self.ext.map.world_to_fix(b)?);
+        if std::env::var("WIDEEPW").unwrap_or_default() == "int" {
+            p0 = ((p0.0 + 8).div_euclid(16) * 16, (p0.1 + 8).div_euclid(16) * 16);
+            p1 = ((p1.0 + 8).div_euclid(16) * 16, (p1.1 + 8).div_euclid(16) * 16);
+        }
         self.wide_transformed(w, m, p0, p1, color)
     }
     /// the pen as a pixel value of this format, or why it is not modelled
