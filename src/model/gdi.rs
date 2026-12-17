@@ -1344,6 +1344,26 @@ impl Gdi {
         }
         let xw = halftone_axis(sw, w);
         let yw = halftone_axis(sh, h);
+        // MEASURED (htexp probe): exact two-by-two checkers of the source are despeckled to
+        // their means before any scaling — a 2x2 checker expanded 6x comes out a uniform
+        // mean, not replicated samples
+        let (swu, shu) = (usize::try_from(sw).unwrap_or_default(), usize::try_from(sh).unwrap_or_default());
+        let mut rect = vec![[0u8; 3]; swu.wrapping_mul(shu)];
+        for ry in 0..shu {
+            for rx in 0..swu {
+                if let Some(p) = rect.get_mut(ry.wrapping_mul(swu).wrapping_add(rx)) {
+                    *p = halftone_srcbytes(src, sxq(i32::try_from(rx).unwrap_or_default()), syq(i32::try_from(ry).unwrap_or_default()));
+                }
+            }
+        }
+        halftone_despeckle(&mut rect, swu, shu);
+        let read = |rx: i32, ry: i32| -> [u8; 3] {
+            if rx >= 0 && ry >= 0 && usize::try_from(rx).map(|u| u < swu).unwrap_or(false) && usize::try_from(ry).map(|u| u < shu).unwrap_or(false) {
+                rect.get(usize::try_from(ry).unwrap_or_default().wrapping_mul(swu).wrapping_add(usize::try_from(rx).unwrap_or_default())).copied().unwrap_or([0; 3])
+            } else {
+                [0; 3]
+            }
+        };
         let (sx_shrinks, sy_shrinks) = (sw > w, sh > h);
         // MEASURED (stretch golden ht-random-*): byte 3 of 32 bpp comes out zero, not filtered
         let bytes = 3usize;
@@ -1365,7 +1385,7 @@ impl Gdi {
                     let mut acc = [0i64; 4];
                     if let Some(ws) = xw.get(ox) {
                         for &(rx, wxv) in ws {
-                            let v = halftone_srcbytes(src, sxq(rx), syq(i32::try_from(j).unwrap_or_default()));
+                            let v = read(rx, i32::try_from(j).unwrap_or_default());
                             for (c, a) in acc.iter_mut().enumerate().take(bytes) {
                                 *a = a.wrapping_add(px(v, c).wrapping_mul(wxv));
                             }
@@ -1430,7 +1450,7 @@ impl Gdi {
                     if let (Some(ys), Some(xs)) = (yw.get(oy), xw.get(ox)) {
                         for &(ry, wyv) in ys {
                             for &(rx, wxv) in xs {
-                                let v = halftone_srcbytes(src, sxq(rx), syq(ry));
+                                let v = read(rx, ry);
                                 for (c, a) in acc.iter_mut().enumerate().take(bytes) {
                                     *a = a.wrapping_add(px(v, c).wrapping_mul(wxv).wrapping_mul(wyv));
                                 }
