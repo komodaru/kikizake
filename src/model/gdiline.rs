@@ -450,7 +450,7 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
     super::gdi::get(&g.slots, k)?;
     let sl = filled_mut(&mut g.slots, k as usize)?;
     if sl.ext.mapped() && !matches!(t0, "pen" | "extpen" | "rop2" | "polyfill" | "arcdir" | "moveto" | "getpos") {
-        if t0 == "ellipse" && sl.ext.map.path_sixteenths() && matches!(sl.ext.path, super::gdipath::Path::Open(_)) {
+        if matches!(t0, "ellipse" | "arc" | "arcto" | "pie" | "chord" | "roundrect" | "rectangle") && sl.ext.map.path_sixteenths() && matches!(sl.ext.path, super::gdipath::Path::Open(_)) {
             super::gdipath::record(sl, op, out)?;
             return Ok(true);
         }

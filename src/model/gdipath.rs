@@ -254,7 +254,13 @@ pub fn record(sl: &mut Slot, op: &Op, out: &mut Vec<String>) -> Res<bool> {
             out.push("ret 1".into());
         }
         "arc" | "arcto" | "pie" | "chord" => {
-            let [a, b, rs, re] = pts[..] else { return Err(Fail::Bad) };
+            let [mut a, mut b, mut rs, mut re] = pts[..] else { return Err(Fail::Bad) };
+            if sl.ext.map.path_sixteenths() {
+                hit(clause::GDI_PATH_ARCMAP);
+                for q in [&mut a, &mut b, &mut rs, &mut re] {
+                    *q = (sixteenths_to_pixel(q.0), sixteenths_to_pixel(q.1));
+                }
+            }
             let (l, r) = (a.0.min(b.0), a.0.max(b.0));
             let (t, bt) = (a.1.min(b.1), a.1.max(b.1));
             hit(clause::GDI_PATH_ARC);
