@@ -3,11 +3,14 @@
 from pathlib import Path
 import subprocess
 import json
+import re
+import shutil
 import sys
 import tempfile
 import unittest
 
 import compare
+import golden
 import plan
 
 HERE = Path(__file__).resolve().parent
@@ -220,6 +223,133 @@ class Plan(unittest.TestCase):
         subprocess.run(["bash", str(HERE / "run.sh"), str(exe), str(out)], env={**__import__("os").environ, "SAKE": str(fake)},
                        capture_output=True, text=True, check=True)
         self.assertEqual(plan.read(str(out)), {"node": {"x-32"}})
+
+
+class ArchivedTabControl(unittest.TestCase):
+    """Archived Win32 tab transitions and the real source-bound comparison path."""
+
+    names = ("tabctl-32", "tabctl-64")
+    root = HERE.parent / "golden" / "probes"
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.ref, self.got = (Path(self.tmp.name) / kind for kind in ("ref", "got"))
+        self.ref.mkdir()
+        self.got.mkdir()
+        for name in self.names:
+            fixture = self.root / name
+            self.assertEqual((fixture / "src").read_text().strip(), golden.src_hash(name))
+            self.assertEqual((fixture / "exit").read_text().strip(), "0")
+            shutil.copytree(fixture, self.ref / name)
+            shutil.copytree(fixture, self.got / name, ignore=shutil.ignore_patterns("src"))
+        plan.write(str(self.got), "archived-replay", "offline fixture self-control", self.names)
+
+    def run_compare(self):
+        return subprocess.run([sys.executable, "-B", str(HERE / "compare.py"), str(self.ref), str(self.got),
+                               "--require-plan", "archived-replay"], capture_output=True, text=True, check=False)
+
+    def test_real_source_bound_replay_compares_both_arches(self):
+        result = self.run_compare()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("2 ok", result.stdout)
+        self.assertIn("0 stale", result.stdout)
+        for name in self.names:
+            self.assertIn(f"{name}: ok", result.stdout)
+
+    def test_tab_selection_and_notifications_in_native_archive(self):
+        call = re.compile(r"SendMessageW\(tab, TCM_([A-Z]+), (-?\d+), 0\)\s*=\s*(-?\d+)")
+        note = re.compile(r"  notify code (-?\d+) id (\d+) from-tab ([01]) wparam (\d+) cursel (-?\d+)")
+        click = re.compile(r"click (\d+) \(veto ([01])\)")
+        changing, changed, mouse_click = -552, -551, -2
+        for name in self.names:
+            with self.subTest(arch=name):
+                rows = (self.ref / name / "stdout.txt").read_text().splitlines()
+                first_click = next(i for i, row in enumerate(rows) if click.fullmatch(row))
+                prefix = rows[:first_click]
+                selection = [(int(m[2]), int(m[3])) for row in prefix if (m := call.fullmatch(row))
+                             and m[1] == "SETCURSEL"]
+                self.assertEqual(selection, [(2, 0), (2, 2), (99, -1)])
+                current = [int(m[3]) for row in prefix if (m := call.fullmatch(row)) and m[1] == "GETCURSEL"]
+                self.assertEqual(current, [-1, 0, 2])  # empty, first insertion, after invalid setter
+                self.assertFalse(any(row.startswith(("  notify", "  command")) for row in prefix))
+                index, selected, seen = first_click, current[-1], []
+                while match := click.fullmatch(rows[index]):
+                    dest, veto = int(match[1]), bool(int(match[2]))
+                    seen.append((dest, veto))
+                    expected = []
+                    if dest != selected:
+                        expected.append((changing, selected))
+                        if not veto:
+                            selected = dest
+                            expected.append((changed, selected))
+                    expected.append((mouse_click, selected))
+                    index += 1
+                    actual = []
+                    while rows[index].startswith("  notify "):
+                        observed = note.fullmatch(rows[index])
+                        self.assertIsNotNone(observed)
+                        code, control, from_tab, wparam, during = map(int, observed.groups())
+                        self.assertEqual((control, from_tab, wparam), (77, 1, 77))
+                        actual.append((code, during))
+                        index += 1
+                    self.assertEqual(actual, expected, f"{dest=}, {veto=}")
+                    self.assertEqual(rows[index], f"  cursel {selected}")
+                    index += 1
+                self.assertEqual(seen, [(4, False), (4, False), (6, True), (0, False)])
+                # Selecting 5 returns 0; removing 2 shifts selection to 4; removing 4 clears it.
+                after_click = []
+                for row in rows[index:]:
+                    if row.startswith("after deletes:"):
+                        self.assertIn("6 items, 1 rows, cursel -1", row)
+                        break
+                    m = call.fullmatch(row)
+                    self.assertIsNotNone(m, row)
+                    after_click.append((m[1], int(m[2]), int(m[3])))
+                else:
+                    self.fail("missing after-deletes summary")
+                self.assertEqual(after_click, [("SETCURSEL", 5, 0), ("DELETEITEM", 2, 1), ("GETCURSEL", 0, 4),
+                                               ("DELETEITEM", 4, 1), ("GETCURSEL", 0, -1)])
+
+    def change_old_selection(self, name):
+        # Same line and notification counts and same final selection: the parent sees new state too early.
+        stdout = self.got / name / "stdout.txt"
+        old = "  notify code -552 id 77 from-tab 1 wparam 77 cursel 2\n"
+        data = stdout.read_text()
+        self.assertEqual(data.count(old), 1)
+        stdout.write_text(data.replace(old, old.replace("cursel 2", "cursel 4")))
+
+    def test_callback_phase_difference_is_not_hidden_by_equal_counts(self):
+        self.change_old_selection("tabctl-32")
+        result = self.run_compare()
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("1 differ", result.stdout)
+        self.assertIn("want   notify code -552 id 77 from-tab 1 wparam 77 cursel 2", result.stdout)
+        self.assertIn("got    notify code -552 id 77 from-tab 1 wparam 77 cursel 4", result.stdout)
+        self.assertIn("tabctl-64: ok", result.stdout)
+
+    def test_veto_still_distinguishes_click_notice_from_selection_change(self):
+        stdout = self.got / "tabctl-64" / "stdout.txt"
+        data = stdout.read_text()
+        at = data.index("click 6 (veto 1)\n")
+        end = data.index("click 0 (veto 0)\n", at)
+        before = "  notify code -2 id 77 from-tab 1 wparam 77 cursel 4"
+        self.assertEqual(data[at:end].count(before), 1)
+        stdout.write_text(data[:at] + data[at:end].replace(before, before.replace("code -2", "code -551"))
+                          + data[end:])
+        result = self.run_compare()
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("tabctl-32: ok", result.stdout)
+        self.assertIn("got    notify code -551 id 77 from-tab 1 wparam 77 cursel 4", result.stdout)
+
+    def test_source_staleness_is_still_reported(self):
+        self.change_old_selection("tabctl-32")
+        (self.ref / "tabctl-32" / "src").write_text("0" * 64 + "\n")
+        result = self.run_compare()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("1 stale", result.stdout)
+        self.assertIn("tabctl-32: stale", result.stdout)
+        self.assertIn("tabctl-64: ok", result.stdout)
 
 
 if __name__ == "__main__":
