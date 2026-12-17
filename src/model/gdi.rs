@@ -1189,7 +1189,7 @@ impl Gdi {
                     for y in 0..h {
                         for x in 0..w {
                             let v = o.get(x, y);
-                            let d = translate.pixel(&o, &sl.s, v)?;
+                            let d = translate.pixel_hole_zero(&o, &sl.s, v)?;
                             sl.s.set(x, y, d);
                         }
                     }
