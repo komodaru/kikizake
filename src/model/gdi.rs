@@ -1643,7 +1643,8 @@ impl Gdi {
                     return Ok(true);
                 }
                 Brush::Hatch(..) => hit(clause::GDI_BRUSH_HATCH),
-                Brush::Pattern(p) if p.bpp == 1 && d.s.bpp == 1 => {
+                Brush::Pattern(p) if p.bpp == 1 && d.s.bpp == 1 && p.h != 2 => {
+                    // (two-row tiles are the measured mono_brush_realize rule below)
                     super::approx(open::GDI_BRUSH_MONOPATTERN)?;
                 }
                 Brush::Solid(_) => hit(if d.s.bpp <= 8 { clause::GDI_BRUSH_SOLIDPAL } else { clause::GDI_BRUSH_SOLID }),
