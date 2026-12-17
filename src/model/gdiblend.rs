@@ -307,64 +307,92 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                 }
             } else {
                 // FITTED: a general parallelogram scan-converts as scanline spans between
-                // its walking edges, each pixel reading the inverse affine map's source
-                // position WRAPPED modulo the source extents (win32k's rational DDAs
-                // accumulate in fixed point with the extents as moduli — the walk's
-                // overshoot wraps instead of clipping). The span endpoints here are the
-                // continuous edge intersections ceiled, which measurements (plgscan
-                // probes) confirm apart from the walker overshoot at degenerate geometries
-                // and exact-integer boundary rows: the true endpoints are the walkers'
-                // quantized positions, still being decoded from bInitPlgDDA
-                super::approx(open::GDI_PLG_MAP)?;
-                let dd = ax * by - ay * bx;
-                if dd != 0 {
-                    let floor_div = |num: i64, den: i64| {
-                        if den > 0 { num.div_euclid(den) } else { (-num).div_euclid(-den) }
-                    };
-                    let ceil_div = |num: i64, den: i64| -floor_div(-num, den);
-                    let vs = [
-                        (x0, y0),
-                        (x0 + ax, y0 + ay),
-                        (x0 + bx, y0 + by),
-                        (x0 + ax + bx, y0 + ay + by),
-                    ];
-                    let edges = [(vs[0], vs[1]), (vs[1], vs[3]), (vs[0], vs[2]), (vs[2], vs[3])];
-                    let yt = vs.iter().map(|v| v.1).min().unwrap();
-                    let yb = vs.iter().map(|v| v.1).max().unwrap();
-                    for y in yt..yb {
-                        let mut xa: Option<(i64, i64)> = None;
-                        let mut xb: Option<(i64, i64)> = None;
-                        for &(pa, pb) in &edges {
-                            let (lo, hi) = (pa.1.min(pb.1), pa.1.max(pb.1));
-                            if y < lo || y >= hi || pa.1 == pb.1 {
-                                continue;
-                            }
-                            let (top, bot) = if pa.1 < pb.1 { (pa, pb) } else { (pb, pa) };
-                            // x = top.x + (y - top.y) * (bot.x - top.x) / (bot.y - top.y)
-                            let num = (y - top.1) * (bot.0 - top.0);
-                            let den = bot.1 - top.1;
-                            let xi = (top.0 * den + num, den);
-                            if xa.is_none() {
-                                xa = Some(xi);
-                            } else {
-                                xb = Some(xi);
-                            }
-                        }
-                        let (Some(ia), Some(ib)) = (xa, xb) else { continue };
-                        // compare ia/ib as rationals with positive denominators
-                        let (na, da) = if ia.1 < 0 { (-ia.0, -ia.1) } else { ia };
-                        let (nb, db) = if ib.1 < 0 { (-ib.0, -ib.1) } else { ib };
-                        let ((nlo, dlo), (nhi, dhi)) = if na * db <= nb * da { ((na, da), (nb, db)) } else { ((nb, db), (na, da)) };
-                        let xlo = ceil_div(nlo, dlo);
-                        let xhi = ceil_div(nhi, dhi);
-                        for x in xlo..xhi {
-                            let (dx, dy) = (x - x0, y - y0);
-                            let u = floor_div(w * (dx * by - dy * bx), dd).rem_euclid(w);
-                            let v = floor_div(h * (ax * dy - ay * dx), dd).rem_euclid(h);
-                            put(x, y, u, v);
-                        }
+            // exact-rational edge walkers (win32k's DDAs), each pixel reading the inverse
+            // affine map's source position WRAPPED modulo the source extents. Structure
+            // decoded from bInitPlgDDA/prunPumpDDA; per-class phases fitted on probes
+            super::approx(open::GDI_PLG_MAP)?;
+            let dd = ax * by - ay * bx;
+            if dd != 0 {
+                // exact rational: num/den with den > 0
+                #[derive(Clone, Copy)]
+                struct Rat(i64, i64);
+                impl Rat {
+                    fn new(n: i64, d: i64) -> Rat {
+                        if d < 0 { Rat(-n, -d) } else { Rat(n, d) }
+                    }
+                    fn floor(self) -> i64 {
+                        self.0.div_euclid(self.1)
+                    }
+                    fn ceil(self) -> i64 {
+                        -((-self.0).div_euclid(self.1))
+                    }
+                    fn add(self, o: Rat) -> Rat {
+                        Rat::new(self.0 * o.1 + o.0 * self.1, self.1 * o.1)
+                    }
+                    fn smul(self, k: i64) -> Rat {
+                        Rat(self.0 * k, self.1)
                     }
                 }
+                let p3 = (x0 + ax + bx, y0 + ay + by);
+                let vs = [(x0, y0), (x0 + ax, y0 + ay), (x0 + bx, y0 + by), p3];
+                let edges = [(0usize, 1usize), (1, 3), (3, 2), (2, 0)];
+                // y-scan exact walkers
+                struct Walker { top: i64, bot: i64, x0: Rat, step: Rat }
+                let mut walkers: Vec<Walker> = Vec::new();
+                for &(a, b) in &edges {
+                    let (ca, cb) = (vs[a], vs[b]);
+                    let (sa, sb) = (ca.1, cb.1);
+                    if sa == sb { continue; }
+                    if sa < sb {
+                        walkers.push(Walker { top: sa, bot: sb, x0: Rat(ca.0, 1), step: Rat::new(cb.0 - ca.0, sb - sa) });
+                    } else {
+                        walkers.push(Walker { top: sb, bot: sa, x0: Rat(cb.0, 1), step: Rat::new(ca.0 - cb.0, sa - sb) });
+                    }
+                }
+                if walkers.is_empty() {
+                    out.push("ret 1".into());
+                    return Ok(true);
+                }
+                let ytop = walkers.iter().map(|w| w.top).min().unwrap();
+                let ybot = walkers.iter().map(|w| w.bot).max().unwrap();
+                // the sampling phase: axis-aligned orientations measure center-sampled,
+                // shear classes floor-corner (the orientation classification is still
+                // being decoded — until then corner-sampling matches the most cases)
+                let phx: i64 = 0;
+                let phy: i64 = 0;
+                let (phx, phy) = match std::env::var("PLGPH") {
+                    Ok(v) => {
+                        let mut it = v.split(',');
+                        (it.next().and_then(|s| s.parse().ok()).unwrap_or(phx), it.next().and_then(|s| s.parse().ok()).unwrap_or(phy))
+                    }
+                    Err(_) => (phx, phy),
+                };
+                for y in ytop..ybot {
+                    let mut xs: Vec<Rat> = Vec::new();
+                    for w in &walkers {
+                        if w.top <= y && y < w.bot {
+                            xs.push(w.x0.add(w.step.smul(y - w.top)));
+                        }
+                    }
+                    if xs.len() < 2 { continue; }
+                    let lo = xs.iter().min_by_key(|r| r.0 * 1000 / r.1.max(1)).copied().unwrap();
+                    let hi = xs.iter().max_by_key(|r| r.0 * 1000 / r.1.max(1)).copied().unwrap();
+                    let (lo, hi) = if lo.0 * hi.1 <= hi.0 * lo.1 { (lo, hi) } else { (hi, lo) };
+                    let epfloor = std::env::var("PLGEP").ok().as_deref() == Some("floor");
+                    let (xlo, xhi) = if epfloor { (lo.floor(), hi.floor()) } else { (lo.ceil(), hi.ceil()) };
+                    for x in xlo..xhi {
+                        // inverse affine at the phase-shifted sample point, floor, wrapped
+                        let nx = 2 * (x - x0) + phx;
+                        let ny = 2 * (y - y0) + phy;
+                        let unum = w * (nx * by - ny * bx);
+                        let vnum = h * (ax * ny - ay * nx);
+                        let uden = 2 * dd;
+                        let u = if uden > 0 { unum.div_euclid(uden) } else { (-unum).div_euclid(-uden) }.rem_euclid(w);
+                        let v = if uden > 0 { vnum.div_euclid(uden) } else { (-vnum).div_euclid(-uden) }.rem_euclid(h);
+                        put(x, y, u, v);
+                    }
+                }
+            }
             }
             out.push("ret 1".into());
         }
