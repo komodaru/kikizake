@@ -306,130 +306,146 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                     }
                 }
             } else {
-                // FITTED: a general parallelogram scan-converts as scanline spans between
-            // exact-rational edge walkers (win32k's DDAs), each pixel reading the inverse
-            // affine map's source position WRAPPED modulo the source extents. Structure
-            // decoded from bInitPlgDDA/prunPumpDDA; per-class phases fitted on probes
-            super::approx(open::GDI_PLG_MAP)?;
-            let dd = ax * by - ay * bx;
-            if dd != 0 {
-                // exact rational: num/den with den > 0
-                #[derive(Clone, Copy)]
-                struct Rat(i64, i64);
-                impl Rat {
-                    fn new(n: i64, d: i64) -> Rat {
-                        if d < 0 { Rat(-n, -d) } else { Rat(n, d) }
-                    }
-                    fn floor(self) -> i64 {
-                        self.0.div_euclid(self.1)
-                    }
-                    fn ceil(self) -> i64 {
-                        -((-self.0).div_euclid(self.1))
-                    }
-                    fn add(self, o: Rat) -> Rat {
-                        Rat::new(self.0 * o.1 + o.0 * self.1, self.1 * o.1)
-                    }
-                    fn smul(self, k: i64) -> Rat {
-                        Rat(self.0 * k, self.1)
-                    }
-                }
-                let p3 = (x0 + ax + bx, y0 + ay + by);
-                let vs = [(x0, y0), (x0 + ax, y0 + ay), (x0 + bx, y0 + by), p3];
-                let edges = [(0usize, 1usize), (1, 3), (3, 2), (2, 0)];
-                // exact walkers; the scan axis is y unless transposed (x-edge vertical)
-                // (transposed scans exist in the orientation classes — which class a
-                // geometry takes is still being decoded; until then never transpose)
-                let transpose = std::env::var("PLGTR").ok().as_deref() == Some("1");
-                let _ = transpose;
-                struct Walker { top: i64, bot: i64, x0: Rat, step: Rat }
-                let mut walkers: Vec<Walker> = Vec::new();
-                for &(a, b) in &edges {
-                    let (ca, cb) = (vs[a], vs[b]);
-                    let (ca, cb) = if transpose { ((ca.1, ca.0), (cb.1, cb.0)) } else { (ca, cb) };
-                    let (sa, sb) = (ca.1, cb.1);
-                    if sa == sb { continue; }
-                    if sa < sb {
-                        walkers.push(Walker { top: sa, bot: sb, x0: Rat(ca.0, 1), step: Rat::new(cb.0 - ca.0, sb - sa) });
-                    } else {
-                        walkers.push(Walker { top: sb, bot: sa, x0: Rat(cb.0, 1), step: Rat::new(ca.0 - cb.0, sa - sb) });
-                    }
-                }
-                if walkers.is_empty() {
-                    out.push("ret 1".into());
-                    return Ok(true);
-                }
-                let ytop = walkers.iter().map(|w| w.top).min().unwrap();
-                let ybot = walkers.iter().map(|w| w.bot).max().unwrap();
-                // the sampling phase: axis-aligned orientations measure center-sampled,
-                // shear classes floor-corner (the orientation classification is still
-                // being decoded — until then corner-sampling matches the most cases)
-                let axisaligned0 = ay == 0 && bx == 0;
-                let phx: i64 = if axisaligned0 { 1 } else { 0 };
-                let phy: i64 = if axisaligned0 { 1 } else { 0 };
-                let (phx, phy) = match std::env::var("PLGPH") {
-                    Ok(v) => {
-                        let mut it = v.split(',');
-                        (it.next().and_then(|s| s.parse().ok()).unwrap_or(phx), it.next().and_then(|s| s.parse().ok()).unwrap_or(phy))
-                    }
-                    Err(_) => (phx, phy),
-                };
-                // MEASURED (plgout5/13): center sampling; the quantization is per class —
-                // transpose geometries (u advancing more along y than x: |bx| > |by|) floor
-                // plainly with exact-integer ties rounding down when the winding is negative;
-                // the rest round backward-scanning axes as floor(z + 1/2), forward floor.
-                let axisaligned = ay == 0 && bx == 0;
-                let transpose_cls = axisaligned && bx.abs() > by.abs();
-                let cross = ax * by - ay * bx;
-                let tiesdown = transpose_cls && cross < 0;
-                let plainfloor = transpose_cls && cross > 0;
-                let measured = axisaligned;
-                let ub = measured && (w * by).signum() * dd.signum() < 0;
-                let vb = measured && (h * ax).signum() * dd.signum() < 0;
-                for y in ytop..=ybot {
-                    let mut xs: Vec<Rat> = Vec::new();
-                    for wk in &walkers {
-                        let active = if vb && !transpose_cls { wk.top < y && y <= wk.bot } else { wk.top <= y && y < wk.bot };
-                        if active {
-                            xs.push(wk.x0.add(wk.step.smul(y - wk.top)));
+                // win32k's scan conversion as exact-rational edge walkers, fitted against
+                // the golden cases (kzwork/plg/PLG-NOTES.md): scanline spans between exact
+                // edge positions, each pixel reading the inverse affine position anchored
+                // at the left edge walker, stepped exactly per pixel, floored and wrapped
+                // modulo the source extents. the seed bias (a fraction 1/(16*w*h) lane)
+                // keys on the orientation class: scan-start vertex and winding sign
+                super::approx(open::GDI_PLG_MAP)?;
+                let dd = ax * by - ay * bx;
+                if dd != 0 {
+                    #[derive(Clone, Copy)]
+                    struct Rat(i64, i64);
+                    impl Rat {
+                        fn new(n: i64, d: i64) -> Rat {
+                            if d < 0 { Rat(-n, -d) } else { Rat(n, d) }
+                        }
+                        fn floor(self) -> i64 {
+                            self.0.div_euclid(self.1)
+                        }
+                        fn ceil(self) -> i64 {
+                            -((-self.0).div_euclid(self.1))
+                        }
+                        fn add(self, o: Rat) -> Rat {
+                            Rat::new(self.0 * o.1 + o.0 * self.1, self.1 * o.1)
+                        }
+                        fn mul(self, o: Rat) -> Rat {
+                            Rat::new(self.0 * o.0, self.1 * o.1)
+                        }
+                        fn smul(self, k: i64) -> Rat {
+                            Rat(self.0 * k, self.1)
+                        }
+                        fn sub(self, o: Rat) -> Rat {
+                            Rat::new(self.0 * o.1 - o.0 * self.1, self.1 * o.1)
                         }
                     }
-                    if xs.len() < 2 { continue; }
-                    let lo = xs.iter().min_by_key(|r| r.0 * 1000 / r.1.max(1)).copied().unwrap();
-                    let hi = xs.iter().max_by_key(|r| r.0 * 1000 / r.1.max(1)).copied().unwrap();
-                    let (lo, hi) = if lo.0 * hi.1 <= hi.0 * lo.1 { (lo, hi) } else { (hi, lo) };
-                    // backward u: exact-integer span endpoints shift one right
-                    let ep = |z: Rat| {
-                        let c = z.ceil();
-                        if ub && !transpose_cls && z.1 != 0 && z.0 % z.1 == 0 { c + 1 } else { c }
+                    let modv = 16 * w * h;
+                    // inverse affine Jacobian
+                    let (dudx, dudy) = (Rat::new(by * w, dd), Rat::new(-bx * w, dd));
+                    let (dvdx, dvdy) = (Rat::new(-ay * h, dd), Rat::new(ax * h, dd));
+                    let inverse = |px: i64, py: i64| -> (Rat, Rat) {
+                        let (dx, dy) = (px - x0, py - y0);
+                        (
+                            Rat::new((dx * by - dy * bx) * w, dd),
+                            Rat::new((dy * ax - dx * ay) * h, dd),
+                        )
                     };
-                    let (xlo, xhi) = (ep(lo), ep(hi));
-                    for x in xlo..xhi {
-                        let (x, y) = if transpose { (y, x) } else { (x, y) };
-                        let nx = 2 * (x - x0) + phx;
-                        let ny = 2 * (y - y0) + phy;
-                        let mut unum = w * (nx * by - ny * bx);
-                        let mut vnum = h * (ax * ny - ay * nx);
-                        if !transpose_cls {
-                            if ub { unum += dd; }
-                            if vb { vnum += dd; }
+                    let p3 = (x0 + ax + bx, y0 + ay + by);
+                    let vs = [(x0, y0), (x0 + ax, y0 + ay), (x0 + bx, y0 + by), p3];
+                    // orientation class key (fitted): scan-start vertex index, winding sign,
+                    // whether the top edge is horizontal (two vertices share the least y)
+                    let ss = {
+                        let mut best = 0usize;
+                        for i in 1..4 {
+                            if (vs[i].1, vs[i].0) < (vs[best].1, vs[best].0) {
+                                best = i;
+                            }
                         }
-                        let uden = 2 * dd;
-                        let (un, ud) = if uden > 0 { (unum, uden) } else { (-unum, -uden) };
-                        let (vn, vd) = if uden > 0 { (vnum, uden) } else { (-vnum, -uden) };
-                        let mut uq = un.div_euclid(ud);
-                        let mut vq = vn.div_euclid(vd);
-                        if tiesdown {
-                            if un.rem_euclid(ud) == 0 { uq -= 1; }
-                            if vn.rem_euclid(vd) == 0 { vq -= 1; }
+                        best
+                    };
+                    let miny = vs.iter().map(|v| v.1).min().unwrap();
+                    let toptie = vs.iter().filter(|v| v.1 == miny).count() > 1;
+                    let (ubias, vbias) = if ss == 0 {
+                        if dd > 0 {
+                            if toptie { (0i64, 0i64) } else { (0, 1) }
+                        } else {
+                            (1, 0)
                         }
-                        let _ = plainfloor;
-                        let u = uq.rem_euclid(w);
-                        let v = vq.rem_euclid(h);
-                        put(x, y, u, v);
+                    } else {
+                        (0, 0)
+                    };
+                    let ub = Rat::new(ubias, modv);
+                    let vb = Rat::new(vbias, modv);
+                    // edges in cyclic order v0-v1-v3-v2
+                    let order = [0usize, 1, 3, 2];
+                    struct Edge {
+                        top: i64,
+                        bot: i64,
+                        x0: Rat,
+                        dxdy: Rat,
+                        ue: Rat,
+                        ve: Rat,
+                        du: Rat,
+                        dv: Rat,
+                    }
+                    let mut edges: Vec<Edge> = Vec::new();
+                    for i in 0..4 {
+                        let (ca, cb) = (vs[order[i]], vs[order[(i + 1) % 4]]);
+                        if ca.1 == cb.1 { continue; }
+                        let (ca, cb) = if ca.1 < cb.1 { (ca, cb) } else { (cb, ca) };
+                        let (u0, v0) = inverse(ca.0, ca.1);
+                        let dxdy = Rat::new(cb.0 - ca.0, cb.1 - ca.1);
+                        edges.push(Edge {
+                            top: ca.1,
+                            bot: cb.1,
+                            x0: Rat(ca.0, 1),
+                            dxdy,
+                            ue: u0,
+                            ve: v0,
+                            du: dudx.mul(dxdy).add(dudy),
+                            dv: dvdx.mul(dxdy).add(dvdy),
+                        });
+                    }
+                    if edges.is_empty() {
+                        out.push("ret 1".into());
+                        return Ok(true);
+                    }
+                    let ytop = edges.iter().map(|e| e.top).min().unwrap();
+                    let ybot = edges.iter().map(|e| e.bot).max().unwrap();
+                    for y in ytop..=ybot {
+                        let mut spans: Vec<(Rat, Rat, Rat)> = Vec::new();
+                        for e in &edges {
+                            if e.top <= y && y < e.bot {
+                                let t = y - e.top;
+                                spans.push((
+                                    e.x0.add(e.dxdy.smul(t)),
+                                    e.ue.add(e.du.smul(t)),
+                                    e.ve.add(e.dv.smul(t)),
+                                ));
+                            }
+                        }
+                        if spans.len() >= 2 {
+                            spans.sort_by(|a, b| (a.0.0 * b.0.1).cmp(&(b.0.0 * a.0.1)));
+                            let (xl, ue, ve) = spans[0];
+                            let xr = spans[1].0;
+                            let xstart = xl.ceil();
+                            let xend = xr.ceil();
+                            if xstart < xend {
+                                let xoff = Rat(xstart, 1).sub(xl);
+                                let u0 = ue.add(dudx.mul(xoff)).sub(ub);
+                                let v0 = ve.add(dvdx.mul(xoff)).sub(vb);
+                                for i in 0..(xend - xstart) {
+                                    let u = u0.add(dudx.smul(i)).floor().rem_euclid(w);
+                                    let v = v0.add(dvdx.smul(i)).floor().rem_euclid(h);
+                                    put(xstart + i, y, u, v);
+                                }
+                            }
+                        }
                     }
                 }
             }
-            }
+
             out.push("ret 1".into());
         }
         _ => return Err(Fail::Bad),
