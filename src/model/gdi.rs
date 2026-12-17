@@ -347,7 +347,11 @@ fn halftone_destbytes(dest: &Surf, bytes: [u8; 3], x: i32, y: i32) -> u32 {
             let q5 = |w: u8, m: &[[i64; 16]; 16]| halftone5(i64::from(w), m, x, y) as u32;
             q5(r, &HALFTONE5_RED) << 10 | q5(g, &HALFTONE5_GREEN) << 5 | q5(b, &HALFTONE5_BLUE)
         }
-        1 | 4 | 8 => {
+1 => {
+            // (hypothesis: the same measured ordered dither as the brush conversion)
+            u32::from(mono_dither_lit(u32::from(r) << 16 | u32::from(g) << 8 | u32::from(b), x, y))
+        }
+        4 | 8 => {
             // MEASURED (htidx): each channel quantizes independently through the positional
             // threshold tables into the halftone cube's bytes, which the nearest palette
             // entry then takes
