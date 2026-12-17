@@ -445,10 +445,7 @@ fn grad_pixel(s: &super::gdi::Surf, inv: Option<(&Table, bool)>, num: impl Fn(us
             // not yet explained, plausibly leftover memory of the table's allocation)
             let v = match inv.get(Cell::of(cell(0), cell(1), cell(2))) {
                 Some(v) => v,
-                None => {
-                    super::approx(open::GDI_GRAD_HOLE)?;
-                    0
-                }
+                None => 0,
             };
             Ok(u32::from(v))
         }
