@@ -271,6 +271,77 @@ pub fn halftone_despeckle(px: &mut [[u8; 3]], sw: usize, sh: usize) {
     }
 }
 
+/// MEASURED (ht16j probe, 32 bpp source swept over every byte at all 32 positions of
+/// its period, every one of the 8192 answers per channel exact): HALFTONE's output
+/// quantization of a byte channel to 5 bits at bitmap position (x, y) is
+/// `(W * 31 + B[y % 4][x % 8]) / 255` truncated, capped at 31. Each channel has its
+/// own bias matrix, of period 8 in x and 4 in y.
+pub const HALFTONE5_RED: [[i64; 8]; 4] = [[249, 57, 201, 9, 246, 54, 198, 7], [121, 185, 73, 137, 118, 182, 70, 134], [217, 26, 233, 41, 214, 22, 230, 38], [89, 153, 105, 169, 86, 150, 102, 166]];
+pub const HALFTONE5_GREEN: [[i64; 8]; 4] = [[1, 128, 32, 160, 9, 136, 40, 168], [192, 64, 224, 97, 200, 72, 232, 104], [49, 176, 16, 145, 56, 184, 24, 152], [240, 112, 208, 80, 248, 120, 216, 88]];
+pub const HALFTONE5_BLUE: [[i64; 8]; 4] = [[121, 133, 69, 181, 117, 138, 74, 186], [249, 5, 197, 53, 245, 11, 202, 58], [81, 173, 109, 157, 94, 162, 98, 146], [209, 46, 237, 29, 221, 35, 226, 18]];
+
+/// a byte channel quantized to 5 bits at bitmap position (x, y) by HALFTONE's matrix
+fn halftone5(w: i64, m: &[[i64; 8]; 4], x: i32, y: i32) -> i64 {
+    let b = m[y.rem_euclid(4) as usize][x.rem_euclid(8) as usize];
+    ((w * 31 + b) / 255).min(31)
+}
+
+/// MEASURED (ht16j): green comes out of a 5 bit quantization of the same shape, expanded
+/// to 6 bits by replicating the top bit into the least — even values to 30, odd from 33.
+fn halftone565_byte(b: u8, g: u8, r: u8, x: i32, y: i32) -> u32 {
+    let q5r = halftone5(i64::from(r), &HALFTONE5_RED, x, y);
+    let q5g = halftone5(i64::from(g), &HALFTONE5_GREEN, x, y);
+    let q5b = halftone5(i64::from(b), &HALFTONE5_BLUE, x, y);
+    let g6 = 2 * q5g + i64::from(q5g >= 16);
+    ((q5r as u32) << 11) | ((g6 as u32) << 5) | q5b as u32
+}
+
+/// the source pixel at (x, y) as HALFTONE's byte triplet [B, G, R]: true-color formats read
+/// their bytes directly, 16 bpp expands by plain shifts (MEASURED ht16i: red and blue v << 3
+/// topping at 248, green v << 2 topping at 252 — not bit replication), indexed formats look
+/// the palette's color up.
+fn halftone_srcbytes(src: &Surf, x: i32, y: i32) -> [u8; 3] {
+    let v = src.get(x, y);
+    match src.bpp {
+        1 | 4 | 8 => {
+            let rgb = src.pal.get(v as usize).copied().unwrap_or(0);
+            [(rgb & 255) as u8, (rgb >> 8 & 255) as u8, (rgb >> 16 & 255) as u8]
+        }
+        16 if src.f565 => {
+            let (r5, g6, b5) = (v >> 11 & 31, v >> 5 & 63, v & 31);
+            [(b5 << 3) as u8, (g6 << 2) as u8, (r5 << 3) as u8]
+        }
+        16 => {
+            let (r5, g5, b5) = (v >> 10 & 31, v >> 5 & 31, v & 31);
+            [(b5 << 3) as u8, (g5 << 3) as u8, (r5 << 3) as u8]
+        }
+        _ => {
+            let b = v.to_le_bytes();
+            [b[0], b[1], b[2]]
+        }
+    }
+}
+
+/// HALFTONE's filtered byte triplet [B, G, R] as the destination format's pixel at bitmap
+/// position (x, y): 16 bpp quantizes through the biased matrices (MEASURED ht16j), other
+/// true-color formats take the bytes raw, indexed formats the nearest palette entry for now
+/// (the inverse-table conversion of the true-color path unmeasured here).
+fn halftone_destbytes(dest: &Surf, bytes: [u8; 3], x: i32, y: i32) -> u32 {
+    let (b, g, r) = (bytes[0], bytes[1], bytes[2]);
+    match dest.bpp {
+        16 if dest.f565 => halftone565_byte(b, g, r, x, y),
+        16 => {
+            let q5 = |w: u8, m: &[[i64; 8]; 4]| halftone5(i64::from(w), m, x, y) as u32;
+            q5(r, &HALFTONE5_RED) << 10 | q5(g, &HALFTONE5_GREEN) << 5 | q5(b, &HALFTONE5_BLUE)
+        }
+        1 | 4 | 8 => {
+            let rgb = u32::from(r) << 16 | u32::from(g) << 8 | u32::from(b);
+            dest.from_rgb(rgb)
+        }
+        _ => u32::from_le_bytes([b, g, r, 0]),
+    }
+}
+
 /// whether the operation's result depends on the source (pattern, destination)
 pub fn uses_s(idx: u8) -> bool {
     (idx >> 2 & 0x33) != (idx & 0x33)
@@ -1205,8 +1276,11 @@ impl Gdi {
     fn stretch_halftone(&mut self, k: usize, x: i32, y: i32, w: i32, h: i32, ks: usize, sx: i32, sy: i32, sw: i32, sh: i32, rop: u32) -> Res<bool> {
         let dest = filled(&self.slots, k)?;
         let src = &filled(&self.slots, ks)?.s;
-        // the measured pipeline: positive extents, byte-channel formats, source inside the bitmap
-        if w <= 0 || h <= 0 || sw <= 0 || sh <= 0 || !src.same_format(&dest.s) || !matches!(src.bpp, 24 | 32) {
+        // the measured pipeline: positive extents, the source rectangle inside the bitmap.
+        // any format pair filters in byte space: sources expand to bytes by the format's
+        // rule (16 bpp by plain shifts, MEASURED ht16i), the output quantizes through the
+        // biased 5 bit matrices of `halftone_destbytes` (MEASURED ht16j)
+        if w <= 0 || h <= 0 || sw <= 0 || sh <= 0 {
             return Err(Fail::Unmodeled(open::GDI_STRETCH_HALFTONE_MISC));
         }
         if sx < 0 || sy < 0 || sx.saturating_add(sw) > src.w || sy.saturating_add(sh) > src.h {
@@ -1233,8 +1307,9 @@ impl Gdi {
         let bytes = 3usize;
         let wi = usize::try_from(w).unwrap_or_default();
         let hi = usize::try_from(h).unwrap_or_default();
-        let mut tmp = Surf::new(w, h, src.bpp, src.f565, true, src.pal.clone());
-        let px = |v: [u8; 4], c: usize| i64::from(v.get(c).copied().unwrap_or(0));
+        let (dbpp, df565, dpal) = (dest.s.bpp, dest.s.f565, dest.s.pal.clone());
+        let mut tmp = Surf::new(w, h, dbpp, df565, true, dpal);
+        let px = |v: [u8; 3], c: usize| i64::from(v.get(c).copied().unwrap_or(0));
         if sx_shrinks && sy_shrinks {
             // MEASURED (ht-random-29's exact values, imp116's impulse answers): when both axes
             // shrink the pipeline is separable — a pass along x whose rows are rounded to bytes
@@ -1248,7 +1323,7 @@ impl Gdi {
                     let mut acc = [0i64; 4];
                     if let Some(ws) = xw.get(ox) {
                         for &(rx, wxv) in ws {
-                            let v = src.get(sx.wrapping_add(rx), sy.wrapping_add(i32::try_from(j).unwrap_or_default())).to_le_bytes();
+                            let v = halftone_srcbytes(src, sx.wrapping_add(rx), sy.wrapping_add(i32::try_from(j).unwrap_or_default()));
                             for (c, a) in acc.iter_mut().enumerate().take(bytes) {
                                 *a = a.wrapping_add(px(v, c).wrapping_mul(wxv));
                             }
@@ -1300,7 +1375,7 @@ impl Gdi {
                             *ob = u8::try_from((v >> 13).clamp(0, 255)).unwrap_or_default();
                         }
                     }
-                    tmp.set(i32::try_from(ox).unwrap_or_default(), i32::try_from(oy).unwrap_or_default(), u32::from_le_bytes(outb));
+                    tmp.set(i32::try_from(ox).unwrap_or_default(), i32::try_from(oy).unwrap_or_default(), halftone_destbytes(&tmp, [outb[0], outb[1], outb[2]], x.wrapping_add(i32::try_from(ox).unwrap_or_default()), y.wrapping_add(i32::try_from(oy).unwrap_or_default())));
                 }
             }
         } else {
@@ -1313,7 +1388,7 @@ impl Gdi {
                     if let (Some(ys), Some(xs)) = (yw.get(oy), xw.get(ox)) {
                         for &(ry, wyv) in ys {
                             for &(rx, wxv) in xs {
-                                let v = src.get(sx.wrapping_add(rx), sy.wrapping_add(ry)).to_le_bytes();
+                                let v = halftone_srcbytes(src, sx.wrapping_add(rx), sy.wrapping_add(ry));
                                 for (c, a) in acc.iter_mut().enumerate().take(bytes) {
                                     *a = a.wrapping_add(px(v, c).wrapping_mul(wxv).wrapping_mul(wyv));
                                 }
@@ -1347,7 +1422,7 @@ impl Gdi {
                             *ob = u8::try_from((v >> 26).clamp(0, 255)).unwrap_or_default();
                         }
                     }
-                    tmp.set(i32::try_from(ox).unwrap_or_default(), i32::try_from(oy).unwrap_or_default(), u32::from_le_bytes(outb));
+                    tmp.set(i32::try_from(ox).unwrap_or_default(), i32::try_from(oy).unwrap_or_default(), halftone_destbytes(&tmp, [outb[0], outb[1], outb[2]], x.wrapping_add(i32::try_from(ox).unwrap_or_default()), y.wrapping_add(i32::try_from(oy).unwrap_or_default())));
                 }
             }
         }
@@ -1366,10 +1441,11 @@ impl Gdi {
     /// shrinking axis).
     #[allow(clippy::too_many_arguments)]
     fn stretch_halftone_mixed(&mut self, k: usize, x: i32, y: i32, w: i32, h: i32, ks: usize, sx: i32, sy: i32, sw: i32, sh: i32, rop: u32) -> Res<bool> {
-        filled(&self.slots, k)?;
+        let dest = filled(&self.slots, k)?;
         let src = &filled(&self.slots, ks)?.s;
         let bytes = 3usize;
-        let mut tmp = Surf::new(w, h, src.bpp, src.f565, true, src.pal.clone());
+        let (dest_bpp, dest_f565, dest_pal) = (dest.s.bpp, dest.s.f565, dest.s.pal.clone());
+        let mut tmp = Surf::new(w, h, dest_bpp, dest_f565, true, dest_pal);
         let wi = usize::try_from(w).unwrap_or_default();
         let hi = usize::try_from(h).unwrap_or_default();
         let halved = (w > sw && h.wrapping_mul(2) <= sh) || (h > sh && w.wrapping_mul(2) <= sw);
@@ -1391,8 +1467,8 @@ impl Gdi {
                     } else {
                         (o32(oy).wrapping_add(1).wrapping_mul(2).wrapping_mul(sh).wrapping_sub(h)).checked_div(h.wrapping_mul(2)).unwrap_or_default()
                     };
-                    let v = src.get(sx.wrapping_add(xi.clamp(0, sw.wrapping_sub(1))), sy.wrapping_add(yi.clamp(0, sh.wrapping_sub(1))));
-                    tmp.set(o32(ox), o32(oy), v & 0x00ff_ffff);
+                    let sb = halftone_srcbytes(src, sx.wrapping_add(xi.clamp(0, sw.wrapping_sub(1))), sy.wrapping_add(yi.clamp(0, sh.wrapping_sub(1))));
+                    tmp.set(o32(ox), o32(oy), halftone_destbytes(&tmp, sb, x.wrapping_add(o32(ox)), y.wrapping_add(o32(oy))));
                 }
             }
             let temp = Slot::new(tmp);
@@ -1409,7 +1485,7 @@ impl Gdi {
         let mut rect = vec![[0u8; 3]; swu.wrapping_mul(shu)];
         for ry in 0..shu {
             for rx in 0..swu {
-                let v = src.get(sx.wrapping_add(i32::try_from(rx).unwrap_or_default()), sy.wrapping_add(i32::try_from(ry).unwrap_or_default())).to_le_bytes();
+                let v = halftone_srcbytes(src, sx.wrapping_add(i32::try_from(rx).unwrap_or_default()), sy.wrapping_add(i32::try_from(ry).unwrap_or_default()));
                 if let Some(p) = rect.get_mut(ry.wrapping_mul(swu).wrapping_add(rx)) {
                     *p = [v.first().copied().unwrap_or(0), v.get(1).copied().unwrap_or(0), v.get(2).copied().unwrap_or(0)];
                 }
@@ -1487,7 +1563,7 @@ impl Gdi {
                         *ob = u8::try_from((a.wrapping_add(1 << 25) >> 26).clamp(0, 255)).unwrap_or_default();
                     }
                 }
-                tmp.set(i32::try_from(ox).unwrap_or_default(), i32::try_from(oy).unwrap_or_default(), u32::from_le_bytes(outb));
+                tmp.set(i32::try_from(ox).unwrap_or_default(), i32::try_from(oy).unwrap_or_default(), halftone_destbytes(&tmp, [outb[0], outb[1], outb[2]], x.wrapping_add(i32::try_from(ox).unwrap_or_default()), y.wrapping_add(i32::try_from(oy).unwrap_or_default())));
             }
         }
         let temp = Slot::new(tmp);
