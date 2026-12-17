@@ -286,6 +286,16 @@ fn halftone5(w: i64, m: &[[i64; 8]; 4], x: i32, y: i32) -> i64 {
     ((w * 31 + b) / 255).min(31)
 }
 
+/// MEASURED (htidx probe, 32 bpp source swept over every byte at all 32 positions of the
+/// lattice, each channel alone): HALFTONE's output to an indexed surface quantizes every
+/// channel independently — the byte at bitmap position (x, y) crosses into level k at the
+/// tabulated threshold (y % 4, x % 8). Red and green quantize into the six halftone-cube
+/// levels 0, 51, .., 255 (never the palette levels 2 and 5 of the default table, which no
+/// cube color is nearest to), blue into the palette's own four.
+pub const HALFTONE8_RED: [[[u8; 5]; 8]; 4] = [[[2, 55, 106, 156, 207], [42, 93, 144, 194, 244], [12, 64, 115, 166, 216], [52, 103, 153, 204, 254], [2, 55, 106, 157, 207], [42, 94, 145, 195, 245], [13, 65, 116, 166, 217], [52, 103, 154, 204, 254]], [[29, 80, 131, 182, 232], [15, 68, 119, 169, 219], [38, 90, 141, 191, 241], [25, 77, 128, 179, 229], [29, 81, 132, 182, 232], [16, 68, 119, 170, 220], [39, 91, 141, 192, 242], [26, 78, 129, 179, 229]], [[9, 61, 112, 163, 213], [48, 100, 150, 201, 250], [5, 58, 109, 160, 210], [45, 96, 147, 197, 247], [9, 62, 113, 163, 213], [49, 100, 151, 201, 251], [6, 58, 110, 160, 210], [46, 97, 148, 198, 248]], [[35, 87, 138, 188, 238], [22, 74, 125, 175, 225], [32, 84, 134, 185, 235], [19, 71, 122, 172, 222], [36, 87, 138, 189, 239], [23, 75, 126, 176, 226], [33, 84, 135, 185, 235], [19, 71, 122, 173, 223]]];
+pub const HALFTONE8_GREEN: [[[u8; 5]; 8]; 4] = [[[53, 105, 155, 205, 255], [27, 79, 130, 180, 230], [47, 98, 149, 199, 249], [21, 73, 124, 174, 224], [52, 103, 154, 204, 254], [26, 77, 128, 179, 229], [45, 97, 147, 198, 248], [19, 71, 122, 172, 222]], [[14, 66, 117, 168, 218], [40, 92, 143, 193, 243], [7, 60, 111, 161, 212], [34, 85, 136, 187, 237], [12, 64, 116, 166, 216], [39, 90, 141, 191, 241], [5, 58, 109, 160, 210], [32, 84, 135, 185, 235]], [[44, 95, 146, 196, 246], [17, 69, 120, 171, 221], [50, 101, 152, 202, 252], [24, 76, 127, 177, 227], [42, 93, 144, 194, 244], [16, 68, 119, 169, 219], [48, 100, 150, 201, 251], [22, 74, 125, 176, 226]], [[4, 56, 108, 158, 208], [30, 82, 133, 183, 233], [10, 63, 114, 165, 215], [37, 89, 139, 190, 240], [2, 55, 106, 157, 207], [29, 81, 131, 182, 232], [9, 61, 112, 163, 213], [35, 87, 138, 188, 238]]];
+pub const HALFTONE8_BLUE: [[[u8; 3]; 8]; 4] = [[[29, 131, 232], [26, 129, 229], [39, 142, 242], [16, 119, 220], [29, 132, 232], [25, 128, 228], [38, 141, 241], [15, 118, 219]], [[2, 106, 207], [52, 154, 254], [13, 116, 217], [43, 145, 245], [3, 107, 207], [51, 153, 253], [12, 115, 216], [42, 144, 244]], [[37, 139, 239], [18, 121, 222], [31, 134, 234], [21, 124, 225], [34, 137, 237], [20, 123, 224], [33, 136, 236], [23, 126, 227]], [[10, 114, 214], [44, 146, 247], [4, 108, 209], [47, 149, 250], [8, 111, 212], [46, 149, 249], [7, 110, 211], [50, 152, 252]]];
+
 /// MEASURED (ht16j): green comes out of a 5 bit quantization of the same shape, expanded
 /// to 6 bits by replicating the top bit into the least — even values to 30, odd from 33.
 fn halftone565_byte(b: u8, g: u8, r: u8, x: i32, y: i32) -> u32 {
@@ -338,8 +348,26 @@ fn halftone_destbytes(dest: &Surf, bytes: [u8; 3], x: i32, y: i32) -> u32 {
             q5(r, &HALFTONE5_RED) << 10 | q5(g, &HALFTONE5_GREEN) << 5 | q5(b, &HALFTONE5_BLUE)
         }
         1 | 4 | 8 => {
-            let rgb = u32::from(r) << 16 | u32::from(g) << 8 | u32::from(b);
-            dest.from_rgb(rgb)
+            // MEASURED (htidx): each channel quantizes independently through the positional
+            // threshold tables into the halftone cube's bytes, which the nearest palette
+            // entry then takes
+            let lvl = |w: u8, t: &[u8]| t.iter().filter(|&&th| w >= th).count();
+            let (xi, yi) = (x.rem_euclid(8) as usize, y.rem_euclid(4) as usize);
+            let qr = lvl(r, &HALFTONE8_RED[yi][xi]);
+            let qg = lvl(g, &HALFTONE8_GREEN[yi][xi]);
+            let qb = lvl(b, &HALFTONE8_BLUE[yi][xi]);
+            let (cr, cg, cb) = ((qr * 51) as u32, (qg * 51) as u32, (qb * 85) as u32);
+            let mut best = 0u32;
+            let mut bestd = u32::MAX;
+            for (i, &p) in dest.pal.iter().enumerate() {
+                let (pr, pg, pb) = (p >> 16 & 255, p >> 8 & 255, p & 255);
+                let d = (pr.max(cr) - pr.min(cr)).pow(2) + (pg.max(cg) - pg.min(cg)).pow(2) + (pb.max(cb) - pb.min(cb)).pow(2);
+                if d < bestd {
+                    bestd = d;
+                    best = i as u32;
+                }
+            }
+            best
         }
         _ => u32::from_le_bytes([b, g, r, 0]),
     }
