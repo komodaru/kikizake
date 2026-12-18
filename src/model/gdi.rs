@@ -436,6 +436,17 @@ fn mono_brush_realize(p: &Surf) -> Vec<Vec<u8>> {
     let (w, h) = (p.w as usize, p.h as usize);
     let mut rows: Vec<Vec<u8>> = (0..h).map(|y| (0..w).map(|x| p.get(x as i32, y as i32) as u8).collect()).collect();
     let reversed = p.pal.len() >= 2 && p.pal[0] > p.pal[1];
+    if reversed && h == 3 {
+        // MEASURED (mpprobe18/21/22): in a three-row tile of width 9 a diagonal pair
+        // — a bit at (x-1, row0) together with one at (x, row1) — sets (x, row0) too,
+        // exactly at columns x ≡ 0 mod 4.
+        let (r0, r1) = (rows[0].clone(), rows[1].clone());
+        for x in 0..w {
+            if x % 4 == 0 && x >= 1 && r0[x - 1] != 0 && r1[x] != 0 {
+                rows[0][x] = 1;
+            }
+        }
+    }
     if reversed && h == 2 {
         let (r0, r1) = (rows[0].clone(), rows[1].clone());
         for c in 0..w {
