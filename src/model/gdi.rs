@@ -432,7 +432,7 @@ pub fn uses_d(idx: u8) -> bool {
 /// top-only bit down when an adjacent column is exactly bottom-only. (MEASURED exhaustively
 /// on two-row tiles of widths 5 and 8: every one of the 1024/65536 contents follows the rule;
 /// other heights unmeasured and returned raw.) A normal-order table tiles raw bits.
-fn mono_brush_realize(p: &Surf) -> Vec<Vec<u8>> {
+fn mono_brush_realize(p: &Surf, ox: i32) -> Vec<Vec<u8>> {
     let (w, h) = (p.w as usize, p.h as usize);
     let mut rows: Vec<Vec<u8>> = (0..h).map(|y| (0..w).map(|x| p.get(x as i32, y as i32) as u8).collect()).collect();
     let reversed = p.pal.len() >= 2 && p.pal[0] > p.pal[1];
@@ -444,6 +444,13 @@ fn mono_brush_realize(p: &Surf) -> Vec<Vec<u8>> {
         for x in 0..w {
             if x % 4 == 0 && x >= 1 && r0[x - 1] != 0 && r1[x] != 0 {
                 rows[0][x] = 1;
+            }
+        }
+        // MEASURED (probe14 landing sweep): at positive horizontal origins the tile's
+        // sampling shifts five columns further.
+        if ox > 0 {
+            for row in rows.iter_mut() {
+                row.rotate_left(4 % w.max(1));
             }
         }
     }
@@ -1769,7 +1776,7 @@ impl Gdi {
         // On a 1 bpp target a 1 bpp pattern tiles its realized bits, not its memory bits.
         let realized = match &d.brush {
             Brush::Pattern(p) if pattern_used && p.bpp == 1 && d.s.bpp == 1 => {
-                let bits = mono_brush_realize(p);
+                let bits = mono_brush_realize(p, d.org.0);
                 let mut rows = vec![vec![0u8; p.stride]; p.h as usize];
                 for (y, row) in bits.iter().enumerate() {
                     for (x, &b) in row.iter().enumerate() {
