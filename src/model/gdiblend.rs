@@ -306,12 +306,10 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                     }
                 }
             } else {
-                // win32k's scan conversion as exact-rational edge walkers, fitted against
+                // win32k's scan conversion as exact-rational edge walkers, measured against
                 // the golden cases (kzwork/plg/PLG-NOTES.md): scanline spans between exact
-                // edge positions, each pixel reading the inverse affine position anchored
-                // at the left edge walker, stepped exactly per pixel, floored and wrapped
-                // modulo the source extents. the seed bias (a fraction 1/(16*w*h) lane)
-                // keys on the orientation class: scan-start vertex and winding sign
+                // edge positions, each pixel reading the inverse affine position — plain
+                // floor of the exact continuous value, clamped to the source rectangle
                 super::approx(open::GDI_PLG_MAP)?;
                 let dd = ax * by - ay * bx;
                 if dd != 0 {
@@ -340,7 +338,6 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                             Rat::new(self.0 * o.1 - o.0 * self.1, self.1 * o.1)
                         }
                     }
-                    let modv = 16 * w * h;
                     // inverse affine Jacobian
                     let (dudx, dudy) = (Rat::new(by * w, dd), Rat::new(-bx * w, dd));
                     let (dvdx, dvdy) = (Rat::new(-ay * h, dd), Rat::new(ax * h, dd));
@@ -353,30 +350,6 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                     };
                     let p3 = (x0 + ax + bx, y0 + ay + by);
                     let vs = [(x0, y0), (x0 + ax, y0 + ay), (x0 + bx, y0 + by), p3];
-                    // orientation class key (fitted): scan-start vertex index, winding sign,
-                    // whether the top edge is horizontal (two vertices share the least y)
-                    let ss = {
-                        let mut best = 0usize;
-                        for i in 1..4 {
-                            if (vs[i].1, vs[i].0) < (vs[best].1, vs[best].0) {
-                                best = i;
-                            }
-                        }
-                        best
-                    };
-                    let miny = vs.iter().map(|v| v.1).min().unwrap();
-                    let toptie = vs.iter().filter(|v| v.1 == miny).count() > 1;
-                    let (ubias, vbias) = if ss == 0 {
-                        if dd > 0 {
-                            if toptie { (0i64, 0i64) } else { (0, 1) }
-                        } else {
-                            (1, 0)
-                        }
-                    } else {
-                        (0, 0)
-                    };
-                    let ub = Rat::new(ubias, modv);
-                    let vb = Rat::new(vbias, modv);
                     // edges in cyclic order v0-v1-v3-v2
                     let order = [0usize, 1, 3, 2];
                     struct Edge {
@@ -433,11 +406,11 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                             let xend = xr.ceil();
                             if xstart < xend {
                                 let xoff = Rat(xstart, 1).sub(xl);
-                                let u0 = ue.add(dudx.mul(xoff)).sub(ub);
-                                let v0 = ve.add(dvdx.mul(xoff)).sub(vb);
+                                let u0 = ue.add(dudx.mul(xoff));
+                                let v0 = ve.add(dvdx.mul(xoff));
                                 for i in 0..(xend - xstart) {
-                                    let u = u0.add(dudx.smul(i)).floor().rem_euclid(w);
-                                    let v = v0.add(dvdx.smul(i)).floor().rem_euclid(h);
+                                    let u = u0.add(dudx.smul(i)).floor().clamp(0, w - 1);
+                                    let v = v0.add(dvdx.smul(i)).floor().clamp(0, h - 1);
                                     put(xstart + i, y, u, v);
                                 }
                             }
