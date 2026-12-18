@@ -124,6 +124,64 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                 hit(if t0 == "alphablend" { clause::GDI_ALPHA_FORMATS } else { clause::GDI_TRANS_FORMATS });
             }
             let translate = super::gdi::Translation::for_depth(if t0 == "alphablend" { 32 } else { 0 }, &d.s);
+            if t0 == "transparent" && d.s.bpp == 1 {
+                hit(clause::GDI_FMT_NEAREST);
+                // MEASURED (trans16 runner probes, hundreds of impulses): into a monochrome
+                // destination the conversion is the palette's nearer entry by unweighted
+                // squared RGB exactly as BitBlt (16 bpp channels expand by bit replication;
+                // white iff r+g+b sums to 383 or more) — there is no inversion; the inversion
+                // reading was the bit order below. Positionally each row converts into bytes
+                // accumulated LSB-first: the covered positions of every memory byte shift in
+                // order, so position k of a byte's n-position run lands at bit (8-n)+k, minus
+                // one when the run ends before the byte end (a partial flush shifts once
+                // more). The bit commits at the memory position that bit belongs to in the
+                // surface's MSB-first layout — or vanishes if that position is outside the
+                // surface. Keyed-out pixels occupy their shift positions but write nothing.
+                let dsl = filled_mut(&mut g.slots, k)?;
+                for j in 0..h {
+                    let py = y + j;
+                    let mut row: Vec<(i32, Option<u32>)> = Vec::new();
+                    for i in 0..w {
+                        let px = x + i;
+                        if px < 0 || px >= dsl.s.w || py < 0 || py >= dsl.s.h {
+                            continue;
+                        }
+                        let sv = s.s.get(sx + at(i, sw, w, sh == h), sy + at(j, sh, h, sw == w));
+                        if s.s.to_rgb(sv) == key {
+                            row.push((px, None));
+                            continue;
+                        }
+                        row.push((px, Some(dsl.s.from_rgb(s.s.to_rgb(sv)))));
+                    }
+                    let mut atbyte: std::collections::BTreeMap<i32, Vec<(i32, Option<u32>)>> = std::collections::BTreeMap::new();
+                    for &(px, v) in &row {
+                        atbyte.entry(px.div_euclid(8)).or_default().push((px, v));
+                    }
+                    for (byte, positions) in atbyte {
+                        let n = positions.len() as i32;
+                        let hi = positions.last().map(|&(px, _)| px.rem_euclid(8)).unwrap_or(0);
+                        let e = if hi == 7 { 0 } else { 1 };
+                        for (k, &(px, v)) in positions.iter().enumerate() {
+                            let Some(v) = v else { continue };
+                            // MEASURED: a pixel at byte position 0 in a byte the transfer
+                            // does not cover fully never lands anywhere
+                            if px.rem_euclid(8) == 0 && n < 8 {
+                                continue;
+                            }
+                            let bit = (8 - n) + k as i32 - e;
+                            if !(0..=7).contains(&bit) {
+                                continue;
+                            }
+                            let tx = byte * 8 + (7 - bit);
+                            if dsl.visible(tx, py) {
+                                dsl.s.set(tx, py, v);
+                            }
+                        }
+                    }
+                }
+                out.push("ret 1".into());
+                return Ok(true);
+            }
             let dsl = filled_mut(&mut g.slots, k)?;
             for j in 0..h {
                 for i in 0..w {
@@ -143,19 +201,8 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                         // MEASURED (monoprobe/matrix/uniform): the conversion itself is the
                         // palette's nearer entry by unweighted squared RGB exactly as BitBlt
                         // does (asm-confirmed: ulGetNearestFromPalentryNoExactMatchFirst sums
-                        // per-channel d^2). What differs into a monochrome destination is
-                        // positional: impulse.c measured the write landing MIRRORED within
-                        // each eight-pixel byte group (a black impulse at x0/x1/x5 in a white
-                        // field reads at x7/x6/x2) — bit-order reversal inside the byte
+                        // per-channel d^2)
                         let cv = dsl.s.from_rgb(s.s.to_rgb(sv));
-                        if dsl.s.bpp == 1 {
-                            hit(clause::GDI_FMT_NEAREST);
-                            let mx = (px & !7) | (7 - (px & 7));
-                            if dsl.visible(mx, py) {
-                                dsl.s.set(mx, py, cv);
-                            }
-                            continue;
-                        }
                         cv
                     } else {
                         // (other formats: as 32 bpp colors, alpha 0)
