@@ -139,6 +139,16 @@ type CreateShader = unsafe extern "system" fn(
 ) -> HResult;
 
 #[repr(C)]
+struct StreamOutputDeclarationEntry {
+    stream: u32,
+    semantic_name: *const i8,
+    semantic_index: u32,
+    start_component: u8,
+    component_count: u8,
+    output_slot: u8,
+}
+
+#[repr(C)]
 struct BufferDesc {
     byte_width: u32,
     usage: u32,
@@ -190,6 +200,18 @@ type CreateTexture2D = unsafe extern "system" fn(
 ) -> HResult;
 type CreateRenderTargetView =
     unsafe extern "system" fn(*mut c_void, *mut c_void, *const c_void, *mut *mut c_void) -> HResult;
+type CreateGeometryShaderWithStreamOutput = unsafe extern "system" fn(
+    *mut c_void,
+    *const c_void,
+    usize,
+    *const StreamOutputDeclarationEntry,
+    u32,
+    *const u32,
+    u32,
+    u32,
+    *mut c_void,
+    *mut *mut c_void,
+) -> HResult;
 type StageSetShader = unsafe extern "system" fn(*mut c_void, *mut c_void, *const *mut c_void, u32);
 type SetPrimitiveTopology = unsafe extern "system" fn(*mut c_void, i32);
 type SetRenderTargets =
@@ -199,6 +221,11 @@ type DrawInstancedIndirect = unsafe extern "system" fn(*mut c_void, *mut c_void,
 type DrawIndexedInstanced = unsafe extern "system" fn(*mut c_void, u32, u32, u32, i32, u32);
 type SetIndexBuffer = unsafe extern "system" fn(*mut c_void, *mut c_void, i32, u32);
 type DrawIndexedInstancedIndirect = unsafe extern "system" fn(*mut c_void, *mut c_void, u32);
+type SetStreamOutputTargets =
+    unsafe extern "system" fn(*mut c_void, u32, *const *mut c_void, *const u32);
+type SetVertexBuffers =
+    unsafe extern "system" fn(*mut c_void, u32, u32, *const *mut c_void, *const u32, *const u32);
+type DrawAuto = unsafe extern "system" fn(*mut c_void);
 type Flush = unsafe extern "system" fn(*mut c_void);
 
 fn resolve<T: Copy>(address: *mut c_void) -> T {
@@ -212,7 +239,7 @@ fn resolve<T: Copy>(address: *mut c_void) -> T {
 }
 
 #[test]
-fn d3d11_device_creates_shaders_and_draws_instanced_on_warp() {
+fn d3d11_device_creates_shaders_draws_and_uses_draw_auto_on_warp() {
     let Some(compiler) = Module::load("d3dcompiler_47.dll") else {
         eprintln!("skipped: d3dcompiler_47.dll is unavailable");
         return;
@@ -239,6 +266,19 @@ fn d3d11_device_creates_shaders_and_draws_instanced_on_warp() {
     let pixel_source = b"float4 main() : SV_Target { return float4(1, 0, 0, 1); }\n";
     let compute_source = b"[numthreads(1, 1, 1)]\n\
         void main(uint3 id : SV_DispatchThreadID) { uint x = id.x; }\n";
+    let geometry_source =
+        b"struct GSOut { float4 position : SV_Position; float4 color : COLOR0; };\n\
+        [maxvertexcount(3)]\n\
+        void main(triangle float4 input_position[3] : SV_Position,\n\
+                  inout TriangleStream<GSOut> output_stream) {\n\
+            for (uint i = 0; i < 3; ++i) {\n\
+                GSOut vertex;\n\
+                vertex.position = input_position[i];\n\
+                vertex.color = float4(1.0, 0.0, 0.0, 1.0);\n\
+                output_stream.Append(vertex);\n\
+            }\n\
+            output_stream.RestartStrip();\n\
+        }\n";
 
     let mut vertex_bytecode = ComPtr::null();
     let mut vertex_errors = ComPtr::null();
@@ -312,6 +352,30 @@ fn d3d11_device_creates_shaders_and_draws_instanced_on_warp() {
         "D3DCompile(CS 5.0) succeeded with a null bytecode blob"
     );
 
+    let mut geometry_bytecode = ComPtr::null();
+    let mut geometry_errors = ComPtr::null();
+    // SAFETY: source and output pointers are valid; both outputs are guarded.
+    let hr = unsafe {
+        compile(
+            geometry_source.as_ptr().cast(),
+            geometry_source.len(),
+            ptr::null(),
+            ptr::null(),
+            ptr::null_mut(),
+            c"main".as_ptr(),
+            c"gs_4_0".as_ptr(),
+            0,
+            0,
+            geometry_bytecode.as_mut_ptr(),
+            geometry_errors.as_mut_ptr(),
+        )
+    };
+    assert!(hr >= 0, "D3DCompile(GS 4.0) failed: HRESULT {hr:#010x}");
+    assert!(
+        geometry_bytecode.is_non_null(),
+        "D3DCompile(GS 4.0) succeeded with a null bytecode blob"
+    );
+
     const D3D_DRIVER_TYPE_WARP: i32 = 5;
     const D3D11_SDK_VERSION: u32 = 7;
     let mut device = ComPtr::null();
@@ -352,7 +416,8 @@ fn d3d11_device_creates_shaders_and_draws_instanced_on_warp() {
 
     // d3d11.h ID3D11Device vtable: CreateVertexShader=12, CreatePixelShader=15,
     // CreateComputeShader=18, CreateTexture2D=5, and
-    // CreateRenderTargetView=9. Each shader method takes optional class linkage.
+    // CreateRenderTargetView=9, CreateGeometryShaderWithStreamOutput=14.
+    // Shader methods take optional class linkage.
     let device_vtable = unsafe { *(device.as_ptr() as *mut *const *const c_void) };
     // ID3D11Device::CreateBuffer is vtable slot 3.
     let create_buffer: CreateBuffer = unsafe { transmute_copy(&*device_vtable.add(3)) };
@@ -362,6 +427,8 @@ fn d3d11_device_creates_shaders_and_draws_instanced_on_warp() {
     let create_vertex_shader: CreateShader = unsafe { transmute_copy(&*device_vtable.add(12)) };
     let create_pixel_shader: CreateShader = unsafe { transmute_copy(&*device_vtable.add(15)) };
     let create_compute_shader: CreateShader = unsafe { transmute_copy(&*device_vtable.add(18)) };
+    let create_geometry_shader_with_stream_output: CreateGeometryShaderWithStreamOutput =
+        unsafe { transmute_copy(&*device_vtable.add(14)) };
 
     let mut vertex_shader = ComPtr::null();
     // SAFETY: the bytecode blob remains live, null class linkage is allowed, and output is guarded.
@@ -421,6 +488,42 @@ fn d3d11_device_creates_shaders_and_draws_instanced_on_warp() {
     assert!(
         compute_shader.is_non_null(),
         "CreateComputeShader succeeded with a null shader"
+    );
+
+    assert_eq!(size_of::<StreamOutputDeclarationEntry>(), 24);
+    let stream_output_declaration = StreamOutputDeclarationEntry {
+        stream: 0,
+        semantic_name: c"COLOR".as_ptr(),
+        semantic_index: 0,
+        start_component: 0,
+        component_count: 4,
+        output_slot: 0,
+    };
+    const STREAM_OUTPUT_STRIDES: [u32; 1] = [16];
+    let mut geometry_shader = ComPtr::null();
+    // SAFETY: the GS bytecode emits SV_Position and COLOR0; the SO declaration
+    // captures COLOR0 as one float4 in stream 0, matching the 16-byte stride.
+    let hr = unsafe {
+        create_geometry_shader_with_stream_output(
+            device.as_ptr(),
+            geometry_bytecode.bytes().as_ptr().cast(),
+            geometry_bytecode.bytes().len(),
+            &stream_output_declaration,
+            1,
+            STREAM_OUTPUT_STRIDES.as_ptr(),
+            STREAM_OUTPUT_STRIDES.len() as u32,
+            0, // rasterize stream 0
+            ptr::null_mut(),
+            geometry_shader.as_mut_ptr(),
+        )
+    };
+    assert!(
+        hr >= 0,
+        "CreateGeometryShaderWithStreamOutput failed: HRESULT {hr:#010x}"
+    );
+    assert!(
+        geometry_shader.is_non_null(),
+        "CreateGeometryShaderWithStreamOutput returned a null shader"
     );
 
     // ID3D11DeviceContext::CSSetShader is slot 69, Dispatch is slot 41, and
@@ -639,6 +742,43 @@ fn d3d11_device_creates_shaders_and_draws_instanced_on_warp() {
         indexed_draw_args.is_non_null(),
         "CreateBuffer(indexed draw args) returned null"
     );
+
+    let stream_output_buffer_desc = BufferDesc {
+        byte_width: 48,   // three vertices with one captured float4 semantic
+        usage: 0,         // D3D11_USAGE_DEFAULT
+        bind_flags: 0x11, // VERTEX_BUFFER | STREAM_OUTPUT
+        cpu_access_flags: 0,
+        misc_flags: 0,
+        structure_byte_stride: 0,
+    };
+    let mut stream_output_buffer = ComPtr::null();
+    // SAFETY: this buffer supports both stream-output writes and IA reads.
+    let hr = unsafe {
+        create_buffer(
+            device.as_ptr(),
+            &stream_output_buffer_desc,
+            ptr::null(),
+            stream_output_buffer.as_mut_ptr(),
+        )
+    };
+    assert!(
+        hr >= 0,
+        "CreateBuffer(stream output) failed: HRESULT {hr:#010x}"
+    );
+    assert!(
+        stream_output_buffer.is_non_null(),
+        "CreateBuffer(stream output) returned null"
+    );
+
+    let stream_output_buffer_ptr = stream_output_buffer.as_ptr();
+    let stream_output_offset = 0_u32;
+    const STREAM_OUTPUT_VERTEX_STRIDE: [u32; 1] = [16];
+    const STREAM_OUTPUT_VERTEX_OFFSET: [u32; 1] = [0];
+    let gs_set_shader: StageSetShader = unsafe { transmute_copy(&*context_vtable.add(23)) };
+    let so_set_targets: SetStreamOutputTargets =
+        unsafe { transmute_copy(&*context_vtable.add(37)) };
+    let set_vertex_buffers: SetVertexBuffers = unsafe { transmute_copy(&*context_vtable.add(18)) };
+    let draw_auto: DrawAuto = unsafe { transmute_copy(&*context_vtable.add(38)) };
     // SV_VertexID removes any input-layout or vertex-buffer requirement.
     // Draw into a real target, but deliberately do not read back pixels.
     unsafe {
@@ -656,6 +796,28 @@ fn d3d11_device_creates_shaders_and_draws_instanced_on_warp() {
         set_index_buffer(context.as_ptr(), index_buffer.as_ptr(), 57, 0); // DXGI_FORMAT_R16_UINT
         draw_indexed_instanced(context.as_ptr(), 3, 1, 0, 0, 0);
         draw_indexed_instanced_indirect(context.as_ptr(), indexed_draw_args.as_ptr(), 0);
+
+        // Capture three GS vertices, unbind the SO target, then issue DrawAuto
+        // using the stream-output buffer's recorded vertex count.
+        gs_set_shader(context.as_ptr(), geometry_shader.as_ptr(), ptr::null(), 0);
+        set_topology(context.as_ptr(), 4); // TRIANGLELIST
+        so_set_targets(
+            context.as_ptr(),
+            1,
+            &stream_output_buffer_ptr,
+            &stream_output_offset,
+        );
+        draw_instanced(context.as_ptr(), 3, 1, 0, 0);
+        so_set_targets(context.as_ptr(), 0, ptr::null(), ptr::null());
+        set_vertex_buffers(
+            context.as_ptr(),
+            0,
+            1,
+            &stream_output_buffer_ptr,
+            STREAM_OUTPUT_VERTEX_STRIDE.as_ptr(),
+            STREAM_OUTPUT_VERTEX_OFFSET.as_ptr(),
+        );
+        draw_auto(context.as_ptr());
         flush(context.as_ptr());
     }
 }

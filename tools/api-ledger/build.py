@@ -479,10 +479,11 @@ NATIVE_API_TESTS = {
         """,
     },
     "tests/windows_d3d11_shader_create_api.rs": {
-        "d3d11_device_creates_shaders_and_draws_instanced_on_warp": """
+        "d3d11_device_creates_shaders_draws_and_uses_draw_auto_on_warp": """
             D3DCompile D3D11CreateDevice
             ID3D11Device_CreateBuffer ID3D11Device_CreateTexture2D
             ID3D11Device_CreateRenderTargetView
+            ID3D11Device_CreateGeometryShaderWithStreamOutput
             ID3D11Device_CreateVertexShader ID3D11Device_CreatePixelShader
             ID3D11Device_CreateComputeShader
             ID3D11DeviceContext_CSSetShader
@@ -495,6 +496,10 @@ NATIVE_API_TESTS = {
             ID3D11DeviceContext_IASetIndexBuffer
             ID3D11DeviceContext_DrawIndexedInstanced
             ID3D11DeviceContext_DrawIndexedInstancedIndirect
+            ID3D11DeviceContext_GSSetShader
+            ID3D11DeviceContext_SOSetTargets
+            ID3D11DeviceContext_IASetVertexBuffers
+            ID3D11DeviceContext_DrawAuto
             ID3DBlob_GetBufferPointer ID3DBlob_GetBufferSize
             ID3DBlob_Release IUnknown_Release
         """,
