@@ -265,6 +265,7 @@ fn d3d12_resource_description_map_device_heap_and_fence_value() {
         unsafe extern "system" fn(*mut c_void, u64, u32, *const Guid, *mut *mut c_void) -> i32;
     type GetDeviceRemovedReason = unsafe extern "system" fn(*mut c_void) -> i32;
     type MakeResident = unsafe extern "system" fn(*mut c_void, u32, *const *mut c_void) -> i32;
+    type Evict = unsafe extern "system" fn(*mut c_void, u32, *const *mut c_void) -> i32;
     type GetAdapterLuid = unsafe extern "system" fn(*mut c_void, *mut Luid) -> *mut Luid;
     type GetCustomHeapProperties = unsafe extern "system" fn(
         *mut c_void,
@@ -536,6 +537,61 @@ fn d3d12_resource_description_map_device_heap_and_fence_value() {
     assert!(
         hr >= 0,
         "ID3D12Device::MakeResident(committed resource) failed: HRESULT {hr:#010x}"
+    );
+
+    // Create a separate DEFAULT-heap buffer, which is a pageable resource and
+    // is not referenced by any submitted command list.
+    let default_heap_properties = HeapProperties {
+        type_: 1, // D3D12_HEAP_TYPE_DEFAULT
+        cpu_page_property: 0,
+        memory_pool_preference: 0,
+        creation_node_mask: 1,
+        visible_node_mask: 1,
+    };
+    let default_buffer_desc = ResourceDesc {
+        dimension: 1, // D3D12_RESOURCE_DIMENSION_BUFFER
+        alignment: 0,
+        width: 64,
+        height: 1,
+        depth_or_array_size: 1,
+        mip_levels: 1,
+        format: 0, // DXGI_FORMAT_UNKNOWN
+        sample_desc: SampleDesc {
+            count: 1,
+            quality: 0,
+        },
+        layout: 1, // D3D12_TEXTURE_LAYOUT_ROW_MAJOR
+        flags: 0,
+    };
+    let mut evict_target = ComOut::new();
+    let hr = unsafe {
+        create_committed_resource(
+            device.as_ptr(),
+            &default_heap_properties,
+            0, // D3D12_HEAP_FLAG_NONE
+            &default_buffer_desc,
+            0, // D3D12_RESOURCE_STATE_COMMON
+            ptr::null(),
+            &IID_D3D12_RESOURCE,
+            evict_target.as_mut_ptr(),
+        )
+    };
+    assert!(
+        hr >= 0,
+        "CreateCommittedResource(DEFAULT evict target) failed: HRESULT {hr:#010x}"
+    );
+    assert!(
+        evict_target.is_non_null(),
+        "CreateCommittedResource(DEFAULT evict target) returned null"
+    );
+    // ID3D12Device::Evict is slot 35. The new DEFAULT-heap resource is not
+    // in flight, so it is safe to request eviction before releasing it.
+    let evict: Evict = unsafe { transmute(*device_vtable.add(35)) };
+    let evict_target_ptr = evict_target.as_ptr();
+    let hr = unsafe { evict(device.as_ptr(), 1, &evict_target_ptr) };
+    assert!(
+        hr >= 0,
+        "ID3D12Device::Evict(DEFAULT resource) failed: HRESULT {hr:#010x}"
     );
 
     let resource_vtable = unsafe { *(resource.as_ptr() as *mut *const *const c_void) };
