@@ -46,6 +46,7 @@ def read(stdout):
                 raise ValueError(f"{name}: unexpected 565 row {y}: {row!r}")
             lit.extend([x, y] for x in range(W) if row[4*x:4*x+4] == "ffff")
         frames[name] = lit
+    expect("done")
     if next(output, None) is not None:
         raise ValueError("unexpected trailing executor output")
     if frames["clear"]:
