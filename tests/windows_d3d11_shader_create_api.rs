@@ -5,7 +5,11 @@
 
 #![cfg(windows)]
 
-use std::{ffi::c_void, mem::transmute_copy, ptr};
+use std::{
+    ffi::c_void,
+    mem::{offset_of, size_of, transmute_copy},
+    ptr,
+};
 
 type HResult = i32;
 
@@ -151,6 +155,26 @@ struct SubresourceData {
     system_memory_slice_pitch: u32,
 }
 
+#[repr(C)]
+struct SampleDesc {
+    count: u32,
+    quality: u32,
+}
+
+#[repr(C)]
+struct Texture2DDesc {
+    width: u32,
+    height: u32,
+    mip_levels: u32,
+    array_size: u32,
+    format: i32,
+    sample_desc: SampleDesc,
+    usage: u32,
+    bind_flags: u32,
+    cpu_access_flags: u32,
+    misc_flags: u32,
+}
+
 type CreateBuffer = unsafe extern "system" fn(
     *mut c_void,
     *const BufferDesc,
@@ -158,6 +182,20 @@ type CreateBuffer = unsafe extern "system" fn(
     *mut *mut c_void,
 ) -> HResult;
 type DispatchIndirect = unsafe extern "system" fn(*mut c_void, *mut c_void, u32);
+type CreateTexture2D = unsafe extern "system" fn(
+    *mut c_void,
+    *const Texture2DDesc,
+    *const c_void,
+    *mut *mut c_void,
+) -> HResult;
+type CreateRenderTargetView =
+    unsafe extern "system" fn(*mut c_void, *mut c_void, *const c_void, *mut *mut c_void) -> HResult;
+type StageSetShader = unsafe extern "system" fn(*mut c_void, *mut c_void, *const *mut c_void, u32);
+type SetPrimitiveTopology = unsafe extern "system" fn(*mut c_void, i32);
+type SetRenderTargets =
+    unsafe extern "system" fn(*mut c_void, u32, *const *mut c_void, *mut c_void);
+type DrawInstanced = unsafe extern "system" fn(*mut c_void, u32, u32, u32, u32);
+type Flush = unsafe extern "system" fn(*mut c_void);
 
 fn resolve<T: Copy>(address: *mut c_void) -> T {
     assert_eq!(
@@ -170,7 +208,7 @@ fn resolve<T: Copy>(address: *mut c_void) -> T {
 }
 
 #[test]
-fn d3d11_device_creates_vertex_pixel_and_compute_shaders_from_compiled_bytecode() {
+fn d3d11_device_creates_shaders_and_draws_instanced_on_warp() {
     let Some(compiler) = Module::load("d3dcompiler_47.dll") else {
         eprintln!("skipped: d3dcompiler_47.dll is unavailable");
         return;
@@ -189,8 +227,11 @@ fn d3d11_device_creates_vertex_pixel_and_compute_shaders_from_compiled_bytecode(
         .map(resolve::<D3D11CreateDevice>)
         .expect("d3d11.dll is missing D3D11CreateDevice");
 
-    let vertex_source =
-        b"float4 main(float4 position : POSITION) : SV_Position { return position; }\n";
+    let vertex_source = b"float4 main(uint id : SV_VertexID) : SV_Position {\n\
+        float x = id == 0 ? -0.5 : (id == 1 ? 0.0 : 0.5);\n\
+        float y = id == 1 ? 0.5 : -0.5;\n\
+        return float4(x, y, 0.0, 1.0);\n\
+        }\n";
     let pixel_source = b"float4 main() : SV_Target { return float4(1, 0, 0, 1); }\n";
     let compute_source = b"[numthreads(1, 1, 1)]\n\
         void main(uint3 id : SV_DispatchThreadID) { uint x = id.x; }\n";
@@ -299,12 +340,21 @@ fn d3d11_device_creates_vertex_pixel_and_compute_shaders_from_compiled_bytecode(
         context.is_non_null(),
         "D3D11CreateDevice succeeded with a null immediate context"
     );
+    assert_eq!(size_of::<BufferDesc>(), 24);
+    assert_eq!(offset_of!(BufferDesc, misc_flags), 16);
+    assert_eq!(size_of::<SampleDesc>(), 8);
+    assert_eq!(size_of::<Texture2DDesc>(), 44);
+    assert_eq!(offset_of!(Texture2DDesc, sample_desc), 20);
 
     // d3d11.h ID3D11Device vtable: CreateVertexShader=12, CreatePixelShader=15,
-    // and CreateComputeShader=18. Each takes optional class linkage as argument four.
+    // CreateComputeShader=18, CreateTexture2D=5, and
+    // CreateRenderTargetView=9. Each shader method takes optional class linkage.
     let device_vtable = unsafe { *(device.as_ptr() as *mut *const *const c_void) };
     // ID3D11Device::CreateBuffer is vtable slot 3.
     let create_buffer: CreateBuffer = unsafe { transmute_copy(&*device_vtable.add(3)) };
+    let create_texture_2d: CreateTexture2D = unsafe { transmute_copy(&*device_vtable.add(5)) };
+    let create_render_target_view: CreateRenderTargetView =
+        unsafe { transmute_copy(&*device_vtable.add(9)) };
     let create_vertex_shader: CreateShader = unsafe { transmute_copy(&*device_vtable.add(12)) };
     let create_pixel_shader: CreateShader = unsafe { transmute_copy(&*device_vtable.add(15)) };
     let create_compute_shader: CreateShader = unsafe { transmute_copy(&*device_vtable.add(18)) };
@@ -420,5 +470,81 @@ fn d3d11_device_creates_vertex_pixel_and_compute_shaders_from_compiled_bytecode(
         cs_set_shader(context.as_ptr(), compute_shader.as_ptr(), ptr::null(), 0);
         dispatch_indirect(context.as_ptr(), indirect_args.as_ptr(), 0);
         dispatch(context.as_ptr(), 1, 1, 1);
+    }
+
+    let render_target_desc = Texture2DDesc {
+        width: 64,
+        height: 64,
+        mip_levels: 1,
+        array_size: 1,
+        format: 28, // DXGI_FORMAT_R8G8B8A8_UNORM
+        sample_desc: SampleDesc {
+            count: 1,
+            quality: 0,
+        },
+        usage: 0,         // D3D11_USAGE_DEFAULT
+        bind_flags: 0x20, // D3D11_BIND_RENDER_TARGET
+        cpu_access_flags: 0,
+        misc_flags: 0,
+    };
+    let mut render_target = ComPtr::null();
+    // SAFETY: the descriptor describes a single-sample 64x64 render target.
+    let hr = unsafe {
+        create_texture_2d(
+            device.as_ptr(),
+            &render_target_desc,
+            ptr::null(),
+            render_target.as_mut_ptr(),
+        )
+    };
+    assert!(
+        hr >= 0,
+        "CreateTexture2D(render target) failed: HRESULT {hr:#010x}"
+    );
+    assert!(
+        render_target.is_non_null(),
+        "CreateTexture2D succeeded with a null texture"
+    );
+    let mut render_target_view = ComPtr::null();
+    // SAFETY: a null view descriptor requests the default RTV for this texture.
+    let hr = unsafe {
+        create_render_target_view(
+            device.as_ptr(),
+            render_target.as_ptr(),
+            ptr::null(),
+            render_target_view.as_mut_ptr(),
+        )
+    };
+    assert!(hr >= 0, "CreateRenderTargetView failed: HRESULT {hr:#010x}");
+    assert!(
+        render_target_view.is_non_null(),
+        "CreateRenderTargetView succeeded with a null view"
+    );
+
+    let context_vtable = unsafe { *(context.as_ptr() as *mut *const *const c_void) };
+    // ID3D11DeviceContext::PSSetShader=9, VSSetShader=11,
+    // IASetPrimitiveTopology=24, OMSetRenderTargets=33,
+    // DrawInstanced=21, and Flush=111 in d3d11.h.
+    let ps_set_shader: StageSetShader = unsafe { transmute_copy(&*context_vtable.add(9)) };
+    let vs_set_shader: StageSetShader = unsafe { transmute_copy(&*context_vtable.add(11)) };
+    let set_topology: SetPrimitiveTopology = unsafe { transmute_copy(&*context_vtable.add(24)) };
+    let set_render_targets: SetRenderTargets = unsafe { transmute_copy(&*context_vtable.add(33)) };
+    let draw_instanced: DrawInstanced = unsafe { transmute_copy(&*context_vtable.add(21)) };
+    let flush: Flush = unsafe { transmute_copy(&*context_vtable.add(111)) };
+    let render_target_view_ptr = render_target_view.as_ptr();
+    // SV_VertexID removes any input-layout or vertex-buffer requirement.
+    // Draw into a real target, but deliberately do not read back pixels.
+    unsafe {
+        vs_set_shader(context.as_ptr(), vertex_shader.as_ptr(), ptr::null(), 0);
+        ps_set_shader(context.as_ptr(), pixel_shader.as_ptr(), ptr::null(), 0);
+        set_topology(context.as_ptr(), 4); // D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST
+        set_render_targets(
+            context.as_ptr(),
+            1,
+            &render_target_view_ptr,
+            ptr::null_mut(),
+        );
+        draw_instanced(context.as_ptr(), 3, 1, 0, 0);
+        flush(context.as_ptr());
     }
 }
