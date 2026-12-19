@@ -102,8 +102,15 @@ pub fn record(sl: &mut Slot, op: &Op, out: &mut Vec<String>) -> Res<bool> {
     let t0 = op.tok[0].as_str();
     if t0 == "anglearc" {
         let (x, y, r, st, sw) = angle_args(op)?;
+        if (r as i32) < 0 {
+            // (the radius read signed: zero or negative fails — golden path anglearc-neg)
+            hit(clause::GDI_PATH_RECORD);
+            hit(clause::GDI_PATH_ANGLEARC);
+            out.push("ret 0".into());
+            return Ok(true);
+        }
         let Some(arc) = super::gdiarc::angle_arc(x, y, r, st, sw) else {
-            // (a radius or coordinates out of GDI's range: not measured)
+            // (coordinates out of GDI's range: not measured)
             return Err(Fail::Unmodeled(open::GDI_PATH_CURVE));
         };
         hit(clause::GDI_PATH_RECORD);
