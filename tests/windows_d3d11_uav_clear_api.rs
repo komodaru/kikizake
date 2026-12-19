@@ -97,6 +97,23 @@ struct Texture2DDesc {
 }
 
 #[repr(C)]
+struct BufferDesc {
+    byte_width: u32,
+    usage: i32,
+    bind_flags: u32,
+    cpu_access_flags: u32,
+    misc_flags: u32,
+    structure_byte_stride: u32,
+}
+
+#[repr(C)]
+struct SubresourceData {
+    system_memory: *const c_void,
+    system_memory_pitch: u32,
+    system_memory_slice_pitch: u32,
+}
+
+#[repr(C)]
 #[derive(Clone, Copy)]
 struct BufferUav {
     first_element: u32,
@@ -411,4 +428,174 @@ fn d3d11_warp_texture2d_uav_float_and_uint_clear() {
 
     // SAFETY: context remains live; Flush has no additional arguments.
     unsafe { (context_vtable.flush)(context.as_ptr()) };
+}
+
+#[test]
+fn d3d11_warp_copy_structure_count_from_append_uav() {
+    let Some(d3d11) = Module::load(b"d3d11.dll\0") else {
+        eprintln!("skipped: optional D3D11 runtime is unavailable");
+        return;
+    };
+    let Some(create_device) = d3d11.proc(b"D3D11CreateDevice\0") else {
+        eprintln!("skipped: D3D11CreateDevice entrypoint is unavailable");
+        return;
+    };
+    // SAFETY: this export has D3D11CreateDevice's d3d11.h signature.
+    let create_device: D3d11CreateDevice = unsafe { transmute(create_device) };
+
+    let mut device = ComPtr::null();
+    let mut context = ComPtr::null();
+    let mut feature_level = 0;
+    // SAFETY: a null adapter plus WARP selects the software device.
+    let hr = unsafe {
+        create_device(
+            ptr::null_mut(),
+            D3D_DRIVER_TYPE_WARP,
+            ptr::null_mut(),
+            0,
+            ptr::null(),
+            0,
+            D3D11_SDK_VERSION,
+            device.as_mut_ptr(),
+            &mut feature_level,
+            context.as_mut_ptr(),
+        )
+    };
+    assert!(
+        hr >= 0,
+        "D3D11CreateDevice(WARP) failed: HRESULT {hr:#010x}"
+    );
+    assert!(!device.is_null(), "D3D11CreateDevice returned null device");
+    assert!(
+        !context.is_null(),
+        "D3D11CreateDevice returned null context"
+    );
+    assert_ne!(
+        feature_level, 0,
+        "D3D11CreateDevice returned no feature level"
+    );
+
+    type CreateBuffer = unsafe extern "system" fn(
+        *mut c_void,
+        *const BufferDesc,
+        *const SubresourceData,
+        *mut *mut c_void,
+    ) -> i32;
+    let device_vtable = unsafe { *(device.as_ptr() as *mut *const *const c_void) };
+    // ID3D11Device::CreateBuffer and CreateUnorderedAccessView are slots 3 and 8.
+    let create_buffer: CreateBuffer = unsafe { transmute(*device_vtable.add(3)) };
+    let create_uav: CreateUnorderedAccessView = unsafe { transmute(*device_vtable.add(8)) };
+
+    let structured_buffer_desc = BufferDesc {
+        byte_width: 16,
+        usage: D3D11_USAGE_DEFAULT,
+        bind_flags: D3D11_BIND_UNORDERED_ACCESS,
+        cpu_access_flags: 0,
+        misc_flags: 0x40, // D3D11_RESOURCE_MISC_BUFFER_STRUCTURED
+        structure_byte_stride: 4,
+    };
+    let mut structured_buffer = ComPtr::null();
+    // SAFETY: four 4-byte elements form a valid structured buffer with UAV binding.
+    let hr = unsafe {
+        create_buffer(
+            device.as_ptr(),
+            &structured_buffer_desc,
+            ptr::null(),
+            structured_buffer.as_mut_ptr(),
+        )
+    };
+    assert!(
+        hr >= 0,
+        "CreateBuffer(structured) failed: HRESULT {hr:#010x}"
+    );
+    assert!(
+        !structured_buffer.is_null(),
+        "CreateBuffer(structured) returned null"
+    );
+
+    let append_uav_desc = UnorderedAccessViewDesc {
+        format: 0,         // DXGI_FORMAT_UNKNOWN for structured buffers
+        view_dimension: 1, // D3D11_UAV_DIMENSION_BUFFER
+        view: UavView {
+            buffer: BufferUav {
+                first_element: 0,
+                num_elements: 4,
+                flags: 2, // D3D11_BUFFER_UAV_FLAG_APPEND
+            },
+        },
+    };
+    let mut append_uav = ComPtr::null();
+    // SAFETY: this buffer UAV describes all four structured elements with an append counter.
+    let hr = unsafe {
+        create_uav(
+            device.as_ptr(),
+            structured_buffer.as_ptr(),
+            &append_uav_desc,
+            append_uav.as_mut_ptr(),
+        )
+    };
+    assert!(
+        hr >= 0,
+        "CreateUnorderedAccessView(APPEND) failed: HRESULT {hr:#010x}"
+    );
+    assert!(
+        !append_uav.is_null(),
+        "CreateUnorderedAccessView returned null"
+    );
+
+    const DRAW_ARGS: [u32; 4] = [0, 1, 0, 0];
+    let destination_desc = BufferDesc {
+        byte_width: 16,
+        usage: D3D11_USAGE_DEFAULT,
+        bind_flags: 1, // D3D11_BIND_VERTEX_BUFFER
+        cpu_access_flags: 0,
+        misc_flags: 0x10, // D3D11_RESOURCE_MISC_DRAWINDIRECT_ARGS
+        structure_byte_stride: 0,
+    };
+    let destination_data = SubresourceData {
+        system_memory: DRAW_ARGS.as_ptr().cast(),
+        system_memory_pitch: 0,
+        system_memory_slice_pitch: 0,
+    };
+    let mut destination = ComPtr::null();
+    // SAFETY: this 16-byte vertex/indirect-args buffer is valid for CopyStructureCount.
+    let hr = unsafe {
+        create_buffer(
+            device.as_ptr(),
+            &destination_desc,
+            &destination_data,
+            destination.as_mut_ptr(),
+        )
+    };
+    assert!(
+        hr >= 0,
+        "CreateBuffer(destination) failed: HRESULT {hr:#010x}"
+    );
+    assert!(
+        !destination.is_null(),
+        "CreateBuffer(destination) returned null"
+    );
+
+    type SetComputeUavs =
+        unsafe extern "system" fn(*mut c_void, u32, u32, *const *mut c_void, *const u32);
+    type CopyStructureCount = unsafe extern "system" fn(*mut c_void, *mut c_void, u32, *mut c_void);
+    let context_vtable = unsafe { *(context.as_ptr() as *mut *const *const c_void) };
+    // d3d11.h: CSSetUnorderedAccessViews=68, CopyStructureCount=49, Flush=111.
+    let set_compute_uavs: SetComputeUavs = unsafe { transmute(*context_vtable.add(68)) };
+    let copy_structure_count: CopyStructureCount = unsafe { transmute(*context_vtable.add(49)) };
+    let flush: Flush = unsafe { transmute(*context_vtable.add(111)) };
+    let append_uav_ptr = append_uav.as_ptr();
+    let initial_count = 3_u32;
+    // Set the append counter to a valid element count, copy it to byte offset
+    // zero of the indirect-args buffer, then submit the commands.
+    unsafe {
+        set_compute_uavs(context.as_ptr(), 0, 1, &append_uav_ptr, &initial_count);
+        copy_structure_count(
+            context.as_ptr(),
+            destination.as_ptr(),
+            0,
+            append_uav.as_ptr(),
+        );
+        flush(context.as_ptr());
+    }
 }

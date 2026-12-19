@@ -341,6 +341,13 @@ NATIVE_API_TESTS = {
             ID3D11DeviceContext_ClearUnorderedAccessViewUint
             ID3D11DeviceContext_Flush IUnknown_Release
         """,
+        "d3d11_warp_copy_structure_count_from_append_uav": """
+            D3D11CreateDevice ID3D11Device_CreateBuffer
+            ID3D11Device_CreateUnorderedAccessView
+            ID3D11DeviceContext_CSSetUnorderedAccessViews
+            ID3D11DeviceContext_CopyStructureCount
+            ID3D11DeviceContext_Flush IUnknown_Release
+        """,
     },
     "tests/windows_d3d11_query_api.rs": {
         "d3d11_warp_occlusion_query_begin_end_completes": """
@@ -356,6 +363,13 @@ NATIVE_API_TESTS = {
             ID3D11Device_CreateUnorderedAccessView
             ID3D11DeviceContext_ClearUnorderedAccessViewFloat
             ID3D11DeviceContext_ClearUnorderedAccessViewUint
+            ID3D11DeviceContext_Flush IUnknown_Release
+        """,
+        "d3d11_warp_copy_structure_count_from_append_uav": """
+            D3D11CreateDevice ID3D11Device_CreateBuffer
+            ID3D11Device_CreateUnorderedAccessView
+            ID3D11DeviceContext_CSSetUnorderedAccessViews
+            ID3D11DeviceContext_CopyStructureCount
             ID3D11DeviceContext_Flush IUnknown_Release
         """,
     },
