@@ -23,6 +23,169 @@ fn slot(g: &Gdi, op: &Op, i: usize) -> Res<Slot> {
     super::gdi::get(&g.slots, n(op, i)?).cloned()
 }
 
+/// exact rational arithmetic for PlgBlt's forward texel scan conversion
+#[derive(Clone, Copy)]
+struct PlgRat(i128, i128);
+
+impl PlgRat {
+    fn new(n: i128, d: i128) -> Self {
+        fn gcd(mut a: u128, mut b: u128) -> u128 {
+            while b != 0 {
+                let r = a % b;
+                a = b;
+                b = r;
+            }
+            a.max(1)
+        }
+        let (n, d) = if d < 0 { (-n, -d) } else { (n, d) };
+        let g = gcd(n.unsigned_abs(), d as u128) as i128;
+        Self(n / g, d / g)
+    }
+    fn int(n: i64) -> Self {
+        Self(n as i128, 1)
+    }
+    fn ceil(self) -> i128 {
+        -((-self.0).div_euclid(self.1))
+    }
+    fn add(self, o: Self) -> Self {
+        Self::new(self.0 * o.1 + o.0 * self.1, self.1 * o.1)
+    }
+    fn sub(self, o: Self) -> Self {
+        Self::new(self.0 * o.1 - o.0 * self.1, self.1 * o.1)
+    }
+    fn mul(self, o: Self) -> Self {
+        Self::new(self.0 * o.0, self.1 * o.1)
+    }
+    fn div(self, o: Self) -> Self {
+        Self::new(self.0 * o.1, self.1 * o.0)
+    }
+    fn scale(self, k: i64) -> Self {
+        Self(self.0 * k as i128, self.1)
+    }
+    fn lt(self, o: Self) -> bool {
+        self.0 * o.1 < o.0 * self.1
+    }
+}
+
+#[derive(Clone, Copy)]
+struct PlgCorner {
+    x: PlgRat,
+    y: PlgRat,
+}
+
+/// Rasterize one source texel's destination footprint. The ordering is deliberately taken on
+/// the unscaled destination parallelogram and then applied to the scaled texel parallelogram:
+/// win32k classifies before dividing the edge vectors, and the nonmonotonic order that can
+/// produce is part of the measured output.
+fn plg_texel_spans(
+    pts: [(i64, i64); 3],
+    order: [usize; 4],
+    w: i64,
+    h: i64,
+    i: i64,
+    j: i64,
+) -> Vec<(i64, i64, i64)> {
+    let ((x0, y0), (x1, y1), (x2, y2)) = (pts[0], pts[1], pts[2]);
+    let (ux, uy) = (PlgRat::new((x1 - x0) as i128, w as i128), PlgRat::new((y1 - y0) as i128, w as i128));
+    let (vx, vy) = (PlgRat::new((x2 - x0) as i128, h as i128), PlgRat::new((y2 - y0) as i128, h as i128));
+    let corner = |k: usize| -> PlgCorner {
+        let (di, dj) = match k {
+            0 => (0, 0),
+            1 => (1, 0),
+            2 => (1, 1),
+            _ => (0, 1),
+        };
+        let (ii, jj) = (i + di, j + dj);
+        PlgCorner {
+            x: PlgRat::int(x0).add(ux.scale(ii)).add(vx.scale(jj)),
+            y: PlgRat::int(y0).add(uy.scale(ii)).add(vy.scale(jj)),
+        }
+    };
+    let q = [corner(0), corner(1), corner(2), corner(3)];
+    let slope_of = |a: usize, b: usize| -> Option<PlgRat> {
+        let uedge = matches!((a, b), (0, 1) | (1, 0) | (2, 3) | (3, 2));
+        let vedge = matches!((a, b), (0, 3) | (3, 0) | (1, 2) | (2, 1));
+        if uedge {
+            Some(if uy.0 != 0 { ux.div(uy) } else { PlgRat::int(0) })
+        } else if vedge {
+            Some(if vy.0 != 0 { vx.div(vy) } else { PlgRat::int(0) })
+        } else {
+            None
+        }
+    };
+    let [s0, s1, s2, s3] = order;
+    let yb = [q[s0].y.ceil(), q[s1].y.ceil(), q[s2].y.ceil(), q[s3].y.ceil()];
+    let eval = |a: usize, _b: usize, scan: i128, slope: PlgRat| -> PlgRat {
+        q[a].x.add(PlgRat(scan, 1).sub(q[a].y).mul(slope))
+    };
+    let (Some(e01), Some(e02), Some(e13), Some(e23)) = (slope_of(s0, s1), slope_of(s0, s2), slope_of(s1, s3), slope_of(s2, s3)) else {
+        return Vec::new();
+    };
+    let (mut x0, mut x1) = (eval(s0, s1, yb[0], e01), eval(s0, s2, yb[0], e02));
+    let (mut x2, mut x3) = (eval(s1, s3, yb[1], e13), eval(s2, s3, yb[2], e23));
+    let mut spans = Vec::new();
+    let mut y = yb[0];
+    while y < yb[1] {
+        let (lo, hi) = if x0.lt(x1) { (x0, x1) } else { (x1, x0) };
+        spans.push((y, lo.ceil(), hi.ceil() - lo.ceil()));
+        x0 = x0.add(e01);
+        x1 = x1.add(e02);
+        y += 1;
+    }
+    while y < yb[2] {
+        let (lo, hi) = if x2.lt(x1) { (x2, x1) } else { (x1, x2) };
+        spans.push((y, lo.ceil(), hi.ceil() - lo.ceil()));
+        x2 = x2.add(e13);
+        x1 = x1.add(e02);
+        y += 1;
+    }
+    while y < yb[3] {
+        let (lo, hi) = if x2.lt(x3) { (x2, x3) } else { (x3, x2) };
+        spans.push((y, lo.ceil(), hi.ceil() - lo.ceil()));
+        x2 = x2.add(e13);
+        x3 = x3.add(e23);
+        y += 1;
+    }
+    spans.into_iter().filter_map(|(y, x, width)| {
+        let (y, x, width) = (i64::try_from(y).ok()?, i64::try_from(x).ok()?, i64::try_from(width).ok()?);
+        (width > 0).then_some((y, x, width))
+    }).collect()
+}
+
+/// PlgBlt's forward scan conversion: every source texel is a small parallelogram, scan-converted
+/// in destination space in row-major source order. Later texels overwrite earlier ones where the
+/// integerized footprints overlap.
+fn plg_forward(
+    pts: [(i64, i64); 3],
+    sx: i64,
+    sy: i64,
+    w: i64,
+    h: i64,
+    srcw: i64,
+    srch: i64,
+    mut put: impl FnMut(i64, i64, i64, i64),
+) {
+    let ((x0, y0), (x1, y1), (x2, y2)) = (pts[0], pts[1], pts[2]);
+    if (x1 - x0) * (y2 - y0) == (y1 - y0) * (x2 - x0) {
+        return;
+    }
+    let full = [(x0, y0), (x1, y1), (x1 + x2 - x0, y1 + y2 - y0), (x2, y2)];
+    let mut order = [0usize, 1, 2, 3];
+    order.sort_by_key(|&k| (full[k].1, full[k].0));
+    let (l, t) = (sx.max(0), sy.max(0));
+    let (r, b) = ((sx + w).min(srcw), (sy + h).min(srch));
+    for syabs in t..b {
+        for sxabs in l..r {
+            let (i, j) = (sxabs - sx, syabs - sy);
+            for (y, x, width) in plg_texel_spans(pts, order, w, h, i, j) {
+                for xx in x..x + width {
+                    put(xx, y, i, j);
+                }
+            }
+        }
+    }
+}
+
 /// s * a / 255 + d * (255 - a) / 255 for one 8 bit channel
 pub fn mix(s: u32, d: u32, a: u32) -> u32 {
     hit(clause::GDI_ALPHA_ROUND);
@@ -358,117 +521,20 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                     }
                 }
             } else {
-                // win32k's scan conversion as exact-rational edge walkers, measured against
-                // the golden cases (kzwork/plg/PLG-NOTES.md): scanline spans between exact
-                // edge positions, each pixel reading the inverse affine position — plain
-                // floor of the exact continuous value, clamped to the source rectangle
-                super::approx(open::GDI_PLG_MAP)?;
-                let dd = ax * by - ay * bx;
-                if dd != 0 {
-                    #[derive(Clone, Copy)]
-                    struct Rat(i64, i64);
-                    impl Rat {
-                        fn new(n: i64, d: i64) -> Rat {
-                            if d < 0 { Rat(-n, -d) } else { Rat(n, d) }
-                        }
-                        fn floor(self) -> i64 {
-                            self.0.div_euclid(self.1)
-                        }
-                        fn ceil(self) -> i64 {
-                            -((-self.0).div_euclid(self.1))
-                        }
-                        fn add(self, o: Rat) -> Rat {
-                            Rat::new(self.0 * o.1 + o.0 * self.1, self.1 * o.1)
-                        }
-                        fn mul(self, o: Rat) -> Rat {
-                            Rat::new(self.0 * o.0, self.1 * o.1)
-                        }
-                        fn smul(self, k: i64) -> Rat {
-                            Rat(self.0 * k, self.1)
-                        }
-                        fn sub(self, o: Rat) -> Rat {
-                            Rat::new(self.0 * o.1 - o.0 * self.1, self.1 * o.1)
-                        }
-                    }
-                    // inverse affine Jacobian
-                    let (dudx, dudy) = (Rat::new(by * w, dd), Rat::new(-bx * w, dd));
-                    let (dvdx, dvdy) = (Rat::new(-ay * h, dd), Rat::new(ax * h, dd));
-                    let inverse = |px: i64, py: i64| -> (Rat, Rat) {
-                        let (dx, dy) = (px - x0, py - y0);
-                        (
-                            Rat::new((dx * by - dy * bx) * w, dd),
-                            Rat::new((dy * ax - dx * ay) * h, dd),
-                        )
-                    };
-                    let p3 = (x0 + ax + bx, y0 + ay + by);
-                    let vs = [(x0, y0), (x0 + ax, y0 + ay), (x0 + bx, y0 + by), p3];
-                    // edges in cyclic order v0-v1-v3-v2
-                    let order = [0usize, 1, 3, 2];
-                    struct Edge {
-                        top: i64,
-                        bot: i64,
-                        x0: Rat,
-                        dxdy: Rat,
-                        ue: Rat,
-                        ve: Rat,
-                        du: Rat,
-                        dv: Rat,
-                    }
-                    let mut edges: Vec<Edge> = Vec::new();
-                    for i in 0..4 {
-                        let (ca, cb) = (vs[order[i]], vs[order[(i + 1) % 4]]);
-                        if ca.1 == cb.1 { continue; }
-                        let (ca, cb) = if ca.1 < cb.1 { (ca, cb) } else { (cb, ca) };
-                        let (u0, v0) = inverse(ca.0, ca.1);
-                        let dxdy = Rat::new(cb.0 - ca.0, cb.1 - ca.1);
-                        edges.push(Edge {
-                            top: ca.1,
-                            bot: cb.1,
-                            x0: Rat(ca.0, 1),
-                            dxdy,
-                            ue: u0,
-                            ve: v0,
-                            du: dudx.mul(dxdy).add(dudy),
-                            dv: dvdx.mul(dxdy).add(dvdy),
-                        });
-                    }
-                    if edges.is_empty() {
-                        out.push("ret 1".into());
-                        return Ok(true);
-                    }
-                    let ytop = edges.iter().map(|e| e.top).min().unwrap();
-                    let ybot = edges.iter().map(|e| e.bot).max().unwrap();
-                    for y in ytop..=ybot {
-                        let mut spans: Vec<(Rat, Rat, Rat)> = Vec::new();
-                        for e in &edges {
-                            if e.top <= y && y < e.bot {
-                                let t = y - e.top;
-                                spans.push((
-                                    e.x0.add(e.dxdy.smul(t)),
-                                    e.ue.add(e.du.smul(t)),
-                                    e.ve.add(e.dv.smul(t)),
-                                ));
-                            }
-                        }
-                        if spans.len() >= 2 {
-                            spans.sort_by(|a, b| (a.0.0 * b.0.1).cmp(&(b.0.0 * a.0.1)));
-                            let (xl, ue, ve) = spans[0];
-                            let xr = spans[1].0;
-                            let xstart = xl.ceil();
-                            let xend = xr.ceil();
-                            if xstart < xend {
-                                let xoff = Rat(xstart, 1).sub(xl);
-                                let u0 = ue.add(dudx.mul(xoff));
-                                let v0 = ve.add(dvdx.mul(xoff));
-                                for i in 0..(xend - xstart) {
-                                    let u = u0.add(dudx.smul(i)).floor().clamp(0, w - 1);
-                                    let v = v0.add(dvdx.smul(i)).floor().clamp(0, h - 1);
-                                    put(xstart + i, y, u, v);
-                                }
-                            }
-                        }
-                    }
-                }
+                // win32k's scan conversion is forward, not pointwise inverse: every source
+                // texel is its own small parallelogram, rasterized in destination space in
+                // row-major source order; overlaps are overwritten by the later texel
+                hit(clause::GDI_PLG_FORWARD);
+                plg_forward(
+                    [(x0, y0), (x0 + ax, y0 + ay), (x0 + bx, y0 + by)],
+                    sx,
+                    sy,
+                    w,
+                    h,
+                    i64::from(s.s.w),
+                    i64::from(s.s.h),
+                    |x, y, u, v| put(x, y, u, v),
+                );
             }
 
             out.push("ret 1".into());
