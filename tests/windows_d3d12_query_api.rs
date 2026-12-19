@@ -1,0 +1,492 @@
+//! D3D12 WARP occlusion-query heap creation and command-list recording.
+//!
+//! DXGI and D3D12 are loaded dynamically; the query is recorded and the list
+//! closed, but never submitted, so no queue, render target, or draw is needed.
+
+#![cfg(windows)]
+
+use std::{
+    ffi::c_void,
+    mem::{align_of, offset_of, size_of, transmute},
+    ptr,
+};
+
+type HResult = i32;
+const DXGI_ERROR_NOT_FOUND: HResult = 0x887a_0002u32 as i32;
+const DXGI_ERROR_UNSUPPORTED: HResult = 0x887a_0004u32 as i32;
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct Guid {
+    data1: u32,
+    data2: u16,
+    data3: u16,
+    data4: [u8; 8],
+}
+
+const IID_DXGI_FACTORY4: Guid = Guid {
+    data1: 0x1bc6_ea02,
+    data2: 0xef36,
+    data3: 0x464f,
+    data4: [0xbf, 0x0c, 0x21, 0xca, 0x39, 0xe5, 0x16, 0x8a],
+};
+const IID_DXGI_ADAPTER: Guid = Guid {
+    data1: 0x2903_8f61,
+    data2: 0x3839,
+    data3: 0x4626,
+    data4: [0x91, 0xfd, 0x08, 0x68, 0x79, 0x01, 0x1a, 0x05],
+};
+const IID_D3D12_DEVICE: Guid = Guid {
+    data1: 0x1898_19f1,
+    data2: 0x1db6,
+    data3: 0x4b57,
+    data4: [0xbe, 0x54, 0x18, 0x21, 0x33, 0x9b, 0x85, 0xf7],
+};
+const IID_D3D12_QUERY_HEAP: Guid = Guid {
+    data1: 0x0d96_58ae,
+    data2: 0xed45,
+    data3: 0x469e,
+    data4: [0xa6, 0x1d, 0x97, 0x0e, 0xc5, 0x83, 0xca, 0xb4],
+};
+const IID_D3D12_RESOURCE: Guid = Guid {
+    data1: 0x6964_42be,
+    data2: 0xa72e,
+    data3: 0x4059,
+    data4: [0xbc, 0x79, 0x5b, 0x5c, 0x98, 0x04, 0x0f, 0xad],
+};
+const IID_D3D12_COMMAND_ALLOCATOR: Guid = Guid {
+    data1: 0x6102_dee4,
+    data2: 0xaf59,
+    data3: 0x4b09,
+    data4: [0xb9, 0x99, 0xb4, 0x4d, 0x73, 0xf0, 0x9b, 0x24],
+};
+const IID_D3D12_GRAPHICS_COMMAND_LIST: Guid = Guid {
+    data1: 0x5b16_0d0f,
+    data2: 0xac1b,
+    data3: 0x4185,
+    data4: [0x8b, 0xa8, 0xb3, 0xae, 0x42, 0xa5, 0xa4, 0x55],
+};
+
+#[link(name = "kernel32")]
+unsafe extern "system" {
+    fn LoadLibraryA(name: *const u8) -> *mut c_void;
+    fn GetProcAddress(module: *mut c_void, name: *const u8) -> *mut c_void;
+    fn FreeLibrary(module: *mut c_void) -> i32;
+}
+
+struct Module(*mut c_void);
+
+impl Module {
+    fn load(name: &'static [u8], description: &str) -> Option<Self> {
+        // SAFETY: `name` is a nul-terminated DLL name.
+        let module = unsafe { LoadLibraryA(name.as_ptr()) };
+        if module.is_null() {
+            eprintln!("skipped: {description} is unavailable");
+            None
+        } else {
+            Some(Self(module))
+        }
+    }
+
+    fn proc(&self, name: &'static [u8]) -> Option<*mut c_void> {
+        // SAFETY: this module is live and `name` is a nul-terminated export name.
+        let address = unsafe { GetProcAddress(self.0, name.as_ptr()) };
+        (!address.is_null()).then_some(address)
+    }
+}
+
+impl Drop for Module {
+    fn drop(&mut self) {
+        // SAFETY: this handle came from LoadLibraryA and is released exactly once.
+        unsafe { FreeLibrary(self.0) };
+    }
+}
+
+/// Owns one COM interface reference returned by an API call.
+struct ComPtr(*mut c_void);
+
+impl ComPtr {
+    fn null() -> Self {
+        Self(ptr::null_mut())
+    }
+
+    fn as_mut_ptr(&mut self) -> *mut *mut c_void {
+        &mut self.0
+    }
+
+    fn as_ptr(&self) -> *mut c_void {
+        self.0
+    }
+
+    fn is_null(&self) -> bool {
+        self.0.is_null()
+    }
+}
+
+impl Drop for ComPtr {
+    fn drop(&mut self) {
+        if !self.0.is_null() {
+            // SAFETY: this guard owns a live COM reference; IUnknown::Release is slot 2.
+            unsafe {
+                let vtable = *(self.0 as *mut *const *const c_void);
+                let release: unsafe extern "system" fn(*mut c_void) -> u32 =
+                    transmute(*vtable.add(2));
+                release(self.0);
+            }
+        }
+    }
+}
+
+/// D3D12_QUERY_HEAP_DESC as declared in d3d12.h.
+#[repr(C)]
+struct QueryHeapDesc {
+    type_: i32,
+    count: u32,
+    node_mask: u32,
+}
+
+/// D3D12_HEAP_PROPERTIES as declared in d3d12.h.
+#[repr(C)]
+struct HeapProperties {
+    type_: i32,
+    cpu_page_property: i32,
+    memory_pool_preference: i32,
+    creation_node_mask: u32,
+    visible_node_mask: u32,
+}
+
+#[repr(C)]
+struct SampleDesc {
+    count: u32,
+    quality: u32,
+}
+
+/// D3D12_RESOURCE_DESC as declared in d3d12.h.
+#[repr(C)]
+struct ResourceDesc {
+    dimension: i32,
+    alignment: u64,
+    width: u64,
+    height: u32,
+    depth_or_array_size: u16,
+    mip_levels: u16,
+    format: i32,
+    sample_desc: SampleDesc,
+    layout: i32,
+    flags: i32,
+}
+
+type CreateFactory = unsafe extern "system" fn(*const Guid, *mut *mut c_void) -> HResult;
+type EnumWarpAdapter =
+    unsafe extern "system" fn(*mut c_void, *const Guid, *mut *mut c_void) -> HResult;
+type CreateD3d12 =
+    unsafe extern "system" fn(*mut c_void, u32, *const Guid, *mut *mut c_void) -> HResult;
+type CreateQueryHeap = unsafe extern "system" fn(
+    *mut c_void,
+    *const QueryHeapDesc,
+    *const Guid,
+    *mut *mut c_void,
+) -> HResult;
+type CreateCommittedResource = unsafe extern "system" fn(
+    *mut c_void,
+    *const HeapProperties,
+    u32,
+    *const ResourceDesc,
+    u32,
+    *const c_void,
+    *const Guid,
+    *mut *mut c_void,
+) -> HResult;
+type CreateCommandAllocator =
+    unsafe extern "system" fn(*mut c_void, i32, *const Guid, *mut *mut c_void) -> HResult;
+type CreateCommandList = unsafe extern "system" fn(
+    *mut c_void,
+    u32,
+    i32,
+    *mut c_void,
+    *mut c_void,
+    *const Guid,
+    *mut *mut c_void,
+) -> HResult;
+type BeginOrEndQuery = unsafe extern "system" fn(*mut c_void, *mut c_void, i32, u32);
+type ResolveQueryData =
+    unsafe extern "system" fn(*mut c_void, *mut c_void, i32, u32, u32, *mut c_void, u64);
+type Close = unsafe extern "system" fn(*mut c_void) -> HResult;
+
+/// Holds all live runtime modules and COM objects for the recording fixture.
+///
+/// COM fields precede module fields so interfaces are released before their
+/// dynamically loaded runtimes are unloaded.
+struct OcclusionQueryFixture {
+    _factory: ComPtr,
+    _adapter: ComPtr,
+    _device: ComPtr,
+    _query_heap: ComPtr,
+    _resolve_target: ComPtr,
+    _allocator: ComPtr,
+    command_list: ComPtr,
+    begin_query: BeginOrEndQuery,
+    end_query: BeginOrEndQuery,
+    resolve_query_data: ResolveQueryData,
+    close: Close,
+    _d3d12: Module,
+    _dxgi: Module,
+}
+
+impl OcclusionQueryFixture {
+    fn new() -> Option<Self> {
+        let d3d12 = Module::load(b"d3d12.dll\0", "optional d3d12.dll")?;
+        let Some(create_d3d12_address) = d3d12.proc(b"D3D12CreateDevice\0") else {
+            eprintln!("skipped: D3D12CreateDevice export is unavailable");
+            return None;
+        };
+        let dxgi = Module::load(b"dxgi.dll\0", "optional dxgi.dll")?;
+        let Some(create_factory_address) = dxgi.proc(b"CreateDXGIFactory1\0") else {
+            eprintln!("skipped: CreateDXGIFactory1 export is unavailable");
+            return None;
+        };
+
+        // SAFETY: these addresses are documented exports with the Windows system ABI.
+        let create_d3d12: CreateD3d12 = unsafe { transmute(create_d3d12_address) };
+        // SAFETY: CreateDXGIFactory1 has this signature in dxgi.h.
+        let create_factory: CreateFactory = unsafe { transmute(create_factory_address) };
+
+        let mut factory = ComPtr::null();
+        // SAFETY: request IDXGIFactory4 and provide writable output storage.
+        let hr = unsafe { create_factory(&IID_DXGI_FACTORY4, factory.as_mut_ptr()) };
+        assert!(hr >= 0, "CreateDXGIFactory1 failed: HRESULT {hr:#010x}");
+        assert!(!factory.is_null(), "CreateDXGIFactory1 returned null");
+
+        // IDXGIFactory4::EnumWarpAdapter is slot 27 in dxgi.h.
+        let factory_vtable = unsafe { *(factory.as_ptr() as *mut *const *const c_void) };
+        // SAFETY: slot 27 has EnumWarpAdapter's documented signature.
+        let enum_warp_adapter: EnumWarpAdapter = unsafe { transmute(*factory_vtable.add(27)) };
+        let mut adapter = ComPtr::null();
+        // SAFETY: request IDXGIAdapter and provide writable output storage.
+        let hr =
+            unsafe { enum_warp_adapter(factory.as_ptr(), &IID_DXGI_ADAPTER, adapter.as_mut_ptr()) };
+        if hr == DXGI_ERROR_NOT_FOUND || hr == DXGI_ERROR_UNSUPPORTED {
+            eprintln!("skipped: DXGI reports that the WARP adapter is unavailable");
+            return None;
+        }
+        assert_eq!(hr, 0, "EnumWarpAdapter failed: HRESULT {hr:#010x}");
+        assert!(!adapter.is_null(), "EnumWarpAdapter returned null");
+
+        let mut device = ComPtr::null();
+        // SAFETY: request a feature-level 11.0 D3D12 device on the WARP adapter.
+        let hr = unsafe {
+            create_d3d12(
+                adapter.as_ptr(),
+                0xb000, // D3D_FEATURE_LEVEL_11_0
+                &IID_D3D12_DEVICE,
+                device.as_mut_ptr(),
+            )
+        };
+        if hr == DXGI_ERROR_UNSUPPORTED {
+            eprintln!("skipped: D3D12 is unsupported by the available WARP runtime");
+            return None;
+        }
+        assert_eq!(hr, 0, "D3D12CreateDevice(WARP) failed: HRESULT {hr:#010x}");
+        assert!(!device.is_null(), "D3D12CreateDevice returned null");
+
+        let device_vtable = unsafe { *(device.as_ptr() as *mut *const *const c_void) };
+
+        // ID3D12Device::CreateQueryHeap is slot 39. d3d12.h declares
+        // HRESULT(desc, REFIID, void**) with D3D12_QUERY_HEAP_DESC by pointer.
+        // SAFETY: slot 39 and this signature match ID3D12Device in d3d12.h.
+        let create_query_heap: CreateQueryHeap = unsafe { transmute(*device_vtable.add(39)) };
+        let query_heap_desc = QueryHeapDesc {
+            type_: 0, // D3D12_QUERY_HEAP_TYPE_OCCLUSION
+            count: 1,
+            node_mask: 0,
+        };
+        let mut query_heap = ComPtr::null();
+        // SAFETY: this is a valid single-slot occlusion heap on the single-node WARP device.
+        let hr = unsafe {
+            create_query_heap(
+                device.as_ptr(),
+                &query_heap_desc,
+                &IID_D3D12_QUERY_HEAP,
+                query_heap.as_mut_ptr(),
+            )
+        };
+        assert_eq!(
+            hr, 0,
+            "CreateQueryHeap(OCCLUSION) failed: HRESULT {hr:#010x}"
+        );
+        assert!(!query_heap.is_null(), "CreateQueryHeap returned null");
+
+        // Create a readback-heap buffer in COPY_DEST for the 64-bit query result.
+        // ID3D12Device::CreateCommittedResource is vtable slot 27.
+        let create_committed_resource: CreateCommittedResource =
+            unsafe { transmute(*device_vtable.add(27)) };
+        let heap_properties = HeapProperties {
+            type_: 3, // D3D12_HEAP_TYPE_READBACK
+            cpu_page_property: 0,
+            memory_pool_preference: 0,
+            creation_node_mask: 1,
+            visible_node_mask: 1,
+        };
+        let resolve_target_desc = ResourceDesc {
+            dimension: 1, // D3D12_RESOURCE_DIMENSION_BUFFER
+            alignment: 0,
+            width: 8,
+            height: 1,
+            depth_or_array_size: 1,
+            mip_levels: 1,
+            format: 0, // DXGI_FORMAT_UNKNOWN
+            sample_desc: SampleDesc {
+                count: 1,
+                quality: 0,
+            },
+            layout: 1, // D3D12_TEXTURE_LAYOUT_ROW_MAJOR
+            flags: 0,
+        };
+        let mut resolve_target = ComPtr::null();
+        let hr = unsafe {
+            create_committed_resource(
+                device.as_ptr(),
+                &heap_properties,
+                0, // D3D12_HEAP_FLAG_NONE
+                &resolve_target_desc,
+                0x400, // D3D12_RESOURCE_STATE_COPY_DEST
+                ptr::null(),
+                &IID_D3D12_RESOURCE,
+                resolve_target.as_mut_ptr(),
+            )
+        };
+        assert_eq!(
+            hr, 0,
+            "CreateCommittedResource(READBACK query result) failed: HRESULT {hr:#010x}"
+        );
+        assert!(
+            !resolve_target.is_null(),
+            "CreateCommittedResource succeeded with a null resolve target"
+        );
+
+        // ID3D12Device::CreateCommandAllocator and CreateCommandList are slots
+        // 9 and 12, respectively; both signatures match d3d12.h.
+        // SAFETY: device slots 9 and 12 have the documented creation signatures.
+        let create_allocator: CreateCommandAllocator = unsafe { transmute(*device_vtable.add(9)) };
+        let create_command_list: CreateCommandList = unsafe { transmute(*device_vtable.add(12)) };
+        let mut allocator = ComPtr::null();
+        // SAFETY: create a DIRECT allocator with its matching IID.
+        let hr = unsafe {
+            create_allocator(
+                device.as_ptr(),
+                0, // D3D12_COMMAND_LIST_TYPE_DIRECT
+                &IID_D3D12_COMMAND_ALLOCATOR,
+                allocator.as_mut_ptr(),
+            )
+        };
+        assert_eq!(
+            hr, 0,
+            "CreateCommandAllocator(DIRECT) failed: HRESULT {hr:#010x}"
+        );
+        assert!(!allocator.is_null(), "CreateCommandAllocator returned null");
+
+        let mut command_list = ComPtr::null();
+        // SAFETY: create an open DIRECT graphics list backed by the live allocator.
+        let hr = unsafe {
+            create_command_list(
+                device.as_ptr(),
+                0,
+                0, // D3D12_COMMAND_LIST_TYPE_DIRECT
+                allocator.as_ptr(),
+                ptr::null_mut(), // optional initial pipeline state
+                &IID_D3D12_GRAPHICS_COMMAND_LIST,
+                command_list.as_mut_ptr(),
+            )
+        };
+        assert_eq!(
+            hr, 0,
+            "CreateCommandList(DIRECT) failed: HRESULT {hr:#010x}"
+        );
+        assert!(!command_list.is_null(), "CreateCommandList returned null");
+
+        let command_list_vtable = unsafe { *(command_list.as_ptr() as *mut *const *const c_void) };
+        // ID3D12GraphicsCommandList::BeginQuery and EndQuery are slots 52 and
+        // 53; both are void(this, ID3D12QueryHeap*, D3D12_QUERY_TYPE, UINT).
+        // SAFETY: these slots and their parameter order match d3d12.h.
+        let begin_query: BeginOrEndQuery = unsafe { transmute(*command_list_vtable.add(52)) };
+        let end_query: BeginOrEndQuery = unsafe { transmute(*command_list_vtable.add(53)) };
+        // ResolveQueryData follows EndQuery at slot 54.
+        let resolve_query_data: ResolveQueryData =
+            unsafe { transmute(*command_list_vtable.add(54)) };
+        // ID3D12GraphicsCommandList::Close is slot 9 and returns HRESULT.
+        // SAFETY: slot 9 has the documented Close signature.
+        let close: Close = unsafe { transmute(*command_list_vtable.add(9)) };
+
+        Some(Self {
+            _factory: factory,
+            _adapter: adapter,
+            _device: device,
+            _query_heap: query_heap,
+            _resolve_target: resolve_target,
+            _allocator: allocator,
+            command_list,
+            begin_query,
+            end_query,
+            resolve_query_data,
+            close,
+            _d3d12: d3d12,
+            _dxgi: dxgi,
+        })
+    }
+
+    fn record_and_close(&self) {
+        // The list is open, the heap contains query index zero, and occlusion
+        // queries can be recorded without a render target or draw call.
+        // SAFETY: the pointers and enum/index values describe the created heap.
+        unsafe {
+            (self.begin_query)(
+                self.command_list.as_ptr(),
+                self._query_heap.as_ptr(),
+                0, // D3D12_QUERY_TYPE_OCCLUSION
+                0,
+            );
+            (self.end_query)(
+                self.command_list.as_ptr(),
+                self._query_heap.as_ptr(),
+                0, // D3D12_QUERY_TYPE_OCCLUSION
+                0,
+            );
+            (self.resolve_query_data)(
+                self.command_list.as_ptr(),
+                self._query_heap.as_ptr(),
+                0, // D3D12_QUERY_TYPE_OCCLUSION
+                0, // start query index
+                1, // resolve one query
+                self._resolve_target.as_ptr(),
+                0, // destination buffer offset (8-byte aligned)
+            );
+        }
+
+        // Close the recorded list without submitting it to a command queue.
+        // SAFETY: this is the newly created, still-open graphics command list.
+        let hr = unsafe { (self.close)(self.command_list.as_ptr()) };
+        assert_eq!(
+            hr, 0,
+            "ID3D12GraphicsCommandList::Close failed: HRESULT {hr:#010x}"
+        );
+    }
+}
+
+#[test]
+fn d3d12_warp_occlusion_query_heap_and_recording() {
+    // Verify the descriptor's C ABI layout used by ID3D12Device::CreateQueryHeap.
+    assert_eq!(size_of::<QueryHeapDesc>(), 12);
+    assert_eq!(align_of::<QueryHeapDesc>(), 4);
+    assert_eq!(offset_of!(QueryHeapDesc, type_), 0);
+    assert_eq!(offset_of!(QueryHeapDesc, count), 4);
+    assert_eq!(offset_of!(QueryHeapDesc, node_mask), 8);
+    assert_eq!(size_of::<HeapProperties>(), 20);
+    assert_eq!(align_of::<HeapProperties>(), 4);
+    assert_eq!(size_of::<SampleDesc>(), 8);
+    assert_eq!(size_of::<ResourceDesc>(), 56);
+    assert_eq!(align_of::<ResourceDesc>(), 8);
+
+    if let Some(fixture) = OcclusionQueryFixture::new() {
+        fixture.record_and_close();
+    }
+}
