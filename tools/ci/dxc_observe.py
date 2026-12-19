@@ -1,11 +1,11 @@
-"""Run the detached DXC CPU observation with the exact official Windows package."""
+"""Run the native DXC integration tests with the exact official Windows package."""
 
 import argparse
 import hashlib
 import io
 import json
+import os
 from pathlib import Path
-import re
 import struct
 import subprocess
 import tempfile
@@ -19,7 +19,13 @@ SIZE = 32_522_444
 DIGEST = "c3a3a2ae487b80907671eb2b141749a875fe316f50de228d1bf20eb96374f113"
 URL = f"https://github.com/microsoft/DirectXShaderCompiler/releases/download/{PIN}/dxc_2026_11_26.zip"
 MACHINES = {"x86": (0x014c, 0x010b, 32), "x64": (0x8664, 0x020b, 64)}
-HERE = Path(__file__).resolve()
+ROOT = Path(__file__).resolve().parents[2]
+TARGETS = {"x86": "i686-pc-windows-msvc", "x64": "x86_64-pc-windows-msvc"}
+TESTS = {
+    "windows_dxc_api": "dxc_compiler3_compile_returns_a_successful_object_blob",
+    "windows_dxc_utils_api": "dxc_utils_create_and_convert_encoded_blobs",
+    "windows_dxc_pdb_api": "dxc_pdb_utils2_reads_compiler_metadata",
+}
 
 
 def sha(data):
@@ -62,43 +68,8 @@ def unpack(data, arch, root):
     return {name: sha(image) for name, image in binaries.items()}
 
 
-def parse(stdout, arch):
-    if len(stdout) > 2048 or not stdout.endswith(b"\n"):
-        raise ValueError("unexpected stdout size or framing")
-    rows = stdout.decode("ascii").replace("\r\n", "\n").split("\n")[:-1]
-    bits = MACHINES[arch][2]
-    if (len(rows) != 7 or rows[0] != f"dxc-observation-v1 {bits}"
-            or rows[1] != "blob utf16 1 3042" or rows[-1] != "done"):
-        raise ValueError("invalid independent DXC receipt")
-    fields = []
-    for i, line in enumerate((rows[2], rows[5]), 1):
-        match = re.fullmatch(rf"pdb v{i} sources 1 entry main target ps_6_0 full ([01])", line)
-        if not match:
-            raise ValueError("missing or invalid PDB facts")
-        fields.append({"interface": f"v{i}", "source_count": 1, "entry": "main",
-                       "target": "ps_6_0", "full_pdb": match[1] == "1"})
-    metadata = re.fullmatch(r"pdb v1 metadata (\d+) (\d+) (\d+) (\d+) (\d+) (\d+)", rows[3])
-    if not metadata or not all(0 < int(x) <= 64 for x in metadata.groups()[:4]) or int(metadata[5]) == 0:
-        raise ValueError("missing checked v1 source, argument, version or hash metadata")
-    if rows[4] != "pdb v1 unsupported 80004001":
-        raise ValueError("missing explicit E_NOTIMPL checks for five legacy methods")
-    return {"legacy_counts_and_version": list(map(int, metadata.groups())),
-            "legacy_mutators_hresult": "80004001", "arch_bits": bits, "utf16": {"length": 1, "first_code_unit": 0x3042}, "pdb": fields}
-
 
 class SelfCheck(unittest.TestCase):
-    raw = (b"dxc-observation-v1 64\nblob utf16 1 3042\n"
-           b"pdb v1 sources 1 entry main target ps_6_0 full 0\n"
-           b"pdb v1 metadata 2 10 5 1 1 10\npdb v1 unsupported 80004001\n"
-           b"pdb v2 sources 1 entry main target ps_6_0 full 1\ndone\n")
-
-    def test_exact_receipt(self):
-        self.assertEqual(parse(self.raw, "x64")["pdb"][1]["full_pdb"], True)
-        for bad in (self.raw[:-1], self.raw.replace(b"v1 64", b"v1 32"),
-                    self.raw.replace(b"3042", b"3041"), self.raw.replace(b"pdb v2", b"pdb v1")):
-            with self.assertRaises(ValueError):
-                parse(bad, "x64")
-
     def test_explicit_machine_check(self):
         data = bytearray(96)
         data[:2], data[64:68] = b"MZ", b"PE\0\0"
@@ -131,21 +102,33 @@ def main():
         with urlopen(URL, timeout=40) as response:
             data = response.read(SIZE + 1)
         hashes = unpack(data, args.arch, root)
-        source = HERE.parents[2] / "tests/dxc_observe.cpp"
+        source = ROOT / "tests/dxc_observe.cpp"
+        triple = TARGETS[args.arch]
+        subprocess.run(["rustup", "target", "add", triple], cwd=ROOT, check=True, timeout=120)
         with tempfile.TemporaryDirectory(dir=root) as output:
             exe = Path(output) / "dxc-observe.exe"
             subprocess.run(["cl", "/nologo", "/std:c++17", "/W4", "/WX", "/EHsc",
                             f"/I{root}", f"/Fe:{exe}", str(source), "oleaut32.lib"],
                            cwd=output, check=True, timeout=35)
             verify_pe(exe.read_bytes(), args.arch, dll=False)
-            result = subprocess.run([str(exe), str(root / "dxil.dll"), str(root / "dxcompiler.dll")],
-                                    cwd=output, capture_output=True, check=False, timeout=25)
-            if result.returncode or result.stderr:
-                raise ValueError(f"DXC probe failed ({result.returncode}): {result.stderr.decode('ascii', errors='replace')[:300]}")
-            row = parse(result.stdout, args.arch)
-            row.update({"pin": PIN, "archive_sha256": DIGEST, "dll_sha256": hashes,
-                        "stdout_sha256": sha(result.stdout)})
-            print("dxc_cpu_observation " + json.dumps(row, sort_keys=True))
+            env = dict(os.environ, KZ_DXC_PROBE=str(exe), KZ_DXIL=str(root / "dxil.dll"),
+                       KZ_DXCOMPILER=str(root / "dxcompiler.dll"))
+            for source, name in TESTS.items():
+                test = Path(output) / (source + ".exe")
+                subprocess.run(["rustc", "--edition=2024", "--test", "--target", triple,
+                                "-o", str(test), f"tests/{source}.rs"],
+                               cwd=ROOT, check=True, timeout=35)
+                verify_pe(test.read_bytes(), args.arch, dll=False)
+                listed = subprocess.check_output([str(test), "--list", "--format", "terse"],
+                                                 cwd=output, env=env, timeout=15, text=True)
+                if listed.splitlines() != [f"{name}: test"]:
+                    raise ValueError(f"unexpected native test inventory for {source}: {listed[:300]}")
+                subprocess.run([str(test), name, "--exact", "--nocapture"], cwd=output, env=env,
+                               check=True, timeout=25)
+            print("dxc_native_tests " + json.dumps({
+                "arch_bits": MACHINES[args.arch][2], "pin": PIN, "archive_sha256": DIGEST,
+                "dll_sha256": hashes, "passed": list(TESTS.values()),
+            }, sort_keys=True))
 
 
 if __name__ == "__main__":

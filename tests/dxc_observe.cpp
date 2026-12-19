@@ -120,7 +120,7 @@ static bool v1_detail(IDxcPdbUtils *p, IDxcCompiler3 *c, IDxcResult *r, std::str
     return true;
 }
 
-static bool observe(DxcCreateInstanceProc f) {
+static bool observe_utf16(DxcCreateInstanceProc f) {
     ComPtr<IDxcUtils> utils;
     CHECK(make(f, CLSID_DxcUtils, utils));
     const unsigned char input[]{0xe3, 0x81, 0x82, 0};
@@ -130,7 +130,10 @@ static bool observe(DxcCreateInstanceProc f) {
     CHECK(SUCCEEDED(utils->GetBlobAsUtf16(utf8.Get(), utf16.GetAddressOf())));
     CHECK(wide_equal(utf16.Get(), L"\x3042"));
     std::puts("blob utf16 1 3042");
+    return true;
+}
 
+static bool observe_shader(DxcCreateInstanceProc f, bool pdb_checks) {
     ComPtr<IDxcCompiler3> compiler;
     CHECK(make(f, CLSID_DxcCompiler, compiler));
     const char src[] = "float4 main() : SV_Target { return float4(KZ_COLOR,0,0,1); }\n";
@@ -143,6 +146,10 @@ static bool observe(DxcCreateInstanceProc f) {
 
     ComPtr<IDxcBlob> object, pdb;
     CHECK(SUCCEEDED(result->GetOutput(DXC_OUT_OBJECT, IID_PPV_ARGS(object.GetAddressOf()), nullptr)) && object.Get() && object->GetBufferSize());
+    CHECK(object->GetBufferPointer() && object->GetBufferSize() >= 4
+          && std::memcmp(object->GetBufferPointer(), "DXBC", 4) == 0);
+    std::puts("shader object 1");
+    if (!pdb_checks) return true;
     CHECK(SUCCEEDED(result->GetOutput(DXC_OUT_PDB, IID_PPV_ARGS(pdb.GetAddressOf()), nullptr)) && pdb.Get() && pdb->GetBufferSize());
 
     ComPtr<IDxcPdbUtils> v1;
@@ -152,7 +159,8 @@ static bool observe(DxcCreateInstanceProc f) {
     CHECK(SUCCEEDED(v1->GetSourceCount(&n1)) && n1 == 1);
     CHECK(bstr_equal(&IDxcPdbUtils::GetEntryPoint, v1.Get(), L"main"));
     CHECK(bstr_equal(&IDxcPdbUtils::GetTargetProfile, v1.Get(), L"ps_6_0"));
-    std::printf("pdb v1 sources %u entry main target ps_6_0 full %u\n", n1, v1->IsFullPDB() ? 1u : 0u);
+    CHECK(v1->IsFullPDB());
+    std::puts("pdb v1 1");
 
     CHECK(v1_detail(v1.Get(), compiler.Get(), result.Get(), std::string_view(src, sizeof src - 1)));
 
@@ -164,7 +172,8 @@ static bool observe(DxcCreateInstanceProc f) {
     ComPtr<IDxcBlobWide> entry, profile;
     CHECK(SUCCEEDED(v2->GetEntryPoint(entry.GetAddressOf())) && wide_equal(entry.Get(), L"main"));
     CHECK(SUCCEEDED(v2->GetTargetProfile(profile.GetAddressOf())) && wide_equal(profile.Get(), L"ps_6_0"));
-    std::printf("pdb v2 sources %u entry main target ps_6_0 full %u\n", n2, v2->IsFullPDB() ? 1u : 0u);
+    CHECK(v2->IsFullPDB());
+    std::puts("pdb v2 1");
     return true;
 }
 
@@ -176,7 +185,9 @@ static bool loaded_from(HMODULE module, const wchar_t *expected) {
 }
 
 int wmain(int argc, wchar_t **argv) {
-    if (argc != 3) return 2;
+    if (argc != 4) return 2;
+    const std::wstring_view test(argv[3]);
+    if (test != L"shader" && test != L"utf16" && test != L"pdb") return 2;
     constexpr DWORD flags = LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_SYSTEM32;
     HMODULE validator = LoadLibraryExW(argv[1], nullptr, flags);
     if (!validator || !loaded_from(validator, argv[1])) return 3;
@@ -187,8 +198,8 @@ int wmain(int argc, wchar_t **argv) {
     DxcCreateInstanceProc fn = nullptr;
     static_assert(sizeof sym == sizeof fn);
     std::memcpy(&fn, &sym, sizeof fn);
-    std::printf("dxc-observation-v1 %u\n", static_cast<unsigned>(sizeof(void *) * 8));
-    const bool ok = fn && observe(fn);
+    std::printf("dxc test %u\n", static_cast<unsigned>(sizeof(void *) * 8));
+    const bool ok = fn && (test == L"utf16" ? observe_utf16(fn) : observe_shader(fn, test == L"pdb"));
     const bool compiler_released = FreeLibrary(dll) != FALSE;
     const bool validator_released = FreeLibrary(validator) != FALSE;
     if (!ok || !compiler_released || !validator_released) return 4;

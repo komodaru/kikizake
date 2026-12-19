@@ -26,3 +26,21 @@ unexpected_cfgs = { level = "warn", check-cfg = ['cfg(kani)'] }
 [lints.clippy]
 unwrap_used = "deny"
 expect_used = "deny"
+
+[features]
+pinned-dxc-tests = []
+
+[[test]]
+name = "windows_dxc_api"
+path = "tests/windows_dxc_api.rs"
+required-features = ["pinned-dxc-tests"]
+
+[[test]]
+name = "windows_dxc_utils_api"
+path = "tests/windows_dxc_utils_api.rs"
+required-features = ["pinned-dxc-tests"]
+
+[[test]]
+name = "windows_dxc_pdb_api"
+path = "tests/windows_dxc_pdb_api.rs"
+required-features = ["pinned-dxc-tests"]
