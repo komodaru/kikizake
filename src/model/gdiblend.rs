@@ -588,7 +588,7 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                 // win32k's scan conversion is forward, not pointwise inverse: every source
                 // texel is its own small parallelogram, rasterized in destination space in
                 // row-major source order; overlaps are overwritten by the later texel
-                super::approx(open::GDI_PLG_MAP)?;
+                hit(clause::GDI_PLG_FORWARD);
                 // (an overflow of the parallelogram's arithmetic writes no more)
                 let _ = plg_forward(
                     [(x0, y0), (p2, p3), (p4, p5)],
