@@ -80,6 +80,29 @@ jobs:
             "out/msvc_$name.exe" > "$name.txt"
             diff --strip-trailing-cr -u "golden/$name/stdout.txt" "$name.txt"
           done
+      - name: Compile geometric pen observation with the Windows SDK
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft && github.head_ref == 'dot/extpen-observation' && github.event.pull_request.head.repo.full_name == github.repository && github.run_attempt == '1' }}
+        shell: cmd
+        run: |
+          call "%KZ_VS%\Common7\Tools\VsDevCmd.bat" -arch=${{ matrix.target }} -host_arch=x64
+          if errorlevel 1 exit /b 1
+          cl /nologo /std:c++17 /W4 /WX /EHsc /Fo:out\extpen-observe.obj /Fe:out\extpen-observe.exe tests\extpen_observe.cpp gdi32.lib
+      - name: Record solid and dashed pen behavior
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft && github.head_ref == 'dot/extpen-observation' && github.event.pull_request.head.repo.full_name == github.repository && github.run_attempt == '1' }}
+        shell: bash
+        env:
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python -B -m unittest discover -s tests -p extpen_observe.py
+          python -B tests/extpen_observe.py --bits ${{ matrix.bits }} --out extpen-receipt --tested "$GITHUB_SHA" --head "$PR_HEAD" out/extpen-observe.exe
+      - name: Attach the independent geometric pen receipt
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft && github.head_ref == 'dot/extpen-observation' && github.event.pull_request.head.repo.full_name == github.repository && github.run_attempt == '1' }}
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: windows-extpen-observation-${{ matrix.bits }}
+          path: extpen-receipt/
+          if-no-files-found: error
+
 
   test:
     runs-on: ubuntu-24.04
