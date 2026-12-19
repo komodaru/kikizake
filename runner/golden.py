@@ -46,11 +46,21 @@ def read(p):
 
 def measurement_error(directory):
     stdout = os.path.join(directory, "stdout.txt")
-    if not os.path.isfile(stdout) or os.stat(stdout).st_size == 0:
+    size = os.stat(stdout).st_size if os.path.isfile(stdout) else 0
+    if size == 0:
         return "missing or empty stdout.txt"
     status = read(os.path.join(directory, "exit"))
     if status is None or not status.isdecimal() or int(status) in (124, 125):
         return f"incomplete measurement (exit {status})"
+    if int(status) == 0:
+        ending = (b"\ndone\n", b"\ndone\r\n")
+        with open(stdout, "rb") as output:
+            output.seek(max(0, size - len(ending[1])))
+            tail = output.read()
+        if size <= len(ending[1]):
+            tail = b"\n" + tail
+        if not tail.endswith(ending):
+            return "incomplete measurement (exit 0 without terminal done)"
     return None
 
 
