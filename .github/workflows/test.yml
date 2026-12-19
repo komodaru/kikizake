@@ -80,6 +80,15 @@ jobs:
             "out/msvc_$name.exe" > "$name.txt"
             diff --strip-trailing-cr -u "golden/$name/stdout.txt" "$name.txt"
           done
+      - name: Observe pinned DXC on CPU
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft && github.head_ref == 'dot/pinned-dxc-first-observation' && github.event.pull_request.head.repo.full_name == github.repository && github.run_attempt == '1' }}
+        shell: cmd
+        run: |
+          call "%KZ_VS%\Common7\Tools\VsDevCmd.bat" -arch=${{ matrix.target }} -host_arch=x64
+          if errorlevel 1 exit /b 1
+          python -B -m unittest discover -s tools/ci -p "dxc_observe.py"
+          if errorlevel 1 exit /b 1
+          python -B tools/ci/dxc_observe.py ${{ matrix.target }}
 
   test:
     runs-on: ubuntu-24.04
