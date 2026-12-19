@@ -263,6 +263,11 @@ impl Slot {
     /// widened contours filled WINDING with the pen color through ROP2
     fn fill_wide(&mut self, contours: Vec<Vec<(i64, i64)>>, color: u32) {
         let v = self.solid_color(color);
+        if std::env::var("WIDEDBG").is_ok() {
+            for c in &contours {
+                eprintln!("contour: {}", c.iter().map(|&(x, y)| format!("({},{})", x, y)).collect::<Vec<_>>().join(" "));
+            }
+        }
         let polys: Vec<Vec<(i32, i32)>> = contours
             .iter()
             .map(|f| f.iter().map(|&(x, y)| (i32::try_from(x).unwrap_or(i32::MAX), i32::try_from(y).unwrap_or(i32::MAX))).collect())
@@ -300,11 +305,11 @@ impl Slot {
             p0 = ((p0.0 + 8).div_euclid(16) * 16, (p0.1 + 8).div_euclid(16) * 16);
             p1 = ((p1.0 + 8).div_euclid(16) * 16, (p1.1 + 8).div_euclid(16) * 16);
         }
-        self.wide_transformed(w, m, p0, p1, color)
+        self.wide_transformed(w, m, p0, p1, color, false)
     }
     /// the shared tunable transformed-wide-line implementation: WIDEWM (width measure),
     /// WIDEVR (vertex rule), WIDEROUND (rounding) env knobs
-    fn wide_transformed(&mut self, w: i64, m: [f32; 6], p0: (i64, i64), p1: (i64, i64), color: u32) -> Res<bool> {
+    fn wide_transformed(&mut self, w: i64, m: [f32; 6], p0: (i64, i64), p1: (i64, i64), color: u32, world: bool) -> Res<bool> {
         let wm = std::env::var("WIDEWM").unwrap_or_else(|_| "iso".into());
         let vr = std::env::var("WIDEVR").unwrap_or_else(|_| "ratio".into());
         let rd = std::env::var("WIDEROUND").unwrap_or_else(|_| "fl".into());
@@ -320,7 +325,31 @@ impl Slot {
             _ => gm,
         };
         let dw = (f64::from(lw) * wmul).round() as i64;
-        let selw: i32 = if vr == "abslog" || vr == "signed" || vr == "absfull" { lw } else { (dw as i32).max(16) };
+        let dw = if vr == "devn" {
+            let wn = {
+                let (a, b, c, d) = (sx, f64::from(m[1]), f64::from(m[2]), sy);
+                let fro = a * a + b * b + c * c + d * d;
+                let det = (a * d - b * c).abs();
+                let disc = (fro * fro - 4.0 * det * det).max(0.0).sqrt();
+                let (s1, s2) = (((fro + disc) / 2.0).sqrt(), ((fro - disc) / 2.0).sqrt());
+                match std::env::var("WIDEWN").as_deref() {
+                    Ok("arith") => (s1 + s2) / 2.0,
+                    Ok("max") => s1,
+                    Ok("min") => s2,
+                    _ => det.sqrt(),
+                }
+            };
+            (f64::from(lw) * wn).round() as i64
+        } else if vr == "param" {
+            std::env::var("WIDEDW").ok().and_then(|v| v.parse::<f64>().ok()).map(|f| (f64::from(lw) * f).round() as i64).unwrap_or(dw)
+        } else { dw };
+        let uni0 = m[1] == 0.0 && m[2] == 0.0 && (sx.abs() - sy.abs()).abs() < 1e-6;
+        let negediag0 = m[1] == 0.0 && m[2] == 0.0 && (sx < 0.0 || sy < 0.0);
+        let eff_signed = std::env::var("WIDEVR").is_err() && !uni0 && !negediag0;
+        let mut selw: i32 = if vr == "abslog" || vr == "signed" || vr == "absfull" || vr == "signedh" || vr == "param" || (eff_signed && vr == "ratio") { lw } else { (dw as i32).max(16) };
+        if vr == "param" {
+            if let Some(tw) = std::env::var("WIDETW").ok().and_then(|v| v.parse::<i32>().ok()) { selw = tw; }
+        }
         let Some(base) = super::gdiwide::hobby_pen(i128::from(selw)) else { return Err(Fail::Unmodeled(open::GDI_PEN_WIDER)) };
         let round = |v: f64| -> i32 {
             match rd.as_str() {
@@ -329,7 +358,18 @@ impl Slot {
                 _ => (v + 0.5).floor() as i32,
             }
         };
-        let pen: Vec<(i32, i32)> = match vr.as_str() {
+        // hybrid default (measured: uniform diagonal matrices use the device-width table
+        // unscaled; anisotropic and sheared matrices scale the logical pen by the signed matrix)
+        let eff_vr;
+        let vr = if vr == "ratio" && std::env::var("WIDEVR").is_err() {
+            let uni = m[1] == 0.0 && m[2] == 0.0 && (sx.abs() - sy.abs()).abs() < 1e-6;
+            let negediag = m[1] == 0.0 && m[2] == 0.0 && (sx < 0.0 || sy < 0.0);
+            eff_vr = if uni || negediag { "ratio" } else { "signed" };
+            eff_vr
+        } else {
+            vr.as_str()
+        };
+        let pen: Vec<(i32, i32)> = match vr {
             // logical-width table scaled by the abs diagonal matrix
             "abslog" => base
                 .iter()
@@ -359,6 +399,51 @@ impl Slot {
                     (round(nx * sxx), round(ny * syy))
                 })
                 .collect(),
+            // device-width table scaled by the signed matrix normalized per width norm
+            "devn" => {
+                // width norm W: geometric mean of abs diagonals (WIDEWN=arith overrides to arithmetic mean)
+                let wn = {
+                    let (a, b, c, d) = (sx, f64::from(m[1]), f64::from(m[2]), sy);
+                    let fro = a * a + b * b + c * c + d * d;
+                    let det = (a * d - b * c).abs();
+                    let disc = (fro * fro - 4.0 * det * det).max(0.0).sqrt();
+                    let (s1, s2) = (((fro + disc) / 2.0).sqrt(), ((fro - disc) / 2.0).sqrt());
+                    match std::env::var("WIDEWN").as_deref() {
+                        Ok("arith") => (s1 + s2) / 2.0,
+                        Ok("max") => s1,
+                        Ok("min") => s2,
+                        _ => det.sqrt(),
+                    }
+                };
+                let (nx_s, ny_s) = if wn.abs() < 1e-9 { (1.0, 1.0) } else { (sx / wn, sy / wn) };
+                base.iter().map(|&(x, y)| (round(f64::from(x) * nx_s + f64::from(y) * f64::from(m[2]) / wn), round(f64::from(x) * f64::from(m[1]) / wn + f64::from(y) * ny_s))).collect()
+            }
+            // logical-width table scaled by explicit env factors (measurement brute force)
+            "param" => {
+                let g = |k: &str, d: f64| std::env::var(k).ok().and_then(|v| v.parse::<f64>().ok()).unwrap_or(d);
+                let (mxx, mxy, myx, myy) = (g("WIDEMXX", sx), g("WIDEMXY", 0.0), g("WIDEMYX", 0.0), g("WIDEMYY", sy));
+                base.iter()
+                    .map(|&(x, y)| {
+                        let nx = f64::from(x) * mxx + f64::from(y) * mxy;
+                        let ny = f64::from(x) * myx + f64::from(y) * myy;
+                        (round(nx), round(ny))
+                    })
+                    .collect()
+            }
+            // signed full matrix, vertices quantized to the half-pixel grid
+            "signedh" => base
+                .iter()
+                .map(|&(x, y)| {
+                    let nx = f64::from(x) * sx + f64::from(y) * f64::from(m[2]);
+                    let ny = f64::from(x) * f64::from(m[1]) + f64::from(y) * sy;
+                    ((nx / 8.0).round() as i32 * 8, (ny / 8.0).round() as i32 * 8)
+                })
+                .collect(),
+            // ratio scaling quantized to the half-pixel grid
+            "ratioh" => {
+                let (rx, ry) = if wmul.abs() < 1e-9 { (1.0, 1.0) } else { (sx.abs() / wmul, sy.abs() / wmul) };
+                base.iter().map(|&(x, y)| ((f64::from(x) * rx / 8.0).round() as i32 * 8, (f64::from(y) * ry / 8.0).round() as i32 * 8)).collect()
+            }
             // device-width table scaled by the abs anisotropy ratio
             "ratio" => {
                 let (rx, ry) = if wmul.abs() < 1e-9 { (1.0, 1.0) } else { (sx.abs() / wmul, sy.abs() / wmul) };
@@ -384,7 +469,7 @@ impl Slot {
             p0 = ((p0.0 + 8).div_euclid(16) * 16, (p0.1 + 8).div_euclid(16) * 16);
             p1 = ((p1.0 + 8).div_euclid(16) * 16, (p1.1 + 8).div_euclid(16) * 16);
         }
-        self.wide_transformed(w, m, p0, p1, color)
+        self.wide_transformed(w, m, p0, p1, color, true)
     }
     /// the pen as a pixel value of this format, or why it is not modelled
     fn pen_value(&self) -> Res<Option<u32>> {
