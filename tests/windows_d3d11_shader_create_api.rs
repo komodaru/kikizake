@@ -196,6 +196,7 @@ type SetRenderTargets =
     unsafe extern "system" fn(*mut c_void, u32, *const *mut c_void, *mut c_void);
 type DrawInstanced = unsafe extern "system" fn(*mut c_void, u32, u32, u32, u32);
 type DrawInstancedIndirect = unsafe extern "system" fn(*mut c_void, *mut c_void, u32);
+type DrawIndexedInstanced = unsafe extern "system" fn(*mut c_void, u32, u32, u32, i32, u32);
 type SetIndexBuffer = unsafe extern "system" fn(*mut c_void, *mut c_void, i32, u32);
 type DrawIndexedInstancedIndirect = unsafe extern "system" fn(*mut c_void, *mut c_void, u32);
 type Flush = unsafe extern "system" fn(*mut c_void);
@@ -535,6 +536,8 @@ fn d3d11_device_creates_shaders_and_draws_instanced_on_warp() {
     let draw_instanced: DrawInstanced = unsafe { transmute_copy(&*context_vtable.add(21)) };
     let draw_instanced_indirect: DrawInstancedIndirect =
         unsafe { transmute_copy(&*context_vtable.add(40)) };
+    let draw_indexed_instanced: DrawIndexedInstanced =
+        unsafe { transmute_copy(&*context_vtable.add(20)) };
     let set_index_buffer: SetIndexBuffer = unsafe { transmute_copy(&*context_vtable.add(19)) };
     let draw_indexed_instanced_indirect: DrawIndexedInstancedIndirect =
         unsafe { transmute_copy(&*context_vtable.add(39)) };
@@ -651,6 +654,7 @@ fn d3d11_device_creates_shaders_and_draws_instanced_on_warp() {
         draw_instanced(context.as_ptr(), 3, 1, 0, 0);
         draw_instanced_indirect(context.as_ptr(), draw_indirect_args.as_ptr(), 0);
         set_index_buffer(context.as_ptr(), index_buffer.as_ptr(), 57, 0); // DXGI_FORMAT_R16_UINT
+        draw_indexed_instanced(context.as_ptr(), 3, 1, 0, 0, 0);
         draw_indexed_instanced_indirect(context.as_ptr(), indexed_draw_args.as_ptr(), 0);
         flush(context.as_ptr());
     }
