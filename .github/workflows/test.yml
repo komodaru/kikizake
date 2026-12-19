@@ -80,6 +80,28 @@ jobs:
             "out/msvc_$name.exe" > "$name.txt"
             diff --strip-trailing-cr -u "golden/$name/stdout.txt" "$name.txt"
           done
+      - name: Compile DirectSound observation with the Windows SDK
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft && github.head_ref == 'dot/directsound-observation' && github.event.pull_request.head.repo.full_name == github.repository && github.run_attempt == '1' }}
+        shell: cmd
+        run: |
+          call "%KZ_VS%\Common7\Tools\VsDevCmd.bat" -arch=${{ matrix.target }} -host_arch=x64
+          if errorlevel 1 exit /b 1
+          cl /nologo /std:c++17 /W4 /WX /EHsc /Fo:out\directsound-observe.obj /Fe:out\directsound-observe.exe tests\directsound_observe.cpp
+      - name: Record DirectSound enumeration and factory results
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft && github.head_ref == 'dot/directsound-observation' && github.event.pull_request.head.repo.full_name == github.repository && github.run_attempt == '1' }}
+        shell: bash
+        env:
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python -B -m unittest discover -s tests -p directsound_observe.py
+          python -B tests/directsound_observe.py --bits ${{ matrix.bits }} --out directsound-receipt --tested "$GITHUB_SHA" --head "$PR_HEAD" out/directsound-observe.exe
+      - name: Attach the independent DirectSound receipt
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft && github.head_ref == 'dot/directsound-observation' && github.event.pull_request.head.repo.full_name == github.repository && github.run_attempt == '1' }}
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: windows-directsound-observation-${{ matrix.bits }}
+          path: directsound-receipt/
+          if-no-files-found: error
 
   test:
     runs-on: ubuntu-24.04
