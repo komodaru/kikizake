@@ -80,6 +80,11 @@ jobs:
             "out/msvc_$name.exe" > "$name.txt"
             diff --strip-trailing-cr -u "golden/$name/stdout.txt" "$name.txt"
           done
+      - name: Measure whole monochrome masks for frozen input sets
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft && github.head_ref == 'dot/gdi-mono-mask-discovery' && github.event.pull_request.head.repo.full_name == github.repository && github.run_attempt == '1' }}
+        shell: bash
+        run: python -B tools/ci/gdi-mono-mask-observe.py "out/msvc_path-${{ matrix.bits }}.exe" "${{ matrix.bits }}"
+
 
   test:
     runs-on: ubuntu-24.04
