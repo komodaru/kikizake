@@ -41,6 +41,21 @@ fn recordings(dir: &std::path::Path) -> Result<Vec<kikizake::calls::Recording>, 
 }
 
 fn main() {
+    // (the models' recursion is bounded but deep — a display list calls itself the measured 64
+    // levels of GL_MAX_LIST_NESTING — and an unoptimized frame is wide enough that 64 of them
+    // overrun the megabyte the linker reserves for the main thread; the worker thread's size is
+    // ours to choose)
+    let run = std::thread::Builder::new().stack_size(64 << 20).spawn(cli).unwrap_or_else(|e| {
+        eprintln!("spawn the command thread: {e}");
+        exit(2)
+    });
+    if run.join().is_err() {
+        // (the panic already printed itself on the thread)
+        exit(101)
+    }
+}
+
+fn cli() {
     let a: Vec<String> = std::env::args().skip(1).collect();
     match a.iter().map(String::as_str).collect::<Vec<_>>().as_slice() {
         ["gen", suite] => print!("{}", generators::suite(suite).unwrap_or_else(|| {
