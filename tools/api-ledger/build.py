@@ -11,6 +11,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 import catalog
+import presence
 import windows
 
 HERE = Path(__file__).resolve().parent
@@ -43,7 +44,7 @@ def snapshot(repo, ref, root):
         for line in read("show", sha + ":spec/calls-suites.txt").splitlines()
         if line and not line.startswith("#")
     }
-    paths = ["runner", "calls", "shirusu.rev", "spec/calls-suites.txt"]
+    paths = ["runner", "calls", "shirusu.rev", "spec/calls-suites.txt", "spec/calls.txt"]
     for suite in sorted(suites):
         path = f"cases/{suite}.txt"
         data = read("show", sha + ":" + path)
@@ -91,6 +92,7 @@ def generate(root, sha, metadata, out, base=None):
     if len(cat.entries) != PIN["names"] or sum(x[3] for x in cat.entries.values()) != PIN["definitions"]:
         raise ValueError("metadata definition count changed")
     cat.scan(root)
+    declared, unknown_declarations = presence.collect(root, cat, windows.RULES)
     evidence, checks, stats = windows.collect(root, cat)
     out.mkdir(exist_ok=True, parents=True)
     modes = defaultdict(lambda: defaultdict(list))
@@ -109,7 +111,7 @@ def generate(root, sha, metadata, out, base=None):
         examples,
     )
     csv_file(out, "windows-inputs", "suite_arch cases runner_sha256 stdout_sha256 calls_sha256", checks)
-    rows, flat = [], []
+    rows, flat, presence_rows = [], [], []
     groups = defaultdict(Counter)
 
     def arch_modes(k, a):
@@ -129,6 +131,7 @@ def generate(root, sha, metadata, out, base=None):
             g = groups[scope]
             g["total"] += 1
             g["windows"] += int(status == 4)
+            g["declared"] += int(k in declared)
             g["both"] += int(both)
             g["trace"] += int("same" in (modes[k]["32"] + modes[k]["64"]))
             g["golden"] += int("golden" in (modes[k]["32"] + modes[k]["64"]))
@@ -138,7 +141,11 @@ def generate(root, sha, metadata, out, base=None):
             g["lookup_only"] += int(status == 1)
             g["partial_only"] += int(status == 3)
             g["no_hit"] += int(status == 0)
-        rows.append([group, typ, name, dll, status, a, b, loc, count])
+        rows.append([group, typ, name, dll, status, a, b, loc, count, declared.get(k)])
+        presence_rows.append([
+            api_id(k), kind, ns, typ, name, dll,
+            "declared" if k in declared else "no mapped declaration", *declared.get(k, ("", "")),
+        ])
         flat.append([
             api_id(k), kind, ns, typ, name, dll, export, count, TAGS[status], a, b,
             len(depth[k]["32"]), len(depth[k]["64"]), loc, file, sha,
@@ -158,17 +165,23 @@ def generate(root, sha, metadata, out, base=None):
             for s, (reason, loc) in sorted(cat.extra.items())
         ),
     )
-    cols = "total windows both trace golden source any call_only lookup_only partial_only no_hit"
+    csv_file(out, "test-presence", "id kind namespace interface name dll status sample_case case_source", presence_rows)
+    csv_file(
+        out, "unmapped-test-declarations", "symbol reason sample_case case_source",
+        ((symbol, *sample) for symbol, sample in sorted(unknown_declarations.items())),
+    )
+    cols = "total windows both trace golden source any call_only lookup_only partial_only no_hit declared"
     csv_file(
         out,
         "coverage",
-        "scope " + cols + " windows_pct any_pct",
+        "scope " + cols + " windows_pct any_pct declared_pct",
         (
             (
                 k,
                 *(v[x] for x in cols.split()),
                 round(100 * v["windows"] / v["total"], 5),
                 round(100 * v["any"] / v["total"], 5),
+                round(100 * v["declared"] / v["total"], 5),
             )
             for k, v in sorted(groups.items())
         ),
@@ -183,6 +196,7 @@ def generate(root, sha, metadata, out, base=None):
         commit=sha,
         metadata=VERSION,
         unmapped_candidates=len(cat.extra),
+        unmapped_test_declarations=len(unknown_declarations),
         groups=groups,
         behavioral_depth=distribution,
         trace_quality=stats,
@@ -226,6 +240,27 @@ def generate(root, sha, metadata, out, base=None):
         "measures model agreement or proof coverage.",
         f"The **windows-api-ledger** artifact includes the offline index, CSV files and "
         f"{len(cat.extra)} unmapped candidates outside the denominator.",
+    ]
+    lines += [
+        "",
+        "## API test presence (declared cases)",
+        "",
+        "| Scope | API names | Declared | No mapped declaration |",
+        "|---|---:|---:|---:|",
+    ]
+    for scope in ("all", "function", "method", "family.Graphics", "ns.Graphics.Gdi"):
+        g = groups[scope]
+        pct = 100 * g["declared"] / g["total"]
+        lines.append(
+            f"| {scope} | {g['total']:,} | {g['declared']:,} ({pct:.3f}%) | {g['total'] - g['declared']:,} |"
+        )
+    lines += [
+        "",
+        "Presence counts case instructions with an explicit API mapping, not Windows results, "
+        "passing tests, or the amount of behavior covered. Missing mappings are unknown, not "
+        "proof that tests are absent. The denominator is the pinned SDK metadata above.",
+        f"Inspect every name in **test-presence.csv** and the {len(unknown_declarations):,} "
+        "ambiguous or out-of-inventory symbols in **unmapped-test-declarations.csv**.",
     ]
     report = "\n".join(lines) + "\n"
     print(report)

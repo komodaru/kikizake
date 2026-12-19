@@ -23,7 +23,7 @@ footer{margin-top:20px;color:#49647b;font-size:12px}dialog{max-width:min(740px,9
 <main>
 <div class="cards" id="cards" aria-live="polite"></div>
 <details class="info"><summary>集計の読み方と、実測結果を優先するルール</summary>
-<p>上の割合は絞り込んだ API 名のうち、少なくとも 1 ケースの実機結果を結び付けた割合です。全引数への対応、モデル一致、形式証明、実装完了を意味しません。準備・後処理の関数も含みます。</p>
+<p>「テスト宣言あり」は、API と明示的に対応付けたケースが 1 件以上あることを示します。実行・合格は条件に含めません。「対応付けなし」はテストがないとは限りません。実機結果の割合は別集計です。実機結果の件数は、絞り込んだ API 名のうち、少なくとも 1 ケースの実機結果を結び付けた件数です。全引数への対応、モデル一致、形式証明、実装完了を意味しません。準備・後処理の関数も含みます。</p>
 <p>実機結果ありには、Windows の呼び出しと戻り値を記録し通常実行の出力と一致したケース、または入力命令と固有の出力を照合したケースを採用。再実行でのみ一致した記録や出力の欠落は単独では採用しません。文書と実測が食い違えば実測を優先し、環境差があれば再計測します。</p>
 <p>呼び出し候補は C の静的解析、動的参照候補は関数名文字列による推定です。未着手候補には機械的に対応付けられなかった API も含みます。API 名を選ぶと実機記録やコードを確認できます。</p>
 <p>Windows.Win32 と同梱の Direct3D 12 が対象です。名前空間・宣言元・名前で重複を除き、継承メソッドは宣言元に集約。メタデータにない旧 API や未解決の名前は別表です。</p></details>
@@ -32,10 +32,11 @@ footer{margin-top:20px;color:#49647b;font-size:12px}dialog{max-width:min(740px,9
 <label>名前空間<select id="ns"><option value="">すべて</option><option value="Graphics.*">Graphics 全体</option></select></label>
 <label>種類<select id="kind"><option value="">関数とメソッド</option><option value="f">関数</option><option value="m">メソッド</option></select></label>
 <label>確認状況<select id="state"><option value="">すべて</option></select></label>
+<label>テスト宣言<select id="presence"><option value="">すべて</option><option value="present">あり</option><option value="unknown">対応付けなし</option></select></label>
 <button id="reset">解除</button></div>
 <nav><span id="range"></span><button id="prev">前へ</button><button id="next">次へ</button></nav>
-<div class="panel"><table><thead><tr><th>API 名　↗ 証拠を見る</th><th>確認状況</th><th>名前空間</th><th>DLL / 宣言元</th><th>実機結果</th></tr></thead><tbody id="rows"></tbody></table></div>
-<footer>出力ファイル　<a href="windows-api.csv">全件 CSV</a><a href="coverage.csv">分野別集計</a><a href="windows-evidence.csv">実機記録</a><a href="unmapped.csv">未対応付けの別表</a><a id="manual">更新手順</a></footer>
+<div class="panel"><table><thead><tr><th>API 名　↗ 証拠を見る</th><th>テスト宣言</th><th>確認状況</th><th>名前空間</th><th>DLL / 宣言元</th><th>実機結果</th></tr></thead><tbody id="rows"></tbody></table></div>
+<footer>出力ファイル　<a href="windows-api.csv">全件 CSV</a><a href="test-presence.csv">テスト宣言 CSV</a><a href="unmapped-test-declarations.csv">未対応付けのテスト宣言</a><a href="coverage.csv">分野別集計</a><a href="windows-evidence.csv">実機記録</a><a href="unmapped.csv">未対応付けの別表</a><a id="manual">更新手順</a></footer>
 </main>
 <dialog id="evidence"><button id="close">閉じる</button><div id="body"></div></dialog>
 <script id="data" type="application/json">/*LEDGER*/</script>
@@ -52,8 +53,10 @@ const order=D.rows.sort((a,b)=>b[4]-a[4]),terms=order.map(r=>r.slice(0,4).join('
 const arch=x=>/same|golden/.test(x);
 const label={same:'呼び出しと戻り値を記録',golden:'入力と固有の実機出力を照合',truncated:'出力に欠落あり',repeated:'再実行時に一致',differ:'実行ごとに出力が変動'};
 function show(r){
- const [g,t,n,d,s,a,b,loc,count]=r,id=['Windows.Win32',g,t,n].filter(Boolean).join('.'),p=$('body');p.replaceChildren();
+ const [g,t,n,d,s,a,b,loc,count,test]=r,id=[g.startsWith('Microsoft.')?'':'Windows.Win32',g,t,n].filter(Boolean).join('.'),p=$('body');p.replaceChildren();
  el(p,'h2',id);el(p,'p',D.tags[s]+'　/　'+(d||t)+'　/　定義 '+count+' 件');link(p,'runner の参照箇所',loc);
+ if(test)link(p,'テスト宣言: '+test[0],test[1]);
+ else el(p,'p','明示的に対応付けたケースはありません。');
  const items=D.details[id]||[];
  if(!items.length)el(p,'p','この API に対応付けた Windows の実機記録はありません。');
  for(const [bits,m,k,c,cmd,log,gold,res] of items){
@@ -69,18 +72,18 @@ function draw(){
  $('prev').disabled=!page;$('next').disabled=start+size>=filtered.length;
  for(const r of filtered.slice(start,start+size)){
  const [g,t,n,d,s,a,b]=r,tr=el(body,'tr','');tr.dataset.open='1';tr.onclick=()=>show(r);
- el(el(tr,'td',''),'button',t?t+'.'+n:n,'api');el(el(tr,'td',''),'span',D.tags[s],'tag s'+s);
+ el(el(tr,'td',''),'button',t?t+'.'+n:n,'api');el(tr,'td',r[9]?'あり':'対応付けなし');el(el(tr,'td',''),'span',D.tags[s],'tag s'+s);
  el(tr,'td',g);el(tr,'td',d||t);el(tr,'td',[arch(a)?'x86':'',arch(b)?'x64':''].filter(Boolean).join(' / ')||'—')
  }}
 function filter(){
- const g=$('ns').value,k=$('kind').value,s=$('state').value,q=$('query').value.toLowerCase().trim().split(/\s+/);
- filtered=order.filter((r,i)=>(!g||(g==='Graphics.*'?r[0].split('.')[0]==='Graphics':r[0]===g))&&(!k||(r[1]?'m':'f')===k)&&(!s||r[4]===Number(s))&&q.every(x=>terms[i].includes(x)));
- const box=$('cards');box.replaceChildren();const total=filtered.length,w=filtered.filter(r=>r[4]===4).length,none=filtered.filter(r=>!r[4]).length;
- for(const [h,n,desc] of [['対象 API',num(total),'同名の定義は集約'],['実機結果あり',num(w),total?(100*w/total).toFixed(3)+' %':'—'],['実機結果の確認待ち',num(total-w-none),'コード上の候補など'],['未着手候補',num(none),'対応箇所を未検出']]){
+ const g=$('ns').value,k=$('kind').value,s=$('state').value,p=$('presence').value,q=$('query').value.toLowerCase().trim().split(/\s+/);
+ filtered=order.filter((r,i)=>(!g||(g==='Graphics.*'?r[0].split('.')[0]==='Graphics':r[0]===g))&&(!k||(r[1]?'m':'f')===k)&&(!s||r[4]===Number(s))&&(!p||(r[9]?'present':'unknown')===p)&&q.every(x=>terms[i].includes(x)));
+ const box=$('cards');box.replaceChildren();const total=filtered.length,w=filtered.filter(r=>r[4]===4).length,none=filtered.filter(r=>!r[4]).length,present=filtered.filter(r=>r[9]).length;
+ for(const [h,n,desc] of [['対象 API',num(total),'同名の定義は集約'],['テスト宣言あり',num(present),total?(100*present/total).toFixed(3)+' %':'—'],['実機結果あり',num(w),total?(100*w/total).toFixed(3)+' %':'—'],['実機結果の確認待ち',num(total-w-none),'コード上の候補など'],['未着手候補',num(none),'対応箇所を未検出']]){
  const card=el(box,'div',h,h==='実機結果あり'?'win':'');el(card,'strong',n);el(card,'small',desc)}
  page=0;draw()
 }
-for(const key of ['ns','kind','query','state'])$(key).oninput=filter;
-$('reset').onclick=()=>{for(const key of ['ns','kind','query','state'])$(key).value='';filter()};
+for(const key of ['ns','kind','query','state','presence'])$(key).oninput=filter;
+$('reset').onclick=()=>{for(const key of ['ns','kind','query','state','presence'])$(key).value='';filter()};
 $('next').onclick=()=>{page++;draw()};$('prev').onclick=()=>{page--;draw()};$('close').onclick=()=>$('evidence').close();filter()
 </script></html>

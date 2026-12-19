@@ -51,6 +51,23 @@ can miss computed names or vtable slots. The existing model and formal tests run
   Changing a bound module requires reviewing those bindings and updating its
   `REVIEWED` digest in [build.py](build.py). A bad case cannot establish coverage.
 
+## Declared test presence
+
+The job summary and `summary.md` also report test presence separately from
+Windows observations. A test is present for an API name when a committed case
+contains an instruction with a reviewed API binding in `windows.py`, or when an
+instruction in a [recorded suite](../../spec/calls-suites.txt) has an explicit
+API expectation in [calls.txt](../../spec/calls.txt). Windows output, test
+success, runner source references, implicit setup calls and comments do not
+establish presence. The existing Windows observation floor is unchanged.
+
+`test-presence.csv` lists each name in the pinned SDK inventory with its
+status and one example case location. This is a lower bound: **no mapped
+declaration** is unknown, not proof no test exists. Extend the reviewed mappings
+to make additional cases visible. Ambiguous symbols and APIs outside the SDK
+inventory are listed separately in `unmapped-test-declarations.csv` and do not
+count toward the percentage.
+
 ## Regenerate and extend
 
 From the repository root, use PowerShell 7, Git and Python 3.12 or later.

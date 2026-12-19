@@ -3,6 +3,7 @@ import json
 import unittest
 
 import build
+import presence
 import windows
 from catalog import Catalog, tokens
 
@@ -66,6 +67,26 @@ class Rules(unittest.TestCase):
             [("print", "call", 2), ("PatBlt", "call", 2)],
         )
 
+    def test_declarations_do_not_depend_on_results(self):
+        text = "# case fake\ncase one\nd2rot 0 0 0\nbitblt 0 0\nend\nbitblt 0 0\n"
+        text += "case incomplete\nbitblt 0 0\n"
+        calls = presence.call_expectations("# bitblt Ignored\ndib - new@1\nbitblt BitBlt @1\n")
+        self.assertEqual(
+            list(presence.declarations(text, windows.RULES["d2d"], calls)),
+            [("D2D1MakeRotateMatrix", "one", 3), ("BitBlt", "one", 4)],
+        )
+
+    def test_report_test_presence(self):
+        out = build.REPORT
+        with (out / "test-presence.csv").open(encoding="utf-8-sig", newline="") as f:
+            rows = {r["id"]: r for r in csv.DictReader(f)}
+        self.assertEqual(len(rows), build.PIN["names"])
+        self.assertEqual(rows["Windows.Win32.Graphics.Gdi.BitBlt"]["status"], "declared")
+        self.assertTrue(rows["Windows.Win32.Graphics.Gdi.BitBlt"]["case_source"].startswith("cases/"))
+        self.assertTrue(all(r["case_source"] == "" for r in rows.values() if r["status"] == "no mapped declaration"))
+        summary = json.loads((out / "summary.json").read_text(encoding="utf8"))
+        self.assertEqual(summary["groups"]["all"]["declared"], sum(r["status"] == "declared" for r in rows.values()))
+
     def test_offline_index(self):
         html = (build.REPORT / "index.html").read_text(encoding="utf8")
         data = html.split('<script id="data" type="application/json">')[1].split("</script>")[0]
@@ -73,6 +94,9 @@ class Rules(unittest.TestCase):
         self.assertEqual(len(payload["rows"]), build.PIN["names"])
         self.assertIn("Windows.Win32.Graphics.Gdi.BitBlt", payload["details"])
         self.assertEqual(payload["version"], build.VERSION)
+        target = next(x for x in payload["rows"] if x[:3] == ["Graphics.Gdi", "", "BitBlt"])
+        self.assertTrue(target[9][1].startswith("cases/"))
+        self.assertIn('id="presence"', html)
         self.assertNotIn("/*LEDGER*/", html)
 
     def test_report_keys_and_counts(self):
