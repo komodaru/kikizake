@@ -27,6 +27,20 @@ KIKIZAKE_FITTED=1 ./target/debug/kikizake.exe compare golden/gdi-32/stdout.txt /
 fitted の残り: rop3-1-pattern (輝度テーブルの ±1)・mono-pattern-vertical-origin/packed-target・
 mp1-o* (ブラシ原点/位相 — MONOPATTERN 側の井戸)・convert-8-from-* (GDI.GRAD.HOLE 別条項)。
 
+## ローカル計測の可否 (2026-12-20 検証 — runner/build.sh が llvm-mingw で全スイートビルドできる)
+
+`bash runner/build.sh /tmp/kzout` で executor を作り実機測定できるが、**スイートごとに再現性が違う**:
+
+- **再現する** (CPU/ソフトウェア確定 — 計測キャンペーン可能): d3d7 系 (0 diff — レガシ runtime は
+  完全ソフトウェア)、d3dx9/d3dx9load (dll 内部の CPU 数学 — x64 クラッシュまで一致)
+- **部分的**: d3d10res は fmt マスクは一致するが ms 品質ビット (末尾桁) が機器依存でずれる
+- **再現しない** (GPU/ドライバ依存): d3d9draw — 965/2358 ケース不一致、aniso 系は 88/88 全滅。
+  D3D9.TEX.FILTER のような補間フィルタの計測はこのマシンでは不可能 (記録機が要る)
+
+compare の方向: ワイルドカード (`??`・oneof) を効かせるには **model を第1引数** にする
+(`compare /tmp/model.txt golden/x/stdout.txt`)。逆だと dd8/d3d12 で偽の差異が出る。
+`kikizake coverage` (scan) は正しい方向で比較する権威。
+
 ## HALFTONE StretchBlt の測定規則 (2026-12 確定・stretch-32 213 → 291 strict)
 
 kzwork/ht にプローブ群 (ht16*.c・htidx*.c) と HT16-NOTES.md がある。確定した構造:
