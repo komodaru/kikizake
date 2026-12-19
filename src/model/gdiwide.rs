@@ -57,7 +57,12 @@ pub fn hobby_pen(width: i128) -> Option<&'static [(i32, i32)]> {
         return None;
     }
     let n = floor_div(add(width, 8), 16).clamp(1, 6);
-    HOBBY.get(usize::try_from(n - 1).unwrap_or(0)).copied()
+    HOBBY.get(usize::try_from(n.wrapping_sub(1)).unwrap_or(0)).copied()
+}
+
+/// the index `step` places after `index` around a ring of n
+fn ring_step(index: usize, step: usize, n: usize) -> usize {
+    index.wrapping_add(step).checked_rem(n).unwrap_or(0)
 }
 
 fn vertex(pen: &[(i32, i32)], index: usize) -> Pt {
@@ -96,7 +101,7 @@ fn draw_vertices(pen: &[(i32, i32)], dx: i128, dy: i128) -> (usize, usize) {
         }
     }
     let half = n / 2;
-    (best, (best + half) % n)
+    (best, ring_step(best, half, n))
 }
 
 /// rational num/den rounded onto the half-pixel grid: win32k's `8 floor((v + 4) / 8)`
@@ -124,8 +129,8 @@ fn flat_vector(pen: &[(i32, i32)], width: i128, dx0: i128, dy0: i128) -> Pt {
             best = index;
         }
     }
-    let previous = vertex(pen, (best + n - 1) % n);
-    let next = vertex(pen, (best + 1) % n);
+    let previous = vertex(pen, ring_step(best, n.wrapping_sub(1), n));
+    let next = vertex(pen, ring_step(best, 1, n));
     let draw = vertex(pen, best);
     let hp = add(mul(nx, previous.0), mul(ny, previous.1));
     let hn = add(mul(nx, next.0), mul(ny, next.1));
@@ -325,10 +330,10 @@ impl<'a> Outliner<'a> {
             return;
         }
         let n = self.pen.len();
-        let mut k = (a + 1) % n;
+        let mut k = ring_step(a, 1, n);
         while k != b {
             self.pen_at(p, k);
-            k = (k + 1) % n;
+            k = ring_step(k, 1, n);
         }
         if include_b {
             self.pen_at(p, b);
@@ -515,7 +520,7 @@ impl<'a> Outliner<'a> {
         let (Some(&first_point), Some(&last_point), Some(first_seg), Some(last_seg)) = (path.first(), path.last(), segs.first(), segs.last()) else { return };
         self.cap_at(first_point, first_seg, true);
         for index in 0..segs.len().saturating_sub(1) {
-            let (Some(s), Some(t), Some(&p)) = (segs.get(index), segs.get(index + 1), path.get(index + 1)) else { continue };
+            let (Some(s), Some(t), Some(&p)) = (segs.get(index), segs.get(index.wrapping_add(1)), path.get(index.wrapping_add(1))) else { continue };
             let turn = turn_sign(s.dx, s.dy, t.dx, t.dy);
             if turn == 0 {
                 let side = self.join_side(s, true);
@@ -526,7 +531,7 @@ impl<'a> Outliner<'a> {
         }
         self.cap_at(last_point, last_seg, false);
         for index in (1..segs.len()).rev() {
-            let (Some(s), Some(t), Some(&p)) = (segs.get(index), segs.get(index - 1), path.get(index)) else { continue };
+            let (Some(s), Some(t), Some(&p)) = (segs.get(index), segs.get(index.wrapping_sub(1)), path.get(index)) else { continue };
             let turn = turn_sign(t.dx, t.dy, s.dx, s.dy);
             if turn == 0 {
                 let side = self.join_side(s, false);
@@ -592,18 +597,17 @@ pub fn widen_closed_fixed(points: &[(i64, i64)], width: i64, cap: Cap, join: Joi
     let n = path.len();
     // the ring closes: segment i runs pi -> p(i+1 mod n)
     let mut outliner = Outliner::new(width128, cap, join, pen);
-    let segs: Vec<Seg> = (0..n).map(|i| outliner.seg(path[i], path[(i + 1) % n])).collect();
+    let segs: Vec<Seg> = (0..n).filter_map(|i| Some(outliner.seg(*path.get(i)?, *path.get(ring_step(i, 1, n))?))).collect();
     let mut figures: Vec<Vec<(i64, i64)>> = Vec::new();
     for right in [true, false] {
         outliner.points.clear();
         // walk the segments forward, emitting the join at each segment's end vertex
         for i in 0..n {
-            let end = (i + 1) % n;
-            let before = &segs[i];
-            let after = &segs[end];
+            let end = ring_step(i, 1, n);
+            let (Some(before), Some(after), Some(&p)) = (segs.get(i), segs.get(end), path.get(end)) else { continue };
             let turn = turn_sign(before.dx, before.dy, after.dx, after.dy);
             let outer = if right { turn < 0 } else { turn > 0 };
-            outliner.join_at(path[end], before, after, right, outer);
+            outliner.join_at(p, before, after, right, outer);
         }
         if !right {
             // the inner loop winds the other way: the same joins in reverse sequence
