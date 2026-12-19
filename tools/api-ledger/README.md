@@ -68,6 +68,47 @@ to make additional cases visible. Ambiguous symbols and APIs outside the SDK
 inventory are listed separately in `unmapped-test-declarations.csv` and do not
 count toward the percentage.
 
+## Legacy API views
+
+The same dashboard carries four supplemental views from separately pinned declarations:
+
+| Scope | Source and exclusions |
+|---|---|
+| DirectDraw | Microsoft's `ddraw.h`: public declarations and COM vtable members; shared IUnknown methods are not additional rows. |
+| Direct3D 1–7 | Microsoft's `d3d.h`: public COM members. Versioned interfaces stay separate except for methods inherited under the declared base interface. |
+| Desktop OpenGL 1.1 | Khronos `gl.xml`: desktop core requirements through 1.1. Not OpenGL ES, newer contexts, or vendor extensions. |
+| WGL core | Khronos `wgl.xml`: base WGL feature, excluding six shared GDI names and the two generic A/W macros. No extension-availability inference. |
+
+[The Microsoft snapshot](https://github.com/microsoft/win32metadata/tree/f1ccbb0019072335b0142cc6d140127d203d034a/generation/WinSDK/RecompiledIdlHeaders/um),
+[the Khronos registry pin](https://github.com/KhronosGroup/OpenGL-Registry/tree/6af574a14089ccfee87efe230ebcdd8742859813/xml)
+and each input hash are recorded in [legacy.py](legacy.py). These are distinct views
+that can overlap the WinMD inventory, so no combined total is shown. They are not
+a DLL export inventory or a statement about support on any Windows release or GPU.
+D3D 8/9, driver-dependent extensions and WinRT need separately verified inputs before
+adding supplemental totals. Vulkan is outside these catalogs; its observation
+scope must stay separate from desktop API totals. [Microsoft describes its Windows OpenGL baseline as 1.1](https://learn.microsoft.com/en-us/windows/win32/opengl/opengl)
+and [extension lookup depends on the current context](https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-wglgetprocaddress).
+
+These views use small reviewed case bindings. The Windows column requires the archived
+suite to match the complete source fingerprint, report exit zero and end with the
+same ordered cases, then requires an attributable API result in the selected case.
+A returned error counts as an observation. Unmatched, missing or stale measurements
+remain unknown; no pass rate or runtime support is inferred. The per-architecture
+samples and input verification status are in separate CSVs. Unmapped declarations
+are also unknown, never counted as tests. Suites sharing an opcode must select the relevant interface
+generation in the same completed case. Run `python -B tools/api-ledger/legacy.py`
+before the existing build, then add `--legacy` to the build command below.
+Use `--source-dir <directory>` with the same four hashed source files for offline
+generation. Only the derived name lists are distributed in the artifact.
+
+## Standalone DirectWrite observations
+
+The existing API-ledger CI artifact includes `directwrite-windows-evidence.csv`.
+It shows the exact reviewed native text-layout results per architecture, separate
+from any WinMD totals or existing observation floor. The CSV links the exact probe
+source and result line; its outcomes distinguish success from observed error returns.
+Generate it locally with `python -B tools/api-ledger/directwrite_archive.py`.
+
 ## Regenerate and extend
 
 From the repository root, use PowerShell 7, Git and Python 3.12 or later.

@@ -37,6 +37,19 @@ footer{margin-top:20px;color:#49647b;font-size:12px}dialog{max-width:min(740px,9
 <nav><span id="range"></span><button id="prev">前へ</button><button id="next">次へ</button></nav>
 <div class="panel"><table><thead><tr><th>API 名　↗ 証拠を見る</th><th>テスト宣言</th><th>確認状況</th><th>名前空間</th><th>DLL / 宣言元</th><th>実機結果</th></tr></thead><tbody id="rows"></tbody></table></div>
 <footer>出力ファイル　<a href="windows-api.csv">全件 CSV</a><a href="test-presence.csv">テスト宣言 CSV</a><a href="unmapped-test-declarations.csv">未対応付けのテスト宣言</a><a href="coverage.csv">分野別集計</a><a href="windows-evidence.csv">実機記録</a><a href="unmapped.csv">未対応付けの別表</a><a id="manual">更新手順</a></footer>
+<section id="legacy" hidden>
+<h2>旧 API のテスト宣言</h2>
+<p>WinMD とは別の一覧です。複数の一覧に現れる名前があるため、合計しません。実機結果ありは、ソースが一致する Windows 記録から対応する出力を確認したものです。合格や全環境での対応を意味しません。</p>
+<div class="filters">
+<label>旧 API 名<input id="legacy-query" type="search"></label>
+<label>範囲<select id="legacy-scope"><option value="">すべて</option></select></label>
+<label>テスト宣言<select id="legacy-state"><option value="">すべて</option><option value="observed">実機結果あり</option><option value="present">テスト宣言あり</option><option value="unknown">対応付けなし</option></select></label>
+</div>
+<p id="legacy-count" aria-live="polite"></p>
+<div class="panel"><table><thead><tr><th>範囲</th><th>API 名</th><th>実機結果</th><th>テスト宣言</th><th>ケース</th></tr></thead><tbody id="legacy-rows"></tbody></table></div>
+<p><a href="legacy-test-presence.csv">旧 API 全件 CSV</a>　<a href="legacy-windows-evidence.csv">Windows 実機記録</a>　<a href="legacy-summary.md">集計 Markdown</a></p>
+<p><a href="directwrite-windows-evidence.csv">DirectWrite 単独プローブの実機記録</a>（別集計、対象 API 総数は未確認）</p>
+</section>
 </main>
 <dialog id="evidence"><button id="close">閉じる</button><div id="body"></div></dialog>
 <script id="data" type="application/json">/*LEDGER*/</script>
@@ -86,4 +99,19 @@ function filter(){
 for(const key of ['ns','kind','query','state','presence'])$(key).oninput=filter;
 $('reset').onclick=()=>{for(const key of ['ns','kind','query','state','presence'])$(key).value='';filter()};
 $('next').onclick=()=>{page++;draw()};$('prev').onclick=()=>{page--;draw()};$('close').onclick=()=>$('evidence').close();filter()
+if(D.legacy?.length){
+ $('legacy').hidden=false;
+ for(const scope of [...new Set(D.legacy.map(r=>r[1]))].sort())$('legacy-scope').add(new Option(scope,scope));
+ const drawLegacy=()=>{
+  const q=$('legacy-query').value.trim().toLowerCase(),scope=$('legacy-scope').value,s=$('legacy-state').value;
+  const filtered=D.legacy.filter(([id,g,c,_,arches])=>(!q||id.toLowerCase().includes(q))&&(!scope||scope===g)&&(!s||(s==='observed'?arches.length:(c?'present':'unknown')===s)));
+  const body=$('legacy-rows');body.replaceChildren();
+  $('legacy-count').textContent=num(filtered.length)+' 件中 '+num(Math.min(filtered.length,100))+' 件を表示。テスト宣言 '+num(filtered.filter(r=>r[2]).length)+' 件。';
+  for(const [id,g,c,path,arches] of filtered.slice(0,100)){
+   const tr=el(body,'tr','');el(tr,'td',g);el(tr,'td',id.slice(g.length+1));el(el(tr,'td',''),'span',arches.map(x=>'x'+(x==='32'?'86':'64')).join(' / ')||'未確認',arches.length?'tag s4':'tag');el(el(tr,'td',''),'span',c?'あり':'対応付けなし',c?'tag s2':'tag');link(el(tr,'td',''),c,path)
+  }
+ };
+ for(const k of ['legacy-query','legacy-scope','legacy-state'])$(k).oninput=drawLegacy;
+ drawLegacy()
+}
 </script></html>

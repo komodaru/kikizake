@@ -83,7 +83,7 @@ def state(src, modes):
     return 1 if "lookup" in src else 0
 
 
-def generate(root, sha, metadata, out, base=None):
+def generate(root, sha, metadata, out, base=None, legacy_rows=()):
     for suite in windows.RULES:
         if hashlib.sha256((root / "runner" / (suite + ".c")).read_bytes()).hexdigest() != REVIEWED[suite]:
             raise ValueError(f"Review Windows result bindings for changed runner/{suite}.c")
@@ -205,7 +205,7 @@ def generate(root, sha, metadata, out, base=None):
     (out / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf8")
     page = (HERE / "view.html").read_text(encoding="utf8")
     payload = json.dumps(
-        dict(rows=rows, tags=TAGS, details=details, version=VERSION, sha=sha, base=BASE + sha + "/"),
+        dict(rows=rows, tags=TAGS, details=details, version=VERSION, sha=sha, base=BASE + sha + "/", legacy=legacy_rows),
         ensure_ascii=False,
         separators=(",", ":"),
     ).replace("<", r"\u003c")
@@ -303,7 +303,14 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--metadata", type=Path, required=True)
     parser.add_argument("--base", help="base revision whose Windows observations must survive")
+    parser.add_argument("--legacy", action="store_true", help="include legacy-view.json from this commit")
     a = parser.parse_args()
     with tempfile.TemporaryDirectory() as d:
         sha = snapshot(ROOT, "HEAD", Path(d))
-        generate(Path(d), sha, a.metadata, REPORT, a.base)
+        legacy_rows = ()
+        if a.legacy:
+            result = json.loads((REPORT / "legacy-view.json").read_text(encoding="utf8"))
+            if result["commit"] != sha:
+                raise ValueError("legacy catalog belongs to another commit")
+            legacy_rows = result["rows"]
+        generate(Path(d), sha, a.metadata, REPORT, a.base, legacy_rows)
