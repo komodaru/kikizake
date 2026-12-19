@@ -264,6 +264,7 @@ fn d3d12_resource_description_map_device_heap_and_fence_value() {
     type CreateFence =
         unsafe extern "system" fn(*mut c_void, u64, u32, *const Guid, *mut *mut c_void) -> i32;
     type GetDeviceRemovedReason = unsafe extern "system" fn(*mut c_void) -> i32;
+    type MakeResident = unsafe extern "system" fn(*mut c_void, u32, *const *mut c_void) -> i32;
     type GetAdapterLuid = unsafe extern "system" fn(*mut c_void, *mut Luid) -> *mut Luid;
     type GetCustomHeapProperties = unsafe extern "system" fn(
         *mut c_void,
@@ -524,6 +525,17 @@ fn d3d12_resource_description_map_device_heap_and_fence_value() {
     assert!(
         resource.is_non_null(),
         "CreateCommittedResource succeeded with a null resource"
+    );
+
+    // ID3D12Device::MakeResident is slot 34 and accepts an array of pageable
+    // objects. The committed resource is already resident; the documented call
+    // is still valid and must complete successfully.
+    let make_resident: MakeResident = unsafe { transmute(*device_vtable.add(34)) };
+    let resource_ptr = resource.as_ptr();
+    let hr = unsafe { make_resident(device.as_ptr(), 1, &resource_ptr) };
+    assert!(
+        hr >= 0,
+        "ID3D12Device::MakeResident(committed resource) failed: HRESULT {hr:#010x}"
     );
 
     let resource_vtable = unsafe { *(resource.as_ptr() as *mut *const *const c_void) };

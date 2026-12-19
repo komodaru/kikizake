@@ -510,6 +510,7 @@ NATIVE_API_TESTS = {
             D3D12CreateDevice ID3D12Device_GetNodeCount
             ID3D12Device_GetDeviceRemovedReason
             ID3D12Device_CheckFeatureSupport
+            ID3D12Device_MakeResident
             ID3D12Device_GetDescriptorHandleIncrementSize
             ID3D12Device_CreateCommittedResource
             ID3D12Device_CreateFence ID3D12Resource_GetDesc
