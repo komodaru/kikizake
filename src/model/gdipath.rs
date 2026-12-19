@@ -102,7 +102,7 @@ pub fn record(sl: &mut Slot, op: &Op, out: &mut Vec<String>) -> Res<bool> {
     let t0 = op.tok[0].as_str();
     if t0 == "anglearc" {
         let (x, y, r, st, sw) = angle_args(op)?;
-        if (r as i32) < 0 {
+        if i32::try_from(r).is_err() {
             // (the radius read signed: zero or negative fails — golden path anglearc-neg)
             hit(clause::GDI_PATH_RECORD);
             hit(clause::GDI_PATH_ANGLEARC);
@@ -825,7 +825,7 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
             // far, closed ones open
             super::approx(open::GDI_PATH_WIDEN)?;
             let Path::Closed(p) = path else {
-                out.push(format!("{t0} {}", false as u8));
+                out.push(format!("{t0} {}", u8::from(false)));
                 return Ok(true);
             };
             let (width, cap, join) = match super::gdiline::wide_params(&sl.ext.pen) {
@@ -833,7 +833,7 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                 None => match &sl.ext.pen {
                     super::gdiline::Pen::Plain { width, .. } if *width <= 1 => (16, super::gdiwide::Cap::Round, super::gdiwide::Join::Round),
                     super::gdiline::Pen::Plain { width, .. } => (width.saturating_mul(16), super::gdiwide::Cap::Round, super::gdiwide::Join::Round),
-                    _ => return Err(Fail::Unmodeled(open::GDI_PATH_WIDEN)),
+                    super::gdiline::Pen::Ext { .. } | super::gdiline::Pen::Null => return Err(Fail::Unmodeled(open::GDI_PATH_WIDEN)),
                 },
             };
             let flat = flatten(p)?;
@@ -866,7 +866,7 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                             x: Fix(i32::try_from(x).unwrap_or(i32::MAX)),
                             y: Fix(i32::try_from(y).unwrap_or(i32::MAX)),
                             kind,
-                            close: i + 1 == contour.len(),
+                            close: i.wrapping_add(1) == contour.len(),
                         });
                     }
                 }
