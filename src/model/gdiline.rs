@@ -288,9 +288,9 @@ impl Slot {
     /// Ok(false) when the pen is not a wide geometric one
     pub fn wide_polyline(&mut self, pts: &[(i32, i32)]) -> Res<bool> {
         let Some((width, cap, join, color)) = wide_params(&self.ext.pen) else { return Ok(false) };
-        hit(clause::GDI_PEN_WIDE);
+        super::approx(if matches!(self.ext.pen, Pen::Ext { .. }) { open::GDI_PEN_EXT } else { open::GDI_PEN_WIDE })?;
         let fixed: Vec<(i64, i64)> = pts.iter().map(|&(x, y)| (i64::from(x).saturating_mul(16), i64::from(y).saturating_mul(16))).collect();
-        let Some(contours) = super::gdiwide::widen_open_fixed(&fixed, width, cap, join) else { return Err(Fail::Unmodeled(open::GDI_PEN_WIDER)) };
+        let Some(contours) = super::gdiwide::widen_open_fixed(&fixed, width, cap, join) else { return Err(Fail::Unmodeled(open::GDI_PEN_WIDE)) };
         self.fill_wide(contours, color);
         Ok(true)
     }
@@ -298,7 +298,7 @@ impl Slot {
     /// in device space
     pub fn wide_page_line(&mut self, a: (i32, i32), b: (i32, i32)) -> Res<bool> {
         let Pen::Plain { style: 0 | 6, width: w, color } = self.ext.pen else { return Ok(false) };
-        hit(clause::GDI_PEN_WIDE);
+        super::approx(open::GDI_PEN_WIDE)?;
         let m = sl_matrix(self)?;
         let (mut p0, mut p1) = (self.ext.map.lp_to_fix(a)?, self.ext.map.lp_to_fix(b)?);
         if std::env::var("WIDEEP").unwrap_or_else(|_| "int".into()) == "int" {
@@ -353,7 +353,7 @@ impl Slot {
         if vr == "param" {
             if let Some(tw) = std::env::var("WIDETW").ok().and_then(|v| v.parse::<i32>().ok()) { selw = tw; }
         }
-        let Some(base) = super::gdiwide::hobby_pen(i128::from(selw)) else { return Err(Fail::Unmodeled(open::GDI_PEN_WIDER)) };
+        let Some(base) = super::gdiwide::hobby_pen(i128::from(selw)) else { return Err(Fail::Unmodeled(open::GDI_PEN_WIDE)) };
         let round = |v: f64| -> i32 {
             match rd.as_str() {
                 "rd" => v.round() as i32,
@@ -460,7 +460,7 @@ impl Slot {
             _ => base.to_vec(),
         };
         let pts = vec![p0, p1];
-        let Some(contours) = super::gdiwide::widen_open_pen(&pts, dw.max(1), super::gdiwide::Cap::Round, super::gdiwide::Join::Round, &pen) else { return Err(Fail::Unmodeled(open::GDI_PEN_WIDER)) };
+        let Some(contours) = super::gdiwide::widen_open_pen(&pts, dw.max(1), super::gdiwide::Cap::Round, super::gdiwide::Join::Round, &pen) else { return Err(Fail::Unmodeled(open::GDI_PEN_WIDE)) };
         self.fill_wide(contours, color);
         Ok(true)
     }
@@ -469,7 +469,7 @@ impl Slot {
     /// vertices scaled by the device matrix's linear part
     pub fn wide_world_line(&mut self, a: (i32, i32), b: (i32, i32)) -> Res<bool> {
         let Pen::Plain { style: 0 | 6, width: w, color } = self.ext.pen else { return Ok(false) };
-        hit(clause::GDI_PEN_WIDE);
+        super::approx(open::GDI_PEN_WIDE)?;
         let m = sl_matrix(self)?;
         let (mut p0, mut p1) = (self.ext.map.world_to_fix(a)?, self.ext.map.world_to_fix(b)?);
         if std::env::var("WIDEEPW").unwrap_or_default() == "int" {
@@ -486,7 +486,7 @@ impl Slot {
             Pen::Plain { style: 5, .. } => Ok(None),
             Pen::Plain { style: 1..=4, width: 0 | 1, color } => Ok(Some(self.solid_color(*color))),
             Pen::Plain { style: 6, width: 0 | 1, color } => Ok(Some(self.solid_color(*color))),
-            Pen::Plain { .. } => Err(Fail::Unmodeled(open::GDI_PEN_WIDER)),
+            Pen::Plain { .. } => Err(Fail::Unmodeled(open::GDI_PEN_WIDE)),
             Pen::Ext { style, width, color } if is_cosmetic_ext(*style, *width) => Ok(match style & 0xf {
                 5 => None,
                 _ => Some(self.solid_color(*color)),
@@ -725,7 +725,7 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                     return Ok(true);
                 }
                 if e >= 2 * w {
-                    return Err(Fail::Unmodeled(open::GDI_PEN_WIDER));
+                    return Err(Fail::Unmodeled(open::GDI_PEN_WIDE));
                 }
                 return Err(Fail::Unmodeled(open::GDI_MAP_DRAW));
             }
@@ -882,7 +882,7 @@ fn op_device(g: &mut Gdi, k: i64, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                     // MEASURED: a PS_INSIDEFRAME rectangle's frame is wide line segments whose
                     // ends notch the corners — the measured row masks; the corners the sweep
                     // does not key draw nothing, and no interior is left
-                    hit(clause::GDI_PEN_WIDE);
+                    super::approx(open::GDI_PEN_WIDE)?;
                     let v = sl.solid_color(color);
                     for &(y, mask) in super::gdiinside::insideframe_measured(cr, cb).unwrap_or(&[]) {
                         for x in 0..32 {
@@ -1027,7 +1027,7 @@ fn world_pen_thin(w: [f32; 6], pen: &Pen) -> Res<()> {
     let det = (a * d - b * c).abs();
     let smax = ((t + (t * t - 4.0 * det * det).max(0.0).sqrt()) / 2.0).sqrt();
     match pen {
-        Pen::Plain { width: 1, .. } if det.sqrt() >= 1.5 => Err(Fail::Unmodeled(open::GDI_PEN_WIDER)),
+        Pen::Plain { width: 1, .. } if det.sqrt() >= 1.5 => Err(Fail::Unmodeled(open::GDI_PEN_WIDE)),
         Pen::Plain { width: 1, .. } if smax > 1.4143 => Err(Fail::Unmodeled(open::GDI_MAP_DRAW)),
         _ => Ok(()),
     }

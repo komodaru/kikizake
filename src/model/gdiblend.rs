@@ -164,6 +164,12 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                     }
                     for (byte, positions) in atbyte {
                         let n = positions.len() as i32;
+                        // (a byte the transfer covers only in part: the rules below still miss
+                        // the first position's bit in some recorded transfers, so those stay a
+                        // fitted approximation; fully covered bytes answer as Windows)
+                        if n < 8 {
+                            super::approx(open::GDI_FMT_NEAREST)?;
+                        }
                         let hi = positions.last().map(|&(px, _)| px.rem_euclid(8)).unwrap_or(0);
                         let e = if hi == 7 { 0 } else { 1 };
                         for (k, &(px, v)) in positions.iter().enumerate() {
@@ -546,11 +552,15 @@ fn grad_pixel(s: &super::gdi::Surf, inv: Option<(&Table, bool)>, num: impl Fn(us
             // (each channel to a 5 bit cell of GDI's inverse color table)
             let cell = |i: usize| -> u8 { cell5(s.bpp == 1, six, i64::from(c(i)), d) };
             // (a cell GDI's table builder never writes: Windows reads what that memory held.
-            // FITTED: zero — most hole reads in the goldens are zero; the nonzero ones are
-            // not yet explained, plausibly leftover memory of the table's allocation)
+            // FITTED: zero — most hole reads in the goldens are zero; the nonzero ones, which
+            // differ between the x86 and x86-64 executors, are not yet explained, plausibly
+            // leftover memory of the table's allocation)
             let v = match inv.get(Cell::of(cell(0), cell(1), cell(2))) {
                 Some(v) => v,
-                None => 0,
+                None => {
+                    super::approx(open::GDI_GRAD_HOLE)?;
+                    0
+                }
             };
             Ok(u32::from(v))
         }

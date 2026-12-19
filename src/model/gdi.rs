@@ -349,8 +349,8 @@ fn halftone_srcbytes(src: &Surf, x: i32, y: i32) -> [u8; 3] {
 
 /// HALFTONE's filtered byte triplet [B, G, R] as the destination format's pixel at bitmap
 /// position (x, y): 16 bpp quantizes through the biased matrices (MEASURED ht16j), other
-/// true-color formats take the bytes raw, indexed formats the nearest palette entry for now
-/// (the inverse-table conversion of the true-color path unmeasured here).
+/// true-color formats take the bytes raw, indexed formats the nearest palette entry (the
+/// golden stretch ht-random-* and random-* cases from 24 and 32 bpp into 1 and 8 bpp agree).
 fn halftone_destbytes(dest: &Surf, bytes: [u8; 3], x: i32, y: i32) -> u32 {
     let (b, g, r) = (bytes[0], bytes[1], bytes[2]);
     match dest.bpp {
@@ -1221,7 +1221,7 @@ impl Gdi {
                     for y in 0..h {
                         for x in 0..w {
                             let v = sl.s.get(x, y);
-                            o.set(x, y, translate.pixel_hole_zero(&sl.s, &o, v)?);
+                            o.set(x, y, translate.pixel(&sl.s, &o, v)?);
                         }
                     }
                     out.push(format!("dibits {h}"));
@@ -1247,7 +1247,7 @@ impl Gdi {
                     for y in 0..h {
                         for x in 0..w {
                             let v = o.get(x, y);
-                            let d = translate.pixel_hole_zero(&o, &sl.s, v)?;
+                            let d = translate.pixel(&o, &sl.s, v)?;
                             sl.s.set(x, y, d);
                         }
                     }
@@ -1371,6 +1371,18 @@ impl Gdi {
         // biased 5 bit matrices of `halftone_destbytes` (MEASURED ht16j)
         if w == 0 || h == 0 || sw == 0 || sh == 0 {
             return Err(Fail::Unmodeled(open::GDI_STRETCH_HALFTONE_MISC));
+        }
+        // the byte-space generalization answers Windows exactly only from 24 and 32 bpp sources
+        // read inside the bitmap: from other source formats (expanded to bytes) and from
+        // rectangles reaching outside it, some recorded stretches still differ by a step or
+        // two of the dither, so those stay a fitted approximation of the open clause
+        {
+            let (nsx, nsw) = if sw < 0 { (sx.wrapping_add(sw).wrapping_add(1), sw.wrapping_neg()) } else { (sx, sw) };
+            let (nsy, nsh) = if sh < 0 { (sy.wrapping_add(sh).wrapping_add(1), sh.wrapping_neg()) } else { (sy, sh) };
+            let outside = nsx < 0 || nsy < 0 || nsx.saturating_add(nsw) > src.w || nsy.saturating_add(nsh) > src.h;
+            if !matches!(src.bpp, 24 | 32) || outside {
+                super::approx(open::GDI_STRETCH_HALFTONE_MISC)?;
+            }
         }
         // MEASURED (htneg probe): a negative extent mirrors its axis — the transfer is the
         // positive one of the normalized rectangles when the source and destination signs
@@ -1809,7 +1821,7 @@ impl Gdi {
                         } else if d.s.ddb && d.s.bpp == 1 && s.s.bpp != 1 {
                             u32::from(v == s.s.from_rgb(s.bk))
                         } else {
-                            translate.pixel_hole_zero(&s.s, &d.s, v)?
+                            translate.pixel(&s.s, &d.s, v)?
                         }
                     }
                 };
@@ -1846,7 +1858,9 @@ impl Gdi {
                         let v = p.get(tx, ty);
                         if d.s.bpp == 1 && !d.s.pal.contains(&p.to_rgb(v)) {
                             // MEASURED (npat-*): not the nearest color — the pixel is dithered
-                            // against MONO_DITHER_THR at the tile position. FITTED luminance.
+                            // against MONO_DITHER_THR at the tile position. FITTED luminance
+                            // (still a step off in rop3-1-pattern), so an approximation.
+                            super::approx(open::GDI_FMT_NEAREST)?;
                             let lit = mono_dither_lit(p.to_rgb(v), tx, ty);
                             if lit { d.s.from_rgb(0xffffff) } else { d.s.from_rgb(0) }
                         } else {
