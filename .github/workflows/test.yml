@@ -80,6 +80,29 @@ jobs:
             "out/msvc_$name.exe" > "$name.txt"
             diff --strip-trailing-cr -u "golden/$name/stdout.txt" "$name.txt"
           done
+      - name: Compile XAudio2 observation with the Windows SDK
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft && github.head_ref == 'dot/xaudio2-observation' && github.event.pull_request.head.repo.full_name == github.repository && github.run_attempt == '1' }}
+        shell: cmd
+        run: |
+          call "%KZ_VS%\Common7\Tools\VsDevCmd.bat" -arch=${{ matrix.target }} -host_arch=x64
+          if errorlevel 1 exit /b 1
+          cl /nologo /std:c++17 /W4 /WX /EHsc /Fo:out\xaudio2-observe.obj /Fe:out\xaudio2-observe.exe tests\xaudio2_observe.cpp version.lib
+      - name: Record XAudio2 factory return and runtime version
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft && github.head_ref == 'dot/xaudio2-observation' && github.event.pull_request.head.repo.full_name == github.repository && github.run_attempt == '1' }}
+        shell: bash
+        env:
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python -B -m unittest discover -s tests -p xaudio2_observe.py
+          python -B tests/xaudio2_observe.py --bits ${{ matrix.bits }} --out xaudio2-receipt --tested "$GITHUB_SHA" --head "$PR_HEAD" out/xaudio2-observe.exe
+      - name: Attach the independent XAudio2 receipt
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft && github.head_ref == 'dot/xaudio2-observation' && github.event.pull_request.head.repo.full_name == github.repository && github.run_attempt == '1' }}
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: windows-xaudio2-observation-${{ matrix.bits }}
+          path: xaudio2-receipt/
+          if-no-files-found: error
+
 
   test:
     runs-on: ubuntu-24.04
