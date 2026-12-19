@@ -40,6 +40,8 @@ jobs:
           python3 -B tools/api-ledger/test_legacy.py
           python3 -B tools/api-ledger/test_directwrite_archive.py
           python3 -B tools/api-ledger/directwrite_archive.py > target/api-ledger/directwrite-windows-evidence.csv
+          python3 -B tools/api-ledger/test_dx_windows_archive.py
+          python3 -B tools/api-ledger/dx_windows_archive.py > target/api-ledger/dx-windows-evidence.csv
           python3 -B tools/api-ledger/test_ledger.py
           cat target/api-ledger/summary.md target/api-ledger/legacy-summary.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7.0.2

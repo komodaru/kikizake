@@ -109,6 +109,16 @@ from any WinMD totals or existing observation floor. The CSV links the exact pro
 source and result line; its outcomes distinguish success from observed error returns.
 Generate it locally with `python -B tools/api-ledger/directwrite_archive.py`.
 
+## Direct3D 12 and DXGI archive observations
+
+The existing artifact includes `dx-windows-evidence.csv`. Its two scopes stay
+separate from the WinMD totals. Each row identifies the architecture, runner call
+site and exact archived result. The adapter checks the case and runner fingerprint
+and exact reviewed stdout for each architecture; stale captures are not counted.
+The WARP adapter query is distinct from default-adapter results. This is not fresh
+Windows CI measurement, evidence of hardware acceleration or model parity.
+Generate it locally with `python -B tools/api-ledger/dx_windows_archive.py`.
+
 ## Regenerate and extend
 
 From the repository root, use PowerShell 7, Git and Python 3.12 or later.
