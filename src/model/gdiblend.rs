@@ -152,9 +152,38 @@ fn plg_texel_spans(
     }).collect()
 }
 
+/// win32k's vBound for the parallelogram: the bounding box of the four corners, taken by
+/// opposite-corner pairs — the pair index is the xor of two orientation comparisons, so the
+/// box need not be the geometric min/max box for every winding (MEASURED: the clip sweeps
+/// transition exactly at this box inflated by one pixel on the right and bottom)
+fn plg_vbound(pts: [(i64, i64); 3]) -> (i64, i64, i64, i64) {
+    let (a, b, c) = (pts[0], pts[1], pts[2]);
+    let d = (c.0 - a.0 + b.0, c.1 - a.1 + b.1);
+    let p = [a, b, c, d];
+    let fx = usize::from((b.0 <= d.0) != (b.0 > a.0));
+    let fy = usize::from((b.1 <= d.1) != (b.1 > a.1));
+    let (mut l, mut r) = (p[fx].0, p[fx ^ 3].0);
+    let (mut t, mut bot) = (p[fy].1, p[fy ^ 3].1);
+    if l > r {
+        (l, r) = (r, l);
+    }
+    if t > bot {
+        (t, bot) = (bot, t);
+    }
+    (l, t, r, bot)
+}
+
 /// PlgBlt's forward scan conversion: every source texel is a small parallelogram, scan-converted
 /// in destination space in row-major source order. Later texels overwrite earlier ones where the
 /// integerized footprints overlap.
+///
+/// The writer clips the spans through the effective clip region's scans intersected with the
+/// parallelogram's bounding box inflated by one on the right and bottom — but only when the scan
+/// does not already cover that box; a covering scan writes freely within itself (MEASURED by the
+/// clip sweeps: the suppression of fringe endpoint pixels vanishes exactly when the clip rect
+/// grows to cover the inflated box). The surface is a single scan here. And the write loop
+/// abandons the rest of a span at the first pixel landing outside the bitmap's memory rather
+/// than skipping it, so a span starting left of the first row loses its in-bounds tail too.
 fn plg_forward(
     pts: [(i64, i64); 3],
     sx: i64,
@@ -163,6 +192,8 @@ fn plg_forward(
     h: i64,
     srcw: i64,
     srch: i64,
+    dstw: i64,
+    dsth: i64,
     mut put: impl FnMut(i64, i64, i64, i64),
 ) {
     let ((x0, y0), (x1, y1), (x2, y2)) = (pts[0], pts[1], pts[2]);
@@ -174,12 +205,28 @@ fn plg_forward(
     order.sort_by_key(|&k| (full[k].1, full[k].0));
     let (l, t) = (sx.max(0), sy.max(0));
     let (r, b) = ((sx + w).min(srcw), (sy + h).min(srch));
+    let (bl, bt, br, bb) = plg_vbound(pts);
+    let cover = 0 <= bl && dstw >= br + 1 && 0 <= bt && dsth >= bb + 1;
+    let (xw0, xw1, yw0, yw1) = if cover {
+        (0, dstw, 0, dsth)
+    } else {
+        (bl.max(0), (br + 1).min(dstw), bt.max(0), (bb + 1).min(dsth))
+    };
     for syabs in t..b {
         for sxabs in l..r {
             let (i, j) = (sxabs - sx, syabs - sy);
             for (y, x, width) in plg_texel_spans(pts, order, w, h, i, j) {
+                if y < yw0 || y >= yw1 {
+                    continue;
+                }
                 for xx in x..x + width {
-                    put(xx, y, i, j);
+                    let mem = y * dstw + xx;
+                    if !(0..dstw * dsth).contains(&mem) {
+                        break;
+                    }
+                    if xx >= xw0 && xx < xw1 {
+                        put(xx, y, i, j);
+                    }
                 }
             }
         }
@@ -488,6 +535,7 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
             }
             let ((x0, y0), (ax, ay), (bx, by)) = ((p[0], p[1]), (p[2] - p[0], p[3] - p[1]), (p[4] - p[0], p[5] - p[1]));
             let dsl = filled_mut(&mut g.slots, k)?;
+            let (dw, dh) = (i64::from(dsl.s.w), i64::from(dsl.s.h));
             // MEASURED (plgprobe2): a source rectangle reaching past the source bitmap is no
             // error — the pixels whose source position lands outside the bitmap are not
             // written (the destination keeps its value)
@@ -533,6 +581,8 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                     h,
                     i64::from(s.s.w),
                     i64::from(s.s.h),
+                    dw,
+                    dh,
                     |x, y, u, v| put(x, y, u, v),
                 );
             }
