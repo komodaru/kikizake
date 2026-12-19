@@ -73,7 +73,10 @@ win32kfull の逆アセンブリ (kzwork/re) と実機プローブ (kzwork/plg�
   に倒れてフリンジの画素が死ぬ」で説明できた。自由自在に見えた thin-1 は箱+1 が表面に
   収まるので無クリップだっただけ
 - 残余の blend の井戸は PlgBlt ではない: transparent-* 5 件 (mono 輝度の深井戸) と
-  gradrect8/gradtri-fmt/gradrect-dither/gradht の 29 件 (低ビット深度のグラデーションディザ)
+  gradrect8/gradtri-fmt/gradrect-dither/gradht の 29 件。後者は逆テーブルの**穴読み**で、
+  測定の結果メモリ履歴依存の環境差と確定 (kzwork/plg/GRADHOLE-NOTES.md — DITHER3 行列・
+  量子化閾値・3 帯構造は全て厳密一致を検証済み、残りはリサイクルされたプールメモリの
+  中身で CI 機とこのマシンで 107 画素ずれる。モデル不可能な債務)
 
 ## 測定資産の場所
 
