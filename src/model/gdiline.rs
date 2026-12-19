@@ -325,7 +325,9 @@ impl Slot {
             _ => gm,
         };
         let dw = (f64::from(lw) * wmul).round() as i64;
-        let dw = if vr == "devn" {
+        let dw = if vr == "xiso" {
+            (f64::from(lw) * sx.abs()).round() as i64
+        } else if vr == "devn" {
             let wn = {
                 let (a, b, c, d) = (sx, f64::from(m[1]), f64::from(m[2]), sy);
                 let fro = a * a + b * b + c * c + d * d;
@@ -346,6 +348,7 @@ impl Slot {
         let uni0 = m[1] == 0.0 && m[2] == 0.0 && (sx.abs() - sy.abs()).abs() < 1e-6;
         let negediag0 = m[1] == 0.0 && m[2] == 0.0 && (sx < 0.0 || sy < 0.0);
         let eff_signed = std::env::var("WIDEVR").is_err() && !uni0 && !negediag0;
+        let eff_xiso = std::env::var("WIDEVR").is_err() && std::env::var("WIDEPAGE").as_deref() == Ok("xiso") && !world;
         let mut selw: i32 = if vr == "abslog" || vr == "signed" || vr == "absfull" || vr == "signedh" || vr == "param" || (eff_signed && vr == "ratio") { lw } else { (dw as i32).max(16) };
         if vr == "param" {
             if let Some(tw) = std::env::var("WIDETW").ok().and_then(|v| v.parse::<i32>().ok()) { selw = tw; }
@@ -364,7 +367,9 @@ impl Slot {
         let vr = if vr == "ratio" && std::env::var("WIDEVR").is_err() {
             let uni = m[1] == 0.0 && m[2] == 0.0 && (sx.abs() - sy.abs()).abs() < 1e-6;
             let negediag = m[1] == 0.0 && m[2] == 0.0 && (sx < 0.0 || sy < 0.0);
-            eff_vr = if uni || negediag { "ratio" } else { "signed" };
+            eff_vr = if std::env::var("WIDEPAGE").as_deref() == Ok("xiso") && !world {
+                "xiso"
+            } else if uni || negediag { "ratio" } else { "signed" };
             eff_vr
         } else {
             vr.as_str()
@@ -399,6 +404,8 @@ impl Slot {
                     (round(nx * sxx), round(ny * syy))
                 })
                 .collect(),
+            // isotropic device-x-width pen, vertices unscaled (page transform candidate)
+            "xiso" => base.to_vec(),
             // device-width table scaled by the signed matrix normalized per width norm
             "devn" => {
                 // width norm W: geometric mean of abs diagonals (WIDEWN=arith overrides to arithmetic mean)
@@ -706,7 +713,10 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
         // one row with their end pixel lit: GDI.PEN.WIDE); between, GDI.MAP.DRAW
         if matches!(t0, "lineto") && matches!(sl.ext.pen, Pen::Plain { width: 1, .. }) {
             let (w, e) = (sl.ext.map.wext.0.unsigned_abs(), sl.ext.map.ve_points().0.unsigned_abs());
-            if e > w {
+            let (wy, ey) = (sl.ext.map.wext.1.unsigned_abs(), sl.ext.map.ve_points().1.unsigned_abs());
+            let gm_wide = std::env::var("WIDEGM").is_ok() && ey.saturating_mul(e) > wy.saturating_mul(w);
+            let gate = if std::env::var("WIDEGM").is_ok() { gm_wide } else { e > w };
+            if gate && std::env::var("WIDENEVER").is_err() {
                 let to = (n(op, 2)? as i32, n(op, 3)? as i32);
                 let from = pos;
                 if sl.wide_page_line(from, to)? {
