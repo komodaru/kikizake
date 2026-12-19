@@ -207,11 +207,8 @@ fn fvf_decl_round_trips() {
 }
 
 proptest! {
-    /// D3DX's float to half conversions agree with IEEE's (round to nearest even) on normal
-    /// halves; the 8 at a time ones only differ at exact ties, by one toward zero; x64's 4 at
-    /// a time one is IEEE's there, and its one by one one too but in the top 2^-12 of a
-    /// binade, where 8193 times the value has the next exponent and it may come out one less
-    /// (0x3b7ff9ab: 0x1bff, IEEE 0x1c00; counted over every normal float: 29696 of them)
+    /// For normal halves within this range, both x64 paths round to nearest even.
+    /// x86's vector path rounds ties toward zero.
     #[test]
     fn d3dx_halves(m in 0x3880_0000u32..0x477f_f000, sign: bool) {
         use kikizake::model::d3dx9::{f16_one, f16_sse, f16_x64, f16_x64_tail};
@@ -220,8 +217,7 @@ proptest! {
         let ieee = f32_to_f16(x);
         prop_assert_eq!(f16_one(bits), ieee);
         prop_assert_eq!(f16_x64(bits), ieee);
-        let tail = f16_x64_tail(bits);
-        prop_assert!(tail == ieee || (m & 0x7f_ffff >= 0x7f_f800 && tail == ieee - 1), "{bits:#x}: {tail:#x} {ieee:#x}");
+        prop_assert_eq!(f16_x64_tail(bits), ieee);
         let tie = bits & 0x1fff == 0x1000;
         prop_assert_eq!(f16_sse(bits), if tie && bits & 0x2000 != 0 { ieee - 1 } else { ieee });
     }
@@ -264,13 +260,37 @@ fn tiny_halves_round_the_sum_first() {
     }
 }
 
-/// x64's one by one conversion at the top of a binade (the clean-room notes: (8192 v + v) -
-/// 8192 v rounds on 8193 v's exponent)
+/// Compare both signs around the carry into the next binary16 exponent. The old
+/// 8193-times model gave 0x1bff for 0x3b7ff9ab; the integer midpoint rule gives 0x1c00.
 #[test]
 fn x64_tail_at_a_binade_top() {
     use kikizake::model::d3dx9::f16_x64_tail;
-    assert_eq!(f16_x64_tail(0x3b7f_f9ab), 0x1bff);
+    for exponent in 113u32..142 {
+        let midpoint = exponent << 23 | 0x7f_f000;
+        let after = ((exponent - 112 + 1) << 10) as u16;
+        for sign in [0u32, 0x8000_0000] {
+            let sign16 = (sign >> 16) as u16;
+            for (magnitude, want) in [(midpoint - 1, after - 1), (midpoint, after), (midpoint + 1, after)] {
+                assert_eq!(f16_x64_tail(sign | magnitude), sign16 | want, "{magnitude:#x}");
+            }
+        }
+    }
+    assert_eq!(f16_x64_tail(0x3b7f_f9ab), 0x1c00);
     assert_eq!(f16_x64_tail(0x3f80_0000), 0x3c00);
+}
+
+/// These are array-rest inputs and outputs in the Windows x64 f16-1 and f16-2 recordings.
+#[test]
+fn x64_tail_matches_recorded_midpoint_neighbors() {
+    use kikizake::model::d3dx9::f16_x64_tail;
+    for (input, want) in [
+        (0x3f3f_5000, 0x39fa),
+        (0x3f3f_4fff, 0x39fa),
+        (0x3f7a_b000, 0x3bd6),
+        (0x3f7a_afff, 0x3bd5),
+    ] {
+        assert_eq!(f16_x64_tail(input), want, "{input:#x}");
+    }
 }
 
 #[test]
