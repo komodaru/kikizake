@@ -80,6 +80,28 @@ jobs:
             "out/msvc_$name.exe" > "$name.txt"
             diff --strip-trailing-cr -u "golden/$name/stdout.txt" "$name.txt"
           done
+      - name: Compile typed Direct3D 9Ex observation using the Windows SDK
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft && github.head_ref == 'dot/d3d9ex-observation' && github.event.pull_request.head.repo.full_name == github.repository && github.run_attempt == '1' }}
+        shell: cmd
+        run: |
+          call "%KZ_VS%\Common7\Tools\VsDevCmd.bat" -arch=${{ matrix.target }} -host_arch=x64
+          if errorlevel 1 exit /b 1
+          cl /nologo /std:c++17 /W4 /WX /EHsc /Fo:out\d3d9ex-observe.obj /Fe:out\d3d9ex-observe.exe tests\d3d9ex_observe.cpp
+      - name: Record Direct3D 9Ex factory and adapter display mode
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft && github.head_ref == 'dot/d3d9ex-observation' && github.event.pull_request.head.repo.full_name == github.repository && github.run_attempt == '1' }}
+        shell: bash
+        env:
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python -B -m unittest discover -s tests -p d3d9ex_observe.py
+          python -B tests/d3d9ex_observe.py --bits ${{ matrix.bits }} --out d3d9ex-receipt --tested "$GITHUB_SHA" --head "$PR_HEAD" out/d3d9ex-observe.exe
+      - name: Attach the independent Direct3D 9Ex receipt
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft && github.head_ref == 'dot/d3d9ex-observation' && github.event.pull_request.head.repo.full_name == github.repository && github.run_attempt == '1' }}
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: windows-d3d9ex-observation-${{ matrix.bits }}
+          path: d3d9ex-receipt/
+          if-no-files-found: error
 
   test:
     runs-on: ubuntu-24.04
