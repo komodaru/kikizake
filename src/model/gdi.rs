@@ -1372,6 +1372,14 @@ impl Gdi {
         if w == 0 || h == 0 || sw == 0 || sh == 0 {
             return Err(Fail::Unmodeled(open::GDI_STRETCH_HALFTONE_MISC));
         }
+        // MEASURED (negprobe/gridprobe sweeps): in halftone mode a negative source width fails
+        // the transfer outright when the original x is nonnegative and x + width reaches -3 or
+        // beyond (sw -3 at sx 0, sw -4 at sx 0..=1, sw -6 at sx 0..=3 — independent of the
+        // source's width, of the destination and of the height's signs; the y axis never fails,
+        // and modes other than halftone never fail)
+        if sw < 0 && sx >= 0 && sx.wrapping_add(sw) <= -3 {
+            return Ok(false);
+        }
         // MEASURED (htneg probe): a negative extent mirrors its axis — the transfer is the
         // positive one of the normalized rectangles when the source and destination signs
         // agree, mirrored when they differ; negative rectangles shift by their size + 1
