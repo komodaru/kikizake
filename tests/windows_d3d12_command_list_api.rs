@@ -150,6 +150,7 @@ type BeginEvent = unsafe extern "system" fn(*mut c_void, u32, *const c_void, u32
 type EndEvent = unsafe extern "system" fn(*mut c_void);
 type OmSetBlendFactor = unsafe extern "system" fn(*mut c_void, *const f32);
 type IaSetVertexBuffers = unsafe extern "system" fn(*mut c_void, u32, u32, *const c_void);
+type SetPredication = unsafe extern "system" fn(*mut c_void, *mut c_void, u64, i32);
 
 const D3D12_COMMAND_LIST_TYPE_DIRECT: i32 = 0;
 
@@ -307,6 +308,8 @@ fn d3d12_warp_command_list_close_reset_and_topology() {
     let om_set_blend_factor: OmSetBlendFactor = unsafe { transmute(*command_list_vtable.add(23)) };
     let ia_set_vertex_buffers: IaSetVertexBuffers =
         unsafe { transmute(*command_list_vtable.add(44)) };
+    // ID3D12GraphicsCommandList::SetPredication is slot 55 in d3d12.h.
+    let set_predication: SetPredication = unsafe { transmute(*command_list_vtable.add(55)) };
 
     // d3d12.h declares GetType as D3D12_COMMAND_LIST_TYPE STDMETHODCALLTYPE GetType().
     // SAFETY: command_list is a live ID3D12CommandList and slot 8 takes only `this`.
@@ -385,6 +388,10 @@ fn d3d12_warp_command_list_close_reset_and_topology() {
     // The SDK docs mark pViews optional, so a zero-view call needs no array.
     // SAFETY: the list is open, the view count is zero, and null is permitted.
     unsafe { ia_set_vertex_buffers(command_list.as_ptr(), 0, 0, ptr::null()) };
+    // A null predicate resource disables predication; offset zero is aligned,
+    // and the operation value is ignored while the buffer is null.
+    // SAFETY: this is the documented null-resource form on an open command list.
+    unsafe { set_predication(command_list.as_ptr(), ptr::null_mut(), 0, 0) };
 
     // Exercise topology after ClearState and then close the reopened list cleanly.
     // SAFETY: Reset succeeded, so the list is open; TRIANGLELIST is valid.
