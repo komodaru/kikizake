@@ -111,6 +111,21 @@ impl Map {
         let e = self.ve_points();
         Ok((page_with(p.0, self.wext.0, e.0, self.worg.0, self.vorg.0, trunc), page_with(p.1, self.wext.1, e.1, self.worg.1, self.vorg.1, trunc)))
     }
+    /// the page transform to 28.4 device units before its final rounding (the same arithmetic
+    /// as lp_to_dp minus the rounding)
+    pub fn lp_to_fix(&self, p: (i32, i32)) -> Res<(i64, i64)> {
+        if self.world != IDENTITY {
+            return self.world_to_fix(p);
+        }
+        let trunc = self.warm && super::arch() == 32;
+        let e = self.ve_points();
+        let one = |a: i32, w: i32, v: i32, wo: i32, vo: i32| -> i64 {
+            let (a, w, v, wo, vo) = (i64::from(a), i64::from(w), i64::from(v), i64::from(wo), i64::from(vo));
+            let scaled = if trunc { (16 * a * v) / w } else { fix(a * v, w) };
+            scaled + fix(vo * w - wo * v, w)
+        };
+        Ok((one(p.0, self.wext.0, e.0, self.worg.0, self.vorg.0), one(p.1, self.wext.1, e.1, self.worg.1, self.vorg.1)))
+    }
     /// DPtoLP (MEASURED, GDI.MAP.DPROUND): the page transform's matrix in f32 (vext / wext
     /// each axis), inverted through its determinant in f32; each axis the point times the
     /// inverse and the offset wO - vO times the inverse, each rounded halves away from zero
@@ -144,7 +159,7 @@ impl Map {
     /// the world transform times the page transform, in f32: each of the world's six numbers
     /// times vext / wext (an f32 quotient) of its axis, the offsets plus vO - wO * that
     /// (GDI.XFORM.WORLDPOINT, GDI.XFORM.ROUNDWORLD)
-    fn device_matrix(&self) -> Res<Xform> {
+    pub fn device_matrix(&self) -> Res<Xform> {
         let e = self.ve_points();
         if self.wext.0 == 0 || self.wext.1 == 0 {
             return Err(Fail::Bad);

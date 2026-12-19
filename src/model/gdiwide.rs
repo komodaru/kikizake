@@ -1,0 +1,622 @@
+//! Wide pen geometry: win32k's Hobby pen, caps and joins in 28.4 fixed point, ported from
+//! the measured sake implementation. Turns an open polyline into the closed contours to fill;
+//! the scan and ROP2 application happen in gdiline. On zero-length lines the pen vertices
+//! placed on an integer pixel are pulled 1/16 of a pixel inward (MEASURED).
+
+use std::cmp::Ordering;
+
+/// a 28.4 fixed point
+type Pt = (i128, i128);
+
+/// the shape of a line's ends
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Cap {
+    Round,
+    Square,
+    Flat,
+}
+
+/// the shape of a polyline's bends
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Join {
+    Round,
+    Bevel,
+    Miter,
+}
+
+/// Hobby pen 1 pixel (MEASURED through WidenPath)
+const HOBBY1: &[(i32, i32)] = &[(0, -8), (-8, 0), (0, 8), (8, 0)];
+const HOBBY2: &[(i32, i32)] = &[(8, -16), (-8, -16), (-16, 0), (-8, 16), (8, 16), (16, 0)];
+const HOBBY3: &[(i32, i32)] = &[(8, -24), (-8, -24), (-24, -8), (-24, 8), (-8, 24), (8, 24), (24, 8), (24, -8)];
+const HOBBY4: &[(i32, i32)] = &[(8, -32), (-8, -32), (-24, -24), (-32, -8), (-32, 8), (-24, 24), (-8, 32), (8, 32), (24, 24), (32, 8), (32, -8), (24, -24)];
+const HOBBY5: &[(i32, i32)] = &[(8, -40), (-8, -40), (-24, -32), (-32, -24), (-40, -8), (-40, 8), (-32, 24), (-24, 32), (-8, 40), (8, 40), (24, 32), (32, 24), (40, 8), (40, -8), (32, -24), (24, -32)];
+const HOBBY6: &[(i32, i32)] = &[(8, -48), (-8, -48), (-24, -40), (-40, -24), (-48, -8), (-48, 8), (-40, 24), (-24, 40), (-8, 48), (8, 48), (24, 40), (40, 24), (48, 8), (48, -8), (40, -24), (24, -40)];
+const HOBBY: [&[(i32, i32)]; 6] = [HOBBY1, HOBBY2, HOBBY3, HOBBY4, HOBBY5, HOBBY6];
+/// below this width (28.4) the pen is a Hobby pen: 6.5 pixels
+const HOBBY_LIMIT: i128 = 104;
+
+fn add(a: i128, b: i128) -> i128 {
+    a.saturating_add(b)
+}
+fn sub(a: i128, b: i128) -> i128 {
+    a.saturating_sub(b)
+}
+fn mul(a: i128, b: i128) -> i128 {
+    a.saturating_mul(b)
+}
+fn neg(a: i128) -> i128 {
+    a.saturating_neg()
+}
+fn floor_div(value: i128, divisor: i128) -> i128 {
+    value.div_euclid(divisor)
+}
+
+/// the Hobby pen of a width; wider flattened elliptical pens are unmeasured
+pub fn hobby_pen(width: i128) -> Option<&'static [(i32, i32)]> {
+    if width >= HOBBY_LIMIT {
+        return None;
+    }
+    let n = floor_div(add(width, 8), 16).clamp(1, 6);
+    HOBBY.get(usize::try_from(n - 1).unwrap_or(0)).copied()
+}
+
+fn vertex(pen: &[(i32, i32)], index: usize) -> Pt {
+    let (x, y) = pen.get(index).copied().unwrap_or((0, 0));
+    (i128::from(x), i128::from(y))
+}
+
+/// rounds to the half-pixel (8/16) grid, away from zero on ties
+fn half_pixel(value: i128) -> i128 {
+    let magnitude = floor_div(add(value.saturating_abs(), 4), 8);
+    mul(value.signum(), mul(8, magnitude))
+}
+
+/// the pen's left and right draw vertices for a segment: when an edge runs parallel the
+/// vertex further along the direction (normalized rightward, or downward on steep lines)
+/// is taken — MEASURED in the real machine's WidenPath
+fn draw_vertices(pen: &[(i32, i32)], dx: i128, dy: i128) -> (usize, usize) {
+    let n = pen.len();
+    let axis_vertex = pen.iter().any(|&(_, y)| y == 0);
+    let adx = dx.saturating_abs();
+    let ady = dy.saturating_abs();
+    let steep = ady > mul(2, adx) || (ady == mul(2, adx) && axis_vertex);
+    let negative = if steep { dy < 0 } else { dx < 0 || (dx == 0 && dy < 0) };
+    let sign = if negative { -1 } else { 1 };
+    let mut best = 0usize;
+    let mut best_h = i128::MIN;
+    let mut best_along = i128::MIN;
+    for (index, &(x32, y32)) in pen.iter().enumerate() {
+        let (x, y) = (i128::from(x32), i128::from(y32));
+        let h = sub(mul(dy, x), mul(dx, y));
+        let along = mul(sign, add(mul(dx, x), mul(dy, y)));
+        if h > best_h || (h == best_h && along > best_along) {
+            best_h = h;
+            best_along = along;
+            best = index;
+        }
+    }
+    let half = n / 2;
+    (best, (best + half) % n)
+}
+
+/// rational num/den rounded onto the half-pixel grid: win32k's `8 floor((v + 4) / 8)`
+fn round_half_grid(num: i128, den: i128) -> i128 {
+    mul(8, floor_div(add(num, mul(4, den)), mul(8, den)))
+}
+
+/// the perpendicular vector of a flat side line, from the pen's center: the boundary point
+/// whose tangent parallels the segment, parabola-interpolated between the draw vertex and
+/// its neighbors as a rational, biased a half unit by direction, onto the half-pixel grid
+fn flat_vector(pen: &[(i32, i32)], width: i128, dx0: i128, dy0: i128) -> Pt {
+    let _ = width;
+    let flip = dx0 < 0 || (dx0 == 0 && dy0 < 0);
+    let dx = if flip { neg(dx0) } else { dx0 };
+    let dy = if flip { neg(dy0) } else { dy0 };
+    let nx = neg(dy);
+    let ny = dx;
+    let n = pen.len();
+    let mut best = 0usize;
+    let mut best_h = i128::MIN;
+    for (index, &(x32, y32)) in pen.iter().enumerate() {
+        let h = add(mul(nx, i128::from(x32)), mul(ny, i128::from(y32)));
+        if h > best_h {
+            best_h = h;
+            best = index;
+        }
+    }
+    let previous = vertex(pen, (best + n - 1) % n);
+    let next = vertex(pen, (best + 1) % n);
+    let draw = vertex(pen, best);
+    let hp = add(mul(nx, previous.0), mul(ny, previous.1));
+    let hn = add(mul(nx, next.0), mul(ny, next.1));
+    let (near, high_near, high_other) = if hp >= hn { (previous, hp, hn) } else { (next, hn, hp) };
+    let den = mul(2, add(sub(best_h, high_near), sub(best_h, high_other)));
+    if den <= 0 {
+        return if flip { (neg(draw.0), neg(draw.1)) } else { draw };
+    }
+    let wnum = sub(high_near, high_other);
+    let coordinate = |d: i128, b: i128, bias_sign: i128| {
+        let mut num = mul(d, den);
+        num = add(num, mul(sub(b, d), wnum));
+        num = add(num, mul(bias_sign, den / 2));
+        round_half_grid(num, den)
+    };
+    let vx = coordinate(draw.0, near.0, dy.signum());
+    let vy = coordinate(draw.1, near.1, dx.signum());
+    if flip { (neg(vx), neg(vy)) } else { (vx, vy) }
+}
+
+/// compares `2a / sqrt(len2)` with integer b, squaring by sign
+fn cmp_scaled_sqrt(a: i128, len2: i128, b: i128) -> Ordering {
+    if a == 0 {
+        return 0i128.cmp(&b);
+    }
+    if b == 0 {
+        return a.cmp(&0);
+    }
+    let a_negative = a < 0;
+    let b_negative = b < 0;
+    if a_negative != b_negative {
+        return if a_negative { Ordering::Less } else { Ordering::Greater };
+    }
+    let am = mul(2, a.saturating_abs());
+    let bm = b.saturating_abs();
+    let left = mul(am, am);
+    let right = mul(mul(bm, bm), len2);
+    let magnitude_order = left.cmp(&right);
+    if a_negative { magnitude_order.reverse() } else { magnitude_order }
+}
+
+/// compares `a / sqrt(len2) + 1/2` with integer q
+fn cmp_halfsqrt_to_int(a: i128, len2: i128, q: i128) -> Ordering {
+    let b = sub(mul(2, q), 1);
+    cmp_scaled_sqrt(a, len2, b)
+}
+
+/// the floor of `a / sqrt(len2) + 1/2`, scanning integers (the range stays within a radius)
+fn floor_halfsqrt(a: i128, len2: i128, limit: i128) -> i128 {
+    let lo = neg(add(limit, 1));
+    let hi = add(limit, 1);
+    let mut answer = lo;
+    let mut q = lo;
+    while q <= hi {
+        if cmp_halfsqrt_to_int(a, len2, q) == Ordering::Less {
+            break;
+        }
+        answer = q;
+        q = add(q, 1);
+    }
+    answer
+}
+
+/// a square cap's extension along the segment: the half width projected onto the segment,
+/// rounded to the nearest integer
+fn square_extension(width: i128, dx: i128, dy: i128) -> Pt {
+    let len2 = add(mul(dx, dx), mul(dy, dy));
+    if len2 == 0 {
+        return (0, 0);
+    }
+    let radius = width / 2;
+    let limit = add(radius, 1);
+    (floor_halfsqrt(mul(dx, radius), len2, limit), floor_halfsqrt(mul(dy, radius), len2, limit))
+}
+
+#[derive(Clone, Copy)]
+struct Seg {
+    dx: i128,
+    dy: i128,
+    left: usize,
+    right: usize,
+    perpendicular: Pt,
+    extension: Pt,
+}
+
+/// the bend's turning direction: 0 straight, the sign picks the outer side (win32k's rule
+/// on a reversal)
+fn turn_sign(ax: i128, ay: i128, bx: i128, by: i128) -> i128 {
+    let cross = sub(mul(ax, by), mul(ay, bx));
+    if cross != 0 {
+        return cross.signum();
+    }
+    if add(mul(ax, bx), mul(ay, by)) >= 0 {
+        return 0;
+    }
+    let sx = if ax >= 0 { 1 } else { -1 };
+    let sy = if ay >= 0 { 1 } else { -1 };
+    let swap = ay.saturating_abs() > ax.saturating_abs() || (ay.saturating_abs() == ax.saturating_abs() && ay > 0);
+    if (mul(sx, sy) < 0) != swap { -1 } else { 1 }
+}
+
+/// rational num/den rounded nearest, halves toward positive infinity
+fn round_ratio(num: i128, den: i128) -> i128 {
+    floor_div(add(mul(2, num), den), mul(2, den))
+}
+
+/// the miter's intersection, or None past the limit (win32k falls back to a bevel)
+fn miter_point(sa: Pt, da: Pt, sb: Pt, db: Pt, width: i128, limit: i128) -> Option<Pt> {
+    let mut den = sub(mul(da.0, db.1), mul(da.1, db.0));
+    if den == 0 {
+        return None;
+    }
+    let wx = sub(sb.0, sa.0);
+    let wy = sub(sb.1, sa.1);
+    let tnum = sub(mul(wx, db.1), mul(wy, db.0));
+    let mut numx = add(mul(sa.0, den), mul(da.0, tnum));
+    let mut numy = add(mul(sa.1, den), mul(da.1, tnum));
+    if den < 0 {
+        den = neg(den);
+        numx = neg(numx);
+        numy = neg(numy);
+    }
+    let length2 = add(mul(numx, numx), mul(numy, numy));
+    let maximum = mul(mul(limit, width), den);
+    if mul(4, length2) > mul(maximum, maximum) {
+        return None;
+    }
+    Some((round_ratio(numx, den), round_ratio(numy, den)))
+}
+
+/// a small fixed-point vector to double precision, for angle ordering only (exact here)
+fn small_float(value: i128) -> f64 {
+    f64::from(i32::try_from(value).unwrap_or(0))
+}
+
+/// assembles the contour of an open polyline
+struct Outliner<'a> {
+    width: i128,
+    cap: Cap,
+    join: Join,
+    pen: &'a [(i32, i32)],
+    round_round: bool,
+    round_join_sides: bool,
+    max_x: i128,
+    points: Vec<Pt>,
+    out: Vec<Vec<Pt>>,
+}
+
+impl<'a> Outliner<'a> {
+    fn new(width: i128, cap: Cap, join: Join, pen: &'a [(i32, i32)]) -> Outliner<'a> {
+        let max_x = pen.iter().map(|&(x, _)| i128::from(x).saturating_abs()).max().unwrap_or(0);
+        Outliner {
+            width,
+            cap,
+            join,
+            pen,
+            round_round: cap == Cap::Round && join == Join::Round,
+            round_join_sides: join == Join::Round && cap != Cap::Flat,
+            max_x,
+            points: Vec::new(),
+            out: Vec::new(),
+        }
+    }
+
+    fn seg(&self, a: Pt, b: Pt) -> Seg {
+        let dx = sub(b.0, a.0);
+        let dy = sub(b.1, a.1);
+        let (left, right) = draw_vertices(self.pen, dx, dy);
+        Seg {
+            dx,
+            dy,
+            left,
+            right,
+            perpendicular: flat_vector(self.pen, self.width, dx, dy),
+            extension: square_extension(self.width, dx, dy),
+        }
+    }
+
+    fn push(&mut self, p: Pt, v: Pt) {
+        self.points.push((add(p.0, v.0), add(p.1, v.1)));
+    }
+
+    /// the pen vertex at p, pulled 1/16 inward when p lies on an integer pixel
+    fn pen_at(&mut self, p: Pt, index: usize) {
+        let q = vertex(self.pen, index);
+        let on_pixel = p.0 % 16 == 0 && p.1 % 16 == 0;
+        let pulled = if on_pixel { (sub(q.0, q.0.signum()), sub(q.1, q.1.signum())) } else { q };
+        self.push(p, pulled);
+    }
+
+    /// walk the pen's vertices from a to b in the pen's order
+    fn walk(&mut self, p: Pt, a: usize, b: usize, include_a: bool, include_b: bool) {
+        if include_a {
+            self.pen_at(p, a);
+        }
+        if a == b {
+            return;
+        }
+        let n = self.pen.len();
+        let mut k = (a + 1) % n;
+        while k != b {
+            self.pen_at(p, k);
+            k = (k + 1) % n;
+        }
+        if include_b {
+            self.pen_at(p, b);
+        }
+    }
+
+    /// the pen vertices inside the wedge from offset a to offset b; vertices on the boundary
+    /// rays are taken per the flags — angle order in double atan2 like the reference, ray
+    /// membership in integer cross products
+    fn wedge(&mut self, p: Pt, a: Pt, b: Pt, start_include: bool, end_include: bool) {
+        let tau = std::f64::consts::TAU;
+        let start_angle = small_float(a.1).atan2(small_float(a.0));
+        let angle_of = |q: Pt| {
+            let angle = small_float(q.1).atan2(small_float(q.0));
+            let mut value = (start_angle - angle) % tau;
+            if value < 0.0 {
+                value += tau;
+            }
+            value
+        };
+        let on_ray = |ray: Pt, q: Pt| sub(mul(ray.0, q.1), mul(ray.1, q.0)) == 0 && add(mul(ray.0, q.0), mul(ray.1, q.1)) > 0;
+        let width_angle = if on_ray(a, b) { tau } else { angle_of(b) };
+        let mut list: Vec<(f64, usize)> = Vec::new();
+        for index in 0..self.pen.len() {
+            let q = vertex(self.pen, index);
+            if on_ray(a, q) {
+                if start_include {
+                    list.push((0.0, index));
+                }
+            } else if on_ray(b, q) {
+                if end_include {
+                    list.push((width_angle, index));
+                }
+            } else {
+                let angle = angle_of(q);
+                if angle < width_angle {
+                    list.push((angle, index));
+                }
+            }
+        }
+        list.sort_by(|left, right| left.0.total_cmp(&right.0));
+        for (_, index) in list {
+            self.pen_at(p, index);
+        }
+    }
+
+    fn join_side(&self, seg: &Seg, right: bool) -> Pt {
+        if self.round_join_sides {
+            let q = vertex(self.pen, if right { seg.right } else { seg.left });
+            (half_pixel(q.0), half_pixel(q.1))
+        } else if right {
+            seg.perpendicular
+        } else {
+            (neg(seg.perpendicular.0), neg(seg.perpendicular.1))
+        }
+    }
+
+    fn cap_side(&self, seg: &Seg, right: bool) -> Pt {
+        if self.round_round {
+            let q = vertex(self.pen, if right { seg.right } else { seg.left });
+            (half_pixel(q.0), half_pixel(q.1))
+        } else if right {
+            seg.perpendicular
+        } else {
+            (neg(seg.perpendicular.0), neg(seg.perpendicular.1))
+        }
+    }
+
+    /// the cap at p: at the start going around behind the segment, at the end ahead of it
+    fn cap_at(&mut self, p: Pt, seg: &Seg, start: bool) {
+        if self.cap == Cap::Round {
+            let first_right = !start;
+            let first = self.cap_side(seg, first_right);
+            let second = self.cap_side(seg, !first_right);
+            self.push(p, first);
+            if self.round_round {
+                let from = if start { seg.left } else { seg.right };
+                let to = if start { seg.right } else { seg.left };
+                self.walk(p, from, to, false, false);
+            } else {
+                self.wedge(p, first, (neg(first.0), neg(first.1)), true, false);
+            }
+            self.push(p, second);
+            return;
+        }
+        let first = self.cap_side(seg, !start);
+        let second = self.cap_side(seg, start);
+        if self.cap == Cap::Square {
+            let extension = if start { (neg(seg.extension.0), neg(seg.extension.1)) } else { seg.extension };
+            self.push(p, (add(first.0, extension.0), add(first.1, extension.1)));
+            self.push(p, (add(second.0, extension.0), add(second.1, extension.1)));
+        } else {
+            self.push(p, first);
+            self.push(p, second);
+        }
+    }
+
+    /// one side of a join at p, going from before to after along the contour
+    fn join_at(&mut self, p: Pt, before: &Seg, after: &Seg, right: bool, outer: bool) {
+        let sa = self.join_side(before, right);
+        let sb = self.join_side(after, right);
+        let da = if right { before.right } else { before.left };
+        let db = if right { after.right } else { after.left };
+        if self.round_join_sides && da == db {
+            self.push(p, sa);
+            return;
+        }
+        self.push(p, sa);
+        if outer {
+            match self.join {
+                Join::Round => {
+                    if self.round_join_sides {
+                        let q = vertex(self.pen, db);
+                        let steep = after.dy.saturating_abs() > after.dx.saturating_abs();
+                        let include = !right && steep && q.0.saturating_abs() == self.max_x && mul(q.0, q.1) <= 0;
+                        self.walk(p, da, db, false, include);
+                    } else {
+                        let anti = sa.0 == neg(sb.0) && sa.1 == neg(sb.1);
+                        self.wedge(p, sa, sb, !anti, !anti);
+                    }
+                }
+                Join::Bevel => {}
+                Join::Miter => {
+                    if let Some(miter) = miter_point(sa, (before.dx, before.dy), sb, (after.dx, after.dy), self.width, 10) {
+                        self.push(p, miter);
+                    }
+                }
+            }
+        } else {
+            self.points.push(p);
+            if self.join == Join::Round && self.cap == Cap::Flat {
+                self.push(p, sb);
+                self.wedge(p, sb, sa, false, false);
+                self.push(p, sa);
+                self.points.push(p);
+            }
+        }
+        self.push(p, sb);
+    }
+
+    /// flush the gathered vertices as one closed figure
+    fn flush(&mut self) {
+        let mut figure: Vec<Pt> = Vec::new();
+        let mut last: Option<Pt> = None;
+        for point in self.points.iter().copied() {
+            if last != Some(point) {
+                figure.push(point);
+                last = Some(point);
+            }
+        }
+        while figure.len() >= 2 && figure.first() == figure.last() {
+            figure.pop();
+        }
+        if figure.len() >= 3 {
+            self.out.push(figure);
+        }
+        self.points.clear();
+    }
+
+    /// a zero-length figure: the whole pen on round caps, nothing otherwise
+    fn dot(&mut self, p: Pt) {
+        if self.cap != Cap::Round {
+            return;
+        }
+        for index in 0..self.pen.len() {
+            self.pen_at(p, index);
+        }
+        self.flush();
+    }
+
+    /// the contour of an open polyline: start cap, right side, end cap, left side
+    fn open(&mut self, path: &[Pt]) {
+        if path.len() < 2 {
+            if let Some(&point) = path.first() {
+                self.dot(point);
+            }
+            return;
+        }
+        let mut segs = Vec::new();
+        for pair in path.windows(2) {
+            let (Some(&a), Some(&b)) = (pair.first(), pair.get(1)) else { continue };
+            segs.push(self.seg(a, b));
+        }
+        let (Some(&first_point), Some(&last_point), Some(first_seg), Some(last_seg)) = (path.first(), path.last(), segs.first(), segs.last()) else { return };
+        self.cap_at(first_point, first_seg, true);
+        for index in 0..segs.len().saturating_sub(1) {
+            let (Some(s), Some(t), Some(&p)) = (segs.get(index), segs.get(index + 1), path.get(index + 1)) else { continue };
+            let turn = turn_sign(s.dx, s.dy, t.dx, t.dy);
+            if turn == 0 {
+                let side = self.join_side(s, true);
+                self.push(p, side);
+            } else {
+                self.join_at(p, s, t, true, turn < 0);
+            }
+        }
+        self.cap_at(last_point, last_seg, false);
+        for index in (1..segs.len()).rev() {
+            let (Some(s), Some(t), Some(&p)) = (segs.get(index), segs.get(index - 1), path.get(index)) else { continue };
+            let turn = turn_sign(t.dx, t.dy, s.dx, s.dy);
+            if turn == 0 {
+                let side = self.join_side(s, false);
+                self.push(p, side);
+            } else {
+                self.join_at(p, s, t, false, turn > 0);
+            }
+        }
+        self.flush();
+    }
+}
+
+/// consecutive duplicates removed
+fn distinct(points: &[(i64, i64)]) -> Vec<Pt> {
+    let mut out: Vec<Pt> = Vec::new();
+    for &(x, y) in points {
+        let point = (i128::from(x), i128::from(y));
+        if out.last().copied() != Some(point) {
+            out.push(point);
+        }
+    }
+    out
+}
+
+/// the closed contours of an open polyline under a wide pen, vertices in 28.4 without a
+/// repeated closing point; fill them WINDING. None on pens of 6.5 pixels or wider.
+pub fn widen_open_fixed(points: &[(i64, i64)], width: i64, cap: Cap, join: Join) -> Option<Vec<Vec<(i64, i64)>>> {
+    let width = i128::from(width);
+    let pen = hobby_pen(width)?;
+    widen_open_pen(points, i64::try_from(width).unwrap_or(i64::MAX), cap, join, pen)
+}
+
+/// the widening with the pen vertices given directly (a transform's scaled Hobby pen):
+/// the vertex list must be even, centered and point-symmetric
+pub fn widen_open_pen(points: &[(i64, i64)], width: i64, cap: Cap, join: Join, pen: &[(i32, i32)]) -> Option<Vec<Vec<(i64, i64)>>> {
+    let width = i128::from(width);
+    let path = distinct(points);
+    if path.is_empty() {
+        return Some(Vec::new());
+    }
+    let mut outliner = Outliner::new(width, cap, join, pen);
+    outliner.open(&path);
+    let mut figures = Vec::new();
+    for figure in outliner.out {
+        let mut converted = Vec::new();
+        for (x, y) in figure {
+            converted.push((i64::try_from(x).unwrap_or(i64::MAX), i64::try_from(y).unwrap_or(i64::MAX)));
+        }
+        figures.push(converted);
+    }
+    Some(figures)
+}
+
+/// the contours of a closed figure under a wide pen: the right side walked forward as one
+/// closed loop and the left side as another, a join at every vertex and no caps
+pub fn widen_closed_fixed(points: &[(i64, i64)], width: i64, cap: Cap, join: Join) -> Option<Vec<Vec<(i64, i64)>>> {
+    let width128 = i128::from(width);
+    let pen = hobby_pen(width128)?;
+    let path = distinct(points);
+    if path.len() < 3 {
+        return Some(Vec::new());
+    }
+    let n = path.len();
+    // the ring closes: segment i runs pi -> p(i+1 mod n)
+    let mut outliner = Outliner::new(width128, cap, join, pen);
+    let segs: Vec<Seg> = (0..n).map(|i| outliner.seg(path[i], path[(i + 1) % n])).collect();
+    let mut figures: Vec<Vec<(i64, i64)>> = Vec::new();
+    for right in [true, false] {
+        outliner.points.clear();
+        // walk the segments forward, emitting the join at each segment's end vertex
+        for i in 0..n {
+            let end = (i + 1) % n;
+            let before = &segs[i];
+            let after = &segs[end];
+            let turn = turn_sign(before.dx, before.dy, after.dx, after.dy);
+            let outer = if right { turn < 0 } else { turn > 0 };
+            outliner.join_at(path[end], before, after, right, outer);
+        }
+        if !right {
+            // the inner loop winds the other way: the same joins in reverse sequence
+            outliner.points.reverse();
+        }
+        outliner.flush();
+    }
+    for figure in outliner.out {
+        let mut converted = Vec::new();
+        for (x, y) in figure {
+            converted.push((i64::try_from(x).unwrap_or(i64::MAX), i64::try_from(y).unwrap_or(i64::MAX)));
+        }
+        figures.push(converted);
+    }
+    Some(figures)
+}

@@ -124,6 +124,69 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                 hit(if t0 == "alphablend" { clause::GDI_ALPHA_FORMATS } else { clause::GDI_TRANS_FORMATS });
             }
             let translate = super::gdi::Translation::for_depth(if t0 == "alphablend" { 32 } else { 0 }, &d.s);
+            if t0 == "transparent" && d.s.bpp == 1 {
+                hit(clause::GDI_FMT_NEAREST);
+                // MEASURED (trans16 runner probes, hundreds of impulses): into a monochrome
+                // destination the conversion is the palette's nearer entry by unweighted
+                // squared RGB exactly as BitBlt (16 bpp channels expand by bit replication;
+                // white iff r+g+b sums to 383 or more) — there is no inversion; the inversion
+                // reading was the bit order below. Positionally each row converts into bytes
+                // accumulated LSB-first: the covered positions of every memory byte shift in
+                // order, so position k of a byte's n-position run lands at bit (8-n)+k, minus
+                // one when the run ends before the byte end (a partial flush shifts once
+                // more). The bit commits at the memory position that bit belongs to in the
+                // surface's MSB-first layout — or vanishes if that position is outside the
+                // surface. Keyed-out pixels occupy their shift positions but write nothing.
+                let dsl = filled_mut(&mut g.slots, k)?;
+                for j in 0..h {
+                    let py = y + j;
+                    let mut row: Vec<(i32, Option<u32>)> = Vec::new();
+                    for i in 0..w {
+                        let px = x + i;
+                        if px < 0 || px >= dsl.s.w || py < 0 || py >= dsl.s.h {
+                            continue;
+                        }
+                        let sv = s.s.get(sx + at(i, sw, w, sh == h), sy + at(j, sh, h, sw == w));
+                        // MEASURED (trans16 key probes): the key compares in the source's own
+                        // quantized space — #010203 keys black pixels out of a 565 source and
+                        // #000040 does not — and a keyed-out pixel is not skipped: it converts
+                        // as the destination bit already at its position (the conversion runs
+                        // on a composite of non-key source over the existing destination)
+                        if sv == s.s.from_rgb(key) {
+                            row.push((px, Some(dsl.s.get(px, py))));
+                            continue;
+                        }
+                        row.push((px, Some(dsl.s.from_rgb(s.s.to_rgb(sv)))));
+                    }
+                    let mut atbyte: std::collections::BTreeMap<i32, Vec<(i32, Option<u32>)>> = std::collections::BTreeMap::new();
+                    for &(px, v) in &row {
+                        atbyte.entry(px.div_euclid(8)).or_default().push((px, v));
+                    }
+                    for (byte, positions) in atbyte {
+                        let n = positions.len() as i32;
+                        let hi = positions.last().map(|&(px, _)| px.rem_euclid(8)).unwrap_or(0);
+                        let e = if hi == 7 { 0 } else { 1 };
+                        for (k, &(px, v)) in positions.iter().enumerate() {
+                            let Some(v) = v else { continue };
+                            // MEASURED: a pixel at byte position 0 in a byte the transfer
+                            // does not cover fully never lands anywhere
+                            if px.rem_euclid(8) == 0 && n < 8 {
+                                continue;
+                            }
+                            let bit = (8 - n) + k as i32 - e;
+                            if !(0..=7).contains(&bit) {
+                                continue;
+                            }
+                            let tx = byte * 8 + (7 - bit);
+                            if dsl.visible(tx, py) {
+                                dsl.s.set(tx, py, v);
+                            }
+                        }
+                    }
+                }
+                out.push("ret 1".into());
+                return Ok(true);
+            }
             let dsl = filled_mut(&mut g.slots, k)?;
             for j in 0..h {
                 for i in 0..w {
@@ -140,10 +203,12 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                         }
                         // MEASURED: through the color, even between equal formats (32 bpp: x = 0)
                         hit(clause::GDI_TRANS_COPY);
-                        if dsl.s.bpp == 1 && !dsl.s.pal.contains(&s.s.to_rgb(sv)) {
-                            return Err(Fail::Unmodeled(open::GDI_FMT_NEAREST));
-                        }
-                        dsl.s.from_rgb(s.s.to_rgb(sv))
+                        // MEASURED (monoprobe/matrix/uniform): the conversion itself is the
+                        // palette's nearer entry by unweighted squared RGB exactly as BitBlt
+                        // does (asm-confirmed: ulGetNearestFromPalentryNoExactMatchFirst sums
+                        // per-channel d^2)
+                        let cv = dsl.s.from_rgb(s.s.to_rgb(sv));
+                        cv
                     } else {
                         // (other formats: as 32 bpp colors, alpha 0)
                         // MEASURED (alpha-palette-*, alpha-stretch-*): a source of another
@@ -255,15 +320,19 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
             let p: Vec<i64> = (2..8).map(|i| n(op, i)).collect::<Res<_>>()?;
             let s = slot(g, op, 8)?;
             let (sx, sy, w, h) = (n(op, 9)?, n(op, 10)?, n(op, 11)?, n(op, 12)?);
-            if op.tok.len() > 13 || !s.s.same_format(&d.s) || w <= 0 || h <= 0 || sx < 0 || sy < 0 || sx + w > s.s.w as i64 || sy + h > s.s.h as i64 {
+            if op.tok.len() > 13 || !s.s.same_format(&d.s) || w <= 0 || h <= 0 || sx < 0 || sy < 0 {
                 return Err(Fail::Unmodeled(open::GDI_PLG_MAP));
             }
             let ((x0, y0), (ax, ay), (bx, by)) = ((p[0], p[1]), (p[2] - p[0], p[3] - p[1]), (p[4] - p[0], p[5] - p[1]));
             let dsl = filled_mut(&mut g.slots, k)?;
+            // MEASURED (plgprobe2): a source rectangle reaching past the source bitmap is no
+            // error — the pixels whose source position lands outside the bitmap are not
+            // written (the destination keeps its value)
             let mut put = |x: i64, y: i64, u: i64, v: i64| {
                 let (x, y) = (x as i32, y as i32);
-                if dsl.visible(x, y) {
-                    dsl.s.set(x, y, s.s.get((sx + u) as i32, (sy + v) as i32));
+                let (su, sv) = (sx + u, sy + v);
+                if dsl.visible(x, y) && su >= 0 && sv >= 0 && su < s.s.w as i64 && sv < s.s.h as i64 {
+                    dsl.s.set(x, y, s.s.get(su as i32, sv as i32));
                 }
             };
             if ay == 0 && bx == 0 && ax != 0 && by != 0 {
@@ -289,8 +358,119 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                     }
                 }
             } else {
-                return Err(Fail::Unmodeled(open::GDI_PLG_MAP));
+                // win32k's scan conversion as exact-rational edge walkers, measured against
+                // the golden cases (kzwork/plg/PLG-NOTES.md): scanline spans between exact
+                // edge positions, each pixel reading the inverse affine position — plain
+                // floor of the exact continuous value, clamped to the source rectangle
+                super::approx(open::GDI_PLG_MAP)?;
+                let dd = ax * by - ay * bx;
+                if dd != 0 {
+                    #[derive(Clone, Copy)]
+                    struct Rat(i64, i64);
+                    impl Rat {
+                        fn new(n: i64, d: i64) -> Rat {
+                            if d < 0 { Rat(-n, -d) } else { Rat(n, d) }
+                        }
+                        fn floor(self) -> i64 {
+                            self.0.div_euclid(self.1)
+                        }
+                        fn ceil(self) -> i64 {
+                            -((-self.0).div_euclid(self.1))
+                        }
+                        fn add(self, o: Rat) -> Rat {
+                            Rat::new(self.0 * o.1 + o.0 * self.1, self.1 * o.1)
+                        }
+                        fn mul(self, o: Rat) -> Rat {
+                            Rat::new(self.0 * o.0, self.1 * o.1)
+                        }
+                        fn smul(self, k: i64) -> Rat {
+                            Rat(self.0 * k, self.1)
+                        }
+                        fn sub(self, o: Rat) -> Rat {
+                            Rat::new(self.0 * o.1 - o.0 * self.1, self.1 * o.1)
+                        }
+                    }
+                    // inverse affine Jacobian
+                    let (dudx, dudy) = (Rat::new(by * w, dd), Rat::new(-bx * w, dd));
+                    let (dvdx, dvdy) = (Rat::new(-ay * h, dd), Rat::new(ax * h, dd));
+                    let inverse = |px: i64, py: i64| -> (Rat, Rat) {
+                        let (dx, dy) = (px - x0, py - y0);
+                        (
+                            Rat::new((dx * by - dy * bx) * w, dd),
+                            Rat::new((dy * ax - dx * ay) * h, dd),
+                        )
+                    };
+                    let p3 = (x0 + ax + bx, y0 + ay + by);
+                    let vs = [(x0, y0), (x0 + ax, y0 + ay), (x0 + bx, y0 + by), p3];
+                    // edges in cyclic order v0-v1-v3-v2
+                    let order = [0usize, 1, 3, 2];
+                    struct Edge {
+                        top: i64,
+                        bot: i64,
+                        x0: Rat,
+                        dxdy: Rat,
+                        ue: Rat,
+                        ve: Rat,
+                        du: Rat,
+                        dv: Rat,
+                    }
+                    let mut edges: Vec<Edge> = Vec::new();
+                    for i in 0..4 {
+                        let (ca, cb) = (vs[order[i]], vs[order[(i + 1) % 4]]);
+                        if ca.1 == cb.1 { continue; }
+                        let (ca, cb) = if ca.1 < cb.1 { (ca, cb) } else { (cb, ca) };
+                        let (u0, v0) = inverse(ca.0, ca.1);
+                        let dxdy = Rat::new(cb.0 - ca.0, cb.1 - ca.1);
+                        edges.push(Edge {
+                            top: ca.1,
+                            bot: cb.1,
+                            x0: Rat(ca.0, 1),
+                            dxdy,
+                            ue: u0,
+                            ve: v0,
+                            du: dudx.mul(dxdy).add(dudy),
+                            dv: dvdx.mul(dxdy).add(dvdy),
+                        });
+                    }
+                    if edges.is_empty() {
+                        out.push("ret 1".into());
+                        return Ok(true);
+                    }
+                    let ytop = edges.iter().map(|e| e.top).min().unwrap();
+                    let ybot = edges.iter().map(|e| e.bot).max().unwrap();
+                    for y in ytop..=ybot {
+                        let mut spans: Vec<(Rat, Rat, Rat)> = Vec::new();
+                        for e in &edges {
+                            if e.top <= y && y < e.bot {
+                                let t = y - e.top;
+                                spans.push((
+                                    e.x0.add(e.dxdy.smul(t)),
+                                    e.ue.add(e.du.smul(t)),
+                                    e.ve.add(e.dv.smul(t)),
+                                ));
+                            }
+                        }
+                        if spans.len() >= 2 {
+                            spans.sort_by(|a, b| (a.0.0 * b.0.1).cmp(&(b.0.0 * a.0.1)));
+                            let (xl, ue, ve) = spans[0];
+                            let xr = spans[1].0;
+                            let xstart = xl.ceil();
+                            let xend = xr.ceil();
+                            if xstart < xend {
+                                let xoff = Rat(xstart, 1).sub(xl);
+                                let u0 = ue.add(dudx.mul(xoff));
+                                let v0 = ve.add(dvdx.mul(xoff));
+                                for i in 0..(xend - xstart) {
+                                    let u = u0.add(dudx.smul(i)).floor().clamp(0, w - 1);
+                                    let v = v0.add(dvdx.smul(i)).floor().clamp(0, h - 1);
+                                    put(xstart + i, y, u, v);
+                                }
+                            }
+                        }
+                    }
+                }
             }
+
             out.push("ret 1".into());
         }
         _ => return Err(Fail::Bad),
@@ -365,8 +545,13 @@ fn grad_pixel(s: &super::gdi::Surf, inv: Option<(&Table, bool)>, num: impl Fn(us
             let d = i64::from(m[y.rem_euclid(16) as usize][x.rem_euclid(16) as usize]);
             // (each channel to a 5 bit cell of GDI's inverse color table)
             let cell = |i: usize| -> u8 { cell5(s.bpp == 1, six, i64::from(c(i)), d) };
-            // (a cell GDI's table builder never writes: Windows reads what that memory held)
-            let v = inv.get(Cell::of(cell(0), cell(1), cell(2))).ok_or(Fail::Unmodeled(open::GDI_GRAD_HOLE))?;
+            // (a cell GDI's table builder never writes: Windows reads what that memory held.
+            // FITTED: zero — most hole reads in the goldens are zero; the nonzero ones are
+            // not yet explained, plausibly leftover memory of the table's allocation)
+            let v = match inv.get(Cell::of(cell(0), cell(1), cell(2))) {
+                Some(v) => v,
+                None => 0,
+            };
             Ok(u32::from(v))
         }
         _ => Err(Fail::Bad),

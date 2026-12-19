@@ -102,8 +102,15 @@ pub fn record(sl: &mut Slot, op: &Op, out: &mut Vec<String>) -> Res<bool> {
     let t0 = op.tok[0].as_str();
     if t0 == "anglearc" {
         let (x, y, r, st, sw) = angle_args(op)?;
+        if (r as i32) < 0 {
+            // (the radius read signed: zero or negative fails — golden path anglearc-neg)
+            hit(clause::GDI_PATH_RECORD);
+            hit(clause::GDI_PATH_ANGLEARC);
+            out.push("ret 0".into());
+            return Ok(true);
+        }
         let Some(arc) = super::gdiarc::angle_arc(x, y, r, st, sw) else {
-            // (a radius or coordinates out of GDI's range: not measured)
+            // (coordinates out of GDI's range: not measured)
             return Err(Fail::Unmodeled(open::GDI_PATH_CURVE));
         };
         hit(clause::GDI_PATH_RECORD);
@@ -254,7 +261,13 @@ pub fn record(sl: &mut Slot, op: &Op, out: &mut Vec<String>) -> Res<bool> {
             out.push("ret 1".into());
         }
         "arc" | "arcto" | "pie" | "chord" => {
-            let [a, b, rs, re] = pts[..] else { return Err(Fail::Bad) };
+            let [mut a, mut b, mut rs, mut re] = pts[..] else { return Err(Fail::Bad) };
+            if sl.ext.map.path_sixteenths() {
+                hit(clause::GDI_PATH_ARCMAP);
+                for q in [&mut a, &mut b, &mut rs, &mut re] {
+                    *q = (sixteenths_to_pixel(q.0), sixteenths_to_pixel(q.1));
+                }
+            }
             let (l, r) = (a.0.min(b.0), a.0.max(b.0));
             let (t, bt) = (a.1.min(b.1), a.1.max(b.1));
             hit(clause::GDI_PATH_ARC);
@@ -805,7 +818,61 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
             }
             true
         }
-        PathOp::Widen => return Err(Fail::Unmodeled(open::GDI_PATH_WIDEN)),
+        PathOp::Widen => {
+            // MEASURED: the path becomes its widened outline under the current pen — win32k's
+            // Hobby pen machinery (GDI.PEN.WIDE), the Béziers flattened first; open figures so
+            // far, closed ones open
+            hit(clause::GDI_PATH_WIDEN);
+            let Path::Closed(p) = path else {
+                out.push(format!("{t0} {}", false as u8));
+                return Ok(true);
+            };
+            let (width, cap, join) = match super::gdiline::wide_params(&sl.ext.pen) {
+                Some((w, c, j, _)) => (w, c, j),
+                None => match &sl.ext.pen {
+                    super::gdiline::Pen::Plain { width, .. } if *width <= 1 => (16, super::gdiwide::Cap::Round, super::gdiwide::Join::Round),
+                    super::gdiline::Pen::Plain { width, .. } => (width.saturating_mul(16), super::gdiwide::Cap::Round, super::gdiwide::Join::Round),
+                    _ => return Err(Fail::Unmodeled(open::GDI_PATH_WIDENCLOSED)),
+                },
+            };
+            let flat = flatten(p)?;
+            // split into figures at the moves, the close flag on a figure's last point
+            let mut figures: Vec<(Vec<(i64, i64)>, bool)> = Vec::new();
+            for q in &flat {
+                if q.kind == Kind::Move || figures.is_empty() {
+                    figures.push((Vec::new(), false));
+                }
+                let Some((f, cl)) = figures.last_mut() else { continue };
+                f.push((i64::from(q.x.0), i64::from(q.y.0)));
+                if q.close {
+                    *cl = true;
+                }
+            }
+            let mut widened: Vec<Pt> = Vec::new();
+            for (f, closed) in &figures {
+                let contours = if *closed {
+                    hit(clause::GDI_PATH_WIDENCLOSED);
+                    let Some(c) = super::gdiwide::widen_closed_fixed(f, width, cap, join) else { return Err(Fail::Unmodeled(open::GDI_PEN_WIDER)) };
+                    c
+                } else {
+                    let Some(c) = super::gdiwide::widen_open_fixed(f, width, cap, join) else { return Err(Fail::Unmodeled(open::GDI_PEN_WIDER)) };
+                    c
+                };
+                for contour in contours {
+                    for (i, &(x, y)) in contour.iter().enumerate() {
+                        let kind = if i == 0 { Kind::Move } else { Kind::Line };
+                        widened.push(Pt {
+                            x: Fix(i32::try_from(x).unwrap_or(i32::MAX)),
+                            y: Fix(i32::try_from(y).unwrap_or(i32::MAX)),
+                            kind,
+                            close: i + 1 == contour.len(),
+                        });
+                    }
+                }
+            }
+            *p = widened;
+            true
+        }
     };
     out.push(format!("{t0} {}", ok as u8));
     Ok(true)
