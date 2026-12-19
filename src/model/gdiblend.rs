@@ -139,14 +139,14 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                 // surface. Keyed-out pixels occupy their shift positions but write nothing.
                 let dsl = filled_mut(&mut g.slots, k)?;
                 for j in 0..h {
-                    let py = y + j;
+                    let py = y.wrapping_add(j);
                     let mut row: Vec<(i32, Option<u32>)> = Vec::new();
                     for i in 0..w {
-                        let px = x + i;
+                        let px = x.wrapping_add(i);
                         if px < 0 || px >= dsl.s.w || py < 0 || py >= dsl.s.h {
                             continue;
                         }
-                        let sv = s.s.get(sx + at(i, sw, w, sh == h), sy + at(j, sh, h, sw == w));
+                        let sv = s.s.get(sx.wrapping_add(at(i, sw, w, sh == h)), sy.wrapping_add(at(j, sh, h, sw == w)));
                         // MEASURED (trans16 key probes): the key compares in the source's own
                         // quantized space — #010203 keys black pixels out of a 565 source and
                         // #000040 does not — and a keyed-out pixel is not skipped: it converts
@@ -163,7 +163,7 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                         atbyte.entry(px.div_euclid(8)).or_default().push((px, v));
                     }
                     for (byte, positions) in atbyte {
-                        let n = positions.len() as i32;
+                        let n = i32::try_from(positions.len()).ok().ok_or(Fail::Bad)?;
                         // (a byte the transfer covers only in part: the rules below still miss
                         // the first position's bit in some recorded transfers, so those stay a
                         // fitted approximation; fully covered bytes answer as Windows)
@@ -172,18 +172,18 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                         }
                         let hi = positions.last().map(|&(px, _)| px.rem_euclid(8)).unwrap_or(0);
                         let e = if hi == 7 { 0 } else { 1 };
-                        for (k, &(px, v)) in positions.iter().enumerate() {
+                        for (k, &(px, v)) in (0i32..).zip(positions.iter()) {
                             let Some(v) = v else { continue };
                             // MEASURED: a pixel at byte position 0 in a byte the transfer
                             // does not cover fully never lands anywhere
                             if px.rem_euclid(8) == 0 && n < 8 {
                                 continue;
                             }
-                            let bit = (8 - n) + k as i32 - e;
+                            let bit = 8i32.wrapping_sub(n).wrapping_add(k).wrapping_sub(e);
                             if !(0..=7).contains(&bit) {
                                 continue;
                             }
-                            let tx = byte * 8 + (7 - bit);
+                            let tx = byte.wrapping_mul(8).wrapping_add(7i32.wrapping_sub(bit));
                             if dsl.visible(tx, py) {
                                 dsl.s.set(tx, py, v);
                             }
@@ -336,9 +336,11 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
             // written (the destination keeps its value)
             let mut put = |x: i64, y: i64, u: i64, v: i64| {
                 let (x, y) = (x as i32, y as i32);
-                let (su, sv) = (sx + u, sy + v);
-                if dsl.visible(x, y) && su >= 0 && sv >= 0 && su < s.s.w as i64 && sv < s.s.h as i64 {
-                    dsl.s.set(x, y, s.s.get(su as i32, sv as i32));
+                let (su, sv) = (sx.wrapping_add(u), sy.wrapping_add(v));
+                if dsl.visible(x, y) && su >= 0 && sv >= 0 && su < i64::from(s.s.w) && sv < i64::from(s.s.h) {
+                    if let (Ok(su), Ok(sv)) = (i32::try_from(su), i32::try_from(sv)) {
+                        dsl.s.set(x, y, s.s.get(su, sv));
+                    }
                 }
             };
             if ay == 0 && bx == 0 && ax != 0 && by != 0 {
@@ -369,47 +371,45 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                 // edge positions, each pixel reading the inverse affine position — plain
                 // floor of the exact continuous value, clamped to the source rectangle
                 super::approx(open::GDI_PLG_MAP)?;
-                let dd = ax * by - ay * bx;
+                let dd = ax.wrapping_mul(by).wrapping_sub(ay.wrapping_mul(bx));
                 if dd != 0 {
                     #[derive(Clone, Copy)]
                     struct Rat(i64, i64);
                     impl Rat {
                         fn new(n: i64, d: i64) -> Rat {
-                            if d < 0 { Rat(-n, -d) } else { Rat(n, d) }
+                            if d < 0 { Rat(n.wrapping_neg(), d.wrapping_neg()) } else { Rat(n, d) }
                         }
                         fn floor(self) -> i64 {
                             self.0.div_euclid(self.1)
                         }
                         fn ceil(self) -> i64 {
-                            -((-self.0).div_euclid(self.1))
+                            self.0.wrapping_neg().div_euclid(self.1).wrapping_neg()
                         }
                         fn add(self, o: Rat) -> Rat {
-                            Rat::new(self.0 * o.1 + o.0 * self.1, self.1 * o.1)
+                            Rat::new(self.0.wrapping_mul(o.1).wrapping_add(o.0.wrapping_mul(self.1)), self.1.wrapping_mul(o.1))
                         }
                         fn mul(self, o: Rat) -> Rat {
-                            Rat::new(self.0 * o.0, self.1 * o.1)
+                            Rat::new(self.0.wrapping_mul(o.0), self.1.wrapping_mul(o.1))
                         }
                         fn smul(self, k: i64) -> Rat {
-                            Rat(self.0 * k, self.1)
+                            Rat(self.0.wrapping_mul(k), self.1)
                         }
                         fn sub(self, o: Rat) -> Rat {
-                            Rat::new(self.0 * o.1 - o.0 * self.1, self.1 * o.1)
+                            Rat::new(self.0.wrapping_mul(o.1).wrapping_sub(o.0.wrapping_mul(self.1)), self.1.wrapping_mul(o.1))
                         }
                     }
                     // inverse affine Jacobian
-                    let (dudx, dudy) = (Rat::new(by * w, dd), Rat::new(-bx * w, dd));
-                    let (dvdx, dvdy) = (Rat::new(-ay * h, dd), Rat::new(ax * h, dd));
+                    let (dudx, dudy) = (Rat::new(by.wrapping_mul(w), dd), Rat::new(bx.wrapping_neg().wrapping_mul(w), dd));
+                    let (dvdx, dvdy) = (Rat::new(ay.wrapping_neg().wrapping_mul(h), dd), Rat::new(ax.wrapping_mul(h), dd));
                     let inverse = |px: i64, py: i64| -> (Rat, Rat) {
-                        let (dx, dy) = (px - x0, py - y0);
+                        let (dx, dy) = (px.wrapping_sub(x0), py.wrapping_sub(y0));
                         (
-                            Rat::new((dx * by - dy * bx) * w, dd),
-                            Rat::new((dy * ax - dx * ay) * h, dd),
+                            Rat::new(dx.wrapping_mul(by).wrapping_sub(dy.wrapping_mul(bx)).wrapping_mul(w), dd),
+                            Rat::new(dy.wrapping_mul(ax).wrapping_sub(dx.wrapping_mul(ay)).wrapping_mul(h), dd),
                         )
                     };
-                    let p3 = (x0 + ax + bx, y0 + ay + by);
-                    let vs = [(x0, y0), (x0 + ax, y0 + ay), (x0 + bx, y0 + by), p3];
-                    // edges in cyclic order v0-v1-v3-v2
-                    let order = [0usize, 1, 3, 2];
+                    let p3 = (x0.wrapping_add(ax).wrapping_add(bx), y0.wrapping_add(ay).wrapping_add(by));
+                    let (v0, v1, v2, v3) = ((x0, y0), (x0.wrapping_add(ax), y0.wrapping_add(ay)), (x0.wrapping_add(bx), y0.wrapping_add(by)), p3);
                     struct Edge {
                         top: i64,
                         bot: i64,
@@ -421,12 +421,12 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                         dv: Rat,
                     }
                     let mut edges: Vec<Edge> = Vec::new();
-                    for i in 0..4 {
-                        let (ca, cb) = (vs[order[i]], vs[order[(i + 1) % 4]]);
+                    // edges in cyclic order v0-v1-v3-v2
+                    for (ca, cb) in [(v0, v1), (v1, v3), (v3, v2), (v2, v0)] {
                         if ca.1 == cb.1 { continue; }
                         let (ca, cb) = if ca.1 < cb.1 { (ca, cb) } else { (cb, ca) };
                         let (u0, v0) = inverse(ca.0, ca.1);
-                        let dxdy = Rat::new(cb.0 - ca.0, cb.1 - ca.1);
+                        let dxdy = Rat::new(cb.0.wrapping_sub(ca.0), cb.1.wrapping_sub(ca.1));
                         edges.push(Edge {
                             top: ca.1,
                             bot: cb.1,
@@ -438,17 +438,15 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                             dv: dvdx.mul(dxdy).add(dvdy),
                         });
                     }
-                    if edges.is_empty() {
+                    let (Some(ytop), Some(ybot)) = (edges.iter().map(|e| e.top).min(), edges.iter().map(|e| e.bot).max()) else {
                         out.push("ret 1".into());
                         return Ok(true);
-                    }
-                    let ytop = edges.iter().map(|e| e.top).min().unwrap();
-                    let ybot = edges.iter().map(|e| e.bot).max().unwrap();
+                    };
                     for y in ytop..=ybot {
                         let mut spans: Vec<(Rat, Rat, Rat)> = Vec::new();
                         for e in &edges {
                             if e.top <= y && y < e.bot {
-                                let t = y - e.top;
+                                let t = y.wrapping_sub(e.top);
                                 spans.push((
                                     e.x0.add(e.dxdy.smul(t)),
                                     e.ue.add(e.du.smul(t)),
@@ -456,20 +454,18 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                                 ));
                             }
                         }
-                        if spans.len() >= 2 {
-                            spans.sort_by(|a, b| (a.0.0 * b.0.1).cmp(&(b.0.0 * a.0.1)));
-                            let (xl, ue, ve) = spans[0];
-                            let xr = spans[1].0;
+                        spans.sort_by(|a, b| a.0.0.wrapping_mul(b.0.1).cmp(&b.0.0.wrapping_mul(a.0.1)));
+                        if let [(xl, ue, ve), (xr, _, _), ..] = *spans.as_slice() {
                             let xstart = xl.ceil();
                             let xend = xr.ceil();
                             if xstart < xend {
                                 let xoff = Rat(xstart, 1).sub(xl);
                                 let u0 = ue.add(dudx.mul(xoff));
                                 let v0 = ve.add(dvdx.mul(xoff));
-                                for i in 0..(xend - xstart) {
-                                    let u = u0.add(dudx.smul(i)).floor().clamp(0, w - 1);
-                                    let v = v0.add(dvdx.smul(i)).floor().clamp(0, h - 1);
-                                    put(xstart + i, y, u, v);
+                                for i in 0..xend.wrapping_sub(xstart) {
+                                    let u = u0.add(dudx.smul(i)).floor().clamp(0, w.wrapping_sub(1));
+                                    let v = v0.add(dvdx.smul(i)).floor().clamp(0, h.wrapping_sub(1));
+                                    put(xstart.wrapping_add(i), y, u, v);
                                 }
                             }
                         }
