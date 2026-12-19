@@ -23,11 +23,19 @@ TAGS = ["未着手候補", "動的参照候補", "呼び出し候補", "記録�
 REVIEWED = {
     "d2d": "0c5bba989b6422f907e475ff53b014e070c5c26c3c643bf9d1f78a706992229a",
     "d3d9": "499b43e2513278496aaf2835e19bb7fbea8cf7adb4cc4b69ff3fe2eddfb43b58",
+    "d3d9draw": "af80dad94b0174e2da1f84433143184fbf55e6fd434ef39f49f74bf771053823",
+    "d3d9video": "af80dad94b0174e2da1f84433143184fbf55e6fd434ef39f49f74bf771053823",
     "dwrite": "da236504875dc8c8a25400e35e1281761b97452b1c7e93d4095e8e7b2647c01c",
     "ntcase": "ad3a908853d6c5a73ce32382e1262c6891f41ca1fee626d522f93cd3f5452264",
     "ntstr": "d843ee13046be98bb40741edb47fbb360a0aad3051b117109400f0f3cde6988f",
     "opengl": "ea397c72a239dfc2f819a3996ecca6bbc249e45fd6f371d21450b38ea503544f",
     "wic": "9d147018fa59c10d22ba0b28150abb31f302f70eb64dc2663ffd2b87484aaf63",
+}
+
+# Suites whose operations live in another module (the executor links every module).
+RUNNER = {
+    **{suite: "d2d" for suite in windows.D2D_SUITES},
+    "d3d9video": "d3d9draw",
 }
 
 
@@ -84,8 +92,12 @@ def state(src, modes):
 
 def generate(root, sha, metadata, out, base=None):
     for suite in windows.RULES:
-        if hashlib.sha256((root / "runner" / (suite + ".c")).read_bytes()).hexdigest() != REVIEWED[suite]:
-            raise ValueError(f"Review Windows result bindings for changed runner/{suite}.c")
+        module = RUNNER.get(suite, suite)
+        expected = REVIEWED.get(suite, REVIEWED.get(module))
+        if expected is None:
+            raise ValueError(f"Review Windows result bindings for runner/{module}.c")
+        if hashlib.sha256((root / "runner" / (module + ".c")).read_bytes()).hexdigest() != expected:
+            raise ValueError(f"Review Windows result bindings for changed runner/{module}.c")
     with metadata.open(encoding="utf8") as f:
         cat = catalog.Catalog(f)
     if len(cat.entries) != PIN["names"] or sum(x[3] for x in cat.entries.values()) != PIN["definitions"]:
