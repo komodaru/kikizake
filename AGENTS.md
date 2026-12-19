@@ -31,11 +31,16 @@ mp1-o* (ブラシ原点/位相 — MONOPATTERN 側の井戸)・convert-8-from-* 
 
 `bash runner/build.sh /tmp/kzout` で executor を作り実機測定できるが、**スイートごとに再現性が違う**:
 
-- **再現する** (CPU/ソフトウェア確定 — 計測キャンペーン可能): d3d7 系 (0 diff — レガシ runtime は
-  完全ソフトウェア)、d3dx9/d3dx9load (dll 内部の CPU 数学 — x64 クラッシュまで一致)
-- **部分的**: d3d10res は fmt マスクは一致するが ms 品質ビット (末尾桁) が機器依存でずれる
-- **再現しない** (GPU/ドライバ依存): d3d9draw — 965/2358 ケース不一致、aniso 系は 88/88 全滅。
-  D3D9.TEX.FILTER のような補間フィルタの計測はこのマシンでは不可能 (記録機が要る)
+- **再現する** (CPU/ソフトウェア確定 — 計測キャンペーン可能): d2d (0 diff — tessellation/
+  raster は完全 CPU — #13/#14 の計測が可能)、d3d7-32/64・d3d7 のソフトウェア
+  ラスタ経路 (d3d7shade の gstep/gdither は 0 diff — RGB/MMX の guard/clip 計測は可能)、
+  d3dx9/d3dx9load (dll 内部の CPU 数学 — x64 クラッシュまで一致)
+- **部分的**: d3d10res は fmt マスクは一致するが ms 品質ビット (末尾桁) が機器依存でずれる。
+  dwrite は glyph 数数えだけずれる (インストール済みフォントの版差 — ロジック計測は可能なはず)
+- **再現しない** (GPU/ドライバ/版依存): d3d9draw — 965/2358 不一致、aniso 系 88/88 全滅
+  (D3D9.TEX.FILTER の計測は記録機が要る)。d3d7shade の **HAL 経路** (gouraud-*/clip-*/
+  interpolated-* — #658 の領域) もこちらではずれる — HAL の最終bit算術は機器依存で、
+  このマシンは記録機とも違う答えを出す
 
 compare の方向: ワイルドカード (`??`・oneof) を効かせるには **model を第1引数** にする
 (`compare /tmp/model.txt golden/x/stdout.txt`)。逆だと dd8/d3d12 で偽の差異が出る。
