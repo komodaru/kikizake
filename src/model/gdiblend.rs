@@ -147,8 +147,13 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                             continue;
                         }
                         let sv = s.s.get(sx + at(i, sw, w, sh == h), sy + at(j, sh, h, sw == w));
-                        if s.s.to_rgb(sv) == key {
-                            row.push((px, None));
+                        // MEASURED (trans16 key probes): the key compares in the source's own
+                        // quantized space — #010203 keys black pixels out of a 565 source and
+                        // #000040 does not — and a keyed-out pixel is not skipped: it converts
+                        // as the destination bit already at its position (the conversion runs
+                        // on a composite of non-key source over the existing destination)
+                        if sv == s.s.from_rgb(key) {
+                            row.push((px, Some(dsl.s.get(px, py))));
                             continue;
                         }
                         row.push((px, Some(dsl.s.from_rgb(s.s.to_rgb(sv)))));
