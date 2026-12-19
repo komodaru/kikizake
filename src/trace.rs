@@ -264,10 +264,30 @@ pub fn verify_sources(dir: &Path, suites: &[&str]) -> std::io::Result<()> {
     check.status.success().ok_or_else(|| std::io::Error::other(String::from_utf8_lossy(&check.stderr).into_owned()))
 }
 
+/// one suite on one architecture: how the models' answers stand against Windows' recording
+#[derive(Clone, Debug, Default)]
+pub struct SuiteReport {
+    pub suite: String,
+    pub arch: u32,
+    pub cases: usize,
+    pub same: usize,
+    pub differ: usize,
+    pub unmodeled: usize,
+    pub unanswered: usize,
+}
+
+/// one pass over every suite: the clauses' evidence and each suite's agreement with Windows
+#[derive(Clone, Debug, Default)]
+pub struct Scan {
+    pub clauses: BTreeMap<String, Evidence>,
+    pub suites: Vec<SuiteReport>,
+}
+
 /// every suite's cases, each executor, through the models and against Windows' answers in `dir`
-pub fn trace(dir: &Path) -> std::io::Result<BTreeMap<String, Evidence>> {
+pub fn scan(dir: &Path) -> std::io::Result<Scan> {
     verify_sources(dir, crate::generators::SUITES)?;
     let mut m: BTreeMap<String, Evidence> = BTreeMap::new();
+    let mut suites = Vec::new();
     for (s, generate) in crate::generators::GENERATORS {
         let text = generate();
         let cases = crate::case::parse_cases(&text);
@@ -279,6 +299,7 @@ pub fn trace(dir: &Path) -> std::io::Result<BTreeMap<String, Evidence>> {
                 Err(e) => return Err(std::io::Error::new(e.kind(), format!("{}: {e}", path.display()))),
             };
             let reference = crate::case::parse_output(&stdout);
+            let mut report = SuiteReport { suite: s.to_string(), arch, ..Default::default() };
             crate::model::ModelContext::recorded(arch, &stdout).evaluate(|| {
                 crate::spec::take();
                 for (i, (c, r, _)) in crate::model::evaluate_cases(&cases).enumerate() {
@@ -290,6 +311,13 @@ pub fn trace(dir: &Path) -> std::io::Result<BTreeMap<String, Evidence>> {
                         (Ok(l), Some(w)) if l.len() == w.len() && l.iter().zip(w.iter()).all(|(a, b)| crate::compare::line_matches(Some(a.as_str()), Some(b.as_str()))) => 0,
                         _ => 1,
                     };
+                    report.cases = report.cases.saturating_add(1);
+                    match kind {
+                        0 => report.same = report.same.saturating_add(1),
+                        1 => report.differ = report.differ.saturating_add(1),
+                        2 => report.unmodeled = report.unmodeled.saturating_add(1),
+                        _ => report.unanswered = report.unanswered.saturating_add(1),
+                    }
                     for id in hits {
                         let e = m.entry(id.to_string()).or_default();
                         match kind {
@@ -309,6 +337,9 @@ pub fn trace(dir: &Path) -> std::io::Result<BTreeMap<String, Evidence>> {
                     }
                 }
             });
+            if report.cases > 0 {
+                suites.push(report);
+            }
         }
     }
     for l in laws() {
@@ -316,7 +347,12 @@ pub fn trace(dir: &Path) -> std::io::Result<BTreeMap<String, Evidence>> {
             m.entry(id.clone()).or_default().laws.push(l.clone());
         }
     }
-    Ok(m)
+    Ok(Scan { clauses: m, suites })
+}
+
+/// every suite's cases, each executor, through the models and against Windows' answers in `dir`
+pub fn trace(dir: &Path) -> std::io::Result<BTreeMap<String, Evidence>> {
+    Ok(scan(dir)?.clauses)
 }
 
 fn blocked(e: &Evidence) -> String {
@@ -469,5 +505,114 @@ pub fn table(dir: &Path) -> std::io::Result<String> {
             p.total, p.doc, p.measured, p.assumed, p.open, p.excluded, p.with_law, p.gaps,
             p.lean, p.every, p.sampled, p.spec_only, p.unproven, p.agrees, p.differs);
     }
+    Ok(s)
+}
+
+/// a markdown table cell: pipes escaped, truncated so the row stays a row
+fn cell(text: &str, width: usize) -> String {
+    let text = text.replace('|', "\\|");
+    let mut chars = text.chars();
+    let short: String = chars.by_ref().take(width).collect();
+    if text.chars().count() > width { format!("{short}…") } else { short }
+}
+
+/// The coverage dashboard, markdown for the CI step summary: one scan of every suite, then the
+/// models' agreement with Windows' recordings, the specification's settlement per API, and the
+/// clauses still open or assumed. `kikizake trace` keeps the per-clause detail; the ledger
+/// (tools/api-ledger) the Win32 inventory's point of view.
+pub fn coverage(dir: &Path) -> std::io::Result<String> {
+    let scan = scan(dir)?;
+    let mut s = String::from("# Coverage\n\n");
+
+    // the models against Windows, per suite and architecture
+    let answered: Vec<&SuiteReport> = scan.suites.iter().filter(|r| r.unanswered < r.cases).collect();
+    let (mut cases, mut same) = (0usize, 0usize);
+    for r in &answered {
+        cases = cases.saturating_add(r.cases.saturating_sub(r.unanswered));
+        same = same.saturating_add(r.same);
+    }
+    let perfect = answered.iter().filter(|r| r.differ == 0 && r.unmodeled == 0 && r.unanswered == 0).count();
+    // (per mille, one decimal of a percent: near the hundred every case is a fraction of a fraction)
+    let pct = |part: usize, whole: usize| {
+        let t = part.saturating_mul(1000).checked_div(whole).unwrap_or(0);
+        format!("{}.{}", t.checked_div(10).unwrap_or(0), t.checked_rem(10).unwrap_or(0))
+    };
+    s += &format!("## Models against Windows\n\n**{same} of {cases} cases ({}%) as Windows answered** across {} suite recordings, {perfect} of them without a single difference. (A case counts as Windows when every line matches the recording; the model's undefined byte `??` and its `oneof` alternatives match whatever Windows answered, the rule tests/windows.rs holds.)\n\n",
+        pct(same, cases), answered.len());
+    let mut imperfect: Vec<&SuiteReport> = answered.iter().copied().filter(|r| r.differ.saturating_add(r.unmodeled) > 0).collect();
+    imperfect.sort_by_key(|r| std::cmp::Reverse(r.differ.saturating_add(r.unmodeled)));
+    if !imperfect.is_empty() {
+        s += "| suite | arch | cases | as Windows | differ | unmodeled |\n|---|---:|---:|---:|---:|---:|\n";
+        for r in &imperfect {
+            s += &format!("| {} | {} | {} | {} | {} | {} |\n", r.suite, r.arch, r.cases, r.same, r.differ, r.unmodeled);
+        }
+        s += "\n";
+    }
+    s += "<details><summary>every suite recording</summary>\n\n";
+    s += "| suite | arch | cases | as Windows | differ | unmodeled | unanswered |\n|---|---:|---:|---:|---:|---:|---:|\n";
+    for r in &scan.suites {
+        s += &format!("| {} | {} | {} | {} | {} | {} | {} |\n", r.suite, r.arch, r.cases, r.same, r.differ, r.unmodeled, r.unanswered);
+    }
+    s += "\n</details>\n\n";
+
+    // the clauses, per API file
+    let clauses = crate::spec::clauses();
+    let count = |status: &str| clauses.iter().filter(|c| c.status == status).count();
+    let (doc, measured, assumed, open, excluded) = (count("doc"), count("measured"), count("assumed"), count("open"), count("excluded"));
+    let total = clauses.len();
+    let settled = doc.saturating_add(measured);
+    s += &format!("## Specification clauses\n\n**{settled} of {total} settled ({}%)** — doc {doc}, measured {measured}; open {open}, assumed {assumed}, excluded {excluded}.\n\n",
+        pct(settled, total));
+    struct Per {
+        total: usize, settled: usize, open: usize, assumed: usize, excluded: usize,
+        agrees: usize, differs: usize, formal: usize, gaps: usize,
+    }
+    let learn = learn();
+    let mut per: BTreeMap<&str, Per> = BTreeMap::new();
+    let none = Evidence::default();
+    for c in &clauses {
+        let e = scan.clauses.get(&c.id).unwrap_or(&none);
+        let p = per.entry(c.file).or_insert(Per { total: 0, settled: 0, open: 0, assumed: 0, excluded: 0, agrees: 0, differs: 0, formal: 0, gaps: 0 });
+        p.total = p.total.saturating_add(1);
+        p.gaps = p.gaps.saturating_add(usize::from(!gaps(c, e, &learn).is_empty()));
+        if matches!(c.status.as_str(), "doc" | "measured") {
+            p.settled = p.settled.saturating_add(1);
+            if e.laws.iter().any(|l| FORMAL_KINDS.contains(&l.kind.as_str())) {
+                p.formal = p.formal.saturating_add(1);
+            }
+        }
+        if c.status == "open" { p.open = p.open.saturating_add(1); }
+        if c.status == "assumed" { p.assumed = p.assumed.saturating_add(1); }
+        if c.status == "excluded" { p.excluded = p.excluded.saturating_add(1); }
+        match Windows::of(e) {
+            Windows::Agrees => p.agrees = p.agrees.saturating_add(1),
+            Windows::Differs => p.differs = p.differs.saturating_add(1),
+            Windows::Unanswered => {}
+        }
+    }
+    s += "| API | clauses | settled | open | assumed | excluded | Windows agrees | differs | formal law | gaps |\n|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|\n";
+    for (f, p) in &per {
+        s += &format!("| {f} | {} | {} | {} | {} | {} | {} | {} | {} | {} |\n", p.total, p.settled, p.open, p.assumed, p.excluded, p.agrees, p.differs, p.formal, p.gaps);
+    }
+    s += "\n";
+
+    // what is not settled yet: the remaining wells
+    let unresolved: Vec<&crate::spec::Clause> = clauses.iter().filter(|c| matches!(c.status.as_str(), "open" | "assumed")).collect();
+    if !unresolved.is_empty() {
+        s += "## Open and assumed clauses\n\n| clause | status | what it says |\n|---|---|---|\n";
+        for c in unresolved {
+            s += &format!("| {} | {} | {} |\n", c.id, c.status, cell(&c.text, 160));
+        }
+        s += "\n";
+    }
+
+    // the laws behind the settled clauses
+    let mut kinds: BTreeMap<String, usize> = BTreeMap::new();
+    for l in laws() {
+        let n = kinds.entry(l.kind.clone()).or_default();
+        *n = n.saturating_add(1);
+    }
+    let kinds: Vec<String> = kinds.iter().map(|(k, n)| format!("{k} {n}")).collect();
+    s += &format!("## Laws\n\n{} (spec/laws.txt); the proof kinds are the formal workflow's (Kani harnesses, TLA+ replays, Lean theorems).\n", kinds.join(", "));
     Ok(s)
 }

@@ -4,27 +4,136 @@ import hashlib
 import re
 from collections import Counter
 
+from d3d10_rules import RULES as D3D10_RULES
+from d3d11_rules import RULES as D3D11_RULES
+from d3d11_partial_rules import RULES as D3D11_PARTIAL_RULES
+from d3d12_rules import RULES as D3D12_RULES
+from d3d12_more_rules import RULES as D3D12_MORE_RULES
+from d3d9_more_rules import RULES as D3D9_MORE_RULES
+from d3dx9_rules import RULES as D3DX9_RULES
+from dxgi_rules import RULES as DXGI_RULES
+
 # Reviewed bindings between case instructions and distinctive Windows result lines.
 # A helper may produce multiple results. No call is inferred just from a suite name.
+D2D_STROKE_APIS = "ID2D1Factory_CreateStrokeStyle " + " ".join(
+    "ID2D1StrokeStyle_Get" + method
+    for method in "StartCap EndCap DashCap LineJoin MiterLimit DashStyle DashOffset Dashes DashesCount".split()
+)
+D2D_PATH_APIS = (
+    "ID2D1Factory_CreatePathGeometry ID2D1PathGeometry_Open "
+    "ID2D1SimplifiedGeometrySink_SetFillMode ID2D1SimplifiedGeometrySink_BeginFigure "
+    "ID2D1GeometrySink_AddLine ID2D1GeometrySink_AddBezier "
+    "ID2D1SimplifiedGeometrySink_EndFigure ID2D1SimplifiedGeometrySink_Close"
+)
+D2D_TARGET_INFO_APIS = (
+    "ID2D1RenderTarget_GetSize ID2D1RenderTarget_GetPixelSize ID2D1RenderTarget_GetPixelFormat "
+    "ID2D1RenderTarget_GetDpi ID2D1RenderTarget_GetMaximumBitmapSize ID2D1RenderTarget_GetAntialiasMode "
+    "ID2D1RenderTarget_GetTransform ID2D1RenderTarget_GetTags"
+)
+D2D_BITMAP_INFO_APIS = (
+    "ID2D1Bitmap_GetSize ID2D1Bitmap_GetPixelSize ID2D1Bitmap_GetPixelFormat ID2D1Bitmap_GetDpi"
+)
+D2D_SOLID_BRUSH = "ID2D1RenderTarget_CreateSolidColorBrush"
+D2D_RULES = [
+    ("d2rot", r"rot", "D2D1MakeRotateMatrix"),
+    ("d2skew", r"skew", "D2D1MakeSkewMatrix"),
+    ("d2inv", r"inv", "D2D1IsMatrixInvertible D2D1InvertMatrix"),
+    ("d2sincos", r"sincos", "D2D1SinCos"),
+    ("d2tan", r"tan", "D2D1Tan"),
+    ("d2vec3", r"vec3", "D2D1Vec3Length"),
+    ("d2cs", r"cs", "D2D1ConvertColorSpace"),
+    ("d2stroke", r"stroke =", D2D_STROKE_APIS),
+    ("d2rect", r"rect", "D2D1CreateFactory ID2D1Factory_CreateRectangleGeometry"),
+    ("d2ell", r"ell", "ID2D1Factory_CreateEllipseGeometry"),
+    ("d2rrect", r"rrect", "ID2D1Factory_CreateRoundedRectangleGeometry"),
+    ("d2xf", r"xf", "ID2D1Factory_CreateTransformedGeometry"),
+    ("d2path", r"path(?= 00000000 00000000)", D2D_PATH_APIS),
+    ("d2sink", r"sink.* open", "ID2D1Factory_CreatePathGeometry ID2D1PathGeometry_Open"),
+    ("d2sink", r"sink.* close", "ID2D1SimplifiedGeometrySink_Close"),
+    ("d2sink", r"sink.* count", "ID2D1PathGeometry_GetFigureCount ID2D1PathGeometry_GetSegmentCount"),
+    ("d2bounds", r"bounds", "ID2D1Geometry_GetBounds"),
+    ("d2in", r"in", "ID2D1Geometry_FillContainsPoint"),
+    ("d2area", r"area", "ID2D1Geometry_ComputeArea"),
+    ("d2len", r"len", "ID2D1Geometry_ComputeLength"),
+    ("d2cmp", r"cmp", "ID2D1Geometry_CompareWithGeometry"),
+    ("d2count", r"count", "ID2D1PathGeometry_GetFigureCount ID2D1PathGeometry_GetSegmentCount"),
+    ("d2simp", r"simp.*hr", "ID2D1Geometry_Simplify"),
+    ("d2outline", r"outline.*hr", "ID2D1Geometry_Outline"),
+    ("d2widen", r"widen.*hr", "ID2D1Geometry_Widen"),
+    ("d2widenstyle", r"widenstyle.*hr", "ID2D1Geometry_Widen ID2D1Factory_CreateStrokeStyle"),
+    ("d2combine", r"combine.*hr", "ID2D1Geometry_CombineWithGeometry"),
+    ("d2tess", r"tess.*hr", "ID2D1Geometry_Tessellate"),
+    ("d2target", r"target", "ID2D1Factory_CreateWicBitmapRenderTarget ID2D1RenderTarget_BeginDraw"),
+    ("d2aa", r"info size", "ID2D1RenderTarget_SetAntialiasMode"),
+    ("d2xform", r"info size", "ID2D1RenderTarget_SetTransform"),
+    ("d2clear", r"px", "ID2D1RenderTarget_Clear"),
+    ("d2fill", r"px", D2D_SOLID_BRUSH + " ID2D1RenderTarget_FillRectangle"),
+    ("d2fillg", r"px", D2D_SOLID_BRUSH + " ID2D1RenderTarget_FillGeometry"),
+    ("d2fillell", r"px", D2D_SOLID_BRUSH + " ID2D1RenderTarget_FillEllipse"),
+    ("d2fillrrect", r"px", D2D_SOLID_BRUSH + " ID2D1RenderTarget_FillRoundedRectangle"),
+    ("d2fillo", r"px", D2D_SOLID_BRUSH + " ID2D1RenderTarget_FillRectangle"),
+    (
+        "d2fillmesh",
+        r"mesh",
+        "ID2D1RenderTarget_CreateMesh ID2D1Mesh_Open ID2D1TessellationSink_AddTriangles "
+        "ID2D1TessellationSink_Close " + D2D_SOLID_BRUSH,
+    ),
+    ("d2fillmesh", r"px", "ID2D1RenderTarget_FillMesh"),
+    ("d2brush", r"brush", D2D_SOLID_BRUSH + " ID2D1SolidColorBrush_GetColor ID2D1Brush_GetOpacity"),
+    ("d2read", r"end", "ID2D1RenderTarget_EndDraw"),
+    ("d2info", r"info size", D2D_TARGET_INFO_APIS),
+    ("d2dpi", r"info size", "ID2D1RenderTarget_SetDpi"),
+    ("d2tags", r"flush", "ID2D1RenderTarget_SetTags"),
+    ("d2flush", r"flush", "ID2D1RenderTarget_Flush"),
+    ("d2clip", r"px", "ID2D1RenderTarget_PushAxisAlignedClip"),
+    ("d2unclip", r"px", "ID2D1RenderTarget_PopAxisAlignedClip"),
+    ("d2layer", r"px", "ID2D1RenderTarget_CreateLayer ID2D1RenderTarget_PushLayer"),
+    ("d2poplayer", r"px", "ID2D1RenderTarget_PopLayer"),
+    (
+        "d2state",
+        r"info size",
+        "ID2D1Factory_CreateDrawingStateBlock ID2D1RenderTarget_SaveDrawingState ID2D1RenderTarget_RestoreDrawingState",
+    ),
+    (
+        "d2grad",
+        r"px",
+        "ID2D1RenderTarget_CreateGradientStopCollection ID2D1RenderTarget_CreateLinearGradientBrush "
+        "ID2D1RenderTarget_CreateRadialGradientBrush ID2D1RenderTarget_FillRectangle",
+    ),
+    (
+        "d2gradg",
+        r"px",
+        "ID2D1RenderTarget_CreateGradientStopCollection ID2D1RenderTarget_CreateLinearGradientBrush "
+        "ID2D1RenderTarget_CreateRadialGradientBrush ID2D1RenderTarget_FillGeometry",
+    ),
+    ("d2bmp", r"bmp", "ID2D1RenderTarget_CreateBitmap"),
+    ("d2bmpwic", r"bmp", "ID2D1RenderTarget_CreateBitmapFromWicBitmap"),
+    ("d2bmpinfo", r"bmpinfo size", D2D_BITMAP_INFO_APIS),
+    ("d2compatible", r"compatible", "ID2D1RenderTarget_CreateCompatibleRenderTarget"),
+    ("d2compatible", r"info size", D2D_TARGET_INFO_APIS),
+    ("d2compatible", r"compatbmp", "ID2D1BitmapRenderTarget_GetBitmap ID2D1Bitmap_GetDpi"),
+    ("d2compatbegin", r"compatible", "ID2D1RenderTarget_CreateCompatibleRenderTarget ID2D1RenderTarget_BeginDraw"),
+    ("d2compatend", r"compatend", "ID2D1RenderTarget_EndDraw"),
+    ("d2compatend", r"compatexport", "ID2D1BitmapRenderTarget_GetBitmap"),
+    ("d2bmpcopy", r"bmpcopy", "ID2D1Bitmap_CopyFromBitmap"),
+    ("d2bmprt", r"bmprt", "ID2D1Bitmap_CopyFromRenderTarget"),
+    ("d2bmpmem", r"bmpmem", "ID2D1Bitmap_CopyFromMemory"),
+    ("d2drawbmp", r"px", "ID2D1RenderTarget_DrawBitmap"),
+    ("d2opacitymask", r"px", D2D_SOLID_BRUSH + " ID2D1RenderTarget_FillOpacityMask"),
+    ("d2bbrush", r"px", "ID2D1RenderTarget_CreateBitmapBrush ID2D1RenderTarget_FillRectangle"),
+    ("d2line", r"px", D2D_SOLID_BRUSH + " ID2D1RenderTarget_DrawLine"),
+    ("d2drawrect", r"px", D2D_SOLID_BRUSH + " ID2D1RenderTarget_DrawRectangle"),
+    ("d2drawg", r"px", D2D_SOLID_BRUSH + " ID2D1RenderTarget_DrawGeometry"),
+    ("d2drawgstyle", r"px", D2D_SOLID_BRUSH + " ID2D1RenderTarget_DrawGeometry ID2D1Factory_CreateStrokeStyle"),
+    ("d2drawell", r"px", D2D_SOLID_BRUSH + " ID2D1RenderTarget_DrawEllipse"),
+    ("d2drawrrect", r"px", D2D_SOLID_BRUSH + " ID2D1RenderTarget_DrawRoundedRectangle"),
+]
+D2D_SUITES = (
+    "d2d d2dgradientmap d2dhugecurve d2dlimits d2doutlinehollow d2droundturn "
+    "d2dwidendash d2dwidendashcurve d2dwidenstyle d2dwidenworld"
+).split()
 RULES = {
-    "d2d": [
-        ("d2rot", r"rot", "D2D1MakeRotateMatrix"),
-        ("d2skew", r"skew", "D2D1MakeSkewMatrix"),
-        ("d2inv", r"inv", "D2D1IsMatrixInvertible D2D1InvertMatrix"),
-        ("d2sincos", r"sincos", "D2D1SinCos"),
-        ("d2tan", r"tan", "D2D1Tan"),
-        ("d2vec3", r"vec3", "D2D1Vec3Length"),
-        ("d2cs", r"cs", "D2D1ConvertColorSpace"),
-        (
-            "d2stroke",
-            r"stroke =",
-            "ID2D1Factory_CreateStrokeStyle "
-            + " ".join(
-                "ID2D1StrokeStyle_Get" + method
-                for method in "StartCap EndCap DashCap LineJoin MiterLimit DashStyle DashOffset DashesCount".split()
-            ),
-        ),
-    ],
+    **{suite: D2D_RULES for suite in D2D_SUITES},
     "ntstr": [
         (op, op, api)
         for op, api in zip(
@@ -43,12 +152,114 @@ RULES = {
         ("glerr", "glerr", "glGetError"),
     ],
     "d3d9": [
-        ("device", "device ok", "IDirect3D9_CreateDevice"),
+        ("device", "device ok", "Direct3DCreate9 IDirect3D9_CreateDevice"),
         ("rs get", r"rs -?\d+ =", "IDirect3DDevice9_GetRenderState"),
+        ("rs set", r"rs -?\d+ set hr", "IDirect3DDevice9_SetRenderState"),
         ("tss get", r"tss -?\d+ -?\d+ =", "IDirect3DDevice9_GetTextureStageState"),
+        ("tss set", r"tss -?\d+ -?\d+ set hr", "IDirect3DDevice9_SetTextureStageState"),
         ("ss get", r"ss -?\d+ -?\d+ =", "IDirect3DDevice9_GetSamplerState"),
+        ("ss set", r"ss -?\d+ -?\d+ set hr", "IDirect3DDevice9_SetSamplerState"),
+        ("sb begin", r"sb begin hr", "IDirect3DDevice9_BeginStateBlock"),
+        ("sb end", r"sb end hr", "IDirect3DDevice9_EndStateBlock"),
+        ("sb create", r"sb create hr", "IDirect3DDevice9_CreateStateBlock"),
+        ("sb capture", r"sb capture hr", "IDirect3DStateBlock9_Capture"),
+        ("sb apply", r"sb apply hr", "IDirect3DStateBlock9_Apply"),
     ],
-    "dwrite": [("dwfont", "dwfont analyze hr", "IDWriteFontFile_Analyze")],
+    "d3d9draw": [
+        ("device", "device ok", "Direct3DCreate9 IDirect3D9_CreateDevice"),
+        ("rs get", r"rs -?\d+ =", "IDirect3DDevice9_GetRenderState"),
+        ("rs set", r"rs -?\d+ set hr", "IDirect3DDevice9_SetRenderState"),
+        ("tss get", r"tss -?\d+ -?\d+ =", "IDirect3DDevice9_GetTextureStageState"),
+        ("tss set", r"tss -?\d+ -?\d+ set hr", "IDirect3DDevice9_SetTextureStageState"),
+        ("ss get", r"ss -?\d+ -?\d+ =", "IDirect3DDevice9_GetSamplerState"),
+        ("ss set", r"ss -?\d+ -?\d+ set hr", "IDirect3DDevice9_SetSamplerState"),
+        ("d9target", r"target failed", "IDirect3DDevice9_CreateRenderTarget"),
+        ("d9target", r"target depth failed", "IDirect3DDevice9_CreateDepthStencilSurface"),
+        ("d9target", r"px rt", "IDirect3DDevice9_SetRenderTarget IDirect3DDevice9_SetDepthStencilSurface"),
+        ("d9clear", r"clear hr", "IDirect3DDevice9_Clear"),
+        ("d9rt", r"px rt", "IDirect3DSurface9_GetDesc IDirect3DSurface9_LockRect IDirect3DSurface9_UnlockRect"),
+        ("d9fvf", r"fvf hr", "IDirect3DDevice9_SetFVF"),
+        ("d9getfvf", r"getfvf", "IDirect3DDevice9_GetFVF"),
+        ("d9decl", r"decl hr", "IDirect3DDevice9_CreateVertexDeclaration IDirect3DDevice9_SetVertexDeclaration"),
+        ("d9getdecl", r"getdecl", "IDirect3DDevice9_GetVertexDeclaration IDirect3DVertexDeclaration9_GetDeclaration"),
+        ("d9draw", r"draw hr", "IDirect3DDevice9_BeginScene IDirect3DDevice9_DrawPrimitiveUP IDirect3DDevice9_EndScene"),
+        ("d9tex", r"tex failed", "IDirect3DDevice9_CreateTexture"),
+        ("d9texfill", r"texfill hr", "IDirect3DTexture9_LockRect IDirect3DTexture9_UnlockRect"),
+        ("d9settex", r"settex hr", "IDirect3DDevice9_SetTexture"),
+        ("d9viewport", r"viewport hr", "IDirect3DDevice9_SetViewport"),
+        ("d9xform", r"xform hr", "IDirect3DDevice9_SetTransform"),
+        ("d9scissor", r"scissor hr", "IDirect3DDevice9_SetScissorRect"),
+        ("d9check", r"check", "IDirect3D9_CheckDeviceFormat"),
+        ("d9palette", r"palette hr", "IDirect3DDevice9_SetPaletteEntries IDirect3DDevice9_SetCurrentTexturePalette"),
+    ],
+    "d3d9video": [
+        ("device", "device ok", "Direct3DCreate9 IDirect3D9_CreateDevice"),
+        ("d9vol", r"vol hr", "IDirect3DDevice9_CreateVolumeTexture"),
+        ("d9vol", r"vol hr 0+ levels", "IDirect3DBaseTexture9_GetLevelCount"),
+        ("d9caps", r"caps", "IDirect3DDevice9_GetDeviceCaps"),
+        ("d9yuv", r"yuv hr", "IDirect3DDevice9_CreateOffscreenPlainSurface"),
+        ("d9yuv", r"yuv stretch hr", "IDirect3DDevice9_StretchRect"),
+        ("d9yuv", r"px rt", "IDirect3DSurface9_LockRect IDirect3DSurface9_UnlockRect"),
+    ],
+    "dwrite": [
+        (
+            "dwfont",
+            "dwfont analyze hr",
+            "DWriteCreateFactory IDWriteFactory5_CreateInMemoryFontFileLoader IDWriteFactory5_RegisterFontFileLoader "
+            "IDWriteFactory5_CreateTextAnalyzer IDWriteInMemoryFontFileLoader_CreateInMemoryFontFileReference IDWriteFontFile_Analyze",
+        ),
+        ("dwfont", "dwfont face hr", "IDWriteFactory5_CreateFontFace"),
+        (
+            "dwinfo",
+            "dwinfo glyphs",
+            "IDWriteFontFace_GetGlyphCount IDWriteFontFace_GetType IDWriteFontFace_GetIndex IDWriteFontFace_GetSimulations "
+            "IDWriteFontFace_IsSymbolFont IDWriteFontFace1_IsMonospacedFont IDWriteFontFace1_HasVerticalGlyphVariants",
+        ),
+        ("dwmetrics", "dwmetrics box", "IDWriteFontFace1_GetMetrics"),
+        ("dwgdimetrics", "dwgdimetrics upm", "IDWriteFontFace_GetGdiCompatibleMetrics"),
+        ("dwcmap", "dwcmap", "IDWriteFontFace_GetGlyphIndices"),
+        ("dwglyph", "dwglyph hr", "IDWriteFontFace_GetDesignGlyphMetrics"),
+        ("dwgdiglyph", "dwgdiglyph hr", "IDWriteFontFace_GetGdiCompatibleGlyphMetrics"),
+        ("dwscript", "run", "IDWriteTextAnalyzer1_AnalyzeScript IDWriteTextAnalyzer1_GetScriptProperties"),
+        ("dwbidi", "dwbidi hr", "IDWriteTextAnalyzer1_AnalyzeBidi"),
+        ("dwbreak", "dwbreak hr", "IDWriteTextAnalyzer1_AnalyzeLineBreakpoints"),
+        ("dwshape", "dwshape glyphs hr", "IDWriteTextAnalyzer1_GetGlyphs"),
+        ("dwshape", "place hr", "IDWriteTextAnalyzer1_GetGlyphPlacements"),
+        ("dwshape", "gdiplace hr", "IDWriteTextAnalyzer1_GetGdiCompatibleGlyphPlacements"),
+        ("dwrun", "dwrun hr", "IDWriteFactory3_CreateGlyphRunAnalysis"),
+        ("dwrun", "bounds hr", "IDWriteGlyphRunAnalysis_GetAlphaTextureBounds"),
+        ("dwrun", r"bounds hr 00000000 39 37 43 41", "IDWriteGlyphRunAnalysis_CreateAlphaTexture", True),
+        (
+            "dwlayout",
+            "dwlayout families",
+            "IDWriteFactory5_CreateFontSetBuilder IDWriteFontSetBuilder1_AddFontFile IDWriteFontSetBuilder1_CreateFontSet "
+            "IDWriteFactory5_CreateFontCollectionFromFontSet IDWriteFontCollection1_GetFontFamilyCount "
+            "IDWriteFontCollection1_GetFontFamily IDWriteFontFamily_GetFamilyNames IDWriteLocalizedStrings_GetString",
+        ),
+        (
+            "dwlayout",
+            "metrics hr",
+            "IDWriteFactory5_CreateTextFormat IDWriteTextFormat_SetWordWrapping IDWriteFactory5_CreateTextLayout "
+            "IDWriteTextLayout_GetMetrics",
+        ),
+        ("dwlayout", "line", "IDWriteTextLayout_GetLineMetrics"),
+        ("dwlayout", "clusters hr", "IDWriteTextLayout_GetClusterMetrics"),
+        (
+            "dwlayoutnf",
+            "metrics hr",
+            "IDWriteFactory5_CreateFontFallbackBuilder IDWriteFontFallbackBuilder_CreateFontFallback IDWriteTextFormat1_SetFontFallback",
+        ),
+        ("dwfallback", "dwfallback hr", "IDWriteFactory5_GetSystemFontFallback"),
+        ("dwfallback", "map", "IDWriteFontFallback_MapCharacters"),
+        (
+            "dwfallback",
+            "font",
+            "IDWriteFont_GetFontFamily IDWriteFont_GetWeight IDWriteFont_GetStyle IDWriteFont_GetStretch IDWriteFont_GetSimulations",
+        ),
+        ("dwfallback", r"font 400 0 5 sim 0 name(?: [0-9]+)+", "IDWriteLocalizedStrings_FindLocaleName", True),
+        ("dwfallback", "fmetrics upm", "IDWriteFont_GetMetrics"),
+        ("dwfallback", r"glyphs(?: [0-9]+/[0-9]+)*", "IDWriteFont_CreateFontFace", True),
+    ],
     "wic": [
         (
             "convert",
@@ -56,6 +267,85 @@ RULES = {
             "IWICFormatConverter_CanConvert IWICFormatConverter_Initialize IWICFormatConverter_CopyPixels",
         )
     ],
+    "wicpalette": [
+        (
+            "wpalette",
+            r"wpalette(?= 00000000)",
+            "IWICImagingFactory_CreatePalette IWICPalette_InitializePredefined IWICPalette_GetColors IWICPalette_GetType "
+            "IWICPalette_IsBlackWhite IWICPalette_IsGrayscale IWICPalette_HasAlpha",
+        ),
+        (
+            "wsrcpal",
+            r"wsrcpal(?= 00000000)",
+            "IWICImagingFactory_CreatePalette IWICBitmapSource_CopyPalette "
+            "IWICPalette_GetColors IWICPalette_GetType IWICPalette_IsBlackWhite "
+            "IWICPalette_IsGrayscale IWICPalette_HasAlpha",
+        ),
+    ],
+}
+
+def extend_rules(extra):
+    for suite, rules in extra.items():
+        RULES.setdefault(suite, []).extend(rules)
+
+
+extend_rules(D3D9_MORE_RULES)
+extend_rules(D3D10_RULES)
+extend_rules(D3D11_RULES)
+extend_rules(D3D11_PARTIAL_RULES)
+extend_rules(D3D12_RULES)
+extend_rules(D3D12_MORE_RULES)
+extend_rules(DXGI_RULES)
+extend_rules(D3DX9_RULES)
+
+
+# Measured crash-ended suites: only the complete prefix before the final output case
+# contributes evidence. The source digest pins both the case order and linked runner.
+EXPECTED_CRASHES = {
+    ("d3d10draw", "32"): (
+        139,
+        "probe-filter-r8g8b8a8-uint",
+        "0b382eb642a062a42675c4f145b389f869b8e7a68fa39d291b2dfffdba49e467",
+        (),
+    ),
+    ("d3d10draw", "64"): (
+        139,
+        "probe-filter-r8g8b8a8-uint",
+        "0b382eb642a062a42675c4f145b389f869b8e7a68fa39d291b2dfffdba49e467",
+        (),
+    ),
+    ("d3d10res", "32"): (
+        127,
+        "x86-usageff-0",
+        "93386a436da861421dfabe255fbff29bbf9b34b1dd570249270780d9f8d74f02",
+        ("x86-usage-cpu-0",),
+    ),
+    ("d3d11draw", "32"): (
+        127,
+        "probe-topology-33",
+        "355ac047d56b68eefb986b488b70d2ec4437e656c3bf50ecc8e9009f98d0c991",
+        (),
+    ),
+    ("d3d11draw", "64"): (
+        127,
+        "probe-topology-33",
+        "355ac047d56b68eefb986b488b70d2ec4437e656c3bf50ecc8e9009f98d0c991",
+        (),
+    ),
+    ("d3d11res", "32"): (
+        127,
+        "x86-usageff-0",
+        "670c7ec7fdeb5c55b54f20b1f9d2a4a827a9251491a48d0756118a1f6034c066",
+        (),
+    ),
+    # The x64 d3dx9_43.dll faults inside D3DXLoadSurfaceFromMemory compressing to DXT
+    # (reproduced in the library with valid arguments; the x86 library completes it).
+    ("d3dx9load", "64"): (
+        139,
+        "loadtex-dxt-negindex",
+        "c2919dc9232c895cdfba52655acce1a99d2cbda8d8e4a19facfdcb03541b840e",
+        (),
+    ),
 }
 
 
@@ -94,6 +384,42 @@ def cases(text):
     return groups
 
 
+def validate_crash_prefix(suite, arch, exit_status, source_hash, digest, stdout, inputs):
+    """Validate one explicitly allowed crash-ended golden and return its excluded case."""
+    try:
+        expected_exit, final_case, expected_digest, unrun_tail = EXPECTED_CRASHES[suite, arch]
+    except KeyError as exc:
+        raise ValueError(f"unlisted Windows crash {suite}-{arch}") from exc
+
+    name = suite + "-" + arch
+    if exit_status != str(expected_exit):
+        raise ValueError(f"unexpected Windows exit status {exit_status} for {name}")
+    if digest != expected_digest or source_hash != digest:
+        raise ValueError(f"stale or unreviewed Windows crash source {name}")
+
+    text = stdout.decode("utf8")
+    lines = text.splitlines()
+    if not lines or lines[0] != "kikizake " + suite:
+        raise ValueError(f"wrong Windows golden header {name}")
+    if any(line.strip() == "done" for line in lines):
+        raise ValueError(f"crash-ended Windows golden unexpectedly completed {name}")
+
+    output_cases = cases(text)
+    input_names = list(inputs)
+    output_names = list(output_cases)
+    try:
+        crash_at = input_names.index(final_case)
+    except ValueError as exc:
+        raise ValueError(f"Windows crash case mismatch {name}: {final_case} absent from input") from exc
+    if input_names[crash_at + 1 :] != list(unrun_tail):
+        raise ValueError(f"Windows unrun case suffix mismatch {name}")
+    if output_names != input_names[: crash_at + 1]:
+        raise ValueError(f"Windows case order mismatch {name}")
+    if not output_names or output_names[-1] != final_case:
+        raise ValueError(f"Windows crash case mismatch {name}: expected final output case {final_case}")
+    return final_case, unrun_tail
+
+
 def check_header(header, name, digest, case_hash, recorder):
     fields = header.split()
     if len(fields) != 15 or fields[:3] != ["kikizake", "calls", name]:
@@ -130,7 +456,9 @@ def trace_rows(lines):
 
 
 def bound(lines, output, rules):
-    for prefix, label, symbols in rules:
+    for rule in rules:
+        prefix, label, symbols = rule[:3]
+        full = len(rule) > 3 and rule[3]
         command = next((i for i, v in lines if v == prefix or v.startswith(prefix + " ")), None)
         if not command:
             continue
@@ -141,6 +469,8 @@ def bound(lines, output, rules):
                 if (
                     v == "device ok"
                     if label == "device ok"
+                    else re.fullmatch(label, v)
+                    if full
                     else re.match(label + r" -?[0-9a-fA-F]+(?: |$)", v)
                 )
             ),
@@ -169,7 +499,9 @@ def collect(root, catalog):
             key = ("", "", symbol)
         else:
             key = next(iter(keys))
-            if mode == "golden" and key not in catalog.source:
+            # COM methods are dispatched through vtables, so their names do not occur
+            # in runner source for the static import/lookup scanner to discover.
+            if mode == "golden" and key[1] == "" and key not in catalog.source:
                 raise ValueError(f"unbound source {symbol}")
         identity = key, arch, mode
         if identity not in evidence:
@@ -186,7 +518,8 @@ def collect(root, catalog):
         evidence[identity][0] += 1
         evidence[identity][7].add((suite, case))
 
-    for suite in sorted(set(recorded) | set(RULES)):
+    crash_suites = {suite for suite, _ in EXPECTED_CRASHES}
+    for suite in sorted(set(recorded) | set(RULES) | crash_suites):
         digest = source_digest(root, suite)
         casepath = f"cases/{suite}.txt"
         data = (root / casepath).read_bytes()
@@ -197,17 +530,27 @@ def collect(root, catalog):
             goldpath = f"golden/{name}"
             directory = root / goldpath
             stdout = (directory / "stdout.txt").read_bytes()
-            if (
-                (directory / "src").read_text().strip() != digest
-                or (directory / "exit").read_text().strip() != "0"
-                or not stdout.startswith(("kikizake " + suite + "\r").encode())
-                and not stdout.startswith(("kikizake " + suite + "\n").encode())
-                or not stdout.rstrip().endswith(b"\ndone")
-            ):
-                raise ValueError(f"missing, stale or incomplete Windows golden {name}")
-            gold = cases(stdout.decode("utf8"))
-            if list(gold) != list(inputs):
-                raise ValueError(f"Windows case order mismatch {name}")
+            source_hash = (directory / "src").read_text().strip()
+            exit_status = (directory / "exit").read_text().strip()
+            excluded_crash_case = None
+            unrun_input_cases = ()
+            if (suite, arch) in EXPECTED_CRASHES:
+                excluded_crash_case, unrun_input_cases = validate_crash_prefix(
+                    suite, arch, exit_status, source_hash, digest, stdout, inputs
+                )
+                gold = cases(stdout.decode("utf8"))
+            else:
+                if (
+                    source_hash != digest
+                    or exit_status != "0"
+                    or not stdout.startswith(("kikizake " + suite + "\r").encode())
+                    and not stdout.startswith(("kikizake " + suite + "\n").encode())
+                    or not stdout.rstrip().endswith(b"\ndone")
+                ):
+                    raise ValueError(f"missing, stale or incomplete Windows golden {name}")
+                gold = cases(stdout.decode("utf8"))
+                if list(gold) != list(inputs):
+                    raise ValueError(f"Windows case order mismatch {name}")
             trace = {}
             tracehash = ""
             if suite in recorded:
@@ -219,8 +562,23 @@ def collect(root, catalog):
                 trace = cases(text)
                 if list(trace) != list(inputs):
                     raise ValueError(f"case order mismatch {name}")
-            checks.append((name, len(gold), digest, hashlib.sha256(stdout).hexdigest(), tracehash))
+            checks.append(
+                (
+                    name,
+                    len(inputs),
+                    len(gold),
+                    len(gold) - bool(excluded_crash_case),
+                    exit_status,
+                    excluded_crash_case or "",
+                    ",".join(unrun_input_cases),
+                    digest,
+                    hashlib.sha256(stdout).hexdigest(),
+                    tracehash,
+                )
+            )
             for case, (line, output) in gold.items():
+                if case == excluded_crash_case:
+                    continue
                 if any(s.startswith("bad line ") for _, s in output):
                     stats["bad"] += 1
                     continue

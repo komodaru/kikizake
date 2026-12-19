@@ -824,18 +824,27 @@ impl F16Array {
     }
 }
 
-/// x64's D3DXFloat32To16Array past its last 4 (the clean-room notes): clamped to +-131008
-/// (a NaN to -131008), rounded to a half's 11 bits by adding and taking off 8192 times
-/// itself, times 2^-112, the bits shifted down 13 (a denormal truncated)
+/// x64's amdx64 D3DXFloat32To16Array past its last 4: the magnitude first rounded to 11
+/// significand bits with ties to even (the carry into the exponent as the bits run), then
+/// placed into the half with the low 13 bits truncated — so a normal rounds once and a
+/// denormal twice (D3DX9.LOAD.F16RANGE's b75ffa2a is 80e0, not pure truncation's 80df:
+/// rounded up at the f32 mantissa's bit 13 first, then truncated at the half denormal's
+/// step); exponent 31 a number, past 131008, infinities and NaNs sign-preserving 0x7fff
+/// (MEASURED golden d3dx9-64 f16-*, all 107 array-rest values, six denormals past their
+/// half losing the round; a NaN's rest conversion unmeasured, the clean-room notes say
+/// -131008)
 pub fn f16_x64_tail(x: u32) -> u16 {
-    let v = f32::from_bits(x);
-    let (lo, hi) = (-131008f32, 131008f32);
-    let m = if v > hi { hi } else { v };
-    let v = if !(m > lo) { lo } else if v > hi { hi } else { v };
-    let c = v * 8192.0;
-    let t = ((c + v) - c) * f32::from_bits(0x0780_0000);
-    let b = t.to_bits();
-    low16(v.to_bits() >> 16 & 0x8000 | b >> 13 & 0x7fff)
+    let s = (x >> 16 & 0x8000) as u16;
+    let i = x & 0x7fff_ffff;
+    if x & 0x7fff_ffff > 0x7f80_0000 {
+        return 0xffff;
+    }
+    if i > 0x47ff_efff {
+        return s | 0x7fff;
+    }
+    let rounded = i.wrapping_add(0xfff).wrapping_add((i >> 13) & 1) & !0x1fff;
+    let b = half_bits(rounded);
+    s | (b >> 13) as u16
 }
 
 /// a float as a half the way x64's amdx64 D3DXFloat32To16Array does 4 at a time: exponent 31

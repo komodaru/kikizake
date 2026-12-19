@@ -7,6 +7,7 @@
 //!   kikizake tla <TLC dump>               a TLA+ spec's every state (spec/tla/) through the model
 //!   kikizake lean <mirror> [name]         the Lean definitions the proofs are about (spec/lean/) against the models
 //!   kikizake trace [golden dir]           each clause's evidence (cases against Windows, laws) and gaps, per API
+//!   kikizake coverage [golden dir]        the coverage dashboard, markdown: models against Windows, clauses per API, the open wells
 //!   kikizake ledger [--update]            the clauses proved of the specification whose proofs reach the models only on samples (spec/sampled.txt)
 //!   kikizake calls import <suite>-<arch> <cases> <jsonl> <stdout> <src> <shirusu rev> [plain repeat ...]
 //!                                         a shirusu recording of the executor as calls/<suite>-<arch>.txt (src/calls.rs)
@@ -41,6 +42,21 @@ fn recordings(dir: &std::path::Path) -> Result<Vec<kikizake::calls::Recording>, 
 }
 
 fn main() {
+    // (the models' recursion is bounded but deep — a display list calls itself the measured 64
+    // levels of GL_MAX_LIST_NESTING — and an unoptimized frame is wide enough that 64 of them
+    // overrun the megabyte the linker reserves for the main thread; the worker thread's size is
+    // ours to choose)
+    let run = std::thread::Builder::new().stack_size(64 << 20).spawn(cli).unwrap_or_else(|e| {
+        eprintln!("spawn the command thread: {e}");
+        exit(2)
+    });
+    if run.join().is_err() {
+        // (the panic already printed itself on the thread)
+        exit(101)
+    }
+}
+
+fn cli() {
     let a: Vec<String> = std::env::args().skip(1).collect();
     match a.iter().map(String::as_str).collect::<Vec<_>>().as_slice() {
         ["gen", suite] => print!("{}", generators::suite(suite).unwrap_or_else(|| {
@@ -109,6 +125,10 @@ fn main() {
         ["trace", rest @ ..] => match kikizake::trace::table(std::path::Path::new(rest.first().copied().unwrap_or("golden"))) {
             Ok(table) => print!("{table}"),
             Err(e) => { eprintln!("{e}"); exit(2); }
+        }
+        ["coverage", rest @ ..] => match kikizake::trace::coverage(std::path::Path::new(rest.first().copied().unwrap_or("golden"))) {
+            Ok(md) => print!("{md}"),
+            Err(e) => { eprintln!("{e}"); exit(2); }
         },
         ["calls", "import", name, cases, jsonl, stdout, src, rev, repeats @ ..] => {
             let repeats: Vec<_> = repeats.iter().map(|f| read(f)).collect();
@@ -151,7 +171,7 @@ fn main() {
             exit(if r.differ.is_empty() { 0 } else { 1 })
         }
         _ => {
-            eprintln!("usage: kikizake gen <suite> | model <suite> [cases] | compare <want> <got> | spec | trace [golden] | calls import|check|usage | learn pages|resolve|check | tla <dump>");
+            eprintln!("usage: kikizake gen <suite> | model <suite> [cases] | compare <want> <got> | spec | trace [golden] | coverage [golden] | calls import|check|usage | learn pages|resolve|check | tla <dump>");
             exit(2)
         }
     }

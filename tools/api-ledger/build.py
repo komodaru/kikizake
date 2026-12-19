@@ -23,11 +23,824 @@ TAGS = ["未着手候補", "動的参照候補", "呼び出し候補", "記録�
 REVIEWED = {
     "d2d": "0c5bba989b6422f907e475ff53b014e070c5c26c3c643bf9d1f78a706992229a",
     "d3d9": "499b43e2513278496aaf2835e19bb7fbea8cf7adb4cc4b69ff3fe2eddfb43b58",
+    "d3d9draw": "af80dad94b0174e2da1f84433143184fbf55e6fd434ef39f49f74bf771053823",
+    "d3d9video": "af80dad94b0174e2da1f84433143184fbf55e6fd434ef39f49f74bf771053823",
+    "d3d11": "2c10383a4295f42054fc86571c875d4ee80c45ebed091f1692c1a197d1dbbccb",
+    "d3d12": "c1d90d7a781e17fd0899e7e359ba34ca8445e3fa4c1141dc949c321948262ad3",
+    "d3dres": "6ac7d289cf336414b004ce6eb99d4352e9f137c1af485baf91299c1b5166f4ec",
+    "d3dx9": "bdeb56a67ab15064ba815e46ceb45fca03877ab5f686b954ffce786e110f2f7d",
+    "d3dsync": "db51013d98a0587ff203b683de3c0eae995e8f7217ee595e28d5ea2fb2599e49",
     "dwrite": "da236504875dc8c8a25400e35e1281761b97452b1c7e93d4095e8e7b2647c01c",
     "ntcase": "ad3a908853d6c5a73ce32382e1262c6891f41ca1fee626d522f93cd3f5452264",
     "ntstr": "d843ee13046be98bb40741edb47fbb360a0aad3051b117109400f0f3cde6988f",
     "opengl": "ea397c72a239dfc2f819a3996ecca6bbc249e45fd6f371d21450b38ea503544f",
     "wic": "9d147018fa59c10d22ba0b28150abb31f302f70eb64dc2663ffd2b87484aaf63",
+    "wicimage": "6293c6b0d55126786928398657d390763253748dadc9582e7953fab1cb079a4c",
+}
+
+# Suites whose operations live in another module (the executor links every module).
+RUNNER = {
+    **{suite: "d2d" for suite in windows.D2D_SUITES},
+    "d3d9video": "d3d9draw",
+    "d3dx9load": "d3dx9",
+    "d3d10draw": "d3dres",
+    "d3d10res": "d3dres",
+    "d3d11draw": ("d3dres", "d3d11"),
+    "d3d11res": ("d3dres", "d3d11"),
+    "d3d11dxgi": ("d3dsync", "d3d11", "d3dres"),
+    "d3d12rm": "d3d12",
+    "wicpalette": "wicimage",
+}
+
+# Explicit API calls made by the native integration tests. This is a source
+# inventory, not execution evidence: optional DLLs and exports may be absent at
+# runtime. Keep support APIs such as LoadLibrary/GetProcAddress out of scope.
+NATIVE_API_TESTS = {
+    "tests/windows_fxc_api.rs": {
+        "fxc_compile_preprocess_and_blob_helpers": """
+            D3DCompile D3DPreprocess D3DCompile2 D3DCompileFromFile
+            D3DGetInputSignatureBlob D3DGetOutputSignatureBlob D3DGetBlobPart
+            D3DStripShader D3DCreateBlob D3DDisassemble
+            ID3DBlob_GetBufferPointer ID3DBlob_GetBufferSize ID3DBlob_Release
+        """,
+    },
+    "tests/windows_fxc_file_api.rs": {
+        "fxc_read_and_write_blob_file_helpers": """
+            D3DCreateBlob D3DReadFileToBlob D3DWriteBlobToFile
+            ID3DBlob_GetBufferPointer ID3DBlob_GetBufferSize ID3DBlob_Release
+        """,
+    },
+    "tests/windows_fxc_container_api.rs": {
+        "fxc_signature_blob_and_shader_compression_helpers_round_trip": """
+            D3DCompile D3DGetInputAndOutputSignatureBlob D3DSetBlobPart
+            D3DGetBlobPart D3DCompressShaders D3DDecompressShaders
+            ID3DBlob_GetBufferPointer ID3DBlob_GetBufferSize ID3DBlob_Release
+        """,
+    },
+    "tests/windows_dxc_api.rs": {
+        "dxc_compiler3_compile_returns_a_successful_object_blob": """
+            DxcCreateInstance IDxcCompiler3_Compile IDxcResult_GetStatus
+            IDxcResult_HasOutput IDxcResult_GetNumOutputs
+            IDxcResult_GetOutputByIndex IDxcResult_PrimaryOutput
+            IDxcResult_GetOutput IDxcExtraOutputs_GetOutputCount
+            IDxcExtraOutputs_GetOutput IDxcBlob_GetBufferPointer
+            IDxcBlob_GetBufferSize IDxcBlob_Release
+        """,
+    },
+    "tests/windows_dxc_args_api.rs": {
+        "dxc_compiler_args_append_wide_utf8_and_define_arguments": """
+            DxcCreateInstance IDxcCompilerArgs_AddArguments
+            IDxcCompilerArgs_AddArgumentsUTF8 IDxcCompilerArgs_AddDefines
+            IDxcCompilerArgs_GetArguments IDxcCompilerArgs_GetCount
+            IDxcCompilerArgs_Release
+        """,
+    },
+    "tests/windows_dxc_utils_api.rs": {
+        "dxc_utils_create_and_convert_encoded_blobs": """
+            DxcCreateInstance IDxcUtils_CreateBlob IDxcUtils_CreateBlobFromPinned
+            IDxcBlobEncoding_GetEncoding IDxcBlob_GetBufferPointer
+            IDxcBlob_GetBufferSize IDxcBlob_Release IDxcUtils_GetBlobAsUtf8
+            IDxcUtils_GetBlobAsUtf16 IDxcBlobUtf8_GetStringPointer
+            IDxcBlobUtf8_GetStringLength IDxcBlobUtf16_GetStringPointer
+            IDxcBlobUtf16_GetStringLength
+        """,
+        "dxc_utils_create_read_only_stream_and_get_dxil_container_part": """
+            DxcCreateInstance IDxcUtils_CreateBlob
+            IDxcUtils_CreateReadOnlyStreamFromBlob ISequentialStream_Read
+            IDxcCompiler3_Compile IDxcOperationResult_GetStatus
+            IDxcResult_GetOutput IDxcBlob_GetBufferPointer IDxcBlob_GetBufferSize
+            IDxcUtils_GetDxilContainerPart IUnknown_Release
+        """,
+    },
+    "tests/windows_dxc_utils_extended_api.rs": {
+        "dxc_utils_create_blob_from_blob_and_load_file": """
+            DxcCreateInstance IDxcUtils_CreateBlob IDxcUtils_CreateBlobFromBlob
+            IDxcUtils_LoadFile IDxcUtils_MoveToBlob
+            IDxcBlobEncoding_GetEncoding
+            IDxcBlob_GetBufferPointer IDxcBlob_GetBufferSize IUnknown_Release
+            IDxcUtils_BuildArguments IDxcCompilerArgs_GetArguments
+            IDxcCompilerArgs_GetCount
+        """,
+    },
+    "tests/windows_dxc_include_api.rs": {
+        "dxc_default_include_handler_loads_absolute_utf8_file": """
+            DxcCreateInstance IDxcUtils_CreateDefaultIncludeHandler
+            IDxcIncludeHandler_LoadSource IDxcBlob_GetBufferPointer
+            IDxcBlob_GetBufferSize IDxcBlob_Release
+        """,
+    },
+    "tests/windows_dxc_legacy_api.rs": {
+        "dxc_legacy_compiler_compile_preprocess_and_disassemble": """
+            DxcCreateInstance IDxcCompiler_Compile IDxcCompiler_Preprocess
+            IDxcCompiler_Disassemble IDxcOperationResult_GetStatus
+            IDxcOperationResult_GetResult IDxcBlob_GetBufferPointer
+            IDxcBlob_GetBufferSize IDxcBlob_Release
+        """,
+    },
+    "tests/windows_dxc_linker_api.rs": {
+        "dxc_linker_register_library_and_link": """
+            DxcCreateInstance IDxcCompiler3_Compile
+            IDxcOperationResult_GetStatus IDxcOperationResult_GetResult
+            IDxcLinker_RegisterLibrary IDxcLinker_Link
+            IDxcBlob_GetBufferPointer IDxcBlob_GetBufferSize IUnknown_Release
+        """,
+    },
+    "tests/windows_dxc_library_api.rs": {
+        "dxc_library_legacy_blob_include_and_stream_apis": """
+            DxcCreateInstance IDxcLibrary_CreateBlobWithEncodingOnHeapCopy
+            IDxcBlob_GetBufferPointer IDxcBlob_GetBufferSize
+            IDxcBlobEncoding_GetEncoding IDxcLibrary_CreateBlobFromBlob
+            IDxcLibrary_GetBlobAsWide IDxcLibrary_CreateIncludeHandler
+            IDxcLibrary_CreateStreamFromBlobReadOnly IStream_Read IUnknown_Release
+        """,
+    },
+    "tests/windows_dxc_library_more_api.rs": {
+        "dxc_library_file_pinned_and_utf8_blob_apis": """
+            DxcCreateInstance IDxcLibrary_CreateBlobFromFile
+            IDxcLibrary_CreateBlobWithEncodingFromPinned
+            IDxcLibrary_SetMalloc IDxcLibrary_CreateBlobWithEncodingOnMalloc
+            IDxcLibrary_GetBlobAsUtf8 IDxcBlobEncoding_GetEncoding
+            IDxcBlob_GetBufferPointer IDxcBlob_GetBufferSize IUnknown_Release
+        """,
+    },
+    # dxcapi.h and Win32Metadata declare IDxcPdbUtils2 : IUnknown, not
+    # IDxcPdbUtils. Here, v1 symbols correspond only to calls through the
+    # separate `legacy_pdb_utils` IDxcPdbUtils pointer.
+    "tests/windows_dxc_pdb_api.rs": {
+        "dxc_pdb_utils2_reads_compiler_metadata": """
+            DxcCreateInstance IDxcCompiler3_Compile IDxcOperationResult_GetStatus
+            IDxcResult_GetOutput IDxcBlob_GetBufferPointer IDxcBlob_GetBufferSize
+            IDxcPdbUtils2_Load IDxcPdbUtils_Load
+            IDxcPdbUtils2_GetSourceCount IDxcPdbUtils2_GetSource
+            IDxcPdbUtils2_GetFlagCount IDxcPdbUtils2_GetArgCount
+            IDxcPdbUtils2_GetDefineCount IDxcPdbUtils2_GetArgPairCount
+            IDxcPdbUtils2_GetFlag IDxcPdbUtils2_GetArg
+            IDxcPdbUtils2_GetDefine IDxcPdbUtils2_GetArgPair
+            IDxcPdbUtils2_GetTargetProfile IDxcPdbUtils2_GetEntryPoint
+            IDxcPdbUtils2_GetName IDxcPdbUtils2_GetMainFileName
+            IDxcPdbUtils2_IsFullPDB IDxcPdbUtils2_IsPDBRef
+            IDxcPdbUtils2_GetLibraryPDBCount IDxcPdbUtils2_GetLibraryPDB
+            IDxcPdbUtils2_GetSourceName IDxcPdbUtils2_GetHash
+            IDxcPdbUtils2_GetVersionInfo
+            IDxcPdbUtils2_GetCustomToolchainID
+            IDxcPdbUtils2_GetCustomToolchainData
+            IDxcPdbUtils2_GetWholeDxil
+            IDxcPdbUtils_GetSourceCount IDxcPdbUtils_GetSource
+            IDxcPdbUtils_GetSourceName IDxcPdbUtils_GetFlagCount
+            IDxcPdbUtils_GetFlag IDxcPdbUtils_GetArgCount
+            IDxcPdbUtils_GetArg IDxcPdbUtils_GetArgPairCount
+            IDxcPdbUtils_GetArgPair IDxcPdbUtils_GetDefineCount
+            IDxcPdbUtils_GetDefine IDxcPdbUtils_GetTargetProfile
+            IDxcPdbUtils_GetEntryPoint IDxcPdbUtils_GetMainFileName
+            IDxcPdbUtils_GetHash IDxcPdbUtils_GetName
+            IDxcPdbUtils_GetVersionInfo
+            IDxcPdbUtils_SetCompiler IDxcPdbUtils_CompileForFullPDB
+            IDxcPdbUtils_OverrideArgs IDxcPdbUtils_OverrideRootSignature
+            IDxcPdbUtils_GetFullPDB
+            IDxcPdbUtils_IsFullPDB
+            IDxcVersionInfo_GetVersion
+            IDxcBlobWide_GetStringPointer IDxcBlobWide_GetStringLength
+            IDxcUtils_GetPDBContents IUnknown_Release
+        """,
+    },
+    "tests/windows_d3d11on12.rs": {
+        "d3d11on12_create_wrap_acquire_unwrap_and_return_resources": """
+            D3D11On12CreateDevice D3D12CreateDevice CreateDXGIFactory1
+            IDXGIFactory4_EnumWarpAdapter ID3D12Device_CreateCommandQueue
+            ID3D12Device_CreateCommittedResource ID3D12Device_CreateFence
+            ID3D12CommandQueue_Signal IUnknown_QueryInterface IUnknown_Release
+            ID3D11On12Device_CreateWrappedResource
+            ID3D11On12Device_ReleaseWrappedResources
+            ID3D11On12Device_AcquireWrappedResources
+            ID3D11On12Device1_GetD3D12Device
+            ID3D11On12Device2_UnwrapUnderlyingResource
+            ID3D11On12Device2_ReturnUnderlyingResource
+        """,
+    },
+    "tests/windows_d3d10_core_api.rs": {
+        "d3d10_warp_dynamic_buffer_creation_child_and_map": """
+            D3D10CreateDevice ID3D10Device_CreateBuffer
+            ID3D10Buffer_GetDesc ID3D10DeviceChild_GetDevice
+            ID3D10Device_GetDeviceRemovedReason ID3D10Resource_GetType
+            ID3D10Resource_GetEvictionPriority
+            ID3D10Resource_SetEvictionPriority
+            ID3D10DeviceChild_GetPrivateData
+            ID3D10DeviceChild_SetPrivateData
+            ID3D10Device_SetExceptionMode ID3D10Device_GetExceptionMode
+            ID3D10Device_ClearState
+            ID3D10Device_Flush
+            ID3D10Buffer_Map ID3D10Buffer_Unmap IUnknown_Release
+        """,
+    },
+    "tests/windows_d3d10_texture1d_api.rs": {
+        "d3d10_warp_texture1d_create_desc_device_and_resource_type": """
+            D3D10CreateDevice ID3D10Device_CreateTexture1D
+            ID3D10Texture1D_GetDesc ID3D10DeviceChild_GetDevice
+            ID3D10Resource_GetType IUnknown_Release
+        """,
+    },
+    "tests/windows_d3d10_texture2d_api.rs": {
+        "d3d10_warp_texture2d_create_desc_device_and_resource_type": """
+            D3D10CreateDevice ID3D10Device_CreateTexture2D
+            ID3D10Device_CreateShaderResourceView ID3D10View_GetResource
+            ID3D10Texture2D_GetDesc ID3D10DeviceChild_GetDevice
+            ID3D10Resource_GetType IUnknown_Release
+        """,
+    },
+    "tests/windows_d3d10_texture3d_api.rs": {
+        "d3d10_warp_texture3d_create_desc_device_and_resource_type": """
+            D3D10CreateDevice ID3D10Device_CreateTexture3D
+            ID3D10Texture3D_GetDesc ID3D10DeviceChild_GetDevice
+            ID3D10Resource_GetType IUnknown_Release
+        """,
+    },
+    "tests/windows_d3d11_core_api.rs": {
+        "d3d11_warp_device_context_and_dynamic_buffer_work": """
+            D3D11CreateDevice ID3D11Device_GetFeatureLevel
+            ID3D11DeviceChild_GetDevice ID3D11DeviceContext_GetType
+            ID3D11Device_CreateBuffer ID3D11DeviceContext_Map
+            ID3D11DeviceContext_GetContextFlags
+            ID3D11DeviceContext_IASetInputLayout
+            ID3D11DeviceContext_IAGetInputLayout
+            ID3D11DeviceContext_IASetVertexBuffers
+            ID3D11DeviceContext_IASetIndexBuffer
+            ID3D11DeviceContext_IAGetIndexBuffer
+            ID3D11DeviceContext_IASetPrimitiveTopology
+            ID3D11DeviceContext_IAGetVertexBuffers
+            ID3D11DeviceContext_IAGetPrimitiveTopology
+            ID3D11DeviceContext_DrawIndexed ID3D11DeviceContext_Draw
+            ID3D11DeviceContext_Unmap ID3D11DeviceContext_Flush
+            IUnknown_Release
+        """,
+    },
+    "tests/windows_d3d11_transfer_api.rs": {
+        "d3d11_warp_buffer_transfer_update_copy_and_readback": """
+            D3D11CreateDevice ID3D11Device_CreateBuffer
+            ID3D11DeviceContext_UpdateSubresource
+            ID3D11DeviceContext_CopyResource
+            ID3D11DeviceContext_Map ID3D11DeviceContext_Unmap
+            IUnknown_Release
+        """,
+    },
+    "tests/windows_d3d11_texture1d_api.rs": {
+        "d3d11_warp_texture1d_create_desc_device_and_resource_type": """
+            D3D11CreateDevice ID3D11Device_CreateTexture1D
+            ID3D11Texture1D_GetDesc ID3D11DeviceChild_GetDevice
+            ID3D11Resource_GetType
+            ID3D11DeviceContext_SetResourceMinLOD
+            ID3D11DeviceContext_GetResourceMinLOD
+            IUnknown_Release
+        """,
+    },
+    "tests/windows_d3d11_texture3d_api.rs": {
+        "d3d11_warp_texture3d_create_desc_device_and_resource_type": """
+            D3D11CreateDevice ID3D11Device_CreateTexture3D
+            ID3D11Texture3D_GetDesc ID3D11DeviceChild_GetDevice
+            ID3D11Resource_GetType IUnknown_Release
+        """,
+    },
+    "tests/windows_d3d11_views_api.rs": {
+        "d3d11_warp_shader_resource_and_render_target_views_get_source_resource": """
+            D3D11CreateDevice ID3D11Device_CreateTexture2D
+            ID3D11Device_CreateShaderResourceView
+            ID3D11Device_CreateRenderTargetView
+            ID3D11DeviceContext_ClearRenderTargetView
+            ID3D11DeviceContext_Flush
+            ID3D11View_GetResource IUnknown_Release
+        """,
+    },
+    "tests/windows_d3d11_depth_stencil_api.rs": {
+        "d3d11_warp_depth_stencil_view_creation_and_clear": """
+            D3D11CreateDevice ID3D11Device_CreateTexture2D
+            ID3D11Device_CreateDepthStencilView
+            ID3D11DeviceContext_ClearDepthStencilView
+            ID3D11DeviceContext_Flush IUnknown_Release
+        """,
+    },
+    "tests/windows_d3d11_mip_generation_api.rs": {
+        "d3d11_warp_generate_mips_on_default_texture2d": """
+            D3D11CreateDevice ID3D11Device_CreateTexture2D
+            ID3D11Device_CreateShaderResourceView
+            ID3D11DeviceContext_GenerateMips
+            ID3D11DeviceContext_Flush IUnknown_Release
+        """,
+    },
+    "tests/windows_d3d11_uav_clear_api.rs": {
+        "d3d11_warp_texture2d_uav_float_and_uint_clear": """
+            D3D11CreateDevice ID3D11Device_CreateTexture2D
+            ID3D11Device_CreateUnorderedAccessView
+            ID3D11DeviceContext_ClearUnorderedAccessViewFloat
+            ID3D11DeviceContext_ClearUnorderedAccessViewUint
+            ID3D11DeviceContext_Flush IUnknown_Release
+        """,
+    },
+    "tests/windows_d3d11_query_api.rs": {
+        "d3d11_warp_event_query_completes_true": """
+            D3D11CreateDevice ID3D11Device_CreateQuery
+            ID3D11DeviceContext_End ID3D11DeviceContext_Flush
+            ID3D11DeviceContext_GetData IUnknown_Release
+        """,
+    },
+    "tests/windows_d3d11_uav_clear_api.rs": {
+        "d3d11_warp_texture2d_uav_float_and_uint_clear": """
+            D3D11CreateDevice ID3D11Device_CreateTexture2D
+            ID3D11Device_CreateUnorderedAccessView
+            ID3D11DeviceContext_ClearUnorderedAccessViewFloat
+            ID3D11DeviceContext_ClearUnorderedAccessViewUint
+            ID3D11DeviceContext_Flush IUnknown_Release
+        """,
+    },
+    "tests/windows_d3d11_query_api.rs": {
+        "d3d11_warp_event_query_completes_true": """
+            D3D11CreateDevice ID3D11Device_CreateQuery
+            ID3D11DeviceContext_End ID3D11DeviceContext_Flush
+            ID3D11DeviceContext_GetData IUnknown_Release
+        """,
+    },
+    "tests/windows_d3d11_command_list_api.rs": {
+        "d3d11_warp_deferred_context_records_and_executes_command_list": """
+            D3D11CreateDevice ID3D11Device_CreateDeferredContext
+            ID3D11DeviceContext_ClearState
+            ID3D11DeviceContext_FinishCommandList
+            ID3D11DeviceContext_ExecuteCommandList
+            ID3D11DeviceContext_Flush IUnknown_Release
+        """,
+    },
+    "tests/windows_d3d11_device_info_api.rs": {
+        "d3d11_warp_device_info_apis_follow_d3d11_abi": """
+            D3D11CreateDevice ID3D11Device_CheckFeatureSupport
+            ID3D11Device_GetCreationFlags
+            ID3D11Device_GetDeviceRemovedReason
+            ID3D11Device_CheckFormatSupport
+            ID3D11Device_CheckMultisampleQualityLevels
+            ID3D11Device_SetExceptionMode ID3D11Device_GetExceptionMode
+            ID3D11Device_GetImmediateContext ID3D11DeviceContext_GetType
+            IUnknown_Release
+        """,
+    },
+    "tests/windows_d3d11_state_api.rs": {
+        "d3d11_warp_immediate_context_null_state_set_get_apis": """
+            D3D11CreateDevice ID3D11DeviceContext_OMSetBlendState
+            ID3D11DeviceContext_OMGetBlendState
+            ID3D11DeviceContext_OMSetDepthStencilState
+            ID3D11DeviceContext_OMGetDepthStencilState
+            ID3D11DeviceContext_OMSetRenderTargets
+            ID3D11DeviceContext_OMGetRenderTargets
+            ID3D11DeviceContext_OMSetRenderTargetsAndUnorderedAccessViews
+            ID3D11DeviceContext_OMGetRenderTargetsAndUnorderedAccessViews
+            ID3D11DeviceContext_RSSetState ID3D11DeviceContext_RSGetState
+            ID3D11DeviceContext_RSSetViewports
+            ID3D11DeviceContext_RSGetViewports
+            ID3D11DeviceContext_RSSetScissorRects
+            ID3D11DeviceContext_RSGetScissorRects
+            ID3D11DeviceContext_SetPredication
+            ID3D11DeviceContext_GetPredication
+            ID3D11DeviceContext_CSSetUnorderedAccessViews
+            ID3D11DeviceContext_CSGetUnorderedAccessViews
+            ID3D11DeviceContext_SOSetTargets ID3D11DeviceContext_SOGetTargets
+            IUnknown_Release
+        """,
+    },
+    "tests/windows_d3d11_sampler_state_api.rs": {
+        "d3d11_warp_sampler_state_create_get_desc": """
+            D3D11CreateDevice ID3D11Device_CreateSamplerState
+            ID3D11SamplerState_GetDesc IUnknown_Release
+        """,
+    },
+    "tests/windows_d3d11_shader_state_api.rs": {
+        "d3d11_warp_vs_set_get_null_shader_and_class_instances": """
+            D3D11CreateDevice ID3D11DeviceContext_VSSetShader
+            ID3D11DeviceContext_VSGetShader
+            ID3D11DeviceContext_PSSetShader
+            ID3D11DeviceContext_PSGetShader
+            ID3D11DeviceContext_VSSetConstantBuffers
+            ID3D11DeviceContext_VSGetConstantBuffers
+            ID3D11DeviceContext_PSSetConstantBuffers
+            ID3D11DeviceContext_PSGetConstantBuffers
+            ID3D11DeviceContext_VSSetShaderResources
+            ID3D11DeviceContext_VSGetShaderResources
+            ID3D11DeviceContext_PSSetShaderResources
+            ID3D11DeviceContext_PSGetShaderResources
+            ID3D11DeviceContext_VSSetSamplers
+            ID3D11DeviceContext_VSGetSamplers
+            ID3D11DeviceContext_PSSetSamplers
+            ID3D11DeviceContext_PSGetSamplers
+            ID3D11DeviceContext_GSSetShader ID3D11DeviceContext_GSGetShader
+            ID3D11DeviceContext_HSSetShader ID3D11DeviceContext_HSGetShader
+            ID3D11DeviceContext_DSSetShader ID3D11DeviceContext_DSGetShader
+            ID3D11DeviceContext_CSSetShader ID3D11DeviceContext_CSGetShader
+            ID3D11DeviceContext_GSSetConstantBuffers
+            ID3D11DeviceContext_GSGetConstantBuffers
+            ID3D11DeviceContext_GSSetShaderResources
+            ID3D11DeviceContext_GSGetShaderResources
+            ID3D11DeviceContext_GSSetSamplers ID3D11DeviceContext_GSGetSamplers
+            ID3D11DeviceContext_HSSetConstantBuffers
+            ID3D11DeviceContext_HSGetConstantBuffers
+            ID3D11DeviceContext_HSSetShaderResources
+            ID3D11DeviceContext_HSGetShaderResources
+            ID3D11DeviceContext_HSSetSamplers ID3D11DeviceContext_HSGetSamplers
+            ID3D11DeviceContext_DSSetConstantBuffers
+            ID3D11DeviceContext_DSGetConstantBuffers
+            ID3D11DeviceContext_DSSetShaderResources
+            ID3D11DeviceContext_DSGetShaderResources
+            ID3D11DeviceContext_DSSetSamplers ID3D11DeviceContext_DSGetSamplers
+            ID3D11DeviceContext_CSSetConstantBuffers
+            ID3D11DeviceContext_CSGetConstantBuffers
+            ID3D11DeviceContext_CSSetShaderResources
+            ID3D11DeviceContext_CSGetShaderResources
+            ID3D11DeviceContext_CSSetSamplers ID3D11DeviceContext_CSGetSamplers
+            IUnknown_Release
+        """,
+    },
+    "tests/windows_d3d12_resource_api.rs": {
+        "d3d12_resource_description_map_device_heap_and_fence_value": """
+            CreateDXGIFactory1 IDXGIFactory4_EnumWarpAdapter
+            D3D12CreateDevice ID3D12Device_GetNodeCount
+            ID3D12Device_CheckFeatureSupport
+            ID3D12Device_GetDescriptorHandleIncrementSize
+            ID3D12Device_CreateCommittedResource
+            ID3D12Device_CreateFence ID3D12Resource_GetDesc
+            ID3D12Object_SetName ID3D12Object_GetPrivateData
+            ID3D12Object_SetPrivateData
+            ID3D12Resource_GetDevice ID3D12Resource_GetHeapProperties
+            ID3D12Resource_GetGPUVirtualAddress ID3D12Resource_Map
+            ID3D12Resource_Unmap ID3D12Fence_GetCompletedValue
+            IUnknown_QueryInterface ID3DDestructionNotifier_RegisterDestructionCallback
+            ID3DDestructionNotifier_UnregisterDestructionCallback
+            IUnknown_Release
+        """,
+    },
+    "tests/windows_d3d12_descriptor_api.rs": {
+        "d3d12_descriptor_heap_creation_desc_handles_and_increment_size": """
+            CreateDXGIFactory1 IDXGIFactory4_EnumWarpAdapter D3D12CreateDevice
+            ID3D12Device_CreateDescriptorHeap
+            ID3D12Device_GetDescriptorHandleIncrementSize
+            ID3D12DescriptorHeap_GetDesc
+            ID3D12DescriptorHeap_GetCPUDescriptorHandleForHeapStart
+            ID3D12DescriptorHeap_GetGPUDescriptorHandleForHeapStart
+            ID3D12Device_CreateCommandQueue ID3D12CommandQueue_GetDesc
+            IUnknown_Release
+        """,
+    },
+    "tests/windows_d3d12_command_list_api.rs": {
+        "d3d12_warp_command_list_close_reset_and_topology": """
+            CreateDXGIFactory1 IDXGIFactory4_EnumWarpAdapter D3D12CreateDevice
+            ID3D12Device_CreateCommandAllocator ID3D12Device_CreateCommandList
+            ID3D12CommandList_GetType
+            ID3D12GraphicsCommandList_IASetPrimitiveTopology
+            ID3D12GraphicsCommandList_ClearState
+            ID3D12GraphicsCommandList_SetDescriptorHeaps
+            ID3D12GraphicsCommandList_RSSetViewports
+            ID3D12GraphicsCommandList_RSSetScissorRects
+            ID3D12GraphicsCommandList_OMSetStencilRef
+            ID3D12GraphicsCommandList_OMSetBlendFactor
+            ID3D12GraphicsCommandList_IASetVertexBuffers
+            ID3D12GraphicsCommandList_IASetIndexBuffer
+            ID3D12GraphicsCommandList_SetComputeRootSignature
+            ID3D12GraphicsCommandList_SetGraphicsRootSignature
+            ID3D12GraphicsCommandList_OMSetRenderTargets
+            ID3D12GraphicsCommandList_SetMarker
+            ID3D12GraphicsCommandList_BeginEvent
+            ID3D12GraphicsCommandList_EndEvent
+            ID3D12GraphicsCommandList_Close ID3D12GraphicsCommandList_Reset
+            IUnknown_Release
+        """,
+    },
+    "tests/windows_d3d12_heap_api.rs": {
+        "d3d12_default_heap_create_get_desc_and_get_device": """
+            CreateDXGIFactory1 IDXGIFactory4_EnumWarpAdapter D3D12CreateDevice
+            ID3D12Device_CreateHeap ID3D12DeviceChild_GetDevice
+            ID3D12Heap_GetDesc IUnknown_Release
+        """,
+    },
+    "tests/windows_d3d12_copy_api.rs": {
+        "d3d12_warp_upload_to_readback_copy_preserves_exact_bytes": """
+            CreateDXGIFactory1 IDXGIFactory4_EnumWarpAdapter D3D12CreateDevice
+            ID3D12Device_CreateCommittedResource
+            ID3D12Device_CreateCommandAllocator ID3D12Device_CreateCommandList
+            ID3D12GraphicsCommandList_CopyBufferRegion
+            ID3D12GraphicsCommandList_CopyResource
+            ID3D12GraphicsCommandList_Close
+            ID3D12Device_CreateCommandQueue
+            ID3D12CommandQueue_ExecuteCommandLists
+            ID3D12Device_CreateFence ID3D12CommandQueue_Signal
+            ID3D12Fence_SetEventOnCompletion
+            ID3D12Resource_Map ID3D12Resource_Unmap IUnknown_Release
+        """,
+    },
+    "tests/windows_d3d12_query_api.rs": {
+        "d3d12_warp_occlusion_query_heap_and_recording": """
+            CreateDXGIFactory1 IDXGIFactory4_EnumWarpAdapter D3D12CreateDevice
+            ID3D12Device_CreateQueryHeap
+            ID3D12Device_CreateCommandAllocator ID3D12Device_CreateCommandList
+            ID3D12GraphicsCommandList_BeginQuery
+            ID3D12GraphicsCommandList_EndQuery
+            ID3D12GraphicsCommandList_Close IUnknown_Release
+        """,
+    },
+    "tests/windows_d3d12_uav_clear_api.rs": {
+        "d3d12_warp_buffer_uav_uint_and_float_clear_recording": """
+            CreateDXGIFactory1 IDXGIFactory4_EnumWarpAdapter D3D12CreateDevice
+            ID3D12Device_CheckFeatureSupport
+            ID3D12Device_CreateCommandAllocator ID3D12Device_CreateCommandList
+            ID3D12Device_CreateDescriptorHeap
+            ID3D12Device_GetDescriptorHandleIncrementSize
+            ID3D12Device_CreateUnorderedAccessView
+            ID3D12Device_CreateCommittedResource
+            ID3D12GraphicsCommandList_SetDescriptorHeaps
+            ID3D12GraphicsCommandList_ClearUnorderedAccessViewUint
+            ID3D12GraphicsCommandList_ClearUnorderedAccessViewFloat
+            ID3D12GraphicsCommandList_Close IUnknown_Release
+        """,
+    },
+    "tests/windows_d3d12_query_api.rs": {
+        "d3d12_warp_occlusion_query_heap_and_recording": """
+            CreateDXGIFactory1 IDXGIFactory4_EnumWarpAdapter D3D12CreateDevice
+            ID3D12Device_CreateQueryHeap
+            ID3D12Device_CreateCommandAllocator ID3D12Device_CreateCommandList
+            ID3D12GraphicsCommandList_BeginQuery
+            ID3D12GraphicsCommandList_EndQuery
+            ID3D12GraphicsCommandList_Close IUnknown_Release
+        """,
+    },
+    "tests/windows_winrt_d3d11_interop_api.rs": {
+        "winrt_d3d11_interop_wraps_warp_device_and_dxgi_surface": """
+            D3D11CreateDevice CreateDirect3D11DeviceFromDXGIDevice
+            CreateDirect3D11SurfaceFromDXGISurface
+            IDirect3DDxgiInterfaceAccess_GetInterface
+            ID3D11Device_GetFeatureLevel ID3D11Device_CreateTexture2D
+            ID3D11Texture2D_GetDesc IDXGIDeviceSubObject_GetDevice
+            IDXGISurface_GetDesc IUnknown_QueryInterface IUnknown_Release
+        """,
+    },
+    "tests/windows_d3d9_adapter_api.rs": {
+        "idirect3d9_adapter_display_modes_are_consistent": """
+            Direct3DCreate9 IDirect3D9_GetAdapterCount
+            IDirect3D9_GetAdapterIdentifier
+            IDirect3D9_GetAdapterDisplayMode IDirect3D9_GetAdapterModeCount
+            IDirect3D9_EnumAdapterModes IDirect3D9_GetAdapterMonitor
+            IDirect3D9_CheckDeviceType
+            IDirect3D9_CheckDeviceFormatConversion
+            IUnknown_Release
+        """,
+    },
+    "tests/windows_d3d9_device_api.rs": {
+        "d3d9_hal_device_exposes_stable_device_apis": """
+            Direct3DCreate9 IDirect3D9_CreateDevice
+            IDirect3DDevice9_TestCooperativeLevel
+            IDirect3DDevice9_GetNumberOfSwapChains
+            IDirect3DDevice9_GetSwapChain
+            IDirect3DSwapChain9_GetDevice
+            IDirect3DSwapChain9_GetPresentParameters
+            IDirect3DDevice9_GetAvailableTextureMem
+            IDirect3DDevice9_GetDirect3D
+            IDirect3DDevice9_GetCreationParameters
+            IDirect3DDevice9_GetDisplayMode
+            IDirect3DDevice9_GetBackBuffer IDirect3DSurface9_GetDesc
+            IDirect3DDevice9_BeginScene IDirect3DDevice9_EndScene
+            IDirect3DDevice9_GetRenderTarget
+            IDirect3DDevice9_SetScissorRect IDirect3DDevice9_GetScissorRect
+            IDirect3DDevice9_SetClipPlane IDirect3DDevice9_GetClipPlane
+            IDirect3DDevice9_SetTexture IDirect3DDevice9_GetTexture
+            IDirect3DDevice9_SetRenderState IDirect3DDevice9_GetRenderState
+            IDirect3DDevice9_SetSamplerState IDirect3DDevice9_GetSamplerState
+            IDirect3DDevice9_SetViewport IDirect3DDevice9_GetViewport
+            IDirect3DDevice9_SetTransform IDirect3DDevice9_GetTransform
+            IDirect3DDevice9_CreateVertexBuffer
+            IDirect3DVertexBuffer9_Lock IDirect3DVertexBuffer9_Unlock
+            IDirect3DVertexBuffer9_GetDesc
+            IUnknown_Release
+        """,
+    },
+    "tests/windows_dxgi_adapter_api.rs": {
+        "dxgi_factory1_enumerates_adapters_with_valid_desc1": """
+            CreateDXGIFactory1 IDXGIFactory_EnumAdapters
+            IDXGIFactory_GetWindowAssociation
+            IDXGIFactory1_EnumAdapters1
+            IDXGIFactory1_IsCurrent IDXGIObject_GetParent
+            IDXGIAdapter_GetDesc IDXGIAdapter_CheckInterfaceSupport
+            IDXGIFactory2_IsWindowedStereoEnabled
+            IDXGIAdapter1_GetDesc1 IUnknown_QueryInterface IUnknown_Release
+        """,
+    },
+    "tests/windows_dxgi_output_api.rs": {
+        "dxgi_adapters_enumerate_outputs_and_query_supported_modes": """
+            CreateDXGIFactory1 IDXGIFactory1_EnumAdapters1
+            IDXGIAdapter_EnumOutputs IDXGIOutput_GetDesc
+            IDXGIOutput_GetDisplayModeList
+            IDXGIOutput_GetGammaControlCapabilities IUnknown_Release
+        """,
+    },
+    "tests/windows_dxgi_device_api.rs": {
+        "dxgi_device_get_adapter_and_gpu_thread_priority_round_trip": """
+            D3D11CreateDevice IDXGIDevice_GetAdapter
+            IDXGIDevice_SetGPUThreadPriority IDXGIDevice_GetGPUThreadPriority
+            IUnknown_QueryInterface IUnknown_Release
+        """,
+    },
+    "tests/windows_d3d9on12.rs": {
+        "direct3d_create9_on12_returns_a_d3d9_interface": """
+            Direct3DCreate9On12 IUnknown_Release
+        """,
+        "direct3d_create9_on12_ex_returns_a_d3d9ex_interface": """
+            Direct3DCreate9On12Ex IUnknown_Release
+        """,
+        "device9_on12_exposes_device_and_resource_handoff_methods": """
+            Direct3DCreate9On12 IDirect3D9_CreateDevice IUnknown_QueryInterface
+            IDirect3DDevice9On12_GetD3D12Device ID3D12Device_CreateCommandQueue
+            ID3D12Device_CreateFence IDirect3DDevice9_CreateTexture
+            IDirect3DDevice9On12_UnwrapUnderlyingResource
+            IDirect3DDevice9On12_ReturnUnderlyingResource
+            ID3D12CommandQueue_Signal IUnknown_Release
+        """,
+    },
+    "tests/windows_fxc_reflection_api.rs": {
+        "d3dreflect_reports_shader_descriptor_and_resource_bindings": """
+            D3DCompile D3DReflect ID3DBlob_GetBufferPointer ID3DBlob_GetBufferSize
+            ID3DBlob_Release ID3D11ShaderReflection_GetDesc
+            ID3D11ShaderReflection_GetResourceBindingDesc IUnknown_Release
+        """,
+    },
+    "tests/windows_fxc_reflection_cbuffer_api.rs": {
+        "fxc_reflection_reads_constant_buffer_and_variable_descriptors": """
+            D3DCompile D3DReflect
+            ID3DBlob_GetBufferPointer ID3DBlob_GetBufferSize ID3DBlob_Release
+            ID3D11ShaderReflection_GetDesc
+            ID3D11ShaderReflection_GetConstantBufferByIndex
+            ID3D11ShaderReflectionConstantBuffer_GetDesc
+            ID3D11ShaderReflectionConstantBuffer_GetVariableByIndex
+            ID3D11ShaderReflectionVariable_GetDesc IUnknown_Release
+        """,
+    },
+    "tests/windows_fxc_linking_api.rs": {
+        "fxc_function_linking_graph_module_load_and_link": """
+            D3DCompile D3DCreateFunctionLinkingGraph D3DCreateLinker D3DLoadModule
+            ID3D11FunctionLinkingGraph_SetInputSignature
+            ID3D11FunctionLinkingGraph_SetOutputSignature
+            ID3D11FunctionLinkingGraph_PassValue
+            ID3D11FunctionLinkingGraph_CreateModuleInstance
+            ID3D11Module_CreateInstance ID3D11Linker_UseLibrary
+            ID3DBlob_GetBufferPointer ID3DBlob_GetBufferSize
+            ID3DBlob_Release IUnknown_QueryInterface IUnknown_Release
+        """,
+    },
+    "tests/windows_fxc_advanced_api.rs": {
+        "fxc_trace_region_disassembly_and_library_reflection": """
+            D3DCompile D3DGetTraceInstructionOffsets D3DDisassembleRegion
+            D3DReflectLibrary ID3DBlob_GetBufferPointer ID3DBlob_GetBufferSize
+            ID3DBlob_Release ID3D12LibraryReflection_GetDesc IUnknown_Release
+        """,
+    },
+    "tests/windows_fxc_include_api.rs": {
+        "fxc_compile_invokes_id3dinclude_open_and_close": """
+            D3DCompile ID3DInclude_Open ID3DInclude_Close
+            ID3DBlob_GetBufferPointer ID3DBlob_GetBufferSize ID3DBlob_Release
+        """,
+    },
+    "tests/windows_fxc_debug_info_api.rs": {
+        "d3dgetdebuginfo_returns_debug_blob_or_null_for_shader_without_debug_data": """
+            D3DCompile D3DGetDebugInfo ID3DBlob_GetBufferPointer
+            ID3DBlob_GetBufferSize ID3DBlob_Release
+        """,
+    },
+    "tests/windows_fxc_disassemble10effect_api.rs": {
+        "fxc_disassemble10effect_accepts_a_live_warp_effect": """
+            D3DCompile D3DDisassemble10Effect D3D10CreateDevice
+            D3D10CreateEffectFromMemory ID3DBlob_GetBufferPointer
+            ID3DBlob_GetBufferSize ID3DBlob_Release
+            ID3D10Effect_IsValid ID3D10Effect_GetDesc
+            ID3D10Effect_GetTechniqueByIndex ID3D10Effect_GetVariableByName
+            ID3D10Effect_GetTechniqueByName
+            ID3D10EffectTechnique_IsValid ID3D10EffectTechnique_GetDesc
+            ID3D10EffectTechnique_GetPassByIndex
+            ID3D10EffectTechnique_GetPassByName
+            ID3D10EffectVariable_IsValid ID3D10EffectPass_IsValid
+            IUnknown_Release
+        """,
+    },
+    "tests/windows_dxc_container_api.rs": {
+        "dxc_container_reflection_and_builder_round_trip": """
+            DxcCreateInstance IDxcCompiler3_Compile IDxcOperationResult_GetStatus
+            IDxcResult_HasOutput IDxcResult_GetOutput IDxcBlob_GetBufferPointer
+            IDxcBlob_GetBufferSize IDxcContainerReflection_Load
+            IDxcContainerReflection_GetPartCount
+            IDxcContainerReflection_FindFirstPartKind
+            IDxcContainerReflection_GetPartKind
+            IDxcContainerReflection_GetPartContent IDxcContainerBuilder_Load
+            IDxcUtils_CreateBlob IDxcContainerBuilder_AddPart
+            IDxcContainerBuilder_RemovePart IDxcContainerBuilder_SerializeContainer
+            IDxcOperationResult_GetResult
+            IUnknown_Release
+        """,
+    },
+    "tests/windows_dxc_validation_api.rs": {
+        "dxc_validator_status_and_optimizer_pass_discovery": """
+            DxcCreateInstance IDxcCompiler3_Compile IDxcOperationResult_GetStatus
+            IDxcOperationResult_GetResult IDxcValidator_Validate
+            IDxcValidator2_ValidateWithDebug
+            IDxcOptimizer_GetAvailablePassCount IDxcOptimizer_GetAvailablePass
+            IDxcOptimizer_RunOptimizer IDxcOptimizerPass_GetOptionName
+            IDxcOptimizerPass_GetDescription
+            IDxcOptimizerPass_GetOptionArgCount
+            IDxcOptimizerPass_GetOptionArgName
+            IDxcOptimizerPass_GetOptionArgDescription
+            IUnknown_Release
+        """,
+    },
+    "tests/windows_dxc_disassemble_api.rs": {
+        "dxc_compiler3_disassemble_accepts_compiler_produced_dxil": """
+            DxcCreateInstance IDxcCompiler3_Compile
+            IDxcOperationResult_GetStatus IDxcResult_GetOutput
+            IDxcBlob_GetBufferPointer IDxcBlob_GetBufferSize
+            IDxcCompiler3_Disassemble IUnknown_Release
+        """,
+    },
+    "tests/windows_dxc_version_api.rs": {
+        "dxc_version_info_interfaces_report_sane_metadata": """
+            DxcCreateInstance IDxcVersionInfo_GetVersion IDxcVersionInfo_GetFlags
+            IDxcVersionInfo2_GetCommitInfo IUnknown_Release
+        """,
+    },
+    "tests/windows_dxc_version3_api.rs": {
+        "dxc_version_info3_returns_a_custom_version_string": """
+            DxcCreateInstance IDxcVersionInfo3_GetCustomVersionString
+            IUnknown_Release
+        """,
+    },
+    "tests/windows_dxc_create_instance2_api.rs": {
+        "dxc_create_instance2_uses_caller_allocator_to_create_utils": """
+            DxcCreateInstance2 IDxcUtils_CreateBlob
+            IDxcLibrary_CreateBlobWithEncodingOnHeapCopy
+            IUnknown_QueryInterface IDxcBlob_GetBufferPointer
+            IDxcBlob_GetBufferSize IUnknown_Release
+        """,
+    },
+    "tests/windows_dxc_compile_debug_api.rs": {
+        "dxc_compiler2_compile_with_debug_returns_successful_object_and_name": """
+            DxcCreateInstance IDxcUtils_CreateBlob IDxcCompiler2_CompileWithDebug
+            IDxcOperationResult_GetStatus IDxcOperationResult_GetResult
+            IDxcBlob_GetBufferPointer IDxcBlob_GetBufferSize IUnknown_Release
+        """,
+    },
+    "tests/windows_dxc_diagnostics_api.rs": {
+        "dxc_operation_result_returns_diagnostics_for_invalid_hlsl": """
+            DxcCreateInstance IDxcCompiler3_Compile IUnknown_QueryInterface
+            IDxcOperationResult_GetStatus IDxcOperationResult_GetErrorBuffer
+            IDxcBlob_GetBufferSize IDxcBlob_GetBufferPointer IUnknown_Release
+        """,
+    },
+    "tests/windows_dxc_assembler_api.rs": {
+        "dxc_assembler_assembles_compiler_disassembly_text": """
+            DxcCreateInstance IDxcCompiler3_Compile
+            IDxcOperationResult_GetStatus IDxcResult_GetOutput
+            IDxcBlob_GetBufferPointer IDxcBlob_GetBufferSize
+            IDxcCompiler3_Disassemble IDxcAssembler_AssembleToContainer
+            IDxcOperationResult_GetResult IUnknown_Release
+        """,
+    },
+    "tests/windows_dxc_reflection_api.rs": {
+        "dxc_utils_create_reflection_from_compiled_shader_output": """
+            DxcCreateInstance IDxcCompiler3_Compile
+            IDxcOperationResult_GetStatus IDxcResult_HasOutput
+            IDxcResult_GetOutput IDxcBlob_GetBufferPointer
+            IDxcBlob_GetBufferSize IDxcUtils_CreateReflection
+            ID3D12ShaderReflection_GetDesc IUnknown_Release
+        """,
+    },
+    "tests/windows_dxc_reflection_cbuffer_api.rs": {
+        "dxc_reflection_reads_constant_buffer_and_variable_descriptors": """
+            DxcCreateInstance IDxcCompiler3_Compile
+            IDxcOperationResult_GetStatus IDxcResult_HasOutput
+            IDxcResult_GetOutput IDxcBlob_GetBufferPointer
+            IDxcBlob_GetBufferSize IDxcUtils_CreateReflection
+            ID3D12ShaderReflection_GetDesc
+            ID3D12ShaderReflection_GetConstantBufferByIndex
+            ID3D12ShaderReflectionConstantBuffer_GetDesc
+            ID3D12ShaderReflectionConstantBuffer_GetVariableByIndex
+            ID3D12ShaderReflectionVariable_GetDesc IUnknown_Release
+        """,
+    },
+    "tests/windows_dxc_container_reflection_api.rs": {
+        "dxc_container_reflection_get_part_reflection": """
+            DxcCreateInstance IDxcCompiler3_Compile
+            IDxcOperationResult_GetStatus IDxcResult_HasOutput
+            IDxcResult_GetOutput IDxcBlob_GetBufferPointer
+            IDxcBlob_GetBufferSize IDxcContainerReflection_Load
+            IDxcContainerReflection_GetPartCount
+            IDxcContainerReflection_FindFirstPartKind
+            IDxcContainerReflection_GetPartKind
+            IDxcContainerReflection_GetPartReflection
+            ID3D12ShaderReflection_GetDesc IUnknown_Release
+        """,
+    },
+}
+
+# Test sources may use a newer SDK header spelling than the pinned metadata
+# package. Keep these source-to-catalog name aliases explicit and one-way.
+NATIVE_API_ALIASES = {
+    "IDxcUtils_GetBlobAsUtf16": "IDxcUtils_GetBlobAsWide",
+    "IDxcBlobWide_GetStringPointer": "IDxcBlobUtf16_GetStringPointer",
+    "IDxcBlobWide_GetStringLength": "IDxcBlobUtf16_GetStringLength",
 }
 
 
@@ -44,6 +857,13 @@ def snapshot(repo, ref, root):
         if line and not line.startswith("#")
     }
     paths = ["runner", "calls", "shirusu.rev", "spec/calls-suites.txt"]
+    for source in sorted(NATIVE_API_TESTS):
+        if subprocess.run(
+            [*git, "cat-file", "-e", f"{sha}:{source}"],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        ).returncode == 0:
+            paths.append(source)
     for suite in sorted(suites):
         path = f"cases/{suite}.txt"
         data = read("show", sha + ":" + path)
@@ -72,6 +892,92 @@ def api_id(k):
     return (ns + "." if ns else "") + (t + "." if t and t != "Apis" else "") + name
 
 
+def test_presence(cat):
+    """Return reviewed case rules and explicitly registered native API test calls."""
+    rows = []
+    for suite, rules in sorted(windows.RULES.items()):
+        for rule in rules:
+            test_name, selector, symbols = rule[:3]
+            for symbol in symbols.split():
+                matches = cat.resolve(symbol)
+                key = next(iter(matches)) if len(matches) == 1 else None
+                rows.append(
+                    (
+                        api_id(key) if key else "",
+                        symbol,
+                        "windows-case",
+                        f"cases/{suite}.txt",
+                        suite,
+                        test_name,
+                        selector,
+                        "resolved" if key else "ambiguous" if matches else "unmapped",
+                    )
+                )
+
+    for source, tests in sorted(NATIVE_API_TESTS.items()):
+        for test_name, symbols in sorted(tests.items()):
+            for symbol in symbols.split():
+                catalog_symbol = NATIVE_API_ALIASES.get(symbol, symbol)
+                matches = cat.resolve(catalog_symbol)
+                if len(matches) != 1:
+                    found = ", ".join(sorted(api_id(key) for key in matches)) or "no catalog match"
+                    raise ValueError(
+                        f"Native API test registry {source} {symbol} "
+                        f"(catalog name {catalog_symbol}): {found}"
+                    )
+                rows.append(
+                    (
+                        api_id(next(iter(matches))),
+                        symbol,
+                        "native-integration",
+                        source,
+                        "",
+                        test_name,
+                        "",
+                        "resolved",
+                    )
+                )
+    return rows
+
+
+def test_sources_by_api(presence, root):
+    """Group test-presence entries by catalog API and distinct source file."""
+    grouped = defaultdict(dict)
+    for api, symbol, source_type, source, suite, test_name, selector, resolution in presence:
+        if not api:
+            continue
+        item = grouped[api].setdefault(
+            source,
+            {
+                "source": source,
+                "source_type": source_type,
+                "link": source if (root / source).is_file() else "",
+                "tests": [],
+            },
+        )
+        detail = {
+            "suite": suite,
+            "test_name": test_name,
+            "selector": selector,
+            "symbol": symbol,
+        }
+        if detail not in item["tests"]:
+            item["tests"].append(detail)
+    return {
+        api: [
+            {
+                **source,
+                "tests": sorted(
+                    source["tests"],
+                    key=lambda x: (x["suite"], x["test_name"], x["selector"], x["symbol"]),
+                ),
+            }
+            for _, source in sorted(sources.items())
+        ]
+        for api, sources in grouped.items()
+    }
+
+
 def state(src, modes):
     if {"golden", "same"} & set(modes):
         return 4
@@ -84,14 +990,25 @@ def state(src, modes):
 
 def generate(root, sha, metadata, out, base=None):
     for suite in windows.RULES:
-        if hashlib.sha256((root / "runner" / (suite + ".c")).read_bytes()).hexdigest() != REVIEWED[suite]:
-            raise ValueError(f"Review Windows result bindings for changed runner/{suite}.c")
+        modules = RUNNER.get(suite, suite)
+        if isinstance(modules, str):
+            modules = (modules,)
+        reviewed = REVIEWED.get(suite)
+        for module in modules:
+            expected = reviewed.get(module) if isinstance(reviewed, dict) else reviewed
+            expected = expected or REVIEWED.get(module)
+            if expected is None:
+                raise ValueError(f"Review Windows result bindings for runner/{module}.c")
+            if hashlib.sha256((root / "runner" / (module + ".c")).read_bytes()).hexdigest() != expected:
+                raise ValueError(f"Review Windows result bindings for changed runner/{module}.c")
     with metadata.open(encoding="utf8") as f:
         cat = catalog.Catalog(f)
     if len(cat.entries) != PIN["names"] or sum(x[3] for x in cat.entries.values()) != PIN["definitions"]:
         raise ValueError("metadata definition count changed")
     cat.scan(root)
     evidence, checks, stats = windows.collect(root, cat)
+    presence = test_presence(cat)
+    presence_sources = test_sources_by_api(presence, root)
     out.mkdir(exist_ok=True, parents=True)
     modes = defaultdict(lambda: defaultdict(list))
     details = defaultdict(list)
@@ -108,7 +1025,36 @@ def generate(root, sha, metadata, out, base=None):
         "id arch mode occurrences cases sample_suite sample_case input record golden sample_result",
         examples,
     )
-    csv_file(out, "windows-inputs", "suite_arch cases runner_sha256 stdout_sha256 calls_sha256", checks)
+    csv_file(
+        out,
+        "windows-inputs",
+        "suite_arch input_cases output_cases eligible_complete_cases exit_status "
+        "excluded_crash_case unrun_input_cases runner_sha256 stdout_sha256 calls_sha256",
+        checks,
+    )
+    csv_file(
+        out,
+        "api-tests",
+        "id symbol source_type source suite test_name selector resolution",
+        presence,
+    )
+    presence_summary = {
+        "rows": len(presence),
+        "resolved_api_names": len({r[0] for r in presence if r[0]}),
+        "case_rows": sum(r[2] == "windows-case" for r in presence),
+        "case_api_names": len({r[0] for r in presence if r[2] == "windows-case" and r[0]}),
+        "case_suites": len({r[4] for r in presence if r[2] == "windows-case"}),
+        "case_unresolved_symbols": len(
+            {r[1] for r in presence if r[2] == "windows-case" and not r[0]}
+        ),
+        "native_rows": sum(r[2] == "native-integration" for r in presence),
+        "native_api_names": len(
+            {r[0] for r in presence if r[2] == "native-integration" and r[0]}
+        ),
+        "native_sources": len(
+            {r[3] for r in presence if r[2] == "native-integration"}
+        ),
+    }
     rows, flat = [], []
     groups = defaultdict(Counter)
 
@@ -138,7 +1084,11 @@ def generate(root, sha, metadata, out, base=None):
             g["lookup_only"] += int(status == 1)
             g["partial_only"] += int(status == 3)
             g["no_hit"] += int(status == 0)
-        rows.append([group, typ, name, dll, status, a, b, loc, count])
+        api = api_id(k)
+        test_sources = presence_sources.get(api, [])
+        rows.append(
+            [group, typ, name, dll, status, a, b, loc, count, bool(test_sources), len(test_sources), test_sources]
+        )
         flat.append([
             api_id(k), kind, ns, typ, name, dll, export, count, TAGS[status], a, b,
             len(depth[k]["32"]), len(depth[k]["64"]), loc, file, sha,
@@ -187,11 +1137,19 @@ def generate(root, sha, metadata, out, base=None):
         behavioral_depth=distribution,
         trace_quality=stats,
         inspected_arch_suites=len(checks),
+        test_presence=presence_summary,
     )
     (out / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf8")
     page = (HERE / "view.html").read_text(encoding="utf8")
     payload = json.dumps(
-        dict(rows=rows, tags=TAGS, details=details, version=VERSION, sha=sha, base=BASE + sha + "/"),
+        dict(
+            rows=rows,
+            tags=TAGS,
+            details=details,
+            version=VERSION,
+            sha=sha,
+            base=BASE + sha + "/",
+        ),
         ensure_ascii=False,
         separators=(",", ":"),
     ).replace("<", r"\u003c")
@@ -226,6 +1184,21 @@ def generate(root, sha, metadata, out, base=None):
         "measures model agreement or proof coverage.",
         f"The **windows-api-ledger** artifact includes the offline index, CSV files and "
         f"{len(cat.extra)} unmapped candidates outside the denominator.",
+        "",
+        "### Test presence (not Windows results)",
+        "",
+        f"`api-tests.csv` lists {presence_summary['resolved_api_names']:,} catalog API names "
+        f"with source-level test presence: {presence_summary['case_api_names']:,} names in "
+        f"{presence_summary['case_suites']:,} reviewed case suites "
+        f"({presence_summary['case_rows']:,} case-rule/API entries), and "
+        f"{presence_summary['native_api_names']:,} names in "
+        f"{presence_summary['native_sources']:,} native integration-test source files "
+        f"({presence_summary['native_rows']:,} explicit API-call entries). "
+        f"{presence_summary['case_unresolved_symbols']:,} additional case-rule symbols do "
+        "not resolve in the pinned metadata catalog.",
+        "This inventory means only that a reviewed case rule or registered native test source "
+        "names the API. It is not a passing test result, a Windows observation, or evidence "
+        "of correctness; it does not change the Windows result statuses or observation floor.",
     ]
     report = "\n".join(lines) + "\n"
     print(report)

@@ -23,6 +23,216 @@ fn slot(g: &Gdi, op: &Op, i: usize) -> Res<Slot> {
     super::gdi::get(&g.slots, n(op, i)?).cloned()
 }
 
+/// exact rational arithmetic for PlgBlt's forward texel scan conversion
+#[derive(Clone, Copy)]
+struct PlgRat(i128, i128);
+
+impl PlgRat {
+    fn new(n: i128, d: i128) -> Self {
+        fn gcd(mut a: u128, mut b: u128) -> u128 {
+            while b != 0 {
+                let r = a % b;
+                a = b;
+                b = r;
+            }
+            a.max(1)
+        }
+        let (n, d) = if d < 0 { (-n, -d) } else { (n, d) };
+        let g = gcd(n.unsigned_abs(), d as u128) as i128;
+        Self(n / g, d / g)
+    }
+    fn int(n: i64) -> Self {
+        Self(n as i128, 1)
+    }
+    fn ceil(self) -> i128 {
+        -((-self.0).div_euclid(self.1))
+    }
+    fn add(self, o: Self) -> Self {
+        Self::new(self.0 * o.1 + o.0 * self.1, self.1 * o.1)
+    }
+    fn sub(self, o: Self) -> Self {
+        Self::new(self.0 * o.1 - o.0 * self.1, self.1 * o.1)
+    }
+    fn mul(self, o: Self) -> Self {
+        Self::new(self.0 * o.0, self.1 * o.1)
+    }
+    fn div(self, o: Self) -> Self {
+        Self::new(self.0 * o.1, self.1 * o.0)
+    }
+    fn scale(self, k: i64) -> Self {
+        Self(self.0 * k as i128, self.1)
+    }
+    fn lt(self, o: Self) -> bool {
+        self.0 * o.1 < o.0 * self.1
+    }
+}
+
+#[derive(Clone, Copy)]
+struct PlgCorner {
+    x: PlgRat,
+    y: PlgRat,
+}
+
+/// Rasterize one source texel's destination footprint. The ordering is deliberately taken on
+/// the unscaled destination parallelogram and then applied to the scaled texel parallelogram:
+/// win32k classifies before dividing the edge vectors, and the nonmonotonic order that can
+/// produce is part of the measured output.
+fn plg_texel_spans(
+    pts: [(i64, i64); 3],
+    order: [usize; 4],
+    w: i64,
+    h: i64,
+    i: i64,
+    j: i64,
+) -> Vec<(i64, i64, i64)> {
+    let ((x0, y0), (x1, y1), (x2, y2)) = (pts[0], pts[1], pts[2]);
+    let (ux, uy) = (PlgRat::new((x1 - x0) as i128, w as i128), PlgRat::new((y1 - y0) as i128, w as i128));
+    let (vx, vy) = (PlgRat::new((x2 - x0) as i128, h as i128), PlgRat::new((y2 - y0) as i128, h as i128));
+    let corner = |k: usize| -> PlgCorner {
+        let (di, dj) = match k {
+            0 => (0, 0),
+            1 => (1, 0),
+            2 => (1, 1),
+            _ => (0, 1),
+        };
+        let (ii, jj) = (i + di, j + dj);
+        PlgCorner {
+            x: PlgRat::int(x0).add(ux.scale(ii)).add(vx.scale(jj)),
+            y: PlgRat::int(y0).add(uy.scale(ii)).add(vy.scale(jj)),
+        }
+    };
+    let q = [corner(0), corner(1), corner(2), corner(3)];
+    let slope_of = |a: usize, b: usize| -> Option<PlgRat> {
+        let uedge = matches!((a, b), (0, 1) | (1, 0) | (2, 3) | (3, 2));
+        let vedge = matches!((a, b), (0, 3) | (3, 0) | (1, 2) | (2, 1));
+        if uedge {
+            Some(if uy.0 != 0 { ux.div(uy) } else { PlgRat::int(0) })
+        } else if vedge {
+            Some(if vy.0 != 0 { vx.div(vy) } else { PlgRat::int(0) })
+        } else {
+            None
+        }
+    };
+    let [s0, s1, s2, s3] = order;
+    let yb = [q[s0].y.ceil(), q[s1].y.ceil(), q[s2].y.ceil(), q[s3].y.ceil()];
+    let eval = |a: usize, _b: usize, scan: i128, slope: PlgRat| -> PlgRat {
+        q[a].x.add(PlgRat(scan, 1).sub(q[a].y).mul(slope))
+    };
+    let (Some(e01), Some(e02), Some(e13), Some(e23)) = (slope_of(s0, s1), slope_of(s0, s2), slope_of(s1, s3), slope_of(s2, s3)) else {
+        return Vec::new();
+    };
+    let (mut x0, mut x1) = (eval(s0, s1, yb[0], e01), eval(s0, s2, yb[0], e02));
+    let (mut x2, mut x3) = (eval(s1, s3, yb[1], e13), eval(s2, s3, yb[2], e23));
+    let mut spans = Vec::new();
+    let mut y = yb[0];
+    while y < yb[1] {
+        let (lo, hi) = if x0.lt(x1) { (x0, x1) } else { (x1, x0) };
+        spans.push((y, lo.ceil(), hi.ceil() - lo.ceil()));
+        x0 = x0.add(e01);
+        x1 = x1.add(e02);
+        y += 1;
+    }
+    while y < yb[2] {
+        let (lo, hi) = if x2.lt(x1) { (x2, x1) } else { (x1, x2) };
+        spans.push((y, lo.ceil(), hi.ceil() - lo.ceil()));
+        x2 = x2.add(e13);
+        x1 = x1.add(e02);
+        y += 1;
+    }
+    while y < yb[3] {
+        let (lo, hi) = if x2.lt(x3) { (x2, x3) } else { (x3, x2) };
+        spans.push((y, lo.ceil(), hi.ceil() - lo.ceil()));
+        x2 = x2.add(e13);
+        x3 = x3.add(e23);
+        y += 1;
+    }
+    spans.into_iter().filter_map(|(y, x, width)| {
+        let (y, x, width) = (i64::try_from(y).ok()?, i64::try_from(x).ok()?, i64::try_from(width).ok()?);
+        (width > 0).then_some((y, x, width))
+    }).collect()
+}
+
+/// win32k's vBound for the parallelogram: the bounding box of the four corners, taken by
+/// opposite-corner pairs — the pair index is the xor of two orientation comparisons, so the
+/// box need not be the geometric min/max box for every winding (MEASURED: the clip sweeps
+/// transition exactly at this box inflated by one pixel on the right and bottom)
+fn plg_vbound(pts: [(i64, i64); 3]) -> (i64, i64, i64, i64) {
+    let (a, b, c) = (pts[0], pts[1], pts[2]);
+    let d = (c.0 - a.0 + b.0, c.1 - a.1 + b.1);
+    let p = [a, b, c, d];
+    let fx = usize::from((b.0 <= d.0) != (b.0 > a.0));
+    let fy = usize::from((b.1 <= d.1) != (b.1 > a.1));
+    let (mut l, mut r) = (p[fx].0, p[fx ^ 3].0);
+    let (mut t, mut bot) = (p[fy].1, p[fy ^ 3].1);
+    if l > r {
+        (l, r) = (r, l);
+    }
+    if t > bot {
+        (t, bot) = (bot, t);
+    }
+    (l, t, r, bot)
+}
+
+/// PlgBlt's forward scan conversion: every source texel is a small parallelogram, scan-converted
+/// in destination space in row-major source order. Later texels overwrite earlier ones where the
+/// integerized footprints overlap.
+///
+/// The writer clips the spans through the effective clip region's scans intersected with the
+/// parallelogram's bounding box inflated by one on the right and bottom — but only when the scan
+/// does not already cover that box; a covering scan writes freely within itself (MEASURED by the
+/// clip sweeps: the suppression of fringe endpoint pixels vanishes exactly when the clip rect
+/// grows to cover the inflated box). The surface is a single scan here. And the write loop
+/// abandons the rest of a span at the first pixel landing outside the bitmap's memory rather
+/// than skipping it, so a span starting left of the first row loses its in-bounds tail too.
+fn plg_forward(
+    pts: [(i64, i64); 3],
+    sx: i64,
+    sy: i64,
+    w: i64,
+    h: i64,
+    srcw: i64,
+    srch: i64,
+    dstw: i64,
+    dsth: i64,
+    mut put: impl FnMut(i64, i64, i64, i64),
+) {
+    let ((x0, y0), (x1, y1), (x2, y2)) = (pts[0], pts[1], pts[2]);
+    if (x1 - x0) * (y2 - y0) == (y1 - y0) * (x2 - x0) {
+        return;
+    }
+    let full = [(x0, y0), (x1, y1), (x1 + x2 - x0, y1 + y2 - y0), (x2, y2)];
+    let mut order = [0usize, 1, 2, 3];
+    order.sort_by_key(|&k| (full[k].1, full[k].0));
+    let (l, t) = (sx.max(0), sy.max(0));
+    let (r, b) = ((sx + w).min(srcw), (sy + h).min(srch));
+    let (bl, bt, br, bb) = plg_vbound(pts);
+    let cover = 0 <= bl && dstw >= br + 1 && 0 <= bt && dsth >= bb + 1;
+    let (xw0, xw1, yw0, yw1) = if cover {
+        (0, dstw, 0, dsth)
+    } else {
+        (bl.max(0), (br + 1).min(dstw), bt.max(0), (bb + 1).min(dsth))
+    };
+    for syabs in t..b {
+        for sxabs in l..r {
+            let (i, j) = (sxabs - sx, syabs - sy);
+            for (y, x, width) in plg_texel_spans(pts, order, w, h, i, j) {
+                if y < yw0 || y >= yw1 {
+                    continue;
+                }
+                for xx in x..x + width {
+                    let mem = y * dstw + xx;
+                    if !(0..dstw * dsth).contains(&mem) {
+                        break;
+                    }
+                    if xx >= xw0 && xx < xw1 {
+                        put(xx, y, i, j);
+                    }
+                }
+            }
+        }
+    }
+}
+
 /// s * a / 255 + d * (255 - a) / 255 for one 8 bit channel
 pub fn mix(s: u32, d: u32, a: u32) -> u32 {
     hit(clause::GDI_ALPHA_ROUND);
@@ -137,57 +347,60 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                 // more). The bit commits at the memory position that bit belongs to in the
                 // surface's MSB-first layout — or vanishes if that position is outside the
                 // surface. Keyed-out pixels occupy their shift positions but write nothing.
+                // ASM-VERBATIM (win32kfull vTransparentScan 0xf6000, mono-destination branch):
+                // each scan runs a shift-register byte machine — the accumulator seeds as
+                // destbyte & mask[x0%8] (mask = cumulative MSB bits 00/80/c0/e0/f0/f8/fc/fe),
+                // every pixel ORs its converted bit in at bit 7, then the accumulator shifts
+                // right one — except when the pixel completes a byte (position %8 == 7), which
+                // writes the byte and resets the accumulator to ZERO (interior bytes do not
+                // reseed — uncovered positions of any byte the scan touches pollute to 0).
+                // A scan ending mid-byte flushes (acc & mask[x%8]) | (dest & ~mask[x%8]).
+                // Simulation of this decoding matches the xsweep probe corpus 170/170.
+                const MASK: [u8; 8] = [0x00, 0x80, 0xc0, 0xe0, 0xf0, 0xf8, 0xfc, 0xfe];
+                let keyq = s.s.from_rgb(key);
                 let dsl = filled_mut(&mut g.slots, k)?;
                 for j in 0..h {
-                    let py = y.wrapping_add(j);
-                    let mut row: Vec<(i32, Option<u32>)> = Vec::new();
-                    for i in 0..w {
-                        let px = x.wrapping_add(i);
-                        if px < 0 || px >= dsl.s.w || py < 0 || py >= dsl.s.h {
-                            continue;
-                        }
-                        let sv = s.s.get(sx.wrapping_add(at(i, sw, w, sh == h)), sy.wrapping_add(at(j, sh, h, sw == w)));
+                    let py = y + j;
+                    if py < 0 || py >= dsl.s.h {
+                        continue;
+                    }
+                    let (xlo, xhi) = (x.max(0), (x + w).min(dsl.s.w));
+                    if xlo >= xhi {
+                        continue;
+                    }
+                    let mut bits: Vec<u8> = Vec::new();
+                    for xx in xlo..xhi {
+                        let i = xx - x;
+                        let sv = s.s.get(sx + at(i, sw, w, sh == h), sy + at(j, sh, h, sw == w));
                         // MEASURED (trans16 key probes): the key compares in the source's own
                         // quantized space — #010203 keys black pixels out of a 565 source and
-                        // #000040 does not — and a keyed-out pixel is not skipped: it converts
-                        // as the destination bit already at its position (the conversion runs
-                        // on a composite of non-key source over the existing destination)
-                        if sv == s.s.from_rgb(key) {
-                            row.push((px, Some(dsl.s.get(px, py))));
-                            continue;
-                        }
-                        row.push((px, Some(dsl.s.from_rgb(s.s.to_rgb(sv)))));
+                        // #000040 does not. ASM: a keyed-out pixel is not skipped — it ORs in
+                        // the destination bit at its own position of the current byte (the
+                        // conversion runs on a composite of non-key source over the existing
+                        // destination); the byte read there always predates this scan's writes
+                        bits.push(if sv == keyq {
+                            dsl.s.get(xx, py) as u8
+                        } else {
+                            (dsl.s.from_rgb(s.s.to_rgb(sv)) & 1) as u8
+                        });
                     }
-                    let mut atbyte: std::collections::BTreeMap<i32, Vec<(i32, Option<u32>)>> = std::collections::BTreeMap::new();
-                    for &(px, v) in &row {
-                        atbyte.entry(px.div_euclid(8)).or_default().push((px, v));
+                    let row = &mut dsl.s.rows[py as usize];
+                    let mut xx = xlo;
+                    let mut acc: u8 = row[(xx / 8) as usize] & MASK[(xx % 8) as usize];
+                    for bit in bits {
+                        acc |= bit << 7;
+                        if xx % 8 == 7 {
+                            row[(xx / 8) as usize] = acc;
+                            acc = 0;
+                        } else {
+                            acc >>= 1;
+                        }
+                        xx += 1;
                     }
-                    for (byte, positions) in atbyte {
-                        let n = i32::try_from(positions.len()).ok().ok_or(Fail::Bad)?;
-                        // (a byte the transfer covers only in part: the rules below still miss
-                        // the first position's bit in some recorded transfers, so those stay a
-                        // fitted approximation; fully covered bytes answer as Windows)
-                        if n < 8 {
-                            super::approx(open::GDI_FMT_NEAREST)?;
-                        }
-                        let hi = positions.last().map(|&(px, _)| px.rem_euclid(8)).unwrap_or(0);
-                        let e = if hi == 7 { 0 } else { 1 };
-                        for (k, &(px, v)) in (0i32..).zip(positions.iter()) {
-                            let Some(v) = v else { continue };
-                            // MEASURED: a pixel at byte position 0 in a byte the transfer
-                            // does not cover fully never lands anywhere
-                            if px.rem_euclid(8) == 0 && n < 8 {
-                                continue;
-                            }
-                            let bit = 8i32.wrapping_sub(n).wrapping_add(k).wrapping_sub(e);
-                            if !(0..=7).contains(&bit) {
-                                continue;
-                            }
-                            let tx = byte.wrapping_mul(8).wrapping_add(7i32.wrapping_sub(bit));
-                            if dsl.visible(tx, py) {
-                                dsl.s.set(tx, py, v);
-                            }
-                        }
+                    if xx % 8 != 0 {
+                        let m = MASK[(xx % 8) as usize];
+                        let byte = &mut row[(xx / 8) as usize];
+                        *byte = acc & m | *byte & !m;
                     }
                 }
                 out.push("ret 1".into());
@@ -331,16 +544,15 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
             }
             let ((x0, y0), (ax, ay), (bx, by)) = ((p[0], p[1]), (p[2] - p[0], p[3] - p[1]), (p[4] - p[0], p[5] - p[1]));
             let dsl = filled_mut(&mut g.slots, k)?;
+            let (dw, dh) = (i64::from(dsl.s.w), i64::from(dsl.s.h));
             // MEASURED (plgprobe2): a source rectangle reaching past the source bitmap is no
             // error — the pixels whose source position lands outside the bitmap are not
             // written (the destination keeps its value)
             let mut put = |x: i64, y: i64, u: i64, v: i64| {
                 let (x, y) = (x as i32, y as i32);
-                let (su, sv) = (sx.wrapping_add(u), sy.wrapping_add(v));
-                if dsl.visible(x, y) && su >= 0 && sv >= 0 && su < i64::from(s.s.w) && sv < i64::from(s.s.h) {
-                    if let (Ok(su), Ok(sv)) = (i32::try_from(su), i32::try_from(sv)) {
-                        dsl.s.set(x, y, s.s.get(su, sv));
-                    }
+                let (su, sv) = (sx + u, sy + v);
+                if dsl.visible(x, y) && su >= 0 && sv >= 0 && su < s.s.w as i64 && sv < s.s.h as i64 {
+                    dsl.s.set(x, y, s.s.get(su as i32, sv as i32));
                 }
             };
             if ay == 0 && bx == 0 && ax != 0 && by != 0 {
@@ -366,111 +578,22 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                     }
                 }
             } else {
-                // win32k's scan conversion as exact-rational edge walkers, measured against
-                // the golden cases (kzwork/plg/PLG-NOTES.md): scanline spans between exact
-                // edge positions, each pixel reading the inverse affine position — plain
-                // floor of the exact continuous value, clamped to the source rectangle
+                // win32k's scan conversion is forward, not pointwise inverse: every source
+                // texel is its own small parallelogram, rasterized in destination space in
+                // row-major source order; overlaps are overwritten by the later texel
                 super::approx(open::GDI_PLG_MAP)?;
-                let dd = ax.wrapping_mul(by).wrapping_sub(ay.wrapping_mul(bx));
-                if dd != 0 {
-                    #[derive(Clone, Copy)]
-                    struct Rat(i64, i64);
-                    impl Rat {
-                        fn new(n: i64, d: i64) -> Rat {
-                            if d < 0 { Rat(n.wrapping_neg(), d.wrapping_neg()) } else { Rat(n, d) }
-                        }
-                        fn floor(self) -> i64 {
-                            self.0.div_euclid(self.1)
-                        }
-                        fn ceil(self) -> i64 {
-                            self.0.wrapping_neg().div_euclid(self.1).wrapping_neg()
-                        }
-                        fn add(self, o: Rat) -> Rat {
-                            Rat::new(self.0.wrapping_mul(o.1).wrapping_add(o.0.wrapping_mul(self.1)), self.1.wrapping_mul(o.1))
-                        }
-                        fn mul(self, o: Rat) -> Rat {
-                            Rat::new(self.0.wrapping_mul(o.0), self.1.wrapping_mul(o.1))
-                        }
-                        fn smul(self, k: i64) -> Rat {
-                            Rat(self.0.wrapping_mul(k), self.1)
-                        }
-                        fn sub(self, o: Rat) -> Rat {
-                            Rat::new(self.0.wrapping_mul(o.1).wrapping_sub(o.0.wrapping_mul(self.1)), self.1.wrapping_mul(o.1))
-                        }
-                    }
-                    // inverse affine Jacobian
-                    let (dudx, dudy) = (Rat::new(by.wrapping_mul(w), dd), Rat::new(bx.wrapping_neg().wrapping_mul(w), dd));
-                    let (dvdx, dvdy) = (Rat::new(ay.wrapping_neg().wrapping_mul(h), dd), Rat::new(ax.wrapping_mul(h), dd));
-                    let inverse = |px: i64, py: i64| -> (Rat, Rat) {
-                        let (dx, dy) = (px.wrapping_sub(x0), py.wrapping_sub(y0));
-                        (
-                            Rat::new(dx.wrapping_mul(by).wrapping_sub(dy.wrapping_mul(bx)).wrapping_mul(w), dd),
-                            Rat::new(dy.wrapping_mul(ax).wrapping_sub(dx.wrapping_mul(ay)).wrapping_mul(h), dd),
-                        )
-                    };
-                    let p3 = (x0.wrapping_add(ax).wrapping_add(bx), y0.wrapping_add(ay).wrapping_add(by));
-                    let (v0, v1, v2, v3) = ((x0, y0), (x0.wrapping_add(ax), y0.wrapping_add(ay)), (x0.wrapping_add(bx), y0.wrapping_add(by)), p3);
-                    struct Edge {
-                        top: i64,
-                        bot: i64,
-                        x0: Rat,
-                        dxdy: Rat,
-                        ue: Rat,
-                        ve: Rat,
-                        du: Rat,
-                        dv: Rat,
-                    }
-                    let mut edges: Vec<Edge> = Vec::new();
-                    // edges in cyclic order v0-v1-v3-v2
-                    for (ca, cb) in [(v0, v1), (v1, v3), (v3, v2), (v2, v0)] {
-                        if ca.1 == cb.1 { continue; }
-                        let (ca, cb) = if ca.1 < cb.1 { (ca, cb) } else { (cb, ca) };
-                        let (u0, v0) = inverse(ca.0, ca.1);
-                        let dxdy = Rat::new(cb.0.wrapping_sub(ca.0), cb.1.wrapping_sub(ca.1));
-                        edges.push(Edge {
-                            top: ca.1,
-                            bot: cb.1,
-                            x0: Rat(ca.0, 1),
-                            dxdy,
-                            ue: u0,
-                            ve: v0,
-                            du: dudx.mul(dxdy).add(dudy),
-                            dv: dvdx.mul(dxdy).add(dvdy),
-                        });
-                    }
-                    let (Some(ytop), Some(ybot)) = (edges.iter().map(|e| e.top).min(), edges.iter().map(|e| e.bot).max()) else {
-                        out.push("ret 1".into());
-                        return Ok(true);
-                    };
-                    for y in ytop..=ybot {
-                        let mut spans: Vec<(Rat, Rat, Rat)> = Vec::new();
-                        for e in &edges {
-                            if e.top <= y && y < e.bot {
-                                let t = y.wrapping_sub(e.top);
-                                spans.push((
-                                    e.x0.add(e.dxdy.smul(t)),
-                                    e.ue.add(e.du.smul(t)),
-                                    e.ve.add(e.dv.smul(t)),
-                                ));
-                            }
-                        }
-                        spans.sort_by(|a, b| a.0.0.wrapping_mul(b.0.1).cmp(&b.0.0.wrapping_mul(a.0.1)));
-                        if let [(xl, ue, ve), (xr, _, _), ..] = *spans.as_slice() {
-                            let xstart = xl.ceil();
-                            let xend = xr.ceil();
-                            if xstart < xend {
-                                let xoff = Rat(xstart, 1).sub(xl);
-                                let u0 = ue.add(dudx.mul(xoff));
-                                let v0 = ve.add(dvdx.mul(xoff));
-                                for i in 0..xend.wrapping_sub(xstart) {
-                                    let u = u0.add(dudx.smul(i)).floor().clamp(0, w.wrapping_sub(1));
-                                    let v = v0.add(dvdx.smul(i)).floor().clamp(0, h.wrapping_sub(1));
-                                    put(xstart.wrapping_add(i), y, u, v);
-                                }
-                            }
-                        }
-                    }
-                }
+                plg_forward(
+                    [(x0, y0), (x0 + ax, y0 + ay), (x0 + bx, y0 + by)],
+                    sx,
+                    sy,
+                    w,
+                    h,
+                    i64::from(s.s.w),
+                    i64::from(s.s.h),
+                    dw,
+                    dh,
+                    |x, y, u, v| put(x, y, u, v),
+                );
             }
 
             out.push("ret 1".into());
@@ -549,8 +672,7 @@ fn grad_pixel(s: &super::gdi::Surf, inv: Option<(&Table, bool)>, num: impl Fn(us
             let cell = |i: usize| -> u8 { cell5(s.bpp == 1, six, i64::from(c(i)), d) };
             // (a cell GDI's table builder never writes: Windows reads what that memory held.
             // FITTED: zero — most hole reads in the goldens are zero; the nonzero ones, which
-            // differ between the x86 and x86-64 executors, are not yet explained, plausibly
-            // leftover memory of the table's allocation)
+            // differ between the x86 and x86-64 executors, are recycled pool memory)
             let v = match inv.get(Cell::of(cell(0), cell(1), cell(2))) {
                 Some(v) => v,
                 None => {
