@@ -195,6 +195,7 @@ type SetPrimitiveTopology = unsafe extern "system" fn(*mut c_void, i32);
 type SetRenderTargets =
     unsafe extern "system" fn(*mut c_void, u32, *const *mut c_void, *mut c_void);
 type DrawInstanced = unsafe extern "system" fn(*mut c_void, u32, u32, u32, u32);
+type DrawInstancedIndirect = unsafe extern "system" fn(*mut c_void, *mut c_void, u32);
 type Flush = unsafe extern "system" fn(*mut c_void);
 
 fn resolve<T: Copy>(address: *mut c_void) -> T {
@@ -524,14 +525,48 @@ fn d3d11_device_creates_shaders_and_draws_instanced_on_warp() {
     let context_vtable = unsafe { *(context.as_ptr() as *mut *const *const c_void) };
     // ID3D11DeviceContext::PSSetShader=9, VSSetShader=11,
     // IASetPrimitiveTopology=24, OMSetRenderTargets=33,
-    // DrawInstanced=21, and Flush=111 in d3d11.h.
+    // DrawInstanced=21, DrawInstancedIndirect=40, and Flush=111 in d3d11.h.
     let ps_set_shader: StageSetShader = unsafe { transmute_copy(&*context_vtable.add(9)) };
     let vs_set_shader: StageSetShader = unsafe { transmute_copy(&*context_vtable.add(11)) };
     let set_topology: SetPrimitiveTopology = unsafe { transmute_copy(&*context_vtable.add(24)) };
     let set_render_targets: SetRenderTargets = unsafe { transmute_copy(&*context_vtable.add(33)) };
     let draw_instanced: DrawInstanced = unsafe { transmute_copy(&*context_vtable.add(21)) };
+    let draw_instanced_indirect: DrawInstancedIndirect =
+        unsafe { transmute_copy(&*context_vtable.add(40)) };
     let flush: Flush = unsafe { transmute_copy(&*context_vtable.add(111)) };
     let render_target_view_ptr = render_target_view.as_ptr();
+    const DRAW_INDIRECT_ARGS: [u32; 4] = [3, 1, 0, 0];
+    let draw_indirect_buffer_desc = BufferDesc {
+        byte_width: size_of_val(&DRAW_INDIRECT_ARGS) as u32,
+        usage: 0, // D3D11_USAGE_DEFAULT
+        bind_flags: 0,
+        cpu_access_flags: 0,
+        misc_flags: 0x10, // D3D11_RESOURCE_MISC_DRAWINDIRECT_ARGS
+        structure_byte_stride: 0,
+    };
+    let draw_indirect_initial_data = SubresourceData {
+        system_memory: DRAW_INDIRECT_ARGS.as_ptr().cast(),
+        system_memory_pitch: 0,
+        system_memory_slice_pitch: 0,
+    };
+    let mut draw_indirect_args = ComPtr::null();
+    // SAFETY: this buffer contains one D3D11_DRAW_INSTANCED_INDIRECT_ARGS record.
+    let hr = unsafe {
+        create_buffer(
+            device.as_ptr(),
+            &draw_indirect_buffer_desc,
+            &draw_indirect_initial_data,
+            draw_indirect_args.as_mut_ptr(),
+        )
+    };
+    assert!(
+        hr >= 0,
+        "CreateBuffer(draw indirect args) failed: HRESULT {hr:#010x}"
+    );
+    assert!(
+        draw_indirect_args.is_non_null(),
+        "CreateBuffer(draw indirect args) succeeded with a null buffer"
+    );
     // SV_VertexID removes any input-layout or vertex-buffer requirement.
     // Draw into a real target, but deliberately do not read back pixels.
     unsafe {
@@ -545,6 +580,7 @@ fn d3d11_device_creates_shaders_and_draws_instanced_on_warp() {
             ptr::null_mut(),
         );
         draw_instanced(context.as_ptr(), 3, 1, 0, 0);
+        draw_instanced_indirect(context.as_ptr(), draw_indirect_args.as_ptr(), 0);
         flush(context.as_ptr());
     }
 }
