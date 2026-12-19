@@ -67,22 +67,29 @@ def parse(stdout, arch):
         raise ValueError("unexpected stdout size or framing")
     rows = stdout.decode("ascii").replace("\r\n", "\n").split("\n")[:-1]
     bits = MACHINES[arch][2]
-    if (len(rows) != 5 or rows[0] != f"dxc-observation-v1 {bits}"
+    if (len(rows) != 7 or rows[0] != f"dxc-observation-v1 {bits}"
             or rows[1] != "blob utf16 1 3042" or rows[-1] != "done"):
         raise ValueError("invalid independent DXC receipt")
     fields = []
-    for i, line in enumerate(rows[2:4], 1):
+    for i, line in enumerate((rows[2], rows[5]), 1):
         match = re.fullmatch(rf"pdb v{i} sources 1 entry main target ps_6_0 full ([01])", line)
         if not match:
             raise ValueError("missing or invalid PDB facts")
         fields.append({"interface": f"v{i}", "source_count": 1, "entry": "main",
                        "target": "ps_6_0", "full_pdb": match[1] == "1"})
-    return {"arch_bits": bits, "utf16": {"length": 1, "first_code_unit": 0x3042}, "pdb": fields}
+    metadata = re.fullmatch(r"pdb v1 metadata (\d+) (\d+) (\d+) (\d+) (\d+) (\d+)", rows[3])
+    if not metadata or not all(0 < int(x) <= 64 for x in metadata.groups()[:4]) or int(metadata[5]) == 0:
+        raise ValueError("missing checked v1 source, argument, version or hash metadata")
+    if rows[4] != "pdb v1 unsupported 80004001":
+        raise ValueError("missing explicit E_NOTIMPL checks for five legacy methods")
+    return {"legacy_counts_and_version": list(map(int, metadata.groups())),
+            "legacy_mutators_hresult": "80004001", "arch_bits": bits, "utf16": {"length": 1, "first_code_unit": 0x3042}, "pdb": fields}
 
 
 class SelfCheck(unittest.TestCase):
     raw = (b"dxc-observation-v1 64\nblob utf16 1 3042\n"
            b"pdb v1 sources 1 entry main target ps_6_0 full 0\n"
+           b"pdb v1 metadata 2 10 5 1 1 10\npdb v1 unsupported 80004001\n"
            b"pdb v2 sources 1 entry main target ps_6_0 full 1\ndone\n")
 
     def test_exact_receipt(self):
