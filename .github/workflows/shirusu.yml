@@ -80,8 +80,8 @@ jobs:
           git -C shirusu checkout -q FETCH_HEAD
       # (C: is the runner's slow network-attached disk, D: its fast local one, where the workspace and
       # RUNNER_TEMP are: the toolchain and cargo's registry move there; with no rustup in the new
-      # CARGO_HOME\bin, rustup's self-update is turned off. TEMP stays on C:, since a file made on D:
-      # reads back as NOT_CONTENT_INDEXED, which the recordings would see)
+      # CARGO_HOME\bin, rustup's self-update is turned off. TEMP stays on C:, so the executors being
+      # recorded run in the same surroundings as before)
       - name: Rust's caches on the D drive
         shell: bash
         run: |
