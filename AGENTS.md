@@ -72,8 +72,11 @@ win32kfull の逆アセンブリ (kzwork/re) と実機プローブ (kzwork/plg�
 - 結果: endpoint 過剰 7 件 (deg-2・rep-19/39/74 他) は全部「箱+1 が表面をはみ出す → 切る側
   に倒れてフリンジの画素が死ぬ」で説明できた。自由自在に見えた thin-1 は箱+1 が表面に
   収まるので無クリップだっただけ
-- 残余の blend の井戸は PlgBlt ではない: transparent-* 5 件 (mono 輝度の深井戸) と
-  gradrect8/gradtri-fmt/gradrect-dither/gradht の 29 件。後者は逆テーブルの**穴読み**で、
+- transparent-* は解決済み (strict 1183): mono デストのビット機構は win32kfull
+  vTransparentScan (0xf6000) のシフトレジスタ式バイトマシン — asm-verbatim で実装
+  (kzwork/trans16/TRANS16-NOTES.md セッション 3)。クリップ領域のセグメント分割は未モデル
+- 残余の blend の井戸は gradrect8/gradtri-fmt/gradrect-dither/gradht の 29 件のみ。
+  これらは逆テーブルの**穴読み**で、
   測定の結果メモリ履歴依存の環境差と確定 (kzwork/plg/GRADHOLE-NOTES.md — DITHER3 行列・
   量子化閾値・3 帯構造は全て厳密一致を検証済み、残りはリサイクルされたプールメモリの
   中身で CI 機とこのマシンで 107 画素ずれる。モデル不可能な債務)

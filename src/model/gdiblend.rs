@@ -347,51 +347,60 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                 // more). The bit commits at the memory position that bit belongs to in the
                 // surface's MSB-first layout — or vanishes if that position is outside the
                 // surface. Keyed-out pixels occupy their shift positions but write nothing.
+                // ASM-VERBATIM (win32kfull vTransparentScan 0xf6000, mono-destination branch):
+                // each scan runs a shift-register byte machine — the accumulator seeds as
+                // destbyte & mask[x0%8] (mask = cumulative MSB bits 00/80/c0/e0/f0/f8/fc/fe),
+                // every pixel ORs its converted bit in at bit 7, then the accumulator shifts
+                // right one — except when the pixel completes a byte (position %8 == 7), which
+                // writes the byte and resets the accumulator to ZERO (interior bytes do not
+                // reseed — uncovered positions of any byte the scan touches pollute to 0).
+                // A scan ending mid-byte flushes (acc & mask[x%8]) | (dest & ~mask[x%8]).
+                // Simulation of this decoding matches the xsweep probe corpus 170/170.
+                const MASK: [u8; 8] = [0x00, 0x80, 0xc0, 0xe0, 0xf0, 0xf8, 0xfc, 0xfe];
+                let keyq = s.s.from_rgb(key);
                 let dsl = filled_mut(&mut g.slots, k)?;
                 for j in 0..h {
                     let py = y + j;
-                    let mut row: Vec<(i32, Option<u32>)> = Vec::new();
-                    for i in 0..w {
-                        let px = x + i;
-                        if px < 0 || px >= dsl.s.w || py < 0 || py >= dsl.s.h {
-                            continue;
-                        }
+                    if py < 0 || py >= dsl.s.h {
+                        continue;
+                    }
+                    let (xlo, xhi) = (x.max(0), (x + w).min(dsl.s.w));
+                    if xlo >= xhi {
+                        continue;
+                    }
+                    let mut bits: Vec<u8> = Vec::new();
+                    for xx in xlo..xhi {
+                        let i = xx - x;
                         let sv = s.s.get(sx + at(i, sw, w, sh == h), sy + at(j, sh, h, sw == w));
                         // MEASURED (trans16 key probes): the key compares in the source's own
                         // quantized space — #010203 keys black pixels out of a 565 source and
-                        // #000040 does not — and a keyed-out pixel is not skipped: it converts
-                        // as the destination bit already at its position (the conversion runs
-                        // on a composite of non-key source over the existing destination)
-                        if sv == s.s.from_rgb(key) {
-                            row.push((px, Some(dsl.s.get(px, py))));
-                            continue;
-                        }
-                        row.push((px, Some(dsl.s.from_rgb(s.s.to_rgb(sv)))));
+                        // #000040 does not. ASM: a keyed-out pixel is not skipped — it ORs in
+                        // the destination bit at its own position of the current byte (the
+                        // conversion runs on a composite of non-key source over the existing
+                        // destination); the byte read there always predates this scan's writes
+                        bits.push(if sv == keyq {
+                            dsl.s.get(xx, py) as u8
+                        } else {
+                            (dsl.s.from_rgb(s.s.to_rgb(sv)) & 1) as u8
+                        });
                     }
-                    let mut atbyte: std::collections::BTreeMap<i32, Vec<(i32, Option<u32>)>> = std::collections::BTreeMap::new();
-                    for &(px, v) in &row {
-                        atbyte.entry(px.div_euclid(8)).or_default().push((px, v));
-                    }
-                    for (byte, positions) in atbyte {
-                        let n = positions.len() as i32;
-                        let hi = positions.last().map(|&(px, _)| px.rem_euclid(8)).unwrap_or(0);
-                        let e = if hi == 7 { 0 } else { 1 };
-                        for (k, &(px, v)) in positions.iter().enumerate() {
-                            let Some(v) = v else { continue };
-                            // MEASURED: a pixel at byte position 0 in a byte the transfer
-                            // does not cover fully never lands anywhere
-                            if px.rem_euclid(8) == 0 && n < 8 {
-                                continue;
-                            }
-                            let bit = (8 - n) + k as i32 - e;
-                            if !(0..=7).contains(&bit) {
-                                continue;
-                            }
-                            let tx = byte * 8 + (7 - bit);
-                            if dsl.visible(tx, py) {
-                                dsl.s.set(tx, py, v);
-                            }
+                    let row = &mut dsl.s.rows[py as usize];
+                    let mut xx = xlo;
+                    let mut acc: u8 = row[(xx / 8) as usize] & MASK[(xx % 8) as usize];
+                    for bit in bits {
+                        acc |= bit << 7;
+                        if xx % 8 == 7 {
+                            row[(xx / 8) as usize] = acc;
+                            acc = 0;
+                        } else {
+                            acc >>= 1;
                         }
+                        xx += 1;
+                    }
+                    if xx % 8 != 0 {
+                        let m = MASK[(xx % 8) as usize];
+                        let byte = &mut row[(xx / 8) as usize];
+                        *byte = acc & m | *byte & !m;
                     }
                 }
                 out.push("ret 1".into());
