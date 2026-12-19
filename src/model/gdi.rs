@@ -282,8 +282,13 @@ pub const HALFTONE5_BLUE: [[i64; 32]; 16] = [[121,133,69,181,117,138,74,186,122,
 
 /// a byte channel quantized to 5 bits at bitmap position (x, y) by HALFTONE's matrix
 fn halftone5(w: i64, m: &[[i64; 32]; 16], x: i32, y: i32) -> i64 {
-    let b = m[y.rem_euclid(16) as usize][x.rem_euclid(32) as usize];
-    ((w * 31 + b) / 255).min(31)
+    let b = m.get(lattice(y, 16)).and_then(|row| row.get(lattice(x, 32))).copied().unwrap_or(0);
+    (w.wrapping_mul(31).wrapping_add(b) / 255).min(31)
+}
+
+/// where `v` falls in a period of `n` (n > 0): the row or column of a positional matrix
+fn lattice(v: i32, n: i32) -> usize {
+    usize::try_from(v.rem_euclid(n)).unwrap_or_default()
 }
 
 /// MEASURED (htidx4big probe, outidx4big.txt): per-position byte at which each channel of a
@@ -314,8 +319,9 @@ fn halftone565_byte(b: u8, g: u8, r: u8, x: i32, y: i32) -> u32 {
     let q5r = halftone5(i64::from(r), &HALFTONE5_RED, x, y);
     let q5g = halftone5(i64::from(g), &HALFTONE5_GREEN, x, y);
     let q5b = halftone5(i64::from(b), &HALFTONE5_BLUE, x, y);
-    let g6 = 2 * q5g + i64::from(q5g >= 16);
-    ((q5r as u32) << 11) | ((g6 as u32) << 5) | q5b as u32
+    let g6 = q5g.wrapping_mul(2).wrapping_add(i64::from(q5g >= 16));
+    let bits = |q: i64| u32::try_from(q).unwrap_or_default();
+    (bits(q5r) << 11) | (bits(g6) << 5) | bits(q5b)
 }
 
 /// the source pixel at (x, y) as HALFTONE's byte triplet [B, G, R]: true-color formats read
@@ -323,22 +329,25 @@ fn halftone565_byte(b: u8, g: u8, r: u8, x: i32, y: i32) -> u32 {
 /// topping at 248, green v << 2 topping at 252 — not bit replication), indexed formats look
 /// the palette's color up.
 fn halftone_srcbytes(src: &Surf, x: i32, y: i32) -> [u8; 3] {
+    // (the low byte: the callers' values fit it)
+    let byte = |v: u32| v.to_le_bytes()[0];
     if x < 0 || y < 0 || x >= src.w || y >= src.h {
         return [0, 0, 0];
     }
     let v = src.get(x, y);
     match src.bpp {
         1 | 4 | 8 => {
-            let rgb = src.pal.get(v as usize).copied().unwrap_or(0);
-            [(rgb & 255) as u8, (rgb >> 8 & 255) as u8, (rgb >> 16 & 255) as u8]
+            let rgb = usize::try_from(v).ok().and_then(|i| src.pal.get(i)).copied().unwrap_or(0);
+            let [b, g, r, _] = rgb.to_le_bytes();
+            [b, g, r]
         }
         16 if src.f565 => {
             let (r5, g6, b5) = (v >> 11 & 31, v >> 5 & 63, v & 31);
-            [(b5 << 3) as u8, (g6 << 2) as u8, (r5 << 3) as u8]
+            [byte(b5 << 3), byte(g6 << 2), byte(r5 << 3)]
         }
         16 => {
             let (r5, g5, b5) = (v >> 10 & 31, v >> 5 & 31, v & 31);
-            [(b5 << 3) as u8, (g5 << 3) as u8, (r5 << 3) as u8]
+            [byte(b5 << 3), byte(g5 << 3), byte(r5 << 3)]
         }
         _ => {
             let b = v.to_le_bytes();
@@ -356,33 +365,38 @@ fn halftone_destbytes(dest: &Surf, bytes: [u8; 3], x: i32, y: i32) -> u32 {
     match dest.bpp {
         16 if dest.f565 => halftone565_byte(b, g, r, x, y),
         16 => {
-            let q5 = |w: u8, m: &[[i64; 32]; 16]| halftone5(i64::from(w), m, x, y) as u32;
+            let q5 = |w: u8, m: &[[i64; 32]; 16]| u32::try_from(halftone5(i64::from(w), m, x, y)).unwrap_or_default();
             q5(r, &HALFTONE5_RED) << 10 | q5(g, &HALFTONE5_GREEN) << 5 | q5(b, &HALFTONE5_BLUE)
         }
 1 => {
             // MEASURED (htmono): the luminance sum of the brush's tables compared against
             // the position's threshold mapped through the same curve — 261475/262144 exact
             // on the exhaustive probe (gray essentially perfect, residues are lattice drift)
-            let s = u64::from(MONO_T_R[r as usize]) + u64::from(MONO_T_G[g as usize]) + u64::from(MONO_T_B[b as usize]);
-            let t = HALFTONE_MONO_THR[y.rem_euclid(16) as usize][x.rem_euclid(16) as usize];
-            let lim = u64::from(MONO_T_R[t as usize]) + u64::from(MONO_T_G[t as usize]) + u64::from(MONO_T_B[t as usize]);
+            let lum = |r: u8, g: u8, b: u8| {
+                let at = |t: &[u32; 256], c: u8| u64::from(t.get(usize::from(c)).copied().unwrap_or(0));
+                at(&MONO_T_R, r).wrapping_add(at(&MONO_T_G, g)).wrapping_add(at(&MONO_T_B, b))
+            };
+            let s = lum(r, g, b);
+            let t = HALFTONE_MONO_THR.get(lattice(y, 16)).and_then(|row| row.get(lattice(x, 16))).copied().unwrap_or(0);
+            let lim = lum(t, t, t);
             u32::from(s >= lim)
         }
         4 => {
             // MEASURED (htidx4big): each channel dithers to 0 or 255 by its positional
             // threshold — the output is the nearest palette entry of that bright-cube color;
             // dark palette entries never occur
-            let (xi, yi) = (x.rem_euclid(16) as usize, y.rem_euclid(16) as usize);
+            let (xi, yi) = (lattice(x, 16), lattice(y, 16));
+            let thr = |m: &[[u8; 16]; 16]| m.get(yi).and_then(|row| row.get(xi)).copied().unwrap_or(0);
             let bit = |w: u8, t: u8| if w >= t { 255u32 } else { 0 };
-            let (cr, cg, cb) = (bit(r, HALFTONE4_RED[yi][xi]), bit(g, HALFTONE4_GREEN[yi][xi]), bit(b, HALFTONE4_BLUE[yi][xi]));
+            let (cr, cg, cb) = (bit(r, thr(&HALFTONE4_RED)), bit(g, thr(&HALFTONE4_GREEN)), bit(b, thr(&HALFTONE4_BLUE)));
             let mut best = 0u32;
             let mut bestd = u32::MAX;
             for (i, &p) in dest.pal.iter().enumerate() {
                 let (pr, pg, pb) = (p >> 16 & 255, p >> 8 & 255, p & 255);
-                let d = (pr.max(cr) - pr.min(cr)).pow(2) + (pg.max(cg) - pg.min(cg)).pow(2) + (pb.max(cb) - pb.min(cb)).pow(2);
+                let d = pr.abs_diff(cr).pow(2).wrapping_add(pg.abs_diff(cg).pow(2)).wrapping_add(pb.abs_diff(cb).pow(2));
                 if d < bestd {
                     bestd = d;
-                    best = i as u32;
+                    best = u32::try_from(i).unwrap_or(u32::MAX);
                 }
             }
             best
@@ -392,19 +406,20 @@ fn halftone_destbytes(dest: &Surf, bytes: [u8; 3], x: i32, y: i32) -> u32 {
             // threshold tables into the halftone cube's bytes, which the nearest palette
             // entry then takes
             let lvl = |w: u8, t: &[u8]| t.iter().filter(|&&th| w >= th).count();
-            let (xi, yi) = (x.rem_euclid(16) as usize, y.rem_euclid(16) as usize);
-            let qr = lvl(r, &HALFTONE8_RED[yi][xi]);
-            let qg = lvl(g, &HALFTONE8_GREEN[yi][xi]);
-            let qb = lvl(b, &HALFTONE8_BLUE[yi][xi]);
-            let (cr, cg, cb) = ((qr * 51) as u32, (qg * 51) as u32, (qb * 85) as u32);
+            let (xi, yi) = (lattice(x, 16), lattice(y, 16));
+            let qr = lvl(r, HALFTONE8_RED.get(yi).and_then(|row| row.get(xi)).map_or_default(|t| t.as_slice()));
+            let qg = lvl(g, HALFTONE8_GREEN.get(yi).and_then(|row| row.get(xi)).map_or_default(|t| t.as_slice()));
+            let qb = lvl(b, HALFTONE8_BLUE.get(yi).and_then(|row| row.get(xi)).map_or_default(|t| t.as_slice()));
+            let level = |q: usize, step: usize| u32::try_from(q.wrapping_mul(step)).unwrap_or_default();
+            let (cr, cg, cb) = (level(qr, 51), level(qg, 51), level(qb, 85));
             let mut best = 0u32;
             let mut bestd = u32::MAX;
             for (i, &p) in dest.pal.iter().enumerate() {
                 let (pr, pg, pb) = (p >> 16 & 255, p >> 8 & 255, p & 255);
-                let d = (pr.max(cr) - pr.min(cr)).pow(2) + (pg.max(cg) - pg.min(cg)).pow(2) + (pb.max(cb) - pb.min(cb)).pow(2);
+                let d = pr.abs_diff(cr).pow(2).wrapping_add(pg.abs_diff(cg).pow(2)).wrapping_add(pb.abs_diff(cb).pow(2));
                 if d < bestd {
                     bestd = d;
-                    best = i as u32;
+                    best = u32::try_from(i).unwrap_or(u32::MAX);
                 }
             }
             best
@@ -433,48 +448,57 @@ pub fn uses_d(idx: u8) -> bool {
 /// on two-row tiles of widths 5 and 8: every one of the 1024/65536 contents follows the rule;
 /// other heights unmeasured and returned raw.) A normal-order table tiles raw bits.
 fn mono_brush_realize(p: &Surf, ox: i32) -> Vec<Vec<u8>> {
-    let (w, h) = (p.w as usize, p.h as usize);
-    let mut rows: Vec<Vec<u8>> = (0..h).map(|y| (0..w).map(|x| p.get(x as i32, y as i32) as u8).collect()).collect();
-    let reversed = p.pal.len() >= 2 && p.pal[0] > p.pal[1];
+    let (w, h) = (usize::try_from(p.w).unwrap_or_default(), usize::try_from(p.h).unwrap_or_default());
+    let at = |i: usize| i32::try_from(i).unwrap_or_default();
+    let mut rows: Vec<Vec<u8>> = (0..h).map(|y| (0..w).map(|x| p.get(at(x), at(y)).to_le_bytes()[0]).collect()).collect();
+    let reversed = matches!(p.pal.as_slice(), [first, second, ..] if first > second);
     if reversed && h == 3 {
         // MEASURED (mpprobe18/21/22): in a three-row tile of width 9 a diagonal pair
         // — a bit at (x-1, row0) together with one at (x, row1) — sets (x, row0) too,
         // exactly at columns x ≡ 0 mod 4.
-        let (r0, r1) = (rows[0].clone(), rows[1].clone());
+        let (r0, r1) = (rows.first().cloned().unwrap_or_default(), rows.get(1).cloned().unwrap_or_default());
+        let bit = |r: &[u8], i: Option<usize>| i.and_then(|i| r.get(i)).copied().unwrap_or(0);
         for x in 0..w {
-            if x % 4 == 0 && x >= 1 && r0[x - 1] != 0 && r1[x] != 0 {
-                rows[0][x] = 1;
+            if x % 4 == 0 && x >= 1 && bit(&r0, x.checked_sub(1)) != 0 && bit(&r1, Some(x)) != 0 {
+                if let Some(b) = rows.first_mut().and_then(|r| r.get_mut(x)) {
+                    *b = 1;
+                }
             }
         }
         // MEASURED (probe14 landing sweep): at positive horizontal origins the tile's
         // sampling shifts five columns further.
         if ox > 0 {
             for row in rows.iter_mut() {
-                row.rotate_left(4 % w.max(1));
+                row.rotate_left(4usize.wrapping_rem(w.max(1)));
             }
         }
     }
     if reversed && h == 2 {
-        let (r0, r1) = (rows[0].clone(), rows[1].clone());
+        let (r0, r1) = (rows.first().cloned().unwrap_or_default(), rows.get(1).cloned().unwrap_or_default());
+        let mut put = |c: usize, (b0, b1): (u8, u8)| {
+            for (row, b) in rows.iter_mut().zip([b0, b1]) {
+                if let Some(v) = row.get_mut(c) {
+                    *v = b;
+                }
+            }
+        };
         for c in 0..w {
-            let (a0, a1) = (r0[c], r1[c]);
+            let (a0, a1) = (r0.get(c).copied().unwrap_or(0), r1.get(c).copied().unwrap_or(0));
             if a0 == a1 {
                 continue;
             }
-            let pure = |cc: isize, want: (u8, u8)| -> bool {
-                if cc < 0 || cc >= w as isize {
-                    return false;
+            let pure = |cc: Option<usize>, want: (u8, u8)| -> bool {
+                match cc {
+                    Some(cc) if cc < w => (r0.get(cc).copied().unwrap_or(0), r1.get(cc).copied().unwrap_or(0)) == want,
+                    _ => false,
                 }
-                (r0[cc as usize], r1[cc as usize]) == want
             };
-            let c = c as isize;
-            if c % 2 == 0 && (a0, a1) == (0, 1) && (pure(c - 1, (1, 0)) || pure(c + 1, (1, 0))) {
-                rows[0][c as usize] = 1;
-                rows[1][c as usize] = 0;
+            let (left, right) = (c.checked_sub(1), c.checked_add(1));
+            if c % 2 == 0 && (a0, a1) == (0, 1) && (pure(left, (1, 0)) || pure(right, (1, 0))) {
+                put(c, (1, 0));
             }
-            if c % 2 == 1 && (a0, a1) == (1, 0) && (pure(c - 1, (0, 1)) || pure(c + 1, (0, 1))) {
-                rows[0][c as usize] = 0;
-                rows[1][c as usize] = 1;
+            if c % 2 == 1 && (a0, a1) == (1, 0) && (pure(left, (0, 1)) || pure(right, (0, 1))) {
+                put(c, (0, 1));
             }
         }
     }
@@ -615,9 +639,11 @@ pub const MONO_RANK: [[u8; 8]; 8] = [
 /// (npatbits: exact on the measurement corpus); the luminance is NOT a simple formula —
 /// the conversion is table-driven per channel (win32k halftone machinery).
 fn mono_dither_lit(c: u32, tx: i32, ty: i32) -> bool {
-    let (r, g, b) = ((c >> 16 & 255) as usize, (c >> 8 & 255) as usize, (c & 255) as usize);
-    let sum = MONO_T_R[r] + MONO_T_G[g] + MONO_T_B[b];
-    sum >= MONO_THR[MONO_RANK[ty.rem_euclid(8) as usize][tx.rem_euclid(8) as usize] as usize]
+    let [b, g, r, _] = c.to_le_bytes();
+    let at = |t: &[u32; 256], c: u8| t.get(usize::from(c)).copied().unwrap_or(0);
+    let sum = at(&MONO_T_R, r).wrapping_add(at(&MONO_T_G, g)).wrapping_add(at(&MONO_T_B, b));
+    let rank = MONO_RANK.get(lattice(ty, 8)).and_then(|row| row.get(lattice(tx, 8))).copied().unwrap_or(0);
+    MONO_THR.get(usize::from(rank)).is_some_and(|&thr| sum >= thr)
 }
 
 /// Sample a 1-bit DIB brush in its realized destination format. A general ROP
@@ -1789,17 +1815,19 @@ impl Gdi {
         let realized = match &d.brush {
             Brush::Pattern(p) if pattern_used && p.bpp == 1 && d.s.bpp == 1 => {
                 let bits = mono_brush_realize(p, d.org.0);
-                let mut rows = vec![vec![0u8; p.stride]; p.h as usize];
+                let mut rows = vec![vec![0u8; p.stride]; usize::try_from(p.h).unwrap_or_default()];
                 for (y, row) in bits.iter().enumerate() {
                     for (x, &b) in row.iter().enumerate() {
                         if b != 0 {
-                            rows[y][x / 8] |= 0x80 >> (x % 8);
+                            if let Some(t) = rows.get_mut(y).and_then(|r| r.get_mut(x / 8)) {
+                                *t |= 0x80 >> (x % 8);
+                            }
                         }
                     }
                 }
                 Some(Surf { rows, ..p.clone() })
             }
-            _ => None,
+            Brush::Solid(_) | Brush::Hatch(..) | Brush::Pattern(_) | Brush::Null => None,
         };
         for py in y0..y1 {
             for px in x0..x1 {
