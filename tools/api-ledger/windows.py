@@ -4,6 +4,15 @@ import hashlib
 import re
 from collections import Counter
 
+from d3d10_rules import RULES as D3D10_RULES
+from d3d11_rules import RULES as D3D11_RULES
+from d3d11_partial_rules import RULES as D3D11_PARTIAL_RULES
+from d3d12_rules import RULES as D3D12_RULES
+from d3d12_more_rules import RULES as D3D12_MORE_RULES
+from d3d9_more_rules import RULES as D3D9_MORE_RULES
+from d3dx9_rules import RULES as D3DX9_RULES
+from dxgi_rules import RULES as DXGI_RULES
+
 # Reviewed bindings between case instructions and distinctive Windows result lines.
 # A helper may produce multiple results. No call is inferred just from a suite name.
 D2D_STROKE_APIS = "ID2D1Factory_CreateStrokeStyle " + " ".join(
@@ -192,8 +201,6 @@ RULES = {
         ("d9yuv", r"yuv stretch hr", "IDirect3DDevice9_StretchRect"),
         ("d9yuv", r"px rt", "IDirect3DSurface9_LockRect IDirect3DSurface9_UnlockRect"),
     ],
-    # d3dx9load is deferred: its x64 Windows golden exits 139 at
-    # loadtex-dxt-negindex, so later case results are incomplete.
     "dwrite": [
         (
             "dwfont",
@@ -260,6 +267,85 @@ RULES = {
             "IWICFormatConverter_CanConvert IWICFormatConverter_Initialize IWICFormatConverter_CopyPixels",
         )
     ],
+    "wicpalette": [
+        (
+            "wpalette",
+            r"wpalette(?= 00000000)",
+            "IWICImagingFactory_CreatePalette IWICPalette_InitializePredefined IWICPalette_GetColors IWICPalette_GetType "
+            "IWICPalette_IsBlackWhite IWICPalette_IsGrayscale IWICPalette_HasAlpha",
+        ),
+        (
+            "wsrcpal",
+            r"wsrcpal(?= 00000000)",
+            "IWICImagingFactory_CreatePalette IWICBitmapSource_CopyPalette "
+            "IWICPalette_GetColors IWICPalette_GetType IWICPalette_IsBlackWhite "
+            "IWICPalette_IsGrayscale IWICPalette_HasAlpha",
+        ),
+    ],
+}
+
+def extend_rules(extra):
+    for suite, rules in extra.items():
+        RULES.setdefault(suite, []).extend(rules)
+
+
+extend_rules(D3D9_MORE_RULES)
+extend_rules(D3D10_RULES)
+extend_rules(D3D11_RULES)
+extend_rules(D3D11_PARTIAL_RULES)
+extend_rules(D3D12_RULES)
+extend_rules(D3D12_MORE_RULES)
+extend_rules(DXGI_RULES)
+extend_rules(D3DX9_RULES)
+
+
+# Measured crash-ended suites: only the complete prefix before the final output case
+# contributes evidence. The source digest pins both the case order and linked runner.
+EXPECTED_CRASHES = {
+    ("d3d10draw", "32"): (
+        139,
+        "probe-filter-r8g8b8a8-uint",
+        "0b382eb642a062a42675c4f145b389f869b8e7a68fa39d291b2dfffdba49e467",
+        (),
+    ),
+    ("d3d10draw", "64"): (
+        139,
+        "probe-filter-r8g8b8a8-uint",
+        "0b382eb642a062a42675c4f145b389f869b8e7a68fa39d291b2dfffdba49e467",
+        (),
+    ),
+    ("d3d10res", "32"): (
+        127,
+        "x86-usageff-0",
+        "93386a436da861421dfabe255fbff29bbf9b34b1dd570249270780d9f8d74f02",
+        ("x86-usage-cpu-0",),
+    ),
+    ("d3d11draw", "32"): (
+        127,
+        "probe-topology-33",
+        "355ac047d56b68eefb986b488b70d2ec4437e656c3bf50ecc8e9009f98d0c991",
+        (),
+    ),
+    ("d3d11draw", "64"): (
+        127,
+        "probe-topology-33",
+        "355ac047d56b68eefb986b488b70d2ec4437e656c3bf50ecc8e9009f98d0c991",
+        (),
+    ),
+    ("d3d11res", "32"): (
+        127,
+        "x86-usageff-0",
+        "670c7ec7fdeb5c55b54f20b1f9d2a4a827a9251491a48d0756118a1f6034c066",
+        (),
+    ),
+    # The x64 d3dx9_43.dll faults inside D3DXLoadSurfaceFromMemory compressing to DXT
+    # (reproduced in the library with valid arguments; the x86 library completes it).
+    ("d3dx9load", "64"): (
+        139,
+        "loadtex-dxt-negindex",
+        "c2919dc9232c895cdfba52655acce1a99d2cbda8d8e4a19facfdcb03541b840e",
+        (),
+    ),
 }
 
 
@@ -296,6 +382,42 @@ def cases(text):
         elif group is not None and value and not value.startswith("#") and value not in ("done", "end"):
             group[1].append((line, value))
     return groups
+
+
+def validate_crash_prefix(suite, arch, exit_status, source_hash, digest, stdout, inputs):
+    """Validate one explicitly allowed crash-ended golden and return its excluded case."""
+    try:
+        expected_exit, final_case, expected_digest, unrun_tail = EXPECTED_CRASHES[suite, arch]
+    except KeyError as exc:
+        raise ValueError(f"unlisted Windows crash {suite}-{arch}") from exc
+
+    name = suite + "-" + arch
+    if exit_status != str(expected_exit):
+        raise ValueError(f"unexpected Windows exit status {exit_status} for {name}")
+    if digest != expected_digest or source_hash != digest:
+        raise ValueError(f"stale or unreviewed Windows crash source {name}")
+
+    text = stdout.decode("utf8")
+    lines = text.splitlines()
+    if not lines or lines[0] != "kikizake " + suite:
+        raise ValueError(f"wrong Windows golden header {name}")
+    if any(line.strip() == "done" for line in lines):
+        raise ValueError(f"crash-ended Windows golden unexpectedly completed {name}")
+
+    output_cases = cases(text)
+    input_names = list(inputs)
+    output_names = list(output_cases)
+    try:
+        crash_at = input_names.index(final_case)
+    except ValueError as exc:
+        raise ValueError(f"Windows crash case mismatch {name}: {final_case} absent from input") from exc
+    if input_names[crash_at + 1 :] != list(unrun_tail):
+        raise ValueError(f"Windows unrun case suffix mismatch {name}")
+    if output_names != input_names[: crash_at + 1]:
+        raise ValueError(f"Windows case order mismatch {name}")
+    if not output_names or output_names[-1] != final_case:
+        raise ValueError(f"Windows crash case mismatch {name}: expected final output case {final_case}")
+    return final_case, unrun_tail
 
 
 def check_header(header, name, digest, case_hash, recorder):
@@ -396,7 +518,8 @@ def collect(root, catalog):
         evidence[identity][0] += 1
         evidence[identity][7].add((suite, case))
 
-    for suite in sorted(set(recorded) | set(RULES)):
+    crash_suites = {suite for suite, _ in EXPECTED_CRASHES}
+    for suite in sorted(set(recorded) | set(RULES) | crash_suites):
         digest = source_digest(root, suite)
         casepath = f"cases/{suite}.txt"
         data = (root / casepath).read_bytes()
@@ -407,17 +530,27 @@ def collect(root, catalog):
             goldpath = f"golden/{name}"
             directory = root / goldpath
             stdout = (directory / "stdout.txt").read_bytes()
-            if (
-                (directory / "src").read_text().strip() != digest
-                or (directory / "exit").read_text().strip() != "0"
-                or not stdout.startswith(("kikizake " + suite + "\r").encode())
-                and not stdout.startswith(("kikizake " + suite + "\n").encode())
-                or not stdout.rstrip().endswith(b"\ndone")
-            ):
-                raise ValueError(f"missing, stale or incomplete Windows golden {name}")
-            gold = cases(stdout.decode("utf8"))
-            if list(gold) != list(inputs):
-                raise ValueError(f"Windows case order mismatch {name}")
+            source_hash = (directory / "src").read_text().strip()
+            exit_status = (directory / "exit").read_text().strip()
+            excluded_crash_case = None
+            unrun_input_cases = ()
+            if (suite, arch) in EXPECTED_CRASHES:
+                excluded_crash_case, unrun_input_cases = validate_crash_prefix(
+                    suite, arch, exit_status, source_hash, digest, stdout, inputs
+                )
+                gold = cases(stdout.decode("utf8"))
+            else:
+                if (
+                    source_hash != digest
+                    or exit_status != "0"
+                    or not stdout.startswith(("kikizake " + suite + "\r").encode())
+                    and not stdout.startswith(("kikizake " + suite + "\n").encode())
+                    or not stdout.rstrip().endswith(b"\ndone")
+                ):
+                    raise ValueError(f"missing, stale or incomplete Windows golden {name}")
+                gold = cases(stdout.decode("utf8"))
+                if list(gold) != list(inputs):
+                    raise ValueError(f"Windows case order mismatch {name}")
             trace = {}
             tracehash = ""
             if suite in recorded:
@@ -429,8 +562,23 @@ def collect(root, catalog):
                 trace = cases(text)
                 if list(trace) != list(inputs):
                     raise ValueError(f"case order mismatch {name}")
-            checks.append((name, len(gold), digest, hashlib.sha256(stdout).hexdigest(), tracehash))
+            checks.append(
+                (
+                    name,
+                    len(inputs),
+                    len(gold),
+                    len(gold) - bool(excluded_crash_case),
+                    exit_status,
+                    excluded_crash_case or "",
+                    ",".join(unrun_input_cases),
+                    digest,
+                    hashlib.sha256(stdout).hexdigest(),
+                    tracehash,
+                )
+            )
             for case, (line, output) in gold.items():
+                if case == excluded_crash_case:
+                    continue
                 if any(s.startswith("bad line ") for _, s in output):
                     stats["bad"] += 1
                     continue
