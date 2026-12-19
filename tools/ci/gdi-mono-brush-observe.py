@@ -65,13 +65,13 @@ def probe(lines):
     return tuple(tuple((rows[Y] >> (15 - x)) & 1 for x in COORDS) for rows in parts)
 
 
-def split(raw):
+def split(raw, suite):
     out = {}
     current = None
     lines = raw.splitlines()
-    if not lines or lines[-1] != "done":
+    if len(lines) < 3 or lines[0] != f"kikizake {suite}" or lines[-1] != "done":
         raise ValueError("executor did not complete")
-    for line in lines[:-1]:
+    for line in lines[1:-1]:
         if line.startswith("case "):
             current = line[5:]
             if current in out:
@@ -89,7 +89,7 @@ def main():
     if bits not in ("32", "64"):
         raise ValueError("expected Windows x86/x64")
     archived = Path(f"golden/gdi-{bits}/stdout.txt").read_text(encoding="ascii")
-    reference_rows = split(archived)[ORIGINAL]
+    reference_rows = split(archived, "gdi")[ORIGINAL]
     first = reference_rows.index("px 0 16 16 1")
     if parse_dump(reference_rows, first)[Y] != 0x305b:
         raise ValueError("archived control no longer matches the measured case")
@@ -104,7 +104,7 @@ def main():
                              capture_output=True, check=True, timeout=20)
     if ran.stderr or len(ran.stdout) > 32_000:
         raise ValueError("unexpected Windows executor output")
-    rows = split(ran.stdout.decode("ascii"))
+    rows = split(ran.stdout.decode("ascii"), "path")
     if rows.pop(ORIGINAL) != reference_rows or rows.keys() != variants_all.keys():
         raise ValueError("original native control or measurement set did not match")
     measured = {name: probe(lines) for name, lines in rows.items()}
