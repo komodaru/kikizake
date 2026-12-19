@@ -343,6 +343,16 @@ fn d3d12_descriptor_heap_creation_desc_handles_and_increment_size() {
         *const ShaderResourceViewDesc,
         CpuDescriptorHandle,
     );
+    type CopyDescriptors = unsafe extern "system" fn(
+        *mut c_void,
+        u32,
+        *const CpuDescriptorHandle,
+        *const u32,
+        u32,
+        *const CpuDescriptorHandle,
+        *const u32,
+        i32,
+    );
     type CopyDescriptorsSimple =
         unsafe extern "system" fn(*mut c_void, u32, CpuDescriptorHandle, CpuDescriptorHandle, i32);
     type CreateSampler =
@@ -403,8 +413,9 @@ fn d3d12_descriptor_heap_creation_desc_handles_and_increment_size() {
 
     // ID3D12Device::CreateCommandQueue, CreateDescriptorHeap,
     // GetDescriptorHandleIncrementSize, CreateConstantBufferView,
-    // CreateShaderResourceView, CreateSampler, CopyDescriptorsSimple, and
-    // CreateCommittedResource are slots 8, 14, 15, 17, 18, 22, 24, and 27.
+    // CreateShaderResourceView, CreateSampler, CopyDescriptors,
+    // CopyDescriptorsSimple, and CreateCommittedResource are slots 8, 14, 15,
+    // 17, 18, 22, 23, 24, and 27.
     let device_vtable = unsafe { *(device.as_ptr() as *mut *const *const c_void) };
     let create_command_queue: CreateCommandQueue = unsafe { transmute(*device_vtable.add(8)) };
     let create_descriptor_heap: CreateDescriptorHeap = unsafe { transmute(*device_vtable.add(14)) };
@@ -415,6 +426,7 @@ fn d3d12_descriptor_heap_creation_desc_handles_and_increment_size() {
     let create_shader_resource_view: CreateShaderResourceView =
         unsafe { transmute(*device_vtable.add(18)) };
     let create_sampler: CreateSampler = unsafe { transmute(*device_vtable.add(22)) };
+    let copy_descriptors: CopyDescriptors = unsafe { transmute(*device_vtable.add(23)) };
     let copy_descriptors_simple: CopyDescriptorsSimple =
         unsafe { transmute(*device_vtable.add(24)) };
     let create_committed_resource: CreateCommittedResource =
@@ -674,7 +686,7 @@ fn d3d12_descriptor_heap_creation_desc_handles_and_increment_size() {
     const D3D12_DESCRIPTOR_HEAP_FLAG_NONE: i32 = 0;
     let copy_target_heap_desc = DescriptorHeapDesc {
         type_: D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV,
-        num_descriptors: 1,
+        num_descriptors: 2,
         flags: D3D12_DESCRIPTOR_HEAP_FLAG_NONE,
         node_mask: 0,
     };
@@ -712,14 +724,34 @@ fn d3d12_descriptor_heap_creation_desc_handles_and_increment_size() {
         copy_target_cpu_handle.ptr, 0,
         "CBV copy destination CPU descriptor handle must be nonzero"
     );
-    // ID3D12Device::CopyDescriptorsSimple is slot 24; this copies one
-    // CBV_SRV_UAV descriptor from the initialized source slot to the target.
+    // ID3D12Device::CopyDescriptorsSimple is slot 24; copy the CBV first.
     unsafe {
         copy_descriptors_simple(
             device.as_ptr(),
             1,
             copy_target_cpu_handle,
             cpu_handle,
+            D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV,
+        );
+    }
+    let copy_target_srv_handle = CpuDescriptorHandle {
+        ptr: copy_target_cpu_handle.ptr + descriptor_increment as usize,
+    };
+    let destination_range_starts = [copy_target_cpu_handle, copy_target_srv_handle];
+    let destination_range_sizes = [1_u32, 1];
+    let source_range_starts = [cpu_handle, srv_cpu_handle];
+    let source_range_sizes = [1_u32, 1];
+    // Copy the CBV and SRV from two source ranges into two destination ranges.
+    // The ranges are non-overlapping and all descriptors share one heap type.
+    unsafe {
+        copy_descriptors(
+            device.as_ptr(),
+            destination_range_starts.len() as u32,
+            destination_range_starts.as_ptr(),
+            destination_range_sizes.as_ptr(),
+            source_range_starts.len() as u32,
+            source_range_starts.as_ptr(),
+            source_range_sizes.as_ptr(),
             D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV,
         );
     }

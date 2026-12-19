@@ -505,6 +505,7 @@ NATIVE_API_TESTS = {
             ID3D12Device_GetDescriptorHandleIncrementSize
             ID3D12Device_CreateConstantBufferView
             ID3D12Device_CreateShaderResourceView
+            ID3D12Device_CopyDescriptors
             ID3D12Device_CopyDescriptorsSimple
             ID3D12DescriptorHeap_GetDesc
             ID3D12DescriptorHeap_GetCPUDescriptorHandleForHeapStart
