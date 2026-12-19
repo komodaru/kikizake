@@ -71,7 +71,9 @@ jobs:
         run: |
           call "%KZ_VS%\Common7\Tools\VsDevCmd.bat" -arch=${{ matrix.target }} -host_arch=x64
           if errorlevel 1 exit /b 1
-          python runner/msvc/build.py --mingw-headers "%KZ_HEADERS%" --out out %CONFORMANCE_SUITES%
+          set "EXTRA_SUITE="
+          if "${{ github.event_name == 'pull_request' && github.event.pull_request.draft && github.head_ref == 'dot/d3d7-hal-line-ties' && github.event.pull_request.head.repo.full_name == github.repository && github.run_attempt == '1' && matrix.target == 'x86' }}"=="true" set "EXTRA_SUITE=d3d7dev"
+          python runner/msvc/build.py --mingw-headers "%KZ_HEADERS%" --out out %CONFORMANCE_SUITES% %EXTRA_SUITE%
       - name: Compare MSVC output with Windows recordings
         shell: bash
         run: |
@@ -80,6 +82,10 @@ jobs:
             "out/msvc_$name.exe" > "$name.txt"
             diff --strip-trailing-cr -u "golden/$name/stdout.txt" "$name.txt"
           done
+      - name: Observe native D3D7 HAL line ties
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft && github.head_ref == 'dot/d3d7-hal-line-ties' && github.event.pull_request.head.repo.full_name == github.repository && github.run_attempt == '1' && matrix.target == 'x86' }}
+        shell: bash
+        run: python -B tools/ci/d3d7-hal-line-observe.py "out/msvc_d3d7dev-32.exe"
 
   test:
     runs-on: ubuntu-24.04
