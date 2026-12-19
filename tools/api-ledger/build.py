@@ -492,6 +492,8 @@ NATIVE_API_TESTS = {
             ID3D11DeviceContext_OMSetRenderTargets
             ID3D11DeviceContext_DrawInstanced ID3D11DeviceContext_Flush
             ID3D11DeviceContext_DrawInstancedIndirect
+            ID3D11DeviceContext_IASetIndexBuffer
+            ID3D11DeviceContext_DrawIndexedInstancedIndirect
             ID3DBlob_GetBufferPointer ID3DBlob_GetBufferSize
             ID3DBlob_Release IUnknown_Release
         """,

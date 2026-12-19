@@ -196,6 +196,8 @@ type SetRenderTargets =
     unsafe extern "system" fn(*mut c_void, u32, *const *mut c_void, *mut c_void);
 type DrawInstanced = unsafe extern "system" fn(*mut c_void, u32, u32, u32, u32);
 type DrawInstancedIndirect = unsafe extern "system" fn(*mut c_void, *mut c_void, u32);
+type SetIndexBuffer = unsafe extern "system" fn(*mut c_void, *mut c_void, i32, u32);
+type DrawIndexedInstancedIndirect = unsafe extern "system" fn(*mut c_void, *mut c_void, u32);
 type Flush = unsafe extern "system" fn(*mut c_void);
 
 fn resolve<T: Copy>(address: *mut c_void) -> T {
@@ -533,6 +535,9 @@ fn d3d11_device_creates_shaders_and_draws_instanced_on_warp() {
     let draw_instanced: DrawInstanced = unsafe { transmute_copy(&*context_vtable.add(21)) };
     let draw_instanced_indirect: DrawInstancedIndirect =
         unsafe { transmute_copy(&*context_vtable.add(40)) };
+    let set_index_buffer: SetIndexBuffer = unsafe { transmute_copy(&*context_vtable.add(19)) };
+    let draw_indexed_instanced_indirect: DrawIndexedInstancedIndirect =
+        unsafe { transmute_copy(&*context_vtable.add(39)) };
     let flush: Flush = unsafe { transmute_copy(&*context_vtable.add(111)) };
     let render_target_view_ptr = render_target_view.as_ptr();
     const DRAW_INDIRECT_ARGS: [u32; 4] = [3, 1, 0, 0];
@@ -567,6 +572,70 @@ fn d3d11_device_creates_shaders_and_draws_instanced_on_warp() {
         draw_indirect_args.is_non_null(),
         "CreateBuffer(draw indirect args) succeeded with a null buffer"
     );
+
+    // Keep ByteWidth DWORD-aligned; the first three entries are the triangle indices.
+    const INDEX_DATA: [u16; 4] = [0, 1, 2, 0];
+    let index_buffer_desc = BufferDesc {
+        byte_width: size_of_val(&INDEX_DATA) as u32,
+        usage: 0,        // D3D11_USAGE_DEFAULT
+        bind_flags: 0x2, // D3D11_BIND_INDEX_BUFFER
+        cpu_access_flags: 0,
+        misc_flags: 0,
+        structure_byte_stride: 0,
+    };
+    let index_initial_data = SubresourceData {
+        system_memory: INDEX_DATA.as_ptr().cast(),
+        system_memory_pitch: 0,
+        system_memory_slice_pitch: 0,
+    };
+    let mut index_buffer = ComPtr::null();
+    // SAFETY: the 16-bit index buffer contains three indices for the SV_VertexID VS.
+    let hr = unsafe {
+        create_buffer(
+            device.as_ptr(),
+            &index_buffer_desc,
+            &index_initial_data,
+            index_buffer.as_mut_ptr(),
+        )
+    };
+    assert!(hr >= 0, "CreateBuffer(index) failed: HRESULT {hr:#010x}");
+    assert!(
+        index_buffer.is_non_null(),
+        "CreateBuffer(index) returned null"
+    );
+
+    const INDEXED_DRAW_ARGS: [u32; 5] = [3, 1, 0, 0, 0];
+    let indexed_draw_buffer_desc = BufferDesc {
+        byte_width: size_of_val(&INDEXED_DRAW_ARGS) as u32,
+        usage: 0, // D3D11_USAGE_DEFAULT
+        bind_flags: 0,
+        cpu_access_flags: 0,
+        misc_flags: 0x10, // D3D11_RESOURCE_MISC_DRAWINDIRECT_ARGS
+        structure_byte_stride: 0,
+    };
+    let indexed_draw_initial_data = SubresourceData {
+        system_memory: INDEXED_DRAW_ARGS.as_ptr().cast(),
+        system_memory_pitch: 0,
+        system_memory_slice_pitch: 0,
+    };
+    let mut indexed_draw_args = ComPtr::null();
+    // SAFETY: this 20-byte buffer matches D3D11_DRAW_INDEXED_INSTANCED_INDIRECT_ARGS.
+    let hr = unsafe {
+        create_buffer(
+            device.as_ptr(),
+            &indexed_draw_buffer_desc,
+            &indexed_draw_initial_data,
+            indexed_draw_args.as_mut_ptr(),
+        )
+    };
+    assert!(
+        hr >= 0,
+        "CreateBuffer(indexed draw args) failed: HRESULT {hr:#010x}"
+    );
+    assert!(
+        indexed_draw_args.is_non_null(),
+        "CreateBuffer(indexed draw args) returned null"
+    );
     // SV_VertexID removes any input-layout or vertex-buffer requirement.
     // Draw into a real target, but deliberately do not read back pixels.
     unsafe {
@@ -581,6 +650,8 @@ fn d3d11_device_creates_shaders_and_draws_instanced_on_warp() {
         );
         draw_instanced(context.as_ptr(), 3, 1, 0, 0);
         draw_instanced_indirect(context.as_ptr(), draw_indirect_args.as_ptr(), 0);
+        set_index_buffer(context.as_ptr(), index_buffer.as_ptr(), 57, 0); // DXGI_FORMAT_R16_UINT
+        draw_indexed_instanced_indirect(context.as_ptr(), indexed_draw_args.as_ptr(), 0);
         flush(context.as_ptr());
     }
 }
