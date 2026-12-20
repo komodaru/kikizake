@@ -236,6 +236,7 @@ type CreateCommandQueue = unsafe extern "system" fn(
     *const Guid,
     *mut *mut c_void,
 ) -> HResult;
+type GetTimestampFrequency = unsafe extern "system" fn(*mut c_void, *mut u64) -> HResult;
 type CreateHeap = unsafe extern "system" fn(
     *mut c_void,
     *const HeapDesc,
@@ -466,6 +467,20 @@ impl OcclusionQueryFixture {
             "CreateCommandQueue(DIRECT tile mapping) failed: HRESULT {hr:#010x}"
         );
         assert!(!tile_queue.is_null(), "CreateCommandQueue returned null");
+        // ID3D12CommandQueue::GetTimestampFrequency is slot 16.
+        let tile_queue_vtable = unsafe { *(tile_queue.as_ptr() as *mut *const *const c_void) };
+        let get_timestamp_frequency: GetTimestampFrequency =
+            unsafe { transmute(*tile_queue_vtable.add(16)) };
+        let mut timestamp_frequency = 0_u64;
+        let hr = unsafe { get_timestamp_frequency(tile_queue.as_ptr(), &mut timestamp_frequency) };
+        assert_eq!(
+            hr, 0,
+            "ID3D12CommandQueue::GetTimestampFrequency failed: HRESULT {hr:#010x}"
+        );
+        assert!(
+            timestamp_frequency > 0,
+            "GetTimestampFrequency returned zero for the DIRECT WARP queue"
+        );
 
         let tiled_texture_desc = ResourceDesc {
             dimension: 3, // D3D12_RESOURCE_DIMENSION_TEXTURE2D

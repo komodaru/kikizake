@@ -640,6 +640,7 @@ NATIVE_API_TESTS = {
             ID3D12Device_CreateReservedResource
             ID3D12Device_CreateCommandAllocator ID3D12Device_CreateCommandList
             ID3D12CommandQueue_UpdateTileMappings
+            ID3D12CommandQueue_GetTimestampFrequency
             ID3D12GraphicsCommandList_BeginQuery
             ID3D12GraphicsCommandList_EndQuery
             ID3D12GraphicsCommandList_ResolveQueryData
@@ -682,6 +683,7 @@ NATIVE_API_TESTS = {
             ID3D12Device_CreateReservedResource
             ID3D12Device_CreateCommandAllocator ID3D12Device_CreateCommandList
             ID3D12CommandQueue_UpdateTileMappings
+            ID3D12CommandQueue_GetTimestampFrequency
             ID3D12GraphicsCommandList_BeginQuery
             ID3D12GraphicsCommandList_EndQuery
             ID3D12GraphicsCommandList_ResolveQueryData
