@@ -261,6 +261,14 @@ fn d3d12_resource_description_map_device_heap_and_fence_value() {
         *const Guid,
         *mut *mut c_void,
     ) -> i32;
+    type CreateReservedResource = unsafe extern "system" fn(
+        *mut c_void,
+        *const ResourceDesc,
+        u32,
+        *const c_void,
+        *const Guid,
+        *mut *mut c_void,
+    ) -> i32;
     type CreateFence =
         unsafe extern "system" fn(*mut c_void, u64, u32, *const Guid, *mut *mut c_void) -> i32;
     type GetDeviceRemovedReason = unsafe extern "system" fn(*mut c_void) -> i32;
@@ -483,7 +491,46 @@ fn d3d12_resource_description_map_device_heap_and_fence_value() {
     // Create a small upload-heap buffer to exercise the resource APIs.
     let create_committed_resource: CreateCommittedResource =
         unsafe { transmute(*device_vtable.add(27)) };
+    // ID3D12Device::CreateReservedResource is slot 30.
+    let create_reserved_resource: CreateReservedResource =
+        unsafe { transmute(*device_vtable.add(30)) };
     let create_fence: CreateFence = unsafe { transmute(*device_vtable.add(36)) };
+
+    let reserved_texture_desc = ResourceDesc {
+        dimension: 3, // D3D12_RESOURCE_DIMENSION_TEXTURE2D
+        alignment: 0,
+        width: 256,
+        height: 256,
+        depth_or_array_size: 1,
+        mip_levels: 1,
+        format: 28, // DXGI_FORMAT_R8G8B8A8_UNORM
+        sample_desc: SampleDesc {
+            count: 1,
+            quality: 0,
+        },
+        layout: 2, // D3D12_TEXTURE_LAYOUT_64KB_UNDEFINED_SWIZZLE
+        flags: 0,
+    };
+    let mut reserved_texture = ComOut::new();
+    let hr = unsafe {
+        create_reserved_resource(
+            device.as_ptr(),
+            &reserved_texture_desc,
+            0, // D3D12_RESOURCE_STATE_COMMON
+            ptr::null(),
+            &IID_D3D12_RESOURCE,
+            reserved_texture.as_mut_ptr(),
+        )
+    };
+    assert!(
+        hr >= 0,
+        "ID3D12Device::CreateReservedResource failed: HRESULT {hr:#010x}"
+    );
+    assert!(
+        reserved_texture.is_non_null(),
+        "CreateReservedResource succeeded with a null texture"
+    );
+
     let heap_properties = HeapProperties {
         type_: 2,                  // D3D12_HEAP_TYPE_UPLOAD
         cpu_page_property: 0,      // D3D12_CPU_PAGE_PROPERTY_UNKNOWN
