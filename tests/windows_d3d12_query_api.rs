@@ -237,6 +237,7 @@ type CreateCommandQueue = unsafe extern "system" fn(
     *mut *mut c_void,
 ) -> HResult;
 type GetTimestampFrequency = unsafe extern "system" fn(*mut c_void, *mut u64) -> HResult;
+type GetClockCalibration = unsafe extern "system" fn(*mut c_void, *mut u64, *mut u64) -> HResult;
 type CreateHeap = unsafe extern "system" fn(
     *mut c_void,
     *const HeapDesc,
@@ -480,6 +481,18 @@ impl OcclusionQueryFixture {
         assert!(
             timestamp_frequency > 0,
             "GetTimestampFrequency returned zero for the DIRECT WARP queue"
+        );
+        // ID3D12CommandQueue::GetClockCalibration follows at slot 17.
+        let get_clock_calibration: GetClockCalibration =
+            unsafe { transmute(*tile_queue_vtable.add(17)) };
+        let mut gpu_timestamp = 0_u64;
+        let mut cpu_timestamp = 0_u64;
+        let hr = unsafe {
+            get_clock_calibration(tile_queue.as_ptr(), &mut gpu_timestamp, &mut cpu_timestamp)
+        };
+        assert_eq!(
+            hr, 0,
+            "ID3D12CommandQueue::GetClockCalibration failed: HRESULT {hr:#010x}"
         );
 
         let tiled_texture_desc = ResourceDesc {
