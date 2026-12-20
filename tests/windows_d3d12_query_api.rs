@@ -53,6 +53,18 @@ const IID_D3D12_QUERY_HEAP: Guid = Guid {
     data3: 0x469e,
     data4: [0xa6, 0x1d, 0x97, 0x0e, 0xc5, 0x83, 0xca, 0xb4],
 };
+const IID_D3D12_COMMAND_QUEUE: Guid = Guid {
+    data1: 0x0ec8_70a6,
+    data2: 0x5d7e,
+    data3: 0x4c22,
+    data4: [0x8c, 0xfc, 0x5b, 0xaa, 0xe0, 0x76, 0x16, 0xed],
+};
+const IID_D3D12_HEAP: Guid = Guid {
+    data1: 0x6b3b_2502,
+    data2: 0x6e51,
+    data3: 0x45b3,
+    data4: [0x90, 0xee, 0x98, 0x84, 0x26, 0x5e, 0x8d, 0xf3],
+};
 const IID_D3D12_RESOURCE: Guid = Guid {
     data1: 0x6964_42be,
     data2: 0xa72e,
@@ -157,6 +169,39 @@ struct ResourceDesc {
 }
 
 #[repr(C)]
+struct CommandQueueDesc {
+    type_: i32,
+    priority: i32,
+    flags: i32,
+    node_mask: u32,
+}
+
+#[repr(C)]
+struct HeapDesc {
+    size_in_bytes: u64,
+    properties: HeapProperties,
+    alignment: u64,
+    flags: i32,
+}
+
+#[repr(C)]
+struct TiledResourceCoordinate {
+    x: u32,
+    y: u32,
+    z: u32,
+    subresource: u32,
+}
+
+#[repr(C)]
+struct TileRegionSize {
+    num_tiles: u32,
+    use_box: i32,
+    width: u32,
+    height: u16,
+    depth: u16,
+}
+
+#[repr(C)]
 struct FeatureDataMultisampleQualityLevels {
     format: i32,
     sample_count: u32,
@@ -185,6 +230,39 @@ type CreateCommittedResource = unsafe extern "system" fn(
     *const Guid,
     *mut *mut c_void,
 ) -> HResult;
+type CreateCommandQueue = unsafe extern "system" fn(
+    *mut c_void,
+    *const CommandQueueDesc,
+    *const Guid,
+    *mut *mut c_void,
+) -> HResult;
+type CreateHeap = unsafe extern "system" fn(
+    *mut c_void,
+    *const HeapDesc,
+    *const Guid,
+    *mut *mut c_void,
+) -> HResult;
+type CreateReservedResource = unsafe extern "system" fn(
+    *mut c_void,
+    *const ResourceDesc,
+    u32,
+    *const c_void,
+    *const Guid,
+    *mut *mut c_void,
+) -> HResult;
+type UpdateTileMappings = unsafe extern "system" fn(
+    *mut c_void,
+    *mut c_void,
+    u32,
+    *const TiledResourceCoordinate,
+    *const TileRegionSize,
+    *mut c_void,
+    u32,
+    *const i32,
+    *const u32,
+    *const u32,
+    i32,
+);
 type CheckFeatureSupport = unsafe extern "system" fn(*mut c_void, i32, *mut c_void, u32) -> HResult;
 type CreateCommandAllocator =
     unsafe extern "system" fn(*mut c_void, i32, *const Guid, *mut *mut c_void) -> HResult;
@@ -203,6 +281,15 @@ type ResolveQueryData =
 type ResolveSubresource =
     unsafe extern "system" fn(*mut c_void, *mut c_void, u32, *mut c_void, u32, i32);
 type DiscardResource = unsafe extern "system" fn(*mut c_void, *mut c_void, *const c_void);
+type CopyTiles = unsafe extern "system" fn(
+    *mut c_void,
+    *mut c_void,
+    *const TiledResourceCoordinate,
+    *const TileRegionSize,
+    *mut c_void,
+    u64,
+    i32,
+);
 type Close = unsafe extern "system" fn(*mut c_void) -> HResult;
 
 /// Holds all live runtime modules and COM objects for the recording fixture.
@@ -218,6 +305,10 @@ struct OcclusionQueryFixture {
     _discard_target: ComPtr,
     _resolve_source_texture: ComPtr,
     _resolve_destination_texture: ComPtr,
+    _tile_queue: ComPtr,
+    _tile_heap: ComPtr,
+    _tiled_resource: ComPtr,
+    _tile_copy_buffer: ComPtr,
     _allocator: ComPtr,
     command_list: ComPtr,
     begin_query: BeginOrEndQuery,
@@ -225,6 +316,7 @@ struct OcclusionQueryFixture {
     resolve_query_data: ResolveQueryData,
     resolve_subresource: ResolveSubresource,
     discard_resource: DiscardResource,
+    copy_tiles: CopyTiles,
     close: Close,
     _d3d12: Module,
     _dxgi: Module,
@@ -351,6 +443,170 @@ impl OcclusionQueryFixture {
         // ID3D12Device::CreateCommittedResource is vtable slot 27.
         let create_committed_resource: CreateCommittedResource =
             unsafe { transmute(*device_vtable.add(27)) };
+        // A DIRECT queue provides the tiled-resource mapping operation used by
+        // the later CopyTiles recording.
+        let create_command_queue: CreateCommandQueue = unsafe { transmute(*device_vtable.add(8)) };
+        let queue_desc = CommandQueueDesc {
+            type_: 0, // D3D12_COMMAND_LIST_TYPE_DIRECT
+            priority: 0,
+            flags: 0,
+            node_mask: 0,
+        };
+        let mut tile_queue = ComPtr::null();
+        let hr = unsafe {
+            create_command_queue(
+                device.as_ptr(),
+                &queue_desc,
+                &IID_D3D12_COMMAND_QUEUE,
+                tile_queue.as_mut_ptr(),
+            )
+        };
+        assert_eq!(
+            hr, 0,
+            "CreateCommandQueue(DIRECT tile mapping) failed: HRESULT {hr:#010x}"
+        );
+        assert!(!tile_queue.is_null(), "CreateCommandQueue returned null");
+
+        let tiled_texture_desc = ResourceDesc {
+            dimension: 3, // D3D12_RESOURCE_DIMENSION_TEXTURE2D
+            alignment: 0,
+            width: 128,
+            height: 128,
+            depth_or_array_size: 1,
+            mip_levels: 1,
+            format: 28, // DXGI_FORMAT_R8G8B8A8_UNORM
+            sample_desc: SampleDesc {
+                count: 1,
+                quality: 0,
+            },
+            layout: 2, // D3D12_TEXTURE_LAYOUT_64KB_UNDEFINED_SWIZZLE
+            flags: 0,
+        };
+        let create_reserved_resource: CreateReservedResource =
+            unsafe { transmute(*device_vtable.add(30)) };
+        let mut tiled_resource = ComPtr::null();
+        let hr = unsafe {
+            create_reserved_resource(
+                device.as_ptr(),
+                &tiled_texture_desc,
+                0x400, // D3D12_RESOURCE_STATE_COPY_DEST
+                ptr::null(),
+                &IID_D3D12_RESOURCE,
+                tiled_resource.as_mut_ptr(),
+            )
+        };
+        assert_eq!(
+            hr, 0,
+            "CreateReservedResource(CopyTiles) failed: HRESULT {hr:#010x}"
+        );
+        assert!(
+            !tiled_resource.is_null(),
+            "CreateReservedResource returned null"
+        );
+
+        let create_heap: CreateHeap = unsafe { transmute(*device_vtable.add(28)) };
+        let tile_heap_desc = HeapDesc {
+            size_in_bytes: 65_536, // one 64-KiB tile
+            properties: HeapProperties {
+                type_: 1, // D3D12_HEAP_TYPE_DEFAULT
+                cpu_page_property: 0,
+                memory_pool_preference: 0,
+                creation_node_mask: 1,
+                visible_node_mask: 1,
+            },
+            alignment: 0,
+            flags: 0, // D3D12_HEAP_FLAG_NONE
+        };
+        let mut tile_heap = ComPtr::null();
+        let hr = unsafe {
+            create_heap(
+                device.as_ptr(),
+                &tile_heap_desc,
+                &IID_D3D12_HEAP,
+                tile_heap.as_mut_ptr(),
+            )
+        };
+        assert_eq!(hr, 0, "CreateHeap(tile heap) failed: HRESULT {hr:#010x}");
+        assert!(!tile_heap.is_null(), "CreateHeap returned null");
+
+        let tile_coordinate = TiledResourceCoordinate {
+            x: 0,
+            y: 0,
+            z: 0,
+            subresource: 0,
+        };
+        let one_tile_region = TileRegionSize {
+            num_tiles: 1,
+            use_box: 0, // FALSE
+            width: 0,
+            height: 0,
+            depth: 0,
+        };
+        let range_flags = [0_i32]; // D3D12_TILE_RANGE_FLAG_NONE
+        let heap_offsets = [0_u32];
+        let range_tile_counts = [1_u32];
+        let update_tile_mappings: UpdateTileMappings =
+            unsafe { transmute(*(*(tile_queue.as_ptr() as *mut *const *const c_void)).add(8)) };
+        unsafe {
+            update_tile_mappings(
+                tile_queue.as_ptr(),
+                tiled_resource.as_ptr(),
+                1,
+                &tile_coordinate,
+                &one_tile_region,
+                tile_heap.as_ptr(),
+                1,
+                range_flags.as_ptr(),
+                heap_offsets.as_ptr(),
+                range_tile_counts.as_ptr(),
+                0, // D3D12_TILE_MAPPING_FLAG_NONE
+            );
+        }
+
+        let tile_copy_buffer_desc = ResourceDesc {
+            dimension: 1, // D3D12_RESOURCE_DIMENSION_BUFFER
+            alignment: 0,
+            width: 65_536,
+            height: 1,
+            depth_or_array_size: 1,
+            mip_levels: 1,
+            format: 0, // DXGI_FORMAT_UNKNOWN
+            sample_desc: SampleDesc {
+                count: 1,
+                quality: 0,
+            },
+            layout: 1, // D3D12_TEXTURE_LAYOUT_ROW_MAJOR
+            flags: 0,
+        };
+        let tile_copy_heap_properties = HeapProperties {
+            type_: 1, // D3D12_HEAP_TYPE_DEFAULT
+            cpu_page_property: 0,
+            memory_pool_preference: 0,
+            creation_node_mask: 1,
+            visible_node_mask: 1,
+        };
+        let mut tile_copy_buffer = ComPtr::null();
+        let hr = unsafe {
+            create_committed_resource(
+                device.as_ptr(),
+                &tile_copy_heap_properties,
+                0,
+                &tile_copy_buffer_desc,
+                0x800, // D3D12_RESOURCE_STATE_COPY_SOURCE
+                ptr::null(),
+                &IID_D3D12_RESOURCE,
+                tile_copy_buffer.as_mut_ptr(),
+            )
+        };
+        assert_eq!(
+            hr, 0,
+            "CreateCommittedResource(CopyTiles buffer) failed: HRESULT {hr:#010x}"
+        );
+        assert!(
+            !tile_copy_buffer.is_null(),
+            "CreateCommittedResource(CopyTiles buffer) returned null"
+        );
+
         let heap_properties = HeapProperties {
             type_: 3, // D3D12_HEAP_TYPE_READBACK
             cpu_page_property: 0,
@@ -568,6 +824,8 @@ impl OcclusionQueryFixture {
         let close: Close = unsafe { transmute(*command_list_vtable.add(9)) };
         // DiscardResource is slot 51 in d3d12.h.
         let discard_resource: DiscardResource = unsafe { transmute(*command_list_vtable.add(51)) };
+        // CopyTiles is a graphics command-list method in d3d12.h.
+        let copy_tiles: CopyTiles = unsafe { transmute(*command_list_vtable.add(18)) };
 
         Some(Self {
             _factory: factory,
@@ -578,6 +836,10 @@ impl OcclusionQueryFixture {
             _discard_target: discard_target,
             _resolve_source_texture: resolve_source_texture,
             _resolve_destination_texture: resolve_destination_texture,
+            _tile_queue: tile_queue,
+            _tile_heap: tile_heap,
+            _tiled_resource: tiled_resource,
+            _tile_copy_buffer: tile_copy_buffer,
             _allocator: allocator,
             command_list,
             begin_query,
@@ -585,6 +847,7 @@ impl OcclusionQueryFixture {
             resolve_query_data,
             resolve_subresource,
             discard_resource,
+            copy_tiles,
             close,
             _d3d12: d3d12,
             _dxgi: dxgi,
@@ -632,6 +895,26 @@ impl OcclusionQueryFixture {
                 self._discard_target.as_ptr(),
                 ptr::null(),
             );
+            (self.copy_tiles)(
+                self.command_list.as_ptr(),
+                self._tiled_resource.as_ptr(),
+                &TiledResourceCoordinate {
+                    x: 0,
+                    y: 0,
+                    z: 0,
+                    subresource: 0,
+                },
+                &TileRegionSize {
+                    num_tiles: 1,
+                    use_box: 0, // FALSE
+                    width: 0,
+                    height: 0,
+                    depth: 0,
+                },
+                self._tile_copy_buffer.as_ptr(),
+                0,
+                2, // D3D12_TILE_COPY_FLAG_LINEAR_BUFFER_TO_SWIZZLED_TILED_RESOURCE
+            );
         }
 
         // Close the recorded list without submitting it to a command queue.
@@ -654,6 +937,11 @@ fn d3d12_warp_occlusion_query_heap_discard_and_recording() {
     assert_eq!(offset_of!(QueryHeapDesc, node_mask), 8);
     assert_eq!(size_of::<HeapProperties>(), 20);
     assert_eq!(align_of::<HeapProperties>(), 4);
+    assert_eq!(size_of::<HeapDesc>(), 48);
+    assert_eq!(offset_of!(HeapDesc, size_in_bytes), 0);
+    assert_eq!(offset_of!(HeapDesc, properties), 8);
+    assert_eq!(offset_of!(HeapDesc, alignment), 32);
+    assert_eq!(offset_of!(HeapDesc, flags), 40);
     assert_eq!(size_of::<SampleDesc>(), 8);
     assert_eq!(size_of::<ResourceDesc>(), 56);
     assert_eq!(align_of::<ResourceDesc>(), 8);

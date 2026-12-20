@@ -69,6 +69,12 @@ const IID_D3D12_ROOT_SIGNATURE: Guid = Guid {
     data3: 0x4ee8,
     data4: [0x8b, 0xe5, 0xa9, 0x46, 0xa1, 0x42, 0x92, 0x14],
 };
+const IID_D3D12_COMMAND_SIGNATURE: Guid = Guid {
+    data1: 0xc36a_797c,
+    data2: 0xec80,
+    data3: 0x4f0a,
+    data4: [0x89, 0x85, 0xa7, 0xb2, 0x47, 0x50, 0x82, 0xd1],
+};
 const IID_D3D12_DESCRIPTOR_HEAP: Guid = Guid {
     data1: 0x8efb_471d,
     data2: 0x616c,
@@ -199,10 +205,13 @@ type SetComputeRootUnorderedAccessView = unsafe extern "system" fn(*mut c_void, 
 type SetGraphicsRootConstantBufferView = unsafe extern "system" fn(*mut c_void, u32, u64);
 type SetGraphicsRootShaderResourceView = unsafe extern "system" fn(*mut c_void, u32, u64);
 type SetGraphicsRootUnorderedAccessView = unsafe extern "system" fn(*mut c_void, u32, u64);
+type Dispatch = unsafe extern "system" fn(*mut c_void, u32, u32, u32);
 type SetGraphicsRootDescriptorTable =
     unsafe extern "system" fn(*mut c_void, u32, GpuDescriptorHandle);
 type SetComputeRootDescriptorTable =
     unsafe extern "system" fn(*mut c_void, u32, GpuDescriptorHandle);
+type DrawInstanced = unsafe extern "system" fn(*mut c_void, u32, u32, u32, u32);
+type DrawIndexedInstanced = unsafe extern "system" fn(*mut c_void, u32, u32, u32, i32, u32);
 type CreateDescriptorHeap = unsafe extern "system" fn(
     *mut c_void,
     *const DescriptorHeapDesc,
@@ -211,6 +220,8 @@ type CreateDescriptorHeap = unsafe extern "system" fn(
 ) -> HResult;
 type CreateConstantBufferView =
     unsafe extern "system" fn(*mut c_void, *const ConstantBufferViewDesc, CpuDescriptorHandle);
+type CreateRenderTargetView =
+    unsafe extern "system" fn(*mut c_void, *mut c_void, *const c_void, CpuDescriptorHandle);
 type GetCpuDescriptorHandle =
     unsafe extern "system" fn(*mut c_void, *mut CpuDescriptorHandle) -> *mut CpuDescriptorHandle;
 type GetGpuDescriptorHandle =
@@ -226,6 +237,18 @@ type CreateCommittedResource = unsafe extern "system" fn(
     *mut *mut c_void,
 ) -> HResult;
 type GetGpuVirtualAddress = unsafe extern "system" fn(*mut c_void) -> u64;
+type Map =
+    unsafe extern "system" fn(*mut c_void, u32, *const ResourceRange, *mut *mut c_void) -> HResult;
+type Unmap = unsafe extern "system" fn(*mut c_void, u32, *const ResourceRange);
+type CreateCommandSignature = unsafe extern "system" fn(
+    *mut c_void,
+    *const CommandSignatureDesc,
+    *mut c_void,
+    *const Guid,
+    *mut *mut c_void,
+) -> HResult;
+type ExecuteIndirect =
+    unsafe extern "system" fn(*mut c_void, *mut c_void, u32, *mut c_void, u64, *mut c_void, u64);
 type D3DCompile = unsafe extern "system" fn(
     *const c_void,
     usize,
@@ -242,6 +265,12 @@ type D3DCompile = unsafe extern "system" fn(
 type CreateComputePipelineState = unsafe extern "system" fn(
     *mut c_void,
     *const ComputePipelineStateDesc,
+    *const Guid,
+    *mut *mut c_void,
+) -> HResult;
+type CreateGraphicsPipelineState = unsafe extern "system" fn(
+    *mut c_void,
+    *const GraphicsPipelineStateDesc,
     *const Guid,
     *mut *mut c_void,
 ) -> HResult;
@@ -262,6 +291,104 @@ struct CachedPipelineState {
 struct ComputePipelineStateDesc {
     root_signature: *mut c_void,
     compute_shader: ShaderBytecode,
+    node_mask: u32,
+    cached_pipeline_state: CachedPipelineState,
+    flags: i32,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct RenderTargetBlendDesc {
+    blend_enable: i32,
+    logic_op_enable: i32,
+    src_blend: i32,
+    dest_blend: i32,
+    blend_op: i32,
+    src_blend_alpha: i32,
+    dest_blend_alpha: i32,
+    blend_op_alpha: i32,
+    logic_op: i32,
+    render_target_write_mask: u8,
+}
+
+#[repr(C)]
+struct BlendDesc {
+    alpha_to_coverage_enable: i32,
+    independent_blend_enable: i32,
+    render_target: [RenderTargetBlendDesc; 8],
+}
+
+#[repr(C)]
+struct RasterizerDesc {
+    fill_mode: i32,
+    cull_mode: i32,
+    front_counter_clockwise: i32,
+    depth_bias: i32,
+    depth_bias_clamp: f32,
+    slope_scaled_depth_bias: f32,
+    depth_clip_enable: i32,
+    multisample_enable: i32,
+    antialiased_line_enable: i32,
+    forced_sample_count: u32,
+    conservative_raster: i32,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct DepthStencilOpDesc {
+    stencil_fail_op: i32,
+    stencil_depth_fail_op: i32,
+    stencil_pass_op: i32,
+    stencil_func: i32,
+}
+
+#[repr(C)]
+struct DepthStencilDesc {
+    depth_enable: i32,
+    depth_write_mask: i32,
+    depth_func: i32,
+    stencil_enable: i32,
+    stencil_read_mask: u8,
+    stencil_write_mask: u8,
+    front_face: DepthStencilOpDesc,
+    back_face: DepthStencilOpDesc,
+}
+
+#[repr(C)]
+struct StreamOutputDesc {
+    declaration: *const c_void,
+    entry_count: u32,
+    buffer_strides: *const u32,
+    buffer_stride_count: u32,
+    rasterized_stream: u32,
+}
+
+#[repr(C)]
+struct InputLayoutDesc {
+    elements: *const c_void,
+    element_count: u32,
+}
+
+#[repr(C)]
+struct GraphicsPipelineStateDesc {
+    root_signature: *mut c_void,
+    vertex_shader: ShaderBytecode,
+    pixel_shader: ShaderBytecode,
+    domain_shader: ShaderBytecode,
+    hull_shader: ShaderBytecode,
+    geometry_shader: ShaderBytecode,
+    stream_output: StreamOutputDesc,
+    blend_state: BlendDesc,
+    sample_mask: u32,
+    rasterizer_state: RasterizerDesc,
+    depth_stencil_state: DepthStencilDesc,
+    input_layout: InputLayoutDesc,
+    index_buffer_strip_cut_value: i32,
+    primitive_topology_type: i32,
+    render_target_count: u32,
+    render_target_formats: [i32; 8],
+    depth_stencil_format: i32,
+    sample_desc: SampleDesc,
     node_mask: u32,
     cached_pipeline_state: CachedPipelineState,
     flags: i32,
@@ -332,12 +459,14 @@ struct HeapProperties {
 }
 
 #[repr(C)]
+#[derive(Clone, Copy)]
 struct SampleDesc {
     count: u32,
     quality: u32,
 }
 
 #[repr(C)]
+#[derive(Clone, Copy)]
 struct ResourceDesc {
     dimension: i32,
     alignment: u64,
@@ -375,6 +504,53 @@ struct GpuDescriptorHandle {
 struct ConstantBufferViewDesc {
     buffer_location: u64,
     size_in_bytes: u32,
+}
+
+#[repr(C)]
+struct IndexBufferView {
+    buffer_location: u64,
+    size_in_bytes: u32,
+    format: i32,
+}
+
+#[repr(C)]
+struct Viewport {
+    top_left_x: f32,
+    top_left_y: f32,
+    width: f32,
+    height: f32,
+    min_depth: f32,
+    max_depth: f32,
+}
+
+#[repr(C)]
+struct Rect {
+    left: i32,
+    top: i32,
+    right: i32,
+    bottom: i32,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct ResourceRange {
+    begin: usize,
+    end: usize,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct IndirectArgumentDesc {
+    type_: i32,
+    payload: [u32; 3],
+}
+
+#[repr(C)]
+struct CommandSignatureDesc {
+    byte_stride: u32,
+    argument_desc_count: u32,
+    argument_descs: *const IndirectArgumentDesc,
+    node_mask: u32,
 }
 const D3D12_COMMAND_LIST_TYPE_DIRECT: i32 = 0;
 
@@ -651,6 +827,196 @@ fn d3d12_warp_command_list_close_reset_and_topology() {
         "CreateComputePipelineState returned null"
     );
 
+    let vertex_source = b"float4 main(uint id : SV_VertexID) : SV_Position {\n\
+        float x = id == 0 ? -0.5 : (id == 1 ? 0.0 : 0.5);\n\
+        float y = id == 1 ? 0.5 : -0.5;\n\
+        return float4(x, y, 0.0, 1.0);\n\
+        }\n";
+    let pixel_source = b"float4 main() : SV_Target { return float4(1.0, 0.0, 0.0, 1.0); }\n";
+    let mut vertex_bytecode = ComPtr::null();
+    let mut vertex_errors = ComPtr::null();
+    let hr = unsafe {
+        compile(
+            vertex_source.as_ptr().cast(),
+            vertex_source.len(),
+            ptr::null(),
+            ptr::null(),
+            ptr::null_mut(),
+            c"main".as_ptr(),
+            c"vs_5_1".as_ptr(),
+            0,
+            0,
+            vertex_bytecode.as_mut_ptr(),
+            vertex_errors.as_mut_ptr(),
+        )
+    };
+    assert_eq!(hr, S_OK, "D3DCompile(VS 5.1) failed: HRESULT {hr:#010x}");
+    assert!(
+        !vertex_bytecode.is_null(),
+        "D3DCompile(VS 5.1) returned no blob"
+    );
+    let vertex_blob_vtable = unsafe { *(vertex_bytecode.as_ptr() as *mut *const *const c_void) };
+    let get_vertex_bytecode_pointer: GetBufferPointer =
+        unsafe { transmute(*vertex_blob_vtable.add(3)) };
+    let get_vertex_bytecode_size: GetBufferSize = unsafe { transmute(*vertex_blob_vtable.add(4)) };
+    let vertex_bytecode_pointer = unsafe { get_vertex_bytecode_pointer(vertex_bytecode.as_ptr()) };
+    let vertex_bytecode_size = unsafe { get_vertex_bytecode_size(vertex_bytecode.as_ptr()) };
+    assert!(
+        !vertex_bytecode_pointer.is_null() && vertex_bytecode_size > 0,
+        "D3DCompile(VS 5.1) returned empty bytecode"
+    );
+
+    let mut pixel_bytecode = ComPtr::null();
+    let mut pixel_errors = ComPtr::null();
+    let hr = unsafe {
+        compile(
+            pixel_source.as_ptr().cast(),
+            pixel_source.len(),
+            ptr::null(),
+            ptr::null(),
+            ptr::null_mut(),
+            c"main".as_ptr(),
+            c"ps_5_1".as_ptr(),
+            0,
+            0,
+            pixel_bytecode.as_mut_ptr(),
+            pixel_errors.as_mut_ptr(),
+        )
+    };
+    assert_eq!(hr, S_OK, "D3DCompile(PS 5.1) failed: HRESULT {hr:#010x}");
+    assert!(
+        !pixel_bytecode.is_null(),
+        "D3DCompile(PS 5.1) returned no blob"
+    );
+    let pixel_blob_vtable = unsafe { *(pixel_bytecode.as_ptr() as *mut *const *const c_void) };
+    let get_pixel_bytecode_pointer: GetBufferPointer =
+        unsafe { transmute(*pixel_blob_vtable.add(3)) };
+    let get_pixel_bytecode_size: GetBufferSize = unsafe { transmute(*pixel_blob_vtable.add(4)) };
+    let pixel_bytecode_pointer = unsafe { get_pixel_bytecode_pointer(pixel_bytecode.as_ptr()) };
+    let pixel_bytecode_size = unsafe { get_pixel_bytecode_size(pixel_bytecode.as_ptr()) };
+    assert!(
+        !pixel_bytecode_pointer.is_null() && pixel_bytecode_size > 0,
+        "D3DCompile(PS 5.1) returned empty bytecode"
+    );
+
+    let default_rt_blend = RenderTargetBlendDesc {
+        blend_enable: 0,
+        logic_op_enable: 0,
+        src_blend: 2,  // D3D12_BLEND_ONE
+        dest_blend: 1, // D3D12_BLEND_ZERO
+        blend_op: 1,   // D3D12_BLEND_OP_ADD
+        src_blend_alpha: 2,
+        dest_blend_alpha: 1,
+        blend_op_alpha: 1,
+        logic_op: 4,                    // D3D12_LOGIC_OP_NOOP
+        render_target_write_mask: 0x0f, // D3D12_COLOR_WRITE_ENABLE_ALL
+    };
+    let default_stencil_op = DepthStencilOpDesc {
+        stencil_fail_op: 1, // D3D12_STENCIL_OP_KEEP
+        stencil_depth_fail_op: 1,
+        stencil_pass_op: 1,
+        stencil_func: 8, // D3D12_COMPARISON_FUNC_ALWAYS
+    };
+    assert_eq!(size_of::<GraphicsPipelineStateDesc>(), 656);
+    let graphics_pso_desc = GraphicsPipelineStateDesc {
+        root_signature: root_signature.as_ptr(),
+        vertex_shader: ShaderBytecode {
+            bytecode: vertex_bytecode_pointer,
+            bytecode_length: vertex_bytecode_size,
+        },
+        pixel_shader: ShaderBytecode {
+            bytecode: pixel_bytecode_pointer,
+            bytecode_length: pixel_bytecode_size,
+        },
+        domain_shader: ShaderBytecode {
+            bytecode: ptr::null(),
+            bytecode_length: 0,
+        },
+        hull_shader: ShaderBytecode {
+            bytecode: ptr::null(),
+            bytecode_length: 0,
+        },
+        geometry_shader: ShaderBytecode {
+            bytecode: ptr::null(),
+            bytecode_length: 0,
+        },
+        stream_output: StreamOutputDesc {
+            declaration: ptr::null(),
+            entry_count: 0,
+            buffer_strides: ptr::null(),
+            buffer_stride_count: 0,
+            rasterized_stream: u32::MAX, // D3D12_SO_NO_RASTERIZED_STREAM
+        },
+        blend_state: BlendDesc {
+            alpha_to_coverage_enable: 0,
+            independent_blend_enable: 0,
+            render_target: [default_rt_blend; 8],
+        },
+        sample_mask: u32::MAX,
+        rasterizer_state: RasterizerDesc {
+            fill_mode: 3, // D3D12_FILL_MODE_SOLID
+            cull_mode: 3, // D3D12_CULL_MODE_BACK
+            front_counter_clockwise: 0,
+            depth_bias: 0,
+            depth_bias_clamp: 0.0,
+            slope_scaled_depth_bias: 0.0,
+            depth_clip_enable: 1,
+            multisample_enable: 0,
+            antialiased_line_enable: 0,
+            forced_sample_count: 0,
+            conservative_raster: 0, // D3D12_CONSERVATIVE_RASTERIZATION_MODE_OFF
+        },
+        depth_stencil_state: DepthStencilDesc {
+            depth_enable: 0,
+            depth_write_mask: 0, // D3D12_DEPTH_WRITE_MASK_ZERO
+            depth_func: 8,       // D3D12_COMPARISON_FUNC_ALWAYS
+            stencil_enable: 0,
+            stencil_read_mask: 0xff,
+            stencil_write_mask: 0xff,
+            front_face: default_stencil_op,
+            back_face: default_stencil_op,
+        },
+        input_layout: InputLayoutDesc {
+            elements: ptr::null(),
+            element_count: 0, // vertex shader consumes SV_VertexID only
+        },
+        index_buffer_strip_cut_value: 0, // D3D12_INDEX_BUFFER_STRIP_CUT_VALUE_DISABLED
+        primitive_topology_type: 3,      // D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE
+        render_target_count: 1,
+        render_target_formats: [28, 0, 0, 0, 0, 0, 0, 0], // RGBA8_UNORM
+        depth_stencil_format: 0,                          // DXGI_FORMAT_UNKNOWN
+        sample_desc: SampleDesc {
+            count: 1,
+            quality: 0,
+        },
+        node_mask: 0,
+        cached_pipeline_state: CachedPipelineState {
+            cached_blob: ptr::null(),
+            cached_blob_size: 0,
+        },
+        flags: 0, // D3D12_PIPELINE_STATE_FLAG_NONE
+    };
+    // ID3D12Device::CreateGraphicsPipelineState is slot 10.
+    let create_graphics_pipeline_state: CreateGraphicsPipelineState =
+        unsafe { transmute(*device_vtable.add(10)) };
+    let mut graphics_pipeline_state = ComPtr::null();
+    let hr = unsafe {
+        create_graphics_pipeline_state(
+            device.as_ptr(),
+            &graphics_pso_desc,
+            &IID_D3D12_PIPELINE_STATE,
+            graphics_pipeline_state.as_mut_ptr(),
+        )
+    };
+    assert_eq!(
+        hr, S_OK,
+        "ID3D12Device::CreateGraphicsPipelineState failed: HRESULT {hr:#010x}"
+    );
+    assert!(
+        !graphics_pipeline_state.is_null(),
+        "CreateGraphicsPipelineState returned null"
+    );
+
     let create_committed_resource: CreateCommittedResource =
         unsafe { transmute(*device_vtable.add(27)) };
     let upload_heap_properties = HeapProperties {
@@ -702,6 +1068,63 @@ fn d3d12_warp_command_list_close_reset_and_topology() {
     let constant_buffer_address = unsafe { get_gpu_virtual_address(constant_buffer.as_ptr()) };
     assert_ne!(constant_buffer_address, 0);
     assert_eq!(constant_buffer_address % 256, 0);
+
+    let map: Map = unsafe { transmute(*resource_vtable.add(8)) };
+    let unmap: Unmap = unsafe { transmute(*resource_vtable.add(9)) };
+    let no_cpu_reads = ResourceRange { begin: 0, end: 0 };
+    let mut mapped_args = ptr::null_mut();
+    let hr = unsafe { map(constant_buffer.as_ptr(), 0, &no_cpu_reads, &mut mapped_args) };
+    assert_eq!(
+        hr, S_OK,
+        "Map(indirect arguments) failed: HRESULT {hr:#010x}"
+    );
+    assert!(
+        !mapped_args.is_null(),
+        "Map(indirect arguments) returned null"
+    );
+    const DISPATCH_ARGUMENTS: [u32; 3] = [1, 1, 1];
+    unsafe {
+        ptr::copy_nonoverlapping(
+            DISPATCH_ARGUMENTS.as_ptr(),
+            mapped_args.cast::<u32>(),
+            DISPATCH_ARGUMENTS.len(),
+        );
+        let written_args = ResourceRange {
+            begin: 0,
+            end: size_of_val(&DISPATCH_ARGUMENTS),
+        };
+        unmap(constant_buffer.as_ptr(), 0, &written_args);
+    }
+    let dispatch_argument = IndirectArgumentDesc {
+        type_: 2, // D3D12_INDIRECT_ARGUMENT_TYPE_DISPATCH
+        payload: [0; 3],
+    };
+    let dispatch_signature_desc = CommandSignatureDesc {
+        byte_stride: 12, // D3D12_DISPATCH_ARGUMENTS
+        argument_desc_count: 1,
+        argument_descs: &dispatch_argument,
+        node_mask: 0,
+    };
+    let create_command_signature: CreateCommandSignature =
+        unsafe { transmute(*device_vtable.add(41)) };
+    let mut command_signature = ComPtr::null();
+    let hr = unsafe {
+        create_command_signature(
+            device.as_ptr(),
+            &dispatch_signature_desc,
+            ptr::null_mut(),
+            &IID_D3D12_COMMAND_SIGNATURE,
+            command_signature.as_mut_ptr(),
+        )
+    };
+    assert_eq!(
+        hr, S_OK,
+        "CreateCommandSignature(DISPATCH) failed: HRESULT {hr:#010x}"
+    );
+    assert!(
+        !command_signature.is_null(),
+        "CreateCommandSignature(DISPATCH) returned null"
+    );
 
     let default_heap_properties = HeapProperties {
         type_: 1, // D3D12_HEAP_TYPE_DEFAULT
@@ -799,6 +1222,155 @@ fn d3d12_warp_command_list_close_reset_and_topology() {
         "GetGPUDescriptorHandleForHeapStart returned an unexpected output pointer"
     );
     assert_ne!(gpu_descriptor_handle.ptr, 0);
+
+    let render_target_heap_properties = HeapProperties {
+        type_: 1, // D3D12_HEAP_TYPE_DEFAULT
+        cpu_page_property: 0,
+        memory_pool_preference: 0,
+        creation_node_mask: 1,
+        visible_node_mask: 1,
+    };
+    let render_target_desc = ResourceDesc {
+        dimension: 3, // D3D12_RESOURCE_DIMENSION_TEXTURE2D
+        alignment: 0,
+        width: 64,
+        height: 64,
+        depth_or_array_size: 1,
+        mip_levels: 1,
+        format: 28, // DXGI_FORMAT_R8G8B8A8_UNORM
+        sample_desc: SampleDesc {
+            count: 1,
+            quality: 0,
+        },
+        layout: 0, // D3D12_TEXTURE_LAYOUT_UNKNOWN
+        flags: 1,  // D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET
+    };
+    let mut render_target = ComPtr::null();
+    let hr = unsafe {
+        create_committed_resource(
+            device.as_ptr(),
+            &render_target_heap_properties,
+            0, // D3D12_HEAP_FLAG_NONE
+            &render_target_desc,
+            0x4, // D3D12_RESOURCE_STATE_RENDER_TARGET
+            ptr::null(),
+            &IID_D3D12_RESOURCE,
+            render_target.as_mut_ptr(),
+        )
+    };
+    assert_eq!(
+        hr, S_OK,
+        "CreateCommittedResource(render target) failed: HRESULT {hr:#010x}"
+    );
+    assert!(
+        !render_target.is_null(),
+        "CreateCommittedResource(RT) returned null"
+    );
+
+    let rtv_heap_desc = DescriptorHeapDesc {
+        type_: 2, // D3D12_DESCRIPTOR_HEAP_TYPE_RTV
+        num_descriptors: 1,
+        flags: 0, // D3D12_DESCRIPTOR_HEAP_FLAG_NONE
+        node_mask: 0,
+    };
+    let mut rtv_heap = ComPtr::null();
+    let hr = unsafe {
+        create_descriptor_heap(
+            device.as_ptr(),
+            &rtv_heap_desc,
+            &IID_D3D12_DESCRIPTOR_HEAP,
+            rtv_heap.as_mut_ptr(),
+        )
+    };
+    assert_eq!(
+        hr, S_OK,
+        "CreateDescriptorHeap(RTV) failed: HRESULT {hr:#010x}"
+    );
+    assert!(
+        !rtv_heap.is_null(),
+        "CreateDescriptorHeap(RTV) returned null"
+    );
+    let rtv_heap_vtable = unsafe { *(rtv_heap.as_ptr() as *mut *const *const c_void) };
+    let get_rtv_cpu_handle: GetCpuDescriptorHandle = unsafe { transmute(*rtv_heap_vtable.add(9)) };
+    let mut rtv_handle = CpuDescriptorHandle { ptr: 0 };
+    let rtv_handle_ptr = &raw mut rtv_handle;
+    let rtv_handle_result = unsafe { get_rtv_cpu_handle(rtv_heap.as_ptr(), rtv_handle_ptr) };
+    assert_eq!(rtv_handle_result, rtv_handle_ptr);
+    assert_ne!(rtv_handle.ptr, 0);
+    let create_render_target_view: CreateRenderTargetView =
+        unsafe { transmute(*device_vtable.add(20)) };
+    unsafe {
+        create_render_target_view(
+            device.as_ptr(),
+            render_target.as_ptr(),
+            ptr::null(),
+            rtv_handle,
+        )
+    };
+
+    const INDEX_DATA: [u16; 4] = [0, 1, 2, 0];
+    let index_buffer_resource_desc = ResourceDesc {
+        width: size_of_val(&INDEX_DATA) as u64,
+        ..constant_buffer_desc
+    };
+    let mut index_buffer_resource = ComPtr::null();
+    let hr = unsafe {
+        create_committed_resource(
+            device.as_ptr(),
+            &upload_heap_properties,
+            0,
+            &index_buffer_resource_desc,
+            0xac3, // D3D12_RESOURCE_STATE_GENERIC_READ
+            ptr::null(),
+            &IID_D3D12_RESOURCE,
+            index_buffer_resource.as_mut_ptr(),
+        )
+    };
+    assert_eq!(
+        hr, S_OK,
+        "CreateCommittedResource(index buffer) failed: HRESULT {hr:#010x}"
+    );
+    assert!(
+        !index_buffer_resource.is_null(),
+        "CreateCommittedResource(index buffer) returned null"
+    );
+    let index_resource_vtable =
+        unsafe { *(index_buffer_resource.as_ptr() as *mut *const *const c_void) };
+    let get_index_buffer_address: GetGpuVirtualAddress =
+        unsafe { transmute(*index_resource_vtable.add(11)) };
+    let index_buffer_address = unsafe { get_index_buffer_address(index_buffer_resource.as_ptr()) };
+    assert_ne!(index_buffer_address, 0);
+    let map_index_buffer: Map = unsafe { transmute(*index_resource_vtable.add(8)) };
+    let unmap_index_buffer: Unmap = unsafe { transmute(*index_resource_vtable.add(9)) };
+    let no_index_reads = ResourceRange { begin: 0, end: 0 };
+    let mut mapped_indices = ptr::null_mut();
+    let hr = unsafe {
+        map_index_buffer(
+            index_buffer_resource.as_ptr(),
+            0,
+            &no_index_reads,
+            &mut mapped_indices,
+        )
+    };
+    assert_eq!(hr, S_OK, "Map(index buffer) failed: HRESULT {hr:#010x}");
+    assert!(!mapped_indices.is_null(), "Map(index buffer) returned null");
+    unsafe {
+        ptr::copy_nonoverlapping(
+            INDEX_DATA.as_ptr(),
+            mapped_indices.cast::<u16>(),
+            INDEX_DATA.len(),
+        );
+        let written_indices = ResourceRange {
+            begin: 0,
+            end: size_of_val(&INDEX_DATA),
+        };
+        unmap_index_buffer(index_buffer_resource.as_ptr(), 0, &written_indices);
+    }
+    let index_buffer_view = IndexBufferView {
+        buffer_location: index_buffer_address,
+        size_in_bytes: size_of_val(&INDEX_DATA) as u32,
+        format: 57, // DXGI_FORMAT_R16_UINT
+    };
 
     // SAFETY: slot 9 is CreateCommandAllocator in ID3D12Device's d3d12.h vtable.
     let create_command_allocator: CreateCommandAllocator =
@@ -919,6 +1491,8 @@ fn d3d12_warp_command_list_close_reset_and_topology() {
     let set_compute_root_signature: SetRootSignature =
         unsafe { transmute(*command_list_vtable.add(29)) };
     let set_pipeline_state: SetPipelineState = unsafe { transmute(*command_list_vtable.add(25)) };
+    let draw_indexed_instanced: DrawIndexedInstanced =
+        unsafe { transmute(*command_list_vtable.add(13)) };
     let set_compute_root_32bit_constant: SetComputeRoot32BitConstant =
         unsafe { transmute(*command_list_vtable.add(33)) };
     let set_compute_root_32bit_constants: SetComputeRoot32BitConstants =
@@ -935,6 +1509,8 @@ fn d3d12_warp_command_list_close_reset_and_topology() {
         unsafe { transmute(*command_list_vtable.add(40)) };
     let set_graphics_root_unordered_access_view: SetGraphicsRootUnorderedAccessView =
         unsafe { transmute(*command_list_vtable.add(42)) };
+    let dispatch: Dispatch = unsafe { transmute(*command_list_vtable.add(14)) };
+    let execute_indirect: ExecuteIndirect = unsafe { transmute(*command_list_vtable.add(59)) };
     let set_graphics_root_32bit_constant: SetGraphicsRoot32BitConstant =
         unsafe { transmute(*command_list_vtable.add(34)) };
     let set_graphics_root_32bit_constants: SetGraphicsRoot32BitConstants =
@@ -974,6 +1550,7 @@ fn d3d12_warp_command_list_close_reset_and_topology() {
     let so_set_targets: SoSetTargets = unsafe { transmute(*command_list_vtable.add(45)) };
     // ID3D12GraphicsCommandList::SetPredication is slot 55 in d3d12.h.
     let set_predication: SetPredication = unsafe { transmute(*command_list_vtable.add(55)) };
+    let draw_instanced: DrawInstanced = unsafe { transmute(*command_list_vtable.add(12)) };
 
     // d3d12.h declares GetType as D3D12_COMMAND_LIST_TYPE STDMETHODCALLTYPE GetType().
     // SAFETY: command_list is a live ID3D12CommandList and slot 8 takes only `this`.
@@ -1037,6 +1614,16 @@ fn d3d12_warp_command_list_close_reset_and_topology() {
         set_compute_root_shader_resource_view(command_list.as_ptr(), 2, constant_buffer_address);
         set_compute_root_unordered_access_view(command_list.as_ptr(), 4, unordered_access_address);
         set_compute_root_descriptor_table(command_list.as_ptr(), 3, gpu_descriptor_handle);
+        dispatch(command_list.as_ptr(), 1, 1, 1);
+        execute_indirect(
+            command_list.as_ptr(),
+            command_signature.as_ptr(),
+            1,
+            constant_buffer.as_ptr(),
+            0,
+            ptr::null_mut(),
+            0,
+        );
         set_graphics_root_signature(command_list.as_ptr(), root_signature.as_ptr());
         set_graphics_root_32bit_constant(command_list.as_ptr(), 0, 0x2468_ace0, 0);
         set_graphics_root_constant_buffer_view(command_list.as_ptr(), 1, constant_buffer_address);
@@ -1096,6 +1683,40 @@ fn d3d12_warp_command_list_close_reset_and_topology() {
     unsafe { so_set_targets(command_list.as_ptr(), 0, 0, ptr::null()) };
     // The direct list is open and the BUNDLE list has been closed successfully.
     unsafe { execute_bundle(command_list.as_ptr(), bundle_list.as_ptr()) };
+
+    // Bind the matching graphics PSO and a compatible RGBA8 render target,
+    // then record a small SV_VertexID triangle. No queue submission or readback.
+    let rtv_handle_ptr = &raw const rtv_handle;
+    let viewport = Viewport {
+        top_left_x: 0.0,
+        top_left_y: 0.0,
+        width: 64.0,
+        height: 64.0,
+        min_depth: 0.0,
+        max_depth: 1.0,
+    };
+    let scissor = Rect {
+        left: 0,
+        top: 0,
+        right: 64,
+        bottom: 64,
+    };
+    unsafe {
+        set_pipeline_state(command_list.as_ptr(), graphics_pipeline_state.as_ptr());
+        om_set_render_targets(
+            command_list.as_ptr(),
+            1,
+            rtv_handle_ptr.cast(),
+            0, // FALSE
+            ptr::null(),
+        );
+        rs_set_viewports(command_list.as_ptr(), 1, (&raw const viewport).cast());
+        rs_set_scissor_rects(command_list.as_ptr(), 1, (&raw const scissor).cast());
+        ia_set_primitive_topology(command_list.as_ptr(), 4); // TRIANGLELIST
+        draw_instanced(command_list.as_ptr(), 3, 1, 0, 0);
+        ia_set_index_buffer(command_list.as_ptr(), (&raw const index_buffer_view).cast());
+        draw_indexed_instanced(command_list.as_ptr(), 3, 1, 0, 0, 0);
+    }
 
     // Exercise topology after ClearState and then close the reopened list cleanly.
     // SAFETY: Reset succeeded, so the list is open; TRIANGLELIST is valid.

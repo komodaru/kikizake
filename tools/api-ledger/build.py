@@ -558,10 +558,14 @@ NATIVE_API_TESTS = {
             D3D12SerializeRootSignature ID3DBlob_GetBufferPointer
             ID3DBlob_GetBufferSize ID3DBlob_Release
             ID3D12Device_CreateComputePipelineState
+            ID3D12Device_CreateGraphicsPipelineState
             ID3D12Device_CreateCommandAllocator ID3D12Device_CreateCommandList
             ID3D12Device_CreateRootSignature ID3D12Device_CreateCommittedResource
             ID3D12Device_CreateDescriptorHeap ID3D12Device_CreateConstantBufferView
+            ID3D12Device_CreateCommandSignature
             ID3D12Resource_GetGPUVirtualAddress
+            ID3D12Resource_Map ID3D12Resource_Unmap
+            ID3D12Device_CreateRenderTargetView
             ID3D12DescriptorHeap_GetCPUDescriptorHandleForHeapStart
             ID3D12DescriptorHeap_GetGPUDescriptorHandleForHeapStart
             ID3D12CommandList_GetType
@@ -576,18 +580,22 @@ NATIVE_API_TESTS = {
             ID3D12GraphicsCommandList_IASetIndexBuffer
             ID3D12GraphicsCommandList_SetComputeRootSignature
             ID3D12GraphicsCommandList_SetPipelineState
+            ID3D12GraphicsCommandList_DrawInstanced
+            ID3D12GraphicsCommandList_DrawIndexedInstanced
             ID3D12GraphicsCommandList_SetComputeRoot32BitConstant
             ID3D12GraphicsCommandList_SetComputeRoot32BitConstants
             ID3D12GraphicsCommandList_SetComputeRootConstantBufferView
             ID3D12GraphicsCommandList_SetComputeRootDescriptorTable
             ID3D12GraphicsCommandList_SetComputeRootShaderResourceView
             ID3D12GraphicsCommandList_SetComputeRootUnorderedAccessView
+            ID3D12GraphicsCommandList_Dispatch
             ID3D12GraphicsCommandList_SetGraphicsRoot32BitConstant
             ID3D12GraphicsCommandList_SetGraphicsRoot32BitConstants
             ID3D12GraphicsCommandList_SetGraphicsRootConstantBufferView
             ID3D12GraphicsCommandList_SetGraphicsRootShaderResourceView
             ID3D12GraphicsCommandList_SetGraphicsRootUnorderedAccessView
             ID3D12GraphicsCommandList_SetGraphicsRootDescriptorTable
+            ID3D12GraphicsCommandList_ExecuteIndirect
             ID3D12GraphicsCommandList_SetGraphicsRootSignature
             ID3D12GraphicsCommandList_OMSetRenderTargets
             ID3D12GraphicsCommandList_SetPredication
@@ -628,13 +636,25 @@ NATIVE_API_TESTS = {
             ID3D12Device_CheckFeatureSupport
             ID3D12Device_CreateQueryHeap
             ID3D12Device_CreateCommittedResource
+            ID3D12Device_CreateCommandQueue ID3D12Device_CreateHeap
+            ID3D12Device_CreateReservedResource
             ID3D12Device_CreateCommandAllocator ID3D12Device_CreateCommandList
+            ID3D12CommandQueue_UpdateTileMappings
             ID3D12GraphicsCommandList_BeginQuery
             ID3D12GraphicsCommandList_EndQuery
             ID3D12GraphicsCommandList_ResolveQueryData
             ID3D12GraphicsCommandList_ResolveSubresource
             ID3D12GraphicsCommandList_DiscardResource
+            ID3D12GraphicsCommandList_CopyTiles
             ID3D12GraphicsCommandList_Close IUnknown_Release
+        """,
+    },
+    "tests/windows_d3d12_stable_power_api.rs": {
+        "d3d12_warp_debug_device_disables_stable_power_state": """
+            D3D12GetDebugInterface ID3D12Debug_EnableDebugLayer
+            D3D12CreateDevice CreateDXGIFactory1
+            IDXGIFactory4_EnumWarpAdapter
+            ID3D12Device_SetStablePowerState IUnknown_Release
         """,
     },
     "tests/windows_d3d12_uav_clear_api.rs": {
@@ -658,12 +678,16 @@ NATIVE_API_TESTS = {
             ID3D12Device_CheckFeatureSupport
             ID3D12Device_CreateQueryHeap
             ID3D12Device_CreateCommittedResource
+            ID3D12Device_CreateCommandQueue ID3D12Device_CreateHeap
+            ID3D12Device_CreateReservedResource
             ID3D12Device_CreateCommandAllocator ID3D12Device_CreateCommandList
+            ID3D12CommandQueue_UpdateTileMappings
             ID3D12GraphicsCommandList_BeginQuery
             ID3D12GraphicsCommandList_EndQuery
             ID3D12GraphicsCommandList_ResolveQueryData
             ID3D12GraphicsCommandList_ResolveSubresource
             ID3D12GraphicsCommandList_DiscardResource
+            ID3D12GraphicsCommandList_CopyTiles
             ID3D12GraphicsCommandList_Close IUnknown_Release
         """,
     },
