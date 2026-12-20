@@ -558,6 +558,7 @@ NATIVE_API_TESTS = {
             D3D12SerializeRootSignature ID3DBlob_GetBufferPointer
             ID3DBlob_GetBufferSize ID3DBlob_Release
             ID3D12Device_CreateComputePipelineState
+            ID3D12Device_CreateGraphicsPipelineState
             ID3D12Device_CreateCommandAllocator ID3D12Device_CreateCommandList
             ID3D12Device_CreateRootSignature ID3D12Device_CreateCommittedResource
             ID3D12Device_CreateDescriptorHeap ID3D12Device_CreateConstantBufferView

@@ -264,6 +264,12 @@ type CreateComputePipelineState = unsafe extern "system" fn(
     *const Guid,
     *mut *mut c_void,
 ) -> HResult;
+type CreateGraphicsPipelineState = unsafe extern "system" fn(
+    *mut c_void,
+    *const GraphicsPipelineStateDesc,
+    *const Guid,
+    *mut *mut c_void,
+) -> HResult;
 
 #[repr(C)]
 struct ShaderBytecode {
@@ -281,6 +287,104 @@ struct CachedPipelineState {
 struct ComputePipelineStateDesc {
     root_signature: *mut c_void,
     compute_shader: ShaderBytecode,
+    node_mask: u32,
+    cached_pipeline_state: CachedPipelineState,
+    flags: i32,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct RenderTargetBlendDesc {
+    blend_enable: i32,
+    logic_op_enable: i32,
+    src_blend: i32,
+    dest_blend: i32,
+    blend_op: i32,
+    src_blend_alpha: i32,
+    dest_blend_alpha: i32,
+    blend_op_alpha: i32,
+    logic_op: i32,
+    render_target_write_mask: u8,
+}
+
+#[repr(C)]
+struct BlendDesc {
+    alpha_to_coverage_enable: i32,
+    independent_blend_enable: i32,
+    render_target: [RenderTargetBlendDesc; 8],
+}
+
+#[repr(C)]
+struct RasterizerDesc {
+    fill_mode: i32,
+    cull_mode: i32,
+    front_counter_clockwise: i32,
+    depth_bias: i32,
+    depth_bias_clamp: f32,
+    slope_scaled_depth_bias: f32,
+    depth_clip_enable: i32,
+    multisample_enable: i32,
+    antialiased_line_enable: i32,
+    forced_sample_count: u32,
+    conservative_raster: i32,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct DepthStencilOpDesc {
+    stencil_fail_op: i32,
+    stencil_depth_fail_op: i32,
+    stencil_pass_op: i32,
+    stencil_func: i32,
+}
+
+#[repr(C)]
+struct DepthStencilDesc {
+    depth_enable: i32,
+    depth_write_mask: i32,
+    depth_func: i32,
+    stencil_enable: i32,
+    stencil_read_mask: u8,
+    stencil_write_mask: u8,
+    front_face: DepthStencilOpDesc,
+    back_face: DepthStencilOpDesc,
+}
+
+#[repr(C)]
+struct StreamOutputDesc {
+    declaration: *const c_void,
+    entry_count: u32,
+    buffer_strides: *const u32,
+    buffer_stride_count: u32,
+    rasterized_stream: u32,
+}
+
+#[repr(C)]
+struct InputLayoutDesc {
+    elements: *const c_void,
+    element_count: u32,
+}
+
+#[repr(C)]
+struct GraphicsPipelineStateDesc {
+    root_signature: *mut c_void,
+    vertex_shader: ShaderBytecode,
+    pixel_shader: ShaderBytecode,
+    domain_shader: ShaderBytecode,
+    hull_shader: ShaderBytecode,
+    geometry_shader: ShaderBytecode,
+    stream_output: StreamOutputDesc,
+    blend_state: BlendDesc,
+    sample_mask: u32,
+    rasterizer_state: RasterizerDesc,
+    depth_stencil_state: DepthStencilDesc,
+    input_layout: InputLayoutDesc,
+    index_buffer_strip_cut_value: i32,
+    primitive_topology_type: i32,
+    render_target_count: u32,
+    render_target_formats: [i32; 8],
+    depth_stencil_format: i32,
+    sample_desc: SampleDesc,
     node_mask: u32,
     cached_pipeline_state: CachedPipelineState,
     flags: i32,
@@ -690,6 +794,196 @@ fn d3d12_warp_command_list_close_reset_and_topology() {
     assert!(
         !compute_pipeline_state.is_null(),
         "CreateComputePipelineState returned null"
+    );
+
+    let vertex_source = b"float4 main(uint id : SV_VertexID) : SV_Position {\n\
+        float x = id == 0 ? -0.5 : (id == 1 ? 0.0 : 0.5);\n\
+        float y = id == 1 ? 0.5 : -0.5;\n\
+        return float4(x, y, 0.0, 1.0);\n\
+        }\n";
+    let pixel_source = b"float4 main() : SV_Target { return float4(1.0, 0.0, 0.0, 1.0); }\n";
+    let mut vertex_bytecode = ComPtr::null();
+    let mut vertex_errors = ComPtr::null();
+    let hr = unsafe {
+        compile(
+            vertex_source.as_ptr().cast(),
+            vertex_source.len(),
+            ptr::null(),
+            ptr::null(),
+            ptr::null_mut(),
+            c"main".as_ptr(),
+            c"vs_5_1".as_ptr(),
+            0,
+            0,
+            vertex_bytecode.as_mut_ptr(),
+            vertex_errors.as_mut_ptr(),
+        )
+    };
+    assert_eq!(hr, S_OK, "D3DCompile(VS 5.1) failed: HRESULT {hr:#010x}");
+    assert!(
+        !vertex_bytecode.is_null(),
+        "D3DCompile(VS 5.1) returned no blob"
+    );
+    let vertex_blob_vtable = unsafe { *(vertex_bytecode.as_ptr() as *mut *const *const c_void) };
+    let get_vertex_bytecode_pointer: GetBufferPointer =
+        unsafe { transmute(*vertex_blob_vtable.add(3)) };
+    let get_vertex_bytecode_size: GetBufferSize = unsafe { transmute(*vertex_blob_vtable.add(4)) };
+    let vertex_bytecode_pointer = unsafe { get_vertex_bytecode_pointer(vertex_bytecode.as_ptr()) };
+    let vertex_bytecode_size = unsafe { get_vertex_bytecode_size(vertex_bytecode.as_ptr()) };
+    assert!(
+        !vertex_bytecode_pointer.is_null() && vertex_bytecode_size > 0,
+        "D3DCompile(VS 5.1) returned empty bytecode"
+    );
+
+    let mut pixel_bytecode = ComPtr::null();
+    let mut pixel_errors = ComPtr::null();
+    let hr = unsafe {
+        compile(
+            pixel_source.as_ptr().cast(),
+            pixel_source.len(),
+            ptr::null(),
+            ptr::null(),
+            ptr::null_mut(),
+            c"main".as_ptr(),
+            c"ps_5_1".as_ptr(),
+            0,
+            0,
+            pixel_bytecode.as_mut_ptr(),
+            pixel_errors.as_mut_ptr(),
+        )
+    };
+    assert_eq!(hr, S_OK, "D3DCompile(PS 5.1) failed: HRESULT {hr:#010x}");
+    assert!(
+        !pixel_bytecode.is_null(),
+        "D3DCompile(PS 5.1) returned no blob"
+    );
+    let pixel_blob_vtable = unsafe { *(pixel_bytecode.as_ptr() as *mut *const *const c_void) };
+    let get_pixel_bytecode_pointer: GetBufferPointer =
+        unsafe { transmute(*pixel_blob_vtable.add(3)) };
+    let get_pixel_bytecode_size: GetBufferSize = unsafe { transmute(*pixel_blob_vtable.add(4)) };
+    let pixel_bytecode_pointer = unsafe { get_pixel_bytecode_pointer(pixel_bytecode.as_ptr()) };
+    let pixel_bytecode_size = unsafe { get_pixel_bytecode_size(pixel_bytecode.as_ptr()) };
+    assert!(
+        !pixel_bytecode_pointer.is_null() && pixel_bytecode_size > 0,
+        "D3DCompile(PS 5.1) returned empty bytecode"
+    );
+
+    let default_rt_blend = RenderTargetBlendDesc {
+        blend_enable: 0,
+        logic_op_enable: 0,
+        src_blend: 2,  // D3D12_BLEND_ONE
+        dest_blend: 1, // D3D12_BLEND_ZERO
+        blend_op: 1,   // D3D12_BLEND_OP_ADD
+        src_blend_alpha: 2,
+        dest_blend_alpha: 1,
+        blend_op_alpha: 1,
+        logic_op: 4,                    // D3D12_LOGIC_OP_NOOP
+        render_target_write_mask: 0x0f, // D3D12_COLOR_WRITE_ENABLE_ALL
+    };
+    let default_stencil_op = DepthStencilOpDesc {
+        stencil_fail_op: 1, // D3D12_STENCIL_OP_KEEP
+        stencil_depth_fail_op: 1,
+        stencil_pass_op: 1,
+        stencil_func: 8, // D3D12_COMPARISON_FUNC_ALWAYS
+    };
+    assert_eq!(size_of::<GraphicsPipelineStateDesc>(), 656);
+    let graphics_pso_desc = GraphicsPipelineStateDesc {
+        root_signature: root_signature.as_ptr(),
+        vertex_shader: ShaderBytecode {
+            bytecode: vertex_bytecode_pointer,
+            bytecode_length: vertex_bytecode_size,
+        },
+        pixel_shader: ShaderBytecode {
+            bytecode: pixel_bytecode_pointer,
+            bytecode_length: pixel_bytecode_size,
+        },
+        domain_shader: ShaderBytecode {
+            bytecode: ptr::null(),
+            bytecode_length: 0,
+        },
+        hull_shader: ShaderBytecode {
+            bytecode: ptr::null(),
+            bytecode_length: 0,
+        },
+        geometry_shader: ShaderBytecode {
+            bytecode: ptr::null(),
+            bytecode_length: 0,
+        },
+        stream_output: StreamOutputDesc {
+            declaration: ptr::null(),
+            entry_count: 0,
+            buffer_strides: ptr::null(),
+            buffer_stride_count: 0,
+            rasterized_stream: u32::MAX, // D3D12_SO_NO_RASTERIZED_STREAM
+        },
+        blend_state: BlendDesc {
+            alpha_to_coverage_enable: 0,
+            independent_blend_enable: 0,
+            render_target: [default_rt_blend; 8],
+        },
+        sample_mask: u32::MAX,
+        rasterizer_state: RasterizerDesc {
+            fill_mode: 3, // D3D12_FILL_MODE_SOLID
+            cull_mode: 3, // D3D12_CULL_MODE_BACK
+            front_counter_clockwise: 0,
+            depth_bias: 0,
+            depth_bias_clamp: 0.0,
+            slope_scaled_depth_bias: 0.0,
+            depth_clip_enable: 1,
+            multisample_enable: 0,
+            antialiased_line_enable: 0,
+            forced_sample_count: 0,
+            conservative_raster: 0, // D3D12_CONSERVATIVE_RASTERIZATION_MODE_OFF
+        },
+        depth_stencil_state: DepthStencilDesc {
+            depth_enable: 0,
+            depth_write_mask: 0, // D3D12_DEPTH_WRITE_MASK_ZERO
+            depth_func: 8,       // D3D12_COMPARISON_FUNC_ALWAYS
+            stencil_enable: 0,
+            stencil_read_mask: 0xff,
+            stencil_write_mask: 0xff,
+            front_face: default_stencil_op,
+            back_face: default_stencil_op,
+        },
+        input_layout: InputLayoutDesc {
+            elements: ptr::null(),
+            element_count: 0, // vertex shader consumes SV_VertexID only
+        },
+        index_buffer_strip_cut_value: 0, // D3D12_INDEX_BUFFER_STRIP_CUT_VALUE_DISABLED
+        primitive_topology_type: 3,      // D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE
+        render_target_count: 1,
+        render_target_formats: [28, 0, 0, 0, 0, 0, 0, 0], // RGBA8_UNORM
+        depth_stencil_format: 0,                          // DXGI_FORMAT_UNKNOWN
+        sample_desc: SampleDesc {
+            count: 1,
+            quality: 0,
+        },
+        node_mask: 0,
+        cached_pipeline_state: CachedPipelineState {
+            cached_blob: ptr::null(),
+            cached_blob_size: 0,
+        },
+        flags: 0, // D3D12_PIPELINE_STATE_FLAG_NONE
+    };
+    // ID3D12Device::CreateGraphicsPipelineState is slot 10.
+    let create_graphics_pipeline_state: CreateGraphicsPipelineState =
+        unsafe { transmute(*device_vtable.add(10)) };
+    let mut graphics_pipeline_state = ComPtr::null();
+    let hr = unsafe {
+        create_graphics_pipeline_state(
+            device.as_ptr(),
+            &graphics_pso_desc,
+            &IID_D3D12_PIPELINE_STATE,
+            graphics_pipeline_state.as_mut_ptr(),
+        )
+    };
+    assert_eq!(
+        hr, S_OK,
+        "ID3D12Device::CreateGraphicsPipelineState failed: HRESULT {hr:#010x}"
+    );
+    assert!(
+        !graphics_pipeline_state.is_null(),
+        "CreateGraphicsPipelineState returned null"
     );
 
     let create_committed_resource: CreateCommittedResource =
