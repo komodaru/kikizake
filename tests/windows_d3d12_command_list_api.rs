@@ -9,7 +9,11 @@ mod native {
     pub mod com;
 }
 
-use std::{ffi::c_void, mem::transmute, ptr};
+use std::{
+    ffi::c_void,
+    mem::{offset_of, size_of, transmute},
+    ptr,
+};
 
 type HResult = i32;
 const S_OK: HResult = 0;
@@ -52,6 +56,12 @@ const IID_D3D12_GRAPHICS_COMMAND_LIST: Guid = Guid {
     data2: 0xac1b,
     data3: 0x4185,
     data4: [0x8b, 0xa8, 0xb3, 0xae, 0x42, 0xa5, 0xa4, 0x55],
+};
+const IID_D3D12_ROOT_SIGNATURE: Guid = Guid {
+    data1: 0xc54a_6b66,
+    data2: 0x72df,
+    data3: 0x4ee8,
+    data4: [0x8b, 0xe5, 0xa9, 0x46, 0xa1, 0x42, 0x92, 0x14],
 };
 
 #[link(name = "kernel32")]
@@ -142,6 +152,58 @@ type OmSetBlendFactor = unsafe extern "system" fn(*mut c_void, *const f32);
 type IaSetVertexBuffers = unsafe extern "system" fn(*mut c_void, u32, u32, *const c_void);
 type SetPredication = unsafe extern "system" fn(*mut c_void, *mut c_void, u64, i32);
 type SoSetTargets = unsafe extern "system" fn(*mut c_void, u32, u32, *const c_void);
+type SerializeRootSignature = unsafe extern "system" fn(
+    *const RootSignatureDesc,
+    u32,
+    *mut *mut c_void,
+    *mut *mut c_void,
+) -> HResult;
+type CreateRootSignature = unsafe extern "system" fn(
+    *mut c_void,
+    u32,
+    *const c_void,
+    usize,
+    *const Guid,
+    *mut *mut c_void,
+) -> HResult;
+type GetBufferPointer = unsafe extern "system" fn(*mut c_void) -> *mut c_void;
+type GetBufferSize = unsafe extern "system" fn(*mut c_void) -> usize;
+type SetComputeRoot32BitConstant = unsafe extern "system" fn(*mut c_void, u32, u32, u32);
+type SetComputeRoot32BitConstants =
+    unsafe extern "system" fn(*mut c_void, u32, u32, *const c_void, u32);
+type SetGraphicsRoot32BitConstant = unsafe extern "system" fn(*mut c_void, u32, u32, u32);
+type SetGraphicsRoot32BitConstants =
+    unsafe extern "system" fn(*mut c_void, u32, u32, *const c_void, u32);
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct RootConstants {
+    shader_register: u32,
+    register_space: u32,
+    num_32bit_values: u32,
+}
+
+#[repr(C)]
+union RootParameterData {
+    constants: RootConstants,
+    raw: [u64; 2],
+}
+
+#[repr(C)]
+struct RootParameter {
+    parameter_type: i32,
+    data: RootParameterData,
+    shader_visibility: i32,
+}
+
+#[repr(C)]
+struct RootSignatureDesc {
+    parameter_count: u32,
+    parameters: *const RootParameter,
+    static_sampler_count: u32,
+    static_samplers: *const c_void,
+    flags: i32,
+}
 
 const D3D12_COMMAND_LIST_TYPE_DIRECT: i32 = 0;
 
@@ -155,6 +217,11 @@ fn d3d12_warp_command_list_close_reset_and_topology() {
         eprintln!("skipped: D3D12CreateDevice entrypoint is unavailable");
         return;
     };
+    let Some(serialize_root_signature_address) = d3d12.proc(b"D3D12SerializeRootSignature\0")
+    else {
+        eprintln!("skipped: D3D12SerializeRootSignature export is unavailable");
+        return;
+    };
     let Some(dxgi) = Module::load(b"dxgi.dll\0") else {
         eprintln!("skipped: optional dxgi.dll is unavailable");
         return;
@@ -166,6 +233,9 @@ fn d3d12_warp_command_list_close_reset_and_topology() {
 
     // SAFETY: both addresses are exports with the documented Windows system ABI.
     let create_d3d12: CreateD3d12 = unsafe { transmute(create_d3d12_address) };
+    // SAFETY: this export has D3D12SerializeRootSignature's d3d12.h signature.
+    let serialize_root_signature: SerializeRootSignature =
+        unsafe { transmute(serialize_root_signature_address) };
     // SAFETY: the export has the documented CreateDXGIFactory1 signature.
     let create_factory: CreateFactory = unsafe { transmute(create_factory_address) };
 
@@ -205,6 +275,78 @@ fn d3d12_warp_command_list_close_reset_and_topology() {
     // ID3D12Device::CreateCommandAllocator is slot 9. Its d3d12.h signature is
     // (D3D12_COMMAND_LIST_TYPE, REFIID, void **); DIRECT is enum value 0.
     let device_vtable = unsafe { *(device.as_ptr() as *mut *const *const c_void) };
+    assert_eq!(size_of::<RootConstants>(), 12);
+    assert_eq!(size_of::<RootParameterData>(), 16);
+    assert_eq!(size_of::<RootParameter>(), 32);
+    assert_eq!(offset_of!(RootParameter, data), 8);
+    assert_eq!(size_of::<RootSignatureDesc>(), 40);
+    let root_parameter = RootParameter {
+        parameter_type: 1, // D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS
+        data: RootParameterData {
+            constants: RootConstants {
+                shader_register: 0,
+                register_space: 0,
+                num_32bit_values: 1,
+            },
+        },
+        shader_visibility: 0, // D3D12_SHADER_VISIBILITY_ALL
+    };
+    let root_signature_desc = RootSignatureDesc {
+        parameter_count: 1,
+        parameters: &root_parameter,
+        static_sampler_count: 0,
+        static_samplers: ptr::null(),
+        flags: 0, // D3D12_ROOT_SIGNATURE_FLAGS_NONE
+    };
+    let mut serialized_root_signature = ComPtr::null();
+    let mut serialization_errors = ComPtr::null();
+    let hr = unsafe {
+        serialize_root_signature(
+            &root_signature_desc,
+            1, // D3D_ROOT_SIGNATURE_VERSION_1
+            serialized_root_signature.as_mut_ptr(),
+            serialization_errors.as_mut_ptr(),
+        )
+    };
+    assert_eq!(
+        hr, S_OK,
+        "D3D12SerializeRootSignature failed: HRESULT {hr:#010x}"
+    );
+    assert!(
+        !serialized_root_signature.is_null(),
+        "D3D12SerializeRootSignature returned no blob"
+    );
+    let serialized_blob_vtable =
+        unsafe { *(serialized_root_signature.as_ptr() as *mut *const *const c_void) };
+    let get_buffer_pointer: GetBufferPointer = unsafe { transmute(*serialized_blob_vtable.add(3)) };
+    let get_buffer_size: GetBufferSize = unsafe { transmute(*serialized_blob_vtable.add(4)) };
+    let root_signature_bytes = unsafe { get_buffer_pointer(serialized_root_signature.as_ptr()) };
+    let root_signature_size = unsafe { get_buffer_size(serialized_root_signature.as_ptr()) };
+    assert!(
+        !root_signature_bytes.is_null() && root_signature_size > 0,
+        "D3D12SerializeRootSignature returned an empty blob"
+    );
+    let create_root_signature: CreateRootSignature = unsafe { transmute(*device_vtable.add(16)) };
+    let mut root_signature = ComPtr::null();
+    let hr = unsafe {
+        create_root_signature(
+            device.as_ptr(),
+            0,
+            root_signature_bytes,
+            root_signature_size,
+            &IID_D3D12_ROOT_SIGNATURE,
+            root_signature.as_mut_ptr(),
+        )
+    };
+    assert_eq!(
+        hr, S_OK,
+        "ID3D12Device::CreateRootSignature failed: HRESULT {hr:#010x}"
+    );
+    assert!(
+        !root_signature.is_null(),
+        "CreateRootSignature returned null"
+    );
+
     // SAFETY: slot 9 is CreateCommandAllocator in ID3D12Device's d3d12.h vtable.
     let create_command_allocator: CreateCommandAllocator =
         unsafe { transmute(*device_vtable.add(9)) };
@@ -323,6 +465,14 @@ fn d3d12_warp_command_list_close_reset_and_topology() {
     // IASetIndexBuffer 43, and OMSetRenderTargets 46.
     let set_compute_root_signature: SetRootSignature =
         unsafe { transmute(*command_list_vtable.add(29)) };
+    let set_compute_root_32bit_constant: SetComputeRoot32BitConstant =
+        unsafe { transmute(*command_list_vtable.add(33)) };
+    let set_compute_root_32bit_constants: SetComputeRoot32BitConstants =
+        unsafe { transmute(*command_list_vtable.add(35)) };
+    let set_graphics_root_32bit_constant: SetGraphicsRoot32BitConstant =
+        unsafe { transmute(*command_list_vtable.add(34)) };
+    let set_graphics_root_32bit_constants: SetGraphicsRoot32BitConstants =
+        unsafe { transmute(*command_list_vtable.add(36)) };
     let set_graphics_root_signature: SetRootSignature =
         unsafe { transmute(*command_list_vtable.add(30)) };
     let ia_set_index_buffer: IaSetIndexBuffer = unsafe { transmute(*command_list_vtable.add(43)) };
@@ -397,6 +547,30 @@ fn d3d12_warp_command_list_close_reset_and_topology() {
     unsafe { ia_set_index_buffer(command_list.as_ptr(), ptr::null()) };
     unsafe { set_graphics_root_signature(command_list.as_ptr(), ptr::null_mut()) };
     unsafe { set_compute_root_signature(command_list.as_ptr(), ptr::null_mut()) };
+    // Bind the valid one-constant compute root signature, then update its
+    // single 32-bit value. Recording root state does not require a PSO or dispatch.
+    unsafe {
+        set_compute_root_signature(command_list.as_ptr(), root_signature.as_ptr());
+        set_compute_root_32bit_constant(command_list.as_ptr(), 0, 0x1234_5678, 0);
+        let root_constant_values = [0x8765_4321_u32];
+        set_compute_root_32bit_constants(
+            command_list.as_ptr(),
+            0,
+            root_constant_values.len() as u32,
+            root_constant_values.as_ptr().cast(),
+            0,
+        );
+        set_graphics_root_signature(command_list.as_ptr(), root_signature.as_ptr());
+        set_graphics_root_32bit_constant(command_list.as_ptr(), 0, 0x2468_ace0, 0);
+        let graphics_root_constant_values = [0x1357_9bdf_u32];
+        set_graphics_root_32bit_constants(
+            command_list.as_ptr(),
+            0,
+            graphics_root_constant_values.len() as u32,
+            graphics_root_constant_values.as_ptr().cast(),
+            0,
+        );
+    }
     // With zero render targets, a null RTV array means no render targets; a null
     // DSV means no depth-stencil target. FALSE selects the non-contiguous form.
     // SAFETY: both optional arrays are null exactly where the docs permit it.
