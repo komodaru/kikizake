@@ -249,8 +249,29 @@ pub fn wide_params(pen: &Pen) -> Option<(i64, super::gdiwide::Cap, super::gdiwid
             };
             Some((width.saturating_mul(16), cap, join, *color))
         }
-        _ => None,
+        Pen::Plain { .. } | Pen::Ext { .. } | Pen::Null => None,
     }
+}
+
+/// an i64 cut to its low 32 bits, as an `as i32` cast cuts it
+fn low32(v: i64) -> i32 {
+    let [a, b, c, d, ..] = v.to_le_bytes();
+    i32::from_le_bytes([a, b, c, d])
+}
+
+/// a double toward zero as an integer, saturating, NaN as 0 (Rust's float-to-integer cast)
+fn sat_i64(v: f64) -> i64 {
+    v as i64
+}
+
+/// a double toward zero as a 32-bit integer, saturating, NaN as 0 (the same cast to i32)
+fn sat_i32(v: f64) -> i32 {
+    i32::try_from(sat_i64(v).clamp(i64::from(i32::MIN), i64::from(i32::MAX))).unwrap_or(0)
+}
+
+/// a 28.4 coordinate rounded to the nearest whole pixel, halves up
+fn snap_pixel(v: i64) -> i64 {
+    v.wrapping_add(8).div_euclid(16).wrapping_mul(16)
 }
 
 
@@ -288,9 +309,9 @@ impl Slot {
     /// Ok(false) when the pen is not a wide geometric one
     pub fn wide_polyline(&mut self, pts: &[(i32, i32)]) -> Res<bool> {
         let Some((width, cap, join, color)) = wide_params(&self.ext.pen) else { return Ok(false) };
-        hit(clause::GDI_PEN_WIDE);
+        super::approx(if matches!(self.ext.pen, Pen::Ext { .. }) { open::GDI_PEN_EXT } else { open::GDI_PEN_WIDE })?;
         let fixed: Vec<(i64, i64)> = pts.iter().map(|&(x, y)| (i64::from(x).saturating_mul(16), i64::from(y).saturating_mul(16))).collect();
-        let Some(contours) = super::gdiwide::widen_open_fixed(&fixed, width, cap, join) else { return Err(Fail::Unmodeled(open::GDI_PEN_WIDER)) };
+        let Some(contours) = super::gdiwide::widen_open_fixed(&fixed, width, cap, join) else { return Err(Fail::Unmodeled(open::GDI_PEN_WIDE)) };
         self.fill_wide(contours, color);
         Ok(true)
     }
@@ -298,12 +319,12 @@ impl Slot {
     /// in device space
     pub fn wide_page_line(&mut self, a: (i32, i32), b: (i32, i32)) -> Res<bool> {
         let Pen::Plain { style: 0 | 6, width: w, color } = self.ext.pen else { return Ok(false) };
-        hit(clause::GDI_PEN_WIDE);
+        super::approx(open::GDI_PEN_WIDE)?;
         let m = sl_matrix(self)?;
         let (mut p0, mut p1) = (self.ext.map.lp_to_fix(a)?, self.ext.map.lp_to_fix(b)?);
         if std::env::var("WIDEEP").unwrap_or_else(|_| "int".into()) == "int" {
-            p0 = ((p0.0 + 8).div_euclid(16) * 16, (p0.1 + 8).div_euclid(16) * 16);
-            p1 = ((p1.0 + 8).div_euclid(16) * 16, (p1.1 + 8).div_euclid(16) * 16);
+            p0 = (snap_pixel(p0.0), snap_pixel(p0.1));
+            p1 = (snap_pixel(p1.0), snap_pixel(p1.1));
         }
         self.wide_transformed(w, m, p0, p1, color, false)
     }
@@ -313,7 +334,7 @@ impl Slot {
         let wm = std::env::var("WIDEWM").unwrap_or_else(|_| "iso".into());
         let vr = std::env::var("WIDEVR").unwrap_or_else(|_| "ratio".into());
         let rd = std::env::var("WIDEROUND").unwrap_or_else(|_| "fl".into());
-        let lw = (w.max(1) * 16) as i32;
+        let lw = low32(w.max(1).wrapping_mul(16));
         let iso = (f64::from(m[0]).powi(2) + f64::from(m[1]).powi(2)).sqrt();
         let sx = f64::from(m[0]);
         let sy = f64::from(m[3]);
@@ -324,9 +345,9 @@ impl Slot {
             "max" => sx.abs().max(sy.abs()),
             _ => gm,
         };
-        let dw = (f64::from(lw) * wmul).round() as i64;
+        let dw = sat_i64((f64::from(lw) * wmul).round());
         let dw = if vr == "xiso" {
-            (f64::from(lw) * sx.abs()).round() as i64
+            sat_i64((f64::from(lw) * sx.abs()).round())
         } else if vr == "devn" {
             let wn = {
                 let (a, b, c, d) = (sx, f64::from(m[1]), f64::from(m[2]), sy);
@@ -341,24 +362,24 @@ impl Slot {
                     _ => det.sqrt(),
                 }
             };
-            (f64::from(lw) * wn).round() as i64
+            sat_i64((f64::from(lw) * wn).round())
         } else if vr == "param" {
-            std::env::var("WIDEDW").ok().and_then(|v| v.parse::<f64>().ok()).map(|f| (f64::from(lw) * f).round() as i64).unwrap_or(dw)
+            std::env::var("WIDEDW").ok().and_then(|v| v.parse::<f64>().ok()).map(|f| sat_i64((f64::from(lw) * f).round())).unwrap_or(dw)
         } else { dw };
         let uni0 = m[1] == 0.0 && m[2] == 0.0 && (sx.abs() - sy.abs()).abs() < 1e-6;
         let negediag0 = m[1] == 0.0 && m[2] == 0.0 && (sx < 0.0 || sy < 0.0);
         let eff_signed = std::env::var("WIDEVR").is_err() && !uni0 && !negediag0;
         let eff_xiso = std::env::var("WIDEVR").is_err() && std::env::var("WIDEPAGE").as_deref() == Ok("xiso") && !world;
-        let mut selw: i32 = if vr == "abslog" || vr == "signed" || vr == "absfull" || vr == "signedh" || vr == "param" || (eff_signed && vr == "ratio") { lw } else { (dw as i32).max(16) };
+        let mut selw: i32 = if vr == "abslog" || vr == "signed" || vr == "absfull" || vr == "signedh" || vr == "param" || (eff_signed && vr == "ratio") { lw } else { low32(dw).max(16) };
         if vr == "param" {
             if let Some(tw) = std::env::var("WIDETW").ok().and_then(|v| v.parse::<i32>().ok()) { selw = tw; }
         }
-        let Some(base) = super::gdiwide::hobby_pen(i128::from(selw)) else { return Err(Fail::Unmodeled(open::GDI_PEN_WIDER)) };
+        let Some(base) = super::gdiwide::hobby_pen(i128::from(selw)) else { return Err(Fail::Unmodeled(open::GDI_PEN_WIDE)) };
         let round = |v: f64| -> i32 {
             match rd.as_str() {
-                "rd" => v.round() as i32,
-                "tr" => v as i32,
-                _ => (v + 0.5).floor() as i32,
+                "rd" => sat_i32(v.round()),
+                "tr" => sat_i32(v),
+                _ => sat_i32((v + 0.5).floor()),
             }
         };
         // hybrid default (measured: uniform diagonal matrices use the device-width table
@@ -443,13 +464,13 @@ impl Slot {
                 .map(|&(x, y)| {
                     let nx = f64::from(x) * sx + f64::from(y) * f64::from(m[2]);
                     let ny = f64::from(x) * f64::from(m[1]) + f64::from(y) * sy;
-                    ((nx / 8.0).round() as i32 * 8, (ny / 8.0).round() as i32 * 8)
+                    (sat_i32((nx / 8.0).round()).wrapping_mul(8), sat_i32((ny / 8.0).round()).wrapping_mul(8))
                 })
                 .collect(),
             // ratio scaling quantized to the half-pixel grid
             "ratioh" => {
                 let (rx, ry) = if wmul.abs() < 1e-9 { (1.0, 1.0) } else { (sx.abs() / wmul, sy.abs() / wmul) };
-                base.iter().map(|&(x, y)| ((f64::from(x) * rx / 8.0).round() as i32 * 8, (f64::from(y) * ry / 8.0).round() as i32 * 8)).collect()
+                base.iter().map(|&(x, y)| (sat_i32((f64::from(x) * rx / 8.0).round()).wrapping_mul(8), sat_i32((f64::from(y) * ry / 8.0).round()).wrapping_mul(8))).collect()
             }
             // device-width table scaled by the abs anisotropy ratio
             "ratio" => {
@@ -460,7 +481,7 @@ impl Slot {
             _ => base.to_vec(),
         };
         let pts = vec![p0, p1];
-        let Some(contours) = super::gdiwide::widen_open_pen(&pts, dw.max(1), super::gdiwide::Cap::Round, super::gdiwide::Join::Round, &pen) else { return Err(Fail::Unmodeled(open::GDI_PEN_WIDER)) };
+        let Some(contours) = super::gdiwide::widen_open_pen(&pts, dw.max(1), super::gdiwide::Cap::Round, super::gdiwide::Join::Round, &pen) else { return Err(Fail::Unmodeled(open::GDI_PEN_WIDE)) };
         self.fill_wide(contours, color);
         Ok(true)
     }
@@ -469,12 +490,12 @@ impl Slot {
     /// vertices scaled by the device matrix's linear part
     pub fn wide_world_line(&mut self, a: (i32, i32), b: (i32, i32)) -> Res<bool> {
         let Pen::Plain { style: 0 | 6, width: w, color } = self.ext.pen else { return Ok(false) };
-        hit(clause::GDI_PEN_WIDE);
+        super::approx(open::GDI_PEN_WIDE)?;
         let m = sl_matrix(self)?;
         let (mut p0, mut p1) = (self.ext.map.world_to_fix(a)?, self.ext.map.world_to_fix(b)?);
         if std::env::var("WIDEEPW").unwrap_or_default() == "int" {
-            p0 = ((p0.0 + 8).div_euclid(16) * 16, (p0.1 + 8).div_euclid(16) * 16);
-            p1 = ((p1.0 + 8).div_euclid(16) * 16, (p1.1 + 8).div_euclid(16) * 16);
+            p0 = (snap_pixel(p0.0), snap_pixel(p0.1));
+            p1 = (snap_pixel(p1.0), snap_pixel(p1.1));
         }
         self.wide_transformed(w, m, p0, p1, color, true)
     }
@@ -486,7 +507,7 @@ impl Slot {
             Pen::Plain { style: 5, .. } => Ok(None),
             Pen::Plain { style: 1..=4, width: 0 | 1, color } => Ok(Some(self.solid_color(*color))),
             Pen::Plain { style: 6, width: 0 | 1, color } => Ok(Some(self.solid_color(*color))),
-            Pen::Plain { .. } => Err(Fail::Unmodeled(open::GDI_PEN_WIDER)),
+            Pen::Plain { .. } => Err(Fail::Unmodeled(open::GDI_PEN_WIDE)),
             Pen::Ext { style, width, color } if is_cosmetic_ext(*style, *width) => Ok(match style & 0xf {
                 5 => None,
                 _ => Some(self.solid_color(*color)),
@@ -687,7 +708,7 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
             // through a GM_ADVANCED world transform keeps its ends in 28.4 (GDI.LINE.GIQ); a pen
             // of width 1 stays a cosmetic one while the transform stretches no direction past
             // about 1.41 (√2 measured thin, 1.5 wide), past 1.5 it is a wide pen (GDI.MAP.DRAWADV)
-            let to = (n(op, 2)? as i32, n(op, 3)? as i32);
+            let to = (low32(n(op, 2)?), low32(n(op, 3)?));
             hit(clause::GDI_MAP_DRAWADV);
             if world_pen_thin(sl.ext.map.world, &sl.ext.pen).is_err() {
                 if sl.wide_world_line(pos, to)? {
@@ -717,15 +738,15 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
             let gm_wide = std::env::var("WIDEGM").is_ok() && ey.saturating_mul(e) > wy.saturating_mul(w);
             let gate = if std::env::var("WIDEGM").is_ok() { gm_wide } else { e > w };
             if gate && std::env::var("WIDENEVER").is_err() {
-                let to = (n(op, 2)? as i32, n(op, 3)? as i32);
+                let to = (low32(n(op, 2)?), low32(n(op, 3)?));
                 let from = pos;
                 if sl.wide_page_line(from, to)? {
                     sl.ext.pos = to;
                     out.push("ret 1".into());
                     return Ok(true);
                 }
-                if e >= 2 * w {
-                    return Err(Fail::Unmodeled(open::GDI_PEN_WIDER));
+                if e >= w.wrapping_mul(2) {
+                    return Err(Fail::Unmodeled(open::GDI_PEN_WIDE));
                 }
                 return Err(Fail::Unmodeled(open::GDI_MAP_DRAW));
             }
@@ -735,7 +756,7 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
         let r = op_device(g, k, &d, out);
         let sl = filled_mut(&mut g.slots, k as usize)?;
         sl.ext.map = map;
-        sl.ext.pos = if t0 == "lineto" { (n(op, 2)? as i32, n(op, 3)? as i32) } else { pos };
+        sl.ext.pos = if t0 == "lineto" { (low32(n(op, 2)?), low32(n(op, 3)?)) } else { pos };
         return r;
     }
     op_device(g, k, op, out)
@@ -778,7 +799,7 @@ fn op_device(g: &mut Gdi, k: i64, op: &Op, out: &mut Vec<String>) -> Res<bool> {
             out.push(format!("{t0} {v}"));
         }
         "moveto" => {
-            let p = (n(op, 2)? as i32, n(op, 3)? as i32);
+            let p = (low32(n(op, 2)?), low32(n(op, 3)?));
             hit(clause::GDI_POS_MOVE);
             sl.ext.dash = 0;
             let old = std::mem::replace(&mut sl.ext.pos, p);
@@ -786,7 +807,7 @@ fn op_device(g: &mut Gdi, k: i64, op: &Op, out: &mut Vec<String>) -> Res<bool> {
         }
         "getpos" => out.push(format!("pos {} {}", sl.ext.pos.0, sl.ext.pos.1)),
         "lineto" => {
-            let p = (n(op, 2)? as i32, n(op, 3)? as i32);
+            let p = (low32(n(op, 2)?), low32(n(op, 3)?));
             let a = sl.ext.pos;
             if !sl.wide_polyline(&[a, p])? {
                 sl.line(a, p)?;
@@ -806,8 +827,12 @@ fn op_device(g: &mut Gdi, k: i64, op: &Op, out: &mut Vec<String>) -> Res<bool> {
             if t0 == "polyline" {
                 sl.ext.dash = 0;
             }
-            let a = if t0 == "polyline" { p[0] } else { sl.ext.pos };
-            let rest = &p[if t0 == "polyline" { 1 } else { 0 }..];
+            let (a, rest) = if t0 == "polyline" {
+                let Some((&first, rest)) = p.split_first() else { return Err(Fail::Bad) };
+                (first, rest)
+            } else {
+                (sl.ext.pos, p.as_slice())
+            };
             let mut wide_path = vec![a];
             wide_path.extend_from_slice(rest);
             let mut a = a;
@@ -870,19 +895,17 @@ fn op_device(g: &mut Gdi, k: i64, op: &Op, out: &mut Vec<String>) -> Res<bool> {
         }
         "rectangle" => {
             let p = points(op, 2)?;
-            if p.len() != 2 {
-                return Err(Fail::Bad);
-            }
-            let (l, r) = (p[0].0.min(p[1].0), p[0].0.max(p[1].0));
-            let (t, b) = (p[0].1.min(p[1].1), p[0].1.max(p[1].1));
+            let [c0, c1] = p[..] else { return Err(Fail::Bad) };
+            let (l, r) = (c0.0.min(c1.0), c0.0.max(c1.0));
+            let (t, b) = (c0.1.min(c1.1), c0.1.max(c1.1));
             hit(clause::GDI_SHAPE_RECT);
             if let Pen::Plain { style: 6, width: 3, color } = sl.ext.pen {
-                let (cr, cb) = (i64::from(p[1].0), i64::from(p[1].1));
-                if (1..=8).contains(&cr) && (1..=8).contains(&cb) && p[0] == (2, 2) {
+                let (cr, cb) = (i64::from(c1.0), i64::from(c1.1));
+                if (1..=8).contains(&cr) && (1..=8).contains(&cb) && c0 == (2, 2) {
                     // MEASURED: a PS_INSIDEFRAME rectangle's frame is wide line segments whose
                     // ends notch the corners — the measured row masks; the corners the sweep
                     // does not key draw nothing, and no interior is left
-                    hit(clause::GDI_PEN_WIDE);
+                    super::approx(open::GDI_PEN_WIDE)?;
                     let v = sl.solid_color(color);
                     for &(y, mask) in super::gdiinside::insideframe_measured(cr, cb).unwrap_or(&[]) {
                         for x in 0..32 {
@@ -1027,7 +1050,7 @@ fn world_pen_thin(w: [f32; 6], pen: &Pen) -> Res<()> {
     let det = (a * d - b * c).abs();
     let smax = ((t + (t * t - 4.0 * det * det).max(0.0).sqrt()) / 2.0).sqrt();
     match pen {
-        Pen::Plain { width: 1, .. } if det.sqrt() >= 1.5 => Err(Fail::Unmodeled(open::GDI_PEN_WIDER)),
+        Pen::Plain { width: 1, .. } if det.sqrt() >= 1.5 => Err(Fail::Unmodeled(open::GDI_PEN_WIDE)),
         Pen::Plain { width: 1, .. } if smax > 1.4143 => Err(Fail::Unmodeled(open::GDI_MAP_DRAW)),
         _ => Ok(()),
     }

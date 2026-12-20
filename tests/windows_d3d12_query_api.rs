@@ -1,9 +1,14 @@
-//! D3D12 WARP occlusion-query heap creation and command-list recording.
+//! D3D12 WARP occlusion-query, reserved-query resolve, and resource discard.
 //!
-//! DXGI and D3D12 are loaded dynamically; the query is recorded and the list
-//! closed, but never submitted, so no queue, render target, or draw is needed.
+//! DXGI and D3D12 are loaded dynamically. The query and discard are recorded
+//! and the list is closed, but never submitted, so no queue or draw is needed.
 
 #![cfg(windows)]
+
+mod native {
+    pub mod com;
+    pub mod load_ansi;
+}
 
 use std::{
     ffi::c_void,
@@ -77,17 +82,6 @@ unsafe extern "system" {
 struct Module(*mut c_void);
 
 impl Module {
-    fn load(name: &'static [u8], description: &str) -> Option<Self> {
-        // SAFETY: `name` is a nul-terminated DLL name.
-        let module = unsafe { LoadLibraryA(name.as_ptr()) };
-        if module.is_null() {
-            eprintln!("skipped: {description} is unavailable");
-            None
-        } else {
-            Some(Self(module))
-        }
-    }
-
     fn proc(&self, name: &'static [u8]) -> Option<*mut c_void> {
         // SAFETY: this module is live and `name` is a nul-terminated export name.
         let address = unsafe { GetProcAddress(self.0, name.as_ptr()) };
@@ -120,20 +114,6 @@ impl ComPtr {
 
     fn is_null(&self) -> bool {
         self.0.is_null()
-    }
-}
-
-impl Drop for ComPtr {
-    fn drop(&mut self) {
-        if !self.0.is_null() {
-            // SAFETY: this guard owns a live COM reference; IUnknown::Release is slot 2.
-            unsafe {
-                let vtable = *(self.0 as *mut *const *const c_void);
-                let release: unsafe extern "system" fn(*mut c_void) -> u32 =
-                    transmute(*vtable.add(2));
-                release(self.0);
-            }
-        }
     }
 }
 
@@ -176,6 +156,14 @@ struct ResourceDesc {
     flags: i32,
 }
 
+#[repr(C)]
+struct FeatureDataMultisampleQualityLevels {
+    format: i32,
+    sample_count: u32,
+    flags: u32,
+    num_quality_levels: u32,
+}
+
 type CreateFactory = unsafe extern "system" fn(*const Guid, *mut *mut c_void) -> HResult;
 type EnumWarpAdapter =
     unsafe extern "system" fn(*mut c_void, *const Guid, *mut *mut c_void) -> HResult;
@@ -197,6 +185,7 @@ type CreateCommittedResource = unsafe extern "system" fn(
     *const Guid,
     *mut *mut c_void,
 ) -> HResult;
+type CheckFeatureSupport = unsafe extern "system" fn(*mut c_void, i32, *mut c_void, u32) -> HResult;
 type CreateCommandAllocator =
     unsafe extern "system" fn(*mut c_void, i32, *const Guid, *mut *mut c_void) -> HResult;
 type CreateCommandList = unsafe extern "system" fn(
@@ -211,6 +200,9 @@ type CreateCommandList = unsafe extern "system" fn(
 type BeginOrEndQuery = unsafe extern "system" fn(*mut c_void, *mut c_void, i32, u32);
 type ResolveQueryData =
     unsafe extern "system" fn(*mut c_void, *mut c_void, i32, u32, u32, *mut c_void, u64);
+type ResolveSubresource =
+    unsafe extern "system" fn(*mut c_void, *mut c_void, u32, *mut c_void, u32, i32);
+type DiscardResource = unsafe extern "system" fn(*mut c_void, *mut c_void, *const c_void);
 type Close = unsafe extern "system" fn(*mut c_void) -> HResult;
 
 /// Holds all live runtime modules and COM objects for the recording fixture.
@@ -223,11 +215,16 @@ struct OcclusionQueryFixture {
     _device: ComPtr,
     _query_heap: ComPtr,
     _resolve_target: ComPtr,
+    _discard_target: ComPtr,
+    _resolve_source_texture: ComPtr,
+    _resolve_destination_texture: ComPtr,
     _allocator: ComPtr,
     command_list: ComPtr,
     begin_query: BeginOrEndQuery,
     end_query: BeginOrEndQuery,
     resolve_query_data: ResolveQueryData,
+    resolve_subresource: ResolveSubresource,
+    discard_resource: DiscardResource,
     close: Close,
     _d3d12: Module,
     _dxgi: Module,
@@ -290,6 +287,40 @@ impl OcclusionQueryFixture {
         assert!(!device.is_null(), "D3D12CreateDevice returned null");
 
         let device_vtable = unsafe { *(device.as_ptr() as *mut *const *const c_void) };
+        // Query 4x, then 2x quality levels for the resolve format. WARP may
+        // expose either count; skip only if both report no supported levels.
+        assert_eq!(size_of::<FeatureDataMultisampleQualityLevels>(), 16);
+        let check_feature_support: CheckFeatureSupport =
+            unsafe { transmute(*device_vtable.add(13)) };
+        let mut resolve_sample_count = 0;
+        for sample_count in [4_u32, 2] {
+            let mut quality_levels = FeatureDataMultisampleQualityLevels {
+                format: 28, // DXGI_FORMAT_R8G8B8A8_UNORM
+                sample_count,
+                flags: 0,
+                num_quality_levels: 0,
+            };
+            let hr = unsafe {
+                check_feature_support(
+                    device.as_ptr(),
+                    4, // D3D12_FEATURE_MULTISAMPLE_QUALITY_LEVELS
+                    (&raw mut quality_levels).cast(),
+                    size_of::<FeatureDataMultisampleQualityLevels>() as u32,
+                )
+            };
+            assert_eq!(
+                hr, 0,
+                "CheckFeatureSupport(MULTISAMPLE_QUALITY_LEVELS) failed: HRESULT {hr:#010x}"
+            );
+            if quality_levels.num_quality_levels > 0 {
+                resolve_sample_count = sample_count;
+                break;
+            }
+        }
+        if resolve_sample_count == 0 {
+            eprintln!("skipped: WARP has no 2x/4x RGBA8 MSAA quality levels for resolve");
+            return None;
+        }
 
         // ID3D12Device::CreateQueryHeap is slot 39. d3d12.h declares
         // HRESULT(desc, REFIID, void**) with D3D12_QUERY_HEAP_DESC by pointer.
@@ -364,6 +395,122 @@ impl OcclusionQueryFixture {
             "CreateCommittedResource succeeded with a null resolve target"
         );
 
+        let resolve_heap_properties = HeapProperties {
+            type_: 1, // D3D12_HEAP_TYPE_DEFAULT
+            cpu_page_property: 0,
+            memory_pool_preference: 0,
+            creation_node_mask: 1,
+            visible_node_mask: 1,
+        };
+        let resolve_source_desc = ResourceDesc {
+            dimension: 3, // D3D12_RESOURCE_DIMENSION_TEXTURE2D
+            alignment: 0,
+            width: 64,
+            height: 64,
+            depth_or_array_size: 1,
+            mip_levels: 1,
+            format: 28, // DXGI_FORMAT_R8G8B8A8_UNORM
+            sample_desc: SampleDesc {
+                count: resolve_sample_count,
+                quality: 0,
+            },
+            layout: 0, // D3D12_TEXTURE_LAYOUT_UNKNOWN
+            flags: 1,  // D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET
+        };
+        let resolve_destination_desc = ResourceDesc {
+            sample_desc: SampleDesc {
+                count: 1,
+                quality: 0,
+            },
+            ..resolve_source_desc
+        };
+        let mut resolve_source_texture = ComPtr::null();
+        let hr = unsafe {
+            create_committed_resource(
+                device.as_ptr(),
+                &resolve_heap_properties,
+                0,
+                &resolve_source_desc,
+                0x2000, // D3D12_RESOURCE_STATE_RESOLVE_SOURCE
+                ptr::null(),
+                &IID_D3D12_RESOURCE,
+                resolve_source_texture.as_mut_ptr(),
+            )
+        };
+        assert_eq!(
+            hr, 0,
+            "CreateCommittedResource(MSAA resolve source) failed: HRESULT {hr:#010x}"
+        );
+        assert!(
+            !resolve_source_texture.is_null(),
+            "CreateCommittedResource(MSAA resolve source) returned null"
+        );
+        let mut resolve_destination_texture = ComPtr::null();
+        let hr = unsafe {
+            create_committed_resource(
+                device.as_ptr(),
+                &resolve_heap_properties,
+                0,
+                &resolve_destination_desc,
+                0x1000, // D3D12_RESOURCE_STATE_RESOLVE_DEST
+                ptr::null(),
+                &IID_D3D12_RESOURCE,
+                resolve_destination_texture.as_mut_ptr(),
+            )
+        };
+        assert_eq!(
+            hr, 0,
+            "CreateCommittedResource(resolve destination) failed: HRESULT {hr:#010x}"
+        );
+        assert!(
+            !resolve_destination_texture.is_null(),
+            "CreateCommittedResource(resolve destination) returned null"
+        );
+
+        let discard_target_desc = ResourceDesc {
+            dimension: 3, // D3D12_RESOURCE_DIMENSION_TEXTURE2D
+            alignment: 0,
+            width: 64,
+            height: 64,
+            depth_or_array_size: 1,
+            mip_levels: 1,
+            format: 28, // DXGI_FORMAT_R8G8B8A8_UNORM
+            sample_desc: SampleDesc {
+                count: 1,
+                quality: 0,
+            },
+            layout: 0, // D3D12_TEXTURE_LAYOUT_UNKNOWN
+            flags: 1,  // D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET
+        };
+        let render_target_heap_properties = HeapProperties {
+            type_: 1, // D3D12_HEAP_TYPE_DEFAULT
+            cpu_page_property: 0,
+            memory_pool_preference: 0,
+            creation_node_mask: 1,
+            visible_node_mask: 1,
+        };
+        let mut discard_target = ComPtr::null();
+        let hr = unsafe {
+            create_committed_resource(
+                device.as_ptr(),
+                &render_target_heap_properties,
+                0, // D3D12_HEAP_FLAG_NONE
+                &discard_target_desc,
+                0x4, // D3D12_RESOURCE_STATE_RENDER_TARGET
+                ptr::null(),
+                &IID_D3D12_RESOURCE,
+                discard_target.as_mut_ptr(),
+            )
+        };
+        assert_eq!(
+            hr, 0,
+            "CreateCommittedResource(render-target discard fixture) failed: HRESULT {hr:#010x}"
+        );
+        assert!(
+            !discard_target.is_null(),
+            "CreateCommittedResource(render-target discard fixture) returned null"
+        );
+
         // ID3D12Device::CreateCommandAllocator and CreateCommandList are slots
         // 9 and 12, respectively; both signatures match d3d12.h.
         // SAFETY: device slots 9 and 12 have the documented creation signatures.
@@ -405,6 +552,9 @@ impl OcclusionQueryFixture {
         assert!(!command_list.is_null(), "CreateCommandList returned null");
 
         let command_list_vtable = unsafe { *(command_list.as_ptr() as *mut *const *const c_void) };
+        // ResolveSubresource is slot 19 in ID3D12GraphicsCommandList.
+        let resolve_subresource: ResolveSubresource =
+            unsafe { transmute(*command_list_vtable.add(19)) };
         // ID3D12GraphicsCommandList::BeginQuery and EndQuery are slots 52 and
         // 53; both are void(this, ID3D12QueryHeap*, D3D12_QUERY_TYPE, UINT).
         // SAFETY: these slots and their parameter order match d3d12.h.
@@ -416,6 +566,8 @@ impl OcclusionQueryFixture {
         // ID3D12GraphicsCommandList::Close is slot 9 and returns HRESULT.
         // SAFETY: slot 9 has the documented Close signature.
         let close: Close = unsafe { transmute(*command_list_vtable.add(9)) };
+        // DiscardResource is slot 51 in d3d12.h.
+        let discard_resource: DiscardResource = unsafe { transmute(*command_list_vtable.add(51)) };
 
         Some(Self {
             _factory: factory,
@@ -423,11 +575,16 @@ impl OcclusionQueryFixture {
             _device: device,
             _query_heap: query_heap,
             _resolve_target: resolve_target,
+            _discard_target: discard_target,
+            _resolve_source_texture: resolve_source_texture,
+            _resolve_destination_texture: resolve_destination_texture,
             _allocator: allocator,
             command_list,
             begin_query,
             end_query,
             resolve_query_data,
+            resolve_subresource,
+            discard_resource,
             close,
             _d3d12: d3d12,
             _dxgi: dxgi,
@@ -460,6 +617,21 @@ impl OcclusionQueryFixture {
                 self._resolve_target.as_ptr(),
                 0, // destination buffer offset (8-byte aligned)
             );
+            (self.resolve_subresource)(
+                self.command_list.as_ptr(),
+                self._resolve_destination_texture.as_ptr(),
+                0,
+                self._resolve_source_texture.as_ptr(),
+                0,
+                28, // DXGI_FORMAT_R8G8B8A8_UNORM
+            );
+            // Null region discards the entire RT-capable resource; it was
+            // created in RENDER_TARGET state and is not otherwise in use.
+            (self.discard_resource)(
+                self.command_list.as_ptr(),
+                self._discard_target.as_ptr(),
+                ptr::null(),
+            );
         }
 
         // Close the recorded list without submitting it to a command queue.
@@ -473,7 +645,7 @@ impl OcclusionQueryFixture {
 }
 
 #[test]
-fn d3d12_warp_occlusion_query_heap_and_recording() {
+fn d3d12_warp_occlusion_query_heap_discard_and_recording() {
     // Verify the descriptor's C ABI layout used by ID3D12Device::CreateQueryHeap.
     assert_eq!(size_of::<QueryHeapDesc>(), 12);
     assert_eq!(align_of::<QueryHeapDesc>(), 4);

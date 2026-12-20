@@ -5,6 +5,11 @@
 
 #![cfg(windows)]
 
+mod native {
+    pub mod dxc_blob;
+}
+use native::dxc_blob::{assert_blob_contents, assert_encoding};
+
 use std::{
     ffi::{c_char, c_void},
     marker::PhantomData,
@@ -183,32 +188,6 @@ unsafe fn create_pinned_blob<'a>(
         com: ComPtr(raw),
         _input: PhantomData,
     }
-}
-
-unsafe fn assert_encoding(blob: *mut c_void, expected_code_page: u32) {
-    // IDxcBlobEncoding::GetEncoding follows the two IDxcBlob methods (slot 5).
-    type GetEncoding = unsafe extern "system" fn(*mut c_void, *mut i32, *mut u32) -> i32;
-    let get_encoding: GetEncoding = unsafe { method(blob, 5) };
-    let mut known = 0;
-    let mut code_page = 0;
-    let status = unsafe { get_encoding(blob, &mut known, &mut code_page) };
-    assert_hresult(status, "IDxcBlobEncoding::GetEncoding");
-    assert_ne!(known, 0, "blob encoding was not reported as known");
-    assert_eq!(code_page, expected_code_page);
-}
-
-unsafe fn assert_blob_contents(blob: *mut c_void, expected: &[u8]) {
-    // IDxcBlob::GetBufferPointer/GetBufferSize are slots 3 and 4.
-    type GetBufferPointer = unsafe extern "system" fn(*mut c_void) -> *const c_void;
-    type GetBufferSize = unsafe extern "system" fn(*mut c_void) -> usize;
-    let get_pointer: GetBufferPointer = unsafe { method(blob, 3) };
-    let get_size: GetBufferSize = unsafe { method(blob, 4) };
-    let pointer = unsafe { get_pointer(blob) };
-    let size = unsafe { get_size(blob) };
-    assert_eq!(size, expected.len(), "blob buffer size differs");
-    assert!(!pointer.is_null(), "blob has a null buffer pointer");
-    let actual = unsafe { std::slice::from_raw_parts(pointer.cast::<u8>(), size) };
-    assert_eq!(actual, expected, "blob buffer bytes differ");
 }
 
 #[test]

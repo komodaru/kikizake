@@ -5,6 +5,12 @@
 
 #![cfg(windows)]
 
+mod native {
+    pub mod com;
+}
+// (native::com is the Drop of a ComPtr)
+use ComOut as ComPtr;
+
 use std::ffi::c_void;
 use std::mem::MaybeUninit;
 use std::mem::transmute;
@@ -97,6 +103,7 @@ unsafe extern "system" {
     fn LoadLibraryA(name: *const u8) -> *mut c_void;
     fn GetProcAddress(module: *mut c_void, name: *const u8) -> *mut c_void;
     fn FreeLibrary(module: *mut c_void) -> i32;
+    fn CloseHandle(handle: *mut c_void) -> i32;
 }
 
 struct Module(*mut c_void);
@@ -141,14 +148,19 @@ impl ComOut {
     }
 }
 
-impl Drop for ComOut {
+struct KernelHandle(*mut c_void);
+
+impl KernelHandle {
+    fn is_non_null(&self) -> bool {
+        !self.0.is_null()
+    }
+}
+
+impl Drop for KernelHandle {
     fn drop(&mut self) {
         if !self.0.is_null() {
             unsafe {
-                let vtable = *(self.0 as *mut *const *const c_void);
-                let release: unsafe extern "system" fn(*mut c_void) -> u32 =
-                    transmute(*vtable.add(2));
-                release(self.0);
+                CloseHandle(self.0);
             }
         }
     }
@@ -182,6 +194,30 @@ struct ResourceDesc {
     sample_desc: SampleDesc,
     layout: i32,
     flags: i32,
+}
+
+#[repr(C)]
+struct PackedMipInfo {
+    num_standard_mips: u8,
+    num_packed_mips: u8,
+    num_tiles_for_packed_mips: u32,
+    start_tile_index_in_overall_resource: u32,
+}
+
+#[repr(C)]
+struct TileShape {
+    width_in_texels: u32,
+    height_in_texels: u32,
+    depth_in_texels: u32,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct SubresourceTiling {
+    width_in_tiles: u32,
+    height_in_tiles: u16,
+    depth_in_tiles: u16,
+    start_tile_index_in_overall_resource: u32,
 }
 
 #[repr(C)]
@@ -261,6 +297,18 @@ fn d3d12_resource_description_map_device_heap_and_fence_value() {
         *const Guid,
         *mut *mut c_void,
     ) -> i32;
+    type CreateSharedHandle = unsafe extern "system" fn(
+        *mut c_void,
+        *mut c_void,
+        *const c_void,
+        u32,
+        *const u16,
+        *mut *mut c_void,
+    ) -> i32;
+    type OpenSharedHandle =
+        unsafe extern "system" fn(*mut c_void, *mut c_void, *const Guid, *mut *mut c_void) -> i32;
+    type OpenSharedHandleByName =
+        unsafe extern "system" fn(*mut c_void, *const u16, u32, *mut *mut c_void) -> i32;
     type CreateReservedResource = unsafe extern "system" fn(
         *mut c_void,
         *const ResourceDesc,
@@ -269,6 +317,16 @@ fn d3d12_resource_description_map_device_heap_and_fence_value() {
         *const Guid,
         *mut *mut c_void,
     ) -> i32;
+    type GetResourceTiling = unsafe extern "system" fn(
+        *mut c_void,
+        *mut c_void,
+        *mut u32,
+        *mut PackedMipInfo,
+        *mut TileShape,
+        *mut u32,
+        u32,
+        *mut SubresourceTiling,
+    );
     type CreateFence =
         unsafe extern "system" fn(*mut c_void, u64, u32, *const Guid, *mut *mut c_void) -> i32;
     type GetDeviceRemovedReason = unsafe extern "system" fn(*mut c_void) -> i32;
@@ -531,6 +589,82 @@ fn d3d12_resource_description_map_device_heap_and_fence_value() {
         "CreateReservedResource succeeded with a null texture"
     );
 
+    assert_eq!(std::mem::size_of::<PackedMipInfo>(), 12);
+    assert_eq!(std::mem::size_of::<TileShape>(), 12);
+    assert_eq!(std::mem::size_of::<SubresourceTiling>(), 12);
+    // ID3D12Device::GetResourceTiling is slot 42. First query the aggregate
+    // tiling data and the number of subresource entries with an empty output.
+    let get_resource_tiling: GetResourceTiling = unsafe { transmute(*device_vtable.add(42)) };
+    let mut total_tile_count = 0_u32;
+    let mut packed_mip_info = PackedMipInfo {
+        num_standard_mips: 0,
+        num_packed_mips: 0,
+        num_tiles_for_packed_mips: 0,
+        start_tile_index_in_overall_resource: 0,
+    };
+    let mut tile_shape = TileShape {
+        width_in_texels: 0,
+        height_in_texels: 0,
+        depth_in_texels: 0,
+    };
+    let mut subresource_tiling_count = 0_u32;
+    unsafe {
+        get_resource_tiling(
+            device.as_ptr(),
+            reserved_texture.as_ptr(),
+            &mut total_tile_count,
+            &mut packed_mip_info,
+            &mut tile_shape,
+            &mut subresource_tiling_count,
+            0,
+            ptr::null_mut(),
+        );
+    }
+    assert!(
+        total_tile_count > 0,
+        "GetResourceTiling returned no tiles for the nonempty reserved texture"
+    );
+    assert!(
+        tile_shape.width_in_texels > 0
+            && tile_shape.height_in_texels > 0
+            && tile_shape.depth_in_texels > 0,
+        "GetResourceTiling returned an empty standard tile shape"
+    );
+    if subresource_tiling_count > 0 {
+        let mut subresource_tilings = vec![
+            SubresourceTiling {
+                width_in_tiles: 0,
+                height_in_tiles: 0,
+                depth_in_tiles: 0,
+                start_tile_index_in_overall_resource: 0,
+            };
+            subresource_tiling_count as usize
+        ];
+        let mut returned_count = subresource_tiling_count;
+        unsafe {
+            get_resource_tiling(
+                device.as_ptr(),
+                reserved_texture.as_ptr(),
+                &mut total_tile_count,
+                &mut packed_mip_info,
+                &mut tile_shape,
+                &mut returned_count,
+                0,
+                subresource_tilings.as_mut_ptr(),
+            );
+        }
+        assert!(
+            returned_count > 0,
+            "GetResourceTiling returned an empty tiling array on the filled query"
+        );
+        assert!(
+            subresource_tilings[0].width_in_tiles > 0
+                && subresource_tilings[0].height_in_tiles > 0
+                && subresource_tilings[0].depth_in_tiles > 0,
+            "GetResourceTiling returned an empty first subresource tiling"
+        );
+    }
+
     let heap_properties = HeapProperties {
         type_: 2,                  // D3D12_HEAP_TYPE_UPLOAD
         cpu_page_property: 0,      // D3D12_CPU_PAGE_PROPERTY_UNKNOWN
@@ -573,6 +707,119 @@ fn d3d12_resource_description_map_device_heap_and_fence_value() {
     assert!(
         resource.is_non_null(),
         "CreateCommittedResource succeeded with a null resource"
+    );
+
+    let shared_heap_properties = HeapProperties {
+        type_: 1, // D3D12_HEAP_TYPE_DEFAULT
+        cpu_page_property: 0,
+        memory_pool_preference: 0,
+        creation_node_mask: 1,
+        visible_node_mask: 1,
+    };
+    let shared_buffer_desc = ResourceDesc {
+        dimension: 1, // D3D12_RESOURCE_DIMENSION_BUFFER
+        alignment: 0,
+        width: 64,
+        height: 1,
+        depth_or_array_size: 1,
+        mip_levels: 1,
+        format: 0, // DXGI_FORMAT_UNKNOWN
+        sample_desc: SampleDesc {
+            count: 1,
+            quality: 0,
+        },
+        layout: 1, // D3D12_TEXTURE_LAYOUT_ROW_MAJOR
+        flags: 0,
+    };
+    let mut shared_resource = ComOut::new();
+    let hr = unsafe {
+        create_committed_resource(
+            device.as_ptr(),
+            &shared_heap_properties,
+            1, // D3D12_HEAP_FLAG_SHARED
+            &shared_buffer_desc,
+            0, // D3D12_RESOURCE_STATE_COMMON
+            ptr::null(),
+            &IID_D3D12_RESOURCE,
+            shared_resource.as_mut_ptr(),
+        )
+    };
+    assert!(
+        hr >= 0,
+        "CreateCommittedResource(SHARED buffer) failed: HRESULT {hr:#010x}"
+    );
+    assert!(
+        shared_resource.is_non_null(),
+        "CreateCommittedResource(SHARED buffer) returned null"
+    );
+    // ID3D12Device::CreateSharedHandle is slot 31. GENERIC_ALL is the access
+    // mask required for a D3D12 resource shared handle. Give the object a
+    // process-unique name for OpenSharedHandleByName below.
+    let create_shared_handle: CreateSharedHandle = unsafe { transmute(*device_vtable.add(31)) };
+    let shared_name: Vec<u16> = format!("kikizake-d3d12-share-{}", std::process::id())
+        .encode_utf16()
+        .chain(Some(0))
+        .collect();
+    let mut raw_shared_handle = ptr::null_mut();
+    let hr = unsafe {
+        create_shared_handle(
+            device.as_ptr(),
+            shared_resource.as_ptr(),
+            ptr::null(),
+            0x1000_0000, // GENERIC_ALL
+            shared_name.as_ptr(),
+            &mut raw_shared_handle,
+        )
+    };
+    let shared_handle = KernelHandle(raw_shared_handle);
+    assert!(
+        hr >= 0,
+        "ID3D12Device::CreateSharedHandle failed: HRESULT {hr:#010x}"
+    );
+    assert!(
+        shared_handle.is_non_null(),
+        "CreateSharedHandle succeeded with a null handle"
+    );
+    // ID3D12Device::OpenSharedHandle is slot 32. Reopen the local shared
+    // resource using its exact interface IID; both returned references are RAII-owned.
+    let open_shared_handle: OpenSharedHandle = unsafe { transmute(*device_vtable.add(32)) };
+    let mut reopened_resource = ComOut::new();
+    let hr = unsafe {
+        open_shared_handle(
+            device.as_ptr(),
+            shared_handle.0,
+            &IID_D3D12_RESOURCE,
+            reopened_resource.as_mut_ptr(),
+        )
+    };
+    assert!(
+        hr >= 0,
+        "ID3D12Device::OpenSharedHandle failed: HRESULT {hr:#010x}"
+    );
+    assert!(
+        reopened_resource.is_non_null(),
+        "OpenSharedHandle succeeded with a null resource"
+    );
+    // ID3D12Device::OpenSharedHandleByName is slot 33.
+    let open_shared_handle_by_name: OpenSharedHandleByName =
+        unsafe { transmute(*device_vtable.add(33)) };
+    let mut raw_named_handle = ptr::null_mut();
+    let hr = unsafe {
+        open_shared_handle_by_name(
+            device.as_ptr(),
+            shared_name.as_ptr(),
+            0x1000_0000, // GENERIC_ALL
+            &mut raw_named_handle,
+        )
+    };
+    let named_handle = KernelHandle(raw_named_handle);
+    assert!(
+        hr >= 0,
+        "ID3D12Device::OpenSharedHandleByName failed: HRESULT {hr:#010x}"
+    );
+    assert!(
+        named_handle.is_non_null(),
+        "OpenSharedHandleByName succeeded with a null handle"
     );
 
     // ID3D12Device::MakeResident is slot 34 and accepts an array of pageable

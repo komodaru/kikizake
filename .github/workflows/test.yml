@@ -46,7 +46,7 @@ jobs:
 
   msvc:
     env:
-      CONFORMANCE_SUITES: ntcase ntstr d2d path glstipple
+      CONFORMANCE_SUITES: ntcase ntstr d2d path glstipple plgformat
     runs-on: windows-2025
     timeout-minutes: 15
     strategy:

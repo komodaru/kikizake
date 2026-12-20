@@ -101,6 +101,7 @@ pub const GENERATORS: &[(&str, fn() -> String)] = &[
     ("path", gdipath::path),
     ("text", gditext::text),
     ("blend", gdiblend::blend),
+    ("plgformat", gdiblend::plgformat),
     ("ddb", gdiddb::ddb),
     ("wicpalette", wicimage::wicpalette),
     ("wicscale", wicimage::wicscale),
