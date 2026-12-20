@@ -309,6 +309,14 @@ NATIVE_API_TESTS = {
             ID3D11View_GetResource IUnknown_Release
         """,
     },
+    "tests/windows_d3d11_resolve_api.rs": {
+        "d3d11_warp_resolve_multisampled_texture": """
+            D3D11CreateDevice ID3D11Device_CheckMultisampleQualityLevels
+            ID3D11Device_CreateTexture2D
+            ID3D11DeviceContext_ResolveSubresource
+            ID3D11DeviceContext_Flush IUnknown_Release
+        """,
+    },
     "tests/windows_d3d11_depth_stencil_api.rs": {
         "d3d11_warp_depth_stencil_view_creation_and_clear": """
             D3D11CreateDevice ID3D11Device_CreateTexture2D
@@ -333,11 +341,19 @@ NATIVE_API_TESTS = {
             ID3D11DeviceContext_ClearUnorderedAccessViewUint
             ID3D11DeviceContext_Flush IUnknown_Release
         """,
+        "d3d11_warp_copy_structure_count_from_append_uav": """
+            D3D11CreateDevice ID3D11Device_CreateBuffer
+            ID3D11Device_CreateUnorderedAccessView
+            ID3D11DeviceContext_CSSetUnorderedAccessViews
+            ID3D11DeviceContext_CopyStructureCount
+            ID3D11DeviceContext_Flush IUnknown_Release
+        """,
     },
     "tests/windows_d3d11_query_api.rs": {
-        "d3d11_warp_event_query_completes_true": """
+        "d3d11_warp_occlusion_query_begin_end_completes": """
             D3D11CreateDevice ID3D11Device_CreateQuery
-            ID3D11DeviceContext_End ID3D11DeviceContext_Flush
+            ID3D11DeviceContext_Begin ID3D11DeviceContext_End
+            ID3D11DeviceContext_Flush
             ID3D11DeviceContext_GetData IUnknown_Release
         """,
     },
@@ -349,11 +365,19 @@ NATIVE_API_TESTS = {
             ID3D11DeviceContext_ClearUnorderedAccessViewUint
             ID3D11DeviceContext_Flush IUnknown_Release
         """,
+        "d3d11_warp_copy_structure_count_from_append_uav": """
+            D3D11CreateDevice ID3D11Device_CreateBuffer
+            ID3D11Device_CreateUnorderedAccessView
+            ID3D11DeviceContext_CSSetUnorderedAccessViews
+            ID3D11DeviceContext_CopyStructureCount
+            ID3D11DeviceContext_Flush IUnknown_Release
+        """,
     },
     "tests/windows_d3d11_query_api.rs": {
-        "d3d11_warp_event_query_completes_true": """
+        "d3d11_warp_occlusion_query_begin_end_completes": """
             D3D11CreateDevice ID3D11Device_CreateQuery
-            ID3D11DeviceContext_End ID3D11DeviceContext_Flush
+            ID3D11DeviceContext_Begin ID3D11DeviceContext_End
+            ID3D11DeviceContext_Flush
             ID3D11DeviceContext_GetData IUnknown_Release
         """,
     },
@@ -373,6 +397,8 @@ NATIVE_API_TESTS = {
             ID3D11Device_GetDeviceRemovedReason
             ID3D11Device_CheckFormatSupport
             ID3D11Device_CheckMultisampleQualityLevels
+            ID3D11Device_CreateClassLinkage
+            ID3D11Device_GetPrivateData ID3D11Device_SetPrivateData
             ID3D11Device_SetExceptionMode ID3D11Device_GetExceptionMode
             ID3D11Device_GetImmediateContext ID3D11DeviceContext_GetType
             IUnknown_Release
@@ -452,14 +478,46 @@ NATIVE_API_TESTS = {
             IUnknown_Release
         """,
     },
+    "tests/windows_d3d11_shader_create_api.rs": {
+        "d3d11_device_creates_shaders_draws_and_uses_draw_auto_on_warp": """
+            D3DCompile D3D11CreateDevice
+            ID3D11Device_CreateBuffer ID3D11Device_CreateTexture2D
+            ID3D11Device_CreateRenderTargetView
+            ID3D11Device_CreateGeometryShaderWithStreamOutput
+            ID3D11Device_CreateVertexShader ID3D11Device_CreatePixelShader
+            ID3D11Device_CreateComputeShader
+            ID3D11DeviceContext_CSSetShader
+            ID3D11DeviceContext_DispatchIndirect ID3D11DeviceContext_Dispatch
+            ID3D11DeviceContext_PSSetShader ID3D11DeviceContext_VSSetShader
+            ID3D11DeviceContext_IASetPrimitiveTopology
+            ID3D11DeviceContext_OMSetRenderTargets
+            ID3D11DeviceContext_DrawInstanced ID3D11DeviceContext_Flush
+            ID3D11DeviceContext_DrawInstancedIndirect
+            ID3D11DeviceContext_IASetIndexBuffer
+            ID3D11DeviceContext_DrawIndexedInstanced
+            ID3D11DeviceContext_DrawIndexedInstancedIndirect
+            ID3D11DeviceContext_GSSetShader
+            ID3D11DeviceContext_SOSetTargets
+            ID3D11DeviceContext_IASetVertexBuffers
+            ID3D11DeviceContext_DrawAuto
+            ID3DBlob_GetBufferPointer ID3DBlob_GetBufferSize
+            ID3DBlob_Release IUnknown_Release
+        """,
+    },
     "tests/windows_d3d12_resource_api.rs": {
         "d3d12_resource_description_map_device_heap_and_fence_value": """
             CreateDXGIFactory1 IDXGIFactory4_EnumWarpAdapter
             D3D12CreateDevice ID3D12Device_GetNodeCount
+            ID3D12Device_GetDeviceRemovedReason
             ID3D12Device_CheckFeatureSupport
+            ID3D12Device_MakeResident
+            ID3D12Device_Evict
             ID3D12Device_GetDescriptorHandleIncrementSize
             ID3D12Device_CreateCommittedResource
             ID3D12Device_CreateFence ID3D12Resource_GetDesc
+            ID3D12Device_GetAdapterLuid
+            ID3D12Device_GetCustomHeapProperties
+            ID3D12Device_CreateCommandSignature
             ID3D12Object_SetName ID3D12Object_GetPrivateData
             ID3D12Object_SetPrivateData
             ID3D12Resource_GetDevice ID3D12Resource_GetHeapProperties
@@ -475,10 +533,16 @@ NATIVE_API_TESTS = {
             CreateDXGIFactory1 IDXGIFactory4_EnumWarpAdapter D3D12CreateDevice
             ID3D12Device_CreateDescriptorHeap
             ID3D12Device_GetDescriptorHandleIncrementSize
+            ID3D12Device_CreateConstantBufferView
+            ID3D12Device_CreateShaderResourceView
+            ID3D12Device_CopyDescriptors
+            ID3D12Device_CopyDescriptorsSimple
             ID3D12DescriptorHeap_GetDesc
             ID3D12DescriptorHeap_GetCPUDescriptorHandleForHeapStart
             ID3D12DescriptorHeap_GetGPUDescriptorHandleForHeapStart
+            ID3D12Resource_GetGPUVirtualAddress
             ID3D12Device_CreateCommandQueue ID3D12CommandQueue_GetDesc
+            ID3D12Device_CreateSampler
             IUnknown_Release
         """,
     },
@@ -499,6 +563,7 @@ NATIVE_API_TESTS = {
             ID3D12GraphicsCommandList_SetComputeRootSignature
             ID3D12GraphicsCommandList_SetGraphicsRootSignature
             ID3D12GraphicsCommandList_OMSetRenderTargets
+            ID3D12GraphicsCommandList_SetPredication
             ID3D12GraphicsCommandList_SetMarker
             ID3D12GraphicsCommandList_BeginEvent
             ID3D12GraphicsCommandList_EndEvent
@@ -532,9 +597,11 @@ NATIVE_API_TESTS = {
         "d3d12_warp_occlusion_query_heap_and_recording": """
             CreateDXGIFactory1 IDXGIFactory4_EnumWarpAdapter D3D12CreateDevice
             ID3D12Device_CreateQueryHeap
+            ID3D12Device_CreateCommittedResource
             ID3D12Device_CreateCommandAllocator ID3D12Device_CreateCommandList
             ID3D12GraphicsCommandList_BeginQuery
             ID3D12GraphicsCommandList_EndQuery
+            ID3D12GraphicsCommandList_ResolveQueryData
             ID3D12GraphicsCommandList_Close IUnknown_Release
         """,
     },
@@ -557,9 +624,11 @@ NATIVE_API_TESTS = {
         "d3d12_warp_occlusion_query_heap_and_recording": """
             CreateDXGIFactory1 IDXGIFactory4_EnumWarpAdapter D3D12CreateDevice
             ID3D12Device_CreateQueryHeap
+            ID3D12Device_CreateCommittedResource
             ID3D12Device_CreateCommandAllocator ID3D12Device_CreateCommandList
             ID3D12GraphicsCommandList_BeginQuery
             ID3D12GraphicsCommandList_EndQuery
+            ID3D12GraphicsCommandList_ResolveQueryData
             ID3D12GraphicsCommandList_Close IUnknown_Release
         """,
     },
@@ -581,6 +650,8 @@ NATIVE_API_TESTS = {
             IDirect3D9_EnumAdapterModes IDirect3D9_GetAdapterMonitor
             IDirect3D9_CheckDeviceType
             IDirect3D9_CheckDeviceFormatConversion
+            IDirect3D9_CheckDeviceMultiSampleType
+            IDirect3D9_CheckDepthStencilMatch
             IUnknown_Release
         """,
     },
@@ -596,6 +667,7 @@ NATIVE_API_TESTS = {
             IDirect3DDevice9_GetDirect3D
             IDirect3DDevice9_GetCreationParameters
             IDirect3DDevice9_GetDisplayMode
+            IDirect3DDevice9_GetDepthStencilSurface
             IDirect3DDevice9_GetBackBuffer IDirect3DSurface9_GetDesc
             IDirect3DDevice9_BeginScene IDirect3DDevice9_EndScene
             IDirect3DDevice9_GetRenderTarget
