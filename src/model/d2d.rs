@@ -7814,9 +7814,9 @@ fn fixed_polys(tg: &Target, g: &Geom, frame: Frame, mode: CurveClip, discard: Ov
                     }
                 }
                 if discard_early_y {
-                    if discard == OverflowDiscard::Fitted {
-                        super::approx(open::D2D_RT)?;
-                    }
+                    // The discard is measured at the fitted gradient boundaries too
+                    // (d2dlimits fill-gradient-overflow-fitted-*): the infinite height
+                    // is cut before the remaining stages shear it into the scan range.
                     continue;
                 }
                 let reaches_guard = points.iter().any(|&(x, y)| x.abs() < guard && y.abs() < guard);
