@@ -1729,7 +1729,9 @@ pub enum Place {
 pub enum MaskMap {
     Texels(M),
     NormalizedAligned(M),
-    NormalizedFiltered(M),
+    /// coefficients, the scanline anchor (first covered pixel center x, first
+    /// scanline row), and the attribute values at the anchor
+    NormalizedFilteredV(M, [f32; 4]),
 }
 
 /// what a fill puts down at each pixel (premultiplied B G R A)
@@ -2868,12 +2870,25 @@ fn opacity_mask_sample(bmp: &Bitmap, map: MaskMap, x: usize, y: usize) -> f32 {
             let [w, h] = bmp.pixel_size();
             (u * w - 0.5, v * h - 0.5)
         }
-        MaskMap::NormalizedFiltered([a, b, c, d, tx, ty]) => {
-            let (x, y) = device_pixel_center(x, y);
-            let u = a.mul_add(x, y * c + tx);
-            let v = b.mul_add(x, y * d + ty);
+        MaskMap::NormalizedFilteredV([a, b, c, d, tx, ty], [xa, ya, u0, v0]) => {
+            let _ = (tx, ty);
+            let steps = y as i64 - ya as i64;
+            let (mut ub, mut vb) = (u0, v0);
+            for _ in 0..steps.abs() {
+                if steps > 0 {
+                    ub += c;
+                    vb += d;
+                } else {
+                    ub -= c;
+                    vb -= d;
+                }
+            }
+            let (x, _) = device_pixel_center(x, y);
+            let dx = x - xa;
+            let u = dx * a + ub;
+            let v = dx * b + vb;
             let [w, h] = bmp.pixel_size();
-            (u.mul_add(w, -0.5), v.mul_add(h, -0.5))
+            (u * w - 0.5, v * h - 0.5)
         }
     };
     // The sampler uses eight fractional bits. It selects vertical rounding from
@@ -2881,7 +2896,7 @@ fn opacity_mask_sample(bmp: &Bitmap, map: MaskMap, x: usize, y: usize) -> f32 {
     let position = |coord: f32, round: bool| {
         let texel = coord.floor();
         let weight = (coord - texel) * 256.0;
-        let weight = if round { weight.round_ties_even() } else { weight.floor() };
+        let weight = if round { (weight - 0.5).ceil() } else { weight.floor() };
         (texel as i64, weight as u32)
     };
     let [round_x, round_y] = opacity_mask_weight_rounding(bmp);
@@ -5578,12 +5593,26 @@ impl D2d {
                     let [width, height] = bmp.dip_size();
                     let filtered = [sx * width, 0.0, 0.0, sy * height, dst[0] - left * sx, dst[1] - top * sy];
                     inverse_matrix(&mul(&filtered, &world)).map(|inv| {
-                        // WARP derives the sampling coefficients through its plane
-                        // equation setup, truncating each gradient to the precision of
-                        // the attribute magnitude at the translation (d2dlimits
-                        // opacity-mask-filtered-affine-boundary-control).
                         let [a, b, c, d, tx, ty] = inv;
-                        MaskMap::NormalizedFiltered([(a + tx) - tx, (b + ty) - ty, (c + tx) - tx, (d + ty) - ty, tx, ty])
+                        // The floor-rounded sampler variant (power-of-two bitmap) carries
+                        // the coefficients through the value truncation of the plane setup;
+                        // the nearest-even variant keeps the inverse values exact.
+                        let floor_variant = bmp.w.is_power_of_two() && bmp.h.is_power_of_two();
+                        let [a, b, c, d] = if floor_variant {
+                            [(a + tx) - tx, (b + ty) - ty, (c + tx) - tx, (d + ty) - ty]
+                        } else {
+                            [a, b, c, d]
+                        };
+                        // WARP's scan conversion walks scanlines incrementally: the base
+                        // attribute is evaluated at the first covered pixel center of the
+                        // first scanline, then accumulated by the y coefficient per row.
+                        let x0 = world[0] * dst[0] + world[2] * dst[1] + world[4];
+                        let y0 = world[1] * dst[0] + world[3] * dst[1] + world[5];
+                        let xa = (x0 - 0.5).ceil() + 0.5;
+                        let ya = (y0 - 0.5).ceil();
+                        let u0 = a * xa + c * (ya + 0.5) + tx;
+                        let v0 = b * xa + d * (ya + 0.5) + ty;
+                        MaskMap::NormalizedFilteredV([a, b, c, d, tx, ty], [xa, ya, u0, v0])
                     })
                 } else {
                     None
