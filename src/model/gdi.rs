@@ -371,6 +371,10 @@ fn mono_gap_offset(byte: u8) -> i32 {
 /// true-color formats take the bytes raw, indexed formats the nearest palette entry for now
 /// (the inverse-table conversion of the true-color path unmeasured here).
 fn halftone_destbytes(dest: &Surf, bytes: [u8; 3], x: i32, y: i32) -> u32 {
+    halftone_destbytes_ms(dest, bytes, x, y, false)
+}
+
+fn halftone_destbytes_ms(dest: &Surf, bytes: [u8; 3], x: i32, y: i32, mono_src: bool) -> u32 {
     let (b, g, r) = (bytes[0], bytes[1], bytes[2]);
     match dest.bpp {
         16 if dest.f565 => halftone565_byte(b, g, r, x, y),
@@ -385,6 +389,11 @@ fn halftone_destbytes(dest: &Surf, bytes: [u8; 3], x: i32, y: i32) -> u32 {
             let s = u64::from(MONO_T_R[r as usize]) + u64::from(MONO_T_G[g as usize]) + u64::from(MONO_T_B[b as usize]);
             let t = HALFTONE_MONO_THR[y.rem_euclid(16) as usize][x.rem_euclid(16) as usize];
             let lim = u64::from(MONO_T_R[t as usize]) + u64::from(MONO_T_G[t as usize]) + u64::from(MONO_T_B[t as usize]);
+            // EXPERIMENT: mono-source intermediate grays obey the gap law — pipeline
+            // midpoints are effectively lighter than their byte
+            if mono_src && r == g && g == b && r != 0 && r != 255 {
+                return u32::from(i32::from(t).wrapping_sub(i32::from(r)) < mono_gap_offset(r));
+            }
             u32::from(s >= lim)
         }
         4 => {
@@ -1560,7 +1569,7 @@ impl Gdi {
                             *ob = u8::try_from((v >> 13).clamp(0, 255)).unwrap_or_default();
                         }
                     }
-                    tmp.set(i32::try_from(ox).unwrap_or_default(), i32::try_from(oy).unwrap_or_default(), halftone_destbytes(&tmp, [outb[0], outb[1], outb[2]], x.wrapping_add(i32::try_from(ox).unwrap_or_default()), y.wrapping_add(i32::try_from(oy).unwrap_or_default())));
+                    tmp.set(i32::try_from(ox).unwrap_or_default(), i32::try_from(oy).unwrap_or_default(), halftone_destbytes_ms(&tmp, [outb[0], outb[1], outb[2]], x.wrapping_add(i32::try_from(ox).unwrap_or_default()), y.wrapping_add(i32::try_from(oy).unwrap_or_default()), src.bpp == 1));
                 }
             }
         } else {
@@ -1607,7 +1616,7 @@ impl Gdi {
                             *ob = u8::try_from((v >> 26).clamp(0, 255)).unwrap_or_default();
                         }
                     }
-                    tmp.set(i32::try_from(ox).unwrap_or_default(), i32::try_from(oy).unwrap_or_default(), halftone_destbytes(&tmp, [outb[0], outb[1], outb[2]], x.wrapping_add(i32::try_from(ox).unwrap_or_default()), y.wrapping_add(i32::try_from(oy).unwrap_or_default())));
+                    tmp.set(i32::try_from(ox).unwrap_or_default(), i32::try_from(oy).unwrap_or_default(), halftone_destbytes_ms(&tmp, [outb[0], outb[1], outb[2]], x.wrapping_add(i32::try_from(ox).unwrap_or_default()), y.wrapping_add(i32::try_from(oy).unwrap_or_default()), src.bpp == 1));
                 }
             }
         }
@@ -1655,7 +1664,7 @@ impl Gdi {
                         (o32(oy).wrapping_add(1).wrapping_mul(2).wrapping_mul(sh).wrapping_sub(h)).checked_div(h.wrapping_mul(2)).unwrap_or_default()
                     };
                     let sb = halftone_srcbytes(src, sxq(xi.clamp(0, sw.wrapping_sub(1))), syq(yi.clamp(0, sh.wrapping_sub(1))));
-                    tmp.set(o32(ox), o32(oy), halftone_destbytes(&tmp, sb, x.wrapping_add(o32(ox)), y.wrapping_add(o32(oy))));
+                    tmp.set(o32(ox), o32(oy), halftone_destbytes_ms(&tmp, sb, x.wrapping_add(o32(ox)), y.wrapping_add(o32(oy)), src.bpp == 1));
                 }
             }
             let temp = Slot::new(tmp);
@@ -1750,7 +1759,7 @@ impl Gdi {
                         *ob = u8::try_from((a.wrapping_add(1 << 25) >> 26).clamp(0, 255)).unwrap_or_default();
                     }
                 }
-                tmp.set(i32::try_from(ox).unwrap_or_default(), i32::try_from(oy).unwrap_or_default(), halftone_destbytes(&tmp, [outb[0], outb[1], outb[2]], x.wrapping_add(i32::try_from(ox).unwrap_or_default()), y.wrapping_add(i32::try_from(oy).unwrap_or_default())));
+                tmp.set(i32::try_from(ox).unwrap_or_default(), i32::try_from(oy).unwrap_or_default(), halftone_destbytes_ms(&tmp, [outb[0], outb[1], outb[2]], x.wrapping_add(i32::try_from(ox).unwrap_or_default()), y.wrapping_add(i32::try_from(oy).unwrap_or_default()), src.bpp == 1));
             }
         }
         let temp = Slot::new(tmp);
