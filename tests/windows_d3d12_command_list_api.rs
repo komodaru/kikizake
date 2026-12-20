@@ -192,6 +192,8 @@ type SetGraphicsRootShaderResourceView = unsafe extern "system" fn(*mut c_void, 
 type SetGraphicsRootUnorderedAccessView = unsafe extern "system" fn(*mut c_void, u32, u64);
 type SetGraphicsRootDescriptorTable =
     unsafe extern "system" fn(*mut c_void, u32, GpuDescriptorHandle);
+type SetComputeRootDescriptorTable =
+    unsafe extern "system" fn(*mut c_void, u32, GpuDescriptorHandle);
 type CreateDescriptorHeap = unsafe extern "system" fn(
     *mut c_void,
     *const DescriptorHeapDesc,
@@ -804,6 +806,8 @@ fn d3d12_warp_command_list_close_reset_and_topology() {
         unsafe { transmute(*command_list_vtable.add(30)) };
     let set_graphics_root_descriptor_table: SetGraphicsRootDescriptorTable =
         unsafe { transmute(*command_list_vtable.add(32)) };
+    let set_compute_root_descriptor_table: SetComputeRootDescriptorTable =
+        unsafe { transmute(*command_list_vtable.add(31)) };
     let ia_set_index_buffer: IaSetIndexBuffer = unsafe { transmute(*command_list_vtable.add(43)) };
     let om_set_render_targets: OmSetRenderTargets =
         unsafe { transmute(*command_list_vtable.add(46)) };
@@ -879,6 +883,8 @@ fn d3d12_warp_command_list_close_reset_and_topology() {
     // Bind the valid one-constant compute root signature, then update its
     // single 32-bit value. Recording root state does not require a PSO or dispatch.
     unsafe {
+        let descriptor_heap_ptr = descriptor_heap.as_ptr();
+        set_descriptor_heaps(command_list.as_ptr(), 1, &descriptor_heap_ptr);
         set_compute_root_signature(command_list.as_ptr(), root_signature.as_ptr());
         set_compute_root_32bit_constant(command_list.as_ptr(), 0, 0x1234_5678, 0);
         let root_constant_values = [0x8765_4321_u32];
@@ -890,13 +896,12 @@ fn d3d12_warp_command_list_close_reset_and_topology() {
             0,
         );
         set_compute_root_constant_buffer_view(command_list.as_ptr(), 1, constant_buffer_address);
+        set_compute_root_descriptor_table(command_list.as_ptr(), 3, gpu_descriptor_handle);
         set_graphics_root_signature(command_list.as_ptr(), root_signature.as_ptr());
         set_graphics_root_32bit_constant(command_list.as_ptr(), 0, 0x2468_ace0, 0);
         set_graphics_root_constant_buffer_view(command_list.as_ptr(), 1, constant_buffer_address);
         set_graphics_root_shader_resource_view(command_list.as_ptr(), 2, constant_buffer_address);
         set_graphics_root_unordered_access_view(command_list.as_ptr(), 4, unordered_access_address);
-        let descriptor_heap_ptr = descriptor_heap.as_ptr();
-        set_descriptor_heaps(command_list.as_ptr(), 1, &descriptor_heap_ptr);
         set_graphics_root_descriptor_table(command_list.as_ptr(), 3, gpu_descriptor_handle);
         let graphics_root_constant_values = [0x1357_9bdf_u32];
         set_graphics_root_32bit_constants(
