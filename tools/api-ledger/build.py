@@ -518,6 +518,7 @@ NATIVE_API_TESTS = {
             ID3D12Device_GetResourceTiling
             ID3D12Device_CreateSharedHandle
             ID3D12Device_OpenSharedHandle
+            ID3D12Device_OpenSharedHandleByName
             ID3D12Device_CreateFence ID3D12Resource_GetDesc
             ID3D12Device_GetAdapterLuid
             ID3D12Device_GetCustomHeapProperties

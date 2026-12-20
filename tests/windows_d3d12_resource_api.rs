@@ -314,6 +314,8 @@ fn d3d12_resource_description_map_device_heap_and_fence_value() {
     ) -> i32;
     type OpenSharedHandle =
         unsafe extern "system" fn(*mut c_void, *mut c_void, *const Guid, *mut *mut c_void) -> i32;
+    type OpenSharedHandleByName =
+        unsafe extern "system" fn(*mut c_void, *const u16, u32, *mut *mut c_void) -> i32;
     type CreateReservedResource = unsafe extern "system" fn(
         *mut c_void,
         *const ResourceDesc,
@@ -758,8 +760,13 @@ fn d3d12_resource_description_map_device_heap_and_fence_value() {
         "CreateCommittedResource(SHARED buffer) returned null"
     );
     // ID3D12Device::CreateSharedHandle is slot 31. GENERIC_ALL is the access
-    // mask required for a D3D12 resource shared handle; no name/security attrs.
+    // mask required for a D3D12 resource shared handle. Give the object a
+    // process-unique name for OpenSharedHandleByName below.
     let create_shared_handle: CreateSharedHandle = unsafe { transmute(*device_vtable.add(31)) };
+    let shared_name: Vec<u16> = format!("kikizake-d3d12-share-{}", std::process::id())
+        .encode_utf16()
+        .chain(Some(0))
+        .collect();
     let mut raw_shared_handle = ptr::null_mut();
     let hr = unsafe {
         create_shared_handle(
@@ -767,7 +774,7 @@ fn d3d12_resource_description_map_device_heap_and_fence_value() {
             shared_resource.as_ptr(),
             ptr::null(),
             0x1000_0000, // GENERIC_ALL
-            ptr::null(),
+            shared_name.as_ptr(),
             &mut raw_shared_handle,
         )
     };
@@ -799,6 +806,27 @@ fn d3d12_resource_description_map_device_heap_and_fence_value() {
     assert!(
         reopened_resource.is_non_null(),
         "OpenSharedHandle succeeded with a null resource"
+    );
+    // ID3D12Device::OpenSharedHandleByName is slot 33.
+    let open_shared_handle_by_name: OpenSharedHandleByName =
+        unsafe { transmute(*device_vtable.add(33)) };
+    let mut raw_named_handle = ptr::null_mut();
+    let hr = unsafe {
+        open_shared_handle_by_name(
+            device.as_ptr(),
+            shared_name.as_ptr(),
+            0x1000_0000, // GENERIC_ALL
+            &mut raw_named_handle,
+        )
+    };
+    let named_handle = KernelHandle(raw_named_handle);
+    assert!(
+        hr >= 0,
+        "ID3D12Device::OpenSharedHandleByName failed: HRESULT {hr:#010x}"
+    );
+    assert!(
+        named_handle.is_non_null(),
+        "OpenSharedHandleByName succeeded with a null handle"
     );
 
     // ID3D12Device::MakeResident is slot 34 and accepts an array of pageable
