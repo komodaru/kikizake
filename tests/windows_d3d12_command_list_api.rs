@@ -69,6 +69,12 @@ const IID_D3D12_ROOT_SIGNATURE: Guid = Guid {
     data3: 0x4ee8,
     data4: [0x8b, 0xe5, 0xa9, 0x46, 0xa1, 0x42, 0x92, 0x14],
 };
+const IID_D3D12_COMMAND_SIGNATURE: Guid = Guid {
+    data1: 0xc36a_797c,
+    data2: 0xec80,
+    data3: 0x4f0a,
+    data4: [0x89, 0x85, 0xa7, 0xb2, 0x47, 0x50, 0x82, 0xd1],
+};
 const IID_D3D12_DESCRIPTOR_HEAP: Guid = Guid {
     data1: 0x8efb_471d,
     data2: 0x616c,
@@ -227,6 +233,18 @@ type CreateCommittedResource = unsafe extern "system" fn(
     *mut *mut c_void,
 ) -> HResult;
 type GetGpuVirtualAddress = unsafe extern "system" fn(*mut c_void) -> u64;
+type Map =
+    unsafe extern "system" fn(*mut c_void, u32, *const ResourceRange, *mut *mut c_void) -> HResult;
+type Unmap = unsafe extern "system" fn(*mut c_void, u32, *const ResourceRange);
+type CreateCommandSignature = unsafe extern "system" fn(
+    *mut c_void,
+    *const CommandSignatureDesc,
+    *mut c_void,
+    *const Guid,
+    *mut *mut c_void,
+) -> HResult;
+type ExecuteIndirect =
+    unsafe extern "system" fn(*mut c_void, *mut c_void, u32, *mut c_void, u64, *mut c_void, u64);
 type D3DCompile = unsafe extern "system" fn(
     *const c_void,
     usize,
@@ -376,6 +394,28 @@ struct GpuDescriptorHandle {
 struct ConstantBufferViewDesc {
     buffer_location: u64,
     size_in_bytes: u32,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct ResourceRange {
+    begin: usize,
+    end: usize,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct IndirectArgumentDesc {
+    type_: i32,
+    payload: [u32; 3],
+}
+
+#[repr(C)]
+struct CommandSignatureDesc {
+    byte_stride: u32,
+    argument_desc_count: u32,
+    argument_descs: *const IndirectArgumentDesc,
+    node_mask: u32,
 }
 const D3D12_COMMAND_LIST_TYPE_DIRECT: i32 = 0;
 
@@ -704,6 +744,63 @@ fn d3d12_warp_command_list_close_reset_and_topology() {
     assert_ne!(constant_buffer_address, 0);
     assert_eq!(constant_buffer_address % 256, 0);
 
+    let map: Map = unsafe { transmute(*resource_vtable.add(8)) };
+    let unmap: Unmap = unsafe { transmute(*resource_vtable.add(9)) };
+    let no_cpu_reads = ResourceRange { begin: 0, end: 0 };
+    let mut mapped_args = ptr::null_mut();
+    let hr = unsafe { map(constant_buffer.as_ptr(), 0, &no_cpu_reads, &mut mapped_args) };
+    assert_eq!(
+        hr, S_OK,
+        "Map(indirect arguments) failed: HRESULT {hr:#010x}"
+    );
+    assert!(
+        !mapped_args.is_null(),
+        "Map(indirect arguments) returned null"
+    );
+    const DISPATCH_ARGUMENTS: [u32; 3] = [1, 1, 1];
+    unsafe {
+        ptr::copy_nonoverlapping(
+            DISPATCH_ARGUMENTS.as_ptr(),
+            mapped_args.cast::<u32>(),
+            DISPATCH_ARGUMENTS.len(),
+        );
+        let written_args = ResourceRange {
+            begin: 0,
+            end: size_of_val(&DISPATCH_ARGUMENTS),
+        };
+        unmap(constant_buffer.as_ptr(), 0, &written_args);
+    }
+    let dispatch_argument = IndirectArgumentDesc {
+        type_: 2, // D3D12_INDIRECT_ARGUMENT_TYPE_DISPATCH
+        payload: [0; 3],
+    };
+    let dispatch_signature_desc = CommandSignatureDesc {
+        byte_stride: 12, // D3D12_DISPATCH_ARGUMENTS
+        argument_desc_count: 1,
+        argument_descs: &dispatch_argument,
+        node_mask: 0,
+    };
+    let create_command_signature: CreateCommandSignature =
+        unsafe { transmute(*device_vtable.add(41)) };
+    let mut command_signature = ComPtr::null();
+    let hr = unsafe {
+        create_command_signature(
+            device.as_ptr(),
+            &dispatch_signature_desc,
+            ptr::null_mut(),
+            &IID_D3D12_COMMAND_SIGNATURE,
+            command_signature.as_mut_ptr(),
+        )
+    };
+    assert_eq!(
+        hr, S_OK,
+        "CreateCommandSignature(DISPATCH) failed: HRESULT {hr:#010x}"
+    );
+    assert!(
+        !command_signature.is_null(),
+        "CreateCommandSignature(DISPATCH) returned null"
+    );
+
     let default_heap_properties = HeapProperties {
         type_: 1, // D3D12_HEAP_TYPE_DEFAULT
         cpu_page_property: 0,
@@ -937,6 +1034,7 @@ fn d3d12_warp_command_list_close_reset_and_topology() {
     let set_graphics_root_unordered_access_view: SetGraphicsRootUnorderedAccessView =
         unsafe { transmute(*command_list_vtable.add(42)) };
     let dispatch: Dispatch = unsafe { transmute(*command_list_vtable.add(14)) };
+    let execute_indirect: ExecuteIndirect = unsafe { transmute(*command_list_vtable.add(59)) };
     let set_graphics_root_32bit_constant: SetGraphicsRoot32BitConstant =
         unsafe { transmute(*command_list_vtable.add(34)) };
     let set_graphics_root_32bit_constants: SetGraphicsRoot32BitConstants =
@@ -1040,6 +1138,15 @@ fn d3d12_warp_command_list_close_reset_and_topology() {
         set_compute_root_unordered_access_view(command_list.as_ptr(), 4, unordered_access_address);
         set_compute_root_descriptor_table(command_list.as_ptr(), 3, gpu_descriptor_handle);
         dispatch(command_list.as_ptr(), 1, 1, 1);
+        execute_indirect(
+            command_list.as_ptr(),
+            command_signature.as_ptr(),
+            1,
+            constant_buffer.as_ptr(),
+            0,
+            ptr::null_mut(),
+            0,
+        );
         set_graphics_root_signature(command_list.as_ptr(), root_signature.as_ptr());
         set_graphics_root_32bit_constant(command_list.as_ptr(), 0, 0x2468_ace0, 0);
         set_graphics_root_constant_buffer_view(command_list.as_ptr(), 1, constant_buffer_address);

@@ -561,7 +561,9 @@ NATIVE_API_TESTS = {
             ID3D12Device_CreateCommandAllocator ID3D12Device_CreateCommandList
             ID3D12Device_CreateRootSignature ID3D12Device_CreateCommittedResource
             ID3D12Device_CreateDescriptorHeap ID3D12Device_CreateConstantBufferView
+            ID3D12Device_CreateCommandSignature
             ID3D12Resource_GetGPUVirtualAddress
+            ID3D12Resource_Map ID3D12Resource_Unmap
             ID3D12DescriptorHeap_GetCPUDescriptorHandleForHeapStart
             ID3D12DescriptorHeap_GetGPUDescriptorHandleForHeapStart
             ID3D12CommandList_GetType
@@ -589,6 +591,7 @@ NATIVE_API_TESTS = {
             ID3D12GraphicsCommandList_SetGraphicsRootShaderResourceView
             ID3D12GraphicsCommandList_SetGraphicsRootUnorderedAccessView
             ID3D12GraphicsCommandList_SetGraphicsRootDescriptorTable
+            ID3D12GraphicsCommandList_ExecuteIndirect
             ID3D12GraphicsCommandList_SetGraphicsRootSignature
             ID3D12GraphicsCommandList_OMSetRenderTargets
             ID3D12GraphicsCommandList_SetPredication
