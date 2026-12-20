@@ -5,6 +5,10 @@
 
 #![cfg(windows)]
 
+mod native {
+    pub mod com_mut;
+}
+
 use std::{
     ffi::{CStr, c_char, c_void},
     mem::transmute_copy,
@@ -61,19 +65,6 @@ impl Drop for Library {
 }
 
 struct ComPtr(*mut c_void);
-
-impl Drop for ComPtr {
-    fn drop(&mut self) {
-        if !self.0.is_null() {
-            unsafe {
-                let vtable = *(self.0 as *mut *mut *mut c_void);
-                let release: unsafe extern "system" fn(*mut c_void) -> u32 =
-                    transmute_copy(&*vtable.add(2));
-                release(self.0);
-            }
-        }
-    }
-}
 
 struct TaskMem(*mut c_void);
 

@@ -5,8 +5,13 @@
 
 #![cfg(windows)]
 
+mod native {
+    pub mod d3d10;
+    pub mod d3d10_device;
+}
+
 use std::ffi::{c_char, c_void};
-use std::mem::{offset_of, size_of, size_of_val, transmute_copy};
+use std::mem::{offset_of, size_of, transmute_copy};
 use std::ptr;
 
 type HResult = i32;
@@ -210,33 +215,6 @@ const _: () = {
 };
 
 struct Library(*mut c_void);
-
-impl Library {
-    fn load() -> Result<Self, u32> {
-        let name: Vec<u16> = "d3d10.dll".encode_utf16().chain(Some(0)).collect();
-        // SAFETY: name is a nul-terminated UTF-16 system DLL name.
-        let module = unsafe { LoadLibraryW(name.as_ptr()) };
-        if module.is_null() {
-            // SAFETY: reports the LoadLibraryW failure immediately above.
-            Err(unsafe { GetLastError() })
-        } else {
-            Ok(Self(module))
-        }
-    }
-
-    fn create_device(&self) -> Result<D3D10CreateDevice, u32> {
-        // SAFETY: module is live; the export name is NUL-terminated ASCII.
-        let address = unsafe { GetProcAddress(self.0, c"D3D10CreateDevice".as_ptr()) };
-        if address.is_null() {
-            // SAFETY: reports the GetProcAddress failure immediately above.
-            Err(unsafe { GetLastError() })
-        } else {
-            assert_eq!(size_of::<D3D10CreateDevice>(), size_of_val(&address));
-            // SAFETY: this export has the documented D3D10CreateDevice signature.
-            Ok(unsafe { transmute_copy(&address) })
-        }
-    }
-}
 
 impl Drop for Library {
     fn drop(&mut self) {

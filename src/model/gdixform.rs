@@ -121,8 +121,8 @@ impl Map {
         let e = self.ve_points();
         let one = |a: i32, w: i32, v: i32, wo: i32, vo: i32| -> i64 {
             let (a, w, v, wo, vo) = (i64::from(a), i64::from(w), i64::from(v), i64::from(wo), i64::from(vo));
-            let scaled = if trunc { (16 * a * v) / w } else { fix(a * v, w) };
-            scaled + fix(vo * w - wo * v, w)
+            let scaled = if trunc { 16_i64.wrapping_mul(a).wrapping_mul(v).checked_div(w).unwrap_or(0) } else { fix(a.wrapping_mul(v), w) };
+            scaled.wrapping_add(fix(vo.wrapping_mul(w).wrapping_sub(wo.wrapping_mul(v)), w))
         };
         Ok((one(p.0, self.wext.0, e.0, self.worg.0, self.vorg.0), one(p.1, self.wext.1, e.1, self.worg.1, self.vorg.1)))
     }
