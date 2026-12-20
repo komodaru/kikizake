@@ -244,6 +244,7 @@ type CreateCommandQueue = unsafe extern "system" fn(
     *const Guid,
     *mut *mut c_void,
 ) -> HResult;
+type QueueSetMarker = unsafe extern "system" fn(*mut c_void, u32, *const c_void, u32);
 type GetTimestampFrequency = unsafe extern "system" fn(*mut c_void, *mut u64) -> HResult;
 type GetClockCalibration = unsafe extern "system" fn(*mut c_void, *mut u64, *mut u64) -> HResult;
 type CreateHeap = unsafe extern "system" fn(
@@ -504,6 +505,10 @@ impl OcclusionQueryFixture {
             timestamp_frequency > 0,
             "GetTimestampFrequency returned zero for the DIRECT WARP queue"
         );
+        // ID3D12CommandQueue::SetMarker follows CopyTileMappings at slot 11.
+        let set_queue_marker: QueueSetMarker = unsafe { transmute(*tile_queue_vtable.add(11)) };
+        // The marker payload is optional when its size is zero.
+        unsafe { set_queue_marker(tile_queue.as_ptr(), 0, ptr::null(), 0) };
         // ID3D12CommandQueue::GetClockCalibration follows at slot 17.
         let get_clock_calibration: GetClockCalibration =
             unsafe { transmute(*tile_queue_vtable.add(17)) };
