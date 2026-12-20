@@ -1678,7 +1678,9 @@ impl Gdi {
         let mut tmp = Surf::new(w, h, dest_bpp, dest_f565, true, dest_pal);
         let wi = usize::try_from(w).unwrap_or_default();
         let hi = usize::try_from(h).unwrap_or_default();
-        let halved = (w > sw && h.wrapping_mul(2) <= sh) || (h > sh && w.wrapping_mul(2) <= sw);
+        // MEASURED (mixed-axis impulse sweep 14/14): exact-halving equality does not filter —
+        // a 2-row source reduced to one row point-samples instead, strict inequality only
+        let halved = (w > sw && h.wrapping_mul(2) < sh) || (h > sh && w.wrapping_mul(2) < sw);
         let cap = (h < sh && h.wrapping_mul(3).wrapping_add(2) <= sh.wrapping_mul(2)) || (w < sw && w.wrapping_mul(3).wrapping_add(2) <= sw.wrapping_mul(2));
         let native = halved || cap || w.wrapping_mul(h) < sw.wrapping_mul(sh);
         if !native {
