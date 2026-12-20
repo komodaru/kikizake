@@ -636,12 +636,16 @@ NATIVE_API_TESTS = {
             ID3D12Device_CheckFeatureSupport
             ID3D12Device_CreateQueryHeap
             ID3D12Device_CreateCommittedResource
+            ID3D12Device_CreateCommandQueue ID3D12Device_CreateHeap
+            ID3D12Device_CreateReservedResource
             ID3D12Device_CreateCommandAllocator ID3D12Device_CreateCommandList
+            ID3D12CommandQueue_UpdateTileMappings
             ID3D12GraphicsCommandList_BeginQuery
             ID3D12GraphicsCommandList_EndQuery
             ID3D12GraphicsCommandList_ResolveQueryData
             ID3D12GraphicsCommandList_ResolveSubresource
             ID3D12GraphicsCommandList_DiscardResource
+            ID3D12GraphicsCommandList_CopyTiles
             ID3D12GraphicsCommandList_Close IUnknown_Release
         """,
     },
@@ -674,12 +678,16 @@ NATIVE_API_TESTS = {
             ID3D12Device_CheckFeatureSupport
             ID3D12Device_CreateQueryHeap
             ID3D12Device_CreateCommittedResource
+            ID3D12Device_CreateCommandQueue ID3D12Device_CreateHeap
+            ID3D12Device_CreateReservedResource
             ID3D12Device_CreateCommandAllocator ID3D12Device_CreateCommandList
+            ID3D12CommandQueue_UpdateTileMappings
             ID3D12GraphicsCommandList_BeginQuery
             ID3D12GraphicsCommandList_EndQuery
             ID3D12GraphicsCommandList_ResolveQueryData
             ID3D12GraphicsCommandList_ResolveSubresource
             ID3D12GraphicsCommandList_DiscardResource
+            ID3D12GraphicsCommandList_CopyTiles
             ID3D12GraphicsCommandList_Close IUnknown_Release
         """,
     },
