@@ -282,8 +282,13 @@ pub const HALFTONE5_BLUE: [[i64; 32]; 16] = [[121,133,69,181,117,138,74,186,122,
 
 /// a byte channel quantized to 5 bits at bitmap position (x, y) by HALFTONE's matrix
 fn halftone5(w: i64, m: &[[i64; 32]; 16], x: i32, y: i32) -> i64 {
-    let b = m[y.rem_euclid(16) as usize][x.rem_euclid(32) as usize];
-    ((w * 31 + b) / 255).min(31)
+    let b = m.get(lattice(y, 16)).and_then(|row| row.get(lattice(x, 32))).copied().unwrap_or(0);
+    (w.wrapping_mul(31).wrapping_add(b) / 255).min(31)
+}
+
+/// where `v` falls in a period of `n` (n > 0): the row or column of a positional matrix
+fn lattice(v: i32, n: i32) -> usize {
+    usize::try_from(v.rem_euclid(n)).unwrap_or_default()
 }
 
 /// MEASURED (htidx4big probe, outidx4big.txt): per-position byte at which each channel of a
@@ -314,8 +319,9 @@ fn halftone565_byte(b: u8, g: u8, r: u8, x: i32, y: i32) -> u32 {
     let q5r = halftone5(i64::from(r), &HALFTONE5_RED, x, y);
     let q5g = halftone5(i64::from(g), &HALFTONE5_GREEN, x, y);
     let q5b = halftone5(i64::from(b), &HALFTONE5_BLUE, x, y);
-    let g6 = 2 * q5g + i64::from(q5g >= 16);
-    ((q5r as u32) << 11) | ((g6 as u32) << 5) | q5b as u32
+    let g6 = q5g.wrapping_mul(2).wrapping_add(i64::from(q5g >= 16));
+    let bits = |q: i64| u32::try_from(q).unwrap_or_default();
+    (bits(q5r) << 11) | (bits(g6) << 5) | bits(q5b)
 }
 
 /// the source pixel at (x, y) as HALFTONE's byte triplet [B, G, R]: true-color formats read
@@ -323,22 +329,25 @@ fn halftone565_byte(b: u8, g: u8, r: u8, x: i32, y: i32) -> u32 {
 /// topping at 248, green v << 2 topping at 252 — not bit replication), indexed formats look
 /// the palette's color up.
 fn halftone_srcbytes(src: &Surf, x: i32, y: i32) -> [u8; 3] {
+    // (the low byte: the callers' values fit it)
+    let byte = |v: u32| v.to_le_bytes()[0];
     if x < 0 || y < 0 || x >= src.w || y >= src.h {
         return [0, 0, 0];
     }
     let v = src.get(x, y);
     match src.bpp {
         1 | 4 | 8 => {
-            let rgb = src.pal.get(v as usize).copied().unwrap_or(0);
-            [(rgb & 255) as u8, (rgb >> 8 & 255) as u8, (rgb >> 16 & 255) as u8]
+            let rgb = usize::try_from(v).ok().and_then(|i| src.pal.get(i)).copied().unwrap_or(0);
+            let [b, g, r, _] = rgb.to_le_bytes();
+            [b, g, r]
         }
         16 if src.f565 => {
             let (r5, g6, b5) = (v >> 11 & 31, v >> 5 & 63, v & 31);
-            [(b5 << 3) as u8, (g6 << 2) as u8, (r5 << 3) as u8]
+            [byte(b5 << 3), byte(g6 << 2), byte(r5 << 3)]
         }
         16 => {
             let (r5, g5, b5) = (v >> 10 & 31, v >> 5 & 31, v & 31);
-            [(b5 << 3) as u8, (g5 << 3) as u8, (r5 << 3) as u8]
+            [byte(b5 << 3), byte(g5 << 3), byte(r5 << 3)]
         }
         _ => {
             let b = v.to_le_bytes();
@@ -354,22 +363,41 @@ fn halftone_srcbytes(src: &Surf, x: i32, y: i32) -> [u8; 3] {
 fn mono_gap_offset(byte: u8) -> i32 {
     const PTS: [(i32, i32); 9] = [(0, 45), (96, 43), (112, 30), (128, 27), (160, 23), (191, 13), (207, 8), (223, 4), (255, 0)];
     let w = i32::from(byte);
-    for i in 0..PTS.len().wrapping_sub(1) {
-        let ((x0, g0), (x1, g1)) = (PTS[i], PTS[i.wrapping_add(1)]);
+    for pair in PTS.windows(2) {
+        let &[(x0, g0), (x1, g1)] = pair else { continue };
         if w >= x0 && w <= x1 {
             if x1 == x0 {
                 return g0;
             }
-            return g0.wrapping_add((g1.wrapping_sub(g0)).wrapping_mul(w.wrapping_sub(x0)) / x1.wrapping_sub(x0));
+            return g0.wrapping_add((g1.wrapping_sub(g0)).wrapping_mul(w.wrapping_sub(x0)).checked_div(x1.wrapping_sub(x0)).unwrap_or(0));
         }
     }
     0
 }
 
+/// whether a despeckled halftone byte triplet [B, G, R] (orig: before the despeckle) lights
+/// the mono bit under threshold t: positions the despeckle left alone compare the plain
+/// luminance sums, a gray byte it changed inks only past the gap law's margin
+fn mono_lit(pb: [u8; 3], orig: [u8; 3], t: u8) -> bool {
+    let [b, g, r] = pb;
+    if pb != orig && r == g && g == b {
+        return i32::from(t).wrapping_sub(i32::from(r)) < mono_gap_offset(r);
+    }
+    let at = |table: &[u32; 256], i: u8| u64::from(table.get(usize::from(i)).copied().unwrap_or(0));
+    let lum = |r: u8, g: u8, b: u8| at(&MONO_T_R, r).wrapping_add(at(&MONO_T_G, g)).wrapping_add(at(&MONO_T_B, b));
+    lum(r, g, b) >= lum(t, t, t)
+}
+
+/// HALFTONE_MONO_THR at a position, the matrix tiling every 16 pixels
+fn mono_threshold(x: i64, y: i64) -> u8 {
+    let (Ok(x), Ok(y)) = (usize::try_from(x.rem_euclid(16)), usize::try_from(y.rem_euclid(16))) else { return 0 };
+    HALFTONE_MONO_THR.get(y).and_then(|row| row.get(x)).copied().unwrap_or(0)
+}
+
 /// HALFTONE's filtered byte triplet [B, G, R] as the destination format's pixel at bitmap
 /// position (x, y): 16 bpp quantizes through the biased matrices (MEASURED ht16j), other
-/// true-color formats take the bytes raw, indexed formats the nearest palette entry for now
-/// (the inverse-table conversion of the true-color path unmeasured here).
+/// true-color formats take the bytes raw, indexed formats the nearest palette entry (the
+/// golden stretch ht-random-* and random-* cases from 24 and 32 bpp into 1 and 8 bpp agree).
 fn halftone_destbytes(dest: &Surf, bytes: [u8; 3], x: i32, y: i32) -> u32 {
     halftone_destbytes_ms(dest, bytes, x, y, false)
 }
@@ -379,16 +407,20 @@ fn halftone_destbytes_ms(dest: &Surf, bytes: [u8; 3], x: i32, y: i32, mono_src: 
     match dest.bpp {
         16 if dest.f565 => halftone565_byte(b, g, r, x, y),
         16 => {
-            let q5 = |w: u8, m: &[[i64; 32]; 16]| halftone5(i64::from(w), m, x, y) as u32;
+            let q5 = |w: u8, m: &[[i64; 32]; 16]| u32::try_from(halftone5(i64::from(w), m, x, y)).unwrap_or_default();
             q5(r, &HALFTONE5_RED) << 10 | q5(g, &HALFTONE5_GREEN) << 5 | q5(b, &HALFTONE5_BLUE)
         }
 1 => {
             // MEASURED (htmono): the luminance sum of the brush's tables compared against
             // the position's threshold mapped through the same curve — 261475/262144 exact
             // on the exhaustive probe (gray essentially perfect, residues are lattice drift)
-            let s = u64::from(MONO_T_R[r as usize]) + u64::from(MONO_T_G[g as usize]) + u64::from(MONO_T_B[b as usize]);
-            let t = HALFTONE_MONO_THR[y.rem_euclid(16) as usize][x.rem_euclid(16) as usize];
-            let lim = u64::from(MONO_T_R[t as usize]) + u64::from(MONO_T_G[t as usize]) + u64::from(MONO_T_B[t as usize]);
+            let lum = |r: u8, g: u8, b: u8| {
+                let at = |t: &[u32; 256], c: u8| u64::from(t.get(usize::from(c)).copied().unwrap_or(0));
+                at(&MONO_T_R, r).wrapping_add(at(&MONO_T_G, g)).wrapping_add(at(&MONO_T_B, b))
+            };
+            let s = lum(r, g, b);
+            let t = HALFTONE_MONO_THR.get(lattice(y, 16)).and_then(|row| row.get(lattice(x, 16))).copied().unwrap_or(0);
+            let lim = lum(t, t, t);
             // EXPERIMENT: mono-source intermediate grays obey the gap law — pipeline
             // midpoints are effectively lighter than their byte
             if mono_src && r == g && g == b && r != 0 && r != 255 {
@@ -400,17 +432,18 @@ fn halftone_destbytes_ms(dest: &Surf, bytes: [u8; 3], x: i32, y: i32, mono_src: 
             // MEASURED (htidx4big): each channel dithers to 0 or 255 by its positional
             // threshold — the output is the nearest palette entry of that bright-cube color;
             // dark palette entries never occur
-            let (xi, yi) = (x.rem_euclid(16) as usize, y.rem_euclid(16) as usize);
+            let (xi, yi) = (lattice(x, 16), lattice(y, 16));
+            let thr = |m: &[[u8; 16]; 16]| m.get(yi).and_then(|row| row.get(xi)).copied().unwrap_or(0);
             let bit = |w: u8, t: u8| if w >= t { 255u32 } else { 0 };
-            let (cr, cg, cb) = (bit(r, HALFTONE4_RED[yi][xi]), bit(g, HALFTONE4_GREEN[yi][xi]), bit(b, HALFTONE4_BLUE[yi][xi]));
+            let (cr, cg, cb) = (bit(r, thr(&HALFTONE4_RED)), bit(g, thr(&HALFTONE4_GREEN)), bit(b, thr(&HALFTONE4_BLUE)));
             let mut best = 0u32;
             let mut bestd = u32::MAX;
             for (i, &p) in dest.pal.iter().enumerate() {
                 let (pr, pg, pb) = (p >> 16 & 255, p >> 8 & 255, p & 255);
-                let d = (pr.max(cr) - pr.min(cr)).pow(2) + (pg.max(cg) - pg.min(cg)).pow(2) + (pb.max(cb) - pb.min(cb)).pow(2);
+                let d = pr.abs_diff(cr).pow(2).wrapping_add(pg.abs_diff(cg).pow(2)).wrapping_add(pb.abs_diff(cb).pow(2));
                 if d < bestd {
                     bestd = d;
-                    best = i as u32;
+                    best = u32::try_from(i).unwrap_or(u32::MAX);
                 }
             }
             best
@@ -420,19 +453,20 @@ fn halftone_destbytes_ms(dest: &Surf, bytes: [u8; 3], x: i32, y: i32, mono_src: 
             // threshold tables into the halftone cube's bytes, which the nearest palette
             // entry then takes
             let lvl = |w: u8, t: &[u8]| t.iter().filter(|&&th| w >= th).count();
-            let (xi, yi) = (x.rem_euclid(16) as usize, y.rem_euclid(16) as usize);
-            let qr = lvl(r, &HALFTONE8_RED[yi][xi]);
-            let qg = lvl(g, &HALFTONE8_GREEN[yi][xi]);
-            let qb = lvl(b, &HALFTONE8_BLUE[yi][xi]);
-            let (cr, cg, cb) = ((qr * 51) as u32, (qg * 51) as u32, (qb * 85) as u32);
+            let (xi, yi) = (lattice(x, 16), lattice(y, 16));
+            let qr = lvl(r, HALFTONE8_RED.get(yi).and_then(|row| row.get(xi)).map_or_default(|t| t.as_slice()));
+            let qg = lvl(g, HALFTONE8_GREEN.get(yi).and_then(|row| row.get(xi)).map_or_default(|t| t.as_slice()));
+            let qb = lvl(b, HALFTONE8_BLUE.get(yi).and_then(|row| row.get(xi)).map_or_default(|t| t.as_slice()));
+            let level = |q: usize, step: usize| u32::try_from(q.wrapping_mul(step)).unwrap_or_default();
+            let (cr, cg, cb) = (level(qr, 51), level(qg, 51), level(qb, 85));
             let mut best = 0u32;
             let mut bestd = u32::MAX;
             for (i, &p) in dest.pal.iter().enumerate() {
                 let (pr, pg, pb) = (p >> 16 & 255, p >> 8 & 255, p & 255);
-                let d = (pr.max(cr) - pr.min(cr)).pow(2) + (pg.max(cg) - pg.min(cg)).pow(2) + (pb.max(cb) - pb.min(cb)).pow(2);
+                let d = pr.abs_diff(cr).pow(2).wrapping_add(pg.abs_diff(cg).pow(2)).wrapping_add(pb.abs_diff(cb).pow(2));
                 if d < bestd {
                     bestd = d;
-                    best = i as u32;
+                    best = u32::try_from(i).unwrap_or(u32::MAX);
                 }
             }
             best
@@ -461,12 +495,19 @@ pub fn uses_d(idx: u8) -> bool {
 /// on two-row tiles of widths 5 and 8: every one of the 1024/65536 contents follows the rule;
 /// other heights unmeasured and returned raw.) A normal-order table tiles raw bits.
 fn mono_brush_realize(p: &Surf, ox: i32) -> Vec<Vec<u8>> {
-    let (w, h) = (p.w as usize, p.h as usize);
+    let (w, h) = (usize::try_from(p.w).unwrap_or_default(), usize::try_from(p.h).unwrap_or_default());
+    let at = |i: usize| i32::try_from(i).unwrap_or_default();
     // MEASURED (nrprobe: both table orders corrupt identically — the pipeline sees
     // bytes, not indices) — normal-order tiles realize through the same machinery
     let light_idx = {
-        let lum = |c: u32| (c >> 16 & 255).wrapping_mul(77).wrapping_add((c >> 8 & 255).wrapping_mul(150)).wrapping_add((c & 255).wrapping_mul(29));
-        if p.pal.len() >= 2 && lum(p.pal[0]) > lum(p.pal[1]) { 0u8 } else { 1u8 }
+        let lum = |c: u32| {
+            let [b, g, r, _] = c.to_le_bytes();
+            u32::from(r).wrapping_mul(77).wrapping_add(u32::from(g).wrapping_mul(150)).wrapping_add(u32::from(b).wrapping_mul(29))
+        };
+        match p.pal.as_slice() {
+            [first, second, ..] if lum(*first) > lum(*second) => 0u8,
+            _ => 1u8,
+        }
     };
     // MEASURED (mp1 oracle loop + the vprobe/hoprobe corpora): the reversed-table brush
     // realizes through the HALFTONE stretch machinery — the tile's bits expand to bytes
@@ -476,10 +517,11 @@ fn mono_brush_realize(p: &Surf, ox: i32) -> Vec<Vec<u8>> {
     let mut rect = vec![[0u8; 3]; w.wrapping_mul(h)];
     for y in 0..h {
         for x in 0..w {
-            let v = p.get(x as i32, y as i32);
-            let rgb = p.pal.get(v as usize).copied().unwrap_or(0);
+            let v = p.get(at(x), at(y));
+            let rgb = usize::try_from(v).ok().and_then(|i| p.pal.get(i)).copied().unwrap_or(0);
             if let Some(px) = rect.get_mut(y.wrapping_mul(w).wrapping_add(x)) {
-                *px = [(rgb & 255) as u8, (rgb >> 8 & 255) as u8, (rgb >> 16 & 255) as u8];
+                let [b0, b1, b2, _] = rgb.to_le_bytes();
+                *px = [b0, b1, b2];
             }
         }
     }
@@ -491,21 +533,10 @@ fn mono_brush_realize(p: &Surf, ox: i32) -> Vec<Vec<u8>> {
             let pos = y.wrapping_mul(w).wrapping_add(x);
             let pb = rect.get(pos).copied().unwrap_or([0; 3]);
             let orig = pre.get(pos).copied().unwrap_or([0; 3]);
-            let (b, g, r) = (pb[0], pb[1], pb[2]);
-            let t = HALFTONE_MONO_THR[y % 16][x % 16];
-            let gray = r == g && g == b;
-            let lit = if pb != orig && gray {
-                i32::from(t).wrapping_sub(i32::from(r)) < mono_gap_offset(r)
-            } else {
-                let s = u64::from(MONO_T_R[r as usize]).wrapping_add(u64::from(MONO_T_G[g as usize])).wrapping_add(u64::from(MONO_T_B[b as usize]));
-                let lim = u64::from(MONO_T_R[t as usize]).wrapping_add(u64::from(MONO_T_G[t as usize])).wrapping_add(u64::from(MONO_T_B[t as usize]));
-                s >= lim
-            };
+            let t = mono_threshold(i64::try_from(x).unwrap_or_default(), i64::try_from(y).unwrap_or_default());
             // the realized bitmap is mono with the brush's own table: lit is the light index
-            if let Some(row) = rows.get_mut(y) {
-                if let Some(cell) = row.get_mut(x) {
-                    *cell = if lit { light_idx } else { 1 - light_idx };
-                }
+            if let Some(cell) = rows.get_mut(y).and_then(|row| row.get_mut(x)) {
+                *cell = if mono_lit(pb, orig, t) { light_idx } else { 1u8.wrapping_sub(light_idx) };
             }
         }
     }
@@ -514,7 +545,7 @@ fn mono_brush_realize(p: &Surf, ox: i32) -> Vec<Vec<u8>> {
     // sampling shift is exactly 4 at ox 2, 3, 8 and exactly 0 at negative origins
     if ox > 0 {
         for row in rows.iter_mut() {
-            row.rotate_left(4 % w.max(1));
+            row.rotate_left(4usize.wrapping_rem(w.max(1)));
         }
     }
     rows
@@ -654,9 +685,11 @@ pub const MONO_RANK: [[u8; 8]; 8] = [
 /// (npatbits: exact on the measurement corpus); the luminance is NOT a simple formula —
 /// the conversion is table-driven per channel (win32k halftone machinery).
 fn mono_dither_lit(c: u32, tx: i32, ty: i32) -> bool {
-    let (r, g, b) = ((c >> 16 & 255) as usize, (c >> 8 & 255) as usize, (c & 255) as usize);
-    let sum = MONO_T_R[r] + MONO_T_G[g] + MONO_T_B[b];
-    sum >= MONO_THR[MONO_RANK[ty.rem_euclid(8) as usize][tx.rem_euclid(8) as usize] as usize]
+    let [b, g, r, _] = c.to_le_bytes();
+    let at = |t: &[u32; 256], c: u8| t.get(usize::from(c)).copied().unwrap_or(0);
+    let sum = at(&MONO_T_R, r).wrapping_add(at(&MONO_T_G, g)).wrapping_add(at(&MONO_T_B, b));
+    let rank = MONO_RANK.get(lattice(ty, 8)).and_then(|row| row.get(lattice(tx, 8))).copied().unwrap_or(0);
+    MONO_THR.get(usize::from(rank)).is_some_and(|&thr| sum >= thr)
 }
 
 /// Sample a 1-bit DIB brush in its realized destination format. A general ROP
@@ -1260,7 +1293,7 @@ impl Gdi {
                     for y in 0..h {
                         for x in 0..w {
                             let v = sl.s.get(x, y);
-                            o.set(x, y, translate.pixel_hole_zero(&sl.s, &o, v)?);
+                            o.set(x, y, translate.pixel(&sl.s, &o, v)?);
                         }
                     }
                     out.push(format!("dibits {h}"));
@@ -1286,7 +1319,7 @@ impl Gdi {
                     for y in 0..h {
                         for x in 0..w {
                             let v = o.get(x, y);
-                            let d = translate.pixel_hole_zero(&o, &sl.s, v)?;
+                            let d = translate.pixel(&o, &sl.s, v)?;
                             sl.s.set(x, y, d);
                         }
                     }
@@ -1419,6 +1452,18 @@ impl Gdi {
         if sw < 0 && sx >= 0 && sx.wrapping_add(sw) <= -3 {
             return Ok(false);
         }
+        // the byte-space generalization answers Windows exactly only from 24 and 32 bpp sources
+        // read inside the bitmap: from other source formats (expanded to bytes) and from
+        // rectangles reaching outside it, some recorded stretches still differ by a step or
+        // two of the dither, so those stay a fitted approximation of the open clause
+        {
+            let (nsx, nsw) = if sw < 0 { (sx.wrapping_add(sw).wrapping_add(1), sw.wrapping_neg()) } else { (sx, sw) };
+            let (nsy, nsh) = if sh < 0 { (sy.wrapping_add(sh).wrapping_add(1), sh.wrapping_neg()) } else { (sy, sh) };
+            let outside = nsx < 0 || nsy < 0 || nsx.saturating_add(nsw) > src.w || nsy.saturating_add(nsh) > src.h;
+            if !matches!(src.bpp, 24 | 32) || outside {
+                super::approx(open::GDI_STRETCH_HALFTONE_MISC)?;
+            }
+        }
         // MEASURED (htneg probe): a negative extent mirrors its axis — the transfer is the
         // positive one of the normalized rectangles when the source and destination signs
         // agree, mirrored when they differ; negative rectangles shift by their size + 1
@@ -1472,17 +1517,8 @@ impl Gdi {
                     let pos = ry.wrapping_mul(swu).wrapping_add(rx);
                     let pb = rect.get(pos).copied().unwrap_or([0; 3]);
                     let orig = pre_despeckle.get(pos).copied().unwrap_or([0; 3]);
-                    let (b, g, r) = (pb[0], pb[1], pb[2]);
                     let (dx, dy) = (x.wrapping_add(i32::try_from(rx).unwrap_or_default()), y.wrapping_add(i32::try_from(ry).unwrap_or_default()));
-                    let t = HALFTONE_MONO_THR[dy.rem_euclid(16) as usize][dx.rem_euclid(16) as usize];
-                    let gray = r == g && g == b;
-                    let lit = if pb != orig && gray {
-                        i32::from(t).wrapping_sub(i32::from(r)) < mono_gap_offset(r)
-                    } else {
-                        let s = u64::from(MONO_T_R[r as usize]).wrapping_add(u64::from(MONO_T_G[g as usize])).wrapping_add(u64::from(MONO_T_B[b as usize]));
-                        let lim = u64::from(MONO_T_R[t as usize]).wrapping_add(u64::from(MONO_T_G[t as usize])).wrapping_add(u64::from(MONO_T_B[t as usize]));
-                        s >= lim
-                    };
+                    let lit = mono_lit(pb, orig, mono_threshold(i64::from(dx), i64::from(dy)));
                     tmp.set(dx.wrapping_sub(x), dy.wrapping_sub(y), u32::from(lit));
                 }
             }
@@ -1809,6 +1845,12 @@ impl Gdi {
                     return Ok(true);
                 }
                 Brush::Hatch(..) => hit(clause::GDI_BRUSH_HATCH),
+                Brush::Pattern(p) if p.bpp == 1 && d.s.bpp == 1 && p.h != 2 && d.org.1 < 0
+                    && !matches!(p.pal.as_slice(), [first, second, ..] if first > second) => {
+                    // a normal-order tile under a negative vertical brush origin: the halftone
+                    // realization answers gdi random-145 wrongly there
+                    super::approx(open::GDI_BRUSH_MONOPATTERN)?;
+                }
                 Brush::Pattern(p) if p.bpp == 1 && d.s.bpp == 1 && p.h != 2 => {
                     // MEASURED (mp1 oracle + the mono corpora): the realization is the
                     // halftone pipeline of mono_brush_realize — no longer unmodeled
@@ -1854,17 +1896,19 @@ impl Gdi {
         let realized = match &d.brush {
             Brush::Pattern(p) if pattern_used && p.bpp == 1 && d.s.bpp == 1 => {
                 let bits = mono_brush_realize(p, d.org.0);
-                let mut rows = vec![vec![0u8; p.stride]; p.h as usize];
+                let mut rows = vec![vec![0u8; p.stride]; usize::try_from(p.h).unwrap_or_default()];
                 for (y, row) in bits.iter().enumerate() {
                     for (x, &b) in row.iter().enumerate() {
                         if b != 0 {
-                            rows[y][x / 8] |= 0x80 >> (x % 8);
+                            if let Some(t) = rows.get_mut(y).and_then(|r| r.get_mut(x / 8)) {
+                                *t |= 0x80 >> (x % 8);
+                            }
                         }
                     }
                 }
                 Some(Surf { rows, ..p.clone() })
             }
-            _ => None,
+            Brush::Solid(_) | Brush::Hatch(..) | Brush::Pattern(_) | Brush::Null => None,
         };
         for py in y0..y1 {
             for px in x0..x1 {
@@ -1886,7 +1930,7 @@ impl Gdi {
                         } else if d.s.ddb && d.s.bpp == 1 && s.s.bpp != 1 {
                             u32::from(v == s.s.from_rgb(s.bk))
                         } else {
-                            translate.pixel_hole_zero(&s.s, &d.s, v)?
+                            translate.pixel(&s.s, &d.s, v)?
                         }
                     }
                 };
@@ -1923,7 +1967,9 @@ impl Gdi {
                         let v = p.get(tx, ty);
                         if d.s.bpp == 1 && !d.s.pal.contains(&p.to_rgb(v)) {
                             // MEASURED (npat-*): not the nearest color — the pixel is dithered
-                            // against MONO_DITHER_THR at the tile position. FITTED luminance.
+                            // against MONO_DITHER_THR at the tile position. FITTED luminance
+                            // (still a step off in rop3-1-pattern), so an approximation.
+                            super::approx(open::GDI_FMT_NEAREST)?;
                             let lit = mono_dither_lit(p.to_rgb(v), tx, ty);
                             if lit { d.s.from_rgb(0xffffff) } else { d.s.from_rgb(0) }
                         } else {

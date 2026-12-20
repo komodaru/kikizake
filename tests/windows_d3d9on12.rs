@@ -2,8 +2,12 @@
 
 //! Small native smoke tests for the dynamically exported D3D9On12 entrypoints.
 
+mod native {
+    pub mod d3d9;
+}
+use native::d3d9::{symbol, vtable_method};
+
 use std::ffi::c_void;
-use std::mem::transmute_copy;
 use std::ptr;
 
 type HResult = i32;
@@ -185,17 +189,6 @@ impl Drop for Runtime {
     }
 }
 
-unsafe fn symbol<T: Copy>(module: *mut c_void, name: &'static [u8]) -> Option<T> {
-    // SAFETY: Caller provides a valid module; all call sites pass NUL-terminated names.
-    let address = unsafe { GetProcAddress(module, name.as_ptr()) };
-    if address.is_null() {
-        None
-    } else {
-        // SAFETY: The caller chooses T to match the documented exported function signature.
-        Some(unsafe { transmute_copy::<*mut c_void, T>(&address) })
-    }
-}
-
 struct ComPtr(*mut c_void);
 
 impl ComPtr {
@@ -219,14 +212,6 @@ impl Drop for ComPtr {
             }
         }
     }
-}
-
-unsafe fn vtable_method<T: Copy>(object: *mut c_void, slot: usize) -> T {
-    // SAFETY: object is a live COM interface pointer and slot is for its documented vtable.
-    let table = unsafe { *(object as *mut *const *const c_void) };
-    // SAFETY: The caller selects a valid vtable slot and matching function type.
-    let address = unsafe { *table.add(slot) };
-    unsafe { transmute_copy::<*const c_void, T>(&address) }
 }
 
 fn runtime_or_skip() -> Option<Runtime> {

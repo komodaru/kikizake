@@ -2,7 +2,15 @@
 
 #![cfg(windows)]
 
-use std::ffi::{CString, c_char, c_void};
+mod native {
+    pub mod fxc_symbol;
+    pub mod load_utf16;
+}
+// (native::fxc_symbol and native::load_utf16 are methods of a CompilerLibrary and a Module)
+use Library as CompilerLibrary;
+use Library as Module;
+
+use std::ffi::{c_char, c_void};
 use std::ptr;
 
 type HResult = i32;
@@ -188,28 +196,6 @@ type D3D10CreateEffectFromMemory = unsafe extern "system" fn(
 ) -> HResult;
 
 struct Library(*mut c_void);
-
-impl Library {
-    fn load(name: &str) -> Option<Self> {
-        let name: Vec<u16> = name.encode_utf16().chain(Some(0)).collect();
-        // SAFETY: name is nul-terminated UTF-16 as required by LoadLibraryW.
-        let module = unsafe { LoadLibraryW(name.as_ptr()) };
-        (!module.is_null()).then_some(Self(module))
-    }
-
-    fn symbol<T: Copy>(&self, name: &str) -> Option<T> {
-        let name = CString::new(name).ok()?;
-        // SAFETY: the module is live and name is nul-terminated.
-        let address = unsafe { GetProcAddress(self.0, name.as_ptr()) };
-        if address.is_null() {
-            None
-        } else {
-            assert_eq!(std::mem::size_of::<T>(), std::mem::size_of_val(&address));
-            // SAFETY: the caller supplies the documented function type for this export.
-            Some(unsafe { std::mem::transmute_copy(&address) })
-        }
-    }
-}
 
 impl Drop for Library {
     fn drop(&mut self) {

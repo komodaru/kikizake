@@ -264,12 +264,14 @@ fn tiny_halves_round_the_sum_first() {
     }
 }
 
-/// x64's one by one conversion at the top of a binade (the clean-room notes: (8192 v + v) -
-/// 8192 v rounds on 8193 v's exponent)
+/// x64's one by one conversion at the top of a binade: rounded to 11 significand bits first,
+/// so a value past the last half below the binade top carries into the next exponent
+/// (D3DX9.F16's x64 rest, MEASURED golden d3dx9-64 f16-*; the clean-room notes' 8193 v sum
+/// gave 0x1bff here, and no golden value lies at a binade top yet)
 #[test]
 fn x64_tail_at_a_binade_top() {
     use kikizake::model::d3dx9::f16_x64_tail;
-    assert_eq!(f16_x64_tail(0x3b7f_f9ab), 0x1bff);
+    assert_eq!(f16_x64_tail(0x3b7f_f9ab), 0x1c00);
     assert_eq!(f16_x64_tail(0x3f80_0000), 0x3c00);
 }
 

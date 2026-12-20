@@ -2,8 +2,13 @@
 
 //! Native smoke test for the stable classic IDirect3D9 adapter APIs.
 
+mod native {
+    pub mod d3d9;
+    pub mod d3d9_com;
+}
+use native::d3d9::{symbol, vtable_method};
+
 use std::ffi::c_void;
-use std::mem::transmute_copy;
 
 type HResult = i32;
 type Direct3DCreate9 = unsafe extern "system" fn(u32) -> *mut c_void;
@@ -103,47 +108,12 @@ impl Drop for Runtime {
     }
 }
 
-unsafe fn symbol<T: Copy>(module: *mut c_void, name: &'static [u8]) -> Option<T> {
-    // SAFETY: Caller supplies a live module and a NUL-terminated symbol name.
-    let address = unsafe { GetProcAddress(module, name.as_ptr()) };
-    if address.is_null() {
-        None
-    } else {
-        // SAFETY: T is selected to match the documented export signature.
-        Some(unsafe { transmute_copy::<*mut c_void, T>(&address) })
-    }
-}
-
 struct ComPtr(*mut c_void);
 
 impl ComPtr {
     fn as_ptr(&self) -> *mut c_void {
         self.0
     }
-}
-
-impl Drop for ComPtr {
-    fn drop(&mut self) {
-        if !self.0.is_null() {
-            // SAFETY: This is a successful COM interface reference; IUnknown::Release is slot 2.
-            unsafe {
-                let table = *(self.0 as *mut *const *const c_void);
-                let address = *table.add(2);
-                let release: unsafe extern "system" fn(*mut c_void) -> u32 =
-                    transmute_copy(&address);
-                release(self.0);
-            }
-        }
-    }
-}
-
-unsafe fn vtable_method<T: Copy>(object: *mut c_void, slot: usize) -> T {
-    // SAFETY: object is a live IDirect3D9 pointer and slot is a documented method slot.
-    let table = unsafe { *(object as *mut *const *const c_void) };
-    // SAFETY: Caller selects the documented slot and matching function type.
-    let address = unsafe { *table.add(slot) };
-    // SAFETY: The selected vtable entry has the requested ABI and signature.
-    unsafe { transmute_copy::<*const c_void, T>(&address) }
 }
 
 fn runtime_or_skip() -> Option<Runtime> {

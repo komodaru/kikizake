@@ -5,6 +5,11 @@
 
 #![cfg(windows)]
 
+mod native {
+    pub mod com;
+    pub mod dxgi;
+}
+
 use std::{
     ffi::c_void,
     mem::{offset_of, size_of, transmute},
@@ -44,22 +49,6 @@ unsafe extern "system" {
 struct Module(*mut c_void);
 
 impl Module {
-    fn load_dxgi() -> Option<Self> {
-        const DXGI_DLL: [u16; 9] = [
-            b'd' as u16,
-            b'x' as u16,
-            b'g' as u16,
-            b'i' as u16,
-            b'.' as u16,
-            b'd' as u16,
-            b'l' as u16,
-            b'l' as u16,
-            0,
-        ];
-        let module = unsafe { LoadLibraryW(DXGI_DLL.as_ptr()) };
-        (!module.is_null()).then_some(Self(module))
-    }
-
     fn proc(&self, name: &'static [u8]) -> Option<*mut c_void> {
         let address = unsafe { GetProcAddress(self.0, name.as_ptr()) };
         (!address.is_null()).then_some(address)
@@ -83,19 +72,6 @@ impl ComPtr {
 
     fn as_mut_ptr(&mut self) -> *mut *mut c_void {
         &mut self.0
-    }
-}
-
-impl Drop for ComPtr {
-    fn drop(&mut self) {
-        if !self.0.is_null() {
-            unsafe {
-                let vtable = *(self.0 as *mut *const *const c_void);
-                let release: unsafe extern "system" fn(*mut c_void) -> u32 =
-                    transmute(*vtable.add(2));
-                release(self.0);
-            }
-        }
     }
 }
 
