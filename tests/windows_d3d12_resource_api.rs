@@ -97,6 +97,7 @@ unsafe extern "system" {
     fn LoadLibraryA(name: *const u8) -> *mut c_void;
     fn GetProcAddress(module: *mut c_void, name: *const u8) -> *mut c_void;
     fn FreeLibrary(module: *mut c_void) -> i32;
+    fn CloseHandle(handle: *mut c_void) -> i32;
 }
 
 struct Module(*mut c_void);
@@ -149,6 +150,24 @@ impl Drop for ComOut {
                 let release: unsafe extern "system" fn(*mut c_void) -> u32 =
                     transmute(*vtable.add(2));
                 release(self.0);
+            }
+        }
+    }
+}
+
+struct KernelHandle(*mut c_void);
+
+impl KernelHandle {
+    fn is_non_null(&self) -> bool {
+        !self.0.is_null()
+    }
+}
+
+impl Drop for KernelHandle {
+    fn drop(&mut self) {
+        if !self.0.is_null() {
+            unsafe {
+                CloseHandle(self.0);
             }
         }
     }
@@ -283,6 +302,14 @@ fn d3d12_resource_description_map_device_heap_and_fence_value() {
         u32,
         *const c_void,
         *const Guid,
+        *mut *mut c_void,
+    ) -> i32;
+    type CreateSharedHandle = unsafe extern "system" fn(
+        *mut c_void,
+        *mut c_void,
+        *const c_void,
+        u32,
+        *const u16,
         *mut *mut c_void,
     ) -> i32;
     type CreateReservedResource = unsafe extern "system" fn(
@@ -683,6 +710,73 @@ fn d3d12_resource_description_map_device_heap_and_fence_value() {
     assert!(
         resource.is_non_null(),
         "CreateCommittedResource succeeded with a null resource"
+    );
+
+    let shared_heap_properties = HeapProperties {
+        type_: 1, // D3D12_HEAP_TYPE_DEFAULT
+        cpu_page_property: 0,
+        memory_pool_preference: 0,
+        creation_node_mask: 1,
+        visible_node_mask: 1,
+    };
+    let shared_buffer_desc = ResourceDesc {
+        dimension: 1, // D3D12_RESOURCE_DIMENSION_BUFFER
+        alignment: 0,
+        width: 64,
+        height: 1,
+        depth_or_array_size: 1,
+        mip_levels: 1,
+        format: 0, // DXGI_FORMAT_UNKNOWN
+        sample_desc: SampleDesc {
+            count: 1,
+            quality: 0,
+        },
+        layout: 1, // D3D12_TEXTURE_LAYOUT_ROW_MAJOR
+        flags: 0,
+    };
+    let mut shared_resource = ComOut::new();
+    let hr = unsafe {
+        create_committed_resource(
+            device.as_ptr(),
+            &shared_heap_properties,
+            1, // D3D12_HEAP_FLAG_SHARED
+            &shared_buffer_desc,
+            0, // D3D12_RESOURCE_STATE_COMMON
+            ptr::null(),
+            &IID_D3D12_RESOURCE,
+            shared_resource.as_mut_ptr(),
+        )
+    };
+    assert!(
+        hr >= 0,
+        "CreateCommittedResource(SHARED buffer) failed: HRESULT {hr:#010x}"
+    );
+    assert!(
+        shared_resource.is_non_null(),
+        "CreateCommittedResource(SHARED buffer) returned null"
+    );
+    // ID3D12Device::CreateSharedHandle is slot 31. GENERIC_ALL is the access
+    // mask required for a D3D12 resource shared handle; no name/security attrs.
+    let create_shared_handle: CreateSharedHandle = unsafe { transmute(*device_vtable.add(31)) };
+    let mut raw_shared_handle = ptr::null_mut();
+    let hr = unsafe {
+        create_shared_handle(
+            device.as_ptr(),
+            shared_resource.as_ptr(),
+            ptr::null(),
+            0x1000_0000, // GENERIC_ALL
+            ptr::null(),
+            &mut raw_shared_handle,
+        )
+    };
+    let shared_handle = KernelHandle(raw_shared_handle);
+    assert!(
+        hr >= 0,
+        "ID3D12Device::CreateSharedHandle failed: HRESULT {hr:#010x}"
+    );
+    assert!(
+        shared_handle.is_non_null(),
+        "CreateSharedHandle succeeded with a null handle"
     );
 
     // ID3D12Device::MakeResident is slot 34 and accepts an array of pageable
