@@ -65,6 +65,12 @@ const IID_D3D12_HEAP: Guid = Guid {
     data3: 0x45b3,
     data4: [0x90, 0xee, 0x98, 0x84, 0x26, 0x5e, 0x8d, 0xf3],
 };
+const IID_D3D12_FENCE: Guid = Guid {
+    data1: 0x0a75_3dcf,
+    data2: 0xc4d8,
+    data3: 0x4b91,
+    data4: [0xad, 0xf6, 0xbe, 0x5a, 0x60, 0xd9, 0x5a, 0x76],
+};
 const IID_D3D12_RESOURCE: Guid = Guid {
     data1: 0x6964_42be,
     data2: 0xa72e,
@@ -220,6 +226,8 @@ type CreateQueryHeap = unsafe extern "system" fn(
     *const Guid,
     *mut *mut c_void,
 ) -> HResult;
+type CreateFence =
+    unsafe extern "system" fn(*mut c_void, u64, u32, *const Guid, *mut *mut c_void) -> HResult;
 type CreateCommittedResource = unsafe extern "system" fn(
     *mut c_void,
     *const HeapProperties,
@@ -303,6 +311,7 @@ struct OcclusionQueryFixture {
     _adapter: ComPtr,
     _device: ComPtr,
     _query_heap: ComPtr,
+    _fence: ComPtr,
     _resolve_target: ComPtr,
     _discard_target: ComPtr,
     _resolve_source_texture: ComPtr,
@@ -440,6 +449,12 @@ impl OcclusionQueryFixture {
             "CreateQueryHeap(OCCLUSION) failed: HRESULT {hr:#010x}"
         );
         assert!(!query_heap.is_null(), "CreateQueryHeap returned null");
+        let create_fence: CreateFence = unsafe { transmute(*device_vtable.add(36)) };
+        let mut fence = ComPtr::null();
+        let hr =
+            unsafe { create_fence(device.as_ptr(), 0, 0, &IID_D3D12_FENCE, fence.as_mut_ptr()) };
+        assert_eq!(hr, 0, "CreateFence failed: HRESULT {hr:#010x}");
+        assert!(!fence.is_null(), "CreateFence returned null");
 
         // Create a readback-heap buffer in COPY_DEST for the 64-bit query result.
         // ID3D12Device::CreateCommittedResource is vtable slot 27.
@@ -468,6 +483,13 @@ impl OcclusionQueryFixture {
             "CreateCommandQueue(DIRECT tile mapping) failed: HRESULT {hr:#010x}"
         );
         assert!(!tile_queue.is_null(), "CreateCommandQueue returned null");
+        // ID3D12CommandQueue::Wait is slot 15. Value zero is already satisfied
+        // by the new fence, so this validates the queue wait path without blocking.
+        let tile_queue_vtable = unsafe { *(tile_queue.as_ptr() as *mut *const *const c_void) };
+        let wait_for_fence: unsafe extern "system" fn(*mut c_void, *mut c_void, u64) -> HResult =
+            unsafe { transmute(*tile_queue_vtable.add(15)) };
+        let hr = unsafe { wait_for_fence(tile_queue.as_ptr(), fence.as_ptr(), 0) };
+        assert_eq!(hr, 0, "ID3D12CommandQueue::Wait failed: HRESULT {hr:#010x}");
         // ID3D12CommandQueue::GetTimestampFrequency is slot 16.
         let tile_queue_vtable = unsafe { *(tile_queue.as_ptr() as *mut *const *const c_void) };
         let get_timestamp_frequency: GetTimestampFrequency =
@@ -860,6 +882,7 @@ impl OcclusionQueryFixture {
             _adapter: adapter,
             _device: device,
             _query_heap: query_heap,
+            _fence: fence,
             _resolve_target: resolve_target,
             _discard_target: discard_target,
             _resolve_source_texture: resolve_source_texture,

@@ -634,7 +634,7 @@ NATIVE_API_TESTS = {
         "d3d12_warp_occlusion_query_heap_discard_and_recording": """
             CreateDXGIFactory1 IDXGIFactory4_EnumWarpAdapter D3D12CreateDevice
             ID3D12Device_CheckFeatureSupport
-            ID3D12Device_CreateQueryHeap
+            ID3D12Device_CreateQueryHeap ID3D12Device_CreateFence
             ID3D12Device_CreateCommittedResource
             ID3D12Device_CreateCommandQueue ID3D12Device_CreateHeap
             ID3D12Device_CreateReservedResource
@@ -642,6 +642,7 @@ NATIVE_API_TESTS = {
             ID3D12CommandQueue_UpdateTileMappings
             ID3D12CommandQueue_GetTimestampFrequency
             ID3D12CommandQueue_GetClockCalibration
+            ID3D12CommandQueue_Wait
             ID3D12GraphicsCommandList_BeginQuery
             ID3D12GraphicsCommandList_EndQuery
             ID3D12GraphicsCommandList_ResolveQueryData
@@ -678,7 +679,7 @@ NATIVE_API_TESTS = {
         "d3d12_warp_occlusion_query_heap_discard_and_recording": """
             CreateDXGIFactory1 IDXGIFactory4_EnumWarpAdapter D3D12CreateDevice
             ID3D12Device_CheckFeatureSupport
-            ID3D12Device_CreateQueryHeap
+            ID3D12Device_CreateQueryHeap ID3D12Device_CreateFence
             ID3D12Device_CreateCommittedResource
             ID3D12Device_CreateCommandQueue ID3D12Device_CreateHeap
             ID3D12Device_CreateReservedResource
@@ -686,6 +687,7 @@ NATIVE_API_TESTS = {
             ID3D12CommandQueue_UpdateTileMappings
             ID3D12CommandQueue_GetTimestampFrequency
             ID3D12CommandQueue_GetClockCalibration
+            ID3D12CommandQueue_Wait
             ID3D12GraphicsCommandList_BeginQuery
             ID3D12GraphicsCommandList_EndQuery
             ID3D12GraphicsCommandList_ResolveQueryData
