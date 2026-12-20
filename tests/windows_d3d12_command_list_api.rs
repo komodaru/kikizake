@@ -187,6 +187,7 @@ type CreateRootSignature = unsafe extern "system" fn(
 type GetBufferPointer = unsafe extern "system" fn(*mut c_void) -> *mut c_void;
 type GetBufferSize = unsafe extern "system" fn(*mut c_void) -> usize;
 type SetComputeRoot32BitConstant = unsafe extern "system" fn(*mut c_void, u32, u32, u32);
+type SetPipelineState = unsafe extern "system" fn(*mut c_void, *mut c_void);
 type SetComputeRoot32BitConstants =
     unsafe extern "system" fn(*mut c_void, u32, u32, *const c_void, u32);
 type SetGraphicsRoot32BitConstant = unsafe extern "system" fn(*mut c_void, u32, u32, u32);
@@ -917,6 +918,7 @@ fn d3d12_warp_command_list_close_reset_and_topology() {
     // IASetIndexBuffer 43, and OMSetRenderTargets 46.
     let set_compute_root_signature: SetRootSignature =
         unsafe { transmute(*command_list_vtable.add(29)) };
+    let set_pipeline_state: SetPipelineState = unsafe { transmute(*command_list_vtable.add(25)) };
     let set_compute_root_32bit_constant: SetComputeRoot32BitConstant =
         unsafe { transmute(*command_list_vtable.add(33)) };
     let set_compute_root_32bit_constants: SetComputeRoot32BitConstants =
@@ -1021,6 +1023,7 @@ fn d3d12_warp_command_list_close_reset_and_topology() {
         let descriptor_heap_ptr = descriptor_heap.as_ptr();
         set_descriptor_heaps(command_list.as_ptr(), 1, &descriptor_heap_ptr);
         set_compute_root_signature(command_list.as_ptr(), root_signature.as_ptr());
+        set_pipeline_state(command_list.as_ptr(), compute_pipeline_state.as_ptr());
         set_compute_root_32bit_constant(command_list.as_ptr(), 0, 0x1234_5678, 0);
         let root_constant_values = [0x8765_4321_u32];
         set_compute_root_32bit_constants(
