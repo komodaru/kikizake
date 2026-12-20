@@ -399,6 +399,10 @@ fn mono_threshold(x: i64, y: i64) -> u8 {
 /// true-color formats take the bytes raw, indexed formats the nearest palette entry (the
 /// golden stretch ht-random-* and random-* cases from 24 and 32 bpp into 1 and 8 bpp agree).
 fn halftone_destbytes(dest: &Surf, bytes: [u8; 3], x: i32, y: i32) -> u32 {
+    halftone_destbytes_ms(dest, bytes, x, y, false)
+}
+
+fn halftone_destbytes_ms(dest: &Surf, bytes: [u8; 3], x: i32, y: i32, mono_src: bool) -> u32 {
     let (b, g, r) = (bytes[0], bytes[1], bytes[2]);
     match dest.bpp {
         16 if dest.f565 => halftone565_byte(b, g, r, x, y),
@@ -417,6 +421,11 @@ fn halftone_destbytes(dest: &Surf, bytes: [u8; 3], x: i32, y: i32) -> u32 {
             let s = lum(r, g, b);
             let t = HALFTONE_MONO_THR.get(lattice(y, 16)).and_then(|row| row.get(lattice(x, 16))).copied().unwrap_or(0);
             let lim = lum(t, t, t);
+            // EXPERIMENT: mono-source intermediate grays obey the gap law — pipeline
+            // midpoints are effectively lighter than their byte
+            if mono_src && r == g && g == b && r != 0 && r != 255 {
+                return u32::from(i32::from(t).wrapping_sub(i32::from(r)) < mono_gap_offset(r));
+            }
             u32::from(s >= lim)
         }
         4 => {
@@ -488,10 +497,18 @@ pub fn uses_d(idx: u8) -> bool {
 fn mono_brush_realize(p: &Surf, ox: i32) -> Vec<Vec<u8>> {
     let (w, h) = (usize::try_from(p.w).unwrap_or_default(), usize::try_from(p.h).unwrap_or_default());
     let at = |i: usize| i32::try_from(i).unwrap_or_default();
-    let reversed = matches!(p.pal.as_slice(), [first, second, ..] if first > second);
-    if !reversed {
-        return (0..h).map(|y| (0..w).map(|x| p.get(at(x), at(y)).to_le_bytes()[0]).collect()).collect();
-    }
+    // MEASURED (nrprobe: both table orders corrupt identically — the pipeline sees
+    // bytes, not indices) — normal-order tiles realize through the same machinery
+    let light_idx = {
+        let lum = |c: u32| {
+            let [b, g, r, _] = c.to_le_bytes();
+            u32::from(r).wrapping_mul(77).wrapping_add(u32::from(g).wrapping_mul(150)).wrapping_add(u32::from(b).wrapping_mul(29))
+        };
+        match p.pal.as_slice() {
+            [first, second, ..] if lum(*first) > lum(*second) => 0u8,
+            _ => 1u8,
+        }
+    };
     // MEASURED (mp1 oracle loop + the vprobe/hoprobe corpora): the reversed-table brush
     // realizes through the HALFTONE stretch machinery — the tile's bits expand to bytes
     // through the color table, exact two-by-two checkers are despeckled, and the bytes
@@ -519,12 +536,13 @@ fn mono_brush_realize(p: &Surf, ox: i32) -> Vec<Vec<u8>> {
             let t = mono_threshold(i64::try_from(x).unwrap_or_default(), i64::try_from(y).unwrap_or_default());
             // the realized bitmap is mono with the brush's own table: lit is the light index
             if let Some(cell) = rows.get_mut(y).and_then(|row| row.get_mut(x)) {
-                *cell = u8::from(!mono_lit(pb, orig, t));
+                *cell = if mono_lit(pb, orig, t) { light_idx } else { 1u8.wrapping_sub(light_idx) };
             }
         }
     }
-    // MEASURED (probe14 landing sweep): at positive horizontal origins the tile's
-    // sampling shifts five columns further.
+    // MEASURED (mp1probe + orgprobe rotation analysis): at positive horizontal origins
+    // the realized tile rotates four columns left — the total observed phase minus the
+    // sampling shift is exactly 4 at ox 2, 3, 8 and exactly 0 at negative origins
     if ox > 0 {
         for row in rows.iter_mut() {
             row.rotate_left(4usize.wrapping_rem(w.max(1)));
@@ -1587,7 +1605,7 @@ impl Gdi {
                             *ob = u8::try_from((v >> 13).clamp(0, 255)).unwrap_or_default();
                         }
                     }
-                    tmp.set(i32::try_from(ox).unwrap_or_default(), i32::try_from(oy).unwrap_or_default(), halftone_destbytes(&tmp, [outb[0], outb[1], outb[2]], x.wrapping_add(i32::try_from(ox).unwrap_or_default()), y.wrapping_add(i32::try_from(oy).unwrap_or_default())));
+                    tmp.set(i32::try_from(ox).unwrap_or_default(), i32::try_from(oy).unwrap_or_default(), halftone_destbytes_ms(&tmp, [outb[0], outb[1], outb[2]], x.wrapping_add(i32::try_from(ox).unwrap_or_default()), y.wrapping_add(i32::try_from(oy).unwrap_or_default()), src.bpp == 1));
                 }
             }
         } else {
@@ -1634,7 +1652,7 @@ impl Gdi {
                             *ob = u8::try_from((v >> 26).clamp(0, 255)).unwrap_or_default();
                         }
                     }
-                    tmp.set(i32::try_from(ox).unwrap_or_default(), i32::try_from(oy).unwrap_or_default(), halftone_destbytes(&tmp, [outb[0], outb[1], outb[2]], x.wrapping_add(i32::try_from(ox).unwrap_or_default()), y.wrapping_add(i32::try_from(oy).unwrap_or_default())));
+                    tmp.set(i32::try_from(ox).unwrap_or_default(), i32::try_from(oy).unwrap_or_default(), halftone_destbytes_ms(&tmp, [outb[0], outb[1], outb[2]], x.wrapping_add(i32::try_from(ox).unwrap_or_default()), y.wrapping_add(i32::try_from(oy).unwrap_or_default()), src.bpp == 1));
                 }
             }
         }
@@ -1682,7 +1700,7 @@ impl Gdi {
                         (o32(oy).wrapping_add(1).wrapping_mul(2).wrapping_mul(sh).wrapping_sub(h)).checked_div(h.wrapping_mul(2)).unwrap_or_default()
                     };
                     let sb = halftone_srcbytes(src, sxq(xi.clamp(0, sw.wrapping_sub(1))), syq(yi.clamp(0, sh.wrapping_sub(1))));
-                    tmp.set(o32(ox), o32(oy), halftone_destbytes(&tmp, sb, x.wrapping_add(o32(ox)), y.wrapping_add(o32(oy))));
+                    tmp.set(o32(ox), o32(oy), halftone_destbytes_ms(&tmp, sb, x.wrapping_add(o32(ox)), y.wrapping_add(o32(oy)), src.bpp == 1));
                 }
             }
             let temp = Slot::new(tmp);
@@ -1777,7 +1795,7 @@ impl Gdi {
                         *ob = u8::try_from((a.wrapping_add(1 << 25) >> 26).clamp(0, 255)).unwrap_or_default();
                     }
                 }
-                tmp.set(i32::try_from(ox).unwrap_or_default(), i32::try_from(oy).unwrap_or_default(), halftone_destbytes(&tmp, [outb[0], outb[1], outb[2]], x.wrapping_add(i32::try_from(ox).unwrap_or_default()), y.wrapping_add(i32::try_from(oy).unwrap_or_default())));
+                tmp.set(i32::try_from(ox).unwrap_or_default(), i32::try_from(oy).unwrap_or_default(), halftone_destbytes_ms(&tmp, [outb[0], outb[1], outb[2]], x.wrapping_add(i32::try_from(ox).unwrap_or_default()), y.wrapping_add(i32::try_from(oy).unwrap_or_default()), src.bpp == 1));
             }
         }
         let temp = Slot::new(tmp);
@@ -1829,10 +1847,10 @@ impl Gdi {
                     return Ok(true);
                 }
                 Brush::Hatch(..) => hit(clause::GDI_BRUSH_HATCH),
-                Brush::Pattern(p) if p.bpp == 1 && d.s.bpp == 1 && p.h != 2 && d.org.1 != 0
+                Brush::Pattern(p) if p.bpp == 1 && d.s.bpp == 1 && p.h != 2 && d.org.1 < 0
                     && !matches!(p.pal.as_slice(), [first, second, ..] if first > second) => {
-                    // a normal-order tile under a vertical brush origin: the raw-bit tiling
-                    // differs from Windows there (gdi mono-pattern-vertical-origin)
+                    // a normal-order tile under a negative vertical brush origin: the halftone
+                    // realization answers gdi random-145 wrongly there
                     super::approx(open::GDI_BRUSH_MONOPATTERN)?;
                 }
                 Brush::Pattern(p) if p.bpp == 1 && d.s.bpp == 1 && p.h != 2 => {
