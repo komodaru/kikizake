@@ -1149,6 +1149,7 @@ tests/laws_gdicurve.rs::empty_box_preserves_open_figure pbt GDI.PATH.EMPTYBOX
 spec/tla/GdiPathEmpty.tla::EmptyNext tla GDI.PATH.EMPTYBOX
 src/proofs.rs::mapped_ellipse_coordinate_conversions kani GDI.PATH.ELLIPSEMAP
 tests/laws_gdicurve.rs::mapped_ellipse_returns_logical_control_points pbt GDI.PATH.ELLIPSEMAP
+tests/laws_gdicurve.rs::mapped_arcs_round_each_coordinate_before_recording exhaustive GDI.PATH.ARCMAP | four path operations x both directions x four signed box and ray layouts x each of eight coordinates x offsets -9..9; compare exact device points with independently pre-rounded inputs
 src/proofs.rs::polygon_notcopy_uses_packed_brush_word kani GDI.SHAPE.POLYNOTCOPY
 tests/laws_opengl.rs::filled_rectangle_obeys_enabled_clip_planes pbt GL.CLIPPLANE
 src/proofs.rs::clip_plane_triangle_preserves_edge_interpolants kani GL.CLIPPLANE

@@ -353,3 +353,61 @@ fn large_flattened_ellipse_matches_windows_point_stream() {
         0xcbf29ce484222325u64, |hash, byte| (hash ^ u64::from(byte)).wrapping_mul(1099511628211));
     assert_eq!(digest, 0x5e2316cb2ef5798);
 }
+
+/// The 16:1 mapping rounds the box and both radial endpoints before
+/// constructing the same device path as a call using those rounded inputs.
+#[test]
+fn mapped_arcs_round_each_coordinate_before_recording() {
+    use kikizake::case::{Op, tokens};
+    use kikizake::model::{
+        gdi::{Slot, Surf},
+        gdipath::{Path, record},
+    };
+    use kikizake::spec::{self, clause};
+
+    let run = |shape: &str, dir, coords: [i32; 8], mapped| {
+        let mut slot = Slot::new(Surf::new(8, 8, 8, false, true, Vec::new()));
+        slot.ext.arcdir = dir;
+        slot.ext.path = Path::Open(Vec::new());
+        if mapped {
+            slot.ext.map.mode = 8;
+            slot.ext.map.wext = (16, 16);
+        }
+        let [l, t, r, b, sx, sy, ex, ey] = coords;
+        let op = Op {
+            line: 1,
+            tok: tokens(&format!("{shape} 0 {l} {t} {r} {b} {sx} {sy} {ex} {ey}")),
+        };
+        let mut output = Vec::new();
+        spec::take();
+        assert!(record(&mut slot, &op, &mut output).unwrap());
+        assert_eq!(output, ["ret 1"]);
+        assert_eq!(spec::take().contains(clause::GDI_PATH_ARCMAP.as_str()), mapped);
+        let Path::Open(points) = slot.ext.path else { panic!("arc did not record a path") };
+        assert!(!points.is_empty());
+        (points, slot.ext.pos)
+    };
+
+    for shape in ["arc", "arcto", "pie", "chord"] {
+        for dir in [1, 2] {
+            for geometry in [
+                [-12, -10, 15, 17, 19, 9, -5, -18],
+                [15, 17, -12, -10, -16, 20, 22, 2],
+                [-31, -29, -2, -4, -9, -35, -37, -12],
+                [4, 6, 23, 35, 20, 43, 29, 11],
+            ] {
+                for index in 0..geometry.len() {
+                    for offset in -9..=9 {
+                        let mut logical = geometry.map(|v| 16 * v);
+                        logical[index] += offset;
+                        // This bounded lattice is exact in single precision.
+                        // Halves round towards positive infinity, even below zero.
+                        let expected = logical.map(|v: i32| (v + 8).div_euclid(16));
+                        assert_eq!(run(shape, dir, logical, true), run(shape, dir, expected, false),
+                            "{shape} direction {dir} logical {logical:?}");
+                    }
+                }
+            }
+        }
+    }
+}
