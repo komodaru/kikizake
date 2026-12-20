@@ -57,6 +57,12 @@ const IID_D3D12_GRAPHICS_COMMAND_LIST: Guid = Guid {
     data3: 0x4185,
     data4: [0x8b, 0xa8, 0xb3, 0xae, 0x42, 0xa5, 0xa4, 0x55],
 };
+const IID_D3D12_RESOURCE: Guid = Guid {
+    data1: 0x6964_42be,
+    data2: 0xa72e,
+    data3: 0x4059,
+    data4: [0xbc, 0x79, 0x5b, 0x5c, 0x98, 0x04, 0x0f, 0xad],
+};
 const IID_D3D12_ROOT_SIGNATURE: Guid = Guid {
     data1: 0xc54a_6b66,
     data2: 0x72df,
@@ -174,6 +180,18 @@ type SetComputeRoot32BitConstants =
 type SetGraphicsRoot32BitConstant = unsafe extern "system" fn(*mut c_void, u32, u32, u32);
 type SetGraphicsRoot32BitConstants =
     unsafe extern "system" fn(*mut c_void, u32, u32, *const c_void, u32);
+type SetComputeRootConstantBufferView = unsafe extern "system" fn(*mut c_void, u32, u64);
+type CreateCommittedResource = unsafe extern "system" fn(
+    *mut c_void,
+    *const HeapProperties,
+    u32,
+    *const ResourceDesc,
+    u32,
+    *const c_void,
+    *const Guid,
+    *mut *mut c_void,
+) -> HResult;
+type GetGpuVirtualAddress = unsafe extern "system" fn(*mut c_void) -> u64;
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -184,8 +202,16 @@ struct RootConstants {
 }
 
 #[repr(C)]
+#[derive(Clone, Copy)]
+struct RootDescriptor {
+    shader_register: u32,
+    register_space: u32,
+}
+
+#[repr(C)]
 union RootParameterData {
     constants: RootConstants,
+    descriptor: RootDescriptor,
     raw: [u64; 2],
 }
 
@@ -205,6 +231,34 @@ struct RootSignatureDesc {
     flags: i32,
 }
 
+#[repr(C)]
+struct HeapProperties {
+    type_: i32,
+    cpu_page_property: i32,
+    memory_pool_preference: i32,
+    creation_node_mask: u32,
+    visible_node_mask: u32,
+}
+
+#[repr(C)]
+struct SampleDesc {
+    count: u32,
+    quality: u32,
+}
+
+#[repr(C)]
+struct ResourceDesc {
+    dimension: i32,
+    alignment: u64,
+    width: u64,
+    height: u32,
+    depth_or_array_size: u16,
+    mip_levels: u16,
+    format: i32,
+    sample_desc: SampleDesc,
+    layout: i32,
+    flags: i32,
+}
 const D3D12_COMMAND_LIST_TYPE_DIRECT: i32 = 0;
 
 #[test]
@@ -276,24 +330,37 @@ fn d3d12_warp_command_list_close_reset_and_topology() {
     // (D3D12_COMMAND_LIST_TYPE, REFIID, void **); DIRECT is enum value 0.
     let device_vtable = unsafe { *(device.as_ptr() as *mut *const *const c_void) };
     assert_eq!(size_of::<RootConstants>(), 12);
+    assert_eq!(size_of::<RootDescriptor>(), 8);
     assert_eq!(size_of::<RootParameterData>(), 16);
     assert_eq!(size_of::<RootParameter>(), 32);
     assert_eq!(offset_of!(RootParameter, data), 8);
     assert_eq!(size_of::<RootSignatureDesc>(), 40);
-    let root_parameter = RootParameter {
-        parameter_type: 1, // D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS
-        data: RootParameterData {
-            constants: RootConstants {
-                shader_register: 0,
-                register_space: 0,
-                num_32bit_values: 1,
+    let root_parameters = [
+        RootParameter {
+            parameter_type: 1, // D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS
+            data: RootParameterData {
+                constants: RootConstants {
+                    shader_register: 0,
+                    register_space: 0,
+                    num_32bit_values: 1,
+                },
             },
+            shader_visibility: 0, // D3D12_SHADER_VISIBILITY_ALL
         },
-        shader_visibility: 0, // D3D12_SHADER_VISIBILITY_ALL
-    };
+        RootParameter {
+            parameter_type: 2, // D3D12_ROOT_PARAMETER_TYPE_CBV
+            data: RootParameterData {
+                descriptor: RootDescriptor {
+                    shader_register: 1,
+                    register_space: 0,
+                },
+            },
+            shader_visibility: 0, // D3D12_SHADER_VISIBILITY_ALL
+        },
+    ];
     let root_signature_desc = RootSignatureDesc {
-        parameter_count: 1,
-        parameters: &root_parameter,
+        parameter_count: root_parameters.len() as u32,
+        parameters: root_parameters.as_ptr(),
         static_sampler_count: 0,
         static_samplers: ptr::null(),
         flags: 0, // D3D12_ROOT_SIGNATURE_FLAGS_NONE
@@ -346,6 +413,58 @@ fn d3d12_warp_command_list_close_reset_and_topology() {
         !root_signature.is_null(),
         "CreateRootSignature returned null"
     );
+
+    let create_committed_resource: CreateCommittedResource =
+        unsafe { transmute(*device_vtable.add(27)) };
+    let upload_heap_properties = HeapProperties {
+        type_: 2, // D3D12_HEAP_TYPE_UPLOAD
+        cpu_page_property: 0,
+        memory_pool_preference: 0,
+        creation_node_mask: 1,
+        visible_node_mask: 1,
+    };
+    let constant_buffer_desc = ResourceDesc {
+        dimension: 1, // D3D12_RESOURCE_DIMENSION_BUFFER
+        alignment: 0,
+        width: 256,
+        height: 1,
+        depth_or_array_size: 1,
+        mip_levels: 1,
+        format: 0, // DXGI_FORMAT_UNKNOWN
+        sample_desc: SampleDesc {
+            count: 1,
+            quality: 0,
+        },
+        layout: 1, // D3D12_TEXTURE_LAYOUT_ROW_MAJOR
+        flags: 0,
+    };
+    let mut constant_buffer = ComPtr::null();
+    let hr = unsafe {
+        create_committed_resource(
+            device.as_ptr(),
+            &upload_heap_properties,
+            0,
+            &constant_buffer_desc,
+            0xac3, // D3D12_RESOURCE_STATE_GENERIC_READ
+            ptr::null(),
+            &IID_D3D12_RESOURCE,
+            constant_buffer.as_mut_ptr(),
+        )
+    };
+    assert_eq!(
+        hr, S_OK,
+        "CreateCommittedResource(UPLOAD CBV) failed: HRESULT {hr:#010x}"
+    );
+    assert!(
+        !constant_buffer.is_null(),
+        "CreateCommittedResource returned null"
+    );
+    let resource_vtable = unsafe { *(constant_buffer.as_ptr() as *mut *const *const c_void) };
+    let get_gpu_virtual_address: GetGpuVirtualAddress =
+        unsafe { transmute(*resource_vtable.add(11)) };
+    let constant_buffer_address = unsafe { get_gpu_virtual_address(constant_buffer.as_ptr()) };
+    assert_ne!(constant_buffer_address, 0);
+    assert_eq!(constant_buffer_address % 256, 0);
 
     // SAFETY: slot 9 is CreateCommandAllocator in ID3D12Device's d3d12.h vtable.
     let create_command_allocator: CreateCommandAllocator =
@@ -469,6 +588,8 @@ fn d3d12_warp_command_list_close_reset_and_topology() {
         unsafe { transmute(*command_list_vtable.add(33)) };
     let set_compute_root_32bit_constants: SetComputeRoot32BitConstants =
         unsafe { transmute(*command_list_vtable.add(35)) };
+    let set_compute_root_constant_buffer_view: SetComputeRootConstantBufferView =
+        unsafe { transmute(*command_list_vtable.add(37)) };
     let set_graphics_root_32bit_constant: SetGraphicsRoot32BitConstant =
         unsafe { transmute(*command_list_vtable.add(34)) };
     let set_graphics_root_32bit_constants: SetGraphicsRoot32BitConstants =
@@ -560,6 +681,7 @@ fn d3d12_warp_command_list_close_reset_and_topology() {
             root_constant_values.as_ptr().cast(),
             0,
         );
+        set_compute_root_constant_buffer_view(command_list.as_ptr(), 1, constant_buffer_address);
         set_graphics_root_signature(command_list.as_ptr(), root_signature.as_ptr());
         set_graphics_root_32bit_constant(command_list.as_ptr(), 0, 0x2468_ace0, 0);
         let graphics_root_constant_values = [0x1357_9bdf_u32];
