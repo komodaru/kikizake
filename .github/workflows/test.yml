@@ -46,7 +46,7 @@ jobs:
 
   msvc:
     env:
-      CONFORMANCE_SUITES: ntcase ntstr d2d path glstipple
+      CONFORMANCE_SUITES: ntcase ntstr d2d path glstipple plgformat
     runs-on: windows-2025
     timeout-minutes: 15
     strategy:
@@ -72,21 +72,6 @@ jobs:
           call "%KZ_VS%\Common7\Tools\VsDevCmd.bat" -arch=${{ matrix.target }} -host_arch=x64
           if errorlevel 1 exit /b 1
           python runner/msvc/build.py --mingw-headers "%KZ_HEADERS%" --out out %CONFORMANCE_SUITES%
-      - name: Measure valid 24-to-32-bit PlgBlt
-        shell: cmd
-        run: |
-          call "%KZ_VS%\Common7\Tools\VsDevCmd.bat" -arch=${{ matrix.target }} -host_arch=x64
-          if errorlevel 1 exit /b 1
-          cl /nologo /std:c++17 /EHsc /W4 /WX tests\windows_plgblt_cross.cpp /Fe:out\plgblt-cross.exe gdi32.lib user32.lib
-          if errorlevel 1 exit /b 1
-          out\plgblt-cross.exe
-      - name: Record isolated PlgBlt fixture
-        if: github.event_name == 'pull_request' && github.head_ref == 'dot/plgblt-cross-format-windows'
-        shell: cmd
-        run: |
-          call "%KZ_VS%\Common7\Tools\VsDevCmd.bat" -arch=${{ matrix.target }} -host_arch=x64
-          if errorlevel 1 exit /b 1
-          python -B tests/capture_plgblt_blend.py ${{ matrix.bits }} "%KZ_HEADERS%"
       - name: Compare MSVC output with Windows recordings
         shell: bash
         run: |
