@@ -1505,15 +1505,16 @@ impl Gdi {
         let mut tmp = Surf::new(w, h, dbpp, df565, true, dpal);
         let px = |v: [u8; 3], c: usize| i64::from(v.get(c).copied().unwrap_or(0));
         if sx_shrinks && sy_shrinks {
-            // MEASURED (ht-random-29's exact values, imp116's impulse answers): when both axes
-            // shrink the pipeline is separable — a pass along x whose rows are rounded to bytes
-            // (nearest, not the floor of the final output), then a pass along y on those bytes —
-            // the corrections ride each pass at an eighth of its quantum (shift 3 at Q scale)
+            // MEASURED (2D random-content oracle probes 100/100 + 81/81 + 98/100 byte-exact,
+            // ShrinkDIB_CY_SrkCX's streaming structure): when both axes shrink the x pass is a
+            // pure box filter along each source row, rounded to bytes NEAREST with no sharpening
+            // inline; the y pass accumulates those bytes at Q scale; the unsharp correction
+            // rides once on the accumulated values as a symmetric 2d four-neighbor kernel at an
+            // eighth of the quantum per neighbor (shift 3), floored at the final shift
             let shi = usize::try_from(sh).unwrap_or_default();
             let mut inter = vec![vec![[0u8; 4]; wi]; shi];
             for (j, irow) in inter.iter_mut().enumerate() {
-                let mut rowbox = vec![[0i64; 4]; wi];
-                for (ox, rb) in rowbox.iter_mut().enumerate() {
+                for (ox, out) in irow.iter_mut().enumerate() {
                     let mut acc = [0i64; 4];
                     if let Some(ws) = xw.get(ox) {
                         for &(rx, wxv) in ws {
@@ -1523,24 +1524,14 @@ impl Gdi {
                             }
                         }
                     }
-                    *rb = acc;
-                }
-                let cell = |xx: usize, c: usize| rowbox.get(xx).and_then(|r| r.get(c)).copied().unwrap_or(0);
-                for (ox, out) in irow.iter_mut().enumerate() {
                     for (c, ob) in out.iter_mut().enumerate().take(bytes) {
-                        let mut v = cell(ox, c);
-                        for nb in [ox.wrapping_sub(1), ox.saturating_add(1)] {
-                            if (nb != ox.wrapping_sub(1) || ox > 0) && nb < wi {
-                                v = v.wrapping_add(cell(ox, c).wrapping_sub(cell(nb, c)) >> 3);
-                            }
-                        }
-                        *ob = u8::try_from((v.wrapping_add(1 << 12) >> 13).clamp(0, 255)).unwrap_or_default();
+                        *ob = u8::try_from((acc.get(c).copied().unwrap_or(0).wrapping_add(1 << 12) >> 13).clamp(0, 255)).unwrap_or_default();
                     }
                 }
             }
-            for ox in 0..wi {
-                let mut colbox = vec![[0i64; 4]; hi];
-                for (oy, cb) in colbox.iter_mut().enumerate() {
+            let mut acc2 = vec![vec![[0i64; 4]; wi]; hi];
+            for (oy, arow) in acc2.iter_mut().enumerate() {
+                for (ox, ab) in arow.iter_mut().enumerate() {
                     let mut acc = [0i64; 4];
                     if let Some(ws) = yw.get(oy) {
                         for &(ry, wyv) in ws {
@@ -1553,16 +1544,23 @@ impl Gdi {
                             }
                         }
                     }
-                    *cb = acc;
+                    *ab = acc;
                 }
-                let cell = |yy: usize, c: usize| colbox.get(yy).and_then(|r| r.get(c)).copied().unwrap_or(0);
-                for oy in 0..hi {
+            }
+            let cell = |xx: usize, yy: usize, c: usize| acc2.get(yy).and_then(|r| r.get(xx)).and_then(|p| p.get(c)).copied().unwrap_or(0);
+            for oy in 0..hi {
+                for ox in 0..wi {
                     let mut outb = [0u8; 4];
                     for c in 0..bytes {
-                        let mut v = cell(oy, c);
+                        let mut v = cell(ox, oy, c);
+                        for nb in [ox.wrapping_sub(1), ox.saturating_add(1)] {
+                            if (nb != ox.wrapping_sub(1) || ox > 0) && nb < wi {
+                                v = v.wrapping_add(cell(ox, oy, c).wrapping_sub(cell(nb, oy, c)) >> 3);
+                            }
+                        }
                         for nb in [oy.wrapping_sub(1), oy.saturating_add(1)] {
                             if (nb != oy.wrapping_sub(1) || oy > 0) && nb < hi {
-                                v = v.wrapping_add(cell(oy, c).wrapping_sub(cell(nb, c)) >> 3);
+                                v = v.wrapping_add(cell(ox, oy, c).wrapping_sub(cell(ox, nb, c)) >> 3);
                             }
                         }
                         if let Some(ob) = outb.get_mut(c) {
