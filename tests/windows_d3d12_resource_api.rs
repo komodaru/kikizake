@@ -312,6 +312,8 @@ fn d3d12_resource_description_map_device_heap_and_fence_value() {
         *const u16,
         *mut *mut c_void,
     ) -> i32;
+    type OpenSharedHandle =
+        unsafe extern "system" fn(*mut c_void, *mut c_void, *const Guid, *mut *mut c_void) -> i32;
     type CreateReservedResource = unsafe extern "system" fn(
         *mut c_void,
         *const ResourceDesc,
@@ -777,6 +779,26 @@ fn d3d12_resource_description_map_device_heap_and_fence_value() {
     assert!(
         shared_handle.is_non_null(),
         "CreateSharedHandle succeeded with a null handle"
+    );
+    // ID3D12Device::OpenSharedHandle is slot 32. Reopen the local shared
+    // resource using its exact interface IID; both returned references are RAII-owned.
+    let open_shared_handle: OpenSharedHandle = unsafe { transmute(*device_vtable.add(32)) };
+    let mut reopened_resource = ComOut::new();
+    let hr = unsafe {
+        open_shared_handle(
+            device.as_ptr(),
+            shared_handle.0,
+            &IID_D3D12_RESOURCE,
+            reopened_resource.as_mut_ptr(),
+        )
+    };
+    assert!(
+        hr >= 0,
+        "ID3D12Device::OpenSharedHandle failed: HRESULT {hr:#010x}"
+    );
+    assert!(
+        reopened_resource.is_non_null(),
+        "OpenSharedHandle succeeded with a null resource"
     );
 
     // ID3D12Device::MakeResident is slot 34 and accepts an array of pageable
