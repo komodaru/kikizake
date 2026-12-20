@@ -23,9 +23,10 @@ KIKIZAKE_FITTED=1 ./target/debug/kikizake.exe model gdi > /tmp/modeloutf.txt
 KIKIZAKE_FITTED=1 ./target/debug/kikizake.exe compare golden/gdi-32/stdout.txt /tmp/modeloutf.txt | tail -1
 ```
 
-現状 (2026-12): gdi strict 804/816・pixel は 56/56 完全・stretch strict 291/337。
-fitted の残り: rop3-1-pattern (輝度テーブルの ±1)・mono-pattern-vertical-origin/packed-target・
-mp1-o* (ブラシ原点/位相 — MONOPATTERN 側の井戸)・convert-8-from-* (GDI.GRAD.HOLE 別条項)。
+現状 (2026-12-20): gdi strict 814/816・pixel は 56/56 完全・stretch strict 308/337・blend 1183/1212 (残りは全て grad 逆テーブル穴読みのメモリ債務)・lines 686/686 完全・path 1020/1031・xform 707/731。
+strict の残り: rop3-1-pattern (輝度テーブルの ±1)・random-145 (1 ビット残差)。
+mono パターンはクラック済み (2026-12-20 — 実現化 = halftone 1:1 パイプライン + despeckle 変更位置の
+gap-law「中間バイトは効果的に軽い」 — 詳細は kzwork/mono/MONOPAT-NOTES.md。密コーパス 99/100 holdout exact)。
 
 ## ローカル計測の可否 (2026-12-20 検証 — runner/build.sh が llvm-mingw で全スイートビルドできる)
 
