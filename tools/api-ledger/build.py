@@ -557,7 +557,8 @@ NATIVE_API_TESTS = {
             D3D12SerializeRootSignature ID3DBlob_GetBufferPointer
             ID3DBlob_GetBufferSize ID3DBlob_Release
             ID3D12Device_CreateCommandAllocator ID3D12Device_CreateCommandList
-            ID3D12Device_CreateRootSignature
+            ID3D12Device_CreateRootSignature ID3D12Device_CreateCommittedResource
+            ID3D12Resource_GetGPUVirtualAddress
             ID3D12CommandList_GetType
             ID3D12GraphicsCommandList_IASetPrimitiveTopology
             ID3D12GraphicsCommandList_ClearState
@@ -571,6 +572,7 @@ NATIVE_API_TESTS = {
             ID3D12GraphicsCommandList_SetComputeRootSignature
             ID3D12GraphicsCommandList_SetComputeRoot32BitConstant
             ID3D12GraphicsCommandList_SetComputeRoot32BitConstants
+            ID3D12GraphicsCommandList_SetComputeRootConstantBufferView
             ID3D12GraphicsCommandList_SetGraphicsRoot32BitConstant
             ID3D12GraphicsCommandList_SetGraphicsRoot32BitConstants
             ID3D12GraphicsCommandList_SetGraphicsRootSignature
