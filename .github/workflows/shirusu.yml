@@ -78,10 +78,24 @@ jobs:
           git init -q shirusu
           git -C shirusu fetch -q --depth 1 https://github.com/komodaru/shirusu "$(cat shirusu.rev)"
           git -C shirusu checkout -q FETCH_HEAD
+      # (C: is the runner's slow network-attached disk, D: its fast local one, where the workspace and
+      # RUNNER_TEMP are: the toolchain and cargo's registry move there; with no rustup in the new
+      # CARGO_HOME\bin, rustup's self-update is turned off. TEMP stays on C:, so the executors being
+      # recorded run in the same surroundings as before)
+      - name: Rust's caches on the D drive
+        shell: bash
+        run: |
+          root=$(cygpath -w "$RUNNER_TEMP")
+          mkdir -p "$RUNNER_TEMP/cargo" "$RUNNER_TEMP/rustup"
+          {
+            echo "CARGO_HOME=$root\\cargo"
+            echo "RUSTUP_HOME=$root\\rustup"
+          } >> "$GITHUB_ENV"
+          RUSTUP_HOME="$root\\rustup" rustup set auto-self-update disable
       - uses: actions/cache@v6.1.0
         with:
           path: |
-            ~/.cargo/registry
+            ${{ env.CARGO_HOME }}/registry
             shirusu/target
           key: shirusu-${{ hashFiles('shirusu.rev', 'rust-toolchain.toml') }}-windows-2025
       - name: Build shirusu (x86 and x86-64) and kikizake
