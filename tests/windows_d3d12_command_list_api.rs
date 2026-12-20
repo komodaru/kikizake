@@ -257,6 +257,54 @@ fn d3d12_warp_command_list_close_reset_and_topology() {
     );
     assert!(!command_list.is_null(), "CreateCommandList returned null");
 
+    // Build a closed BUNDLE list with a harmless topology state change.
+    let mut bundle_allocator = ComPtr::null();
+    let hr = unsafe {
+        create_command_allocator(
+            device.as_ptr(),
+            1, // D3D12_COMMAND_LIST_TYPE_BUNDLE
+            &IID_D3D12_COMMAND_ALLOCATOR,
+            bundle_allocator.as_mut_ptr(),
+        )
+    };
+    assert_eq!(
+        hr, S_OK,
+        "CreateCommandAllocator(BUNDLE) failed: HRESULT {hr:#010x}"
+    );
+    assert!(
+        !bundle_allocator.is_null(),
+        "CreateCommandAllocator(BUNDLE) returned null"
+    );
+    let mut bundle_list = ComPtr::null();
+    let hr = unsafe {
+        create_command_list(
+            device.as_ptr(),
+            0,
+            1, // D3D12_COMMAND_LIST_TYPE_BUNDLE
+            bundle_allocator.as_ptr(),
+            ptr::null_mut(),
+            &IID_D3D12_GRAPHICS_COMMAND_LIST,
+            bundle_list.as_mut_ptr(),
+        )
+    };
+    assert_eq!(
+        hr, S_OK,
+        "CreateCommandList(BUNDLE) failed: HRESULT {hr:#010x}"
+    );
+    assert!(
+        !bundle_list.is_null(),
+        "CreateCommandList(BUNDLE) returned null"
+    );
+    let bundle_vtable = unsafe { *(bundle_list.as_ptr() as *mut *const *const c_void) };
+    let bundle_set_topology: IaSetPrimitiveTopology = unsafe { transmute(*bundle_vtable.add(20)) };
+    let bundle_close: Close = unsafe { transmute(*bundle_vtable.add(9)) };
+    unsafe { bundle_set_topology(bundle_list.as_ptr(), 4) }; // TRIANGLELIST
+    let hr = unsafe { bundle_close(bundle_list.as_ptr()) };
+    assert_eq!(
+        hr, S_OK,
+        "Closing BUNDLE command list failed: HRESULT {hr:#010x}"
+    );
+
     let command_list_vtable = unsafe { *(command_list.as_ptr() as *mut *const *const c_void) };
     // ID3D12CommandList::GetType is slot 8; Close and Reset are slots 9 and 10
     // after IUnknown, ID3D12Object, and ID3D12DeviceChild.
@@ -308,6 +356,9 @@ fn d3d12_warp_command_list_close_reset_and_topology() {
     let om_set_blend_factor: OmSetBlendFactor = unsafe { transmute(*command_list_vtable.add(23)) };
     let ia_set_vertex_buffers: IaSetVertexBuffers =
         unsafe { transmute(*command_list_vtable.add(44)) };
+    // ExecuteBundle is slot 27 in ID3D12GraphicsCommandList's d3d12.h vtable.
+    let execute_bundle: unsafe extern "system" fn(*mut c_void, *mut c_void) =
+        unsafe { transmute(*command_list_vtable.add(27)) };
     // ID3D12GraphicsCommandList::SetPredication is slot 55 in d3d12.h.
     let set_predication: SetPredication = unsafe { transmute(*command_list_vtable.add(55)) };
 
@@ -392,6 +443,8 @@ fn d3d12_warp_command_list_close_reset_and_topology() {
     // and the operation value is ignored while the buffer is null.
     // SAFETY: this is the documented null-resource form on an open command list.
     unsafe { set_predication(command_list.as_ptr(), ptr::null_mut(), 0, 0) };
+    // The direct list is open and the BUNDLE list has been closed successfully.
+    unsafe { execute_bundle(command_list.as_ptr(), bundle_list.as_ptr()) };
 
     // Exercise topology after ClearState and then close the reopened list cleanly.
     // SAFETY: Reset succeeded, so the list is open; TRIANGLELIST is valid.
