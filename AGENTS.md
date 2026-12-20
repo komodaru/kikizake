@@ -23,9 +23,29 @@ KIKIZAKE_FITTED=1 ./target/debug/kikizake.exe model gdi > /tmp/modeloutf.txt
 KIKIZAKE_FITTED=1 ./target/debug/kikizake.exe compare golden/gdi-32/stdout.txt /tmp/modeloutf.txt | tail -1
 ```
 
-現状 (2026-12): gdi strict 804/816・pixel は 56/56 完全・stretch strict 291/337。
-fitted の残り: rop3-1-pattern (輝度テーブルの ±1)・mono-pattern-vertical-origin/packed-target・
-mp1-o* (ブラシ原点/位相 — MONOPATTERN 側の井戸)・convert-8-from-* (GDI.GRAD.HOLE 別条項)。
+現状 (2026-12-20): gdi strict 814/816・pixel は 56/56 完全・stretch strict 308/337・blend 1183/1212 (残りは全て grad 逆テーブル穴読みのメモリ債務)・lines 686/686 完全・path 1020/1031・xform 707/731。
+strict の残り: rop3-1-pattern (輝度テーブルの ±1)・random-145 (1 ビット残差)。
+mono パターンはクラック済み (2026-12-20 — 実現化 = halftone 1:1 パイプライン + despeckle 変更位置の
+gap-law「中間バイトは効果的に軽い」 — 詳細は kzwork/mono/MONOPAT-NOTES.md。密コーパス 99/100 holdout exact)。
+
+## ローカル計測の可否 (2026-12-20 検証 — runner/build.sh が llvm-mingw で全スイートビルドできる)
+
+`bash runner/build.sh /tmp/kzout` で executor を作り実機測定できるが、**スイートごとに再現性が違う**:
+
+- **再現する** (CPU/ソフトウェア確定 — 計測キャンペーン可能): d2d (0 diff — tessellation/
+  raster は完全 CPU — #13/#14 の計測が可能)、d3d7-32/64・d3d7 のソフトウェア
+  ラスタ経路 (d3d7shade の gstep/gdither は 0 diff — RGB/MMX の guard/clip 計測は可能)、
+  d3dx9/d3dx9load (dll 内部の CPU 数学 — x64 クラッシュまで一致)
+- **部分的**: d3d10res は fmt マスクは一致するが ms 品質ビット (末尾桁) が機器依存でずれる。
+  dwrite は glyph 数数えだけずれる (インストール済みフォントの版差 — ロジック計測は可能なはず)
+- **再現しない** (GPU/ドライバ/版依存): d3d9draw — 965/2358 不一致、aniso 系 88/88 全滅
+  (D3D9.TEX.FILTER の計測は記録機が要る)。d3d7shade の **HAL 経路** (gouraud-*/clip-*/
+  interpolated-* — #658 の領域) もこちらではずれる — HAL の最終bit算術は機器依存で、
+  このマシンは記録機とも違う答えを出す
+
+compare の方向: ワイルドカード (`??`・oneof) を効かせるには **model を第1引数** にする
+(`compare /tmp/model.txt golden/x/stdout.txt`)。逆だと dd8/d3d12 で偽の差異が出る。
+`kikizake coverage` (scan) は正しい方向で比較する権威。
 
 ## HALFTONE StretchBlt の測定規則 (2026-12 確定・stretch-32 213 → 291 strict)
 
@@ -49,6 +69,37 @@ kzwork/ht にプローブ群 (ht16*.c・htidx*.c) と HT16-NOTES.md がある。
 - **4bpp 出力は未解明** — 逆テーブルが最近傍でない (入力 (30,15,10) が明るい赤と黒に
   ディザされる)。RGB555 逆テーブル仮説・cube+最近傍仮説ともに反証済み。
   キューブ量子化とテーブル参照の分離測定が必要な深い井戸
+
+## PlgBlt の走査変換とライタのクリップ規則 (2026-12 確定・blend strict 1171 → 1178、plgscan 41/41 完全)
+
+win32kfull の逆アセンブリ (kzwork/re) と実機プローブ (kzwork/plg、runner-gdi/kzgdi.exe に
+アドホックの症例ファイルを渡す) の組み合わせで確定。blend-32 の plgscan 全 41 件が厳密一致。
+
+- **順方向の走査変換**: ソースの各テクセルは小さい平行四辺形で、装置空間で行走査変換される。
+  パンプは bInitPlgDDA の 3 レーン固定小数点 DDA (角の並べ替え・ceil 量子化・band ごとの
+  レーン切り替え) — prunPlgRead24 は検証済みの prunPumpDDA+vAdvXDDA を呼ぶが、
+  **prunPlgRead32 は融合インラインポンプ**で別実装。エミュレーション (unicorn) でビット exact に
+  再現済み — kzwork/re/emuplg.py・emuread32.py
+- **ライタ (vPlgWrite32) のクリップ — cover 規則** (実機のクリップ掃引プローブで確定):
+  平行四辺形の角のバウンディングボックス (vBound — 対角の頂点対を向きの xor で選ぶ。
+  幾何の min/max 箱とは限らない) を右・下だけ +1 に膨らませた箱について、
+  **スキャン (クリップ領域の帯) がその箱を全 4 辺で覆うときは x のクリップが外れて
+  自由に書く (領域の端・表面の端まで)。覆わないときは画素ごとに スキャン∩箱+1 に切る**。
+  掃引の遷移は箱+1 の境界でぴったり起きる (thin-1 は右 17・左 2/3、deg-2 は右 18・左 5/6)
+- **メモリ切り捨て**: 書き込みループはビットマップのメモリ (pvScan0..+cjBits) の外に出る
+  最初の画素でスパンの残りを**全部捨てる** (スキップではなくループ脱出) — 負の x で始まる
+  スパンは行 0 では中身の画素まで書かれない (rep-19 の (0,0),(1,0) が出ない理由)
+- 結果: endpoint 過剰 7 件 (deg-2・rep-19/39/74 他) は全部「箱+1 が表面をはみ出す → 切る側
+  に倒れてフリンジの画素が死ぬ」で説明できた。自由自在に見えた thin-1 は箱+1 が表面に
+  収まるので無クリップだっただけ
+- transparent-* は解決済み (strict 1183): mono デストのビット機構は win32kfull
+  vTransparentScan (0xf6000) のシフトレジスタ式バイトマシン — asm-verbatim で実装
+  (kzwork/trans16/TRANS16-NOTES.md セッション 3)。クリップ領域のセグメント分割は未モデル
+- 残余の blend の井戸は gradrect8/gradtri-fmt/gradrect-dither/gradht の 29 件のみ。
+  これらは逆テーブルの**穴読み**で、
+  測定の結果メモリ履歴依存の環境差と確定 (kzwork/plg/GRADHOLE-NOTES.md — DITHER3 行列・
+  量子化閾値・3 帯構造は全て厳密一致を検証済み、残りはリサイクルされたプールメモリの
+  中身で CI 機とこのマシンで 107 画素ずれる。モデル不可能な債務)
 
 ## 測定資産の場所
 

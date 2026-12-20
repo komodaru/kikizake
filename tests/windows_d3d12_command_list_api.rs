@@ -1,0 +1,628 @@
+//! Native coverage for D3D12 command allocator and graphics command-list APIs.
+//!
+//! The test dynamically loads DXGI and D3D12 and uses WARP, so it needs no
+//! hardware adapter, window, rendering resources, or link-time D3D12 dependency.
+
+#![cfg(windows)]
+
+mod native {
+    pub mod com;
+}
+
+use std::{
+    ffi::c_void,
+    mem::{offset_of, size_of, transmute},
+    ptr,
+};
+
+type HResult = i32;
+const S_OK: HResult = 0;
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct Guid {
+    data1: u32,
+    data2: u16,
+    data3: u16,
+    data4: [u8; 8],
+}
+
+const IID_DXGI_FACTORY4: Guid = Guid {
+    data1: 0x1bc6_ea02,
+    data2: 0xef36,
+    data3: 0x464f,
+    data4: [0xbf, 0x0c, 0x21, 0xca, 0x39, 0xe5, 0x16, 0x8a],
+};
+const IID_DXGI_ADAPTER: Guid = Guid {
+    data1: 0x2903_8f61,
+    data2: 0x3839,
+    data3: 0x4626,
+    data4: [0x91, 0xfd, 0x08, 0x68, 0x79, 0x01, 0x1a, 0x05],
+};
+const IID_D3D12_DEVICE: Guid = Guid {
+    data1: 0x1898_19f1,
+    data2: 0x1db6,
+    data3: 0x4b57,
+    data4: [0xbe, 0x54, 0x18, 0x21, 0x33, 0x9b, 0x85, 0xf7],
+};
+const IID_D3D12_COMMAND_ALLOCATOR: Guid = Guid {
+    data1: 0x6102_dee4,
+    data2: 0xaf59,
+    data3: 0x4b09,
+    data4: [0xb9, 0x99, 0xb4, 0x4d, 0x73, 0xf0, 0x9b, 0x24],
+};
+const IID_D3D12_GRAPHICS_COMMAND_LIST: Guid = Guid {
+    data1: 0x5b16_0d0f,
+    data2: 0xac1b,
+    data3: 0x4185,
+    data4: [0x8b, 0xa8, 0xb3, 0xae, 0x42, 0xa5, 0xa4, 0x55],
+};
+const IID_D3D12_ROOT_SIGNATURE: Guid = Guid {
+    data1: 0xc54a_6b66,
+    data2: 0x72df,
+    data3: 0x4ee8,
+    data4: [0x8b, 0xe5, 0xa9, 0x46, 0xa1, 0x42, 0x92, 0x14],
+};
+
+#[link(name = "kernel32")]
+unsafe extern "system" {
+    fn LoadLibraryA(name: *const u8) -> *mut c_void;
+    fn GetProcAddress(module: *mut c_void, name: *const u8) -> *mut c_void;
+    fn FreeLibrary(module: *mut c_void) -> i32;
+}
+
+struct Module(*mut c_void);
+
+impl Module {
+    fn load(name: &'static [u8]) -> Option<Self> {
+        // SAFETY: `name` is a nul-terminated DLL name.
+        let module = unsafe { LoadLibraryA(name.as_ptr()) };
+        (!module.is_null()).then_some(Self(module))
+    }
+
+    fn proc(&self, name: &'static [u8]) -> Option<*mut c_void> {
+        // SAFETY: the module is live and `name` is a nul-terminated export name.
+        let address = unsafe { GetProcAddress(self.0, name.as_ptr()) };
+        (!address.is_null()).then_some(address)
+    }
+}
+
+impl Drop for Module {
+    fn drop(&mut self) {
+        // SAFETY: this handle came from LoadLibraryA and is released once.
+        unsafe { FreeLibrary(self.0) };
+    }
+}
+
+/// Owns one COM reference returned by an API call.
+struct ComPtr(*mut c_void);
+
+impl ComPtr {
+    fn null() -> Self {
+        Self(ptr::null_mut())
+    }
+
+    fn as_mut_ptr(&mut self) -> *mut *mut c_void {
+        &mut self.0
+    }
+
+    fn as_ptr(&self) -> *mut c_void {
+        self.0
+    }
+
+    fn is_null(&self) -> bool {
+        self.0.is_null()
+    }
+}
+
+// These declarations match the corresponding d3d12.h COM method signatures.
+type CreateFactory = unsafe extern "system" fn(*const Guid, *mut *mut c_void) -> HResult;
+type EnumWarpAdapter =
+    unsafe extern "system" fn(*mut c_void, *const Guid, *mut *mut c_void) -> HResult;
+type CreateD3d12 =
+    unsafe extern "system" fn(*mut c_void, u32, *const Guid, *mut *mut c_void) -> HResult;
+type CreateCommandAllocator =
+    unsafe extern "system" fn(*mut c_void, i32, *const Guid, *mut *mut c_void) -> HResult;
+type CreateCommandList = unsafe extern "system" fn(
+    *mut c_void,
+    u32,
+    i32,
+    *mut c_void,
+    *mut c_void,
+    *const Guid,
+    *mut *mut c_void,
+) -> HResult;
+type GetType = unsafe extern "system" fn(*mut c_void) -> i32;
+type Close = unsafe extern "system" fn(*mut c_void) -> HResult;
+type Reset = unsafe extern "system" fn(*mut c_void, *mut c_void, *mut c_void) -> HResult;
+type ClearState = unsafe extern "system" fn(*mut c_void, *mut c_void);
+type IaSetPrimitiveTopology = unsafe extern "system" fn(*mut c_void, i32);
+type SetDescriptorHeaps = unsafe extern "system" fn(*mut c_void, u32, *const *mut c_void);
+type IaSetIndexBuffer = unsafe extern "system" fn(*mut c_void, *const c_void);
+type SetRootSignature = unsafe extern "system" fn(*mut c_void, *mut c_void);
+type OmSetRenderTargets =
+    unsafe extern "system" fn(*mut c_void, u32, *const c_void, i32, *const c_void);
+type RsSetViewports = unsafe extern "system" fn(*mut c_void, u32, *const c_void);
+type RsSetScissorRects = unsafe extern "system" fn(*mut c_void, u32, *const c_void);
+type OmSetStencilRef = unsafe extern "system" fn(*mut c_void, u32);
+type SetMarker = unsafe extern "system" fn(*mut c_void, u32, *const c_void, u32);
+type BeginEvent = unsafe extern "system" fn(*mut c_void, u32, *const c_void, u32);
+type EndEvent = unsafe extern "system" fn(*mut c_void);
+type OmSetBlendFactor = unsafe extern "system" fn(*mut c_void, *const f32);
+type IaSetVertexBuffers = unsafe extern "system" fn(*mut c_void, u32, u32, *const c_void);
+type SetPredication = unsafe extern "system" fn(*mut c_void, *mut c_void, u64, i32);
+type SoSetTargets = unsafe extern "system" fn(*mut c_void, u32, u32, *const c_void);
+type SerializeRootSignature = unsafe extern "system" fn(
+    *const RootSignatureDesc,
+    u32,
+    *mut *mut c_void,
+    *mut *mut c_void,
+) -> HResult;
+type CreateRootSignature = unsafe extern "system" fn(
+    *mut c_void,
+    u32,
+    *const c_void,
+    usize,
+    *const Guid,
+    *mut *mut c_void,
+) -> HResult;
+type GetBufferPointer = unsafe extern "system" fn(*mut c_void) -> *mut c_void;
+type GetBufferSize = unsafe extern "system" fn(*mut c_void) -> usize;
+type SetComputeRoot32BitConstant = unsafe extern "system" fn(*mut c_void, u32, u32, u32);
+type SetComputeRoot32BitConstants =
+    unsafe extern "system" fn(*mut c_void, u32, u32, *const c_void, u32);
+type SetGraphicsRoot32BitConstant = unsafe extern "system" fn(*mut c_void, u32, u32, u32);
+type SetGraphicsRoot32BitConstants =
+    unsafe extern "system" fn(*mut c_void, u32, u32, *const c_void, u32);
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct RootConstants {
+    shader_register: u32,
+    register_space: u32,
+    num_32bit_values: u32,
+}
+
+#[repr(C)]
+union RootParameterData {
+    constants: RootConstants,
+    raw: [u64; 2],
+}
+
+#[repr(C)]
+struct RootParameter {
+    parameter_type: i32,
+    data: RootParameterData,
+    shader_visibility: i32,
+}
+
+#[repr(C)]
+struct RootSignatureDesc {
+    parameter_count: u32,
+    parameters: *const RootParameter,
+    static_sampler_count: u32,
+    static_samplers: *const c_void,
+    flags: i32,
+}
+
+const D3D12_COMMAND_LIST_TYPE_DIRECT: i32 = 0;
+
+#[test]
+fn d3d12_warp_command_list_close_reset_and_topology() {
+    let Some(d3d12) = Module::load(b"d3d12.dll\0") else {
+        eprintln!("skipped: optional d3d12.dll is unavailable");
+        return;
+    };
+    let Some(create_d3d12_address) = d3d12.proc(b"D3D12CreateDevice\0") else {
+        eprintln!("skipped: D3D12CreateDevice entrypoint is unavailable");
+        return;
+    };
+    let Some(serialize_root_signature_address) = d3d12.proc(b"D3D12SerializeRootSignature\0")
+    else {
+        eprintln!("skipped: D3D12SerializeRootSignature export is unavailable");
+        return;
+    };
+    let Some(dxgi) = Module::load(b"dxgi.dll\0") else {
+        eprintln!("skipped: optional dxgi.dll is unavailable");
+        return;
+    };
+    let Some(create_factory_address) = dxgi.proc(b"CreateDXGIFactory1\0") else {
+        eprintln!("skipped: CreateDXGIFactory1 entrypoint is unavailable");
+        return;
+    };
+
+    // SAFETY: both addresses are exports with the documented Windows system ABI.
+    let create_d3d12: CreateD3d12 = unsafe { transmute(create_d3d12_address) };
+    // SAFETY: this export has D3D12SerializeRootSignature's d3d12.h signature.
+    let serialize_root_signature: SerializeRootSignature =
+        unsafe { transmute(serialize_root_signature_address) };
+    // SAFETY: the export has the documented CreateDXGIFactory1 signature.
+    let create_factory: CreateFactory = unsafe { transmute(create_factory_address) };
+
+    let mut factory = ComPtr::null();
+    // SAFETY: IID requests IDXGIFactory4 and `factory` is a writable interface output.
+    let hr = unsafe { create_factory(&IID_DXGI_FACTORY4, factory.as_mut_ptr()) };
+    assert_eq!(hr, S_OK, "CreateDXGIFactory1 failed: HRESULT {hr:#010x}");
+    assert!(!factory.is_null(), "CreateDXGIFactory1 returned null");
+
+    // IDXGIFactory4::EnumWarpAdapter is slot 27 in dxgi.h.
+    let factory_vtable = unsafe { *(factory.as_ptr() as *mut *const *const c_void) };
+    // SAFETY: slot 27 has the EnumWarpAdapter signature from dxgi.h.
+    let enum_warp_adapter: EnumWarpAdapter = unsafe { transmute(*factory_vtable.add(27)) };
+    let mut adapter = ComPtr::null();
+    // SAFETY: IID requests IDXGIAdapter and `adapter` is a writable output.
+    let hr =
+        unsafe { enum_warp_adapter(factory.as_ptr(), &IID_DXGI_ADAPTER, adapter.as_mut_ptr()) };
+    assert_eq!(hr, S_OK, "EnumWarpAdapter failed: HRESULT {hr:#010x}");
+    assert!(!adapter.is_null(), "EnumWarpAdapter returned null");
+
+    let mut device = ComPtr::null();
+    // SAFETY: this requests a feature-level 11.0 device on the WARP adapter.
+    let hr = unsafe {
+        create_d3d12(
+            adapter.as_ptr(),
+            0xb000, // D3D_FEATURE_LEVEL_11_0
+            &IID_D3D12_DEVICE,
+            device.as_mut_ptr(),
+        )
+    };
+    assert_eq!(
+        hr, S_OK,
+        "D3D12CreateDevice(WARP) failed: HRESULT {hr:#010x}"
+    );
+    assert!(!device.is_null(), "D3D12CreateDevice returned null");
+
+    // ID3D12Device::CreateCommandAllocator is slot 9. Its d3d12.h signature is
+    // (D3D12_COMMAND_LIST_TYPE, REFIID, void **); DIRECT is enum value 0.
+    let device_vtable = unsafe { *(device.as_ptr() as *mut *const *const c_void) };
+    assert_eq!(size_of::<RootConstants>(), 12);
+    assert_eq!(size_of::<RootParameterData>(), 16);
+    assert_eq!(size_of::<RootParameter>(), 32);
+    assert_eq!(offset_of!(RootParameter, data), 8);
+    assert_eq!(size_of::<RootSignatureDesc>(), 40);
+    let root_parameter = RootParameter {
+        parameter_type: 1, // D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS
+        data: RootParameterData {
+            constants: RootConstants {
+                shader_register: 0,
+                register_space: 0,
+                num_32bit_values: 1,
+            },
+        },
+        shader_visibility: 0, // D3D12_SHADER_VISIBILITY_ALL
+    };
+    let root_signature_desc = RootSignatureDesc {
+        parameter_count: 1,
+        parameters: &root_parameter,
+        static_sampler_count: 0,
+        static_samplers: ptr::null(),
+        flags: 0, // D3D12_ROOT_SIGNATURE_FLAGS_NONE
+    };
+    let mut serialized_root_signature = ComPtr::null();
+    let mut serialization_errors = ComPtr::null();
+    let hr = unsafe {
+        serialize_root_signature(
+            &root_signature_desc,
+            1, // D3D_ROOT_SIGNATURE_VERSION_1
+            serialized_root_signature.as_mut_ptr(),
+            serialization_errors.as_mut_ptr(),
+        )
+    };
+    assert_eq!(
+        hr, S_OK,
+        "D3D12SerializeRootSignature failed: HRESULT {hr:#010x}"
+    );
+    assert!(
+        !serialized_root_signature.is_null(),
+        "D3D12SerializeRootSignature returned no blob"
+    );
+    let serialized_blob_vtable =
+        unsafe { *(serialized_root_signature.as_ptr() as *mut *const *const c_void) };
+    let get_buffer_pointer: GetBufferPointer = unsafe { transmute(*serialized_blob_vtable.add(3)) };
+    let get_buffer_size: GetBufferSize = unsafe { transmute(*serialized_blob_vtable.add(4)) };
+    let root_signature_bytes = unsafe { get_buffer_pointer(serialized_root_signature.as_ptr()) };
+    let root_signature_size = unsafe { get_buffer_size(serialized_root_signature.as_ptr()) };
+    assert!(
+        !root_signature_bytes.is_null() && root_signature_size > 0,
+        "D3D12SerializeRootSignature returned an empty blob"
+    );
+    let create_root_signature: CreateRootSignature = unsafe { transmute(*device_vtable.add(16)) };
+    let mut root_signature = ComPtr::null();
+    let hr = unsafe {
+        create_root_signature(
+            device.as_ptr(),
+            0,
+            root_signature_bytes,
+            root_signature_size,
+            &IID_D3D12_ROOT_SIGNATURE,
+            root_signature.as_mut_ptr(),
+        )
+    };
+    assert_eq!(
+        hr, S_OK,
+        "ID3D12Device::CreateRootSignature failed: HRESULT {hr:#010x}"
+    );
+    assert!(
+        !root_signature.is_null(),
+        "CreateRootSignature returned null"
+    );
+
+    // SAFETY: slot 9 is CreateCommandAllocator in ID3D12Device's d3d12.h vtable.
+    let create_command_allocator: CreateCommandAllocator =
+        unsafe { transmute(*device_vtable.add(9)) };
+    let mut allocator = ComPtr::null();
+    // SAFETY: request a direct allocator with the exact interface IID and writable output.
+    let hr = unsafe {
+        create_command_allocator(
+            device.as_ptr(),
+            0, // D3D12_COMMAND_LIST_TYPE_DIRECT
+            &IID_D3D12_COMMAND_ALLOCATOR,
+            allocator.as_mut_ptr(),
+        )
+    };
+    assert_eq!(
+        hr, S_OK,
+        "ID3D12Device::CreateCommandAllocator failed: HRESULT {hr:#010x}"
+    );
+    assert!(!allocator.is_null(), "CreateCommandAllocator returned null");
+
+    // ID3D12Device::CreateCommandList is slot 12. d3d12.h declares node mask,
+    // type, allocator, initial PSO, REFIID, and output interface in that order.
+    // Passing a null initial PSO is valid; a newly created list starts open.
+    // SAFETY: slot 12 has the CreateCommandList signature in d3d12.h.
+    let create_command_list: CreateCommandList = unsafe { transmute(*device_vtable.add(12)) };
+    let mut command_list = ComPtr::null();
+    // SAFETY: this creates a direct graphics list backed by the live allocator.
+    let hr = unsafe {
+        create_command_list(
+            device.as_ptr(),
+            0,
+            0, // D3D12_COMMAND_LIST_TYPE_DIRECT
+            allocator.as_ptr(),
+            ptr::null_mut(), // initial ID3D12PipelineState*
+            &IID_D3D12_GRAPHICS_COMMAND_LIST,
+            command_list.as_mut_ptr(),
+        )
+    };
+    assert_eq!(
+        hr, S_OK,
+        "ID3D12Device::CreateCommandList failed: HRESULT {hr:#010x}"
+    );
+    assert!(!command_list.is_null(), "CreateCommandList returned null");
+
+    // Build a closed BUNDLE list with a harmless topology state change.
+    let mut bundle_allocator = ComPtr::null();
+    let hr = unsafe {
+        create_command_allocator(
+            device.as_ptr(),
+            1, // D3D12_COMMAND_LIST_TYPE_BUNDLE
+            &IID_D3D12_COMMAND_ALLOCATOR,
+            bundle_allocator.as_mut_ptr(),
+        )
+    };
+    assert_eq!(
+        hr, S_OK,
+        "CreateCommandAllocator(BUNDLE) failed: HRESULT {hr:#010x}"
+    );
+    assert!(
+        !bundle_allocator.is_null(),
+        "CreateCommandAllocator(BUNDLE) returned null"
+    );
+    let mut bundle_list = ComPtr::null();
+    let hr = unsafe {
+        create_command_list(
+            device.as_ptr(),
+            0,
+            1, // D3D12_COMMAND_LIST_TYPE_BUNDLE
+            bundle_allocator.as_ptr(),
+            ptr::null_mut(),
+            &IID_D3D12_GRAPHICS_COMMAND_LIST,
+            bundle_list.as_mut_ptr(),
+        )
+    };
+    assert_eq!(
+        hr, S_OK,
+        "CreateCommandList(BUNDLE) failed: HRESULT {hr:#010x}"
+    );
+    assert!(
+        !bundle_list.is_null(),
+        "CreateCommandList(BUNDLE) returned null"
+    );
+    let bundle_vtable = unsafe { *(bundle_list.as_ptr() as *mut *const *const c_void) };
+    let bundle_set_topology: IaSetPrimitiveTopology = unsafe { transmute(*bundle_vtable.add(20)) };
+    let bundle_close: Close = unsafe { transmute(*bundle_vtable.add(9)) };
+    unsafe { bundle_set_topology(bundle_list.as_ptr(), 4) }; // TRIANGLELIST
+    let hr = unsafe { bundle_close(bundle_list.as_ptr()) };
+    assert_eq!(
+        hr, S_OK,
+        "Closing BUNDLE command list failed: HRESULT {hr:#010x}"
+    );
+
+    let command_list_vtable = unsafe { *(command_list.as_ptr() as *mut *const *const c_void) };
+    // ID3D12CommandList::GetType is slot 8; Close and Reset are slots 9 and 10
+    // after IUnknown, ID3D12Object, and ID3D12DeviceChild.
+    // SAFETY: these slots and signatures match d3d12.h.
+    let get_type: GetType = unsafe { transmute(*command_list_vtable.add(8)) };
+    let close: Close = unsafe { transmute(*command_list_vtable.add(9)) };
+    // SAFETY: Reset takes allocator and optional initial pipeline-state pointers.
+    let reset: Reset = unsafe { transmute(*command_list_vtable.add(10)) };
+    // ID3D12GraphicsCommandList::ClearState is slot 11; d3d12.h declares void
+    // ClearState(ID3D12PipelineState*), and the SDK docs mark the PSO optional.
+    // SAFETY: slot 11 and its void signature match d3d12.h.
+    let clear_state: ClearState = unsafe { transmute(*command_list_vtable.add(11)) };
+    // IASetPrimitiveTopology is the first graphics-only method after the base
+    // command-list methods and has signature void(D3D12_PRIMITIVE_TOPOLOGY).
+    // SAFETY: slot 20 and its void signature match ID3D12GraphicsCommandList in d3d12.h.
+    let ia_set_primitive_topology: IaSetPrimitiveTopology =
+        unsafe { transmute(*command_list_vtable.add(20)) };
+    // SetDescriptorHeaps follows ExecuteBundle at slot 28; its signature is
+    // void(UINT, ID3D12DescriptorHeap *const *).
+    // SAFETY: slot 28 and parameter order match ID3D12GraphicsCommandList in d3d12.h.
+    let set_descriptor_heaps: SetDescriptorHeaps =
+        unsafe { transmute(*command_list_vtable.add(28)) };
+    // These slots and pointer signatures match ID3D12GraphicsCommandList in
+    // d3d12.h: SetComputeRootSignature 29, SetGraphicsRootSignature 30,
+    // IASetIndexBuffer 43, and OMSetRenderTargets 46.
+    let set_compute_root_signature: SetRootSignature =
+        unsafe { transmute(*command_list_vtable.add(29)) };
+    let set_compute_root_32bit_constant: SetComputeRoot32BitConstant =
+        unsafe { transmute(*command_list_vtable.add(33)) };
+    let set_compute_root_32bit_constants: SetComputeRoot32BitConstants =
+        unsafe { transmute(*command_list_vtable.add(35)) };
+    let set_graphics_root_32bit_constant: SetGraphicsRoot32BitConstant =
+        unsafe { transmute(*command_list_vtable.add(34)) };
+    let set_graphics_root_32bit_constants: SetGraphicsRoot32BitConstants =
+        unsafe { transmute(*command_list_vtable.add(36)) };
+    let set_graphics_root_signature: SetRootSignature =
+        unsafe { transmute(*command_list_vtable.add(30)) };
+    let ia_set_index_buffer: IaSetIndexBuffer = unsafe { transmute(*command_list_vtable.add(43)) };
+    let om_set_render_targets: OmSetRenderTargets =
+        unsafe { transmute(*command_list_vtable.add(46)) };
+    // d3d12.h places RSSetViewports, RSSetScissorRects, and OMSetStencilRef at
+    // slots 21, 22, and 24 with signatures void(UINT, const VIEWPORT*),
+    // void(UINT, const RECT*), and void(UINT), respectively.
+    let rs_set_viewports: RsSetViewports = unsafe { transmute(*command_list_vtable.add(21)) };
+    let rs_set_scissor_rects: RsSetScissorRects =
+        unsafe { transmute(*command_list_vtable.add(22)) };
+    let om_set_stencil_ref: OmSetStencilRef = unsafe { transmute(*command_list_vtable.add(24)) };
+    // d3d12.h places SetMarker at slot 56 with signature
+    // void(UINT metadata, const void *data, UINT size).
+    let set_marker: SetMarker = unsafe { transmute(*command_list_vtable.add(56)) };
+    // BeginEvent and EndEvent follow at slots 57 and 58, with signatures
+    // void(UINT metadata, const void *data, UINT size) and void(), respectively.
+    let begin_event: BeginEvent = unsafe { transmute(*command_list_vtable.add(57)) };
+    let end_event: EndEvent = unsafe { transmute(*command_list_vtable.add(58)) };
+    // d3d12.h slots 23 and 44: void(const FLOAT[4]) and
+    // void(UINT start_slot, UINT view_count, const D3D12_VERTEX_BUFFER_VIEW*).
+    let om_set_blend_factor: OmSetBlendFactor = unsafe { transmute(*command_list_vtable.add(23)) };
+    let ia_set_vertex_buffers: IaSetVertexBuffers =
+        unsafe { transmute(*command_list_vtable.add(44)) };
+    // ExecuteBundle is slot 27 in ID3D12GraphicsCommandList's d3d12.h vtable.
+    let execute_bundle: unsafe extern "system" fn(*mut c_void, *mut c_void) =
+        unsafe { transmute(*command_list_vtable.add(27)) };
+    // SOSetTargets is slot 45 and accepts a zero-view/null-array clear.
+    let so_set_targets: SoSetTargets = unsafe { transmute(*command_list_vtable.add(45)) };
+    // ID3D12GraphicsCommandList::SetPredication is slot 55 in d3d12.h.
+    let set_predication: SetPredication = unsafe { transmute(*command_list_vtable.add(55)) };
+
+    // d3d12.h declares GetType as D3D12_COMMAND_LIST_TYPE STDMETHODCALLTYPE GetType().
+    // SAFETY: command_list is a live ID3D12CommandList and slot 8 takes only `this`.
+    let command_list_type = unsafe { get_type(command_list.as_ptr()) };
+    assert_eq!(
+        command_list_type, D3D12_COMMAND_LIST_TYPE_DIRECT,
+        "ID3D12CommandList::GetType should report DIRECT"
+    );
+
+    // TRIANGLELIST (4) is a harmless topology-state call and needs no resources.
+    // SAFETY: the command list is open and the enum value is valid.
+    unsafe { ia_set_primitive_topology(command_list.as_ptr(), 4) };
+
+    // D3D12 Close returns S_OK when the open list is closed successfully.
+    // SAFETY: this is the newly created, currently open graphics command list.
+    let hr = unsafe { close(command_list.as_ptr()) };
+    assert_eq!(
+        hr, S_OK,
+        "ID3D12GraphicsCommandList::Close failed: HRESULT {hr:#010x}"
+    );
+
+    // Reset reopens the closed list with its still-live direct allocator; a null
+    // initial PSO is explicitly permitted. Successful Reset returns S_OK.
+    // SAFETY: the list is closed, allocator is live and compatible, PSO is optional.
+    let hr = unsafe { reset(command_list.as_ptr(), allocator.as_ptr(), ptr::null_mut()) };
+    assert_eq!(
+        hr, S_OK,
+        "ID3D12GraphicsCommandList::Reset failed: HRESULT {hr:#010x}"
+    );
+
+    // ClearState's optional PSO may be null; the direct list is open after Reset.
+    // SAFETY: this is an open direct list and null is an allowed optional PSO.
+    unsafe { clear_state(command_list.as_ptr(), ptr::null_mut()) };
+    // An empty descriptor-heap array clears the (currently empty) binding set;
+    // with a zero count, the documented call needs no array storage.
+    // SAFETY: the list is open, count is zero, and null represents the empty array.
+    unsafe { set_descriptor_heaps(command_list.as_ptr(), 0, ptr::null()) };
+    // The SDK docs mark the index-buffer view and both root-signature pointers
+    // optional; null unbinds/ leaves those states unset.
+    // SAFETY: these methods take optional pointer arguments on the open list.
+    unsafe { ia_set_index_buffer(command_list.as_ptr(), ptr::null()) };
+    unsafe { set_graphics_root_signature(command_list.as_ptr(), ptr::null_mut()) };
+    unsafe { set_compute_root_signature(command_list.as_ptr(), ptr::null_mut()) };
+    // Bind the valid one-constant compute root signature, then update its
+    // single 32-bit value. Recording root state does not require a PSO or dispatch.
+    unsafe {
+        set_compute_root_signature(command_list.as_ptr(), root_signature.as_ptr());
+        set_compute_root_32bit_constant(command_list.as_ptr(), 0, 0x1234_5678, 0);
+        let root_constant_values = [0x8765_4321_u32];
+        set_compute_root_32bit_constants(
+            command_list.as_ptr(),
+            0,
+            root_constant_values.len() as u32,
+            root_constant_values.as_ptr().cast(),
+            0,
+        );
+        set_graphics_root_signature(command_list.as_ptr(), root_signature.as_ptr());
+        set_graphics_root_32bit_constant(command_list.as_ptr(), 0, 0x2468_ace0, 0);
+        let graphics_root_constant_values = [0x1357_9bdf_u32];
+        set_graphics_root_32bit_constants(
+            command_list.as_ptr(),
+            0,
+            graphics_root_constant_values.len() as u32,
+            graphics_root_constant_values.as_ptr().cast(),
+            0,
+        );
+    }
+    // With zero render targets, a null RTV array means no render targets; a null
+    // DSV means no depth-stencil target. FALSE selects the non-contiguous form.
+    // SAFETY: both optional arrays are null exactly where the docs permit it.
+    unsafe {
+        om_set_render_targets(
+            command_list.as_ptr(),
+            0,
+            ptr::null(),
+            0, // FALSE
+            ptr::null(),
+        )
+    };
+    // The SDK docs permit a zero viewport count and disabling undefined array
+    // entries; with no entries, the pointer arrays have no storage to reference.
+    // SAFETY: the list is open, both counts are zero, and no array elements are read.
+    unsafe { rs_set_viewports(command_list.as_ptr(), 0, ptr::null()) };
+    unsafe { rs_set_scissor_rects(command_list.as_ptr(), 0, ptr::null()) };
+    // Set a harmless stencil reference value; it is ignored without a draw.
+    // SAFETY: OMSetStencilRef takes a UINT and the command list is open.
+    unsafe { om_set_stencil_ref(command_list.as_ptr(), 0) };
+    // The SDK docs mark the payload pointer optional; size zero supplies no data.
+    // SAFETY: the list is open and the optional payload is null with a zero size.
+    unsafe { set_marker(command_list.as_ptr(), 0, ptr::null(), 0) };
+    // BeginEvent uses the same optional zero-byte payload; pair it with EndEvent.
+    // SAFETY: the list is open and the docs permit a null optional payload.
+    unsafe { begin_event(command_list.as_ptr(), 0, ptr::null(), 0) };
+    // SAFETY: EndEvent has no arguments beyond the live command-list interface.
+    unsafe { end_event(command_list.as_ptr()) };
+    // BlendFactor is a four-element RGBA array; zeros are valid and require no PSO.
+    let blend_factor = [0.0f32; 4];
+    // SAFETY: the array contains the four floats required by d3d12.h.
+    unsafe { om_set_blend_factor(command_list.as_ptr(), blend_factor.as_ptr()) };
+    // The SDK docs mark pViews optional, so a zero-view call needs no array.
+    // SAFETY: the list is open, the view count is zero, and null is permitted.
+    unsafe { ia_set_vertex_buffers(command_list.as_ptr(), 0, 0, ptr::null()) };
+    // A null predicate resource disables predication; offset zero is aligned,
+    // and the operation value is ignored while the buffer is null.
+    // SAFETY: this is the documented null-resource form on an open command list.
+    unsafe { set_predication(command_list.as_ptr(), ptr::null_mut(), 0, 0) };
+    // Clear all stream-output target bindings; count zero permits a null view array.
+    // SAFETY: the list is open and no array elements are referenced at count zero.
+    unsafe { so_set_targets(command_list.as_ptr(), 0, 0, ptr::null()) };
+    // The direct list is open and the BUNDLE list has been closed successfully.
+    unsafe { execute_bundle(command_list.as_ptr(), bundle_list.as_ptr()) };
+
+    // Exercise topology after ClearState and then close the reopened list cleanly.
+    // SAFETY: Reset succeeded, so the list is open; TRIANGLELIST is valid.
+    unsafe { ia_set_primitive_topology(command_list.as_ptr(), 4) };
+    // SAFETY: the reset list is open and can be closed.
+    let hr = unsafe { close(command_list.as_ptr()) };
+    assert_eq!(
+        hr, S_OK,
+        "ID3D12GraphicsCommandList::Close after Reset failed: HRESULT {hr:#010x}"
+    );
+}

@@ -317,3 +317,19 @@ end");
     probe(&mut s, "step-2".into(), 2, 2, 11, 2, -2, 11, 0, 0, 8, 8);
     s
 }
+
+/// Isolate pixel-format conversion from the historical gradient recordings.
+pub fn plgformat() -> String {
+    r"# One in-bounds 24-bit to 32-bit PlgBlt.
+case plgblt-cross-bpp24
+dib 0 8 8 32 td
+dib 1 2 2 24 td
+poke 1 0 0 0000ff
+poke 1 1 0 00ff00
+poke 1 0 1 ff0000
+poke 1 1 1 204060
+plgblt 0 2 2 5 2 1 5 1 0 0 2 2
+dump 0
+end
+".into()
+}

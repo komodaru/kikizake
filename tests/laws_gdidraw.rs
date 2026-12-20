@@ -889,3 +889,106 @@ end
         }
     }
 }
+
+/// GDI.PLG.FORWARD, checked against the clause's own wording with independent exact arithmetic:
+/// for every general parallelogram (not a rectangle, not a quarter turn, not degenerate) whose
+/// corners lie in 0..=6 on an 8 x 8 32 bpp destination (so the bounding box inflated by one fits
+/// and neither the clip nor the memory bound takes part), from a 2 x 2, 3 x 2 and 2 x 3 source,
+/// every destination pixel is the last texel, in row-major source order, whose footprint's span
+/// on that scanline holds it. A texel's corners are scaled by w h to integers; the scanline's
+/// two active edges are the lines through the ordered corners (ordered on the unscaled
+/// parallelogram, y then x), each evaluated directly at a row rather than walked: the edge that
+/// enters at a band boundary at its own vertex's row, plus the scanlines since the scan reached
+/// that band (the two differ when the scaled texel's vertex rows are out of the unscaled order).
+#[test]
+fn plgblt_is_the_forward_texel_scan() {
+    // (num, den) with den > 0
+    fn ceil(n: i128, d: i128) -> i128 {
+        -((-n).div_euclid(d))
+    }
+    const N: i64 = 8;
+    let mut checked = 0u32;
+    for (w, h) in [(2i64, 2i64), (3, 2), (2, 3)] {
+        let color = |i: i64, j: i64| format!("{:02x}{:02x}8000", i + 1, j + 1);
+        let mut pokes = String::new();
+        for j in 0..h {
+            for i in 0..w {
+                pokes.push_str(&format!("poke 1 {i} {j} {}\n", color(i, j)));
+            }
+        }
+        for c in 0..7i64.pow(6) {
+            let mut k = c;
+            let mut next = || {
+                let v = k % 7;
+                k /= 7;
+                v
+            };
+            let (x0, y0, x1, y1, x2, y2) = (next(), next(), next(), next(), next(), next());
+            let (ux, uy, vx, vy) = (x1 - x0, y1 - y0, x2 - x0, y2 - y0);
+            let (fx, fy) = (x1 + vx, y1 + vy);
+            if !(0..=6).contains(&fx) || !(0..=6).contains(&fy) || ux * vy == uy * vx {
+                continue;
+            }
+            if (uy == 0 && vx == 0) || (ux == 0 && vy == 0 && uy.abs() == w && vx.abs() == h) {
+                continue; // GDI.PLG.RECT and GDI.PLG.TURN
+            }
+            // the reference: one scan-converted footprint per texel, later texels on top
+            let full = [(x0, y0), (x1, y1), (fx, fy), (x2, y2)];
+            let mut order = [0usize, 1, 2, 3];
+            order.sort_by_key(|&q| (full[q].1, full[q].0));
+            let d = i128::from(w * h);
+            let mut want = vec![vec![String::from("00000000"); N as usize]; N as usize];
+            for j in 0..h {
+                for i in 0..w {
+                    let corner = |q: usize| -> (i128, i128) {
+                        let (di, dj) = [(0, 0), (1, 0), (1, 1), (0, 1)][q];
+                        let (ii, jj) = (i128::from(i + di), i128::from(j + dj));
+                        (
+                            i128::from(x0) * d + i128::from(ux) * ii * i128::from(h) + i128::from(vx) * jj * i128::from(w),
+                            i128::from(y0) * d + i128::from(uy) * ii * i128::from(h) + i128::from(vy) * jj * i128::from(w),
+                        )
+                    };
+                    // the x of the edge line through corner a toward corner b, at integer row y
+                    let line = |a: usize, b: usize, y: i128| -> (i128, i128) {
+                        let u = matches!((a.min(b), a.max(b)), (0, 1) | (2, 3));
+                        let (dx, dy) = if u { (ux, uy) } else { (vx, vy) };
+                        let (ax, ay) = corner(a);
+                        if dy == 0 {
+                            (ax, d)
+                        } else {
+                            let (dx, dy) = (i128::from(dx), i128::from(dy));
+                            let (n, den) = (ax * dy + (y * d - ay) * dx, d * dy);
+                            if den < 0 { (-n, -den) } else { (n, den) }
+                        }
+                    };
+                    let [s0, s1, s2, s3] = order;
+                    let yb = order.map(|q| ceil(corner(q).1, d));
+                    // an entering edge starts at its own vertex's row, precomputed, and then
+                    // steps once a scanline from where the scan actually is
+                    let start2 = yb[0].max(yb[1]);
+                    let start3 = start2.max(yb[2]);
+                    for y in yb[0]..yb[3] {
+                        let (a, b) = if y < yb[1] {
+                            (line(s0, s1, y), line(s0, s2, y))
+                        } else if y < yb[2] {
+                            (line(s1, s3, yb[1] + (y - start2)), line(s0, s2, y))
+                        } else {
+                            (line(s1, s3, yb[1] + (y - start2)), line(s2, s3, yb[2] + (y - start3)))
+                        };
+                        let (lo, hi) = if a.0 * b.1 < b.0 * a.1 { (a, b) } else { (b, a) };
+                        for x in ceil(lo.0, lo.1)..ceil(hi.0, hi.1) {
+                            want[y as usize][x as usize] = color(i, j);
+                        }
+                    }
+                }
+            }
+            let case = format!("case c\ndib 0 {N} {N} 32\ndib 1 {w} {h} 32\n{pokes}plgblt 0 {x0} {y0} {x1} {y1} {x2} {y2} 1 0 0 {w} {h}\ndump 0\nend\n");
+            let out = run_case(&parse_cases(&case)[0]).unwrap_or_else(|e| panic!("{case}: {e:?}"));
+            let rows: Vec<String> = want.iter().map(|r| r.concat()).collect();
+            let at = out.iter().position(|l| l.starts_with("px 0 ")).expect("dump");
+            assert_eq!(out[at + 1..at + 1 + N as usize], rows[..], "{case}");
+            checked += 1;
+        }
+    }
+    assert!(checked > 10_000, "{checked} parallelograms");
+}
