@@ -580,6 +580,7 @@ NATIVE_API_TESTS = {
             ID3D12GraphicsCommandList_SetGraphicsRoot32BitConstants
             ID3D12GraphicsCommandList_SetGraphicsRootConstantBufferView
             ID3D12GraphicsCommandList_SetGraphicsRootShaderResourceView
+            ID3D12GraphicsCommandList_SetGraphicsRootUnorderedAccessView
             ID3D12GraphicsCommandList_SetGraphicsRootDescriptorTable
             ID3D12GraphicsCommandList_SetGraphicsRootSignature
             ID3D12GraphicsCommandList_OMSetRenderTargets

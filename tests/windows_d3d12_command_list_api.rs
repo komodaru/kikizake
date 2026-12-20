@@ -189,6 +189,7 @@ type SetGraphicsRoot32BitConstants =
 type SetComputeRootConstantBufferView = unsafe extern "system" fn(*mut c_void, u32, u64);
 type SetGraphicsRootConstantBufferView = unsafe extern "system" fn(*mut c_void, u32, u64);
 type SetGraphicsRootShaderResourceView = unsafe extern "system" fn(*mut c_void, u32, u64);
+type SetGraphicsRootUnorderedAccessView = unsafe extern "system" fn(*mut c_void, u32, u64);
 type SetGraphicsRootDescriptorTable =
     unsafe extern "system" fn(*mut c_void, u32, GpuDescriptorHandle);
 type CreateDescriptorHeap = unsafe extern "system" fn(
@@ -449,6 +450,16 @@ fn d3d12_warp_command_list_close_reset_and_topology() {
             },
             shader_visibility: 0, // D3D12_SHADER_VISIBILITY_ALL
         },
+        RootParameter {
+            parameter_type: 4, // D3D12_ROOT_PARAMETER_TYPE_UAV
+            data: RootParameterData {
+                descriptor: RootDescriptor {
+                    shader_register: 0,
+                    register_space: 0,
+                },
+            },
+            shader_visibility: 0, // D3D12_SHADER_VISIBILITY_ALL
+        },
     ];
     let root_signature_desc = RootSignatureDesc {
         parameter_count: root_parameters.len() as u32,
@@ -557,6 +568,42 @@ fn d3d12_warp_command_list_close_reset_and_topology() {
     let constant_buffer_address = unsafe { get_gpu_virtual_address(constant_buffer.as_ptr()) };
     assert_ne!(constant_buffer_address, 0);
     assert_eq!(constant_buffer_address % 256, 0);
+
+    let default_heap_properties = HeapProperties {
+        type_: 1, // D3D12_HEAP_TYPE_DEFAULT
+        cpu_page_property: 0,
+        memory_pool_preference: 0,
+        creation_node_mask: 1,
+        visible_node_mask: 1,
+    };
+    let unordered_access_buffer_desc = ResourceDesc {
+        flags: 0x4, // D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS
+        ..constant_buffer_desc
+    };
+    let mut unordered_access_buffer = ComPtr::null();
+    let hr = unsafe {
+        create_committed_resource(
+            device.as_ptr(),
+            &default_heap_properties,
+            0,
+            &unordered_access_buffer_desc,
+            0x8, // D3D12_RESOURCE_STATE_UNORDERED_ACCESS
+            ptr::null(),
+            &IID_D3D12_RESOURCE,
+            unordered_access_buffer.as_mut_ptr(),
+        )
+    };
+    assert_eq!(
+        hr, S_OK,
+        "CreateCommittedResource(UAV buffer) failed: HRESULT {hr:#010x}"
+    );
+    assert!(
+        !unordered_access_buffer.is_null(),
+        "CreateCommittedResource(UAV) returned null"
+    );
+    let unordered_access_address: u64 =
+        unsafe { get_gpu_virtual_address(unordered_access_buffer.as_ptr()) };
+    assert_ne!(unordered_access_address, 0);
 
     let create_descriptor_heap: CreateDescriptorHeap = unsafe { transmute(*device_vtable.add(14)) };
     let descriptor_heap_desc = DescriptorHeapDesc {
@@ -747,6 +794,8 @@ fn d3d12_warp_command_list_close_reset_and_topology() {
         unsafe { transmute(*command_list_vtable.add(38)) };
     let set_graphics_root_shader_resource_view: SetGraphicsRootShaderResourceView =
         unsafe { transmute(*command_list_vtable.add(40)) };
+    let set_graphics_root_unordered_access_view: SetGraphicsRootUnorderedAccessView =
+        unsafe { transmute(*command_list_vtable.add(42)) };
     let set_graphics_root_32bit_constant: SetGraphicsRoot32BitConstant =
         unsafe { transmute(*command_list_vtable.add(34)) };
     let set_graphics_root_32bit_constants: SetGraphicsRoot32BitConstants =
@@ -845,6 +894,7 @@ fn d3d12_warp_command_list_close_reset_and_topology() {
         set_graphics_root_32bit_constant(command_list.as_ptr(), 0, 0x2468_ace0, 0);
         set_graphics_root_constant_buffer_view(command_list.as_ptr(), 1, constant_buffer_address);
         set_graphics_root_shader_resource_view(command_list.as_ptr(), 2, constant_buffer_address);
+        set_graphics_root_unordered_access_view(command_list.as_ptr(), 4, unordered_access_address);
         let descriptor_heap_ptr = descriptor_heap.as_ptr();
         set_descriptor_heaps(command_list.as_ptr(), 1, &descriptor_heap_ptr);
         set_graphics_root_descriptor_table(command_list.as_ptr(), 3, gpu_descriptor_handle);
