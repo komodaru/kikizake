@@ -363,16 +363,35 @@ fn halftone_srcbytes(src: &Surf, x: i32, y: i32) -> [u8; 3] {
 fn mono_gap_offset(byte: u8) -> i32 {
     const PTS: [(i32, i32); 9] = [(0, 45), (96, 43), (112, 30), (128, 27), (160, 23), (191, 13), (207, 8), (223, 4), (255, 0)];
     let w = i32::from(byte);
-    for i in 0..PTS.len().wrapping_sub(1) {
-        let ((x0, g0), (x1, g1)) = (PTS[i], PTS[i.wrapping_add(1)]);
+    for pair in PTS.windows(2) {
+        let &[(x0, g0), (x1, g1)] = pair else { continue };
         if w >= x0 && w <= x1 {
             if x1 == x0 {
                 return g0;
             }
-            return g0.wrapping_add((g1.wrapping_sub(g0)).wrapping_mul(w.wrapping_sub(x0)) / x1.wrapping_sub(x0));
+            return g0.wrapping_add((g1.wrapping_sub(g0)).wrapping_mul(w.wrapping_sub(x0)).checked_div(x1.wrapping_sub(x0)).unwrap_or(0));
         }
     }
     0
+}
+
+/// whether a despeckled halftone byte triplet [B, G, R] (orig: before the despeckle) lights
+/// the mono bit under threshold t: positions the despeckle left alone compare the plain
+/// luminance sums, a gray byte it changed inks only past the gap law's margin
+fn mono_lit(pb: [u8; 3], orig: [u8; 3], t: u8) -> bool {
+    let [b, g, r] = pb;
+    if pb != orig && r == g && g == b {
+        return i32::from(t).wrapping_sub(i32::from(r)) < mono_gap_offset(r);
+    }
+    let at = |table: &[u32; 256], i: u8| u64::from(table.get(usize::from(i)).copied().unwrap_or(0));
+    let lum = |r: u8, g: u8, b: u8| at(&MONO_T_R, r).wrapping_add(at(&MONO_T_G, g)).wrapping_add(at(&MONO_T_B, b));
+    lum(r, g, b) >= lum(t, t, t)
+}
+
+/// HALFTONE_MONO_THR at a position, the matrix tiling every 16 pixels
+fn mono_threshold(x: i64, y: i64) -> u8 {
+    let (Ok(x), Ok(y)) = (usize::try_from(x.rem_euclid(16)), usize::try_from(y.rem_euclid(16))) else { return 0 };
+    HALFTONE_MONO_THR.get(y).and_then(|row| row.get(x)).copied().unwrap_or(0)
 }
 
 /// HALFTONE's filtered byte triplet [B, G, R] as the destination format's pixel at bitmap
@@ -467,10 +486,11 @@ pub fn uses_d(idx: u8) -> bool {
 /// on two-row tiles of widths 5 and 8: every one of the 1024/65536 contents follows the rule;
 /// other heights unmeasured and returned raw.) A normal-order table tiles raw bits.
 fn mono_brush_realize(p: &Surf, ox: i32) -> Vec<Vec<u8>> {
-    let (w, h) = (p.w as usize, p.h as usize);
-    let reversed = p.pal.len() >= 2 && p.pal[0] > p.pal[1];
+    let (w, h) = (usize::try_from(p.w).unwrap_or_default(), usize::try_from(p.h).unwrap_or_default());
+    let at = |i: usize| i32::try_from(i).unwrap_or_default();
+    let reversed = matches!(p.pal.as_slice(), [first, second, ..] if first > second);
     if !reversed {
-        return (0..h).map(|y| (0..w).map(|x| p.get(x as i32, y as i32) as u8).collect()).collect();
+        return (0..h).map(|y| (0..w).map(|x| p.get(at(x), at(y)).to_le_bytes()[0]).collect()).collect();
     }
     // MEASURED (mp1 oracle loop + the vprobe/hoprobe corpora): the reversed-table brush
     // realizes through the HALFTONE stretch machinery — the tile's bits expand to bytes
@@ -480,10 +500,11 @@ fn mono_brush_realize(p: &Surf, ox: i32) -> Vec<Vec<u8>> {
     let mut rect = vec![[0u8; 3]; w.wrapping_mul(h)];
     for y in 0..h {
         for x in 0..w {
-            let v = p.get(x as i32, y as i32);
-            let rgb = p.pal.get(v as usize).copied().unwrap_or(0);
+            let v = p.get(at(x), at(y));
+            let rgb = usize::try_from(v).ok().and_then(|i| p.pal.get(i)).copied().unwrap_or(0);
             if let Some(px) = rect.get_mut(y.wrapping_mul(w).wrapping_add(x)) {
-                *px = [(rgb & 255) as u8, (rgb >> 8 & 255) as u8, (rgb >> 16 & 255) as u8];
+                let [b0, b1, b2, _] = rgb.to_le_bytes();
+                *px = [b0, b1, b2];
             }
         }
     }
@@ -495,21 +516,10 @@ fn mono_brush_realize(p: &Surf, ox: i32) -> Vec<Vec<u8>> {
             let pos = y.wrapping_mul(w).wrapping_add(x);
             let pb = rect.get(pos).copied().unwrap_or([0; 3]);
             let orig = pre.get(pos).copied().unwrap_or([0; 3]);
-            let (b, g, r) = (pb[0], pb[1], pb[2]);
-            let t = HALFTONE_MONO_THR[y % 16][x % 16];
-            let gray = r == g && g == b;
-            let lit = if pb != orig && gray {
-                i32::from(t).wrapping_sub(i32::from(r)) < mono_gap_offset(r)
-            } else {
-                let s = u64::from(MONO_T_R[r as usize]).wrapping_add(u64::from(MONO_T_G[g as usize])).wrapping_add(u64::from(MONO_T_B[b as usize]));
-                let lim = u64::from(MONO_T_R[t as usize]).wrapping_add(u64::from(MONO_T_G[t as usize])).wrapping_add(u64::from(MONO_T_B[t as usize]));
-                s >= lim
-            };
+            let t = mono_threshold(i64::try_from(x).unwrap_or_default(), i64::try_from(y).unwrap_or_default());
             // the realized bitmap is mono with the brush's own table: lit is the light index
-            if let Some(row) = rows.get_mut(y) {
-                if let Some(cell) = row.get_mut(x) {
-                    *cell = u8::from(!lit);
-                }
+            if let Some(cell) = rows.get_mut(y).and_then(|row| row.get_mut(x)) {
+                *cell = u8::from(!mono_lit(pb, orig, t));
             }
         }
     }
@@ -517,7 +527,7 @@ fn mono_brush_realize(p: &Surf, ox: i32) -> Vec<Vec<u8>> {
     // sampling shifts five columns further.
     if ox > 0 {
         for row in rows.iter_mut() {
-            row.rotate_left(4 % w.max(1));
+            row.rotate_left(4usize.wrapping_rem(w.max(1)));
         }
     }
     rows
@@ -1489,17 +1499,8 @@ impl Gdi {
                     let pos = ry.wrapping_mul(swu).wrapping_add(rx);
                     let pb = rect.get(pos).copied().unwrap_or([0; 3]);
                     let orig = pre_despeckle.get(pos).copied().unwrap_or([0; 3]);
-                    let (b, g, r) = (pb[0], pb[1], pb[2]);
                     let (dx, dy) = (x.wrapping_add(i32::try_from(rx).unwrap_or_default()), y.wrapping_add(i32::try_from(ry).unwrap_or_default()));
-                    let t = HALFTONE_MONO_THR[dy.rem_euclid(16) as usize][dx.rem_euclid(16) as usize];
-                    let gray = r == g && g == b;
-                    let lit = if pb != orig && gray {
-                        i32::from(t).wrapping_sub(i32::from(r)) < mono_gap_offset(r)
-                    } else {
-                        let s = u64::from(MONO_T_R[r as usize]).wrapping_add(u64::from(MONO_T_G[g as usize])).wrapping_add(u64::from(MONO_T_B[b as usize]));
-                        let lim = u64::from(MONO_T_R[t as usize]).wrapping_add(u64::from(MONO_T_G[t as usize])).wrapping_add(u64::from(MONO_T_B[t as usize]));
-                        s >= lim
-                    };
+                    let lit = mono_lit(pb, orig, mono_threshold(i64::from(dx), i64::from(dy)));
                     tmp.set(dx.wrapping_sub(x), dy.wrapping_sub(y), u32::from(lit));
                 }
             }
