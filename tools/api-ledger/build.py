@@ -570,6 +570,7 @@ NATIVE_API_TESTS = {
             ID3D12GraphicsCommandList_OMSetRenderTargets
             ID3D12GraphicsCommandList_SetPredication
             ID3D12GraphicsCommandList_ExecuteBundle
+            ID3D12GraphicsCommandList_SOSetTargets
             ID3D12GraphicsCommandList_SetMarker
             ID3D12GraphicsCommandList_BeginEvent
             ID3D12GraphicsCommandList_EndEvent
@@ -602,12 +603,14 @@ NATIVE_API_TESTS = {
     "tests/windows_d3d12_query_api.rs": {
         "d3d12_warp_occlusion_query_heap_discard_and_recording": """
             CreateDXGIFactory1 IDXGIFactory4_EnumWarpAdapter D3D12CreateDevice
+            ID3D12Device_CheckFeatureSupport
             ID3D12Device_CreateQueryHeap
             ID3D12Device_CreateCommittedResource
             ID3D12Device_CreateCommandAllocator ID3D12Device_CreateCommandList
             ID3D12GraphicsCommandList_BeginQuery
             ID3D12GraphicsCommandList_EndQuery
             ID3D12GraphicsCommandList_ResolveQueryData
+            ID3D12GraphicsCommandList_ResolveSubresource
             ID3D12GraphicsCommandList_DiscardResource
             ID3D12GraphicsCommandList_Close IUnknown_Release
         """,
@@ -630,12 +633,14 @@ NATIVE_API_TESTS = {
     "tests/windows_d3d12_query_api.rs": {
         "d3d12_warp_occlusion_query_heap_discard_and_recording": """
             CreateDXGIFactory1 IDXGIFactory4_EnumWarpAdapter D3D12CreateDevice
+            ID3D12Device_CheckFeatureSupport
             ID3D12Device_CreateQueryHeap
             ID3D12Device_CreateCommittedResource
             ID3D12Device_CreateCommandAllocator ID3D12Device_CreateCommandList
             ID3D12GraphicsCommandList_BeginQuery
             ID3D12GraphicsCommandList_EndQuery
             ID3D12GraphicsCommandList_ResolveQueryData
+            ID3D12GraphicsCommandList_ResolveSubresource
             ID3D12GraphicsCommandList_DiscardResource
             ID3D12GraphicsCommandList_Close IUnknown_Release
         """,
