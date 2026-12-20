@@ -1047,8 +1047,15 @@ fn models_match_windows() {
                         .expect("missing model output at the opacity-mask weight boundary");
                     assert!(model == reference || model.1 == ["unmodeled D2D.RT"], "{s}-{arch} {boundary}");
                 }
+                let name = "opacity-mask-filtered-visible-affine-bgra-wider-control";
+                let reference = expected.cases.iter().find(|(n, _)| n == name)
+                    .expect("missing Windows recording of the wider filtered opacity mask");
+                assert_eq!(
+                    actual.cases.iter().find(|(n, _)| n == name),
+                    Some(reference),
+                    "{s}-{arch} {name}",
+                );
                 for boundary in [
-                    "opacity-mask-filtered-visible-affine-bgra-wider-control",
                     "opacity-mask-filtered-affine-mixed-dpi-outside-dpi-grid-control",
                     "opacity-mask-filtered-affine-fractional-scale-off-grid-control",
                 ] {
