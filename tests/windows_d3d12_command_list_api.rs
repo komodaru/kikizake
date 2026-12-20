@@ -181,6 +181,7 @@ type SetGraphicsRoot32BitConstant = unsafe extern "system" fn(*mut c_void, u32, 
 type SetGraphicsRoot32BitConstants =
     unsafe extern "system" fn(*mut c_void, u32, u32, *const c_void, u32);
 type SetComputeRootConstantBufferView = unsafe extern "system" fn(*mut c_void, u32, u64);
+type SetGraphicsRootConstantBufferView = unsafe extern "system" fn(*mut c_void, u32, u64);
 type CreateCommittedResource = unsafe extern "system" fn(
     *mut c_void,
     *const HeapProperties,
@@ -590,6 +591,8 @@ fn d3d12_warp_command_list_close_reset_and_topology() {
         unsafe { transmute(*command_list_vtable.add(35)) };
     let set_compute_root_constant_buffer_view: SetComputeRootConstantBufferView =
         unsafe { transmute(*command_list_vtable.add(37)) };
+    let set_graphics_root_constant_buffer_view: SetGraphicsRootConstantBufferView =
+        unsafe { transmute(*command_list_vtable.add(38)) };
     let set_graphics_root_32bit_constant: SetGraphicsRoot32BitConstant =
         unsafe { transmute(*command_list_vtable.add(34)) };
     let set_graphics_root_32bit_constants: SetGraphicsRoot32BitConstants =
@@ -684,6 +687,7 @@ fn d3d12_warp_command_list_close_reset_and_topology() {
         set_compute_root_constant_buffer_view(command_list.as_ptr(), 1, constant_buffer_address);
         set_graphics_root_signature(command_list.as_ptr(), root_signature.as_ptr());
         set_graphics_root_32bit_constant(command_list.as_ptr(), 0, 0x2468_ace0, 0);
+        set_graphics_root_constant_buffer_view(command_list.as_ptr(), 1, constant_buffer_address);
         let graphics_root_constant_values = [0x1357_9bdf_u32];
         set_graphics_root_32bit_constants(
             command_list.as_ptr(),
