@@ -554,8 +554,10 @@ NATIVE_API_TESTS = {
     "tests/windows_d3d12_command_list_api.rs": {
         "d3d12_warp_command_list_close_reset_and_topology": """
             CreateDXGIFactory1 IDXGIFactory4_EnumWarpAdapter D3D12CreateDevice
+            D3DCompile
             D3D12SerializeRootSignature ID3DBlob_GetBufferPointer
             ID3DBlob_GetBufferSize ID3DBlob_Release
+            ID3D12Device_CreateComputePipelineState
             ID3D12Device_CreateCommandAllocator ID3D12Device_CreateCommandList
             ID3D12Device_CreateRootSignature ID3D12Device_CreateCommittedResource
             ID3D12Device_CreateDescriptorHeap ID3D12Device_CreateConstantBufferView

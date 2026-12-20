@@ -75,6 +75,12 @@ const IID_D3D12_DESCRIPTOR_HEAP: Guid = Guid {
     data3: 0x4f49,
     data4: [0x90, 0xf7, 0x12, 0x7b, 0xb7, 0x63, 0xfa, 0x51],
 };
+const IID_D3D12_PIPELINE_STATE: Guid = Guid {
+    data1: 0x765a_30f3,
+    data2: 0xf624,
+    data3: 0x4c6f,
+    data4: [0xa8, 0x28, 0xac, 0xe9, 0x48, 0x62, 0x24, 0x45],
+};
 
 #[link(name = "kernel32")]
 unsafe extern "system" {
@@ -219,6 +225,46 @@ type CreateCommittedResource = unsafe extern "system" fn(
     *mut *mut c_void,
 ) -> HResult;
 type GetGpuVirtualAddress = unsafe extern "system" fn(*mut c_void) -> u64;
+type D3DCompile = unsafe extern "system" fn(
+    *const c_void,
+    usize,
+    *const i8,
+    *const c_void,
+    *mut c_void,
+    *const i8,
+    *const i8,
+    u32,
+    u32,
+    *mut *mut c_void,
+    *mut *mut c_void,
+) -> HResult;
+type CreateComputePipelineState = unsafe extern "system" fn(
+    *mut c_void,
+    *const ComputePipelineStateDesc,
+    *const Guid,
+    *mut *mut c_void,
+) -> HResult;
+
+#[repr(C)]
+struct ShaderBytecode {
+    bytecode: *const c_void,
+    bytecode_length: usize,
+}
+
+#[repr(C)]
+struct CachedPipelineState {
+    cached_blob: *const c_void,
+    cached_blob_size: usize,
+}
+
+#[repr(C)]
+struct ComputePipelineStateDesc {
+    root_signature: *mut c_void,
+    compute_shader: ShaderBytecode,
+    node_mask: u32,
+    cached_pipeline_state: CachedPipelineState,
+    flags: i32,
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -337,6 +383,14 @@ fn d3d12_warp_command_list_close_reset_and_topology() {
         eprintln!("skipped: optional d3d12.dll is unavailable");
         return;
     };
+    let Some(d3dcompiler) = Module::load(b"d3dcompiler_47.dll\0") else {
+        eprintln!("skipped: optional d3dcompiler_47.dll is unavailable");
+        return;
+    };
+    let Some(compile_address) = d3dcompiler.proc(b"D3DCompile\0") else {
+        eprintln!("skipped: D3DCompile export is unavailable");
+        return;
+    };
     let Some(create_d3d12_address) = d3d12.proc(b"D3D12CreateDevice\0") else {
         eprintln!("skipped: D3D12CreateDevice entrypoint is unavailable");
         return;
@@ -360,6 +414,8 @@ fn d3d12_warp_command_list_close_reset_and_topology() {
     // SAFETY: this export has D3D12SerializeRootSignature's d3d12.h signature.
     let serialize_root_signature: SerializeRootSignature =
         unsafe { transmute(serialize_root_signature_address) };
+    // SAFETY: D3DCompile is the d3dcompiler_47.dll compiler export.
+    let compile: D3DCompile = unsafe { transmute(compile_address) };
     // SAFETY: the export has the documented CreateDXGIFactory1 signature.
     let create_factory: CreateFactory = unsafe { transmute(create_factory_address) };
 
@@ -519,6 +575,79 @@ fn d3d12_warp_command_list_close_reset_and_topology() {
     assert!(
         !root_signature.is_null(),
         "CreateRootSignature returned null"
+    );
+
+    let compute_source = b"RWByteAddressBuffer output : register(u0);\n\
+        [numthreads(1, 1, 1)]\n\
+        void main(uint3 id : SV_DispatchThreadID) { output.Store(0, id.x); }\n";
+    let mut compute_bytecode = ComPtr::null();
+    let mut compile_errors = ComPtr::null();
+    let hr = unsafe {
+        compile(
+            compute_source.as_ptr().cast(),
+            compute_source.len(),
+            ptr::null(),
+            ptr::null(),
+            ptr::null_mut(),
+            c"main".as_ptr(),
+            c"cs_5_1".as_ptr(),
+            0,
+            0,
+            compute_bytecode.as_mut_ptr(),
+            compile_errors.as_mut_ptr(),
+        )
+    };
+    assert_eq!(hr, S_OK, "D3DCompile(CS 5.1) failed: HRESULT {hr:#010x}");
+    assert!(
+        !compute_bytecode.is_null(),
+        "D3DCompile(CS 5.1) returned no bytecode"
+    );
+    let bytecode_vtable = unsafe { *(compute_bytecode.as_ptr() as *mut *const *const c_void) };
+    let get_compute_bytecode_pointer: GetBufferPointer =
+        unsafe { transmute(*bytecode_vtable.add(3)) };
+    let get_compute_bytecode_size: GetBufferSize = unsafe { transmute(*bytecode_vtable.add(4)) };
+    let compute_bytecode_pointer =
+        unsafe { get_compute_bytecode_pointer(compute_bytecode.as_ptr()) };
+    let compute_bytecode_size = unsafe { get_compute_bytecode_size(compute_bytecode.as_ptr()) };
+    assert!(
+        !compute_bytecode_pointer.is_null() && compute_bytecode_size > 0,
+        "D3DCompile(CS 5.1) returned an empty blob"
+    );
+    assert_eq!(size_of::<ShaderBytecode>(), 16);
+    assert_eq!(size_of::<CachedPipelineState>(), 16);
+    assert_eq!(size_of::<ComputePipelineStateDesc>(), 56);
+    let compute_pso_desc = ComputePipelineStateDesc {
+        root_signature: root_signature.as_ptr(),
+        compute_shader: ShaderBytecode {
+            bytecode: compute_bytecode_pointer,
+            bytecode_length: compute_bytecode_size,
+        },
+        node_mask: 0,
+        cached_pipeline_state: CachedPipelineState {
+            cached_blob: ptr::null(),
+            cached_blob_size: 0,
+        },
+        flags: 0, // D3D12_PIPELINE_STATE_FLAG_NONE
+    };
+    // ID3D12Device::CreateComputePipelineState is slot 11.
+    let create_compute_pipeline_state: CreateComputePipelineState =
+        unsafe { transmute(*device_vtable.add(11)) };
+    let mut compute_pipeline_state = ComPtr::null();
+    let hr = unsafe {
+        create_compute_pipeline_state(
+            device.as_ptr(),
+            &compute_pso_desc,
+            &IID_D3D12_PIPELINE_STATE,
+            compute_pipeline_state.as_mut_ptr(),
+        )
+    };
+    assert_eq!(
+        hr, S_OK,
+        "ID3D12Device::CreateComputePipelineState failed: HRESULT {hr:#010x}"
+    );
+    assert!(
+        !compute_pipeline_state.is_null(),
+        "CreateComputePipelineState returned null"
     );
 
     let create_committed_resource: CreateCommittedResource =
