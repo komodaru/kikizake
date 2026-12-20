@@ -151,6 +151,7 @@ type EndEvent = unsafe extern "system" fn(*mut c_void);
 type OmSetBlendFactor = unsafe extern "system" fn(*mut c_void, *const f32);
 type IaSetVertexBuffers = unsafe extern "system" fn(*mut c_void, u32, u32, *const c_void);
 type SetPredication = unsafe extern "system" fn(*mut c_void, *mut c_void, u64, i32);
+type SoSetTargets = unsafe extern "system" fn(*mut c_void, u32, u32, *const c_void);
 
 const D3D12_COMMAND_LIST_TYPE_DIRECT: i32 = 0;
 
@@ -359,6 +360,8 @@ fn d3d12_warp_command_list_close_reset_and_topology() {
     // ExecuteBundle is slot 27 in ID3D12GraphicsCommandList's d3d12.h vtable.
     let execute_bundle: unsafe extern "system" fn(*mut c_void, *mut c_void) =
         unsafe { transmute(*command_list_vtable.add(27)) };
+    // SOSetTargets is slot 45 and accepts a zero-view/null-array clear.
+    let so_set_targets: SoSetTargets = unsafe { transmute(*command_list_vtable.add(45)) };
     // ID3D12GraphicsCommandList::SetPredication is slot 55 in d3d12.h.
     let set_predication: SetPredication = unsafe { transmute(*command_list_vtable.add(55)) };
 
@@ -443,6 +446,9 @@ fn d3d12_warp_command_list_close_reset_and_topology() {
     // and the operation value is ignored while the buffer is null.
     // SAFETY: this is the documented null-resource form on an open command list.
     unsafe { set_predication(command_list.as_ptr(), ptr::null_mut(), 0, 0) };
+    // Clear all stream-output target bindings; count zero permits a null view array.
+    // SAFETY: the list is open and no array elements are referenced at count zero.
+    unsafe { so_set_targets(command_list.as_ptr(), 0, 0, ptr::null()) };
     // The direct list is open and the BUNDLE list has been closed successfully.
     unsafe { execute_bundle(command_list.as_ptr(), bundle_list.as_ptr()) };
 

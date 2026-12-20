@@ -570,6 +570,7 @@ NATIVE_API_TESTS = {
             ID3D12GraphicsCommandList_OMSetRenderTargets
             ID3D12GraphicsCommandList_SetPredication
             ID3D12GraphicsCommandList_ExecuteBundle
+            ID3D12GraphicsCommandList_SOSetTargets
             ID3D12GraphicsCommandList_SetMarker
             ID3D12GraphicsCommandList_BeginEvent
             ID3D12GraphicsCommandList_EndEvent
