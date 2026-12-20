@@ -2,6 +2,12 @@
 
 //! Native smoke coverage for creating and querying a classic D3D9 HAL device.
 
+mod native {
+    pub mod d3d9;
+    pub mod d3d9_com;
+}
+use native::d3d9::vtable_method;
+
 mod pairs;
 use pairs::zip_eq;
 
@@ -234,30 +240,6 @@ impl ComPtr {
     fn as_ptr(&self) -> *mut c_void {
         self.0
     }
-}
-
-impl Drop for ComPtr {
-    fn drop(&mut self) {
-        if !self.0.is_null() {
-            // SAFETY: This is a successful COM reference; IUnknown::Release is slot 2.
-            unsafe {
-                let table = *(self.0 as *mut *const *const c_void);
-                let address = *table.add(2);
-                let release: unsafe extern "system" fn(*mut c_void) -> u32 =
-                    transmute_copy(&address);
-                release(self.0);
-            }
-        }
-    }
-}
-
-unsafe fn vtable_method<T: Copy>(object: *mut c_void, slot: usize) -> T {
-    // SAFETY: object is a live COM interface and slot is a documented method slot.
-    let table = unsafe { *(object as *mut *const *const c_void) };
-    // SAFETY: Caller selects the documented slot and matching function type.
-    let address = unsafe { *table.add(slot) };
-    // SAFETY: The selected vtable entry has the requested ABI and signature.
-    unsafe { transmute_copy::<*const c_void, T>(&address) }
 }
 
 fn assert_d3d9_layouts() {

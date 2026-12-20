@@ -5,6 +5,12 @@
 
 #![cfg(windows)]
 
+mod native {
+    pub mod com;
+}
+// (native::com is the Drop of a ComPtr)
+use ComOut as ComPtr;
+
 use std::ffi::c_void;
 use std::mem::transmute;
 use std::ptr;
@@ -125,19 +131,6 @@ impl ComOut {
 
     fn as_ptr(&self) -> *mut c_void {
         self.0
-    }
-}
-
-impl Drop for ComOut {
-    fn drop(&mut self) {
-        if !self.0.is_null() {
-            unsafe {
-                let vtable = *(self.0 as *mut *const *const c_void);
-                let release: unsafe extern "system" fn(*mut c_void) -> u32 =
-                    transmute(*vtable.add(2));
-                release(self.0);
-            }
-        }
     }
 }
 

@@ -5,6 +5,13 @@
 
 #![cfg(windows)]
 
+mod native {
+    pub mod com_copy;
+    pub mod load_utf16;
+    pub mod resolve;
+}
+use native::resolve::resolve;
+
 use std::{
     ffi::c_void,
     mem::{offset_of, size_of, transmute_copy},
@@ -23,13 +30,6 @@ unsafe extern "system" {
 struct Module(*mut c_void);
 
 impl Module {
-    fn load(name: &str) -> Option<Self> {
-        let name: Vec<u16> = name.encode_utf16().chain(Some(0)).collect();
-        // SAFETY: `name` is a nul-terminated UTF-16 DLL name.
-        let module = unsafe { LoadLibraryW(name.as_ptr()) };
-        (!module.is_null()).then_some(Self(module))
-    }
-
     fn proc(&self, name: &'static [u8]) -> Option<*mut c_void> {
         // SAFETY: the module is live and `name` is a nul-terminated export name.
         let address = unsafe { GetProcAddress(self.0, name.as_ptr()) };
@@ -84,21 +84,6 @@ impl ComPtr {
                 "D3DCompile returned a blob with a null buffer"
             );
             std::slice::from_raw_parts(data, len)
-        }
-    }
-}
-
-impl Drop for ComPtr {
-    fn drop(&mut self) {
-        if !self.0.is_null() {
-            // IUnknown::Release is vtable slot 2.
-            // SAFETY: the pointer is an owned COM interface reference.
-            unsafe {
-                let vtable = *(self.0 as *mut *const *const c_void);
-                let release: unsafe extern "system" fn(*mut c_void) -> u32 =
-                    transmute_copy(&*vtable.add(2));
-                release(self.0);
-            }
         }
     }
 }
@@ -227,16 +212,6 @@ type SetVertexBuffers =
     unsafe extern "system" fn(*mut c_void, u32, u32, *const *mut c_void, *const u32, *const u32);
 type DrawAuto = unsafe extern "system" fn(*mut c_void);
 type Flush = unsafe extern "system" fn(*mut c_void);
-
-fn resolve<T: Copy>(address: *mut c_void) -> T {
-    assert_eq!(
-        std::mem::size_of::<T>(),
-        std::mem::size_of_val(&address),
-        "resolved function pointer has an unexpected ABI size"
-    );
-    // SAFETY: callers resolve documented Windows exports and choose their ABI signatures.
-    unsafe { transmute_copy(&address) }
-}
 
 #[test]
 fn d3d11_device_creates_shaders_draws_and_uses_draw_auto_on_warp() {

@@ -6,6 +6,10 @@
 
 #![cfg(windows)]
 
+mod native {
+    pub mod d3d10;
+}
+
 use std::ffi::{c_char, c_void};
 use std::ptr;
 
@@ -127,18 +131,6 @@ struct D3D10BufferVTable {
 struct Library(*mut c_void);
 
 impl Library {
-    fn load_d3d10() -> Result<Self, u32> {
-        let name: Vec<u16> = "d3d10.dll".encode_utf16().chain(Some(0)).collect();
-        // SAFETY: name is a nul-terminated UTF-16 DLL name as required by LoadLibraryW.
-        let module = unsafe { LoadLibraryW(name.as_ptr()) };
-        if module.is_null() {
-            // SAFETY: GetLastError reports the failure from the immediately preceding load.
-            Err(unsafe { GetLastError() })
-        } else {
-            Ok(Self(module))
-        }
-    }
-
     fn create_device(&self) -> Result<D3D10CreateDevice, u32> {
         // SAFETY: the module is live and this name is nul-terminated ASCII.
         let address = unsafe { GetProcAddress(self.0, c"D3D10CreateDevice".as_ptr()) };
@@ -186,7 +178,7 @@ unsafe extern "system" {
 
 #[test]
 fn d3d10_warp_dynamic_buffer_creation_child_and_map() {
-    let library = match Library::load_d3d10() {
+    let library = match Library::load() {
         Ok(library) => library,
         Err(error) => {
             eprintln!("skip: LoadLibraryW(d3d10.dll) failed with Win32 error {error}");

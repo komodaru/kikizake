@@ -2,7 +2,12 @@
 
 #![cfg(windows)]
 
-use std::ffi::{CString, c_char, c_void};
+mod native {
+    pub mod fxc_load;
+    pub mod fxc_symbol;
+}
+
+use std::ffi::{c_char, c_void};
 use std::fs::{self, OpenOptions};
 use std::io::{self, Write};
 use std::os::windows::ffi::OsStrExt;
@@ -117,28 +122,6 @@ impl Drop for TempFixture {
 }
 
 struct CompilerLibrary(*mut c_void);
-
-impl CompilerLibrary {
-    fn load() -> Option<Self> {
-        let dll: Vec<u16> = "d3dcompiler_47.dll".encode_utf16().chain(Some(0)).collect();
-        // SAFETY: the UTF-16 name is nul-terminated and LoadLibraryW accepts it.
-        let module = unsafe { LoadLibraryW(dll.as_ptr()) };
-        (!module.is_null()).then_some(Self(module))
-    }
-
-    fn symbol<T: Copy>(&self, name: &str) -> Option<T> {
-        let name = CString::new(name).ok()?;
-        // SAFETY: the module is live, and the requested symbol name is nul-terminated.
-        let address = unsafe { GetProcAddress(self.0, name.as_ptr()) };
-        if address.is_null() {
-            None
-        } else {
-            assert_eq!(std::mem::size_of::<T>(), std::mem::size_of_val(&address));
-            // SAFETY: callers choose T to match the named Windows export's function signature.
-            Some(unsafe { std::mem::transmute_copy(&address) })
-        }
-    }
-}
 
 impl Drop for CompilerLibrary {
     fn drop(&mut self) {

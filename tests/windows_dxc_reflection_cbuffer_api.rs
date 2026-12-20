@@ -5,6 +5,11 @@
 
 #![cfg(windows)]
 
+mod native {
+    pub mod dxc_reflection;
+}
+use native::dxc_reflection::create_com_instance;
+
 use std::{
     ffi::{c_char, c_void},
     mem::transmute_copy,
@@ -186,23 +191,6 @@ fn wide(value: &str) -> Vec<u16> {
 
 fn assert_hresult(status: i32, operation: &str) {
     assert!(status >= 0, "{operation} failed: {status:#x}");
-}
-
-unsafe fn create_com_instance(
-    create: unsafe extern "system" fn(*const Guid, *const Guid, *mut *mut c_void) -> i32,
-    class_id: &Guid,
-    interface_id: &Guid,
-    operation: &str,
-) -> ComPtr {
-    let mut raw = ptr::null_mut();
-    let status = unsafe { create(class_id, interface_id, &mut raw) };
-    let instance = ComPtr(raw);
-    assert_hresult(status, operation);
-    assert!(
-        !instance.0.is_null(),
-        "{operation} returned a null interface"
-    );
-    instance
 }
 
 #[test]
