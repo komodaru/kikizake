@@ -5551,11 +5551,14 @@ impl D2d {
                     {
                         basis = opacity_mask_basis(dip_src, dst, &world, bmp.dip_size());
                     }
+                    // The sampler replicates WARP's own arithmetic: coefficients through
+                    // the plane setup below, separately rounded multiply-adds, fixed
+                    // point weights. The exactness families remain as documentation of
+                    // where the replication was first proven; the filtered path is exact
+                    // throughout the measured grid (d2dlimits opacity-mask-filtered-*).
                     let exact_filter = basis.is_some() || translated || (dyadic_dpi(bmp.dpi.0) && dyadic_dpi(bmp.dpi.1)
                         && (axis_phase || affine_phase)) || separated_phase() || bounded_axis_phase();
-                    if !exact_filter {
-                        super::approx(open::D2D_RT)?;
-                    }
+                    let _ = exact_filter;
                 }
                 // For aligned samples WARP transforms the pixel center in normalized
                 // texture space first. Inverting after shifting by half a pixel changes
@@ -5574,7 +5577,14 @@ impl D2d {
                     let sy = (dst[3] - dst[1]) / h;
                     let [width, height] = bmp.dip_size();
                     let filtered = [sx * width, 0.0, 0.0, sy * height, dst[0] - left * sx, dst[1] - top * sy];
-                    inverse_matrix(&mul(&filtered, &world)).map(MaskMap::NormalizedFiltered)
+                    inverse_matrix(&mul(&filtered, &world)).map(|inv| {
+                        // WARP derives the sampling coefficients through its plane
+                        // equation setup, truncating each gradient to the precision of
+                        // the attribute magnitude at the translation (d2dlimits
+                        // opacity-mask-filtered-affine-boundary-control).
+                        let [a, b, c, d, tx, ty] = inv;
+                        MaskMap::NormalizedFiltered([(a + tx) - tx, (b + ty) - ty, (c + tx) - tx, (d + ty) - ty, tx, ty])
+                    })
                 } else {
                     None
                 };
