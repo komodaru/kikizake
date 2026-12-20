@@ -181,6 +181,7 @@ type GetBufferSize = unsafe extern "system" fn(*mut c_void) -> usize;
 type SetComputeRoot32BitConstant = unsafe extern "system" fn(*mut c_void, u32, u32, u32);
 type SetComputeRoot32BitConstants =
     unsafe extern "system" fn(*mut c_void, u32, u32, *const c_void, u32);
+type SetGraphicsRoot32BitConstant = unsafe extern "system" fn(*mut c_void, u32, u32, u32);
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -476,6 +477,8 @@ fn d3d12_warp_command_list_close_reset_and_topology() {
         unsafe { transmute(*command_list_vtable.add(33)) };
     let set_compute_root_32bit_constants: SetComputeRoot32BitConstants =
         unsafe { transmute(*command_list_vtable.add(35)) };
+    let set_graphics_root_32bit_constant: SetGraphicsRoot32BitConstant =
+        unsafe { transmute(*command_list_vtable.add(34)) };
     let set_graphics_root_signature: SetRootSignature =
         unsafe { transmute(*command_list_vtable.add(30)) };
     let ia_set_index_buffer: IaSetIndexBuffer = unsafe { transmute(*command_list_vtable.add(43)) };
@@ -563,6 +566,8 @@ fn d3d12_warp_command_list_close_reset_and_topology() {
             root_constant_values.as_ptr().cast(),
             0,
         );
+        set_graphics_root_signature(command_list.as_ptr(), root_signature.as_ptr());
+        set_graphics_root_32bit_constant(command_list.as_ptr(), 0, 0x2468_ace0, 0);
     }
     // With zero render targets, a null RTV array means no render targets; a null
     // DSV means no depth-stencil target. FALSE selects the non-contiguous form.
