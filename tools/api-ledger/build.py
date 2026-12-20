@@ -515,6 +515,7 @@ NATIVE_API_TESTS = {
             ID3D12Device_GetDescriptorHandleIncrementSize
             ID3D12Device_CreateCommittedResource
             ID3D12Device_CreateReservedResource
+            ID3D12Device_GetResourceTiling
             ID3D12Device_CreateFence ID3D12Resource_GetDesc
             ID3D12Device_GetAdapterLuid
             ID3D12Device_GetCustomHeapProperties

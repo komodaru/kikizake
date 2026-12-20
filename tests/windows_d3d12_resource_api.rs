@@ -185,6 +185,30 @@ struct ResourceDesc {
 }
 
 #[repr(C)]
+struct PackedMipInfo {
+    num_standard_mips: u8,
+    num_packed_mips: u8,
+    num_tiles_for_packed_mips: u32,
+    start_tile_index_in_overall_resource: u32,
+}
+
+#[repr(C)]
+struct TileShape {
+    width_in_texels: u32,
+    height_in_texels: u32,
+    depth_in_texels: u32,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct SubresourceTiling {
+    width_in_tiles: u32,
+    height_in_tiles: u16,
+    depth_in_tiles: u16,
+    start_tile_index_in_overall_resource: u32,
+}
+
+#[repr(C)]
 struct Range {
     begin: usize,
     end: usize,
@@ -269,6 +293,16 @@ fn d3d12_resource_description_map_device_heap_and_fence_value() {
         *const Guid,
         *mut *mut c_void,
     ) -> i32;
+    type GetResourceTiling = unsafe extern "system" fn(
+        *mut c_void,
+        *mut c_void,
+        *mut u32,
+        *mut PackedMipInfo,
+        *mut TileShape,
+        *mut u32,
+        u32,
+        *mut SubresourceTiling,
+    );
     type CreateFence =
         unsafe extern "system" fn(*mut c_void, u64, u32, *const Guid, *mut *mut c_void) -> i32;
     type GetDeviceRemovedReason = unsafe extern "system" fn(*mut c_void) -> i32;
@@ -530,6 +564,82 @@ fn d3d12_resource_description_map_device_heap_and_fence_value() {
         reserved_texture.is_non_null(),
         "CreateReservedResource succeeded with a null texture"
     );
+
+    assert_eq!(std::mem::size_of::<PackedMipInfo>(), 12);
+    assert_eq!(std::mem::size_of::<TileShape>(), 12);
+    assert_eq!(std::mem::size_of::<SubresourceTiling>(), 12);
+    // ID3D12Device::GetResourceTiling is slot 42. First query the aggregate
+    // tiling data and the number of subresource entries with an empty output.
+    let get_resource_tiling: GetResourceTiling = unsafe { transmute(*device_vtable.add(42)) };
+    let mut total_tile_count = 0_u32;
+    let mut packed_mip_info = PackedMipInfo {
+        num_standard_mips: 0,
+        num_packed_mips: 0,
+        num_tiles_for_packed_mips: 0,
+        start_tile_index_in_overall_resource: 0,
+    };
+    let mut tile_shape = TileShape {
+        width_in_texels: 0,
+        height_in_texels: 0,
+        depth_in_texels: 0,
+    };
+    let mut subresource_tiling_count = 0_u32;
+    unsafe {
+        get_resource_tiling(
+            device.as_ptr(),
+            reserved_texture.as_ptr(),
+            &mut total_tile_count,
+            &mut packed_mip_info,
+            &mut tile_shape,
+            &mut subresource_tiling_count,
+            0,
+            ptr::null_mut(),
+        );
+    }
+    assert!(
+        total_tile_count > 0,
+        "GetResourceTiling returned no tiles for the nonempty reserved texture"
+    );
+    assert!(
+        tile_shape.width_in_texels > 0
+            && tile_shape.height_in_texels > 0
+            && tile_shape.depth_in_texels > 0,
+        "GetResourceTiling returned an empty standard tile shape"
+    );
+    if subresource_tiling_count > 0 {
+        let mut subresource_tilings = vec![
+            SubresourceTiling {
+                width_in_tiles: 0,
+                height_in_tiles: 0,
+                depth_in_tiles: 0,
+                start_tile_index_in_overall_resource: 0,
+            };
+            subresource_tiling_count as usize
+        ];
+        let mut returned_count = subresource_tiling_count;
+        unsafe {
+            get_resource_tiling(
+                device.as_ptr(),
+                reserved_texture.as_ptr(),
+                &mut total_tile_count,
+                &mut packed_mip_info,
+                &mut tile_shape,
+                &mut returned_count,
+                0,
+                subresource_tilings.as_mut_ptr(),
+            );
+        }
+        assert!(
+            returned_count > 0,
+            "GetResourceTiling returned an empty tiling array on the filled query"
+        );
+        assert!(
+            subresource_tilings[0].width_in_tiles > 0
+                && subresource_tilings[0].height_in_tiles > 0
+                && subresource_tilings[0].depth_in_tiles > 0,
+            "GetResourceTiling returned an empty first subresource tiling"
+        );
+    }
 
     let heap_properties = HeapProperties {
         type_: 2,                  // D3D12_HEAP_TYPE_UPLOAD
