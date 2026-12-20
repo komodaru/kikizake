@@ -69,6 +69,12 @@ const IID_D3D12_ROOT_SIGNATURE: Guid = Guid {
     data3: 0x4ee8,
     data4: [0x8b, 0xe5, 0xa9, 0x46, 0xa1, 0x42, 0x92, 0x14],
 };
+const IID_D3D12_DESCRIPTOR_HEAP: Guid = Guid {
+    data1: 0x8efb_471d,
+    data2: 0x616c,
+    data3: 0x4f49,
+    data4: [0x90, 0xf7, 0x12, 0x7b, 0xb7, 0x63, 0xfa, 0x51],
+};
 
 #[link(name = "kernel32")]
 unsafe extern "system" {
@@ -183,6 +189,20 @@ type SetGraphicsRoot32BitConstants =
 type SetComputeRootConstantBufferView = unsafe extern "system" fn(*mut c_void, u32, u64);
 type SetGraphicsRootConstantBufferView = unsafe extern "system" fn(*mut c_void, u32, u64);
 type SetGraphicsRootShaderResourceView = unsafe extern "system" fn(*mut c_void, u32, u64);
+type SetGraphicsRootDescriptorTable =
+    unsafe extern "system" fn(*mut c_void, u32, GpuDescriptorHandle);
+type CreateDescriptorHeap = unsafe extern "system" fn(
+    *mut c_void,
+    *const DescriptorHeapDesc,
+    *const Guid,
+    *mut *mut c_void,
+) -> HResult;
+type CreateConstantBufferView =
+    unsafe extern "system" fn(*mut c_void, *const ConstantBufferViewDesc, CpuDescriptorHandle);
+type GetCpuDescriptorHandle =
+    unsafe extern "system" fn(*mut c_void, *mut CpuDescriptorHandle) -> *mut CpuDescriptorHandle;
+type GetGpuDescriptorHandle =
+    unsafe extern "system" fn(*mut c_void, *mut GpuDescriptorHandle) -> *mut GpuDescriptorHandle;
 type CreateCommittedResource = unsafe extern "system" fn(
     *mut c_void,
     *const HeapProperties,
@@ -211,9 +231,26 @@ struct RootDescriptor {
 }
 
 #[repr(C)]
+struct DescriptorRange {
+    range_type: i32,
+    num_descriptors: u32,
+    base_shader_register: u32,
+    register_space: u32,
+    offset_in_descriptors_from_table_start: u32,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct RootDescriptorTable {
+    range_count: u32,
+    ranges: *const DescriptorRange,
+}
+
+#[repr(C)]
 union RootParameterData {
     constants: RootConstants,
     descriptor: RootDescriptor,
+    descriptor_table: RootDescriptorTable,
     raw: [u64; 2],
 }
 
@@ -260,6 +297,32 @@ struct ResourceDesc {
     sample_desc: SampleDesc,
     layout: i32,
     flags: i32,
+}
+
+#[repr(C)]
+struct DescriptorHeapDesc {
+    type_: i32,
+    num_descriptors: u32,
+    flags: i32,
+    node_mask: u32,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct CpuDescriptorHandle {
+    ptr: usize,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct GpuDescriptorHandle {
+    ptr: u64,
+}
+
+#[repr(C)]
+struct ConstantBufferViewDesc {
+    buffer_location: u64,
+    size_in_bytes: u32,
 }
 const D3D12_COMMAND_LIST_TYPE_DIRECT: i32 = 0;
 
@@ -337,6 +400,13 @@ fn d3d12_warp_command_list_close_reset_and_topology() {
     assert_eq!(size_of::<RootParameter>(), 32);
     assert_eq!(offset_of!(RootParameter, data), 8);
     assert_eq!(size_of::<RootSignatureDesc>(), 40);
+    let cbv_descriptor_range = DescriptorRange {
+        range_type: 2, // D3D12_DESCRIPTOR_RANGE_TYPE_CBV
+        num_descriptors: 1,
+        base_shader_register: 2,
+        register_space: 0,
+        offset_in_descriptors_from_table_start: 0,
+    };
     let root_parameters = [
         RootParameter {
             parameter_type: 1, // D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS
@@ -365,6 +435,16 @@ fn d3d12_warp_command_list_close_reset_and_topology() {
                 descriptor: RootDescriptor {
                     shader_register: 0,
                     register_space: 0,
+                },
+            },
+            shader_visibility: 0, // D3D12_SHADER_VISIBILITY_ALL
+        },
+        RootParameter {
+            parameter_type: 0, // D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE
+            data: RootParameterData {
+                descriptor_table: RootDescriptorTable {
+                    range_count: 1,
+                    ranges: &cbv_descriptor_range,
                 },
             },
             shader_visibility: 0, // D3D12_SHADER_VISIBILITY_ALL
@@ -477,6 +557,67 @@ fn d3d12_warp_command_list_close_reset_and_topology() {
     let constant_buffer_address = unsafe { get_gpu_virtual_address(constant_buffer.as_ptr()) };
     assert_ne!(constant_buffer_address, 0);
     assert_eq!(constant_buffer_address % 256, 0);
+
+    let create_descriptor_heap: CreateDescriptorHeap = unsafe { transmute(*device_vtable.add(14)) };
+    let descriptor_heap_desc = DescriptorHeapDesc {
+        type_: 0, // D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV
+        num_descriptors: 1,
+        flags: 1, // D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE
+        node_mask: 0,
+    };
+    let mut descriptor_heap = ComPtr::null();
+    let hr = unsafe {
+        create_descriptor_heap(
+            device.as_ptr(),
+            &descriptor_heap_desc,
+            &IID_D3D12_DESCRIPTOR_HEAP,
+            descriptor_heap.as_mut_ptr(),
+        )
+    };
+    assert_eq!(
+        hr, S_OK,
+        "CreateDescriptorHeap(shader-visible) failed: HRESULT {hr:#010x}"
+    );
+    assert!(
+        !descriptor_heap.is_null(),
+        "CreateDescriptorHeap returned null"
+    );
+    let heap_vtable = unsafe { *(descriptor_heap.as_ptr() as *mut *const *const c_void) };
+    let get_cpu_descriptor_handle: GetCpuDescriptorHandle =
+        unsafe { transmute(*heap_vtable.add(9)) };
+    let get_gpu_descriptor_handle: GetGpuDescriptorHandle =
+        unsafe { transmute(*heap_vtable.add(10)) };
+    let mut cpu_descriptor_handle = CpuDescriptorHandle { ptr: 0 };
+    let cpu_descriptor_handle_ptr = &raw mut cpu_descriptor_handle;
+    let returned_cpu_handle =
+        unsafe { get_cpu_descriptor_handle(descriptor_heap.as_ptr(), cpu_descriptor_handle_ptr) };
+    assert_eq!(
+        returned_cpu_handle, cpu_descriptor_handle_ptr,
+        "GetCPUDescriptorHandleForHeapStart returned an unexpected output pointer"
+    );
+    assert_ne!(cpu_descriptor_handle.ptr, 0);
+    let constant_buffer_view_desc = ConstantBufferViewDesc {
+        buffer_location: constant_buffer_address,
+        size_in_bytes: 256,
+    };
+    let create_constant_buffer_view: CreateConstantBufferView =
+        unsafe { transmute(*device_vtable.add(17)) };
+    unsafe {
+        create_constant_buffer_view(
+            device.as_ptr(),
+            &constant_buffer_view_desc,
+            cpu_descriptor_handle,
+        )
+    };
+    let mut gpu_descriptor_handle = GpuDescriptorHandle { ptr: 0 };
+    let gpu_descriptor_handle_ptr = &raw mut gpu_descriptor_handle;
+    let returned_gpu_handle =
+        unsafe { get_gpu_descriptor_handle(descriptor_heap.as_ptr(), gpu_descriptor_handle_ptr) };
+    assert_eq!(
+        returned_gpu_handle, gpu_descriptor_handle_ptr,
+        "GetGPUDescriptorHandleForHeapStart returned an unexpected output pointer"
+    );
+    assert_ne!(gpu_descriptor_handle.ptr, 0);
 
     // SAFETY: slot 9 is CreateCommandAllocator in ID3D12Device's d3d12.h vtable.
     let create_command_allocator: CreateCommandAllocator =
@@ -612,6 +753,8 @@ fn d3d12_warp_command_list_close_reset_and_topology() {
         unsafe { transmute(*command_list_vtable.add(36)) };
     let set_graphics_root_signature: SetRootSignature =
         unsafe { transmute(*command_list_vtable.add(30)) };
+    let set_graphics_root_descriptor_table: SetGraphicsRootDescriptorTable =
+        unsafe { transmute(*command_list_vtable.add(32)) };
     let ia_set_index_buffer: IaSetIndexBuffer = unsafe { transmute(*command_list_vtable.add(43)) };
     let om_set_render_targets: OmSetRenderTargets =
         unsafe { transmute(*command_list_vtable.add(46)) };
@@ -702,6 +845,9 @@ fn d3d12_warp_command_list_close_reset_and_topology() {
         set_graphics_root_32bit_constant(command_list.as_ptr(), 0, 0x2468_ace0, 0);
         set_graphics_root_constant_buffer_view(command_list.as_ptr(), 1, constant_buffer_address);
         set_graphics_root_shader_resource_view(command_list.as_ptr(), 2, constant_buffer_address);
+        let descriptor_heap_ptr = descriptor_heap.as_ptr();
+        set_descriptor_heaps(command_list.as_ptr(), 1, &descriptor_heap_ptr);
+        set_graphics_root_descriptor_table(command_list.as_ptr(), 3, gpu_descriptor_handle);
         let graphics_root_constant_values = [0x1357_9bdf_u32];
         set_graphics_root_32bit_constants(
             command_list.as_ptr(),
