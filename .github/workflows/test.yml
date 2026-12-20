@@ -72,6 +72,13 @@ jobs:
           call "%KZ_VS%\Common7\Tools\VsDevCmd.bat" -arch=${{ matrix.target }} -host_arch=x64
           if errorlevel 1 exit /b 1
           python runner/msvc/build.py --mingw-headers "%KZ_HEADERS%" --out out %CONFORMANCE_SUITES%
+          if errorlevel 1 exit /b 1
+          cl /nologo /std:c++17 /EHsc /W4 /WX /O2 /Fo:out\png48.obj /Fe:out\png48.exe tests\windows_png48.cpp gdiplus.lib ole32.lib shlwapi.lib windowscodecs.lib uuid.lib
+      - name: Measure 48-bit PNG with native WIC and GDI+
+        shell: pwsh
+        run: |
+          & .\out\png48.exe
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Compare MSVC output with Windows recordings
         shell: bash
         run: |
