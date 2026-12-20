@@ -80,6 +80,25 @@ jobs:
           cl /nologo /std:c++17 /EHsc /W4 /WX tests\windows_plgblt_cross.cpp /Fe:out\plgblt-cross.exe gdi32.lib user32.lib
           if errorlevel 1 exit /b 1
           out\plgblt-cross.exe
+      - name: Capture blend with one additional in-bounds PlgBlt case
+        if: github.event_name == 'pull_request' && github.head_ref == 'dot/plgblt-cross-format-windows'
+        shell: cmd
+        run: |
+          call "%KZ_VS%\Common7\Tools\VsDevCmd.bat" -arch=${{ matrix.target }} -host_arch=x64
+          if errorlevel 1 exit /b 1
+          python -B tests/capture_plgblt_blend.py ${{ matrix.bits }} "%KZ_HEADERS%"
+      - name: Preserve experimental blend capture
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && github.head_ref == 'dot/plgblt-cross-format-windows' }}
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: plgblt-blend-${{ matrix.bits }}
+          path: |
+            plgblt-capture/stdout.txt
+            plgblt-capture/exit
+            plgblt-capture/src
+            plgblt-capture/cases.sha256
+          if-no-files-found: warn
+          retention-days: 7
       - name: Compare MSVC output with Windows recordings
         shell: bash
         run: |
