@@ -199,6 +199,7 @@ type SetComputeRootUnorderedAccessView = unsafe extern "system" fn(*mut c_void, 
 type SetGraphicsRootConstantBufferView = unsafe extern "system" fn(*mut c_void, u32, u64);
 type SetGraphicsRootShaderResourceView = unsafe extern "system" fn(*mut c_void, u32, u64);
 type SetGraphicsRootUnorderedAccessView = unsafe extern "system" fn(*mut c_void, u32, u64);
+type Dispatch = unsafe extern "system" fn(*mut c_void, u32, u32, u32);
 type SetGraphicsRootDescriptorTable =
     unsafe extern "system" fn(*mut c_void, u32, GpuDescriptorHandle);
 type SetComputeRootDescriptorTable =
@@ -935,6 +936,7 @@ fn d3d12_warp_command_list_close_reset_and_topology() {
         unsafe { transmute(*command_list_vtable.add(40)) };
     let set_graphics_root_unordered_access_view: SetGraphicsRootUnorderedAccessView =
         unsafe { transmute(*command_list_vtable.add(42)) };
+    let dispatch: Dispatch = unsafe { transmute(*command_list_vtable.add(14)) };
     let set_graphics_root_32bit_constant: SetGraphicsRoot32BitConstant =
         unsafe { transmute(*command_list_vtable.add(34)) };
     let set_graphics_root_32bit_constants: SetGraphicsRoot32BitConstants =
@@ -1037,6 +1039,7 @@ fn d3d12_warp_command_list_close_reset_and_topology() {
         set_compute_root_shader_resource_view(command_list.as_ptr(), 2, constant_buffer_address);
         set_compute_root_unordered_access_view(command_list.as_ptr(), 4, unordered_access_address);
         set_compute_root_descriptor_table(command_list.as_ptr(), 3, gpu_descriptor_handle);
+        dispatch(command_list.as_ptr(), 1, 1, 1);
         set_graphics_root_signature(command_list.as_ptr(), root_signature.as_ptr());
         set_graphics_root_32bit_constant(command_list.as_ptr(), 0, 0x2468_ace0, 0);
         set_graphics_root_constant_buffer_view(command_list.as_ptr(), 1, constant_buffer_address);
