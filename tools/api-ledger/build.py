@@ -641,6 +641,14 @@ NATIVE_API_TESTS = {
             ID3D12GraphicsCommandList_Close IUnknown_Release
         """,
     },
+    "tests/windows_d3d12_stable_power_api.rs": {
+        "d3d12_warp_debug_device_disables_stable_power_state": """
+            D3D12GetDebugInterface ID3D12Debug_EnableDebugLayer
+            D3D12CreateDevice CreateDXGIFactory1
+            IDXGIFactory4_EnumWarpAdapter
+            ID3D12Device_SetStablePowerState IUnknown_Release
+        """,
+    },
     "tests/windows_d3d12_uav_clear_api.rs": {
         "d3d12_warp_buffer_uav_uint_and_float_clear_recording": """
             CreateDXGIFactory1 IDXGIFactory4_EnumWarpAdapter D3D12CreateDevice
