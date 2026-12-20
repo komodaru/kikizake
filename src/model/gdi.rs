@@ -453,10 +453,12 @@ pub fn uses_d(idx: u8) -> bool {
 /// other heights unmeasured and returned raw.) A normal-order table tiles raw bits.
 fn mono_brush_realize(p: &Surf, ox: i32) -> Vec<Vec<u8>> {
     let (w, h) = (p.w as usize, p.h as usize);
-    let reversed = p.pal.len() >= 2 && p.pal[0] > p.pal[1];
-    if !reversed {
-        return (0..h).map(|y| (0..w).map(|x| p.get(x as i32, y as i32) as u8).collect()).collect();
-    }
+    // MEASURED (nrprobe: both table orders corrupt identically — the pipeline sees
+    // bytes, not indices) — normal-order tiles realize through the same machinery
+    let light_idx = {
+        let lum = |c: u32| (c >> 16 & 255).wrapping_mul(77).wrapping_add((c >> 8 & 255).wrapping_mul(150)).wrapping_add((c & 255).wrapping_mul(29));
+        if p.pal.len() >= 2 && lum(p.pal[0]) > lum(p.pal[1]) { 0u8 } else { 1u8 }
+    };
     // MEASURED (mp1 oracle loop + the vprobe/hoprobe corpora): the reversed-table brush
     // realizes through the HALFTONE stretch machinery — the tile's bits expand to bytes
     // through the color table, exact two-by-two checkers are despeckled, and the bytes
@@ -493,13 +495,14 @@ fn mono_brush_realize(p: &Surf, ox: i32) -> Vec<Vec<u8>> {
             // the realized bitmap is mono with the brush's own table: lit is the light index
             if let Some(row) = rows.get_mut(y) {
                 if let Some(cell) = row.get_mut(x) {
-                    *cell = u8::from(!lit);
+                    *cell = if lit { light_idx } else { 1 - light_idx };
                 }
             }
         }
     }
-    // MEASURED (probe14 landing sweep): at positive horizontal origins the tile's
-    // sampling shifts five columns further.
+    // MEASURED (mp1probe + orgprobe rotation analysis): at positive horizontal origins
+    // the realized tile rotates four columns left — the total observed phase minus the
+    // sampling shift is exactly 4 at ox 2, 3, 8 and exactly 0 at negative origins
     if ox > 0 {
         for row in rows.iter_mut() {
             row.rotate_left(4 % w.max(1));
