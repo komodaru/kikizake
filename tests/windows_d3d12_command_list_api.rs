@@ -211,6 +211,7 @@ type SetGraphicsRootDescriptorTable =
 type SetComputeRootDescriptorTable =
     unsafe extern "system" fn(*mut c_void, u32, GpuDescriptorHandle);
 type DrawInstanced = unsafe extern "system" fn(*mut c_void, u32, u32, u32, u32);
+type DrawIndexedInstanced = unsafe extern "system" fn(*mut c_void, u32, u32, u32, i32, u32);
 type CreateDescriptorHeap = unsafe extern "system" fn(
     *mut c_void,
     *const DescriptorHeapDesc,
@@ -458,12 +459,14 @@ struct HeapProperties {
 }
 
 #[repr(C)]
+#[derive(Clone, Copy)]
 struct SampleDesc {
     count: u32,
     quality: u32,
 }
 
 #[repr(C)]
+#[derive(Clone, Copy)]
 struct ResourceDesc {
     dimension: i32,
     alignment: u64,
@@ -501,6 +504,13 @@ struct GpuDescriptorHandle {
 struct ConstantBufferViewDesc {
     buffer_location: u64,
     size_in_bytes: u32,
+}
+
+#[repr(C)]
+struct IndexBufferView {
+    buffer_location: u64,
+    size_in_bytes: u32,
+    format: i32,
 }
 
 #[repr(C)]
@@ -1298,6 +1308,70 @@ fn d3d12_warp_command_list_close_reset_and_topology() {
         )
     };
 
+    const INDEX_DATA: [u16; 4] = [0, 1, 2, 0];
+    let index_buffer_resource_desc = ResourceDesc {
+        width: size_of_val(&INDEX_DATA) as u64,
+        ..constant_buffer_desc
+    };
+    let mut index_buffer_resource = ComPtr::null();
+    let hr = unsafe {
+        create_committed_resource(
+            device.as_ptr(),
+            &upload_heap_properties,
+            0,
+            &index_buffer_resource_desc,
+            0xac3, // D3D12_RESOURCE_STATE_GENERIC_READ
+            ptr::null(),
+            &IID_D3D12_RESOURCE,
+            index_buffer_resource.as_mut_ptr(),
+        )
+    };
+    assert_eq!(
+        hr, S_OK,
+        "CreateCommittedResource(index buffer) failed: HRESULT {hr:#010x}"
+    );
+    assert!(
+        !index_buffer_resource.is_null(),
+        "CreateCommittedResource(index buffer) returned null"
+    );
+    let index_resource_vtable =
+        unsafe { *(index_buffer_resource.as_ptr() as *mut *const *const c_void) };
+    let get_index_buffer_address: GetGpuVirtualAddress =
+        unsafe { transmute(*index_resource_vtable.add(11)) };
+    let index_buffer_address = unsafe { get_index_buffer_address(index_buffer_resource.as_ptr()) };
+    assert_ne!(index_buffer_address, 0);
+    let map_index_buffer: Map = unsafe { transmute(*index_resource_vtable.add(8)) };
+    let unmap_index_buffer: Unmap = unsafe { transmute(*index_resource_vtable.add(9)) };
+    let no_index_reads = ResourceRange { begin: 0, end: 0 };
+    let mut mapped_indices = ptr::null_mut();
+    let hr = unsafe {
+        map_index_buffer(
+            index_buffer_resource.as_ptr(),
+            0,
+            &no_index_reads,
+            &mut mapped_indices,
+        )
+    };
+    assert_eq!(hr, S_OK, "Map(index buffer) failed: HRESULT {hr:#010x}");
+    assert!(!mapped_indices.is_null(), "Map(index buffer) returned null");
+    unsafe {
+        ptr::copy_nonoverlapping(
+            INDEX_DATA.as_ptr(),
+            mapped_indices.cast::<u16>(),
+            INDEX_DATA.len(),
+        );
+        let written_indices = ResourceRange {
+            begin: 0,
+            end: size_of_val(&INDEX_DATA),
+        };
+        unmap_index_buffer(index_buffer_resource.as_ptr(), 0, &written_indices);
+    }
+    let index_buffer_view = IndexBufferView {
+        buffer_location: index_buffer_address,
+        size_in_bytes: size_of_val(&INDEX_DATA) as u32,
+        format: 57, // DXGI_FORMAT_R16_UINT
+    };
+
     // SAFETY: slot 9 is CreateCommandAllocator in ID3D12Device's d3d12.h vtable.
     let create_command_allocator: CreateCommandAllocator =
         unsafe { transmute(*device_vtable.add(9)) };
@@ -1417,6 +1491,8 @@ fn d3d12_warp_command_list_close_reset_and_topology() {
     let set_compute_root_signature: SetRootSignature =
         unsafe { transmute(*command_list_vtable.add(29)) };
     let set_pipeline_state: SetPipelineState = unsafe { transmute(*command_list_vtable.add(25)) };
+    let draw_indexed_instanced: DrawIndexedInstanced =
+        unsafe { transmute(*command_list_vtable.add(13)) };
     let set_compute_root_32bit_constant: SetComputeRoot32BitConstant =
         unsafe { transmute(*command_list_vtable.add(33)) };
     let set_compute_root_32bit_constants: SetComputeRoot32BitConstants =
@@ -1638,6 +1714,8 @@ fn d3d12_warp_command_list_close_reset_and_topology() {
         rs_set_scissor_rects(command_list.as_ptr(), 1, (&raw const scissor).cast());
         ia_set_primitive_topology(command_list.as_ptr(), 4); // TRIANGLELIST
         draw_instanced(command_list.as_ptr(), 3, 1, 0, 0);
+        ia_set_index_buffer(command_list.as_ptr(), (&raw const index_buffer_view).cast());
+        draw_indexed_instanced(command_list.as_ptr(), 3, 1, 0, 0, 0);
     }
 
     // Exercise topology after ClearState and then close the reopened list cleanly.
