@@ -210,6 +210,7 @@ type SetGraphicsRootDescriptorTable =
     unsafe extern "system" fn(*mut c_void, u32, GpuDescriptorHandle);
 type SetComputeRootDescriptorTable =
     unsafe extern "system" fn(*mut c_void, u32, GpuDescriptorHandle);
+type DrawInstanced = unsafe extern "system" fn(*mut c_void, u32, u32, u32, u32);
 type CreateDescriptorHeap = unsafe extern "system" fn(
     *mut c_void,
     *const DescriptorHeapDesc,
@@ -218,6 +219,8 @@ type CreateDescriptorHeap = unsafe extern "system" fn(
 ) -> HResult;
 type CreateConstantBufferView =
     unsafe extern "system" fn(*mut c_void, *const ConstantBufferViewDesc, CpuDescriptorHandle);
+type CreateRenderTargetView =
+    unsafe extern "system" fn(*mut c_void, *mut c_void, *const c_void, CpuDescriptorHandle);
 type GetCpuDescriptorHandle =
     unsafe extern "system" fn(*mut c_void, *mut CpuDescriptorHandle) -> *mut CpuDescriptorHandle;
 type GetGpuDescriptorHandle =
@@ -498,6 +501,24 @@ struct GpuDescriptorHandle {
 struct ConstantBufferViewDesc {
     buffer_location: u64,
     size_in_bytes: u32,
+}
+
+#[repr(C)]
+struct Viewport {
+    top_left_x: f32,
+    top_left_y: f32,
+    width: f32,
+    height: f32,
+    min_depth: f32,
+    max_depth: f32,
+}
+
+#[repr(C)]
+struct Rect {
+    left: i32,
+    top: i32,
+    right: i32,
+    bottom: i32,
 }
 
 #[repr(C)]
@@ -1192,6 +1213,91 @@ fn d3d12_warp_command_list_close_reset_and_topology() {
     );
     assert_ne!(gpu_descriptor_handle.ptr, 0);
 
+    let render_target_heap_properties = HeapProperties {
+        type_: 1, // D3D12_HEAP_TYPE_DEFAULT
+        cpu_page_property: 0,
+        memory_pool_preference: 0,
+        creation_node_mask: 1,
+        visible_node_mask: 1,
+    };
+    let render_target_desc = ResourceDesc {
+        dimension: 3, // D3D12_RESOURCE_DIMENSION_TEXTURE2D
+        alignment: 0,
+        width: 64,
+        height: 64,
+        depth_or_array_size: 1,
+        mip_levels: 1,
+        format: 28, // DXGI_FORMAT_R8G8B8A8_UNORM
+        sample_desc: SampleDesc {
+            count: 1,
+            quality: 0,
+        },
+        layout: 0, // D3D12_TEXTURE_LAYOUT_UNKNOWN
+        flags: 1,  // D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET
+    };
+    let mut render_target = ComPtr::null();
+    let hr = unsafe {
+        create_committed_resource(
+            device.as_ptr(),
+            &render_target_heap_properties,
+            0, // D3D12_HEAP_FLAG_NONE
+            &render_target_desc,
+            0x4, // D3D12_RESOURCE_STATE_RENDER_TARGET
+            ptr::null(),
+            &IID_D3D12_RESOURCE,
+            render_target.as_mut_ptr(),
+        )
+    };
+    assert_eq!(
+        hr, S_OK,
+        "CreateCommittedResource(render target) failed: HRESULT {hr:#010x}"
+    );
+    assert!(
+        !render_target.is_null(),
+        "CreateCommittedResource(RT) returned null"
+    );
+
+    let rtv_heap_desc = DescriptorHeapDesc {
+        type_: 2, // D3D12_DESCRIPTOR_HEAP_TYPE_RTV
+        num_descriptors: 1,
+        flags: 0, // D3D12_DESCRIPTOR_HEAP_FLAG_NONE
+        node_mask: 0,
+    };
+    let mut rtv_heap = ComPtr::null();
+    let hr = unsafe {
+        create_descriptor_heap(
+            device.as_ptr(),
+            &rtv_heap_desc,
+            &IID_D3D12_DESCRIPTOR_HEAP,
+            rtv_heap.as_mut_ptr(),
+        )
+    };
+    assert_eq!(
+        hr, S_OK,
+        "CreateDescriptorHeap(RTV) failed: HRESULT {hr:#010x}"
+    );
+    assert!(
+        !rtv_heap.is_null(),
+        "CreateDescriptorHeap(RTV) returned null"
+    );
+    let rtv_heap_vtable = unsafe { *(rtv_heap.as_ptr() as *mut *const *const c_void) };
+    let get_rtv_cpu_handle: GetCpuDescriptorHandle = unsafe { transmute(*rtv_heap_vtable.add(9)) };
+    let mut rtv_handle = CpuDescriptorHandle { ptr: 0 };
+    let rtv_handle_ptr = &raw mut rtv_handle;
+    let rtv_handle_result = unsafe { get_rtv_cpu_handle(rtv_heap.as_ptr(), rtv_handle_ptr) };
+    assert_eq!(rtv_handle_result, rtv_handle_ptr);
+    assert_ne!(rtv_handle.ptr, 0);
+    let create_render_target_view: CreateRenderTargetView =
+        unsafe { transmute(*device_vtable.add(20)) };
+    unsafe {
+        create_render_target_view(
+            device.as_ptr(),
+            render_target.as_ptr(),
+            ptr::null(),
+            rtv_handle,
+        )
+    };
+
     // SAFETY: slot 9 is CreateCommandAllocator in ID3D12Device's d3d12.h vtable.
     let create_command_allocator: CreateCommandAllocator =
         unsafe { transmute(*device_vtable.add(9)) };
@@ -1368,6 +1474,7 @@ fn d3d12_warp_command_list_close_reset_and_topology() {
     let so_set_targets: SoSetTargets = unsafe { transmute(*command_list_vtable.add(45)) };
     // ID3D12GraphicsCommandList::SetPredication is slot 55 in d3d12.h.
     let set_predication: SetPredication = unsafe { transmute(*command_list_vtable.add(55)) };
+    let draw_instanced: DrawInstanced = unsafe { transmute(*command_list_vtable.add(12)) };
 
     // d3d12.h declares GetType as D3D12_COMMAND_LIST_TYPE STDMETHODCALLTYPE GetType().
     // SAFETY: command_list is a live ID3D12CommandList and slot 8 takes only `this`.
@@ -1500,6 +1607,38 @@ fn d3d12_warp_command_list_close_reset_and_topology() {
     unsafe { so_set_targets(command_list.as_ptr(), 0, 0, ptr::null()) };
     // The direct list is open and the BUNDLE list has been closed successfully.
     unsafe { execute_bundle(command_list.as_ptr(), bundle_list.as_ptr()) };
+
+    // Bind the matching graphics PSO and a compatible RGBA8 render target,
+    // then record a small SV_VertexID triangle. No queue submission or readback.
+    let rtv_handle_ptr = &raw const rtv_handle;
+    let viewport = Viewport {
+        top_left_x: 0.0,
+        top_left_y: 0.0,
+        width: 64.0,
+        height: 64.0,
+        min_depth: 0.0,
+        max_depth: 1.0,
+    };
+    let scissor = Rect {
+        left: 0,
+        top: 0,
+        right: 64,
+        bottom: 64,
+    };
+    unsafe {
+        set_pipeline_state(command_list.as_ptr(), graphics_pipeline_state.as_ptr());
+        om_set_render_targets(
+            command_list.as_ptr(),
+            1,
+            rtv_handle_ptr.cast(),
+            0, // FALSE
+            ptr::null(),
+        );
+        rs_set_viewports(command_list.as_ptr(), 1, (&raw const viewport).cast());
+        rs_set_scissor_rects(command_list.as_ptr(), 1, (&raw const scissor).cast());
+        ia_set_primitive_topology(command_list.as_ptr(), 4); // TRIANGLELIST
+        draw_instanced(command_list.as_ptr(), 3, 1, 0, 0);
+    }
 
     // Exercise topology after ClearState and then close the reopened list cleanly.
     // SAFETY: Reset succeeded, so the list is open; TRIANGLELIST is valid.
