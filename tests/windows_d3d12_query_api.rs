@@ -1,7 +1,7 @@
-//! D3D12 WARP occlusion-query heap creation and command-list recording.
+//! D3D12 WARP occlusion-query, reserved-query resolve, and resource discard.
 //!
-//! DXGI and D3D12 are loaded dynamically; the query is recorded and the list
-//! closed, but never submitted, so no queue, render target, or draw is needed.
+//! DXGI and D3D12 are loaded dynamically. The query and discard are recorded
+//! and the list is closed, but never submitted, so no queue or draw is needed.
 
 #![cfg(windows)]
 
@@ -211,6 +211,7 @@ type CreateCommandList = unsafe extern "system" fn(
 type BeginOrEndQuery = unsafe extern "system" fn(*mut c_void, *mut c_void, i32, u32);
 type ResolveQueryData =
     unsafe extern "system" fn(*mut c_void, *mut c_void, i32, u32, u32, *mut c_void, u64);
+type DiscardResource = unsafe extern "system" fn(*mut c_void, *mut c_void, *const c_void);
 type Close = unsafe extern "system" fn(*mut c_void) -> HResult;
 
 /// Holds all live runtime modules and COM objects for the recording fixture.
@@ -223,11 +224,13 @@ struct OcclusionQueryFixture {
     _device: ComPtr,
     _query_heap: ComPtr,
     _resolve_target: ComPtr,
+    _discard_target: ComPtr,
     _allocator: ComPtr,
     command_list: ComPtr,
     begin_query: BeginOrEndQuery,
     end_query: BeginOrEndQuery,
     resolve_query_data: ResolveQueryData,
+    discard_resource: DiscardResource,
     close: Close,
     _d3d12: Module,
     _dxgi: Module,
@@ -364,6 +367,50 @@ impl OcclusionQueryFixture {
             "CreateCommittedResource succeeded with a null resolve target"
         );
 
+        let discard_target_desc = ResourceDesc {
+            dimension: 3, // D3D12_RESOURCE_DIMENSION_TEXTURE2D
+            alignment: 0,
+            width: 64,
+            height: 64,
+            depth_or_array_size: 1,
+            mip_levels: 1,
+            format: 28, // DXGI_FORMAT_R8G8B8A8_UNORM
+            sample_desc: SampleDesc {
+                count: 1,
+                quality: 0,
+            },
+            layout: 0, // D3D12_TEXTURE_LAYOUT_UNKNOWN
+            flags: 1,  // D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET
+        };
+        let render_target_heap_properties = HeapProperties {
+            type_: 1, // D3D12_HEAP_TYPE_DEFAULT
+            cpu_page_property: 0,
+            memory_pool_preference: 0,
+            creation_node_mask: 1,
+            visible_node_mask: 1,
+        };
+        let mut discard_target = ComPtr::null();
+        let hr = unsafe {
+            create_committed_resource(
+                device.as_ptr(),
+                &render_target_heap_properties,
+                0, // D3D12_HEAP_FLAG_NONE
+                &discard_target_desc,
+                0x4, // D3D12_RESOURCE_STATE_RENDER_TARGET
+                ptr::null(),
+                &IID_D3D12_RESOURCE,
+                discard_target.as_mut_ptr(),
+            )
+        };
+        assert_eq!(
+            hr, 0,
+            "CreateCommittedResource(render-target discard fixture) failed: HRESULT {hr:#010x}"
+        );
+        assert!(
+            !discard_target.is_null(),
+            "CreateCommittedResource(render-target discard fixture) returned null"
+        );
+
         // ID3D12Device::CreateCommandAllocator and CreateCommandList are slots
         // 9 and 12, respectively; both signatures match d3d12.h.
         // SAFETY: device slots 9 and 12 have the documented creation signatures.
@@ -416,6 +463,8 @@ impl OcclusionQueryFixture {
         // ID3D12GraphicsCommandList::Close is slot 9 and returns HRESULT.
         // SAFETY: slot 9 has the documented Close signature.
         let close: Close = unsafe { transmute(*command_list_vtable.add(9)) };
+        // DiscardResource is slot 51 in d3d12.h.
+        let discard_resource: DiscardResource = unsafe { transmute(*command_list_vtable.add(51)) };
 
         Some(Self {
             _factory: factory,
@@ -423,11 +472,13 @@ impl OcclusionQueryFixture {
             _device: device,
             _query_heap: query_heap,
             _resolve_target: resolve_target,
+            _discard_target: discard_target,
             _allocator: allocator,
             command_list,
             begin_query,
             end_query,
             resolve_query_data,
+            discard_resource,
             close,
             _d3d12: d3d12,
             _dxgi: dxgi,
@@ -460,6 +511,13 @@ impl OcclusionQueryFixture {
                 self._resolve_target.as_ptr(),
                 0, // destination buffer offset (8-byte aligned)
             );
+            // Null region discards the entire RT-capable resource; it was
+            // created in RENDER_TARGET state and is not otherwise in use.
+            (self.discard_resource)(
+                self.command_list.as_ptr(),
+                self._discard_target.as_ptr(),
+                ptr::null(),
+            );
         }
 
         // Close the recorded list without submitting it to a command queue.
@@ -473,7 +531,7 @@ impl OcclusionQueryFixture {
 }
 
 #[test]
-fn d3d12_warp_occlusion_query_heap_and_recording() {
+fn d3d12_warp_occlusion_query_heap_discard_and_recording() {
     // Verify the descriptor's C ABI layout used by ID3D12Device::CreateQueryHeap.
     assert_eq!(size_of::<QueryHeapDesc>(), 12);
     assert_eq!(align_of::<QueryHeapDesc>(), 4);

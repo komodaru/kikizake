@@ -600,7 +600,7 @@ NATIVE_API_TESTS = {
         """,
     },
     "tests/windows_d3d12_query_api.rs": {
-        "d3d12_warp_occlusion_query_heap_and_recording": """
+        "d3d12_warp_occlusion_query_heap_discard_and_recording": """
             CreateDXGIFactory1 IDXGIFactory4_EnumWarpAdapter D3D12CreateDevice
             ID3D12Device_CreateQueryHeap
             ID3D12Device_CreateCommittedResource
@@ -608,6 +608,7 @@ NATIVE_API_TESTS = {
             ID3D12GraphicsCommandList_BeginQuery
             ID3D12GraphicsCommandList_EndQuery
             ID3D12GraphicsCommandList_ResolveQueryData
+            ID3D12GraphicsCommandList_DiscardResource
             ID3D12GraphicsCommandList_Close IUnknown_Release
         """,
     },
@@ -627,7 +628,7 @@ NATIVE_API_TESTS = {
         """,
     },
     "tests/windows_d3d12_query_api.rs": {
-        "d3d12_warp_occlusion_query_heap_and_recording": """
+        "d3d12_warp_occlusion_query_heap_discard_and_recording": """
             CreateDXGIFactory1 IDXGIFactory4_EnumWarpAdapter D3D12CreateDevice
             ID3D12Device_CreateQueryHeap
             ID3D12Device_CreateCommittedResource
@@ -635,6 +636,7 @@ NATIVE_API_TESTS = {
             ID3D12GraphicsCommandList_BeginQuery
             ID3D12GraphicsCommandList_EndQuery
             ID3D12GraphicsCommandList_ResolveQueryData
+            ID3D12GraphicsCommandList_DiscardResource
             ID3D12GraphicsCommandList_Close IUnknown_Release
         """,
     },
