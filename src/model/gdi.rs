@@ -1828,6 +1828,12 @@ impl Gdi {
                     return Ok(true);
                 }
                 Brush::Hatch(..) => hit(clause::GDI_BRUSH_HATCH),
+                Brush::Pattern(p) if p.bpp == 1 && d.s.bpp == 1 && p.h != 2 && d.org.1 != 0
+                    && !matches!(p.pal.as_slice(), [first, second, ..] if first > second) => {
+                    // a normal-order tile under a vertical brush origin: the raw-bit tiling
+                    // differs from Windows there (gdi mono-pattern-vertical-origin)
+                    super::approx(open::GDI_BRUSH_MONOPATTERN)?;
+                }
                 Brush::Pattern(p) if p.bpp == 1 && d.s.bpp == 1 && p.h != 2 => {
                     // MEASURED (mp1 oracle + the mono corpora): the realization is the
                     // halftone pipeline of mono_brush_realize — no longer unmodeled

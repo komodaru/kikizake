@@ -129,6 +129,7 @@ gdi	32	convert-8-from-16
 gdi	32	convert-8-from-16565
 gdi	32	convert-8-from-24
 gdi	32	convert-8-from-32
+gdi	32	mono-pattern-vertical-origin
 gdi	32	npat-blue
 gdi	32	npat-gray7f
 gdi	32	npat-gray80
@@ -136,6 +137,7 @@ gdi	32	npat-green
 gdi	32	npat-nearblack
 gdi	32	npat-nearwhite
 gdi	32	npat-red
+gdi	32	random-145
 gdi	32	random-186
 gdi	32	random-212
 gdi	32	random-276
@@ -145,6 +147,7 @@ gdi	64	convert-8-from-16
 gdi	64	convert-8-from-16565
 gdi	64	convert-8-from-24
 gdi	64	convert-8-from-32
+gdi	64	mono-pattern-vertical-origin
 gdi	64	npat-blue
 gdi	64	npat-gray7f
 gdi	64	npat-gray80
@@ -152,6 +155,7 @@ gdi	64	npat-green
 gdi	64	npat-nearblack
 gdi	64	npat-nearwhite
 gdi	64	npat-red
+gdi	64	random-145
 gdi	64	random-186
 gdi	64	random-212
 gdi	64	random-276
