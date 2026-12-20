@@ -119,3 +119,34 @@ win32kfull の逆アセンブリ (kzwork/re) と実機プローブ (kzwork/plg�
   `0x125a78` = 固定小数点除数/指数までは判明済み
 - ソルバーは solve_mono9.py (稠密 7000 測定・0 違反) — monosolve9.pkl
 - 測定データ: npatfull/npatbits/npatextract/npatdense(2500 色)/npatval/npathold/rop3meas
+
+## WARP のフィルタードサンプラの逆解析 (2026-12 — d2dlimits opacity-mask-filtered)
+
+JIT キャプチャ手法: lldb (`~/llvm-mingw/.../bin/lldb.exe`) で executor を実行、
+`breakpoint set --func-regex "SetupTriangleInternal2"` で止めてメモリ走査すると
+シェーダーごとに 4KB の実行可能ページ 2 つ (コード) + 直前に定数プールページがある。
+キャプチャスクリプトは /tmp/kzre/dumpsmall2.py・captureall.py、逆アセンブルは capstone。
+進捗ノートは /tmp/kzre/REPROGRESS.md。
+
+確定したパイプライン (round=false シェーダーを完全デコード):
+
+- 係数は rsi+0x48..0x5c のメモリから — 平面方程式セットアップ由来で、逆行列の
+  生値ではない。再構築 (a+tx)-tx で a/b/d は厳密一致、c は 2ulp ずれる (真の規則は
+  頂点属性からの平面フィット — LT,RT,LB 三角形で B が厳密一致することを確認済み)
+- 画素ごとの評価: スキャンライン基底 base = fl(fl(ypos·Cy) + C0) を先に計算し、
+  u = fl(fl(xpos·Cx) + base) — mulps+addps 分離で FMA なし
+- クランプ ±10 (NaN ガード) → fl(fl(u·width) + (-0.5)) → ×256 (厳密) →
+  round=false なら floor (roundps imm1)、round=true なら cvtps2dq (nearest-even、
+  別構造のシェーダー) → 上位がテクセル・下位 8bit が重み。整数クランプは量子化の後
+- 双線形は 16bit 固定小数点 (pmullw)、垂直パスは 7bit 中間
+
+残件 (nearest-boundary の 1 ピクセル):
+- ピクセル (9,7) は重み 238.5 のタイの ±3e-5 を争う設計プローブ。厳密算術ではタイの
+  上 (239 = golden) だが、モデルの逐次丸めでは下 (238) に落ちる
+- 係数 a が逆行列より 1ulp 小さければ golden と一致する — 頂点属性算術の真の規則
+  (フォワード連鎖の丸めを含む) の逆解析が必要。自己無矛盾な逆変換評価では摂動が出ない
+- 単独実行は状態依存でシェーダーが変わる罠あり — 計測はスイート文脈に近い状態で
+
+勾配オーバーフロー: fill-gradient-overflow-fitted-* は fitted 計算が golden と
+バイト一致するためゲートを開放済み。0.75e16 変異での不一致 (staged 経路の境界) は
+未解決のまま — 境界測定キャンペーンが本当の規則を要する
