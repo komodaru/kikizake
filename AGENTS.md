@@ -15,6 +15,19 @@ cargo +1.100.0-x86_64-pc-windows-gnullvm check   # / build / test
 
 ## 検証ループ
 
+**アーチ対の罠 (2026-12 確定)**: golden はアーチごとに違う答えを持つ (sNaN の静寂化など
+executor の浮動小数点規約由来)。正しい検証は**対を合わせる**こと:
+
+```sh
+./target/debug/kikizake.exe model d2dlimits > /tmp/m32.txt          # 既定は arch32
+KIKIZAKE_ARCH=64 ./target/debug/kikizake.exe model d2dlimits > /tmp/m64.txt
+# m32 は golden/*-32 と、m64 は golden/*-64 と比較する
+```
+
+arch32 の出力を golden-64 と比較すると sNaN 系で偽の差異が出る (simp-number-path-signaling-nan
+2 件はこの罠で「失敗」に見えた — 正しい対では両アーチ 6596/6596 完全)。
+
+
 ```sh
 cargo +1.100.0-x86_64-pc-windows-gnullvm build
 ./target/debug/kikizake.exe model gdi > /tmp/modelout.txt
