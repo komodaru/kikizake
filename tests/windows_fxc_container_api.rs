@@ -2,8 +2,14 @@
 
 #![cfg(windows)]
 
+mod native {
+    pub mod fxc_blob;
+    pub mod fxc_load;
+    pub mod fxc_symbol;
+}
+
 use std::{
-    ffi::{CString, c_char, c_void},
+    ffi::{c_char, c_void},
     ptr,
 };
 
@@ -26,23 +32,6 @@ struct BlobVTable {
 }
 
 struct BlobGuard(*mut Blob);
-
-impl BlobGuard {
-    fn bytes(&self) -> &[u8] {
-        assert!(!self.0.is_null(), "FXC returned a null blob");
-        // SAFETY: this guard owns a valid ID3DBlob and its buffer remains live until drop.
-        unsafe {
-            let vtable = &*(*self.0).vtable;
-            let len = (vtable.get_buffer_size)(self.0);
-            if len == 0 {
-                return &[];
-            }
-            let data = (vtable.get_buffer_pointer)(self.0).cast::<u8>();
-            assert!(!data.is_null(), "blob has a null buffer with nonzero size");
-            std::slice::from_raw_parts(data, len)
-        }
-    }
-}
 
 impl Drop for BlobGuard {
     fn drop(&mut self) {
@@ -102,28 +91,6 @@ type D3DDecompressShaders = unsafe extern "system" fn(
 ) -> HResult;
 
 struct CompilerLibrary(*mut c_void);
-
-impl CompilerLibrary {
-    fn load() -> Option<Self> {
-        let name: Vec<u16> = "d3dcompiler_47.dll".encode_utf16().chain(Some(0)).collect();
-        // SAFETY: the DLL name is nul-terminated and LoadLibraryW accepts it.
-        let module = unsafe { LoadLibraryW(name.as_ptr()) };
-        (!module.is_null()).then_some(Self(module))
-    }
-
-    fn symbol<T: Copy>(&self, name: &str) -> Option<T> {
-        let name = CString::new(name).ok()?;
-        // SAFETY: the library is live and the export name is nul-terminated.
-        let address = unsafe { GetProcAddress(self.0, name.as_ptr()) };
-        if address.is_null() {
-            None
-        } else {
-            assert_eq!(std::mem::size_of::<T>(), std::mem::size_of_val(&address));
-            // SAFETY: callers use the function-pointer type declared for this export.
-            Some(unsafe { std::mem::transmute_copy(&address) })
-        }
-    }
-}
 
 impl Drop for CompilerLibrary {
     fn drop(&mut self) {

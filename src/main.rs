@@ -18,10 +18,13 @@
 use std::process::exit;
 use kikizake::{case, compare, generators, model};
 
-fn read(p: &str) -> String {
-    std::fs::read_to_string(p).unwrap_or_else(|e| {
+/// a command that stopped, its message already printed: the process's exit code
+struct Code(i32);
+
+fn read(p: &str) -> Result<String, Code> {
+    std::fs::read_to_string(p).map_err(|e| {
         eprintln!("{p}: {e}");
-        exit(2)
+        Code(2)
     })
 }
 
@@ -50,19 +53,25 @@ fn main() {
         eprintln!("spawn the command thread: {e}");
         exit(2)
     });
-    if run.join().is_err() {
+    match run.join() {
+        Ok(Ok(0)) => {}
+        Ok(Ok(code) | Err(Code(code))) => exit(code),
         // (the panic already printed itself on the thread)
-        exit(101)
+        Err(_) => exit(101),
     }
 }
 
-fn cli() {
+/// the command; Ok is the exit code of a command that ran to its end
+fn cli() -> Result<i32, Code> {
     let a: Vec<String> = std::env::args().skip(1).collect();
     match a.iter().map(String::as_str).collect::<Vec<_>>().as_slice() {
-        ["gen", suite] => print!("{}", generators::suite(suite).unwrap_or_else(|| {
-            eprintln!("suites: {:?}", generators::SUITES);
-            exit(2)
-        })),
+        ["gen", suite] => {
+            let Some(text) = generators::suite(suite) else {
+                eprintln!("suites: {:?}", generators::SUITES);
+                return Err(Code(2));
+            };
+            print!("{text}");
+        }
         ["model", suite, rest @ ..] => {
             // (KIKIZAKE_ARCH=64: the answers of the x86-64 executor)
             if std::env::var("KIKIZAKE_ARCH").as_deref() == Ok("64") {
@@ -76,25 +85,25 @@ fn cli() {
             }
             if !generators::SUITES.contains(suite) || rest.len() > 1 {
                 eprintln!("expected a known suite and at most one case file: {suite}");
-                exit(2);
+                return Err(Code(2));
             }
             let text = match rest {
-                [f] => read(f),
-                _ => generators::suite(suite).unwrap_or_else(|| exit(2)),
+                [f] => read(f)?,
+                _ => generators::suite(suite).ok_or(Code(2))?,
             };
-            let cases = case::checked_cases(&text).unwrap_or_else(|e| {
+            let cases = case::checked_cases(&text).map_err(|e| {
                 eprintln!("{suite}: {e}");
-                exit(2)
-            });
+                Code(2)
+            })?;
             if cases.is_empty() {
                 eprintln!("no cases in {suite}");
-                exit(2);
+                return Err(Code(2));
             }
             let (output, invalid) = model::run_report(suite, &cases);
             print!("{output}");
             if !invalid.is_empty() {
                 eprintln!("invalid case input: {}", invalid.join(", "));
-                exit(2);
+                return Err(Code(2));
             }
         }
         ["spec"] => {
@@ -103,20 +112,20 @@ fn cli() {
                 println!("{:24} {:9} {:5}  {}", c.id, c.status, cov.get(&c.id).map_or(0, |v| v.len()), c.text);
             }
         }
-        ["learn", rest @ ..] => exit(kikizake::learn::main(rest)),
-        ["tla", rest @ ..] => exit(kikizake::tla::main(rest)),
-        ["lean", rest @ ..] => exit(kikizake::lean::main(rest)),
+        ["learn", rest @ ..] => return Ok(kikizake::learn::main(rest)),
+        ["tla", rest @ ..] => return Ok(kikizake::tla::main(rest)),
+        ["lean", rest @ ..] => return Ok(kikizake::lean::main(rest)),
         ["ledger", rest @ ..] => {
             let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-            let now = kikizake::trace::sampled_now(root).unwrap_or_else(|e| {
+            let now = kikizake::trace::sampled_now(root).map_err(|e| {
                 eprintln!("{e}");
-                exit(1)
-            });
+                Code(1)
+            })?;
             let text = kikizake::trace::sampled_text(&now);
             if rest == ["--update"] {
                 if let Err(e) = std::fs::write(root.join("spec/sampled.txt"), text) {
                     eprintln!("spec/sampled.txt: {e}");
-                    exit(1);
+                    return Err(Code(1));
                 }
             } else {
                 print!("{text}");
@@ -124,20 +133,20 @@ fn cli() {
         }
         ["trace", rest @ ..] => match kikizake::trace::table(std::path::Path::new(rest.first().copied().unwrap_or("golden"))) {
             Ok(table) => print!("{table}"),
-            Err(e) => { eprintln!("{e}"); exit(2); }
+            Err(e) => { eprintln!("{e}"); return Err(Code(2)); }
         }
         ["coverage", rest @ ..] => match kikizake::trace::coverage(std::path::Path::new(rest.first().copied().unwrap_or("golden"))) {
             Ok(md) => print!("{md}"),
-            Err(e) => { eprintln!("{e}"); exit(2); }
+            Err(e) => { eprintln!("{e}"); return Err(Code(2)); }
         },
         ["calls", "import", name, cases, jsonl, stdout, src, rev, repeats @ ..] => {
-            let repeats: Vec<_> = repeats.iter().map(|f| read(f)).collect();
-            let mut r = kikizake::calls::from_jsonl_with_repeats(&read(jsonl), Some(&read(stdout)), &repeats).unwrap_or_else(|e| {
+            let repeats = repeats.iter().map(|f| read(f)).collect::<Result<Vec<_>, _>>()?;
+            let mut r = kikizake::calls::from_jsonl_with_repeats(&read(jsonl)?, Some(&read(stdout)?), &repeats).map_err(|e| {
                 eprintln!("{jsonl}: {e}");
-                exit(2)
-            });
+                Code(2)
+            })?;
             r.header.name = name.to_string();
-            r.header.cases = kikizake::calls::CasesHash::of(&read(cases));
+            r.header.cases = kikizake::calls::CasesHash::of(&read(cases)?);
             r.header.src = src.to_string();
             r.header.shirusu = rev.to_string();
             print!("{}", kikizake::calls::format(&r));
@@ -145,34 +154,35 @@ fn cli() {
         ["calls", "usage", app, rest @ ..] => {
             let dir = std::path::Path::new(rest.first().copied().unwrap_or("calls"));
             // (a directory or recording that cannot be read is an error, not "nothing recorded")
-            let recs = recordings(dir).unwrap_or_else(|e| {
+            let recs = recordings(dir).map_err(|e| {
                 eprintln!("{}: {e}", dir.display());
-                exit(2)
-            });
-            match kikizake::calls::usage(&read(app), &recs) {
+                Code(2)
+            })?;
+            match kikizake::calls::usage(&read(app)?, &recs) {
                 Ok(lines) => lines.iter().for_each(|l| println!("{l}")),
                 Err(e) => {
                     eprintln!("{app}: {e}");
-                    exit(2)
+                    return Err(Code(2));
                 }
             }
         }
         ["calls", "check", rest @ ..] => {
             let r = kikizake::calls::check_dir(std::path::Path::new(rest.first().copied().unwrap_or("calls")), std::path::Path::new("."));
             print!("{}", r.report());
-            exit(if r.problems() == 0 { 0 } else { 1 })
+            return Ok(if r.problems() == 0 { 0 } else { 1 });
         }
         ["compare", want, got] => {
-            let r = compare::compare_text(&read(want), &read(got));
+            let r = compare::compare_text(&read(want)?, &read(got)?);
             for d in &r.differ {
                 println!("{d}");
             }
             println!("{} cases: {} same, {} differ, {} unmodeled", r.cases, r.same, r.differ.len(), r.unmodeled);
-            exit(if r.differ.is_empty() { 0 } else { 1 })
+            return Ok(if r.differ.is_empty() { 0 } else { 1 });
         }
         _ => {
             eprintln!("usage: kikizake gen <suite> | model <suite> [cases] | compare <want> <got> | spec | trace [golden] | coverage [golden] | calls import|check|usage | learn pages|resolve|check | tla <dump>");
-            exit(2)
+            return Err(Code(2));
         }
     }
+    Ok(0)
 }

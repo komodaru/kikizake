@@ -5,6 +5,11 @@
 
 #![cfg(windows)]
 
+mod native {
+    pub mod com;
+    pub mod load_ansi;
+}
+
 use std::{
     ffi::c_void,
     mem::{align_of, offset_of, size_of, transmute},
@@ -57,17 +62,6 @@ unsafe extern "system" {
 struct Module(*mut c_void);
 
 impl Module {
-    fn load(name: &'static [u8], description: &str) -> Option<Self> {
-        // SAFETY: `name` is a nul-terminated DLL name.
-        let module = unsafe { LoadLibraryA(name.as_ptr()) };
-        if module.is_null() {
-            eprintln!("skipped: {description} is unavailable");
-            None
-        } else {
-            Some(Self(module))
-        }
-    }
-
     fn proc(&self, name: &'static [u8]) -> Option<*mut c_void> {
         // SAFETY: the module is live and `name` is a nul-terminated export name.
         let address = unsafe { GetProcAddress(self.0, name.as_ptr()) };
@@ -100,20 +94,6 @@ impl ComPtr {
 
     fn is_null(&self) -> bool {
         self.0.is_null()
-    }
-}
-
-impl Drop for ComPtr {
-    fn drop(&mut self) {
-        if !self.0.is_null() {
-            // SAFETY: the guard owns a live COM interface; IUnknown::Release is slot 2.
-            unsafe {
-                let vtable = *(self.0 as *mut *const *const c_void);
-                let release: unsafe extern "system" fn(*mut c_void) -> u32 =
-                    transmute(*vtable.add(2));
-                release(self.0);
-            }
-        }
     }
 }
 

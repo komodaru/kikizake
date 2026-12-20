@@ -5,11 +5,14 @@
 
 #![cfg(windows)]
 
-use std::{
-    ffi::c_void,
-    mem::{transmute, transmute_copy},
-    ptr,
-};
+mod native {
+    pub mod com;
+    pub mod load_wide;
+    pub mod resolve;
+}
+use native::resolve::resolve;
+
+use std::{ffi::c_void, mem::transmute, ptr};
 
 type HResult = i32;
 
@@ -65,17 +68,6 @@ unsafe extern "system" {
 struct Module(*mut c_void);
 
 impl Module {
-    fn load(name: &'static [u16], description: &str) -> Option<Self> {
-        // SAFETY: `name` is a nul-terminated UTF-16 DLL name.
-        let module = unsafe { LoadLibraryW(name.as_ptr()) };
-        if module.is_null() {
-            eprintln!("skipped: {description} could not be loaded");
-            None
-        } else {
-            Some(Self(module))
-        }
-    }
-
     fn proc(&self, name: &'static [u8]) -> Option<*mut c_void> {
         // SAFETY: the module is live and `name` is a nul-terminated export name.
         let address = unsafe { GetProcAddress(self.0, name.as_ptr()) };
@@ -115,20 +107,6 @@ impl ComPtr {
         // SAFETY: this is a live COM interface, `iid` is a valid GUID, and result is writable.
         let hr = unsafe { query_interface(self.0, iid, result.as_mut_ptr()) };
         (hr, result)
-    }
-}
-
-impl Drop for ComPtr {
-    fn drop(&mut self) {
-        if !self.0.is_null() {
-            // SAFETY: every stored pointer is an owned COM interface reference.
-            unsafe {
-                let vtable = *(self.0 as *mut *const *const c_void);
-                let release: unsafe extern "system" fn(*mut c_void) -> u32 =
-                    transmute(*vtable.add(2));
-                release(self.0);
-            }
-        }
     }
 }
 
@@ -216,16 +194,6 @@ type GetDevice = unsafe extern "system" fn(*mut c_void, *const Guid, *mut *mut c
 type GetSurfaceDesc = unsafe extern "system" fn(*mut c_void, *mut DxgiSurfaceDesc) -> HResult;
 type GetInterface =
     unsafe extern "system" fn(*mut c_void, *const Guid, *mut *mut c_void) -> HResult;
-
-fn resolve<T: Copy>(address: *mut c_void) -> T {
-    assert_eq!(
-        std::mem::size_of::<T>(),
-        std::mem::size_of_val(&address),
-        "resolved function pointer has an unexpected ABI size"
-    );
-    // SAFETY: callers use this only for the documented signature of a resolved export.
-    unsafe { transmute_copy(&address) }
-}
 
 #[test]
 fn winrt_d3d11_interop_wraps_warp_device_and_dxgi_surface() {

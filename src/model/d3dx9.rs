@@ -834,7 +834,7 @@ impl F16Array {
 /// half losing the round; a NaN's rest conversion unmeasured, the clean-room notes say
 /// -131008)
 pub fn f16_x64_tail(x: u32) -> u16 {
-    let s = (x >> 16 & 0x8000) as u16;
+    let s = low16(x >> 16 & 0x8000);
     let i = x & 0x7fff_ffff;
     if x & 0x7fff_ffff > 0x7f80_0000 {
         return 0xffff;
@@ -844,7 +844,7 @@ pub fn f16_x64_tail(x: u32) -> u16 {
     }
     let rounded = i.wrapping_add(0xfff).wrapping_add((i >> 13) & 1) & !0x1fff;
     let b = half_bits(rounded);
-    s | (b >> 13) as u16
+    s | low16(b >> 13)
 }
 
 /// a float as a half the way x64's amdx64 D3DXFloat32To16Array does 4 at a time: exponent 31

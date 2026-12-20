@@ -5,6 +5,13 @@
 
 #![cfg(windows)]
 
+mod native {
+    pub mod com_copy;
+    pub mod load_wide;
+    pub mod resolve;
+}
+use native::resolve::resolve;
+
 use std::{ffi::c_void, mem::transmute_copy, ptr};
 
 type HResult = i32;
@@ -35,17 +42,6 @@ unsafe extern "system" {
 struct Module(*mut c_void);
 
 impl Module {
-    fn load(name: &'static [u16], description: &str) -> Option<Self> {
-        // SAFETY: `name` is a nul-terminated UTF-16 DLL name.
-        let module = unsafe { LoadLibraryW(name.as_ptr()) };
-        if module.is_null() {
-            eprintln!("skipped: {description} could not be loaded");
-            None
-        } else {
-            Some(Self(module))
-        }
-    }
-
     fn proc(&self, name: &'static [u8]) -> Option<*mut c_void> {
         // SAFETY: the module is live and `name` is a nul-terminated export name.
         let address = unsafe { GetProcAddress(self.0, name.as_ptr()) };
@@ -88,20 +84,6 @@ impl ComPtr {
     }
 }
 
-impl Drop for ComPtr {
-    fn drop(&mut self) {
-        if !self.0.is_null() {
-            // SAFETY: the stored pointer is an owned COM interface reference.
-            unsafe {
-                let vtable = *(self.0 as *mut *const *const c_void);
-                let release: unsafe extern "system" fn(*mut c_void) -> u32 =
-                    transmute_copy(&*vtable.add(2));
-                release(self.0);
-            }
-        }
-    }
-}
-
 type D3d11CreateDevice = unsafe extern "system" fn(
     *mut c_void,
     i32,
@@ -120,16 +102,6 @@ type D3d11CreateDevice = unsafe extern "system" fn(
 type GetAdapter = unsafe extern "system" fn(*mut c_void, *mut *mut c_void) -> HResult;
 type SetGpuThreadPriority = unsafe extern "system" fn(*mut c_void, i32) -> HResult;
 type GetGpuThreadPriority = unsafe extern "system" fn(*mut c_void, *mut i32) -> HResult;
-
-fn resolve<T: Copy>(address: *mut c_void) -> T {
-    assert_eq!(
-        std::mem::size_of::<T>(),
-        std::mem::size_of_val(&address),
-        "resolved function pointer has an unexpected ABI size"
-    );
-    // SAFETY: the caller casts a resolved export to its documented signature.
-    unsafe { transmute_copy(&address) }
-}
 
 #[test]
 fn dxgi_device_get_adapter_and_gpu_thread_priority_round_trip() {
