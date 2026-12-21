@@ -563,3 +563,30 @@ v: A=3cccccc0 B=bd999998 C=3f006667
   v1v − v0v = 0.0249999762 は xv (0.0250000004) と一致しない → 評価丸めの痕跡
 - coef68-80 の逆重心係数の生成算術 (三角形セットアップ側)
 - 捕捉資産: capfit/capattr2/capplane/captime/capctx.py in /tmp/kzcap + kzwork/warpcc
+
+## 項目 2 — 調査方向の転換: グラデーションの走査変換は WARP ではなく d2d1.dll (2026-12-22)
+
+**決定的な発見**: grad1 (fill-gradient-overflow-fitted-linear) の実行で WARP の
+幾何ラスタライズ経路が**一切ヒットしない**ことを lldb キャプチャで確認:
+- WarpGeometry::AddEdges (0xd91c0) — 0 ヒット
+- PixelJITRasterizeGeometry (0x3f120) — 0 ヒット
+- FillEdgesWindingHelper (0xca190/0x11a590) — 0 ヒット
+- RasterizeGeometry (0x3dd50) — 0 ヒット
+出力は正常に生成されるのに — つまり幾何の走査変換は d2d1.dll 内部で完結している。
+
+**d2d1.dll の走査変換インフラ** (d2dsyms.pkl から特定):
+- `CScanner` — milcore 系のロバスト走査変換器 (RobustIntersections 名前空間つき)
+- `CAATessellator`/`SwAATessellator`/`HwAATessellator` — テセレータ系
+- `AddBeziers@CScanner` (0x1670b0)・`AddLines@CScanner` (0x1f130) — MilPoint2D 入力
+- CVertex/CChain/CIntersection のプール構造 — 精密 arithmetic の複雑なパイプライン
+
+**つまり EdgeIterator/BigEdgeIterator の解析はこの経路では間違った井戸だった** —
+あれは warp の直接三角形描画用。d2dlimits のグラデーション幾何は d2d1 側で
+テセレート+走査変換され、warp には三角形かマスクとして降りてくる。
+2^21 の構造は d2d1.dll の CScanner/テセレータ内にある — 次の一手は
+AddLines/AddBeziers への入力捕捉 (MilPoint2D は double 2 つ) と、
+固定小数点変換の場所の特定。静的定数走査では 2^21/2^29 の意味ある即値は
+見つかっていない (動的構築の可能性)。
+
+キャプチャ資産: capedge*.py・capwide2.py in kzwork/warpcc — 同期モード lldb
+(SetAsync(False)) が必須 — 非同期だと Continue のスピンでヒットを逃す罠。
