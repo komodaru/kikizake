@@ -276,6 +276,15 @@ type UpdateTileMappings = unsafe extern "system" fn(
     *const u32,
     i32,
 );
+type CopyTileMappings = unsafe extern "system" fn(
+    *mut c_void,
+    *mut c_void,
+    *const TiledResourceCoordinate,
+    *mut c_void,
+    *const TiledResourceCoordinate,
+    *const TileRegionSize,
+    i32,
+);
 type CheckFeatureSupport = unsafe extern "system" fn(*mut c_void, i32, *mut c_void, u32) -> HResult;
 type CreateCommandAllocator =
     unsafe extern "system" fn(*mut c_void, i32, *const Guid, *mut *mut c_void) -> HResult;
@@ -322,6 +331,7 @@ struct OcclusionQueryFixture {
     _tile_queue: ComPtr,
     _tile_heap: ComPtr,
     _tiled_resource: ComPtr,
+    _tiled_mapping_copy_target: ComPtr,
     _tile_copy_buffer: ComPtr,
     _allocator: ComPtr,
     command_list: ComPtr,
@@ -560,6 +570,25 @@ impl OcclusionQueryFixture {
             !tiled_resource.is_null(),
             "CreateReservedResource returned null"
         );
+        let mut tiled_mapping_copy_target = ComPtr::null();
+        let hr = unsafe {
+            create_reserved_resource(
+                device.as_ptr(),
+                &tiled_texture_desc,
+                0x400, // D3D12_RESOURCE_STATE_COPY_DEST
+                ptr::null(),
+                &IID_D3D12_RESOURCE,
+                tiled_mapping_copy_target.as_mut_ptr(),
+            )
+        };
+        assert_eq!(
+            hr, 0,
+            "CreateReservedResource(mapping-copy target) failed: HRESULT {hr:#010x}"
+        );
+        assert!(
+            !tiled_mapping_copy_target.is_null(),
+            "CreateReservedResource(mapping-copy target) returned null"
+        );
 
         let create_heap: CreateHeap = unsafe { transmute(*device_vtable.add(28)) };
         let tile_heap_desc = HeapDesc {
@@ -605,6 +634,7 @@ impl OcclusionQueryFixture {
         let update_tile_mappings: UpdateTileMappings =
             unsafe { transmute(*(*(tile_queue.as_ptr() as *mut *const *const c_void)).add(8)) };
         let tile_queue_vtable = unsafe { *(tile_queue.as_ptr() as *mut *const *const c_void) };
+        let copy_tile_mappings: CopyTileMappings = unsafe { transmute(*tile_queue_vtable.add(9)) };
         let begin_queue_event: QueueBeginEvent = unsafe { transmute(*tile_queue_vtable.add(12)) };
         let end_queue_event: QueueEndEvent = unsafe { transmute(*tile_queue_vtable.add(13)) };
         unsafe {
@@ -620,6 +650,15 @@ impl OcclusionQueryFixture {
                 range_flags.as_ptr(),
                 heap_offsets.as_ptr(),
                 range_tile_counts.as_ptr(),
+                0, // D3D12_TILE_MAPPING_FLAG_NONE
+            );
+            copy_tile_mappings(
+                tile_queue.as_ptr(),
+                tiled_mapping_copy_target.as_ptr(),
+                &tile_coordinate,
+                tiled_resource.as_ptr(),
+                &tile_coordinate,
+                &one_tile_region,
                 0, // D3D12_TILE_MAPPING_FLAG_NONE
             );
             end_queue_event(tile_queue.as_ptr());
@@ -902,6 +941,7 @@ impl OcclusionQueryFixture {
             _tile_queue: tile_queue,
             _tile_heap: tile_heap,
             _tiled_resource: tiled_resource,
+            _tiled_mapping_copy_target: tiled_mapping_copy_target,
             _tile_copy_buffer: tile_copy_buffer,
             _allocator: allocator,
             command_list,
