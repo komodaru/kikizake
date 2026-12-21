@@ -341,6 +341,9 @@ fn halftone_srcbytes_clamp(src: &Surf, x: i32, y: i32, clampbelow: i32) -> [u8; 
     let y = if clampbelow > 0 && y >= src.h && y < clampbelow && x >= 0 && x < src.w { src.h - 1 } else { y };
     // EXPERIMENT (HALFOOBX): horizontal overrun walks contiguous memory — the byte
     // stream continues into the next memory row (the picture row above, bottom-up)
+    if x >= src.w && y >= 0 && y < src.h && std::env::var("HALFOOBX").unwrap_or_default() == "edge" {
+        return halftone_srcbytes_clamp(src, src.w.wrapping_sub(1), y, clampbelow);
+    }
     if x >= src.w && y >= 0 && y < src.h && std::env::var("HALFOOBX").is_ok() {
         let w = i64::from(src.w);
         let h = i64::from(src.h);
@@ -1850,9 +1853,14 @@ impl Gdi {
             0
         };
         let mut rect = vec![[0u8; 3]; swu.wrapping_mul(shu)];
+        let hxedge = std::env::var("HALFMIXX").unwrap_or_default() == "edge";
         for ry in 0..shu {
             for rx in 0..swu {
-                let v = halftone_srcbytes_clamp(src, sxq(i32::try_from(rx).unwrap_or_default()), syq(i32::try_from(ry).unwrap_or_default()), oobclamp);
+                let mut xq = sxq(i32::try_from(rx).unwrap_or_default());
+                if hxedge && w > sw && xq >= src.w && xq - src.w < 16 {
+                    xq = src.w.wrapping_sub(1);
+                }
+                let v = halftone_srcbytes_clamp(src, xq, syq(i32::try_from(ry).unwrap_or_default()), oobclamp);
                 if let Some(p) = rect.get_mut(ry.wrapping_mul(swu).wrapping_add(rx)) {
                     *p = [v.first().copied().unwrap_or(0), v.get(1).copied().unwrap_or(0), v.get(2).copied().unwrap_or(0)];
                 }
