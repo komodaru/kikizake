@@ -312,6 +312,9 @@ impl<'a> Outliner<'a> {
     }
 
     fn push(&mut self, p: Pt, v: Pt) {
+        if std::env::var_os("KIKIZAKE_WIDE_DEBUG3").is_some() {
+            eprintln!("    push rel=({},{})", v.0, v.1);
+        }
         if std::env::var_os("KIKIZAKE_WIDE_DEBUG").is_some() {
             eprintln!("push p=({},{}) v=({},{}) -> ({},{})", p.0, p.1, v.0, v.1, p.0 + v.0, p.1 + v.1);
         }
@@ -320,6 +323,9 @@ impl<'a> Outliner<'a> {
 
     /// the pen vertex at p, pulled 1/16 inward when p lies on an integer pixel
     fn pen_at(&mut self, p: Pt, index: usize) {
+        if std::env::var_os("KIKIZAKE_WIDE_DEBUG2").is_some() {
+            eprintln!("    pen_at idx{}", index);
+        }
         let q = vertex(self.pen, index);
         let on_pixel = p.0 % 16 == 0 && p.1 % 16 == 0;
         let pulled = if on_pixel { (sub(q.0, q.0.signum()), sub(q.1, q.1.signum())) } else { q };
@@ -468,6 +474,11 @@ impl<'a> Outliner<'a> {
         if std::env::var_os("KIKIZAKE_WIDE_DEBUG").is_some() {
             eprintln!("join_at p=({},{}) before d=({},{}) after d=({},{}) right={} outer={}", p.0, p.1, before.dx, before.dy, after.dx, after.dy, right, outer);
         }
+        if std::env::var_os("KIKIZAKE_WIDE_DEBUG2").is_some() {
+            let da0 = if right { before.right } else { before.left };
+            let db0 = if right { after.right } else { after.left };
+            eprintln!("  da={} db={} npen={}", da0, db0, self.pen.len());
+        }
         let sa = self.join_side(before, right);
         let sb = self.join_side(after, right);
         let da = if right { before.right } else { before.left };
@@ -484,19 +495,19 @@ impl<'a> Outliner<'a> {
                         let q = vertex(self.pen, db);
                         let steep = after.dy.saturating_abs() > after.dx.saturating_abs();
                         let include = !right && steep && q.0.saturating_abs() == self.max_x && mul(q.0, q.1) <= 0;
-                        if !right && self.closed && std::env::var("WIDEREV").is_ok() {
-                            if std::env::var("WIDEREVX").is_ok() {
-                                // EXPERIMENT: walk one ring vertex further past db
-                                let n = self.pen.len();
-                                let dbx = ring_step(db, n.wrapping_sub(1), n);
-                                self.walk_rev(p, da, dbx, false, false);
-                            } else if std::env::var("WIDEREVC").is_ok() {
-                                self.walk_rev(p, da, db, false, include);
-                            } else {
-                                let ia = std::env::var("WIDEREVINC").is_ok();
-                                let ib = std::env::var("WIDEREVINCB").is_ok();
-                                self.walk_rev(p, da, db, ia, ib);
-                            }
+                        if !right && self.closed {
+                            // MEASURED (wclosed probes): the left contour of a closed figure
+                            // walks outer round joins backward through the ring, end vertices
+                            // only when strictly inside the perpendicular span (cross tests)
+                            let perp_a = (before.dy, neg(before.dx));
+                            let perp_b = (after.dy, neg(after.dx));
+                            let va = vertex(self.pen, da);
+                            let vb = vertex(self.pen, db);
+                            let cross_a = sub(mul(perp_a.0, va.1), mul(perp_a.1, va.0));
+                            let cross_b = sub(mul(perp_b.0, vb.1), mul(perp_b.1, vb.0));
+                            let inc_a = cross_a < 0;
+                            let inc_b = if std::env::var("WIDEREVDB").is_ok() { cross_b > 0 } else { false };
+                            self.walk_rev(p, da, db, inc_a, inc_b);
                         } else {
                             self.walk(p, da, db, false, include);
                         }
