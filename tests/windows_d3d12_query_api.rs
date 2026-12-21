@@ -65,6 +65,12 @@ const IID_D3D12_HEAP: Guid = Guid {
     data3: 0x45b3,
     data4: [0x90, 0xee, 0x98, 0x84, 0x26, 0x5e, 0x8d, 0xf3],
 };
+const IID_D3D12_FENCE: Guid = Guid {
+    data1: 0x0a75_3dcf,
+    data2: 0xc4d8,
+    data3: 0x4b91,
+    data4: [0xad, 0xf6, 0xbe, 0x5a, 0x60, 0xd9, 0x5a, 0x76],
+};
 const IID_D3D12_RESOURCE: Guid = Guid {
     data1: 0x6964_42be,
     data2: 0xa72e,
@@ -220,6 +226,8 @@ type CreateQueryHeap = unsafe extern "system" fn(
     *const Guid,
     *mut *mut c_void,
 ) -> HResult;
+type CreateFence =
+    unsafe extern "system" fn(*mut c_void, u64, u32, *const Guid, *mut *mut c_void) -> HResult;
 type CreateCommittedResource = unsafe extern "system" fn(
     *mut c_void,
     *const HeapProperties,
@@ -236,6 +244,11 @@ type CreateCommandQueue = unsafe extern "system" fn(
     *const Guid,
     *mut *mut c_void,
 ) -> HResult;
+type QueueSetMarker = unsafe extern "system" fn(*mut c_void, u32, *const c_void, u32);
+type GetTimestampFrequency = unsafe extern "system" fn(*mut c_void, *mut u64) -> HResult;
+type GetClockCalibration = unsafe extern "system" fn(*mut c_void, *mut u64, *mut u64) -> HResult;
+type QueueBeginEvent = unsafe extern "system" fn(*mut c_void, u32, *const c_void, u32);
+type QueueEndEvent = unsafe extern "system" fn(*mut c_void);
 type CreateHeap = unsafe extern "system" fn(
     *mut c_void,
     *const HeapDesc,
@@ -261,6 +274,15 @@ type UpdateTileMappings = unsafe extern "system" fn(
     *const i32,
     *const u32,
     *const u32,
+    i32,
+);
+type CopyTileMappings = unsafe extern "system" fn(
+    *mut c_void,
+    *mut c_void,
+    *const TiledResourceCoordinate,
+    *mut c_void,
+    *const TiledResourceCoordinate,
+    *const TileRegionSize,
     i32,
 );
 type CheckFeatureSupport = unsafe extern "system" fn(*mut c_void, i32, *mut c_void, u32) -> HResult;
@@ -301,6 +323,7 @@ struct OcclusionQueryFixture {
     _adapter: ComPtr,
     _device: ComPtr,
     _query_heap: ComPtr,
+    _fence: ComPtr,
     _resolve_target: ComPtr,
     _discard_target: ComPtr,
     _resolve_source_texture: ComPtr,
@@ -308,6 +331,7 @@ struct OcclusionQueryFixture {
     _tile_queue: ComPtr,
     _tile_heap: ComPtr,
     _tiled_resource: ComPtr,
+    _tiled_mapping_copy_target: ComPtr,
     _tile_copy_buffer: ComPtr,
     _allocator: ComPtr,
     command_list: ComPtr,
@@ -438,6 +462,12 @@ impl OcclusionQueryFixture {
             "CreateQueryHeap(OCCLUSION) failed: HRESULT {hr:#010x}"
         );
         assert!(!query_heap.is_null(), "CreateQueryHeap returned null");
+        let create_fence: CreateFence = unsafe { transmute(*device_vtable.add(36)) };
+        let mut fence = ComPtr::null();
+        let hr =
+            unsafe { create_fence(device.as_ptr(), 0, 0, &IID_D3D12_FENCE, fence.as_mut_ptr()) };
+        assert_eq!(hr, 0, "CreateFence failed: HRESULT {hr:#010x}");
+        assert!(!fence.is_null(), "CreateFence returned null");
 
         // Create a readback-heap buffer in COPY_DEST for the 64-bit query result.
         // ID3D12Device::CreateCommittedResource is vtable slot 27.
@@ -466,6 +496,43 @@ impl OcclusionQueryFixture {
             "CreateCommandQueue(DIRECT tile mapping) failed: HRESULT {hr:#010x}"
         );
         assert!(!tile_queue.is_null(), "CreateCommandQueue returned null");
+        // ID3D12CommandQueue::Wait is slot 15. Value zero is already satisfied
+        // by the new fence, so this validates the queue wait path without blocking.
+        let tile_queue_vtable = unsafe { *(tile_queue.as_ptr() as *mut *const *const c_void) };
+        let wait_for_fence: unsafe extern "system" fn(*mut c_void, *mut c_void, u64) -> HResult =
+            unsafe { transmute(*tile_queue_vtable.add(15)) };
+        let hr = unsafe { wait_for_fence(tile_queue.as_ptr(), fence.as_ptr(), 0) };
+        assert_eq!(hr, 0, "ID3D12CommandQueue::Wait failed: HRESULT {hr:#010x}");
+        // ID3D12CommandQueue::GetTimestampFrequency is slot 16.
+        let tile_queue_vtable = unsafe { *(tile_queue.as_ptr() as *mut *const *const c_void) };
+        let get_timestamp_frequency: GetTimestampFrequency =
+            unsafe { transmute(*tile_queue_vtable.add(16)) };
+        let mut timestamp_frequency = 0_u64;
+        let hr = unsafe { get_timestamp_frequency(tile_queue.as_ptr(), &mut timestamp_frequency) };
+        assert_eq!(
+            hr, 0,
+            "ID3D12CommandQueue::GetTimestampFrequency failed: HRESULT {hr:#010x}"
+        );
+        assert!(
+            timestamp_frequency > 0,
+            "GetTimestampFrequency returned zero for the DIRECT WARP queue"
+        );
+        // ID3D12CommandQueue::SetMarker follows CopyTileMappings at slot 11.
+        let set_queue_marker: QueueSetMarker = unsafe { transmute(*tile_queue_vtable.add(11)) };
+        // The marker payload is optional when its size is zero.
+        unsafe { set_queue_marker(tile_queue.as_ptr(), 0, ptr::null(), 0) };
+        // ID3D12CommandQueue::GetClockCalibration follows at slot 17.
+        let get_clock_calibration: GetClockCalibration =
+            unsafe { transmute(*tile_queue_vtable.add(17)) };
+        let mut gpu_timestamp = 0_u64;
+        let mut cpu_timestamp = 0_u64;
+        let hr = unsafe {
+            get_clock_calibration(tile_queue.as_ptr(), &mut gpu_timestamp, &mut cpu_timestamp)
+        };
+        assert_eq!(
+            hr, 0,
+            "ID3D12CommandQueue::GetClockCalibration failed: HRESULT {hr:#010x}"
+        );
 
         let tiled_texture_desc = ResourceDesc {
             dimension: 3, // D3D12_RESOURCE_DIMENSION_TEXTURE2D
@@ -502,6 +569,25 @@ impl OcclusionQueryFixture {
         assert!(
             !tiled_resource.is_null(),
             "CreateReservedResource returned null"
+        );
+        let mut tiled_mapping_copy_target = ComPtr::null();
+        let hr = unsafe {
+            create_reserved_resource(
+                device.as_ptr(),
+                &tiled_texture_desc,
+                0x400, // D3D12_RESOURCE_STATE_COPY_DEST
+                ptr::null(),
+                &IID_D3D12_RESOURCE,
+                tiled_mapping_copy_target.as_mut_ptr(),
+            )
+        };
+        assert_eq!(
+            hr, 0,
+            "CreateReservedResource(mapping-copy target) failed: HRESULT {hr:#010x}"
+        );
+        assert!(
+            !tiled_mapping_copy_target.is_null(),
+            "CreateReservedResource(mapping-copy target) returned null"
         );
 
         let create_heap: CreateHeap = unsafe { transmute(*device_vtable.add(28)) };
@@ -547,7 +633,12 @@ impl OcclusionQueryFixture {
         let range_tile_counts = [1_u32];
         let update_tile_mappings: UpdateTileMappings =
             unsafe { transmute(*(*(tile_queue.as_ptr() as *mut *const *const c_void)).add(8)) };
+        let tile_queue_vtable = unsafe { *(tile_queue.as_ptr() as *mut *const *const c_void) };
+        let copy_tile_mappings: CopyTileMappings = unsafe { transmute(*tile_queue_vtable.add(9)) };
+        let begin_queue_event: QueueBeginEvent = unsafe { transmute(*tile_queue_vtable.add(12)) };
+        let end_queue_event: QueueEndEvent = unsafe { transmute(*tile_queue_vtable.add(13)) };
         unsafe {
+            begin_queue_event(tile_queue.as_ptr(), 0, ptr::null(), 0);
             update_tile_mappings(
                 tile_queue.as_ptr(),
                 tiled_resource.as_ptr(),
@@ -561,6 +652,16 @@ impl OcclusionQueryFixture {
                 range_tile_counts.as_ptr(),
                 0, // D3D12_TILE_MAPPING_FLAG_NONE
             );
+            copy_tile_mappings(
+                tile_queue.as_ptr(),
+                tiled_mapping_copy_target.as_ptr(),
+                &tile_coordinate,
+                tiled_resource.as_ptr(),
+                &tile_coordinate,
+                &one_tile_region,
+                0, // D3D12_TILE_MAPPING_FLAG_NONE
+            );
+            end_queue_event(tile_queue.as_ptr());
         }
 
         let tile_copy_buffer_desc = ResourceDesc {
@@ -832,6 +933,7 @@ impl OcclusionQueryFixture {
             _adapter: adapter,
             _device: device,
             _query_heap: query_heap,
+            _fence: fence,
             _resolve_target: resolve_target,
             _discard_target: discard_target,
             _resolve_source_texture: resolve_source_texture,
@@ -839,6 +941,7 @@ impl OcclusionQueryFixture {
             _tile_queue: tile_queue,
             _tile_heap: tile_heap,
             _tiled_resource: tiled_resource,
+            _tiled_mapping_copy_target: tiled_mapping_copy_target,
             _tile_copy_buffer: tile_copy_buffer,
             _allocator: allocator,
             command_list,
