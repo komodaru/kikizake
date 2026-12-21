@@ -791,7 +791,12 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
         if t0 == "rectangle" && sl.ext.map.world != super::gdixform::IDENTITY && (sl.ext.map.world[1] != 0.0 || sl.ext.map.world[2] != 0.0) {
             // MEASURED (xform draw-*): the parallelogram, corners through the world in 28.4,
             // filled by the 28.4 path rule and outlined by GIQ lines (GDI.MAP.DRAWADV)
-            let _ = world_pen_thin(sl.ext.map.world, &sl.ext.pen);
+            let wdet = {
+                let w = sl.ext.map.world;
+                let (a, b, c, d) = (f64::from(w[0]), f64::from(w[1]), f64::from(w[2]), f64::from(w[3]));
+                (a * d - b * c).abs().sqrt() >= 1.5
+            };
+            let wide_rect = matches!(sl.ext.pen, Pen::Plain { width: 1, .. }) && wdet;
             hit(clause::GDI_MAP_DRAWADV);
             let p = points(op, 2)?;
             if p.len() != 2 {
@@ -806,9 +811,53 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
             for b in r.rects() {
                 sl.fill_shape(b.0, b.1, b.2, b.3)?;
             }
-            for i in 0..4 {
-                let (a, b) = (q[i], q[(i + 1) % 4]);
-                sl.line_fix(Fix28(a.0, a.1), Fix28(b.0, b.1))?;
+            if wide_rect {
+                // EXPERIMENT: the wide pen stroked along each edge of the parallelogram
+                let wm = sl_matrix(sl)?;
+                let w = match sl.ext.pen {
+                    Pen::Plain { width, .. } => width,
+                    _ => 1,
+                };
+                let color = match sl.ext.pen {
+                    Pen::Plain { color, .. } => color,
+                    _ => 0,
+                };
+                if std::env::var("RECTWIDEPOLY").is_ok() {
+                    // EXPERIMENT: the outline as one closed wide polyline — round joins at the
+                    // corners instead of caps (the corner pixels are join coverage)
+                    let sx = f64::from(wm[0]);
+                    let sy = f64::from(wm[3]);
+                    let lw = low32(i64::from(w.max(1)).saturating_mul(16));
+                    let round = |v: f64| -> i32 { sat_i32((v + 0.5).floor()) };
+                    let Some(base) = super::gdiwide::hobby_pen(i128::from(lw)) else { return Err(Fail::Unmodeled(open::GDI_PEN_WIDE)) };
+                    let pen: Vec<(i32, i32)> = base
+                        .iter()
+                        .map(|&(x, y)| {
+                            let nx = f64::from(x) * sx + f64::from(y) * f64::from(wm[2]);
+                            let ny = f64::from(x) * f64::from(wm[1]) + f64::from(y) * sy;
+                            (round(nx), round(ny))
+                        })
+                        .collect();
+                    let dw = {
+                        let iso = (sx.powi(2) + f64::from(wm[1]).powi(2)).sqrt();
+                        sat_i64((f64::from(lw) * iso).round())
+                    };
+                    let mut pts = q.clone();
+                    pts.push(q[0]);
+                    if let Some(contours) = super::gdiwide::widen_open_pen(&pts, dw.max(1), super::gdiwide::Cap::Round, super::gdiwide::Join::Round, &pen) {
+                        sl.fill_wide(contours, color);
+                    }
+                } else {
+                    for i in 0..4 {
+                        let (a, b) = (q[i], q[(i + 1) % 4]);
+                        sl.wide_transformed(w, wm, a, b, color, true)?;
+                    }
+                }
+            } else {
+                for i in 0..4 {
+                    let (a, b) = (q[i], q[(i + 1) % 4]);
+                    sl.line_fix(Fix28(a.0, a.1), Fix28(b.0, b.1))?;
+                }
             }
             out.push("ret 1".into());
             return Ok(true);
