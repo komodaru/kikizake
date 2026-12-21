@@ -247,6 +247,8 @@ type CreateCommandQueue = unsafe extern "system" fn(
 type QueueSetMarker = unsafe extern "system" fn(*mut c_void, u32, *const c_void, u32);
 type GetTimestampFrequency = unsafe extern "system" fn(*mut c_void, *mut u64) -> HResult;
 type GetClockCalibration = unsafe extern "system" fn(*mut c_void, *mut u64, *mut u64) -> HResult;
+type QueueBeginEvent = unsafe extern "system" fn(*mut c_void, u32, *const c_void, u32);
+type QueueEndEvent = unsafe extern "system" fn(*mut c_void);
 type CreateHeap = unsafe extern "system" fn(
     *mut c_void,
     *const HeapDesc,
@@ -602,7 +604,11 @@ impl OcclusionQueryFixture {
         let range_tile_counts = [1_u32];
         let update_tile_mappings: UpdateTileMappings =
             unsafe { transmute(*(*(tile_queue.as_ptr() as *mut *const *const c_void)).add(8)) };
+        let tile_queue_vtable = unsafe { *(tile_queue.as_ptr() as *mut *const *const c_void) };
+        let begin_queue_event: QueueBeginEvent = unsafe { transmute(*tile_queue_vtable.add(12)) };
+        let end_queue_event: QueueEndEvent = unsafe { transmute(*tile_queue_vtable.add(13)) };
         unsafe {
+            begin_queue_event(tile_queue.as_ptr(), 0, ptr::null(), 0);
             update_tile_mappings(
                 tile_queue.as_ptr(),
                 tiled_resource.as_ptr(),
@@ -616,6 +622,7 @@ impl OcclusionQueryFixture {
                 range_tile_counts.as_ptr(),
                 0, // D3D12_TILE_MAPPING_FLAG_NONE
             );
+            end_queue_event(tile_queue.as_ptr());
         }
 
         let tile_copy_buffer_desc = ResourceDesc {

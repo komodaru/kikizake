@@ -644,6 +644,7 @@ NATIVE_API_TESTS = {
             ID3D12CommandQueue_GetClockCalibration
             ID3D12CommandQueue_Wait
             ID3D12CommandQueue_SetMarker
+            ID3D12CommandQueue_BeginEvent ID3D12CommandQueue_EndEvent
             ID3D12GraphicsCommandList_BeginQuery
             ID3D12GraphicsCommandList_EndQuery
             ID3D12GraphicsCommandList_ResolveQueryData
@@ -690,6 +691,7 @@ NATIVE_API_TESTS = {
             ID3D12CommandQueue_GetClockCalibration
             ID3D12CommandQueue_Wait
             ID3D12CommandQueue_SetMarker
+            ID3D12CommandQueue_BeginEvent ID3D12CommandQueue_EndEvent
             ID3D12GraphicsCommandList_BeginQuery
             ID3D12GraphicsCommandList_EndQuery
             ID3D12GraphicsCommandList_ResolveQueryData
