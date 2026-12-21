@@ -321,6 +321,24 @@ impl Slot {
         let Pen::Plain { style: 0 | 6, width: w, color } = self.ext.pen else { return Ok(false) };
         super::approx(open::GDI_PEN_WIDE)?;
         let m = sl_matrix(self)?;
+        if std::env::var("WIDELG").is_ok() {
+            // EXPERIMENT: widen in logical space as a width-w-logical-unit round pen, transform
+            // the widened polygon to device fixed, fill
+            let lw = i64::from(w.max(1)).saturating_mul(16);
+            let pts = [(i64::from(a.0).saturating_mul(16), i64::from(a.1).saturating_mul(16)), (i64::from(b.0).saturating_mul(16), i64::from(b.1).saturating_mul(16))];
+            let Some(pen) = super::gdiwide::hobby_pen(i128::from(lw)) else { return Err(Fail::Unmodeled(open::GDI_PEN_WIDE)) };
+            let Some(contours) = super::gdiwide::widen_open_pen(&pts, lw, super::gdiwide::Cap::Round, super::gdiwide::Join::Round, pen) else { return Err(Fail::Unmodeled(open::GDI_PEN_WIDE)) };
+            let m64: [f64; 6] = [f64::from(m[0]), f64::from(m[1]), f64::from(m[2]), f64::from(m[3]), f64::from(m[4]), f64::from(m[5])];
+            let tx = |p: (i64, i64)| -> (i64, i64) {
+                let (lx, ly) = (p.0 as f64 / 16.0, p.1 as f64 / 16.0);
+                let dx = lx * m64[0] + ly * m64[2] + m64[4];
+                let dy = lx * m64[1] + ly * m64[3] + m64[5];
+                ((dx * 16.0).round() as i64, (dy * 16.0).round() as i64)
+            };
+            let contours: Vec<Vec<(i64, i64)>> = contours.iter().map(|c| c.iter().map(|&p| tx(p)).collect()).collect();
+            self.fill_wide(contours, color);
+            return Ok(true);
+        }
         let (mut p0, mut p1) = (self.ext.map.lp_to_fix(a)?, self.ext.map.lp_to_fix(b)?);
         if std::env::var("WIDEEP").unwrap_or_else(|_| "int".into()) == "int" {
             p0 = (snap_pixel(p0.0), snap_pixel(p0.1));

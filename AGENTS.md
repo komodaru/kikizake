@@ -210,3 +210,21 @@ round=true シェーダーのフレーム構造の訂正と深化 (2026-12 追�
 - 矩形単独はスケール依存のカバレッジを持つ (それ自体が変形で動く)
 - モデルは現状スケール不感 (0.75e16 でも 1e16 の出力を出す) — discard_early_y の
   条件に有限値の大きさ (2^21 閾値) が入っていない
+
+## xform fracmirror のクラック途中経過 (2026-12 — ctypes 実機プローブで確定)
+
+このマシン自体が Windows なので **`ctypes.windll.gdi32` で実機 GDI を直接プローブできる** —
+kzwork/xf/xfprobe.py にハーネス。モデルとの対照はカスタム症例ファイル
+(`kikizake model xform cases.txt` — 第 2 引数) で行単位に比較できる。
+
+確定事実:
+- cosmetic width-1 ペンはスケールを含む変換で太く描かれる (幅は logical 1 の変換スケール)
+- cosmetic-under-transform ≈ geometric-w1-round 同一変換 — diag45 で完全一致、
+  shallow では cosmetic が右端 +1px (終点画素)
+- モデルの幾何ペンは恒等変換で厳密 (gdiwide+fix_polygon_pixels は正しい) —
+  uniform scale でも厳密。**ギャップは非等方変換でのペン幅算定のみ**
+- ペンの垂直幅は方向依存: horiz 2/3px・vert 3px (fracmirror x-3,y2/3) — 楕円ペンと整合
+- 未解決: 非等方での正確な幅算定と量子化規則 — 角度掃引データ kzwork/xf/angsweep.txt
+- WIDELG (logical 空間ワイドン) は悪化 692 — 量子化は device 空間と示唆
+
+詳細は kikizake-re/gdi/RE-PIPELINE.md の xform 節。
