@@ -329,8 +329,16 @@ fn halftone565_byte(b: u8, g: u8, r: u8, x: i32, y: i32) -> u32 {
 /// topping at 248, green v << 2 topping at 252 — not bit replication), indexed formats look
 /// the palette's color up.
 fn halftone_srcbytes(src: &Surf, x: i32, y: i32) -> [u8; 3] {
+    halftone_srcbytes_clamp(src, x, y, 0)
+}
+
+fn halftone_srcbytes_clamp(src: &Surf, x: i32, y: i32, clampbelow: i32) -> [u8; 3] {
     // (the low byte: the callers' values fit it)
     let byte = |v: u32| v.to_le_bytes()[0];
+    // MEASURED (oobmatrix probes): in a halftone reduction rows just beyond the bottom
+    // replicate the bottom row — one box group of `ratio` rows, while height >= ratio —
+    // deeper rows stay zero (clampbelow is src.h + ratio, or 0 to disable)
+    let y = if clampbelow > 0 && y >= src.h && y < clampbelow && x >= 0 && x < src.w { src.h - 1 } else { y };
     if x < 0 || y < 0 || x >= src.w || y >= src.h {
         return [0, 0, 0];
     }
@@ -1494,11 +1502,30 @@ impl Gdi {
         // their means before any scaling — a 2x2 checker expanded 6x comes out a uniform
         // mean, not replicated samples
         let (swu, shu) = (usize::try_from(sw).unwrap_or_default(), usize::try_from(sh).unwrap_or_default());
+        // EXPERIMENT (HALFOOB): the phantom-row replication rule of the vertical reducer
+        let oobclamp = if sh > h && h > 0 {
+            let mode = std::env::var("HALFOOBV").unwrap_or_default();
+            let ratio = sh.wrapping_add(h).wrapping_sub(1).wrapping_div(h);
+            let fratio = if h > 0 { sh.wrapping_div(h) } else { 0 };
+            // MEASURED: replication fires only for ratios of at least two rows per pixel
+            // (random-219 at ratio 1.2 shows none); one full box group must fit the bitmap
+            let r = match mode.as_str() {
+                "floor" => fratio.max(1),
+                _ => ratio,
+            };
+            let gate = match mode.as_str() {
+                "floor" => sh > h,
+                _ => sh >= h.wrapping_mul(2),
+            };
+            if src.h >= r && gate { src.h.wrapping_add(r) } else { 0 }
+        } else {
+            0
+        };
         let mut rect = vec![[0u8; 3]; swu.wrapping_mul(shu)];
         for ry in 0..shu {
             for rx in 0..swu {
                 if let Some(p) = rect.get_mut(ry.wrapping_mul(swu).wrapping_add(rx)) {
-                    *p = halftone_srcbytes(src, sxq(i32::try_from(rx).unwrap_or_default()), syq(i32::try_from(ry).unwrap_or_default()));
+                    *p = halftone_srcbytes_clamp(src, sxq(i32::try_from(rx).unwrap_or_default()), syq(i32::try_from(ry).unwrap_or_default()), oobclamp);
                 }
             }
         }
@@ -1714,10 +1741,28 @@ impl Gdi {
         // the source rectangle copied to memory-order channel triples: the mild native case
         // (no axis halved or capped while the area shrinks) despeckles exact checkers first
         let (swu, shu) = (usize::try_from(sw).unwrap_or_default(), usize::try_from(sh).unwrap_or_default());
+        let oobclamp = if sh > h && h > 0 {
+            let mode = std::env::var("HALFOOBV").unwrap_or_default();
+            let ratio = sh.wrapping_add(h).wrapping_sub(1).wrapping_div(h);
+            let fratio = if h > 0 { sh.wrapping_div(h) } else { 0 };
+            // MEASURED: replication fires only for ratios of at least two rows per pixel
+            // (random-219 at ratio 1.2 shows none); one full box group must fit the bitmap
+            let r = match mode.as_str() {
+                "floor" => fratio.max(1),
+                _ => ratio,
+            };
+            let gate = match mode.as_str() {
+                "floor" => sh > h,
+                _ => sh >= h.wrapping_mul(2),
+            };
+            if src.h >= r && gate { src.h.wrapping_add(r) } else { 0 }
+        } else {
+            0
+        };
         let mut rect = vec![[0u8; 3]; swu.wrapping_mul(shu)];
         for ry in 0..shu {
             for rx in 0..swu {
-                let v = halftone_srcbytes(src, sxq(i32::try_from(rx).unwrap_or_default()), syq(i32::try_from(ry).unwrap_or_default()));
+                let v = halftone_srcbytes_clamp(src, sxq(i32::try_from(rx).unwrap_or_default()), syq(i32::try_from(ry).unwrap_or_default()), oobclamp);
                 if let Some(p) = rect.get_mut(ry.wrapping_mul(swu).wrapping_add(rx)) {
                     *p = [v.first().copied().unwrap_or(0), v.get(1).copied().unwrap_or(0), v.get(2).copied().unwrap_or(0)];
                 }
