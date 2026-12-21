@@ -1597,6 +1597,19 @@ impl Gdi {
             }
         };
         let (sx_shrinks, sy_shrinks) = (sw > w, sh > h);
+        // MEASURED (straddle impulse decomposition): when the horizontal pixel stream
+        // terminates at the bitmap edge the straddled output is flushed without a right
+        // neighbor — outputs whose footprint holds no in-bounds coverage are zero-written
+        // and drop out of the unsharp neighborhood entirely (oracle 95 = 0.5 - (0.5-1)/4)
+        let xvalid: Vec<bool> = if sx_shrinks {
+            (0..usize::try_from(w).unwrap_or_default()).map(|ox| xw.get(ox).map(|ws| ws.iter().any(|&(rx, wv)| {
+                if wv <= 0 { return false; }
+                let xx = sxq(rx);
+                xx >= 0 && xx < src.w
+            })).unwrap_or(false)).collect()
+        } else {
+            vec![true; usize::try_from(w).unwrap_or_default()]
+        };
         // MEASURED (stretch golden ht-random-*): byte 3 of 32 bpp comes out zero, not filtered
         let bytes = 3usize;
         let wi = usize::try_from(w).unwrap_or_default();
@@ -1659,7 +1672,7 @@ impl Gdi {
                     for c in 0..bytes {
                         let mut v = cell(ox, oy, c);
                         for nb in [ox.wrapping_sub(1), ox.saturating_add(1)] {
-                            if (nb != ox.wrapping_sub(1) || ox > 0) && nb < wi {
+                            if (nb != ox.wrapping_sub(1) || ox > 0) && nb < wi && xvalid.get(nb).copied().unwrap_or(false) {
                                 v = v.wrapping_add(cell(ox, oy, c).wrapping_sub(cell(nb, oy, c)) >> 3);
                             }
                         }
@@ -1706,10 +1719,13 @@ impl Gdi {
                         let mut v = cell(ox, oy, c);
                         if sx_shrinks {
                             for nb in [ox.wrapping_sub(1), ox.saturating_add(1)] {
-                                if (nb != ox.wrapping_sub(1) || ox > 0) && nb < wi {
+                                if (nb != ox.wrapping_sub(1) || ox > 0) && nb < wi && xvalid.get(nb).copied().unwrap_or(false) {
                                     v = v.wrapping_add(cell(ox, oy, c).wrapping_sub(cell(nb, oy, c)) >> shift);
                                 }
                             }
+                        }
+                        if sx_shrinks && !xvalid.get(ox).copied().unwrap_or(false) {
+                            v = 0;
                         }
                         if sy_shrinks {
                             for nb in [oy.wrapping_sub(1), oy.saturating_add(1)] {
