@@ -1698,7 +1698,32 @@ impl Gdi {
             }
         }
         let temp = Slot::new(tmp);
-        Self::paint(filled_mut(&mut self.slots, k)?, (x, y, w, h), Some((&temp, 0, 0)), rop, false)
+        // MEASURED (dest-prefill probes, random-54's oracle byte-exact): on an axis the
+        // transfer does not scale, output positions whose source column or row falls
+        // outside the bitmap are never written at all — the write rectangle clips to
+        // the in-bounds portion (a scaled axis instead filters the overrun as zeros)
+        let (mut px, mut py, mut pw, mut ph) = (x, y, w, h);
+        let (mut ox0, mut oy0) = (0i32, 0i32);
+        // MEASURED (prefill probes): the clip fires on 16bpp and 8bpp destinations —
+        // 32bpp and 4bpp write the overrun positions as zeros instead, and the vertical
+        // axis never clips (random-190's oracle zeros are written, not preserved noise)
+        let clips = matches!(dest.s.bpp, 16 | 8);
+        if clips && w == sw {
+            let lo = sx.wrapping_neg().max(0);
+            let hi = src.w.wrapping_sub(sx).min(w);
+            if hi > lo {
+                px = x.wrapping_add(lo);
+                pw = hi.wrapping_sub(lo);
+                ox0 = lo;
+            } else {
+                pw = 0;
+            }
+        }
+        if pw <= 0 || ph <= 0 {
+            hit(clause::GDI_STRETCH_HALFTONE);
+            return Ok(true);
+        }
+        Self::paint(filled_mut(&mut self.slots, k)?, (px, py, pw, ph), Some((&temp, ox0, oy0)), rop, false)
     }
 
     /// HALFTONE's mixed enlarge-and-reduce stretch (MEASURED on the impulse probes of issue
