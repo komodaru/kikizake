@@ -830,3 +830,22 @@ world で ret 0x43fdc。つまり:
 
 次の検証課題: world の型 (translation-only/scale-only/shear) と経路の対応付け、
 非恒等 world でのマグニチュード閾値の再測定 (shear ありきで world 固定)
+
+### 項目 2 — 経路選択の真の構造 (2026-12 セッション終盤 D)
+
+**fast/slow 選択は world の型ではなくジオメトリ変換 (d2xf) の存在で決まる**:
+
+- d2xf なし → 常に slow (0x43xxx) — world が恒等・平行移動・スケール・
+  シアー・回転のどれでも slow (全て実測)
+- d2xf あり → fast (0x3953a) — **恒等行列でも fast** (値ではなく存在が効く)
+- d2xf あり + 巨大座標 → slow にフォールバック (マグニチュードオーバーライド)
+- 元症例: d2xf ありだが巨大座標で slow — 構造的に説明がついた
+
+解釈: d2xf あり = ID2D1TransformedGeometry の realize — 変換込みジオメトリは
+行列 folding が自然な fast 経路を通る。なし = 素のジオメトリは常に pre-transform
+される slow 経路。つまり「slow」がデフォルトで fast は変換ジオメトリ専用の最適化
+
+**マグニチュードオーバーライドの閾値** (d2xf shear (1.2,0.3,0.4,0.9,0.1,0.2) +
+world shear での二分測定): 入力マグニチュード 433000 fast / 433500 slow —
+ただしこの値は変換係数依存で素の定数ではない。恒等変換での再測定が必要だが
+d2xf 恒等 + world 恒等のプローブで行うこと (d2xf なしでは測定にならない)
