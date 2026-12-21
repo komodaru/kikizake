@@ -854,6 +854,29 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                     *cl = true;
                 }
             }
+            // EXPERIMENT: win32k's widener appears to merge joints whose segments are short
+            // against the pen width (dense flattening vertices on tight curves emit one fan)
+            let merge16: i64 = std::env::var("WIDEMERGE").ok().and_then(|v| v.parse().ok()).unwrap_or(0);
+            let figures: Vec<(Vec<(i64, i64)>, bool)> = figures
+                .into_iter()
+                .map(|(f, cl)| {
+                    if merge16 <= 0 || f.len() < 3 {
+                        return (f, cl);
+                    }
+                    let thresh = width.saturating_mul(merge16) / 16;
+                    let mut out_f: Vec<(i64, i64)> = vec![f[0]];
+                    for i in 1..f.len() {
+                        let prev = out_f[out_f.len() - 1];
+                        let dx = f[i].0 - prev.0;
+                        let dy = f[i].1 - prev.1;
+                        let last = i == f.len() - 1;
+                        if dx * dx + dy * dy >= thresh * thresh || last {
+                            out_f.push(f[i]);
+                        }
+                    }
+                    (out_f, cl)
+                })
+                .collect();
             let mut widened: Vec<Pt> = Vec::new();
             for (f, closed) in &figures {
                 let contours = if *closed {
