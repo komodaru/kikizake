@@ -656,6 +656,42 @@ pub fn widen_open_pen(points: &[(i64, i64)], width: i64, cap: Cap, join: Join, p
     Some(figures)
 }
 
+/// widen_closed_fixed with an explicit pen ring (the transformed-ring experiments)
+pub fn widen_closed_pen(points: &[(i64, i64)], width: i64, cap: Cap, join: Join, pen: &[(i32, i32)]) -> Option<Vec<Vec<(i64, i64)>>> {
+    let width128 = i128::from(width);
+    let path = distinct(points);
+    if path.len() < 3 {
+        return Some(Vec::new());
+    }
+    let n = path.len();
+    let mut outliner = Outliner::new(width128, cap, join, pen);
+    outliner.closed = true;
+    let segs: Vec<Seg> = (0..n).filter_map(|i| Some(outliner.seg(*path.get(i)?, *path.get(ring_step(i, 1, n))?))).collect();
+    let mut figures: Vec<Vec<(i64, i64)>> = Vec::new();
+    for right in [true, false] {
+        outliner.points.clear();
+        for i in 0..n {
+            let end = ring_step(i, 1, n);
+            let (Some(before), Some(after), Some(&p)) = (segs.get(i), segs.get(end), path.get(end)) else { continue };
+            let turn = turn_sign(before.dx, before.dy, after.dx, after.dy);
+            let outer = if right { turn < 0 } else { turn > 0 };
+            outliner.join_at(p, before, after, right, outer);
+        }
+        if !right {
+            outliner.points.reverse();
+        }
+        outliner.flush();
+    }
+    for figure in outliner.out {
+        let mut converted = Vec::new();
+        for (x, y) in figure {
+            converted.push((i64::try_from(x).unwrap_or(i64::MAX), i64::try_from(y).unwrap_or(i64::MAX)));
+        }
+        figures.push(converted);
+    }
+    Some(figures)
+}
+
 /// the contours of a closed figure under a wide pen: the right side walked forward as one
 /// closed loop and the left side as another, a join at every vertex and no caps
 pub fn widen_closed_fixed(points: &[(i64, i64)], width: i64, cap: Cap, join: Join) -> Option<Vec<Vec<(i64, i64)>>> {

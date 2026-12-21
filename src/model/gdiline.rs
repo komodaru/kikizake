@@ -842,9 +842,7 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                         let iso = (sx.powi(2) + f64::from(wm[1]).powi(2)).sqrt();
                         sat_i64((f64::from(lw) * iso).round())
                     };
-                    let mut pts = q.clone();
-                    pts.push(q[0]);
-                    if let Some(contours) = super::gdiwide::widen_open_pen(&pts, dw.max(1), super::gdiwide::Cap::Round, super::gdiwide::Join::Round, &pen) {
+                    if let Some(contours) = super::gdiwide::widen_closed_pen(&q, dw.max(1), super::gdiwide::Cap::Round, super::gdiwide::Join::Round, &pen) {
                         sl.fill_wide(contours, color);
                     }
                 } else {
