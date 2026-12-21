@@ -398,7 +398,15 @@ impl<'a> Outliner<'a> {
                 }
             }
         }
-        list.sort_by(|left, right| left.0.total_cmp(&right.0));
+        if std::env::var("WEDGEORDER").as_deref() == Ok("ring") {
+            list.sort_by_key(|&(_, index)| index);
+        } else if std::env::var("WEDGEORDER").as_deref() == Ok("ringrev") {
+            list.sort_by_key(|&(_, index)| std::cmp::Reverse(index));
+        } else if std::env::var("WEDGEORDER").as_deref() == Ok("angledesc") {
+            list.sort_by(|left, right| right.0.total_cmp(&left.0));
+        } else {
+            list.sort_by(|left, right| left.0.total_cmp(&right.0));
+        }
         for (_, index) in list {
             self.pen_at(p, index);
         }
@@ -508,7 +516,14 @@ impl<'a> Outliner<'a> {
             self.points.push(p);
             if self.join == Join::Round && self.cap == Cap::Flat {
                 self.push(p, sb);
-                self.wedge(p, sb, sa, false, false);
+                match std::env::var("WIDEWEDGE").as_deref() {
+                    Ok("swap") => self.wedge(p, sa, sb, false, false),
+                    Ok("inc") => self.wedge(p, sb, sa, true, true),
+                    Ok("inca") => self.wedge(p, sb, sa, true, false),
+                    Ok("incb") => self.wedge(p, sb, sa, false, true),
+                    Ok("none") => {},
+                    _ => self.wedge(p, sb, sa, false, false),
+                }
                 self.push(p, sa);
                 self.points.push(p);
             }
