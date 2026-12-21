@@ -372,14 +372,26 @@ impl Slot {
         }
         if dy.saturating_abs().saturating_mul(2) < dx.saturating_abs() {
             // shallow: the integer line between the ends rounded as LPtoDP rounds them,
-            // its end pixel lit (MEASURED: rows tile exactly as the cosmetic line, plus
-            // the final pixel — fracmirror-26 row comparison)
+            // its end pixel lit; the half-steps ALWAYS go away from the start, whichever
+            // way the line runs (MEASURED: xfprobe xf4 — the step column takes the tie in
+            // both slope directions, unlike the cosmetic line's direction-dependent tie)
             // rounded as LPtoDP rounds: (fix + 8) floored by 16 — halves toward positive infinity
             let rd = |v: i64| i32::try_from((v + 8).div_euclid(16)).unwrap_or(i32::MAX / 2);
             let ra = (rd(p0.0), rd(p0.1));
             let rb = (rd(p1.0), rd(p1.1));
-            self.line(ra, rb)?;
-            self.plot(rb.0, rb.1, color);
+            let (dx, dy) = (rb.0 - ra.0, rb.1 - ra.1);
+            let (adx, ady) = (dx.abs(), dy.abs());
+            let (sx, sy) = (dx.signum(), dy.signum());
+            let xmajor = adx >= ady;
+            let (len, minor) = if xmajor { (adx, ady) } else { (ady, adx) };
+            let v = self.solid_color(color);
+            for i in 0..len {
+                // minor offset round(i * minor / len), the half always away from the start
+                let m = (2 * i * minor + len) / (2 * len);
+                let (x, y) = if xmajor { (ra.0 + sx * i, ra.1 + sy * m) } else { (ra.0 + sx * m, ra.1 + sy * i) };
+                self.plot(x, y, v);
+            }
+            self.plot(rb.0, rb.1, v);
             return Ok(true);
         }
         // the width-1 hobby diamond in logical 28.4, vertices through the matrix
