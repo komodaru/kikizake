@@ -2850,7 +2850,20 @@ fn opacity_mask_basis(src: [f32; 4], dst: [f32; 4], world: &M, [w, h]: [f32; 2])
     // Normalize only after the world transform has applied the target DPI.
     let [a, b, c, d, x, y] = mul(&[sx, 0.0, 0.0, sy, tx, ty], world);
     let [a, b, c, d, x, y] = inverse_matrix(&[w * a, w * b, h * c, h * d, x, y])?;
-    Some([(a + x) - x, (b + y) - y, (c + x) - x, (d + y) - y, x, y])
+    // The walker coefficients are the plane-equation fit over the triangle's
+    // vertex attributes (WARP's SetupTriangleAttrSSE): the vertices evaluate at
+    // unit positions with the sampler's accumulation order — (a*x + c*y) + t —
+    // and the y coefficient is the difference of the two attribute deltas, so
+    // its cancellation deviates further than the x coefficient's single
+    // subtraction (measured bit-exact against the captured attribute values).
+    let fit = |p: f32, q: f32, t: f32| {
+        let dv10 = (p + t) - t;
+        let dv20 = ((p + q) + t) - t;
+        (dv10, dv20 - dv10)
+    };
+    let (na, nc) = fit(a, c, x);
+    let (nb, nd) = fit(b, d, y);
+    Some([na, nb, nc, nd, x, y])
 }
 
 fn opacity_mask_sample(bmp: &Bitmap, map: MaskMap, x: usize, y: usize) -> f32 {
