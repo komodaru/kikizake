@@ -450,7 +450,7 @@ fn halftone_destbytes_ms(dest: &Surf, bytes: [u8; 3], x: i32, y: i32, mono_src: 
             let lim = lum(t, t, t);
             // EXPERIMENT: mono-source intermediate grays obey the gap law — pipeline
             // midpoints are effectively lighter than their byte
-            if mono_src && r == g && g == b && r != 0 && r != 255 {
+            if mono_src && r == g && g == b && r != 0 && r != 255 && std::env::var("MONOGAP").is_ok() {
                 return u32::from(i32::from(t).wrapping_sub(i32::from(r)) < mono_gap_offset(r));
             }
             u32::from(s >= lim)
@@ -1842,6 +1842,30 @@ impl Gdi {
         let yw = halftone_axis(sh, sample_h);
         let swi = usize::try_from(sample_w).unwrap_or_default();
         let shi = usize::try_from(sample_h).unwrap_or_default();
+        // MEASURED (mixed prefill probes): on 1/8/16 bpp destinations an output of the
+        // shrinking axis whose box footprint reaches outside the bitmap is never written —
+        // the run of touched rows or columns simply stays the destination's original bytes;
+        // 4/24/32 bpp write those positions with the phantom read as zero instead
+        let suppress = matches!(dest.s.bpp, 1 | 8 | 16);
+        let footprint_valid = |ws: &Vec<(i32, i64)>, sq: &dyn Fn(i32) -> i32, dim: i32| {
+            ws.iter().all(|&(r, wv)| {
+                if wv <= 0 {
+                    return true;
+                }
+                let q = sq(r);
+                q >= 0 && q < dim
+            })
+        };
+        let xwrite: Vec<bool> = if suppress && sw > sample_w {
+            (0..swi).map(|i| xw.get(i).map(|ws| footprint_valid(ws, &sxq, src.w)).unwrap_or(false)).collect()
+        } else {
+            vec![true; swi]
+        };
+        let ywrite: Vec<bool> = if suppress && sh > sample_h {
+            (0..shi).map(|i| yw.get(i).map(|ws| footprint_valid(ws, &syq, src.h)).unwrap_or(false)).collect()
+        } else {
+            vec![true; shi]
+        };
         // the source rectangle copied to memory-order channel triples: the mild native case
         // (no axis halved or capped while the area shrinks) despeckles exact checkers first
         let (swu, shu) = (usize::try_from(sw).unwrap_or_default(), usize::try_from(sh).unwrap_or_default());
@@ -1979,7 +2003,29 @@ impl Gdi {
             }
         }
         let temp = Slot::new(tmp);
-        Self::paint(filled_mut(&mut self.slots, k)?, (x, y, w, h), Some((&temp, 0, 0)), rop, false)
+        // MEASURED (mixed prefill probes): on 1/8/16 bpp destinations the output run whose
+        // shrinking-axis box footprint reaches outside the bitmap is never written — the
+        // write rectangle clips to the valid output interval (contiguous at the edges)
+        let clip = |valid: &[bool], taps: &[Vec<(i32, i64)>], n: i32, axis_shrinks: bool| -> (i32, i32) {
+            if !axis_shrinks {
+                return (0, n);
+            }
+            let ok = |o: usize| taps.get(o).and_then(|ts| ts.first()).map(|&(r, _)| valid.get(usize::try_from(r).unwrap_or_default()).copied().unwrap_or(false)).unwrap_or(true);
+            let first = (0..usize::try_from(n).unwrap_or_default()).find(|&o| ok(o));
+            let last = (0..usize::try_from(n).unwrap_or_default()).rev().find(|&o| ok(o));
+            match (first, last) {
+                (Some(f), Some(l)) => (i32::try_from(f).unwrap_or_default(), i32::try_from(l).unwrap_or_default().wrapping_add(1)),
+                _ => (0, 0),
+            }
+        };
+        let (xlo, xhi) = clip(&xwrite, &xt, w, sw > sample_w);
+        let (ylo, yhi) = clip(&ywrite, &yt, h, sh > sample_h);
+        let (pw, ph) = (xhi.wrapping_sub(xlo), yhi.wrapping_sub(ylo));
+        if pw <= 0 || ph <= 0 {
+            hit(clause::GDI_STRETCH_HALFTONE);
+            return Ok(true);
+        }
+        Self::paint(filled_mut(&mut self.slots, k)?, (x.wrapping_add(xlo), y.wrapping_add(ylo), pw, ph), Some((&temp, xlo, ylo)), rop, false)
     }
 
     /// PatBlt (src None) and BitBlt into slot `k`

@@ -2871,22 +2871,25 @@ fn opacity_mask_sample(bmp: &Bitmap, map: MaskMap, x: usize, y: usize) -> f32 {
             (u * w - 0.5, v * h - 0.5)
         }
         MaskMap::NormalizedFilteredV([a, b, c, d, tx, ty], [xa, ya, u0, v0]) => {
-            let _ = (tx, ty);
-            let steps = y as i64 - ya as i64;
-            let (mut ub, mut vb) = (u0, v0);
-            for _ in 0..steps.abs() {
-                if steps > 0 {
-                    ub += c;
-                    vb += d;
-                } else {
-                    ub -= c;
-                    vb -= d;
-                }
+            let _ = (xa, ya, u0, v0);
+            // WARP's scan conversion walks the attributes incrementally: the row walker
+            // carries the y coefficient and translation from the target origin down the
+            // scanlines, each scanline start adds the half-step x contribution, and the
+            // x walker accumulates the coefficient per pixel on the full coordinate
+            // (d2dlimits opacity-mask-filtered-nearest sweep: rows split below their
+            // ties uniformly and the column spacing matches the accumulation noise).
+            let mut rowu = 0.5 * c + tx;
+            let mut rowv = 0.5 * d + ty;
+            for _ in 0..(y as i64) {
+                rowu += c;
+                rowv += d;
             }
-            let (x, _) = device_pixel_center(x, y);
-            let dx = x - xa;
-            let u = dx * a + ub;
-            let v = dx * b + vb;
+            let mut u = rowu + 0.5 * a;
+            let mut v = rowv + 0.5 * b;
+            for _ in 0..(x as i64) {
+                u += a;
+                v += b;
+            }
             let [w, h] = bmp.pixel_size();
             (u * w - 0.5, v * h - 0.5)
         }
@@ -2894,17 +2897,13 @@ fn opacity_mask_sample(bmp: &Bitmap, map: MaskMap, x: usize, y: usize) -> f32 {
     // The sampler uses eight fractional bits. It selects vertical rounding from
     // the height and the row width in bytes, rounded up to a multiple of four.
     let position = |coord: f32, round: bool| {
-        if std::env::var("KZNE").is_ok() {
-            // EXPERIMENT: the hardware extraction converts the whole scaled texel
-            // coordinate — texel = fixed sar 8, weight = fixed and 255
-            let scaled = coord * 256.0;
-            let fixed = if round { scaled.round_ties_even() } else { scaled.floor() } as i64;
-            return ((fixed >> 8) as i64, (fixed & 0xff) as u32);
-        }
-        let texel = coord.floor();
-        let weight = (coord - texel) * 256.0;
-        let weight = if round { (weight - 0.5).ceil() } else { weight.floor() };
-        (texel as i64, weight as u32)
+        // The sampler converts the whole scaled texel coordinate in one fixed-point
+        // quantization — texel = fixed sar 8, weight = fixed and 255 — matching the
+        // cvtps2dq extraction of the WARP shader (nearest-even for the round variant,
+        // truncation for the floor variant).
+        let scaled = coord * 256.0;
+        let fixed = if round { scaled.round_ties_even() } else { scaled.floor() } as i64;
+        ((fixed >> 8) as i64, (fixed & 0xff) as u32)
     };
     let [round_x, round_y] = opacity_mask_weight_rounding(bmp);
     let (i, fx) = position(u, round_x);
