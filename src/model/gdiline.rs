@@ -271,7 +271,12 @@ fn sat_i32(v: f64) -> i32 {
 
 /// a 28.4 coordinate rounded to the nearest whole pixel, halves up
 fn snap_pixel(v: i64) -> i64 {
-    v.wrapping_add(8).div_euclid(16).wrapping_mul(16)
+    match std::env::var("WIDESNAP").as_deref() {
+        Ok("floor") => v.div_euclid(16).wrapping_mul(16),
+        Ok("ceil") => v.wrapping_add(15).div_euclid(16).wrapping_mul(16),
+        Ok("half") => v.wrapping_add(8).div_euclid(16).wrapping_mul(16).wrapping_sub(8),
+        _ => v.wrapping_add(8).div_euclid(16).wrapping_mul(16),
+    }
 }
 
 
@@ -746,6 +751,26 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
         let Some((d, from)) = super::gdixform::device_op(&mut sl.ext.map, pos, op)? else {
             return Err(Fail::Unmodeled(open::GDI_MAP_DRAW));
         };
+        if t0 == "lineto" && matches!(sl.ext.pen, Pen::Ext { .. }) && std::env::var("WIDEGEO").is_ok() {
+            // EXPERIMENT: geometric pens through the page transform, widened in device space
+            // with the pen vertices scaled by the matrix (the wide_transformed machinery)
+            let to = (low32(n(op, 2)?), low32(n(op, 3)?));
+            let from = pos;
+            let is_geo = matches!(sl.ext.pen, Pen::Ext { style, .. } if style & 0x10000 != 0);
+            if is_geo {
+                let width = match sl.ext.pen {
+                    Pen::Ext { width, .. } => width,
+                    _ => 1,
+                };
+                let m = sl_matrix(sl)?;
+                let (p0, p1) = (sl.ext.map.lp_to_fix(from)?, sl.ext.map.lp_to_fix(to)?);
+                if sl.wide_transformed(width, m, p0, p1, match sl.ext.pen { Pen::Ext { color, .. } => color, _ => 0 }, false)? {
+                    sl.ext.pos = to;
+                    out.push("ret 1".into());
+                    return Ok(true);
+                }
+            }
+        }
         // MEASURED (xform fracmirror-*, draw-45, fracclip-*): a pen of width 1 follows the
         // mapping's x stretch alone: thin while x shrinks or stays (y magnified 3 times or not),
         // wide when x doubles or more (y-major lines 2 or 3 pixels across, x-major ones still
