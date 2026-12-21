@@ -101,14 +101,12 @@ blend	64	gradtri-fmt-9
 d2dlimits	32	fill-gradient-overflow-fitted-linear
 d2dlimits	32	fill-gradient-overflow-fitted-radial
 d2dlimits	32	opacity-mask-filtered-affine-boundary-control
-d2dlimits	32	opacity-mask-filtered-affine-fractional-scale-off-grid-control
 d2dlimits	32	opacity-mask-filtered-affine-nearest-boundary-control
 d2dlimits	32	opacity-mask-filtered-color-bounds-cutoff-control
 d2dlimits	32	opacity-mask-filtered-dpi-phase-shear-default-destination
 d2dlimits	64	fill-gradient-overflow-fitted-linear
 d2dlimits	64	fill-gradient-overflow-fitted-radial
 d2dlimits	64	opacity-mask-filtered-affine-boundary-control
-d2dlimits	64	opacity-mask-filtered-affine-fractional-scale-off-grid-control
 d2dlimits	64	opacity-mask-filtered-affine-nearest-boundary-control
 d2dlimits	64	opacity-mask-filtered-color-bounds-cutoff-control
 d2dlimits	64	opacity-mask-filtered-dpi-phase-shear-default-destination
