@@ -274,6 +274,7 @@ struct Outliner<'a> {
     pen: &'a [(i32, i32)],
     round_round: bool,
     round_join_sides: bool,
+    closed: bool,
     max_x: i128,
     points: Vec<Pt>,
     out: Vec<Vec<Pt>>,
@@ -289,6 +290,7 @@ impl<'a> Outliner<'a> {
             pen,
             round_round: cap == Cap::Round && join == Join::Round,
             round_join_sides: join == Join::Round && cap != Cap::Flat,
+            closed: false,
             max_x,
             points: Vec::new(),
             out: Vec::new(),
@@ -337,6 +339,25 @@ impl<'a> Outliner<'a> {
         while k != b {
             self.pen_at(p, k);
             k = ring_step(k, 1, n);
+        }
+        if include_b {
+            self.pen_at(p, b);
+        }
+    }
+
+    /// the ring walked backwards from a down to b: the intermediate vertices in decreasing
+    /// index order, endpoints per the flags — EXPERIMENT for the left contour's outer joins
+    fn walk_rev(&mut self, p: Pt, a: usize, b: usize, include_a: bool, include_b: bool) {
+        if include_a {
+            self.pen_at(p, a);
+        }
+        if a != b {
+            let n = self.pen.len();
+            let mut k = ring_step(a, n.wrapping_sub(1), n);
+            while k != b {
+                self.pen_at(p, k);
+                k = ring_step(k, n.wrapping_sub(1), n);
+            }
         }
         if include_b {
             self.pen_at(p, b);
@@ -455,7 +476,22 @@ impl<'a> Outliner<'a> {
                         let q = vertex(self.pen, db);
                         let steep = after.dy.saturating_abs() > after.dx.saturating_abs();
                         let include = !right && steep && q.0.saturating_abs() == self.max_x && mul(q.0, q.1) <= 0;
-                        self.walk(p, da, db, false, include);
+                        if !right && self.closed && std::env::var("WIDEREV").is_ok() {
+                            if std::env::var("WIDEREVX").is_ok() {
+                                // EXPERIMENT: walk one ring vertex further past db
+                                let n = self.pen.len();
+                                let dbx = ring_step(db, n.wrapping_sub(1), n);
+                                self.walk_rev(p, da, dbx, false, false);
+                            } else if std::env::var("WIDEREVC").is_ok() {
+                                self.walk_rev(p, da, db, false, include);
+                            } else {
+                                let ia = std::env::var("WIDEREVINC").is_ok();
+                                let ib = std::env::var("WIDEREVINCB").is_ok();
+                                self.walk_rev(p, da, db, ia, ib);
+                            }
+                        } else {
+                            self.walk(p, da, db, false, include);
+                        }
                     } else {
                         let anti = sa.0 == neg(sb.0) && sa.1 == neg(sb.1);
                         self.wedge(p, sa, sb, !anti, !anti);
@@ -606,6 +642,7 @@ pub fn widen_closed_fixed(points: &[(i64, i64)], width: i64, cap: Cap, join: Joi
     let n = path.len();
     // the ring closes: segment i runs pi -> p(i+1 mod n)
     let mut outliner = Outliner::new(width128, cap, join, pen);
+    outliner.closed = true;
     let segs: Vec<Seg> = (0..n).filter_map(|i| Some(outliner.seg(*path.get(i)?, *path.get(ring_step(i, 1, n))?))).collect();
     let mut figures: Vec<Vec<(i64, i64)>> = Vec::new();
     for right in [true, false] {
