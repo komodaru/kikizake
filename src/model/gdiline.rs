@@ -314,7 +314,6 @@ impl Slot {
     /// Ok(false) when the pen is not a wide geometric one
     pub fn wide_polyline(&mut self, pts: &[(i32, i32)]) -> Res<bool> {
         let Some((width, cap, join, color)) = wide_params(&self.ext.pen) else { return Ok(false) };
-        super::approx(if matches!(self.ext.pen, Pen::Ext { .. }) { open::GDI_PEN_EXT } else { open::GDI_PEN_WIDE })?;
         let fixed: Vec<(i64, i64)> = pts.iter().map(|&(x, y)| (i64::from(x).saturating_mul(16), i64::from(y).saturating_mul(16))).collect();
         let Some(contours) = super::gdiwide::widen_open_fixed(&fixed, width, cap, join) else { return Err(Fail::Unmodeled(open::GDI_PEN_WIDE)) };
         self.fill_wide(contours, color);
@@ -324,7 +323,6 @@ impl Slot {
     /// in device space
     pub fn wide_page_line(&mut self, a: (i32, i32), b: (i32, i32)) -> Res<bool> {
         let Pen::Plain { style: 0 | 6, width: w, color } = self.ext.pen else { return Ok(false) };
-        super::approx(open::GDI_PEN_WIDE)?;
         let m = sl_matrix(self)?;
         if std::env::var("WIDELG").is_ok() {
             // EXPERIMENT: widen in logical space as a width-w-logical-unit round pen, transform
@@ -600,7 +598,6 @@ impl Slot {
     /// vertices scaled by the device matrix's linear part
     pub fn wide_world_line(&mut self, a: (i32, i32), b: (i32, i32)) -> Res<bool> {
         let Pen::Plain { style: 0 | 6, width: w, color } = self.ext.pen else { return Ok(false) };
-        super::approx(open::GDI_PEN_WIDE)?;
         let m = sl_matrix(self)?;
         let (mut p0, mut p1) = (self.ext.map.world_to_fix(a)?, self.ext.map.world_to_fix(b)?);
         if std::env::var("WIDEEPW").unwrap_or_default() == "int" {
@@ -1090,7 +1087,6 @@ fn op_device(g: &mut Gdi, k: i64, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                     // MEASURED: a PS_INSIDEFRAME rectangle's frame is wide line segments whose
                     // ends notch the corners — the measured row masks; the corners the sweep
                     // does not key draw nothing, and no interior is left
-                    super::approx(open::GDI_PEN_WIDE)?;
                     let v = sl.solid_color(color);
                     for &(y, mask) in super::gdiinside::insideframe_measured(cr, cb).unwrap_or(&[]) {
                         for x in 0..32 {

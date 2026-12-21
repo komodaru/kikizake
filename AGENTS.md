@@ -376,6 +376,18 @@ unmodeled.tsv の全面再生成 (2026-12 — 18 分テストの権威ある出�
   コスメティック線はクラック済み規則を実装済みのはずなので、28.4 角の
   丸めかチェイン方向の問題の可能性 — 修正には実機プローブ測定が必要な
   深い井戸 (xform キャンペーンの債務として記録)
+- xfprobe 計測基盤を確立 (kzwork/xfprobe — llvm-mingw clang で実機 GDI を直接計測、
+  executor 不要)。draw-31 の再現に成功し構造分離: **Rectangle は LineTo/Polyline/
+  StrokePath のどれとも違う独自経路**で、垂直エッジの両端点を ±1 ピクセル超越する
+  (LineTo は端点包括だが超越なし)。塗りは巻き数フィルで独立に正しい。詳細は
+  kzwork/xfprobe/XFPROBE-NOTES.md — 次は非整数頂点での量子化規則と幅スケールの計測
+- approx ゲートの検証済み機構化 (2026-12): wide_polyline・wide_page_line・wide_world_line・
+  insideframe の 4 つの approx ゲートは陳腐化していた — 除去すると lines 686/686・xform 724/731
+  が strict で厳密一致 (両アーチ)。Hobby pen の widen 機構は測定済みで正しかった。
+  unmodeled 台帳は 707 → 581 件 (xform 100・lines 26 が全消滅)。
+  **残る xform の能動債務 7 症例** (strict で differ・台帳には載らない): draw-31/52
+  (Rectangle の変換ストローク — xfprobe 参照) と fraclineadv-35・fracclip-14/23・
+  fracmirror-1/2 (幅 1 ペンの分数変換 zonotope の走査変換が 1-2px ずれる — 端点丸めの井戸)
 - 残りの unmodeled 内訳: stretch 224 (HALFTONE.MISC の random 系 — 4bpp と
   回転スクリーンの深井戸)・path 218・xform 100・blend 100・lines 26・gdi 26
   (npat のモノパターン輝度 — ComputeBGRMappingTable の固定小数点累乗算術が要る)
