@@ -18,6 +18,19 @@ const TEST: i128 = TEST_INITIAL << ADDITIONAL_SHIFT;
 /// box's corner takes GDI's 64 bit one (clean-room note; region edge-5 differs with this one)
 const MAX_SIZE: i128 = 0x4000 + 16;
 
+/// EXPERIMENT: widen-internal flatten tolerance scaling (KIKIZAKE_BEZTOL, percent of TEST —
+/// 100 = the measured FlattenPath tolerance). Default 100, so inert unless set.
+static TEST_SCALE: std::sync::atomic::AtomicI64 = std::sync::atomic::AtomicI64::new(100);
+pub fn set_test_scale(v: i64) {
+    TEST_SCALE.store(v, std::sync::atomic::Ordering::Relaxed);
+}
+fn test_initial() -> i128 {
+    TEST_INITIAL * i128::from(TEST_SCALE.load(std::sync::atomic::Ordering::Relaxed)) / 100
+}
+fn test_scaled() -> i128 {
+    TEST * i128::from(TEST_SCALE.load(std::sync::atomic::Ordering::Relaxed)) / 100
+}
+
 #[derive(Clone, Copy, Debug)]
 struct Basis {
     e0: i128,
@@ -92,7 +105,7 @@ pub(super) fn flatten_reporting_large(p: [(i32, i32); 4], on_large: impl FnOnce(
     let mut y = Basis::new(py);
     let mut steps: u128 = 1;
     let mut shift = 0;
-    while x.error() > TEST_INITIAL << shift || y.error() > TEST_INITIAL << shift {
+    while x.error() > test_initial() << shift || y.error() > test_initial() << shift {
         shift += 2;
         x.lazy_halve(shift);
         y.lazy_halve(shift);
@@ -110,12 +123,12 @@ pub(super) fn flatten_reporting_large(p: [(i32, i32); 4], on_large: impl FnOnce(
         if steps == 0 {
             return out;
         }
-        if x.error().max(y.error()) > TEST {
+        if x.error().max(y.error()) > test_scaled() {
             x.halve();
             y.halve();
             steps <<= 1;
         }
-        while steps & 1 == 0 && x.parent_error_by4() <= TEST >> 2 && y.parent_error_by4() <= TEST >> 2 {
+        while steps & 1 == 0 && x.parent_error_by4() <= test_scaled() >> 2 && y.parent_error_by4() <= test_scaled() >> 2 {
             x.double();
             y.double();
             steps >>= 1;

@@ -836,7 +836,12 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
                     super::gdiline::Pen::Ext { .. } | super::gdiline::Pen::Null => return Err(Fail::Unmodeled(open::GDI_PATH_WIDEN)),
                 },
             };
+            // EXPERIMENT: the widener may flatten curves at a different tolerance than
+            // FlattenPath — scale the HFD32 error test while flattening for widening
+            let beztol: i64 = std::env::var("KIKIZAKE_BEZTOL").ok().and_then(|v| v.parse().ok()).unwrap_or(100);
+            super::bezier::set_test_scale(beztol);
             let flat = flatten(p)?;
+            super::bezier::set_test_scale(100);
             // split into figures at the moves, the close flag on a figure's last point
             let mut figures: Vec<(Vec<(i64, i64)>, bool)> = Vec::new();
             for q in &flat {

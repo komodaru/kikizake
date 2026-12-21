@@ -779,7 +779,15 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
             let (w, e) = (sl.ext.map.wext.0.unsigned_abs(), sl.ext.map.ve_points().0.unsigned_abs());
             let (wy, ey) = (sl.ext.map.wext.1.unsigned_abs(), sl.ext.map.ve_points().1.unsigned_abs());
             let gm_wide = std::env::var("WIDEGM").is_ok() && ey.saturating_mul(e) > wy.saturating_mul(w);
-            let gate = if std::env::var("WIDEGM").is_ok() { gm_wide } else { e > w };
+            // MEASURED (xform fracmirror-*): the width-1 pen stays cosmetic while x stretches
+            // less than √2 (5/4 measured thin, 3/2 wide) — the same threshold as the world
+            // transform's (GDI.MAP.DRAWADV); WIDEGATE=any|never overrides for measurement
+            let sqrt_wide = e.saturating_mul(e) > w.saturating_mul(w).saturating_mul(2);
+            let gate = match std::env::var("WIDEGATE").as_deref() {
+                Ok("any") => e > w,
+                Ok("never") => false,
+                _ => if std::env::var("WIDEGM").is_ok() { gm_wide } else { sqrt_wide },
+            };
             if gate && std::env::var("WIDENEVER").is_err() {
                 let to = (low32(n(op, 2)?), low32(n(op, 3)?));
                 let from = pos;
