@@ -1,0 +1,9 @@
+case cw3
+dib 0 32 32 8
+extpen 0 0x10000 3 #ffffff
+beginpath 0
+polygon 0 6 6 22 6 6 18
+endpath 0
+widen 0
+getpath 0
+end

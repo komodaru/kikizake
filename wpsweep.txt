@@ -1,0 +1,140 @@
+case p20x0
+dib 0 96 96 8
+extpen 0 0x10000 3 #ffffff
+beginpath 0
+moveto 0 40 40
+lineto 0 60 40
+endpath 0
+widen 0
+getpath 0
+end
+case p20x5
+dib 0 96 96 8
+extpen 0 0x10000 3 #ffffff
+beginpath 0
+moveto 0 40 40
+lineto 0 60 45
+endpath 0
+widen 0
+getpath 0
+end
+case p20x10
+dib 0 96 96 8
+extpen 0 0x10000 3 #ffffff
+beginpath 0
+moveto 0 40 40
+lineto 0 60 50
+endpath 0
+widen 0
+getpath 0
+end
+case p20x15
+dib 0 96 96 8
+extpen 0 0x10000 3 #ffffff
+beginpath 0
+moveto 0 40 40
+lineto 0 60 55
+endpath 0
+widen 0
+getpath 0
+end
+case p20x20
+dib 0 96 96 8
+extpen 0 0x10000 3 #ffffff
+beginpath 0
+moveto 0 40 40
+lineto 0 60 60
+endpath 0
+widen 0
+getpath 0
+end
+case p20x25
+dib 0 96 96 8
+extpen 0 0x10000 3 #ffffff
+beginpath 0
+moveto 0 40 40
+lineto 0 60 65
+endpath 0
+widen 0
+getpath 0
+end
+case p15x20
+dib 0 96 96 8
+extpen 0 0x10000 3 #ffffff
+beginpath 0
+moveto 0 40 40
+lineto 0 55 60
+endpath 0
+widen 0
+getpath 0
+end
+case p10x20
+dib 0 96 96 8
+extpen 0 0x10000 3 #ffffff
+beginpath 0
+moveto 0 40 40
+lineto 0 50 60
+endpath 0
+widen 0
+getpath 0
+end
+case p5x20
+dib 0 96 96 8
+extpen 0 0x10000 3 #ffffff
+beginpath 0
+moveto 0 40 40
+lineto 0 45 60
+endpath 0
+widen 0
+getpath 0
+end
+case p0x20
+dib 0 96 96 8
+extpen 0 0x10000 3 #ffffff
+beginpath 0
+moveto 0 40 40
+lineto 0 40 60
+endpath 0
+widen 0
+getpath 0
+end
+case p21x28
+dib 0 96 96 8
+extpen 0 0x10000 3 #ffffff
+beginpath 0
+moveto 0 40 40
+lineto 0 61 68
+endpath 0
+widen 0
+getpath 0
+end
+case p51x12
+dib 0 96 96 8
+extpen 0 0x10000 3 #ffffff
+beginpath 0
+moveto 0 40 40
+lineto 0 91 52
+endpath 0
+widen 0
+getpath 0
+end
+case p51x-12
+dib 0 96 96 8
+extpen 0 0x10000 3 #ffffff
+beginpath 0
+moveto 0 40 40
+lineto 0 91 28
+endpath 0
+widen 0
+getpath 0
+end
+case p21x-28
+dib 0 96 96 8
+extpen 0 0x10000 3 #ffffff
+beginpath 0
+moveto 0 40 40
+lineto 0 61 12
+endpath 0
+widen 0
+getpath 0
+end

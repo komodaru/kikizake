@@ -1499,8 +1499,12 @@ impl Gdi {
         let (y, h) = if h < 0 { (y.wrapping_add(h).wrapping_add(1), h.wrapping_neg()) } else { (y, h) };
         let (sx, sw) = if sw < 0 { (sx.wrapping_add(sw).wrapping_add(1), sw.wrapping_neg()) } else { (sx, sw) };
         let (sy, sh) = if sh < 0 { (sy.wrapping_add(sh).wrapping_add(1), sh.wrapping_neg()) } else { (sy, sh) };
-        let sxq = |i: i32| sx.wrapping_add(if flipx { sw.wrapping_sub(1).wrapping_sub(i) } else { i });
-        let syq = |i: i32| sy.wrapping_add(if flipy { sh.wrapping_sub(1).wrapping_sub(i) } else { i });
+        // MEASURED (flip vertical mapping probes): a mirrored transfer is the unflipped
+        // pipeline's output sequence reversed — source reads are never index-reversed;
+        // the flip reverses the weight arrays below instead (exact for replication, and
+        // difference-symmetric for the unsharp neighborhoods)
+        let sxq = |i: i32| sx.wrapping_add(i);
+        let syq = |i: i32| sy.wrapping_add(i);
         hit(clause::GDI_STRETCH_HALFTONE);
         let mixed = (w > sw && sh > h) || (h > sh && sw > w);
         if mixed {
@@ -1515,8 +1519,14 @@ impl Gdi {
             }
             return self.stretch_halftone_mixed(k, x, y, w, h, ks, sx, sy, sw, sh, rop, flipx, flipy);
         }
-        let xw = halftone_axis(sw, w);
-        let yw = halftone_axis(sh, h);
+        let mut xw = halftone_axis(sw, w);
+        let mut yw = halftone_axis(sh, h);
+        if flipx {
+            xw.reverse();
+        }
+        if flipy {
+            yw.reverse();
+        }
         // MEASURED (htexp probe): exact two-by-two checkers of the source are despeckled to
         // their means before any scaling — a 2x2 checker expanded 6x comes out a uniform
         // mean, not replicated samples

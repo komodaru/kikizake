@@ -2894,6 +2894,13 @@ fn opacity_mask_sample(bmp: &Bitmap, map: MaskMap, x: usize, y: usize) -> f32 {
     // The sampler uses eight fractional bits. It selects vertical rounding from
     // the height and the row width in bytes, rounded up to a multiple of four.
     let position = |coord: f32, round: bool| {
+        if std::env::var("KZNE").is_ok() {
+            // EXPERIMENT: the hardware extraction converts the whole scaled texel
+            // coordinate — texel = fixed sar 8, weight = fixed and 255
+            let scaled = coord * 256.0;
+            let fixed = if round { scaled.round_ties_even() } else { scaled.floor() } as i64;
+            return ((fixed >> 8) as i64, (fixed & 0xff) as u32);
+        }
         let texel = coord.floor();
         let weight = (coord - texel) * 256.0;
         let weight = if round { (weight - 0.5).ceil() } else { weight.floor() };
