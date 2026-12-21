@@ -1798,8 +1798,10 @@ impl Gdi {
     fn stretch_halftone_mixed(&mut self, k: usize, x: i32, y: i32, w: i32, h: i32, ks: usize, sx: i32, sy: i32, sw: i32, sh: i32, rop: u32, flipx: bool, flipy: bool) -> Res<bool> {
         let dest = filled(&self.slots, k)?;
         let src = &filled(&self.slots, ks)?.s;
-        let sxq = |i: i32| sx.wrapping_add(if flipx { sw.wrapping_sub(1).wrapping_sub(i) } else { i });
-        let syq = |i: i32| sy.wrapping_add(if flipy { sh.wrapping_sub(1).wrapping_sub(i) } else { i });
+        // MEASURED (mixed flip probes): mirrored mixed transfers are the unflipped output
+        // sequence reversed, byte-exact — reads stay unflipped, the output-side indices flip
+        let sxq = |i: i32| sx.wrapping_add(i);
+        let syq = |i: i32| sy.wrapping_add(i);
         let bytes = 3usize;
         let (dest_bpp, dest_f565, dest_pal) = (dest.s.bpp, dest.s.f565, dest.s.pal.clone());
         let mut tmp = Surf::new(w, h, dest_bpp, dest_f565, true, dest_pal);
@@ -1816,15 +1818,17 @@ impl Gdi {
             for oy in 0..hi {
                 for ox in 0..wi {
                     let o32 = |v: usize| i32::try_from(v).unwrap_or_default();
+                    let cx = if flipx { wi.wrapping_sub(1).wrapping_sub(ox) } else { ox };
+                    let cy = if flipy { hi.wrapping_sub(1).wrapping_sub(oy) } else { oy };
                     let xi = if w > sw {
-                        o32(ox).wrapping_mul(2).wrapping_add(1).wrapping_mul(sw).wrapping_sub(1).checked_div(w.wrapping_mul(2)).unwrap_or_default()
+                        o32(cx).wrapping_mul(2).wrapping_add(1).wrapping_mul(sw).wrapping_sub(1).checked_div(w.wrapping_mul(2)).unwrap_or_default()
                     } else {
-                        (o32(ox).wrapping_add(1).wrapping_mul(2).wrapping_mul(sw).wrapping_sub(w)).checked_div(w.wrapping_mul(2)).unwrap_or_default()
+                        (o32(cx).wrapping_add(1).wrapping_mul(2).wrapping_mul(sw).wrapping_sub(w)).checked_div(w.wrapping_mul(2)).unwrap_or_default()
                     };
                     let yi = if h > sh {
-                        o32(oy).wrapping_mul(2).wrapping_add(1).wrapping_mul(sh).wrapping_sub(1).checked_div(h.wrapping_mul(2)).unwrap_or_default()
+                        o32(cy).wrapping_mul(2).wrapping_add(1).wrapping_mul(sh).wrapping_sub(1).checked_div(h.wrapping_mul(2)).unwrap_or_default()
                     } else {
-                        (o32(oy).wrapping_add(1).wrapping_mul(2).wrapping_mul(sh).wrapping_sub(h)).checked_div(h.wrapping_mul(2)).unwrap_or_default()
+                        (o32(cy).wrapping_add(1).wrapping_mul(2).wrapping_mul(sh).wrapping_sub(h)).checked_div(h.wrapping_mul(2)).unwrap_or_default()
                     };
                     let sb = halftone_srcbytes(src, sxq(xi.clamp(0, sw.wrapping_sub(1))), syq(yi.clamp(0, sh.wrapping_sub(1))));
                     tmp.set(o32(ox), o32(oy), halftone_destbytes_ms(&tmp, sb, x.wrapping_add(o32(ox)), y.wrapping_add(o32(oy)), src.bpp == 1));
@@ -1941,8 +1945,15 @@ impl Gdi {
             img = out.iter().map(|r| r.iter().map(|p| p.map(|b| i64::from(b).wrapping_mul(HALFTONE_Q.wrapping_mul(HALFTONE_Q)))).collect()).collect();
         }
         // enlarge: a single 2D sum over both axes' taps at Q^2 scale, rounded half up at the end
-        let xt = halftone_enlarge_axis(sample_w, w);
-        let yt = halftone_enlarge_axis(sample_h, h);
+        // (a mirrored transfer reverses the output sequence — the taps, not the reads)
+        let mut xt = halftone_enlarge_axis(sample_w, w);
+        let mut yt = halftone_enlarge_axis(sample_h, h);
+        if flipx {
+            xt.reverse();
+        }
+        if flipy {
+            yt.reverse();
+        }
         // the sharpened bytes, back at byte scale from the Q^2 the passes carry
         let q2 = HALFTONE_Q.wrapping_mul(HALFTONE_Q);
         let img: Vec<Vec<[i64; 4]>> = img.iter().map(|r| r.iter().map(|p| p.map(|b| b.checked_div(q2).unwrap_or_default())).collect()).collect();
