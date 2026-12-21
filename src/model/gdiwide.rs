@@ -310,6 +310,9 @@ impl<'a> Outliner<'a> {
     }
 
     fn push(&mut self, p: Pt, v: Pt) {
+        if std::env::var_os("KIKIZAKE_WIDE_DEBUG").is_some() {
+            eprintln!("push p=({},{}) v=({},{}) -> ({},{})", p.0, p.1, v.0, v.1, p.0 + v.0, p.1 + v.1);
+        }
         self.points.push((add(p.0, v.0), add(p.1, v.1)));
     }
 
@@ -433,6 +436,9 @@ impl<'a> Outliner<'a> {
 
     /// one side of a join at p, going from before to after along the contour
     fn join_at(&mut self, p: Pt, before: &Seg, after: &Seg, right: bool, outer: bool) {
+        if std::env::var_os("KIKIZAKE_WIDE_DEBUG").is_some() {
+            eprintln!("join_at p=({},{}) before d=({},{}) after d=({},{}) right={} outer={}", p.0, p.1, before.dx, before.dy, after.dx, after.dy, right, outer);
+        }
         let sa = self.join_side(before, right);
         let sb = self.join_side(after, right);
         let da = if right { before.right } else { before.left };
@@ -552,6 +558,9 @@ fn distinct(points: &[(i64, i64)]) -> Vec<Pt> {
         if out.last().copied() != Some(point) {
             out.push(point);
         }
+    }
+    while out.len() >= 2 && out.first() == out.last() {
+        out.pop();
     }
     out
 }
