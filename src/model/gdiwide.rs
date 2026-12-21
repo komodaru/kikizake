@@ -615,7 +615,9 @@ pub fn widen_closed_fixed(points: &[(i64, i64)], width: i64, cap: Cap, join: Joi
             let end = ring_step(i, 1, n);
             let (Some(before), Some(after), Some(&p)) = (segs.get(i), segs.get(end), path.get(end)) else { continue };
             let turn = turn_sign(before.dx, before.dy, after.dx, after.dy);
+            let flip = std::env::var("WIDEFLIP").is_ok();
             let outer = if right { turn < 0 } else { turn > 0 };
+            let outer = if flip { !outer } else { outer };
             outliner.join_at(p, before, after, right, outer);
         }
         if !right {
