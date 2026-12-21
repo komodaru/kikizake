@@ -1812,7 +1812,7 @@ impl Gdi {
         // the source rectangle copied to memory-order channel triples: the mild native case
         // (no axis halved or capped while the area shrinks) despeckles exact checkers first
         let (swu, shu) = (usize::try_from(sw).unwrap_or_default(), usize::try_from(sh).unwrap_or_default());
-        let oobclamp = if sh > h && h > 0 {
+        let oobclamp = if (sh > h && h > 0) || (sw > w && src.h > sy && src.h.wrapping_sub(sy) < sh) {
             let mode = std::env::var("HALFOOBV").unwrap_or_default();
             let ratio = sh.wrapping_add(h).wrapping_sub(1).wrapping_div(h);
             let fratio = if h > 0 { sh.wrapping_div(h) } else { 0 };
@@ -1841,7 +1841,8 @@ impl Gdi {
                     sy.wrapping_add(i32::try_from(endread).unwrap_or(0))
                 } else { 0 }
             } else if mode.is_empty() || mode == "fullz" {
-                if src.h > sy && src.h.wrapping_sub(sy) < sh && sh.wrapping_mul(4) >= h.wrapping_mul(5) {
+                let vreduce = sh.wrapping_mul(4) >= h.wrapping_mul(5);
+                if src.h > sy && src.h.wrapping_sub(sy) < sh && (vreduce || sw > w) {
                     sy.wrapping_add(sh)
                 } else { 0 }
             } else if src.h >= r && gate { src.h.wrapping_add(r) } else { 0 }
