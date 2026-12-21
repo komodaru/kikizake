@@ -339,6 +339,22 @@ fn halftone_srcbytes_clamp(src: &Surf, x: i32, y: i32, clampbelow: i32) -> [u8; 
     // replicate the bottom row — one box group of `ratio` rows, while height >= ratio —
     // deeper rows stay zero (clampbelow is src.h + ratio, or 0 to disable)
     let y = if clampbelow > 0 && y >= src.h && y < clampbelow && x >= 0 && x < src.w { src.h - 1 } else { y };
+    // EXPERIMENT (HALFOOBX): horizontal overrun walks contiguous memory — the byte
+    // stream continues into the next memory row (the picture row above, bottom-up)
+    if x >= src.w && y >= 0 && y < src.h && std::env::var("HALFOOBX").is_ok() {
+        let w = i64::from(src.w);
+        let h = i64::from(src.h);
+        let memrow = h - 1 - i64::from(y);
+        let lin = memrow * w + i64::from(x);
+        let (mr, mc) = (lin.div_euclid(w), lin.rem_euclid(w));
+        let pic = h - 1 - mr;
+        if pic >= 0 && pic < h {
+            let v = src.get(i32::try_from(mc).unwrap_or(0), i32::try_from(pic).unwrap_or(0));
+            let b = v.to_le_bytes();
+            return if src.bpp == 32 || src.bpp == 24 { [b[0], b[1], b[2]] } else { [0, 0, 0] };
+        }
+        return [0, 0, 0];
+    }
     if x < 0 || y < 0 || x >= src.w || y >= src.h {
         return [0, 0, 0];
     }
