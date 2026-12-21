@@ -1533,7 +1533,17 @@ impl Gdi {
                 "floor" => sh > h,
                 _ => sh >= h.wrapping_mul(2),
             };
-            if src.h >= r && gate { src.h.wrapping_add(r) } else { 0 }
+            if mode == "group" {
+                // EXPERIMENT: replication covers exactly the phantom rows of the first
+                // box-filter group containing any phantom row (matrix probes: deeper
+                // groups read zero); group edges in read coordinates
+                let pos = src.h.wrapping_sub(sy);
+                if pos > 0 && pos < sh {
+                    let j = i64::from(pos).wrapping_mul(i64::from(h)).wrapping_div(i64::from(sh));
+                    let endread = (j.wrapping_add(1)).wrapping_mul(i64::from(sh)).wrapping_add(i64::from(h).wrapping_sub(1)).wrapping_div(i64::from(h));
+                    sy.wrapping_add(i32::try_from(endread).unwrap_or(0))
+                } else { 0 }
+            } else if src.h >= r && gate { src.h.wrapping_add(r) } else { 0 }
         } else {
             0
         };
@@ -1707,7 +1717,11 @@ impl Gdi {
         // MEASURED (prefill probes): the clip fires on 16bpp and 8bpp destinations —
         // 32bpp and 4bpp write the overrun positions as zeros instead, and the vertical
         // axis never clips (random-190's oracle zeros are written, not preserved noise)
-        let clips = matches!(dest.s.bpp, 16 | 8);
+        let clips = match std::env::var("HALFCLIP").as_deref() {
+            Ok("4") => matches!(dest.s.bpp, 16 | 8 | 4),
+            Ok("all") => dest.s.bpp != 32,
+            _ => matches!(dest.s.bpp, 16 | 8),
+        };
         if clips && w == sw {
             let lo = sx.wrapping_neg().max(0);
             let hi = src.w.wrapping_sub(sx).min(w);
@@ -1796,7 +1810,17 @@ impl Gdi {
                 "floor" => sh > h,
                 _ => sh >= h.wrapping_mul(2),
             };
-            if src.h >= r && gate { src.h.wrapping_add(r) } else { 0 }
+            if mode == "group" {
+                // EXPERIMENT: replication covers exactly the phantom rows of the first
+                // box-filter group containing any phantom row (matrix probes: deeper
+                // groups read zero); group edges in read coordinates
+                let pos = src.h.wrapping_sub(sy);
+                if pos > 0 && pos < sh {
+                    let j = i64::from(pos).wrapping_mul(i64::from(h)).wrapping_div(i64::from(sh));
+                    let endread = (j.wrapping_add(1)).wrapping_mul(i64::from(sh)).wrapping_add(i64::from(h).wrapping_sub(1)).wrapping_div(i64::from(h));
+                    sy.wrapping_add(i32::try_from(endread).unwrap_or(0))
+                } else { 0 }
+            } else if src.h >= r && gate { src.h.wrapping_add(r) } else { 0 }
         } else {
             0
         };
