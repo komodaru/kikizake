@@ -349,7 +349,8 @@ impl Slot {
             let (dx, dy) = (p1.0 - p0.0, p1.1 - p0.1);
             dy.saturating_abs().saturating_mul(2) < dx.saturating_abs()
         };
-        if std::env::var("WIDEOLD").is_err() && shallow {
+        let ry_small = (f64::from(m[3]).abs() * w.max(1) as f64 / 2.0) < 0.25;
+        if std::env::var("WIDEOLD").is_err() && shallow && ry_small {
             // MEASURED (xform fracmirror-* probes): the wide width-1 line is the cosmetic
             // fractional line with its end pixel lit while the device slope stays below 1/2;
             // steeper it is the zonotope of the width-1 hobby diamond transformed by the
