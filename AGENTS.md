@@ -590,3 +590,15 @@ AddLines/AddBeziers への入力捕捉 (MilPoint2D は double 2 つ) と、
 
 キャプチャ資産: capedge*.py・capwide2.py in kzwork/warpcc — 同期モード lldb
 (SetAsync(False)) が必須 — 非同期だと Continue のスピンでヒットを逃す罠。
+
+## 項目 2 — さらなる排除: テセレーション経路もヒットせず (2026-12-22)
+
+grad1 で広い網 (AddFigureVertices 3 種・AddFigure@CShape・AddLines/AddBeziers@CScanner)
+も**全て 0 ヒット** — 幾何はこれらの既知経路を通らない。仮説:
+- テセレーションはパス定義時ではなく別のシンク経路 (SimplifiedGeometrySink 系)
+- またはカバレッジが解析的に評価される (巨大座標でクリップされた結果)
+d2d1.dll の .text ベース計算は検証済み (vaddr 0x1000 でブレーク位置は正しい —
+ヒットしないのは経路が存在しないため)。次の一手: EventClass_Geometry_Tessellate
+のトレースクラスがある — ETW プロバイダか CShapeGroupSink/SandboxSimplifiedGeometrySink
+系のシンボル (2110f8 等) に網を広げるか、FillContainsPoint の経路を逆アセンブルして
+幾何マスクの実装を特定する。
