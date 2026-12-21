@@ -385,9 +385,20 @@ unmodeled.tsv の全面再生成 (2026-12 — 18 分テストの権威ある出�
   insideframe の 4 つの approx ゲートは陳腐化していた — 除去すると lines 686/686・xform 724/731
   が strict で厳密一致 (両アーチ)。Hobby pen の widen 機構は測定済みで正しかった。
   unmodeled 台帳は 707 → 581 件 (xform 100・lines 26 が全消滅)。
-  **残る xform の能動債務 7 症例** (strict で differ・台帳には載らない): draw-31/52
-  (Rectangle の変換ストローク — xfprobe 参照) と fraclineadv-35・fracclip-14/23・
-  fracmirror-1/2 (幅 1 ペンの分数変換 zonotope の走査変換が 1-2px ずれる — 端点丸めの井戸)
+  **残る xform の能動債務 4 症例** (strict で differ・台帳には載らない): draw-31/52
+  (Rectangle の変換ストローク — xfprobe 参照) と fraclineadv-35・fracmirror-1
+  (幅 1 ペンの変換ストローク — widener の近似垂直ベクトルの井戸・下記 RE 参照)。
+  92e650ec で浅い分数ラインのタイブレークをクラック (端点整数丸め+常に始点から
+  遠い側 — fracclip-14/23・fracmirror-2 を修正)
+- **win32k WIDENER の逆アセンブル開始** (2026-12 — kzwork/re/RE-WIDENER.md に全資産):
+  幅 1 変換ラインの zonotope が exact-math では対角内部ピクセルを欠く問題の根本原因を
+  調査中。確定済み: (1) ワイド化輪郭は連続垂直ベクトルではなくホビーペン多角形の
+  頂点選択 (二分探索+交叉積)、(2) 垂直ベクトルは固定小数点除算 round-to-nearest
+  (qx = |dx|×A/(A+B) — A/B は LINEDATA フィールドで未解明) + **半ピクセル格子量子化**
+  quant(v) = v≥0 ? (v+4)&~7 : (v+3)&~7、(3) 幅は float で LINEATTRS+0xc から読み
+  0.5 倍 (半幅) で保持・整数化コピーがペン多角形選択を駆動、(4) 左右輪郭を別パスで
+  たどり反転連結。全シンボル RVA マップとデコード済み .asm は kzwork/re に保全。
+  次: 0x14c15c (LINEDATA 構築) と vAddJoin (マイター頂点 — draw-31/52 に直結)
 - 残りの unmodeled 内訳: stretch 224 (HALFTONE.MISC の random 系 — 4bpp と
   回転スクリーンの深井戸)・path 218・xform 100・blend 100・lines 26・gdi 26
   (npat のモノパターン輝度 — ComputeBGRMappingTable の固定小数点累乗算術が要る)
