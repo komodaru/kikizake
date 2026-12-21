@@ -345,11 +345,97 @@ impl Slot {
             return Ok(true);
         }
         let (mut p0, mut p1) = (self.ext.map.lp_to_fix(a)?, self.ext.map.lp_to_fix(b)?);
+        let shallow = {
+            let (dx, dy) = (p1.0 - p0.0, p1.1 - p0.1);
+            dy.saturating_abs().saturating_mul(2) < dx.saturating_abs()
+        };
+        if std::env::var("WIDEOLD").is_err() && shallow {
+            // MEASURED (xform fracmirror-* probes): the wide width-1 line is the cosmetic
+            // fractional line with its end pixel lit while the device slope stays below 1/2;
+            // steeper it is the zonotope of the width-1 hobby diamond transformed by the
+            // matrix, scan-converted at integer scanlines (slope-1/2 diagonal and vertical
+            // probes match exactly)
+            return self.wide_zonotope(m, p0, p1, color);
+        }
         if std::env::var("WIDEEP").unwrap_or_else(|_| "int".into()) == "int" {
             p0 = (snap_pixel(p0.0), snap_pixel(p0.1));
             p1 = (snap_pixel(p1.0), snap_pixel(p1.1));
         }
         self.wide_transformed(w, m, p0, p1, color, false)
+    }
+    /// the measured width-1 wide line through a diagonal page transform: thin cosmetic plus
+    /// end pixel below device slope 1/2, the transformed hobby-diamond zonotope scan-converted
+    /// at integer rows above (xform fracmirror/fracclip probes)
+    fn wide_zonotope(&mut self, m: [f32; 6], p0: (i64, i64), p1: (i64, i64), color: u32) -> Res<bool> {
+        let (dx, dy) = (p1.0 - p0.0, p1.1 - p0.1);
+        if dx == 0 && dy == 0 {
+            return Ok(true);
+        }
+        if dy.saturating_abs().saturating_mul(2) < dx.saturating_abs() {
+            // shallow: the integer line between the ends rounded as LPtoDP rounds them,
+            // its end pixel lit (MEASURED: rows tile exactly as the cosmetic line, plus
+            // the final pixel — fracmirror-26 row comparison)
+            // rounded as LPtoDP rounds: (fix + 8) floored by 16 — halves toward positive infinity
+            let rd = |v: i64| i32::try_from((v + 8).div_euclid(16)).unwrap_or(i32::MAX / 2);
+            let ra = (rd(p0.0), rd(p0.1));
+            let rb = (rd(p1.0), rd(p1.1));
+            self.line(ra, rb)?;
+            self.plot(rb.0, rb.1, color);
+            return Ok(true);
+        }
+        // the width-1 hobby diamond in logical 28.4, vertices through the matrix
+        let ring: Vec<(i64, i64)> = [(0i64, -8i64), (-8, 0), (0, 8), (8, 0)]
+            .iter()
+            .map(|&(vx, vy)| {
+                let nx = vx as f64 * f64::from(m[0]) + vy as f64 * f64::from(m[2]);
+                let ny = vx as f64 * f64::from(m[1]) + vy as f64 * f64::from(m[3]);
+                (nx.round() as i64, ny.round() as i64)
+            })
+            .collect();
+        // the zonotope: convex hull of the segment endpoints offset by each ring vertex
+        let mut pts: Vec<(i128, i128)> = ring
+            .iter()
+            .map(|&(rx, ry)| (i128::from(p0.0 + rx), i128::from(p0.1 + ry)))
+            .chain(ring.iter().map(|&(rx, ry)| (i128::from(p1.0 + rx), i128::from(p1.1 + ry))))
+            .collect();
+        pts.sort();
+        pts.dedup();
+        let cross = |o: (i128, i128), a: (i128, i128), b: (i128, i128)| -> i128 { (a.0 - o.0) * (b.1 - o.1) - (a.1 - o.1) * (b.0 - o.0) };
+        let mut lower: Vec<(i128, i128)> = Vec::new();
+        for &p in &pts {
+            while lower.len() >= 2 && cross(lower[lower.len() - 2], lower[lower.len() - 1], p) <= 0 {
+                lower.pop();
+            }
+            lower.push(p);
+        }
+        let mut upper: Vec<(i128, i128)> = Vec::new();
+        for &p in pts.iter().rev() {
+            while upper.len() >= 2 && cross(upper[upper.len() - 2], upper[upper.len() - 1], p) <= 0 {
+                upper.pop();
+            }
+            upper.push(p);
+        }
+        lower.pop();
+        upper.pop();
+        let hull: Vec<(i32, i32)> = lower
+            .iter()
+            .chain(upper.iter())
+            .map(|&(x, y)| (i32::try_from(x).unwrap_or(i32::MAX / 2), i32::try_from(y).unwrap_or(i32::MAX / 2)))
+            .collect();
+        if hull.len() < 3 {
+            return Ok(true);
+        }
+        let rgn = super::rgn::fix_polygon_pixels(&[hull], true);
+        for &(t, b, ref spans) in &rgn.bands {
+            for &(l, r) in spans {
+                for y in t..b {
+                    for x in l..r {
+                        self.plot(x, y, color);
+                    }
+                }
+            }
+        }
+        Ok(true)
     }
     /// the shared tunable transformed-wide-line implementation: WIDEWM (width measure),
     /// WIDEVR (vertex rule), WIDEROUND (rounding) env knobs
