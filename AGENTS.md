@@ -446,3 +446,70 @@ kzwork/xf/xfprobe.py にハーネス。モデルとの対照はカスタム症�
 - キャップは楕円形 (ミンコフスキー和) — 円形でない
 - モデルの scaled-hobby 機構は等方・垂直・45度で厳密 — 残差は浅い角度の帯域位置と
   キャップ頂点の量子化規則。WIDEGEO=1 で幾何ペンを wide_transformed 経路に通す実験あり
+
+## 項目 4 — 係数生成チェーンの静的クラック (2026-12-22 セッション)
+
+d2d1.dll の PDB 逆アセンブルで行列算術を完全デコード (全て float32・FMA なし・丸め順序厳密):
+
+### MILMatrix3x2::Invert (RVA 0x6f810) — 厳密算術
+
+レイアウト [m11@0, m12@4, m21@8, m22@0xc, dx@0x10, dy@0x14]:
+```
+det  = fl(fl(m11·m22) − fl(m12·m21))
+r    = fl(1.0/det)                   — divss
+i11  = fl(r·m22)      i12 = fl((−m12)·r)
+i21  = fl((−m21)·r)   i22 = fl(r·m11)
+idx  = fl(fl(fl(m21·dy) − fl(m22·dx))·r)
+idy  = fl(fl(fl(m12·dx) − fl(dy·m11))·r)
+```
+
+### 行列乗算 (RVA 0xd7870) — out = A·B 厳密算術
+
+```
+o11 = fl(fl(A11·B11) + fl(B21·A12))   o12 = fl(fl(B22·A12) + fl(B12·A11))
+o21 = fl(fl(A21·B11) + fl(B21·A22))   o22 = fl(fl(A21·B12) + fl(B22·A22))
+odx = fl(fl(fl(B21·Ady) + fl(Adx·B11)) + Bdx)   — 加算の結合順序が厳密に効く
+ody = fl(fl(fl(Adx·B12) + fl(B22·Ady)) + Bdy)
+```
+
+### GetWorldToBitmapBrushSampleTransform (RVA 0x23dc0c) の合成
+
+`out = Scale(1/w,1/h)行スケール · mul(Scale(1/s)+Trans(−origin), Invert(world))` —
+ただし opacity mask の abc ケースでは**一度も呼ばれない** (キャプチャ確認)。
+
+### 実測キャプチャ (abc ケース・lldb 復旧済み)
+
+- ライブキャプチャ: FillOpacityMask 中に multiply が 1 回発火 —
+  A=[16,0,0,4,−13.5,−0.25]·B=dpi 済み世界変換 → C1=[3,1,0.5,−1.5,−1.3125,6.25] ビット厳密一致
+  (B は xform を dpi 比 x0.5・y2.0 でスケールしたもの — 48/96・192/96)
+- **しかし invert は全経路で一度も発火しない** (MILMatrix3x2::Invert・XMMatrixInverse・
+  MILMatrix2x2::Invert・CalculateInverseMappingMatrix 全て張ったがゼロ) —
+  逆行列はインラインか別経路。CMatrix22::Invert (0x132148) は倍精度版と確認
+- WARP 側: AlphaBltHeaderSetup は 1 回ヒットするが入力構造に行列は無い。
+  AlphaBltAttributeSetup (0x4d1e0) は**このケースでは一度も呼ばれない**
+  (16.16 固定小数点ウォーカー経路は blt 専用でマスクには使われない可能性)
+
+### フレーム構造の特定 (数値解析)
+
+exit 時メモリフレーム [xu,yu,tu,xv,yv,tv] (列優先: u 行が先) =
+`3e19999a 3d4ccccc bdeccccd 3cccccc0 bd999998 3f006667` は:
+**inv(A·B) を行スケール (x 行 ÷2・y 行 ÷8 — マスクビットマップサイズ正規化) して列優先に並べたもの**とほぼ一致:
+- xu・tu・tv は**ビット厳密一致**
+- yu は 1ulp 下 (3d4ccccc vs 厳密チェーン 3d4ccccd)
+- xv は 13ulp 下 (3cccccc0 vs 3ccccccd)・yv は 2ulp 下 (bd999998 vs bd99999a)
+- 偏差は全て線形係数のみ・平行移動は厳密 — det のずれではなく要素固有の偏差。
+  2 の冪スケーリングでは説明不可能 (正確なので) — 真の逆行列算術は未同定の別経路
+  (インライン or 頂点評価+再フィット or 数値差分の可能性)
+
+### WARP AlphaBlt 構造 (副次デコード)
+
+AlphaBltAttributeSetup: 係数は trunc(coef·65536) の 16.16 固定小数点量子化、
+±2^31 ガード、u0 を最初の画素中心で float 評価 `fl(fl(xu·x05)+fl(yu·y05))+tu`、
+歩行は整数累積。属性レコード stride 0x38: +0 xu, +4 yu, +8 u0, +0xc xv, +0x10 yv, +0x14 v0。
+
+### キャプチャ基盤の修復
+
+- lldb の python3.dll 問題: python-3.10.11 embeddable を `/c/Users/kota/prj/kzwork/py310/x` に展開、
+  PATH に入れて lldb を起動 (`export PATH="/c/Users/kota/prj/kzwork/py310/x:$PATH"`)
+- capchain/capmask/caphdr/capwhen.py が /tmp/kzcap にある — d2d1 の RVA で直接ブレーク可能
+- 全メモリスキャンは lldb python では非常に遅い (数分) — 小さいヒープ領域に限定すべき
