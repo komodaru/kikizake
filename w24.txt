@@ -1,9 +1,0 @@
-case w24
-dib 0 16 16 8
-extpen 0 0x10000 3 #ffffff
-beginpath 0
-ellipse 0 2 3 12 9
-endpath 0
-widen 0
-getpath 0
-end
