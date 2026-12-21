@@ -195,6 +195,26 @@ round=true シェーダーのフレーム構造の訂正と深化 (2026-12 追�
   +0x785 のブレークは誤ページで中間命令に当たる — cvtps2dq のバイト列 660f5bcb で
   ページを識別してからブレークすること
 
+round=true 抽出の静的クラック (2026-12 — d3d10warp.pdb + capstone で確定):
+- 手順: llvm-pdbutil dump -publics でシンボル+アドレス (10 進オフセット+0x1000 が RVA)、
+  DLL からバイトを切り出して capstone で逆アセンブル — /tmp/kzre 由来の資産は
+  kzwork/warpcc に複製済み (texcoord-asm.txt・sampleonce-asm.txt も追加)
+- **TexCoordToIntLinear@UNORM8Sampler_4Channels** (RVA 0x58538) — 固定小数点変換の生成器:
+  固定小数点ビットは可変で `1 << bits` (xmm1 = float(scale) として即値化)、
+  bits は入力記述子の byte[+0x40] が 0xf より大なら 8・以下なら 5 (cmova)。
+  texel = 算術シフト右 bits、weight = AND (bits マスク) の分離も確認 (op 0xb5/0x2e/0x2d
+  に bits・マスク・1 が即値として書き込まれる)
+- **SampleOnceLinear** (RVA 0xaaba4) — 座標セットアップで **-0.5 が即値 0xbf000000 として
+  JIT ノードに書き込まれる (offset 026c) — shift は厳密に -0.5 で確定**
+- シェーダー内のスキャンラインウォークを直接確認: ループで `addps xmm3, [rbp-0x90]`
+  (係数 xmm4=[rcx+4]) — **インクリメンタル累積はシリコン通り**。画素ごとの評価は
+  `mulps xmm0, [rbp-0x80]` + `addps xmm0, [rbp-0xa0]` (係数 xmm3/xmm5)
+- 残る矛盾: shift=-0.5 厳密・cvtps2dq=nearest-even なのに測定タイは下に丸まる —
+  従って**ハードウェアのスキャンラインウォーカーが生む u 値は厳密タイにならない**
+  (モデルの半減丸めはネット効果の近似として全測定に適合)。残りの鍵はウォーカーの
+  逐次加算の厳密な列 — xmm8=[rax+0x910]·pool定数+[rax+0x9d0] の基底計算と、
+  画素 x 方向の評価開始点のデコード
+
 勾配オーバーフロー: fill-gradient-overflow-fitted-* は fitted 計算が golden と
 バイト一致するためゲートを開放済み。0.75e16 変異での不一致 (staged 経路の境界) は
 未解決のまま — 境界測定キャンペーンの途中経過 (2026-12、/tmp/kzre/mutate_grad2.py):
