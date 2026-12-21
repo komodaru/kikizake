@@ -513,3 +513,53 @@ AlphaBltAttributeSetup: 係数は trunc(coef·65536) の 16.16 固定小数点�
   PATH に入れて lldb を起動 (`export PATH="/c/Users/kota/prj/kzwork/py310/x:$PATH"`)
 - capchain/capmask/caphdr/capwhen.py が /tmp/kzcap にある — d2d1 の RVA で直接ブレーク可能
 - 全メモリスキャンは lldb python では非常に遅い (数分) — 小さいヒープ領域に限定すべき
+
+## 項目 4 — クラック: 偏差係数 = 平面方程式フィット出力 (2026-12-22)
+
+**「(a+tx)−tx 切り詰め」は実在しない — 偏差は平面フィットのキャンセレーションだった。**
+
+attrSSE (RVA 0x463a0) の完全デコードと捕捉で証明:
+
+### 平面フィット算術 (mulps/addps/subps・FMA なし・4ch 並列)
+
+入力: v0/v1/v2 の頂点属性値 (r9・[rsp+0x28]・[rsp+0x30] が指す 4float ずつ)、
+coef68-80 は三角形の逆重心係数 (rcx+0x68..0x84):
+```
+dv10 = v1 − v0   dv20 = v2 − v0   (subps)
+A = (coef78·dv20 + coef7c·dv10)·scale80
+B = (coef6c·dv20 + coef70·dv10)·scale80
+C = v0 − coef68·A − coef74·B      — coef68/74 は v0 のデバイス座標 (アンカー)
+```
+平面方程式 u(x,y) = A·(x−x0) + B·(y−y0) + v0attr の形でアンカーされる
+
+### abc ケースの捕捉値 (マスク三角形 — coefs: 68=0 6c=1 70=−1 74=0 78=0 7c=1 80=1)
+
+```
+v0attr = (tu, tv) 厳密 (bdeccccd 3f006667) — 頂点 0 は評価空間の原点に乗る
+v1attr = (3d0cccce, 3f06cccd)   v2attr = (3daccccd, 3ee73334)
+```
+この coefs だと A = dv10・B = dv20 − dv10 に退化。計算すると:
+```
+u: A=3e19999a B=3d4ccccc C=bdeccccd
+v: A=3cccccc0 B=bd999998 C=3f006667
+```
+**これらが「偏差フレーム」の 6 値全てとビット厳密一致** —
+つまりメモリの偏差係数は平面フィット出力そのもの。
+正しい逆行列係数 (インターリーブレイアウト版) も別コピーとしてメモリに存在し、
+こちらは厳密チェーン inv(A·B) 行スケール (2,8) と 6/6 ビット一致する。
+
+### チェーン全体の構造 (確定)
+
+1. 逆行列は厳密チェーンで正しく計算される (correct copy)
+2. 頂点 UV を三角形の各頂点で評価 — ここで float 丸めが乗る (v1/v2attr)
+3. 平面フィット (上記算術) — dv20 − dv10 のキャンセレーションで ulp 偏差が出る
+   (例: B_u = fl(0.200000003 − 0.150000006) = 0.049999997 = 厳密 yu より 1ulp 下)
+4. ウォーカーは平面係数を歩く — モデルの rowsplit が対応
+
+### 残りの層 (次の井戸)
+
+- 頂点 UV 評価の厳密な算術順序と、三角形頂点のデバイス座標 (量子化の有無)
+  v1u − v0u = 0.150000006 は xu と厳密一致 → v1 は x 方向に 1.0 の位置か
+  v1v − v0v = 0.0249999762 は xv (0.0250000004) と一致しない → 評価丸めの痕跡
+- coef68-80 の逆重心係数の生成算術 (三角形セットアップ側)
+- 捕捉資産: capfit/capattr2/capplane/captime/capctx.py in /tmp/kzcap + kzwork/warpcc
