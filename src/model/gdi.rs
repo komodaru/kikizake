@@ -448,9 +448,9 @@ fn halftone_destbytes_ms(dest: &Surf, bytes: [u8; 3], x: i32, y: i32, mono_src: 
             let s = lum(r, g, b);
             let t = HALFTONE_MONO_THR.get(lattice(y, 16)).and_then(|row| row.get(lattice(x, 16))).copied().unwrap_or(0);
             let lim = lum(t, t, t);
-            // EXPERIMENT: mono-source intermediate grays obey the gap law — pipeline
+            // MEASURED: mono-source intermediate grays obey the gap law — pipeline
             // midpoints are effectively lighter than their byte
-            if mono_src && r == g && g == b && r != 0 && r != 255 && std::env::var("MONOGAP").is_ok() {
+            if mono_src && r == g && g == b && r != 0 && r != 255 {
                 return u32::from(i32::from(t).wrapping_sub(i32::from(r)) < mono_gap_offset(r));
             }
             u32::from(s >= lim)
@@ -1814,7 +1814,13 @@ impl Gdi {
         let native = halved || cap || w.wrapping_mul(h) < sw.wrapping_mul(sh);
         if !native {
             // the mild case: single source pixels — the shrinking axis takes the last source
-            // centre before the footprint's right edge, the growing one the centre sample
+            // centre before the footprint's right edge, the growing one the centre sample.
+            // MEASURED (mixed prefill probes): on 1/8/16 bpp destinations an output whose
+            // shrinking-axis point sample lands outside the bitmap is never written — the
+            // touched rows or columns keep the destination's original bytes; 4/24/32 bpp
+            // write them with the phantom read as zero instead
+            let suppress = matches!(dest.s.bpp, 1 | 8 | 16);
+            let (mut vox0, mut vox1, mut voy0, mut voy1) = (0i32, w, 0i32, h);
             for oy in 0..hi {
                 for ox in 0..wi {
                     let o32 = |v: usize| i32::try_from(v).unwrap_or_default();
@@ -1830,12 +1836,63 @@ impl Gdi {
                     } else {
                         (o32(cy).wrapping_add(1).wrapping_mul(2).wrapping_mul(sh).wrapping_sub(h)).checked_div(h.wrapping_mul(2)).unwrap_or_default()
                     };
+                    if suppress {
+                        let xok = if w < sw { sxq(xi) >= 0 && sxq(xi) < src.w } else { true };
+                        let yok = if h < sh { syq(yi) >= 0 && syq(yi) < src.h } else { true };
+                        if !xok || !yok {
+                            continue;
+                        }
+                    }
                     let sb = halftone_srcbytes(src, sxq(xi.clamp(0, sw.wrapping_sub(1))), syq(yi.clamp(0, sh.wrapping_sub(1))));
                     tmp.set(o32(ox), o32(oy), halftone_destbytes_ms(&tmp, sb, x.wrapping_add(o32(ox)), y.wrapping_add(o32(oy)), src.bpp == 1));
                 }
             }
+            if suppress {
+                // the suppressed positions form contiguous runs at the transfer's edges —
+                // narrowing the write rectangle reproduces them exactly
+                let xvalid: Vec<bool> = (0..wi).map(|ox| {
+                    let o32 = |v: usize| i32::try_from(v).unwrap_or_default();
+                    let cx = if flipx { wi.wrapping_sub(1).wrapping_sub(ox) } else { ox };
+                    let xi = if w > sw {
+                        o32(cx).wrapping_mul(2).wrapping_add(1).wrapping_mul(sw).wrapping_sub(1).checked_div(w.wrapping_mul(2)).unwrap_or_default()
+                    } else {
+                        (o32(cx).wrapping_add(1).wrapping_mul(2).wrapping_mul(sw).wrapping_sub(w)).checked_div(w.wrapping_mul(2)).unwrap_or_default()
+                    };
+                    if w < sw { sxq(xi) >= 0 && sxq(xi) < src.w } else { true }
+                }).collect();
+                let yvalid: Vec<bool> = (0..hi).map(|oy| {
+                    let o32 = |v: usize| i32::try_from(v).unwrap_or_default();
+                    let cy = if flipy { hi.wrapping_sub(1).wrapping_sub(oy) } else { oy };
+                    let yi = if h > sh {
+                        o32(cy).wrapping_mul(2).wrapping_add(1).wrapping_mul(sh).wrapping_sub(1).checked_div(h.wrapping_mul(2)).unwrap_or_default()
+                    } else {
+                        (o32(cy).wrapping_add(1).wrapping_mul(2).wrapping_mul(sh).wrapping_sub(h)).checked_div(h.wrapping_mul(2)).unwrap_or_default()
+                    };
+                    if h < sh { syq(yi) >= 0 && syq(yi) < src.h } else { true }
+                }).collect();
+                let span = |v: &[bool], n: i32| -> (i32, i32) {
+                    let f = v.iter().position(|&b| b).map(|i| i32::try_from(i).unwrap_or_default());
+                    let l = v.iter().rposition(|&b| b).map(|i| i32::try_from(i).unwrap_or_default().wrapping_add(1));
+                    (f.unwrap_or(0), l.unwrap_or(0).min(n))
+                };
+                let (x0, x1) = span(&xvalid, w);
+                let (y0, y1) = span(&yvalid, h);
+                if w < sw {
+                    vox0 = x0;
+                    vox1 = x1;
+                }
+                if h < sh {
+                    voy0 = y0;
+                    voy1 = y1;
+                }
+            }
             let temp = Slot::new(tmp);
-            return Self::paint(filled_mut(&mut self.slots, k)?, (x, y, w, h), Some((&temp, 0, 0)), rop, false);
+            let (pw, ph) = (vox1.wrapping_sub(vox0), voy1.wrapping_sub(voy0));
+            if pw <= 0 || ph <= 0 {
+                hit(clause::GDI_STRETCH_HALFTONE);
+                return Ok(true);
+            }
+            return Self::paint(filled_mut(&mut self.slots, k)?, (x.wrapping_add(vox0), y.wrapping_add(voy0), pw, ph), Some((&temp, vox0, voy0)), rop, false);
         }
         let (sample_w, sample_h) = (sw.min(w), sh.min(h));
         let xw = halftone_axis(sw, sample_w);
@@ -2003,29 +2060,7 @@ impl Gdi {
             }
         }
         let temp = Slot::new(tmp);
-        // MEASURED (mixed prefill probes): on 1/8/16 bpp destinations the output run whose
-        // shrinking-axis box footprint reaches outside the bitmap is never written — the
-        // write rectangle clips to the valid output interval (contiguous at the edges)
-        let clip = |valid: &[bool], taps: &[Vec<(i32, i64)>], n: i32, axis_shrinks: bool| -> (i32, i32) {
-            if !axis_shrinks {
-                return (0, n);
-            }
-            let ok = |o: usize| taps.get(o).and_then(|ts| ts.first()).map(|&(r, _)| valid.get(usize::try_from(r).unwrap_or_default()).copied().unwrap_or(false)).unwrap_or(true);
-            let first = (0..usize::try_from(n).unwrap_or_default()).find(|&o| ok(o));
-            let last = (0..usize::try_from(n).unwrap_or_default()).rev().find(|&o| ok(o));
-            match (first, last) {
-                (Some(f), Some(l)) => (i32::try_from(f).unwrap_or_default(), i32::try_from(l).unwrap_or_default().wrapping_add(1)),
-                _ => (0, 0),
-            }
-        };
-        let (xlo, xhi) = clip(&xwrite, &xt, w, sw > sample_w);
-        let (ylo, yhi) = clip(&ywrite, &yt, h, sh > sample_h);
-        let (pw, ph) = (xhi.wrapping_sub(xlo), yhi.wrapping_sub(ylo));
-        if pw <= 0 || ph <= 0 {
-            hit(clause::GDI_STRETCH_HALFTONE);
-            return Ok(true);
-        }
-        Self::paint(filled_mut(&mut self.slots, k)?, (x.wrapping_add(xlo), y.wrapping_add(ylo), pw, ph), Some((&temp, xlo, ylo)), rop, false)
+        Self::paint(filled_mut(&mut self.slots, k)?, (x, y, w, h), Some((&temp, 0, 0)), rop, false)
     }
 
     /// PatBlt (src None) and BitBlt into slot `k`
