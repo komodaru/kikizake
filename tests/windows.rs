@@ -1032,6 +1032,7 @@ fn models_match_windows() {
                     "opacity-mask-filtered-dpi-phase-bgra-quarter-turn",
                     "opacity-mask-filtered-dpi-phase-reflected-crop",
                     "opacity-mask-filtered-visible-affine-bgra-wider-control",
+                    "opacity-mask-filtered-affine-mixed-dpi-outside-dpi-grid-control",
                 ] {
                     let reference = expected.cases.iter().find(|(n, _)| n == name)
                         .expect("missing Windows recording of a fine opacity-mask scale");
@@ -1049,7 +1050,6 @@ fn models_match_windows() {
                     assert!(model == reference || model.1 == ["unmodeled D2D.RT"], "{s}-{arch} {boundary}");
                 }
                 for boundary in [
-                    "opacity-mask-filtered-affine-mixed-dpi-outside-dpi-grid-control",
                     "opacity-mask-filtered-affine-fractional-scale-off-grid-control",
                 ] {
                     assert!(expected.cases.iter().any(|(name, _)| name == boundary), "{s}-{arch} {boundary}");
