@@ -106,7 +106,6 @@ d2dlimits	32	opacity-mask-filtered-affine-mixed-dpi-outside-dpi-grid-control
 d2dlimits	32	opacity-mask-filtered-affine-nearest-boundary-control
 d2dlimits	32	opacity-mask-filtered-color-bounds-cutoff-control
 d2dlimits	32	opacity-mask-filtered-dpi-phase-shear-default-destination
-d2dlimits	32	opacity-mask-filtered-visible-affine-bgra-wider-control
 d2dlimits	64	fill-gradient-overflow-fitted-linear
 d2dlimits	64	fill-gradient-overflow-fitted-radial
 d2dlimits	64	opacity-mask-filtered-affine-boundary-control
@@ -115,7 +114,6 @@ d2dlimits	64	opacity-mask-filtered-affine-mixed-dpi-outside-dpi-grid-control
 d2dlimits	64	opacity-mask-filtered-affine-nearest-boundary-control
 d2dlimits	64	opacity-mask-filtered-color-bounds-cutoff-control
 d2dlimits	64	opacity-mask-filtered-dpi-phase-shear-default-destination
-d2dlimits	64	opacity-mask-filtered-visible-affine-bgra-wider-control
 d3d10res	32	big-make
 d3d10res	32	big-make-huge
 d3d10res	64	big-make
