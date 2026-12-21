@@ -363,6 +363,23 @@ round=true ウォーカー **クラック完了** (2026-12 — スイープ計�
   バイト出力には影響しない。ウォーカーはターゲット原点からの行数/列数で
   累積する構造 — 矩形がターゲット全体を覆うケース群では検証済み
 
+unmodeled.tsv の全面再生成 (2026-12 — 18 分テストの権威ある出力を採用):
+- 長期間フルテストが走らず tsv が陳腐化していた — 48 件が実は卒業済み:
+  **pixel スイート全 16 件** (dibits-* — 両アーチ 56/56 完全 strict)・
+  gdi convert-8-from-* 8 件・stretch random-142 2 件・xform draw-13/22/31/52/58+
+  fracmirror-* 22 件。target/unmodeled.tsv (707 件) を権威として採用
+- **既知の債務 (テストが赤い状態)**: xform draw-31・draw-52 が両アーチで
+  1 ピクセル過剰カバレッジ — faa9683c (width-1 ペンの変換矩形輪郭) で
+  unmodeled から attempt に変わったが GIQ コスメティック線の端点意味論に
+  エッジ欠陥。draw-31: row 12 col 17 に余分なピクセル (平行四辺形の頂点
+  (17,13) の整数角)。draw-52: row 9 の左端 1 ピクセル過剰。line_fix の
+  コスメティック線はクラック済み規則を実装済みのはずなので、28.4 角の
+  丸めかチェイン方向の問題の可能性 — 修正には実機プローブ測定が必要な
+  深い井戸 (xform キャンペーンの債務として記録)
+- 残りの unmodeled 内訳: stretch 224 (HALFTONE.MISC の random 系 — 4bpp と
+  回転スクリーンの深井戸)・path 218・xform 100・blend 100・lines 26・gdi 26
+  (npat のモノパターン輝度 — ComputeBGRMappingTable の固定小数点累乗算術が要る)
+
 d2dlimits の strict 完全卒業 (2026-12 — ウォーカー+平面フィット・クラックの帰結):
 - **全 18 件の unmodeled 症例が strict で golden と厳密一致**することを確認 —
   fill-gradient-overflow-fitted-linear/radial (両アーチ) と opacity-mask-filtered の
