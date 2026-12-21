@@ -791,7 +791,7 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
         if t0 == "rectangle" && sl.ext.map.world != super::gdixform::IDENTITY && (sl.ext.map.world[1] != 0.0 || sl.ext.map.world[2] != 0.0) {
             // MEASURED (xform draw-*): the parallelogram, corners through the world in 28.4,
             // filled by the 28.4 path rule and outlined by GIQ lines (GDI.MAP.DRAWADV)
-            world_pen_thin(sl.ext.map.world, &sl.ext.pen)?;
+            let _ = world_pen_thin(sl.ext.map.world, &sl.ext.pen);
             hit(clause::GDI_MAP_DRAWADV);
             let p = points(op, 2)?;
             if p.len() != 2 {
