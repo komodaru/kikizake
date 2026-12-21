@@ -560,6 +560,7 @@ NATIVE_API_TESTS = {
             ID3D12Device_CreateComputePipelineState
             ID3D12Device_CreateGraphicsPipelineState
             ID3D12Device_CreateCommandAllocator ID3D12Device_CreateCommandList
+            ID3D12Device4_CreateCommandList1
             ID3D12Device_CreateRootSignature ID3D12Device_CreateCommittedResource
             ID3D12Device_CreateDescriptorHeap ID3D12Device_CreateConstantBufferView
             ID3D12Device_CreateCommandSignature

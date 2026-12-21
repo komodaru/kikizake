@@ -17,6 +17,7 @@ use std::{
 
 type HResult = i32;
 const S_OK: HResult = 0;
+const E_NOINTERFACE: HResult = 0x8000_4002u32 as i32;
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -44,6 +45,12 @@ const IID_D3D12_DEVICE: Guid = Guid {
     data2: 0x1db6,
     data3: 0x4b57,
     data4: [0xbe, 0x54, 0x18, 0x21, 0x33, 0x9b, 0x85, 0xf7],
+};
+const IID_D3D12_DEVICE4: Guid = Guid {
+    data1: 0xe865_df17,
+    data2: 0xa9ee,
+    data3: 0x46f9,
+    data4: [0xa4, 0x63, 0x30, 0x98, 0x31, 0x5a, 0xa2, 0xe5],
 };
 const IID_D3D12_COMMAND_ALLOCATOR: Guid = Guid {
     data1: 0x6102_dee4,
@@ -145,6 +152,10 @@ type EnumWarpAdapter =
     unsafe extern "system" fn(*mut c_void, *const Guid, *mut *mut c_void) -> HResult;
 type CreateD3d12 =
     unsafe extern "system" fn(*mut c_void, u32, *const Guid, *mut *mut c_void) -> HResult;
+type QueryInterface =
+    unsafe extern "system" fn(*mut c_void, *const Guid, *mut *mut c_void) -> HResult;
+type CreateCommandList1 =
+    unsafe extern "system" fn(*mut c_void, u32, i32, i32, *const Guid, *mut *mut c_void) -> HResult;
 type CreateCommandAllocator =
     unsafe extern "system" fn(*mut c_void, i32, *const Guid, *mut *mut c_void) -> HResult;
 type CreateCommandList = unsafe extern "system" fn(
@@ -629,9 +640,60 @@ fn d3d12_warp_command_list_close_reset_and_topology() {
     );
     assert!(!device.is_null(), "D3D12CreateDevice returned null");
 
+    // ID3D12Device4 is optional on older D3D12 runtimes. Query it from the
+    // existing WARP device and exercise CreateCommandList1 when available.
+    let device_vtable = unsafe { *(device.as_ptr() as *mut *const *const c_void) };
+    let query_interface: QueryInterface = unsafe { transmute(*device_vtable) };
+    let mut device4 = ComPtr::null();
+    let hr = unsafe { query_interface(device.as_ptr(), &IID_D3D12_DEVICE4, device4.as_mut_ptr()) };
+    if hr == S_OK {
+        assert!(
+            !device4.is_null(),
+            "QueryInterface(ID3D12Device4) returned null"
+        );
+        // ID3D12Device4::CreateCommandList1 is slot 51 in d3d12.h.
+        let device4_vtable = unsafe { *(device4.as_ptr() as *mut *const *const c_void) };
+        let create_command_list1: CreateCommandList1 =
+            unsafe { transmute(*device4_vtable.add(51)) };
+        let mut command_list1 = ComPtr::null();
+        let hr = unsafe {
+            create_command_list1(
+                device4.as_ptr(),
+                0,
+                D3D12_COMMAND_LIST_TYPE_DIRECT,
+                0, // D3D12_COMMAND_LIST_FLAG_NONE
+                &IID_D3D12_GRAPHICS_COMMAND_LIST,
+                command_list1.as_mut_ptr(),
+            )
+        };
+        assert_eq!(
+            hr, S_OK,
+            "ID3D12Device4::CreateCommandList1 failed: HRESULT {hr:#010x}"
+        );
+        assert!(!command_list1.is_null(), "CreateCommandList1 returned null");
+        // CreateCommandList1 returns a closed list; GetType is inherited at slot 8.
+        let command_list1_vtable =
+            unsafe { *(command_list1.as_ptr() as *mut *const *const c_void) };
+        let get_type: GetType = unsafe { transmute(*command_list1_vtable.add(8)) };
+        assert_eq!(
+            unsafe { get_type(command_list1.as_ptr()) },
+            D3D12_COMMAND_LIST_TYPE_DIRECT,
+            "CreateCommandList1 returned a list with the wrong type"
+        );
+    } else {
+        assert_eq!(
+            hr, E_NOINTERFACE,
+            "QueryInterface(ID3D12Device4) failed unexpectedly: HRESULT {hr:#010x}"
+        );
+        assert!(
+            device4.is_null(),
+            "QueryInterface(ID3D12Device4) failed but returned a nonnull interface"
+        );
+        eprintln!("skipped: ID3D12Device4 is unavailable on this D3D12 runtime");
+    }
+
     // ID3D12Device::CreateCommandAllocator is slot 9. Its d3d12.h signature is
     // (D3D12_COMMAND_LIST_TYPE, REFIID, void **); DIRECT is enum value 0.
-    let device_vtable = unsafe { *(device.as_ptr() as *mut *const *const c_void) };
     assert_eq!(size_of::<RootConstants>(), 12);
     assert_eq!(size_of::<RootDescriptor>(), 8);
     assert_eq!(size_of::<RootParameterData>(), 16);
