@@ -1533,15 +1533,23 @@ impl Gdi {
                 "floor" => sh > h,
                 _ => sh >= h.wrapping_mul(2),
             };
-            if mode == "group" {
+            if mode == "fullz" {
+                if src.h > sy && src.h.wrapping_sub(sy) < sh && sh.wrapping_mul(4) >= h.wrapping_mul(5) {
+                    sy.wrapping_add(sh)
+                } else { 0 }
+            } else if mode == "group" {
                 // EXPERIMENT: replication covers exactly the phantom rows of the first
                 // box-filter group containing any phantom row (matrix probes: deeper
                 // groups read zero); group edges in read coordinates
                 let pos = src.h.wrapping_sub(sy);
-                if pos > 0 && pos < sh {
+                if pos > 0 && pos < sh && sh.wrapping_mul(4) >= h.wrapping_mul(5) {
                     let j = i64::from(pos).wrapping_mul(i64::from(h)).wrapping_div(i64::from(sh));
                     let endread = (j.wrapping_add(1)).wrapping_mul(i64::from(sh)).wrapping_add(i64::from(h).wrapping_sub(1)).wrapping_div(i64::from(h));
                     sy.wrapping_add(i32::try_from(endread).unwrap_or(0))
+                } else { 0 }
+            } else if mode.is_empty() || mode == "fullz" {
+                if src.h > sy && src.h.wrapping_sub(sy) < sh && sh.wrapping_mul(4) >= h.wrapping_mul(5) {
+                    sy.wrapping_add(sh)
                 } else { 0 }
             } else if src.h >= r && gate { src.h.wrapping_add(r) } else { 0 }
         } else {
@@ -1637,7 +1645,12 @@ impl Gdi {
                 }
             }
             let cell = |xx: usize, yy: usize, c: usize| acc2.get(yy).and_then(|r| r.get(xx)).and_then(|p| p.get(c)).copied().unwrap_or(0);
+            let fullz = !matches!(std::env::var("HALFOOBV").unwrap_or_default().as_str(), "off" | "floor" | "group");
             for oy in 0..hi {
+                // EXPERIMENT (fullz): output rows whose vertical footprint lies entirely
+                // beyond the source bitmap write black — oracle random-101's deep row is
+                // zero despite replication feeding its in-bounds neighbor
+                let alloob = fullz && yw.get(oy).map(|ws| !ws.is_empty() && ws.iter().all(|&(ry, wv)| wv == 0 || syq(ry) >= src.h)).unwrap_or(false);
                 for ox in 0..wi {
                     let mut outb = [0u8; 4];
                     for c in 0..bytes {
@@ -1651,6 +1664,9 @@ impl Gdi {
                             if (nb != oy.wrapping_sub(1) || oy > 0) && nb < hi {
                                 v = v.wrapping_add(cell(ox, oy, c).wrapping_sub(cell(ox, nb, c)) >> 3);
                             }
+                        }
+                        if alloob {
+                            v = 0;
                         }
                         if let Some(ob) = outb.get_mut(c) {
                             *ob = u8::try_from((v >> 13).clamp(0, 255)).unwrap_or_default();
@@ -1810,15 +1826,23 @@ impl Gdi {
                 "floor" => sh > h,
                 _ => sh >= h.wrapping_mul(2),
             };
-            if mode == "group" {
+            if mode == "fullz" {
+                if src.h > sy && src.h.wrapping_sub(sy) < sh && sh.wrapping_mul(4) >= h.wrapping_mul(5) {
+                    sy.wrapping_add(sh)
+                } else { 0 }
+            } else if mode == "group" {
                 // EXPERIMENT: replication covers exactly the phantom rows of the first
                 // box-filter group containing any phantom row (matrix probes: deeper
                 // groups read zero); group edges in read coordinates
                 let pos = src.h.wrapping_sub(sy);
-                if pos > 0 && pos < sh {
+                if pos > 0 && pos < sh && sh.wrapping_mul(4) >= h.wrapping_mul(5) {
                     let j = i64::from(pos).wrapping_mul(i64::from(h)).wrapping_div(i64::from(sh));
                     let endread = (j.wrapping_add(1)).wrapping_mul(i64::from(sh)).wrapping_add(i64::from(h).wrapping_sub(1)).wrapping_div(i64::from(h));
                     sy.wrapping_add(i32::try_from(endread).unwrap_or(0))
+                } else { 0 }
+            } else if mode.is_empty() || mode == "fullz" {
+                if src.h > sy && src.h.wrapping_sub(sy) < sh && sh.wrapping_mul(4) >= h.wrapping_mul(5) {
+                    sy.wrapping_add(sh)
                 } else { 0 }
             } else if src.h >= r && gate { src.h.wrapping_add(r) } else { 0 }
         } else {
