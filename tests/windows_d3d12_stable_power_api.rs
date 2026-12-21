@@ -5,6 +5,10 @@
 
 #![cfg(windows)]
 
+mod native {
+    pub mod com;
+}
+
 use std::{ffi::c_void, mem::transmute, ptr};
 
 type HResult = i32;
@@ -93,20 +97,6 @@ impl ComPtr {
 
     fn is_null(&self) -> bool {
         self.0.is_null()
-    }
-}
-
-impl Drop for ComPtr {
-    fn drop(&mut self) {
-        if !self.0.is_null() {
-            // SAFETY: this guard owns one live COM reference; Release is slot 2.
-            unsafe {
-                let vtable = *(self.0 as *mut *const *const c_void);
-                let release: unsafe extern "system" fn(*mut c_void) -> u32 =
-                    transmute(*vtable.add(2));
-                release(self.0);
-            }
-        }
     }
 }
 
