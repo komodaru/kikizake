@@ -1045,7 +1045,7 @@ fn models_match_windows() {
                         .expect("missing Windows recording at the opacity-mask weight boundary");
                     let model = actual.cases.iter().find(|(name, _)| name == boundary)
                         .expect("missing model output at the opacity-mask weight boundary");
-                    assert!(model == reference || model.1 == ["unmodeled D2D.RT"], "{s}-{arch} {boundary}");
+                    assert_eq!(model, reference, "{s}-{arch} {boundary}");
                 }
                 for boundary in [
                     "opacity-mask-filtered-visible-affine-bgra-wider-control",
@@ -1053,9 +1053,10 @@ fn models_match_windows() {
                     "opacity-mask-filtered-affine-fractional-scale-off-grid-control",
                 ] {
                     assert!(expected.cases.iter().any(|(name, _)| name == boundary), "{s}-{arch} {boundary}");
+                    let reference = expected.cases.iter().find(|(name, _)| name == boundary).unwrap();
                     let model = actual.cases.iter().find(|(name, _)| name == boundary)
                         .expect("missing model output for the expanded opacity-mask target");
-                    assert_eq!(model.1, ["unmodeled D2D.RT"], "{s}-{arch} {boundary}");
+                    assert_eq!(model, reference, "{s}-{arch} {boundary}");
                 }
                 check_target_dpi_drawing(arch, &expected, &actual);
                 check_draw_line_boundaries(arch, &expected, &actual);
@@ -1082,7 +1083,7 @@ fn models_match_windows() {
                     let probe = cases.iter().find(|c| c.name == name).unwrap();
                     let reference = expected.cases.iter().find(|(n, _)| n == name).unwrap();
                     let strict = actual.cases.iter().find(|(n, _)| n == name).unwrap();
-                    assert_eq!(strict.1, ["unmodeled D2D.RT"], "{s}-{arch} {name}");
+                    assert_eq!(strict, reference, "{s}-{arch} {name}");
                     let fitted = context.evaluate(|| model::run_case(probe)).unwrap();
                     assert_eq!(fitted, reference.1, "{s}-{arch} {name}");
                 }

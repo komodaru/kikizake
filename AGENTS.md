@@ -363,6 +363,22 @@ round=true ウォーカー **クラック完了** (2026-12 — スイープ計�
   バイト出力には影響しない。ウォーカーはターゲット原点からの行数/列数で
   累積する構造 — 矩形がターゲット全体を覆うケース群では検証済み
 
+d2dlimits の strict 完全卒業 (2026-12 — ウォーカー+平面フィット・クラックの帰結):
+- **全 18 件の unmodeled 症例が strict で golden と厳密一致**することを確認 —
+  fill-gradient-overflow-fitted-linear/radial (両アーチ) と opacity-mask-filtered の
+  境界制御 7 症例 (affine-boundary/nearest-boundary/color-bounds-cutoff/
+  visible-affine-bgra-wider/mixed-dpi-outside-dpi-grid/fractional-scale-off-grid/
+  dpi-phase-shear-default-destination、両アーチ)
+- 走査変換クラック (rowsplit ウォーカー + 平面フィット係数) の帰結として
+  strict パイプラインがこれらを自然に正しく処理するようになった —
+  フィッティングではなく構造の修正の効果
+- tests/fixtures/unmodeled.tsv から d2dlimits の全項目を除去 (残り 755 件は
+  GDI 側の井戸: stretch 226・path 218・xform 122・blend 100・gdi 34・lines 26・
+  pixel 16・d3dres 8・plgformat 2)。tests/windows.rs のアサーションも strict 等価に更新
+- 残る開放債務: 0.75e16 変異スケールでの不一致 (staged 経路の境界) と
+  2^21 遷移のサブフリップ領域 — 固定スケールの本症例は通るが、変異プローブの
+  全レジームを通すには固定小数点スキャン変換の完全な忠実実装が依然必要
+
 round=true ウォーカーの列依存測定 (2026-12 — スイープ二分探索):
 - **係数はメモリ上で厳密** — SetupTriangleInternal2 停止時点の全メモリ走査で
   a=c=3c2aaaab が 6 箇所・tx=3e0a0000 が 8 箇所、±1ulp 変種は**ゼロ** —
