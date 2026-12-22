@@ -149,6 +149,9 @@ struct Held {
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 struct File {
     bytes: Vec<u8>,
+    /// what a shared mapping wrote after the end of the file, in its last page: only mappings
+    /// show it, and it is gone when the size changes
+    tail: Vec<u8>,
     blocks: BTreeSet<usize>,
 }
 
@@ -159,14 +162,20 @@ impl File {
     fn write(&mut self, from: usize, bytes: &[u8]) -> Answer<()> {
         let end = from.checked_add(bytes.len()).ok_or(Errno::Overflow)?;
         if let Some(last) = end.checked_sub(1).filter(|_| !bytes.is_empty()) {
-            self.bytes.resize(self.bytes.len().max(end), 0);
+            self.lengthen(self.bytes.len().max(end));
             self.bytes.iter_mut().skip(from).zip(bytes).for_each(|(to, byte)| *to = *byte);
             self.blocks.extend(from / BLOCK..=last / BLOCK);
         }
         Ok(())
     }
-    fn resize(&mut self, size: usize) {
+    fn lengthen(&mut self, size: usize) {
+        if size != self.bytes.len() {
+            self.tail.clear();
+        }
         self.bytes.resize(size, 0);
+    }
+    fn resize(&mut self, size: usize) {
+        self.lengthen(size);
         let kept = size.div_ceil(BLOCK);
         self.blocks.retain(|&block| block < kept);
     }
@@ -187,9 +196,10 @@ pub struct Time(u64);
 const SECOND: i64 = 1_000_000_000;
 
 impl Time {
-    /// The time of a struct timeval, whose microseconds can be any number.
+    /// The time of a struct timeval, whose microseconds can be any number: the nearest that i64
+    /// nanoseconds hold.
     fn of(seconds: i64, microseconds: i64) -> Time {
-        Time(seconds.wrapping_mul(SECOND).wrapping_add(microseconds.wrapping_mul(1000)).cast_unsigned())
+        Time(seconds.saturating_mul(SECOND).saturating_add(microseconds.saturating_mul(1000)).cast_unsigned())
     }
     /// tv_sec and tv_nsec
     pub fn parts(self) -> (i64, i64) {
@@ -220,6 +230,16 @@ struct Node {
     times: Times,
     /// it was read, and the next look at it writes the time of access
     read: bool,
+}
+
+/// A pipe: what was written and not read yet, and the time of the last read of the one end and
+/// the last write to the other.
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct Pipe {
+    bytes: Vec<u8>,
+    made: Time,
+    read: Time,
+    written: Time,
 }
 
 /// What an open description refers to.
@@ -351,7 +371,7 @@ fn owner_may(mode: u16, want: u16) -> bool {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct System {
     nodes: Nodes,
-    pipes: Vec<Vec<u8>>,
+    pipes: Vec<Pipe>,
     descriptions: Vec<Description>,
     descriptors: BTreeMap<usize, Descriptor>,
     current: NodeId,
@@ -421,6 +441,9 @@ impl System {
     pub fn without_times(&self) -> System {
         let mut plain = self.clone();
         plain.clock = START;
+        for pipe in &mut plain.pipes {
+            (pipe.made, pipe.read, pipe.written) = (BEFORE, BEFORE, BEFORE);
+        }
         for node in std::iter::once(&mut plain.nodes.root).chain(&mut plain.nodes.others) {
             node.times = Times { accessed: BEFORE, modified: BEFORE, changed: BEFORE, created: BEFORE };
             node.read = false;
@@ -644,7 +667,7 @@ impl System {
                 Body::Directory { .. } => Err(Errno::IsDir),
                 Body::Link(_) => Err(Errno::Perm),
             },
-            Target::PipeRead(p) | Target::PipeWrite(p) => self.pipes.get(p).map(Vec::as_slice).ok_or(Errno::BadF),
+            Target::PipeRead(p) | Target::PipeWrite(p) => self.pipes.get(p).map(|pipe| pipe.bytes.as_slice()).ok_or(Errno::BadF),
         }
     }
     fn at(&self, target: Target, offset: i64, count: usize) -> Answer<Vec<u8>> {
@@ -658,6 +681,7 @@ impl System {
             if let Body::File(file) = &mut self.nodes.get_mut(id).body {
                 file.write(from, bytes)?;
             }
+            self.keep_pages(id);
             self.modified(&[id]);
         }
         Ok(())
@@ -677,11 +701,14 @@ impl System {
         }
         if let Target::PipeRead(p) = d.target {
             let writers = self.descriptions.iter().any(|w| w.target == Target::PipeWrite(p) && w.holders > 0);
+            let now = self.now();
             let pipe = self.pipes.get_mut(p).ok_or(Errno::BadF)?;
-            if pipe.is_empty() && writers && count > 0 {
+            // (also when nothing is there)
+            pipe.read = now;
+            if pipe.bytes.is_empty() && writers && count > 0 {
                 return Err(Errno::Again);
             }
-            return Ok(pipe.drain(..count.min(pipe.len())).collect());
+            return Ok(pipe.bytes.drain(..count.min(pipe.bytes.len())).collect());
         }
         let got = self.at(d.target, d.offset, count)?;
         self.description(fd)?.offset = d.offset.checked_add(distance(got.len())).ok_or(Errno::Overflow)?;
@@ -696,7 +723,10 @@ impl System {
             return Err(Errno::BadF);
         }
         if let Target::PipeWrite(p) = d.target {
-            self.pipes.get_mut(p).ok_or(Errno::BadF)?.extend_from_slice(bytes);
+            let now = self.now();
+            let pipe = self.pipes.get_mut(p).ok_or(Errno::BadF)?;
+            pipe.bytes.extend_from_slice(bytes);
+            pipe.written = now;
         } else {
             let end = distance(self.content(d.target)?.len());
             let from = if d.flags & flag::APPEND != 0 && !bytes.is_empty() { end } else { d.offset };
@@ -758,6 +788,7 @@ impl System {
         let size = usize::try_from(size).ok().ok_or(Errno::Inval)?;
         if let Body::File(file) = &mut self.nodes.get_mut(id).body {
             file.resize(size);
+            self.keep_pages(id);
             self.modified(&[id]);
         }
         Ok(())
@@ -903,7 +934,8 @@ impl System {
         let read = self.lowest(0)?;
         let write = self.lowest(read.saturating_add(1))?;
         let p = self.pipes.len();
-        self.pipes.push(Vec::new());
+        let now = self.now();
+        self.pipes.push(Pipe { bytes: Vec::new(), made: now, read: now, written: now });
         self.describe(read, Target::PipeRead(p), 0);
         self.describe(write, Target::PipeWrite(p), flag::WRITE_ONLY);
         Ok((read, write))
@@ -1015,12 +1047,11 @@ impl System {
         }
         self.permits(found.parent, WRITE)?;
         // (what ".." names holds the directory it was reached from)
-        let Last::Named(name) = found.last else { return Err(Errno::NotEmpty) };
-        if !empty {
+        let (Last::Named(name), true) = (found.last, empty) else {
             // (it was read to find that out)
             self.accessed(id);
             return Err(Errno::NotEmpty);
-        }
+        };
         self.remove(found.parent, &name);
         self.nodes.get_mut(id).names = 0;
         self.modified(&[found.parent]);
@@ -1041,14 +1072,21 @@ impl System {
                 self.look(id);
                 Ok(self.node(id).times)
             }
-            Target::PipeRead(_) | Target::PipeWrite(_) => Err(Errno::BadF),
+            Target::PipeRead(p) => {
+                let pipe = self.pipes.get(p).ok_or(Errno::BadF)?;
+                Ok(Times { accessed: pipe.read, modified: pipe.made, changed: pipe.made, created: Time(0) })
+            }
+            Target::PipeWrite(p) => {
+                let pipe = self.pipes.get(p).ok_or(Errno::BadF)?;
+                Ok(Times { accessed: pipe.made, modified: pipe.written, changed: pipe.made, created: Time(0) })
+            }
         }
     }
     /// fsync(2)
     pub fn fsync(&mut self, fd: i64) -> Answer<()> {
         match self.description(fd)?.target {
             Target::Node(_) => Ok(()),
-            Target::PipeRead(_) | Target::PipeWrite(_) => Err(Errno::NotSup),
+            Target::PipeRead(_) | Target::PipeWrite(_) => Err(Errno::Inval),
         }
     }
 
@@ -1105,10 +1143,12 @@ impl System {
             return Err(Errno::Inval);
         }
         if let Some(over) = target.node {
-            if over == id {
-                // (another spelling of the name is a change of it)
+            // (to another spelling of the same name in the same directory it is a change)
+            if over == id && (source.parent != target.parent || old == new || Name::new(old) != Name::new(new)) {
                 return Ok(());
             }
+        }
+        if let Some(over) = target.node.filter(|&over| over != id) {
             if self.entries(over).is_ok_and(|(entries, _)| !entries.is_empty()) {
                 return Err(Errno::NotEmpty);
             }
@@ -1154,7 +1194,7 @@ impl System {
             if node.times.created > node.times.modified || node.times.changed > self.clock {
                 return Err(format!("the node {} was changed before it was made, or is yet to be: {:?}", id.0, node.times));
             }
-            if let Body::File(File { bytes, blocks }) = &node.body
+            if let Body::File(File { bytes, blocks, .. }) = &node.body
                 && blocks.last().is_some_and(|&last| last >= bytes.len().div_ceil(BLOCK))
             {
                 return Err(format!("the file {} has a block after its end", id.0));

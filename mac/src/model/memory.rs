@@ -10,28 +10,40 @@ const REGION: i64 = 0x5000_0000_0000;
 
 const PROT_WRITE: i64 = 2;
 const PROT_ANY: i64 = 7;
-/// the bits mprotect knows
-const PROT_KNOWN: i64 = 0xFF;
+/// Bits mprotect refuses: this one everywhere,
+const PROT_REFUSED: i64 = 0x80;
+/// this one where no file is mapped.
+const PROT_FOR_FILES: i64 = 0x20;
 const MAP_SHARED: i64 = 1;
 const MAP_FIXED: i64 = 0x10;
 const MAP_ANON: i64 = 0x1000;
-/// MAP_JIT, which is given no address
-const MAP_REFUSED: i64 = 0x800;
+/// MAP_JIT, and the bits that are no flag
+const MAP_REFUSED: i64 = !0xE_F7F3;
 /// MAP_RESILIENT_CODESIGN and MAP_RESILIENT_MEDIA
-const MAP_FOR_FILES: i64 = 0x2000 | 0x4000;
-/// Without a file the descriptor is -1 or a tag, VM_MAKE_TAG.
-const TAG: i64 = 0xFF00_0000;
+const MAP_OF_FILES: i64 = 0x2000 | 0x4000;
+/// MAP_32BIT: an address below 4 GiB
+const MAP_LOW: i64 = 0x8000;
+/// MAP_TPRO: made read-only
+const MAP_TPRO: i64 = 0x8_0000;
+/// Without a file the descriptor is -1 or flags of the memory: VM_MAKE_TAG's, and two bits.
+const TAGS: i64 = 0xFF00_0006;
+/// The size of large pages, of which there are none for these ranges.
+const TAG_LARGE: i64 = 0x1_0000;
 const MS_ASYNC: i64 = 1;
 const MS_SYNC: i64 = 0x10;
+/// The lowest address MAP_32BIT can give, 64 KiB, from the region.
+const LOW: i64 = 0x1_0000 - REGION;
 /// The end of a process's addresses.
 const USER_END: i64 = 0x7FFF_FFE0_0000;
 
 /// What a page shows.
 #[derive(Clone, Debug, PartialEq, Eq)]
 enum Shows {
-    /// bytes of its own
+    /// bytes of its own: of nothing, or of a private mapping of a file, which keeps what the file
+    /// had when it was made
     Own(Vec<u8>),
-    /// a page of a file, which a write changes, or for a private one replaces here
+    /// a page of a file, which a write changes; a private one is where the file had none yet, and
+    /// a write puts bytes of its own there
     File { node: NodeId, page: i64, shared: bool },
 }
 
@@ -41,6 +53,8 @@ struct Page {
     protection: i64,
     /// what mprotect can give it
     most: i64,
+    /// no file is mapped there
+    anonymous: bool,
     shows: Shows,
 }
 
@@ -103,7 +117,8 @@ impl System {
             return Ok(());
         }
         self.mapped(range.start..range.start.saturating_add(1))?;
-        if protection & !PROT_KNOWN != 0 {
+        let anonymous = self.memory.0.range(range.clone()).any(|(_, page)| page.anonymous);
+        if protection & PROT_REFUSED != 0 || protection & PROT_FOR_FILES != 0 && anonymous {
             return Err(Errno::Inval);
         }
         self.mapped(range.clone())?;
@@ -129,17 +144,21 @@ impl System {
     pub fn mmap(&mut self, at: i64, size: i64, protection: i64, flags: i64, fd: i64, offset: i64) -> Answer<Placed> {
         // (a place in the middle of a page is mapped with the page around it)
         let within = offset.rem_euclid(PAGE_LONG);
-        let size = whole(within, size).ok_or(Errno::Inval)?;
+        let nothing = size == 0;
+        let size = u64::from_le_bytes(size.to_le_bytes()).checked_add(within.unsigned_abs()).and_then(|size| size.checked_next_multiple_of(length(PAGE)));
+        // (the last byte must have a place in the file)
+        let size = size.filter(|_| offset >= 0 || nothing).ok_or(Errno::Inval)?;
         let anonymous = flags & MAP_ANON != 0;
-        if flags & if anonymous { MAP_REFUSED | MAP_FOR_FILES } else { MAP_REFUSED } != 0 {
+        if flags & if anonymous { MAP_REFUSED | MAP_OF_FILES } else { MAP_REFUSED } != 0 {
             return Err(Errno::Inval);
         }
         let start = at.checked_sub(within).ok_or(Errno::Inval)?;
-        if flags & MAP_FIXED != 0 && start.rem_euclid(PAGE_LONG) != 0 {
+        let past_all = || REGION.checked_add(start).is_none_or(|from| from.unsigned_abs().checked_add(size).is_none());
+        if flags & MAP_FIXED != 0 && (start.rem_euclid(PAGE_LONG) != 0 || past_all()) {
             return Err(Errno::Inval);
         }
         let source = if anonymous {
-            if fd != -1 && fd & !TAG != 0 {
+            if fd != -1 && fd & !(TAGS | TAG_LARGE) != 0 {
                 return Err(Errno::Inval);
             }
             None
@@ -148,13 +167,10 @@ impl System {
             let Target::Node(node) = d.target else { return Err(Errno::Inval) };
             Some((node, d))
         };
-        if size == 0 {
-            return Ok(Placed::Nowhere);
-        }
         let (shared, protection) = (flags & MAP_SHARED != 0, protection & PROT_ANY);
         let mut most = PROT_ANY;
         if let Some((node, d)) = &source {
-            if !matches!(self.node(*node).body, Body::File(_)) || offset < 0 {
+            if !matches!(self.node(*node).body, Body::File(_)) {
                 return Err(Errno::Inval);
             }
             if shared && !d.writable() {
@@ -164,16 +180,33 @@ impl System {
                 return Err(Errno::Acces);
             }
         }
-        let count = size.div_euclid(PAGE_LONG);
-        let first = if flags & MAP_FIXED != 0 { start.div_euclid(PAGE_LONG) } else { self.room(at, count).ok_or(Errno::NoMem)? };
+        if nothing {
+            return Ok(Placed::Nowhere);
+        }
+        let large = anonymous && fd != -1 && fd & TAG_LARGE != 0;
+        let count = i64::try_from(size).ok().filter(|_| !large).ok_or(Errno::NoMem)?.div_euclid(PAGE_LONG);
+        let first = match (flags & MAP_FIXED != 0, flags & MAP_LOW != 0) {
+            (true, false) => start.div_euclid(PAGE_LONG),
+            (false, false) => self.room(at, count).ok_or(Errno::NoMem)?,
+            // (the region is above)
+            (true, true) => return Err(Errno::NoMem),
+            (false, true) => self.room(LOW, count).ok_or(Errno::NoMem)?,
+        };
+        first.checked_add(count).and_then(|end| end.checked_mul(PAGE_LONG)?.checked_add(REGION)).filter(|&end| end <= USER_END).ok_or(Errno::NoMem)?;
+        let protection = if flags & MAP_TPRO != 0 { protection & !PROT_WRITE } else { protection };
         for n in 0..count {
             let shows = match &source {
-                Some((node, _)) => Shows::File { node: *node, page: offset.div_euclid(PAGE_LONG).saturating_add(n), shared },
+                Some((node, _)) => {
+                    let page = offset.div_euclid(PAGE_LONG).saturating_add(n);
+                    let kept = if shared { None } else { self.file_page(*node, page) };
+                    kept.map_or(Shows::File { node: *node, page, shared }, Shows::Own)
+                }
                 None => Shows::Own(vec![0; PAGE]),
             };
-            self.memory.0.insert(first.saturating_add(n), Page { protection, most, shows });
+            self.memory.0.insert(first.saturating_add(n), Page { protection, most, anonymous, shows });
         }
-        Ok(Placed::At(first.saturating_mul(PAGE_LONG).saturating_add(within)))
+        // (where no file is mapped the offset only moves the wish)
+        Ok(Placed::At(first.saturating_mul(PAGE_LONG).saturating_add(if anonymous { 0 } else { within })))
     }
     /// The first place from an address on with so many free pages.
     fn room(&self, at: i64, count: i64) -> Option<i64> {
@@ -184,8 +217,31 @@ impl System {
             }
             first = taken.saturating_add(1);
         }
-        let end = first.checked_add(count)?.checked_mul(PAGE_LONG)?.checked_add(REGION)?;
-        (end <= USER_END).then_some(first)
+        Some(first)
+    }
+    /// A page of a file, when it has some of its bytes.
+    fn file_page(&self, node: NodeId, page: i64) -> Option<Vec<u8>> {
+        let mut bytes = self.at(Target::Node(node), page.checked_mul(PAGE_LONG)?, PAGE).ok()?;
+        if bytes.is_empty() {
+            return None;
+        }
+        if let Body::File(file) = &self.node(node).body && bytes.len() < PAGE {
+            bytes.extend(&file.tail);
+        }
+        bytes.resize(PAGE, 0);
+        Some(bytes)
+    }
+    /// A private page where a file had nothing keeps the first bytes the file gets there.
+    pub(super) fn keep_pages(&mut self, id: NodeId) {
+        let without: Vec<(i64, i64)> = self.memory.0.iter().filter_map(|(&number, page)| match page.shows {
+            Shows::File { node, page, shared: false } if node == id => Some((number, page)),
+            Shows::File { .. } | Shows::Own(_) => None,
+        }).collect();
+        for (number, page) in without {
+            if let Some(bytes) = self.file_page(id, page) {
+                self.own(number, bytes);
+            }
+        }
     }
 
     /// The bytes of a page, when it shows any.
@@ -193,14 +249,7 @@ impl System {
         let page = self.memory.0.get(&number)?;
         let bytes = match &page.shows {
             Shows::Own(bytes) => bytes.clone(),
-            Shows::File { node, page: at, .. } => {
-                let mut bytes = self.at(Target::Node(*node), at.checked_mul(PAGE_LONG)?, PAGE).ok()?;
-                if bytes.is_empty() {
-                    return None;
-                }
-                bytes.resize(PAGE, 0);
-                bytes
-            }
+            Shows::File { node, page: at, .. } => self.file_page(*node, *at)?,
         };
         Some((page, bytes))
     }
@@ -229,21 +278,18 @@ impl System {
         }
     }
 
-    /// The bytes the kernel copies from the region.
-    fn copied_in(&self, at: i64, count: usize) -> Answer<Vec<u8>> {
+    /// The bytes the kernel copies from the region, up to the first page that gives none.
+    fn copied_in(&self, at: i64, count: usize) -> Vec<u8> {
         let mut bytes = Vec::new();
         let mut from = at;
         while bytes.len() < count {
-            let (page, shown) = self.page(from.div_euclid(PAGE_LONG)).ok_or(Errno::Fault)?;
-            if page.protection == 0 {
-                return Err(Errno::Fault);
-            }
+            let Some((_, shown)) = self.page(from.div_euclid(PAGE_LONG)).filter(|(page, _)| page.protection != 0) else { break };
             let skipped = usize::try_from(from.rem_euclid(PAGE_LONG)).unwrap_or(0);
             let taken = shown.iter().skip(skipped).take(count.saturating_sub(bytes.len()));
             from = from.saturating_add(distance(taken.len()));
             bytes.extend(taken);
         }
-        Ok(bytes)
+        bytes
     }
     /// The kernel copies bytes to the region, up to the first page that takes none.
     fn copied_out(&mut self, at: i64, bytes: &[u8]) -> Answer<()> {
@@ -260,9 +306,12 @@ impl System {
             if let Shows::File { node, page: at, shared: true } = page.shows
                 && let Body::File(file) = &mut self.nodes.get_mut(node).body
             {
-                // (what is after the end of the file is not the file's)
                 let from = usize::try_from(at.saturating_mul(PAGE_LONG)).unwrap_or(usize::MAX);
-                file.bytes.iter_mut().skip(from).zip(&shown).for_each(|(to, byte)| *to = *byte);
+                let (inside, after) = shown.split_at(file.bytes.len().saturating_sub(from).min(PAGE));
+                file.bytes.iter_mut().skip(from).zip(inside).for_each(|(to, byte)| *to = *byte);
+                if !after.is_empty() {
+                    file.tail = after.to_vec();
+                }
             }
             self.own(number, shown);
             to = to.saturating_add(distance(now.len()));
@@ -286,8 +335,10 @@ impl System {
     /// pwrite(2) from the region
     pub fn pwrite_from(&mut self, fd: i64, at: i64, count: usize, offset: i64) -> Answer<usize> {
         self.pwrite(fd, &[], offset)?;
-        let bytes = self.copied_in(at, count)?;
-        self.pwrite(fd, &bytes, offset)
+        let bytes = self.copied_in(at, count);
+        // (what comes before the fault is written)
+        let written = self.pwrite(fd, &bytes, offset)?;
+        if written < count { Err(Errno::Fault) } else { Ok(written) }
     }
 }
 

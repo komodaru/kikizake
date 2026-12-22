@@ -30,7 +30,12 @@ pub(crate) fn times() -> String {
     for (what, make, name) in TARGETS {
         for (n, call) in single.iter().enumerate() {
             let mut lines = owned(make);
-            lines.extend(["tick".to_owned(), call.replace('@', name), format!("times {name}"), "tick".to_owned()]);
+            lines.extend(["tick".to_owned(), call.replace('@', name)]);
+            // (from another directory the name is another one's)
+            if !call.starts_with("chdir") {
+                lines.push(format!("times {name}"));
+            }
+            lines.push("tick".to_owned());
             lines.extend(owned(TIMES));
             put(&mut o, &format!("{what}-{n}"), &lines);
         }
@@ -61,6 +66,15 @@ pub(crate) fn times() -> String {
             lines.extend(owned(&["ftimes 3", "tick", "ftimes 3", "times a", "close 3", "times a", "tick", "times a", "times ."]));
             put(&mut o, &format!("{what}-{n}"), &lines);
         }
+    }
+    // the two ends of a pipe
+    let ends = ["ftimes 3", "ftimes 4"];
+    for (n, calls) in [&["write 4 hello", "read 3 2"][..], &["write 4 ''", "read 3 0"], &["read 3 5", "write 4 x"], &["write 4 hello", "close 4", "read 3 9"], &["write 4 hello", "close 3", "ftimes 4"], &["futimes 4 1 0 2 0", "fsync 4"], &["read 4 1", "write 3 x"]].iter().enumerate() {
+        let mut lines = owned(&["pipe", "fcntl 3 4 4", "fcntl 4 4 4"]);
+        for call in *calls {
+            lines.extend(owned(&["tick", call, ends[0], ends[1]]));
+        }
+        put(&mut o, &format!("ends-{n}"), &lines);
     }
     // when a read renews the time of access: after times set to be older and younger than each other
     for (a, m) in [("1000 0", "2000 0"), ("2000 0", "1000 0"), ("1000 0", "1000 0"), ("0 0", "0 0"), ("-5 0", "-9 0"), ("1000 999999", "3000 1"), ("4000000000 0", "4000000001 0"),
@@ -207,7 +221,7 @@ pub(crate) fn lists() -> String {
     for size in [0, 1, 20, 31, 32, 33, 63, 64, 65, 95, 96, 100, 127, 128, 160, 1023, 1024, 1025, 2048, 4095, 4096] {
         put(&mut o, &format!("size-{size}"), &[owned(&kinds), owned(&["open . 0 0"]), vec![format!("list 3 {size}"); 6], owned(&["lseek 3 0 1"])].concat());
     }
-    for size in [0, 16, 31, 32, 33] {
+    for size in [0, 1, 8, 16, 31, 32, 33] {
         put(&mut o, &format!("size-then-{size}"), &[owned(&kinds), owned(&["open . 0 0", "list 3 64"]), vec![format!("list 3 {size}"); 5], owned(&["lseek 3 0 1"])].concat());
     }
     // what a descriptor of another kind answers
@@ -228,6 +242,10 @@ pub(crate) fn lists() -> String {
     for to in ["0 0", "1 0", "2 0", "3 0", "-1 0", "0 1", "-1 1", "1 1", "0 2", "-1 2", "100000 0", "0 3", "0 4", "0x7fffffffffffffff 0",
         "0x7ffffffe 0", "0x7fffffff 0", "0x80000000 0", "0xffffffff 0", "0x100000000 0", "0x100000001 0", "0x100000002 0", "0x100000003 0", "0x200000002 0", "0x4000000000000000 0"] {
         put(&mut o, &format!("seek-{to}").replace(' ', "."), &[owned(&kinds), owned(&["open . 0 0", "list 3 64"]), vec![format!("lseek 3 {to}")], owned(&["list 3 1024", "list 3 1024", "lseek 3 0 1"])].concat());
+    }
+    for bit in 32..63 {
+        put(&mut o, &format!("seek-bit-{bit}"), &[owned(&kinds), owned(&["open . 0 0"]), vec![format!("lseek 3 {} 0", 1_i64 << bit)], owned(&["list 3 1024", "list 3 1024", "lseek 3 0 1"])].concat());
+        put(&mut o, &format!("seek-bit-{bit}-at-3"), &[owned(&kinds), owned(&["open . 0 0", "list 3 64"]), vec![format!("lseek 3 {} 0", 1_i64 << bit | 3)], owned(&["list 3 64", "list 3 1024", "lseek 3 0 1"])].concat());
     }
     // back to a position the directory gave, after a change
     for (n, change) in ["fstat 3", "unlink a", "open d 0x201 0644", "rename a d", "unlink c", "mkdir A2 0755"].iter().enumerate() {
@@ -295,6 +313,41 @@ pub(crate) fn memory() -> String {
             format!("mmap 0 4096 {value} 0x1012 -1 0"), format!("mmap 4096 4096 {value} 0x11 3 0"), format!("mmap 8192 4096 3 {:#x} -1 0", 0x1012 | value), format!("mmap 12288 4096 3 {:#x} 3 0", 0x12 | value),
             format!("mmap 16384 4096 3 0x1012 {value} 0"), "pages".into(), format!("mprotect 0 4096 {value}"), format!("mprotect 4096 4096 {value}"), "pages".into(), format!("msync 0 4096 {value}"), "pages".into(),
         ]].concat());
+    }
+    // bytes put after the end of a file, in its last page: who sees them, and until when
+    let tails = [
+        "pages", "msync 0 16384 0x10", "msync 0 16384 1", "fsync 3", "pwrite 3 Z 0", "pwrite 3 Z 8192", "pwrite 3 Z 8193", "pwrite 3 Z 8195", "pwrite 3 Z 8197", "pwrite 3 Z 8200", "pwrite 3 Z 12288", "pwrite 3 '' 9000", "ftruncate 3 8193", "ftruncate 3 8194",
+        "ftruncate 3 8196", "ftruncate 3 8192", "ftruncate 3 8191", "ftruncate 3 12288", "ftruncate 3 20000", "ftruncate 3 0", "munmap 0 16384", "munmap 0 4096", "mprotect 0 16384 1", "pread 3 16 8190", "close 3", "fill 4 8193 1 3",
+    ];
+    for tail in tails {
+        for (n, look) in [&["spill 4 8190 16 100"][..], &["ftruncate 3 8210", "pread 3 24 8190"], &["pwrite 3 Y 8210", "pread 3 24 8190"], &["mmap 16384 16384 3 0x12 3 0", "spill 4 24574 16 100"], &["mmap 16384 16384 3 0x11 3 0", "spill 4 24574 16 100"]].iter().enumerate() {
+            put(&mut o, &format!("tail-{n}-{tail}").replace(' ', "."), &[two(), owned(&["mmap 0 16384 3 0x11 3 0", "fill 4 8193 6 0", "stat a", tail]), owned(look), owned(&["pread 4 16 100", "stat a", "pages"])].concat());
+        }
+    }
+    // where no page of the file is asked for
+    for offset in ["-8192", "-4096", "-1", "0x7ffffffffffff000", "0x7fffffffffffe000", "0x100000000"] {
+        for size in ["0", "1", "4096", "8192", "12288"] {
+            for flags in ["0x2", "0x1", "0x1002"] {
+                let fd = if flags == "0x1002" { "-1" } else { "3" };
+                put(&mut o, &format!("far-{flags}-{size}-{offset}"), &[file("2"), vec![format!("mmap 0 {size} 3 {flags} {fd} {offset}"), "pages".into()]].concat());
+            }
+        }
+    }
+    // MAP_32BIT with an address that is only wished for
+    put(&mut o, "low", &[file("2"), owned(&["mmap 0 4096 3 0x9002 -1 0", "mmap 0 4096 3 0x8002 3 0", "pages"])].concat());
+    // the protection that only mappings of files take
+    for (n, make) in ["mmap 0 8192 3 0x12 3 0", "mmap 0 8192 3 0x11 3 0", "mmap 0 8192 1 0x12 3 0", "mmap 0 8192 3 0x1011 -1 0", "mmap 0 8192 3 0x12 3 12288"].iter().enumerate() {
+        put(&mut o, &format!("for-files-{n}"), &[file("2"), owned(&[make, "pages", "mprotect 0 4096 0x21", "mprotect 0 16384 0x21", "mprotect 0 16384 0x80", "mprotect 8192 4096 0x20", "mmap 8192 4096 3 0x1012 -1 0", "mprotect 4096 8192 0x21", "pages"])].concat());
+    }
+    // a private mapping past the end of the file, and what the file gets there later
+    for look in ["pages", "fstat 3"] {
+        for (n, steps) in [
+            &["ftruncate 3 16384", "pwrite 3 Q 12288", "ftruncate 3 0", "ftruncate 3 16384"][..], &["pwrite 3 Q 12288", "pwrite 3 R 12288", "ftruncate 3 1"], &["ftruncate 3 0", "pwrite 3 Q 0", "pwrite 3 R 4096"],
+            &["ftruncate 3 16384", "mprotect 0 16384 3", "pwrite 3 Q 12288", "pwrite 3 R 12289"],
+        ].iter().enumerate() {
+            let lines: Vec<&str> = steps.iter().flat_map(|&step| [step, look]).collect();
+            put(&mut o, &format!("past-{n}-{}", &look.replace(' ', ".")), &[file("2"), owned(&["mmap 0 16384 1 0x12 3 0"]), owned(&lines), owned(&["pages"])].concat());
+        }
     }
     // what a mapping lets itself be made into
     for access in ["0", "2"] {

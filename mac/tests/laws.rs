@@ -44,17 +44,17 @@ fn line() -> impl Strategy<Value = String> {
         2 => (0_i64..6, 1_i64..4, 0_i64..8, prop::sample::select(vec!["0x1012 -1", "0x1002 -1", "0x11 3", "0x12 3", "0x12 4"])).prop_map(|(at, n, p, how)| format!("mmap {} {} {p} {how} 0", at * 4096, n * 4096)),
         1 => (0_i64..6, 0_i64..4).prop_map(|(at, n)| format!("munmap {} {}", at * 4096, n * 4096)),
         1 => (0_i64..6, 0_i64..4, 0_i64..8).prop_map(|(at, n, p)| format!("mprotect {} {} {p}", at * 4096, n * 4096)),
-        1 => (0_i64..30_000, 0_u32..4096).prop_map(|(at, n)| format!("fill 5 {at} {n} 0")),
+        1 => (prop::sample::select(vec!["fill", "spill"]), 0_i64..30_000, 0_u32..4096).prop_map(|(c, at, n)| format!("{c} 5 {at} {n} 0")),
     ]
 }
 fn program() -> impl Strategy<Value = Vec<String>> {
     prop::collection::vec(line(), 0..40)
 }
 
-/// Run a line; None when it failed. (A fill that macOS never returns from is not made.)
+/// Run a line; None when it failed. (A copy that macOS never returns from is not made.)
 fn ask(system: &mut System, line: &str) -> Option<String> {
     let answer = call(system, &line.split(' ').collect::<Vec<_>>());
-    if answer.is_none() && line.starts_with("fill") {
+    if answer.is_none() && (line.starts_with("fill") || line.starts_with("spill")) {
         return None;
     }
     answer.unwrap_or_else(|| panic!("not a call: {line}")).ok()
@@ -77,10 +77,11 @@ proptest! {
             let before = system.clone();
             let answer = ask(&mut system, l);
             // (rmdir reads a directory to see that it is not empty, which its time of access
-            // shows; pread has read, and copied some of it, when its buffer turns out to end)
+            // shows, as an empty pipe's shows a read; pread has read, and copied some of it, when
+            // its buffer turns out to end, and pwrite has written what came before that)
             let same = match l.split(' ').next() {
-                Some("rmdir") => before.without_times() == system.without_times(),
-                Some("fill") => true,
+                Some("rmdir" | "read") => before.without_times() == system.without_times(),
+                Some("fill" | "spill") => true,
                 _ => before == system,
             };
             prop_assert!(answer.is_some() || same, "{l} failed and changed something");
@@ -172,6 +173,26 @@ proptest! {
             } else {
                 prop_assert_eq!(*was, is);
             }
+        }
+    }
+
+    // mmap(2), MAP_PRIVATE: what the program saw there stays, whatever becomes of the file
+    #[test]
+    fn a_private_page_does_not_follow_the_file(before in program(), size in 0_u32..9000, writes in prop::collection::vec((0_u32..9000, any::<bool>()), 1..6)) {
+        let mut system = after(&before);
+        let Some(fd) = ask(&mut system, "open new 0xa02 0600") else { return Ok(()) };
+        ask(&mut system, &format!("ftruncate {fd} {size}"));
+        ask(&mut system, "munmap 0 65536");
+        let mapped = ask(&mut system, &format!("mmap 0 12288 1 0x12 {fd} 0"));
+        prop_assert!(mapped.is_some());
+        let mut seen = system.pages(3);
+        for (at, cut) in writes {
+            ask(&mut system, &if cut { format!("ftruncate {fd} {at}") } else { format!("pwrite {fd} Q {at}") });
+            let now = system.pages(3);
+            for (was, is) in seen.iter().zip(&now) {
+                prop_assert!(*was == kikizake_mac::model::Seen::Nothing || was == is);
+            }
+            seen = now;
         }
     }
 

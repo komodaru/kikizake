@@ -3,6 +3,8 @@ use super::*;
 
 /// The position at which nothing is left.
 const END: i64 = 0x7FFF_FFFF;
+/// A position with one of these bits is none a directory gives.
+const FAR: i64 = 1 << 62;
 /// "." and ".." are the first two entries.
 const DOTS: i64 = 2;
 /// A buffer this long ends in four bytes of flags (xnu bsd/sys/dirent_private.h,
@@ -88,7 +90,13 @@ impl System {
         let mut left = if size < EXTENDED { size } else { size.saturating_sub(4) };
         let mut count = position & i64::from(u32::MAX);
         let mut listed = Vec::new();
-        if count == 0 && self.node(id).names > 0 {
+        if size == 0 {
+            return Err(Errno::Inval);
+        }
+        if position & FAR != 0 {
+            return Err(Errno::Again);
+        }
+        if position == 0 && self.node(id).names > 0 {
             listed.extend([".", ".."].map(|name| Entry { length: record(name), kind: 4, name: name.to_owned() }));
             left = left.checked_sub(64).ok_or(Errno::Inval)?;
         }
@@ -113,15 +121,14 @@ impl System {
             listed.push(Entry { length, kind: self.kind(held.node), name: held.spelled.clone() });
         }
         let end = rest.is_empty();
-        if listed.is_empty() && !end {
-            return Err(Errno::Inval);
-        }
         let to = match &mut self.nodes.get_mut(id).body {
             Body::Directory { places, .. } if !end => places.stop(count, last),
             _ => END,
         };
         self.description(fd)?.offset = to;
-        self.accessed(id);
+        if !listed.is_empty() {
+            self.accessed(id);
+        }
         Ok(List { position, entries: listed, end: (size >= EXTENDED).then_some(end) })
     }
 }
