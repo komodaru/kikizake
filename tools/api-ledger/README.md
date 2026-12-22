@@ -5,6 +5,13 @@ artifact for each tested revision. Extract it and open `index.html` in a browser
 Search by API, DLL or interface. Click a name for links to the exact revision's case,
 Windows output and runner code. The index works offline. Evidence links open GitHub.
 
+`issue-dashboard.html` is the compact, static view for Issue Artifacts. It validates
+catalog and observed counts against the generated CSV and summary, then shows
+separate Windows observation and test-source presence for every catalog family
+and namespace. It links to the same CI run for the full offline ledger. This
+file is generated in the existing api-ledger job; the job does not write to an
+issue or require an additional token.
+
 For aggregate Wine/ReactOS result reuse, see [external-suite reports](external-suites.md).
 That opt-in inventory never contributes to the Windows coverage floor below.
 
