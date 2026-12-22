@@ -4156,6 +4156,40 @@ list 3 0
 list 3 0
 lseek 3 0 1
 end
+case size-then-1
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+list 3 1
+list 3 1
+list 3 1
+list 3 1
+list 3 1
+lseek 3 0 1
+end
+case size-then-8
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+list 3 8
+list 3 8
+list 3 8
+list 3 8
+list 3 8
+lseek 3 0 1
+end
 case size-then-16
 open a 0x201 0644
 close 3
@@ -5159,6 +5193,905 @@ open . 0 0
 list 3 64
 lseek 3 0x4000000000000000 0
 list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-32
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+lseek 3 4294967296 0
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-32-at-3
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+lseek 3 4294967299 0
+list 3 64
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-33
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+lseek 3 8589934592 0
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-33-at-3
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+lseek 3 8589934595 0
+list 3 64
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-34
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+lseek 3 17179869184 0
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-34-at-3
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+lseek 3 17179869187 0
+list 3 64
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-35
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+lseek 3 34359738368 0
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-35-at-3
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+lseek 3 34359738371 0
+list 3 64
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-36
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+lseek 3 68719476736 0
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-36-at-3
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+lseek 3 68719476739 0
+list 3 64
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-37
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+lseek 3 137438953472 0
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-37-at-3
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+lseek 3 137438953475 0
+list 3 64
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-38
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+lseek 3 274877906944 0
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-38-at-3
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+lseek 3 274877906947 0
+list 3 64
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-39
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+lseek 3 549755813888 0
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-39-at-3
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+lseek 3 549755813891 0
+list 3 64
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-40
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+lseek 3 1099511627776 0
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-40-at-3
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+lseek 3 1099511627779 0
+list 3 64
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-41
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+lseek 3 2199023255552 0
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-41-at-3
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+lseek 3 2199023255555 0
+list 3 64
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-42
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+lseek 3 4398046511104 0
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-42-at-3
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+lseek 3 4398046511107 0
+list 3 64
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-43
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+lseek 3 8796093022208 0
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-43-at-3
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+lseek 3 8796093022211 0
+list 3 64
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-44
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+lseek 3 17592186044416 0
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-44-at-3
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+lseek 3 17592186044419 0
+list 3 64
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-45
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+lseek 3 35184372088832 0
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-45-at-3
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+lseek 3 35184372088835 0
+list 3 64
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-46
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+lseek 3 70368744177664 0
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-46-at-3
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+lseek 3 70368744177667 0
+list 3 64
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-47
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+lseek 3 140737488355328 0
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-47-at-3
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+lseek 3 140737488355331 0
+list 3 64
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-48
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+lseek 3 281474976710656 0
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-48-at-3
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+lseek 3 281474976710659 0
+list 3 64
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-49
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+lseek 3 562949953421312 0
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-49-at-3
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+lseek 3 562949953421315 0
+list 3 64
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-50
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+lseek 3 1125899906842624 0
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-50-at-3
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+lseek 3 1125899906842627 0
+list 3 64
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-51
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+lseek 3 2251799813685248 0
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-51-at-3
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+lseek 3 2251799813685251 0
+list 3 64
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-52
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+lseek 3 4503599627370496 0
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-52-at-3
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+lseek 3 4503599627370499 0
+list 3 64
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-53
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+lseek 3 9007199254740992 0
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-53-at-3
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+lseek 3 9007199254740995 0
+list 3 64
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-54
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+lseek 3 18014398509481984 0
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-54-at-3
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+lseek 3 18014398509481987 0
+list 3 64
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-55
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+lseek 3 36028797018963968 0
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-55-at-3
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+lseek 3 36028797018963971 0
+list 3 64
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-56
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+lseek 3 72057594037927936 0
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-56-at-3
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+lseek 3 72057594037927939 0
+list 3 64
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-57
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+lseek 3 144115188075855872 0
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-57-at-3
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+lseek 3 144115188075855875 0
+list 3 64
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-58
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+lseek 3 288230376151711744 0
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-58-at-3
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+lseek 3 288230376151711747 0
+list 3 64
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-59
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+lseek 3 576460752303423488 0
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-59-at-3
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+lseek 3 576460752303423491 0
+list 3 64
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-60
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+lseek 3 1152921504606846976 0
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-60-at-3
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+lseek 3 1152921504606846979 0
+list 3 64
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-61
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+lseek 3 2305843009213693952 0
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-61-at-3
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+lseek 3 2305843009213693955 0
+list 3 64
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-62
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+lseek 3 4611686018427387904 0
+list 3 1024
+list 3 1024
+lseek 3 0 1
+end
+case seek-bit-62-at-3
+open a 0x201 0644
+close 3
+mkdir b 0755
+symlink a c
+mkdir b/a 0755
+open b/b 0x201 0644
+close 3
+open . 0 0
+list 3 64
+lseek 3 4611686018427387907 0
+list 3 64
 list 3 1024
 lseek 3 0 1
 end

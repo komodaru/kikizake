@@ -62,7 +62,6 @@ end
 case missing-5
 tick
 chdir a
-times a
 tick
 times a
 times b
@@ -404,7 +403,6 @@ write 3 hello
 close 3
 tick
 chdir a
-times a
 tick
 times a
 times b
@@ -809,7 +807,6 @@ write 3 hello
 close 3
 tick
 chdir A
-times A
 tick
 times a
 times b
@@ -1214,7 +1211,6 @@ write 3 hello
 close 3
 tick
 chdir a
-times a
 tick
 times a
 times b
@@ -1619,7 +1615,6 @@ write 3 hello
 close 3
 tick
 chdir a
-times a
 tick
 times a
 times b
@@ -2012,7 +2007,6 @@ case directory-5
 mkdir a 0755
 tick
 chdir a
-times a
 tick
 times a
 times b
@@ -2369,7 +2363,6 @@ mkdir a 0755
 mkdir a/b 0755
 tick
 chdir a
-times a
 tick
 times a
 times b
@@ -2747,7 +2740,6 @@ mkdir a 0755
 chmod a 0555
 tick
 chdir a
-times a
 tick
 times a
 times b
@@ -3137,7 +3129,6 @@ close 3
 symlink b a
 tick
 chdir a
-times a
 tick
 times a
 times b
@@ -3557,7 +3548,6 @@ mkdir b 0755
 symlink b a
 tick
 chdir a
-times a
 tick
 times a
 times b
@@ -3929,7 +3919,6 @@ case link-to-missing-5
 symlink b a
 tick
 chdir a
-times a
 tick
 times a
 times b
@@ -4280,7 +4269,6 @@ case link-to-itself-5
 symlink a a
 tick
 chdir a
-times a
 tick
 times a
 times b
@@ -4625,7 +4613,6 @@ end
 case empty-5
 tick
 chdir ''
-times ''
 tick
 times a
 times b
@@ -4949,7 +4936,6 @@ end
 case dot-5
 tick
 chdir .
-times .
 tick
 times a
 times b
@@ -5285,7 +5271,6 @@ mkdir a 0755
 chdir a
 tick
 chdir ..
-times ..
 tick
 times a
 times b
@@ -5657,7 +5642,6 @@ case in-directory-dot-5
 mkdir a 0755
 tick
 chdir a/.
-times a/.
 tick
 times a
 times b
@@ -6008,7 +5992,6 @@ case in-directory-dot-dot-5
 mkdir a 0755
 tick
 chdir a/..
-times a/..
 tick
 times a
 times b
@@ -6353,7 +6336,6 @@ end
 case missing-slash-5
 tick
 chdir a/
-times a/
 tick
 times a
 times b
@@ -6689,7 +6671,6 @@ open a 0x201 0644
 close 3
 tick
 chdir a/
-times a/
 tick
 times a
 times b
@@ -7061,7 +7042,6 @@ case directory-slash-5
 mkdir a 0755
 tick
 chdir a/
-times a/
 tick
 times a
 times b
@@ -7418,7 +7398,6 @@ mkdir b 0755
 symlink b a
 tick
 chdir a/
-times a/
 tick
 times a
 times b
@@ -7802,7 +7781,6 @@ close 3
 symlink b a
 tick
 chdir a/
-times a/
 tick
 times a
 times b
@@ -8195,7 +8173,6 @@ case link-to-missing-slash-5
 symlink b a
 tick
 chdir a/
-times a/
 tick
 times a
 times b
@@ -8540,7 +8517,6 @@ end
 case in-missing-5
 tick
 chdir a/b
-times a/b
 tick
 times a
 times b
@@ -8876,7 +8852,6 @@ open a 0x201 0644
 close 3
 tick
 chdir a/b
-times a/b
 tick
 times a
 times b
@@ -9248,7 +9223,6 @@ case in-directory-5
 mkdir a 0755
 tick
 chdir a/b
-times a/b
 tick
 times a
 times b
@@ -9605,7 +9579,6 @@ mkdir a 0755
 chmod a 0555
 tick
 chdir a/b
-times a/b
 tick
 times a
 times b
@@ -9995,7 +9968,6 @@ close 3
 chmod a 0600
 tick
 chdir a/b
-times a/b
 tick
 times a
 times b
@@ -10415,7 +10387,6 @@ mkdir b 0755
 symlink b a
 tick
 chdir a/b
-times a/b
 tick
 times a
 times b
@@ -10787,7 +10758,6 @@ case in-link-to-itself-5
 symlink a a
 tick
 chdir a/b
-times a/b
 tick
 times a
 times b
@@ -14519,6 +14489,105 @@ times a
 tick
 times a
 times .
+end
+case ends-0
+pipe
+fcntl 3 4 4
+fcntl 4 4 4
+tick
+write 4 hello
+ftimes 3
+ftimes 4
+tick
+read 3 2
+ftimes 3
+ftimes 4
+end
+case ends-1
+pipe
+fcntl 3 4 4
+fcntl 4 4 4
+tick
+write 4 ''
+ftimes 3
+ftimes 4
+tick
+read 3 0
+ftimes 3
+ftimes 4
+end
+case ends-2
+pipe
+fcntl 3 4 4
+fcntl 4 4 4
+tick
+read 3 5
+ftimes 3
+ftimes 4
+tick
+write 4 x
+ftimes 3
+ftimes 4
+end
+case ends-3
+pipe
+fcntl 3 4 4
+fcntl 4 4 4
+tick
+write 4 hello
+ftimes 3
+ftimes 4
+tick
+close 4
+ftimes 3
+ftimes 4
+tick
+read 3 9
+ftimes 3
+ftimes 4
+end
+case ends-4
+pipe
+fcntl 3 4 4
+fcntl 4 4 4
+tick
+write 4 hello
+ftimes 3
+ftimes 4
+tick
+close 3
+ftimes 3
+ftimes 4
+tick
+ftimes 4
+ftimes 3
+ftimes 4
+end
+case ends-5
+pipe
+fcntl 3 4 4
+fcntl 4 4 4
+tick
+futimes 4 1 0 2 0
+ftimes 3
+ftimes 4
+tick
+fsync 4
+ftimes 3
+ftimes 4
+end
+case ends-6
+pipe
+fcntl 3 4 4
+fcntl 4 4 4
+tick
+read 4 1
+ftimes 3
+ftimes 4
+tick
+write 3 x
+ftimes 3
+ftimes 4
 end
 case set-1000.0-2000.0-0
 open a 0x202 0644
