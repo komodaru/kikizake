@@ -191,6 +191,11 @@ pub fn xform() -> String {
         let q = quarters;
         writeln!(s, "case miterlimit-{i}\ndib 0 64 64 8\npen 0 0 1 #ffffff\nbrush 0 solid #ff0000\ngmode 0 2\nsetxform 0 {} {} {} {} 32 32\nrectangle 0 0 0 2 2\ndump 0\nend", q(a), q(b), q(c), q(d));
     }
+    // sides that leave the pen exactly halfway between two sixteenths of a pixel
+    for (i, [a, b, c, d]) in SIDE_HALVES.into_iter().enumerate() {
+        let q = quarters;
+        writeln!(s, "case sidehalf-{i}\ndib 0 64 64 8\npen 0 0 1 #ffffff\nbrush 0 solid #ff0000\ngmode 0 2\nsetxform 0 {} {} {} {} 32 32\nrectangle 0 0 0 2 2\ndump 0\nend", q(a), q(b), q(c), q(d));
+    }
     // PatBlt with a ROP that reads the destination, through a shearing and a rotating world
     // (GDI.MAP.DRAW)
     for (i, (w, rop)) in [("1 0.5 0 1 6 4", "0x5a0049"), ("1 0.5 0 1 6 4", "0x550009"), ("1 1 -1 1 12 2", "0x5a0049"), ("1 1 -1 1 12 2", "0x550009")].iter().enumerate() {
@@ -219,6 +224,18 @@ const MITER_LIMIT: [[i64; 4]; 105] = [
     [-7, -4, -12, -6], [10, 9, 13, 11], [-4, -3, -14, -9], [4, 14, -1, -2], [5, 4, -14, -10],
     [-6, 3, 14, -8], [-1, 7, 0, 3], [7, 6, -3, -3], [11, 6, -14, -7], [-5, -1, 9, 1], [6, 8, -9, -13],
     [12, 1, -5, 0], [-3, 5, -3, 6], [10, 3, 12, 3], [1, -2, -3, 10], [1, -14, -1, 8], [-4, -3, -7, -6],
+];
+
+/// worlds in quarter steps where which way a half rounds shows on a rectangle's sides
+const SIDE_HALVES: [[i64; 4]; 45] = [
+    [-10, 2, 13, 4], [10, 11, 6, 6], [6, -1, 0, 13], [14, 1, 5, 10], [6, -1, 0, -13], [-6, 8, -12, 13],
+    [4, -12, 6, -6], [14, 5, 5, 5], [9, -7, 7, -7], [-3, 4, -12, 13], [3, 2, -14, 13], [9, -9, 7, -10],
+    [6, -6, 0, -12], [-2, 3, 6, -6], [10, 5, 14, 5], [3, 3, -3, 14], [2, -1, 6, 14], [-1, -14, 0, -6],
+    [12, -2, 14, 14], [4, -1, 1, -14], [6, 6, -14, 10], [4, 3, -5, -14], [-6, -12, -7, -6], [6, 3, -14, 14],
+    [-5, 5, -7, 5], [-5, -7, 3, 7], [-10, -10, 9, 0], [6, 3, -14, 14], [14, 14, -13, 2], [4, -1, 13, -14],
+    [13, 13, -3, -10], [14, -2, 9, 3], [-9, -9, -13, -2], [-8, 14, -3, 6], [5, -1, -2, -14],
+    [12, -14, -4, -12], [12, -14, 4, 12], [-8, -8, -12, -6], [12, 14, 13, 14], [13, 13, 9, 14],
+    [-14, -6, -13, -13], [-2, 1, 10, -2], [-4, -8, 12, 6], [6, 4, 12, 1], [-5, 14, -6, 14],
 ];
 
 /// a world of quarter steps that has an inverse and takes a unit along an axis past √2 pixels

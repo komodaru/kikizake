@@ -4,6 +4,7 @@
 //! placed on an integer pixel are pulled 1/16 of a pixel inward (MEASURED).
 
 use super::gdipenxf::Linear;
+use super::gdixform::{inverse, through};
 use std::cmp::Ordering;
 
 /// a 28.4 fixed point
@@ -182,13 +183,12 @@ fn flat_vector(pen: &[(i32, i32)], stretched: bool, dx0: i128, dy0: i128) -> Pt 
 /// the edge — MEASURED (every flat side of xform stretch-*, stretchrect-*): the middle rounded
 /// down in the pen's first half and so up in the other, its opposite, the share to nearest
 fn stretched_side(draw: Pt, near: Pt, first: bool, num: i128, den: i128) -> Pt {
-    let coordinate = |d: i128, b: i128| {
+    let middle = |d: i128, b: i128| {
         let sum = add(d, b);
-        let middle = if first { sum.div_euclid(2) } else { neg(neg(sum).div_euclid(2)) };
-        let edge = sub(d, b);
-        add(middle, mul(edge.signum(), round_ratio(mul(edge.saturating_abs(), num), den)))
+        if first { sum.div_euclid(2) } else { neg(neg(sum).div_euclid(2)) }
     };
-    (coordinate(draw.0, near.0), coordinate(draw.1, near.1))
+    let (x, y) = (mul(sub(draw.0, near.0), num), mul(sub(draw.1, near.1), num));
+    (add(middle(draw.0, near.0), mul(x.signum(), round_ratio(x.saturating_abs(), den))), sub(middle(draw.1, near.1), round_ratio(neg(y), den)))
 }
 
 /// a stretched pen's side onto the half-pixel grid, halves toward the center in x and away from
@@ -295,19 +295,17 @@ fn miter_point(sa: Pt, da: Pt, sb: Pt, db: Pt, width: i128, limit: i128) -> Opti
 }
 
 /// where the line through sa along da meets the one through sb along db, to 1/16 of a pixel;
-/// None for parallel lines, and past ten half widths of the pen before the transform m
-/// (MEASURED: xform stretchrect-*, mitered up to 4.72 units from the corner, beveled from 5.38)
-fn miter_tip([a, b, c, d]: Linear, sa: Pt, da: Pt, sb: Pt, db: Pt) -> Option<Pt> {
-    // 5 units in 28.4
-    const LIMIT: f64 = 80.0;
+/// None for parallel lines, and past ten half widths of the pen, five units before the transform
+/// m: the tip taken back through it as DPtoLP does (GDI.XFORM.WORLDINV), each axis to the nearest
+/// whole unit, halves away from zero (MEASURED: xform miterlimit-*, stretchrect-*)
+fn miter_tip(m: Linear, sa: Pt, da: Pt, sb: Pt, db: Pt) -> Option<Pt> {
+    const LIMIT: f64 = 5.0;
     let (numx, numy, den) = miter_ratio(sa, da, sb, db)?;
     let tip = (round_ratio(numx, den), round_ratio(numy, den));
-    let [a, b, c, d] = [a, b, c, d].map(f64::from);
-    let (x, y) = (f64::from(i32::try_from(tip.0).ok()?), f64::from(i32::try_from(tip.1).ok()?));
-    // (the tip before the transform, times its determinant)
-    let (u, v) = (x * d - y * c, y * a - x * b);
-    let limit = LIMIT * (a * d - b * c);
-    (u * u + v * v <= limit * limit).then_some(tip)
+    let pixels = |v: i128| i32::try_from(v).map(|v| super::d2d::single(f64::from(v) / 16.0)).ok();
+    let (x, y) = through(inverse(m)?, (pixels(tip.0)?, pixels(tip.1)?));
+    let (x, y) = (f64::from(x).round(), f64::from(y).round());
+    (x * x + y * y <= LIMIT * LIMIT).then_some(tip)
 }
 
 /// that intersection as x and y over a positive denominator
