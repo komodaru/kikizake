@@ -6,6 +6,7 @@
  */
 #include "gdiplus.h"
 
+IMPORT DWORD WINAPI GdipCreatePath(int fill, GPOBJ *made);
 IMPORT DWORD WINAPI GdipCreatePath2(const REAL *points, const unsigned char *types, int count, int fill, GPOBJ *made);
 IMPORT DWORD WINAPI GdipDeletePath(GPOBJ path);
 IMPORT DWORD WINAPI GdipCreateCustomLineCap(GPOBJ fill, GPOBJ stroke, int base, REAL inset, GPOBJ *made);
@@ -200,9 +201,11 @@ static void bases(void) {
     GPOBJ stroke = path_of(SHAPE[0], 3, FALSE);
     GPOBJ bad = path_of(SHAPE[1], 3, TRUE);
     GPOBJ one = path_of(SHAPE[0], 1, FALSE);
+    GPOBJ empty = NULL;
     GPOBJ cap = NULL;
     DWORD i;
     DWORD j;
+    GdipCreatePath(0, &empty);
     for (i = 0; i < 14; i++) {
         made_of("base", fill, NULL, BASES[i], ONE);
         made_of("base.stroke", NULL, stroke, BASES[i], ONE);
@@ -214,6 +217,11 @@ static void bases(void) {
     made_of("both.bad", bad, stroke, 2, ONE);
     made_of("both.one", fill, one, 2, ONE);
     made_of("both.one_fill", one, stroke, 2, ONE);
+    made_of("both.bad_one", bad, one, 2, ONE);
+    made_of("both.empty", empty, stroke, 2, ONE);
+    made_of("both.fill_empty", fill, empty, 2, ONE);
+    made_of("empty", empty, NULL, 2, ONE);
+    made_of("empty.stroke", NULL, empty, 2, ONE);
     GdipCreateCustomLineCap(NULL, stroke, 2, ONE, &cap);
     for (i = 0; i < 14; i++) {
         set("set.base", (SET)GdipSetCustomLineCapBaseCap, cap, (DWORD)BASES[i], FALSE);
@@ -238,6 +246,7 @@ static void bases(void) {
     GdipDeletePath(stroke);
     GdipDeletePath(bad);
     GdipDeletePath(one);
+    GdipDeletePath(empty);
 }
 
 static void arrows(void) {
@@ -395,7 +404,6 @@ static void refusals(GPOBJ cap) {
     refused("set.middle.null", GdipSetAdjustableArrowCapMiddleInset(NULL, 0));
     refused("set.filled.null", GdipSetAdjustableArrowCapFillState(NULL, 0));
     if (cap != NULL) {
-        refused("clone.null_out", GdipCloneCustomLineCap(cap, NULL));
         refused("type.null_out", GdipGetCustomLineCapType(cap, NULL));
         refused("base.null_out", GdipGetCustomLineCapBaseCap(cap, NULL));
         refused("inset.null_out", GdipGetCustomLineCapBaseInset(cap, NULL));

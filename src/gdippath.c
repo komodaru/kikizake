@@ -114,13 +114,14 @@ static DWORD points_in(GPOBJ path) {
 /* 種類 1 バイトの 256 通りを、点の列の一つの場所に置いて、道に入った点の数を書く。 */
 static void every_type(void) {
     static const REAL POINTS[14] = {0};
-    static const unsigned char AROUND[4][7] = {
+    static const unsigned char AROUND[7][7] = {
         {0, 1, 1, 1, 1, 1, 1}, {0, 3, 3, 3, 1, 1, 1}, {0, 3, 3, 3, 3, 3, 3}, {0, 1, 0x81, 0, 1, 0x81, 0},
+        {0, 1, 0x81, 1, 1, 1, 1}, {0, 1, 0x81, 3, 3, 3, 3}, {0, 0x81, 0x81, 1, 0, 1, 1},
     };
     DWORD set;
     DWORD at;
     DWORD type;
-    for (set = 0; set < 4; set++) {
+    for (set = 0; set < 7; set++) {
         for (at = 0; at < 7; at++) {
             say("types ");
             say_dec(set);
@@ -143,6 +144,36 @@ static void every_type(void) {
             end_line();
         }
     }
+}
+
+/* INT の点から作った道。 */
+static void from_whole(const unsigned char *types, int count, int fill) {
+    static const int WHOLE[8] = {0, -1, 16777217, -16777219, 2147483647, -2147483647 - 1, 33554435, 7};
+    GPOBJ path = (GPOBJ)UNSET;
+    say("whole ");
+    say_hex((DWORD)count);
+    say(" fill ");
+    say_hex((DWORD)fill);
+    say("=");
+    say_status(GdipCreatePath2I(WHOLE, types, count, fill, &path));
+    if (path == NULL || path == (GPOBJ)UNSET) {
+        say(path == NULL ? " null" : " unset");
+    } else {
+        say_path(path);
+        GdipDeletePath(path);
+    }
+    end_line();
+}
+
+static void whole_points(void) {
+    static const unsigned char LINES[4] = {0x33, 1, 1, 0x81};
+    static const unsigned char SHORT[4] = {0, 3, 3, 1};
+    int count;
+    for (count = -1; count < 5; count++) {
+        from_whole(LINES, count, 1);
+        from_whole(LINES, count, 2);
+    }
+    from_whole(SHORT, 4, 0);
 }
 
 /* 長さ 1 から 5 の、KINDS の種類の全ての並び: 点が入れば 1、空の道になれば 0。 */
@@ -182,15 +213,16 @@ static void every_list(void) {
 }
 
 static void made_from_types(void) {
-    static const unsigned char LISTS[14][8] = {
+    static const unsigned char LISTS[20][8] = {
         {0, 1, 1, 1}, {0, 3, 3, 3}, {0, 3, 3, 3, 3, 3, 0x83}, {0, 3, 3, 1}, {1, 1, 1, 1}, {0, 0, 0, 0}, {0x80, 1, 1, 1}, {0, 1, 0x81, 1},
         {0, 1, 0x81, 0}, {0, 0x21, 0x51, 0x91}, {3, 3, 3, 3}, {0, 1, 2, 3}, {0, 3, 3, 0x83}, {0, 3, 0x83, 3},
+        {0, 0x81, 0x81, 1}, {0, 0x81, 3, 3, 3, 3}, {0x81, 1, 0x81, 0xf3, 1}, {0xff, 3, 3, 0x83, 0x82, 0x21, 0x80, 1}, {0x7a, 1}, {0x83},
     };
-    static const int COUNTS[14] = {4, 4, 7, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4};
+    static const int COUNTS[20] = {4, 4, 7, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 6, 5, 8, 2, 1};
     static const int FILLS[6] = {0, 1, 2, -1, 0x7fffffff, 4};
     DWORD i;
     int count;
-    for (i = 0; i < 14; i++) {
+    for (i = 0; i < 20; i++) {
         from_types("made", LISTS[i], COUNTS[i], 0);
     }
     for (count = -1; count < 8; count++) {
@@ -516,6 +548,7 @@ void entry(void) {
     made_from_types();
     every_type();
     every_list();
+    whole_points();
     all_boxes();
     polygons();
     onto_open();
