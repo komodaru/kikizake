@@ -19,7 +19,7 @@ concurrency:
 jobs:
   macos:
     runs-on: macos-26-intel
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -32,26 +32,20 @@ jobs:
           uname -v
           mount | grep -E ' on /(private/tmp|System/Volumes/Data)? '
           otool -lv exe/kikizake_open | head -60
-          for x in exe/*; do
-            n=$(basename "$x"); n=${n#kikizake_}
-            mkdir -p "ref/$n"
-            st=0
-            perl -e 'alarm 300; exec @ARGV' "$x" > "ref/$n/stdout.txt" || st=$?
-            echo $st > "ref/$n/exit"
-            echo "$n: exit $st, $(wc -l < "ref/$n/stdout.txt") lines"
-          done
-          mkdir -p ref/loads
-          st=0
-          python3 mac/runner/loads.py mac/cases/loads.txt > ref/loads/stdout.txt || st=$?
-          echo $st > ref/loads/exit
-          # (which cases these answers are to: kikizake-lint holds it against mac/cases)
-          for n in $(ls ref); do shasum -a 256 < "mac/cases/$n.txt" | cut -d' ' -f1 > "ref/$n/cases.sha256"; done
+          mac/runner/pass.sh ref
+      - name: Run again, for what differs between two runs
+        if: ${{ !cancelled() }}
+        run: |
+          mac/runner/pass.sh again || true
+          diff -r ref again
       - name: Compare with the recorded answers
+        if: ${{ !cancelled() }}
         run: diff -ru mac/golden ref
       - uses: actions/upload-artifact@v7.0.2
-        if: ${{ !cancelled() }}
+        if: ${{ always() }}
         with:
           name: macos
           path: |
             ref
+            again
           retention-days: 30

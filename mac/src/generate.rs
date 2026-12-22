@@ -8,7 +8,8 @@ use kikizake::rng::XorShift32;
 
 /// A suite: its name and what makes its cases.
 pub const SUITES: &[(&str, fn() -> String)] =
-    &[("open", open), ("names", names), ("descriptors", descriptors), ("rights", rights), ("loads", crate::macho::loads), ("programs", programs)];
+    &[("open", open), ("names", names), ("descriptors", descriptors), ("rights", rights), ("loads", crate::macho::loads), ("programs", programs),
+      ("times", crate::volume::times), ("space", crate::volume::space), ("lists", crate::volume::lists), ("memory", crate::volume::memory)];
 
 /// The cases of a suite.
 pub fn suite(name: &str) -> Option<String> {
@@ -16,7 +17,7 @@ pub fn suite(name: &str) -> Option<String> {
 }
 
 /// Every kind of name a call can be given: what it is called, the lines that make it, the name.
-const TARGETS: &[(&str, &[&str], &str)] = &[
+pub(crate) const TARGETS: &[(&str, &[&str], &str)] = &[
     ("missing", &[], "a"),
     ("file", &["open a 0x201 0644", "write 3 hello", "close 3"], "a"),
     ("file-other-case", &["open a 0x201 0644", "write 3 hello", "close 3"], "A"),

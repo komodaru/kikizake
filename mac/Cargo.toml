@@ -9,6 +9,9 @@ description = "Conformance tests for macOS system calls: cases, an executable sp
 
 [dependencies]
 kikizake = { path = ".." }
+# (the volume compares names by Unicode's full case folding and canonical decomposition)
+caseless = "0.2.2"
+unicode-normalization = "0.1.24"
 
 [dev-dependencies]
 proptest = "1.12"

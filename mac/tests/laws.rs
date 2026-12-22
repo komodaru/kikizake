@@ -38,15 +38,26 @@ fn line() -> impl Strategy<Value = String> {
         1 => (fd(), -4_i64..12, 0_u32..5).prop_map(|(n, o, w)| format!("lseek {n} {o} {w}")),
         1 => (fd(), -1_i64..12).prop_map(|(n, o)| format!("pwrite {n} xyz {o}")),
         1 => (fd(), prop::sample::select(vec!["0 5", "1 0", "2 1", "3 0", "4 8", "4 4", "67 3"])).prop_map(|(n, c)| format!("fcntl {n} {c}")),
+        2 => (name(), prop::sample::select(vec!["1 0 2 0", "2 0 1 0", "-3 0 5 7", "5 0 -3 -1"])).prop_map(|(p, t)| format!("utimes {p} {t}")),
+        1 => name().prop_map(|p| format!("touch {p}")),
+        2 => (fd(), prop::sample::select(vec![16, 64, 100, 1024])).prop_map(|(n, size)| format!("list {n} {size}")),
+        2 => (0_i64..6, 1_i64..4, 0_i64..8, prop::sample::select(vec!["0x1012 -1", "0x1002 -1", "0x11 3", "0x12 3", "0x12 4"])).prop_map(|(at, n, p, how)| format!("mmap {} {} {p} {how} 0", at * 4096, n * 4096)),
+        1 => (0_i64..6, 0_i64..4).prop_map(|(at, n)| format!("munmap {} {}", at * 4096, n * 4096)),
+        1 => (0_i64..6, 0_i64..4, 0_i64..8).prop_map(|(at, n, p)| format!("mprotect {} {} {p}", at * 4096, n * 4096)),
+        1 => (prop::sample::select(vec!["fill", "spill"]), 0_i64..30_000, 0_u32..4096).prop_map(|(c, at, n)| format!("{c} 5 {at} {n} 0")),
     ]
 }
 fn program() -> impl Strategy<Value = Vec<String>> {
     prop::collection::vec(line(), 0..40)
 }
 
-/// Run a line; None when it failed.
+/// Run a line; None when it failed. (A copy that macOS never returns from is not made.)
 fn ask(system: &mut System, line: &str) -> Option<String> {
-    call(system, &line.split(' ').collect::<Vec<_>>()).unwrap_or_else(|| panic!("not a call: {line}")).ok()
+    let answer = call(system, &line.split(' ').collect::<Vec<_>>());
+    if answer.is_none() && (line.starts_with("fill") || line.starts_with("spill")) {
+        return None;
+    }
+    answer.unwrap_or_else(|| panic!("not a call: {line}")).ok()
 }
 fn after(lines: &[String]) -> System {
     let mut system = System::new();
@@ -65,7 +76,15 @@ proptest! {
         for l in &lines {
             let before = system.clone();
             let answer = ask(&mut system, l);
-            prop_assert!(answer.is_some() || before == system, "{l} failed and changed something");
+            // (rmdir reads a directory to see that it is not empty, which its time of access
+            // shows, as an empty pipe's shows a read; pread has read, and copied some of it, when
+            // its buffer turns out to end, and pwrite has written what came before that)
+            let same = match l.split(' ').next() {
+                Some("rmdir" | "read") => before.without_times() == system.without_times(),
+                Some("fill" | "spill") => true,
+                _ => before == system,
+            };
+            prop_assert!(answer.is_some() || same, "{l} failed and changed something");
             prop_assert_eq!(system.audit(), Ok(()), "after {}", l);
         }
     }
@@ -114,7 +133,66 @@ proptest! {
         if ask(&mut system, &format!("link {old} {new}")).is_some() {
             prop_assert_eq!(ask(&mut system, &format!("stat {old}")), ask(&mut system, &format!("stat {new}")));
             prop_assert_ne!(ask(&mut system, &format!("unlink {new}")), None);
-            prop_assert!(system == before);
+            prop_assert!(system.without_times() == before.without_times());
+        }
+    }
+
+    // getdirentries64(2): a reader gets every name once, whatever its buffers
+    #[test]
+    fn a_directory_is_read_whole(lines in program(), sizes in prop::collection::vec(64_usize..200, 1..5)) {
+        let mut system = after(&lines);
+        if ask(&mut system, "chdir .").is_none() {
+            return Ok(());
+        }
+        let Some(fd) = ask(&mut system, "open . 0 0") else { return Ok(()) };
+        let fd: i64 = fd.parse().unwrap();
+        let names = |list: kikizake_mac::model::List| list.entries.into_iter().map(|e| e.name).collect::<Vec<_>>();
+        let whole = names(system.list(fd, 4096).unwrap());
+        ask(&mut system, &format!("lseek {fd} 0 0"));
+        let mut parts = Vec::new();
+        for size in sizes.iter().cycle() {
+            let part = names(system.list(fd, *size).unwrap());
+            if part.is_empty() {
+                break;
+            }
+            parts.extend(part);
+        }
+        prop_assert_eq!(parts, whole);
+    }
+
+    // munmap(2), mprotect(2), msync(2): what is unmapped is not there, and nothing beside it goes
+    #[test]
+    fn a_range_that_is_unmapped_is_gone(lines in program(), at in 0_i64..6, count in 1_i64..4) {
+        let mut system = after(&lines);
+        let before = system.pages(16);
+        prop_assert!(system.munmap(at * 4096, count * 4096).is_ok());
+        for (page, (was, is)) in (0..).zip(before.iter().zip(system.pages(16))) {
+            if (at..at + count).contains(&page) {
+                prop_assert_eq!(is, kikizake_mac::model::Seen::Nothing);
+                prop_assert!(system.msync(page * 4096, 1, 0).is_err() && system.mprotect(page * 4096, 1, 1).is_err());
+            } else {
+                prop_assert_eq!(*was, is);
+            }
+        }
+    }
+
+    // mmap(2), MAP_PRIVATE: what the program saw there stays, whatever becomes of the file
+    #[test]
+    fn a_private_page_does_not_follow_the_file(before in program(), size in 0_u32..9000, writes in prop::collection::vec((0_u32..9000, any::<bool>()), 1..6)) {
+        let mut system = after(&before);
+        let Some(fd) = ask(&mut system, "open new 0xa02 0600") else { return Ok(()) };
+        ask(&mut system, &format!("ftruncate {fd} {size}"));
+        ask(&mut system, "munmap 0 65536");
+        let mapped = ask(&mut system, &format!("mmap 0 12288 1 0x12 {fd} 0"));
+        prop_assert!(mapped.is_some());
+        let mut seen = system.pages(3);
+        for (at, cut) in writes {
+            ask(&mut system, &if cut { format!("ftruncate {fd} {at}") } else { format!("pwrite {fd} Q {at}") });
+            let now = system.pages(3);
+            for (was, is) in seen.iter().zip(&now) {
+                prop_assert!(*was == kikizake_mac::model::Seen::Nothing || was == is);
+            }
+            seen = now;
         }
     }
 
@@ -141,13 +219,14 @@ proptest! {
             let mut words: Vec<String> = l.split(' ').map(str::to_owned).collect();
             let names = match words[0].as_str() {
                 "rename" | "link" | "symlink" => 1..3,
-                "open" | "mkdir" | "unlink" | "rmdir" | "stat" | "lstat" | "chdir" | "chmod" | "truncate" => 1..2,
+                "open" | "mkdir" | "unlink" | "rmdir" | "stat" | "lstat" | "chdir" | "chmod" | "truncate" | "utimes" | "touch" => 1..2,
                 _ => 0..0,
             };
             for w in &mut words[names] {
                 *w = if *up { w.to_uppercase() } else { w.to_lowercase() };
             }
-            prop_assert_eq!(ask(&mut plain, l), ask(&mut other, &words.join(" ")), "{}", l);
+            let (a, b) = (ask(&mut plain, l), ask(&mut other, &words.join(" ")));
+            prop_assert_eq!(a.map(|a| a.to_lowercase()), b.map(|b| b.to_lowercase()), "{}", l);
         }
     }
 }
