@@ -82,15 +82,16 @@ static void scaled(void) {
 
 /* 塗る長方形と、描く先の全体が書き直されるか。 */
 static void rewrites(void) {
-    static const int BOX[16][4] = {
+    static const int BOX[19][4] = {
         {1, 1, 2, 1}, {-3, 0, 2, 2}, {-2, 0, 2, 2}, {-1, 0, 1, 2}, {5, 0, 2, 2}, {4, 0, 2, 2}, {6, 0, 2, 2}, {0, -3, 2, 2},
         {0, -2, 2, 2}, {0, -1, 2, 1}, {0, 3, 2, 2}, {0, 2, 2, 2}, {0, 4, 2, 2}, {1, 1, 0, 1}, {1, 1, 1, -1}, {-9, -9, 30, 30},
+        {1, 1, 1, 0}, {1, 1, 0, 0}, {2, 1, -1, 1},
     };
     static const DWORD FORMS[7] = {0x00030101, 0x00030402, 0x00030803, 0x0010300c, 0x0034400d, 0x001c400e, 0x00021005};
     static const DWORD COLOR[2] = {0xff204080, 0x00000000};
     int f, b, c, mode;
     for (f = 0; f < 7; f++) {
-        for (b = 0; b < 16; b++) {
+        for (b = 0; b < 19; b++) {
             for (c = 0; c < 2; c++) {
                 for (mode = 3; mode <= 4; mode++) {
                     GPOBJ brush = solid(COLOR[c]);
