@@ -33,10 +33,12 @@ on the machine is not printed (times, owners, inode numbers, blocks). The number
 of a group the user is not in, so chmod refuses the set-group-ID bit with EPERM.
 
 `.github/workflows/macos.yml` builds the executors there (`runner/build.sh`: Apple's linker is
-the one that makes static files), runs them and compares with `golden/`. To record new cases:
+the one that makes static files), runs them and compares with `golden/`. `golden/<suite>/cases.sha256` tells which cases the answers
+are to, and kikizake-lint refuses cases that macOS has not answered. To record new cases:
 
 1. change `src/generate.rs`, then `cargo run --release -p kikizake-mac -- gen <suite> > mac/cases/<suite>.txt`;
-2. push: the run fails on the difference and keeps its answers as the artifact `macos`;
+2. push, and start the workflow `macos` on the branch by hand (Macs are few, so nothing else starts
+   it): it fails on the difference and keeps its answers as the artifact `macos`;
 3. copy the artifact's directories over `golden/`, and make `src/model.rs` agree
    (`cargo test --release -p kikizake-mac` names the first line that does not).
 

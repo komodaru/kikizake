@@ -1,18 +1,9 @@
 # The Darling project's test suite on a real Mac (mac/darling/README.md): which of its tests macOS
 # itself passes, compared with the recorded list. Nothing of the suite is kept here; it is read
-# at a fixed revision.
+# at a fixed revision. Started by hand: Macs are few and their queue is long.
 name: darling
 
 on:
-  pull_request:
-    paths:
-      - 'mac/darling/**'
-      - '.github/workflows/darling.yml'
-  push:
-    branches: [main]
-    paths:
-      - 'mac/darling/**'
-      - '.github/workflows/darling.yml'
   workflow_dispatch:
 
 permissions:

@@ -15,3 +15,5 @@ five others say nothing about macOS:
 
 The tests that read files take them from the installed `resource` directory
 (`DARLING_TESTSUITE_RESOURCE_PATH`).
+
+The workflow is started by hand: Macs are few and their queue is long.

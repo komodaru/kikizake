@@ -1444,6 +1444,12 @@ end
 case fat-rows-in-first
 run errno 88
 end
+case fat-equals
+run exit 0 cffaedfed0d1d2d3d4d5d6d7c3d9dadbdcdddedfd0d1d2d3d4d5d6d7d8d9dadbdcdddedf0000000000000000
+end
+case fat-equals-other
+run exit 0 cffaedfe07000001
+end
 case fat-slices-touch
 run exit 0 cffaedfed0d1d2d3d4d5d6d7c3d9dadbdcdddedfd0d1d2d3d4d5d6d7d8d9dadbdcdddedf0000000000000000
 end

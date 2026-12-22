@@ -2,12 +2,17 @@
 //!
 //! * `mac-answers` (2026-12-22: the workflow's header promised a comparison no step made): every
 //!   case file has macOS' recorded answers and they are whole (exit 0, a line for each line of
-//!   the cases, `done` at the end), and no recording is left without its cases.
+//!   the cases, `done` at the end), to the very cases there are (`cases.sha256`), and no
+//!   recording is left without its cases.
 //! * `mac-checked`: the commands that hold the parts together stay in the workflows
 //!   (`COMMANDS`): fresh answers against the recorded ones, the specification against them, its
 //!   proofs.
+//! * `mac-by-hand` (2026-12-22: each push waited for a Mac, which are few): a workflow with a job on a
+//!   Mac is started by hand alone.
 use std::collections::BTreeSet;
 use std::path::Path;
+
+use sha2::{Digest, Sha256};
 
 /// (workflow, the command a `run` of it holds)
 pub const COMMANDS: &[(&str, &str)] = &[
@@ -31,6 +36,21 @@ pub fn recording(suite: &str, cases: &str, exit: &str, answers: &str) -> Vec<Str
     bad
 }
 
+/// a recording that answers other cases than those there are
+pub fn stale(suite: &str, cases: &str, digest: &str) -> Option<String> {
+    let now: String = Sha256::digest(cases).iter().map(|b| format!("{b:02x}")).collect();
+    (digest.trim() != now).then(|| format!("mac/golden/{suite}/cases.sha256: mac-answers: mac/cases/{suite}.txt has changed since macOS answered it: record it again (mac/README.md)"))
+}
+
+/// whether a workflow has a job on a Mac and starts by anything but a hand
+pub fn unasked(workflow: &str) -> bool {
+    let code = || workflow.lines().map(|l| l.split(" #").next().unwrap_or(l).trim_end()).filter(|l| !l.is_empty() && !l.starts_with('#'));
+    let on_mac = code().any(|l| l.contains("macos-"));
+    let events: Vec<&str> = code().skip_while(|l| !l.starts_with("on:")).skip(1).take_while(|l| l.starts_with(' ')).filter(|l| !l.starts_with("   ")).collect();
+    let by_hand = events == ["  workflow_dispatch:"] || code().any(|l| l == "on: workflow_dispatch");
+    on_mac && !by_hand
+}
+
 /// the suites that have cases or a recording, not both
 pub fn unpaired(cases: &BTreeSet<String>, golden: &BTreeSet<String>) -> Vec<String> {
     cases.symmetric_difference(golden).map(|s| format!("mac: mac-answers: {s} has {} only", if cases.contains(s) { "cases" } else { "answers" })).collect()
@@ -48,17 +68,29 @@ fn names(dir: &Path) -> Result<BTreeSet<String>, String> {
         .collect()
 }
 
+fn workflows(dir: &Path) -> Result<Vec<String>, String> {
+    let problem = |e: std::io::Error| format!("{}: {e}", dir.display());
+    std::fs::read_dir(dir).map_err(problem)?.map(|e| e.map_err(problem).map(|e| e.file_name().to_string_lossy().into_owned())).collect()
+}
+
 pub fn check(root: &Path) -> Result<(), String> {
     let read = |rel: &str| std::fs::read_to_string(root.join(rel)).map_err(|e| format!("{rel}: {e}"));
     let (cases, golden) = (names(&root.join("mac/cases"))?, names(&root.join("mac/golden"))?);
     let mut bad = unpaired(&cases, &golden);
     for suite in cases.intersection(&golden) {
         let answers = read(&format!("mac/golden/{suite}/stdout.txt"))?;
-        bad.extend(recording(suite, &read(&format!("mac/cases/{suite}.txt"))?, &read(&format!("mac/golden/{suite}/exit"))?, &answers));
+        let asked = read(&format!("mac/cases/{suite}.txt"))?;
+        bad.extend(stale(suite, &asked, &read(&format!("mac/golden/{suite}/cases.sha256"))?));
+        bad.extend(recording(suite, &asked, &read(&format!("mac/golden/{suite}/exit"))?, &answers));
     }
     for (workflow, command) in COMMANDS {
         if !runs(&read(workflow)?, command) {
             bad.push(format!("{workflow}: mac-checked: no step runs `{command}`"));
+        }
+    }
+    for name in workflows(&root.join(".github/workflows"))? {
+        if unasked(&read(&format!(".github/workflows/{name}"))?) {
+            bad.push(format!(".github/workflows/{name}: mac-by-hand: a job on a Mac starts by itself: leave workflow_dispatch alone in `on:`"));
         }
     }
     bad.is_empty().ok_or_else(|| bad.join("\n"))
@@ -83,6 +115,25 @@ mod tests {
         ] {
             assert_eq!(recording("x", cases, exit, answers).len(), 1, "{exit} {answers}");
         }
+    }
+
+    #[test]
+    fn answers_to_other_cases_are_found() {
+        let digest = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\n"; // (of abc, FIPS 180-2)
+        assert_eq!(stale("x", "abc", digest), None);
+        assert!(stale("x", "abd", digest).is_some());
+        assert!(stale("x", "abc", "").is_some());
+    }
+
+    #[test]
+    fn a_mac_that_starts_by_itself_is_found() {
+        let job = "jobs:\n  a:\n    runs-on: macos-26-intel\n";
+        assert!(!unasked(&format!("on:\n  workflow_dispatch:\n\n{job}")));
+        assert!(!unasked(&format!("on: workflow_dispatch\n{job}")));
+        assert!(unasked(&format!("on:\n  push:\n    branches: [main]\n  workflow_dispatch:\n\n{job}")));
+        assert!(unasked(&format!("on:\n  schedule:\n    - cron: '0 0 * * 0'\n{job}")));
+        assert!(unasked(&format!("on: [push]\n{job}")));
+        assert!(!unasked("on:\n  push:\njobs:\n  a:\n    runs-on: ubuntu-24.04 # not macos-26\n"));
     }
 
     #[test]
