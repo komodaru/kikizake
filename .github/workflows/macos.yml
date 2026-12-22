@@ -46,6 +46,10 @@ jobs:
             echo $st > "ref/$n/exit"
             echo "$n: exit $st, $(wc -l < "ref/$n/stdout.txt") lines"
           done
+          mkdir -p ref/loads
+          st=0
+          python3 mac/runner/loads.py mac/cases/loads.txt > ref/loads/stdout.txt || st=$?
+          echo $st > ref/loads/exit
       - name: Compare with the recorded answers
         run: diff -ru mac/golden ref
       - uses: actions/upload-artifact@v7.0.2

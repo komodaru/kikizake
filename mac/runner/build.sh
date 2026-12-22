@@ -9,6 +9,7 @@ out=${1:?out dir}
 mkdir -p "$out"
 for cases in "$here"/../cases/*.txt; do
   suite=$(basename "$cases" .txt)
+  if [ "$suite" = loads ]; then continue; fi # (runner/loads.py runs its files themselves)
   clang -target x86_64-apple-macos13 -std=c17 -O2 -Wall -Wextra -Werror -ffreestanding \
     -fno-stack-protector -mno-red-zone -nostdlib -static -Wl,-e,_start \
     -DKIKIZAKE_CASES="\"$cases\"" -o "$out/kikizake_$suite" "$here/sys.c"

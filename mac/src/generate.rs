@@ -8,7 +8,7 @@ use kikizake::rng::XorShift32;
 
 /// A suite: its name and what makes its cases.
 pub const SUITES: &[(&str, fn() -> String)] =
-    &[("open", open), ("names", names), ("descriptors", descriptors), ("rights", rights), ("programs", programs)];
+    &[("open", open), ("names", names), ("descriptors", descriptors), ("rights", rights), ("loads", crate::macho::loads), ("programs", programs)];
 
 /// The cases of a suite.
 pub fn suite(name: &str) -> Option<String> {
@@ -52,13 +52,14 @@ const TARGETS: &[(&str, &[&str], &str)] = &[
 /// What a case prints at its end, so that every change it made to the names shows.
 const LOOK: &[&str] = &["lstat a", "lstat b", "lstat a/b", "lstat c", "stat ."];
 
-struct Out(String);
+/// A case file being written.
+pub(crate) struct Out(pub(crate) String);
 
 impl Out {
-    fn new(suite: &str) -> Out {
+    pub(crate) fn new(suite: &str) -> Out {
         Out(format!("# kikizake-mac suite {suite} (mac/README.md). Made by `kikizake-mac gen {suite}`.\n"))
     }
-    fn case<'a>(&mut self, name: &str, lines: impl IntoIterator<Item = &'a str>) {
+    pub(crate) fn case<'a>(&mut self, name: &str, lines: impl IntoIterator<Item = &'a str>) {
         self.line(&format!("case {name}"));
         for l in lines {
             self.line(l);
