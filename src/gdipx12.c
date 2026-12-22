@@ -2,7 +2,7 @@
 #include "gdiptext.h"
 #include "gdipbmp.h"
 #include "placefont.h"
-#include "evenq.h"
+#include "varq.h"
 IMPORT DWORD WINAPI GdipCreateSolidFill(DWORD color, GPOBJ *made);
 IMPORT DWORD WINAPI GdipDrawString(GPOBJ graphics, const U16 *text, int length, GPOBJ font, const REAL *rect, GPOBJ format, GPOBJ brush);
 #define W 1000
@@ -19,9 +19,6 @@ static void go(const char*n,GPOBJ f,const U16*s,int y0,int slope,int hint,DWORD 
   GdipDeleteFont(font);}
  end_line();}
 void entry(void){DWORD token;out=GetStdHandle(STD_OUTPUT_HANDLE);token=gp_start();
- GPOBJ e=family_of(EVEN0,sizeof EVEN0);fam=family_of(PLACEFONT,sizeof PLACEFONT);
  GdipCreateBitmapFromScan0(W,H,W*4,0x26200a,(PIXEL_BYTE*)px,&image);GdipGetImageGraphicsContext(image,&graphics);GdipSetPageUnit(graphics,2);GdipCreateSolidFill(0xff000000,&brush);
- go("place-abcdfa",fam,u"abcdfa",20,0,1,0);go("place-aa",fam,u"aa",20,0,1,0);go("place-aa-slope",fam,u"aa",40,1,1,0);go("place-abcdfa-slope",fam,u"abcdfa",40,1,1,0);
- go("place-aaaaaaaaaa",fam,u"aaaaaaaaaa",20,0,1,0);go("even-xx",e,u"xx",20,0,1,0);go("even-xxxxx",e,u"xxxxx",20,0,1,0);go("place-h3",fam,u"abcdfa",20,0,3,0);go("place-h2",fam,u"abcdfa",20,0,2,0);
- go("place-laid",fam,u"abcdfa",20,0,1,0x40000000);go("place-abcdfa",fam,u"abcdfa",20,0,1,0);
+ go("v5",family_of(V5,sizeof V5),u"abcdfa",20,0,1,0);go("v0",family_of(V0,sizeof V0),u"abcdfa",20,0,1,0);go("v1",family_of(V1,sizeof V1),u"abcdfa",20,0,1,0);go("v2",family_of(V2,sizeof V2),u"abcdfa",20,0,1,0);go("v3",family_of(V3,sizeof V3),u"abcdfa",20,0,1,0);go("v4",family_of(V4,sizeof V4),u"abcdfa",20,0,1,0);
  GdiplusShutdown(token);gp_flush();ExitProcess(42);}
