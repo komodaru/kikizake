@@ -20,3 +20,4 @@ expect_used = "deny"
 
 [lints.rust]
 raw_borrows_via_references = "warn"
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(kani)'] }

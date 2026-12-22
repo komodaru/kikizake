@@ -8,7 +8,7 @@ use kikizake::rng::XorShift32;
 
 /// A suite: its name and what makes its cases.
 pub const SUITES: &[(&str, fn() -> String)] =
-    &[("open", open), ("names", names), ("descriptors", descriptors), ("programs", programs)];
+    &[("open", open), ("names", names), ("descriptors", descriptors), ("rights", rights), ("programs", programs)];
 
 /// The cases of a suite.
 pub fn suite(name: &str) -> Option<String> {
@@ -217,6 +217,72 @@ fn descriptors() -> String {
     ];
     for (what, lines) in shared {
         o.case(what, lines.iter().copied());
+    }
+    o.0
+}
+
+/// Which rights a call asks of which node: every call that changes names, with each of the nodes
+/// it names or leads through given fewer rights in turn.
+fn rights() -> String {
+    let mut o = Out::new("rights");
+    let make = |kind: &str, at: &str| -> Vec<String> {
+        match kind {
+            "file" => vec![format!("open {at} 0x201 0644"), "close 3".into()],
+            "link" => vec![format!("symlink nowhere {at}")],
+            "directory" => vec![format!("mkdir {at} 0755")],
+            "full" => vec![format!("mkdir {at} 0755"), format!("mkdir {at}/x 0755")],
+            _ => Vec::new(),
+        }
+    };
+    let look = ["chmod a 0755", "chmod b 0755", "lstat a", "lstat b", "lstat c", "lstat d", "lstat a/c", "lstat a/d", "lstat b/d"];
+    let modes = ["0555", "0333", "0666", "0"];
+    for kind in ["file", "link", "directory", "full"] {
+        for from in ["c", "a/c"] {
+            for to in ["d", "a/d", "b/d"] {
+                for onto in ["missing", "file", "directory", "full"] {
+                    let mut lines = vec!["mkdir a 0755".to_owned(), "mkdir b 0755".to_owned()];
+                    lines.extend(make(kind, from));
+                    lines.extend(make(onto, to));
+                    let mut limits = vec![None];
+                    for (node, there) in [("a", from != "c" || to == "a/d"), ("b", to == "b/d"), (from, kind != "link"), (to, onto != "missing")] {
+                        if there {
+                            limits.extend(modes.map(|m| Some(format!("chmod {node} {m}"))));
+                        }
+                    }
+                    for (n, limit) in limits.into_iter().enumerate() {
+                        for call in ["rename", "link"] {
+                            let last = format!("{call} {from} {to}");
+                            let all = lines.iter().chain(&limit).map(String::as_str).chain([last.as_str()]).chain(look);
+                            o.case(&format!("{call}-{kind}-{from}-{onto}-{to}-{n}"), all);
+                        }
+                    }
+                }
+            }
+        }
+        for mode in ["0755"].into_iter().chain(modes) {
+            for own in ["0755", "0"] {
+                for (n, call) in ["unlink a/c", "rmdir a/c", "chmod a/c 0700", "truncate a/c 1", "readlink a/c 9", "lstat a/c", "mkdir a/d 0755", "symlink x a/d", "open a/d 0x201 0600", "open a/c 0x401 0", "open a/c 0 0", "access a/c 4", "chdir a/c", "chdir a", "rmdir a/c/.."].iter().enumerate() {
+                    let mut lines = vec!["mkdir a 0755".to_owned()];
+                    lines.extend(make(kind, "a/c"));
+                    if kind != "link" {
+                        lines.push(format!("chmod a/c {own}"));
+                    }
+                    lines.push(format!("chmod a {mode}"));
+                    lines.push((*call).to_owned());
+                    lines.push("umask 022".to_owned());
+                    o.case(&format!("{kind}-{mode}-{own}-{n}"), lines.iter().map(String::as_str));
+                }
+            }
+        }
+    }
+    // a directory moved below itself, near and far, without the right to
+    for to in ["a/x", "a/b/x", "a/b/c/x"] {
+        for limited in ["a", "a/b", "a/b/c"] {
+            for mode in modes {
+                let lines = ["mkdir a 0755".into(), "mkdir a/b 0755".into(), "mkdir a/b/c 0755".into(), format!("chmod {limited} {mode}"), format!("rename a {to}")];
+                o.case(&format!("below-{to}-{limited}-{mode}"), lines.iter().map(String::as_str));
+            }
+        }
     }
     o.0
 }

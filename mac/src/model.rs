@@ -84,14 +84,14 @@ impl Name {
     }
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 enum Body {
     File(Vec<u8>),
     Directory { entries: BTreeMap<Name, NodeId>, parent: NodeId },
     Link(String),
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 struct Node {
     body: Body,
     mode: u16,
@@ -107,7 +107,7 @@ enum Target {
     PipeWrite(usize),
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 struct Description {
     target: Target,
     offset: i64,
@@ -125,7 +125,7 @@ impl Description {
     }
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct Descriptor {
     description: DescriptionId,
     close_on_exec: bool,
@@ -160,8 +160,36 @@ pub struct Stat {
     pub size: u64,
 }
 
+/// A description's flags after F_SETFL: FFLAGS adds one to the value before the settable bits are
+/// taken, which carries into them when the value ends in O_ACCMODE.
+fn with_settable(flags: u32, value: u32) -> u32 {
+    flags & !flag::SETTABLE | value.wrapping_add(1) & flag::SETTABLE
+}
+
+/// Where lseek goes from `from` in something of `size` bytes, whose first hole is at `hole` (its
+/// end: the volume makes none this small; a directory has neither holes nor data).
+fn sought(from: i64, size: i64, hole: Option<i64>, offset: i64, whence: i64) -> Answer<i64> {
+    let to = match whence {
+        0 => offset,
+        1 => from.checked_add(offset).ok_or(Errno::Overflow)?,
+        2 => size.checked_add(offset).ok_or(Errno::Overflow)?,
+        // SEEK_HOLE, SEEK_DATA
+        3 | 4 => match hole {
+            Some(hole) if (0..hole).contains(&offset) => if whence == 3 { hole } else { offset },
+            _ => return Err(Errno::NxIo),
+        },
+        _ => return Err(Errno::Inval),
+    };
+    if to < 0 { Err(Errno::Inval) } else { Ok(to) }
+}
+
+/// Whether a mode lets its owner do what `want` asks (the bits of access).
+fn owner_may(mode: u16, want: u16) -> bool {
+    mode >> 6 & want == want
+}
+
 /// The system as one case sees it: a volume, and the process's directory, mask and descriptors.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct System {
     nodes: Vec<Node>,
     pipes: Vec<Vec<u8>>,
@@ -194,7 +222,7 @@ impl System {
     }
     fn permits(&self, id: NodeId, want: u16) -> Answer<()> {
         // (every node belongs to the process's user)
-        if self.node(id).mode >> 6 & want == want { Ok(()) } else { Err(Errno::Acces) }
+        if owner_may(self.node(id).mode, want) { Ok(()) } else { Err(Errno::Acces) }
     }
     fn entries(&self, id: NodeId) -> Answer<(&BTreeMap<Name, NodeId>, NodeId)> {
         match &self.node(id).body {
@@ -333,7 +361,7 @@ impl System {
                     Body::Directory { .. } if write => return Err(Errno::IsDir),
                     Body::Directory { .. } => {}
                     Body::File(_) | Body::Link(_) if flags & flag::DIRECTORY != 0 => return Err(Errno::NotDir),
-                    Body::Link(_) if flags & flag::SYMLINK == 0 => return Err(Errno::Loop),
+                    Body::Link(_) if flags & flag::SYMLINK == 0 || flags & flag::NOFOLLOW != 0 => return Err(Errno::Loop),
                     Body::File(_) | Body::Link(_) => {}
                 }
                 let read = if flags & 3 == flag::WRITE_ONLY { 0 } else { READ };
@@ -464,19 +492,8 @@ impl System {
         let d = self.description(fd)?.clone();
         let Target::Node(id) = d.target else { return Err(Errno::SPipe) };
         let size = i64::try_from(self.show(id).size).map_err(|_| Errno::Overflow)?;
-        let to = match whence {
-            0 => offset,
-            1 => d.offset.checked_add(offset).ok_or(Errno::Overflow)?,
-            2 => size.checked_add(offset).ok_or(Errno::Overflow)?,
-            // SEEK_HOLE, SEEK_DATA: small files have no holes, so the first hole is the end
-            3 | 4 if offset < 0 || offset >= size || self.is_directory(id) => return Err(Errno::NxIo),
-            3 => size,
-            4 => offset,
-            _ => return Err(Errno::Inval),
-        };
-        if to < 0 {
-            return Err(Errno::Inval);
-        }
+        let holes = if self.is_directory(id) { None } else { Some(size) };
+        let to = sought(d.offset, size, holes, offset, whence)?;
         self.description(fd)?.offset = to;
         Ok(to)
     }
@@ -576,11 +593,8 @@ impl System {
             }
             3 => Ok(i64::from(self.description(fd)?.flags)),
             4 => {
-                // FFLAGS: the kernel adds one before it takes the settable bits, which carries
-                // into them when the value ends in O_ACCMODE
-                let set = (value as u32).wrapping_add(1);
                 let d = self.description(fd)?;
-                d.flags = d.flags & !flag::SETTABLE | set & flag::SETTABLE;
+                d.flags = with_settable(d.flags, value as u32);
                 Ok(0)
             }
             // (an unknown command goes to the file system; a pipe has none)
@@ -707,6 +721,10 @@ impl System {
         Ok(())
     }
 
+    /// what ".." names in a directory; anything else is its own
+    fn parent(&self, id: NodeId) -> NodeId {
+        self.entries(id).map_or(id, |(_, parent)| parent)
+    }
     /// whether `id` is `top` or below it
     fn within(&self, mut id: NodeId, top: NodeId) -> bool {
         while id != top {
@@ -728,9 +746,6 @@ impl System {
         if target.node.is_none() && target.slash && !directory {
             return Err(Errno::NoEnt);
         }
-        if directory && self.within(target.parent, id) {
-            return Err(Errno::Inval);
-        }
         if let Some(over) = target.node {
             match (directory, self.is_directory(over)) {
                 (true, false) => return Err(Errno::NotDir),
@@ -738,11 +753,23 @@ impl System {
                 (true, true) | (false, false) => {}
             }
         }
+        // (the parent and its parent are looked at before the rights, the rest of the way up by
+        // the volume after them)
+        if directory && (target.parent == id || self.parent(target.parent) == id) {
+            return Err(Errno::Inval);
+        }
         self.permits(source.parent, WRITE)?;
         self.permits(target.parent, WRITE)?;
-        if directory && (source.parent != target.parent || target.node.is_some()) {
+        let moves = match target.node {
+            Some(over) if self.is_directory(over) => over != source.parent,
+            Some(_) | None => source.parent != target.parent,
+        };
+        if directory && moves {
             // (its ".." changes)
             self.permits(id, WRITE)?;
+        }
+        if directory && self.within(target.parent, id) {
+            return Err(Errno::Inval);
         }
         if let Some(over) = target.node {
             if over == id {
@@ -762,5 +789,92 @@ impl System {
             *parent = target.parent;
         }
         Ok(())
+    }
+
+    /// What must hold between the parts after every call; the first thing that does not.
+    pub fn audit(&self) -> Result<(), String> {
+        let mut names = vec![0_u16; self.nodes.len()];
+        names[ROOT.0] = 1;
+        for (at, node) in self.nodes.iter().enumerate() {
+            let Body::Directory { entries, parent } = &node.body else { continue };
+            if node.names == 0 && !entries.is_empty() {
+                return Err(format!("the removed directory {at} has entries"));
+            }
+            if node.names > 0 && !self.within(NodeId(at), ROOT) {
+                return Err(format!("the directory {at} is not below the root"));
+            }
+            if node.names > 0 && at != ROOT.0 && !self.entries(*parent).is_ok_and(|(e, _)| e.values().any(|n| n.0 == at)) {
+                return Err(format!("the parent of the directory {at} does not hold it"));
+            }
+            for id in entries.values() {
+                names[id.0] += 1;
+            }
+        }
+        for (at, node) in self.nodes.iter().enumerate() {
+            if node.names != names[at] {
+                return Err(format!("the node {at} counts {} names and has {}", node.names, names[at]));
+            }
+        }
+        for (at, d) in self.descriptions.iter().enumerate() {
+            let holders = self.descriptors.values().filter(|n| n.description.0 == at).count();
+            if d.holders != holders {
+                return Err(format!("the description {at} counts {} holders and has {holders}", d.holders));
+            }
+            if d.offset < 0 {
+                return Err(format!("the description {at} is at {}", d.offset));
+            }
+        }
+        Ok(())
+    }
+}
+
+#[cfg(kani)]
+mod proofs {
+    use super::*;
+
+    /// F_SETFL changes the settable bits alone, and sets those of its value unless the value
+    /// ends in O_ACCMODE.
+    #[kani::proof]
+    fn setfl_keeps_the_access_mode() {
+        let (flags, value): (u32, u32) = (kani::any(), kani::any());
+        let after = with_settable(flags, value);
+        assert_eq!(after & !flag::SETTABLE, flags & !flag::SETTABLE);
+        if value & 3 != 3 {
+            assert_eq!(after & flag::SETTABLE, value & flag::SETTABLE);
+        }
+    }
+
+    /// lseek never leaves an offset below 0, and fails with EOVERFLOW exactly when the sum has
+    /// no 64-bit value.
+    #[kani::proof]
+    fn seek_is_never_negative() {
+        let (from, size, offset, whence): (i64, i64, i64, i64) = (kani::any(), kani::any(), kani::any(), kani::any());
+        kani::assume(from >= 0 && size >= 0);
+        let hole = if kani::any() { Some(size) } else { None };
+        let base = match whence { 1 => i128::from(from), 2 => i128::from(size), _ => 0 };
+        let sum = base + i128::from(offset);
+        match sought(from, size, hole, offset, whence) {
+            Ok(to) => {
+                assert!(to >= 0);
+                assert!((0..=4).contains(&whence));
+                if whence <= 2 {
+                    assert_eq!(i128::from(to), sum);
+                } else {
+                    assert!(to >= offset && to <= size);
+                }
+            }
+            Err(Errno::Overflow) => assert!(sum > i128::from(i64::MAX)),
+            Err(Errno::NxIo) => assert!(whence == 3 || whence == 4),
+            Err(why) => assert!(why == Errno::Inval && (sum < 0 || !(0..=4).contains(&whence))),
+        }
+    }
+
+    /// Asking for two rights is asking for each, and the group's and others' bits give none.
+    #[kani::proof]
+    fn rights_are_the_owners() {
+        let (mode, a, b): (u16, u16, u16) = (kani::any(), kani::any(), kani::any());
+        kani::assume(a <= 7 && b <= 7);
+        assert_eq!(owner_may(mode, a | b), owner_may(mode, a) && owner_may(mode, b));
+        assert_eq!(owner_may(mode, a), owner_may(mode & 0o700, a));
     }
 }
