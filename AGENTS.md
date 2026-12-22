@@ -114,6 +114,13 @@ win32kfull の逆アセンブリ (kzwork/re) と実機プローブ (kzwork/plg�
   量子化閾値・3 帯構造は全て厳密一致を検証済み、残りはリサイクルされたプールメモリの
   中身で CI 機とこのマシンで 107 画素ずれる。モデル不可能な債務)
 
+## widen 計測資産 (2026-12-22 — path widen-* 井戸)
+
+`/c/Users/kota/prj/kzwork/wprobe/` — wp1-18 プローブ群 + wcases*.txt モデル入力 + wdiff.py
+機械比較器。WPROBE-NOTES.md に全知見。核心: 幅 1・直線・任意角度単独セグメント・ペン形状は
+全て正確 — 残りは急勾配セグメント同士のジョイン構造 (回転非対称あり) とワイドナ内部平坦化。
+実機プローブはこのマシンで直接コンパイル・実行できる (gcc wpN.c -o wpN.exe -lgdi32)
+
 ## 測定資産の場所
 
 - `/c/Users/kota/prj/kzwork/mp/` — mono pattern/輝度測定プローブ・ソルバー・全生データ
