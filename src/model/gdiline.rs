@@ -285,6 +285,68 @@ fn sl_matrix(sl: &Slot) -> Res<[f32; 6]> {
     sl.ext.map.device_matrix()
 }
 
+/// the measured wide-stroke scan conversion (xfprobe fit43): scanline at the row's top edge,
+/// crossings exact — a pixel is lit from floor(L + 0.5) through ceil(R) - 1, unlike the shared
+/// fill rule's ceil(L) .. ceil(R) - 1
+fn scan_wide_rows(polys: &[Vec<(i32, i32)>]) -> Vec<(i32, Vec<(i32, i32)>)> {
+    let edges: Vec<((i64, i64), (i64, i64))> = polys
+        .iter()
+        .filter(|p| p.len() >= 2)
+        .flat_map(|p| (0..p.len()).map(move |i| (p[i], p[(i + 1) % p.len()])))
+        .filter(|(a, b)| a.1 != b.1)
+        .map(|(a, b)| ((i64::from(a.0), i64::from(a.1)), (i64::from(b.0), i64::from(b.1))))
+        .collect();
+    let Some(lo) = edges.iter().map(|e| e.0 .1.min(e.1 .1)).min() else { return Vec::new() };
+    let hi = edges.iter().map(|e| e.0 .1.max(e.1 .1)).max().unwrap_or(lo);
+    let ceil = |n: i64, d: i64| n.div_euclid(d) + i64::from(n.rem_euclid(d) != 0);
+    let mut rows = Vec::new();
+    let first = lo.div_euclid(16);
+    let end = hi.div_euclid(16).saturating_add(2);
+    for y in first..end {
+        let yc = y * 16;
+        let mut xs: Vec<(i64, i64, i32)> = Vec::new();
+        for &((x0, y0), (x1, y1)) in &edges {
+            if (y0 <= yc && yc < y1) || (y1 <= yc && yc < y0) {
+                let (n, d) = (x0 * (y1 - y0) + (x1 - x0) * (yc - y0), y1 - y0);
+                let (n, d) = if d < 0 { (-n, -d) } else { (n, d) };
+                xs.push((n, d, if y1 > y0 { 1 } else { -1 }));
+            }
+        }
+        xs.sort_by(|a, b| (a.0 * b.1).cmp(&(b.0 * a.1)));
+        let mut spans: Vec<(i32, i32)> = Vec::new();
+        let mut push = |l: i64, r: i64| {
+            if r > l {
+                let (l, r) = (i32::try_from(l).unwrap_or(i32::MIN), i32::try_from(r).unwrap_or(i32::MAX));
+                match spans.last_mut() {
+                    Some(s) if s.1 >= l => s.1 = s.1.max(r),
+                    _ => spans.push((l, r)),
+                }
+            }
+        };
+        // the pixel range of one crossing pair: floor(L/16 + 0.5) through ceil(R/16) - 1 inclusive
+        let mut emit = |ln: i64, ld: i64, rn: i64, rd: i64| {
+            let l = (ln + ld * 8).div_euclid(ld * 16);
+            let r = ceil(rn, rd * 16) - 1;
+            push(l, r + 1);
+        };
+        let mut w = 0;
+        let mut from = (0i64, 1i64);
+        for &(n, d, dir) in &xs {
+            if w == 0 {
+                from = (n, d);
+            }
+            w += dir;
+            if w == 0 {
+                emit(from.0, from.1, n, d);
+            }
+        }
+        if !spans.is_empty() {
+            rows.push((i32::try_from(y).unwrap_or(i32::MAX), spans));
+        }
+    }
+    rows
+}
+
 impl Slot {
     /// widened contours filled WINDING with the pen color through ROP2
     fn fill_wide(&mut self, contours: Vec<Vec<(i64, i64)>>, color: u32) {
@@ -298,6 +360,17 @@ impl Slot {
             .iter()
             .map(|f| f.iter().map(|&(x, y)| (i32::try_from(x).unwrap_or(i32::MAX), i32::try_from(y).unwrap_or(i32::MAX))).collect())
             .collect();
+        if std::env::var("WIDESCAN").as_deref() == Ok("rndfloor") {
+            eprintln!("rndfloor scan path");
+            for (y, spans) in scan_wide_rows(&polys) {
+                for &(l, r) in &spans {
+                    for x in l..r {
+                        self.plot(x, y, v);
+                    }
+                }
+            }
+            return;
+        }
         let rgn = super::rgn::fix_polygon_pixels(&polys, true);
         for &(t, b, ref spans) in &rgn.bands {
             for &(l, r) in spans {
