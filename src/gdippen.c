@@ -13,6 +13,8 @@ IMPORT DWORD WINAPI GdipCreateRegionRectI(const int *rect, GPOBJ *made);
 IMPORT DWORD WINAPI GdipDeleteRegion(GPOBJ region);
 IMPORT unsigned char *WINAPI GdipAlloc(SIZE_T size);
 IMPORT void WINAPI GdipFree(void *block);
+IMPORT HANDLE WINAPI GetProcessHeap(void);
+IMPORT SIZE_T WINAPI HeapSize(HANDLE heap, DWORD flags, const void *block);
 
 /* 作った答え。 */
 static void say_made(DWORD status, GPOBJ made) {
@@ -75,7 +77,7 @@ static void regions(void) {
     }
 }
 
-/* `size` バイトを確保して、使えるかと、8 の倍数の番地かと、最後のエラーを書く。 */
+/* `size` バイトを確保して、使えるかと、8 の倍数の番地かと、最後のエラーと、プロセスのヒープのブロックとしての大きさを書く。 */
 static void allocate(DWORD size) {
     unsigned char *block;
     DWORD error;
@@ -88,10 +90,15 @@ static void allocate(DWORD size) {
     say_hex((DWORD)block & 7u);
     say(" ");
     say_hex(error);
-    if (block != NULL && size != 0) {
-        block[0] = 1;
-        block[size - 1] = 2;
+    if (block != NULL) {
+        say(" ");
+        say_hex(HeapSize(GetProcessHeap(), 0, block));
+        if (size != 0) {
+            block[0] = 1;
+            block[size - 1] = 2;
+        }
     }
+    SetLastError(MARK);
     GdipFree(block);
     say(" ");
     say_hex(GetLastError());
