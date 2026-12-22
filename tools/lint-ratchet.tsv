@@ -495,12 +495,12 @@ file	src/model/opengl.rs	same_name_method	1
 file	src/model/opengl.rs	wildcard_enum_match_arm	1
 file	src/model/rgn.rs	arithmetic_side_effects	41
 file	src/model/rgn.rs	indexing_slicing	48
-file	src/model/rootsig.rs	arithmetic_side_effects	47
+file	src/model/rootsig.rs	arithmetic_side_effects	45
 file	src/model/rootsig.rs	as_conversions	13
 file	src/model/rootsig.rs	cast_possible_truncation	10
 file	src/model/rootsig.rs	cast_precision_loss	1
 file	src/model/rootsig.rs	cast_sign_loss	2
-file	src/model/rootsig.rs	indexing_slicing	34
+file	src/model/rootsig.rs	indexing_slicing	20
 file	src/model/warpline.rs	as_conversions	1
 file	src/model/warpline.rs	cast_precision_loss	1
 file	src/model/wic.rs	arithmetic_side_effects	43

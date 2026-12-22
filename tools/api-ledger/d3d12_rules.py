@@ -85,4 +85,29 @@ RULES = {
             "ID3D12Device_CreateCommittedResource",
         ),
     ],
+    "d3d12root": [
+        ("rootser12 old", "ser hr 00000000 blob made", "D3D12SerializeRootSignature"),
+        (
+            "rootser12 new",
+            "ser hr 00000000 blob made",
+            "D3D12SerializeVersionedRootSignature",
+        ),
+        (
+            "rootread12",
+            "read old hr 00000000 made",
+            "D3D12CreateRootSignatureDeserializer "
+            "ID3D12RootSignatureDeserializer_GetRootSignatureDesc",
+        ),
+        (
+            "rootread12",
+            "own [123]",
+            "D3D12CreateVersionedRootSignatureDeserializer "
+            "ID3D12VersionedRootSignatureDeserializer_GetUnconvertedRootSignatureDesc",
+        ),
+        (
+            "rootread12",
+            "at [123] hr 00000000",
+            "ID3D12VersionedRootSignatureDeserializer_GetRootSignatureDescAtVersion",
+        ),
+    ],
 }

@@ -2,7 +2,7 @@
 //! by both serializers, the pairs of errors that show which is checked first, and blobs read
 //! back whole, cut and with each word replaced.
 use super::*;
-use crate::model::rootread::{faults, Wide};
+use crate::model::rootread::{faults, read, Unread, Wide};
 use crate::model::rootsig::{checksum, dxbc, rts0, DescKind, Param, Range, Sampler, Version};
 
 const MANY: u32 = u32::MAX;
@@ -121,12 +121,12 @@ fn flags_and_parameters(s: &mut String) {
     for f in [0u32, 0x7f, 0xfff, 0x81, 0x8000_0080] {
         every(s, &format!("flags-{f:x}"), f, "");
     }
-    for ty in [5u32, 6, 9, MANY] {
+    for ty in [5u32, 6, 9, 0x8000_0000, MANY] {
         every(s, &format!("type-{ty}"), 0, &format!(" p{}", words(&[ty, 0])));
     }
     // (at 1.0 and 1.1 an unknown type says nothing, whatever else is wrong)
     every(s, "type-first", 0x1000, " c 0 0 1 9 p 9 9");
-    for vis in 0..10 {
+    for vis in (0..10).chain([0x8000_0000, MANY]) {
         both(s, &format!("visibility-constants-{vis}"), 0, &constants(0, 0, 1, vis));
         both(s, &format!("visibility-sampler-{vis}"), 0, &bind(8, 0, 1, 0, vis));
         both(s, &format!("visibility-local-{vis}"), 0x80, &constants(0, 0, 1, vis));
@@ -147,7 +147,7 @@ fn flags_and_parameters(s: &mut String) {
 
 fn tables(s: &mut String) {
     every(s, "table-empty", 0, &table(0, &[]));
-    for ty in 0..6 {
+    for ty in (0..6).chain([0x8000_0000, MANY]) {
         every(s, &format!("range-type-{ty}"), 0, &table(0, &[[ty, 1, 0, 0, MANY, 0]]));
     }
     for ty in 0..4 {
@@ -166,6 +166,7 @@ fn tables(s: &mut String) {
             both(s, &format!("range-offset-{n:x}-{offset:x}"), 0, &table(0, &[[0, n, 0, 0, offset, 0]]));
         }
     }
+    both(s, "range-registers", 0, &table(0, &[[0, 0x9000_0000, 0x9000_0000, 0, 0, 0]]));
     for (k, (n, first)) in [(1, MANY - 1), (1, MANY), (MANY, MANY), (MANY - 1, MANY)].into_iter().enumerate() {
         for offset in [MANY, 0, 1, 2, 3, MANY - 1] {
             both(s, &format!("range-second-{k}-{offset:x}"), 0, &table(0, &[[0, n, 0, 0, first, 0], [1, 2, 0, 0, offset, 0]]));
@@ -190,7 +191,7 @@ fn samplers(s: &mut String) {
     for bias in biases {
         both(s, &format!("bias-{bias:x}"), 0, &with(PLAIN, &[(4, bias)]));
     }
-    for n in [0u32, 1, 15, 16, 17, MANY] {
+    for n in [0u32, 1, 15, 16, 17, 0x7fff_ffff, 0x8000_0000, MANY] {
         both(s, &format!("anisotropy-{n:x}"), 0, &with(PLAIN, &[(5, n)]));
         both(s, &format!("anisotropy-anisotropic-{n:x}"), 0, &with(PLAIN, &[(0, 0x55), (5, n)]));
     }
@@ -323,14 +324,14 @@ fn orders(s: &mut String) {
 fn container(parts: &[(&[u8; 4], &[u8])]) -> Vec<u32> {
     let blob = crate::model::rootsig::dxbc(b"RTS0", &[]);
     let mut head: Vec<u32> = to_words(&blob).into_iter().take(8).collect();
-    let mut offset = 32 + 4 * parts.len();
+    let mut offset = parts.iter().fold(32usize, |end, _| end.saturating_add(4));
     let mut body = Vec::new();
     for (tag, bytes) in parts {
         head.push(len32(offset));
         body.extend_from_slice(*tag);
         body.extend(len32(bytes.len()).to_le_bytes());
         body.extend_from_slice(bytes);
-        offset += 8 + bytes.len();
+        offset = offset.saturating_add(8).saturating_add(bytes.len());
     }
     head.extend(to_words(&body));
     for (k, w) in head.iter_mut().enumerate() {
@@ -357,9 +358,10 @@ fn to_bytes(words: &[u32]) -> Vec<u8> {
     words.iter().flat_map(|w| w.to_le_bytes()).collect()
 }
 
-/// a case that reads a blob, unless a process of either size would fault on it
+/// a case that reads a blob, unless a process of either size would fault on it or its answer
+/// depends on where the blob is
 fn blob(s: &mut String, name: &str, bytes: &[u8]) {
-    if [Wide::X86, Wide::X64].iter().any(|w| faults(bytes, *w)) {
+    if [Wide::X86, Wide::X64].iter().any(|w| faults(bytes, *w) || read(bytes, *w) == Err(Unread::Before)) {
         return;
     }
     let hex: String = bytes.iter().map(|b| format!("{b:02x}")).collect();
@@ -406,13 +408,16 @@ fn blobs(s: &mut String) {
     let part = rts0(Version::V1_1, 1, &small, &plain);
     let good = container(&[(b"RTS0", &part)]);
     let len = len32(part.len());
-    for n in 0..part.len() / 4 {
-        blob(s, &format!("read-cut-{n}"), &to_bytes(&container(&[(b"RTS0", &part[..4 * n])])));
+    let cut = to_words(&part);
+    for n in 0..cut.len() {
+        let kept: Vec<u32> = cut.iter().copied().take(n).collect();
+        blob(s, &format!("read-cut-{n}"), &to_bytes(&container(&[(b"RTS0", &to_bytes(&kept))])));
     }
     // (the last offsets that fit, and one byte past)
-    for (word, size) in [(2, 36u32), (4, 52), (8, 12), (11, 8), (14, 12)] {
+    // (the container's own words are 11)
+    for (word, at, size) in [(2, 13, 36u32), (4, 15, 52), (8, 19, 12), (11, 22, 8), (14, 25, 12)] {
         for past in 0..2 {
-            blob(s, &format!("read-end-{word}-{past}"), &to_bytes(&replaced(&good, 11 + word, len - size + past)));
+            blob(s, &format!("read-end-{word}-{past}"), &to_bytes(&replaced(&good, at, len.wrapping_sub(size).wrapping_add(past))));
         }
     }
     for ver in 1..=3u32 {
@@ -429,29 +434,30 @@ fn blobs(s: &mut String) {
 
 /// the container's own words, sizes and checksum
 fn containers(s: &mut String, good: &[u32], part: &[u8]) {
-    let len = len32(part.len());
+    let (len, total) = (len32(part.len()), len32(to_bytes(good).len()));
+    let near = |n: u32, by: &[i32]| -> Vec<u32> { by.iter().map(|by| n.wrapping_add_signed(*by)).collect() };
     for (name, at, values) in [
-        ("magic", 0, &[0, 0x4342_5845][..]),
-        ("version", 5, &[0, 2, 0x101, 0x1_0000, 0x1_0001]),
-        ("size", 6, &[0, 44 + len - 4, 44 + len - 1, 44 + len + 1, 44 + len + 4, MANY]),
-        ("parts", 7, &[0, 2, 0x1000, MANY]),
-        ("offset", 8, &[0, 32, 35, 37, 40, 0x100, MANY]),
-        ("tag", 9, &[0x3153_5452]),
-        ("part", 10, &[0, 20, 24, len - 4, len - 1, len + 1, len + 2, len + 4, len + 16, 0x7fff_ffff, MANY]),
+        ("magic", 0, vec![0, 0x4342_5845]),
+        ("version", 5, vec![0, 2, 0x101, 0x1_0000, 0x1_0001]),
+        ("size", 6, [near(total, &[-4, -1, 1, 4]), vec![0, MANY]].concat()),
+        ("parts", 7, vec![0, 2, 0x1000, MANY]),
+        ("offset", 8, vec![0, 32, 35, 37, 40, 0x100, MANY]),
+        ("tag", 9, vec![0x3153_5452]),
+        ("part", 10, [near(len, &[-4, -1, 1, 2, 4, 16]), vec![0, 20, 24, 0x7fff_ffff, MANY]].concat()),
     ] {
-        for &value in values {
+        for value in values {
             blob(s, &format!("container-{name}-{value:x}"), &to_bytes(&replaced(good, at, value)));
         }
     }
     for n in 0..13usize {
-        let mut cut = replaced(good, 6, len32(4 * n));
-        cut.truncate(n);
-        blob(s, &format!("container-short-{n}"), &to_bytes(&cut));
+        let cut: Vec<u32> = good.iter().copied().take(n).collect();
+        let size = len32(to_bytes(&cut).len());
+        blob(s, &format!("container-short-{n}"), &to_bytes(&replaced(&cut, 6, size)));
     }
     // (sizes past the part, its own or not: a part ends at most a byte past the container)
     for more in 0..5u32 {
         for longer in 0..5u32 {
-            let words = replaced(&replaced(good, 6, 44 + len + more), 10, len + longer);
+            let words = replaced(&replaced(good, 6, total.saturating_add(more)), 10, len.saturating_add(longer));
             let mut bytes = to_bytes(&words);
             bytes.extend((0..more).map(|_| 0));
             blob(s, &format!("container-odd-{more}-{longer}"), &bytes);
@@ -468,19 +474,20 @@ fn containers(s: &mut String, good: &[u32], part: &[u8]) {
     }
     let mut gap = container(&[(b"XXXX", &[0; 4]), (b"RTS0", part)]);
     gap.insert(13, 0);
-    let size = len32(4 * gap.len());
+    let size = len32(to_bytes(&gap).len());
     blob(s, "container-two-gap", &to_bytes(&replaced(&replaced(&gap, 9, 56), 6, size)));
     // the checksum: right, one bit wrong in each word, and sixteen equal bytes
-    let sum = checksum(&to_bytes(&good[5..]));
-    let summed = |sum: [u32; 4]| to_bytes(&[&good[..1], &sum, &good[5..]].concat());
+    let (magic, after) = (good.get(..1).unwrap_or_default(), good.get(5..).unwrap_or_default());
+    let sum = checksum(&to_bytes(after));
+    let summed = |sum: [u32; 4]| to_bytes(&[magic, &sum, after].concat());
     blob(s, "container-sum", &summed(sum));
-    for k in 0..4 {
+    for (k, bits) in [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]].into_iter().enumerate() {
         let mut wrong = sum;
-        wrong[k] ^= 1;
+        wrong.iter_mut().zip(bits).for_each(|(w, bit)| *w ^= bit);
         blob(s, &format!("container-sum-wrong-{k}"), &summed(wrong));
     }
-    for byte in [0u32, 1, 2, 3, 0x7f, 0xff] {
-        blob(s, &format!("container-sum-of-{byte:x}"), &summed([byte * 0x0101_0101; 4]));
+    for byte in [0u8, 1, 2, 3, 0x7f, 0xff] {
+        blob(s, &format!("container-sum-of-{byte:x}"), &summed([u32::from_le_bytes([byte; 4]); 4]));
     }
     blob(s, "container-sum-nearly", &summed([0, 0, 0, 1]));
 }

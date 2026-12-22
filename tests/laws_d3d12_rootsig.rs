@@ -118,13 +118,15 @@ fn range_rule(v11: bool, r: &Range) -> bool {
 /// 0..9; root constants of visibilities 0..9; every pair of bindings (a table's range of each
 /// class, root constants, root descriptors, a static sampler) in spaces 0 and 1, visibilities
 /// 0..7 each, of registers 0, 0..1, 1..2, 2, 5..unbounded: refused exactly where a register of a
-/// class and space is bound twice where the visibilities meet (ALL, 0, meets every one)
+/// class and space is bound twice where the visibilities meet (ALL, 0, meets every one); two
+/// ranges in a table of counts and offsets 0..3 and the four last of u32; local root signatures
+/// of visibilities 0..9; parameter types 5..14
 #[test]
 fn root_signatures_are_the_clause() {
     for flags in (0..0x2000u32).chain((13..32).map(|b| 1 << b)) {
         for f in [flags, flags | 0x8000_0000] {
             let want = f & !0x8000_0fff == 0 && (f & 0x80 == 0 || f == 0x80);
-            for ver in [Version::V1_0, Version::V1_1] {
+            for ver in [Version::V1_0, Version::V1_1, Version::V1_2] {
                 assert_eq!(valid(ver, f, &[], &[]), want, "{f:#x}");
             }
         }
@@ -139,7 +141,7 @@ fn root_signatures_are_the_clause() {
                 for &flags in &flag_values {
                     for vis in 0..=9 {
                         let r = Range { ty, n, base, space: 0, offset: 0, flags };
-                        for (ver, v11) in [(Version::V1_0, false), (Version::V1_1, true)] {
+                        for (ver, v11) in [(Version::V1_0, false), (Version::V1_1, true), (Version::V1_2, true)] {
                             let want = vis <= 7 && range_rule(v11, &r);
                             assert_eq!(valid(ver, 0, &[Param::Table { vis, ranges: vec![r] }], &[]), want, "{r:?} {vis} {v11}");
                         }
@@ -167,6 +169,32 @@ fn root_signatures_are_the_clause() {
     }
     for vis in 0..=9 {
         assert_eq!(valid(Version::V1_1, 0, &[Param::Constants { reg: 0, space: 0, n: 4, vis }], &[]), vis <= 7);
+        // (a local root signature is seen by all its stages)
+        assert_eq!(valid(Version::V1_1, 0x80, &[Param::Constants { reg: 0, space: 0, n: 4, vis }], &[]), vis == 0);
+        assert_eq!(valid(Version::V1_1, 0x80, &[], &[Sampler { vis, ..sampler(0) }]), vis == 0);
+    }
+    for ty in 0..=9 {
+        for ver in [Version::V1_0, Version::V1_1, Version::V1_2] {
+            assert!(!valid(ver, 0, &[Param::Other { ty: ty + 5, vis: 0 }], &[]));
+        }
+    }
+    // (two ranges' places in the table: 2^32 of them, the last for a range that ends there)
+    let places = [0u32, 1, 2, 3, u32::MAX - 3, u32::MAX - 2, u32::MAX - 1, u32::MAX];
+    for n1 in places.into_iter().skip(1) {
+        for n2 in places.into_iter().skip(1) {
+            for o1 in places {
+                for o2 in places {
+                    let r = |ty: u32, n: u32, offset: u32| Range { ty, n, base: 0, space: 0, offset, flags: 0 };
+                    let end = |from: u64, n: u32| (n != u32::MAX).then(|| from + u64::from(n));
+                    let fits = |end: Option<u64>| end.is_none_or(|e| e <= 1 << 32);
+                    let first = end(if o1 == u32::MAX { 0 } else { u64::from(o1) }, n1);
+                    let from = if o2 == u32::MAX { first } else { Some(u64::from(o2)) };
+                    let want = fits(first) && from.is_some_and(|from| fits(end(from, n2)));
+                    let t = Param::Table { vis: 0, ranges: vec![r(0, n1, o1), r(1, n2, o2)] };
+                    assert_eq!(valid(Version::V1_1, 0, &[t], &[]), want, "{n1:#x} {o1:#x} {n2:#x} {o2:#x}");
+                }
+            }
+        }
     }
     // (the bindings: (class t 0, u 1, b 2, s 3), how it is bound)
     let regs: [(u32, u32); 5] = [(0, 1), (0, 2), (1, 2), (2, 1), (5, u32::MAX)];

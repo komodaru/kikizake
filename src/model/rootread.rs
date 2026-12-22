@@ -34,15 +34,19 @@ pub enum Wide {
 }
 
 impl Wide {
-    /// whether len bytes at an offset end by size: the addresses are compared, so in a 32-bit
-    /// process an end past 2^32 comes round to the part's start
-    fn holds(self, at: u32, len: u64, size: u32) -> bool {
+    /// whether len bytes at an offset end by size. The addresses are compared, so in a 32-bit
+    /// process an end past 2^32 comes round, and one short of it lies before the part: how far
+    /// before still counts depends on the blob's address, below 2^31 - 2^16, and is not known
+    /// past the zeros
+    fn holds(self, at: u32, len: u64, size: u32) -> Result<bool, Unread> {
         let end = u64::from(at).saturating_add(len);
-        let end = match self {
-            Wide::X86 => end & 0xffff_ffff,
-            Wide::X64 => end,
-        };
-        end <= u64::from(size)
+        match self {
+            Wide::X64 => Ok(end <= u64::from(size)),
+            Wide::X86 => match end & 0xffff_ffff {
+                0x8001_0000..=0xfffe_ffff => Err(Unread::Before),
+                end => Ok(end <= u64::from(size) || end > 0xfffe_ffff),
+            },
+        }
     }
 }
 
@@ -88,7 +92,7 @@ impl Part<'_> {
     /// the offsets of n things of each bytes at an offset, refused where they do not fit
     fn rows(&self, at: u32, n: u32, each: u32) -> Result<impl Iterator<Item = u32>, Unread> {
         n.checked_mul(each).ok_or(Unread::Refused)?;
-        let fits = self.wide.holds(at, u64::from(n).saturating_mul(u64::from(each)), self.size);
+        let fits = self.wide.holds(at, u64::from(n).saturating_mul(u64::from(each)), self.size)?;
         if fits { Ok((0..n).map(move |k| at.wrapping_add(k.wrapping_mul(each)))) } else { Err(Unread::Refused) }
     }
 }
@@ -100,7 +104,7 @@ pub fn faults(blob: &[u8], wide: Wide) -> bool {
     let at = |k: i64| word(head, k.saturating_mul(4)).unwrap_or(0);
     let (size, n) = (at(10), at(12));
     let named = at(8) == 36 && at(9).to_le_bytes() == *b"RTS0" && size >= 24 && n != 0;
-    named && (n > 1000 || !wide.holds(at(13), u64::from(n).saturating_mul(12), size))
+    named && (n > 1000 || wide.holds(at(13), u64::from(n).saturating_mul(12), size) == Ok(false))
 }
 
 /// the first RTS0 part of a container: magic, version 1, its size, a checksum that agrees (or
@@ -108,7 +112,7 @@ pub fn faults(blob: &[u8], wide: Wide) -> bool {
 /// the end of their offsets, the last ending at most a byte past the container
 fn part(blob: &[u8], wide: Wide) -> Result<Part<'_>, Unread> {
     hit(clause::D3D12_ROOTSIG_CONTAINER);
-    let total = u32::try_from(blob.len()).map_err(|_| Unread::Refused)?;
+    let total = u32::try_from(blob.len()).ok().ok_or(Unread::Refused)?;
     let whole = Part { blob, base: 0, size: total, wide };
     let [magic, sum @ .., one, size, n] = whole.words::<8>(0)?;
     if total < 32 || magic.to_le_bytes() != *b"DXBC" || one != 1 || size != total {
@@ -164,7 +168,7 @@ fn param(part: &Part, version: Version, ty: u32, vis: u32, at: u32) -> Result<Pa
         _ if version.flagged() => 12,
         _ => 8,
     };
-    if !part.wide.holds(at, len, part.size) {
+    if !part.wide.holds(at, len, part.size)? {
         return Err(Unread::Refused);
     }
     let kind = match ty {

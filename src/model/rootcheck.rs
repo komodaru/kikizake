@@ -224,7 +224,8 @@ impl Fault {
             Fault::Filter => "Static sampler: Filter unrecognized.".into(),
             Fault::Address(axis) => format!("Static sampler: {} unrecognized.", axis.name()),
             Fault::Bias(b) => format!("Static sampler: MipLODBias must be in the range [-16.000000 to 15.990000].  {} specified.", fixed(b)),
-            Fault::Anisotropy(n) => format!("Static sampler: MaxAnisotropy must be in the range [0 to 16].  {n} specified."),
+            // (compared as unsigned, written as signed: 2^32 - 1 reads -1)
+            Fault::Anisotropy(n) => format!("Static sampler: MaxAnisotropy must be in the range [0 to 16].  {} specified.", n.cast_signed()),
             Fault::Comparison => "Static sampler: ComparisonFunc unrecognized.".into(),
             Fault::MinLod(b) => format!("Static sampler: MinLOD be in the range [-INF to +INF].  {} specified.", fixed(b)),
             Fault::MaxLod(b) => format!("MaxLOD be in the range [-INF to +INF].  {} specified.", fixed(b)),

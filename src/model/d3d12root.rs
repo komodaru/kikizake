@@ -42,7 +42,7 @@ fn given(token: &str, word: &str) -> Res<bool> {
 
 fn number(token: &str) -> Res<u32> {
     let v = num(token).ok_or(Fail::Bad)?;
-    u32::try_from(v).or_else(|_| i32::try_from(v).map(i32::cast_unsigned)).map_err(|_| Fail::Bad)
+    u32::try_from(v).or_else(|_| i32::try_from(v).map(i32::cast_unsigned)).ok().ok_or(Fail::Bad)
 }
 
 /// the entry a line asks, with the version a versioned description names
@@ -119,8 +119,8 @@ fn deserialize(t: &[String], out: &mut Vec<String>) -> Res<()> {
     for t in t {
         let (pairs, []) = t.as_bytes().as_chunks::<2>() else { return Err(Fail::Bad) };
         for pair in pairs {
-            let digits = std::str::from_utf8(pair).map_err(|_| Fail::Bad)?;
-            blob.push(u8::from_str_radix(digits, 16).map_err(|_| Fail::Bad)?);
+            let digits = std::str::from_utf8(pair).ok().ok_or(Fail::Bad)?;
+            blob.push(u8::from_str_radix(digits, 16).ok().ok_or(Fail::Bad)?);
         }
     }
     let wide = if arch() == 64 { Wide::X64 } else { Wide::X86 };

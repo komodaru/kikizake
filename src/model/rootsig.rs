@@ -131,7 +131,8 @@ pub fn parse(words: &[String]) -> Option<(Vec<Param>, Vec<Sampler>)> {
     let mut ss = Vec::new();
     let mut nr = 0;
     let mut i = 0;
-    let at = |i: usize| words.get(i).and_then(|s| crate::case::num(s)).map(|v| v as u32);
+    let word = |s: &String| crate::case::num(s).map(|v| v as u32);
+    let at = |i: usize| words.get(i).and_then(word);
     while i < words.len() {
         let kind = match words[i].as_str() {
             "cbv" => Some(DescKind::Cbv),
@@ -152,13 +153,14 @@ pub fn parse(words: &[String]) -> Option<(Vec<Param>, Vec<Sampler>)> {
                 if ss.len() == MAX_SAMPLERS {
                     return None;
                 }
+                let mut next = words.get(i..)?.iter().skip(1).map(word);
                 let mut w = [0; 13];
-                for (k, w) in (1..).zip(&mut w) {
-                    *w = at(i + k)?;
+                for w in &mut w {
+                    *w = next.next()??;
                 }
-                let flags = if full == "S1" { at(i + 14)? } else { 0 };
+                let flags = if full == "S1" { next.next()?? } else { 0 };
                 ss.push(Sampler::of(w, flags));
-                i += if full == "S1" { 15 } else { 14 };
+                i = words.len() - next.len();
                 continue;
             }
             _ if ps.len() == MAX_PARAMS => return None,
@@ -172,8 +174,8 @@ pub fn parse(words: &[String]) -> Option<(Vec<Param>, Vec<Sampler>)> {
             }
             ("p", None) => {
                 // (the types with words of their own are written with them)
-                let ty = at(i + 1).filter(|&ty| ty > 4)?;
-                ps.push(Param::Other { ty, vis: at(i + 2)? });
+                let [_, ty, vis] = words.get(i..)?.first_chunk()?;
+                ps.push(Param::Other { ty: word(ty).filter(|&ty| ty > 4)?, vis: word(vis)? });
                 i += 3;
             }
             ("t", None) => {
