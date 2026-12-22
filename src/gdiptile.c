@@ -6,6 +6,7 @@
 #include "gdippaint.h"
 
 IMPORT DWORD WINAPI GdipCreateTexture(GPOBJ image, int wrap, GPOBJ *made);
+IMPORT DWORD WINAPI GdipSetInterpolationMode(GPOBJ graphics, int mode);
 IMPORT DWORD WINAPI GdipTranslateTextureTransform(GPOBJ brush, REAL x, REAL y, int order);
 
 static GPOBJ solid(DWORD color) {
@@ -82,16 +83,16 @@ static void scaled(void) {
 
 /* 塗る長方形と、描く先の全体が書き直されるか。 */
 static void rewrites(void) {
-    static const int BOX[19][4] = {
+    static const int BOX[20][4] = {
         {1, 1, 2, 1}, {-3, 0, 2, 2}, {-2, 0, 2, 2}, {-1, 0, 1, 2}, {5, 0, 2, 2}, {4, 0, 2, 2}, {6, 0, 2, 2}, {0, -3, 2, 2},
         {0, -2, 2, 2}, {0, -1, 2, 1}, {0, 3, 2, 2}, {0, 2, 2, 2}, {0, 4, 2, 2}, {1, 1, 0, 1}, {1, 1, 1, -1}, {-9, -9, 30, 30},
-        {1, 1, 1, 0}, {1, 1, 0, 0}, {2, 1, -1, 1},
+        {1, 1, 1, 0}, {1, 1, 0, 0}, {2, 1, -1, 1}, {0, 0, 0x7fffffff, 1},
     };
     static const DWORD FORMS[7] = {0x00030101, 0x00030402, 0x00030803, 0x0010300c, 0x0034400d, 0x001c400e, 0x00021005};
     static const DWORD COLOR[2] = {0xff204080, 0x00000000};
     int f, b, c, mode;
     for (f = 0; f < 7; f++) {
-        for (b = 0; b < 19; b++) {
+        for (b = 0; b < 20; b++) {
             for (c = 0; c < 2; c++) {
                 for (mode = 3; mode <= 4; mode++) {
                     GPOBJ brush = solid(COLOR[c]);
@@ -207,6 +208,101 @@ static void shared(void) {
     GdipDeleteBrush(brush);
 }
 
+/* 補間の仕方を替えたときの、整数だけ動かした絵の筆。 */
+static void interpolations(void) {
+    int mode, move;
+    for (mode = 3; mode <= 7; mode++) {
+        for (move = 0; move < 2; move++) {
+            GPOBJ image = new_bitmap(3, 2, ARGB), brush = NULL;
+            int x;
+            gp_seed = 77;
+            for (x = 0; x < 6; x++) {
+                GdipBitmapSetPixel(image, x % 3, x / 3, next_random() << 16 | next_random());
+            }
+            GdipCreateTexture(image, 1, &brush);
+            GdipDisposeImage(image);
+            GdipTranslateTextureTransform(brush, move == 0 ? 0 : 0xc0a00000, 0, 0);
+            open_canvas(ARGB, 8, 2, 0);
+            GdipSetInterpolationMode(painter, mode);
+            say("interpolate ");
+            say_dec((DWORD)mode);
+            say(" ");
+            say_dec((DWORD)move);
+            say("=");
+            say_status(GdipFillRectangleI(painter, brush, 0, 0, 8, 2));
+            say_canvas(0, 1);
+            close_canvas();
+            GdipDeleteBrush(brush);
+        }
+    }
+}
+
+/* 不透明度より大きい色の値を持つ、不透明度を掛けた色の絵の筆。 */
+static void overflowing(void) {
+    static PIXEL_BYTE cells[96];
+    int f, q, i;
+    for (f = 0; f < PAINTS; f++) {
+        for (q = 0; q <= 2; q += 2) {
+            GPOBJ image = NULL, brush = NULL;
+            gp_seed = (DWORD)(f * 10 + 3);
+            for (i = 0; i < 96; i++) {
+                cells[i] = (PIXEL_BYTE)next_random();
+                if ((i & 3) == 3 && next_random() % 3u == 0) {
+                    cells[i] = (PIXEL_BYTE)((next_random() & 1u) * 255u);
+                }
+            }
+            GdipCreateBitmapFromScan0(12, 2, 48, PARGB, cells, &image);
+            GdipCreateTexture(image, 0, &brush);
+            open_canvas(PAINT[f], 12, 2, 0xff);
+            GdipSetCompositingQuality(painter, q);
+            say("overflow ");
+            say_dec((DWORD)f);
+            say(" ");
+            say_dec((DWORD)q);
+            say("=");
+            say_status(GdipFillRectangleI(painter, brush, 0, 0, 12, 2));
+            say_canvas(0, 1);
+            close_canvas();
+            GdipDisposeImage(image);
+            GdipDeleteBrush(brush);
+        }
+    }
+}
+
+/* 縁を滑らかにすると端の画素が透明になる、薄い色。 */
+static void faint(void) {
+    static const DWORD COLOR[4] = {0x02ffffff, 0x04ff8000, 0x08102030, 0x14e0c0a0};
+    static const DWORD FORMS[2] = {0x00021005, 0x00021006};
+    int f, c, q, x;
+    for (f = 0; f < 2; f++) {
+        for (c = 0; c < 4; c++) {
+            for (q = 0; q <= 2; q += 2) {
+                for (x = 0; x < 4; x++) {
+                    GPOBJ brush = solid(COLOR[c]);
+                    gp_seed = (DWORD)(f * 100 + c * 10 + x);
+                    open_canvas(FORMS[f], 12, 2, 0xff);
+                    GdipSetCompositingQuality(painter, q);
+                    GdipSetSmoothingMode(painter, 4);
+                    say("faint ");
+                    say_dec((DWORD)f);
+                    say(" ");
+                    say_dec((DWORD)c);
+                    say(" ");
+                    say_dec((DWORD)q);
+                    say(" ");
+                    say_dec((DWORD)x);
+                    say("=");
+                    /* 左は x + 0.4375、幅は 5.125、上は 0.25、高さは 1.5。 */
+                    say_status(GdipFillRectangle(painter, brush, (REAL[4]){0x3ee00000, 0x3fb80000, 0x401c0000, 0x405c0000}[x], 0x3e800000, 0x40a40000, 0x3fc00000));
+                    say_canvas(0, 1);
+                    close_canvas();
+                    GdipDeleteBrush(brush);
+                }
+            }
+        }
+    }
+}
+
 void entry(void) {
     DWORD token;
     out = GetStdHandle(STD_OUTPUT_HANDLE);
@@ -216,6 +312,9 @@ void entry(void) {
     scaled();
     rewrites();
     slivers();
+    interpolations();
+    overflowing();
+    faint();
     palettes();
     shared();
     GdiplusShutdown(token);

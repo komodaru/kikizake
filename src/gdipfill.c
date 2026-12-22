@@ -256,6 +256,10 @@ static void refusals(void) {
     say_canvas(0, 1);
     refused("lock", GdipBitmapLockBits(canvas, NULL, 3, ARGB, &data));
     refused("locked", GdipFillRectangleI(painter, brush, 0, 0, 1, 1));
+    refused("locked_empty", GdipFillRectangleI(painter, brush, 0, 0, 0, 1));
+    refused("locked_outside", GdipFillRectangleI(painter, brush, 9, 9, 1, 1));
+    refused("locked_huge", GdipFillRectangleI(painter, brush, 0, 0, 0x7fffffff, 1));
+    refused("locked_null", GdipFillRectangleI(painter, NULL, 0, 0, 1, 1));
     refused("unlock", GdipBitmapUnlockBits(canvas, &data));
     refused("after", GdipFillRectangleI(painter, brush, 0, 0, 1, 1));
     close_canvas();
