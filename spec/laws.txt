@@ -1361,6 +1361,7 @@ tests/laws_d2d.rs::target_brush_info_dpi_tags_and_state_are_the_measured_tables 
 tests/laws_d2d.rs::rectangle_comparison_is_closed_set_order_on_the_lattice exhaustive D2D.CMP | every rectangle pair of the finite coordinate lattice including touching, equal and degenerate ones
 tests/laws_d2d.rs::rectangle_bounds_normalize_on_the_finite_lattice exhaustive D2D.BOUNDS.RECT | the coordinate lattice including inverted inputs and corner radii
 tests/laws_d2d.rs::rotate_nan_and_skew_matrices_match_bit_for_bit exhaustive D2D.ROT.NAN D2D.SKEW | the three nonfinite tokens x the center/angle lattice for rotate, finite skew matrices
+tests/laws_d2d.rs::matrix_edges_follow_the_architecture exhaustive D2D.ROT D2D.SKEW D2D.TRIG | the signed-zero, tiny-angle and NaN edges x both architectures, 8001 angles of a few turns
 tests/laws_d2d.rs::color_space_conversion_is_exhaustive_on_the_channel_lattice exhaustive D2D.CS.OTHER D2D.CS.SAME D2D.CS.CLAMP D2D.CS.CURVE | every endpoint pair 0..3 x the channel-value lattice
 tests/laws_d2d.rs::rectangle_area_and_path_length_follow_f32_arithmetic exhaustive D2D.AREA.RECT D2D.LEN | the finite coordinate lattice of rectangle corners and path lengths
 tests/laws_d2d.rs::fill_contains_tolerance_and_fill_modes_on_finite_lattices exhaustive D2D.IN.TOL D2D.IN.TOL0 D2D.IN.EDGE D2D.IN.WIND D2D.IN.ALT | the point/tolerance lattice x both fill modes on rectangles and line paths

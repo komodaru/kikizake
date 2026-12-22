@@ -1,0 +1,1837 @@
+kikizake d2dmatrix
+case radians-ba919d35
+sincos ba919d33 3f7ffff6
+tan ba919d39
+case radians-bb01a59d
+sincos bb01a597 3f7fffdf
+tan bb01a5a8
+case radians-3be53f85
+sincos 3be53f0a 3f7ffe65
+tan 3be5407a
+case radians-bc3d3f46
+sincos bc3d3e32 3f7ffba1
+tan bc3d416e
+case radians-3cf1b6ae
+sincos 3cf1adb4 3f7fe379
+tan 3cf1c8a5
+case radians-bd2f56ab
+sincos bd2f48f6 3f7fc3f7
+tan bd2f721b
+case radians-bdb96235
+sincos bdb9216c 3f7ef3b1
+tan bdb9e441
+case radians-be213a02
+sincos be208fb1 3f7cd55d
+tan be22927c
+case radians-befc9d52
+sincos bef27d50 3f6177bf
+tan bf09a9d4
+case radians-3f213442
+sincos 3f16c27f 3f4ee655
+tan 3f3a8986
+case radians-3ff85392
+sincos 3f6ebeab beb8ca7d
+tan c0255f58
+case radians-407556a9
+sincos bf23501b bf45244d
+tan 3f54123c
+case radians-c09bedd0
+sincos 3f7cb6d7 3e238977
+tan 40c5cc80
+case radians-4134b1e4
+sincos bf74ba50 3e9641e0
+tan c0507a0b
+case radians-c1a4d056
+sincos bf7bccff be38b5ec
+tan 40ae7de9
+case radians-426a2f2b
+sincos 3f690e91 bed3da81
+tan c00ccf96
+case radians-c28314a3
+sincos bed6e5e0 bf685be9
+tan 3eecc32b
+case radians-430c9594
+sincos 3f3560b1 bf34a906
+tan bf808221
+case radians-43e343fd
+sincos 3f5762b9 bf0a5d96
+tan bfc7400a
+case radians-440b6b8e
+sincos bf7fb500 3d43e702
+tan c1a71359
+case radians-c4cb0561
+sincos bd109aaa bf7fd726
+tan 3d10b1c1
+case radians-c50b5114
+sincos 3f7e866d 3ddb85c9
+tan 411468ce
+case radians-45a74d8f
+sincos 3ed136c1 3f69a6fc
+tan 3ee53964
+case radians-467bd175
+sincos bbc66994 3f7ffecc
+tan bbc66a82
+case radians-46f61b44
+sincos bf45d79f bf2276b1
+tan 3f9bdfac
+case radians-4750516e
+sincos bf47a2e2 bf20410a
+tan 3f9f74b0
+case radians-c7d5ffb1
+sincos bf6e5cc8 3ebac143
+tan c0235f0c
+case radians-485273b4
+sincos 3f59f91e bf0640a0
+tan bfcfd255
+case radians-c8b21aba
+sincos bd64b169 3f7f99c5
+tan bd650ce1
+case radians-c9705833
+sincos bf7d652c be11b486
+tan 40de9aae
+case radians-c9c79677
+sincos 3e2f440a 3f7c38ed
+tan 3e31e40c
+case radians-4a5a79c9
+sincos 3f277f6f 3f41994b
+tan 3f5d7c6e
+case radians-cae3ddad
+sincos 3f29a4e1 3f3fb88b
+tan 3f62857a
+case radians-cb3ec60c
+sincos be862f4b 3f770d46
+tan be8b0b7d
+case radians-4bf4d648
+sincos bf564759 3f0c12dd
+tan bfc3cf14
+case radians-4c02e376
+sincos 3f252479 3f439c9d
+tan 3f581fd7
+case radians-cca4fb6f
+sincos bd0feaa7 3f7fd789
+tan bd10016b
+case radians-4d1197da
+sincos bf180ce5 bf4df3ff
+tan 3f3cffb3
+case radians-cdd2e3e1
+sincos bf004e8d bf5d866b
+tan 3f144650
+case radians-ce295f4b
+sincos 3f5ef4c7 befb9b75
+tan bfe2d943
+case radians-ce9ddb88
+sincos bf6094fc bef5c168
+tan 3fe9f19f
+case radians-4f27ca5e
+sincos bedbe9e0 bf672ece
+tan 3ef38561
+case radians-4fdbb816
+sincos bf40e154 bf285325
+tan 3f92ac3c
+case radians-500b1819
+sincos bef8c576 bf5fc015
+tan 3f0e504d
+case radians-d0c4df10
+sincos bedff89a 3f6634fa
+tan bef910c3
+case radians-514cdcbc
+sincos 3f593220 bf0781a3
+tan bfcd2a0b
+case radians-51a7119d
+sincos bf547280 bf0ed60d
+tan 3fbe6179
+case radians-522f7ecf
+sincos bed0625d bf69d66a
+tan 3ee42260
+case radians-5294787b
+sincos 3f25fe03 bf42e425
+tan bf5a0a28
+case radians-530aa55e
+sincos bf417c03 bf27a140
+tan 3f93be00
+case radians-d3d603c5
+sincos 3edc8865 3f67090b
+tan 3ef45cd3
+case radians-54703b89
+sincos 3f3d3ea5 3f2c66e7
+tan 3f8c8142
+case radians-54c8ad7b
+sincos bf623c83 beef9be1
+tan 3ff1b673
+case radians-5522b9a4
+sincos bf7fe221 3cf74eaf
+tan c204704f
+case radians-55b9acdb
+sincos bf509f43 3f145dfe
+tan bfb3fbc3
+case radians-d6054e19
+sincos 3f6c1e2e bec5d4e7
+tan c018c592
+case radians-d68b9e68
+sincos bd85c757 3f7f7408
+tan bd8610a4
+case radians-d735c812
+sincos bf7f8d00 bd728bf2
+tan 4186dcda
+case radians-5785a45b
+sincos bf4506ef 3f237389
+tan bf9a4b1f
+case radians-d820281a
+sincos 3dd206ad 3f7ea679
+tan 3dd323a8
+case radians-d8dd95ec
+sincos be4a2550 3f7af658
+tan be4e341c
+case radians-592f2e1f
+sincos bf52540f 3f11f033
+tan bfb879b8
+case radians-d9d5aa59
+sincos 3f7ffedf 3bc06cd9
+tan 432a4960
+case radians-5a4db0a8
+sincos 3eae138c bf70bfe4
+tan beb91a73
+case radians-dad8128d
+sincos be468111 bf7b24d6
+tan 3e4a57aa
+case radians-db02a7ad
+sincos bda4e3ab 3f7f2b3f
+tan bda56d27
+case radians-5bda0568
+sincos bee53791 bf64e993
+tan 3f002b9c
+case radians-5c6038d6
+sincos bf5aabca 3f051cd5
+tan bfd245b4
+case radians-dcb5aa95
+sincos be8bd1fa bf7644f2
+tan 3e915847
+case radians-dd02184f
+sincos bf3a857e 3f2f583c
+tan bf8828b1
+case radians-5dcdc2c3
+sincos 3f7eac0a bdd054d7
+tan c11c78d1
+case radians-de2ca124
+sincos 3f6fee52 beb28a46
+tan c02c033d
+case radians-deee7229
+sincos 3ef62d02 3f607784
+tan 3f0c611b
+case radians-5f52face
+sincos be29a369 3f7c7675
+tan be2c03e0
+case radians-dfcb2486
+sincos be950899 bf74ea2f
+tan 3e9bc772
+case radians-604bcffa
+sincos bf1fa2e8 3f48216b
+tan bf4c3386
+case radians-60f868fe
+sincos bf487cb0 bf1f3039
+tan 3fa13518
+case radians-e1605ca1
+sincos 3f466a6f bf21c343
+tan bf9d00bd
+case radians-61b5713a
+sincos bf268fd0 bf426799
+tan 3f5b55d8
+case radians-e229ff4e
+sincos 3f60d3c0 bef4db6c
+tan bfeb0efb
+case radians-e28f2e8a
+sincos 3f172ec0 bf4e9747
+tan bf3b570c
+case radians-635fa09e
+sincos 3d996a5d bf7f47dd
+tan bd99d906
+case radians-6391e97c
+sincos bf481a95 bf1fab7b
+tan 3fa06a01
+case radians-e47867a6
+sincos 3f236b54 3f450dbd
+tan 3f544de2
+case radians-e487e9ce
+sincos beda321e bf6796e3
+tan 3ef131d2
+case radians-65146622
+sincos 3f7f3b95 bd9e710f
+tan c14e31ca
+case radians-658ef9fa
+sincos be3765db 3f7bdc59
+tan be3a6978
+case radians-e679a362
+sincos bd2fe515 bf7fc38b
+tan 3d300ea9
+case radians-66f7d596
+sincos bef69582 3f605ad5
+tan bf0caeac
+case radians-e74d00c6
+sincos bd0df9ba bf7fd89e
+tan 3d0e0f95
+case radians-67ce7336
+sincos 3f1ea917 bf48e7b2
+tan bf4a2ba9
+case radians-e8056fcb
+sincos becb45da 3f6af5ac
+tan bedd79c7
+case radians-68a93f76
+sincos bf7fc248 3d31b86a
+tan c1b834b6
+case radians-696c9a12
+sincos bf3b3c32 bf2e9516
+tan 3f8946d8
+case radians-e9c46a37
+sincos bf1a7407 bf4c2844
+tan 3f41aca2
+case radians-6a4a1e55
+sincos be7a5f4f bf783ade
+tan 3e811ace
+case radians-6afe055c
+sincos becb6a0b bf6aedd7
+tan 3edda899
+case radians-eb370b07
+sincos 3f577df8 3f0a3323
+tan 3fc79679
+case radians-ebb3847d
+sincos bf0d7188 bf556082
+tan 3f29b28d
+case radians-6c17e3e6
+sincos 3f7e1f26 3df7a2be
+tan 41035a3e
+case radians-6caeb582
+sincos 3f20388f 3f47a9b1
+tan 3f4d6dd9
+case radians-ed00d419
+sincos be7437f3 bf789ce1
+tan 3e7b79a5
+case radians-ed87b050
+sincos bf7f3ef4 bd9d143c
+tan 414ffe6d
+case radians-ee01ba0c
+sincos 3e340de6 bf7c02ef
+tan be36e76b
+case radians-6eb0404a
+sincos 3f77a2ff 3e81cd03
+tan 40743378
+case radians-6f2e49a6
+sincos becb1c42 bf6afea9
+tan 3edd43fe
+case radians-6fc80637
+sincos 3f7def76 be01c9d0
+tan c0fa6fbd
+case radians-f0252100
+sincos 3f4a3be6 bf1cf68e
+tan bfa4eadc
+case radians-f09d1b76
+sincos bf676624 bedb009b
+tan 40073ed5
+case radians-714e6c04
+sincos 3e87f03c bf76cfe2
+tan be8cffba
+case radians-71a9e967
+sincos bf01522b 3f5cef40
+tan bf15d896
+case radians-7221609d
+sincos bf644e04 bee7a0e7
+tan 3ffc5396
+case radians-72ffaed3
+sincos 3f5e1c3e 3efe9503
+tan 3fdf58ee
+case radians-7351dd93
+sincos 3f7a947a 3e5198be
+tan 40990744
+case radians-f395d55b
+sincos 3f6c0074 3ec66298
+tan 40184547
+case radians-f400fce1
+sincos be57fa1c bf7a3dba
+tan 3e5cf284
+case radians-f499b0d8
+sincos 3da7f9ef 3f7f2331
+tan 3da88b4f
+case radians-753c303d
+sincos 3e589de8 bf7a34e1
+tan be5da1ec
+case radians-f5b12d95
+sincos be63ef61 bf7993cd
+tan 3e69cd01
+case radians-f6026dc8
+sincos bf200f6c bf47caad
+tan 3f4d1739
+case radians-7692a719
+sincos 3f62e8a4 beed0d52
+tan bff50bc4
+case radians-f712d98a
+sincos be8fff68 3f75aab2
+tan be960df3
+case radians-77c743e8
+sincos bf7d7c01 3e0f337f
+tan c0e29390
+case radians-f85ece84
+sincos bef953f8 bf5f986a
+tan 3f0ebb21
+case radians-f89fde9b
+sincos bf7133a5 3eab8de9
+tan c033f71b
+case radians-7977dc33
+sincos 3f7f492c 3d98ded7
+tan 4155c0e0
+case radians-f9a228ac
+sincos 3f5dc9e1 beffb398
+tan bfde0c27
+case radians-7a3fe547
+sincos 3f751991 be93cfba
+tan c0543faa
+case radians-7abe019c
+sincos 3f148c99 bf507e16
+tan bf3665dd
+case radians-7b21fdb8
+sincos 3f7f3d84 3d9da97a
+tan 414f3860
+case radians-7b9eaa2e
+sincos 3dc36553 3f7ed50a
+tan 3dc44a8e
+case radians-fc64de5f
+sincos bf59572f bf07462b
+tan 3fcda74c
+case radians-fcb2f8f8
+sincos 3f211a8a 3f46f386
+tan 3f4f4cb9
+case radians-fd612d61
+sincos bf034b82 bf5bc469
+tan 3f18f100
+case radians-7d85d569
+sincos 3f4226f4 3f26db25
+tan 3f94f08c
+case radians-fe3b4817
+sincos bf34945d 3f357543
+tan bf7ec2b7
+case radians-fe9862ad
+sincos 3dc864b6 bf7ec584
+tan bdc95c13
+case radians-ff5991d9
+sincos 3e2e0488 3f7c46c0
+tan 3e309613
+case radians-5effffff
+sincos 3e60245a bf79cabe
+tan be65b66a
+case radians-5f000000
+sincos 3f7ffb70 3c41551c
+tan 42a97a87
+case radians-5f000001
+sincos bf6b31bf 3eca2f36
+tan c014e5e9
+case radians-df000000
+sincos bf7ffb70 3c41551c
+tan c2a97a87
+case radians-7f7fffff
+sincos bf0599b3 3f5a5f96
+tan bf1c9eca
+case radians-ff7fffff
+sincos 3f0599b3 3f5a5f96
+tan 3f1c9eca
+case radians-00000001
+sincos 00000001 3f800000
+tan 00000001
+case radians-80000001
+sincos 80000001 3f800000
+tan 80000001
+case radians-00800000
+sincos 00800000 3f800000
+tan 00800000
+case radians-40490fdb
+sincos b3bbbd2e bf800000
+tan 33bbbd2e
+case radians-3fc90fdb
+sincos 3f800000 b33bbd2e
+tan cbae8a4a
+case radians-bfc90fdb
+sincos bf800000 b33bbd2e
+tan 4bae8a4a
+case radians-7fc01234
+sincos 7fc01234 7fc01234
+tan 7fc01234
+case radians-ffc05678
+sincos ffc05678 ffc05678
+tan ffc05678
+case radians-7f804321
+sincos 7fc04321 7fc04321
+tan 7fc04321
+case radians-ff808765
+sincos ffc08765 ffc08765
+tan ffc08765
+case radians-7f800000
+sincos ffc00000 ffc00000
+tan ffc00000
+case radians-ff800000
+sincos ffc00000 ffc00000
+tan ffc00000
+case radians-00000000
+sincos 00000000 3f800000
+tan 00000000
+case radians-80000000
+sincos 80000000 3f800000
+tan 80000000
+case radians-db1c2b51
+sincos bf7d11e8 be1a7c22
+tan 40d1af03
+case radians-d17318f6
+sincos bf60ee7a 3ef47929
+tan bfeb8972
+case radians-41d89e80
+sincos 3f6e5131 bebafc65
+tan c0232372
+case radians-d622368e
+sincos bf6315bf 3eec6051
+tan bff5eff6
+case radians-40805bcd
+sincos bf439ab9 bf2526b6
+tan 3f979a48
+case radians-df8d738b
+sincos bf73d2ee be9c062e
+tan 4048079c
+case radians-36c9cb77
+sincos 36c9cb77 3f800000
+tan 36c9cb77
+case radians-5a3963e9
+sincos bf71a043 3ea92634
+tan c036d862
+case radians-404fd65a
+sincos bdd8684d bf7e9119
+tan 3dd9a035
+case radians-bb47862c
+sincos bb478618 3f7fffb2
+tan bb478654
+case radians-424d1819
+sincos 3f5885e9 3f089428
+tan 3fcaec44
+case radians-4a75b5e9
+sincos bf10b1a3 bf532fb5
+tan 3f2f65da
+case radians-e1574b14
+sincos bf3009b7 3f39de06
+tan bf727638
+case radians-5959163c
+sincos 3f56b647 3f0b6897
+tan 3fc52417
+case radians-5de3e503
+sincos bf6bb55c bec7c675
+tan 401705ec
+case radians-51057c3d
+sincos bf70401e beb0d025
+tan 402dec94
+case radians-4ad8f7e1
+sincos bf228382 bf45cd19
+tan 3f525478
+case radians-4d363a73
+sincos bf7c6012 be2bb52a
+tan 40bc2248
+case radians-41d0dc25
+sincos 3f53db1f 3f0fb634
+tan 3fbcb1b2
+case radians-e30f07f1
+sincos 3df5c03c 3f7e2677
+tan 3df78a1e
+case radians-59a4bb2e
+sincos bf4a77ef 3f1ca916
+tan bfa56d76
+case radians-35512739
+sincos 35512739 3f800000
+tan 35512739
+case radians-d566f305
+sincos bf4be707 bf1aca1d
+tan 3fa89ce9
+case radians-bea59090
+sincos bea2b1be 3f72bb4c
+tan beab966e
+case radians-45740e1f
+sincos 3def45f0 bf7e3f2f
+tan bdf0ec52
+case radians-cfc6716e
+sincos 3f7dcc12 3e060b85
+tan 40f25a0b
+case radians-d699c4ae
+sincos 3ea3a0d4 3f72931b
+tan 3eacaf2e
+case radians-62a8c398
+sincos 3f3838a2 3f31c281
+tan 3f84a718
+case radians-cfb9d702
+sincos be0c9f09 3f7d931c
+tan be0df75a
+case radians-cd2ac39a
+sincos 3d396240 bf7fbcd8
+tan bd3992ee
+case radians-c41b6dda
+sincos 3ea087d2 3f73176e
+tan 3ea90e10
+case radians-bab46a5f
+sincos bab46a5b 3f7ffff0
+tan bab46a66
+case radians-cbe88284
+sincos 3ee9c610 3f63c1ea
+tan 3f036191
+case radians-bd965c1c
+sincos bd96398a 3f7f4f74
+tan bd96a16b
+case radians-d3b5c8d2
+sincos 3f5b338b bf043cd2
+tan bfd42d4f
+case radians-e096ec7d
+sincos 3f77a886 be81a2cd
+tan c0748870
+case radians-326bb5e1
+sincos 326bb5e1 3f800000
+tan 326bb5e1
+case radians-58d847f4
+sincos bee286e1 bf6594b7
+tan 3efc9832
+case radians-38c8889e
+sincos 38c8889e 3f800000
+tan 38c8889e
+case radians-3335f94d
+sincos 3335f94d 3f800000
+tan 3335f94d
+case radians-50bd087f
+sincos bf50cdd1 bf141c72
+tan 3fb473a5
+case radians-41fac6cf
+sincos bd8ce5c7 3f7f64b9
+tan bd8d3b71
+case radians-4f3c47fd
+sincos 3f7f4f9d bd962828
+tan c159a345
+case radians-c16c10ed
+sincos bf50cda6 bf141cae
+tan 3fb47337
+case radians-c19cadb9
+sincos bf2bb8b4 3f3ddcc5
+tan bf678a33
+case radians-5045e79d
+sincos bc131f9b bf7ffd5c
+tan 3c132120
+case radians-4d184a4d
+sincos bf7d5b12 be12cc7c
+tan 40dce958
+case radians-4327b48d
+sincos bf6eaea7 beb91d29
+tan 40250a6a
+case radians-ced1f8a9
+sincos bf26e70d bf421cb8
+tan 3f5c1d81
+case radians-5c0ed8b2
+sincos bf1aeecd bf4bcb28
+tan 3f429f58
+case radians-c12aa081
+sincos 3f721247 bea69522
+tan c03a0135
+case radians-d2a0beea
+sincos 3f400e75 3f294397
+tan 3f913c6a
+case radians-36d66022
+sincos 36d66022 3f800000
+tan 36d66022
+case radians-5c992879
+sincos beba1efc bf6e7c82
+tan 3ec7ca05
+case radians-46fadca0
+sincos bdc03416 bf7edec0
+tan 3dc10e37
+case radians-b77c2afd
+sincos b77c2afd 3f800000
+tan b77c2afd
+case radians-38f795f1
+sincos 38f795f1 3f800000
+tan 38f795f1
+case radians-d5de75a8
+sincos bf78f190 be6ec42d
+tan 408574b8
+case radians-b32ac0ee
+sincos b32ac0ee 3f800000
+tan b32ac0ee
+case radians-c924e71a
+sincos 3f36d7b5 3f332d72
+tan 3f829e46
+case turn-0
+rot 3f800000 343bbd2e b43bbd2e 3f800000 00000000 00000000
+rot 3f800000 343bbd2e b43bbd2e 3f800000 b7cb0d07 370aa08c
+case turn-1
+rot 3f800000 343bbd2e b43bbd2e 3f800000 00000000 00000000
+rot 3f800000 343bbd2e b43bbd2e 3f800000 b48d816e b77fa422
+case turn-2
+rot 3f800000 343bbd2e b43bbd2e 3f800000 00000000 00000000
+rot 3f800000 343bbd2e b43bbd2e 3f800000 371280b2 37c6aba0
+case turn-3
+rot 3f800000 b55110b4 355110b4 3f800000 00000000 00000000
+rot 3f800000 b55110b4 355110b4 3f800000 b9b740d3 b5265a6d
+case turn-4
+rot 3f800000 00000000 80000000 3f800000 00000000 00000000
+rot 3f800000 00000000 80000000 3f800000 80000000 00000000
+case turn-5
+rot 3f800000 2bf5a21d abf5a21d 3f800000 00000000 00000000
+rot 3f800000 2bf5a21d abf5a21d 3f800000 2b2a5548 2e581961
+case turn-6
+rot 3f800000 b55110b4 355110b4 3f800000 00000000 00000000
+rot 3f800000 b55110b4 355110b4 3f800000 333ba36b 333b3948
+case turn-7
+rot 3f800000 350efa35 b50efa35 3f800000 00000000 00000000
+rot 3f800000 350efa35 b50efa35 3f800000 b8d3c4a2 38daf9c4
+case turn-8
+rot 345110b4 3f800000 bf800000 345110b4 00000000 00000000
+rot 345110b4 3f800000 bf800000 345110b4 c1ebfea1 41ce803c
+case turn-9
+rot b42eef4c 3f800000 bf800000 b42eef4c 00000000 00000000
+rot b42eef4c 3f800000 bf800000 b42eef4c 42889f97 42255e3f
+case turn-10
+rot 3e31d0d2 bf7c1c5c 3f7c1c5c 3e31d0d2 00000000 00000000
+rot 3e31d0d2 bf7c1c5c 3f7c1c5c 3e31d0d2 c27c03b2 c29482f4
+case turn-11
+rot 3e31d0d7 3f7c1c5c bf7c1c5c 3e31d0d7 00000000 00000000
+rot 3e31d0d7 3f7c1c5c bf7c1c5c 3e31d0d7 c3a82b7e c38d3404
+case turn-12
+rot 3d0ef294 bf7fd814 3f7fd814 3d0ef294 00000000 00000000
+rot 3d0ef294 bf7fd814 3f7fd814 3d0ef294 3fc7ee95 bfb20690
+case turn-13
+rot 3d0ef2c6 3f7fd814 bf7fd814 3d0ef2c6 00000000 00000000
+rot 3d0ef2c6 3f7fd814 bf7fd814 3d0ef2c6 c290fd8a 4313acb6
+case turn-14
+rot bf3826a7 bf31d522 3f31d522 bf3826a7 00000000 00000000
+rot bf3826a7 bf31d522 3f31d522 bf3826a7 c01a9d3f 40a73ad3
+case turn-15
+rot 7fc01234 7fc01234 ffc01234 7fc01234 7fc01234 7fc01234
+rot 7fc01234 7fc01234 ffc01234 7fc01234 7fc01234 7fc01234
+case turn-16
+rot ffc05678 ffc05678 7fc05678 ffc05678 ffc05678 ffc05678
+rot ffc05678 ffc05678 7fc05678 ffc05678 ffc05678 ffc05678
+case turn-17
+rot 7fc04321 7fc04321 ffc04321 7fc04321 7fc04321 7fc04321
+rot 7fc04321 7fc04321 ffc04321 7fc04321 7fc04321 7fc04321
+case turn-18
+rot ffc08765 ffc08765 7fc08765 ffc08765 ffc08765 ffc08765
+rot ffc08765 ffc08765 7fc08765 ffc08765 ffc08765 ffc08765
+case turn-19
+rot ffc00000 ffc00000 7fc00000 ffc00000 ffc00000 ffc00000
+rot ffc00000 ffc00000 7fc00000 ffc00000 ffc00000 ffc00000
+case turn-20
+rot ffc00000 ffc00000 7fc00000 ffc00000 ffc00000 ffc00000
+rot ffc00000 ffc00000 7fc00000 ffc00000 ffc00000 ffc00000
+case turn-21
+rot 3f800000 00000000 80000000 3f800000 00000000 00000000
+rot 3f800000 00000000 80000000 3f800000 80000000 00000000
+case turn-22
+rot 3f800000 00000000 80000000 3f800000 00000000 00000000
+rot 3f800000 00000000 80000000 3f800000 00000000 00000000
+case turn-23
+rot bf230646 bf456160 3f456160 bf230646 00000000 00000000
+rot bf230646 bf456160 3f456160 bf230646 c45ebdf0 c37a8c2a
+case turn-24
+rot 3f800000 33e68ae6 b3e68ae6 3f800000 00000000 00000000
+rot 3f800000 33e68ae6 b3e68ae6 3f800000 b7b6eff3 b51e3a76
+case turn-25
+rot 3f800000 b674442d 3674442d 3f800000 00000000 00000000
+rot 3f800000 b674442d 3674442d 3f800000 b772bc22 39e54d08
+case turn-26
+rot 3f800000 2ba0aaf2 aba0aaf2 3f800000 00000000 00000000
+rot 3f800000 2ba0aaf2 aba0aaf2 3f800000 2a2ead97 aa1a93d5
+case turn-27
+rot 3f7b5d17 be4200d1 3e4200d1 3f7b5d17 00000000 00000000
+rot 3f7b5d17 be4200d1 3e4200d1 3f7b5d17 41e49d3b c03281ea
+case turn-28
+rot 3d5f8015 bf7f9e5d 3f7f9e5d 3d5f8015 00000000 00000000
+rot 3d5f8015 bf7f9e5d 3f7f9e5d 3d5f8015 c0630e60 c0340a4b
+case turn-29
+rot 3f7ffffe b9eba888 39eba888 3f7ffffe 00000000 00000000
+rot 3f7ffffe b9eba888 39eba888 3f7ffffe 3a8aeeb7 bb1c4cf6
+case turn-30
+rot 3f800000 2b03278f ab03278f 3f800000 00000000 00000000
+rot 3f800000 2b03278f ab03278f 3f800000 29b8d184 2d006674
+case turn-31
+rot 3f2b4c27 bf3e3ebc 3f3e3ebc 3f2b4c27 00000000 00000000
+rot 3f2b4c27 bf3e3ebc 3f3e3ebc 3f2b4c27 42c56d8c c2ca147c
+case turn-32
+rot 3f7fe1af bcf925cc 3cf925cc 3f7fe1af 00000000 00000000
+rot 3f7fe1af bcf925cc 3cf925cc 3f7fe1af bc5fe039 3e430736
+case turn-33
+rot bf149a65 3f507441 bf507441 bf149a65 00000000 00000000
+rot bf149a65 3f507441 bf507441 bf149a65 409c475b c015efbe
+case turn-34
+rot 3f7fe180 3cf9e473 bcf9e473 3f7fe180 00000000 00000000
+rot 3f7fe180 3cf9e473 bcf9e473 3f7fe180 bc80e3fd 3f7a736a
+case turn-35
+rot 3f800000 36a38e9b b6a38e9b 3f800000 00000000 00000000
+rot 3f800000 36a38e9b b6a38e9b 3f800000 3b1eb3e7 b6339814
+case turn-36
+rot 3d0ef294 bf7fd814 3f7fd814 3d0ef294 00000000 00000000
+rot 3d0ef294 bf7fd814 3f7fd814 3d0ef294 3ef19268 be05a70d
+case turn-37
+rot 3f800000 343bbd2e b43bbd2e 3f800000 00000000 00000000
+rot 3f800000 343bbd2e b43bbd2e 3f800000 374477af b7cc173f
+case turn-38
+rot 3f800000 343bbd2e b43bbd2e 3f800000 00000000 00000000
+rot 3f800000 343bbd2e b43bbd2e 3f800000 b5fa47b3 b4affd35
+case turn-39
+rot 3f7ff6b9 3c89d36c bc89d36c 3f7ff6b9 00000000 00000000
+rot 3f7ff6b9 3c89d36c bc89d36c 3f7ff6b9 b91874b0 bc5217c2
+case turn-40
+rot be8214fa bf77998e 3f77998e be8214fa 00000000 00000000
+rot be8214fa bf77998e 3f77998e be8214fa c3451a3c 435c7171
+case turn-41
+rot bf7ffda2 bc0b34f0 3c0b34f0 bf7ffda2 00000000 00000000
+rot bf7ffda2 bc0b34f0 3c0b34f0 bf7ffda2 3f747f48 c122454d
+case turn-42
+rot bf7fffeb 3acd1d0c bacd1d0c bf7fffeb 00000000 00000000
+rot bf7fffeb 3acd1d0c bacd1d0c bf7fffeb c2869b02 40e1e163
+case turn-43
+rot 3f53b28e bf0ff1ef 3f0ff1ef 3f53b28e 00000000 00000000
+rot 3f53b28e bf0ff1ef 3f0ff1ef 3f53b28e 3cac1e50 3c276499
+case turn-44
+rot 3f3826a4 bf31d524 3f31d524 3f3826a4 00000000 00000000
+rot 3f3826a4 bf31d524 3f31d524 3f3826a4 b9714e40 3ccb80bf
+case turn-45
+rot 3d753a73 bf7f8a71 3f7f8a71 3d753a73 00000000 00000000
+rot 3d753a73 bf7f8a71 3f7f8a71 3d753a73 c017e506 4020e0ab
+case turn-46
+rot bf7a67e2 3e54e6c8 be54e6c8 bf7a67e2 00000000 00000000
+rot bf7a67e2 3e54e6c8 be54e6c8 bf7a67e2 40dd836a 42dba315
+case turn-47
+rot 3f800000 343bbd2e b43bbd2e 3f800000 00000000 00000000
+rot 3f800000 343bbd2e b43bbd2e 3f800000 32581e63 b6a5f18b
+case turn-48
+rot 3f800000 343bbd2e b43bbd2e 3f800000 00000000 00000000
+rot 3f800000 343bbd2e b43bbd2e 3f800000 32f2c8e7 b6367a61
+case turn-49
+rot 3f63667a 3eeb2911 beeb2911 3f63667a 00000000 00000000
+rot 3f63667a 3eeb2911 beeb2911 3f63667a c32cf77d c2300a03
+case turn-50
+rot befffffd bf5db3d8 3f5db3d8 befffffd 00000000 00000000
+rot befffffd bf5db3d8 3f5db3d8 befffffd 42ca2c00 42a1dfbe
+case turn-51
+rot bf68f338 bed452ae 3ed452ae bf68f338 00000000 00000000
+rot bf68f338 bed452ae 3ed452ae bf68f338 c0f788b2 bfee5dc1
+case turn-52
+rot 3f800000 3966aae8 b966aae8 3f800000 00000000 00000000
+rot 3f800000 3966aae8 b966aae8 3f800000 377cbee7 b839b009
+case turn-53
+rot 3f800000 343bbd2e b43bbd2e 3f800000 00000000 00000000
+rot 3f800000 343bbd2e b43bbd2e 3f800000 3787cc11 351105dd
+case turn-54
+rot 3f0f2744 3f543bce bf543bce 3f0f2744 00000000 00000000
+rot 3f0f2744 3f543bce bf543bce 3f0f2744 c1a01c24 c2567ddf
+case turn-55
+rot 3f800000 2d2c7e52 ad2c7e52 3f800000 00000000 00000000
+rot 3f800000 2d2c7e52 ad2c7e52 3f800000 2f16acd9 ac9e2c09
+case turn-56
+rot 3f800000 34b95ef4 b4b95ef4 3f800000 00000000 00000000
+rot 3f800000 34b95ef4 b4b95ef4 3f800000 b713fd68 b52796b2
+case turn-57
+rot bf4f1bbe bf167916 3f167916 bf4f1bbe 00000000 00000000
+rot bf4f1bbe bf167916 3f167916 bf4f1bbe be212438 3ed0738d
+case turn-58
+rot 3f800000 b705110b 3705110b 3f800000 00000000 00000000
+rot 3f800000 b705110b 3705110b 3f800000 b9b9e129 35c8b040
+case turn-59
+rot 3f800000 b5a8885a 35a8885a 3f800000 00000000 00000000
+rot 3f800000 b5a8885a 35a8885a 3f800000 3794940e b8a62fa4
+case turn-60
+rot 3f800000 b7ea8886 37ea8886 3f800000 00000000 00000000
+rot 3f800000 b7ea8886 37ea8886 3f800000 3ab90166 35d07680
+case turn-61
+rot 3f800000 343bbd2e b43bbd2e 3f800000 00000000 00000000
+rot 3f800000 343bbd2e b43bbd2e 3f800000 31e47099 b2cabb6e
+case turn-62
+rot bf14df7d 3f5042ee bf5042ee bf14df7d 00000000 00000000
+rot bf14df7d 3f5042ee bf5042ee bf14df7d 4009b289 4084c4af
+case turn-63
+rot 3f0c470e 3f562532 bf562532 3f0c470e 00000000 00000000
+rot 3f0c470e 3f562532 bf562532 3f0c470e c02f41ed c02bf719
+case turn-64
+rot 3f800000 b7aa8886 37aa8886 3f800000 00000000 00000000
+rot 3f800000 b7aa8886 37aa8886 3f800000 b587bc64 b8928af0
+case turn-65
+rot bf7a67e2 3e54e6c8 be54e6c8 bf7a67e2 00000000 00000000
+rot bf7a67e2 3e54e6c8 be54e6c8 bf7a67e2 c03501ad c00aa6c0
+case turn-66
+rot 3f01350e bf5d0048 3f5d0048 3f01350e 00000000 00000000
+rot 3f01350e bf5d0048 3f5d0048 3f01350e 4353412c c2e479fe
+case turn-67
+rot 3f800000 2a20f0b4 aa20f0b4 3f800000 00000000 00000000
+rot 3f800000 2a20f0b4 aa20f0b4 3f800000 26b7f9b7 29863acf
+case turn-68
+rot 3f7ef08b 3dba35da bdba35da 3f7ef08b 00000000 00000000
+rot 3f7ef08b 3dba35da bdba35da 3f7ef08b 3f4d4d12 c146968a
+case turn-69
+rot 3f800000 343bbd2e b43bbd2e 3f800000 00000000 00000000
+rot 3f800000 343bbd2e b43bbd2e 3f800000 33bb49ac 30fa750a
+case turn-70
+rot 3f7f7c52 bd81c324 3d81c324 3f7f7c52 00000000 00000000
+rot 3f7f7c52 bd81c324 3d81c324 3f7f7c52 bc8d0e00 bf83283d
+case turn-71
+rot bf7fd814 3d0ef2ba bd0ef2ba bf7fd814 00000000 00000000
+rot bf7fd814 3d0ef2ba bd0ef2ba bf7fd814 be1b3dea c0c1bbb5
+case turn-72
+rot bf611c3c 3ef3d078 bef3d078 bf611c3c 00000000 00000000
+rot bf611c3c 3ef3d078 bef3d078 bf611c3c 435a0964 c24f6791
+case turn-73
+rot 3f441b7d 3f248dba bf248dba 3f441b7d 00000000 00000000
+rot 3f441b7d 3f248dba bf248dba 3f441b7d c2bef326 43832e51
+case turn-74
+rot 3f800000 347a5fea b47a5fea 3f800000 00000000 00000000
+rot 3f800000 347a5fea b47a5fea 3f800000 b3377366 b3bc7aea
+case turn-75
+rot 3f800000 2e1e584c ae1e584c 3f800000 00000000 00000000
+rot 3f800000 2e1e584c ae1e584c 3f800000 2f7d3570 ab02fa33
+case turn-76
+rot 3f76be58 3e886f61 be886f61 3f76be58 00000000 00000000
+rot 3f76be58 3e886f61 be886f61 3f76be58 be1c6f3a bcc8e7ff
+case turn-77
+rot 3f800000 2bad24f1 abad24f1 3f800000 00000000 00000000
+rot 3f800000 2bad24f1 abad24f1 3f800000 ada4c380 af4d03d7
+case turn-78
+rot 3f800000 3726edab b726edab 3f800000 00000000 00000000
+rot 3f800000 3726edab b726edab 3f800000 37bdeeca b97296cd
+case turn-79
+rot 3f7f4a79 bd98535d 3d98535d 3f7f4a79 00000000 00000000
+rot 3f7f4a79 bd98535d 3d98535d 3f7f4a79 407b17c8 40c0d863
+case turn-80
+rot befffffd bf5db3d8 3f5db3d8 befffffd 00000000 00000000
+rot befffffd bf5db3d8 3f5db3d8 befffffd bfdd6204 405c744c
+case turn-81
+rot 3f800000 343bbd2e b43bbd2e 3f800000 00000000 00000000
+rot 3f800000 343bbd2e b43bbd2e 3f800000 33002b3e b884a270
+case turn-82
+rot 3f441b7b bf248dbd 3f248dbd 3f441b7b 00000000 00000000
+rot 3f441b7b bf248dbd 3f248dbd 3f441b7b 43660baf c2abd377
+case turn-center-42340000-7fc01234-40000000
+rot 3f3504f3 3f3504f3 bf3504f3 3f3504f3 7fc01234 7fc01234
+case turn-center-42340000-7fc01234-ffc09999
+rot 3f3504f3 3f3504f3 bf3504f3 3f3504f3 7fc01234 ffc09999
+case turn-center-42340000-ffc05678-40000000
+rot 3f3504f3 3f3504f3 bf3504f3 3f3504f3 ffc05678 ffc05678
+case turn-center-42340000-ffc05678-ffc09999
+rot 3f3504f3 3f3504f3 bf3504f3 3f3504f3 ffc05678 ffc09999
+case turn-center-42340000-7f804321-40000000
+rot 3f3504f3 3f3504f3 bf3504f3 3f3504f3 7fc04321 7fc04321
+case turn-center-42340000-7f804321-ffc09999
+rot 3f3504f3 3f3504f3 bf3504f3 3f3504f3 7fc04321 ffc09999
+case turn-center-42340000-ff808765-40000000
+rot 3f3504f3 3f3504f3 bf3504f3 3f3504f3 ffc08765 ffc08765
+case turn-center-42340000-ff808765-ffc09999
+rot 3f3504f3 3f3504f3 bf3504f3 3f3504f3 ffc08765 ffc09999
+case turn-center-42340000-7f800000-40000000
+rot 3f3504f3 3f3504f3 bf3504f3 3f3504f3 7f800000 ff800000
+case turn-center-42340000-7f800000-ffc09999
+rot 3f3504f3 3f3504f3 bf3504f3 3f3504f3 ffc09999 ffc09999
+case turn-center-42340000-ff800000-40000000
+rot 3f3504f3 3f3504f3 bf3504f3 3f3504f3 ff800000 7f800000
+case turn-center-42340000-ff800000-ffc09999
+rot 3f3504f3 3f3504f3 bf3504f3 3f3504f3 ffc09999 ffc09999
+case turn-center-42340000-00000000-40000000
+rot 3f3504f3 3f3504f3 bf3504f3 3f3504f3 3fb504f3 3f15f61a
+case turn-center-42340000-00000000-ffc09999
+rot 3f3504f3 3f3504f3 bf3504f3 3f3504f3 ffc09999 ffc09999
+case turn-center-42340000-80000000-40000000
+rot 3f3504f3 3f3504f3 bf3504f3 3f3504f3 3fb504f3 3f15f61a
+case turn-center-42340000-80000000-ffc09999
+rot 3f3504f3 3f3504f3 bf3504f3 3f3504f3 ffc09999 ffc09999
+case turn-center-42b40000-7fc01234-40000000
+rot 00000000 3f800000 bf800000 00000000 7fc01234 7fc01234
+case turn-center-42b40000-7fc01234-ffc09999
+rot 00000000 3f800000 bf800000 00000000 7fc01234 ffc09999
+case turn-center-42b40000-ffc05678-40000000
+rot 00000000 3f800000 bf800000 00000000 ffc05678 ffc05678
+case turn-center-42b40000-ffc05678-ffc09999
+rot 00000000 3f800000 bf800000 00000000 ffc05678 ffc09999
+case turn-center-42b40000-7f804321-40000000
+rot 00000000 3f800000 bf800000 00000000 7fc04321 7fc04321
+case turn-center-42b40000-7f804321-ffc09999
+rot 00000000 3f800000 bf800000 00000000 7fc04321 ffc09999
+case turn-center-42b40000-ff808765-40000000
+rot 00000000 3f800000 bf800000 00000000 ffc08765 ffc08765
+case turn-center-42b40000-ff808765-ffc09999
+rot 00000000 3f800000 bf800000 00000000 ffc08765 ffc09999
+case turn-center-42b40000-7f800000-40000000
+rot 00000000 3f800000 bf800000 00000000 7f800000 ff800000
+case turn-center-42b40000-7f800000-ffc09999
+rot 00000000 3f800000 bf800000 00000000 ffc09999 ffc09999
+case turn-center-42b40000-ff800000-40000000
+rot 00000000 3f800000 bf800000 00000000 ff800000 7f800000
+case turn-center-42b40000-ff800000-ffc09999
+rot 00000000 3f800000 bf800000 00000000 ffc09999 ffc09999
+case turn-center-42b40000-00000000-40000000
+rot 00000000 3f800000 bf800000 00000000 40000000 40000000
+case turn-center-42b40000-00000000-ffc09999
+rot 00000000 3f800000 bf800000 00000000 ffc09999 ffc09999
+case turn-center-42b40000-80000000-40000000
+rot 00000000 3f800000 bf800000 00000000 40000000 40000000
+case turn-center-42b40000-80000000-ffc09999
+rot 00000000 3f800000 bf800000 00000000 ffc09999 ffc09999
+case turn-center-7fc01234-7fc01234-40000000
+rot 7fc01234 7fc01234 ffc01234 7fc01234 7fc01234 7fc01234
+case turn-center-7fc01234-7fc01234-ffc09999
+rot 7fc01234 7fc01234 ffc01234 7fc01234 7fc01234 7fc01234
+case turn-center-7fc01234-ffc05678-40000000
+rot 7fc01234 7fc01234 ffc01234 7fc01234 7fc01234 7fc01234
+case turn-center-7fc01234-ffc05678-ffc09999
+rot 7fc01234 7fc01234 ffc01234 7fc01234 7fc01234 7fc01234
+case turn-center-7fc01234-7f804321-40000000
+rot 7fc01234 7fc01234 ffc01234 7fc01234 7fc01234 7fc01234
+case turn-center-7fc01234-7f804321-ffc09999
+rot 7fc01234 7fc01234 ffc01234 7fc01234 7fc01234 7fc01234
+case turn-center-7fc01234-ff808765-40000000
+rot 7fc01234 7fc01234 ffc01234 7fc01234 7fc01234 7fc01234
+case turn-center-7fc01234-ff808765-ffc09999
+rot 7fc01234 7fc01234 ffc01234 7fc01234 7fc01234 7fc01234
+case turn-center-7fc01234-7f800000-40000000
+rot 7fc01234 7fc01234 ffc01234 7fc01234 7fc01234 7fc01234
+case turn-center-7fc01234-7f800000-ffc09999
+rot 7fc01234 7fc01234 ffc01234 7fc01234 7fc01234 7fc01234
+case turn-center-7fc01234-ff800000-40000000
+rot 7fc01234 7fc01234 ffc01234 7fc01234 7fc01234 7fc01234
+case turn-center-7fc01234-ff800000-ffc09999
+rot 7fc01234 7fc01234 ffc01234 7fc01234 7fc01234 7fc01234
+case turn-center-7fc01234-00000000-40000000
+rot 7fc01234 7fc01234 ffc01234 7fc01234 7fc01234 7fc01234
+case turn-center-7fc01234-00000000-ffc09999
+rot 7fc01234 7fc01234 ffc01234 7fc01234 7fc01234 7fc01234
+case turn-center-7fc01234-80000000-40000000
+rot 7fc01234 7fc01234 ffc01234 7fc01234 7fc01234 7fc01234
+case turn-center-7fc01234-80000000-ffc09999
+rot 7fc01234 7fc01234 ffc01234 7fc01234 7fc01234 7fc01234
+case lean-0
+skew 3f800000 3f13cd3a 3f800000 3f800000 00000000 00000000
+case lean-1
+skew 3f800000 3f800000 3f13cd3a 3f800000 00000000 00000000
+case lean-2
+skew 3f800000 3f13cd3a 3f800000 3f800000 00000000 00000000
+case lean-3
+skew 3f800000 3f800000 3f13cd3a 3f800000 00000000 00000000
+case lean-4
+skew 3f800000 3f13cd3a 3f800000 3f800000 40400000 bf93cd3a
+case lean-5
+skew 3f800000 3f800000 3f13cd3a 3f800000 3fddb3d7 c0000000
+case lean-6
+skew 3f800000 3f13cd3a 3f800000 3f800000 bf800000 00000000
+case lean-7
+skew 3f800000 3f800000 3f13cd3a 3f800000 bf13cd3a 00000000
+case lean-8
+skew 3f800000 3f13cd3a bf800000 3f800000 00000000 00000000
+case lean-9
+skew 3f800000 bf800000 3f13cd3a 3f800000 00000000 00000000
+case lean-10
+skew 3f800000 3f13cd3a bf800000 3f800000 00000000 00000000
+case lean-11
+skew 3f800000 bf800000 3f13cd3a 3f800000 00000000 00000000
+case lean-12
+skew 3f800000 3f13cd3a bf800000 3f800000 c0400000 bf93cd3a
+case lean-13
+skew 3f800000 bf800000 3f13cd3a 3f800000 3fddb3d7 40000000
+case lean-14
+skew 3f800000 3f13cd3a bf800000 3f800000 3f800000 00000000
+case lean-15
+skew 3f800000 bf800000 3f13cd3a 3f800000 bf13cd3a 00000000
+case lean-16
+skew 3f800000 3f13cd3a 33bbbd2e 3f800000 00000000 00000000
+case lean-17
+skew 3f800000 33bbbd2e 3f13cd3a 3f800000 00000000 00000000
+case lean-18
+skew 3f800000 3f13cd3a 33bbbd2e 3f800000 00000000 00000000
+case lean-19
+skew 3f800000 33bbbd2e 3f13cd3a 3f800000 00000000 00000000
+case lean-20
+skew 3f800000 3f13cd3a 33bbbd2e 3f800000 34800000 bf93cd3a
+case lean-21
+skew 3f800000 33bbbd2e 3f13cd3a 3f800000 3fddb3d7 b4800000
+case lean-22
+skew 3f800000 3f13cd3a 33bbbd2e 3f800000 b3bbbd2e 00000000
+case lean-23
+skew 3f800000 33bbbd2e 3f13cd3a 3f800000 bf13cd3a 00000000
+case lean-24
+skew 3f800000 3f13cd3a b3bbbd2e 3f800000 00000000 00000000
+case lean-25
+skew 3f800000 b3bbbd2e 3f13cd3a 3f800000 00000000 00000000
+case lean-26
+skew 3f800000 3f13cd3a b3bbbd2e 3f800000 00000000 00000000
+case lean-27
+skew 3f800000 b3bbbd2e 3f13cd3a 3f800000 00000000 00000000
+case lean-28
+skew 3f800000 3f13cd3a b3bbbd2e 3f800000 b4800000 bf93cd3a
+case lean-29
+skew 3f800000 b3bbbd2e 3f13cd3a 3f800000 3fddb3d7 34800000
+case lean-30
+skew 3f800000 3f13cd3a b3bbbd2e 3f800000 33bbbd2e 00000000
+case lean-31
+skew 3f800000 b3bbbd2e 3f13cd3a 3f800000 bf13cd3a 00000000
+case lean-32
+skew 3f800000 3f13cd3a 00000000 3f800000 00000000 00000000
+case lean-33
+skew 3f800000 00000000 3f13cd3a 3f800000 00000000 00000000
+case lean-34
+skew 3f800000 3f13cd3a 00000000 3f800000 00000000 00000000
+case lean-35
+skew 3f800000 00000000 3f13cd3a 3f800000 00000000 00000000
+case lean-36
+skew 3f800000 3f13cd3a 00000000 3f800000 00000000 bf93cd3a
+case lean-37
+skew 3f800000 00000000 3f13cd3a 3f800000 3fddb3d7 00000000
+case lean-38
+skew 3f800000 3f13cd3a 00000000 3f800000 00000000 00000000
+case lean-39
+skew 3f800000 00000000 3f13cd3a 3f800000 bf13cd3a 00000000
+case lean-40
+skew 3f800000 3f13cd3a 80000000 3f800000 00000000 00000000
+case lean-41
+skew 3f800000 80000000 3f13cd3a 3f800000 00000000 00000000
+case lean-42
+skew 3f800000 3f13cd3a 80000000 3f800000 00000000 00000000
+case lean-43
+skew 3f800000 80000000 3f13cd3a 3f800000 00000000 00000000
+case lean-44
+skew 3f800000 3f13cd3a 00000000 3f800000 00000000 bf93cd3a
+case lean-45
+skew 3f800000 00000000 3f13cd3a 3f800000 3fddb3d7 00000000
+case lean-46
+skew 3f800000 3f13cd3a 00000000 3f800000 00000000 00000000
+case lean-47
+skew 3f800000 00000000 3f13cd3a 3f800000 bf13cd3a 00000000
+case lean-48
+skew 3f800000 3f13cd3a 3f800000 3f800000 00000000 00000000
+case lean-49
+skew 3f800000 3f800000 3f13cd3a 3f800000 00000000 00000000
+case lean-50
+skew 3f800000 3f13cd3a 3f800000 3f800000 00000000 00000000
+case lean-51
+skew 3f800000 3f800000 3f13cd3a 3f800000 00000000 00000000
+case lean-52
+skew 3f800000 3f13cd3a 3f800000 3f800000 40400000 bf93cd3a
+case lean-53
+skew 3f800000 3f800000 3f13cd3a 3f800000 3fddb3d7 c0000000
+case lean-54
+skew 3f800000 3f13cd3a 3f800000 3f800000 bf800000 00000000
+case lean-55
+skew 3f800000 3f800000 3f13cd3a 3f800000 bf13cd3a 00000000
+case lean-56
+skew 3f800000 3f13cd3a 3f800000 3f800000 00000000 00000000
+case lean-57
+skew 3f800000 3f800000 3f13cd3a 3f800000 00000000 00000000
+case lean-58
+skew 3f800000 3f13cd3a 3f800000 3f800000 00000000 00000000
+case lean-59
+skew 3f800000 3f800000 3f13cd3a 3f800000 00000000 00000000
+case lean-60
+skew 3f800000 3f13cd3a 3f800000 3f800000 40400000 bf93cd3a
+case lean-61
+skew 3f800000 3f800000 3f13cd3a 3f800000 3fddb3d7 c0000000
+case lean-62
+skew 3f800000 3f13cd3a 3f800000 3f800000 bf800000 00000000
+case lean-63
+skew 3f800000 3f800000 3f13cd3a 3f800000 bf13cd3a 00000000
+case lean-64
+skew 3f800000 3f13cd3a c0b57b26 3f800000 00000000 00000000
+case lean-65
+skew 3f800000 c0b57b26 3f13cd3a 3f800000 00000000 00000000
+case lean-66
+skew 3f800000 3f13cd3a c0b57b26 3f800000 00000000 00000000
+case lean-67
+skew 3f800000 c0b57b26 3f13cd3a 3f800000 00000000 00000000
+case lean-68
+skew 3f800000 3f13cd3a c0b57b26 3f800000 c1881c5c bf93cd3a
+case lean-69
+skew 3f800000 c0b57b26 3f13cd3a 3f800000 3fddb3d7 41357b26
+case lean-70
+skew 3f800000 3f13cd3a c0b57b26 3f800000 40b57b26 00000000
+case lean-71
+skew 3f800000 c0b57b26 3f13cd3a 3f800000 bf13cd3a 00000000
+case lean-72
+skew 3f800000 3f13cd3a c1e5175c 3f800000 00000000 00000000
+case lean-73
+skew 3f800000 c1e5175c 3f13cd3a 3f800000 00000000 00000000
+case lean-74
+skew 3f800000 3f13cd3a c1e5175c 3f800000 00000000 00000000
+case lean-75
+skew 3f800000 c1e5175c 3f13cd3a 3f800000 00000000 00000000
+case lean-76
+skew 3f800000 3f13cd3a c1e5175c 3f800000 c2abd185 bf93cd3a
+case lean-77
+skew 3f800000 c1e5175c 3f13cd3a 3f800000 3fddb3d7 4265175c
+case lean-78
+skew 3f800000 3f13cd3a c1e5175c 3f800000 41e5175c 00000000
+case lean-79
+skew 3f800000 c1e5175c 3f13cd3a 3f800000 bf13cd3a 00000000
+case lean-80
+skew 3f800000 3f13cd3a abf5a21d 3f800000 00000000 00000000
+case lean-81
+skew 3f800000 abf5a21d 3f13cd3a 3f800000 00000000 00000000
+case lean-82
+skew 3f800000 3f13cd3a abf5a21d 3f800000 00000000 00000000
+case lean-83
+skew 3f800000 abf5a21d 3f13cd3a 3f800000 00000000 00000000
+case lean-84
+skew 3f800000 3f13cd3a abf5a21d 3f800000 00000000 bf93cd3a
+case lean-85
+skew 3f800000 abf5a21d 3f13cd3a 3f800000 3fddb3d7 00000000
+case lean-86
+skew 3f800000 3f13cd3a abf5a21d 3f800000 2bf5a21d 00000000
+case lean-87
+skew 3f800000 abf5a21d 3f13cd3a 3f800000 bf13cd3a 00000000
+case lean-88
+skew 3f800000 3f13cd3a 7fc01234 3f800000 00000000 00000000
+case lean-89
+skew 3f800000 7fc01234 3f13cd3a 3f800000 00000000 00000000
+case lean-90
+skew 3f800000 3f13cd3a 7fc01234 3f800000 00000000 00000000
+case lean-91
+skew 3f800000 7fc01234 3f13cd3a 3f800000 00000000 00000000
+case lean-92
+skew 7fc01234 7fc01234 7fc01234 7fc01234 7fc01234 7fc01234
+case lean-93
+skew 7fc01234 7fc01234 7fc01234 7fc01234 7fc01234 7fc01234
+case lean-94
+skew 7fc01234 7fc01234 7fc01234 7fc01234 7fc01234 7fc01234
+case lean-95
+skew 7fc01234 7fc01234 7fc01234 7fc01234 7fc01234 7fc01234
+case lean-96
+skew 3f800000 3f13cd3a ffc05678 3f800000 00000000 00000000
+case lean-97
+skew 3f800000 ffc05678 3f13cd3a 3f800000 00000000 00000000
+case lean-98
+skew 3f800000 3f13cd3a ffc05678 3f800000 00000000 00000000
+case lean-99
+skew 3f800000 ffc05678 3f13cd3a 3f800000 00000000 00000000
+case lean-100
+skew ffc05678 ffc05678 ffc05678 ffc05678 ffc05678 ffc05678
+case lean-101
+skew ffc05678 ffc05678 ffc05678 ffc05678 ffc05678 ffc05678
+case lean-102
+skew ffc05678 ffc05678 ffc05678 ffc05678 ffc05678 ffc05678
+case lean-103
+skew ffc05678 ffc05678 ffc05678 ffc05678 ffc05678 ffc05678
+case lean-104
+skew 3f800000 3f13cd3a 7fc04321 3f800000 00000000 00000000
+case lean-105
+skew 3f800000 7fc04321 3f13cd3a 3f800000 00000000 00000000
+case lean-106
+skew 3f800000 3f13cd3a 7fc04321 3f800000 00000000 00000000
+case lean-107
+skew 3f800000 7fc04321 3f13cd3a 3f800000 00000000 00000000
+case lean-108
+skew 7fc04321 7fc04321 7fc04321 7fc04321 7fc04321 7fc04321
+case lean-109
+skew 7fc04321 7fc04321 7fc04321 7fc04321 7fc04321 7fc04321
+case lean-110
+skew 7fc04321 7fc04321 7fc04321 7fc04321 7fc04321 7fc04321
+case lean-111
+skew 7fc04321 7fc04321 7fc04321 7fc04321 7fc04321 7fc04321
+case lean-112
+skew 3f800000 3f13cd3a ffc08765 3f800000 00000000 00000000
+case lean-113
+skew 3f800000 ffc08765 3f13cd3a 3f800000 00000000 00000000
+case lean-114
+skew 3f800000 3f13cd3a ffc08765 3f800000 00000000 00000000
+case lean-115
+skew 3f800000 ffc08765 3f13cd3a 3f800000 00000000 00000000
+case lean-116
+skew ffc08765 ffc08765 ffc08765 ffc08765 ffc08765 ffc08765
+case lean-117
+skew ffc08765 ffc08765 ffc08765 ffc08765 ffc08765 ffc08765
+case lean-118
+skew ffc08765 ffc08765 ffc08765 ffc08765 ffc08765 ffc08765
+case lean-119
+skew ffc08765 ffc08765 ffc08765 ffc08765 ffc08765 ffc08765
+case lean-120
+skew 3f800000 3f13cd3a ffc00000 3f800000 00000000 00000000
+case lean-121
+skew 3f800000 ffc00000 3f13cd3a 3f800000 00000000 00000000
+case lean-122
+skew 3f800000 3f13cd3a ffc00000 3f800000 00000000 00000000
+case lean-123
+skew 3f800000 ffc00000 3f13cd3a 3f800000 00000000 00000000
+case lean-124
+skew ffc00000 ffc00000 ffc00000 ffc00000 ffc00000 ffc00000
+case lean-125
+skew ffc00000 ffc00000 ffc00000 ffc00000 ffc00000 ffc00000
+case lean-126
+skew ffc00000 ffc00000 ffc00000 ffc00000 ffc00000 ffc00000
+case lean-127
+skew ffc00000 ffc00000 ffc00000 ffc00000 ffc00000 ffc00000
+case lean-128
+skew 3f800000 3f13cd3a ffc00000 3f800000 00000000 00000000
+case lean-129
+skew 3f800000 ffc00000 3f13cd3a 3f800000 00000000 00000000
+case lean-130
+skew 3f800000 3f13cd3a ffc00000 3f800000 00000000 00000000
+case lean-131
+skew 3f800000 ffc00000 3f13cd3a 3f800000 00000000 00000000
+case lean-132
+skew ffc00000 ffc00000 ffc00000 ffc00000 ffc00000 ffc00000
+case lean-133
+skew ffc00000 ffc00000 ffc00000 ffc00000 ffc00000 ffc00000
+case lean-134
+skew ffc00000 ffc00000 ffc00000 ffc00000 ffc00000 ffc00000
+case lean-135
+skew ffc00000 ffc00000 ffc00000 ffc00000 ffc00000 ffc00000
+case lean-136
+skew 3f800000 3f13cd3a 00000000 3f800000 00000000 00000000
+case lean-137
+skew 3f800000 00000000 3f13cd3a 3f800000 00000000 00000000
+case lean-138
+skew 3f800000 3f13cd3a 00000000 3f800000 00000000 00000000
+case lean-139
+skew 3f800000 00000000 3f13cd3a 3f800000 00000000 00000000
+case lean-140
+skew 3f800000 3f13cd3a 00000000 3f800000 00000000 bf93cd3a
+case lean-141
+skew 3f800000 00000000 3f13cd3a 3f800000 3fddb3d7 00000000
+case lean-142
+skew 3f800000 3f13cd3a 00000000 3f800000 00000000 00000000
+case lean-143
+skew 3f800000 00000000 3f13cd3a 3f800000 bf13cd3a 00000000
+case lean-144
+skew 3f800000 3f13cd3a 80000000 3f800000 00000000 00000000
+case lean-145
+skew 3f800000 80000000 3f13cd3a 3f800000 00000000 00000000
+case lean-146
+skew 3f800000 3f13cd3a 80000000 3f800000 00000000 00000000
+case lean-147
+skew 3f800000 80000000 3f13cd3a 3f800000 00000000 00000000
+case lean-148
+skew 3f800000 3f13cd3a 00000000 3f800000 00000000 bf93cd3a
+case lean-149
+skew 3f800000 00000000 3f13cd3a 3f800000 3fddb3d7 00000000
+case lean-150
+skew 3f800000 3f13cd3a 00000000 3f800000 00000000 00000000
+case lean-151
+skew 3f800000 00000000 3f13cd3a 3f800000 bf13cd3a 00000000
+case lean-152
+skew 3f800000 bf13cd3a 3f800000 3f800000 ffc01234 ffc01234
+case lean-153
+skew 7fc01234 7fc01234 7fc01234 7fc01234 7fc01234 7fc01234
+case lean-154
+skew 3f800000 bf13cd3a 3f800000 3f800000 ffc01234 ffc01234
+case lean-155
+skew 7fc01234 ffc05678 7fc01234 7fc01234 7fc01234 7fc01234
+case lean-156
+skew 3f800000 bf13cd3a 3f800000 3f800000 ffc01234 ffc01234
+case lean-157
+skew 7fc01234 7fc04321 7fc01234 7fc01234 7fc01234 7fc01234
+case lean-158
+skew 3f800000 bf13cd3a 3f800000 3f800000 ffc01234 ffc01234
+case lean-159
+skew 7fc01234 ffc08765 7fc01234 7fc01234 7fc01234 7fc01234
+case lean-160
+skew 3f800000 bf13cd3a 3f800000 3f800000 ffc01234 ffc01234
+case lean-161
+skew 7fc01234 ffc00000 7fc01234 7fc01234 7fc01234 7fc01234
+case lean-162
+skew 3f800000 bf13cd3a 3f800000 3f800000 ffc01234 ffc01234
+case lean-163
+skew 7fc01234 ffc00000 7fc01234 7fc01234 7fc01234 7fc01234
+case lean-164
+skew 3f800000 bf13cd3a 3f800000 3f800000 ffc01234 ffc01234
+case lean-165
+skew 7fc01234 7fc01234 7fc01234 7fc01234 7fc01234 7fc01234
+case lean-166
+skew 3f800000 bf13cd3a 3f800000 3f800000 ffc01234 ffc01234
+case lean-167
+skew 7fc01234 7fc01234 7fc01234 7fc01234 7fc01234 7fc01234
+case lean-168
+skew 3f800000 bf13cd3a 3f800000 3f800000 7fc05678 7fc05678
+case lean-169
+skew ffc05678 7fc01234 ffc05678 ffc05678 ffc05678 ffc05678
+case lean-170
+skew 3f800000 bf13cd3a 3f800000 3f800000 7fc05678 7fc05678
+case lean-171
+skew ffc05678 ffc05678 ffc05678 ffc05678 ffc05678 ffc05678
+case lean-172
+skew 3f800000 bf13cd3a 3f800000 3f800000 7fc05678 7fc05678
+case lean-173
+skew ffc05678 7fc04321 ffc05678 ffc05678 ffc05678 ffc05678
+case lean-174
+skew 3f800000 bf13cd3a 3f800000 3f800000 7fc05678 7fc05678
+case lean-175
+skew ffc05678 ffc08765 ffc05678 ffc05678 ffc05678 ffc05678
+case lean-176
+skew 3f800000 bf13cd3a 3f800000 3f800000 7fc05678 7fc05678
+case lean-177
+skew ffc05678 ffc00000 ffc05678 ffc05678 ffc05678 ffc05678
+case lean-178
+skew 3f800000 bf13cd3a 3f800000 3f800000 7fc05678 7fc05678
+case lean-179
+skew ffc05678 ffc00000 ffc05678 ffc05678 ffc05678 ffc05678
+case lean-180
+skew 3f800000 bf13cd3a 3f800000 3f800000 7fc05678 7fc05678
+case lean-181
+skew ffc05678 ffc05678 ffc05678 ffc05678 ffc05678 ffc05678
+case lean-182
+skew 3f800000 bf13cd3a 3f800000 3f800000 7fc05678 7fc05678
+case lean-183
+skew ffc05678 ffc05678 ffc05678 ffc05678 ffc05678 ffc05678
+case lean-184
+skew 3f800000 bf13cd3a 3f800000 3f800000 ffc04321 ffc04321
+case lean-185
+skew 7fc04321 7fc01234 7fc04321 7fc04321 7fc04321 7fc04321
+case lean-186
+skew 3f800000 bf13cd3a 3f800000 3f800000 ffc04321 ffc04321
+case lean-187
+skew 7fc04321 ffc05678 7fc04321 7fc04321 7fc04321 7fc04321
+case lean-188
+skew 3f800000 bf13cd3a 3f800000 3f800000 ffc04321 ffc04321
+case lean-189
+skew 7fc04321 7fc04321 7fc04321 7fc04321 7fc04321 7fc04321
+case lean-190
+skew 3f800000 bf13cd3a 3f800000 3f800000 ffc04321 ffc04321
+case lean-191
+skew 7fc04321 ffc08765 7fc04321 7fc04321 7fc04321 7fc04321
+case lean-192
+skew 3f800000 bf13cd3a 3f800000 3f800000 ffc04321 ffc04321
+case lean-193
+skew 7fc04321 ffc00000 7fc04321 7fc04321 7fc04321 7fc04321
+case lean-194
+skew 3f800000 bf13cd3a 3f800000 3f800000 ffc04321 ffc04321
+case lean-195
+skew 7fc04321 ffc00000 7fc04321 7fc04321 7fc04321 7fc04321
+case lean-196
+skew 3f800000 bf13cd3a 3f800000 3f800000 ffc04321 ffc04321
+case lean-197
+skew 7fc04321 7fc04321 7fc04321 7fc04321 7fc04321 7fc04321
+case lean-198
+skew 3f800000 bf13cd3a 3f800000 3f800000 ffc04321 ffc04321
+case lean-199
+skew 7fc04321 7fc04321 7fc04321 7fc04321 7fc04321 7fc04321
+case lean-200
+skew 3f800000 bf13cd3a 3f800000 3f800000 7fc08765 7fc08765
+case lean-201
+skew ffc08765 7fc01234 ffc08765 ffc08765 ffc08765 ffc08765
+case lean-202
+skew 3f800000 bf13cd3a 3f800000 3f800000 7fc08765 7fc08765
+case lean-203
+skew ffc08765 ffc05678 ffc08765 ffc08765 ffc08765 ffc08765
+case lean-204
+skew 3f800000 bf13cd3a 3f800000 3f800000 7fc08765 7fc08765
+case lean-205
+skew ffc08765 7fc04321 ffc08765 ffc08765 ffc08765 ffc08765
+case lean-206
+skew 3f800000 bf13cd3a 3f800000 3f800000 7fc08765 7fc08765
+case lean-207
+skew ffc08765 ffc08765 ffc08765 ffc08765 ffc08765 ffc08765
+case lean-208
+skew 3f800000 bf13cd3a 3f800000 3f800000 7fc08765 7fc08765
+case lean-209
+skew ffc08765 ffc00000 ffc08765 ffc08765 ffc08765 ffc08765
+case lean-210
+skew 3f800000 bf13cd3a 3f800000 3f800000 7fc08765 7fc08765
+case lean-211
+skew ffc08765 ffc00000 ffc08765 ffc08765 ffc08765 ffc08765
+case lean-212
+skew 3f800000 bf13cd3a 3f800000 3f800000 7fc08765 7fc08765
+case lean-213
+skew ffc08765 ffc08765 ffc08765 ffc08765 ffc08765 ffc08765
+case lean-214
+skew 3f800000 bf13cd3a 3f800000 3f800000 7fc08765 7fc08765
+case lean-215
+skew ffc08765 ffc08765 ffc08765 ffc08765 ffc08765 ffc08765
+case lean-216
+skew 3f800000 bf13cd3a 3f800000 3f800000 ffc01234 ffc01234
+case lean-217
+skew ffc00000 7fc01234 ffc00000 ffc00000 ffc00000 ffc00000
+case lean-218
+skew 3f800000 bf13cd3a 3f800000 3f800000 7fc05678 7fc05678
+case lean-219
+skew ffc00000 ffc05678 ffc00000 ffc00000 ffc00000 ffc00000
+case lean-220
+skew 3f800000 bf13cd3a 3f800000 3f800000 ffc04321 ffc04321
+case lean-221
+skew ffc00000 7fc04321 ffc00000 ffc00000 ffc00000 ffc00000
+case lean-222
+skew 3f800000 bf13cd3a 3f800000 3f800000 7fc08765 7fc08765
+case lean-223
+skew ffc00000 ffc08765 ffc00000 ffc00000 ffc00000 ffc00000
+case lean-224
+skew 3f800000 bf13cd3a 3f800000 3f800000 ffc00000 ffc00000
+case lean-225
+skew ffc00000 ffc00000 ffc00000 ffc00000 ffc00000 ffc00000
+case lean-226
+skew 3f800000 bf13cd3a 3f800000 3f800000 ffc00000 ffc00000
+case lean-227
+skew ffc00000 ffc00000 ffc00000 ffc00000 ffc00000 ffc00000
+case lean-228
+skew 3f800000 bf13cd3a 3f800000 3f800000 ffc00000 ffc00000
+case lean-229
+skew ffc00000 ffc00000 ffc00000 ffc00000 ffc00000 ffc00000
+case lean-230
+skew 3f800000 bf13cd3a 3f800000 3f800000 ffc00000 ffc00000
+case lean-231
+skew ffc00000 ffc00000 ffc00000 ffc00000 ffc00000 ffc00000
+case lean-232
+skew 3f800000 bf13cd3a 3f800000 3f800000 ffc01234 ffc01234
+case lean-233
+skew ffc00000 7fc01234 ffc00000 ffc00000 ffc00000 ffc00000
+case lean-234
+skew 3f800000 bf13cd3a 3f800000 3f800000 7fc05678 7fc05678
+case lean-235
+skew ffc00000 ffc05678 ffc00000 ffc00000 ffc00000 ffc00000
+case lean-236
+skew 3f800000 bf13cd3a 3f800000 3f800000 ffc04321 ffc04321
+case lean-237
+skew ffc00000 7fc04321 ffc00000 ffc00000 ffc00000 ffc00000
+case lean-238
+skew 3f800000 bf13cd3a 3f800000 3f800000 7fc08765 7fc08765
+case lean-239
+skew ffc00000 ffc08765 ffc00000 ffc00000 ffc00000 ffc00000
+case lean-240
+skew 3f800000 bf13cd3a 3f800000 3f800000 ffc00000 ffc00000
+case lean-241
+skew ffc00000 ffc00000 ffc00000 ffc00000 ffc00000 ffc00000
+case lean-242
+skew 3f800000 bf13cd3a 3f800000 3f800000 ffc00000 ffc00000
+case lean-243
+skew ffc00000 ffc00000 ffc00000 ffc00000 ffc00000 ffc00000
+case lean-244
+skew 3f800000 bf13cd3a 3f800000 3f800000 ffc00000 ffc00000
+case lean-245
+skew ffc00000 ffc00000 ffc00000 ffc00000 ffc00000 ffc00000
+case lean-246
+skew 3f800000 bf13cd3a 3f800000 3f800000 ffc00000 ffc00000
+case lean-247
+skew ffc00000 ffc00000 ffc00000 ffc00000 ffc00000 ffc00000
+case lean-248
+skew 3f800000 bf13cd3a 3f800000 3f800000 ffc01234 ffc01234
+case lean-249
+skew 7fc01234 7fc01234 7fc01234 7fc01234 7fc01234 7fc01234
+case lean-250
+skew 3f800000 bf13cd3a 3f800000 3f800000 7fc05678 7fc05678
+case lean-251
+skew ffc05678 ffc05678 ffc05678 ffc05678 ffc05678 ffc05678
+case lean-252
+skew 3f800000 bf13cd3a 3f800000 3f800000 ffc04321 ffc04321
+case lean-253
+skew 7fc04321 7fc04321 7fc04321 7fc04321 7fc04321 7fc04321
+case lean-254
+skew 3f800000 bf13cd3a 3f800000 3f800000 7fc08765 7fc08765
+case lean-255
+skew ffc08765 ffc08765 ffc08765 ffc08765 ffc08765 ffc08765
+case lean-256
+skew 3f800000 bf13cd3a 3f800000 3f800000 ffc00000 ffc00000
+case lean-257
+skew ffc00000 ffc00000 ffc00000 ffc00000 ffc00000 ffc00000
+case lean-258
+skew 3f800000 bf13cd3a 3f800000 3f800000 ffc00000 ffc00000
+case lean-259
+skew ffc00000 ffc00000 ffc00000 ffc00000 ffc00000 ffc00000
+case lean-260
+skew 3f800000 bf13cd3a 3f800000 3f800000 00000000 00000000
+case lean-261
+skew 3f800000 00000000 00000000 3f800000 00000000 00000000
+case lean-262
+skew 3f800000 bf13cd3a 3f800000 3f800000 00000000 00000000
+case lean-263
+skew 3f800000 00000000 00000000 3f800000 00000000 00000000
+case lean-264
+skew 3f800000 bf13cd3a 3f800000 3f800000 ffc01234 ffc01234
+case lean-265
+skew 7fc01234 7fc01234 7fc01234 7fc01234 7fc01234 7fc01234
+case lean-266
+skew 3f800000 bf13cd3a 3f800000 3f800000 7fc05678 7fc05678
+case lean-267
+skew ffc05678 ffc05678 ffc05678 ffc05678 ffc05678 ffc05678
+case lean-268
+skew 3f800000 bf13cd3a 3f800000 3f800000 ffc04321 ffc04321
+case lean-269
+skew 7fc04321 7fc04321 7fc04321 7fc04321 7fc04321 7fc04321
+case lean-270
+skew 3f800000 bf13cd3a 3f800000 3f800000 7fc08765 7fc08765
+case lean-271
+skew ffc08765 ffc08765 ffc08765 ffc08765 ffc08765 ffc08765
+case lean-272
+skew 3f800000 bf13cd3a 3f800000 3f800000 ffc00000 ffc00000
+case lean-273
+skew ffc00000 ffc00000 ffc00000 ffc00000 ffc00000 ffc00000
+case lean-274
+skew 3f800000 bf13cd3a 3f800000 3f800000 ffc00000 ffc00000
+case lean-275
+skew ffc00000 ffc00000 ffc00000 ffc00000 ffc00000 ffc00000
+case lean-276
+skew 3f800000 bf13cd3a 3f800000 3f800000 00000000 00000000
+case lean-277
+skew 3f800000 00000000 00000000 3f800000 00000000 00000000
+case lean-278
+skew 3f800000 bf13cd3a 3f800000 3f800000 00000000 00000000
+case lean-279
+skew 3f800000 00000000 00000000 3f800000 00000000 00000000
+case lean-280
+skew 3f800000 385a9ecc 3a452e4c 3f800000 3c32fca0 35800000
+case lean-281
+skew 3f800000 3ecc5760 37561362 3f800000 38000000 423b7ef8
+case lean-282
+skew 3f800000 b5137f2e 36e59058 3f800000 33c00000 33fe0000
+case lean-283
+skew 3f800000 c247732b 39106307 3f800000 3a8c0000 c6aa523f
+case lean-284
+skew 3f800000 3881325c bdcdceb3 3f800000 be9169c9 34800000
+case lean-285
+skew 3f800000 3e7af561 b60a9ca3 3f800000 b8496000 bccd3c00
+case lean-286
+skew 3f800000 3eb14fc1 ba8ecf4b 3f800000 36e50000 3de2180e
+case lean-287
+skew 3f800000 c078c301 b4a09a65 3f800000 33000000 3ebb606a
+case lean-288
+skew 3f800000 34998298 3f83e0ad 3f800000 bc265900 b4b30000
+case lean-289
+skew 3f800000 bb052352 40dd3b2b 3f800000 43cb1a13 3a350000
+case lean-290
+skew 3f800000 3834fa41 40419c54 3f800000 c41d8cdf 37800000
+case lean-291
+skew 3f800000 bc6901d5 bf3bf9b9 3f800000 3d29ae00 3ed3b882
+case lean-292
+skew 3f800000 c15f0513 4021917a 3f800000 3e461780 c3533d86
+case lean-293
+skew 3f800000 b5d83e75 bfe2e374 3f800000 3f1d07c0 b8722000
+case lean-294
+skew 3f800000 3fd15844 341b7c31 3f800000 b6047c00 bbcdb800
+case lean-295
+skew 3f800000 3a88294d 3a8120e0 3f800000 3be97b29 b6d00000
+case lean-296
+skew 3f800000 400396cb 3c9bdc65 3f800000 39400000 c437e56b
+case lean-297
+skew 3f800000 3f321c6f 4069be83 3f800000 bd889000 4306c13e
+case lean-298
+skew 3f800000 be8aa667 bfaad441 3f800000 c207105e be317680
+case lean-299
+skew 3f800000 3682dfd1 3ff30bf7 3f800000 c40e3a32 b8000000
+case lean-300
+skew 3f800000 3e539757 3807b7d1 3f800000 35730000 bc134d2a
+case lean-301
+skew 3f800000 c1a52770 3d43ec99 3f800000 be959c00 453d2382
+case lean-302
+skew 3f800000 bee5cec1 bc8f51e4 3f800000 bee98000 430a7621
+case lean-303
+skew 3f800000 bfb97730 4000cdbc 3f800000 3c1e942e 3bb72ce1
+case lean-304
+skew 3f800000 ba276bc4 3dee8d70 3f800000 3cc2c900 ba02cc00
+case lean-305
+skew 3f800000 bcc2ba05 3b7644bd 3f800000 00000000 c0f9153d
+case lean-306
+skew 3f800000 394671ba 3ffe8d32 3f800000 3c794800 bade0444
+case lean-307
+skew 3f800000 3a59d65d bf4e9cb1 3f800000 c092d140 3e8af140
+case lean-308
+skew 3f800000 37864206 3f199ef6 3f800000 42182b88 38c00000
+case lean-309
+skew 3f800000 c0bf397b b6a0853d 3f800000 b6600000 c189828a
+case lean-310
+skew 3f800000 bae3d899 b6449296 3f800000 b6b76000 b8070000
+case lean-311
+skew 3f800000 bc52dd11 c021b273 3f800000 be98a247 384dc800
+case lean-312
+skew 3f800000 3f9c2043 bef14ddd 3f800000 be15cc00 c373b58c
+case lean-313
+skew 3f800000 bb8ebea3 3d652fc7 3f800000 c0b11b0e b9b80000
+case lean-314
+skew 3f800000 3e055c62 be238283 3f800000 c0085458 400657fc
+case lean-315
+skew 3f800000 bbeee7a9 35d45168 3f800000 b7bf0000 bc578800
+case lean-316
+skew 3f800000 36899251 be063e77 3f800000 bfe6c157 00000000
+case lean-317
+skew 3f800000 378c4b74 3b73fd0c 3f800000 00000000 bc0039b6
+case lean-318
+skew 3f800000 400781fb bd8987db 3f800000 bd27827c 3e97bedc
+case lean-319
+skew 3f800000 3fc648ce bfb38b2a 3f800000 3b5c0240 3e561794
+case lean-320
+skew 3f800000 be3520e7 bb838d16 3f800000 3db8ffe0 ba8ec000
+case lean-321
+skew 3f800000 3ac0c568 39b86cc5 3f800000 00000000 bf18ea4c
+case lean-322
+skew 3f800000 bef513d3 3fdee604 3f800000 3dd8fd75 bb6ffd10
+case lean-323
+skew 3f800000 3e313c65 bbcee238 3f800000 bc931000 3fc98bd8
+case lean-324
+skew 3f800000 bcbf44ea 3fa57e52 3f800000 bfe6f9f2 3a243800
+case lean-325
+skew 3f800000 3f1905bf b54929d7 3f800000 b4080000 bd378d78
+case lean-326
+skew 3f800000 bef68786 b6c1a1c1 3f800000 b4300000 bcc08aa1
+case lean-327
+skew 3f800000 bb5b0287 b6056f1e 3f800000 b705a000 39298000
+case lean-328
+skew 3f800000 bfaec513 beeccce1 3f800000 3cd8e7d8 be018a2f
+case lean-329
+skew 3f800000 b7df79d2 3dceb6ab 3f800000 414253e0 3bde4000
+case lean-330
+skew 3f800000 c0197461 3aeeeccd 3f800000 bec35200 c3850a61
+case lean-331
+skew 3f800000 c19403c7 b75473b2 3f800000 3b5c3d7b bd8c8000
+case lean-332
+skew 3f800000 4010cece 359baf75 3f800000 36000000 c11fd566
+case lean-333
+skew 3f800000 3f0e15f0 38a3ce33 3f800000 3c3a31e0 3d667000
+case lean-334
+skew 3f800000 3eb920d4 3eb74605 3f800000 bbbd7cc0 3df9764f
+case lean-335
+skew 3f800000 40e3b109 b7f854c2 3f800000 00000000 453fb558
+case lean-336
+skew 3f800000 3ee39058 40689605 3f800000 bfc12f95 3d822a9c
+case lean-337
+skew 3f800000 3d9817cc 34ae086e 3f800000 b6818000 3c934a00
+case lean-338
+skew 3f800000 bf4a892d b43c932a 3f800000 31000000 3cc9aa40
+case lean-339
+skew 3f800000 b83bbf45 b6880487 3f800000 3abdd1d6 00000000
+case lean-340
+skew 3f800000 37b7fea8 bf93ad1c 3f800000 40ba445e b5000000
+case lean-341
+skew 3f800000 ba49cdab be091472 3f800000 3f03be40 b6d00000
+case lean-342
+skew 3f800000 3afc3158 3b069945 3f800000 3a85db90 37860000
+case lean-343
+skew 3f800000 39295186 bc9260bf 3f800000 be173d10 3a18c000
+case lean-344
+skew 3f800000 3f0f5267 c038f009 3f800000 c42ed31e 40a297e0
+case lean-345
+skew 3f800000 be45e3da bdefd545 3f800000 424df26e 40b96b40
+case lean-346
+skew 3f800000 bb1c0633 3560ccd5 3f800000 387e9e00 38800000
+case lean-347
+skew 3f800000 b9c52540 3eadeeaf 3f800000 3cb1af80 3ac3ad40
+case lean-348
+skew 3f800000 3fff0b69 b97bec69 3f800000 37b98000 bd6ed6f6
+case lean-349
+skew 3f800000 c0117006 3af2c67e 3f800000 3b620000 c4368937
+case lean-350
+skew 3f800000 398e5bfb 404b5e64 3f800000 c080b678 b9ba3000
+case lean-351
+skew 3f800000 3b9285e2 c1930007 3f800000 3e56af80 3c96fede
+case lean-352
+skew 3f800000 b695e450 36aa326a 3f800000 00000000 ba781dc0
+case lean-353
+skew 3f800000 35262425 37765c73 3f800000 b9ee8000 b7000000
+case lean-354
+skew 3f800000 b716de0a 40078853 3f800000 3f7055d0 b8048000
+case lean-355
+skew 3f800000 3d708297 3c090897 3f800000 bc052000 bf627241
+case lean-356
+skew 3f800000 37e97649 3f9834fc 3f800000 c08a5436 34800000
+case lean-357
+skew 3f800000 3a6569bc b55eb1f0 3f800000 b9e00000 be46c800
+case lean-358
+skew 3f800000 c017406c bce63b98 3f800000 3eba7aa5 bbe42800
+case lean-359
+skew 3f800000 be9106d1 b92f2179 3f800000 38880000 c13e2e94
+case lean-zero-00000001
+skew 3f800000 00000000 00000000 3f800000 00000000 00000000
+skew 3f800000 00000000 00000000 3f800000 00000000 00000000
+rot 3f800000 00000000 80000000 3f800000 00000000 00000000
+case lean-zero-80000001
+skew 3f800000 80000000 80000000 3f800000 00000000 00000000
+skew 3f800000 00000000 00000000 3f800000 00000000 00000000
+rot 3f800000 343bbd2e b43bbd2e 3f800000 343bbd2e 00000000
+case lean-zero-00000002
+skew 3f800000 00000000 00000000 3f800000 00000000 00000000
+skew 3f800000 00000000 00000000 3f800000 00000000 00000000
+rot 3f800000 00000000 80000000 3f800000 00000000 00000000
+case lean-zero-80000002
+skew 3f800000 80000000 80000000 3f800000 00000000 00000000
+skew 3f800000 00000000 00000000 3f800000 00000000 00000000
+rot 3f800000 343bbd2e b43bbd2e 3f800000 343bbd2e 00000000
+case lean-zero-0000001c
+skew 3f800000 00000000 00000000 3f800000 00000000 00000000
+skew 3f800000 00000000 00000000 3f800000 00000000 00000000
+rot 3f800000 00000000 80000000 3f800000 00000000 00000000
+case lean-zero-8000001c
+skew 3f800000 80000000 80000000 3f800000 00000000 00000000
+skew 3f800000 00000000 00000000 3f800000 00000000 00000000
+rot 3f800000 343bbd2e b43bbd2e 3f800000 343bbd2e 00000000
+case lean-zero-0000001d
+skew 3f800000 00000001 00000001 3f800000 00000000 00000000
+skew 3f800000 00000001 00000001 3f800000 00000000 80000001
+rot 3f800000 00000001 80000001 3f800000 00000001 00000000
+case lean-zero-8000001d
+skew 3f800000 80000001 80000001 3f800000 00000000 00000000
+skew 3f800000 80000001 80000001 3f800000 00000000 00000001
+rot 3f800000 343bbd2e b43bbd2e 3f800000 343bbd2e 00000000
+case lean-zero-00000039
+skew 3f800000 00000001 00000001 3f800000 00000000 00000000
+skew 3f800000 00000001 00000001 3f800000 00000000 80000001
+rot 3f800000 00000001 80000001 3f800000 00000001 00000000
+case lean-zero-80000039
+skew 3f800000 80000001 80000001 3f800000 00000000 00000000
+skew 3f800000 80000001 80000001 3f800000 00000000 00000001
+rot 3f800000 343bbd2e b43bbd2e 3f800000 343bbd2e 00000000
+case lean-zero-0000003a
+skew 3f800000 00000001 00000001 3f800000 00000000 00000000
+skew 3f800000 00000001 00000001 3f800000 00000000 80000001
+rot 3f800000 00000001 80000001 3f800000 00000001 00000000
+case lean-zero-8000003a
+skew 3f800000 80000001 80000001 3f800000 00000000 00000000
+skew 3f800000 80000001 80000001 3f800000 00000000 00000001
+rot 3f800000 343bbd2e b43bbd2e 3f800000 343bbd2e 00000000
+case lean-zero-00800000
+skew 3f800000 00023be9 00023be9 3f800000 00000000 00000000
+skew 3f800000 00023be9 00023be9 3f800000 00000000 80023be9
+rot 3f800000 00023be9 80023be9 3f800000 00023be9 00000000
+case lean-zero-80800000
+skew 3f800000 80023be9 80023be9 3f800000 00000000 00000000
+skew 3f800000 80023be9 80023be9 3f800000 00000000 00023be9
+rot 3f800000 343bbd2e b43bbd2e 3f800000 343bbd2e 00000000
+case lean-zero-43b40000
+skew 3f800000 00000000 00000000 3f800000 00000000 00000000
+skew 3f800000 00000000 00000000 3f800000 00000000 00000000
+rot 3f800000 00000000 80000000 3f800000 00000000 00000000
+case lean-zero-c3b40000
+skew 3f800000 80000000 80000000 3f800000 00000000 00000000
+skew 3f800000 00000000 00000000 3f800000 00000000 00000000
+rot 3f800000 00000000 80000000 3f800000 00000000 00000000
+case lean-zero-44340000
+skew 3f800000 00000000 00000000 3f800000 00000000 00000000
+skew 3f800000 00000000 00000000 3f800000 00000000 00000000
+rot 3f800000 00000000 80000000 3f800000 00000000 00000000
+case lean-zero-c4340000
+skew 3f800000 80000000 80000000 3f800000 00000000 00000000
+skew 3f800000 00000000 00000000 3f800000 00000000 00000000
+rot 3f800000 00000000 80000000 3f800000 00000000 00000000
+case lean-zero-49340000
+skew 3f800000 00000000 00000000 3f800000 00000000 00000000
+skew 3f800000 00000000 00000000 3f800000 00000000 00000000
+rot 3f800000 00000000 80000000 3f800000 00000000 00000000
+case lean-zero-c9340000
+skew 3f800000 80000000 80000000 3f800000 00000000 00000000
+skew 3f800000 00000000 00000000 3f800000 00000000 00000000
+rot 3f800000 00000000 80000000 3f800000 00000000 00000000
+case joint-decode-0
+cs 3b4d2e2c 00000000 3f800000 3f800000
+case joint-decode-1
+cs 3b4d2e2d 00000000 3f7ffffb 3f800000
+case joint-decode-2
+cs 3b4d2e2e 00000000 3f7ffffb 3f800000
+case joint-decode-3
+cs 3b4d2e2f 00000000 3f7ffff6 3f800000
+case joint-decode-4
+cs 3b4d2e31 00000000 3f7ffff6 3f800000
+case joint-decode-5
+cs 3b4d2e38 00000000 3f7ffff2 3f800000
+case joint-decode-6
+cs 3b4d2e3b 00000001 3f7ffff2 3f800000
+case joint-decode-7
+cs 3b4d2e3e 00000001 3f7fffed 3f800000
+case joint-decode-8
+cs 3b4d2e3e 00000001 3f7fffed 3f800000
+case joint-encode-0
+cs 3d25aed2 0000000d 3f7fffff 3f800000
+case joint-encode-1
+cs 3d25aed3 0000001a 3f7ffffd 3f800000
+case joint-encode-2
+cs 3d25aed4 00000027 3f7ffffd 3f800000
+case joint-encode-3
+cs 3d25aed5 00000034 3f7ffffd 3f800000
+case joint-encode-4
+cs 3d25aed5 00000041 3f7ffffd 3f800000
+case joint-encode-5
+cs 3d25aece 0000004e 3f7ffffb 3f800000
+case joint-encode-6
+cs 3d25aed0 0000005a 3f7ffffb 3f800000
+case joint-encode-7
+cs 3d25aed0 00000067 3f7ffffb 3f800000
+case joint-encode-8
+cs 3d25aed0 00000074 3f7ffffb 3f800000
+done
