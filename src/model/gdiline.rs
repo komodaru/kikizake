@@ -858,8 +858,8 @@ fn op_device(g: &mut Gdi, k: i64, op: &Op, out: &mut Vec<String>) -> Res<bool> {
 }
 
 /// whether a GM_ADVANCED transform makes a pen of width 1 more than a cosmetic one: MEASURED,
-/// when it takes a logical unit along either axis to 3/2 pixels, a width that rounds to 2 (xform
-/// stretch-94 at 1.46, draw-13, draw-22 at √2 cosmetic; stretch-10, stretch-22 and up stretched)
+/// when it takes a logical unit along either axis to 3/2 pixels, a width that rounds to 2 (penline
+/// stretch-94 at 1.46, xform draw-13, draw-22 at √2 cosmetic; stretch-10, stretch-22 and up stretched)
 fn stretched(m: [f32; 6], pen: &Pen) -> bool {
     let [a, b, c, d, _, _] = m.map(f64::from);
     matches!(pen, Pen::Plain { width: 1, style, .. } if *style != 5) && (a * a + b * b).max(c * c + d * d) >= 2.25

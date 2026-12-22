@@ -2,7 +2,7 @@
 //! uniform diagonal scale (GDI.MAP.DRAWADV): the ellipse a circle of diameter one logical unit
 //! becomes, as a polygon in 28.4 that gdiwide widens a line or a rectangle's outline with.
 //! MEASURED: golden xform draw-*, fraclineadv-*,
-//! fracmirror-*, stretch-*, stretchrect-*.
+//! fracmirror-*, penline stretch-*, penrect stretchrect-*.
 
 /// a transform's linear part: x' = x m[0] + y m[2], y' = x m[1] + y m[3]
 pub type Linear = [f32; 4];
@@ -72,7 +72,7 @@ pub fn pen(m: Linear) -> Ring {
 }
 
 /// whether a direction is within 45 degrees of the x axis, 45 itself not and 135 so (MEASURED:
-/// xform stretchrect-71, stretch-222)
+/// penrect stretchrect-71, penline stretch-222)
 fn shallow((x, y): (i32, i32)) -> bool {
     match x.saturating_abs().cmp(&y.saturating_abs()) {
         std::cmp::Ordering::Greater => true,

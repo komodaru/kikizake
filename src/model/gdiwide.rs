@@ -113,7 +113,7 @@ fn draw_vertices(pen: &[(i32, i32)], dx: i128, dy: i128) -> (usize, usize) {
 
 /// the draw vertices of a stretched pen, in gdipenxf's order: the first of the first half's
 /// furthest vertices, or the last of the second half's where it is further still — MEASURED
-/// where an edge runs parallel (xform stretch-20, -22, -40, -64, -72, -96, -112, -114) and on a
+/// where an edge runs parallel (penline stretch-20, -22, -40, -64, -72, -96, -112, -114) and on a
 /// point, where every vertex ties (stretch-16, stretch-42)
 fn stretched_draw_vertices(pen: &[(i32, i32)], dx: i128, dy: i128) -> (usize, usize) {
     let n = pen.len();
@@ -183,7 +183,7 @@ fn flat_vector(pen: &[(i32, i32)], stretched: bool, dx0: i128, dy0: i128) -> Pt 
 
 /// where a side leaves a stretched pen, in 28.4: from the middle of the edge from tail to head, in
 /// the pen's order, along it by the share num/den of its length, back where num is negative —
-/// MEASURED (every flat side of xform stretch-*, stretchrect-*, miterlimit-*, sidehalf-*): the
+/// MEASURED (every flat side of penline stretch-*, penrect stretchrect-*, miterlimit-*, sidehalf-*): the
 /// middle rounded down in the pen's first half and so up in the other, its opposite, the share to
 /// nearest, halves on toward the head
 fn stretched_side(tail: Pt, head: Pt, first: bool, num: i128, den: i128) -> Pt {
@@ -197,7 +197,7 @@ fn stretched_side(tail: Pt, head: Pt, first: bool, num: i128, den: i128) -> Pt {
 }
 
 /// a stretched pen's side onto the half-pixel grid, halves toward the center in x and away from
-/// it in y (MEASURED: xform stretchrect-14, -16, -17, -38, -45)
+/// it in y (MEASURED: penrect stretchrect-14, -16, -17, -38, -45)
 fn stretched_grid((x, y): Pt) -> Pt {
     (mul(x.signum(), half_pixel(sub(x.saturating_abs(), 1))), half_pixel(y))
 }
@@ -302,7 +302,7 @@ fn miter_point(sa: Pt, da: Pt, sb: Pt, db: Pt, width: i128, limit: i128) -> Opti
 /// where the line through sa along da meets the one through sb along db, to 1/16 of a pixel;
 /// None for parallel lines, and past ten half widths of the pen, five units before the transform
 /// m: the tip taken back through it as DPtoLP does (GDI.XFORM.WORLDINV), each axis to the nearest
-/// whole unit, halves away from zero (MEASURED: xform miterlimit-*, stretchrect-*)
+/// whole unit, halves away from zero (MEASURED: penrect miterlimit-*, stretchrect-*)
 fn miter_tip(m: Linear, sa: Pt, da: Pt, sb: Pt, db: Pt) -> Option<Pt> {
     const LIMIT: f64 = 5.0;
     let (numx, numy, den) = miter_ratio(sa, da, sb, db)?;
@@ -757,7 +757,7 @@ pub fn widen_closed_fixed(points: &[(i64, i64)], width: i64, cap: Cap, join: Joi
 }
 
 /// a rectangle's four transformed corners under the pen its transform m stretches
-/// (gdipenxf::pen), mitered (MEASURED: xform draw-31, draw-52, stretchrect-*); None where the
+/// (gdipenxf::pen), mitered (MEASURED: xform draw-31, draw-52, penrect stretchrect-*); None where the
 /// transform or the rectangle leaves fewer than three corners apart
 pub(super) fn widen_stretched_corners(corners: [(i64, i64); 4], m: Linear) -> Option<Vec<Vec<(i64, i64)>>> {
     let pen = super::gdipenxf::pen(m);

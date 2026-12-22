@@ -182,24 +182,43 @@ pub fn xform() -> String {
         let (a, b) = (p(), p());
         writeln!(s, "moveto 0 {} {}\nlineto 0 {} {}\ndump 0\nend", a.0, a.1, b.0, b.1);
     }
-    // (two streams: the pen's rule was found on the first and tested on the second)
-    stretched_pens(&mut s, 0x57e7_c4ed, 0..120, 0..60);
-    stretched_pens(&mut s, 0x3c6e_f372, 120..240, 60..240);
-    stretched_pens(&mut s, 0x1b87_3593, 240..360, 240..480);
-    // rectangles whose sharp corners' miters end near ten half widths of the pen
-    for (i, [a, b, c, d]) in MITER_LIMIT.into_iter().enumerate() {
-        writeln!(s, "case miterlimit-{i}\n{}", corner_rectangle([a, b, c, d]));
-    }
-    // sides that leave the pen exactly halfway between two sixteenths of a pixel
-    for (i, [a, b, c, d]) in SIDE_HALVES.into_iter().enumerate() {
-        writeln!(s, "case sidehalf-{i}\n{}", corner_rectangle([a, b, c, d]));
-    }
     // PatBlt with a ROP that reads the destination, through a shearing and a rotating world
     // (GDI.MAP.DRAW)
     for (i, (w, rop)) in [("1 0.5 0 1 6 4", "0x5a0049"), ("1 0.5 0 1 6 4", "0x550009"), ("1 1 -1 1 12 2", "0x5a0049"), ("1 1 -1 1 12 2", "0x550009")].iter().enumerate() {
         writeln!(s, "case patrop-{i}\ndib 0 24 24 8\nfill 0 7\nbrush 0 solid #ff0000\ngmode 0 2\nsetxform 0 {w}\npatblt 0 1 1 7 6 {rop}\ndump 0\nend");
     }
     s
+}
+
+/// the penline suite: lines and points under a pen of width 1 its transform stretches (apart from
+/// xform, whose API recording a longer output overruns)
+pub fn penline() -> String {
+    let mut s = String::from("# kikizake suite penline: lines a transform's stretched GDI pen draws (SPEC.md). Made by `kikizake gen penline`.\n");
+    stretched_pens(&mut s, &mut String::new());
+    s
+}
+
+/// the penrect suite: rectangles that pen outlines
+pub fn penrect() -> String {
+    let mut s = String::from("# kikizake suite penrect: rectangles a transform's stretched GDI pen outlines (SPEC.md). Made by `kikizake gen penrect`.\n");
+    stretched_pens(&mut String::new(), &mut s);
+    // rectangles whose sharp corners' miters end near ten half widths of the pen
+    for (i, world) in MITER_LIMIT.into_iter().enumerate() {
+        writeln!(s, "case miterlimit-{i}\n{}", corner_rectangle(world));
+    }
+    // sides that leave the pen exactly halfway between two sixteenths of a pixel
+    for (i, world) in SIDE_HALVES.into_iter().enumerate() {
+        writeln!(s, "case sidehalf-{i}\n{}", corner_rectangle(world));
+    }
+    s
+}
+
+/// the lines and the rectangles of three streams: the pen's rule was found on the first and tested
+/// on the others
+fn stretched_pens(lines: &mut String, rectangles: &mut String) {
+    stretched_stream(lines, rectangles, 0x57e7_c4ed, 0..120, 0..60);
+    stretched_stream(lines, rectangles, 0x3c6e_f372, 120..240, 60..240);
+    stretched_stream(lines, rectangles, 0x1b87_3593, 240..360, 240..480);
 }
 
 /// worlds in quarter steps that put a rectangle's sharp corners 4.4 to 5.3 units from its own
@@ -256,10 +275,10 @@ fn quarters(v: i64) -> f64 {
 
 /// a pen of width 1 stretched past a cosmetic line (GDI.MAP.DRAWADV), its two segments drawn one
 /// after the other: worlds of quarter steps, and mappings, whose x grows past √2
-fn stretched_pens(s: &mut String, seed: u32, lines: std::ops::Range<i32>, rectangles: std::ops::Range<i32>) {
+fn stretched_stream(lines: &mut String, rectangles: &mut String, seed: u32, line_cases: std::ops::Range<i32>, rectangle_cases: std::ops::Range<i32>) {
     let mut r = XorShift32::new(seed);
-    for i in lines {
-        writeln!(s, "case stretch-{i}\ndib 0 24 24 4\npen 0 0 1 #ffffff");
+    for i in line_cases {
+        writeln!(lines, "case stretch-{i}\ndib 0 24 24 4\npen 0 0 1 #ffffff");
         // (the logical range that keeps most of the line on the surface)
         let (kx, ky) = if i % 2 == 0 {
             let w = loop {
@@ -270,7 +289,7 @@ fn stretched_pens(s: &mut String, seed: u32, lines: std::ops::Range<i32>, rectan
                 }
             };
             let q = quarters;
-            writeln!(s, "gmode 0 2\nsetxform 0 {} {} {} {} {} {}", q(w[0]), q(w[1]), q(w[2]), q(w[3]), q(r.range(40, 56)), q(r.range(40, 56)));
+            writeln!(lines, "gmode 0 2\nsetxform 0 {} {} {} {} {} {}", q(w[0]), q(w[1]), q(w[2]), q(w[3]), q(r.range(40, 56)), q(r.range(40, 56)));
             let reach = |a: i64, b: i64| 24i64.div_euclid(a.saturating_abs().max(b.saturating_abs()).max(3));
             (reach(w[0], w[1]), reach(w[2], w[3]))
         } else {
@@ -280,15 +299,15 @@ fn stretched_pens(s: &mut String, seed: u32, lines: std::ops::Range<i32>, rectan
             let reach = |w: i64, v: i64| w.saturating_mul(11).checked_div(v).unwrap_or(0);
             let (kx, ky) = (reach(wx, vx), reach(wy, vy));
             let (vx, vy) = (if r.chance(2) { vx } else { vx.saturating_neg() }, if r.chance(2) { vy } else { vy.saturating_neg() });
-            writeln!(s, "mapmode 0 8\nwinext 0 {wx} {wy}\nvpext 0 {vx} {vy}\nvporg 0 12 12");
+            writeln!(lines, "mapmode 0 8\nwinext 0 {wx} {wy}\nvpext 0 {vx} {vy}\nvporg 0 12 12");
             (kx, ky)
         };
         let mut p = || (r.range(kx.saturating_neg(), kx), r.range(ky.saturating_neg(), ky));
         let (a, b, c) = (p(), p(), p());
-        writeln!(s, "moveto 0 {} {}\nlineto 0 {} {}\ndump 0\nlineto 0 {} {}\ndump 0\nend", a.0, a.1, b.0, b.1, c.0, c.1);
+        writeln!(lines, "moveto 0 {} {}\nlineto 0 {} {}\ndump 0\nlineto 0 {} {}\ndump 0\nend", a.0, a.1, b.0, b.1, c.0, c.1);
     }
     // a rectangle outlined with such a pen through a rotating or shearing world
-    for i in rectangles {
+    for i in rectangle_cases {
         let w = loop {
             let w = [r.range(-10, 10), r.range(-10, 10), r.range(-10, 10), r.range(-10, 10)];
             if stretches(w) && (w[1], w[2]) != (0, 0) {
@@ -296,8 +315,8 @@ fn stretched_pens(s: &mut String, seed: u32, lines: std::ops::Range<i32>, rectan
             }
         };
         let q = quarters;
-        writeln!(s, "case stretchrect-{i}\ndib 0 24 24 4\npen 0 0 1 #ffffff\nbrush 0 solid #ff0000\ngmode 0 2\nsetxform 0 {} {} {} {} {} {}", q(w[0]), q(w[1]), q(w[2]), q(w[3]), q(r.range(40, 56)), q(r.range(40, 56)));
+        writeln!(rectangles, "case stretchrect-{i}\ndib 0 24 24 4\npen 0 0 1 #ffffff\nbrush 0 solid #ff0000\ngmode 0 2\nsetxform 0 {} {} {} {} {} {}", q(w[0]), q(w[1]), q(w[2]), q(w[3]), q(r.range(40, 56)), q(r.range(40, 56)));
         let (a, b) = ((r.range(-4, 0), r.range(-4, 0)), (r.range(1, 5), r.range(1, 5)));
-        writeln!(s, "rectangle 0 {} {} {} {}\ndump 0\nend", a.0, a.1, b.0, b.1);
+        writeln!(rectangles, "rectangle 0 {} {} {} {}\ndump 0\nend", a.0, a.1, b.0, b.1);
     }
 }
