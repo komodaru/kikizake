@@ -150,7 +150,7 @@ struct Held {
 struct File {
     bytes: Vec<u8>,
     /// what a shared mapping wrote after the end of the file, in its last page: only mappings
-    /// show it, and it is gone when the size changes
+    /// show it, until a write makes the file longer, which takes it in, or ftruncate clears it
     tail: Vec<u8>,
     blocks: BTreeSet<usize>,
 }
@@ -162,20 +162,21 @@ impl File {
     fn write(&mut self, from: usize, bytes: &[u8]) -> Answer<()> {
         let end = from.checked_add(bytes.len()).ok_or(Errno::Overflow)?;
         if let Some(last) = end.checked_sub(1).filter(|_| !bytes.is_empty()) {
-            self.lengthen(self.bytes.len().max(end));
+            if end > self.bytes.len() {
+                self.bytes.append(&mut self.tail);
+                self.tail = if end < self.bytes.len() { self.bytes.split_off(end) } else { Vec::new() };
+                self.bytes.resize(end, 0);
+            }
             self.bytes.iter_mut().skip(from).zip(bytes).for_each(|(to, byte)| *to = *byte);
             self.blocks.extend(from / BLOCK..=last / BLOCK);
         }
         Ok(())
     }
-    fn lengthen(&mut self, size: usize) {
+    fn resize(&mut self, size: usize) {
         if size != self.bytes.len() {
             self.tail.clear();
         }
         self.bytes.resize(size, 0);
-    }
-    fn resize(&mut self, size: usize) {
-        self.lengthen(size);
         let kept = size.div_ceil(BLOCK);
         self.blocks.retain(|&block| block < kept);
     }
@@ -854,7 +855,7 @@ impl System {
             pipe @ (Target::PipeRead(_) | Target::PipeWrite(_)) => Ok(Stat { mode: 0o010_660, links: 0, size: length(self.content(pipe)?.len()), blocks: 0 }),
         }
     }
-    /// utimes(2), with the times or for now
+    /// utimes(2), with the times given, or the present one
     pub fn utimes(&mut self, path: &str, to: Option<[i64; 4]>) -> Answer<()> {
         let id = self.existing(path, true)?;
         self.set_times(id, to)
@@ -1074,11 +1075,11 @@ impl System {
             }
             Target::PipeRead(p) => {
                 let pipe = self.pipes.get(p).ok_or(Errno::BadF)?;
-                Ok(Times { accessed: pipe.read, modified: pipe.made, changed: pipe.made, created: Time(0) })
+                Ok(Times { accessed: pipe.read, modified: pipe.written, changed: pipe.written, created: Time(0) })
             }
             Target::PipeWrite(p) => {
                 let pipe = self.pipes.get(p).ok_or(Errno::BadF)?;
-                Ok(Times { accessed: pipe.made, modified: pipe.written, changed: pipe.made, created: Time(0) })
+                Ok(Times { accessed: pipe.made, modified: pipe.written, changed: pipe.written, created: Time(0) })
             }
         }
     }

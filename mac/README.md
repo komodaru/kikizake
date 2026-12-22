@@ -68,8 +68,9 @@ type and name, and the flag at the end of a buffer of 1024 bytes and more.
 Addresses are told from the start of a region of 16 pages that nothing else has. `pages` prints for
 each page `-`, or `r` or `w` (it can be written) and its first byte. `fill fd at size pos` is pread
 into the region, `spill` pwrite from it. macOS never returns from a copy between a page of a file and
-a mapping of that page, and cannot kill the process: the specification refuses such a case, and the
-workflow gives up after 120 s and names it.
+a mapping of that page, and cannot kill the process: the specification refuses such a case. One pass of the present cases stood
+still too, in one run of three (2026-12-22, which case is not known: the run kept no answers), so the
+workflow now gives up a suite after 120 s, names the case before and keeps everything said.
 
 A case neither blocks nor is killed: a pipe is made non-blocking before it is read empty, and is
 not written after its last reader closed.
@@ -126,7 +127,8 @@ of instruction, write and exit (`step` in `src/load.rs`).
   nanoseconds, compared without a sign: 1969 is later than everything after it. utimes sets the
   nearest time that fits, and lowers the time of creation to that of modification.
 * rmdir of a directory that is not empty reads it. A listing reads it only when it gives entries.
-* A pipe's time of access is that of the last attempt to read, though nothing was there.
+* The end of a pipe that is read has the last attempt to read as its time of access, though nothing
+  was there; both ends have the last write, even of 0 bytes, as the times of modification and change.
 * A directory lists its entries by a hash of the name, CRC-32C of the UTF-32 of the name with its
   case folded, decomposed: the low 22 bits. The position's low half is the number of the next entry
   and its high half counts the calls; at the end it is 0x7fffffff.
@@ -135,4 +137,7 @@ of instruction, write and exit (`step` in `src/load.rs`).
 * A private mapping of a file keeps what the file had when it was made: later writes to the file do
   not show in pages the program never touched either.
 * mmap of 0 bytes succeeds at address 0. Without MAP_FIXED an offset inside a page is taken.
+* What a shared mapping writes after the end of the file, in its last page, stays there: a pwrite
+  further on makes it part of the file, ftruncate to another size clears it.
+* mprotect takes bit 0x20 (sign as code) for a part of one mapping whose pages were all touched.
 * pwrite from memory that ends in the middle writes what came before, and is EFAULT.

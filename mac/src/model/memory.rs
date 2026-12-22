@@ -12,8 +12,8 @@ const PROT_WRITE: i64 = 2;
 const PROT_ANY: i64 = 7;
 /// Bits mprotect refuses: this one everywhere,
 const PROT_REFUSED: i64 = 0x80;
-/// this one where no file is mapped.
-const PROT_FOR_FILES: i64 = 0x20;
+/// this one, which signs the pages that are there as code, where one is not.
+const PROT_SIGNS: i64 = 0x20;
 const MAP_SHARED: i64 = 1;
 const MAP_FIXED: i64 = 0x10;
 const MAP_ANON: i64 = 0x1000;
@@ -31,8 +31,6 @@ const TAGS: i64 = 0xFF00_0006;
 const TAG_LARGE: i64 = 0x1_0000;
 const MS_ASYNC: i64 = 1;
 const MS_SYNC: i64 = 0x10;
-/// The lowest address MAP_32BIT can give, 64 KiB, from the region.
-const LOW: i64 = 0x1_0000 - REGION;
 /// The end of a process's addresses.
 const USER_END: i64 = 0x7FFF_FFE0_0000;
 
@@ -55,12 +53,20 @@ struct Page {
     most: i64,
     /// no file is mapped there
     anonymous: bool,
+    /// the mapping it came with
+    mapping: u64,
+    /// the mapping has this page itself: it was touched, or for a private one of a file written
+    has: bool,
     shows: Shows,
 }
 
 /// The pages of the region, by their number.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub(super) struct Memory(BTreeMap<i64, Page>);
+pub(super) struct Memory {
+    pages: BTreeMap<i64, Page>,
+    /// how many mappings there were
+    mappings: u64,
+}
 
 /// Where mmap put something.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -99,14 +105,14 @@ fn whole(at: i64, size: i64) -> Option<i64> {
 impl System {
     /// Whether every page of a range is mapped.
     fn mapped(&self, range: std::ops::Range<i64>) -> Answer<()> {
-        let count = self.memory.0.range(range.clone()).count();
+        let count = self.memory.pages.range(range.clone()).count();
         if i64::try_from(count) == Ok(range.end.saturating_sub(range.start)) { Ok(()) } else { Err(Errno::NoMem) }
     }
 
     /// munmap(2)
     pub fn munmap(&mut self, at: i64, size: i64) -> Answer<()> {
         let range = pages(at, size).filter(|r| !r.is_empty()).ok_or(Errno::Inval)?;
-        self.memory.0.retain(|page, _| !range.contains(page));
+        self.memory.pages.retain(|page, _| !range.contains(page));
         Ok(())
     }
 
@@ -117,18 +123,29 @@ impl System {
             return Ok(());
         }
         self.mapped(range.start..range.start.saturating_add(1))?;
-        let anonymous = self.memory.0.range(range.clone()).any(|(_, page)| page.anonymous);
-        if protection & PROT_REFUSED != 0 || protection & PROT_FOR_FILES != 0 && anonymous {
+        if protection & PROT_REFUSED != 0 || protection & PROT_SIGNS != 0 && !self.can_be_signed(range.clone()) {
             return Err(Errno::Inval);
         }
         self.mapped(range.clone())?;
-        if self.memory.0.range(range.clone()).any(|(_, page)| protection & PROT_ANY & !page.most != 0) {
+        if self.memory.pages.range(range.clone()).any(|(_, page)| protection & PROT_ANY & !page.most != 0) {
             return Err(Errno::Acces);
         }
-        for (_, page) in self.memory.0.range_mut(range) {
+        for (_, page) in self.memory.pages.range_mut(range) {
             page.protection = protection & PROT_ANY;
         }
         Ok(())
+    }
+
+    /// Whether a range is one part of one mapping that has all of its pages.
+    fn can_be_signed(&self, range: std::ops::Range<i64>) -> bool {
+        let mut parts = BTreeSet::new();
+        self.mapped(range.clone()).is_ok() && self.memory.pages.range(range).all(|(_, page)| {
+            parts.insert((page.mapping, page.protection, page.most));
+            match page.shows {
+                Shows::File { node, page: at, shared: true } => self.file_page(node, at).is_some(),
+                Shows::File { .. } | Shows::Own(_) => page.has,
+            }
+        }) && parts.len() == 1
     }
 
     /// msync(2)
@@ -146,8 +163,9 @@ impl System {
         let within = offset.rem_euclid(PAGE_LONG);
         let nothing = size == 0;
         let size = u64::from_le_bytes(size.to_le_bytes()).checked_add(within.unsigned_abs()).and_then(|size| size.checked_next_multiple_of(length(PAGE)));
-        // (the last byte must have a place in the file)
-        let size = size.filter(|_| offset >= 0 || nothing).ok_or(Errno::Inval)?;
+        // (where it ends in the file is counted without a sign, and must not go round)
+        let from = offset.saturating_sub(within).cast_unsigned();
+        let size = size.filter(|&size| nothing || from.checked_add(size).is_some()).ok_or(Errno::Inval)?;
         let anonymous = flags & MAP_ANON != 0;
         if flags & if anonymous { MAP_REFUSED | MAP_OF_FILES } else { MAP_REFUSED } != 0 {
             return Err(Errno::Inval);
@@ -188,12 +206,12 @@ impl System {
         let first = match (flags & MAP_FIXED != 0, flags & MAP_LOW != 0) {
             (true, false) => start.div_euclid(PAGE_LONG),
             (false, false) => self.room(at, count).ok_or(Errno::NoMem)?,
-            // (the region is above)
-            (true, true) => return Err(Errno::NoMem),
-            (false, true) => self.room(LOW, count).ok_or(Errno::NoMem)?,
+            // (the region is above, and a place is looked for from there up)
+            (_, true) => return Err(Errno::NoMem),
         };
         first.checked_add(count).and_then(|end| end.checked_mul(PAGE_LONG)?.checked_add(REGION)).filter(|&end| end <= USER_END).ok_or(Errno::NoMem)?;
         let protection = if flags & MAP_TPRO != 0 { protection & !PROT_WRITE } else { protection };
+        self.memory.mappings = self.memory.mappings.saturating_add(1);
         for n in 0..count {
             let shows = match &source {
                 Some((node, _)) => {
@@ -203,7 +221,7 @@ impl System {
                 }
                 None => Shows::Own(vec![0; PAGE]),
             };
-            self.memory.0.insert(first.saturating_add(n), Page { protection, most, anonymous, shows });
+            self.memory.pages.insert(first.saturating_add(n), Page { protection, most, anonymous, mapping: self.memory.mappings, has: false, shows });
         }
         // (where no file is mapped the offset only moves the wish)
         Ok(Placed::At(first.saturating_mul(PAGE_LONG).saturating_add(if anonymous { 0 } else { within })))
@@ -211,7 +229,7 @@ impl System {
     /// The first place from an address on with so many free pages.
     fn room(&self, at: i64, count: i64) -> Option<i64> {
         let mut first = at.checked_add(PAGE_LONG.saturating_sub(1))?.div_euclid(PAGE_LONG);
-        for &taken in self.memory.0.range(first..).map(|(page, _)| page) {
+        for &taken in self.memory.pages.range(first..).map(|(page, _)| page) {
             if taken >= first.checked_add(count)? {
                 break;
             }
@@ -233,20 +251,21 @@ impl System {
     }
     /// A private page where a file had nothing keeps the first bytes the file gets there.
     pub(super) fn keep_pages(&mut self, id: NodeId) {
-        let without: Vec<(i64, i64)> = self.memory.0.iter().filter_map(|(&number, page)| match page.shows {
-            Shows::File { node, page, shared: false } if node == id => Some((number, page)),
-            Shows::File { .. } | Shows::Own(_) => None,
-        }).collect();
-        for (number, page) in without {
-            if let Some(bytes) = self.file_page(id, page) {
-                self.own(number, bytes);
+        let mut pages = std::mem::take(&mut self.memory.pages);
+        for page in pages.values_mut() {
+            if let Shows::File { node, page: at, shared: false } = page.shows
+                && node == id
+                && let Some(bytes) = self.file_page(id, at)
+            {
+                page.shows = Shows::Own(bytes);
             }
         }
+        self.memory.pages = pages;
     }
 
     /// The bytes of a page, when it shows any.
     fn page(&self, number: i64) -> Option<(&Page, Vec<u8>)> {
-        let page = self.memory.0.get(&number)?;
+        let page = self.memory.pages.get(&number)?;
         let bytes = match &page.shows {
             Shows::Own(bytes) => bytes.clone(),
             Shows::File { node, page: at, .. } => self.file_page(*node, *at)?,
@@ -256,6 +275,7 @@ impl System {
     /// The first pages of the region.
     pub fn pages(&mut self, count: i64) -> Vec<Seen> {
         (0..count).map(|number| {
+            self.touch(number);
             let Some((page, bytes)) = self.page(number) else { return Seen::Nothing };
             let first = bytes.first().copied().unwrap_or(0);
             match (page.protection, page.protection & PROT_WRITE != 0) {
@@ -271,18 +291,28 @@ impl System {
     }
     /// A write to a private page of a file gives the process a page of its own.
     fn own(&mut self, number: i64, bytes: Vec<u8>) {
-        if let Some(page) = self.memory.0.get_mut(&number)
+        if let Some(page) = self.memory.pages.get_mut(&number)
             && !matches!(page.shows, Shows::File { shared: true, .. })
         {
             page.shows = Shows::Own(bytes);
+            page.has = true;
+        }
+    }
+    /// A page of nothing is made when it is first read.
+    fn touch(&mut self, number: i64) {
+        if let Some(page) = self.memory.pages.get_mut(&number)
+            && page.protection != 0
+        {
+            page.has |= page.anonymous;
         }
     }
 
     /// The bytes the kernel copies from the region, up to the first page that gives none.
-    fn copied_in(&self, at: i64, count: usize) -> Vec<u8> {
+    fn copied_in(&mut self, at: i64, count: usize) -> Vec<u8> {
         let mut bytes = Vec::new();
         let mut from = at;
         while bytes.len() < count {
+            self.touch(from.div_euclid(PAGE_LONG));
             let Some((_, shown)) = self.page(from.div_euclid(PAGE_LONG)).filter(|(page, _)| page.protection != 0) else { break };
             let skipped = usize::try_from(from.rem_euclid(PAGE_LONG)).unwrap_or(0);
             let taken = shown.iter().skip(skipped).take(count.saturating_sub(bytes.len()));
@@ -324,7 +354,7 @@ impl System {
     pub fn is_copy_of_itself(&mut self, fd: i64, at: i64, count: usize) -> bool {
         let Ok(Target::Node(id)) = self.description(fd).map(|d| d.target) else { return false };
         let last = at.saturating_add(distance(count)).div_euclid(PAGE_LONG);
-        self.memory.0.range(at.div_euclid(PAGE_LONG)..=last).any(|(_, page)| matches!(page.shows, Shows::File { node, .. } if node == id))
+        self.memory.pages.range(at.div_euclid(PAGE_LONG)..=last).any(|(_, page)| matches!(page.shows, Shows::File { node, .. } if node == id))
     }
     /// pread(2) into the region
     pub fn pread_to(&mut self, fd: i64, at: i64, count: usize, offset: i64) -> Answer<usize> {
