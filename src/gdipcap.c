@@ -303,6 +303,35 @@ static void arrows(void) {
     }
 }
 
+/* 今と同じ値 (ビットが同じか、数として等しいか) を渡したとき、底を矢じりのものに戻すか。 */
+static void same_values(void) {
+    static const REAL NOW[5] = {0x40400000, 0, 0x80000000, 0x7fc00000, 0x7f800000};
+    static const REAL NEXT[7] = {0x40400000, 0x40400001, 0, 0x80000000, 0x7fc00000, 0x7fc00001, 0x7f800000};
+    static const DWORD STATES[4] = {0, 1, 2, 0xffffffff};
+    static const SET SETS[4] = {GdipSetAdjustableArrowCapHeight, GdipSetAdjustableArrowCapWidth, GdipSetAdjustableArrowCapMiddleInset, (SET)GdipSetAdjustableArrowCapFillState};
+    DWORD which;
+    DWORD now;
+    DWORD next;
+    for (which = 0; which < 4; which++) {
+        for (now = 0; now < (which == 3 ? 4u : 5u); now++) {
+            for (next = 0; next < (which == 3 ? 4u : 7u); next++) {
+                GPOBJ cap = NULL;
+                GdipCreateAdjustableArrowCap(0x40a00000, 0x40e00000, TRUE, &cap);
+                SETS[which](cap, which == 3 ? STATES[now] : NOW[now]);
+                GdipSetCustomLineCapBaseCap(cap, 1);
+                GdipSetCustomLineCapBaseInset(cap, 0x41000000);
+                say("same ");
+                say_dec(which);
+                say(" ");
+                say_hex(which == 3 ? STATES[now] : NOW[now]);
+                say(" ");
+                set("to", SETS[which], cap, which == 3 ? STATES[next] : NEXT[next], TRUE);
+                GdipDeleteCustomLineCap(cap);
+            }
+        }
+    }
+}
+
 /* 写しは元と別の物で、塗りの長さが足りない矢じりは写せない。 */
 static void copied(const char *name, GPOBJ cap, BOOL arrow) {
     GPOBJ other = (GPOBJ)UNSET;
@@ -442,6 +471,7 @@ void entry(void) {
     random_fills();
     bases();
     arrows();
+    same_values();
     copies();
     say("refusals\r\n");
     GdipCreateAdjustableArrowCap(ONE, ONE, TRUE, &cap);
