@@ -121,7 +121,9 @@ jobs:
             bin=shirusu/target/$t/release
             st=0; timeout 600 "./exe/$e.exe" > "rec/$n.out" 2>/dev/null || st=$?
             t0=$SECONDS
-            st2=0; timeout 1800 "$bin/shirusu.exe" capture --dll "$bin/shirusu_agent_dll.dll" --mode full --order=global --output "rec/$n.trace" -- "./exe/$e.exe" > "rec/$n.capture.txt" 2>&1 || st2=$?
+            # (the larger ring: x86 msvcrt calls SetLastError for every character printed, and the
+            # standard one filled up and lost whole cases of xform-32)
+            st2=0; timeout 1800 "$bin/shirusu.exe" capture --dll "$bin/shirusu_agent_dll.dll" --mode full --buffer burst --order=global --output "rec/$n.trace" -- "./exe/$e.exe" > "rec/$n.capture.txt" 2>&1 || st2=$?
             "$bin/shirusu.exe" export "rec/$n.trace" --format jsonl --output "rec/$n.jsonl" || true
             repeats=()
             src=$(python runner/golden.py src "$n")
