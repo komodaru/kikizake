@@ -226,16 +226,22 @@ fn programs() -> String {
     let mut o = Out::new("programs");
     let mut r = XorShift32::new(0x6d61_6331);
     let paths = ["a", "b", "c", "a/a", "a/b", "b/a", "b/c", "a/b/c", "A", "a/..", "b/.", "c/"];
-    for n in 0..600 {
+    for n in 0..2000 {
+        // (every other program keeps to what SibylFS specifies, so that it can be followed to
+        // its end there: no names that differ in case only, no O_SYMLINK, no dup, no ftruncate)
+        let plain = n % 2 == 0;
         let mut lines = Vec::new();
         for _ in 0..24 {
-            let p = *r.pick(&paths);
-            let q = *r.pick(&paths);
+            let p = *r.pick(if plain { &paths[..8] } else { &paths });
+            let q = *r.pick(if plain { &paths[..8] } else { &paths });
             let fd = r.range(3, 7);
-            let line = match r.range(0, 24) {
+            let line = match r.range(0, if plain { 19 } else { 24 }) {
                 0..=2 => {
                     let mut flags = r.range(0, 2) as u32;
                     for bit in [O_CREAT, O_CREAT, O_TRUNC, O_EXCL, O_APPEND, O_NOFOLLOW, O_NONBLOCK, O_CLOEXEC, O_DIRECTORY, O_SYMLINK] {
+                        if plain && bit == O_SYMLINK {
+                            continue;
+                        }
                         if r.chance(if bit == O_CREAT { 2 } else { 6 }) {
                             flags |= bit;
                         }
@@ -265,7 +271,7 @@ fn programs() -> String {
             lines.push(line);
         }
         lines.extend(["stat .", "lstat a", "lstat b", "lstat c", "fstat 3"].map(str::to_owned));
-        o.case(&format!("program-{n:03}"), lines.iter().map(String::as_str));
+        o.case(&format!("program-{n:04}"), lines.iter().map(String::as_str));
     }
     o.0
 }

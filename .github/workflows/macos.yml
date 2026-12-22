@@ -1,6 +1,6 @@
 # macOS' answers (mac/golden/): the static executors are built and run on GitHub's Intel Macs, and
 # their output is compared with the recorded one. A difference fails the run; the fresh answers
-# are kept as the artifact `macos`, to be recorded with mac/runner/golden.py import.
+# are kept as the artifact `macos`, whose ref/ is copied over mac/golden/ to record them.
 name: macos
 
 on:
@@ -46,11 +46,12 @@ jobs:
             echo $st > "ref/$n/exit"
             echo "$n: exit $st, $(wc -l < "ref/$n/stdout.txt") lines"
           done
+      - name: Compare with the recorded answers
+        run: diff -ru mac/golden ref
       - uses: actions/upload-artifact@v7.0.2
         if: ${{ !cancelled() }}
         with:
           name: macos
           path: |
             ref
-            exe
           retention-days: 30

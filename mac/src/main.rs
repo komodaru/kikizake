@@ -1,4 +1,5 @@
-//! `kikizake-mac gen <suite>`: the cases of a suite.
+//! `kikizake-mac gen <suite>`: the cases of a suite. `kikizake-mac model <case file>`: what macOS
+//! prints for them.
 use std::process::ExitCode;
 
 fn main() -> ExitCode {
@@ -12,7 +13,16 @@ fn main() -> ExitCode {
             }
             None => fail("no such suite"),
         },
-        _ => fail("usage: kikizake-mac gen <suite>"),
+        ["model", file] => match std::fs::read_to_string(file).map_err(|e| e.to_string())
+            .and_then(|cases| kikizake_mac::run::suite(&cases).map_err(|bad| format!("bad line {}", bad.0)))
+        {
+            Ok(text) => {
+                print!("{text}");
+                ExitCode::SUCCESS
+            }
+            Err(why) => fail(&why),
+        },
+        _ => fail("usage: kikizake-mac gen <suite> | model <case file>"),
     }
 }
 
