@@ -3,7 +3,16 @@
 //! A process of an ordinary user, on an APFS volume whose names keep their case and are compared
 //! without it (the default of a Mac). The rules are written from xnu's sources (bsd/vfs,
 //! bsd/kern/kern_descrip.c) and the manual pages, and decided by the recorded answers of macOS.
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
+
+use caseless::Caseless;
+use unicode_normalization::UnicodeNormalization;
+
+mod memory;
+mod reader;
+
+pub use memory::{PAGE, Placed, Seen};
+pub use reader::{Entry, List};
 
 /// xnu bsd/sys/errno.h, the errors these calls give.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -12,7 +21,9 @@ pub enum Errno {
     NoEnt,
     NxIo,
     BadF,
+    NoMem,
     Acces,
+    Fault,
     Exist,
     NotDir,
     IsDir,
@@ -21,6 +32,7 @@ pub enum Errno {
     NotTty,
     SPipe,
     Again,
+    NotSup,
     Loop,
     NotEmpty,
     Overflow,
@@ -34,7 +46,9 @@ impl Errno {
             Errno::NoEnt => 2,
             Errno::NxIo => 6,
             Errno::BadF => 9,
+            Errno::NoMem => 12,
             Errno::Acces => 13,
+            Errno::Fault => 14,
             Errno::Exist => 17,
             Errno::NotDir => 20,
             Errno::IsDir => 21,
@@ -43,6 +57,7 @@ impl Errno {
             Errno::NotTty => 25,
             Errno::SPipe => 29,
             Errno::Again => 35,
+            Errno::NotSup => 45,
             Errno::Loop => 62,
             Errno::NotEmpty => 66,
             Errno::Overflow => 84,
@@ -99,21 +114,101 @@ struct NodeId(usize);
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct DescriptionId(usize);
 
-/// A name as the volume compares it.
+/// A name as the volume compares it: folded without case, and decomposed. Names are in the order
+/// of their hash, which is the order a directory is read in (the "Apple File System Reference",
+/// j_drec_hashed_key_t: the low 22 bits of the CRC-32C of its characters, 32 bits each).
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
-struct Name(String);
+struct Name {
+    hash: u32,
+    folded: String,
+}
 
 impl Name {
     fn new(s: &str) -> Name {
-        Name(s.to_ascii_lowercase())
+        let folded: String = s.nfd().default_case_fold().nfd().collect();
+        let hash = folded.chars().flat_map(|c| u32::from(c).to_le_bytes()).fold(u32::MAX, crc32c) & 0x3F_FFFF;
+        Name { hash, folded }
+    }
+}
+
+/// One byte more in a CRC-32C (Castagnoli's polynomial, the low bit first).
+fn crc32c(crc: u32, byte: u8) -> u32 {
+    (0..8).fold(crc ^ u32::from(byte), |c, _| if c & 1 == 1 { c >> 1 ^ 0x82F6_3B78 } else { c >> 1 })
+}
+
+/// What a directory holds under a name.
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct Held {
+    /// the name as it was written
+    spelled: String,
+    node: NodeId,
+}
+
+/// The bytes of a file, and which of its blocks have room on the volume: a block has none until
+/// something is written in it.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+struct File {
+    bytes: Vec<u8>,
+    blocks: BTreeSet<usize>,
+}
+
+/// The volume's block, st_blksize.
+const BLOCK: usize = 4096;
+
+impl File {
+    fn write(&mut self, from: usize, bytes: &[u8]) -> Answer<()> {
+        let end = from.checked_add(bytes.len()).ok_or(Errno::Overflow)?;
+        if let Some(last) = end.checked_sub(1).filter(|_| !bytes.is_empty()) {
+            self.bytes.resize(self.bytes.len().max(end), 0);
+            self.bytes.iter_mut().skip(from).zip(bytes).for_each(|(to, byte)| *to = *byte);
+            self.blocks.extend(from / BLOCK..=last / BLOCK);
+        }
+        Ok(())
+    }
+    fn resize(&mut self, size: usize) {
+        self.bytes.resize(size, 0);
+        let kept = size.div_ceil(BLOCK);
+        self.blocks.retain(|&block| block < kept);
     }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 enum Body {
-    File(Vec<u8>),
-    Directory { entries: BTreeMap<Name, NodeId>, parent: NodeId },
+    File(File),
+    Directory { entries: BTreeMap<Name, Held>, parent: NodeId, places: reader::Places },
     Link(String),
+}
+
+/// A time as the volume keeps it: the nanoseconds since 1970 in 64 bits. Two are compared without
+/// a sign, so what is before 1970 counts as later than everything after.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub struct Time(u64);
+
+const SECOND: i64 = 1_000_000_000;
+
+impl Time {
+    /// The time of a struct timeval, whose microseconds can be any number.
+    fn of(seconds: i64, microseconds: i64) -> Time {
+        Time(seconds.wrapping_mul(SECOND).wrapping_add(microseconds.wrapping_mul(1000)).cast_unsigned())
+    }
+    /// tv_sec and tv_nsec
+    pub fn parts(self) -> (i64, i64) {
+        let whole = self.0.cast_signed();
+        (whole.div_euclid(SECOND), whole.rem_euclid(SECOND))
+    }
+}
+
+/// The four times of a node.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Times {
+    /// st_atimespec
+    pub accessed: Time,
+    /// st_mtimespec
+    pub modified: Time,
+    /// st_ctimespec
+    pub changed: Time,
+    /// st_birthtimespec
+    pub created: Time,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -122,6 +217,9 @@ struct Node {
     mode: u16,
     /// the names of a file or a link; a directory's is 1, or 0 once removed
     names: u16,
+    times: Times,
+    /// it was read, and the next look at it writes the time of access
+    read: bool,
 }
 
 /// What an open description refers to.
@@ -159,7 +257,7 @@ struct Descriptor {
 /// The last component of a name.
 #[derive(Clone, Debug, PartialEq, Eq)]
 enum Last {
-    Named(Name),
+    Named(String),
     /// "." or ".."
     Dots { up: bool },
 }
@@ -206,7 +304,8 @@ fn distance(bytes: usize) -> i64 {
     i64::try_from(bytes).unwrap_or(i64::MAX)
 }
 
-/// What a stat shows: the mode with its type, the link count, the size.
+/// What a stat shows: the mode with its type, the link count, the size, the blocks of 512 bytes
+/// it has on the volume.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Stat {
     /// st_mode
@@ -215,6 +314,8 @@ pub struct Stat {
     pub links: u64,
     /// st_size
     pub size: u64,
+    /// st_blocks
+    pub blocks: u64,
 }
 
 /// A description's flags after F_SETFL: FFLAGS adds one to the value before the settable bits are
@@ -245,7 +346,8 @@ fn owner_may(mode: u16, want: u16) -> bool {
     mode >> 6 & want == want
 }
 
-/// The system as one case sees it: a volume, and the process's directory, mask and descriptors.
+/// The system as one case sees it: a volume, and the process's directory, mask, descriptors and
+/// memory.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct System {
     nodes: Nodes,
@@ -254,12 +356,26 @@ pub struct System {
     descriptors: BTreeMap<usize, Descriptor>,
     current: NodeId,
     mask: u16,
+    memory: memory::Memory,
+    clock: Time,
 }
+
+/// When a case starts. Each moment of a case is a second of its own (`tick`).
+pub const START: Time = Time(1_766_000_000_000_000_000);
+/// The time of what is there before a case.
+const BEFORE: Time = Time(1_765_999_999_000_000_000);
 
 const ROOT: NodeId = NodeId(0);
 const READ: u16 = 4;
 const WRITE: u16 = 2;
 const SEARCH: u16 = 1;
+
+impl Node {
+    fn new(body: Body, mode: u16, now: Time) -> Node {
+        let times = Times { accessed: now, modified: now, changed: now, created: now };
+        Node { body, mode, names: 1, times, read: false }
+    }
+}
 
 impl Default for System {
     fn default() -> System {
@@ -270,8 +386,82 @@ impl Default for System {
 impl System {
     /// An empty directory of mode 0700 is the current one; descriptors 0 to 2 are taken.
     pub fn new() -> System {
-        let root = Node { body: Body::Directory { entries: BTreeMap::new(), parent: ROOT }, mode: 0o700, names: 1 };
-        System { nodes: Nodes { root, others: Vec::new() }, pipes: Vec::new(), descriptions: Vec::new(), descriptors: BTreeMap::new(), current: ROOT, mask: 0o022 }
+        let root = Node::new(System::directory(ROOT), 0o700, BEFORE);
+        System {
+            nodes: Nodes { root, others: Vec::new() },
+            pipes: Vec::new(),
+            descriptions: Vec::new(),
+            descriptors: BTreeMap::new(),
+            current: ROOT,
+            mask: 0o022,
+            memory: memory::Memory::default(),
+            clock: START,
+        }
+    }
+    fn directory(parent: NodeId) -> Body {
+        Body::Directory { entries: BTreeMap::new(), parent, places: reader::Places::default() }
+    }
+
+    /// The time of a change: later than every one before.
+    fn now(&mut self) -> Time {
+        self.clock = Time(self.clock.0.saturating_add(1));
+        self.clock
+    }
+    /// A new moment starts.
+    pub fn tick(&mut self) {
+        self.clock = Time(self.clock.0.saturating_add(1).next_multiple_of(SECOND.unsigned_abs()));
+    }
+    /// Whether the time of access of something read is still to be written: macOS can do that by
+    /// itself at any moment, so what the next one shows is not certain.
+    pub fn is_unsettled(&self) -> bool {
+        self.nodes.iter().any(|(_, node)| node.read)
+    }
+    /// The system with every time as before the case: what is left when two are compared for all
+    /// else.
+    pub fn without_times(&self) -> System {
+        let mut plain = self.clone();
+        plain.clock = START;
+        for node in std::iter::once(&mut plain.nodes.root).chain(&mut plain.nodes.others) {
+            node.times = Times { accessed: BEFORE, modified: BEFORE, changed: BEFORE, created: BEFORE };
+            node.read = false;
+        }
+        plain
+    }
+    /// The clock.
+    pub fn clock(&self) -> Time {
+        self.clock
+    }
+    /// Something about these nodes changed.
+    fn changed(&mut self, ids: &[NodeId]) {
+        ids.iter().for_each(|&id| self.look(id));
+        let now = self.now();
+        for &id in ids {
+            self.nodes.get_mut(id).times.changed = now;
+        }
+    }
+    /// What these nodes hold changed.
+    fn modified(&mut self, ids: &[NodeId]) {
+        self.changed(ids);
+        for &id in ids {
+            let times = &mut self.nodes.get_mut(id).times;
+            times.modified = times.changed;
+        }
+    }
+    /// A node was read. Its time of access is only renewed when it is older than the last change.
+    fn accessed(&mut self, id: NodeId) {
+        let node = self.nodes.get_mut(id);
+        node.read |= node.times.accessed < node.times.modified;
+    }
+    /// The time of access of what was read is written at the next look at the node's times, at the
+    /// next change of it or at the last close of a description of it, whichever comes first, as
+    /// the time of that. (macOS also writes it by itself when it saves the node, at no set moment.)
+    fn look(&mut self, id: NodeId) {
+        if self.node(id).read {
+            let now = self.now();
+            let node = self.nodes.get_mut(id);
+            node.times.accessed = now;
+            node.read = false;
+        }
     }
 
     fn node(&self, id: NodeId) -> &Node {
@@ -281,23 +471,23 @@ impl System {
         // (every node belongs to the process's user)
         if owner_may(self.node(id).mode, want) { Ok(()) } else { Err(Errno::Acces) }
     }
-    fn entries(&self, id: NodeId) -> Answer<(&BTreeMap<Name, NodeId>, NodeId)> {
+    fn entries(&self, id: NodeId) -> Answer<(&BTreeMap<Name, Held>, NodeId)> {
         match &self.node(id).body {
-            Body::Directory { entries, parent } => Ok((entries, *parent)),
+            Body::Directory { entries, parent, .. } => Ok((entries, *parent)),
             Body::File(_) | Body::Link(_) => Err(Errno::NotDir),
         }
     }
     fn is_directory(&self, id: NodeId) -> bool {
         matches!(self.node(id).body, Body::Directory { .. })
     }
-    fn enter(&mut self, parent: NodeId, name: Name, node: NodeId) {
+    fn enter(&mut self, parent: NodeId, spelled: &str, node: NodeId) {
         if let Body::Directory { entries, .. } = &mut self.nodes.get_mut(parent).body {
-            entries.insert(name, node);
+            entries.insert(Name::new(spelled), Held { spelled: spelled.to_owned(), node });
         }
     }
-    fn remove(&mut self, parent: NodeId, name: &Name) {
+    fn remove(&mut self, parent: NodeId, spelled: &str) {
         if let Body::Directory { entries, .. } = &mut self.nodes.get_mut(parent).body {
-            entries.remove(name);
+            entries.remove(&Name::new(spelled));
         }
     }
 
@@ -330,8 +520,7 @@ impl System {
                 "." => (Last::Dots { up: false }, Some(at)),
                 ".." => (Last::Dots { up: true }, Some(parent)),
                 _ => {
-                    let name = Name::new(&name);
-                    let node = entries.get(&name).copied();
+                    let node = entries.get(&Name::new(&name)).map(|held| held.node);
                     (Last::Named(name), node)
                 }
             };
@@ -373,8 +562,9 @@ impl System {
             return Err(Errno::NoEnt);
         }
         self.permits(at.parent, WRITE)?;
-        let id = self.nodes.add(Node { body, mode, names: 1 });
-        self.enter(at.parent, name.clone(), id);
+        self.modified(&[at.parent]);
+        let id = self.nodes.add(Node::new(body, mode, self.clock));
+        self.enter(at.parent, name, id);
         Ok(id)
     }
 
@@ -412,7 +602,7 @@ impl System {
         let mut shown = flags & (3 | flag::SETTABLE | flag::CLOEXEC);
         let node = match found.node {
             None if flags & flag::CREAT == 0 || found.slash => return Err(Errno::NoEnt),
-            None => self.create(&found, Body::File(Vec::new()), mode & 0o777 & !self.mask)?,
+            None => self.create(&found, Body::File(File::default()), mode & 0o777 & !self.mask)?,
             Some(_) if exclusive => return Err(Errno::Exist),
             Some(id) => {
                 match self.node(id).body {
@@ -427,9 +617,7 @@ impl System {
                 self.permits(id, read | if write { WRITE } else { 0 })?;
                 if flags & flag::TRUNC != 0 {
                     shown |= flag::WAS_WRITTEN;
-                    if let Body::File(data) = &mut self.nodes.get_mut(id).body {
-                        data.clear();
-                    }
+                    self.resize(id, 0)?;
                 }
                 id
             }
@@ -442,6 +630,9 @@ impl System {
     pub fn close(&mut self, fd: i64) -> Answer<()> {
         let description = self.description(fd)?;
         description.holders = description.holders.saturating_sub(1);
+        if let (0, Target::Node(id)) = (description.holders, description.target) {
+            self.look(id);
+        }
         self.descriptors.retain(|&n, _| usize::try_from(fd) != Ok(n));
         Ok(())
     }
@@ -449,7 +640,7 @@ impl System {
     fn content(&self, target: Target) -> Answer<&[u8]> {
         match target {
             Target::Node(id) => match &self.node(id).body {
-                Body::File(data) => Ok(data),
+                Body::File(file) => Ok(&file.bytes),
                 Body::Directory { .. } => Err(Errno::IsDir),
                 Body::Link(_) => Err(Errno::Perm),
             },
@@ -463,13 +654,19 @@ impl System {
     fn put(&mut self, target: Target, offset: i64, bytes: &[u8]) -> Answer<()> {
         self.content(target)?;
         let from = usize::try_from(offset).ok().ok_or(Errno::Inval)?;
-        if let (Target::Node(id), false) = (target, bytes.is_empty())
-            && let Body::File(data) = &mut self.nodes.get_mut(id).body
-        {
-            data.resize(data.len().max(from.checked_add(bytes.len()).ok_or(Errno::Overflow)?), 0);
-            data.iter_mut().skip(from).zip(bytes).for_each(|(to, byte)| *to = *byte);
+        if let (Target::Node(id), false) = (target, bytes.is_empty()) {
+            if let Body::File(file) = &mut self.nodes.get_mut(id).body {
+                file.write(from, bytes)?;
+            }
+            self.modified(&[id]);
         }
         Ok(())
+    }
+    /// The time of access of what was read: at its end as well, unless no byte was asked for.
+    fn read_from(&mut self, target: Target, count: usize) {
+        if let (Target::Node(id), 1..) = (target, count) {
+            self.accessed(id);
+        }
     }
 
     /// read(2)
@@ -488,6 +685,7 @@ impl System {
         }
         let got = self.at(d.target, d.offset, count)?;
         self.description(fd)?.offset = d.offset.checked_add(distance(got.len())).ok_or(Errno::Overflow)?;
+        self.read_from(d.target, count);
         Ok(got)
     }
 
@@ -523,7 +721,9 @@ impl System {
         if offset < 0 {
             return Err(Errno::Inval);
         }
-        self.at(d.target, offset, count)
+        let got = self.at(d.target, offset, count)?;
+        self.read_from(d.target, count);
+        Ok(got)
     }
 
     /// pwrite(2)
@@ -556,8 +756,9 @@ impl System {
 
     fn resize(&mut self, id: NodeId, size: i64) -> Answer<()> {
         let size = usize::try_from(size).ok().ok_or(Errno::Inval)?;
-        if let Body::File(data) = &mut self.nodes.get_mut(id).body {
-            data.resize(size, 0);
+        if let Body::File(file) = &mut self.nodes.get_mut(id).body {
+            file.resize(size);
+            self.modified(&[id]);
         }
         Ok(())
     }
@@ -588,25 +789,58 @@ impl System {
 
     fn show(&self, id: NodeId) -> Stat {
         let node = self.node(id);
-        match &node.body {
-            Body::File(data) => Stat { mode: 0o100_000 | node.mode, links: u64::from(node.names), size: length(data.len()) },
-            Body::Link(to) => Stat { mode: 0o120_000 | node.mode, links: u64::from(node.names), size: length(to.len()) },
-            Body::Directory { entries, .. } => {
-                let n = length(entries.len());
-                Stat { mode: 0o040_000 | node.mode, links: n.saturating_add(2), size: n.saturating_mul(32).saturating_add(64) }
-            }
-        }
+        let (kind, links) = match &node.body {
+            Body::File(_) => (0o100_000, u64::from(node.names)),
+            Body::Link(_) => (0o120_000, u64::from(node.names)),
+            Body::Directory { entries, .. } => (0o040_000, length(entries.len()).saturating_add(2)),
+        };
+        let (size, blocks) = match &node.body {
+            Body::File(file) => (length(file.bytes.len()), length(file.blocks.len()).saturating_mul(8)),
+            Body::Link(to) => (length(to.len()), 0),
+            Body::Directory { .. } => (links.saturating_mul(32), 0),
+        };
+        Stat { mode: kind | node.mode, links, size, blocks }
     }
     /// stat(2) and lstat(2)
-    pub fn stat(&self, path: &str, follow: bool) -> Answer<Stat> {
-        Ok(self.show(self.existing(path, follow)?))
+    pub fn stat(&mut self, path: &str, follow: bool) -> Answer<Stat> {
+        let id = self.existing(path, follow)?;
+        self.look(id);
+        Ok(self.show(id))
+    }
+    /// The times lstat(2) shows.
+    pub fn times(&mut self, path: &str) -> Answer<Times> {
+        let id = self.existing(path, false)?;
+        self.look(id);
+        Ok(self.node(id).times)
     }
     /// fstat(2)
     pub fn fstat(&mut self, fd: i64) -> Answer<Stat> {
         match self.description(fd)?.target {
-            Target::Node(id) => Ok(self.show(id)),
-            pipe @ (Target::PipeRead(_) | Target::PipeWrite(_)) => Ok(Stat { mode: 0o010_660, links: 0, size: length(self.content(pipe)?.len()) }),
+            Target::Node(id) => {
+                self.look(id);
+                Ok(self.show(id))
+            }
+            pipe @ (Target::PipeRead(_) | Target::PipeWrite(_)) => Ok(Stat { mode: 0o010_660, links: 0, size: length(self.content(pipe)?.len()), blocks: 0 }),
         }
+    }
+    /// utimes(2), with the times or for now
+    pub fn utimes(&mut self, path: &str, to: Option<[i64; 4]>) -> Answer<()> {
+        let id = self.existing(path, true)?;
+        self.set_times(id, to)
+    }
+    fn set_times(&mut self, id: NodeId, to: Option<[i64; 4]>) -> Answer<()> {
+        let set = match to {
+            Some([a, a_micro, m, m_micro]) => Some((Time::of(a, a_micro), Time::of(m, m_micro))),
+            None => None,
+        };
+        let now = self.now();
+        let (accessed, modified) = set.unwrap_or((now, now));
+        let node = self.nodes.get_mut(id);
+        node.read = false;
+        // (what was changed before it was made was made then)
+        let created = node.times.created.min(modified);
+        node.times = Times { accessed, modified, changed: now, created };
+        Ok(())
     }
 
     /// dup(2), and fcntl's F_DUPFD from a lowest number on
@@ -695,6 +929,7 @@ impl System {
             return Err(Errno::Perm);
         }
         self.nodes.get_mut(id).mode = mode & 0o7777;
+        self.changed(&[id]);
         Ok(())
     }
     /// access(2)
@@ -708,8 +943,7 @@ impl System {
         if found.node.is_some() {
             return Err(Errno::Exist);
         }
-        let body = Body::Directory { entries: BTreeMap::new(), parent: found.parent };
-        self.create(&found, body, mode & 0o777 & !self.mask)?;
+        self.create(&found, System::directory(found.parent), mode & 0o777 & !self.mask)?;
         Ok(())
     }
     /// symlink(2)
@@ -746,9 +980,11 @@ impl System {
         }
         self.permits(found.parent, WRITE)?;
         if let Last::Named(name) = found.last {
-            self.enter(found.parent, name, id);
+            self.enter(found.parent, &name, id);
             let names = &mut self.nodes.get_mut(id).names;
             *names = names.saturating_add(1);
+            self.modified(&[found.parent]);
+            self.changed(&[id]);
         }
         Ok(())
     }
@@ -764,6 +1000,8 @@ impl System {
         self.remove(found.parent, &name);
         let names = &mut self.nodes.get_mut(id).names;
         *names = names.saturating_sub(1);
+        self.modified(&[found.parent]);
+        self.changed(&[id]);
         Ok(())
     }
     /// rmdir(2)
@@ -779,11 +1017,39 @@ impl System {
         // (what ".." names holds the directory it was reached from)
         let Last::Named(name) = found.last else { return Err(Errno::NotEmpty) };
         if !empty {
+            // (it was read to find that out)
+            self.accessed(id);
             return Err(Errno::NotEmpty);
         }
         self.remove(found.parent, &name);
         self.nodes.get_mut(id).names = 0;
+        self.modified(&[found.parent]);
         Ok(())
+    }
+
+    /// futimes(2)
+    pub fn futimes(&mut self, fd: i64, to: [i64; 4]) -> Answer<()> {
+        match self.description(fd)?.target {
+            Target::Node(id) => self.set_times(id, Some(to)),
+            Target::PipeRead(_) | Target::PipeWrite(_) => Err(Errno::Inval),
+        }
+    }
+    /// The times fstat(2) shows.
+    pub fn ftimes(&mut self, fd: i64) -> Answer<Times> {
+        match self.description(fd)?.target {
+            Target::Node(id) => {
+                self.look(id);
+                Ok(self.node(id).times)
+            }
+            Target::PipeRead(_) | Target::PipeWrite(_) => Err(Errno::BadF),
+        }
+    }
+    /// fsync(2)
+    pub fn fsync(&mut self, fd: i64) -> Answer<()> {
+        match self.description(fd)?.target {
+            Target::Node(_) => Ok(()),
+            Target::PipeRead(_) | Target::PipeWrite(_) => Err(Errno::NotSup),
+        }
     }
 
     /// what ".." names in a directory; anything else is its own
@@ -840,6 +1106,7 @@ impl System {
         }
         if let Some(over) = target.node {
             if over == id {
+                // (another spelling of the name is a change of it)
                 return Ok(());
             }
             if self.entries(over).is_ok_and(|(entries, _)| !entries.is_empty()) {
@@ -847,9 +1114,12 @@ impl System {
             }
             let names = &mut self.nodes.get_mut(over).names;
             *names = names.saturating_sub(1);
+            self.changed(&[over]);
         }
         self.remove(source.parent, old);
-        self.enter(target.parent, new.clone(), id);
+        self.enter(target.parent, new, id);
+        self.modified(&[source.parent, target.parent]);
+        self.changed(&[id]);
         if let Body::Directory { parent, .. } = &mut self.nodes.get_mut(id).body {
             *parent = target.parent;
         }
@@ -861,18 +1131,18 @@ impl System {
         let mut names = BTreeMap::from([(ROOT, 1_u16)]);
         for (id, node) in self.nodes.iter() {
             let at = id.0;
-            let Body::Directory { entries, parent } = &node.body else { continue };
+            let Body::Directory { entries, parent, .. } = &node.body else { continue };
             if node.names == 0 && !entries.is_empty() {
                 return Err(format!("the removed directory {at} has entries"));
             }
             if node.names > 0 && !self.within(id, ROOT) {
                 return Err(format!("the directory {at} is not below the root"));
             }
-            if node.names > 0 && id != ROOT && !self.entries(*parent).is_ok_and(|(e, _)| e.values().any(|&n| n == id)) {
+            if node.names > 0 && id != ROOT && !self.entries(*parent).is_ok_and(|(e, _)| e.values().any(|held| held.node == id)) {
                 return Err(format!("the parent of the directory {at} does not hold it"));
             }
-            for &held in entries.values() {
-                let count = names.entry(held).or_default();
+            for held in entries.values() {
+                let count = names.entry(held.node).or_default();
                 *count = count.saturating_add(1);
             }
         }
@@ -880,6 +1150,14 @@ impl System {
             let held = names.get(&id).copied().unwrap_or(0);
             if node.names != held {
                 return Err(format!("the node {} counts {} names and has {held}", id.0, node.names));
+            }
+            if node.times.created > node.times.modified || node.times.changed > self.clock {
+                return Err(format!("the node {} was changed before it was made, or is yet to be: {:?}", id.0, node.times));
+            }
+            if let Body::File(File { bytes, blocks }) = &node.body
+                && blocks.last().is_some_and(|&last| last >= bytes.len().div_ceil(BLOCK))
+            {
+                return Err(format!("the file {} has a block after its end", id.0));
             }
         }
         for (at, d) in self.descriptions.iter().enumerate() {

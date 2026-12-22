@@ -1,6 +1,6 @@
 //! A case file through the model: the words of its lines, and the executor's output (README.md).
 use crate::load::{self, End, Refusal};
-use crate::model::{Answer, Stat, System};
+use crate::model::{Answer, List, Placed, START, Seen, Stat, System, Time, Times};
 
 /// A line no executor can run: its number.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -36,8 +36,53 @@ fn counted(bytes: &[u8]) -> String {
 fn stat(s: Stat) -> String {
     format!("0 mode 0{:o} links {} size {}", s.mode, s.links, s.size)
 }
+fn space(s: Stat) -> String {
+    format!("0 size {} blocks {} of 4096 flags 0", s.size, s.blocks)
+}
 fn done(_: ()) -> String {
     "0".to_owned()
+}
+/// A time as the number of the moment it is in, or itself when only a case can have set it.
+fn time(t: Time, clock: Time) -> String {
+    let (seconds, nanoseconds) = t.parts();
+    if seconds < 978_307_200 || t > clock {
+        format!("={seconds}.{nanoseconds}")
+    } else if t < START {
+        "old".to_owned()
+    } else {
+        seconds.saturating_sub(START.parts().0).to_string()
+    }
+}
+fn times(t: Times, clock: Time) -> String {
+    let [a, m, c, b] = [t.accessed, t.modified, t.changed, t.created].map(|t| time(t, clock));
+    format!("0 a {a} m {m} c {c} b {b}")
+}
+fn list(s: &mut System, fd: i64, l: List) -> String {
+    let mut shown = format!("{} at {}", l.entries.iter().fold(0_usize, |n, e| n.saturating_add(e.length)), l.position);
+    let known = if s.look_through(fd, &l).is_ok() { "same" } else { "gone" };
+    for e in l.entries {
+        shown.push_str(&format!(" [{} 0 {} {} {known}]", e.length, e.kind, e.name));
+    }
+    if let Some(end) = l.end {
+        shown.push_str(&format!(" flags {}", u8::from(end)));
+    }
+    shown
+}
+fn placed(p: Placed) -> String {
+    match p {
+        // (what is far from the region is not told)
+        Placed::At(at) if (-0x4_0000..0x4_0000).contains(&at) => at.to_string(),
+        Placed::At(_) => "elsewhere".to_owned(),
+        Placed::Nowhere => "null".to_owned(),
+    }
+}
+fn pages(seen: &[Seen]) -> String {
+    let one = |s: &Seen| match s {
+        Seen::Nothing => "-".to_owned(),
+        Seen::Read(byte) => format!("r{byte}"),
+        Seen::Written(byte) => format!("w{byte}"),
+    };
+    seen.iter().map(one).collect::<Vec<_>>().join(" ")
 }
 
 /// What one call answers, as the executor prints it after the call's name; None for a line that
@@ -75,6 +120,36 @@ pub fn call(system: &mut System, words: &[&str]) -> Option<Answer<String>> {
         ["stat", p] => s.stat(text(p), true).map(stat),
         ["lstat", p] => s.stat(text(p), false).map(stat),
         ["fstat", fd] => s.fstat(n(fd)?).map(stat),
+        ["space", p] => s.stat(text(p), false).map(space),
+        ["times", p] => s.times(text(p)).map(|t| times(t, s.clock())),
+        ["ftimes", fd] => s.ftimes(n(fd)?).map(|t| times(t, s.clock())),
+        ["touch", p] => s.utimes(text(p), None).map(done),
+        ["utimes", p, a, am, m, mm] => s.utimes(text(p), Some([n(a)?, n(am)?, n(m)?, n(mm)?])).map(done),
+        ["futimes", fd, a, am, m, mm] => s.futimes(n(fd)?, [n(a)?, n(am)?, n(m)?, n(mm)?]).map(done),
+        ["fsync", fd] => s.fsync(n(fd)?).map(done),
+        ["list", fd, c] => {
+            let fd = n(fd)?;
+            s.list(fd, count(c)?).map(|l| list(s, fd, l))
+        }
+        ["mmap", at, size, protection, flags, fd, offset] => s.mmap(n(at)?, n(size)?, n(protection)?, n(flags)?, n(fd)?, n(offset)?).map(placed),
+        ["munmap", at, size] => s.munmap(n(at)?, n(size)?).map(done),
+        ["mprotect", at, size, protection] => s.mprotect(n(at)?, n(size)?, n(protection)?).map(done),
+        ["msync", at, size, flags] => s.msync(n(at)?, n(size)?, n(flags)?).map(done),
+        ["fill", fd, at, c, offset] => {
+            let (fd, at, count) = (n(fd)?, n(at)?, count(c)?);
+            if s.is_copy_of_itself(fd, at, count) {
+                return None;
+            }
+            s.pread_to(fd, at, count, n(offset)?).map(|n| n.to_string())
+        }
+        ["spill", fd, at, c, offset] => {
+            let (fd, at, count) = (n(fd)?, n(at)?, count(c)?);
+            if s.is_copy_of_itself(fd, at, count) {
+                return None;
+            }
+            s.pwrite_from(fd, at, count, n(offset)?).map(|n| n.to_string())
+        }
+        ["pages"] => Ok(pages(&s.pages(16))),
         _ => return None,
     })
 }
@@ -131,6 +206,12 @@ pub fn suite(cases: &str) -> Result<String, BadLine> {
                 out.push_str(&format!("case {name}\n"));
             }
             ["end"] => out.push_str("end\n"),
+            // (a case looks at what it read before the moment ends, README.md)
+            ["tick"] if system.is_unsettled() => return Err(BadLine(at)),
+            ["tick"] => {
+                system.tick();
+                out.push_str("tick\n");
+            }
             ["file" | "at", ..] => fill(&mut file, &words).ok_or(BadLine(at))?,
             ["run"] => out.push_str(&format!("run {}\n", execute(&file).ok_or(BadLine(at))?)),
             [name, ..] => match call(&mut system, &words).ok_or(BadLine(at))? {

@@ -17,6 +17,7 @@ use sha2::{Digest, Sha256};
 /// (workflow, the command a `run` of it holds)
 pub const COMMANDS: &[(&str, &str)] = &[
     (".github/workflows/macos.yml", "diff -ru mac/golden ref"),
+    (".github/workflows/macos.yml", "diff \"ref/$n/stdout.txt\" \"again/$n/stdout.txt\""),
     (".github/workflows/test.yml", "cargo test --locked --release -p kikizake-mac"),
     (".github/workflows/formal.yml", "cargo kani -p kikizake-mac"),
 ];

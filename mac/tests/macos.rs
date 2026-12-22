@@ -35,3 +35,14 @@ fn a_line_that_is_no_call_is_refused() {
         assert_eq!(run::suite(&format!("case x\n{bad}\nend\n")), Err(run::BadLine(2)), "{bad}");
     }
 }
+
+/// Cases whose answer is a matter of luck, or that never end (both were sent to a Mac once).
+#[test]
+fn a_case_macos_cannot_answer_is_refused() {
+    let read = "case x\nopen a 0x202 0644\nwrite 3 hello\npread 3 5 0\n";
+    assert_eq!(run::suite(&format!("{read}tick\nend\n")), Err(run::BadLine(5)));
+    assert!(run::suite(&format!("{read}ftimes 3\ntick\nend\n")).is_ok());
+    let mapped = "case x\nopen a 0x202 0644\nwrite 3 hello\nopen b 0x202 0644\nmmap 0 4096 3 0x11 3 0\n";
+    assert_eq!(run::suite(&format!("{mapped}fill 3 0 5 0\nend\n")), Err(run::BadLine(6)));
+    assert!(run::suite(&format!("{mapped}fill 4 0 5 0\nend\n")).is_ok());
+}
