@@ -3,6 +3,7 @@
 #include "gdipbmp.h"
 #include "placefont.h"
 #include "varq.h"
+#include "evenq.h"
 IMPORT DWORD WINAPI GdipCreateSolidFill(DWORD color, GPOBJ *made);
 IMPORT DWORD WINAPI GdipDrawString(GPOBJ graphics, const U16 *text, int length, GPOBJ font, const REAL *rect, GPOBJ format, GPOBJ brush);
 #define W 1000
@@ -20,5 +21,5 @@ static void go(const char*n,GPOBJ f,const U16*s,int y0,int slope,int hint,DWORD 
  end_line();}
 void entry(void){DWORD token;out=GetStdHandle(STD_OUTPUT_HANDLE);token=gp_start();
  GdipCreateBitmapFromScan0(W,H,W*4,0x26200a,(PIXEL_BYTE*)px,&image);GdipGetImageGraphicsContext(image,&graphics);GdipSetPageUnit(graphics,2);GdipCreateSolidFill(0xff000000,&brush);
- go("v5",family_of(V5,sizeof V5),u"abcdfa",20,0,1,0);go("v0",family_of(V0,sizeof V0),u"abcdfa",20,0,1,0);go("v1",family_of(V1,sizeof V1),u"abcdfa",20,0,1,0);go("v2",family_of(V2,sizeof V2),u"abcdfa",20,0,1,0);go("v3",family_of(V3,sizeof V3),u"abcdfa",20,0,1,0);go("v4",family_of(V4,sizeof V4),u"abcdfa",20,0,1,0);
- GdiplusShutdown(token);gp_flush();ExitProcess(42);}
+GPOBJ a=family_of(V0,sizeof V0),b=family_of(V1,sizeof V1),e=family_of(EVEN0,sizeof EVEN0);
+ go("a-xa",a,u"xa",20,0,1,0); go("a-xx",a,u"xx",20,0,1,0); go("a-aa",a,u"aa",20,0,1,0); go("a-xaaaaaaa",a,u"xaaaaaaa",20,0,1,0); go("a-xxxxxxxx",a,u"xxxxxxxx",20,0,1,0); go("b-xa",b,u"xa",20,0,1,0); go("b-xx",b,u"xx",20,0,1,0); go("b-aa",b,u"aa",20,0,1,0); go("b-xaaaaaaa",b,u"xaaaaaaa",20,0,1,0); go("b-xxxxxxxx",b,u"xxxxxxxx",20,0,1,0);go("e-xx",e,u"xx",20,0,1,0); GdiplusShutdown(token);gp_flush();ExitProcess(42);}
