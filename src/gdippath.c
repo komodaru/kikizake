@@ -166,8 +166,8 @@ static void from_whole(const unsigned char *types, int count, int fill) {
 }
 
 static void whole_points(void) {
-    static const unsigned char LINES[4] = {0x33, 1, 1, 0x81};
-    static const unsigned char SHORT[4] = {0, 3, 3, 1};
+    static const unsigned char LINES[4] = {0x20, 1, 1, 0x81};
+    static const unsigned char SHORT[4] = {0x33, 1, 1, 1};
     int count;
     for (count = -1; count < 5; count++) {
         from_whole(LINES, count, 1);
