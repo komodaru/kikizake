@@ -1,7 +1,7 @@
 //! Independent finite checks of Direct3D 9 texture stages.
 
 use kikizake::case::checked_cases;
-use kikizake::model::d3d9draw::{AlphaRule, SetKey, StageDesc, Step, stage_plan, tci_slots};
+use kikizake::model::d3d9draw::{AlphaRule, SetKey, StageDesc, Step, Stray, stage_plan, stray, tci_slots};
 use kikizake::{model::run_case, spec};
 
 fn dump(commands: &str) -> Vec<String> {
@@ -218,4 +218,48 @@ fn bump_displacement_and_luminance_apply_to_the_next_stage() {
         }
     }
     assert!(spec::take().contains("D3D9.STAGE.BUMP"));
+}
+
+/// Every chain of three stages, each off or on with any generation mode, any of three sets and a
+/// texture matrix or none, against vertices of 0 to 2 sets. The oracle looks at the chain as a
+/// word of letters, one a stage: what Direct3D 8 leaves where a stage reads a set that is not there.
+#[test]
+fn lacking_sets_read_what_the_first_working_stage_leaves() {
+    let on: Vec<SetKey> = (0..5u32)
+        .flat_map(|mode| (0..3).flat_map(move |set| [None, Some((2, 0))].map(|xform| SetKey { tci: mode << 16 | set, xform })))
+        .collect();
+    let choices: Vec<Option<SetKey>> = std::iter::once(None).chain(on.into_iter().map(Some)).collect();
+    for count in 0..3 {
+        // g: generates, m: a set the vertex has, through a matrix, p: anything else, x: off
+        let letter = |c: &Option<SetKey>| match c {
+            None => 'x',
+            Some(k) if k.tci >= 0x10000 => 'g',
+            Some(k) if k.xform.is_some() && k.tci < count => 'm',
+            Some(_) => 'p',
+        };
+        for a in &choices {
+            for b in &choices {
+                for c in &choices {
+                    let chain = [a, b, c];
+                    let word: String = chain.map(letter).iter().take_while(|l| **l != 'x').collect();
+                    let expected = match word.trim_start_matches('p').chars().next() {
+                        None => Stray::Zero,
+                        Some('g') if !word.starts_with('g') => {
+                            let at = word.len() - word.trim_start_matches('p').len();
+                            Stray::Made(at, chain[at].unwrap())
+                        }
+                        Some(_) => Stray::First,
+                    };
+                    let mut keys = [SetKey::default(); 8];
+                    let mut cops = [1; 8];
+                    for (at, key) in chain.iter().enumerate() {
+                        if let Some(key) = key {
+                            (keys[at], cops[at]) = (*key, 4);
+                        }
+                    }
+                    assert_eq!(stray(keys, cops, count), expected, "{chain:?} on {count} sets");
+                }
+            }
+        }
+    }
 }
