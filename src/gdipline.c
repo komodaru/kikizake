@@ -192,7 +192,7 @@ static void gradient_i(const int *points, int wrap, BOOL all) {
 static const int WRAPS[8] = {0, 1, 2, 3, 4, 5, -1, 0x7fffffff};
 
 static void from_points(void) {
-    static const REAL POINTS[34][4] = {
+    static const REAL POINTS[57][4] = {
         {0, 0, 0x42c80000, 0},                          /* 横 */
         {0, 0, 0, 0x42c80000},                          /* 縦 */
         {0x42c80000, 0, 0, 0},
@@ -227,6 +227,29 @@ static void from_points(void) {
         {0, 0, INFINITY_BITS, INFINITY_BITS},
         {0xff7fffff, 0, 0x7f7fffff, 0},
         {0x60000000, 0x60000000, 0xe0000000, 0},
+        {0x41200000, 0x41a00000, 0x4120000b, 0x41a00000}, /* 近い点の前後 */
+        {0x41200000, 0x41a00000, 0x4120000c, 0x41a00000},
+        {0x41200000, 0x41a00000, 0x4120000d, 0x41a00000},
+        {0x41200000, 0x41a00000, 0x4120000e, 0x41a00000},
+        {0x41200000, 0x41a00000, 0x4120000c, 0x41a00006},
+        {0x41200000, 0x41a00000, 0x4120000c, 0x41a00007},
+        {0x41200000, 0, 0x41200000, 0x35000000},
+        {0x41200000, 0, 0x41200000, 0x33000000},
+        {0x41200000, 0x35000000, 0x41200000, 0},
+        {0x41200000, 0x35800000, 0x41200000, 0},
+        {0x41200000, 0x36000000, 0x41200000, 0},
+        {0, 0, 0x33000000, 0},
+        {0, 0, 0x35000000, 0},
+        {0x35000000, 0, 0, 0},
+        {0x35a00000, 0, 0, 0},
+        {0x35000000, 0, 0x35000001, 0},
+        {0x35000000, 0, 0x35800000, 0},
+        {0xc1200000, 0, 0xc1200008, 0},
+        {0xc1200000, 0, 0xc1200010, 0},
+        {0x4e000000, 0, 0x4e000008, 0},
+        {0x4e000000, 0, 0x4e00000c, 0},
+        {NOT_A_NUMBER, 0, NOT_A_NUMBER, 0},
+        {INFINITY_BITS, 0, INFINITY_BITS, 0},
     };
     static const int WHOLE[12][4] = {
         {0, 0, 100, 0}, {0, 0, 0, 100}, {100, 0, 0, 0}, {0, 100, 0, 0}, {1, 1, 100, 100}, {7, -3, -20, 41},
@@ -235,13 +258,20 @@ static void from_points(void) {
     REAL random[4];
     DWORD i;
     DWORD j;
-    for (i = 0; i < 34; i++) {
+    for (i = 0; i < 57; i++) {
         gradient(POINTS[i], 0, FALSE);
     }
     for (i = 0; i < 80; i++) {
         for (j = 0; j < 4; j++) {
             random[j] = random_real(i < 60 ? 124 : 100, i < 60 ? 136 : 150);
         }
+        gradient(random, 0, FALSE);
+    }
+    for (i = 0; i < 40; i++) {                          /* 隣り合う点 */
+        random[0] = random_real(120, 140);
+        random[1] = random_real(120, 140);
+        random[2] = random[0] + (random_real(1, 2) >> 5 & 15u);
+        random[3] = random[1] + (random_real(1, 2) >> 9 & 15u);
         gradient(random, 0, FALSE);
     }
     for (i = 0; i < 12; i++) {
@@ -334,6 +364,26 @@ static void with_angle_i(const int *rect, REAL angle, BOOL scalable, int wrap, B
     made(status, brush, all);
 }
 
+/* 大きい角。360 で割った商が INT に入らないと Windows は大きいまま sin と cos に渡す。 */
+#define FAR_ANGLES 48u
+static const REAL FAR_ANGLE[FAR_ANGLES] = {
+    0x51b40000, 0x52340000, 0x52b40000, 0x53340000, 0x53b40000, 0x54340000, 0x54b40000, 0x55340000,
+    0x55b40000, 0x56340000, 0x56b40000, 0x57340000, 0x57b40000, 0x58340000, 0x58b40000, 0x59340000,
+    0x59b40000, 0x5a340000, 0x5ab40000, 0x5b340000, 0x5bb40000, 0x5c340000, 0x5cb40000, 0x5d340000,
+    0x5db40000, 0x5e340000, 0x5eb40000, 0x5f340000, 0x5fb40000, 0x60340000, 0xd4b40000, 0xd8b40000,
+    0xdbb40000, 0x4b1f8fb2, 0x4bc944d3, 0x5361972c, 0x5398348d, 0x4b189680, 0x4cbebc20, 0x4e6e6b28,
+    0x501502f9, 0x51ba43b7, 0x5330f388, 0x53359b9f, 0x5368d4a5, 0x551184e7, 0xce6e6b28, 0xd368d4a5,
+};
+/* 整数にすると丸まる長方形。 */
+static const REAL ROUNDED[6][4] = {
+    {0x3f000000, 0x3fc00000, 0x40200000, 0x3effffff},
+    {0xbf000000, 0xbfc00000, 0x40200000, 0x3f000001},
+    {0xbf000001, 0xc0200000, 0x4effffff, 0x4b000001},
+    {0x4f000000, 0xcf000000, 0x40000000, 0x40000000},
+    {0xcf000001, 0x7149f2ca, 0x4f000000, 0x3f000000},
+    {NOT_A_NUMBER, INFINITY_BITS, 0x5f000000, 0x40400000},
+};
+
 static void from_rects(void) {
     static const REAL ANGLES[22] = {
         0,          0x41f00000, 0x42340000, 0x42b3ffff, 0x42b40000, 0x42b40001, 0x43070000, 0x43340000, 0x43610000, 0x43870000, 0x439d8000,
@@ -352,6 +402,12 @@ static void from_rects(void) {
                 with_angle(RECT[i], ANGLES[j], TRUE, 0, FALSE);
             }
         }
+    }
+    for (i = 0; i < FAR_ANGLES; i++) {
+        with_angle(RECT[0], FAR_ANGLE[i], FALSE, 0, FALSE);
+    }
+    for (i = 0; i < 6; i++) {
+        with_mode(ROUNDED[i], 0, 0, TRUE);
     }
     for (i = 0; i < 60; i++) {
         REAL rect[4];
@@ -437,17 +493,18 @@ static void preset(GPOBJ brush, const DWORD *color, const REAL *place, int count
     end_line();
 }
 
-/* 溜めの長さごとの読み出し。 */
-static void lengths(const char *name, GPOBJ brush, BOOL colors) {
+/* 溜めの長さごとの読み出し。色の並びは、Windows が確保したままの内容を写す所を書かない: 並びを持たない筆の色と、並びより後。 */
+static void lengths(const char *name, GPOBJ brush, int held) {
     int count;
-    DWORD i;
+    int i;
     for (count = -1; count < 6; count++) {
+        DWORD status;
         clear();
         say(name);
         say(" ");
         say_hex((DWORD)count);
         say("=");
-        if (!colors) {
+        if (held == 0) {
             say_status(GdipGetLineBlend(brush, factors, places, count));
             say_words(factors, 5);
             say(" /");
@@ -455,13 +512,22 @@ static void lengths(const char *name, GPOBJ brush, BOOL colors) {
             clear();
         }
         say(" ");
-        say_status(GdipGetLinePresetBlend(brush, factors, places, count));
+        status = GdipGetLinePresetBlend(brush, factors, places, count);
+        say_status(status);
         for (i = 0; i < 5; i++) {
+            BOOL written = status == 0 || held == 0;
             say(" ");
-            say_hex(factors[i]);
+            if (i >= count || !written || i < held) {
+                say_hex(factors[i]);
+            }
         }
         say(" /");
-        say_words(places, 5);
+        for (i = 0; i < 5; i++) {
+            say(" ");
+            if (i >= count || status != 0 || i < held) {
+                say_hex(places[i]);
+            }
+        }
         end_line();
     }
 }
@@ -469,7 +535,7 @@ static void lengths(const char *name, GPOBJ brush, BOOL colors) {
 static void blends(void) {
     static const REAL FACTORS[4] = {0x3f000000, NOT_A_NUMBER, 0xbf800000, 0x40000000};
     static const DWORD COLORS[4] = {0x11223344, 0xff00ff00, 0, 0xffffffff};
-    static const REAL PLACES[14][4] = {
+    static const REAL PLACES[26][4] = {
         {0, 0x3e800000, 0x3f000000, ONE},
         {0, ONE, ONE, ONE},
         {0x80000000, 0x3f000000, 0x3f000000, ONE},
@@ -484,31 +550,43 @@ static void blends(void) {
         {0, 0x3f000000, 0x3f000000, 0x3f800001},
         {NOT_A_NUMBER, 0x3f000000, 0x3f000000, ONE},
         {0, 0x3f000000, 0x3f000000, NOT_A_NUMBER},
+        {0x34000001, 0x3f000000, 0x3f000000, ONE},
+        {0x35000000, 0x3f000000, 0x3f000000, ONE},
+        {0x358637bd, 0x3f000000, 0x3f000000, ONE},
+        {0x3dcccccd, 0x3f000000, 0x3f000000, ONE},
+        {0xb4000001, 0x3f000000, 0x3f000000, ONE},
+        {0xbf000000, 0x3f000000, 0x3f000000, ONE},
+        {0, 0x3f000000, 0x3f000000, 0x3f7ffffd},
+        {0, 0x3f000000, 0x3f000000, 0x3f7ffff0},
+        {0, 0x3f000000, 0x3f000000, 0x3f700000},
+        {0, 0x3f000000, 0x3f000000, 0x3f800002},
+        {0, 0x3f000000, 0x3f000000, 0x40000000},
+        {0, 0x3f000000, 0x3f000000, 0},
     };
     static const REAL SPOTS[14] = {0, ONE, 0x3f000000, 0x3e99999a, 0x3f7fffff, 0x34000000, 0x33ffffff, 0x80000000, 0xb3800000, 0xbf000000, 0x3f800001, 0x40000000, NOT_A_NUMBER, 0x3f7ffffd};
     GPOBJ brush = plain();
     DWORD i;
     DWORD j;
     int count;
-    lengths("get.none", brush, FALSE);
+    lengths("get.none", brush, 0);
     for (count = -1; count < 5; count++) {
         blend(brush, FACTORS, PLACES[0], count);
         preset(brush, COLORS, PLACES[0], count);
         blend(brush, FACTORS, PLACES[1], count);
         preset(brush, COLORS, PLACES[1], count);
     }
-    for (i = 0; i < 14; i++) {
+    for (i = 0; i < 26; i++) {
         blend(brush, FACTORS, PLACES[i], 4);
         preset(brush, COLORS, PLACES[i], 4);
         blend(brush, FACTORS, PLACES[i], 1);
         preset(brush, COLORS, PLACES[i], 1);
     }
     GdipSetLineBlend(brush, FACTORS, PLACES[0], 4);
-    lengths("get.blend", brush, FALSE);
+    lengths("get.blend", brush, 0);
     GdipSetLinePresetBlend(brush, COLORS, PLACES[0], 4);
-    lengths("get.preset", brush, TRUE);
+    lengths("get.preset", brush, 4);
     GdipSetLineBlend(brush, FACTORS, PLACES[0], 1);
-    lengths("get.one", brush, FALSE);
+    lengths("get.one", brush, 0);
     for (i = 0; i < 14; i++) {
         for (j = 0; j < 14; j++) {
             if (i < 2 || j < 2 || i == j) {
