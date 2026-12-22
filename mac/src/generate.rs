@@ -223,6 +223,15 @@ fn descriptors() -> String {
     for (what, lines) in shared {
         o.case(what, lines.iter().copied());
     }
+    // every descriptor taken (the executor may have 64): 62 and 63 are left free, then one, then none
+    let taken = std::iter::once("open a 0x202 0644").chain(std::iter::repeat_n("dup 3", 58));
+    let last = [
+        "fcntl 3 0 62", "close 62", "fcntl 3 0 63", "fcntl 3 0 63", "fcntl 3 0 64", "dup2 3 63", "dup2 3 64", "dup2 3 62", "close 62",
+        "pipe", "fstat 62", "dup 9", "pipe", "dup 3", "dup 64", "dup 100", "fcntl 3 0 0", "fcntl 3 0 64", "fcntl 3 67 0", "dup2 3 5",
+        "open a 0 0", "open b 0 0", "open b 0x201 0644", "open b 3 0", "open b 0x100200 0", "open '' 0 0", "lstat b", "close 40", "open b 0x201 0644", "fstat 40",
+    ];
+    o.case("table-full", taken.chain(last));
+    o.case("close-on-exec", ["open a 0x1000202 0644", "fcntl 3 2 2", "fcntl 3 1 0", "fcntl 3 2 3", "fcntl 3 1 0", "fcntl 3 2 0", "fcntl 3 1 0"]);
     o.0
 }
 

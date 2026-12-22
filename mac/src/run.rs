@@ -57,10 +57,7 @@ pub fn call(system: &mut System, words: &[&str]) -> Option<Answer<String>> {
         ["chmod", p, m] => s.chmod(text(p), mode(m)?).map(done),
         ["access", p, w] => s.access(text(p), n(w)?).map(done),
         ["dup", fd] => s.dup(n(fd)?, 0, false).map(|n| n.to_string()),
-        ["pipe"] => {
-            let (read, write) = s.pipe();
-            Ok(format!("{read} {write}"))
-        }
+        ["pipe"] => s.pipe().map(|(read, write)| format!("{read} {write}")),
         ["symlink", to, p] => s.symlink(text(to), text(p)).map(done),
         ["readlink", p, c] => s.readlink(text(p), count(c)?).map(|b| counted(&b)),
         ["umask", m] => Ok(s.umask(mode(m)?).to_string()),

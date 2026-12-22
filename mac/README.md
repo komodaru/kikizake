@@ -16,17 +16,18 @@ cases/<suite>.txt ──► runner/sys.c (a static Mach-O, no dyld, no libSystem
 |---|---|---|
 | open | 6,720 | 30 kinds of name × every combination of O_CREAT, O_EXCL, O_TRUNC, the access mode and seven sets of other flags |
 | names | 2,400 | every call that takes a name on every kind of name; rename and link on every pair |
-| descriptors | 639 | every descriptor call on 12 kinds of descriptor; what descriptors share |
+| descriptors | 641 | every descriptor call on 12 kinds of descriptor; what descriptors share |
 | rights | 2,748 | which node each call asks which right of |
 | programs | 2,000 | random programs of 24 calls from a fixed seed |
 
-The specification gives macOS' answer to every line of the 14,507 cases.
+The specification gives macOS' answer to every line of the 14,509 cases.
 
 ## The reference
 
 GitHub's `macos-26-intel` runner: macOS 26.7.3 (25G342), an ordinary user, `/private/tmp` on the
 APFS data volume, whose names keep their case and are compared without it. An answer that depends
-on the machine is not printed (times, owners, inode numbers, blocks). One remains: the files are
+on the machine is not printed (times, owners, inode numbers, blocks). The number of descriptors is set to
+64. One thing remains: the files are
 of a group the user is not in, so chmod refuses the set-group-ID bit with EPERM.
 
 `.github/workflows/macos.yml` builds the executors there (`runner/build.sh`: Apple's linker is

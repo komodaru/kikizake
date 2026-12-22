@@ -40,7 +40,10 @@ jobs:
         run: |
           cmake -S suite -B out -DCMAKE_BUILD_TYPE=Debug -DCMAKE_OSX_ARCHITECTURES=x86_64
           cmake --build out --parallel "$(sysctl -n hw.ncpu)"
+          cmake --install out --prefix installed
       - name: Run
+        env:
+          DARLING_TESTSUITE_RESOURCE_PATH: ${{ github.workspace }}/installed/darling-testsuite/resource
         # (a test macOS fails is an answer too: the comparison below decides)
         run: ctest --test-dir out --timeout 60 --output-on-failure --output-junit "$PWD/out/results.xml" || true
       - name: Compare with the recorded results

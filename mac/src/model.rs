@@ -18,6 +18,7 @@ pub enum Errno {
     NotDir = 20,
     IsDir = 21,
     Inval = 22,
+    MFile = 24,
     NotTty = 25,
     SPipe = 29,
     Again = 35,
@@ -65,7 +66,8 @@ pub mod flag {
     pub const SETTABLE: u32 = NONBLOCK | APPEND | ASYNC | FSYNC | DSYNC;
 }
 
-const OPEN_MAX: usize = 256;
+/// (the executor sets its RLIMIT_NOFILE)
+const OPEN_MAX: usize = 64;
 const SYMLINKS_MAX: usize = 32;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -325,15 +327,15 @@ impl System {
         Ok(id)
     }
 
-    fn lowest(&self, from: usize) -> usize {
-        (from..).find(|n| *n > 2 && !self.descriptors.contains_key(n)).unwrap_or(from)
+    /// The lowest free descriptor from a number on.
+    fn lowest(&self, from: usize) -> Answer<usize> {
+        (from.max(3)..OPEN_MAX).find(|n| !self.descriptors.contains_key(n)).ok_or(Errno::MFile)
     }
-    fn describe(&mut self, target: Target, flags: u32) -> usize {
-        let fd = self.lowest(0);
+    /// Open `target` at the descriptor `fd`, which is free.
+    fn describe(&mut self, fd: usize, target: Target, flags: u32) {
         let description = DescriptionId(self.descriptions.len());
         self.descriptions.push(Description { target, offset: 0, flags: flags & !flag::CLOEXEC, holders: 1 });
         self.descriptors.insert(fd, Descriptor { description, close_on_exec: flags & flag::CLOEXEC != 0 });
-        fd
     }
     fn descriptor(&self, fd: i64) -> Answer<Descriptor> {
         usize::try_from(fd).ok().and_then(|fd| self.descriptors.get(&fd)).copied().ok_or(Errno::BadF)
@@ -346,7 +348,12 @@ impl System {
     /// open(2)
     pub fn open(&mut self, path: &str, flags: u32, mode: u16) -> Answer<usize> {
         let write = flags & 3 != 0 || flags & flag::TRUNC != 0;
-        if flags & 3 == 3 || flags & flag::CREAT != 0 && flags & flag::DIRECTORY != 0 {
+        if flags & 3 == 3 {
+            return Err(Errno::Inval);
+        }
+        // (the descriptor is taken before the name is looked at)
+        let fd = self.lowest(0)?;
+        if flags & flag::CREAT != 0 && flags & flag::DIRECTORY != 0 {
             return Err(Errno::Inval);
         }
         let exclusive = flags & flag::CREAT != 0 && flags & flag::EXCL != 0;
@@ -376,7 +383,8 @@ impl System {
                 id
             }
         };
-        Ok(self.describe(Target::Node(node), shown))
+        self.describe(fd, Target::Node(node), shown);
+        Ok(fd)
     }
 
     /// close(2)
@@ -558,7 +566,7 @@ impl System {
     pub fn dup(&mut self, fd: i64, from: i64, close_on_exec: bool) -> Answer<usize> {
         let d = self.descriptor(fd)?;
         let from = usize::try_from(from).ok().filter(|&n| n < OPEN_MAX).ok_or(Errno::Inval)?;
-        let to = self.lowest(from);
+        let to = self.lowest(from)?;
         self.share(d, to, close_on_exec);
         Ok(to)
     }
@@ -569,7 +577,7 @@ impl System {
     /// dup2(2)
     pub fn dup2(&mut self, fd: i64, to: i64) -> Answer<usize> {
         let d = self.descriptor(fd)?;
-        let number = usize::try_from(to).ok().filter(|&n| n < OPEN_MAX * 1024).ok_or(Errno::BadF)?;
+        let number = usize::try_from(to).ok().filter(|&n| n < OPEN_MAX).ok_or(Errno::BadF)?;
         if fd != to {
             if self.descriptors.contains_key(&number) {
                 self.close(to)?;
@@ -606,11 +614,14 @@ impl System {
         }
     }
     /// pipe(2): the ends for reading and for writing
-    pub fn pipe(&mut self) -> (usize, usize) {
+    pub fn pipe(&mut self) -> Answer<(usize, usize)> {
+        let read = self.lowest(0)?;
+        let write = self.lowest(read + 1)?;
         let p = self.pipes.len();
         self.pipes.push(Vec::new());
-        let read = self.describe(Target::PipeRead(p), 0);
-        (read, self.describe(Target::PipeWrite(p), flag::WRITE_ONLY))
+        self.describe(read, Target::PipeRead(p), 0);
+        self.describe(write, Target::PipeWrite(p), flag::WRITE_ONLY);
+        Ok((read, write))
     }
 
     /// umask(2): the mask before

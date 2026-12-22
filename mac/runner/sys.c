@@ -225,6 +225,8 @@ static void call(int count, u32 line) {
 }
 
 void run(void) {
+  // the number of descriptors differs from shell to shell: setrlimit(RLIMIT_NOFILE, 64)
+  if (sys(195, (i64[6]){8, (i64)(u64[2]){64, 64}}).carry) sys(1, (i64[6]){125});
   sys(136, (i64[6]){(i64) "/private/tmp/kikizake", 0700});
   if (sys(12, (i64[6]){(i64) "/private/tmp/kikizake"}).carry) sys(1, (i64[6]){125});
   u32 line = 0;
