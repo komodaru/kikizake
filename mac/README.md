@@ -121,8 +121,8 @@ of instruction, write and exit (`step` in `src/load.rs`).
 * A segment whose size goes past the last address and comes back to its start is mapped nowhere, and
   is no fault.
 * A code signature that is wrong is ignored for a program that needs none.
-* The volume writes the time of access late: a read marks the file, and the mark is written, if the
-  time of access is not after the time of modification, when something looks. Times are 64 bits of
+* The volume writes the time of access late: a read marks the file, if its time of access is
+  before that of modification, and the time is written when something looks. Times are 64 bits of
   nanoseconds, compared without a sign: 1969 is later than everything after it. utimes sets the
   nearest time that fits, and lowers the time of creation to that of modification.
 * rmdir of a directory that is not empty reads it. A listing reads it only when it gives entries.
