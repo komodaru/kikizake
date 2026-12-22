@@ -89,7 +89,7 @@ static inline void say_words(const DWORD *words, DWORD count) {
 }
 
 static void end_line(void) {
-    say("\r\n");
+    say("\r\n"); gp_flush();
 }
 
 /* `<名前>=<状態>`。 */
