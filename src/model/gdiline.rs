@@ -684,12 +684,112 @@ impl Slot {
     pub fn wide_world_line(&mut self, a: (i32, i32), b: (i32, i32)) -> Res<bool> {
         let Pen::Plain { style: 0 | 6, width: w, color } = self.ext.pen else { return Ok(false) };
         let m = sl_matrix(self)?;
+        // MEASURED (xfprobe fit57-58: err0 on every anisotropic probe): a wide line through a
+        // non-uniform transform is widened in LOGICAL space with a round pen, transformed,
+        // its vertices quantized to the half-pixel grid, scan converted by the fill rule
+        let uni = m[1] == 0.0 && m[2] == 0.0 && (f64::from(m[0]).abs() - f64::from(m[3]).abs()).abs() < 1e-6;
+        let negediag = m[1] == 0.0 && m[2] == 0.0 && (m[0] < 0.0 || m[3] < 0.0);
+        if !uni && !negediag && std::env::var("WIDELGM").as_deref() != Ok("off") {
+            return self.wide_logical_model(w, m, a, b, color);
+        }
         let (mut p0, mut p1) = (self.ext.map.world_to_fix(a)?, self.ext.map.world_to_fix(b)?);
         if std::env::var("WIDEEPW").unwrap_or_default() == "int" {
             p0 = (snap_pixel(p0.0), snap_pixel(p0.1));
             p1 = (snap_pixel(p1.0), snap_pixel(p1.1));
         }
         self.wide_transformed(w, m, p0, p1, color, true)
+    }
+    /// the measured transformed-wide-line model: widened in logical space as an octagon pen
+    /// of half the width, the vertex vectors transformed by the linear part and quantized
+    /// onto the half-pixel grid (ties away from zero — win32k's quant), added to the exact
+    /// transformed endpoints, filled WINDING by the shared rule
+    fn wide_logical_model(&mut self, w: i64, m: [f32; 6], a: (i32, i32), b: (i32, i32), color: u32) -> Res<bool> {
+        let r = f64::from(w.max(1) as i32) / 2.0;
+        let mm = [f64::from(m[0]), f64::from(m[1]), f64::from(m[2]), f64::from(m[3])];
+        // quantize onto the half-pixel grid, ties away from zero, as a 28.4 value
+        let quant = |v: f64| -> i64 {
+            let mag = (v.abs() * 2.0 + 0.5).floor() / 2.0;
+            sat_i64((v.signum() * mag * 16.0).round())
+        };
+        // the octagon's vertex vectors, transformed exactly by the linear part — MEASURED:
+        // the widener SELECTS the support vertices for the perpendicular (sides) and the
+        // line direction (caps) on the exact vectors, then quantizes the selection
+        let mut exacts: Vec<(f64, f64)> = Vec::new();
+        for i in 0..8 {
+            let ang = 2.0 * std::f64::consts::PI * f64::from(i) / 8.0;
+            let (vx, vy) = (r * ang.cos(), r * ang.sin());
+            let dv = (vx * mm[0] + vy * mm[2], vx * mm[1] + vy * mm[3]);
+            if !exacts.iter().any(|&e| (e.0 - dv.0).abs() < 1e-9 && (e.1 - dv.1).abs() < 1e-9) {
+                exacts.push(dv);
+            }
+        }
+        let (p0, p1) = (self.ext.map.world_to_fix(a)?, self.ext.map.world_to_fix(b)?);
+        let (ddx, ddy) = ((p1.0 - p0.0) as f64, (p1.1 - p0.1) as f64);
+        let support = |dx: f64, dy: f64| -> (f64, f64) {
+            let mut best = (0.0, 0.0);
+            let mut bestd = f64::NEG_INFINITY;
+            for &e in &exacts {
+                let d = e.0 * dx + e.1 * dy;
+                if d > bestd {
+                    bestd = d;
+                    best = e;
+                }
+            }
+            best
+        };
+        let ep = support(-ddy, ddx);
+        let el = support(ddx, ddy);
+        let vp = (quant(ep.0), quant(ep.1));
+        let vl = (quant(el.0), quant(el.1));
+        let mut vs: Vec<(i64, i64)> = Vec::new();
+        for qv in [vp, vl] {
+            if !vs.contains(&qv) {
+                vs.push(qv);
+            }
+        }
+        let mut pts: Vec<(f64, f64)> = Vec::new();
+        for &(vx, vy) in &vs {
+            for s in [1i64, -1] {
+                for p in [p0, p1] {
+                    pts.push(((p.0 + s * vx) as f64 / 16.0, (p.1 + s * vy) as f64 / 16.0));
+                }
+            }
+        }
+        // monotonic chain hull
+        pts.sort_by(|p, q| p.0.partial_cmp(&q.0).unwrap_or(std::cmp::Ordering::Equal).then(p.1.partial_cmp(&q.1).unwrap_or(std::cmp::Ordering::Equal)));
+        pts.dedup();
+        let cross = |o: (f64, f64), a: (f64, f64), b: (f64, f64)| (a.0 - o.0) * (b.1 - o.1) - (a.1 - o.1) * (b.0 - o.0);
+        let mut hull: Vec<(f64, f64)> = Vec::new();
+        for &p in &pts {
+            while hull.len() >= 2 && cross(hull[hull.len() - 2], hull[hull.len() - 1], p) <= 0.0 {
+                hull.pop();
+            }
+            hull.push(p);
+        }
+        let lower_len = hull.len();
+        for &p in pts.iter().rev() {
+            while hull.len() > lower_len && cross(hull[hull.len() - 2], hull[hull.len() - 1], p) <= 0.0 {
+                hull.pop();
+            }
+            hull.push(p);
+        }
+        hull.pop();
+        let poly: Vec<(i32, i32)> = hull.iter().map(|&(x, y)| (sat_i32((x * 16.0).round()), sat_i32((y * 16.0).round()))).collect();
+        if poly.len() < 3 {
+            return Err(Fail::Unmodeled(open::GDI_PEN_WIDE));
+        }
+        let v = self.solid_color(color);
+        let rgn = super::rgn::fix_polygon_pixels(&[poly], true);
+        for &(t, bot, ref spans) in &rgn.bands {
+            for &(l, rr) in spans {
+                for y in t..bot {
+                    for x in l..rr {
+                        self.plot(x, y, v);
+                    }
+                }
+            }
+        }
+        Ok(true)
     }
     /// the pen as a pixel value of this format, or why it is not modelled
     fn pen_value(&self) -> Res<Option<u32>> {
