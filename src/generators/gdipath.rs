@@ -223,5 +223,9 @@ pub fn path() -> String {
             writeln!(s, "case ellipse-outside-{i}-{name}\ndib 0 8 8 8\npen 0 0 1 #ffffff\nbrush 0 {brush}\nellipse 0 {l} {t} {r} {b}\ndump 0\nend");
         }
     }
+    // RoundRect with a corner of negative size (GDI.PATH.CURVE)
+    for (i, (w, h)) in [(-4, 6), (6, -4), (-4, -6), (-40, 6)].iter().enumerate() {
+        writeln!(s, "case rrneg-{i}\ndib 0 8 8 8\nbeginpath 0\nroundrect 0 3 2 23 19 {w} {h}\nendpath 0\ngetpath 0\nend");
+    }
     s
 }

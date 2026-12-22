@@ -1,7 +1,7 @@
 """Changes that internally consistent ledgers alone cannot detect."""
 import unittest
 
-from formal_gaps import case_regressions, coverage, domain_regressions, proof_regressions, regressions
+from formal_gaps import case_regressions, coverage, domain_regressions, proof_regressions, regressions, unstable
 
 
 class Coverage(unittest.TestCase):
@@ -40,11 +40,18 @@ class Coverage(unittest.TestCase):
     def test_case_ledger_cannot_trade_old_answers_for_new_ones(self):
         before = "gdi\t32\tfirst\n"
         after = "gdi\t32\tsecond\ngdi\t64\tfirst\ngdi\t32\tadded\n"
-        self.assertEqual(list(case_regressions(before, after, lambda *_: {"first", "second"})), [
+        self.assertEqual(list(case_regressions(before, after, lambda *_: {"first", "second"}, set())), [
             "gdi-32 second: previously modeled case now unmodeled",
             "gdi-64 first: previously modeled case now unmodeled",
         ])
-        self.assertEqual(list(case_regressions(before, "", lambda *_: {"first"})), [])
+        self.assertEqual(list(case_regressions(before, "", lambda *_: {"first"}, set())), [])
+
+    def test_only_an_answer_shown_unstable_may_be_withdrawn(self):
+        listed = unstable("# comment\nfirst    golden 73, a later run 00\nsecond\n")
+        self.assertEqual(listed, {"first"})
+        self.assertEqual(list(case_regressions(
+            "", "gdi\t32\tfirst\ngdi\t32\tsecond\n", lambda *_: {"first", "second"}, listed,
+        )), ["gdi-32 second: previously modeled case now unmodeled"])
 
     def test_new_clauses_must_reach_the_model(self):
         for reach in ["sampled", "spec-only"]:

@@ -380,14 +380,10 @@ unmodeled.tsv の全面再生成 (2026-12 — 18 分テストの権威ある出�
   **pixel スイート全 16 件** (dibits-* — 両アーチ 56/56 完全 strict)・
   gdi convert-8-from-* 8 件・stretch random-142 2 件・xform draw-13/22/31/52/58+
   fracmirror-* 22 件。target/unmodeled.tsv (707 件) を権威として採用
-- **既知の債務 (テストが赤い状態)**: xform draw-31・draw-52 が両アーチで
-  1 ピクセル過剰カバレッジ — faa9683c (width-1 ペンの変換矩形輪郭) で
-  unmodeled から attempt に変わったが GIQ コスメティック線の端点意味論に
-  エッジ欠陥。draw-31: row 12 col 17 に余分なピクセル (平行四辺形の頂点
-  (17,13) の整数角)。draw-52: row 9 の左端 1 ピクセル過剰。line_fix の
-  コスメティック線はクラック済み規則を実装済みのはずなので、28.4 角の
-  丸めかチェイン方向の問題の可能性 — 修正には実機プローブ測定が必要な
-  深い井戸 (xform キャンペーンの債務として記録)
+- **変形で伸びた幅 1 のペン (2026-12-22 解決)**: xform draw-31・draw-52・fraclineadv-44・
+  fracmirror-1 の画素ずれは、変形した円の多角形 (gdipenxf) を gdiwide が広げる規則で両アーチ
+  一致。規則は GDI.MAP.DRAWADV、測定は penline・penrect スイート。shirusu の記録は 1 スイートの
+  出力が 1.7 MB ほどを超えると 32bit で呼び出しを取りこぼすので、画素の多いケースは別スイートに分ける
 - xfprobe 計測基盤を確立 (kzwork/xfprobe — llvm-mingw clang で実機 GDI を直接計測、
   executor 不要)。draw-31 の再現に成功し構造分離: **Rectangle は LineTo/Polyline/
   StrokePath のどれとも違う独自経路**で、垂直エッジの両端点を ±1 ピクセル超越する
@@ -397,8 +393,6 @@ unmodeled.tsv の全面再生成 (2026-12 — 18 分テストの権威ある出�
   insideframe の 4 つの approx ゲートは陳腐化していた — 除去すると lines 686/686・xform 724/731
   が strict で厳密一致 (両アーチ)。Hobby pen の widen 機構は測定済みで正しかった。
   unmodeled 台帳は 707 → 581 件 (xform 100・lines 26 が全消滅)。
-  **残る xform の能動債務 4 症例** (strict で differ・台帳には載らない): draw-31/52
-  (Rectangle の変換ストローク — xfprobe 参照) と fraclineadv-44・fracmirror-1。
   9b5ec235 で変換ワイドラインの完全クラック (下記) — fraclineadv-35/36/43 は卒業。
   92e650ec で浅い分数ラインのタイブレークをクラック (端点整数丸め+常に始点から
   遠い側 — fracclip-14/23・fracmirror-2 を修正)

@@ -1,0 +1,341 @@
+case link-to-file-slash-0: open a/ 0x0 0640 -> open errno 20; allowed 3
+case link-to-file-slash-1: open a/ 0x1 0640 -> open errno 20; allowed 3
+case link-to-file-slash-2: open a/ 0x2 0640 -> open errno 20; allowed 3
+case link-to-file-slash-8: open a/ 0x8 0640 -> open errno 20; allowed 3
+case link-to-file-slash-9: open a/ 0x9 0640 -> open errno 20; allowed 3
+case link-to-file-slash-a: open a/ 0xa 0640 -> open errno 20; allowed 3
+case link-to-file-slash-100: open a/ 0x100 0640 -> open errno 20; allowed 3
+case link-to-file-slash-101: open a/ 0x101 0640 -> open errno 20; allowed 3
+case link-to-file-slash-102: open a/ 0x102 0640 -> open errno 20; allowed 3
+case link-to-file-slash-200: open a/ 0x200 0640 -> open errno 20; allowed 3
+case link-to-file-slash-201: open a/ 0x201 0640 -> open errno 20; allowed 3
+case link-to-file-slash-202: open a/ 0x202 0640 -> open errno 20; allowed 3
+case link-to-file-slash-208: open a/ 0x208 0640 -> open errno 20; allowed 3
+case link-to-file-slash-209: open a/ 0x209 0640 -> open errno 20; allowed 3
+case link-to-file-slash-20a: open a/ 0x20a 0640 -> open errno 20; allowed 3
+case link-to-file-slash-300: open a/ 0x300 0640 -> open errno 20; allowed 3
+case link-to-file-slash-301: open a/ 0x301 0640 -> open errno 20; allowed 3
+case link-to-file-slash-302: open a/ 0x302 0640 -> open errno 20; allowed 3
+case link-to-file-slash-800: open a/ 0x800 0640 -> open errno 20; allowed 3
+case link-to-file-slash-801: open a/ 0x801 0640 -> open errno 20; allowed 3
+case link-to-file-slash-802: open a/ 0x802 0640 -> open errno 20; allowed 3
+case link-to-file-slash-808: open a/ 0x808 0640 -> open errno 20; allowed 3
+case link-to-file-slash-809: open a/ 0x809 0640 -> open errno 20; allowed 3
+case link-to-file-slash-80a: open a/ 0x80a 0640 -> open errno 20; allowed 3
+case link-to-file-slash-900: open a/ 0x900 0640 -> open errno 20; allowed 3
+case link-to-file-slash-901: open a/ 0x901 0640 -> open errno 20; allowed 3
+case link-to-file-slash-902: open a/ 0x902 0640 -> open errno 20; allowed 3
+case link-to-file-slash-a00: open a/ 0xa00 0640 -> open errno 20; allowed E17
+case link-to-file-slash-a01: open a/ 0xa01 0640 -> open errno 20; allowed E17
+case link-to-file-slash-a02: open a/ 0xa02 0640 -> open errno 20; allowed E17
+case link-to-file-slash-a08: open a/ 0xa08 0640 -> open errno 20; allowed E17
+case link-to-file-slash-a09: open a/ 0xa09 0640 -> open errno 20; allowed E17
+case link-to-file-slash-a0a: open a/ 0xa0a 0640 -> open errno 20; allowed E17
+case link-to-file-slash-b00: open a/ 0xb00 0640 -> open errno 20; allowed E17
+case link-to-file-slash-b01: open a/ 0xb01 0640 -> open errno 20; allowed E17
+case link-to-file-slash-b02: open a/ 0xb02 0640 -> open errno 20; allowed E17
+case link-to-file-slash-400: open a/ 0x400 0640 -> open errno 20; allowed 3
+case link-to-file-slash-401: open a/ 0x401 0640 -> open errno 20; allowed 3
+case link-to-file-slash-402: open a/ 0x402 0640 -> open errno 20; allowed 3
+case link-to-file-slash-408: open a/ 0x408 0640 -> open errno 20; allowed 3
+case link-to-file-slash-409: open a/ 0x409 0640 -> open errno 20; allowed 3
+case link-to-file-slash-40a: open a/ 0x40a 0640 -> open errno 20; allowed 3
+case link-to-file-slash-500: open a/ 0x500 0640 -> open errno 20; allowed 3
+case link-to-file-slash-501: open a/ 0x501 0640 -> open errno 20; allowed 3
+case link-to-file-slash-502: open a/ 0x502 0640 -> open errno 20; allowed 3
+case link-to-file-slash-600: open a/ 0x600 0640 -> open errno 20; allowed 3
+case link-to-file-slash-601: open a/ 0x601 0640 -> open errno 20; allowed 3
+case link-to-file-slash-602: open a/ 0x602 0640 -> open errno 20; allowed 3
+case link-to-file-slash-608: open a/ 0x608 0640 -> open errno 20; allowed 3
+case link-to-file-slash-609: open a/ 0x609 0640 -> open errno 20; allowed 3
+case link-to-file-slash-60a: open a/ 0x60a 0640 -> open errno 20; allowed 3
+case link-to-file-slash-700: open a/ 0x700 0640 -> open errno 20; allowed 3
+case link-to-file-slash-701: open a/ 0x701 0640 -> open errno 20; allowed 3
+case link-to-file-slash-702: open a/ 0x702 0640 -> open errno 20; allowed 3
+case link-to-file-slash-c00: open a/ 0xc00 0640 -> open errno 20; allowed 3
+case link-to-file-slash-c01: open a/ 0xc01 0640 -> open errno 20; allowed 3
+case link-to-file-slash-c02: open a/ 0xc02 0640 -> open errno 20; allowed 3
+case link-to-file-slash-c08: open a/ 0xc08 0640 -> open errno 20; allowed 3
+case link-to-file-slash-c09: open a/ 0xc09 0640 -> open errno 20; allowed 3
+case link-to-file-slash-c0a: open a/ 0xc0a 0640 -> open errno 20; allowed 3
+case link-to-file-slash-d00: open a/ 0xd00 0640 -> open errno 20; allowed 3
+case link-to-file-slash-d01: open a/ 0xd01 0640 -> open errno 20; allowed 3
+case link-to-file-slash-d02: open a/ 0xd02 0640 -> open errno 20; allowed 3
+case link-to-file-slash-e00: open a/ 0xe00 0640 -> open errno 20; allowed E17
+case link-to-file-slash-e01: open a/ 0xe01 0640 -> open errno 20; allowed E17
+case link-to-file-slash-e02: open a/ 0xe02 0640 -> open errno 20; allowed E17
+case link-to-file-slash-e08: open a/ 0xe08 0640 -> open errno 20; allowed E17
+case link-to-file-slash-e09: open a/ 0xe09 0640 -> open errno 20; allowed E17
+case link-to-file-slash-e0a: open a/ 0xe0a 0640 -> open errno 20; allowed E17
+case link-to-file-slash-f00: open a/ 0xf00 0640 -> open errno 20; allowed E17
+case link-to-file-slash-f01: open a/ 0xf01 0640 -> open errno 20; allowed E17
+case link-to-file-slash-f02: open a/ 0xf02 0640 -> open errno 20; allowed E17
+case link-to-missing-slash-200: open a/ 0x200 0640 -> open errno 2; allowed 3
+case link-to-missing-slash-201: open a/ 0x201 0640 -> open errno 2; allowed 3
+case link-to-missing-slash-202: open a/ 0x202 0640 -> open errno 2; allowed 3
+case link-to-missing-slash-208: open a/ 0x208 0640 -> open errno 2; allowed 3
+case link-to-missing-slash-209: open a/ 0x209 0640 -> open errno 2; allowed 3
+case link-to-missing-slash-20a: open a/ 0x20a 0640 -> open errno 2; allowed 3
+case link-to-missing-slash-300: open a/ 0x300 0640 -> open errno 2; allowed 3
+case link-to-missing-slash-301: open a/ 0x301 0640 -> open errno 2; allowed 3
+case link-to-missing-slash-302: open a/ 0x302 0640 -> open errno 2; allowed 3
+case link-to-missing-slash-a00: open a/ 0xa00 0640 -> open errno 2; allowed 3
+case link-to-missing-slash-a01: open a/ 0xa01 0640 -> open errno 2; allowed 3
+case link-to-missing-slash-a02: open a/ 0xa02 0640 -> open errno 2; allowed 3
+case link-to-missing-slash-a08: open a/ 0xa08 0640 -> open errno 2; allowed 3
+case link-to-missing-slash-a09: open a/ 0xa09 0640 -> open errno 2; allowed 3
+case link-to-missing-slash-a0a: open a/ 0xa0a 0640 -> open errno 2; allowed 3
+case link-to-missing-slash-b00: open a/ 0xb00 0640 -> open errno 2; allowed 3
+case link-to-missing-slash-b01: open a/ 0xb01 0640 -> open errno 2; allowed 3
+case link-to-missing-slash-b02: open a/ 0xb02 0640 -> open errno 2; allowed 3
+case link-to-missing-slash-600: open a/ 0x600 0640 -> open errno 2; allowed 3
+case link-to-missing-slash-601: open a/ 0x601 0640 -> open errno 2; allowed 3
+case link-to-missing-slash-602: open a/ 0x602 0640 -> open errno 2; allowed 3
+case link-to-missing-slash-608: open a/ 0x608 0640 -> open errno 2; allowed 3
+case link-to-missing-slash-609: open a/ 0x609 0640 -> open errno 2; allowed 3
+case link-to-missing-slash-60a: open a/ 0x60a 0640 -> open errno 2; allowed 3
+case link-to-missing-slash-700: open a/ 0x700 0640 -> open errno 2; allowed 3
+case link-to-missing-slash-701: open a/ 0x701 0640 -> open errno 2; allowed 3
+case link-to-missing-slash-702: open a/ 0x702 0640 -> open errno 2; allowed 3
+case link-to-missing-slash-e00: open a/ 0xe00 0640 -> open errno 2; allowed 3
+case link-to-missing-slash-e01: open a/ 0xe01 0640 -> open errno 2; allowed 3
+case link-to-missing-slash-e02: open a/ 0xe02 0640 -> open errno 2; allowed 3
+case link-to-missing-slash-e08: open a/ 0xe08 0640 -> open errno 2; allowed 3
+case link-to-missing-slash-e09: open a/ 0xe09 0640 -> open errno 2; allowed 3
+case link-to-missing-slash-e0a: open a/ 0xe0a 0640 -> open errno 2; allowed 3
+case link-to-missing-slash-f00: open a/ 0xf00 0640 -> open errno 2; allowed 3
+case link-to-missing-slash-f01: open a/ 0xf01 0640 -> open errno 2; allowed 3
+case link-to-missing-slash-f02: open a/ 0xf02 0640 -> open errno 2; allowed 3
+case file-9: chmod a 07777 -> chmod errno 1; allowed none
+case file-read-only-9: chmod a 07777 -> chmod errno 1; allowed none
+case file-no-access-9: chmod a 07777 -> chmod errno 1; allowed none
+case directory-9: chmod a 07777 -> chmod errno 1; allowed none
+case directory-full-9: chmod a 07777 -> chmod errno 1; allowed none
+case directory-read-only-9: chmod a 07777 -> chmod errno 1; allowed none
+case directory-read-only-23: rename a c -> rename 0; allowed E13
+case directory-read-only-24: rename a a -> rename errno 13; allowed none
+case link-to-file-9: chmod a 07777 -> chmod errno 1; allowed none
+case link-to-directory-9: chmod a 07777 -> chmod errno 1; allowed none
+case dot-3: rmdir . -> rmdir errno 22; allowed none
+case dot-9: chmod . 07777 -> chmod errno 1; allowed none
+case dot-24: rename . . -> rename errno 22; allowed none
+case dot-dot-9: chmod .. 07777 -> chmod errno 1; allowed none
+case dot-dot-24: rename .. .. -> rename errno 22; allowed none
+case in-directory-dot-3: rmdir a/. -> rmdir errno 22; allowed none
+case in-directory-dot-9: chmod a/. 07777 -> chmod errno 1; allowed none
+case in-directory-dot-23: rename a/. c -> rename errno 22; allowed none
+case in-directory-dot-24: rename a/. a/. -> rename errno 22; allowed none
+case in-directory-dot-dot-9: chmod a/.. 07777 -> chmod errno 1; allowed none
+case in-directory-dot-dot-24: rename a/.. a/.. -> rename errno 22; allowed none
+case directory-slash-9: chmod a/ 07777 -> chmod errno 1; allowed none
+case link-to-directory-slash-9: chmod a/ 07777 -> chmod errno 1; allowed none
+case link-to-file-slash-22: link a/ c -> link errno 20; allowed none
+case link-to-file-slash-23: rename a/ c -> rename errno 20; allowed none
+case link-to-file-slash-24: rename a/ a/ -> rename errno 20; allowed none
+case link-file-link-to-itself: link a c -> link errno 17; allowed E62
+case rename-file-dot: rename a . -> rename errno 22; allowed E17, E21, E66
+case rename-file-in-directory-dot: rename a c/. -> rename errno 22; allowed E21
+case rename-file-in-directory-dot-dot: rename a c/.. -> rename errno 22; allowed E17, E21, E66
+case rename-file-link-to-file-slash: rename a c/ -> rename errno 20; allowed none
+case rename-file-link-to-missing-slash: rename a c/ -> rename errno 2; allowed none
+case link-file-link-to-missing-slash: link a c/ -> link errno 2; allowed none
+case link-file-read-only-link-to-itself: link a c -> link errno 17; allowed E62
+case rename-file-read-only-dot: rename a . -> rename errno 22; allowed E17, E21, E66
+case rename-file-read-only-in-directory-dot: rename a c/. -> rename errno 22; allowed E21
+case rename-file-read-only-in-directory-dot-dot: rename a c/.. -> rename errno 22; allowed E17, E21, E66
+case rename-file-read-only-link-to-file-slash: rename a c/ -> rename errno 20; allowed none
+case rename-file-read-only-link-to-missing-slash: rename a c/ -> rename errno 2; allowed none
+case link-file-read-only-link-to-missing-slash: link a c/ -> link errno 2; allowed none
+case link-file-no-access-link-to-itself: link a c -> link errno 17; allowed E62
+case rename-file-no-access-dot: rename a . -> rename errno 22; allowed E17, E21, E66
+case rename-file-no-access-in-directory-dot: rename a c/. -> rename errno 22; allowed E21
+case rename-file-no-access-in-directory-dot-dot: rename a c/.. -> rename errno 22; allowed E17, E21, E66
+case rename-file-no-access-link-to-file-slash: rename a c/ -> rename errno 20; allowed none
+case rename-file-no-access-link-to-missing-slash: rename a c/ -> rename errno 2; allowed none
+case link-file-no-access-link-to-missing-slash: link a c/ -> link errno 2; allowed none
+case rename-directory-dot: rename a . -> rename errno 22; allowed E17, E66
+case rename-directory-in-directory-dot: rename a c/. -> rename errno 22; allowed none
+case rename-directory-in-directory-dot-dot: rename a c/.. -> rename errno 22; allowed E17, E66
+case rename-directory-full-dot: rename a . -> rename errno 22; allowed E17, E66
+case rename-directory-full-in-directory-dot: rename a c/. -> rename errno 22; allowed none
+case rename-directory-full-in-directory-dot-dot: rename a c/.. -> rename errno 22; allowed E17, E66
+case rename-directory-read-only-missing: rename a c -> rename 0; allowed E13
+case rename-directory-read-only-dot: rename a . -> rename errno 22; allowed E13, E17, E66
+case rename-directory-read-only-in-directory-dot: rename a c/. -> rename errno 22; allowed E13
+case rename-directory-read-only-in-directory-dot-dot: rename a c/.. -> rename errno 22; allowed E13, E17, E66
+case rename-directory-read-only-missing-slash: rename a c/ -> rename 0; allowed E13
+case rename-directory-read-only-link-to-missing-slash: rename a c/ -> rename 0; allowed E13
+case link-link-to-file-link-to-itself: link a c -> link errno 17; allowed E62
+case rename-link-to-file-dot: rename a . -> rename errno 22; allowed E17, E21, E66
+case rename-link-to-file-in-directory-dot: rename a c/. -> rename errno 22; allowed E21
+case rename-link-to-file-in-directory-dot-dot: rename a c/.. -> rename errno 22; allowed E17, E21, E66
+case rename-link-to-file-link-to-file-slash: rename a c/ -> rename errno 20; allowed none
+case rename-link-to-file-link-to-missing-slash: rename a c/ -> rename errno 2; allowed none
+case link-link-to-file-link-to-missing-slash: link a c/ -> link errno 2; allowed none
+case rename-link-to-directory-dot: rename a . -> rename errno 22; allowed E17, E21, E66
+case rename-link-to-directory-in-directory-dot: rename a c/. -> rename errno 22; allowed E21
+case rename-link-to-directory-in-directory-dot-dot: rename a c/.. -> rename errno 22; allowed E17, E21, E66
+case rename-link-to-directory-link-to-file-slash: rename a c/ -> rename errno 20; allowed none
+case rename-link-to-directory-link-to-missing-slash: rename a c/ -> rename errno 2; allowed none
+case rename-link-to-missing-dot: rename a . -> rename errno 22; allowed E17, E21, E66
+case rename-link-to-missing-in-directory-dot: rename a c/. -> rename errno 22; allowed E21
+case rename-link-to-missing-in-directory-dot-dot: rename a c/.. -> rename errno 22; allowed E17, E21, E66
+case rename-link-to-missing-link-to-file-slash: rename a c/ -> rename errno 20; allowed none
+case rename-link-to-missing-link-to-missing-slash: rename a c/ -> rename errno 2; allowed none
+case rename-link-to-itself-dot: rename a . -> rename errno 22; allowed E17, E21, E66
+case rename-link-to-itself-in-directory-dot: rename a c/. -> rename errno 22; allowed E21
+case rename-link-to-itself-in-directory-dot-dot: rename a c/.. -> rename errno 22; allowed E17, E21, E66
+case rename-link-to-itself-link-to-file-slash: rename a c/ -> rename errno 20; allowed none
+case rename-link-to-itself-link-to-missing-slash: rename a c/ -> rename errno 2; allowed none
+case rename-dot-dot: rename . . -> rename errno 22; allowed none
+case rename-dot-in-directory-dot-dot: rename . c/.. -> rename errno 22; allowed none
+case rename-in-directory-dot-missing: rename a/. c -> rename errno 22; allowed none
+case rename-in-directory-dot-file: rename a/. c -> rename errno 22; allowed E20
+case rename-in-directory-dot-file-read-only: rename a/. c -> rename errno 22; allowed E20
+case rename-in-directory-dot-file-no-access: rename a/. c -> rename errno 22; allowed E20
+case rename-in-directory-dot-directory: rename a/. c -> rename errno 22; allowed none
+case rename-in-directory-dot-directory-full: rename a/. c -> rename errno 22; allowed E17, E66
+case rename-in-directory-dot-directory-read-only: rename a/. c -> rename errno 22; allowed E13
+case rename-in-directory-dot-link-to-file: rename a/. c -> rename errno 22; allowed E20
+case rename-in-directory-dot-link-to-directory: rename a/. c -> rename errno 22; allowed E20
+case rename-in-directory-dot-link-to-missing: rename a/. c -> rename errno 22; allowed E20
+case rename-in-directory-dot-link-to-itself: rename a/. c -> rename errno 22; allowed E20
+case rename-in-directory-dot-dot: rename a/. . -> rename errno 22; allowed E17, E66
+case rename-in-directory-dot-in-directory-dot: rename a/. c/. -> rename errno 22; allowed none
+case rename-in-directory-dot-in-directory-dot-dot: rename a/. c/.. -> rename errno 22; allowed E17, E66
+case rename-in-directory-dot-missing-slash: rename a/. c/ -> rename errno 22; allowed none
+case rename-in-directory-dot-directory-slash: rename a/. c/ -> rename errno 22; allowed none
+case rename-in-directory-dot-link-to-directory-slash: rename a/. c/ -> rename errno 22; allowed none
+case rename-in-directory-dot-link-to-missing-slash: rename a/. c/ -> rename errno 22; allowed none
+case rename-in-directory-dot-in-directory: rename a/. c/d -> rename errno 22; allowed none
+case rename-in-directory-dot-in-directory-read-only: rename a/. c/d -> rename errno 22; allowed E13
+case rename-in-directory-dot-in-link-to-directory: rename a/. c/d -> rename errno 22; allowed none
+case rename-in-directory-dot-dot-dot: rename a/.. . -> rename errno 22; allowed none
+case rename-in-directory-dot-dot-in-directory-dot-dot: rename a/.. c/.. -> rename errno 22; allowed none
+case rename-directory-slash-dot: rename a/ . -> rename errno 22; allowed E17, E66
+case rename-directory-slash-in-directory-dot: rename a/ c/. -> rename errno 22; allowed none
+case rename-directory-slash-in-directory-dot-dot: rename a/ c/.. -> rename errno 22; allowed E17, E66
+case rename-link-to-directory-slash-dot: rename a/ . -> rename errno 22; allowed E17, E66
+case rename-link-to-directory-slash-in-directory-dot: rename a/ c/. -> rename errno 22; allowed none
+case rename-link-to-directory-slash-in-directory-dot-dot: rename a/ c/.. -> rename errno 22; allowed E17, E66
+case rename-link-to-file-slash-missing: rename a/ c -> rename errno 20; allowed none
+case link-link-to-file-slash-missing: link a/ c -> link errno 20; allowed none
+case rename-link-to-file-slash-file: rename a/ c -> rename errno 20; allowed none
+case link-link-to-file-slash-file: link a/ c -> link errno 20; allowed E17
+case rename-link-to-file-slash-file-read-only: rename a/ c -> rename errno 20; allowed none
+case link-link-to-file-slash-file-read-only: link a/ c -> link errno 20; allowed E17
+case rename-link-to-file-slash-file-no-access: rename a/ c -> rename errno 20; allowed none
+case link-link-to-file-slash-file-no-access: link a/ c -> link errno 20; allowed E17
+case rename-link-to-file-slash-directory: rename a/ c -> rename errno 20; allowed E21
+case link-link-to-file-slash-directory: link a/ c -> link errno 20; allowed E17
+case rename-link-to-file-slash-directory-full: rename a/ c -> rename errno 20; allowed E17, E21, E66
+case link-link-to-file-slash-directory-full: link a/ c -> link errno 20; allowed E17
+case rename-link-to-file-slash-directory-read-only: rename a/ c -> rename errno 20; allowed E13, E21
+case link-link-to-file-slash-directory-read-only: link a/ c -> link errno 20; allowed E17
+case rename-link-to-file-slash-link-to-file: rename a/ c -> rename errno 20; allowed none
+case link-link-to-file-slash-link-to-file: link a/ c -> link errno 20; allowed E17
+case rename-link-to-file-slash-link-to-directory: rename a/ c -> rename errno 20; allowed none
+case link-link-to-file-slash-link-to-directory: link a/ c -> link errno 20; allowed E17
+case rename-link-to-file-slash-link-to-missing: rename a/ c -> rename errno 20; allowed none
+case link-link-to-file-slash-link-to-missing: link a/ c -> link errno 20; allowed E17
+case rename-link-to-file-slash-link-to-itself: rename a/ c -> rename errno 20; allowed none
+case link-link-to-file-slash-link-to-itself: link a/ c -> link errno 20; allowed E62
+case rename-link-to-file-slash-empty: rename a/ '' -> rename errno 20; allowed E2
+case link-link-to-file-slash-empty: link a/ '' -> link errno 20; allowed E2
+case rename-link-to-file-slash-dot: rename a/ . -> rename errno 20; allowed E17, E21, E66
+case link-link-to-file-slash-dot: link a/ . -> link errno 20; allowed E17
+case rename-link-to-file-slash-in-directory-dot: rename a/ c/. -> rename errno 20; allowed E21
+case link-link-to-file-slash-in-directory-dot: link a/ c/. -> link errno 20; allowed E17
+case rename-link-to-file-slash-in-directory-dot-dot: rename a/ c/.. -> rename errno 20; allowed E17, E21, E66
+case link-link-to-file-slash-in-directory-dot-dot: link a/ c/.. -> link errno 20; allowed E17
+case rename-link-to-file-slash-missing-slash: rename a/ c/ -> rename errno 20; allowed E2
+case link-link-to-file-slash-missing-slash: link a/ c/ -> link errno 20; allowed E2
+case rename-link-to-file-slash-directory-slash: rename a/ c/ -> rename errno 20; allowed E21
+case link-link-to-file-slash-directory-slash: link a/ c/ -> link errno 20; allowed E17
+case rename-link-to-file-slash-link-to-directory-slash: rename a/ c/ -> rename errno 20; allowed E21
+case link-link-to-file-slash-link-to-directory-slash: link a/ c/ -> link errno 20; allowed E17
+case rename-link-to-file-slash-link-to-file-slash: rename a/ c/ -> rename errno 20; allowed none
+case rename-link-to-file-slash-link-to-missing-slash: rename a/ c/ -> rename errno 20; allowed none
+case link-link-to-file-slash-link-to-missing-slash: link a/ c/ -> link errno 20; allowed none
+case rename-link-to-file-slash-in-missing: rename a/ c/d -> rename errno 20; allowed E2
+case link-link-to-file-slash-in-missing: link a/ c/d -> link errno 20; allowed E2
+case rename-link-to-file-slash-in-directory: rename a/ c/d -> rename errno 20; allowed none
+case link-link-to-file-slash-in-directory: link a/ c/d -> link errno 20; allowed none
+case rename-link-to-file-slash-in-directory-read-only: rename a/ c/d -> rename errno 20; allowed E13
+case link-link-to-file-slash-in-directory-read-only: link a/ c/d -> link errno 20; allowed E13
+case rename-link-to-file-slash-in-directory-no-search: rename a/ c/d -> rename errno 20; allowed E13
+case link-link-to-file-slash-in-directory-no-search: link a/ c/d -> link errno 20; allowed E13
+case rename-link-to-file-slash-in-link-to-directory: rename a/ c/d -> rename errno 20; allowed none
+case link-link-to-file-slash-in-link-to-directory: link a/ c/d -> link errno 20; allowed none
+case rename-link-to-file-slash-in-link-to-itself: rename a/ c/d -> rename errno 20; allowed E62
+case link-link-to-file-slash-in-link-to-itself: link a/ c/d -> link errno 20; allowed E62
+case rmdir-current: open b 0x201 0644 -> open errno 2; allowed 3
+case mkdir-modes: stat a -> stat 0 mode 040755 links 2 size 64; allowed mode 047755 links 2 size 9999
+case open-modes: stat a -> stat 0 mode 0100755 links 1 size 0; allowed mode 0107755 links 1 size 0
+case closed-11: pwrite 3 xy -1 -> pwrite errno 22; allowed E9
+case read-only-11: pwrite 3 xy -1 -> pwrite errno 22; allowed E9
+case read-only-19: lseek 3 0 3 -> lseek 5; allowed E22
+case read-only-20: lseek 3 0 4 -> lseek 0; allowed E22
+case read-only-21: lseek 3 9 3 -> lseek errno 6; allowed E22
+case read-only-22: lseek 3 9 4 -> lseek errno 6; allowed E22
+?? lseek 3 0x7fffffffffffffff 0 lseek 9223372036854775807 | int_of_string
+?? lseek 3 0x7fffffffffffffff 1 lseek 9223372036854775807 | int_of_string
+case write-only-19: lseek 3 0 3 -> lseek 5; allowed E22
+case write-only-20: lseek 3 0 4 -> lseek 0; allowed E22
+case write-only-21: lseek 3 9 3 -> lseek errno 6; allowed E22
+case write-only-22: lseek 3 9 4 -> lseek errno 6; allowed E22
+?? lseek 3 0x7fffffffffffffff 0 lseek 9223372036854775807 | int_of_string
+case write-only-26: lseek 3 0x7fffffffffffffff 1 -> lseek errno 84; allowed 4
+case read-write-19: lseek 3 0 3 -> lseek 5; allowed E22
+case read-write-20: lseek 3 0 4 -> lseek 0; allowed E22
+case read-write-21: lseek 3 9 3 -> lseek errno 6; allowed E22
+case read-write-22: lseek 3 9 4 -> lseek errno 6; allowed E22
+?? lseek 3 0x7fffffffffffffff 0 lseek 9223372036854775807 | int_of_string
+case read-write-26: lseek 3 0x7fffffffffffffff 1 -> lseek errno 84; allowed 4
+case append-3: lseek 3 0 1 -> lseek 1; allowed 5
+case append-19: lseek 3 0 3 -> lseek 5; allowed E22
+case append-20: lseek 3 0 4 -> lseek 0; allowed E22
+case append-21: lseek 3 9 3 -> lseek errno 6; allowed E22
+case append-22: lseek 3 9 4 -> lseek errno 6; allowed E22
+?? lseek 3 0x7fffffffffffffff 0 lseek 9223372036854775807 | int_of_string
+case append-26: lseek 3 0x7fffffffffffffff 1 -> lseek errno 84; allowed 0
+case directory-11: pwrite 3 xy -1 -> pwrite errno 22; allowed E9
+case directory-16: lseek 3 0 2 -> lseek 64; allowed E84
+case directory-17: lseek 3 7 2 -> lseek 71; allowed E84
+case directory-19: lseek 3 0 3 -> lseek errno 6; allowed E22
+case directory-20: lseek 3 0 4 -> lseek errno 6; allowed E22
+case directory-21: lseek 3 9 3 -> lseek errno 6; allowed E22
+case directory-22: lseek 3 9 4 -> lseek errno 6; allowed E22
+?? lseek 3 0x7fffffffffffffff 0 lseek 9223372036854775807 | int_of_string
+?? lseek 3 0x7fffffffffffffff 1 lseek 9223372036854775807 | int_of_string
+case negative-11: pwrite -1 xy -1 -> pwrite errno 22; allowed E9
+case large-11: pwrite 100000 xy -1 -> pwrite errno 22; allowed E9
+case append-pwrite: pread 3 64 0 -> pread 6 615859646566; allowed bytes , bytes a, bytes ab, bytes abc, bytes abcd, bytes abcde, bytes abcdef, bytes abcdefX, bytes abcdefXY
+case rename-directory-c-missing-d-1: rename c d -> rename 0; allowed E13
+case rename-directory-c-missing-d-4: rename c d -> rename 0; allowed E13
+case rename-directory-c-directory-a/d-1: rename c a/d -> rename 0; allowed E13
+case rename-directory-c-directory-b/d-1: rename c b/d -> rename 0; allowed E13
+case rename-directory-a/c-missing-a/d-5: rename a/c a/d -> rename 0; allowed E13
+case rename-directory-a/c-missing-a/d-8: rename a/c a/d -> rename 0; allowed E13
+case rename-directory-a/c-directory-b/d-5: rename a/c b/d -> rename 0; allowed E13
+case rename-full-c-missing-d-1: rename c d -> rename 0; allowed E13
+case rename-full-c-missing-d-4: rename c d -> rename 0; allowed E13
+case rename-full-c-directory-a/d-1: rename c a/d -> rename 0; allowed E13
+case rename-full-c-directory-b/d-1: rename c b/d -> rename 0; allowed E13
+case rename-full-a/c-missing-a/d-5: rename a/c a/d -> rename 0; allowed E13
+case rename-full-a/c-missing-a/d-8: rename a/c a/d -> rename 0; allowed E13
+case rename-full-a/c-directory-b/d-5: rename a/c b/d -> rename 0; allowed E13
+case program-0202: lstat a -> lstat 0 mode 0100200 links 1 size 12; allowed mode 0100200 links 1 size 3
+case program-0236: lstat c -> lstat 0 mode 0100444 links 1 size 6; allowed mode 0100444 links 1 size 8
+case program-0580: rename b/a b/c -> rename 0; allowed E13
+case program-0596: lstat b -> lstat 0 mode 0100500 links 1 size 8; allowed mode 0100500 links 1 size 3
+case program-0960: lstat a -> lstat 0 mode 0100444 links 1 size 13; allowed mode 0100444 links 1 size 3
+case program-0980: lstat c -> lstat 0 mode 0100200 links 1 size 9; allowed mode 0100200 links 1 size 8
+case program-1290: rename b b -> rename errno 13; allowed none
+case program-1446: rename b b -> rename errno 13; allowed none
+case program-1486: lstat b -> lstat 0 mode 0100600 links 1 size 7; allowed mode 0100600 links 1 size 3
+case program-1612: rename a/b a/b -> rename errno 13; allowed none
+case program-1728: rename a a -> rename errno 13; allowed none
+case program-1733: rmdir b/. -> rmdir errno 22; allowed none
+case program-1865: rename a c -> rename 0; allowed E13
+case program-1946: rename a c -> rename 0; allowed E13

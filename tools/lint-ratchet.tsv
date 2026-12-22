@@ -164,9 +164,9 @@ file	src/model/cmyk.rs	cast_precision_loss	3
 file	src/model/cmyk.rs	cast_sign_loss	12
 file	src/model/cmyk.rs	indexing_slicing	43
 file	src/model/d2d.rs	arithmetic_side_effects	217
-file	src/model/d2d.rs	as_conversions	106
-file	src/model/d2d.rs	cast_possible_truncation	58
-file	src/model/d2d.rs	cast_possible_wrap	10
+file	src/model/d2d.rs	as_conversions	105
+file	src/model/d2d.rs	cast_possible_truncation	57
+file	src/model/d2d.rs	cast_possible_wrap	8
 file	src/model/d2d.rs	cast_precision_loss	28
 file	src/model/d2d.rs	cast_sign_loss	24
 file	src/model/d2d.rs	eq_op	2
@@ -365,7 +365,7 @@ file	src/model/gdipath.rs	arithmetic_side_effects	39
 file	src/model/gdipath.rs	as_conversions	9
 file	src/model/gdipath.rs	cast_possible_truncation	6
 file	src/model/gdipath.rs	cast_sign_loss	3
-file	src/model/gdipath.rs	indexing_slicing	30
+file	src/model/gdipath.rs	indexing_slicing	23
 file	src/model/gdipath.rs	map_err_ignore	1
 file	src/model/gdipath.rs	unreachable	1
 file	src/model/gdipath.rs	wildcard_enum_match_arm	4

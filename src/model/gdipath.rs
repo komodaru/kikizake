@@ -208,10 +208,10 @@ pub fn record(sl: &mut Slot, op: &Op, out: &mut Vec<String>) -> Res<bool> {
         "rectangle" | "roundrect" if t0 == "rectangle" || (pts.len() == 3 && (pts[2].0 == 0 || pts[2].1 == 0)) => {
             // (RoundRect with a corner 0 wide or high is Rectangle: MEASURED, arcpath-25/48/90)
             hit(if t0 == "rectangle" { clause::GDI_PATH_RECT } else { clause::GDI_PATH_ROUNDFLAT });
-            let (l, r) = (pts[0].0.min(pts[1].0), pts[0].0.max(pts[1].0));
-            let (t, b) = (pts[0].1.min(pts[1].1), pts[0].1.max(pts[1].1));
+            let [a, b, ..] = pts[..] else { return Err(Fail::Bad) };
             // (GM_COMPATIBLE: the right and bottom edges excluded)
-            let (r, b) = (r - 1, b - 1);
+            let (l, r) = (a.0.min(b.0), a.0.max(b.0).wrapping_sub(1));
+            let (t, b) = (a.1.min(b.1), a.1.max(b.1).wrapping_sub(1));
             let c = if sl.ext.arcdir == 2 { [(r, b), (l, b), (l, t), (r, t)] } else { [(r, t), (l, t), (l, b), (r, b)] };
             for (i, q) in c.iter().enumerate() {
                 p.push(Pt::int(*q, if i == 0 { Kind::Move } else { Kind::Line }));
@@ -589,26 +589,26 @@ fn flatten(p: &[Pt]) -> Res<Vec<Pt>> {
         let q = p[i];
         if q.kind != Kind::Bezier {
             o.push(q);
-            i += 1;
+            i = i.wrapping_add(1);
             continue;
         }
         // (from the Bézier's own start point, not the flattened one before)
-        let (Some(from), Some(c)) = (i.checked_sub(1).and_then(|j| p.get(j)), p.get(i..i + 3)) else { return Err(Fail::Bad) };
-        if c.iter().any(|q| q.kind != Kind::Bezier) {
+        let (Some(from), Some(&[c1, c2, c3])) = (i.checked_sub(1).and_then(|j| p.get(j)), p.get(i..i.wrapping_add(3))) else { return Err(Fail::Bad) };
+        if [c1, c2, c3].iter().any(|q| q.kind != Kind::Bezier) {
             return Err(Fail::Bad);
         }
         hit(clause::GDI_PATH_FLATTENHFD);
-        let Some(line) = super::bezier::flatten([from.at(), c[0].at(), c[1].at(), c[2].at()]) else {
+        let Some(line) = super::bezier::flatten([from.at(), c1.at(), c2.at(), c3.at()]) else {
             // (a curve too large for the 32 bit flattener: GDI's 64 bit one, open)
             return Err(Fail::Unmodeled(open::GDI_PATH_CURVE));
         };
         let n = line.len();
         for (j, at) in line.into_iter().enumerate() {
             let mut q = Pt::fix(at, Kind::Line);
-            q.close = j + 1 == n && c[2].close;
+            q.close = j.wrapping_add(1) == n && c3.close;
             o.push(q);
         }
-        i += 3;
+        i = i.wrapping_add(3);
     }
     Ok(o)
 }

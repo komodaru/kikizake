@@ -16,6 +16,7 @@ mod dup;
 mod escape;
 mod formal;
 mod guards;
+mod mac;
 mod modern;
 mod ratchet;
 mod tree;
@@ -103,6 +104,7 @@ fn run(args: &[String]) -> Result<String, String> {
     guards::check(&root)?;
     modern::check(&root)?;
     formal::check(&root)?;
+    mac::check(&root)?;
     let paths = tree::files(&root)?;
     escape::check(&root, &paths)?;
     ci::check(&root)?;
