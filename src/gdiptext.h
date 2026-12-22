@@ -81,7 +81,10 @@ static inline void say_measured(GPOBJ graphics, const U16 *text, int length, GPO
     REAL bounds[4] = {UNSET, UNSET, UNSET, UNSET};
     int fitted = 0x55;
     int lines = 0x55;
-    say_status(GdipMeasureString(graphics, text, length, font, rect, format, bounds, &fitted, &lines));
+    DWORD status = GdipMeasureString(graphics, text, length, font, rect, format, bounds, &fitted, &lines);
+    /* Windows は、中の表を初めて作るか広げるときだけ、最後のエラーを 0 にする。いつ広げるかは答えでないので見ない。 */
+    SetLastError(MARK);
+    say_status(status);
     say_words(bounds, 4);
     say(" ");
     say_dec((DWORD)fitted);
