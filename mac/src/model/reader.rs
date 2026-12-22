@@ -123,7 +123,7 @@ impl System {
         let end = rest.is_empty();
         let to = match &mut self.nodes.get_mut(id).body {
             Body::Directory { places, .. } if !end => places.stop(count, last),
-            _ => END,
+            Body::Directory { .. } | Body::File(_) | Body::Link(_) => END,
         };
         self.description(fd)?.offset = to;
         if !listed.is_empty() {

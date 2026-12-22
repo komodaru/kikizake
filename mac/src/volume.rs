@@ -346,7 +346,7 @@ pub(crate) fn memory() -> String {
             &["ftruncate 3 16384", "mprotect 0 16384 3", "pwrite 3 Q 12288", "pwrite 3 R 12289"],
         ].iter().enumerate() {
             let lines: Vec<&str> = steps.iter().flat_map(|&step| [step, look]).collect();
-            put(&mut o, &format!("past-{n}-{}", &look.replace(' ', ".")), &[file("2"), owned(&["mmap 0 16384 1 0x12 3 0"]), owned(&lines), owned(&["pages"])].concat());
+            put(&mut o, &format!("past-{n}-{}", look.replace(' ', ".")), &[file("2"), owned(&["mmap 0 16384 1 0x12 3 0"]), owned(&lines), owned(&["pages"])].concat());
         }
     }
     // what a mapping lets itself be made into
