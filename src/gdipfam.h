@@ -38,21 +38,21 @@ IMPORT DWORD WINAPI GdipDeleteGraphics(GPOBJ graphics);
 IMPORT DWORD WINAPI GdipSetPageUnit(GPOBJ graphics, int unit);
 IMPORT DWORD WINAPI GdipSetPageScale(GPOBJ graphics, REAL scale);
 
-/* 渡されたポインタの有無。 */
-static inline void say_made(const char *name, DWORD status, GPOBJ made) {
+/* 渡されたポインタの有無。引数の評価の順によらないように、書かれる変数は番地で受け取る。 */
+static inline void say_made(const char *name, DWORD status, const GPOBJ *made) {
     say(name);
     say("=");
     say_status(status);
-    say(made == (GPOBJ)UNSET ? " unset" : (made == NULL ? " null" : " made"));
+    say(*made == (GPOBJ)UNSET ? " unset" : (*made == NULL ? " null" : " made"));
     end_line();
 }
 
 /* 書き込まれた 32 ビットの値。 */
-static inline void say_value(const char *name, DWORD status, DWORD value) {
+static inline void say_value(const char *name, DWORD status, const void *value) {
     say(name);
     say("=");
     say_status(status);
-    say_words(&value, 1);
+    say_words((const DWORD *)value, 1);
     end_line();
 }
 
@@ -72,6 +72,13 @@ static inline void say_name(const char *name, GPOBJ family, DWORD language) {
         say(" ");
         say_hex(text[i]);
     }
+    end_line();
+}
+
+/* 二つのポインタが同じか。 */
+static inline void say_same(const char *name, GPOBJ one, GPOBJ other) {
+    say(name);
+    say(one == other ? "=same" : "=other");
     end_line();
 }
 
@@ -166,6 +173,36 @@ static void put_be(unsigned char *at, DWORD value) {
     at[1] = (unsigned char)value;
 }
 
+static DWORD get_be(const unsigned char *at) {
+    return ((DWORD)at[0] << 24) | ((DWORD)at[1] << 16) | ((DWORD)at[2] << 8) | at[3];
+}
+
+/* `from` から `length` バイトの、四バイトずつの和。表は四バイトの境まで 0 で埋まっている。 */
+static DWORD sum_be(const unsigned char *from, DWORD length) {
+    DWORD sum = 0;
+    DWORD i;
+    for (i = 0; i < length; i += 4) {
+        sum += get_be(from + i);
+    }
+    return sum;
+}
+
+static void put_be32(unsigned char *at, DWORD value) {
+    put_be(at, value >> 16);
+    put_be(at + 2, value);
+}
+
+/* 書き換えた書体の、表ごとの和と全体の和を付け直す。 */
+static void seal_face(unsigned char *face) {
+    DWORD i;
+    put_be32(face + AT_HEAD + 8, 0);
+    for (i = 0; i < face[5]; i++) {
+        unsigned char *entry = face + 12 + 16 * i;
+        put_be32(entry + 4, sum_be(face + get_be(entry + 8), get_be(entry + 12)));
+    }
+    put_be32(face + AT_HEAD + 8, 0xb1b0afbau - sum_be(face, sizeof FONT_OS2));
+}
+
 /* 名前の番号の下の三桁を `number` にした書体の写しを `to` に作る。GDI+ は渡した番地を後で読み直すので、写しごとに場所を分ける。 */
 static void copy_face(unsigned char *to, DWORD number) {
     static const DWORD PLACES[4] = {1476, 1524, 1574, 1622};
@@ -181,6 +218,7 @@ static void copy_face(unsigned char *to, DWORD number) {
             rest /= 10u;
         }
     }
+    seal_face(to);
 }
 
 /* [`copy_face`] の族の名前。 */

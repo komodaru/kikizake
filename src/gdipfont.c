@@ -20,9 +20,9 @@ static void nulls(GPOBJ family) {
     GPOBJ font = NULL;
     REAL real = UNSET;
     int value = -7;
-    say_made("null.family", GdipCreateFont(NULL, ONE, 0, 2, &made), made);
+    say_made("null.family", GdipCreateFont(NULL, ONE, 0, 2, &made), &made);
     refused("null.out", GdipCreateFont(family, ONE, 0, 2, NULL));
-    say_made("null.clone", GdipCloneFont(NULL, &made), made);
+    say_made("null.clone", GdipCloneFont(NULL, &made), &made);
     refused("null.delete", GdipDeleteFont(NULL));
     refused("null.getfamily", GdipGetFamily(NULL, &made));
     refused("null.style", GdipGetFontStyle(NULL, &value));
@@ -43,10 +43,10 @@ static void nulls(GPOBJ family) {
     refused("out.logw", GdipGetLogFontW(font, NULL, NULL));
     refused("nowhere.logw", GdipGetLogFontW(font, NULL, &real));
     refused("nowhere.loga", GdipGetLogFontA(font, NULL, &real));
-    say_value("nowhere.height", GdipGetFontHeight(font, NULL, &real), real);
+    say_value("nowhere.height", GdipGetFontHeight(font, NULL, &real), &real);
     made = (GPOBJ)UNSET;
-    say_made("clone", GdipCloneFont(font, &made), made);
-    say_value("clone.same", 0, made == font);
+    say_made("clone", GdipCloneFont(font, &made), &made);
+    say_same("clone.same", made, font);
     refused("font.delete", GdipDeleteFont(font));
     say_font("clone.font", made, family);
     refused("clone.delete", GdipDeleteFont(made));
@@ -64,7 +64,7 @@ static void sizes(GPOBJ family, GPOBJ graphics) {
             GPOBJ font = (GPOBJ)UNSET;
             DWORD status = GdipCreateFont(family, SIZES[i], (int)i, k, &font);
             say_hex(SIZES[i]);
-            say_made(" size", status, font);
+            say_made(" size", status, &font);
             if (status == 0) {
                 say_font(" font", font, family);
                 say_logfont(" log", font, graphics);
@@ -76,7 +76,7 @@ static void sizes(GPOBJ family, GPOBJ graphics) {
         GPOBJ font = (GPOBJ)UNSET;
         DWORD status = GdipCreateFont(family, 0x41345678, k, k, &font);
         say_hex((DWORD)k);
-        say_made(" unit", status, font);
+        say_made(" unit", status, &font);
         if (status == 0) {
             say_font(" font", font, family);
             GdipDeleteFont(font);
@@ -137,14 +137,14 @@ static void installed(void) {
     GPOBJ font;
     DWORD i;
     DWORD k;
-    say_made("installed", GdipNewInstalledFontCollection(&collection), collection);
-    say_made("installed.again", GdipNewInstalledFontCollection(&again), again);
-    say_value("installed.same", 0, again == collection);
+    say_made("installed", GdipNewInstalledFontCollection(&collection), &collection);
+    say_made("installed.again", GdipNewInstalledFontCollection(&again), &again);
+    say_same("installed.same", again, collection);
     GdipCreateFontFamilyFromName(GOTHIC, collection, &first);
     for (i = 0; i < 5; i++) {
         family = (GPOBJ)UNSET;
-        say_made("face", GdipCreateFontFamilyFromName(NAMES[i], NULL, &family), family);
-        say_value("face.first", 0, family == first);
+        say_made("face", GdipCreateFontFamilyFromName(NAMES[i], NULL, &family), &family);
+        say_same("face.first", family, first);
         for (k = 0; k < 6; k++) {
             say_name("name", family, LANGUAGES[k]);
         }
@@ -162,7 +162,7 @@ static void installed(void) {
     copy_face(face, 701);
     refused("installed.add", GdipPrivateAddMemoryFont(collection, face, sizeof FONT_OS2));
     family = (GPOBJ)UNSET;
-    say_made("installed.found", GdipCreateFontFamilyFromName(face_name(701), NULL, &family), family);
+    say_made("installed.found", GdipCreateFontFamilyFromName(face_name(701), NULL, &family), &family);
     GdipDeleteGraphics(graphics);
     GdipDisposeImage(image);
 }
@@ -185,7 +185,7 @@ static void from_logfont(HDC dc, DWORD *log, const char *name, BOOL wide) {
     }
     status = wide ? GdipCreateFontFromLogfontW(dc, log, &font) : GdipCreateFontFromLogfontA(dc, log, &font);
     say_words(log, 7);
-    say_made(wide ? " w" : " a", status, font);
+    say_made(wide ? " w" : " a", status, &font);
     if (status == 0) {
         GdipGetFamily(font, &family);
         say_font(" font", font, family);
@@ -228,8 +228,8 @@ static void logfonts(void) {
     from_logfont(NULL, log, NAMES[0], FALSE);
     from_logfont((HDC)0x1234, log, NAMES[0], FALSE);
     from_logfont((HDC)0x1234, log, NAMES[0], TRUE);
-    say_made("nolog.w", GdipCreateFontFromLogfontW(dc, NULL, &made), made);
-    say_made("nolog.a", GdipCreateFontFromLogfontA(dc, NULL, &made), made);
+    say_made("nolog.w", GdipCreateFontFromLogfontW(dc, NULL, &made), &made);
+    say_made("nolog.a", GdipCreateFontFromLogfontA(dc, NULL, &made), &made);
     refused("noout", GdipCreateFontFromLogfontA(NULL, log, NULL));
     DeleteDC(dc);
 }

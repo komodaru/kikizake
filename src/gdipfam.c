@@ -14,7 +14,7 @@ static unsigned char faces[8 + ROWS][sizeof FONT_OS2];
 
 static GPOBJ family_of(GPOBJ collection, DWORD number) {
     GPOBJ family = (GPOBJ)UNSET;
-    say_made("family", GdipCreateFontFamilyFromName(face_name(number), collection, &family), family);
+    say_made("family", GdipCreateFontFamilyFromName(face_name(number), collection, &family), &family);
     return family;
 }
 
@@ -23,11 +23,11 @@ static void nulls(void) {
     GPOBJ list[1];
     U16 value;
     int count = -7;
-    say_made("null.name", GdipCreateFontFamilyFromName(NULL, NULL, &made), made);
+    say_made("null.name", GdipCreateFontFamilyFromName(NULL, NULL, &made), &made);
     refused("null.name.out", GdipCreateFontFamilyFromName(face_name(0), NULL, NULL));
-    say_made("absent", GdipCreateFontFamilyFromName(u"No such face 7e47", NULL, &made), made);
+    say_made("absent", GdipCreateFontFamilyFromName(u"No such face 7e47", NULL, &made), &made);
     made = (GPOBJ)UNSET;
-    say_made("null.clone", GdipCloneFontFamily(NULL, &made), made);
+    say_made("null.clone", GdipCloneFontFamily(NULL, &made), &made);
     refused("null.delete", GdipDeleteFontFamily(NULL));
     refused("null.familyname", GdipGetFamilyName(NULL, NULL, 0));
     refused("null.em", GdipGetEmHeight(NULL, 0, &value));
@@ -39,12 +39,12 @@ static void nulls(void) {
     refused("null.private", GdipNewPrivateFontCollection(NULL));
     refused("null.drop", GdipDeletePrivateFontCollection(NULL));
     made = NULL;
-    say_made("null.drop.held", GdipDeletePrivateFontCollection(&made), made);
+    say_made("null.drop.held", GdipDeletePrivateFontCollection(&made), &made);
     refused("null.memory", GdipPrivateAddMemoryFont(NULL, FONT_OS2, sizeof FONT_OS2));
     refused("null.file", GdipPrivateAddFontFile(NULL, u"gdipfam.ttf"));
     refused("null.count", GdipGetFontCollectionFamilyCount(NULL, &count));
     refused("null.list", GdipGetFontCollectionFamilyList(NULL, 1, list, &count));
-    say_value("null.kept", 0, (DWORD)count);
+    say_value("null.kept", 0, &count);
 }
 
 static void listed(GPOBJ collection, int sought) {
@@ -54,7 +54,7 @@ static void listed(GPOBJ collection, int sought) {
     for (i = 0; i < 6; i++) {
         list[i] = (GPOBJ)UNSET;
     }
-    say_value("list", GdipGetFontCollectionFamilyList(collection, sought, list, &found), (DWORD)found);
+    say_value("list", GdipGetFontCollectionFamilyList(collection, sought, list, &found), &found);
     for (i = 0; i < 6 && list[i] != (GPOBJ)UNSET; i++) {
         say_name(" at", list[i], 0x409);
     }
@@ -63,7 +63,7 @@ static void listed(GPOBJ collection, int sought) {
 static void counted(const char *name, GPOBJ collection) {
     int count = -7;
     DWORD status = GdipGetFontCollectionFamilyCount(collection, &count);
-    say_value(name, status, (DWORD)count);
+    say_value(name, status, &count);
 }
 
 static void collections(void) {
@@ -80,11 +80,11 @@ static void collections(void) {
     GPOBJ made;
     int count;
     DWORD i;
-    say_made("private", GdipNewPrivateFontCollection(&collection), collection);
+    say_made("private", GdipNewPrivateFontCollection(&collection), &collection);
     counted("empty", collection);
     listed(collection, 3);
     made = (GPOBJ)UNSET;
-    say_made("empty.find", GdipCreateFontFamilyFromName(face_name(107), collection, &made), made);
+    say_made("empty.find", GdipCreateFontFamilyFromName(face_name(107), collection, &made), &made);
     refused("add.null", GdipPrivateAddMemoryFont(collection, NULL, 16));
     refused("add.none", GdipPrivateAddMemoryFont(collection, FONT_OS2, 0));
     refused("add.negative", GdipPrivateAddMemoryFont(collection, FONT_OS2, -1));
@@ -105,13 +105,13 @@ static void collections(void) {
     family = family_of(collection, 107);
     for (i = 0; i < 7; i++) {
         made = (GPOBJ)UNSET;
-        say_made("by", GdipCreateFontFamilyFromName(NAMES[i], collection, &made), made);
+        say_made("by", GdipCreateFontFamilyFromName(NAMES[i], collection, &made), &made);
         if (made == family) {
             refused("by.delete", GdipDeleteFontFamily(made));
         }
     }
     made = (GPOBJ)UNSET;
-    say_made("elsewhere", GdipCreateFontFamilyFromName(face_name(107), NULL, &made), made);
+    say_made("elsewhere", GdipCreateFontFamilyFromName(face_name(107), NULL, &made), &made);
     for (i = 0; i < 6; i++) {
         say_name("name", family, LANGUAGES[i]);
     }
@@ -125,8 +125,8 @@ static void collections(void) {
 
     /* 借りの数: 集まりが一つ、名前で探すたびと写すたびに一つ */
     again = (GPOBJ)UNSET;
-    say_made("clone", GdipCloneFontFamily(family, &again), again);
-    say_value("clone.same", 0, again == family);
+    say_made("clone", GdipCloneFontFamily(family, &again), &again);
+    say_same("clone.same", again, family);
     GdipCreateFont(family, 0x41345678, 0, 3, &font);
     say_font("font", font, family);
     for (i = 0; i < 3; i++) {
@@ -135,17 +135,17 @@ static void collections(void) {
     }
     say_name("dead.name", family, 0x409);
     made = (GPOBJ)UNSET;
-    say_made("dead.clone", GdipCloneFontFamily(family, &made), made);
+    say_made("dead.clone", GdipCloneFontFamily(family, &made), &made);
     made = (GPOBJ)UNSET;
-    say_made("dead.find", GdipCreateFontFamilyFromName(face_name(107), collection, &made), made);
+    say_made("dead.find", GdipCreateFontFamilyFromName(face_name(107), collection, &made), &made);
     made = (GPOBJ)UNSET;
-    say_made("dead.create", GdipCreateFont(family, 0x41345678, 0, 3, &made), made);
+    say_made("dead.create", GdipCreateFont(family, 0x41345678, 0, 3, &made), &made);
     say_font("dead.font", font, family);
     refused("font.delete", GdipDeleteFont(font));
 
     /* 集まりを消しても、借りた族は残る */
     family = family_of(collection, 306);
-    say_made("drop", GdipDeletePrivateFontCollection(&collection), collection);
+    say_made("drop", GdipDeletePrivateFontCollection(&collection), &collection);
     say_cells("kept", family, 0);
     refused("kept.delete", GdipDeleteFontFamily(family));
     say_cells("gone", family, 0);
@@ -205,6 +205,7 @@ static void cells(void) {
             say(" ");
             say_hex((DWORD)row[k]);
         }
+        seal_face(face);
         refused(" add", GdipPrivateAddMemoryFont(collection, face, sizeof FONT_OS2));
         family = family_of(collection, 400 + i);
         if (family != NULL) {
@@ -236,6 +237,7 @@ static void odd(void) {
             put_be(record + 4, 0x411);
         }
     }
+    seal_face(faces[4]);
     refused("japanese", GdipPrivateAddMemoryFont(collection, faces[4], sizeof FONT_OS2));
     family = family_of(collection, 501);
     if (family != NULL) {
@@ -245,6 +247,7 @@ static void odd(void) {
     }
     copy_face(faces[5], 502);
     put_be(faces[5] + AT_HEAD + 18, 0);
+    seal_face(faces[5]);
     refused("flat", GdipPrivateAddMemoryFont(collection, faces[5], sizeof FONT_OS2));
     family_of(collection, 502);
     counted("odd.count", collection);
@@ -281,8 +284,8 @@ void entry(void) {
     DWORD token;
     out = GetStdHandle(STD_OUTPUT_HANDLE);
     SetLastError(MARK);
-    say_made("early.name", GdipCreateFontFamilyFromName(face_name(0), NULL, &made), made);
-    say_made("early.private", GdipNewPrivateFontCollection(&made), made);
+    say_made("early.name", GdipCreateFontFamilyFromName(face_name(0), NULL, &made), &made);
+    say_made("early.private", GdipNewPrivateFontCollection(&made), &made);
     token = gp_start();
     nulls();
     collections();
