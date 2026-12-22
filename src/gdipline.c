@@ -1,67 +1,14 @@
 /*
  * GDI+ の線のグラデーションの筆 (GpLineGradient) の格子。
  *
- * 二点・長方形と向き・長方形と角から作った筆の長方形と行列、色・ガンマ・繰り返し、混ぜ方 (Blend・PresetBlend・LinearBlend・
- * SigmaBlend) の読み書き、行列の変え方、NULL と正しくない引数を書く。値は全て REAL のビット列。
+ * 二点・長方形と向き・長方形と角から作った筆の長方形と行列、色・ガンマ・繰り返し、行列の変え方、
+ * NULL と正しくない引数を書く。混ぜ方の格子は guest/gdipblend.c にある。値は全て REAL のビット列。
  *
  * 種類の違う筆へ呼ぶと Windows は筆の外を読み書きして落ちるので、呼ばない。
  */
-#include "gdiplus.h"
-
-IMPORT DWORD WINAPI GdipCreateMatrix2(REAL m11, REAL m12, REAL m21, REAL m22, REAL dx, REAL dy, GPOBJ *made);
-IMPORT DWORD WINAPI GdipDeleteMatrix(GPOBJ matrix);
-IMPORT DWORD WINAPI GdipGetMatrixElements(GPOBJ matrix, REAL *elements);
-IMPORT DWORD WINAPI GdipCloneBrush(GPOBJ brush, GPOBJ *made);
-IMPORT DWORD WINAPI GdipDeleteBrush(GPOBJ brush);
-IMPORT DWORD WINAPI GdipGetBrushType(GPOBJ brush, int *type);
-IMPORT DWORD WINAPI GdipCreateLineBrush(const REAL *from, const REAL *to, DWORD first, DWORD last, int wrap, GPOBJ *made);
-IMPORT DWORD WINAPI GdipCreateLineBrushI(const int *from, const int *to, DWORD first, DWORD last, int wrap, GPOBJ *made);
-IMPORT DWORD WINAPI GdipCreateLineBrushFromRect(const REAL *rect, DWORD first, DWORD last, int mode, int wrap, GPOBJ *made);
-IMPORT DWORD WINAPI GdipCreateLineBrushFromRectI(const int *rect, DWORD first, DWORD last, int mode, int wrap, GPOBJ *made);
-IMPORT DWORD WINAPI GdipCreateLineBrushFromRectWithAngle(const REAL *rect, DWORD first, DWORD last, REAL angle, BOOL scalable, int wrap, GPOBJ *made);
-IMPORT DWORD WINAPI GdipCreateLineBrushFromRectWithAngleI(const int *rect, DWORD first, DWORD last, REAL angle, BOOL scalable, int wrap, GPOBJ *made);
-IMPORT DWORD WINAPI GdipSetLineColors(GPOBJ brush, DWORD first, DWORD last);
-IMPORT DWORD WINAPI GdipGetLineColors(GPOBJ brush, DWORD *colors);
-IMPORT DWORD WINAPI GdipGetLineRect(GPOBJ brush, REAL *rect);
-IMPORT DWORD WINAPI GdipGetLineRectI(GPOBJ brush, int *rect);
-IMPORT DWORD WINAPI GdipSetLineGammaCorrection(GPOBJ brush, BOOL gamma);
-IMPORT DWORD WINAPI GdipGetLineGammaCorrection(GPOBJ brush, BOOL *gamma);
-IMPORT DWORD WINAPI GdipGetLineBlendCount(GPOBJ brush, int *count);
-IMPORT DWORD WINAPI GdipGetLineBlend(GPOBJ brush, REAL *factors, REAL *places, int count);
-IMPORT DWORD WINAPI GdipSetLineBlend(GPOBJ brush, const REAL *factors, const REAL *places, int count);
-IMPORT DWORD WINAPI GdipGetLinePresetBlendCount(GPOBJ brush, int *count);
-IMPORT DWORD WINAPI GdipGetLinePresetBlend(GPOBJ brush, DWORD *colors, REAL *places, int count);
-IMPORT DWORD WINAPI GdipSetLinePresetBlend(GPOBJ brush, const DWORD *colors, const REAL *places, int count);
-IMPORT DWORD WINAPI GdipSetLineSigmaBlend(GPOBJ brush, REAL focus, REAL scale);
-IMPORT DWORD WINAPI GdipSetLineLinearBlend(GPOBJ brush, REAL focus, REAL scale);
-IMPORT DWORD WINAPI GdipSetLineWrapMode(GPOBJ brush, int wrap);
-IMPORT DWORD WINAPI GdipGetLineWrapMode(GPOBJ brush, int *wrap);
-IMPORT DWORD WINAPI GdipGetLineTransform(GPOBJ brush, GPOBJ matrix);
-IMPORT DWORD WINAPI GdipSetLineTransform(GPOBJ brush, GPOBJ matrix);
-IMPORT DWORD WINAPI GdipResetLineTransform(GPOBJ brush);
-IMPORT DWORD WINAPI GdipMultiplyLineTransform(GPOBJ brush, GPOBJ matrix, int order);
-IMPORT DWORD WINAPI GdipTranslateLineTransform(GPOBJ brush, REAL x, REAL y, int order);
-IMPORT DWORD WINAPI GdipScaleLineTransform(GPOBJ brush, REAL x, REAL y, int order);
-IMPORT DWORD WINAPI GdipRotateLineTransform(GPOBJ brush, REAL degrees, int order);
-
-#define RED 0xffff0000u
-#define BLUE 0x800000ffu
-#define NOT_A_NUMBER 0x7fc00000u
-#define INFINITY_BITS 0x7f800000u
-#define MOST 520u
+#include "gdipline.h"
 
 static GPOBJ probe_matrix;
-static REAL factors[MOST];
-static REAL places[MOST];
-
-static void clear(void) {
-    DWORD i;
-    for (i = 0; i < MOST; i++) {
-        factors[i] = UNSET;
-        places[i] = UNSET;
-    }
-}
-
 /* 行列。 */
 static void say_transform(GPOBJ brush) {
     REAL elements[6];
@@ -74,42 +21,6 @@ static void say_transform(GPOBJ brush) {
     say(":");
     GdipGetMatrixElements(probe_matrix, elements);
     say_words(elements, 6);
-}
-
-/* 混ぜ方: 数と、書けるだけの係数と位置。色の並びを持つ筆の係数を GdipGetLineBlend で読むと Windows は落ちるので、読まない。 */
-static void say_blends(GPOBJ brush) {
-    int count = 0;
-    int colors = 0;
-    DWORD status;
-    GdipGetLinePresetBlendCount(brush, &colors);
-    count = (int)UNSET;
-    status = GdipGetLineBlendCount(brush, &count);
-    say(" b");
-    say_dec(status);
-    say(":");
-    say_hex((DWORD)count);
-    if (status == 0 && colors <= 0 && count > 0 && count <= (int)MOST) {
-        clear();
-        say(" ");
-        say_dec(GdipGetLineBlend(brush, factors, places, count));
-        say_words(factors, (DWORD)count);
-        say(" /");
-        say_words(places, (DWORD)count);
-    }
-    count = (int)UNSET;
-    status = GdipGetLinePresetBlendCount(brush, &count);
-    say(" c");
-    say_dec(status);
-    say(":");
-    say_hex((DWORD)count);
-    if (status == 0 && count > 0 && count <= (int)MOST) {
-        clear();
-        say(" ");
-        say_dec(GdipGetLinePresetBlend(brush, factors, places, count));
-        say_words(factors, (DWORD)count);
-        say(" /");
-        say_words(places, (DWORD)count);
-    }
 }
 
 /* 長方形と行列。 */
@@ -442,12 +353,6 @@ static void from_rects(void) {
     }
 }
 
-static GPOBJ plain(void) {
-    GPOBJ brush = NULL;
-    GdipCreateLineBrushFromRect(RECT[2], RED, BLUE, 0, 0, &brush);
-    return brush;
-}
-
 static void shown(const char *name, GPOBJ brush) {
     say(name);
     say("=");
@@ -468,171 +373,6 @@ static void values(void) {
     for (i = 0; i < 8; i++) {
         refused("wrap", GdipSetLineWrapMode(brush, WRAPS[i]));
         shown("wrap.set", brush);
-    }
-    GdipDeleteBrush(brush);
-}
-
-/* 混ぜ方を置いて読み返す。 */
-static void blend(GPOBJ brush, const REAL *factor, const REAL *place, int count) {
-    say("blend ");
-    say_hex((DWORD)count);
-    say(" ");
-    say_status(GdipSetLineBlend(brush, factor, place, count));
-    say(" =");
-    say_blends(brush);
-    end_line();
-}
-
-static void preset(GPOBJ brush, const DWORD *color, const REAL *place, int count) {
-    say("preset ");
-    say_hex((DWORD)count);
-    say(" ");
-    say_status(GdipSetLinePresetBlend(brush, color, place, count));
-    say(" =");
-    say_blends(brush);
-    end_line();
-}
-
-/* 溜めの長さごとの読み出し。色の並びは、Windows が確保したままの内容を写す所を書かない: 並びを持たない筆の色と、並びより後。 */
-static void lengths(const char *name, GPOBJ brush, int held) {
-    int count;
-    int i;
-    for (count = -1; count < 6; count++) {
-        DWORD status;
-        clear();
-        say(name);
-        say(" ");
-        say_hex((DWORD)count);
-        say("=");
-        if (held == 0) {
-            say_status(GdipGetLineBlend(brush, factors, places, count));
-            say_words(factors, 5);
-            say(" /");
-            say_words(places, 5);
-            clear();
-        }
-        say(" ");
-        status = GdipGetLinePresetBlend(brush, factors, places, count);
-        say_status(status);
-        for (i = 0; i < 5; i++) {
-            BOOL written = status == 0 || held == 0;
-            say(" ");
-            if (i >= count || !written || i < held) {
-                say_hex(factors[i]);
-            }
-        }
-        say(" /");
-        for (i = 0; i < 5; i++) {
-            say(" ");
-            if (i >= count || status != 0 || i < held) {
-                say_hex(places[i]);
-            }
-        }
-        end_line();
-    }
-}
-
-static void blends(void) {
-    static const REAL FACTORS[4] = {0x3f000000, NOT_A_NUMBER, 0xbf800000, 0x40000000};
-    static const DWORD COLORS[4] = {0x11223344, 0xff00ff00, 0, 0xffffffff};
-    static const REAL PLACES[26][4] = {
-        {0, 0x3e800000, 0x3f000000, ONE},
-        {0, ONE, ONE, ONE},
-        {0x80000000, 0x3f000000, 0x3f000000, ONE},
-        {0, 0x3f000000, 0x3e800000, ONE},                /* 減る */
-        {0, 0x40000000, 0xbf800000, ONE},                /* 範囲の外 */
-        {0, NOT_A_NUMBER, 0x3f000000, ONE},
-        {0x00000001, 0x3f000000, 0x3f000000, ONE},
-        {0x33ffffff, 0x3f000000, 0x3f000000, ONE},
-        {0x34000000, 0x3f000000, 0x3f000000, ONE},
-        {0, 0x3f000000, 0x3f000000, 0x3f7fffff},
-        {0, 0x3f000000, 0x3f000000, 0x3f7ffffe},
-        {0, 0x3f000000, 0x3f000000, 0x3f800001},
-        {NOT_A_NUMBER, 0x3f000000, 0x3f000000, ONE},
-        {0, 0x3f000000, 0x3f000000, NOT_A_NUMBER},
-        {0x34000001, 0x3f000000, 0x3f000000, ONE},
-        {0x35000000, 0x3f000000, 0x3f000000, ONE},
-        {0x358637bd, 0x3f000000, 0x3f000000, ONE},
-        {0x3dcccccd, 0x3f000000, 0x3f000000, ONE},
-        {0xb4000001, 0x3f000000, 0x3f000000, ONE},
-        {0xbf000000, 0x3f000000, 0x3f000000, ONE},
-        {0, 0x3f000000, 0x3f000000, 0x3f7ffffd},
-        {0, 0x3f000000, 0x3f000000, 0x3f7ffff0},
-        {0, 0x3f000000, 0x3f000000, 0x3f700000},
-        {0, 0x3f000000, 0x3f000000, 0x3f800002},
-        {0, 0x3f000000, 0x3f000000, 0x40000000},
-        {0, 0x3f000000, 0x3f000000, 0},
-    };
-    static const REAL SPOTS[14] = {0, ONE, 0x3f000000, 0x3e99999a, 0x3f7fffff, 0x34000000, 0x33ffffff, 0x80000000, 0xb3800000, 0xbf000000, 0x3f800001, 0x40000000, NOT_A_NUMBER, 0x3f7ffffd};
-    GPOBJ brush = plain();
-    DWORD i;
-    DWORD j;
-    int count;
-    lengths("get.none", brush, 0);
-    for (count = -1; count < 5; count++) {
-        blend(brush, FACTORS, PLACES[0], count);
-        preset(brush, COLORS, PLACES[0], count);
-        blend(brush, FACTORS, PLACES[1], count);
-        preset(brush, COLORS, PLACES[1], count);
-    }
-    for (i = 0; i < 26; i++) {
-        blend(brush, FACTORS, PLACES[i], 4);
-        preset(brush, COLORS, PLACES[i], 4);
-        blend(brush, FACTORS, PLACES[i], 1);
-        preset(brush, COLORS, PLACES[i], 1);
-    }
-    GdipSetLineBlend(brush, FACTORS, PLACES[0], 4);
-    lengths("get.blend", brush, 0);
-    GdipSetLinePresetBlend(brush, COLORS, PLACES[0], 4);
-    lengths("get.preset", brush, 4);
-    GdipSetLineBlend(brush, FACTORS, PLACES[0], 1);
-    lengths("get.one", brush, 0);
-    for (i = 0; i < 14; i++) {
-        for (j = 0; j < 14; j++) {
-            if (i < 2 || j < 2 || i == j) {
-                say("linear ");
-                say_hex(SPOTS[i]);
-                say(" ");
-                say_hex(SPOTS[j]);
-                say("=");
-                GdipSetLinePresetBlend(brush, COLORS, PLACES[0], 4);
-                say_status(GdipSetLineLinearBlend(brush, SPOTS[i], SPOTS[j]));
-                say_blends(brush);
-                end_line();
-            }
-        }
-    }
-    GdipDeleteBrush(brush);
-}
-
-/* 釣鐘の混ぜ方。長いので、値は選んだ中心と高さだけ。 */
-static void sigmas(void) {
-    static const REAL SPOTS[14] = {0, ONE, 0x3f000000, 0x3e99999a, 0x3f7fffff, 0x34000000, 0x33ffffff, 0x80000000, 0xb3800000, 0xbf000000, 0x3f800001, 0x40000000, NOT_A_NUMBER, 0x3dcccccd};
-    static const DWORD COLORS[2] = {0x11223344, 0xff00ff00};
-    static const REAL ENDS[2] = {0, ONE};
-    GPOBJ brush = plain();
-    DWORD i;
-    DWORD j;
-    for (i = 0; i < 14; i++) {
-        for (j = 0; j < 14; j++) {
-            int count = (int)UNSET;
-            say("sigma ");
-            say_hex(SPOTS[i]);
-            say(" ");
-            say_hex(SPOTS[j]);
-            say("=");
-            GdipSetLinePresetBlend(brush, COLORS, ENDS, 2);
-            say_status(GdipSetLineSigmaBlend(brush, SPOTS[i], SPOTS[j]));
-            GdipGetLineBlendCount(brush, &count);
-            say_words((const DWORD *)&count, 1);
-            GdipGetLinePresetBlendCount(brush, &count);
-            say_words((const DWORD *)&count, 1);
-            end_line();
-        }
-        if (i < 7 || i == 13) {
-            GdipSetLineSigmaBlend(brush, SPOTS[i], i == 3 ? 0x3f333333 : ONE);
-            shown("sigma.set", brush);
-        }
     }
     GdipDeleteBrush(brush);
 }
@@ -836,8 +576,6 @@ void entry(void) {
     from_points();
     from_rects();
     values();
-    blends();
-    sigmas();
     transforms();
     copies();
     makers("running");
