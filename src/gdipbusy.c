@@ -8,6 +8,7 @@
 
 IMPORT DWORD WINAPI GdipCloneImage(GPOBJ image, GPOBJ *made);
 IMPORT DWORD WINAPI GdipGetImageFlags(GPOBJ image, DWORD *flags);
+IMPORT DWORD WINAPI GdipGetImageHeight(GPOBJ image, DWORD *height);
 IMPORT DWORD WINAPI GdipGetImagePaletteSize(GPOBJ image, int *size);
 
 #define RGB24 0x00021808u
@@ -169,22 +170,30 @@ static void strays(void) {
     }
 }
 
-/* 行の幅か全体の大きさが 32 ビットを超える貸し出し。 */
+/* 呼び元の画素を使う絵の高さの限りと、行の幅が 32 ビットを超える貸し出し。 */
 static void wide(void) {
-    static const int SIZES[6][2] = {{0x10000000, 1}, {0x04000000, 1}, {0x02000000, 1}, {1, 0x7fffffff}, {1, 0x20000000}, {1, 0x10000000}};
+    static const int SIZES[13][3] = {
+        {0x10000000, 1, 16}, {0x04000000, 1, 16}, {0x02000000, 1, 16}, {2147483647, 1, 16}, {1, 0x7fffffff, 16}, {1, 0x08000000, 16}, {1, 0x07ffffff, 16},
+        {1, 0x07fffffe, 16}, {1, 0x7fffffff, 132}, {1, 0x7fffffff, -132}, {1, 0x7fffffff, 4}, {1, 0x7fffffff, -4}, {1, 1, 0x7ffffffc},
+    };
     DWORD i;
-    for (i = 0; i < 6; i++) {
+    for (i = 0; i < 13; i++) {
         GPOBJ image = NULL;
         BITMAPDATA data = {99, 98, 97, 96, NULL, 95};
-        GdipCreateBitmapFromScan0(SIZES[i][0], SIZES[i][1], 16, ARGB, given, &image);
+        DWORD height = UNSET;
         say("wide ");
-        say_hex((DWORD)SIZES[i][0]);
-        say(" ");
-        say_hex((DWORD)SIZES[i][1]);
-        refused("", GdipBitmapLockBits(image, NULL, 2, 0x0034400d, &data));
-        say_words((const DWORD *)&data, 4);
-        say_words(&data.reserved, 1);
+        say_words((const DWORD *)SIZES[i], 3);
+        refused("", GdipCreateBitmapFromScan0(SIZES[i][0], SIZES[i][1], SIZES[i][2], ARGB, given, &image));
+        refused("height", GdipGetImageHeight(image, &height));
+        say_words(&height, 1);
         end_line();
+        if (i < 4) {
+            refused("wide.lock", GdipBitmapLockBits(image, NULL, 2, 0x0034400d, &data));
+            say_words((const DWORD *)&data, 4);
+            say_words(&data.reserved, 1);
+            end_line();
+            refused("wide.unlock", GdipBitmapUnlockBits(image, &data));
+        }
         GdipDisposeImage(image);
     }
 }
