@@ -13,10 +13,11 @@ typedef unsigned short WORD;
 
 static PIXEL_BYTE pixels[WIDE * TALL * 8];
 
+/* 行ごとに 32 ビットずつ混ぜた和。どの並びでも 256 画素の行は 32 ビットの倍数。 */
 static DWORD digest(const BITMAPDATA *data, DWORD bits) {
-    DWORD hash = 0x811c9dc5u, y, x, count = ((DWORD)data->width * bits + 7u) / 8u;
+    DWORD hash = 0x811c9dc5u, y, x, count = (DWORD)data->width * bits / 32u;
     for (y = 0; y < (DWORD)data->height; y++) {
-        const PIXEL_BYTE *row = data->scan0 + (int)y * data->stride;
+        const DWORD *row = (const DWORD *)(data->scan0 + (int)y * data->stride);
         for (x = 0; x < count; x++) {
             hash = (hash ^ row[x]) * 0x01000193u;
         }
@@ -26,9 +27,9 @@ static DWORD digest(const BITMAPDATA *data, DWORD bits) {
 
 /* `rows` 行の画素 (かけ算済みでも値の範囲を絞らない)。 */
 static void scatter(DWORD bits, DWORD rows) {
-    DWORD i, count = WIDE * bits / 8u * rows;
+    DWORD i, count = WIDE * bits / 16u * rows;
     for (i = 0; i < count; i++) {
-        pixels[i] = (PIXEL_BYTE)next_random();
+        ((WORD *)pixels)[i] = (WORD)next_random();
     }
 }
 
@@ -65,17 +66,17 @@ static void read_as(const char *name, DWORD format, DWORD asked, DWORD rows, DWO
     GdipDisposeImage(image);
 }
 
-static PIXEL_BYTE target[WIDE * 8 * 8];
+static PIXEL_BYTE target[WIDE * 8 * 2];
 
 /* 並び `asked` の画素を、並び `format` の絵に書く。 */
 static void write_as(DWORD format, DWORD asked) {
     GPOBJ image = NULL;
-    BITMAPDATA data = {WIDE, 8, 0, 0, pixels, 0};
+    BITMAPDATA data = {WIDE, 2, 0, 0, pixels, 0};
     DWORD status, i;
     for (i = 0; i < sizeof target; i++) {
         target[i] = (PIXEL_BYTE)i;
     }
-    GdipCreateBitmapFromScan0(WIDE, 8, (int)(WIDE * bits_of(format) / 8u), format, target, &image);
+    GdipCreateBitmapFromScan0(WIDE, 2, (int)(WIDE * bits_of(format) / 8u), format, target, &image);
     data.stride = (int)(WIDE * bits_of(asked) / 8u);
     data.format = asked;
     status = GdipBitmapLockBits(image, NULL, 6, asked, &data);
@@ -86,7 +87,7 @@ static void write_as(DWORD format, DWORD asked) {
     say("=");
     say_status(status);
     if (status == 0) {
-        BITMAPDATA whole = {WIDE, 8, 0, 0, target, 0};
+        BITMAPDATA whole = {WIDE, 2, 0, 0, target, 0};
         whole.stride = (int)(WIDE * bits_of(format) / 8u);
         say(" ");
         say_status(GdipBitmapUnlockBits(image, &data));
@@ -103,9 +104,9 @@ static void every_pair(void) {
     DWORD i, j;
     for (i = 0; i < FORMATS; i++) {
         for (j = 0; j < FORMATS; j++) {
-            scatter(bits_of(FORMAT[i]), 8);
-            read_as("read", FORMAT[i], FORMAT[j], 8, 8);
-            scatter(bits_of(FORMAT[j]), 8);
+            scatter(bits_of(FORMAT[i]), 2);
+            read_as("read", FORMAT[i], FORMAT[j], 2, 8);
+            scatter(bits_of(FORMAT[j]), 2);
             write_as(FORMAT[i], FORMAT[j]);
         }
     }

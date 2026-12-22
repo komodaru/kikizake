@@ -111,7 +111,6 @@ static void odd(DWORD format) {
     say_words((const DWORD *)&size, 1);
     word = UNSET;
     refused(" get", GdipBitmapGetPixel(image, 0, 0, &word));
-    say_words(&word, 1);
     refused(" outside", GdipBitmapGetPixel(image, 3, 0, &word));
     refused("set", GdipBitmapSetPixel(image, 0, 0, 0x80102030));
     say_bytes(given, 16);

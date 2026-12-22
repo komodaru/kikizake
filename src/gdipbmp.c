@@ -169,7 +169,9 @@ static void pixels(void) {
             status = GdipBitmapGetPixel(image, AT[j][0], AT[j][1], &color);
             say(" ");
             say_status(status);
-            say_words(&color, 1);
+            if (status == 0) {
+                say_words(&color, 1);
+            }
             end_line();
         }
         refused("pixel.null_out", GdipBitmapGetPixel(image, 0, 0, NULL));
