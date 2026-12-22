@@ -245,7 +245,7 @@ static void parts(void) {
 static void apart(DWORD step) {
     static PIXEL_BYTE given[64];
     GPOBJ image = NULL, brush = NULL, copy = NULL, taken = NULL;
-    BITMAPDATA data = {0, 0, 0, 0, NULL, 0};
+    BITMAPDATA data = {0, 0, 0, 0, NULL, 0}, seen = {0, 0, 0, 0, NULL, 0};
     DWORD i, status;
     for (i = 0; i < sizeof given; i++) {
         given[i] = (PIXEL_BYTE)(i * 3 + 1);
@@ -281,9 +281,9 @@ static void apart(DWORD step) {
     if (step == 4) {
         say_status(GdipBitmapSetPixel(taken, 0, 0, 0x55667788));
     }
-    say_status(GdipBitmapLockBits(taken, NULL, 1, ARGB, &data));
-    say(data.scan0 == given ? " given" : " other");
-    say_status(GdipBitmapUnlockBits(taken, &data));
+    say_status(GdipBitmapLockBits(taken, NULL, 1, ARGB, &seen));
+    say(seen.scan0 == given ? " given" : " other");
+    say_status(GdipBitmapUnlockBits(taken, &seen));
     GdipDisposeImage(taken);
     say_image(brush);
     GdipSetTextureWrapMode(brush, 2);
