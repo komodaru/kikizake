@@ -9,7 +9,7 @@ on:
       - 'mac/darling/**'
       - '.github/workflows/darling.yml'
   push:
-    branches: [main, 'claude/**']
+    branches: [main]
     paths:
       - 'mac/darling/**'
       - '.github/workflows/darling.yml'

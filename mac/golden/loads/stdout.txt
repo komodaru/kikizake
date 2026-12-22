@@ -118,6 +118,12 @@ end
 case commands-most
 run signal 9
 end
+case commands-to-2fe0
+run exit 0 cffaedfed0d1d2d3d4d5d6d7c3d9dadbdcdddedfd0d1d2d3d4d5d6d7d8d9dadbdcdddedf0000000000000000
+end
+case commands-to-2fe1
+run signal 9
+end
 case commands-size-0
 run signal 9
 end
@@ -430,6 +436,24 @@ end
 case segments-text-over-data
 run signal 9
 end
+case sections-one
+run exit 0 cffaedfed0d1d2d3d4d5d6d7c3d9dadbdcdddedfd0d1d2d3d4d5d6d7d8d9dadbdcdddedf0000000000000000
+end
+case sections-one-less
+run signal 9
+end
+case sections-two
+run signal 9
+end
+case sections-one-more
+run exit 0 cffaedfed0d1d2d3d4d5d6d7c3d9dadbdcdddedfd0d1d2d3d4d5d6d7d8d9dadbdcdddedf0000000000000000
+end
+case segments-page-zero-to-the-end
+run signal 9
+end
+case segments-page-zero-same
+run exit 0 cffaedfed0d1d2d3d4d5d6d7c3d9dadbdcdddedfd0d1d2d3d4d5d6d7d8d9dadbdcdddedf0000000000000000
+end
 case segments-data-far
 run exit 0 cffaedfed0d1d2d3d4d5d6d7c3d9dadbdcdddedfd0d1d2d3d4d5d6d7d8d9dadbdcdddedf0000000000000000
 end
@@ -721,6 +745,96 @@ end
 case data-allows-more-bits
 run signal 9
 end
+case zeros-allow-0-0-0
+run exit 1
+end
+case zeros-allow-0-0-1
+run signal 10
+end
+case zeros-allow-0-7-0
+run exit 1
+end
+case zeros-allow-0-7-1
+run signal 10
+end
+case zeros-allow-1-1-0
+run exit 0 00
+end
+case zeros-allow-1-1-1
+run signal 10
+end
+case zeros-allow-1-7-0
+run exit 0 00
+end
+case zeros-allow-1-7-1
+run signal 10
+end
+case zeros-allow-2-2-0
+run exit 1
+end
+case zeros-allow-2-2-1
+run signal 10
+end
+case zeros-allow-2-7-0
+run exit 1
+end
+case zeros-allow-2-7-1
+run signal 10
+end
+case zeros-allow-3-3-0
+run exit 0 00
+end
+case zeros-allow-3-3-1
+run exit 0
+end
+case zeros-allow-3-7-0
+run exit 0 00
+end
+case zeros-allow-3-7-1
+run exit 0
+end
+case zeros-allow-4-4-0
+run exit 1
+end
+case zeros-allow-4-4-1
+run signal 10
+end
+case zeros-allow-4-7-0
+run exit 1
+end
+case zeros-allow-4-7-1
+run signal 10
+end
+case zeros-allow-5-5-0
+run exit 0 00
+end
+case zeros-allow-5-5-1
+run signal 10
+end
+case zeros-allow-5-7-0
+run exit 0 00
+end
+case zeros-allow-5-7-1
+run signal 10
+end
+case zeros-allow-6-6-0
+run exit 1
+end
+case zeros-allow-6-6-1
+run signal 10
+end
+case zeros-allow-6-7-0
+run exit 1
+end
+case zeros-allow-6-7-1
+run signal 10
+end
+case zeros-allow-7-7-0
+run exit 0 00
+end
+case zeros-allow-7-7-1
+run exit 0
+end
 case data-allows-3-of-1-0
 run exit 0 d0
 end
@@ -787,6 +901,12 @@ end
 case data-bit-3-most-whole
 run exit 0 d0
 end
+case data-bit-3-both
+run signal 9
+end
+case data-bit-3-both-whole
+run exit 0 d0
+end
 case data-bit-4-now
 run signal 9
 end
@@ -797,6 +917,12 @@ case data-bit-4-most
 run signal 9
 end
 case data-bit-4-most-whole
+run exit 0 d0
+end
+case data-bit-4-both
+run signal 9
+end
+case data-bit-4-both-whole
 run exit 0 d0
 end
 case data-bit-5-now
@@ -811,6 +937,12 @@ end
 case data-bit-5-most-whole
 run exit 0 d0
 end
+case data-bit-5-both
+run signal 9
+end
+case data-bit-5-both-whole
+run exit 0 d0
+end
 case data-bit-6-now
 run exit 0 d0
 end
@@ -821,6 +953,12 @@ case data-bit-6-most
 run exit 0 d0
 end
 case data-bit-6-most-whole
+run exit 0 d0
+end
+case data-bit-6-both
+run exit 0 d0
+end
+case data-bit-6-both-whole
 run exit 0 d0
 end
 case data-bit-7-now
@@ -835,6 +973,12 @@ end
 case data-bit-7-most-whole
 run exit 0 d0
 end
+case data-bit-7-both
+run signal 9
+end
+case data-bit-7-both-whole
+run exit 0 d0
+end
 case data-bit-8-now
 run signal 9
 end
@@ -845,6 +989,12 @@ case data-bit-8-most
 run signal 9
 end
 case data-bit-8-most-whole
+run exit 0 d0
+end
+case data-bit-8-both
+run signal 9
+end
+case data-bit-8-both-whole
 run exit 0 d0
 end
 case data-bit-16-now
@@ -859,6 +1009,12 @@ end
 case data-bit-16-most-whole
 run exit 0 d0
 end
+case data-bit-16-both
+run signal 9
+end
+case data-bit-16-both-whole
+run exit 0 d0
+end
 case data-bit-31-now
 run signal 9
 end
@@ -869,6 +1025,12 @@ case data-bit-31-most
 run signal 9
 end
 case data-bit-31-most-whole
+run exit 0 d0
+end
+case data-bit-31-both
+run signal 9
+end
+case data-bit-31-both-whole
 run exit 0 d0
 end
 case data-file-over-page
@@ -1265,6 +1427,36 @@ case fat-swapped
 run errno 8
 end
 case fat-beyond
+run errno 88
+end
+case fat-rows-full
+run exit 0 cffaedfed0d1d2d3d4d5d6d7c3d9dadbdcdddedfd0d1d2d3d4d5d6d7d8d9dadbdcdddedf0000000000000000
+end
+case fat-rows-over
+run errno 88
+end
+case fat-rows-touches
+run exit 0 cffaedfed0d1d2d3d4d5d6d7c3d9dadbdcdddedfd0d1d2d3d4d5d6d7d8d9dadbdcdddedf0000000000000000
+end
+case fat-rows-reaches
+run errno 88
+end
+case fat-rows-in-first
+run errno 88
+end
+case fat-slices-touch
+run exit 0 cffaedfed0d1d2d3d4d5d6d7c3d9dadbdcdddedfd0d1d2d3d4d5d6d7d8d9dadbdcdddedf0000000000000000
+end
+case fat-slices-touch-back
+run exit 0 cffaedfed0d1d2d3d4d5d6d7c3d9dadbdcdddedfd0d1d2d3d4d5d6d7d8d9dadbdcdddedf0000000000000000
+end
+case fat-slices-overlap-end
+run errno 88
+end
+case fat-slices-overlap-back
+run errno 88
+end
+case fat-slices-same
 run errno 88
 end
 case fat-in-fat
