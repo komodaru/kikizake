@@ -80,7 +80,7 @@ void entry(void) {
           for(q=0;q<tot;q++){ s[m++]='L'; if(q%(tot/(k+1)+1)==tot/(k+1)) s[m++]=' '; } s[m]=0;
           GdipDrawString(graphics,s,-1,font,AT,format,black);
           say_dec(SP[p]);say(" ");say_dec(EM[e]);say(" ");say_dec(l);say(" ");for(q=0;q<m;q++)say(s[q]==' '?"s":"L");say(":");
-          for(x=0;x<WIDTH;x++){DWORD v=pixels[16][x]; if(v!=last){last=v; if(v!=WHITE){say(" ");say_dec(x);}} }
+          for(x=0;x<WIDTH;x++){DWORD v=WHITE;int yy;for(yy=0;yy<HEIGHT;yy++)if(pixels[yy][x]!=WHITE)v=BLACK; if(v!=last){last=v; if(v!=WHITE){say(" ");say_dec(x);}} }
           for(x=0;x<WIDTH*HEIGHT;x++)pixels[0][x]=WHITE;
           end_line(); }
         GdipDeleteFont(font);
