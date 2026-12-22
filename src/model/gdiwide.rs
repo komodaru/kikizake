@@ -289,7 +289,7 @@ impl<'a> Outliner<'a> {
             join,
             pen,
             round_round: cap == Cap::Round && join == Join::Round,
-            round_join_sides: join == Join::Round && cap != Cap::Flat,
+            round_join_sides: join == Join::Round && (cap != Cap::Flat || std::env::var("WIDEFLATSIDES").is_ok()),
             closed: false,
             max_x,
             points: Vec::new(),

@@ -36,7 +36,7 @@ KIKIZAKE_FITTED=1 ./target/debug/kikizake.exe model gdi > /tmp/modeloutf.txt
 KIKIZAKE_FITTED=1 ./target/debug/kikizake.exe compare golden/gdi-32/stdout.txt /tmp/modeloutf.txt | tail -1
 ```
 
-現状 (2026-12-20): gdi strict 814/816・pixel は 56/56 完全・stretch strict 308/337・blend 1183/1212 (残りは全て grad 逆テーブル穴読みのメモリ債務)・lines 686/686 完全・path 1020/1031・xform 707/731。
+現状 (2026-12-22): gdi strict 803/816・pixel は 56/56 完全・stretch strict 308/337・blend 1183/1212 (残りは全て grad 逆テーブル穴読みのメモリ債務)・lines 686/686 完全・path strict 1010/1031 (9a1f621e で arcfix 88 件卒業 — GM_COMPATIBLE の整数精度規則・残りは widen-* 21)・xform 727/731 (9b5ec235 で変換ワイドラインをクラック — 残り draw-31/52・fraclineadv-44・fracmirror-1)。
 strict の残り: rop3-1-pattern (輝度テーブルの ±1)・random-145 (1 ビット残差)。
 mono パターンはクラック済み (2026-12-20 — 実現化 = halftone 1:1 パイプライン + despeckle 変更位置の
 gap-law「中間バイトは効果的に軽い」 — 詳細は kzwork/mono/MONOPAT-NOTES.md。密コーパス 99/100 holdout exact)。
