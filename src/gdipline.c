@@ -9,6 +9,7 @@
 #include "gdipline.h"
 
 static GPOBJ probe_matrix;
+
 /* 行列。 */
 static void say_transform(GPOBJ brush) {
     REAL elements[6];
