@@ -457,6 +457,15 @@ fstat errno 9
 fcntl errno 9
 fcntl errno 9
 end
+case closed-51
+fcntl errno 9
+lseek errno 9
+fcntl errno 9
+fcntl errno 9
+fstat errno 9
+fcntl errno 9
+fcntl errno 9
+end
 case read-only-0
 open 3
 write 5
@@ -1120,6 +1129,19 @@ fstat 0 mode 0100644 links 1 size 5
 fcntl errno 9
 fcntl errno 9
 end
+case read-only-51
+open 3
+write 5
+close 0
+open 3
+fcntl 0
+lseek 0
+fcntl 0
+fcntl 192
+fstat 0 mode 0100644 links 1 size 5
+fcntl errno 9
+fcntl errno 9
+end
 case write-only-0
 open 3
 write 5
@@ -1681,6 +1703,17 @@ fstat 0 mode 0100644 links 1 size 5
 fcntl errno 9
 fcntl errno 9
 end
+case write-only-51
+open 3
+write 5
+fcntl 0
+lseek 5
+fcntl 0
+fcntl 65729
+fstat 0 mode 0100644 links 1 size 5
+fcntl errno 9
+fcntl errno 9
+end
 case read-write-0
 open 3
 write 5
@@ -2238,6 +2271,17 @@ fcntl 0
 lseek 5
 fcntl 0
 fcntl 4259842
+fstat 0 mode 0100644 links 1 size 5
+fcntl errno 9
+fcntl errno 9
+end
+case read-write-51
+open 3
+write 5
+fcntl 0
+lseek 5
+fcntl 0
+fcntl 65730
 fstat 0 mode 0100644 links 1 size 5
 fcntl errno 9
 fcntl errno 9
@@ -2854,6 +2898,18 @@ fstat 0 mode 0100644 links 1 size 5
 fcntl errno 9
 fcntl errno 9
 end
+case append-51
+open 3
+write 5
+lseek 1
+fcntl 0
+lseek 1
+fcntl 0
+fcntl 65730
+fstat 0 mode 0100644 links 1 size 5
+fcntl errno 9
+fcntl errno 9
+end
 case directory-0
 mkdir 0
 open 3
@@ -3411,6 +3467,17 @@ fcntl 0
 lseek 0
 fcntl 0
 fcntl 4194304
+fstat 0 mode 040755 links 2 size 64
+fcntl errno 9
+fcntl errno 9
+end
+case directory-51
+mkdir 0
+open 3
+fcntl 0
+lseek 0
+fcntl 0
+fcntl 192
 fstat 0 mode 040755 links 2 size 64
 fcntl errno 9
 fcntl errno 9
@@ -4023,6 +4090,18 @@ fcntl 0
 lseek errno 29
 fcntl 0
 fcntl 4194304
+fstat 0 mode 010660 links 0 size 5
+fcntl 0
+fcntl errno 9
+end
+case pipe-read-51
+pipe 3 4
+fcntl 0
+write 5
+fcntl 0
+lseek errno 29
+fcntl 0
+fcntl 192
 fstat 0 mode 010660 links 0 size 5
 fcntl 0
 fcntl errno 9
@@ -4690,6 +4769,19 @@ fstat 0 mode 010660 links 0 size 0
 fcntl 0
 fcntl errno 9
 end
+case pipe-write-51
+pipe 3 4
+dup2 5
+dup2 4
+dup2 3
+fcntl 0
+lseek errno 29
+fcntl 0
+fcntl 193
+fstat 0 mode 010660 links 0 size 0
+fcntl 0
+fcntl errno 9
+end
 case pipe-ended-0
 pipe 3 4
 write 5
@@ -5302,6 +5394,18 @@ fstat 0 mode 010660 links 0 size 5
 fcntl errno 9
 fcntl errno 9
 end
+case pipe-ended-51
+pipe 3 4
+write 5
+close 0
+fcntl 0
+lseek errno 29
+fcntl 0
+fcntl 192
+fstat 0 mode 010660 links 0 size 5
+fcntl errno 9
+fcntl errno 9
+end
 case pipe-empty-0
 pipe 3 4
 fcntl 0
@@ -5863,6 +5967,17 @@ fstat 0 mode 010660 links 0 size 0
 fcntl 0
 fcntl errno 9
 end
+case pipe-empty-51
+pipe 3 4
+fcntl 0
+fcntl 0
+lseek errno 29
+fcntl 0
+fcntl 192
+fstat 0 mode 010660 links 0 size 0
+fcntl 0
+fcntl errno 9
+end
 case negative-0
 read errno 9
 lseek errno 9
@@ -6322,6 +6437,15 @@ fstat errno 9
 fcntl errno 9
 fcntl errno 9
 end
+case negative-51
+fcntl errno 9
+lseek errno 9
+fcntl errno 9
+fcntl errno 9
+fstat errno 9
+fcntl errno 9
+fcntl errno 9
+end
 case large-0
 read errno 9
 lseek errno 9
@@ -6773,6 +6897,15 @@ fcntl errno 9
 fcntl errno 9
 end
 case large-50
+fcntl errno 9
+lseek errno 9
+fcntl errno 9
+fcntl errno 9
+fstat errno 9
+fcntl errno 9
+fcntl errno 9
+end
+case large-51
 fcntl errno 9
 lseek errno 9
 fcntl errno 9

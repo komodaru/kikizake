@@ -25777,6 +25777,42 @@ lstat errno 2
 lstat errno 2
 stat 0 mode 040700 links 3 size 96
 end
+case links-30
+symlink 0
+stat 0 mode 040700 links 3 size 96
+lstat 0 mode 0120755 links 1 size 1
+stat errno 2
+end
+case links-31
+symlink 0
+stat 0 mode 040700 links 3 size 96
+lstat 0 mode 0120755 links 1 size 1
+stat errno 2
+end
+case links-32
+symlink 0
+stat 0 mode 040700 links 3 size 96
+lstat 0 mode 0120755 links 1 size 1
+stat errno 2
+end
+case links-33
+symlink 0
+stat errno 62
+lstat 0 mode 0120755 links 1 size 1
+stat errno 62
+end
+case links-34
+symlink 0
+stat errno 62
+lstat errno 62
+stat errno 62
+end
+case links-35
+symlink 0
+stat errno 62
+lstat errno 62
+stat errno 62
+end
 case name-255
 mkdir 0
 rmdir 0
