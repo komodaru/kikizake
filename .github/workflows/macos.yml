@@ -1,0 +1,57 @@
+# macOS' answers (mac/golden/): the static executors are built and run on GitHub's Intel Macs, and
+# their output is compared with the recorded one. A difference fails the run; the fresh answers
+# are kept as the artifact `macos`, whose ref/ is copied over mac/golden/ to record them.
+#
+# Started by hand, when cases or executors change: Macs are few and their queue is long. Every other
+# run holds the specification against the recorded answers on Linux (test.yml).
+name: macos
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  macos:
+    runs-on: macos-26-intel
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the executors
+        run: mac/runner/build.sh exe
+      - name: Run on macOS
+        run: |
+          sw_vers
+          uname -v
+          mount | grep -E ' on /(private/tmp|System/Volumes/Data)? '
+          otool -lv exe/kikizake_open | head -60
+          for x in exe/*; do
+            n=$(basename "$x"); n=${n#kikizake_}
+            mkdir -p "ref/$n"
+            st=0
+            perl -e 'alarm 300; exec @ARGV' "$x" > "ref/$n/stdout.txt" || st=$?
+            echo $st > "ref/$n/exit"
+            echo "$n: exit $st, $(wc -l < "ref/$n/stdout.txt") lines"
+          done
+          mkdir -p ref/loads
+          st=0
+          python3 mac/runner/loads.py mac/cases/loads.txt > ref/loads/stdout.txt || st=$?
+          echo $st > ref/loads/exit
+          # (which cases these answers are to: kikizake-lint holds it against mac/cases)
+          for n in $(ls ref); do shasum -a 256 < "mac/cases/$n.txt" | cut -d' ' -f1 > "ref/$n/cases.sha256"; done
+      - name: Compare with the recorded answers
+        run: diff -ru mac/golden ref
+      - uses: actions/upload-artifact@v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: macos
+          path: |
+            ref
+          retention-days: 30
