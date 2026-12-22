@@ -166,7 +166,10 @@ fn flat_vector(pen: &[(i32, i32)], stretched: bool, dx0: i128, dy0: i128) -> Pt 
     } else if stretched {
         // (the pen's half from the second radius's opposite on, which gdipenxf's order walks back)
         let first = !(1..=n / 2).contains(&best);
-        stretched_grid(stretched_side(draw, near, first, sub(best_h, high_near), den))
+        // (toward the draw vertex, from the edge to its nearer neighbor)
+        let share = sub(best_h, high_near);
+        let side = if hp >= hn { stretched_side(previous, draw, first, share, den) } else { stretched_side(draw, next, first, neg(share), den) };
+        stretched_grid(side)
     } else {
         let wnum = sub(high_near, high_other);
         let den = mul(2, den);
@@ -178,17 +181,19 @@ fn flat_vector(pen: &[(i32, i32)], stretched: bool, dx0: i128, dy0: i128) -> Pt 
     if flip { (neg(vx), neg(vy)) } else { (vx, vy) }
 }
 
-/// where a side leaves a stretched pen, in 28.4: from the middle of the edge between the draw
-/// vertex and its neighbor nearer the side, back toward the draw vertex by the share num/den of
-/// the edge — MEASURED (every flat side of xform stretch-*, stretchrect-*): the middle rounded
-/// down in the pen's first half and so up in the other, its opposite, the share to nearest
-fn stretched_side(draw: Pt, near: Pt, first: bool, num: i128, den: i128) -> Pt {
-    let middle = |d: i128, b: i128| {
-        let sum = add(d, b);
-        if first { sum.div_euclid(2) } else { neg(neg(sum).div_euclid(2)) }
+/// where a side leaves a stretched pen, in 28.4: from the middle of the edge from tail to head, in
+/// the pen's order, along it by the share num/den of its length, back where num is negative —
+/// MEASURED (every flat side of xform stretch-*, stretchrect-*, miterlimit-*, sidehalf-*): the
+/// middle rounded down in the pen's first half and so up in the other, its opposite, the share to
+/// nearest, halves on toward the head
+fn stretched_side(tail: Pt, head: Pt, first: bool, num: i128, den: i128) -> Pt {
+    let coordinate = |t: i128, h: i128| {
+        let sum = add(t, h);
+        let middle = if first { sum.div_euclid(2) } else { neg(neg(sum).div_euclid(2)) };
+        let edge = sub(h, t);
+        add(middle, mul(edge.signum(), round_ratio(mul(edge.saturating_abs(), num), den)))
     };
-    let (x, y) = (mul(sub(draw.0, near.0), num), mul(sub(draw.1, near.1), num));
-    (add(middle(draw.0, near.0), mul(x.signum(), round_ratio(x.saturating_abs(), den))), sub(middle(draw.1, near.1), round_ratio(neg(y), den)))
+    (coordinate(tail.0, head.0), coordinate(tail.1, head.1))
 }
 
 /// a stretched pen's side onto the half-pixel grid, halves toward the center in x and away from
