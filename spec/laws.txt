@@ -811,11 +811,18 @@ tests/laws_d3d12_args.rs::clears_refuse_formats_without_a_target exhaustive D3D1
 tests/laws_d3d12_args.rs::placed_resources_fit_their_heap exhaustive D3D12.MAKE.PLACED | the heap types CreateHeap takes x the resource descriptions of the committed lattice
 tests/laws_d3d12_args.rs::committed_flags_and_clears_are_the_clause exhaustive D3D12.COMMITTED.FLAGS D3D12.COMMITTED.CLEAR | the heap-flag combinations none/SHARED/ALLOW_DISPLAY/cross-adapter/atomics x the clear-value lattice
 tests/laws_d3d12_rootsig.rs::static_samplers_are_the_clause exhaustive D3D12.ROOTSIG.SAMPLER | every filter 0..0x3ff and each bit alone, every address triple 0..7, the MipLODBias and boundary fields of the clause lattice
-tests/laws_d3d12_rootsig.rs::root_signatures_are_the_clause exhaustive D3D12.ROOTSIG.VALID | every flags value 0..0x1fff, each bit 13..31 alone, and 0x80000000, in empty signatures of both versions
+tests/laws_d3d12_rootsig.rs::root_signatures_are_the_clause exhaustive D3D12.ROOTSIG.VALID | every flags value 0..0x1fff, each bit 13..31 alone, and 0x80000000, in empty signatures of both versions; every pair of ranges of counts and offsets 0..3 and the last four of u32 in a table
 tests/laws_d3d12_rootsig.rs::blobs_are_dxbc_of_one_rts0_part exhaustive D3D12.ROOTSIG.BLOB | the RFC 1321 MD5 vectors and every root signature of up to three parameters over the table/range/constants lattice
 tests/laws_d3d12_rootsig.rs::root_signatures_cost_at_most_64 exhaustive D3D12.ROOTSIG.MAKE | the serializer blobs at and around the 64-DWORD cost boundary of the parameter lattice
 tests/laws_d3d12_rootsig.rs::features_answer_at_one_size exhaustive D3D12.FEATURE.SCAN | every feature id 0..0x10000 at the structure-size boundary
 tests/laws_d3d12_rootsig.rs::copies_give_every_byte_back exhaustive D3D12.COPY.ROUNDTRIP D3D12.COPY.D24 | every format 0..191 as a 2D texture, every byte of every row of every plane through the buffer round trip
+tests/laws_d3d12root.rs::sampler_flags_are_the_clause exhaustive D3D12.ROOTSIG.SAMPLERFLAGS | flags 0..8 and each bit alone, border colors 0..6, every defined filter, AddressU and AddressV 1..5, and MinLOD, MaxLOD and MipLODBias of 0, -0, 1 and the least float
+tests/laws_d3d12root.rs::the_first_fault_is_told exhaustive D3D12.ROOTSIG.TEXT | every set of at most four of 32 faults in one description, at 1.1 and 1.2
+tests/laws_d3d12root.rs::the_binding_named_is_the_clause exhaustive D3D12.ROOTSIG.TEXT | three bindings apart in every order and of every visibilities, met by one of every visibility
+tests/laws_d3d12root.rs::the_pointers_are_the_clause exhaustive D3D12.ROOTSIG.ARGS | both serializers, every pointer given or NULL, versions 0..5 and 2^32 - 1, good and bad root flags, x86 and x86-64
+tests/laws_d3d12root.rs::containers_are_the_clause exhaustive D3D12.ROOTSIG.CONTAINER | each container word at 0..600, each bit alone and one bit from the right value, every length, checksums one bit wrong and of sixteen equal bytes, the part's size 1 to 599 short of 2^32, two parts of first length and gap 0..40
+tests/laws_d3d12root.rs::what_is_written_is_read exhaustive D3D12.ROOTSIG.READ D3D12.ROOTSIG.READAT | every parameter kind alone and together, 0..2 samplers, root flags 0, 0x1d and 0x8000001d, from and to every version
+tests/laws_d3d12root.rs::offsets_end_by_the_parts_end exhaustive D3D12.ROOTSIG.READ | payload, range and sampler offsets 0 to 8 past the part and the 64 below 2^32, versions and parameter types 0..64, x86 and x86-64
 spec/lean/Kikizake/D3d9/DeclFvf.lean::unpacked_refused lean D3DX9.DECLFVF.INVALID
 spec/lean/Kikizake/D3d9/DeclFvf.lean::stream_or_offset_unpacked lean D3DX9.DECLFVF.INVALID
 spec/lean/Kikizake/D3d9/DeclFvf.lean::out_of_turn_refused lean D3DX9.DECLFVF.INVALID

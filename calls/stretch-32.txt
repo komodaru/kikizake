@@ -1,4 +1,4 @@
-kikizake calls stretch-32 cases ae5637def09c9e53 src ecf6a79fc2dcbe2c96db19f017e1f8e941c8c98bf2c6121a3205b2aed2bd14cf shirusu ee0452b4e404443ad956f9cafd9f4f5be1912b2b stdout differ events 274700 other 0
+kikizake calls stretch-32 cases ae5637def09c9e53 src c806343251db5cf61a5918fbb1e799fc634cca36c42e16afb52863a0061462b5 shirusu ee0452b4e404443ad956f9cafd9f4f5be1912b2b stdout truncated events 274700 other 0
 case scale-x
 out truncated
 CreateCompatibleDC(h0) = h1
@@ -3518,7 +3518,6 @@ SelectObject(h4,h3) = h5
 DeleteObject(h5) = 1
 DeleteDC(h4) = 1
 case random-142
-out differ
 CreateCompatibleDC(h0) = h1
 CreateDIBSection(h1,p,0,p,h0,0) = h2
 SelectObject(h1,h2) = h3

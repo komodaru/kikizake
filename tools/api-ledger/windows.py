@@ -305,37 +305,37 @@ EXPECTED_CRASHES = {
     ("d3d10draw", "32"): (
         139,
         "probe-filter-r8g8b8a8-uint",
-        "0b382eb642a062a42675c4f145b389f869b8e7a68fa39d291b2dfffdba49e467",
+        "d7b98d02ced1a789bf297415676cdb85546d82a428e2282f4642cd2c408b856d",
         (),
     ),
     ("d3d10draw", "64"): (
         139,
         "probe-filter-r8g8b8a8-uint",
-        "0b382eb642a062a42675c4f145b389f869b8e7a68fa39d291b2dfffdba49e467",
+        "d7b98d02ced1a789bf297415676cdb85546d82a428e2282f4642cd2c408b856d",
         (),
     ),
     ("d3d10res", "32"): (
         127,
         "x86-usageff-0",
-        "93386a436da861421dfabe255fbff29bbf9b34b1dd570249270780d9f8d74f02",
+        "a3c999145ecfce571d9f4c7e44d5e4ee436ebdde5533eec8a496cb259c72c38f",
         ("x86-usage-cpu-0",),
     ),
     ("d3d11draw", "32"): (
         127,
         "probe-topology-33",
-        "355ac047d56b68eefb986b488b70d2ec4437e656c3bf50ecc8e9009f98d0c991",
+        "05e9573ac3f8edf0e6754341c9d670ae8f4667f466b777f898e0a8f594031325",
         (),
     ),
     ("d3d11draw", "64"): (
         127,
         "probe-topology-33",
-        "355ac047d56b68eefb986b488b70d2ec4437e656c3bf50ecc8e9009f98d0c991",
+        "05e9573ac3f8edf0e6754341c9d670ae8f4667f466b777f898e0a8f594031325",
         (),
     ),
     ("d3d11res", "32"): (
         127,
         "x86-usageff-0",
-        "670c7ec7fdeb5c55b54f20b1f9d2a4a827a9251491a48d0756118a1f6034c066",
+        "5a2312bb0260d3720e0983ce6dda413c9390ccacb88b3bd3c3f2dfbea761aeb0",
         (),
     ),
     # The x64 d3dx9_43.dll faults inside D3DXLoadSurfaceFromMemory compressing to DXT
@@ -343,7 +343,7 @@ EXPECTED_CRASHES = {
     ("d3dx9load", "64"): (
         139,
         "loadtex-dxt-negindex",
-        "c2919dc9232c895cdfba52655acce1a99d2cbda8d8e4a19facfdcb03541b840e",
+        "71b39c19e10436bdca258e1b522ead362648e095dc9c19daa8e6c04c1e325f42",
         (),
     ),
 }
@@ -479,6 +479,20 @@ def bound(lines, output, rules):
         if result:
             for symbol in symbols.split():
                 yield symbol, command, *result
+
+
+def unbound(root, rules):
+    """The rules no recorded answer satisfies: a label that cannot match gives no evidence and no error."""
+    live = {rule: False for suite in rules.values() for rule in suite}
+    for suite, own in rules.items():
+        data = (root / "cases" / (suite + ".txt")).read_text(encoding="utf8")
+        inputs = cases(data)
+        for arch in architectures(data):
+            gold = cases((root / "golden" / f"{suite}-{arch}" / "stdout.txt").read_text(encoding="utf8"))
+            for case, (_, output) in gold.items():
+                for rule in own:
+                    live[rule] = live[rule] or any(bound(inputs[case][1], output, [rule]))
+    return {rule for rule, used in live.items() if not used}
 
 
 def collect(root, catalog):

@@ -2,6 +2,7 @@
 #define WIDL_C_INLINE_WRAPPERS
 #include <initguid.h>
 #include <d3d12.h>
+#include "rootsig.h"
 #include <dxgi1_6.h> /* (the DXGI interface ids are defined here, for runner/dxgi.c too) */
 /* Direct3D 12 (d3d12.dll loaded only when a case asks for a device): resource descriptions
  * (GetCopyableFootprints, GetResourceAllocationInfo, CreateCommittedResource's validation) and
@@ -438,18 +439,10 @@ static void op_copy(void) {
     REL(back); REL(up); REL(tex);
 }
 
-/* rootsig12 <version 1|2> <flags> <parameter>...: D3D12SerializeVersionedRootSignature, then
- * CreateRootSignature of the blob. Parameters:
- *   c <register> <space> <values> <visibility>          32-bit constants
- *   cbv|srv|uav <register> <space> <visibility> <flags> a root descriptor (flags: 1.1)
- *   t <visibility> <ranges> then per range <type> <descriptors> <base> <space> <offset> <flags>
- *   s <filter> <register> <space> <visibility>           a static sampler (wrap, LOD 0..max)
- *   S <filter> <address u v w> <bias bits> <anisotropy> <comparison> <border> <min lod bits>
- *     <max lod bits> <register> <space> <visibility>     a static sampler in full
+/* rootsig12 <version> <flags> <parameter>...: D3D12SerializeVersionedRootSignature, then
+ * CreateRootSignature of the blob. The version, the flags and the parameters: runner/d3d12root.c.
  * "rs hr <hr> size <bytes>", the blob past its 4-byte magic and 16-byte checksum as "rs <hex>"
  * lines of 64 bytes, "rs sum <checksum hex>", then "rsmake hr <hr>" */
-#define RSP 64
-#define RSR 32
 /* rootsig12+ <tokens>: kept for the next rootsig12 line, which reads them after its version and
  * flags (a root signature longer than a line's MAXTOK tokens) */
 #define RSTOK 1024
@@ -457,15 +450,6 @@ static char rspool[16384];
 static char *rsx[RSTOK];
 static char *rtk[RSTOK];
 static int rt;
-static long rn(int i) {
-    if (i >= rt) { bad = 1; return 0; }
-    char *e;
-    long v = (long)strtoul(rtk[i], &e, 0);
-    if (rtk[i][0] == '-') v = strtol(rtk[i], &e, 0);
-    if (*e) bad = 1;
-    return v;
-}
-static int ri(int i, const char *s) { return i < rt && !strcmp(rtk[i], s); }
 static void op_rootsig_more(void) {
     for (int k = 1; k < ntok; k++) {
         size_t n = strlen(tok[k]) + 1;
@@ -490,87 +474,11 @@ static void op_rootsig(void) {
     for (int k = 3; k < ntok; k++) rtk[rt++] = tok[k];
     nrsx = 0;
     rsxlen = 0;
-    UINT ver = rn(1), np = 0, ns = 0, nr = 0;
-    D3D12_ROOT_PARAMETER p0[RSP];
-    D3D12_ROOT_PARAMETER1 p1[RSP];
-    D3D12_DESCRIPTOR_RANGE r0[RSR];
-    D3D12_DESCRIPTOR_RANGE1 r1[RSR];
-    D3D12_STATIC_SAMPLER_DESC sm[RSP];
-    int i = 3;
-    while (i < rt && !bad) {
-        if (ri(i, "S")) {
-            if (ns == RSP || i + 13 >= rt) { bad = 1; break; }
-            D3D12_STATIC_SAMPLER_DESC d;
-            UINT w[13];
-            for (int k = 0; k < 13; k++) w[k] = (UINT)rn(i + 1 + k);
-            d.Filter = w[0]; d.AddressU = w[1]; d.AddressV = w[2]; d.AddressW = w[3];
-            memcpy(&d.MipLODBias, &w[4], 4);
-            d.MaxAnisotropy = w[5]; d.ComparisonFunc = w[6]; d.BorderColor = w[7];
-            memcpy(&d.MinLOD, &w[8], 4); memcpy(&d.MaxLOD, &w[9], 4);
-            d.ShaderRegister = w[10]; d.RegisterSpace = w[11]; d.ShaderVisibility = w[12];
-            sm[ns++] = d;
-            i += 14;
-            continue;
-        }
-        if (ri(i, "s")) {
-            if (ns == RSP || i + 4 >= rt) { bad = 1; break; }
-            D3D12_STATIC_SAMPLER_DESC d = { rn(i + 1), 1, 1, 1, 0, 16, 1, 0, 0, 3.402823466e+38f, rn(i + 2), rn(i + 3), rn(i + 4) };
-            sm[ns++] = d;
-            i += 5;
-            continue;
-        }
-        if (np == RSP) { bad = 1; break; }
-        D3D12_ROOT_PARAMETER *a = &p0[np];
-        D3D12_ROOT_PARAMETER1 *b = &p1[np];
-        if (ri(i, "c")) {
-            if (i + 4 >= rt) { bad = 1; break; }
-            a->ParameterType = b->ParameterType = D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS;
-            a->Constants.ShaderRegister = b->Constants.ShaderRegister = rn(i + 1);
-            a->Constants.RegisterSpace = b->Constants.RegisterSpace = rn(i + 2);
-            a->Constants.Num32BitValues = b->Constants.Num32BitValues = rn(i + 3);
-            a->ShaderVisibility = b->ShaderVisibility = rn(i + 4);
-            i += 5;
-        } else if (ri(i, "cbv") || ri(i, "srv") || ri(i, "uav")) {
-            if (i + 4 >= rt) { bad = 1; break; }
-            a->ParameterType = b->ParameterType = ri(i, "cbv") ? D3D12_ROOT_PARAMETER_TYPE_CBV : ri(i, "srv") ? D3D12_ROOT_PARAMETER_TYPE_SRV : D3D12_ROOT_PARAMETER_TYPE_UAV;
-            a->Descriptor.ShaderRegister = b->Descriptor.ShaderRegister = rn(i + 1);
-            a->Descriptor.RegisterSpace = b->Descriptor.RegisterSpace = rn(i + 2);
-            a->ShaderVisibility = b->ShaderVisibility = rn(i + 3);
-            b->Descriptor.Flags = rn(i + 4);
-            i += 5;
-        } else if (ri(i, "t")) {
-            if (i + 2 >= rt) { bad = 1; break; }
-            UINT n = rn(i + 2);
-            if (n > RSR || nr + n > RSR || i + 3 + 6 * (int)n > rt) { bad = 1; break; }
-            a->ParameterType = b->ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE;
-            a->ShaderVisibility = b->ShaderVisibility = rn(i + 1);
-            a->DescriptorTable.NumDescriptorRanges = b->DescriptorTable.NumDescriptorRanges = n;
-            a->DescriptorTable.pDescriptorRanges = &r0[nr];
-            b->DescriptorTable.pDescriptorRanges = &r1[nr];
-            for (UINT k = 0; k < n; k++) {
-                int j = i + 3 + 6 * k;
-                D3D12_DESCRIPTOR_RANGE x = { rn(j), rn(j + 1), rn(j + 2), rn(j + 3), rn(j + 4) };
-                D3D12_DESCRIPTOR_RANGE1 y = { rn(j), rn(j + 1), rn(j + 2), rn(j + 3), rn(j + 5), rn(j + 4) };
-                r0[nr] = x;
-                r1[nr++] = y;
-            }
-            i += 3 + 6 * n;
-        } else { bad = 1; break; }
-        np++;
-    }
-    if (bad || rt < 3) { bad = 1; return; }
-    D3D12_VERSIONED_ROOT_SIGNATURE_DESC d;
-    memset(&d, 0, sizeof d);
-    d.Version = ver;
-    if (ver == D3D_ROOT_SIGNATURE_VERSION_1_1) {
-        D3D12_ROOT_SIGNATURE_DESC1 x = { np, np ? p1 : NULL, ns, ns ? sm : NULL, rn(2) };
-        d.Desc_1_1 = x;
-    } else {
-        D3D12_ROOT_SIGNATURE_DESC x = { np, np ? p0 : NULL, ns, ns ? sm : NULL, rn(2) };
-        d.Desc_1_0 = x;
-    }
+    static struct kz_root root;
+    kz_root_read(&root, rtk, rt, 1);
+    if (bad) return;
     ID3DBlob *blob = NULL, *err = NULL;
-    HRESULT hr = ser(&d, &blob, &err);
+    HRESULT hr = ser(&root.desc, &blob, &err);
     if (err) ID3D10Blob_Release(err);
     if (FAILED(hr) || !blob) { out("rs hr %08lx\n", hr); if (blob) ID3D10Blob_Release(blob); return; }
     const unsigned char *m = ID3D10Blob_GetBufferPointer(blob);
