@@ -1,5 +1,5 @@
 /*
- * 機械の書体の族の名前と寸法の列挙 (GdipNewInstalledFontCollection)、別名の指す族、共通の族。
+ * 機械の書体の族の名前と寸法の列挙 (GdipNewInstalledFontCollection)、別名の指す族、共通の族、LOGFONT の名前と文字集合の選ぶ族。
  *
  * sake は、この出力 (1252 は CI の Windows の gdiplist.golden、932 は日本語版 Windows の gdiplist.932.txt) から機械の族の表を作る
  * (crates/sake/build/families.rs)。族の寸法の読み出しは、機械の書体の控えの有無で最後のエラーを変えるので、状態だけを書く。
@@ -41,7 +41,7 @@ static void say_called(GPOBJ family, DWORD language) {
     say_units(text);
 }
 
-/* 英語・日本語・既定の言語・LOGFONT の名前と、四つの寸法と、LOGFONT の文字集合。 */
+/* 英語と既定の言語と LOGFONT の名前と、四つの寸法と、LOGFONT の文字集合。 */
 static void say_family(const char *name, GPOBJ family) {
     U16 cells[4] = {0, 0, 0, 0};
     DWORD log[23];
@@ -56,7 +56,6 @@ static void say_family(const char *name, GPOBJ family) {
     GdipGetLineSpacing(family, 0, cells + 3);
     say(name);
     say_called(family, 0x409);
-    say_called(family, 0x411);
     say_called(family, 0);
     say_units((const U16 *)(log + 7));
     for (i = 0; i < 4; i++) {
@@ -66,6 +65,30 @@ static void say_family(const char *name, GPOBJ family) {
     say(" ");
     say_dec(log[5] >> 24);
     end_line();
+}
+
+/* 族 `index` の、英語の名前と違う言語の名前。言語は 0x401 から 0x443 と、中国語の地域。 */
+static void say_languages(int index) {
+    static const DWORD REGIONS[4] = {0x804, 0xc04, 0x1004, 0x1404};
+    U16 english[33];
+    DWORD i;
+    GdipGetFamilyName(families[index], english, 0x409);
+    for (i = 0; i < 71; i++) {
+        const DWORD language = i < 67 ? 0x401 + i : REGIONS[i - 67];
+        U16 text[33];
+        DWORD k;
+        GdipGetFamilyName(families[index], text, language);
+        for (k = 0; text[k] == english[k] && text[k] != 0; k++) {
+        }
+        if (text[k] != english[k]) {
+            say("named ");
+            say_dec((DWORD)index);
+            say(" ");
+            say_dec(language);
+            say_units(text);
+            end_line();
+        }
+    }
 }
 
 /* 別名と、族の無い名前。 */
@@ -169,6 +192,9 @@ void entry(void) {
     say_value("found", 0, &found);
     for (i = 0; i < found; i++) {
         say_family("family", families[i]);
+    }
+    for (i = 0; i < found; i++) {
+        say_languages(i);
     }
     gp_flush();
     dc = CreateCompatibleDC(NULL);
