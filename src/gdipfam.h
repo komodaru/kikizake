@@ -6,8 +6,6 @@
 
 typedef unsigned short U16;
 
-IMPORT void WINAPI Sleep(DWORD milliseconds);
-
 IMPORT DWORD WINAPI GdipCreateFontFamilyFromName(const U16 *name, GPOBJ collection, GPOBJ *made);
 IMPORT DWORD WINAPI GdipCloneFontFamily(GPOBJ family, GPOBJ *made);
 IMPORT DWORD WINAPI GdipDeleteFontFamily(GPOBJ family);
@@ -234,25 +232,34 @@ static const U16 *face_name(DWORD number) {
     return name;
 }
 
-/* `count` 個の書体 ([`copy_face`] の写し) を順に足した新しい集まり。Windows はまれに、Ok と答えながら書体を足さず、その集まりには後の
- * 書体も足さなくなる。全てそろうまで、集まりから作り直す。 */
-static GPOBJ gather(unsigned char (*given)[sizeof FONT_OS2], int count) {
+/* `size` バイトの `count` 個の中身を順に足し、番号 `numbers` の族が全て見つかる新しい集まり。番号が NULL なら、族が一つも無い集まり。
+ *
+ * Windows の書体の控えは、メモリの書体を渡し先の中の番地で見分ける。同じ番地を前に使った書体 (前のプロセスのものも) が控えに残ると、
+ * 新しい中身の代わりに古い中身で答える。だから、合わない集まりは消さずに残し、別の番地で作り直す。 */
+static GPOBJ gather(const unsigned char *const *given, const DWORD *numbers, int count, int size) {
     GPOBJ collection = NULL;
-    int held = -1;
     DWORD tries;
-    for (tries = 0; tries < 64 && held != count; tries++) {
+    for (tries = 0; tries < 256; tries++) {
+        int held = -1;
+        int good = 0;
         int i;
-        if (collection != NULL) {
-            GdipDeletePrivateFontCollection(&collection);
-            Sleep(10);
-        }
         GdipNewPrivateFontCollection(&collection);
         for (i = 0; i < count; i++) {
-            GdipPrivateAddMemoryFont(collection, given[i], sizeof FONT_OS2);
+            GdipPrivateAddMemoryFont(collection, given[i], size);
         }
         GdipGetFontCollectionFamilyCount(collection, &held);
+        for (i = 0; i < count && numbers != NULL; i++) {
+            GPOBJ family = NULL;
+            if (GdipCreateFontFamilyFromName(face_name(numbers[i]), collection, &family) == 0) {
+                GdipDeleteFontFamily(family);
+                good++;
+            }
+        }
+        if (held == good && good == (numbers == NULL ? 0 : count)) {
+            break;
+        }
     }
-    say_value("gathered", 0, &held);
+    refused("gathered", tries == 256);
     return collection;
 }
 

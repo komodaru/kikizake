@@ -73,6 +73,7 @@ static void collections(void) {
     };
     static const DWORD LANGUAGES[6] = {0, 0x409, 0x411, 0x9, 0x400, 0x811};
     static const unsigned char TRASH[64] = {1, 2, 3};
+    const unsigned char *given[4];
     GPOBJ collection = (GPOBJ)UNSET;
     GPOBJ family;
     GPOBJ again;
@@ -88,13 +89,14 @@ static void collections(void) {
     refused("add.null", GdipPrivateAddMemoryFont(collection, NULL, 16));
     refused("add.none", GdipPrivateAddMemoryFont(collection, FONT_OS2, 0));
     refused("add.negative", GdipPrivateAddMemoryFont(collection, FONT_OS2, -1));
+    given[0] = TRASH;
+    collection = gather(given, NULL, 1, sizeof TRASH);
     refused("add.trash", GdipPrivateAddMemoryFont(collection, TRASH, sizeof TRASH));
-    counted("trash", collection);
-    GdipDeletePrivateFontCollection(&collection);
     for (i = 0; i < 4; i++) {
         copy_face(faces[i], ORDER[i]);
+        given[i] = faces[i];
     }
-    collection = gather(faces, 4);
+    collection = gather(given, ORDER, 4, sizeof FONT_OS2);
     for (count = -1; count < 6; count++) {
         listed(collection, count);
     }
@@ -183,10 +185,12 @@ static void cells(void) {
     for (i = 0; i < ROWS; i++) {
         GPOBJ collection;
         unsigned char *face = faces[8 + i];
+        const unsigned char *given = face;
+        const DWORD number = 400 + i;
         const int *row = GIVEN[i];
         GPOBJ family = NULL;
         DWORD k;
-        copy_face(face, 400 + i);
+        copy_face(face, number);
         put_be(face + AT_OS2 + 74, (DWORD)row[0]);
         put_be(face + AT_OS2 + 76, (DWORD)row[1]);
         put_be(face + AT_HHEA + 4, (DWORD)row[2]);
@@ -204,8 +208,8 @@ static void cells(void) {
         }
         seal_face(face);
         end_line();
-        collection = gather(faces + 8 + i, 1);
-        family = family_of(collection, 400 + i);
+        collection = gather(&given, &number, 1, sizeof FONT_OS2);
+        family = family_of(collection, number);
         if (family != NULL) {
             say_cells("cells", family, 0);
         }
@@ -215,7 +219,6 @@ static void cells(void) {
             say_cells("cells", family, -1);
             say_cells("cells", family, 0x7fffffff);
         }
-        GdipDeletePrivateFontCollection(&collection);
         gp_flush();
     }
 }
@@ -223,10 +226,12 @@ static void cells(void) {
 /* 英語の名前の無い書体と、読めない em の書体。 */
 static void odd(void) {
     static const DWORD LANGUAGES[4] = {0, 0x409, 0x411, 0x407};
+    static const DWORD NUMBER = 501;
+    const unsigned char *given[1] = {faces[4]};
     GPOBJ collection;
     GPOBJ family;
     DWORD i;
-    copy_face(faces[4], 501);
+    copy_face(faces[4], NUMBER);
     for (i = 0; i < 8; i++) {
         unsigned char *record = faces[4] + AT_NAMES + 6 + 12 * i;
         if (record[1] == 3) {
@@ -234,8 +239,8 @@ static void odd(void) {
         }
     }
     seal_face(faces[4]);
-    collection = gather(faces + 4, 1);
-    family = family_of(collection, 501);
+    collection = gather(given, &NUMBER, 1, sizeof FONT_OS2);
+    family = family_of(collection, NUMBER);
     if (family != NULL) {
         for (i = 0; i < 4; i++) {
             say_name("japanese", family, LANGUAGES[i]);
@@ -244,12 +249,9 @@ static void odd(void) {
     copy_face(faces[5], 502);
     put_be(faces[5] + AT_HEAD + 18, 0);
     seal_face(faces[5]);
-    GdipDeletePrivateFontCollection(&collection);
-    GdipNewPrivateFontCollection(&collection);
-    refused("flat", GdipPrivateAddMemoryFont(collection, faces[5], sizeof FONT_OS2));
+    given[0] = faces[5];
+    collection = gather(given, NULL, 1, sizeof FONT_OS2);
     family_of(collection, 502);
-    counted("flat.count", collection);
-    GdipDeletePrivateFontCollection(&collection);
 }
 
 static void files(void) {
