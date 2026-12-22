@@ -77,6 +77,7 @@ static void short_log(const char *n, GPOBJ font, GPOBJ g) {
 IMPORT DWORD WINAPI GetUserDefaultLCID(void); IMPORT DWORD WINAPI GetSystemDefaultLCID(void); IMPORT DWORD WINAPI GetThreadLocale(void); IMPORT DWORD WINAPI GetUserDefaultUILanguage(void); IMPORT UINT WINAPI GetACP(void);
 IMPORT HANDLE WINAPI GetModuleHandleA(LPCSTR); IMPORT BOOL WINAPI VirtualProtect(void *, DWORD, DWORD, DWORD *);
 IMPORT void WINAPI Sleep(DWORD);
+IMPORT DWORD WINAPI GetTickCount(void);
 static void rename_face(DWORD c) { /* 名前の表の「Kikizake 7」の 7 を替える */
     DWORD i; for (i = 0; i + 1 < sizeof FONT_OS2; i++) { if (work[i] == '7' && work[i + 1] == 'e') work[i] = (unsigned char)c; if (work[i] == 0 && work[i + 1] == '7' && work[i + 2] == 0 && work[i + 3] == 'e') work[i + 1] = (unsigned char)c; }
 }
@@ -100,7 +101,8 @@ void entry(void) {
 
     say("lcid "); say_hex(GetUserDefaultLCID()); say(" "); say_hex(GetUserDefaultUILanguage()); say(" "); say_hex(GetSystemDefaultLCID()); say(" "); say_hex(GetThreadLocale()); say(" "); say_dec(GetACP()); end_line();
 
-    { DWORD c; GdipNewPrivateFontCollection(&coll); for (c = 0x7e; c >= 0x20; c--) { reset(); rename_face(c); GdipPrivateAddMemoryFont(coll, keep(sizeof FONT_OS2), sizeof FONT_OS2); } n = -1; { static GPOBJ big[200]; GdipGetFontCollectionFamilyCount(coll, &n); val("order", 0, (DWORD)n); GdipGetFontCollectionFamilyList(coll, 200, big, &n); say("order:"); for (i = 0; i < n; i++) { U16 nm[40]; GdipGetFamilyName(big[i], nm, 0); say(" "); say_hex(nm[9]); } end_line(); } }
+
+    { DWORD c; static GPOBJ big[200]; int was = 0; GdipNewPrivateFontCollection(&coll); for (c = 0x7e; c >= 0x20; c--) { U16 nm[20]; DWORD t0 = GetTickCount(), t1; reset(); rename_face(c); s = GdipPrivateAddMemoryFont(coll, keep(sizeof FONT_OS2), sizeof FONT_OS2); n = -1; GdipGetFontCollectionFamilyCount(coll, &n); for (j = 0; j < 17; j++) nm[j] = KIKI[j]; nm[17] = 0; nm[9] = (U16)c; f = NULL; t = GdipCreateFontFamilyFromName(nm, coll, &f); t1 = GetTickCount(); say("c "); say_hex(c); say(" "); say_dec(s); say(" "); say_dec((DWORD)n); say(" "); say_dec(t); say(" "); say_dec(t1 - t0); end_line(); was = n; } (void)was; GdipGetFontCollectionFamilyList(coll, 200, big, &n); say("order:"); for (i = 0; i < n; i++) { U16 nm[40]; GdipGetFamilyName(big[i], nm, 0); say(" "); say_hex(nm[9]); } end_line(); }
     /* 同じ種類を重ねる */
     for (k = 0; k < 2; k++) { GdipNewPrivateFontCollection(&coll); variant(0, 0, k ? 150 : 100); GdipPrivateAddMemoryFont(coll, keep(sizeof FONT_OS2), sizeof FONT_OS2); f = NULL; GdipCreateFontFamilyFromName(KIKI, coll, &f); metrics("dup1", f, 0); variant(0, 0, k ? 100 : 150); GdipPrivateAddMemoryFont(coll, keep(sizeof FONT_OS2), sizeof FONT_OS2); metrics("dup2", f, 0); g = NULL; GdipCreateFontFamilyFromName(KIKI, coll, &g); metrics("dup3", g, 0); refused("dupsame", f == g); variant(1, 0, 200); GdipPrivateAddMemoryFont(coll, keep(sizeof FONT_OS2), sizeof FONT_OS2); metrics("dup4", f, 1); }
     /* 名前の順 */
@@ -109,7 +111,7 @@ void entry(void) {
     for (n = 0; n < 2; n++) for (i = 1; i < 16; i++) for (k = 0; k < 2; k++) { static const unsigned char *FF[4] = {FACE0, FACE1, FACE2, FACE3}; static const DWORD LL[4] = {sizeof FACE0, sizeof FACE1, sizeof FACE2, sizeof FACE3}; static U16 nm[] = u"Sake Set XX"; char c1 = (char)('A' + i), c2 = (char)('a' + k); nm[9] = (U16)c1; nm[10] = (U16)c2;
         GdipNewPrivateFontCollection(&coll); say("set "); say_dec((DWORD)i); say(" "); say_dec((DWORD)k); end_line();
         for (j = 0; j < 4; j++) { int q = k ? 3 - j : j; if (i >> q & 1) { DWORD z; for (z = 0; z < LL[q]; z++) work[z] = FF[q][z]; for (z = 0; z + 3 < LL[q]; z++) { if (work[z] == 'X' && work[z + 1] == 'X') { work[z] = (unsigned char)c1; work[z + 1] = (unsigned char)c2; } if (work[z] == 0 && work[z + 1] == 'X' && work[z + 2] == 0 && work[z + 3] == 'X') { work[z + 1] = (unsigned char)c1; work[z + 3] = (unsigned char)c2; } } refused("a", GdipPrivateAddMemoryFont(coll, keep(LL[q]), (int)LL[q])); } }
-        { int c = -1; GdipGetFontCollectionFamilyCount(coll, &c); refused("n", (DWORD)c); } f = NULL; GdipCreateFontFamilyFromName(nm, coll, &f); if (f) for (j = 0; j < 4; j++) metrics(" m", f, j); GdipDeletePrivateFontCollection(&coll); }
+        { int c = -1; GdipGetFontCollectionFamilyCount(coll, &c); refused("n", (DWORD)c); } f = NULL; GdipCreateFontFamilyFromName(nm, coll, &f); { int z = 0; GPOBJ q8[8]; GdipGetFontCollectionFamilyList(coll, 8, q8, &z); for (j = 0; j < z; j++) name_of("  has", q8[j], 0); } if (f) for (j = 0; j < 4; j++) metrics(" m", f, j); GdipDeletePrivateFontCollection(&coll); }
     { HDC dc = CreateCompatibleDC(NULL); static DWORD w[23]; refused("nullout", TRY(GdipCreateFontFromLogfontA(dc, w, NULL))); refused("nulloutw", TRY(GdipCreateFontFromLogfontW(dc, w, NULL))); refused("nulldcout", TRY(GdipCreateFontFromLogfontW(NULL, w, NULL)));  f = (GPOBJ)UNSET; s = TRY(GdipCreateFontFromDC(dc, &f)); put_ptr("fromdc", s, f); f = (GPOBJ)UNSET; s = TRY(GdipCreateFontFromDC(NULL, &f)); put_ptr("fromnull", s, f); f = (GPOBJ)UNSET; s = TRY(GdipCreateFontFromLogfontW(NULL, w, &f)); put_ptr("nulldc", s, f); }
     say("done"); end_line(); ExitProcess(42);
 }
