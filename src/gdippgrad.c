@@ -567,6 +567,7 @@ static void null_outs(GPOBJ brush) {
     refused("color.null_out", GdipGetPathGradientCenterColor(brush, NULL));
     refused("surround.null_out", GdipGetPathGradientSurroundColorsWithCount(brush, NULL, &count));
     refused("surround.null_from", GdipSetPathGradientSurroundColorsWithCount(brush, NULL, &count));
+    refused("surround.null_both", GdipSetPathGradientSurroundColorsWithCount(brush, NULL, NULL));
     refused("center.null_out", GdipGetPathGradientCenterPoint(brush, NULL));
     refused("center_i.null_out", GdipGetPathGradientCenterPointI(brush, NULL));
     refused("center.null_from", GdipSetPathGradientCenterPoint(brush, NULL));
