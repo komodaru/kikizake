@@ -163,10 +163,63 @@ static void mixes(void) {
     }
 }
 
+/* 1 画素で色の表を何周もする細かい行列。 */
+static void fines(void) {
+    int i;
+    for (i = 0; i < 24; i++) {
+        REAL rect[4] = {0, 0, 0x41000000, 0x41000000};
+        REAL across, down;
+        GPOBJ brush = NULL;
+        gp_seed = (DWORD)i + 700u;
+        across = random_real(104, 116);
+        down = random_real(104, 116);
+        GdipCreateLineBrushFromRect(rect, 0xff102030, 0xfff0e0d0, i % 4, i / 4 % 2, &brush);
+        GdipTranslateLineTransform(brush, i % 3 == 0 ? across : ONE, i % 5 == 0 ? down : ONE, 0);
+        GdipScaleLineTransform(brush, across, down, 0);
+        say("fine ");
+        say_dec((DWORD)i);
+        say_brush(brush);
+        paint(brush, RGB32, 7, 3, 0);
+        GdipDeleteBrush(brush);
+    }
+}
+
+/* 行列の潰れた筆と、描く先の色の並びと、塗る長方形。 */
+static void voids(void) {
+    static const DWORD FORMS[4] = {0x00030803, 0x00021006, 0x00022009, 0x0034400d};
+    static const int BOX[4][4] = {{0, 0, 3, 2}, {5, 0, 1, 1}, {1, 1, 0, 1}, {0, 0, 0x7fffffff, 1}};
+    int form, box, mode;
+    for (form = 0; form < 4; form++) {
+        for (box = 0; box < 4; box++) {
+            for (mode = 3; mode <= 4; mode++) {
+                REAL rect[4] = {0, 0, 0x41000000, 0x41000000};
+                GPOBJ brush = NULL;
+                gp_seed = (DWORD)(form * 8 + box * 2 + mode);
+                GdipCreateLineBrushFromRect(rect, 0xff102030, 0x80f0e0d0, 2, 0, &brush);
+                GdipScaleLineTransform(brush, 0, ONE, 0);
+                open_canvas(FORMS[form], 3, 2, 0xff);
+                GdipSetSmoothingMode(painter, mode);
+                say("void ");
+                say_dec((DWORD)form);
+                say(" ");
+                say_dec((DWORD)box);
+                say(" ");
+                say_dec((DWORD)mode);
+                say("=");
+                say_status(GdipFillRectangleI(painter, brush, BOX[box][0], BOX[box][1], BOX[box][2], BOX[box][3]));
+                say_canvas(0, 1);
+                close_canvas();
+                GdipDeleteBrush(brush);
+            }
+        }
+    }
+}
+
 /* 極端な行列と、裏返せない行列。 */
 static void extremes(void) {
     static const REAL SCALE[8] = {0, 0x2e800000, 0x38000000, 0x47000000, 0x4f000000, 0x6e800000, 0x7f800000, 0x7fc00000};
     int i, j;
+    gp_seed = 900;
     for (i = 0; i < 8; i++) {
         for (j = 0; j < 4; j++) {
             REAL rect[4] = {0, 0, 0x41000000, 0x41000000};
@@ -198,6 +251,8 @@ void entry(void) {
     turns();
     mixes();
     extremes();
+    fines();
+    voids();
     GdiplusShutdown(token);
     gp_flush();
     ExitProcess(42);
