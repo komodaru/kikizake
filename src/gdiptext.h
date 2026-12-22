@@ -16,6 +16,7 @@ IMPORT DWORD WINAPI GdipSetStringFormatHotkeyPrefix(GPOBJ format, DWORD value);
 IMPORT DWORD WINAPI GdipSetStringFormatTrimming(GPOBJ format, DWORD value);
 IMPORT DWORD WINAPI GdipSetStringFormatTabStops(GPOBJ format, REAL first, int count, const REAL *stops);
 IMPORT DWORD WINAPI GdipSetStringFormatDigitSubstitution(GPOBJ format, WORD language, DWORD substitute);
+IMPORT DWORD WINAPI GdipSetTextRenderingHint(GPOBJ graphics, int value);
 IMPORT DWORD WINAPI GdipMeasureString(GPOBJ graphics, const U16 *text, int length, GPOBJ font, const REAL *rect, GPOBJ format, REAL *bounds, int *fitted, int *lines);
 
 /* 画素の単位。 */
@@ -34,6 +35,20 @@ static inline REAL part(int value, int shift) {
         exponent--;
     }
     return sign | (exponent << 23) | ((rest >> 8) & 0x7fffffu);
+}
+
+/* 目録で名前が `name` の表。 */
+static inline unsigned char *table(unsigned char *file, const char *name) {
+    unsigned char *row = file + 12;
+    while (row[0] != (unsigned char)name[0] || row[1] != (unsigned char)name[1] || row[2] != (unsigned char)name[2] || row[3] != (unsigned char)name[3]) {
+        row += 16;
+    }
+    return file + (((DWORD)row[8] << 24) | ((DWORD)row[9] << 16) | ((DWORD)row[10] << 8) | row[11]);
+}
+
+static inline void put_short(unsigned char *at, int value) {
+    at[0] = (unsigned char)(value >> 8);
+    at[1] = (unsigned char)value;
 }
 
 /* `size` バイトの書体 `font` だけの集まりの、初めの族。 */

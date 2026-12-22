@@ -16,20 +16,6 @@ static DWORD below(DWORD limit) {
     return next_random() % limit;
 }
 
-/* 目録で名前が `name` の表。 */
-static unsigned char *table(unsigned char *file, const char *name) {
-    unsigned char *row = file + 12;
-    while (row[0] != (unsigned char)name[0] || row[1] != (unsigned char)name[1] || row[2] != (unsigned char)name[2] || row[3] != (unsigned char)name[3]) {
-        row += 16;
-    }
-    return file + (((DWORD)row[8] << 24) | ((DWORD)row[9] << 16) | ((DWORD)row[10] << 8) | row[11]);
-}
-
-static void put_short(unsigned char *at, int value) {
-    at[0] = (unsigned char)(value >> 8);
-    at[1] = (unsigned char)value;
-}
-
 /* 寸法と送り幅を書き換える。 */
 static void vary(unsigned char *file) {
     int em = below(3) == 0 ? (int)(16u << below(11)) : 16 + (int)below(4000);

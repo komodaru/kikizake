@@ -143,6 +143,80 @@ static void gothic(void) {
     }
 }
 
+/* 太字の印のある書体と無い書体の、太字と普通の字。 */
+static void bold_faces(void) {
+    static unsigned char files[5][sizeof MIXEDFONT];
+    GPOBJ family;
+    DWORD i;
+    DWORD j;
+    DWORD style;
+    for (i = 0; i < 5; i++) {
+        for (j = 0; j < sizeof MIXEDFONT; j++) {
+            files[i][j] = MIXEDFONT[j];
+        }
+        if (i == 1 || i == 4) {
+            put_short(table(files[i], "OS/2") + 62, 0x20);
+        }
+        if (i == 2 || i == 4) {
+            put_short(table(files[i], "OS/2") + 4, 700);
+        }
+        if (i == 3 || i == 4) {
+            put_short(table(files[i], "head") + 44, 1);
+        }
+        family = family_of(files[i], sizeof MIXEDFONT);
+        for (style = 0; style < 4; style++) {
+            GdipCreateFont(family, SIZE, (int)style, PIXELS, &font);
+            one("face", i, style, LATIN, 5, FREE, NULL);
+            one("face", i, style, MIXED, 6, FREE, NULL);
+            GdipDeleteFont(font);
+        }
+    }
+}
+
+/* 大きさごとの、タブの位置の丸め。 */
+static void tabs(void) {
+    static const REAL SIZES[] = {SIZE, 0x4154cccd, 0x42f6e979};
+    static const REAL STOPS[][4] = {
+        {0, 0x41f00000, 0x420ccccd, 0x40e00000}, {0x4048f5c3, 0x41f1eb85, 0x3f000000, 0x41a66666},
+        {0x40e00000, 0, 0x41200000, 0x3a83126f}, {0x3dcccccd, 0x3c23d70a, 0, 0}, {0x41200000, 0x41200000, 0x41200000, 0},
+    };
+    GPOBJ family = family_of(MIXEDFONT, sizeof MIXEDFONT);
+    DWORD i;
+    DWORD j;
+    DWORD count;
+    for (i = 0; i < sizeof SIZES / sizeof SIZES[0]; i++) {
+        GdipCreateFont(family, SIZES[i], 0, PIXELS, &font);
+        for (j = 0; j < sizeof STOPS / sizeof STOPS[0]; j++) {
+            for (count = 0; count < 4; count++) {
+                GPOBJ format = new_format((j & 1) != 0, NO_CLIP);
+                GdipSetStringFormatTabStops(format, STOPS[j][0], (int)count, STOPS[j] + 1);
+                one("tab", i * 100 + j, count, u"\ta", 2, FREE, format);
+                one("tab", i * 100 + j, count, u"ab\ta\t\tb", 7, FREE, format);
+                GdipDeleteStringFormat(format);
+            }
+        }
+        GdipDeleteFont(font);
+    }
+}
+
+/* 描き方の質を替えても、大きさは変わらないか。 */
+static void hints(void) {
+    static const REAL SIZES[] = {0x41300000, 0x41500000, 0x41a40000};
+    GPOBJ family = NULL;
+    DWORD hint;
+    DWORD i;
+    GdipCreateFontFamilyFromName(u"MS PGothic", NULL, &family);
+    for (hint = 0; hint < 6; hint++) {
+        GdipSetTextRenderingHint(graphics, (int)hint);
+        for (i = 0; i < sizeof SIZES / sizeof SIZES[0]; i++) {
+            GdipCreateFont(family, SIZES[i], (int)(i % 2), PIXELS, &font);
+            one("hint", hint, i, u"AVAfi mmii", 10, FREE, NULL);
+            one("hint", hint, i, u"\u6b8amm\u5dddii\u3001", 7, SQUARE, NULL);
+            GdipDeleteFont(font);
+        }
+    }
+}
+
 void entry(void) {
     DWORD token;
     int length;
@@ -160,6 +234,9 @@ void entry(void) {
     flags_and_styles();
     rects();
     gothic();
+    hints();
+    bold_faces();
+    tabs();
     GdiplusShutdown(token);
     gp_flush();
     ExitProcess(42);

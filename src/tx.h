@@ -13,7 +13,6 @@ IMPORT DWORD WINAPI GdipSetStringFormatLineAlign(GPOBJ format, DWORD value);
 IMPORT DWORD WINAPI GdipSetStringFormatHotkeyPrefix(GPOBJ format, DWORD value);
 IMPORT DWORD WINAPI GdipSetStringFormatTrimming(GPOBJ format, DWORD value);
 IMPORT DWORD WINAPI GdipSetStringFormatMeasurableCharacterRanges(GPOBJ format, int count, const RANGE *ranges);
-IMPORT DWORD WINAPI GdipSetTextRenderingHint(GPOBJ graphics, int value);
 IMPORT DWORD WINAPI GdipGetRegionBounds(GPOBJ region, GPOBJ graphics, REAL *rect);
 IMPORT DWORD WINAPI GdipCreateRegion(GPOBJ *made);
 IMPORT DWORD WINAPI GdipDeleteRegion(GPOBJ r);
