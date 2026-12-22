@@ -246,7 +246,7 @@ static void altered(void) {
         if (i == 2) data.height = 1;
         if (i == 3) data.stride = 4;
         if (i == 4) data.format = ARGB;
-        if (i == 5) data.scan0 = mine;
+        if (i == 5) data.reserved = data.reserved & 0xffff0000u;
         if (i == 6) data.reserved = 0;
         if (i == 7) data.width = 5;
         if (i == 8) { data.width = 0; data.height = 0; data.stride = 0; data.format = 0; data.scan0 = NULL; data.reserved = 0; }
