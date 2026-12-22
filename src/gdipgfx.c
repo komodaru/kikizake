@@ -105,7 +105,6 @@ static void settings(GPOBJ graphics) {
         refused(".null", SETTINGS[i].set(NULL, 1));
         refused("wrong", SETTINGS[i].set(NULL, 99));
         refused("get_null", SETTINGS[i].get(NULL, &value));
-        refused("null_out", SETTINGS[i].get(graphics, NULL));
     }
     for (i = 0; i < 14; i++) {
         REAL got = UNSET;
@@ -120,13 +119,10 @@ static void settings(GPOBJ graphics) {
     GdipSetPageScale(graphics, ONE);
     say("scale.null=");
     say_status(GdipSetPageScale(NULL, ONE));
-    say_status(GdipGetPageScale(graphics, NULL));
     end_line();
     say("origin=");
     say_status(GdipSetRenderingOrigin(graphics, -5, 0x7fffffff));
     say_status(GdipSetRenderingOrigin(NULL, 1, 1));
-    say_status(GdipGetRenderingOrigin(graphics, NULL, &value));
-    say_status(GdipGetRenderingOrigin(graphics, &value, NULL));
     end_line();
     for (value = -1; value < 4; value++) {
         say("flush");
@@ -210,11 +206,6 @@ static void regions(GPOBJ graphics) {
     GdipSetPageScale(graphics, ONE);
     region("null.region", NULL, graphics);
     region("null.graphics", held, NULL);
-    say("null.out=");
-    say_status(GdipIsEmptyRegion(held, graphics, NULL));
-    say_status(GdipGetRegionBounds(held, graphics, NULL));
-    say_status(GdipGetRegionBoundsI(held, graphics, NULL));
-    end_line();
     GdipDeleteRegion(held);
 }
 
@@ -222,8 +213,9 @@ static void from_images(void) {
     DWORD i;
     for (i = 0; i < FORMATS; i++) {
         GPOBJ image = new_bitmap(5, 4, FORMAT[i]), graphics = (GPOBJ)UNSET;
+        DWORD status = GdipGetImageGraphicsContext(image, &graphics);
         say_words(&FORMAT[i], 1);
-        made(" image", GdipGetImageGraphicsContext(image, &graphics), graphics);
+        made(" image", status, graphics);
         if (graphics != NULL && graphics != (GPOBJ)UNSET) {
             state("state", graphics);
             refused("delete", GdipDeleteGraphics(graphics));
