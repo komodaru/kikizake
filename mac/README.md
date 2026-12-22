@@ -3,13 +3,14 @@
 What macOS answers to the system calls of a command-line program, for whoever implements them:
 an emulator, a compatibility layer. File names, descriptors and rights so far: open, close, read,
 write, pread, pwrite, lseek, truncate, ftruncate, stat, lstat, fstat, access, link, symlink,
-readlink, unlink, rename, mkdir, rmdir, chdir, chmod, umask, dup, dup2, fcntl and pipe.
+readlink, unlink, rename, mkdir, rmdir, chdir, chmod, umask, dup, dup2, fcntl and pipe. And which
+executable files it starts, with what in memory: static x86-64 Mach-O files, thin and fat.
 
 ```
 cases/<suite>.txt ──► runner/sys.c (a static Mach-O, no dyld, no libSystem) ──► output
         ▲                      │ on macOS: the reference, golden/<suite>/
-  src/generate.rs              │ on an implementation: what is tested
-                     src/run.rs + src/model.rs (executable specification) ──► the output macOS gives
+  src/{generate,macho}.rs      │ on an implementation: what is tested
+                     src/run.rs + src/{model,load}.rs (executable specification) ──► the output macOS gives
 ```
 
 | suite | cases | what |
@@ -18,9 +19,10 @@ cases/<suite>.txt ──► runner/sys.c (a static Mach-O, no dyld, no libSystem
 | names | 2,400 | every call that takes a name on every kind of name; rename and link on every pair |
 | descriptors | 641 | every descriptor call on 12 kinds of descriptor; what descriptors share |
 | rights | 2,748 | which node each call asks which right of |
+| loads | 424 | execve of right and wrong executable files, and what a program finds in memory |
 | programs | 2,000 | random programs of 24 calls from a fixed seed |
 
-The specification gives macOS' answer to every line of the 14,509 cases.
+The specification gives macOS' answer to every line of the 14,933 cases.
 
 ## The reference
 
@@ -49,14 +51,25 @@ the mode, the link count and the size. A run ends with `done`.
 A case neither blocks nor is killed: a pipe is made non-blocking before it is read empty, and is
 not written after its last reader closed.
 
+## Loading
+
+A case of the suite `loads` is a file: `file <size>`, its bytes that are not 0 (`at <where>
+<hexadecimal>`) and `run`. `runner/loads.py` writes the file on the Mac, executes it with its path
+as the only argument and nothing in the environment, and prints `run errno <n>` when execve
+fails, else `run exit <status>` or `run signal <n>` with what the program wrote. The programs
+write parts of their memory, store in it and call into it; the exit status has a bit for each
+write that failed, the first the highest. What an implementation has to run for them is ten kinds
+of instruction, write and exit (`step` in `src/load.rs`).
+
 ## What it is checked with
 
 * `tests/macos.rs`: the case files are the generators', the specification against macOS.
 * `tests/laws.rs`: laws from the manual pages on random programs (a failed call changes nothing,
   a new descriptor is the lowest free one, a rename moves what the name was, the case of the
-  names changes no answer).
-* Kani (`cargo kani -p kikizake-mac`): lseek's arithmetic, F_SETFL's bits and the owner's rights,
-  over every input.
+  names changes no answer), and on changed executable files (no two ranges overlap, a slide
+  moves everything, a slice of a fat file runs as it does alone).
+* Kani (`cargo kani -p kikizake-mac`): lseek's arithmetic, F_SETFL's bits, the owner's rights,
+  pages and their rights, over every input.
 * [SibylFS](sibylfs/README.md), a formal specification of POSIX file systems with a macOS variant,
   on the recorded answers.
 
@@ -75,3 +88,12 @@ not written after its last reader closed.
 * pwrite through O_APPEND writes at the offset it is given.
 * pwrite at offset -1 is EINVAL before the descriptor is looked at, truncate below 0 before the
   name is.
+* execve gives an error only for what it finds in the header and the fat table: ENOEXEC,
+  EBADARCH, EBADMACHO. A fault in a load command is found too late, and the process gets SIGKILL.
+* An executable without a page zero of a page at least is killed.
+* A segment gets all the pages of its bytes in the file, though its size in memory is less, and
+  then shows what the file has after the segment.
+* A page that cannot be read can be neither written nor executed.
+* A segment whose size goes past the last address and comes back to its start is mapped nowhere, and
+  is no fault.
+* A code signature that is wrong is ignored for a program that needs none.

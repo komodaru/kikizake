@@ -1,5 +1,9 @@
 //! What the manual pages promise of every program, checked on random ones: these laws are
 //! written from the documentation, not from the recorded answers.
+use std::sync::LazyLock;
+
+use kikizake_mac::load::{load, run};
+use kikizake_mac::macho;
 use kikizake_mac::model::System;
 use kikizake_mac::run::call;
 use proptest::prelude::*;
@@ -144,6 +148,72 @@ proptest! {
                 *w = if *up { w.to_uppercase() } else { w.to_lowercase() };
             }
             prop_assert_eq!(ask(&mut plain, l), ask(&mut other, &words.join(" ")), "{}", l);
+        }
+    }
+}
+
+/// The files of the suite `loads`.
+static FILES: LazyLock<Vec<(String, Vec<u8>)>> = LazyLock::new(macho::files);
+
+/// A file of the suite with a few of its header's bytes and commands' changed.
+fn file() -> impl Strategy<Value = Vec<u8>> {
+    let byte = prop_oneof![Just(0_u8), Just(1), Just(5), Just(7), Just(0xFF), any::<u8>()];
+    (0..FILES.len(), prop::collection::vec((0_usize..0x200, byte), 0..4)).prop_map(|(n, changes)| {
+        let mut bytes = FILES[n].1.clone();
+        for (at, byte) in changes {
+            if let Some(b) = bytes.get_mut(at) {
+                *b = byte;
+            }
+        }
+        bytes
+    })
+}
+
+proptest! {
+    #![proptest_config(ProptestConfig::with_cases(20000))]
+
+    /// Whatever the file: whole pages, each address in one range, none below the lowest one, and
+    /// a start that is mapped.
+    #[test]
+    fn a_program_starts_in_memory_of_its_own(file in file()) {
+        if let Ok(image) = load(&file, 0) {
+            prop_assert!(image.lowest >= 0x1000);
+            for (n, r) in image.ranges.iter().enumerate() {
+                prop_assert!(r.start < r.end && r.start % 0x1000 == 0 && r.end % 0x1000 == 0);
+                prop_assert!(r.start >= image.lowest);
+                prop_assert!(image.ranges[n + 1..].iter().all(|o| o.end <= r.start || r.end <= o.start));
+            }
+            prop_assert!(image.ranges.iter().any(|r| (r.start..r.end).contains(&image.entry)));
+        }
+    }
+
+    /// A file that can be anywhere is the same program further on.
+    #[test]
+    fn a_slide_moves_everything(file in file(), pages in 1_u64..0x1_0000) {
+        let slide = pages * 0x1000;
+        if let (Ok(here), Ok(there)) = (load(&file, 0), load(&file, slide)) {
+            let by = there.entry - here.entry;
+            prop_assert!(by == 0 || by == slide);
+            prop_assert_eq!(there.lowest, here.lowest + by);
+            for (a, b) in here.ranges.iter().zip(&there.ranges) {
+                prop_assert_eq!((a.start + by, a.end + by, a.rights, a.file), (b.start, b.end, b.rights, b.file));
+            }
+        }
+    }
+
+    /// A program of the suite in a fat file runs as it does alone.
+    #[test]
+    fn a_slice_is_the_file_itself(n in 0..FILES.len(), before in 1_usize..8) {
+        let thin = &FILES[n].1;
+        if let Ok(alone) = load(thin, 0) {
+            if thin.starts_with(&[0xCF, 0xFA]) {
+                let at = before * 0x1000;
+                let mut fat: Vec<u8> = [0xCAFE_BABE, 1, 0x0100_0007, u32::from_le_bytes(thin[8..12].try_into().unwrap()), at as u32, thin.len() as u32, 12].iter().flat_map(|w: &u32| w.to_be_bytes()).collect();
+                fat.resize(at, 0);
+                fat.extend(thin);
+                let inside = load(&fat, 0).unwrap();
+                prop_assert_eq!(run(thin, &alone), run(&fat, &inside));
+            }
         }
     }
 }

@@ -1,4 +1,5 @@
 //! A case file through the model: the words of its lines, and the executor's output (README.md).
+use crate::load::{self, End, Refusal};
 use crate::model::{Answer, Stat, System};
 
 /// A line no executor can run: its number.
@@ -78,10 +79,47 @@ pub fn call(system: &mut System, words: &[&str]) -> Option<Answer<String>> {
     })
 }
 
+/// A line of the suite `loads` that puts bytes in the file: `file <size>` or `at <where> <bytes>`.
+fn fill(file: &mut Vec<u8>, words: &[&str]) -> Option<()> {
+    match *words {
+        ["file", size] => *file = vec![0; usize::try_from(number(size)?).ok().filter(|&n| n <= 0x10_0000)?],
+        ["at", at, hex] => {
+            let at = usize::try_from(number(at)?).ok()?;
+            let bytes: Option<Vec<u8>> = hex.as_bytes().chunks(2).map(|c| u8::from_str_radix(std::str::from_utf8(c).ok()?, 16).ok()).collect();
+            let bytes = bytes?;
+            file.get_mut(at..at.checked_add(bytes.len())?)?.copy_from_slice(&bytes);
+        }
+        _ => return None,
+    }
+    Some(())
+}
+
+/// What runner/loads.py prints for execve of a file; None when its program is none of macho.rs'.
+pub fn execute(file: &[u8]) -> Option<String> {
+    // (a program that can be anywhere is seen at one of the many places)
+    let image = match load::load(file, 0x0123_4000) {
+        Ok(image) => image,
+        Err(Refusal::NotExecutable) => return Some("errno 8".to_owned()),
+        Err(Refusal::OtherProcessor) => return Some("errno 86".to_owned()),
+        Err(Refusal::BadTable) => return Some("errno 88".to_owned()),
+        Err(Refusal::Killed) => return Some("signal 9".to_owned()),
+    };
+    let (shown, end) = load::run(file, &image).ok()?;
+    let mut line = match end {
+        End::Exit(status) => format!("exit {status}"),
+        End::Signal(number) => format!("signal {number}"),
+    };
+    if !shown.is_empty() {
+        line.push(' ');
+        shown.iter().for_each(|b| line.push_str(&format!("{b:02x}")));
+    }
+    Some(line)
+}
+
 /// What macOS prints for a case file.
 pub fn suite(cases: &str) -> Result<String, BadLine> {
     let mut out = String::new();
-    let mut system = System::new();
+    let (mut system, mut file) = (System::new(), Vec::new());
     for (at, line) in cases.lines().enumerate() {
         let words: Vec<&str> = line.split_ascii_whitespace().collect();
         match words.as_slice() {
@@ -89,9 +127,12 @@ pub fn suite(cases: &str) -> Result<String, BadLine> {
             [first, ..] if first.starts_with('#') => {}
             ["case", name] => {
                 system = System::new();
+                file.clear();
                 out.push_str(&format!("case {name}\n"));
             }
             ["end"] => out.push_str("end\n"),
+            ["file" | "at", ..] => fill(&mut file, &words).ok_or(BadLine(at + 1))?,
+            ["run"] => out.push_str(&format!("run {}\n", execute(&file).ok_or(BadLine(at + 1))?)),
             [name, ..] => match call(&mut system, &words).ok_or(BadLine(at + 1))? {
                 Ok(answer) => out.push_str(&format!("{name} {answer}\n")),
                 Err(error) => out.push_str(&format!("{name} errno {}\n", error as u8)),

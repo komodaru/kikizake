@@ -197,7 +197,8 @@ fn fat(magic: u32, count: Option<u32>, slices: &[(u32, u32, u32, Option<u32>, &F
     b
 }
 
-fn files() -> Vec<(String, Vec<u8>)> {
+/// The files by name.
+pub fn files() -> Vec<(String, Vec<u8>)> {
     use Step::{Call, Show, Store};
     let mut all: Vec<(String, Vec<u8>)> = Vec::new();
     let mut add = |name: &str, file: File| all.push((name.to_owned(), file.bytes()));
@@ -307,6 +308,9 @@ fn files() -> Vec<(String, Vec<u8>)> {
         for (n, step) in [Show(TEXT, 4), Store(TEXT + 0x1FF1), Call(TEXT + 0x1FF0)].iter().enumerate() {
             add(&format!("text-allows-{init}-{n}"), File::with(&[zero(), Segment { init, max: 7, ..text() }, data()]).steps(&[*step]));
         }
+    }
+    for max in [0, 1, 4, 5, 0xFFFF_FFF7] {
+        add(&format!("text-at-most-{max:x}"), File::with(&[zero(), Segment { max, ..text() }, data()]));
     }
     add("data-allows-more-bits", File::with(&[zero(), text(), Segment { init: 0xFFFF_FFF3, max: 0xFFFF_FFF3, ..data() }]).steps(&own[..2]));
     for (init, max) in [(3, 1), (3, 2), (5, 1), (5, 4), (7, 3), (7, 5)] {
