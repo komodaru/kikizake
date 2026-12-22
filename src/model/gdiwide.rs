@@ -526,19 +526,27 @@ impl<'a> Outliner<'a> {
                 }
             }
         } else {
-            self.points.push(p);
-            if self.join == Join::Round && self.cap == Cap::Flat {
-                self.push(p, sb);
-                match std::env::var("WIDEWEDGE").as_deref() {
-                    Ok("swap") => self.wedge(p, sa, sb, false, false),
-                    Ok("inc") => self.wedge(p, sb, sa, true, true),
-                    Ok("inca") => self.wedge(p, sb, sa, true, false),
-                    Ok("incb") => self.wedge(p, sb, sa, false, true),
-                    Ok("none") => {},
-                    _ => self.wedge(p, sb, sa, false, false),
-                }
-                self.push(p, sa);
+            if std::env::var("WIDEINNER").as_deref() == Ok("pure") {
+                // EXPERIMENT: the RE two-path architecture emits only the +/- draw vector
+                // endpoints at an inner join — no centre point, no fan
+            } else {
                 self.points.push(p);
+                if self.join == Join::Round && self.cap == Cap::Flat {
+                    self.push(p, sb);
+                    match std::env::var("WIDEWEDGE").as_deref() {
+                        Ok("swap") => self.wedge(p, sa, sb, false, false),
+                        Ok("inc") => self.wedge(p, sb, sa, true, true),
+                        Ok("inca") => self.wedge(p, sb, sa, true, false),
+                        Ok("incb") => self.wedge(p, sb, sa, false, true),
+                        Ok("none") => {},
+                        Ok("excl") => self.wedge(p, sb, sa, false, false),
+                        // MEASURED (wp23 probe, widen-4-11): the inner flat-cap round join
+                        // takes the wedge with both boundary vertices included
+                        _ => self.wedge(p, sb, sa, true, true),
+                    }
+                    self.push(p, sa);
+                    self.points.push(p);
+                }
             }
         }
         self.push(p, sb);
