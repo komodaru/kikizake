@@ -143,26 +143,22 @@ static void gothic(void) {
     }
 }
 
-/* 太字の印のある書体と無い書体の、太字と普通の字。 */
+/* 太字の印 (fsSelection・太さ・macStyle) を替えた書体の、太字と普通の字。 */
 static void bold_faces(void) {
-    static unsigned char files[5][sizeof MIXEDFONT];
+    static const int MARKS[][3] = {{0, 400, 0}, {0x20, 400, 0}, {0, 400, 1}, {0, 700, 0}, {0, 900, 0}, {0, 0, 0}, {0, 1, 0}, {0, 7, 0}, {0, 401, 0},
+                                   {0, 500, 0}, {0, 549, 0}, {0, 550, 0}, {0, 551, 0}, {0, 599, 0}, {0, 600, 0}, {0, 601, 0}, {0, 650, 0}, {0, 699, 0}, {1, 400, 0}, {0x40, 700, 0}};
+    static unsigned char files[sizeof MARKS / sizeof MARKS[0]][sizeof MIXEDFONT];
     GPOBJ family;
     DWORD i;
     DWORD j;
     DWORD style;
-    for (i = 0; i < 5; i++) {
+    for (i = 0; i < sizeof MARKS / sizeof MARKS[0]; i++) {
         for (j = 0; j < sizeof MIXEDFONT; j++) {
             files[i][j] = MIXEDFONT[j];
         }
-        if (i == 1 || i == 4) {
-            put_short(table(files[i], "OS/2") + 62, 0x20);
-        }
-        if (i == 2 || i == 4) {
-            put_short(table(files[i], "OS/2") + 4, 700);
-        }
-        if (i == 3 || i == 4) {
-            put_short(table(files[i], "head") + 44, 1);
-        }
+        put_short(table(files[i], "OS/2") + 62, MARKS[i][0]);
+        put_short(table(files[i], "OS/2") + 4, MARKS[i][1]);
+        put_short(table(files[i], "head") + 44, MARKS[i][2]);
         family = family_of(files[i], sizeof MIXEDFONT);
         for (style = 0; style < 4; style++) {
             GdipCreateFont(family, SIZE, (int)style, PIXELS, &font);
