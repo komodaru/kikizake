@@ -302,6 +302,9 @@ static void refusals(GPOBJ format) {
             say(".");
             refused("null_out", FIELD_LIST[i].get(format, NULL));
         }
+        say(FIELD_LIST[i].name);
+        say(".");
+        refused("nulls", FIELD_LIST[i].get(NULL, NULL));
     }
     refused("hotkey.set_null_wrong", GdipSetStringFormatHotkeyPrefix(NULL, 3));
     refused("trim.set_null_wrong", GdipSetStringFormatTrimming(NULL, 6));
@@ -312,6 +315,9 @@ static void refusals(GPOBJ format) {
     refused("clone.nulls", GdipCloneStringFormat(NULL, NULL));
     refused("clone.unset", made == (GPOBJ)UNSET);
     refused("delete.null", GdipDeleteStringFormat(NULL));
+    refused("tabs.set_nulls", GdipSetStringFormatTabStops(NULL, 0, 1, NULL));
+    refused("tabs.get_null_first", GdipGetStringFormatTabStops(NULL, 1, NULL, &other));
+    refused("tabs.get_null_out", GdipGetStringFormatTabStops(NULL, 1, &value, NULL));
     refused("ranges.set_null", GdipSetStringFormatMeasurableCharacterRanges(NULL, 1, RANGES));
     refused("value.unset", value == UNSET && other == UNSET);
     if (format != NULL) {
