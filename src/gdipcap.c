@@ -344,6 +344,8 @@ static void copies(void) {
     GdipSetCustomLineCapBaseCap(cap, 1);
     GdipSetCustomLineCapBaseInset(cap, 0x40e00000);
     copied("arrow.clone.changed", cap, TRUE);
+    GdipSetAdjustableArrowCapWidth(cap, 0);
+    copied("arrow.clone.refused", cap, TRUE);
     GdipDeleteCustomLineCap(cap);
     for (height = 0; height < 9; height++) {
         for (width = 0; width < 8; width++) {
