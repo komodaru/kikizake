@@ -134,7 +134,7 @@ static void gothic(void) {
             GdipSetStringFormatTrimming(format, 1 + j % 4);
             GdipCreateFont(family, SIZES[j], (int)(j % 2), (int)unit, &font);
             one("gothic", i, j, u"AVAfi fl To.", 12, FREE, NULL);
-            one("gothic", i, j, u"ii \uff71 WW", 8, FREE, NULL);
+            one("gothic", i, j, u"ii \uff71 WW", 7, FREE, NULL);
             one("gothic", i, j, PROSE, -1, FREE, NULL);
             one("gothic", i, j, PROSE, -1, rect, format);
             GdipDeleteFont(font);
