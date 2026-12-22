@@ -257,6 +257,24 @@ static void from_images(void) {
     }
 }
 
+/* GDI+ が画素を持てない並びの、呼び元の画素の絵。 */
+static void odd_images(void) {
+    static const DWORD ODD[3] = {0x0000200fu, 0x00000000u, 0x0034400eu};
+    static PIXEL_BYTE given[64];
+    DWORD i;
+    for (i = 0; i < 3; i++) {
+        GPOBJ image = NULL, graphics = (GPOBJ)UNSET;
+        DWORD status = GdipCreateBitmapFromScan0(2, 2, 16, ODD[i], given, &image);
+        say_words(&ODD[i], 1);
+        made(" given", status, image);
+        if (status == 0 && image != NULL) {
+            status = GdipGetImageGraphicsContext(image, &graphics);
+            made("odd", status, graphics);
+            GdipDisposeImage(image);
+        }
+    }
+}
+
 static void busy(void) {
     BITMAPDATA data;
     GPOBJ image = new_bitmap(5, 4, ARGB), first = NULL, second = (GPOBJ)UNSET, copy = NULL;
@@ -334,6 +352,10 @@ static void creations(const char *when, GPOBJ image) {
     say(when);
     status = GdipCreateFromHDC((HDC)0x1234, &graphics);
     made(".dc_wrong", status, graphics);
+    graphics = (GPOBJ)UNSET;
+    say(when);
+    status = GdipCreateFromHDC((HDC)GetStockObject(WHITE_BRUSH), &graphics);
+    made(".dc_brush", status, graphics);
     say(when);
     refused(".dc_null_out", GdipCreateFromHDC(dc, NULL));
     graphics = (GPOBJ)UNSET;
@@ -373,6 +395,7 @@ void entry(void) {
     creations("started", image);
     refused("delete.null", GdipDeleteGraphics(NULL));
     from_images();
+    odd_images();
     busy();
     GdipGetImageGraphicsContext(image, &graphics);
     settings(graphics);
