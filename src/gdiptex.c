@@ -245,17 +245,21 @@ static void parts(void) {
 static void vast(void) {
     static PIXEL_BYTE given[64];
     GPOBJ image = NULL, brush = (GPOBJ)UNSET;
+    DWORD status;
     GdipCreateBitmapFromScan0(0x2000000, 1, 4, 0x00030101, given, &image);
     say("vast.given");
-    made(GdipCreateTexture(image, 0, &brush), brush);
+    status = GdipCreateTexture(image, 0, &brush);
+    made(status, brush);
     brush = (GPOBJ)UNSET;
     say("vast.part");
-    made(GdipCreateTexture2I(image, 0, 3, 0, 2, 1, &brush), brush);
+    status = GdipCreateTexture2I(image, 0, 3, 0, 2, 1, &brush);
+    made(status, brush);
     GdipDisposeImage(image);
     image = new_bitmap(32768, 16384, 0x00030101);
     brush = (GPOBJ)UNSET;
     say("vast.own");
-    made(GdipCreateTexture(image, 0, &brush), brush);
+    status = GdipCreateTexture(image, 0, &brush);
+    made(status, brush);
     GdipDisposeImage(image);
 }
 
@@ -391,32 +395,39 @@ static void turns(void) {
 
 static void refusals(const char *when, GPOBJ image) {
     GPOBJ brush = (GPOBJ)UNSET;
+    DWORD status;
     say(when);
     say(".null_image");
-    made(GdipCreateTexture(NULL, 0, &brush), brush);
+    status = GdipCreateTexture(NULL, 0, &brush);
+    made(status, brush);
     say(when);
     say(".null_image_wrap");
-    made(GdipCreateTexture(NULL, 9, &brush), brush);
+    status = GdipCreateTexture(NULL, 9, &brush);
+    made(status, brush);
     refused("null_out", GdipCreateTexture(image, 0, NULL));
     say(when);
     say(".null_image2");
     brush = (GPOBJ)UNSET;
-    made(GdipCreateTexture2(NULL, 0, 0, 0, ONE, ONE, &brush), brush);
+    status = GdipCreateTexture2(NULL, 0, 0, 0, ONE, ONE, &brush);
+    made(status, brush);
     refused("null_out2", GdipCreateTexture2(image, 0, 0, 0, ONE, ONE, NULL));
     say(when);
     say(".null_image2i");
     brush = (GPOBJ)UNSET;
-    made(GdipCreateTexture2I(NULL, 0, 0, 0, 1, 1, &brush), brush);
+    status = GdipCreateTexture2I(NULL, 0, 0, 0, 1, 1, &brush);
+    made(status, brush);
     refused("null_out2i", GdipCreateTexture2I(image, 0, 0, 0, 1, 1, NULL));
     say(when);
     say(".null_image_ia");
     brush = (GPOBJ)UNSET;
-    made(GdipCreateTextureIA(NULL, NULL, 0, 0, ONE, ONE, &brush), brush);
+    status = GdipCreateTextureIA(NULL, NULL, 0, 0, ONE, ONE, &brush);
+    made(status, brush);
     refused("null_out_ia", GdipCreateTextureIA(image, NULL, 0, 0, ONE, ONE, NULL));
     say(when);
     say(".null_image_iai");
     brush = (GPOBJ)UNSET;
-    made(GdipCreateTextureIAI(NULL, NULL, 0, 0, 1, 1, &brush), brush);
+    status = GdipCreateTextureIAI(NULL, NULL, 0, 0, 1, 1, &brush);
+    made(status, brush);
     refused("null_out_iai", GdipCreateTextureIAI(image, NULL, 0, 0, 1, 1, NULL));
 }
 
