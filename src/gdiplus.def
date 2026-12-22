@@ -10,7 +10,6 @@ GdipAlloc@4
 GdipBitmapGetPixel@16
 GdipBitmapLockBits@20
 GdipBitmapSetPixel@16
-GdipBitmapSetResolution@12
 GdipBitmapUnlockBits@8
 GdipCloneBrush@8
 GdipCloneCustomLineCap@8
@@ -26,7 +25,6 @@ GdipCreateBitmapFromScan0@24
 GdipCreateCustomLineCap@20
 GdipCreateFont@20
 GdipCreateFontFamilyFromName@12
-GdipCreateFontFromDC@8
 GdipCreateFontFromLogfontA@12
 GdipCreateFontFromLogfontW@12
 GdipCreateFromHDC@8
@@ -39,13 +37,13 @@ GdipCreateLineBrushFromRectI@24
 GdipCreateLineBrushFromRectWithAngle@28
 GdipCreateLineBrushFromRectWithAngleI@28
 GdipCreateLineBrushI@24
+GdipCreateMatrix@4
 GdipCreateMatrix2@28
 GdipCreateMatrix3@12
 GdipCreateMatrix3I@12
-GdipCreateMatrix@4
+GdipCreatePath@8
 GdipCreatePath2@20
 GdipCreatePath2I@20
-GdipCreatePath@8
 GdipCreatePathGradient@16
 GdipCreatePathGradientFromPath@8
 GdipCreatePathGradientI@16
@@ -55,9 +53,9 @@ GdipCreateRegionRect@8
 GdipCreateRegionRectI@8
 GdipCreateSolidFill@8
 GdipCreateStringFormat@12
+GdipCreateTexture@12
 GdipCreateTexture2@28
 GdipCreateTexture2I@28
-GdipCreateTexture@12
 GdipCreateTextureIA@28
 GdipCreateTextureIAI@28
 GdipDeleteBrush@4
@@ -101,9 +99,6 @@ GdipGetFontHeightGivenDPI@12
 GdipGetFontSize@8
 GdipGetFontStyle@8
 GdipGetFontUnit@8
-GdipGetGenericFontFamilyMonospace@4
-GdipGetGenericFontFamilySansSerif@4
-GdipGetGenericFontFamilySerif@4
 GdipGetHatchBackgroundColor@8
 GdipGetHatchForegroundColor@8
 GdipGetHatchStyle@8
@@ -194,12 +189,10 @@ GdipRotateLineTransform@12
 GdipRotateMatrix@12
 GdipRotatePathGradientTransform@12
 GdipRotateTextureTransform@12
-GdipRotateWorldTransform@12
 GdipScaleLineTransform@16
 GdipScaleMatrix@16
 GdipScalePathGradientTransform@16
 GdipScaleTextureTransform@16
-GdipScaleWorldTransform@16
 GdipSetAdjustableArrowCapFillState@8
 GdipSetAdjustableArrowCapHeight@8
 GdipSetAdjustableArrowCapMiddleInset@8
@@ -263,4 +256,3 @@ GdipVectorTransformMatrixPoints@12
 GdipVectorTransformMatrixPointsI@12
 GdiplusShutdown@4
 GdiplusStartup@12
-GdipSetWorldTransform@8

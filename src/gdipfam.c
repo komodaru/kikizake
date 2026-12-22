@@ -1,0 +1,296 @@
+/*
+ * GDI+ の書体の集まり (GpFontCollection) と族 (GpFontFamily) の関数の格子。
+ *
+ * 渡す書体は全てこのゲストが持つ (kzfont.h の写し)。NULL の答え、名前の比べ方、言語ごとの名前、並びの順、借りの数、
+ * OS/2 と hhea の値から決まる寸法を書く。
+ */
+#include "gdiplus.h"
+#include "kzfont.h"
+#include "gdipfam.h"
+
+#define ROWS 26
+
+static unsigned char faces[8 + ROWS][sizeof FONT_OS2];
+
+static GPOBJ family_of(GPOBJ collection, DWORD number) {
+    GPOBJ family = (GPOBJ)UNSET;
+    say_made("family", GdipCreateFontFamilyFromName(face_name(number), collection, &family), family);
+    return family;
+}
+
+static void nulls(void) {
+    GPOBJ made = (GPOBJ)UNSET;
+    GPOBJ list[1];
+    U16 value;
+    int count = -7;
+    say_made("null.name", GdipCreateFontFamilyFromName(NULL, NULL, &made), made);
+    refused("null.name.out", GdipCreateFontFamilyFromName(face_name(0), NULL, NULL));
+    say_made("absent", GdipCreateFontFamilyFromName(u"No such face 7e47", NULL, &made), made);
+    made = (GPOBJ)UNSET;
+    say_made("null.clone", GdipCloneFontFamily(NULL, &made), made);
+    refused("null.delete", GdipDeleteFontFamily(NULL));
+    refused("null.familyname", GdipGetFamilyName(NULL, NULL, 0));
+    refused("null.em", GdipGetEmHeight(NULL, 0, &value));
+    refused("null.ascent", GdipGetCellAscent(NULL, 0, &value));
+    refused("null.descent", GdipGetCellDescent(NULL, 0, &value));
+    refused("null.line", GdipGetLineSpacing(NULL, 0, &value));
+    refused("null.style", GdipIsStyleAvailable(NULL, 0, &count));
+    refused("null.installed", GdipNewInstalledFontCollection(NULL));
+    refused("null.private", GdipNewPrivateFontCollection(NULL));
+    refused("null.drop", GdipDeletePrivateFontCollection(NULL));
+    made = NULL;
+    say_made("null.drop.held", GdipDeletePrivateFontCollection(&made), made);
+    refused("null.memory", GdipPrivateAddMemoryFont(NULL, FONT_OS2, sizeof FONT_OS2));
+    refused("null.file", GdipPrivateAddFontFile(NULL, u"gdipfam.ttf"));
+    refused("null.count", GdipGetFontCollectionFamilyCount(NULL, &count));
+    refused("null.list", GdipGetFontCollectionFamilyList(NULL, 1, list, &count));
+    say_value("null.kept", 0, (DWORD)count);
+}
+
+static void listed(GPOBJ collection, int sought) {
+    GPOBJ list[6];
+    int found = -7;
+    DWORD i;
+    for (i = 0; i < 6; i++) {
+        list[i] = (GPOBJ)UNSET;
+    }
+    say_value("list", GdipGetFontCollectionFamilyList(collection, sought, list, &found), (DWORD)found);
+    for (i = 0; i < 6 && list[i] != (GPOBJ)UNSET; i++) {
+        say_name(" at", list[i], 0x409);
+    }
+}
+
+static void counted(const char *name, GPOBJ collection) {
+    int count = -7;
+    DWORD status = GdipGetFontCollectionFamilyCount(collection, &count);
+    say_value(name, status, (DWORD)count);
+}
+
+static void collections(void) {
+    static const DWORD ORDER[4] = {305, 107, 200, 306};
+    static const U16 *const NAMES[7] = {
+        u"KIKIZAKE 7E471107", u"Kikizake 7e471107 ", u" Kikizake 7e471107", u"@Kikizake 7e471107", u"", u"Kikizake", u"Kikizake 7e471107 Regular",
+    };
+    static const DWORD LANGUAGES[6] = {0, 0x409, 0x411, 0x9, 0x400, 0x811};
+    static const unsigned char TRASH[64] = {1, 2, 3};
+    GPOBJ collection = (GPOBJ)UNSET;
+    GPOBJ family;
+    GPOBJ again;
+    GPOBJ font = NULL;
+    GPOBJ made;
+    int count;
+    DWORD i;
+    say_made("private", GdipNewPrivateFontCollection(&collection), collection);
+    counted("empty", collection);
+    listed(collection, 3);
+    made = (GPOBJ)UNSET;
+    say_made("empty.find", GdipCreateFontFamilyFromName(face_name(107), collection, &made), made);
+    refused("add.null", GdipPrivateAddMemoryFont(collection, NULL, 16));
+    refused("add.none", GdipPrivateAddMemoryFont(collection, FONT_OS2, 0));
+    refused("add.negative", GdipPrivateAddMemoryFont(collection, FONT_OS2, -1));
+    refused("add.trash", GdipPrivateAddMemoryFont(collection, TRASH, sizeof TRASH));
+    counted("trash", collection);
+    for (i = 0; i < 4; i++) {
+        copy_face(faces[i], ORDER[i]);
+        refused("add", GdipPrivateAddMemoryFont(collection, faces[i], sizeof FONT_OS2));
+        counted("count", collection);
+    }
+    for (count = -1; count < 6; count++) {
+        listed(collection, count);
+    }
+    refused("list.nofound", GdipGetFontCollectionFamilyList(collection, 1, &made, NULL));
+    refused("list.nolist", GdipGetFontCollectionFamilyList(collection, 1, NULL, &count));
+    refused("count.null", GdipGetFontCollectionFamilyCount(collection, NULL));
+
+    family = family_of(collection, 107);
+    for (i = 0; i < 7; i++) {
+        made = (GPOBJ)UNSET;
+        say_made("by", GdipCreateFontFamilyFromName(NAMES[i], collection, &made), made);
+        if (made == family) {
+            refused("by.delete", GdipDeleteFontFamily(made));
+        }
+    }
+    made = (GPOBJ)UNSET;
+    say_made("elsewhere", GdipCreateFontFamilyFromName(face_name(107), NULL, &made), made);
+    for (i = 0; i < 6; i++) {
+        say_name("name", family, LANGUAGES[i]);
+    }
+    refused("name.null", GdipGetFamilyName(family, NULL, 0));
+    refused("em.null", GdipGetEmHeight(family, 0, NULL));
+    refused("ascent.null", GdipGetCellAscent(family, 0, NULL));
+    refused("descent.null", GdipGetCellDescent(family, 0, NULL));
+    refused("line.null", GdipGetLineSpacing(family, 0, NULL));
+    refused("style.null", GdipIsStyleAvailable(family, 0, NULL));
+    refused("clone.null", GdipCloneFontFamily(family, NULL));
+
+    /* 借りの数: 集まりが一つ、名前で探すたびと写すたびに一つ */
+    again = (GPOBJ)UNSET;
+    say_made("clone", GdipCloneFontFamily(family, &again), again);
+    say_value("clone.same", 0, again == family);
+    GdipCreateFont(family, 0x41345678, 0, 3, &font);
+    say_font("font", font, family);
+    for (i = 0; i < 3; i++) {
+        refused("family.delete", GdipDeleteFontFamily(family));
+        say_cells("cells", family, 0);
+    }
+    say_name("dead.name", family, 0x409);
+    made = (GPOBJ)UNSET;
+    say_made("dead.clone", GdipCloneFontFamily(family, &made), made);
+    made = (GPOBJ)UNSET;
+    say_made("dead.find", GdipCreateFontFamilyFromName(face_name(107), collection, &made), made);
+    made = (GPOBJ)UNSET;
+    say_made("dead.create", GdipCreateFont(family, 0x41345678, 0, 3, &made), made);
+    say_font("dead.font", font, family);
+    refused("font.delete", GdipDeleteFont(font));
+
+    /* 集まりを消しても、借りた族は残る */
+    family = family_of(collection, 306);
+    say_made("drop", GdipDeletePrivateFontCollection(&collection), collection);
+    say_cells("kept", family, 0);
+    refused("kept.delete", GdipDeleteFontFamily(family));
+    say_cells("gone", family, 0);
+}
+
+static void cells(void) {
+    /* usWinAscent、usWinDescent、hhea の三つ、fsSelection、OS/2 の typo の三つ、em */
+    static const int GIVEN[ROWS][10] = {
+        {200, 60, 200, -60, 0, 0x40, 210, -70, 33, 256},
+        {200, 60, 250, -100, 30, 0x40, 210, -70, 33, 256},
+        {200, 60, 150, -20, 50, 0x40, 210, -70, 33, 256},
+        {200, 60, 200, 60, 10, 0x40, 210, -70, 33, 256},
+        {200, 60, -20, -60, 5, 0x40, 210, -70, 33, 256},
+        {200, 60, 200, -60, -50, 0x40, 210, -70, 33, 256},
+        {200, 60, 0, 0, 0, 0x40, 210, -70, 33, 256},
+        {200, 60, 250, -100, 30, 0xc0, 210, -70, 33, 256},
+        {200, 60, 250, -100, 30, 0xc0, 55, 60, 30, 256},
+        {200, 60, 250, -100, 30, 0xc0, -75, -70, 40, 256},
+        {200, 60, 250, -100, 30, 0xc0, 0, 0, 0, 256},
+        {200, 60, 250, -100, 30, 0xc0, 100, -50, -40, 256},
+        {0, 0, 250, -100, 30, 0x40, 210, -70, 33, 256},
+        {0, 0, -20, -60, 5, 0x40, 210, -70, 33, 256},
+        {0, 0, 200, 60, 10, 0x40, 210, -70, 33, 256},
+        {0, 0, 200, -32768, 7, 0x40, 210, -70, 33, 256},
+        {0, 50, 200, -60, 7, 0x40, 210, -70, 33, 256},
+        {50, 0, 200, -60, 7, 0x40, 210, -70, 33, 256},
+        {40000, 100, 250, -100, 30, 0x40, 210, -70, 33, 256},
+        {200, 65535, 250, -100, 30, 0x40, 210, -70, 33, 256},
+        {100, 40000, 200, -60, 7, 0x40, 210, -70, 33, 256},
+        {60, 40, 80, -30, 5, 0x40, 210, -70, 33, 2048},
+        {60, 40, 80, -30, 5, 0x40, 210, -70, 33, 16},
+        {60, 40, 80, -30, 5, 0x40, 210, -70, 33, 15},
+        {60, 40, 80, -30, 5, 0x40, 210, -70, 33, 16384},
+        {60, 40, 80, -30, 5, 0x40, 210, -70, 33, 65535},
+    };
+    GPOBJ collection = NULL;
+    DWORD i;
+    GdipNewPrivateFontCollection(&collection);
+    for (i = 0; i < ROWS; i++) {
+        unsigned char *face = faces[8 + i];
+        const int *row = GIVEN[i];
+        GPOBJ family = NULL;
+        DWORD k;
+        copy_face(face, 400 + i);
+        put_be(face + AT_OS2 + 74, (DWORD)row[0]);
+        put_be(face + AT_OS2 + 76, (DWORD)row[1]);
+        put_be(face + AT_HHEA + 4, (DWORD)row[2]);
+        put_be(face + AT_HHEA + 6, (DWORD)row[3]);
+        put_be(face + AT_HHEA + 8, (DWORD)row[4]);
+        put_be(face + AT_OS2 + 62, (DWORD)row[5]);
+        put_be(face + AT_OS2 + 68, (DWORD)row[6]);
+        put_be(face + AT_OS2 + 70, (DWORD)row[7]);
+        put_be(face + AT_OS2 + 72, (DWORD)row[8]);
+        put_be(face + AT_HEAD + 18, (DWORD)row[9]);
+        say("row");
+        for (k = 0; k < 10; k++) {
+            say(" ");
+            say_hex((DWORD)row[k]);
+        }
+        refused(" add", GdipPrivateAddMemoryFont(collection, face, sizeof FONT_OS2));
+        family = family_of(collection, 400 + i);
+        if (family != NULL) {
+            say_cells("cells", family, 0);
+        }
+        if (i == 0) {
+            say_cells("cells", family, 1);
+            say_cells("cells", family, 3);
+            say_cells("cells", family, -1);
+            say_cells("cells", family, 0x7fffffff);
+        }
+        gp_flush();
+    }
+    counted("cells.count", collection);
+    GdipDeletePrivateFontCollection(&collection);
+}
+
+/* 英語の名前の無い書体と、読めない em の書体。 */
+static void odd(void) {
+    static const DWORD LANGUAGES[4] = {0, 0x409, 0x411, 0x407};
+    GPOBJ collection = NULL;
+    GPOBJ family;
+    DWORD i;
+    GdipNewPrivateFontCollection(&collection);
+    copy_face(faces[4], 501);
+    for (i = 0; i < 8; i++) {
+        unsigned char *record = faces[4] + AT_NAMES + 6 + 12 * i;
+        if (record[1] == 3) {
+            put_be(record + 4, 0x411);
+        }
+    }
+    refused("japanese", GdipPrivateAddMemoryFont(collection, faces[4], sizeof FONT_OS2));
+    family = family_of(collection, 501);
+    if (family != NULL) {
+        for (i = 0; i < 4; i++) {
+            say_name("japanese", family, LANGUAGES[i]);
+        }
+    }
+    copy_face(faces[5], 502);
+    put_be(faces[5] + AT_HEAD + 18, 0);
+    refused("flat", GdipPrivateAddMemoryFont(collection, faces[5], sizeof FONT_OS2));
+    family_of(collection, 502);
+    counted("odd.count", collection);
+    GdipDeletePrivateFontCollection(&collection);
+}
+
+static void files(void) {
+    HANDLE file = CreateFileA("gdipfam.ttf", GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, 0x80, NULL);
+    GPOBJ collection = NULL;
+    GPOBJ family;
+    DWORD written = 0;
+    copy_face(faces[6], 601);
+    WriteFile(file, faces[6], sizeof FONT_OS2, &written, NULL);
+    CloseHandle(file);
+    file = CreateFileA("gdipfam.txt", GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, 0x80, NULL);
+    WriteFile(file, "this file holds no font", 23, &written, NULL);
+    CloseHandle(file);
+    GdipNewPrivateFontCollection(&collection);
+    SetLastError(MARK);
+    refused("file.null", GdipPrivateAddFontFile(collection, NULL));
+    refused("file.absent", GdipPrivateAddFontFile(collection, u"gdipfam.absent"));
+    refused("file.noname", GdipPrivateAddFontFile(collection, u""));
+    refused("file.text", GdipPrivateAddFontFile(collection, u"gdipfam.txt"));
+    counted("file.count", collection);
+    refused("file.add", GdipPrivateAddFontFile(collection, u"gdipfam.ttf"));
+    counted("file.count", collection);
+    family = family_of(collection, 601);
+    say_cells("file", family, 0);
+    GdipDeletePrivateFontCollection(&collection);
+}
+
+void entry(void) {
+    GPOBJ made = (GPOBJ)UNSET;
+    DWORD token;
+    out = GetStdHandle(STD_OUTPUT_HANDLE);
+    SetLastError(MARK);
+    say_made("early.name", GdipCreateFontFamilyFromName(face_name(0), NULL, &made), made);
+    say_made("early.private", GdipNewPrivateFontCollection(&made), made);
+    token = gp_start();
+    nulls();
+    collections();
+    gp_flush();
+    cells();
+    odd();
+    files();
+    GdiplusShutdown(token);
+    gp_flush();
+    ExitProcess(42);
+}
