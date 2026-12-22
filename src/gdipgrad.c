@@ -163,6 +163,36 @@ static void mixes(void) {
     }
 }
 
+/* 0 から 1 に収まらない係数と、順の乱れた位置。 */
+static void wilds(void) {
+    int i, j;
+    for (i = 0; i < 40; i++) {
+        REAL rect[4] = {0, 0, 0x42000000, 0x42000000}, values[5], places[5];
+        DWORD first, last;
+        GPOBJ brush = NULL;
+        int count = i % 5 + 1;
+        gp_seed = (DWORD)i + 1000u;
+        first = random_color() | 0x80000000u;
+        last = random_color() | 0x40000000u;
+        GdipCreateLineBrushFromRect(rect, first, last, 0, 0, &brush);
+        for (j = 0; j < count; j++) {
+            values[j] = i < 10 ? random_real(127, 129) : i < 20 ? random_real(130, 136) : random_real(120, 145);
+            places[j] = j == 0 ? 0 : j == count - 1 ? ONE : random_real(124, 127) & 0x7fffffffu;
+        }
+        say("wild ");
+        say_dec((DWORD)i);
+        say_words(&first, 1);
+        say_words(&last, 1);
+        say(" ");
+        say_dec(GdipSetLineBlend(brush, values, places, count));
+        say_words(values, (DWORD)count);
+        say_words(places, (DWORD)count);
+        GdipSetLineGammaCorrection(brush, i % 3 == 2);
+        paint(brush, PARGB, 34, 1, 0);
+        GdipDeleteBrush(brush);
+    }
+}
+
 /* 1 画素で色の表を何周もする細かい行列。 */
 static void fines(void) {
     int i;
@@ -251,6 +281,7 @@ void entry(void) {
     turns();
     mixes();
     extremes();
+    wilds();
     fines();
     voids();
     GdiplusShutdown(token);
