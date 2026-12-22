@@ -11414,3 +11414,31 @@ brush 0 solid #ff0000
 ellipse 0 -2147483646 1 2147483646 6
 dump 0
 end
+case rrneg-0
+dib 0 8 8 8
+beginpath 0
+roundrect 0 3 2 23 19 -4 6
+endpath 0
+getpath 0
+end
+case rrneg-1
+dib 0 8 8 8
+beginpath 0
+roundrect 0 3 2 23 19 6 -4
+endpath 0
+getpath 0
+end
+case rrneg-2
+dib 0 8 8 8
+beginpath 0
+roundrect 0 3 2 23 19 -4 -6
+endpath 0
+getpath 0
+end
+case rrneg-3
+dib 0 8 8 8
+beginpath 0
+roundrect 0 3 2 23 19 -40 6
+endpath 0
+getpath 0
+end

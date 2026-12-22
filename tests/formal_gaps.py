@@ -93,11 +93,20 @@ def regressions(gaps, base, current):
 CASE_LEDGER = "tests/fixtures/unmodeled.tsv"
 
 
-def case_regressions(before, after, recorded):
-    """Adding a recording may expose a new gap. Existing answers cannot be withdrawn."""
+UNSTABLE = "spec/unstable.txt"
+
+
+def unstable(text):
+    """The cases whose answer Windows itself changes from run to run, each with its evidence."""
+    return {name for name, *evidence in map(str.split, entries(text)) if evidence}
+
+
+def case_regressions(before, after, recorded, unstable):
+    """Adding a recording may expose a new gap. Existing answers cannot be withdrawn, except one
+    that Windows does not give twice: the model answered it by chance."""
     for row in sorted(entries(after) - entries(before)):
         suite, arch, case = row.split("\t")
-        if case in recorded(suite, arch):
+        if case in recorded(suite, arch) and case not in unstable:
             yield f"{suite}-{arch} {case}: previously modeled case now unmodeled"
 
 
@@ -117,7 +126,12 @@ def check_cases(revision):
             suites[suite] = {line.split()[1] for line in text.splitlines() if line.startswith("case ")}
         return suites[suite]
 
-    return case_regressions(show(revision, CASE_LEDGER), Path(CASE_LEDGER).read_text(encoding="utf-8"), recorded)
+    return case_regressions(
+        show(revision, CASE_LEDGER),
+        Path(CASE_LEDGER).read_text(encoding="utf-8"),
+        recorded,
+        unstable(Path(UNSTABLE).read_text(encoding="utf-8")),
+    )
 
 
 if __name__ == "__main__":

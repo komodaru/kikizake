@@ -8,6 +8,7 @@
 
 use crate::spec::clause;
 use super::gdi::Gdi;
+use super::gdipenxf::Linear;
 use super::{Fail, Res};
 use crate::case::{num, Op};
 use crate::spec::hit;
@@ -202,17 +203,26 @@ impl Map {
     /// of the point's two f32 products rounded halves away, plus the offset rounded halves away
     fn dp_to_world(&self, p: (i32, i32)) -> Res<(i32, i32)> {
         let [a, b, c, d, e, f] = self.device_matrix()?;
-        let det = a * d - b * c;
-        if det == 0.0 {
-            return Err(Fail::Bad);
-        }
+        let i = inverse([a, b, c, d]).ok_or(Fail::Bad)?;
         hit(clause::GDI_XFORM_WORLDINV);
-        let i = [d / det, -b / det, -c / det, a / det];
         let (ox, oy) = (-(e * i[0] + f * i[2]), -(e * i[1] + f * i[3]));
-        let (x, y) = (p.0 as f32, p.1 as f32);
+        let (x, y) = through(i, (p.0 as f32, p.1 as f32));
         let axis = |v: f32, o: f32| -> i32 { (f64::from(v).round() + f64::from(o).round()) as i32 };
-        Ok((axis(x * i[0] + y * i[2], ox), axis(x * i[1] + y * i[3], oy)))
+        Ok((axis(x, ox), axis(y, oy)))
     }
+}
+
+/// a linear part inverted in f32 through its determinant (GDI.XFORM.WORLDINV); None for a
+/// determinant of 0
+pub(super) fn inverse([a, b, c, d]: Linear) -> Option<Linear> {
+    let det = a * d - b * c;
+    (det != 0.0).then(|| [d / det, -b / det, -c / det, a / det])
+}
+
+/// a vector through a linear part, each axis the f32 sum of its two f32 products
+/// (GDI.XFORM.WORLDINV)
+pub(super) fn through(m: Linear, (x, y): (f32, f32)) -> (f32, f32) {
+    (x * m[0] + y * m[2], x * m[1] + y * m[3])
 }
 
 /// n / d to the nearest 1/16 (28.4 fixed point, halves up), in 1/16 units

@@ -115,7 +115,7 @@ pub(super) fn flatten_reporting_large(p: [(i32, i32); 4], on_large: impl FnOnce(
     y.steady(shift);
     x.step();
     y.step();
-    steps -= 1;
+    steps = steps.wrapping_sub(1);
     let mut out = Vec::new();
     loop {
         let at = |v: i128, o: i128| i32::try_from(v + o).unwrap_or(i32::MAX);
@@ -133,7 +133,7 @@ pub(super) fn flatten_reporting_large(p: [(i32, i32); 4], on_large: impl FnOnce(
             y.double();
             steps >>= 1;
         }
-        steps -= 1;
+        steps = steps.wrapping_sub(1);
         x.step();
         y.step();
     }

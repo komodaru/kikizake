@@ -100,6 +100,8 @@ pub const GENERATORS: &[(&str, fn() -> String)] = &[
     ("lines", gdiline::lines),
     ("region", gdirgn::region),
     ("xform", gdixform::xform),
+    ("penline", gdixform::penline),
+    ("penrect", gdixform::penrect),
     ("path", gdipath::path),
     ("text", gditext::text),
     ("blend", gdiblend::blend),
