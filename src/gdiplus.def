@@ -23,6 +23,7 @@ GdipCreateBitmapFromScan0@24
 GdipCreateCustomLineCap@20
 GdipCreateFromHDC@8
 GdipCreateFromHWND@8
+GdipCreateHBITMAPFromBitmap@12
 GdipCreateHatchBrush@16
 GdipCreateLineBrush@24
 GdipCreateLineBrushFromRect@24
@@ -215,6 +216,7 @@ GdipStringFormatGetGenericDefault@4
 GdipStringFormatGetGenericTypographic@4
 GdipTransformMatrixPoints@12
 GdipTransformMatrixPointsI@12
+GdipTransformPoints@20
 GdipTranslateLineTransform@16
 GdipTranslateMatrix@16
 GdipTranslatePathGradientTransform@16
