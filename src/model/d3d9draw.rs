@@ -1113,12 +1113,13 @@ pub enum Step {
     Off { st: u32, moved: bool, s: u32 },
 }
 
-/// whether a stage's color or alpha operation reads its texture: an argument it uses of
-/// D3DTA_TEXTURE (args: COLORARG1, 2, 0, ALPHAARG1, 2, 0), or BLENDTEXTUREALPHA(PM); the alpha
-/// operation not under ALPHAOP DISABLE; spec/lean/Kikizake/D3d9/Chain.lean `readsTexture`
+/// whether a stage's color or alpha operation reads its texture as an argument it uses of
+/// D3DTA_TEXTURE (args: COLORARG1, 2, 0, ALPHAARG1, 2, 0), BLENDTEXTUREALPHA(PM) not counted
+/// (MEASURED bump-late-op-*); the alpha operation not under ALPHAOP DISABLE;
+/// spec/lean/Kikizake/D3d9/Chain.lean `readsTexture`
 pub fn reads_texture(cop: u32, aop: u32, args: [u32; 6]) -> bool {
     let [c1, c2, c0, a1, a2, a0] = args.map(|a| a & 0xf == 2);
-    let reads = |op: u32, s1: bool, s2: bool, s0: bool| (op != 3 && s1) || (op != 2 && s2) || (matches!(op, 25 | 26) && s0) || matches!(op, 13 | 15);
+    let reads = |op: u32, s1: bool, s2: bool, s0: bool| (op != 3 && s1) || (op != 2 && s2) || (matches!(op, 25 | 26) && s0);
     reads(cop, c1, c2, c0) || aop != 1 && reads(aop, a1, a2, a0)
 }
 
@@ -2689,7 +2690,9 @@ impl D3d9 {
             let ca = r.current[3] as f32;
             for &i in chans {
                 let alpha = k == 1;
-                let ta = tex.unwrap_or([1.0; 4])[3] as f32;
+                // (MEASURED bump-late-op-13, -15: the alpha of a texture the stage lacks is 0 here,
+                // where the argument D3DTA_TEXTURE is color 1 and the current alpha)
+                let ta = tex.map_or(0.0, |t| t[3] as f32);
                 let fa = argb(self.rs(60))[3] as f32;
                 let v = stage_value(StageIn { op, st, alpha, a0: a0[i], a1: a1[i], a2: a2[i], a1a: a1[3], da, ca, ta, fa, cur: r.current[i] as f32 })?;
                 hit(clause::D3D9_STAGE_OP);
