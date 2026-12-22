@@ -16,9 +16,8 @@ static void run(int p,int t,int z,const U16*s,int x16,int h){
   for(y=0;y<H;y++){for(x=0;x<W;x++)if(px[y][x]!=0xffffffff)break;if(x<W)break;}
   y+=3;for(x=0;x<W&&y<H;x++)if(px[y][x]!=0xffffffff&&(!x||px[y][x-1]==0xffffffff)){say(" ");say_dec(x);}
   end_line();GdipDeleteFont(font);}
-void entry(void){int p,z,i,j,n;DWORD token;out=GetStdHandle(STD_OUTPUT_HANDLE);token=gp_start();
- static const int Z[]={8*16,9*16,10*16+8,11*16,12*16+8,13*16,14*16+8,15*16,20*16,23*16+8,24*16,31*16+8,32*16};
+void entry(void){int p,z;DWORD token;out=GetStdHandle(STD_OUTPUT_HANDLE);token=gp_start();
  fam=family_of(PLACEFONT,sizeof PLACEFONT);
  GdipCreateBitmapFromScan0(W,H,W*4,0x26200a,(PIXEL_BYTE*)px,&image);GdipGetImageGraphicsContext(image,&graphics);GdipSetPageUnit(graphics,2);GdipCreateSolidFill(0xff000000,&brush);
- for(p=0;p<2;p++)for(z=0;z<13;z++)for(i=0;i<5;i++)for(n=8;n<50;n+=3){U16 s[61];for(j=0;j<n;j++)s[j]=(U16)("abcdf"[i]);s[n]=0;run(p,1,Z[z],s,160,1);}
+ for(p=0;p<2;p++)for(z=7*16;z<50*16;z++){run(p,1,z,u"abcdfa",160,1);}
  GdiplusShutdown(token);gp_flush();ExitProcess(42);}
