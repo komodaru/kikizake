@@ -7,8 +7,6 @@ typedef unsigned short WORD;
 #include "gdipbmp.h"
 #include "gdipsum.h"
 
-static PIXEL_BYTE pixels[WIDE * 128 * 2];
-
 /* 5 ビットずつの全ての色を、パレットの並びの絵に書く。 */
 static void every_color(void) {
     DWORD i, k;
