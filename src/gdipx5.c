@@ -6,7 +6,7 @@ void entry(void){int h,i,p,t,z,x,y;DWORD token;out=GetStdHandle(STD_OUTPUT_HANDL
  static const int Z[]={16*16,15*16+8,17*16+5};
  fam=family_of(PLACEFONT,sizeof PLACEFONT);
  open_canvas(0x26200a);GdipCreateSolidFill(0xff000000,&brush);
- for(p=0;p<2;p++)for(t=0;t<2;t++){GPOBJ fmt=new_format(t,p?0x4000|0x1000|0x4:0x4000|0x1000);
+ for(p=0;p<2;p++)for(t=0;t<2;t++){GPOBJ fmt=new_format(t,p?0x4000|0x1000|0x40000000:0x4000|0x1000);
   for(z=0;z<3;z++){GPOBJ font=NULL;GdipCreateFont(fam,part(Z[z],4),0,2,&font);
    for(i=0;i<6;i++)for(h=1;h<6;h++){REAL r[4]={part(10*16+4,4),part(20,0),0,0};
     blank(0xffffffff);GdipSetTextRenderingHint(graphics,h);GdipDrawString(graphics,L[i],-1,font,r,fmt,brush);
