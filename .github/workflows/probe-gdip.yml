@@ -22,4 +22,6 @@ jobs:
             code=0; timeout 60 ./"$exe" > "${exe%.exe}.txt" 2> "${exe%.exe}.err" || code=$?
             echo "$exe exit $code $(sha256sum < "${exe%.exe}.txt")"
           done
+          pwsh -NoProfile -Command 'Set-Culture ja-JP; Set-ItemProperty "HKCU:\Control Panel\International" -Name Locale -Value 00000411'
+          for exe in gdip*.exe; do code=0; timeout 60 ./"$exe" > "${exe%.exe}-ja.txt" 2>/dev/null || code=$?; echo "ja $exe exit $code x"; done
           tar -cJf - *.txt | base64 -w 2000 | sed 's/^/@@/'
