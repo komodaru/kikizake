@@ -839,7 +839,7 @@ pub fn op(g: &mut Gdi, op: &Op, out: &mut Vec<String>) -> Res<bool> {
             };
             // EXPERIMENT: the widener may flatten curves at a different tolerance than
             // FlattenPath — scale the HFD32 error test while flattening for widening
-            let beztol: i64 = std::env::var("KIKIZAKE_BEZTOL").ok().and_then(|v| v.parse().ok()).unwrap_or_else(|| if std::env::var("WIDEZTOL").is_ok() { width.saturating_mul(100) / 16 } else { 100 });
+            let beztol: i64 = std::env::var("KIKIZAKE_BEZTOL").ok().and_then(|v| v.parse().ok()).unwrap_or_else(|| if let Ok(v) = std::env::var("WIDEZTOL") { width.saturating_mul(v.parse().unwrap_or(100)) / 16 } else { 100 });
             super::bezier::set_test_scale(beztol);
             let flat = flatten(p)?;
             super::bezier::set_test_scale(100);
