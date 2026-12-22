@@ -72,6 +72,8 @@ static void tell(DWORD status, DWORD back) {
         }
     }
     say("=");
+    /* Windows は、中の表を初めて作るか広げるときだけ、最後のエラーを 0 にする。いつ広げるかは答えでないので見ない。 */
+    SetLastError(MARK);
     say_status(status);
     if (right == 0) {
         end_line();
