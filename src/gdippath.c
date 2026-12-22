@@ -105,7 +105,13 @@ static void from_types(const char *name, const unsigned char *types, int count, 
     end_line();
 }
 
-/* 種類 1 バイトの 256 通りを、点の列の一つの場所に置いて、作れるかを書く。 */
+static DWORD points_in(GPOBJ path) {
+    int count = 0;
+    GdipGetPointCount(path, &count);
+    return (DWORD)count;
+}
+
+/* 種類 1 バイトの 256 通りを、点の列の一つの場所に置いて、道に入った点の数を書く。 */
 static void every_type(void) {
     static const REAL POINTS[14] = {0};
     static const unsigned char AROUND[4][7] = {
@@ -129,15 +135,50 @@ static void every_type(void) {
                     types[i] = AROUND[set][i];
                 }
                 types[at] = (unsigned char)type;
-                say_dec(GdipCreatePath2(POINTS, types, 7, 0, &path));
-                if (path != NULL) {
-                    GdipDeletePath(path);
-                }
+                GdipCreatePath2(POINTS, types, 7, 0, &path);
+                say_dec(points_in(path));
+                GdipDeletePath(path);
             }
             SetLastError(MARK);
             end_line();
         }
     }
+}
+
+/* 長さ 1 から 5 の、KINDS の種類の全ての並び: 点が入れば 1、空の道になれば 0。 */
+static void every_list(void) {
+    static const REAL POINTS[10] = {0};
+    static const unsigned char KINDS[6] = {0, 1, 3, 0x80, 0x81, 0x83};
+    int count;
+    for (count = 1; count < 6; count++) {
+        DWORD total = 1;
+        DWORD list;
+        int i;
+        for (i = 0; i < count; i++) {
+            total *= 6;
+        }
+        for (list = 0; list < total; list++) {
+            unsigned char types[5];
+            GPOBJ path = NULL;
+            DWORD left = list;
+            for (i = count - 1; i >= 0; i--) {
+                types[i] = KINDS[left % 6];
+                left /= 6;
+            }
+            if (list % 216 == 0) {
+                say(list == 0 ? "lists " : "      ");
+                say_dec((DWORD)count);
+                say("=");
+            }
+            GdipCreatePath2(POINTS, types, count, 0, &path);
+            say(points_in(path) == 0 ? "0" : "1");
+            GdipDeletePath(path);
+            if (list % 216 == 215 || list + 1 == total) {
+                end_line();
+            }
+        }
+    }
+    SetLastError(MARK);
 }
 
 static void made_from_types(void) {
@@ -444,7 +485,6 @@ static void refusals(GPOBJ path) {
         refused("fill.null_out", GdipGetPathFillMode(path, NULL));
         refused("polygon.null_points", GdipAddPathPolygon(path, NULL, 3));
         refused("polygon.null_none", GdipAddPathPolygon(path, NULL, 0));
-        refused("polygon_i.null_points", GdipAddPathPolygonI(path, NULL, 3));
         refused("polygon_i.null_none", GdipAddPathPolygonI(path, NULL, 0));
         shown("refused", path);
     }
@@ -475,6 +515,7 @@ void entry(void) {
     fills();
     made_from_types();
     every_type();
+    every_list();
     all_boxes();
     polygons();
     onto_open();

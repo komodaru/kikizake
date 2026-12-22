@@ -73,6 +73,7 @@ static void hatches(void) {
             GPOBJ other = NULL;
             shown("hatch", brush);
             refused("hatch.set", GdipSetSolidFillColor(brush, 0xff112233));
+            shown("hatch.set", brush);
             refused("hatch.clone", GdipCloneBrush(brush, &other));
             refused("hatch.delete", GdipDeleteBrush(brush));
             shown("hatch.other", other);

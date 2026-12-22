@@ -265,7 +265,6 @@ static void arrows(void) {
     }
     for (i = 0; i < 4; i++) {
         GPOBJ cap = NULL;
-        GPOBJ other = NULL;
         GdipCreateAdjustableArrowCap(0x40400000, 0x40000000, (BOOL)STATES[i], &cap);
         shown("arrow.state", cap, TRUE);
         for (j = 0; j < 12; j++) {
@@ -283,8 +282,6 @@ static void arrows(void) {
         set("arrow.join", (SET)GdipSetCustomLineCapStrokeJoin, cap, 2, TRUE);
         refused("arrow.caps", GdipSetCustomLineCapStrokeCaps(cap, 1, 2));
         shown("arrow.caps", cap, TRUE);
-        refused("arrow.clone", GdipCloneCustomLineCap(cap, &other));
-        shown("arrow.clone", other, TRUE);
         set("arrow.after.filled", (SET)GdipSetAdjustableArrowCapFillState, cap, STATES[i], TRUE);
         set("arrow.after.base", (SET)GdipSetCustomLineCapBaseCap, cap, 1, TRUE);
         set("arrow.after.inset", GdipSetCustomLineCapBaseInset, cap, 0x40e00000, TRUE);
@@ -294,28 +291,77 @@ static void arrows(void) {
         set("arrow.after.base", (SET)GdipSetCustomLineCapBaseCap, cap, 1, TRUE);
         set("arrow.after.width", GdipSetAdjustableArrowCapWidth, cap, 0x40400000, TRUE);
         refused("arrow.delete", GdipDeleteCustomLineCap(cap));
-        shown("arrow.other", other, TRUE);
-        GdipDeleteCustomLineCap(other);
     }
 }
 
-/* 矢じりの関数を、道から作った端へ使う。 */
-static void not_an_arrow(void) {
+/* 写しは元と別の物で、塗りの長さが足りない矢じりは写せない。 */
+static void copied(const char *name, GPOBJ cap, BOOL arrow) {
+    GPOBJ other = (GPOBJ)UNSET;
+    say(name);
+    say("=");
+    say_status(GdipCloneCustomLineCap(cap, &other));
+    if (other == NULL || other == (GPOBJ)UNSET) {
+        say(other == NULL ? " null" : " unset");
+    } else {
+        GdipSetCustomLineCapBaseInset(cap, 0x41000000);
+        say_cap(other, arrow);
+        GdipDeleteCustomLineCap(other);
+    }
+    end_line();
+}
+
+static void copies(void) {
+    static const REAL HEIGHTS[9] = {0, ONE, 0x33ffffff, 0x34000000, 0x34000001, 0xbf800000, 0x7fc00000, 0x7f800000, 0x40400000};
+    static const REAL WIDTHS[8] = {0, ONE, 0x33ffffff, 0x34000000, 0x34000001, 0xbf800000, 0x7fc00000, 0x7f800000};
+    static const REAL MIDDLES[6] = {0, ONE, 0xbf800000, 0x40400000, 0x3f7ffffe, 0x7fc00000};
     GPOBJ stroke = path_of(SHAPE[0], 3, FALSE);
     GPOBJ cap = NULL;
-    GPOBJ other = NULL;
+    DWORD height;
+    DWORD width;
+    DWORD middle;
+    int filled;
     GdipCreateCustomLineCap(NULL, stroke, 2, ONE, &cap);
-    refused("plain.height", GdipSetAdjustableArrowCapHeight(cap, ONE));
-    refused("plain.width", GdipSetAdjustableArrowCapWidth(cap, ONE));
-    refused("plain.middle", GdipSetAdjustableArrowCapMiddleInset(cap, ONE));
-    refused("plain.filled", GdipSetAdjustableArrowCapFillState(cap, TRUE));
-    shown("plain", cap, FALSE);
-    refused("plain.clone", GdipCloneCustomLineCap(cap, &other));
-    refused("plain.set", GdipSetCustomLineCapBaseInset(cap, 0x40000000));
-    shown("plain.other", other, FALSE);
+    GdipSetCustomLineCapStrokeCaps(cap, 1, 2);
+    GdipSetCustomLineCapStrokeJoin(cap, 2);
+    GdipSetCustomLineCapWidthScale(cap, 0x40000000);
+    copied("plain.clone", cap, FALSE);
+    shown("plain.after", cap, FALSE);
     GdipDeleteCustomLineCap(cap);
-    GdipDeleteCustomLineCap(other);
     GdipDeletePath(stroke);
+    GdipCreateAdjustableArrowCap(0x40400000, 0x40000000, TRUE, &cap);
+    GdipSetCustomLineCapStrokeCaps(cap, 1, 2);
+    GdipSetCustomLineCapStrokeJoin(cap, 2);
+    GdipSetCustomLineCapWidthScale(cap, 0x40000000);
+    GdipSetCustomLineCapBaseCap(cap, 1);
+    GdipSetCustomLineCapBaseInset(cap, 0x40e00000);
+    copied("arrow.clone.changed", cap, TRUE);
+    GdipDeleteCustomLineCap(cap);
+    for (height = 0; height < 9; height++) {
+        for (width = 0; width < 8; width++) {
+            for (filled = 0; filled < 2; filled++) {
+                say("arrow.clones ");
+                say_hex(HEIGHTS[height]);
+                say(" ");
+                say_hex(WIDTHS[width]);
+                say(filled ? " filled=" : " open=");
+                for (middle = 0; middle < 6; middle++) {
+                    GPOBJ other = NULL;
+                    DWORD status;
+                    GdipCreateAdjustableArrowCap(HEIGHTS[height], WIDTHS[width], filled, &cap);
+                    GdipSetAdjustableArrowCapMiddleInset(cap, MIDDLES[middle]);
+                    status = GdipCloneCustomLineCap(cap, &other);
+                    say_dec(status);
+                    if ((status == 0) != (other != NULL)) {
+                        say("?");
+                    }
+                    GdipDeleteCustomLineCap(other);
+                    GdipDeleteCustomLineCap(cap);
+                }
+                SetLastError(MARK);
+                end_line();
+            }
+        }
+    }
 }
 
 /* NULL の答え。cap は NULL か、起きているときの矢じり。 */
@@ -386,7 +432,7 @@ void entry(void) {
     random_fills();
     bases();
     arrows();
-    not_an_arrow();
+    copies();
     say("refusals\r\n");
     GdipCreateAdjustableArrowCap(ONE, ONE, TRUE, &cap);
     refusals(cap);
