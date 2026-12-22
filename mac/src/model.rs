@@ -759,14 +759,16 @@ impl System {
             return Err(Errno::Inval);
         }
         self.permits(source.parent, WRITE)?;
-        self.permits(target.parent, WRITE)?;
-        let moves = match target.node {
-            Some(over) if self.is_directory(over) => over != source.parent,
-            Some(_) | None => source.parent != target.parent,
-        };
-        if directory && moves {
-            // (its ".." changes)
-            self.permits(id, WRITE)?;
+        // A directory that is replaced is asked for the right itself, its parent is not. (One
+        // that holds the source is not moved into: it is not empty.)
+        let replaced = target.node.filter(|&over| self.is_directory(over));
+        let into = replaced.unwrap_or(target.parent);
+        if into != source.parent {
+            if directory {
+                // (its ".." changes)
+                self.permits(id, WRITE)?;
+            }
+            self.permits(into, WRITE)?;
         }
         if directory && self.within(target.parent, id) {
             return Err(Errno::Inval);
@@ -774,9 +776,6 @@ impl System {
         if let Some(over) = target.node {
             if over == id {
                 return Ok(());
-            }
-            if directory {
-                self.permits(over, WRITE)?;
             }
             if self.entries(over).is_ok_and(|(entries, _)| !entries.is_empty()) {
                 return Err(Errno::NotEmpty);

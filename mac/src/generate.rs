@@ -187,7 +187,7 @@ fn descriptors() -> String {
         "lseek @ 0x7fffffffffffffff 0", "lseek @ 0x7fffffffffffffff 1", "ftruncate @ 0", "ftruncate @ 9", "ftruncate @ -1", "fstat @",
         "dup @", "dup2 @ @", "dup2 @ 9", "dup2 @ -1", "dup2 @ 0x7fffffff", "close @",
         "fcntl @ 0 0", "fcntl @ 0 7", "fcntl @ 0 -1", "fcntl @ 67 0", "fcntl @ 1 0", "fcntl @ 2 1", "fcntl @ 2 3", "fcntl @ 3 0",
-        "fcntl @ 4 0", "fcntl @ 4 8", "fcntl @ 4 0xffff", "fcntl @ 999 0",
+        "fcntl @ 4 0", "fcntl @ 4 8", "fcntl @ 4 0xffff", "fcntl @ 999 0", "fcntl @ 4 3", "fcntl @ 4 0x4000ff",
     ];
     for (what, make) in kinds {
         let fd = match *what { "negative" => "-1", "large" => "100000", _ => "3" };

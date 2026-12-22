@@ -38,6 +38,11 @@ Pass `--warp` to the MSVC build when comparing Direct3D 10, 10.1 or 11 with
 the WARP recordings on a PC with a hardware GPU. The resulting executors use
 WARP for those device creation calls.
 
+## macOS system calls
+
+[mac/](mac/README.md) does the same for the file and descriptor system calls of macOS: a static
+x86-64 executable that asks a real Mac, the recorded answers, and an executable specification.
+
 ## How it works
 
 ```

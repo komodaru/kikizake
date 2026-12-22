@@ -114,6 +114,8 @@ jobs:
       - run: python3 -B tests/golden.py
       - name: Compile both fuzz targets against the model
         run: cargo check --locked --manifest-path fuzz/Cargo.toml --bins
+      - name: The macOS specification against macOS, its laws
+        run: cargo test --locked --release -p kikizake-mac
       - name: Laws, case files, clauses, models against Windows
         run: cargo test --locked --release --no-fail-fast -- --nocapture 2>&1 | tee test.log; exit ${PIPESTATUS[0]}
       - name: Compare Direct3D 7 software viewports with Windows recordings
