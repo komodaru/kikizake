@@ -228,7 +228,7 @@ fn byte_levels() -> &'static [u8; 3355] {
 /// a float into 8 bits sRGB (found clean-room, confirmed by golden wicencode steps-*-bgra): 0
 /// unless above 0 (NaN too), 255 from 1; else x * 3354 in f32 rounded to the nearest, a tie up,
 /// its byte_levels entry
-fn float_byte(x: f32) -> u8 {
+pub fn float_byte(x: f32) -> u8 {
     if !(x > 0.0) {
         return 0;
     }

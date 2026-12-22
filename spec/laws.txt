@@ -251,7 +251,7 @@ tests/laws_dwrite.rs::bidi_run_sos_from_neighbour exhaustive DW.BIDI.N | the neu
 tests/laws_dwrite.rs::malformed_lines_are_bad_lines exhaustive DW.SHAPE.GLYPHS DW.RUN.ALIASED | the fixed set of malformed executor lines
 tests/laws_wic.rs::gray16_levels_convert_by_their_measured_table exhaustive WIC.TO.GRAY16 | the whole 16-bit gray domain (all 65536 levels)
 tests/laws_wic.rs::every_bgra_color_converts_to_gray16_by_linear_luma exhaustive WIC.FROM.GRAY16 | every one of the 2^24 BGR colors, alpha varying over its domain and ignored
-tests/laws_wic.rs::every_bgra_color_converts_to_gray8_by_rec709 exhaustive WIC.GRAY.ROUND WIC.FROM.GRAY | every one of the 2^24 BGR colors, alpha varying and ignored
+tests/laws_wic.rs::gray8_of_every_color_is_windows_own exhaustive WIC.GRAY.ROUND WIC.FROM.GRAY | every one of the 2^24 BGR colors against the hash of Windows' own levels, alpha varying and ignored
 tests/laws_wic.rs::low_bit_gray_quantizers_follow_their_integer_rules exhaustive WIC.FROM.GRAY WIC.FROM.GRAY2 | every 8-bit gray level (all 256) through both the gray-source path and the color conversion path
 tests/laws_wic.rs::conversion_pairs_route_through_bgra_or_wide_ops exhaustive WIC.PAIR | every ordered pair of the format table (the complete pair domain)
 tests/laws_wic.rs::every_format_pair_converts exhaustive WIC.CAN | every conversion pair of the format table
