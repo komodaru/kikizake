@@ -230,11 +230,11 @@ fn lacking_sets_read_what_the_first_working_stage_leaves() {
         .collect();
     let choices: Vec<Option<SetKey>> = std::iter::once(None).chain(on.into_iter().map(Some)).collect();
     for count in 0..3 {
-        // g: generates, m: a set the vertex has, through a matrix, p: anything else, x: off
+        // g: generates (sphere maps are not of Direct3D 8), m: a set the vertex has, through a matrix, p: anything else, x: off
         let letter = |c: &Option<SetKey>| match c {
             None => 'x',
-            Some(k) if k.tci >= 0x10000 => 'g',
-            Some(k) if k.xform.is_some() && k.tci < count => 'm',
+            Some(k) if (0x10000..0x40000).contains(&k.tci) => 'g',
+            Some(k) if k.xform.is_some() && k.tci & 0xffff < count => 'm',
             Some(_) => 'p',
         };
         for a in &choices {
