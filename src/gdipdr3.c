@@ -19,14 +19,18 @@ static void one(int size,REAL w,int unit,int mode,int page,REAL scale,const int*
   say("=");say_status(cs);say_status(st);si(n);si((int)sum);si(x0);si(y0);si(x1);si(y1);say("\n");
   GdipDeleteGraphics(g);GdipDisposeImage(b);GdipDeletePen(p);
 }
-static const REAL W[]={0,0x80000000,0x3a83126f,0xba83126f,0x3c23d70a,0xbc23d70a,0x3e000000,0xbe000000,0x3ecccccd,0xbecccccd,0x3f000000,0xbf000000,0x3f800000,0xbf800000,0x3f900000,0x3f910000,0x40000000,0xc0000000,0x40400000,0xc0400000,0x40980000,0x40a00000,0x41200000,0xc1200000,0x42c80000};
-static const int E[][4]={{100,120,300,200},{120,100,200,300},{100,200,300,200},{200,100,200,300},{200,200,203,202}};
-static const int S[][4]={{4,5,12,9},{5,4,8,12},{4,8,12,8},{8,4,8,12},{8,8,9,9}};
+
+static const REAL W[]={0x80000001,1,0x2f800000,0x31000000,0x32000000,0x32800000,0x33000000,0x33400000,0x33800000,0x33c00000,0x34000000,0x34400000,0x34800000,0x35000000,0x35800000,0x36800000,0x38000000,0x3f800000,0x7f7fffff,0xff7fffff,0x7f800000,0xff800000,0x60000000,0x50000000};
+static const REAL N[]={0x80000000,0xba83126f,0xbf000000,0xbf800000,0xc0a00000,0xc2c80000,0,0x3a83126f,0x3e800000,0x3f800000};
+static const REAL P[]={0x3f000000,0x3f800000,0x3fb00000,0x3fc00000,0x3fc00001,0x3ff00000,0x40400000,0x41000000};
+static const REAL T[]={0x3f8fffff,0x3f900000,0x3f900001,0x3c7fffff,0x3c800000,0x3c800001,0x4095ffff,0x40960000,0x40960001,0x3ecb3333,0x3ecb3332,0x3ecb3334,0x3fc00000,0x3fc00001,0x3fbfffff};
+static const int S[][4]={{4,5,12,9},{4,8,12,8},{8,4,8,12},{8,8,8,8}};
 void entry(void){
   DWORD t;int u,i,k,m;out=GetStdHandle(STD_OUTPUT_HANDLE);t=gp_start();
-  for(u=0;u<=6;u++){if(u==1)continue;for(i=0;i<25;i++)for(k=0;k<5;k++)for(m=3;m<=4;m++){
-    one(16,W[i],u,m,2,ONE,S[k]);}}
-  for(u=0;u<=6;u++){if(u==1)continue;for(i=0;i<25;i+=2)for(k=0;k<2;k++)one(400,W[i],u,3,2,ONE,E[k]);}
-  for(u=0;u<=6;u++){if(u==1)continue;for(i=0;i<25;i+=2)for(k=2;k<=6;k++)one(16,W[i],u,4,k,k==4?0x3c23d70a:ONE,S[0]);}
+  for(u=0;u<=6;u++){if(u==1)continue;
+    for(i=0;i<24;i++)for(k=0;k<4;k++)for(m=3;m<=4;m++)one(16,W[i],u,m,2,ONE,S[k]);
+    for(i=0;i<10;i++)for(k=0;k<8;k++){one(40,N[i],u,3,2,P[k],S[0]);one(40,N[i],u,4,2,P[k],S[1]);}
+    for(i=0;i<15;i++){one(16,T[i],u,3,2,ONE,S[0]);one(16,T[i],u,3,2,0x40000000,S[0]);}
+  }
   GdiplusShutdown(t);gp_flush();ExitProcess(42);
 }
