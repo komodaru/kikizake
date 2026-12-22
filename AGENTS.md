@@ -386,8 +386,8 @@ unmodeled.tsv の全面再生成 (2026-12 — 18 分テストの権威ある出�
   が strict で厳密一致 (両アーチ)。Hobby pen の widen 機構は測定済みで正しかった。
   unmodeled 台帳は 707 → 581 件 (xform 100・lines 26 が全消滅)。
   **残る xform の能動債務 4 症例** (strict で differ・台帳には載らない): draw-31/52
-  (Rectangle の変換ストローク — xfprobe 参照) と fraclineadv-35・fracmirror-1
-  (幅 1 ペンの変換ストローク — widener の近似垂直ベクトルの井戸・下記 RE 参照)。
+  (Rectangle の変換ストローク — xfprobe 参照) と fraclineadv-44・fracmirror-1。
+  9b5ec235 で変換ワイドラインの完全クラック (下記) — fraclineadv-35/36/43 は卒業。
   92e650ec で浅い分数ラインのタイブレークをクラック (端点整数丸め+常に始点から
   遠い側 — fracclip-14/23・fracmirror-2 を修正)
 - **win32k WIDENER の逆アセンブル開始** (2026-12 — kzwork/re/RE-WIDENER.md に全資産):
@@ -398,6 +398,18 @@ unmodeled.tsv の全面再生成 (2026-12 — 18 分テストの権威ある出�
   quant(v) = v≥0 ? (v+4)&~7 : (v+3)&~7、(3) 幅は float で LINEATTRS+0xc から読み
   0.5 倍 (半幅) で保持・整数化コピーがペン多角形選択を駆動、(4) 左右輪郭を別パスで
   たどり反転連結。全シンボル RVA マップとデコード済み .asm は kzwork/re に保全。
+
+- **変換ワイドラインのクラック確定** (9b5ec235 — kzwork/xfprobe/XFPROBE-NOTES.md に全検証):
+  非一様/シアーの world 変換を通る幅 1 ラインは (1) 論理空間の八角形ペン半径 w/2、
+  (2) 頂点ベクトルを線形部で厳密変換、(3) 垂直方向 (側面) とライン方向 (キャップ) の
+  支持頂点を厳密ベクトルで選択 (dot 最大 — RE の corehelper 二分探索に対応)、
+  (4) 選択ベクトルのみ半ピクセル格子に量子化 ties away、(5) ±両符号を両端点に配置して
+  凸包を ceil 規則で走査変換。6 難症例 total err1・全プローブ測定 err0。
+  選択は量子化**前**が本質 — 量子化後だと対角頂点が膨張して急勾配で誤選択される。
+  実装は wide_logical_model (gdiline.rs) — 一様対角/反転対角は従来のデバイステーブル経路。
+  残存: fraclineadv-44 err1 (キャップ角 — 選択規則のより精密な構造か scan DDA)、
+  fracmirror-1 (page 経路 — snap-endpoints err4 が現最良・縦浅ラインのキャップ構造)、
+  draw-31/52 (Rectangle ストローク — 別経路)。
   次: 0x14c15c (LINEDATA 構築) と vAddJoin (マイター頂点 — draw-31/52 に直結)
 - 残りの unmodeled 内訳: stretch 224 (HALFTONE.MISC の random 系 — 4bpp と
   回転スクリーンの深井戸)・path 218・xform 100・blend 100・lines 26・gdi 26
