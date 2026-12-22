@@ -329,7 +329,9 @@ pub fn files() -> Vec<(String, Vec<u8>)> {
     add("data-allows-more-bits", File::with(&[zero(), text(), Segment { init: 0xFFFF_FFF3, max: 0xFFFF_FFF3, ..data() }]).steps(&own[..2]));
     // (and the pages after the file's)
     for init in 0..8 {
-        for max in [init, 7] {
+        let mut limits = vec![init, 7];
+        limits.dedup();
+        for max in limits {
             for (n, step) in [Show(DATA + 0x1000, 1), Store(DATA + 0x1000)].iter().enumerate() {
                 add(&format!("zeros-allow-{init}-{max}-{n}"), File::with(&[zero(), text(), Segment { init, max, ..data() }]).steps(&[*step]));
             }
@@ -487,7 +489,7 @@ pub fn files() -> Vec<(String, Vec<u8>)> {
     }
     let whole = File::plain().size(0x4000);
     for (name, first, second) in [("touch", 0x4000, 0x8000), ("touch-back", 0x8000, 0x4000), ("overlap-end", 0x4000, 0x7FFF), ("overlap-back", 0x7FFF, 0x4000), ("same", 0x4000, 0x4000)] {
-        all.push((format!("fat-slices-{name}"), fat(FAT, None, &[(0x0100_000C, 0, first, Some(0x4000), &empty), (X, 3, second, None, &whole)])));
+        all.push((format!("fat-slices-{name}"), fat(FAT, None, &[(0x0100_000C, 0, first, None, &whole), (X, 3, second, None, &whole)])));
     }
     all.push(("fat-in-fat".into(), {
         let inner = fat(FAT, None, &[(X, 3, 0x4000, None, &plain)]);
