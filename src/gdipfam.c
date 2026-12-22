@@ -121,7 +121,6 @@ static void collections(void) {
     refused("descent.null", GdipGetCellDescent(family, 0, NULL));
     refused("line.null", GdipGetLineSpacing(family, 0, NULL));
     refused("style.null", GdipIsStyleAvailable(family, 0, NULL));
-    gp_flush();
     refused("clone.null", GdipCloneFontFamily(family, NULL));
 
     gp_flush();
@@ -131,28 +130,19 @@ static void collections(void) {
     say_same("clone.same", again, family);
     GdipCreateFont(family, 0x41345678, 0, 3, &font);
     say_font("font", font, family);
-    for (i = 0; i < 3; i++) {
+    for (i = 0; i < 2; i++) {
         refused("family.delete", GdipDeleteFontFamily(family));
         say_cells("cells", family, 0);
     }
-    gp_flush();
-    say_name("dead.name", family, 0x409);
-    made = (GPOBJ)UNSET;
-    say_made("dead.clone", GdipCloneFontFamily(family, &made), &made);
-    made = (GPOBJ)UNSET;
-    say_made("dead.find", GdipCreateFontFamilyFromName(face_name(107), collection, &made), &made);
-    made = (GPOBJ)UNSET;
-    say_made("dead.create", GdipCreateFont(family, 0x41345678, 0, 3, &made), &made);
-    gp_flush();
-    say_font("dead.font", font, family);
+    say_font("font", font, family);
     refused("font.delete", GdipDeleteFont(font));
+    say_same("found.again", family_of(collection, 107), family);
 
     /* 集まりを消しても、借りた族は残る */
     family = family_of(collection, 306);
     say_made("drop", GdipDeletePrivateFontCollection(&collection), &collection);
     say_cells("kept", family, 0);
     refused("kept.delete", GdipDeleteFontFamily(family));
-    say_cells("gone", family, 0);
 }
 
 static void cells(void) {

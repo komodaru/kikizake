@@ -135,6 +135,7 @@ static void installed(void) {
     GPOBJ first = NULL;
     GPOBJ family;
     GPOBJ font;
+    U16 em;
     DWORD i;
     DWORD k;
     say_made("installed", GdipNewInstalledFontCollection(&collection), &collection);
@@ -148,6 +149,9 @@ static void installed(void) {
         for (k = 0; k < 6; k++) {
             say_name("name", family, LANGUAGES[k]);
         }
+        /* 族の初めての寸法の読み出しは、機械の書体の控えの有無で最後のエラーを変えたり変えなかったりする */
+        GdipGetEmHeight(family, 0, &em);
+        SetLastError(MARK);
         say_cells("cells", family, (int)i);
         font = NULL;
         GdipCreateFont(family, 0x41345678, (int)i, 3, &font);
