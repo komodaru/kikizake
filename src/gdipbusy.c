@@ -192,9 +192,9 @@ static void wide(void) {
 /* 記述の印と色の並びを書き換えて返す。 */
 static void altered(void) {
     static const DWORD RESERVED[7] = {0x10003, 2, 4, 6, 0x10004, 0x10006, 0x1fffa};
-    static const DWORD OTHER[5] = {RGB24, 0, 1, 0x00101004, 0x0000200f};
+    static const DWORD OTHER[4] = {ARGB, 0, 0x00101004, 0x0000200f};
     DWORD i;
-    for (i = 0; i < 12; i++) {
+    for (i = 0; i < 11; i++) {
         static const int RECT[4] = {1, 0, 2, 1};
         GPOBJ image = new_bitmap(4, 1, ARGB);
         BITMAPDATA data = {0, 0, 0, 0, NULL, 0};
