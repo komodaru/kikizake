@@ -1506,6 +1506,40 @@ impl Gdi {
         let sxq = |i: i32| sx.wrapping_add(i);
         let syq = |i: i32| sy.wrapping_add(i);
         hit(clause::GDI_STRETCH_HALFTONE);
+        if rop.to_le_bytes()[2] != 0xcc {
+            // MEASURED (ropmatrix probes): truth tables other than SRCCOPY's 0xcc bypass the
+            // halftone filter entirely — each output pixel point-samples the source at the
+            // output center floor((2i + 1) * sn / (2dn)) per axis, memory inside the bitmap
+            // and zero outside it; a mirrored transfer reverses the output sequence
+            let sample = |i: i32, sn: i32, dn: i32| -> i32 {
+                i32::try_from((i64::from(i).wrapping_mul(2).wrapping_add(1)).wrapping_mul(i64::from(sn)).wrapping_div(i64::from(dn).wrapping_mul(2))).unwrap_or(0)
+            };
+            let (vis_x, vis_y) = (x.max(0), y.max(0));
+            let (x1, y1) = (x.saturating_add(w).min(dest.s.w), y.saturating_add(h).min(dest.s.h));
+            if vis_x >= x1 || vis_y >= y1 {
+                return Ok(true);
+            }
+            let (vw, vh) = (x1.wrapping_sub(vis_x), y1.wrapping_sub(vis_y));
+            let mut tmp = Surf::new(vw, vh, src.bpp, src.f565, true, src.pal.clone());
+            for py in vis_y..y1 {
+                for px in vis_x..x1 {
+                    let mut ti = px.wrapping_sub(x);
+                    let mut tj = py.wrapping_sub(y);
+                    if flipx {
+                        ti = w.wrapping_sub(1).wrapping_sub(ti);
+                    }
+                    if flipy {
+                        tj = h.wrapping_sub(1).wrapping_sub(tj);
+                    }
+                    let qx = sx.wrapping_add(sample(ti, sw, w));
+                    let qy = sy.wrapping_add(sample(tj, sh, h));
+                    let v = if qx >= 0 && qy >= 0 && qx < src.w && qy < src.h { src.get(qx, qy) } else { 0 };
+                    tmp.set(px.wrapping_sub(vis_x), py.wrapping_sub(vis_y), v);
+                }
+            }
+            let temp = Slot::new(tmp);
+            return Self::paint(filled_mut(&mut self.slots, k)?, (vis_x, vis_y, vw, vh), Some((&temp, 0, 0)), rop, false);
+        }
         let mixed = (w > sw && sh > h) || (h > sh && sw > w);
         if mixed {
             // MEASURED (issue #655's impulse and kernel probes): a mixed enlarge-and-reduce
