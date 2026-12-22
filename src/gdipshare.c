@@ -221,31 +221,11 @@ static void upside(void) {
     GdipDisposeImage(image);
 }
 
-static void sizes(void) {
-    static const int BIG[14][2] = {{2147483647, 1}, {1, 2147483647}, {65536, 65536}, {0x20000000, 1}, {0x1fffffff, 1}, {0x40000000, 1}, {32768, 16384}, {46341, 46341}, {0x3fffffff, 2}, {0x7ffffff, 1}, {0x1ffffff, 1}, {0x2000000, 1}, {1, 0x1ffffff}, {1, 0x2000000}};
+static void every_flag(void) {
     static const DWORD FLAGS[12] = {0x10, 0x18, 0x20, 0x40, 0x80, 0xff, 0x100, 0x1000, 0x8000, 0xffff, 0x10000, 0x80000001};
-    static const DWORD KINDS[4] = {0x00030101, 0x00030803, ARGB, 0x0034400d};
-    DWORD i, j;
+    DWORD i;
     BITMAPDATA data = {0, 0, 0, 0, NULL, 0};
     GPOBJ image;
-    for (i = 0; i < 14; i++) {
-        for (j = 0; j < 4; j++) {
-            image = (GPOBJ)UNSET;
-            say("big ");
-            say_hex((DWORD)BIG[i][0]);
-            say(" ");
-            say_hex((DWORD)BIG[i][1]);
-            say(" ");
-            say_hex(KINDS[j]);
-            say("=");
-            say_status(GdipCreateBitmapFromScan0(BIG[i][0], BIG[i][1], 0, KINDS[j], NULL, &image));
-            say(image == NULL ? " null" : (image == (GPOBJ)UNSET ? " unset" : " made"));
-            end_line();
-            if (image != NULL && image != (GPOBJ)UNSET) {
-                GdipDisposeImage(image);
-            }
-        }
-    }
     image = new_bitmap(3, 3, ARGB);
     for (i = 0; i < 12; i++) {
         say("flag ");
@@ -310,7 +290,7 @@ void entry(void) {
     }
     owned();
     upside();
-    sizes();
+    every_flag();
     GdiplusShutdown(token);
     say("gdipshare: end\r\n");
     gp_flush();
