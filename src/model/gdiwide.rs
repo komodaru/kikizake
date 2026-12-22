@@ -3,6 +3,7 @@
 //! the scan and ROP2 application happen in gdiline. On zero-length lines the pen vertices
 //! placed on an integer pixel are pulled 1/16 of a pixel inward (MEASURED).
 
+use super::gdipenxf::Linear;
 use std::cmp::Ordering;
 
 /// a 28.4 fixed point
@@ -135,8 +136,7 @@ fn round_half_grid(num: i128, den: i128) -> i128 {
 /// the perpendicular vector of a flat side line, from the pen's center: the boundary point
 /// whose tangent parallels the segment, parabola-interpolated between the draw vertex and
 /// its neighbors as a rational, onto the half-pixel grid: biased a half unit by direction for a
-/// Hobby pen; for a stretched one, halves toward the center in x and away from it in y (MEASURED:
-/// xform stretchrect-14, -16, -17, -38, -45)
+/// Hobby pen; for a stretched one, `stretched_side`
 fn flat_vector(pen: &[(i32, i32)], stretched: bool, dx0: i128, dy0: i128) -> Pt {
     let flip = dx0 < 0 || (dx0 == 0 && dy0 < 0);
     let dx = if flip { neg(dx0) } else { dx0 };
@@ -159,23 +159,42 @@ fn flat_vector(pen: &[(i32, i32)], stretched: bool, dx0: i128, dy0: i128) -> Pt 
     let hp = add(mul(nx, previous.0), mul(ny, previous.1));
     let hn = add(mul(nx, next.0), mul(ny, next.1));
     let (near, high_near, high_other) = if hp >= hn { (previous, hp, hn) } else { (next, hn, hp) };
-    let den = mul(2, add(sub(best_h, high_near), sub(best_h, high_other)));
-    if den <= 0 {
-        return if flip { (neg(draw.0), neg(draw.1)) } else { draw };
-    }
-    let wnum = sub(high_near, high_other);
-    // (the coordinate times den)
-    let between = |d: i128, b: i128| add(mul(d, den), mul(sub(b, d), wnum));
-    let (x, y) = (between(draw.0, near.0), between(draw.1, near.1));
-    let (vx, vy) = if stretched {
-        // to 1/16 of a pixel first
-        let (x, y) = (round_ratio(x, den), round_ratio(y, den));
-        (mul(x.signum(), half_pixel(sub(x.saturating_abs(), 1))), half_pixel(y))
+    let den = add(sub(best_h, high_near), sub(best_h, high_other));
+    let (vx, vy) = if den <= 0 {
+        if stretched { stretched_grid(draw) } else { draw }
+    } else if stretched {
+        // (the pen's half from the second radius's opposite on, which gdipenxf's order walks back)
+        let first = !(1..=n / 2).contains(&best);
+        stretched_grid(stretched_side(draw, near, first, sub(best_h, high_near), den))
     } else {
+        let wnum = sub(high_near, high_other);
+        let den = mul(2, den);
+        // (the coordinate times den)
+        let between = |d: i128, b: i128| add(mul(d, den), mul(sub(b, d), wnum));
         let toward = |value: i128, sign: i128| round_half_grid(add(value, mul(sign, den / 2)), den);
-        (toward(x, dy.signum()), toward(y, dx.signum()))
+        (toward(between(draw.0, near.0), dy.signum()), toward(between(draw.1, near.1), dx.signum()))
     };
     if flip { (neg(vx), neg(vy)) } else { (vx, vy) }
+}
+
+/// where a side leaves a stretched pen, in 28.4: from the middle of the edge between the draw
+/// vertex and its neighbor nearer the side, back toward the draw vertex by the share num/den of
+/// the edge — MEASURED (every flat side of xform stretch-*, stretchrect-*): the middle rounded
+/// down in the pen's first half and so up in the other, its opposite, the share to nearest
+fn stretched_side(draw: Pt, near: Pt, first: bool, num: i128, den: i128) -> Pt {
+    let coordinate = |d: i128, b: i128| {
+        let sum = add(d, b);
+        let middle = if first { sum.div_euclid(2) } else { neg(neg(sum).div_euclid(2)) };
+        let edge = sub(d, b);
+        add(middle, mul(edge.signum(), round_ratio(mul(edge.saturating_abs(), num), den)))
+    };
+    (coordinate(draw.0, near.0), coordinate(draw.1, near.1))
+}
+
+/// a stretched pen's side onto the half-pixel grid, halves toward the center in x and away from
+/// it in y (MEASURED: xform stretchrect-14, -16, -17, -38, -45)
+fn stretched_grid((x, y): Pt) -> Pt {
+    (mul(x.signum(), half_pixel(sub(x.saturating_abs(), 1))), half_pixel(y))
 }
 
 /// compares `2a / sqrt(len2)` with integer b, squaring by sign
@@ -276,10 +295,19 @@ fn miter_point(sa: Pt, da: Pt, sb: Pt, db: Pt, width: i128, limit: i128) -> Opti
 }
 
 /// where the line through sa along da meets the one through sb along db, to 1/16 of a pixel;
-/// None for parallel lines
-fn miter_tip(sa: Pt, da: Pt, sb: Pt, db: Pt) -> Option<Pt> {
+/// None for parallel lines, and past ten half widths of the pen before the transform m
+/// (MEASURED: xform stretchrect-*, mitered up to 4.72 units from the corner, beveled from 5.38)
+fn miter_tip([a, b, c, d]: Linear, sa: Pt, da: Pt, sb: Pt, db: Pt) -> Option<Pt> {
+    // 5 units in 28.4
+    const LIMIT: f64 = 80.0;
     let (numx, numy, den) = miter_ratio(sa, da, sb, db)?;
-    Some((round_ratio(numx, den), round_ratio(numy, den)))
+    let tip = (round_ratio(numx, den), round_ratio(numy, den));
+    let [a, b, c, d] = [a, b, c, d].map(f64::from);
+    let (x, y) = (f64::from(i32::try_from(tip.0).ok()?), f64::from(i32::try_from(tip.1).ok()?));
+    // (the tip before the transform, times its determinant)
+    let (u, v) = (x * d - y * c, y * a - x * b);
+    let limit = LIMIT * (a * d - b * c);
+    (u * u + v * v <= limit * limit).then_some(tip)
 }
 
 /// that intersection as x and y over a positive denominator
@@ -309,8 +337,8 @@ struct Outliner<'a> {
     pen: &'a [(i32, i32)],
     round_round: bool,
     round_join_sides: bool,
-    /// a pen gdipenxf stretched, not a Hobby one
-    stretched: bool,
+    /// the transform gdipenxf stretched the pen by; None for a Hobby pen
+    stretched: Option<Linear>,
     closed: bool,
     max_x: i128,
     points: Vec<Pt>,
@@ -327,7 +355,7 @@ impl<'a> Outliner<'a> {
             pen,
             round_round: cap == Cap::Round && join == Join::Round,
             round_join_sides: join == Join::Round && (cap != Cap::Flat || std::env::var("WIDEFLATSIDES").is_ok()),
-            stretched: false,
+            stretched: None,
             closed: false,
             max_x,
             points: Vec::new(),
@@ -338,14 +366,14 @@ impl<'a> Outliner<'a> {
     fn seg(&self, a: Pt, b: Pt) -> Seg {
         let dx = sub(b.0, a.0);
         let dy = sub(b.1, a.1);
-        let choose = if self.stretched { stretched_draw_vertices } else { draw_vertices };
+        let choose = if self.stretched.is_some() { stretched_draw_vertices } else { draw_vertices };
         let (left, right) = choose(self.pen, dx, dy);
         Seg {
             dx,
             dy,
             left,
             right,
-            perpendicular: flat_vector(self.pen, self.stretched, dx, dy),
+            perpendicular: flat_vector(self.pen, self.stretched.is_some(), dx, dy),
             extension: square_extension(self.width, dx, dy),
         }
     }
@@ -556,7 +584,10 @@ impl<'a> Outliner<'a> {
                 Join::Bevel => {}
                 Join::Miter => {
                     let (da, db) = ((before.dx, before.dy), (after.dx, after.dy));
-                    let tip = if self.stretched { miter_tip(sa, da, sb, db) } else { miter_point(sa, da, sb, db, self.width, 10) };
+                    let tip = match self.stretched {
+                        Some(m) => miter_tip(m, sa, da, sb, db),
+                        None => miter_point(sa, da, sb, db, self.width, 10),
+                    };
                     if let Some(miter) = tip {
                         self.push(p, miter);
                     }
@@ -619,9 +650,9 @@ impl<'a> Outliner<'a> {
         if self.cap != Cap::Round {
             return;
         }
-        if self.stretched {
+        if self.stretched.is_some() {
             // MEASURED (stretch-42): a line of no length, its two draw vertices to half a pixel
-            let seg = self.seg(p, p);
+            let seg = self.seg(p, (add(p.0, 1), p.1));
             self.cap_at(p, &seg, true);
             self.cap_at(p, &seg, false);
         } else {
@@ -701,11 +732,12 @@ pub fn widen_open_pen(points: &[(i64, i64)], width: i64, cap: Cap, join: Join, p
     Some(outline_open(points, Outliner::new(i128::from(width), cap, join, pen)))
 }
 
-/// a line under a pen a transform stretches (gdipenxf::pen), round at its ends
-pub(super) fn widen_stretched(line: [(i64, i64); 2], pen: &[(i32, i32)]) -> Vec<Vec<(i64, i64)>> {
+/// a line under the pen a transform m stretches (gdipenxf::pen), round at its ends
+pub(super) fn widen_stretched(line: [(i64, i64); 2], m: Linear) -> Vec<Vec<(i64, i64)>> {
+    let pen = super::gdipenxf::pen(m);
     // (round caps and joins take their sides from the pen's vertices, never its width)
-    let mut outliner = Outliner::new(0, Cap::Round, Join::Round, pen);
-    outliner.stretched = true;
+    let mut outliner = Outliner::new(0, Cap::Round, Join::Round, &pen);
+    outliner.stretched = Some(m);
     outline_open(&line, outliner)
 }
 
@@ -721,13 +753,13 @@ pub fn widen_closed_fixed(points: &[(i64, i64)], width: i64, cap: Cap, join: Joi
     Some(outline_closed(points, Outliner::new(width, cap, join, hobby_pen(width)?)))
 }
 
-/// a rectangle's four transformed corners under a pen its transform stretches (gdipenxf::pen).
-/// MEASURED (xform draw-31, draw-52, stretchrect-*): its corners are mitered, however sharp the
-/// transform makes them, since the limit is of the corners before it; None where the transform
-/// or the rectangle leaves fewer than three corners apart
-pub(super) fn widen_stretched_corners(corners: [(i64, i64); 4], pen: &[(i32, i32)]) -> Option<Vec<Vec<(i64, i64)>>> {
-    let mut outliner = Outliner::new(0, Cap::Round, Join::Miter, pen);
-    outliner.stretched = true;
+/// a rectangle's four transformed corners under the pen its transform m stretches
+/// (gdipenxf::pen), mitered (MEASURED: xform draw-31, draw-52, stretchrect-*); None where the
+/// transform or the rectangle leaves fewer than three corners apart
+pub(super) fn widen_stretched_corners(corners: [(i64, i64); 4], m: Linear) -> Option<Vec<Vec<(i64, i64)>>> {
+    let pen = super::gdipenxf::pen(m);
+    let mut outliner = Outliner::new(0, Cap::Round, Join::Miter, &pen);
+    outliner.stretched = Some(m);
     let figures = outline_closed(&corners, outliner);
     (!figures.is_empty()).then_some(figures)
 }

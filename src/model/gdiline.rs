@@ -296,12 +296,12 @@ impl Slot {
         let (color, m) = (self.stretched_color()?, self.linear()?);
         use super::gdiwide::{hobby_pen, widen_open_pen, Cap, Join};
         let end = |p: (i64, i64)| if whole { (super::gdipenxf::snap_pixel(p.0), super::gdipenxf::snap_pixel(p.1)) } else { p };
-        let contours = if m[1] == 0.0 && m[2] == 0.0 && m[0].abs() == m[3].abs() {
+        let contours = if super::gdipenxf::uniform(m) {
             let width = (f64::from(m[0]).abs() * 16.0).round() as i64;
             let pen = hobby_pen(i128::from(width)).ok_or(Fail::Unmodeled(open::GDI_PEN_WIDE))?;
             widen_open_pen(&[end(a), end(b)], width, Cap::Round, Join::Round, pen).ok_or(Fail::Unmodeled(open::GDI_PEN_WIDE))?
         } else {
-            super::gdiwide::widen_stretched([end(a), end(b)], &super::gdipenxf::pen(m))
+            super::gdiwide::widen_stretched([end(a), end(b)], m)
         };
         self.fill_wide(contours, color);
         Ok(())
@@ -310,7 +310,7 @@ impl Slot {
     /// corners in 28.4
     fn stretched_outline(&mut self, q: [(i64, i64); 4]) -> Res<()> {
         let (color, m) = (self.stretched_color()?, self.linear()?);
-        let contours = super::gdiwide::widen_stretched_corners(q, &super::gdipenxf::pen(m)).ok_or(Fail::Unmodeled(open::GDI_MAP_DRAW))?;
+        let contours = super::gdiwide::widen_stretched_corners(q, m).ok_or(Fail::Unmodeled(open::GDI_MAP_DRAW))?;
         self.fill_wide(contours, color);
         Ok(())
     }

@@ -383,10 +383,11 @@ mode 0 4");
         writeln!(s, "dump 0");
     }
     writeln!(s, "end");
-    // the cells GDI's inverse table builder never writes, doubled into 8 bpp twice
-    // (GDI.GRAD.HOLE)
+    // the cells GDI's inverse table builder never writes (GDI.GRAD.HOLE), doubled into 8 bpp
+    // twice: a COLORONCOLOR StretchBlt takes no cell of that table, where BitBlt, MaskBlt and
+    // GetDIBits answer the memory it was given (tests/windows.rs keeps such cases out)
     let (w, h, source) = inverse_table_holes(0);
-    let (dw, dh) = (2 * w, 2 * h);
+    let (dw, dh) = (w.saturating_mul(2), h.saturating_mul(2));
     writeln!(s, "case stretchholes\n{source}dib 1 {dw} {dh} 8\ndib 2 {dw} {dh} 8");
     for k in 1..=2 {
         writeln!(s, "mode {k} 3\nstretchblt {k} 0 0 {dw} {dh} 0 0 0 {w} {h} 0xcc0020\ndump {k}");
@@ -420,22 +421,18 @@ pub fn pixel() -> String {
             writeln!(s, "{l}\nfill 0 {}\ngetdibits 0 {ob}\nsetdibits 0 {ob} {}\ndump 0\nend", r.next(), r.next());
         }
     }
-    // every cell GDI's inverse table builder never writes (GDI.GRAD.HOLE), a pixel each, moved
-    // into 8 bpp by GetDIBits and by two BitBlts, the second after the first
-    let (w, h, source) = inverse_table_holes(0);
-    writeln!(s, "case holes\n{source}dib 1 {w} {h} 8\ndib 2 {w} {h} 8\ngetdibits 0 8\nbitblt 1 0 0 {w} {h} 0 0 0 0xcc0020\nbitblt 2 0 0 {w} {h} 0 0 0 0xcc0020\ndump 1\ndump 2\nend");
     s
 }
 
 /// a 32 bpp DIB in a slot with a pixel of each color whose 5 bit cell GDI's inverse table builder
 /// never writes for the default 8 bpp color table: its size, and the ops that make it
-pub(super) fn inverse_table_holes(slot: u32) -> (usize, usize, String) {
+fn inverse_table_holes(slot: u32) -> (usize, usize, String) {
     let table = crate::model::gdiinvcmap::table(&crate::model::gdi::default_palette(8));
     let holes: Vec<u16> = (0..32768).filter(|&c| table.get(crate::model::gdiinvcmap::Cell(c)).is_none()).collect();
     let (w, h) = (64, holes.len().div_ceil(64));
     let mut s = format!("dib {slot} {w} {h} 32\nfill {slot} 0\n");
     for (i, c) in holes.iter().enumerate() {
-        writeln!(s, "poke {slot} {} {} {:02x}{:02x}{:02x}00", i % w, i / w, (c & 31) << 3, (c >> 5 & 31) << 3, (c >> 10 & 31) << 3);
+        writeln!(s, "poke {slot} {} {} {:02x}{:02x}{:02x}00", i % 64, i / 64, (c & 31) << 3, (c >> 5 & 31) << 3, (c >> 10 & 31) << 3);
     }
     (w, h, s)
 }

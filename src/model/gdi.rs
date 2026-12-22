@@ -338,7 +338,7 @@ fn halftone_srcbytes_clamp(src: &Surf, x: i32, y: i32, clampbelow: i32) -> [u8; 
     // MEASURED (oobmatrix probes): in a halftone reduction rows just beyond the bottom
     // replicate the bottom row — one box group of `ratio` rows, while height >= ratio —
     // deeper rows stay zero (clampbelow is src.h + ratio, or 0 to disable)
-    let y = if clampbelow > 0 && y >= src.h && y < clampbelow && x >= 0 && x < src.w { src.h - 1 } else { y };
+    let y = if clampbelow > 0 && y >= src.h && y < clampbelow && x >= 0 && x < src.w { src.h.saturating_sub(1) } else { y };
     // EXPERIMENT (HALFOOBX): horizontal overrun walks contiguous memory — the byte
     // stream continues into the next memory row (the picture row above, bottom-up)
     if x >= src.w && y >= 0 && y < src.h && std::env::var("HALFOOBX").unwrap_or_default() == "edge" {
@@ -347,10 +347,10 @@ fn halftone_srcbytes_clamp(src: &Surf, x: i32, y: i32, clampbelow: i32) -> [u8; 
     if x >= src.w && y >= 0 && y < src.h && std::env::var("HALFOOBX").is_ok() {
         let w = i64::from(src.w);
         let h = i64::from(src.h);
-        let memrow = h - 1 - i64::from(y);
-        let lin = memrow * w + i64::from(x);
+        let memrow = h.wrapping_sub(1).wrapping_sub(i64::from(y));
+        let lin = memrow.wrapping_mul(w).wrapping_add(i64::from(x));
         let (mr, mc) = (lin.div_euclid(w), lin.rem_euclid(w));
-        let pic = h - 1 - mr;
+        let pic = h.wrapping_sub(1).wrapping_sub(mr);
         if pic >= 0 && pic < h {
             let v = src.get(i32::try_from(mc).unwrap_or(0), i32::try_from(pic).unwrap_or(0));
             let b = v.to_le_bytes();
@@ -761,6 +761,11 @@ pub fn hatch_foreground(style: i64, x: i32, y: i32, (ox, oy): (i32, i32)) -> boo
     }
 }
 
+/// a channel's level v of `top` as 0 to 255
+fn level(v: u32, top: u32) -> u32 {
+    v.wrapping_mul(255).div_euclid(top)
+}
+
 /// a DIB section: rows top to bottom (whatever the memory order: the model needs none), each
 /// `stride` bytes as in memory
 #[derive(Clone, Debug, PartialEq)]
@@ -784,7 +789,7 @@ pub fn default_palette(bpp: u32) -> Vec<u32> {
     match bpp {
         1 => vec![0, 0xffffff],
         4 => VGA.to_vec(),
-        8 => (0..256u32).map(|i| ((i >> 5 & 7) * 255 / 7) << 16 | ((i >> 2 & 7) * 255 / 7) << 8 | (i & 3) * 255 / 3).collect(),
+        8 => (0..256u32).map(|i| level(i >> 5 & 7, 7) << 16 | level(i >> 2 & 7, 7) << 8 | level(i & 3, 3)).collect(),
         _ => Vec::new(),
     }
 }
@@ -1068,7 +1073,8 @@ impl Gdi {
                     let (x, y, w, h) = (n(op, 2)? as i32, n(op, 3)? as i32, n(op, 4)? as i32, n(op, 5)? as i32);
                     let m = &sl.ext.map;
                     let mut q = Vec::new();
-                    for c in [(x, y), (x + w, y), (x + w, y + h), (x, y + h)] {
+                    let (right, bottom) = (x.wrapping_add(w), y.wrapping_add(h));
+                    for c in [(x, y), (right, y), (right, bottom), (x, bottom)] {
                         let f = m.world_to_fix(c)?;
                         q.push((f.0 as i32, f.1 as i32));
                     }
@@ -1095,11 +1101,11 @@ impl Gdi {
                 let mut topdown = true;
                 if op.tok.get(i).is_some_and(|t| t == "td" || t == "bu") {
                     topdown = op.tok[i] == "td";
-                    i += 1;
+                    i = i.wrapping_add(1);
                 }
                 let f565 = op.tok.get(i).is_some_and(|t| t == "565");
                 if f565 {
-                    i += 1;
+                    i = i.wrapping_add(1);
                 }
                 // MEASURED (probe over bit counts 0..=33, widths -4..=16384, heights -4..=1024
                 // and the 565 mask on every depth): the depth is exactly one of 1, 4, 8, 16, 24,
@@ -2046,7 +2052,7 @@ impl Gdi {
         for ry in 0..shu {
             for rx in 0..swu {
                 let mut xq = sxq(i32::try_from(rx).unwrap_or_default());
-                if hxedge && w > sw && xq >= src.w && xq - src.w < 16 {
+                if hxedge && w > sw && xq >= src.w && xq.wrapping_sub(src.w) < 16 {
                     xq = src.w.wrapping_sub(1);
                 }
                 let v = halftone_srcbytes_clamp(src, xq, syq(i32::try_from(ry).unwrap_or_default()), oobclamp);

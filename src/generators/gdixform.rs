@@ -185,12 +185,23 @@ pub fn xform() -> String {
     // (two streams: the pen's rule was found on the first and tested on the second)
     stretched_pens(&mut s, 0x57e7_c4ed, 0..120, 0..60);
     stretched_pens(&mut s, 0x3c6e_f372, 120..240, 60..240);
+    stretched_pens(&mut s, 0x1b87_3593, 240..360, 240..480);
     // PatBlt with a ROP that reads the destination, through a shearing and a rotating world
     // (GDI.MAP.DRAW)
     for (i, (w, rop)) in [("1 0.5 0 1 6 4", "0x5a0049"), ("1 0.5 0 1 6 4", "0x550009"), ("1 1 -1 1 12 2", "0x5a0049"), ("1 1 -1 1 12 2", "0x550009")].iter().enumerate() {
         writeln!(s, "case patrop-{i}\ndib 0 24 24 8\nfill 0 7\nbrush 0 solid #ff0000\ngmode 0 2\nsetxform 0 {w}\npatblt 0 1 1 7 6 {rop}\ndump 0\nend");
     }
     s
+}
+
+/// a world of quarter steps that has an inverse and takes a unit along an axis past √2 pixels
+fn stretches([a, b, c, d]: [i64; 4]) -> bool {
+    let length2 = |x: i64, y: i64| x.saturating_mul(x).saturating_add(y.saturating_mul(y));
+    a.saturating_mul(d) != b.saturating_mul(c) && length2(a, b).max(length2(c, d)) > 32
+}
+
+fn quarters(v: i64) -> f64 {
+    i32::try_from(v).map_or(f64::NAN, f64::from) / 4.0
 }
 
 /// a pen of width 1 stretched past a cosmetic line (GDI.MAP.DRAWADV), its two segments drawn one
@@ -204,21 +215,25 @@ fn stretched_pens(s: &mut String, seed: u32, lines: std::ops::Range<i32>, rectan
             let w = loop {
                 let w = [r.range(-14, 14), r.range(-14, 14), r.range(-14, 14), r.range(-14, 14)];
                 // (invertible, and past √2 quarters on an axis)
-                if w[0] * w[3] != w[1] * w[2] && (w[0] * w[0] + w[1] * w[1]).max(w[2] * w[2] + w[3] * w[3]) > 32 {
+                if stretches(w) {
                     break w;
                 }
             };
-            let q = |v: i64| v as f64 / 4.0;
+            let q = quarters;
             writeln!(s, "gmode 0 2\nsetxform 0 {} {} {} {} {} {}", q(w[0]), q(w[1]), q(w[2]), q(w[3]), q(r.range(40, 56)), q(r.range(40, 56)));
-            (24 / w[0].abs().max(w[1].abs()).max(3), 24 / w[2].abs().max(w[3].abs()).max(3))
+            let reach = |a: i64, b: i64| 24i64.div_euclid(a.saturating_abs().max(b.saturating_abs()).max(3));
+            (reach(w[0], w[1]), reach(w[2], w[3]))
         } else {
             let (wx, vx): (i64, i64) = *r.pick(&[(2, 3), (1, 2), (3, 5), (2, 5), (1, 3), (2, 7), (1, 4)]);
             let (wy, vy): (i64, i64) = *r.pick(&[(8, 1), (4, 1), (3, 1), (2, 1), (3, 2), (1, 1), (4, 5), (2, 3), (1, 2), (1, 3)]);
-            let (vx, vy) = (if r.chance(2) { vx } else { -vx }, if r.chance(2) { vy } else { -vy });
+            // (the logical units in 11 pixels)
+            let reach = |w: i64, v: i64| w.saturating_mul(11).checked_div(v).unwrap_or(0);
+            let (kx, ky) = (reach(wx, vx), reach(wy, vy));
+            let (vx, vy) = (if r.chance(2) { vx } else { vx.saturating_neg() }, if r.chance(2) { vy } else { vy.saturating_neg() });
             writeln!(s, "mapmode 0 8\nwinext 0 {wx} {wy}\nvpext 0 {vx} {vy}\nvporg 0 12 12");
-            (11 * wx / vx.abs(), 11 * wy / vy.abs())
+            (kx, ky)
         };
-        let mut p = || (r.range(-kx, kx), r.range(-ky, ky));
+        let mut p = || (r.range(kx.saturating_neg(), kx), r.range(ky.saturating_neg(), ky));
         let (a, b, c) = (p(), p(), p());
         writeln!(s, "moveto 0 {} {}\nlineto 0 {} {}\ndump 0\nlineto 0 {} {}\ndump 0\nend", a.0, a.1, b.0, b.1, c.0, c.1);
     }
@@ -226,11 +241,11 @@ fn stretched_pens(s: &mut String, seed: u32, lines: std::ops::Range<i32>, rectan
     for i in rectangles {
         let w = loop {
             let w = [r.range(-10, 10), r.range(-10, 10), r.range(-10, 10), r.range(-10, 10)];
-            if w[0] * w[3] != w[1] * w[2] && (w[1], w[2]) != (0, 0) && (w[0] * w[0] + w[1] * w[1]).max(w[2] * w[2] + w[3] * w[3]) > 32 {
+            if stretches(w) && (w[1], w[2]) != (0, 0) {
                 break w;
             }
         };
-        let q = |v: i64| v as f64 / 4.0;
+        let q = quarters;
         writeln!(s, "case stretchrect-{i}\ndib 0 24 24 8\npen 0 0 1 #ffffff\nbrush 0 solid #ff0000\ngmode 0 2\nsetxform 0 {} {} {} {} {} {}", q(w[0]), q(w[1]), q(w[2]), q(w[3]), q(r.range(40, 56)), q(r.range(40, 56)));
         let (a, b) = ((r.range(-4, 0), r.range(-4, 0)), (r.range(1, 5), r.range(1, 5)));
         writeln!(s, "rectangle 0 {} {} {} {}\ndump 0\nend", a.0, a.1, b.0, b.1);
