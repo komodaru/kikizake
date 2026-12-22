@@ -14,6 +14,18 @@ IMPORT DWORD WINAPI GdipCreateFontFromLogfontW(HDC dc, const void *logfont, GPOB
 static const U16 GOTHIC[] = u"MS Gothic";
 static const U16 GOTHIC_JAPANESE[] = {0xff2d, 0xff33, 0x20, 0x30b4, 0x30b7, 0x30c3, 0x30af, 0};
 
+/* 機械の族を一度使っておく。初めて使うときに最後のエラーが変わるかは、機械の書体の控えの有無で決まる。 */
+static void warm(GPOBJ family) {
+    GPOBJ font = NULL;
+    REAL height;
+    U16 em;
+    GdipGetEmHeight(family, 0, &em);
+    GdipCreateFont(family, ONE, 0, 2, &font);
+    GdipGetFontHeightGivenDPI(font, ONE, &height);
+    GdipDeleteFont(font);
+    SetLastError(MARK);
+}
+
 static void nulls(GPOBJ family) {
     GPOBJ made = (GPOBJ)UNSET;
     GPOBJ font = NULL;
@@ -134,7 +146,6 @@ static void installed(void) {
     GPOBJ first = NULL;
     GPOBJ family;
     GPOBJ font;
-    U16 em;
     DWORD i;
     DWORD k;
     say_made("installed", GdipNewInstalledFontCollection(&collection), &collection);
@@ -148,9 +159,7 @@ static void installed(void) {
         for (k = 0; k < 6; k++) {
             say_name("name", family, LANGUAGES[k]);
         }
-        /* 族の初めての寸法の読み出しは、機械の書体の控えの有無で最後のエラーを変えたり変えなかったりする */
-        GdipGetEmHeight(family, 0, &em);
-        SetLastError(MARK);
+        warm(family);
         say_cells("cells", family, (int)i);
         font = NULL;
         GdipCreateFont(family, 0x41345678, (int)i, 3, &font);
@@ -241,6 +250,7 @@ void entry(void) {
     out = GetStdHandle(STD_OUTPUT_HANDLE);
     token = gp_start();
     GdipCreateFontFamilyFromName(GOTHIC, NULL, &family);
+    warm(family);
     nulls(family);
     graphics = new_canvas(&image);
     sizes(family, graphics);

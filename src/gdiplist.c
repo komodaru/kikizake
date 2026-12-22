@@ -96,6 +96,7 @@ void entry(void) {
     say_family("mono", family);
     aliases();
     GdipNewInstalledFontCollection(&installed);
+    SetLastError(MARK);
     GdipGetFontCollectionFamilyCount(installed, &count);
     GdipGetFontCollectionFamilyList(installed, MOST, families, &found);
     say_value("count", 0, &count);
