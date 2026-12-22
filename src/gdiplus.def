@@ -69,6 +69,9 @@ GdipDeletePen@4
 GdipDeletePrivateFontCollection@4
 GdipDeleteRegion@4
 GdipDeleteStringFormat@4
+GdipDrawString@28
+GdipMeasureCharacterRanges@32
+GdipSetTextContrast@8
 GdipDisposeImage@4
 GdipDrawLineI@24
 GdipFillRectangle@24
@@ -259,9 +262,4 @@ GdiplusStartup@12
 GdipGetGenericFontFamilySansSerif@4
 GdipGetGenericFontFamilySerif@4
 GdipGetGenericFontFamilyMonospace@4
-    GdipDrawString@28
-    GdipMeasureString@36
-    GdipMeasureCharacterRanges@32
-    GdipGraphicsClear@8
-GdipSetWorldTransform@8
-GdipResetWorldTransform@4
+GdipMeasureString@36
