@@ -5,7 +5,7 @@
 #ifndef SAKE_GUEST_GDIPLUS_H
 #define SAKE_GUEST_GDIPLUS_H
 
-#include "seh.h"
+#include "out.h"
 
 typedef DWORD REAL;
 typedef void *GPOBJ;
@@ -121,21 +121,5 @@ static DWORD gp_start(void) {
     SetLastError(MARK);
     return token;
 }
-
-IMPORT LPVOID WINAPI AddVectoredExceptionHandler(DWORD first, Filter handler);
-static void *probe_jump[5];
-static int probe_on, probe_in;
-static void probe_land(void) { __builtin_longjmp(probe_jump, 1); }
-static long WINAPI probe_filter(Pointers *pointers) {
-    if (pointers->record->code != 0xC0000005u && pointers->record->code != 0xC0000374u) return 0;
-    if (!probe_in) { say("DIED\r\n"); gp_flush(); ExitProcess(99); }
-    pointers->context->eip = (DWORD)probe_land;
-    return -1;
-}
-static void probe_install(void) { if (!probe_on) { probe_on = 1; AddVectoredExceptionHandler(1, probe_filter); } }
-#define refused(name, call) do { probe_install(); \
-    say(name); say("="); SetLastError(MARK); probe_in = 1; \
-    if (__builtin_setjmp(probe_jump) == 0) { DWORD answer_ = (call); probe_in = 0; say_status(answer_); } else { probe_in = 0; say("CRASH"); } \
-    end_line(); gp_flush(); } while (0)
 
 #endif

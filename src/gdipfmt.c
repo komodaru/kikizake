@@ -57,7 +57,7 @@ static const FIELD FIELD_LIST[FIELDS + COUNTS] = {
     {"ranges", NULL, GdipGetStringFormatMeasurableCharacterRangeCount},
 };
 
-static const REAL STOPS[6] = {0x41200000, 0xc0a00000, 0x7fc00001, 0x00000001, 0x7f800000, 0x42c80000};
+static const REAL STOPS[6] = {0x41200000, 0x40a00000, 0x7fc00001, 0x00000001, 0x7f800000, 0x42c80000};
 
 #define ROOM 40
 static void clear(DWORD *words) {
@@ -159,38 +159,44 @@ static void digits(GPOBJ format) {
     }
 }
 
+/* タブの位置を渡した答えと、その後の値。 */
+static void set_tabs(GPOBJ format, REAL first, int count, const REAL *stops) {
+    say("tabs ");
+    say_hex(first);
+    say(" ");
+    say_hex((DWORD)count);
+    say_words(stops, count < 0 ? 0 : (DWORD)count);
+    say("=");
+    say_status(GdipSetStringFormatTabStops(format, first, count, stops));
+    end_line();
+    show("tabs.set", format);
+}
+
 static void tabs(GPOBJ format) {
-    static const int COUNTS_ASKED[9] = {3, 1, 0, 6, 2, -1, -2147483647 - 1, 4, 0};
-    static const REAL FIRSTS[9] = {0x40000000, 0, 0x7fc00001, 0x80000000, 0x7f800000, 0x3f800000, 0x3f800000, 0xc0a00000, 0x41000000};
+    static const int COUNTS_ASKED[8] = {3, 1, 0, 6, 2, -1, -2147483647 - 1, 0};
+    static const REAL ONE_STOP[10] = {0x41200000, 0xc0a00000, 0x7fc00001, 0xffc00001, 0x80000000, 0x80000001, 0x00000001, 0x7f800000, 0xff800000, 0x42c80000};
+    static const REAL WITH_LOW[4] = {0x41200000, 0x41a00000, 0xbf800000, 0x41f00000};
     DWORD i;
     int room;
-    for (i = 0; i < 9; i++) {
-        say("tabs ");
-        say_hex((DWORD)COUNTS_ASKED[i]);
-        say(" ");
-        say_hex(FIRSTS[i]);
-        refused("", GdipSetStringFormatTabStops(format, FIRSTS[i], COUNTS_ASKED[i], STOPS));
-        show("tabs.set", format);
+    for (i = 0; i < 8; i++) {
+        set_tabs(format, 0x40000000 + (i << 20), COUNTS_ASKED[i], STOPS);
         for (room = 0; room < 8; room++) {
-            DWORD stops[ROOM];
-            REAL first = UNSET;
-            clear(stops);
+            say("tabs.room ");
             say_hex((DWORD)room);
-            refused(" tabs.room", GdipGetStringFormatTabStops(format, room, &first, stops));
-            say_words(&first, 1);
-            say_words(stops, 9);
+            say("=");
+            say_stops(format, room);
             end_line();
         }
     }
-    /* どの位置が拒まれるか。 */
-    for (i = 0; i < 6; i++) {
-        say("tab ");
-        say_hex(STOPS[i]);
-        say("=");
-        say_status(GdipSetStringFormatTabStops(format, STOPS[i], 1, STOPS + i));
-        end_line();
-        show("tab.set", format);
+    /* どの位置と始めの幅が拒まれるか。 */
+    for (i = 0; i < 10; i++) {
+        set_tabs(format, 0, 1, ONE_STOP + i);
+        set_tabs(format, ONE_STOP[i], 1, STOPS);
+        set_tabs(format, ONE_STOP[i], 0, STOPS);
     }
+    set_tabs(format, ONE, 2, WITH_LOW);
+    set_tabs(format, ONE, 3, WITH_LOW);
+    set_tabs(format, ONE, 4, WITH_LOW);
 }
 
 static void ranges(GPOBJ format) {
@@ -206,7 +212,8 @@ static void ranges(GPOBJ format) {
         DWORD count = UNSET;
         say("ranges ");
         say_hex((DWORD)COUNTS_ASKED[i]);
-        refused("", GdipSetStringFormatMeasurableCharacterRanges(format, COUNTS_ASKED[i], list));
+        say("=");
+        say_status(GdipSetStringFormatMeasurableCharacterRanges(format, COUNTS_ASKED[i], list));
         GdipGetStringFormatMeasurableCharacterRangeCount(format, &count);
         say_words(&count, 1);
         end_line();
