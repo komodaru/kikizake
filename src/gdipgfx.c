@@ -102,12 +102,10 @@ static void settings(GPOBJ graphics) {
         }
         SETTINGS[i].set(graphics, 2);
         say(SETTINGS[i].name);
-        say(".null=");
-        say_status(SETTINGS[i].set(NULL, 1));
-        say_status(SETTINGS[i].set(NULL, 99));
-        say_status(SETTINGS[i].get(graphics, NULL));
-        say_status(SETTINGS[i].get(NULL, &value));
-        end_line();
+        refused(".null", SETTINGS[i].set(NULL, 1));
+        refused("wrong", SETTINGS[i].set(NULL, 99));
+        refused("get_null", SETTINGS[i].get(NULL, &value));
+        refused("null_out", SETTINGS[i].get(graphics, NULL));
     }
     for (i = 0; i < 14; i++) {
         REAL got = UNSET;
