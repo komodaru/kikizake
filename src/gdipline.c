@@ -2,14 +2,15 @@
  * GDI+ の線のグラデーションの筆 (GpLineGradient) の格子。
  *
  * 二点・長方形と向き・長方形と角から作った筆の長方形と行列、色・ガンマ・繰り返し、混ぜ方 (Blend・PresetBlend・LinearBlend・
- * SigmaBlend) の読み書き、行列の変え方、種類の違う筆への関数、NULL と正しくない引数を書く。値は全て REAL のビット列。
+ * SigmaBlend) の読み書き、行列の変え方、NULL と正しくない引数を書く。値は全て REAL のビット列。
+ *
+ * 種類の違う筆へ呼ぶと Windows は筆の外を読み書きして落ちるので、呼ばない。
  */
 #include "gdiplus.h"
 
 IMPORT DWORD WINAPI GdipCreateMatrix2(REAL m11, REAL m12, REAL m21, REAL m22, REAL dx, REAL dy, GPOBJ *made);
 IMPORT DWORD WINAPI GdipDeleteMatrix(GPOBJ matrix);
 IMPORT DWORD WINAPI GdipGetMatrixElements(GPOBJ matrix, REAL *elements);
-IMPORT DWORD WINAPI GdipCreateSolidFill(DWORD color, GPOBJ *made);
 IMPORT DWORD WINAPI GdipCloneBrush(GPOBJ brush, GPOBJ *made);
 IMPORT DWORD WINAPI GdipDeleteBrush(GPOBJ brush);
 IMPORT DWORD WINAPI GdipGetBrushType(GPOBJ brush, int *type);
@@ -637,11 +638,12 @@ static void copies(void) {
     GdipDeleteBrush(other);
 }
 
-/* NULL (と、起きているときの筆) への答え。 */
-static void refusals(GPOBJ brush, const char *who) {
+/* NULL の筆への答え。 */
+static void refusals(void) {
+    GPOBJ brush = NULL;
     static const REAL TWO[2] = {0, ONE};
     DWORD words[4] = {UNSET, UNSET, UNSET, UNSET};
-    say(who);
+    say("null");
     end_line();
     refused("colors.get", GdipGetLineColors(brush, words));
     refused("colors.set", GdipSetLineColors(brush, 1, 2));
@@ -729,7 +731,7 @@ static void stopped(const char *when) {
     refused("stopped.angle", GdipCreateLineBrushFromRectWithAngle(REALS, 0, 0, 0, FALSE, 0, &brush));
     refused("stopped.angle_i", GdipCreateLineBrushFromRectWithAngleI(WHOLE, 0, 0, 0, FALSE, 0, &brush));
     refused("make.unset", brush == (GPOBJ)UNSET);
-    refusals(NULL, "null");
+    refusals();
 }
 
 void entry(void) {
@@ -749,12 +751,9 @@ void entry(void) {
     transforms();
     copies();
     makers("running");
-    refusals(NULL, "null");
+    refusals();
     brush = plain();
     null_outs(brush);
-    GdipDeleteBrush(brush);
-    GdipCreateSolidFill(RED, &brush);
-    refusals(brush, "solid");
     GdipDeleteBrush(brush);
     GdipDeleteMatrix(probe_matrix);
     probe_matrix = NULL;
