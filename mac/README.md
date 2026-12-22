@@ -45,7 +45,7 @@ are to, and kikizake-lint refuses cases that macOS has not answered. To record n
 1. change `src/generate.rs`, then `cargo run --release -p kikizake-mac -- gen <suite> > mac/cases/<suite>.txt`;
 2. push, and start the workflow `macos` on the branch by hand (Macs are few, so nothing else starts
    it): it fails on the difference and keeps its answers as the artifact `macos`;
-3. the workflow runs every suite twice, and `again/<suite>/differs.txt` must be empty: an answer that
+3. the workflow runs every suite twice, and `ref/` and `again/` must be equal: an answer that
    changes from one run to the next is none; then copy the artifact's directories in `ref/` over `golden/`, and make `src/model.rs` agree
    (`cargo test --release -p kikizake-mac` names the first line that does not).
 

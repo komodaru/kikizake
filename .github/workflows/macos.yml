@@ -32,47 +32,20 @@ jobs:
           uname -v
           mount | grep -E ' on /(private/tmp|System/Volumes/Data)? '
           otool -lv exe/kikizake_open | head -60
-          for x in exe/*; do
-            n=$(basename "$x"); n=${n#kikizake_}
-            mkdir -p "ref/$n"
-            st=0
-            SECONDS=0
-            # (a call that never returns inside the kernel cannot be killed: it is left behind)
-            "$x" > "ref/$n/stdout.txt" & pid=$!
-            while kill -0 $pid 2> /dev/null && [ $SECONDS -lt 120 ]; do sleep 1; done
-            if kill -0 $pid 2> /dev/null; then
-              kill -9 $pid; st=stuck
-              echo "$n: stuck after $(grep '^case' "ref/$n/stdout.txt" | tail -1)"
-            else
-              wait $pid || st=$?
-            fi
-            echo $st > "ref/$n/exit"
-            echo "$n: exit $st, $(wc -l < "ref/$n/stdout.txt") lines, $SECONDS s"
-          done
-          mkdir -p ref/loads
-          st=0
-          python3 mac/runner/loads.py mac/cases/loads.txt > ref/loads/stdout.txt || st=$?
-          echo $st > ref/loads/exit
-          # (which cases these answers are to: kikizake-lint holds it against mac/cases)
-          for n in $(ls ref); do shasum -a 256 < "mac/cases/$n.txt" | cut -d' ' -f1 > "ref/$n/cases.sha256"; done
+          mac/runner/pass.sh ref
       - name: Run again, for what differs between two runs
+        if: ${{ !cancelled() }}
         run: |
-          if grep -l stuck ref/*/exit; then exit 1; fi
-          for x in exe/*; do
-            n=$(basename "$x"); n=${n#kikizake_}
-            mkdir -p "again/$n"
-            perl -e 'alarm 120; exec @ARGV' "$x" > "again/$n/stdout.txt" || true
-            diff "ref/$n/stdout.txt" "again/$n/stdout.txt" > "again/$n/differs.txt" || differs="$differs $n"
-          done
-          if [ -n "$differs" ]; then echo "differs between two runs:$differs"; head -40 again/*/differs.txt; exit 1; fi
+          mac/runner/pass.sh again || true
+          diff -r ref again
       - name: Compare with the recorded answers
         if: ${{ !cancelled() }}
         run: diff -ru mac/golden ref
       - uses: actions/upload-artifact@v7.0.2
-        if: ${{ !cancelled() }}
+        if: ${{ always() }}
         with:
           name: macos
           path: |
             ref
-            again/*/differs.txt
+            again
           retention-days: 30
