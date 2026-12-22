@@ -1561,6 +1561,45 @@ impl Gdi {
         if flipy {
             yw.reverse();
         }
+        // MEASURED (vertical row-tagged probes, oracle random-121 byte-exact): vertical
+        // phantom rows drop out of the box weights and
+        // the surviving entries renormalize proportionally — row-tagged probes show the
+        // straddling output keeps the valid rows' undiluted values (y3 = 255 undiluted),
+        // unlike the horizontal stream which dilutes (uniform probes: out1 = 16 there)
+        if std::env::var("HALFVRENORM").unwrap_or_default() != "off" && sh > h {
+            for ws in yw.iter_mut() {
+                let total: i64 = ws.iter().map(|&(_, wv)| wv).sum();
+                let valid: i64 = ws.iter().filter(|&&(ry, wv)| {
+                    if wv <= 0 { return false; }
+                    let yy = syq(ry);
+                    yy >= 0 && yy < src.h
+                }).map(|&(_, wv)| wv).sum();
+                if valid > 0 && valid < total {
+                    let mut acc = 0i64;
+                    let nvalid = ws.iter().filter(|&&(ry, wv)| {
+                        if wv <= 0 { return false; }
+                        let yy = syq(ry);
+                        yy >= 0 && yy < src.h
+                    }).count();
+                    let mut seen = 0usize;
+                    for e in ws.iter_mut() {
+                        let yy = syq(e.0);
+                        if e.1 > 0 && yy >= 0 && yy < src.h {
+                            seen = seen.wrapping_add(1);
+                            let scaled = if seen == nvalid {
+                                total.wrapping_sub(acc)
+                            } else {
+                                e.1.wrapping_mul(total).checked_div(valid).unwrap_or_default()
+                            };
+                            acc = acc.wrapping_add(scaled);
+                            e.1 = scaled;
+                        } else {
+                            e.1 = 0;
+                        }
+                    }
+                }
+            }
+        }
         // MEASURED (htexp probe): exact two-by-two checkers of the source are despeckled to
         // their means before any scaling — a 2x2 checker expanded 6x comes out a uniform
         // mean, not replicated samples
@@ -1654,6 +1693,17 @@ impl Gdi {
         } else {
             vec![true; usize::try_from(w).unwrap_or_default()]
         };
+        // the vertical stream terminates at the bitmap edge the same way (uniform-response
+        // probes: the last partially-valid row flushes (5A - L)/4 exactly)
+        let yvalid: Vec<bool> = if sy_shrinks {
+            (0..usize::try_from(h).unwrap_or_default()).map(|oy| yw.get(oy).map(|ws| ws.iter().any(|&(ry, wv)| {
+                if wv <= 0 { return false; }
+                let yy = syq(ry);
+                yy >= 0 && yy < src.h
+            })).unwrap_or(false)).collect()
+        } else {
+            vec![true; usize::try_from(h).unwrap_or_default()]
+        };
         // MEASURED (stretch golden ht-random-*): byte 3 of 32 bpp comes out zero, not filtered
         let bytes = 3usize;
         let wi = usize::try_from(w).unwrap_or_default();
@@ -1721,7 +1771,7 @@ impl Gdi {
                             }
                         }
                         for nb in [oy.wrapping_sub(1), oy.saturating_add(1)] {
-                            if (nb != oy.wrapping_sub(1) || oy > 0) && nb < hi {
+                            if (nb != oy.wrapping_sub(1) || oy > 0) && nb < hi && yvalid.get(nb).copied().unwrap_or(false) {
                                 v = v.wrapping_add(cell(ox, oy, c).wrapping_sub(cell(ox, nb, c)) >> 3);
                             }
                         }
@@ -1773,10 +1823,13 @@ impl Gdi {
                         }
                         if sy_shrinks {
                             for nb in [oy.wrapping_sub(1), oy.saturating_add(1)] {
-                                if (nb != oy.wrapping_sub(1) || oy > 0) && nb < hi {
+                                if (nb != oy.wrapping_sub(1) || oy > 0) && nb < hi && yvalid.get(nb).copied().unwrap_or(false) {
                                     v = v.wrapping_add(cell(ox, oy, c).wrapping_sub(cell(ox, nb, c)) >> shift);
                                 }
                             }
+                        }
+                        if sy_shrinks && !yvalid.get(oy).copied().unwrap_or(false) {
+                            v = 0;
                         }
                         if let Some(ob) = outb.get_mut(c) {
                             *ob = u8::try_from((v >> 26).clamp(0, 255)).unwrap_or_default();
