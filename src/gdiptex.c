@@ -241,6 +241,24 @@ static void parts(void) {
     GdipDisposeImage(image);
 }
 
+/* 絵の画素より大きい、32 ビットの色の写しが作れるか。 */
+static void vast(void) {
+    static PIXEL_BYTE given[64];
+    GPOBJ image = NULL, brush = (GPOBJ)UNSET;
+    GdipCreateBitmapFromScan0(0x2000000, 1, 4, 0x00030101, given, &image);
+    say("vast.given");
+    made(GdipCreateTexture(image, 0, &brush), brush);
+    brush = (GPOBJ)UNSET;
+    say("vast.part");
+    made(GdipCreateTexture2I(image, 0, 3, 0, 2, 1, &brush), brush);
+    GdipDisposeImage(image);
+    image = new_bitmap(32768, 16384, 0x00030101);
+    brush = (GPOBJ)UNSET;
+    say("vast.own");
+    made(GdipCreateTexture(image, 0, &brush), brush);
+    GdipDisposeImage(image);
+}
+
 /* 元の絵・筆の写し・返した絵を変えても筆は変わらないか。 */
 static void apart(DWORD step) {
     static PIXEL_BYTE given[64];
@@ -421,6 +439,7 @@ void entry(void) {
         apart(i);
     }
     turns();
+    vast();
     GdiplusShutdown(token);
     say("gdiptex: end\r\n");
     gp_flush();
