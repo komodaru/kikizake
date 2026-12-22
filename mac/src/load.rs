@@ -6,6 +6,7 @@
 //! x86-64 Mac, and decided by the recorded answers of macOS.
 
 const PAGE: u64 = 0x1000;
+const PAGE_BYTES: usize = 0x1000;
 /// The end of the addresses of a process (VM_MAX_USER_PAGE_ADDRESS).
 const END: u64 = 0x7FFF_FFE0_0000;
 const READ: u32 = 1;
@@ -64,6 +65,13 @@ fn little(b: &[u8], at: usize) -> Option<u32> {
 fn little64(b: &[u8], at: usize) -> Option<u64> {
     Some(u64::from(little(b, at)?) | u64::from(little(b, at.checked_add(4)?)?) << 32)
 }
+/// Where in the file, as an index: what is beyond every index is beyond the file.
+fn index(at: u64) -> usize {
+    usize::try_from(at).unwrap_or(usize::MAX)
+}
+fn length(bytes: usize) -> u64 {
+    u64::try_from(bytes).unwrap_or(u64::MAX)
+}
 fn big(b: &[u8], at: usize) -> Option<u32> {
     little(b, at).map(u32::swap_bytes)
 }
@@ -93,34 +101,46 @@ struct Slice {
     told: Option<(u32, u32)>,
 }
 
+/// A row of a fat file's table.
+#[derive(Clone, Copy)]
+struct Row {
+    kind: (u32, u32),
+    at: u64,
+    end: u64,
+}
+
 /// The slice of a fat file that the processor runs best, the first of equals.
 fn best(file: &[u8]) -> Result<Slice, Refusal> {
     // (the table is in the first page, which ends in zeros when the file is shorter)
-    let mut page = file[..file.len().min(PAGE as usize)].to_vec();
-    page.resize(PAGE as usize, 0);
-    let count = big(&page, 4).ok_or(BadTable)? as usize;
-    if count > (PAGE as usize - 8) / 20 {
+    let page: Vec<u8> = file.iter().copied().chain(std::iter::repeat(0)).take(PAGE_BYTES).collect();
+    let count = index(big(&page, 4).ok_or(BadTable)?.into());
+    let rows = page.get(8..).ok_or(BadTable)?.chunks_exact(20);
+    if count > rows.len() {
         return Err(BadTable);
     }
-    let word = |n: usize, field: usize| u64::from(big(&page, 8 + 20 * n + 4 * field).unwrap_or(0));
-    // (cputype, cpusubtype, offset, end)
-    let slices: Vec<[u64; 4]> = (0..count).map(|n| [word(n, 0), word(n, 1), word(n, 2), word(n, 2) + word(n, 3)]).collect();
-    for (n, a) in slices.iter().enumerate() {
-        let outside = a[2] < 8 + 20 * count as u64 || a[3] > u64::from(u32::MAX) || a[3] > file.len() as u64;
-        let clashes = |b: &[u64; 4]| a[..2] == b[..2] || if a[2] <= b[2] { a[3] > b[2] } else { a[2] < b[3] };
-        if outside || slices[n + 1..].iter().any(clashes) {
+    let table_end = length(count).saturating_mul(20).saturating_add(8);
+    let row = |b: &[u8]| {
+        let (at, size) = (u64::from(big(b, 8)?), u64::from(big(b, 12)?));
+        Some(Row { kind: (big(b, 0)?, big(b, 4)?), at, end: at.saturating_add(size) })
+    };
+    let slices: Vec<Row> = rows.take(count).map(row).collect::<Option<_>>().ok_or(BadTable)?;
+    let mut after = slices.iter();
+    while let Some(a) = after.next() {
+        let outside = a.at < table_end || a.end > u64::from(u32::MAX) || a.end > length(file.len());
+        let clashes = |b: &Row| a.kind == b.kind || if a.at <= b.at { a.end > b.at } else { a.at < b.end };
+        if outside || after.clone().any(clashes) {
             return Err(BadTable);
         }
     }
-    let mut found: Option<(u32, &[u64; 4])> = None;
+    let mut found: Option<(u32, Row)> = None;
     for s in &slices {
-        let g = grade(s[0] as u32, s[1] as u32);
+        let g = grade(s.kind.0, s.kind.1);
         if g > found.map_or(0, |f| f.0) {
-            found = Some((g, s));
+            found = Some((g, *s));
         }
     }
-    let (_, &[cpu, subtype, at, end]) = found.ok_or(OtherProcessor)?;
-    Ok(Slice { at, size: end - at, told: Some((cpu as u32, subtype as u32)) })
+    let (_, Row { kind, at, end }) = found.ok_or(OtherProcessor)?;
+    Ok(Slice { at, size: end.saturating_sub(at), told: Some(kind) })
 }
 
 /// Execve of a file with these bytes. `slide` is how far this time a program that can be
@@ -128,14 +148,14 @@ fn best(file: &[u8]) -> Result<Slice, Refusal> {
 pub fn load(file: &[u8], slide: u64) -> Result<Image, Refusal> {
     let slice = match big(file, 0) {
         Some(0xCAFE_BABE) => best(file)?,
-        _ => Slice { at: 0, size: file.len() as u64, told: None },
+        _ => Slice { at: 0, size: length(file.len()), told: None },
     };
     // (the first page of the slice, and what the file has after it)
-    let from = file.get(slice.at as usize..).unwrap_or(&[]);
+    let from = file.get(index(slice.at)..).unwrap_or(&[]);
     let head = |at: usize| little(from, at).unwrap_or(0);
     let (magic, cpu, subtype) = (head(0), head(4), head(8));
     let header = match magic {
-        0xFEED_FACE => 28,
+        0xFEED_FACE => 28_u64,
         0xFEED_FACF => 32,
         0xCEFA_EDFE | 0xCFFA_EDFE => return Err(OtherProcessor),
         _ => return Err(NotExecutable),
@@ -149,11 +169,11 @@ pub fn load(file: &[u8], slide: u64) -> Result<Image, Refusal> {
     let (count, size, flags) = (head(16), u64::from(head(20)), head(24));
     // the pages of the commands are read whole: they are in the file, of which the slice has
     // the commands themselves
-    let end = header + size;
-    if end > slice.size || page_after(end) > from.len() as u64 || page_after(end) > i32::MAX as u64 {
+    let end = header.saturating_add(size);
+    if end > slice.size || page_after(end) > length(from.len()) || page_after(end) > 0x7FFF_FFFF {
         return Err(Killed);
     }
-    let commands = split(from.get(header as usize..end as usize).ok_or(Killed)?, count).ok_or(Killed)?;
+    let commands = split(from.get(index(header)..index(end)).ok_or(Killed)?, count).ok_or(Killed)?;
     let mut space = Space {
         file: slice.at,
         size: slice.size,
@@ -193,9 +213,10 @@ struct Command<'a> {
 fn split(mut bytes: &[u8], count: u32) -> Option<Vec<Command<'_>>> {
     let mut all = Vec::new();
     for _ in 0..count {
-        let (id, size) = (little(bytes, 0)?, little(bytes, 4)? as usize);
-        all.push(Command { id, body: bytes.get(8..size)? });
-        bytes = &bytes[size..];
+        let (id, size) = (little(bytes, 0)?, index(little(bytes, 4)?.into()));
+        let (command, rest) = bytes.split_at_checked(size)?;
+        all.push(Command { id, body: command.get(8..)? });
+        bytes = rest;
     }
     Some(all)
 }
@@ -221,7 +242,7 @@ fn others(commands: &[Command<'_>], needs_linker: bool) -> Option<()> {
             }
             // LC_LOAD_DYLINKER: the one path there is
             0xE => {
-                let name = body.get((little(body, 0)? as usize).checked_sub(8)?..)?;
+                let name = body.get(index(little(body, 0)?.into()).checked_sub(8)?..)?;
                 if linker || name.split(|&b| b == 0).next()? != b"/usr/lib/dyld" || !name.contains(&0) {
                     return None;
                 }
@@ -245,9 +266,9 @@ fn thread(mut body: &[u8]) -> Option<(u64, Option<u64>)> {
         if (little(body, 0)?, little(body, 4)?) != (4, 42) {
             return None;
         }
-        let state = body.get(8..8 + 4 * 42)?;
+        let (state, rest) = body.get(8..)?.split_at_checked(4 * 42)?;
         last = Some((little64(state, 16 * 8)?, little64(state, 7 * 8).filter(|&s| s != 0)));
-        body = &body[8 + 4 * 42..];
+        body = rest;
     }
     last
 }
@@ -269,11 +290,9 @@ struct Space {
 impl Space {
     /// LC_SEGMENT_64. None: refused.
     fn segment(&mut self, body: &[u8]) -> Option<()> {
-        let long = |n: usize| little64(body, 16 + 8 * n);
-        let word = |n: usize| little(body, 48 + 4 * n);
-        let (address, size, offset, bytes) = (long(0)?, long(1)?, long(2)?, long(3)?);
-        let (most, now, sections, flags) = (word(0)?, word(1)?, word(2)?, word(3)?);
-        if offset.checked_add(bytes)? > self.size || (body.len() - 64) / 80 < sections as usize {
+        let (address, size, offset, bytes) = (little64(body, 16)?, little64(body, 24)?, little64(body, 32)?, little64(body, 40)?);
+        let (most, now, sections, flags) = (little(body, 48)?, little(body, 52)?, little(body, 56)?, little(body, 60)?);
+        if offset.checked_add(bytes)? > self.size || body.get(64..)?.len() / 80 < index(sections.into()) {
             return None;
         }
         let at = self.file.checked_add(offset)?;
@@ -290,7 +309,7 @@ impl Space {
                 if flags & 0x10 != 0 && std::mem::replace(&mut self.read_only, true) {
                     return None;
                 }
-                self.map(page_of(start), page_after(end), (at, page_after(at + bytes)), (now, most))?;
+                self.map(page_of(start), page_after(end), (at, page_after(at.checked_add(bytes)?)), (now, most))?;
                 if (start..end).contains(&self.image.entry) {
                     self.started = now & (READ | EXECUTE) == READ | EXECUTE;
                 }
@@ -317,21 +336,19 @@ impl Space {
 
     /// The file's pages first, however many they are, then zeros up to the segment's end.
     fn map(&mut self, start: u64, end: u64, file: (u64, u64), (now, most): (u32, u32)) -> Option<()> {
-        if end < start {
-            return None;
-        }
-        if start == end {
+        let size = end.checked_sub(start)?;
+        if size == 0 {
             return Some(());
         }
-        let filled = file.1 - file.0;
+        let filled = file.1.checked_sub(file.0)?;
         if filled != 0 {
             self.add(Range { start, end: start.checked_add(filled)?, rights: working(now & ALL, most & ALL), file: Some(file.0) })?;
         }
-        if end - start > filled {
+        if size > filled {
             if (now | most) & !(ALL | IS_MASK) != 0 {
                 return None;
             }
-            self.add(Range { start: start + filled, end, rights: working(now & ALL, most & ALL), file: None })?;
+            self.add(Range { start: start.checked_add(filled)?, end, rights: working(now & ALL, most & ALL), file: None })?;
         }
         Some(())
     }
@@ -399,14 +416,14 @@ impl Machine<'_> {
             return Ok(stored.1);
         }
         // (after the file's end its last page has zeros)
-        let from = range.file.map(|f| (f + (at - range.start)) as usize);
+        let from = range.file.and_then(|f| f.checked_add(at.checked_sub(range.start)?)).map(index);
         Ok(from.and_then(|f| self.file.get(f)).copied().unwrap_or(0))
     }
     fn next<const N: usize>(&mut self) -> Result<[u8; N], End> {
         let mut bytes = [0; N];
         for b in &mut bytes {
             *b = self.byte(self.ip, EXECUTE)?;
-            self.ip += 1;
+            self.ip = self.ip.wrapping_add(1);
         }
         Ok(bytes)
     }
@@ -434,7 +451,8 @@ pub fn run(file: &[u8], image: &Image) -> Result<(Vec<u8>, End), Strange> {
 
 /// One instruction; false: a strange one.
 fn step(m: &mut Machine<'_>, out: &mut Vec<u8>) -> Result<bool, End> {
-    match m.next::<1>()?[0] {
+    let [first] = m.next()?;
+    match first {
         // xor r12d, r12d; adc r12d, r12d; mov edi, r12d
         0x45 => match m.next()? {
             [0x31, 0xE4] => m.failed = 0,
@@ -478,7 +496,7 @@ fn step(m: &mut Machine<'_>, out: &mut Vec<u8>) -> Result<bool, End> {
             return Ok(false);
         }
         0x0F => match (m.next()?, m.rax) {
-            ([5], 0x200_0001) => return Err(End::Exit(m.edi as u8)),
+            ([5], 0x200_0001) => return Err(End::Exit(m.edi.to_le_bytes()[0])),
             // write: all of the bytes or EFAULT
             ([5], 0x200_0004) if m.edi == 1 => {
                 let bytes: Result<Vec<u8>, End> = (0..u64::from(m.edx)).map(|n| m.byte(m.rsi.wrapping_add(n), READ)).collect();

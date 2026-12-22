@@ -165,8 +165,8 @@ fn names() -> String {
         let through = vec!["a"; count].join("/");
         o.case(&format!("links-{count}"), ["symlink . a", format!("stat {through}").as_str(), format!("lstat {through}").as_str(), format!("stat {through}/b").as_str()]);
     }
-    let long = "x".repeat(255);
-    o.case("name-255", [format!("mkdir {} 0755", &long[..250]).as_str(), format!("rmdir {}", &long[..250]).as_str()]);
+    let long = "x".repeat(250);
+    o.case("name-255", [format!("mkdir {} 0755", long).as_str(), format!("rmdir {}", long).as_str()]);
     o.0
 }
 
@@ -318,7 +318,7 @@ fn programs() -> String {
             let fd = r.range(3, 7);
             let line = match r.range(0, if plain { 19 } else { 24 }) {
                 0..=2 => {
-                    let mut flags = r.range(0, 2) as u32;
+                    let mut flags = u32::try_from(r.range(0, 2)).unwrap_or(0);
                     for bit in [O_CREAT, O_CREAT, O_TRUNC, O_EXCL, O_APPEND, O_NOFOLLOW, O_NONBLOCK, O_CLOEXEC, O_DIRECTORY, O_SYMLINK] {
                         if plain && bit == O_SYMLINK {
                             continue;

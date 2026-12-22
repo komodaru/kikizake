@@ -6,6 +6,7 @@ use crate::generate::Out;
 const TEXT: u64 = 0x1_0000_0000;
 const DATA: u64 = TEXT + 0x2000;
 const CODE: u64 = 0x1000;
+const CODE_AT: u32 = 0x1000;
 
 /// A step of the program in a file.
 #[derive(Clone, Copy)]
@@ -16,6 +17,28 @@ enum Step {
     Store(u64),
     /// call an address, where a `ret` is
     Call(u64),
+}
+
+/// A length as the files' words have it.
+fn word(bytes: usize) -> u32 {
+    u32::try_from(bytes).unwrap_or(u32::MAX)
+}
+fn index(word: u32) -> usize {
+    usize::try_from(word).unwrap_or(usize::MAX)
+}
+/// Put bytes over those from `at` on; those past the end are left out.
+fn put(b: &mut [u8], at: usize, bytes: &[u8]) {
+    b.iter_mut().skip(at).zip(bytes).for_each(|(to, byte)| *to = *byte);
+}
+/// A command whose cmdsize tells `size`.
+fn told(mut command: Vec<u8>, size: u32) -> Vec<u8> {
+    put(&mut command, 4, &size.to_le_bytes());
+    command
+}
+/// A command whose cmdsize is its size.
+fn sized(command: Vec<u8>) -> Vec<u8> {
+    let size = word(command.len());
+    told(command, size)
 }
 
 /// Ends with exit(which of the writes failed, a bit each, the first the highest).
@@ -65,7 +88,7 @@ impl Segment {
             b.extend(u32::to_le_bytes(word));
         }
         let mut name = [0; 16];
-        name[..self.name.len()].copy_from_slice(self.name.as_bytes());
+        put(&mut name, 0, self.name.as_bytes());
         b.extend(name);
         for long in [self.vm.0, self.vm.1, self.file.0, self.file.1] {
             b.extend(long.to_le_bytes());
@@ -80,16 +103,16 @@ impl Segment {
 /// LC_UNIXTHREAD with one state of `count` words in it.
 fn thread(flavor: u32, count: u32, rip: u64, rsp: u64) -> Vec<u8> {
     let mut b = Vec::new();
-    for word in [5, 16 + 4 * count, flavor, count] {
-        b.extend(word.to_le_bytes());
+    for word in [5, 0, flavor, count] {
+        b.extend(u32::to_le_bytes(word));
     }
     // rax rbx rcx rdx rdi rsi rbp rsp r8..r15 rip rflags cs fs gs
-    let state: Vec<u8> = (0..count.div_ceil(2) as usize).flat_map(|n| match n { 7 => rsp, 16 => rip, _ => 0 }.to_le_bytes()).collect();
-    b.extend(&state[..4 * count as usize]);
-    b
+    let words = |n| { let [a, b, c, d, e, f, g, h] = match n { 7 => rsp, 16 => rip, _ => 0 }.to_le_bytes(); [[a, b, c, d], [e, f, g, h]] };
+    b.extend((0..count.div_ceil(2)).flat_map(words).take(index(count)).flatten());
+    sized(b)
 }
 fn command(id: u32, words: &[u32]) -> Vec<u8> {
-    [id, 8 + 4 * words.len() as u32].iter().chain(words).flat_map(|w| w.to_le_bytes()).collect()
+    sized([id, 0].iter().chain(words).flat_map(|w| w.to_le_bytes()).collect())
 }
 
 /// A thin file.
@@ -135,7 +158,7 @@ impl File {
     }
     fn head(at: usize, value: u32) -> File {
         let mut f = File::plain();
-        f.head[at] = value;
+        f.head.iter_mut().skip(at).take(1).for_each(|field| *field = value);
         f
     }
     fn steps(mut self, steps: &[Step]) -> File {
@@ -155,22 +178,20 @@ impl File {
         let commands = self.commands.concat();
         let [magic, cpu, subtype, kind, flags] = self.head;
         let mut b = Vec::new();
-        let counts = [self.counts.0.unwrap_or(self.commands.len() as u32), self.counts.1.unwrap_or(commands.len() as u32)];
-        for word in [magic, cpu, subtype, kind, counts[0], counts[1], flags, 0] {
+        let (count, size) = (self.counts.0.unwrap_or(word(self.commands.len())), self.counts.1.unwrap_or(word(commands.len())));
+        for word in [magic, cpu, subtype, kind, count, size, flags, 0] {
             b.extend(word.to_le_bytes());
         }
         b.extend(commands);
         b.resize(0x4000, 0);
-        let code = program(&self.steps);
-        b[CODE as usize..CODE as usize + code.len()].copy_from_slice(&code);
-        for (at, first) in [(0x2000, 0xD0), (0x3000, 0xE0)] {
-            for n in 0..0x20 {
-                b[at + n] = first + n as u8 % 16;
-            }
+        put(&mut b, index(CODE_AT), &program(&self.steps));
+        for (at, first) in [(0x2000, 0xD0_u8), (0x3000, 0xE0)] {
+            let row: Vec<u8> = (0..16).map(|n| first | n).collect();
+            put(&mut b, at, &row.repeat(2));
         }
         // (what is called: ret)
-        b[0x2008] = 0xC3;
-        b[0x1FF0] = 0xC3;
+        put(&mut b, 0x2008, &[0xC3]);
+        put(&mut b, 0x1FF0, &[0xC3]);
         b.truncate(self.size);
         b
     }
@@ -179,20 +200,18 @@ impl File {
 /// A fat file of slices: (cputype, cpusubtype, where, the size told, the slice).
 fn fat(magic: u32, count: Option<u32>, slices: &[(u32, u32, u32, Option<u32>, &File)]) -> Vec<u8> {
     let mut b = Vec::new();
-    for word in [magic, count.unwrap_or(slices.len() as u32)] {
+    for word in [magic, count.unwrap_or(word(slices.len()))] {
         b.extend(word.to_be_bytes());
     }
     for (cpu, subtype, at, size, file) in slices {
-        for word in [*cpu, *subtype, *at, size.unwrap_or(file.size as u32), 12] {
-            b.extend(word.to_be_bytes());
+        for field in [*cpu, *subtype, *at, size.unwrap_or(word(file.size)), 12] {
+            b.extend(field.to_be_bytes());
         }
     }
     for (_, _, at, _, file) in slices {
-        let (at, bytes) = (*at as usize, file.bytes());
-        if b.len() < at + bytes.len() {
-            b.resize(at + bytes.len(), 0);
-        }
-        b[at..at + bytes.len()].copy_from_slice(&bytes);
+        let (at, bytes) = (index(*at), file.bytes());
+        b.resize(b.len().max(at.saturating_add(bytes.len())), 0);
+        put(&mut b, at, &bytes);
     }
     b
 }
@@ -232,9 +251,7 @@ pub fn files() -> Vec<(String, Vec<u8>)> {
         add(&format!("commands-size-{size:x}"), File::plain().counts(None, Some(size)));
     }
     for size in [0, 4, 7, 8, 9, 12, 16, 0x1000, u32::MAX] {
-        let mut c = command(0x7777, &[0; 4]);
-        c[4..8].copy_from_slice(&u32::to_le_bytes(size));
-        add(&format!("command-size-{size:x}"), File::extra(c));
+        add(&format!("command-size-{size:x}"), File::extra(told(command(0x7777, &[0; 4]), size)));
     }
     add("command-unknown", File::extra(command(0x7777, &[0; 4])));
     add("command-unknown-required", File::extra(command(0x8000_7777, &[0; 4])));
@@ -260,22 +277,22 @@ pub fn files() -> Vec<(String, Vec<u8>)> {
     for (what, base) in [("text", text()), ("data", data())] {
         let (vm, file) = (base.vm, base.file);
         for (name, changed) in [
-            ("address-uneven", Segment { vm: (vm.0 + 0x10, vm.1), ..base.clone() }),
-            ("address-uneven-below", Segment { vm: (vm.0 - 0x10, vm.1), ..base.clone() }),
+            ("address-uneven", Segment { vm: (vm.0.wrapping_add(0x10), vm.1), ..base.clone() }),
+            ("address-uneven-below", Segment { vm: (vm.0.wrapping_sub(0x10), vm.1), ..base.clone() }),
             ("address-high", Segment { vm: (0x7FFF_FFFF_F000, 0x1000), ..base.clone() }),
             ("address-top", Segment { vm: (0x7FFF_FFE0_0000, 0x1000), ..base.clone() }),
             ("address-beyond", Segment { vm: (0x8000_0000_0000, 0x1000), ..base.clone() }),
             ("address-kernel", Segment { vm: (0xFFFF_FF80_0000_0000, 0x1000), ..base.clone() }),
             ("address-last", Segment { vm: (u64::MAX - 0xFFF, 0x1000), ..base.clone() }),
-            ("size-uneven", Segment { vm: (vm.0, vm.1 - 0x7F0), ..base.clone() }),
+            ("size-uneven", Segment { vm: (vm.0, vm.1.wrapping_sub(0x7F0)), ..base.clone() }),
             ("size-page", Segment { vm: (vm.0, 0x1000), ..base.clone() }),
             ("size-byte", Segment { vm: (vm.0, 1), ..base.clone() }),
             ("size-none", Segment { vm: (vm.0, 0), ..base.clone() }),
             ("size-huge", Segment { vm: (vm.0, u64::MAX), ..base.clone() }),
             ("size-large", Segment { vm: (vm.0, 0x4000_0000), ..base.clone() }),
-            ("file-uneven", Segment { file: (file.0 + 0x10, file.1), ..base.clone() }),
-            ("file-end", Segment { file: (file.0, 0x3020 - file.0), ..base.clone() }),
-            ("file-past-end", Segment { file: (file.0, 0x3021 - file.0), ..base.clone() }),
+            ("file-uneven", Segment { file: (file.0.wrapping_add(0x10), file.1), ..base.clone() }),
+            ("file-end", Segment { file: (file.0, 0x3020_u64.wrapping_sub(file.0)), ..base.clone() }),
+            ("file-past-end", Segment { file: (file.0, 0x3021_u64.wrapping_sub(file.0)), ..base.clone() }),
             ("file-beyond", Segment { file: (0x10_0000, 0x1000), ..base.clone() }),
             ("file-beyond-empty", Segment { file: (0x10_0000, 0), ..base.clone() }),
             ("file-wraps", Segment { file: (0x3000, u64::MAX - 0x2FFF), ..base.clone() }),
@@ -298,12 +315,10 @@ pub fn files() -> Vec<(String, Vec<u8>)> {
     segments("read-only-flag-twice", &[zero(), Segment { flags: 0x10, ..text() }, Segment { flags: 0x10, ..data() }]);
     segments("data-inside-text", &[zero(), text(), Segment { vm: (TEXT + 0x1000, 0x1000), ..data() }]);
     segments("text-over-data", &[zero(), data(), Segment { vm: (TEXT, 0x3000), ..text() }]);
-    for (name, sections, room) in [("one", 1, 80), ("one-less", 1, 79), ("two", 2, 80), ("one-more", 1, 81)] {
+    for (name, sections, size) in [("one", 1, 72 + 80), ("one-less", 1, 72 + 79), ("two", 2, 72 + 80), ("one-more", 1, 72 + 81)] {
         let mut c = Segment { sections, ..data() }.bytes();
-        c.resize(72 + room, 0);
-        let size = c.len() as u32;
-        c[4..8].copy_from_slice(&size.to_le_bytes());
-        add(&format!("sections-{name}"), File::new(vec![zero().bytes(), text().bytes(), c, start()]));
+        c.resize(size, 0);
+        add(&format!("sections-{name}"), File::new(vec![zero().bytes(), text().bytes(), sized(c), start()]));
     }
     let mut segments = |name: &str, list: &[Segment]| add(&format!("segments-{name}"), File::with(list));
     segments("page-zero-to-the-end", &[Segment { vm: (0, 0x7FFF_FFE0_0000), ..zero() }]);
@@ -377,28 +392,23 @@ pub fn files() -> Vec<(String, Vec<u8>)> {
         threads(&format!("state-{flavor}-{count}"), &[thread(flavor, count, TEXT + CODE, 0)]);
     }
     let mut both = thread(4, 42, TEXT + CODE, 0);
-    both.extend(&thread(3, 4, 0, 0)[8..]);
-    let size = both.len() as u32;
-    both[4..8].copy_from_slice(&size.to_le_bytes());
-    threads("two-states", &[both.clone()]);
-    both.truncate(both.len() - 4);
-    both[4..8].copy_from_slice(&(size - 4).to_le_bytes());
-    threads("state-cut", &[both]);
+    both.extend(thread(3, 4, 0, 0).iter().skip(8));
+    threads("two-states", &[sized(both.clone())]);
+    both.truncate(both.len().saturating_sub(4));
+    threads("state-cut", &[sized(both)]);
     for (name, first, second) in [("last-good", (TEXT, 0), (TEXT + CODE, 0)), ("last-bad", (TEXT + CODE, 0), (DATA, 0)), ("last-zero", (TEXT + CODE, 0), (0, 0)), ("stack-first", (TEXT + CODE, 0x7000_0000), (TEXT + CODE, 0)), ("stack-last", (TEXT + CODE, 0), (TEXT + CODE, 0x7000_0000))] {
         let mut c = thread(4, 42, first.0, first.1);
-        c.extend(&thread(4, 42, second.0, second.1)[8..]);
-        let size = c.len() as u32;
-        c[4..8].copy_from_slice(&size.to_le_bytes());
-        threads(&format!("states-{name}"), &[c]);
+        c.extend(thread(4, 42, second.0, second.1).iter().skip(8));
+        threads(&format!("states-{name}"), &[sized(c)]);
     }
     threads("state-none", &[command(5, &[])]);
     threads("state-half", &[command(5, &[4])]);
     for (name, rsp) in [("data", DATA + 0x2000), ("uneven", DATA + 0x2003), ("nowhere", 0x7000_0000), ("beyond", 0x8000_0000_0000)] {
         threads(&format!("stack-{name}"), &[thread(4, 42, TEXT + CODE, rsp)]);
     }
-    threads("main", &[command(0x8000_0028, &[CODE as u32, 0, 0, 0])]);
-    threads("main-and-thread", &[command(0x8000_0028, &[CODE as u32, 0, 0, 0]), start()]);
-    threads("thread-and-main", &[start(), command(0x8000_0028, &[CODE as u32, 0, 0, 0])]);
+    threads("main", &[command(0x8000_0028, &[CODE_AT, 0, 0, 0])]);
+    threads("main-and-thread", &[command(0x8000_0028, &[CODE_AT, 0, 0, 0]), start()]);
+    threads("thread-and-main", &[start(), command(0x8000_0028, &[CODE_AT, 0, 0, 0])]);
     add("start-first", File::new(vec![start(), zero().bytes(), text().bytes(), data().bytes()]));
     // other commands the kernel reads
     let mut extra = |name: &str, c: Vec<u8>| add(&format!("with-{name}"), File::extra(c));
@@ -453,7 +463,7 @@ pub fn files() -> Vec<(String, Vec<u8>)> {
     high.head[2] = 8;
     const X: u32 = 0x0100_0007;
     const FAT: u32 = 0xCAFE_BABE;
-    let last = 0x4000 + plain.size as u32;
+    let last = word(plain.size).saturating_add(0x4000);
     for (name, bytes) in [
         ("one", fat(FAT, None, &[(X, 3, 0x4000, None, &plain)])),
         ("arm-first", fat(FAT, None, &[(0x0100_000C, 0, 0x4000, None, &arm), (X, 3, 0x8000, None, &plain)])),
@@ -498,7 +508,7 @@ pub fn files() -> Vec<(String, Vec<u8>)> {
     }
     all.push(("fat-in-fat".into(), {
         let inner = fat(FAT, None, &[(X, 3, 0x4000, None, &plain)]);
-        let mut outer = fat(FAT, None, &[(X, 3, 0x4000, Some(inner.len() as u32), &File::plain().size(0))]);
+        let mut outer = fat(FAT, None, &[(X, 3, 0x4000, Some(word(inner.len())), &File::plain().size(0))]);
         outer.resize(0x4000, 0);
         outer.extend(inner);
         outer
@@ -511,17 +521,23 @@ pub fn loads() -> String {
     let mut o = Out::new("loads");
     for (name, bytes) in files() {
         let mut lines = vec![format!("file {}", bytes.len())];
-        let mut at = 0;
-        while let Some(skip) = bytes[at..].iter().position(|&b| b != 0) {
-            let from = at + skip;
+        let (mut at, mut rest) = (0_usize, bytes.as_slice());
+        while let Some(skip) = rest.iter().position(|&b| b != 0) {
+            let run = rest.get(skip..).unwrap_or_default();
             // (a run goes on over up to three 0 bytes, and is a line of 64 at most)
-            let end = (from + 1..bytes.len().min(from + 64)).filter(|&n| bytes[n] != 0).take_while({
-                let mut last = from;
-                move |&n| { let near = n - last <= 4; last = n; near }
-            }).last().map_or(from + 1, |n| n + 1);
-            let hex: String = bytes[from..end].iter().map(|b| format!("{b:02x}")).collect();
-            lines.push(format!("at {from} {hex}"));
-            at = end;
+            let mut size = 0_usize;
+            for (through, _) in (1_usize..).zip(run).take(64).filter(|(_, b)| **b != 0) {
+                if through.saturating_sub(size) > 4 {
+                    break;
+                }
+                size = through;
+            }
+            let (shown, left) = run.split_at_checked(size).unwrap_or((run, &[]));
+            let hex: String = shown.iter().map(|b| format!("{b:02x}")).collect();
+            at = at.saturating_add(skip);
+            lines.push(format!("at {at} {hex}"));
+            at = at.saturating_add(size);
+            rest = left;
         }
         lines.push("run".into());
         o.case(&name, lines.iter().map(String::as_str));

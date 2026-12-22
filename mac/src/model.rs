@@ -7,24 +7,47 @@ use std::collections::BTreeMap;
 
 /// xnu bsd/sys/errno.h, the errors these calls give.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-#[repr(u8)]
 pub enum Errno {
-    Perm = 1,
-    NoEnt = 2,
-    NxIo = 6,
-    BadF = 9,
-    Acces = 13,
-    Exist = 17,
-    NotDir = 20,
-    IsDir = 21,
-    Inval = 22,
-    MFile = 24,
-    NotTty = 25,
-    SPipe = 29,
-    Again = 35,
-    Loop = 62,
-    NotEmpty = 66,
-    Overflow = 84,
+    Perm,
+    NoEnt,
+    NxIo,
+    BadF,
+    Acces,
+    Exist,
+    NotDir,
+    IsDir,
+    Inval,
+    MFile,
+    NotTty,
+    SPipe,
+    Again,
+    Loop,
+    NotEmpty,
+    Overflow,
+}
+
+impl Errno {
+    /// Its number in errno.h.
+    pub const fn number(self) -> u8 {
+        match self {
+            Errno::Perm => 1,
+            Errno::NoEnt => 2,
+            Errno::NxIo => 6,
+            Errno::BadF => 9,
+            Errno::Acces => 13,
+            Errno::Exist => 17,
+            Errno::NotDir => 20,
+            Errno::IsDir => 21,
+            Errno::Inval => 22,
+            Errno::MFile => 24,
+            Errno::NotTty => 25,
+            Errno::SPipe => 29,
+            Errno::Again => 35,
+            Errno::Loop => 62,
+            Errno::NotEmpty => 66,
+            Errno::Overflow => 84,
+        }
+    }
 }
 
 /// A result, or the error of a call.
@@ -151,6 +174,38 @@ struct Found {
     slash: bool,
 }
 
+/// The nodes made so far, the root first. An id is only made by `add`, and no node is ever
+/// taken out, so every id has its node.
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct Nodes {
+    root: Node,
+    others: Vec<Node>,
+}
+
+impl Nodes {
+    fn get(&self, id: NodeId) -> &Node {
+        id.0.checked_sub(1).and_then(|at| self.others.get(at)).unwrap_or(&self.root)
+    }
+    fn get_mut(&mut self, id: NodeId) -> &mut Node {
+        id.0.checked_sub(1).and_then(|at| self.others.get_mut(at)).unwrap_or(&mut self.root)
+    }
+    fn add(&mut self, node: Node) -> NodeId {
+        self.others.push(node);
+        NodeId(self.others.len())
+    }
+    fn iter(&self) -> impl Iterator<Item = (NodeId, &Node)> {
+        std::iter::once(&self.root).chain(&self.others).enumerate().map(|(at, node)| (NodeId(at), node))
+    }
+}
+
+/// A length as st_size and as an offset have it.
+fn length(bytes: usize) -> u64 {
+    u64::try_from(bytes).unwrap_or(u64::MAX)
+}
+fn distance(bytes: usize) -> i64 {
+    i64::try_from(bytes).unwrap_or(i64::MAX)
+}
+
 /// What a stat shows: the mode with its type, the link count, the size.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Stat {
@@ -193,7 +248,7 @@ fn owner_may(mode: u16, want: u16) -> bool {
 /// The system as one case sees it: a volume, and the process's directory, mask and descriptors.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct System {
-    nodes: Vec<Node>,
+    nodes: Nodes,
     pipes: Vec<Vec<u8>>,
     descriptions: Vec<Description>,
     descriptors: BTreeMap<usize, Descriptor>,
@@ -216,11 +271,11 @@ impl System {
     /// An empty directory of mode 0700 is the current one; descriptors 0 to 2 are taken.
     pub fn new() -> System {
         let root = Node { body: Body::Directory { entries: BTreeMap::new(), parent: ROOT }, mode: 0o700, names: 1 };
-        System { nodes: vec![root], pipes: Vec::new(), descriptions: Vec::new(), descriptors: BTreeMap::new(), current: ROOT, mask: 0o022 }
+        System { nodes: Nodes { root, others: Vec::new() }, pipes: Vec::new(), descriptions: Vec::new(), descriptors: BTreeMap::new(), current: ROOT, mask: 0o022 }
     }
 
     fn node(&self, id: NodeId) -> &Node {
-        &self.nodes[id.0]
+        self.nodes.get(id)
     }
     fn permits(&self, id: NodeId, want: u16) -> Answer<()> {
         // (every node belongs to the process's user)
@@ -236,12 +291,12 @@ impl System {
         matches!(self.node(id).body, Body::Directory { .. })
     }
     fn enter(&mut self, parent: NodeId, name: Name, node: NodeId) {
-        if let Body::Directory { entries, .. } = &mut self.nodes[parent.0].body {
+        if let Body::Directory { entries, .. } = &mut self.nodes.get_mut(parent).body {
             entries.insert(name, node);
         }
     }
     fn remove(&mut self, parent: NodeId, name: &Name) {
-        if let Body::Directory { entries, .. } = &mut self.nodes[parent.0].body {
+        if let Body::Directory { entries, .. } = &mut self.nodes.get_mut(parent).body {
             entries.remove(name);
         }
     }
@@ -286,10 +341,7 @@ impl System {
             if let Body::Link(to) = &self.node(id).body
                 && (!is_last || slash || follow)
             {
-                links += 1;
-                if links > SYMLINKS_MAX {
-                    return Err(Errno::Loop);
-                }
+                links = Some(links).filter(|&n: &usize| n < SYMLINKS_MAX).and_then(|n| n.checked_add(1)).ok_or(Errno::Loop)?;
                 if to.is_empty() {
                     return Err(Errno::NoEnt);
                 }
@@ -321,8 +373,7 @@ impl System {
             return Err(Errno::NoEnt);
         }
         self.permits(at.parent, WRITE)?;
-        let id = NodeId(self.nodes.len());
-        self.nodes.push(Node { body, mode, names: 1 });
+        let id = self.nodes.add(Node { body, mode, names: 1 });
         self.enter(at.parent, name.clone(), id);
         Ok(id)
     }
@@ -342,7 +393,7 @@ impl System {
     }
     fn description(&mut self, fd: i64) -> Answer<&mut Description> {
         let d = self.descriptor(fd)?;
-        Ok(&mut self.descriptions[d.description.0])
+        self.descriptions.get_mut(d.description.0).ok_or(Errno::BadF)
     }
 
     /// open(2)
@@ -376,7 +427,7 @@ impl System {
                 self.permits(id, read | if write { WRITE } else { 0 })?;
                 if flags & flag::TRUNC != 0 {
                     shown |= flag::WAS_WRITTEN;
-                    if let Body::File(data) = &mut self.nodes[id.0].body {
+                    if let Body::File(data) = &mut self.nodes.get_mut(id).body {
                         data.clear();
                     }
                 }
@@ -389,8 +440,8 @@ impl System {
 
     /// close(2)
     pub fn close(&mut self, fd: i64) -> Answer<()> {
-        let d = self.descriptor(fd)?;
-        self.descriptions[d.description.0].holders -= 1;
+        let description = self.description(fd)?;
+        description.holders = description.holders.saturating_sub(1);
         self.descriptors.retain(|&n, _| usize::try_from(fd) != Ok(n));
         Ok(())
     }
@@ -402,25 +453,21 @@ impl System {
                 Body::Directory { .. } => Err(Errno::IsDir),
                 Body::Link(_) => Err(Errno::Perm),
             },
-            Target::PipeRead(p) | Target::PipeWrite(p) => Ok(&self.pipes[p]),
+            Target::PipeRead(p) | Target::PipeWrite(p) => self.pipes.get(p).map(Vec::as_slice).ok_or(Errno::BadF),
         }
     }
     fn at(&self, target: Target, offset: i64, count: usize) -> Answer<Vec<u8>> {
-        let data = self.content(target)?;
-        let from = usize::try_from(offset).unwrap_or(usize::MAX).min(data.len());
-        Ok(data[from..data.len().min(from.saturating_add(count))].to_vec())
+        let from = usize::try_from(offset).unwrap_or(usize::MAX);
+        Ok(self.content(target)?.iter().skip(from).take(count).copied().collect())
     }
     fn put(&mut self, target: Target, offset: i64, bytes: &[u8]) -> Answer<()> {
         self.content(target)?;
-        let from = usize::try_from(offset).map_err(|_| Errno::Inval)?;
+        let from = usize::try_from(offset).ok().ok_or(Errno::Inval)?;
         if let (Target::Node(id), false) = (target, bytes.is_empty())
-            && let Body::File(data) = &mut self.nodes[id.0].body
+            && let Body::File(data) = &mut self.nodes.get_mut(id).body
         {
-            let end = from + bytes.len();
-            if data.len() < end {
-                data.resize(end, 0);
-            }
-            data[from..end].copy_from_slice(bytes);
+            data.resize(data.len().max(from.checked_add(bytes.len()).ok_or(Errno::Overflow)?), 0);
+            data.iter_mut().skip(from).zip(bytes).for_each(|(to, byte)| *to = *byte);
         }
         Ok(())
     }
@@ -433,14 +480,14 @@ impl System {
         }
         if let Target::PipeRead(p) = d.target {
             let writers = self.descriptions.iter().any(|w| w.target == Target::PipeWrite(p) && w.holders > 0);
-            let pipe = &mut self.pipes[p];
+            let pipe = self.pipes.get_mut(p).ok_or(Errno::BadF)?;
             if pipe.is_empty() && writers && count > 0 {
                 return Err(Errno::Again);
             }
             return Ok(pipe.drain(..count.min(pipe.len())).collect());
         }
         let got = self.at(d.target, d.offset, count)?;
-        self.description(fd)?.offset += got.len() as i64;
+        self.description(fd)?.offset = d.offset.checked_add(distance(got.len())).ok_or(Errno::Overflow)?;
         Ok(got)
     }
 
@@ -451,12 +498,12 @@ impl System {
             return Err(Errno::BadF);
         }
         if let Target::PipeWrite(p) = d.target {
-            self.pipes[p].extend_from_slice(bytes);
+            self.pipes.get_mut(p).ok_or(Errno::BadF)?.extend_from_slice(bytes);
         } else {
-            let end = self.content(d.target)?.len() as i64;
+            let end = distance(self.content(d.target)?.len());
             let from = if d.flags & flag::APPEND != 0 && !bytes.is_empty() { end } else { d.offset };
             self.put(d.target, from, bytes)?;
-            self.description(fd)?.offset = from + bytes.len() as i64;
+            self.description(fd)?.offset = from.checked_add(distance(bytes.len())).ok_or(Errno::Overflow)?;
         }
         if !bytes.is_empty() {
             self.description(fd)?.flags |= flag::WAS_WRITTEN;
@@ -500,7 +547,7 @@ impl System {
     pub fn lseek(&mut self, fd: i64, offset: i64, whence: i64) -> Answer<i64> {
         let d = self.description(fd)?.clone();
         let Target::Node(id) = d.target else { return Err(Errno::SPipe) };
-        let size = i64::try_from(self.show(id).size).map_err(|_| Errno::Overflow)?;
+        let size = i64::try_from(self.show(id).size).ok().ok_or(Errno::Overflow)?;
         let holes = if self.is_directory(id) { None } else { Some(size) };
         let to = sought(d.offset, size, holes, offset, whence)?;
         self.description(fd)?.offset = to;
@@ -508,8 +555,8 @@ impl System {
     }
 
     fn resize(&mut self, id: NodeId, size: i64) -> Answer<()> {
-        let size = usize::try_from(size).map_err(|_| Errno::Inval)?;
-        if let Body::File(data) = &mut self.nodes[id.0].body {
+        let size = usize::try_from(size).ok().ok_or(Errno::Inval)?;
+        if let Body::File(data) = &mut self.nodes.get_mut(id).body {
             data.resize(size, 0);
         }
         Ok(())
@@ -542,11 +589,11 @@ impl System {
     fn show(&self, id: NodeId) -> Stat {
         let node = self.node(id);
         match &node.body {
-            Body::File(data) => Stat { mode: 0o100_000 | node.mode, links: u64::from(node.names), size: data.len() as u64 },
-            Body::Link(to) => Stat { mode: 0o120_000 | node.mode, links: u64::from(node.names), size: to.len() as u64 },
+            Body::File(data) => Stat { mode: 0o100_000 | node.mode, links: u64::from(node.names), size: length(data.len()) },
+            Body::Link(to) => Stat { mode: 0o120_000 | node.mode, links: u64::from(node.names), size: length(to.len()) },
             Body::Directory { entries, .. } => {
-                let n = entries.len() as u64;
-                Stat { mode: 0o040_000 | node.mode, links: 2 + n, size: 64 + 32 * n }
+                let n = length(entries.len());
+                Stat { mode: 0o040_000 | node.mode, links: n.saturating_add(2), size: n.saturating_mul(32).saturating_add(64) }
             }
         }
     }
@@ -558,7 +605,7 @@ impl System {
     pub fn fstat(&mut self, fd: i64) -> Answer<Stat> {
         match self.description(fd)?.target {
             Target::Node(id) => Ok(self.show(id)),
-            Target::PipeRead(p) | Target::PipeWrite(p) => Ok(Stat { mode: 0o010_660, links: 0, size: self.pipes[p].len() as u64 }),
+            pipe @ (Target::PipeRead(_) | Target::PipeWrite(_)) => Ok(Stat { mode: 0o010_660, links: 0, size: length(self.content(pipe)?.len()) }),
         }
     }
 
@@ -571,7 +618,9 @@ impl System {
         Ok(to)
     }
     fn share(&mut self, d: Descriptor, to: usize, close_on_exec: bool) {
-        self.descriptions[d.description.0].holders += 1;
+        if let Some(description) = self.descriptions.get_mut(d.description.0) {
+            description.holders = description.holders.saturating_add(1);
+        }
         self.descriptors.insert(to, Descriptor { description: d.description, close_on_exec });
     }
     /// dup2(2)
@@ -590,7 +639,7 @@ impl System {
     pub fn fcntl(&mut self, fd: i64, command: i64, value: i64) -> Answer<i64> {
         let d = self.descriptor(fd)?;
         match command {
-            0 | 67 => Ok(self.dup(fd, value, command == 67)? as i64),
+            0 | 67 => Ok(distance(self.dup(fd, value, command == 67)?)),
             1 => Ok(i64::from(d.close_on_exec)),
             2 => {
                 for (&n, d) in &mut self.descriptors {
@@ -602,8 +651,10 @@ impl System {
             }
             3 => Ok(i64::from(self.description(fd)?.flags)),
             4 => {
+                // (the value is an int)
+                let [a, b, c, e, ..] = value.to_le_bytes();
                 let d = self.description(fd)?;
-                d.flags = with_settable(d.flags, value as u32);
+                d.flags = with_settable(d.flags, u32::from_le_bytes([a, b, c, e]));
                 Ok(0)
             }
             // (an unknown command goes to the file system; a pipe has none)
@@ -616,7 +667,7 @@ impl System {
     /// pipe(2): the ends for reading and for writing
     pub fn pipe(&mut self) -> Answer<(usize, usize)> {
         let read = self.lowest(0)?;
-        let write = self.lowest(read + 1)?;
+        let write = self.lowest(read.saturating_add(1))?;
         let p = self.pipes.len();
         self.pipes.push(Vec::new());
         self.describe(read, Target::PipeRead(p), 0);
@@ -643,13 +694,13 @@ impl System {
         if mode & 0o2000 != 0 {
             return Err(Errno::Perm);
         }
-        self.nodes[id.0].mode = mode & 0o7777;
+        self.nodes.get_mut(id).mode = mode & 0o7777;
         Ok(())
     }
     /// access(2)
     pub fn access(&self, path: &str, want: i64) -> Answer<()> {
         let id = self.existing(path, true)?;
-        self.permits(id, u16::try_from(want & 7).map_err(|_| Errno::Inval)?)
+        self.permits(id, u16::try_from(want & 7).ok().ok_or(Errno::Inval)?)
     }
     /// mkdir(2)
     pub fn mkdir(&mut self, path: &str, mode: u16) -> Answer<()> {
@@ -696,7 +747,8 @@ impl System {
         self.permits(found.parent, WRITE)?;
         if let Last::Named(name) = found.last {
             self.enter(found.parent, name, id);
-            self.nodes[id.0].names += 1;
+            let names = &mut self.nodes.get_mut(id).names;
+            *names = names.saturating_add(1);
         }
         Ok(())
     }
@@ -710,7 +762,8 @@ impl System {
         }
         self.permits(found.parent, WRITE)?;
         self.remove(found.parent, &name);
-        self.nodes[id.0].names -= 1;
+        let names = &mut self.nodes.get_mut(id).names;
+        *names = names.saturating_sub(1);
         Ok(())
     }
     /// rmdir(2)
@@ -729,7 +782,7 @@ impl System {
             return Err(Errno::NotEmpty);
         }
         self.remove(found.parent, &name);
-        self.nodes[id.0].names = 0;
+        self.nodes.get_mut(id).names = 0;
         Ok(())
     }
 
@@ -792,11 +845,12 @@ impl System {
             if self.entries(over).is_ok_and(|(entries, _)| !entries.is_empty()) {
                 return Err(Errno::NotEmpty);
             }
-            self.nodes[over.0].names -= 1;
+            let names = &mut self.nodes.get_mut(over).names;
+            *names = names.saturating_sub(1);
         }
         self.remove(source.parent, old);
         self.enter(target.parent, new.clone(), id);
-        if let Body::Directory { parent, .. } = &mut self.nodes[id.0].body {
+        if let Body::Directory { parent, .. } = &mut self.nodes.get_mut(id).body {
             *parent = target.parent;
         }
         Ok(())
@@ -804,26 +858,28 @@ impl System {
 
     /// What must hold between the parts after every call; the first thing that does not.
     pub fn audit(&self) -> Result<(), String> {
-        let mut names = vec![0_u16; self.nodes.len()];
-        names[ROOT.0] = 1;
-        for (at, node) in self.nodes.iter().enumerate() {
+        let mut names = BTreeMap::from([(ROOT, 1_u16)]);
+        for (id, node) in self.nodes.iter() {
+            let at = id.0;
             let Body::Directory { entries, parent } = &node.body else { continue };
             if node.names == 0 && !entries.is_empty() {
                 return Err(format!("the removed directory {at} has entries"));
             }
-            if node.names > 0 && !self.within(NodeId(at), ROOT) {
+            if node.names > 0 && !self.within(id, ROOT) {
                 return Err(format!("the directory {at} is not below the root"));
             }
-            if node.names > 0 && at != ROOT.0 && !self.entries(*parent).is_ok_and(|(e, _)| e.values().any(|n| n.0 == at)) {
+            if node.names > 0 && id != ROOT && !self.entries(*parent).is_ok_and(|(e, _)| e.values().any(|&n| n == id)) {
                 return Err(format!("the parent of the directory {at} does not hold it"));
             }
-            for id in entries.values() {
-                names[id.0] += 1;
+            for &held in entries.values() {
+                let count = names.entry(held).or_default();
+                *count = count.saturating_add(1);
             }
         }
-        for (at, node) in self.nodes.iter().enumerate() {
-            if node.names != names[at] {
-                return Err(format!("the node {at} counts {} names and has {}", node.names, names[at]));
+        for (id, node) in self.nodes.iter() {
+            let held = names.get(&id).copied().unwrap_or(0);
+            if node.names != held {
+                return Err(format!("the node {} counts {} names and has {held}", id.0, node.names));
             }
         }
         for (at, d) in self.descriptions.iter().enumerate() {

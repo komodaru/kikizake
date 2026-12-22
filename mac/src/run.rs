@@ -9,16 +9,16 @@ pub struct BadLine(pub usize);
 /// A number as the case files write it: decimal, 0x hexadecimal or 0 octal, with a sign.
 fn number(word: &str) -> Option<i64> {
     let (minus, digits) = word.strip_prefix('-').map_or((false, word), |d| (true, d));
-    let (digits, base) = match digits.strip_prefix("0x") {
-        Some(hex) => (hex, 16),
-        None if digits.len() > 1 && digits.starts_with('0') => (&digits[1..], 8),
-        None => (digits, 10),
+    let (digits, base) = match (digits.strip_prefix("0x"), digits.strip_prefix('0')) {
+        (Some(hex), _) => (hex, 16),
+        (None, Some(octal)) if !octal.is_empty() => (octal, 8),
+        (None, _) => (digits, 10),
     };
     if digits.starts_with(['+', '-']) {
         return None;
     }
     let value = i64::from_str_radix(digits, base).ok()?;
-    Some(if minus { -value } else { value })
+    if minus { value.checked_neg() } else { Some(value) }
 }
 
 /// The empty word is written ''.
@@ -120,7 +120,7 @@ pub fn execute(file: &[u8]) -> Option<String> {
 pub fn suite(cases: &str) -> Result<String, BadLine> {
     let mut out = String::new();
     let (mut system, mut file) = (System::new(), Vec::new());
-    for (at, line) in cases.lines().enumerate() {
+    for (at, line) in (1..).zip(cases.lines()) {
         let words: Vec<&str> = line.split_ascii_whitespace().collect();
         match words.as_slice() {
             [] => {}
@@ -131,11 +131,11 @@ pub fn suite(cases: &str) -> Result<String, BadLine> {
                 out.push_str(&format!("case {name}\n"));
             }
             ["end"] => out.push_str("end\n"),
-            ["file" | "at", ..] => fill(&mut file, &words).ok_or(BadLine(at + 1))?,
-            ["run"] => out.push_str(&format!("run {}\n", execute(&file).ok_or(BadLine(at + 1))?)),
-            [name, ..] => match call(&mut system, &words).ok_or(BadLine(at + 1))? {
+            ["file" | "at", ..] => fill(&mut file, &words).ok_or(BadLine(at))?,
+            ["run"] => out.push_str(&format!("run {}\n", execute(&file).ok_or(BadLine(at))?)),
+            [name, ..] => match call(&mut system, &words).ok_or(BadLine(at))? {
                 Ok(answer) => out.push_str(&format!("{name} {answer}\n")),
-                Err(error) => out.push_str(&format!("{name} errno {}\n", error as u8)),
+                Err(error) => out.push_str(&format!("{name} errno {}\n", error.number())),
             },
         }
     }
