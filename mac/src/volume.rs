@@ -249,6 +249,9 @@ pub(crate) fn memory() -> String {
     // (MAP_SHARED 1, MAP_PRIVATE 2, MAP_FIXED 0x10, MAP_ANON 0x1000; the file has three pages, the
     // last of one byte)
     let file = |flags: &str| [owned(&["open a 0x202 0644", "write 3 A", "pwrite 3 B 4096", "pwrite 3 C 8192", "close 3"]), vec![format!("open a {flags} 0")]].concat();
+    // (another file for the calls that copy between a file and the region: a read of a file into a
+    // mapping of the same page of it never returns on macOS, and cannot be killed)
+    let two = || [file("2"), owned(&["open b 0x202 0644", "write 4 abcdef", "pwrite 4 g 4096", "pwrite 4 h 8192"])].concat();
     for prot in 0..8 {
         for flags in [0x1012, 0x1011, 0x1010, 0x1013, 0x1002, 0x1001, 0x12, 0x11, 0x10, 0x13, 0x2, 0x1] {
             for (mode, access) in [("read", "0"), ("write", "1"), ("both", "2")] {
@@ -318,33 +321,34 @@ pub(crate) fn memory() -> String {
     }
     // a file and its mappings, and the end of the file
     let steps = [
-        "fill 3 0 5 4096", "spill 3 0 5 100", "pwrite 3 Z 0", "ftruncate 3 1", "ftruncate 3 0", "ftruncate 3 20000", "unlink a", "close 3", "msync 0 16384 0x10", "munmap 0 4096", "fill 3 4095 2 0", "spill 3 12287 2 0",
-        "fill 3 16000 1000 0", "spill 3 16000 1000 0", "fill 3 12000 1000 0", "spill 3 12000 1000 0", "fill 3 12000 1000 9000", "spill 9 40960 5 0", "fill 3 40960 0 0", "fill 3 0 5 -1", "mprotect 0 16384 1", "mprotect 0 16384 0",
+        "fill 4 0 5 4096", "spill 4 0 5 100", "pwrite 3 Z 0", "ftruncate 3 1", "ftruncate 3 0", "ftruncate 3 20000", "unlink a", "close 3", "msync 0 16384 0x10", "munmap 0 4096", "fill 4 4095 2 0", "spill 4 12287 2 0",
+        "fill 4 16000 1000 0", "spill 4 16000 1000 0", "fill 4 12000 1000 0", "spill 4 12000 1000 0", "fill 4 12000 1000 9000", "spill 9 40960 5 0", "fill 4 40960 0 0", "fill 4 0 5 -1", "mprotect 0 16384 1", "mprotect 0 16384 0",
     ];
     for shared in ["0x11", "0x12"] {
         for first in steps {
             // (pages writes to every page it can: a private one is a copy from then on)
-            put(&mut o, &format!("untouched-{shared}-{first}").replace(' ', "."), &[file("2"), vec![format!("mmap 0 16384 1 {shared} 3 0")], owned(&["pages", first, "pages", "mprotect 0 16384 3", "pwrite 3 Y 1", "pwrite 3 Y 4096", "pages", "pwrite 3 X 4096", "pages"])].concat());
-            put(&mut o, &format!("unseen-{shared}-{first}").replace(' ', "."), &[file("2"), vec![format!("mmap 0 16384 1 {shared} 3 0")], owned(&[first, "pages", "pwrite 3 W 4096", "pages", "ftruncate 3 0", "pages", "pwrite 3 VVV 8191", "pages"])].concat());
+            put(&mut o, &format!("untouched-{shared}-{first}").replace(' ', "."), &[two(), vec![format!("mmap 0 16384 1 {shared} 3 0")], owned(&["pages", first, "pages", "mprotect 0 16384 3", "pwrite 3 Y 1", "pwrite 3 Y 4096", "pages", "pwrite 3 X 4096", "pages"])].concat());
+            put(&mut o, &format!("unseen-{shared}-{first}").replace(' ', "."), &[two(), vec![format!("mmap 0 16384 1 {shared} 3 0")], owned(&[first, "pages", "pwrite 3 W 4096", "pages", "ftruncate 3 0", "pages", "pwrite 3 VVV 8191", "pages"])].concat());
             for second in steps {
-                put(&mut o, &format!("file-{shared}-{first}-{second}").replace(' ', "."), &[file("2"), vec![format!("mmap 0 16384 3 {shared} 3 0")], owned(&["pages", first, "pages", second, "pages", "stat a", "pread 3 1 0"])].concat());
+                put(&mut o, &format!("file-{shared}-{first}-{second}").replace(' ', "."), &[two(), vec![format!("mmap 0 16384 3 {shared} 3 0")], owned(&["pages", first, "pages", second, "pages", "stat a", "pread 3 8 0", "stat b", "pread 4 8 0"])].concat());
             }
         }
     }
     let mut r = XorShift32::new(0x6d61_6334);
     for n in 0..400 {
-        let mut lines = file("2");
+        let mut lines = two();
         for _ in 0..12 {
-            let (at, size) = (r.range(0, 12) * 4096, r.range(1, 5) * 4096);
+            let mut pages = |from, to| r.range(from, to).saturating_mul(4096);
+            let (at, size) = (pages(0, 12), pages(1, 5));
             let prot = r.pick(&[0, 1, 3, 3, 3, 5, 7]);
             lines.push(match r.range(0, 9) {
                 0..=2 => format!("mmap {at} {size} {prot} 0x1012 -1 0"),
-                3 => format!("mmap {at} {size} {prot} 0x12 3 {}", r.range(0, 2) * 4096),
-                4 => format!("mmap {at} {size} {prot} 0x11 3 {}", r.range(0, 2) * 4096),
+                3 => format!("mmap {at} {size} {prot} 0x12 3 {}", r.range(0, 2).saturating_mul(4096)),
+                4 => format!("mmap {at} {size} {prot} 0x11 3 {}", r.range(0, 2).saturating_mul(4096)),
                 5 => format!("munmap {at} {size}"),
                 6 => format!("mprotect {at} {size} {prot}"),
-                7 => format!("fill 3 {} {} {}", at + r.range(0, 4095), r.range(1, 4096), r.range(0, 8192)),
-                8 => format!("spill 3 {} {} {}", at + r.range(0, 4095), r.range(1, 4096), r.range(0, 8192)),
+                7 => format!("fill 4 {} {} {}", at.saturating_add(r.range(0, 4095)), r.range(1, 4096), r.range(0, 8192)),
+                8 => format!("spill 4 {} {} {}", at.saturating_add(r.range(0, 4095)), r.range(1, 4096), r.range(0, 8192)),
                 _ => format!("ftruncate 3 {}", r.pick(&[0, 1, 4096, 4097, 9000, 16384])),
             });
             lines.push("pages".to_owned());

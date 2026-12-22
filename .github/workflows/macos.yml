@@ -37,7 +37,15 @@ jobs:
             mkdir -p "ref/$n"
             st=0
             SECONDS=0
-            perl -e 'alarm 120; exec @ARGV' "$x" > "ref/$n/stdout.txt" || st=$?
+            # (a call that never returns inside the kernel cannot be killed: it is left behind)
+            "$x" > "ref/$n/stdout.txt" & pid=$!
+            while kill -0 $pid 2> /dev/null && [ $SECONDS -lt 120 ]; do sleep 1; done
+            if kill -0 $pid 2> /dev/null; then
+              kill -9 $pid; st=stuck
+              echo "$n: stuck after $(grep '^case' "ref/$n/stdout.txt" | tail -1)"
+            else
+              wait $pid || st=$?
+            fi
             echo $st > "ref/$n/exit"
             echo "$n: exit $st, $(wc -l < "ref/$n/stdout.txt") lines, $SECONDS s"
           done
@@ -49,6 +57,7 @@ jobs:
           for n in $(ls ref); do shasum -a 256 < "mac/cases/$n.txt" | cut -d' ' -f1 > "ref/$n/cases.sha256"; done
       - name: Run again, for what differs between two runs
         run: |
+          if grep -l stuck ref/*/exit; then exit 1; fi
           for x in exe/*; do
             n=$(basename "$x"); n=${n#kikizake_}
             mkdir -p "again/$n"
