@@ -46,34 +46,9 @@ void entry(void) {
     static const DWORD KIND[4] = {0x00030101, 0x00030803, ARGB, 0x0034400d};
     out = GetStdHandle(STD_OUTPUT_HANDLE);
     token = gp_start();
-    for (i = 0; i < 4; i++) { int a; say("limit"); 
-        a = limit(0, 1, KIND[i]); say_words((DWORD*)&a, 1); a = limit(1, 1, KIND[i]); say_words((DWORD*)&a, 1);
-        a = limit(0, 2, KIND[i]); say_words((DWORD*)&a, 1); a = limit(1, 1000, KIND[i]); say_words((DWORD*)&a, 1);
-        a = limit(1, 0x8000, KIND[i]); say_words((DWORD*)&a, 1); a = limit(0, 0x8000, KIND[i]); say_words((DWORD*)&a, 1); end_line(); gp_flush(); }
-    for (i = 0; i < 15; i++) { sep("sep", (int)i); sep("sep8", (int)i + 20); }
-    for (pass = 0; pass < 2; pass++)
-    for (len = 1; len < 5; len++) {
-        DWORD count = 1; for (i = 0; i < len; i++) count *= 6;
-        for (n = 0; n < count; n++) {
-            GPOBJ image = NULL; DWORD k = n; BITMAPDATA d = {0,0,0,0,NULL,0}, e; char t[2]; DWORD c;
-            static const int BAD[4] = {0,0,9,9};
-            GdipCreateBitmapFromScan0(3, 3, 16, ARGB, given, &image);
-            say(pass ? "Q " : "P ");
-            for (i = 0; i < len; i++) {
-                DWORD s = 0; t[0] = OPS[k % 6]; t[1] = 0; k /= 6; say(t);
-                SetLastError(pass ? 0 : MARK);
-                switch (t[0]) {
-                case 'r': s = GdipBitmapLockBits(image, NULL, 1, ARGB, &d); break;
-                case 'w': s = GdipBitmapLockBits(image, NULL, 2, 0x00021808, &e); if (!s) d = e; break;
-                case 'u': s = GdipBitmapUnlockBits(image, &d); break;
-                case 'g': s = GdipBitmapGetPixel(image, 0, 0, &c); break;
-                case 's': s = GdipBitmapSetPixel(image, 0, 0, 5); break;
-                case 'b': s = GdipBitmapLockBits(image, BAD, 1, ARGB, &e); break;
-                }
-                say_dec(s);
-            }
-            end_line(); GdipDisposeImage(image);
-        }
+    { static const int T[8][3]={{0x8000,0xe000,1},{0x8000,0xffff,1},{0x8000,0x10000,1},{0x8000,0x10001,1},{0x8000,0x3800,2},{0x8000,0x4000,2},{0x8000,0x8000,2},{0x2000000,1,0}};
+    for (i=0;i<8;i++){ GPOBJ image=NULL; BITMAPDATA d={0,0,0,0,NULL,0}; say("T "); say_hex(i); say(" "); say_status(GdipCreateBitmapFromScan0(T[i][0],T[i][1],0,KIND[T[i][2]],NULL,&image)); if(image)GdipDisposeImage(image);
+      image=NULL; say(" given "); say_status(GdipCreateBitmapFromScan0(T[i][0],T[i][1],16,KIND[T[i][2]],given,&image)); if(image){ GPOBJ c=NULL; GdipCloneImage(image,&c); say(" lock "); say_status(GdipBitmapLockBits(image,NULL,2,0x0034400d,&d)); say_words((DWORD*)&d,4); GdipDisposeImage(image);} end_line(); gp_flush(); }
     }
     GdiplusShutdown(token); gp_flush(); ExitProcess(42);
 }
