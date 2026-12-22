@@ -1833,12 +1833,18 @@ tests/laws_gdiblend_grid.rs::rectangle_ramps exhaustive GDI.GRAD.RECTH GDI.GRAD.
 tests/laws_gdiblend_grid.rs::triangle_half_steps exhaustive GDI.GRAD.TRIROUND | every byte boundary on right triangles of side 1..8
 tests/laws_d2d_opacity.rs::every_anisotropic_mask_translation exhaustive D2D.OPACITY | both anisotropic target orientations x the 16 weight combinations over the dyadic extent lattice
 spec/lean/Kikizake/D3d9/Coord.lean::disabled_first lean D3D9.STAGE.TCI
+spec/lean/Kikizake/D3d9/Coord.lean::placed_tci lean D3D9.STAGE.TCI
+spec/lean/Kikizake/D3d9/Coord.lean::stray_first lean D3D9.STAGE.STRAY
+spec/lean/Kikizake/D3d9/Coord.lean::stray_made lean D3D9.STAGE.STRAY
+spec/lean/Kikizake/D3d9/Xyz.lean::depth_none lean D3D9.DRAW.XYZ.DEPTH
+spec/lean/Kikizake/D3d9/Xyz.lean::last_first lean D3D9.DRAW.XYZ.DEPTH
 tests/laws_d3d9_stages.rs::disabled_stages_consume_no_extra_texture_coordinates exhaustive D3D9.STAGE.TCI D3D9.STAGE.DISABLE | all 256 stage masks x every assignment of four distinct coordinate keys in the first four slots
 tests/laws_d3d9_stages.rs::bump_chains_stop_at_the_first_unbound_dependency exhaustive D3D9.STAGE.BUMPCHAIN | the five states per stage over the dependency-position lattice
 tests/laws_d3d9_stages.rs::pretransformed_coordinates_ignore_generation_and_projection exhaustive D3D9.STAGE.TCI | the low-word UV selections under the generation modes and projected transforms
 tests/laws_d3d9_stages.rs::generated_coordinates_follow_world_view_and_projected_texture_matrices exhaustive D3D9.DRAW.XYZ D3D9.STAGE.TCIGEN D3D9.STAGE.TEXXFORM | every integer sample of the 4x4 target under translation, scale and perspective divide
 tests/laws_d3d9_stages.rs::texture_stage_operations_use_the_selected_channels exhaustive D3D9.STAGE.OP | the RGB operation matrix on the 18x18 byte grid with spacing 15
 tests/laws_d3d9_stages.rs::bump_displacement_and_luminance_apply_to_the_next_stage exhaustive D3D9.STAGE.BUMP | the entire signed ternary matrix x both bump modes against exact texels
+tests/laws_d3d9_stages.rs::lacking_sets_read_what_the_first_working_stage_leaves exhaustive D3D9.STAGE.STRAY | every chain of three stages, each off or of any generation mode x sets 0..2 x a texture matrix or none, on vertices of 0..2 sets
 tests/laws_d3draster_draw_planes.rs::behind_eye_trapezoids exhaustive D3DRASTER.CLIPW.AREA D3DRASTER.CLIPW.AWAY | both devices x both axes x both signs x major coordinates 2,4,6,8
 tests/laws_d3draster_draw_planes.rs::nonfinite_vertex_coordinates exhaustive D3DRASTER.CLIPW.NAN | both devices x all 12 vertex slots x NaN sign x five payload classes
 tests/laws_d3draster_coverage.rs::clipped_line_intervals exhaustive D3DRASTER.CLIPZ.LINE | each axis x endpoint distances in -16..16 squared x w values 0.5..4
@@ -1847,6 +1853,7 @@ tests/laws_d3d9_remaining.rs::vertex_declarations_reject_invalid_elements_withou
 tests/laws_d3d9_remaining.rs::vertex_payloads_ignore_every_padding_word exhaustive D3D9.DRAW.STRIDE | every payload length and vertex count 0..77 x every supported FVF size
 tests/laws_d3d9_remaining.rs::perspective_interpolation_matches_integer_barycentric_ratios exhaustive D3D9.DRAW.RHW | every triple of RHW in {1/4,1/2,1,2,4} x all 15 quarter-grid barycentric weights x 16 attribute patterns
 tests/laws_d3d9_remaining.rs::xyz_clip_vertices_are_exactly_the_supported_corners exhaustive D3D9.DRAW.XYZ.CLIP | every nondegenerate ordered triangle on the 3x3 grid x W in 1,2,4 x all viewport dimension pairs of 2,4,8
+tests/laws_d3d9_remaining.rs::depth_clip_keeps_the_part_of_every_edge_between_the_planes exhaustive D3D9.DRAW.XYZ.DEPTH | every triangle of vertex depths behind the near plane, on it and past the far plane x W in 1,2,4
 tests/laws_gdipath_grid.rs::arc_octant_controls exhaustive GDI.PATH.ARC | every nonempty even width and height through 64 x both directions x every ordered pair of cardinal or diagonal parametric rays
 tests/laws_gdipath_grid.rs::flatten_cubic_lattice exhaustive GDI.PATH.FLATTENHFD | all four control points independently on the 5x5 lattice in sixteenths
 tests/laws_gdipath_grid.rs::flatten_large_subcurve_controls exhaustive GDI.PATH.FLATTENHFD | spans of at least 1024 pixels with 3*b straddling the 32768 threshold, every residue modulo eight

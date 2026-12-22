@@ -11,26 +11,29 @@ namespace Kikizake.D3d9.Gen
 open Kikizake.F32 (add sub mul div)
 open Kikizake.D3d9.Clip (zero half)
 open Kikizake.D3d9.Line (one)
-open Kikizake.D3d9.Xyz (xv two)
+open Kikizake.D3d9.Xyz (mat xv two)
 
 /-- D3D9.STAGE.TCIGEN: the camera-space position: the row (p, 1) times WORLD, then VIEW -/
 def cameraSpace (p world view : List Nat) : List Nat := xv (xv [p.getD 0 0, p.getD 1 0, p.getD 2 0, one] world) view
 
-/-- the sum from 0 of f k for k = 0, 1, 2 in turn, in f32 -/
-def sum3 (f : Nat → Nat) : Nat := (List.range 3).foldl (fun s k => add s (f k)) zero
+/-- the determinant of the columns a, b, c, d, in f64: the 2 x 2 minors of a and b times those of
+c and d -/
+def volume (a b c d : List Nat) : Nat :=
+  let m := fun (x y : List Nat) i j => F64.sub (F64.mul (x.getD i 0) (y.getD j 0)) (F64.mul (x.getD j 0) (y.getD i 0))
+  let p := fun i j k l => F64.mul (m a b i j) (m c d k l)
+  F64.add (F64.sub (F64.add (F64.add (F64.sub (p 0 1 2 3) (p 0 2 1 3)) (p 0 3 1 2)) (p 1 2 0 3)) (p 1 3 0 2)) (p 2 3 0 1)
 
-/-- D3D9.STAGE.TCIGEN: the normal through the inverse transpose of WORLD VIEW's upper 3 x 3 (its
-cofactors over the determinant), normalized when asked -/
+/-- D3D9.STAGE.TCIGEN: (n, 0) through the inverse transpose of the whole 4 x 4 WORLD VIEW (the
+product in f32, Cramer's rule in f64, each quotient rounded to f32), its first three, normalized in
+f32 when asked -/
 def cameraNormal (n a b : List Nat) (normalize : Bool) : List Nat :=
-  let wv := (List.range 9).map fun i => sum3 fun k => mul (a.getD (i / 3 * 4 + k) 0) (b.getD (k * 4 + i % 3) 0)
-  let e := fun r c => wv.getD (r * 3 + c) 0
-  let cof := (List.range 9).map fun i =>
-    let r := i / 3
-    let c := i % 3
-    sub (mul (e ((r + 1) % 3) ((c + 1) % 3)) (e ((r + 2) % 3) ((c + 2) % 3)))
-      (mul (e ((r + 1) % 3) ((c + 2) % 3)) (e ((r + 2) % 3) ((c + 1) % 3)))
-  let det := add (add (mul (e 0 0) (cof.getD 0 0)) (mul (e 0 1) (cof.getD 1 0))) (mul (e 0 2) (cof.getD 2 0))
-  let t := (List.range 3).map fun j => div (sum3 fun k => mul (n.getD k 0) (cof.getD (k * 3 + j) 0)) det
+  let wv := mat a b
+  let col := fun c => (List.range 4).map fun r => F64.ofF32 (wv.getD (r * 4 + c) 0)
+  let normal := (List.range 4).map fun i => if i < 3 then F64.ofF32 (n.getD i 0) else 0
+  let whole := volume (col 0) (col 1) (col 2) (col 3)
+  let t := (List.range 3).map fun j =>
+    let w := fun c => if c == j then normal else col c
+    F64.toF32 (F64.div (volume (w 0) (w 1) (w 2) (w 3)) whole)
   if normalize then
     let l := F32.sqrt (add (add (mul (t.getD 0 0) (t.getD 0 0)) (mul (t.getD 1 0) (t.getD 1 0))) (mul (t.getD 2 0) (t.getD 2 0)))
     t.map fun x => div x l
@@ -38,8 +41,8 @@ def cameraNormal (n a b : List Nat) (normalize : Bool) : List Nat :=
 
 /-- D3D9.STAGE.TCIGEN: the coordinates of mode g (0 passed through, 1 CAMERASPACENORMAL, 2
 CAMERASPACEPOSITION, 3 CAMERASPACEREFLECTIONVECTOR, 4 SPHEREMAP) from camera-space c and normal nn,
-as the row (g, 1): R = 2 (E.N) N - E, E = -P / |P| under LOCALVIEWER, else (0, 0, 1); SPHEREMAP
-(Rx / m + 1/2, Ry / m + 1/2), m = 2 sqrt(Rx^2 + Ry^2 + (Rz - 1)^2) -/
+as the row (g, 1): R = 2 (E.N) N - E, E = -P / |P| under LOCALVIEWER, else (0, 0, -1); SPHEREMAP
+(Rx / m + 1/2, Ry / m + 1/2), m = 2 sqrt(Rx^2 + Ry^2 + (Rz - 1)^2), (1/2, 1/2) where m is 0 -/
 def texGen (g : Nat) (c nn : List Nat) (local_ : Bool) : List Nat :=
   let c0 := c.getD 0 0
   let c1 := c.getD 1 0
@@ -49,7 +52,7 @@ def texGen (g : Nat) (c nn : List Nat) (local_ : Bool) : List Nat :=
   let n2 := nn.getD 2 0
   let pl := F32.sqrt (add (add (mul c0 c0) (mul c1 c1)) (mul c2 c2))
   let neg := Float.neg F32.fmt
-  let (e0, e1, e2) := if local_ then (div (neg c0) pl, div (neg c1) pl, div (neg c2) pl) else (zero, zero, one)
+  let (e0, e1, e2) := if local_ then (div (neg c0) pl, div (neg c1) pl, div (neg c2) pl) else (zero, zero, neg one)
   let en := add (add (mul e0 n0) (mul e1 n1)) (mul e2 n2)
   let r0 := sub (mul (mul two en) n0) e0
   let r1 := sub (mul (mul two en) n1) e1
@@ -61,7 +64,7 @@ def texGen (g : Nat) (c nn : List Nat) (local_ : Bool) : List Nat :=
     | 3 => [r0, r1, r2]
     | _ =>
       let m := mul two (F32.sqrt (add (add (mul r0 r0) (mul r1 r1)) (mul (sub r2 one) (sub r2 one))))
-      [add (div r0 m) half, add (div r1 m) half, zero]
+      if m % 0x80000000 = 0 then [half, half, zero] else [add (div r0 m) half, add (div r1 m) half, zero]
   gs ++ [one]
 
 /-- D3D9.STAGE.TCIGEN: CAMERASPACENORMAL is the normal, CAMERASPACEPOSITION the position -/
@@ -73,11 +76,12 @@ theorem normal_position (c nn : List Nat) (l : Bool) :
 theorem world_then_view (p world view : List Nat) :
     cameraSpace p world view = xv (xv [p.getD 0 0, p.getD 1 0, p.getD 2 0, one] world) view := rfl
 
-/-- D3D9.STAGE.TCIGEN: without LOCALVIEWER the reflection is about E = (0, 0, 1) -/
+/-- D3D9.STAGE.TCIGEN: without LOCALVIEWER the reflection is about E = (0, 0, -1) -/
 theorem reflect_infinite (c nn : List Nat) :
-    texGen 3 c nn false = [sub (mul (mul two (add (add (mul zero (nn.getD 0 0)) (mul zero (nn.getD 1 0))) (mul one (nn.getD 2 0)))) (nn.getD 0 0)) zero,
-      sub (mul (mul two (add (add (mul zero (nn.getD 0 0)) (mul zero (nn.getD 1 0))) (mul one (nn.getD 2 0)))) (nn.getD 1 0)) zero,
-      sub (mul (mul two (add (add (mul zero (nn.getD 0 0)) (mul zero (nn.getD 1 0))) (mul one (nn.getD 2 0)))) (nn.getD 2 0)) one, one] := by
+    let one' := Float.neg F32.fmt one
+    let en := add (add (mul zero (nn.getD 0 0)) (mul zero (nn.getD 1 0))) (mul one' (nn.getD 2 0))
+    texGen 3 c nn false = [sub (mul (mul two en) (nn.getD 0 0)) zero, sub (mul (mul two en) (nn.getD 1 0)) zero,
+      sub (mul (mul two en) (nn.getD 2 0)) one', one] := by
   simp [texGen]
 
 /-- D3D9.STAGE.PROJFOOT: the offset from pixel (px, py) to its 2 x 2 quad's top-left pixel -/

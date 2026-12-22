@@ -181,10 +181,11 @@ pub const CONFINED: &[(&str, &str, &[&str])] = &[
     // mirrors d3d9.assemble, vertices, pointpixel, pack hold to spec/lean/Kikizake/D3d9/Draw.lean)
     ("src/model/d3d9draw.rs", r"D3D9_DRAW_(ASSEMBLY|STRIDE)\b|-\s*0\.5\)\.ceil\(\)|\|\|\s*x_alpha\b|chunks\(stride\)", &["assemble", "vertex_words", "point_pixel", "pack"]),
     // (a line's cut, an untransformed vertex's transform and clipping and the perspective-correct
-    // attributes are line_cut, transform_xyz, clip_xyz, xyz_vertex, rhw_attrs and rhw_value, which
-    // the Lean mirrors d3d9.linecut, xyz, clipxyz, xyzvertex, rhw hold to
+    // attributes are line_cut, to_screen (transform_xyz's), clip_depth, clip_xyz, xyz_vertex,
+    // rhw_attrs and rhw_value, which the Lean mirrors d3d9.linecut, xyz, clipdepth, clipxyz,
+    // xyzvertex, rhw hold to
     // spec/lean/Kikizake/D3d9/Line.lean and Xyz.lean)
-    ("src/model/d3d9draw.rs", r"D3D9_DRAW_(LINECLIP(_NEAR)?|XYZ_CLIP|RHW)\b|\*=?\s*at\[11\]|/\s*at32\[11\]|1\.0\s*/\s*[cq]\[3\]", &["line_cut", "transform_xyz", "clip_xyz", "xyz_vertex", "rhw_attrs", "rhw_value"]),
+    ("src/model/d3d9draw.rs", r"D3D9_DRAW_(LINECLIP(_NEAR)?|XYZ_CLIP|XYZ_DEPTH|RHW)\b|\*=?\s*at\[11\]|/\s*at32\[11\]|1\.0\s*/\s*[cq]\[3\]", &["line_cut", "to_screen", "clip_depth", "clip_xyz", "xyz_vertex", "rhw_attrs", "rhw_value"]),
     // (the anisotropic footprint, its taps and their averaging, the generated coordinates and the
     // projected footprint are aniso_footprint, aniso_taps, pair_average, camera_space,
     // camera_normal, tex_gen, quad_origin and quad_duv, which the Lean mirrors d3d9.footprint,

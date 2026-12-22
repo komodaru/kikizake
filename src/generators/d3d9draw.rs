@@ -48,6 +48,11 @@ fn tri(s: &mut String, p: [(f32, f32); 3], c: [u32; 3], z: f32) {
     writeln!(s, "d9fvf {FVF_TL:#x}\nd9draw 4 3 {} {} {}", v(p[0].0, p[0].1, z, c[0], None), v(p[1].0, p[1].1, z, c[1], None), v(p[2].0, p[2].1, z, c[2], None));
 }
 
+/// a whole number of `low..=high`, drawn
+fn drawn(r: &mut XorShift32, low: i64, high: i64) -> f32 {
+    r.range(low, high) as f32
+}
+
 fn suite(v8: bool) -> String {
     let (name, api, dev) = if v8 { ("d3d8draw", "Direct3D 8", "device8") } else { ("d3d9draw", "Direct3D 9", "device") };
     let mut s = format!("# gpu\n# kikizake suite {name}: {api} drawing: clears, texture formats, rasterization, blending, tests, texture stages (SPEC.md). Made by `kikizake gen {name}`.\n");
@@ -141,8 +146,8 @@ fn suite(v8: bool) -> String {
     for i in 0..24 {
         open(&mut s, &format!("raster-edges-{i}"), 21, 16, 16);
         writeln!(s, "d9clear 1 0 0 0\nrs set 22 1");
-        let (x0, y0) = (r.range(-2, 8) as f32, r.range(-2, 8) as f32);
-        let (x1, y1) = (x0 + r.range(1, 10) as f32, y0 + r.range(1, 10) as f32);
+        let (x0, y0) = (drawn(&mut r, -2, 8), drawn(&mut r, -2, 8));
+        let (x1, y1) = (x0 + drawn(&mut r, 1, 10), y0 + drawn(&mut r, 1, 10));
         let (a, b, c, d) = ((x0, y0), (x1, y0), (x0, y1), (x1, y1));
         if r.chance(2) {
             tri(&mut s, [a, b, c], [0xffff_0000; 3], 0.0);
@@ -940,7 +945,7 @@ fn suite(v8: bool) -> String {
         }
         let mut l = "d9fvf 0x152\nd9draw 5 4".to_string();
         for (x, y) in [(-0.9f32, 0.9f32), (0.9, 0.9), (-0.9, -0.9), (0.9, -0.9)] {
-            let (nx, ny) = (r.range(-8, 8) as f32 / 10.0, r.range(-8, 8) as f32 / 10.0);
+            let (nx, ny) = (drawn(&mut r, -8, 8) / 10.0, drawn(&mut r, -8, 8) / 10.0);
             let nz = -(1.0 - (nx * nx + ny * ny).min(1.0)).sqrt();
             let k = if i == 2 || i == 3 { 0.5 + r.range(0, 8) as f32 / 4.0 } else { 1.0 };
             write!(l, " {} {} {} {} {} {}", fb(x), fb(y), fb(0.5), fb(nx * k), fb(ny * k), fb(nz * k));
@@ -1227,6 +1232,104 @@ fn suite(v8: bool) -> String {
                 writeln!(s, "{c}\nd9getfvf\nd9getdecl");
             }
             writeln!(s, "end");
+        }
+    }
+    // which operations of a stage without a texture read it for themselves (BLENDDIFFUSEALPHA ..
+    // BLENDCURRENTALPHA, no argument of D3DTA_TEXTURE), before a bump mapping stage followed by
+    // another
+    for op in 12..=16u32 {
+        open(&mut s, &format!("bump-late-op-{op}"), 21, 16, 16);
+        writeln!(s, "d9clear 1 0 0 0\nd9tex 0 16 16 21\nd9texfill 0 {:#x}\nd9tex 2 16 16 60\nd9texfill 2 {:#x}\nd9tex 3 16 16 21\nd9texfill 3 {:#x}", r.next(), r.next(), r.next());
+        writeln!(s, "d9settex 0 0\nd9settex 1 none\nd9settex 2 2\nd9settex 3 3\nrs set 60 0x60a040c0");
+        writeln!(s, "tss set 0 1 2\ntss set 0 4 2\ntss set 1 1 {op}\ntss set 1 2 1\ntss set 1 3 0\ntss set 1 4 {op}\ntss set 1 5 1\ntss set 1 6 0\ntss set 2 1 22\ntss set 2 4 2\ntss set 3 1 4\ntss set 3 2 2\ntss set 3 3 1\ntss set 3 4 4\ntss set 3 5 2\ntss set 3 6 1");
+        writeln!(s, "tss set 1 11 0\ntss set 2 11 0\ntss set 3 11 0");
+        for k in 7..=10 {
+            writeln!(s, "tss set 2 {k} {}", fb(drawn(&mut r, -8, 8) / 16.0));
+        }
+        quad(&mut s, 0.0, 0.0, 16.0, 16.0, 0.0, r.next());
+        writeln!(s, "d9rt\nend");
+    }
+    // generated coordinates from normals through a WORLD (0..3) or VIEW (4..7) whose last column
+    // is not (0, 0, 0, 1): CAMERASPACENORMAL and the reflection vector, NORMALIZENORMALS or not
+    for i in 0..8u32 {
+        open(&mut s, &format!("tci-turn-{i}"), 21, 16, 16);
+        writeln!(s, "d9clear 1 0 0 0\nrs set 22 1\nrs set 137 0\nrs set 7 0\nd9tex 0 16 16 21\nd9texfill 0 {:#x}\nd9settex 0 0", r.next());
+        texture_stage(&mut s);
+        writeln!(s, "tss set 0 11 {:#x}\nrs set 143 {}", if i % 2 == 0 { 0x10000u32 } else { 0x30000 }, i / 2 % 2);
+        writeln!(s, "d9xform {}{}", if i < 4 { 256 } else { 2 }, mat([0.9, 0.2, 0.1, 0.25, -0.3, 0.8, 0.2, -0.125, 0.1, 0.0, 0.7, 0.5, 0.1, -0.2, 0.2, 1.0]));
+        let mut l = "d9fvf 0x152\nd9draw 5 4".to_string();
+        for (x, y) in [(-0.6f32, 0.6f32), (0.6, 0.6), (-0.6, -0.6), (0.6, -0.6)] {
+            let (nx, ny) = (r.range(-8, 8) as f32 / 10.0, r.range(-8, 8) as f32 / 10.0);
+            let nz = -(1.0 - (nx * nx + ny * ny).min(1.0)).sqrt();
+            write!(l, " {} {} {} {} {} {}", fb(x), fb(y), fb(0.5), fb(nx), fb(ny), fb(nz));
+            write!(l, " {:#x} {} {}", r.next() | 0xff00_0000, fb(x * 0.5 + 0.5), fb(0.5 - y * 0.5));
+        }
+        writeln!(s, "{l}\nd9rt\nend");
+    }
+    // the reflection vector and the sphere map without LOCALVIEWER, from normals (a WORLD matrix
+    // that turns and scales from 4 on, NORMALIZENORMALS every other pair)
+    for i in 0..8u32 {
+        open(&mut s, &format!("tci-far-{i}"), 21, 16, 16);
+        writeln!(s, "d9clear 1 0 0 0\nrs set 22 1\nrs set 137 0\nrs set 7 0\nrs set 142 0\nd9tex 0 16 16 21\nd9texfill 0 {:#x}\nd9settex 0 0", r.next());
+        texture_stage(&mut s);
+        writeln!(s, "tss set 0 11 {:#x}\nrs set 143 {}", if i % 2 == 0 { 0x30000 } else { 0x40000 }, i / 2 % 2);
+        if i >= 4 {
+            writeln!(s, "d9xform 256{}", mat([0.6, 0.2, 0.0, 0.0, -0.3, 0.8, 0.1, 0.0, 0.0, 0.2, 1.5, 0.0, 0.1, 0.0, 0.2, 1.0]));
+        }
+        let mut l = "d9fvf 0x152\nd9draw 5 4".to_string();
+        for (x, y) in [(-0.9f32, 0.9f32), (0.9, 0.9), (-0.9, -0.9), (0.9, -0.9)] {
+            let (nx, ny) = (drawn(&mut r, -8, 8) / 10.0, drawn(&mut r, -8, 8) / 10.0);
+            let nz = -(1.0 - (nx * nx + ny * ny).min(1.0)).sqrt();
+            write!(l, " {} {} {} {} {} {}", fb(x), fb(y), fb(0.5), fb(nx), fb(ny), fb(nz));
+            write!(l, " {:#x} {} {}", r.next() | 0xff00_0000, fb(x * 0.5 + 0.5), fb(0.5 - y * 0.5));
+        }
+        writeln!(s, "{l}\nd9rt\nend");
+    }
+    // the generated coordinates of transformed vertices: every count of sets 0..3, stage 0..2 and
+    // generator, naming set 0 and 1
+    for sets in 0..4u32 {
+        for at in 0..3u32 {
+            for tci in [0u32, 1, 0x10000, 0x10001, 0x20000, 0x20001, 0x30000, 0x30001] {
+                open(&mut s, &format!("tci-placed-{sets}-{at}-{tci:x}"), 21, 16, 16);
+                writeln!(s, "d9clear 1 0x12345678 0 0\nrs set 22 1\nrs set 7 0\nd9tex 0 16 16 21\nd9texfill 0 {:#x}", r.next());
+                for before in 0..at {
+                    writeln!(s, "tss set {before} 1 2\ntss set {before} 2 0\ntss set {before} 4 2\ntss set {before} 5 0");
+                }
+                writeln!(s, "d9settex {at} 0\ntss set {at} 1 2\ntss set {at} 2 2\ntss set {at} 4 2\ntss set {at} 5 2\ntss set {at} 11 {tci:#x}");
+                let mut l = format!("d9fvf {:#x}\nd9draw 5 4", 0x44 | sets << 8);
+                for (x, y) in [(0.0f32, 0.0f32), (16.0, 0.0), (0.0, 16.0), (16.0, 16.0)] {
+                    write!(l, " {} {} {} {} {:#x}", fb(x), fb(y), fb(0.5), fb(1.0), r.next() | 0xff00_0000);
+                    for shift in [0.0f32, 0.25, 0.5].into_iter().zip(0..sets).map(|(shift, _)| shift) {
+                        write!(l, " {} {}", fb(x / 16.0 + shift), fb(y / 16.0 - shift));
+                    }
+                }
+                writeln!(s, "{l}\nd9rt\nend");
+            }
+        }
+    }
+    // the sets an untransformed vertex lacks (of 0..1 it has), read by two stages: 0 as it is, the
+    // lacking one as it is or through a texture matrix, and generated from the position
+    let ways = [("own", 0u32, 0u32), ("lack", 1, 0), ("turn", 1, 2), ("spot", 0x20000, 0)];
+    for sets in 0..2u32 {
+        for (first, tci0, flags0) in ways {
+            for (second, tci1, flags1) in ways {
+                open(&mut s, &format!("tci-lack-{sets}-{first}-{second}"), 21, 16, 16);
+                writeln!(s, "d9clear 1 0 0 0\nrs set 22 1\nrs set 137 0\nrs set 7 0\nd9tex 0 16 16 21\nd9texfill 0 {:#x}\nd9tex 1 16 16 21\nd9texfill 1 {:#x}\nd9settex 0 0\nd9settex 1 1", r.next(), r.next());
+                texture_stage(&mut s);
+                writeln!(s, "tss set 1 1 6\ntss set 1 2 2\ntss set 1 3 1\ntss set 1 4 2\ntss set 1 5 2");
+                writeln!(s, "tss set 0 11 {tci0:#x}\ntss set 0 24 {flags0}\ntss set 1 11 {tci1:#x}\ntss set 1 24 {flags1}");
+                for turn in [16, 17] {
+                    writeln!(s, "d9xform {turn}{}", mat([0.5, 0.25, 0.0, 0.0, -0.25, 0.75, 0.0, 0.0, 0.3, 0.1, 1.0, 0.0, 0.2, 0.4, 0.0, 1.0]));
+                }
+                let mut l = format!("d9fvf {:#x}\nd9draw 5 4", 0x42 | sets << 8);
+                for (x, y) in [(-0.9f32, 0.9f32), (0.9, 0.9), (-0.9, -0.9), (0.9, -0.9)] {
+                    write!(l, " {} {} {} {:#x}", fb(x), fb(y), fb(0.5), r.next() | 0xff00_0000);
+                    if sets == 1 {
+                        write!(l, " {} {}", fb(x * 0.5 + 0.75), fb(0.25 - y * 0.5));
+                    }
+                }
+                writeln!(s, "{l}\nd9rt\nend");
+            }
         }
     }
     s

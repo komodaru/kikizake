@@ -1,7 +1,7 @@
 //! Independent finite checks of Direct3D 9 texture stages.
 
 use kikizake::case::checked_cases;
-use kikizake::model::d3d9draw::{AlphaRule, SetKey, StageDesc, Step, stage_plan, tci_slots};
+use kikizake::model::d3d9draw::{AlphaRule, SetKey, StageDesc, Step, Stray, stage_plan, stray, tci_slots};
 use kikizake::{model::run_case, spec};
 
 fn dump(commands: &str) -> Vec<String> {
@@ -111,14 +111,14 @@ fn pretransformed_coordinates_ignore_generation_and_projection() {
 /// Translation, scale and perspective divide place a point at each
 /// integer sample of a 4x4 target. Camera coordinates are (x-2, 2-y)
 /// and the inverse-transformed normal is (1/4, 1/8, 1/4). Use the
-/// reflection of +Z with LOCALVIEWER off, plus its sphere projection.
+/// reflection of -Z with LOCALVIEWER off, plus its sphere projection.
 #[test]
 fn generated_coordinates_follow_world_view_and_projected_texture_matrices() {
     let world = words(&[1.,0.,0.,0., 0.,1.,0.,0., 0.,0.,1.,0., 0.5,-0.5,0.,1.]);
     let view = words(&[2.,0.,0.,0., 0.,2.,0.,0., 0.,0.,1.,0., 0.,0.,0.,1.]);
     let proj = words(&[1.,0.,0.,0., 0.,1.,0.,0., 0.,0.,1.,0., 0.,0.,0.,2.]);
     let matrix = words(&[0.25,0.,0.,0., 0.,0.125,0.,0., 0.,0.,0.,0., 0.125,1.5,2.,4.]);
-    let m = 2.0 * (0.125_f64.powi(2) + 0.0625_f64.powi(2) + 1.875_f64.powi(2)).sqrt();
+    let m = 2.0 * (0.125_f64.powi(2) + 0.0625_f64.powi(2) + 0.125_f64.powi(2)).sqrt();
     spec::take();
     for mode in 1..=4 {
         for ttf in [0, 1, 2, 3, 4, 257, 258, 259, 260] {
@@ -131,8 +131,8 @@ fn generated_coordinates_follow_world_view_and_projected_texture_matrices() {
                     let (mut u, mut v) = match mode {
                         1 => (0.25, 0.125),
                         2 => (f64::from(x)-2.0, 2.0-f64::from(y)),
-                        3 => (0.125, 0.0625),
-                        _ => (0.5+0.125/m, 0.5+0.0625/m),
+                        3 => (-0.125, -0.0625),
+                        _ => (0.5-0.125/m, 0.5-0.0625/m),
                     };
                     if ttf & 0xff >= 2 {
                         u = u / 4.0 + 0.125;
@@ -218,4 +218,48 @@ fn bump_displacement_and_luminance_apply_to_the_next_stage() {
         }
     }
     assert!(spec::take().contains("D3D9.STAGE.BUMP"));
+}
+
+/// Every chain of three stages, each off or on with any generation mode, any of three sets and a
+/// texture matrix or none, against vertices of 0 to 2 sets. The oracle looks at the chain as a
+/// word of letters, one a stage: what Direct3D 8 leaves where a stage reads a set that is not there.
+#[test]
+fn lacking_sets_read_what_the_first_working_stage_leaves() {
+    let on: Vec<SetKey> = (0..5u32)
+        .flat_map(|mode| (0..3).flat_map(move |set| [None, Some((2, 0))].map(|xform| SetKey { tci: mode << 16 | set, xform })))
+        .collect();
+    let choices: Vec<Option<SetKey>> = std::iter::once(None).chain(on.into_iter().map(Some)).collect();
+    for count in 0..3 {
+        // g: generates (sphere maps are not of Direct3D 8), m: a set the vertex has, through a matrix, p: anything else, x: off
+        let letter = |c: &Option<SetKey>| match c {
+            None => 'x',
+            Some(k) if (0x10000..0x40000).contains(&k.tci) => 'g',
+            Some(k) if k.xform.is_some() && k.tci & 0xffff < count => 'm',
+            Some(_) => 'p',
+        };
+        for a in &choices {
+            for b in &choices {
+                for c in &choices {
+                    let chain = [a, b, c];
+                    let word: String = chain.map(letter).iter().take_while(|l| **l != 'x').collect();
+                    let expected = match word.trim_start_matches('p').chars().next() {
+                        None => Stray::Zero,
+                        Some('g') if !word.starts_with('g') => {
+                            let at = word.len() - word.trim_start_matches('p').len();
+                            Stray::Made(at, chain[at].unwrap())
+                        }
+                        Some(_) => Stray::First,
+                    };
+                    let mut keys = [SetKey::default(); 8];
+                    let mut cops = [1; 8];
+                    for (at, key) in chain.iter().enumerate() {
+                        if let Some(key) = key {
+                            (keys[at], cops[at]) = (*key, 4);
+                        }
+                    }
+                    assert_eq!(stray(keys, cops, count), expected, "{chain:?} on {count} sets");
+                }
+            }
+        }
+    }
 }
