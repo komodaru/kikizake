@@ -46,6 +46,7 @@ void entry(void) {
         int left = i % 5, right = WIDE - i / 5 % 4, quality = i & 1 ? 2 : 0;
         DWORD form = FORMS[i >> 1 & 1];
         gp_seed = (DWORD)i * 977u;
+        bits_shift = i >> 2 & 4;
         brush = patterned((DWORD)(i % 7 + 2), cells);
         open_canvas(form, WIDE, HIGH, 0xff);
         GdipSetCompositingQuality(painter, quality);

@@ -22,7 +22,10 @@ static const DWORD PAINT[PAINTS] = {
     0x00022009, 0x0026200a, 0x000e200b, 0x0010300c, 0x0034400d, 0x001c400e,
 };
 
-static PIXEL_BYTE bits[8192];
+/* 画素の置き場。GDI+ は番地を 8 で割った余りで計算の組を替えるので、番地を決めておく。`bits_shift` は 4 の倍数。 */
+static __declspec(align(16)) PIXEL_BYTE bits_room[8208];
+static int bits_shift;
+#define bits (bits_room + bits_shift)
 static int bits_stride, bits_width, bits_height;
 static DWORD bits_format;
 static GPOBJ canvas, painter;
