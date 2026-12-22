@@ -194,7 +194,7 @@ static void from_logfont(HDC dc, DWORD *log, const char *name, BOOL wide) {
 }
 
 static void logfonts(void) {
-    static const DWORD HEIGHTS[] = {0, 1, 2, 3, 12, 0xfffffffe, 0xfffffffd, 0xfffffff4, 100, 0xffffff9c, 1000, 0xffff0001, 0x7fffffff, 0x80000000, 0x10000};
+    static const DWORD HEIGHTS[] = {0, 1, 2, 3, 12, 0x8000, 0xffff7fff, 0xfffffffe, 0xfffffffd, 0xfffffff4, 100, 0xffffff9c, 1000, 0xffff0001, 0x7fffffff, 0x80000000, 0x10000};
     static const DWORD WEIGHTS[] = {0, 1, 100, 400, 500, 550, 551, 600, 700, 900, 1000, 0xffffffff, 0x80000000};
     static const DWORD BYTES[] = {0x80000001, 0x80000100, 0x80010000, 0x80ffffff, 0x80000000};
     static const char *const NAMES[4] = {"MS Gothic", "@MS Gothic", "ms pgothic", "MS UI Gothic"};

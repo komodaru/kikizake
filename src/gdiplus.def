@@ -256,3 +256,6 @@ GdipVectorTransformMatrixPoints@12
 GdipVectorTransformMatrixPointsI@12
 GdiplusShutdown@4
 GdiplusStartup@12
+GdipGetGenericFontFamilySansSerif@4
+GdipGetGenericFontFamilySerif@4
+GdipGetGenericFontFamilyMonospace@4
