@@ -171,7 +171,7 @@ static void tabs(GPOBJ format) {
         say_hex(FIRSTS[i]);
         refused("", GdipSetStringFormatTabStops(format, FIRSTS[i], COUNTS_ASKED[i], STOPS));
         show("tabs.set", format);
-        for (room = -2; room < 8; room++) {
+        for (room = 0; room < 8; room++) {
             DWORD stops[ROOM];
             REAL first = UNSET;
             clear(stops);
