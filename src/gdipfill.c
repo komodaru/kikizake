@@ -147,8 +147,24 @@ static void edges(void) {
 /* 答えが ValueOverflow に替わる大きさ。 */
 static void limits(void) {
     static const REAL AT[8] = {0, ONE, 0x40e00000, 0x41200000, 0xc0400000, 0xc1200000, 0xca000000, 0xcc800000};
+    /* 絵の右端 (幅 8) と下の端 (高さ 6) の近く。 */
+    static const REAL NEAR[2][7] = {
+        {0x40e00000, 0x40ecccd0, 0x40f00000, 0x40f80000, 0x41000000, 0x41080000, 0x41100000},
+        {0x40a00000, 0x40acccd0, 0x40b00000, 0x40b80000, 0x40c00000, 0x40d00000, 0x40e00000},
+    };
     int mode, power, less, side, i;
     REAL rect[4];
+    for (mode = 3; mode <= 5; mode++) {
+        for (side = 0; side < 2; side++) {
+            for (i = 0; i < 7; i++) {
+                rect[1 - side] = 0;
+                rect[3 - side] = 0x40400000;
+                rect[side] = NEAR[side][i];
+                rect[2 + side] = 0x4c000000;
+                edge(rect, mode, 2, ONE);
+            }
+        }
+    }
     for (mode = 3; mode <= 4; mode++) {
         for (power = 22; power <= 32; power++) {
             for (less = -1; less <= 1; less++) {
