@@ -833,7 +833,7 @@ fn walk_order(half: &[(i32, i32)]) -> Vec<(usize, bool)> {
         idx = idx.wrapping_add(1);
         if idx >= n {
             idx = 0;
-            par = !par;
+            par.toggle();
         }
     }
     out
@@ -932,13 +932,13 @@ fn fan_walk(half: &[(i32, i32)], left: &mut Vec<Pt>, right: &mut Vec<Pt>, center
             idx = idx.wrapping_add(1);
             if idx >= n {
                 idx = 0;
-                par = !par;
+                par.toggle();
             }
         } else {
             idx = idx.wrapping_sub(1);
             if idx >= n {
                 idx = n.wrapping_sub(1);
-                par = !par;
+                par.toggle();
             }
         }
         if idx == outrec.idx && par == outrec.par {
@@ -1002,7 +1002,8 @@ fn pipe_turn(ax: i128, ay: i128, bx: i128, by: i128) -> i128 {
 
 
 /// the two-pipe closed widener: joins at every vertex, pipes stitched into two loops.
-/// EXPERIMENT (WIDEPIPES): the RE-verified architecture applied to closed figures
+/// EXPERIMENT: the two-pipe architecture applied to closed figures. Call this
+/// helper directly in research; it is not a verified rule of the checked model.
 pub fn widen_closed_pipes(points: &[(i64, i64)], width: i64) -> Option<Vec<Vec<(i64, i64)>>> {
     let width128 = i128::from(width);
     let half = half_ring(width128)?;
