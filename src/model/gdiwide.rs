@@ -25,7 +25,7 @@ pub enum Join {
 }
 
 /// Hobby pen 1 pixel (MEASURED through WidenPath)
-const HOBBY1: &[(i32, i32)] = &[(0, -8), (-8, 0), (0, 8), (8, 0)];
+pub(super) const HOBBY1: &[(i32, i32)] = &[(0, -8), (-8, 0), (0, 8), (8, 0)];
 const HOBBY2: &[(i32, i32)] = &[(8, -16), (-8, -16), (-16, 0), (-8, 16), (8, 16), (16, 0)];
 const HOBBY3: &[(i32, i32)] = &[(8, -24), (-8, -24), (-24, -8), (-24, 8), (-8, 24), (8, 24), (24, 8), (24, -8)];
 const HOBBY4: &[(i32, i32)] = &[(8, -32), (-8, -32), (-24, -24), (-32, -8), (-32, 8), (-24, 24), (-8, 32), (8, 32), (24, 24), (32, 8), (32, -8), (24, -24)];
@@ -70,8 +70,13 @@ fn vertex(pen: &[(i32, i32)], index: usize) -> Pt {
     (i128::from(x), i128::from(y))
 }
 
+/// a pen vertex 1/16 of a pixel nearer the pen's centre on each axis it leaves
+pub(super) fn inward(q: Pt) -> Pt {
+    (sub(q.0, q.0.signum()), sub(q.1, q.1.signum()))
+}
+
 /// rounds to the half-pixel (8/16) grid, away from zero on ties
-fn half_pixel(value: i128) -> i128 {
+pub(super) fn half_pixel(value: i128) -> i128 {
     let magnitude = floor_div(add(value.saturating_abs(), 4), 8);
     mul(value.signum(), mul(8, magnitude))
 }
@@ -239,26 +244,34 @@ fn round_ratio(num: i128, den: i128) -> i128 {
 
 /// the miter's intersection, or None past the limit (win32k falls back to a bevel)
 fn miter_point(sa: Pt, da: Pt, sb: Pt, db: Pt, width: i128, limit: i128) -> Option<Pt> {
-    let mut den = sub(mul(da.0, db.1), mul(da.1, db.0));
-    if den == 0 {
-        return None;
-    }
-    let wx = sub(sb.0, sa.0);
-    let wy = sub(sb.1, sa.1);
-    let tnum = sub(mul(wx, db.1), mul(wy, db.0));
-    let mut numx = add(mul(sa.0, den), mul(da.0, tnum));
-    let mut numy = add(mul(sa.1, den), mul(da.1, tnum));
-    if den < 0 {
-        den = neg(den);
-        numx = neg(numx);
-        numy = neg(numy);
-    }
+    let (numx, numy, den) = miter_ratio(sa, da, sb, db)?;
     let length2 = add(mul(numx, numx), mul(numy, numy));
     let maximum = mul(mul(limit, width), den);
     if mul(4, length2) > mul(maximum, maximum) {
         return None;
     }
     Some((round_ratio(numx, den), round_ratio(numy, den)))
+}
+
+/// where the line through sa along da meets the one through sb along db, to 1/16 of a pixel;
+/// None for parallel lines
+pub(super) fn miter_tip(sa: Pt, da: Pt, sb: Pt, db: Pt) -> Option<Pt> {
+    let (numx, numy, den) = miter_ratio(sa, da, sb, db)?;
+    Some((round_ratio(numx, den), round_ratio(numy, den)))
+}
+
+/// that intersection as x and y over a positive denominator
+fn miter_ratio(sa: Pt, da: Pt, sb: Pt, db: Pt) -> Option<(i128, i128, i128)> {
+    let den = sub(mul(da.0, db.1), mul(da.1, db.0));
+    if den == 0 {
+        return None;
+    }
+    let wx = sub(sb.0, sa.0);
+    let wy = sub(sb.1, sa.1);
+    let tnum = sub(mul(wx, db.1), mul(wy, db.0));
+    let numx = add(mul(sa.0, den), mul(da.0, tnum));
+    let numy = add(mul(sa.1, den), mul(da.1, tnum));
+    Some(if den < 0 { (neg(numx), neg(numy), neg(den)) } else { (numx, numy, den) })
 }
 
 /// a small fixed-point vector to double precision, for angle ordering only (exact here)
@@ -323,13 +336,9 @@ impl<'a> Outliner<'a> {
 
     /// the pen vertex at p, pulled 1/16 inward when p lies on an integer pixel
     fn pen_at(&mut self, p: Pt, index: usize) {
-        if std::env::var_os("KIKIZAKE_WIDE_DEBUG2").is_some() {
-            eprintln!("    pen_at idx{}", index);
-        }
         let q = vertex(self.pen, index);
         let on_pixel = p.0 % 16 == 0 && p.1 % 16 == 0;
-        let pulled = if on_pixel { (sub(q.0, q.0.signum()), sub(q.1, q.1.signum())) } else { q };
-        self.push(p, pulled);
+        self.push(p, if on_pixel { inward(q) } else { q });
     }
 
     /// walk the pen's vertices from a to b in the pen's order
