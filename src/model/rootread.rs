@@ -48,6 +48,15 @@ impl Wide {
             },
         }
     }
+
+    /// where a part of size bytes at a base ends in a container. Offsets are 32-bit numbers: a
+    /// 32-bit process refuses an end past 2^32 and a 64-bit one lets it come round
+    fn end(self, base: u32, size: u32) -> Option<u32> {
+        match self {
+            Wide::X64 => Some(base.wrapping_add(size)),
+            Wide::X86 => base.checked_add(size),
+        }
+    }
 }
 
 /// a blob and the place of a part in it
@@ -130,7 +139,7 @@ fn part(blob: &[u8], wide: Wide) -> Result<Part<'_>, Unread> {
             return Err(Unread::Refused);
         }
         let [tag, size] = whole.words(end)?;
-        end = base.checked_add(size).filter(|end| *end <= total.saturating_add(1)).ok_or(Unread::Refused)?;
+        end = wide.end(base, size).filter(|end| *end <= total.saturating_add(1)).ok_or(Unread::Refused)?;
         if tag.to_le_bytes() == *b"RTS0" {
             found = found.or(Some(Part { blob, base, size, wide }));
         }

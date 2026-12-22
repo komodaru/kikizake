@@ -463,6 +463,21 @@ fn containers(s: &mut String, good: &[u32], part: &[u8]) {
             blob(s, &format!("container-odd-{more}-{longer}"), &bytes);
         }
     }
+    // (sizes whose end comes round 2^32: to before, into and just past the words before the part)
+    for size in [0x8000_0000, 0xc000_0000, 0xffff_ffd3, 0xffff_ffd4, 0xffff_ffd5, 0xffff_fff0, 0xffff_fffe, MANY] {
+        blob(s, &format!("container-round-{size:x}"), &to_bytes(&replaced(good, 10, size)));
+        for (k, (heads, samplers)) in [(24, 24), (0xffff_fff0, 0xffff_fff0), (24, 0xffff_fff0), (0xffff_fff0, 24)].into_iter().enumerate() {
+            let empty = container(&[(b"RTS0", &to_bytes(&[2, 0, heads, 0, samplers, 2]))]);
+            blob(s, &format!("container-round-{size:x}-{k}"), &to_bytes(&replaced(&empty, 10, size)));
+        }
+    }
+    let mut again = container(&[(b"RTS0", part)]);
+    again.insert(8, 40);
+    let size = len32(to_bytes(&again).len());
+    for (at, word) in [(6, size), (7, 2), (9, 40), (11, 0xffff_fff8)] {
+        again = replaced(&again, at, word);
+    }
+    blob(s, "container-round-again", &to_bytes(&again));
     let other = to_bytes(&[1, 0, 24, 0, 24, 2]);
     for (name, parts) in [
         ("other-first", vec![(b"XXXX", &[0u8; 4][..]), (b"RTS0", part)]),
