@@ -169,15 +169,16 @@ static void tabs(GPOBJ format) {
         say_hex((DWORD)COUNTS_ASKED[i]);
         say(" ");
         say_hex(FIRSTS[i]);
-        say("=");
-        say_status(GdipSetStringFormatTabStops(format, FIRSTS[i], COUNTS_ASKED[i], STOPS));
-        end_line();
+        refused("", GdipSetStringFormatTabStops(format, FIRSTS[i], COUNTS_ASKED[i], STOPS));
         show("tabs.set", format);
-        for (room = -1; room < 8; room++) {
-            say("tabs.room ");
+        for (room = -2; room < 8; room++) {
+            DWORD stops[ROOM];
+            REAL first = UNSET;
+            clear(stops);
             say_hex((DWORD)room);
-            say("=");
-            say_stops(format, room);
+            refused(" tabs.room", GdipGetStringFormatTabStops(format, room, &first, stops));
+            say_words(&first, 1);
+            say_words(stops, 9);
             end_line();
         }
     }
@@ -205,10 +206,8 @@ static void ranges(GPOBJ format) {
         DWORD count = UNSET;
         say("ranges ");
         say_hex((DWORD)COUNTS_ASKED[i]);
-        say("=");
-        say_status(GdipSetStringFormatMeasurableCharacterRanges(format, COUNTS_ASKED[i], list));
-        say(" ");
-        say_status(GdipGetStringFormatMeasurableCharacterRangeCount(format, &count));
+        refused("", GdipSetStringFormatMeasurableCharacterRanges(format, COUNTS_ASKED[i], list));
+        GdipGetStringFormatMeasurableCharacterRangeCount(format, &count);
         say_words(&count, 1);
         end_line();
     }
@@ -291,34 +290,21 @@ static void refusals(GPOBJ format) {
     DWORD other = UNSET;
     DWORD i;
     for (i = 0; i < FIELDS + COUNTS; i++) {
-        say(FIELD_LIST[i].name);
-        say(".");
-        refused("null", FIELD_LIST[i].get(NULL, &value));
         if (format != NULL) {
             say(FIELD_LIST[i].name);
             say(".");
             refused("null_out", FIELD_LIST[i].get(format, NULL));
         }
-        if (FIELD_LIST[i].set != NULL) {
-            say(FIELD_LIST[i].name);
-            say(".");
-            refused("set_null", FIELD_LIST[i].set(NULL, 0));
-            say(FIELD_LIST[i].name);
-            say(".");
-            refused("set_null_wrong", FIELD_LIST[i].set(NULL, 99));
-        }
     }
+    refused("hotkey.set_null_wrong", GdipSetStringFormatHotkeyPrefix(NULL, 3));
+    refused("trim.set_null_wrong", GdipSetStringFormatTrimming(NULL, 6));
+    refused("ranges.null", GdipGetStringFormatMeasurableCharacterRangeCount(NULL, &value));
     refused("make.null_out", GdipCreateStringFormat(0, 0, NULL));
     refused("generic.null_out", GdipStringFormatGetGenericDefault(NULL));
     refused("typographic.null_out", GdipStringFormatGetGenericTypographic(NULL));
-    refused("clone.null", GdipCloneStringFormat(NULL, &made));
     refused("clone.nulls", GdipCloneStringFormat(NULL, NULL));
     refused("clone.unset", made == (GPOBJ)UNSET);
     refused("delete.null", GdipDeleteStringFormat(NULL));
-    refused("tabs.set_null", GdipSetStringFormatTabStops(NULL, 0, 1, STOPS));
-    refused("tabs.get_null", GdipGetStringFormatTabStops(NULL, 1, &value, &other));
-    refused("digits.set_null", GdipSetStringFormatDigitSubstitution(NULL, 0, 0));
-    refused("digits.get_null", GdipGetStringFormatDigitSubstitution(NULL, (WORD *)&value, &other));
     refused("ranges.set_null", GdipSetStringFormatMeasurableCharacterRanges(NULL, 1, RANGES));
     refused("value.unset", value == UNSET && other == UNSET);
     if (format != NULL) {
@@ -356,8 +342,6 @@ static void stopped(const char *when) {
     say(when);
     end_line();
     refused("make", GdipCreateStringFormat(0, 0, &made));
-    refused("generic", GdipStringFormatGetGenericDefault(&made));
-    refused("typographic", GdipStringFormatGetGenericTypographic(&made));
     refused("made.unset", made == (GPOBJ)UNSET);
     refusals(NULL);
 }

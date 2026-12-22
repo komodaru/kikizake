@@ -21,13 +21,13 @@ GdipCreateLineBrushFromRectI@24
 GdipCreateLineBrushFromRectWithAngle@28
 GdipCreateLineBrushFromRectWithAngleI@28
 GdipCreateLineBrushI@24
-GdipCreateMatrix@4
 GdipCreateMatrix2@28
 GdipCreateMatrix3@12
 GdipCreateMatrix3I@12
-GdipCreatePath@8
+GdipCreateMatrix@4
 GdipCreatePath2@20
 GdipCreatePath2I@20
+GdipCreatePath@8
 GdipCreatePathGradient@16
 GdipCreatePathGradientFromPath@8
 GdipCreatePathGradientI@16
