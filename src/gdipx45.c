@@ -9,9 +9,9 @@ void entry(void){
   DWORD token=show_start(); GPOBJ ty=new_format(TRUE,NO_CLIP|NO_WRAP); int i,j,h,k; (void)file;
   for(i=1;i<8;i++){ unsigned char*m; GPOBJ f; DWORD n;
     for(n=0;n<sizeof DRAWFONT;n++) hold[i][n]=((const unsigned char*)DRAWFONT)[n];
-    m=table(hold[i],"hmtx"); for(k=0;k<16;k++) if(m+4*k<hold[i]+sizeof DRAWFONT && m[4*k]==8 && m[4*k+1]==0) put_short(m+4*k,32*i);
+    m=table(hold[i],"post"); m[12]=0;m[13]=0;m[14]=0;m[15]=1; m=table(hold[i],"hmtx"); for(k=0;k<16;k++) if(m+4*k<hold[i]+sizeof DRAWFONT && m[4*k]==8 && m[4*k+1]==0) put_short(m+4*k,75*i+11);
     f=new_font(family_of(hold[i],sizeof DRAWFONT),part(64,0));
-    for(k=0;k<3;k++){ GPOBJ b; GdipCreateSolidFill(INK[k],&b); black=b;
-    for(j=0;j<4;j++)for(h=1;h<6;h++) if(h!=2) one(k==0?"over":k==1?"half":"gray",i,j,T[j],f,at,ty,h);} }
+    for(k=0;k<1;k++){ GPOBJ b; GdipCreateSolidFill(INK[k],&b); black=b;
+    for(j=0;j<4;j++)for(h=3;h<6;h++) one(k==0?"over":k==1?"half":"gray",i,j,T[j],f,at,ty,h);} }
   GdiplusShutdown(token); gp_flush(); ExitProcess(42);
 }
