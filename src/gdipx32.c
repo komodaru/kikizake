@@ -11,28 +11,22 @@
 
 #define WIDTH 800
 #define HEIGHT 24
-#define SPACES 3
-#define LETTERS 3
+#define SPACES 1
+#define LETTERS 9
 
-static const int SPACE[SPACES] = {180, 522, 1230};
-static const int LETTER[LETTERS] = {974, 1010, 1074};
-static const int SIZE[] = {15, 17, 20};
+static const int SPACE[SPACES] = {522};
+static const int LETTER[LETTERS] = {940,950,962,975,992,1100,1108,1112,1130};
+static const int SIZE[] = {11, 12, 13};
 /* 折り返す行の幅。 */
-#define ROOM 200
+#define ROOM 420
 /* 測り方の数。 */
 #define WAYS 10
 /* 空白でない字の終わりの行・区切りの中の空白・文字の種類の区切り・改行しない空白・タブ。 */
 static const U16 *const TEXT[] = {
-    u"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL",
-    u"LLLLLLLL LLLLLLLLL LLLLLLL",
-    u"LLLLLLLLLLLLLLLLLLLL LLLLLLLLLLLLLLLLLLLL LLLLLLLLLLLLLLLLLLLL L",
-    u"  LLLLL L LLLLLLLLLLLLLLLLLL  LLLLLLLLLLLLLLLLLL  ",
-    u"LLLLLLLLLLLLLLLLLLLL\u3042LLLLLLLLLLLLLLLLLLLLLLLLL\u3042",
-    u"\u3042LLLLLLLLLL LLLLLLLLLLLLLLLL LLLLLLL\u3042",
-    u"LLLLLLLLLLLLLLL\u6f22\u5b57\u30ab\u30ca\u304b\u306a\u3001LLLLLLLLLLLLLLL LLLLLLLLLLLL\u3042",
-    u"LLLLLLLL \u3042\u3042\u3042 LLLLLLLLLLLLLL\u3000LLLLLLLLLLLLLL  \u6f22",
-    u"LLLLLLLLLLLLLL\u00a0LLLLLLLLLLLLLL\u00a0\u00a0LLLLLLLLLLLLLLLLLL \u00a0LL",
-    u"LLLLLLLLLLLLLLLLLLLL LLLLL\tLLLLLLLLLLLLLLLLLLLLL\t",
+    u"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL",
+    u" LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL",
+    u"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL \u3042LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL",
+    u"\u3042LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL",
 };
 
 static DWORD pixels[HEIGHT][WIDTH];
@@ -91,11 +85,11 @@ void entry(void) {
                 for (way = 0; way < WAYS; way++) {
                     for (text = 0; text < sizeof TEXT / sizeof TEXT[0]; text++) {
                         REAL at[4] = {0x41200000, 0, 0, 0};
-                        DWORD *row = pixels[ROW];
+                        DWORD *row = pixels[7];
                         DWORD last = WHITE;
                         int x;
                         /* 折り返す行は、空白のある文章と種類の変わる文章だけ。 */
-                        if (way > 3 && (text < 2 || text == 4 || text > 7)) {
+                        if (way < 4 || text > 3) {
                             continue;
                         }
                         at[2] = part(way < 4 ? 0 : ROOM, 0);
