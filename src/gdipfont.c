@@ -90,7 +90,7 @@ static void from_log(const char *n, HDC dc, const DWORD *w, int wide) {
 static unsigned char pool[600000]; static DWORD pool_used;
 static void settle(DWORD n) { DWORD z, sum = 0, h = table("head"), nm; n = (n + 3) & ~3u; for (nm = 0; nm < work[5]; nm++) { unsigned char *r = work + 12 + 16 * nm; DWORD o = ((DWORD)r[8] << 24) | ((DWORD)r[9] << 16) | ((DWORD)r[10] << 8) | r[11], l = ((DWORD)r[13] << 16) | ((DWORD)r[14] << 8) | r[15], c = 0; if (o == h) for (z = 0; z < 4; z++) work[h + 8 + z] = 0; for (z = 0; z < l; z += 4) c += ((DWORD)work[o + z] << 24) | ((DWORD)work[o + z + 1] << 16) | ((DWORD)work[o + z + 2] << 8) | work[o + z + 3]; r[4] = (unsigned char)(c >> 24); r[5] = (unsigned char)(c >> 16); r[6] = (unsigned char)(c >> 8); r[7] = (unsigned char)c; }
     for (z = 0; z < n; z += 4) sum += ((DWORD)work[z] << 24) | ((DWORD)work[z + 1] << 16) | ((DWORD)work[z + 2] << 8) | work[z + 3]; sum = 0xb1b0afbau - sum; work[h + 8] = (unsigned char)(sum >> 24); work[h + 9] = (unsigned char)(sum >> 16); work[h + 10] = (unsigned char)(sum >> 8); work[h + 11] = (unsigned char)sum; }
-static const void *keep(DWORD n) { settle(n); Sleep(20); unsigned char *r = pool + pool_used; DWORD z; for (z = 0; z < n; z++) r[z] = work[z]; pool_used += (n + 15) & ~15u; return r; }
+static const void *keep(DWORD n) { settle(n); Sleep(150); unsigned char *r = pool + pool_used; DWORD z; for (z = 0; z < n; z++) r[z] = work[z]; pool_used += (n + 15) & ~15u; return r; }
 static DWORD WINAPI japanese(void) { return 0x411; }
 void entry(void) {
     GPOBJ coll, f, g, p, bmp, gr, bmp2, gr2, m; int n, i, j, k; DWORD s, t; GPOBJ list[8];
@@ -102,7 +102,6 @@ void entry(void) {
     say("lcid "); say_hex(GetUserDefaultLCID()); say(" "); say_hex(GetUserDefaultUILanguage()); say(" "); say_hex(GetSystemDefaultLCID()); say(" "); say_hex(GetThreadLocale()); say(" "); say_dec(GetACP()); end_line();
 
 
-    { DWORD c; static GPOBJ big[200]; int was = 0; GdipNewPrivateFontCollection(&coll); for (c = 0x7e; c >= 0x20; c--) { U16 nm[20]; DWORD t0 = GetTickCount(), t1; reset(); rename_face(c); s = GdipPrivateAddMemoryFont(coll, keep(sizeof FONT_OS2), sizeof FONT_OS2); n = -1; GdipGetFontCollectionFamilyCount(coll, &n); for (j = 0; j < 17; j++) nm[j] = KIKI[j]; nm[17] = 0; nm[9] = (U16)c; f = NULL; t = GdipCreateFontFamilyFromName(nm, coll, &f); t1 = GetTickCount(); say("c "); say_hex(c); say(" "); say_dec(s); say(" "); say_dec((DWORD)n); say(" "); say_dec(t); say(" "); say_dec(t1 - t0); end_line(); was = n; } (void)was; GdipGetFontCollectionFamilyList(coll, 200, big, &n); say("order:"); for (i = 0; i < n; i++) { U16 nm[40]; GdipGetFamilyName(big[i], nm, 0); say(" "); say_hex(nm[9]); } end_line(); }
     /* 同じ種類を重ねる */
     for (k = 0; k < 2; k++) { GdipNewPrivateFontCollection(&coll); variant(0, 0, k ? 150 : 100); GdipPrivateAddMemoryFont(coll, keep(sizeof FONT_OS2), sizeof FONT_OS2); f = NULL; GdipCreateFontFamilyFromName(KIKI, coll, &f); metrics("dup1", f, 0); variant(0, 0, k ? 100 : 150); GdipPrivateAddMemoryFont(coll, keep(sizeof FONT_OS2), sizeof FONT_OS2); metrics("dup2", f, 0); g = NULL; GdipCreateFontFamilyFromName(KIKI, coll, &g); metrics("dup3", g, 0); refused("dupsame", f == g); variant(1, 0, 200); GdipPrivateAddMemoryFont(coll, keep(sizeof FONT_OS2), sizeof FONT_OS2); metrics("dup4", f, 1); }
     /* 名前の順 */
