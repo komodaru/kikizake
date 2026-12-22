@@ -226,15 +226,23 @@ static void cells(void) {
     }
 }
 
-/* ファイルの書体を番号 `number` で作って加え、その族を返す。 */
+/* ファイルの書体を番号 `number` で作って加え、その族を返す。Windows の書体の控えは道筋で見分けるので、ファイルの名前も番号ごとに分ける。 */
 static GPOBJ filed(GPOBJ collection, DWORD number) {
+    char name[] = "gdipfam.0";
+    U16 wide[10];
     DWORD written = 0;
-    HANDLE file = CreateFileA("gdipfam.ttf", GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, 0x80, NULL);
+    HANDLE file;
+    DWORD i;
+    name[8] = (char)('a' + number % 10u);
+    for (i = 0; i < 10; i++) {
+        wide[i] = (U16)name[i];
+    }
+    file = CreateFileA(name, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, 0x80, NULL);
     copy_face(faces[6], number);
     WriteFile(file, faces[6], sizeof FONT_OS2, &written, NULL);
     CloseHandle(file);
     SetLastError(MARK);
-    refused("file.add", GdipPrivateAddFontFile(collection, u"gdipfam.ttf"));
+    refused("file.add", GdipPrivateAddFontFile(collection, wide));
     return family_of(collection, number);
 }
 
