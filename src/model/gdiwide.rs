@@ -452,7 +452,9 @@ impl<'a> Outliner<'a> {
                 let to = if start { seg.right } else { seg.left };
                 self.walk(p, from, to, false, false);
             } else {
-                self.wedge(p, first, (neg(first.0), neg(first.1)), true, false);
+                // MEASURED (wp21/22 probes): the fan is a half-open ring walk — the start
+                // cap takes its end-ray vertex and the end cap its start-ray vertex
+                self.wedge(p, first, (neg(first.0), neg(first.1)), !start, start);
             }
             self.push(p, second);
             return;
