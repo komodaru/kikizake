@@ -46,7 +46,7 @@ IMPORT DWORD WINAPI GdipRotateLineTransform(GPOBJ brush, REAL degrees, int order
 #define RED 0xffff0000u
 #define BLUE 0x800000ffu
 #define NOT_A_NUMBER 0x7fc00000u
-#define INFINITE 0x7f800000u
+#define INFINITY_BITS 0x7f800000u
 #define MOST 520u
 
 static GPOBJ probe_matrix;
@@ -75,15 +75,19 @@ static void say_transform(GPOBJ brush) {
     say_words(elements, 6);
 }
 
-/* 混ぜ方: 数と、書けるだけの係数と位置。 */
+/* 混ぜ方: 数と、書けるだけの係数と位置。色の並びを持つ筆の係数を GdipGetLineBlend で読むと Windows は落ちるので、読まない。 */
 static void say_blends(GPOBJ brush) {
-    int count = (int)UNSET;
-    DWORD status = GdipGetLineBlendCount(brush, &count);
+    int count = 0;
+    int colors = 0;
+    DWORD status;
+    GdipGetLinePresetBlendCount(brush, &colors);
+    count = (int)UNSET;
+    status = GdipGetLineBlendCount(brush, &count);
     say(" b");
     say_dec(status);
     say(":");
     say_hex((DWORD)count);
-    if (status == 0 && count > 0 && count <= (int)MOST) {
+    if (status == 0 && colors <= 0 && count > 0 && count <= (int)MOST) {
         clear();
         say(" ");
         say_dec(GdipGetLineBlend(brush, factors, places, count));
@@ -218,8 +222,8 @@ static void from_points(void) {
         {0x3a000000, 0x3a000000, 0, 0},
         {NOT_A_NUMBER, 0, ONE, ONE},
         {0, ONE, NOT_A_NUMBER, NOT_A_NUMBER},
-        {INFINITE, 0, 0, ONE},
-        {0, 0, INFINITE, INFINITE},
+        {INFINITY_BITS, 0, 0, ONE},
+        {0, 0, INFINITY_BITS, INFINITY_BITS},
         {0xff7fffff, 0, 0x7f7fffff, 0},
         {0x60000000, 0x60000000, 0xe0000000, 0},
     };
@@ -271,8 +275,8 @@ static const REAL RECT[RECTS][4] = {
     {NOT_A_NUMBER, 0, ONE, ONE},
     {0, 0, NOT_A_NUMBER, ONE},
     {0, 0, ONE, NOT_A_NUMBER},
-    {0, 0, INFINITE, ONE},
-    {INFINITE, 0, ONE, ONE},
+    {0, 0, INFINITY_BITS, ONE},
+    {INFINITY_BITS, 0, ONE, ONE},
     {0, 0, 0x7f7fffff, 0x7f7fffff},
 };
 static const int RECT_I[6][4] = {{0, 0, 100, 10}, {-5, 7, 16777217, 3}, {1, 2, 0, 4}, {1, 2, 4, 0}, {1, 2, -4, 5}, {2147483647, 0, 1, 1}};
@@ -332,7 +336,7 @@ static void with_angle_i(const int *rect, REAL angle, BOOL scalable, int wrap, B
 static void from_rects(void) {
     static const REAL ANGLES[22] = {
         0,          0x41f00000, 0x42340000, 0x42b3ffff, 0x42b40000, 0x42b40001, 0x43070000, 0x43340000, 0x43610000, 0x43870000, 0x439d8000,
-        0x43b40000, 0x43b40001, 0xc1f00000, 0xc3870000, 0x44870000, 0x3f800000, 0x80000000, NOT_A_NUMBER,        INFINITE,   0x5f000000, 0x7149f2ca,
+        0x43b40000, 0x43b40001, 0xc1f00000, 0xc3870000, 0x44870000, 0x3f800000, 0x80000000, NOT_A_NUMBER,        INFINITY_BITS,   0x5f000000, 0x7149f2ca,
     };
     DWORD i;
     DWORD j;
@@ -433,7 +437,7 @@ static void preset(GPOBJ brush, const DWORD *color, const REAL *place, int count
 }
 
 /* 溜めの長さごとの読み出し。 */
-static void lengths(const char *name, GPOBJ brush) {
+static void lengths(const char *name, GPOBJ brush, BOOL colors) {
     int count;
     DWORD i;
     for (count = -1; count < 6; count++) {
@@ -442,11 +446,13 @@ static void lengths(const char *name, GPOBJ brush) {
         say(" ");
         say_hex((DWORD)count);
         say("=");
-        say_status(GdipGetLineBlend(brush, factors, places, count));
-        say_words(factors, 5);
-        say(" /");
-        say_words(places, 5);
-        clear();
+        if (!colors) {
+            say_status(GdipGetLineBlend(brush, factors, places, count));
+            say_words(factors, 5);
+            say(" /");
+            say_words(places, 5);
+            clear();
+        }
         say(" ");
         say_status(GdipGetLinePresetBlend(brush, factors, places, count));
         for (i = 0; i < 5; i++) {
@@ -483,7 +489,7 @@ static void blends(void) {
     DWORD i;
     DWORD j;
     int count;
-    lengths("get.none", brush);
+    lengths("get.none", brush, FALSE);
     for (count = -1; count < 5; count++) {
         blend(brush, FACTORS, PLACES[0], count);
         preset(brush, COLORS, PLACES[0], count);
@@ -497,11 +503,11 @@ static void blends(void) {
         preset(brush, COLORS, PLACES[i], 1);
     }
     GdipSetLineBlend(brush, FACTORS, PLACES[0], 4);
-    lengths("get.blend", brush);
+    lengths("get.blend", brush, FALSE);
     GdipSetLinePresetBlend(brush, COLORS, PLACES[0], 4);
-    lengths("get.preset", brush);
+    lengths("get.preset", brush, TRUE);
     GdipSetLineBlend(brush, FACTORS, PLACES[0], 1);
-    lengths("get.one", brush);
+    lengths("get.one", brush, FALSE);
     for (i = 0; i < 14; i++) {
         for (j = 0; j < 14; j++) {
             if (i < 2 || j < 2 || i == j) {
