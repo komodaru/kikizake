@@ -59,6 +59,12 @@ pub fn d2dmatrix() -> String {
     for (i, [ax, ay, x, y]) in skews.into_iter().enumerate() {
         writeln!(s, "case lean-{i}\nd2skew 0x{ax:08x} 0x{ay:08x} 0x{x:08x} 0x{y:08x}\nend");
     }
+    // angles whose radians round to a zero, or whose remainder is one: the sign of the slope's zero
+    for size in [1u32, 2, 28, 29, 57, 58, 0x0080_0000, 0x43b4_0000, 0x4434_0000, 0x4934_0000] {
+        for a in [size, size | 1 << 31] {
+            writeln!(s, "case lean-zero-{a:08x}\nd2skew 0x{a:08x} 0x{a:08x} 0 0\nd2skew 0x{a:08x} 0x{a:08x} 1 0\nd2rot 0x{a:08x} 0 1\nend");
+        }
+    }
     // the color curve: the neighbours of both joints, the first steps above zero and below one
     for (name, from, to, joint) in [("decode", 1, 2, 0.04045f32), ("encode", 2, 1, 0.003_130_8)] {
         for step in 0..9u32 {
