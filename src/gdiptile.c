@@ -251,6 +251,12 @@ static void overflowing(void) {
                     cells[i] = (PIXEL_BYTE)((next_random() & 1u) * 255u);
                 }
             }
+            /* 一つおきの列は、全て 0 か、その値のまま。 */
+            for (i = 0; i < 96; i += 8) {
+                if (next_random() & 1u) {
+                    cells[i] = cells[i + 1] = cells[i + 2] = cells[i + 3] = 0;
+                }
+            }
             GdipCreateBitmapFromScan0(12, 2, 48, PARGB, cells, &image);
             GdipCreateTexture(image, 0, &brush);
             open_canvas(PAINT[f], 12, 2, 0xff);
