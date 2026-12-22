@@ -13,6 +13,19 @@ pub struct Root {
     pub samplers: Vec<Sampler>,
 }
 
+/// why there is no root signature
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Unread {
+    /// the deserializers answer E_INVALIDARG
+    Refused,
+    /// an offset wraps to before the zeros the executor puts in front of a blob: what is there is
+    /// the process's
+    Before,
+}
+
+/// the bytes of zeros before a blob (runner/d3d12root.c BEFORE)
+const ZEROS_BEFORE: i64 = 0x1_0000;
+
 /// the process's address size: what an offset past the part wraps at
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Wide {
@@ -42,88 +55,95 @@ struct Part<'a> {
     wide: Wide,
 }
 
-fn word(blob: &[u8], at: u32) -> Option<u32> {
-    let bytes = blob.get(usize::try_from(at).ok()?..)?.first_chunk()?;
-    Some(u32::from_le_bytes(*bytes))
+/// the word at a place counted from the blob's start, zeros around the blob
+fn word(blob: &[u8], at: i64) -> Option<u32> {
+    if at < -ZEROS_BEFORE {
+        return None;
+    }
+    let mut bytes = [0; 4];
+    for (k, b) in (at..).zip(&mut bytes) {
+        *b = usize::try_from(k).ok().and_then(|k| blob.get(k)).copied().unwrap_or(0);
+    }
+    Some(u32::from_le_bytes(bytes))
 }
 
 impl Part<'_> {
-    fn word(&self, at: u32) -> Option<u32> {
-        word(self.blob, self.base.wrapping_add(at))
+    fn word(&self, at: u32) -> Result<u32, Unread> {
+        let at = match self.wide {
+            // (in 32-bit addresses an offset of 2^32 - 1 is one byte before the part)
+            Wide::X86 => i64::from(self.base.wrapping_add(at).cast_signed()),
+            Wide::X64 => i64::from(self.base).saturating_add(i64::from(at)),
+        };
+        word(self.blob, at).ok_or(Unread::Before)
     }
 
-    fn words<const N: usize>(&self, at: u32) -> Option<[u32; N]> {
+    fn words<const N: usize>(&self, at: u32) -> Result<[u32; N], Unread> {
         let mut words = [0; N];
         for (k, w) in (0u32..).zip(&mut words) {
             *w = self.word(at.wrapping_add(k.wrapping_mul(4)))?;
         }
-        Some(words)
+        Ok(words)
     }
 
-    /// the offsets of n things of each bytes at an offset, None where they do not fit
-    fn rows(&self, at: u32, n: u32, each: u32) -> Option<impl Iterator<Item = u32>> {
-        n.checked_mul(each)?;
+    /// the offsets of n things of each bytes at an offset, refused where they do not fit
+    fn rows(&self, at: u32, n: u32, each: u32) -> Result<impl Iterator<Item = u32>, Unread> {
+        n.checked_mul(each).ok_or(Unread::Refused)?;
         let fits = self.wide.holds(at, u64::from(n).saturating_mul(u64::from(each)), self.size);
-        fits.then(|| (0..n).map(move |k| at.wrapping_add(k.wrapping_mul(each))))
+        if fits { Ok((0..n).map(move |k| at.wrapping_add(k.wrapping_mul(each)))) } else { Err(Unread::Refused) }
     }
 }
 
 /// whether the parameter headers of a container's one part (at 36) lie outside it: Windows reads
 /// them all the same and faults, so the executor calls the line bad
 pub fn faults(blob: &[u8], wide: Wide) -> bool {
-    let at = |k: u32| word(blob, k.saturating_mul(4));
-    let (Some(36), Some(tag), Some(size), Some(n), Some(heads), Some(_)) = (at(8), at(9), at(10), at(12), at(13), at(16)) else { return false };
-    let named = tag.to_le_bytes() == *b"RTS0" && size >= 24 && n != 0;
-    named && (n > 1000 || !wide.holds(heads, u64::from(n).saturating_mul(12), size))
+    let Some((head, _)) = blob.split_first_chunk::<68>() else { return false };
+    let at = |k: i64| word(head, k.saturating_mul(4)).unwrap_or(0);
+    let (size, n) = (at(10), at(12));
+    let named = at(8) == 36 && at(9).to_le_bytes() == *b"RTS0" && size >= 24 && n != 0;
+    named && (n > 1000 || !wide.holds(at(13), u64::from(n).saturating_mul(12), size))
 }
 
 /// the first RTS0 part of a container: magic, version 1, its size, a checksum that agrees (or
 /// one of sixteen equal bytes 0, 1 or 2, which none looks at), the parts one after another from
 /// the end of their offsets, the last ending at most a byte past the container
-fn part(blob: &[u8], wide: Wide) -> Option<Part<'_>> {
+fn part(blob: &[u8], wide: Wide) -> Result<Part<'_>, Unread> {
     hit(clause::D3D12_ROOTSIG_CONTAINER);
-    let total = u32::try_from(blob.len()).ok()?;
+    let total = u32::try_from(blob.len()).map_err(|_| Unread::Refused)?;
     let whole = Part { blob, base: 0, size: total, wide };
     let [magic, sum @ .., one, size, n] = whole.words::<8>(0)?;
-    if magic.to_le_bytes() != *b"DXBC" || one != 1 || size != total {
-        return None;
+    if total < 32 || magic.to_le_bytes() != *b"DXBC" || one != 1 || size != total {
+        return Err(Unread::Refused);
     }
     let unsummed = [0, 0x0101_0101, 0x0202_0202].iter().any(|w| sum == [*w; 4]);
-    if !unsummed && checksum(blob.get(20..)?) != sum {
-        return None;
+    if !unsummed && blob.get(20..).map(checksum) != Some(sum) {
+        return Err(Unread::Refused);
     }
-    let mut end = n.checked_mul(4)?.checked_add(32)?;
-    if end > total {
-        return None;
-    }
+    let mut end = n.checked_mul(4).and_then(|n| n.checked_add(32)).filter(|end| *end <= total).ok_or(Unread::Refused)?;
     let mut found = None;
-    for k in 0..n {
-        if whole.word(k.checked_mul(4)?.checked_add(32)?)? != end {
-            return None;
+    for at in whole.rows(32, n, 4)? {
+        let base = end.checked_add(8).filter(|base| *base <= total).ok_or(Unread::Refused)?;
+        if whole.word(at)? != end {
+            return Err(Unread::Refused);
         }
         let [tag, size] = whole.words(end)?;
-        let base = end.checked_add(8)?;
-        end = base.checked_add(size)?;
-        if end > total.saturating_add(1) {
-            return None;
-        }
+        end = base.checked_add(size).filter(|end| *end <= total.saturating_add(1)).ok_or(Unread::Refused)?;
         if tag.to_le_bytes() == *b"RTS0" {
             found = found.or(Some(Part { blob, base, size, wide }));
         }
     }
-    found
+    found.ok_or(Unread::Refused)
 }
 
-/// the root signature in a blob, None where the deserializers answer E_INVALIDARG. Offsets are
-/// checked and values are not; the root flags lose their top bit
-pub fn read(blob: &[u8], wide: Wide) -> Option<Root> {
+/// the root signature in a blob. Offsets are checked and values are not; the root flags lose
+/// their top bit
+pub fn read(blob: &[u8], wide: Wide) -> Result<Root, Unread> {
     let part = part(blob, wide)?;
     hit(clause::D3D12_ROOTSIG_READ);
     if part.size < 24 {
-        return None;
+        return Err(Unread::Refused);
     }
     let [number, n, heads, samplers, sampler_at, flags] = part.words(0)?;
-    let version = Version::of(number)?;
+    let version = Version::of(number).ok_or(Unread::Refused)?;
     let mut params = Vec::new();
     for at in part.rows(heads, n, 12)? {
         let [ty, vis, payload] = part.words(at)?;
@@ -134,10 +154,10 @@ pub fn read(blob: &[u8], wide: Wide) -> Option<Root> {
         let flags = if version.sampler_flagged() { part.word(at.wrapping_add(52))? } else { 0 };
         found.push(Sampler::of(part.words(at)?, flags));
     }
-    Some(Root { version, flags: flags & 0x7fff_ffff, params, samplers: found })
+    Ok(Root { version, flags: flags & 0x7fff_ffff, params, samplers: found })
 }
 
-fn param(part: &Part, version: Version, ty: u32, vis: u32, at: u32) -> Option<Param> {
+fn param(part: &Part, version: Version, ty: u32, vis: u32, at: u32) -> Result<Param, Unread> {
     let len = match ty {
         0 => 8,
         1 => 12,
@@ -145,37 +165,37 @@ fn param(part: &Part, version: Version, ty: u32, vis: u32, at: u32) -> Option<Pa
         _ => 8,
     };
     if !part.wide.holds(at, len, part.size) {
-        return None;
+        return Err(Unread::Refused);
     }
     let kind = match ty {
-        0 => return Some(Param::Table { vis, ranges: ranges(part, version, at)? }),
+        0 => return Ok(Param::Table { vis, ranges: ranges(part, version, at)? }),
         1 => {
             let [reg, space, n] = part.words(at)?;
-            return Some(Param::Constants { reg, space, n, vis });
+            return Ok(Param::Constants { reg, space, n, vis });
         }
         2 => DescKind::Cbv,
         3 => DescKind::Srv,
         4 => DescKind::Uav,
-        _ => return None,
+        _ => return Err(Unread::Refused),
     };
     let [reg, space] = part.words(at)?;
     let flags = if version.flagged() { part.word(at.wrapping_add(8))? } else { 0 };
-    Some(Param::Desc { kind, reg, space, vis, flags })
+    Ok(Param::Desc { kind, reg, space, vis, flags })
 }
 
 /// a table's ranges; the offset of none is not looked at
-fn ranges(part: &Part, version: Version, at: u32) -> Option<Vec<Range>> {
+fn ranges(part: &Part, version: Version, at: u32) -> Result<Vec<Range>, Unread> {
     let [n, first] = part.words(at)?;
-    if n == 0 {
-        return Some(Vec::new());
-    }
     let mut found = Vec::new();
+    if n == 0 {
+        return Ok(found);
+    }
     for at in part.rows(first, n, if version.flagged() { 24 } else { 20 })? {
         let [ty, n, base, space, fifth] = part.words(at)?;
         let (flags, offset) = if version.flagged() { (fifth, part.word(at.wrapping_add(20))?) } else { (0, fifth) };
         found.push(Range { ty, n, base, space, offset, flags });
     }
-    Some(found)
+    Ok(found)
 }
 
 impl Root {

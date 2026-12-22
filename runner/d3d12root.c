@@ -191,18 +191,22 @@ static int faults(const UINT *w, UINT size) {
     return w[12] > 1000 || (SIZE_T)w[13] + 12 * w[12] > w[10];
 }
 
+#define BEFORE 0x4000 /* words of zeros before a blob */
 /* rootread12 <blob hex>...: D3D12CreateRootSignatureDeserializer and
  * D3D12CreateVersionedRootSignatureDeserializer of the bytes the tokens spell, each asked for its
  * interface ("read old|new hr <hr> <left>") and for IUnknown ("... unknown hr <hr> <left>");
  * the descriptions they give, the versioned one's own and those at versions 0 to 4 */
 static void op_read(void) {
-    static UINT words[512];
+    /* (an offset that wraps in a 32-bit process is read before the blob, and a part may end past
+     * it: zeros on both sides, so what is read there does not depend on the process) */
+    static UINT room[BEFORE + 512 + 64], *words = room + BEFORE;
     unsigned char *b = (unsigned char *)words;
+    memset(room, 0, sizeof room);
     UINT n = 0;
     for (int i = 1; i < ntok; i++)
         for (const char *s = tok[i]; *s; s += 2) {
             char two[3] = { s[0], s[1], 0 }, *e;
-            if (n == sizeof words) { bad = 1; return; }
+            if (n == 2048) { bad = 1; return; }
             b[n++] = (unsigned char)strtoul(two, &e, 16);
             if (e != two + 2) { bad = 1; return; }
         }

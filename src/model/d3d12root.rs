@@ -1,7 +1,7 @@
 //! The d3d12root suite's model (runner/d3d12root.c): root signatures serialized with the errors
 //! said of them, and read back.
 use super::rootcheck::{verify, Fault};
-use super::rootread::{faults, read, Root, Wide};
+use super::rootread::{faults, read, Root, Unread, Wide};
 use super::rootsig::{dxbc, parse, rts0, Param, Version};
 use super::{arch, Api, Fail, Res};
 use crate::case::{num, Op};
@@ -127,7 +127,11 @@ fn deserialize(t: &[String], out: &mut Vec<String>) -> Res<()> {
     if blob.len() > MAX_BLOB || faults(&blob, wide) {
         return Err(Fail::Bad);
     }
-    let root = read(&blob, wide);
+    let root = match read(&blob, wide) {
+        Ok(root) => Some(root),
+        Err(Unread::Refused) => None,
+        Err(Unread::Before) => return Err(Fail::Bad),
+    };
     // (the blob is refused before the interface is looked at)
     let unknown = if root.is_some() { E_NOINTERFACE } else { E_INVALIDARG };
     for entry in ["old", "new"] {
