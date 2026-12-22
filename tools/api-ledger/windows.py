@@ -129,7 +129,7 @@ D2D_RULES = [
     ("d2drawrrect", r"px", D2D_SOLID_BRUSH + " ID2D1RenderTarget_DrawRoundedRectangle"),
 ]
 D2D_SUITES = (
-    "d2d d2dgradientmap d2dhugecurve d2dlimits d2doutlinehollow d2droundturn "
+    "d2d d2dgradientmap d2dhugecurve d2dlimits d2dmatrix d2doutlinehollow d2droundturn "
     "d2dwidendash d2dwidendashcurve d2dwidenstyle d2dwidenworld"
 ).split()
 RULES = {

@@ -8,6 +8,7 @@ use proptest::prelude::*;
 use kikizake::case::parse_cases;
 use kikizake::compare::line_matches;
 use kikizake::model::d2d::*;
+use kikizake::model::d2dmatrix::{rotate, skew};
 use kikizake::model::{self, run_case};
 
 /// the laws are of the fitted approximations too: they answer here
@@ -3093,6 +3094,39 @@ fn rotate_nan_and_skew_matrices_match_bit_for_bit() {
     assert_eq!(run(&text), want);
 }
 
+/// The edges of the matrix and trigonometry helpers on both architectures: a tiny negative
+/// rotation rounds up to a turn that has no exact sine, the slope of a zero keeps its sign as the
+/// architecture's fmodf does, a non-finite element reaches the others only through the product of
+/// a center, and the two reductions agree on every angle of a few turns.
+#[test]
+fn matrix_edges_follow_the_architecture() {
+    let at = |arch: u32, text: &str| kikizake::model::ModelContext::recorded(arch, "").evaluate(|| run(text));
+    for arch in [32, 64] {
+        assert_eq!(at(arch, "d2rot -1e-10 0 0\n"), ["rot 3f800000 343bbd2e b43bbd2e 3f800000 80000000 00000000"].map(|line| {
+            // (dx = 0 x - 0 (-sin), dy = 0 y - 0 sin)
+            line.replace("80000000 00000000", "00000000 00000000")
+        }), "{arch}");
+        let zero = if arch == 32 { "00000000" } else { "80000000" };
+        assert_eq!(at(arch, "d2skew -0 0 0 0\nd2skew -360 0 -0 0\n"), [
+            format!("skew 3f800000 00000000 {zero} 3f800000 00000000 00000000"),
+            "skew 3f800000 00000000 80000000 3f800000 00000000 00000000".to_owned(),
+        ], "{arch}");
+        assert_eq!(at(arch, "d2skew 0x7fc01234 0 0 0\n"), ["skew 3f800000 00000000 7fc01234 3f800000 00000000 00000000"], "{arch}");
+        for line in at(arch, "d2skew 0x7fc01234 0 1 0\nd2skew 0 0x7f800000 0 1\n") {
+            assert!(line.contains(" 7fc01234") || line.contains(" ffc00000"), "{arch}: {line}");
+            assert!(!line.ends_with("00000000 00000000"), "{arch}: the product carries it to the move: {line}");
+        }
+    }
+    for step in -4000i16..=4000 {
+        let angle = f32::from(step) / 256.0;
+        let text = format!("d2sincos {angle}\nd2tan {angle}\n");
+        assert_eq!(at(32, &text), at(64, &text), "{angle}");
+    }
+    // (past 2^40 the 66-bit pi shows; 2^63 is where the x87 stops and FPREM1 goes first)
+    let far = "d2sincos 0x5f000000\n";
+    assert_ne!(at(32, far), at(64, far));
+}
+
 /// D2D1ConvertColorSpace is exhaustive over endpoint pairs and a channel lattice: invalid spaces
 /// zero the color, same spaces copy it, conversions clamp, preserve alpha, and use the measured
 /// piecewise sRGB curve bit for bit.
@@ -3101,7 +3135,7 @@ fn color_space_conversion_is_exhaustive_on_the_channel_lattice() {
     let bits = |v: f32| format!("{:08x}", v.to_bits());
     let vals = [-0.25f32, 0.0, 0.001, 0.0031308, 0.01, 0.04045, 0.5, 1.0, 2.0, f32::NAN];
     let srgb_to_linear = |v: f32| if v > 0.04045 { ((((v + 0.055) / 1.055) as f64).powf(2.4f32 as f64)) as f32 } else { v / 12.92 };
-    let linear_to_srgb = |v: f32| if v < 0.0031308 { v * 12.92 } else { 1.055 * ((v as f64).powf((1.0f32 / 2.4) as f64)) as f32 - 0.055 };
+    let linear_to_srgb = |v: f32| if v <= 0.0031308 { v * 12.92 } else { 1.055 * ((v as f64).powf((1.0f32 / 2.4) as f64)) as f32 - 0.055 };
     let convert = |from: i32, to: i32, c: [f32; 4]| {
         if !(1..=2).contains(&from) || !(1..=2).contains(&to) {
             return [0.0; 4];
