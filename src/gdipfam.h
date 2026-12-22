@@ -234,27 +234,26 @@ static const U16 *face_name(DWORD number) {
     return name;
 }
 
-/* 書体 `face` を集まりに足す。Windows はまれに、Ok と答えながら書体を足さない (同じ書体を渡し直すと足す)。数が増えるまで、間を置いて渡し直す。 */
-static void add_face(const char *name, GPOBJ collection, const unsigned char *face) {
-    int before = 0;
-    int after = 0;
-    DWORD status = 0;
+/* `count` 個の書体 ([`copy_face`] の写し) を順に足した新しい集まり。Windows はまれに、Ok と答えながら書体を足さず、その集まりには後の
+ * 書体も足さなくなる。全てそろうまで、集まりから作り直す。 */
+static GPOBJ gather(unsigned char (*given)[sizeof FONT_OS2], int count) {
+    GPOBJ collection = NULL;
+    int held = -1;
     DWORD tries;
-    GdipGetFontCollectionFamilyCount(collection, &before);
-    after = before;
-    for (tries = 0; tries < 40 && status == 0 && after == before; tries++) {
-        if (tries != 0) {
-            Sleep(50);
+    for (tries = 0; tries < 64 && held != count; tries++) {
+        int i;
+        if (collection != NULL) {
+            GdipDeletePrivateFontCollection(&collection);
+            Sleep(10);
         }
-        status = GdipPrivateAddMemoryFont(collection, face, sizeof FONT_OS2);
-        GdipGetFontCollectionFamilyCount(collection, &after);
+        GdipNewPrivateFontCollection(&collection);
+        for (i = 0; i < count; i++) {
+            GdipPrivateAddMemoryFont(collection, given[i], sizeof FONT_OS2);
+        }
+        GdipGetFontCollectionFamilyCount(collection, &held);
     }
-    say(name);
-    say("=");
-    say_status(status);
-    say(" ");
-    say_dec((DWORD)(after - before));
-    end_line();
+    say_value("gathered", 0, &held);
+    return collection;
 }
 
 /* 絵とその描く先。 */

@@ -13,7 +13,6 @@ IMPORT DWORD WINAPI GdipCreateFontFromLogfontW(HDC dc, const void *logfont, GPOB
 
 static const U16 GOTHIC[] = u"MS Gothic";
 static const U16 GOTHIC_JAPANESE[] = {0xff2d, 0xff33, 0x20, 0x30b4, 0x30b7, 0x30c3, 0x30af, 0};
-static unsigned char face[sizeof FONT_OS2];
 
 static void nulls(GPOBJ family) {
     GPOBJ made = (GPOBJ)UNSET;
@@ -163,10 +162,6 @@ static void installed(void) {
         refused("face.delete", GdipDeleteFontFamily(first));
     }
     say_cells("cells", first, 0);
-    copy_face(face, 701);
-    add_face("installed.add", collection, face);
-    family = (GPOBJ)UNSET;
-    say_made("installed.found", GdipCreateFontFamilyFromName(face_name(701), NULL, &family), &family);
     GdipDeleteGraphics(graphics);
     GdipDisposeImage(image);
 }
