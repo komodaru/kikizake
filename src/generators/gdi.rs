@@ -411,5 +411,15 @@ pub fn pixel() -> String {
             writeln!(s, "{l}\nfill 0 {}\ngetdibits 0 {ob}\nsetdibits 0 {ob} {}\ndump 0\nend", r.next(), r.next());
         }
     }
+    // every cell GDI's inverse table builder never writes (GDI.FMT.HOLE), a pixel each, moved
+    // into 8 bpp by GetDIBits and by two BitBlts, the second after the first
+    let table = crate::model::gdiinvcmap::table(&crate::model::gdi::default_palette(8));
+    let holes: Vec<u16> = (0..32768).filter(|&c| table.get(crate::model::gdiinvcmap::Cell(c)).is_none()).collect();
+    let (w, h) = (64, holes.len().div_ceil(64));
+    writeln!(s, "case holes\ndib 0 {w} {h} 32\nfill 0 0\ndib 1 {w} {h} 8\ndib 2 {w} {h} 8");
+    for (i, c) in holes.iter().enumerate() {
+        writeln!(s, "poke 0 {} {} {:02x}{:02x}{:02x}00", i % w, i / w, (c & 31) << 3, (c >> 5 & 31) << 3, (c >> 10 & 31) << 3);
+    }
+    writeln!(s, "getdibits 0 8\nbitblt 1 0 0 {w} {h} 0 0 0 0xcc0020\nbitblt 2 0 0 {w} {h} 0 0 0 0xcc0020\ndump 1\ndump 2\nend");
     s
 }
