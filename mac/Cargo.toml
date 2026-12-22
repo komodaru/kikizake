@@ -1,0 +1,22 @@
+# kikizake-mac: the system calls of macOS as a static executable sees them (README.md).
+[package]
+name = "kikizake-mac"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT OR Apache-2.0"
+description = "Conformance tests for macOS system calls: cases, an executable specification, the recorded answers of macOS"
+
+[dependencies]
+kikizake = { path = ".." }
+
+[dev-dependencies]
+proptest = "1.12"
+
+# (as kikizake's own: tests may unwrap, clippy.toml)
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+
+[lints.rust]
+raw_borrows_via_references = "warn"

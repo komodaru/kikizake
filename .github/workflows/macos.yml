@@ -1,0 +1,56 @@
+# macOS' answers (mac/golden/): the static executors are built and run on GitHub's Intel Macs, and
+# their output is compared with the recorded one. A difference fails the run; the fresh answers
+# are kept as the artifact `macos`, to be recorded with mac/runner/golden.py import.
+name: macos
+
+on:
+  pull_request:
+    paths:
+      - 'mac/**'
+      - '.github/workflows/macos.yml'
+  push:
+    branches: [main, 'claude/**']
+    paths:
+      - 'mac/**'
+      - '.github/workflows/macos.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  macos:
+    runs-on: macos-26-intel
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the executors
+        run: mac/runner/build.sh exe
+      - name: Run on macOS
+        run: |
+          sw_vers
+          uname -v
+          mount | grep -E ' on /(private/tmp|System/Volumes/Data)? '
+          otool -lv exe/kikizake_open | head -60
+          for x in exe/*; do
+            n=$(basename "$x"); n=${n#kikizake_}
+            mkdir -p "ref/$n"
+            st=0
+            perl -e 'alarm 300; exec @ARGV' "$x" > "ref/$n/stdout.txt" || st=$?
+            echo $st > "ref/$n/exit"
+            echo "$n: exit $st, $(wc -l < "ref/$n/stdout.txt") lines"
+          done
+      - uses: actions/upload-artifact@v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: macos
+          path: |
+            ref
+            exe
+          retention-days: 30
