@@ -80,7 +80,8 @@ end
 /// MaskBlt with a source of another format converts like BitBlt, measured across the
 /// lattice (golden blend maskfmt-*): every ordered pair of distinct formats converts
 /// without a failure, the 32 bpp to 8 bpp direction resolves through the inverse colormap
-/// (cb7425 -> 209, 1ad0d1 -> 58) whose never-written cells read as zero (7ee2fa -> 0).
+/// (cb7425 -> 209, 1ad0d1 -> 58), whose never-written cells (7ee2fa) are uninitialised memory
+/// the model refuses to guess.
 #[test]
 fn maskblt_converts_between_every_pair_of_formats() {
     for df in [1, 4, 8, 16, 24, 32] {
@@ -105,8 +106,9 @@ end
             assert!(out.iter().any(|l| l == "ret 1"), "{df}<-{sf}: {out:?}");
         }
     }
-    // the inverse colormap and its zero holes, one controlled pixel at a time
-    for (rgb, index) in [("2574cb00", 0xd1), ("d1d01a00", 0x3a), ("fae27e00", 0x00), ("ff94ba00", 0x00)] {
+    // the inverse colormap, one controlled pixel at a time: two written cells, and two never
+    // written, whose memory the model does not guess (GDI.GRAD.HOLE)
+    for (rgb, index) in [("2574cb00", Some(0xd1)), ("d1d01a00", Some(0x3a)), ("fae27e00", None), ("ff94ba00", None)] {
         let case = format!("case c
 dib 0 1 1 8
 fill 0 0
@@ -121,8 +123,54 @@ maskblt 0 0 0 1 1 1 0 0 2 0 0 0xaacc0020
 dump 0
 end
 ");
-        let out = run_case(&parse_cases(&case)[0]).expect("maskblt");
-        assert!(out.iter().any(|l| l == &format!("{index:02x}")), "{rgb} -> {index:02x}: {out:?}");
+        match (run_case(&parse_cases(&case)[0]), index) {
+            (Ok(out), Some(index)) => assert!(out.contains(&format!("{index:02x}")), "{rgb} -> {index:02x}: {out:?}"),
+            (Err(kikizake::model::Fail::Unmodeled(id)), None) => assert_eq!(id.as_str(), "GDI.GRAD.HOLE", "{rgb}"),
+            (got, want) => panic!("{rgb}: {got:?}, not {want:?}"),
+        }
+    }
+}
+
+/// A pen of width 1 under a transform (GDI.MAP.DRAWADV) is a polygon about its centre: over
+/// every linear part of quarter steps up to 7/2 with an inverse, its ring is symmetric about the
+/// centre and turns one way at every corner. Where the circle becomes over half a pixel thick
+/// across its longer diameter, the ring reaches as far as the ellipse in 16 directions, to
+/// 3/4 of a pixel; a thinner one is that diameter and a pixel along an axis.
+#[test]
+fn stretched_pen_is_the_transformed_circle() {
+    use kikizake::model::gdipenxf::pen;
+    let steps = || (-14i16..=14).map(|v| f32::from(v) / 4.0);
+    let directions: Vec<(f64, f64)> = (0..16).map(|k| (f64::from(k) * std::f64::consts::PI / 8.0).sin_cos()).collect();
+    for (a, b) in steps().flat_map(|a| steps().map(move |b| (a, b))) {
+        for (c, d) in steps().flat_map(|c| steps().map(move |d| (c, d))) {
+            if a * d == b * c {
+                continue;
+            }
+            let ring = pen([a, b, c, d]);
+            let case = format!("[{a} {b} {c} {d}]: {ring:?}");
+            let n = ring.len();
+            assert!(n >= 4 && n % 2 == 0, "{case}");
+            for i in 0..n {
+                let (p, q, r) = (ring[i], ring[(i + 1) % n], ring[(i + 2) % n]);
+                assert_eq!((-p.0, -p.1), ring[(i + n / 2) % n], "{case}");
+                assert!((q.0 - p.0) * (r.1 - q.1) - (q.1 - p.1) * (r.0 - q.0) < 0, "{case}");
+            }
+            let (long, across) = (a.hypot(b).max(c.hypot(d)), (a * d - b * c).abs());
+            if across * 2.0 <= long {
+                let on_axis = |&(u, v): &(i32, i32)| matches!((u.abs(), v.abs()), (0, 8) | (8, 0));
+                assert!(n == 4 && ring.iter().filter(|p| on_axis(p)).count() >= 2, "{case}");
+                let reach = ring.iter().map(|&(u, v)| f64::from(u).hypot(f64::from(v))).fold(0.0, f64::max);
+                assert!((reach - (f64::from(long) * 8.0).max(8.0)).abs() <= 1.0, "{case}");
+                continue;
+            }
+            for &(x, y) in &directions {
+                let along = |u: f32, v: f32| f64::from(u) * x + f64::from(v) * y;
+                let ellipse = along(a, b).hypot(along(c, d)) * 8.0;
+                let polygon = ring.iter().map(|&(u, v)| f64::from(u) * x + f64::from(v) * y).fold(0.0, f64::max);
+                // (2/3 of a pixel where the curve is cut, and the vertices' rounding)
+                assert!((polygon - ellipse).abs() <= 12.0, "{case} toward ({x}, {y}): {polygon}, the ellipse {ellipse}");
+            }
+        }
     }
 }
 
